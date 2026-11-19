@@ -27,8 +27,13 @@ NOMBRES = {
 }
 VOLUMEN = 300_000
 PREPARACIONES_CULATA = (
-    ("CUL-R",), ("CUL-01.1",), ("CUL-01.2", "CUL-01.3", "CUL-01.4"),
-    ("CUL-01.5G", "CUL-01.5C"), ("CUL-02",), ("CUL-03",), ("CUL-04",),
+    ("CUL-R",),
+    ("CUL-01.1",),
+    ("CUL-01.2", "CUL-01.3", "CUL-01.4"),
+    ("CUL-01.5G", "CUL-01.5C"),
+    ("CUL-02",),
+    ("CUL-03",),
+    ("CUL-04",),
 )
 
 
@@ -61,8 +66,12 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     grupos = {}
     preparaciones = []
     operaciones_culata = {op["id"]: op for op in ruta["operaciones"]}
-    ids_preparacion = [identificador for grupo in PREPARACIONES_CULATA for identificador in grupo]
-    if len(ids_preparacion) != len(set(ids_preparacion)) or set(ids_preparacion) != set(operaciones_culata):
+    ids_preparacion = [
+        identificador for grupo in PREPARACIONES_CULATA for identificador in grupo
+    ]
+    if len(ids_preparacion) != len(set(ids_preparacion)) or set(ids_preparacion) != set(
+        operaciones_culata
+    ):
         raise ValueError("Revisar los grupos de preparación de culata")
     for op in ruta["operaciones"]:
         grupo = grupos.setdefault(
@@ -72,15 +81,32 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
         grupo["carga"] += decimal(op["residencia_s_pieza"]) / op["piezas_simultaneas"]
     for ids in PREPARACIONES_CULATA:
         ops = [operaciones_culata[identificador] for identificador in ids]
-        claves = {(op["recurso"], op["caso"], op["preparacion_s_lote"], op["piezas_lote_preparacion"]) for op in ops}
+        claves = {
+            (
+                op["recurso"],
+                op["caso"],
+                op["preparacion_s_lote"],
+                op["piezas_lote_preparacion"],
+            )
+            for op in ops
+        }
         if len(claves) != 1:
-            raise ValueError(f"Preparaciones incompatibles en {ids}; revisar agrupación")
+            raise ValueError(
+                f"Preparaciones incompatibles en {ids}; revisar agrupación"
+            )
         recurso, caso, tiempo, lote = claves.pop()
         importe = decimal(tiempo) / decimal(lote)
         grupos[recurso]["carga"] += importe
-        preparaciones.append({"recurso": recurso, "caso": caso, "preparacion_s_lote": tiempo,
-                              "piezas_lote_preparacion": lote, "preparacion_amortizada_s_pieza": float(importe),
-                              "operaciones": list(ids)})
+        preparaciones.append(
+            {
+                "recurso": recurso,
+                "caso": caso,
+                "preparacion_s_lote": tiempo,
+                "piezas_lote_preparacion": lote,
+                "preparacion_amortizada_s_pieza": float(importe),
+                "operaciones": list(ids),
+            }
+        )
     puesto = tapa["puesto_estudio"]
     residencia_tapa = sum(map(decimal, puesto["residencias_filas_s"]))
     if residencia_tapa != decimal(puesto["residencia_total_s"]):

@@ -14,7 +14,9 @@ def main():
         ROOT
         / "data/definicion-piezas/resultados/mallas/export-calculix/auditoria-mallas-calculix.json"
     )
-    contacts_path = ROOT / "data/definicion-piezas/resultados/contactos-util-cul-02-step.json"
+    contacts_path = (
+        ROOT / "data/definicion-piezas/resultados/contactos-util-cul-02-step.json"
+    )
     definition_path = ROOT / "data/fabricacion/rigidez-amarres.json"
     study_path = ROOT / "data/fabricacion/estudio-fabricacion.json"
     hypothesis_path = ROOT / "data/fabricacion/deformacion-util-cul-02.json"
@@ -75,7 +77,9 @@ def main():
                 dependencies.append(log)
         original = audit["mallas"][name]
         validation_path = folder / "precarga-validacion.json"
-        validation = load(validation_path) if _datos_sqlite.exists(validation_path) else None
+        validation = (
+            load(validation_path) if _datos_sqlite.exists(validation_path) else None
+        )
         validation_current = (
             validation is not None
             and bool(validation.get("huellas_sha256"))

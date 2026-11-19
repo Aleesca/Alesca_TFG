@@ -22,7 +22,7 @@ def main():
     study = read(spec["datos_geometria"])
     read(spec["fuentes"])
     geometry = read("data/definicion-piezas/resultados/radios-culata-fusion.json")
-    old = read("data/definicion-piezas/resultados/estudio-fabricacion-calculos.json")
+    read("data/definicion-piezas/resultados/estudio-fabricacion-calculos.json")
     assert geometry["preforma_contiene_revision"]
     assert all(r["criterio_nominal_035_satisfecho"] for r in geometry["interfaces"])
     controls = []
@@ -63,7 +63,9 @@ def main():
     for piece in ["culata"]:
         for key in ["geometria", "entrega"]:
             path = spec[piece][key]
-            hashes[path] = hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
+            hashes[path] = hashlib.sha256(
+                _datos_sqlite.read_bytes(ROOT / path)
+            ).hexdigest()
     script = "scripts/verificar_suministro_preformas.py"
     hashes[script] = hashlib.sha256(_datos_sqlite.read_bytes(ROOT / script)).hexdigest()
     result = {
@@ -77,7 +79,9 @@ def main():
         "suministro_cualificado": False,
         "huellas_sha256": hashes,
     }
-    _datos_sqlite.save(ROOT / OUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        ROOT / OUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
     print(
         json.dumps(
             {

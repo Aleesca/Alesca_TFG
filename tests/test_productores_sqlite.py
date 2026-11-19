@@ -12,7 +12,10 @@ def referencias_historicas(value):
     if isinstance(value, list):
         return [referencias_historicas(item) for item in value]
     if isinstance(value, dict):
-        return {referencias_historicas(k): referencias_historicas(v) for k, v in value.items()}
+        return {
+            referencias_historicas(k): referencias_historicas(v)
+            for k, v in value.items()
+        }
     return value
 
 
@@ -31,17 +34,19 @@ def test_productores_escriben_y_consumidores_leen_sin_json(tmp_path, monkeypatch
         output = datos.ROOT / "data/fabricacion" / name
         previous = datos.load(output)
         runpy.run_path(str(datos.ROOT / "scripts" / script), run_name="__main__")
-        assert referencias_historicas(datos.load(output)) == referencias_historicas(previous)
+        assert referencias_historicas(datos.load(output)) == referencias_historicas(
+            previous
+        )
         assert not output.exists()
     # La copia cerrada contiene las escrituras, también tras perder la base local.
     datos.database_path().unlink()
-    assert referencias_historicas(datos.load(output)) == referencias_historicas(previous)
+    assert referencias_historicas(datos.load(output)) == referencias_historicas(
+        previous
+    )
 
 
 def test_no_quedan_json_en_areas_canonicas():
     remaining = [
-        str(p)
-        for area in ("data",)
-        for p in (datos.ROOT / area).rglob("*.json")
+        str(p) for area in ("data",) for p in (datos.ROOT / area).rglob("*.json")
     ]
     assert remaining == []

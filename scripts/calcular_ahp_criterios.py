@@ -28,14 +28,23 @@ def main():
         "metodo": result["metodo"],
         "estado": result["estado_juicios"],
     }
-    _datos_sqlite.save(criteria_path, criteria, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        criteria_path,
+        criteria,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
     matrix_path = ROOT / "data/emplazamiento/comparacion-criterios.json"
     matrix = _datos_sqlite.load(matrix_path)
     for parcel in matrix["parcelas"]:
         for key in ("evaluaciones", "evidencia_criterios"):
             for row in parcel[key]:
                 row["peso"] = result["pesos"][row["criterio"]]
-    _datos_sqlite.save(matrix_path, matrix, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        matrix_path, matrix, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
     result["huellas_sha256"] = {
         path: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
         for path in (
@@ -44,7 +53,14 @@ def main():
             "scripts/calcular_ahp_criterios.py",
         )
     }
-    _datos_sqlite.save(ROOT / "data/emplazamiento/resultados/ponderaciones-ahp.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        ROOT / "data/emplazamiento/resultados/ponderaciones-ahp.json",
+        result,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
 
 
 if __name__ == "__main__":

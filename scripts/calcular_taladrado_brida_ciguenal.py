@@ -6,7 +6,9 @@ from pathlib import Path
 import almacen_datos as datos
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
+SOURCE = (
+    ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
+)
 DEST = ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json"
 
 
@@ -35,9 +37,11 @@ def main():
         "giro_rpm": 2500,
         "avance_mm_min": avance,
         "tiempo_avance_s": tiempo_corte,
-        "auxiliares_hipotesis": {"posicion_aproximacion_retirada_s_por_agujero": 2.0,
-                                  "cambio_herramienta_s": cambio,
-                                  "control_pasante_visual_diez_agujeros_s": 30.0},
+        "auxiliares_hipotesis": {
+            "posicion_aproximacion_retirada_s_por_agujero": 2.0,
+            "cambio_herramienta_s": cambio,
+            "control_pasante_visual_diez_agujeros_s": 30.0,
+        },
         "ocupacion_incremental_maquina_s": tiempo_corte + tiempo_posicionado + cambio,
         "alcance_ocupacion": "Excluye carga, amarre, palpado y preparación de lote compartidos; el control manual se realiza después en puesto separado. No es tiempo de ciclo completo.",
         "sensibilidad": "Con avance reducido a la mitad, el tiempo axial básico se duplica; no incluye las retiradas y reentradas de un ciclo de desahogo.",

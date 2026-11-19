@@ -39,7 +39,10 @@ def main():
     measurement = read(BASE + "fabricabilidad-fusion.json")
     codigos_historicos = {}
     for path, expected in measurement["huellas_sha256"].items():
-        if path in {"scripts/fusion_interfaces_piezas.py", "scripts/fusion_preformas_fabricabilidad.py"} and not _datos_sqlite.exists(ROOT / path):
+        if path in {
+            "scripts/fusion_interfaces_piezas.py",
+            "scripts/fusion_preformas_fabricabilidad.py",
+        } and not _datos_sqlite.exists(ROOT / path):
             codigos_historicos[path] = expected
             continue
         assert digest(path) == expected, path
@@ -115,7 +118,10 @@ def main():
     ]
     paths += [SOURCES + s["archivo"] for s in sources["fuentes"]]
     summary = {
-        "codigo_fusion_historico": {"huellas_sha256": codigos_historicos, "limite": "Código retirado; las huellas proceden de la medición y no se verifican en esta ejecución."},
+        "codigo_fusion_historico": {
+            "huellas_sha256": codigos_historicos,
+            "limite": "Código retirado; las huellas proceden de la medición y no se verifican en esta ejecución.",
+        },
         "fecha": measurement["fecha_utc"],
         "estado": "Definiciones condicionadas de referencia, no sólidos de preforma ni planos liberados",
         "documents": measurement["documents"],
@@ -140,7 +146,9 @@ def main():
         "huellas_sha256": {p: digest(p) for p in paths},
     }
     target = ROOT / BASE / "preformas.json"
-    _datos_sqlite.save(target, summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        target, summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
     print(
         json.dumps(
             {

@@ -115,15 +115,17 @@ def test_direct_weights_preserve_scores_and_do_not_fabricate_ahp(model):
     model["juicios"] = []
     weights = {f"C{i}": (i + 1) / 21 for i in range(6)}
     model["ponderacion_directa"] = {
-        "pesos_indicadores": weights, "fuente": "urn:comprobacion:artificial"
+        "pesos_indicadores": weights,
+        "fuente": "urn:comprobacion:artificial",
     }
     result = evaluate(model)
     assert result["matrices"] == {}
     assert result["consistencia_aceptable"] is None
     assert result["metodo_ponderacion"] == "directa"
     assert result["base"]["resultados"][0]["total"] == pytest.approx(90)
-    assert not any("Juicios" in s or "CR superior" in s
-                   for s in result["base"]["impedimentos"])
+    assert not any(
+        "Juicios" in s or "CR superior" in s for s in result["base"]["impedimentos"]
+    )
     model["datos"][0]["valor"] = None
     result = evaluate(model)
     assert result["base"]["resultados"][0]["total"] is None
@@ -134,7 +136,8 @@ def test_direct_weights_preserve_scores_and_do_not_fabricate_ahp(model):
 def test_direct_weights_require_full_normalized_coverage(model, invalid):
     model["juicios"] = []
     model["ponderacion_directa"] = {
-        "pesos_indicadores": invalid, "fuente": "urn:comprobacion:artificial"
+        "pesos_indicadores": invalid,
+        "fuente": "urn:comprobacion:artificial",
     }
     with pytest.raises(ValueError):
         evaluate(model)
@@ -534,10 +537,14 @@ def test_cli_trace_does_not_publish_personal_directories(
     resultado = _datos_sqlite.load(salida / "resultados.json")
     traza = resultado.pop("trazabilidad")
     assert traza["entrada"] == esperada
-    assert traza["sha256_entrada"] == sha256(_datos_sqlite.read_bytes(entrada)).hexdigest()
+    assert (
+        traza["sha256_entrada"] == sha256(_datos_sqlite.read_bytes(entrada)).hexdigest()
+    )
     assert (
         traza["sha256_codigo"]
-        == sha256(_datos_sqlite.read_bytes(repo / "src/emplazamiento_ahp.py")).hexdigest()
+        == sha256(
+            _datos_sqlite.read_bytes(repo / "src/emplazamiento_ahp.py")
+        ).hexdigest()
     )
     assert str(repo) not in json.dumps(traza)
     assert "cuenta-privada" not in json.dumps(traza)

@@ -5,7 +5,7 @@ Ejecutar con: scripts/uv.ps1 run --locked python scripts/calcular_ruta_ciguenal.
 """
 
 import math
-from decimal import Decimal, ROUND_CEILING
+from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
 import almacen_datos as datos
@@ -13,7 +13,9 @@ import almacen_datos as datos
 ROOT = Path(__file__).resolve().parents[1]
 CALENDARIO = ROOT / "data/emplazamiento/resultados/cadencia-objetivo.json"
 BALANCE_TAPA = ROOT / "data/fabricacion/resultados/balance-tapa.json"
-CONCESION = ROOT / "data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json"
+CONCESION = (
+    ROOT / "data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json"
+)
 BRIDA = ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json"
 DEST = ROOT / "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 
@@ -34,22 +36,32 @@ def main():
     cal = datos.load(CALENDARIO)
     horas = min(c["horas_nominales"] for c in cal["cadencias"])
     takt_nominal_s = horas * 3600 / VOLUMEN_BUENAS
-    entradas_anuales = datos.load(BALANCE_TAPA, pointer="/escenarios/0/entradas_anuales")
+    entradas_anuales = datos.load(
+        BALANCE_TAPA, pointer="/escenarios/0/entradas_anuales"
+    )
 
     gal_nets = datos.load(CONCESION, pointer="/option_c_4straight_approved")
     brida = datos.load(BRIDA)
 
     # OP-60: 4 taladros rectos pasantes Ø5 mm con CoroDrill 865 (vc=80 m/min, f=0,22 mm/rev)
     vf_op60 = (1000.0 * 80.0 / (math.pi * 5.0)) * 0.22  # 1120,45 mm/min
-    recorrido_op60_mm = sum(n["length_through_semi_mm"] + 6.5 for n in gal_nets)  # +3,5 entrada +3,0 salida
+    recorrido_op60_mm = sum(
+        n["length_through_semi_mm"] + 6.5 for n in gal_nets
+    )  # +3,5 entrada +3,0 salida
     t_taladro_op60 = 60.0 * recorrido_op60_mm / vf_op60
-    t_fresado_asiento_op60 = 4.0 * 3.0  # 4 pequeñas caras planas de entrada en muñequilla
+    t_fresado_asiento_op60 = (
+        4.0 * 3.0
+    )  # 4 pequeñas caras planas de entrada en muñequilla
     t_proceso_op60 = round(t_taladro_op60 + t_fresado_asiento_op60, 2)
-    t_aux_op60 = 25.0 + 4.0 * 6.0 + 12.0  # carga/amarre/tope + 4 indexados/entradas + cambio fresa->broca
+    t_aux_op60 = (
+        25.0 + 4.0 * 6.0 + 12.0
+    )  # carga/amarre/tope + 4 indexados/entradas + cambio fresa->broca
 
     # OP-110: 10 agujeros brida Ø10 con Nachi AQRVDS (reutilizando 46,122 s de taladrado-brida-ciguenal.json sin duplicar)
     t_proceso_op110 = round(brida["tiempo_avance_s"], 2)  # 14,12 s
-    t_aux_op110 = round(brida["ocupacion_incremental_maquina_s"] - brida["tiempo_avance_s"] + 25.0, 2)
+    t_aux_op110 = round(
+        brida["ocupacion_incremental_maquina_s"] - brida["tiempo_avance_s"] + 25.0, 2
+    )
     # 32,0 s (posicionado + cambio) + 25,0 s carga/palpado/descarga sobre apoyos rectificados
     t_control_paso_brida = brida["auxiliares_hipotesis"][
         "control_pasante_visual_diez_agujeros_s"
@@ -318,22 +330,26 @@ def main():
         u_cond = ceil_units(entradas_anuales, carga, horas, DISPONIBILIDAD)
         u_opt = ceil_units(entradas_anuales, carga * 0.80, horas, DISPONIBILIDAD)
         u_cons = ceil_units(entradas_anuales, carga * 1.35, horas, DISPONIBILIDAD)
-        puestos.append({
-            "recurso": rec,
-            "maquina_funcional": g["maquina_funcional"],
-            "operaciones": g["operaciones"],
-            "carga_equivalente_s_pieza": carga,
-            "operario_s_pieza": round(g["operario_s_pieza"], 2),
-            "unidades_nominales": u_nom,
-            "unidades_condicionadas_eta_A": u_cond,
-            "sensibilidad_unidades_0_80x": u_opt,
-            "sensibilidad_unidades_1_35x": u_cons,
-        })
+        puestos.append(
+            {
+                "recurso": rec,
+                "maquina_funcional": g["maquina_funcional"],
+                "operaciones": g["operaciones"],
+                "carga_equivalente_s_pieza": carga,
+                "operario_s_pieza": round(g["operario_s_pieza"], 2),
+                "unidades_nominales": u_nom,
+                "unidades_condicionadas_eta_A": u_cond,
+                "sensibilidad_unidades_0_80x": u_opt,
+                "sensibilidad_unidades_1_35x": u_cons,
+            }
+        )
 
     # Cuellos de botella y totales
     cuello = max(
         puestos,
-        key=lambda p: p["carga_equivalente_s_pieza"] / p["unidades_condicionadas_eta_A"],
+        key=lambda p: (
+            p["carga_equivalente_s_pieza"] / p["unidades_condicionadas_eta_A"]
+        ),
     )
     payload = {
         "alcance": "Balance nominal reproducible de ruta OP-10..OP-140 para el cigüeñal; tiempos de corte/inducción/CBN/desbarbado son hipótesis explícitas de estudio sujetas a validación.",
@@ -352,15 +368,23 @@ def main():
             "calidad_hipotesis_eta": CALIDAD_HIPOTESIS,
             "disponibilidad_hipotesis": DISPONIBILIDAD,
             "entradas_anuales_hipotesis": entradas_anuales,
-            "takt_efectivo_con_eta_A_s": round(horas * 3600 * DISPONIBILIDAD / entradas_anuales, 3),
+            "takt_efectivo_con_eta_A_s": round(
+                horas * 3600 * DISPONIBILIDAD / entradas_anuales, 3
+            ),
         },
         "resumen_pieza": {
             "residencia_pieza_total_s": round(total_residencia_pieza, 3),
             "residencia_pieza_total_min": round(total_residencia_pieza / 60.0, 2),
-            "ocupacion_equivalente_total_s_pieza": round(total_ocupacion_equivalente, 3),
+            "ocupacion_equivalente_total_s_pieza": round(
+                total_ocupacion_equivalente, 3
+            ),
             "trabajo_operario_directo_s_pieza": round(total_operario, 2),
-            "total_unidades_equivalentes_nominales": sum(p["unidades_nominales"] for p in puestos),
-            "total_unidades_equivalentes_condicionadas": sum(p["unidades_condicionadas_eta_A"] for p in puestos),
+            "total_unidades_equivalentes_nominales": sum(
+                p["unidades_nominales"] for p in puestos
+            ),
+            "total_unidades_equivalentes_condicionadas": sum(
+                p["unidades_condicionadas_eta_A"] for p in puestos
+            ),
             "recurso_cuello_de_botella": cuello["recurso"],
             "carga_cuello_s_pieza": cuello["carga_equivalente_s_pieza"],
             "criterio_cuello": "Mayor carga por unidad del parque condicionado, con igual disponibilidad y calendario; candidato estático, no capacidad dinámica.",
@@ -376,7 +400,9 @@ def main():
     }
     datos.save(DEST, payload, ensure_ascii=False, indent=2)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
-    print(f"Suma convencional de ciclos y preparacion: {payload['resumen_pieza']['residencia_pieza_total_s']} s ({payload['resumen_pieza']['residencia_pieza_total_min']} min) | Ocupacion eq.: {payload['resumen_pieza']['ocupacion_equivalente_total_s_pieza']} s")
+    print(
+        f"Suma convencional de ciclos y preparacion: {payload['resumen_pieza']['residencia_pieza_total_s']} s ({payload['resumen_pieza']['residencia_pieza_total_min']} min) | Ocupacion eq.: {payload['resumen_pieza']['ocupacion_equivalente_total_s_pieza']} s"
+    )
     for p in puestos:
         print(
             f"  {p['recurso']:26s} | ops={','.join(p['operaciones']):18s} | {p['carga_equivalente_s_pieza']:7.2f} s/pz | "

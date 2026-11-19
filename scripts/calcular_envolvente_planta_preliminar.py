@@ -445,10 +445,19 @@ def main():
             ).hexdigest()
             for p in paths
         },
-        "sha256_codigo": hashlib.sha256(_datos_sqlite.read_bytes(Path(__file__))).hexdigest(),
+        "sha256_codigo": hashlib.sha256(
+            _datos_sqlite.read_bytes(Path(__file__))
+        ).hexdigest(),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(args.salida, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        args.salida,
+        resultado,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
     print(
         "Escenarios conceptuales recalculados; contraste escalar sin elección automática."
     )

@@ -8,7 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    data = _datos_sqlite.load(ROOT / "data/definicion-piezas/resultados/radios-culata-fusion.json")
+    data = _datos_sqlite.load(
+        ROOT / "data/definicion-piezas/resultados/radios-culata-fusion.json"
+    )
     rows = data["interfaces"]
     assert len(rows) == 8
     assert all(abs(r["llano_continuo_mm"] - 0.4) < 1e-6 for r in rows)

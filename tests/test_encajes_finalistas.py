@@ -28,8 +28,12 @@ def config():
 
 
 def test_resumen_de_encajes_conserva_las_areas(model):
-    full = _datos_sqlite.load(ROOT / "data/emplazamiento/resultados/encajes-finalistas.json")
-    saved = _datos_sqlite.load(ROOT / "data/emplazamiento/resultados/encajes-finalistas-resumen.json")
+    full = _datos_sqlite.load(
+        ROOT / "data/emplazamiento/resultados/encajes-finalistas.json"
+    )
+    saved = _datos_sqlite.load(
+        ROOT / "data/emplazamiento/resultados/encajes-finalistas-resumen.json"
+    )
     assert saved == model.published_summary(full)
 
 

@@ -24,8 +24,11 @@ def main():
         raise ValueError("Ha cambiado el registro de la preforma")
     if sha(ROOT / result["step"]) != result["step_sha256"]:
         raise ValueError("Ha cambiado el STEP de la preforma")
-    if (result["preform_face_count"] != 145 or len(result["rings"]) != 2
-            or any(ring["failed_face_operations"] for ring in result["rings"])):
+    if (
+        result["preform_face_count"] != 145
+        or len(result["rings"]) != 2
+        or any(ring["failed_face_operations"] for ring in result["rings"])
+    ):
         raise ValueError("La captura no supera el control geométrico")
     script = ROOT / "scripts/evaluar_apoyos_ciguenal_fusion.py"
     result["script"] = script.relative_to(ROOT).as_posix()

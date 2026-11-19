@@ -488,8 +488,7 @@ def calculate(config):
             .buffer(TOL)
             .covers(shapes["giro"]),
             "siluetas_en_mercancias": all(
-                shapes["mercancias"].buffer(TOL).covers(vehicle)
-                for vehicle in vehicles
+                shapes["mercancias"].buffer(TOL).covers(vehicle) for vehicle in vehicles
             ),
         }
         failures = [key for key, value in hard.items() if not value]
@@ -888,7 +887,9 @@ def plot(result, geometries):
     with (
         PdfPages(OUTPUT / "encajes-finalistas.pdf") as finalists,
         PdfPages(OUTPUT / "encaje-magaz-ampliacion.pdf") as magaz,
-        PdfPages(ROOT / "TFG_Memoria/Figuras/emplazamiento/encajes-finalistas-memoria.pdf") as finalists_memory,
+        PdfPages(
+            ROOT / "TFG_Memoria/Figuras/emplazamiento/encajes-finalistas-memoria.pdf"
+        ) as finalists_memory,
         PdfPages(OUTPUT / "encaje-magaz-ampliacion-memoria.pdf") as magaz_memory,
     ):
         for i, (row, (shapes, vehicles)) in enumerate(
@@ -945,9 +946,23 @@ def main():
     """Actualiza el resultado común y su figura."""
     result, geometries = calculate(read_json(CONFIG))
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(OUTPUT / "encajes-finalistas.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        OUTPUT / "encajes-finalistas.json",
+        result,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
     summary = published_summary(result)
-    _datos_sqlite.save(OUTPUT / "encajes-finalistas-resumen.json", summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        OUTPUT / "encajes-finalistas-resumen.json",
+        summary,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
     plot(result, geometries)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 

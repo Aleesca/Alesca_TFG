@@ -248,7 +248,11 @@ def study_routes(config, module_result, product_envelopes, crank_wash):
             for stage in family_spec["ruta"]:
                 if not stage.get("referencia"):
                     continue
-                resources = count if stage["recursos"] == "segun_escenario" else stage["recursos"]
+                resources = (
+                    count
+                    if stage["recursos"] == "segun_escenario"
+                    else stage["recursos"]
+                )
                 module = modules[stage["referencia"]]
                 row = next(
                     item
@@ -346,10 +350,7 @@ def study_routes(config, module_result, product_envelopes, crank_wash):
 def calculate(config):
     """Lee las fuentes funcionales y mantiene vacios los totales no justificados."""
     sources = config["fuentes_entrada"]
-    loaded = {
-        key: _datos_sqlite.load(ROOT / path)
-        for key, path in sources.items()
-    }
+    loaded = {key: _datos_sqlite.load(ROOT / path) for key, path in sources.items()}
     register = _datos_sqlite.load(ROOT / REGISTER)
     ids = [r["id"] for r in register["inmuebles"]]
     counts = config["recursos_paralelos_de_estudio"]
@@ -488,7 +489,9 @@ def calculate(config):
         "planta_dimensionada": False,
         "limite": "Los bloques agrupados no son una maquina ni un grupo de recursos intercambiables. La frontera se aplica a cada grupo homogeneo de operaciones; sumar capacidades de etapas secuenciales no da capacidad de linea. Deben comprobarse tambien bloqueo, falta de material y rendimientos posteriores: son condiciones necesarias, no capacidad efectiva acreditada. Un recurso paralelo no equivale automaticamente a un husillo MAG. Referencias de cuerpo sin completar auxiliares, automatizacion, mantenimiento y circulacion; no se suman como linea completa ni se validan notas o admisibilidad.",
         "huellas_sha256": {
-            path: hashlib.sha256(_datos_sqlite.read_bytes(ruta_fuente(path))).hexdigest()
+            path: hashlib.sha256(
+                _datos_sqlite.read_bytes(ruta_fuente(path))
+            ).hexdigest()
             for path in [
                 *sources.values(),
                 *[
@@ -515,7 +518,9 @@ def main():
     config = _datos_sqlite.load(ROOT / CONFIG)
     result = calculate(config)
     output = ROOT / "data/emplazamiento/resultados/produccion-preliminar.json"
-    _datos_sqlite.save(output, result, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        output, result, indent=2, ensure_ascii=False, encoding="utf-8", suffix="\n"
+    )
 
 
 if __name__ == "__main__":

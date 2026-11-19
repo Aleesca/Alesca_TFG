@@ -51,15 +51,27 @@ def main():
     resultado = derivar(_datos_sqlite.load(args.entrada))
     resultado["trazabilidad"] = {
         "entrada": args.entrada.as_posix(),
-        "sha256_entrada": hashlib.sha256(_datos_sqlite.read_bytes(args.entrada)).hexdigest(),
-        "sha256_codigo": hashlib.sha256(_datos_sqlite.read_bytes(Path(__file__))).hexdigest(),
+        "sha256_entrada": hashlib.sha256(
+            _datos_sqlite.read_bytes(args.entrada)
+        ).hexdigest(),
+        "sha256_codigo": hashlib.sha256(
+            _datos_sqlite.read_bytes(Path(__file__))
+        ).hexdigest(),
         "sha256_calendario": hashlib.sha256(
-            _datos_sqlite.read_bytes(Path(__file__)
-            .with_name("calcular_calendario_emplazamiento.py"))
+            _datos_sqlite.read_bytes(
+                Path(__file__).with_name("calcular_calendario_emplazamiento.py")
+            )
         ).hexdigest(),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(args.salida, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        args.salida,
+        resultado,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
     print(f"{len(resultado['cadencias'])} objetivos BASE; capacidad sin acreditar")
 
 

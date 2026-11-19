@@ -302,7 +302,9 @@ def main():
         path.resolve().relative_to(ROOT.resolve()).as_posix(): file_hash(path)
         for path in dependencies
     }
-    _datos_sqlite.save(args.salida, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        args.salida, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
     print(args.salida)
 
 

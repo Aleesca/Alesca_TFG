@@ -108,7 +108,9 @@ def calcular():
         else fusion_sha256_historico
     )
     mecanica = datos.load(ROOT / "data/fabricacion/resultados/mecanica-tapa.json")
-    cobertura = datos.load(ROOT / "data/definicion-piezas/resultados/cobertura-caras-tapa.json")
+    cobertura = datos.load(
+        ROOT / "data/definicion-piezas/resultados/cobertura-caras-tapa.json"
+    )
     return {
         "estado": "validacion_digital_parcial_no_liberacion_del_proceso",
         "fuentes_sha256": fuentes_sha256,
@@ -165,12 +167,28 @@ def calcular():
         },
         "mecanica_y_cobertura_resumen": {
             "total_caras_cubiertas": cobertura["total_caras"],
-            "cobertura_2d_junta_pct": cobertura["cobertura_malla_1mm"]["cobertura_total_con_JI2_pct"],
-            "flecha_base_max_um": max(c["sin_contrapunto_Imin_um"] for c in mecanica["flexion_y_rediseno_estabilizado"]["flexion_occt"]["casos"]),
-            "flecha_rediseno_estabilizado_max_um": max(c["con_contrapunto_flecha_max_vano_var_um"] for c in mecanica["flexion_y_rediseno_estabilizado"]["flexion_occt"]["casos"]),
+            "cobertura_2d_junta_pct": cobertura["cobertura_malla_1mm"][
+                "cobertura_total_con_JI2_pct"
+            ],
+            "flecha_base_max_um": max(
+                c["sin_contrapunto_Imin_um"]
+                for c in mecanica["flexion_y_rediseno_estabilizado"]["flexion_occt"][
+                    "casos"
+                ]
+            ),
+            "flecha_rediseno_estabilizado_max_um": max(
+                c["con_contrapunto_flecha_max_vano_var_um"]
+                for c in mecanica["flexion_y_rediseno_estabilizado"]["flexion_occt"][
+                    "casos"
+                ]
+            ),
             "SF_friccion_Z": [
-                mecanica["equilibrio_base_auditado"]["friccion_coulomb"]["SF_friccion_Z_mu_015"],
-                mecanica["equilibrio_base_auditado"]["friccion_coulomb"]["SF_friccion_Z_mu_025"],
+                mecanica["equilibrio_base_auditado"]["friccion_coulomb"][
+                    "SF_friccion_Z_mu_015"
+                ],
+                mecanica["equilibrio_base_auditado"]["friccion_coulomb"][
+                    "SF_friccion_Z_mu_025"
+                ],
             ],
         },
         "entrada_y_vacios_con_rechazo_hipotetico": {

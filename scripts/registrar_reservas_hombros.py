@@ -26,15 +26,20 @@ def main():
         raise ValueError("Ha cambiado un STEP de referencia")
     if sha(ROOT / result["export"]["path"]) != result["export"]["sha256"]:
         raise ValueError("Ha cambiado el STEP exportado")
-    if (result["document_id"] != "urn:adsk.wipprod:dm.lineage:gbxOKw3WQQ6zH6kUEYDjsg"
-            or result["version"] != 1 or result["body"] != "Cuerpo1"
-            or result["face_count"] != 176 or result["candidate_lumps"] != 1
-            or result["identity_max_area_delta_mm2"] > 0.001
-            or result["identity_max_bbox_delta_mm"] > 0.001
-            or len(result["specs"]) != 18 or len(result["samples"]) != 184
-            or any(s["candidate_at_0_499_mm_state"] != 0 for s in result["samples"])
-            or any(c["lumps"] for c in result["export"]["comparisons"].values())
-            or len(result["drill_after_facing"]["rows"]) != 10):
+    if (
+        result["document_id"] != "urn:adsk.wipprod:dm.lineage:gbxOKw3WQQ6zH6kUEYDjsg"
+        or result["version"] != 1
+        or result["body"] != "Cuerpo1"
+        or result["face_count"] != 176
+        or result["candidate_lumps"] != 1
+        or result["identity_max_area_delta_mm2"] > 0.001
+        or result["identity_max_bbox_delta_mm"] > 0.001
+        or len(result["specs"]) != 18
+        or len(result["samples"]) != 184
+        or any(s["candidate_at_0_499_mm_state"] != 0 for s in result["samples"])
+        or any(c["lumps"] for c in result["export"]["comparisons"].values())
+        or len(result["drill_after_facing"]["rows"]) != 10
+    ):
         raise ValueError("La captura no supera el control geométrico")
     script = ROOT / "scripts/evaluar_reservas_hombros_fusion.py"
     result["script"] = script.relative_to(ROOT).as_posix()

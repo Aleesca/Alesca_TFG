@@ -183,7 +183,14 @@ def main():
             "alcance_area": "Solo A/p de acabado plano; excluye desbaste, bordes, entradas, huecos y transiciones. No es tiempo de operación ni cota rigurosa de trayectoria.",
         },
     }
-    _datos_sqlite.save(DATA / "tiempos-ruta-estudio.json", output, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        DATA / "tiempos-ruta-estudio.json",
+        output,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
     print(json.dumps(totals, ensure_ascii=False, indent=2))
 
 

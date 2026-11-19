@@ -40,12 +40,12 @@ NORMAL_C = (0.0, -math.cos(math.radians(8.0)), math.sin(math.radians(8.0)))
 
 def resta(a, b):
     """Resta dos vectores tridimensionales."""
-    return tuple(x - y for x, y in zip(a, b))
+    return tuple(x - y for x, y in zip(a, b, strict=False))
 
 
 def suma(a, b):
     """Suma dos vectores tridimensionales."""
-    return tuple(x + y for x, y in zip(a, b))
+    return tuple(x + y for x, y in zip(a, b, strict=False))
 
 
 def escala(a, k):
@@ -55,7 +55,7 @@ def escala(a, k):
 
 def producto(a, b):
     """Calcula el producto escalar de dos vectores."""
-    return sum(x * y for x, y in zip(a, b))
+    return sum(x * y for x, y in zip(a, b, strict=False))
 
 
 def cruz(a, b):
@@ -320,7 +320,9 @@ def main():
     }
     for indice, punto in enumerate(interior, start=1):
         apriete = huella("JI", punto, escala(NORMAL_A, -1.0), 7500.0)
-        resto = [item for item in aprietes_taladros if not item["nombre"].startswith("JA")]
+        resto = [
+            item for item in aprietes_taladros if not item["nombre"].startswith("JA")
+        ]
         estados[f"junta_{indice}"] = equilibrio(apoyos, [apriete, *resto])
     if not all(estado["cierre_de_traslacion"] for estado in estados.values()):
         raise RuntimeError("Queda una traslación de separación")
@@ -368,7 +370,9 @@ def main():
             "estado_base": "requiere_revision_estabilizada_por_colision_zapata_y_flexion_JI",
         },
     }
-    _datos_sqlite.save(SALIDA, resultado, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        SALIDA, resultado, indent=2, ensure_ascii=False, encoding="utf-8", suffix="\n"
+    )
 
 
 if __name__ == "__main__":

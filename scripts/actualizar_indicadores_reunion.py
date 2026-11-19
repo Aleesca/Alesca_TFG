@@ -105,7 +105,9 @@ def humedades_activas(identities):
             records[identity] = (path, metadata, response)
     if set(identities) - records.keys():
         raise ValueError("Falta una serie propia de humedad para la candidatura")
-    register = _datos_sqlite.load(ROOT / "data/emplazamiento/identificacion-inmuebles.json")
+    register = _datos_sqlite.load(
+        ROOT / "data/emplazamiento/identificacion-inmuebles.json"
+    )
     parcels = {row["id"]: row for row in register["inmuebles"]}
     for identity in identities:
         point = records[identity][2]["requested_point"]
@@ -232,7 +234,14 @@ def main():
         ("data/emplazamiento/resultados/indicadores-reunion.json", result),
         ("data/emplazamiento/comparacion-criterios.json", matrix),
     ):
-        _datos_sqlite.save(ROOT / path, value, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+        _datos_sqlite.save(
+            ROOT / path,
+            value,
+            ensure_ascii=False,
+            indent=2,
+            encoding="utf-8",
+            suffix="\n",
+        )
 
 
 if __name__ == "__main__":

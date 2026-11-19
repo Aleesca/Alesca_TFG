@@ -38,12 +38,13 @@ def run(_context):
     refs = load(ROOT / SOURCE, pointer="/faces")
     assert len(refs) == body.faces.count == 176
     max_area, max_box = 0.0, 0.0
-    for face, ref in zip(body.faces, refs):
+    for face, ref in zip(body.faces, refs, strict=False):
         box = face.boundingBox
         bbox = [[p.x * 10, p.y * 10, p.z * 10] for p in (box.minPoint, box.maxPoint)]
         da = abs(face.area * 100 - ref["area_mm2"])
-        db = max(abs(bbox[j][k] - ref["bbox_mm"][j][k])
-                 for j in range(2) for k in range(3))
+        db = max(
+            abs(bbox[j][k] - ref["bbox_mm"][j][k]) for j in range(2) for k in range(3)
+        )
         max_area, max_box = max(max_area, da), max(max_box, db)
         assert face.geometry.objectType.split("::")[-1] == ref["type"]
         assert da <= 0.001 and db <= 0.001
@@ -60,11 +61,15 @@ def run(_context):
     objective = mgr.copy(body)
     was_modified = old.isModified
     tmp = app.importManager.importToNewDocument(
-        app.importManager.createSTEPImportOptions(str(ROOT / PREFORMA)))
+        app.importManager.createSTEPImportOptions(str(ROOT / PREFORMA))
+    )
     try:
         root = adsk.fusion.Design.cast(app.activeProduct).rootComponent
         preform = root.bRepBodies.item(0)
-        assert root.bRepBodies.count == 1 and preform.faces.count == reference["reimport_face_count"]
+        assert (
+            root.bRepBodies.count == 1
+            and preform.faces.count == reference["reimport_face_count"]
+        )
         assert abs(preform.volume * 1000 - reference["reimport_volume_mm3"]) < 0.001
         intersection = adsk.fusion.BooleanTypes.IntersectionBooleanType
         difference = adsk.fusion.BooleanTypes.DifferenceBooleanType
@@ -80,8 +85,10 @@ def run(_context):
         def overlap(first, second):
             copy = mgr.copy(first)
             assert mgr.booleanOperation(copy, second, intersection)
-            return {"volume_mm3": copy.volume * 1000 if copy.lumps.count else 0,
-                    "lumps": copy.lumps.count}
+            return {
+                "volume_mm3": copy.volume * 1000 if copy.lumps.count else 0,
+                "lumps": copy.lumps.count,
+            }
 
         def support(stock, spec):
             center, radius, width = spec
@@ -93,15 +100,26 @@ def run(_context):
                     errors.append(index)
                 elif sheet.faces.count and sheet.area * 100 > 0.0001:
                     geometry = face.geometry
-                    contacts.append({"temporary_face_index": index,
-                                     "type": geometry.objectType.split("::")[-1],
-                                     "radius_mm": geometry.radius * 10 if hasattr(geometry, "radius") else None,
-                                     "area_mm2": sheet.area * 100})
-            return {"center_x_mm": center, "inner_radius_mm": radius,
-                    "outer_radius_mm": 45, "width_mm": width,
-                    "expected_cylindrical_area_mm2": 2 * math.pi * radius * width,
-                    "stock_intersection": overlap(tool, stock),
-                    "contacts": contacts, "face_boolean_errors": errors}
+                    contacts.append(
+                        {
+                            "temporary_face_index": index,
+                            "type": geometry.objectType.split("::")[-1],
+                            "radius_mm": geometry.radius * 10
+                            if hasattr(geometry, "radius")
+                            else None,
+                            "area_mm2": sheet.area * 100,
+                        }
+                    )
+            return {
+                "center_x_mm": center,
+                "inner_radius_mm": radius,
+                "outer_radius_mm": 45,
+                "width_mm": width,
+                "expected_cylindrical_area_mm2": 2 * math.pi * radius * width,
+                "stock_intersection": overlap(tool, stock),
+                "contacts": contacts,
+                "face_boolean_errors": errors,
+            }
 
         state = mgr.copy(preform)
         steps = []
@@ -109,39 +127,61 @@ def run(_context):
             active = plan["supports"]
             cut = annulus(plan["cut_x"], 20, 32.4, 34.5)
             before = [support(state, item) for item in active]
-            cut_vs_supports = [overlap(cut, annulus(center, width, radius, 45))
-                               for center, radius, width in active]
+            cut_vs_supports = [
+                overlap(cut, annulus(center, width, radius, 45))
+                for center, radius, width in active
+            ]
             cut_vs_objective = overlap(cut, objective)
             old_volume = state.volume
             assert mgr.booleanOperation(state, cut, difference)
             remaining = mgr.copy(objective)
             assert mgr.booleanOperation(remaining, state, difference)
             after = [support(state, item) for item in active]
-            steps.append({"cut_center_x_mm": plan["cut_x"], "cut_width_mm": 20,
-                          "cut_radii_mm": [32.4, 34.5],
-                          "removed_mm3": (old_volume - state.volume) * 1000,
-                          "cut_intersection_objective": cut_vs_objective,
-                          "cut_intersections_active_supports": cut_vs_supports,
-                          "objective_minus_state": {"volume_mm3": remaining.volume * 1000
-                              if remaining.lumps.count else 0, "lumps": remaining.lumps.count},
-                          "supports_before_cut": before, "supports_after_cut": after,
-                          "state_volume_mm3": state.volume * 1000})
+            steps.append(
+                {
+                    "cut_center_x_mm": plan["cut_x"],
+                    "cut_width_mm": 20,
+                    "cut_radii_mm": [32.4, 34.5],
+                    "removed_mm3": (old_volume - state.volume) * 1000,
+                    "cut_intersection_objective": cut_vs_objective,
+                    "cut_intersections_active_supports": cut_vs_supports,
+                    "objective_minus_state": {
+                        "volume_mm3": remaining.volume * 1000
+                        if remaining.lumps.count
+                        else 0,
+                        "lumps": remaining.lumps.count,
+                    },
+                    "supports_before_cut": before,
+                    "supports_after_cut": after,
+                    "state_volume_mm3": state.volume * 1000,
+                }
+            )
         final = [support(state, (center, 32.4, 18)) for center in (-355, -602, -110)]
-        result = {"scope": "axisymmetric ideal bands; no actual tooling, forces, dynamics or motion",
-                  "phase": "invariant under rotation about X because all envelopes are axisymmetric",
-                  "radial_finish_reserve_mm": 0.3,
-                  "radial_distortion_allowance_mm": 0.1,
-                  "reserve_basis": "study budget; distortion allowance is not a prediction",
-                  "steps": steps, "final_supports": final,
-                  "preform_volume_mm3": preform.volume * 1000,
-                  "final_volume_mm3": state.volume * 1000,
-                  "total_removed_mm3": (preform.volume - state.volume) * 1000,
-                  "document_id": old.dataFile.id, "version": old.dataFile.versionNumber,
-                  "identity_max_area_delta_mm2": max_area, "identity_max_bbox_delta_mm": max_box,
-                  "face_count": len(refs), "preform_face_count": preform.faces.count,
-                  "source": SOURCE, "source_sha256": digest(ROOT / SOURCE),
-                  "stock_data": STOCK_DATA, "stock_data_sha256": digest(ROOT / STOCK_DATA),
-                  "step": PREFORMA, "step_sha256": step_hash, "fusion_version": app.version}
+        result = {
+            "scope": "axisymmetric ideal bands; no actual tooling, forces, dynamics or motion",
+            "phase": "invariant under rotation about X because all envelopes are axisymmetric",
+            "radial_finish_reserve_mm": 0.3,
+            "radial_distortion_allowance_mm": 0.1,
+            "reserve_basis": "study budget; distortion allowance is not a prediction",
+            "steps": steps,
+            "final_supports": final,
+            "preform_volume_mm3": preform.volume * 1000,
+            "final_volume_mm3": state.volume * 1000,
+            "total_removed_mm3": (preform.volume - state.volume) * 1000,
+            "document_id": old.dataFile.id,
+            "version": old.dataFile.versionNumber,
+            "identity_max_area_delta_mm2": max_area,
+            "identity_max_bbox_delta_mm": max_box,
+            "face_count": len(refs),
+            "preform_face_count": preform.faces.count,
+            "source": SOURCE,
+            "source_sha256": digest(ROOT / SOURCE),
+            "stock_data": STOCK_DATA,
+            "stock_data_sha256": digest(ROOT / STOCK_DATA),
+            "step": PREFORMA,
+            "step_sha256": step_hash,
+            "fusion_version": app.version,
+        }
         print(json.dumps(result, separators=(",", ":")))
     finally:
         tmp.close(False)

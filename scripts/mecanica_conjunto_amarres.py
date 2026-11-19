@@ -353,8 +353,16 @@ def friction_capacity_model(stiffness, stations, records, mu=0.15):
     a = np.linalg.norm(normal_influence.reshape(count, count, 2), axis=-1)
     spectral = float(np.max(np.abs(np.linalg.eigvals(mu * a))))
     inverse = np.linalg.inv(np.eye(count) - mu * a) if spectral < 1 - 1e-8 else None
-    return {"mu": mu, "N0": np.asarray(n0), "normal_rows": normal_rows, "U": influence,
-            "A": a, "inverse": inverse, "spectral": spectral, "count": count}
+    return {
+        "mu": mu,
+        "N0": np.asarray(n0),
+        "normal_rows": normal_rows,
+        "U": influence,
+        "A": a,
+        "inverse": inverse,
+        "spectral": spectral,
+        "count": count,
+    }
 
 
 def friction_capacity_at(model, responses, fn, ft, moment, normal, metric):
@@ -362,7 +370,9 @@ def friction_capacity_at(model, responses, fn, ft, moment, normal, metric):
     if model["inverse"] is None:
         return None
     n0 = model["N0"]
-    _, external_radius = scalar_envelope(n0, model["normal_rows"] @ responses, fn, ft, moment, normal)
+    _, external_radius = scalar_envelope(
+        n0, model["normal_rows"] @ responses, fn, ft, moment, normal
+    )
     maximum = model["inverse"] @ (n0 + external_radius)
     if np.min(maximum) < 0:
         return None
@@ -370,31 +380,77 @@ def friction_capacity_at(model, responses, fn, ft, moment, normal, metric):
     influence = np.atleast_2d(metric) @ model["U"]
     tangent = influence.reshape(len(influence), model["count"], 2)
     radius = model["mu"] * np.linalg.norm(tangent, axis=-1) @ maximum
-    return {"Nmin": float(np.min(minimum)), "Nmax": float(np.max(maximum)), "error_radius": radius}
+    return {
+        "Nmin": float(np.min(minimum)),
+        "Nmax": float(np.max(maximum)),
+        "error_radius": radius,
+    }
 
 
-def head_friction_records(definition, state, setup, stations, contacts, compliance, reactions, locked, revised, flange_force=None):
+def head_friction_records(
+    definition,
+    state,
+    setup,
+    stations,
+    contacts,
+    compliance,
+    reactions,
+    locked,
+    revised,
+    flange_force=None,
+):
     """All CAD-verified supports and clamp pads, including force-controlled ones."""
     records = []
-    locators = [entry["definicion_original"] for entry in setup["contactos"] if entry["grupo"] == "contactos"]
+    locators = [
+        entry["definicion_original"]
+        for entry in setup["contactos"]
+        if entry["grupo"] == "contactos"
+    ]
     if revised:
         locators += definition["geometria_torsion"]["apoyos_adicionales_culata"][state]
     for index, locator in enumerate(locators):
-        records.append((locator["punto_mm"], locator["normal_exterior"], reactions[index], compliance[index]["k_N_mm"] * contacts[index]))
-    closing = {"lateral": 3000, "axial": 2000, "opuesto_primario": definition["construccion"]["revision_culata"]["precarga_contrapunto_primario_N"] if revised else 2500}
+        records.append(
+            (
+                locator["punto_mm"],
+                locator["normal_exterior"],
+                reactions[index],
+                compliance[index]["k_N_mm"] * contacts[index],
+            )
+        )
+    closing = {
+        "lateral": 3000,
+        "axial": 2000,
+        "opuesto_primario": definition["construccion"]["revision_culata"][
+            "precarga_contrapunto_primario_N"
+        ]
+        if revised
+        else 2500,
+    }
     for entry in setup["contactos"]:
         if entry["grupo"] == "contactos":
             continue
         clamp = entry["definicion_original"]
         row = np.zeros(stiffness_size := len(stations) * 6)
-        match = next((record for record in locked if record["punto_mm"] == clamp["punto_mm"]), None)
+        match = next(
+            (record for record in locked if record["punto_mm"] == clamp["punto_mm"]),
+            None,
+        )
         if match:
             row = match["k"] * match["map"]
-        records.append((clamp["punto_mm"], clamp["normal_exterior"], closing[clamp["tipo"]], row))
+        records.append(
+            (clamp["punto_mm"], clamp["normal_exterior"], closing[clamp["tipo"]], row)
+        )
     for primary in definition["geometria_torsion"]["bridas_primarias_culata"][state]:
         if not primary["valido"]:
             raise ValueError("Primary coaxial clamp has no verified surface")
-        records.append((primary["punto_mm"], primary["normal_exterior"], 2500, np.zeros(stiffness_size)))
+        records.append(
+            (
+                primary["punto_mm"],
+                primary["normal_exterior"],
+                2500,
+                np.zeros(stiffness_size),
+            )
+        )
     if revised:
         for pad in definition["geometria_torsion"]["apoyos_adicionales_culata"][state]:
             clamp = pad["brida_coaxial"]
@@ -405,7 +461,14 @@ def head_friction_records(definition, state, setup, stations, contacts, complian
                 if flange_force is None
                 else flange_force
             )
-            records.append((clamp["punto_mm"], clamp["normal_exterior"], coaxial, np.zeros(stiffness_size)))
+            records.append(
+                (
+                    clamp["punto_mm"],
+                    clamp["normal_exterior"],
+                    coaxial,
+                    np.zeros(stiffness_size),
+                )
+            )
     return records
 
 
@@ -492,7 +555,15 @@ def construct_checks(definition, study):
 
 
 def preload_and_incremental(
-    stations, torsions, setup, part, steel, study, definition, revised, j_factor,
+    stations,
+    torsions,
+    setup,
+    part,
+    steel,
+    study,
+    definition,
+    revised,
+    j_factor,
     flange_override=None,
 ):
     """Preserve applied preload when an actuator is mechanically locked."""
@@ -502,7 +573,9 @@ def preload_and_incremental(
     util = study["culata_util"]
     if revised:
         util = dict(util)
-        util["apriete_opuesto_primario_N"] = definition["construccion"]["revision_culata"]["precarga_contrapunto_primario_N"]
+        util["apriete_opuesto_primario_N"] = definition["construccion"][
+            "revision_culata"
+        ]["precarga_contrapunto_primario_N"]
     loads = head_clamps(locators, clamps, util)
     stiffness, contact_map, reference, compliance = elastic_fixture(
         stations, torsions, setup, part, steel, definition, revised, j_factor
@@ -712,12 +785,12 @@ def head_cases(definition, study, sampling, torsions, allowances):
             .get("criterio", "CUL_caras_parciales_perfil_total")
         )
         variants = []
-        documented = definition["construccion"]["revision_culata"]["apoyos_adicionales"][
-            "precarga_brida_coaxial_N"
-        ]
-        hypothesis = definition["construccion"]["revision_culata"]["apoyos_adicionales"][
-            "hipotesis_distinta"
+        documented = definition["construccion"]["revision_culata"][
+            "apoyos_adicionales"
         ]["precarga_brida_coaxial_N"]
+        hypothesis = definition["construccion"]["revision_culata"][
+            "apoyos_adicionales"
+        ]["hipotesis_distinta"]["precarga_brida_coaxial_N"]
         for revised, j_factor, flange in (
             (False, 1, None),
             (True, 1, None),
@@ -755,7 +828,22 @@ def head_cases(definition, study, sampling, torsions, allowances):
             transfer = []
             reaction_radius_max = np.zeros(len(reactions))
             closure_fraction = math.inf
-            friction_model = friction_capacity_model(stiffness, stations, head_friction_records(definition, state, setup, stations, contacts, compliance, reactions, locked, revised, flange))
+            friction_model = friction_capacity_model(
+                stiffness,
+                stations,
+                head_friction_records(
+                    definition,
+                    state,
+                    setup,
+                    stations,
+                    contacts,
+                    compliance,
+                    reactions,
+                    locked,
+                    revised,
+                    flange,
+                ),
+            )
             friction_radii = []
             friction_min, friction_max = math.inf, 0.0
             residual = 0.0
@@ -780,7 +868,9 @@ def head_cases(definition, study, sampling, torsions, allowances):
                 )
                 responses = np.linalg.solve(stiffness, load)
                 transfer.append(normal @ physical @ responses)
-                bound = friction_capacity_at(friction_model, responses, fn, ft, moment, normal, normal @ physical)
+                bound = friction_capacity_at(
+                    friction_model, responses, fn, ft, moment, normal, normal @ physical
+                )
                 if bound is not None:
                     friction_radii.append(float(bound["error_radius"][0]))
                     friction_min = min(friction_min, bound["Nmin"])
@@ -824,7 +914,9 @@ def head_cases(definition, study, sampling, torsions, allowances):
                         "opuesto_primario": 2500,
                     }[kind]
                     if revised and kind == "opuesto_primario":
-                        base_preload = definition["construccion"]["revision_culata"]["precarga_contrapunto_primario_N"]
+                        base_preload = definition["construccion"]["revision_culata"][
+                            "precarga_contrapunto_primario_N"
+                        ]
                     _, radius = scalar_envelope(
                         np.array([base_preload]),
                         np.array([closure["k"] * closure["map"] @ responses]),
@@ -835,7 +927,9 @@ def head_cases(definition, study, sampling, torsions, allowances):
                     )
                     min_locked = min(min_locked, base_preload - float(radius[0]))
                     if radius[0] > 1e-14:
-                        closure_fraction = min(closure_fraction, base_preload / float(radius[0]))
+                        closure_fraction = min(
+                            closure_fraction, base_preload / float(radius[0])
+                        )
             transfer = np.asarray(transfer)
             plane = np.column_stack((np.ones(len(planar)), planar))
             pre_flat = preload - plane @ np.linalg.lstsq(plane, preload, rcond=None)[0]
@@ -856,7 +950,13 @@ def head_cases(definition, study, sampling, torsions, allowances):
             friction_shape = None
             if len(friction_radii) == len(points):
                 total_radius = radius + np.asarray(friction_radii)
-                friction_shape = float(np.max(pre_flat + total_radius) - np.min(pre_flat - total_radius)) + warp_bound
+                friction_shape = (
+                    float(
+                        np.max(pre_flat + total_radius)
+                        - np.min(pre_flat - total_radius)
+                    )
+                    + warp_bound
+                )
             height_shape, height_position = 0.0, 0.0
             if heights:
                 height_field = field_pre @ heights["u_por_error_altura"]
@@ -911,8 +1011,12 @@ def head_cases(definition, study, sampling, torsions, allowances):
             )
             finish = None
             if heights:
-                epsilon = definition["construccion"]["revision_culata"]["error_altura_acabado_propuesto_mm"]
-                height_pair = epsilon * np.sum(np.abs(height_flat[:, None, :] - height_flat[None, :, :]), axis=-1)
+                epsilon = definition["construccion"]["revision_culata"][
+                    "error_altura_acabado_propuesto_mm"
+                ]
+                height_pair = epsilon * np.sum(
+                    np.abs(height_flat[:, None, :] - height_flat[None, :, :]), axis=-1
+                )
                 # Fully varying force orientation from point to point. Keep
                 # machine-frame incremental displacement; only the initial
                 # probed rigid plane may be removed from the preload field.
@@ -924,23 +1028,75 @@ def head_cases(definition, study, sampling, torsions, allowances):
                     coefficients += max(warp_bound - warp_initial, 0)
                 limits = [1.0, closure_fraction]
                 positive = coefficients > 1e-14
-                limits.append(float(np.min((allowances[criterion]["cuota"] - constants[positive]) / coefficients[positive])))
-                reaction_margin_finish = epsilon * np.sum(np.abs(heights["R_por_error_altura"]), axis=1)
+                limits.append(
+                    float(
+                        np.min(
+                            (allowances[criterion]["cuota"] - constants[positive])
+                            / coefficients[positive]
+                        )
+                    )
+                )
+                reaction_margin_finish = epsilon * np.sum(
+                    np.abs(heights["R_por_error_altura"]), axis=1
+                )
                 active = reaction_radius_max > 1e-14
-                limits.append(float(np.min((reactions[active] - reaction_margin_finish[active]) / reaction_radius_max[active])))
+                limits.append(
+                    float(
+                        np.min(
+                            (reactions[active] - reaction_margin_finish[active])
+                            / reaction_radius_max[active]
+                        )
+                    )
+                )
                 # Position/depth uses its own allowance, not the flatness quota.
-                position_key = "CUL_cierres_relacion_A" if "cierres" in name else ("CUL_laterales_error_posicion" if "lateral" in name else ("CUL_cajas_error_profundidad" if "guias" in name else criterion))
+                position_key = (
+                    "CUL_cierres_relacion_A"
+                    if "cierres" in name
+                    else (
+                        "CUL_laterales_error_posicion"
+                        if "lateral" in name
+                        else (
+                            "CUL_cajas_error_profundidad"
+                            if "guias" in name
+                            else criterion
+                        )
+                    )
+                )
                 position_margin = epsilon * np.sum(np.abs(height_field), axis=1)
                 active = radius > 1e-14
-                limits.append(float(np.min((allowances[position_key]["cuota"] - np.abs(preload[active]) - position_margin[active]) / radius[active])))
+                limits.append(
+                    float(
+                        np.min(
+                            (
+                                allowances[position_key]["cuota"]
+                                - np.abs(preload[active])
+                                - position_margin[active]
+                            )
+                            / radius[active]
+                        )
+                    )
+                )
                 factor = 0.8 * max(min(limits), 0)
-                finish = {"factor_maximo_componente": max(min(limits), 0), "factor_propuesto_con_margen20porciento": factor,
-                          "Fn_mayorada_N": factor * fn, "Ft_mayorada_N": factor * ft, "M_mayorado_Nm": factor * moment / 1000,
-                          "error_altura_requerido_mm": epsilon,
-                          "forma_cota_orientacion_variable_mm": float(np.max(constants + factor * coefficients)),
-                          "reaccion_min_prevista_N": float(np.min(reactions - reaction_margin_finish - factor * reaction_radius_max)),
-                          "criterio_posicion": position_key,
-                          "limite": "Ventana de la componente de viga, con todas las cargas escaladas simultáneamente. No certifica fuerza real alcanzable, local de guía/caja, plastificación, secuencia de retirada de bridas ni forma3D. No se adopta como proceso validado."}
+                finish = {
+                    "factor_maximo_componente": max(min(limits), 0),
+                    "factor_propuesto_con_margen20porciento": factor,
+                    "Fn_mayorada_N": factor * fn,
+                    "Ft_mayorada_N": factor * ft,
+                    "M_mayorado_Nm": factor * moment / 1000,
+                    "error_altura_requerido_mm": epsilon,
+                    "forma_cota_orientacion_variable_mm": float(
+                        np.max(constants + factor * coefficients)
+                    ),
+                    "reaccion_min_prevista_N": float(
+                        np.min(
+                            reactions
+                            - reaction_margin_finish
+                            - factor * reaction_radius_max
+                        )
+                    ),
+                    "criterio_posicion": position_key,
+                    "limite": "Ventana de la componente de viga, con todas las cargas escaladas simultáneamente. No certifica fuerza real alcanzable, local de guía/caja, plastificación, secuencia de retirada de bridas ni forma3D. No se adopta como proceso validado.",
+                }
             variants.append(
                 {
                     "util": (
@@ -950,7 +1106,9 @@ def head_cases(definition, study, sampling, torsions, allowances):
                         if revised
                         else "UTIL-CUL-01"
                     ),
-                    "precarga_brida_coaxial_N": documented if flange is None else flange,
+                    "precarga_brida_coaxial_N": documented
+                    if flange is None
+                    else flange,
                     "factor_J_sensibilidad": j_factor,
                     "forma_residual": {
                         "valor_mm": form,
@@ -989,11 +1147,16 @@ def head_cases(definition, study, sampling, torsions, allowances):
                         "mu0": "Resultados de muelles normales sin rigidez tangencial inventada.",
                         "mu015_radio_espectral": friction_model["spectral"],
                         "mu015_cota_forma_incremental_mm_alturas_nominales": friction_shape,
-                        "mu015_reaccion_min_cota_N": friction_min if math.isfinite(friction_min) else None,
-                        "mu015_reaccion_max_cota_N": friction_max if friction_max else None,
-                        "mu015_sin_apertura_acreditada_por_envolvente": friction_min > 0 and friction_shape is not None,
+                        "mu015_reaccion_min_cota_N": friction_min
+                        if math.isfinite(friction_min)
+                        else None,
+                        "mu015_reaccion_max_cota_N": friction_max
+                        if friction_max
+                        else None,
+                        "mu015_sin_apertura_acreditada_por_envolvente": friction_min > 0
+                        and friction_shape is not None,
                         "ley": "Discos |t|<=muN y realimentación de reacciones normales; sin asignar k tangencial de contacto rugoso. Cada punto puede tener historia de fricción distinta. Es sobreenvolvente estática, no predicción de stick/slip.",
-                        "limite": "Si rho>=1 o cota de reacción cruza0 no se acredita contacto cerrado; no significa apertura real demostrada. Estado inicial sin memoria tangencial de apriete; sin altura2micras combinada. La ventana de acabado propuesta usa mu0 y no se convierte en proceso validado con este contraste."
+                        "limite": "Si rho>=1 o cota de reacción cruza0 no se acredita contacto cerrado; no significa apertura real demostrada. Estado inicial sin memoria tangencial de apriete; sin altura2micras combinada. La ventana de acabado propuesta usa mu0 y no se convierte en proceso validado con este contraste.",
                     },
                     "conformidad_3d": False,
                 }

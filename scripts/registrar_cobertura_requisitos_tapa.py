@@ -30,11 +30,25 @@ ROOT = Path(__file__).resolve().parents[1]
 ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
 PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
 DEST_COBERTURA = ROOT / "data/definicion-piezas/resultados/cobertura-caras-tapa.json"
-DEST_REQUISITOS = ROOT / "data/definicion-piezas/resultados/requisitos-completos-tapa.json"
+DEST_REQUISITOS = (
+    ROOT / "data/definicion-piezas/resultados/requisitos-completos-tapa.json"
+)
 
 ANGULO_CUNA_DEG = 8.0
-NORMAL_A = np.array([0.0, math.sin(math.radians(ANGULO_CUNA_DEG)), math.cos(math.radians(ANGULO_CUNA_DEG))])
-NORMAL_C = np.array([0.0, -math.cos(math.radians(ANGULO_CUNA_DEG)), math.sin(math.radians(ANGULO_CUNA_DEG))])
+NORMAL_A = np.array(
+    [
+        0.0,
+        math.sin(math.radians(ANGULO_CUNA_DEG)),
+        math.cos(math.radians(ANGULO_CUNA_DEG)),
+    ]
+)
+NORMAL_C = np.array(
+    [
+        0.0,
+        -math.cos(math.radians(ANGULO_CUNA_DEG)),
+        math.sin(math.radians(ANGULO_CUNA_DEG)),
+    ]
+)
 
 
 def _cargar_solido(ruta):
@@ -71,7 +85,10 @@ def _dist_seg(p, a, b):
 def _medir_ligamentos_y_cobertura(entrega):
     """Mide ligamentos de los 7 taladros Ø10 y cobertura 2D sobre las 9 caras de junta."""
     trsf = gp_Trsf()
-    trsf.SetRotation(gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 0.0, 0.0)), math.radians(ANGULO_CUNA_DEG))
+    trsf.SetRotation(
+        gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 0.0, 0.0)),
+        math.radians(ANGULO_CUNA_DEG),
+    )
     forma_m = BRepBuilderAPI_Transform(entrega, trsf, True).Shape()
 
     caras = []
@@ -107,11 +124,17 @@ def _medir_ligamentos_y_cobertura(entrega):
     for idx, f_cyl, cyl in taladro_caras:
         loc = cyl.Location()
         centros_2d.append((idx, float(loc.X()), float(loc.Y())))
-        dmin = min(float(BRepExtrema_DistShapeShape(f_cyl, f_ext).Value()) for f_ext in bordes_exteriores)
+        dmin = min(
+            float(BRepExtrema_DistShapeShape(f_cyl, f_ext).Value())
+            for f_ext in bordes_exteriores
+        )
         ligamentos.append(
             {
                 "cara": f"F{idx:03d}",
-                "centro_maquina_mm": [round(float(loc.X()), 3), round(float(loc.Y()), 3)],
+                "centro_maquina_mm": [
+                    round(float(loc.X()), 3),
+                    round(float(loc.Y()), 3),
+                ],
                 "diametro_entrega_mm": round(2.0 * float(cyl.Radius()), 3),
                 "ligamento_minimo_borde_exterior_mm": round(dmin, 3),
             }
@@ -130,7 +153,12 @@ def _medir_ligamentos_y_cobertura(entrega):
     rc = ciclo["radio_arco_mm"]
     for a in range(360):
         t0, t1 = math.radians(a), math.radians(a + 1)
-        segs_fase1.append(((cx + rc * math.cos(t0), cy + rc * math.sin(t0)), (cx + rc * math.cos(t1), cy + rc * math.sin(t1))))
+        segs_fase1.append(
+            (
+                (cx + rc * math.cos(t0), cy + rc * math.sin(t0)),
+                (cx + rc * math.cos(t1), cy + rc * math.sin(t1)),
+            )
+        )
     segs_fase1.append((ciclo["entrada_arco_xy_mm"], (cx, cy - rc)))
     segs_totales = list(segs_fase1) + [ciclo["segmento_tras_traslado_xy_mm"]]
 
@@ -147,10 +175,21 @@ def _medir_ligamentos_y_cobertura(entrega):
         ys = np.arange(mn.Y() + 0.5, mx.Y(), 1.0)
         for x in xs:
             for y in ys:
-                if BRepClass_FaceClassifier(f_j, gp_Pnt(float(x), float(y), 82.141179), 1e-3).State() in (TopAbs_IN, TopAbs_ON):
+                if BRepClass_FaceClassifier(
+                    f_j, gp_Pnt(float(x), float(y), 82.141179), 1e-3
+                ).State() in (TopAbs_IN, TopAbs_ON):
                     total_pts += 1
-                    d1 = min(_dist_seg((float(x), float(y)), s[0], s[1]) for s in segs_fase1)
-                    d2 = min(d1, _dist_seg((float(x), float(y)), segs_totales[-1][0], segs_totales[-1][1]))
+                    d1 = min(
+                        _dist_seg((float(x), float(y)), s[0], s[1]) for s in segs_fase1
+                    )
+                    d2 = min(
+                        d1,
+                        _dist_seg(
+                            (float(x), float(y)),
+                            segs_totales[-1][0],
+                            segs_totales[-1][1],
+                        ),
+                    )
                     max_d_f1 = max(max_d_f1, d1)
                     max_d_tot = max(max_d_tot, d2)
                     if d1 <= 80.0:
@@ -178,9 +217,16 @@ def main():
     entrega = _cargar_solido(ENTREGA_STEP)
     _cargar_solido(PREFORMA_STEP)
 
-    junta_9, taladros_7, apoyo_a_2, frentes_x, laterales_ym, bovedas_7, conductos_14, otras = (
-        [], [], [], [], [], [], [], []
-    )
+    (
+        junta_9,
+        taladros_7,
+        apoyo_a_2,
+        frentes_x,
+        laterales_ym,
+        bovedas_7,
+        conductos_14,
+        otras,
+    ) = ([], [], [], [], [], [], [], [])
     areas_junta = 0.0
     areas_apoyo_a = 0.0
     exp = TopExp_Explorer(entrega, TopAbs_FACE)
@@ -196,10 +242,16 @@ def main():
                 n = -n
             loc = surf.Plane().Location()
             nd = float(np.dot(NORMAL_A, [loc.X(), loc.Y(), loc.Z()]))
-            if abs(float(np.dot(n, -NORMAL_A)) - 1.0) < 1e-4 and abs(nd - 82.141179) < 0.05:
+            if (
+                abs(float(np.dot(n, -NORMAL_A)) - 1.0) < 1e-4
+                and abs(nd - 82.141179) < 0.05
+            ):
                 junta_9.append(idx)
                 areas_junta += _area_mm2(f)
-            elif abs(float(np.dot(n, NORMAL_A)) - 1.0) < 1e-4 and abs(nd - 92.141179) < 0.05:
+            elif (
+                abs(float(np.dot(n, NORMAL_A)) - 1.0) < 1e-4
+                and abs(nd - 92.141179) < 0.05
+            ):
                 apoyo_a_2.append(idx)
                 areas_apoyo_a += _area_mm2(f)
             elif abs(abs(n[0]) - 1.0) < 1e-3:
@@ -227,19 +279,58 @@ def main():
         raise RuntimeError(f"Partición incompleta: total={idx}, otras={otras}")
 
     subzonas = [
-        ("TAP-1", "Plano de junta con culata (2 largueros F005/F142 + 7 puentes coplanarios N·x=82,141 mm)", "Plane", "Mecanizada (TAP-01 planeado R245, -1,5 mm)", junta_9),
-        ("TAP-2", "7 taladros pasantes de fijación Ø7 -> Ø10 H11 (L=10,0 mm acabado / 11,5 mm bruto)", "Cylinder", "Mecanizada (TAP-01 mandrinado CoroBore, +1,5 mm radial)", taladros_7),
-        ("TAP-3", "2 bandas traseras de apoyo datum A (N·x=92,141 mm; alojan A1, A2, A3 y contrapunto)", "Plane", "Conservada HPDC (referencia primaria A)", apoyo_a_2),
-        ("TAP-4", "73 caras frontales longitudinales (±X) y nervios (incluye datum B1/B2 en F001/F007 y XB en F031)", "Plane", "Conservada HPDC (incluye datum B)", frentes_x),
-        ("TAP-5", "31 caras laterales transversales (±ym; incluye datum C en F138 y apriete OC en F086)", "Plane", "Conservada HPDC (incluye datum C)", laterales_ym),
-        ("TAP-6", "7 bóvedas cilíndricas (1×Ø180 F004 + 6×Ø160) y 14 conductos cilíndricos Ø11 mm", "Cylinder", "Conservada HPDC (sin función de inyector/sensor atribuida en esta fase)", bovedas_7 + conductos_14),
+        (
+            "TAP-1",
+            "Plano de junta con culata (2 largueros F005/F142 + 7 puentes coplanarios N·x=82,141 mm)",
+            "Plane",
+            "Mecanizada (TAP-01 planeado R245, -1,5 mm)",
+            junta_9,
+        ),
+        (
+            "TAP-2",
+            "7 taladros pasantes de fijación Ø7 -> Ø10 H11 (L=10,0 mm acabado / 11,5 mm bruto)",
+            "Cylinder",
+            "Mecanizada (TAP-01 mandrinado CoroBore, +1,5 mm radial)",
+            taladros_7,
+        ),
+        (
+            "TAP-3",
+            "2 bandas traseras de apoyo datum A (N·x=92,141 mm; alojan A1, A2, A3 y contrapunto)",
+            "Plane",
+            "Conservada HPDC (referencia primaria A)",
+            apoyo_a_2,
+        ),
+        (
+            "TAP-4",
+            "73 caras frontales longitudinales (±X) y nervios (incluye datum B1/B2 en F001/F007 y XB en F031)",
+            "Plane",
+            "Conservada HPDC (incluye datum B)",
+            frentes_x,
+        ),
+        (
+            "TAP-5",
+            "31 caras laterales transversales (±ym; incluye datum C en F138 y apriete OC en F086)",
+            "Plane",
+            "Conservada HPDC (incluye datum C)",
+            laterales_ym,
+        ),
+        (
+            "TAP-6",
+            "7 bóvedas cilíndricas (1×Ø180 F004 + 6×Ø160) y 14 conductos cilíndricos Ø11 mm",
+            "Cylinder",
+            "Conservada HPDC (sin función de inyector/sensor atribuida en esta fase)",
+            bovedas_7 + conductos_14,
+        ),
     ]
     asignadas = [i for *_, lst in subzonas for i in lst]
     if len(asignadas) != 143 or set(asignadas) != set(range(143)):
         raise RuntimeError("La partición F000–F142 contiene duplicados u omisiones")
 
     mediciones = _medir_ligamentos_y_cobertura(entrega)
-    por_trat = {"Mecanizada": len(junta_9) + len(taladros_7), "Conservada HPDC": 143 - (len(junta_9) + len(taladros_7))}
+    por_trat = {
+        "Mecanizada": len(junta_9) + len(taladros_7),
+        "Conservada HPDC": 143 - (len(junta_9) + len(taladros_7)),
+    }
 
     cobertura = {
         "alcance": "Partición exhaustiva 143/143 caras F000–F142 de Tapa Culata.step, ligamentos de taladros y cobertura 2D BRep de junta.",
@@ -333,7 +424,10 @@ def main():
             },
             {
                 "id": "TAP_aristas_rebaba",
-                "caras": ["14 bocas de taladros", "4.399,73 mm contorno exterior de junta"],
+                "caras": [
+                    "14 bocas de taladros",
+                    "4.399,73 mm contorno exterior de junta",
+                ],
                 "unidad": "mm",
                 "tipo": "intervalo",
                 "limites": [-0.20, 0.0],
@@ -353,7 +447,14 @@ def main():
             },
             {
                 "id": "TAP_conservadas_HPDC",
-                "caras": [f"F{i:03d}" for i in apoyo_a_2 + frentes_x + laterales_ym + bovedas_7 + conductos_14],
+                "caras": [
+                    f"F{i:03d}"
+                    for i in apoyo_a_2
+                    + frentes_x
+                    + laterales_ym
+                    + bovedas_7
+                    + conductos_14
+                ],
                 "unidad": "mm",
                 "tipo": "referencia_iso_8062_3",
                 "nota": "127 caras conservadas HPDC bajo tolerancias generales UNE-EN ISO 8062-3:2023 (DCTG 9 = 3,6 mm en >400..630 mm, GCTG 3 = 0,9 mm planitud, pared DCTG 10 = 2,2 mm).",

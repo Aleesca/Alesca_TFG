@@ -1,4 +1,3 @@
-
 import importlib
 import math
 import sys
@@ -31,9 +30,12 @@ def test_longitudes_ensambladas_cierran_con_cotas_y_supuestos(config):
     assert cases["duo"]["longitud_total_ensamblada_m"] == pytest.approx(
         4.49 + 12.0 + 3.5 + 12.0
     )
-    assert config["componentes"]["fliegl_link"]["cotas"][
-        "kingpin_a_quinta_rueda_trasera_m"
-    ]["etiqueta"] == "hipotesis"
+    assert (
+        config["componentes"]["fliegl_link"]["cotas"][
+            "kingpin_a_quinta_rueda_trasera_m"
+        ]["etiqueta"]
+        == "hipotesis"
+    )
 
 
 def test_geometria_de_ejes_semi_y_acoples_permanece_constante(config):
@@ -44,9 +46,9 @@ def test_geometria_de_ejes_semi_y_acoples_permanece_constante(config):
     hitch = rows[1]["front_hitch"]
     axle = rows[1]["axle_centers"][1]
     assert math.dist(hitch, axle) == pytest.approx(7.7)
-    assert [math.dist(hitch, point) for point in rows[1]["axle_centers"]] == pytest.approx(
-        [6.39, 7.7, 9.01]
-    )
+    assert [
+        math.dist(hitch, point) for point in rows[1]["axle_centers"]
+    ] == pytest.approx([6.39, 7.7, 9.01])
     tail = model.add(hitch, model.scale(model.unit(rows[1]["heading_rad"]), -12.0))
     assert math.dist(hitch, tail) == pytest.approx(12.0)
     bdouble = config["vehiculos_estudio"][1]
@@ -89,7 +91,9 @@ def test_acoples_se_mantienen_coincidentes_en_toda_la_trayectoria(
         rows = model.pose_geometry(state, tractor, chain)
         tractor_kingpin = model.add(
             (state[0], state[1]),
-            model.scale(model.unit(state[2]), model.TRACTOR_KINGPIN_AHEAD_OF_REAR_AXLE_M),
+            model.scale(
+                model.unit(state[2]), model.TRACTOR_KINGPIN_AHEAD_OF_REAR_AXLE_M
+            ),
         )
         assert math.dist(tractor_kingpin, rows[1]["front_hitch"]) < 1e-8
         for parent, child in pairwise(rows[1:]):
@@ -127,4 +131,3 @@ def test_resultado_completo_declara_modelo_discreto_y_sin_limites_fabricante(con
         for run in result["resultados"]
         for joint in run["articulaciones"]
     )
-

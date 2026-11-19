@@ -22,27 +22,60 @@ def filas(recuento, ciguenal):
     capacidad_unitaria = horas * 3600 * disponibilidad / entradas
     resultado = []
     for p in recuento["puestos"]:
-        resultado.append((p["recurso"], p["residencia_equivalente_s_pieza"],
-                          p["unidades_con_calidad_y_disponibilidad_hipotesis"], RECUENTO))
+        resultado.append(
+            (
+                p["recurso"],
+                p["residencia_equivalente_s_pieza"],
+                p["unidades_con_calidad_y_disponibilidad_hipotesis"],
+                RECUENTO,
+            )
+        )
     for p in ciguenal["puestos_funcionales"]:
-        resultado.append((p["recurso"], p["carga_equivalente_s_pieza"],
-                          p["unidades_condicionadas_eta_A"], CIG))
-    return [(nombre, carga, unidades, unidades * capacidad_unitaria - carga,
-             carga / (unidades * capacidad_unitaria), origen)
-            for nombre, carga, unidades, origen in resultado]
+        resultado.append(
+            (
+                p["recurso"],
+                p["carga_equivalente_s_pieza"],
+                p["unidades_condicionadas_eta_A"],
+                CIG,
+            )
+        )
+    return [
+        (
+            nombre,
+            carga,
+            unidades,
+            unidades * capacidad_unitaria - carga,
+            carga / (unidades * capacidad_unitaria),
+            origen,
+        )
+        for nombre, carga, unidades, origen in resultado
+    ]
 
 
 def sensibilidad_centro_culata(recuento, ciguenal):
     """Escala el ciclo de culata y conserva fija la preparación agrupada."""
     puesto = next(p for p in recuento["puestos"] if p["recurso"] == "centro_culata")
-    preparacion = sum(p["preparacion_amortizada_s_pieza"] for p in
-                      recuento["preparaciones_culata_hipotesis"] if p["recurso"] == "centro_culata")
+    preparacion = sum(
+        p["preparacion_amortizada_s_pieza"]
+        for p in recuento["preparaciones_culata_hipotesis"]
+        if p["recurso"] == "centro_culata"
+    )
     ciclo = puesto["residencia_equivalente_s_pieza"] - preparacion
     programa = ciguenal["programa"]
-    capacidad = (programa["horas_nominales_anuales"] * 3600 * programa["disponibilidad_hipotesis"]
-                 / programa["entradas_anuales_hipotesis"])
-    return [(factor, ciclo * factor + preparacion, math.ceil((ciclo * factor + preparacion) / capacidad))
-            for factor in (0.8, 1.0, 1.35, 1.5)]
+    capacidad = (
+        programa["horas_nominales_anuales"]
+        * 3600
+        * programa["disponibilidad_hipotesis"]
+        / programa["entradas_anuales_hipotesis"]
+    )
+    return [
+        (
+            factor,
+            ciclo * factor + preparacion,
+            math.ceil((ciclo * factor + preparacion) / capacidad),
+        )
+        for factor in (0.8, 1.0, 1.35, 1.5)
+    ]
 
 
 def main():
@@ -50,7 +83,9 @@ def main():
     print("Recurso | Carga s/pz | Unidades | Margen s/pz | Utilización | Origen")
     print("--- | ---: | ---: | ---: | ---: | ---")
     for nombre, carga, unidades, margen, uso, origen in filas(*registros):
-        print(f"{nombre} | {carga:.3f} | {unidades} | {margen:.3f} | {uso:.1%} | {origen}")
+        print(
+            f"{nombre} | {carga:.3f} | {unidades} | {margen:.3f} | {uso:.1%} | {origen}"
+        )
     print("\nCentro de culata: factor sobre ciclo; preparación agrupada fija")
     print("Factor | Carga s/pz | Unidades condicionadas")
     print("---: | ---: | ---:")

@@ -27,7 +27,9 @@ def unwrap_fusion_output(raw_text):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("captura", type=Path, help="JSON emitido por run_fusion.py o Fusion")
+    parser.add_argument(
+        "captura", type=Path, help="JSON emitido por run_fusion.py o Fusion"
+    )
     args = parser.parse_args()
     result = unwrap_fusion_output(args.captura.read_text(encoding="utf-8-sig"))
 
@@ -35,7 +37,10 @@ def main():
         raise ValueError("Ha cambiado ciguenal-fusion.json")
     if sha(ROOT / "data/cad/Ciguenal.step") != result["step_orig_sha256"]:
         raise ValueError("Ha cambiado Ciguenal.step")
-    if sha(ROOT / "data/cad/estudio/preforma-ciguenal-reservas-axiales.step") != result["step_pre_sha256"]:
+    if (
+        sha(ROOT / "data/cad/estudio/preforma-ciguenal-reservas-axiales.step")
+        != result["step_pre_sha256"]
+    ):
         raise ValueError("Ha cambiado preforma-ciguenal-reservas-axiales.step")
     if (
         result["document_id"] != "urn:adsk.wipprod:dm.lineage:gbxOKw3WQQ6zH6kUEYDjsg"

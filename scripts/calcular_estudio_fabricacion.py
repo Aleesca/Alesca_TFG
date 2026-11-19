@@ -12,8 +12,6 @@ import json
 import math
 from pathlib import Path
 
-import numpy as np
-
 import almacen_datos as _datos_sqlite
 from calcular_amarres_estudio import head_fixture
 
@@ -163,8 +161,16 @@ def fusion_calculations(data, confirmed_hash, hashes):
     scripts_posteriores = []
     codigo_fusion_historico = []
     for name, expected in fusion["huellas_sha256"].items():
-        if name == "scripts/fusion_estudio_fabricacion.py" and not _datos_sqlite.exists(ROOT / name):
-            codigo_fusion_historico.append({"archivo": name, "sha256": expected, "limite": "Código retirado; huella histórica no comprobada."})
+        if name == "scripts/fusion_estudio_fabricacion.py" and not _datos_sqlite.exists(
+            ROOT / name
+        ):
+            codigo_fusion_historico.append(
+                {
+                    "archivo": name,
+                    "sha256": expected,
+                    "limite": "Código retirado; huella histórica no comprobada.",
+                }
+            )
             continue
         actual = digest(ROOT / name)
         if actual != expected:
@@ -293,14 +299,19 @@ def main():
     args = parser.parse_args()
     result = calculate(
         args.fusion_sha256
-        or digest(
-            ROOT
-            / _datos_sqlite.load(ROOT / DATA)["fuentes"]["fusion"]
-        )
+        or digest(ROOT / _datos_sqlite.load(ROOT / DATA)["fuentes"]["fusion"])
     )
     target = ROOT / OUT
     target.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(target, result, ensure_ascii=False, indent=2, allow_nan=False, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        target,
+        result,
+        ensure_ascii=False,
+        indent=2,
+        allow_nan=False,
+        encoding="utf-8",
+        suffix="\n",
+    )
     print(
         json.dumps(
             {

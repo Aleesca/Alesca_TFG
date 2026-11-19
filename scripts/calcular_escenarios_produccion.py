@@ -32,7 +32,9 @@ def calcular(config):
         or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in reserves)
         or not 0 < reserves[0] <= reserves[1]
     ):
-        raise ValueError("Las reservas conservadas tienen que ser un intervalo positivo")
+        raise ValueError(
+            "Las reservas conservadas tienen que ser un intervalo positivo"
+        )
     rows = []
     for scenario in config["escenarios"]:
         volume = scenario["piezas_anuales_por_familia"]
@@ -147,7 +149,14 @@ def main():
             "scripts/calcular_envolvente_planta_preliminar.py",
         ]
     }
-    _datos_sqlite.save(ROOT / "data/emplazamiento/resultados/escenarios-produccion.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        ROOT / "data/emplazamiento/resultados/escenarios-produccion.json",
+        result,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
 
 
 if __name__ == "__main__":

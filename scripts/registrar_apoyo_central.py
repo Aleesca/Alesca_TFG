@@ -19,15 +19,21 @@ def main():
     for key in ("source", "stock_data"):
         if datos.digest(ROOT / result[key]) != result[f"{key}_sha256"]:
             raise ValueError(f"Ha cambiado la entrada {key}")
-    if hashlib.sha256((ROOT / result["step"]).read_bytes()).hexdigest() != result["step_sha256"]:
+    if (
+        hashlib.sha256((ROOT / result["step"]).read_bytes()).hexdigest()
+        != result["step_sha256"]
+    ):
         raise ValueError("Ha cambiado el STEP de la preforma")
-    if (result["document_id"] != "urn:adsk.wipprod:dm.lineage:gbxOKw3WQQ6zH6kUEYDjsg"
-            or result["version"] != 1 or result["face_count"] != 176
-            or result["preform_face_count"] != 145
-            or result["identity_max_area_delta_mm2"] > 0.001
-            or result["identity_max_bbox_delta_mm"] > 0.001
-            or result["initial_support"]["test"]["errors"]
-            or result["intermediate_support"]["test"]["errors"]):
+    if (
+        result["document_id"] != "urn:adsk.wipprod:dm.lineage:gbxOKw3WQQ6zH6kUEYDjsg"
+        or result["version"] != 1
+        or result["face_count"] != 176
+        or result["preform_face_count"] != 145
+        or result["identity_max_area_delta_mm2"] > 0.001
+        or result["identity_max_bbox_delta_mm"] > 0.001
+        or result["initial_support"]["test"]["errors"]
+        or result["intermediate_support"]["test"]["errors"]
+    ):
         raise ValueError("La captura no supera el control geométrico")
     script = ROOT / "scripts/evaluar_apoyo_central_fusion.py"
     result["script"] = script.relative_to(ROOT).as_posix()

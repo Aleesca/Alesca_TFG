@@ -181,18 +181,26 @@ def main():
         parser.error("--inmuebles requiere --libro y --comparacion")
     result = calcular(_datos_sqlite.read_text(args.entrada, encoding="utf-8-sig"))
     result["fuente"] = args.entrada.as_posix()
-    result["sha256_fuente"] = hashlib.sha256(_datos_sqlite.read_bytes(args.entrada)).hexdigest()
+    result["sha256_fuente"] = hashlib.sha256(
+        _datos_sqlite.read_bytes(args.entrada)
+    ).hexdigest()
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(args.salida, result, ensure_ascii=False, indent=2, allow_nan=False, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        args.salida,
+        result,
+        ensure_ascii=False,
+        indent=2,
+        allow_nan=False,
+        encoding="utf-8",
+        suffix="\n",
+    )
     if args.libro:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
         from emplazamiento_ahp import evaluate, json_default, read_book
 
         model = read_book(args.libro)
         if args.inmuebles:
-            model = actualizar_inmuebles(
-                model, _datos_sqlite.load(args.inmuebles)
-            )
+            model = actualizar_inmuebles(model, _datos_sqlite.load(args.inmuebles))
         model["ponderacion_directa"] = result
         evaluation = evaluate(model)
         evaluation["entrada_libro"] = {
@@ -202,10 +210,21 @@ def main():
         if args.inmuebles:
             evaluation["identificacion_inmuebles"] = {
                 "ruta": args.inmuebles.as_posix(),
-                "sha256": hashlib.sha256(_datos_sqlite.read_bytes(args.inmuebles)).hexdigest(),
+                "sha256": hashlib.sha256(
+                    _datos_sqlite.read_bytes(args.inmuebles)
+                ).hexdigest(),
             }
         args.comparacion.parent.mkdir(parents=True, exist_ok=True)
-        _datos_sqlite.save(args.comparacion, evaluation, ensure_ascii=False, indent=2, default=json_default, allow_nan=False, encoding="utf-8", suffix='\n')
+        _datos_sqlite.save(
+            args.comparacion,
+            evaluation,
+            ensure_ascii=False,
+            indent=2,
+            default=json_default,
+            allow_nan=False,
+            encoding="utf-8",
+            suffix="\n",
+        )
 
 
 if __name__ == "__main__":

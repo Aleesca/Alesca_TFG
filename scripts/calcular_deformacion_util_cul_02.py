@@ -37,7 +37,9 @@ def load(path):
 
 def save(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(path, value, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        path, value, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
 
 
 def sha(path):
@@ -371,7 +373,11 @@ def solve(
     if solver != "ITERATIVE SCALING":
         suffix = "pastix" if solver == "PASTIX" else "ichol"
         job = job.with_name(job.stem + f"-{suffix}.inp")
-        _datos_sqlite.write_text(job, inp.replace("SOLVER=ITERATIVE SCALING", f"SOLVER={solver}"), encoding="ascii")
+        _datos_sqlite.write_text(
+            job,
+            inp.replace("SOLVER=ITERATIVE SCALING", f"SOLVER={solver}"),
+            encoding="ascii",
+        )
     # Una repetición no puede conservar el estado terminado del ensayo anterior.
     _datos_sqlite.unlink(job.with_suffix(".resultado.json"), missing_ok=True)
     started = time.monotonic()
@@ -439,7 +445,9 @@ def solve(
                     system_reserve = True
             if solver.startswith("ITERATIVE") and time.monotonic() - checked > 5:
                 checked = time.monotonic()
-                current = _datos_sqlite.read_text(job.with_suffix(".stdout.txt"), encoding="utf-8", errors="replace")
+                current = _datos_sqlite.read_text(
+                    job.with_suffix(".stdout.txt"), encoding="utf-8", errors="replace"
+                )
                 iterations = re.findall(
                     r"iteration=\s*(\d+), error=\s*([\deE+.-]+), limit=([\deE+.-]+)",
                     current,
@@ -455,12 +463,15 @@ def solve(
                         interrupted_iterations = True
                         process.terminate()
             time.sleep(1)
-    text = _datos_sqlite.read_text(job.with_suffix(".stdout.txt"), encoding="utf-8", errors="replace")
+    text = _datos_sqlite.read_text(
+        job.with_suffix(".stdout.txt"), encoding="utf-8", errors="replace"
+    )
     dat = job.with_suffix(".dat")
     frd = job.with_suffix(".frd")
     displacement = (
         _datos_sqlite.exists(dat)
-        and "displacements" in _datos_sqlite.read_text(dat, encoding="ascii", errors="replace").lower()
+        and "displacements"
+        in _datos_sqlite.read_text(dat, encoding="ascii", errors="replace").lower()
     )
     result = {
         "solver": solver,
@@ -543,8 +554,12 @@ def main():
     node_ids, xyz, elements = read_mesh(args.malla)
     definition = load(ROOT / "data/fabricacion/rigidez-amarres.json")
     study = load(ROOT / "data/fabricacion/estudio-fabricacion.json")
-    sampling = load(ROOT / "data/definicion-piezas/resultados/muestreo-rigidez-cad.json")
-    audit = load(ROOT / "data/definicion-piezas/resultados/contactos-util-cul-02-step.json")
+    sampling = load(
+        ROOT / "data/definicion-piezas/resultados/muestreo-rigidez-cad.json"
+    )
+    audit = load(
+        ROOT / "data/definicion-piezas/resultados/contactos-util-cul-02-step.json"
+    )
     assert audit["todos_discos_validos"]
     pads = documented_pads(definition, sampling)
     for pad in pads:

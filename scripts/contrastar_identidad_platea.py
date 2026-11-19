@@ -236,7 +236,9 @@ def plot(result):
         fontsize=9,
     )
     fig.subplots_adjust(top=0.88, bottom=0.11, left=0.04, right=0.96)
-    fig.savefig(ROOT / "TFG_Memoria/Figuras/emplazamiento/identidad-platea.pdf", dpi=200)
+    fig.savefig(
+        ROOT / "TFG_Memoria/Figuras/emplazamiento/identidad-platea.pdf", dpi=200
+    )
     image_path = ROOT / "data/emplazamiento/resultados/identidad-platea.png"
     image_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(image_path, dpi=200)
@@ -258,9 +260,17 @@ def main():
         Path(__file__).relative_to(ROOT).as_posix(),
     ]
     result["huellas_sha256"] = {
-        p: hashlib.sha256(_datos_sqlite.read_bytes(ruta_fuente(p))).hexdigest() for p in paths
+        p: hashlib.sha256(_datos_sqlite.read_bytes(ruta_fuente(p))).hexdigest()
+        for p in paths
     }
-    _datos_sqlite.save(ROOT / record["resultado_geometrico"], result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        ROOT / record["resultado_geometrico"],
+        result,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
     plot(result)
     print(
         json.dumps(

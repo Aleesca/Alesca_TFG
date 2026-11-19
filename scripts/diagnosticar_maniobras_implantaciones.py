@@ -1,4 +1,5 @@
 """Barridos completos hipotéticos para maniobras de carga en finalistas."""
+
 from __future__ import annotations
 
 import json
@@ -24,10 +25,17 @@ import calcular_maniobras_preliminares as motor
 
 CONFIG = ROOT / "data/emplazamiento/encajes-finalistas.json"
 VEHICLES = ROOT / "data/emplazamiento/vehiculos-preliminares.json"
-OUTPUT = ROOT / "data/emplazamiento/resultados/diagnostico-maniobras-implantaciones.json"
-SUMMARY = ROOT / "data/emplazamiento/resultados/diagnostico-maniobras-implantaciones-resumen.json"
+OUTPUT = (
+    ROOT / "data/emplazamiento/resultados/diagnostico-maniobras-implantaciones.json"
+)
+SUMMARY = (
+    ROOT
+    / "data/emplazamiento/resultados/diagnostico-maniobras-implantaciones-resumen.json"
+)
 ROUTES = ROOT / "data/emplazamiento/trazados-maniobras-preliminares.json"
-FIGURE_PNG = ROOT / "data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png"
+FIGURE_PNG = (
+    ROOT / "data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png"
+)
 FIGURE_PDF = ROOT / "TFG_Memoria/Figuras/emplazamiento/maniobras-implantaciones-ems.pdf"
 POSITION_TOL = 0.1
 POSE_SAVE_INTERVAL_M = 1.0
@@ -47,11 +55,13 @@ def docks_for(case, config):
     alternative = raw[key]
     docks = []
     for dock in alternative["muelles"]:
-        docks.append({
-            **dock,
-            "segments": [tuple(segment) for segment in dock["segments"]],
-            "nota_alternativa": alternative["nota"],
-        })
+        docks.append(
+            {
+                **dock,
+                "segments": [tuple(segment) for segment in dock["segments"]],
+                "nota_alternativa": alternative["nota"],
+            }
+        )
     return docks
 
 
@@ -70,13 +80,15 @@ def simulate_route(spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=Non
     initial_rows = motor.pose_geometry(state, tractor, chain)
     for i, row in enumerate(initial_rows):
         sweeps[i].append(motor.rectangle_for_pose(row))
-    poses = [{
-        "s_m": 0.0,
-        "segmento": "inicio",
-        "eje_tractora_xy_m": [round(state[0], 3), round(state[1], 3)],
-        "rumbos_deg": [round(math.degrees(a), 3) for a in state[2:]],
-        "articulaciones_deg": [0.0] * len(chain),
-    }]
+    poses = [
+        {
+            "s_m": 0.0,
+            "segmento": "inicio",
+            "eje_tractora_xy_m": [round(state[0], 3), round(state[1], 3)],
+            "rumbos_deg": [round(math.degrees(a), 3) for a in state[2:]],
+            "articulaciones_deg": [0.0] * len(chain),
+        }
+    ]
     next_pose_station = POSE_SAVE_INTERVAL_M
     reverse_parts = []
     reverse_art_start = None
@@ -95,7 +107,11 @@ def simulate_route(spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=Non
         while remaining > 1e-9:
             step = min(ds, remaining)
             state = motor.rk4_step(
-                state, step, curvature, direction, chain,
+                state,
+                step,
+                curvature,
+                direction,
+                chain,
                 tractor["hitch_from_rear_axle_m"],
             )
             for i in range(2, len(state)):
@@ -106,30 +122,52 @@ def simulate_route(spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=Non
             for i, row in enumerate(rows):
                 # The full sweep retains every RK4 pose, not only the published 1 m snapshots.
                 sweeps[i].append(motor.rectangle_for_pose(row))
-            angles = [motor.wrap_angle(state[3 + i] - state[2 + i]) for i in range(len(chain))]
+            angles = [
+                motor.wrap_angle(state[3 + i] - state[2 + i]) for i in range(len(chain))
+            ]
             for i, angle in enumerate(angles):
                 articulation_max[i] = max(articulation_max[i], abs(angle))
-                offset = (rows[i + 1]["center"][0] - state[0], rows[i + 1]["center"][1] - state[1])
-                lateral_max[i] = max(lateral_max[i], abs(motor.dot(offset, motor.normal(state[2]))))
+                offset = (
+                    rows[i + 1]["center"][0] - state[0],
+                    rows[i + 1]["center"][1] - state[1],
+                )
+                lateral_max[i] = max(
+                    lateral_max[i], abs(motor.dot(offset, motor.normal(state[2])))
+                )
             if direction < 0:
                 reverse_parts.extend(motor.rectangle_for_pose(row) for row in rows)
                 reverse_art_end = [round(math.degrees(angle), 3) for angle in angles]
             if station >= next_pose_station - 1e-8 or remaining <= 1e-9:
-                poses.append({
-                    "s_m": round(station, 3),
-                    "segmento": name,
-                    "eje_tractora_xy_m": [round(state[0], 3), round(state[1], 3)],
-                    "rumbos_deg": [round(math.degrees(a), 3) for a in state[2:]],
-                    "articulaciones_deg": [round(math.degrees(angle), 3) for angle in angles],
-                })
+                poses.append(
+                    {
+                        "s_m": round(station, 3),
+                        "segmento": name,
+                        "eje_tractora_xy_m": [round(state[0], 3), round(state[1], 3)],
+                        "rumbos_deg": [round(math.degrees(a), 3) for a in state[2:]],
+                        "articulaciones_deg": [
+                            round(math.degrees(angle), 3) for angle in angles
+                        ],
+                    }
+                )
                 while next_pose_station <= station + 1e-8:
                     next_pose_station += POSE_SAVE_INTERVAL_M
-        boundaries.append({"fase": name, "s_ini_m": round(start_station, 3), "s_fin_m": round(station, 3)})
+        boundaries.append(
+            {
+                "fase": name,
+                "s_ini_m": round(start_station, 3),
+                "s_fin_m": round(station, 3),
+            }
+        )
     # Component IDs follow the vehicle model; no clipping or simplification is applied.
     ids = ["tractor", *[item["id"] for item in chain]]
-    component = {key: unary_union(polys) for key, polys in zip(ids, sweeps, strict=True)}
+    component = {
+        key: unary_union(polys) for key, polys in zip(ids, sweeps, strict=True)
+    }
     full = unary_union(list(component.values()))
-    articulation_final = [round(math.degrees(motor.wrap_angle(state[3 + i] - state[2 + i])), 3) for i in range(len(chain))]
+    articulation_final = [
+        round(math.degrees(motor.wrap_angle(state[3 + i] - state[2 + i])), 3)
+        for i in range(len(chain))
+    ]
     joint_results = [
         {
             "modulo": body["id"],
@@ -144,8 +182,17 @@ def simulate_route(spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=Non
     final_rows = motor.pose_geometry(state, tractor, chain)
     reverse_sweep = unary_union(reverse_parts) if reverse_parts else Polygon()
     return (
-        full, component, poses, boundaries, variants, station, joint_results,
-        final_rows, reverse_sweep, reverse_art_start, reverse_art_end,
+        full,
+        component,
+        poses,
+        boundaries,
+        variants,
+        station,
+        joint_results,
+        final_rows,
+        reverse_sweep,
+        reverse_art_start,
+        reverse_art_end,
     )
 
 
@@ -172,9 +219,12 @@ def plot_geometry(ax, geometry, facecolor, edgecolor, alpha=0.22, linewidth=0.45
         return
     if geometry.geom_type == "Polygon":
         patch = PlotPolygon(
-            list(geometry.exterior.coords), closed=True,
-            facecolor=facecolor, edgecolor=edgecolor,
-            alpha=alpha, linewidth=linewidth,
+            list(geometry.exterior.coords),
+            closed=True,
+            facecolor=facecolor,
+            edgecolor=edgecolor,
+            alpha=alpha,
+            linewidth=linewidth,
         )
         ax.add_patch(patch)
         return
@@ -194,22 +244,32 @@ def diagnostic_shapes(case, config):
     origin_x, origin_y = case["almacen_origen_m"]
     width, depth = case.get("almacen_dimensiones_m", config["almacen_dimensiones_m"])
     almacen = box(origin_x, origin_y, origin_x + width, origin_y + depth)
-    road = LineString(case["acceso_trazado_m"]).buffer(
-        case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre"
-    ).intersection(plot)
+    road = (
+        LineString(case["acceso_trazado_m"])
+        .buffer(case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre")
+        .intersection(plot)
+    )
     goods = [yard, road]
     goods.extend(box(*coords) for coords in case.get("reservas_mercancias_cajas_m", []))
     goods.extend(
-        LineString(points).buffer(case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre")
+        LineString(points).buffer(
+            case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre"
+        )
         for points in case.get("conexiones_mercancias_trazados_m", [])
     )
     personal = [box(*case["personal_caja_m"])]
     personal.append(
-        LineString(case["personal_trazado_m"]).buffer(
+        LineString(case["personal_trazado_m"])
+        .buffer(
             case.get("personal_ancho_m", 6) / 2, cap_style="flat", join_style="mitre"
-        ).intersection(plot)
+        )
+        .intersection(plot)
     )
-    nave = Polygon(case["nave_poligono_m"]) if "nave_poligono_m" in case else box(*case["nave_caja_m"])
+    nave = (
+        Polygon(case["nave_poligono_m"])
+        if "nave_poligono_m" in case
+        else box(*case["nave_caja_m"])
+    )
     return {
         "parcela": plot,
         "nave": nave,
@@ -218,7 +278,9 @@ def diagnostic_shapes(case, config):
         "mercancias": unary_union(goods),
         "personal": unary_union(personal),
         "aparcamiento": box(*case["personal_caja_m"]),
-        "ampliacion": unary_union([box(*coords) for coords in case.get("ampliaciones_cajas_m", [])]),
+        "ampliacion": unary_union(
+            [box(*coords) for coords in case.get("ampliaciones_cajas_m", [])]
+        ),
     }
 
 
@@ -235,9 +297,7 @@ def assess_uncouple(final_rows, tail_error, articulation_abs, goods):
     """Avanza la tractora sin mover el semirremolque. La cola no cambia."""
     required = tail_error > POSITION_TOL or articulation_abs > 90.0
     tractor = motor.rectangle_for_pose(final_rows[0])
-    others = unary_union(
-        [motor.rectangle_for_pose(row) for row in final_rows[1:]]
-    )
+    others = unary_union([motor.rectangle_for_pose(row) for row in final_rows[1:]])
     direction = motor.unit(final_rows[0]["heading_rad"])
     distance = 0.0
     overlap = tractor.intersection(others).area
@@ -294,10 +354,20 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
     """Simula un frente y mide el retroceso sin declarar la maniobra válida."""
     kwargs = variant["kwargs"]
     (
-        sweep, component, poses, _phases, resolved_variant, distance, joints,
-        final_rows, reverse_sweep, reverse_art_start, reverse_art_end,
+        sweep,
+        component,
+        poses,
+        _phases,
+        resolved_variant,
+        distance,
+        joints,
+        final_rows,
+        reverse_sweep,
+        reverse_art_start,
+        reverse_art_end,
     ) = simulate_route(
-        vehicle, dock,
+        vehicle,
+        dock,
         link_axle_m=kwargs.get("link_axle_m"),
         dolly_delta_m=kwargs.get("dolly_delta_m"),
     )
@@ -305,7 +375,9 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
     dedicated = shapes["mercancias"]
     if fine:
         fine_sweep, *_rest, fine_rows, _rev, _a0, _a1 = simulate_route(
-            vehicle, dock, ds=0.05,
+            vehicle,
+            dock,
+            ds=0.05,
             link_axle_m=kwargs.get("link_axle_m"),
             dolly_delta_m=kwargs.get("dolly_delta_m"),
         )
@@ -335,7 +407,9 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
         math.degrees(motor.wrap_angle(semi_row["heading_rad"] - dock_heading))
     )
     fine_tail_delta = (
-        None if fine_tail is None else math.hypot(tail[0] - fine_tail[0], tail[1] - fine_tail[1])
+        None
+        if fine_tail is None
+        else math.hypot(tail[0] - fine_tail[0], tail[1] - fine_tail[1])
     )
     on_warehouse = (
         shapes["almacen"].boundary.distance(Point(target)) <= 0.05
@@ -346,7 +420,9 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
     internal_contained = position_allowed and obstacle_free
     tail_reaches_dock = tail_error <= POSITION_TOL
     articulation_over_90 = any(joint["maximo_absoluto_deg"] > 90.0 for joint in joints)
-    articulation_abs = max((joint["maximo_absoluto_deg"] for joint in joints), default=0.0)
+    articulation_abs = max(
+        (joint["maximo_absoluto_deg"] for joint in joints), default=0.0
+    )
     reverse_outside = reverse_sweep.difference(parcel).area
     radio_fits = bool(dock["alineacion_radio_15_m"])
     fails = (
@@ -361,7 +437,9 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
     if fine_sweep is not None:
         convergence = {
             "diferencia_area_barrida_m2": round(abs(sweep.area - fine_sweep.area), 4),
-            "distancia_hausdorff_barridos_m": round(sweep.hausdorff_distance(fine_sweep), 4),
+            "distancia_hausdorff_barridos_m": round(
+                sweep.hausdorff_distance(fine_sweep), 4
+            ),
             "variacion_posicion_cola_final_m": round(fine_tail_delta, 4),
             "resolucion_comparada_m": [0.1, 0.05],
         }
@@ -374,9 +452,13 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
         "estado": "hipotesis_parametrica_no_homologacion",
         "trayectoria": {
             "distancia_total_m": round(distance, 3),
-            "coordenada_muelle_cara_nave_xy_m": [round(target[0], 3), round(target[1], 3)],
+            "coordenada_muelle_cara_nave_xy_m": [
+                round(target[0], 3),
+                round(target[1], 3),
+            ],
             "eje_trasero_tractor_final_xy_m": [
-                round(tractor_axle[0], 3), round(tractor_axle[1], 3)
+                round(tractor_axle[0], 3),
+                round(tractor_axle[1], 3),
             ],
             "cola_semi_posterior_final_xy_m": [round(tail[0], 3), round(tail[1], 3)],
             "error_cola_a_cara_muelle_m": round(tail_error, 3),
@@ -387,7 +469,9 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
             "pose_final": poses[-1],
         },
         "entrada_marcha_atras": {
-            "resultado": "fallo" if fails else "retroceso_contenido_con_radio_de_estudio",
+            "resultado": "fallo"
+            if fails
+            else "retroceso_contenido_con_radio_de_estudio",
             "objetivo_en_perimetro_de_almacen": on_warehouse,
             "error_cola_m": round(tail_error, 3),
             "hueco_longitudinal_m": round(longitudinal, 3),
@@ -405,7 +489,11 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
         "desacople": uncouple,
         "articulaciones": joints,
         "radio_eje_tractora_estudio_m": max(
-            (1 / abs(segment[2]) for segment in dock["segments"] if abs(segment[2]) > 1e-12),
+            (
+                1 / abs(segment[2])
+                for segment in dock["segments"]
+                if abs(segment[2]) > 1e-12
+            ),
             default=None,
         ),
         "radio_minimo_fabricante_m": None,
@@ -476,7 +564,9 @@ def main():
         docks = docks_for(case, route_config)
         shapes = diagnostic_shapes(case, config)
         parcel = shapes["parcela"]
-        obstacles = {k: shapes[k] for k in ("nave", "personal", "ampliacion", "aparcamiento")}
+        obstacles = {
+            k: shapes[k] for k in ("nave", "personal", "ampliacion", "aparcamiento")
+        }
         ax = axes.flat[len(reports)]
         plot_geometry(ax, parcel, "#eeeeee", "#333333", 0.2, 0.8)
         plot_geometry(ax, shapes["patio"], "#fff2cc", "#b38f00", 0.4, 0.7)
@@ -487,7 +577,8 @@ def main():
             ax.plot(
                 [segment[0][0], segment[1][0]],
                 [segment[0][1], segment[1][1]],
-                color="#7a1f1f", linewidth=1.6,
+                color="#7a1f1f",
+                linewidth=1.6,
             )
         dock_reports = {}
         conventional = {}
@@ -496,18 +587,29 @@ def main():
             for vehicle in study_vehicles:
                 for variant in variants_for(vehicle):
                     report_row, tail, sweep, body = evaluate_vehicle(
-                        vehicle, variant, dock, shapes, obstacles,
+                        vehicle,
+                        variant,
+                        dock,
+                        shapes,
+                        obstacles,
                         fine=dock["id"] == "entrada",
                         geojson=dock["id"] == "entrada",
                     )
                     variant_reports.append(report_row)
                     plot_geometry(
-                        ax, sweep, colors[vehicle["geometria"]],
-                        colors[vehicle["geometria"]], 0.065, 0.22,
+                        ax,
+                        sweep,
+                        colors[vehicle["geometria"]],
+                        colors[vehicle["geometria"]],
+                        0.065,
+                        0.22,
                     )
                     ax.plot(
-                        tail[0], tail[1], marker="x",
-                        color=colors[vehicle["geometria"]], markersize=3,
+                        tail[0],
+                        tail[1],
+                        marker="x",
+                        color=colors[vehicle["geometria"]],
+                        markersize=3,
                     )
                     if (
                         vehicle["geometria"] == "convencional"
@@ -574,7 +676,9 @@ def main():
                         "fase": name,
                         "longitud_m": round(length, 3),
                         "curvatura_1_m": curvature,
-                        "sentido": "marcha atras" if direction < 0 else "marcha adelante",
+                        "sentido": "marcha atras"
+                        if direction < 0
+                        else "marcha adelante",
                     }
                     for name, length, curvature, direction in entry["segments"]
                 ],
@@ -603,15 +707,26 @@ def main():
         "estado": "comparación falsable de retrocesos a los frentes del almacén; no es validación de accesibilidad ni operación autorizada",
         "resolucion_m": 0.1,
         "tolerancia_posicional_m": POSITION_TOL,
-        "fuentes_geometricas": ["data/emplazamiento/encajes-finalistas.json", "data/emplazamiento/vehiculos-preliminares.json", "data/emplazamiento/trazados-maniobras-preliminares.json"],
-        "figuras": ["data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png", "TFG_Memoria/Figuras/emplazamiento/maniobras-implantaciones-ems.pdf"],
+        "fuentes_geometricas": [
+            "data/emplazamiento/encajes-finalistas.json",
+            "data/emplazamiento/vehiculos-preliminares.json",
+            "data/emplazamiento/trazados-maniobras-preliminares.json",
+        ],
+        "figuras": [
+            "data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png",
+            "TFG_Memoria/Figuras/emplazamiento/maniobras-implantaciones-ems.pdf",
+        ],
         "nota_radio": "Se informa el menor radio de curvatura de tractor prescrito en estas trazas. Ninguna fuente de vehículo empleada publica radio mínimo del conjunto; no es radio reglamentario ni certificado.",
         "alternativas": reports,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
     summary = implantation_verdict(reports)
-    _datos_sqlite.save(SUMMARY, summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        SUMMARY, summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
@@ -624,6 +739,7 @@ def implantation_verdict(reports):
     Returns:
         Mapping of configuration id to the conventional base-vehicle verdict.
     """
+
     def base(rows):
         return next(
             item

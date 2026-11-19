@@ -424,7 +424,8 @@ def calculate(config):
             for k, g in shapes.items()
         },
         "huellas_sha256": {
-            p: hashlib.sha256(_datos_sqlite.read_bytes(ruta_fuente(p))).hexdigest() for p in paths
+            p: hashlib.sha256(_datos_sqlite.read_bytes(ruta_fuente(p))).hexdigest()
+            for p in paths
         },
     }
     return result, shapes, parcels, fronts, bays, docks
@@ -763,7 +764,9 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     for ext in ("svg", "pdf", "png"):
         fig.savefig(OUTPUT / f"encaje-magaz.{ext}", dpi=160)
     svg = OUTPUT / "encaje-magaz.svg"
-    _datos_sqlite.write_text(svg, "\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
+    _datos_sqlite.write_text(
+        svg, "\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n"
+    )
     plt.close(fig)
 
 
@@ -772,9 +775,23 @@ def main():
     config = _datos_sqlite.load(ROOT / CONFIG)
     calculated = calculate(config)
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(OUTPUT / "encaje-magaz.json", calculated[0], ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        OUTPUT / "encaje-magaz.json",
+        calculated[0],
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
     summary = magaz_summary(calculated[0])
-    _datos_sqlite.save(OUTPUT / "encaje-magaz-resumen.json", summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        OUTPUT / "encaje-magaz-resumen.json",
+        summary,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
     plot(*calculated)
     print(json.dumps(summary["balance_m2"], ensure_ascii=False, indent=2))
 

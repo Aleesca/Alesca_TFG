@@ -385,9 +385,7 @@ def main():
         {
             "inmuebles": [
                 row
-                for row in _datos_sqlite.load(ROOT / PRICES)[
-                    "inmuebles"
-                ]
+                for row in _datos_sqlite.load(ROOT / PRICES)["inmuebles"]
                 if row["espacio_id"] in {p["espacio_id"] for p in matrix["parcelas"]}
             ]
         }
@@ -418,7 +416,14 @@ def main():
             Path(__file__).relative_to(ROOT).as_posix(),
         ]
     }
-    _datos_sqlite.save(ROOT / "data/emplazamiento/resultados/balance-criterios.json", result, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        ROOT / "data/emplazamiento/resultados/balance-criterios.json",
+        result,
+        indent=2,
+        ensure_ascii=False,
+        encoding="utf-8",
+        suffix="\n",
+    )
 
 
 if __name__ == "__main__":

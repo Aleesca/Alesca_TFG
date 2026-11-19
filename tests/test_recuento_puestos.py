@@ -1,12 +1,12 @@
 """Comprobaciones del balance nominal y sus límites de agrupación."""
 
 import importlib.util
-import math
 from decimal import Decimal
 from pathlib import Path
 
-import almacen_datos as _datos_sqlite
 import pytest
+
+import almacen_datos as _datos_sqlite
 from calcular_ciclo_tapa import calcular as ciclo_tapa
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,7 +42,11 @@ def test_cada_operacion_ocupa_un_solo_puesto():
     assert filas["centro_tapa"]["unidades_nominales"] == 7
     assert filas["centro_culata"]["unidades_nominales"] == 40
     assert filas["centro_culata"]["residencia_equivalente_s_pieza"] == 2684.874
-    grupos = {p["caso"]: p for p in calculo["preparaciones_culata_hipotesis"] if p["recurso"] == "centro_culata"}
+    grupos = {
+        p["caso"]: p
+        for p in calculo["preparaciones_culata_hipotesis"]
+        if p["recurso"] == "centro_culata"
+    }
     assert grupos["CUL-A"]["operaciones"] == ["CUL-01.2", "CUL-01.3", "CUL-01.4"]
     assert grupos["CUL-CIERRES"]["operaciones"] == ["CUL-01.5G", "CUL-01.5C"]
     assert sum(g["preparacion_amortizada_s_pieza"] for g in grupos.values()) == 150
@@ -50,14 +54,16 @@ def test_cada_operacion_ocupa_un_solo_puesto():
 
 def test_grupos_de_preparacion_exigen_revision_si_cambia_el_lote():
     _, datos = resultado()
-    operacion = next(op for op in datos["ruta"]["operaciones"] if op["id"] == "CUL-01.3")
+    operacion = next(
+        op for op in datos["ruta"]["operaciones"] if op["id"] == "CUL-01.3"
+    )
     operacion["piezas_lote_preparacion"] = 40
     with pytest.raises(ValueError, match="Preparaciones incompatibles"):
         MOD.calcular(**datos)
 
 
 def test_lote_y_redondeo_son_suficientes_y_minimos():
-    calculo, datos = resultado()
+    calculo, _datos = resultado()
     for fila in calculo["puestos"]:
         for calendario in fila["unidades_por_calendario"]:
             carga = 300000 * fila["residencia_equivalente_s_pieza"]

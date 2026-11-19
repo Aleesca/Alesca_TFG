@@ -45,7 +45,9 @@ def unique_keys(pairs):
 def write_json(path, value):
     """Reemplaza el archivo completo, sin dejar un JSON parcial al interrumpir."""
     if _datos_sqlite.logical_name(path):
-        return _datos_sqlite.save(path, value, ensure_ascii=False, indent=2, newline="\n")
+        return _datos_sqlite.save(
+            path, value, ensure_ascii=False, indent=2, newline="\n"
+        )
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     try:
@@ -622,15 +624,28 @@ def validate_staged(root):
     """Comprueba el índice que se va a confirmar, sin usar el catálogo de trabajo."""
     paths = git(root, "diff", "--cached", "--name-only", "--diff-filter=A", "-z")
     added = [p.decode("utf-8") for p in paths.split(b"\0") if p]
-    changed_paths = git(root, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z")
+    changed_paths = git(
+        root, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"
+    )
     changed = [p.decode("utf-8") for p in changed_paths.split(b"\0") if p]
     snapshot = "data/almacen/datos.sqlite.gz"
     has_snapshot = bool(git(root, "ls-files", "--", snapshot).strip())
-    recreated = [p for p in changed if p.lower().startswith(("data/", "results/", "resultados/")) and p.lower().endswith(".json")]
+    recreated = [
+        p
+        for p in changed
+        if p.lower().startswith(("data/", "results/", "resultados/"))
+        and p.lower().endswith(".json")
+    ]
     if has_snapshot and recreated:
-        raise ValueError("JSON recreados; use el almacén SQLite: " + ", ".join(recreated))
+        raise ValueError(
+            "JSON recreados; use el almacén SQLite: " + ", ".join(recreated)
+        )
     blocked = [
-        p for p in added if p.lower().startswith("data/") and "/resultados/" not in p.lower() and p.lower().endswith(".pdf")
+        p
+        for p in added
+        if p.lower().startswith("data/")
+        and "/resultados/" not in p.lower()
+        and p.lower().endswith(".pdf")
     ]
     if blocked:
         raise ValueError(
@@ -654,11 +669,18 @@ def validate_staged(root):
                 staged.write_bytes(gzip.decompress(git(root, "show", f":{snapshot}")))
                 db = sqlite3.connect(staged.resolve().as_uri() + "?mode=ro", uri=True)
                 try:
-                    if db.execute("PRAGMA user_version").fetchone()[0] != _datos_sqlite.VERSION:
+                    if (
+                        db.execute("PRAGMA user_version").fetchone()[0]
+                        != _datos_sqlite.VERSION
+                    ):
                         raise ValueError("Versión de almacén del índice desconocida")
                     if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                         raise ValueError("Copia portable del índice corrupta")
-                    validate(_datos_sqlite._get(db, _datos_sqlite.logical_identifier(CATALOG.as_posix())))
+                    validate(
+                        _datos_sqlite._get(
+                            db, _datos_sqlite.logical_identifier(CATALOG.as_posix())
+                        )
+                    )
                 finally:
                     db.close()
     return {"resultado": "indice_valido"}

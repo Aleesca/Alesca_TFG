@@ -323,7 +323,14 @@ def main():
             Path(__file__).relative_to(ROOT).as_posix(),
         )
     }
-    _datos_sqlite.save(ROOT / SALIDA, resultado, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        ROOT / SALIDA,
+        resultado,
+        indent=2,
+        ensure_ascii=False,
+        encoding="utf-8",
+        suffix="\n",
+    )
 
 
 if __name__ == "__main__":

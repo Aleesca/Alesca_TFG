@@ -66,9 +66,7 @@ def test_tolerancia_h11_iso_286_2_consistente_en_datos():
     assert "+0,090/0,000 mm" in val_txt
     assert "+0,15/0" not in val_txt
 
-    balance = _datos_sqlite.load(
-        ROOT / "data/fabricacion/resultados/balance-tapa.json"
-    )
+    balance = _datos_sqlite.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")
     bal_txt = str(balance)
     assert "0,090" in bal_txt and "+0,15/0" not in bal_txt
 
@@ -84,12 +82,18 @@ def test_presupuesto_reservas_tapa_e_iso_8062_3():
     assert props["viruta_eliminada_cm3"] > 70.0
 
     iso = res["marco_normativo_iso_8062_3"]
-    assert iso["dctg_anexo_A1_moldeo_presion_aleaciones_ligeras_gt500mm"][
-        "tabla_7_400_a_630_DCTG9_mm"
-    ] == 3.6
-    assert iso["dctg_anexo_A1_moldeo_presion_aleaciones_ligeras_gt500mm"][
-        "tabla_7_400_a_630_DCTG10_mm"
-    ] == 5.0
+    assert (
+        iso["dctg_anexo_A1_moldeo_presion_aleaciones_ligeras_gt500mm"][
+            "tabla_7_400_a_630_DCTG9_mm"
+        ]
+        == 3.6
+    )
+    assert (
+        iso["dctg_anexo_A1_moldeo_presion_aleaciones_ligeras_gt500mm"][
+            "tabla_7_400_a_630_DCTG10_mm"
+        ]
+        == 5.0
+    )
     assert iso["espesor_pared_capitulo_9"]["espesor_acabado_mm"] == 10.0
     assert iso["espesor_pared_capitulo_9"]["espesor_bruto_preforma_mm"] == 11.5
     assert iso["espesor_pared_capitulo_9"]["DCTG10_total_mm"] == 2.2
@@ -127,9 +131,10 @@ def test_mecanica_tapa_colision_base_y_revision_estabilizada():
         assert zap["vol_interseccion_preforma_cm3"] == 0.0
         assert zap["vol_interseccion_cilindro_fresa_cm3"] == 0.0
         assert zap["holgura_axial_al_plano_corte_82_141_mm"] >= 4.0
-    assert rev["presion_contacto_contrapunto_D12_1_apoyo_MPa"] < rev[
-        "limite_compresion_estudio_MPa"
-    ]
+    assert (
+        rev["presion_contacto_contrapunto_D12_1_apoyo_MPa"]
+        < rev["limite_compresion_estudio_MPa"]
+    )
 
 
 def test_balance_tapa_sin_nulos_recepcion_255_escenarios_y_cmm():
@@ -195,4 +200,3 @@ def test_documentacion_tapa_sin_enlaces_rotos_ni_erratas_historicas():
     assert "+0,090/0,000 mm" in dicc
     for zone in ("TAP-1", "TAP-2", "TAP-3", "TAP-4", "TAP-5", "TAP-6"):
         assert f'"{zone}"' in dicc
-

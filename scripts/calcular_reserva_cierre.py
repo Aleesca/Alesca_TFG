@@ -114,14 +114,25 @@ def main():
     resultado = calcular(config, calendario)
     resultado["trazabilidad"] = {
         "sha256_entradas": {
-            p.relative_to(ROOT).as_posix(): hashlib.sha256(_datos_sqlite.read_bytes(p)).hexdigest()
+            p.relative_to(ROOT).as_posix(): hashlib.sha256(
+                _datos_sqlite.read_bytes(p)
+            ).hexdigest()
             for p in (args.entrada.resolve(), calendario_path)
         },
-        "sha256_codigo": hashlib.sha256(_datos_sqlite.read_bytes(Path(__file__))).hexdigest(),
+        "sha256_codigo": hashlib.sha256(
+            _datos_sqlite.read_bytes(Path(__file__))
+        ).hexdigest(),
         "fuentes_festivos": [config["fuente_local"], config["fuente_regional"]],
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(args.salida, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        args.salida,
+        resultado,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
     for fila in resultado["escenarios"]:
         print(
             f"{fila['escenario']}: {fila['jornadas_entrega']} jornadas; "

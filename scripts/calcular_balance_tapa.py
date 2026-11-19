@@ -234,7 +234,9 @@ def main():
             if op["id"] == "TAP-R":
                 continue
             unidades_nom = math.ceil(op["ocupacion_con_preparacion_s_pieza"] / takt)
-            unidades_cond = math.ceil(op["ocupacion_con_preparacion_s_pieza"] / capacidad)
+            unidades_cond = math.ceil(
+                op["ocupacion_con_preparacion_s_pieza"] / capacidad
+            )
             op_finales_list.append(
                 {
                     "id": op["id"],
@@ -265,12 +267,18 @@ def main():
                     "carga_con_tapa_s_por_juego_de_familias": cul_r_carga_s
                     + finales[0]["ocupacion_con_preparacion_s_pieza"],
                     "incremento_puestos_nominal": math.ceil(
-                        (cul_r_carga_s + finales[0]["ocupacion_con_preparacion_s_pieza"])
+                        (
+                            cul_r_carga_s
+                            + finales[0]["ocupacion_con_preparacion_s_pieza"]
+                        )
                         / takt
                     )
                     - math.ceil(cul_r_carga_s / takt),
                     "incremento_puestos_con_perdidas": math.ceil(
-                        (cul_r_carga_s + finales[0]["ocupacion_con_preparacion_s_pieza"])
+                        (
+                            cul_r_carga_s
+                            + finales[0]["ocupacion_con_preparacion_s_pieza"]
+                        )
                         / capacidad
                     )
                     - math.ceil(cul_r_carga_s / capacidad),
@@ -296,7 +304,9 @@ def main():
         "TAP_02_s": finales[1]["ocupacion_con_preparacion_s_pieza"],
         "TAP_03_ciclo_y_preparacion_s": finales[2]["ciclo_s"]
         + finales[2]["preparacion_s_campana"] / LOTE_PREPARACION,
-        "TAP_03_espera_formacion_lote_3_intervalos_s": round(espera_formacion_tap03_s, 3),
+        "TAP_03_espera_formacion_lote_3_intervalos_s": round(
+            espera_formacion_tap03_s, 3
+        ),
         "TAP_03_residencia_fisica_total_s": round(
             finales[2]["ciclo_s"]
             + finales[2]["preparacion_s_campana"] / LOTE_PREPARACION
@@ -384,13 +394,21 @@ def main():
             "centros_nominales": u_nom,
             "centros_condicionados": u_cond,
             "superficie_m2": u_cond * 64,
-            "operarios_centro_085": math.ceil(entradas * manual_s / (horas * 3600 * 0.85)),
+            "operarios_centro_085": math.ceil(
+                entradas * manual_s / (horas * 3600 * 0.85)
+            ),
             "nota": nota,
         }
 
-    ciclo_e1 = mecanizado["ciclo_s"] - 180.0 + 48.0  # -180s manuales herramienta/reglaje, +4x12s ATC
-    ciclo_e2 = ciclo_e1 - 60.0 + 10.0  # -60s traslado manual JI1/JI2, +10s doble actuador hidráulico solapado
-    ciclo_e3 = ciclo_e2 - 24.0 + 12.0  # -24s palpado manual, +12s sonda husillo + contrapuntos F139/F140
+    ciclo_e1 = (
+        mecanizado["ciclo_s"] - 180.0 + 48.0
+    )  # -180s manuales herramienta/reglaje, +4x12s ATC
+    ciclo_e2 = (
+        ciclo_e1 - 60.0 + 10.0
+    )  # -60s traslado manual JI1/JI2, +10s doble actuador hidráulico solapado
+    ciclo_e3 = (
+        ciclo_e2 - 24.0 + 12.0
+    )  # -24s palpado manual, +12s sonda husillo + contrapuntos F139/F140
     comparativa_escenarios = [
         _escenario_tap01(
             0,

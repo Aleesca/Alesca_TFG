@@ -253,9 +253,9 @@ def main():
     args = parser.parse_args()
     definition = load(ROOT / "data/fabricacion/rigidez-amarres.json")
     study = load(ROOT / "data/fabricacion/estudio-fabricacion.json")
-    interfaces = load(ROOT / "data/definicion-piezas/resultados/revision-culata-diseno.json")[
-        "interfaces"
-    ]
+    interfaces = load(
+        ROOT / "data/definicion-piezas/resultados/revision-culata-diseno.json"
+    )["interfaces"]
     hypotheses = load(ROOT / "data/fabricacion/deformacion-util-cul-02.json")
     axes = definition["geometria_torsion"]["cilindros_funcionales_culata"]
     data = np.load(EXPORT / f"{args.malla}-calculix.npz")

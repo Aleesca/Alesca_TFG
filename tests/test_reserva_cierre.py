@@ -30,7 +30,9 @@ def test_balance_anual_y_festivo_dentro_del_cierre():
     assert continuadas["reserva_cierre"]["piezas_por_familia"] == pytest.approx(
         300000 * 14 / 249
     )
-    assert continuadas["reserva_cierre"]["piezas_enteras_necesarias_por_familia"] == 16868
+    assert (
+        continuadas["reserva_cierre"]["piezas_enteras_necesarias_por_familia"] == 16868
+    )
     assert continuadas["reserva_cierre"]["huella_ambas_familias_m2"] == 3374.4
     assert interrumpidas["reserva_cierre"]["piezas_por_familia"] == 0
     for fila in (continuadas, interrumpidas):

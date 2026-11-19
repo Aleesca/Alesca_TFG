@@ -22,8 +22,12 @@ def main():
     step = ROOT / "data/cad/Ciguenal.step"
     if hashlib.sha256(step.read_bytes()).hexdigest() != result["step_sha256"]:
         raise ValueError("El STEP de referencia ha cambiado")
-    if (result["face_count"] != 176 or result["comparison"]["differences"]
-            or result["version"] != 1 or result["body"] != "Cuerpo1"):
+    if (
+        result["face_count"] != 176
+        or result["comparison"]["differences"]
+        or result["version"] != 1
+        or result["body"] != "Cuerpo1"
+    ):
         raise ValueError("La identidad de la medición no coincide")
     script = ROOT / "scripts/inspeccionar_ciguenal_fusion.py"
     result["script"] = script.relative_to(ROOT).as_posix()

@@ -30,7 +30,9 @@ def config():
 
 def test_resumen_conserva_el_balance_auxiliar():
     full = _datos_sqlite.load(ROOT / "data/emplazamiento/resultados/encaje-magaz.json")
-    saved = _datos_sqlite.load(ROOT / "data/emplazamiento/resultados/encaje-magaz-resumen.json")
+    saved = _datos_sqlite.load(
+        ROOT / "data/emplazamiento/resultados/encaje-magaz-resumen.json"
+    )
     assert saved == M.magaz_summary(full)
 
 

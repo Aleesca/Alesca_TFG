@@ -162,7 +162,9 @@ def derivatives(state, curvature, direction, chain, tractor_hitch_m):
 
 def add_scaled(state, derivative, factor):
     """Avanza un estado sumando una derivada escalada."""
-    return [value + factor * change for value, change in zip(state, derivative, strict=True)]
+    return [
+        value + factor * change for value, change in zip(state, derivative, strict=True)
+    ]
 
 
 def rk4_step(state, ds, curvature, direction, chain, tractor_hitch_m):
@@ -205,7 +207,10 @@ def pose_geometry(state, tractor, chain):
         u = unit(theta)
         center = add(current_hitch, scale(u, -body["axle_m"]))
         axles = (
-            [add(current_hitch, scale(u, -distance)) for distance in body["axles_from_hitch_m"]]
+            [
+                add(current_hitch, scale(u, -distance))
+                for distance in body["axles_from_hitch_m"]
+            ]
             if body["axles_from_hitch_m"]
             else [center]
         )
@@ -245,19 +250,29 @@ def rectangle_for_pose(row):
         (row["front_m"], row["width_m"] / 2),
         (-row["rear_m"], row["width_m"] / 2),
     ]:
-        points.append(
-            add(add(origin, scale(u, longitudinal)), scale(n, lateral))
-        )
+        points.append(add(add(origin, scale(u, longitudinal)), scale(n, lateral)))
     return Polygon(points)
 
 
 def scenario_segments(vehicle, direction, turn_radius_m):
     """Devuelve la trayectoria recta o el giro de 90 grados de estudio."""
     if direction == "retroceso":
-        return [{"tipo": "retroceso_recto_alineado", "length_m": 20.0, "curvature": 0.0, "direction": -1}]
+        return [
+            {
+                "tipo": "retroceso_recto_alineado",
+                "length_m": 20.0,
+                "curvature": 0.0,
+                "direction": -1,
+            }
+        ]
     radius = float(turn_radius_m)
     return [
-        {"tipo": "aproximacion_recta", "length_m": 15.0, "curvature": 0.0, "direction": 1},
+        {
+            "tipo": "aproximacion_recta",
+            "length_m": 15.0,
+            "curvature": 0.0,
+            "direction": 1,
+        },
         {
             "tipo": "giro_90_estudio",
             "length_m": radius * math.pi / 2,
@@ -273,7 +288,9 @@ def simulate(spec, ds=0.1, turn_radius_m=15.0, link_axle_m=None, dolly_delta_m=N
     if ds <= 0:
         raise ValueError("La resolución ds debe ser positiva")
     tractor, chain, variant = make_vehicle(spec, link_axle_m, dolly_delta_m)
-    segment_direction = "retroceso" if spec.get("scenario") == "retroceso" else "entrada"
+    segment_direction = (
+        "retroceso" if spec.get("scenario") == "retroceso" else "entrada"
+    )
     segments = scenario_segments(spec, segment_direction, turn_radius_m)
     state = [0.0, 0.0] + [0.0] * (1 + len(chain))
     total_components = 1 + len(chain)
@@ -297,7 +314,10 @@ def simulate(spec, ds=0.1, turn_radius_m=15.0, link_axle_m=None, dolly_delta_m=N
         ]
         for i, angle in enumerate(articulation):
             articulation_max[i] = max(articulation_max[i], abs(angle))
-            center_offset = (rows[i + 1]["center"][0] - state[0], rows[i + 1]["center"][1] - state[1])
+            center_offset = (
+                rows[i + 1]["center"][0] - state[0],
+                rows[i + 1]["center"][1] - state[1],
+            )
             lateral_max[i] = max(
                 lateral_max[i], abs(dot(center_offset, normal(state[2])))
             )
@@ -343,7 +363,11 @@ def simulate(spec, ds=0.1, turn_radius_m=15.0, link_axle_m=None, dolly_delta_m=N
                 record_pose(segment["tipo"])
                 next_sample_station = math.floor(station + 1e-8)
         segment_boundaries.append(
-            {"segmento": segment["tipo"], "recorrido_inicio_m": round(before_segment, 4), "recorrido_fin_m": round(station, 4)}
+            {
+                "segmento": segment["tipo"],
+                "recorrido_inicio_m": round(before_segment, 4),
+                "recorrido_fin_m": round(station, 4),
+            }
         )
 
     component_sweeps = {}
@@ -361,7 +385,9 @@ def simulate(spec, ds=0.1, turn_radius_m=15.0, link_axle_m=None, dolly_delta_m=N
         "nombre": spec["nombre"],
         "escenario": segment_direction,
         "resolucion_m": ds,
-        "radio_eje_tractora_giro_estudio_m": turn_radius_m if segment_direction == "entrada" else None,
+        "radio_eje_tractora_giro_estudio_m": turn_radius_m
+        if segment_direction == "entrada"
+        else None,
         "longitud_total_ensamblada_m": spec["longitud_total_ensamblada_m"],
         "longitud_cierre": spec["longitud_cierre"],
         "variantes": variant,
@@ -373,7 +399,9 @@ def simulate(spec, ds=0.1, turn_radius_m=15.0, link_axle_m=None, dolly_delta_m=N
                 "modulo": body["id"],
                 "angulo_absoluto_maximo_deg": round(math.degrees(value), 4),
                 "limite_fabricante_deg": None,
-                "desplazamiento_lateral_maximo_eje_equivalente_m": round(lateral_max[i], 4),
+                "desplazamiento_lateral_maximo_eje_equivalente_m": round(
+                    lateral_max[i], 4
+                ),
                 "limite": "No publicado / no evaluado; el valor es resultado de la trayectoria hipotética.",
             }
             for i, (body, value) in enumerate(zip(chain, articulation_max, strict=True))
@@ -402,7 +430,9 @@ def variants_for(spec):
 
 def calculate(config, ds=None, turn_radius_m=None):
     """Simula cada vehículo de estudio, cada variante y cada sentido."""
-    ds = float(ds if ds is not None else config["convenciones"]["resolucion_integracion_m"])
+    ds = float(
+        ds if ds is not None else config["convenciones"]["resolucion_integracion_m"]
+    )
     turn_radius_m = float(
         turn_radius_m
         if turn_radius_m is not None
@@ -440,7 +470,9 @@ def main():
     config = _datos_sqlite.load(args.input)
     result = calculate(config, ds=args.ds, turn_radius_m=args.radio)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(args.output, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        args.output, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
     print(f"Resultados escritos en {args.output.relative_to(ROOT)}")
 
 

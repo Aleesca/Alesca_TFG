@@ -191,7 +191,9 @@ class Pilot:
         try:
             self.bytes_read += _datos_sqlite.size(self.safe_path(name))
             digest = _datos_sqlite.digest(self.safe_path(name))
-            document = _datos_sqlite.load(self.safe_path(name), object_pairs_hook=unique_object)
+            document = _datos_sqlite.load(
+                self.safe_path(name), object_pairs_hook=unique_object
+            )
         except (OSError, ValueError) as error:
             self.files[name] = {
                 "estado": "inaccesible",
@@ -582,7 +584,9 @@ class Pilot:
         fingerprints = {}
         for name in names:
             path = survey.safe_path(name)
-            raw = _datos_sqlite.read_bytes(path) if _datos_sqlite.is_file(path) else None
+            raw = (
+                _datos_sqlite.read_bytes(path) if _datos_sqlite.is_file(path) else None
+            )
             fingerprints[name] = hashlib.sha256(raw).hexdigest() if raw else None
         tasks = (
             ("criterio_individual", "criterion", ("Precio Suelo", "ESP-CYL-01")),
@@ -731,10 +735,23 @@ def main():
             }[args.command]
             response = getattr(pilot, method)()
         if args.command == "evaluar" and args.guardar:
-            destination = pilot.safe_path("data/consulta-json/resultados/evaluacion.json")
-            if not destination.is_relative_to(pilot.root / "data/consulta-json/resultados"):
-                raise ValueError("La salida debe permanecer en data/consulta-json/resultados/")
-            _datos_sqlite.save(destination, response, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+            destination = pilot.safe_path(
+                "data/consulta-json/resultados/evaluacion.json"
+            )
+            if not destination.is_relative_to(
+                pilot.root / "data/consulta-json/resultados"
+            ):
+                raise ValueError(
+                    "La salida debe permanecer en data/consulta-json/resultados/"
+                )
+            _datos_sqlite.save(
+                destination,
+                response,
+                ensure_ascii=False,
+                indent=2,
+                encoding="utf-8",
+                suffix="\n",
+            )
     except (ValueError, TypeError, KeyError, IndexError, OSError) as error:
         print(encode({"error": str(error)}))
         return 2

@@ -199,7 +199,10 @@ def test_modelos_distintos_no_se_prestan_cotas_servicios_ni_inventan_altura():
     assert haas["aire"]["es_agua_de_proceso"] is False
     assert haas["agua_proceso"] is None
     assert refs["HAAS-ST30L"]["potencia_conexion_publicada_kva"] is None
-    assert refs["HAAS-ST30LY-SERVICIOS"]["servicios_publicados"]["deposito_refrigerante_l"] == 208
+    assert (
+        refs["HAAS-ST30LY-SERVICIOS"]["servicios_publicados"]["deposito_refrigerante_l"]
+        == 208
+    )
     assert refs["HAAS-ST30LY-SERVICIOS"]["huella_referencia_m2"] is None
     assert refs["CEMB-ZBK200-TA"]["capacidad_publicada"]["longitud_maxima_mm"] is None
     assert refs["CEMB-ZBK300-TA"]["huella_referencia_m2"] is None
@@ -221,44 +224,48 @@ def test_rutas_2_y_3_recursos_usan_bancos_compartidos_y_residuo_aritmetico():
     cul2, cul3 = routes["culata"]["escenarios"]
     cig2, cig3 = routes["ciguenal"]["escenarios"]
 
-    assert [cul2["superficie_suma_bancos_con_referencia_m2"], cul3[
-        "superficie_suma_bancos_con_referencia_m2"
-    ]] == pytest.approx([87.205, 124.695])
-    assert [cul2["residuo_aritmetico_sin_ubicacion_m2"], cul3[
-        "residuo_aritmetico_sin_ubicacion_m2"
-    ]] == pytest.approx([632.795, 595.305])
-    assert [cig2["superficie_suma_bancos_con_referencia_m2"], cig3[
-        "superficie_suma_bancos_con_referencia_m2"
-    ]] == pytest.approx([409.687, 577.15])
-    assert [cig2["residuo_aritmetico_sin_ubicacion_m2"], cig3[
-        "residuo_aritmetico_sin_ubicacion_m2"
-    ]] == pytest.approx([690.313, 522.85])
+    assert [
+        cul2["superficie_suma_bancos_con_referencia_m2"],
+        cul3["superficie_suma_bancos_con_referencia_m2"],
+    ] == pytest.approx([87.205, 124.695])
+    assert [
+        cul2["residuo_aritmetico_sin_ubicacion_m2"],
+        cul3["residuo_aritmetico_sin_ubicacion_m2"],
+    ] == pytest.approx([632.795, 595.305])
+    assert [
+        cig2["superficie_suma_bancos_con_referencia_m2"],
+        cig3["superficie_suma_bancos_con_referencia_m2"],
+    ] == pytest.approx([409.687, 577.15])
+    assert [
+        cig2["residuo_aritmetico_sin_ubicacion_m2"],
+        cig3["residuo_aritmetico_sin_ubicacion_m2"],
+    ] == pytest.approx([690.313, 522.85])
     assert not cig2["residuo_es_disponible"]
     assert cig2["lavado"]["superficie_m2"] is None
     assert cig2["lavado"]["potencia_conectada"] is None
     assert cig2["lavado"]["caudales"] is None
     assert not routes["capacidad_acreditada"]
 
-    stages = {stage["referencia"]: stage for stage in cig2["etapas_con_modulo_de_referencia"]}
-    assert stages["KOMATSU-GPM240"]["banco_dimensiones_m"] == pytest.approx(
-        [17.3, 8.0]
-    )
+    stages = {
+        stage["referencia"]: stage for stage in cig2["etapas_con_modulo_de_referencia"]
+    }
+    assert stages["KOMATSU-GPM240"]["banco_dimensiones_m"] == pytest.approx([17.3, 8.0])
     assert stages["JUNKER-JUCRANK6S"]["recursos"] == 2
-    assert "apoyos principales y muñequillas" in stages[
-        "JUNKER-JUCRANK6S"
-    ]["etapa"]
+    assert "apoyos principales y muñequillas" in stages["JUNKER-JUCRANK6S"]["etapa"]
 
 
 def test_lavado_culata_ecocflex_es_solo_cribado_axial_no_veredicto_absoluto():
     routes = M.calculate(config())["auditoria_rutas_estudio"]
     screening = routes["culata"]["comparador_lavado"]
 
-    assert screening["mayor_cota_producto_mm"] > screening[
-        "mayor_dimension_pieza_publicada_mm"
-    ]
+    assert (
+        screening["mayor_cota_producto_mm"]
+        > screening["mayor_dimension_pieza_publicada_mm"]
+    )
     assert screening["cribado_axial_supera_mayor_dimension_publicada"]
     assert not screening["compatibilidad_confirmada"]
     assert screening["no_contabilizada_como_huella_aplicable"]
-    assert "no es una declaración de incompatibilidad absoluta" in screening[
-        "limite"
-    ].lower()
+    assert (
+        "no es una declaración de incompatibilidad absoluta"
+        in screening["limite"].lower()
+    )

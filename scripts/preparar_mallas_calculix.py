@@ -184,9 +184,7 @@ def process(name, face_name, expected_nodes, expected_elems, axes):
 
 
 def main():
-    axes = _datos_sqlite.load(AXES)["geometria_torsion"][
-        "cilindros_funcionales_culata"
-    ]
+    axes = _datos_sqlite.load(AXES)["geometria_torsion"]["cilindros_funcionales_culata"]
     results = {name: process(name, face, nn, ne, axes) for name, face, nn, ne in MESHES}
     fusion = _datos_sqlite.load(FUSION)["solido"]
     mech = _datos_sqlite.load(MECH)["cuerpo"]
@@ -226,7 +224,9 @@ def main():
     for mesh in results.values():
         result["huellas_sha256"].update(mesh["entrada_sha256"])
     path = DIR / "auditoria-mallas-calculix.json"
-    _datos_sqlite.save(path, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        path, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
     print("Auditoría:", path, flush=True)
 
 

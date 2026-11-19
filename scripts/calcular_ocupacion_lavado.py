@@ -19,12 +19,17 @@ def main():
         "estado": "estimaciones_candidatas_no_adoptadas",
         "fuente": "data/fabricacion/soluciones-procesos-posteriores.json#/lavado",
         "recalculo": "scripts/uv.ps1 run --locked python scripts/calcular_ocupacion_lavado.py",
-        "culata": {"tamano_lote_piezas": 1, "residencia_s_pieza": head,
-                   "ocupacion_recurso_s_pieza": head},
+        "culata": {
+            "tamano_lote_piezas": 1,
+            "residencia_s_pieza": head,
+            "ocupacion_recurso_s_pieza": head,
+        },
         "hipotesis": "Culata individual procesada pieza a pieza; la duración de la fuente incluye carga.",
         "limites": "Sin solape entre ciclos. No demuestra cabida con útil, carga admisible, caudal en cada pieza, limpieza o capacidad industrial; esas comprobaciones condicionan el uso en planta.",
     }
-    _datos_sqlite.save(OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
     print(f"Lavado: {head:.1f} s/culata")
 
 

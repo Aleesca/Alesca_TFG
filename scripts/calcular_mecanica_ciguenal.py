@@ -4,7 +4,6 @@
 3) Envolventes de giro obtenidas del sólido de revolución de la preforma (Ø160 y Ø248 mm).
 """
 
-import json
 import math
 from pathlib import Path
 
@@ -23,9 +22,13 @@ def cutting_force_sandvik(ap_mm, fn_mm, kappa_deg=95.0, kc1=2000.0, mc=0.25):
 
 
 def beam_deflection_mm(force_n, span_mm, diam_mm=64.8, e_mpa=210_000.0):
-    i_mm4 = math.pi * (diam_mm ** 4) / 64.0
-    delta_mm = force_n * (span_mm ** 3) / (48.0 * e_mpa * i_mm4)
-    return {"I_mm4": round(i_mm4, 2), "delta_mm": round(delta_mm, 6), "delta_um": round(delta_mm * 1000.0, 3)}
+    i_mm4 = math.pi * (diam_mm**4) / 64.0
+    delta_mm = force_n * (span_mm**3) / (48.0 * e_mpa * i_mm4)
+    return {
+        "I_mm4": round(i_mm4, 2),
+        "delta_mm": round(delta_mm, 6),
+        "delta_um": round(delta_mm * 1000.0, 3),
+    }
 
 
 def main():
@@ -59,10 +62,30 @@ def main():
         "E_MPa_hipotesis": 210_000.0,
         "nota_modelo": "Inercia del Ø64,8 mm y E=210 GPa típico de acero (no medido en el forjado); viga biapoyada en centro de vano.",
         "casos": [
-            {"vano": "Pista -602 a pista central -355", "L_mm": 247.0, "operacion": "Torneado (Fr=750 N)", **beam_deflection_mm(f_rad_torno, 247.0)},
-            {"vano": "Pista central -355 a pista -110", "L_mm": 245.0, "operacion": "Torneado (Fr=750 N)", **beam_deflection_mm(f_rad_torno, 245.0)},
-            {"vano": "Sin apoyo central (-602 a -110)", "L_mm": 492.0, "operacion": "Torneado sin luneta (Fr=750 N)", **beam_deflection_mm(f_rad_torno, 492.0)},
-            {"vano": "Pista -602 a pista central -355", "L_mm": 247.0, "operacion": "Rectificado CBN (Fr=200 N)", **beam_deflection_mm(f_rad_cbn, 247.0)},
+            {
+                "vano": "Pista -602 a pista central -355",
+                "L_mm": 247.0,
+                "operacion": "Torneado (Fr=750 N)",
+                **beam_deflection_mm(f_rad_torno, 247.0),
+            },
+            {
+                "vano": "Pista central -355 a pista -110",
+                "L_mm": 245.0,
+                "operacion": "Torneado (Fr=750 N)",
+                **beam_deflection_mm(f_rad_torno, 245.0),
+            },
+            {
+                "vano": "Sin apoyo central (-602 a -110)",
+                "L_mm": 492.0,
+                "operacion": "Torneado sin luneta (Fr=750 N)",
+                **beam_deflection_mm(f_rad_torno, 492.0),
+            },
+            {
+                "vano": "Pista -602 a pista central -355",
+                "L_mm": 247.0,
+                "operacion": "Rectificado CBN (Fr=200 N)",
+                **beam_deflection_mm(f_rad_cbn, 247.0),
+            },
         ],
         "comparacion_criterios": {
             "reserva_rectificado_mm": 0.30,
@@ -101,8 +124,8 @@ def main():
                 "fuerza_normal_min_mu025_N": n_req_mun_mu025,
                 "nota": (
                     f"Con par peor caso de {t_mun_excentrico_nm} N·m respecto al eje principal (brazo 76,5 mm), "
-                    f"resistirlo solo por fricción en un apoyo Ø64,8 mm exigiría {n_req_mun_mu025/1000:.1f} kN (mu=0,25) a "
-                    f"{n_req_mun_mu015/1000:.1f} kN (mu=0,15) normales con SF=2,0. Por ello OP-40 no se acredita por fricción pura "
+                    f"resistirlo solo por fricción en un apoyo Ø64,8 mm exigiría {n_req_mun_mu025 / 1000:.1f} kN (mu=0,25) a "
+                    f"{n_req_mun_mu015 / 1000:.1f} kN (mu=0,15) normales con SF=2,0. Por ello OP-40 no se acredita por fricción pura "
                     "y requiere útil con arrastre positivo en brazo/contrapeso o doble agarre sincronizado en extremos."
                 ),
             },

@@ -19,7 +19,9 @@ SPEC.loader.exec_module(MODULE)
 
 
 def config():
-    return _datos_sqlite.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")["disposicion"]
+    return _datos_sqlite.load(
+        ROOT / "data/emplazamiento/almacenamiento-preliminar.json"
+    )["disposicion"]
 
 
 @pytest.mark.parametrize("cantidad", [1, 101, 1406, 1607])
@@ -116,9 +118,10 @@ def test_evidencia_operacion_deriva_pasillo_y_distingue_centros_de_carga():
     carga = resultado["carga_y_geometria"]
     ast = carga["ast"]
 
-    assert carga["centro_carga_hipotesis_mm"] - carga[
-        "centro_carga_nominal_fabricante_mm"
-    ] == 100
+    assert (
+        carga["centro_carga_hipotesis_mm"] - carga["centro_carga_nominal_fabricante_mm"]
+        == 100
+    )
     assert carga["centro_carga_difiere_del_nominal"]
     assert carga["capacidad_residual_kg"] is None
     assert ast["valor_derivado_mm"] == sum(
@@ -134,7 +137,9 @@ def test_evidencia_operacion_deriva_pasillo_y_distingue_centros_de_carga():
 
     evidencia_500 = json.loads(json.dumps(evidencia))
     evidencia_500["carga_y_geometria"]["centro_carga_hipotesis_mm"] = 500
-    carga_500 = MODULE.calcular_evidencia_operacion(evidencia_500, [4.2])["carga_y_geometria"]
+    carga_500 = MODULE.calcular_evidencia_operacion(evidencia_500, [4.2])[
+        "carga_y_geometria"
+    ]
     assert not carga_500["centro_carga_difiere_del_nominal"]
     assert carga_500["capacidad_residual_kg"] is None
 

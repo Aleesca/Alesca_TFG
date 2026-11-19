@@ -97,7 +97,14 @@ def main():
             and source.get("precio_base_publicado_eur") is None
         ):
             source["referencia_provincial_industrial"] = benchmarks[province]
-    _datos_sqlite.save(ROOT / PRICES, prices, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        ROOT / PRICES,
+        prices,
+        ensure_ascii=False,
+        indent=2,
+        encoding="utf-8",
+        suffix="\n",
+    )
     matrix_path = ROOT / MATRIX
     matrix = _datos_sqlite.load(matrix_path)
     for parcel in matrix["parcelas"]:
@@ -129,7 +136,9 @@ def main():
         parcel["criterios_pendientes"] = [
             c for c in parcel.get("criterios_pendientes", []) if c != "Precio Suelo"
         ]
-    _datos_sqlite.save(matrix_path, matrix, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        matrix_path, matrix, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
 
 
 if __name__ == "__main__":

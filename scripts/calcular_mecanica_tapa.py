@@ -30,7 +30,10 @@ PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
 ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
 AMARRE_PATH = ROOT / "data/fabricacion/amarres-tapa-culata-2026-11-07.json"
 ESTUDIO_PATH = ROOT / "data/fabricacion/estudio-fabricacion.json"
-TOOLGUIDE_PATH = ROOT / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json"
+TOOLGUIDE_PATH = (
+    ROOT
+    / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json"
+)
 DEST = ROOT / "data/fabricacion/resultados/mecanica-tapa.json"
 
 ANGULO_CUNA_DEG = 8.0
@@ -51,7 +54,11 @@ def _to_m_vec(v):
 
 def _to_cad_pt(pm):
     """Transforma un punto en coordenadas máquina (-8° alrededor de X) a coordenadas CAD."""
-    return [float(pm[0]), float(pm[1] * CS + pm[2] * SN), float(-pm[1] * SN + pm[2] * CS)]
+    return [
+        float(pm[0]),
+        float(pm[1] * CS + pm[2] * SN),
+        float(-pm[1] * SN + pm[2] * CS),
+    ]
 
 
 def _cargar_solido_maquina(ruta):
@@ -63,7 +70,10 @@ def _cargar_solido_maquina(ruta):
     if not lector.TransferRoot(1):
         raise RuntimeError(f"No se pudo transferir {ruta}")
     tr = gp_Trsf()
-    tr.SetRotation(gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 0.0, 0.0)), math.radians(ANGULO_CUNA_DEG))
+    tr.SetRotation(
+        gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 0.0, 0.0)),
+        math.radians(ANGULO_CUNA_DEG),
+    )
     return BRepBuilderAPI_Transform(lector.Shape(1), tr, True).Shape()
 
 
@@ -91,9 +101,16 @@ def _resolver_6gdl(apoyos_m, aprietes_m, punto_ext=None, fuerza_ext=None):
         start=np.zeros(6),
     )
     if punto_ext is not None and fuerza_ext is not None:
-        externo += wrench(np.asarray(punto_ext, dtype=float), np.asarray(fuerza_ext, dtype=float), origen)
+        externo += wrench(
+            np.asarray(punto_ext, dtype=float),
+            np.asarray(fuerza_ext, dtype=float),
+            origen,
+        )
     reacciones = np.linalg.solve(matriz, -externo)
-    return {a["nombre"]: round(float(r), 2) for a, r in zip(apoyos_m, reacciones, strict=True)}
+    return {
+        a["nombre"]: round(float(r), 2)
+        for a, r in zip(apoyos_m, reacciones, strict=True)
+    }
 
 
 def _normal_cara_plana(cara):
@@ -106,7 +123,17 @@ def _normal_cara_plana(cara):
     return n
 
 
-def _verificar_zapata_y_fresa(preforma_m, faces_pref, holes_pref, nombre, pm, nm, r_disco=6.0, r_zapata=10.0, l_zapata=30.0):
+def _verificar_zapata_y_fresa(
+    preforma_m,
+    faces_pref,
+    holes_pref,
+    nombre,
+    pm,
+    nm,
+    r_disco=6.0,
+    r_zapata=10.0,
+    l_zapata=30.0,
+):
     """Comprueba contención de huella, no intrusión en preforma y holgura frente al cilindro de fresa R86,445 mm."""
     cara_ok = None
     for idx, f in faces_pref:
@@ -118,7 +145,9 @@ def _verificar_zapata_y_fresa(preforma_m, faces_pref, holes_pref, nombre, pm, nm
             continue
         loc = s.Plane().Location()
         dist = abs(float(np.dot(n, pm - np.array([loc.X(), loc.Y(), loc.Z()]))))
-        if dist <= 0.05 and BRepClass_FaceClassifier(f, gp_Pnt(*map(float, pm)), 0.05).State() in (TopAbs_IN, TopAbs_ON):
+        if dist <= 0.05 and BRepClass_FaceClassifier(
+            f, gp_Pnt(*map(float, pm)), 0.05
+        ).State() in (TopAbs_IN, TopAbs_ON):
             cara_ok = (idx, f)
             break
     if cara_ok is None:
@@ -133,9 +162,13 @@ def _verificar_zapata_y_fresa(preforma_m, faces_pref, holes_pref, nombre, pm, nm
         pt_b = pm + r_disco * (math.cos(ang) * t1 + math.sin(ang) * t2)
         st = BRepClass_FaceClassifier(f_obj, gp_Pnt(*map(float, pt_b)), 0.05).State()
         if st not in (TopAbs_IN, TopAbs_ON):
-            raise RuntimeError(f"El disco Ø{2*r_disco} mm de {nombre} sobresale de F{idx_cara:03d}")
+            raise RuntimeError(
+                f"El disco Ø{2 * r_disco} mm de {nombre} sobresale de F{idx_cara:03d}"
+            )
 
-    zapata = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(*map(float, pm)), gp_Dir(*map(float, nm))), r_zapata, l_zapata).Shape()
+    zapata = BRepPrimAPI_MakeCylinder(
+        gp_Ax2(gp_Pnt(*map(float, pm)), gp_Dir(*map(float, nm))), r_zapata, l_zapata
+    ).Shape()
     com_pref = BRepAlgoAPI_Common(preforma_m, zapata)
     com_pref.Build()
     vol_pref = _vol_cm3(com_pref.Shape())
@@ -189,7 +222,11 @@ def _integrar_viga_occt(preforma_m, e_mpa, x_a3=-349.0, x_a2=173.0, x_cp=-83.52)
     def _m_unit(x_val, x_load):
         a = x_load - x_a3
         b = x_a2 - x_load
-        return (b / l_vano) * (x_val - x_a3) if x_val <= x_load else (a / l_vano) * (x_a2 - x_val)
+        return (
+            (b / l_vano) * (x_val - x_a3)
+            if x_val <= x_load
+            else (a / l_vano) * (x_a2 - x_val)
+        )
 
     def _evaluar_carga(nombre_caso, x_load, fuerza_n):
         a = x_load - x_a3
@@ -200,7 +237,10 @@ def _integrar_viga_occt(preforma_m, e_mpa, x_a3=-349.0, x_a2=173.0, x_cp=-83.52)
 
         delta_var_mm = fuerza_n * float(
             np.trapezoid(
-                [(m * m) / (e_mpa * iv) for m, iv in zip(m_load, inercia_z, strict=True)],
+                [
+                    (m * m) / (e_mpa * iv)
+                    for m, iv in zip(m_load, inercia_z, strict=True)
+                ],
                 xs,
             )
         )
@@ -211,7 +251,9 @@ def _integrar_viga_occt(preforma_m, e_mpa, x_a3=-349.0, x_a2=173.0, x_cp=-83.52)
                 xs,
             )
         )
-        d_cc_uni = (1.0 / (e_mpa * i_min)) * float(np.trapezoid([mc * mc for mc in m_cp], xs))
+        d_cc_uni = (1.0 / (e_mpa * i_min)) * float(
+            np.trapezoid([mc * mc for mc in m_cp], xs)
+        )
         r_cp_uni = d_cf_uni / d_cc_uni
         delta_cp_uni_mm = delta_uni_mm - r_cp_uni * (d_cf_uni / fuerza_n)
 
@@ -226,7 +268,10 @@ def _integrar_viga_occt(preforma_m, e_mpa, x_a3=-349.0, x_a2=173.0, x_cp=-83.52)
         )
         d_cc_var = float(
             np.trapezoid(
-                [mc * mc / (e_mpa * iv) for mc, iv in zip(m_cp, inercia_z, strict=True)],
+                [
+                    mc * mc / (e_mpa * iv)
+                    for mc, iv in zip(m_cp, inercia_z, strict=True)
+                ],
                 xs,
             )
         )
@@ -257,9 +302,15 @@ def _integrar_viga_occt(preforma_m, e_mpa, x_a3=-349.0, x_a2=173.0, x_cp=-83.52)
             "sin_contrapunto_EI_variable_um": round(delta_var_mm * 1000.0, 2),
             "con_contrapunto_reaccion_N_uni": round(r_cp_uni, 1),
             "con_contrapunto_reaccion_N_var": round(r_cp_var, 1),
-            "con_contrapunto_flecha_en_carga_uni_um": round(delta_cp_uni_mm * 1000.0, 2),
-            "con_contrapunto_flecha_en_carga_var_um": round(delta_cp_var_mm * 1000.0, 2),
-            "con_contrapunto_flecha_max_vano_var_um": round(max_span_cp_var_mm * 1000.0, 2),
+            "con_contrapunto_flecha_en_carga_uni_um": round(
+                delta_cp_uni_mm * 1000.0, 2
+            ),
+            "con_contrapunto_flecha_en_carga_var_um": round(
+                delta_cp_var_mm * 1000.0, 2
+            ),
+            "con_contrapunto_flecha_max_vano_var_um": round(
+                max_span_cp_var_mm * 1000.0, 2
+            ),
         }
 
     return {
@@ -300,7 +351,9 @@ def main():
         i_bar = math.pi * (6.0**4) / 64.0
         # Vuelo L = 30 mm (CXS-06-06/08 030TC05 carburo integral E=580 GPa vs acero 210 GPa)
         delta_carb_fp = fp_max * (30.0**3) / (3.0 * 580_000.0 * i_bar)
-        delta_carb_res = math.hypot(k800["Fc_N"], fp_max) * (30.0**3) / (3.0 * 580_000.0 * i_bar)
+        delta_carb_res = (
+            math.hypot(k800["Fc_N"], fp_max) * (30.0**3) / (3.0 * 580_000.0 * i_bar)
+        )
         delta_acero_fp = fp_max * (30.0**3) / (3.0 * 210_000.0 * i_bar)
         pasadas_mandrinado.append(
             {
@@ -311,9 +364,15 @@ def main():
                 "kienzle_kc1_700": k700,
                 "kienzle_kc1_800": k800,
                 "Fp_conservadora_0_5_Fc_max_N": round(fp_max, 2),
-                "flecha_barra_L30_D6_carburo_580GPa_Fp_um": round(delta_carb_fp * 1000.0, 2),
-                "flecha_barra_L30_D6_carburo_580GPa_resultante_um": round(delta_carb_res * 1000.0, 2),
-                "flecha_barra_L30_D6_acero_210GPa_Fp_um": round(delta_acero_fp * 1000.0, 2),
+                "flecha_barra_L30_D6_carburo_580GPa_Fp_um": round(
+                    delta_carb_fp * 1000.0, 2
+                ),
+                "flecha_barra_L30_D6_carburo_580GPa_resultante_um": round(
+                    delta_carb_res * 1000.0, 2
+                ),
+                "flecha_barra_L30_D6_acero_210GPa_Fp_um": round(
+                    delta_acero_fp * 1000.0, 2
+                ),
             }
         )
 
@@ -333,10 +392,21 @@ def main():
     # 2. Preparar apoyos y aprietes en coordenadas máquina (base revisada con JA2)
     apoyos = amarre["apoyos"]
     aprietes_tal = [dict(a) for a in amarre["aprietes_taladros"]]
-    next(a for a in aprietes_tal if a["nombre"] == "JA2")["punto_mm"] = [160.0, -43.24166081343789, 87.51090529048092]
+    next(a for a in aprietes_tal if a["nombre"] == "JA2")["punto_mm"] = [
+        160.0,
+        -43.24166081343789,
+        87.51090529048092,
+    ]
 
     def _m_items(lst):
-        return [{**it, "pm": _to_m_pt(it["punto_mm"]), "nm": _to_m_vec(it["normal_exterior"])} for it in lst]
+        return [
+            {
+                **it,
+                "pm": _to_m_pt(it["punto_mm"]),
+                "nm": _to_m_vec(it["normal_exterior"]),
+            }
+            for it in lst
+        ]
 
     apoyos_m = _m_items(apoyos)
     aprietes_tal_m = _m_items(aprietes_tal)
@@ -345,12 +415,28 @@ def main():
 
     # Equilibrio bajo mandrinado P2 (Fc=67,67 N, Ff=20,30 N) y planeado R245 (Fc=1116,25 N) con mu=0
     r_mandrinado_peor = min(
-        min(_resolver_6gdl(apoyos_m, aprietes_tal_m, [179.375, -80.376, 82.141], fvec).values())
-        for fvec in ([67.67, 0.0, 20.3], [-67.67, 0.0, 20.3], [0.0, 67.67, 20.3], [0.0, -67.67, 20.3])
+        min(
+            _resolver_6gdl(
+                apoyos_m, aprietes_tal_m, [179.375, -80.376, 82.141], fvec
+            ).values()
+        )
+        for fvec in (
+            [67.67, 0.0, 20.3],
+            [-67.67, 0.0, 20.3],
+            [0.0, 67.67, 20.3],
+            [0.0, -67.67, 20.3],
+        )
     )
 
-    r_fresado_neg_y = _resolver_6gdl(apoyos_m, [ji_m[0], *sin_ja_m], [-435.0, 115.61, 82.141], [0.0, -fc_r245_tg, 0.0])
-    r_fresado_pos_y = _resolver_6gdl(apoyos_m, [ji_m[0], *sin_ja_m], [-435.0, -59.61, 82.141], [0.0, fc_r245_tg, 0.0])
+    r_fresado_neg_y = _resolver_6gdl(
+        apoyos_m,
+        [ji_m[0], *sin_ja_m],
+        [-435.0, 115.61, 82.141],
+        [0.0, -fc_r245_tg, 0.0],
+    )
+    r_fresado_pos_y = _resolver_6gdl(
+        apoyos_m, [ji_m[0], *sin_ja_m], [-435.0, -59.61, 82.141], [0.0, fc_r245_tg, 0.0]
+    )
 
     # Fricción de Coulomb en par Z (A + JI = 15.000 N) y global (ABC + aprietes = 31.000 N incluyendo ambos lados B/XB, C/OC, A/JI)
     normal_z_total = 2.0 * 7500.0
@@ -382,37 +468,117 @@ def main():
 
     zapatas_base = [
         _verificar_zapata_y_fresa(
-            preforma_m, faces_pref, holes_pref, "B1_base_D12", np.array([-355.024609, -28.648214, 88.877893]), np.array([-1.0, 0.0, 0.0]), 6.0, 6.0, 20.0
+            preforma_m,
+            faces_pref,
+            holes_pref,
+            "B1_base_D12",
+            np.array([-355.024609, -28.648214, 88.877893]),
+            np.array([-1.0, 0.0, 0.0]),
+            6.0,
+            6.0,
+            20.0,
         ),
         _verificar_zapata_y_fresa(
-            preforma_m, faces_pref, holes_pref, "B1_base_D20", np.array([-355.024609, -28.648214, 88.877893]), np.array([-1.0, 0.0, 0.0]), 6.0, 10.0, 30.0
+            preforma_m,
+            faces_pref,
+            holes_pref,
+            "B1_base_D20",
+            np.array([-355.024609, -28.648214, 88.877893]),
+            np.array([-1.0, 0.0, 0.0]),
+            6.0,
+            10.0,
+            30.0,
         ),
         _verificar_zapata_y_fresa(
-            preforma_m, faces_pref, holes_pref, "B2_base_D12", np.array([-355.024609, 97.623819, 88.641179]), np.array([-1.0, 0.0, 0.0]), 6.0, 6.0, 20.0
+            preforma_m,
+            faces_pref,
+            holes_pref,
+            "B2_base_D12",
+            np.array([-355.024609, 97.623819, 88.641179]),
+            np.array([-1.0, 0.0, 0.0]),
+            6.0,
+            6.0,
+            20.0,
         ),
         _verificar_zapata_y_fresa(
-            preforma_m, faces_pref, holes_pref, "B2_base_D20", np.array([-355.024609, 97.623819, 88.641179]), np.array([-1.0, 0.0, 0.0]), 6.0, 10.0, 30.0
+            preforma_m,
+            faces_pref,
+            holes_pref,
+            "B2_base_D20",
+            np.array([-355.024609, 97.623819, 88.641179]),
+            np.array([-1.0, 0.0, 0.0]),
+            6.0,
+            10.0,
+            30.0,
         ),
     ]
 
     zapatas_rev = [
         _verificar_zapata_y_fresa(
-            preforma_m, faces_pref, holes_pref, "B1_rev", np.array([-355.024609, -28.648214, 104.0]), np.array([-1.0, 0.0, 0.0]), 6.0, 10.0, 30.0
+            preforma_m,
+            faces_pref,
+            holes_pref,
+            "B1_rev",
+            np.array([-355.024609, -28.648214, 104.0]),
+            np.array([-1.0, 0.0, 0.0]),
+            6.0,
+            10.0,
+            30.0,
         ),
         _verificar_zapata_y_fresa(
-            preforma_m, faces_pref, holes_pref, "XB1_rev", np.array([191.875391, -28.648214, 104.0]), np.array([1.0, 0.0, 0.0]), 6.0, 10.0, 30.0
+            preforma_m,
+            faces_pref,
+            holes_pref,
+            "XB1_rev",
+            np.array([191.875391, -28.648214, 104.0]),
+            np.array([1.0, 0.0, 0.0]),
+            6.0,
+            10.0,
+            30.0,
         ),
         _verificar_zapata_y_fresa(
-            preforma_m, faces_pref, holes_pref, "B2_rev", np.array([-355.024609, 80.0, 102.0]), np.array([-1.0, 0.0, 0.0]), 6.0, 10.0, 30.0
+            preforma_m,
+            faces_pref,
+            holes_pref,
+            "B2_rev",
+            np.array([-355.024609, 80.0, 102.0]),
+            np.array([-1.0, 0.0, 0.0]),
+            6.0,
+            10.0,
+            30.0,
         ),
         _verificar_zapata_y_fresa(
-            preforma_m, faces_pref, holes_pref, "XB2_rev", np.array([191.875391, 80.0, 102.0]), np.array([1.0, 0.0, 0.0]), 6.0, 10.0, 30.0
+            preforma_m,
+            faces_pref,
+            holes_pref,
+            "XB2_rev",
+            np.array([191.875391, 80.0, 102.0]),
+            np.array([1.0, 0.0, 0.0]),
+            6.0,
+            10.0,
+            30.0,
         ),
         _verificar_zapata_y_fresa(
-            preforma_m, faces_pref, holes_pref, "CP1_F139", np.array([-83.52, -67.25, 92.141179]), np.array([0.0, 0.0, 1.0]), 6.0, 6.0, 20.0
+            preforma_m,
+            faces_pref,
+            holes_pref,
+            "CP1_F139",
+            np.array([-83.52, -67.25, 92.141179]),
+            np.array([0.0, 0.0, 1.0]),
+            6.0,
+            6.0,
+            20.0,
         ),
         _verificar_zapata_y_fresa(
-            preforma_m, faces_pref, holes_pref, "CP2_F140", np.array([-83.52, 112.50, 92.141179]), np.array([0.0, 0.0, 1.0]), 6.0, 6.0, 20.0
+            preforma_m,
+            faces_pref,
+            holes_pref,
+            "CP2_F140",
+            np.array([-83.52, 112.50, 92.141179]),
+            np.array([0.0, 0.0, 1.0]),
+            6.0,
+            6.0,
+            20.0,
         ),
     ]
 
@@ -440,7 +606,9 @@ def main():
         },
         "corte_y_barra": corte,
         "equilibrio_base_auditado": {
-            "precarga_mandrinado_min_N": round(min(_resolver_6gdl(apoyos_m, aprietes_tal_m).values()), 2),
+            "precarga_mandrinado_min_N": round(
+                min(_resolver_6gdl(apoyos_m, aprietes_tal_m).values()), 2
+            ),
             "mandrinado_P2_con_corte_min_reaccion_N": round(r_mandrinado_peor, 2),
             "planeado_sin_friccion_Fc_negY_x_m435_reacciones_N": r_fresado_neg_y,
             "planeado_sin_friccion_Fc_posY_x_m435_reacciones_N": r_fresado_pos_y,

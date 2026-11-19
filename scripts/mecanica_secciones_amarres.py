@@ -188,8 +188,12 @@ def fit_circle_metrics(points, original_radius):
     cx, cy, level = np.linalg.lstsq(design, np.sum(points**2, axis=1), rcond=None)[0]
     radius = math.sqrt(max(level + cx**2 + cy**2, 0))
     deviations = np.linalg.norm(points - [cx, cy], axis=1) - radius
-    return {"redondez_pv_mm": float(np.ptp(deviations)), "cambio_diametro_mm": 2 * (radius - original_radius),
-            "centro_ajustado_mm": [float(cx), float(cy)], "traslacion_centro_mm": math.hypot(cx, cy)}
+    return {
+        "redondez_pv_mm": float(np.ptp(deviations)),
+        "cambio_diametro_mm": 2 * (radius - original_radius),
+        "centro_ajustado_mm": [float(cx), float(cy)],
+        "traslacion_centro_mm": math.hypot(cx, cy),
+    }
 
 
 def thick_ring_pressure(a, b, pressure, modulus, poisson, plane="stress"):

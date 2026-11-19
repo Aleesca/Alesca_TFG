@@ -83,7 +83,9 @@ def test_copy_outside_repo_and_deduplicate_changed_name(library, tmp_path):
     assert add(library, other)["resultado"] == "duplicada"
     assert len(library.catalog["fuentes"]) == 1
     assert _datos_sqlite.exists(original)
-    assert str(tmp_path) not in _datos_sqlite.read_text(library.catalog_path, encoding="utf-8")
+    assert str(tmp_path) not in _datos_sqlite.read_text(
+        library.catalog_path, encoding="utf-8"
+    )
 
 
 def test_same_hash_cannot_silently_change_notebook(library, tmp_path):
@@ -327,7 +329,13 @@ def test_hook_lee_catalogo_de_snapshot_staged_y_rechaza_json(library, tmp_path):
         _datos_sqlite._schema(db)
         raw = json.dumps(library.catalog).encode()
         with db:
-            _datos_sqlite._put(db, _datos_sqlite.logical_identifier(M.CATALOG.as_posix()), library.catalog, raw, original=True)
+            _datos_sqlite._put(
+                db,
+                _datos_sqlite.logical_identifier(M.CATALOG.as_posix()),
+                library.catalog,
+                raw,
+                original=True,
+            )
     finally:
         db.close()
     snapshot.write_bytes(gzip.compress(temporary.read_bytes()))

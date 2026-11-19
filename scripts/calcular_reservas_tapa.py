@@ -16,7 +16,10 @@ import almacen_datos as datos
 ROOT = Path(__file__).resolve().parents[1]
 PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
 ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
-AENOR_FUENTE = ROOT / "data/fabricacion/fuentes/definicion-piezas/tapa-culata-aenor-2026-11-07.json"
+AENOR_FUENTE = (
+    ROOT
+    / "data/fabricacion/fuentes/definicion-piezas/tapa-culata-aenor-2026-11-07.json"
+)
 DEST = ROOT / "data/fabricacion/resultados/presupuesto-reservas-tapa.json"
 
 DENSIDAD_KG_DM3 = 2.75
@@ -55,9 +58,13 @@ def _propiedades_step(ruta):
     }
 
 
-def _presupuesto_zona(nominal, var_entrada, localizacion, alabeo_controlado, saneado, acabado):
+def _presupuesto_zona(
+    nominal, var_entrada, localizacion, alabeo_controlado, saneado, acabado
+):
     """Calcula el remanente positivo tras descontar variaciones, saneado y acabado."""
-    consumo = round(var_entrada + localizacion + alabeo_controlado + saneado + acabado, 6)
+    consumo = round(
+        var_entrada + localizacion + alabeo_controlado + saneado + acabado, 6
+    )
     margen = round(nominal - consumo, 6)
     return {
         "nominal_mm": nominal,
@@ -181,7 +188,9 @@ def main():
             "pieza_entrega": entrega,
             "viruta_eliminada_cm3": viruta_cm3,
             "viruta_eliminada_kg": viruta_kg,
-            "fraccion_arranque_porcentaje": round(100.0 * viruta_cm3 / preforma["volumen_cm3"], 3),
+            "fraccion_arranque_porcentaje": round(
+                100.0 * viruta_cm3 / preforma["volumen_cm3"], 3
+            ),
         },
         "marco_normativo_iso_8062_3": iso_8062_3,
         "presupuesto_zonas_mm": presupuesto,

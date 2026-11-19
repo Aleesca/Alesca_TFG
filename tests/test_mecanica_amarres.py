@@ -104,5 +104,3 @@ def test_unbalanced_disk_is_rejected():
         mechanics.balanced_disk(
             30, 210000, 0.3, [(0, 100, 0.01)], n_theta=32, n_radial=4
         )
-
-

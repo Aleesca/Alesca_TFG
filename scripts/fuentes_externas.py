@@ -49,7 +49,9 @@ def ruta_fuente(relative):
         storage = ruta_almacen(ROOT)
     except FileNotFoundError as exc:
         raise FileNotFoundError(f"No se localiza {relative}. {exc}") from exc
-    matches = [p for p in (storage / "entrada").rglob(path.name) if _datos_sqlite.is_file(p)]
+    matches = [
+        p for p in (storage / "entrada").rglob(path.name) if _datos_sqlite.is_file(p)
+    ]
     if len(matches) != 1:
         raise FileNotFoundError(
             f"Original no localizado o ambiguo en el almacén externo: {relative}"
