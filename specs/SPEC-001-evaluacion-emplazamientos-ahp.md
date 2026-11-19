@@ -2,13 +2,12 @@
 
 ## Contrato vigente
 
-El caso compara suelo para mecanizar y controlar culatas y cigüeñales, con
-auxiliares y almacenamiento íntegramente interior. El volumen es variable de
-escenario: V240000, V300000 y V360000 son la propuesta revisable; V300000 es
-la referencia actual de 300.000 piezas buenas/año por familia. Cada resultado
-de producción, almacenamiento y encaje identifica su escenario.
-El programa y los límites están en
-[definicion-emplazamiento](../docs/definicion-emplazamiento.md).
+El único escenario de demanda activo es `V300000`, con 300.000 piezas
+buenas/año por familia. Cada resultado de producción, almacenamiento y encaje
+identifica su escenario. Los encajes conceptuales conservan el programa base
+de culata y cigüeñal, con auxiliares y almacenamiento íntegramente interior.
+La ampliación por la tapa y los límites del programa están en la
+[definición del emplazamiento](../docs/definicion-emplazamiento.md).
 El proyecto constructivo y los costes y plazos de obra quedan fuera.
 
 La revisión aplica las mismas necesidades a cuatro candidaturas conceptuales
@@ -338,11 +337,11 @@ del subconjunto con entradas anteriores, sin los lotes retirados. No ejecutan
 la selección de quince criterios ni su cobertura territorial fija constituye
 un requisito de la revisión. Sus casos sintéticos no eligen emplazamiento.
 
-`calcular_escenarios_produccion.py` recalcula por volumen la frontera inversa de
-capacidad, los recursos paralelos 1/2/3 de estudio, bastidores y disposición.
+`calcular_escenarios_produccion.py` recalcula para los escenarios configurados la
+frontera inversa de capacidad, los recursos paralelos de estudio, los bastidores
+y la disposición. La configuración vigente solo incluye `V300000`.
 Las reservas productivas y auxiliares se mantienen explícitas como hipótesis;
 no se infieren máquinas ni superficies desde un porcentaje de volumen. Cada
-candidatura recibe idénticas hipótesis dentro de cada escenario. Solo V300000
-tiene encajes conceptuales actuales; los demás conservan encaje pendiente.
+candidatura recibe idénticas hipótesis dentro de cada escenario.
 Un déficit escalar de la nave dibujada exige revisarla, sin declarar incompatible
 toda la parcela.

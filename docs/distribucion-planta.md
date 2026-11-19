@@ -107,14 +107,15 @@ representa norte geográfico ni proporciones de superficie.
 | Preformas y suministros | Entre recepción y entradas de las tres familias | Posiciones identificadas por familia y estado; abastecimiento sencillo a producción |
 | Retornables | Próximos a recepción y a la devolución al transporte | Recorrido propio de inspección y acondicionamiento; separar vacíos de piezas disponibles |
 | Producción de culatas | Un bloque longitudinal propio (aluminio) | Secuencia coherente y accesos a herramientas, mantenimiento y controles |
+| Producción de tapas de culata | Un bloque propio (aluminio) en paralelo con culata | Recepción común con culata y puestos propios de mecanizado, desbarbado, lavado y control final |
 | Producción de cigüeñales | Un bloque longitudinal propio (acero +QT) en paralelo, separado del aluminio | Flujo `OP-20..OP-140` con inducción/CBN/equilibrado, cunas no abrasivas sobre apoyos rectificados y segregación de viruta y fluidos ferrosos |
 | Lavado y control de liberación | En cada ruta, próximos a su salida cuando se trate del lavado o control final | Proteger la pieza limpia antes de almacenarla o expedirla; no duplicar controles integrados |
-| Metrología y calidad | Próximas a ambas familias, en un recinto protegido | Reducir desplazamientos de muestras y alejar la medición de vibraciones, suciedad y perturbaciones térmicas |
+| Metrología y calidad | Próximas a las tres familias, en un recinto protegido | Reducir desplazamientos de muestras y alejar la medición de vibraciones, suciedad y perturbaciones térmicas |
 | No conformes y cuarentena | Posiciones controladas junto al punto donde se detecta el material | Separar estados de calidad; impedir que se consuma o expida material pendiente de decisión |
 | Producto terminado | Después de la liberación y junto a expedición | Distinguir almacenamiento de preparación de pedidos y carga |
 | Expedición | En el extremo de salida, conectada al acceso logístico | Evitar el retorno de piezas terminadas a través del mecanizado |
-| Herramientas, útiles y repuestos | En una posición accesible desde las dos familias | Apoyar producción sin ocupar sus recorridos de material |
-| Mantenimiento | Próximo a ambas familias y con conexión a un acceso de servicio | Facilitar intervenciones y retirada de componentes o equipos |
+| Herramientas, útiles y repuestos | En una posición accesible desde las tres familias | Apoyar producción sin ocupar sus recorridos de material |
+| Mantenimiento | Próximo a las tres familias y con conexión a un acceso de servicio | Facilitar intervenciones y retirada de componentes o equipos |
 | Fluidos, virutas y residuos | En el borde de servicio, próximo a los puntos generadores | Recogida independiente del producto limpio y de las zonas sociales; segregación según materiales y corrientes reales |
 | Salas técnicas | En el perímetro de servicio | Acceso para conservación y conexión a producción sin atravesar oficinas o comedor |
 | Recepción de visitas | En el frente público, desde el acceso peatonal | Las visitas acceden a administración sin entrar en producción |
@@ -126,8 +127,8 @@ representa norte geográfico ni proporciones de superficie.
 
 La disposición del almacén de entrada y del de salida no obliga a construir
 dos edificios. Pueden ser zonas diferenciadas de un mismo conjunto logístico.
-Tampoco obliga a que las dos familias compartan lavado, controles o fluidos:
-esa posibilidad se evaluará al desarrollar sus procesos.
+Las relaciones entre lavado, controles y fluidos de las tres familias se
+detallan en [apoyos compartidos](#apoyos-compartidos-y-efectos-de-las-rutas).
 
 La separación de personas y vehículos se adopta como criterio de organización.
 La [guía de transporte interno de HSE](https://www.hse.gov.uk/workplacetransport/)
@@ -183,7 +184,7 @@ este esquema para facilitar su lectura. Se distinguen seis recorridos:
 
 Interesa conservar la proximidad de entrada con recepción, la de cada lavado
 final con su control y protección, y la de producto terminado con expedición.
-Metrología debe ser accesible desde ambas familias, aunque su protección puede
+Metrología debe ser accesible desde las tres familias, aunque su protección puede
 exigir separación física. Herramientas y mantenimiento necesitan acceso a las
 operaciones, sin convertir la circulación de producto en zona de intervención.
 
@@ -250,6 +251,10 @@ En concreto, la capacidad usa `5.640 × 3.600 × 0,85 / 303.461`;
 no se reduce otra vez la carga ni el calendario efectivo. Una simulación
 posterior debe evitar descontar de nuevo esas pérdidas ya incorporadas.
 Todas las entradas recorren todas las etapas como presupuesto conservador.
+
+`scripts/calcular_recuento_puestos.py` regenera `recuento-puestos.json` en
+SQLite y actualiza la tabla de culata y tapa de esta página. Usa la vista
+conjunta para consultar el balance sin publicar cambios.
 
 Con la preparación de culata incluida según la hipótesis descrita abajo, el
 centro usa aproximadamente `98,35 %` de 48 unidades y conserva `44,977 s`
@@ -514,22 +519,11 @@ no convierte la reserva espacial en una distribución construida.
 
 ## Entradas de dimensionamiento para el cigüeñal
 
-El bloque automático anterior pertenece exclusivamente al script de culata y tapa (`recuento-puestos.json`). Las entradas equivalentes para dimensionar el bloque del cigüeñal proceden de `data/fabricacion/resultados/ruta-tiempos-ciguenal.json` y `data/fabricacion/resultados/mecanica-ciguenal.json` (`300.000` buenas/año, apertura `5.640 h/año`, takt `67,68 s/pz`, `η = 0,9906`, `A = 0,85`, `303.461` entradas/año):
-
-| Recurso funcional | Operaciones | Carga eq., s/pz | Operario, s/pz | Nominal | Condicionado (`η, A`) | Rango `[0,80×..1,35×]` |
-| --- | --- | ---: | ---: | ---: | ---: | --- |
-| `recepcion_ciguenal` | OP-10 | 124,50 | 110,0 | 2 | 3 | `2..3` |
-| `torno_pistas_OP20` | OP-20 | 55,20 | 18,0 | 1 | 1 | `1..2` |
-| `turn_mill_OP30_40_50` | OP-30, OP-40, OP-50 | 215,80 | 27,0 | 4 | 4 | `4..6` |
-| `centro_taladrado_OP60_110` | OP-60, OP-110 | 173,39 | 30,0 | 3 | 4 | `3..5` |
-| `celda_induccion_OP70` | OP-70 | 77,20 | 15,0 | 2 | 2 | `2..2` |
-| `horno_revenido_OP80` | OP-80 (`36` pz/cesta) | 140,60 | 15,0 | 3 | 3 | `2..4` |
-| `rectificadora_cbn_OP90` | OP-90 | 191,50 | 18,0 | 3 | 4 | `3..5` |
-| `torno_extremos_OP100` | OP-100 | 68,90 | 15,0 | 2 | 2 | `1..2` |
-| `desbarbado_lavado_OP120` | OP-120 | 150,60 | 75,0 | 3 | 3 | `3..4` |
-| `equilibradora_OP130` | OP-130 | 64,90 | 15,0 | 1 | 2 | `1..2` |
-| `control_final_OP140` | OP-140 (incl. 30 s brida) | 97,50 | 96,0 | 2 | 2 | `2..3` |
-| **Total línea cigüeñal** | **OP-10..OP-140** | **1.360,09** | **434,0** | **26** | **30** | **`24..38`** |
+La [tabla de recursos del cigüeñal](rutas-fabricacion.md#tiempos-reproducibles-recursos-compartidos-y-sensibilidad)
+reúne ocupación, atención manual, unidades y sensibilidad por puesto. Para el
+layout se parte de su parque condicionado de 30 unidades. Los registros
+de soporte son `ruta-tiempos-ciguenal.json` y `mecanica-ciguenal.json`, en
+`data/fabricacion/resultados/`.
 
 Condiciones mecánicas y físicas de implantación para la fase de simulación y selección de máquinas:
 
