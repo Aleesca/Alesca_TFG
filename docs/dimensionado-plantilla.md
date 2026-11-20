@@ -256,22 +256,23 @@ como en el motor estocástico
 ([`MotorEstocastico`](../scripts/simulacion_estocastica/motor.py) y
 [campana.py](../scripts/simulacion_estocastica/campana.py)). Quedan fuera los
 relevos individuales y calendarios de turno, los desplazamientos físicos entre
-puestos y la cola del laboratorio compartido. El contrato completo exige:
+puestos y la cola del laboratorio compartido. El contrato completo fija estas
+reglas para el modelo y sus ampliaciones:
 
 1. Descomponer cada suboperación en fases ordenadas con duración, base pieza o
-   lote, frecuencia, recursos retenidos y fuente o hipótesis identificada. La
-   suma conciliará con el ciclo existente y las preparaciones por grupo; el
-   manual ya incluido no se añadirá sobre `proceso_s`.
-2. Adquirir persona habilitada y equipo cuando la fase lo requiera. La espera
-   de persona se contará aparte del trabajo y declarará si retiene máquina.
-   El tramo automático liberará a la persona. No se concentrarán los 324 s de
-   tapa al inicio para inventar un cronograma.
+   lote, frecuencia, recursos retenidos y fuente o hipótesis identificada.
+   Conciliar las fases con el ciclo y las preparaciones por grupo, sin sumar
+   de nuevo la atención que ya forma parte de `proceso_s`.
+2. Adquirir persona habilitada y equipo cuando la fase lo requiera. Registrar
+   aparte la espera por persona e indicar si retiene máquina. Liberar a la
+   persona durante el tramo automático. Para tapa, usar el orden de fases y
+   asignar los 324 s de atención a los tramos correspondientes.
 3. Definir calendarios, relevos, asignaciones, prioridad y desempate, bloqueo,
-   interrupción por avería y liberación de recursos. Una persona no ejecutará
-   dos fases a la vez; un fallo invalidará los eventos anteriores afectados.
+   interrupción por avería y liberación de recursos. Impedir solapes de fases
+   asignadas a una persona e invalidar los eventos afectados por un fallo.
 4. Publicar trabajo humano activo, espera de atención, cola, retención de
-   máquina, caudal y WIP. Sin activar recursos humanos conservará la referencia
-   actual; con entradas incompletas rechazará el modo limitado.
+   máquina, caudal y WIP. Conservar la referencia con personal ilimitado y
+   rechazar el modo de personal limitado si faltan entradas.
 
 Como comprobación ejecutada del mecanismo se usa un **ensayo sintético
 separado**: 24 piezas, 20 s manuales seguidos de 10 s automáticos por pieza,
@@ -293,11 +294,10 @@ en el prototipo; **no valida el motor productivo ni dimensiona personal de las
 tres familias**. Su ventana propia tampoco reemplaza las 540 entradas de la
 campaña estocástica de referencia.
 
-La comparación futura de plantilla mantendrá entradas, parque, calendario,
-buffers y reglas comunes al variar solo la dotación. Una espera positiva por sí
-sola no identifica el cuello: se contrastará su efecto en caudal o vaciado y la
-respuesta a añadir persona frente a añadir máquina. No se afirma un umbral
-industrial a partir de este ensayo.
+Para aislar el efecto de la dotación, las comparaciones mantienen entradas,
+parque, calendario, buffers y reglas comunes. Ante una espera, se comprueba
+su efecto en caudal o vaciado y se compara la respuesta a añadir una persona
+o una máquina. El ensayo sintético solo verifica el mecanismo de contención.
 
 ## Cobertura conservadora ejecutada sobre las rutas
 

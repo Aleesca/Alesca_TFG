@@ -53,11 +53,9 @@ en sus originales:
   buenas finales y retrabajo. El indicador de defectos no se adopta como
   rendimiento final de nuestra ruta.
 
-Esta comprobación corrige la lectura inicial del informe delegado: el
-caso Renishaw no demuestra una media empírica de línea, y WCSE sí publica
-la definición del denominador y los periodos. Ninguno permite obtener la
-media común solicitada. Los originales PDF se registran mediante el gestor
-de fuentes en C7, sin enviarlos a NotebookLM.
+Las fuentes disponibles son insuficientes para calcular una media industrial
+común. Los originales PDF se registran en C7 del almacén de fuentes sin
+sincronizarlos con NotebookLM.
 
 Para adoptar un rendimiento hacen falta datos comparables de entradas,
 salidas buenas, rechazo y retrabajo de la ruta o un proxy cuya transferencia
@@ -70,7 +68,7 @@ adoptado se registra por separado.
 Los ciclos y módulos unitarios del estudio siguen disponibles. Los
 nominales sin pérdidas son límites inferiores de carga, no una estimación
 de éxito 100 %. La dotación, la cobertura de preformas y las superficies
-que dependan del rechazo usan ahora la hipótesis explícita de calidad.
+que dependan del rechazo usan la hipótesis explícita de calidad.
 
 La hipótesis de diseño adoptada por autorización del alumno
 (`data/fabricacion/fuentes/rendimiento-produccion.json`) toma η = 0,9906
@@ -83,21 +81,18 @@ mezcla el rechazo con contingencias de tiempo.
 
 El [texto completo de Arifianty y Rumita sobre la línea de culatas de PT
 Toyota Motor Manufacturing Indonesia](https://media.neliti.com/media/publications/183970-ID-none.pdf)
-sí desglosa A = 94,92 %, P = 100 %, Q = 99,06 % y OEE = 94,03 %.
+desglosa A = 94,92 %, P = 100 %, Q = 99,06 % y OEE = 94,03 %.
 Estudia veinte jornadas de enero de 2014 y publica 17.441 unidades y 164
 rechazos: `(17.441 − 164) / 17.441` reproduce Q redondeada. Las páginas
 5–6 contienen el cálculo; hay una errata de unidad («ton») al describir el
 rechazo. No documenta suficientemente el retrabajo ni demuestra rendimiento
-final de nuestras rutas. Es un estudio académico de una línea y periodo,
-no una estadística corporativa publicada por Toyota. El original corrige
-la conclusión del resumen consultado por el subagente, que omitía desglose,
-periodo y población. Su mención de un OEE de referencia no constituye una
+final de nuestras rutas. Es un estudio académico de una línea y un periodo.
+Su mención de un OEE de referencia no constituye una
 exigencia normativa ni se adopta como estándar del TFG.
 
-La nota de proveedor sobre BMW localizada por Exa no pudo contrastarse en
-el original durante esta revisión; sus cifras no se usan para dimensionar.
-La búsqueda no demuestra una Q representativa de BMW ni una media industrial
-común. No se deduce Q a partir de un OEE aislado.
+La nota de proveedor sobre BMW queda pendiente de contraste con el original.
+El dimensionado usa fuentes con calidad y denominador identificados. Un OEE
+aislado es insuficiente para deducir Q.
 
 OEE = A × P × Q requiere definiciones y fronteras compatibles. Para entradas
 se necesita η = buenas finales/preformas admitidas; buenas a la primera es

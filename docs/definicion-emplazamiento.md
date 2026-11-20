@@ -15,8 +15,7 @@ Las hipótesis de estudio no son prestaciones verificadas.
 ## Alcance
 
 La planta procesa y controla culata, tapa de culata y cigüeñal, con sus
-auxiliares. La demanda exigida es de 300.000 piezas buenas/año por familia.
-Se retiran los escenarios alternativos de 240.000 y 360.000 piezas buenas.
+auxiliares. La única demanda vigente es de 300.000 piezas buenas/año por familia.
 Las entradas se calculan con η = 0,9906 como hipótesis propia autorizada:
 303.461 preformas por familia, incluida reserva binomial, para entregar
 300.000 buenas. El recuento Toyota se extrapola como modelo de proyecto.
@@ -32,10 +31,10 @@ programa cabe, sin añadir criterios de obra.
 
 Los pesos se obtienen por AHP jerárquico a partir de
 juicios-ahp.json (`data/emplazamiento/juicios-ahp.json`). Sus 33 juicios
-proceden de una propuesta técnica cuyos 33 pares y rúbricas fueron ratificados
-por el autor el 25-10-2026; no se presentan como una elicitación original de
-preferencias personales. Las prioridades directas anteriores quedan como
-antecedente en `mis_valoraciones.md`. La demanda local pierde prioridad relativa.
+proceden de una propuesta técnica que el autor ratificó junto con las rúbricas.
+La ratificación documenta su conformidad con la propuesta. Sus prioridades
+directas se conservan en [mis_valoraciones.md](../data/emplazamiento/mis_valoraciones.md).
+La demanda local tiene menor prioridad relativa en el AHP que en esa ponderación.
 Las unidades y las rúbricas de 0–100 están en
 criterios-usuario.json (`data/emplazamiento/criterios-usuario.json`):
 son convenciones de cálculo ratificadas, no preferencias adicionales ni
@@ -102,8 +101,8 @@ La hipótesis que sostiene el almacén de referencia es geométrica: bastidor de
 1,20 × 1,00 m, doce piezas, tres niveles incluido el suelo para el producto
 terminado de cierre y protección, dos niveles para preformas y vacíos, y
 pasillo de estudio de 4,2 m frente a un Ast calculado de 3,749 m con la
-geometría publicada del EFG 320. El autor acepta el 25-10-2026 esa hipótesis
-de tres niveles, pasillo de 4,2 m y 1–2 jornadas de preformas y retornables.
+geometría publicada del EFG 320. El autor acepta como hipótesis de estudio esos
+niveles y pasillo, junto con una reserva de 1–2 jornadas de preformas y retornables.
 La capacidad residual a 600 mm y la altura libre de la nave no están
 acreditadas. Siguen sin cuantificar el stock de ciclo, el material en curso,
 la cuarentena y la operación de recepción y expedición. Esa ausencia es propia
@@ -157,8 +156,8 @@ señala un 28,01 % del suelo como expansión futura. Son programas distintos.
 Aquí el crecimiento ilustrado se informa como porcentaje de la parcela y de
 la nave inicial, con ambos denominadores.
 
-Se estudian tráiler convencional, EMS y dúo-tráiler, por indicación del autor
-del 21-10-2026, con alcance preliminar para tener una idea de la implantación.
+El autor encarga un contraste preliminar de tráiler convencional, EMS y
+dúo-tráiler para orientar el encaje.
 Los 3.200–4.800 m² exteriores son reservas conceptuales, sin maniobras completas
 verificadas ni un máximo exigido a los dibujos. Muelles, circulación,
 espera/desacople, aparcamiento y auxiliares
@@ -289,7 +288,7 @@ en las cuatro. El AHP no compensa las condiciones que siguen inconclusas.
 | Candidatura | Cumplimiento documental | Condición inconclusa | Qué reabre el caso |
 |---|---|---|---|
 | Magaz, M2-08 a M2-12 | Manzana M2 industrial de parcelas grandes; parámetros generales de la ficha | Régimen conjunto de las cinco subparcelas y retranqueo de cada lindero | Régimen que impida el uso o la agrupación, o retranqueos distintos de la banda de 10 m |
-| PLATEA LI-1.7 | Zona L.I. con producción industrial principal; ocupación 0,70, techo 35.200,36 m² y retranqueo 7,5 m del lote dibujado | El objeto de estudio es la hipótesis académica del autor del 25-10-2026: la porción publicada de 35.200,36 m², entendida como media parcela. No se equipara a los 62.380 m² catastrales ni se da por formalizada la división. El objeto de adquisición sigue inconcluso | Título transmisible distinto del contorno de estudio, o uso no admitido en el lote |
+| PLATEA LI-1.7 | Zona L.I. con producción industrial principal; ocupación 0,70, techo 35.200,36 m² y retranqueo 7,5 m del lote dibujado | El autor adopta como hipótesis académica la porción publicada de 35.200,36 m², entendida como media parcela. Catastro registra 62.380 m². La formalización de la división y el objeto de adquisición siguen sin confirmar | Título transmisible distinto del contorno de estudio, o uso no admitido en el lote |
 | PLAZA ALI-30 | Ficha logística-industrial; producción industrial con componente logístico; ocupación 0,75 | Industrial vinculado y accesorio al logístico; altura y retranqueos no publicados en la ficha | Mecanizado autónomo incompatible con esa accesoriedad, o retranqueos distintos de la banda de estudio |
 | Valcorba 2.6.B12 | IPG2, categoría II, ocupación y edificabilidad 0,45, techo 17.456,81 m², retranqueos 10 y 5 m | Compra plena desconocida; alineaciones y afección de carretera sin comprobar | Imposibilidad de adquirir en propiedad, uso principal no admitido, o afección que recorte el encaje |
 
@@ -318,9 +317,9 @@ preliminares no son una certificación de acceso.
 
 Los totales de potencia, agua, efluente y residuos siguen en null en
 produccion-preliminar.json (`data/emplazamiento/produccion-preliminar.json`).
-El autor decide el 25-10-2026 no fijar esas demandas mientras falten la
-distribución de planta, las máquinas y el cálculo de producción. Esa
-comprobación queda para después y no bloquea el emplazamiento.
+Por decisión del autor, esas demandas se fijarán con la distribución de planta,
+las máquinas y el cálculo de producción. La comparación preliminar admite
+que la comprobación de servicios quede pendiente.
 El contraste por candidatura distingue la red publicada del parque de la
 capacidad asignada a la parcela: Magaz publica electricidad, agua, ETAP y EDAR
 de polígono; PLATEA anuncia electricidad, agua y tratamiento sin cifras de

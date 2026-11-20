@@ -65,7 +65,7 @@ cada familia, los puestos siguen la secuencia de sus operaciones; las rutas fija
 precedencias, transferencias de amarre y controles de parada. Siguen abiertos
 los proveedores de equipos y la implantación detallada de planta.
 
-La búsqueda con Exa encontró precedentes que apoyan estudiar esta arquitectura:
+Estas referencias industriales apoyan estudiar esta organización:
 
 - [JLR, Engine Manufacturing Centre, 2014](https://media.jaguarlandrover.com/news/2014/10/jaguar-land-rover-opens-its-state-art-engine-manufacturing-centre)
   describe líneas diferenciadas para culata y cigüeñal, con operaciones de
@@ -200,7 +200,7 @@ Las rutas conservan tres flujos productivos separados por familia (culata,
 tapa y cigüeñal). Compartir una función auxiliar no convierte máquinas de
 funciones distintas ni corrientes de aluminio y acero en recursos intercambiables.
 
-| Función | Propuesta para este paso | Condición o efecto sobre los bloques |
+| Función | Propuesta | Condición o efecto sobre los bloques |
 | --- | --- | --- |
 | Recepción, expedición y administración logística | Servicios comunes con posiciones diferenciadas por familia y estado | Entrada y salida pueden pertenecer a un mismo conjunto logístico; deben tener recorridos y zonas de preparación distinguibles |
 | Metrología, auditorías y gestión de calidad | Apoyo común protegido; controles de proceso junto a su operación | El transporte de muestras no obliga a llevar cada pieza al laboratorio; los controles integrados (p. ej. paso brida en OP-140) se contabilizan una sola vez |
@@ -535,7 +535,7 @@ de soporte son `ruta-tiempos-ciguenal.json` y `mecanica-ciguenal.json`, en
 
 Condiciones mecánicas y físicas de implantación para la fase de simulación y selección de máquinas:
 
-- **Carga y reserva condicional:** el torno `OP-20` tiene la mayor utilización estática de este parque condicionado: `55,20 / 56,872 ≈ 97,1 %` para una unidad, frente a `215,80 / (4 × 56,872) ≈ 94,9 %` para el turn-mill. El registro identifica ahora el candidato por carga dividida por unidades; antes usaba la carga bruta. Si `OP-90` no garantiza de forma estable `Ra ≤ 0,25 µm`, se incorpora `OP-95` superacabado (`+1` unidad condicional) sin consumir los `0,30 mm` de rectificado ni duplicar tiempo en `OP-90`.
+- **Carga y reserva condicional:** el torno `OP-20` tiene la mayor utilización estática de este parque condicionado: `55,20 / 56,872 ≈ 97,1 %` para una unidad, frente a `215,80 / (4 × 56,872) ≈ 94,9 %` para el turn-mill. La comparación usa la carga por unidad. Si `OP-90` no garantiza de forma estable `Ra ≤ 0,25 µm`, se incorpora `OP-95` superacabado (`+1` unidad condicional) sin consumir los `0,30 mm` de rectificado ni duplicar tiempo en `OP-90`.
 - **Envolventes geométricas de giro y pieza:** sólido acabado `726,70 × 152 × 160 mm` (`27,69 kg`; entrada forjada `30,413 kg`). El sólido de revolución de la preforma exige volteo mínimo libre de **Ø160 mm** sobre eje principal y **Ø248 mm** sobre ejes excéntricos de muñequilla (`z = ±44 mm`), al que deberá sumarse el voladizo radial de garras y útiles cuando se seleccionen torno y rectificadora.
 - **Segregación y manipulación:** virutas y taladrinas ferrosas de acero `42CrMo4 +QT`, vapores/extracción de inducción (`OP-70`), aceite/lodos CBN (`OP-90`) y lavado de alta presión de galerías `CIG-5` (`OP-120`, objetivo `≤ 5 mg` pieza / `≤ 1,5 mg` galerías) permanecen físicamente separados de los circuitos de aluminio de culata y tapa; tras `OP-90` el transporte y almacenamiento intermedio usan cunas no abrasivas sobre apoyos principales.
 - **Equilibrado y hornos:** `OP-80` opera por cestas de `36` piezas: el ciclo es `5.040 s/cesta` y su preparación amortizada es `0,6 s/pieza`. Los `6.260,09 s` de serie del registro suman ciclos y preparaciones amortizadas; excluyen espera de formación de cesta y enfriamiento exterior y no son residencia física completa. `OP-130` ejecuta medición bifásica (`≤ 15,0 g·mm/plano`) y corrección radial autorizada (`Ø8–Ø12 mm`) exclusivamente sobre los arcos exteriores `Ø160 mm` de contrapesos (`F017/F027/F055/F065` y `F029/F039/F045/F048`, ligamento `≥ 8 mm` a galerías).
@@ -617,7 +617,7 @@ motor. Las tres familias disponen de ruta desarrollada y recuento de puestos
 reproducible (`recuento-puestos.json` para culata y tapa; `ruta-tiempos-ciguenal.json`
 para los `26` nominales / `30` condicionados `[24..38]` de `OP-10..OP-140`).
 Sus documentos dueños están enlazados en las [rutas](rutas-fabricacion.md#base-del-caso).
-**Propuestas de este paso:** tres flujos separados por familia (con segregación de
+**Propuesta de layout:** tres flujos separados por familia (con segregación de
 aluminio y acero), I inicial, U como contraste, apoyos comunes condicionados y
 frentes logístico, público y de servicio diferenciados. **Supuesto espacial:**
 la envolvente provisional, sin superficie definitiva asignada por área ni simulación
@@ -631,9 +631,8 @@ de planta cerrada.
 | Encaje del mismo programa en las dos cajas | Medir recorridos, cruces y acceso a equipos sin duplicar superficies | Forma y dimensiones de la nave; no se conservará la caja a costa de omitir funciones |
 
 Los pendientes propios de cada operación y de calidad se detallan en las
-rutas. El recuento nominal de puestos no acredita capacidad industrial;
-no se han calculado consumos o costes nuevos ni actualizado los resultados
-del emplazamiento.
+rutas. Siguen pendientes la comprobación de capacidad industrial y el cálculo de
+consumos y costes para incorporar el layout a la comparación de emplazamientos.
 
 ## Fuentes y alcance de la consulta
 

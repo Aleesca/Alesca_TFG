@@ -1,10 +1,9 @@
-# Criterio inicial de modelado y evaluación
+# Criterio de modelado y evaluación
 
-**Estado:** confirmado por el usuario como orientación del
-diseño de la planta. El emplazamiento de esta etapa ya tiene cálculo; el resto
-de la cadena sigue abierto.
-
-Los ejemplos numéricos del borrador inicial no se adoptan como parámetros.
+El usuario confirma este criterio como orientación del diseño de la planta.
+La [definición del emplazamiento](definicion-emplazamiento.md) recoge el estado de
+la comparación. Los [ensayos de simulación](#simulación-averías-y-buffers)
+delimitan qué puede evaluarse con el modelo disponible.
 
 ## Alcance del estudio
 
@@ -13,11 +12,10 @@ culata y cigüeñal, los componentes comprados y el montaje y ensayo del motor
 genérico. «Planta de ensamblaje» se refiere a esa frontera general. El bloque
 motor queda fuera del estudio. El caso prescinde de marca y modelo comercial.
 
-Para el emplazamiento, el usuario delimitó el 2026-10-13 el dimensionado a
-culata, cigüeñal y auxiliares, excluyendo montaje y ensayo del motor completo.
-La tapa se mecaniza como pieza independiente; su montaje queda fuera de esa
-fase. Esta delimitación no cancela la frontera general del TFG. La demanda,
-su significado V300000 y el calendario pertenecen a la
+El programa de emplazamiento abarca las tres familias y sus auxiliares. La
+tapa se mecaniza como pieza independiente. Su montaje, el ensamblaje del
+motor y su ensayo quedan fuera de esta fase. La demanda V300000, el
+calendario y el estado de los encajes se consultan en la
 [definición del emplazamiento](definicion-emplazamiento.md#escenarios-de-producción).
 La fabricación nominal se concreta en el [diseño](diseno-fabricacion-estudio.md)
 y las [rutas](rutas-fabricacion.md), sin convertir el CAD en pieza certificada.
@@ -29,12 +27,10 @@ foco experimental provisional. Podrán ganar, compartir o perder centralidad a
 medida que la evidencia permita formular la pregunta verificable definitiva;
 no son todavía el único criterio de diseño ni una hipótesis cerrada.
 
-El caso representará una planta hipotética para un motor genérico, sin asignarle
-una marca ni un modelo comercial, reales o inventados. Las piezas, dimensiones,
-procesos y parámetros serán representativos y deberán identificarse como
-procedentes de una fuente, derivados o supuestos; no se presentarán como datos
-de un fabricante concreto. La demanda de estudio del emplazamiento es el
-escenario V300000 de la [definición del emplazamiento](definicion-emplazamiento.md).
+El caso representa una planta hipotética para un motor genérico. Cada pieza,
+dimensión, proceso y parámetro debe identificar su fuente, derivación o supuesto
+sin atribuirlos a un fabricante concreto. La demanda de estudio es el escenario
+V300000 de la [definición del emplazamiento](definicion-emplazamiento.md).
 Está previsto consultar JATO como referencia sobre fabricantes y contexto del
 sector. Esa consulta no asignará una marca o modelo al motor genérico. El acceso,
 las condiciones de uso y cualquier uso de datos JATO para sustituir ese escenario
@@ -45,48 +41,44 @@ fuentes públicas, derivaciones y supuestos explícitos. La procedencia y los
 límites de cada entrada deben permitir reproducir el caso sin atribuir sus
 conclusiones a una planta real. Este criterio no autoriza por sí solo otra recopilación o desarrollo.
 
-La selección de emplazamiento mediante AHP será, si se conserva al concretar el
-caso, un bloque previo y acotado. No tendrá la misma profundidad que el diseño y
-la evaluación dinámica de la planta.
+La comparación de emplazamientos mediante AHP es un bloque previo y acotado
+del estudio. El diseño y la evaluación dinámica de la planta constituyen el
+desarrollo principal.
 
 ## Representación del sistema
 
-El futuro modelo abarcará el flujo completo con detalle selectivo. Representará
-de forma individual las entidades y reglas que condicionen decisiones de
-capacidad, layout, averías, mantenimiento, buffers o transporte, y agregará los
-procesos secundarios mediante supuestos explícitos.
+El modelo disponible representa las tres rutas de fabricación. Para ampliar
+su alcance al flujo completo, se detallan las entidades y reglas que condicionan
+la capacidad, el layout, las averías, el mantenimiento, los buffers o el transporte.
+Los procesos secundarios se pueden agregar con supuestos explícitos.
 
-El flujo se representará como una red con rutas parcialmente secuenciales,
-ramas paralelas y sincronización de componentes en montaje. Los controles de
-calidad admitirán rechazos y reprocesos configurables cuando exista evidencia;
-si faltan datos, se declarará el supuesto adoptado y su limitación. La
-intralogística se vinculará con distancias, tiempos y capacidades coherentes con
-el layout, detallando colas, lotes y recursos solo cuando cambien las decisiones.
+La representación del flujo completo prevé rutas parcialmente secuenciales,
+ramas paralelas y sincronización de componentes en montaje. Las extensiones de
+calidad deben permitir configurar rechazos y reprocesos a partir de evidencia
+por ruta o supuestos explícitos. La intralogística requiere distancias, tiempos y capacidades
+coherentes con el layout. El detalle de colas, lotes y recursos depende de su
+efecto en las decisiones.
 
-El número nominal de recursos paralelos se obtendrá primero mediante demanda,
-calendarios, takt, cargas y tiempos. La simulación comprobará y
-ajustará después esa referencia al incorporar variabilidad, bloqueos, averías y
-transporte. Los layouts se tratarán como alternativas físicamente viables que
-se comparan bajo métricas comunes; no se promete ahora una optimización global
-ni una metaheurística concreta.
+El [recuento nominal de puestos](distribucion-planta.md#recuento-nominal-de-puestos)
+parte de la demanda, el calendario, el takt y las cargas. La simulación permite
+contrastar esa referencia con variabilidad, bloqueos y averías. El transporte
+vinculado al layout queda pendiente. Las alternativas de layout se compararán
+con métricas comunes una vez comprobada su viabilidad física. La optimización
+global y la elección de una metaheurística quedan abiertas.
 
 ### Modelos CAD de culata, cigüeñal y tapa de culata
 
-En el caso base se modelarán en Autodesk Fusion una preforma y una pieza final
-representativas para la culata, la tapa de la culata y el cigüeñal del motor genérico. No se les
-asignará marca ni modelo comercial ni se presentarán como geometría exacta de un
-fabricante: cada dimensión tendrá fuente, derivación o supuesto identificado.
-Los archivos editables se versionarán en el repositorio junto con las
-exportaciones necesarias y los parámetros derivados, enlazados con la pieza y
-revisión de origen.
+La [base CAD](../data/cad/README.md#base-para-las-operaciones-de-mecanizado)
+identifica las preformas y la geometría de referencia de culata, tapa y
+cigüeñal. Las dimensiones del caso remiten a fuentes, derivaciones o supuestos.
+El repositorio conserva las exportaciones necesarias y los archivos editables
+disponibles, vinculados a la pieza y a la revisión de origen.
 
-La simulación de eventos discretos en Python consumirá los parámetros derivados
-del CAD; no requerirá ejecutar geometría sólida durante la simulación. Los
-tiempos por operación se establecerán con fuentes técnicas o supuestos
-explícitos, ya que la geometría por sí sola no determina la duración del
-mecanizado. Simio podrá utilizar los modelos para visualización o contraste si
-hay licencia disponible y esa integración aporta valor. El trazador sintético
-previo no depende de estos modelos.
+La simulación en Python utiliza los parámetros y tiempos de las rutas, sin
+ejecutar geometría sólida. Los tiempos por operación proceden de fuentes
+técnicas y supuestos explícitos. La visualización o el contraste en Simio
+siguen como opciones sujetas a licencia y utilidad para el estudio. El trazador
+sintético funciona con entradas propias.
 
 La definición de operaciones, el uso de Fusion y CoroPlus y el alcance de las
 comprobaciones mecánicas se concretan en el
@@ -94,11 +86,11 @@ comprobaciones mecánicas se concretan en el
 
 ## Simulación, averías y buffers
 
-La dinámica se estudiará mediante simulación de eventos discretos. Montecarlo
-designa las réplicas con semillas controladas usadas para estimar incertidumbre,
-no un segundo modelo independiente. Las distribuciones se elegirán por fenómeno
-y evidencia para llegadas, procesos, transporte, fallos y reparación. Poisson
-solo se empleará cuando su variable y sus supuestos sean adecuados.
+El estudio usa simulación de eventos discretos. Las réplicas de Montecarlo
+estiman incertidumbre con semillas controladas en el mismo modelo. La elección
+de distribuciones para llegadas, procesos, transporte, fallos y reparación
+depende del fenómeno y de la evidencia. Poisson solo se empleará cuando su
+variable y sus supuestos sean adecuados.
 
 ### Variabilidad de los tiempos de fabricación
 
@@ -200,10 +192,10 @@ los relevos y turnos (`paradas`), los desplazamientos físicos en polivalencia,
 la cola del laboratorio compartido, las leyes generales de fallo (`LeyFallo`) y
 la logística asociada al layout.
 
-Python será la plataforma principal del modelo reproducible. Simio queda como
+Python es la plataforma principal del modelo reproducible. Simio queda como
 ampliación opcional para contraste o visualización si está disponible y aporta
-valor. En Python se usará un diseño híbrido: objetos para entidades con identidad
-y estado, y contratos de datos y configuración para entradas, escenarios y
+valor. El diseño en Python combina objetos para entidades con identidad
+y estado y contratos de datos para entradas, escenarios y
 resultados. Los motores actuales usan `heapq` de la biblioteca estándar y el
 muestreo usa NumPy; las versiones del entorno reproducible están en
 [uv.lock](../uv.lock). La elección de herramientas para ampliar el modelo sigue
