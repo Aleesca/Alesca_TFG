@@ -85,6 +85,10 @@ Los scripts que entran en las huellas de los contrastes de plantilla se
 extraen con saltos LF según [.gitattributes](../.gitattributes). Así se
 pueden comprobar las mismas huellas al cambiar de sistema operativo.
 
+Los lanzadores de la tarea histórica `TFG-ActualizarIndiceFabricacion`
+ejecutan una comprobación de integridad. La publicación de datos la realizan
+los productores al escribir en el almacén.
+
 El exportador de mallas ejecutado en IronPython escribe temporalmente cuatro
 salidas JSON físicas. Tras finalizar por completo la exportación, ejecutar
 `scripts/uv.ps1 run --locked python scripts/gestionar_datos.py importar-exportacion`.

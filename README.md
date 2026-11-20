@@ -45,7 +45,7 @@ contrastes determinista y estocástico de perfiles candidatos.
 | `data/distribucion-planta/` | Fuentes (`fuentes/`) y esquemas generados (`resultados/`) de distribución y organización espacial. |
 | [data/cad/](data/cad/README.md) | Modelos STEP y F3D, herramientas de estudio y límites de uso. |
 | [scripts/](scripts/) y [src/](src/) | Cálculos del estudio, gestión del almacén SQLite y evaluador heredado de emplazamientos. |
-| [docker/contexto/](docs/busqueda-contexto.md#contenedor-opcional) | Receta opcional de contenedor aislado en solo lectura para consultas sobre la base SQLite. |
+| [docker/contexto/](docker/contexto/README.md) | Receta opcional para consultar SQLite en un contenedor de solo lectura. |
 | [tests/](tests/) | Pruebas del código, del almacén de datos y de reproducción. |
 | [docs/](docs/) y [specs/](specs/ESPECIFICACION.md) | Alcance, decisiones técnicas, gobierno de datos y contratos de los cálculos. |
 
