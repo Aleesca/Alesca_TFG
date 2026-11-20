@@ -155,15 +155,14 @@ un déficit de 0,65 mm. El cálculo reproducible está en
 `data/fabricacion/resultados/presupuesto-reservas-ciguenal.json`, generado por
 `scripts/calcular_reservas_ciguenal.py`.
 
-En AENORmás figuran vigentes [UNE-EN 10243-1:2000](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0023246)
-y su [corrección AC:2005](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0034229),
+La referencia de estudio es [UNE-EN 10243-1:2000](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0023246)
+con ficha de [corrección AC:2005](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0034229),
 para piezas de acero forjadas en estampa en caliente en martillos o prensas
 verticales. El anexo informativo A.3 de la norma base estudia un cigüeñal de
 28Mn6 y 18 kg y calcula individualmente las cotas menores; por ejemplo, para
 48 mm entre centros utiliza ±0,25 mm en grado E. Ese ejemplo no fija el
-sobrematerial ni la tolerancia de nuestro forjado de 42CrMo4. La ficha de la
-corrección aparece vigente, pero su lector abrió el texto base y no permitió
-identificar qué apartado modifica.
+sobrematerial ni la tolerancia de nuestro forjado de 42CrMo4. Sigue pendiente
+identificar qué apartado modifica la corrección. El visor devolvió el texto base.
 
 Como clasificación geométrica de estudio, la preforma ocupa 3.899.069 mm³
 frente a 18.288.192 mm³ de su caja alineada con los ejes CAD; la relación
@@ -395,8 +394,11 @@ El [ciclo repetitivo preliminar de tapa](rutas-fabricacion.md#ciclo-repetitivo-p
 revisa JA2 a (160;−55) mm en el plano de junta para ampliar el paso del
 cabezal, manteniendo los apoyos y la precarga de 2.500 N. La huella y las
 reacciones recalculadas se conservan en `/revision_JA2` de
-`data/fabricacion/resultados/balance-tapa.json`. Es una variante del
-antecedente del 07-11; no acredita rigidez ni sujeción bajo fuerza de corte.
+`data/fabricacion/resultados/balance-tapa.json`. El registro base conserva
+la posición anterior. La rigidez y la sujeción bajo corte requieren
+comprobaciones separadas. El amarre base requiere la
+[revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada)
+antes de liberar el proceso.
 
 La comprobación geométrica de la herramienta de planeado CoroMill® 245
 (`data/cad/herramientas/tapa-planeado.stp`) en Fusion con giro de 180° alrededor de X
@@ -546,9 +548,8 @@ intervalos describen el plano disponible del cuerpo. La compatibilidad del
 borde y la zona de contacto del inserto conjugado sigue sin verificarse y
 no se demuestra su retención.
 
-La longitud axial de la cara cilíndrica, leída en el mismo cuerpo el
-2026-10-27, está en
-longitudes-cule02.json (`data/definicion-piezas/resultados/longitudes-cule02.json`).
+Las longitudes axiales de las caras cilíndricas de ese cuerpo están en
+`data/definicion-piezas/resultados/longitudes-cule02.json`.
 Los cuatro ejes de cada familia coinciden por debajo de 0,001 mm. Redondeadas
 a esa cifra:
 
@@ -592,9 +593,9 @@ definido, pero no se acredita que el inserto apoye sobre él ni su retención.
 No se convierte el nominal CAD en una medida de pieza física.
 
 La verificación de revisiones (`data/definicion-piezas/resultados/revision-entrega-fusion.json`)
-registra la correspondencia comprobada el 2026-10-27 entre Culata v3 y la
-copia de entrega. Esa correspondencia de cuerpo no acredita el ensamblaje
-completo ni la revisión actual de la nube.
+registra la fecha y la correspondencia entre el cuerpo inspeccionado de Culata
+v3 y la copia de entrega. La comprobación se circunscribe a los cuerpos y
+revisiones identificados en ese registro.
 
 ## Objetivos de aceptación y controles
 

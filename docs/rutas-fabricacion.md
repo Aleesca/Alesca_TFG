@@ -51,9 +51,9 @@ de máquinas como equipos seleccionados ni sus hipótesis como capacidad probada
 **Estado de las secuencias:** se conservan las funciones aceptadas. El orden
 de estudio de superficies, transferencias de amarre y controles de parada
 toma los alojamientos y las cajas de CUL-E-02. CUL-E-01, revisión geométrica
-2, sigue siendo la copia de entrega y no se sobrescribe. El [diseño de estudio](diseno-fabricacion-estudio.md)
-define PF-CUL-02, contactos nominales de útil, cargas y límites
-numéricos de control, con sus comprobaciones. La cualificación industrial y
+2, se conserva como copia histórica de entrega. El [diseño de estudio](diseno-fabricacion-estudio.md)
+recoge PF-CUL-J como preforma nominal, los contactos de útil, las cargas y los
+límites numéricos de control, con sus comprobaciones. La cualificación industrial y
 la conformidad de piezas físicas no se deducen de esos cálculos.
 El desglose siguiente relaciona cada operación candidata con las zonas de
 [PF-CUL-01](diseno-fabricacion-estudio.md#antecedentes-geométricos)
@@ -808,8 +808,9 @@ de su disco Ø12 sobre la cara 5, en su plano real z=80,641179 mm.
 Con los apoyos originales, el equilibrio de precarga da reacciones
 A1=2.647,026 N, A2=2.437,739 N y A3=2.415,234 N; las laterales permanecen
 3.000, 3.000 y 2.000 N. Todas son positivas y las presiones quedan por
-debajo de los 80 MPa de estudio. Se conserva el antecedente del 07-11;
-la variante vigente para este ciclo está en `/revision_JA2` del balance.
+debajo de los 80 MPa de estudio. La variante usada en este ciclo está en
+`/revision_JA2` del balance y la posición anterior en el
+[registro de amarre base](diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio).
 No se ha aplicado fuerza de corte, peso, fricción ni deformación.
 
 La separación mínima entre un eje y las zapatas JA es ahora 29,072 mm:
@@ -1064,9 +1065,8 @@ Respaldan estudiar mecanizado, lavado y control dentro de cada familia, pero
 no transfieren geometría, ciclo ni estaciones al caso. En particular, la
 instalación de asientos/guías del ejemplo GROB queda fuera de nuestra ruta.
 
-Se contrastan además fuentes primarias abiertas el 2026-10-26. Las
-copias, citas y localizadores se conservan en
-registro de fuentes de las rutas (`data/distribucion-planta/fuentes/rutas-fuentes.json`).
+Las copias, citas y localizadores de los ejemplos de Menon e IIC se conservan
+en el registro de fuentes de rutas (`data/distribucion-planta/fuentes/rutas-fuentes.json`).
 
 | Fuente y pasaje | Aportación al recorrido | Límite de la aplicación |
 | --- | --- | --- |
