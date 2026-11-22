@@ -1,6 +1,7 @@
-"""Pruebas del programa espacial de tres familias, contraste geométrico I/U y marco normativo."""
+"""Pruebas del programa espacial de tres familias, contraste I/U, grafo multipuerto y marco normativo."""
 
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,6 +11,7 @@ if str(ROOT / "scripts") not in sys.path:
 import almacen_datos as ad
 from calcular_encaje_espacial_iu import (
     DEFAULT_OUT_JSON,
+    _r2,
     compute_encaje,
     validate_layout,
 )
@@ -17,7 +19,7 @@ from calcular_encaje_espacial_iu import (
 
 def test_programa_tres_familias_y_recuento_sin_duplicaciones():
     res = compute_encaje()
-    assert res["estado"] == "programa_espacial_iu_preliminar_verificado_en_geometria"
+    assert res["estado"] == "programa_espacial_iu_preliminar_verificado_en_geometria_y_grafo"
     prog = res["programa_espacial"]
     assert prog["total_unidades_base"] == 124
     assert prog["recuento_aluminio_common"] == 94
@@ -41,9 +43,23 @@ def test_programa_tres_familias_y_recuento_sin_duplicaciones():
 
     by_id = {p["id"]: p for p in prog["puestos_base"]}
     assert by_id["TAP-01"]["unidades"] == 8
+    assert by_id["TAP-01"]["superficie_total_m2"] == 512.0
     assert by_id["CUL-01"]["unidades"] == 48
+    assert by_id["CUL-01"]["superficie_total_m2"] == 3072.0
+    assert by_id["REC-AL"]["unidades"] == 7
+    assert by_id["OP-90"]["categoria_huella"] == "A_celula_proceso"
+    assert by_id["CUL-02"]["categoria_huella"] == "B_banco_ergonomico_asistido"
     assert "4,10×3,75" in by_id["OP-90"]["origen"]
+    assert "pendiente de oferta oem" in by_id["CUL-03"]["nota_perifericos"].lower()
     assert "15/20/25 kg" in by_id["CUL-02"]["nota_perifericos"]
+
+    apoyos = {a["id"]: a for a in prog["apoyos"]}
+    assert apoyos["SUP-03"]["estado_evidencia"] == "reserva_condicionada"
+    sup03_l = apoyos["SUP-03"]["nota"].lower()
+    assert "iso 16232:2018" in sup03_l and "10 %" in sup03_l and "vda 19.1" in sup03_l
+    assert "hipótesis preventiva" in sup03_l
+    assert "sin seleccionar" in apoyos["SUP-05-06"]["nota"].lower()
+    assert "52–61" in apoyos["SUP-08"]["nota"]
 
 
 def test_geometria_igualdad_area_conectividad_y_reglas_planta_iu():
@@ -66,21 +82,37 @@ def test_geometria_igualdad_area_conectividad_y_reglas_planta_iu():
     assert res_U["pct_residuo_geometrico"] == 10.16
     assert res_I["bloques_solo_peatonal"] == res_U["bloques_solo_peatonal"] == ["SUP-08"]
 
+    # Grafo de ejes: ningún ramal BR-* puede terminar en hoja de grado 1
+    for lid in ("I", "U"):
+        surf = res["layouts"][lid]["resumen_superficies"]
+        assert surf["ramales_maquina_sin_hojas_en_grafo_ejes"] is True
+        assert not any(
+            aid.startswith("BR-")
+            for leaf in surf["nodos_hoja_grafo_ejes"]
+            for aid in leaf["aisles"]
+        )
+
+    # Paridad exacta de 43 bloques canónicos y 47 rectángulos funcionales en I y U
     rects_I = [e for e in lay_I["elementos"] if e["categoria"] != "aisle"]
     rects_U = [e for e in lay_U["elementos"] if e["categoria"] != "aisle"]
-    assert len({e["canonical_id"] for e in rects_I}) == len({e["canonical_id"] for e in rects_U}) == 43
+    blocks_I = {e["canonical_id"] for e in rects_I}
+    blocks_U = {e["canonical_id"] for e in rects_U}
+    assert len(blocks_I) == len(blocks_U) == 43
     assert len(rects_I) == len(rects_U) == 47
 
+    # OP-100 estrictamente aguas abajo de OP-90 en ambas alternativas
+    by_rect_I = {e["id"]: e for e in rects_I}
+    by_rect_U = {e["id"]: e for e in rects_U}
+    assert by_rect_I["OP-100"]["x_m"] > by_rect_I["OP-90"]["x_m"]
+    assert by_rect_U["OP-100"]["x_m"] < by_rect_U["OP-90"]["x_m"]
 
-def test_segregacion_aluminio_acero_e_insuficiencia_12000_cruces_y_altura():
+
+def test_segregacion_aluminio_acero_e_insuficiencia_12000():
     res = compute_encaje()
     sit = res["envolvente_y_emplazamiento"]
     assert sit["antecedente_dos_familias_m2"] == 10831.46
     assert sit["cajas_provisionales_insuficientes_m2"] == [12000.0]
     assert res["programa_espacial"]["superficie_funcional_neta_total_m2"] > 12000.0
-    sens = sit["sensibilidad_altura_almacenes"]
-    assert sens[0]["suma_almacenes_m2"] == 10023.18
-    assert sens[-1]["suma_almacenes_m2"] == 6519.84
 
     for lid in ("I", "U"):
         items = res["layouts"][lid]["elementos"]
@@ -92,22 +124,110 @@ def test_segregacion_aluminio_acero_e_insuficiencia_12000_cruces_y_altura():
             assert min(e["x_m"] for e in fe) >= 125.5 - 1e-6
         else:
             for e in al:
-                assert (e["x_m"] + e["ancho_m"] <= 12.0 + 1e-6) or (e["y_m"] + e["alto_m"] <= 109.2 + 1e-6)
+                assert (e["x_m"] + e["ancho_m"] <= 12.0 + 1e-6) or (
+                    e["y_m"] + e["alto_m"] <= 109.2 + 1e-6
+                )
             for e in fe:
                 assert e["x_m"] >= 62.2 - 1e-6 and e["y_m"] >= 114.2 - 1e-6
 
+
+def test_flujos_rectificados_multipuerto_nd_y_sensibilidad():
+    res = compute_encaje()
+    od = res["intralogistica_y_distancias"]
+    pares = {r["id"]: r for r in od["matriz_origen_destino"]}
+
+    # Redondeo aritmético ROUND_HALF_UP en empates .xx5 exactos
+    assert _r2(Decimal("82.275")) == 82.28
+    assert _r2(Decimal("85.175")) == 85.18
+    assert _r2(Decimal("746.055")) == 746.06
+    assert _r2(float("82.275")) == 82.28
+
+    # Precedencias corregidas y ausencia de G-01
+    assert "G-01" not in pares
+    assert {"L-03A", "L-03B", "L-06", "G-06A", "G-06B", "G-07", "G-08"} <= set(pares)
+    assert pares["L-03A"]["origen"] == "SUP-01-07-OP-IN" and pares["L-03A"]["destino"] == "OP-10"
+    assert pares["L-03B"]["origen"] == "OP-10" and pares["L-03B"]["destino"] == "ALM-ENT"
+    assert pares["L-06"]["origen"] == "ALM-ENT" and pares["L-06"]["destino"] == "WIP-CIG-1"
+    assert pares["G-06A"]["viajes_anuales"] == 75866
+    assert pares["G-06B"]["viajes_anuales"] == 8430
+    assert pares["G-07"]["viajes_anuales"] == 8430
+    assert pares["G-08"]["viajes_anuales"] == 8430
+    assert pares["G-08"]["km_anuales_ida_I"] == 735.94
+
+    # Proximidad estricta de cuarentenas junto a su punto de detección
+    for qpid in ("QT-01", "QT-02", "QT-03", "QT-04", "QT-05A", "QT-05B", "QT-05C"):
+        assert pares[qpid]["distancia_I_m"] <= 30.0
+        assert pares[qpid]["distancia_U_m"] <= 30.0
+    for cig_q in ("QT-05A", "QT-05B", "QT-05C"):
+        assert pares[cig_q]["distancia_I_m"] <= 20.0
+        assert pares[cig_q]["distancia_U_m"] <= 20.0
+
+    # Totales exactos en Decimal y coherencia fila a fila
+    res_od = od["resumen_recorridos_totales_cuantificados"]
+    q_rows = [r for r in od["matriz_origen_destino"] if r["km_anuales_ida_I"] != "ND"]
+    for r in q_rows:
+        f = Decimal(r["viajes_anuales"])
+        exp_i = float((Decimal(f"{r['distancia_I_m']:.2f}") * f / Decimal(1000)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        exp_u = float((Decimal(f"{r['distancia_U_m']:.2f}") * f / Decimal(1000)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        assert r["km_anuales_ida_I"] == exp_i
+        assert r["km_anuales_ida_U"] == exp_u
+    sum_i = float(sum(Decimal(f"{r['km_anuales_ida_I']:.2f}") for r in q_rows))
+    sum_u = float(sum(Decimal(f"{r['km_anuales_ida_U']:.2f}") for r in q_rows))
+    assert res_od["I_km_anuales_ida"] == sum_i == 48622.51
+    assert res_od["U_km_anuales_ida"] == sum_u == 41354.82
+    assert res_od["delta_U_menos_I_km_ida"] == -7267.69
+    assert res_od["diferencia_porcentual_U_vs_I"] == -14.95
+
+    # Calidad, condicionales, residuos y ND preservados
+    assert pares["Q-S-TAP-CMM"]["viajes_anuales"] == 15174
+    assert pares["Q-S-TAP-EXT"]["origen"] == "TAP-03"
+    assert pares["Q-S-TAP-EXT"]["viajes_anuales"] == 1012
+    assert pares["W-03A"]["viajes_anuales"] == 1654
+    assert pares["W-03B"]["viajes_anuales"] == "ND"
+    assert pares["COND-01"]["viajes_anuales"] == 0
+    assert pares["COND-02"]["viajes_anuales"] == 0
+    for nd_id in ("Q-S-CUL", "Q-S-CIG-120", "Q-S-CIG-140", "QT-03", "QT-05A", "QT-05B", "QT-05C"):
+        assert pares[nd_id]["viajes_anuales"] == "ND"
+
+    sens = res["envolvente_y_emplazamiento"]["sensibilidad_altura_almacenes"]
+    assert sens[0]["suma_almacenes_m2"] == 10023.18
+    assert sens[-1]["niveles_pt"] == 5 and sens[-1]["niveles_ent"] == 3
+    assert sens[-1]["suma_almacenes_m2"] == 6519.84
+
+    # Cruces puntuales e interfaces paralelas
     cruces = res["cruces_inevitables"]
     assert len(cruces["cruces_I"]) == 7 and len(cruces["cruces_U"]) == 9
     assert len(cruces["interfaces_paralelas_segregacion"]) >= 4
-    saved = ad.load(DEFAULT_OUT_JSON)
-    assert saved["programa_espacial"]["total_unidades_base"] == 124
+    cr_i = {c["id"]: c for c in cruces["cruces_I"]}
+    cr_u = {c["id"]: c for c in cruces["cruces_U"]}
+    assert cr_i["CR-I-04"]["ubicacion_m"] == [74.15, 106.5]
+    assert not any("WIP-CIG-2B" in f for f in cr_u["CR-U-04"]["flujos"])
+    for cr in cruces["cruces_I"]:
+        assert 0.0 <= cr["ubicacion_m"][0] <= 250.0 and 0.0 <= cr["ubicacion_m"][1] <= 112.0
+    for cr in cruces["cruces_U"]:
+        assert 0.0 <= cr["ubicacion_m"][0] <= 200.0 and 0.0 <= cr["ubicacion_m"][1] <= 140.0
 
 
-def test_registro_normativo_boe_insst_une_e_iso16232():
+def test_registro_normativo_salidas_y_html_presentes():
     norm = ad.load("data/distribucion-planta/fuentes/normativa-implantacion-iu.json")
     assert len(norm["fuentes_boe_insst_verificadas"]) == 6
     assert len(norm["fuentes_une_verificadas"]) == 8
+
     mmc = next(x for x in norm["fuentes_boe_insst_verificadas"] if x["id"] == "MMC-487-1997")
     assert "15, 20 o 25 kg" in mmc["hallazgo_verificado"]
     assert "25 kg como referencia general" not in mmc["hallazgo_verificado"]
-    assert norm["normas_pendientes_acceso_integro"][0]["norma"] == "ISO 16232:2018"
+
+    une_by_id = {u["id"]: u for u in norm["fuentes_une_verificadas"]}
+    assert "versión española definitiva" in une_by_id["UNE-EN-15635-2010"]["equivalencia"]
+    assert "escalas de escalones y guardacuerpos" in une_by_id["UNE-EN-ISO-14122-3-2017"]["titulo"].lower()
+
+    pendientes = {n["norma"] for n in norm["normas_pendientes_acceso_integro"]}
+    assert "ISO 16232:2018" in pendientes
+    iso_entry = norm["normas_pendientes_acceso_integro"][0]
+    assert "VDA 19.1" in iso_entry["entorno_laboratorio_vda19_1"]
+    assert "10 %" in iso_entry["criterio_blanco_vista_previa"]
+    assert "pendiente" in iso_entry["motivo"].lower()
+
+    saved = ad.load(DEFAULT_OUT_JSON)
+    assert saved["estado"] == "programa_espacial_iu_preliminar_verificado_en_geometria_y_grafo"
+    assert saved["programa_espacial"]["total_unidades_base"] == 124

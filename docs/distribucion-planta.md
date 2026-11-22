@@ -19,7 +19,8 @@ y recuento de puestos; su montaje conjunto sobre el motor queda fuera. El
 [esquema consultable](../data/distribucion-planta/resultados/esquema-general.html)
 y el registro canónico `data/distribucion-planta/resultados/encaje-espacial-iu.json`
 reúnen el programa espacial completo de tres familias (`19.202,18 m²` netos), el
-contraste `I` frente a `U` en igualdad de área bruta (`28.000,00 m²`), y el catálogo de cruces en igualdad de área bruta (`28.000,00 m²`), apoyados en el
+contraste `I` frente a `U` en igualdad de área bruta (`28.000,00 m²`), el
+catálogo de cruces y la matriz de distancias multipuerto Manhattan, apoyados en el
 marco normativo de `data/distribucion-planta/fuentes/normativa-implantacion-iu.json`.
 
 ## Envolvente provisional de la nave y comprobación de suficiencia
@@ -679,6 +680,60 @@ Catalogación explícita de todos los cruces puntuales inevitables e interfaces 
 | `CR-U-09` | `(198,50, 125,10)` | Peatones `PED-E` vs desembocadura Este `TRUNK-N` (`5,8 m`) | Paso balizado y protegido en encuentro `PED-E / TRUNK-N` con prioridad señalizada |
 
 - **Interfaces paralelas continuas de segregación (`RD 486/1997`):** además de los cruces puntuales, los bordes largos paralelos sin paso transversal —especialmente en `U` el frente Norte de `SUP-08` junto a `PED-S || TRUNK-S-E` (`48 m` continuos) y `PED-E || BR-CIG-E` (`200 m` borde Este), y en `I` `PED-SW || TRUNK-S` y `PED-E-CIG || BR-CIG-E`— requieren barandilla/defensa física continua, dejando pasos solo en cabeceras catalogadas.
+
+### Intralogística, unidades de transferencia y matriz O–D Manhattan
+
+La red de cálculo proyecta puertos en **todos los pasillos vehiculares
+adyacentes (`>= 4,2 m`)** de cada bloque (grafo multipuerto, ponderado por
+sub-bahías) para eliminar desvíos artificiales de extremo de pasillo. Al ubicarse
+cada puerto en el centroide de frente de células largas sin subdividir, algunos
+traspasos contiguos (p. ej. `G-09` o `G-10`) miden el recorrido entre centroides
+por pasillo, sesgo local que no altera la lectura macro dominada por `L-03A/B`,
+`L-04` y `Q-S-TAP-*`. Los almacenes `ALM-PT` y `ALM-ENT` se miden desde sus
+puertos perimetrales; el recorrido interior en pasillo de `4,2 m` es común a
+ambas geometrías y se cancela en `Δ(U − I)`.
+
+Unidades de carga y transferencia adoptadas:
+- **Bastidor de almacén (`12` piezas, `1,20 × 1,00 m`):** `25.289 viajes/año`
+  en entrada y `25.000 viajes/año` en salida por familia. Para cigüeñal,
+  `propuesta-embalaje-ciguenal.json` registra orientación longitudinal de
+  `726,7 mm` en patrón `[1, 4, 3]` (`332,26 kg` netos terminado / `~365 kg`
+  forja; encaje interior propio y tara pendientes de validar).
+- **Bandeja interoperación / cuna no abrasiva (`4` piezas):** `75.866
+  viajes/año` por familia (`56,8–62,6 kg` culata, `22,3–23,1 kg` tapa,
+  `110,8–121,7 kg` cigüeñal netos; tras `OP-90` siempre cunas no abrasivas sobre
+  apoyos principales). Superan los pesos de referencia de la Tabla 2 INSST
+  (`15/20/25 kg`) y requieren manipulación asistida (`RD 487/1997`).
+- **Cesta térmica `36` piezas (`WIP-CIG-2A -> OP-80 -> WIP-CIG-2B -> OP-90`):**
+  `8.430 viajes/año` (`~1.095 kg` netos en forja). `OP-70 -> WIP-CIG-2A` circula aún en
+  bandejas de `4` (`75.866 viajes/año`).
+- **Contenedor viruta/lodo (`500 kg` estudio):** `883` (`~441,02 t/año`
+  `AlSi7MgCu0.5` proxy `PF-CUL-02`), `123` (`~61,15 t/año` `EN AC-46000`) y
+  `1.654` (`~826,78 t/año` remoción bruta `42CrMo4 +QT` en `W-03A`; los lodos
+  CBN en `W-03B` miden distancia con frecuencia `ND` para no duplicar masa).
+
+| Grupo de flujo (`Pares` / criterio) | `I` (km/año ida) | `U` (km/año ida) | `Δ (U − I)` (km) | Lectura y límites |
+| --- | ---: | ---: | ---: | --- |
+| Logística entrada (`L-01`, `L-02`, `L-03A`: `IN->OP-10`, `L-03B`: `OP-10->ALM-ENT`) | 10.952,66 | 5.984,63 | −4.968,03 | En `I`, `OP-10` queda al Este de `ALM-ENT` para no cortar la secuencia de entrada de cigüeñal (`L-03A = 182,4 m` vs `91,6 m` en `U`) |
+| Culata (`L-04`, `C-01..C-05`) | 11.009,99 | 12.386,48 | +1.376,49 | **Ventaja de `I`**: `ALM-ENT -> CUL-01` es directo (`23,86 m` vs `123,47 m` en `U`) |
+| Tapa de culata (`L-05`, `T-01..T-05`) | 5.769,10 | 4.640,55 | −1.128,55 | `U` acorta la cadena en núcleo central (`17,9–19,6 m`) |
+| Cigüeñal (`L-06`, `G-02..G-15`) | 17.071,47 | 16.623,11 | −448,36 | Paridad casi total entre flujo lineal/anillo de `I` y lazo en `U` (`−2,63 %`) |
+| Expedición y retornables (`S-01`, `S-02`; `S-03 = ND`) | 645,00 | 645,00 | 0,00 | Ambas playas quedan adyacentes por puerto perimetral (`3,7 m` y `4,9 m`) |
+| Muestreos `SUP-03` (`Q-S-TAP-CMM` + `Q-S-TAP-EXT` desde `TAP-03`; resto `ND`) | 2.907,97 | 788,41 | −2.119,56 | `Q-S-TAP-CMM` (`15.174`) y `Q-S-TAP-EXT` (`1.012`) son **cota superior sin agrupación en lote**; favorecen el núcleo central `U` |
+| Residuos (`W-01`, `W-02`, `W-03A`; `W-03B = ND`) y `COND-01/02` (`freq = 0`) | 266,32 | 286,64 | +20,32 | `I` sitúa `SUP-05-06` centrado sobre los generadores (`W-03B`: `11,38` vs `130,20 m` en `ND` sin duplicar masa) |
+| **Total cuantificado (ida / ida y vuelta `2×`)** | **48.622,51 / 97.245,02** | **41.354,82 / 82.709,64** | **−7.267,69 (−14,95 %)** | Permanecen en **`ND`**: `S-03`, `Q-S-CUL`, `Q-S-CIG-120/140`, `QT-01..05C`, `W-03B` |
+
+El detalle completo de los `53` pares (`L-*`, `C-*`, `T-*`, `G-*`, `S-*`,
+`COND-01/02`, `Q-S-*`, `QT-*`, `W-*`) y las posiciones candidatas de buffer
+discreto (`WIP-CUL-1`, `WIP-TAP-1`, `WIP-CIG-1`, `WIP-CIG-2A/2B`, `WIP-CIG-3`)
+reside en `encaje-espacial-iu.json#/intralogistica_y_distancias` y en el HTML a
+escala. Con los `7` recintos de cuarentena contiguos a su punto de detección
+(`QT-05A = 9,00 m / 0,10 m`, `QT-05B = 13,85 m`, `QT-05C = 5,00 m / 3,85 m`),
+la reducción agregada de `−14,95 %` en km/año cuantificados refleja el peso
+conjunto de `L-03A/B` y el muestreo individual no agrupado hacia `SUP-03`, a
+cambio de menor separación `OP-70↔OP-90` (`5,80 m` vs `22,50 m`), mayor
+recorrido de alimentación a culata (`+1.376,5 km`) y falta de fachada exterior de
+`SUP-03/04` en `U`: la elección queda abierta a simulación estocástica y parcela.
 
 ### Consecuencias sobre emplazamiento, sensibilidad en altura y transporte aéreo
 
