@@ -605,6 +605,23 @@ difusa en zonas de trabajo y proteger las exposiciones que causen
 deslumbramiento o sobrecalentamiento. Es un criterio para fachadas y huecos;
 no acredita un eje universal para la nave.
 
+### Marco normativo verificado y pendientes
+
+| Norma / fuente | Origen verificado | Cláusulas y límites clave aplicados al encaje |
+| --- | --- | --- |
+| `RD 164/2025` (`BOE-A-2025-7190`) | BOE (en vigor `10/05/2025`, deroga `RD 2267/2004`) | Nuevo RSCIEI; sectorización y rociadores para `28.000 m²`, `OP-70` (polímero), `OP-90` (aceite CBN) y `SUP-05-06` pendientes de carga de fuego real |
+| `RD 486/1997` (`BOE-A-1997-8669`) | BOE Anexo I.5 | Puertas exteriores `>= 0,80 m`, pasillos `>= 1,00 m` y separación física segura vehículos–peatones (`1,5 / 4,2 / 5,0 m` verificables por evaluación de riesgos) |
+| `RD 487/1997` + Guía INSST 2024 | BOE + INSST (Tabla 2) | Tabla 2 orientativa: `15, 20 o 25 kg` según sexo y edad en condiciones ideales; exige manipulación mecánica para cigüeñales (`27,7–30,4 kg > 25 kg`), bandejas de 4 (`57–122 kg`), bastidores y cestas de 36 (`~1.095 kg`), y respalda prever ayuda mecánica como hipótesis preventiva para culatas (`14,2–15,6 kg`, entorno de `15 kg`) |
+| `RD 681/2003` + `BASEQUIM 031` | BOE + INSST | Encerramiento, extracción localizada y filtración en origen; clasificación ATEX condicional para finos Al, neblinas aceite CBN y virutas/lodos en `SUP-05-06` |
+| `RD 1215/1997` (`BOE-A-1997-17824`) | BOE arts. 2–3 y Anexo II | Mantenimiento en parada y control de energías (`5×4 m` sobre `4,2 m`); restringe cargas suspendidas sobre puestos sin protección |
+| `UNE-EN 15620:2022` (`N0070437`) | Visor AENORmás ULE (pp. 17, 26–34) | `X3–X6 = 75 mm`, `Y3 = 75..175 mm` (`100` a `6 m`, `125` a `9 m`), flecha `H/200`, `Z1 >= 100 mm`, giro `Ast + >= 200 mm`, pasillo doble sentido `2·max(carretilla,carga) + 900 mm` (`3,30 m` mín. p/ carga `1,20 m`), protecciones sin invadir pasillo |
+| `UNE-EN 15635:2010` | NotebookLM `Normativa-UNE-TFG` (ejemplar en inglés de EN 15635:2008; existe versión española definitiva) | `PRSES` obligatorio (§8.1.1), placas de carga (§8.1.2), inspección visual semanal e inspección experta `<= 12 meses` (§9.4.2), regla `1,0 m` (`3 / 5 / 10 mm`, Verde/Ámbar/Rojo, §9.5), larguero `luz/200` (§9.6), protectores sacrificables |
+| `UNE-EN 15512:2021+A1:2024` | NotebookLM `Normativa-UNE-TFG` | `Qpv = 25 %`, `Qph >= 0,5/0,25 kN`, `Apv = 5,0 kN`, impacto puntal no protegido `2,5/1,25 kN` (§6.3.4), `φ_uls >= 1/500` (§9.3.2), `γG=1,3 / γQ=1,4` incl. deformación de losa (Tablas 3–4) |
+| `UNE-EN 619:2022` | NotebookLM `Normativa-UNE-TFG` | §4.2.6 protección caída de cargas; §4.10.2 cruce `>= 4 s`; §4.20.8.1–4 `>= 1,0 m` puertas/pasos, `>= 0,5 m` lateral y vertical sobre máquinas/vehículos, `<= 0,2 m/s` puestos |
+| `UNE-EN ISO 14122-1/2/3:2017` | NotebookLM `Normativa-UNE-TFG` (BOE-A-2017-4234: *Escaleras, escalas de escalones y guardacuerpos*) | Jerarquía suelo → rampa/escalera → escala (`-1`); `h >= 2.100 mm`, `w >= 800/1.000 mm` (`-2`); `600 <= g+2h <= 660`, barandilla `1.100 mm` desde `> 500 mm`, rodapié `>= 100 mm` (`-3`) |
+| `UNE-EN 1398:2010` | NotebookLM `Normativa-UNE-TFG` | Rampas nivelables `<= 12,5 %` (`~7°`), antideslizante, anchura `>= vía + 0,70 m` (mín. `1,25 m`), paneles rígidos antiatrapamiento (`>= 25 mm` labio) y puntal mecánico |
+| **`ISO 16232:2018`** + `VDA 19.1` | Catálogo ISO/UNE (`ISO 16232:2018`, sin adopción `UNE-EN ISO` en catálogo UNE consultado), vista previa ANSI/ISO y guía `VDA 19.1` (§4.2.1/§5); **pendiente texto íntegro** | Criterio de blanco en vista previa `<= 10 %` del límite de limpieza requerido; `VDA 19.1` no exige sala limpia `ISO 14644` fija si el blanco cumple. Sin cotejo íntegro no se fijan procedimientos ni blancos por método, y la separación Al/Fe en `SUP-03` se conserva solo como hipótesis preventiva frente a contaminación cruzada |
+
 ## Orden de desarrollo y estudio económico
 
 Las rutas y el recuento nominal alimentan la revisión del encaje. El estudio
@@ -671,7 +688,10 @@ consumos y costes para incorporar el layout a la comparación de emplazamientos.
 ## Fuentes y alcance de la consulta
 
 Las fuentes utilizadas y sus localizadores están en
-fuentes.json (`data/distribucion-planta/fuentes/fuentes.json`).
+fuentes.json (`data/distribucion-planta/fuentes/fuentes.json`). El marco
+normativo verificado (`6` documentos BOE/INSST, `8` normas UNE/EN/ISO y la
+ficha/vista previa de `ISO 16232:2018` + `VDA 19.1`, pendiente de texto íntegro)
+reside en `data/distribucion-planta/fuentes/normativa-implantacion-iu.json`.
 
 El contraste técnico adicional de las rutas se documenta en
 [rutas preliminares](rutas-fabricacion.md#fuentes-y-límites).
