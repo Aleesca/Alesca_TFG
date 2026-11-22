@@ -10,6 +10,7 @@ if str(ROOT / "scripts") not in sys.path:
 
 import almacen_datos as ad
 from calcular_encaje_espacial_iu import (
+    DEFAULT_OUT_HTML,
     DEFAULT_OUT_JSON,
     _r2,
     compute_encaje,
@@ -231,3 +232,14 @@ def test_registro_normativo_salidas_y_html_presentes():
     saved = ad.load(DEFAULT_OUT_JSON)
     assert saved["estado"] == "programa_espacial_iu_preliminar_verificado_en_geometria_y_grafo"
     assert saved["programa_espacial"]["total_unidades_base"] == 124
+    html = DEFAULT_OUT_HTML.read_text(encoding="utf-8")
+    assert "Alternativa I" in html and "Alternativa U" in html
+    assert "124 + 1" in html and ("5.901,00" in html or "5,901.00" in html)
+    assert "None m" not in html
+    assert "35,200.36" in html
+    assert "17.423,55" in html and "17.456,81" in html
+    assert "cota superior" in html.lower()
+    assert "ZkQfKeqALyE" in html
+    assert "ISO 16232:2018" in html
+    assert "CR-I-07" in html and "CR-U-09" in html
+    assert html.count("<svg") >= 2

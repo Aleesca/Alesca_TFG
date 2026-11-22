@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import heapq
 from decimal import ROUND_HALF_UP, Decimal
+from html import escape
 from itertools import pairwise
 from math import ceil, hypot
 from pathlib import Path
@@ -21,6 +22,7 @@ def _r2(val: float | Decimal) -> float:
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT_JSON = ROOT / "data/distribucion-planta/resultados/encaje-espacial-iu.json"
+DEFAULT_OUT_HTML = ROOT / "data/distribucion-planta/resultados/esquema-general.html"
 
 INPUT_PATHS = (
     "data/fabricacion/resultados/recuento-puestos.json",
@@ -1491,6 +1493,271 @@ def catalog_crossings() -> dict:
     }
 
 
+def _svg_for_layout(layout: dict, crossings_list: list[dict] | None = None, scale: float = 4.0) -> str:
+    """Construye el SVG interactivo a escala exacta para un layout (I o U) con marcadores de cruce."""
+    L, W = layout["largo_m"], layout["ancho_m"]
+    vw, vh = round(L * scale), round(W * scale)
+    palette = {
+        "aluminio": ("#d8eef6", "#2b6f8a"),
+        "acero": ("#fbe4d5", "#a84c20"),
+        "condicional": ("#fef2c0", "#9c7000"),
+        "almacen": ("#e5eaee", "#4d6070"),
+        "entrada": ("#dff3e4", "#2f7a43"),
+        "salida": ("#e2e8fa", "#3454a8"),
+        "calidad": ("#efe2fa", "#6c39a3"),
+        "residuos": ("#f8e0e0", "#a12f2f"),
+        "apoyo": ("#eaeaf8", "#505694"),
+        "personas": ("#faecd8", "#8f5b14"),
+        "vehiculos": ("#f3f5f7", "#cbd4dc"),
+        "peaton": ("#d4f0c8", "#4f8d38"),
+    }
+    group_layer = {
+        "aluminio": "aluminio",
+        "acero": "acero",
+        "condicional": "condicional",
+        "almacen": "almacenes",
+        "entrada": "logistica",
+        "salida": "logistica",
+        "calidad": "apoyos",
+        "residuos": "residuos",
+        "apoyo": "apoyos",
+        "personas": "personas",
+        "vehiculos": "pasillos",
+        "peaton": "peatones",
+    }
+    rects = []
+    ordered = sorted(layout["elementos"], key=lambda e: 0 if e["categoria"] == "aisle" else 1)
+    for el in ordered:
+        x = round(el["x_m"] * scale, 1)
+        y = round((W - (el["y_m"] + el["alto_m"])) * scale, 1)
+        w = round(el["ancho_m"] * scale, 1)
+        h = round(el["alto_m"] * scale, 1)
+        fill, stroke = palette.get(el["corriente"], ("#eee", "#666"))
+        layer = group_layer.get(el["corriente"], "otros")
+        if el["categoria"] in {"wip", "quarantine"}:
+            layer = "wip_cuarentena"
+        dash = ' stroke-dasharray="5,3"' if el["categoria"] in {"cond", "quarantine", "wip"} else ""
+        stroke_w = "1" if el["categoria"] == "aisle" else "1.6"
+        opac = "0.75" if el["categoria"] == "aisle" else "0.95"
+        title = escape(f"{el['id']} | {el['etiqueta']} | {el['ancho_m']}×{el['alto_m']} m = {el['superficie_m2']} m²")
+        rects.append(
+            f'<g class="map-item" data-layer="{layer}" data-id="{escape(el["id"])}">'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" '
+            f'stroke-width="{stroke_w}" fill-opacity="{opac}"{dash}><title>{title}</title></rect>'
+        )
+        if el["categoria"] != "aisle" and w >= 24 and h >= 14:
+            tx = round(x + w / 2.0, 1)
+            ty = round(y + h / 2.0 + 3.0, 1)
+            font_sz = 9 if w >= 70 and h >= 28 else 6.8
+            lbl = escape(el["id"] if w < 62 else el["etiqueta"])
+            rects.append(
+                f'<text x="{tx}" y="{ty}" text-anchor="middle" font-size="{font_sz}" '
+                f'font-family="system-ui,sans-serif" fill="#1a222b">{lbl}</text>'
+            )
+        rects.append("</g>")
+
+    for cr in crossings_list or []:
+        cx = round(min(max(cr["ubicacion_m"][0] * scale, 14.0), vw - 14.0), 1)
+        cy = round(min(max((W - cr["ubicacion_m"][1]) * scale, 14.0), vh - 14.0), 1)
+        ctitle = escape(f"{cr['id']} | {' vs '.join(cr['flujos'])} | {cr['tratamiento']}")
+        rects.append(
+            f'<g class="map-item" data-layer="cruces" data-id="{escape(cr["id"])}">'
+            f'<circle cx="{cx}" cy="{cy}" r="8" fill="#b42318" stroke="#fff" stroke-width="1.5"><title>{ctitle}</title></circle>'
+            f'<text x="{cx}" y="{round(cy + 14.0, 1)}" text-anchor="middle" font-size="7" font-weight="700" '
+            f'font-family="system-ui,sans-serif" fill="#7a1610">{escape(cr["id"])}</text></g>'
+        )
+
+    return (
+        f'<svg viewBox="0 0 {vw} {vh}" role="img" '
+        f'aria-label="Implantación {layout["id"]} a escala ({L}×{W} m, {layout["superficie_bruta_m2"]} m²)">'
+        f'<rect x="0" y="0" width="{vw}" height="{vh}" fill="#ffffff" stroke="#22303c" stroke-width="2"/>'
+        f'{"".join(rects)}</svg>'
+    )
+
+
+def render_esquema_html(result: dict) -> str:
+    """Genera esquema-general.html actualizado a tres familias con planos interactivos I/U, cruces y tablas."""
+    prog = result["programa_espacial"]
+    layouts = result["layouts"]
+    I_lay, U_lay = layouts["I"], layouts["U"]
+    od = result["intralogistica_y_distancias"]
+    res_od = od["resumen_recorridos_totales_cuantificados"]
+    sit = result["envolvente_y_emplazamiento"]
+    cruces = result["cruces_inevitables"]
+
+    rows_od = []
+    for r in od["matriz_origen_destino"]:
+        rows_od.append(
+            "<tr>"
+            f"<td>{escape(r['id'])}</td>"
+            f"<td>{escape(r['origen'])} → {escape(r['destino'])}</td>"
+            f"<td>{escape(r['unidad_transferencia'])}</td>"
+            f"<td>{r['viajes_anuales']}</td>"
+            f"<td>{r['distancia_I_m']:.2f} m</td>"
+            f"<td>{r['distancia_U_m']:.2f} m</td>"
+            f"<td>{r['km_anuales_ida_I']}</td>"
+            f"<td>{r['km_anuales_ida_U']}</td>"
+            "</tr>"
+        )
+
+    rows_height = []
+    for hrow in sit["sensibilidad_altura_almacenes"]:
+        rows_height.append(
+            "<tr>"
+            f"<td>{escape(hrow['caso'])}</td>"
+            f"<td>PT {hrow['niveles_pt']}N / ENT {hrow['niveles_ent']}N</td>"
+            f"<td>{hrow['alm_pt_m2']:.2f} m² ({hrow['alm_pt_lados_m'][0]}×{hrow['alm_pt_lados_m'][1]})</td>"
+            f"<td>{hrow['alm_ent_m2']:.2f} m² ({hrow['alm_ent_lados_m'][0]}×{hrow['alm_ent_lados_m'][1]})</td>"
+            f"<td>{hrow['suma_almacenes_m2']:.2f} m²</td>"
+            f"<td>{hrow['nave_estimada_en_una_planta_m2']:.2f} m²</td>"
+            "</tr>"
+        )
+
+    rows_parcelas = []
+    for p in sit["contraste_parcelas_finalistas"]:
+        h_txt = f"{p['altura_maxima_referencia_m']} m" if p["altura_maxima_referencia_m"] is not None else "—"
+        rows_parcelas.append(
+            "<tr>"
+            f"<td>{escape(p['espacio_id'])} · {escape(p['nombre'])}</td>"
+            f"<td>{p['parcela_m2']:,.2f} m²</td>"
+            f"<td>{p['techo_ocupacion_pb_m2']:,.2f} m²</td>"
+            f"<td>{p['techo_edificabilidad_m2']:,.2f} m²</td>"
+            f"<td>{escape(h_txt)}</td>"
+            f"<td>{escape(p['consecuencia'])}</td>"
+            "</tr>"
+        )
+
+    rows_cruces = []
+    for lay_tag, cr_list in (("I", cruces["cruces_I"]), ("U", cruces["cruces_U"])):
+        for cr in cr_list:
+            rows_cruces.append(
+                "<tr>"
+                f"<td>{escape(cr['id'])} ({lay_tag})</td>"
+                f"<td>({cr['ubicacion_m'][0]:.2f}, {cr['ubicacion_m'][1]:.2f}) m</td>"
+                f"<td>{escape(' vs '.join(cr['flujos']))}</td>"
+                f"<td>{escape(cr['tratamiento'])}</td>"
+                "</tr>"
+            )
+
+    svg_I = _svg_for_layout(I_lay, cruces["cruces_I"])
+    svg_U = _svg_for_layout(U_lay, cruces["cruces_U"])
+
+    pct_res_I = I_lay["resumen_superficies"]["pct_residuo_geometrico"]
+    pct_res_U = U_lay["resumen_superficies"]["pct_residuo_geometrico"]
+
+    return f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encaje espacial de tres familias · I vs U</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;background:var(--background,#fff);color:var(--foreground,#1d252e);font:14px/1.45 var(--font-sans,system-ui,sans-serif);padding:24px 18px}}
+main{{max-width:1180px;margin:auto}}h1{{font-size:24px;margin:0 0 6px}}h2{{font-size:19px;margin:28px 0 10px;border-top:1px solid #d4dbe2;padding-top:18px}}
+.sub{{color:#52616e;font-size:13px;margin:0 0 12px}}
+.warn{{padding:10px 14px;border:1px solid #d9b87a;background:#fff8eb;border-radius:8px;font-size:12.5px;color:#5c4213;margin-bottom:16px}}
+.kpis{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:18px}}
+.kpi{{padding:12px;border:1px solid #d4dbe2;border-radius:8px;background:#f8fafb}}.kpi strong{{display:block;font-size:17px}}.kpi span{{font-size:12px;color:#52616e}}
+.controls{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}}.btn{{padding:6px 11px;border:1px solid #b8c4cf;border-radius:16px;background:#fff;cursor:pointer;font-size:12px}}
+.btn[aria-pressed="true"]{{background:#1d252e;color:#fff;border-color:#1d252e}}
+.grid-plans{{display:grid;grid-template-columns:1fr;gap:20px}}.grid-plans.both{{grid-template-columns:1fr 1fr}}
+.card{{border:1px solid #d4dbe2;border-radius:8px;padding:14px;background:#fcfdfe}}.card svg{{width:100%;height:auto;display:block}}
+.hidden{{display:none}}.dim-layer{{opacity:.15}}
+table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8px;border-bottom:1px solid #dce2e8;text-align:left;vertical-align:top}}th{{background:#f3f6f9}}
+.legend{{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;margin:10px 0}}.sw{{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #666}}
+</style>
+</head>
+<body>
+<main>
+<h1>Programa espacial preliminar de tres familias y contraste a escala I vs U</h1>
+<p class="sub">Culata, tapa de culata y cigüeñal · 300.000 piezas buenas/año por familia · Grafo multipuerto Manhattan · 43 bloques canónicos</p>
+<div class="warn"><strong>Alcance preliminar:</strong> sectorización PCI/RSCIEI (RD 164/2025), retícula estructural de pilares, patio exterior de tráileres, oferta OEM de CUL-03, ISO 16232:2018 en texto íntegro (catálogo ISO/UNE, vista previa &lt;= 10 % blanco y VDA 19.1 contrastados) y simulación estocástica pendientes. El residuo de empaquetado ({pct_res_I:.2f} % en I / {pct_res_U:.2f} % en U) no equivale a patio ni retícula estructural.</div>
+
+<section class="kpis">
+  <div class="kpi"><span>Parque base + reserva OP-95</span><strong>{prog["total_unidades_base"]} + 1 = {prog["superficie_produccion_base_m2"]:,.2f} / {prog["superficie_produccion_con_op95_m2"]:,.2f} m²</strong><span>94 aluminio + 30 cigüeñal base · OP-95 (42,25 m²) condicional</span></div>
+  <div class="kpi"><span>Almacenes 3 familias (3N PT / 2N ENT)</span><strong>{prog["superficie_almacenes_m2"]:,.2f} m²</strong><span>107,4×65,4 m + 57,9×51,8 m</span></div>
+  <div class="kpi"><span>Programa neto (sin troncales)</span><strong>{prog["superficie_funcional_neta_total_m2"]:,.2f} m²</strong><span>Supera 12.000 m² antes de pasillos troncales</span></div>
+  <div class="kpi"><span>Envolvente bruta común I y U</span><strong>{I_lay["superficie_bruta_m2"]:,.2f} m²</strong><span>I: 250×112 m · U: 200×140 m (paridad bruta)</span></div>
+  <div class="kpi"><span>Recorrido anual cuantificado (ida)</span><strong>I: {res_od["I_km_anuales_ida"]:,.2f} km · U: {res_od["U_km_anuales_ida"]:,.2f} km</strong><span>Δ U vs I: {res_od["diferencia_porcentual_U_vs_I"]:+.2f} % (ida y vuelta 2×: {res_od["I_km_anuales_ida_y_vuelta_2x"]:,.2f} vs {res_od["U_km_anuales_ida_y_vuelta_2x"]:,.2f} km)</span></div>
+</section>
+
+<div class="controls" aria-label="Selector de vista">
+  <button class="btn view-btn" data-view="both" aria-pressed="true">Comparar I y U</button>
+  <button class="btn view-btn" data-view="I" aria-pressed="false">Solo I (250×112 m)</button>
+  <button class="btn view-btn" data-view="U" aria-pressed="false">Solo U (200×140 m)</button>
+</div>
+<div class="controls" aria-label="Filtros de capa">
+  <button class="btn layer-btn" data-layer="all" aria-pressed="true">Todas las capas</button>
+  <button class="btn layer-btn" data-layer="aluminio" aria-pressed="false">Aluminio (CUL + TAP)</button>
+  <button class="btn layer-btn" data-layer="acero" aria-pressed="false">Acero (CIG)</button>
+  <button class="btn layer-btn" data-layer="condicional" aria-pressed="false">OP-95 Condicional</button>
+  <button class="btn layer-btn" data-layer="wip_cuarentena" aria-pressed="false">WIP y Cuarentenas</button>
+  <button class="btn layer-btn" data-layer="residuos" aria-pressed="false">Residuos (SUP-05-06)</button>
+  <button class="btn layer-btn" data-layer="peatones" aria-pressed="false">Peatones y SUP-08</button>
+  <button class="btn layer-btn" data-layer="cruces" aria-pressed="false">Cruces inevitables</button>
+</div>
+
+<div class="legend">
+  <span><i class="sw" style="background:#d8eef6;border-color:#2b6f8a"></i>Aluminio (CUL/TAP)</span>
+  <span><i class="sw" style="background:#fbe4d5;border-color:#a84c20"></i>Acero (CIG)</span>
+  <span><i class="sw" style="background:#fef2c0;border-color:#9c7000"></i>OP-95 Condicional</span>
+  <span><i class="sw" style="background:#e5eaee;border-color:#4d6070"></i>Almacenes 3N/2N</span>
+  <span><i class="sw" style="background:#eaeaf8;border-color:#505694"></i>Apoyos / SUP-03..04</span>
+  <span><i class="sw" style="background:#f8e0e0;border-color:#a12f2f"></i>SUP-05-06 Residuos</span>
+  <span><i class="sw" style="background:#d4f0c8;border-color:#4f8d38"></i>Peatones (1,5 m)</span>
+  <span><i class="sw" style="background:#b42318;border-color:#fff;border-radius:50%"></i>Cruces (CR-I/U)</span>
+</div>
+
+<section class="grid-plans both" id="plans">
+  <article class="card" id="card-I"><h3>Alternativa I · 250,0 × 112,0 m (28.000,00 m², relación 2,232:1 · OP-70↔OP-90: {I_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_I}</article>
+  <article class="card" id="card-U"><h3>Alternativa U · 200,0 × 140,0 m (28.000,00 m², relación 1,429:1 · OP-70↔OP-90: {U_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_U}</article>
+</section>
+
+<h2>Sensibilidad de almacenamiento por altura de estantería</h2>
+<p class="sub">Elevar solo buffers WIP ahorra &lt;= 232 m²; reducir huella requiere elevar estanterías y/o entreplantas. <a href="https://www.youtube.com/watch?v=ZkQfKeqALyE" target="_blank" rel="noopener">Referencia visual ilustrativa no normativa</a> de transporte aéreo elevado, condicionada a UNE-EN 619:2022, UNE-EN ISO 14122-1/2/3:2017, RD 1215/1997 y RD 164/2025.</p>
+<table><thead><tr><th>Caso</th><th>Niveles</th><th>ALM-PT</th><th>ALM-ENT</th><th>Suma almacenes</th><th>Nave aprox. 1 planta</th></tr></thead>
+<tbody>{"".join(rows_height)}</tbody></table>
+
+<h2>Contraste con techos de parcelas finalistas</h2>
+<table><thead><tr><th>Candidatura</th><th>Parcela</th><th>Techo PB</th><th>Edificabilidad total</th><th>H máx.</th><th>Consecuencia</th></tr></thead>
+<tbody>{"".join(rows_parcelas)}</tbody></table>
+
+<h2>Catálogo de cruces inevitables y mitigaciones (CR-I-* y CR-U-*)</h2>
+<table><thead><tr><th>ID</th><th>Coordenadas</th><th>Flujos implicados</th><th>Tratamiento propuesto</th></tr></thead>
+<tbody>{"".join(rows_cruces)}</tbody></table>
+
+<h2>Matriz comparativa de distancias Manhattan multipuerto y flujo anual</h2>
+<p class="sub">Puertos ubicados en los centroides de frente de cada célula/sub-bahía; <strong>Q-S-TAP-CMM (15.174 viajes/año) y Q-S-TAP-EXT (1.012 viajes/año) representan cada una una cota superior sin agrupación en lote de traslado</strong>; W-03B mide distancia con frecuencia ND sin duplicar la masa bruta de W-03A.</p>
+<table><thead><tr><th>ID</th><th>Origen → Destino</th><th>Unidad</th><th>Viajes/año</th><th>Dist. I</th><th>Dist. U</th><th>km/año I</th><th>km/año U</th></tr></thead>
+<tbody>{"".join(rows_od)}</tbody></table>
+
+<script>
+const plans=document.getElementById('plans'),cI=document.getElementById('card-I'),cU=document.getElementById('card-U');
+document.querySelectorAll('.view-btn').forEach(b=>b.addEventListener('click',()=>{{
+  document.querySelectorAll('.view-btn').forEach(x=>x.setAttribute('aria-pressed','false'));
+  b.setAttribute('aria-pressed','true');
+  const v=b.dataset.view;
+  plans.classList.toggle('both',v==='both');
+  cI.classList.toggle('hidden',v==='U');
+  cU.classList.toggle('hidden',v==='I');
+}}));
+document.querySelectorAll('.layer-btn').forEach(b=>b.addEventListener('click',()=>{{
+  document.querySelectorAll('.layer-btn').forEach(x=>x.setAttribute('aria-pressed','false'));
+  b.setAttribute('aria-pressed','true');
+  const l=b.dataset.layer;
+  document.querySelectorAll('.map-item').forEach(el=>{{
+    const ml=el.dataset.layer;
+    const match=l==='all'||ml===l||(l==='peatones'&&ml==='personas');
+    el.classList.toggle('dim-layer',!match);
+  }});
+}}));
+</script>
+</main>
+</body>
+</html>
+"""
+
+
 def compute_encaje(canonical: dict | None = None) -> dict:
     """Calcula, valida y reúne el resultado canónico completo del encaje espacial I/U."""
     if canonical is None:
@@ -1556,10 +1823,13 @@ def main() -> None:
     """Ejecuta el cálculo, persiste el JSON canónico en SQLite y regenera el esquema HTML."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--salida-json", type=Path, default=DEFAULT_OUT_JSON)
+    parser.add_argument("--salida-html", type=Path, default=DEFAULT_OUT_HTML)
     args = parser.parse_args()
 
     resultado = compute_encaje()
     ad.save(args.salida_json, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n")
+    args.salida_html.parent.mkdir(parents=True, exist_ok=True)
+    args.salida_html.write_text(render_esquema_html(resultado), encoding="utf-8")
 
     I_s = resultado["layouts"]["I"]["resumen_superficies"]
     U_s = resultado["layouts"]["U"]["resumen_superficies"]

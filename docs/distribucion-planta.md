@@ -16,7 +16,7 @@ Las [rutas de fabricación](rutas-fabricacion.md) desarrollan las precedencias,
 los controles, las esperas y las decisiones de calidad de culata, tapa y
 cigüeñal. La tapa y el cigüeñal entran como familias propias de mecanizado
 y recuento de puestos; su montaje conjunto sobre el motor queda fuera. El
-[esquema consultable](../data/distribucion-planta/resultados/esquema-general.html)
+[esquema consultable a escala](../data/distribucion-planta/resultados/esquema-general.html)
 y el registro canónico `data/distribucion-planta/resultados/encaje-espacial-iu.json`
 reúnen el programa espacial completo de tres familias (`19.202,18 m²` netos), el
 contraste `I` frente a `U` en igualdad de área bruta (`28.000,00 m²`), el
@@ -862,8 +862,9 @@ y `data/distribucion-planta/fuentes/envolvente-nave-fuentes.json`. El marco
 normativo verificado (`6` documentos BOE/INSST, `8` normas UNE/EN/ISO y la
 ficha/vista previa de `ISO 16232:2018` + `VDA 19.1`, pendiente de texto íntegro)
 reside en `data/distribucion-planta/fuentes/normativa-implantacion-iu.json`. El modelo
-paramétrico completo reside en
-`data/distribucion-planta/resultados/encaje-espacial-iu.json`.
+paramétrico completo y el plano interactivo a escala residen en
+`data/distribucion-planta/resultados/encaje-espacial-iu.json` y
+[esquema-general.html](../data/distribucion-planta/resultados/esquema-general.html).
 
 El contraste técnico adicional de las rutas se documenta en
 [rutas preliminares](rutas-fabricacion.md#fuentes-y-límites).
