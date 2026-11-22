@@ -207,7 +207,7 @@ funciones distintas ni corrientes de aluminio y acero en recursos intercambiable
 | Herramientas, útiles, repuestos y mantenimiento | Organización común, con preparación específica por familia | Comprobar demanda de atención y acceso de intervención; no se fija plantilla ni se presupone que todos los útiles sean comunes |
 | Lavado final | Líneas dedicadas por familia: individual para culata, lote de cuatro para tapa y lavado dirigido para cigüeñal (`OP-120`) | No fusionar aluminio y acero por proximidad ni mezclar baños. El lavado por lotes de tapa introduce espera de formación de lote |
 | Limpieza de conductos | Incluir la limpieza interior en la función de lavado y su comprobación antes de liberar | Resolver accesos y boquillas dirigidas en galerías `CIG-5` (`≤ 1,5 mg` residual); no dar por limpia la pieza solo por lavar su exterior |
-| Inducción, revenido, CBN y equilibrado del cigüeñal | Células dedicadas en la secuencia del cigüeñal (`OP-70`, `OP-80`, `OP-90`, `OP-130`) | Requieren extracción térmica/vapores de temple polimérico, filtración dedicada de aceite/lodos CBN y cunas no abrasivas; `OP-95` superacabado queda como reserva condicional si `Ra > 0,25 µm` |
+| Inducción, revenido, CBN y equilibrado del cigüeñal | Células dedicadas en la secuencia del cigüeñal (`OP-70`, `OP-80`, `OP-90`, `OP-130`) | Requieren extracción térmica/vapores de temple polimérico, filtración dedicada de aceite/lodos CBN y cunas no abrasivas; `OP-95` queda fuera de las 30 unidades y solo entra si `PC-CIG-6` encuentra `Ra > 0,25 µm` con los diámetros en cota |
 | Electricidad, aire, refrigeración, fluidos y filtración | Estudiar redes comunes y auxiliares locales por separado | La compatibilidad de fluidos (aceite CBN vs. taladrina de aluminio), contaminación y cargas decide qué se centraliza; todavía no se selecciona una central común |
 | Virutas, residuos, retornables y cuarentena | Gestión común, con segregación física e identificación | Aluminio, acero +QT, lodos de rectificado y estados de calidad conservan su separación; la cuarentena puede estar distribuida junto a los puntos de detección |
 | Servicios al personal y oficinas | Bloque común ligado a accesos peatonales | La relación con las tres familias se realiza por circulación protegida y accesos controlados |
@@ -298,7 +298,9 @@ requieran sustituirlos. Todos los márgenes del parque condicionado son
 positivos bajo sus hipótesis. Los candidatos limitantes por utilización son
 el control final de culata (`98,91 %`), el centro de tapa y el torno de
 pistas OP-20. Sus márgenes son `7,463`, `11,703` y `1,672 s/entrada`,
-respectivamente. El centro de culata conserva un margen de `44,977 s/entrada`.
+respectivamente. El `98,91 %` es la carga de `675 s/entrada` de `CUL-04`
+dividida entre doce veces el takt de referencia (`5.640 h`, disponibilidad
+`0,85` y `303.461` entradas). El centro de culata conserva un margen de `44,977 s/entrada`.
 La descarga imputada a CUL-03 eleva su carga a `230 s/entrada`. Cuatro
 lavadoras ofrecerían `227,488 s/entrada` al takt efectivo, con un déficit de
 `2,512 s/entrada`. El recuento de estudio usa cinco lavadoras y doce puestos
@@ -464,6 +466,9 @@ encaje validado. **El laboratorio compartido asume una carga adicional de
 `15 s/pieza` en CMM (c/20 piezas) y `3 s/pieza` en extracción (c/300 piezas), equivalentes a
 `1.264,4 h/año` de CMM y `252,9 h/año` de extracción gravimétrica (`1.517,3 h/año` totales)**;
 no es una carga marginal y su absorción junto con culata y cigüeñal no está demostrada sin dotación dedicada.
+Ese laboratorio es el bloque `SUP-03` del catálogo de fases. No es un requisito
+del emplazamiento: la carga conjunta sigue sin valor, no hay equipo ni dotación,
+y no se adoptan los `110–180 m²` ni los `20 °C` de la envolvente preliminar.
 La fracción manual utilizable de 0,85 sigue siendo una hipótesis independiente
 de la disponibilidad de máquina y no determina una plantilla contractual.
 Se propone lavado dedicado; las otras lavadoras conservan su carga y no
@@ -535,7 +540,7 @@ de soporte son `ruta-tiempos-ciguenal.json` y `mecanica-ciguenal.json`, en
 
 Condiciones mecánicas y físicas de implantación para la fase de simulación y selección de máquinas:
 
-- **Carga y reserva condicional:** el torno `OP-20` tiene la mayor utilización estática de este parque condicionado: `55,20 / 56,872 ≈ 97,1 %` para una unidad, frente a `215,80 / (4 × 56,872) ≈ 94,9 %` para el turn-mill. La comparación usa la carga por unidad. Si `OP-90` no garantiza de forma estable `Ra ≤ 0,25 µm`, se incorpora `OP-95` superacabado (`+1` unidad condicional) sin consumir los `0,30 mm` de rectificado ni duplicar tiempo en `OP-90`.
+- **Carga y reserva condicional:** el torno `OP-20` tiene la mayor utilización estática de este parque condicionado: `55,20 / 56,872 ≈ 97,1 %` para una unidad, frente a `215,80 / (4 × 56,872) ≈ 94,9 %` para el turn-mill. La comparación usa la carga por unidad. `OP-95` permanece fuera de las `30` unidades. Entra una unidad condicional solo si `PC-CIG-6` encuentra `Ra > 0,25 µm` con los diámetros en cota; si el diámetro queda fuera de cota, la pieza no pasa a superacabado. La banda de tiempo está en la [ruta](rutas-fabricacion.md#tiempos-reproducibles-recursos-compartidos-y-sensibilidad) y no consume los `0,30 mm` de rectificado ni duplica el tiempo de `OP-90`.
 - **Envolventes geométricas de giro y pieza:** sólido acabado `726,70 × 152 × 160 mm` (`27,69 kg`; entrada forjada `30,413 kg`). El sólido de revolución de la preforma exige volteo mínimo libre de **Ø160 mm** sobre eje principal y **Ø248 mm** sobre ejes excéntricos de muñequilla (`z = ±44 mm`), al que deberá sumarse el voladizo radial de garras y útiles cuando se seleccionen torno y rectificadora.
 - **Segregación y manipulación:** virutas y taladrinas ferrosas de acero `42CrMo4 +QT`, vapores/extracción de inducción (`OP-70`), aceite/lodos CBN (`OP-90`) y lavado de alta presión de galerías `CIG-5` (`OP-120`, objetivo `≤ 5 mg` pieza / `≤ 1,5 mg` galerías) permanecen físicamente separados de los circuitos de aluminio de culata y tapa; tras `OP-90` el transporte y almacenamiento intermedio usan cunas no abrasivas sobre apoyos principales.
 - **Equilibrado y hornos:** `OP-80` opera por cestas de `36` piezas: el ciclo es `5.040 s/cesta` y su preparación amortizada es `0,6 s/pieza`. Los `6.260,09 s` de serie del registro suman ciclos y preparaciones amortizadas; excluyen espera de formación de cesta y enfriamiento exterior y no son residencia física completa. `OP-130` ejecuta medición bifásica (`≤ 15,0 g·mm/plano`) y corrección radial autorizada (`Ø8–Ø12 mm`) exclusivamente sobre los arcos exteriores `Ø160 mm` de contrapesos (`F017/F027/F055/F065` y `F029/F039/F045/F048`, ligamento `≥ 8 mm` a galerías).
@@ -609,6 +614,35 @@ máquina no equivale a un operario. Los gastos compartidos se asignarán por
 uso, sin imponer un reparto a partes iguales. El coste unitario no bloquea
 las relaciones funcionales del esquema conceptual.
 
+## Balance conjunto de referencia
+
+El parque de referencia suma los puestos condicionados ya publicados. Culata y
+tapa reúnen `94`: recepción común `7`, centro de culata `48`, banco `6`, lavado
+`5`, control final `12`, centro de tapa `8`, banco de tapa `4`, lavado de tapa
+`1` y control de tapa `3`. La recepción común entra una vez. El cigüeñal aporta
+las `30` de `OP-10` a `OP-140`. El total es `124`. Quedan fuera `OP-95` y la
+dotación de los apoyos compartidos.
+
+`TAP-01` sigue en el escenario 0, con `8` centros condicionados y el ciclo
+preliminar no liberado. Los escenarios `1`, `2` y `3` permanecen cuantificados
+y sin activar.
+
+La separación de circuitos de acero y de aluminio, la filtración dedicada de
+aceite y lodos CBN en `OP-90`, los lavados dedicados y las dos recepciones
+quedan como están escritos arriba. La central común de fluidos sigue sin
+seleccionar. La organización de herramientas, útiles y repuestos es común y la
+preparación es específica por familia. El mantenimiento común no fija plantilla.
+
+Los lotes de preparación de `20`, `200` y `1.000`, con la agrupación por caso
+ya usada en el recuento, se conservan. El balance sigue condicionado. Los
+antecedentes de `45` y de `50` centros no sustituyen los `48` del centro de
+culata.
+
+La extracción de `SUP-03` se adopta como hipótesis de diseño dedicada por
+corriente, aluminio frente a acero, sin número de equipos. El uso compartido
+no queda autorizado. La compatibilidad física, por segregación o por limpieza
+y blanco, sigue sin verificar.
+
 ## Decisiones y datos pendientes
 
 **Decisiones del caso que se conservan:** alcance, materiales y condición de
@@ -625,7 +659,7 @@ de planta cerrada.
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
-| Compatibilidad de apoyos | Fluidos, herramientas, metrología, limpieza y necesidades de atención simultánea | Centralización o apoyos locales y separación entre áreas |
+| Central de fluidos y laboratorio `SUP-03` | Selección de la central; carga conjunta, equipo y dotación del laboratorio | La separación de circuitos, lavados y recepciones ya está fijada. La central sigue sin seleccionar. La carga conjunta no tiene valor. Los lotes de auditoría sin cifra están en las [rutas](rutas-fabricacion.md#controles-apoyos-auxiliares-cmm-y-extracción-y-puertas-de-liberación) |
 | Parcela y accesos | Frentes utilizables, maniobras, puertas, itinerarios peatonales y acceso de servicio | I/U, giro de la caja y posición de oficinas y áreas sociales |
 | Soleamiento y condiciones del lugar | Orientación de huecos, protección solar y relación de tomas de aire con focos y vientos | Fachadas, recintos sensibles y frente de servicio; sigue abierto el norte del esquema |
 | Encaje del mismo programa en las dos cajas | Medir recorridos, cruces y acceso a equipos sin duplicar superficies | Forma y dimensiones de la nave; no se conservará la caja a costa de omitir funciones |

@@ -418,20 +418,26 @@ de las fases de estación. Los ciclos de `CUL-04`, `TAP-04` y `OP-140` conservan
 de cigüeñal conservan su imputación en la estación hasta disponer de un reparto
 propio. Sus auditorías carecen de duración de equipo y de atención humana
 cuantificadas. La auditoría CMM de brida se prevé para la primera pieza de
-cada lote y cada 20 piezas. La extracción de `OP-120` se prevé por lote y el
-tamaño de ese lote queda por fijar.
+cada lote y cada 20 piezas. Ese lote de auditoría no queda identificado con
+el de preparación de `1.000` ni con el de `200`, y la duración de CMM sigue
+pendiente. La extracción de `OP-120` se prevé por lote y el tamaño de ese lote
+queda por fijar. El muestreo de limpieza de `CUL-04` sigue sin frecuencia.
 
 La conformidad se consulta en la puerta de liberación correspondiente. Una
 pieza o lote puede seguir retenido tras el ensayo mientras se espera el
 resultado. Esa espera se imputará aparte de la ocupación del equipo y la
 atención humana. Para tapa, la reserva íntegra de una persona durante cada
 ensayo solo sirve como sensibilidad. La carga cuantificada de equipo sigue
-limitada a tapa y la capacidad libre conjunta queda por acreditar. Para
-compartir la extracción entre aluminio y acero habría que verificar la
-compatibilidad mediante segregación o limpieza y control del blanco.
+limitada a tapa. La carga conjunta no tiene valor. La extracción de `SUP-03`
+se adopta dedicada por corriente, aluminio frente a acero, sin número de
+equipos y sin uso compartido. La compatibilidad física seguiría exigiendo
+segregación o limpieza y control del blanco; esa verificación queda fuera
+de este cierre.
 
 La microdureza de `OP-70`/`OP-80` pertenece al ensayo metalográfico y sigue
-pendiente de cuantificar en el balance de recursos.
+pendiente de cuantificar en el balance de recursos. Esos ensayos y los de
+recepción permanecen fuera de las `1.517,3 h/año`: los `110 s` de `OP-10` y
+los `60 s` de control de `CUL-R` siguen en la estación.
 
 ### Tiempos reproducibles, recursos compartidos y sensibilidad
 
@@ -452,7 +458,7 @@ El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fa
 | Control final y protección (`control_final_OP140`) | `OP-140` (incl. `30 s` brida) | 97,50 | 96,0 | 2 | 2 | `2..3` |
 | **Total familia cigüeñal** | **`OP-10`..`OP-140`** | **1.360,09** | **434,0** | **26** | **30** | **Suma convencional: `6.260,09 s` (`104,33 min`)** |
 
-La suma convencional en serie (`6.260,09 s`) incluye preparación amortizada y no incluye espera de formación de cesta ni enfriamiento exterior; no representa la residencia física completa. La diferencia respecto de la ocupación equivalente (`1.360,09 s/pieza`) procede principalmente del horno de revenido: `5.040 s` de ciclo por cesta de `36`, más `0,6 s/pieza` de preparación amortizada, frente a `140,60 s/pieza` de carga. Los tiempos son hipótesis de estudio: con la banda `0,80×..1,35×`, la suma de las unidades por recurso pasa de `30` a `38` en el extremo alto (`24` en el bajo). La mayor utilización estática del parque condicionado corresponde a `OP-20` (aproximadamente `97,1 %`), no a la mayor carga bruta del turn-mill (`94,9 %` con cuatro unidades). Si el rectificado CBN no mantiene `Ra ≤ 0,25 µm` en serie, se añade una unidad de superacabado (`OP-95 condicional`, `~40 s/pieza`, `1` puesto) sin alterar el stock de `0,30 mm`.
+La suma convencional en serie (`6.260,09 s`) incluye preparación amortizada y no incluye espera de formación de cesta ni enfriamiento exterior; no representa la residencia física completa. La diferencia respecto de la ocupación equivalente (`1.360,09 s/pieza`) procede principalmente del horno de revenido: `5.040 s` de ciclo por cesta de `36`, más `0,6 s/pieza` de preparación amortizada, frente a `140,60 s/pieza` de carga. Los tiempos son hipótesis de estudio: con la banda `0,80×..1,35×`, la suma de las unidades por recurso pasa de `30` a `38` en el extremo alto (`24` en el bajo). La mayor utilización estática del parque condicionado corresponde a `OP-20` (aproximadamente `97,1 %`), no a la mayor carga bruta del turn-mill (`94,9 %` con cuatro unidades). Si `PC-CIG-6` encuentra `Ra` superior a `0,25 µm` con los diámetros en cota, se añade una unidad condicional de `OP-95`, fuera de las `30`, con una banda de unos `35–45 s/pieza`, sin frecuencia ni trabajo humano y sin alterar el stock de `0,30 mm`. Si el diámetro queda fuera de cota, la pieza no pasa a superacabado.
 
 ### Notas de soporte de proceso (inducción, brida, rectificado y superacabado)
 
