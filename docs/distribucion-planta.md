@@ -819,6 +819,63 @@ recorridos condicionan la cobertura real antes de alcanzar ese límite. Con
 el factor de cobertura humana `f = 0,85`, 120 s por enlace ya ocuparían el
 105,50 % de la apertura de un conductor.
 
+### Esperas entre amarres de CUL-01
+
+Cada traspaso tiene una cola de salida y otra de entrada. Como reserva
+inicial se disponen **tres plazas de cuna por extremo**. Cada extremo admite
+hasta **12 piezas**. Una cuna parcial ocupa una plaza completa y una cuna
+en viaje tiene su plaza de destino reservada. Se cuenta cada pieza una
+sola vez, con un máximo de 24 por enlace entre salida, viaje y entrada.
+Una pieza retenida en su CNC sigue ocupando máquina.
+
+| Plazas de cuna por extremo | Capacidad por extremo | Cobertura ideal con el extremo lleno | Huella neta por enlace |
+| ---: | ---: | ---: | ---: |
+| 1 | 4 piezas | 3,79 min | 4,80 m² |
+| 2 | 8 piezas | 7,58 min | 7,20 m² |
+| **3** | **12 piezas** | **11,37 min** | **9,60 m²** |
+| 4 | 16 piezas | 15,17 min | 12,00 m² |
+
+La cobertura ideal multiplica las piezas disponibles por el intervalo de
+56,871888 s y supone consumo uniforme. Tres plazas cubren, llenas, una
+interrupción de alimentación de diez minutos bajo ese supuesto. Una ráfaga
+de demanda o una cuna aún en camino pueden agotar antes el extremo receptor.
+La huella usa una caja de estudio de 1,20 × 1,00 m por plaza, tomada del
+bastidor de almacén como reserva geométrica. Incluye una plaza adicional
+para intercambio de vacías en cada extremo. Los dos enlaces reservan
+**19,20 m² netos** en total para tres plazas por extremo, antes de accesos,
+maniobras y circulación. Hace falta verificar la cuna, las posiciones
+locales de cada grupo y cuántas cunas vacías exige el retorno. Esta reserva
+se cuenta aparte del `WIP-CUL-1`, situado después de `CUL-01`.
+
+Se despacha la cuna elegible que primero se completó, con orden fijo para
+empates. Un viaje requiere un par libre, cuna lista y plaza reservable en
+destino. En la recogida se libera la plaza de salida. En destino se toma
+una pieza cada vez y la plaza se libera al sacar la última. Si destino
+queda lleno, la cuna sigue en origen y el medio puede atender el otro enlace.
+La comprobación numérica representa la extracción al arrancar el CNC de
+destino y supone que la cuna vacía puede salir de su plaza en ese instante.
+Si el resguardo de intercambio está ocupado, el hueco se libera al retirar
+efectivamente la cuna. Hay que comprobar ese circuito.
+Un centro se bloquea si termina y carece de hueco para descargar. Un centro
+disponible se queda sin alimentación si su cola de entrada carece de piezas
+entregadas, aunque haya alguna en tránsito. Las piezas retenidas por calidad
+se segregan del flujo de cunas conformes.
+
+Para comprobar las tres plazas se contrastan picos simultáneos de cuna y de
+piezas, tiempos de bloqueo y de falta de alimentación, y caudal de salida
+durante el régimen. Los reglajes y las llegadas por tandas pueden producir
+rachas de espera con un balance medio favorable. El [estudio de colas con
+máquinas paralelas y buffers finitos de TU Eindhoven](https://pure.tue.nl/ws/files/1908995/573919.pdf)
+da el precedente del bloqueo tras servicio. Las plazas son hipótesis de
+CUL-01.
+
+En una corrida de 540 entradas con 49 centros y el recorrido corto, una
+plaza por extremo produce bloqueo en `CUL-BRUTO` y `CUL-A`. Con dos o tres
+plazas desaparece en esa corrida, con máximos en origen de 6 y 8 piezas,
+respectivamente en el primer y segundo enlace, y dos plazas de destino
+ocupadas o reservadas en ambos. Se conservan tres como reserva para el
+contraste de capacidad y las perturbaciones de alimentación.
+
 ### Capacidad de lavado, control y auditoría de culata
 
 El dimensionado sigue la [secuencia de lavado y liberación](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata).
