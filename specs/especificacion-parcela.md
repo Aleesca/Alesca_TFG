@@ -53,3 +53,50 @@ Incluir en la comprobación urbanística una sección independiente de `SUP-08` 
 Se conservan los **96 m² interiores de `IF-MONTAJE`**, ya incluidos en la huella, y sus **8 m de contacto con `ALM-PT`**. Proteger un trazado continuo para prolongar la interfaz hasta una fachada compatible con el crecimiento. En I explorar la conexión al Norte, al otro lado de los 5,60 m de `TRUNK-E`. En U estudiar el traslado de la interfaz al borde Sur de `ALM-PT` o reordenar el extremo Oeste, donde la interfaz queda detrás de `OP-OUT`. Mantener la salida compatible con expedición y emergencias y conservar libre de instalaciones fijas críticas la franja que permita conectarla. [Geometría de la interfaz](../scripts/calcular_encaje_espacial_iu.py).
 
 Para crecimiento se buscará suelo contiguo y edificable conectado a ese trazado, como preferencia entre parcelas que cumplen el programa actual. Se anotarán la superficie y las dimensiones efectivamente aprovechables y el margen urbanístico residual. El montaje y ensayo siguen sin programa de superficies, por lo que se conserva la opción de conexión y se deja abierta su reserva exterior cuantitativa. Si una futura ampliación requiere desplazar un patio, vial de bomberos o aparcamiento, se exigirá un encaje por fases que reponga su función antes de ocuparlo.
+
+## Admisión del emplazamiento
+
+### Superficie y forma de cribado
+
+Para iniciar la búsqueda se adopta un rectángulo de referencia por alternativa. El ancho se mide de Oeste a Este y el fondo de Sur a Norte. Se pueden girar las cajas manteniendo la relación entre nave, muelles y acceso. Cada patio se reserva en toda la longitud de su lado en este dibujo simplificado para disponer de margen lateral al trazar las maniobras cerca de las esquinas.
+
+| Componente del dibujo | I | U |
+| --- | --- | --- |
+| Nave | 234 × 125 m | 195 × 150 m |
+| Bandas Oeste y Este | `32 + 4 + 6 m` a cada lado | `32 + 4 + 6 m` al Oeste y `6 m` al Este |
+| Bandas Norte y Sur | 6 m al Norte y `6 + 2 + 43 m` al Sur | 6 m al Norte y `6 + 2 + 43 m` al Sur |
+| Rectángulo de referencia | **318 × 182 m (57.876 m²)** | **243 × 207 m (50.301 m²)** |
+| Reserva de aparcamiento al Sur, dentro de esa caja | 234 × 43 m (10.062 m²) | 195 × 43 m (8.385 m²) |
+
+En cada lado de muelles, los 32 m se miden desde la fachada, con 4 m de banda exterior para ubicar espera en línea y otros 6 m libres para circulación perimetral. En los lados de muelle el vial perimetral queda al exterior del patio. Situar la fachada accesible de intervención en las franjas Norte o Sur junto a la nave, a distancia reglamentaria, y enlazarla con la aproximación. La banda Sur asigna 2 m al itinerario peatonal protegido, fuera de la franja de intervención y del aparcamiento. Comprobar los ensanches de curvas, accesos, portería, paso peatonal y la llegada a las plazas de espera sin pérdida de paso de bomberos. Si se reserva una banda de parada de servicio de 4 m al Norte, añadirla donde sea necesaria y comprobar los barridos de recogida de residuos y el vial libre con esa parada ocupada.
+
+Las franjas se cuentan una sola vez. En cada lindero, si el retranqueo admite el uso previsto, tomar el mayor de su anchura y la de la franja funcional. Si el retranqueo excluye ese uso, sumar la anchura inutilizable donde afecte al encaje. Los rectángulos dan una referencia para buscar. Se puede admitir un contorno más ajustado cuando se dibuje la nave y se verifiquen todos los exteriores, retranqueos y accesos simultáneamente. Incluso antes de sumar patios y viales, la base de estudio exige `29.250 + 8.340 + 160 = 37.750 m²` para huella, aparcamiento y dos posiciones de espera, tres usos con polígonos independientes en este esquema. La cuantía final es el área de la unión de todos los usos necesarios, con sus márgenes y suelo inutilizable.
+
+Si se ensayan 35 m ante cada frente y 334 plazas de turismos, la banda Sur de I conserva superficie suficiente para esa dotación bruta. En U se necesitan al menos `10.020 / 195 = 51,39 m` de aparcamiento. Con 52 m de aparcamiento, 2 m de paso peatonal y los mismos viales y bandas de espera, los rectángulos de sensibilidad son **324 × 182 m (58.968 m²)** en I y **246 × 216 m (53.136 m²)** en U. Las cuatro posiciones de espera de la sensibilidad deben poder dibujarse en sus bandas laterales y funcionar sin bloquear la circulación.
+
+### Ocupación, edificabilidad y altura
+
+Aplicar a la parcela la superficie computable que defina su ordenanza. El techo de ocupación debe admitir **29.250 m² en planta baja** y el de edificabilidad **30.690 m² construidos** con las plantas elevadas de `SUP-08`. Estas cifras corresponden a la nave de referencia. Añadir los elementos exteriores computables cuando los haya, como una garita o marquesina. Verificar los límites absolutos, la altura y el número de plantas permitidos, y comprobar por separado si la huella cabe dentro del polígono edificable. Para estas comprobaciones usar los parámetros de cada finca. Los techos efectivos de planta baja de los encajes históricos pueden combinar ocupación y edificabilidad en un solo valor.
+
+Si la ordenanza expresa los techos como coeficientes sobre una misma superficie computable `A`, pedir `ocupación máxima ≥ 29.250 / A` y `edificabilidad máxima ≥ 30.690 / A`. Para los rectángulos de referencia, si se computa toda el área y la nave agota las superficies indicadas, las relaciones son aproximadamente **50,54 % y 0,5303 m²/m² en I**, y **58,15 % y 0,6101 m²/m² en U**. Si hay coeficientes publicados `o` y `e`, el suelo computable debe alcanzar a la vez `29.250 / o` y `30.690 / e`. La superficie computable y la geometría útil se comprueban por separado. Un escenario de almacén alto solo reduce los numeradores después de revalidar el encaje y confirmar su altura exterior, carretillas y protección contra incendios.
+
+Con `o = 0,45` y `e = 0,45 m²/m²` sobre la misma base, el techo construido exigiría al menos **68.200 m² computables**, por encima de los 65.000 m² que exige la huella. Todavía habría que verificar la forma útil de la parcela y sus exteriores.
+
+### Uso, acceso y agrupación
+
+- Confirmar con planeamiento y documentación municipal la admisión del mecanizado como **uso industrial principal**, incluidos el tratamiento térmico local, lavado y almacenamiento asociados, y comprobar el régimen ambiental aplicable. Una calificación logística requiere comprobar si admite esa actividad como principal.
+- Verificar el itinerario de los articulados desde la red principal hasta el portón y el permiso o compatibilidad del acceso, incluidos restricciones de masa y gálibo, radios, pendientes, cruces y posibilidad de espera dentro de la finca. Si se prevé usar EMS o dúo-tráiler, comprobar el itinerario habilitado, la excepción aplicable al enlace con el destino y las restricciones del último tramo. [DGT, condiciones de circulación de conjuntos euromodulares](https://www.dgt.es/nuestros-servicios/autorizaciones-obras-y-usos-excepcionales-de-la-via/autorizaciones-especiales-de-circulacion/autorizaciones-para-conjuntos-euromodulares-megacamiones/index.html) y [resolución de itinerarios](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21711).
+- Si se necesitan varias fincas, identificar los lotes con documentación catastral y registral, acreditar disponibilidad y continuidad física, y comprobar que el régimen permite agruparlos o implantarlos conjuntamente. Pedir el cálculo urbanístico sobre la configuración que pueda formalizarse. Comprobar que la rasante permite una implantación continua y qué servidumbres, alineaciones y retranqueos interiores mantienen efecto. Verificar los servicios sobre el conjunto y el punto real de conexión.
+
+### Suministros y servicios
+
+| Condición de admisión | Evidencia solicitada para la parcela |
+| --- | --- |
+| Electricidad de proceso y auxiliares | Punto de conexión, potencia y plazo de disponibilidad. Prever el espacio de transformación cuando proceda. Contrastar la capacidad con la carga simultánea de mecanizado, inducción, horno, lavado y auxiliares al cerrar equipos. |
+| Agua para personal y proceso | Punto de conexión, caudales, presión y calidad disponibles. Confirmar el agua potable y cómo se suministra la requerida para lavado y otros usos de proceso. |
+| Agua para protección contra incendios | Caudal, presión y autonomía que pueda acreditar la solución PCI, mediante red o reserva propia. La existencia de red de agua del parque no acredita esa prestación. |
+| Saneamiento y gestión de efluentes | Identificar destino y conexiones de sanitarias, pluviales e industriales. Pedir condiciones de aceptación de caudal y composición de descarga industrial, y prever el pretratamiento necesario. Confirmar con el titular de la red o la autoridad de vertido, según el destino. [Texto refundido de la Ley de Aguas, arts. 100 y 101](https://www.boe.es/buscar/act.php?id=BOE-A-2001-14276). |
+| Retirada de residuos industriales | Acreditar una vía de retirada mediante gestores habilitados y el acceso de sus vehículos. Prever almacenamiento y recogida por corrientes, con separación de viruta de aluminio, viruta férrea y lodos de rectificado CBN. |
+| Servicios ligados a los equipos y a la operación | Confirmar cobertura de telecomunicaciones. Comprobar gas u otro suministro energético específico si lo exige el equipo seleccionado. Prever la generación interior de aire comprimido u otros auxiliares cuando corresponda. |
+
+La confirmación de un servicio debe identificar el punto de acometida o la solución autónoma viable y sus condiciones. La potencia, el agua, los efluentes y los residuos totales quedan pendientes de dimensionado con las cargas y consumos de los equipos y sus simultaneidades. Registrar cada requisito como `cumple`, `inconcluso` o `incumple`, con evidencia y lote. Una incompatibilidad demostrada excluye la opción. La ausencia de datos conserva la condición inconclusa y se trata según la puerta de admisión de [SPEC-001](SPEC-001-evaluacion-emplazamientos-ahp.md). [Servicios y redes publicados](../docs/definicion-emplazamiento.md#servicios-y-redes-publicadas).

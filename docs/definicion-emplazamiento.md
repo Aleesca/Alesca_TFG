@@ -1,6 +1,8 @@
 # Definición del emplazamiento
 
 Este documento define el programa común de la revisión preliminar.
+La [ficha de requisitos de parcela](../specs/especificacion-parcela.md) fija el
+cribado para la planta de tres familias con los encajes vigentes en I y U.
 El estado de admisibilidad y de la comparación está en la memoria
 ([balance](../TFG_Memoria/sections/emplazamiento/balance_decision.tex))
 y en
@@ -71,9 +73,11 @@ identifica la única demanda vigente y recursos paralelos de estudio. Su
 resultado (`data/emplazamiento/resultados/escenarios-produccion.json`) recalcula
 cadencia, fracción efectiva necesaria y almacén con las mismas hipótesis para
 las cuatro candidaturas. Conserva las reservas conceptuales de producción y
-auxiliares; no escala dotación ni superficie productiva por volumen sin ciclos
-y equipos justificados. V300000 conserva los encajes conceptuales históricos;
-la implantación ampliada a tres familias sigue pendiente; las entradas con
+auxiliares. La dotación y la superficie productiva dependen de ciclos y equipos
+justificados. V300000 conserva los encajes conceptuales históricos. La
+[distribución preliminar de tres familias](distribucion-planta.md#envolvente-provisional-de-la-nave-y-comprobación-de-suficiencia)
+define las cajas de 29.250 m² de huella y 30.690 m² construidos para el nuevo
+cribado. Sigue pendiente su implantación sobre una parcela. Las entradas con
 rechazo se presupuestan con la hipótesis de calidad adoptada.
 Las sensibilidades de recursos y almacenamiento mantienen la misma demanda.
 
@@ -132,7 +136,7 @@ envolvente-planta-preliminar.json (`data/emplazamiento/envolvente-planta-prelimi
 No se adoptan cantidades de máquinas por una cita genérica o por la superficie
 de una parcela.
 
-La nave de estudio suma 7.451,06–9.679,12 m². La diferencia de 2.228,06 m²
+La nave del estudio histórico suma 7.451,06–9.679,12 m². La diferencia de 2.228,06 m²
 representa incertidumbre del programa inicial y no se cuenta como crecimiento.
 Los esquemas comunes usan una plantilla rectangular de 110,3 × 98,2 m
 (10.831,46 m²), que integra las ocho reservas con pasillos. No es una huella

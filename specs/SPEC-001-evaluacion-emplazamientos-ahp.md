@@ -34,6 +34,10 @@ lotes.
 
 ## Encajes comparables y programa vigente
 
+La [ficha de requisitos de parcela](especificacion-parcela.md) fija el cribado
+para el programa vigente de tres familias. Las dimensiones y reservas de los
+encajes de candidaturas que se describen aquí corresponden a su programa de estudio.
+
 Los encajes conceptuales comparan las cuatro candidaturas activas con el mismo
 programa: ocupación y distribución general, accesos, maniobras de tráiler
 convencional, EMS y dúo-tráiler, y crecimiento identificado. Exponen hipótesis,
