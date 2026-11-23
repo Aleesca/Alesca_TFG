@@ -11,6 +11,8 @@ desarrollo de esta fase. No incluye gimnasio, dimensionado definitivo de
 plantilla o dotación CMM ni proyecto de detalle PCI/RSCIEI. Es una propuesta
 preliminar verificada en geometría y grafo de pasillos; no fija una implantación
 aprobada ni sustituye la elección del emplazamiento ni la simulación estocástica.
+El bloque social de tres plantas y la fachada de muelles de `ALM-ENT` y `ALM-PT`
+son criterio de autor y todavía no entran en esa geometría.
 
 Las [rutas de fabricación](rutas-fabricacion.md) desarrollan las precedencias,
 los controles, las esperas y las decisiones de calidad de culata, tapa y
@@ -133,8 +135,15 @@ representa norte geográfico ni proporciones de superficie.
 | Primeros auxilios | Junto al acceso de personal, localizable desde producción | Facilitar atención y acceso desde el exterior |
 | Conexión futura a montaje y ensayo | En el lado de salida de los productos liberados | Conservar una interfaz logística futura sin desarrollar todavía esas actividades |
 
+Las filas de personas conservan relaciones de organización. El desglose de
+locales y la condición de fachada de los almacenes están en el criterio de
+autor siguiente. Ese criterio no sustituye las cifras de `SUP-08`.
+
 La disposición del almacén de entrada y del de salida no obliga a construir
 dos edificios. Pueden ser zonas diferenciadas de un mismo conjunto logístico.
+El criterio de autor exige, además, que cada almacén quede pegado a la fachada
+de sus muelles para la carga y la descarga directa al camión. Las alternativas
+calculadas no lo cumplen.
 Las relaciones entre lavado, controles y fluidos de las tres familias se
 detallan en [apoyos compartidos](#apoyos-compartidos-y-efectos-de-las-rutas).
 
@@ -143,6 +152,83 @@ La [guía de transporte interno de HSE](https://www.hse.gov.uk/workplacetranspor
 respalda la segregación de recorridos. Se utiliza como buena práctica
 preventiva, sin atribuirle carácter de normativa española. El esquema prevé
 accesos peatonales diferenciados y conexiones controladas con producción.
+
+## Criterio de autor del bloque social y de la fachada de muelles
+
+El autor fija el programa de personas y oficinas en tres plantas y exige que
+el almacén de entrada y el de producto terminado queden en la fachada de sus
+muelles. El croquis de la primera planta es un ejemplo de organización, no un
+plano a escala: la cuadrícula no da superficie. Estas dos condiciones no están
+dibujadas en las alternativas `I` y `U` ni cambian las superficies del programa
+calculado.
+
+### Primera planta
+
+El croquis ordena, por sexos, ducha, vestuario y baño. Un pasillo separa ambas
+bandas y recibe la entrada desde producción por la izquierda. Recepción y
+ascensor ocupan la columna derecha. El pasillo no atraviesa los vestuarios y
+el ascensor no los cruza. El comedor es un saliente al sur de la banda de
+vestuarios y baños, fuera de la columna de recepción. La cocina queda bajo el
+comedor, contigua y más estrecha.
+
+### Segunda planta
+
+La segunda planta comprende la oficina de ingenieros en planta abierta, la
+sala de recursos humanos, baños de hombres y baños de mujeres separados, salas
+de reuniones grandes para reuniones importantes, salas más pequeñas para
+recepción de personas y entrevistas a posibles empleados, y una sala de
+archivos. El autor no fija con qué sala linda cada una.
+
+### Tercera planta
+
+La tercera planta comprende puestos de dirección, despacho individual para
+ingenieros de más renombre, y los perfiles de economía, de ADI y de finanzas,
+con sus baños y su archivo. Economía, ADI y finanzas son tres perfiles
+nombrados. No forman un único despacho ni tres departamentos ya demostrados.
+ADI queda sin desarrollar. «Sus baños» y «su archivo» no se parten por sexo,
+por perfil ni en varios archivos.
+
+El único enlace vertical dibujado entre las tres plantas es el ascensor de la
+primera. No se añade una escalera como local.
+
+### Fachada de muelles
+
+`ALM-ENT` y `ALM-PT` han de quedar pegados a la fachada donde están sus
+muelles, para descargar y cargar el camión de forma directa. En el cálculo
+vigente no ocurre.
+
+- En `I` (`250,0 × 112,0 m`), la playa de entrada ocupa `x = 0..12 m` y
+  `ALM-ENT` empieza en `x = 17 m`, con `TRUNK-W` de `5 m` entre ambos. La
+  playa de salida ocupa `x = 238..250 m` y `ALM-PT` termina en `x = 232,9 m`,
+  antes de `TRUNK-E`. `ALM-PT` toca `y = 0`. Ese borde sur no es el frente de
+  muelles.
+- En `U` (`200,0 × 140,0 m`), las dos playas ocupan `x = 0..12 m` y los dos
+  almacenes empiezan en `x = 17 m`, separados por `TRUNK-W-OUT` y
+  `TRUNK-W-IN`. `ALM-PT` toca `y = 0`, que tampoco es el frente de muelles.
+
+No hay geometría de recambio. La comprobación previa a `ALM-ENT` (`REC-AL` y,
+en el cigüeñal, `OP-10`) y la preparación de expedición siguen siendo
+condiciones del flujo. Falta resolver cómo conviven con el contacto directo.
+
+### Lo que el cálculo conserva
+
+`SUP-08` sigue en el programa calculado como un rectángulo de una planta,
+`48,0 × 12,0 m`, `576,00 m²`, de acceso peatonal exclusivo, ligado a `52–61`
+equivalentes directos por carga (`f = 1,0..0,85`), sin nómina ni personal
+indirecto. Ese rectángulo no contiene las tres plantas. Siguen igual
+`19.202,18 m²` netos, `28.000,00 m²` de contraste, las coordenadas de `I` y de
+`U`, y la ficha del script. No se elige emplazamiento.
+
+### Pendiente
+
+Siguen sin local ni superficie: primeros auxilios; aseos accesibles y aseos de
+visitas; descanso como local distinto del comedor; los dos accesos, público y
+de personal; el paso del pasillo o de recepción al comedor; la fila de
+programa y el acceso de servicio de la cocina; la huella de la segunda y la
+tercera planta respecto del saliente de comedor y cocina; el número de salas,
+puestos y despachos. La posición calculada de `SUP-08` no reproduce la entrada
+lateral desde producción. La edificabilidad de las entreplantas no se ha
+calculado.
 
 ## Esquema de bloques y recorridos
 
@@ -562,6 +648,10 @@ la alternativa en **`U` (200,0 × 140,0 m)** —retorno hacia el frente logísti
 Oeste—. Los antecedentes de `12.000 m²` y `10.831,46 m²` quedan sustituidos para
 el cálculo por esta implantación paramétrica verificable. Ninguna alternativa se
 declara ganadora definitiva sin simulación estocástica y selección de parcela.
+Ninguna de las dos geometrías pega `ALM-ENT` ni `ALM-PT` a la fachada de sus
+muelles. Esa condición, y el programa de tres plantas que el rectángulo de
+`SUP-08` no representa, están en el
+[criterio de autor del bloque social y de la fachada de muelles](#criterio-de-autor-del-bloque-social-y-de-la-fachada-de-muelles).
 
 | Relación que se compara | I (`250 × 112 m`): avance de entrada a salida | U (`200 × 140 m`): retorno al frente logístico Oeste |
 | --- | --- | --- |
@@ -634,7 +724,7 @@ sin duplicar bandas locales dentro de pasillos troncales ni pasillos internos de
 | `SUP-03` | Laboratorio CMM y extracción Al/Fe | — | Varios | 240,00 | `reserva_condicionada` · Extracción segregada Al/Fe clasificada como hipótesis preventiva (no cláusula ISO); blanco `<= 10 %` e idoneidad `VDA 19.1` sin sala limpia `ISO 14644` fija si cumple blanco; sin nº CMM, plantilla, lotes ni `20 °C`; `ISO 16232:2018` pendiente de texto íntegro |
 | `SUP-04` | Herramientas, utillajes, repuestos, mant. | — | Varios | 360,00 | `hipotesis_de_diseno` · Organización común y preparación específica por familia |
 | `SUP-05-06` | Virutas segregadas, lodos CBN y salas téc. | — | Varios | 540,00 | `hipotesis_de_diseno` · Central común de fluidos **sin seleccionar**; 3 aleaciones + lodos separados |
-| `SUP-08` | Bloque social y oficinas (1 planta) | — | 48,0 × 12,0 | 576,00 | `hipotesis_de_diseno` · Coherente con las cotas parciales de carga directa de [dimensionado de plantilla](dimensionado-plantilla.md) (`52–61` eq. directos por carga `f=1,0..0,85`), sin cerrar nómina |
+| `SUP-08` | Bloque social y oficinas (1 planta calculada) | — | 48,0 × 12,0 | 576,00 | `hipotesis_de_diseno` · Rectángulo calculado de una planta; no contiene el programa de tres plantas del [criterio de autor](#criterio-de-autor-del-bloque-social-y-de-la-fachada-de-muelles). Coherente con las cotas parciales de carga directa de [dimensionado de plantilla](dimensionado-plantilla.md) (`52–61` eq. directos por carga `f=1,0..0,85`), sin cerrar nómina |
 | **Total neto** | **43 bloques canónicos (47 rectángulos; sin pasillos nave)** | — | — | **19.202,18** | **Excede por sí solo la envolvente previa de `12.000,00 m²`** |
 
 ### Contraste en igualdad de programa y superficie (`I` vs `U`)
