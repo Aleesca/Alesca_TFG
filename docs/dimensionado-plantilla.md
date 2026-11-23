@@ -166,6 +166,49 @@ En conjunto son 2.470 s-persona por entrada y 208.207,964 h-persona/año. El
 techo por carga pasa de 33 a 37 equivalentes al incluir las preparaciones con
 `f = 1`, y de 39 a 44 en la sensibilidad con `f = 0,85`.
 
+### Atención en centros compartidos y dedicados de CUL-01
+
+Las dos [configuraciones de máquinas](distribucion-planta.md#comparación-de-centros-compartidos-y-dedicados-en-cul-01)
+conservan 270 s de manipulación por entrada, 720 s de reserva íntegra
+de controles y 150 s de reserva íntegra de reglajes. Se presupone que
+la persona queda disponible durante los otros 1.544,874 s de ciclo CNC.
+La parte humana efectiva de los controles y reglajes sigue pendiente.
+
+| Amarre | Manipulación, s-persona/entrada | Control reservado | Reglaje reservado | Cota por carga con f = 1 | Sensibilidad con f = 0,85 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CUL-BRUTO | 90 | 90 | 45 | 4 | 4 |
+| CUL-A | 90 | 270 | 45 | 7 | 8 |
+| CUL-CIERRES | 90 | 360 | 60 | 8 | 9 |
+| Grupos de personas independientes | 270 | 720 | 150 | 19 | 21 |
+| Grupo común de personas | 270 | 720 | 150 | 18 | 21 |
+
+La reserva suma 96.095,983 h-persona/año para 303.461 entradas. Las
+cotas usan 5.640 h/año y el factor manual `f`, sin aplicar la
+disponibilidad de máquina al tiempo humano. Con centros dedicados se
+puede seguir estudiando un grupo común de personas habilitadas en los
+tres amarres.
+
+Se contrastó la atención con el mismo catálogo, intervalo de 56,871888 s
+y ventana de 540 entradas por familia del [modelo determinista](#contraste-con-las-fases-del-catálogo).
+Para la configuración dedicada se asignó cada paso de `centro_culata` a
+un recurso independiente conservando sus operaciones y preparaciones.
+Se midió el pico con cobertura suficiente y se repitió cada caso con ese
+pico para comprobar que reproduce los intervalos sin espera de personal.
+
+| Centros CUL-01 | Pico de personas con grupo común | Pico con grupos separados | Culatas terminadas al entrar la última pieza |
+| --- | ---: | ---: | ---: |
+| 48 compartidos en el modelo agregado | 26 | — | 464 |
+| 49 dedicados (9 + 20 + 20) | 26 | 32 (7 + 12 + 13) | 463 |
+| 50 dedicados (9 + 21 + 20) | 26 | 33 (7 + 12 + 14) | 464 |
+| 47 dedicados (8 + 20 + 19), sensibilidad con reglaje cada 200 entradas | 24 | — | 465 |
+
+Todos los casos completan las 540 culatas al vaciar la ventana. Las
+cifras son reservas simultáneas para reproducir esas secuencias, con
+desplazamiento nulo, sin averías y con las preparaciones contadas por
+grupo. Los primeros tres conservan el reglaje cada 20 entradas.
+La dotación industrial depende de los recorridos, los relevos
+y la atención efectiva que se defina para cada intervención.
+
 ## Roles y plantilla formal de entrada
 
 La salida `/plantilla_entrada` fija `lista_para_simular = false`. Cada fila de

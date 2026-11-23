@@ -664,6 +664,70 @@ programa sin revisar el conjunto de funciones y su implantación. La
 simulación estudiará variabilidad, disponibilidad, colas y producción;
 no convierte la reserva espacial en una distribución construida.
 
+### Comparación de centros compartidos y dedicados en CUL-01
+
+Se comparan un parque común capaz de ejecutar cualquiera de los tres amarres
+y tres grupos de centros con útil y programa dedicados. En ambos casos la
+pieza pasa por `CUL-BRUTO → CUL-A → CUL-CIERRES`. Las operaciones de `CUL-A`
+permanecen en el mismo amarre. La guía y su caja se mecanizan con la misma
+localización en `CUL-CIERRES`. En el parque común se tendría que programar
+la asignación de cada amarre según el útil realmente montado. La agrupación
+actual del modelo supone centros fungibles en cada despacho.
+
+Se utilizan las residencias de `tiempos-ruta-estudio.json#/operaciones/1..6`
+y se conserva en ambos casos el mismo presupuesto de reglaje por 20 piezas.
+Se divide la carga por 67,68 s en nominal y por 56,871888 s con 303.461
+entradas, 5.640 h/año y disponibilidad de máquina 0,85. Se toma el techo
+por grupo si es dedicado y se suman las cargas antes del techo si el parque
+es común.
+
+| Parque o grupo | Ciclo, s/entrada | Reglaje, s/entrada | Carga, s/entrada | Centros nominales | Centros condicionados | Ocupación condicionada |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Compartido | 2.534,874 | 150 | 2.684,874 | 40 | 48 | 98,35 % |
+| Dedicado a CUL-BRUTO | 410,708 | 45 | 455,708 | 7 | 9 | 89,03 % |
+| Dedicado a CUL-A | 1.090,726 | 45 | 1.135,726 | 17 | 20 | 99,85 % |
+| Dedicado a CUL-CIERRES | 1.033,440 | 60 | 1.093,440 | 17 | 20 | 96,13 % |
+| Total dedicado | 2.534,874 | 150 | 2.684,874 | 41 | 49 | 99,85 % en CUL-A |
+
+El mínimo condicionado dedicado ocupa 3.136 m² de módulos locales, 64 m²
+más que el parque común. Los 20 centros de `CUL-A` admiten apenas **1,712 s
+adicionales por entrada**. Un centro adicional en ese grupo lleva a 50
+centros y 3.200 m², con `CUL-CIERRES` como grupo más cargado (96,13 %).
+Si `CUL-BRUTO` baja a 44,267 s de reglaje por entrada o menos, el reparto
+8 + 20 + 20 cabe en los 48 módulos con las demás hipótesis fijas. Al
+suprimir todos los reglajes recurrentes como sensibilidad, la opción
+dedicada baja a 40 nominales y 47 condicionados (8 + 20 + 19), y la
+compartida a 38 y 45. El reparto de 47 también resulta si se conserva la
+duración de los reglajes y se espacia su frecuencia a una vez por 200
+piezas en cada grupo (4,5 + 4,5 + 6 s/entrada). Es una sensibilidad. Para
+adoptar una frecuencia menor con útil fijo hay que justificar las
+verificaciones de primera pieza, el desgaste y la recuperación tras
+incidencias.
+
+El parque común de 48 centros admite **44,977 s adicionales por entrada**
+de ocupación media antes de exigir un centro más. Para contrastar su
+viabilidad hay que asignar campañas a centros con útil compatible y
+contabilizar el cambio completo, recuperación de referencia, verificación
+de primera pieza y esperas por transferencia que retengan máquina. Este
+presupuesto estático comparte margen con las demás pérdidas de ocupación.
+El [catálogo RÖHM EASYLOCK](https://www.roehm.biz/fileadmin/content/pdf/products/en/2018_02_EASYLOCK_zero_point_clamping_system_en.pdf)
+sitúa el intercambio de su palé en segundos y declara una repetibilidad
+de acople inferior a 0,005 mm. Es una referencia para estudiar el cambio
+rápido. El tiempo de cambio del conjunto útil-programa y la conformidad
+de la primera culata se deben determinar para el proceso propuesto.
+
+Se toma la **dedicación por amarre como configuración preferente de diseño**
+por la continuidad de referencias y porque evita alternar útiles entre
+amarres en cada centro. Permite especificar los equipos por amarre, por
+ejemplo distinguir el planeado de `CUL-BRUTO` del indexado lateral de
+`CUL-A`. Se dimensiona desde 49 centros y se estudia la
+reserva de un módulo adicional para `CUL-A` por su escaso margen. La
+implantación y los escenarios publicados de 48 centros conservan su
+condición de referencia agregada. Trasladar la opción dedicada al layout
+requiere comprobar recorridos y espacio para las colas entre amarres.
+El supuesto de dotación y la comparación de atención se recogen en el
+[dimensionado de plantilla](dimensionado-plantilla.md#atención-en-centros-compartidos-y-dedicados-de-cul-01).
+
 ## Entradas de dimensionamiento para el cigüeñal
 
 La [tabla de recursos del cigüeñal](rutas-fabricacion.md#tiempos-reproducibles-recursos-compartidos-y-sensibilidad)
