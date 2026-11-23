@@ -7,12 +7,14 @@ desglose de culata y tapa, mientras que las entradas de dimensionamiento del
 cigüeñal (`OP-10..OP-140`) se incorporan desde `ruta-tiempos-ciguenal.json`
 en la sección dedicada de este documento. Conserva una conexión futura con
 montaje y ensayo del motor (`IF-MONTAJE`, `96,00 m²`), que quedan fuera del
-desarrollo de esta fase. No incluye gimnasio, dimensionado definitivo de
-plantilla o dotación CMM ni proyecto de detalle PCI/RSCIEI. Es una propuesta
-preliminar verificada en geometría y grafo de pasillos; no fija una implantación
-aprobada ni sustituye la elección del emplazamiento ni la simulación estocástica.
-El bloque social de tres plantas y la fachada de muelles de `ALM-ENT` y `ALM-PT`
-son criterio de autor y todavía no entran en esa geometría.
+desarrollo de esta fase. No incluye gimnasio, dotación cerrada de CMM, nómina
+industrial oficial (pendiente en [dimensionado de plantilla](dimensionado-plantilla.md))
+ni proyecto de detalle PCI/RSCIEI. Es una propuesta preliminar verificada en
+geometría y grafo de pasillos con el bloque social/oficinas de tres plantas
+(`SUP-08`: `960,00 m²` en planta baja y `2.400,00 m²` construidos) y la fachada
+directa de muelles de `ALM-ENT` y `ALM-PT` ya incorporados; no fija una
+implantación aprobada ni sustituye la elección del emplazamiento ni la
+simulación estocástica.
 
 Las [rutas de fabricación](rutas-fabricacion.md) desarrollan las precedencias,
 los controles, las esperas y las decisiones de calidad de culata, tapa y
@@ -20,9 +22,11 @@ cigüeñal. La tapa y el cigüeñal entran como familias propias de mecanizado
 y recuento de puestos; su montaje conjunto sobre el motor queda fuera. El
 [esquema consultable a escala](../data/distribucion-planta/resultados/esquema-general.html)
 y el registro canónico `data/distribucion-planta/resultados/encaje-espacial-iu.json`
-reúnen el programa espacial completo de tres familias (`19.202,18 m²` netos), el
-contraste `I` frente a `U` en igualdad de área bruta (`28.000,00 m²`), el
-catálogo de cruces y la matriz de distancias multipuerto Manhattan, apoyados en el
+reúnen el programa espacial completo de tres familias (`19.586,18 m²` netos en
+planta baja y `21.026,18 m²` construidos con `P2+P3` de `SUP-08`), el contraste
+`I` frente a `U` en igualdad de área bruta (`29.250,00 m²` en planta baja /
+`30.690,00 m²` construidos), el catálogo de cruces y la matriz de distancias
+multipuerto Manhattan con paso directo almacén–playa de muelle, apoyados en el
 marco normativo de `data/distribucion-planta/fuentes/normativa-implantacion-iu.json`.
 
 ## Envolvente provisional de la nave y comprobación de suficiencia
@@ -34,18 +38,22 @@ dos cajas de ensayo de una sola planta de **120 × 100 m** y **150 × 80 m**
 Con el programa vigente ampliado a tres familias y **300.000 piezas buenas/año
 por familia** (`303.461` entradas con `η = 0,9906`), la comprobación cuantitativa
 en `encaje-espacial-iu.json` demuestra que **12.000 m² son insuficientes**: los
-43 bloques funcionales canónicos suman ya **19.202,18 m² netos antes de pasillos
-troncales, ramales y corredores peatonales** (`10.023,18 m²` de almacenes
-`3N/2N` + `5.901,00 m²` de producción con `OP-95` + `3.278,00 m²` de muelles,
-WIP, cuarentenas y apoyos).
+43 bloques funcionales canónicos suman ya **19.586,18 m² netos en planta baja
+antes de pasillos troncales, ramales y corredores peatonales** (`10.023,18 m²`
+de almacenes `3N/2N` + `5.901,00 m²` de producción con `OP-95` + `1.200,00 m²` de
+playas/interfaz + `362,00 m²` de WIP y cuarentenas + `2.100,00 m²` de apoyos
+incluyendo `960,00 m²` en PB de `SUP-08`, más `1.440,00 m²` elevados en `P2+P3`
+hasta **`21.026,18 m²` construidos netos**).
 
 Para contrastar `I` frente a `U` en igualdad de programa y de huella bruta sin
-recortar funciones ni pasillos, se adoptan dos envolventes comunes de estudio en
-una sola planta de **28.000,00 m²**: **250,0 × 112,0 m** (`I`, relación `2,232:1`)
-y **200,0 × 140,0 m** (`U`, relación `1,429:1`). Este aumento respecto a
-`12.000 m²` traslada consecuencias directas sobre los techos en planta baja de
-las candidaturas de [definición del emplazamiento](definicion-emplazamiento.md),
-recogidas más abajo.
+recortar funciones ni pasillos tras alojar `SUP-08` (`3` plantas) y adosar los
+almacenes a su fachada de muelles, se adoptan dos envolventes comunes de
+estudio de **29.250,00 m² en planta baja** (**`30.690,00 m²` construidos totales**
+incluyendo `1.440,00 m²` de `P2+P3`): **234,0 × 125,0 m** (`I`, relación `1,872:1`)
+y **195,0 × 150,0 m** (`U`, relación `1,300:1`). Este aumento respecto a
+`12.000 m²` y respecto a la caja previa de `28.000 m²` traslada consecuencias
+directas sobre ocupación PB y edificabilidad total de las candidaturas de
+[definición del emplazamiento](definicion-emplazamiento.md), recogidas más abajo.
 
 Las tres referencias externas siguientes se conservan únicamente como
 contraste histórico de formas y distinción de superficies, sin escalar
@@ -157,78 +165,110 @@ accesos peatonales diferenciados y conexiones controladas con producción.
 
 El autor fija el programa de personas y oficinas en tres plantas y exige que
 el almacén de entrada y el de producto terminado queden en la fachada de sus
-muelles. El croquis de la primera planta es un ejemplo de organización, no un
-plano a escala: la cuadrícula no da superficie. Estas dos condiciones no están
-dibujadas en las alternativas `I` y `U` ni cambian las superficies del programa
-calculado.
+muelles, de modo que camión y playa se vinculen directamente con el almacén
+correspondiente. El croquis de la primera planta es un ejemplo de organización
+funcional (su cuadrícula no da escala ni sustituye un proyecto de edificación).
+Ambos criterios han sido dimensionados e **incorporados ya en la geometría y el
+cálculo de `encaje-espacial-iu.json`** y del plano a escala.
 
-### Primera planta
+### Programa e implantación de tres plantas en `SUP-08` (`2.400,00 m²` construidos)
 
-El croquis ordena, por sexos, ducha, vestuario y baño. Un pasillo separa ambas
-bandas y recibe la entrada desde producción por la izquierda. Recepción y
-ascensor ocupan la columna derecha. El pasillo no atraviesa los vestuarios y
-el ascensor no los cruza. El comedor es un saliente al sur de la banda de
-vestuarios y baños, fuera de la columna de recepción. La cocina queda bajo el
-comedor, contigua y más estrecha.
+Para dimensionar `SUP-08` sin falsificar la nómina industrial pendiente en
+[dimensionado de plantilla](dimensionado-plantilla.md) (que sigue en `null`),
+se adopta una **hipótesis de diseño auditable en tres capas**:
 
-### Segunda planta
+1. **Producción directa por turno:** **`96` operarios directos/turno** en el
+   escenario base simulado de `540` entradas (`89` con polivalencia total sin
+   desplazamiento; `124` bajo reserva `H-RES-01` por ciclo y preparación). Se
+   conserva la cota previa `52–61` solo como referencia parcial de carga.
+2. **Indirectos de taller por turno (hipótesis de diseño):** **`12` puestos**
+   (mantenimiento `4`, calidad/`SUP-03` `3`, intralogística/muelles `4` y
+   utillaje/`SUP-04` `1`), elevando la dotación de taller a **`108` personas por
+   turno** (`324` equivalentes nominales en 3 turnos antes de absentismo y
+   solapes de relevo).
+3. **Personal diurno de oficinas, dirección y recepción:** **`42` puestos fijos
+   y de uso** repartidos entre `P2`, `P3` y recepción de planta baja, más una
+   concurrencia externa estimada de **`15–20` visitas, auditorías y catering**
+   (punta de relevo en vestuarios y comedor: `~180–210` operarios + `42`
+   oficina + `15–20` externos).
 
-La segunda planta comprende la oficina de ingenieros en planta abierta, la
-sala de recursos humanos, baños de hombres y baños de mujeres separados, salas
-de reuniones grandes para reuniones importantes, salas más pequeñas para
-recepción de personas y entrevistas a posibles empleados, y una sala de
-archivos. El autor no fija con qué sala linda cada una.
+Con esta base, `SUP-08` se implanta en la esquina peatonable Sur-Este (fachada
+Sur `y = 0`) con `960,00 m²` en planta baja y `720,00 m²` en cada planta alta
+(**`2.400,00 m²` construidos totales**), respetando el esquema del croquis y los
+requisitos normativos verificados en `RD 486/1997`, `RD 164/2025` art. 4 y CTE
+`DB-SI`/`DB-SUA`:
 
-### Tercera planta
+- **Primera planta (`PB`, `960,00 m²` = `720,00 + 180,00 + 60,00 m²`):**
+  cuerpo principal de `36,0 × 20,0 m` (`SUP-08-PB`, `720,00 m²`) con acceso
+  lateral desde producción por su flanco izquierdo (`PED-PROD-W`) hacia un
+  pasillo distribuidor que separa sin atravesarlos los bloques por sexos de
+  **ducha, vestuario y baño** (`230,00 m²` vestuarios H/M, `80,00 m²` duchas
+  incl. PMR y `80,00 m²` aseos H/M/visitas incl. PMR, siguiendo la recomendación
+  FAQ INSST `1` retrete/`15` mujeres, `1` retrete+urinario/`25` hombres y `1`
+  ducha/`10` usuarios simultáneos y `CTE DB-SUA 9 §1.2.6` con giro `Ø 1,50 m` y
+  paso `>= 1,20 m`). La columna derecha aloja recepción/espera de visitas
+  (`60,00 m²`) y núcleo vertical con **ascensor accesible (`UNE-EN 81-70`) y
+  `2` escaleras** (`50,00 m²`; evacuación `CTE DB-SI 3` y `DB-SUA 1`), junto a
+  un **botiquín/local de primeros auxilios de `20,00 m²`** próximo a taller con
+  acceso para camilla (`RD 486/1997` Anexo VI para `> 50` trabajadores) y
+  distribuidor/instalaciones (`200,00 m²`). Al Sur del cuerpo de vestuarios y
+  aseos (fuera de la columna de recepción) sobresale en una sola planta el
+  **comedor (`SUP-08-COM`, `18,0 × 10,0 m = 180,00 m²`, `84` plazas a `2,14 m²/plaza`)**,
+  capaz de atender en dos turnos hasta `168` servicios de relevo, y contigua bajo
+  el comedor la **cocina/office más estrecha (`SUP-08-OFF`, `10,0 × 6,0 m = 60,00 m²`)**
+  con acceso exterior directo de catering por `y = 0` y potencia de cocinado
+  con ignición limitada a `P <= 20 kW` para no alcanzar riesgo especial bajo
+  en `CTE DB-SI 1` Tabla 2.1.
+- **Segunda planta (`P2`, `720,00 m²` sobre cuerpo `36,0 × 20,0 m`):** no invade
+  la cubierta de comedor ni cocina y se comunica exclusivamente por el núcleo
+  vertical de `2` escaleras + ascensor (`50,00 m²`) sin cruzar vestuarios.
+  Reúne las estancias definidas por el autor: oficina de ingenieros en planta
+  abierta (`260,00 m²`), sala de recursos humanos (`55,00 m²`), salas de
+  reuniones grandes (`95,00 m²`), salas pequeñas de recepción y entrevistas
+  (`45,00 m²`), sala de archivos (`35,00 m²`), baños separados de hombres y
+  mujeres con dotación accesible PMR (`50,00 m²`) y distribuidor/IT (`130,00 m²`),
+  dando cabida a `22` puestos fijos de oficina técnica e ingeniería/RRHH.
+- **Tercera planta (`P3`, `720,00 m²` sobre `P2`):** aloja puestos y despachos
+  de dirección (`140,00 m²`), despachos individuales para ingenieros senior
+  (`120,00 m²`), los perfiles nombrados de economía, **ADE / Administración**
+  (resolución de la sigla `"ADI"` como `4` puestos contables/administrativos y de
+  control) y finanzas (`180,00 m²` sin imponer compartimentación departamental
+  rígida), sala de apoyo y visitas (`65,00 m²`), baños compartidos de planta
+  incl. PMR (`45,00 m²`), archivo (`40,00 m²`), núcleo vertical (`50,00 m²`) y
+  distribuidor/reprografía (`80,00 m²`), reuniendo `19` puestos fijos de dirección
+  y perfiles económicos/administrativos (`42` totales con recepción PB). Al
+  exceder `250 m²`, el conjunto `SUP-08` cumple `CTE DB-SI` como **sector de
+  incendios independiente de la nave industrial** (`RD 164/2025`, art. 4).
 
-La tercera planta comprende puestos de dirección, despacho individual para
-ingenieros de más renombre, y los perfiles de economía, de ADI y de finanzas,
-con sus baños y su archivo. Economía, ADI y finanzas son tres perfiles
-nombrados. No forman un único despacho ni tres departamentos ya demostrados.
-ADI queda sin desarrollar. «Sus baños» y «su archivo» no se parten por sexo,
-por perfil ni en varios archivos.
+### Fachada de muelles resuelta sin troncal interpuesto (`I` vs `U`)
 
-El único enlace vertical dibujado entre las tres plantas es el ascensor de la
-primera. No se añade una escalera como local.
+`ALM-ENT` y `ALM-PT` quedan adosados directamente a su fachada exterior de
+muelles y en contacto directo con su playa logística, manteniendo las secuencias
+de verificación previa (`REC-AL`, `OP-10`) y expedición sin pasillo troncal
+entre almacén y muelle:
 
-### Fachada de muelles
+- **En `I` (`234,0 × 125,0 m`):** `ALM-ENT` (`x = 0..51,8; y = 0..57,9 m`) y
+  `SUP-01-07-OP-IN` (`x = 0..12,0; y = 57,9..99,9 m`) ocupan la fachada Oeste
+  (`x = 0`) con `12,0 m` de contacto directo y verificación contigua en `REC-AL`
+  y `OP-10` tras `TRUNK-W-REC`/`TRUNK-W-INT`. En la fachada Este (`x = 234`),
+  `ALM-PT` (`x = 168,6..234,0; y = 0..107,4 m`) limita directamente por su borde
+  Norte con `SUP-01-07-OP-OUT` (`50,0 m` de frente común) e `IF-MONTAJE` (`8,0 m`),
+  pasando el vial `TRUNK-E` por el lado Norte sin interponerse entre almacén y muelle.
+- **En `U` (`195,0 × 150,0 m`):** se mantiene el frente logístico Oeste (`x = 0`)
+  con `ALM-PT` (`y = 0..65,4 m`) en contacto directo con `SUP-01-07-OP-OUT` (`50,0 m`)
+  e `IF-MONTAJE` (`8,0 m`), separados `5,0 m` por `TRUNK-DIV-W` respecto de
+  `SUP-01-07-OP-IN` y `ALM-ENT` (`42,0 m` de frente común al Norte), enlazados con
+  `REC-AL` y `OP-10` a través de `TRUNK-MID1`; además, el nuevo encaje traslada
+  `SUP-03`, `SUP-05-06` y `SUP-04` a la fachada Norte exterior (`y = 140..150 m`).
 
-`ALM-ENT` y `ALM-PT` han de quedar pegados a la fachada donde están sus
-muelles, para descargar y cargar el camión de forma directa. En el cálculo
-vigente no ocurre.
+### Aspectos arquitectónicos y laborales que permanecen acotados para detalle
 
-- En `I` (`250,0 × 112,0 m`), la playa de entrada ocupa `x = 0..12 m` y
-  `ALM-ENT` empieza en `x = 17 m`, con `TRUNK-W` de `5 m` entre ambos. La
-  playa de salida ocupa `x = 238..250 m` y `ALM-PT` termina en `x = 232,9 m`,
-  antes de `TRUNK-E`. `ALM-PT` toca `y = 0`. Ese borde sur no es el frente de
-  muelles.
-- En `U` (`200,0 × 140,0 m`), las dos playas ocupan `x = 0..12 m` y los dos
-  almacenes empiezan en `x = 17 m`, separados por `TRUNK-W-OUT` y
-  `TRUNK-W-IN`. `ALM-PT` toca `y = 0`, que tampoco es el frente de muelles.
-
-No hay geometría de recambio. La comprobación previa a `ALM-ENT` (`REC-AL` y,
-en el cigüeñal, `OP-10`) y la preparación de expedición siguen siendo
-condiciones del flujo. Falta resolver cómo conviven con el contacto directo.
-
-### Lo que el cálculo conserva
-
-`SUP-08` sigue en el programa calculado como un rectángulo de una planta,
-`48,0 × 12,0 m`, `576,00 m²`, de acceso peatonal exclusivo, ligado a `52–61`
-equivalentes directos por carga (`f = 1,0..0,85`), sin nómina ni personal
-indirecto. Ese rectángulo no contiene las tres plantas. Siguen igual
-`19.202,18 m²` netos, `28.000,00 m²` de contraste, las coordenadas de `I` y de
-`U`, y la ficha del script. No se elige emplazamiento.
-
-### Pendiente
-
-Siguen sin local ni superficie: primeros auxilios; aseos accesibles y aseos de
-visitas; descanso como local distinto del comedor; los dos accesos, público y
-de personal; el paso del pasillo o de recepción al comedor; la fila de
-programa y el acceso de servicio de la cocina; la huella de la segunda y la
-tercera planta respecto del saliente de comedor y cocina; el número de salas,
-puestos y despachos. La posición calculada de `SUP-08` no reproduce la entrada
-lateral desde producción. La edificabilidad de las entreplantas no se ha
-calculado.
+Quedan fuera del alcance de esta fase espacial (reservados a proyecto básico y
+de ejecución): la tabiquería interior de despachos en `P2/P3`, la especificación
+eléctrica final de equipos de office (`P <= 20 kW`), la dimensión nominal de
+cabina del ascensor (`UNE-EN 81-70`) y comprobación literal completa de
+evacuación `SI 3-4`, el estudio específico de soleamiento y vientos, y el cierre
+de la nómina industrial en [dimensionado de plantilla](dimensionado-plantilla.md).
 
 ## Esquema de bloques y recorridos
 
@@ -715,73 +755,78 @@ sin duplicar bandas locales dentro de pasillos troncales ni pasillos internos de
 | **Subtotal Prod.** | **124 base (`5.858,75 m²`) + 1 `OP-95`** | **125** | — | **5.901,00** | Conserva lotes de preparación `20` (culata), `200/1.000` (cigüeñal) y `1.000` (tapa) |
 | `ALM-PT` | Almacén terminado 3 familias (`3N`) | — | 107,4 × 65,4 | 7.023,96 | `dato_registrado` · 10 pasillos internos `4,2 m` incluidos (`1.607` bast./familia) |
 | `ALM-ENT` | Almacén preformas + vacíos (`2N`) | — | 57,9 × 51,8 | 2.999,22 | `dato_registrado` · Cubre `1.251` pos. (`1.260` inst.) con pasillos `4,2 m` incluidos |
-| `SUP-01-07-OP-IN` | Playa cubierta muelles entrada | — | 12,0 × 42,0 | 504,00 | `hipotesis_de_diseno` · Reserva de estudio (`~323` bast. preformas/día + hasta `~301` vacíos/día si coincide calendario = `~624 mov/día`); pendiente pico y nº muelles (`UNE-EN 1398`) |
-| `SUP-01-07-OP-OUT` | Playa cubierta preparación y expedición | — | 12,0 × 50,0 | 600,00 | `hipotesis_de_diseno` · Reserva de estudio solo para `~301` bast. PT/día en `249` días (sin retorno de vacíos en esta playa); pendiente pico/puertas |
-| `IF-MONTAJE` | Interfaz futura montaje/ensayo | — | 12,0 × 8,0 | 96,00 | `hipotesis_de_diseno` · Reserva conectada a salida liberada sin desarrollar montaje |
+| `SUP-01-07-OP-IN` | Playa cubierta muelles entrada | — | 12,0 × 42,0 | 504,00 | `hipotesis_de_diseno` · Adosada directamente a la fachada de muelles y contigua a `ALM-ENT` (`12,0 m` en `I` / `42,0 m` en `U`) y `REC-AL` sin troncal interpuesto (`~323` bast./día preformas + hasta `~301` vacíos/día = `~624 mov/día`); pendiente pico y nº muelles (`UNE-EN 1398`) |
+| `SUP-01-07-OP-OUT` | Playa cubierta preparación y expedición | — | 12,0 × 50,0 | 600,00 | `hipotesis_de_diseno` · Adosada directamente a fachada de muelles y contigua al frente largo de `ALM-PT` (`50,0 m`) e `IF-MONTAJE` sin troncal interpuesto (`~301` bast. PT/día en `249` días, sin retorno de vacíos); pendiente pico/puertas |
+| `IF-MONTAJE` | Interfaz futura montaje/ensayo | — | 12,0 × 8,0 | 96,00 | `hipotesis_de_diseno` · Reserva contigua a `ALM-PT` (`8,0 m`) para conexión futura sin desarrollar montaje |
 | `WIP-CUL-1`, `WIP-TAP-1` | Buffers discretos Al (`4×12` + `4×8 m`) | — | Varios | 80,00 | `hipotesis_de_diseno` · `WIP-TAP-1` absorbe los `6` bastidores de `SUP-02` sin duplicidad |
 | `WIP-CIG-1/2A/2B/3` | Buffers discretos Fe (`9×4`, `5×8`, `5×8`, `4,5×8`) | — | Varios | 152,00 | `hipotesis_de_diseno` · `WIP-CIG-2A` formación cesta `4->36` (`40 m²`); `WIP-CIG-2B` playa interior ventilada de enfriamiento en aire ambiente dentro de nave (`40 m²`) |
 | `Q-REC-AL/FE`, `Q-CUL`, `Q-TAP`, `Q-CIG-90/120/FIN` | Cuarentenas localizadas (`7` recintos) | — | Varios | 130,00 | `hipotesis_de_diseno` · Cada recinto contiguo a su punto de detección (`Q-CIG-90` `4×2` en `I` / `2×4` en `U`; `Q-CIG-120` `2×4`; `Q-CIG-FIN` `16 m²` junto a `OP-140`) |
-| `SUP-03` | Laboratorio CMM y extracción Al/Fe | — | Varios | 240,00 | `reserva_condicionada` · Extracción segregada Al/Fe clasificada como hipótesis preventiva (no cláusula ISO); blanco `<= 10 %` e idoneidad `VDA 19.1` sin sala limpia `ISO 14644` fija si cumple blanco; sin nº CMM, plantilla, lotes ni `20 °C`; `ISO 16232:2018` pendiente de texto íntegro |
-| `SUP-04` | Herramientas, utillajes, repuestos, mant. | — | Varios | 360,00 | `hipotesis_de_diseno` · Organización común y preparación específica por familia |
-| `SUP-05-06` | Virutas segregadas, lodos CBN y salas téc. | — | Varios | 540,00 | `hipotesis_de_diseno` · Central común de fluidos **sin seleccionar**; 3 aleaciones + lodos separados |
-| `SUP-08` | Bloque social y oficinas (1 planta calculada) | — | 48,0 × 12,0 | 576,00 | `hipotesis_de_diseno` · Rectángulo calculado de una planta; no contiene el programa de tres plantas del [criterio de autor](#criterio-de-autor-del-bloque-social-y-de-la-fachada-de-muelles). Coherente con las cotas parciales de carga directa de [dimensionado de plantilla](dimensionado-plantilla.md) (`52–61` eq. directos por carga `f=1,0..0,85`), sin cerrar nómina |
-| **Total neto** | **43 bloques canónicos (47 rectángulos; sin pasillos nave)** | — | — | **19.202,18** | **Excede por sí solo la envolvente previa de `12.000,00 m²`** |
+| `SUP-03` | Laboratorio CMM y extracción Al/Fe | — | Varios | 240,00 | `reserva_condicionada` · Fachada Norte exterior en `I` y `U`; extracción segregada Al/Fe como hipótesis preventiva (no cláusula ISO); blanco `<= 10 %` y `VDA 19.1`; sin nº CMM, plantilla, lotes ni `20 °C`; `ISO 16232:2018` pendiente de texto íntegro |
+| `SUP-04` | Herramientas, utillajes, repuestos, mant. | — | Varios | 360,00 | `hipotesis_de_diseno` · Fachada Norte exterior en `I` y `U`; acceso común a las tres familias |
+| `SUP-05-06` | Virutas segregadas, lodos CBN y salas téc. | — | Varios | 540,00 | `hipotesis_de_diseno` · Fachada Norte exterior en `I` y `U`; central común de fluidos **sin seleccionar**; 3 aleaciones + lodos separados |
+| `SUP-08` | Bloque social, comedor/office y oficinas (`3` plantas) | — | `PB`: `36×20 + 18×10 + 10×6` | **960,00** *(PB)* / **2.400,00** *(total)* | `hipotesis_de_diseno` · `960,00 m²` en PB (`720` vestuarios/duchas/aseos incl. PMR/botiquín `20 m²`/recepción + `180` comedor `84` plazas + `60` cocina `P <= 20 kW` abierta a `y = 0`) + `1.440,00 m²` en `P2+P3` sobre `36×20 m` (sector administrativo `RD 164/2025` art. 4); dimensionado para base `96` directos + `12` indirectos taller + `42` oficina (`ADI -> ADE`), manteniendo `null` la nómina de [dimensionado de plantilla](dimensionado-plantilla.md) |
+| **Total neto** | **43 bloques canónicos (`50` rect. `I` / `49` `U`; sin pasillos)** | — | — | **19.586,18** *(PB)* / **21.026,18** *(constr.)* | **Excede por sí solo la envolvente previa de `12.000,00 m²`** |
 
 ### Contraste en igualdad de programa y superficie (`I` vs `U`)
 
-Ambos esquemas encajan los `43` bloques canónicos (`47` rectángulos funcionales,
-`19.202,18 m²`) dentro de **`28.000,00 m²` brutos** con `42` de los `43` bloques
-canónicos conectados físicamente a pasillos vehiculares (`>= 4,2 m`) y
-**`SUP-08` de acceso peatonal exclusivo (`ped_only`, puerto virtual únicamente
-para completitud del grafo)**. La red vehicular es conexa y **carece de fondos de
-saco en todos los ramales internos de máquinas (`BR-*`)**, quedando los
-extremos de grado 1 del grafo de ejes restringidos a cabeceras perimetrales o de
-muelles (`TRUNK-*`), con cero solapes y separación física estricta Al vs Fe
-(`5,0 m`):
+Ambos esquemas encajan los `43` bloques canónicos (`50` rectángulos funcionales
+en `I` y `49` en `U` al desagregar `SUP-08` en `PB`, comedor y office, y `CUL-01`
+en sub-bahías; `19.586,18 m²` netos en PB / `21.026,18 m²` construidos con
+`P2+P3`) dentro de **`29.250,00 m²` brutos en planta baja** (**`30.690,00 m²`
+construidos totales**). Cuarenta de los cuarenta y tres bloques canónicos (`47`
+rectángulos en `I`, `46` en `U`) conectan físicamente con pasillos vehiculares
+(`>= 4,2 m`), mientras los tres recintos de planta baja de `SUP-08` (`SUP-08-PB`,
+`SUP-08-COM`, `SUP-08-OFF`) mantienen acceso peatonal exclusivo (`ped_only`). La
+red vehicular es conexa, **carece de fondos de saco en todos los ramales internos
+de máquinas (`BR-*`)**, incorpora `3` pasos directos de `2,00 m` entre almacenes
+y playas de muelle contiguos sin troncal interpuesto (`ALM-ENT ↔ OP-IN` y
+`ALM-PT ↔ OP-OUT / IF-MONTAJE`) y guarda separación física estricta Al vs Fe
+(`5,0 m`, `TRUNK-SEP-FE`):
 
-| Concepto de superficie / geometría | Alternativa `I` (`250,0 × 112,0 m`) | Alternativa `U` (`200,0 × 140,0 m`) | Observación técnica |
+| Concepto de superficie / geometría | Alternativa `I` (`234,0 × 125,0 m`) | Alternativa `U` (`195,0 × 150,0 m`) | Observación técnica |
 | --- | ---: | ---: | --- |
-| Bloques funcionales netos (43 canónicos) | 19.202,18 m² (68,58 %) | 19.202,18 m² (68,58 %) | Paridad exacta de programa |
-| Pasillos vehiculares troncales (`5,0–5,8 m`) y ramales (`4,2–4,4 m`) | 5.910,17 m² (`17` tramos) | 5.658,12 m² (`16` tramos) | No duplica pasillos internos de `ALM-PT`/`ALM-ENT` |
-| Corredores peatonales (`1,5 m`) | 284,25 m² (`5` tramos) | 295,65 m² (`2` tramos) | Separación física peatón–vehículo (`RD 486/1997`, `ISO 14122-2`) |
-| **Residuo geométrico de empaquetado** | **2.603,40 m² (9,30 %)** | **2.844,05 m² (10,16 %)** | Huecos residuales del empaquetado; **no equivale a retícula de pilares ni patio exterior de tráiler** |
-| Separación `OP-70` (inducción) ↔ `OP-90` (aceite CBN) | **22,50 m** | **5,80 m** | Desacoplamiento térmico/riesgo a favor de `I` (`U` solo deja `5,8 m` de ancho de `TRUNK-N`) |
-| Limitaciones constructivas abiertas | Retirada de cuerpos `5×4 m` por ramales `4,2 m` exige ventana de parada (`RD 1215/1997`); `OP-100` enfrenta a `OP-30-50` a `4,2 m` | Igual límite `5×4 m` en ramales `4,2 m`; además, `SUP-03/04` quedan sin fachada exterior directa | Ambas alternativas requieren verificar retícula de pilares, sectorización `RD 164/2025` y patio exterior |
+| Bloques funcionales netos en PB (43 canónicos) | 19.586,18 m² (66,96 %) | 19.586,18 m² (66,96 %) | Paridad exacta de programa PB (+`1.440,00 m²` `P2+P3` -> `21.026,18 m²` netos) |
+| Pasillos vehiculares troncales (`5,0–5,8 m`) y ramales (`4,2–4,5 m`) | 5.792,00 m² (`17` tramos) | 5.745,05 m² (`17` tramos) | No duplica pasillos internos de `ALM-PT`/`ALM-ENT` |
+| Corredores peatonales (`1,5 m`) | 167,10 m² (`6` tramos) | 262,05 m² (`4` tramos) | Separación física peatón–vehículo (`RD 486/1997`, `ISO 14122-2`) |
+| **Residuo geométrico de empaquetado (PB)** | **3.704,72 m² (12,67 %)** | **3.656,72 m² (12,50 %)** | Huecos residuales del empaquetado; **no equivale a retícula de pilares ni patio exterior de tráiler** |
+| **Superficie construida total incl. `P2+P3`** | **30.690,00 m²** | **30.690,00 m²** | `29.250,00 m²` huella PB + `1.440,00 m²` plantas altas de `SUP-08` |
+| Contacto directo almacén–playa en fachada de muelles | `ENT–IN`: `12,0 m` · `PT–OUT`: `50,0 m` | `ENT–IN`: `42,0 m` · `PT–OUT`: `50,0 m` | Cero viales troncales interpuestos entre almacenes y playas exteriores |
+| Separación `OP-70` (inducción) ↔ `OP-90` (aceite CBN) | **24,36 m** | **6,30 m** | Desacoplamiento térmico/riesgo a favor de `I` (`U` solo deja `6,30 m` tras `TRUNK-CIG-M`) |
+| Limitaciones constructivas abiertas | Retirada de cuerpos `5×4 m` por ramales `4,2 m` exige ventana de parada (`RD 1215/1997`); paso peatonal entre zona Al y Fe sobre cabeceras Este | Igual límite `5×4 m` en ramales `4,2 m`; `SUP-03/04/05-06` ya quedan en fachada Norte exterior (`y = 140..150 m`) | Ambas alternativas requieren verificar retícula de pilares, sectorización `RD 164/2025` (incl. sector `SUP-08`) y patio exterior |
 
 Catalogación explícita de todos los cruces puntuales inevitables e interfaces paralelas continuas de segregación (`RD 486/1997`):
 
 | ID | Coordenadas (m) | Flujos implicados | Tratamiento / riesgo remanente |
 | --- | --- | --- | --- |
-| `CR-I-01` | `(74,90, 67,80)` | Peatones `SUP-08 -> PED-MID-N1` vs carretillas `TRUNK-AL-C / TRUNK-MID1` | Paso semaforizado/balizado con barreras y espejo convexo |
-| `CR-I-02` | `(74,15, 88,40)` | Peatones `PED-MID-N1 <-> PED-MID-N2` vs ramal `BR-NW` (`4,2 m`) | Cruce ortogonal balizado con prioridad peatonal señalizada |
-| `CR-I-03` | `(123,00, 93,30)` | Viruta Al cerrada (`CUL-01/TAP-01 -> SUP-05-06`) vs tráfico en `TRUNK-MID2` | Contenedores cerrados por lote con franja horaria controlada |
-| `CR-I-04` | `(74,15, 106,50)` | Peatones desembocadura Norte `PED-MID-N2` vs tráfico en `TRUNK-N-W` (`5,5 m`) | Paso ortogonal balizado con barrera de retención peatonal y espejo (`RD 486/1997`) |
-| `CR-I-05` | `(188,00, 80,50)` | Maniobras cigüeñal (`OP-60-110/100/70/WIP-2B -> OP-90`) y retirada equipos `5×4 m` sobre `BR-CIG` (`4,2 m`) | Regulación de prioridad/sentido alterno (sin doble carril simultáneo para cargas anchas) y despeje en mantenimiento (`RD 1215/1997`) |
-| `CR-I-06` | `(248,50, 67,90)` | Peatones `PED-E-CIG` vs desembocadura Este de `TRUNK-SEP-FE` (`5,0 m`) | Pasillo perimetral protegido con quitamiedos y paso balizado en cabecera |
-| `CR-I-07` | `(248,50, 93,30)` | Peatones `PED-E-CIG` vs desembocadura Este de `TRUNK-N-E` (`5,4 m`) | Paso peatonal protegido en encuentro `PED-E-CIG / TRUNK-N-E` con control visual |
-| `CR-U-01` | `(6,00, 67,90)` | Muelles Oeste `IN` (Norte) y `OUT` (Sur) en la misma fachada | Separación física interior `5,0 m` (`TRUNK-DIV-W`); **riesgo remanente exterior** |
-| `CR-U-02` | `(198,50, 111,70)` | Peatones `PED-E` vs desembocadura Este de `TRUNK-SEP-FE` (`5,0 m`) | Pasillo perimetral Este protegido con paso balizado en cabecera |
-| `CR-U-03` | `(126,90, 98,00)` | Retornos `CUL-04/TAP-04 -> ALM-PT` vs acceso de muestras/mantenimiento a núcleo `SUP-03/04` | Entrada lateral por pasillo técnico segregado sin fachada exterior directa |
-| `CR-U-04` | `(140,00, 125,10)` | Reentrada acabada `OP-100 -> OP-60-110 -> WIP-CIG-3` (cunas no abrasivas) vs `OP-30-50 -> OP-60-110` y lodos `OP-90 -> SUP-05-06` en `TRUNK-N` (`5,8 m`) | Flujo regulado y segregado dentro de la pierna acero sin invadir aluminio |
-| `CR-U-05` | `(82,40, 111,70)` | Contenedores viruta Al hacia `SUP-05-06` vs salida liberada `OP-140` en `TRUNK-SEP-FE` | Contenedores sellados y franja horaria fuera de expedición `OP-140` |
-| `CR-U-06` | `(157,00, 68,60)` | Retirada/sustitución de centros `5×4 m` (`CUL-01`, `TAP-01`) sobre ramales `4,2 m` (`BR-U1..U3`, `BR-CORE`) | Ventana de parada y despeje controlado conforme al Anexo II del `RD 1215/1997` |
-| `CR-U-07` | `(129,40, 12,75)` | Peatones extremo Oeste de `PED-S` vs tráfico longitudinal `TRUNK-MID2` (`5,0 m`) | Paso peatonal balizado con barrera de retención en encuentro `PED-S / TRUNK-MID2` |
-| `CR-U-08` | `(198,50, 16,00)` | Peatones extremo Sur de `PED-E` vs desembocadura Este `TRUNK-S-E` (`5,0 m`) | Paso ortogonal protegido con bolardos en cabecera de `TRUNK-S-E` |
-| `CR-U-09` | `(198,50, 125,10)` | Peatones `PED-E` vs desembocadura Este `TRUNK-N` (`5,8 m`) | Paso balizado y protegido en encuentro `PED-E / TRUNK-N` con prioridad señalizada |
+| `CR-I-01` | `(17,00, 60,40)` | Transferencia `SUP-01-07-OP-IN -> REC-AL / ALM-ENT` vs `TRUNK-W-REC / TRUNK-W-HOR` | Regulación en esquina de recepción Al con espejos sin invadir paso directo `ALM-ENT ↔ OP-IN` |
+| `CR-I-02` | `(54,30, 64,90)` | Recepción acero/barras hacia `OP-10 / WIP-CIG-1` vs tráfico Al N–S en `TRUNK-W-INT` (`5,0 m`) | Cruce ortogonal señalizado con prioridad para barras de forja sobre `TRUNK-W-INT` |
+| `CR-I-03` | `(137,60, 80,50)` | Viruta Al cerrada (`CUL-01/TAP-01 -> SUP-05-06`) vs acero en `TRUNK-SEP-FE` (`5,0 m`) | Contenedores cerrados por lote con franja horaria controlada hacia zona Norte |
+| `CR-I-04` | `(162,85, 40,00)` | Peatones `PED-SUP-N / PED-SUP-E -> PED-N-CIG1` vs extremo Este `TRUNK-AL-C` (`5,0 m`) | Paso peatonal balizado con barrera de retención y espejo (`RD 486/1997`) |
+| `CR-I-05` | `(91,00, 93,10)` | Maniobras cigüeñal (`OP-70/OP-60-110/OP-100 -> OP-90`) y retirada equipos `5×4 m` sobre `BR-CIG` (`4,2 m`) | Regulación de prioridad/sentido alterno sobre `BR-CIG` y despeje programado en mantenimiento (`RD 1215/1997`) |
+| `CR-I-06` | `(162,85, 80,50)` | Peatones `PED-SUP-E -> PED-N-CIG1` vs desembocadura Este de `TRUNK-SEP-FE` (`5,0 m`) | Paso peatonal protegido con quitamiedos y señalización prioritaria en cabecera |
+| `CR-I-07` | `(162,85, 105,90)` | Peatones `PED-N-CIG2 -> PED-N-CIG3` vs desembocadura Este de `TRUNK-N-E` (`5,4 m`) | Paso peatonal protegido en encuentro `PED-N-CIG / TRUNK-N-E` con control visual en giro |
+| `CR-U-01` | `(6,00, 79,90)` | Muelles Oeste `OUT` (Sur) y `IN` (Norte) en la misma fachada | Separación física interior `5,0 m` (`TRUNK-DIV-W`) con contacto directo a almacenes; **riesgo remanente exterior** |
+| `CR-U-02` | `(60,40, 84,15)` | Recepción aluminio `SUP-01-07-OP-IN -> REC-AL` vs `TRUNK-MID1` (`5,0 m`) | Paso balizado sobre `TRUNK-MID1` respetando paso directo `ALM-ENT ↔ OP-IN` |
+| `CR-U-03` | `(109,90, 89,90)` | Retornos aluminio `TAP-01/CUL-04/TAP-04 -> ALM-PT` vs tráfico transversal `TRUNK-MID2 / BR-CORE` | Regulación de intersección en eje `TRUNK-MID2` manteniendo segregación Al vs Fe |
+| `CR-U-04` | `(135,00, 123,90)` | Reentrada acabada `OP-100 -> WIP-CIG-3 -> OP-120` (cunas no abrasivas) vs `OP-60-110 -> OP-70` y lodos `OP-90 -> SUP-05-06` en `TRUNK-CIG-M` | Flujo regulado y segregado dentro de la pierna acero sin invadir aluminio |
+| `CR-U-05` | `(156,75, 40,00)` | Peatones salida PB vestuarios (`PED-PROD-W / PED-SUP-W`) vs `TRUNK-S-E` (`5,0 m`) | Paso peatonal balizado con barrera de retención y espejo junto a acceso Sur de `CUL-01` (`RD 486/1997`) |
+| `CR-U-06` | `(194,25, 110,50)` | Peatones corredor `PED-E` vs desembocadura Este de `TRUNK-SEP-FE` (`5,0 m`) | Paso perimetral Este protegido con quitamiedos en cabecera de `TRUNK-SEP-FE` |
+| `CR-U-07` | `(194,25, 123,90)` | Peatones `PED-E` hacia zona Norte acero/apoyos vs desembocaduras `TRUNK-CIG-M` y `TRUNK-N` | Paso balizado y protegido con señalización de prioridad y control visual |
 
-- **Interfaces paralelas continuas de segregación (`RD 486/1997`):** además de los cruces puntuales, los bordes largos paralelos sin paso transversal —especialmente en `U` el frente Norte de `SUP-08` junto a `PED-S || TRUNK-S-E` (`48 m` continuos) y `PED-E || BR-CIG-E` (`200 m` borde Este), y en `I` `PED-SW || TRUNK-S` y `PED-E-CIG || BR-CIG-E`— requieren barandilla/defensa física continua, dejando pasos solo en cabeceras catalogadas.
+- **Interfaces paralelas continuas de segregación (`RD 486/1997`):** además de los cruces puntuales, los bordes largos paralelos sin paso transversal —en `I`, `PED-PROD-W / PED-SUP-N || SUP-08-PB / TRUNK-AL-C` y `PED-N-CIG1..3 || TRUNK-E-INT`; y en `U`, el frente de acceso de `SUP-08-PB || TRUNK-S-E` y el corredor perimetral `PED-E || BR-U4 / enlaces CIG`— requieren barandilla/defensa física continua, dejando pasos únicamente en las cabeceras catalogadas.
 
 ### Intralogística, unidades de transferencia y matriz O–D Manhattan
 
 La red de cálculo proyecta puertos en **todos los pasillos vehiculares
-adyacentes (`>= 4,2 m`)** de cada bloque (grafo multipuerto, ponderado por
-sub-bahías) para eliminar desvíos artificiales de extremo de pasillo. Al ubicarse
-cada puerto en el centroide de frente de células largas sin subdividir, algunos
-traspasos contiguos (p. ej. `G-09` o `G-10`) miden el recorrido entre centroides
-por pasillo, sesgo local que no altera la lectura macro dominada por `L-03A/B`,
-`L-04` y `Q-S-TAP-*`. Los almacenes `ALM-PT` y `ALM-ENT` se miden desde sus
-puertos perimetrales; el recorrido interior en pasillo de `4,2 m` es común a
-ambas geometrías y se cancela en `Δ(U − I)`.
+adyacentes (`>= 4,2 m`)** más **pasos directos de `2,00 m`** entre cada
+almacén y playa/interfaz contigua en fachada de muelles (`S-01`, `S-02`, `S-03`),
+eliminando desvíos artificiales de extremo de pasillo y anulando la antigua
+penalización por vial troncal interpuesto. Al ubicarse cada puerto en el
+centroide de frente de células largas sin subdividir, algunos traspasos contiguos
+(p. ej. `G-09` o `G-10`) miden el recorrido entre centroides por pasillo, sesgo
+local que no altera la lectura macro dominada por `L-01..L-06`, `C-01` y
+`Q-S-TAP-*`. Los almacenes `ALM-PT` y `ALM-ENT` conservan igual recorrido interior
+de pasillo (`4,2 m`) en ambas geometrías, que se cancela en `Δ(U − I)`.
 
 Unidades de carga y transferencia adoptadas:
 - **Bastidor de almacén (`12` piezas, `1,20 × 1,00 m`):** `25.289 viajes/año`
@@ -804,49 +849,52 @@ Unidades de carga y transferencia adoptadas:
 
 | Grupo de flujo (`Pares` / criterio) | `I` (km/año ida) | `U` (km/año ida) | `Δ (U − I)` (km) | Lectura y límites |
 | --- | ---: | ---: | ---: | --- |
-| Logística entrada (`L-01`, `L-02`, `L-03A`: `IN->OP-10`, `L-03B`: `OP-10->ALM-ENT`) | 10.952,66 | 5.984,63 | −4.968,03 | En `I`, `OP-10` queda al Este de `ALM-ENT` para no cortar la secuencia de entrada de cigüeñal (`L-03A = 182,4 m` vs `91,6 m` en `U`) |
-| Culata (`L-04`, `C-01..C-05`) | 11.009,99 | 12.386,48 | +1.376,49 | **Ventaja de `I`**: `ALM-ENT -> CUL-01` es directo (`23,86 m` vs `123,47 m` en `U`) |
-| Tapa de culata (`L-05`, `T-01..T-05`) | 5.769,10 | 4.640,55 | −1.128,55 | `U` acorta la cadena en núcleo central (`17,9–19,6 m`) |
-| Cigüeñal (`L-06`, `G-02..G-15`) | 17.071,47 | 16.623,11 | −448,36 | Paridad casi total entre flujo lineal/anillo de `I` y lazo en `U` (`−2,63 %`) |
-| Expedición y retornables (`S-01`, `S-02`; `S-03 = ND`) | 645,00 | 645,00 | 0,00 | Ambas playas quedan adyacentes por puerto perimetral (`3,7 m` y `4,9 m`) |
-| Muestreos `SUP-03` (`Q-S-TAP-CMM` + `Q-S-TAP-EXT` desde `TAP-03`; resto `ND`) | 2.907,97 | 788,41 | −2.119,56 | `Q-S-TAP-CMM` (`15.174`) y `Q-S-TAP-EXT` (`1.012`) son **cota superior sin agrupación en lote**; favorecen el núcleo central `U` |
-| Residuos (`W-01`, `W-02`, `W-03A`; `W-03B = ND`) y `COND-01/02` (`freq = 0`) | 266,32 | 286,64 | +20,32 | `I` sitúa `SUP-05-06` centrado sobre los generadores (`W-03B`: `11,38` vs `130,20 m` en `ND` sin duplicar masa) |
-| **Total cuantificado (ida / ida y vuelta `2×`)** | **48.622,51 / 97.245,02** | **41.354,82 / 82.709,64** | **−7.267,69 (−14,95 %)** | Permanecen en **`ND`**: `S-03`, `Q-S-CUL`, `Q-S-CIG-120/140`, `QT-01..05C`, `W-03B` |
+| Logística entrada (`L-01`, `L-02`, `L-03A`: `IN->OP-10`, `L-03B`: `OP-10->ALM-ENT`) | 2.104,05 | 6.484,10 | +4.380,05 | **Ventaja de `I`**: `IN -> REC-AL -> ALM-ENT` (`14,25` + `6,75 m`) e `IN -> OP-10` (`10,10 m`) quedan agrupados en fachada Oeste; en `U`, el frente compartido Oeste alarga `L-01..L-03A` (`43,65 / 36,15 / 88,30 m`) |
+| Culata (`L-04`, `C-01..C-05`) | 11.626,80 | 13.276,73 | +1.649,93 | **Ventaja de `I`**: `ALM-ENT -> CUL-01` es inmediato al Sur-Oeste (`44,33 m` en `I` frente a `148,75 m` en `U`) |
+| Tapa de culata (`L-05`, `T-01..T-05`) | 6.799,29 | 5.191,93 | −1.607,36 | **Ventaja de `U`**: `TAP-01` queda junto a `ALM-ENT` (`L-05 = 20,30 m` vs `70,85 m` en `I`) |
+| Cigüeñal (`L-06`, `G-02..G-15`) | 16.997,52 | 19.393,17 | +2.395,65 | `I` alinea descarga hacia `ALM-PT` en extremo Este (`G-15` y `G-08` más contenidos); `U` asume retorno completo al Oeste |
+| Expedición y retornables (`S-01`, `S-02`; `S-03 = ND`) | 150,00 + 150,00 | 150,00 + 150,00 | 0,00 | Ambos pares caen a paso directo **`2,00 m`** sin troncal interpuesto (`300,00 km/año` totales simétricos en `I` y `U`) |
+| Muestreos `SUP-03` (`Q-S-TAP-CMM` + `Q-S-TAP-EXT` desde `TAP-03`; resto `ND`) | 3.128,55 | 1.471,77 | −1.656,78 | `Q-S-TAP-CMM` (`15.174`) y `Q-S-TAP-EXT` (`1.012`) son **cota superior sin agrupación en lote**; favorecen el frente Norte de `U` (`90,35` vs `193,80 m`) |
+| Residuos (`W-01`, `W-02`, `W-03A`; `W-03B = ND`) y `COND-01/02` (`freq = 0`) | 341,18 | 201,38 | −139,80 | `W-03B` (`OP-90 -> SUP-05-06` en `ND` sin duplicar masa): `22,88 m` en `I` frente a `121,00 m` en `U` |
+| **Total cuantificado (ida / ida y vuelta `2×`)** | **41.297,39 / 82.594,78** | **46.319,08 / 92.638,16** | **+5.021,69 (+12,16 %)** | Permanecen en **`ND`**: `S-03` (`2,00 m`), `Q-S-CUL`, `Q-S-CIG-120/140`, `QT-01..05C`, `W-03B` |
 
 El detalle completo de los `53` pares (`L-*`, `C-*`, `T-*`, `G-*`, `S-*`,
 `COND-01/02`, `Q-S-*`, `QT-*`, `W-*`) y las posiciones candidatas de buffer
 discreto (`WIP-CUL-1`, `WIP-TAP-1`, `WIP-CIG-1`, `WIP-CIG-2A/2B`, `WIP-CIG-3`)
 reside en `encaje-espacial-iu.json#/intralogistica_y_distancias` y en el HTML a
 escala. Con los `7` recintos de cuarentena contiguos a su punto de detección
-(`QT-05A = 9,00 m / 0,10 m`, `QT-05B = 13,85 m`, `QT-05C = 5,00 m / 3,85 m`),
-la reducción agregada de `−14,95 %` en km/año cuantificados refleja el peso
-conjunto de `L-03A/B` y el muestreo individual no agrupado hacia `SUP-03`, a
-cambio de menor separación `OP-70↔OP-90` (`5,80 m` vs `22,50 m`), mayor
-recorrido de alimentación a culata (`+1.376,5 km`) y falta de fachada exterior de
-`SUP-03/04` en `U`: la elección queda abierta a simulación estocástica y parcela.
+(`QT-05A = 2,00 m / 20,00 m`, `QT-05B = 14,75 m / 14,25 m`, `QT-05C = 5,50 m /
+5,10 m`) y los almacenes en fachada directa de muelles (`S-01 = S-02 = S-03 =
+2,00 m`), la alternativa `I` resulta ahora `5.021,69 km/año` más corta en
+recorrido cuantificado (`+12,16 %` en `U`), manteniendo mayor separación
+`OP-70↔OP-90` (`24,36 m` vs `6,30 m`), mientras `U` acorta tapas (`L-05`),
+muestreos (`Q-S-TAP-*`) y residuos agregados e integra fachada Norte para
+`SUP-03/04/05-06`: la elección queda abierta a simulación estocástica y parcela.
 
 ### Consecuencias sobre emplazamiento, sensibilidad en altura y transporte aéreo
 
 Ninguna de las cuatro candidaturas de
 [definición del emplazamiento](definicion-emplazamiento.md) admite en una sola
-planta la huella bruta común de **`28.000,00 m²`**:
+planta la huella bruta común de **`29.250,00 m²` en PB (`30.690,00 m²`
+construidos totales con `P2+P3` de `SUP-08`)**:
 
 | Candidatura | Parcela (m²) | Techo ocupación PB (m²) | Edificabilidad total (m²) | Altura máx. | Consecuencia verificada |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `ESP-CYL-04` · Valcorba `2.6.B12` | 38.719 | 17.423,55 | 17.456,81 | 10 m | Excede tanto techo PB como edificabilidad total **incluso con solo `19.202,18 m²` netos antes de pasillos**, más límite de `10 m`; inviable sin revisión sustancial |
-| `ESP-CYL-01` · Magaz `M2-08..M2-12` | 27.662 | 21.023,12 | 21.023,12 | 15 m | Excede su techo PB y edificabilidad máxima **incluso bajando almacenes a `5N/3N` (`~24.496,66 m²`)**; inviable en una sola parcela sin replanteo/parcela adicional |
-| `ESP-ARA-01` · PLATEA `LI-1.7` | 35.200,36 | 24.640,25 | 35.200,36 | — | Excede ocupación PB de una nave `28.000 m²`, pero **mantiene holgura en edificabilidad total** (`35.200 > 28.000`); estudiar mayor altura/entreplantas |
-| `ESP-ARA-03` · PLAZA `ALI-30` | 33.773,00 | 25.329,75 | 40.529,00 | — | Excede ocupación PB, pero **mantiene holgura en edificabilidad total** (`40.529 > 28.000`); viable en edificabilidad si se compacta la huella |
+| `ESP-CYL-04` · Valcorba `2.6.B12` | 38.719 | 17.423,55 | 17.456,81 | 10 m | Excede tanto techo PB (déficit `11.826,45 m²`) como edificabilidad total (déficit `13.233,19 m²`) **incluso frente a `19.586,18 m²` netos PB / `21.026,18 m²` construidos**, más límite de `10 m`; inviable sin revisión sustancial |
+| `ESP-CYL-01` · Magaz `M2-08..M2-12` | 27.662 | 21.023,12 | 21.023,12 | 15 m | Excede su techo PB (déficit `8.226,88 m²`) y edificabilidad máxima (déficit `9.666,88 m²`) **incluso bajando almacenes a `5N/3N` (`~25.746,66 m²` PB / `~27.186,66 m²` construidos)**; inviable en una sola parcela sin replanteo/parcela adicional |
+| `ESP-ARA-01` · PLATEA `LI-1.7` | 35.200,36 | 24.640,25 | 35.200,36 | — | Supera su techo de ocupación PB (déficit `4.609,75 m²` frente a `29.250 m²`), pero **mantiene `+4.510,36 m²` de margen en edificabilidad total** (`35.200,36 > 30.690,00`); estudiar mayor altura/entreplantas |
+| `ESP-ARA-03` · PLAZA `ALI-30` | 33.773,00 | 25.329,75 | 40.529,00 | — | Supera su techo PB (déficit `3.920,25 m²` frente a `29.250 m²`), pero **mantiene `+9.839,00 m²` de margen en edificabilidad total** (`40.529,00 > 30.690,00`); viable en edificabilidad si se compacta la huella |
 
 Sensibilidad exacta de huella en planta al elevar niveles de estantería
-(`disponer` con pasillo `4,2 m` y `1.607` / `1.251` bastidores):
+(`disponer` con pasillo `4,2 m` y `1.607` / `1.251` bastidores, conservando
+`1.440,00 m²` de `P2+P3` en `SUP-08`):
 
-| Caso | Niveles `ALM-PT` / `ALM-ENT` | `ALM-PT` (m²) | `ALM-ENT` (m²) | Suma almacenes (m²) | Ahorro suelo vs `3N/2N` (m²) | Nave aprox. 1 planta (m²) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Base vigente | `3N / 2N` | 7.023,96 | 2.999,22 | 10.023,18 | 0,00 | 28.000,00 |
-| Sensibilidad `S1` | `4N / 2N` | 5.369,34 (`82,1×65,4`) | 2.999,22 | 8.368,56 | 1.654,62 | 26.345,38 |
-| Sensibilidad `S2` | `4N / 3N` | 5.369,34 | 2.085,72 (`54,6×38,2`) | 7.455,06 | 2.568,12 | 25.431,88 |
-| Sensibilidad `S3` | `5N / 3N` | 4.434,12 (`67,8×65,4`) | 2.085,72 | 6.519,84 | 3.503,34 | 24.496,66 |
+| Caso | Niveles `ALM-PT` / `ALM-ENT` | `ALM-PT` (m²) | `ALM-ENT` (m²) | Suma almacenes (m²) | Ahorro suelo vs `3N/2N` (m²) | Nave aprox. PB (m²) | Total construido con `P2+P3` (m²) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base vigente | `3N / 2N` | 7.023,96 | 2.999,22 | 10.023,18 | 0,00 | 29.250,00 | 30.690,00 |
+| Sensibilidad `S1` | `4N / 2N` | 5.369,34 (`82,1×65,4`) | 2.999,22 | 8.368,56 | 1.654,62 | 27.595,38 | 29.035,38 |
+| Sensibilidad `S2` | `4N / 3N` | 5.369,34 | 2.085,72 (`54,6×38,2`) | 7.455,06 | 2.568,12 | 26.681,88 | 28.121,88 |
+| Sensibilidad `S3` | `5N / 3N` | 4.434,12 (`67,8×65,4`) | 2.085,72 | 6.519,84 | 3.503,34 | 25.746,66 | 27.186,66 |
 
 Subir de `3N/2N` a `4N–5N/3N` exige comprobar en detalle las holguras verticales
 `Y3` (`100 mm` a `6 m` / `125 mm` a `9 m`, `UNE-EN 15620:2022`), cálculo estructural de segundo orden (`φ_uls >= 1/500`, `Qph`, impacto `2,5/1,25 kN` y deformación de losa, `UNE-EN 15512:2021+A1:2024`), inspección `PRSES`/experta `<= 12 meses` (`UNE-EN 15635:2010`), `Ast` de carretilla retráctil/transelevador, gálibo bajo cercha y protección PCI/RSCIEI (`RD 164/2025`).
@@ -854,7 +902,8 @@ Subir de `3N/2N` a `4N–5N/3N` exige comprobar en detalle las holguras vertical
 **Nota cualitativa sobre transporte aéreo y entreplantas:** elevar únicamente
 buffers WIP aporta como máximo **`<= 232 m²`** de ahorro directo en planta baja;
 una reducción significativa de huella exige combinar estanterías más altas con
-entreplantas técnicas (`SUP-03/04/08`) o transporte aéreo por monorraíl/pórtico.
+entreplantas técnicas (`SUP-03/04`, además de las plantas `P2+P3` de `SUP-08` ya
+contabilizadas) o transporte aéreo por monorraíl/pórtico.
 La [referencia visual ilustrativa](https://www.youtube.com/watch?v=ZkQfKeqALyE)
 muestra el concepto industrial de flujo elevado, con carácter **estrictamente
 visual y no normativo**. Cualquier solución aérea o en entreplanta queda
@@ -869,8 +918,12 @@ hasta `2,5 m` y vertical sobre máquinas/tráfico, `<= 0,2 m/s` sobre puestos),
 
 | Norma / fuente | Origen verificado | Cláusulas y límites clave aplicados al encaje |
 | --- | --- | --- |
-| `RD 164/2025` (`BOE-A-2025-7190`) | BOE (en vigor `10/05/2025`, deroga `RD 2267/2004`) | Nuevo RSCIEI; sectorización y rociadores para `28.000 m²`, `OP-70` (polímero), `OP-90` (aceite CBN) y `SUP-05-06` pendientes de carga de fuego real |
+| `RD 164/2025` (`BOE-A-2025-7190`) | BOE (en vigor `10/05/2025`, deroga `RD 2267/2004`; art. 4) | Nuevo RSCIEI; exige cumplimiento de CTE DB-SI y **sector independiente del industrial cuando una actividad administrativa subsidiaria supere `250 m²`** (`SUP-08` suma `2.400 m²` en `3` plantas). Sectorización y rociadores de la nave de `29.250 m²` PB (`OP-70`, `OP-90`, `SUP-05-06`) pendientes de carga de fuego real |
 | `RD 486/1997` (`BOE-A-1997-8669`) | BOE Anexo I.5 | Puertas exteriores `>= 0,80 m`, pasillos `>= 1,00 m` y separación física segura vehículos–peatones (`1,5 / 4,2 / 5,0 m` verificables por evaluación de riesgos) |
+| `RD 486/1997` + FAQ INSST (`SOCIAL-486-1997`) | BOE Anexos V.A.2 y VI; FAQ INSST Guía Técnica (3.ª ed., marzo 2015) | **Local de primeros auxilios obligatorio con `> 50` trabajadores** próximo a puestos, acceso camilla y botiquín/fuente potable (`20 m²` en PB de `SUP-08`). El FAQ INSST aporta recomendación no prescriptiva de `1` retrete/`15` mujeres, `1` retrete + `1` urinario/`25` hombres y `1` ducha/`10` operarios simultáneos (sin ratios legales de comedor ni cotejo literal PVD `RD 488/1997` / URL directa de descarga) |
+| `CTE DB-SI` (`SI 1`) | Ministerio ([DB-SI 04/03/2025](https://www.codigotecnico.org/pdf/Documentos/SI/DBSI.pdf) y [Comentarios](https://www.codigotecnico.org/pdf/Documentos/SI/DccSI.pdf)) | Tabla 1.1 sectorización administrativa subsidiaria (`500 m²` general; `250 m²` en almacenamiento/industrial art. 4 `RD 164/2025`). Tabla 2.1 cocinas: riesgo especial bajo `20 < P <= 30 kW`, medio `30 < P <= 50 kW`, alto `P > 50 kW`; por ello se acota el office PB a `P <= 20 kW` en aparatos de cocción susceptibles de ignición (`calientaplatos/frigoríficos/lavavajillas` excluidos en comentarios, sin presumir exención universal literaria) |
+| `CTE DB-SI` (`SI 3`) | Ministerio ([DB-SI 04/03/2025](https://www.codigotecnico.org/pdf/Documentos/SI/DBSI.pdf)) | Tabla 2.1 ocupación (`10 m²/p` oficinas y servicio bar/cafetería; `2 m²/p` vestíbulos/público adm.; `40 m²/p` archivos/almacén; nula aseos), recorridos (`25 m` general; excepciones `35/50 m` Tabla 3.1) y Tabla 5.1 (escalera no protegida descendente adm. hasta `h <= 14 m`, protegida hasta `28 m`). Pendiente densidad específica de público sentado en comedor y dimensionado íntegro `SI 3-4` (`2` escaleras previstas por seguridad) |
+| `CTE DB-SUA` (`SUA 1` y `SUA 9`) | Ministerio ([DB-SUA 14/06/2022](https://www.codigotecnico.org/pdf/Documentos/SUA/DBSUA.pdf) y [Comentarios](https://www.codigotecnico.org/pdf/Documentos/SUA/DcmSUA.pdf)) | `SUA 1 §4.2.1–4.2.2` huella `>= 28 cm`, contrahuella `13–18,5 cm` (`<= 17,5 cm` uso público/sin ascensor), `54 <= 2C+H <= 70 cm`, anchura `>= 1,00 m` comunicando zona accesible. `SUA 9 §1.2.6` `>= 1` aseo accesible/`10` inodoros y en vestuario `1` cabina + `1` aseo + `1` ducha accesibles/`10` uds, giro `Ø 1,50 m` y paso libre `>= 1,20 m` en baterías. Pendientes cotas finales de cabina `UNE-EN 81-70` y barandillas |
 | `RD 487/1997` + Guía INSST 2024 | BOE + INSST (Tabla 2) | Tabla 2 orientativa: `15, 20 o 25 kg` según sexo y edad en condiciones ideales; exige manipulación mecánica para cigüeñales (`27,7–30,4 kg > 25 kg`), bandejas de 4 (`57–122 kg`), bastidores y cestas de 36 (`~1.095 kg`), y respalda prever ayuda mecánica como hipótesis preventiva para culatas (`14,2–15,6 kg`, entorno de `15 kg`) |
 | `RD 681/2003` + `BASEQUIM 031` | BOE + INSST | Encerramiento, extracción localizada y filtración en origen; clasificación ATEX condicional para finos Al, neblinas aceite CBN y virutas/lodos en `SUP-05-06` |
 | `RD 1215/1997` (`BOE-A-1997-17824`) | BOE arts. 2–3 y Anexo II | Mantenimiento en parada y control de energías (`5×4 m` sobre `4,2 m`); restringe cargas suspendidas sobre puestos sin protección |
@@ -926,20 +979,23 @@ y blanco, sigue sin verificar.
 entrada de culata, tapa y cigüeñal (`42CrMo4 +QT`), y exclusión del montaje del
 motor. Las tres familias disponen de ruta desarrollada, recuento de puestos
 reproducible (`124` puestos base condicionados + reserva condicional `OP-95`),
-programa espacial neto completo (`19.202,18 m²`) e implantaciones paramétricas
-comparables `I` (`250×112 m`) y `U` (`200×140 m`) en `encaje-espacial-iu.json`.
-Sus documentos dueños están enlazados en las [rutas](rutas-fabricacion.md#base-del-caso).
+programa espacial neto completo (`19.586,18 m²` en PB / `21.026,18 m²`
+construidos con `P2+P3` de `SUP-08`) e implantaciones paramétricas comparables
+`I` (`234,0×125,0 m`) y `U` (`195,0×150,0 m`) en `encaje-espacial-iu.json`. Sus
+documentos dueños están enlazados en las [rutas](rutas-fabricacion.md#base-del-caso).
 **Propuesta de layout:** tres flujos separados por familia (con segregación de
 aluminio y acero `5,0 m`), contraste en igualdad de área bruta `I` frente a `U`
-sin atribución previa de ganador, apoyos comunes condicionados y frentes
-logístico, público y de servicio diferenciados.
+(`29.250,00 m²` PB / `30.690,00 m²` construidos) con almacenes adosados a
+fachada de muelles y paso directo `2,00 m` sin atribución previa de ganador,
+bloque social `SUP-08` de tres plantas sobre hipótesis de aforo de tres capas y
+frentes logístico, público y de servicio diferenciados.
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
-| Simulación estocástica `I` vs `U` | Integrar matriz O–D multipuerto, flota, interferencias en cruces `CR-I/U`, leyes de fallo y relevos sobre las `28.000 m²` | Selección entre `I` y `U`, tamaño definitivo de buffers WIP discretos y nº real de medios de manutención |
+| Simulación estocástica `I` vs `U` | Integrar matriz O–D multipuerto (con pasos directos `2,00 m`), flota, interferencias en cruces `CR-I/U`, leyes de fallo y relevos sobre `29.250 m²` PB | Selección entre `I` y `U`, tamaño definitivo de buffers WIP discretos y nº real de medios de manutención |
 | Central de fluidos, `SUP-03`, `CUL-03` e `ISO 16232:2018` | Selección de central; dotación CMM, lotes de auditoría abiertos y consulta íntegra de `ISO 16232:2018` (vista previa `<= 10 %` blanco y `VDA 19.1` ya contrastados); oferta OEM de `CUL-03` (`566,9 mm`) | Superficie/entorno de `SUP-03` y módulo real de `CUL-03`; se conservan la separación Al/Fe, lavados y recepciones |
-| Emplazamiento, altura de estanterías y PCI/RSCIEI | Comprobar techos PB en PLATEA/PLAZA y descartar/replantear Valcorba y Magaz; estudiar `4N–5N/3N` (`UNE-EN 15620/15512/15635`) y sectorización `RD 164/2025` | Altura libre bajo cercha, niveles `ALM-PT`/`ALM-ENT`, retícula de pilares, muelles (`UNE-EN 1398`) y posible entreplanta técnica |
-| Soleamiento y condiciones del lugar | Orientación de huecos, protección solar y relación de tomas de aire con focos contaminantes y vientos | Fachadas, recintos sensibles y frente de servicio; sigue abierto el norte geográfico del esquema |
+| Emplazamiento, altura de estanterías y PCI/RSCIEI | Comprobar techos PB (`29.250 m²`) frente a edificabilidad total (`30.690 m²`) en PLATEA/PLAZA y descartar/replantear Valcorba y Magaz; estudiar `4N–5N/3N` (`UNE-EN 15620/15512/15635`) y sectorización `RD 164/2025` (incl. sector `SUP-08 > 250 m²`) | Altura libre bajo cercha, niveles `ALM-PT`/`ALM-ENT`, retícula de pilares, muelles (`UNE-EN 1398`) y posible entreplanta técnica |
+| Detalle arquitectónico `SUP-08` y nómina oficial | Tabiquería interior P2/P3, justificación literal `SI 3-4` y cabina `UNE-EN 81-70`, especificación eléctrica de cocina (`P <= 20 kW`), soleamiento y cierre de nómina en [dimensionado de plantilla](dimensionado-plantilla.md) | Distribución interior fina de oficinas y vestuarios y número nominal final de plantilla sin alterar la base `null` vigente hasta validar tareas manuales |
 
 Los pendientes propios de cada operación y de calidad se detallan en las
 rutas. Siguen pendientes la comprobación dinámica de capacidad industrial, la
@@ -949,7 +1005,7 @@ elección definitiva de parcela y la valoración de costes.
 
 Las referencias de envolvente están en `data/distribucion-planta/fuentes/fuentes.json`
 y `data/distribucion-planta/fuentes/envolvente-nave-fuentes.json`. El marco
-normativo verificado (`6` documentos BOE/INSST, `8` normas UNE/EN/ISO y la
+normativo verificado (`10` documentos BOE/CTE/INSST, `8` normas UNE/EN/ISO y la
 ficha/vista previa de `ISO 16232:2018` + `VDA 19.1`, pendiente de texto íntegro)
 reside en `data/distribucion-planta/fuentes/normativa-implantacion-iu.json`. El modelo
 paramétrico completo y el plano interactivo a escala residen en

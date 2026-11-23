@@ -30,7 +30,10 @@ def test_programa_tres_familias_y_recuento_sin_duplicaciones():
     assert prog["superficie_produccion_base_m2"] == 5858.75
     assert prog["superficie_produccion_con_op95_m2"] == 5901.00
     assert prog["superficie_almacenes_m2"] == 10023.18
-    assert prog["superficie_funcional_neta_total_m2"] == 19202.18
+    assert prog["superficie_apoyos_m2"] == 2100.0
+    assert prog["superficie_plantas_elevadas_sup08_m2"] == 1440.0
+    assert prog["superficie_funcional_neta_total_m2"] == 19586.18
+    assert prog["superficie_funcional_construida_total_m2"] == 21026.18
     assert prog["lotes_preparacion_conservados"] == {"culata": 20, "ciguenal": [200, 1000], "tapa": 1000}
 
     wip_ids = {w["id"] for w in prog["buffers_wip"]}
@@ -60,7 +63,21 @@ def test_programa_tres_familias_y_recuento_sin_duplicaciones():
     assert "iso 16232:2018" in sup03_l and "10 %" in sup03_l and "vda 19.1" in sup03_l
     assert "hipótesis preventiva" in sup03_l
     assert "sin seleccionar" in apoyos["SUP-05-06"]["nota"].lower()
-    assert "52–61" in apoyos["SUP-08"]["nota"]
+    sup08 = apoyos["SUP-08"]
+    assert sup08["superficie_m2"] == 960.0
+    assert sup08["superficie_plantas_elevadas_m2"] == 1440.0
+    assert sup08["superficie_construida_total_m2"] == 2400.0
+    assert "sala_recursos_humanos_rrhh" in sup08["desglose_plantas"]["P2_oficina_ingenieros_y_rrhh"]["usos_y_m2"]
+    assert (
+        "ade"
+        in sup08["desglose_plantas"]["P3_direccion_ingenieros_senior_economia_ade_finanzas"][
+            "resolucion_sigla_adi"
+        ].lower()
+    )
+    cap = sup08["base_aforo_y_plantilla_diseno"]
+    assert cap["capa_1_produccion_directa_simulada_por_turno"]["hipotesis_base_diseno_puestos"] == 96
+    assert cap["capa_2_indirectos_taller_por_turno_hipotesis"]["puestos_por_turno"] == 12
+    assert cap["capa_3_oficinas_recepcion_p2_p3_jornada_diurna"]["puestos_fijos_y_uso"] == 42
 
 
 def test_geometria_igualdad_area_conectividad_y_reglas_planta_iu():
@@ -69,37 +86,47 @@ def test_geometria_igualdad_area_conectividad_y_reglas_planta_iu():
     lay_I = res["layouts"]["I"]
     lay_U = res["layouts"]["U"]
 
-    assert lay_I["superficie_bruta_m2"] == lay_U["superficie_bruta_m2"] == 28000.0
+    assert lay_I["superficie_bruta_m2"] == lay_U["superficie_bruta_m2"] == 29250.0
+    assert lay_I["superficie_construida_total_m2"] == lay_U["superficie_construida_total_m2"] == 30690.0
     res_I = validate_layout(lay_I, prog)
     res_U = validate_layout(lay_U, prog)
-    assert res_I["bloques_funcionales_m2"] == res_U["bloques_funcionales_m2"] == 19202.18
+    assert res_I["bloques_funcionales_m2"] == res_U["bloques_funcionales_m2"] == 19586.18
     assert res_I["pasillos_vehiculares_conexos"] is True
     assert res_U["pasillos_vehiculares_conexos"] is True
     assert res_I["pasillos_maquina_sin_fondo_saco"] is True
     assert res_U["pasillos_maquina_sin_fondo_saco"] is True
-    assert res_I["separacion_op70_op90_m"] == 22.5
-    assert res_U["separacion_op70_op90_m"] == 5.8
-    assert res_I["pct_residuo_geometrico"] == 9.3
-    assert res_U["pct_residuo_geometrico"] == 10.16
-    assert res_I["bloques_solo_peatonal"] == res_U["bloques_solo_peatonal"] == ["SUP-08"]
+    assert res_I["separacion_op70_op90_m"] == 24.36
+    assert res_U["separacion_op70_op90_m"] == 6.3
+    assert res_I["pct_residuo_geometrico"] == 12.67
+    assert res_U["pct_residuo_geometrico"] == 12.5
+    assert res_I["bloques_solo_peatonal"] == res_U["bloques_solo_peatonal"] == [
+        "SUP-08-PB",
+        "SUP-08-COM",
+        "SUP-08-OFF",
+    ]
+    assert res_I["almacenes_en_fachada_muelles"]["contacto_ent_in_m"] == 12.0
+    assert res_U["almacenes_en_fachada_muelles"]["contacto_ent_in_m"] == 42.0
+    assert res_I["almacenes_en_fachada_muelles"]["contacto_pt_out_m"] == 50.0
+    assert res_U["almacenes_en_fachada_muelles"]["contacto_pt_out_m"] == 50.0
 
-    # Grafo de ejes: ningún ramal BR-* puede terminar en hoja de grado 1
+    # Grafo de ejes: ningún ramal BR-* puede terminar en hoja de grado 1 y 3 puertas directas de 2,0 m
     for lid in ("I", "U"):
         surf = res["layouts"][lid]["resumen_superficies"]
         assert surf["ramales_maquina_sin_hojas_en_grafo_ejes"] is True
+        assert len(surf["puertas_transferencia_directa_almacen_playa"]) == 3
         assert not any(
             aid.startswith("BR-")
             for leaf in surf["nodos_hoja_grafo_ejes"]
             for aid in leaf["aisles"]
         )
 
-    # Paridad exacta de 43 bloques canónicos y 47 rectángulos funcionales en I y U
+    # Paridad exacta de 43 bloques canónicos (50 rectángulos en I, 49 en U con desglose PB SUP-08 y CUL-01)
     rects_I = [e for e in lay_I["elementos"] if e["categoria"] != "aisle"]
     rects_U = [e for e in lay_U["elementos"] if e["categoria"] != "aisle"]
     blocks_I = {e["canonical_id"] for e in rects_I}
     blocks_U = {e["canonical_id"] for e in rects_U}
     assert len(blocks_I) == len(blocks_U) == 43
-    assert len(rects_I) == len(rects_U) == 47
+    assert len(rects_I) == 50 and len(rects_U) == 49
 
     # OP-100 estrictamente aguas abajo de OP-90 en ambas alternativas
     by_rect_I = {e["id"]: e for e in rects_I}
@@ -121,15 +148,12 @@ def test_segregacion_aluminio_acero_e_insuficiencia_12000():
         fe = [e for e in items if e["corriente"] == "acero"]
         assert al and fe
         if lid == "I":
-            assert max(e["x_m"] + e["ancho_m"] for e in al) <= 120.5 + 1e-6
-            assert min(e["x_m"] for e in fe) >= 125.5 - 1e-6
+            assert max(e["y_m"] + e["alto_m"] for e in al) <= 78.0 + 1e-6
+            assert min(e["y_m"] for e in fe) >= 83.0 - 1e-6
         else:
-            for e in al:
-                assert (e["x_m"] + e["ancho_m"] <= 12.0 + 1e-6) or (
-                    e["y_m"] + e["alto_m"] <= 109.2 + 1e-6
-                )
+            assert max(e["y_m"] + e["alto_m"] for e in al) <= 108.0 + 1e-6
             for e in fe:
-                assert e["x_m"] >= 62.2 - 1e-6 and e["y_m"] >= 114.2 - 1e-6
+                assert e["x_m"] >= 62.9 - 1e-6 and e["y_m"] >= 113.0 - 1e-6
 
 
 def test_flujos_rectificados_multipuerto_nd_y_sensibilidad():
@@ -143,17 +167,20 @@ def test_flujos_rectificados_multipuerto_nd_y_sensibilidad():
     assert _r2(Decimal("746.055")) == 746.06
     assert _r2(float("82.275")) == 82.28
 
-    # Precedencias corregidas y ausencia de G-01
+    # Precedencias corregidas, pasos directos 2,00 m y ausencia de G-01
     assert "G-01" not in pares
     assert {"L-03A", "L-03B", "L-06", "G-06A", "G-06B", "G-07", "G-08"} <= set(pares)
     assert pares["L-03A"]["origen"] == "SUP-01-07-OP-IN" and pares["L-03A"]["destino"] == "OP-10"
     assert pares["L-03B"]["origen"] == "OP-10" and pares["L-03B"]["destino"] == "ALM-ENT"
     assert pares["L-06"]["origen"] == "ALM-ENT" and pares["L-06"]["destino"] == "WIP-CIG-1"
+    assert pares["S-01"]["distancia_I_m"] == pares["S-01"]["distancia_U_m"] == 2.0
+    assert pares["S-02"]["distancia_I_m"] == pares["S-02"]["distancia_U_m"] == 2.0
+    assert pares["S-03"]["distancia_I_m"] == pares["S-03"]["distancia_U_m"] == 2.0
     assert pares["G-06A"]["viajes_anuales"] == 75866
     assert pares["G-06B"]["viajes_anuales"] == 8430
     assert pares["G-07"]["viajes_anuales"] == 8430
     assert pares["G-08"]["viajes_anuales"] == 8430
-    assert pares["G-08"]["km_anuales_ida_I"] == 735.94
+    assert pares["G-08"]["km_anuales_ida_I"] == 767.13
 
     # Proximidad estricta de cuarentenas junto a su punto de detección
     for qpid in ("QT-01", "QT-02", "QT-03", "QT-04", "QT-05A", "QT-05B", "QT-05C"):
@@ -174,10 +201,10 @@ def test_flujos_rectificados_multipuerto_nd_y_sensibilidad():
         assert r["km_anuales_ida_U"] == exp_u
     sum_i = float(sum(Decimal(f"{r['km_anuales_ida_I']:.2f}") for r in q_rows))
     sum_u = float(sum(Decimal(f"{r['km_anuales_ida_U']:.2f}") for r in q_rows))
-    assert res_od["I_km_anuales_ida"] == sum_i == 48622.51
-    assert res_od["U_km_anuales_ida"] == sum_u == 41354.82
-    assert res_od["delta_U_menos_I_km_ida"] == -7267.69
-    assert res_od["diferencia_porcentual_U_vs_I"] == -14.95
+    assert res_od["I_km_anuales_ida"] == sum_i == 41297.39
+    assert res_od["U_km_anuales_ida"] == sum_u == 46319.08
+    assert res_od["delta_U_menos_I_km_ida"] == 5021.69
+    assert res_od["diferencia_porcentual_U_vs_I"] == 12.16
 
     # Calidad, condicionales, residuos y ND preservados
     assert pares["Q-S-TAP-CMM"]["viajes_anuales"] == 15174
@@ -192,27 +219,31 @@ def test_flujos_rectificados_multipuerto_nd_y_sensibilidad():
 
     sens = res["envolvente_y_emplazamiento"]["sensibilidad_altura_almacenes"]
     assert sens[0]["suma_almacenes_m2"] == 10023.18
+    assert sens[0]["nave_estimada_en_una_planta_m2"] == 29250.0
+    assert sens[0]["edificabilidad_estimada_con_p2_p3_m2"] == 30690.0
     assert sens[-1]["niveles_pt"] == 5 and sens[-1]["niveles_ent"] == 3
     assert sens[-1]["suma_almacenes_m2"] == 6519.84
 
     # Cruces puntuales e interfaces paralelas
     cruces = res["cruces_inevitables"]
-    assert len(cruces["cruces_I"]) == 7 and len(cruces["cruces_U"]) == 9
+    assert len(cruces["cruces_I"]) == 7 and len(cruces["cruces_U"]) == 7
     assert len(cruces["interfaces_paralelas_segregacion"]) >= 4
     cr_i = {c["id"]: c for c in cruces["cruces_I"]}
     cr_u = {c["id"]: c for c in cruces["cruces_U"]}
-    assert cr_i["CR-I-04"]["ubicacion_m"] == [74.15, 106.5]
+    assert cr_i["CR-I-04"]["ubicacion_m"] == [162.85, 40.0]
     assert not any("WIP-CIG-2B" in f for f in cr_u["CR-U-04"]["flujos"])
     for cr in cruces["cruces_I"]:
-        assert 0.0 <= cr["ubicacion_m"][0] <= 250.0 and 0.0 <= cr["ubicacion_m"][1] <= 112.0
+        assert 0.0 <= cr["ubicacion_m"][0] <= 234.0 and 0.0 <= cr["ubicacion_m"][1] <= 125.0
     for cr in cruces["cruces_U"]:
-        assert 0.0 <= cr["ubicacion_m"][0] <= 200.0 and 0.0 <= cr["ubicacion_m"][1] <= 140.0
+        assert 0.0 <= cr["ubicacion_m"][0] <= 195.0 and 0.0 <= cr["ubicacion_m"][1] <= 150.0
 
 
 def test_registro_normativo_salidas_y_html_presentes():
     norm = ad.load("data/distribucion-planta/fuentes/normativa-implantacion-iu.json")
-    assert len(norm["fuentes_boe_insst_verificadas"]) == 6
+    assert len(norm["fuentes_boe_insst_verificadas"]) == 10
     assert len(norm["fuentes_une_verificadas"]) == 8
+    boe_ids = {x["id"] for x in norm["fuentes_boe_insst_verificadas"]}
+    assert {"SOCIAL-486-1997", "CTE-DB-SI-1-2025", "CTE-DB-SI-3-2025", "CTE-DB-SUA-2022"} <= boe_ids
 
     mmc = next(x for x in norm["fuentes_boe_insst_verificadas"] if x["id"] == "MMC-487-1997")
     assert "15, 20 o 25 kg" in mmc["hallazgo_verificado"]
@@ -232,8 +263,10 @@ def test_registro_normativo_salidas_y_html_presentes():
     saved = ad.load(DEFAULT_OUT_JSON)
     assert saved["estado"] == "programa_espacial_iu_preliminar_verificado_en_geometria_y_grafo"
     assert saved["programa_espacial"]["total_unidades_base"] == 124
+    assert saved["programa_espacial"]["superficie_funcional_neta_total_m2"] == 19586.18
     html = DEFAULT_OUT_HTML.read_text(encoding="utf-8")
     assert "Alternativa I" in html and "Alternativa U" in html
+    assert "SUP-08" in html and "2.400,00" in html
     assert "124 + 1" in html and ("5.901,00" in html or "5,901.00" in html)
     assert "None m" not in html
     assert "35,200.36" in html
@@ -241,5 +274,5 @@ def test_registro_normativo_salidas_y_html_presentes():
     assert "cota superior" in html.lower()
     assert "ZkQfKeqALyE" in html
     assert "ISO 16232:2018" in html
-    assert "CR-I-07" in html and "CR-U-09" in html
+    assert "CR-I-07" in html and "CR-U-07" in html
     assert html.count("<svg") >= 2

@@ -367,10 +367,11 @@ def build_spatial_program(canonical: dict) -> dict:
             "superficie_m2": 504.0,
             "estado_evidencia": "hipotesis_de_diseno",
             "nota": (
-                "Reserva de estudio (pendiente dimensionado de pico de llegadas y nº de muelles; "
-                "UNE-EN 1398:2010 <= 12,5 %, ancho >= vía + 0,70 m, mín 1,25 m). Absorbe ~323 "
-                "bastidores/día de preformas y, si coincide el calendario con vacíos retornables (~301/día), "
-                "hasta ~624 movimientos/día combinados."
+                "Adosada directamente a la fachada de muelles y contigua a ALM-ENT y REC-AL sin vial troncal "
+                "interpuesto (paso directo almacen-playa). Reserva de estudio (pendiente pico de llegadas y n.o "
+                "de muelles; UNE-EN 1398:2010 <= 12,5 %, ancho >= via + 0,70 m, min 1,25 m). Absorbe ~323 "
+                "bastidores/dia de preformas y, si coincide el calendario con vacios retornables (~301/dia), "
+                "hasta ~624 movimientos/dia combinados."
             ),
         },
         {
@@ -380,9 +381,10 @@ def build_spatial_program(canonical: dict) -> dict:
             "superficie_m2": 600.0,
             "estado_evidencia": "hipotesis_de_diseno",
             "nota": (
-                "Reserva de estudio para expedición de producto terminado (~301 bastidores PT/día entre las 3 "
-                "familias en 249 días de entrega; sin devolución de vacíos en esta playa, que entran por "
-                "SUP-01-07-OP-IN). Pendiente dimensionado por pico de expedición y puertas (UNE-EN 1398:2010)."
+                "Adosada directamente a la fachada de muelles y contigua al frente largo de ALM-PT e IF-MONTAJE "
+                "sin troncal interpuesto (~301 bastidores PT/dia entre las 3 familias en 249 dias de entrega; sin "
+                "devolucion de vacios en esta playa). Pendiente dimensionado por pico de expedicion y puertas "
+                "(UNE-EN 1398:2010)."
             ),
         },
         {
@@ -445,13 +447,95 @@ def build_spatial_program(canonical: dict) -> dict:
         },
         {
             "id": "SUP-08",
-            "nombre": "Bloque social y oficinas (vestuarios, aseos, comedor, primeros auxilios y visitas)",
-            "superficie_m2": 576.0,
+            "nombre": "Bloque social, comedor/office y oficinas de 3 plantas (PB 960 m² + P2/P3 1.440 m² = 2.400 m²)",
+            "superficie_m2": 960.0,
+            "superficie_plantas_elevadas_m2": 1440.0,
+            "superficie_construida_total_m2": 2400.0,
+            "estancias_pb_m2": {"cuerpo_principal_36x20": 720.0, "comedor_18x10": 180.0, "cocina_office_10x6": 60.0},
+            "desglose_plantas": {
+                "PB": {
+                    "huella_m2": 960.0,
+                    "geometria_m": "36,0x20,0 m cuerpo principal + saliente Sur 18,0x10,0 m (comedor) y 10,0x6,0 m (cocina/office)",
+                    "usos_y_m2": {
+                        "vestuarios_hombres_mujeres": 230.0,
+                        "duchas_hombres_mujeres_incluso_pmr": 80.0,
+                        "aseos_hombres_mujeres_visitas_incluso_pmr": 80.0,
+                        "botiquin_primeros_auxilios_rd486": 20.0,
+                        "recepcion_y_espera_visitas": 60.0,
+                        "nucleo_vertical_2_escaleras_ascensor": 50.0,
+                        "pasillo_distribuidor_e_instalaciones": 200.0,
+                        "comedor_84_plazas": 180.0,
+                        "cocina_office_servicio_y0": 60.0,
+                    },
+                },
+                "P2_oficina_ingenieros_y_rrhh": {
+                    "superficie_m2": 720.0,
+                    "geometria_m": "36,0x20,0 m sobre cuerpo principal (comedor y cocina permanecen en PB)",
+                    "puestos_diseno": 22,
+                    "usos_y_m2": {
+                        "oficina_ingenieros_planta_abierta": 260.0,
+                        "sala_recursos_humanos_rrhh": 55.0,
+                        "salas_reuniones_grandes": 95.0,
+                        "salas_pequenas_recepcion_y_entrevistas": 45.0,
+                        "sala_archivos_p2": 35.0,
+                        "banos_hombres_mujeres_separados_y_pmr_p2": 50.0,
+                        "nucleo_vertical_2_escaleras_ascensor": 50.0,
+                        "pasillo_distribuidor_e_instalaciones_it_p2": 130.0,
+                    },
+                },
+                "P3_direccion_ingenieros_senior_economia_ade_finanzas": {
+                    "superficie_m2": 720.0,
+                    "geometria_m": "36,0x20,0 m sobre P2",
+                    "puestos_diseno": 19,
+                    "resolucion_sigla_adi": (
+                        "ADE / Administración (4 puestos contables, administración y control; junto a los perfiles "
+                        "nombrados de Economía y Finanzas sin imponer un organigrama departamental rígido)"
+                    ),
+                    "usos_y_m2": {
+                        "puestos_y_despachos_direccion": 140.0,
+                        "despachos_individuales_ingenieros_senior": 120.0,
+                        "area_economia_ade_finanzas": 180.0,
+                        "sala_apoyo_direccion_y_visitas": 65.0,
+                        "banos_p3_incluso_pmr": 45.0,
+                        "archivo_p3": 40.0,
+                        "nucleo_vertical_2_escaleras_ascensor": 50.0,
+                        "pasillo_distribuidor_y_reprografia_p3": 80.0,
+                    },
+                },
+            },
+            "base_aforo_y_plantilla_diseno": {
+                "capa_1_produccion_directa_simulada_por_turno": {
+                    "hipotesis_base_diseno_puestos": 96,
+                    "sensibilidad_polivalente_sin_desplazamiento": 89,
+                    "sensibilidad_reserva_ciclo_H_RES_01": 124,
+                    "cota_parcial_referencia_previa_576m2": "52-61 equiv. directos (mantenida solo como cota de carga)",
+                    "estado_nomina_oficial_docs_dimensionado_plantilla": "null (no se sobrescribe ni falsifica)",
+                },
+                "capa_2_indirectos_taller_por_turno_hipotesis": {
+                    "puestos_por_turno": 12,
+                    "desglose_orientativo": "Mantenimiento (4), calidad/SUP-03 (3), intralogística/muelles (4) y utillajes/SUP-04 (1)",
+                    "total_planta_por_turno": 108,
+                    "equivalente_3_turnos_nominal_sin_absentismo": 324,
+                },
+                "capa_3_oficinas_recepcion_p2_p3_jornada_diurna": {
+                    "puestos_fijos_y_uso": 42,
+                    "concurrencia_externa_visitas_auditorias_catering": "15-20 personas/turno diurno",
+                    "pico_concurrencia_relevo_vestuarios_y_comedor": "~180-210 operarios + 42 oficinas + 15-20 visitas",
+                    "capacidad_comedor_por_turno": "84 plazas simultáneas (180 m² = 2,14 m²/plaza; 2 turnos cubren hasta 168 servicios)",
+                },
+            },
+            "marco_normativo_y_criterios_diseno": {
+                "sector_incendios_rsciei_art_4": "Actividad administrativa subsidiaria > 250 m²: cumple CTE DB-SI y constituye sector independiente de la nave industrial.",
+                "cocina_office_db_si_1_tabla_2_1": "Potencia térmica de preparación con ignición P <= 20 kW (sin superar umbral de riesgo especial bajo 20 < P <= 30 kW); servicio exterior directo en y=0.",
+                "evacuacion_y_accesibilidad_cte": "2 escaleras descendentes en PB/P2/P3 (DB-SI 3 Tabla 5.1 h <= 14 m y DB-SUA 1) + 1 ascensor accesible UNE-EN 81-70 + aseos/vestuarios accesibles SUA 9 §1.2.6 (1/10, giro Ø 1,50 m, paso >= 1,20 m).",
+                "primeros_auxilios_y_ratios_insst": "Botiquín obligatorio PB 20 m² cerca de producción con acceso camilla (RD 486/1997 Anexo VI > 50 trabajadores); dotación vestuarios/duchas basada en recomendación FAQ INSST (1/15M, 1/25H+urinario, 1/10 duchas) como hipótesis auditable.",
+            },
             "estado_evidencia": "hipotesis_de_diseno",
             "nota": (
-                "Una sola planta de 48,0×12,0 m en fachada peatonal exterior como reserva de estudio coherente "
-                "con las cotas parciales de carga directa de dimensionado-plantilla.md (52–61 equivalentes directos "
-                "por carga entre las tres familias para f=1,0..0,85), sin cerrar nómina, solapes de relevo ni personal indirecto."
+                "Edificio social/oficinas de 3 plantas (PB 960 m² en huella + P2 720 m² + P3 720 m² = 2.400 m² construidos) "
+                "dimensionado sobre la base auditable de 3 capas (96 directos/turno + 12 indirectos taller + 42 oficina/P2-P3 "
+                "y 15-20 visitas), resolviendo la sigla ADI del esquema como ADE/Administración y manteniendo null la nómina "
+                "industrial pendiente de dimensionado-plantilla.md."
             ),
         },
     ]
@@ -461,7 +545,9 @@ def build_spatial_program(canonical: dict) -> dict:
     sum_wip = round(sum(w["superficie_m2"] for w in buffers_wip), 2)
     sum_q = round(sum(q["superficie_m2"] for q in cuarentenas), 2)
     sum_sup = round(sum(s["superficie_m2"] for s in apoyos), 2)
+    sum_elev_sup08 = round(sum(s.get("superficie_plantas_elevadas_m2", 0.0) for s in apoyos), 2)
     neto_sin_pasillos = round(total_prod_con_op95_m2 + sum_alm + sum_ops + sum_wip + sum_q + sum_sup, 2)
+    construido_neto_total = round(neto_sin_pasillos + sum_elev_sup08, 2)
 
     return {
         "puestos_base": puestos_tabla,
@@ -483,13 +569,16 @@ def build_spatial_program(canonical: dict) -> dict:
         "superficie_cuarentenas_m2": sum_q,
         "apoyos": apoyos,
         "superficie_apoyos_m2": sum_sup,
+        "superficie_plantas_elevadas_sup08_m2": sum_elev_sup08,
         "superficie_funcional_neta_total_m2": neto_sin_pasillos,
+        "superficie_funcional_construida_total_m2": construido_neto_total,
         "lotes_preparacion_conservados": {"culata": 20, "ciguenal": [200, 1000], "tapa": 1000},
         "regla_no_duplicidad": (
             "Las bandas locales de máquina quedan en los módulos unitarios; los pasillos selectivos internos "
             "de 4,2 m permanecen contabilizados dentro de ALM-PT y ALM-ENT; las 6 posiciones WIP de tapa "
-            "se alojan en WIP-TAP-1 sin duplicar SUP-02; los pasillos troncales/ramales/peatonales se miden "
-            "exclusivamente en la geometría de cada implantación."
+            "se alojan en WIP-TAP-1 sin duplicar SUP-02; SUP-08 aporta 960 m² en PB dentro de los 19.586,18 m² "
+            "netos de planta baja y 1.440 m² adicionales en P2+P3 (21.026,18 m² construidos netos); los pasillos "
+            "troncales/ramales/peatonales se miden exclusivamente en la geometría de cada implantación."
         ),
     }
 
@@ -507,6 +596,7 @@ def _block(
     label: str | None = None,
     bay_units: int | None = None,
 ) -> dict:
+    """Construye un rectángulo paramétrico del esquema espacial I/U."""
     return {
         "id": bid,
         "canonical_id": canonical_id or bid,
@@ -524,170 +614,184 @@ def _block(
 
 
 def build_layout_geometries() -> dict:
-    """Devuelve las dos implantaciones paramétricas en igualdad de área bruta (28.000 m2)."""
+    """Devuelve las dos implantaciones paramétricas en igualdad de área bruta (29.250 m2 PB / 30.690 m2 construidos)."""
     I_items = [
-        _block("SUP-01-07-OP-IN", "ops", 0.0, 13.5, 12.0, 42.0, "any1", "entrada", label="Muelles IN (504 m²)"),
-        _block("REC-AL", "prod", 8.5, 62.0, 3.5, 21.0, "any1", "aluminio", label="REC-AL (7 uds)"),
-        _block("Q-REC-AL", "quarantine", 8.0, 86.0, 4.0, 6.0, "any1", "aluminio", label="Q-REC-AL"),
-        _block("TRUNK-W", "aisle", 12.0, 13.5, 5.0, 98.5, "none", "vehiculos", label="Troncal O (5,0 m)"),
-        _block("SUP-08", "support", 17.0, 0.0, 48.0, 12.0, "ped_only", "personas", label="SUP-08 Social/Oficinas"),
-        _block("PED-SW", "aisle", 17.0, 12.0, 57.9, 1.5, "none", "peaton", label="Paso peatonal SW"),
-        _block("PED-SE", "aisle", 65.0, 0.0, 53.0, 1.5, "none", "peaton", label="Paso peatonal SE"),
-        _block("TRUNK-S", "aisle", 74.9, 13.5, 45.6, 5.0, "none", "vehiculos", label="Troncal S-Al (5,0 m)"),
-        _block("TAP-02", "prod", 76.0, 10.5, 12.0, 3.0, "any1", "aluminio", label="TAP-02 (4 uds)"),
-        _block("WIP-TAP-1", "wip", 89.0, 5.5, 4.0, 8.0, "any1", "aluminio", label="WIP-TAP-1 (6 bast.)"),
-        _block("TAP-03", "prod", 94.0, 6.5, 7.0, 7.0, "any1", "aluminio", label="TAP-03 (1 ud)"),
-        _block("TAP-04", "prod", 102.0, 10.5, 10.5, 3.0, "any1", "aluminio", label="TAP-04 (3 uds)"),
-        _block("Q-TAP", "quarantine", 113.5, 8.5, 4.0, 5.0, "any1", "aluminio", label="Q-TAP"),
-        _block("ALM-ENT", "warehouse", 17.0, 13.5, 57.9, 51.8, "any1", "almacen", label="ALM-ENT 2N (2.999,2 m²)"),
-        _block("TRUNK-AL-C", "aisle", 17.0, 65.3, 57.9, 5.0, "none", "vehiculos", label="Troncal Al-Centro (5,0 m)"),
-        _block("CUL-01A", "prod", 17.0, 70.3, 56.0, 16.0, "both_NS", "aluminio", "CUL-01", "CUL-01A (14 uds)", 14),
-        _block("BR-NW", "aisle", 17.0, 86.3, 57.9, 4.2, "none", "vehiculos", label="Ramal NW (4,2 m)"),
-        _block("CUL-01B", "prod", 17.0, 90.5, 56.0, 16.0, "both_NS", "aluminio", "CUL-01", "CUL-01B (14 uds)", 14),
-        _block("PED-MID-N1", "aisle", 73.4, 70.3, 1.5, 16.0, "none", "peaton", label="Paso peatonal NW-S"),
-        _block("PED-MID-N2", "aisle", 73.4, 90.5, 1.5, 16.0, "none", "peaton", label="Paso peatonal NW-N"),
-        _block("TRUNK-N-W", "aisle", 17.0, 106.5, 103.5, 5.5, "none", "vehiculos", label="Troncal Norte-O (5,5 m)"),
-        _block("TRUNK-MID1", "aisle", 74.9, 18.5, 5.0, 88.0, "none", "vehiculos", label="Troncal Central-1 (5,0 m)"),
-        _block("CUL-01C", "prod", 79.9, 18.5, 16.0, 48.0, "both_EW", "aluminio", "CUL-01", "CUL-01C (12 uds)", 12),
-        _block("BR-C1", "aisle", 79.9, 66.5, 16.0, 4.2, "none", "vehiculos", label="Ramal C1 (4,2 m)"),
-        _block("CUL-01D", "prod", 79.9, 70.7, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01D (8 uds)", 8),
-        _block("BR-NS1", "aisle", 95.9, 18.5, 4.2, 88.0, "none", "vehiculos", label="Ramal Al N-S 1 (4,2 m)"),
-        _block("TAP-01A", "prod", 100.1, 18.5, 8.0, 32.0, "any1", "aluminio", "TAP-01", "TAP-01A (4 uds)", 4),
-        _block("TAP-01B", "prod", 112.5, 18.5, 8.0, 32.0, "any1", "aluminio", "TAP-01", "TAP-01B (4 uds)", 4),
-        _block("BR-NS2", "aisle", 108.1, 18.5, 4.4, 88.0, "none", "vehiculos", label="Ramal Al N-S 2 (4,4 m)"),
-        _block("BR-C2A", "aisle", 100.1, 50.5, 8.0, 4.2, "none", "vehiculos", label="Ramal C2A (4,2 m)"),
-        _block("BR-C2B", "aisle", 112.5, 50.5, 8.0, 4.2, "none", "vehiculos", label="Ramal C2B (4,2 m)"),
-        _block("WIP-CUL-1", "wip", 104.1, 54.7, 4.0, 12.0, "any1", "aluminio", label="WIP-CUL-1"),
-        _block("CUL-03", "prod", 101.1, 69.0, 7.0, 35.0, "any1", "aluminio", label="CUL-03 (5 uds)"),
-        _block("CUL-02", "prod", 112.5, 54.7, 3.0, 24.0, "any1", "aluminio", label="CUL-02 (6 uds)"),
-        _block("CUL-04", "prod", 116.5, 54.7, 4.0, 42.0, "any1", "aluminio", label="CUL-04 (12 uds)"),
-        _block("Q-CUL", "quarantine", 116.5, 98.0, 4.0, 7.5, "any1", "aluminio", label="Q-CUL"),
-        _block("TRUNK-MID2", "aisle", 120.5, 0.0, 5.0, 112.0, "none", "vehiculos", label="Separación Al/Fe (5,0 m)"),
-        _block("ALM-PT", "warehouse", 125.5, 0.0, 107.4, 65.4, "any1", "almacen", label="ALM-PT 3N (7.024,0 m²)"),
-        _block("TRUNK-E", "aisle", 232.9, 0.0, 5.1, 65.4, "none", "vehiculos", label="Troncal Este (5,1 m)"),
-        _block("SUP-01-07-OP-OUT", "ops", 238.0, 4.0, 12.0, 50.0, "any1", "salida", label="Muelles OUT (600 m²)"),
-        _block("IF-MONTAJE", "ops", 238.0, 54.0, 12.0, 8.0, "any1", "salida", label="IF-Montaje (96 m²)"),
-        _block("TRUNK-SEP-FE", "aisle", 125.5, 65.4, 123.0, 5.0, "none", "vehiculos", label="Barrera Al/Fe (5,0 m)"),
-        _block("OP-10", "prod", 125.5, 74.4, 15.0, 4.0, "any1", "acero", label="OP-10 (3 uds)"),
-        _block("Q-REC-FE", "quarantine", 125.5, 70.4, 6.0, 4.0, "any1", "acero", label="Q-REC-FE"),
-        _block("WIP-CIG-1", "wip", 131.5, 70.4, 9.0, 4.0, "any1", "acero", label="WIP-CIG-1"),
-        _block("OP-20", "prod", 140.8, 70.4, 6.0, 8.0, "any1", "acero", label="OP-20 (1 ud)"),
-        _block("OP-30-50", "prod", 147.1, 70.4, 38.0, 8.0, "any1", "acero", label="OP-30/40/50 (4 uds)"),
-        _block("OP-70", "prod", 185.6, 70.9, 15.0, 7.5, "any1", "acero", label="OP-70 (2 uds)"),
-        _block("WIP-CIG-2A", "wip", 201.0, 70.4, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2A (4->36)"),
-        _block("OP-80", "prod", 206.4, 70.4, 22.5, 8.0, "any1", "acero", label="OP-80 (3 uds)"),
-        _block("WIP-CIG-2B", "wip", 229.3, 70.4, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2B (enfr.)"),
-        _block("OP-140", "prod", 234.8, 70.4, 5.0, 8.0, "any1", "acero", label="OP-140 (2 uds)"),
-        _block("Q-CIG-FIN", "quarantine", 240.3, 70.4, 4.0, 4.0, "any1", "acero", label="Q-CIG-FIN"),
-        _block("BR-CIG", "aisle", 125.5, 78.4, 118.8, 4.2, "none", "vehiculos", label="Ramal Cigüeñal (4,2 m)"),
-        _block("BR-CIG-E", "aisle", 244.3, 70.4, 4.2, 20.2, "none", "vehiculos", label="Cierre Este CIG (4,2 m)"),
-        _block("PED-E-CIG", "aisle", 248.5, 65.4, 1.5, 46.6, "none", "peaton", label="Paso peatonal Este-N"),
-        _block("OP-90", "prod", 125.5, 82.6, 38.0, 8.0, "any1", "acero", label="OP-90 CBN (4 uds)"),
-        _block("OP-100", "prod", 163.65, 82.6, 12.0, 8.0, "any1", "acero", label="OP-100 (2 uds)"),
-        _block("OP-60-110", "prod", 175.8, 82.6, 24.0, 8.0, "any1", "acero", label="OP-60/110 (4 uds)"),
-        _block("WIP-CIG-3", "wip", 199.95, 82.6, 4.5, 8.0, "any1", "acero", label="WIP-CIG-3"),
-        _block("OP-120", "prod", 204.55, 82.6, 25.5, 7.5, "any1", "acero", label="OP-120 (3 uds)"),
-        _block("Q-CIG-120", "quarantine", 230.15, 82.6, 2.0, 4.0, "any1", "acero", label="Q-CIG-120"),
-        _block("OP-130", "prod", 232.3, 82.6, 12.0, 6.0, "any1", "acero", label="OP-130 (2 uds)"),
-        _block("TRUNK-N-E", "aisle", 125.5, 90.6, 123.0, 5.4, "none", "vehiculos", label="Troncal Norte-E (5,4 m)"),
-        _block("OP-95", "cond", 126.0, 96.0, 6.5, 6.5, "any1", "condicional", label="OP-95 (Reserva)"),
-        _block("Q-CIG-90", "quarantine", 133.5, 96.0, 4.0, 2.0, "any1", "acero", label="Q-CIG-90"),
-        _block("SUP-05-06", "support", 139.0, 96.0, 33.75, 16.0, "any1", "residuos", label="SUP-05-06 Residuos/Salas"),
-        _block("SUP-04", "support", 176.0, 96.0, 22.5, 16.0, "any1", "apoyo", label="SUP-04 Utillajes/Mant."),
-        _block("SUP-03", "support", 201.5, 96.0, 15.0, 16.0, "any1", "calidad", label="SUP-03 Metrología (Cond.)"),
+        _block("ALM-ENT", "warehouse", 0.0, 0.0, 51.8, 57.9, "any1", "almacen", label="ALM-ENT 2N (2.999,2 m²)"),
+        _block("SUP-01-07-OP-IN", "ops", 0.0, 57.9, 12.0, 42.0, "any1", "entrada", label="Muelles IN (504 m²)"),
+        _block("TRUNK-W-REC", "aisle", 12.0, 57.9, 5.0, 50.7, "none", "vehiculos", label="Troncal Recepción O (5,0 m)"),
+        _block("TRUNK-W-HOR", "aisle", 17.0, 57.9, 34.8, 5.0, "none", "vehiculos", label="Troncal Hor. O (5,0 m)"),
+        _block("REC-AL", "prod", 17.0, 62.9, 21.0, 3.5, "any1", "aluminio", label="REC-AL (7 uds)"),
+        _block("Q-REC-AL", "quarantine", 39.0, 62.9, 6.0, 4.0, "any1", "aluminio", label="Q-REC-AL"),
+        _block("TRUNK-W-INT", "aisle", 51.8, 0.0, 5.0, 78.0, "none", "vehiculos", label="Troncal Interior O (5,0 m)"),
+        _block("TRUNK-S-AL", "aisle", 56.8, 0.0, 60.6, 5.0, "none", "vehiculos", label="Troncal S-Al (5,0 m)"),
+        _block("TRUNK-AL-C", "aisle", 56.8, 37.5, 106.8, 5.0, "none", "vehiculos", label="Troncal Al-Centro (5,0 m)"),
+        _block("CUL-01A", "prod", 56.8, 5.0, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01A (8 uds)", 8),
+        _block("BR-AL1S", "aisle", 72.8, 5.0, 4.2, 32.5, "none", "vehiculos", label="Ramal Al 1S (4,2 m)"),
+        _block("BR-AL1N", "aisle", 72.8, 42.5, 4.2, 35.5, "none", "vehiculos", label="Ramal Al 1N (4,2 m)"),
+        _block("CUL-01B", "prod", 77.0, 5.0, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01B (8 uds)", 8),
+        _block("BR-AL2S", "aisle", 93.0, 5.0, 4.2, 32.5, "none", "vehiculos", label="Ramal Al 2S (4,2 m)"),
+        _block("BR-AL2N", "aisle", 93.0, 42.5, 4.2, 35.5, "none", "vehiculos", label="Ramal Al 2N (4,2 m)"),
+        _block("TAP-01", "prod", 97.2, 5.0, 16.0, 32.0, "both_EW", "aluminio", "TAP-01", "TAP-01 (8 uds)", 8),
+        _block("BR-AL3S", "aisle", 113.2, 5.0, 4.2, 32.5, "none", "vehiculos", label="Ramal Al 3S (4,2 m)"),
+        _block("BR-AL3N", "aisle", 113.2, 42.5, 4.2, 35.5, "none", "vehiculos", label="Ramal Al 3N (4,2 m)"),
+        _block("Q-TAP", "quarantine", 117.4, 0.0, 5.0, 4.0, "any1", "aluminio", label="Q-TAP"),
+        _block("TAP-04", "prod", 117.4, 5.0, 3.5, 9.0, "any1", "aluminio", label="TAP-04 (3 uds)"),
+        _block("TAP-03", "prod", 117.4, 14.2, 7.0, 7.0, "any1", "aluminio", label="TAP-03 (1 ud)"),
+        _block("WIP-TAP-1", "wip", 117.4, 21.4, 4.0, 8.0, "any1", "aluminio", label="WIP-TAP-1 (6 bast.)"),
+        _block("TAP-02", "prod", 117.4, 29.6, 6.0, 6.0, "any1", "aluminio", label="TAP-02 (4 uds)"),
+        _block("CUL-01C", "prod", 56.8, 42.5, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01C (8 uds)", 8),
+        _block("CUL-01D", "prod", 77.0, 42.5, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01D (8 uds)", 8),
+        _block("CUL-01E", "prod", 97.2, 42.5, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01E (8 uds)", 8),
+        _block("CUL-01F", "prod", 117.4, 42.5, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01F (8 uds)", 8),
+        _block("BR-AL4", "aisle", 133.4, 42.5, 4.2, 35.5, "none", "vehiculos", label="Ramal Al 4 (4,2 m)"),
+        _block("WIP-CUL-1", "wip", 137.6, 66.0, 4.0, 12.0, "any1", "aluminio", label="WIP-CUL-1"),
+        _block("CUL-02", "prod", 137.6, 47.0, 4.0, 18.0, "any1", "aluminio", label="CUL-02 (6 uds)"),
+        _block("CUL-03", "prod", 145.0, 43.0, 7.0, 35.0, "any1", "aluminio", label="CUL-03 (5 uds)"),
+        _block("CUL-04", "prod", 155.6, 57.0, 8.0, 21.0, "any1", "aluminio", label="CUL-04 (12 uds)"),
+        _block("Q-CUL", "quarantine", 156.1, 52.5, 7.5, 4.0, "any1", "aluminio", label="Q-CUL"),
+        _block("PED-PROD-W", "aisle", 124.6, 16.0, 1.5, 20.0, "none", "peaton", label="Paso Acceso Producción"),
+        _block("PED-SUP-N", "aisle", 124.6, 36.0, 39.0, 1.5, "none", "peaton", label="Paso Peatonal Social N"),
+        _block("SUP-08-PB", "support", 126.1, 16.0, 36.0, 20.0, "ped_only", "personas", "SUP-08", "SUP-08 PB+P2+P3 (720 m²/pl)"),
+        _block("SUP-08-COM", "support", 126.1, 6.0, 18.0, 10.0, "ped_only", "personas", "SUP-08", "SUP-08 Comedor (180 m²)"),
+        _block("SUP-08-OFF", "support", 126.1, 0.0, 10.0, 6.0, "ped_only", "personas", "SUP-08", "SUP-08 Office (60 m²)"),
+        _block("PED-SUP-E", "aisle", 162.1, 16.0, 1.5, 20.0, "none", "peaton", label="Paso Peatonal Social E"),
+        _block("TRUNK-E-INT", "aisle", 163.6, 0.0, 5.0, 125.0, "none", "vehiculos", label="Troncal Interior E (5,0 m)"),
+        _block("ALM-PT", "warehouse", 168.6, 0.0, 65.4, 107.4, "any1", "almacen", label="ALM-PT 3N (7.024,0 m²)"),
+        _block("IF-MONTAJE", "ops", 168.6, 107.4, 8.0, 12.0, "any1", "salida", label="IF-Montaje (96 m²)"),
+        _block("SUP-01-07-OP-OUT", "ops", 184.0, 107.4, 50.0, 12.0, "any1", "salida", label="Muelles OUT (600 m²)"),
+        _block("TRUNK-E", "aisle", 168.6, 119.4, 65.4, 5.6, "none", "vehiculos", label="Troncal Norte PT (5,6 m)"),
+        _block("TRUNK-SEP-FE", "aisle", 17.0, 78.0, 146.6, 5.0, "none", "vehiculos", label="Barrera Al/Fe (5,0 m)"),
+        _block("Q-REC-FE", "quarantine", 17.0, 83.0, 6.0, 4.0, "any1", "acero", label="Q-REC-FE"),
+        _block("WIP-CIG-1", "wip", 23.0, 83.0, 9.0, 4.0, "any1", "acero", label="WIP-CIG-1"),
+        _block("OP-10", "prod", 17.0, 87.0, 15.0, 4.0, "any1", "acero", label="OP-10 (3 uds)"),
+        _block("OP-20", "prod", 33.0, 83.0, 6.0, 8.0, "any1", "acero", label="OP-20 (1 ud)"),
+        _block("OP-30-50", "prod", 40.0, 83.0, 38.0, 8.0, "any1", "acero", label="OP-30/40/50 (4 uds)"),
+        _block("OP-70", "prod", 79.0, 83.5, 15.0, 7.5, "any1", "acero", label="OP-70 (2 uds)"),
+        _block("WIP-CIG-2A", "wip", 95.0, 83.0, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2A (4->36)"),
+        _block("OP-80", "prod", 101.0, 83.0, 22.5, 8.0, "any1", "acero", label="OP-80 (3 uds)"),
+        _block("WIP-CIG-2B", "wip", 124.5, 83.0, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2B (enfr.)"),
+        _block("OP-130", "prod", 131.0, 85.0, 12.0, 6.0, "any1", "acero", label="OP-130 (2 uds)"),
+        _block("OP-140", "prod", 144.0, 83.0, 5.0, 8.0, "any1", "acero", label="OP-140 (2 uds)"),
+        _block("Q-CIG-FIN", "quarantine", 150.0, 87.0, 4.0, 4.0, "any1", "acero", label="Q-CIG-FIN"),
+        _block("BR-CIG", "aisle", 17.0, 91.0, 146.6, 4.2, "none", "vehiculos", label="Ramal Cigüeñal (4,2 m)"),
+        _block("OP-90", "prod", 17.0, 95.2, 38.0, 8.0, "any1", "acero", label="OP-90 CBN (4 uds)"),
+        _block("OP-100", "prod", 63.0, 95.2, 12.0, 8.0, "any1", "acero", label="OP-100 (2 uds)"),
+        _block("OP-60-110", "prod", 76.0, 95.2, 24.0, 8.0, "any1", "acero", label="OP-60/110 (4 uds)"),
+        _block("WIP-CIG-3", "wip", 101.0, 95.2, 4.5, 8.0, "any1", "acero", label="WIP-CIG-3"),
+        _block("OP-120", "prod", 106.5, 95.2, 25.5, 7.5, "any1", "acero", label="OP-120 (3 uds)"),
+        _block("Q-CIG-120", "quarantine", 133.0, 95.2, 2.0, 4.0, "any1", "acero", label="Q-CIG-120"),
+        _block("TRUNK-N-E", "aisle", 17.0, 103.2, 146.6, 5.4, "none", "vehiculos", label="Troncal Norte-Fe (5,4 m)"),
+        _block("OP-95", "cond", 20.0, 108.6, 6.5, 6.5, "any1", "condicional", label="OP-95 (Reserva)"),
+        _block("Q-CIG-90", "quarantine", 36.0, 108.6, 4.0, 2.0, "any1", "acero", label="Q-CIG-90"),
+        _block("SUP-05-06", "support", 42.0, 108.6, 33.75, 16.0, "any1", "residuos", label="SUP-05-06 Residuos/Salas"),
+        _block("SUP-04", "support", 82.0, 108.6, 22.5, 16.0, "any1", "apoyo", label="SUP-04 Utillajes/Mant."),
+        _block("SUP-03", "support", 112.0, 108.6, 15.0, 16.0, "any1", "calidad", label="SUP-03 Metrología (Cond.)"),
+        _block("PED-N-CIG1", "aisle", 162.1, 83.0, 1.5, 8.0, "none", "peaton", label="Paso Peatonal Fe-1"),
+        _block("PED-N-CIG2", "aisle", 162.1, 95.2, 1.5, 8.0, "none", "peaton", label="Paso Peatonal Fe-2"),
+        _block("PED-N-CIG3", "aisle", 162.1, 108.6, 1.5, 16.4, "none", "peaton", label="Paso Peatonal Fe-N"),
     ]
 
     U_items = [
-        _block("SUP-01-07-OP-OUT", "ops", 0.0, 4.0, 12.0, 50.0, "any1", "salida", label="Muelles OUT (600 m²)"),
-        _block("IF-MONTAJE", "ops", 0.0, 54.0, 12.0, 8.0, "any1", "salida", label="IF-Montaje (96 m²)"),
-        _block("SUP-01-07-OP-IN", "ops", 0.0, 70.4, 12.0, 42.0, "any1", "entrada", label="Muelles IN (504 m²)"),
-        _block("REC-AL", "prod", 8.5, 113.0, 3.5, 21.0, "any1", "aluminio", label="REC-AL (7 uds)"),
-        _block("Q-REC-AL", "quarantine", 8.0, 134.0, 4.0, 6.0, "any1", "aluminio", label="Q-REC-AL"),
-        _block("TRUNK-W-OUT", "aisle", 12.0, 0.0, 5.0, 65.4, "none", "vehiculos", label="Troncal Salida O (5,0 m)"),
-        _block("TRUNK-W-IN", "aisle", 12.0, 70.4, 5.0, 69.6, "none", "vehiculos", label="Troncal Entrada O (5,0 m)"),
-        _block("TRUNK-DIV-W", "aisle", 0.0, 65.4, 124.4, 5.0, "none", "vehiculos", label="Separación Logística O (5,0 m)"),
-        _block("ALM-PT", "warehouse", 17.0, 0.0, 107.4, 65.4, "any1", "almacen", label="ALM-PT 3N (7.024,0 m²)"),
-        _block("ALM-ENT", "warehouse", 17.0, 70.4, 57.9, 51.8, "any1", "almacen", label="ALM-ENT 2N (2.999,2 m²)"),
-        _block("TRUNK-MID1", "aisle", 74.9, 70.4, 5.0, 51.8, "none", "vehiculos", label="Troncal Servicio C1 (5,0 m)"),
-        _block("TRUNK-MID2", "aisle", 124.4, 0.0, 5.0, 109.2, "none", "vehiculos", label="Troncal Retorno Al/Fe (5,0 m)"),
-        _block("TRUNK-N", "aisle", 17.0, 122.2, 181.5, 5.8, "none", "vehiculos", label="Troncal Técnico N (5,8 m)"),
-        _block("TRUNK-SEP-FE", "aisle", 79.9, 109.2, 118.6, 5.0, "none", "vehiculos", label="Barrera Al/Fe (5,0 m)"),
-        _block("BR-CIG-E", "aisle", 194.3, 114.2, 4.2, 8.0, "none", "vehiculos", label="Cierre Este CIG (4,2 m)"),
-        _block("SUP-05-06", "support", 17.0, 128.0, 45.0, 12.0, "any1", "residuos", label="SUP-05-06 Residuos/Salas"),
-        _block("Q-REC-FE", "quarantine", 62.2, 128.0, 4.0, 6.0, "any1", "acero", label="Q-REC-FE"),
-        _block("OP-10", "prod", 66.4, 128.0, 12.0, 5.0, "any1", "acero", label="OP-10 (3 uds)"),
-        _block("WIP-CIG-1", "wip", 78.6, 128.0, 6.0, 6.0, "any1", "acero", label="WIP-CIG-1"),
-        _block("OP-20", "prod", 84.8, 128.0, 6.0, 8.0, "any1", "acero", label="OP-20 (1 ud)"),
-        _block("OP-30-50", "prod", 91.0, 128.0, 38.0, 8.0, "any1", "acero", label="OP-30/40/50 (4 uds)"),
-        _block("OP-60-110", "prod", 129.2, 128.0, 24.0, 8.0, "any1", "acero", label="OP-60/110 (4 uds)"),
-        _block("OP-70", "prod", 153.4, 128.0, 15.0, 7.5, "any1", "acero", label="OP-70 (2 uds)"),
-        _block("Q-CIG-90", "quarantine", 168.6, 128.0, 2.0, 4.0, "any1", "acero", label="Q-CIG-90"),
-        _block("WIP-CIG-2A", "wip", 170.8, 128.0, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2A (4->36)"),
-        _block("OP-80", "prod", 176.0, 128.0, 22.5, 8.0, "any1", "acero", label="OP-80 (3 uds)"),
-        _block("OP-140", "prod", 79.9, 114.2, 5.0, 8.0, "both_NS", "acero", label="OP-140 (2 uds)"),
-        _block("Q-CIG-FIN", "quarantine", 85.0, 114.2, 2.5, 6.4, "any1", "acero", label="Q-CIG-FIN"),
-        _block("OP-130", "prod", 87.6, 116.2, 12.0, 6.0, "any1", "acero", label="OP-130 (2 uds)"),
-        _block("Q-CIG-120", "quarantine", 99.7, 118.2, 2.0, 4.0, "any1", "acero", label="Q-CIG-120"),
-        _block("OP-120", "prod", 101.8, 114.7, 25.5, 7.5, "any1", "acero", label="OP-120 (3 uds)"),
-        _block("WIP-CIG-3", "wip", 127.4, 114.2, 4.5, 8.0, "any1", "acero", label="WIP-CIG-3"),
-        _block("OP-100", "prod", 132.0, 114.2, 12.0, 8.0, "any1", "acero", label="OP-100 (2 uds)"),
-        _block("OP-95", "cond", 144.1, 115.7, 6.5, 6.5, "any1", "condicional", label="OP-95 (Reserva)"),
-        _block("OP-90", "prod", 150.7, 114.2, 38.0, 8.0, "any1", "acero", label="OP-90 CBN (4 uds)"),
-        _block("WIP-CIG-2B", "wip", 188.9, 114.2, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2B (enfr.)"),
-        _block("TAP-01", "prod", 79.9, 70.4, 32.0, 16.0, "both_NS", "aluminio", "TAP-01", "TAP-01 (8 uds)", 8),
-        _block("TAP-02", "prod", 112.5, 80.4, 6.0, 6.0, "any1", "aluminio", label="TAP-02 (4 uds)"),
-        _block("WIP-TAP-1", "wip", 120.4, 78.4, 4.0, 8.0, "any1", "aluminio", label="WIP-TAP-1"),
-        _block("BR-CORE", "aisle", 79.9, 86.4, 44.5, 4.2, "none", "vehiculos", label="Ramal Central U (4,2 m)"),
-        _block("SUP-04", "support", 79.9, 94.2, 24.0, 15.0, "any1", "apoyo", label="SUP-04 Utillajes/Mant."),
-        _block("SUP-03", "support", 105.0, 94.2, 16.0, 15.0, "any1", "calidad", label="SUP-03 Metrología (Cond.)"),
-        _block("SUP-08", "support", 140.0, 0.0, 48.0, 12.0, "ped_only", "personas", label="SUP-08 Social/Oficinas"),
-        _block("PED-S", "aisle", 129.4, 12.0, 70.6, 1.5, "none", "peaton", label="Paso peatonal SE"),
-        _block("PED-E", "aisle", 198.5, 13.5, 1.5, 126.5, "none", "peaton", label="Paso peatonal Este"),
-        _block("TRUNK-S-E", "aisle", 129.4, 13.5, 69.1, 5.0, "none", "vehiculos", label="Troncal Sur-E (5,0 m)"),
-        _block("CUL-04", "prod", 129.4, 18.5, 4.0, 42.0, "any1", "aluminio", label="CUL-04 (12 uds)"),
-        _block("BR-U0", "aisle", 129.4, 66.5, 16.0, 4.2, "none", "vehiculos", label="Ramal Al O (4,2 m)"),
-        _block("Q-CUL", "quarantine", 129.4, 61.5, 7.5, 4.0, "any1", "aluminio", label="Q-CUL"),
-        _block("TAP-04", "prod", 129.4, 71.0, 3.0, 10.5, "any1", "aluminio", label="TAP-04 (3 uds)"),
-        _block("TAP-03", "prod", 129.4, 83.0, 7.0, 7.0, "any1", "aluminio", label="TAP-03 (1 ud)"),
-        _block("Q-TAP", "quarantine", 129.4, 91.5, 4.0, 5.0, "any1", "aluminio", label="Q-TAP"),
-        _block("CUL-03", "prod", 138.4, 18.5, 7.0, 35.0, "any1", "aluminio", label="CUL-03 (5 uds)"),
-        _block("CUL-02", "prod", 141.4, 71.0, 4.0, 18.0, "any1", "aluminio", label="CUL-02 (6 uds)"),
-        _block("WIP-CUL-1", "wip", 141.4, 90.5, 4.0, 12.0, "any1", "aluminio", label="WIP-CUL-1"),
-        _block("BR-U1", "aisle", 145.4, 18.5, 4.2, 90.7, "none", "vehiculos", label="Ramal Al 1 (4,2 m)"),
-        _block("CUL-01A", "prod", 149.6, 18.5, 16.0, 48.0, "both_EW", "aluminio", "CUL-01", "CUL-01A (12 uds)", 12),
-        _block("BR-UC1", "aisle", 149.6, 66.5, 16.0, 4.2, "none", "vehiculos", label="Ramal UC1 (4,2 m)"),
-        _block("CUL-01B", "prod", 149.6, 70.7, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01B (8 uds)", 8),
-        _block("BR-U2", "aisle", 165.6, 18.5, 4.2, 90.7, "none", "vehiculos", label="Ramal Al 2 (4,2 m)"),
-        _block("CUL-01C", "prod", 169.8, 18.5, 16.0, 48.0, "both_EW", "aluminio", "CUL-01", "CUL-01C (12 uds)", 12),
-        _block("BR-UC2", "aisle", 169.8, 66.5, 16.0, 4.2, "none", "vehiculos", label="Ramal UC2 (4,2 m)"),
-        _block("CUL-01D", "prod", 169.8, 70.7, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01D (8 uds)", 8),
-        _block("BR-U3", "aisle", 185.8, 18.5, 4.2, 90.7, "none", "vehiculos", label="Ramal Al 3 (4,2 m)"),
-        _block("CUL-01E", "prod", 190.0, 24.0, 8.0, 64.0, "any1", "aluminio", "CUL-01", "CUL-01E (8 uds)", 8),
+        _block("ALM-PT", "warehouse", 0.0, 0.0, 107.4, 65.4, "any1", "almacen", label="ALM-PT 3N (7.024,0 m²)"),
+        _block("SUP-01-07-OP-OUT", "ops", 0.0, 65.4, 50.0, 12.0, "any1", "salida", label="Muelles OUT (600 m²)"),
+        _block("IF-MONTAJE", "ops", 50.0, 65.4, 8.0, 12.0, "any1", "salida", label="IF-Montaje (96 m²)"),
+        _block("TRUNK-DIV-W", "aisle", 0.0, 77.4, 107.4, 5.0, "none", "vehiculos", label="Separación Logística O (5,0 m)"),
+        _block("SUP-01-07-OP-IN", "ops", 0.0, 82.4, 42.0, 12.0, "any1", "entrada", label="Muelles IN (504 m²)"),
+        _block("ALM-ENT", "warehouse", 0.0, 94.4, 57.9, 51.8, "any1", "almacen", label="ALM-ENT 2N (2.999,2 m²)"),
+        _block("TRUNK-MID1", "aisle", 57.9, 82.4, 5.0, 63.8, "none", "vehiculos", label="Troncal Servicio C1 (5,0 m)"),
+        _block("TRUNK-MID2", "aisle", 107.4, 0.0, 5.0, 108.0, "none", "vehiculos", label="Troncal Retorno Al/Fe (5,0 m)"),
+        _block("REC-AL", "prod", 62.9, 82.4, 21.0, 3.5, "any1", "aluminio", label="REC-AL (7 uds)"),
+        _block("Q-REC-AL", "quarantine", 85.0, 82.4, 6.0, 4.0, "any1", "aluminio", label="Q-REC-AL"),
+        _block("BR-CORE", "aisle", 62.9, 87.8, 44.5, 4.2, "none", "vehiculos", label="Ramal Central U (4,2 m)"),
+        _block("TAP-01", "prod", 62.9, 92.0, 32.0, 16.0, "both_NS", "aluminio", "TAP-01", "TAP-01 (8 uds)", 8),
+        _block("TAP-02", "prod", 96.0, 92.0, 6.0, 6.0, "any1", "aluminio", label="TAP-02 (4 uds)"),
+        _block("WIP-TAP-1", "wip", 103.4, 92.0, 4.0, 8.0, "any1", "aluminio", label="WIP-TAP-1"),
+        _block("TRUNK-S-AL", "aisle", 112.4, 0.0, 40.4, 5.0, "none", "vehiculos", label="Troncal Sur Al (5,0 m)"),
+        _block("TRUNK-S-E", "aisle", 112.4, 37.5, 81.1, 5.0, "none", "vehiculos", label="Troncal Sur-E (5,0 m)"),
+        _block("CUL-01A", "prod", 112.4, 5.0, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01A (8 uds)", 8),
+        _block("BR-U1S", "aisle", 128.4, 5.0, 4.2, 32.5, "none", "vehiculos", label="Ramal U1S (4,2 m)"),
+        _block("BR-U1N", "aisle", 128.4, 42.5, 4.2, 65.5, "none", "vehiculos", label="Ramal U1N (4,2 m)"),
+        _block("CUL-01B", "prod", 132.6, 5.0, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01B (8 uds)", 8),
+        _block("BR-U2S", "aisle", 148.6, 5.0, 4.2, 32.5, "none", "vehiculos", label="Ramal U2S (4,2 m)"),
+        _block("BR-U2N", "aisle", 148.6, 42.5, 4.2, 65.5, "none", "vehiculos", label="Ramal U2N (4,2 m)"),
+        _block("CUL-04", "prod", 112.4, 42.5, 4.0, 42.0, "any1", "aluminio", label="CUL-04 (12 uds)"),
+        _block("Q-CUL", "quarantine", 112.4, 85.0, 7.5, 4.0, "any1", "aluminio", label="Q-CUL"),
+        _block("TAP-03", "prod", 112.4, 89.5, 7.0, 7.0, "any1", "aluminio", label="TAP-03 (1 ud)"),
+        _block("TAP-04", "prod", 112.4, 97.0, 3.0, 10.5, "any1", "aluminio", label="TAP-04 (3 uds)"),
+        _block("Q-TAP", "quarantine", 116.0, 103.0, 4.0, 5.0, "any1", "aluminio", label="Q-TAP"),
+        _block("CUL-03", "prod", 121.4, 42.5, 7.0, 35.0, "any1", "aluminio", label="CUL-03 (5 uds)"),
+        _block("CUL-02", "prod", 124.4, 78.0, 4.0, 18.0, "any1", "aluminio", label="CUL-02 (6 uds)"),
+        _block("WIP-CUL-1", "wip", 124.4, 96.0, 4.0, 12.0, "any1", "aluminio", label="WIP-CUL-1"),
+        _block("CUL-01C", "prod", 132.6, 42.5, 16.0, 48.0, "both_EW", "aluminio", "CUL-01", "CUL-01C (12 uds)", 12),
+        _block("CUL-01D", "prod", 152.8, 42.5, 16.0, 48.0, "both_EW", "aluminio", "CUL-01", "CUL-01D (12 uds)", 12),
+        _block("BR-U3", "aisle", 168.8, 42.5, 4.2, 65.5, "none", "vehiculos", label="Ramal U3 (4,2 m)"),
+        _block("CUL-01E", "prod", 173.0, 42.5, 16.0, 32.0, "both_EW", "aluminio", "CUL-01", "CUL-01E (8 uds)", 8),
+        _block("BR-U4", "aisle", 189.0, 42.5, 4.5, 65.5, "none", "vehiculos", label="Ramal U4 (4,5 m)"),
+        _block("PED-PROD-W", "aisle", 156.0, 16.0, 1.5, 20.0, "none", "peaton", label="Paso Acceso Producción"),
+        _block("PED-SUP-N", "aisle", 156.0, 36.0, 39.0, 1.5, "none", "peaton", label="Paso Peatonal Social N"),
+        _block("PED-SUP-W", "aisle", 152.8, 36.0, 3.2, 1.5, "none", "peaton", label="Enlace Peatonal O"),
+        _block("SUP-08-PB", "support", 157.5, 16.0, 36.0, 20.0, "ped_only", "personas", "SUP-08", "SUP-08 PB+P2+P3 (720 m²/pl)"),
+        _block("SUP-08-COM", "support", 157.5, 6.0, 18.0, 10.0, "ped_only", "personas", "SUP-08", "SUP-08 Comedor (180 m²)"),
+        _block("SUP-08-OFF", "support", 157.5, 0.0, 10.0, 6.0, "ped_only", "personas", "SUP-08", "SUP-08 Office (60 m²)"),
+        _block("PED-E", "aisle", 193.5, 37.5, 1.5, 112.5, "none", "peaton", label="Paso Peatonal Este"),
+        _block("TRUNK-SEP-FE", "aisle", 62.9, 108.0, 130.6, 5.0, "none", "vehiculos", label="Barrera Al/Fe (5,0 m)"),
+        _block("OP-140", "prod", 62.9, 113.0, 5.0, 8.0, "any1", "acero", label="OP-140 (2 uds)"),
+        _block("Q-CIG-FIN", "quarantine", 68.5, 113.0, 4.0, 4.0, "any1", "acero", label="Q-CIG-FIN"),
+        _block("OP-130", "prod", 73.5, 115.0, 12.0, 6.0, "any1", "acero", label="OP-130 (2 uds)"),
+        _block("Q-CIG-120", "quarantine", 86.0, 117.0, 2.0, 4.0, "any1", "acero", label="Q-CIG-120"),
+        _block("OP-120", "prod", 88.5, 113.5, 25.5, 7.5, "any1", "acero", label="OP-120 (3 uds)"),
+        _block("WIP-CIG-3", "wip", 114.5, 113.0, 4.5, 8.0, "any1", "acero", label="WIP-CIG-3"),
+        _block("OP-100", "prod", 119.5, 113.0, 12.0, 8.0, "any1", "acero", label="OP-100 (2 uds)"),
+        _block("OP-95", "cond", 132.0, 114.5, 6.5, 6.5, "any1", "condicional", label="OP-95 (Reserva)"),
+        _block("OP-90", "prod", 139.0, 113.0, 38.0, 8.0, "any1", "acero", label="OP-90 CBN (4 uds)"),
+        _block("Q-CIG-90", "quarantine", 177.0, 113.0, 2.0, 4.0, "any1", "acero", label="Q-CIG-90"),
+        _block("WIP-CIG-2B", "wip", 180.0, 113.0, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2B (enfr.)"),
+        _block("TRUNK-CIG-M", "aisle", 62.9, 121.0, 130.6, 5.8, "none", "vehiculos", label="Troncal Cigüeñal M (5,8 m)"),
+        _block("BR-CIG-E1", "aisle", 189.0, 113.0, 4.5, 8.0, "none", "vehiculos", label="Enlace Este CIG-1 (4,5 m)"),
+        _block("BR-CIG-E2", "aisle", 189.0, 126.8, 4.5, 8.0, "none", "vehiculos", label="Enlace Este CIG-2 (4,5 m)"),
+        _block("OP-10", "prod", 62.9, 126.8, 15.0, 4.0, "any1", "acero", label="OP-10 (3 uds)"),
+        _block("Q-REC-FE", "quarantine", 62.9, 130.8, 6.0, 4.0, "any1", "acero", label="Q-REC-FE"),
+        _block("WIP-CIG-1", "wip", 68.9, 130.8, 9.0, 4.0, "any1", "acero", label="WIP-CIG-1"),
+        _block("OP-20", "prod", 78.0, 126.8, 6.0, 8.0, "any1", "acero", label="OP-20 (1 ud)"),
+        _block("OP-30-50", "prod", 84.1, 126.8, 38.0, 8.0, "any1", "acero", label="OP-30/40/50 (4 uds)"),
+        _block("OP-60-110", "prod", 122.2, 126.8, 24.0, 8.0, "any1", "acero", label="OP-60/110 (4 uds)"),
+        _block("OP-70", "prod", 146.3, 127.3, 15.0, 7.5, "any1", "acero", label="OP-70 (2 uds)"),
+        _block("WIP-CIG-2A", "wip", 161.4, 126.8, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2A (4->36)"),
+        _block("OP-80", "prod", 166.5, 126.8, 22.5, 8.0, "any1", "acero", label="OP-80 (3 uds)"),
+        _block("TRUNK-N", "aisle", 62.9, 134.8, 130.6, 5.2, "none", "vehiculos", label="Troncal Técnico N (5,2 m)"),
+        _block("SUP-03", "support", 62.9, 140.0, 24.0, 10.0, "any1", "calidad", label="SUP-03 Metrología (Cond.)"),
+        _block("SUP-05-06", "support", 90.0, 140.0, 54.0, 10.0, "any1", "residuos", label="SUP-05-06 Residuos/Salas"),
+        _block("SUP-04", "support", 148.0, 140.0, 36.0, 10.0, "any1", "apoyo", label="SUP-04 Utillajes/Mant."),
     ]
 
     return {
         "I": {
             "id": "I",
-            "nombre": "Implantación en I (avance longitudinal Oeste-Este)",
-            "largo_m": 250.0,
-            "ancho_m": 112.0,
-            "superficie_bruta_m2": 28000.0,
-            "relacion_aspecto": round(250.0 / 112.0, 3),
+            "nombre": "Implantación en I (avance Oeste-Este, muelles opuestos y almacenes en fachada)",
+            "largo_m": 234.0,
+            "ancho_m": 125.0,
+            "superficie_bruta_m2": 29250.0,
+            "superficie_plantas_elevadas_m2": 1440.0,
+            "superficie_construida_total_m2": 30690.0,
+            "relacion_aspecto": round(234.0 / 125.0, 3),
             "elementos": I_items,
         },
         "U": {
             "id": "U",
-            "nombre": "Implantación en U (frente logístico concentrado al Oeste y retorno propio por familia)",
-            "largo_m": 200.0,
-            "ancho_m": 140.0,
-            "superficie_bruta_m2": 28000.0,
-            "relacion_aspecto": round(200.0 / 140.0, 3),
+            "nombre": "Implantación en U (frente logístico concentrado al Oeste y retornos por familia)",
+            "largo_m": 195.0,
+            "ancho_m": 150.0,
+            "superficie_bruta_m2": 29250.0,
+            "superficie_plantas_elevadas_m2": 1440.0,
+            "superficie_construida_total_m2": 30690.0,
+            "relacion_aspecto": round(195.0 / 150.0, 3),
             "elementos": U_items,
         },
     }
 
 
 def _side_coverage(block: dict, veh_aisles: list[dict], side: str) -> float:
+    """Calcula la longitud de borde de un bloque cubierta por pasillos vehiculares en un lado."""
     x, y, w, h = block["x_m"], block["y_m"], block["ancho_m"], block["alto_m"]
     cov = 0.0
     for a in veh_aisles:
@@ -769,11 +873,41 @@ def validate_layout(layout: dict, program: dict) -> dict:
     dead_ends = [
         veh_aisles[idx]["id"]
         for idx, nbrs in adj.items()
-        if len(nbrs) < 2 and veh_aisles[idx]["id"] not in {"TRUNK-E", "TRUNK-W-OUT"}
+        if len(nbrs) < 2 and veh_aisles[idx]["id"] not in {"TRUNK-E"}
     ]
     assert not dead_ends, f"{layout['id']} fondos de saco en pasillos de máquina: {dead_ends}"
 
-    # Paridad exacta contra el programa funcional neto (19.202,18 m2 en 43 bloques canónicos)
+    def _shared_dock_contact(a: dict, b: dict) -> float:
+        ox = min(a["x_m"] + a["ancho_m"], b["x_m"] + b["ancho_m"]) - max(a["x_m"], b["x_m"])
+        oy = min(a["y_m"] + a["alto_m"], b["y_m"] + b["alto_m"]) - max(a["y_m"], b["y_m"])
+        if (abs(a["y_m"] + a["alto_m"] - b["y_m"]) < 0.05 or abs(b["y_m"] + b["alto_m"] - a["y_m"]) < 0.05) and ox > 0.5:
+            return _r2(ox)
+        if (abs(a["x_m"] + a["ancho_m"] - b["x_m"]) < 0.05 or abs(b["x_m"] + b["ancho_m"] - a["x_m"]) < 0.05) and oy > 0.5:
+            return _r2(oy)
+        return 0.0
+
+    def _on_exterior_perimeter(blk: dict) -> bool:
+        return (
+            blk["x_m"] <= 1e-6
+            or blk["y_m"] <= 1e-6
+            or abs(blk["x_m"] + blk["ancho_m"] - L) <= 1e-6
+            or abs(blk["y_m"] + blk["alto_m"] - W) <= 1e-6
+        )
+
+    alm_ent, op_in = by_id["ALM-ENT"], by_id["SUP-01-07-OP-IN"]
+    alm_pt, op_out = by_id["ALM-PT"], by_id["SUP-01-07-OP-OUT"]
+    contacto_ent_in = _shared_dock_contact(alm_ent, op_in)
+    contacto_pt_out = _shared_dock_contact(alm_pt, op_out)
+    assert contacto_ent_in >= 12.0, f"{layout['id']} ALM-ENT sin contacto directo con OP-IN: {contacto_ent_in} m"
+    assert contacto_pt_out >= 50.0, f"{layout['id']} ALM-PT sin contacto directo con OP-OUT: {contacto_pt_out} m"
+    for dock_blk in (alm_ent, op_in, alm_pt, op_out):
+        assert _on_exterior_perimeter(dock_blk), f"{layout['id']} {dock_blk['id']} no alcanza fachada exterior"
+
+    sup08_parts = [b for b in blocks if b["canonical_id"] == "SUP-08"]
+    assert {b["id"] for b in sup08_parts} == {"SUP-08-PB", "SUP-08-COM", "SUP-08-OFF"}, f"{layout['id']} subbloques SUP-08"
+    assert abs(by_id["SUP-08-OFF"]["y_m"]) < 1e-6, f"{layout['id']} SUP-08-OFF debe abrir a fachada Sur exterior y=0"
+
+    # Paridad exacta contra el programa funcional neto (19.586,18 m2 en 43 bloques canónicos)
     by_canonical = {}
     for b in blocks:
         cid = b["canonical_id"]
@@ -800,6 +934,7 @@ def validate_layout(layout: dict, program: dict) -> dict:
         "circulacion_total_nave_m2": area_aisles,
         "residuo_geometrico_empaquetado_y_holgura_m2": area_residuo,
         "pct_residuo_geometrico": _r2(100.0 * area_residuo / layout["superficie_bruta_m2"]),
+        "superficie_construida_total_m2": round(layout["superficie_bruta_m2"] + layout.get("superficie_plantas_elevadas_m2", 0.0), 2),
         "nota_residuo_geometrico": (
             "Residuo de empaquetado geométrico entre bloques y pasillos (no sustituye la retícula "
             "estructural de pilares ni la playa exterior de tráiler)."
@@ -808,6 +943,7 @@ def validate_layout(layout: dict, program: dict) -> dict:
         "pasillos_maquina_sin_fondo_saco": True,
         "bloques_con_acceso_vehicular_fisico": len(blocks) - len(bloques_ped_only),
         "bloques_solo_peatonal": bloques_ped_only,
+        "almacenes_en_fachada_muelles": {"contacto_ent_in_m": contacto_ent_in, "contacto_pt_out_m": contacto_pt_out, "sin_troncal_interpuesto": True},
         "separacion_op70_op90_m": sep_op70_op90,
         "n_pasillos_vehiculares": len(veh_aisles),
         "n_corredores_peatonales": len(ped_aisles),
@@ -864,7 +1000,7 @@ def build_aisle_graph_and_distances(layout: dict) -> dict:
 
     # Multipuerto: cada bloque obtiene un puerto en CADA pasillo vehicular adyacente (borde compartido > 0,5 m)
     blocks = [r for r in items if r["categoria"] != "aisle"]
-    bay_ports: dict[str, list[tuple[list[tuple[float, float]], int]]] = {}
+    block_ports_by_id: dict[str, tuple[dict, list[tuple[float, float]]]] = {}
     for b in blocks:
         b_ports: list[tuple[float, float]] = []
         for aid, (typ, coord, seg_s, seg_e), a in lines:
@@ -906,6 +1042,52 @@ def build_aisle_graph_and_distances(layout: dict) -> dict:
             points_per_aisle[best[1]].add(best[2])
             b_ports.append(best[2])
         assert b_ports, f"{layout['id']} sin puertos para {b['id']}"
+        block_ports_by_id[b["id"]] = (b, b_ports)
+
+    # Puertas directas de transferencia entre almacén y playa/interfaz contiguos (>= 5 m borde común, paso 2,00 m)
+    gate_edges: list[tuple[tuple[float, float], tuple[float, float], float]] = []
+    puertas_directas: list[dict] = []
+    for w in (x for x in blocks if x["categoria"] == "warehouse"):
+        for o in (x for x in blocks if x["categoria"] == "ops"):
+            ox_s, ox_e = max(w["x_m"], o["x_m"]), min(w["x_m"] + w["ancho_m"], o["x_m"] + o["ancho_m"])
+            oy_s, oy_e = max(w["y_m"], o["y_m"]), min(w["y_m"] + w["alto_m"], o["y_m"] + o["alto_m"])
+            touch_h = (
+                abs(w["y_m"] + w["alto_m"] - o["y_m"]) < 0.05 or abs(o["y_m"] + o["alto_m"] - w["y_m"]) < 0.05
+            ) and (ox_e - ox_s) >= 5.0
+            touch_v = (
+                abs(w["x_m"] + w["ancho_m"] - o["x_m"]) < 0.05 or abs(o["x_m"] + o["ancho_m"] - w["x_m"]) < 0.05
+            ) and (oy_e - oy_s) >= 5.0
+            if touch_h:
+                gx = round((ox_s + ox_e) / 2.0, 3)
+                gy = round(
+                    w["y_m"] + w["alto_m"]
+                    if abs(w["y_m"] + w["alto_m"] - o["y_m"]) < 0.05
+                    else o["y_m"] + o["alto_m"],
+                    3,
+                )
+                pw = (gx, round(gy - 1.0 if w["y_m"] < o["y_m"] else gy + 1.0, 3))
+                po = (gx, round(gy + 1.0 if w["y_m"] < o["y_m"] else gy - 1.0, 3))
+                block_ports_by_id[w["id"]][1].append(pw)
+                block_ports_by_id[o["id"]][1].append(po)
+                gate_edges.append((pw, po, 2.0))
+                puertas_directas.append({"almacen": w["id"], "playa": o["id"], "contacto_m": _r2(ox_e - ox_s), "paso_m": 2.0})
+            elif touch_v:
+                gy = round((oy_s + oy_e) / 2.0, 3)
+                gx = round(
+                    w["x_m"] + w["ancho_m"]
+                    if abs(w["x_m"] + w["ancho_m"] - o["x_m"]) < 0.05
+                    else o["x_m"] + o["ancho_m"],
+                    3,
+                )
+                pw = (round(gx - 1.0 if w["x_m"] < o["x_m"] else gx + 1.0, 3), gy)
+                po = (round(gx + 1.0 if w["x_m"] < o["x_m"] else gx - 1.0, 3), gy)
+                block_ports_by_id[w["id"]][1].append(pw)
+                block_ports_by_id[o["id"]][1].append(po)
+                gate_edges.append((pw, po, 2.0))
+                puertas_directas.append({"almacen": w["id"], "playa": o["id"], "contacto_m": _r2(oy_e - oy_s), "paso_m": 2.0})
+
+    bay_ports: dict[str, list[tuple[list[tuple[float, float]], int]]] = {}
+    for b, b_ports in block_ports_by_id.values():
         bay_ports.setdefault(b["canonical_id"], []).append((list(dict.fromkeys(b_ports)), b["unidades_subbloque"] or 1))
 
     graph: dict[tuple[float, float], list[tuple[tuple[float, float], float]]] = {}
@@ -921,11 +1103,14 @@ def build_aisle_graph_and_distances(layout: dict) -> dict:
         for p, q in pairwise(pts):
             add_edge(p, q, abs(p[0] - q[0]) + abs(p[1] - q[1]))
 
-    for u, v, w in cross_edges:
+    for u, v, w in cross_edges + gate_edges:
         add_edge(u, v, w)
 
+    aisle_nodes = set().union(*points_per_aisle.values())
     nodos_hoja = []
     for u, edges in sorted(graph.items()):
+        if u not in aisle_nodes:
+            continue
         nbrs = {v for v, _ in edges if v != u}
         if len(nbrs) == 1:
             aisle_ids = sorted(aid for aid, _, _ in lines if u in points_per_aisle[aid])
@@ -967,6 +1152,7 @@ def build_aisle_graph_and_distances(layout: dict) -> dict:
         "nodos_grafo": len(graph),
         "nodos_hoja_grafo_ejes": nodos_hoja,
         "ramales_maquina_sin_hojas_en_grafo_ejes": True,
+        "puertas_transferencia_directa_almacen_playa": puertas_directas,
         "puertos": {
             cid: [[list(pt) for pt in ports] for ports, _ in bay_list]
             for cid, bay_list in bay_ports.items()
@@ -1160,8 +1346,9 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
     return {
         "metrica": (
             "Camino mínimo ortogonal (Manhattan) sobre red multipuerto en todos los pasillos vehiculares "
-            "adyacentes (>= 4,2 m) ponderado por unidades en sub-bahías; los almacenes se miden desde sus "
-            "puertos perimetrales (el recorrido interno selectivo de 4,2 m es idéntico en I y U y se cancela en Δ(U - I))."
+            "adyacentes (>= 4,2 m) más puertas directas de 2,00 m en almacén-playa contiguos (S-01, S-02, S-03) "
+            "sin troncal interpuesto, ponderado por unidades en sub-bahías; el recorrido interno selectivo de "
+            "4,2 m es idéntico en I y U y se cancela en Δ(U - I)."
         ),
         "unidades_transferencia_y_masas": {
             "bastidor_almacen_12": {
@@ -1225,15 +1412,16 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
             "U_km_anuales_ida_y_vuelta_2x": totales["U"]["km_anuales_ida_y_vuelta"],
             "por_grupo_km_ida": por_grupo,
             "nota_interpretacion": (
-                "El grafo multipuerto elimina los desvíos artificiales por puerto único y revela un compromiso "
-                "estructural real: I resulta más corta en alimentación de aluminio (ALM-ENT -> CUL-01) y ofrece "
-                "mayor desacoplamiento térmico/CBN entre OP-70 y OP-90 (22,50 m frente a 5,80 m en U), mientras "
-                "U recorta recepción férrea (L-03A/B, L-06) y muestreo hacia SUP-03 (Q-S-TAP-CMM/EXT, cota superior "
-                "sin agrupación). Cada puerto se ubica en el centroide del frente de la célula/sub-bahía sin "
-                "subdividir, por lo que traspasos entre células largas adyacentes (p. ej. G-09 o G-10) miden distancia "
-                "entre centroides por pasillo sin alterar el balance macro dominado por L-03A/B, L-04 y Q-S-TAP-*. "
-                "Incluye solo frecuencias cuantificadas y no declara superioridad definitiva sin simulación "
-                "estocástica ni selección de parcela."
+                "Con almacenes adosados directamente a fachada de muelles y paso directo de 2,00 m en S-01/S-02/S-03 "
+                "(150,00 km/año simétricos en expedición y retornables vacíos), se invierte el signo frente al modelo "
+                "previo con vial troncal interpuesto: I reduce el recorrido anual cuantificado frente a U en -5.021,69 km/año "
+                "(41.297,39 frente a 46.319,08 km/año, +12,16 % en U) y mantiene mayor desacoplamiento térmico/CBN entre "
+                "OP-70 y OP-90 (24,36 m frente a 6,30 m). El contraste obedece a la adyacencia directa Oeste de I en "
+                "recepción/alimentación de culata (L-01..L-04, especialmente ALM-ENT -> CUL-01: 44,33 m en I frente a "
+                "148,75 m en U), mientras U conserva ventaja en tapa (ALM-ENT -> TAP-01: 20,30 m frente a 70,85 m), "
+                "muestreo a SUP-03 (1.471,77 frente a 3.128,55 km) y residuos (201,38 frente a 341,18 km), además de "
+                "recuperar fachada Norte exterior para SUP-03/05-06/04. Incluye solo frecuencias cuantificadas y no "
+                "declara superioridad definitiva sin simulación estocástica ni selección de parcela."
             ),
         },
         "matriz_origen_destino": pares,
@@ -1248,6 +1436,10 @@ def analyze_siting_and_height(canonical: dict) -> dict:
     ii = {im["id"]: im for im in datos["data/emplazamiento/identificacion-inmuebles.json"]["inmuebles"]}
     ef = {c["espacio_id"]: c for c in datos["data/emplazamiento/encajes-finalistas.json"]["casos"]}
 
+    objetivo_pb_m2 = 29250.0
+    objetivo_edif_total_m2 = 30690.0
+    elevadas_sup08_m2 = 1440.0
+
     contraste_parcelas = []
     for c in env["escenario_referencia_entregas_continuadas"]["contraste_parcelas"]:
         eid = c["espacio_id"]
@@ -1261,21 +1453,24 @@ def analyze_siting_and_height(canonical: dict) -> dict:
         h_max = ii[eid].get("parametros_ficha", {}).get("altura_maxima_m") or ii[eid].get("parametros_ordenanza", {}).get("altura_cubierta_maxima_m")
         if eid == "ESP-CYL-04":
             consecuencia = (
-                "Excede tanto su techo de ocupación en planta baja (17.423,55 m²) como su edificabilidad total "
-                "(17.456,81 m²) incluso con solo los 19.202,18 m² netos antes de pasillos, además del límite de "
-                "10 m de altura; inviable en esta configuración sin revisión sustancial."
+                "Excede tanto su techo de ocupación en planta baja (17.423,55 m², déficit 11.826,45 m²) como su "
+                "edificabilidad total (17.456,81 m², déficit 13.233,19 m² sobre 30.690,00 m²) incluso frente a los "
+                "19.586,18 m² netos en PB / 21.026,18 m² construidos antes de pasillos, además del límite de 10 m "
+                "de altura; inviable en esta configuración sin revisión sustancial."
             )
         elif eid == "ESP-CYL-01":
             consecuencia = (
-                "Excede tanto su techo de ocupación en planta baja (21.023,12 m²) como su edificabilidad máxima "
-                "(21.023,12 m²) incluso reduciendo almacenes a 5N/3N (~24.496,66 m² en una planta); inviable en una "
-                "sola parcela M2-08..M2-12 sin replanteo de edificabilidad o parcela adicional."
+                "Excede tanto su techo de ocupación en planta baja (21.023,12 m², déficit 8.226,88 m²) como su "
+                "edificabilidad máxima (21.023,12 m², déficit 9.666,88 m²) incluso reduciendo almacenes a 5N/3N "
+                "(~25.746,66 m² en PB / ~27.186,66 m² construidos); inviable en una sola parcela M2-08..M2-12 sin "
+                "replanteo de edificabilidad o parcela adicional."
             )
         else:
+            holgura_edif = round(techo_edif - objetivo_edif_total_m2, 2)
             consecuencia = (
-                "Supera ocupación máxima en planta baja de una nave de 28.000 m² conservando holgura dentro de "
-                "su edificabilidad total; exige estudiar incremento de niveles de estantería, entreplantas técnicas "
-                "o ajuste de encaje al volver a emplazamiento."
+                f"Supera su techo de ocupación en planta baja (29.250,00 m², déficit {round(objetivo_pb_m2 - techo_pb, 2):,.2f} m²), "
+                f"conservando +{holgura_edif:,.2f} m² de margen sobre la edificabilidad total construida (30.690,00 m² "
+                "con P2+P3 de SUP-08); exige elevar estanterías, entreplantas técnicas o ajustar parcela/encaje."
             )
         contraste_parcelas.append(
             {
@@ -1285,9 +1480,12 @@ def analyze_siting_and_height(canonical: dict) -> dict:
                 "techo_ocupacion_pb_m2": techo_pb,
                 "techo_edificabilidad_m2": techo_edif,
                 "altura_maxima_referencia_m": h_max,
-                "cumple_una_planta_28000_m2": techo_pb >= 28000.0,
-                "deficit_ocupacion_pb_m2": round(28000.0 - techo_pb, 2),
-                "cumple_edificabilidad_total_28000_m2": techo_edif >= 28000.0,
+                "nave_objetivo_pb_m2": objetivo_pb_m2,
+                "edificabilidad_objetivo_total_m2": objetivo_edif_total_m2,
+                "cumple_una_planta_pb_m2": techo_pb >= objetivo_pb_m2,
+                "deficit_ocupacion_pb_m2": round(objetivo_pb_m2 - techo_pb, 2),
+                "cumple_edificabilidad_total_con_sup08_m2": techo_edif >= objetivo_edif_total_m2,
+                "margen_o_deficit_edificabilidad_m2": round(techo_edif - objetivo_edif_total_m2, 2),
                 "consecuencia": consecuencia,
             }
         )
@@ -1299,7 +1497,7 @@ def analyze_siting_and_height(canonical: dict) -> dict:
         ent = disponer(1251, 1, n_ent, 4.2, alm_cfg)
         suma = round(pt["superficie_m2"] + ent["superficie_m2"], 2)
         ahorro = round(10023.18 - suma, 2)
-        nave_est = round(28000.0 - ahorro, 2)
+        nave_est = round(objetivo_pb_m2 - ahorro, 2)
         sensibilidad_altura.append(
             {
                 "caso": tag,
@@ -1312,6 +1510,7 @@ def analyze_siting_and_height(canonical: dict) -> dict:
                 "suma_almacenes_m2": suma,
                 "ahorro_suelo_frente_base_m2": ahorro,
                 "nave_estimada_en_una_planta_m2": nave_est,
+                "edificabilidad_estimada_con_p2_p3_m2": round(nave_est + elevadas_sup08_m2, 2),
                 "verificaciones_pendientes": (
                     "Exige comprobar holgura vertical Y3 (UNE-EN 15620: 100 mm a 6 m, 125 mm a 9 m), "
                     "desplome global phi_uls >= 1/500, Qph, impacto accidental 2,5/1,25 kN y losa (UNE-EN 15512:2021+A1:2024), "
@@ -1360,134 +1559,122 @@ def catalog_crossings() -> dict:
         ),
         "limitaciones_fisicas_implantacion": [
             "La retirada o sustitución de cuerpos de máquina de 5×4 m (CUL-01, TAP-01) a través de ramales de 4,2 m exige ventana de parada y despeje controlado conforme al RD 1215/1997.",
-            "En la alternativa I, OP-100 queda enfrentada a OP-30-50 al otro lado de BR-CIG (4,2 m): es una adyacencia de calidad con flujo ya aguas abajo tras OP-90, sin retorno al desbaste.",
-            "En la alternativa U, OP-95 ocupa una bahía física de reserva puenteada en la línea de retorno entre OP-90 y OP-100 (freq=0 en caso base), mientras en I se sitúa fuera de línea al Norte de TRUNK-N-E.",
-            "En la alternativa U, el núcleo semicentral (SUP-03 y SUP-04) carece de fachada exterior directa y depende del corredor técnico TRUNK-MID1 / TRUNK-SEP-FE para extracción, calibración y retirada.",
+            "En la alternativa I, el paso entre zona aluminio y zona acero emplea pasos peatonales balizados (PED-SUP-E -> PED-N-CIG1..3) sobre TRUNK-AL-C, TRUNK-SEP-FE y TRUNK-N-E; en ambas alternativas SUP-08-OFF abre directamente al Sur y=0 para carga de catering sin cruzar producción.",
+            "Tanto en I como en U, OP-95 ocupa una bahía física de reserva puenteada junto a OP-90/OP-100 (freq=0 en caso base), fuera del camino principal hasta eventual activación de superacabado.",
+            "Al ubicar SUP-03, SUP-05-06 y SUP-04 en la fachada Norte exterior de ambas configuraciones (en I junto a TRUNK-N-E / fachada Norte y=125 m; en U en y=140..150 m), se resuelve la antigua falta de fachada exterior directa en U.",
         ],
         "interfaces_paralelas_segregacion": [
             {
                 "id": "INT-I-01",
                 "layout": "I",
-                "tramo": "PED-SW (X=17,0..74,9 m; Y=12,0..13,5 m) || esquina Sur TRUNK-S y ALM-ENT",
-                "tratamiento": "Barandilla y rodapié de segregación peatón-vehículo en el frente de acceso de personal (RD 486/1997).",
+                "tramo": "PED-PROD-W (X=124,6..126,1 m) y PED-SUP-N (Y=36,0..37,5 m) || cuerpo principal SUP-08-PB y TRUNK-AL-C",
+                "tratamiento": "Barandilla y rodapié de segregación peatón-vehículo entre salida de vestuarios PB y vial TRUNK-AL-C (RD 486/1997).",
             },
             {
                 "id": "INT-I-02",
                 "layout": "I",
-                "tramo": "PED-E-CIG (X=248,5..250,0 m; Y=65,4..112,0 m) || BR-CIG-E",
-                "tratamiento": "Defensa continua lateral entre corredor peatonal Este y cierre de acero BR-CIG-E.",
+                "tramo": "PED-N-CIG1..3 (X=162,1..163,6 m) || TRUNK-E-INT (X=163,6..168,6 m)",
+                "tratamiento": "Defensa física continua entre pasillo peatonal de personal hacia zona acero/apoyos Norte y troncal Este de acceso a ALM-PT.",
             },
             {
                 "id": "INT-U-01",
                 "layout": "U",
-                "tramo": "Frente Norte SUP-08 / PED-S (X=140,0..188,0 m; Y=12,0..13,5 m) || TRUNK-S-E (48 m paralelos)",
-                "tratamiento": "Barrera física continua / quitamiedos entre PED-S y TRUNK-S-E con paso únicamente en extremos (RD 486/1997).",
+                "tramo": "PED-PROD-W / PED-SUP-N / PED-SUP-W (X=152,8..195,0 m; Y=16,0..37,5 m) || TRUNK-S-E (Y=37,5..42,5 m)",
+                "tratamiento": "Barrera física continua / quitamiedos separando acceso peatonal de SUP-08-PB y enlace hacia PED-E frente a TRUNK-S-E (RD 486/1997).",
             },
             {
                 "id": "INT-U-02",
                 "layout": "U",
-                "tramo": "PED-E (X=198,5..200,0 m; Y=13,5..140,0 m) || BR-CIG-E y cabezales CUL-01E/OP-80",
-                "tratamiento": "Segregación lateral continua en todo el flanco Este con cruces marcados solo en desembocaduras TRUNK-S-E, TRUNK-SEP-FE y TRUNK-N.",
+                "tramo": "PED-E (X=193,5..195,0 m; Y=37,5..150,0 m) || BR-U4 y enlaces Este CIG-1/2",
+                "tratamiento": "Segregación lateral continua en todo el flanco Este con cruces marcados solo en desembocaduras TRUNK-SEP-FE, TRUNK-CIG-M y TRUNK-N.",
             },
         ],
         "cruces_I": [
             {
                 "id": "CR-I-01",
-                "ubicacion_m": [74.9, 67.8],
-                "flujos": ["Peatones SUP-08 -> PED-MID-N1", "Carretillas TRUNK-AL-C / TRUNK-MID1"],
-                "tratamiento": "Paso peatonal semaforizado/balizado con barreras de retención y espejo convexo antes de entrar en PED-MID-N1.",
+                "ubicacion_m": [17.0, 60.4],
+                "flujos": ["Transferencia SUP-01-07-OP-IN -> REC-AL / ALM-ENT", "Tráfico en TRUNK-W-REC / TRUNK-W-HOR"],
+                "tratamiento": "Regulación de cruce en esquina de recepción aluminio con espejos y prioridad de descarga sin invadir paso directo ALM-ENT ↔ OP-IN.",
             },
             {
                 "id": "CR-I-02",
-                "ubicacion_m": [74.15, 88.4],
-                "flujos": ["Peatones PED-MID-N1 <-> PED-MID-N2", "Tráfico en ramal BR-NW (4,2 m)"],
-                "tratamiento": "Cruce ortogonal balizado sobre la boca Este de BR-NW con prioridad peatonal señalizada.",
+                "ubicacion_m": [54.3, 64.9],
+                "flujos": ["Recepción acero/barras hacia OP-10 / WIP-CIG-1", "Tráfico Norte-Sur de aluminio en TRUNK-W-INT (5,0 m)"],
+                "tratamiento": "Cruce ortogonal señalizado con prioridad para barras de forja hacia CIG sobre TRUNK-W-INT.",
             },
             {
                 "id": "CR-I-03",
-                "ubicacion_m": [123.0, 93.3],
-                "flujos": ["Viruta Al (CUL-01/TAP-01) hacia SUP-05-06", "Tráfico acero/PT en TRUNK-MID2"],
-                "tratamiento": "Contenedores cerrados por lote de viruta de aluminio con horario/franja controlada al cruzar TRUNK-MID2 hacia TRUNK-N-E.",
+                "ubicacion_m": [137.6, 80.5],
+                "flujos": ["Contenedores cerrados de viruta Al (CUL-01/TAP-01 -> SUP-05-06)", "Flujo longitudinal de acero en TRUNK-SEP-FE (5,0 m)"],
+                "tratamiento": "Contenedores cerrados por lote de viruta de aluminio con horario/franja controlada al cruzar hacia zona Norte.",
             },
             {
                 "id": "CR-I-04",
-                "ubicacion_m": [74.15, 106.5],
-                "flujos": ["Peatones desembocadura Norte PED-MID-N2", "Tráfico vehicular longitudinal en TRUNK-N-W (5,5 m)"],
-                "tratamiento": "Paso ortogonal balizado en encuentro PED-MID-N2 / TRUNK-N-W con barrera de retención peatonal y espejo (RD 486/1997).",
+                "ubicacion_m": [162.85, 40.0],
+                "flujos": ["Peatones PED-SUP-N / PED-SUP-E -> PED-N-CIG1", "Tráfico vehicular en extremo Este de TRUNK-AL-C (5,0 m)"],
+                "tratamiento": "Paso peatonal balizado con barrera de retención y espejo convexo sobre TRUNK-AL-C (RD 486/1997).",
             },
             {
                 "id": "CR-I-05",
-                "ubicacion_m": [188.0, 80.5],
-                "flujos": ["Maniobras cigüeñal OP-60-110 / OP-100 / OP-70 / WIP-CIG-2B -> OP-90", "Retirada de equipos 5×4 m en ramal BR-CIG (4,2 m)"],
-                "tratamiento": "Regulación de prioridad/sentido único alterno sobre BR-CIG (4,2 m, sin doble carril simultáneo para cargas anchas) y despeje programado en mantenimiento (RD 1215/1997).",
+                "ubicacion_m": [91.0, 93.1],
+                "flujos": ["Maniobras cigüeñal OP-70 / OP-60-110 / OP-100 -> OP-90", "Retirada de equipos 5×4 m en ramal BR-CIG (4,2 m)"],
+                "tratamiento": "Regulación de prioridad/sentido único alterno sobre BR-CIG (4,2 m) y despeje programado en mantenimiento (RD 1215/1997).",
             },
             {
                 "id": "CR-I-06",
-                "ubicacion_m": [248.5, 67.9],
-                "flujos": ["Peatones PED-E-CIG", "Desembocadura Este de TRUNK-SEP-FE (5,0 m)"],
-                "tratamiento": "Paso peatonal perimetral Este protegido con quitamiedos y señalización prioritaria en cabecera de TRUNK-SEP-FE.",
+                "ubicacion_m": [162.85, 80.5],
+                "flujos": ["Peatones PED-SUP-E -> PED-N-CIG1", "Desembocadura Este de TRUNK-SEP-FE (5,0 m)"],
+                "tratamiento": "Paso peatonal protegido con quitamiedos y señalización prioritaria en cabecera de TRUNK-SEP-FE.",
             },
             {
                 "id": "CR-I-07",
-                "ubicacion_m": [248.5, 93.3],
-                "flujos": ["Peatones PED-E-CIG", "Desembocadura Este de TRUNK-N-E (5,4 m)"],
-                "tratamiento": "Paso peatonal protegido en encuentro PED-E-CIG / TRUNK-N-E con barrera de retención y control visual en giro.",
+                "ubicacion_m": [162.85, 105.9],
+                "flujos": ["Peatones PED-N-CIG2 -> PED-N-CIG3", "Desembocadura Este de TRUNK-N-E (5,4 m)"],
+                "tratamiento": "Paso peatonal protegido en encuentro PED-N-CIG / TRUNK-N-E con barrera de retención y control visual en giro.",
             },
         ],
         "cruces_U": [
             {
                 "id": "CR-U-01",
-                "ubicacion_m": [6.0, 67.9],
-                "flujos": ["Muelles Oeste entrada IN (Norte) y salida OUT (Sur)"],
-                "tratamiento": "Separación física interior de 5,0 m (TRUNK-DIV-W) y playas segregadas; riesgo operativo remanente en acceso exterior común de parcela.",
+                "ubicacion_m": [6.0, 79.9],
+                "flujos": ["Muelles Oeste salida OUT (Sur) y entrada IN (Norte)"],
+                "tratamiento": "Separación física interior de 5,0 m (TRUNK-DIV-W) entre ambos grupos de muelles con acceso directo sin vial entre almacén y playa; riesgo operativo remanente en playa exterior común de camiones.",
             },
             {
                 "id": "CR-U-02",
-                "ubicacion_m": [198.5, 111.7],
-                "flujos": ["Peatones PED-E", "Desembocadura Este de TRUNK-SEP-FE (5,0 m)"],
-                "tratamiento": "Pasillo perimetral Este (1,5 m) protegido por quitamiedos con paso balizado en cabecera de TRUNK-SEP-FE.",
+                "ubicacion_m": [60.4, 84.15],
+                "flujos": ["Recepción aluminio SUP-01-07-OP-IN -> REC-AL", "Tráfico en TRUNK-MID1 (5,0 m)"],
+                "tratamiento": "Paso balizado sobre TRUNK-MID1 respetando paso directo ALM-ENT ↔ OP-IN al Oeste.",
             },
             {
                 "id": "CR-U-03",
-                "ubicacion_m": [126.9, 98.0],
-                "flujos": ["Retornos CUL-04/TAP-04 hacia ALM-PT", "Acceso muestras/mantenimiento a núcleo SUP-03/04 sin fachada exterior"],
-                "tratamiento": "Entrada lateral de muestras a SUP-03 por pasillo TRUNK-SEP-FE / TRUNK-MID1 manteniendo separación Al vs Fe.",
+                "ubicacion_m": [109.9, 89.9],
+                "flujos": ["Retornos aluminio TAP-01/CUL-04/TAP-04 hacia ALM-PT", "Tráfico transversal en TRUNK-MID2 / BR-CORE"],
+                "tratamiento": "Regulación de intersección en eje TRUNK-MID2 manteniendo segregación física frente a cigüeñal al Norte.",
             },
             {
                 "id": "CR-U-04",
-                "ubicacion_m": [140.0, 125.1],
-                "flujos": ["Reentrada acabada OP-100 -> OP-60-110 -> WIP-CIG-3 (cunas no abrasivas)", "Flujo previo OP-30-50 -> OP-60-110 y retirada de lodos CBN OP-90 -> SUP-05-06 en TRUNK-N (5,8 m)"],
-                "tratamiento": "Flujo regulado y segregado por contenedor/cuna dentro de la pierna acero sobre eje TRUNK-N (5,8 m) sin invadir la zona aluminio al Sur de TRUNK-SEP-FE.",
+                "ubicacion_m": [135.0, 123.9],
+                "flujos": ["Reentrada acabada OP-100 -> WIP-CIG-3 -> OP-120 (cunas no abrasivas)", "Flujo paralelo OP-60-110 -> OP-70 y lodos CBN OP-90 -> SUP-05-06"],
+                "tratamiento": "Flujo regulado y segregado por contenedor/cuna dentro de la pierna acero sobre eje TRUNK-CIG-M (5,8 m) sin invadir la zona aluminio.",
             },
             {
                 "id": "CR-U-05",
-                "ubicacion_m": [82.4, 111.7],
-                "flujos": ["Contenedores cerrados de viruta Al (CUL-01/TAP-01 -> SUP-05-06)", "Salida de cigüeñal liberado OP-140 en TRUNK-SEP-FE"],
-                "tratamiento": "Contenedores sellados con franja horaria controlada para impedir coincidencia con lotes limpios salientes de OP-140.",
+                "ubicacion_m": [156.75, 40.0],
+                "flujos": ["Peatones salida PB vestuarios PED-PROD-W / PED-SUP-W hacia producción", "Tráfico vehicular en TRUNK-S-E (5,0 m)"],
+                "tratamiento": "Paso peatonal balizado con barrera de retención y espejo convexo junto al acceso Sur de CUL-01 (RD 486/1997).",
             },
             {
                 "id": "CR-U-06",
-                "ubicacion_m": [157.0, 68.6],
-                "flujos": ["Maniobras de retirada/sustitución de centros 5×4 m (CUL-01, TAP-01) en ramales 4,2 m (BR-U1..U3, BR-CORE)"],
-                "tratamiento": "Ventana de parada y despeje completo del ramal afectado conforme al Anexo II del RD 1215/1997.",
+                "ubicacion_m": [194.25, 110.5],
+                "flujos": ["Peatones corredor PED-E", "Desembocadura Este de TRUNK-SEP-FE (5,0 m)"],
+                "tratamiento": "Paso peatonal perimetral Este protegido por quitamiedos en cabecera de TRUNK-SEP-FE.",
             },
             {
                 "id": "CR-U-07",
-                "ubicacion_m": [129.4, 12.75],
-                "flujos": ["Peatones extremo Oeste de PED-S", "Tráfico longitudinal en TRUNK-MID2 (5,0 m)"],
-                "tratamiento": "Paso peatonal balizado con barrera de retención en encuentro PED-S / TRUNK-MID2.",
-            },
-            {
-                "id": "CR-U-08",
-                "ubicacion_m": [198.5, 16.0],
-                "flujos": ["Peatones extremo Sur de PED-E", "Desembocadura Este de TRUNK-S-E (5,0 m)"],
-                "tratamiento": "Paso ortogonal protegido con bolardos en esquina Sureste sobre cabecera de TRUNK-S-E.",
-            },
-            {
-                "id": "CR-U-09",
-                "ubicacion_m": [198.5, 125.1],
-                "flujos": ["Peatones PED-E hacia zona Norte acero", "Desembocadura Este de TRUNK-N (5,8 m)"],
-                "tratamiento": "Paso balizado y protegido en encuentro PED-E / TRUNK-N con señalización de prioridad y espejo.",
+                "ubicacion_m": [194.25, 123.9],
+                "flujos": ["Peatones corredor PED-E hacia zona Norte acero/apoyos", "Desembocaduras Este de TRUNK-CIG-M y TRUNK-N"],
+                "tratamiento": "Paso balizado y protegido en encuentros PED-E / TRUNK-CIG-M / TRUNK-N con señalización de prioridad.",
             },
         ],
     }
@@ -1610,6 +1797,7 @@ def render_esquema_html(result: dict) -> str:
             f"<td>{hrow['alm_ent_m2']:.2f} m² ({hrow['alm_ent_lados_m'][0]}×{hrow['alm_ent_lados_m'][1]})</td>"
             f"<td>{hrow['suma_almacenes_m2']:.2f} m²</td>"
             f"<td>{hrow['nave_estimada_en_una_planta_m2']:.2f} m²</td>"
+            f"<td>{hrow['edificabilidad_estimada_con_p2_p3_m2']:.2f} m²</td>"
             "</tr>"
         )
 
@@ -1638,6 +1826,47 @@ def render_esquema_html(result: dict) -> str:
                 f"<td>{escape(cr['tratamiento'])}</td>"
                 "</tr>"
             )
+
+    sup08 = next(s for s in prog["apoyos"] if s["id"] == "SUP-08")
+    sup08_pl = sup08["desglose_plantas"]
+    sup08_cap = sup08["base_aforo_y_plantilla_diseno"]
+    p2 = sup08_pl["P2_oficina_ingenieros_y_rrhh"]
+    p3 = sup08_pl["P3_direccion_ingenieros_senior_economia_ade_finanzas"]
+    rows_sup08_html = "".join(
+        f"<tr><td>{escape(a)}</td><td>{escape(b)}</td><td>{escape(c)}</td><td>{escape(d)}</td></tr>"
+        for a, b, c, d in [
+            (
+                "PB · Vestuarios, comedor y primeros auxilios",
+                sup08_pl["PB"]["geometria_m"],
+                f"{sup08_pl['PB']['huella_m2']:,.2f} m²",
+                (
+                    "Vestuarios H/M (230 m²), duchas incl. PMR (80 m²), aseos H/M/visitas incl. PMR (80 m²), "
+                    "botiquín RD 486/1997 (20 m²), recepción/espera (60 m²), núcleo 2 escaleras + ascensor (50 m²), "
+                    "pasillo/instalaciones (200 m²), comedor 84 plazas (180 m²) y cocina/office P <= 20 kW con acceso y=0 (60 m²)."
+                ),
+            ),
+            (
+                "P2 · Oficina ingenieros, RRHH y reuniones",
+                p2["geometria_m"],
+                f"{p2['superficie_m2']:,.2f} m²",
+                (
+                    "Oficina de ingenieros en planta abierta (260 m²), sala RRHH (55 m²), salas reuniones grandes (95 m²), "
+                    "salas pequeñas de recepción/entrevistas (45 m²), archivo (35 m²), baños separados H/M + PMR (50 m²), "
+                    "núcleo vertical (50 m²) y distribuidor/IT (130 m²); 22 puestos fijos."
+                ),
+            ),
+            (
+                "P3 · Dirección, ing. senior, Economía, ADE y Finanzas",
+                p3["geometria_m"],
+                f"{p3['superficie_m2']:,.2f} m²",
+                (
+                    "Puestos/despachos dirección (140 m²), despachos individuales ing. senior (120 m²), perfiles Economía, "
+                    "ADE/Administración (sigla ADI resuelta) y Finanzas (180 m²), apoyo/visitas (65 m²), baños planta + PMR (45 m²), "
+                    "archivo (40 m²), núcleo vertical (50 m²) y distribuidor (80 m²); 19 puestos fijos (+ recepción PB = 42)."
+                ),
+            ),
+        ]
+    )
 
     svg_I = _svg_for_layout(I_lay, cruces["cruces_I"])
     svg_U = _svg_for_layout(U_lay, cruces["cruces_U"])
@@ -1670,21 +1899,21 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <body>
 <main>
 <h1>Programa espacial preliminar de tres familias y contraste a escala I vs U</h1>
-<p class="sub">Culata, tapa de culata y cigüeñal · 300.000 piezas buenas/año por familia · Grafo multipuerto Manhattan · 43 bloques canónicos</p>
-<div class="warn"><strong>Alcance preliminar:</strong> sectorización PCI/RSCIEI (RD 164/2025), retícula estructural de pilares, patio exterior de tráileres, oferta OEM de CUL-03, ISO 16232:2018 en texto íntegro (catálogo ISO/UNE, vista previa &lt;= 10 % blanco y VDA 19.1 contrastados) y simulación estocástica pendientes. El residuo de empaquetado ({pct_res_I:.2f} % en I / {pct_res_U:.2f} % en U) no equivale a patio ni retícula estructural.</div>
+<p class="sub">Culata, tapa de culata y cigüeñal · 300.000 piezas buenas/año por familia · Grafo multipuerto Manhattan con paso directo almacén-playa · 43 bloques canónicos</p>
+<div class="warn"><strong>Alcance preliminar:</strong> sectorización PCI/RSCIEI (RD 164/2025, incluido sector administrativo independiente &gt; 250 m² para SUP-08), retícula estructural de pilares, patio exterior de tráileres, oferta OEM de CUL-03, nómina industrial oficial pendiente en dimensionado-plantilla.md, ISO 16232:2018 en texto íntegro (catálogo ISO/UNE, vista previa &lt;= 10 % blanco y VDA 19.1 contrastados) y simulación estocástica pendientes. El residuo de empaquetado ({pct_res_I:.2f} % en I / {pct_res_U:.2f} % en U) no equivale a patio ni retícula estructural.</div>
 
 <section class="kpis">
   <div class="kpi"><span>Parque base + reserva OP-95</span><strong>{prog["total_unidades_base"]} + 1 = {prog["superficie_produccion_base_m2"]:,.2f} / {prog["superficie_produccion_con_op95_m2"]:,.2f} m²</strong><span>94 aluminio + 30 cigüeñal base · OP-95 (42,25 m²) condicional</span></div>
-  <div class="kpi"><span>Almacenes 3 familias (3N PT / 2N ENT)</span><strong>{prog["superficie_almacenes_m2"]:,.2f} m²</strong><span>107,4×65,4 m + 57,9×51,8 m</span></div>
-  <div class="kpi"><span>Programa neto (sin troncales)</span><strong>{prog["superficie_funcional_neta_total_m2"]:,.2f} m²</strong><span>Supera 12.000 m² antes de pasillos troncales</span></div>
-  <div class="kpi"><span>Envolvente bruta común I y U</span><strong>{I_lay["superficie_bruta_m2"]:,.2f} m²</strong><span>I: 250×112 m · U: 200×140 m (paridad bruta)</span></div>
+  <div class="kpi"><span>Almacenes en fachada de muelles (3N PT / 2N ENT)</span><strong>{prog["superficie_almacenes_m2"]:,.2f} m²</strong><span>107,4×65,4 m + 57,9×51,8 m · paso directo 2,00 m sin troncal interpuesto</span></div>
+  <div class="kpi"><span>Programa neto (PB / construido con SUP-08 3P)</span><strong>{prog["superficie_funcional_neta_total_m2"]:,.2f} / {prog["superficie_funcional_construida_total_m2"]:,.2f} m²</strong><span>PB 19.586,18 m² + P2/P3 1.440,00 m² · supera 12.000 m²</span></div>
+  <div class="kpi"><span>Envolvente común I y U (PB / construida total)</span><strong>{I_lay["superficie_bruta_m2"]:,.2f} / {I_lay["superficie_construida_total_m2"]:,.2f} m²</strong><span>I: 234×125 m · U: 195×150 m (paridad bruta)</span></div>
   <div class="kpi"><span>Recorrido anual cuantificado (ida)</span><strong>I: {res_od["I_km_anuales_ida"]:,.2f} km · U: {res_od["U_km_anuales_ida"]:,.2f} km</strong><span>Δ U vs I: {res_od["diferencia_porcentual_U_vs_I"]:+.2f} % (ida y vuelta 2×: {res_od["I_km_anuales_ida_y_vuelta_2x"]:,.2f} vs {res_od["U_km_anuales_ida_y_vuelta_2x"]:,.2f} km)</span></div>
 </section>
 
 <div class="controls" aria-label="Selector de vista">
   <button class="btn view-btn" data-view="both" aria-pressed="true">Comparar I y U</button>
-  <button class="btn view-btn" data-view="I" aria-pressed="false">Solo I (250×112 m)</button>
-  <button class="btn view-btn" data-view="U" aria-pressed="false">Solo U (200×140 m)</button>
+  <button class="btn view-btn" data-view="I" aria-pressed="false">Solo I (234×125 m)</button>
+  <button class="btn view-btn" data-view="U" aria-pressed="false">Solo U (195×150 m)</button>
 </div>
 <div class="controls" aria-label="Filtros de capa">
   <button class="btn layer-btn" data-layer="all" aria-pressed="true">Todas las capas</button>
@@ -1709,13 +1938,18 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 </div>
 
 <section class="grid-plans both" id="plans">
-  <article class="card" id="card-I"><h3>Alternativa I · 250,0 × 112,0 m (28.000,00 m², relación 2,232:1 · OP-70↔OP-90: {I_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_I}</article>
-  <article class="card" id="card-U"><h3>Alternativa U · 200,0 × 140,0 m (28.000,00 m², relación 1,429:1 · OP-70↔OP-90: {U_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_U}</article>
+  <article class="card" id="card-I"><h3>Alternativa I · {I_lay["largo_m"]:.1f} × {I_lay["ancho_m"]:.1f} m (PB 29.250,00 m² · total 30.690,00 m², relación {I_lay["relacion_aspecto"]:.3f}:1 · OP-70↔OP-90: {I_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_I}</article>
+  <article class="card" id="card-U"><h3>Alternativa U · {U_lay["largo_m"]:.1f} × {U_lay["ancho_m"]:.1f} m (PB 29.250,00 m² · total 30.690,00 m², relación {U_lay["relacion_aspecto"]:.3f}:1 · OP-70↔OP-90: {U_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_U}</article>
 </section>
+
+<h2>Programa del bloque social y oficinas (SUP-08 · 3 plantas = 2.400,00 m²)</h2>
+<p class="sub">Hipótesis auditable de plantilla en 3 capas: <strong>{sup08_cap["capa_1_produccion_directa_simulada_por_turno"]["hipotesis_base_diseno_puestos"]} directos/turno</strong> (sensibilidades {sup08_cap["capa_1_produccion_directa_simulada_por_turno"]["sensibilidad_polivalente_sin_desplazamiento"]} y {sup08_cap["capa_1_produccion_directa_simulada_por_turno"]["sensibilidad_reserva_ciclo_H_RES_01"]}) + <strong>{sup08_cap["capa_2_indirectos_taller_por_turno_hipotesis"]["puestos_por_turno"]} indirectos taller/turno</strong> ({sup08_cap["capa_2_indirectos_taller_por_turno_hipotesis"]["total_planta_por_turno"]} planta/turno) + <strong>{sup08_cap["capa_3_oficinas_recepcion_p2_p3_jornada_diurna"]["puestos_fijos_y_uso"]} oficina/dirección/ADE en P2-P3</strong> y {escape(sup08_cap["capa_3_oficinas_recepcion_p2_p3_jornada_diurna"]["concurrencia_externa_visitas_auditorias_catering"])}; comedor <strong>84 plazas</strong> y cocina P &lt;= 20 kW (CTE DB-SI 1 Tabla 2.1, RD 164/2025 art. 4, CTE DB-SI 3, CTE DB-SUA 1/9 y RD 486/1997).</p>
+<table><thead><tr><th>Planta</th><th>Geometría</th><th>Superficie</th><th>Estancias principales</th></tr></thead>
+<tbody>{rows_sup08_html}</tbody></table>
 
 <h2>Sensibilidad de almacenamiento por altura de estantería</h2>
 <p class="sub">Elevar solo buffers WIP ahorra &lt;= 232 m²; reducir huella requiere elevar estanterías y/o entreplantas. <a href="https://www.youtube.com/watch?v=ZkQfKeqALyE" target="_blank" rel="noopener">Referencia visual ilustrativa no normativa</a> de transporte aéreo elevado, condicionada a UNE-EN 619:2022, UNE-EN ISO 14122-1/2/3:2017, RD 1215/1997 y RD 164/2025.</p>
-<table><thead><tr><th>Caso</th><th>Niveles</th><th>ALM-PT</th><th>ALM-ENT</th><th>Suma almacenes</th><th>Nave aprox. 1 planta</th></tr></thead>
+<table><thead><tr><th>Caso</th><th>Niveles</th><th>ALM-PT</th><th>ALM-ENT</th><th>Suma almacenes</th><th>Nave aprox. PB</th><th>Construido incl. P2+P3</th></tr></thead>
 <tbody>{"".join(rows_height)}</tbody></table>
 
 <h2>Contraste con techos de parcelas finalistas</h2>
@@ -1775,12 +2009,14 @@ def compute_encaje(canonical: dict | None = None) -> dict:
         "nodos_grafo_pasillos": net_I["nodos_grafo"],
         "nodos_hoja_grafo_ejes": net_I["nodos_hoja_grafo_ejes"],
         "ramales_maquina_sin_hojas_en_grafo_ejes": net_I["ramales_maquina_sin_hojas_en_grafo_ejes"],
+        "puertas_transferencia_directa_almacen_playa": net_I["puertas_transferencia_directa_almacen_playa"],
     }
     layouts["U"]["resumen_superficies"] = {
         **res_U,
         "nodos_grafo_pasillos": net_U["nodos_grafo"],
         "nodos_hoja_grafo_ejes": net_U["nodos_hoja_grafo_ejes"],
         "ramales_maquina_sin_hojas_en_grafo_ejes": net_U["ramales_maquina_sin_hojas_en_grafo_ejes"],
+        "puertas_transferencia_directa_almacen_playa": net_U["puertas_transferencia_directa_almacen_playa"],
     }
 
     od = build_od_flows_and_distances(canonical, net_I, net_U)
@@ -1791,9 +2027,10 @@ def compute_encaje(canonical: dict | None = None) -> dict:
     return {
         "estado": "programa_espacial_iu_preliminar_verificado_en_geometria_y_grafo",
         "alcance": (
-            "Programa espacial de tres familias (43 bloques canónicos), insuficiencia de 12.000 m², "
-            "contraste en igualdad de área I (250×112 m) vs U (200×140 m), matriz multipuerto Manhattan O-D, "
-            "sensibilidad de altura y registro normativo BOE/INSST + UNE + ISO 16232:2018."
+            "Programa espacial de tres familias (43 bloques canónicos, PB 19.586,18 m² + P2/P3 SUP-08 1.440,00 m²), "
+            "insuficiencia de 12.000 m², contraste en igualdad de área I (234×125 m) vs U (195×150 m) con almacenes "
+            "adosados a fachada de muelles y paso directo de 2,00 m, matriz multipuerto Manhattan O-D, sensibilidad "
+            "de altura y registro normativo BOE/CTE/INSST + UNE + ISO 16232:2018."
         ),
         "trazabilidad": canonical["huellas"],
         "marco_normativo_y_fuentes": {
@@ -1810,10 +2047,10 @@ def compute_encaje(canonical: dict | None = None) -> dict:
         "envolvente_y_emplazamiento": sit,
         "limites_y_fuera_de_alcance": [
             "No selecciona parcela ni rehace las maniobras exteriores de EMS/dúo-tráiler.",
-            "No selecciona central de fluidos ni fija dotación CMM, plantilla nominal ni tamaño de lotes abiertos en CUL-04/OP-120/OP-140.",
+            "No selecciona central de fluidos ni fija dotación CMM, nómina industrial oficial de dimensionado-plantilla.md (null) ni tamaño de lotes abiertos en CUL-04/OP-120/OP-140.",
             "No ejecuta simulación estocástica comparativa ni valoración económica; tampoco declara superioridad logística definitiva entre I y U.",
             "ISO 16232:2018 verificada en catálogo ISO/UNE, vista previa (blanco <= 10 %) y VDA 19.1, pero pendiente de texto íntegro (no se fijan procedimientos cerrados, blancos por método ni temperatura 20 °C en SUP-03).",
-            "La sectorización PCI/RSCIEI (RD 164/2025) y la retícula estructural de pilares permanecen abiertas para ingeniería de detalle.",
+            "La sectorización PCI/RSCIEI (RD 164/2025 art. 4 para sector administrativo > 250 m²), comprobación literal completa de CTE DB-SI/SUA y la retícula estructural de pilares permanecen abiertas para ingeniería de detalle.",
             "No edita la memoria TFG_Memoria/.",
         ],
     }
@@ -1834,9 +2071,9 @@ def main() -> None:
     I_s = resultado["layouts"]["I"]["resumen_superficies"]
     U_s = resultado["layouts"]["U"]["resumen_superficies"]
     od_s = resultado["intralogistica_y_distancias"]["resumen_recorridos_totales_cuantificados"]
-    print(f"Programa neto: {resultado['programa_espacial']['superficie_funcional_neta_total_m2']:.2f} m2 ({resultado['programa_espacial']['total_unidades_base']} base + 1 OP-95)")
-    print(f"I (250x112): blks={I_s['bloques_funcionales_m2']} + ais={I_s['circulacion_total_nave_m2']} + residuo={I_s['residuo_geometrico_empaquetado_y_holgura_m2']}")
-    print(f"U (200x140): blks={U_s['bloques_funcionales_m2']} + ais={U_s['circulacion_total_nave_m2']} + residuo={U_s['residuo_geometrico_empaquetado_y_holgura_m2']}")
+    print(f"Programa neto PB: {resultado['programa_espacial']['superficie_funcional_neta_total_m2']:.2f} m2 | Construido: {resultado['programa_espacial']['superficie_funcional_construida_total_m2']:.2f} m2 ({resultado['programa_espacial']['total_unidades_base']} base + 1 OP-95)")
+    print(f"I (234x125): blks={I_s['bloques_funcionales_m2']} + ais={I_s['circulacion_total_nave_m2']} + residuo={I_s['residuo_geometrico_empaquetado_y_holgura_m2']}")
+    print(f"U (195x150): blks={U_s['bloques_funcionales_m2']} + ais={U_s['circulacion_total_nave_m2']} + residuo={U_s['residuo_geometrico_empaquetado_y_holgura_m2']}")
     print(f"Distancia anual ida: I={od_s['I_km_anuales_ida']} km/yr | U={od_s['U_km_anuales_ida']} km/yr ({od_s['diferencia_porcentual_U_vs_I']:+.2f}%)")
 
 
