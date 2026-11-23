@@ -681,17 +681,15 @@ Condiciones mecánicas y físicas de implantación para la fase de simulación y
 
 ## Forma del flujo y orientación (`I` frente a `U` en igualdad de programa)
 
-Se comparan directamente en igualdad de programa (`43` bloques canónicos,
-`19.202,18 m²` netos) y de superficie bruta en una planta (`28.000,00 m²`) la
+La comparación histórica de esta tabla partió de un programa común de `43`
+bloques canónicos (`19.202,18 m²` netos y `28.000,00 m²` brutos en una planta). Comparó la
 alternativa en **`I` (250,0 × 112,0 m)** —avance longitudinal entrada→salida— y
 la alternativa en **`U` (200,0 × 140,0 m)** —retorno hacia el frente logístico
-Oeste—. Los antecedentes de `12.000 m²` y `10.831,46 m²` quedan sustituidos para
-el cálculo por esta implantación paramétrica verificable. Ninguna alternativa se
-declara ganadora definitiva sin simulación estocástica y selección de parcela.
-Ninguna de las dos geometrías pega `ALM-ENT` ni `ALM-PT` a la fachada de sus
-muelles. Esa condición, y el programa de tres plantas que el rectángulo de
-`SUP-08` no representa, están en el
-[criterio de autor del bloque social y de la fachada de muelles](#criterio-de-autor-del-bloque-social-y-de-la-fachada-de-muelles).
+Oeste—. En ese antecedente ambos almacenes quedaban separados de la fachada de
+muelles y `SUP-08` era de una planta. Para el cribado se usan las
+[cajas vigentes de 29.250 m²](#envolvente-provisional-de-la-nave-y-comprobación-de-suficiencia),
+con los almacenes adosados a fachada y `SUP-08` de tres plantas. La elección
+sigue abierta a simulación estocástica y selección de parcela.
 
 | Relación que se compara | I (`250 × 112 m`): avance de entrada a salida | U (`200 × 140 m`): retorno al frente logístico Oeste |
 | --- | --- | --- |
