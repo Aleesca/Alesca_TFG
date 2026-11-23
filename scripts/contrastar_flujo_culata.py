@@ -6,6 +6,8 @@ from heapq import heappop, heappush
 from itertools import count
 from math import inf
 
+from simulacion_determinista import simulacion_determinista as det
+
 PIEZAS_CUNA = 4
 MISION_CORTA = (15, 45, 60)
 MISIONES_LARGAS = ((20, 80, 130), (25, 95, 150))
@@ -79,15 +81,16 @@ def simular(
     capacidad = plazas * PIEZAS_CUNA
     inicio_medida, fin_medida = (punto * intervalo for punto in ventana)
     ahora = 0.0
-    admitidas = esperando = salidas = 0
+    admitidas = esperando = entradas_medidas = salidas = 0
 
     def programar(t, accion, *args):
         heappush(eventos, (t, next(orden), accion, args))
 
     def entrada():
-        nonlocal admitidas, esperando
+        nonlocal admitidas, esperando, entradas_medidas
         admitidas += 1
         esperando += 1
+        entradas_medidas += inicio_medida <= ahora < fin_medida
         if admitidas < piezas:
             programar(admitidas * intervalo, entrada)
 
@@ -198,7 +201,9 @@ def simular(
     if grupos[2].procesadas != piezas:
         raise RuntimeError("El flujo se interrumpe antes de vaciar la serie")
     return {
+        "entradas": entradas_medidas,
         "salidas": salidas,
+        "variacion_wip": entradas_medidas - salidas,
         "terminadas": grupos[2].procesadas,
         "vaciado_s": ahora,
         "bloqueo_s": tuple(grupo.bloqueo_s for grupo in grupos),
@@ -208,3 +213,42 @@ def simular(
         "pico_wip": tuple(enlace.pico_wip for enlace in enlaces),
         "viajes": tuple(enlace.viajes for enlace in enlaces),
     }
+
+
+def main():
+    """Publica caudal, cambio de inventario y pérdidas por grupo en la ventana fija."""
+    referencia = det.construir_referencia()
+    intervalo = referencia["intervalo_s"]
+    ventana = (1_000, 8_000)
+    objetivo = ventana[1] - ventana[0]
+    print(f"Objetivo: {objetivo} salidas a {3600 / intervalo:.3f} entradas/h efectiva")
+    print("Los tiempos de CNC se dividen por las entradas de la ventana.")
+    print("Caso | CNC | Salidas | Δ WIP | Bloqueo (s/ent) | Sin piezas (s/ent)")
+    for nombre, plazas, largo, extra in (
+        ("Corto, 1 plaza", 1, False, 0),
+        ("Corto, 2 plazas", 2, False, 0),
+        ("Corto, 3 plazas", 3, False, 0),
+        ("Largo, 3 plazas", 3, True, 0),
+        ("Corto, 3 plazas, +10 s en CUL-A", 3, False, 10),
+    ):
+        for centros in ((9, 20, 20), (9, 21, 20)):
+            resultado = simular(
+                referencia,
+                centros,
+                9_000,
+                plazas,
+                ventana=ventana,
+                recorrido_largo=largo,
+                extra_cul_a_s=extra,
+                comprobar=True,
+            )
+            bloqueo = "/".join(f"{s / objetivo:.3f}" for s in resultado["bloqueo_s"])
+            hambre = "/".join(f"{s / objetivo:.3f}" for s in resultado["hambre_s"])
+            print(
+                f"{nombre} | {sum(centros)} | {resultado['salidas']} | "
+                f"{resultado['variacion_wip']:+d} | {bloqueo} | {hambre}"
+            )
+
+
+if __name__ == "__main__":
+    main()

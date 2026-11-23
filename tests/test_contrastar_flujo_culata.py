@@ -11,6 +11,7 @@ def test_cuna_parcial_entrega_antes_del_retorno_y_respeta_medio_comun():
 
     assert resultado["viajes"] == (1, 1)
     assert resultado["salidas"] == 1  # Entrega a 106 s y último CNC hasta 107 s.
+    assert resultado["variacion_wip"] == -1  # Sale una pieza admitida antes del corte.
     assert resultado["vaciado_s"] == 121  # El medio retorna después de esa salida.
     assert resultado["pico_wip"] == (1, 1)
 

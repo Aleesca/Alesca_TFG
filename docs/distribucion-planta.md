@@ -756,11 +756,10 @@ Se toma la **dedicación por amarre como configuración preferente de diseño**
 por la continuidad de referencias y porque evita alternar útiles entre
 amarres en cada centro. Permite especificar los equipos por amarre, por
 ejemplo distinguir el planeado de `CUL-BRUTO` del indexado lateral de
-`CUL-A`. Se dimensiona desde 49 centros y se estudia la
-reserva de un módulo adicional para `CUL-A` por su escaso margen. La
-implantación y los escenarios publicados de 48 centros conservan su
-condición de referencia agregada. Trasladar la opción dedicada al layout
-requiere comprobar recorridos y espacio para las colas entre amarres.
+`CUL-A`. El [contraste de capacidad](#capacidad-de-cul-01-con-49-y-50-centros)
+decide qué reparto llevar a simulación y presupuesto. La implantación y
+los escenarios publicados de 48 centros son la referencia agregada. Llevar
+los centros dedicados al layout requiere comprobar recorridos y colas.
 El supuesto de dotación y la comparación de atención se recogen en el
 [dimensionado de plantilla](dimensionado-plantilla.md#atención-en-centros-compartidos-y-dedicados-de-cul-01).
 
@@ -875,6 +874,72 @@ plazas desaparece en esa corrida, con máximos en origen de 6 y 8 piezas,
 respectivamente en el primer y segundo enlace, y dos plazas de destino
 ocupadas o reservadas en ambos. Se conservan tres como reserva para el
 contraste de capacidad y las perturbaciones de alimentación.
+
+### Capacidad de CUL-01 con 49 y 50 centros
+
+El [contraste determinista](../scripts/contrastar_flujo_culata.py) usa los
+ciclos publicados y contabiliza un reglaje por cada 20 entradas iniciadas
+en cada grupo. Llegan 9.000 piezas a `CUL-BRUTO`, una cada 56,871888 s de
+reloj efectivo. Se cuentan salidas de `CUL-CIERRES` en los intervalos
+`[1.000, 8.000)`, con objetivo de 7.000 entradas y salidas, equivalente a
+63,300 piezas/h efectiva. La diferencia de entradas y salidas da el cambio
+de inventario dentro del tramo, incluida la cola de entrada.
+
+| Ensayo | Salidas con 49 | Cambio de inventario con 49 | Salidas con 50 | Cambio de inventario con 50 |
+| --- | ---: | ---: | ---: | ---: |
+| Recorrido corto, 1 plaza por extremo | 6.834 | +166 | 7.000 | 0 |
+| Recorrido corto, 2 plazas por extremo | 7.000 | 0 | 7.000 | 0 |
+| Recorrido corto, 3 plazas por extremo | 7.000 | 0 | 7.000 | 0 |
+| Recorridos largos, 3 plazas por extremo | 7.000 | 0 | 7.000 | 0 |
+| Recorrido corto, 3 plazas, +10 s por entrada en `CUL-A` | 6.951 | +49 | 7.000 | 0 |
+
+El caso corto utiliza un par medio–conductor compartido. Los casos largos
+dedican un par a cada enlace. Los tiempos acumulados de recogida, entrega
+y retorno son `20/80/130 s` y `25/95/150 s`, respectivamente. El reloj
+efectivo fija el ritmo del ensayo. Los CNC tienen disponibles sus reservas
+de atención y el modelo supone intercambio inmediato de cunas vacías.
+Se aíslan los tres amarres de `CUL-01` de las demás operaciones, averías y
+rechazos. El incremento de 10 s representa una ocupación sistemática
+adicional de `CUL-A`, por ejemplo por maniobras locales, como sensibilidad.
+
+Con una plaza, los 49 centros acumulan 29,307 s de bloqueo de `CUL-A` por
+entrada. Con dos o tres plazas desaparece el bloqueo en el recorrido corto.
+Los 50 centros sostienen el objetivo incluso con una plaza, con 29,517 s
+de bloqueo de `CUL-A` por entrada. Con tres plazas y 10 s adicionales en
+`CUL-A`, el bloqueo de los 49 se desplaza a `CUL-BRUTO` y el segundo
+traspaso deja más tiempo sin piezas a `CUL-CIERRES`. Al ampliar la serie a
+36.000 entradas y medir en `[2.000, 34.000)`, ambos parques dan 32.000
+salidas en los dos recorridos con tres plazas. Con los 10 s adicionales,
+los 49 dan 31.768 salidas y acumulan 232 piezas. Los 50 dan 32.000.
+El balance estático de `CUL-A` con 49 y esos 10 s de más da
+`20 × 56,871888 / (1.135,726 + 10) = 99,28 %` del objetivo, del mismo orden
+que las 31.768 de 32.000 salidas del ensayo ampliado.
+
+**Llevar 50 centros (9 + 21 + 20) a la siguiente simulación y al
+presupuesto de equipos**, con 49 (9 + 20 + 20) como alternativa de
+comparación. Ambos parques sostienen el objetivo en los casos directos con
+tres plazas. El centro adicional eleva el margen estático de `CUL-A` de
+**1,712 a 58,584 s de ocupación por entrada**. Es la diferencia entre
+`número de centros × 56,871888 s` y la carga de 1.135,726 s por entrada
+en ese amarre. Con 50, el grupo limitante es
+`CUL-CIERRES`, con **43,998 s de margen por entrada**. El margen del grupo
+limitante aumenta 42,286 s, mientras el caudal de los casos directos está
+fijado por la alimentación del ensayo. El presupuesto de máquinas reserva
+64 m² adicionales, de 3.136 a 3.200 m² de módulos, más las esperas y
+maniobras que se dimensionan aparte.
+
+Para reconsiderar 49, la siguiente simulación deberá sostener el objetivo
+sin deriva de inventario con recorridos y maniobras justificados, circulación
+finita de cunas vacías, disponibilidad por máquina y atención simultánea,
+incluyendo perturbaciones y recuperación de ritmo. La reserva de tres
+plazas por extremo es el punto de partida. El parque agregado de 48
+queda como referencia de los resultados de implantación ya publicados.
+
+El contraste se reproduce en Unix con el siguiente comando.
+
+```sh
+bash scripts/uv.sh run --locked python scripts/contrastar_flujo_culata.py
+```
 
 ### Capacidad de lavado, control y auditoría de culata
 
@@ -1240,8 +1305,9 @@ preparación es específica por familia. El mantenimiento común no fija plantil
 
 Los lotes de preparación de `20`, `200` y `1.000`, con la agrupación por caso
 ya usada en el recuento, se conservan. El balance sigue condicionado. Los
-antecedentes de `45` y de `50` centros no sustituyen los `48` del centro de
-culata.
+48 centros corresponden a este balance agregado. Para el presupuesto y la
+siguiente simulación se toma el [reparto dedicado de 50](#capacidad-de-cul-01-con-49-y-50-centros),
+que usa otro criterio que el antecedente de 50 con reglajes por operación.
 
 La extracción de `SUP-03` se adopta como hipótesis de diseño dedicada por
 corriente, aluminio frente a acero, sin número de equipos. El uso compartido
