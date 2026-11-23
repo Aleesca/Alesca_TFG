@@ -1515,7 +1515,7 @@ def analyze_siting_and_height(canonical: dict) -> dict:
                     "Exige comprobar holgura vertical Y3 (UNE-EN 15620: 100 mm a 6 m, 125 mm a 9 m), "
                     "desplome global phi_uls >= 1/500, Qph, impacto accidental 2,5/1,25 kN y losa (UNE-EN 15512:2021+A1:2024), "
                     "régimen PRSES e inspecciones <= 12 meses (UNE-EN 15635:2010), alcance Ast + >=200 mm, "
-                    "gálibo bajo cercha (10 m en Valcorba) y sectorización/rociadores RSCIEI (RD 164/2025)."
+                    "gálibo bajo cercha, altura exterior urbanística y sectorización/rociadores RSCIEI (RD 164/2025)."
                     if (n_pt > 3 or n_ent > 2)
                     else "Hipótesis de partida 3N/2N conservada en este encaje (sujeta a UNE-EN 15620/15635 y RSCIEI)."
                 ),

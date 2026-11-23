@@ -878,7 +878,7 @@ construidos totales con `P2+P3` de `SUP-08`)**:
 
 | Candidatura | Parcela (m²) | Techo ocupación PB (m²) | Edificabilidad total (m²) | Altura máx. | Consecuencia verificada |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `ESP-CYL-04` · Valcorba `2.6.B12` | 38.719 | 17.423,55 | 17.456,81 | 10 m | Excede tanto techo PB (déficit `11.826,45 m²`) como edificabilidad total (déficit `13.233,19 m²`) **incluso frente a `19.586,18 m²` netos PB / `21.026,18 m²` construidos**, más límite de `10 m`; inviable sin revisión sustancial |
+| `ESP-CYL-04` · Valcorba `2.6.B12` | 38.719 | 17.423,55 | 17.456,81 | 10 m de cubierta | Excede tanto techo PB (déficit `11.826,45 m²`) como edificabilidad total (déficit `13.233,19 m²`) **incluso frente a `19.586,18 m²` netos PB / `21.026,18 m²` construidos**. El gálibo interior se comprueba por sección. |
 | `ESP-CYL-01` · Magaz `M2-08..M2-12` | 27.662 | 21.023,12 | 21.023,12 | 15 m | Excede su techo PB (déficit `8.226,88 m²`) y edificabilidad máxima (déficit `9.666,88 m²`) **incluso bajando almacenes a `5N/3N` (`~25.746,66 m²` PB / `~27.186,66 m²` construidos)**; inviable en una sola parcela sin replanteo/parcela adicional |
 | `ESP-ARA-01` · PLATEA `LI-1.7` | 35.200,36 | 24.640,25 | 35.200,36 | — | Supera su techo de ocupación PB (déficit `4.609,75 m²` frente a `29.250 m²`), pero **mantiene `+4.510,36 m²` de margen en edificabilidad total** (`35.200,36 > 30.690,00`); estudiar mayor altura/entreplantas |
 | `ESP-ARA-03` · PLAZA `ALI-30` | 33.773,00 | 25.329,75 | 40.529,00 | — | Supera su techo PB (déficit `3.920,25 m²` frente a `29.250 m²`), pero **mantiene `+9.839,00 m²` de margen en edificabilidad total** (`40.529,00 > 30.690,00`); viable en edificabilidad si se compacta la huella |
