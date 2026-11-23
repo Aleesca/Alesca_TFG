@@ -625,13 +625,105 @@ describe la inspección y las auditorías de proceso.
 
 ## Suministro nominal y recepción
 
-SUM-PF-01 es una especificación de estudio: no hay suministro cualificado,
-certificados ni ensayos del proyecto. Los
+SUM-PF-01 especifica el suministro de estudio de PF-CUL-J. La
+cualificación, los certificados y los ensayos del proyecto están
+pendientes. Los
 datos de suministro (`data/fabricacion/suministro-preformas.json`) conservan
 la especificación completa y sus muestras; la
 derivación de recepción (`data/definicion-piezas/resultados/suministro-preformas.json`)
 relaciona zonas y reservas. La correspondencia EN y propiedades T5 se acuerdan
 con el proveedor, sin atribuir mínimos T6 a T5. No se adopta un catálogo de defectos.
+
+### Entregas y reserva de PF-CUL-J
+
+El programa requiere **303.461 preformas admitidas a la ruta por año**.
+La apertura BASE de referencia es de 235 jornadas productivas de 24 h
+(5.640 h), con un consumo de **1.291,3 preformas/jornada** o 430,4 por
+turno de ocho horas según `cadencia-objetivo.json#/cadencias`. El calendario
+de expedición de terminado se gestiona aparte. El rendimiento interno
+ya está en el programa. El suministro debe cubrir por separado las
+reposiciones por rechazo de recepción y las
+piezas sacrificadas, cuyo volumen depende de los lotes reales.
+[Rendimiento de fabricación](rendimiento-produccion.md)
+
+La política de almacenamiento (`almacenamiento-preliminar.json#/politica_entrada_y_retornables`)
+prevé 12 preformas por bastidor de entrada de
+1,20 × 1,00 m, con altura cargada de hasta 1,50 m y 1 t bruta como
+límite de diseño. La PF-CUL-J pesa nominalmente 15,4235 kg según el
+volumen almacenado. La carga neta es de 185,082 kg por bastidor completo.
+Confirmar tara, altura con separadores, centro de gravedad y compatibilidad
+con horquillas, estantería y amarre. [Definición de PF-CUL-J](definicion-tecnica-piezas.md#ficha-de-culata)
+
+**Plan de suministro de estudio:** cinco entregas por jornada productiva,
+de **21–22 bastidores (252–264 preformas) por entrega**. Programar 107 o
+108 bastidores diarios según el consumo, las existencias y el momento
+previsto de liberación. Mantener la secuencia de entregas dentro de las
+ventanas de muelle acordadas. La base comercial de una capa es de hasta
+26 posiciones para la huella de 1.200 × 1.000 mm. Confirmar la
+capacidad útil y el reparto de masa del vehículo concreto con el
+bastidor. Un viaje con 26 bastidores completos de culata lleva 4,81 t
+netas de piezas, a las que hay que sumar bastidores y separadores.
+[Schmitz Cargobull S.CS UNIVERSAL](https://www.cargobull.com/en/products/curtainsider/curtainsider-semi-trailer/s-cs-universal) ·
+[Nolan Transport, dimensiones de palé industrial](https://www.nolantransport.com/transport-warehousing-customs-supplychain-systems/transport/fleet-equipment/)
+
+Con 26 plazas verificadas, se puede estudiar concentrar la carga en
+cuatro entregas completas y una quinta de ajuste según saldo. Cuatro
+entregas aportan 1.248 preformas y dejan un déficit medio de 43,3 por
+jornada. El mínimo teórico anual de esta alternativa son 973 viajes
+con 25.289 bastidores, antes de fracciones por lote de calidad,
+reposiciones o muestras. El plan base de cinco ventanas permite
+distribuir el trabajo de recepción y probar su capacidad de liberación.
+
+| Cobertura de consumo | Preformas demandadas, redondeo superior | Bastidores | Plazas de preforma |
+| --- | ---: | ---: | ---: |
+| 1 jornada | 1.292 | 108 | 1.296 |
+| 2 jornadas | 2.583 | 216 | 2.592 |
+| 3 jornadas | 3.874 | 323 | 3.876 |
+
+Reservar **108 bastidores liberados** como protección ante una jornada
+productiva sin reposición liberada. Usar los otros 108 para el stock
+de ciclo, con un objetivo superior de **216 bastidores** tras reponer.
+Calcular las coberturas con el consumo anual dividido por 235 y
+redondear por bastidor. Programar sobre el saldo de piezas conformes
+y el tiempo hasta la siguiente liberación, con alerta si se prevé
+consumir la jornada de reserva. Ante una interrupción, confirmar que
+el lote sustituto puede entrar liberado en 24 h productivas. Si el
+escenario exige dos jornadas de protección más una de ciclo, la
+capacidad sube a 323 bastidores. [Reserva espacial y recepción](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+
+### Recepción, liberación y retorno de los bastidores de culata
+
+El lote de calidad se define por colada, revisión, modalidad y carga T5.
+Un envío puede repartir o reunir lotes con su identidad conservada.
+Asignar cada bastidor a un solo lote, registrar cantidades, pieza,
+bastidor y albarán, y verificar la integridad de la carga al descargar.
+Las preparaciones de CUL-R tienen su propio contador de estudio.
+
+Pedir antes del envío el documento de inspección 3.1 y los informes
+trazables de tratamiento, geometría, dureza y ensayos del lote. En
+recepción, comprobar la correspondencia entre documentos y piezas y
+completar las verificaciones requeridas en el [plan de aceptación](#lote-muestras-y-aceptación).
+Los controles unitarios incluyen identidad, visual, geometría, tres
+huellas HBW y penetrantes en superficies accesibles. El expediente
+incluye tracción de una pieza del lote y examen interno en primera
+pieza y una por lote según `suministro-preformas.json#/culata/integridad`.
+Usar galgas solo si se cualifican para la característica, con su
+incertidumbre. Acordar qué controles se hacen en origen y cuáles en
+planta, con trazabilidad de los resultados. Calidad libera el lote
+tras comprobar la conformidad con banda de guarda. Un resultado
+pendiente o desfavorable retiene el lote, incluso si abarca varios
+envíos. Solo el material liberado repone la reserva.
+
+Separar vacíos de entrada, cargados y dañados. Al consumir las
+preformas, identificar, contar e inspeccionar los bastidores y
+separadores. Limpiar cuando proceda, separar los dañados y registrar
+los aptos para devolución. En el siguiente vehículo de reposición,
+tras descargar, devolver vacíos aptos disponibles al proveedor y
+confirmar el intercambio en albarán. El objetivo es devolver un vacío por cada
+bastidor recibido, con regularización de diferencias por viaje. Mantener
+el circuito de retorno de preformas separado del de terminado
+hasta acreditar compatibilidad. El parque de embalajes se calcula
+cuando se conozca el tiempo de retorno, reinspección y recarga.
 
 ## Definición lateral adoptada para la culata
 

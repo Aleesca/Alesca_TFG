@@ -643,6 +643,43 @@ se conserva en `data/fabricacion/resultados/validacion-tapa.json`, vinculado des
 el programa común. Los encajes históricos de dos familias no validan la ampliación
 de tres familias.
 
+### Efecto del abastecimiento de culata en planta
+
+El [plan de entregas de PF-CUL-J](diseno-fabricacion-estudio.md#entregas-y-reserva-de-pf-cul-j)
+usa las 216 posiciones de preforma liberada ya presupuestadas para culata
+en ALM-ENT. Incluyen 108 bastidores de ciclo y 108 de reserva. Si se
+mantuviesen dos jornadas de reserva por encima del ciclo, harían falta
+323 posiciones de preforma de culata, con lo que el total de referencia
+subiría de 1.251 a 1.358 frente a 1.260 previstas. Dimensionar aparte la
+recepción, la cuarentena y la estancia de los vacíos de entrada.
+
+Una entrega base de 21–22 bastidores requiere 25,2–26,4 m² de
+huella a un nivel antes de pasillos. La reserva `Q-REC-AL` de 24 m²,
+compartida con tapa, queda por debajo de esa huella. La cuarentena se
+debe comprobar por el máximo de lotes simultáneamente pendientes y sus
+bastidores, incluidos los que lleguen en envíos distintos. Si falta
+capacidad segregada, reprogramar el envío o mantener el lote pendiente
+en origen. Disponer el flujo de liberadas hacia ALM-ENT desde `REC-AL`.
+
+Los siete puestos equivalentes de `REC-AL` incluyen culata y tapa.
+El presupuesto de culata (255 s por entrada con reglajes) equivale a
+91,5 h de puesto por jornada de producción, o 17,9–18,7 h de puesto
+por entrega base. La cifra agrega controles
+unitarios y por lote. Para comprometer las entregas hay que comprobar
+qué tareas realiza el proveedor, cuándo están disponibles los puestos
+y cuánto tarda cada lote en liberarse. Los movimientos de muelle
+dependen del solape con tapa, cigüeñal y recogida de vacíos.
+
+La devolución de bastidores de entrada en el vehículo de reposición
+requiere espacio de espera para los vacíos inspeccionados. Comprobar
+en la playa la huella de una recogida base de hasta 22 bastidores
+(26,4 m² a un nivel antes de pasillos). Un día productivo de recogida
+omitida puede acumular unos 108 vacíos
+adicionales de culata. Las 201 posiciones de vacíos de terminado de
+culata responden a otro circuito. Dimensionar el espacio de retorno
+con el calendario de recogida confirmado y comprobar las maniobras
+de descarga y recarga.
+
 ### Reserva espacial de CUL-01
 
 Se asigna como hipótesis de proyecto un cuerpo de centro e indexador de
