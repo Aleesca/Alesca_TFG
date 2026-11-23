@@ -435,10 +435,9 @@ pistas OP-20. Sus márgenes son `7,463`, `11,703` y `1,672 s/entrada`,
 respectivamente. El `98,91 %` es la carga de `675 s/entrada` de `CUL-04`
 dividida entre doce veces el takt de referencia (`5.640 h`, disponibilidad
 `0,85` y `303.461` entradas). El centro de culata conserva un margen de `44,977 s/entrada`.
-La descarga imputada a CUL-03 eleva su carga a `230 s/entrada`. Cuatro
-lavadoras ofrecerían `227,488 s/entrada` al takt efectivo, con un déficit de
-`2,512 s/entrada`. El recuento de estudio usa cinco lavadoras y doce puestos
-de control final, cuya carga se reduce al trasladar la descarga.
+El [balance de lavado y control de culata](#capacidad-de-lavado-control-y-auditoría-de-culata)
+imputa la descarga de la cámara a CUL-03 y conserva cinco lavadoras y doce
+puestos equivalentes de control final.
 La lavadora de tapa conserva `3,772 s/entrada` con una unidad (93,4 % de uso).
 Estos márgenes son capacidad equivalente restante frente a la carga, no
 tiempos de espera admisibles ni capacidad libre de servicios compartidos.
@@ -728,6 +727,71 @@ requiere comprobar recorridos y espacio para las colas entre amarres.
 El supuesto de dotación y la comparación de atención se recogen en el
 [dimensionado de plantilla](dimensionado-plantilla.md#atención-en-centros-compartidos-y-dedicados-de-cul-01).
 
+### Capacidad de lavado, control y auditoría de culata
+
+El dimensionado sigue la [secuencia de lavado y liberación](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata).
+Con 303.461 entradas al año, cada unidad dispone de 4.794 h de estudio
+(`5.640 × 0,85`). Las cargas de CUL-03 y CUL-04 incluyen un reglaje
+por cada 20 piezas. Las capacidades anuales de la tabla se redondean a
+la pieza más próxima.
+
+| Recurso | Ciclo + reglaje, s/entrada | Entradas por hora efectiva y unidad | Entradas anuales por unidad | Nominal / condicionado | Uso condicionado |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CUL-03, cámara individual | 200 + 30 | 15,65 | 75.037 | 4 / **5** | 80,88 % |
+| CUL-04, puesto equivalente | 630 + 45 | 5,33 | 25.568 | 10 / **12** | 98,91 % |
+
+Cuatro lavadoras requieren reducir la ocupación a **227,488 s/entrada**
+(2,512 s menos). Con el ciclo de 200 s, eso deja 27,488 s por entrada
+para reglajes. Con cinco, el margen es de 54,359 s/entrada. Los doce
+puestos equivalentes de CUL-04 dejan 7,463 s/entrada. Para bajar a once
+habría que acreditar una carga de línea de 625,591 s/entrada o menos
+con el mismo calendario. Los 600 s de control de CUL-04 son un presupuesto
+agregado. Solo tras conciliar cada tarea con ese presupuesto se puede
+imputar su tiempo a SUP-03 y recalcular el puesto de línea. La espera de
+resultado se contabiliza como retención de piezas.
+
+Para estudiar la compra, la [aplicación de BAUFOR en automoción](https://www.baufor.com/en/applications/automotive-parts-washers.html)
+acredita que su oferta contempla culatas, aclarado y secado. El
+[caso industrial de MecWash](https://www.mecwash.com/sectors/automotive/)
+describe chorros dirigidos a través del útil para culatas. La oferta
+específica debe acreditar la envolvente con cuna, accesos, ciclo
+completo con maniobras y limpieza y secado según el plan de control.
+Los 500 mm de pieza máxima de EcoCflex 3L quedan por debajo de los 566,9 mm
+de la culata. El módulo espacial sigue siendo una reserva de estudio.
+
+#### Carga de laboratorio para el estudio
+
+Para pedir capacidad a SUP-03 se estudia **una auditoría dimensional y
+de textura cada 20 piezas** y **una extracción por lote trazable de
+lavado de hasta 300 piezas por lavadora**. Añadir comprobaciones al
+arrancar o tras cambios que afecten al resultado, incidencias de lavado
+o desviaciones de control. Mantener las piezas afectadas identificadas
+hasta la decisión de calidad. Las frecuencias son hipótesis de
+dimensionado a revisar según capacidad del proceso, método de ensayo y
+requisitos de aceptación. Los presupuestos de 300 y 900 s por muestra
+se usan como sensibilidad a partir del orden de magnitud de tapa.
+
+| Recurso de SUP-03 | Demanda periódica de culata | Capacidad requerida en esta hipótesis |
+| --- | --- | ---: |
+| CMM | Hasta 15.174 muestras/año, a 300 s de ocupación por muestra | 1.264,5 h/año |
+| Rugosímetro | Hasta 15.174 muestras/año | 252,9 h/año por cada 60 s de ocupación por muestra |
+| Extracción y análisis de aluminio | Hasta 1.016 muestras/año, a 900 s por muestra | 254,0 h/año de conjunto |
+
+Los recuentos redondean el último bloque de piezas. Para la extracción,
+la suma de los cinco redondeos por lavadora añade a lo sumo cuatro
+muestras al techo de `303.461 / 300`. Quedan por añadir las muestras
+motivadas por eventos. Las 254 h corresponden al conjunto del
+ensayo. La carga de cabina, filtración, secado, balanza y análisis de
+partículas se obtiene con los tiempos de uso de cada medio y sus solapes.
+
+Con la carga ya cuantificada de tapa, la sensibilidad suma **2.528,9
+h/año de CMM** y **506,9 h/año de ensayo de extracción de aluminio**.
+Si se aplica la misma apertura efectiva de 4.794 h, el presupuesto
+periódico queda por debajo de una unidad de cada tipo. El número final de
+equipos depende de las otras cargas compatibles, del calendario propio
+del laboratorio y del plazo de respuesta. Separar las horas de equipo de
+la intervención de personal y mantener segregada la extracción de acero.
+
 ## Entradas de dimensionamiento para el cigüeñal
 
 La [tabla de recursos del cigüeñal](rutas-fabricacion.md#tiempos-reproducibles-recursos-compartidos-y-sensibilidad)
@@ -797,7 +861,7 @@ sin duplicar bandas locales dentro de pasillos troncales ni pasillos internos de
 | `CUL-01` | Cat. A célula (`5×4 m` + bandas `1,5/2,0 m`) | 48 | 8,0 × 8,0 | 3.072,00 | `dato_registrado` · Extracción localizada en origen (`BASEQUIM 031`) |
 | `CUL-02` | Cat. B banco ergonómico asistido | 6 | 4,0 × 3,0 | 72,00 | `hipotesis_de_diseno` · Ayuda mecánica/polipasto prevista como hipótesis preventiva de diseño para culatas `14,2–15,6 kg` (`RD 487/1997`; Guía INSST 2024 Tabla 2: ref. `15/20/25 kg`) |
 | `CUL-03` | Cat. A célula (`4×3 m` + bandas `1,5/2,0 m`) | 5 | 7,0 × 7,0 | 245,00 | `hipotesis_de_diseno` · **Preliminar**: menor que `EcoCflex 3L` descartada (cuerpo `7,9×3,6 m`, `500 < 566,9 mm`); pendiente de oferta OEM para `566,9 mm` |
-| `CUL-04` | Cat. B banco ergonómico asistido | 12 | 4,0 × 3,5 | 168,00 | `hipotesis_de_diseno` · Control final, calibres y descarga sin duplicar `SUP-03` |
+| `CUL-04` | Cat. B banco ergonómico asistido | 12 | 4,0 × 3,5 | 168,00 | `hipotesis_de_diseno` · Control de liberación, calibres asignados y salida a bastidor |
 | `TAP-01` (`E0`) | Cat. A célula (`5×4 m` cuna 8° + bandas) | 8 | 8,0 × 8,0 | 512,00 | `dato_registrado` · Escenario `E0` activo (`324 s` manuales/pieza) |
 | `TAP-02` | Cat. B banco ergonómico asistido | 4 | 3,0 × 3,0 | 36,00 | `dato_registrado` · Desbarbado ISO 13715 con extracción localizada |
 | `TAP-03` | Cat. A célula (`4×3 m` + bandas + cestas 4) | 1 | 7,0 × 7,0 | 49,00 | `dato_registrado` · Lavadora acuosa por cestas de cuatro |

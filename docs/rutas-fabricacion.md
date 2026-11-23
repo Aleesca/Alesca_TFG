@@ -152,7 +152,7 @@ flowchart TD
     W --> L[CUL-03: lavado individual, aclarado y secado]
     L --> K[CUL-04: control de liberación e identificación]
     K --> B{¿Conforme y liberada?}
-    B -- Sí --> P[Protección y bastidor de producto terminado]
+    B -- Sí --> P[Protección y bastidor en CUL-04]
     P --> E[Almacén de terminado y expedición]
     B -- No o pendiente --> N[Retención de calidad junto a detección]
     N --> J[Decisión de calidad: aceptar, recuperar o rechazar]
@@ -186,7 +186,7 @@ Los cierres y caras parciales de distribución no reciben el Ra de otra zona.
 | 5 · CUL-01.5C | Terminar cada caja y fondo anular después de su alojamiento de guía.<br>Apertura Ø20 y perfiladores UT-CUL-P31/P35 en sus pinzas definidas | Apoyar en zonas de cierre superior terminadas (CUL-CIERRES), con localización lateral y longitudinal en caras ya utilizadas, dejando libre el acceso desde la parte inferior. Reorientar para cada familia de ejes inclinados. Mantener la localización de cada conjunto al pasar del alojamiento a su caja Caso CUL-CIERRES. | Comprobar Ø6,000–6,010, Ø31,000–31,020 o Ø35,000–35,020 mm, coaxialidad diametral 0,030, fondo ±0,03 mm y Ra ≤0,8 µm. Conservar el exterior Ø12 | 117,4 / 473,4 |
 | 6 · CUL-02 | Cierre de CUL-01 → CUL-02<br>Rascador, fresa rotativa Ø3 y cepillo sin abrasivo desprendible; banco | Descargar sobre apoyos que protejan los planos y alojamientos terminados; mantener identificación de pieza y estado de control Caso MAN-CUL. | Retener antes del lavado cualquier pieza con resultado dimensional pendiente o no conforme; CUL-02 debe verificar rebabas en aristas, bocas y fondos accesibles antes de pasar a CUL-03 | 120 / 280 |
 | CUL-03 | Lavado individual, aclarado y secado.<br>Cámara funcional individual, colector y apoyos laterales | Útil que permita acceso y drenaje. Caso MAN-CUL. | Verificar limpieza según el diseño; el método y el equipo no están cualificados. | 140 / 200 |
-| CUL-04 y salida | Control final, identificación y liberación.<br>Metrología, extracción de limpieza, identificación y bastidor | Conservar referencias e identificación. Caso MAN-CUL. | Retener si falta conformidad; proteger para expedición. | 0 / 630 |
+| CUL-04 y salida | Control final, identificación y liberación.<br>Banco asistido, calibres asignados y bastidor. Auditorías en SUP-03. | Conservar referencias e identificación. Caso MAN-CUL. | Retener si falta conformidad; proteger para expedición. | 0 / 630 |
 
 ### Acabado de las ocho cajas con perfilador especial
 
@@ -207,7 +207,7 @@ conservan el fundamento. No reducir una herramienta comercial ni extrapolar
 condiciones para declarar el acceso. La capacidad de fabricación, corte y
 control del perfilador debe sostenerse antes de adoptar su proceso.
 
-### Desarrollo preliminar de CUL-02 y CUL-03
+### Desarrollo preliminar de CUL-02
 
 En CUL-02 se identifican y eliminan las rebabas de las superficies
 mecanizadas, las bocas y los fondos accesibles, protegiendo las referencias y
@@ -218,17 +218,54 @@ accesos y límites de arista; la inspección visual exterior no acredita el
 interior. El proceso puede integrarse en CUL-01 o en el lavado únicamente
 si se demuestra compatible con la geometría y el control.
 
-En CUL-03, cargar individualmente sin apoyar sobre superficies críticas;
-lavar las superficies y los pasos accesibles, aclarar, drenar y secar antes
-de CUL-04. La línea individual es la hipótesis de la planta. EcoCflex 3L es
-un comparador, no un equipo seleccionado: faltan la orientación, el útil y
-la demostración de limpieza de esta pieza. La extracción, la masa y la
-clasificación de partículas se evalúan con los criterios del
-[diseño de estudio](diseno-fabricacion-estudio.md); la limpieza de máquina
-no sustituye la validación del método de extracción, blanco y recuperación.
-La ocupación preliminar de lavado (`data/fabricacion/ocupacion-lavado-preliminar.json`)
-distingue la residencia de la pieza de la ocupación específica del recurso y
-conserva las hipótesis del ciclo; no incluye formación de lote.
+### Lavado, descarga y liberación de culata
+
+**CUL-03.** Usar una cámara acuosa individual dedicada a culata, con
+aspersión, colector dirigido a las ocho guías, aclarado, drenaje y secado.
+Prever recirculación filtrada, maniobra asistida y una cuna de apoyos
+laterales que deje libre el plano de junta y permita el escurrido a 15°.
+La cámara funcional de estudio es de 700 × 400 × 250 mm para la culata de
+566,9 mm de largo y 14,194 kg. Los pasos `CUL-3`, `CUL-5` y `CUL-6`
+siguen pendientes de definir. La configuración se basa en
+`soluciones-procesos-posteriores.json#/lavado/culata`.
+
+La persona carga la cámara, descarga la pieza seca sobre un apoyo limpio
+y entrega a CUL-04 conservando la identificación. La carga y descarga
+ocupan 30 s cada una en el presupuesto de estudio, con la descarga
+estimada por simetría con la carga. Las cinco fases
+automáticas suman 140 s (40 + 5 + 20 + 15 + 60). El registro preliminar de
+170 s termina antes de la descarga. El ciclo vigente de CUL-03 es de
+200 s y usa 30 s originalmente imputados a la manipulación de CUL-04.
+
+**CUL-04.** En cada pieza, verificar identidad, registro conforme del
+lavado, estado visual de las superficies accesibles, ausencia visible de
+viruta y humedad y conformidad de los controles de paso. Usar un banco
+asistido con cuna limpia, iluminación y medios de identificación,
+protección y colocación en bastidor. Usar comprobación dimensional en
+puesto cuando el plan de control le asigne una característica y un calibre
+cualificado. Conservar las comprobaciones de CUL-01 y CUL-02 en sus puntos
+de paso. CUL-04 autoriza la salida al bastidor de terminado o retiene la
+pieza o el lote si hay desviaciones o resultados pendientes.
+
+**SUP-03.** Auditar por muestreo con CMM la geometría de planos, caras
+parciales, guías y cajas, incluidas las relaciones de posición y
+coaxialidad aplicables. Comprobar la textura de las superficies
+especificadas con rugosímetro. Comprobar por extracción
+el residuo y las partículas, con filtración, secado, balanza y análisis
+del filtro. El circuito de extracción para aluminio se mantiene separado
+del de acero. Aplicar los [criterios de estudio](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles),
+incluidos 5 mg por culata como máximo, los límites por tamaño de partícula
+y la comprobación del blanco, la recuperación y el decaimiento del método.
+Usar una muestra de limpieza separada si la manipulación metrológica
+puede alterar el resultado. La espera de liberación ocurre fuera del
+equipo de ensayo. Registrar el destino de la muestra y contabilizar en
+producción cualquier baja o relavado que exija el ensayo.
+
+La [reserva de capacidad](distribucion-planta.md#capacidad-de-lavado-control-y-auditoría-de-culata)
+incluye una hipótesis de muestreo periódico y de comprobaciones de
+arranque y tras incidencias. Para cerrar los intervalos y tiempos
+hacen falta los programas de medición y ensayo y la cualificación
+del proceso y de los equipos.
 
 ## Cigüeñal
 
@@ -421,7 +458,9 @@ cuantificadas. La auditoría CMM de brida se prevé para la primera pieza de
 cada lote y cada 20 piezas. Ese lote de auditoría no queda identificado con
 el de preparación de `1.000` ni con el de `200`, y la duración de CMM sigue
 pendiente. La extracción de `OP-120` se prevé por lote y el tamaño de ese lote
-queda por fijar. El muestreo de limpieza de `CUL-04` sigue sin frecuencia.
+queda por fijar. Las frecuencias industriales de culata quedan
+abiertas. El [presupuesto de SUP-03](distribucion-planta.md#carga-de-laboratorio-para-el-estudio)
+calcula una hipótesis periódica para pedir capacidad.
 
 La conformidad se consulta en la puerta de liberación correspondiente. Una
 pieza o lote puede seguir retenido tras el ensayo mientras se espera el
