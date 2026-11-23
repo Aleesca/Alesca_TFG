@@ -209,6 +209,12 @@ grupo. Los primeros tres conservan el reglaje cada 20 entradas.
 La dotación industrial depende de los recorridos, los relevos
 y la atención efectiva que se defina para cada intervención.
 
+El [traspaso en cuna entre amarres](distribucion-planta.md#traspasos-entre-amarres-de-cul-01)
+añade una reserva separada de conductor y medio. Los picos de la tabla
+cubren las operaciones con desplazamiento nulo. Para estudiar una
+cobertura compartida hay que conciliar los intervalos de CNC y de
+manutención en el mismo reloj.
+
 ## Roles y plantilla formal de entrada
 
 La salida `/plantilla_entrada` fija `lista_para_simular = false`. Cada fila de

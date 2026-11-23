@@ -764,6 +764,61 @@ requiere comprobar recorridos y espacio para las colas entre amarres.
 El supuesto de dotación y la comparación de atención se recogen en el
 [dimensionado de plantilla](dimensionado-plantilla.md#atención-en-centros-compartidos-y-dedicados-de-cul-01).
 
+### Traspasos entre amarres de CUL-01
+
+Los centros mecanizan de una en una. En ambos traspasos se agrupan hasta
+cuatro culatas del mismo estado de mecanizado en una cuna identificada, con
+alojamientos individuales y manipulación asistida. La cuna reúne salidas
+del grupo. Se despacha al completarse y se admite una última cuna parcial
+al cerrar la serie. El peso de las cuatro culatas antes de la tara es de
+56,8 a 62,6 kg, según la
+[unidad de carga del estudio](#intralogística-unidades-de-transferencia-y-matriz-od-manhattan).
+El lote de transporte es independiente del reglaje cada 20 entradas.
+
+| Traspaso | Recogida tras | Entrega para | Superficies terminadas que se protegen |
+| --- | --- | --- | --- |
+| `CUL-BRUTO → CUL-A` | Descarga de `CUL-01.1` | Carga de `CUL-01.2` | Plano inferior que sirve de referencia A |
+| `CUL-A → CUL-CIERRES` | Descarga de `CUL-01.4` | Carga de `CUL-01.5G` | Plano inferior y caras terminadas de cierre y laterales |
+
+Para el ensayo de recorridos cortos se toma una misión de **60 s** por
+enlace con un conductor y un medio de manutención. Se asignan 15 s a cada tramo:
+acceso desde una base común y recogida de la cuna, ida cargada, depósito
+en destino y retorno a la base. Desde el inicio del servicio, el hueco en
+origen se libera a los 15 s, las piezas quedan disponibles a los **45 s**
+y el medio y conductor se liberan a los 60 s. La ventana de 30–120 s del
+[ensayo H-TRANS-01](dimensionado-plantilla.md#ensayos-de-servicios-y-límites-del-cierre)
+sirve para sensibilidad. Los tiempos de recorrido y maniobra se deberán
+comprobar con la posición de la base, los puntos de entrega y el circuito
+de cunas vacías. El [caso de la línea Ford EcoBoost en Valencia](https://doi.org/10.1177/0954405411393665)
+aporta un precedente de control del retorno de portapiezas entre zonas. Los
+tiempos y las cunas de CUL-01 son hipótesis propias del proyecto.
+
+La descarga de cada centro a su punto de espera y la carga, orientación y
+amarre en el centro siguiente se imputan a sus respectivas fases de 45 s
+del [catálogo de atención](rutas-fabricacion.md#catálogo-de-fases-de-atención).
+Hay que comprobar cómo se reúnen las salidas de máquinas distribuidas
+en el punto de recogida. Toda maniobra o recorrido local que exceda la
+reserva de 45 s se imputa al recurso que lo atiende o queda retenido. La
+misión comienza tras la descarga y termina fuera de máquina. Su ocupación
+directa adicional de CNC es 0 s en este supuesto. La espera por falta de
+hueco en origen retiene la máquina hasta que pueda descargar. Los
+controles y la trazabilidad se mantienen
+según la [ruta de culata](rutas-fabricacion.md#culata).
+
+Con 303.461 entradas y una serie continua se cuentan 75.866 misiones por
+enlace, incluida la última parcial. Ambos enlaces suman **2.528,9 h/año**
+de medio y la misma atención de conductor, el **44,84 %** de 5.640 h abiertas
+si los comparte un par exclusivo. A 30 y 120 s serían 1.264,4 y 5.057,7
+h/año (22,42 % y 89,68 %). Dos piezas por cuna con la misma misión de
+60 s exigirían unas 5.057,7 h/año. Como caso de recorridos más largos,
+130 s en el primer enlace y 150 s en el segundo darían 5.900,7 h/año y
+requerirían al menos dos pares medio–conductor por carga media. El límite
+de una pareja en apertura completa es **267,63 s** para la suma de las
+dos misiones. Los picos de salida, los relevos y la concurrencia con otros
+recorridos condicionan la cobertura real antes de alcanzar ese límite. Con
+el factor de cobertura humana `f = 0,85`, 120 s por enlace ya ocuparían el
+105,50 % de la apertura de un conductor.
+
 ### Capacidad de lavado, control y auditoría de culata
 
 El dimensionado sigue la [secuencia de lavado y liberación](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata).
