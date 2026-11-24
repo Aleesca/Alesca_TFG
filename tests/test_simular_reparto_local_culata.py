@@ -48,6 +48,34 @@ def _crear_simulador_base(
     )
 
 
+def test_parada_cul_a_reanuda_el_trabajo_sin_duplicar_la_fase(contexto_base):
+    sim = _crear_simulador_base(contexto_base)
+    maquina = sim.cncs[1][0]
+    maquina.fases_pend.extend(((120.0, False, False), (90.0, False, False)))
+    sim._avanzar_fase(1, maquina.idx)
+    sim.ahora = 20.0
+    sim._parar_cul_a(maquina, 60.0)
+    assert maquina.estado == "PARADA"
+
+    for instante in (80.0, 120.0):
+        sim.ahora, _, evento, argumentos = heappop(sim.eventos)
+        assert sim.ahora == instante
+        evento(*argumentos)
+        assert maquina.estado == "OCUPADA"
+        assert maquina.fin_fase_s == 180.0
+        assert len(maquina.fases_pend) == 1
+
+    for instante in (180.0, 270.0):
+        sim.ahora, _, evento, argumentos = heappop(sim.eventos)
+        assert sim.ahora == instante
+        evento(*argumentos)
+
+    assert maquina.procesadas == 1
+    assert maquina.out_buf == 1
+    assert maquina.estado == "LIBRE"
+    assert not sim.eventos
+
+
 def test_geometria_local_reproduce_encaje_y_subconjunto_49(contexto_base):
     """Comprueba puertos únicos, desigualdad triangular, simetría y podas de 49."""
     encaje, _, _ = contexto_base

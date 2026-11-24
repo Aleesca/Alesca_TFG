@@ -6,8 +6,8 @@ la comparación. Los [ensayos de simulación](#simulación-averías-y-buffers)
 delimitan qué puede evaluarse con cada variante del modelo. El
 [contraste de continuidad de las tres familias](#contraste-de-continuidad-de-las-tres-familias)
 da la referencia para el [contraste con flota y plazas finitas](#capacidad-de-manutención-y-esperas-en-i-50).
-La [comparación de parques de CUL-01](#comparación-de-parques-de-cul-01)
-conserva el alcance del estudio dedicado de culata.
+El [cierre del parque de CUL-01](#cierre-del-parque-de-cul-01) fija la
+referencia del estudio dedicado de culata.
 
 ## Alcance del estudio
 
@@ -464,124 +464,16 @@ El resultado reproducible se guarda en SQLite con el identificador
 bash scripts/uv.sh run --locked python scripts/contrastar_manutencion_fabricacion.py
 ```
 
-## Comparación de parques de CUL-01
+## Cierre del parque de CUL-01
 
-**Pregunta verificable.** ¿En qué condiciones sostiene `CUL-01` el ritmo de
-63,300 piezas por hora efectiva con 49 centros (`9+20+20`) o con 50
-(`9+21+20`), y cuánto cambian el déficit y el tiempo de recuperación al
-añadir un centro en `CUL-A` ante demoras y averías? El
-[contraste determinista publicado](distribucion-planta.md#capacidad-de-cul-01-con-49-y-50-centros)
-ya muestra que ambos parques alcanzan el ritmo con las condiciones nominales
-de cunas cerradas. El margen estático de `CUL-A` sube de 1,712 a 58,584 s
-de ocupación por entrada. Con 50, el menor margen pasa a `CUL-CIERRES`
-(43,998 s por entrada).
-
-### Casos y recursos
-
-- Cruzar ambos parques con los encajes
-  [`I-50` y `U-50`](distribucion-planta.md#resolución-del-encaje-dedicado-de-50-centros-i-50-y-u-50).
-  Tomar 50 como referencia y usar el subconjunto documentado para 49 sin
-  cambiar los pasillos ni las esperas de cada encaje. En los enlaces entre
-  amarres, mantener las condiciones comunes del barrido publicado: dos pares
-  medio–conductor dedicados, ocho cunas por enlace, 3+1 plazas por extremo
-  y 1,5 m/s. El par compartido de `I-50` se contrasta aparte como
-  política de servicio. Así se puede atribuir a la geometría el efecto
-  medido con la misma dotación.
-- Medir el efecto del centro adicional desde la llegada a `CUL-BRUTO` hasta
-  la salida de `CUL-CIERRES` con descarga libre. El caso de planta conserva
-  la fabricación, el control y la expedición de culatas, tapas y cigüeñales
-  desde recepción hasta `ALM-PT` y la salida de expedición. Usar las tres
-  rutas para comprobar si las precedencias, lotes, capacidades o recursos
-  compartidos afectan a la alimentación o propagan el bloqueo por
-  `WIP-CUL-1`, en particular desde el control final `CUL-04`. Agregar los
-  demás procesos con supuestos trazables y distinguir las salidas de
-  `CUL-CIERRES`, la liberación tras control y la expedición. El transporte
-  del resto de la planta queda fuera de este contraste.
-- Distinguir las máquinas de cada amarre y sus estados de operación, reglaje,
-  espera, bloqueo y parada por el fallo puntual. Representar las fases de
-  atención simultánea con el mismo
-  [perfil candidato de personal directo](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos)
-  en cada par de corridas. Representar los enlaces `ESP-* ↔ ESP-*`
-  y los traslados `módulo ↔ ESP-*`, los soportes locales, las plazas finitas,
-  la base y el retorno de cunas vacías. Usar recorridos del grafo para los
-  módulos presentes en cada parque y medios finitos en el reparto local.
-  Declarar las maniobras, la capacidad de cada soporte local, la dotación
-  y las reglas de despacho, con el mismo criterio en ambos parques.
-  Se pueden agrupar recorridos por bahía cuando se conserven la
-  competencia por medios, los tiempos relevantes, las diferencias entre
-  parques y la ocupación de las esperas.
-- Quedan ya verificados sobre el encaje espacial tanto el modelo determinista
-  entre esperas `ESP-*` (`encaje-espacial-iu.json`) como el contraste ampliado
-  sin averías con reparto local sobre el grafo real de pasillos (con un único
-  puerto frontal fijo por módulo `8×8 m`), soportes locales finitos, retorno
-  cerrado de cunas vacías y `26` operarios en común en `49` y `50` centros de
-  `I-50` y `U-50` (`reparto-local-culata.json`, documentado en
-  [distribucion-planta.md](distribucion-planta.md)): `I-50` es estable en ambos
-  parques con `4` pares locales `(1, 1, 1, 1)` (`6` pares totales), mientras que
-  `U-50` satura `ESP-CUL-C-IN -> CUL-CIERRES` con `1` par local (divergiendo a
-  `36.000` entradas en `U-50_49`) y se estabiliza al dotar `(1, 1, 1, 2)`
-  (`5` pares locales / `7` totales). El contraste de continuidad de las tres
-  familias ya está hecho y precede a este ensayo. La siguiente unidad aplica,
-  tras el llenado inicial, la misma parada en una máquina de `CUL-A` presente
-  en los parques de 49 y de 50, en `I-50` y en `U-50`. Se miden por separado
-  la vuelta al ritmo y la absorción del atraso, frente a la corrida comparable
-  sin fallo. La dotación local de partida es la que ya estabiliza el ensayo
-  largo: `(1, 1, 1, 1)` en `I-50` y `(1, 1, 1, 2)` en `U-50`. La duración se
-  toma del estímulo común S3, `2.684,874 s`, ya usado sobre `CUL-04`, `TAP-03`
-  y `OP-20`, y se declara aquí como hipótesis de estudio para una máquina de
-  `CUL-A`: no es un tiempo de reparación medido de ese centro. No se apila el
-  recargo de `+10 s` ni se abre una campaña de fallos recurrentes.
-  El [contraste agregado de ciclos](distribucion-planta.md#capacidad-de-cul-01-con-49-y-50-centros)
-  ya recoge la sensibilidad de `+10 s`. Se volverá a ensayar si se identifica
-  una ocupación adicional de CNC independiente del reparto modelado.
-  Usar la variación de ciclo como sensibilidad y declarar la magnitud y
-  procedencia de las perturbaciones. En el reloj efectivo, el fallo puntual
-  representa estrés adicional a la disponibilidad de 0,85 ya incorporada
-  en el intervalo de 56,871888 s. Una campaña de fallos
-  recurrentes deberá reconciliar calendario, cadencia y disponibilidad para
-  contabilizar una sola vez las pérdidas. La alimentación de referencia ya
-  se deriva del programa con reserva de calidad.
-
-### Comparación y límites
-
-En el ensayo aislado, alimentar 9.000 piezas y medir en el tramo de
-intervalos `[1.000, 8.000)`. El objetivo determinista es alcanzar 7.000
-salidas de `CUL-CIERRES` con `Δ WIP = 0`, incluida la cola de entrada. En
-las corridas con perturbaciones, medir el caudal por bloques, la evolución
-del inventario y el déficit máximo y al cierre. Registrar saturación de
-esperas, bloqueo, falta de piezas, demoras por personal o manutención y
-retornos de vacías. Ante un fallo, medir por separado la vuelta sostenida al
-ritmo y la absorción del atraso respecto a la corrida comparable sin fallo.
-Usar bloques compatibles con los lotes e indicar si la recuperación sigue
-pendiente al cierre. El vaciado sirve para verificar el balance de piezas
-y cunas.
-
-Comparar 50 frente a 49 mediante diferencias por réplica en caudal, déficit,
-inventario y recuperación. Alinear las entradas aleatorias por pieza,
-operación o recurso según el mecanismo, ya que el orden de eventos puede
-cambiar con el parque. Fijar la precisión sobre las diferencias y dimensionar
-las réplicas con un piloto. Presentar las condiciones ensayadas en las que
-cada parque alcanza el caudal objetivo sin acumulación sostenida, junto con
-la incertidumbre de la comparación. Para reconsiderar la referencia de 50,
-el parque de 49 debe sostener ese objetivo y recuperar el atraso con
-recorridos, atención y perturbaciones justificados. Una decisión industrial
-requiere fijar previamente el déficit tolerable y el plazo de recuperación.
-[Kim y Nelson, comparación con números aleatorios comunes](https://www.informs-sim.org/wsc03papers/013.pdf).
-
-La campaña estocástica de 540 entradas por familia sirve como referencia
-del parque agregado. El contraste determinista de continuidad emplea la
-serie común de 9.000 entradas por familia. La demanda de 300.000 buenas al
-año por familia sigue siendo una referencia de diseño.
-
-Si se omite el reparto local, el modelo sirve como referencia agregada; al
-incorporarlo sin averías (`reparto-local-culata.json`) queda ya medida la
-suficiencia de las esperas `ESP-*`, las diferencias de congestión local entre
-`I-50` (`4` pares locales) y `U-50` (`5` pares locales con refuerzo en
-`ESP-CUL-C-IN -> CUL-CIERRES` para ensayar ambos parques con la misma
-dotación estable). La siguiente unidad mide el margen del centro adicional con la parada S3 de `2.684,874 s`
-en una máquina de `CUL-A` común a 49 y 50. Quedan fuera de esta fase la elección global
-entre I y U, la elección de parcela, la nómina oficial, la selección comercial
-de equipos, el encaje físico, el tiempo de enfriamiento y la validación física.
+Se adopta el [parque de 50 centros dedicados](distribucion-planta.md#capacidad-de-cul-01-con-49-y-50-centros)
+como referencia de diseño para los estudios de fabricación e implantación.
+El [contraste de CUL-A](distribucion-planta.md#parada-puntual-en-cul-a) reúne
+el margen de capacidad y la respuesta a la parada puntual. El resultado
+corresponde a la salida de `CUL-CIERRES` con descarga libre. El flujo de
+las tres familias desde recepción hasta control final se estudia en el
+[contraste de continuidad](#contraste-de-continuidad-de-las-tres-familias)
+y el [modelo de manutención](#capacidad-de-manutención-y-esperas-en-i-50).
 
 ## Decisiones todavía pendientes
 
@@ -596,7 +488,6 @@ parámetros de simulación que esa ventana no fija, las distribuciones concretas
 la plantilla industrial definitiva y su nómina, la ratificación documental u OEM
 de las hipótesis de estudio del reparto local (soporte local de `2` piezas,
 `15 s/pieza` en parada local, `4` pares locales base —o `5` con `(1, 1, 1, 2)` en
-`U-50`— y puerto frontal fijo único por módulo `8×8 m`), la respuesta a un
-fallo común de `CUL-A` para comparar los parques de 49 y 50, la precisión y las réplicas
-necesarias para distinguir diferencias entre alternativas, los umbrales de
-decisión industrial y la función económica.
+`U-50`— y puerto frontal fijo único por módulo `8×8 m`), la precisión y las
+réplicas necesarias en comparaciones estocásticas, los umbrales de decisión
+industrial y la función económica.

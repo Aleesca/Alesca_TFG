@@ -759,9 +759,8 @@ por la continuidad de referencias y porque evita alternar útiles entre
 amarres en cada centro. Permite especificar los equipos por amarre, por
 ejemplo distinguir el planeado de `CUL-BRUTO` del indexado lateral de
 `CUL-A`. El [contraste de capacidad](#capacidad-de-cul-01-con-49-y-50-centros)
-decide qué reparto llevar a simulación y presupuesto. La implantación y
-los escenarios publicados de 48 centros son la referencia agregada. Llevar
-los centros dedicados al layout requiere comprobar recorridos y colas.
+fija el reparto de referencia para simulación y presupuesto. La implantación
+y los escenarios publicados de 48 centros son la referencia agregada.
 El supuesto de dotación y la comparación de atención se recogen en el
 [dimensionado de plantilla](dimensionado-plantilla.md#atención-en-centros-compartidos-y-dedicados-de-cul-01).
 
@@ -917,9 +916,9 @@ El balance estático de `CUL-A` con 49 y esos 10 s de más da
 `20 × 56,871888 / (1.135,726 + 10) = 99,28 %` del objetivo, del mismo orden
 que las 31.768 de 32.000 salidas del ensayo ampliado.
 
-**Llevar 50 centros (9 + 21 + 20) a la siguiente simulación y al
-presupuesto de equipos**, con 49 (9 + 20 + 20) como alternativa de
-comparación. Ambos parques sostienen el objetivo en los casos directos con
+**Adoptar 50 centros (9 + 21 + 20) como referencia de diseño y presupuesto**,
+con 49 (9 + 20 + 20) como alternativa de comparación. Ambos parques
+sostienen el objetivo en los casos directos con
 tres plazas. El centro adicional eleva el margen estático de `CUL-A` de
 **1,712 a 58,584 s de ocupación por entrada**. Es la diferencia entre
 `número de centros × 56,871888 s` y la carga de 1.135,726 s por entrada
@@ -930,10 +929,8 @@ fijado por la alimentación del ensayo. El presupuesto de máquinas reserva
 64 m² adicionales, de 3.136 a 3.200 m² de módulos, más las esperas y
 maniobras que se dimensionan aparte.
 
-Para reconsiderar 49, la siguiente simulación deberá sostener el objetivo
-sin deriva de inventario con recorridos y maniobras justificados, circulación
-finita de cunas vacías, disponibilidad por máquina y atención simultánea,
-incluyendo perturbaciones y recuperación de ritmo. La reserva de tres
+El [ensayo de parada puntual en CUL-A](#parada-puntual-en-cul-a) completa
+la comparación con reparto local y cunas finitas. La reserva de tres
 plazas por extremo es el punto de partida. El parque agregado de 48
 queda como referencia de los resultados de implantación ya publicados.
 
@@ -1118,7 +1115,7 @@ la ventana `[1.000, 8.000)` con `7.000` salidas exactas y `ΔWIP = 0`:
 
 Lectura comparativa y hallazgos de capacidad:
 
-- **Hambre de `CUL-A`**: la columna es la suma del tiempo ocioso de todo el grupo partida por las `7.000` entradas de la ventana: `58,404 s` en `I-50` y `58,398 s` en `U-50` con `21` centros, y `1,546 s` en `I-50` y `1,651 s` en `U-50` con `20`. No es la espera de una pieza ni el tiempo de ciclo. La diferencia entre esos parques es `56,858 s` en `I-50` y `56,747 s` en `U-50`, frente al takt de un centro, `56,872 s`. Por máquina y por entrada al grupo son `2,781 s` frente a `0,077 s` en `I-50` y `0,083 s` en `U-50`. El tiempo disponible por entrada es el takt por el número de centros, `1.137,44 s` con `20` y `1.194,31 s` con `21`. El hambre representa el `4,89 %` simulado (`4,91 %` estático) de ese tiempo con `21` centros y el `0,14–0,15 %` con `20`. Se aproxima al margen estático de `58,584 s` y `1,712 s` porque el bloqueo es `0 s`. La diferencia recoge la espera de personal, `0,08–0,19 s` por entrada, y el desfase de la ventana: el proceso medido queda en `1.090,700–1.090,810 s` frente a `1.090,726 s`, y la preparación en `44,998–45,006 s` frente a `45 s`. La utilización activa pasa de `95,09–95,10 %` a `99,85–99,86 %`. Esta cuenta explica la brecha de hambre. No cierra el parque: en el ensayo largo, `U-50` con `49` centros acumula `73` piezas.
+- **Hambre de `CUL-A`**: la columna es la suma del tiempo ocioso de todo el grupo partida por las `7.000` entradas de la ventana: `58,404 s` en `I-50` y `58,398 s` en `U-50` con `21` centros, y `1,546 s` en `I-50` y `1,651 s` en `U-50` con `20`. No es la espera de una pieza ni el tiempo de ciclo. La diferencia entre esos parques es `56,858 s` en `I-50` y `56,747 s` en `U-50`, frente al takt de un centro, `56,872 s`. Por máquina y por entrada al grupo son `2,781 s` frente a `0,077 s` en `I-50` y `0,083 s` en `U-50`. El tiempo disponible por entrada es el takt por el número de centros, `1.137,44 s` con `20` y `1.194,31 s` con `21`. El hambre representa el `4,89 %` simulado (`4,91 %` estático) de ese tiempo con `21` centros y el `0,14–0,15 %` con `20`. Se aproxima al margen estático de `58,584 s` y `1,712 s` porque el bloqueo es `0 s`. La diferencia recoge la espera de personal, `0,08–0,19 s` por entrada, y el desfase de la ventana: el proceso medido queda en `1.090,700–1.090,810 s` frente a `1.090,726 s`, y la preparación en `44,998–45,006 s` frente a `45 s`. La utilización activa pasa de `95,09–95,10 %` a `99,85–99,86 %`. El [ensayo de parada](#parada-puntual-en-cul-a) mide aparte la respuesta al perder un centro.
 - **Cumplimiento en `[1.000, 8.000)`, plazas físicas y vaciado exacto**: los cuatro casos cierran `[1.000, 8.000)` con `7.000` salidas, `ΔWIP = 0`, `bloqueo = 0,0 s/entrada`, `cola_entrada = 0` en toda la serie, `limites_plazas_respetados = true` y vaciado exacto de `9.000` piezas y `8+8 = 16` cunas. Separando cunas llenas físicas de reservas y vacías iniciales (`ESP-OUT` arranca con `4` vacías en serie), en ventana el pico físico de llenas en `ESP-*` es `1` en los cuatro extremos de `I-50`, sube a `3` en `ESP-CUL-C-IN` de `U-50_50` y alcanza `3` tanto en `ESP-CUL-A-OUT` como en `ESP-CUL-C-IN` de `U-50_49` (`4` cunas totales en `U-50`); los soportes locales mantienen `pico_por_cnc = 1` en `[1.000, 8.000)` en los cuatro casos, de modo que la sensibilidad `soporte_local_1_pieza` resulta idéntica en esa ventana.
 - **Contención por `26` operarios**: frente a un pico de `30` operarios simultáneos con dotación ilimitada (en ventana y en serie), los `26` operarios en común trabajan al `77,10–77,11 %` (coherente con la carga teórica del `77,10 %`) y generan entre `356` (`I-50_49`, media `3,916 s`) y `556` (`U-50_50`, media `3,891 s`) demoras breves (`0,023–0,188 s/entrada`), absorbidas en el margen estático de los tres amarres. Bajo `personal_ilimitado`, `I-50_49` y `U-50_50` cierran en `6.999` (`ΔWIP = +1`) por cuantización de frontera, mientras `U-50_49` ya sufre congestión en `[1.000, 8.000)` (`6.991` salidas, `déficit = 9`, `u_loc_C = 99,67 %`, `31` retornos independientes y `36` desvíos).
 - **Retornos de vacías respecto al contraste entre esperas**: en `I-50_50`, `I-50_49` y `U-50_50` la ventana `[1.000, 8.000)` registra `0` retornos independientes y `0` desvíos a base (conservando la utilización inter-esperas acoplada teórica de `54,57 / 42,73–42,75 %` en `I-50` y `71,56 / 67,05 %` en `U-50`), aunque sí aparecen retenciones temporales de cuna `0` piezas (`863–1.493` efectivas en ventana) por solape entre llegadas inter-esperas y entregas locales. En `U-50_49`, la congestión en `L2` dispara `10` rescates independientes, `12` desvíos de repartidor a base y `13` reposiciones desde base en ventana (`BASE-MAN-CUL:L2` llega a `min_vacias = 0`).
@@ -1127,6 +1124,55 @@ Lectura comparativa y hallazgos de capacidad:
 
 ```sh
 bash scripts/uv.sh run --locked python scripts/simular_reparto_local_culata.py
+```
+
+### Parada puntual en CUL-A
+
+Se compara cada parque con su corrida nominal, con 26 operarios y la
+dotación local estable de cada encaje. `I-50` usa `(1, 1, 1, 1)` y
+`U-50` usa `(1, 1, 1, 2)`, con el segundo par en la alimentación de
+`CUL-CIERRES`. Tras 1.800 intervalos de alimentación se interrumpe una fase
+automática en un puesto común a ambos parques de cada encaje. La pieza
+queda en el centro y se reanuda la fase al restablecer el servicio. La
+parada dura 2.684,874 s (44,7 min), la hipótesis S3, aplicada como estrés
+adicional en el reloj efectivo, que ya incorpora una disponibilidad de 0,85.
+
+El ensayo termina en la salida de `CUL-CIERRES` con descarga libre. La
+medición se hace con la alimentación en marcha. La vuelta a cadencia se
+confirma cuando dos bloques consecutivos de 20 intervalos completos tras
+la reparación igualan o superan las salidas de sus bloques nominales. La
+absorción exige alcanzar al nominal y mantener el saldo en los cortes
+siguientes hasta la entrada 8.000. Los tiempos se cuentan desde la
+reparación en horas efectivas.
+
+| Encaje | Centros totales | Atraso máximo (piezas) | Vuelta a cadencia (h) | Atraso al cierre (piezas) | Absorción exacta sostenida (h) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `I-50` | 49 | 8 | 1,78 | 0 | Sin confirmar |
+| `I-50` | 50 | 4 | 0,83 | 2 | Sin confirmar |
+| `U-50` | 49 | 6 | 2,10 | 0 | Sin confirmar |
+| `U-50` | 50 | 4 | 1,15 | 0 | 96,88 |
+
+Con 50 centros, desde el primer corte tras la reparación (12 min) el
+atraso en cortes se mantiene en dos piezas o menos. Con 49 supera las
+dos piezas en ambos encajes. La absorción exacta es sensible al desfase
+entre salidas por lotes. En `U-50` con 50, un último rebote de una pieza
+fija las 96,88 h de la tabla. En los cuatro casos se conservan piezas y
+cunas, con cola de entrada y bloqueo de CNC nulos y ocupaciones dentro de
+las plazas.
+
+**Se cierra el diseño de referencia con 50 centros (`9 + 21 + 20`).** El
+centro adicional en `CUL-A` reduce el atraso máximo en ambos encajes y
+eleva el margen estático de `1,712` a `58,584 s/entrada`, suficiente para
+cubrir los `10 s/entrada` de la sensibilidad independiente ya publicada.
+El cierre se aplica al diseño y al presupuesto del estudio, bajo los ciclos
+y reglajes modelados. La selección comercial requiere confirmar esos
+tiempos y los requisitos de implantación con el equipo ofertado.
+
+Los resultados están en SQLite bajo el identificador lógico
+`data/distribucion-planta/resultados/parada-cul-a.json`.
+
+```sh
+bash scripts/uv.sh run --locked python scripts/contrastar_parada_cul_a.py
 ```
 
 ### Capacidad de lavado, control y auditoría de culata
@@ -1493,7 +1539,7 @@ preparación es específica por familia. El mantenimiento común no fija plantil
 Los lotes de preparación de `20`, `200` y `1.000`, con la agrupación por caso
 ya usada en el recuento, se conservan. El balance sigue condicionado. Los
 48 centros corresponden a este balance agregado. Para el presupuesto y la
-siguiente simulación se toma el [reparto dedicado de 50](#capacidad-de-cul-01-con-49-y-50-centros),
+simulación de diseño se toma el [reparto dedicado de 50](#capacidad-de-cul-01-con-49-y-50-centros),
 que usa otro criterio que el antecedente de 50 con reglajes por operación.
 
 La extracción de `SUP-03` se adopta como hipótesis de diseño dedicada por

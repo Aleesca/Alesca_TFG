@@ -7,8 +7,8 @@ en grupo común según ``fases-atencion.json``, medios locales finitos y retorno
 cerrado de cunas vacías para parques de 49 (9+20+20) y 50 (9+21+20) centros.
 
 Alcance del ensayo aislado: serie de 9.000 llegadas a ``CUL-BRUTO`` hasta
-la salida de ``CUL-CIERRES`` con descarga libre, sin averías y sin la
-sensibilidad ``+10 s`` en ``CUL-A``.
+la salida de ``CUL-CIERRES`` con descarga libre. La referencia no incluye
+averías ni la sensibilidad ``+10 s`` en ``CUL-A``.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from heapq import heappop, heappush
 from itertools import count, pairwise
-from math import inf
+from math import inf, isfinite
 from pathlib import Path
 
 import almacen_datos as ad
@@ -596,12 +596,23 @@ _ST_PREP = 1
 _ST_PROC = 2
 _ST_ESP = 3
 _ST_BLOQ = 4
+_ST_PARADA = 5
 
 _BUCKET_POR_ESTADO = {
     "LIBRE": _ST_HAMB,
     "ESPERANDO_PERSONAL": _ST_ESP,
     "BLOQUEADA": _ST_BLOQ,
+    "PARADA": _ST_PARADA,
 }
+
+
+@dataclass(frozen=True)
+class ParadaCULA:
+    """Interrupción de una fase automática en un centro de CUL-A."""
+
+    slot_id: str
+    inicio_s: float
+    duracion_s: float
 
 
 @dataclass
@@ -621,6 +632,7 @@ class _CNC:
     out_unres_ts: deque = field(default_factory=deque)
     fases_pend: deque = field(default_factory=deque)
     fase_actual: tuple[float, bool, bool] | None = None
+    fin_fase_s: float | None = None
     fin_est_s: float = 0.0
     libre_desde: float = 0.0
     pico_in: int = 0
@@ -790,6 +802,8 @@ class _SimuladorRepartoLocal:
         velocidad_m_s: float,
         t_pieza_local_s: float,
         comprobar: bool,
+        parada: ParadaCULA | None = None,
+        registrar_salidas: bool = False,
     ) -> None:
         """Inicializa máquinas, enlaces, personal, calendarios de corte y cola de eventos."""
         if piezas < 1 or cap_soporte_local < 1 or min(n_medios_local) < 1:
@@ -825,6 +839,8 @@ class _SimuladorRepartoLocal:
             [_CNC(idx, sid, g) for idx, sid in enumerate(geometria["slots"][cid])]
             for g, cid in enumerate(GRUPOS_CANONICOS)
         ]
+        self.parada = parada
+        self.instantes_salida: list[float] | None = [] if registrar_salidas else None
         self.cap_extremo = PLAZAS_EXTREMO + PLAZAS_VACIAS_EXTREMO
         self.enlaces = [
             _EnlaceEstado(
@@ -884,9 +900,9 @@ class _SimuladorRepartoLocal:
             tuple[str, str, tuple[str, ...]], tuple[float, float, tuple[str, ...]]
         ] = {}
         self.estado_cnt: list[list[int]] = [
-            [len(self.cncs[g]), 0, 0, 0, 0] for g in range(3)
+            [len(self.cncs[g]), 0, 0, 0, 0, 0] for g in range(3)
         ]
-        self.estado_s: list[list[float]] = [[0.0, 0.0, 0.0, 0.0, 0.0] for _ in range(3)]
+        self.estado_s: list[list[float]] = [[0.0] * len(row) for row in self.estado_cnt]
 
     def _prog(self, t: float, fn, *args) -> None:
         """Encola un evento con orden FIFO para empates exactos de reloj."""
@@ -950,8 +966,7 @@ class _SimuladorRepartoLocal:
                     self.pers_espera_grupo_s[g] += ev
                     self.pers_demoras_ventana += 1
             self._fijar_estado(m, "OCUPADA", es_prep=bool(m.fase_actual and m.fase_actual[2]))
-            dur = m.fase_actual[0]
-            self._prog(self.ahora + dur, self._fin_fase, g, idx, True)
+            self._programar_fin_fase(m, m.fase_actual[0], True)
 
     def _avanzar_fase(self, g: int, idx: int) -> None:
         """Avanza a la fase siguiente de la máquina o libera/bloquea al terminar."""
@@ -961,6 +976,8 @@ class _SimuladorRepartoLocal:
             m.procesadas += 1
             self.procesadas[g] += 1
             if g == 2:
+                if self.instantes_salida is not None:
+                    self.instantes_salida.append(self.ahora)
                 if self._en_punto_ventana(self.ahora):
                     self.salidas_med += 1
                     b_idx = min(
@@ -989,14 +1006,42 @@ class _SimuladorRepartoLocal:
             self._despachar_personal()
         else:
             self._fijar_estado(m, "OCUPADA", es_prep=es_prep)
-            self._prog(self.ahora + dur, self._fin_fase, g, idx, False)
+            self._programar_fin_fase(m, dur, False)
+
+    def _programar_fin_fase(self, m: _CNC, duracion_s: float, manual: bool) -> None:
+        m.fin_fase_s = self.ahora + duracion_s
+        self._prog(m.fin_fase_s, self._fin_fase, m.grupo, m.idx, manual)
 
     def _fin_fase(self, g: int, idx: int, era_manual: bool) -> None:
         """Cierra la fase activa, libera al operario si procede y avanza."""
+        m = self.cncs[g][idx]
+        if m.fin_fase_s != self.ahora:
+            return
+        m.fin_fase_s = None
         if era_manual:
             self.pers_libres += 1
             self._despachar_personal()
         self._avanzar_fase(g, idx)
+
+    def _parar_cul_a(self, m: _CNC, duracion_s: float) -> None:
+        """Conserva la pieza y el trabajo automático pendiente durante la parada."""
+        if (
+            m.estado != "OCUPADA"
+            or m.fase_actual is None
+            or m.fase_actual[1]
+            or m.fin_fase_s is None
+            or m.fin_fase_s <= self.ahora
+        ):
+            raise ValueError(f"La parada requiere una fase automática activa en {m.slot_id}")
+        restante_s = m.fin_fase_s - self.ahora
+        m.fin_fase_s = None
+        m.fin_est_s += duracion_s
+        self._fijar_estado(m, "PARADA")
+        self._prog(self.ahora + duracion_s, self._reanudar_cul_a, m, restante_s)
+
+    def _reanudar_cul_a(self, m: _CNC, restante_s: float) -> None:
+        self._fijar_estado(m, "OCUPADA")
+        self._programar_fin_fase(m, restante_s, False)
 
     def _iniciar_cnc(self, m: _CNC) -> None:
         """Arranca una pieza en ``m`` con reglaje de grupo cada 20 entradas."""
@@ -1481,6 +1526,8 @@ class _SimuladorRepartoLocal:
                 qty, t_arr = lk.dest_cunas[idx]
                 cands = []
                 for m in self.cncs[g_dst]:
+                    if m.estado == "PARADA":
+                        continue
                     huecos = self.cap_local - (m.in_buf + m.in_res)
                     if huecos > 0:
                         tq = m.in_buf + m.in_res
@@ -1647,7 +1694,7 @@ class _SimuladorRepartoLocal:
         if not self.comprobar:
             return
         for g in range(3):
-            cnts = [0, 0, 0, 0, 0]
+            cnts = [0] * len(self.estado_cnt[g])
             for m in self.cncs[g]:
                 if m.in_buf + m.in_res > self.cap_local or m.out_buf > self.cap_local:
                     raise AssertionError(f"Rebasado soporte local en {m.slot_id}")
@@ -1693,6 +1740,7 @@ class _SimuladorRepartoLocal:
             acc[_ST_PROC] += c[_ST_PROC] * dt
             acc[_ST_ESP] += c[_ST_ESP] * dt
             acc[_ST_BLOQ] += c[_ST_BLOQ] * dt
+            acc[_ST_PARADA] += c[_ST_PARADA] * dt
 
         for lk in self.enlaces:
             orig_ll_fis = len(lk.orig_cunas)
@@ -1712,6 +1760,18 @@ class _SimuladorRepartoLocal:
 
     def correr(self) -> dict:
         """Ejecuta el DES completo hasta el vaciado de la serie y devuelve todas las métricas."""
+        if self.parada is not None:
+            parada = self.parada
+            m = next((cnc for cnc in self.cncs[1] if cnc.slot_id == parada.slot_id), None)
+            if m is None:
+                raise ValueError(f"El puesto {parada.slot_id} no pertenece a CUL-A")
+            if not (
+                isfinite(parada.duracion_s)
+                and parada.duracion_s > 0
+                and self.inicio_med < parada.inicio_s < parada.inicio_s + parada.duracion_s < self.fin_med
+            ):
+                raise ValueError("La parada debe empezar y terminar dentro de la ventana de medida")
+            self._prog(parada.inicio_s, self._parar_cul_a, m, parada.duracion_s)
         self._prog(0.0, self._entrada)
         while self.eventos:
             t_next = self.eventos[0][0]
@@ -1760,8 +1820,8 @@ class _SimuladorRepartoLocal:
         grupos_out = {}
         for g, nombre in enumerate(GRUPOS_CUL01):
             n_cnc = len(self.cncs[g])
-            hamb_tot, prep_tot, proc_tot, esp_tot, bloq_tot = self.estado_s[g]
-            suma_tot = prep_tot + proc_tot + esp_tot + bloq_tot + hamb_tot
+            hamb_tot, prep_tot, proc_tot, esp_tot, bloq_tot, parada_tot = self.estado_s[g]
+            suma_tot = prep_tot + proc_tot + esp_tot + bloq_tot + hamb_tot + parada_tot
             esperado_tot = n_cnc * dur_win
             if abs(suma_tot - esperado_tot) > 1e-4:
                 raise AssertionError(
@@ -1782,6 +1842,10 @@ class _SimuladorRepartoLocal:
                 "margen_estatico_s_por_entrada": _r3(n_cnc * self.intervalo - carga_est),
                 "utilizacion_activa_pct": _r2(100.0 * (prep_tot + proc_tot) / esperado_tot),
             }
+            if g == 1 and self.parada is not None:
+                if abs(parada_tot - self.parada.duracion_s) > 1e-7:
+                    raise AssertionError("La parada de CUL-A no se registró íntegramente")
+                grupos_out[nombre]["parada_s"] = _r3(parada_tot)
 
         atencion = {
             "dotacion": "ilimitado" if self.n_operarios is None else self.n_operarios,
@@ -2033,7 +2097,7 @@ class _SimuladorRepartoLocal:
             s["pico_por_cnc"] <= self.cap_local for s in soportes_out.values()
         )
 
-        return {
+        resultado = {
             "configuracion": {
                 "layout_id": self.geometria["layout_id"],
                 "parque": self.geometria["parque_total"],
@@ -2086,6 +2150,9 @@ class _SimuladorRepartoLocal:
                 "limites_plazas_respetados": limites_respetados,
             },
         }
+        if self.instantes_salida is not None:
+            resultado["instantes_salida_s"] = self.instantes_salida
+        return resultado
 
 
 def simular_reparto_local(
@@ -2101,6 +2168,8 @@ def simular_reparto_local(
     velocidad_m_s: float = VELOCIDAD_REF_M_S,
     t_pieza_local_s: float = T_PIEZA_LOCAL_S,
     comprobar: bool = True,
+    parada: ParadaCULA | None = None,
+    registrar_salidas: bool = False,
 ) -> dict:
     """Ejecuta una corrida completa del reparto local en CUL-01 y resume sus métricas."""
     motor = _SimuladorRepartoLocal(
@@ -2115,6 +2184,8 @@ def simular_reparto_local(
         velocidad_m_s=velocidad_m_s,
         t_pieza_local_s=t_pieza_local_s,
         comprobar=comprobar,
+        parada=parada,
+        registrar_salidas=registrar_salidas,
     )
     return motor.correr()
 
