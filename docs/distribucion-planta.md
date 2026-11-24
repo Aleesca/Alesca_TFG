@@ -1056,15 +1056,73 @@ vuelta y manipulación. Con este respaldo preventivo queda **cerrado el criterio
 operativo** de mantener una cuna/soporte local en cada módulo de `8×8 m`
 (preservando la reserva de plantilla de `1.140 s/pieza` con desplazamiento nulo y
 picos de `26` operarios en grupo común o `33` separados para `50` centros) y
-asignar el traslado en pasillo a manutención. El DES verifica únicamente los
-enlaces `ESP-* ↔ ESP-*`, quedando el reparto interno `8×8 m ↔ ESP-*` y las
-averías para la fase de simulación estocástica (nómina oficial en `null`).
+asignar el traslado en pasillo a manutención. El módulo inicial verificó los
+enlaces `ESP-* ↔ ESP-*` (`encaje-espacial-iu.json`), el subapartado siguiente
+incorpora el reparto interno determinista `8×8 m ↔ ESP-*` sin averías y quedan
+para la fase siguiente las perturbaciones con fallo común y la simulación
+estocástica (nómina oficial en `null`).
 
 El encaje de `50` centros (`I-50` y `U-50`) y su barrido DES de cunas cerradas
 se reproducen en Unix con el siguiente comando.
 
 ```sh
 bash scripts/uv.sh run --locked python scripts/calcular_encaje_espacial_iu.py
+```
+
+### Reparto local de culata y contraste sin averías (49 y 50 centros en I-50 y U-50)
+
+La fase siguiente al enlace entre esperas incorpora el reparto local entre los
+módulos individuales de `8×8 m` y las esperas `ESP-*` de `CUL-01` para los
+cuatro casos comparables: `49` (`9+20+20`) y `50` (`9+21+20`) centros en `I-50`
+y `U-50`, usando los parques de `50` centros de `data/distribucion-planta/resultados/encaje-espacial-iu.json`
+y la misma poda de `49` centros ya definida (`CUL-A-D2_0_0` en `I-50` y
+`CUL-A-S_6_0` en `U-50`), sin añadir nuevos pasillos ni nuevas esperas y antes de
+inyectar averías o el recargo `+10 s` en `CUL-A`.
+
+La modelación distingue explícitamente qué procede de datos o referencias ya
+fijadas y qué corresponde a hipótesis operativas adoptadas para cerrar el ensayo:
+
+| Elemento | Clasificación | Valor y justificación de referencia o estudio |
+| :--- | :--- | :--- |
+| Ciclos, reglajes y fases de `CUL-01` | Dato registrado vigente | `CUL-BRUTO` (`410,708 s`, prep. `900 s / 20`), `CUL-A` (`1.090,726 s`, prep. `900 s / 20`), `CUL-CIERRES` (`1.033,440 s`, prep. `1.200 s / 20`), según `data/fabricacion/tiempos-ruta-estudio.json` y `data/fabricacion/resultados/fases-atencion.json`; carga `45 s`, control y descarga `45 s` por amarre. |
+| Serie, takt efectivo y ventana | Referencia verificada | Serie de `9.000` entradas a `CUL-BRUTO` con intervalo efectivo `56,871888 s` (`63,300167 piezas/h`) y medida en ventana `[1.000, 8.000)` (`7.000` entradas objetivo). |
+| Plantilla directa en `CUL-01` | Referencia verificada | `26` operarios en grupo común sobre los tres amarres (`dedicado_96` en [dimensionado-plantilla.md](dimensionado-plantilla.md)), desplazamiento nulo por soporte junto al módulo y atención FCFS. |
+| Esperas `ESP-*`, base y enlace cerrado | Referencia verificada | 4 esperas `ESP-*` de `3+1` plazas (`3` llenas + `1` intercambio vacía; máx. `4` cunas), `BASE-MAN-CUL`, `8` cunas/enlace de `4` piezas (`16` totales), `2` pares dedicados inter-esperas a `1,5 m/s` (INSST NTP 714) y maniobras `15 s` llena / `10 s` vacía (`+20 s` reposición base). |
+| Soporte local por puesto en módulo `8×8 m` | Referencia (`8×8 m`) + **hipótesis de estudio (`2` piezas)** | `data/distribucion-planta/resultados/encaje-espacial-iu.json` fija un soporte local junto al puesto (`<= 1 m`, INSST MMC 2024 y RD 487/1997 para `14,2–15,6 kg/culata`). Se fija como **hipótesis operativa** capacidad `2` piezas por soporte (ocupación ~`0,7×0,6 m = 0,42 m²` en la banda frontal de `2,0 m`), contrastada con sensibilidad a `1` pieza. |
+| Tiempo de transferencia pieza a pieza | **Hipótesis de estudio** | `15 s/pieza` entre carro/cuna de `4` piezas y soporte local frente al módulo (una parada de `4` piezas suma `60 s`, coherente con `15 s` de maniobra en suelo y `45 s` de manipulación de puesto). |
+| Medios locales dedicados | **Hipótesis de estudio** | `4` pares medio-conductor (`1` por interfaz: `CUL-BRUTO -> ESP-CUL-B-OUT`, `ESP-CUL-A-IN -> CUL-A`, `CUL-A -> ESP-CUL-A-OUT`, `ESP-CUL-C-IN -> CUL-CIERRES`), que sumados a los `2` pares inter-esperas totalizan `6` pares dedicados en `CUL-01`; se añade sensibilidad `(1, 2, 2, 1)` en `CUL-A`. |
+| Métrica espacial e itinerario multiparada | **Hipótesis de estudio** | Cada módulo `8×8 m` y cada espera conecta un nodo virtual de borde al puerto del pasillo vehicular adyacente con peso `ancho_pasillo / 2` (reproduciendo exactamente `borde_a_borde_m` de `data/distribucion-planta/resultados/encaje-espacial-iu.json`). Los recorridos de acopio y reparto resuelven el tour exacto mínimo (TSP hasta `4` paradas), conservando el orden de prioridad del despacho en caso de empate exacto de longitud. |
+
+Reglas operativas aplicadas en el motor DES ([simular_reparto_local_culata.py](../scripts/simular_reparto_local_culata.py)):
+
+1. **Admisión y liberación de máquinas**: cada entrada en `CUL-BRUTO` pasa sin espera a la CNC libre con mayor tiempo ocioso (desempate espacial). En `CUL-A` y `CUL-CIERRES`, una máquina libre con soporte de entrada ocupado retira la pieza y libera esa plaza de entrada al instante de arrancar. Al terminar `desamarre_y_descarga`, `CUL-CIERRES` descarga libre; `CUL-BRUTO` y `CUL-A` descargan al soporte de salida si hay hueco (`< cap_soporte_local`), o quedan en estado `BLOQUEADA` reteniendo máquina y pieza hasta que el recolector retire una pieza del soporte.
+2. **Acopio local (`CNC -> ESP-OUT`)**: se despacha con `4` piezas no reservadas (o remanente al vaciado final), hueco reservable en `ESP-OUT` (`< 3`) y cuna vacía disponible en `ESP-OUT` (o en `BASE-MAN-CUL`). Prioriza CNC `BLOQUEADA` y antigüedad FIFO; parte de `ESP-OUT` (`+10 s` toma) o de `BASE-MAN-CUL` (`+d_base/v + 10 s`), recoge en ruta óptima `15 s/pieza` y entrega la cuna en `ESP-OUT` (`15 s`).
+3. **Enlace entre esperas (`ESP-OUT <-> ESP-IN`)**: conserva exactamente la política cerrada `3+1` de [contrastar_flujo_culata.py](../scripts/contrastar_flujo_culata.py) (misiones con `ESP-IN < 3`, toma en `15 s`, retorno acoplado con `1` vacía en `ESP-IN` en `10 s`, reserva desde `BASE-MAN-CUL` cuando `orig_vacias == 0` y retorno independiente si `orig_vacias == 0` o queda cuna con `0` piezas retenida en `ESP-IN`).
+4. **Reparto local (`ESP-IN -> CNC`)**: se despacha con cuna llena en `ESP-IN` cuando hay huecos suficientes en los soportes de entrada del grupo destino, priorizando CNC `LIBRE` sin carga previa y luego menor ocupación + menor fin estimado (`1` pieza por máquina antes de repetir máquina). La cuna sigue ocupando su plaza en `ESP-IN` durante los `15 s` de toma inicial; al regresar vacía al entorno de `ESP-IN`, reserva y deposita en `10 s` en la plaza de intercambio (`dest_vacias < 1`) o como cuna `0` piezas (`dest_cunas < 3`), o bien desvía directamente sin esperar a `BASE-MAN-CUL` si `ESP-IN` alcanza `3+1 = 4`.
+
+Los resultados completos se almacenan en SQLite bajo el identificador lógico
+`data/distribucion-planta/resultados/reparto-local-culata.json`: la referencia
+entre esperas recuperada coincide punto por punto con la tabla publicada
+(`7.000` salidas, `ΔWIP = 0`, `bloqueo = 0`, `0` retornos independientes de
+vacía), y los cuatro casos con reparto local completan la ventana sin
+acumulación ni déficit:
+
+| Caso | Salidas `[1k, 8k)` | Déficit / Cola ent. | `ΔWIP` / `WIP medio [mín–máx]` | Hambre (`B / A / C`) [s/ent.] | Espera pers. (`B / A / C`) [s/ent.] | U inter (`L1 / L2`) [%] | U local (`B / A_in / A_out / C`) [%] | Indep. / Ret. `0` vent. (`L1` ; `L2`) |
+| :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `I-50` `50` (`9+21+20`) | `7.001` | `0` / `0` | `-1` / `64,604` [`62–68`] | `56,089` / `58,468` / `43,804` | `0,050` / `0,124` / `0,085` | `57,20` / `44,48` | `76,74` / `83,25` / `88,12` / `84,76` | `300` / `945` ; `289` / `852` |
+| `I-50` `49` (`9+20+20`) | `7.001` | `0` / `0` | `-1` / `64,790` [`61–69`] | `56,108` / `1,606` / `43,844` | `0,031` / `0,068` / `0,052` | `55,65` / `44,77` | `76,74` / `79,02` / `80,90` / `84,52` | `124` / `371` ; `334` / `650` |
+| `U-50` `50` (`9+21+20`) | `7.000` | `0` / `0` | `0` / `65,832` [`63–70`] | `56,016` / `58,336` / `43,817` | `0,123` / `0,245` / `0,157` | `72,11` / `68,80` | `78,31` / `85,81` / `84,38` / `90,29` | `100` / `1.325` ; `72` / `903` |
+| `U-50` `49` (`9+20+20`) | `7.000` | `0` / `0` | `0` / `69,400` [`66–73`] | `55,990` / `1,507` / `43,741` | `0,149` / `0,278` / `0,204` | `71,65` / `69,34` | `78,31` / `95,35` / `96,30` / `88,98` | `15` / `738` ; `94` / `995` |
+
+Lectura comparativa y hallazgos de capacidad:
+
+- **Cumplimiento del ensayo y vaciado exacto**: en los cuatro casos `bloqueo = 0,0 s/entrada`, `cola_entrada = 0` en toda la serie, `limites_plazas_respetados = true` (pico máx. en `ESP-*`: `3` llenas + `1` intercambio = `4` en `ESP-CUL-A-OUT` de `U-50_49`, y `pico_por_cnc = 1` en todos los soportes locales), `0` desvíos de repartidor a base y vaciado exacto de `9.000` piezas y `8+8 = 16` cunas. Las variaciones de `ΔWIP = -1` o `1–2` piezas en sensibilidades obedecen únicamente a cuantización de frontera entre llegadas periódicas y lotes de `4` y `20` piezas; a `36.000` entradas (`[2.000, 34.000)`) el WIP permanece acotado sin deriva (`61–68` en `I-50` y `63–73` en `U-50`, `cola_entrada = 0`).
+- **Contención por `26` operarios**: frente a un pico de `29–30` operarios simultáneos con dotación ilimitada, los `26` operarios en común trabajan al `77,10 %` de utilización y generan entre `308` (`I-50_49`, media `3,435 s`) y `1.076` (`U-50_49`, media `4,103 s`) esperas breves (`0,031–0,278 s/entrada`), absorbidas en el margen estático de los tres amarres (`56,139 / 1,712 / 43,998 s/entrada` en `49` centros).
+- **Retornos independientes de vacía respecto al caso entre esperas**: al introducir el ciclo local completo (`174,57–219,03 s` por misión), el vehículo inter-esperas llega con frecuencia a `ESP-IN` antes de que el repartidor devuelva la cuna anterior (generando `371–1.325` retenciones temporales en `0` piezas y `15–334` viajes independientes de retorno vacío frente a `0` sin reparto local), sin saturar el enlace inter-esperas (`44,48–72,11 %`).
+- **Cuello latente en `CUL-A` de `U-50` con `49` centros**: mientras `I-50_49` reduce la utilización de sus dos medios locales de `CUL-A` a `79,02 %` y `80,90 %`, en `U-50_49` los `20` centros activos al `99,84 %` a lo largo de cuatro ramales (hasta `84,7 m` de borde en `BR-U-H1` y `82,4 m` en `TRUNK-S-E`) elevan el recorrido medio de `CUL-A` a `197,86 m` / `201,05 m` y disparan su utilización al **`95,35 %` (`ESP-IN -> CUL-A`) y `96,30 %` (`CUL-A -> ESP-OUT`)**, con espera media de despacho de acopio de `88,713 s` (`máx. 331,448 s`) y `WIP medio = 69,4` piezas (`~3,7 %` de margen antes de averías). Con sensibilidad `(1, 2, 2, 1)` en `CUL-A` esa utilización cae al `41,25–46,53 %`, y la sensibilidad con soporte local de `1` pieza resulta idéntica sin averías porque `pico_por_cnc` nunca pasa de `1`.
+
+```sh
+bash scripts/uv.sh run --locked python scripts/simular_reparto_local_culata.py
 ```
 
 ### Capacidad de lavado, control y auditoría de culata

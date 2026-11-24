@@ -291,12 +291,16 @@ de ocupación por entrada. Con 50, el menor margen pasa a `CUL-CIERRES`
   Se pueden agrupar recorridos por bahía cuando se conserven la
   competencia por medios, los tiempos relevantes, las diferencias entre
   parques y la ocupación de las esperas.
-- Reproducir el caso determinista de cunas cerradas. Un retraso imputado en
-  `CUL-A` permite explorar la sensibilidad antes de incorporar el reparto
-  local. Añadir el reparto local y la atención finita, y comparar con y sin
-  un fallo en una máquina de `CUL-A` común a ambos parques. Aplicarlo tras
-  el llenado inicial, dejando tiempo para observar la recuperación. Conservar
-  el mismo inicio y duración en cada par.
+- Quedan ya verificados sobre el encaje espacial tanto el modelo determinista
+  entre esperas `ESP-*` (`encaje-espacial-iu.json`) como el contraste ampliado
+  sin averías con reparto local sobre el grafo real de pasillos, soportes
+  locales finitos y `26` operarios en común en `49` y `50` centros de `I-50`
+  y `U-50` (`reparto-local-culata.json`, documentado en
+  [distribucion-planta.md](distribucion-planta.md)). Queda pendiente como fase
+  inmediata sobre esta base de referencia la sensibilidad de `+10 s` en `CUL-A`
+  y la comparación con y sin fallo en una máquina de `CUL-A` común a ambos
+  parques, aplicándolo tras el llenado inicial y conservando el mismo inicio y
+  duración en cada par para medir recuperación de ritmo y absorción de atraso.
   Usar la variación de ciclo como sensibilidad y declarar la magnitud y
   procedencia de las perturbaciones. En el reloj efectivo, el fallo puntual
   representa estrés adicional a la disponibilidad de 0,85 ya incorporada
@@ -339,12 +343,14 @@ conclusiones se limitan al ritmo, al atraso y a la recuperación bajo los
 supuestos ensayados. La demanda de 300.000 buenas al año por familia sigue
 siendo una referencia de diseño.
 
-Si se omite el reparto local, el modelo sirve como referencia agregada.
-Quedan fuera la suficiencia de las esperas `ESP-*`, la saturación de la
-manutención de los módulos y el margen del centro adicional frente a esas
-demoras. Quedan fuera de esta fase la elección global entre I y U, la elección
-de parcela, la nómina oficial, la selección comercial de equipos y la
-validación física.
+Si se omite el reparto local, el modelo sirve como referencia agregada; al
+incorporarlo sin averías (`reparto-local-culata.json`) queda ya medida la
+suficiencia de las esperas `ESP-*` y la utilización de los medios locales en
+régimen estable, quedando pendiente sobre esa línea base el contraste frente a
+perturbaciones (`+10 s` y fallo común en `CUL-A`) para medir el margen real del
+centro adicional frente a demoras. Quedan fuera de esta fase la elección global
+entre I y U, la elección de parcela, la nómina oficial, la selección comercial
+de equipos y la validación física.
 
 ## Decisiones todavía pendientes
 
@@ -357,7 +363,10 @@ comunes del contraste estocástico de personal cierran la semiamplitud marginal
 del 5 % en `S2` sobre la ventana de referencia (mientras la campaña base sin
 personal conserva diez réplicas). También siguen pendientes los datos y
 parámetros de simulación que esa ventana no fija, las distribuciones concretas,
-la plantilla industrial definitiva y su nómina, las herramientas para ampliar
-la simulación, los parámetros del reparto local y de las perturbaciones, la
-precisión y las réplicas necesarias para distinguir diferencias entre
-alternativas, los umbrales de decisión industrial y la función económica.
+la plantilla industrial definitiva y su nómina, la ratificación documental u OEM
+de las hipótesis de estudio del reparto local (soporte local de `2` piezas,
+`15 s/pieza` en parada local y `4` pares medio-conductor locales en `CUL-01`),
+la campaña con perturbaciones y fallo común sobre la línea base sin averías,
+las herramientas para ampliar la simulación, la precisión y las réplicas
+necesarias para distinguir diferencias entre alternativas, los umbrales de
+decisión industrial y la función económica.
