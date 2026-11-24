@@ -390,19 +390,11 @@ def build_spatial_program(canonical: dict) -> dict:
             "superficie_m2": 600.0,
             "estado_evidencia": "hipotesis_de_diseno",
             "nota": (
-                "Adosada directamente a la fachada de muelles y contigua al frente largo de ALM-PT e IF-MONTAJE "
+                "Adosada directamente a la fachada de muelles y contigua al frente largo de ALM-PT "
                 "sin troncal interpuesto (~301 bastidores PT/dia entre las 3 familias en 249 dias de entrega; sin "
                 "devolucion de vacios en esta playa). Pendiente dimensionado por pico de expedicion y puertas "
                 "(UNE-EN 1398:2010)."
             ),
-        },
-        {
-            "id": "IF-MONTAJE",
-            "nombre": "Reserva de interfaz futura a montaje y ensayo",
-            "dimensiones_m": [12.0, 8.0],
-            "superficie_m2": 96.0,
-            "estado_evidencia": "hipotesis_de_diseno",
-            "nota": "Espacio de conexión logística en el frente de salida liberada sin desarrollar montaje ni ensayo.",
         },
     ]
 
@@ -585,8 +577,8 @@ def build_spatial_program(canonical: dict) -> dict:
         "regla_no_duplicidad": (
             "Las bandas locales de máquina quedan en los módulos unitarios; los pasillos selectivos internos "
             "de 4,2 m permanecen contabilizados dentro de ALM-PT y ALM-ENT; las 6 posiciones WIP de tapa "
-            "se alojan en WIP-TAP-1 sin duplicar SUP-02; SUP-08 aporta 960 m² en PB dentro de los 19.586,18 m² "
-            "netos de planta baja y 1.440 m² adicionales en P2+P3 (21.026,18 m² construidos netos); los pasillos "
+            "se alojan en WIP-TAP-1 sin duplicar SUP-02; SUP-08 aporta 960 m² en PB dentro de los 19.490,18 m² "
+            "netos de planta baja y 1.440 m² adicionales en P2+P3 (20.930,18 m² construidos netos); los pasillos "
             "troncales/ramales/peatonales se miden exclusivamente en la geometría de cada implantación."
         ),
     }
@@ -666,7 +658,6 @@ def build_layout_geometries() -> dict:
         _block("PED-SUP-E", "aisle", 162.1, 16.0, 1.5, 20.0, "none", "peaton", label="Paso Peatonal Social E"),
         _block("TRUNK-E-INT", "aisle", 163.6, 0.0, 5.0, 125.0, "none", "vehiculos", label="Troncal Interior E (5,0 m)"),
         _block("ALM-PT", "warehouse", 168.6, 0.0, 65.4, 107.4, "any1", "almacen", label="ALM-PT 3N (7.024,0 m²)"),
-        _block("IF-MONTAJE", "ops", 168.6, 107.4, 8.0, 12.0, "any1", "salida", label="IF-Montaje (96 m²)"),
         _block("SUP-01-07-OP-OUT", "ops", 184.0, 107.4, 50.0, 12.0, "any1", "salida", label="Muelles OUT (600 m²)"),
         _block("TRUNK-E", "aisle", 168.6, 119.4, 65.4, 5.6, "none", "vehiculos", label="Troncal Norte PT (5,6 m)"),
         _block("TRUNK-SEP-FE", "aisle", 17.0, 78.0, 146.6, 5.0, "none", "vehiculos", label="Barrera Al/Fe (5,0 m)"),
@@ -703,7 +694,6 @@ def build_layout_geometries() -> dict:
     U_items = [
         _block("ALM-PT", "warehouse", 0.0, 0.0, 107.4, 65.4, "any1", "almacen", label="ALM-PT 3N (7.024,0 m²)"),
         _block("SUP-01-07-OP-OUT", "ops", 0.0, 65.4, 50.0, 12.0, "any1", "salida", label="Muelles OUT (600 m²)"),
-        _block("IF-MONTAJE", "ops", 50.0, 65.4, 8.0, 12.0, "any1", "salida", label="IF-Montaje (96 m²)"),
         _block("TRUNK-DIV-W", "aisle", 0.0, 77.4, 107.4, 5.0, "none", "vehiculos", label="Separación Logística O (5,0 m)"),
         _block("SUP-01-07-OP-IN", "ops", 0.0, 82.4, 42.0, 12.0, "any1", "entrada", label="Muelles IN (504 m²)"),
         _block("ALM-ENT", "warehouse", 0.0, 94.4, 57.9, 51.8, "any1", "almacen", label="ALM-ENT 2N (2.999,2 m²)"),
@@ -1037,7 +1027,6 @@ def _build_layout_I_50(base_layout_I: dict) -> dict:
         "PED-SUP-E",
         "TRUNK-E-INT",
         "ALM-PT",
-        "IF-MONTAJE",
         "SUP-01-07-OP-OUT",
         "TRUNK-E",
     }
@@ -1770,7 +1759,7 @@ def validate_layout(layout: dict, program: dict) -> dict:
     assert {b["id"] for b in sup08_parts} == {"SUP-08-PB", "SUP-08-COM", "SUP-08-OFF"}, f"{layout['id']} subbloques SUP-08"
     assert abs(by_id["SUP-08-OFF"]["y_m"]) < 1e-6, f"{layout['id']} SUP-08-OFF debe abrir a fachada Sur exterior y=0"
 
-    # Paridad exacta contra el programa funcional neto (19.586,18 m2 en 43 bloques canónicos)
+    # Paridad exacta contra el programa funcional neto (19.490,18 m2 en 42 bloques canónicos)
     by_canonical = {}
     for b in blocks:
         cid = b["canonical_id"]
@@ -2110,10 +2099,9 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
         ("G-13", "ciguenal", "OP-120", "OP-130", "cuna_no_abrasiva_4", viajes_bandeja4_anual, dias_prod, "Lavado OP-120 a equilibrado OP-130"),
         ("G-14", "ciguenal", "OP-130", "OP-140", "cuna_no_abrasiva_4", viajes_bandeja4_anual, dias_prod, "Equilibrado OP-130 a control/protección OP-140"),
         ("G-15", "ciguenal", "OP-140", "ALM-PT", "bastidor_12", viajes_pt_anual, dias_prod, "Cigüeñales liberados protegidos a ALM-PT"),
-        # Expedición e interfaz montaje
+        # Expedición y retornables
         ("S-01", "logistica_salida", "ALM-PT", "SUP-01-07-OP-OUT", "bastidor_12", round(3 * viajes_pt_anual), dias_ent, "Expedición de producto terminado (3 familias)"),
         ("S-02", "retornables", "SUP-01-07-OP-IN", "ALM-ENT", "bastidor_12_vacio", round(3 * viajes_pt_anual), dias_ent, "Retornables vacíos de descarga/entrega hacia ALM-ENT (pendiente ciclo real)"),
-        ("S-03", "interfaz_futura", "ALM-PT", "IF-MONTAJE", "bastidor_12", None, None, "Conexión futura a montaje (fuera del alcance productivo actual)"),
         # Reserva condicional OP-95 (frecuencia base = 0 hasta activación)
         ("COND-01", "condicional", "OP-90", "OP-95", "cuna_no_abrasiva_4", 0, dias_prod, "Camino condicional OP-90 -> OP-95 fuera de línea (freq=0 en caso base)"),
         ("COND-02", "condicional", "OP-95", "OP-100", "cuna_no_abrasiva_4", 0, dias_prod, "Retorno condicional OP-95 -> OP-100 si se activa superacabado; freq=0 en caso base"),
@@ -2209,7 +2197,7 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
     return {
         "metrica": (
             "Camino mínimo ortogonal (Manhattan) sobre red multipuerto en todos los pasillos vehiculares "
-            "adyacentes (>= 4,2 m) más puertas directas de 2,00 m en almacén-playa contiguos (S-01, S-02, S-03) "
+            "adyacentes (>= 4,2 m) más puertas directas de 2,00 m en almacén-playa contiguos (S-01, S-02) "
             "sin troncal interpuesto, ponderado por unidades en sub-bahías; el recorrido interno selectivo de "
             "4,2 m es idéntico en I y U y se cancela en Δ(U - I)."
         ),
@@ -2275,7 +2263,7 @@ def build_od_flows_and_distances(canonical: dict, net_I: dict, net_U: dict) -> d
             "U_km_anuales_ida_y_vuelta_2x": totales["U"]["km_anuales_ida_y_vuelta"],
             "por_grupo_km_ida": por_grupo,
             "nota_interpretacion": (
-                "Con almacenes adosados directamente a fachada de muelles y paso directo de 2,00 m en S-01/S-02/S-03 "
+                "Con almacenes adosados directamente a fachada de muelles y paso directo de 2,00 m en S-01/S-02 "
                 "(150,00 km/año simétricos en expedición y retornables vacíos), se invierte el signo frente al modelo "
                 "previo con vial troncal interpuesto: I reduce el recorrido anual cuantificado frente a U en -5.021,69 km/año "
                 "(41.297,39 frente a 46.319,08 km/año, +12,16 % en U) y mantiene mayor desacoplamiento térmico/CBN entre "
@@ -2318,7 +2306,7 @@ def analyze_siting_and_height(canonical: dict) -> dict:
             consecuencia = (
                 "Excede tanto su techo de ocupación en planta baja (17.423,55 m², déficit 11.826,45 m²) como su "
                 "edificabilidad total (17.456,81 m², déficit 13.233,19 m² sobre 30.690,00 m²) incluso frente a los "
-                "19.586,18 m² netos en PB / 21.026,18 m² construidos antes de pasillos, además del límite de 10 m "
+                "19.490,18 m² netos en PB / 20.930,18 m² construidos antes de pasillos, además del límite de 10 m "
                 "de altura; inviable en esta configuración sin revisión sustancial."
             )
         elif eid == "ESP-CYL-01":
@@ -2597,13 +2585,23 @@ def _svg_for_layout(layout: dict, crossings_list: list[dict] | None = None, scal
         )
         if el["categoria"] != "aisle" and w >= 24 and h >= 14:
             tx = round(x + w / 2.0, 1)
-            ty = round(y + h / 2.0 + 3.0, 1)
-            font_sz = 9 if w >= 70 and h >= 28 else 6.8
-            lbl = escape(el["id"] if w < 62 else el["etiqueta"])
-            rects.append(
-                f'<text x="{tx}" y="{ty}" text-anchor="middle" font-size="{font_sz}" '
-                f'font-family="system-ui,sans-serif" fill="#1a222b">{lbl}</text>'
-            )
+            cy = round(y + h / 2.0, 1)
+            if w < 62 and h >= 90 and w >= 28:
+                font_sz = 9 if w >= 36 and h >= 120 else 6.8
+                lbl = escape(el["etiqueta"])
+                rects.append(
+                    f'<text x="{tx}" y="{cy}" text-anchor="middle" dominant-baseline="central" '
+                    f'transform="rotate(-90 {tx} {cy})" font-size="{font_sz}" '
+                    f'font-family="system-ui,sans-serif" fill="#1a222b">{lbl}</text>'
+                )
+            else:
+                ty = round(cy + 3.0, 1)
+                font_sz = 9 if w >= 70 and h >= 28 else 6.8
+                lbl = escape(el["id"] if w < 62 else el["etiqueta"])
+                rects.append(
+                    f'<text x="{tx}" y="{ty}" text-anchor="middle" font-size="{font_sz}" '
+                    f'font-family="system-ui,sans-serif" fill="#1a222b">{lbl}</text>'
+                )
         rects.append("</g>")
 
     for cr in crossings_list or []:
@@ -2786,13 +2784,13 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <body>
 <main>
 <h1>Programa espacial preliminar de tres familias y contraste a escala I vs U</h1>
-<p class="sub">Culata, tapa de culata y cigüeñal · 300.000 piezas buenas/año por familia · Grafo multipuerto Manhattan con paso directo almacén-playa · 43 bloques canónicos</p>
+<p class="sub">Culata, tapa de culata y cigüeñal · 300.000 piezas buenas/año por familia · Grafo multipuerto Manhattan con paso directo almacén-playa · 42 bloques canónicos</p>
 <div class="warn"><strong>Alcance preliminar:</strong> sectorización PCI/RSCIEI (RD 164/2025, incluido sector administrativo independiente &gt; 250 m² para SUP-08), retícula estructural de pilares, patio exterior de tráileres, oferta OEM de CUL-03, nómina industrial oficial pendiente en dimensionado-plantilla.md, ISO 16232:2018 en texto íntegro (catálogo ISO/UNE, vista previa &lt;= 10 % blanco y VDA 19.1 contrastados) y simulación estocástica pendientes. El residuo de empaquetado ({pct_res_I:.2f} % en I / {pct_res_U:.2f} % en U) no equivale a patio ni retícula estructural.</div>
 
 <section class="kpis">
   <div class="kpi"><span>Parque base + reserva OP-95</span><strong>{prog["total_unidades_base"]} + 1 = {prog["superficie_produccion_base_m2"]:,.2f} / {prog["superficie_produccion_con_op95_m2"]:,.2f} m²</strong><span>94 aluminio + 30 cigüeñal base · OP-95 (42,25 m²) condicional</span></div>
   <div class="kpi"><span>Almacenes en fachada de muelles (3N PT / 2N ENT)</span><strong>{prog["superficie_almacenes_m2"]:,.2f} m²</strong><span>107,4×65,4 m + 57,9×51,8 m · paso directo 2,00 m sin troncal interpuesto</span></div>
-  <div class="kpi"><span>Programa neto (PB / construido con SUP-08 3P)</span><strong>{prog["superficie_funcional_neta_total_m2"]:,.2f} / {prog["superficie_funcional_construida_total_m2"]:,.2f} m²</strong><span>PB 19.586,18 m² + P2/P3 1.440,00 m² · supera 12.000 m²</span></div>
+  <div class="kpi"><span>Programa neto (PB / construido con SUP-08 3P)</span><strong>{prog["superficie_funcional_neta_total_m2"]:,.2f} / {prog["superficie_funcional_construida_total_m2"]:,.2f} m²</strong><span>PB 19.490,18 m² + P2/P3 1.440,00 m² · supera 12.000 m²</span></div>
   <div class="kpi"><span>Envolvente común I y U (PB / construida total)</span><strong>{I_lay["superficie_bruta_m2"]:,.2f} / {I_lay["superficie_construida_total_m2"]:,.2f} m²</strong><span>I: 234×125 m · U: 195×150 m (paridad bruta)</span></div>
   <div class="kpi"><span>Recorrido anual cuantificado (ida)</span><strong>I: {res_od["I_km_anuales_ida"]:,.2f} km · U: {res_od["U_km_anuales_ida"]:,.2f} km</strong><span>Δ U vs I: {res_od["diferencia_porcentual_U_vs_I"]:+.2f} % (ida y vuelta 2×: {res_od["I_km_anuales_ida_y_vuelta_2x"]:,.2f} vs {res_od["U_km_anuales_ida_y_vuelta_2x"]:,.2f} km)</span></div>
 </section>
@@ -2853,7 +2851,7 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <tbody>{"".join(rows_od)}</tbody></table>
 
 <h2>Variante de 50 centros dedicados en CUL-01 (I-50 vs U-50 · 9+21+20 sin mezcla de amarres)</h2>
-<p class="sub">Resuelve el bloqueo dentro de la misma envolvente bruta de 29.250,00 m² PB / 30.690,00 m² construidos (19.834,18 m² netos funcionales en PB incluyendo 4 esperas ESP-CUL-* de 6×4 m y BASE-MAN-CUL de 24 m²; residuo {pct_res_I50:.2f} % en I-50 / {pct_res_U50:.2f} % en U-50). Tiempos de traslado mostrados a v = 1,5 m/s en retorno acoplado de cuna vacía como hipótesis paramétrica de estudio (sin NTP 1131 ni oferta OEM; acopio local 8×8 m separado de la atención CNC).</p>
+<p class="sub">Resuelve el bloqueo dentro de la misma envolvente bruta de 29.250,00 m² PB / 30.690,00 m² construidos (19.738,18 m² netos funcionales en PB incluyendo 4 esperas ESP-CUL-* de 6×4 m y BASE-MAN-CUL de 24 m²; residuo {pct_res_I50:.2f} % en I-50 / {pct_res_U50:.2f} % en U-50). Tiempos de traslado mostrados a v = 1,5 m/s en retorno acoplado de cuna vacía como hipótesis paramétrica de estudio (sin NTP 1131 ni oferta OEM; acopio local 8×8 m separado de la atención CNC).</p>
 <section class="grid-plans both">
   <article class="card"><h3>I-50 · 234,0 × 125,0 m (9+21+20 dedicados · OP-70↔OP-90: 24,36 m · sep. Al/Fe: 5,0 m)</h3>{svg_I50}</article>
   <article class="card"><h3>U-50 · 195,0 × 150,0 m (9+21+20 dedicados · OP-70↔OP-90: 6,30 m · sep. Al/Fe: 5,0 m)</h3>{svg_U50}</article>
@@ -2925,7 +2923,7 @@ def compute_encaje(canonical: dict | None = None) -> dict:
     return {
         "estado": "programa_espacial_iu_preliminar_verificado_en_geometria_y_grafo",
         "alcance": (
-            "Programa espacial de tres familias (43 bloques canónicos, PB 19.586,18 m² + P2/P3 SUP-08 1.440,00 m²), "
+            "Programa espacial de tres familias (42 bloques canónicos, PB 19.490,18 m² + P2/P3 SUP-08 1.440,00 m²), "
             "insuficiencia de 12.000 m², contraste en igualdad de área I (234×125 m) vs U (195×150 m) con almacenes "
             "adosados a fachada de muelles y paso directo de 2,00 m, matriz multipuerto Manhattan O-D, sensibilidad "
             "de altura y registro normativo BOE/CTE/INSST + UNE + ISO 16232:2018."
