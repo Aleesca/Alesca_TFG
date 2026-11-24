@@ -50,9 +50,7 @@ La elevación de horquillas debe cubrir la cota del apoyo superior más el sobre
 
 Incluir en la comprobación urbanística una sección independiente de `SUP-08` con sus tres plantas, estructura y cubierta. Dependiendo de cómo se resuelva ese cuerpo, su altura exterior puede gobernar la admisión de la parcela aunque los dos almacenes tengan gálibo suficiente.
 
-Se conservan los **96 m² interiores de `IF-MONTAJE`**, ya incluidos en la huella, y sus **8 m de contacto con `ALM-PT`**. Proteger un trazado continuo para prolongar la interfaz hasta una fachada compatible con el crecimiento. En I explorar la conexión al Norte, al otro lado de los 5,60 m de `TRUNK-E`. En U estudiar el traslado de la interfaz al borde Sur de `ALM-PT` o reordenar el extremo Oeste, donde la interfaz queda detrás de `OP-OUT`. Mantener la salida compatible con expedición y emergencias y conservar libre de instalaciones fijas críticas la franja que permita conectarla. [Geometría de la interfaz](../scripts/calcular_encaje_espacial_iu.py).
-
-Para crecimiento se buscará suelo contiguo y edificable conectado a ese trazado, como preferencia entre parcelas que cumplen el programa actual. Se anotarán la superficie y las dimensiones efectivamente aprovechables y el margen urbanístico residual. El montaje y ensayo siguen sin programa de superficies, por lo que se conserva la opción de conexión y se deja abierta su reserva exterior cuantitativa. Si una futura ampliación requiere desplazar un patio, vial de bomberos o aparcamiento, se exigirá un encaje por fases que reponga su función antes de ocuparlo.
+La planta expide las piezas a la fábrica del cliente y no reserva una interfaz de montaje. Para crecimiento se buscará suelo contiguo y edificable como preferencia entre parcelas que cumplen el programa actual. Se anotarán la superficie y las dimensiones efectivamente aprovechables y el margen urbanístico residual. Si una futura ampliación requiere desplazar un patio, vial de bomberos o aparcamiento, se exigirá un encaje por fases que reponga su función antes de ocuparlo.
 
 ## Admisión del emplazamiento
 
