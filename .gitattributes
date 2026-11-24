@@ -5,8 +5,10 @@
 # Staffing records hash the source bytes and must match across checkouts.
 /scripts/catalogar_fases_atencion.py text eol=lf
 /scripts/contrastar_fases_atencion.py text eol=lf
+/scripts/contrastar_manutencion_fabricacion.py text eol=lf
 /scripts/contrastar_personal_estocastico.py text eol=lf
 /scripts/dimensionar_cobertura.py text eol=lf
 /scripts/dimensionar_plantilla.py text eol=lf
+/scripts/motor_manutencion.py text eol=lf
 /scripts/simulacion_determinista/*.py text eol=lf
 /scripts/simulacion_estocastica/*.py text eol=lf

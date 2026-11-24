@@ -265,11 +265,13 @@ no parámetros de fiabilidad transferibles a esta planta.
 Para manutención hacen falta demandas origen–destino, piezas por viaje,
 carga/descarga, trayectos cargados y vacíos, velocidades, disponibilidad y
 conductor. La cota de carga de un medio será `viajes × tiempo de servicio /
-tiempo disponible`, seguida de comprobación de colas y bloqueo; la flota no se
-deduce del número de máquinas. El motor actual retrasa cada pieza con un
-escalar entre operaciones: no representa una misión por cesta, distancias,
-viaje vacío ni transporte de recepción/expedición. Convertirlo en logística
-de planta exige esas entradas; no se diseña ahora la nave para rellenarlas.
+tiempo disponible`, seguida de comprobación de colas y bloqueo. El
+[contraste de manutención en I-50](criterio-modelado-evaluacion.md#capacidad-de-manutención-y-esperas-en-i-50)
+aplica este cálculo a misiones por carga y ensaya pares medio–conductor
+con capacidad de espera finita desde recepción hasta control final.
+La dotación de estudio usa cobertura continua durante la ventana. La
+equivalencia en nómina requiere turnos y relevos, y queda pendiente integrar
+la carga de los servicios logísticos fuera de esa frontera.
 
 ## Equivalencia en nómina
 

@@ -5,8 +5,8 @@ La [definición del emplazamiento](definicion-emplazamiento.md) recoge el estado
 la comparación. Los [ensayos de simulación](#simulación-averías-y-buffers)
 delimitan qué puede evaluarse con cada variante del modelo. El
 [contraste de continuidad de las tres familias](#contraste-de-continuidad-de-las-tres-familias)
-orienta la prioridad de trabajo. La
-[comparación de parques de CUL-01](#comparación-de-parques-de-cul-01)
+da la referencia para el [contraste con flota y plazas finitas](#capacidad-de-manutención-y-esperas-en-i-50).
+La [comparación de parques de CUL-01](#comparación-de-parques-de-cul-01)
 conserva el alcance del estudio dedicado de culata.
 
 ## Alcance del estudio
@@ -202,7 +202,7 @@ y analizados en
 Siguen pendientes la elección de plantilla industrial y su conversión a nómina,
 los relevos y turnos (`paradas`), los desplazamientos físicos en polivalencia,
 la cola del laboratorio compartido, las leyes generales de fallo (`LeyFallo`) y
-la logística asociada al layout.
+la integración de la logística del layout en la campaña estocástica.
 
 Python es la plataforma principal del modelo reproducible. Simio queda como
 ampliación opcional para contraste o visualización si está disponible y aporta
@@ -235,7 +235,7 @@ cumplan se harán explícitos los compromisos entre coste, superficie, trabajo e
 curso y robustez antes de elegir una configuración. Los umbrales y la regla de
 decisión industrial siguen pendientes.
 
-La comparación dinámica usa la ventana ya publicada de 540 entradas por
+La comparación estocástica usa la ventana ya publicada de 540 entradas por
 familia, con planta vacía, vaciado, la semilla 20261116, las rutas y el parque
 condicionado de la referencia y el intervalo efectivo. No estima la
 probabilidad de alcanzar 300000 piezas buenas al año. Sin datos nuevos, el
@@ -320,6 +320,149 @@ bash scripts/uv.sh run --locked python scripts/contrastar_continuidad_fabricacio
 ```
 
 `--comprobar` verifica la conservación y las asignaciones en cada evento.
+
+## Capacidad de manutención y esperas en I-50
+
+El [contraste de manutención](../scripts/contrastar_manutencion_fabricacion.py)
+mantiene el parque, la atención directa, la serie, la ventana de medida y
+las tres paradas del contraste de continuidad. Para cada combinación de
+plazas y flota, el atraso de una avería se mide frente al nominal de esa
+misma combinación. El pico se toma entre eventos y la vuelta al ritmo y la
+absorción se miden desde el final efectivo de la reparación. El vaciado
+comprueba el balance y queda fuera de los indicadores de recuperación.
+
+Los recorridos se miden en el grafo de `I-50` con las unidades de carga de
+la [matriz origen–destino](distribucion-planta.md#intralogística-unidades-de-transferencia-y-matriz-od-manhattan).
+Se transportan bandejas o cunas de 4 piezas, bastidores de 12 y cestas de
+36 en los tres tramos térmicos. El ciclo de cada par medio–conductor
+incluye recogida y depósito de 15 s cada uno, ida cargada y vuelta vacía
+al origen, a 1,5 m/s. Los pares se comparten entre culata y tapa para
+aluminio, entre recorridos de cigüeñal para acero y entre los tres
+recorridos de cesta de 36 para térmico. Se despacha la carga completa
+elegible más antigua, con hueco reservado antes de ocupar el medio. El
+medio se libera al acabar la vuelta. Cada misión empieza en su origen;
+la recolocación entre orígenes y el circuito de portapiezas quedan fuera
+del cálculo. Los 15 s se trasladan como hipótesis del ensayo local de
+culata. Se aplican entre esperas y se conservan la carga, descarga y
+demás fases propias de cada puesto.
+
+| Reserva de estudio en `I-50` | Plazas ensayadas en el caso base | Piezas equivalentes | Pico comprometido nominal / con paradas (piezas) |
+| --- | ---: | ---: | ---: |
+| `WIP-CUL-1`, salida de `CUL-01` | 6 bandejas | 24 | 8 / 8 |
+| `WIP-TAP-1`, antes de `TAP-03` | 6 posiciones de bandeja | 24 | 8 / 24 |
+| `WIP-CIG-1`, antes de `OP-20` | 3 bastidores equivalentes | 36 | 24 / 36 |
+| `WIP-CIG-2A`, formación para `OP-80` | 2 cestas equivalentes | 72 | 36 / 36 |
+| `WIP-CIG-2B`, enfriamiento antes de `OP-90` | 2 cestas | 72 | 36 / 36 |
+| `WIP-CIG-3`, antes de `OP-120` | 6 cunas | 24 | 8 / 8 |
+
+El límite cuenta piezas depositadas y plazas comprometidas en viaje. En
+un cambio de unidad de carga, las plazas equivalentes expresan capacidad
+de inventario. La coexistencia de recipientes y sus maniobras requiere
+dimensionado físico. En `WIP-TAP-1` se ensaya una bandeja por cada una
+de las seis posiciones de `SUP-02`, sin convertir un bastidor de 12 en
+tres posiciones de bandeja. Con la caja de estudio de 1,20 × 1,00 m, una
+hilera de seis ocupa 7,20 × 1,00 m y una de tres, 3,60 × 1,00 m. La
+comprobación de huella deja pendientes accesos, giros y huecos de maniobra.
+La cesta térmica carece de envolvente documentada. Para propagar la falta
+de espacio se limitan las esperas inmediatas en los extremos próximos a
+las paradas y al horno. El resultado tabula sus topes en piezas. Los
+demás extremos tienen espera abierta. Se conserva el retardo interior de
+`CUL-01` del contraste anterior. El [reparto local de culata](distribucion-planta.md#reparto-local-de-culata-y-contraste-sin-averías-49-y-50-centros-en-i-50-y-u-50)
+aporta el dimensionado de referencia para régimen sin averías, con cuatro
+pares de reparto local y dos entre esperas. Esta flota interior queda fuera
+de la dotación calculada aquí.
+
+A 63,300 entradas por hora y familia, la carga media de misión equivale
+a 2,167 pares ocupados continuamente en aluminio, 2,762 en acero y 0,122
+en térmico. Redondear al entero superior da `3 + 3 + 1`. Dimensionar con
+un 85 % de cobertura da `3 + 4 + 1`; la simulación se ejecuta sobre reloj
+efectivo y con los pares continuamente disponibles. Se ensayan también
+los lotes con capacidad abierta, solo flota finita, flota reforzada,
+plazas reducidas y una ampliación conjunta en `WIP-CIG-1` y `OP-20:entrada`.
+La sensibilidad térmica usa el intervalo de formación de una cesta
+(`36 × 56,871888 s`, 34,12 min) como espera tras depósito. En las demás
+corridas el enfriamiento queda sin tiempo asignado. Bajo esa sensibilidad,
+una plaza se compromete al menos durante `39,83 s` de entrada, `2.047,39 s`
+de enfriamiento y `15 s` de recogida para el siguiente tramo. Esto impone
+un techo de `61,65 piezas/h` antes de contar la espera de medio.
+
+El bloqueo se mide en horas-máquina de retención tras acabar el proceso.
+La inactividad sin lote incluye el margen de capacidad del puesto y la
+formación de cesta. También se separa el tiempo en que el puesto está
+libre y hay una carga lista para su cadena con hueco de destino pero sin
+medio. Las esperas de tramo son horas de reloj y distinguen agrupación,
+falta de medio, falta de destino y concurrencia de las dos últimas.
+El WIP de ruta se cuenta en los cortes y los máximos de ocupación y
+reserva de cada nodo se observan en toda la serie.
+
+### Caudal, bloqueo y recuperación
+
+| Ruta y parada | Caudal nominal / con parada (piezas/h) | WIP nominal / con parada en cortes (mín.–máx.) | Déficit máximo (piezas) | Vuelta al ritmo (h) | Absorción (h) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Culata · `CUL-04` | 63,300 / 63,300 | 98–99 / 98–100 | 6 | 7,79 | 4,94 |
+| Tapa · `TAP-03` | 63,444 / 63,444 | 33–54 / 33–70 | 48 | 7,79 | 73,19 |
+| Cigüeñal · `OP-20` | 63,300 / 63,300 | 174–239 / 174–263 | 49 | 13,47 | 101,62 |
+
+En el caso base salen `7.920 / 7.938 / 7.920` piezas tanto en nominal
+como bajo la parada de cada ruta. Las 18 salidas adicionales de tapa
+corresponden a la disminución de inventario entre cortes de la ventana.
+El bloqueo de máquina en nominal es nulo. Durante la parada de `TAP-03`
+se llenan las seis plazas de `WIP-TAP-1` y el desbarbado `TAP-02`
+acumula 1,10 h-máquina de bloqueo. El efecto compartido en culata tiene
+un pico transitorio de tres piezas de déficit. La parada de `OP-20`
+llena `WIP-CIG-1` y la espera se propaga al almacén de entrada.
+
+En nominal, `WIP-CIG-1 → OP-20` espera 26,65 h de ventana con carga
+lista y destino lleno, y 4,05 h con destino disponible y todos los
+pares ocupados. Las dos restricciones coinciden otras 11,45 h. `OP-20`
+acumula 1,89 h-máquina libre mientras espera una carga lista que tiene
+hueco, pero carece de medio. En el grupo compartido de aluminio la misma
+coincidencia acumula 7,40 h-máquina en `TAP-02` y 6,58 h-máquina en
+`CUL-02`. La ocupación nominal de la flota es del 72,26 % en aluminio,
+69,15 % en acero y 12,25 % en térmico.
+
+### Dotación y reservas que pasan a comprobación de encaje
+
+- **Acero.** Con tres pares, el caudal nominal es de 63,292 piezas/h y la
+  ocupación sube al 92,19 %. Tras la parada de `OP-20`, quedan dos piezas
+  de déficit al cierre. Cuatro pares cierran ese déficit y reducen de
+  3,07 a 1,89 h-máquina la inactividad nominal de `OP-20` con carga lista
+  y sin medio. El tiempo desde el que el déficit deja de superar dos
+  piezas baja de 78,87 a 30,53 h. Retener cuatro pares de acero en la
+  dotación de estudio.
+- **Recuperación.** `OP-20` sigue siendo la prioridad entre las tres
+  paradas. Con `3 + 4 + 1`, el déficit deja de superar dos piezas desde
+  las 30,53 h en `OP-20` y las 13,47 h en `TAP-03`. El criterio estricto
+  de saldo cero sostenido se confirma más tarde porque reaparecen
+  diferencias de una o dos piezas. Con `4 + 5 + 1` el criterio estricto
+  se cumple a las 30,53 h y 13,47 h, respectivamente. El refuerzo adicional
+  reduce esperas de transporte. Su justificación como dotación permanente
+  depende del plazo y del déficit residual admisibles y de comprobar más
+  fases de parada. El margen de dos piezas es una lectura de sensibilidad.
+- **Plazas.** Duplicar `WIP-CIG-1` y la espera inmediata de `OP-20` reduce
+  de 26,65 a 7,31 h la espera nominal de `G-02` por falta exclusiva de
+  hueco. La absorción estricta sigue en 101,62 h y reaparecen diferencias
+  de hasta ocho piezas después de la primera recuperación. Las paradas
+  ocupan las 36 piezas equivalentes de `WIP-CIG-1` y las 24 de `WIP-TAP-1`.
+  Conservar ambas reservas de estudio. Reducir todos los WIP a una
+  posición por recinto da las mismas salidas nominales con enfriamiento
+  sin tiempo asignado. Ese caso solo comprueba régimen sin paradas.
+
+Con los 34,12 min de sensibilidad térmica, una plaza en `WIP-CIG-2B`
+da 57,897 piezas/h y hace crecer el inventario de cigüeñal en 676 piezas
+durante la ventana. La falta de hueco retiene `OP-80` durante 91,03
+h-máquina y `OP-70` durante 79,54. Dos plazas dan 63,268 piezas/h, un
+aumento de 4 piezas respecto al corte inicial y bloqueo nulo. La ocupación
+comprometida alcanza 72 piezas. Reservar dos posiciones de cesta en el
+encaje de `WIP-CIG-2B` para esta sensibilidad y comprobar su huella y el
+tiempo de enfriamiento antes de cerrar el dimensionado físico.
+
+El resultado reproducible se guarda en SQLite con el identificador
+`data/fabricacion/resultados/contraste-manutencion-fabricacion.json`.
+
+```sh
+bash scripts/uv.sh run --locked python scripts/contrastar_manutencion_fabricacion.py
+```
 
 ## Comparación de parques de CUL-01
 
