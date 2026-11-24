@@ -13,6 +13,7 @@ from calcular_encaje_espacial_iu import (
     DEFAULT_OUT_HTML,
     DEFAULT_OUT_JSON,
     _r2,
+    bloqueo_encaje_cul01_dedicado,
     compute_encaje,
     validate_layout,
 )
@@ -236,6 +237,46 @@ def test_flujos_rectificados_multipuerto_nd_y_sensibilidad():
         assert 0.0 <= cr["ubicacion_m"][0] <= 234.0 and 0.0 <= cr["ubicacion_m"][1] <= 125.0
     for cr in cruces["cruces_U"]:
         assert 0.0 <= cr["ubicacion_m"][0] <= 195.0 and 0.0 <= cr["ubicacion_m"][1] <= 150.0
+
+
+def test_bloqueo_dedicado_50_no_sustituye_el_programa_de_48():
+    res = compute_encaje()
+    assert res["programa_espacial"]["puestos_base"]
+    by_id = {p["id"]: p for p in res["programa_espacial"]["puestos_base"]}
+    assert by_id["CUL-01"]["unidades"] == 48
+    assert by_id["CUL-01"]["superficie_total_m2"] == 3072.0
+    unidades_u = [
+        e["unidades_subbloque"]
+        for e in res["layouts"]["U"]["elementos"]
+        if e["id"].startswith("CUL-01")
+    ]
+    assert unidades_u == [8, 8, 12, 12, 8]
+    validate_layout(res["layouts"]["I"], res["programa_espacial"])
+    validate_layout(res["layouts"]["U"], res["programa_espacial"])
+
+    bloqueo = res["bloqueo_cul01_dedicado_50"]
+    assert bloqueo == bloqueo_encaje_cul01_dedicado(res["layouts"])
+    assert bloqueo["I"]["cabe_limpio"] is False
+    assert bloqueo["I"]["deficit_modulos"] == 2
+    assert bloqueo["I"]["deficit_m2"] == 128.0
+    assert bloqueo["I"]["holgura_norte_fila_sur_m"] == 0.5
+    assert bloqueo["I"]["holgura_norte_fila_norte_m"] == 3.5
+    assert bloqueo["I"]["fila_8_m_cabe"] is False
+    assert bloqueo["U"]["cabe_limpio"] is False
+    assert bloqueo["U"]["max_modulos_bahia"] == {"A": 8, "B": 8, "C": 16, "D": 16, "E": 16}
+    assert bloqueo["U"]["reparto_bahias"] == "1+2+2"
+    assert bloqueo["U"]["pares_con_arista"] == []
+    assert bloqueo["U"]["separacion_B_C_m"] == 5.5
+    assert bloqueo["U"]["ejemplo_D10_E14_A_y_E_comparten_arista"] is False
+    assert bloqueo["U"]["cincuenta_sin_hueco_con_un_amarre_por_bahia"] is False
+    assert bloqueo["U"]["cincuenta_sin_hueco_exige_mezclar_amarre_en_bahia"] is True
+    assert bloqueo["distancias"]["recorrido_cerrado"] is False
+    assert bloqueo["distancias"]["ancho_ramal_m"] == 4.2
+    assert bloqueo["distancias"]["ancho_ramal_es_la_mision"] is False
+    assert bloqueo["distancias"]["mision_unica"] is False
+    assert bloqueo["tiempos"]["mision_60_s_en_tramos_de_15_s"] == "hipotesis_del_repositorio"
+    assert bloqueo["tiempos"]["retorno_vacias"] == "sin_tiempo_ni_numero_de_cunas"
+    assert "ntp" not in str(bloqueo).lower()
 
 
 def test_registro_normativo_salidas_y_html_presentes():

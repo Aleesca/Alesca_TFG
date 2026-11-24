@@ -935,6 +935,17 @@ incluyendo perturbaciones y recuperación de ritmo. La reserva de tres
 plazas por extremo es el punto de partida. El parque agregado de 48
 queda como referencia de los resultados de implantación ya publicados.
 
+Esos 50 centros no encajan limpios en las bahías publicadas. La
+comprobación `bloqueo_encaje_cul01_dedicado` no modifica el programa de
+48. En I faltan 128 m²: las holguras de 0,5 m y 3,5 m no admiten otra
+fila de 8 m. En U, sin mover pasillos, A y B no pasan de 8 módulos y
+C, D y E caben hasta 16. Ninguna bahía admite 20 ni 21, así que el
+reparto de las cinco bahías es 1+2+2, y ningún par de bahías de
+`CUL-01` comparte arista. Con filas pares, un solo amarre por bahía no
+llena 50 plazas sin hueco. La comprobación no cierra un recorrido de
+traspaso: 4,2 m es el ancho del ramal, no la misión, y la misión de
+60 s sigue siendo hipótesis.
+
 El contraste se reproduce en Unix con el siguiente comando.
 
 ```sh

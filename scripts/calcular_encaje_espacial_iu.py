@@ -790,6 +790,131 @@ def build_layout_geometries() -> dict:
     }
 
 
+def _rects_share_edge(a: dict, b: dict, eps: float = 0.05) -> bool:
+    """Devuelve si dos rectángulos se tocan por un lado con solape positivo."""
+    ax, ay, aw, ah = a["x_m"], a["y_m"], a["ancho_m"], a["alto_m"]
+    bx, by, bw, bh = b["x_m"], b["y_m"], b["ancho_m"], b["alto_m"]
+    if (abs((ax + aw) - bx) <= eps or abs((bx + bw) - ax) <= eps) and min(ay + ah, by + bh) - max(ay, by) > eps:
+        return True
+    if (abs((ay + ah) - by) <= eps or abs((by + bh) - ay) <= eps) and min(ax + aw, bx + bw) - max(ax, bx) > eps:
+        return True
+    return False
+
+
+def bloqueo_encaje_cul01_dedicado(layouts: dict | None = None) -> dict:
+    """Registra por qué 9, 21 y 20 centros de CUL-01 no encajan limpios en I ni en U.
+
+    Lee las bahías publicadas y no las modifica. No sustituye el programa de 48
+    centros ni cierra un recorrido de traspaso entre amarres.
+    """
+    if layouts is None:
+        layouts = build_layout_geometries()
+    modulo = STATION_SPECS["CUL-01"]["modulo_m"][0]
+    assert modulo == STATION_SPECS["CUL-01"]["modulo_m"][1] == 8.0
+    por_fila = 2
+    centros = 9 + 21 + 20
+
+    def bahias(layout_id: str) -> list[dict]:
+        return [e for e in layouts[layout_id]["elementos"] if e["id"].startswith("CUL-01")]
+
+    def pasillo(layout_id: str, bid: str) -> dict:
+        return next(e for e in layouts[layout_id]["elementos"] if e["id"] == bid)
+
+    i_bays = bahias("I")
+    assert [b["id"] for b in i_bays] == [f"CUL-01{letra}" for letra in "ABCDEF"]
+    unidades_i = sum(b["unidades_subbloque"] for b in i_bays)
+    assert unidades_i == 48
+    assert all(b["ancho_m"] == 16.0 and b["alto_m"] == 32.0 and b["unidades_subbloque"] == 8 for b in i_bays)
+    sur_i = [b for b in i_bays if b["id"] in ("CUL-01A", "CUL-01B")]
+    norte_i = [b for b in i_bays if b["id"] in ("CUL-01C", "CUL-01D", "CUL-01E", "CUL-01F")]
+    trunk_i = pasillo("I", "TRUNK-AL-C")
+    sep_i = pasillo("I", "TRUNK-SEP-FE")
+    holgura_sur_i = round(trunk_i["y_m"] - max(b["y_m"] + b["alto_m"] for b in sur_i), 1)
+    holgura_norte_i = round(sep_i["y_m"] - max(b["y_m"] + b["alto_m"] for b in norte_i), 1)
+    assert holgura_sur_i == 0.5 and holgura_norte_i == 3.5
+    assert holgura_sur_i < modulo and holgura_norte_i < modulo
+
+    u_bays = {b["id"]: b for b in bahias("U")}
+    assert set(u_bays) == {"CUL-01A", "CUL-01B", "CUL-01C", "CUL-01D", "CUL-01E"}
+    assert sum(b["unidades_subbloque"] for b in u_bays.values()) == 48
+    trunk_u = pasillo("U", "TRUNK-S-E")
+    sep_u = pasillo("U", "TRUNK-SEP-FE")
+    suelo_norte = round(trunk_u["y_m"] + trunk_u["alto_m"], 1)
+    envolvente = round(sep_u["y_m"] - suelo_norte, 1)
+    assert suelo_norte == 42.5 and envolvente == 65.5
+    max_norte = int(envolvente // modulo) * por_fila
+    assert max_norte == 16
+    holgura_sur_u = round(
+        trunk_u["y_m"] - max(u_bays[i]["y_m"] + u_bays[i]["alto_m"] for i in ("CUL-01A", "CUL-01B")),
+        1,
+    )
+    assert holgura_sur_u == 0.5 and holgura_sur_u < modulo
+    max_por_bahia = {"A": 8, "B": 8, "C": max_norte, "D": max_norte, "E": max_norte}
+    assert max(max_por_bahia.values()) < 20
+
+    ids = list(u_bays)
+    pares = [
+        (ids[i], ids[j])
+        for i in range(len(ids))
+        for j in range(i + 1, len(ids))
+        if _rects_share_edge(u_bays[ids[i]], u_bays[ids[j]])
+    ]
+    assert pares == []
+    b, c = u_bays["CUL-01B"], u_bays["CUL-01C"]
+    assert b["x_m"] == c["x_m"] and b["ancho_m"] == c["ancho_m"]
+    separacion_bc = round(c["y_m"] - (b["y_m"] + b["alto_m"]), 1)
+    assert separacion_bc == round(trunk_u["alto_m"] + holgura_sur_u, 1)
+
+    d_corto = {**u_bays["CUL-01D"], "alto_m": 10 / por_fila * modulo}
+    e_largo = {**u_bays["CUL-01E"], "alto_m": 14 / por_fila * modulo}
+    assert d_corto["alto_m"] == 40.0 and e_largo["alto_m"] == 56.0
+    assert e_largo["alto_m"] <= envolvente
+    assert not _rects_share_edge(u_bays["CUL-01A"], e_largo)
+
+    bahia_del_9 = ((9 + por_fila - 1) // por_fila) * por_fila
+    assert bahia_del_9 == 10 and bahia_del_9 > 9
+    assert (centros + (bahia_del_9 - 9)) % por_fila == 1
+
+    return {
+        "estado": "bloqueo_encaje_dedicado_50",
+        "programa_publicado_centros": unidades_i,
+        "centros_dedicados": {"CUL-BRUTO": 9, "CUL-A": 21, "CUL-CIERRES": 20},
+        "I": {
+            "cabe_limpio": False,
+            "modulos_publicados": unidades_i,
+            "deficit_modulos": centros - unidades_i,
+            "deficit_m2": (centros - unidades_i) * modulo * modulo,
+            "holgura_norte_fila_sur_m": holgura_sur_i,
+            "holgura_norte_fila_norte_m": holgura_norte_i,
+            "fila_8_m_cabe": False,
+        },
+        "U": {
+            "cabe_limpio": False,
+            "modulos_publicados": 48,
+            "max_modulos_bahia": max_por_bahia,
+            "reparto_bahias": "1+2+2",
+            "pares_con_arista": pares,
+            "B_y_C_misma_columna": True,
+            "separacion_B_C_m": separacion_bc,
+            "separador_B_C": "TRUNK-S-E",
+            "ejemplo_D10_E14_A_y_E_comparten_arista": False,
+            "cincuenta_sin_hueco_con_un_amarre_por_bahia": False,
+            "cincuenta_sin_hueco_exige_mezclar_amarre_en_bahia": True,
+        },
+        "distancias": {
+            "mision_unica": False,
+            "ancho_ramal_m": 4.2,
+            "ancho_ramal_es_la_mision": False,
+            "eje_0_m_es_artefacto": True,
+            "recorrido_cerrado": False,
+        },
+        "tiempos": {
+            "mision_60_s_en_tramos_de_15_s": "hipotesis_del_repositorio",
+            "retorno_vacias": "sin_tiempo_ni_numero_de_cunas",
+        },
+    }
+
+
 def _side_coverage(block: dict, veh_aisles: list[dict], side: str) -> float:
     """Calcula la longitud de borde de un bloque cubierta por pasillos vehiculares en un lado."""
     x, y, w, h = block["x_m"], block["y_m"], block["ancho_m"], block["alto_m"]
@@ -2019,6 +2144,7 @@ def compute_encaje(canonical: dict | None = None) -> dict:
         "puertas_transferencia_directa_almacen_playa": net_U["puertas_transferencia_directa_almacen_playa"],
     }
 
+    bloqueo_cul01 = bloqueo_encaje_cul01_dedicado(layouts)
     od = build_od_flows_and_distances(canonical, net_I, net_U)
     sit = analyze_siting_and_height(canonical)
     crossings = catalog_crossings()
@@ -2041,6 +2167,7 @@ def compute_encaje(canonical: dict | None = None) -> dict:
             "pendientes_texto_integro": [p["norma"] for p in norm["normas_pendientes_acceso_integro"]],
         },
         "programa_espacial": program,
+        "bloqueo_cul01_dedicado_50": bloqueo_cul01,
         "layouts": layouts,
         "cruces_inevitables": crossings,
         "intralogistica_y_distancias": od,
@@ -2049,6 +2176,7 @@ def compute_encaje(canonical: dict | None = None) -> dict:
             "No selecciona parcela ni rehace las maniobras exteriores de EMS/dúo-tráiler.",
             "No selecciona central de fluidos ni fija dotación CMM, nómina industrial oficial de dimensionado-plantilla.md (null) ni tamaño de lotes abiertos en CUL-04/OP-120/OP-140.",
             "No ejecuta simulación estocástica comparativa ni valoración económica; tampoco declara superioridad logística definitiva entre I y U.",
+            "No da por encajados 9+21+20 centros dedicados de CUL-01 en I ni en U, ni cierra un recorrido de traspaso entre amarres.",
             "ISO 16232:2018 verificada en catálogo ISO/UNE, vista previa (blanco <= 10 %) y VDA 19.1, pero pendiente de texto íntegro (no se fijan procedimientos cerrados, blancos por método ni temperatura 20 °C en SUP-03).",
             "La sectorización PCI/RSCIEI (RD 164/2025 art. 4 para sector administrativo > 250 m²), comprobación literal completa de CTE DB-SI/SUA y la retícula estructural de pilares permanecen abiertas para ingeniería de detalle.",
             "No edita la memoria TFG_Memoria/.",
