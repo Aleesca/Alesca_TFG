@@ -3,9 +3,11 @@
 El usuario confirma este criterio como orientación del diseño de la planta.
 La [definición del emplazamiento](definicion-emplazamiento.md) recoge el estado de
 la comparación. Los [ensayos de simulación](#simulación-averías-y-buffers)
-delimitan qué puede evaluarse con el modelo disponible. El
-[alcance de la próxima simulación](#alcance-de-la-próxima-simulación)
-fija la pregunta y los contrastes de la siguiente fase.
+delimitan qué puede evaluarse con cada variante del modelo. El
+[contraste de continuidad de las tres familias](#contraste-de-continuidad-de-las-tres-familias)
+orienta la prioridad de trabajo. La
+[comparación de parques de CUL-01](#comparación-de-parques-de-cul-01)
+conserva el alcance del estudio dedicado de culata.
 
 ## Alcance del estudio
 
@@ -96,13 +98,15 @@ variable y sus supuestos sean adecuados.
 
 ### Variabilidad de los tiempos de fabricación
 
-**Estado:** la ventana reproducible está en
+La campaña estocástica de referencia está en
 [campana.py](../scripts/simulacion_estocastica/campana.py). Son 540 entradas
 por familia, planta vacía y vaciado, con el parque condicionado y el intervalo
-efectivo. No calibra una distribución. El año de 303.461 entradas por familia y
-el contraste de 9.000 por familia superan el tope de 2.000 entradas totales de
-esa capa. El balance estático y la verificación determinista pueden avanzar
-mientras se elige la distribución de planta. El TFG no contempla obtener
+efectivo. Aísla la sensibilidad a la variación de ciclo y a un fallo explícito
+del parque agregado. Las políticas de esa campaña dejan el valor por defecto
+`transporte_s = 0`, de modo que la pieza pasa al siguiente puesto sin un tiempo
+de viaje en el motor. Las maniobras incluidas en los ciclos de las estaciones
+siguen computándose. La campaña tiene un tope de 2.000 entradas totales y
+sus distribuciones son hipótesis de sensibilidad. El TFG no contempla obtener
 mediciones de taller.
 
 Los tiempos nominales de las [rutas de fabricación](rutas-fabricacion.md)
@@ -234,10 +238,9 @@ coeficiente de ciclo, un fallo explícito y la dotación o agrupación del
 personal directo. La semiamplitud objetivo de los contrastes se aplica a cada
 estancia media. Para medir diferencias entre perfiles hay que considerar que
 el flujo global `rng_ciclos` se desincroniza cuando aparecen demoras de
-personal. La forma I o U, descrita en la
-[distribución en planta](distribucion-planta.md), todavía no entra en esas
-campañas: el transporte permanece nulo y, sin distancias, no se atribuye menor
-recorrido ni ventaja económica.
+personal. La [distribución en planta](distribucion-planta.md) queda fuera de
+esa campaña de referencia. El contraste de continuidad usa recorridos de
+`I-50` para examinar el efecto del tiempo de viaje.
 
 Antes de usar réplicas estocásticas para decidir, el modelo deberá superar casos
 deterministas y extremos que comprueben balance de materiales, precedencias,
@@ -245,7 +248,74 @@ unidades, ausencia de fallos, buffers nulo y amplio, fallo crítico y capacidad
 insuficiente. Las series temporales y trazas de ocupación, estados, producción y
 recuperación apoyarán esa verificación; una animación espacial será opcional.
 
-## Alcance de la próxima simulación
+## Contraste de continuidad de las tres familias
+
+El [ensayo de continuidad](../scripts/contrastar_continuidad_fabricacion.py)
+compara desde recepción hasta control final de culata, tapa y cigüeñal, con
+los 50 centros dedicados de `CUL-01` (`9+21+20`), `TAP-01 E0` y el perfil
+de atención `dedicado_96`. Los operarios del centro de culata atienden sus
+tres grupos. El caso usa `I-50` como encaje de referencia para los recorridos.
+La velocidad de estudio de `1,5 m/s` se toma del reparto local de culata.
+Dividir cada distancia por esa velocidad da el tiempo de ida que se aplica
+a cada pieza. Los enlaces interiores de `CUL-01` incluyen los tramos medios
+entre máquinas y esperas y las idas entre esperas del contraste publicado.
+El motor conserva los lotes de proceso, incluidas las cestas de 4 y 36.
+
+Se ejecutan dos nominales, con y sin tiempo de viaje, y tres corridas con
+viajes, una por cada parada. Estas últimas retiran una unidad de
+`CUL-04`, `TAP-03` u `OP-20` durante `2.684,874 s`, la duración del
+escenario S3 usada aquí como estímulo común, a partir de la entrada
+`1.800` y sobre el reloj efectivo. Se ensaya la pérdida de una
+unidad de control de culata con poco margen y de un puesto único en las
+otras dos rutas. La magnitud permite comparar la respuesta a la misma
+parada de equipo. Los recursos se eligen por el dimensionado del caso.
+
+Se usan `9.000` entradas por familia separadas `56,871888 s`, serie
+que cierra los lotes de 4 y 36 y las preparaciones por 20, 200 y 1.000.
+Se mide en `[1.080, 9.000)`, con bloques de 180 intervalos que agrupan
+las salidas en cestas. La vuelta al ritmo se registra tras dos bloques
+completos posteriores a la reparación con al menos tantas salidas como
+el nominal del mismo bloque. La absorción se registra en el primer corte
+en el que el saldo acumulado alcanza al nominal y se mantiene en los
+cortes restantes, con al menos uno posterior. Si el atraso no se observa
+en los cortes, se informa del pico entre eventos y se dejan sin valor los
+dos tiempos de recuperación. El vaciado verifica el balance de piezas.
+
+| Familia y puesto averiado | Caudal nominal con viajes (piezas/h efectiva) | WIP nominal en cortes (mín.–máx.) | Déficit máximo (piezas) | Vuelta al ritmo (h) | Absorción del atraso (h) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Culata · `CUL-04` | 63,300 | 78–78 | 7 | 7,79 | 4,94 |
+| Tapa · `TAP-03` | 63,396 | 21–37 | 48 | 7,79 | 13,47 |
+| Cigüeñal · `OP-20` | 63,308 | 144–193 | 50 | 13,47 | 30,53 |
+
+Los tiempos se miden desde la reparación. La vuelta al ritmo exige
+confirmar dos bloques completos y puede registrarse después de que el
+saldo haya igualado al nominal, como ocurre en culata. Las tres rutas
+acaban la ventana con déficit cero frente al nominal. El cambio de WIP
+nominal entre extremos es de 0, −12 y −1 piezas, respectivamente.
+Las medias de los cortes de las dos mitades de la ventana difieren en
+menos de una pieza por familia. Los viajes suman 214,27 s, 74,87 s y
+253,13 s de ida por pieza en las tres rutas y elevan el WIP medio de los cortes
+respecto de la variante de traspaso instantáneo. La respuesta de
+`OP-20` concentra el mayor atraso y la recuperación más lenta en los
+casos ensayados. Esta evidencia orienta la prioridad de revisar ese
+puesto dentro de la comparación de continuidad.
+
+El tiempo de ida representa la demora geométrica. La formación de cargas
+de transporte, las colas de flota, los retornos de vacíos y el bloqueo por
+plazas físicas quedan fuera de este cálculo. El enfriamiento de `OP-80`
+carece de tiempo asignado en la ruta. Los resultados son respuestas
+condicionadas a estas hipótesis y a una parada por corrida.
+
+El resultado reproducible se guarda en SQLite con el identificador
+`data/fabricacion/resultados/contraste-continuidad-fabricacion.json`.
+
+```sh
+bash scripts/uv.sh run --locked python scripts/contrastar_continuidad_fabricacion.py
+```
+
+`--comprobar` verifica la conservación y las asignaciones en cada evento.
+
+## Comparación de parques de CUL-01
 
 **Pregunta verificable.** ¿En qué condiciones sostiene `CUL-01` el ritmo de
 63,300 piezas por hora efectiva con 49 centros (`9+20+20`) o con 50
@@ -301,11 +371,13 @@ de ocupación por entrada. Con 50, el menor margen pasa a `CUL-CIERRES`
   parques con `4` pares locales `(1, 1, 1, 1)` (`6` pares totales), mientras que
   `U-50` satura `ESP-CUL-C-IN -> CUL-CIERRES` con `1` par local (divergiendo a
   `36.000` entradas en `U-50_49`) y se estabiliza al dotar `(1, 1, 1, 2)`
-  (`5` pares locales / `7` totales). Queda pendiente como fase inmediata sobre
-  esta base de referencia la sensibilidad de `+10 s` en `CUL-A` y la comparación
-  con y sin fallo en una máquina de `CUL-A` común a ambos parques, aplicándolo
-  tras el llenado inicial y conservando el mismo inicio y duración en cada par
-  para medir recuperación de ritmo y absorción de atraso.
+  (`5` pares locales / `7` totales). El contraste de continuidad de las tres
+  familias precede a nuevos ensayos dedicados de `CUL-01`. Si hace falta
+  distinguir la recuperación de 49 y 50, el ensayo pendiente aplica el mismo
+  fallo tras el llenado inicial en una máquina de `CUL-A` común a ambos parques.
+  El [contraste agregado de ciclos](distribucion-planta.md#capacidad-de-cul-01-con-49-y-50-centros)
+  ya recoge la sensibilidad de `+10 s`. Se volverá a ensayar si se identifica
+  una ocupación adicional de CNC independiente del reparto modelado.
   Usar la variación de ciclo como sensibilidad y declarar la magnitud y
   procedencia de las perturbaciones. En el reloj efectivo, el fallo puntual
   representa estrés adicional a la disponibilidad de 0,85 ya incorporada
@@ -340,22 +412,18 @@ recorridos, atención y perturbaciones justificados. Una decisión industrial
 requiere fijar previamente el déficit tolerable y el plazo de recuperación.
 [Kim y Nelson, comparación con números aleatorios comunes](https://www.informs-sim.org/wsc03papers/013.pdf).
 
-Usar la ventana de 540 entradas por familia para verificar las interfaces.
-Medir la continuidad de las tres rutas en un tramo comparable al ensayo
-de 9.000 entradas exige superar el tope actual de 2.000 entradas
-totales y comprobar la estabilidad al variar la ventana de medida. Las
-conclusiones se limitan al ritmo, al atraso y a la recuperación bajo los
-supuestos ensayados. La demanda de 300.000 buenas al año por familia sigue
-siendo una referencia de diseño.
+La campaña estocástica de 540 entradas por familia sirve como referencia
+del parque agregado. El contraste determinista de continuidad emplea la
+serie común de 9.000 entradas por familia. La demanda de 300.000 buenas al
+año por familia sigue siendo una referencia de diseño.
 
 Si se omite el reparto local, el modelo sirve como referencia agregada; al
 incorporarlo sin averías (`reparto-local-culata.json`) queda ya medida la
 suficiencia de las esperas `ESP-*`, las diferencias de congestión local entre
-`I-50` (`4` pares locales) y `U-50` (que exige `(1, 1, 1, 2)` = `5` pares locales
-para estabilizar `ESP-CUL-C-IN -> CUL-CIERRES` a largo plazo en `49` y `50`
-centros), quedando pendiente sobre esa línea base el contraste frente a
-perturbaciones (`+10 s` y fallo común en `CUL-A`) para medir el margen real del
-centro adicional frente a demoras. Quedan fuera de esta fase la elección global
+`I-50` (`4` pares locales) y `U-50` (`5` pares locales con refuerzo en
+`ESP-CUL-C-IN -> CUL-CIERRES` para ensayar ambos parques con la misma
+dotación estable). La perturbación en `CUL-A` permitiría medir el margen
+del centro adicional frente al fallo. Quedan fuera de esta fase la elección global
 entre I y U, la elección de parcela, la nómina oficial, la selección comercial
 de equipos y la validación física.
 
@@ -373,7 +441,7 @@ parámetros de simulación que esa ventana no fija, las distribuciones concretas
 la plantilla industrial definitiva y su nómina, la ratificación documental u OEM
 de las hipótesis de estudio del reparto local (soporte local de `2` piezas,
 `15 s/pieza` en parada local, `4` pares locales base —o `5` con `(1, 1, 1, 2)` en
-`U-50`— y puerto frontal fijo único por módulo `8×8 m`), la campaña con
-perturbaciones y fallo común sobre la línea base sin averías, las herramientas para ampliar la simulación, la precisión y las réplicas
+`U-50`— y puerto frontal fijo único por módulo `8×8 m`), la respuesta a un
+fallo común de `CUL-A` para comparar los parques de 49 y 50, la precisión y las réplicas
 necesarias para distinguir diferencias entre alternativas, los umbrales de
 decisión industrial y la función económica.

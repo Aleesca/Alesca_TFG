@@ -741,11 +741,18 @@ class MotorEstocastico(determinista.Motor):
         self._arrancar(nombre)
         self._soltar_bloqueos(nombre)
 
+    def _duracion_traslado(self, familia, paso):
+        """Devuelve el tiempo de viaje hacia un paso de la ruta."""
+        return self.politica.transporte_s
+
     def _entrar(self, familia, identificador, paso, lista_desde):
         """Ingresa la pieza en el paso destino o inicia el transporte intermedio."""
         ruta = self.rutas[familia]
-        politica = self.politica
-        if paso <= 0 or paso >= len(ruta) or politica.transporte_s <= 0:
+        if (
+            paso <= 0
+            or paso >= len(ruta)
+            or self._duracion_traslado(familia, paso) <= 0
+        ):
             return super()._entrar(familia, identificador, paso, lista_desde)
         destino = ruta[paso].recurso
         reserva = self.recursos[destino].formando.setdefault((_VUELO, familia), [])
@@ -764,7 +771,7 @@ class MotorEstocastico(determinista.Motor):
     def _salir_vuelo(self, familia, identificador, paso, destino):
         """Programa la llegada de una pieza transportada al recurso destino."""
         self.programar(
-            self.ahora + self.politica.transporte_s,
+            self.ahora + self._duracion_traslado(familia, paso),
             determinista.LLEGADA,
             familia,
             identificador,
