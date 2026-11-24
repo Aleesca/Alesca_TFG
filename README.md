@@ -9,7 +9,7 @@ también los datos, los cálculos en Python y los resultados que la apoyan.
 
 El caso es una planta hipotética para un motor genérico. El estudio de mecanizado
 y control de calidad abarca culata, tapa de culata y cigüeñal. El bloque queda fuera.
-El [alcance](docs/criterio-inicial-modelado-evaluacion.md#alcance-del-estudio) distingue el estudio completo del
+El [alcance](docs/criterio-modelado-evaluacion.md#alcance-del-estudio) distingue el estudio completo del
 dimensionado de la fase de emplazamiento, que excluye el montaje y ensayo del
 motor completo.
 
@@ -18,7 +18,7 @@ estado de la selección (`data/emplazamiento/seleccion.json`) y el
 [balance de la memoria](TFG_Memoria/sections/emplazamiento/balance_decision.tex)
 recogen las alternativas y las comprobaciones pendientes. El diseño detallado
 de procesos, la simulación y la evaluación económica siguen abiertos según el
-[criterio de modelado](docs/criterio-inicial-modelado-evaluacion.md).
+[criterio de modelado](docs/criterio-modelado-evaluacion.md).
 
 Para trabajar en fabricación, la [ficha de piezas](docs/definicion-tecnica-piezas.md)
 define culata, tapa y cigüeñal; el [diseño](docs/diseno-fabricacion-estudio.md)
@@ -145,7 +145,7 @@ buscar en `data/` y leer un fragmento de un documento por su identificador
 `.json`. Para comparar criterios y profundizar en sus evidencias, usa las
 [vistas de emplazamiento](specs/SPEC-003-consulta-selectiva-json.md).
 Los criterios sobre las entradas están en
-[datos del caso](docs/criterio-inicial-modelado-evaluacion.md#orientación-general).
+[datos del caso](docs/criterio-modelado-evaluacion.md#orientación-general).
 
 Para incorporar nuevas fuentes PDF fuera de Git y sincronizarlas con los
 cuadernos temáticos de NotebookLM, usa el

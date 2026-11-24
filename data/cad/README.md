@@ -123,7 +123,7 @@ cigüeñal, generadas desde Autodesk Fusion según sus cabeceras:
 Se conservan como material inicial del caso. Se usaron como geometrías finales
 de referencia en la recogida de emplazamiento, según la sección siguiente.
 
-El [criterio metodológico confirmado](../../docs/criterio-inicial-modelado-evaluacion.md#modelos-cad-de-culata-cigüeñal-y-tapa-de-culata)
+El [criterio metodológico confirmado](../../docs/criterio-modelado-evaluacion.md#modelos-cad-de-culata-cigüeñal-y-tapa-de-culata)
 define su función en el estudio.
 
 ## Uso confirmado en la recogida de emplazamiento

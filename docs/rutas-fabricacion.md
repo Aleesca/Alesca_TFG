@@ -25,7 +25,7 @@ Su desarrollo en fichas y la comprobación de los amarres siguen el
 
 ## Base del caso
 
-La [frontera de trabajo](criterio-inicial-modelado-evaluacion.md#alcance-del-estudio) mantiene el mecanizado y el
+La [frontera de trabajo](criterio-modelado-evaluacion.md#alcance-del-estudio) mantiene el mecanizado y el
 control de las piezas del caso con sus auxiliares. Montaje y ensayo del motor
 quedan fuera de esta fase; la salida conserva una interfaz futura con ellos.
 

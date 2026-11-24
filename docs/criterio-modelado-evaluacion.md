@@ -14,7 +14,8 @@ conserva el alcance del estudio dedicado de culata.
 La frontera general comprende el mecanizado y control de culata, tapa de
 culata y cigüeñal, los componentes comprados y el montaje y ensayo del motor
 genérico. «Planta de ensamblaje» se refiere a esa frontera general. El bloque
-motor queda fuera del estudio. El caso prescinde de marca y modelo comercial.
+motor queda fuera del estudio. El motor de referencia es genérico, sin marca
+ni modelo comercial.
 
 El programa de emplazamiento abarca las tres familias y sus auxiliares. La
 tapa se mecaniza como pieza independiente. Su montaje, el ensamblaje del
@@ -32,9 +33,14 @@ medida que la evidencia permita formular la pregunta verificable definitiva;
 no son todavía el único criterio de diseño ni una hipótesis cerrada.
 
 El caso representa una planta hipotética para un motor genérico. Cada pieza,
-dimensión, proceso y parámetro debe identificar su fuente, derivación o supuesto
-sin atribuirlos a un fabricante concreto. La demanda de estudio es el escenario
-V300000 de la [definición del emplazamiento](definicion-emplazamiento.md).
+dimensión, proceso y parámetro debe identificar su fuente, derivación o supuesto.
+Para diseñar la planta se pueden consultar catálogos y fichas técnicas,
+comparar fabricantes y seleccionar modelos comerciales de máquinas, medios de
+manutención y otros equipos. La selección se justifica con los requisitos del
+caso y el alcance de la evidencia disponible.
+
+La demanda de estudio es el escenario V300000 de la
+[definición del emplazamiento](definicion-emplazamiento.md).
 Está previsto consultar JATO como referencia sobre fabricantes y contexto del
 sector. Esa consulta no asignará una marca o modelo al motor genérico. El acceso,
 las condiciones de uso y cualquier uso de datos JATO para sustituir ese escenario
@@ -429,10 +435,9 @@ de equipos y la validación física.
 
 ## Decisiones todavía pendientes
 
-Siguen pendientes la compatibilidad de cualquier fuente de mercado con el caso
-genérico y las condiciones de uso de esas fuentes; no se seleccionará fabricante
-ni modelo comercial. La demanda de referencia del emplazamiento y las rutas de
-estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
+Siguen pendientes la compatibilidad de las fuentes de mercado con la demanda
+del caso genérico y sus condiciones de uso. La demanda de referencia y las
+rutas de estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
 y en las [rutas de fabricación](rutas-fabricacion.md). Las trece réplicas
 comunes del contraste estocástico de personal cierran la semiamplitud marginal
 del 5 % en `S2` sobre la ventana de referencia (mientras la campaña base sin

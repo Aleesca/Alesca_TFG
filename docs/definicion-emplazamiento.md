@@ -23,7 +23,7 @@ Las entradas se calculan con η = 0,9906 como hipótesis propia autorizada:
 300.000 buenas. El recuento Toyota se extrapola como modelo de proyecto.
 El montaje y el ensayo del
 motor quedan fuera del dimensionado y de la comparación, conforme a la
-[frontera de trabajo](criterio-inicial-modelado-evaluacion.md#alcance-del-estudio).
+[frontera de trabajo](criterio-modelado-evaluacion.md#alcance-del-estudio).
 
 Quedan excluidos el proyecto de nave y el estudio de costes de construcción,
 edificación o adecuación y de plazos de obra. Se admiten parcelas sin nave
