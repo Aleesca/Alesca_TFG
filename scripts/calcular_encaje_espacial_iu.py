@@ -5,20 +5,29 @@ from __future__ import annotations
 import argparse
 import hashlib
 import heapq
-from decimal import ROUND_HALF_UP, Decimal
+from copy import deepcopy
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from html import escape
 from itertools import pairwise
 from math import ceil, hypot
 from pathlib import Path
 
 import almacen_datos as ad
+import contrastar_flujo_culata as cfc
 from calcular_almacenamiento_preliminar import disponer
+from simulacion_determinista import simulacion_determinista as det
 
 
 def _r2(val: float | Decimal) -> float:
     """Redondea a 2 decimales con criterio aritmético estándar (ROUND_HALF_UP)."""
     d = val if isinstance(val, Decimal) else Decimal(f"{val:.9f}")
     return float(d.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def _r2_ceil(val: float | Decimal) -> float:
+    """Redondea al alza a 2 decimales (ROUND_CEILING) para cotas mínimas seguras."""
+    d = val if isinstance(val, Decimal) else Decimal(f"{val:.9f}")
+    return float(d.quantize(Decimal("0.01"), rounding=ROUND_CEILING))
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT_JSON = ROOT / "data/distribucion-planta/resultados/encaje-espacial-iu.json"
@@ -912,6 +921,674 @@ def bloqueo_encaje_cul01_dedicado(layouts: dict | None = None) -> dict:
             "mision_60_s_en_tramos_de_15_s": "hipotesis_del_repositorio",
             "retorno_vacias": "sin_tiempo_ni_numero_de_cunas",
         },
+    }
+
+
+def _build_program_dedicado_50(base_program: dict) -> dict:
+    """Construye el programa espacial derivado para 50 centros dedicados (9+21+20), esperas y base."""
+    program = deepcopy(base_program)
+    puestos_nuevos = []
+    for item in program["puestos_base"]:
+        if item["id"] == "CUL-01":
+            for gid, nombre, uds in (
+                ("CUL-01-BRUTO", "Centros dedicados CUL-BRUTO (CUL-01.1)", 9),
+                ("CUL-01-A", "Centros dedicados CUL-A (CUL-01.2/.3/.4)", 21),
+                ("CUL-01-CIERRES", "Centros dedicados CUL-CIERRES (CUL-01.5G/.5C)", 20),
+            ):
+                puestos_nuevos.append(
+                    {
+                        **item,
+                        "id": gid,
+                        "nombre": nombre,
+                        "unidades": uds,
+                        "superficie_total_m2": round(uds * 64.0, 2),
+                    }
+                )
+        else:
+            puestos_nuevos.append(item)
+
+    program["puestos_base"] = puestos_nuevos
+    program["total_unidades_base"] = sum(p["unidades"] for p in puestos_nuevos)
+    program["recuento_aluminio_common"] = sum(
+        p["unidades"]
+        for p in puestos_nuevos
+        if p["familia"] in {"comun_aluminio", "culata", "tapa"}
+    )
+    program["superficie_produccion_base_m2"] = round(
+        sum(p["superficie_total_m2"] for p in puestos_nuevos), 2
+    )
+    program["superficie_produccion_con_op95_m2"] = round(
+        program["superficie_produccion_base_m2"] + OP95_SPEC["superficie_m2"], 2
+    )
+
+    for bid, desc in (
+        ("ESP-CUL-B-OUT", "Espera salida CUL-BRUTO (3+1 plazas = 4,80 m² netos en reserva 6×4 m)"),
+        ("ESP-CUL-A-IN", "Espera entrada CUL-A (3+1 plazas = 4,80 m² netos en reserva 6×4 m)"),
+        ("ESP-CUL-A-OUT", "Espera salida CUL-A (3+1 plazas = 4,80 m² netos en reserva 6×4 m)"),
+        ("ESP-CUL-C-IN", "Espera entrada CUL-CIERRES (3+1 plazas = 4,80 m² netos en reserva 6×4 m)"),
+    ):
+        program["buffers_wip"].append(
+            {
+                "id": bid,
+                "familia": "culata",
+                "dimensiones_m": [6.0, 4.0],
+                "superficie_m2": 24.0,
+                "ubicacion_funcional": desc,
+                "estado_evidencia": "hipotesis_de_diseno",
+            }
+        )
+
+    program["apoyos"].append(
+        {
+            "id": "BASE-MAN-CUL",
+            "nombre": "Base de manutención y retorno de cunas de CUL-01",
+            "superficie_m2": 24.0,
+            "estado_evidencia": "hipotesis_de_diseno",
+            "nota": "Estacionamiento/carga de 1–2 medios de manutención de CUL-01 y reserva de cunas vacías.",
+        }
+    )
+
+    program["superficie_buffers_wip_m2"] = round(
+        sum(w["superficie_m2"] for w in program["buffers_wip"]), 2
+    )
+    program["superficie_apoyos_m2"] = round(
+        sum(a["superficie_m2"] for a in program["apoyos"]), 2
+    )
+    neto_pb = round(
+        program["superficie_produccion_con_op95_m2"]
+        + program["superficie_almacenes_m2"]
+        + program["superficie_operaciones_logisticas_m2"]
+        + program["superficie_buffers_wip_m2"]
+        + program["superficie_cuarentenas_m2"]
+        + program["superficie_apoyos_m2"],
+        2,
+    )
+    program["superficie_funcional_neta_total_m2"] = neto_pb
+    program["superficie_funcional_construida_total_m2"] = round(
+        neto_pb + program["superficie_plantas_elevadas_sup08_m2"], 2
+    )
+    return program
+
+
+def _build_layout_I_50(base_layout_I: dict) -> dict:
+    """Construye I-50 (234×125 m) con 9+21+20 centros dedicados sin mezclar bahías."""
+    keep_unchanged = {
+        "ALM-ENT",
+        "SUP-01-07-OP-IN",
+        "TRUNK-W-HOR",
+        "REC-AL",
+        "Q-REC-AL",
+        "TRUNK-S-AL",
+        "BR-AL1S",
+        "BR-AL2S",
+        "TAP-01",
+        "BR-AL3S",
+        "Q-TAP",
+        "TAP-04",
+        "TAP-03",
+        "WIP-TAP-1",
+        "TAP-02",
+        "TRUNK-AL-C",
+        "PED-PROD-W",
+        "PED-SUP-N",
+        "SUP-08-PB",
+        "SUP-08-COM",
+        "SUP-08-OFF",
+        "PED-SUP-E",
+        "TRUNK-E-INT",
+        "ALM-PT",
+        "IF-MONTAJE",
+        "SUP-01-07-OP-OUT",
+        "TRUNK-E",
+    }
+    items = [deepcopy(e) for e in base_layout_I["elementos"] if e["id"] in keep_unchanged]
+    items += [
+        _block("TRUNK-W-REC", "aisle", 12.0, 57.9, 5.0, 55.1, "none", "vehiculos", label="Troncal Recepción O (5,0 m)"),
+        _block("TRUNK-W-INT", "aisle", 51.8, 0.0, 5.0, 82.5, "none", "vehiculos", label="Troncal Interior O (5,0 m)"),
+        _block("BR-AL1N", "aisle", 72.8, 42.5, 4.2, 40.0, "none", "vehiculos", label="Ramal Al 1N (4,2 m)"),
+        _block("BR-AL2N", "aisle", 93.0, 42.5, 4.2, 40.0, "none", "vehiculos", label="Ramal Al 2N (4,2 m)"),
+        _block("BR-AL3N", "aisle", 113.2, 42.5, 4.2, 40.0, "none", "vehiculos", label="Ramal Al 3N (4,2 m)"),
+        _block("BR-AL4", "aisle", 133.4, 42.5, 4.2, 40.0, "none", "vehiculos", label="Ramal Al 4 (4,2 m)"),
+        _block("CUL-BRUTO-C1", "prod", 56.8, 50.5, 16.0, 32.0, "both_EW", "aluminio", "CUL-01-BRUTO", "CUL-BRUTO C1 (8 uds)", 8),
+        _block("CUL-BRUTO-C2", "prod", 56.8, 42.5, 8.0, 8.0, "any1", "aluminio", "CUL-01-BRUTO", "CUL-BRUTO C2 (1 ud)", 1),
+        _block("ESP-CUL-B-OUT", "wip", 65.8, 42.5, 6.0, 4.0, "any1", "aluminio", label="ESP-CUL-B-OUT (3+1)"),
+        _block("CUL-A-A", "prod", 56.8, 5.0, 16.0, 32.0, "both_EW", "aluminio", "CUL-01-A", "CUL-A A (8 uds)", 8),
+        _block("CUL-A-B", "prod", 77.0, 5.0, 16.0, 24.0, "both_EW", "aluminio", "CUL-01-A", "CUL-A B (6 uds)", 6),
+        _block("BASE-MAN-CUL", "support", 89.0, 29.5, 4.0, 6.0, "any1", "aluminio", label="BASE-MAN-CUL"),
+        _block("CUL-A-D1", "prod", 77.0, 58.5, 16.0, 24.0, "both_EW", "aluminio", "CUL-01-A", "CUL-A D1 (6 uds)", 6),
+        _block("CUL-A-D2", "prod", 77.0, 50.5, 8.0, 8.0, "any1", "aluminio", "CUL-01-A", "CUL-A D2 (1 ud)", 1),
+        _block("ESP-CUL-A-IN", "wip", 78.0, 42.5, 6.0, 4.0, "any1", "aluminio", label="ESP-CUL-A-IN (3+1)"),
+        _block("ESP-CUL-A-OUT", "wip", 86.0, 42.5, 6.0, 4.0, "any1", "aluminio", label="ESP-CUL-A-OUT (3+1)"),
+        _block("CUL-CIERRES-E1", "prod", 97.2, 50.5, 16.0, 32.0, "both_EW", "aluminio", "CUL-01-CIERRES", "CUL-CIERRES E1 (8 uds)", 8),
+        _block("CUL-CIERRES-E2", "prod", 105.2, 42.5, 8.0, 8.0, "any1", "aluminio", "CUL-01-CIERRES", "CUL-CIERRES E2 (1 ud)", 1),
+        _block("ESP-CUL-C-IN", "wip", 98.2, 42.5, 6.0, 4.0, "any1", "aluminio", label="ESP-CUL-C-IN (3+1)"),
+        _block("CUL-CIERRES-F", "prod", 117.4, 42.5, 16.0, 40.0, "both_EW", "aluminio", "CUL-01-CIERRES", "CUL-CIERRES F (10 uds)", 10),
+        _block("CUL-CIERRES-G", "prod", 137.6, 42.5, 8.0, 8.0, "any1", "aluminio", "CUL-01-CIERRES", "CUL-CIERRES G (1 ud)", 1),
+        _block("WIP-CUL-1", "wip", 137.6, 70.5, 4.0, 12.0, "any1", "aluminio", label="WIP-CUL-1"),
+        _block("CUL-02", "prod", 137.6, 51.5, 4.0, 18.0, "any1", "aluminio", label="CUL-02 (6 uds)"),
+        _block("Q-CUL", "quarantine", 142.0, 75.0, 4.0, 7.5, "any1", "aluminio", label="Q-CUL"),
+        _block("CUL-03", "prod", 146.5, 47.5, 7.0, 35.0, "any1", "aluminio", label="CUL-03 (5 uds)"),
+        _block("CUL-04", "prod", 154.1, 61.5, 8.0, 21.0, "any1", "aluminio", label="CUL-04 (12 uds)"),
+        _block("PED-N-AL", "aisle", 162.1, 42.5, 1.5, 40.0, "none", "peaton", label="Paso Peatonal Al-N"),
+    ]
+    shifted_ids = {
+        "TRUNK-SEP-FE",
+        "Q-REC-FE",
+        "WIP-CIG-1",
+        "OP-10",
+        "OP-20",
+        "OP-30-50",
+        "OP-70",
+        "WIP-CIG-2A",
+        "OP-80",
+        "WIP-CIG-2B",
+        "OP-130",
+        "OP-140",
+        "Q-CIG-FIN",
+        "BR-CIG",
+        "OP-90",
+        "OP-100",
+        "OP-60-110",
+        "WIP-CIG-3",
+        "OP-120",
+        "Q-CIG-120",
+        "PED-N-CIG1",
+        "PED-N-CIG2",
+    }
+    for e in base_layout_I["elementos"]:
+        if e["id"] in shifted_ids:
+            ne = deepcopy(e)
+            ne["y_m"] = round(ne["y_m"] + 4.5, 3)
+            items.append(ne)
+    items += [
+        _block("TRUNK-N-E", "aisle", 17.0, 107.7, 146.6, 5.3, "none", "vehiculos", label="Troncal Norte-Fe (5,3 m)"),
+        _block("OP-95", "cond", 20.0, 113.0, 6.5, 6.5, "any1", "condicional", label="OP-95 (Reserva)"),
+        _block("Q-CIG-90", "quarantine", 36.0, 113.0, 4.0, 2.0, "any1", "acero", label="Q-CIG-90"),
+        _block("SUP-05-06", "support", 42.0, 113.0, 45.0, 12.0, "any1", "residuos", label="SUP-05-06 Residuos/Salas"),
+        _block("SUP-04", "support", 92.0, 113.0, 30.0, 12.0, "any1", "apoyo", label="SUP-04 Utillajes/Mant."),
+        _block("SUP-03", "support", 128.0, 113.0, 20.0, 12.0, "any1", "calidad", label="SUP-03 Metrología (Cond.)"),
+        _block("PED-N-CIG3", "aisle", 162.1, 113.0, 1.5, 12.0, "none", "peaton", label="Paso Peatonal Fe-N"),
+    ]
+    return {
+        **deepcopy(base_layout_I),
+        "id": "I-50",
+        "nombre": "Implantación I-50 (9+21+20 dedicados de CUL-01 en 234×125 m)",
+        "elementos": items,
+    }
+
+
+def _build_layout_U_50(base_layout_U: dict) -> dict:
+    """Construye U-50 (195×150 m) reorientando solo el bloque CUL-01 a bandas horizontales."""
+    drop_ids = {"CUL-01A", "CUL-01B", "CUL-01C", "CUL-01D", "CUL-01E", "BR-U2N", "BR-U3"}
+    items = [deepcopy(e) for e in base_layout_U["elementos"] if e["id"] not in drop_ids]
+    items += [
+        _block("BR-U-H0", "aisle", 132.6, 55.4, 56.4, 4.2, "none", "vehiculos", label="Ramal U-H0 (4,2 m)"),
+        _block("BR-U-H1", "aisle", 132.6, 75.6, 56.4, 4.2, "none", "vehiculos", label="Ramal U-H1 (4,2 m)"),
+        _block("BR-U-H2", "aisle", 132.6, 87.8, 56.4, 4.2, "none", "vehiculos", label="Ramal U-H2 (4,2 m)"),
+        _block("CUL-BRUTO-A", "prod", 112.4, 5.0, 16.0, 16.0, "both_EW", "aluminio", "CUL-01-BRUTO", "CUL-BRUTO A (4 uds)", 4),
+        _block("CUL-BRUTO-B1", "prod", 132.6, 5.0, 16.0, 16.0, "both_EW", "aluminio", "CUL-01-BRUTO", "CUL-BRUTO B1 (4 uds)", 4),
+        _block("CUL-BRUTO-B2", "prod", 132.6, 21.0, 8.0, 8.0, "any1", "aluminio", "CUL-01-BRUTO", "CUL-BRUTO B2 (1 ud)", 1),
+        _block("ESP-CUL-B-OUT", "wip", 134.6, 33.5, 6.0, 4.0, "any1", "aluminio", label="ESP-CUL-B-OUT (3+1)"),
+        _block("CUL-A-S", "prod", 132.6, 42.5, 56.0, 8.0, "any1", "aluminio", "CUL-01-A", "CUL-A Sur (7 uds)", 7),
+        _block("ESP-CUL-A-IN", "wip", 134.6, 51.4, 6.0, 4.0, "any1", "aluminio", label="ESP-CUL-A-IN (3+1)"),
+        _block("BASE-MAN-CUL", "support", 146.6, 51.4, 6.0, 4.0, "any1", "aluminio", label="BASE-MAN-CUL"),
+        _block("ESP-CUL-A-OUT", "wip", 178.6, 51.4, 6.0, 4.0, "any1", "aluminio", label="ESP-CUL-A-OUT (3+1)"),
+        _block("CUL-A-N", "prod", 132.6, 59.6, 56.0, 16.0, "both_NS", "aluminio", "CUL-01-A", "CUL-A Norte (14 uds)", 14),
+        _block("CUL-CIERRES-S", "prod", 132.6, 79.8, 48.0, 8.0, "any1", "aluminio", "CUL-01-CIERRES", "CUL-CIERRES Sur (6 uds)", 6),
+        _block("ESP-CUL-C-IN", "wip", 181.6, 79.8, 6.0, 4.0, "any1", "aluminio", label="ESP-CUL-C-IN (3+1)"),
+        _block("CUL-CIERRES-N", "prod", 132.6, 92.0, 56.0, 16.0, "both_NS", "aluminio", "CUL-01-CIERRES", "CUL-CIERRES Norte (14 uds)", 14),
+    ]
+    return {
+        **deepcopy(base_layout_U),
+        "id": "U-50",
+        "nombre": "Implantación U-50 (9+21+20 dedicados de CUL-01 en 195×150 m)",
+        "elementos": items,
+    }
+
+
+def _single_aisle_width(layout: dict, block_id: str) -> float:
+    """Devuelve el ancho del único pasillo vehicular que toca un bloque de espera o base."""
+    b = next(e for e in layout["elementos"] if e["id"] == block_id)
+    veh_aisles = [a for a in layout["elementos"] if a["categoria"] == "aisle" and min(a["ancho_m"], a["alto_m"]) >= 4.19]
+    widths = []
+    for a in veh_aisles:
+        ax, ay, aw, ah = a["x_m"], a["y_m"], a["ancho_m"], a["alto_m"]
+        tx = min(b["x_m"] + b["ancho_m"], ax + aw) - max(b["x_m"], ax)
+        ty = min(b["y_m"] + b["alto_m"], ay + ah) - max(b["y_m"], ay)
+        touch_lr = (abs(ax + aw - b["x_m"]) < 0.1 or abs(ax - (b["x_m"] + b["ancho_m"])) < 0.1) and ty > 0.5
+        touch_tb = (abs(ay + ah - b["y_m"]) < 0.1 or abs(ay - (b["y_m"] + b["alto_m"])) < 0.1) and tx > 0.5
+        if touch_lr or touch_tb:
+            widths.append(min(aw, ah))
+    assert len(widths) == 1, f"{layout['id']} {block_id} toca {len(widths)} pasillos: {widths}"
+    return widths[0]
+
+
+def _evaluar_acopio_local_8x8(layout: dict) -> dict:
+    """Mide distancias mínimas, medias y máximas por pasillo desde módulos 8×8 m a cada espera."""
+    slot_lay = deepcopy(layout)
+    slot_lay["elementos"] = [e for e in slot_lay["elementos"] if not e["canonical_id"].startswith("CUL-01-")]
+    slot_ids: dict[str, list[str]] = {}
+    for cid in ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES"):
+        grupo_slots = []
+        for e in layout["elementos"]:
+            if e["canonical_id"] != cid:
+                continue
+            nx = round(e["ancho_m"] / 8.0)
+            ny = round(e["alto_m"] / 8.0)
+            assert nx * ny == e["unidades_subbloque"]
+            for ix in range(nx):
+                for iy in range(ny):
+                    sid = f"{e['id']}_{ix}_{iy}"
+                    grupo_slots.append(
+                        _block(
+                            sid,
+                            "prod",
+                            e["x_m"] + ix * 8.0,
+                            e["y_m"] + iy * 8.0,
+                            8.0,
+                            8.0,
+                            "any1",
+                            "aluminio",
+                            sid,
+                            sid,
+                            1,
+                        )
+                    )
+        slot_lay["elementos"].extend(grupo_slots)
+        slot_ids[cid] = [s["id"] for s in grupo_slots]
+
+    snet = build_aisle_graph_and_distances(slot_lay)
+    sd = snet["distancia_fn"]
+    tramos = {}
+    for etiqueta, cid, esp in (
+        ("CUL-BRUTO_a_ESP-CUL-B-OUT", "CUL-01-BRUTO", "ESP-CUL-B-OUT"),
+        ("ESP-CUL-A-IN_a_CUL-A", "CUL-01-A", "ESP-CUL-A-IN"),
+        ("CUL-A_a_ESP-CUL-A-OUT", "CUL-01-A", "ESP-CUL-A-OUT"),
+        ("ESP-CUL-C-IN_a_CUL-CIERRES", "CUL-01-CIERRES", "ESP-CUL-C-IN"),
+    ):
+        dists = [sd(sid, esp) for sid in slot_ids[cid]]
+        tramos[etiqueta] = {
+            "n_maquinas": len(dists),
+            "min_m": _r2(min(dists)),
+            "media_m": _r2(sum(dists) / len(dists)),
+            "max_m": _r2(max(dists)),
+        }
+    return tramos
+
+
+def _analizar_variante_50(layout: dict, program50: dict, ref_det: dict) -> dict:
+    """Valida layout 50, calcula recorridos, sensibilidad paramétrica, DES cerrado y acopio 8×8."""
+    res_val = validate_layout(layout, program50)
+    net = build_aisle_graph_and_distances(layout)
+    d = net["distancia_fn"]
+
+    # Ningún par de bloques CUL-01 de distinto amarre comparte arista física ni hay mezcla en bahías
+    cul_blocks = [e for e in layout["elementos"] if e["canonical_id"].startswith("CUL-01-")]
+    assert sum(b["unidades_subbloque"] for b in cul_blocks) == 50
+    for i, a in enumerate(cul_blocks):
+        for b in cul_blocks[i + 1 :]:
+            if a["canonical_id"] != b["canonical_id"]:
+                assert not _rects_share_edge(a, b), f"{layout['id']} mezcla {a['id']} y {b['id']}"
+
+    al = [e for e in layout["elementos"] if e["corriente"] == "aluminio"]
+    fe = [e for e in layout["elementos"] if e["corriente"] == "acero"]
+    sep_al_fe = _r2(min(e["y_m"] for e in fe) - max(e["y_m"] + e["alto_m"] for e in al))
+    assert sep_al_fe == 5.0, f"{layout['id']} sep Al/Fe={sep_al_fe} != 5.0"
+
+    staging_ids = ("BASE-MAN-CUL", "ESP-CUL-B-OUT", "ESP-CUL-A-IN", "ESP-CUL-A-OUT", "ESP-CUL-C-IN")
+    anchos = {bid: _single_aisle_width(layout, bid) for bid in staging_ids}
+
+    def medicion(orig: str, dst: str) -> tuple[float, float]:
+        eje = d(orig, dst)
+        borde = _r2(eje + anchos[orig] / 2.0 + anchos[dst] / 2.0)
+        assert eje > 0.0 and borde > eje
+        return eje, borde
+
+    enlaces_spec = (
+        ("L1_BRUTO_A", "ESP-CUL-B-OUT", "ESP-CUL-A-IN"),
+        ("L2_A_CIERRES", "ESP-CUL-A-OUT", "ESP-CUL-C-IN"),
+    )
+    distancias = {}
+    for key, orig, dst in enlaces_spec:
+        acc_e, acc_b = medicion("BASE-MAN-CUL", orig)
+        ida_e, ida_b = medicion(orig, dst)
+        ret_e, ret_b = medicion(dst, "BASE-MAN-CUL")
+        vac_e, vac_b = medicion(dst, orig)
+        distancias[key] = {
+            "origen": orig,
+            "destino": dst,
+            "ancho_pasillo_origen_m": anchos[orig],
+            "ancho_pasillo_destino_m": anchos[dst],
+            "eje_m": {
+                "acceso": acc_e,
+                "ida": ida_e,
+                "retorno_base": ret_e,
+                "retorno_vacia": vac_e,
+                "ciclo_simple": _r2(acc_e + ida_e + ret_e),
+                "ciclo_acoplado_vacia": _r2(acc_e + ida_e + vac_e + acc_e),
+            },
+            "borde_a_borde_m": {
+                "acceso": acc_b,
+                "ida": ida_b,
+                "retorno_base": ret_b,
+                "retorno_vacia": vac_b,
+                "ciclo_simple": _r2(acc_b + ida_b + ret_b),
+                "ciclo_acoplado_vacia": _r2(acc_b + ida_b + vac_b + acc_b),
+            },
+        }
+
+    distancias["flujos_externos_m"] = {
+        "L-04_ALM_ENT_a_CUL_BRUTO": d("ALM-ENT", "CUL-01-BRUTO"),
+        "C-01_CUL_CIERRES_a_WIP_CUL_1": d("CUL-01-CIERRES", "WIP-CUL-1"),
+        "QT-02_CUL_04_a_Q_CUL": d("CUL-04", "Q-CUL"),
+        "QT-05A_OP_90_a_Q_CIG_90": d("OP-90", "Q-CIG-90"),
+        "QT-05B_OP_120_a_Q_CIG_120": d("OP-120", "Q-CIG-120"),
+        "QT-05C_OP_140_a_Q_CIG_FIN": d("OP-140", "Q-CIG-FIN"),
+    }
+
+    viajes_anuales = ceil(303461 / 4)  # 75.866 misiones/año/enlace
+    apertura_h = 5640.0
+    takt_f10_s = round(apertura_h * 3600.0 / viajes_anuales, 3)
+    takt_f085_s = round(4.0 * (apertura_h * 3600.0 * 0.85 / 303461.0), 3)
+    man = {"recogida_llena": 15.0, "entrega_llena": 15.0, "recogida_vacia": 10.0, "deposito_vacia": 10.0}
+
+    sensibilidad_tiempos = []
+    des_por_vel = {}
+    for v in (1.0, 1.5, 2.0):
+        m_simple = {}
+        m_acopl = {}
+        t_full_arg = []
+        t_vac_arg = []
+        for key, _, _ in enlaces_spec:
+            b = distancias[key]["borde_a_borde_m"]
+            t_toma = round(b["acceso"] / v + man["recogida_llena"], 2)
+            t_ent = round(t_toma + b["ida"] / v + man["entrega_llena"], 2)
+            t_v_sim = round(t_ent + b["retorno_base"] / v, 2)
+            t_v_aco = round(
+                t_ent
+                + man["recogida_vacia"]
+                + b["retorno_vacia"] / v
+                + man["deposito_vacia"]
+                + b["acceso"] / v,
+                2,
+            )
+            m_simple[key] = {
+                "t_toma_s": t_toma,
+                "t_entrega_s": t_ent,
+                "t_vuelta_s": t_v_sim,
+                "ocupacion_enlace_f085_pct": _r2(100.0 * t_v_sim / takt_f085_s),
+            }
+            m_acopl[key] = {
+                "t_toma_s": t_toma,
+                "t_entrega_s": t_ent,
+                "t_vuelta_s": t_v_aco,
+                "ocupacion_enlace_f085_pct": _r2(100.0 * t_v_aco / takt_f085_s),
+            }
+            t_full_arg.append((t_toma, t_ent))
+            t_vac_arg.append(
+                (
+                    man["recogida_vacia"],
+                    b["retorno_vacia"] / v,
+                    man["deposito_vacia"],
+                    b["acceso"] / v,
+                    b["retorno_base"] / v,
+                )
+            )
+        des_por_vel[v] = (tuple(t_full_arg), tuple(t_vac_arg))
+
+        for modo_tag, m_dict in (("simple", m_simple), ("retorno_acoplado_vacia", m_acopl)):
+            sum_s = round(sum(m["t_vuelta_s"] for m in m_dict.values()), 2)
+            horas = _r2(viajes_anuales * sum_s / 3600.0)
+            sensibilidad_tiempos.append(
+                {
+                    "velocidad_m_s": v,
+                    "modo": modo_tag,
+                    "enlaces": m_dict,
+                    "suma_dos_enlaces_s": sum_s,
+                    "horas_anuales_conductor": horas,
+                    "ocupacion_1_par_apertura_pct": _r2(100.0 * horas / apertura_h),
+                    "ocupacion_1_par_f085_pct": _r2(100.0 * horas / (apertura_h * 0.85)),
+                    "pares_necesarios_f085": 1 if sum_s <= takt_f085_s else 2,
+                }
+            )
+
+    sum_sim_m = sum(distancias[k]["borde_a_borde_m"]["ciclo_simple"] for k, _, _ in enlaces_spec)
+    sum_aco_m = sum(distancias[k]["borde_a_borde_m"]["ciclo_acoplado_vacia"] for k, _, _ in enlaces_spec)
+    man_simple_s = 2.0 * (man["recogida_llena"] + man["entrega_llena"])
+    man_acopl_s = 2.0 * (
+        man["recogida_llena"] + man["entrega_llena"] + man["recogida_vacia"] + man["deposito_vacia"]
+    )
+    v_min_simple_raw = sum_sim_m / (takt_f085_s - man_simple_s)
+    v_min_acopl_raw = sum_aco_m / (takt_f085_s - man_acopl_s)
+    v_min_simple = _r2_ceil(v_min_simple_raw)
+    v_min_acopl = _r2_ceil(v_min_acopl_raw)
+    assert sum_sim_m / v_min_simple + man_simple_s <= takt_f085_s
+    assert sum_aco_m / v_min_acopl + man_acopl_s <= takt_f085_s
+
+    # Verificación DES con cunas cerradas sobre ventana [1000, 8000) de 9000 entradas
+    verificacion_des = []
+    for v in (1.0, 1.5):
+        tf, tv = des_por_vel[v]
+        for centros in ((9, 20, 20), (9, 21, 20)):
+            for n_cunas in (3, 4, 8):
+                r = cfc.simular_cunas_cerradas(
+                    ref_det,
+                    centros,
+                    9000,
+                    3,
+                    n_cunas,
+                    tf,
+                    tv,
+                    plazas_vacias_extremo=1,
+                    compartido=False,
+                    ventana=(1000, 8000),
+                    comprobar=True,
+                )
+                verificacion_des.append(
+                    {
+                        "velocidad_m_s": v,
+                        "parque": sum(centros),
+                        "centros": list(centros),
+                        "pares_medio_conductor": 2,
+                        "compartido": False,
+                        "plazas_por_extremo": 3,
+                        "plazas_vacias_extremo": 1,
+                        "cunas_por_enlace": n_cunas,
+                        "cunas_totales_dos_enlaces": 2 * n_cunas,
+                        "salidas": r["salidas"],
+                        "variacion_wip": r["variacion_wip"],
+                        "bloqueo_s_por_entrada": [_r2(x / 7000.0) for x in r["bloqueo_s"]],
+                        "viajes_vacia_acoplado": list(r["viajes_vacia_acoplado"]),
+                        "viajes_vacia_independiente": list(r["viajes_vacia_independiente"]),
+                        "viajes_vacia_independiente_ventana": list(r["viajes_vacia_independiente_ventana"]),
+                        "viajes_reserva_base": list(r["viajes_reserva_base"]),
+                        "pico_orig_plazas": list(r["pico_orig_plazas"]),
+                        "pico_orig_total": list(r["pico_orig_total"]),
+                        "pico_dest_plazas": list(r["pico_dest_plazas"]),
+                        "pico_dest_total": list(r["pico_dest_total"]),
+                        "pico_dest_vacias": list(r["pico_dest_vacias"]),
+                        "pico_base_vacias": list(r["pico_base_vacias"]),
+                    }
+                )
+    if layout["id"] == "I-50":
+        for v in (1.5, 2.0):
+            tf, tv = des_por_vel[v]
+            for centros in ((9, 20, 20), (9, 21, 20)):
+                r = cfc.simular_cunas_cerradas(
+                    ref_det,
+                    centros,
+                    9000,
+                    3,
+                    8,
+                    tf,
+                    tv,
+                    plazas_vacias_extremo=1,
+                    compartido=True,
+                    ventana=(1000, 8000),
+                    comprobar=True,
+                )
+                verificacion_des.append(
+                    {
+                        "velocidad_m_s": v,
+                        "parque": sum(centros),
+                        "centros": list(centros),
+                        "pares_medio_conductor": 1,
+                        "compartido": True,
+                        "plazas_por_extremo": 3,
+                        "plazas_vacias_extremo": 1,
+                        "cunas_por_enlace": 8,
+                        "cunas_totales_dos_enlaces": 16,
+                        "salidas": r["salidas"],
+                        "variacion_wip": r["variacion_wip"],
+                        "bloqueo_s_por_entrada": [_r2(x / 7000.0) for x in r["bloqueo_s"]],
+                        "viajes_vacia_acoplado": list(r["viajes_vacia_acoplado"]),
+                        "viajes_vacia_independiente": list(r["viajes_vacia_independiente"]),
+                        "viajes_vacia_independiente_ventana": list(r["viajes_vacia_independiente_ventana"]),
+                        "viajes_reserva_base": list(r["viajes_reserva_base"]),
+                        "pico_orig_plazas": list(r["pico_orig_plazas"]),
+                        "pico_orig_total": list(r["pico_orig_total"]),
+                        "pico_dest_plazas": list(r["pico_dest_plazas"]),
+                        "pico_dest_total": list(r["pico_dest_total"]),
+                        "pico_dest_vacias": list(r["pico_dest_vacias"]),
+                        "pico_base_vacias": list(r["pico_base_vacias"]),
+                    }
+                )
+
+    acopio_local = _evaluar_acopio_local_8x8(layout)
+    resumen_superficies = {
+        **res_val,
+        "nodos_grafo_pasillos": net["nodos_grafo"],
+        "nodos_hoja_grafo_ejes": net["nodos_hoja_grafo_ejes"],
+        "ramales_maquina_sin_hojas_en_grafo_ejes": net["ramales_maquina_sin_hojas_en_grafo_ejes"],
+        "puertas_transferencia_directa_almacen_playa": net["puertas_transferencia_directa_almacen_playa"],
+        "separacion_al_fe_m": sep_al_fe,
+    }
+    return {
+        "layout": {**layout, "resumen_superficies": resumen_superficies},
+        "distancias_traspaso": distancias,
+        "sensibilidad_tiempos": {
+            "estado_evidencia": "hipotesis_parametrica_estudio",
+            "maniobras_s": man,
+            "takt_4_piezas_f10_s": takt_f10_s,
+            "takt_4_piezas_f085_s": takt_f085_s,
+            "v_min_1_par_simple_f085_exacto_m_s": round(v_min_simple_raw, 4),
+            "v_min_1_par_simple_f085_m_s": v_min_simple,
+            "v_min_1_par_acoplado_f085_exacto_m_s": round(v_min_acopl_raw, 4),
+            "v_min_1_par_acoplado_f085_m_s": v_min_acopl,
+            "casos": sensibilidad_tiempos,
+        },
+        "verificacion_cunas_cerradas_des": verificacion_des,
+        "acopio_local_8x8_m": acopio_local,
+    }
+
+
+def resolver_encaje_cul01_dedicado_50(base_program: dict, base_layouts: dict) -> dict:
+    """Traza y verifica I-50 y U-50 (9+21+20 dedicados de CUL-01) sin alterar el programa de 48."""
+    program50 = _build_program_dedicado_50(base_program)
+    ref_det = det.construir_referencia()
+    lay_i50 = _build_layout_I_50(base_layouts["I"])
+    lay_u50 = _build_layout_U_50(base_layouts["U"])
+
+    ana_i50 = _analizar_variante_50(lay_i50, program50, ref_det)
+    ana_u50 = _analizar_variante_50(lay_u50, program50, ref_det)
+
+    # Cruces actualizados en I-50 tras desplazar TRUNK-SEP-FE / CIG +4,5 m al Norte y cerrar PED-N-AL
+    cruces_i_base = deepcopy(catalog_crossings()["cruces_I"])
+    ajustes_i50 = {
+        "CR-I-03": {"ubicacion_m": [137.6, 85.0]},
+        "CR-I-04": {
+            "flujos": [
+                "Peatones PED-SUP-N / PED-SUP-E -> PED-N-AL",
+                "Tráfico vehicular en extremo Este de TRUNK-AL-C (5,0 m)",
+            ]
+        },
+        "CR-I-05": {"ubicacion_m": [91.0, 97.6]},
+        "CR-I-06": {
+            "ubicacion_m": [162.85, 85.0],
+            "flujos": [
+                "Peatones PED-N-AL -> PED-N-CIG1",
+                "Desembocadura Este de TRUNK-SEP-FE (5,0 m)",
+            ],
+        },
+        "CR-I-07": {
+            "ubicacion_m": [162.85, 110.35],
+            "flujos": [
+                "Peatones PED-N-CIG2 -> PED-N-CIG3",
+                "Desembocadura Este de TRUNK-N-E (5,3 m)",
+            ],
+            "tratamiento": "Paso peatonal protegido en encuentro PED-N-CIG / TRUNK-N-E (5,3 m) con barrera de retención y control visual en giro.",
+        },
+    }
+    for cr in cruces_i_base:
+        if cr["id"] in ajustes_i50:
+            cr.update(ajustes_i50[cr["id"]])
+    cruces_i_base.append(
+        {
+            "id": "CR-I-08",
+            "ubicacion_m": [162.85, 97.6],
+            "flujos": [
+                "Peatones PED-N-CIG1 -> PED-N-CIG2",
+                "Extremo Este de ramal BR-CIG (4,2 m)",
+            ],
+            "tratamiento": "Paso peatonal protegido sobre extremo Este de BR-CIG (4,2 m) con balizamiento y prioridad peatonal (RD 486/1997).",
+        }
+    )
+
+    return {
+        "estado": "variante_dedicada_50_verificada_sin_sustituir_48",
+        "conserva_programa_publicado_48": True,
+        "compatibilidad_49_subconjunto": (
+            "El reparto de comparación 49 (9+20+20) comparte exactamente los mismos pasillos y esperas: "
+            "en I-50 basta retirar CUL-A-D2 (1 ud, 8×8 m) y en U-50 basta acortar CUL-A-S de 7 a 6 uds (48×8 m)."
+        ),
+        "programa_espacial_variante_50": {
+            "total_unidades_base": program50["total_unidades_base"],
+            "centros_dedicados_cul01": {"CUL-01-BRUTO": 9, "CUL-01-A": 21, "CUL-01-CIERRES": 20},
+            "superficie_produccion_con_op95_m2": program50["superficie_produccion_con_op95_m2"],
+            "superficie_esperas_traspaso_m2": 96.0,
+            "superficie_neta_plazas_cunas_m2": 19.2,
+            "superficie_base_manutencion_m2": 24.0,
+            "superficie_funcional_neta_total_m2": program50["superficie_funcional_neta_total_m2"],
+            "superficie_funcional_construida_total_m2": program50["superficie_funcional_construida_total_m2"],
+            "envolvente_bruta_comun_pb_m2": 29250.0,
+            "edificabilidad_total_comun_m2": 30690.0,
+        },
+        "layouts": {"I-50": ana_i50["layout"], "U-50": ana_u50["layout"]},
+        "cruces_actualizados_I50": cruces_i_base,
+        "analisis": {
+            "I-50": {k: v for k, v in ana_i50.items() if k != "layout"},
+            "U-50": {k: v for k, v in ana_u50.items() if k != "layout"},
+        },
+        "cunas_circuito_cerrado": {
+            "capacidad_cuna_piezas": cfc.PIEZAS_CUNA,
+            "plazas_por_extremo": 3,
+            "plaza_intercambio_vacia_por_extremo": 1,
+            "capacidad_fisica_extremo": 4,
+            "suelo_determinista_50_centros_cunas_por_enlace": 3,
+            "suelo_determinista_49_centros_sin_retorno_indep_cunas_por_enlace": 4,
+            "flota_estructural_3_mas_1_por_enlace": 8,
+            "flota_estructural_total_dos_enlaces": 16,
+            "politica_retorno": (
+                "En ESP-*: tope físico 3+1=4 cunas (retención 0-piezas en dest_cunas si dest_vacias llena); "
+                "el excedente inicial de la flota 8/enlace (4 cunas/enlace) y los desbordamientos residen en BASE-MAN-CUL "
+                "(cada reposición desde base imputa t_pick_v + t_drop_v = 20 s adicionales); "
+                "retorno acoplado IN->OUT en cada entrega llena con vacía disponible o respaldo independiente si orig_vacias==0."
+            ),
+        },
+        "frontera_atencion_operario_y_acopio_local": {
+            "nota": (
+                "Las distancias máquina-espera en los módulos 8×8 m van de 8,00 m min (medias 33,60–39,76 m, max 72,80 m) "
+                "en I-50 y de 1,00 m min (medias 38,68–49,52 m, max 86,10 m) en U-50. La distancia geométrica por sí sola "
+                "no discrimina qué puestos exceden los 45 s al faltar tiempos de desplazamiento a pie y manipulación; "
+                "la hipótesis operativa fija un soporte/cuna local por puesto 8×8 m (conservando la reserva de plantilla "
+                "de 1.140 s/pieza y picos de 26/33 operarios con desplazamiento nulo). El DES simula únicamente los enlaces "
+                "ESP-* <-> ESP-* y no verifica el reparto/acopio interno 8×8 m <-> ESP-* a cargo de manutención."
+            ),
+        },
+        "limites_abiertos": [
+            "Velocidades de traslado (1,0–2,0 m/s) y tiempos de recogida/entrega (15/15/10/10 s) son hipótesis paramétricas de estudio pendientes de oferta de equipo de manutención.",
+            "El acopio interno de máquinas 8×8 m hasta cada zona ESP-* (y su flota/personal) queda pendiente de modelado explícito de sub-rutas en simulación estocástica con averías.",
+        ],
     }
 
 
@@ -1995,9 +2672,33 @@ def render_esquema_html(result: dict) -> str:
 
     svg_I = _svg_for_layout(I_lay, cruces["cruces_I"])
     svg_U = _svg_for_layout(U_lay, cruces["cruces_U"])
+    sol50 = result["solucion_cul01_dedicado_50"]
+    i50_lay = sol50["layouts"]["I-50"]
+    u50_lay = sol50["layouts"]["U-50"]
+    svg_I50 = _svg_for_layout(i50_lay, sol50["cruces_actualizados_I50"])
+    svg_U50 = _svg_for_layout(u50_lay, cruces["cruces_U"])
+
+    rows_sol50 = []
+    for lid in ("I-50", "U-50"):
+        ana = sol50["analisis"][lid]
+        d_tr = ana["distancias_traspaso"]
+        for k, tag in (("L1_BRUTO_A", "L1 · BRUTO→A"), ("L2_A_CIERRES", "L2 · A→CIERRES")):
+            ej = d_tr[k]["eje_m"]
+            bo = d_tr[k]["borde_a_borde_m"]
+            c15 = next(c for c in ana["sensibilidad_tiempos"]["casos"] if c["velocidad_m_s"] == 1.5 and c["modo"] == "retorno_acoplado_vacia")
+            m15 = c15["enlaces"][k]
+            rows_sol50.append(
+                f"<tr><td>{lid}</td><td>{tag}</td>"
+                f"<td>{ej['acceso']:.1f} / {ej['ida']:.1f} / {ej['retorno_base']:.1f} m (acopl. {ej['ciclo_acoplado_vacia']:.1f} m)</td>"
+                f"<td>{bo['acceso']:.1f} / {bo['ida']:.1f} / {bo['retorno_base']:.1f} m (acopl. {bo['ciclo_acoplado_vacia']:.1f} m)</td>"
+                f"<td>{m15['t_toma_s']:.2f} / {m15['t_entrega_s']:.2f} / {m15['t_vuelta_s']:.2f} s ({m15['ocupacion_enlace_f085_pct']:.2f} % f=0,85)</td>"
+                "</tr>"
+            )
 
     pct_res_I = I_lay["resumen_superficies"]["pct_residuo_geometrico"]
     pct_res_U = U_lay["resumen_superficies"]["pct_residuo_geometrico"]
+    pct_res_I50 = i50_lay["resumen_superficies"]["pct_residuo_geometrico"]
+    pct_res_U50 = u50_lay["resumen_superficies"]["pct_residuo_geometrico"]
 
     return f"""<!doctype html>
 <html lang="es">
@@ -2090,6 +2791,15 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <table><thead><tr><th>ID</th><th>Origen → Destino</th><th>Unidad</th><th>Viajes/año</th><th>Dist. I</th><th>Dist. U</th><th>km/año I</th><th>km/año U</th></tr></thead>
 <tbody>{"".join(rows_od)}</tbody></table>
 
+<h2>Variante de 50 centros dedicados en CUL-01 (I-50 vs U-50 · 9+21+20 sin mezcla de amarres)</h2>
+<p class="sub">Resuelve el bloqueo dentro de la misma envolvente bruta de 29.250,00 m² PB / 30.690,00 m² construidos (19.834,18 m² netos funcionales en PB incluyendo 4 esperas ESP-CUL-* de 6×4 m y BASE-MAN-CUL de 24 m²; residuo {pct_res_I50:.2f} % en I-50 / {pct_res_U50:.2f} % en U-50). Tiempos de traslado mostrados a v = 1,5 m/s en retorno acoplado de cuna vacía como hipótesis paramétrica de estudio (sin NTP 1131 ni oferta OEM; acopio local 8×8 m separado de la atención CNC).</p>
+<section class="grid-plans both">
+  <article class="card"><h3>I-50 · 234,0 × 125,0 m (9+21+20 dedicados · OP-70↔OP-90: 24,36 m · sep. Al/Fe: 5,0 m)</h3>{svg_I50}</article>
+  <article class="card"><h3>U-50 · 195,0 × 150,0 m (9+21+20 dedicados · OP-70↔OP-90: 6,30 m · sep. Al/Fe: 5,0 m)</h3>{svg_U50}</article>
+</section>
+<table><thead><tr><th>Variante</th><th>Enlace</th><th>Dist. eje (acc/ida/ret)</th><th>Dist. borde-a-borde (acc/ida/ret)</th><th>Misión acoplada v=1,5 m/s (toma/ent/vuelta)</th></tr></thead>
+<tbody>{"".join(rows_sol50)}</tbody></table>
+
 <script>
 const plans=document.getElementById('plans'),cI=document.getElementById('card-I'),cU=document.getElementById('card-U');
 document.querySelectorAll('.view-btn').forEach(b=>b.addEventListener('click',()=>{{
@@ -2145,6 +2855,7 @@ def compute_encaje(canonical: dict | None = None) -> dict:
     }
 
     bloqueo_cul01 = bloqueo_encaje_cul01_dedicado(layouts)
+    solucion_cul01 = resolver_encaje_cul01_dedicado_50(program, layouts)
     od = build_od_flows_and_distances(canonical, net_I, net_U)
     sit = analyze_siting_and_height(canonical)
     crossings = catalog_crossings()
@@ -2168,6 +2879,7 @@ def compute_encaje(canonical: dict | None = None) -> dict:
         },
         "programa_espacial": program,
         "bloqueo_cul01_dedicado_50": bloqueo_cul01,
+        "solucion_cul01_dedicado_50": solucion_cul01,
         "layouts": layouts,
         "cruces_inevitables": crossings,
         "intralogistica_y_distancias": od,
@@ -2176,7 +2888,7 @@ def compute_encaje(canonical: dict | None = None) -> dict:
             "No selecciona parcela ni rehace las maniobras exteriores de EMS/dúo-tráiler.",
             "No selecciona central de fluidos ni fija dotación CMM, nómina industrial oficial de dimensionado-plantilla.md (null) ni tamaño de lotes abiertos en CUL-04/OP-120/OP-140.",
             "No ejecuta simulación estocástica comparativa ni valoración económica; tampoco declara superioridad logística definitiva entre I y U.",
-            "No da por encajados 9+21+20 centros dedicados de CUL-01 en I ni en U, ni cierra un recorrido de traspaso entre amarres.",
+            "Conserva el programa publicado de 48 centros de CUL-01 como referencia agregada; la variante aparte I-50 / U-50 encaja 9+21+20 centros dedicados dentro de 29.250 m² manteniendo velocidades, maniobras fijas y acopio local como hipótesis paramétricas de estudio.",
             "ISO 16232:2018 verificada en catálogo ISO/UNE, vista previa (blanco <= 10 %) y VDA 19.1, pero pendiente de texto íntegro (no se fijan procedimientos cerrados, blancos por método ni temperatura 20 °C en SUP-03).",
             "La sectorización PCI/RSCIEI (RD 164/2025 art. 4 para sector administrativo > 250 m²), comprobación literal completa de CTE DB-SI/SUA y la retícula estructural de pilares permanecen abiertas para ingeniería de detalle.",
             "No edita la memoria TFG_Memoria/.",

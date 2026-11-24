@@ -279,6 +279,109 @@ def test_bloqueo_dedicado_50_no_sustituye_el_programa_de_48():
     assert "ntp" not in str(bloqueo).lower()
 
 
+def test_solucion_encaje_dedicado_50_resuelve_bloqueo_en_iu():
+    res = compute_encaje()
+    # Conserva el programa publicado de 48 centros y el registro del bloqueo
+    assert res["programa_espacial"]["superficie_funcional_neta_total_m2"] == 19586.18
+    assert res["bloqueo_cul01_dedicado_50"]["estado"] == "bloqueo_encaje_dedicado_50"
+
+    sol = res["solucion_cul01_dedicado_50"]
+    assert sol["estado"] == "variante_dedicada_50_verificada_sin_sustituir_48"
+    assert sol["conserva_programa_publicado_48"] is True
+
+    prog50 = sol["programa_espacial_variante_50"]
+    assert prog50["total_unidades_base"] == 126
+    assert prog50["centros_dedicados_cul01"] == {"CUL-01-BRUTO": 9, "CUL-01-A": 21, "CUL-01-CIERRES": 20}
+    assert prog50["superficie_esperas_traspaso_m2"] == 96.0
+    assert prog50["superficie_neta_plazas_cunas_m2"] == 19.2
+    assert prog50["superficie_base_manutencion_m2"] == 24.0
+    assert prog50["superficie_funcional_neta_total_m2"] == 19834.18
+    assert prog50["superficie_funcional_construida_total_m2"] == 21274.18
+    assert prog50["envolvente_bruta_comun_pb_m2"] == 29250.0
+
+    expected_vmin = {"I-50": (0.81, 1.43), "U-50": (1.5, 2.54)}
+    for lid, expected_sep_70_90 in (("I-50", 24.36), ("U-50", 6.3)):
+        lay = sol["layouts"][lid]
+        surf = lay["resumen_superficies"]
+        assert lay["superficie_bruta_m2"] == 29250.0
+        assert lay["superficie_construida_total_m2"] == 30690.0
+        assert surf["bloques_funcionales_m2"] == 19834.18
+        assert surf["pasillos_vehiculares_conexos"] is True
+        assert surf["pasillos_maquina_sin_fondo_saco"] is True
+        assert surf["ramales_maquina_sin_hojas_en_grafo_ejes"] is True
+        assert len(surf["puertas_transferencia_directa_almacen_playa"]) == 3
+        assert surf["separacion_al_fe_m"] == 5.0
+        assert surf["separacion_op70_op90_m"] == expected_sep_70_90
+        if lid == "I-50":
+            assert any(e["id"] == "PED-N-AL" for e in lay["elementos"])
+
+        cul_els = [e for e in lay["elementos"] if e["canonical_id"].startswith("CUL-01-")]
+        assert sum(e["unidades_subbloque"] for e in cul_els) == 50
+
+        ana = sol["analisis"][lid]
+        d_tr = ana["distancias_traspaso"]
+        for link_key in ("L1_BRUTO_A", "L2_A_CIERRES"):
+            for stage in ("acceso", "ida", "retorno_base", "retorno_vacia"):
+                d_eje = d_tr[link_key]["eje_m"][stage]
+                d_borde = d_tr[link_key]["borde_a_borde_m"][stage]
+                assert d_eje > 0.0
+                assert d_borde > d_eje
+        if lid == "I-50":
+            assert d_tr["flujos_externos_m"]["QT-02_CUL_04_a_Q_CUL"] == 14.1
+
+        st = ana["sensibilidad_tiempos"]
+        assert st["estado_evidencia"] == "hipotesis_parametrica_estudio"
+        assert (
+            st["v_min_1_par_simple_f085_m_s"],
+            st["v_min_1_par_acoplado_f085_m_s"],
+        ) == expected_vmin[lid]
+        assert ana["verificacion_cunas_cerradas_des"]
+        for row in ana["verificacion_cunas_cerradas_des"]:
+            assert max(row["pico_orig_total"]) <= 4
+            assert max(row["pico_dest_total"]) <= 4
+            assert row["pico_dest_vacias"] == [1, 1]
+            if row["cunas_por_enlace"] == 8:
+                assert row["pico_base_vacias"] == [4, 4]
+            else:
+                assert row["pico_base_vacias"] == [0, 0]
+
+            if row["parque"] == 50 or row["cunas_por_enlace"] >= 4:
+                assert row["salidas"] == 7000
+                assert row["variacion_wip"] == 0
+                assert row["bloqueo_s_por_entrada"] == [0.0, 0.0, 0.0]
+                assert row["viajes_vacia_independiente"] == [0, 0]
+                assert row["viajes_vacia_independiente_ventana"] == [0, 0]
+            else:
+                assert row["viajes_vacia_independiente"] == [441, 0]
+                assert row["viajes_vacia_independiente_ventana"] == [350, 0]
+                if lid == "U-50" and row["velocidad_m_s"] == 1.0:
+                    assert row["salidas"] == 6999
+                    assert sum(row["bloqueo_s_por_entrada"]) > 0.0
+            assert sum(row["viajes_reserva_base"]) >= 0
+            if lid == "I-50" and row["compartido"] and row["parque"] == 49 and row["velocidad_m_s"] == 1.5:
+                assert row["viajes_reserva_base"] == [1, 0]
+
+        acopio = ana["acopio_local_8x8_m"]
+        assert acopio["CUL-BRUTO_a_ESP-CUL-B-OUT"]["n_maquinas"] == 9
+        assert acopio["ESP-CUL-A-IN_a_CUL-A"]["n_maquinas"] == 21
+        assert acopio["CUL-A_a_ESP-CUL-A-OUT"]["n_maquinas"] == 21
+        assert acopio["ESP-CUL-C-IN_a_CUL-CIERRES"]["n_maquinas"] == 20
+        for stats in acopio.values():
+            assert stats["media_m"] > 0.0
+
+    cruces_i50 = {c["id"]: c for c in sol["cruces_actualizados_I50"]}
+    assert len(cruces_i50) == 8
+    assert "PED-N-AL" in cruces_i50["CR-I-04"]["flujos"][0]
+    assert "PED-N-AL" in cruces_i50["CR-I-06"]["flujos"][0]
+    assert cruces_i50["CR-I-08"]["ubicacion_m"] == [162.85, 97.6]
+    assert "5,3 m" in cruces_i50["CR-I-07"]["flujos"][1]
+    assert sol["cunas_circuito_cerrado"]["suelo_determinista_50_centros_cunas_por_enlace"] == 3
+    assert sol["cunas_circuito_cerrado"]["suelo_determinista_49_centros_sin_retorno_indep_cunas_por_enlace"] == 4
+    assert sol["cunas_circuito_cerrado"]["flota_estructural_3_mas_1_por_enlace"] == 8
+    assert "20 s" in sol["cunas_circuito_cerrado"]["politica_retorno"]
+    assert "ntp" not in str(sol).lower()
+
+
 def test_registro_normativo_salidas_y_html_presentes():
     norm = ad.load("data/distribucion-planta/fuentes/normativa-implantacion-iu.json")
     assert len(norm["fuentes_boe_insst_verificadas"]) == 10
@@ -316,4 +419,5 @@ def test_registro_normativo_salidas_y_html_presentes():
     assert "ZkQfKeqALyE" in html
     assert "ISO 16232:2018" in html
     assert "CR-I-07" in html and "CR-U-07" in html
-    assert html.count("<svg") >= 2
+    assert "I-50" in html and "U-50" in html
+    assert html.count("<svg") >= 4

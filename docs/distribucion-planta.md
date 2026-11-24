@@ -946,10 +946,106 @@ llena 50 plazas sin hueco. La comprobación no cierra un recorrido de
 traspaso: 4,2 m es el ancho del ramal, no la misión, y la misión de
 60 s sigue siendo hipótesis.
 
-El contraste se reproduce en Unix con el siguiente comando.
+El contraste base de cunas abiertas entre amarres se reproduce en Unix con el
+siguiente comando.
 
 ```sh
 bash scripts/uv.sh run --locked python scripts/contrastar_flujo_culata.py
+```
+
+### Resolución del encaje dedicado de 50 centros (I-50 y U-50)
+
+Sin alterar el programa base de 48 ni editar la memoria,
+`resolver_encaje_cul01_dedicado_50` resuelve el bloqueo de `9+21+20` dentro de
+la misma envolvente bruta de `29.250,00 m²` PB (`30.690,00 m²` construidos con
+`P2+P3` de `SUP-08`). El programa funcional neto de esta variante suma
+`19.834,18 m²` en PB (`21.274,18 m²` construidos) al incorporar los `+128,00 m²`
+de las dos máquinas adicionales (`3.200,00 m²` en `CUL-01`), cuatro zonas de
+espera `ESP-CUL-*` de `6,0 × 4,0 m` (`96,00 m²` totales para alojar las `3+1`
+plazas de `1,20 × 1,00 m` por extremo más acceso) y `BASE-MAN-CUL` (`24,00 m²`)
+para la base de manutención y retorno de cunas:
+
+- **En `I-50` (`234,0 × 125,0 m`, residuo `11,27 %`):** `TRUNK-SEP-FE` se
+  desplaza `+4,5 m` al Norte (`y = 82,5..87,5 m`), llevando la zona Norte de
+  aluminio a `40,0 m` (`5` filas de `8,0 m`) y ajustando los apoyos de fachada
+  Norte a `12,0 m` de fondo (`y = 113,0..125,0 m`, conservando `OP-70 ↔ OP-90` en
+  `24,36 m` y segregación Al/Fe de `5,0 m`). `CUL-BRUTO` (`9` uds) ocupa la bahía
+  Norte-Oeste `C`, `CUL-A` (`21` uds) las bahías `A+B+D` (`8+6+7`) y
+  `CUL-CIERRES` (`20` uds) las bahías `E+F+G` (`9+10+1`), sin mezcla de amarres.
+  El corredor peatonal Este cierra en continuo con `PED-N-AL` (`x = 162,1..163,6 m`,
+  al Este de `Q-CUL`, `CUL-03` y `CUL-04`) y cruces actualizados `CR-I-04`
+  (`TRUNK-AL-C`), `CR-I-06` (`TRUNK-SEP-FE`), `CR-I-08` (`BR-CIG 4,2 m` en
+  `[162,85, 97,6]`) y `CR-I-07` (`TRUNK-N-E 5,3 m` en `[162,85, 110,35]`).
+- **En `U-50` (`195,0 × 150,0 m`, residuo `11,11 %`):** no mueve ningún bloque
+  ajeno a `CUL-01`. Sustituye los ramales verticales de la zona Norte de `CUL-01`
+  por tres ramales pasantes horizontales `BR-U-H0..H2` (`4,2 m`) entre `BR-U1N`
+  y `BR-U4`: `CUL-BRUTO` (`9` uds) queda al Sur (`A+B` = `4+5`), `CUL-A` (`21`
+  uds) ocupa dos bandas horizontales (`7+14`) con la banda de esperas y
+  `BASE-MAN-CUL` en `BR-U-H0`, y `CUL-CIERRES` (`20` uds) ocupa las dos bandas
+  Norte (`6+14`) descargando junto a `WIP-CUL-1` (`C-01 = 6,86 m`).
+- **Compatibilidad con `49` (`9+20+20`):** usa exactamente los mismos pasillos y
+  esperas retirando `CUL-A-D2` (`1` ud) en `I-50` o acortando `CUL-A-S` de `7` a
+  `6` uds en `U-50`.
+
+Las distancias medidas sobre el grafo de pasillos son estrictamente positivas en
+todos los tramos. La sensibilidad paramétrica de tiempos adopta `v ∈ {1,0; 1,5;
+2,0} m/s` y maniobras fijas (`15 s` recogida llena, `15 s` entrega llena, `10 s`
+recogida vacía y `10 s` depósito vacía) sobre la distancia borde-a-borde, como
+hipótesis paramétricas de estudio (sin oferta OEM ni atribución a `NTP 1131`),
+comparadas frente al takt de `4` piezas con `f = 0,85` (`227,488 s`) y redondeo al
+alza a dos decimales (`ROUND_CEILING`) en la velocidad mínima `v_min`:
+
+| Variante | Enlace | Eje (acc / ida / ret, m) | Borde-a-borde (acc / ida / ret, m) | Ciclo acoplado borde-a-borde | Misión acoplada `v = 1,5 m/s` (`toma/ent/vuelta`) | Pares `f = 0,85` (`1,0 / 1,5 / 2,0 m/s` acopl.) |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `I-50` | `L1: BRUTO→A` | `33,8 / 12,2 / 21,6` | `38,4 / 17,2 / 26,2` | `111,2 m` | `40,60 / 67,07 / 124,14 s` (`54,57 %`) | `2 / 1 / 1` (`v_min = 1,43 m/s`, `1,4276` exacto) |
+| `I-50` | `L2: A→CIERRES` | `13,6 / 12,2 / 13,6` | `18,2 / 17,2 / 18,2` | `70,8 m` | `27,13 / 53,60 / 97,20 s` (`42,73 %`) | Suma `1,5 m/s`: `221,34 s` (`97,30 %`) |
+| `U-50` | `L1: BRUTO→A` | `43,7 / 31,7 / 12,0` | `48,3 / 36,3 / 16,2` | `169,2 m` | `47,20 / 86,40 / 162,80 s` (`71,56 %`) | `2 / 2 / 2` (`v_min = 2,54 m/s`, `2,5336` exacto) |
+| `U-50` | `L2: A→CIERRES` | `32,0 / 36,5 / 68,5` | `36,2 / 40,7 / 72,7` | `153,8 m` | `39,13 / 81,26 / 152,53 s` (`67,05 %`) | Suma `1,5 m/s`: `315,33 s` (`138,62 %`) |
+
+La función [`simular_cunas_cerradas`](../scripts/contrastar_flujo_culata.py)
+verifica la conservación física de piezas y cunas en circuito cerrado con retorno
+acoplado de cuna vacía (`IN → OUT`) sobre una serie de `9.000` entradas,
+midiéndose `salidas`, `Δ WIP` y bloqueos en la ventana `[1.000, 8.000)`. Impone
+el tope físico `3+1 = 4` cunas por extremo (`plazas = 3`, `plazas_vacias_extremo = 1`,
+retención de cunas con `0` piezas dentro de las `3` plazas si el hueco de
+intercambio está ocupado) y aloja en `BASE-MAN-CUL` el excedente inicial y los
+desbordamientos, imputando `20 s` adicionales (`10 s` recogida en base + `10 s`
+depósito en origen) en cada reposición desde base. En el parque de `50` centros
+(`9+21+20`), **`3` cunas por enlace (`6` totales)** ya alcanzan `7.000` salidas,
+`Δ WIP = 0`, bloqueo nulo y cero retornos independientes (`v = 1,0` y `1,5 m/s`);
+en el de `49` centros (`9+20+20`), en cambio, `3` cunas disparan `441` retornos
+vacíos independientes en `L1` sobre la serie completa de `9.000` entradas (`350`
+dentro de la ventana `[1.000, 8.000)`) y reducen `U-50` a `1,0 m/s` a `6.999`
+salidas con `Δ WIP = +1` y bloqueo en `L1/L2` en dicha ventana. Por ello, el suelo determinista común sin
+bloqueo ni retorno independiente para ambos parques (`49` y `50`) es **`4` cunas
+por enlace (`8` totales)**, y para dotar la reserva `3+1` completa se fija una
+flota estructural de **`8` cunas por enlace (`16` totales)** (`4/enlace` en
+`ESP-OUT` y `4/enlace` en `BASE-MAN-CUL`). En todos los casos `>= 4` (`I-50` y
+`U-50`, `2` pares dedicados a `1,0` y `1,5 m/s`, y `1` par compartido en `I-50`
+a `1,5` y `2,0 m/s` con `8` cunas/enlace, incluida la reposición desde base
+registrada en `I-50` con `49` centros a `1,5 m/s`) se cumplen `7.000` salidas,
+`Δ WIP = 0` y bloqueo nulo en la ventana `[1.000, 8.000)`, manteniendo
+`pico_dest_vacias = [1, 1]` y sin rebasar `4` cunas totales por extremo a lo
+largo de toda la serie.
+
+Al desplegar cada bloque `CUL-01-*` en sus módulos individuales de `8×8 m`, las
+distancias hasta su espera `ESP-*` abarcan rangos de `8,00` a `72,80 m` (medias
+`33,60–39,76 m`) en `I-50` y de `1,00` a `86,10 m` (medias `38,68–49,52 m`) en
+`U-50`. Estas distancias por sí solas no discriminan qué puestos exceden los `45 s`
+de atención al faltar tiempos de marcha a pie y manipulación: como hipótesis
+operativa de conciliación, cada puesto mantiene una cuna/soporte local en su
+módulo de `8×8 m` (preservando la reserva de plantilla de `1.140 s/pieza` con
+desplazamiento nulo y picos de `26` operarios en grupo común o `33` separados
+para `50` centros), mientras que el DES solo verifica los enlaces `ESP-* ↔ ESP-*`
+y deja el reparto/acopio interno `8×8 m ↔ ESP-*` pendiente de modelado de
+sub-rutas, carga de conductores y simulación estocástica con averías (nómina
+oficial en `null`).
+
+El encaje de `50` centros (`I-50` y `U-50`) y su barrido DES de cunas cerradas
+se reproducen en Unix con el siguiente comando.
+
+```sh
+bash scripts/uv.sh run --locked python scripts/calcular_encaje_espacial_iu.py
 ```
 
 ### Capacidad de lavado, control y auditoría de culata
