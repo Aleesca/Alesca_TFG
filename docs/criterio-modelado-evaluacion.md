@@ -521,9 +521,16 @@ de ocupación por entrada. Con 50, el menor margen pasa a `CUL-CIERRES`
   `U-50` satura `ESP-CUL-C-IN -> CUL-CIERRES` con `1` par local (divergiendo a
   `36.000` entradas en `U-50_49`) y se estabiliza al dotar `(1, 1, 1, 2)`
   (`5` pares locales / `7` totales). El contraste de continuidad de las tres
-  familias precede a nuevos ensayos dedicados de `CUL-01`. Si hace falta
-  distinguir la recuperación de 49 y 50, el ensayo pendiente aplica el mismo
-  fallo tras el llenado inicial en una máquina de `CUL-A` común a ambos parques.
+  familias ya está hecho y precede a este ensayo. La siguiente unidad aplica,
+  tras el llenado inicial, la misma parada en una máquina de `CUL-A` presente
+  en los parques de 49 y de 50, en `I-50` y en `U-50`. Se miden por separado
+  la vuelta al ritmo y la absorción del atraso, frente a la corrida comparable
+  sin fallo. La dotación local de partida es la que ya estabiliza el ensayo
+  largo: `(1, 1, 1, 1)` en `I-50` y `(1, 1, 1, 2)` en `U-50`. La duración se
+  toma del estímulo común S3, `2.684,874 s`, ya usado sobre `CUL-04`, `TAP-03`
+  y `OP-20`, y se declara aquí como hipótesis de estudio para una máquina de
+  `CUL-A`: no es un tiempo de reparación medido de ese centro. No se apila el
+  recargo de `+10 s` ni se abre una campaña de fallos recurrentes.
   El [contraste agregado de ciclos](distribucion-planta.md#capacidad-de-cul-01-con-49-y-50-centros)
   ya recoge la sensibilidad de `+10 s`. Se volverá a ensayar si se identifica
   una ocupación adicional de CNC independiente del reparto modelado.
@@ -571,10 +578,10 @@ incorporarlo sin averías (`reparto-local-culata.json`) queda ya medida la
 suficiencia de las esperas `ESP-*`, las diferencias de congestión local entre
 `I-50` (`4` pares locales) y `U-50` (`5` pares locales con refuerzo en
 `ESP-CUL-C-IN -> CUL-CIERRES` para ensayar ambos parques con la misma
-dotación estable). La perturbación en `CUL-A` permitiría medir el margen
-del centro adicional frente al fallo. Quedan fuera de esta fase la elección global
+dotación estable). La siguiente unidad mide el margen del centro adicional con la parada S3 de `2.684,874 s`
+en una máquina de `CUL-A` común a 49 y 50. Quedan fuera de esta fase la elección global
 entre I y U, la elección de parcela, la nómina oficial, la selección comercial
-de equipos y la validación física.
+de equipos, el encaje físico, el tiempo de enfriamiento y la validación física.
 
 ## Decisiones todavía pendientes
 
