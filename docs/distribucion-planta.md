@@ -989,11 +989,24 @@ para la base de manutención y retorno de cunas:
 
 Las distancias medidas sobre el grafo de pasillos son estrictamente positivas en
 todos los tramos. La sensibilidad paramétrica de tiempos adopta `v ∈ {1,0; 1,5;
-2,0} m/s` y maniobras fijas (`15 s` recogida llena, `15 s` entrega llena, `10 s`
-recogida vacía y `10 s` depósito vacía) sobre la distancia borde-a-borde, como
-hipótesis paramétricas de estudio (sin oferta OEM ni atribución a `NTP 1131`),
-comparadas frente al takt de `4` piezas con `f = 0,85` (`227,488 s`) y redondeo al
-alza a dos decimales (`ROUND_CEILING`) en la velocidad mínima `v_min`:
+2,0} m/s` (`3,6–7,2 km/h`) y maniobras fijas (`15 s` recogida llena, `15 s`
+entrega llena, `10 s` recogida vacía y `10 s` depósito vacía) sobre la distancia
+borde-a-borde, comparadas frente al takt de `4` piezas con `f = 0,85` (`227,488 s`)
+y redondeo al alza a dos decimales (`ROUND_CEILING`) en la velocidad mínima `v_min`.
+El rango `1,0–2,0 m/s` queda acotado con margen respecto al techo preventivo general
+de `10 km/h` (`2,78 m/s`) y reducción en giros de la
+[NTP 714 del INSST (2005, vigente)](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/20-serie-ntp-numeros-681-a-715-ano-2005/ntp-714-carretillas-elevadoras-automotoras-ii-principales-peligros-y-medidas-preventivas)
+(sin atribución a `NTP 1131`) y está cubierto por equipos eléctricos europeos
+comerciales (p. ej. [Jungheinrich ERE 120/125/225/230](https://www.jungheinrich.es/productos/carretillas-nuevas/transpaletas/transpaletas-electricas/ere-120-125-225-230-482544),
+velocidades punta de `6 / 9 / 12,5 / 14 km/h`). En consecuencia, el umbral teórico
+de `U-50` con un solo par (`v_min = 2,54 m/s ≈ 9,14 km/h`) queda demasiado próximo
+al límite general de `10 km/h` para pasillos de `4,2 m` con giros a `90°`, por lo
+que se **cierra `U-50` con `2` pares dedicados**. En maniobras en suelo, `15 s` por
+toma/depósito concuerda con la tabla orientativa de
+[Free Logistics](https://www.free-logistics.com/index.php/es/Fichas-Tecnicas/Generalidades/Tiempos-estandares-de-operaciones-en-Logistica.html)
+(`15 s` toma / `13,8 s` depósito en carretilla frontal; `18 s` en transpaleta),
+descartando `VDI 3561 Blatt 2` (transelevadores en gran altura) y manteniendo los
+`10 s` de cuna vacía y las velocidades efectivas en giro acotados a oferta OEM:
 
 | Variante | Enlace | Eje (acc / ida / ret, m) | Borde-a-borde (acc / ida / ret, m) | Ciclo acoplado borde-a-borde | Misión acoplada `v = 1,5 m/s` (`toma/ent/vuelta`) | Pares `f = 0,85` (`1,0 / 1,5 / 2,0 m/s` acopl.) |
 | --- | --- | --- | --- | ---: | --- | --- |
@@ -1031,15 +1044,19 @@ largo de toda la serie.
 Al desplegar cada bloque `CUL-01-*` en sus módulos individuales de `8×8 m`, las
 distancias hasta su espera `ESP-*` abarcan rangos de `8,00` a `72,80 m` (medias
 `33,60–39,76 m`) en `I-50` y de `1,00` a `86,10 m` (medias `38,68–49,52 m`) en
-`U-50`. Estas distancias por sí solas no discriminan qué puestos exceden los `45 s`
-de atención al faltar tiempos de marcha a pie y manipulación: como hipótesis
-operativa de conciliación, cada puesto mantiene una cuna/soporte local en su
-módulo de `8×8 m` (preservando la reserva de plantilla de `1.140 s/pieza` con
-desplazamiento nulo y picos de `26` operarios en grupo común o `33` separados
-para `50` centros), mientras que el DES solo verifica los enlaces `ESP-* ↔ ESP-*`
-y deja el reparto/acopio interno `8×8 m ↔ ESP-*` pendiente de modelado de
-sub-rutas, carga de conductores y simulación estocástica con averías (nómina
-oficial en `null`).
+`U-50`. La [Guía técnica de manipulación manual de cargas del INSST (ed. 2024)](https://www.insst.es/documentacion/material-normativo/guia-tecnica-para-la-evaluacion-y-prevencion-de-los-riesgos-relativos-a-la-manipulacion-manual-de-cargas)
+establece como referencia preventiva no transportar cargas manualmente más de
+`1 m`, advierte de grandes demandas físicas por encima de `10 m` y reduce el
+límite de masa acumulada en turno de `8 h` de `10.000 kg` (`≤ 10 m`) a
+`6.000 kg` (`> 10 m`); además, a una marcha orientativa sin carga de `1,38 m/s`
+(`83 m/min`, Free Logistics), `8–86 m` solo ida equivalen ya a `6–62 s` antes de
+vuelta y manipulación. Con este respaldo preventivo queda **cerrado el criterio
+operativo** de mantener una cuna/soporte local en cada módulo de `8×8 m`
+(preservando la reserva de plantilla de `1.140 s/pieza` con desplazamiento nulo y
+picos de `26` operarios en grupo común o `33` separados para `50` centros) y
+asignar el traslado en pasillo a manutención. El DES verifica únicamente los
+enlaces `ESP-* ↔ ESP-*`, quedando el reparto interno `8×8 m ↔ ESP-*` y las
+averías para la fase de simulación estocástica (nómina oficial en `null`).
 
 El encaje de `50` centros (`I-50` y `U-50`) y su barrido DES de cunas cerradas
 se reproducen en Unix con el siguiente comando.

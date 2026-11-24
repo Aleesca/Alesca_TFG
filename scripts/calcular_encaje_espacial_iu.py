@@ -1576,18 +1576,79 @@ def resolver_encaje_cul01_dedicado_50(base_program: dict, base_layouts: dict) ->
             ),
         },
         "frontera_atencion_operario_y_acopio_local": {
+            "decision_cerrada": "soporte_cuna_local_en_modulo_8x8_y_acopio_por_manutencion",
             "nota": (
                 "Las distancias máquina-espera en los módulos 8×8 m van de 8,00 m min (medias 33,60–39,76 m, max 72,80 m) "
-                "en I-50 y de 1,00 m min (medias 38,68–49,52 m, max 86,10 m) en U-50. La distancia geométrica por sí sola "
-                "no discrimina qué puestos exceden los 45 s al faltar tiempos de desplazamiento a pie y manipulación; "
-                "la hipótesis operativa fija un soporte/cuna local por puesto 8×8 m (conservando la reserva de plantilla "
-                "de 1.140 s/pieza y picos de 26/33 operarios con desplazamiento nulo). El DES simula únicamente los enlaces "
-                "ESP-* <-> ESP-* y no verifica el reparto/acopio interno 8×8 m <-> ESP-* a cargo de manutención."
+                "en I-50 y de 1,00 m min (medias 38,68–49,52 m, max 86,10 m) en U-50. La Guía técnica de manipulación "
+                "manual de cargas del INSST (ed. 2024) establece como criterio preventivo no transportar cargas manualmente "
+                "más de 1 m, advierte de grandes demandas físicas por encima de 10 m y reduce la masa acumulada en turno de 8 h "
+                "de 10.000 kg (<= 10 m) a 6.000 kg (> 10 m); a una marcha orientativa sin carga de 1,38 m/s (83 m/min), "
+                "8–86 m solo ida ya consumen 6–62 s antes de vuelta y manipulación. Queda cerrada la decisión de operar cada CNC "
+                "con soporte/cuna local en su módulo 8×8 m (conservando la reserva de plantilla de 1.140 s/pieza y picos de "
+                "26/33 operarios con desplazamiento nulo) y asignar el acopio por pasillo a manutención. El DES verifica "
+                "los enlaces ESP-* <-> ESP-* y no modela las sub-rutas internas 8×8 m <-> ESP-*."
             ),
         },
+        "decisiones_operativas_cerradas": {
+            "pares_minimos_U50": 2,
+            "justificacion_U50_y_velocidades": (
+                "El umbral teórico de 1 par en U-50 (2,54 m/s = 9,14 km/h) queda demasiado próximo al techo preventivo "
+                "general de 10 km/h (2,78 m/s) de la NTP 714 del INSST, que exige además reducir velocidad en giros "
+                "e intersecciones. Se cierra U-50 con 2 pares dedicados y se acota la operación interior al rango "
+                "conservador 1,0–2,0 m/s (3,6–7,2 km/h), cubierto por transpaletas/apiladores eléctricos europeos "
+                "(p. ej. Jungheinrich ERE 120/125/225/230, velocidades punta 6/9/12,5/14 km/h)."
+            ),
+            "soporte_local_8x8": (
+                "Cerrado por criterio preventivo de distancia de transporte manual (INSST Guía MMC 2024: ideal <= 1 m, "
+                "demanda elevada > 10 m) frente a recorridos medios de 33,60–49,52 m y máximos de 72,80–86,10 m."
+            ),
+            "orden_magnitud_maniobras_suelo": (
+                "15 s por toma/depósito a nivel de suelo concuerda con la referencia orientativa de carretilla frontal "
+                "(15 s toma / 13,8 s depósito; transpaleta 18 s). Se descarta VDI 3561 Blatt 2 (2019) por aplicarse a "
+                "transelevadores en gran altura y no a carretillas en suelo."
+            ),
+        },
+        "referencias_operativas_verificadas": [
+            {
+                "id": "INSST-NTP-714",
+                "organismo": "INSST",
+                "titulo": "NTP 714: Carretillas elevadoras automotoras (II): principales peligros y medidas preventivas",
+                "anio": 2005,
+                "estado": "vigente",
+                "alcance": "Recomendación general <= 10 km/h (2,78 m/s) y reducción de velocidad en giros e intersecciones.",
+                "url": "https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/20-serie-ntp-numeros-681-a-715-ano-2005/ntp-714-carretillas-elevadoras-automotoras-ii-principales-peligros-y-medidas-preventivas",
+            },
+            {
+                "id": "INSST-GUIA-MMC-2024",
+                "organismo": "INSST",
+                "titulo": "Guía técnica para la evaluación y prevención de los riesgos relativos a la manipulación manual de cargas",
+                "anio": 2024,
+                "estado": "vigente",
+                "alcance": "Referencia preventiva <= 1 m ideal, > 10 m demanda física elevada; límite acumulado en 8 h: 10.000 kg (<= 10 m) y 6.000 kg (> 10 m).",
+                "url": "https://www.insst.es/documentacion/material-normativo/guia-tecnica-para-la-evaluacion-y-prevencion-de-los-riesgos-relativos-a-la-manipulacion-manual-de-cargas",
+            },
+            {
+                "id": "OEM-JUNGHEINRICH-ERE",
+                "organismo": "Jungheinrich España",
+                "titulo": "Transpaletas eléctricas ERE 120 / 125 / 225 / 230",
+                "anio": None,
+                "estado": "catalogo_oem_europeo",
+                "alcance": "Configuraciones comerciales con velocidades punta de 6 / 9 / 12,5 / 14 km/h (dato de producto, no consigna en curva).",
+                "url": "https://www.jungheinrich.es/productos/carretillas-nuevas/transpaletas/transpaletas-electricas/ere-120-125-225-230-482544",
+            },
+            {
+                "id": "REF-FREE-LOGISTICS",
+                "organismo": "Free Logistics",
+                "titulo": "Tiempos estándares de operaciones en Logística",
+                "anio": None,
+                "estado": "referencia_orientativa_no_oficial",
+                "alcance": "Valores orientativos: carretilla frontal en suelo 15 s toma / 13,8 s depósito; transpaleta 18 s; marcha sin carga 83 m/min (1,38 m/s).",
+                "url": "https://www.free-logistics.com/index.php/es/Fichas-Tecnicas/Generalidades/Tiempos-estandares-de-operaciones-en-Logistica.html",
+            },
+        ],
         "limites_abiertos": [
-            "Velocidades de traslado (1,0–2,0 m/s) y tiempos de recogida/entrega (15/15/10/10 s) son hipótesis paramétricas de estudio pendientes de oferta de equipo de manutención.",
-            "El acopio interno de máquinas 8×8 m hasta cada zona ESP-* (y su flota/personal) queda pendiente de modelado explícito de sub-rutas en simulación estocástica con averías.",
+            "Las maniobras de cuna vacía (10 s), los tiempos agregados de misión (30/50/20 s) y las velocidades efectivas en giros/cruces dependen del equipo concreto en oferta OEM.",
+            "El acopio interno de máquinas 8×8 m hasta cada zona ESP-* (sub-rutas, carga de conductores y averías) queda para la fase de simulación estocástica.",
         ],
     }
 

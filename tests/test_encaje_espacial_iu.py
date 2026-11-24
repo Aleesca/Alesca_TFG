@@ -379,7 +379,15 @@ def test_solucion_encaje_dedicado_50_resuelve_bloqueo_en_iu():
     assert sol["cunas_circuito_cerrado"]["suelo_determinista_49_centros_sin_retorno_indep_cunas_por_enlace"] == 4
     assert sol["cunas_circuito_cerrado"]["flota_estructural_3_mas_1_por_enlace"] == 8
     assert "20 s" in sol["cunas_circuito_cerrado"]["politica_retorno"]
-    assert "ntp" not in str(sol).lower()
+    assert sol["decisiones_operativas_cerradas"]["pares_minimos_U50"] == 2
+    ref_ids = {r["id"] for r in sol["referencias_operativas_verificadas"]}
+    assert {
+        "INSST-NTP-714",
+        "INSST-GUIA-MMC-2024",
+        "OEM-JUNGHEINRICH-ERE",
+        "REF-FREE-LOGISTICS",
+    } <= ref_ids
+    assert "ntp 1131" not in str(sol).lower()
 
 
 def test_registro_normativo_salidas_y_html_presentes():
