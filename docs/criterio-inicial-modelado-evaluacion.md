@@ -293,14 +293,19 @@ de ocupación por entrada. Con 50, el menor margen pasa a `CUL-CIERRES`
   parques y la ocupación de las esperas.
 - Quedan ya verificados sobre el encaje espacial tanto el modelo determinista
   entre esperas `ESP-*` (`encaje-espacial-iu.json`) como el contraste ampliado
-  sin averías con reparto local sobre el grafo real de pasillos, soportes
-  locales finitos y `26` operarios en común en `49` y `50` centros de `I-50`
-  y `U-50` (`reparto-local-culata.json`, documentado en
-  [distribucion-planta.md](distribucion-planta.md)). Queda pendiente como fase
-  inmediata sobre esta base de referencia la sensibilidad de `+10 s` en `CUL-A`
-  y la comparación con y sin fallo en una máquina de `CUL-A` común a ambos
-  parques, aplicándolo tras el llenado inicial y conservando el mismo inicio y
-  duración en cada par para medir recuperación de ritmo y absorción de atraso.
+  sin averías con reparto local sobre el grafo real de pasillos (con un único
+  puerto frontal fijo por módulo `8×8 m`), soportes locales finitos, retorno
+  cerrado de cunas vacías y `26` operarios en común en `49` y `50` centros de
+  `I-50` y `U-50` (`reparto-local-culata.json`, documentado en
+  [distribucion-planta.md](distribucion-planta.md)): `I-50` es estable en ambos
+  parques con `4` pares locales `(1, 1, 1, 1)` (`6` pares totales), mientras que
+  `U-50` satura `ESP-CUL-C-IN -> CUL-CIERRES` con `1` par local (divergiendo a
+  `36.000` entradas en `U-50_49`) y se estabiliza al dotar `(1, 1, 1, 2)`
+  (`5` pares locales / `7` totales). Queda pendiente como fase inmediata sobre
+  esta base de referencia la sensibilidad de `+10 s` en `CUL-A` y la comparación
+  con y sin fallo en una máquina de `CUL-A` común a ambos parques, aplicándolo
+  tras el llenado inicial y conservando el mismo inicio y duración en cada par
+  para medir recuperación de ritmo y absorción de atraso.
   Usar la variación de ciclo como sensibilidad y declarar la magnitud y
   procedencia de las perturbaciones. En el reloj efectivo, el fallo puntual
   representa estrés adicional a la disponibilidad de 0,85 ya incorporada
@@ -345,8 +350,10 @@ siendo una referencia de diseño.
 
 Si se omite el reparto local, el modelo sirve como referencia agregada; al
 incorporarlo sin averías (`reparto-local-culata.json`) queda ya medida la
-suficiencia de las esperas `ESP-*` y la utilización de los medios locales en
-régimen estable, quedando pendiente sobre esa línea base el contraste frente a
+suficiencia de las esperas `ESP-*`, las diferencias de congestión local entre
+`I-50` (`4` pares locales) y `U-50` (que exige `(1, 1, 1, 2)` = `5` pares locales
+para estabilizar `ESP-CUL-C-IN -> CUL-CIERRES` a largo plazo en `49` y `50`
+centros), quedando pendiente sobre esa línea base el contraste frente a
 perturbaciones (`+10 s` y fallo común en `CUL-A`) para medir el margen real del
 centro adicional frente a demoras. Quedan fuera de esta fase la elección global
 entre I y U, la elección de parcela, la nómina oficial, la selección comercial
@@ -365,8 +372,8 @@ personal conserva diez réplicas). También siguen pendientes los datos y
 parámetros de simulación que esa ventana no fija, las distribuciones concretas,
 la plantilla industrial definitiva y su nómina, la ratificación documental u OEM
 de las hipótesis de estudio del reparto local (soporte local de `2` piezas,
-`15 s/pieza` en parada local y `4` pares medio-conductor locales en `CUL-01`),
-la campaña con perturbaciones y fallo común sobre la línea base sin averías,
-las herramientas para ampliar la simulación, la precisión y las réplicas
+`15 s/pieza` en parada local, `4` pares locales base —o `5` con `(1, 1, 1, 2)` en
+`U-50`— y puerto frontal fijo único por módulo `8×8 m`), la campaña con
+perturbaciones y fallo común sobre la línea base sin averías, las herramientas para ampliar la simulación, la precisión y las réplicas
 necesarias para distinguir diferencias entre alternativas, los umbrales de
 decisión industrial y la función económica.

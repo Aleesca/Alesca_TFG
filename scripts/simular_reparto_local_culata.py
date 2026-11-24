@@ -148,11 +148,11 @@ def _puertos_y_anchos(bloque: dict, veh_aisles: list[dict]) -> list[tuple[str, t
     return puertos
 
 
-def _construir_grafo_virtual_borde(
-    slot_lay: dict, veh_aisles: list[dict], target_ids: list[str]
-) -> tuple[dict, list[dict]]:
-    """Construye el grafo de pasillos con nodos virtuales de borde para cada bloque objetivo."""
-    items = slot_lay["elementos"]
+def _construir_grafo_pasillos(
+    veh_aisles: list[dict],
+    puertos_por_bloque: dict[str, list[tuple[str, tuple[float, float], float]]],
+) -> dict[tuple[float, float], list[tuple[tuple[float, float], float]]]:
+    """Construye el grafo de ejes de pasillos vehiculares con los puertos adyacentes."""
     lines = [
         (
             a["id"],
@@ -198,23 +198,17 @@ def _construir_grafo_virtual_borde(
                     points_per_aisle[id2].add(p2)
                     cross_edges.append((p1, p2, abs(p1[0] - p2[0]) + abs(p1[1] - p2[1])))
 
-    blocks_by_id = {b["id"]: b for b in items if b["id"] in target_ids}
-    graph: dict[object, list[tuple[object, float]]] = {}
+    for puertos in puertos_por_bloque.values():
+        for aid, pt, _ in puertos:
+            points_per_aisle[aid].add(pt)
 
-    def add_edge(u: object, v: object, w: float) -> None:
+    graph: dict[tuple[float, float], list[tuple[tuple[float, float], float]]] = {}
+
+    def add_edge(u: tuple[float, float], v: tuple[float, float], w: float) -> None:
         if u == v:
             return
         graph.setdefault(u, []).append((v, w))
         graph.setdefault(v, []).append((u, w))
-
-    for bid, blk in blocks_by_id.items():
-        vnode = ("B", bid)
-        puertos = _puertos_y_anchos(blk, veh_aisles)
-        if not puertos:
-            raise ValueError(f"Bloque sin pasillo vehicular adyacente: {bid}")
-        for aid, pt, ancho in puertos:
-            points_per_aisle[aid].add(pt)
-            add_edge(vnode, pt, ancho / 2.0)
 
     for aid, (typ, _, _, _), _ in lines:
         pts = sorted(points_per_aisle[aid], key=(lambda p: p[0]) if typ == "H" else (lambda p: p[1]))
@@ -224,13 +218,35 @@ def _construir_grafo_virtual_borde(
     for u, v, w in cross_edges:
         add_edge(u, v, w)
 
-    return graph, blocks_by_id
+    return graph
+
+
+def _dijkstra_pasillos(
+    graph: dict[tuple[float, float], list[tuple[tuple[float, float], float]]],
+    origen: tuple[float, float],
+) -> dict[tuple[float, float], float]:
+    """Calcula la distancia mínima sobre el grafo de ejes desde ``origen``."""
+    dmap: dict[tuple[float, float], float] = {origen: 0.0}
+    pq: list[tuple[float, tuple[float, float]]] = [(0.0, origen)]
+    while pq:
+        cd, u = heapq.heappop(pq)
+        if cd > dmap[u] + 1e-9:
+            continue
+        for v, w in graph.get(u, []):
+            nd = cd + w
+            if nd + 1e-9 < dmap.get(v, 1e12):
+                dmap[v] = nd
+                heapq.heappush(pq, (nd, v))
+    return dmap
 
 
 def extraer_geometria_local(
-    layout_id: str, parque_49: bool = False, encaje: dict | None = None
+    layout_id: str,
+    parque_49: bool = False,
+    encaje: dict | None = None,
+    drop_override: tuple[str, ...] | None = None,
 ) -> dict:
-    """Extrae módulos 8×8 m, orden espacial y distancias eje/borde sobre el grafo de pasillos."""
+    """Extrae módulos 8×8 m, puerto frontal único por módulo y distancias eje/borde."""
     if layout_id not in SUBCONJUNTO_49:
         raise ValueError(f"Implantación no admitida: {layout_id}")
     if encaje is None:
@@ -239,20 +255,26 @@ def extraer_geometria_local(
     sol = encaje["solucion_cul01_dedicado_50"]
     lay = deepcopy(sol["layouts"][layout_id])
     retirados_49 = set(SUBCONJUNTO_49[layout_id])
-    drop = retirados_49 if parque_49 else set()
+    drop = set(drop_override) if drop_override is not None else (retirados_49 if parque_49 else set())
 
-    slot_lay = deepcopy(lay)
-    slot_lay["elementos"] = [
-        e for e in slot_lay["elementos"] if not e["canonical_id"].startswith("CUL-01-")
-    ]
     veh_aisles = [
         a
-        for a in slot_lay["elementos"]
+        for a in lay["elementos"]
         if a["categoria"] == "aisle" and min(a["ancho_m"], a["alto_m"]) >= 4.19
     ]
 
+    puertos_por_bloque: dict[str, list[tuple[str, tuple[float, float], float]]] = {}
+    puerto_fijo: dict[str, tuple[str, tuple[float, float], float]] = {}
+    for elem in lay["elementos"]:
+        if elem["id"] in STAGING_IDS:
+            ps = _puertos_y_anchos(elem, veh_aisles)
+            if not ps:
+                raise ValueError(f"Espera o base sin pasillo vehicular adyacente: {elem['id']}")
+            puertos_por_bloque[elem["id"]] = ps
+            puerto_fijo[elem["id"]] = ps[0]
+
     slots: dict[str, list[str]] = {}
-    slots_meta: dict[str, list[dict]] = {}
+    slots_raw: dict[str, list[tuple]] = {}
     for cid in GRUPOS_CANONICOS:
         meta = []
         for e in lay["elementos"]:
@@ -281,36 +303,69 @@ def extraer_geometria_local(
                         1,
                     )
                     puertos = _puertos_y_anchos(blk, veh_aisles)
+                    if not puertos:
+                        raise ValueError(f"Módulo sin pasillo vehicular adyacente: {sid}")
                     ramales = [p[0] for p in puertos if p[0].startswith("BR-")]
                     primario = ramales[0] if ramales else puertos[0][0]
                     meta.append((primario, blk["x_m"], blk["y_m"], sid, blk, puertos))
+                    puertos_por_bloque[sid] = puertos
         meta.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
         slots[cid] = [x[3] for x in meta]
-        slots_meta[cid] = [
-            {
-                "slot_id": x[3],
-                "x_m": x[1],
-                "y_m": x[2],
-                "pasillo_primario": x[0],
-                "pasillos_adyacentes": [p[0] for p in x[5]],
-            }
-            for x in meta
-        ]
-        slot_lay["elementos"].extend(x[4] for x in meta)
+        slots_raw[cid] = meta
 
-    net = iu.build_aisle_graph_and_distances(slot_lay)
-    d_eje_fn = net["distancia_fn"]
+    graph = _construir_grafo_pasillos(veh_aisles, puertos_por_bloque)
+    esp_dmaps = {eid: _dijkstra_pasillos(graph, puerto_fijo[eid][1]) for eid in STAGING_IDS}
+    esps_por_grupo = {
+        "CUL-01-BRUTO": ("ESP-CUL-B-OUT",),
+        "CUL-01-A": ("ESP-CUL-A-IN", "ESP-CUL-A-OUT"),
+        "CUL-01-CIERRES": ("ESP-CUL-C-IN",),
+    }
+
+    slots_meta: dict[str, list[dict]] = {}
+    for cid in GRUPOS_CANONICOS:
+        esps = esps_por_grupo[cid]
+        lista_meta = []
+        for x in slots_raw[cid]:
+            sid = x[3]
+            ps = x[5]
+            best = min(
+                ps,
+                key=lambda p: (
+                    round(
+                        sum(
+                            esp_dmaps[eid][p[1]]
+                            + p[2] / 2.0
+                            + puerto_fijo[eid][2] / 2.0
+                            for eid in esps
+                        ),
+                        6,
+                    ),
+                    0 if p[0].startswith("BR-") else 1,
+                    p[0],
+                ),
+            )
+            puerto_fijo[sid] = best
+            lista_meta.append(
+                {
+                    "slot_id": sid,
+                    "x_m": x[1],
+                    "y_m": x[2],
+                    "pasillo_primario": x[0],
+                    "puerto_frente_pasillo": best[0],
+                    "puerto_frente_xy": list(best[1]),
+                    "pasillos_adyacentes": [p[0] for p in ps],
+                }
+            )
+        slots_meta[cid] = lista_meta
 
     target_ids = list(STAGING_IDS) + [sid for cid in GRUPOS_CANONICOS for sid in slots[cid]]
-    graph, _ = _construir_grafo_virtual_borde(slot_lay, veh_aisles, target_ids)
-
-    pares_necesarios: set[tuple[str, str]] = set()
     subgrafos = [
         list(STAGING_IDS),
         ["BASE-MAN-CUL", "ESP-CUL-B-OUT"] + slots["CUL-01-BRUTO"],
         ["BASE-MAN-CUL", "ESP-CUL-A-IN", "ESP-CUL-A-OUT"] + slots["CUL-01-A"],
         ["BASE-MAN-CUL", "ESP-CUL-C-IN"] + slots["CUL-01-CIERRES"],
     ]
+    pares_necesarios: set[tuple[str, str]] = set()
     for grupo_nodos in subgrafos:
         for i, u in enumerate(grupo_nodos):
             pares_necesarios.add((u, u))
@@ -318,29 +373,26 @@ def extraer_geometria_local(
                 pares_necesarios.add((u, v))
                 pares_necesarios.add((v, u))
 
+    dmaps_pt: dict[tuple[float, float], dict[tuple[float, float], float]] = {}
     dist_borde: dict[tuple[str, str], float] = {}
     dist_eje: dict[tuple[str, str], float] = {}
     for src in target_ids:
-        vsrc = ("B", src)
-        dmap: dict[object, float] = {vsrc: 0.0}
-        pq: list[tuple[float, object]] = [(0.0, vsrc)]
-        while pq:
-            cd, u = heapq.heappop(pq)
-            if cd > dmap[u] + 1e-9:
-                continue
-            for v, w in graph.get(u, []):
-                if isinstance(v, tuple) and v[0] == "B" and v != vsrc:
-                    if cd + w < dmap.get(v, 1e12):
-                        dmap[v] = cd + w
-                    continue
-                nd = cd + w
-                if nd + 1e-9 < dmap.get(v, 1e12):
-                    dmap[v] = nd
-                    heapq.heappush(pq, (nd, v))
+        aid_s, pt_s, w_s = puerto_fijo[src]
+        dm = dmaps_pt.get(pt_s)
+        if dm is None:
+            dm = _dijkstra_pasillos(graph, pt_s)
+            dmaps_pt[pt_s] = dm
         for dst in target_ids:
-            if (src, dst) in pares_necesarios:
-                dist_borde[(src, dst)] = 0.0 if src == dst else _r2(dmap[("B", dst)])
-                dist_eje[(src, dst)] = 0.0 if src == dst else d_eje_fn(src, dst)
+            if (src, dst) not in pares_necesarios:
+                continue
+            if src == dst:
+                dist_borde[(src, dst)] = 0.0
+                dist_eje[(src, dst)] = 0.0
+            else:
+                _, pt_d, w_d = puerto_fijo[dst]
+                de = dm[pt_d]
+                dist_eje[(src, dst)] = _r2(de)
+                dist_borde[(src, dst)] = _r2(de + w_s / 2.0 + w_d / 2.0)
 
     for (u, v), val in dist_borde.items():
         if abs(val - dist_borde[(v, u)]) > 1e-9:
@@ -380,7 +432,7 @@ def extraer_geometria_local(
             "borde_max_m": _r2(max(bordes)),
         }
 
-    slots_comunes_cul_a = [sid for sid in slots["CUL-01-A"] if sid not in retirados_49]
+    slots_comunes_cul_a = [sid for sid in slots["CUL-01-A"] if sid not in drop]
     return {
         "layout_id": layout_id,
         "parque_49": parque_49,
@@ -637,23 +689,37 @@ class _EnlaceEstado:
     desvio_reparto_base_ventana: int = 0
     retenciones_cero_dest_serie: int = 0
     retenciones_cero_dest_ventana: int = 0
+    retenciones_cero_dest_efectivas_serie: int = 0
+    retenciones_cero_dest_efectivas_ventana: int = 0
+    pico_orig_llenas_fisicas_serie: int = 0
+    pico_orig_llenas_fisicas_ventana: int = 0
     pico_orig_llenas_res: int = 0
     pico_orig_vacias: int = 0
+    pico_orig_vacias_ventana: int = 0
     pico_orig_total: int = 0
+    pico_orig_total_ventana: int = 0
+    pico_dest_llenas_fisicas_serie: int = 0
+    pico_dest_llenas_fisicas_ventana: int = 0
     pico_dest_llenas_res: int = 0
     pico_dest_vacias: int = 0
+    pico_dest_vacias_ventana: int = 0
     pico_dest_total: int = 0
+    pico_dest_total_ventana: int = 0
     pico_base_vacias: int = 0
     min_base_vacias: int = 0
+    area_orig_llenas_fisicas: float = 0.0
     area_orig_llenas: float = 0.0
     area_orig_total: float = 0.0
+    area_dest_llenas_fisicas: float = 0.0
     area_dest_llenas: float = 0.0
     area_dest_total: float = 0.0
     area_base_vacias: float = 0.0
     area_sop_out_pcs: float = 0.0
     area_sop_in_pcs: float = 0.0
     pico_sop_out_total: int = 0
+    pico_sop_out_total_ventana: int = 0
     pico_sop_in_total: int = 0
+    pico_sop_in_total_ventana: int = 0
     espera_formacion_s: list = field(default_factory=list)
     espera_despacho_acopio_s: list = field(default_factory=list)
     espera_viaje_acopio_s: list = field(default_factory=list)
@@ -802,7 +868,7 @@ class _SimuladorRepartoLocal:
         self.wip_area_s = 0.0
         self.wip_min_ventana = inf
         self.wip_max_ventana = 0
-        n_bloques = max(1, (ventana[1] - ventana[0]) // 1000)
+        n_bloques = max(1, (ventana[1] - ventana[0] + 999) // 1000)
         self.salidas_bloques = [0] * n_bloques
         self.cortes_k = list(range(ventana[0], ventana[1] + 1, 1000))
         if self.cortes_k[-1] != ventana[1]:
@@ -879,9 +945,9 @@ class _SimuladorRepartoLocal:
             espera = self.ahora - t_req
             if espera > 1e-12:
                 ev = self._en_ventana(t_req, self.ahora)
-                self.pers_espera_total_ventana_s += ev
-                self.pers_espera_grupo_s[g] += ev
-                if self._en_punto_ventana(self.ahora):
+                if ev > 1e-12:
+                    self.pers_espera_total_ventana_s += ev
+                    self.pers_espera_grupo_s[g] += ev
                     self.pers_demoras_ventana += 1
             self._fijar_estado(m, "OCUPADA", es_prep=bool(m.fase_actual and m.fase_actual[2]))
             dur = m.fase_actual[0]
@@ -1020,16 +1086,14 @@ class _SimuladorRepartoLocal:
             lk = self.enlaces[li]
             esp_out = lk.orig_name
             while True:
-                disp = []
+                piezas_disp: list[tuple[int, float, int]] = []
                 for m in self.cncs[li]:
                     avail = m.out_buf - m.out_res
-                    if avail > 0:
-                        urg = 0 if m.estado == "BLOQUEADA" else 1
-                        disp.append((urg, m.out_unres_ts[0], m.idx, avail))
-                total_avail = sum(x[3] for x in disp)
-                fin_serie = (self.procesadas[li] == self.piezas) and all(
-                    m.estado != "BLOQUEADA" for m in self.cncs[li]
-                )
+                    for k in range(avail):
+                        urg_k = 0 if (k == 0 and m.estado == "BLOQUEADA") else 1
+                        piezas_disp.append((urg_k, m.out_unres_ts[k], m.idx))
+                total_avail = len(piezas_disp)
+                fin_serie = self.procesadas[li] == self.piezas
                 lote_listo = total_avail >= PIEZAS_CUNA or (fin_serie and total_avail > 0)
                 if not lote_listo:
                     lk._flag_dif_acopio = None
@@ -1056,20 +1120,15 @@ class _SimuladorRepartoLocal:
 
                 lk._flag_dif_acopio = None
                 qty_target = min(PIEZAS_CUNA, total_avail)
-                disp.sort()
-                chosen: list[tuple[int, int, list[float]]] = []
+                piezas_disp.sort()
                 all_ts: list[float] = []
-                rem = qty_target
-                for _, _, m_idx, avail in disp:
-                    take = min(rem, avail)
-                    if take > 0:
-                        ts_m = [self.cncs[li][m_idx].out_unres_ts.popleft() for _ in range(take)]
-                        self.cncs[li][m_idx].out_res += take
-                        chosen.append((m_idx, take, ts_m))
-                        all_ts.extend(ts_m)
-                        rem -= take
-                    if rem == 0:
-                        break
+                por_maq_ts: dict[int, list[float]] = {}
+                for _, _, m_idx in piezas_disp[:qty_target]:
+                    ts_p = self.cncs[li][m_idx].out_unres_ts.popleft()
+                    self.cncs[li][m_idx].out_res += 1
+                    all_ts.append(ts_p)
+                    por_maq_ts.setdefault(m_idx, []).append(ts_p)
+                chosen = [(m_idx, len(ts_m), ts_m) for m_idx, ts_m in por_maq_ts.items()]
 
                 lk.acopio_libres -= 1
                 lk.res_orig_full += 1
@@ -1147,13 +1206,18 @@ class _SimuladorRepartoLocal:
             del lk.dest_cunas[idx]
             lk.dest_vacias += 1
 
-    def _depositar_vacia_inter(self, lk: _EnlaceEstado) -> None:
-        """Deposita la cuna vacía retornada en ESP-OUT o en BASE-MAN-CUL si ESP-OUT está lleno."""
+    def _depositar_vacia_base(self, lk: _EnlaceEstado) -> None:
+        """Completa el depósito en BASE-MAN-CUL de una cuna vacía al llegar allí."""
         lk.viaje_vacia -= 1
+        lk.base_vacias += 1
+
+    def _depositar_vacia_inter(self, lk: _EnlaceEstado, t_ret_o: float = 0.0) -> None:
+        """Deposita la cuna vacía en ESP-OUT o programa su llegada real a BASE-MAN-CUL."""
         if len(lk.orig_cunas) + lk.res_orig_full + lk.orig_vacias < self.cap_extremo:
+            lk.viaje_vacia -= 1
             lk.orig_vacias += 1
         else:
-            lk.base_vacias += 1
+            self._prog(self.ahora + t_ret_o, self._depositar_vacia_base, lk)
 
     def _recoger_full_inter(
         self, li: int, cantidad: int, lleva_reserva: bool, en_win_disp: bool
@@ -1168,7 +1232,7 @@ class _SimuladorRepartoLocal:
         lk.viaje_cargada += 1
         lk.viaje_piezas = cantidad
         if lleva_reserva:
-            self._depositar_vacia_inter(lk)
+            self._depositar_vacia_inter(lk, self.tiempos_vacia[li][3])
 
     def _entregar_full_inter(self, li: int, cantidad: int, t_ini: float) -> None:
         """Entrega la cuna llena en ESP-IN y acopla el retorno de vacía si hay disponible."""
@@ -1186,7 +1250,7 @@ class _SimuladorRepartoLocal:
             if self._en_punto_ventana(self.ahora):
                 lk.viajes_vacia_acoplado_ventana += 1
             t_dep = t_pick_v + t_haul_v + t_drop_v
-            self._prog(self.ahora + t_dep, self._depositar_vacia_inter, lk)
+            self._prog(self.ahora + t_dep, self._depositar_vacia_inter, lk, t_ret_o)
             self._prog(self.ahora + t_dep + t_ret_o, self._fin_servicio_inter, li, t_ini)
         else:
             self._prog(self.ahora + t_ret_d, self._fin_servicio_inter, li, t_ini)
@@ -1201,7 +1265,7 @@ class _SimuladorRepartoLocal:
         lk.viaje_vacia += 1
         _, t_haul_v, t_drop_v, t_ret_o, _ = self.tiempos_vacia[li]
         t_dep = t_haul_v + t_drop_v
-        self._prog(self.ahora + t_dep, self._depositar_vacia_inter, lk)
+        self._prog(self.ahora + t_dep, self._depositar_vacia_inter, lk, t_ret_o)
         self._prog(self.ahora + t_dep + t_ret_o, self._fin_servicio_inter, li, t_ini)
 
     def _fin_servicio_inter(self, li: int, t_ini: float) -> None:
@@ -1213,7 +1277,7 @@ class _SimuladorRepartoLocal:
             lk.inter_dur_ventana.append(self.ahora - t_ini)
 
     def _despachar_inter(self) -> None:
-        """Despacha los pares dedicados entre esperas (misma política que simular_cunas_cerradas)."""
+        """Despacha los pares dedicados entre esperas con retorno estricto y rescate de bloqueo."""
         for li in range(2):
             lk = self.enlaces[li]
             if lk.inter_ocupado:
@@ -1226,7 +1290,8 @@ class _SimuladorRepartoLocal:
                     lk._flag_dif_inter = None
                 continue
 
-            if len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero < PLAZAS_EXTREMO and lk.orig_cunas:
+            dest_ll = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
+            if dest_ll < PLAZAS_EXTREMO and lk.orig_cunas:
                 lk._flag_dif_inter = None
                 cantidad, t_drop = lk.orig_cunas[0]
                 lk.inter_ocupado = True
@@ -1264,15 +1329,22 @@ class _SimuladorRepartoLocal:
                 )
                 continue
 
-            if lk.orig_cunas and len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero >= PLAZAS_EXTREMO:
+            if lk.orig_cunas and dest_ll >= PLAZAS_EXTREMO:
                 if self._en_punto_ventana(self.ahora) and lk._flag_dif_inter != "esp_lleno":
                     lk._flag_dif_inter = "esp_lleno"
                     lk.dif_inter_esp_lleno += 1
             elif not lk.orig_cunas:
                 lk._flag_dif_inter = None
 
-            necesita_retorno = lk.orig_vacias == 0 or any(
-                pcs == 0 for pcs, _ in lk.dest_cunas
+            hay_cero = any(pcs == 0 for pcs, _ in lk.dest_cunas)
+            vaciado_final = (
+                self.procesadas[li] == self.piezas
+                and not lk.orig_cunas
+                and lk.en_acopio_cunas == 0
+                and lk.viaje_cargada == 0
+            )
+            necesita_retorno = (lk.orig_vacias == 0) or (
+                hay_cero and (dest_ll >= PLAZAS_EXTREMO or vaciado_final)
             )
             if lk.dest_vacias > 0 and necesita_retorno:
                 lk._flag_dif_inter = None
@@ -1368,8 +1440,14 @@ class _SimuladorRepartoLocal:
             lk.dest_vacias += 1
         else:
             lk.res_dest_cero -= 1
+            ceros_antes = sum(1 for pcs, _ in lk.dest_cunas if pcs == 0)
             lk.dest_cunas.append([0, self.ahora])
             self._promover_vacias_dest(lk)
+            ceros_despues = sum(1 for pcs, _ in lk.dest_cunas if pcs == 0)
+            if ceros_despues > ceros_antes:
+                lk.retenciones_cero_dest_efectivas_serie += 1
+                if self._en_punto_ventana(self.ahora):
+                    lk.retenciones_cero_dest_efectivas_ventana += 1
         lk.reparto_libres += 1
         lk.reparto_busy_s += self._en_ventana(t_ini, self.ahora)
         if self._en_punto_ventana(t_ini):
@@ -1490,17 +1568,53 @@ class _SimuladorRepartoLocal:
                     en_win_disp,
                 )
 
-    def _actualizar_picos_y_comprobar(self) -> None:
-        """Actualiza picos de ocupación y verifica invariantes físicos cuando ``comprobar``."""
-        for li, lk in enumerate(self.enlaces):
-            orig_ll_res = len(lk.orig_cunas) + lk.res_orig_full
+    def _registrar_picos_ventana(self) -> None:
+        """Actualiza los picos observados dentro de la ventana de medida."""
+        ocup = self.pers_total - self.pers_libres
+        self.pers_pico_ventana = max(self.pers_pico_ventana, ocup)
+        self.cola_entrada_pico_ventana = max(self.cola_entrada_pico_ventana, self.cola_entrada)
+        for lk in self.enlaces:
+            orig_ll_fis = len(lk.orig_cunas)
+            orig_ll_res = orig_ll_fis + lk.res_orig_full
             orig_tot = orig_ll_res + lk.orig_vacias
+            dest_ll_fis = sum(1 for pcs, _ in lk.dest_cunas if pcs != 0)
             dest_ll_res = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
             dest_vac_res = lk.dest_vacias + lk.res_dest_vacia
             dest_tot = dest_ll_res + dest_vac_res
+            lk.pico_orig_llenas_fisicas_ventana = max(
+                lk.pico_orig_llenas_fisicas_ventana, orig_ll_fis
+            )
+            lk.pico_orig_vacias_ventana = max(lk.pico_orig_vacias_ventana, lk.orig_vacias)
+            lk.pico_orig_total_ventana = max(lk.pico_orig_total_ventana, orig_tot)
+            lk.pico_dest_llenas_fisicas_ventana = max(
+                lk.pico_dest_llenas_fisicas_ventana, dest_ll_fis
+            )
+            lk.pico_dest_vacias_ventana = max(lk.pico_dest_vacias_ventana, dest_vac_res)
+            lk.pico_dest_total_ventana = max(lk.pico_dest_total_ventana, dest_tot)
+            lk.pico_sop_out_total_ventana = max(lk.pico_sop_out_total_ventana, lk.sop_out_total)
+            lk.pico_sop_in_total_ventana = max(lk.pico_sop_in_total_ventana, lk.sop_in_total)
+
+    def _actualizar_picos_y_comprobar(self) -> None:
+        """Actualiza picos de ocupación y verifica invariantes físicos cuando ``comprobar``."""
+        if self._en_punto_ventana(self.ahora):
+            self._registrar_picos_ventana()
+        for li, lk in enumerate(self.enlaces):
+            orig_ll_fis = len(lk.orig_cunas)
+            orig_ll_res = orig_ll_fis + lk.res_orig_full
+            orig_tot = orig_ll_res + lk.orig_vacias
+            dest_ll_fis = sum(1 for pcs, _ in lk.dest_cunas if pcs != 0)
+            dest_ll_res = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
+            dest_vac_res = lk.dest_vacias + lk.res_dest_vacia
+            dest_tot = dest_ll_res + dest_vac_res
+            lk.pico_orig_llenas_fisicas_serie = max(
+                lk.pico_orig_llenas_fisicas_serie, orig_ll_fis
+            )
             lk.pico_orig_llenas_res = max(lk.pico_orig_llenas_res, orig_ll_res)
             lk.pico_orig_vacias = max(lk.pico_orig_vacias, lk.orig_vacias)
             lk.pico_orig_total = max(lk.pico_orig_total, orig_tot)
+            lk.pico_dest_llenas_fisicas_serie = max(
+                lk.pico_dest_llenas_fisicas_serie, dest_ll_fis
+            )
             lk.pico_dest_llenas_res = max(lk.pico_dest_llenas_res, dest_ll_res)
             lk.pico_dest_vacias = max(lk.pico_dest_vacias, dest_vac_res)
             lk.pico_dest_total = max(lk.pico_dest_total, dest_tot)
@@ -1557,11 +1671,7 @@ class _SimuladorRepartoLocal:
             self.wip_cortes[k] = self.admitidas - self.procesadas[2]
             self.cola_cortes[k] = self.cola_entrada
             if k == self.ventana[0]:
-                ocup = self.pers_total - self.pers_libres
-                self.pers_pico_ventana = max(self.pers_pico_ventana, ocup)
-                self.cola_entrada_pico_ventana = max(
-                    self.cola_entrada_pico_ventana, self.cola_entrada
-                )
+                self._registrar_picos_ventana()
             self.idx_corte += 1
 
         dt = self._en_ventana(self.ahora, t_next)
@@ -1585,11 +1695,15 @@ class _SimuladorRepartoLocal:
             acc[_ST_BLOQ] += c[_ST_BLOQ] * dt
 
         for lk in self.enlaces:
-            orig_ll = len(lk.orig_cunas) + lk.res_orig_full
+            orig_ll_fis = len(lk.orig_cunas)
+            orig_ll = orig_ll_fis + lk.res_orig_full
+            dest_ll_fis = sum(1 for pcs, _ in lk.dest_cunas if pcs != 0)
             dest_ll = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
             dest_tot = dest_ll + lk.dest_vacias + lk.res_dest_vacia
+            lk.area_orig_llenas_fisicas += orig_ll_fis * dt
             lk.area_orig_llenas += orig_ll * dt
             lk.area_orig_total += (orig_ll + lk.orig_vacias) * dt
+            lk.area_dest_llenas_fisicas += dest_ll_fis * dt
             lk.area_dest_llenas += dest_ll * dt
             lk.area_dest_total += dest_tot * dt
             lk.area_base_vacias += lk.base_vacias * dt
@@ -1709,9 +1823,14 @@ class _SimuladorRepartoLocal:
                 "capacidad_llenas_plazas": PLAZAS_EXTREMO,
                 "capacidad_vacias_intercambio": PLAZAS_VACIAS_EXTREMO,
                 "capacidad_total_cunas": self.cap_extremo,
+                "pico_llenas_fisicas_ventana": lk.pico_orig_llenas_fisicas_ventana,
+                "pico_llenas_fisicas_serie": lk.pico_orig_llenas_fisicas_serie,
                 "pico_llenas_o_reservadas": lk.pico_orig_llenas_res,
-                "pico_vacias": lk.pico_orig_vacias,
+                "pico_vacias_ventana": lk.pico_orig_vacias_ventana,
+                "pico_vacias_serie": lk.pico_orig_vacias,
+                "pico_total_ventana": lk.pico_orig_total_ventana,
                 "pico_total": lk.pico_orig_total,
+                "media_llenas_fisicas_ventana": _r3(lk.area_orig_llenas_fisicas / dur_win),
                 "media_llenas_ventana": _r3(lk.area_orig_llenas / dur_win),
                 "media_total_ventana": _r3(lk.area_orig_total / dur_win),
             }
@@ -1719,22 +1838,29 @@ class _SimuladorRepartoLocal:
                 "capacidad_llenas_plazas": PLAZAS_EXTREMO,
                 "capacidad_vacias_intercambio": PLAZAS_VACIAS_EXTREMO,
                 "capacidad_total_cunas": self.cap_extremo,
+                "pico_llenas_fisicas_ventana": lk.pico_dest_llenas_fisicas_ventana,
+                "pico_llenas_fisicas_serie": lk.pico_dest_llenas_fisicas_serie,
                 "pico_llenas_o_reservadas": lk.pico_dest_llenas_res,
-                "pico_vacias": lk.pico_dest_vacias,
+                "pico_vacias_ventana": lk.pico_dest_vacias_ventana,
+                "pico_vacias_serie": lk.pico_dest_vacias,
+                "pico_total_ventana": lk.pico_dest_total_ventana,
                 "pico_total": lk.pico_dest_total,
+                "media_llenas_fisicas_ventana": _r3(lk.area_dest_llenas_fisicas / dur_win),
                 "media_llenas_ventana": _r3(lk.area_dest_llenas / dur_win),
                 "media_total_ventana": _r3(lk.area_dest_total / dur_win),
             }
             soportes_out[etiquetas_sop_out[li]] = {
                 "capacidad_por_cnc": self.cap_local,
                 "pico_por_cnc": max(m.pico_out for m in self.cncs[li]),
-                "pico_piezas_total_ventana": lk.pico_sop_out_total,
+                "pico_piezas_total_ventana": lk.pico_sop_out_total_ventana,
+                "pico_piezas_total_serie": lk.pico_sop_out_total,
                 "media_piezas_total_ventana": _r3(lk.area_sop_out_pcs / dur_win),
             }
             soportes_out[etiquetas_sop_in[li]] = {
                 "capacidad_por_cnc": self.cap_local,
                 "pico_por_cnc": max(m.pico_in for m in self.cncs[li + 1]),
-                "pico_piezas_total_ventana": lk.pico_sop_in_total,
+                "pico_piezas_total_ventana": lk.pico_sop_in_total_ventana,
+                "pico_piezas_total_serie": lk.pico_sop_in_total,
                 "media_piezas_total_ventana": _r3(lk.area_sop_in_pcs / dur_win),
             }
             demoras_out[ltag] = {
@@ -1879,8 +2005,10 @@ class _SimuladorRepartoLocal:
                 "acopio_desde_base_ventana": lk.acopio_desde_base_ventana,
                 "desvio_reparto_a_base_serie": lk.desvio_reparto_base_serie,
                 "desvio_reparto_a_base_ventana": lk.desvio_reparto_base_ventana,
-                "retenciones_0_piezas_dest_serie": lk.retenciones_cero_dest_serie,
-                "retenciones_0_piezas_dest_ventana": lk.retenciones_cero_dest_ventana,
+                "retenciones_0_piezas_dest_reservas_serie": lk.retenciones_cero_dest_serie,
+                "retenciones_0_piezas_dest_reservas_ventana": lk.retenciones_cero_dest_ventana,
+                "retenciones_0_piezas_dest_efectivas_serie": lk.retenciones_cero_dest_efectivas_serie,
+                "retenciones_0_piezas_dest_efectivas_ventana": lk.retenciones_cero_dest_efectivas_ventana,
             }
             cunas_final[ltag] = {
                 "orig_vacias": lk.orig_vacias,
@@ -2006,14 +2134,14 @@ def _especificacion_parametros() -> dict:
     return {
         "datos_y_referencias_vigentes": {
             "ciclos_y_reglajes_cul01": {
-                "clase": "dato_registrado",
+                "clase": "dato_registrado_y_hipotesis_diseno_heredada",
                 "fuente": f"{RUTA_CULATA_PATH}#/operaciones/1..6 + {RECUENTO_PATH}#/preparaciones_culata_hipotesis",
-                "detalle": "CUL-BRUTO 410,708 s + prep 900 s/20; CUL-A 1090,726 s + prep 900 s/20; CUL-CIERRES 1033,440 s + prep 1200 s/20; contador de lote por grupo de amarre.",
+                "detalle": "Mecanizado (dato_registrado) y tramos/reglajes (hipotesis_diseno): CUL-BRUTO 410,708 s + prep 900 s/20; CUL-A 1090,726 s + prep 900 s/20; CUL-CIERRES 1033,440 s + prep 1200 s/20; contador de lote por grupo de amarre heredado de simulacion_determinista.py.",
             },
             "fases_atencion_directa": {
-                "clase": "dato_registrado",
+                "clase": "hipotesis_diseno_y_catalogo_vigente",
                 "fuente": f"{FASES_PATH}#/operaciones/1..6",
-                "detalle": "Carga y amarre 45 s, controles reservados íntegros por operación y desamarre/descarga 45 s al final del amarre; tramos automáticos liberan operario.",
+                "detalle": "Carga y amarre 45 s, controles reservados íntegros por operación (90 s en CUL-BRUTO, 270 s en CUL-A, 360 s en CUL-CIERRES) y desamarre/descarga 45 s al final del amarre; tramos automáticos liberan operario.",
             },
             "dotacion_comun_cul01": {
                 "clase": "referencia_verificada",
@@ -2023,7 +2151,7 @@ def _especificacion_parametros() -> dict:
             "geometria_enlaces_esp_y_base": {
                 "clase": "referencia_verificada",
                 "fuente": f"{ENCAJE_PATH}#/solucion_cul01_dedicado_50",
-                "detalle": "I-50 y U-50 con los mismos pasillos, 4 esperas ESP-CUL-* de 3+1 plazas (4 cunas máx.), BASE-MAN-CUL, 8 cunas/enlace (16 totales) de 4 piezas y 2 pares dedicados inter-esperas a 1,5 m/s.",
+                "detalle": "I-50 y U-50 con los mismos pasillos, 4 esperas ESP-CUL-* de 3+1 plazas (4 cunas máx.), BASE-MAN-CUL, 8 cunas/enlace (16 totales) de 4 piezas y 2 pares dedicados inter-esperas a 1,5 m/s. Poda de 49 en CUL-A: CUL-A-D2_0_0 en I-50 y extremo este CUL-A-S_6_0 en U-50 (con sensibilidad de extremo oeste CUL-A-S_0_0).",
             },
             "criterio_soporte_local_8x8": {
                 "clase": "referencia_verificada",
@@ -2047,7 +2175,7 @@ def _especificacion_parametros() -> dict:
                 "clase": "hipotesis_de_estudio",
                 "valor": list(MEDIOS_LOCALES_BASE),
                 "unidad": "pares_medio_conductor_por_interfaz",
-                "justificacion": "4 pares dedicados locales (1 por interfaz: B->ESP-B-OUT, ESP-A-IN->A, A->ESP-A-OUT, ESP-C-IN->C), que junto a los 2 pares inter-esperas suman 6 pares en CUL-01. Sensibilidad (1, 2, 2, 1) en CUL-A incluida.",
+                "justificacion": "4 pares dedicados locales (1 por interfaz: B->ESP-B-OUT, ESP-A-IN->A, A->ESP-A-OUT, ESP-C-IN->C), que junto a los 2 pares inter-esperas suman 6 pares en CUL-01. Sensibilidades (1, 2, 2, 1) en CUL-A y (1, 1, 1, 2) en CUL-CIERRES incluidas.",
             },
             "tiempo_transferencia_pieza_local": {
                 "clase": "hipotesis_de_estudio",
@@ -2057,17 +2185,17 @@ def _especificacion_parametros() -> dict:
             },
             "metrica_distancia_e_itinerario": {
                 "clase": "hipotesis_de_estudio",
-                "valor": "grafo_virtual_borde_y_tsp_exacto",
-                "justificacion": "Nodos virtuales de borde conectados con peso ancho_pasillo/2 a cada puerto adyacente y orden espacial por pasillo; recorrido multiparada exacto (TSP <= 4 paradas) minimizando distancia borde-a-borde y conservando el orden de prioridad del despacho en empates exactos.",
+                "valor": "puerto_fijo_por_modulo_y_tsp_exacto",
+                "justificacion": "Cada módulo 8×8 m y cada espera opera a través de un único puerto frontal fijo sobre su pasillo vehicular óptimo hacia su espera de servicio (peso semiancho_pasillo hasta el borde), evitando cruzar módulos de esquina entre caras; recorrido multiparada exacto (TSP <= 4 paradas) minimizando distancia borde-a-borde y conservando el orden de prioridad del despacho en empates exactos.",
             },
         },
         "reglas_operativas": {
             "entrada_cul_bruto": "Asignación a la CNC libre con mayor tiempo ocioso (desempate por índice espacial).",
-            "inicio_cnc_aguas_abajo": "Al quedar libre con in_buf > 0, la CNC toma 1 pieza de su soporte de entrada (liberando esa plaza inmediatamente) y solicita operario FCFS para las fases manuales y reglajes del catálogo.",
+            "inicio_cnc_aguas_abajo": "Al quedar libre con in_buf > 0, la CNC toma 1 pieza de su soporte de entrada (liberando esa plaza inmediatamente para admitir la pieza en la máquina antes de reglaje o espera de operario) y solicita operario FCFS.",
             "liberacion_maquina": "Al finalizar desamarre_y_descarga, CUL-CIERRES descarga libre; CUL-BRUTO y CUL-A transfieren al soporte de salida si out_buf < cap_soporte_local, o quedan BLOQUEADA reteniendo máquina hasta que el recolector retire una pieza.",
-            "acopio_local": "Despacho con >= 4 piezas no reservadas (o remanente al vaciado), hueco en ESP-OUT (< 3) y cuna vacía en ESP-OUT o en BASE-MAN-CUL. Prioridad: CNC BLOQUEADA primero, luego pieza más antigua FIFO.",
-            "enlace_entre_esperas": "Misma política cerrada 3+1 de simular_cunas_cerradas con retorno acoplado de vacía, reposición desde base y retorno independiente si orig_vacias == 0 o cuna 0-piezas retenida en ESP-IN.",
-            "reparto_local": "Despacho con cuna llena en ESP-IN y >= qty huecos en soportes de entrada. Prioridad: CNC LIBRE vacía primero, luego menor ocupación y menor fin estimado, 1 pieza por máquina antes de segunda pasada. La cuna ocupa plaza en ESP-IN durante los 15 s de toma; al volver vacía, reserva y deposita en 10 s si ESP-IN < 4 o desvía directo a BASE-MAN-CUL.",
+            "acopio_local": "Despacho con >= 4 piezas no reservadas (o remanente al vaciado incluso con CNC BLOQUEADA), hueco en ESP-OUT (< 3) y cuna vacía en ESP-OUT o en BASE-MAN-CUL. Prioridad pieza a pieza: CNC BLOQUEADA en cabecera primero y FIFO global estricto por instante de disponibilidad; espera_despacho_s mide desde t_4 = max(ts lote) hasta el despacho.",
+            "enlace_entre_esperas": "Misma política cerrada 3+1 de simular_cunas_cerradas (retorno independiente solo si orig_vacias == 0, más rescate de emergencia si una cuna de 0 piezas retenida bloquea ESP-IN lleno a 3 o al vaciado final); cuando ESP-OUT está lleno, la cuna vacía pasa a BASE-MAN-CUL tras recorrer el retorno hasta base (+t_ret_o).",
+            "reparto_local": "Despacho con cuna llena en ESP-IN y >= qty huecos en soportes de entrada. Prioridad: CNC LIBRE vacía primero, luego menor ocupación y menor fin estimado al arranque, 1 pieza por máquina antes de segunda pasada. La cuna ocupa plaza en ESP-IN durante los 15 s de toma; al volver vacía, reserva y deposita en 10 s si ESP-IN < 4 o desvía directo a BASE-MAN-CUL.",
         },
     }
 
@@ -2083,6 +2211,9 @@ def calcular() -> dict:
         for lid in ("I-50", "U-50")
         for p49 in (False, True)
     }
+    geom_u50_49_oeste = extraer_geometria_local(
+        "U-50", parque_49=True, encaje=encaje, drop_override=("CUL-A-S_0_0",)
+    )
 
     referencia_esperas = recuperar_referencia_entre_esperas(encaje)
 
@@ -2090,6 +2221,7 @@ def calcular() -> dict:
     sens_op_ilimitado = {}
     sens_soporte_1 = {}
     sens_medios_cul_a_2 = {}
+    sens_medios_cul_c_2 = {}
     estabilidad_36000 = {}
 
     orden_casos = (
@@ -2117,6 +2249,13 @@ def calcular() -> dict:
             n_medios_local=(1, 2, 2, 1),
             comprobar=False,
         )
+        sens_medios_cul_c_2[clave] = simular_reparto_local(
+            geom,
+            referencia,
+            fases_cul01,
+            n_medios_local=(1, 1, 1, 2),
+            comprobar=False,
+        )
         estabilidad_36000[clave] = simular_reparto_local(
             geom,
             referencia,
@@ -2125,6 +2264,24 @@ def calcular() -> dict:
             ventana=(2_000, 34_000),
             comprobar=False,
         )
+
+    sens_poda_oeste = {
+        "U-50_49_oeste": simular_reparto_local(
+            geom_u50_49_oeste, referencia, fases_cul01, comprobar=False
+        )
+    }
+    estabilidad_36000_u50_c2 = {
+        clave: simular_reparto_local(
+            geometrias[("U-50", p49)],
+            referencia,
+            fases_cul01,
+            piezas=36_000,
+            ventana=(2_000, 34_000),
+            n_medios_local=(1, 1, 1, 2),
+            comprobar=False,
+        )
+        for clave, p49 in (("U-50_50", False), ("U-50_49", True))
+    }
 
     geometria_resumen = {
         f"{lid}_{50 if not p49 else 49}": {
@@ -2136,6 +2293,14 @@ def calcular() -> dict:
             "resumen_distancias_locales_m": geom["resumen_distancias_locales_m"],
         }
         for (lid, p49), geom in geometrias.items()
+    }
+    geometria_resumen["U-50_49_oeste"] = {
+        "layout_id": geom_u50_49_oeste["layout_id"],
+        "parque": geom_u50_49_oeste["parque_total"],
+        "centros": list(geom_u50_49_oeste["centros"]),
+        "slots_retirados_49": geom_u50_49_oeste["slots_retirados_49"],
+        "slots_comunes_cul_a": geom_u50_49_oeste["slots_comunes_cul_a"],
+        "resumen_distancias_locales_m": geom_u50_49_oeste["resumen_distancias_locales_m"],
     }
 
     return {
@@ -2161,12 +2326,16 @@ def calcular() -> dict:
             "personal_ilimitado": sens_op_ilimitado,
             "soporte_local_1_pieza": sens_soporte_1,
             "dotacion_local_cul_a_2_pares": sens_medios_cul_a_2,
+            "dotacion_local_cul_cierres_2_pares": sens_medios_cul_c_2,
+            "poda_u50_49_extremo_oeste": sens_poda_oeste,
             "estabilidad_36000_entradas": estabilidad_36000,
+            "estabilidad_36000_u50_cul_cierres_2_pares": estabilidad_36000_u50_c2,
         },
         "limites_abiertos": [
             "No incluye averías ni medición de retorno de ritmo / absorción de atraso tras fallo (corrida de referencia previa a esa fase).",
-            "No ejecuta la sensibilidad de +10 s/entrada en CUL-A con reparto local.",
-            "La capacidad de soporte local (2 piezas), 15 s/pieza en parada de reparto/acopio y 4 pares locales dedicados son hipótesis de estudio sujetas a detalle de útil y oferta OEM.",
+            "No ejecuta la sensibilidad de +10 s/entrada en CUL-A con reparto local ni el caso de 1 par compartido inter-esperas en I-50.",
+            "El reglaje sigue el contador por grupo de simulacion_determinista.py (un contador por máquina supondría ~10 reglajes más en CUL-A con 20 centros, ~1,0 s/entrada adicional).",
+            "La capacidad de soporte local (2 piezas), 15 s/pieza en parada de reparto/acopio, 4 pares locales dedicados y el acceso frontal único por módulo 8×8 m son hipótesis de estudio sujetas a detalle de útil y oferta OEM.",
             "No sustituye el programa publicado de 48 centros ni la nómina oficial en null de dimensionado-plantilla.md; no edita TFG_Memoria/*.tex.",
         ],
         "fuentes_sha256": {ruta: ad.digest(ROOT / ruta) for ruta in FUENTES_SHA256},
