@@ -1,0 +1,9 @@
+# Intenciones para comprobar el reparto local de culata
+
+Quiero definir el reparto de culatas entre los centros de `CUL-01` y sus esperas `ESP-*`, y comprobar en el mismo encargo si los parques de 49 y 50 centros sostienen el ritmo previsto con ese reparto y sin averías. [Alcance de la simulación](../docs/criterio-inicial-modelado-evaluacion.md#alcance-de-la-próxima-simulación)
+
+1. **Reparto local.** Quiero dejar definidos los recorridos sobre la geometría existente, cómo se reúnen las piezas de distintos centros, qué capacidad tienen los soportes y las esperas, qué medios atienden el traslado y cuándo se libera cada máquina o plaza. Quiero que las maniobras, la dotación y las reglas de recogida y entrega queden justificadas como datos o hipótesis de estudio.
+2. **Cuatro casos comparables.** Quiero comparar 49 y 50 centros en `I-50` y `U-50`, con 50 como referencia, el subconjunto de 49 ya definido y el mismo perfil de atención y política de manutención. Quiero recuperar el resultado publicado entre esperas como referencia y medir después los cuatro casos con reparto local. [Encajes y condiciones de referencia](../docs/distribucion-planta.md#resolución-del-encaje-dedicado-de-50-centros-i-50-y-u-50)
+3. **Resultado del ensayo.** Quiero saber si cada caso alcanza 7.000 salidas de `CUL-CIERRES` sin acumulación de piezas, incluida la cola de entrada, en la ventana `[1.000, 8.000)` de la serie de 9.000 entradas. Quiero explicar cualquier déficit, bloqueo, falta de alimentación o demora por atención o manutención, conocer la ocupación de esperas y medios y los retornos de cunas vacías, y comprobar los límites de plazas y el balance de piezas y cunas al vaciado.
+
+Quiero disponer de esas corridas como referencia para medir después cuánto tarda cada parque en recuperar el ritmo y absorber el atraso tras una avería comparable. La sensibilidad de `+10 s` en `CUL-A` queda para un contraste aparte.
