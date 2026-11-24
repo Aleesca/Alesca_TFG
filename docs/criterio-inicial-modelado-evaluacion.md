@@ -3,7 +3,9 @@
 El usuario confirma este criterio como orientación del diseño de la planta.
 La [definición del emplazamiento](definicion-emplazamiento.md) recoge el estado de
 la comparación. Los [ensayos de simulación](#simulación-averías-y-buffers)
-delimitan qué puede evaluarse con el modelo disponible.
+delimitan qué puede evaluarse con el modelo disponible. El
+[alcance de la próxima simulación](#alcance-de-la-próxima-simulación)
+fija la pregunta y los contrastes de la siguiente fase.
 
 ## Alcance del estudio
 
@@ -221,7 +223,7 @@ Las alternativas se filtrarán primero por cumplimiento de demanda, continuidad,
 atención de mantenimiento y viabilidad física. Entre las alternativas que
 cumplan se harán explícitos los compromisos entre coste, superficie, trabajo en
 curso y robustez antes de elegir una configuración. Los umbrales y la regla de
-decisión definitiva siguen pendientes.
+decisión industrial siguen pendientes.
 
 La comparación dinámica usa la ventana ya publicada de 540 entradas por
 familia, con planta vacía, vaciado, la semilla 20261116, las rutas y el parque
@@ -243,6 +245,107 @@ unidades, ausencia de fallos, buffers nulo y amplio, fallo crítico y capacidad
 insuficiente. Las series temporales y trazas de ocupación, estados, producción y
 recuperación apoyarán esa verificación; una animación espacial será opcional.
 
+## Alcance de la próxima simulación
+
+**Pregunta verificable.** ¿En qué condiciones sostiene `CUL-01` el ritmo de
+63,300 piezas por hora efectiva con 49 centros (`9+20+20`) o con 50
+(`9+21+20`), y cuánto cambian el déficit y el tiempo de recuperación al
+añadir un centro en `CUL-A` ante demoras y averías? El
+[contraste determinista publicado](distribucion-planta.md#capacidad-de-cul-01-con-49-y-50-centros)
+ya muestra que ambos parques alcanzan el ritmo con las condiciones nominales
+de cunas cerradas. El margen estático de `CUL-A` sube de 1,712 a 58,584 s
+de ocupación por entrada. Con 50, el menor margen pasa a `CUL-CIERRES`
+(43,998 s por entrada).
+
+### Casos y recursos
+
+- Cruzar ambos parques con los encajes
+  [`I-50` y `U-50`](distribucion-planta.md#resolución-del-encaje-dedicado-de-50-centros-i-50-y-u-50).
+  Tomar 50 como referencia y usar el subconjunto documentado para 49 sin
+  cambiar los pasillos ni las esperas de cada encaje. En los enlaces entre
+  amarres, mantener las condiciones comunes del barrido publicado: dos pares
+  medio–conductor dedicados, ocho cunas por enlace, 3+1 plazas por extremo
+  y 1,5 m/s. El par compartido de `I-50` se contrasta aparte como
+  política de servicio. Así se puede atribuir a la geometría el efecto
+  medido con la misma dotación.
+- Medir el efecto del centro adicional desde la llegada a `CUL-BRUTO` hasta
+  la salida de `CUL-CIERRES` con descarga libre. El caso de planta conserva
+  la fabricación, el control y la expedición de culatas, tapas y cigüeñales
+  desde recepción hasta `ALM-PT` y la salida de expedición. Usar las tres
+  rutas para comprobar si las precedencias, lotes, capacidades o recursos
+  compartidos afectan a la alimentación o propagan el bloqueo por
+  `WIP-CUL-1`, en particular desde el control final `CUL-04`. Agregar los
+  demás procesos con supuestos trazables y distinguir las salidas de
+  `CUL-CIERRES`, la liberación tras control y la expedición. El transporte
+  del resto de la planta queda fuera de este contraste.
+- Distinguir las máquinas de cada amarre y sus estados de operación, reglaje,
+  espera, bloqueo y parada por el fallo puntual. Representar las fases de
+  atención simultánea con el mismo
+  [perfil candidato de personal directo](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos)
+  en cada par de corridas. Representar los enlaces `ESP-* ↔ ESP-*`
+  y los traslados `módulo ↔ ESP-*`, los soportes locales, las plazas finitas,
+  la base y el retorno de cunas vacías. Usar recorridos del grafo para los
+  módulos presentes en cada parque y medios finitos en el reparto local.
+  Declarar las maniobras, la capacidad de cada soporte local, la dotación
+  y las reglas de despacho, con el mismo criterio en ambos parques.
+  Se pueden agrupar recorridos por bahía cuando se conserven la
+  competencia por medios, los tiempos relevantes, las diferencias entre
+  parques y la ocupación de las esperas.
+- Reproducir el caso determinista de cunas cerradas. Un retraso imputado en
+  `CUL-A` permite explorar la sensibilidad antes de incorporar el reparto
+  local. Añadir el reparto local y la atención finita, y comparar con y sin
+  un fallo en una máquina de `CUL-A` común a ambos parques. Aplicarlo tras
+  el llenado inicial, dejando tiempo para observar la recuperación. Conservar
+  el mismo inicio y duración en cada par.
+  Usar la variación de ciclo como sensibilidad y declarar la magnitud y
+  procedencia de las perturbaciones. En el reloj efectivo, el fallo puntual
+  representa estrés adicional a la disponibilidad de 0,85 ya incorporada
+  en el intervalo de 56,871888 s. Una campaña de fallos
+  recurrentes deberá reconciliar calendario, cadencia y disponibilidad para
+  contabilizar una sola vez las pérdidas. La alimentación de referencia ya
+  se deriva del programa con reserva de calidad.
+
+### Comparación y límites
+
+En el ensayo aislado, alimentar 9.000 piezas y medir en el tramo de
+intervalos `[1.000, 8.000)`. El objetivo determinista es alcanzar 7.000
+salidas de `CUL-CIERRES` con `Δ WIP = 0`, incluida la cola de entrada. En
+las corridas con perturbaciones, medir el caudal por bloques, la evolución
+del inventario y el déficit máximo y al cierre. Registrar saturación de
+esperas, bloqueo, falta de piezas, demoras por personal o manutención y
+retornos de vacías. Ante un fallo, medir por separado la vuelta sostenida al
+ritmo y la absorción del atraso respecto a la corrida comparable sin fallo.
+Usar bloques compatibles con los lotes e indicar si la recuperación sigue
+pendiente al cierre. El vaciado sirve para verificar el balance de piezas
+y cunas.
+
+Comparar 50 frente a 49 mediante diferencias por réplica en caudal, déficit,
+inventario y recuperación. Alinear las entradas aleatorias por pieza,
+operación o recurso según el mecanismo, ya que el orden de eventos puede
+cambiar con el parque. Fijar la precisión sobre las diferencias y dimensionar
+las réplicas con un piloto. Presentar las condiciones ensayadas en las que
+cada parque alcanza el caudal objetivo sin acumulación sostenida, junto con
+la incertidumbre de la comparación. Para reconsiderar la referencia de 50,
+el parque de 49 debe sostener ese objetivo y recuperar el atraso con
+recorridos, atención y perturbaciones justificados. Una decisión industrial
+requiere fijar previamente el déficit tolerable y el plazo de recuperación.
+[Kim y Nelson, comparación con números aleatorios comunes](https://www.informs-sim.org/wsc03papers/013.pdf).
+
+Usar la ventana de 540 entradas por familia para verificar las interfaces.
+Medir la continuidad de las tres rutas en un tramo comparable al ensayo
+de 9.000 entradas exige superar el tope actual de 2.000 entradas
+totales y comprobar la estabilidad al variar la ventana de medida. Las
+conclusiones se limitan al ritmo, al atraso y a la recuperación bajo los
+supuestos ensayados. La demanda de 300.000 buenas al año por familia sigue
+siendo una referencia de diseño.
+
+Si se omite el reparto local, el modelo sirve como referencia agregada.
+Quedan fuera la suficiencia de las esperas `ESP-*`, la saturación de la
+manutención de los módulos y el margen del centro adicional frente a esas
+demoras. Quedan fuera de esta fase la elección global entre I y U, la elección
+de parcela, la nómina oficial, la selección comercial de equipos y la
+validación física.
+
 ## Decisiones todavía pendientes
 
 Siguen pendientes la compatibilidad de cualquier fuente de mercado con el caso
@@ -254,7 +357,7 @@ comunes del contraste estocástico de personal cierran la semiamplitud marginal
 del 5 % en `S2` sobre la ventana de referencia (mientras la campaña base sin
 personal conserva diez réplicas). También siguen pendientes los datos y
 parámetros de simulación que esa ventana no fija, las distribuciones concretas,
-la plantilla industrial definitiva y su nómina, las alternativas exactas de
-capacidad y layout, las herramientas para ampliar la simulación, los umbrales,
-las réplicas necesarias para distinguir diferencias entre alternativas, la
-función económica y la pregunta verificable final.
+la plantilla industrial definitiva y su nómina, las herramientas para ampliar
+la simulación, los parámetros del reparto local y de las perturbaciones, la
+precisión y las réplicas necesarias para distinguir diferencias entre
+alternativas, los umbrales de decisión industrial y la función económica.
