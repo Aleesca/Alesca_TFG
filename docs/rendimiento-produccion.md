@@ -141,6 +141,16 @@ La planificación de recursos y cobertura de entradas usa N con reserva;
 la estimación de calidad se conserva aparte. No se interpreta el cociente
 300.000/N como una nueva tasa observada de rechazo.
 
+Se mantienen η = 0,9906 y las 303.461 entradas por familia, con la reserva
+binomial de 613 incluida, sin volver a dividir por η ni repartir el rechazo
+final por puerta. Los retornos dibujados en las
+[rutas de fabricación](rutas-fabricacion.md#esperas-calidad-y-retornos-comunes)
+(`OP-95` desde `PC-CIG-6`, `OP-120` desde `PC-CIG-7`, `TAP-01` tras el reajuste
+de `PC-TAP-2`, `TAP-02` desde `PC-TAP-3` y `TAP-03` desde `PC-TAP-4`) vuelven
+a ocupar la operación cuando ocurren. Al no constar frecuencias en el registro,
+no se suman a las 303.461 entradas ni añaden una tasa o un bucle de rechazo
+a la simulación.
+
 El nivel de riesgo es una decisión de proyecto. El modelo no cubre cambios
 sistemáticos entre materiales, familias, lotes, herramientas o épocas,
 ni defectos agrupados por averías; requerirían datos propios y otro modelo.

@@ -161,10 +161,11 @@ flowchart TD
     J -. Rechazo .-> X[Segregación y destino autorizado]
 ```
 
-Los controles intermedios que se definan dentro de CUL-01 pueden derivar
-material a retención antes del lavado; el diagrama no impone esperar al final
-para detectar una desviación. El retorno discontinuo representa una posibilidad
-sujeta a decisión, sin tasa de recuperación ni autorización automática.
+Los controles intermedios de `CUL-01` retienen la pieza no conforme o
+pendiente junto a la detección, antes del lavado y fuera del flujo de cunas
+conformes de `ESP-CUL-*`. El diagrama no impone esperar al final para
+detectar una desviación. No hay arco de retorno a un mecanizado anterior
+ni tasa de recuperación.
 
 ### Secuencia de CUL-01 y transferencia de referencias
 
@@ -294,7 +295,7 @@ Cada operación parte de un estado previo verificado y solo utiliza referencias 
 | `OP-30` | Torno multi-eje / turn-mill *(compartido con `OP-40` y `OP-50`)* | Tres pistas `Ø64,8 mm` → Resto de 5 apoyos a `Ø64,8 mm`, hombros `0,5 mm` axial y acuerdos `R1,5` con reserva | Amarre sobre pistas `Ø64,8` de `−602` y `−110` con luneta en pista central `−355` (flecha `1,295 µm` vs `10,238 µm` sin luneta). | Torneado en eje principal (`vc = 180 m/min`, `fn = 0,25 mm/rev`); desbaste y semiacabado sin tocar los `0,40 mm` finales de pistas ni los collares `Ø71`. | Verificar anchuras previas de hombros y reserva radial `≥ 0,40 mm` en los 5 apoyos. |
 | `OP-40` | El mismo turn-mill *(2 fases excéntricas, husillo parado al indexar)* | Apoyos `Ø64,8 mm`; muñequillas `Ø65 mm` → 4 muñequillas a `Ø60,8 mm` y acuerdos/hombros con reserva; eje `C` fijado | Apoyos `Ø64,8` en extremos; **arrastre mecánico positivo obligatorio** en brazo/contrapeso o doble agarre sincronizado (`177,59 N·m` peor caso en `e = 44 mm`). | Fresado exterior por disco (`ap = 2,1 mm`, `fz = 0,18 mm`, corredores `34 mm` verificados en Fusion sin colisión). Secuencia: fase `0°` (`F163/F103`), parada, indexado `180°` (`F147/F125`), retirada. | **PC-CIG-2:** comprobar `Ø60,8 mm`, excentricidad `44,0 mm` y fase `0°/180°` antes de `OP-50`. |
 | `OP-50` | El mismo turn-mill *(eje principal, sin desmontar)* | Apoyos `Ø64,8`, muñequillas `Ø60,8` → Brida `F003`, nariz `F069`, cono `F067` y hombro `F068` a cota de semiacabado (`0,30 mm` acabado); extremos con reserva `3 mm` | Apoyos `Ø64,8`; eje de fase ya materializado en muñequillas semiacabadas. | Torneado CNC con despeje previo del anillo `x ∈ [−76; −75]`, `r ∈ [18; 30] mm` en `F068` (elimina colisión de soporte en `F068–F069`); descarga final del turn-mill. | Verificar `0,30 mm` de acabado en brida/nariz/cono y despeje en `F068` antes de liberar del torno. |
-| `OP-60` | Centro de taladrado *(compartido con `OP-110`)* | Semiacabado `Ø64,8 / Ø60,8 mm` → 4 taladros rectos pasantes `CIG-5` `Ø5 mm` sin tapones | Pistas `Ø64,8`, tope axial provisional y una muñequilla para fase `C`. Bocas en material que `OP-90` rebajará `0,40 mm`. | Fresado breve de 4 asientos planos en muñequilla (`12 s`), broca integral [CoroDrill® 865 `Ø5 mm`](https://www.industrysourcing.com/article/boosting-production-inclined-oil-holes-crankshafts?email=%5BEMAIL%5D) (`vc = 80 m/min`, `f = 0,22 mm/rev`, recorrido `128,8 / 121,3 mm` + `6,5 mm`). | **PC-CIG-3:** verificar paso libre con galga/aire en las 4 redes y ausencia de desviación/rotura de broca; retener si falla. |
+| `OP-60` | Centro de taladrado *(compartido con `OP-110`)* | Semiacabado `Ø64,8 / Ø60,8 mm` → 4 taladros rectos pasantes `CIG-5` `Ø5 mm` sin tapones | Pistas `Ø64,8`, tope axial provisional y una muñequilla para fase `C`. Bocas en material que `OP-90` rebajará `0,40 mm`. | Fresado breve de 4 asientos planos en muñequilla (`12 s`), broca integral [CoroDrill® 865 `Ø5 mm`](https://www.industrysourcing.com/article/boosting-production-inclined-oil-holes-crankshafts?email=%5BEMAIL%5D) (`vc = 80 m/min`, `f = 0,22 mm/rev`, recorrido `128,8 / 121,3 mm` + `6,5 mm`). | **PC-CIG-3:** verificar paso libre con galga/aire en las 4 redes y ausencia de desviación o rotura de broca. Obstrucción o rotura va a `REJ`; la desviación sin obstrucción ni rotura se retiene junto a `OP-60`. |
 | `OP-70` | Celda de inducción *(útil propio)* | Semiacabado con galerías taladradas → Capa endurecida en 9 pistas (`F174, F155, F139, F111, F095, F163, F147, F125, F103`) | Muñones libres en caliente sobre útil dedicado de inducción (no reutiliza amarre de torno ni suma peso a lunetas). | Inductores dedicados con guarda `1,5–2,5 mm` respecto a acuerdos `R1,5` y ducha polimérica; brida y nariz fuera de inducción. | **PC-CIG-4:** control de receta/energía por pista y ausencia de grietas térmicas antes del horno. |
 | `OP-80` | Horno de revenido *(lote de 36 piezas)* | Piezas templadas superficialmente → Tensiones aliviadas (`≥53 HRC` final objetivo) | Cestas de 36 piezas con separadores que protegen apoyos. | Ciclo térmico `150–180 °C`, `60 min` de meseta (`4.500 s` horno + `540 s` carga/descarga = `140,0 s/pz` eq. (`140,6 s/pz` con prep.)) y enfriamiento en aire. | **PC-CIG-5:** dureza por pieza (`≥53 HRC` objetivo tras rectificado), ausencia de fisuras y alabeo pre-rectificado (`< 0,10 mm` presupuesto). |
 | `OP-90` | Rectificadora CNC CBN *(+ `OP-95` condicional si `Ra > 0,25 µm`)* | Semiacabado `Ø64,8 / Ø60,8 mm` revenido → Apoyos `Ø64,000`, muñequillas `Ø60,000`, hombros y `17` acuerdos `R1,5` | Arrastre y puntos de amarre sobre pistas con **luneta obligatoria** sobre apoyo existente. | Muela CBN `Ø500 mm` con esquinas perfiladas `R1,5 mm` (ancho `34 / 41 mm` verificado en Fusion). Secuencia `US6878043B1`: desbaste apoyos → desbaste muñequillas → acabado muñequillas → acabado apoyos los últimos. | **PC-CIG-6:** diámetro, redondez `≤ 0,005`, conicidad `≤ 0,010`, excentricidad `44±0,02`, fase `±0,05°`, `R1,5` y `Ra ≤ 0,25 µm` (`OP-95` superacabado aparte si supera `0,25 µm`, sin consumir los `0,30 mm`). |
@@ -333,7 +334,7 @@ flowchart TD
     PC7 -- Conforme --> OP130[OP-130: Equilibrado y corrección arcos Ø160]
     OP130 --> PC8{PC-CIG-8: <=15 g·mm/plano,\npaso brida 30 s, control final}
     PC8 -- Conforme --> OUT[Protección apoyos/bocas y bastidor terminado]
-    PC8 -- No conforme --> Q3[Retención de calidad: rechazar o re-lavar si procede]
+    PC8 -- No conforme --> Q3[Segregación del no conforme]
 ```
 
 ### Consulta común de tiempos
@@ -448,19 +449,17 @@ el número de reglajes reales de estas rutas ni una campaña de 20 piezas.
 
 - **Tapa (separación ya cuantificada, no volver a sumar):** `TAP-04` (`135,0 s` ciclo + `0,6 s` prep.) integra inspección 100 % en línea, identificación y protección (`45 s` incluidos). Aparte figuran las auditorías compartidas de laboratorio en `balance-tapa.json#/auditoria_compartida_hipotesis`: **CMM `300 s` cada `20` piezas (`15,0 s/pz` = `1.264,4 h/año`)** y **extracción gravimétrica ISO 16232 `900 s` cada `300` piezas (`3,0 s/pz` = `252,9 h/año`)**, total **`1.517,3 h/año`** con `capacidad_libre_acreditada: false`. Liberación/retención en `PC-TAP-1`..`PC-TAP-5` (`Q-TAP-1..3`, `REJ-TAP`).
 - **Culata (`CUL-04` y `CUL-R`, sin desglose en registro):** `CUL-04` (`630 s` sin prep.: `30 s` manipulación + `600 s` `control` en `tiempos-ruta-estudio.json#/operaciones/9`) agrupa CMM, rugosímetro, extracción de limpieza y protección/bastidor sin desglose de tiempo por apoyo y con frecuencia industrial sin fijar (`operaciones-estudio.json#/operaciones/9`: *"limpieza por muestreo no fijado industrialmente"*). `CUL-R` (`210 s`) tampoco separa END/probeta por lote de la inspección 100 %. Puerta de liberación final en `CUL-04` (retención junto a detección, sin ruta de reparación).
-- **Cigüeñal (`OP-140` y controles de lote):** el ciclo de `96,0 s` comprende `78,0 s` de proceso y `18,0 s` auxiliares. El desglose del proceso asigna `30,0 s` al control visual de los diez taladros de brida y `48,0 s` al resto de control y protección. Los `30,0 s` proceden de `taladrado-brida-ciguenal.json#/auxiliares_hipotesis/control_pasante_visual_diez_agujeros_s` y se imputan una sola vez, en `OP-140`. Con la preparación amortizada de `1,5 s/pieza`, la ocupación asciende a `97,5 s/pieza`. Sigue pendiente separar la imputación a CMM e ISO 16232 de la inspección en línea y relacionar las auditorías de lote con `PC-CIG-1`..`PC-CIG-8`.
+- **Cigüeñal (`OP-140` y controles de lote):** el ciclo de `96,0 s` comprende `78,0 s` de proceso y `18,0 s` auxiliares. El desglose del proceso asigna `30,0 s` al control visual de los diez taladros de brida y `48,0 s` al resto de control y protección. Los `30,0 s` proceden de `taladrado-brida-ciguenal.json#/auxiliares_hipotesis/control_pasante_visual_diez_agujeros_s` y se imputan una sola vez, en `OP-140`. Con la preparación amortizada de `1,5 s/pieza`, la ocupación asciende a `97,5 s/pieza`. Los `48 s` permanecen en `OP-140`. La conformidad de las auditorías de lote se consulta en `PC-CIG-8`.
 El catálogo registra estas seis auditorías en `laboratorio_compartido`, fuera
 de las fases de estación. Los ciclos de `CUL-04`, `TAP-04` y `OP-140` conservan
-`630`, `135` y `96 s/pieza`. Los bloques agregados de `600 s` de culata y `48 s`
-de cigüeñal conservan su imputación en la estación hasta disponer de un reparto
-propio. Sus auditorías carecen de duración de equipo y de atención humana
-cuantificadas. La auditoría CMM de brida se prevé para la primera pieza de
-cada lote y cada 20 piezas. Ese lote de auditoría no queda identificado con
-el de preparación de `1.000` ni con el de `200`, y la duración de CMM sigue
-pendiente. La extracción de `OP-120` se prevé por lote y el tamaño de ese lote
-queda por fijar. Las frecuencias industriales de culata quedan
-abiertas. El [presupuesto de SUP-03](distribucion-planta.md#carga-de-laboratorio-para-el-estudio)
-calcula una hipótesis periódica para pedir capacidad.
+`630`, `135` y `96 s/pieza` en la estación. Los `600 s` de culata y los `48 s`
+de cigüeñal no se descuentan hacia `SUP-03`. La carga de equipo ya cuantificada
+allí es la de tapa, `1.517,3 h/año`. La CMM de brida sigue prevista en la primera
+pieza y cada `20` piezas, sin identificar ese lote con los de `1.000` o `200` y
+sin duración de equipo en el registro. La extracción de `OP-120` no tiene tamaño
+de lote en el registro. Esas auditorías de cigüeñal no añaden horas ni equipos
+al DES. La demanda periódica de culata sigue siendo la sensibilidad ya usada
+para pedir capacidad en el [presupuesto de SUP-03](distribucion-planta.md#carga-de-laboratorio-para-el-estudio).
 
 La conformidad se consulta en la puerta de liberación correspondiente. Una
 pieza o lote puede seguir retenido tras el ensayo mientras se espera el
@@ -473,8 +472,8 @@ equipos y sin uso compartido. La compatibilidad física seguiría exigiendo
 segregación o limpieza y control del blanco; esa verificación queda fuera
 de este cierre.
 
-La microdureza de `OP-70`/`OP-80` pertenece al ensayo metalográfico y sigue
-pendiente de cuantificar en el balance de recursos. Esos ensayos y los de
+La microdureza de `OP-70`/`OP-80` pertenece al ensayo metalográfico y no tiene
+horas en el balance de recursos. Esos ensayos y los de
 recepción permanecen fuera de las `1.517,3 h/año`: los `110 s` de `OP-10` y
 los `60 s` de control de `CUL-R` siguen en la estación.
 
@@ -1091,16 +1090,51 @@ Para recalcular los tiempos desde las entradas guardadas y publicar
 
 ## Esperas, calidad y retornos comunes
 
-| Punto candidato | Motivo funcional | Regla propuesta y pendiente |
+| Punto candidato | Motivo funcional | Regla |
 | --- | --- | --- |
 | Recepción pendiente | Documentación, identificación o inspección sin resolver | Retener separado de preformas liberadas; la devolución al proveedor se decide fuera del flujo disponible |
 | Entrada de cada familia | Abastecimiento y desacoplamiento de la logística | Posiciones identificadas por familia; capacidad y prioridad por definir |
 | Entre bloques | Diferencias de ciclo, transferencia, avería o control | Dibujar posiciones cuando se conozcan operaciones; no crear un buffer obligatorio tras cada máquina |
 | Antes y después del lavado | Disponibilidad del lavado y recepción de la descarga | Distinguir pieza sucia de limpia y proteger la salida; tamaños de espera sin dimensionar |
-| Retención de calidad | Resultado no conforme o pendiente de decisión | Identificar y bloquear consumo y expedición. No hay catálogo de defectos ni ruta de reparación |
+| Retención de calidad | Pieza o lote sin liberar | Retirarla del flujo conforme, bloquear consumo y expedición, y aplicar la clase de su puerta |
 | Producto terminado | Pieza liberada pendiente de pedido o entrega | Conservar protección y estado; sin mezclar pendiente de control con disponible |
 
 No se adopta un catálogo de defectos ni una ruta de reparación. La pieza no conforme se retiene. No hay porcentajes de rechazo ni tiempos de decisión. El rechazo se segrega y recibe un destino autorizado; no se trata automáticamente como viruta de mecanizado.
+
+Cada espera `ESP-CUL-*` reserva tres plazas de cuna llena y una de intercambio de cunas vacías para el flujo conforme. La pieza retenida por calidad queda fuera de esas plazas. El DES de reparto local no añade por esa retención una parada de CNC. La espera de un resultado de auditoría ya previsto retiene la pieza o el lote y no reserva puesto, equipo ni persona. Los `210 s` de `CUL-R`, los `630 s` de `CUL-04` y los `96 s` de `OP-140` permanecen en su puesto. `SUP-03` conserva aparte las `1.517,3 h/año` de tapa.
+
+| Puerta | Condición | Clase y destino |
+| --- | --- | --- |
+| `CUL-R` | Preforma o lote sin liberar | **Retención** en recepción, separada de lo liberado. Pasa al almacén de preformas solo tras aceptación. |
+| `CUL-01` | Desviación en un control intermedio | **Retención** junto a la detección, antes del lavado. |
+| `CUL-02` | Dimensión pendiente o no conforme, o rebaba tras el control | **Retención** antes de `CUL-03`. |
+| `CUL-03` | Lavado, aclarado o secado no conforme | **Retención** junto a la detección. La cualificación física del método queda fuera del TFG. |
+| `CUL-04` | Resultado pendiente o en revisión | **Retención** junto a la detección. La aceptación documentada vuelve a la puerta de liberación. |
+| `CUL-04` | Rechazo confirmado | **Segregación** al destino autorizado. Sin ruta de reparación. |
+| `PC-TAP-1` | Lote de recepción no conforme | **Retención** en `Q-TAP-1`. La rama conforme sigue a `TAP-01`. |
+| `PC-TAP-2` | Primera pieza desviada | **Vuelta** a `TAP-01` tras el reajuste del amarre. |
+| `PC-TAP-3` | Rebaba o defecto leve, con junta intacta | **Vuelta** a `TAP-02`. |
+| `PC-TAP-3` | Daño en la junta | **Segregación** a `REJ-TAP`. |
+| `PC-TAP-4` | Humedad o residuo alto | **Vuelta** a `TAP-03`. |
+| `PC-TAP-4` | Lote fuera de límite | **Segregación** a `Q-TAP-2`. |
+| `PC-TAP-5` | No conforme en la liberación final | **Segregación** a `Q-TAP-3`. |
+| `PC-CIG-1` | Grieta, pliegue de forja o discontinuidad interna que intercepta una superficie final o el corredor `CIG-5` | **Sin recuperación**. Rechazo automático en recepción. |
+| `PC-CIG-1` | Resto sin liberar, incluidos `+QT`, integridad, reserva y banda de guarda | **Retención** del lote en recepción. |
+| `PC-CIG-2` | Desviación de pistas, muñequillas, excentricidad o fase | **Retención** en cuarentena. Sin retorno a `OP-20`..`OP-50`. |
+| `PC-CIG-3` | Obstrucción o rotura de broca | **Sin recuperación**, a `REJ`. |
+| `PC-CIG-3` | Desviación de broca sin obstrucción ni rotura | **Retención** junto a `OP-60`. |
+| `PC-CIG-4` | Grieta térmica | **Sin recuperación**, a `REJ`. |
+| `PC-CIG-4` | Fallo de receta o de energía sin grieta | **Retención** junto a `OP-70`, antes del horno. |
+| `PC-CIG-5` | Fisura o alabeo por encima del límite | **Sin recuperación**, a `REJ`. |
+| `PC-CIG-5` | Dureza fuera de criterio, sin fisura ni alabeo fuera de límite | **Retención** junto a `OP-80`. |
+| `PC-CIG-6` | `Ra > 0,25 µm` con los diámetros en cota | **Vuelta** por `OP-95` y nueva comprobación en `PC-CIG-6`. |
+| `PC-CIG-6` | Cota geométrica no conforme | **Sin recuperación**, a `REJ`. No pasa por `OP-95`. |
+| `OP-110` | Auditoría de brida no conforme | **Retención** de la pieza para revisión. |
+| `PC-CIG-7` | Rebaba o suciedad en la inspección visual o el boroscopio | **Vuelta** a `OP-120`. |
+| `OP-130` | Desequilibrio fuera de `≤ 15,0 g·mm/plano` tras la corrección, o zona prohibida | **Retención** junto a `OP-130`. |
+| `PC-CIG-8` | No conformidad final de pieza o lote, incluida la limpieza | **Segregación** en `Q3`. Sin relavado. |
+
+El programa conserva `η = 0,9906` y `303.461` entradas por familia, incluidas `613` de reserva binomial. `OP-95`, `OP-120`, `TAP-01`, `TAP-02` y `TAP-03` vuelven a ocuparse cuando la rama dibujada ocurre. El registro no da la frecuencia, así que el DES no suma esas vueltas a las entradas ni les pone una tasa. [Rendimiento de fabricación](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)
 
 ## Fuentes y límites
 
