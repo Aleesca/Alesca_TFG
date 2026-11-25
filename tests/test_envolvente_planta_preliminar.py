@@ -37,7 +37,7 @@ def test_programa_comun_sin_umbral_por_parcela_ni_aptitud_inventada():
     assert ref["suma_aritmetica_cubierto_y_exterior_m2"] is None
     assert not ref["programa_interior_completo"]
     assert ref["operacion_recepcion_expedicion_m2"] is None
-    assert len(ref["contraste_parcelas"]) == 7
+    assert len(ref["contraste_parcelas"]) == 5
     assert all(p["admisibilidad"] == "inconcluso" for p in ref["contraste_parcelas"])
     assert res["sintesis_cribado"]["minimo_industrial_acreditado_m2"] is None
     assert res["sintesis_cribado"]["emplazamiento_elegido"] is None

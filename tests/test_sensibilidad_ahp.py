@@ -25,7 +25,7 @@ def test_sin_candidaturas_no_hay_sensibilidad_ni_eleccion():
     assert result["sensibilidad"]["casos"] == []
 
 
-def test_perturbacion_comun_y_sin_preferencia_por_magaz():
+def test_perturbacion_comun_sin_preferencia_arbitraria():
     pesos = {str(i): 1 / 15 for i in range(15)}
     notas = {
         "UNA": {str(i): [80, 100] for i in range(15)},

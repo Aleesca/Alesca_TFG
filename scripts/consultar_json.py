@@ -16,7 +16,6 @@ MATRIX = BASE + "comparacion-criterios.json"
 RULES = BASE + "criterios-usuario.json"
 PRE = BASE + "preseleccion.json"
 SELECTION = BASE + "seleccion.json"
-CONFIG = BASE + "configuraciones-magaz.json"
 IDENTITY = BASE + "identificacion-inmuebles.json"
 VERSION = 1
 BRIEF_LIMIT = 24_576
@@ -243,13 +242,13 @@ class Pilot:
 
     @property
     def finalists(self):
-        """Los cuatro identificadores vigentes de la preselección."""
+        """Los dos identificadores vigentes de la preselección."""
         self.require(PRE)
         return self.docs[PRE]["finalistas"]
 
     def source_names(self):
         """Archivos base y citados. No implica haberlos leído."""
-        names = [PRE, MATRIX, RULES, SELECTION, CONFIG, IDENTITY]
+        names = [PRE, MATRIX, RULES, SELECTION, IDENTITY]
         for relation in self.relations:
             if relation["archivo"] not in names:
                 names.append(relation["archivo"])
@@ -399,7 +398,7 @@ class Pilot:
         rule = self.matches(RULES, "criterios", "nombre", criterion)
         identities = self.finalists if identity is None else [identity]
         if any(i not in self.finalists for i in identities):
-            raise ValueError("Identificador fuera de los cuatro finalistas")
+            raise ValueError("Identificador fuera de los dos finalistas")
         self.require(MATRIX)
         result = {
             "rubrica": rule,
@@ -446,16 +445,6 @@ class Pilot:
                     if ground_pointer and r["origen"].startswith(ground_pointer + "/")
                 ],
             }
-            if finalist == "ESP-CYL-01":
-                item["configuraciones"] = (
-                    self.fragment(CONFIG, "/configuraciones")
-                    if detail
-                    else {
-                        "archivo": CONFIG,
-                        "pointer": "/configuraciones",
-                        "estado": "no_verificada",
-                    }
-                )
             result["parcelas"].append(item)
         if detail:
             return result
@@ -589,11 +578,11 @@ class Pilot:
             )
             fingerprints[name] = hashlib.sha256(raw).hexdigest() if raw else None
         tasks = (
-            ("criterio_individual", "criterion", ("Precio Suelo", "ESP-CYL-01")),
+            ("criterio_individual", "criterion", ("Precio Suelo", "ESP-ARA-01")),
             (
                 "criterio_con_referencia_sin_selector",
                 "criterion",
-                ("Demanda local", "ESP-CYL-01"),
+                ("Acceso a distribuidores", "ESP-ARA-01"),
             ),
             ("comparar_criterio", "criterion", ("Carga impositiva", None)),
             ("estado_eleccion", "selection", ()),
@@ -640,8 +629,8 @@ class Pilot:
         # Una justificación completa necesita el detalle. Probar breve y volver
         # a pedirlo es un flujo válido, pero transporta más contexto que ir directo.
         brief_probe, full_probe = Pilot(self.root), Pilot(self.root)
-        brief = brief_probe.criterion("Precio Suelo", "ESP-CYL-04")
-        full = full_probe.criterion("Precio Suelo", "ESP-CYL-04", detail=True)
+        brief = brief_probe.criterion("Precio Suelo", "ESP-ARA-03")
+        full = full_probe.criterion("Precio Suelo", "ESP-ARA-03", detail=True)
         full_bytes = len(encode(full).encode("utf-8"))
         results.append(
             {

@@ -25,7 +25,7 @@ Conocimiento externo. Las decisiones del caso están en metodología.
 ## 3. Metodología
 
 - Emplazamiento: método, criterios, base de comparación, alternativas y
-  decisión. Se comparan Magaz, PLATEA LI-1.7, PLAZA ALI-30 y Valcorba 2.6.B12;
+  decisión. Se comparan PLATEA LI-1.7 y PLAZA ALI-30;
   la elección permanece abierta.
 - Caracterización del sistema productivo y distribución en planta preliminar.
 - Modelo de simulación de eventos discretos.

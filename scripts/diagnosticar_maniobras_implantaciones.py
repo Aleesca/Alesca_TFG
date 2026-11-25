@@ -47,7 +47,7 @@ def load(path: Path):
 
 
 def docks_for(case, config):
-    """Lee los dos frentes del almacén. La variante de Magaz no hereda la otra traza."""
+    """Lee los dos frentes del almacén."""
     raw = config["alternativas"]
     key = case.get("configuracion_id", case["espacio_id"])
     if key not in raw:
@@ -234,10 +234,7 @@ def plot_geometry(ax, geometry, facecolor, edgecolor, alpha=0.22, linewidth=0.45
 
 def diagnostic_shapes(case, config):
     """Reconstruye patio, almacén y accesos sin depender del interior productivo."""
-    if case["base"] == "agrupacion_gml":
-        plot, _group, _shared, _sources = encajes.group_parcel(case)
-    else:
-        plot = encajes.parcel(case)
+    plot = encajes.parcel(case)
     yard_parts = [box(*case["patio_caja_m"])]
     yard_parts.extend(box(*coords) for coords in case.get("patios_adicionales_m", []))
     yard = unary_union(yard_parts)
@@ -553,11 +550,11 @@ def main():
     config = load(CONFIG)
     vehicle_config = load(VEHICLES)
     route_config = load(ROUTES)
-    cases = [*config["casos"], *config.get("variantes_magaz", [])]
+    cases = config["casos"]
     study_vehicles = vehicle_config["vehiculos_estudio"]
     colors = {"convencional": "#1f77b4", "b_double": "#e67e22", "duo": "#2ca02c"}
     reports = []
-    figure, axes = plt.subplots(2, 3, figsize=(16, 10), constrained_layout=True)
+    figure, axes = plt.subplots(1, 2, figsize=(12, 6), constrained_layout=True)
     for case in cases:
         case_id = case["espacio_id"]
         configuration_id = case.get("configuracion_id", case_id)
@@ -693,7 +690,6 @@ def main():
             },
         }
         reports.append(report)
-    axes.flat[5].set_visible(False)
     figure.suptitle(
         "Barridos en los dos frentes del almacén · sin acceso público ni operación autorizada\n"
         "Azul convencional · naranja B-double · verde dúo; X = cola en pose final"

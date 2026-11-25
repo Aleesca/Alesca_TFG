@@ -10,26 +10,19 @@ La ampliación por la tapa y los límites del programa están en la
 [definición del emplazamiento](../docs/definicion-emplazamiento.md).
 El proyecto constructivo y los costes y plazos de obra quedan fuera.
 
-La revisión aplica las mismas necesidades a cuatro candidaturas conceptuales
-activas, sin preferencia previa por Magaz ni horquilla óptima de superficie.
-Magaz es la única agrupación desarrollada; PLATEA LI-1.7, PLAZA ALI-30 y
-Valcorba 2.6.B12 son parcelas individuales. A Reigosa P-08 se retiró por
+La revisión aplica las mismas necesidades a dos candidaturas conceptuales
+activas: PLATEA LI-1.7 y PLAZA ALI-30, ambas parcelas individuales. A Reigosa P-08 se retiró por
 decisión autoral para priorizar margen de ampliación; no se declaró incompatible
 ni se fijó un umbral universal de superficie. No se amplía la investigación
-de agrupaciones en otros emplazamientos. En Magaz se comparan M2-08 a M2-12
-como configuración principal y M2-09 a M2-12 como contraste auxiliar, ambas
-bajo el mismo programa. `configuraciones-magaz.json` distingue componentes y
-cabidas. Magaz requiere contrastar continuidad, oferta y régimen conjunto,
-sin heredar aptitud de los lotes por separado.
+de agrupaciones.
 Una extensión mayor no es automáticamente ineficiente. Una ampliación necesita
 un contorno y un aprovechamiento preliminar comprobables.
 
 El inventario `data/emplazamiento/identificacion-inmuebles.json` conserva las candidaturas activas y sus antecedentes como análisis interno. `preseleccion.json` recoge
-la regla documental y delimita las cuatro candidaturas activas de la memoria y de
+la regla documental y delimita las dos candidaturas activas de la memoria y de
 `comparacion-criterios.json`. La preselección prioriza parcelas individuales y
-contornos definidos mediante GML o plano oficial acotado, con Magaz como único
-caso puntual de agrupación. No clasifica prestaciones ni acredita admisibilidad.
-La memoria desarrolla las cuatro candidaturas activas sin narrar la exploración interna. Los auxiliares no extrapolan rutas, series ni cadencias entre
+contornos definidos mediante GML o plano oficial acotado. No clasifica prestaciones ni acredita admisibilidad.
+La memoria desarrolla las dos candidaturas activas sin narrar la exploración interna. Los auxiliares no extrapolan rutas, series ni cadencias entre
 lotes.
 
 ## Encajes comparables y programa vigente
@@ -38,7 +31,7 @@ La [ficha de requisitos de parcela](especificacion-parcela.md) fija el cribado
 para el programa vigente de tres familias. Las dimensiones y reservas de los
 encajes de candidaturas que se describen aquí corresponden a su programa de estudio.
 
-Los encajes conceptuales comparan las cuatro candidaturas activas con el mismo
+Los encajes conceptuales comparan las dos candidaturas activas con el mismo
 programa: ocupación y distribución general, accesos, maniobras de tráiler
 convencional, EMS y dúo-tráiler, y crecimiento identificado. Exponen hipótesis,
 límite y condiciones pendientes. No son una distribución definitiva ni un
@@ -60,24 +53,13 @@ en curso, la cuarentena y la recepción sigan sin cifra es propio de esta fase
 y no impide cerrar el emplazamiento.
 
 El crecimiento se comprueba por separado, manteniendo nave inicial, exteriores
-y recorridos. Las áreas ilustradas son 1.400 m² para Magaz, 4.556,29 m² para
-PLATEA, 2.444 m² para PLAZA y 2.651 m² para Valcorba. La variante auxiliar
-de cuatro parcelas de Magaz ilustra 400 m² y deja pendiente la distribución
-funcional completa. No sustituye el resultado de cinco parcelas ni hereda
-esa distribución. Se registran contornos, conexión a nave y límites
+y recorridos. Las áreas ilustradas son 4.556,29 m² para
+PLATEA y 2.444 m² para PLAZA. Se registran contornos, conexión a nave y límites
 urbanísticos supuestos. Una pieza ilustrada no equivale al máximo posible ni
 acredita aumento de producción; la incertidumbre inicial y toda la superficie
 libre quedan fuera de la ampliación contada.
 
-La identidad, las fuentes y el estado de disponibilidad de Valcorba 2.6.B12
-se conservan en `identificacion-inmuebles.json`, `infraestructuras-inmuebles.json`
-y `fuentes/`. El pliego de 2024 se refiere a derecho de superficie a 30 años
-con opción de compra sujeta a obligaciones; no se trata como oferta de compra
-plena actual ni se imputa como precio de adquisición. Su disponibilidad y la
-vía para obtener propiedad plena quedan pendientes. La comparación usa la
-superficie Catastro/GML y el techo y parámetros publicados del Plan Parcial;
-los servicios generales del parque no acreditan capacidades de acometida
-individuales ni resuelven las afecciones viarias. Los totales de electricidad,
+El crecimiento de estudio se compara sin anticiparlo desde la cabida. Los totales de electricidad,
 agua, efluentes y residuos de la planta permanecen null. El autor decide el
 25-10-2026 no fijarlos sin distribución de planta, máquinas ni cálculo de
 producción. Esa comprobación es posterior y no bloquea el emplazamiento.
@@ -201,7 +183,7 @@ Las rúbricas de `criterios-usuario.json` fueron ratificadas el 25-10-2026:
   sin puntuación territorial.
 - **Meteorología:** humedad relativa media a 2 m de ERA5, 1991–2020, UTC,
   misma variable y periodo completo de 10.958 días para los puntos asociados
-  a las candidaturas activas, incluida la serie propia de Soria para Valcorba.
+  a las candidaturas activas.
   No se reutilizan puntos de referencia de las candidaturas retiradas.
   s=100-H es una preferencia de estudio por menor humedad, sin modelo de
   corrosión ni óptimo higrotérmico acreditado. Se conservan respuesta completa,
@@ -222,18 +204,10 @@ y deriva el unitario medio con la cabida comercial. No multiplica medias de
 polígono para inventar ofertas individuales. La utilidad de reservas se expone
 aparte; no se añade un decimosexto criterio ni se redistribuyen prioridades.
 
-La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024), Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025) y Soria 13,81 EUR/m² (28 lotes de Los Rábanos, Navaleno y Vinuesa, 2024–2025; cociente 52.109.995/3.773.100). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. La de Soria es la referencia sustituta de Valcorba: no es oferta de la parcela 2.6.B12 ni compra plena. El contraste de igual peso municipal, 18,58 EUR/m², no sustituye a la media ponderada. El canon de 1.552.000 EUR del pliego de 2024 queda fuera. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real, que sigue pendiente para LI-1.7, ALI-30 y la compra de B12. No estima formalización, partición ni acometidas.
+La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024) y Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real, que sigue pendiente para LI-1.7 y ALI-30. No estima formalización, partición ni acometidas.
 
-El precio de Magaz se recalcula para cada configuración sumando los importes
-directos publicados y dividiendo por su cabida comercial conjunta. La tarifa
-unitaria redondeada de 17,33 EUR/m² no sustituye esos importes. Para M2-09 a
-M2-12 son 415.238,09 EUR sobre 23.566,59 m² comerciales; para M2-08 a M2-12,
-486.227,44 EUR sobre 27.663,39 m². Las cabidas catastrales de 23.565 y
-27.662 m² se utilizan para el contraste físico, sin alterar la oferta.
-Las notas de contexto territorial mantienen sus límites y usan los pesos AHP;
-cambiar la configuración no transfiere acometidas, capacidad o admisibilidad
-de los lotes anteriores a los añadidos. Se revisa la atribución de rutas,
-umbrales y parámetros específicos y se recalcula la nota del precio.
+Las notas de contexto territorial mantienen sus límites y usan los pesos AHP. Se revisa la atribución de rutas,
+umbrales y parámetros específicos cuando cambie la identidad física del estudio.
 
 Logística mantiene los arcos Ourense, Aretxabaleta y Valladolid, con Steyr como
 sensibilidad; las distancias no validan acceso de pesados ni contratos.
@@ -271,8 +245,7 @@ de admisibilidad. Aplica las mismas reservas compactas/holgadas al programa
 común; no convierte el contraste en una matriz de todas las candidaturas del
 inventario interno. La sensibilidad de
 entregas suspendidas no reemplaza el escenario de entregas continuadas.
-Los cuatro encajes, incluidas las dos configuraciones de Magaz, se rigen por
-este contrato. Ninguno valida agrupación legal, disponibilidad del suelo,
+Los dos encajes se rigen por este contrato. Ninguno valida agrupación legal, disponibilidad del suelo,
 derechos edificatorios, cumplimiento normativo integral, acometidas, barridos,
 itinerarios de emergencia, aparcamiento normativo, capacidad de almacén ni
 aumento productivo. Las condiciones pendientes se conservan en los datos de
@@ -281,8 +254,7 @@ emplazamiento. Los ejemplos de Ford y de NACL no fijan un porcentaje de
 crecimiento ni añaden un criterio.
 
 `encajes-finalistas.json` y `calcular_encajes_finalistas.py` materializan un
-esquema por candidatura activa con el programa inicial y crecimiento separado,
-además del contraste auxiliar de cuatro parcelas de Magaz. Comprueban contención de la nave y las
+esquema por candidatura activa con el programa inicial y crecimiento separado. Comprueban contención de la nave y las
 piezas de crecimiento en la envolvente supuesta, separación entre nave,
 mercancías y personal, unión de superficies compartidas y límites de ocupación
 y techo. La ampliación ilustrada debe compartir borde con la nave y mantener
@@ -315,11 +287,7 @@ de 25,25 o 32 m. Los muelles de estudio quedan en dos frentes del bloque
 de almacén, entrada y salida. La fachada de producción no tiene muelles. El
 diagnóstico de retroceso a esos frentes mide la maniobra como insuficiente.
 El conjunto de 16,49 m llega en retroceso recto donde el fondo alcanza. El
-giro de estudio de 15 m solo cabe en la playa oeste de Valcorba, y allí la
-cola articulada queda a 14,117 m. El fondo de 32 m no produce atraque
-contenido en ningún frente. El círculo de reserva de 14,5 m tiene 29 m de
-diámetro y solo ese fondo oeste lo cubre; el diagnóstico no coloca el círculo.
-Siguen abiertos la espera, el desacople, la emergencia y el enlace con la
+giro de estudio de 15 m no cabe en ninguna de las playas evaluadas. Siguen abiertos la espera, el desacople, la emergencia y el enlace con la
 calle. El solape de 0 m² no valida la simultaneidad. Reproducir el cálculo no
 autoriza la operación ni certifica el barrido. La superficie de recepción
 permanece null.

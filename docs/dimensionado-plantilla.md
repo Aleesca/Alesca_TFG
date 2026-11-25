@@ -288,11 +288,10 @@ No se descuentan dos veces descansos o ausencias ya incorporados. El techo
 anual no demuestra por sí solo que exista un cuadrante de relevos factible.
 
 El cálculo recupera evidencia ya registrada, sin actualizar ni certificar su
-vigencia legal: `coste-laboral.json#/provincias/0/fuentes/1` recoge 1.748 h para
-Palencia y `comparacion-criterios.json#/parcelas/1/evidencia_criterios/13/medida`
-recoge 1.752 h para Teruel, ambos en `data/emplazamiento/`. Para la apertura
-común dan respectivamente **3,2265 y 3,2192 equivalentes anuales por puesto
-simultáneo**, sin ausencias adicionales. Son conversiones condicionadas, no
+vigencia legal: `comparacion-criterios.json#/parcelas/0/evidencia_criterios/13/medida`
+recoge 1.752 h para Teruel en `data/emplazamiento/`. Para la apertura
+común da **3,2192 equivalentes anuales por puesto
+simultáneo**, sin ausencias adicionales. Es una conversión condicionada, no
 selección de provincia ni nómina cerrada. No se redondea cada puesto antes de
 sumar una cobertura agrupable. La nómina total sigue ND porque la dotación
 simultánea y la jornada aplicable al caso no están cerradas.

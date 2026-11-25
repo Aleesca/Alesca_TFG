@@ -11,26 +11,17 @@ El contrato está en [SPEC-001](../../specs/SPEC-001-evaluacion-emplazamientos-a
 El estado de admisibilidad
 está en el [balance](../../TFG_Memoria/sections/emplazamiento/balance_decision.tex).
 El inventario interno conserva las candidaturas activas y sus antecedentes.
-preseleccion.json (`data/emplazamiento/preseleccion.json`) delimita cuatro candidaturas conceptuales
-activas para la memoria: Magaz, PLATEA LI-1.7, PLAZA ALI-30 y Valcorba
-2.6.B12. A Reigosa P-08 se retiró por decisión autoral para priorizar margen
-de ampliación; no se declaró incompatible.
-Magaz es la única agrupación desarrollada; las demás son parcelas individuales.
-`configuraciones-magaz.json` distingue la base auxiliar de tres parcelas,
-la configuración de memoria M2-08 a M2-12 y el contraste auxiliar M2-09 a M2-12.
-Las variantes de Magaz se contrastan bajo el mismo programa y no presuponen
-compra ni agrupación legal.
+preseleccion.json (`data/emplazamiento/preseleccion.json`) delimita dos candidaturas conceptuales
+activas para la memoria: PLATEA LI-1.7 y PLAZA ALI-30. A Reigosa P-08 se retiró por decisión autoral para priorizar margen
+de ampliación; no se declaró incompatible. Ambas candidaturas activas son parcelas individuales.
 La preselección es documental, sin declarar compatibilidad ni una clasificación.
-Se desarrollan primero sus cuatro encajes conceptuales comparables y después
+Se desarrollan primero sus dos encajes conceptuales comparables y después
 se valoran las notas documentadas de los quince criterios, conservando las
 condiciones de admisibilidad pendientes bajo el modo académico explícito.
 No es necesario completar A-01 a A-07 antes de dibujar, ni el encaje añade un
 criterio. Los auxiliares de calendario, carreteras, meteorología, salarios,
 empleo y seguridad se refieren a las identidades y coberturas territoriales
 definidas para cada serie; no se heredan ubicaciones de candidaturas retiradas.
-El cambio de configuración de Magaz requiere revisar su atribución física y
-recalcular el precio, sin convertir redes publicadas en capacidad de acometida
-de las parcelas añadidas.
 
 ## Archivos
 
@@ -42,11 +33,7 @@ entradas y valoraciones. El estado de la comparación está en la
 [definición del emplazamiento](../../docs/definicion-emplazamiento.md#estado-de-la-decisión).
 `geometria/` guarda los GML de las candidaturas activas, el contorno de Reigosa
 conservado como antecedente y la unidad mayor consultada en PLATEA, que no
-sustituye al lote LI-1.7. Valcorba 2.6.B12 se identifica por la referencia
-catastral 8829101WM4282N; su GML y los metadatos de las fuentes oficiales se
-conservan en `geometria/valcorba-b12.gml` y `fuentes/valcorba-soria/`. Los PDF
-del pliego de 2024 y del planeamiento local están en el cuaderno C3 del almacén
-externo.
+sustituye al lote LI-1.7.
 `fuentes/` conserva los metadatos y documentos auxiliares citados por los
 registros de identificación y precios. Los PDF se archivaron en el cuaderno del
 almacén externo que corresponde a su temática. El plano de PLATEA
@@ -67,15 +54,11 @@ La reconstrucción propia alinea tres lados con el GML sin cambiar de escala;
 el límite interior procede solo de las cotas y no es un deslinde oficial.
 `scripts/contrastar_identidad_platea.py` genera sus mediciones y su vista
 cartográfica, identificada como elaboración propia, sin alterar las capturas.
-La ficha de Magaz entra en la huella
-del encaje. `capturas/` identifica las parcelas consultadas; las figuras de la
-memoria están en `TFG_Memoria/Figuras/emplazamiento/`. La captura
-`capturas/magaz-m2-agrupada-catastro.png` forma parte de la huella de
-`scripts/calcular_encaje_magaz.py`. Los expedientes de autorización citados
+`capturas/` identifica las parcelas consultadas; las figuras de la
+memoria están en `TFG_Memoria/Figuras/emplazamiento/`. Los expedientes de autorización citados
 desde `residuos-seguridad.json` y `red-logistica.json` se archivaron en el
 cuaderno C4 del almacén externo.
-`humedad-era5-1991-2020.json.gz` y `humedad-valcorba-era5-1991-2020.json.gz`
-conservan las series de humedad para los emplazamientos incluidos en el
+`humedad-era5-1991-2020.json.gz` conserva las series de humedad para los emplazamientos incluidos en el
 estudio vigente. La media que usa la valoración está en
 `humedad-era5-1991-2020-resumen.json`. `clima-era5-1991-2020.json.gz` conserva
 la serie antigua de temperatura y precipitación. Las series de clima
@@ -93,9 +76,6 @@ Estos antecedentes complementan las fuentes citadas por los registros; se
 archivan en el cuaderno indicado y su conservación no los convierte en entradas
 del cálculo:
 
-- **Fiestas locales de Soria para 2025** (C3): respalda las fechas de Soria en
-  `calendario-2025.json`. La fila está en la página impresa 4348 (página 32 del
-  PDF): «26 de junio y 2 de octubre».
 - **Configuraciones Fliegl** (C5): referencia visual de conjuntos; la página 6
   muestra KombiTrain y DuoTrailer. No sustituye la ficha dimensional del Link
   citada en `vehiculos-preliminares.json` ni acredita las articulaciones
@@ -150,20 +130,19 @@ bash scripts/uv.sh run --locked python scripts/calcular_escenarios_produccion.py
 
 ### Cálculos auxiliares e históricos
 
-El encaje de tres parcelas de Magaz, las ponderaciones directas y el modelo
+Las ponderaciones directas y el modelo
 de diez indicadores conservan antecedentes distintos del balance vigente de
 quince criterios. La salida `nueva-ejecucion` del evaluador de diez indicadores
 debe ser una carpeta que todavía no exista.
 
 ```bash
-bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encaje_magaz.py
 bash scripts/uv.sh run --locked python scripts/calcular_ponderaciones_emplazamiento.py data/emplazamiento/mis_valoraciones.md --salida data/emplazamiento/resultados/ponderaciones-directas.json --libro data/emplazamiento/entradas-ahp.xlsx --inmuebles data/emplazamiento/identificacion-inmuebles.json --comparacion data/emplazamiento/resultados/comparacion-directa.json
 bash scripts/uv.sh run --locked python src/emplazamiento_ahp.py data/emplazamiento/entradas-ahp.xlsx --salida data/emplazamiento/resultados/nueva-ejecucion
 ```
 
 ### Encajes y maniobras
 
-`encajes-finalistas.json` define posiciones y supuestos de las cuatro
+`encajes-finalistas.json` define posiciones y supuestos de las dos
 candidaturas activas. El programa actualizado suma reservas funcionales
 adicionales de 2.640–4.868,06 m², además del almacén de referencia de 4.811,06
 m², con exterior de 3.200–4.800 m². La plantilla común es 110,3 × 98,2 m
@@ -171,16 +150,13 @@ m², con exterior de 3.200–4.800 m². La plantilla común es 110,3 × 98,2 m
 con 2.228,06 m² de incertidumbre entre extremos. Ese rango no es crecimiento.
 El cálculo mide uniones de exteriores sin duplicarlas y comprueba contención
 y separación de las geometrías dibujadas. Los crecimientos separados
-ilustrados son 1.400 m² en Magaz, 4.556,29 m² en PLATEA, 2.444 m² en PLAZA y
-2.651 m² en Valcorba. En la variante auxiliar de Magaz con cuatro parcelas se
-ilustran 400 m², con distribución funcional pendiente. Las superficies no
+ilustrados son 4.556,29 m² en PLATEA y 2.444 m² en PLAZA. Las superficies no
 son máximos ni capacidad productiva acreditada.
 Guarda en SQLite `data/emplazamiento/resultados/encajes-finalistas.json` y
 `encajes-finalistas-resumen.json`, y genera los gráficos PDF y PNG en la carpeta
 de resultados. Las áreas de crecimiento comprobadas se
 leen en el resumen. El registro completo conserva los polígonos. No equivalen a toda la
-superficie libre ni a capacidad máxima. El mismo cálculo exporta el detalle
-`encaje-magaz-ampliacion.{pdf,png}`. Las siluetas y la reserva circular
+superficie libre ni a capacidad máxima. Las siluetas y la reserva circular
 no verifican barridos, capacidad de maniobra ni operación simultánea.
 `trazados-maniobras-preliminares.json` y
 `data/emplazamiento/resultados/diagnostico-maniobras-implantaciones.json` miden el
@@ -200,14 +176,6 @@ bash scripts/uv.sh run --locked --group geometria python scripts/diagnosticar_ma
 El comando publica el diagnóstico y su resumen en SQLite y actualiza el PNG
 de resultados y el PDF de la memoria.
 
-`calcular_encaje_magaz.py` y `encaje-magaz.*` conservan la base auxiliar de
-tres parcelas. `data/emplazamiento/resultados/encaje-magaz-resumen.json` guarda el
-balance de áreas. El registro completo conserva las coordenadas. Sus áreas, plano con anillo y cota rectangular no representan
-las configuraciones actuales. El contraste auxiliar de cuatro parcelas usa
-una nave en L de 10.395 m² y 400 m² de crecimiento; su distribución funcional
-completa está pendiente. La configuración principal de cinco parcelas se
-estudia con 149 × 80 m (11.920 m²) y 1.400 m² de crecimiento ilustrado.
-
 ### Precios provinciales
 
-`precios-industriales-muestra-provincial.json` conserva 34 ofertas públicas industriales de 2023 en adelante, en Teruel, Zaragoza y Soria, con siete documentos fuente en `fuentes/precio-provincial/`. `actualizar_precios_emplazamiento.py` lee esa muestra, obtiene referencias provinciales por importe conjunto/superficie conjunta y actualiza solo Precio Suelo. No lee ni copia `fuentes/precio-provincial/aragon-iaf-poligonos-industriales.json`, que conserva la respuesta archivada del catálogo. Una oferta nueva se añade como fila de la muestra, con su PDF en el cuaderno C2 del almacén externo. No son medias oficiales ni ofertas de las candidaturas. `precios-suelo.json` conserva aparte las ofertas reales y las referencias IAF de 2012, excluidas del cálculo. El balance distingue importes orientativos de desembolsos ofertados.
+`precios-industriales-muestra-provincial.json` conserva 6 ofertas públicas industriales de 2023 en adelante, en Teruel y Zaragoza, con documentos fuente en `fuentes/precio-provincial/`. `actualizar_precios_emplazamiento.py` lee esa muestra, obtiene referencias provinciales por importe conjunto/superficie conjunta y actualiza solo Precio Suelo. No lee ni copia `fuentes/precio-provincial/aragon-iaf-poligonos-industriales.json`, que conserva la respuesta archivada del catálogo. Una oferta nueva se añade como fila de la muestra, con su PDF en el cuaderno C2 del almacén externo. No son medias oficiales ni ofertas de las candidaturas. `precios-suelo.json` conserva aparte las ofertas reales y las referencias IAF de 2012, excluidas del cálculo. El balance distingue importes orientativos de desembolsos ofertados.

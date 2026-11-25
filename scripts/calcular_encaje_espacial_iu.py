@@ -2294,7 +2294,7 @@ def analyze_siting_and_height(canonical: dict) -> dict:
     contraste_parcelas = []
     for c in env["escenario_referencia_entregas_continuadas"]["contraste_parcelas"]:
         eid = c["espacio_id"]
-        if eid not in {"ESP-CYL-01", "ESP-ARA-01", "ESP-ARA-03", "ESP-CYL-04"}:
+        if eid not in {"ESP-ARA-01", "ESP-ARA-03"}:
             continue
         techo_pb = c["techo_efectivo_planta_baja_m2"]
         techo_edif = ef[eid].get("techo_maximo_m2")
@@ -2302,27 +2302,12 @@ def analyze_siting_and_height(canonical: dict) -> dict:
             pf = ii[eid].get("parametros_ficha", {})
             techo_edif = round(c["superficie_parcela_m2"] * pf["edificabilidad_m2_m2"], 2)
         h_max = ii[eid].get("parametros_ficha", {}).get("altura_maxima_m") or ii[eid].get("parametros_ordenanza", {}).get("altura_cubierta_maxima_m")
-        if eid == "ESP-CYL-04":
-            consecuencia = (
-                "Excede tanto su techo de ocupación en planta baja (17.423,55 m², déficit 11.826,45 m²) como su "
-                "edificabilidad total (17.456,81 m², déficit 13.233,19 m² sobre 30.690,00 m²) incluso frente a los "
-                "19.490,18 m² netos en PB / 20.930,18 m² construidos antes de pasillos, además del límite de 10 m "
-                "de altura; inviable en esta configuración sin revisión sustancial."
-            )
-        elif eid == "ESP-CYL-01":
-            consecuencia = (
-                "Excede tanto su techo de ocupación en planta baja (21.023,12 m², déficit 8.226,88 m²) como su "
-                "edificabilidad máxima (21.023,12 m², déficit 9.666,88 m²) incluso reduciendo almacenes a 5N/3N "
-                "(~25.746,66 m² en PB / ~27.186,66 m² construidos); inviable en una sola parcela M2-08..M2-12 sin "
-                "replanteo de edificabilidad o parcela adicional."
-            )
-        else:
-            holgura_edif = round(techo_edif - objetivo_edif_total_m2, 2)
-            consecuencia = (
-                f"Supera su techo de ocupación en planta baja (29.250,00 m², déficit {round(objetivo_pb_m2 - techo_pb, 2):,.2f} m²), "
-                f"conservando +{holgura_edif:,.2f} m² de margen sobre la edificabilidad total construida (30.690,00 m² "
-                "con P2+P3 de SUP-08); exige elevar estanterías, entreplantas técnicas o ajustar parcela/encaje."
-            )
+        holgura_edif = round(techo_edif - objetivo_edif_total_m2, 2)
+        consecuencia = (
+            f"Supera su techo de ocupación en planta baja (29.250,00 m², déficit {round(objetivo_pb_m2 - techo_pb, 2):,.2f} m²), "
+            f"conservando +{holgura_edif:,.2f} m² de margen sobre la edificabilidad total construida (30.690,00 m² "
+            "con P2+P3 de SUP-08); exige elevar estanterías, entreplantas técnicas o ajustar parcela/encaje."
+        )
         contraste_parcelas.append(
             {
                 "espacio_id": eid,

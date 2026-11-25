@@ -62,8 +62,8 @@ def test_lavado_declarado_desfasado_se_rechaza():
 def test_referencia_comun_y_huellas_sin_totales_ficticios():
     result = M.calculate(config())
     cap = result["capacidad"]
-    assert len(cap["por_inmueble"]) == 4
-    assert cap["intervalo_municipal_min_max_s"] == pytest.approx([67.68, 67.968])
+    assert len(cap["por_inmueble"]) == 2
+    assert cap["intervalo_municipal_min_max_s"] == pytest.approx([67.68, 67.68])
     assert [
         r["maximo_t_sobre_b_r_s"] for r in cap["frontera_generica"]
     ] == pytest.approx([67.68, 135.36, 203.04])

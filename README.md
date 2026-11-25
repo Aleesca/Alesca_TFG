@@ -96,7 +96,7 @@ Balance de emplazamientos con quince criterios:
 .\scripts\uv.ps1 run --locked python scripts/evaluar_comparacion_emplazamientos.py
 ```
 
-Encajes conceptuales de las alternativas, incluido el detalle de Magaz:
+Encajes conceptuales de las alternativas:
 
 ```powershell
 .\scripts\uv.ps1 run --locked --group geometria python scripts/calcular_encajes_finalistas.py
@@ -106,8 +106,7 @@ Estos comandos actualizan los registros estructurados en el [almacén SQLite](do
 y generan las figuras y exportaciones auxiliares en `data/emplazamiento/resultados/`. El
 [README de emplazamiento](data/emplazamiento/README.md#reproducción) explica las
 entradas, las salidas y los demás cálculos. El evaluador antiguo de diez
-indicadores y `calcular_encaje_magaz.py`, basado en tres parcelas, se conservan
-como auxiliares; sus salidas no representan la comparación actual.
+indicadores se conserva como auxiliar; sus salidas no representan la comparación actual.
 
 Los encajes son conceptuales. Los cálculos y las pruebas no acreditan por sí
 solos la viabilidad industrial ni el cumplimiento integral. Los supuestos y

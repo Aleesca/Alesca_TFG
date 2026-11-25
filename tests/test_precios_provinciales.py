@@ -37,15 +37,6 @@ def test_ponderacion_por_superficie_y_no_promedio_de_unitarios():
     assert refs["Teruel"]["precio_medio_eur_m2"] == pytest.approx(137710.28 / 7052)
     assert refs["Zaragoza"]["precio_medio_eur_m2"] == pytest.approx(2025919 / 22071.8)
     assert refs["Zaragoza"]["media_con_igual_peso_por_municipio_eur_m2"] == 62.5
-    soria = refs["Soria"]
-    assert soria["parcelas"] == 28
-    assert soria["municipios"] == ["Los Rábanos", "Navaleno", "Vinuesa"]
-    assert soria["superficie_muestra_m2"] == pytest.approx(37731)
-    assert soria["importe_base_muestra_eur"] == pytest.approx(521099.95)
-    assert soria["precio_medio_eur_m2"] == pytest.approx(521099.95 / 37731)
-    assert round(soria["precio_medio_eur_m2"], 2) == 13.81
-    assert round(soria["media_con_igual_peso_por_municipio_eur_m2"], 2) == 18.58
-    assert M.price_score(soria["precio_medio_eur_m2"]) == 100
 
 
 @pytest.mark.parametrize(
@@ -96,8 +87,3 @@ def test_estimacion_no_se_convierte_en_oferta_y_respeta_area_del_lote():
     assert rows["ESP-ARA-01"]["superficie_base_estimacion_m2"] == 35200.36
     assert rows["ESP-ARA-01"]["importe_referencia_estimado_eur"] == 687386.76
     assert rows["ESP-ARA-03"]["importe_referencia_estimado_eur"] == 3099944.83
-    assert rows["ESP-CYL-04"]["desembolso_base_sin_iva_eur"] is None
-    assert rows["ESP-CYL-04"]["precio_unitario_base_eur_m2"] is None
-    assert rows["ESP-CYL-04"]["tipo_dato"] == "media_muestra_provincial_industrial"
-    assert rows["ESP-CYL-04"]["superficie_base_estimacion_m2"] == 38792.92
-    assert rows["ESP-CYL-04"]["importe_referencia_estimado_eur"] == 535766.05

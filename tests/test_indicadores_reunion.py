@@ -35,7 +35,7 @@ def test_servicio_desconocido_no_es_ausente_ni_confirmado():
 def test_humedad_exige_periodo_completo_y_no_imputa_huecos():
     with gzip.open(ROOT / M.HUMIDITY, "rt", encoding="utf-8") as stream:
         response = json.load(stream)["responses"][0]
-    assert M.humedad_media(response) == pytest.approx(67.062, abs=0.001)
+    assert M.humedad_media(response) == pytest.approx(65.332, abs=0.001)
     for value in (None, float("nan"), 101, True):
         invalid = deepcopy(response)
         invalid["daily"]["relative_humidity_2m_mean"][0] = value
@@ -47,17 +47,16 @@ def test_humedad_exige_periodo_completo_y_no_imputa_huecos():
         M.humedad_media(invalid)
 
 
-def test_sustituta_usa_su_serie_y_no_la_de_la_retirada():
-    series = M.humedades_activas(["ESP-CYL-04"])
-    path, _, response = series["ESP-CYL-04"]
-    assert "valcorba" in path
-    assert response["requested_point"]["espacio_id"] == "ESP-CYL-04"
-    assert M.humedad_media(response) == pytest.approx(66.59034495345865)
-    identities = ["ESP-CYL-01", "ESP-ARA-01", "ESP-ARA-03", "ESP-CYL-04"]
+def test_humedades_activas_conserva_identidades_vigentes():
+    series = M.humedades_activas(["ESP-ARA-01"])
+    path, _, response = series["ESP-ARA-01"]
+    assert path == M.HUMIDITY
+    assert response["requested_point"]["name"] == "PLATEA LI-1.7"
+    assert M.humedad_media(response) == pytest.approx(65.332, abs=0.001)
+    identities = ["ESP-ARA-01", "ESP-ARA-03"]
     assert list(M.humedades_activas(identities)) == identities
 
 
-def test_no_reutiliza_serie_retirada_si_falta_la_nueva(monkeypatch):
-    monkeypatch.setattr(M, "HUMIDITY_SOURCES", [M.HUMIDITY])
+def test_rechaza_espacio_sin_serie_propia():
     with pytest.raises(ValueError, match="Falta una serie propia"):
-        M.humedades_activas(["ESP-CYL-04"])
+        M.humedades_activas(["ESP-SIN-SERIE"])

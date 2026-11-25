@@ -307,7 +307,6 @@ def main():
                 REGISTER,
                 ROADS,
                 *HUMIDITY_SOURCES,
-                *roads.get("consultas_valcorba", []),
                 "scripts/actualizar_indicadores_reunion.py",
                 Path(__file__).relative_to(ROOT).as_posix(),
             ]

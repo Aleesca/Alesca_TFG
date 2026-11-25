@@ -425,7 +425,6 @@ def test_registro_normativo_salidas_y_html_presentes():
     assert "124 + 1" in html and ("5.901,00" in html or "5,901.00" in html)
     assert "None m" not in html
     assert "35,200.36" in html
-    assert "17.423,55" in html and "17.456,81" in html
     assert "cota superior" in html.lower()
     assert "ZkQfKeqALyE" in html
     assert "ISO 16232:2018" in html

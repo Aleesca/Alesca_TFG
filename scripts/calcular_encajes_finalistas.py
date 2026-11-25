@@ -17,7 +17,6 @@ from matplotlib.patches import Polygon as PlotPolygon
 from shapely.geometry import LineString, Point, Polygon, box, mapping
 from shapely.ops import unary_union
 
-from calcular_encaje_magaz import frame, read_parcel
 from calcular_envolvente_planta_preliminar import plantilla_distribucion
 from fuentes_externas import ruta_fuente
 
@@ -29,12 +28,9 @@ SHEET_MM = (297, 210)
 DRAWING_RECT = (0.03, 0.105, 0.94, 0.82)
 SCALE = 1500
 DRAWING_NAMES = {
-    "M2-09-12": "encaje-magaz-cuatro-parcelas",
-    "M2-08-12": "encaje-magaz-cinco-parcelas",
     "ESP-ARA-01": "encaje-platea-li17",
     "ESP-ARA-03": "encaje-plaza-ali30",
     "ESP-GAL-03": "encaje-reigosa-p08-finalista",
-    "ESP-CYL-04": "encaje-valcorba-b12",
 }
 
 
@@ -128,45 +124,6 @@ def reference_storage(config):
     if sorted(row["lados_m"]) != sorted(config["almacen_dimensiones_m"]):
         raise ValueError("Almacén desfasado")
     return row["superficie_m2"]
-
-
-def group_parcel(case):
-    """Une componentes identificados; la continuidad no acredita agrupación legal."""
-    register = read_json(case["registro_grupo"])
-    (group,) = [
-        g
-        for g in register["configuraciones"]
-        if g["configuracion_id"] == case["configuracion_id"]
-    ]
-    origin, u, v = frame(register)
-    items = [p for p in register["parcelas"] if p["parcela"] in group["parcelas"]]
-    polygons, areas = zip(*(read_parcel(p, origin, u, v) for p in items), strict=True)
-    union = unary_union(polygons)
-    if union.geom_type != "Polygon" or not union.is_valid:
-        raise ValueError("La agrupación no es geométricamente continua")
-    if not math.isclose(sum(p.area for p in polygons), union.area, abs_tol=TOL):
-        raise ValueError("Los componentes se solapan")
-    if sum(areas) != group["superficie_catastral_m2"]:
-        raise ValueError("Superficie declarada desfasada")
-    shared = [
-        {
-            "parcelas": [a["parcela"], b["parcela"]],
-            "lindero_m": pa.boundary.intersection(pb.boundary).length,
-        }
-        for a, pa, b, pb in zip(
-            items[:-1], polygons[:-1], items[1:], polygons[1:], strict=True
-        )
-    ]
-    return (
-        union,
-        group,
-        shared,
-        [
-            case["registro_grupo"],
-            "scripts/calcular_encaje_magaz.py",
-            *[p["gml"] for p in items],
-        ],
-    )
 
 
 def interior_layout(case, config, programme):
@@ -303,23 +260,16 @@ def calculate(config):
         Path(__file__).relative_to(ROOT).as_posix(),
     }
     results, geometries = [], []
-    all_cases = [*config["casos"], *config.get("variantes_magaz", [])]
-    for case in all_cases:
+    for case in config["casos"]:
         if "aparcamiento_norma" in case:
             paths.add(case["aparcamiento_norma"]["fuente"])
         shared = []
-        if case["base"] == "agrupacion_gml":
-            plot, group, shared, sources = group_parcel(case)
-            paths.update(sources)
-            declared = group["superficie_catastral_m2"]
-            ceiling = declared * case["edificabilidad"]
-        else:
-            plot = parcel(case)
-            declared, ceiling = (
-                case["superficie_documental_m2"],
-                case["techo_maximo_m2"],
-            )
-            paths.add(case["fuente"])
+        plot = parcel(case)
+        declared, ceiling = (
+            case["superficie_documental_m2"],
+            case["techo_maximo_m2"],
+        )
+        paths.add(case["fuente"])
         if not plot.is_valid or plot.area <= 0:
             raise ValueError("Contorno inválido")
         envelope = plot.buffer(-case["retranqueo_m"], join_style="mitre")
@@ -576,7 +526,6 @@ def calculate(config):
             }
         )
         geometries.append((shapes, vehicles))
-    count = len(config["casos"])
     return {
         "alcance": config["alcance"],
         "programa_vigente_distribuido": is_current,
@@ -592,8 +541,7 @@ def calculate(config):
         "referencia_maniobra_semirremolque": config[
             "referencia_maniobra_semirremolque"
         ],
-        "casos": results[:count],
-        "variantes_magaz": results[count:],
+        "casos": results,
         "huellas_sha256": {
             p: hashlib.sha256(_datos_sqlite.read_bytes(ruta_fuente(p))).hexdigest()
             for p in sorted(paths)
@@ -881,40 +829,29 @@ def figure(row, shapes, vehicles, compact=False):
 
 
 def plot(result, geometries):
-    """Una alternativa activa por hoja, también en la colección de Magaz."""
+    """Una alternativa activa por hoja."""
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    rows = [*result["casos"], *result["variantes_magaz"]]
+    rows = result["casos"]
     with (
         PdfPages(OUTPUT / "encajes-finalistas.pdf") as finalists,
-        PdfPages(OUTPUT / "encaje-magaz-ampliacion.pdf") as magaz,
         PdfPages(
             ROOT / "TFG_Memoria/Figuras/emplazamiento/encajes-finalistas-memoria.pdf"
         ) as finalists_memory,
-        PdfPages(OUTPUT / "encaje-magaz-ampliacion-memoria.pdf") as magaz_memory,
     ):
-        for i, (row, (shapes, vehicles)) in enumerate(
-            zip(rows, geometries, strict=True)
-        ):
+        for row, (shapes, vehicles) in zip(rows, geometries, strict=True):
             name = DRAWING_NAMES.get(
                 row["configuracion_id"], f"encaje-{row['configuracion_id'].lower()}"
             )
             fig = figure(row, shapes, vehicles)
             fig.savefig(OUTPUT / f"{name}.pdf")
             fig.savefig(OUTPUT / f"{name}.png", dpi=170)
-            if i < len(result["casos"]):
-                finalists.savefig(fig)
-            if row["espacio_id"] == "ESP-CYL-01":
-                magaz.savefig(fig)
+            finalists.savefig(fig)
             plt.close(fig)
             fig = figure(row, shapes, vehicles, compact=True)
-            if i < len(result["casos"]):
-                finalists_memory.savefig(fig)
-            if row["espacio_id"] == "ESP-CYL-01":
-                magaz_memory.savefig(fig)
+            finalists_memory.savefig(fig)
             plt.close(fig)
     # Las antiguas imágenes de mosaico ya no representan las colecciones por hojas.
-    for name in ("encajes-finalistas.png", "encaje-magaz-ampliacion.png"):
-        _datos_sqlite.unlink(OUTPUT / name, missing_ok=True)
+    _datos_sqlite.unlink(OUTPUT / "encajes-finalistas.png", missing_ok=True)
 
 
 def published_summary(result):

@@ -151,12 +151,8 @@ def calcular():
         )
     jornada_teruel = datos.load(
         ROOT / COMPARACION,
-        pointer="/parcelas/1/evidencia_criterios/13/medida/jornada_anual_h",
+        pointer="/parcelas/0/evidencia_criterios/13/medida/jornada_anual_h",
     )
-    fuente_palencia = datos.load(ROOT / COSTE, pointer="/provincias/0/fuentes/1")
-    # Transcripción numérica del texto canónico; no certifica su vigencia legal.
-    if "1.748 horas" not in fuente_palencia["localizador"]:
-        raise ValueError("revisar transcripcion de jornada Palencia")
     entradas = programa["entradas_anuales"]
     if (
         programa_cig["entradas_anuales_hipotesis"] != entradas
@@ -356,9 +352,8 @@ def calcular():
                 (
                     "Teruel",
                     jornada_teruel,
-                    COMPARACION + "#/parcelas/1/evidencia_criterios/13/medida",
+                    COMPARACION + "#/parcelas/0/evidencia_criterios/13/medida",
                 ),
-                ("Palencia", 1748, COSTE + "#/provincias/0/fuentes/1"),
             )
         ],
         "integracion_motor_productivo": {

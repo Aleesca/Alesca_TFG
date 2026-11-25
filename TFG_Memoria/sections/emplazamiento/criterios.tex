@@ -1,7 +1,7 @@
 \subsubsection{Criterios de valoración}
 \label{subsubsec:criterios-emplazamiento}
 
-Se mantienen quince criterios, con pesos derivados de las comparaciones por pares de la AHP ratificado. Las rúbricas comunes de 0 a 100 transforman la evidencia de las cuatro candidaturas y conservan los intervalos desconocidos. Las condiciones de admisibilidad pendientes acompañan el balance; una incompatibilidad demostrada excluye la alternativa.
+Se mantienen quince criterios, con pesos derivados de las comparaciones por pares de la AHP ratificado. Las rúbricas comunes de 0 a 100 transforman la evidencia de las dos candidaturas activas y conservan los intervalos desconocidos. Las condiciones de admisibilidad pendientes acompañan el balance; una incompatibilidad demostrada excluye la alternativa.
 
 \paragraph{Demanda local}
 
@@ -23,7 +23,7 @@ Para las dos provincias aragonesas se reúnen bases públicas de licitación de 
   \label{eq:precio-muestra-provincial}
 \end{equation}
 
-La \tabref{tab:precios-muestra-provincial} resume las muestras. Teruel y Zaragoza comprenden dos municipios; Soria comprende tres. Ninguna acredita representatividad del mercado provincial. Son bases de oferta pública, sin equivaler a precios de adjudicación ni a cotizaciones actualizadas a 2026. La ponderación hace dominar los lotes con mayor superficie; dando el mismo peso a cada municipio se obtendrían 39.82 y 62.50 EUR/m\textsuperscript{2} en Teruel y Zaragoza, respectivamente. Esta elección de agregación afecta a la nota de Teruel, que pasaría de 100 a 75 puntos; Zaragoza mantendría 50.
+La \tabref{tab:precios-muestra-provincial} resume las muestras. Teruel y Zaragoza comprenden dos municipios cada una. Ninguna acredita representatividad del mercado provincial. Son bases de oferta pública, sin equivaler a precios de adjudicación ni a cotizaciones actualizadas a 2026. La ponderación hace dominar los lotes con mayor superficie; dando el mismo peso a cada municipio se obtendrían 39.82 y 62.50 EUR/m\textsuperscript{2} en Teruel y Zaragoza, respectivamente. Esta elección de agregación afecta a la nota de Teruel, que pasaría de 100 a 75 puntos; Zaragoza mantendría 50.
 \begin{table}[htbp]
   \centering\small
   \caption[Referencias provinciales de suelo industrial]{Muestras de bases públicas sin IVA. Fuente: Elaboración propia a partir de anuncios y tasación municipales citados.}
@@ -34,13 +34,10 @@ La \tabref{tab:precios-muestra-provincial} resume las muestras. Teruel y Zaragoz
     \midrule
     Teruel, 2024 & 4 & 7052.00 & 137710.28 & 19.53 \\
     Zaragoza, 2023--2025 & 2 & 22071.80 & 2025919.00 & 91.79 \\
-    Soria, 2024--2025 & 28 & 37731.00 & 521099.95 & 13.81 \\
     \bottomrule
   \end{tabularx}
 \end{table}
 \FloatBarrier
-
-La fila de Soria aplica la ecuación~\eqref{eq:precio-muestra-provincial} a 28 parcelas de suelo industrial no edificado en Los Rábanos, Navaleno y Vinuesa, con bases sin IVA fechadas entre 2024 y 2025~\cite{navalcaballoSuelo2025}, \cite{navalenoSuelo2026}, \cite{vinuesaSuelo2024}. Los Rábanos reúne 4 parcelas, 8487 m\textsuperscript{2} y 167626 EUR, a 19.75 EUR/m\textsuperscript{2}. Navaleno reúne 22 parcelas, 23244 m\textsuperscript{2} y 185473.95 EUR, a 7.98 EUR/m\textsuperscript{2}. Vinuesa reúne 2 parcelas, 6000 m\textsuperscript{2} y 168000 EUR, a 28.00 EUR/m\textsuperscript{2}. El cociente exacto es $52109995/3773100$. La media de igual peso municipal es 18.58 EUR/m\textsuperscript{2} y queda como contraste: las dos agregaciones caen en el ancla de hasta 25 EUR/m\textsuperscript{2}, de modo que la nota de Valcorba es 100. Esta referencia sustituye a la oferta inexistente de la parcela 2.6.B12. Quedan fuera de ella la media oficial de mercado, el precio de esa parcela y el canon de 1552000 EUR del pliego de 2024, que es derecho de superficie a 30 años~\cite{valcorbaPliego2024}.
 
 El contraste económico añade el desembolso total de la candidatura completa. Para una agrupación se suman las ofertas de sus lotes y se divide ese importe por su superficie comercial conjunta. Se emplea una misma base sin IVA, obras ni bonificaciones condicionadas. Si se utiliza una media territorial, su producto por la superficie del lote se identifica como importe orientativo, separado de las ofertas individuales. La rúbrica unitaria mantiene su peso; la decisión expone también el desembolso y la utilidad del suelo adquirido, sin premiar automáticamente una mayor extensión ni una ampliación sin encaje comprobado.
 
@@ -80,7 +77,7 @@ Se evalúa la presencia verificada, dentro de un radio máximo de $90\text{ minu
 
 \paragraph{Meteorología}
 
-Se compara la humedad relativa media del aire a 2 m mediante ERA5, con la misma variable, periodo 1991--2020 y zona horaria UTC para las cuatro zonas~\cite{openMeteoEra5}. La media de las 10958 medias diarias es del 67.062\,\% en Magaz, 65.332\,\% en PLATEA, 61.158\,\% en PLAZA y 66.590\,\% en Valcorba. Se conservan los puntos solicitados y devueltos en una rejilla de $0.25^{\circ}$; su resolución describe celdas territoriales, sin representar el microclima de cada parcela.
+Se compara la humedad relativa media del aire a 2 m mediante ERA5, con la misma variable, periodo 1991--2020 y zona horaria UTC para las zonas evaluadas~\cite{openMeteoEra5}. La media de las 10958 medias diarias es del 65.332\,\% en PLATEA y del 61.158\,\% en PLAZA. Se conservan los puntos solicitados y devueltos en una rejilla de $0.25^{\circ}$; su resolución describe celdas territoriales, sin representar el microclima de cada parcela.
 
 Si $H$ es la humedad relativa media expresada en porcentaje, la puntuación ratificada es $s=100-H$. Se adopta menor humedad como preferencia convencional revisable, sin convertir esa función en un modelo de corrosión, coste de acondicionamiento o productividad. Calor, helada y lluvia intensa quedan fuera de este criterio. Su peso AHP es del 1.294\,\%.
 
@@ -118,7 +115,7 @@ La presencia de una fábrica de automoción no sustituye estos indicadores ni de
 
 Este criterio evalúa la cobertura publicada de servicios públicos que facilitan estudiar y tramitar una implantación industrial ordinaria. Se distinguen cuatro funciones: interlocución pública, acompañamiento individual del proyecto, intermediación o coordinación entre administraciones y orientación sobre instrumentos públicos de inversión. Cada función acreditada aporta 25 puntos; una función desconocida mantiene $[0,25]$, mientras que cero exige ausencia comprobada. El peso AHP del criterio es del 4.199\,\%.
 
-Los servicios de inversión de Castilla y León publican las cuatro funciones~\cite{iceImplantacion2026}. La Carta de Servicios del Instituto Aragonés de Fomento acredita atención, acompañamiento y orientación de recursos, pero su referencia a proyectos y trámites no permite atribuir coordinación administrativa ordinaria entre órganos~\cite{iafCartaServicios2026}. Por ello, Magaz y Valcorba reciben 100 puntos como cobertura regional publicada, y ambas candidaturas aragonesas conservan $[75,100]$. La aplicación a Valcorba se justifica por su ámbito regional, sin trasladar una prestación particular de Magaz.
+La Carta de Servicios del Instituto Aragonés de Fomento acredita atención, acompañamiento y orientación de recursos, pero su referencia a proyectos y trámites no permite atribuir coordinación administrativa ordinaria entre órganos~\cite{iafCartaServicios2026}. Por ello, ambas candidaturas aragonesas conservan $[75,100]$.
 
 Esta comparación no mide plazos de licencia ni eficacia real del servicio. Los apoyos adicionales sujetos a inversión mínima o declaración estratégica requieren comprobar la elegibilidad y no se atribuyen al caso. La orientación sobre instrumentos financieros tampoco acredita convocatoria abierta ni concesión. Empleo, cooperación industrial y proveedores permanecen en sus propios criterios.
 
@@ -131,7 +128,7 @@ Se adopta un indicador provincial de robos con fuerza registrados en domicilios,
  \label{eq:seguridad-provincial}
 \end{equation}
 
-Las tasas resultantes son 1.418 para Palencia, 1.535 para Teruel, 1.558 para Zaragoza y 1.332 para Pontevedra. El ancla de cinco hechos por mil habitantes para cero puntos es una convención académica revisable, independiente de los extremos de estas cuatro provincias; no constituye un umbral de seguridad acreditado. El peso AHP es del 4.886\,\%.
+Las tasas resultantes para las provincias de las dos candidaturas activas son 1.535 para Teruel y 1.558 para Zaragoza (junto con el antecedente de 1.332 para Pontevedra). El ancla de cinco hechos por mil habitantes para cero puntos es una convención académica revisable, independiente de los extremos de estas provincias; no constituye un umbral de seguridad acreditado. El peso AHP es del 4.886\,\%.
 
 El balance consultado no desglosa polígonos industriales y sus datos están pendientes de consolidación. Al incluir domicilios y otras instalaciones, la tasa solo describe contexto provincial; no estima la probabilidad de robo en una parcela. La seguridad del proceso y del interior de la planta se comprueba por separado como condición excluyente del diseño y la operación, sin aumentar la nota territorial.
 

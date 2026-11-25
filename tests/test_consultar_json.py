@@ -52,14 +52,8 @@ def test_all_sixty_values_are_exact_and_traceable(pilot):
                         M.at(pilot.docs[value["archivo"]], value["pointer"])
                         == value["dato"]
                     )
-            if identity == "ESP-CYL-01":
-                assert row["configuraciones"]["pointer"] == "/configuraciones"
-                assert (
-                    row["configuraciones"]["dato"]
-                    == pilot.docs[M.CONFIG]["configuraciones"]
-                )
             count += 1
-    assert count == 60
+    assert count == 30
 
 
 def test_inventory_accounts_for_every_reference(pilot):
@@ -101,7 +95,7 @@ def test_partial_composition_does_not_hide_missing_part(pilot):
     relation = {
         "archivo": M.BASE + "empleo-formacion-ayudas.json",
         "selector": "formacion_pertinente[nodo_ruta=NO-EXISTE] y "
-        "empleo_industrial.espacios[espacio_id=ESP-CYL-01]",
+        "empleo_industrial.espacios[espacio_id=ESP-ARA-01]",
     }
     result = pilot.evidence(relation)
     assert result["estado"] == "no_resuelta"
@@ -249,14 +243,13 @@ def test_brief_does_not_open_external_evidence_or_claim_it_is_verified(tmp_path)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(_datos_sqlite.read_bytes(ROOT / name))
     brief_reader = M.Pilot(tmp_path)
-    brief = brief_reader.criterion("Precio Suelo", "ESP-CYL-01")
+    brief = brief_reader.criterion("Precio Suelo", "ESP-ARA-01")
     assert set(brief_reader.files) == {M.PRE, M.MATRIX, M.RULES, M.SELECTION}
-    assert brief["parcelas"][0]["configuraciones"]["estado"] == "no_verificada"
     references = brief["parcelas"][0]["evidencias"]
     assert references and all(r["estado"] == "no_verificada" for r in references)
     assert all(r["partes"] == [] for r in references)
     # El detalle sí comprueba las fuentes: informa la ausencia, no la oculta.
-    full = M.Pilot(tmp_path).criterion("Precio Suelo", "ESP-CYL-04", detail=True)
+    full = M.Pilot(tmp_path).criterion("Precio Suelo", "ESP-ARA-03", detail=True)
     assert any(
         r["estado"] == "archivo_inaccesible" for r in full["parcelas"][0]["evidencias"]
     )
@@ -356,7 +349,7 @@ def test_freshness_reports_invalid_hashes_json_and_cycles(tmp_path):
     [
         ["seleccion"],
         ["inventario"],
-        ["criterio", "Precio Suelo", "--inmueble", "ESP-CYL-01"],
+        ["criterio", "Precio Suelo", "--inmueble", "ESP-ARA-01"],
     ],
 )
 def test_cli_selects_brief_or_full_explicitly(monkeypatch, capsys, arguments):

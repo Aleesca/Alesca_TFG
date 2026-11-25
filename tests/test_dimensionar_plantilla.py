@@ -78,5 +78,5 @@ def test_datos_vigentes_cuadran_sin_liberar_plantilla():
     )
     assert cig["alcance_fraccion"] == "sensibilidad_no_adoptada_para_ciguenal"
     jornadas = resultado["equivalencias_cobertura_condicionadas"]
+    assert len(jornadas) == 1
     assert jornadas[0]["equivalentes_por_puesto_5640_h"] == pytest.approx(5640 / 1752)
-    assert jornadas[1]["equivalentes_por_puesto_5640_h"] == pytest.approx(5640 / 1748)

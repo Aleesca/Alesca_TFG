@@ -16,14 +16,11 @@ GOVERNMENT = "data/emplazamiento/facilidad-gubernamental.json"
 WASTE = "data/emplazamiento/residuos-seguridad.json"
 HUMIDITY_SOURCES = [
     HUMIDITY,
-    "data/emplazamiento/humedad-valcorba-era5-1991-2020.json.gz",
 ]
 POINT_IDENTITIES = {
-    "Magaz": "ESP-CYL-01",
     "PLATEA LI-1.7": "ESP-ARA-01",
     "PLAZA ALI-30": "ESP-ARA-03",
     "A Reigosa P-08": "ESP-GAL-03",
-    "Valcorba 2.6.B12": "ESP-CYL-04",
 }
 GOV_NAME = "Facilidad gubernamental para la implantación industrial"
 

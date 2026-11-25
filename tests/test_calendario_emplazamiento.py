@@ -20,10 +20,8 @@ def configuracion():
 def test_subconjunto_con_calendario_propio():
     config = configuracion()
     assert config["espacios"] == {
-        "ESP-CYL-01": ["Magaz de Pisuerga"],
         "ESP-ARA-01": ["Teruel"],
         "ESP-ARA-03": ["Zaragoza"],
-        "ESP-CYL-04": ["Soria"],
     }
     municipios_asignados = {
         municipio
@@ -48,17 +46,16 @@ def test_pont_caldelas_festivos_y_correccion_dog():
     )
 
 
-def test_cuatro_cadencias_base_sin_atribuciones_duplicadas():
+def test_cadencias_base_sin_atribuciones_duplicadas():
     resultado = MODULE.calcular(configuracion())
     filas = [
         fila
         for fila in resultado["calendarios"]
         if fila["escenario_calendario"] == "BASE"
     ]
-    assert len(filas) == 4
-    assert sum(fila["espacio_id"] == "ESP-CYL-04" for fila in filas) == 1
+    assert len(filas) == 2
+    assert sum(fila["espacio_id"] == "ESP-ARA-01" for fila in filas) == 1
     assert not any(fila["espacio_id"] == "ESP-GAL-03" for fila in filas)
-    soria = next(fila for fila in filas if fila["espacio_id"] == "ESP-CYL-04")
-    assert soria["municipio_posible"] == "Soria"
-    assert soria["municipio_atribuido"] is True
-    assert {"2025-06-26", "2025-10-02"} <= set(soria["sin_apertura_laborables"])
+    teruel = next(fila for fila in filas if fila["espacio_id"] == "ESP-ARA-01")
+    assert teruel["municipio_posible"] == "Teruel"
+    assert teruel["municipio_atribuido"] is True

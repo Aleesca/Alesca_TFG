@@ -8,17 +8,17 @@ resolución y vigencia siguen aplicándose a los valores almacenados.
 
 ## Contrato del lector
 
-`scripts/consultar_json.py` consulta sin modificar fuentes los cuatro IDs de
+`scripts/consultar_json.py` consulta sin modificar fuentes los dos IDs de
 `preseleccion.json`, sus quince criterios en `comparacion-criterios.json`,
 las rúbricas de `criterios-usuario.json` y `seleccion.json`. No calcula notas.
 Conserva literalmente los valores que devuelve, incluidos `null` e intervalos.
 
-`criterio` exige el nombre exacto y admite un finalista o los cuatro. Su vista
+`criterio` exige el nombre exacto y admite un finalista o ambos. Su vista
 habitual devuelve la valoración completa, los pendientes comunes y de parcela,
-los escalares del fundamento y de la medida, y referencias a la rúbrica,
-configuraciones y evidencias. Conserva los escalares de selección, incluidas
+los escalares del fundamento y de la medida, y referencias a la rúbrica y
+evidencias. Conserva los escalares de selección, incluidas
 sus condiciones y límites. Las colecciones de evidencia quedan en sus fuentes.
-La vista breve no abre las evidencias externas ni las configuraciones: conserva
+La vista breve no abre las evidencias externas: conserva
 archivo y selector, o el puntero conocido, con estado `no_verificada`. No les
 atribuye una huella actual ni afirma que resuelvan o estén disponibles. Las
 referencias sin selector siguen identificadas como `sin_selector`.
@@ -29,12 +29,12 @@ Una referencia comprobada lleva identificador, SHA-256 y JSON Pointer. `dato` es
 subárbol intacto; `campos` es una proyección de sus escalares e intervalos numéricos,
 no el subárbol completo. No se recorta texto. Las vistas breves se rechazan
 si su JSON compacto supera 24.576 bytes UTF-8, sin contar el salto final.
-El límite permite comparar los cuatro finalistas actuales conservando sus
+El límite permite comparar los dos finalistas actuales conservando sus
 condiciones; no es una estimación de tokens. Se puede concretar la consulta
 o pedir `--detalle` para ampliar.
 
 `criterio --detalle` abre y comprueba las evidencias y conserva el fundamento
-completo, la rúbrica, las configuraciones de Magaz y las evidencias a un nivel.
+completo, la rúbrica y las evidencias a un nivel.
 Los fallos de resolución y las evidencias inaccesibles se informan en esa consulta.
 `seleccion --detalle` devuelve la selección y las aptitudes completas. Para justificar una nota con
 toda su evidencia, conviene pedir detalle directamente.
@@ -79,7 +79,7 @@ límite de tamaño; el detalle se solicita expresamente.
 
 ## Comprobación y comparación
 
-Las pruebas contrastan los 60 pares criterio/finalista y sus ubicaciones,
+Las pruebas contrastan los 30 pares criterio/finalista y sus ubicaciones,
 los pendientes, condiciones, intervalos y `null`, así como la recuperación
 del contenido omitido. Cubren fallos de referencias y punteros, claves
 duplicadas, rutas, cambios de fuente y discrepancias transitivas de huellas.
@@ -99,8 +99,8 @@ total de modelos y subagentes, las llamadas y las correcciones de agentes
 quedan `null` porque el ensayo no tiene esa telemetría. No estima dinero ni
 afirma un ahorro de tokens. Esa comparación requiere métricas reales de todas
 las llamadas de las sesiones contrastadas, con calidad equivalente.
-La vista breve de criterio evita ahora las lecturas de evidencias y
-configuraciones; la completa sigue comprobándolas. Su igualdad de valoraciones
+La vista breve de criterio evita ahora las lecturas de evidencias;
+la completa sigue comprobándolas. Su igualdad de valoraciones
 y estado de selección no significa igualdad de verificación de evidencias.
 
 ## Uso
@@ -110,7 +110,7 @@ o `bash scripts/uv.sh run --locked python` en Unix:
 
 ```text
 scripts/consultar_json.py descubrir
-scripts/consultar_json.py criterio "Precio Suelo" --inmueble ESP-CYL-01
+scripts/consultar_json.py criterio "Precio Suelo" --inmueble ESP-ARA-01
 scripts/consultar_json.py criterio "Carga impositiva" --detalle
 scripts/consultar_json.py seleccion
 scripts/consultar_json.py inventario

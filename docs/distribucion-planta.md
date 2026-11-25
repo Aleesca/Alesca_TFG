@@ -1446,15 +1446,13 @@ muestreos (`Q-S-TAP-*`) y residuos agregados e integra fachada Norte para
 
 ### Consecuencias sobre emplazamiento, sensibilidad en altura y transporte aéreo
 
-Ninguna de las cuatro candidaturas de
+Ninguna de las dos candidaturas activas de
 [definición del emplazamiento](definicion-emplazamiento.md) admite en una sola
 planta la huella bruta común de **`29.250,00 m²` en PB (`30.690,00 m²`
 construidos totales con `P2+P3` de `SUP-08`)**:
 
 | Candidatura | Parcela (m²) | Techo ocupación PB (m²) | Edificabilidad total (m²) | Altura máx. | Consecuencia verificada |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `ESP-CYL-04` · Valcorba `2.6.B12` | 38.719 | 17.423,55 | 17.456,81 | 10 m de cubierta | Excede tanto techo PB (déficit `11.826,45 m²`) como edificabilidad total (déficit `13.233,19 m²`) **incluso frente a `19.490,18 m²` netos PB / `20.930,18 m²` construidos**. El gálibo interior se comprueba por sección. |
-| `ESP-CYL-01` · Magaz `M2-08..M2-12` | 27.662 | 21.023,12 | 21.023,12 | 15 m | Excede su techo PB (déficit `8.226,88 m²`) y edificabilidad máxima (déficit `9.666,88 m²`) **incluso bajando almacenes a `5N/3N` (`~25.746,66 m²` PB / `~27.186,66 m²` construidos)**; inviable en una sola parcela sin replanteo/parcela adicional |
 | `ESP-ARA-01` · PLATEA `LI-1.7` | 35.200,36 | 24.640,25 | 35.200,36 | — | Supera su techo de ocupación PB (déficit `4.609,75 m²` frente a `29.250 m²`), pero **mantiene `+4.510,36 m²` de margen en edificabilidad total** (`35.200,36 > 30.690,00`); estudiar mayor altura/entreplantas |
 | `ESP-ARA-03` · PLAZA `ALI-30` | 33.773,00 | 25.329,75 | 40.529,00 | — | Supera su techo PB (déficit `3.920,25 m²` frente a `29.250 m²`), pero **mantiene `+9.839,00 m²` de margen en edificabilidad total** (`40.529,00 > 30.690,00`); viable en edificabilidad si se compacta la huella |
 
@@ -1568,7 +1566,7 @@ frentes logístico, público y de servicio diferenciados.
 | --- | --- | --- |
 | Comparación logística `I` vs `U` | El [contraste de manutención](criterio-modelado-evaluacion.md#capacidad-de-manutención-y-esperas-en-i-50) ensaya flotas y plazas de estudio en `I-50`. Quedan por contrastar `U-50`, las maniobras, los cruces y el encaje de las cargas | Selección entre `I` y `U`, capacidad física de los buffers WIP y selección de medios de manutención |
 | Central de fluidos, `SUP-03`, `CUL-03` e `ISO 16232:2018` | Selección de central; dotación CMM, lotes de auditoría abiertos y consulta íntegra de `ISO 16232:2018` (vista previa `<= 10 %` blanco y `VDA 19.1` ya contrastados); oferta OEM de `CUL-03` (`566,9 mm`) | Superficie/entorno de `SUP-03` y módulo real de `CUL-03`; se conservan la separación Al/Fe, lavados y recepciones |
-| Emplazamiento, altura de estanterías y PCI/RSCIEI | Comprobar techos PB (`29.250 m²`) frente a edificabilidad total (`30.690 m²`) en PLATEA/PLAZA y descartar/replantear Valcorba y Magaz; estudiar `4N–5N/3N` (`UNE-EN 15620/15512/15635`) y sectorización `RD 164/2025` (incl. sector `SUP-08 > 250 m²`) | Altura libre bajo cercha, niveles `ALM-PT`/`ALM-ENT`, retícula de pilares, muelles (`UNE-EN 1398`) y posible entreplanta técnica |
+| Emplazamiento, altura de estanterías y PCI/RSCIEI | Comprobar techos PB (`29.250 m²`) frente a edificabilidad total (`30.690 m²`) en PLATEA/PLAZA; estudiar `4N–5N/3N` (`UNE-EN 15620/15512/15635`) y sectorización `RD 164/2025` (incl. sector `SUP-08 > 250 m²`) | Altura libre bajo cercha, niveles `ALM-PT`/`ALM-ENT`, retícula de pilares, muelles (`UNE-EN 1398`) y posible entreplanta técnica |
 | Detalle arquitectónico `SUP-08` y nómina oficial | Tabiquería interior P2/P3, justificación literal `SI 3-4` y cabina `UNE-EN 81-70`, especificación eléctrica de cocina (`P <= 20 kW`), soleamiento y cierre de nómina en [dimensionado de plantilla](dimensionado-plantilla.md) | Distribución interior fina de oficinas y vestuarios y número nominal final de plantilla sin alterar la base `null` vigente hasta validar tareas manuales |
 
 Los pendientes propios de cada operación y de calidad se detallan en las

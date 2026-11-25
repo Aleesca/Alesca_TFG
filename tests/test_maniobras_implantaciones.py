@@ -33,11 +33,8 @@ def test_route_stages_are_continuous_and_final_semi_tail_targets_dock():
     routes = diagnosis.load(diagnosis.ROUTES)["alternativas"]
     spec = vehicles["vehiculos_estudio"][0]
     assert set(routes) == {
-        "M2-08-12",
-        "M2-09-12",
         "ESP-ARA-01",
         "ESP-ARA-03",
-        "ESP-CYL-04",
     }
     for case_id, route in routes.items():
         assert {dock["id"] for dock in route["muelles"]} == {"entrada", "salida"}
@@ -76,7 +73,7 @@ def test_diagnostic_never_claims_full_access_success_without_public_access_model
     full_diagnosis,
 ):
     result = full_diagnosis
-    assert len(result["alternativas"]) >= 4
+    assert len(result["alternativas"]) >= 2
     assert result["tolerancia_posicional_m"] == 0.1
     for case in result["alternativas"]:
         assert {dock["id"] for dock in case["muelles"]} == {"entrada", "salida"}

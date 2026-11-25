@@ -123,8 +123,8 @@ def test_notas_actuales_separan_base_logistica_precio_y_aptitud():
     matrix = _datos_sqlite.load(ROOT / M.MATRIX)
     criteria = _datos_sqlite.load(ROOT / M.CRITERIA)
     result = M.evaluate(criteria, matrix)
-    assert len(result["parcelas"]) == 4
-    assert len(result["pendientes_de_admisibilidad"]) == 4
+    assert len(result["parcelas"]) == 2
+    assert len(result["pendientes_de_admisibilidad"]) == 2
     assert all(r["aptitud"] == "inconcluso" for r in result["parcelas"])
     for parcel, row in zip(matrix["parcelas"], result["parcelas"], strict=True):
         notes = {e["criterio"]: e["nota_o_intervalo"] for e in row["detalle"]}
@@ -224,25 +224,18 @@ def test_inventario_programa_economia_y_cribado_comparten_candidaturas():
         for key in ("inmuebles", "candidatos_en_contraste")
         for row in inventory[key]
     }
-    assert len(ids) == 7
+    assert len(ids) == 5
     finalists = set(read("preseleccion")["finalistas"])
-    assert len(finalists) == 4
+    assert len(finalists) == 2
     assert finalists < ids
     assert finalists == {
         r["espacio_id"] for r in read("comparacion-criterios")["parcelas"]
     }
     cases = [r for r in read("preseleccion")["casos"] if r["desarrollar_en_memoria"]]
-    assert sum(r["tipo"] == "parcela_individual" for r in cases) == 3
+    assert sum(r["tipo"] == "parcela_individual" for r in cases) == 2
     assert ids == {
         r["espacio_id"]
         for r in read("envolvente-planta-preliminar")["techos_parcelas_para_contraste"]
     }
     prices = read("precios-suelo")
     assert ids == {r["espacio_id"] for r in prices["inmuebles"]}
-    group = next(r for r in prices["inmuebles"] if r.get("ofertas_componentes"))
-    assert sum(r["importe_eur"] for r in group["ofertas_componentes"]) == pytest.approx(
-        group["precio_base_publicado_eur"]
-    )
-    assert sum(
-        r["superficie_m2"] for r in group["ofertas_componentes"]
-    ) == pytest.approx(group["superficie_comercial_base_precio_m2"])
