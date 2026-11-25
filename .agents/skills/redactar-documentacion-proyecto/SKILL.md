@@ -7,6 +7,8 @@ Escribe documentación operativa: gobierno, especificaciones, planes, instruccio
 
 Adapta el texto a su función y a quien lo usa. Español claro, salvo que el documento fije otro idioma. El registro y la extensión siguen esa función. No copies el mismo esquema en un plan, una especificación y una instrucción.
 
+En un archivo de intenciones, escribe con «Quiero…» lo que se quiere hacer.
+
 Usa el término técnico cuando precise, y explícalo si sin eso no se entiende. Conserva la terminología y la voz ya usadas en ese contexto. Prefiere el verbo que nombra la acción. Nombra al responsable cuando haga falta para ejecutar la instrucción.
 
 Distingue hecho verificado, decisión vigente, propuesta, supuesto y cuestión pendiente cuando esa diferencia importe. Enlaza el documento dueño en lugar de repetir la misma información. No inventes datos, fuentes, aprobaciones, resultados ni decisiones.
