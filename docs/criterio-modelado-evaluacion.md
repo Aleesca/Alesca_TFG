@@ -267,6 +267,14 @@ a cada pieza. Los enlaces interiores de `CUL-01` incluyen los tramos medios
 entre máquinas y esperas y las idas entre esperas del contraste publicado.
 El motor conserva los lotes de proceso, incluidas las cestas de 4 y 36.
 
+Los resultados describen esa configuración de estudio. Para usar el
+[parque comercial](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial)
+hay que sustituir las fases y unidades de `TAP-01` por E1 e introducir
+la configuración confirmada de `OP-20` y `CUL-03`. Los casos con
+traslados necesitan además distancias, puntos de carga, esperas y accesos
+del nuevo encaje. La corrida con traslado nulo permite aislar el efecto
+de los recorridos en el escenario publicado.
+
 Se ejecutan dos nominales, con y sin tiempo de viaje, y tres corridas con
 viajes, una por cada parada. Estas últimas retiran una unidad de
 `CUL-04`, `TAP-03` u `OP-20` durante `2.684,874 s`, la duración del

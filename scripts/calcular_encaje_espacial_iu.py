@@ -2770,6 +2770,7 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <main>
 <h1>Programa espacial preliminar de tres familias y contraste a escala I vs U</h1>
 <p class="sub">Culata, tapa de culata y cigüeñal · 300.000 piezas buenas/año por familia · Grafo multipuerto Manhattan con paso directo almacén-playa · 42 bloques canónicos</p>
+<div class="warn"><strong>Base del dibujo:</strong> I y U usan 48 centros de culata. I-50 y U-50 usan 50 (9 + 21 + 20). Los cuatro dibujos conservan TAP-01 E0, un torno en OP-20, almacenes 3N/2N y módulos de estudio basados en reservas y comparadores. Las superficies y recorridos corresponden a esa configuración. El <a href="../../../docs/inventario-equipos-comerciales.md">inventario comercial</a> parte de TAP-01 E1, estudia dos tornos y requiere confirmar las envolventes instaladas para recalcular el encaje y la manutención.</div>
 <div class="warn"><strong>Alcance preliminar:</strong> sectorización PCI/RSCIEI (RD 164/2025, incluido sector administrativo independiente &gt; 250 m² para SUP-08), retícula estructural de pilares, patio exterior de tráileres, oferta OEM de CUL-03, nómina industrial oficial pendiente en dimensionado-plantilla.md, ISO 16232:2018 en texto íntegro (catálogo ISO/UNE, vista previa &lt;= 10 % blanco y VDA 19.1 contrastados) y simulación estocástica pendientes. El residuo de empaquetado ({pct_res_I:.2f} % en I / {pct_res_U:.2f} % en U) no equivale a patio ni retícula estructural.</div>
 
 <section class="kpis">
@@ -2836,7 +2837,7 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <tbody>{"".join(rows_od)}</tbody></table>
 
 <h2>Variante de 50 centros dedicados en CUL-01 (I-50 vs U-50 · 9+21+20 sin mezcla de amarres)</h2>
-<p class="sub">Resuelve el bloqueo dentro de la misma envolvente bruta de 29.250,00 m² PB / 30.690,00 m² construidos (19.738,18 m² netos funcionales en PB incluyendo 4 esperas ESP-CUL-* de 6×4 m y BASE-MAN-CUL de 24 m²; residuo {pct_res_I50:.2f} % en I-50 / {pct_res_U50:.2f} % en U-50). Tiempos de traslado mostrados a v = 1,5 m/s en retorno acoplado de cuna vacía como hipótesis paramétrica de estudio (sin NTP 1131 ni oferta OEM; acopio local 8×8 m separado de la atención CNC).</p>
+<p class="sub">Los 50 módulos de estudio encajan dentro de la envolvente bruta de 29.250,00 m² PB / 30.690,00 m² construidos (19.738,18 m² netos funcionales en PB incluyendo 4 esperas ESP-CUL-* de 6×4 m y BASE-MAN-CUL de 24 m²; residuo {pct_res_I50:.2f} % en I-50 / {pct_res_U50:.2f} % en U-50). Tiempos de traslado mostrados a v = 1,5 m/s en retorno acoplado de cuna vacía como hipótesis paramétrica de estudio (sin NTP 1131 ni oferta OEM; acopio local 8×8 m separado de la atención CNC).</p>
 <section class="grid-plans both">
   <article class="card"><h3>I-50 · 234,0 × 125,0 m (9+21+20 dedicados · OP-70↔OP-90: 24,36 m · sep. Al/Fe: 5,0 m)</h3>{svg_I50}</article>
   <article class="card"><h3>U-50 · 195,0 × 150,0 m (9+21+20 dedicados · OP-70↔OP-90: 6,30 m · sep. Al/Fe: 5,0 m)</h3>{svg_U50}</article>
