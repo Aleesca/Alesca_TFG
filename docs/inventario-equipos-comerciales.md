@@ -167,8 +167,15 @@ dependen del encaje y de los recorridos.
   del palé GMA de 1.219 × 1.016 mm. El chasis estándar deja 905 mm
   entre brazos y solapa 47,5 mm por lado si la base ocupa 1.000 mm a
   esa altura. La tabla 2 publica 1.070, 1.105 y 1.255 mm en chasis
-  ESR 1245/1265. Esas luces dejan hueco sobre 1.000 mm y siguen sin
-  placa residual a la altura del depósito.
+  ESR 1245/1265. El estándar de esos dos chasis es 965 mm y no deja
+  pasar la base; 1.070, 1.105 y 1.255 mm son opciones. En el tablero
+  de cuatro rodillos el primer h3 por encima del apoyo de 7.200 mm es
+  7.225 mm (25 mm) para 1,4 t y 1,6 t. En el de seis rodillos, el de
+  2,0 t, es 7.230 mm (30 mm). El mástil inclinable del ESR 1245 de
+  1,4 t y 1,6 t tiene 7.140 mm, por debajo del apoyo, y el siguiente
+  escalón es 7.500 mm. Esas filas no traen kilogramos. El margen de
+  25 o 30 mm no demuestra que quepa el sobrelevantamiento, que sigue
+  sin cifra.
   [Crown ESR 1200, pp. 9–11](https://www.crown.com/content/dam/crown/pdfs/en-uk/specs/reach-truck-esr1200-spec-GB.pdf).
 - **Linde R25 F, serie 8923.** La fila VDI junta 2,5 t, centro 600 mm
   y h3 de 7.500 mm. No hay curva de kg frente a la altura. La luz entre
@@ -179,13 +186,18 @@ dependen del encaje y de los recorridos.
   W-1670. La misma serie sigue desde h3 9.755 mm. No hay curva de residual.
   [R20–R25 F](https://www.linde-mh.com/media/Datasheets/EN_ds_r20_r25_f_8923_en_b_0125_view.pdf) ·
   [R14–R25, serie 1120](https://www.linde-mh.com/media/Datasheets/EN_ds_r14_r25_hd_w_n_1120_en_c_0323_view.pdf).
-- **STILL FM-X 20/25 W y EW.** La ficha de 11/2025 publica h3 de 7.500 mm
-  en las tablas de mástil de los grupos FM-X 20 y FM-X 25, y luces entre
-  brazos de 1.120 mm (W) y 1.320 mm (EW). La nominal es 2.000 o 2.500 kg
-  a 600 mm. Las curvas del folleto son kg frente al centro de carga, no
-  frente a la altura. La frase de 1.000 kg a 13 m no nombra modelo ni
-  centro. El chasis estándar de FM-X 20 y FM-X 25 mide 920 mm y no
-  deja pasar la base. La variante estrecha N del FM-X 20 mide 790 mm.
+- **STILL FM-X 20/25 W y EW.** La ficha de 11/2025 publica luces entre
+  brazos de 1.120 mm (W) y 1.320 mm (EW). La nominal de 2.000 o 2.500 kg
+  a 600 mm va emparejada con h3 de 5.580 mm, no con el mástil alto. En
+  los bloques que incluyen W y EW hay un escalón h3 de 7.200 mm, igual
+  al apoyo, y el siguiente es 7.500 mm, 300 mm por encima. Esas filas
+  no traen kilogramos. Las curvas del folleto son kg frente al centro
+  de carga: el grupo FM-X 20 está en 2.000 kg a 600 mm y el FM-X 25 en
+  2.500 kg. La frase de 1.000 kg a 13 m no nombra modelo ni centro. El
+  manual trae una placa de ejemplo, con 1.500 kg a 600 mm en la fila de
+  7.400 mm, y dice que solo vale la placa de la carretilla. El chasis
+  estándar de FM-X 20 y FM-X 25 mide 920 mm y no deja pasar la base.
+  La variante estrecha N del FM-X 20 mide 790 mm.
   [FM-X](https://data.still.de/assets/products/Vehicles/Reach_Trucks/FM-X/pdfs/FM-X_EN_TD.pdf).
 - **Bastidor propio.** Sigue sin altura, tara y plano inferior. No hay
   ficha europea de ese bastidor con la luz de entrada de horquillas, y
