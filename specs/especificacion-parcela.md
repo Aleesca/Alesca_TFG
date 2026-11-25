@@ -114,6 +114,24 @@ los coeficientes de ocupación y edificabilidad, la altura y el encaje
 de los exteriores. PLATEA y PLAZA quedan como
 candidaturas condicionadas a que un redibujo demuestre cabida.
 
+Como sensibilidad de geometría, se ensaya un pasillo de **3,60 m** en
+ambos almacenes. Se conservan las 1.607 posiciones por familia de
+terminado, las 1.251 de entrada y la misma regla de filas, usando
+[`disponer`](../scripts/calcular_almacenamiento_preliminar.py).
+En 4N/3N se obtienen 4.805,46 m² de terminado y 1.847,64 m² de entrada.
+La PB estimada es 25.879,92 m² y excede ambas ocupaciones. En 5N/3N
+el almacén terminado baja a 3.956,04 m² y la PB a **25.030,50 m²**.
+Esa huella excede el techo de ocupación de PLATEA en 390,25 m² y
+deja 299,25 m² de margen de ocupación en PLAZA. En PLAZA quedan
+242,50 m² de parcela tras sumar
+aparcamiento y espera a la huella, antes de reservar patios, viales y
+afecciones. La banda de 32 × 12 m ante el frente de expedición de
+referencia, por sí sola, ocuparía 384 m². Estas cifras parten de
+la huella base y descuentan el ahorro de almacenes. Para aplicar 3,60 m
+se requiere comprobar el pasillo con la unidad cargada, maniobras,
+protecciones, cruces y régimen de
+circulación. [Retráctiles y estanterías](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención).
+
 ### Uso, acceso y agrupación
 
 - Confirmar con planeamiento y documentación municipal la admisión del mecanizado como **uso industrial principal**, incluidos el tratamiento térmico local, lavado y almacenamiento asociados, y comprobar el régimen ambiental aplicable. Una calificación logística requiere comprobar si admite esa actividad como principal.

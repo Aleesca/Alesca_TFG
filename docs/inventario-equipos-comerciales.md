@@ -145,6 +145,31 @@ dependen del encaje y de los recorridos.
   para el gálibo, la mayor cota del mástil extendido o de la carga elevada.
   [ETV MC 320](https://www.jungheinrich.com.au/products/new-forklifts/reach-trucks/etv-mc-320-1686358) ·
   [ETM/ETV 214/216](https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/1074650/7b72ea47758b84d517dbc1aec7b40981/etm-v-2-specsheet-en-2021-12-pdf-data.pdf).
+- **Retráctil Crown ESR 1225-1.6.** La tabla de mástiles publica
+  7.525 mm de elevación y 8.100 mm de mástil extendido para el
+  triplex TT Heavy Duty con carro portahorquillas inclinable de cuatro
+  rodillos. La altura extendida publicada se da sin respaldo de carga.
+  En 5N quedan 325 mm de elevación por encima del apoyo
+  a 7.200 mm. Para palé BSI de 1.200 mm longitudinales y 1.000 mm
+  transversales, batería opción 6, la tabla de pasillo da 2.808 mm
+  en TL y añade 21 mm para TT (2.829 mm). La corrección adicional
+  por desplazador integrado de esa tabla corresponde al modelo 1.4.
+  La figura de maniobra incorpora 200 mm en su definición de `Ast`.
+  La ficha da 1.600 kg nominales a 600 mm. Comprobar la placa
+  residual con el límite de diseño de 1.000 kg brutos y centro
+  provisional de carga de 600 mm. El chasis estándar deja 905 mm
+  entre brazos de apoyo frente a 1.000 mm de ancho transversal
+  del bastidor. Si la base ocupa todo ese ancho a la altura de
+  los brazos, la recogida centrada a ras de suelo solapa 47,5 mm
+  por cada lado. La tabla 2 publica 1.070 mm entre brazos para un
+  chasis alternativo de ESR 1245/1265, con 35 mm nominales por lado
+  sobre esa base. Confirmar las entradas para horquilla, la cota
+  inferior y los apoyos del bastidor para validar el barrido.
+  El registro de embalaje fija la base exterior de estudio y
+  deja pendientes la altura y la tara del bastidor propio.
+  [Crown ESR 1200, pp. 2–3 y 9–11](https://www.crown.com/content/dam/crown/pdfs/en-uk/specs/reach-truck-esr1200-spec-GB.pdf) ·
+  `almacenamiento-preliminar.json#/evidencia_operacion/carga_y_geometria` ·
+  `propuesta-embalaje-ciguenal.json#/hipotesis_propuesta`.
 - **Transpaleta Yale MP20XUX.** Para transporte a nivel de suelo,
   carga nominal de 2.000 kg a 600 mm, elevación de 202 mm,
   1,710–1,830 m de largo y 0,775 m de ancho. `Ast` de 1,910–2,030 m
@@ -179,5 +204,6 @@ residuos a retirar. [Balance de flujos de residuos](distribucion-planta.md#intra
 
 Los originales accesibles se registran con sus URL y revisiones en
 `data/fuentes/catalogo.json` mediante el
-[gestor de fuentes externas](gestion-fuentes.md). Las fichas PDF de las
-retráctiles enlazadas arriba quedaron pendientes de descarga por HTTP 403.
+[gestor de fuentes externas](gestion-fuentes.md). La ficha Crown ESR 1200
+está archivada. Las fichas de Jungheinrich quedaron pendientes de descarga
+por HTTP 403.
