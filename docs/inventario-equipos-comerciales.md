@@ -136,40 +136,58 @@ dependen del encaje y de los recorridos.
   el pasillo de 4,2 m en el cribado hasta comprobar el ancho de
   trabajo con el bastidor real. [Paletización convencional](https://www.mecalux.com/warehouse-racking-and-shelving/pallet-racking) ·
   [Alturas y holguras de estudio](../specs/especificacion-parcela.md#altura-libre-y-ampliación).
-- **Retráctil Jungheinrich ETV MC 320 / ETV 216.** Comparadores con
-  opciones de elevación de horquillas superiores a 7,5 m. Confirmar
-  oferta para España y capacidad residual al nivel superior, con el
-  peso, centro de gravedad y orientación del bastidor de 1,20 × 1,00 m.
-  En 5N, el apoyo está a 7,20 m antes del sobrelevantamiento. Para
-  validar el pasillo se necesita el `Ast` de la combinación real y
-  para el gálibo, la mayor cota del mástil extendido o de la carga elevada.
-  [ETV MC 320](https://www.jungheinrich.com.au/products/new-forklifts/reach-trucks/etv-mc-320-1686358) ·
-  [ETM/ETV 214/216](https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/1074650/7b72ea47758b84d517dbc1aec7b40981/etm-v-2-specsheet-en-2021-12-pdf-data.pdf).
-- **Retráctil Crown ESR 1225-1.6.** La tabla de mástiles publica
-  7.525 mm de elevación y 8.100 mm de mástil extendido para el
-  triplex TT Heavy Duty con carro portahorquillas inclinable de cuatro
-  rodillos. La altura extendida publicada se da sin respaldo de carga.
-  En 5N quedan 325 mm de elevación por encima del apoyo
-  a 7.200 mm. Para palé BSI de 1.200 mm longitudinales y 1.000 mm
-  transversales, batería opción 6, la tabla de pasillo da 2.808 mm
-  en TL y añade 21 mm para TT (2.829 mm). La corrección adicional
-  por desplazador integrado de esa tabla corresponde al modelo 1.4.
-  La figura de maniobra incorpora 200 mm en su definición de `Ast`.
-  La ficha da 1.600 kg nominales a 600 mm. Comprobar la placa
-  residual con el límite de diseño de 1.000 kg brutos y centro
-  provisional de carga de 600 mm. El chasis estándar deja 905 mm
-  entre brazos de apoyo frente a 1.000 mm de ancho transversal
-  del bastidor. Si la base ocupa todo ese ancho a la altura de
-  los brazos, la recogida centrada a ras de suelo solapa 47,5 mm
-  por cada lado. La tabla 2 publica 1.070 mm entre brazos para un
-  chasis alternativo de ESR 1245/1265, con 35 mm nominales por lado
-  sobre esa base. Confirmar las entradas para horquilla, la cota
-  inferior y los apoyos del bastidor para validar el barrido.
-  El registro de embalaje fija la base exterior de estudio y
-  deja pendientes la altura y la tara del bastidor propio.
-  [Crown ESR 1200, pp. 2–3 y 9–11](https://www.crown.com/content/dam/crown/pdfs/en-uk/specs/reach-truck-esr1200-spec-GB.pdf) ·
-  `almacenamiento-preliminar.json#/evidencia_operacion/carga_y_geometria` ·
-  `propuesta-embalaje-ciguenal.json#/hipotesis_propuesta`.
+- **Residual a la cota de 5N.** El apoyo superior está a 7.200 mm
+  antes del sobrelevantamiento, así que la horquilla tiene que superar
+  7.500 mm con 1.000 kg brutos a 600 mm. Ninguna ficha leída publica
+  la placa o la curva de capacidad residual en kg a esa altura y ese
+  centro. La nominal de la fila VDI no sustituye esa placa. No se elige
+  retráctil.
+- **Jungheinrich ETV 216, ETV 320 y ETV MC 320.** El PDF del dominio
+  del fabricante sigue sin descargarse. Las lecturas salen de copias
+  VDI en TVH (ETV 216, 08/2025), Liftfinder (ETV 320, 07/2025) e
+  IndiaMART (ETV MC 320, 05/2024), y no están archivadas como original
+  del fabricante. En el ETV 216 y en el ETV 320 el mástil triplex lista
+  7.400 y 7.700 mm. En el ETV MC 320 el triplex pasa de 7.100 a 7.700 mm.
+  Ninguno de los tres imprime un escalón de 7.500 mm. La luz entre
+  brazos del ETV en esas copias es 940 mm y solapa 30 mm por lado con
+  una base de 1.000 mm. No traen la curva de residual frente a la altura.
+- **Crown ESR 1225-1.6.** La tabla de mástiles publica 7.525 mm de
+  elevación y 8.100 mm de mástil extendido para el triplex TT Heavy
+  Duty, sin el respaldo de carga. Quedan 325 mm sobre el apoyo de
+  7.200 mm. La ficha da 1.600 kg nominales a 600 mm y no publica la
+  residual a 7.525 mm. Para palé BSI de 1.200 × 1.000 mm, batería
+  opción 6 y mástil TL, la celda de `Ast` del modelo 1.6 es 2.808 mm.
+  La columna de incremento imprime +21 mm para el triplex TT y no suma
+  esa cifra en la celda. Los 2.829 mm de la misma tabla son la celda TL
+  del palé GMA de 1.219 × 1.016 mm. El chasis estándar deja 905 mm
+  entre brazos y solapa 47,5 mm por lado si la base ocupa 1.000 mm a
+  esa altura. La tabla 2 publica 1.070, 1.105 y 1.255 mm en chasis
+  ESR 1245/1265. Esas luces dejan hueco sobre 1.000 mm y siguen sin
+  placa residual a 7,5 m.
+  [Crown ESR 1200, pp. 9–11](https://www.crown.com/content/dam/crown/pdfs/en-uk/specs/reach-truck-esr1200-spec-GB.pdf).
+- **Linde R25 F, serie 8923.** La fila VDI junta 2,5 t, centro 600 mm
+  y h3 de 7.500 mm. No hay curva de kg frente a la altura. La luz entre
+  brazos es 903 mm y solapa la base de 1.000 mm. Es una retráctil de
+  cuatro vías. Los R20 W-1470 y W-1670 de la serie 1120 publican 1.120
+  y 1.320 mm entre brazos. En la serie 1506 el mástil de h3 7.755 mm
+  (h4 8.310 mm) figura como equipo opcional también para R20 W-1470 y
+  W-1670. La misma serie sigue desde h3 9.755 mm. No hay curva de residual.
+  [R20–R25 F](https://www.linde-mh.com/media/Datasheets/EN_ds_r20_r25_f_8923_en_b_0125_view.pdf) ·
+  [R14–R25, serie 1120](https://www.linde-mh.com/media/Datasheets/EN_ds_r14_r25_hd_w_n_1120_en_c_0323_view.pdf).
+- **STILL FM-X 20/25 W y EW.** La ficha de 11/2025 publica h3 de 7.500 mm
+  en las tablas de mástil de los grupos FM-X 20 y FM-X 25, y luces entre
+  brazos de 1.120 mm (W) y 1.320 mm (EW). La nominal es 2.000 o 2.500 kg
+  a 600 mm. Las curvas del folleto son kg frente al centro de carga, no
+  frente a la altura. La frase de 1.000 kg a 13 m no nombra modelo ni
+  centro. El chasis estándar de FM-X 20 y FM-X 25 mide 920 mm y no
+  deja pasar la base. La variante estrecha N del FM-X 20 mide 790 mm.
+  [FM-X](https://data.still.de/assets/products/Vehicles/Reach_Trucks/FM-X/pdfs/FM-X_EN_TD.pdf).
+- **Bastidor propio.** Sigue sin altura, tara y plano inferior. No hay
+  ficha europea de ese bastidor con la luz de entrada de horquillas, y
+  no se rellena el hueco con un europalé. La base exterior de estudio
+  permanece en
+  `almacenamiento-preliminar.json#/evidencia_operacion/carga_y_geometria`
+  y `propuesta-embalaje-ciguenal.json#/hipotesis_propuesta`.
 - **Transpaleta Yale MP20XUX.** Para transporte a nivel de suelo,
   carga nominal de 2.000 kg a 600 mm, elevación de 202 mm,
   1,710–1,830 m de largo y 0,775 m de ancho. `Ast` de 1,910–2,030 m
@@ -205,5 +223,6 @@ residuos a retirar. [Balance de flujos de residuos](distribucion-planta.md#intra
 Los originales accesibles se registran con sus URL y revisiones en
 `data/fuentes/catalogo.json` mediante el
 [gestor de fuentes externas](gestion-fuentes.md). La ficha Crown ESR 1200
-está archivada. Las fichas de Jungheinrich quedaron pendientes de descarga
-por HTTP 403.
+está archivada. Las fichas Linde R20–R25 F, Linde serie 1120 y STILL FM-X
+se han leído en el dominio del fabricante y todavía no están en ese archivo.
+El PDF de Jungheinrich en su dominio sigue sin descargarse.
