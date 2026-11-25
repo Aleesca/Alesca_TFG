@@ -20,6 +20,8 @@ En el momento de realizar decisiones operativas, consulte al user si buscar fuen
 
 Cada encargo lleva solo los archivos y hechos necesarios, un resultado concreto y una respuesta breve con referencias. No delegues un paso solo por ser auxiliar de la tarea pedida.
 
+En las ejecuciones con subagentes, la búsqueda web que los subagentes principales indican con el plugin de Exa toma como agente web a Codex `gpt-6-luna` con razonamiento medium.
+
 En el caso de que haya que analizar la geometría de la culata y el cigüeñal, activa el MCP de Fusion para realizar esa tarea.
 
 No desarrolles la memoria como parte de otra tarea. No crees ni edites `.tex` de `TFG_Memoria/` salvo que el usuario lo pida en esa petición, o que el `.md` que se está ejecutando lo encargue de forma expresa. Una decisión, un cálculo o un dato nuevo no autorizan por sí solos a redactar el capítulo. 
