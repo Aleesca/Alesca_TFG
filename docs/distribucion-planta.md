@@ -1485,6 +1485,10 @@ Sensibilidad exacta de huella en planta al elevar niveles de estantería
 | Sensibilidad `S2` | `4N / 3N` | 5.369,34 | 2.085,72 (`54,6×38,2`) | 7.455,06 | 2.568,12 | 26.681,88 | 28.121,88 |
 | Sensibilidad `S3` | `5N / 3N` | 4.434,12 (`67,8×65,4`) | 2.085,72 | 6.519,84 | 3.503,34 | 25.746,66 | 27.186,66 |
 
+La [ficha de parcela](../specs/especificacion-parcela.md#cribado-con-almacenamiento-en-altura)
+contrasta S2 y S3 con los techos de ocupación y con la reserva inicial de
+aparcamiento y espera.
+
 Subir de `3N/2N` a `4N–5N/3N` exige comprobar en detalle las holguras verticales
 `Y3` (`100 mm` a `6 m` / `125 mm` a `9 m`, `UNE-EN 15620:2022`), cálculo estructural de segundo orden (`φ_uls >= 1/500`, `Qph`, impacto `2,5/1,25 kN` y deformación de losa, `UNE-EN 15512:2021+A1:2024`), inspección `PRSES`/experta `<= 12 meses` (`UNE-EN 15635:2010`), `Ast` de carretilla retráctil/transelevador, gálibo bajo cercha y protección PCI/RSCIEI (`RD 164/2025`).
 

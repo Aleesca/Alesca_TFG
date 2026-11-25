@@ -80,6 +80,40 @@ Si la ordenanza expresa los techos como coeficientes sobre una misma superficie 
 
 Con `o = 0,45` y `e = 0,45 m²/m²` sobre la misma base, el techo construido exigiría al menos **68.200 m² computables**, por encima de los 65.000 m² que exige la huella. Todavía habría que verificar la forma útil de la parcela y sus exteriores.
 
+### Cribado con almacenamiento en altura
+
+Los dos encajes `I-50/U-50` parten de 29.250 m² brutos en PB. Aplicar
+solo el ahorro de los almacenes, con pasillos de 4,2 m, da el siguiente
+cribado por superficie. Los excesos son positivos al rebasar el techo.
+[Sensibilidad de almacenes](../docs/distribucion-planta.md#consecuencias-sobre-emplazamiento-sensibilidad-en-altura-y-transporte-aéreo).
+
+| Niveles PT / ENT | PB estimada (m²) | Construido con `SUP-08` (m²) | Exceso PB PLATEA LI-1.7 (m²) | Exceso PB PLAZA ALI-30 (m²) |
+| --- | ---: | ---: | ---: | ---: |
+| 4N / 3N | 26.681,88 | 28.121,88 | 2.041,63 | 1.352,13 |
+| 5N / 3N | 25.746,66 | 27.186,66 | 1.106,41 | 416,91 |
+| 5N / 3N, trasladando todo el ahorro neto de E1 a la huella como sensibilidad | 25.618,66 | 27.058,66 | 978,41 | 288,91 |
+
+La tercera fila supone que los 128 m² netos liberados en `TAP-01` se
+convierten íntegramente en reducción de huella. Aún hay que reubicar los
+bloques, añadir el segundo torno si se confirma y sustituir las reservas
+por las envolventes de máquina, periféricos y accesos. En las tres filas
+se cumple el límite superficial de edificabilidad total y se supera el
+de ocupación de PB. [Inventario comercial](../docs/inventario-equipos-comerciales.md).
+
+En 5N/3N, sumar 8.340 m² de aparcamiento y 160 m² de espera a la PB
+estimada da **34.246,66 m²** en usos independientes. PLAZA carece de
+473,66 m² para ese programa parcial. En PLATEA quedan 953,70 m² antes de
+reservar patios, viales y zonas afectadas. La altura exterior, el contorno
+edificable, las maniobras y la autonomía del lote de PLATEA también
+requieren comprobación.
+
+Con el programa evaluado procede abrir el cribado a **parcelas de al menos
+50.000 m²**. Es un filtro de búsqueda. Las cajas de referencia aún
+requieren 57.876 m² en I y 50.301 m² en U. Comprobar la forma útil,
+los coeficientes de ocupación y edificabilidad, la altura y el encaje
+de los exteriores. PLATEA y PLAZA quedan como
+candidaturas condicionadas a que un redibujo demuestre cabida.
+
 ### Uso, acceso y agrupación
 
 - Confirmar con planeamiento y documentación municipal la admisión del mecanizado como **uso industrial principal**, incluidos el tratamiento térmico local, lavado y almacenamiento asociados, y comprobar el régimen ambiental aplicable. Una calificación logística requiere comprobar si admite esa actividad como principal.
