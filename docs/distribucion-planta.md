@@ -1295,7 +1295,23 @@ difusa en zonas de trabajo y proteger las exposiciones que causen
 deslumbramiento o sobrecalentamiento. Es un criterio para fachadas y huecos;
 no acredita un eje universal para la nave.
 
-### Programa espacial completo de tres familias (`19.202,18 m²` netos sin duplicidades)
+### Parque de partida para el inventario comercial
+
+El inventario toma **50 centros dedicados de `CUL-01`** (9 para
+`CUL-BRUTO`, 21 para `CUL-A` y 20 para `CUL-CIERRES`) y adopta
+**`TAP-01 E1`** con ATC, 6 centros, 144 s manuales por pieza y 384 m²
+de módulos de estudio. Con una unidad de referencia en `OP-20`, el parque
+de partida es de **124 puestos** (94 de aluminio, incluida la recepción
+común, y 30 de acero) más la reserva condicional `OP-95`. Frente a
+`I-50/U-50` con E0, E1 libera 128 m² netos de módulo y deja
+**19.610,18 m² netos** en PB y **21.050,18 m² netos construidos** con
+las dos plantas elevadas de `SUP-08`. Estas cifras conservan las esperas
+dedicadas y la base de manutención del programa de 50. La envolvente bruta
+de 29.250 m² sigue siendo la del dibujo publicado hasta redibujar los
+bloques con equipos y almacenes. Consultar [la ruta E1](rutas-fabricacion.md#ciclo-repetitivo-preliminar-de-la-tapa)
+y `encaje-espacial-iu.json#/solucion_cul01_dedicado_50/programa_espacial_variante_50`.
+
+### Programa espacial de comparación con 48 centros y E0
 
 El programa suma los `124` puestos base condicionados (`94` aluminio con
 recepción común contada una sola vez + `30` cigüeñal) más la reserva
@@ -1310,7 +1326,7 @@ sin duplicar bandas locales dentro de pasillos troncales ni pasillos internos de
 | `CUL-02` | Cat. B banco ergonómico asistido | 6 | 4,0 × 3,0 | 72,00 | `hipotesis_de_diseno` · Ayuda mecánica/polipasto prevista como hipótesis preventiva de diseño para culatas `14,2–15,6 kg` (`RD 487/1997`; Guía INSST 2024 Tabla 2: ref. `15/20/25 kg`) |
 | `CUL-03` | Cat. A célula (`4×3 m` + bandas `1,5/2,0 m`) | 5 | 7,0 × 7,0 | 245,00 | `hipotesis_de_diseno` · **Preliminar**: menor que `EcoCflex 3L` descartada (cuerpo `7,9×3,6 m`, `500 < 566,9 mm`); pendiente de oferta OEM para `566,9 mm` |
 | `CUL-04` | Cat. B banco ergonómico asistido | 12 | 4,0 × 3,5 | 168,00 | `hipotesis_de_diseno` · Control de liberación, calibres asignados y salida a bastidor |
-| `TAP-01` (`E0`) | Cat. A célula (`5×4 m` cuna 8° + bandas) | 8 | 8,0 × 8,0 | 512,00 | `dato_registrado` · Escenario `E0` activo (`324 s` manuales/pieza) |
+| `TAP-01` (`E0`) | Cat. A célula (`5×4 m` cuna 8° + bandas) | 8 | 8,0 × 8,0 | 512,00 | `dato_registrado` · Escenario de comparación `E0` (`324 s` manuales/pieza) |
 | `TAP-02` | Cat. B banco ergonómico asistido | 4 | 3,0 × 3,0 | 36,00 | `dato_registrado` · Desbarbado ISO 13715 con extracción localizada |
 | `TAP-03` | Cat. A célula (`4×3 m` + bandas + cestas 4) | 1 | 7,0 × 7,0 | 49,00 | `dato_registrado` · Lavadora acuosa por cestas de cuatro |
 | `TAP-04` | Cat. B banco ergonómico asistido | 3 | 3,5 × 3,0 | 31,50 | `dato_registrado` · Control dimensional y protección en bastidor de 12 |
@@ -1515,7 +1531,7 @@ máquina no equivale a un operario. Los gastos compartidos se asignarán por
 uso, sin imponer un reparto a partes iguales. El coste unitario no bloquea
 las relaciones funcionales del esquema conceptual.
 
-## Balance conjunto de referencia
+## Balance agregado de comparación
 
 El parque de referencia suma los puestos condicionados ya publicados. Culata y
 tapa reúnen `94`: recepción común `7`, centro de culata `48`, banco `6`, lavado
@@ -1524,9 +1540,9 @@ tapa reúnen `94`: recepción común `7`, centro de culata `48`, banco `6`, lava
 las `30` de `OP-10` a `OP-140`. El total es `124`. Quedan fuera `OP-95` y la
 dotación de los apoyos compartidos.
 
-`TAP-01` sigue en el escenario 0, con `8` centros condicionados y el ciclo
-preliminar no liberado. Los escenarios `1`, `2` y `3` permanecen cuantificados
-y sin activar.
+Este balance utiliza `TAP-01 E0` con 8 centros condicionados y ciclo
+preliminar. La selección y el presupuesto de módulos parten del
+[parque de partida para el inventario comercial](#parque-de-partida-para-el-inventario-comercial).
 
 La separación de circuitos de acero y de aluminio, la filtración dedicada de
 aceite y lodos CBN en `OP-90`, los lavados dedicados y las dos recepciones

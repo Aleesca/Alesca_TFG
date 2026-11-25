@@ -367,7 +367,7 @@ parada siguen los diagramas de esta página y los registros enlazados:
 | Familia | Secuencia de ruta y precedencia | Recursos compartidos | Ciclo físico frente a carga equivalente y espera de lote | Campos ausentes (`ND`) y cálculo que impiden |
 | --- | --- | --- | --- | --- |
 | **Culata** (`tiempos-ruta-estudio.json`) | `CUL-R` (`MAN-CUL`) → `CUL-01.1` (`CUL-BRUTO`) → `CUL-01.2` → `CUL-01.3` → `CUL-01.4` (`CUL-A`) → `CUL-01.5G` → `CUL-01.5C` (`CUL-CIERRES`) → `CUL-02` → `CUL-03` → `CUL-04`. | `recepcion` (`CUL-R`, `TAP-R`, `345,6 s/pz` conjunta en `recuento-puestos.json#/puestos/0`); `centro_culata` (`CUL-01.1`..`CUL-01.5C`, `2.534,874 s` sin prep.). | Todas las filas se modelan pieza a pieza (`piezas_simultaneas = 1`); `residencia_secuencial_s_sin_colas = 3.854,874 s`. `CUL-03` ocupa `200 s`, con `140 s` automáticos y `60 s` de manipulación. `CUL-04` ocupa `630 s`. El traslado de la descarga conserva la suma de ambos ciclos. | La ruta conserva los ciclos de estación. El catálogo aporta las reservas de atención y el modelo calcula la espera en una ventana determinista. |
-| **Tapa** (`balance-tapa.json`) | `TAP-R` → `TAP-01` (`ciclo_preliminar_no_liberado`, Escenario 0 en `#/comparativa_escenarios_TAP_01/0`) → `TAP-02` → `TAP-03` → `TAP-04`. | `recepcion` (`TAP-R`, `CUL-R` en `recuento-puestos.json#/puestos/0`). Los escenarios `1..3` de `TAP-01` quedan cuantificados sin activar. | `TAP-03` distingue ciclo físico **`210,0 s / cesta de 4`**, carga equivalente **`52,500 s/pz`** (`53,100 s/pz` con prep.) y espera de formación de lote de **`166,227 s`** (`#/residencia_fisica_serie_s/TAP_03_espera_formacion_lote_3_intervalos_s`), que eleva su residencia física a **`376,827 s`** (`1.238,593 s` en serie) **sin ocupar la lavadora**. `TAP-01` sigue condicionado a `revision_estabilizada` (`mecanica-tapa.json`). | Faltan claves separadas `estado_previo`, `proceso_s`, `auxiliares_s` y `control_s` por fila en `balance-tapa.json#/operaciones_finales_hipotesis/*` (los tiempos residen en `desglose_s` y `manual_s_pieza`). Impide cruzar el desglose automático/manual por subtarea de forma uniforme con `CUL` y `CIG`. |
+| **Tapa** (`balance-tapa.json`) | `TAP-R` → `TAP-01` (`ciclo_preliminar_no_liberado`, Escenario 0 en `#/comparativa_escenarios_TAP_01/0`) → `TAP-02` → `TAP-03` → `TAP-04`. | `recepcion` (`TAP-R`, `CUL-R` en `recuento-puestos.json#/puestos/0`). La fila representa la corrida de referencia E0. El inventario comercial adopta E1 según la comparación de escenarios de esta página. | `TAP-03` distingue ciclo físico **`210,0 s / cesta de 4`**, carga equivalente **`52,500 s/pz`** (`53,100 s/pz` con prep.) y espera de formación de lote de **`166,227 s`** (`#/residencia_fisica_serie_s/TAP_03_espera_formacion_lote_3_intervalos_s`), que eleva su residencia física a **`376,827 s`** (`1.238,593 s` en serie) **sin ocupar la lavadora**. `TAP-01` sigue condicionado a `revision_estabilizada` (`mecanica-tapa.json`). | Faltan claves separadas `estado_previo`, `proceso_s`, `auxiliares_s` y `control_s` por fila en `balance-tapa.json#/operaciones_finales_hipotesis/*` (los tiempos residen en `desglose_s` y `manual_s_pieza`). Impide cruzar el desglose automático/manual por subtarea de forma uniforme con `CUL` y `CIG`. |
 | **Cigüeñal** (`ruta-tiempos-ciguenal.json`) | `OP-10` → `OP-20` → `OP-30` → `OP-40` → `OP-50` → `OP-60` → `OP-70` → `OP-80` → `OP-90` (y rama condicional `OP-95`) → `OP-100` → `OP-110` → `OP-120` → `OP-130` → `OP-140`. | `turn_mill_OP30_40_50` (`OP-30`, `OP-40`, `OP-50`, amarre continuo); `centro_taladrado_OP60_110` (`OP-60` y `OP-110` no contiguas); `recepcion_ciguenal` queda aparte de `recepcion`. | `OP-80` distingue ciclo físico **`5.040,0 s / cesta de 36`** frente a carga equivalente **`140,000 s/pz`** (`140,600 s/pz` con prep.). La suma en serie (`6.260,09 s`) excluye espera para formar cesta y enfriamiento en aire (`#/resumen_pieza/limite_residencia`). `OP-95` (~`35–45 s/pz`, `1` unidad) es condicional si `Ra > 0,25 µm` (`#/nota_superacabado_condicional`). | Faltan tiempo de espera de cesta y enfriamiento de `OP-80`, campo `control_s` separado por fila y desglose interno de `operario_s`/`auxiliares_s` en `#/operaciones/*`. Impide cerrar la residencia física completa y las concurrencias de atención. |
 
 #### Atención manual de culata
@@ -396,8 +396,9 @@ tiempos de preparación y formación de cesta se gestionan por separado.
 Para regenerar el catálogo se usa
 `scripts/uv.ps1 run --locked python scripts/catalogar_fases_atencion.py`.
 
-`TAP-01` conserva E0 como referencia activa (324 s manuales) e incluye E1
-como alternativa condicionada (144 s manuales). E1 mantiene manuales los
+`TAP-01` adopta E1 (144 s manuales) para el inventario comercial.
+El catálogo de fases conserva E0 (324 s manuales) para reproducir los
+contrastes publicados. E1 mantiene manuales los
 amarres y las referencias e introduce cuatro cambios ATC de 12 s como
 hipótesis. Está sujeto a la revisión estabilizada del amarre y a verificar el
 preajuste y la envolvente de los cuatro conjuntos. Cada cronograma concilia
@@ -1037,12 +1038,17 @@ Para `300.000` buenas/año (`303.461` entradas con `η = 0,9906`), apertura `5.6
 | `TAP-04` | `135,600` | `135,600` | `135,000` | `3` | `3` | `2..4` | `31,5` |
 | **Total familia tapa** | **914,867** | **1.238,593** | **760,995** | **16** | **18** | — | **`1.517,3 h/año` lab. (`CMM` + ext.)** |
 
-El baseline activo mantiene el Escenario 0 (`7` nominales / `8` condicionados, `512 m²`) para preservar trazabilidad con `recuento-puestos.json`, pero `balance-tapa.json#/comparativa_escenarios_TAP_01` cuantifica la sensibilidad frente a automatización y estabilización de amarres sin activar cambios silenciosos:
+Las cifras agregadas de la tabla anterior y de `recuento-puestos.json`
+corresponden a E0. El parque para el inventario comercial adopta E1,
+cuantificado en `balance-tapa.json#/comparativa_escenarios_TAP_01/1`.
+Su aplicación al proceso sigue condicionada a la revisión estabilizada
+del amarre y a verificar el preajuste, la envolvente y el tiempo de los
+cuatro conjuntos de herramientas en el centro elegido.
 
 | Escenario `TAP-01` | Estado | Ciclo (`s`) | Ocupación (`s`) | Manual (`s`) | CNCs nom / cond | Superficie (`m²`) | Alcance técnico |
 | :---: | --- | ---: | ---: | ---: | :---: | ---: | --- |
-| **0 (Activo)** | **`ciclo_preliminar_no_liberado`** | **`442,072`** | **`443,272`** | **`324,0`** | **`7 / 8`** | **`512`** | 1 cabezal + cambios/reglajes manuales (`amarres` base con salvedades). |
-| 1 | Cuantificado (sin activar) | `310,072` | `311,272` | `144,0` | `5 / 6` | `384` *(−128)* | ATC `4` conjuntos preajustados (`−180 s` manual, `+48 s` ATC); `3` equivalentes manuales para el conjunto de centros. |
+| 0 | Comparación preliminar | `442,072` | `443,272` | `324,0` | `7 / 8` | `512` | 1 cabezal + cambios/reglajes manuales (`amarres` base con salvedades). |
+| **1** | **Referencia para el inventario** | `310,072` | `311,272` | `144,0` | `5 / 6` | `384` *(−128)* | ATC `4` conjuntos preajustados (`−180 s` manual, `+48 s` ATC). |
 | 2 | Cuantificado (sin activar) | `260,072` | `261,272` | `84,0` | `4 / 5` | `320` *(−192)* | ATC `4` conjuntos + doble actuador automático `JI1/JI2` solapado. |
 | 3 | Cuantificado (sin activar) | `248,072` | `249,272` | `60,0` | `4 / 5` | `320` *(−192)* | Escenario 2 + palpado por sonda (`12 s`) + contrapuntos `CP1/CP2` (`F139/F140`). |
 
