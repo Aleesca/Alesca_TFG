@@ -12,27 +12,33 @@ módulos previstos para seis centros.
 
 ## Preselección para dimensionar las estaciones críticas
 
-**OP-20.** Presupuestar dos tornos en paralelo como alternativa de
-dimensionamiento. Con 55,20 s de ocupación por pieza y 56,871888 s/entrada
-de takt efectivo, la carga estática baja de 97,06 % a 48,53 % por torno
-con reparto equilibrado. Con uno solo en servicio vuelve al 97,06 %,
-con 1,672 s por entrada de margen estático. La alternativa permite seguir
-produciendo durante la parada de un torno y su margen de recuperación
-depende del reparto de piezas, las colas y la disponibilidad efectiva.
-El ciclo y la recuperación quedan sujetos a verificar la carga asistida,
-las tres posiciones de amarre, el control de salto y diámetro, los buffers
-y la disponibilidad en el nuevo esquema. Ver [ruta de OP-20](rutas-fabricacion.md#fichas-de-operaciones-y-transferencias-op-10-a-op-140).
+**OP-20.** La referencia de estudio son dos tornos en paralelo. Con 55,20 s
+de ocupación por pieza y 56,871888 s/entrada, cada torno queda al 48,53 %
+si el reparto es equilibrado. Un torno solo en servicio vuelve al 97,06 %,
+con 1,672 s por entrada de margen estático. En la banda 1,35× una sola
+unidad admite como máximo 42,13 s. Para tres pistas de 20 mm, con
+ap = 2,1 mm, vc = 180 m/min y fn = 0,25 mm/rev, el tiempo teórico de
+corte es de 17,34 s a Ø69 mm y de 16,29 s a Ø64,8 mm. El proceso
+presupuestado es de 24 s. Con 30 s auxiliares y 1,20 s de preparación, la
+ocupación sigue en 55,20 s, 13,07 s por encima de ese techo. El
+cumplimiento del techo de 42,13 s queda pendiente de acreditar con un
+ciclo completo ofertado. Este cribado no selecciona torno ni cierra las
+tres posiciones de amarre, el control de salto y diámetro ni un cargador.
+Ver [ruta de OP-20](rutas-fabricacion.md#fichas-de-operaciones-y-transferencias-op-10-a-op-140).
 
-Como sensibilidad del número de tornos, se toma el
+La sensibilidad usa el motor del
 [contraste de continuidad](criterio-modelado-evaluacion.md#contraste-de-continuidad-de-las-tres-familias)
-con traslado nulo, su perfil de atención y `TAP-01 E0`. Se conserva el
-fallo de una unidad de `OP-20` durante 2.684,874 s desde la entrada 1.800
-y se cambia únicamente el número de tornos. Con 9.000 entradas por familia,
-el déficit transitorio máximo de cigüeñales respecto al nominal del mismo
-parque pasa de 50 piezas con un torno a 3 con dos. Las cuatro corridas
-cierran el balance de piezas. Esta sensibilidad permite presupuestar el
-segundo torno y comprobar después el efecto de los recorridos, el
-reparto y las esperas con el encaje comercial.
+con traslado nulo, su perfil de atención, `TAP-01 E0` y los 50 centros
+dedicados, y cambia solo el número de tornos. El fallo de una unidad
+durante 2.684,874 s desde la entrada 1.800, en 9.000 entradas, da un
+déficit máximo de 50 piezas con un torno y de 3 con dos. El saldo al
+cierre es cero en ambos casos. Con un torno, la vuelta al ritmo y la
+absorción se registran a los 48.499,825 s y 109.921,464 s desde el fin de
+la reparación. Con dos tornos, el pico de tres piezas queda entre cortes
+y el déficit es cero en todos los cortes de 180 entradas, por lo que ambos
+tiempos quedan sin valor. Esta comprobación no arrastra recorridos ni
+flota. El registro está en
+`data/fabricacion/resultados/contraste-tornos-op20.json`.
 
 - **Haas ST-30L**, comparador de bancada larga. Recorrido Z de 1.587 mm y
   husillo de 22,4 kW. Publica volteo de 533 mm y diámetro máximo
@@ -46,29 +52,42 @@ reparto y las esperas con el encaje comercial.
   extracción del transportador, el manipulador, la altura de retirada
   y el acceso a mantenimiento. Dos cajas suman 109,06 m² frente al
   módulo histórico de 48 m² para un torno. El plano sitúa las tomas de
-  aire y electricidad. Queda por confirmar la potencia de acometida de
-  la versión ofertada. [Ficha técnica](https://haascnc.com/reference-container/Technical-Details/Machines/Lathes/st-30l.html) · [Plano, pp. 1–3](https://haascnc.com/content/dam/haascnc/pdp_feed/mld/st-30l-ly-35l-ly_mld_2020-07.pdf) · [Guía de preinstalación](https://haascnc.com/pre-install-guide/st-30l).
+  aire y electricidad. La RD0036, revisión A, asigna al ST-30/ST-30L
+  113 kg en plato y 227 kg con contrapunto. Las cifras publicadas son
+  estimaciones que excluyen la masa del amarre y sirven para el cribado
+  preliminar del montaje. La forja de 30,413 kg queda por debajo de las
+  dos cifras. La misma nota pide contrapunto o luneta cuando la relación
+  longitud/diámetro supera 3. Con 726,70 mm, la relación supera 3 sobre
+  el volteo de Ø160 mm y sobre el bruto de Ø69 mm. La fila de 57 kg es
+  la del ST-30SS, no un límite de este modelo. La ficha del ST-30L(Y)
+  publica la misma longitud máxima de corte de 1.587 mm en los modelos
+  con eje Y, variable con el amarre, y un plato de 254 mm. La provisión
+  de luneta es una opción de fabricante, sin cota de este proceso.
+  [Ficha técnica](https://haascnc.com/reference-container/Technical-Details/Machines/Lathes/st-30l.html) · [Plano, pp. 1–3](https://haascnc.com/content/dam/haascnc/pdp_feed/mld/st-30l-ly-35l-ly_mld_2020-07.pdf) · [Guía de preinstalación](https://haascnc.com/pre-install-guide/st-30l) · [RD0036](https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/lathe-work-piece-weight-limits.html).
 - **CMZ TA Z1100**, alternativa de fabricante español. Recorrido Z de
-  1.100 mm, diámetro máximo de torneado de 460 mm y robot pórtico
-  opcional. El pórtico GL20II admite dos piezas de 10 kg cada una.
-  La forja de 30,413 kg requiere otra solución de carga asistida.
-  Para CMZ queda por obtener el plano en operación. El plano general
-  de Haas permite el cribado de dimensiones. En ambos casos quedan
-  la implantación con periféricos, la longitud útil con garras y
-  luneta, las tres posiciones de amarre, el volteo
-  libre de Ø160 mm sobre el eje principal más garras y útiles,
-  y el ciclo completo con carga y descarga.
+  1.100 mm y diámetro máximo de torneado de 460 mm. La página de la serie
+  no publica masa de pieza ni plano de instalación. El GL20II publica
+  20 kg de elevación y la presentación de dos piezas de 10 kg cada una.
+  La forja de 30,413 kg supera las dos. El GL 100, de 2 × 50 kg, queda
+  fuera de este cribado. El plano general de Haas permite el cribado de
+  dimensiones. En ambos casos quedan la implantación con periféricos, la
+  longitud útil con garras y luneta, las tres posiciones de amarre, el
+  volteo libre de Ø160 mm sobre el eje principal más garras y útiles, y
+  el ciclo completo con carga y descarga.
   [Serie TA](https://www.cmz.com/en/ta-series/) · [Pórtico GL20II](https://www.cmz.com/es/gantry-loader/).
 
-**CUL-03.** Presupuestar cinco cámaras individuales. La ruta requiere
-una envolvente funcional de 700 × 400 × 250 mm para la culata de 566,9 mm,
-la cuna inclinada y el colector. Requiere comprobar el paso por puerta,
-el giro de la carga, la limpieza y el secado con el útil instalado. Con
-140 s automáticos, 60 s de maniobras y 30 s de preparación amortizada,
-la carga estática de las cinco cámaras es del 80,88 %. A igualdad de
-maniobras y preparación, se llega al 100 % a 194,36 s automáticos.
+**CUL-03.** La referencia de estudio sigue en cinco cámaras individuales.
+La ruta requiere una envolvente funcional de 700 × 400 × 250 mm para la
+culata de 566,9 mm, la cuna inclinada y el colector. La ocupación de
+estudio suma 230 s por entrada, con 140 s automáticos, 60 s de maniobras
+y 30 s de preparación amortizada. Cuatro cámaras aportan 227,488 s por
+entrada. Con cinco, el margen es de 54,359 s por entrada y la utilización
+es del 80,88 %. A igualdad de maniobras y preparación, se llega al 100 %
+a 194,36 s automáticos. Esto no cualifica el lavado ni dimensiona
+acometidas. `CUL-3`, `CUL-5` y `CUL-6` siguen sin función y fuera del ciclo.
 [Ruta y condiciones de CUL-03](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata) ·
-[Capacidad en el programa de implantación](distribucion-planta.md#capacidad-de-lavado-control-y-auditoría-de-culata).
+[Capacidad en el programa de implantación](distribucion-planta.md#capacidad-de-lavado-control-y-auditoría-de-culata) ·
+[Ficha de la pieza](definicion-tecnica-piezas.md#entrada-salida-y-magnitudes).
 
 - **MecWash Maxi 600**, comparador publicado en catálogo. Cámara
   nominal de 600 × 600 × (800–1.000) mm y cuerpo de
@@ -76,24 +95,33 @@ maniobras y preparación, se llega al 100 % a 194,36 s automáticos.
   inundación/aspersión, chorros dirigidos con útil y secado por aire y vacío.
   Las bandas de estudio dan **6,830 × 6,015 m (41,08 m²)** antes de
   situar mesa de carga, colector, tratamiento de agua, extracción y
-  mantenimiento. Confirmar disponibilidad y carga útil. [Catálogo, pp. 4 y 6](https://www.mecwash.com/downloads/mecwash-brochure.pdf).
+  mantenimiento. La abertura útil y la carga máxima quedan pendientes
+  de confirmar. [Catálogo, pp. 4 y 6](https://www.mecwash.com/downloads/mecwash-brochure.pdf).
 - **MecWash MWX600**, candidata de la gama publicada en la web.
-  La ficha declara cámara de 600 mm de ancho, 600 mm de alto y
-  800–2.000 mm de largo, carga máxima de 200 kg y cuerpo de
-  **4,254 × 2,780 × 2,500 m**. Publica giro u oscilación de cesta
-  entre 3 y 10 rpm. Con las mismas bandas
-  se dibuja una caja de **7,254 × 6,780 m (49,18 m²)** antes de
-  periféricos. Para ambos modelos faltan plano de instalación, abertura
-  útil, ciclo con la receta de proyecto y acometidas cuantificadas.
-  La noticia de lanzamiento anuncia una abertura de 600 × 660 mm
-  y da dos cotas de cámara para 1.000 mm de largo (600 × 660 mm
-  en el texto y 600 × 600 mm en el pie de foto). Se necesita el
-  plano de la configuración para confirmar la cámara útil. En el
-  cribado nominal de la abertura se orienta el eje de 700 mm en el
-  sentido de entrada y se presenta una sección de 400 × 250 mm
-  frente al hueco. Quedan por verificar el paso y el barrido durante
-  el giro con la cuna y el colector de las ocho guías, y que el útil
-  permita el escurrido a 15°. [Gama MWX](https://www.mecwash.com/industrial-parts-washers/mwx/) ·
+  La tabla vigente da una cámara de 600 × 600 × 800–2.000 mm
+  (ancho × alto × largo), una carga máxima de 200 kg y un cuerpo de
+  **4,254 × 2,780 × 2,500 m** (ancho × fondo × alto). Con las mismas
+  bandas se dibuja una caja de **7,254 × 6,780 m (49,18 m²)** antes de
+  periféricos. El eje de 700 mm se orienta al largo y deja 100 mm sobre
+  el mínimo de 800 mm. La sección de 400 × 250 mm entra en 600 × 600 mm. La noticia
+  da una abertura de 600 × 660 mm y una cámara de 600 × 660 × 1.000 mm
+  en el texto, mientras que el pie de foto da 600 × 600 × 1.000 mm. La
+  sección de estudio de 400 × 250 mm cabe nominalmente en la abertura
+  anunciada y en ambas secciones de cámara. La ficha vigente no separa
+  la abertura de puerta y no hay plano de instalación. La culata a 15°
+  sobre el eje largo, con 270,0 mm de ancho y 80,559 mm de alto, proyecta
+  281,7 × 147,7 mm, dentro de la envolvente de estudio. Esa envolvente
+  sigue siendo la caja funcional con cuna y colector, no un sólido medido.
+  La cesta publica 3–10 rpm de giro u oscilación, sin eje. La diagonal
+  de la sección de estudio es 471,7 mm y cabe en 600 mm si el giro es
+  el del largo y la sección va centrada. Esa condición no está publicada.
+  La página de la serie
+  publica, para la gama que incluye la MWX600, lavado y aclarado por
+  inundación o aspersión, chorro dedicado, purga de aire, ultrasonidos y
+  secado por aire caliente y por vacío. La receta de estudio conserva
+  40 + 5 + 20 + 15 + 60 s. El catálogo no sustituye esos tiempos. La
+  culata de 14,194 kg queda por debajo de 200 kg; la masa de la cuna no
+  está pesada. [Gama MWX](https://www.mecwash.com/industrial-parts-washers/mwx/) ·
   [Abertura anunciada](https://www.mecwash.com/news/company-news/mecwash-unveils-the-mwx600-the-next-generation-in-aqueous-component-cleaning).
 - **TEIJO** cita la descarbonización de culatas y bloques antes de
   reacondicionarlos y describe el lavado acuoso con recirculación
@@ -102,19 +130,21 @@ maniobras y preparación, se llega al 100 % a 194,36 s automáticos.
 
 ## Equipos de producción y auxiliares
 
-Las cantidades corresponden al parque de partida, con dos tornos en el
-caso de dimensionamiento de `OP-20`. Este caso suma 125 puestos base y una
-reserva `OP-95`. Las cantidades de accesorios, estanterías y carretillas
-dependen del encaje y de los recorridos.
+Las cantidades de esta tabla son la referencia de estudio del inventario:
+dos tornos en `OP-20` y cinco lavadoras de culata. Ese caso suma 125
+puestos base y una reserva `OP-95`. Los 124 puestos y los 19.610,18 m²
+del parque de partida conservan una unidad de `OP-20`. Las cantidades de
+accesorios, estanterías y carretillas dependen del encaje y de los
+recorridos.
 
 | Puesto | Uds. | Datos disponibles | Dato que gobierna la implantación o el proceso |
 | --- | ---: | --- | --- |
 | `REC-AL`, `CUL-02/04`, `TAP-02/04`, `OP-10/140` | 7 / 6 / 12 / 4 / 3 / 3 / 2 | Bancos con dotación según ruta. | Modelo de ayuda mecánica, masas con útiles, extracción, alcances y gálibo de carga. |
 | `CUL-01` | 50 | Haas VF-4SS como comparador del centro vertical, recorridos 1.270 × 508 × 635 mm, husillo 12.000 rpm y cambiador 30+1. [Catálogo, p. 2](https://pub-aem.haascnc.com/content/dam/haascnc/assets/seriesflyers/20.01_vfss_4-pager.pdf). | Plano con indexador, útiles, extracción y mantenimiento por amarre. |
-| `CUL-03` | 5 | MecWash Maxi 600 / MWX600. | Confirmar cámara y ciclo con cuna, instalaciones y acceso. |
+| `CUL-03` | 5 | MecWash Maxi 600 / MWX600. | Cribado nominal de cámara en la ficha. Siguen sin oferta el ciclo con cuna, la masa del útil y el plano de instalación. |
 | `TAP-01` | 6 | Escenario 1, con cuatro conjuntos preajustados en ATC. | Centro compatible con barras, cuna de 8°, amarre estabilizado y cuatro cambios de 12 s. |
 | `TAP-03` | 1 | Lavado acuoso por cestas de cuatro. | Equipo y cuna con receta de 210 s por cesta, consumos y medidas de instalación. |
-| `OP-20` | 2 | Haas ST-30L / CMZ TA Z1100. | Verificación de ciclo y manipulación con tres posiciones de amarre. |
+| `OP-20` | 2 | Haas ST-30L / CMZ TA Z1100. | Referencia de dos tornos. Siguen sin cerrar el ciclo ofertado, las tres posiciones de amarre y el cargador. |
 | `OP-30–50` | 4 | Komatsu GPM240, comparador de fresado interior de cigüeñal, 6,400 × 4,000 × 2,550 m. Su volteo de 240 mm queda por debajo de los 248 mm libres de la preforma sobre el eje excéntrico, antes de añadir garras. [Ficha oficial](https://www.komatsu.com/en-us/products/equipment/machine-tools/crankshaft-processing-machines/gpm240). | Equipo que ejecute la secuencia turn-mill con amarre continuo y gálibo con garras. |
 | `OP-60/110` | 4 compartidas | Mollart DrillSprint, 3,000 × 1,500 m para 750 mm de profundidad de taladro, motor de husillo de 7,5 kW y rango Ø2–22 mm con un husillo. Su opción de giro admite hasta Ø72 mm. Widma FLEX OH-900 publica longitudes de 500–900 mm y envolvente máxima Ø210 mm para taladrado de agujeros de aceite. [Mollart, p. 4](https://www.graffmachinetools.com/upload_area/78-baitygundrill/misc/mollart.pdf) · [Widma FLEX OH](https://www.widma.com/product/flex-series-machines/flex-oh-series-flex-machine-for-crankshaft-oil-hole-drilling/). | Cuna, alcance y ciclo de ambos programas. Verificar el acceso a galerías en OP-60, el amarre y los diez taladros de brida en OP-110, y la refrigeración con la configuración ofertada. |
 | `OP-70` | 2 | Inducción con enfriador, tanque de polímero y extracción. [Gama industrial EMA Indutec](https://www.ema-indutec.com/the-company/download/). | Generador, útiles, potencia absorbida, circuito de temple y envolvente de mantenimiento. |

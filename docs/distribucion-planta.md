@@ -1205,7 +1205,10 @@ describe chorros dirigidos a través del útil para culatas. La oferta
 específica debe acreditar la envolvente con cuna, accesos, ciclo
 completo con maniobras y limpieza y secado según el plan de control.
 Los 500 mm de pieza máxima de EcoCflex 3L quedan por debajo de los 566,9 mm
-de la culata. El módulo espacial sigue siendo una reserva de estudio.
+de la culata. El cribado nominal de cámara de la MWX600 está en el
+[inventario comercial](inventario-equipos-comerciales.md): admite la caja
+de estudio en las cotas publicadas y no sustituye la receta de 140 s ni
+una oferta de ciclo. El módulo espacial sigue siendo una reserva de estudio.
 
 #### Carga de laboratorio para el estudio
 
@@ -1312,6 +1315,10 @@ bloques con equipos y almacenes. Consultar [la ruta E1](rutas-fabricacion.md#cic
 y `encaje-espacial-iu.json#/solucion_cul01_dedicado_50/programa_espacial_variante_50`.
 Los comparadores, sus dimensiones de catálogo y las condiciones de selección
 están en el [inventario comercial](inventario-equipos-comerciales.md).
+Esos 124 puestos y esos 19.610,18 m² netos siguen siendo el programa de
+una unidad de `OP-20`. La referencia de estudio de ese inventario pasa a
+dos tornos y mantiene cinco lavadoras. El redibujo de 234 × 125 m ya
+ensayó esas cantidades y no recupera cabida en PLATEA ni en PLAZA.
 
 ### Programa espacial de comparación con 48 centros y E0
 
@@ -1326,7 +1333,7 @@ sin duplicar bandas locales dentro de pasillos troncales ni pasillos internos de
 | `REC-AL` | Cat. B banco ergonómico asistido | 7 | 3,5 × 3,0 | 73,50 | `dato_registrado` · Recepción común culata+tapa con ayuda mecánica (`RD 487/1997`) |
 | `CUL-01` | Cat. A célula (`5×4 m` + bandas `1,5/2,0 m`) | 48 | 8,0 × 8,0 | 3.072,00 | `dato_registrado` · Extracción localizada en origen (`BASEQUIM 031`) |
 | `CUL-02` | Cat. B banco ergonómico asistido | 6 | 4,0 × 3,0 | 72,00 | `hipotesis_de_diseno` · Ayuda mecánica/polipasto prevista como hipótesis preventiva de diseño para culatas `14,2–15,6 kg` (`RD 487/1997`; Guía INSST 2024 Tabla 2: ref. `15/20/25 kg`) |
-| `CUL-03` | Cat. A célula (`4×3 m` + bandas `1,5/2,0 m`) | 5 | 7,0 × 7,0 | 245,00 | `hipotesis_de_diseno` · **Preliminar**: menor que `EcoCflex 3L` descartada (cuerpo `7,9×3,6 m`, `500 < 566,9 mm`); pendiente de oferta OEM para `566,9 mm` |
+| `CUL-03` | Cat. A célula (`4×3 m` + bandas `1,5/2,0 m`) | 5 | 7,0 × 7,0 | 245,00 | `hipotesis_de_diseno` · Módulo de reserva `7,0 × 7,0 m`. El cribado nominal de cámara está en el inventario; la oferta del ciclo instalado sigue pendiente. `EcoCflex 3L` sigue descartada (`500 < 566,9 mm`) |
 | `CUL-04` | Cat. B banco ergonómico asistido | 12 | 4,0 × 3,5 | 168,00 | `hipotesis_de_diseno` · Control de liberación, calibres asignados y salida a bastidor |
 | `TAP-01` (`E0`) | Cat. A célula (`5×4 m` cuna 8° + bandas) | 8 | 8,0 × 8,0 | 512,00 | `dato_registrado` · Escenario de comparación `E0` (`324 s` manuales/pieza) |
 | `TAP-02` | Cat. B banco ergonómico asistido | 4 | 3,0 × 3,0 | 36,00 | `dato_registrado` · Desbarbado ISO 13715 con extracción localizada |
