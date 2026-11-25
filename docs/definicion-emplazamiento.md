@@ -269,7 +269,10 @@ preliminares no son una certificación de acceso.
 Los totales de potencia, agua, efluente y residuos siguen en null en
 produccion-preliminar.json (`data/emplazamiento/produccion-preliminar.json`).
 Por decisión del autor, esas demandas se fijarán con la distribución de planta,
-las máquinas y el cálculo de producción. La comparación preliminar admite
+las máquinas y el cálculo de producción. El
+[inventario comercial](inventario-equipos-comerciales.md#acometidas-y-corrientes-residuales)
+recoge las cotas y cargas parciales de catálogo y el balance inicial de
+remoción de material. La comparación preliminar admite
 que la comprobación de servicios quede pendiente.
 El contraste por candidatura distingue la red publicada del parque de la
 capacidad asignada a la parcela: PLATEA anuncia electricidad, agua y tratamiento sin cifras de

@@ -1310,6 +1310,8 @@ dedicadas y la base de manutención del programa de 50. La envolvente bruta
 de 29.250 m² sigue siendo la del dibujo publicado hasta redibujar los
 bloques con equipos y almacenes. Consultar [la ruta E1](rutas-fabricacion.md#ciclo-repetitivo-preliminar-de-la-tapa)
 y `encaje-espacial-iu.json#/solucion_cul01_dedicado_50/programa_espacial_variante_50`.
+Los comparadores, sus dimensiones de catálogo y las condiciones de selección
+están en el [inventario comercial](inventario-equipos-comerciales.md).
 
 ### Programa espacial de comparación con 48 centros y E0
 
