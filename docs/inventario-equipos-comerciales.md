@@ -136,12 +136,17 @@ dependen del encaje y de los recorridos.
   el pasillo de 4,2 m en el cribado hasta comprobar el ancho de
   trabajo con el bastidor real. [Paletización convencional](https://www.mecalux.com/warehouse-racking-and-shelving/pallet-racking) ·
   [Alturas y holguras de estudio](../specs/especificacion-parcela.md#altura-libre-y-ampliación).
-- **Residual a la cota de 5N.** El apoyo superior está a 7.200 mm
-  antes del sobrelevantamiento, así que la horquilla tiene que superar
-  7.500 mm con 1.000 kg brutos a 600 mm. Ninguna ficha leída publica
-  la placa o la curva de capacidad residual en kg a esa altura y ese
-  centro. La nominal de la fila VDI no sustituye esa placa. No se elige
-  retráctil.
+- **Residual a la cota de 5N.** El apoyo superior de 5N está a 7.200 mm:
+  cuatro pasos de 1.800 mm, y cada paso es 1.500 mm de unidad, 150 mm
+  de larguero y 150 mm de holgura de colocación. La horquilla tiene que
+  superar ese apoyo en el sobrelevantamiento de depósito, y esa cota
+  adicional no está cuantificada. Los 7,5 m del encargo de cribado no
+  son una altura calculada. La capacidad que hay que leer es 1.000 kg
+  brutos a 600 mm a la altura de ese depósito. La coronación de la
+  carga, 8.700 mm, es la cota para el gálibo bajo cercha y no es la
+  altura de las horquillas. Ninguna ficha leída publica la placa de
+  residual en kg a la altura del depósito y a 600 mm. La nominal de la
+  fila VDI no sustituye esa placa. No se elige retráctil.
 - **Jungheinrich ETV 216, ETV 320 y ETV MC 320.** El PDF del dominio
   del fabricante sigue sin descargarse. Las lecturas salen de copias
   VDI en TVH (ETV 216, 08/2025), Liftfinder (ETV 320, 07/2025) e
@@ -163,7 +168,7 @@ dependen del encaje y de los recorridos.
   entre brazos y solapa 47,5 mm por lado si la base ocupa 1.000 mm a
   esa altura. La tabla 2 publica 1.070, 1.105 y 1.255 mm en chasis
   ESR 1245/1265. Esas luces dejan hueco sobre 1.000 mm y siguen sin
-  placa residual a 7,5 m.
+  placa residual a la altura del depósito.
   [Crown ESR 1200, pp. 9–11](https://www.crown.com/content/dam/crown/pdfs/en-uk/specs/reach-truck-esr1200-spec-GB.pdf).
 - **Linde R25 F, serie 8923.** La fila VDI junta 2,5 t, centro 600 mm
   y h3 de 7.500 mm. No hay curva de kg frente a la altura. La luz entre
