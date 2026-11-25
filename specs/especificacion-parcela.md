@@ -132,6 +132,14 @@ se requiere comprobar el pasillo con la unidad cargada, maniobras,
 protecciones, cruces y régimen de
 circulación. [Retráctiles y estanterías](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención).
 
+El redibujo de `I-50` con las reservas de `OP-20`, `CUL-03` y `TAP-01` E1
+mantiene `29.250 m²` en `4N/3N` y en `5N/3N` mientras el pasillo interior
+sigue en `4,2 m`. Con `3,6 m` la envolvente redibujada es `28.500 m²` y
+supera los techos de ocupación de PLATEA y de PLAZA. Las plantas bajas
+estimadas de esta sección descuentan el ahorro de estantería sobre la nave
+de referencia; el redibujo no las convierte en cabida. El registro es
+`data/distribucion-planta/resultados/encaje-comercial.json`.
+
 ### Uso, acceso y agrupación
 
 - Confirmar con planeamiento y documentación municipal la admisión del mecanizado como **uso industrial principal**, incluidos el tratamiento térmico local, lavado y almacenamiento asociados, y comprobar el régimen ambiental aplicable. Una calificación logística requiere comprobar si admite esa actividad como principal.

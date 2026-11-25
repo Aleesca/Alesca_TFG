@@ -1487,7 +1487,21 @@ Sensibilidad exacta de huella en planta al elevar niveles de estantería
 
 La [ficha de parcela](../specs/especificacion-parcela.md#cribado-con-almacenamiento-en-altura)
 contrasta S2 y S3 con los techos de ocupación y con la reserva inicial de
-aparcamiento y espera.
+aparcamiento y espera. El redibujo de `I-50` con dos tornos en `OP-20`,
+cinco lavadoras en `CUL-03`, `TAP-01` en E1 y almacenes `4N/3N` o `5N/3N`
+conserva la envolvente de `234 × 125 m` (`29.250 m²`) con el pasillo
+interior de `4,2 m`. El bloque de terminado mantiene `65,4 m` en el lado
+que fija el largo, y el acortamiento del otro lado queda dentro de los
+`125 m` que ocupan los servicios del norte. En `5N` el recorrido de ida de
+culata mide `346,94 m`, frente a `375,54 m` en `4N`, porque el lavado
+acompaña al almacén más corto. Con pasillo de `3,6 m` la envolvente
+mediría `228 × 125 m` (`28.500 m²`) y seguiría por encima de los techos de
+PLATEA (`3.859,75 m²`) y de PLAZA (`3.170,25 m²`). Ese pasillo no se
+adopta. Las columnas de nave aproximada descuentan la superficie de
+estantería de la nave de referencia. El registro está en
+`encaje-comercial.json` y en el plano `encaje-comercial.html`. No cierra
+la capacidad residual de la retráctil, la recogida del bastidor ni la
+elección entre `I-50` y `U-50`.
 
 Subir de `3N/2N` a `4N–5N/3N` exige comprobar en detalle las holguras verticales
 `Y3` (`100 mm` a `6 m` / `125 mm` a `9 m`, `UNE-EN 15620:2022`), cálculo estructural de segundo orden (`φ_uls >= 1/500`, `Qph`, impacto `2,5/1,25 kN` y deformación de losa, `UNE-EN 15512:2021+A1:2024`), inspección `PRSES`/experta `<= 12 meses` (`UNE-EN 15635:2010`), `Ast` de carretilla retráctil/transelevador, gálibo bajo cercha y protección PCI/RSCIEI (`RD 164/2025`).
