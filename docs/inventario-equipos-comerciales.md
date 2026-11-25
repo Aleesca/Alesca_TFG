@@ -147,19 +147,27 @@ dependen del encaje y de los recorridos.
   tasa 2.000 kg a 500 mm. La coronación de la carga, 8.700 mm, es la
   cota para el gálibo bajo cercha y no es la altura de las horquillas.
 - **Cierre del cribado de 5N.** Hace falta, a la vez, luz entre brazos
-  mayor que la base de 1.000 mm y kilogramos impresos a 600 mm en un
-  mástil que supere el apoyo. Las fichas que imprimen esos kilogramos
-  no abren la base. HELI CQD16 y CQD20 GB2SLi dan 1.300 kg y 1.700 kg
-  a 7.500 mm y 600 mm en el mástil ZSM750, con 900 mm entre brazos.
-  El EP CQD16/20RV2 marca 915 mm entre brazos; sus curvas no se leen
-  sin interpolar y no se usan. Los chasis que sí abren la base, STILL
-  FM-X W/EW, Linde R20 W y las opciones anchas del Crown ESR 1245/1265,
-  no imprimen kilogramos frente a la altura. No hay masa, alcance ni
-  rigidez de mástil de esas configuraciones para rehacer la placa, y
-  no se les aplica un porcentaje de otras fichas. La EFG 320 llega a
-  7.000 mm, por debajo del apoyo, y su curva publicada es de kilogramos
-  frente al centro, no frente a la altura. 5N queda fuera de las fichas
-  leídas. No se elige retráctil.
+  mayor que la base de 1.000 mm y kilogramos impresos a 600 mm por
+  encima del apoyo. El libro de datos BT Reflex de octubre de 2017
+  imprime esa pareja en la tabla de capacidad real a 600 mm. El RRE200H
+  con topes de apoyo marca 1.880 kg a h23 de 7.500 mm en los tres
+  compartimentos de batería, de 347, 419 y 491 mm, en la fila de mástil
+  tipo B. El encabezado lista 900, 1.100 y 1.300 mm entre brazos, y la
+  nota dice que 1.300 mm es sin topes. 1.100 mm deja 50 mm por lado
+  frente a la base de 1.000 mm. La fila anterior impresa es h23 de
+  7.000 mm, por debajo del apoyo, así que 7.500 mm es la primera por
+  encima: 300 mm sobre 7.200 mm. Esa diferencia no cuantifica el
+  sobrelevantamiento. 1.880 kg queda por encima de la unidad de 1.000 kg.
+  La tabla dice horquillas estándar, carro estándar y desplazador
+  lateral con o sin él, según CE. No se elige el RRE200H. HELI CQD16 y
+  CQD20 GB2SLi imprimen 1.300 kg y 1.700 kg a 7.500 mm y 600 mm, con
+  900 mm entre brazos, y no abren la base. El EP CQD16/20RV2 marca
+  915 mm; sus curvas no se leen sin interpolar. El cociente medio de
+  ese muestreo no se aplica a ningún chasis. STILL FM-X W/EW, Linde
+  R20 W y las opciones anchas del Crown ESR 1245/1265 siguen sin
+  kilogramos frente a la altura. La EFG 320 llega a 7.000 mm y su curva
+  publicada es de kilogramos frente al centro.
+  [BT Reflex, p. 231](https://www.kraftvelar.is/wp-content/uploads/2018/11/RRE140H-RRE250H-allar-ger%C3%B0ir.pdf) ·
   [HELI G2 1,6–2,0 t](https://helieurope.eu/wp-content/uploads/2024/02/G2-1.6-2.0-series-lithium-battery-reach-truck-80V.pdf) ·
   [EP CQD16/20RV2](https://ep-equipment.com/wp-content/uploads/2021/09/CQD16-20RV2.pdf).
 - **Jungheinrich.** Las fichas VDI oficiales de las series vigentes
