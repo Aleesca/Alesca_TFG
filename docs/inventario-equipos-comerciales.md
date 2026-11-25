@@ -141,12 +141,27 @@ dependen del encaje y de los recorridos.
   de larguero y 150 mm de holgura de colocación. La horquilla tiene que
   superar ese apoyo en el sobrelevantamiento de depósito, y esa cota
   adicional no está cuantificada. Los 7,5 m del encargo de cribado no
-  son una altura calculada. La capacidad que hay que leer es 1.000 kg
-  brutos a 600 mm a la altura de ese depósito. La coronación de la
-  carga, 8.700 mm, es la cota para el gálibo bajo cercha y no es la
-  altura de las horquillas. Ninguna ficha leída publica la placa de
-  residual en kg a la altura del depósito y a 600 mm. La nominal de la
-  fila VDI no sustituye esa placa. No se elige retráctil.
+  son una altura calculada. Los 600 mm son el centro de la unidad de
+  estudio: la base mide 1.200 mm en la dirección de las horquillas y una
+  unidad centrada sitúa el centro a unos 600 mm, mientras la EFG 320
+  tasa 2.000 kg a 500 mm. La coronación de la carga, 8.700 mm, es la
+  cota para el gálibo bajo cercha y no es la altura de las horquillas.
+- **Cierre del cribado de 5N.** Hace falta, a la vez, luz entre brazos
+  mayor que la base de 1.000 mm y kilogramos impresos a 600 mm en un
+  mástil que supere el apoyo. Las fichas que imprimen esos kilogramos
+  no abren la base. HELI CQD16 y CQD20 GB2SLi dan 1.300 kg y 1.700 kg
+  a 7.500 mm y 600 mm en el mástil ZSM750, con 900 mm entre brazos.
+  El EP CQD16/20RV2 marca 915 mm entre brazos; sus curvas no se leen
+  sin interpolar y no se usan. Los chasis que sí abren la base, STILL
+  FM-X W/EW, Linde R20 W y las opciones anchas del Crown ESR 1245/1265,
+  no imprimen kilogramos frente a la altura. No hay masa, alcance ni
+  rigidez de mástil de esas configuraciones para rehacer la placa, y
+  no se les aplica un porcentaje de otras fichas. La EFG 320 llega a
+  7.000 mm, por debajo del apoyo, y su curva publicada es de kilogramos
+  frente al centro, no frente a la altura. 5N queda fuera de las fichas
+  leídas. No se elige retráctil.
+  [HELI G2 1,6–2,0 t](https://helieurope.eu/wp-content/uploads/2024/02/G2-1.6-2.0-series-lithium-battery-reach-truck-80V.pdf) ·
+  [EP CQD16/20RV2](https://ep-equipment.com/wp-content/uploads/2021/09/CQD16-20RV2.pdf).
 - **Jungheinrich.** Las fichas VDI oficiales de las series vigentes
   se han leído en jungheinrich.de y jungheinrich.es. El `b4` del ETV
   es 940 mm en 2i, 3, 3i, 4i, C y Q; en la serie 2 el ETV 210/212 marca
@@ -245,4 +260,4 @@ Los originales accesibles se registran con sus URL y revisiones en
 [gestor de fuentes externas](gestion-fuentes.md). La ficha Crown ESR 1200
 está archivada. Las fichas Linde R20–R25 F, Linde serie 1120 y STILL FM-X
 se han leído en el dominio del fabricante y todavía no están en ese archivo.
-El PDF de Jungheinrich en su dominio sigue sin descargarse.
+Las fichas oficiales de Jungheinrich se han leído en su dominio y todavía no están en ese archivo.
