@@ -15,13 +15,29 @@ módulos previstos para seis centros.
 **OP-20.** Presupuestar dos tornos en paralelo como alternativa de
 dimensionamiento. Con 55,20 s de ocupación por pieza y 56,871888 s/entrada
 de takt efectivo, la carga estática baja de 97,06 % a 48,53 % por torno
-con reparto equilibrado. Con uno solo en servicio vuelve al 97,06 %.
+con reparto equilibrado. Con uno solo en servicio vuelve al 97,06 %,
+con 1,672 s por entrada de margen estático. La alternativa permite seguir
+produciendo durante la parada de un torno y su margen de recuperación
+depende del reparto de piezas, las colas y la disponibilidad efectiva.
 El ciclo y la recuperación quedan sujetos a verificar la carga asistida,
 las tres posiciones de amarre, el control de salto y diámetro, los buffers
 y la disponibilidad en el nuevo esquema. Ver [ruta de OP-20](rutas-fabricacion.md#fichas-de-operaciones-y-transferencias-op-10-a-op-140).
 
+Como sensibilidad del número de tornos, se toma el
+[contraste de continuidad](criterio-modelado-evaluacion.md#contraste-de-continuidad-de-las-tres-familias)
+con traslado nulo, su perfil de atención y `TAP-01 E0`. Se conserva el
+fallo de una unidad de `OP-20` durante 2.684,874 s desde la entrada 1.800
+y se cambia únicamente el número de tornos. Con 9.000 entradas por familia,
+el déficit transitorio máximo de cigüeñales respecto al nominal del mismo
+parque pasa de 50 piezas con un torno a 3 con dos. Las cuatro corridas
+cierran el balance de piezas. Esta sensibilidad permite presupuestar el
+segundo torno y comprobar después el efecto de los recorridos, el
+reparto y las esperas con el encaje comercial.
+
 - **Haas ST-30L**, comparador de bancada larga. Recorrido Z de 1.587 mm y
-  husillo de 22,4 kW. El plano general da **5,389 × 2,500 × 2,289 m**
+  husillo de 22,4 kW. Publica volteo de 533 mm y diámetro máximo
+  de corte de 381 mm con BOT o 349 mm con BMT65. El plano general
+  da **5,389 × 2,500 × 2,289 m**
   en operación con iluminación superior (2,070 m de alto sin ella)
   y acota 2,968 m de fondo máximo de servicio y 2,845 m para extraer
   el transportador. Con las bandas de
@@ -31,12 +47,18 @@ y la disponibilidad en el nuevo esquema. Ver [ruta de OP-20](rutas-fabricacion.m
   y el acceso a mantenimiento. Dos cajas suman 109,06 m² frente al
   módulo histórico de 48 m² para un torno. El plano sitúa las tomas de
   aire y electricidad. Queda por confirmar la potencia de acometida de
-  la versión ofertada. [Ficha técnica](https://haascnc.com/reference-container/Technical-Details/Machines/Lathes/st-30l.html) · [Plano, pp. 1–3](https://haascnc.com/content/dam/haascnc/pdp_feed/mld/st-30l-ly-35l-ly_mld_2020-07.pdf).
+  la versión ofertada. [Ficha técnica](https://haascnc.com/reference-container/Technical-Details/Machines/Lathes/st-30l.html) · [Plano, pp. 1–3](https://haascnc.com/content/dam/haascnc/pdp_feed/mld/st-30l-ly-35l-ly_mld_2020-07.pdf) · [Guía de preinstalación](https://haascnc.com/pre-install-guide/st-30l).
 - **CMZ TA Z1100**, alternativa de fabricante español. Recorrido Z de
-  1.100 mm y robot pórtico opcional. Solicitar plano en operación,
-  longitud útil con garras y luneta, capacidad de amarre con la
-  forja de 30,413 kg, volteo efectivo y oferta de ciclo completo.
-  [Serie TA](https://www.cmz.com/en/ta-series/).
+  1.100 mm, diámetro máximo de torneado de 460 mm y robot pórtico
+  opcional. El pórtico GL20II admite dos piezas de 10 kg cada una.
+  La forja de 30,413 kg requiere otra solución de carga asistida.
+  Para CMZ queda por obtener el plano en operación. El plano general
+  de Haas permite el cribado de dimensiones. En ambos casos quedan
+  la implantación con periféricos, la longitud útil con garras y
+  luneta, las tres posiciones de amarre, el volteo
+  libre de Ø160 mm sobre el eje principal más garras y útiles,
+  y el ciclo completo con carga y descarga.
+  [Serie TA](https://www.cmz.com/en/ta-series/) · [Pórtico GL20II](https://www.cmz.com/es/gantry-loader/).
 
 **CUL-03.** Presupuestar cinco cámaras individuales. La ruta requiere
 una envolvente funcional de 700 × 400 × 250 mm para la culata de 566,9 mm,
@@ -63,7 +85,20 @@ maniobras y preparación, se llega al 100 % a 194,36 s automáticos.
   se dibuja una caja de **7,254 × 6,780 m (49,18 m²)** antes de
   periféricos. Para ambos modelos faltan plano de instalación, abertura
   útil, ciclo con la receta de proyecto y acometidas cuantificadas.
-  [Gama MWX](https://www.mecwash.com/industrial-parts-washers/mwx/).
+  La noticia de lanzamiento anuncia una abertura de 600 × 660 mm
+  y da dos cotas de cámara para 1.000 mm de largo (600 × 660 mm
+  en el texto y 600 × 600 mm en el pie de foto). Se necesita el
+  plano de la configuración para confirmar la cámara útil. En el
+  cribado nominal de la abertura se orienta el eje de 700 mm en el
+  sentido de entrada y se presenta una sección de 400 × 250 mm
+  frente al hueco. Quedan por verificar el paso y el barrido durante
+  el giro con la cuna y el colector de las ocho guías, y que el útil
+  permita el escurrido a 15°. [Gama MWX](https://www.mecwash.com/industrial-parts-washers/mwx/) ·
+  [Abertura anunciada](https://www.mecwash.com/news/company-news/mecwash-unveils-the-mwx600-the-next-generation-in-aqueous-component-cleaning).
+- **TEIJO** cita la descarbonización de culatas y bloques antes de
+  reacondicionarlos y describe el lavado acuoso con recirculación
+  filtrada. Queda por identificar una configuración con dimensiones
+  útiles, colector, secado y tiempos compatibles. [Catálogo TEIJO 2025](https://teijo.no/uploads/btrlZiHZ/TEIJO_kuvasto_WEB_ver1-2025.pdf).
 
 ## Equipos de producción y auxiliares
 
