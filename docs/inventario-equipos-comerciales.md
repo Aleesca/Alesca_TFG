@@ -147,15 +147,15 @@ dependen del encaje y de los recorridos.
   altura de las horquillas. Ninguna ficha leída publica la placa de
   residual en kg a la altura del depósito y a 600 mm. La nominal de la
   fila VDI no sustituye esa placa. No se elige retráctil.
-- **Jungheinrich ETV 216, ETV 320 y ETV MC 320.** El PDF del dominio
-  del fabricante sigue sin descargarse. Las lecturas salen de copias
-  VDI en TVH (ETV 216, 08/2025), Liftfinder (ETV 320, 07/2025) e
-  IndiaMART (ETV MC 320, 05/2024), y no están archivadas como original
-  del fabricante. En el ETV 216 y en el ETV 320 el mástil triplex lista
-  7.400 y 7.700 mm. En el ETV MC 320 el triplex pasa de 7.100 a 7.700 mm.
-  Ninguno de los tres imprime un escalón de 7.500 mm. La luz entre
-  brazos del ETV en esas copias es 940 mm y solapa 30 mm por lado con
-  una base de 1.000 mm. No traen la curva de residual frente a la altura.
+- **Jungheinrich.** Las fichas VDI oficiales de las series vigentes
+  se han leído en jungheinrich.de y jungheinrich.es. El `b4` del ETV
+  es 940 mm en 2i, 3, 3i, 4i, C y Q; en la serie 2 el ETV 210/212 marca
+  900 mm y el 214/216 marca 940 mm. El ETM marca 780 o 790 mm. Ninguna
+  de esas fichas deja pasar una base de 1.000 mm ni trae kilogramos
+  frente a la altura. En el ETV 214/216 el primer h3 por encima del
+  apoyo de 7.200 mm es 7.310 mm, sin kg. El ETV MC 320 de la copia de
+  05/2024 sigue aparte: su triplex pasa de 7.100 a 7.700 mm y tampoco
+  trae la curva.
 - **Crown ESR 1225-1.6.** La tabla de mástiles publica 7.525 mm de
   elevación y 8.100 mm de mástil extendido para el triplex TT Heavy
   Duty, sin el respaldo de carga. Quedan 325 mm sobre el apoyo de
@@ -181,9 +181,12 @@ dependen del encaje y de los recorridos.
   y h3 de 7.500 mm. No hay curva de kg frente a la altura. La luz entre
   brazos es 903 mm y solapa la base de 1.000 mm. Es una retráctil de
   cuatro vías. Los R20 W-1470 y W-1670 de la serie 1120 publican 1.120
-  y 1.320 mm entre brazos. En la serie 1506 el mástil de h3 7.755 mm
-  (h4 8.310 mm) figura como equipo opcional también para R20 W-1470 y
-  W-1670. La misma serie sigue desde h3 9.755 mm. No hay curva de residual.
+  y 1.320 mm entre brazos y dejan pasar la base. En la serie 1506 el
+  primer h3 opcional por encima del apoyo de 7.200 mm es 7.255 mm
+  (h4 7.810 mm), 55 mm por encima, también para R20 W-1470 y W-1670.
+  El de 7.755 mm sigue siendo opcional. Esas filas no traen kilogramos.
+  Las fichas leídas en linde-mh.com, .de y .es no publican la curva de
+  residual frente a la altura.
   [R20–R25 F](https://www.linde-mh.com/media/Datasheets/EN_ds_r20_r25_f_8923_en_b_0125_view.pdf) ·
   [R14–R25, serie 1120](https://www.linde-mh.com/media/Datasheets/EN_ds_r14_r25_hd_w_n_1120_en_c_0323_view.pdf).
 - **STILL FM-X 20/25 W y EW.** La ficha de 11/2025 publica luces entre
