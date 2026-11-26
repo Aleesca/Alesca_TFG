@@ -1,61 +1,66 @@
 # Propuesta de organización espacial de la planta
 
-Esta propuesta organiza el mecanizado, el tratamiento térmico local, el
-lavado y el control de culatas, tapas de culata y cigüeñales, sus almacenes
-y sus servicios. El bloque automático de `recuento-puestos.json` conserva el
-desglose de culata y tapa, mientras que las entradas de dimensionamiento del
-cigüeñal (`OP-10..OP-140`) se incorporan desde `ruta-tiempos-ciguenal.json`
-en la sección dedicada de este documento. Como planta externa especializada en
-la fabricación de estas tres familias, las piezas liberadas se embalan y expiden
-desde `ALM-PT` a través de `SUP-01-07-OP-OUT` hacia la fábrica del cliente,
-donde se realizan el montaje y ensayo del motor (sin reserva de interfaz de
-montaje en planta). No incluye gimnasio, dotación cerrada de CMM, nómina
-industrial oficial (pendiente en [dimensionado de plantilla](dimensionado-plantilla.md))
-ni proyecto de detalle PCI/RSCIEI. Es una propuesta preliminar verificada en
-geometría y grafo de pasillos con el bloque social/oficinas de tres plantas
-(`SUP-08`: `960,00 m²` en planta baja y `2.400,00 m²` construidos) y la fachada
-directa de muelles de `ALM-ENT` y `ALM-PT` ya incorporados; no fija una
-implantación aprobada ni sustituye la elección del emplazamiento ni la
-simulación estocástica.
+> **Estado vigente:** **`I-50` comercial** (`204,6 × 116,2 m`, `23.774,52 m²` en
+> planta baja / `25.214,52 m²` construidos con `P2+P3` de `SUP-08`, `125`
+> puestos base + reserva condicional `OP-95`, `50` centros dedicados `CUL-01`
+> `9+21+20`, `6` centros `TAP-01 E1` con ATC, `2` tornos `OP-20`, `5` lavadoras
+> `CUL-03`, `4` centros `OP-30–50` comp. `Komatsu GPM320`, almacenes `5N/5N ·
+> 3,60 m` bajo `10,0–10,5 m` libres y `14` pares totales de manutención;
+> registrado en `data/distribucion-planta/resultados/encaje-comercial.json` y
+> [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html),
+> con contraste dinámico en `data/fabricacion/resultados/contraste-manutencion-comercial-iu.json`)
+> es la **[configuración interior de referencia cerrada](#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial)**,
+> con **`U-50` comercial** (`193,0 × 125,2 m`, `24.163,60 m²` PB / `25.603,60 m²`
+> construidos) como contingencia documentada de parcela compacta. Las tablas y
+> encajes de `48` centros compartidos `CUL-01` / `TAP-01 E0` (`8` centros) / `1
+> OP-20` / almacenes `3N/2N` / nave bruta de `29.250,00 m²` PB
+> (`recuento-puestos.json`, `balance-tapa.json` y `encaje-espacial-iu.json`, más
+> [esquema-general.html](../data/distribucion-planta/resultados/esquema-general.html))
+> se conservan en este documento únicamente como **antecedentes reproducibles de
+> cálculo** y referencia paramétrica previa.
 
-Las [rutas de fabricación](rutas-fabricacion.md) desarrollan las precedencias,
-los controles, las esperas y las decisiones de calidad de culata, tapa y
-cigüeñal. La tapa y el cigüeñal entran como familias propias de mecanizado
-y recuento de puestos; su montaje conjunto sobre el motor queda fuera. El
-[esquema consultable a escala](../data/distribucion-planta/resultados/esquema-general.html)
-y el registro canónico `data/distribucion-planta/resultados/encaje-espacial-iu.json`
-reúnen el programa espacial completo de tres familias (`19.490,18 m²` netos en
-planta baja y `20.930,18 m²` construidos con `P2+P3` de `SUP-08`), el contraste
-`I` frente a `U` en igualdad de área bruta (`29.250,00 m²` en planta baja /
-`30.690,00 m²` construidos), el catálogo de cruces y la matriz de distancias
-multipuerto Manhattan con paso directo almacén–playa de muelle, apoyados en el
-marco normativo de `data/distribucion-planta/fuentes/normativa-implantacion-iu.json`.
+Esta propuesta organiza el mecanizado, el tratamiento térmico local, el lavado
+y el control de culatas, tapas de culata y cigüeñales, sus almacenes y sus
+servicios (`recuento-puestos.json` para culata y tapa; `ruta-tiempos-ciguenal.json`
+para `OP-10..OP-140`). Como planta externa especializada, las piezas liberadas
+se embalan y expiden desde `ALM-PT` vía `SUP-01-07-OP-OUT` hacia la fábrica del
+cliente (sin reserva de interfaz de montaje ni ensayo de motor). No incluye
+gimnasio, dotación cerrada de CMM, nómina industrial oficial (pendiente en
+[dimensionado de plantilla](dimensionado-plantilla.md)) ni proyecto de detalle
+PCI/RSCIEI. La configuración interior `I-50` comercial queda verificada en
+geometría, grafo de pasillos y contraste dinámico de manutención con `SUP-08`
+(`960,00 m²` PB / `2.400,00 m²` construidos) y fachada directa de muelles; no
+fija una implantación definitiva en parcela ni sustituye la elección del
+emplazamiento ni la simulación estocástica.
+
+Las [rutas de fabricación](rutas-fabricacion.md) fijan precedencias, controles,
+esperas y decisiones de calidad. La línea base comercial compactada reside en
+`data/distribucion-planta/resultados/encaje-comercial.json` y
+[encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html);
+el antecedente paramétrico previo sin compactar y la matriz Manhattan se
+conservan en `data/distribucion-planta/resultados/encaje-espacial-iu.json` y
+[esquema-general.html](../data/distribucion-planta/resultados/esquema-general.html),
+apoyados en `data/distribucion-planta/fuentes/normativa-implantacion-iu.json`.
 
 ## Envolvente provisional de la nave y comprobación de suficiencia
 
-Como antecedente histórico de partida, la fase previa de dos familias comparó
-dos cajas de ensayo de una sola planta de **120 × 100 m** y **150 × 80 m**
-(**12.000,00 m²** brutos) junto a una plantilla de `10.831,46 m²` en
-`data/emplazamiento/envolvente-planta-preliminar.json` (`antecedente_distribuido_con_stock_recepcion_950_no_programa_vigente`).
-Con el programa vigente ampliado a tres familias y **300.000 piezas buenas/año
-por familia** (`303.461` entradas con `η = 0,9906`), la comprobación cuantitativa
-en `encaje-espacial-iu.json` demuestra que **12.000 m² son insuficientes**: los
-42 bloques funcionales canónicos suman ya **19.490,18 m² netos en planta baja
-antes de pasillos troncales, ramales y corredores peatonales** (`10.023,18 m²`
-de almacenes `3N/2N` + `5.901,00 m²` de producción con `OP-95` + `1.104,00 m²` de
-playas de muelles + `362,00 m²` de WIP y cuarentenas + `2.100,00 m²` de apoyos
-incluyendo `960,00 m²` en PB de `SUP-08`, más `1.440,00 m²` elevados en `P2+P3`
-hasta **`20.930,18 m²` construidos netos**).
-
-Para contrastar `I` frente a `U` en igualdad de programa y de huella bruta sin
-recortar funciones ni pasillos tras alojar `SUP-08` (`3` plantas) y adosar los
-almacenes a su fachada de muelles, se adoptan dos envolventes comunes de
-estudio de **29.250,00 m² en planta baja** (**`30.690,00 m²` construidos totales**
-incluyendo `1.440,00 m²` de `P2+P3`): **234,0 × 125,0 m** (`I`, relación `1,872:1`)
-y **195,0 × 150,0 m** (`U`, relación `1,300:1`). Este aumento respecto a
-`12.000 m²` y respecto a la caja previa de `28.000 m²` traslada consecuencias
-directas sobre ocupación PB y edificabilidad total de las candidaturas de
-[definición del emplazamiento](definicion-emplazamiento.md), recogidas más abajo.
+La fase previa de dos familias comparó cajas de una planta de **120 × 100 m** y
+**150 × 80 m** (**12.000,00 m²** brutos; plantilla `10.831,46 m²` en
+`data/emplazamiento/envolvente-planta-preliminar.json`,
+`antecedente_distribuido_con_stock_recepcion_950_no_programa_vigente`). Con el
+programa vigente de tres familias (**300.000 piezas buenas/año por familia**,
+`303.461` entradas con `η = 0,9906` y reserva binomial de `613` en
+[rendimiento de producción](rendimiento-produccion.md)), **`12.000 m²` resultan
+insuficientes**: los `42` bloques históricos de `encaje-espacial-iu.json` suman
+ya **`19.490,18 m²` netos en PB** (**`20.930,18 m²` construidos** con `P2+P3`
+de `SUP-08`, desglosados en el
+[programa espacial de comparación](#programa-espacial-de-comparación-con-48-centros-y-e0))
+antes de pasillos. Para contrastar `I` frente a `U` en igualdad de programa y
+huella tras alojar `SUP-08` y adosar los almacenes a muelles, se adoptaron
+envolventes previas de **29.250,00 m² PB** (**`30.690,00 m²` construidos**):
+**234,0 × 125,0 m** (`I`, `1,872:1`) y **195,0 × 150,0 m** (`U`, `1,300:1`), en
+sustitución de la caja previa de `28.000 m²`, trasladando requisitos directos a
+[definición del emplazamiento](definicion-emplazamiento.md).
 
 Las tres referencias externas siguientes se conservan únicamente como
 contraste histórico de formas y distinción de superficies, sin escalar
@@ -75,34 +80,24 @@ registro de referencias de envolvente (`data/distribucion-planta/fuentes/envolve
 
 ## Criterio de organización
 
-Se propone una **distribución por familias de producto**. Las tres familias del
-programa (culata, tapa de culata y cigüeñal) operan para **300.000 piezas
-buenas/año por familia**, conservando `recuento-puestos.json` para culata y tapa
-e incorporando los puestos y cargas del cigüeñal (`OP-10..OP-140`) desde
-`ruta-tiempos-ciguenal.json`. Los servicios de apoyo se comparten donde resulte
-conveniente, manteniendo segregación estricta entre aluminio y acero. Dentro de
-cada familia, los puestos siguen la secuencia de sus operaciones; las rutas fijan
-precedencias, transferencias de amarre y controles de parada. Siguen abiertos
-los proveedores de equipos y la implantación detallada de planta.
+Se propone una **distribución por familias de producto** para culata, tapa y
+cigüeñal (**300.000 piezas buenas/año por familia**, `recuento-puestos.json` y
+`ruta-tiempos-ciguenal.json`), compartiendo servicios auxiliares donde proceda
+bajo segregación estricta de aluminio y acero. Dentro de cada familia los
+puestos siguen la secuencia operativa de su ruta; siguen abiertos los
+proveedores de equipos y la implantación detallada.
 
-Estas referencias industriales apoyan estudiar esta organización:
+Referencias industriales que apoyan esta organización (como precedentes de
+principio, no muestra estadística ni modelo copiable):
 
-- [JLR, Engine Manufacturing Centre, 2014](https://media.jaguarlandrover.com/news/2014/10/jaguar-land-rover-opens-its-state-art-engine-manufacturing-centre)
-  describe líneas diferenciadas para culata y cigüeñal, con operaciones de
-  lavado y controles durante el recorrido. Su instalación también fabrica
-  otros componentes y monta motores: esas partes no se trasladan a este caso.
-- [GROB, línea de culatas de Mannheim, 2017](https://www.grobgroup.com/en/news-media/detail/article/inauguration-of-the-new-grob-cylinder-head-machining-line-for-hgv-engine-platforms/)
-  combina módulos de mecanizado, máquinas especiales y transfer. Muestra que
-  una línea de una familia puede reunir varias tecnologías.
-- [FFG/MAG, Digital Factory, 2020](https://ffg-ea.com/en/companies/press/releases/digital-factory/)
-  trata conjuntamente mecanizado, automatización, lavado y medición al
-  desarrollar el layout y estudiar su flujo. Su ejemplo de mecanizado de
-  bloques se usa como referencia metodológica; el bloque motor no se incorpora
-  al alcance del TFG.
-
-Son ejemplos industriales, no una muestra estadística de todo el sector.
-Respaldan principios de organización, pero no permiten copiar una planta ni
-afirmar que una forma geométrica sea siempre la mejor.
+- [JLR, Engine Manufacturing Centre, 2014](https://media.jaguarlandrover.com/news/2014/10/jaguar-land-rover-opens-its-state-art-engine-manufacturing-centre):
+  líneas diferenciadas de culata y cigüeñal con lavado y controles en recorrido
+  (su montaje y otros componentes quedan fuera del TFG).
+- [GROB, línea de culatas de Mannheim, 2017](https://www.grobgroup.com/en/news-media/detail/article/inauguration-of-the-new-grob-cylinder-head-machining-line-for-hgv-engine-platforms/):
+  combina módulos de mecanizado, máquinas especiales y transfer dentro de una familia.
+- [FFG/MAG, Digital Factory, 2020](https://ffg-ea.com/en/companies/press/releases/digital-factory/):
+  trata conjuntamente mecanizado, automatización, lavado y medición al estudiar
+  el flujo (el bloque motor citado no entra en el TFG).
 
 ## Layout general propuesto
 
@@ -145,23 +140,15 @@ representa norte geográfico ni proporciones de superficie.
 | Primeros auxilios | Junto al acceso de personal, localizable desde producción | Facilitar atención y acceso desde el exterior |
 | Conexión futura a montaje y ensayo | En el lado de salida de los productos liberados | Conservar una interfaz logística futura sin desarrollar todavía esas actividades |
 
-Las filas de personas conservan relaciones de organización. El desglose de
-locales y la condición de fachada de los almacenes están en el criterio de
-autor siguiente. Ese criterio no sustituye las cifras de `SUP-08`.
-
-La disposición del almacén de entrada y del de salida no obliga a construir
-dos edificios. Pueden ser zonas diferenciadas de un mismo conjunto logístico.
-El criterio de autor exige, además, que cada almacén quede pegado a la fachada
-de sus muelles para la carga y la descarga directa al camión. Las alternativas
-calculadas no lo cumplen.
-Las relaciones entre lavado, controles y fluidos de las tres familias se
-detallan en [apoyos compartidos](#apoyos-compartidos-y-efectos-de-las-rutas).
-
-La separación de personas y vehículos se adopta como criterio de organización.
-La [guía de transporte interno de HSE](https://www.hse.gov.uk/workplacetransport/)
-respalda la segregación de recorridos. Se utiliza como buena práctica
-preventiva, sin atribuirle carácter de normativa española. El esquema prevé
-accesos peatonales diferenciados y conexiones controladas con producción.
+Las filas de personas conservan relaciones organizativas (sin sustituir las
+cifras de `SUP-08`). Los almacenes de entrada y salida pueden integrar un mismo
+conjunto logístico, siempre pegados a su fachada de muelles sin troncal
+interpuesto, criterio cumplido en `encaje-espacial-iu.json` y `encaje-comercial.json`
+([fachada de muelles](#fachada-de-muelles-resuelta-sin-troncal-interpuesto-i-vs-u);
+apoyos en [apoyos compartidos](#apoyos-compartidos-y-efectos-de-las-rutas)). La
+separación peatón–vehículo con accesos diferenciados se apoya preventivamente en
+la [guía de transporte interno de HSE](https://www.hse.gov.uk/workplacetransport/)
+sin atribuirle carácter normativo español.
 
 ## Criterio de autor del bloque social y de la fachada de muelles
 
@@ -175,93 +162,59 @@ cálculo de `encaje-espacial-iu.json`** y del plano a escala.
 
 ### Programa e implantación de tres plantas en `SUP-08` (`2.400,00 m²` construidos)
 
-Para dimensionar `SUP-08` sin falsificar la nómina industrial pendiente en
+Para dimensionar `SUP-08` sin falsificar la nómina pendiente en
 [dimensionado de plantilla](dimensionado-plantilla.md) (que sigue en `null`),
-se adopta una **hipótesis de diseño auditable en tres capas**:
+se adopta una **hipótesis de diseño auditable en tres capas**: (1) **`96`
+operarios directos/turno** del escenario precomercial (`TAP-01 E0`, `1 OP-20`,
+`48 CUL-01`; `89` polivalentes, `124` bajo `H-RES-01`), pendiente de conciliar
+con los **`94` puestos directos** de `I-50` comercial en
+`plans/intenciones-plantilla-sup08-aparcamiento.md` (conservando `52–61` como
+cota parcial previa); (2) **`12` indirectos/turno** (`4` mantenimiento, `3`
+calidad/`SUP-03`, `4` intralogística/muelles, `1` utillaje/`SUP-04`), total
+**`108` personas/turno** (`324` equiv. en 3 turnos antes de absentismo y
+solapes); y (3) **`42` puestos diurnos** en oficinas/recepción (`P2+P3` y PB)
+más **`15–20` visitas/externos** (punta de relevo `~180–210` operarios + `42`
+oficina + `15–20` externos).
 
-1. **Producción directa por turno:** **`96` operarios directos/turno** en el
-   escenario base simulado de `540` entradas (`89` con polivalencia total sin
-   desplazamiento; `124` bajo reserva `H-RES-01` por ciclo y preparación). Se
-   conserva la cota previa `52–61` solo como referencia parcial de carga.
-2. **Indirectos de taller por turno (hipótesis de diseño):** **`12` puestos**
-   (mantenimiento `4`, calidad/`SUP-03` `3`, intralogística/muelles `4` y
-   utillaje/`SUP-04` `1`), elevando la dotación de taller a **`108` personas por
-   turno** (`324` equivalentes nominales en 3 turnos antes de absentismo y
-   solapes de relevo).
-3. **Personal diurno de oficinas, dirección y recepción:** **`42` puestos fijos
-   y de uso** repartidos entre `P2`, `P3` y recepción de planta baja, más una
-   concurrencia externa estimada de **`15–20` visitas, auditorías y catering**
-   (punta de relevo en vestuarios y comedor: `~180–210` operarios + `42`
-   oficina + `15–20` externos).
+`SUP-08` ocupa la esquina Sur-Este (`y = 0`) con **`960,00 m²` PB + `720,00 m²`
+`P2` + `720,00 m²` `P3` = `2.400,00 m²` construidos**, constituyendo **sector de
+incendios independiente** (`> 250 m²`, `RD 164/2025` art. 4, `CTE DB-SI`):
 
-Con esta base, `SUP-08` se implanta en la esquina peatonable Sur-Este (fachada
-Sur `y = 0`) con `960,00 m²` en planta baja y `720,00 m²` en cada planta alta
-(**`2.400,00 m²` construidos totales**), respetando el esquema del croquis y los
-requisitos normativos verificados en `RD 486/1997`, `RD 164/2025` art. 4 y CTE
-`DB-SI`/`DB-SUA`:
-
-- **Primera planta (`PB`, `960,00 m²` = `720,00 + 180,00 + 60,00 m²`):**
-  cuerpo principal de `36,0 × 20,0 m` (`SUP-08-PB`, `720,00 m²`) con acceso
-  lateral desde producción por su flanco izquierdo (`PED-PROD-W`) hacia un
-  pasillo distribuidor que separa sin atravesarlos los bloques por sexos de
-  **ducha, vestuario y baño** (`230,00 m²` vestuarios H/M, `80,00 m²` duchas
-  incl. PMR y `80,00 m²` aseos H/M/visitas incl. PMR, siguiendo la recomendación
-  FAQ INSST `1` retrete/`15` mujeres, `1` retrete+urinario/`25` hombres y `1`
-  ducha/`10` usuarios simultáneos y `CTE DB-SUA 9 §1.2.6` con giro `Ø 1,50 m` y
-  paso `>= 1,20 m`). La columna derecha aloja recepción/espera de visitas
-  (`60,00 m²`) y núcleo vertical con **ascensor accesible (`UNE-EN 81-70`) y
-  `2` escaleras** (`50,00 m²`; evacuación `CTE DB-SI 3` y `DB-SUA 1`), junto a
-  un **botiquín/local de primeros auxilios de `20,00 m²`** próximo a taller con
-  acceso para camilla (`RD 486/1997` Anexo VI para `> 50` trabajadores) y
-  distribuidor/instalaciones (`200,00 m²`). Al Sur del cuerpo de vestuarios y
-  aseos (fuera de la columna de recepción) sobresale en una sola planta el
-  **comedor (`SUP-08-COM`, `18,0 × 10,0 m = 180,00 m²`, `84` plazas a `2,14 m²/plaza`)**,
-  capaz de atender en dos turnos hasta `168` servicios de relevo, y contigua bajo
-  el comedor la **cocina/office más estrecha (`SUP-08-OFF`, `10,0 × 6,0 m = 60,00 m²`)**
-  con acceso exterior directo de catering por `y = 0` y potencia de cocinado
-  con ignición limitada a `P <= 20 kW` para no alcanzar riesgo especial bajo
-  en `CTE DB-SI 1` Tabla 2.1.
-- **Segunda planta (`P2`, `720,00 m²` sobre cuerpo `36,0 × 20,0 m`):** no invade
-  la cubierta de comedor ni cocina y se comunica exclusivamente por el núcleo
-  vertical de `2` escaleras + ascensor (`50,00 m²`) sin cruzar vestuarios.
-  Reúne las estancias definidas por el autor: oficina de ingenieros en planta
-  abierta (`260,00 m²`), sala de recursos humanos (`55,00 m²`), salas de
-  reuniones grandes (`95,00 m²`), salas pequeñas de recepción y entrevistas
-  (`45,00 m²`), sala de archivos (`35,00 m²`), baños separados de hombres y
-  mujeres con dotación accesible PMR (`50,00 m²`) y distribuidor/IT (`130,00 m²`),
-  dando cabida a `22` puestos fijos de oficina técnica e ingeniería/RRHH.
-- **Tercera planta (`P3`, `720,00 m²` sobre `P2`):** aloja puestos y despachos
-  de dirección (`140,00 m²`), despachos individuales para ingenieros senior
-  (`120,00 m²`), los perfiles nombrados de economía, **ADE / Administración**
-  (resolución de la sigla `"ADI"` como `4` puestos contables/administrativos y de
-  control) y finanzas (`180,00 m²` sin imponer compartimentación departamental
-  rígida), sala de apoyo y visitas (`65,00 m²`), baños compartidos de planta
-  incl. PMR (`45,00 m²`), archivo (`40,00 m²`), núcleo vertical (`50,00 m²`) y
-  distribuidor/reprografía (`80,00 m²`), reuniendo `19` puestos fijos de dirección
-  y perfiles económicos/administrativos (`42` totales con recepción PB). Al
-  exceder `250 m²`, el conjunto `SUP-08` cumple `CTE DB-SI` como **sector de
-  incendios independiente de la nave industrial** (`RD 164/2025`, art. 4).
+- **Primera planta (`PB`, `960,00 m²`):** cuerpo principal `36,0 × 20,0 m`
+  (`720,00 m²`, acceso `PED-PROD-W`) con vestuarios (`230,00 m²`), duchas
+  (`80,00 m²`) y aseos (`80,00 m²`) separados por sexo incl. PMR según FAQ INSST
+  (`1` retrete/`15` M, `1+1` urinario/`25` H, `1` ducha/`10` usuarios) y `CTE
+  DB-SUA 9 §1.2.6` (giro `Ø 1,50 m`, paso `>= 1,20 m`), recepción (`60,00 m²`),
+  núcleo vertical (`2` escaleras + ascensor `UNE-EN 81-70`, `50,00 m²`, `DB-SI 3`
+  / `DB-SUA 1`), **botiquín de `20,00 m²`** con acceso camilla (`RD 486/1997`
+  Anexo VI `> 50` trab.) y distribuidor (`200,00 m²`). Al Sur sobresalen en una
+  planta el **comedor** (`SUP-08-COM`, `18,0 × 10,0 m = 180,00 m²`, `84` plazas,
+  `168` en 2 turnos) y la **cocina/office** (`SUP-08-OFF`, `10,0 × 6,0 m =
+  60,00 m²`, acceso catering `y = 0`, potencia con ignición `P <= 20 kW` bajo
+  `CTE DB-SI 1` Tabla 2.1).
+- **Plantas `P2` y `P3` (`720,00 m²` cada una sobre `36,0 × 20,0 m`):** no
+  invaden comedor/office y se comunican por el núcleo vertical sin cruzar
+  vestuarios. `P2` (`22` puestos) reúne ingeniería abierta (`260,00 m²`), RRHH,
+  reuniones, archivo, baños PMR y distribuidor/IT; `P3` (`19` puestos) reúne
+  dirección, ingenieros senior, economía, **ADE / Administración** (`"ADI"` = `4`
+  puestos contables/administrativos y de control), finanzas, sala de apoyo,
+  archivo, baños PMR y reprografía (`42` totales con recepción PB). El desglose
+  completo por estancia reside en `encaje-espacial-iu.json#/programa_espacial/apoyos`.
 
 ### Fachada de muelles resuelta sin troncal interpuesto (`I` vs `U`)
 
-`ALM-ENT` y `ALM-PT` quedan adosados directamente a su fachada exterior de
-muelles y en contacto directo con su playa logística, manteniendo las secuencias
-de verificación previa (`REC-AL`, `OP-10`) y expedición sin pasillo troncal
-entre almacén y muelle:
+`ALM-ENT` y `ALM-PT` quedan adosados a su fachada de muelles y en contacto
+directo con su playa logística (`REC-AL`/`OP-10` y expedición sin troncal
+interpuesto):
 
-- **En `I` (`234,0 × 125,0 m`):** `ALM-ENT` (`x = 0..51,8; y = 0..57,9 m`) y
-  `SUP-01-07-OP-IN` (`x = 0..12,0; y = 57,9..99,9 m`) ocupan la fachada Oeste
-  (`x = 0`) con `12,0 m` de contacto directo y verificación contigua en `REC-AL`
-  y `OP-10` tras `TRUNK-W-REC`/`TRUNK-W-INT`. En la fachada Este (`x = 234`),
-  `ALM-PT` (`x = 168,6..234,0; y = 0..107,4 m`) limita directamente por su borde
-  Norte con `SUP-01-07-OP-OUT` (`50,0 m` de frente común), pasando el vial
-  `TRUNK-E` por el lado Norte sin interponerse entre almacén y muelle.
-- **En `U` (`195,0 × 150,0 m`):** se mantiene el frente logístico Oeste (`x = 0`)
-  con `ALM-PT` (`y = 0..65,4 m`) en contacto directo con `SUP-01-07-OP-OUT` (`50,0 m`),
-  separados `5,0 m` por `TRUNK-DIV-W` respecto de
-  `SUP-01-07-OP-IN` y `ALM-ENT` (`42,0 m` de frente común al Norte), enlazados con
-  `REC-AL` y `OP-10` a través de `TRUNK-MID1`; además, el nuevo encaje traslada
-  `SUP-03`, `SUP-05-06` y `SUP-04` a la fachada Norte exterior (`y = 140..150 m`).
+- **En `I` (`234,0 × 125,0 m`):** al Oeste (`x = 0`), `ALM-ENT` y
+  `SUP-01-07-OP-IN` comparten `12,0 m` directos junto a `REC-AL`/`OP-10`; al
+  Este (`x = 234`), `ALM-PT` linda `50,0 m` al Norte con `SUP-01-07-OP-OUT`
+  pasando `TRUNK-E` por el Norte sin interponerse.
+- **En `U` (`195,0 × 150,0 m`):** el frente Oeste (`x = 0`) reúne `ALM-PT`
+  (`50,0 m` directos con `OP-OUT`) separado `5,0 m` por `TRUNK-DIV-W` de `OP-IN`
+  y `ALM-ENT` (`42,0 m` directos al Norte, enlazados a `REC-AL`/`OP-10` vía
+  `TRUNK-MID1`), con `SUP-03/04/05-06` en fachada Norte (`y = 140..150 m`).
 
 ### Aspectos arquitectónicos y laborales que permanecen acotados para detalle
 
@@ -318,17 +271,12 @@ este esquema para facilitar su lectura. Se distinguen seis recorridos:
 | Residuos y fluidos usados | Punto generador → recogida segregada → almacenamiento temporal en el borde de servicio → retirada | No mezclar automáticamente virutas de aluminio y acero ni corrientes de fluidos; evitar su paso por producto limpio, metrología y zonas sociales |
 | Personas | Acceso público → recepción/oficinas; acceso de personal → vestuarios y circulación protegida → puesto, comedor o primeros auxilios | Las visitas a producción requieren acceso controlado; situar y resolver los cruces inevitables con manutención antes de fijar pasillos |
 
-Interesa conservar la proximidad de entrada con recepción, la de cada lavado
-final con su control y protección, y la de producto terminado con expedición.
-Metrología debe ser accesible desde las tres familias, aunque su protección puede
-exigir separación física. Herramientas y mantenimiento necesitan acceso a las
-operaciones, sin convertir la circulación de producto en zona de intervención.
-
-Los cruces a evitar son descarga–acceso peatonal, expedición–entrada de
-preformas, residuos–producto limpio y retirada de equipos–circulación habitual.
-También se evitará que un retorno de calidad atraviese otra familia. Donde
-la implantación obligue a cruzar, el plano posterior deberá identificar el
-punto y su tratamiento; el esquema no acredita que esos cruces estén resueltos.
+Conviene mantener próximos entrada–recepción, lavado final–control–protección y
+terminado–expedición, con metrología accesible pero protegida y mantenimiento
+sin invadir el flujo de producto. Se evitarán los cruces descarga–peatón,
+expedición–preformas, residuos–producto limpio, retirada de equipos–circulación y
+retornos entre familias; los inevitables exigen tratamiento en implantación (el
+esquema funcional no los resuelve por sí solo).
 
 ## Apoyos compartidos y efectos de las rutas
 
@@ -374,136 +322,68 @@ máquina seleccionada.
 
 ## Recuento nominal de puestos
 
-La vista conjunta `scripts/vista_balance_fabricacion.py` reúne los recursos de
-los dos resultados vigentes y calcula su utilización y margen respecto del
-parque condicionado, sin crear un segundo registro. Se ejecuta con
-`scripts/uv.ps1 run --locked python scripts/vista_balance_fabricacion.py`
-en PowerShell o `scripts/uv.sh run --locked python scripts/vista_balance_fabricacion.py`
-en Unix. Usa `303.461` entradas por familia y `5.640 h` con disponibilidad
-`0,85`: capacidad unitaria `56,872 s/entrada`; margen = unidades por esta
-capacidad menos carga. Las entradas ya incluyen la reserva de calidad y no
-deben dividirse otra vez por η. La disponibilidad se aplica una sola vez.
-En concreto, la capacidad usa `5.640 × 3.600 × 0,85 / 303.461`;
-no se reduce otra vez la carga ni el calendario efectivo. Una simulación
-posterior debe evitar descontar de nuevo esas pérdidas ya incorporadas.
-Todas las entradas recorren todas las etapas como presupuesto conservador.
-
-Para regenerar el recuento, comprueba que los tiempos de ruta,
-`cadencia-objetivo.json` y `balance-tapa.json` correspondan al caso que se quiere
-dimensionar. Si cambian las entradas, recalcula primero el registro afectado.
+La vista `scripts/vista_balance_fabricacion.py` (`scripts/uv.ps1 run --locked
+python scripts/vista_balance_fabricacion.py` o `scripts/uv.sh` en Unix) reúne
+los dos resultados vigentes y calcula utilización y margen sin crear un segundo
+registro. Para `300.000` buenas/año por familia (`303.461` entradas con `η =
+0,9906` extrapolado de Toyota y reserva binomial de `613` en
+[rendimiento de producción](rendimiento-produccion.md)) y apertura menor
+`5.640 h/año` (`5.640–5.664 h/año` en `cadencia-objetivo.json`,
+año base de calendario 2025 (`calendario-2025.json`), `67,68 s/pieza buena`, disponibilidad
+`0,85`), la capacidad unitaria es `56,872 s/entrada` (`5.640 × 3.600 × 0,85 /
+303.461`); todas las entradas recorren todas las etapas sin descontar de nuevo
+`η` ni disponibilidad. Para regenerar `recuento-puestos.json` en SQLite y
+actualizar la tabla inferior (tras verificar rutas, `cadencia-objetivo.json` y
+`balance-tapa.json`):
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/calcular_recuento_puestos.py
 ```
 
-El comando publica `recuento-puestos.json` en SQLite y actualiza la tabla de
-culata y tapa de esta página. Usa la vista conjunta para consultar el balance
-sin publicar cambios.
+En la **base reproducible de partida** (`recuento-puestos.json` y
+`balance-tapa.json`: `48` `CUL-01` compartidos / `8` `TAP-01 E0` / `1 OP-20`),
+todos los márgenes estáticos son positivos (capacidad equivalente restante, no
+esperas admisibles ni capacidad transferible), siendo los limitantes `CUL-04`
+(`675 s/entrada` en `12` puestos, `98,91 %`, margen `7,463 s`), `CUL-01` (`48`
+uds, `98,35 %`, `3.072 m²`, margen `44,977 s`), `TAP-01 E0` (`8` uds, `97,42 %`,
+margen `11,703 s`) y `OP-20` (`1` ud, `97,06 %`, margen `1,672 s`). El [balance
+de lavado y control de culata](#capacidad-de-lavado-control-y-auditoría-de-culata)
+imputa la descarga a `CUL-03` (`5` uds) y la lavadora de tapa (`1` ud, `93,4 %`)
+conserva `3,772 s/entrada`. La recepción común suma culata y tapa antes del
+techo (`345,6 s/juego`, `7` uds, margen `52,503 s`); `recepcion_ciguenal` queda
+aparte (`124,5 s/entrada`, `3` uds, margen `46,116 s`). Por el contrario, en la
+**línea base comercial vigente** ([parque de
+partida](#parque-de-partida-para-el-inventario-comercial), [inventario
+comercial](inventario-equipos-comerciales.md) y `encaje-comercial.json`) rigen
+**`50` centros dedicados `CUL-01` (`9+21+20`)**, **`6` `TAP-01 E1` con ATC**,
+**`2` tornos `OP-20` (`48,53 %`/ud.)** y **`4` `Komatsu GPM320`** (frente a
+`GPM240` descartado por volteo `240 < 248 mm`).
 
-Con la preparación de culata incluida según la hipótesis descrita abajo, el
-centro usa aproximadamente `98,35 %` de 48 unidades y conserva `44,977 s`
-por entrada. El centro de tapa usa `97,42 %` de ocho y el torno de pistas
-del cigüeñal `97,06 %` de uno. Estos valores no acreditan capacidad dinámica.
-La recepción de culata y tapa se agrega antes del techo;
-la de cigüeñal permanece separada hasta acreditar compatibilidad y reparto.
+La atención manual no equivale al número de máquinas (`324 s/entrada` en `TAP-01
+E0` + operaciones finales; `434 s/entrada` `operario_s` en cigüeñal; `2.170` de
+ciclo + `300 s-persona` de preparación en culata, contrastados en ventana de
+`540` entradas en [dimensionado de plantilla](dimensionado-plantilla.md), donde
+las dotaciones sin justificar siguen sin cifra y `H-RES-01` no constituye nómina
+adoptada). `CUL-04` y `OP-140` no desglosan el tiempo por equipo común, y la
+auditoría de tapa añade `1.264,4 h/año` de CMM y `252,9 h/año` de extracción
+(`balance-tapa.json#/auditoria_compartida_hipotesis`,
+`capacidad_libre_acreditada = false`, sin doble cómputo en ciclos de control),
+manteniendo abierto el margen de laboratorio.
 
-La atención manual no equivale al número de máquinas. Para tapa se conservan
-`324 s/entrada` en el centro y los tiempos manuales de sus operaciones finales;
-para cigüeñal los `operario_s` de las 14 operaciones ya suman los
-`434 s/entrada` de `trabajo_operario_directo_s_pieza`. Para culata, la reserva
-se obtiene del catálogo de fases, con 2.170 s-persona por entrada para el
-ciclo y 300 s-persona de preparación amortizada. El contraste determinista
-comprueba la concurrencia bajo esas hipótesis en una ventana de 540 entradas
-por familia. El laboratorio recibe las cargas adicionales de tapa descritas
-más abajo. CUL-04 y
-OP-140 ya incluyen controles y no desglosan qué parte ocupa cada equipo común.
-No hay capacidad total acreditada por CMM, extracción u otros apoyos y no
-puede cerrarse su margen sin ese desglose. Estos pendientes y la validación de
-las preparaciones impiden dar por cerrado el balance conjunto.
-
-El [dimensionado de plantilla](dimensionado-plantilla.md) calcula las cotas
-parciales de carga humana y distingue cobertura por turno y nómina. Reúne la
-cobertura conservadora (`H-RES-01`) y los contrastes determinista y estocástico
-de perfiles candidatos con fases de atención y grupos de personal, sin
-convertir esas reservas en plantilla industrial adoptada. No requiere elegir
-antes el emplazamiento. Las dotaciones industriales que no pueden justificarse
-permanecen sin cifra.
-
-La vista reproduce las cargas y recuentos vigentes sin diferencias que
-requieran sustituirlos. Todos los márgenes del parque condicionado son
-positivos bajo sus hipótesis. Los candidatos limitantes por utilización son
-el control final de culata (`98,91 %`), el centro de tapa y el torno de
-pistas OP-20. Sus márgenes son `7,463`, `11,703` y `1,672 s/entrada`,
-respectivamente. El `98,91 %` es la carga de `675 s/entrada` de `CUL-04`
-dividida entre doce veces el takt de referencia (`5.640 h`, disponibilidad
-`0,85` y `303.461` entradas). El centro de culata conserva un margen de `44,977 s/entrada`.
-El [balance de lavado y control de culata](#capacidad-de-lavado-control-y-auditoría-de-culata)
-imputa la descarga de la cámara a CUL-03 y conserva cinco lavadoras y doce
-puestos equivalentes de control final.
-La lavadora de tapa conserva `3,772 s/entrada` con una unidad (93,4 % de uso).
-Estos márgenes son capacidad equivalente restante frente a la carga, no
-tiempos de espera admisibles ni capacidad libre de servicios compartidos.
-La recepción común conserva `345,6 s` por juego y siete unidades
-(margen `52,503 s`); `recepcion_ciguenal`, `124,5 s` por entrada y tres
-unidades (margen `46,116 s`). No se suman ni se presume capacidad transferible.
-
-La auditoría de tapa añade `1.264,4 h/año` de CMM y `252,9 h/año` de
-extracción, según `balance-tapa.json#/auditoria_compartida_hipotesis`, donde
-`capacidad_libre_acreditada` es falso. Son cargas adicionales de tapa,
-no carga total ni capacidad disponible. Sin el reparto de CUL-04 y OP-140,
-las cargas compatibles totales y la capacidad por equipo, el margen de
-esos apoyos queda abierto. No se suma otra vez esa auditoría dentro de
-los ciclos de control.
-
-El balance es condicionado, no validado. El lote agrupado de 20 de culata,
-la campaña de 1.000 de tapa y los `lote_prep` de 200 o 1.000 de cigüeñal
-no son criterios equivalentes; tampoco el lavado de tapa en lotes de cuatro
-y el de culata pieza a pieza. La preparación agrupada no acredita una sola
-ocupación por grupo ni sus solapes. Las filas no tienen campo de precedencia:
-su orden en la vista no define la ruta. Este resultado de estudio no acredita
-producción dinámica ni viabilidad de la implantación; no activa automatización
-ni cambios de ruta y no cierra buffers, transporte o layout.
-
-El recuento incorpora la [ruta nominal de culata](rutas-fabricacion.md#culata),
-con la preforma PF-CUL-J, las huellas funcionales completas y el plato
-funcional Ø63. No consume el desahogo del escenario anterior.
-
-Se calculan unidades iguales de cada puesto para **300.000 piezas buenas
-al año de culata y de tapa**. La apertura BASE ya documentada
-en cadencia-objetivo.json (`data/emplazamiento/resultados/cadencia-objetivo.json`)
-es de 5.640–5.664 h/año: tres turnos nominales de ocho horas. Se usa como
-referencia común la menor apertura, **5.640 h/año**, equivalente a
-**67,68 s por pieza buena objetivo**. Esta elección no selecciona municipio
-ni modifica el estudio de emplazamiento.
-
-Para cada puesto se suma la residencia de las operaciones que lo ocupan y
-se divide entre las piezas simultáneas de su ciclo; se añade la preparación
-amortizada de cada grupo de culata. El número es
-`techo(300.000 × residencia equivalente / (5.640 × 3.600))`.
-Se suman antes del redondeo las recepciones de culata y tapa del recurso común.
-En bancos y control, «unidades» significa puestos equivalentes; no número de operarios.
-
-Para culata se adopta como hipótesis de estudio un reglaje para cada uno de
-los grupos explícitos `CUL-R`, `CUL-01.1`, `CUL-01.2/.3/.4`, `CUL-01.5G/.5C`,
-`CUL-02`, `CUL-03` y `CUL-04`. Los dos grupos de varias operaciones conservan
-respectivamente el amarre `CUL-A` y la localización `CUL-CIERRES`; cambios,
-indexado y controles por pieza siguen en sus ciclos. Se supone que cada
-preparación ocupa el recurso y no está ya incluida en auxiliares. Se prorratea
-la cifra del registro sobre 20 piezas: en centro son `45 + 45 + 60 = 150 s`
-por pieza, adicionales a `2.534,874 s`. Ni el número de reglajes ni el lote
-son mediciones; requieren validación CAM y de taller. El prorrateo continuo
-no cuenta lotes parciales ni demuestra una secuencia viable entre máquinas.
-Como contraste, contar cada preparación de las seis filas del centro daría
-`300 s/pieza` y 50 centros condicionados; el recuento anterior excluía toda
-preparación y daba 45. Ninguno es una cota general demostrada.
-
-La vista conjunta muestra también la sensibilidad del centro de culata con
-`0,8×..1,5×` sobre el ciclo repetitivo y los `150 s/pieza` de preparación
-agrupada fijos: `39..70` centros condicionados. El punto adicional `1,35×`
-da `63` centros. Mantener fija la preparación es una hipótesis, no un dato
-medido. Las bandas de tapa y cigüeñal usan `0,8×..1,35×` sobre la carga que
-incluye preparación; por tanto, sus extremos no son directamente equivalentes.
-Estas bandas no son distribuciones de probabilidad.
+Este balance es **condicionado, no validado**: calcula `techo(300.000 ×
+residencia equivalente / (5.640 × 3.600))` («unidades» = puestos equivalentes en
+bancos y control), incorpora la [ruta nominal de culata](rutas-fabricacion.md#culata)
+(`PF-CUL-J`, `Ø63`, sin desahogo previo) y conserva criterios heterogéneos de
+lote (`20` culata, `1.000` tapa, `200/1.000` cigüeñal; lavado tapa en cestas de
+`4` vs individual culata) sin precedencias ni acreditación dinámica de colas,
+buffers o layout. Para culata supone un reglaje cada `20` piezas por grupo
+(`CUL-R`, `CUL-01.1`, `CUL-01.2/.3/.4` en amarre `CUL-A`, `CUL-01.5G/.5C` en
+`CUL-CIERRES`, `CUL-02..04`), añadiendo `45 + 45 + 60 = 150 s/pieza` a
+`2.534,874 s` (contar `6` filas daría `300 s` y `50` uds; excluirlos daría `45`
+uds, sin validación CAM/taller). En sensibilidad, culata oscila en `39..70` uds
+(`0,8×..1,5×` ciclo con `150 s` fijos; `1,35×` da `63`), mientras tapa y cigüeñal
+aplican `0,8×..1,35×` sobre carga con preparación (no son distribuciones de
+probabilidad).
 
 <!-- recuento-puestos:inicio -->
 | Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |
@@ -519,205 +399,116 @@ Estas bandas no son distribuciones de probabilidad.
 | Control y protección de tapa | TAP-04 | 135,600 | 3 | 3 |
 <!-- recuento-puestos:fin -->
 
-Cada unidad del centro de tapa hace mandrinado y planeado; su residencia
-usa el ciclo repetitivo preliminar y la preparación amortizada de la ruta.
-Los controles auxiliares de cada operación ya están en su residencia;
-las filas de control final cuentan CUL-04 y TAP-04; esta última
-incluye la protección y salida de tapa.
-
-El recuento anterior es la referencia nominal del centro de culata.
-La hipótesis propia de calidad es η = 0,9906, extrapolada del caso Toyota
-por decisión del alumno. Con disponibilidad 0,85 de estudio, el centro de
-culata requiere 48 unidades y 3.072 m² de módulo local bajo esta hipótesis.
-El centro funcional es vertical con indexador A paralelo a la longitud
-de culata: acceso superior y orientación +90°/−90° para laterales, más
-las posiciones de las guías/cajas en su amarre invertido. Se reservan
-recorridos de 900×650×800 mm, mesa útil de 700 mm y giro libre Ø450 mm;
-no se selecciona una configuración comercial a partir del comparador.
+Cada centro de tapa realiza mandrinado y planeado con su ciclo preliminar y
+preparación amortizada; los controles auxiliares permanecen en sus ciclos y los
+finales en `CUL-04` y `TAP-04` (incluida protección y salida). El centro funcional
+de culata es vertical con indexador A paralelo a la pieza (acceso superior,
+`+90°/−90°` y guías/cajas invertidas), recorridos `900×650×800 mm`, mesa
+`700 mm` y giro `Ø450 mm`, sin selección comercial a partir del comparador.
 
 ### Balance condicionado de la tapa
 
-El programa vigente exige **300.000 piezas buenas/año de culata, tapa de
-culata y cigüeñal**, sin escenarios alternativos de demanda. Se mantiene
-el calendario 2025, tres turnos nominales de ocho horas, sin fines de
-semana, cierre BASE del 1 al 21 de agosto y festivos ya descontados.
+El programa vigente exige **300.000 piezas buenas/año por familia** bajo el
+año base de calendario 2025 (`calendario-2025.json`), con tres turnos nominales de
+ocho horas, sin fines de semana, cierre BASE del 1 al 21 de agosto y festivos ya
+descontados (`303.461` entradas con `η = 0,9906` y reserva binomial de `613` en
+[rendimiento de producción](rendimiento-produccion.md); disponibilidad de máquina
+y fracción manual utilizable `0,85` independientes de `η`).
 
-Se adopta η = 0,9906 para las tres familias como hipótesis propia, no OEE
-ni media industrial. El [registro de evidencia](rendimiento-produccion.md)
-documenta el caso Toyota y los límites de la extrapolación.
-La disponibilidad de máquina y el tiempo manual utilizable son magnitudes
-independientes del rendimiento de piezas buenas.
+En `balance-tapa.json` (`estado_ciclo_activo = ciclo_preliminar_no_liberado`),
+el antecedente **Escenario 0 (`TAP-01 E0`)** mantiene `442,072 s` de ciclo +
+`1.200 s/1.000` de preparación = `443,272 s/entrada` (`324,0 s` manuales;
+sensibilidad `[0,80×..1,35×]` `7..11`), resultando **`8` centros (`512 m²`,
+`97,42 %`, margen `11,703 s`, `7` nominales como cota inferior)** y **`6`
+operarios equivalentes** (`techo(303.461 × 324,0 / (5.640 × 3.600 × 0,85))`).
+En la línea base comercial vigente ([parque de
+partida](#parque-de-partida-para-el-inventario-comercial), [inventario
+comercial](inventario-equipos-comerciales.md), `encaje-comercial.json`) rige
+**`TAP-01 E1` (ATC de `4` conjuntos preajustados)**: `310,072 s` (`311,272 s`
+ocupación, `144,0 s` manuales), **`5` nominales / `6` condicionados (`384 m²`,
+`−128 m²`, `3` equivalentes manuales)**.
 
-Se conserva activo como Escenario 0 (`ciclo_preliminar_no_liberado`) el ciclo preliminar de tapa
-de 442,072 s y la preparación de 1.200 s por campaña de 1.000 piezas: 443,272 s de ocupación por entrada
-(`324,0 s` manuales por pieza; sensibilidad `[0,80×..1,35×]` de `7..11` centros).
-La dotación para entregar 300.000 buenas depende de las entradas que
-resulte necesario procesar: 303.461 por familia con reserva binomial.
-Los nominales de la tabla (`7` centros)
-son límites inferiores de carga; no constituyen una adopción de éxito 1.
-El balance revisado da **ocho centros de tapa (512 m²)**, con 11,703 s por pieza
-de margen respecto del ciclo presupuestado y **seis operarios equivalentes en centro**
-(`techo(303.461 × 324,0 / (5.640 × 3.600 × 0,85))`, con fracción manual `0,85`, sin margen personal ni atención
-simultánea acreditada). Como alternativa cuantificada sin activar en `balance-tapa.json`,
-el **Escenario 1 (ATC de 4 conjuntos preajustados)** reduce el ciclo a **`310,072 s`** (`311,272 s`
-ocupación, `144,0 s` manuales), bajando la dotación a **`5` nominales / `6` condicionados (`384 m²`,
-`−128 m²` y `3` equivalentes de trabajo manual para el conjunto de centros)**.
-
-El recurso funcional sigue siendo un centro con cuna a 8°, recorridos de
-800×700×500 mm y mesa para pieza y útil; en la ingeniería de amarre será obligatorio incorporar la
-`revision_estabilizada` (contrapuntos autoblocantes `CP1/CP2` en caras traseras `F139/F140` y zapatas
-`B1/B2` desplazadas) antes de la liberación CAM. Su módulo reservado es 8×8=64 m²:
-cuerpo 5×4 m, 1,5 m por lateral y 2 m delante/detrás, como hipótesis de
-proyecto. No selecciona una máquina comercial. Los módulos unitarios de
-operaciones finales siguen siendo banco 3×3=9 m²; lavado 7×7=49 m²,
-con cuerpo 4×3 m y bandas de 1,5/2 m; control y protección 3,5×3=10,5 m².
-Con la hipótesis adoptada resultan cuatro bancos (sensibilidad `3..5`), una lavadora (`1..2`) y tres
-puestos de control (`2..4`): 116,5 m², además de los centros.
-
-El lavado presupone 210 s por cesta de cuatro tapas y 0,6 s/pieza de
-preparación amortizada (`53,1 s/pieza` equivalente; residencia física `376,827 s` incluyendo
-`166,227 s` de espera de formación bajo la hipótesis de llegada regular indicada en la ruta). Su tiempo real, la eficacia de limpieza y el secado
-requieren contraste. Con `η = 0,9906` y `A = 0,85`, la única unidad dispone solo de **`+7,1 %` de margen**
-(`15,0 s/cesta` o `3,77 s/pieza`), y una desviación al alza en la sensibilidad `0,80×..1,35×` (`[1..2]`)
-exigiría una segunda unidad (+49 m²), sin presentarla como selección realizada. La separación de cajas
-en la cesta y el acceso de los chorros deben verificarse junto con la receta, no solo por volumen.
+El recurso funcional conserva cuna a `8°`, recorridos `800×700×500 mm`, módulo
+`8×8 = 64 m²` (`5×4 m` + bandas `1,5/2 m`, sin selección comercial) y exigencia
+obligatoria de `revision_estabilizada` (`CP1/CP2` en `F139/F140` y zapatas
+`B1/B2` desplazadas) antes de la liberación CAM. Las operaciones finales suman
+`116,5 m²`: `4` bancos `TAP-02` (`3..5`, `3×3 m`), `1` lavadora `TAP-03` (`1..2`,
+`7×7 m` con cuerpo `4×3 m`) y `3` puestos `TAP-04` (`2..4`, `3,5×3 m`). El
+lavado (`210 s` por cesta de `4` + `0,6 s/pieza` = `53,1 s/pieza`; residencia
+`376,827 s` incl. `166,227 s` de espera de formación) solo conserva **`+7,1 %` de
+margen** (`15,0 s/cesta` = `3,77 s/pieza`), por lo que cualquier desviación al
+alza exigiría una segunda unidad (`+49 m²`); falta contrastar receta,
+separación en cesta y acceso de chorros.
 
 ### Ampliación del programa de emplazamiento por la tapa
 
-Flujo funcional: recepción común con posición identificada → centro de
-tapa → desbarbado → lavado/aclarado/secado → control → protección →
-almacenamiento de terminado → expedición. Las retenciones de calidad se
-sitúan junto a la detección. Laboratorio, herramientas, redes y residuos
-reciben cargas adicionales que deben dimensionarse explícitamente; compartir función no prueba capacidad libre.
-La viruta de AC-46000 (`0,2015 kg/pieza`, `~61,1 t/año` sobre `303.461` entradas) conserva su segregación de las otras aleaciones.
+Flujo funcional: recepción común identificada → centro de tapa → desbarbado →
+lavado/aclarado/secado → control → protección → `ALM-PT` → expedición (con
+cuarentenas junto a detección y segregación de viruta `AC-46000`: `0,2015
+kg/pieza`, `~61,1 t/año` sobre `303.461` entradas). Recepción común suma
+`255 + 90,6 = 345,6 s/juego` (`6` nominales / `7` condicionados en
+`recuento-puestos.json`, `+2` puestos = `21 m²` a `10,5 m²/puesto` sin duplicar
+culata). **El laboratorio compartido `SUP-03` asume una carga adicional de
+`15 s/pieza` en CMM (c/20) y `3 s/pieza` en extracción (c/300), equivalentes a
+`1.264,4 h/año` de CMM y `252,9 h/año` de extracción gravimétrica (`1.517,3 h/año`
+totales)**, cuya absorción con culata y cigüeñal no está acreditada (sin equipo,
+dotación ni adopción de `110–180 m²` o `20 °C`; fracción manual `0,85`
+independiente de máquina; lavado dedicado sin asumir compatibilidad química).
 
-Recepción suma las cargas de culata y tapa antes de redondear: 255 s de
-culata (incluidos 45 de preparación) y 90,6 s de tapa dan 345,6 s por juego
-en `recuento-puestos.json`. El recuento común resulta en seis puestos nominales y siete con pérdidas,
-usando el mismo rendimiento. Frente a cinco puestos condicionados para culata
-sola, el incremento es de dos puestos: `21 m²` con módulo de `10,5 m²` por
-puesto, sin duplicar la recepción de culata. Es una reserva de estudio, no un
-encaje validado. **El laboratorio compartido asume una carga adicional de
-`15 s/pieza` en CMM (c/20 piezas) y `3 s/pieza` en extracción (c/300 piezas), equivalentes a
-`1.264,4 h/año` de CMM y `252,9 h/año` de extracción gravimétrica (`1.517,3 h/año` totales)**;
-no es una carga marginal y su absorción junto con culata y cigüeñal no está demostrada sin dotación dedicada.
-Ese laboratorio es el bloque `SUP-03` del catálogo de fases. No es un requisito
-del emplazamiento: la carga conjunta sigue sin valor, no hay equipo ni dotación,
-y no se adoptan los `110–180 m²` ni los `20 °C` de la envolvente preliminar.
-La fracción manual utilizable de 0,85 sigue siendo una hipótesis independiente
-de la disponibilidad de máquina y no determina una plantilla contractual.
-Se propone lavado dedicado; las otras lavadoras conservan su carga y no
-se presume capacidad libre ni incompatibilidad química sin ensayo.
-
-Los seis bastidores propuestos para WIP requieren posiciones exclusivas
-en SUP-02, sin duplicar ese recinto. Se conserva la propuesta logística de
-12 tapas por bastidor de 1,20×1,00 m, tres pisos de cuatro, separadores
-sin contacto con la junta, con masa neta de **`~69,4 kg`** por bastidor de entrada
-(`5,7822 kg/preforma`) y **`~67,0 kg`** neto terminado (`5,5807 kg/pieza`). Tara, estructura,
-altura y estantería permanecen por validar.
-
-La disposición selectiva segrega por posición identificada y permite
-compartir filas y columnas entre corrientes. La alternativa de columna
-completa por corriente se comprueba aparte: con dos niveles cada corriente
-consume 2×techo(bastidores/2) posiciones. No se presume capacidad útil
-por fila completa sin asignar las corrientes.
-
-Los vacíos del cálculo existente corresponden al flujo de producto
-terminado: el productor usa jornadas de entrega y piezas por bastidor final.
-No deben escalarse automáticamente por rechazo interno de preformas ni
-aplicar un segundo techo a un número de bastidores ya redondeado. El ciclo
-real de retorno sigue pendiente. La hipótesis de rechazo se aplica a las
-entradas de las tres familias de forma coherente.
-
-El almacén de terminado de tres familias conserva el presupuesto de
-7.023,96 m² (107,4×65,4 m) para 1.607 bastidores por familia: responde a
-la demanda buena y a la política de entregas, no al rendimiento interno.
-La cobertura de dos jornadas requiere 216 bastidores de preformas y 201
-vacíos de terminado por familia: 1.251 posiciones. La disposición de
-1.248 queda corta; se presupuesta la de 1.260 y 2.999,22 m². Si se exige
-columna vertical exclusiva, se consumen 1.254 posiciones, también cubiertas
-por ese presupuesto. El retorno y el encaje deben validarse;
-estos presupuestos no permiten cerrar la superficie total de la planta.
-El cálculo canónico base reside en `data/fabricacion/resultados/balance-tapa.json`
-(disposición nominal de 1.248 posiciones) y el dimensionamiento con la reserva
-estadística del modelo binomial extrapolado (1.251 a 1.260 posiciones, 2.999,22 m²)
-se conserva en `data/fabricacion/resultados/validacion-tapa.json`, vinculado desde
-el programa común. Los encajes históricos de dos familias no validan la ampliación
-de tres familias.
+Los `6` bastidores WIP de tapa (`12` piezas, `1,20×1,00 m`, `3×4`, separadores
+sin contacto con junta; `~69,4 kg` entrada / `~67,0 kg` terminado con `5,7822` /
+`5,5807 kg/pieza`; tara y estructura por validar) ocupan posiciones exclusivas en
+`SUP-02` sin duplicarlo. La disposición selectiva segrega por posición; exigir
+columna vertical completa consume `2×techo(bastidores/2)` (`1.254` posiciones
+para `1.251`, cubiertas en las `1.260` presupuestadas). El flujo de producto
+terminado y retorno depende de jornadas de entrega y bastidores finales (sin
+escalar vacíos automáticamente por rechazo interno ni aplicar doble techo, con
+retorno real pendiente). Así, el antecedente `3N/2N` conserva `ALM-PT` en
+`7.023,96 m²` (`107,4×65,4 m`, `1.607` bastidores/familia) y `ALM-ENT` en
+`2.999,22 m²` (`1.260` posiciones para `1.251` requeridas = `3×(216+201)` en
+`validacion-tapa.json` frente a `1.248` nominales en `balance-tapa.json`), sin
+que los encajes previos de dos familias validen el programa de tres.
 
 ### Efecto del abastecimiento de culata en planta
 
 El [plan de entregas de PF-CUL-J](diseno-fabricacion-estudio.md#entregas-y-reserva-de-pf-cul-j)
-usa las 216 posiciones de preforma liberada ya presupuestadas para culata
-en ALM-ENT. Incluyen 108 bastidores de ciclo y 108 de reserva. Si se
-mantuviesen dos jornadas de reserva por encima del ciclo, harían falta
-323 posiciones de preforma de culata, con lo que el total de referencia
-subiría de 1.251 a 1.358 frente a 1.260 previstas. Dimensionar aparte la
-recepción, la cuarentena y la estancia de los vacíos de entrada.
+consume las `216` posiciones de preforma de culata presupuestadas en `ALM-ENT`
+(`108` de ciclo + `108` de reserva); mantener dos jornadas sobre el ciclo
+elevaría la necesidad a `323` posiciones (`1.358` totales frente a `1.260`
+previstas). Una entrega base (`21–22` bastidores) exige `25,2–26,4 m²` netos a
+un nivel antes de pasillos, por encima de `Q-REC-AL` (`24 m²` compartida con
+tapa): la cuarentena debe comprobarse al máximo de lotes simultáneos pendientes
+(reprogramando envíos o reteniendo en origen si falta capacidad segregada) y
+disponer el flujo hacia `ALM-ENT` desde `REC-AL`.
 
-Una entrega base de 21–22 bastidores requiere 25,2–26,4 m² de
-huella a un nivel antes de pasillos. La reserva `Q-REC-AL` de 24 m²,
-compartida con tapa, queda por debajo de esa huella. La cuarentena se
-debe comprobar por el máximo de lotes simultáneamente pendientes y sus
-bastidores, incluidos los que lleguen en envíos distintos. Si falta
-capacidad segregada, reprogramar el envío o mantener el lote pendiente
-en origen. Disponer el flujo de liberadas hacia ALM-ENT desde `REC-AL`.
-
-Los siete puestos equivalentes de `REC-AL` incluyen culata y tapa.
-El presupuesto de culata (255 s por entrada con reglajes) equivale a
-91,5 h de puesto por jornada de producción, o 17,9–18,7 h de puesto
-por entrega base. La cifra agrega controles
-unitarios y por lote. Para comprometer las entregas hay que comprobar
-qué tareas realiza el proveedor, cuándo están disponibles los puestos
-y cuánto tarda cada lote en liberarse. Los movimientos de muelle
-dependen del solape con tapa, cigüeñal y recogida de vacíos.
-
-La devolución de bastidores de entrada en el vehículo de reposición
-requiere espacio de espera para los vacíos inspeccionados. Comprobar
-en la playa la huella de una recogida base de hasta 22 bastidores
-(26,4 m² a un nivel antes de pasillos). Un día productivo de recogida
-omitida puede acumular unos 108 vacíos
-adicionales de culata. Las 201 posiciones de vacíos de terminado de
-culata responden a otro circuito. Dimensionar el espacio de retorno
-con el calendario de recogida confirmado y comprobar las maniobras
-de descarga y recarga.
+Los `7` puestos equivalentes de `REC-AL` incluyen culata (`255 s/entrada` con
+reglajes = `91,5 h/jornada` o `17,9–18,7 h/entrega base`) y tapa; comprometer
+entregas requiere confirmar qué tareas ejecuta el proveedor, disponibilidad de
+puestos y tiempo de liberación, además del solape de muelles con tapa, cigüeñal
+y retorno. La recogida base de hasta `22` vacíos de entrada (`26,4 m²` en playa;
+un día omitido acumula `~108` vacíos adicionales) es circuito distinto de las
+`201` posiciones de vacíos de terminado y exige validar el calendario de
+recogida y las maniobras de carga/descarga.
 
 ### Reserva espacial de CUL-01
 
-Se asigna como hipótesis de proyecto un cuerpo de centro e indexador de
-5×4 m. Las bandas explícitas, conservadas del criterio de implantación,
-son 1,5 m a cada lado y 2 m delante/detrás. El módulo es **8×8 m = 64 m²**;
-no se aplica un multiplicador de superficie ni se atribuye esta caja a
-un fabricante. Los resultados de recuento-puestos.json (`data/fabricacion/resultados/recuento-puestos.json`)
-dan **2.560 m² para el límite nominal de 40 centros** y **3.072 m² para
-48 centros** con las hipótesis propias de preparación, calidad y disponibilidad.
-Incluyen cuerpo, acceso, servicio y carga locales. Se cuentan aparte
-bancos, lavado, control, almacenes y pasillos troncales. La antigua
-referencia espacial MAG no se suma como otro parque de CUL-01.
-
-Esta es la reserva de un bloque, no la superficie total de planta ni una
-comprobación de encaje en una nave. Por sí sola ya supera una caja total
-de 1.100 m²: no se puede mantener aquella hipótesis de nave para este
-programa sin revisar el conjunto de funciones y su implantación. La
-simulación estudiará variabilidad, disponibilidad, colas y producción;
-no convierte la reserva espacial en una distribución construida.
+El módulo de estudio es **`8×8 m = 64 m²`** (cuerpo/indexador `5×4 m`, bandas
+`1,5 m` laterales y `2 m` delante/detrás, sin multiplicador ni marca). Según
+`recuento-puestos.json`, este bloque suma **`2.560 m²`** (`40` nominales) y
+**`3.072 m²`** (`48` compartidos, aparte bancos, lavado, control, almacenes y
+pasillos troncales; la antigua referencia `MAG` no se suma). Esta reserva de
+bloque rebasa por sí sola una nave previa de `1.100 m²` y no acredita encaje ni
+sustituye la simulación dinámica.
 
 ### Comparación de centros compartidos y dedicados en CUL-01
 
-Se comparan un parque común capaz de ejecutar cualquiera de los tres amarres
-y tres grupos de centros con útil y programa dedicados. En ambos casos la
-pieza pasa por `CUL-BRUTO → CUL-A → CUL-CIERRES`. Las operaciones de `CUL-A`
-permanecen en el mismo amarre. La guía y su caja se mecanizan con la misma
-localización en `CUL-CIERRES`. En el parque común se tendría que programar
-la asignación de cada amarre según el útil realmente montado. La agrupación
-actual del modelo supone centros fungibles en cada despacho.
-
-Se utilizan las residencias de `tiempos-ruta-estudio.json#/operaciones/1..6`
-y se conserva en ambos casos el mismo presupuesto de reglaje por 20 piezas.
-Se divide la carga por 67,68 s en nominal y por 56,871888 s con 303.461
-entradas, 5.640 h/año y disponibilidad de máquina 0,85. Se toma el techo
-por grupo si es dedicado y se suman las cargas antes del techo si el parque
-es común.
+Se compara un parque común frente a tres grupos dedicados bajo la secuencia
+`CUL-BRUTO → CUL-A → CUL-CIERRES` (`CUL-A` en un amarre; guía/caja localizadas
+en `CUL-CIERRES`; el parque común exige asignar campañas según el útil montado).
+Usando `tiempos-ruta-estudio.json#/operaciones/1..6`, reglajes por `20` piezas y
+takt `67,68 s` nominal / `56,871888 s` condicionado (`303.461` entradas,
+`5.640 h/año`, `A = 0,85`), se suma antes del techo en común y por grupo en
+dedicado:
 
 | Parque o grupo | Ciclo, s/entrada | Reglaje, s/entrada | Carga, s/entrada | Centros nominales | Centros condicionados | Ocupación condicionada |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -727,106 +518,61 @@ es común.
 | Dedicado a CUL-CIERRES | 1.033,440 | 60 | 1.093,440 | 17 | 20 | 96,13 % |
 | Total dedicado | 2.534,874 | 150 | 2.684,874 | 41 | 49 | 99,85 % en CUL-A |
 
-El mínimo condicionado dedicado ocupa 3.136 m² de módulos locales, 64 m²
-más que el parque común. Los 20 centros de `CUL-A` admiten apenas **1,712 s
-adicionales por entrada**. Un centro adicional en ese grupo lleva a 50
-centros y 3.200 m², con `CUL-CIERRES` como grupo más cargado (96,13 %).
-Si `CUL-BRUTO` baja a 44,267 s de reglaje por entrada o menos, el reparto
-8 + 20 + 20 cabe en los 48 módulos con las demás hipótesis fijas. Al
-suprimir todos los reglajes recurrentes como sensibilidad, la opción
-dedicada baja a 40 nominales y 47 condicionados (8 + 20 + 19), y la
-compartida a 38 y 45. El reparto de 47 también resulta si se conserva la
-duración de los reglajes y se espacia su frecuencia a una vez por 200
-piezas en cada grupo (4,5 + 4,5 + 6 s/entrada). Es una sensibilidad. Para
-adoptar una frecuencia menor con útil fijo hay que justificar las
-verificaciones de primera pieza, el desgaste y la recuperación tras
-incidencias.
+El mínimo dedicado (`49` uds, `3.136 m²`, `+64 m²` sobre el común) deja apenas
+**`1,712 s/entrada`** de margen en `CUL-A`; añadir un centro lleva a `50` uds
+(`3.200 m²`) y desplaza el límite a `CUL-CIERRES` (`96,13 %`). Si `CUL-BRUTO`
+bajara a `<= 44,267 s` de reglaje, el reparto `8+20+20` cabría en `48` módulos;
+espaciar reglajes a `200` piezas (`4,5+4,5+6 s`) o suprimirlos llevaría a `47`
+dedicados (`8+20+19`) o `45` compartidos, sujeto a justificar primera pieza,
+desgaste e incidencias. El parque común de `48` conserva **`44,977 s/entrada`**
+estáticos compartidos con cambios útiles, recuperación y esperas (el [catálogo
+RÖHM EASYLOCK](https://www.roehm.biz/fileadmin/content/pdf/products/en/2018_02_EASYLOCK_zero_point_clamping_system_en.pdf)
+sirve de referencia de intercambio con `< 0,005 mm` de repetibilidad, pendiente
+de medir para este proceso).
 
-El parque común de 48 centros admite **44,977 s adicionales por entrada**
-de ocupación media antes de exigir un centro más. Para contrastar su
-viabilidad hay que asignar campañas a centros con útil compatible y
-contabilizar el cambio completo, recuperación de referencia, verificación
-de primera pieza y esperas por transferencia que retengan máquina. Este
-presupuesto estático comparte margen con las demás pérdidas de ocupación.
-El [catálogo RÖHM EASYLOCK](https://www.roehm.biz/fileadmin/content/pdf/products/en/2018_02_EASYLOCK_zero_point_clamping_system_en.pdf)
-sitúa el intercambio de su palé en segundos y declara una repetibilidad
-de acople inferior a 0,005 mm. Es una referencia para estudiar el cambio
-rápido. El tiempo de cambio del conjunto útil-programa y la conformidad
-de la primera culata se deben determinar para el proceso propuesto.
-
-Se toma la **dedicación por amarre como configuración preferente de diseño**
-por la continuidad de referencias y porque evita alternar útiles entre
-amarres en cada centro. Permite especificar los equipos por amarre, por
-ejemplo distinguir el planeado de `CUL-BRUTO` del indexado lateral de
-`CUL-A`. El [contraste de capacidad](#capacidad-de-cul-01-con-49-y-50-centros)
-fija el reparto de referencia para simulación y presupuesto. La implantación
-y los escenarios publicados de 48 centros son la referencia agregada.
-El supuesto de dotación y la comparación de atención se recogen en el
-[dimensionado de plantilla](dimensionado-plantilla.md#atención-en-centros-compartidos-y-dedicados-de-cul-01).
+Se adopta la **dedicación por amarre como configuración preferente de diseño**
+para mantener continuidad de referencias, evitar cambios de útil entre amarres
+y especificar equipos por amarre (p. ej. planeado en `CUL-BRUTO` vs indexado
+en `CUL-A`). El [contraste de capacidad](#capacidad-de-cul-01-con-49-y-50-centros)
+fija el reparto de diseño; los escenarios de `48` quedan como referencia
+agregada y la atención se detalla en [dimensionado de plantilla](dimensionado-plantilla.md#atención-en-centros-compartidos-y-dedicados-de-cul-01).
 
 ### Traspasos entre amarres de CUL-01
 
-Los centros mecanizan de una en una. En ambos traspasos se agrupan hasta
-cuatro culatas del mismo estado de mecanizado en una cuna identificada, con
-alojamientos individuales y manipulación asistida. La cuna reúne salidas
-del grupo. Se despacha al completarse y se admite una última cuna parcial
-al cerrar la serie. El peso de las cuatro culatas antes de la tara es de
-56,8 a 62,6 kg, según la
-[unidad de carga del estudio](#intralogística-unidades-de-transferencia-y-matriz-od-manhattan).
-El lote de transporte es independiente del reglaje cada 20 entradas.
+Cada centro mecaniza una pieza, y ambos traspasos agrupan hasta `4` culatas
+(`56,8–62,6 kg` netos según [unidad de carga](#intralogística-unidades-de-transferencia-y-matriz-od-manhattan))
+en cunas identificadas con manipulación asistida (despacho al completarse o
+última parcial; independiente del reglaje c/20):
 
 | Traspaso | Recogida tras | Entrega para | Superficies terminadas que se protegen |
 | --- | --- | --- | --- |
 | `CUL-BRUTO → CUL-A` | Descarga de `CUL-01.1` | Carga de `CUL-01.2` | Plano inferior que sirve de referencia A |
 | `CUL-A → CUL-CIERRES` | Descarga de `CUL-01.4` | Carga de `CUL-01.5G` | Plano inferior y caras terminadas de cierre y laterales |
 
-Para el ensayo de recorridos cortos se toma una misión de **60 s** por
-enlace con un conductor y un medio de manutención. Se asignan 15 s a cada tramo:
-acceso desde una base común y recogida de la cuna, ida cargada, depósito
-en destino y retorno a la base. Desde el inicio del servicio, el hueco en
-origen se libera a los 15 s, las piezas quedan disponibles a los **45 s**
-y el medio y conductor se liberan a los 60 s. La ventana de 30–120 s del
-[ensayo H-TRANS-01](dimensionado-plantilla.md#ensayos-de-servicios-y-límites-del-cierre)
-sirve para sensibilidad. Los tiempos de recorrido y maniobra se deberán
-comprobar con la posición de la base, los puntos de entrega y el circuito
-de cunas vacías. El [caso de la línea Ford EcoBoost en Valencia](https://doi.org/10.1177/0954405411393665)
-aporta un precedente de control del retorno de portapiezas entre zonas. Los
-tiempos y las cunas de CUL-01 son hipótesis propias del proyecto.
+El ensayo base toma una misión hipótesis de **`60 s`** por enlace (`15 s`
+acceso/toma, `15 s` ida cargada, `15 s` depósito —disponible a los **`45 s`**— y
+`15 s` vuelta; sensibilidad `30–120 s` en [H-TRANS-01](dimensionado-plantilla.md#ensayos-de-servicios-y-límites-del-cierre)),
+precedente de retorno controlado en [Ford EcoBoost Valencia](https://doi.org/10.1177/0954405411393665).
+Carga, orientación, amarre y descarga se imputan a las fases de `45 s` del
+[catálogo de atención](rutas-fabricacion.md#catálogo-de-fases-de-atención) (toda
+maniobra local adicional recae en el puesto o queda retenida; `0 s` directos de
+CNC salvo bloqueo por falta de hueco, conservando controles de
+[culata](rutas-fabricacion.md#culata)).
 
-La descarga de cada centro a su punto de espera y la carga, orientación y
-amarre en el centro siguiente se imputan a sus respectivas fases de 45 s
-del [catálogo de atención](rutas-fabricacion.md#catálogo-de-fases-de-atención).
-Hay que comprobar cómo se reúnen las salidas de máquinas distribuidas
-en el punto de recogida. Toda maniobra o recorrido local que exceda la
-reserva de 45 s se imputa al recurso que lo atiende o queda retenido. La
-misión comienza tras la descarga y termina fuera de máquina. Su ocupación
-directa adicional de CNC es 0 s en este supuesto. La espera por falta de
-hueco en origen retiene la máquina hasta que pueda descargar. Los
-controles y la trazabilidad se mantienen
-según la [ruta de culata](rutas-fabricacion.md#culata).
-
-Con 303.461 entradas y una serie continua se cuentan 75.866 misiones por
-enlace, incluida la última parcial. Ambos enlaces suman **2.528,9 h/año**
-de medio y la misma atención de conductor, el **44,84 %** de 5.640 h abiertas
-si los comparte un par exclusivo. A 30 y 120 s serían 1.264,4 y 5.057,7
-h/año (22,42 % y 89,68 %). Dos piezas por cuna con la misma misión de
-60 s exigirían unas 5.057,7 h/año. Como caso de recorridos más largos,
-130 s en el primer enlace y 150 s en el segundo darían 5.900,7 h/año y
-requerirían al menos dos pares medio–conductor por carga media. El límite
-de una pareja en apertura completa es **267,63 s** para la suma de las
-dos misiones. Los picos de salida, los relevos y la concurrencia con otros
-recorridos condicionan la cobertura real antes de alcanzar ese límite. Con
-el factor de cobertura humana `f = 0,85`, 120 s por enlace ya ocuparían el
-105,50 % de la apertura de un conductor.
+Sobre `303.461` entradas continuas resultan `75.866` misiones/enlace: ambos
+enlaces a `60 s` suman **`2.528,9 h/año`** (`44,84 %` de `5.640 h` para un par
+exclusivo; `1.264,4` y `5.057,7 h/año` a `30` y `120 s`, o con `2` piezas/cuna
+a `60 s`). Con `130 s` y `150 s` subirían a `5.900,7 h/año` (`>= 2` pares). El
+techo teórico de un par a apertura completa es **`267,63 s`** para la suma de
+ambos enlaces, pero picos, relevos y concurrencia limitan antes: con `f = 0,85`,
+`120 s` por enlace ya alcanza el `105,50 %`.
 
 ### Esperas entre amarres de CUL-01
 
-Cada traspaso tiene una cola de salida y otra de entrada. Como reserva
-inicial se disponen **tres plazas de cuna por extremo**. Cada extremo admite
-hasta **12 piezas**. Una cuna parcial ocupa una plaza completa y una cuna
-en viaje tiene su plaza de destino reservada. Se cuenta cada pieza una
-sola vez, con un máximo de 24 por enlace entre salida, viaje y entrada.
-Una pieza retenida en su CNC sigue ocupando máquina.
+Cada enlace dispone de colas finitas con reserva inicial de **`3` plazas de cuna
+por extremo** (`12` piezas/extremo, máx. `24` por enlace entre salida, viaje y
+entrada; una parcial ocupa plaza entera; una retenida en CNC sigue ocupando
+máquina):
 
 | Plazas de cuna por extremo | Capacidad por extremo | Cobertura ideal con el extremo lleno | Huella neta por enlace |
 | ---: | ---: | ---: | ---: |
@@ -835,56 +581,28 @@ Una pieza retenida en su CNC sigue ocupando máquina.
 | **3** | **12 piezas** | **11,37 min** | **9,60 m²** |
 | 4 | 16 piezas | 15,17 min | 12,00 m² |
 
-La cobertura ideal multiplica las piezas disponibles por el intervalo de
-56,871888 s y supone consumo uniforme. Tres plazas cubren, llenas, una
-interrupción de alimentación de diez minutos bajo ese supuesto. Una ráfaga
-de demanda o una cuna aún en camino pueden agotar antes el extremo receptor.
-La huella usa una caja de estudio de 1,20 × 1,00 m por plaza, tomada del
-bastidor de almacén como reserva geométrica. Incluye una plaza adicional
-para intercambio de vacías en cada extremo. Los dos enlaces reservan
-**19,20 m² netos** en total para tres plazas por extremo, antes de accesos,
-maniobras y circulación. Hace falta verificar la cuna, las posiciones
-locales de cada grupo y cuántas cunas vacías exige el retorno. Esta reserva
-se cuenta aparte del `WIP-CUL-1`, situado después de `CUL-01`.
-
-Se despacha la cuna elegible que primero se completó, con orden fijo para
-empates. Un viaje requiere un par libre, cuna lista y plaza reservable en
-destino. En la recogida se libera la plaza de salida. En destino se toma
-una pieza cada vez y la plaza se libera al sacar la última. Si destino
-queda lleno, la cuna sigue en origen y el medio puede atender el otro enlace.
-La comprobación numérica representa la extracción al arrancar el CNC de
-destino y supone que la cuna vacía puede salir de su plaza en ese instante.
-Si el resguardo de intercambio está ocupado, el hueco se libera al retirar
-efectivamente la cuna. Hay que comprobar ese circuito.
-Un centro se bloquea si termina y carece de hueco para descargar. Un centro
-disponible se queda sin alimentación si su cola de entrada carece de piezas
-entregadas, aunque haya alguna en tránsito. Las piezas retenidas por calidad
-se segregan del flujo de cunas conformes.
-
-Para comprobar las tres plazas se contrastan picos simultáneos de cuna y de
-piezas, tiempos de bloqueo y de falta de alimentación, y caudal de salida
-durante el régimen. Los reglajes y las llegadas por tandas pueden producir
-rachas de espera con un balance medio favorable. El [estudio de colas con
-máquinas paralelas y buffers finitos de TU Eindhoven](https://pure.tue.nl/ws/files/1908995/573919.pdf)
-da el precedente del bloqueo tras servicio. Las plazas son hipótesis de
-CUL-01.
-
-En una corrida de 540 entradas con 49 centros y el recorrido corto, una
-plaza por extremo produce bloqueo en `CUL-BRUTO` y `CUL-A`. Con dos o tres
-plazas desaparece en esa corrida, con máximos en origen de 6 y 8 piezas,
-respectivamente en el primer y segundo enlace, y dos plazas de destino
-ocupadas o reservadas en ambos. Se conservan tres como reserva para el
-contraste de capacidad y las perturbaciones de alimentación.
+Con `56,871888 s/pieza`, `3` plazas llenas cubren ~`10 min` de consumo uniforme
+(no garantizan ráfagas). Usando `1,20 × 1,00 m` por plaza más `1` plaza de
+intercambio de vacías por extremo, los dos enlaces reservan **`19,20 m²` netos**
+(antes de accesos y aparte de `WIP-CUL-1`). Se despacha FIFO por cuna completa
+con par libre y plaza reservable en destino; la retirada al arrancar el CNC de
+destino supone liberación de la cuna vacía o comprobación de ocupación del
+resguardo de intercambio (precedente de bloqueo tras servicio en [TU
+Eindhoven](https://pure.tue.nl/ws/files/1908995/573919.pdf); retenidas de
+calidad se segregan). En `540` entradas con `49` centros y recorrido corto, `1`
+plaza bloquea `CUL-BRUTO` y `CUL-A`, mientras con `2` o `3` desaparece el
+bloqueo (picos de `6` y `8` piezas en origen y `2` plazas en destino),
+conservándose `3` plazas como reserva ante perturbaciones.
 
 ### Capacidad de CUL-01 con 49 y 50 centros
 
-El [contraste determinista](../scripts/contrastar_flujo_culata.py) usa los
-ciclos publicados y contabiliza un reglaje por cada 20 entradas iniciadas
-en cada grupo. Llegan 9.000 piezas a `CUL-BRUTO`, una cada 56,871888 s de
-reloj efectivo. Se cuentan salidas de `CUL-CIERRES` en los intervalos
-`[1.000, 8.000)`, con objetivo de 7.000 entradas y salidas, equivalente a
-63,300 piezas/h efectiva. La diferencia de entradas y salidas da el cambio
-de inventario dentro del tramo, incluida la cola de entrada.
+El [contraste determinista](../scripts/contrastar_flujo_culata.py) inyecta
+`9.000` piezas a `CUL-BRUTO` cada `56,871888 s` efectivos (`1` reglaje/20
+entradas por grupo, reserva de personal disponible, intercambio inmediato de
+vacías, sin averías ni rechazos) y mide salidas de `CUL-CIERRES` en
+`[1.000, 8.000)` (`7.000` objetivo = `63,300 piezas/h` efectiva; caso corto con
+`1` par compartido y largos con `1` par/enlace y acumulados `20/80/130 s` y
+`25/95/150 s`):
 
 | Ensayo | Salidas con 49 | Cambio de inventario con 49 | Salidas con 50 | Cambio de inventario con 50 |
 | --- | ---: | ---: | ---: | ---: |
@@ -894,59 +612,22 @@ de inventario dentro del tramo, incluida la cola de entrada.
 | Recorridos largos, 3 plazas por extremo | 7.000 | 0 | 7.000 | 0 |
 | Recorrido corto, 3 plazas, +10 s por entrada en `CUL-A` | 6.951 | +49 | 7.000 | 0 |
 
-El caso corto utiliza un par medio–conductor compartido. Los casos largos
-dedican un par a cada enlace. Los tiempos acumulados de recogida, entrega
-y retorno son `20/80/130 s` y `25/95/150 s`, respectivamente. El reloj
-efectivo fija el ritmo del ensayo. Los CNC tienen disponibles sus reservas
-de atención y el modelo supone intercambio inmediato de cunas vacías.
-Se aíslan los tres amarres de `CUL-01` de las demás operaciones, averías y
-rechazos. El incremento de 10 s representa una ocupación sistemática
-adicional de `CUL-A`, por ejemplo por maniobras locales, como sensibilidad.
+Con `1` plaza, `49` centros sufren `29,307 s/ent.` de bloqueo en `CUL-A` (los
+`50` cumplen incluso con `29,517 s` de bloqueo); con `3` plazas y `+10 s` de
+sensibilidad en `CUL-A`, los `49` desplazan bloqueo a `CUL-BRUTO` y en serie
+ampliada (`36.000` entradas, ventana `[2.000, 34.000)`) caen a `31.768 / 32.000`
+(`+232` piezas; balance estático `20 × 56,871888 / (1.135,726 + 10) = 99,28 %`),
+frente a `32.000` exactas con `50`.
 
-Con una plaza, los 49 centros acumulan 29,307 s de bloqueo de `CUL-A` por
-entrada. Con dos o tres plazas desaparece el bloqueo en el recorrido corto.
-Los 50 centros sostienen el objetivo incluso con una plaza, con 29,517 s
-de bloqueo de `CUL-A` por entrada. Con tres plazas y 10 s adicionales en
-`CUL-A`, el bloqueo de los 49 se desplaza a `CUL-BRUTO` y el segundo
-traspaso deja más tiempo sin piezas a `CUL-CIERRES`. Al ampliar la serie a
-36.000 entradas y medir en `[2.000, 34.000)`, ambos parques dan 32.000
-salidas en los dos recorridos con tres plazas. Con los 10 s adicionales,
-los 49 dan 31.768 salidas y acumulan 232 piezas. Los 50 dan 32.000.
-El balance estático de `CUL-A` con 49 y esos 10 s de más da
-`20 × 56,871888 / (1.135,726 + 10) = 99,28 %` del objetivo, del mismo orden
-que las 31.768 de 32.000 salidas del ensayo ampliado.
-
-**Adoptar 50 centros (9 + 21 + 20) como referencia de diseño y presupuesto**,
-con 49 (9 + 20 + 20) como alternativa de comparación. Ambos parques
-sostienen el objetivo en los casos directos con
-tres plazas. El centro adicional eleva el margen estático de `CUL-A` de
-**1,712 a 58,584 s de ocupación por entrada**. Es la diferencia entre
-`número de centros × 56,871888 s` y la carga de 1.135,726 s por entrada
-en ese amarre. Con 50, el grupo limitante es
-`CUL-CIERRES`, con **43,998 s de margen por entrada**. El margen del grupo
-limitante aumenta 42,286 s, mientras el caudal de los casos directos está
-fijado por la alimentación del ensayo. El presupuesto de máquinas reserva
-64 m² adicionales, de 3.136 a 3.200 m² de módulos, más las esperas y
-maniobras que se dimensionan aparte.
-
-El [ensayo de parada puntual en CUL-A](#parada-puntual-en-cul-a) completa
-la comparación con reparto local y cunas finitas. La reserva de tres
-plazas por extremo es el punto de partida. El parque agregado de 48
-queda como referencia de los resultados de implantación ya publicados.
-
-Esos 50 centros no encajan limpios en las bahías publicadas. La
-comprobación `bloqueo_encaje_cul01_dedicado` no modifica el programa de
-48. En I faltan 128 m²: las holguras de 0,5 m y 3,5 m no admiten otra
-fila de 8 m. En U, sin mover pasillos, A y B no pasan de 8 módulos y
-C, D y E caben hasta 16. Ninguna bahía admite 20 ni 21, así que el
-reparto de las cinco bahías es 1+2+2, y ningún par de bahías de
-`CUL-01` comparte arista. Con filas pares, un solo amarre por bahía no
-llena 50 plazas sin hueco. La comprobación no cierra un recorrido de
-traspaso: 4,2 m es el ancho del ramal, no la misión, y la misión de
-60 s sigue siendo hipótesis.
-
-El contraste base de cunas abiertas entre amarres se reproduce en Unix con el
-siguiente comando.
+**Adoptar 50 centros (`9 + 21 + 20`) como referencia de diseño y presupuesto**
+(`49` como comparación): el centro adicional eleva el margen estático de `CUL-A`
+de **`1,712` a `58,584 s/entrada`** y pasa el límite a `CUL-CIERRES`
+(**`43,998 s/entrada`**, `+42,286 s` sobre el grupo limitante; `+64 m²` hasta
+`3.200 m²` de módulos más esperas). Este parque de `50` no cabe en las bahías
+del antecedente `48` (`bloqueo_encaje_cul01_dedicado`: en `I` faltan `128 m²`;
+en `U` A/B admiten `8` y C/D/E `16`, reparto `1+2+2` sin arista común y `4,2 m`
+no fija la misión de `60 s`), resuelto a continuación junto con el [ensayo de
+parada en CUL-A](#parada-puntual-en-cul-a).
 
 ```sh
 bash scripts/uv.sh run --locked python scripts/contrastar_flujo_culata.py
@@ -954,58 +635,29 @@ bash scripts/uv.sh run --locked python scripts/contrastar_flujo_culata.py
 
 ### Resolución del encaje dedicado de 50 centros (I-50 y U-50)
 
-Sin alterar el programa base de 48 ni editar la memoria,
-`resolver_encaje_cul01_dedicado_50` resuelve el bloqueo de `9+21+20` dentro de
-la misma envolvente bruta de `29.250,00 m²` PB (`30.690,00 m²` construidos con
-`P2+P3` de `SUP-08`). El programa funcional neto de esta variante suma
-`19.738,18 m²` en PB (`21.178,18 m²` construidos) al incorporar los `+128,00 m²`
-de las dos máquinas adicionales (`3.200,00 m²` en `CUL-01`), cuatro zonas de
-espera `ESP-CUL-*` de `6,0 × 4,0 m` (`96,00 m²` totales para alojar las `3+1`
-plazas de `1,20 × 1,00 m` por extremo más acceso) y `BASE-MAN-CUL` (`24,00 m²`)
-para la base de manutención y retorno de cunas:
+`resolver_encaje_cul01_dedicado_50` (`data/distribucion-planta/resultados/encaje-espacial-iu.json#/solucion_cul01_dedicado_50`)
+encaja `9+21+20` en la envolvente previa de `29.250,00 m²` PB (`30.690,00 m²`
+constr.) sumando `+128,00 m²` (`3.200,00 m²` en `CUL-01`), `4` zonas `ESP-CUL-*`
+(`6,0 × 4,0 m = 96,00 m²`, plazas `3+1` de `1,20 × 1,00 m`) y `BASE-MAN-CUL`
+(`24,00 m²`) hasta `19.738,18 m²` netos PB (`21.178,18 m²` constr.). En **`I-50`**
+(`residuo 11,60 %`) desplaza `TRUNK-SEP-FE +4,5 m` al Norte (conservando
+`OP-70 ↔ OP-90 = 24,36 m` y segregación Al/Fe `5,0 m`), sitúa `CUL-BRUTO` en `C`
+(`9`), `CUL-A` en `A+B+D` (`8+6+7`) y `CUL-CIERRES` en `E+F+G` (`9+10+1`) y
+cierra `PED-N-AL` con cruce `CR-I-08`; en **`U-50`** (`residuo 11,44 %`)
+sustituye ramales Norte por horizontales `BR-U-H0..H2` (`4,2 m`) con `CUL-BRUTO`
+al Sur (`4+5`), `CUL-A` (`7+14` + esperas/`BASE-MAN-CUL` en `BR-U-H0`) y
+`CUL-CIERRES` al Norte (`6+14`, `C-01 = 6,86 m`), conservando compatibilidad con
+`49` al retirar `CUL-A-D2` (`1` ud) en `I-50` o acortar `CUL-A-S` (`7→6`) en `U-50`.
 
-- **En `I-50` (`234,0 × 125,0 m`, residuo `11,60 %`):** `TRUNK-SEP-FE` se
-  desplaza `+4,5 m` al Norte (`y = 82,5..87,5 m`), llevando la zona Norte de
-  aluminio a `40,0 m` (`5` filas de `8,0 m`) y ajustando los apoyos de fachada
-  Norte a `12,0 m` de fondo (`y = 113,0..125,0 m`, conservando `OP-70 ↔ OP-90` en
-  `24,36 m` y segregación Al/Fe de `5,0 m`). `CUL-BRUTO` (`9` uds) ocupa la bahía
-  Norte-Oeste `C`, `CUL-A` (`21` uds) las bahías `A+B+D` (`8+6+7`) y
-  `CUL-CIERRES` (`20` uds) las bahías `E+F+G` (`9+10+1`), sin mezcla de amarres.
-  El corredor peatonal Este cierra en continuo con `PED-N-AL` (`x = 162,1..163,6 m`,
-  al Este de `Q-CUL`, `CUL-03` y `CUL-04`) y cruces actualizados `CR-I-04`
-  (`TRUNK-AL-C`), `CR-I-06` (`TRUNK-SEP-FE`), `CR-I-08` (`BR-CIG 4,2 m` en
-  `[162,85, 97,6]`) y `CR-I-07` (`TRUNK-N-E 5,3 m` en `[162,85, 110,35]`).
-- **En `U-50` (`195,0 × 150,0 m`, residuo `11,44 %`):** no mueve ningún bloque
-  ajeno a `CUL-01`. Sustituye los ramales verticales de la zona Norte de `CUL-01`
-  por tres ramales pasantes horizontales `BR-U-H0..H2` (`4,2 m`) entre `BR-U1N`
-  y `BR-U4`: `CUL-BRUTO` (`9` uds) queda al Sur (`A+B` = `4+5`), `CUL-A` (`21`
-  uds) ocupa dos bandas horizontales (`7+14`) con la banda de esperas y
-  `BASE-MAN-CUL` en `BR-U-H0`, y `CUL-CIERRES` (`20` uds) ocupa las dos bandas
-  Norte (`6+14`) descargando junto a `WIP-CUL-1` (`C-01 = 6,86 m`).
-- **Compatibilidad con `49` (`9+20+20`):** usa exactamente los mismos pasillos y
-  esperas retirando `CUL-A-D2` (`1` ud) en `I-50` o acortando `CUL-A-S` de `7` a
-  `6` uds en `U-50`.
-
-Las distancias medidas sobre el grafo de pasillos son estrictamente positivas en
-todos los tramos. La sensibilidad paramétrica de tiempos adopta `v ∈ {1,0; 1,5;
-2,0} m/s` (`3,6–7,2 km/h`) y maniobras fijas (`15 s` recogida llena, `15 s`
-entrega llena, `10 s` recogida vacía y `10 s` depósito vacía) sobre la distancia
-borde-a-borde, comparadas frente al takt de `4` piezas con `f = 0,85` (`227,488 s`)
-y redondeo al alza a dos decimales (`ROUND_CEILING`) en la velocidad mínima `v_min`.
-El rango `1,0–2,0 m/s` queda acotado con margen respecto al techo preventivo general
-de `10 km/h` (`2,78 m/s`) y reducción en giros de la
-[NTP 714 del INSST (2005, vigente)](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/20-serie-ntp-numeros-681-a-715-ano-2005/ntp-714-carretillas-elevadoras-automotoras-ii-principales-peligros-y-medidas-preventivas)
-(sin atribución a `NTP 1131`) y está cubierto por equipos eléctricos europeos
-comerciales (p. ej. [Jungheinrich ERE 120/125/225/230](https://www.jungheinrich.es/productos/carretillas-nuevas/transpaletas/transpaletas-electricas/ere-120-125-225-230-482544),
-velocidades punta de `6 / 9 / 12,5 / 14 km/h`). En consecuencia, el umbral teórico
-de `U-50` con un solo par (`v_min = 2,54 m/s ≈ 9,14 km/h`) queda demasiado próximo
-al límite general de `10 km/h` para pasillos de `4,2 m` con giros a `90°`, por lo
-que se **cierra `U-50` con `2` pares dedicados**. En maniobras en suelo, `15 s` por
-toma/depósito concuerda con la tabla orientativa de
-[Free Logistics](https://www.free-logistics.com/index.php/es/Fichas-Tecnicas/Generalidades/Tiempos-estandares-de-operaciones-en-Logistica.html)
-(`15 s` toma / `13,8 s` depósito en carretilla frontal; `18 s` en transpaleta),
-descartando `VDI 3561 Blatt 2` (transelevadores en gran altura) y manteniendo los
-`10 s` de cuna vacía y las velocidades efectivas en giro acotados a oferta OEM:
+El barrido paramétrico (`v ∈ {1,0; 1,5; 2,0} m/s` borde-a-borde, maniobras
+`15/15/10/10 s`, takt `4` piezas con `f = 0,85` = `227,488 s`, `ROUND_CEILING`)
+queda bajo el techo general de `10 km/h` (`2,78 m/s`) y giro de la [NTP 714 del
+INSST (2005)](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/20-serie-ntp-numeros-681-a-715-ano-2005/ntp-714-carretillas-elevadoras-automotoras-ii-principales-peligros-y-medidas-preventivas)
+(cubierto por oferta tipo [Jungheinrich ERE](https://www.jungheinrich.es/productos/carretillas-nuevas/transpaletas/transpaletas-electricas/ere-120-125-225-230-482544)
+de `6–14 km/h` y tiempos orientativos de [Free Logistics](https://www.free-logistics.com/index.php/es/Fichas-Tecnicas/Generalidades/Tiempos-estandares-de-operaciones-en-Logistica.html),
+descartando `VDI 3561 Blatt 2`); como `v_min = 2,54 m/s ≈ 9,14 km/h` en `U-50`
+con `1` par roza el límite de `10 km/h` con giros a `90°`, **se cierra `U-50` con
+`2` pares dedicados**:
 
 | Variante | Enlace | Eje (acc / ida / ret, m) | Borde-a-borde (acc / ida / ret, m) | Ciclo acoplado borde-a-borde | Misión acoplada `v = 1,5 m/s` (`toma/ent/vuelta`) | Pares `f = 0,85` (`1,0 / 1,5 / 2,0 m/s` acopl.) |
 | --- | --- | --- | --- | ---: | --- | --- |
@@ -1014,53 +666,24 @@ descartando `VDI 3561 Blatt 2` (transelevadores en gran altura) y manteniendo lo
 | `U-50` | `L1: BRUTO→A` | `43,7 / 31,7 / 12,0` | `48,3 / 36,3 / 16,2` | `169,2 m` | `47,20 / 86,40 / 162,80 s` (`71,56 %`) | `2 / 2 / 2` (`v_min = 2,54 m/s`, `2,5336` exacto) |
 | `U-50` | `L2: A→CIERRES` | `32,0 / 36,5 / 68,5` | `36,2 / 40,7 / 72,7` | `153,8 m` | `39,13 / 81,26 / 152,53 s` (`67,05 %`) | Suma `1,5 m/s`: `315,33 s` (`138,62 %`) |
 
-La función [`simular_cunas_cerradas`](../scripts/contrastar_flujo_culata.py)
-verifica la conservación física de piezas y cunas en circuito cerrado con retorno
-acoplado de cuna vacía (`IN → OUT`) sobre una serie de `9.000` entradas,
-midiéndose `salidas`, `Δ WIP` y bloqueos en la ventana `[1.000, 8.000)`. Impone
-el tope físico `3+1 = 4` cunas por extremo (`plazas = 3`, `plazas_vacias_extremo = 1`,
-retención de cunas con `0` piezas dentro de las `3` plazas si el hueco de
-intercambio está ocupado) y aloja en `BASE-MAN-CUL` el excedente inicial y los
-desbordamientos, imputando `20 s` adicionales (`10 s` recogida en base + `10 s`
-depósito en origen) en cada reposición desde base. En el parque de `50` centros
-(`9+21+20`), **`3` cunas por enlace (`6` totales)** ya alcanzan `7.000` salidas,
-`Δ WIP = 0`, bloqueo nulo y cero retornos independientes (`v = 1,0` y `1,5 m/s`);
-en el de `49` centros (`9+20+20`), en cambio, `3` cunas disparan `441` retornos
-vacíos independientes en `L1` sobre la serie completa de `9.000` entradas (`350`
-dentro de la ventana `[1.000, 8.000)`) y reducen `U-50` a `1,0 m/s` a `6.999`
-salidas con `Δ WIP = +1` y bloqueo en `L1/L2` en dicha ventana. Por ello, el suelo determinista común sin
-bloqueo ni retorno independiente para ambos parques (`49` y `50`) es **`4` cunas
-por enlace (`8` totales)**, y para dotar la reserva `3+1` completa se fija una
-flota estructural de **`8` cunas por enlace (`16` totales)** (`4/enlace` en
-`ESP-OUT` y `4/enlace` en `BASE-MAN-CUL`). En todos los casos `>= 4` (`I-50` y
-`U-50`, `2` pares dedicados a `1,0` y `1,5 m/s`, y `1` par compartido en `I-50`
-a `1,5` y `2,0 m/s` con `8` cunas/enlace, incluida la reposición desde base
-registrada en `I-50` con `49` centros a `1,5 m/s`) se cumplen `7.000` salidas,
-`Δ WIP = 0` y bloqueo nulo en la ventana `[1.000, 8.000)`, manteniendo
-`pico_dest_vacias = [1, 1]` y sin rebasar `4` cunas totales por extremo a lo
-largo de toda la serie.
+En circuito cerrado ([`simular_cunas_cerradas`](../scripts/contrastar_flujo_culata.py),
+`9.000` entradas, `[1.000, 8.000)`, tope `3+1 = 4` cunas/extremo, reposición
+`BASE-MAN-CUL +20 s`), `3` cunas/enlace bastan para `50` centros pero disparan
+`441` retornos vacíos (`350` en ventana) con `49` y bajan `U-50` a `6.999` a
+`1,0 m/s`; por ello el suelo determinista común es `4` cunas/enlace (`8` totales)
+y se fija una flota estructural de **`8` cunas/enlace (`16` totales: `4` en
+`ESP-OUT` + `4` en base)**, con la que todos los casos `>= 4` (`1,0` y `1,5 m/s`
+con `2` pares y `1,5 / 2,0 m/s` con `1` en `I-50`) cumplen `7.000` salidas, `ΔWIP
+= 0`, bloqueo nulo y `pico_dest_vacias = [1, 1]`.
 
-Al desplegar cada bloque `CUL-01-*` en sus módulos individuales de `8×8 m`, las
-distancias hasta su espera `ESP-*` abarcan rangos de `8,00` a `72,80 m` (medias
-`33,60–39,76 m`) en `I-50` y de `1,00` a `86,10 m` (medias `38,68–49,52 m`) en
-`U-50`. La [Guía técnica de manipulación manual de cargas del INSST (ed. 2024)](https://www.insst.es/documentacion/material-normativo/guia-tecnica-para-la-evaluacion-y-prevencion-de-los-riesgos-relativos-a-la-manipulacion-manual-de-cargas)
-establece como referencia preventiva no transportar cargas manualmente más de
-`1 m`, advierte de grandes demandas físicas por encima de `10 m` y reduce el
-límite de masa acumulada en turno de `8 h` de `10.000 kg` (`≤ 10 m`) a
-`6.000 kg` (`> 10 m`); además, a una marcha orientativa sin carga de `1,38 m/s`
-(`83 m/min`, Free Logistics), `8–86 m` solo ida equivalen ya a `6–62 s` antes de
-vuelta y manipulación. Con este respaldo preventivo queda **cerrado el criterio
-operativo** de mantener una cuna/soporte local en cada módulo de `8×8 m`
-(preservando la reserva de plantilla de `1.140 s/pieza` con desplazamiento nulo y
-picos de `26` operarios en grupo común o `33` separados para `50` centros) y
-asignar el traslado en pasillo a manutención. El módulo inicial verificó los
-enlaces `ESP-* ↔ ESP-*` (`encaje-espacial-iu.json`), el subapartado siguiente
-incorpora el reparto interno determinista `8×8 m ↔ ESP-*` sin averías y quedan
-para la fase siguiente las perturbaciones con fallo común y la simulación
-estocástica (nómina oficial en `null`).
-
-El encaje de `50` centros (`I-50` y `U-50`) y su barrido DES de cunas cerradas
-se reproducen en Unix con el siguiente comando.
+Como las distancias módulo `8×8 m ↔ ESP-*` alcanzan `8,00–72,80 m` en `I-50`
+(medias `33,60–39,76 m`) y `1,00–86,10 m` en `U-50` (medias `38,68–49,52 m`) —`6–62 s`
+solo ida a `1,38 m/s` (`83 m/min`) frente a los límites de la [Guía INSST MMC
+2024](https://www.insst.es/documentacion/material-normativo/guia-tecnica-para-la-evaluacion-y-prevencion-de-los-riesgos-relativos-a-la-manipulacion-manual-de-cargas)
+(`<= 1 m`, alerta `> 10 m` y reducción `10.000 → 6.000 kg/turno`)—, **se cierra
+el criterio operativo** de dotar soporte local en cada módulo `8×8 m` (conservando
+`1.140 s/pieza` y `26`/`33` operarios para `50` centros) y asignar el pasillo a
+manutención.
 
 ```sh
 bash scripts/uv.sh run --locked python scripts/calcular_encaje_espacial_iu.py
@@ -1128,22 +751,13 @@ bash scripts/uv.sh run --locked python scripts/simular_reparto_local_culata.py
 
 ### Parada puntual en CUL-A
 
-Se compara cada parque con su corrida nominal, con 26 operarios y la
-dotación local estable de cada encaje. `I-50` usa `(1, 1, 1, 1)` y
-`U-50` usa `(1, 1, 1, 2)`, con el segundo par en la alimentación de
-`CUL-CIERRES`. Tras 1.800 intervalos de alimentación se interrumpe una fase
-automática en un puesto común a ambos parques de cada encaje. La pieza
-queda en el centro y se reanuda la fase al restablecer el servicio. La
-parada dura 2.684,874 s (44,7 min), la hipótesis S3, aplicada como estrés
-adicional en el reloj efectivo, que ya incorpora una disponibilidad de 0,85.
-
-El ensayo termina en la salida de `CUL-CIERRES` con descarga libre. La
-medición se hace con la alimentación en marcha. La vuelta a cadencia se
-confirma cuando dos bloques consecutivos de 20 intervalos completos tras
-la reparación igualan o superan las salidas de sus bloques nominales. La
-absorción exige alcanzar al nominal y mantener el saldo en los cortes
-siguientes hasta la entrada 8.000. Los tiempos se cuentan desde la
-reparación en horas efectivas.
+Cada parque se contrasta frente a su corrida nominal con `26` operarios y su
+dotación local estable: `(1, 1, 1, 1)` en `I-50` y `(1, 1, 1, 2)` en `U-50`.
+Tras `1.800` intervalos se detiene un puesto común durante `2.684,874 s`
+(`44,7 min`, hipótesis `S3` sobre el reloj efectivo que ya incluye `A = 0,85`) y
+se mide hasta la entrada `8.000` en descarga libre de `CUL-CIERRES` (vuelta a
+cadencia = dos bloques consecutivos de `20` intervalos iguales o superiores al
+nominal; absorción = igualar y sostener saldo):
 
 | Encaje | Centros totales | Atraso máximo (piezas) | Vuelta a cadencia (h) | Atraso al cierre (piezas) | Absorción exacta sostenida (h) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -1152,23 +766,13 @@ reparación en horas efectivas.
 | `U-50` | 49 | 6 | 2,10 | 0 | Sin confirmar |
 | `U-50` | 50 | 4 | 1,15 | 0 | 96,88 |
 
-Con 50 centros, desde el primer corte tras la reparación (12 min) el
-atraso en cortes se mantiene en dos piezas o menos. Con 49 supera las
-dos piezas en ambos encajes. La absorción exacta es sensible al desfase
-entre salidas por lotes. En `U-50` con 50, un último rebote de una pieza
-fija las 96,88 h de la tabla. En los cuatro casos se conservan piezas y
-cunas, con cola de entrada y bloqueo de CNC nulos y ocupaciones dentro de
-las plazas.
-
-**Se cierra el diseño de referencia con 50 centros (`9 + 21 + 20`).** El
-centro adicional en `CUL-A` reduce el atraso máximo en ambos encajes y
-eleva el margen estático de `1,712` a `58,584 s/entrada`, suficiente para
-cubrir los `10 s/entrada` de la sensibilidad independiente ya publicada.
-El cierre se aplica al diseño y al presupuesto del estudio, bajo los ciclos
-y reglajes modelados. La selección comercial requiere confirmar esos
-tiempos y los requisitos de implantación con el equipo ofertado.
-
-Los resultados están en SQLite bajo el identificador lógico
+Con `50` centros el atraso en cortes tras el primer bloque (`12 min`) no supera
+`2` piezas (`4` máx. vs `6–8` con `49`), conservándose en los cuatro casos
+piezas, cunas, cola de entrada nula y bloqueo nulo (el rebote de una pieza en
+`U-50` `50` fija `96,88 h`). **Se cierra el diseño de referencia con `50` centros
+(`9 + 21 + 20`)**: eleva el margen estático de `CUL-A` de `1,712` a **`58,584
+s/entrada`**, cubriendo los `+10 s/entrada` de sensibilidad; la selección
+comercial deberá confirmar ciclos y reglajes ofertados. Resultados en SQLite:
 `data/distribucion-planta/resultados/parada-cul-a.json`.
 
 ```sh
@@ -1177,50 +781,33 @@ bash scripts/uv.sh run --locked python scripts/contrastar_parada_cul_a.py
 
 ### Capacidad de lavado, control y auditoría de culata
 
-El dimensionado sigue la [secuencia de lavado y liberación](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata).
-Con 303.461 entradas al año, cada unidad dispone de 4.794 h de estudio
-(`5.640 × 0,85`). Las cargas de CUL-03 y CUL-04 incluyen un reglaje
-por cada 20 piezas. Las capacidades anuales de la tabla se redondean a
-la pieza más próxima.
+Según la [secuencia de lavado y liberación](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata)
+(`303.461` entradas, `4.794 h` efectivas/unidad = `5.640 × 0,85`, reglaje c/20
+piezas incluido):
 
 | Recurso | Ciclo + reglaje, s/entrada | Entradas por hora efectiva y unidad | Entradas anuales por unidad | Nominal / condicionado | Uso condicionado |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CUL-03, cámara individual | 200 + 30 | 15,65 | 75.037 | 4 / **5** | 80,88 % |
 | CUL-04, puesto equivalente | 630 + 45 | 5,33 | 25.568 | 10 / **12** | 98,91 % |
 
-Cuatro lavadoras requieren reducir la ocupación a **227,488 s/entrada**
-(2,512 s menos). Con el ciclo de 200 s, eso deja 27,488 s por entrada
-para reglajes. Con cinco, el margen es de 54,359 s/entrada. Los doce
-puestos equivalentes de CUL-04 dejan 7,463 s/entrada. Para bajar a once
-habría que acreditar una carga de línea de 625,591 s/entrada o menos
-con el mismo calendario. Los 600 s de control de CUL-04 son un presupuesto
-agregado. Solo tras conciliar cada tarea con ese presupuesto se puede
-imputar su tiempo a SUP-03 y recalcular el puesto de línea. La espera de
-resultado se contabiliza como retención de piezas.
-
-Para estudiar la compra, la [aplicación de BAUFOR en automoción](https://www.baufor.com/en/applications/automotive-parts-washers.html)
-acredita que su oferta contempla culatas, aclarado y secado. El
-[caso industrial de MecWash](https://www.mecwash.com/sectors/automotive/)
-describe chorros dirigidos a través del útil para culatas. La oferta
-específica debe acreditar la envolvente con cuna, accesos, ciclo
-completo con maniobras y limpieza y secado según el plan de control.
-Los 500 mm de pieza máxima de EcoCflex 3L quedan por debajo de los 566,9 mm
-de la culata. El cribado nominal de cámara de la MWX600 está en el
-[inventario comercial](inventario-equipos-comerciales.md): admite la caja
-de estudio en las cotas publicadas y no sustituye la receta de 140 s ni
-una oferta de ciclo. El módulo espacial sigue siendo una reserva de estudio.
+Bajar a `4` lavadoras exigiría `<= 227,488 s/entrada` (`-2,512 s`; `5` conservan
+`54,359 s` de margen); bajar `CUL-04` a `11` puestos exigiría `<= 625,591
+s/entrada` (los `12` dejan `7,463 s` de margen). Los `600 s` de `CUL-04` son
+presupuesto agregado: solo tras conciliar tareas puede imputarse tiempo a
+`SUP-03` y recalcular la línea (espera de resultado = retención). Para compra,
+[BAUFOR](https://www.baufor.com/en/applications/automotive-parts-washers.html) y
+[MecWash](https://www.mecwash.com/sectors/automotive/) acreditan oferta para
+culatas; `EcoCflex 3L` (`500 mm`) queda descartada frente a `566,9 mm`, mientras
+`MWX600` ([inventario comercial](inventario-equipos-comerciales.md)) admite la
+caja sin sustituir la receta de `140 s` ni una oferta completa (módulo espacial
+como reserva).
 
 #### Carga de laboratorio para el estudio
 
-Para pedir capacidad a SUP-03 se estudia **una auditoría dimensional y
-de textura cada 20 piezas** y **una extracción por lote trazable de
-lavado de hasta 300 piezas por lavadora**. Añadir comprobaciones al
-arrancar o tras cambios que afecten al resultado, incidencias de lavado
-o desviaciones de control. Mantener las piezas afectadas identificadas
-hasta la decisión de calidad. Las frecuencias son hipótesis de
-dimensionado a revisar según capacidad del proceso, método de ensayo y
-requisitos de aceptación. Los presupuestos de 300 y 900 s por muestra
-se usan como sensibilidad a partir del orden de magnitud de tapa.
+Para pedir capacidad a `SUP-03` se estudian auditoría dimensional/textura c/20
+piezas y extracción por lote de lavado de hasta `300` piezas/lavadora (más
+eventos de arranque, cambios o incidencias manteniendo identificación;
+sensibilidad `300` y `900 s`/muestra):
 
 | Recurso de SUP-03 | Demanda periódica de culata | Capacidad requerida en esta hipótesis |
 | --- | --- | ---: |
@@ -1228,20 +815,12 @@ se usan como sensibilidad a partir del orden de magnitud de tapa.
 | Rugosímetro | Hasta 15.174 muestras/año | 252,9 h/año por cada 60 s de ocupación por muestra |
 | Extracción y análisis de aluminio | Hasta 1.016 muestras/año, a 900 s por muestra | 254,0 h/año de conjunto |
 
-Los recuentos redondean el último bloque de piezas. Para la extracción,
-la suma de los cinco redondeos por lavadora añade a lo sumo cuatro
-muestras al techo de `303.461 / 300`. Quedan por añadir las muestras
-motivadas por eventos. Las 254 h corresponden al conjunto del
-ensayo. La carga de cabina, filtración, secado, balanza y análisis de
-partículas se obtiene con los tiempos de uso de cada medio y sus solapes.
-
-Con la carga ya cuantificada de tapa, la sensibilidad suma **2.528,9
-h/año de CMM** y **506,9 h/año de ensayo de extracción de aluminio**.
-Si se aplica la misma apertura efectiva de 4.794 h, el presupuesto
-periódico queda por debajo de una unidad de cada tipo. El número final de
-equipos depende de las otras cargas compatibles, del calendario propio
-del laboratorio y del plazo de respuesta. Separar las horas de equipo de
-la intervención de personal y mantener segregada la extracción de acero.
+El redondeo por `5` lavadoras suma a lo sumo `4` muestras al techo `303.461 /
+300`. Sumando la carga cuantificada de tapa, la sensibilidad periódica total
+alcanza **`2.528,9 h/año` de CMM y `506,9 h/año` de extracción de aluminio**
+(`< 1` equipo de cada tipo sobre `4.794 h`, pendiente de cargas restantes,
+eventos, calendario propio, plazo de respuesta, solapes internos, horas de
+personal y segregación de extracción de acero).
 
 ## Entradas de dimensionamiento para el cigüeñal
 
@@ -1260,141 +839,80 @@ Condiciones mecánicas y físicas de implantación para la fase de simulación y
 
 ## Forma del flujo y orientación (`I` frente a `U` en igualdad de programa)
 
-La comparación histórica de esta tabla partió de un programa común de `43`
-bloques canónicos (`19.202,18 m²` netos y `28.000,00 m²` brutos en una planta). Comparó la
-alternativa en **`I` (250,0 × 112,0 m)** —avance longitudinal entrada→salida— y
-la alternativa en **`U` (200,0 × 140,0 m)** —retorno hacia el frente logístico
-Oeste—. En ese antecedente ambos almacenes quedaban separados de la fachada de
-muelles y `SUP-08` era de una planta. Posteriormente se evaluaron las
-[cajas paramétricas intermedias de `29.250 m²`](#envolvente-provisional-de-la-nave-y-comprobación-de-suficiencia),
-con almacenes adosados a fachada y `SUP-08` de tres plantas, hasta cerrar la
-configuración interior de referencia en la
+La comparación inicial partió de `43` bloques (`19.202,18 m²` netos y
+`28.000,00 m²` brutos en una planta: **`I` `250,0 × 112,0 m`** vs **`U`
+`200,0 × 140,0 m`**, con almacenes separados de muelles y `SUP-08` en una
+planta), evidenciando la ventaja de `I` en tráfico unidireccional de camiones y
+desacoplamiento `OP-70 ↔ OP-90` (`22,50` vs `5,80 m`) frente a los muelles
+concentrados y apoyos semicentrales de `U`. Ese esquema evolucionó a las
+[cajas paramétricas intermedias de `29.250 m²`](#envolvente-provisional-de-la-nave-y-comprobación-de-suficiencia)
+(almacenes adosados a fachada y `SUP-08` en `3` plantas) y quedó cerrado en la
 [decisión `I-50` frente a `U-50` comercial](#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial).
 
-| Relación que se compara | I (`250 × 112 m`): avance de entrada a salida | U (`200 × 140 m`): retorno al frente logístico Oeste |
-| --- | --- | --- |
-| Recepción y expedición | Muelles separados en extremos opuestos (`X=0..12` IN y `X=238..250` OUT); facilita tráfico unidireccional de camiones | Muelles separados internamente por `5,0 m` (`TRUNK-DIV-W`), pero concentrados en fachada Oeste; riesgo remanente exterior (`CR-U-01`) |
-| Familias en paralelo y segregación Al/Fe | `TRUNK-MID2` (`5,0 m`) + `TRUNK-SEP-FE` (`5,0 m`) separan aluminio (`X <= 120,5`) y acero (`X >= 125,5`); flujo `OP-10` conectado al resto de línea pero en cabecera Oeste de acero | Aluminio Sur-Este (`Y <= 109,2`) y cigüeñal en lazo Norte (`Y >= 114,2`, ida Este y vuelta Oeste) separados por `TRUNK-SEP-FE` (`5,0 m`); acceso `REC-AL` aislado en `X <= 12,0` |
-| Producto limpio y retornables | `OP-140` descarga junto a `ALM-PT` sin retorno hacia cabecera bruta; vacíos entran por `SUP-01-07-OP-IN`; `OP-100` mira a `OP-30-50` a través de `BR-CIG` (`4,2 m`) solo como adyacencia de calidad sin retorno al desbaste | `OP-140`, `CUL-04` y `TAP-04` convergen directamente hacia `ALM-PT`; virutas de Al hacia `SUP-05-06` comparten borde con `OP-140` (`CR-U-05`); `OP-95` ocupa bahía de reserva puenteada entre `OP-90` y `OP-100` |
-| Apoyos técnicos | `SUP-05-06`, `SUP-04`, `SUP-03`, `Q-CIG-90` y `OP-95` sobre fachada exterior Norte (`Y=96..112 m`) conectados a `TRUNK-N-E` | `SUP-05-06` en fachada Norte exterior; `SUP-03` y `SUP-04` en núcleo semicentral **sin fachada exterior directa** (`CR-U-03`) |
-| Desacoplamiento `OP-70 ↔ OP-90` | Separación de `22,50 m` entre inducción/polímero (`OP-70`) y rectificado CBN (`OP-90`) | Separación menor de `5,80 m` entre `OP-70` y `OP-90` a través de `TRUNK-N` |
-
-Todavía no puede afirmarse una orientación cardinal óptima porque no hay
-parcela elegida. Se propone resolverla por este orden:
-
-1. Situar el frente logístico hacia el acceso de mercancías y el frente de
-   personas hacia el acceso peatonal.
-2. Mantener las tres familias conectadas a entrada y salida de expedición sin
-   mezcla de flujos.
-3. Ajustar oficinas, comedor y huecos de iluminación a soleamiento, vistas y
-   confort; separar tomas de aire de focos contaminantes según los vientos
-   del lugar.
-
-El [IDAE, Guía técnica de aprovechamiento de la luz natural, apartado 4.2.4,
-pp. 40–41](https://www.idae.es/sites/default/files/documentos/publicaciones_idae/documentos_10055_gt_aprovechamiento_luz_natural_05_c7e314e8.pdf),
-explica que los huecos orientados al norte reciben una iluminación más
-constante y menor ganancia solar, mientras que este y oeste pueden recibir
-ganancias solares elevadas en verano. Para este caso se propone estudiar luz
-difusa en zonas de trabajo y proteger las exposiciones que causen
-deslumbramiento o sobrecalentamiento. Es un criterio para fachadas y huecos;
-no acredita un eje universal para la nave.
+Sin parcela elegida, la orientación cardinal se resolverá por este orden: (1)
+orientar frentes logístico y de personas a sus respectivos accesos; (2)
+conectar las tres familias a entrada/expedición sin mezclar flujos; y (3)
+ajustar oficinas, comedor y huecos a soleamiento, vistas y vientos. Conforme a
+[IDAE, Guía técnica de luz natural, §4.2.4, pp. 40–41](https://www.idae.es/sites/default/files/documentos/publicaciones_idae/documentos_10055_gt_aprovechamiento_luz_natural_05_c7e314e8.pdf),
+los huecos Norte aportan iluminación constante con menor ganancia solar que Este
+y Oeste (estudio de luz difusa y protección solar; criterio de fachadas, no eje
+universal de nave).
 
 ### Parque de partida para el inventario comercial
 
-El inventario toma **50 centros dedicados de `CUL-01`** (9 para
-`CUL-BRUTO`, 21 para `CUL-A` y 20 para `CUL-CIERRES`) y adopta
-**`TAP-01 E1`** con ATC, 6 centros, 144 s manuales por pieza y 384 m²
-de módulos de estudio. Con una unidad de referencia en `OP-20`, el parque
-de partida es de **124 puestos** (94 de aluminio, incluida la recepción
-común, y 30 de acero) más la reserva condicional `OP-95`. Frente a
-`I-50/U-50` con E0, E1 libera 128 m² netos de módulo y deja
-**19.610,18 m² netos** en PB y **21.050,18 m² netos construidos** con
-las dos plantas elevadas de `SUP-08`. Estas cifras conservan las esperas
-dedicadas y la base de manutención del programa de 50. La envolvente bruta
-de 29.250 m² sigue siendo la del dibujo publicado hasta redibujar los
-bloques con equipos y almacenes. Consultar [la ruta E1](rutas-fabricacion.md#ciclo-repetitivo-preliminar-de-la-tapa)
-y `encaje-espacial-iu.json#/solucion_cul01_dedicado_50/programa_espacial_variante_50`.
-Los comparadores, sus dimensiones de catálogo y las condiciones de selección
-están en el [inventario comercial](inventario-equipos-comerciales.md).
-Esos 124 puestos y esos 19.610,18 m² netos siguen siendo el programa de
-una unidad de `OP-20`. La referencia de estudio de ese inventario pasa a
-dos tornos y mantiene cinco lavadoras (**125 puestos base + reserva `OP-95`**).
-El ensayo intermedio previo de `I-50` sin compactar (`234 × 125 m`, ya sustituido en el registro `encaje-comercial.json` por el redibujo compactado en paridad) mantuvo el pasillo de contrapesada de `4,2 m` y no recuperó cabida en PLATEA ni en PLAZA.
-
-Para el contraste simétrico de los redibujos comerciales de `I-50` y `U-50` y
-su simulación con `MotorManutencion` se fija como **línea base única de estudio**:
-`50` centros dedicados en `CUL-01`, `6` centros `TAP-01 E1` (ATC), `2` tornos
-`OP-20` (`8,389 × 6,500 m` por unidad), `5` lavadoras `CUL-03` (`7,254 × 6,780 m`
-por unidad), `4` centros `OP-30–50` con comparador compatible en el escalón
-inmediato superior (`Komatsu GPM320`, `9,80 × 8,68 m`, o `WFL M35/M40`),
-almacenes selectivos **`5N/5N` con pasillo de retráctil de `3,60 m`** bajo
-altura libre común de `10,0–10,5 m` (`ALM-PT`: `3.956,04 m²`, `66,6 × 59,4 m`;
-`ALM-ENT`: `1.204,16 m²`, `42,4 × 28,4 m`; ahorro neto de `4.862,98 m²` frente
-a `3N/2N` a `4,2 m`, ver [inventario comercial](inventario-equipos-comerciales.md#estanterías-y-manutención))
-y playa ventilada `WIP-CIG-2B` con **enfriamiento forzado de `60 min` (`3.600 s`)
-y `3` posiciones de cesta (`108` piezas)** dentro de los `40 m²` ya reservados
-([criterio de enfriamiento](criterio-modelado-evaluacion.md#dotación-y-reservas-que-pasan-a-comprobación-de-encaje)).
+El parque de diseño adopta **`50` centros dedicados `CUL-01` (`9+21+20`)** y
+**`TAP-01 E1`** con ATC (`6` centros, `144 s` manuales/pieza, `384 m²`; ver [ruta
+E1](rutas-fabricacion.md#ciclo-repetitivo-preliminar-de-la-tapa)). Con `1 OP-20`
+mantenía `124` puestos (`94` Al + `30` Fe + reserva `OP-95`) y `19.610,18 m²`
+netos PB / `21.050,18 m²` construidos bajo la envolvente previa de `29.250,00 m²`
+(`encaje-espacial-iu.json#/solucion_cul01_dedicado_50/programa_espacial_variante_50`;
+el ensayo previo `I-50` sin compactar de `234 × 125 m` a `4,2 m` tampoco cabía
+en PLATEA/PLAZA). Al pasar a `2` tornos `OP-20`, el [inventario
+comercial](inventario-equipos-comerciales.md) y `encaje-comercial.json` fijan
+como **línea base única de estudio (`125` puestos base + reserva `OP-95`)**:
+`50` centros `CUL-01`, `6` `TAP-01 E1`, `2` tornos `OP-20` (`8,389 × 6,500 m`/ud.),
+`5` lavadoras `CUL-03` (`7,254 × 6,780 m`/ud.), `4` centros `OP-30–50` con
+`Komatsu GPM320` (`9,80 × 8,68 m`, o `WFL M35/M40`), almacenes **`5N/5N` con
+pasillo retráctil de `3,60 m`** bajo `10,0–10,5 m` libres (`ALM-PT`: `3.956,04
+m²`, `66,6 × 59,4 m`; `ALM-ENT`: `1.204,16 m²`, `42,4 × 28,4 m`; ahorro neto de
+**`4.862,98 m²`** frente a `3N/2N · 4,2 m`, ver [estanterías y manutención](inventario-equipos-comerciales.md#estanterías-y-manutención))
+y `WIP-CIG-2B` con **enfriamiento forzado de `60 min` (`3.600 s`) y `3` cestas
+(`108` piezas)** en `40 m²` ([criterio](criterio-modelado-evaluacion.md#dotación-y-reservas-que-pasan-a-comprobación-de-encaje)).
 
 ### Programa espacial de comparación con 48 centros y E0
 
-El programa suma los `124` puestos base condicionados (`94` aluminio con
-recepción común contada una sola vez + `30` cigüeñal) más la reserva
-condicional `OP-95` (`1` unidad, `42,25 m²`, contada aparte del parque base),
-sin duplicar bandas locales dentro de pasillos troncales ni pasillos internos de
-`4,2 m` dentro de almacenes ni los `6` bastidores WIP de tapa de `SUP-02`:
+Resumen del **antecedente paramétrico de comparación** (`48` centros compartidos
+`CUL-01`, `TAP-01 E0`, `1 OP-20`, `KOMATSU-GPM240` y `3N/2N · 4,2 m`; `124`
+puestos base + `OP-95`, sin duplicar pasillos troncales/internos ni `SUP-02`),
+almacenado bloque a bloque en `data/distribucion-planta/resultados/encaje-espacial-iu.json#/programa_espacial`:
 
-| Bloque | Categoría / Criterio | Uds | Módulo (m) | Superficie (m²) | Evidencia y nota técnica |
-| --- | --- | ---: | --- | ---: | --- |
-| `REC-AL` | Cat. B banco ergonómico asistido | 7 | 3,5 × 3,0 | 73,50 | `dato_registrado` · Recepción común culata+tapa con ayuda mecánica (`RD 487/1997`) |
-| `CUL-01` | Cat. A célula (`5×4 m` + bandas `1,5/2,0 m`) | 48 | 8,0 × 8,0 | 3.072,00 | `dato_registrado` · Extracción localizada en origen (`BASEQUIM 031`) |
-| `CUL-02` | Cat. B banco ergonómico asistido | 6 | 4,0 × 3,0 | 72,00 | `hipotesis_de_diseno` · Ayuda mecánica/polipasto prevista como hipótesis preventiva de diseño para culatas `14,2–15,6 kg` (`RD 487/1997`; Guía INSST 2024 Tabla 2: ref. `15/20/25 kg`) |
-| `CUL-03` | Cat. A célula (`4×3 m` + bandas `1,5/2,0 m`) | 5 | 7,0 × 7,0 | 245,00 | `hipotesis_de_diseno` · Módulo de reserva `7,0 × 7,0 m`. El cribado nominal de cámara está en el inventario; la oferta del ciclo instalado sigue pendiente. `EcoCflex 3L` sigue descartada (`500 < 566,9 mm`) |
-| `CUL-04` | Cat. B banco ergonómico asistido | 12 | 4,0 × 3,5 | 168,00 | `hipotesis_de_diseno` · Control de liberación, calibres asignados y salida a bastidor |
-| `TAP-01` (`E0`) | Cat. A célula (`5×4 m` cuna 8° + bandas) | 8 | 8,0 × 8,0 | 512,00 | `dato_registrado` · Escenario de comparación `E0` (`324 s` manuales/pieza) |
-| `TAP-02` | Cat. B banco ergonómico asistido | 4 | 3,0 × 3,0 | 36,00 | `dato_registrado` · Desbarbado ISO 13715 con extracción localizada |
-| `TAP-03` | Cat. A célula (`4×3 m` + bandas + cestas 4) | 1 | 7,0 × 7,0 | 49,00 | `dato_registrado` · Lavadora acuosa por cestas de cuatro |
-| `TAP-04` | Cat. B banco ergonómico asistido | 3 | 3,5 × 3,0 | 31,50 | `dato_registrado` · Control dimensional y protección en bastidor de 12 |
-| `OP-10` | Cat. B banco ergonómico asistido | 3 | 5,0 × 4,0 | 60,00 | `hipotesis_de_diseno` · Brazo/polipasto mecánico para forja `30,413 kg` (`> 25 kg`, techo de la Tabla 2 INSST 2024 / `RD 487/1997`) |
-| `OP-20` | Cat. A célula (comp. `HAAS-ST30L`) | 1 | 8,0 × 6,0 | 48,00 | `hipotesis_de_diseno` · Cuerpo `4,75×1,78` + bandas + manipulación asistida |
-| `OP-30-50` | Cat. A célula (comp. `KOMATSU-GPM240`) | 4 | 9,5 × 8,0 | 304,00 | `hipotesis_de_diseno` · Cuerpo `6,40×4,00` + extractor viruta férrea/neblinas |
-| `OP-60-110` | Cat. A célula (comp. `MOLLART`) | 4 | 8,0 × 6,0 | 192,00 | `hipotesis_de_diseno` · Filtrado taladrina alta presión y cuna larga |
-| `OP-70` | Cat. A célula + periféricos locales | 2 | 7,5 × 7,5 | 112,50 | `hipotesis_de_diseno` · Generador HF, enfriador, tanque polímero y campana |
-| `OP-80` | Cat. A célula horno por cestas de 36 | 3 | 8,0 × 7,5 | 180,00 | `hipotesis_de_diseno` · Carga/descarga mecánica de cestas (`~1.095 kg` netos) |
-| `OP-90` | Cat. A célula (`JUNKER` + filtración CBN) | 4 | 9,5 × 8,0 | 304,00 | `hipotesis_de_diseno` · Comparador `JUNKER-JUCRANK6S` (`4,10×3,75 m` cuerpo → `7,10×7,75 m` con bandas) + `~21 m²` filtrado aceite/lodos CBN |
-| `OP-100` | Cat. A célula acabado sobre apoyos rectificados | 2 | 8,0 × 6,0 | 96,00 | `hipotesis_de_diseno` · Ubicada aguas abajo de `OP-90` sobre cunas no abrasivas |
-| `OP-120` | Cat. A célula lavado HP galerías `CIG-5` | 3 | 8,5 × 7,5 | 191,25 | `hipotesis_de_diseno` · Colector dirigido y secado vacío (`<= 1,5 mg` galerías) |
-| `OP-130` | Cat. A célula (comp. `CEMB-ZBK200-TA`) | 2 | 6,0 × 6,0 | 72,00 | `hipotesis_de_diseno` · Cuerpo `2,9×1,8` + taladrado radial y aspiración seca |
-| `OP-140` | Cat. B banco ergonómico asistido | 2 | 5,0 × 4,0 | 40,00 | `hipotesis_de_diseno` · Boroscopio, calibre brida, aceitado protector |
-| `OP-95` (cond.) | Cat. A célula superacabado condicional | 1 | 6,5 × 6,5 | 42,25 | `reserva_condicionada` · Fuera de las `30` uds cigüeñal; entra si `PC-CIG-6` detecta `Ra > 0,25 µm` en cota (fuera de línea en `I`; bahía puenteada entre `OP-90` y `OP-100` en `U`; `freq = 0`) |
-| **Subtotal Prod.** | **124 base (`5.858,75 m²`) + 1 `OP-95`** | **125** | — | **5.901,00** | Conserva lotes de preparación `20` (culata), `200/1.000` (cigüeñal) y `1.000` (tapa) |
-| `ALM-PT` | Almacén terminado 3 familias (`3N`) | — | 107,4 × 65,4 | 7.023,96 | `dato_registrado` · 10 pasillos internos `4,2 m` incluidos (`1.607` bast./familia) |
-| `ALM-ENT` | Almacén preformas + vacíos (`2N`) | — | 57,9 × 51,8 | 2.999,22 | `dato_registrado` · Cubre `1.251` pos. (`1.260` inst.) con pasillos `4,2 m` incluidos |
-| `SUP-01-07-OP-IN` | Playa cubierta muelles entrada | — | 12,0 × 42,0 | 504,00 | `hipotesis_de_diseno` · Adosada directamente a la fachada de muelles y contigua a `ALM-ENT` (`12,0 m` en `I` / `42,0 m` en `U`) y `REC-AL` sin troncal interpuesto (`~323` bast./día preformas + hasta `~301` vacíos/día = `~624 mov/día`); pendiente pico y nº muelles (`UNE-EN 1398`) |
-| `SUP-01-07-OP-OUT` | Playa cubierta preparación y expedición | — | 12,0 × 50,0 | 600,00 | `hipotesis_de_diseno` · Adosada directamente a fachada de muelles y contigua al frente largo de `ALM-PT` (`50,0 m`) sin troncal interpuesto (`~301` bast. PT/día en `249` días, sin retorno de vacíos); pendiente pico/puertas |
-| `WIP-CUL-1`, `WIP-TAP-1` | Buffers discretos Al (`4×12` + `4×8 m`) | — | Varios | 80,00 | `hipotesis_de_diseno` · `WIP-TAP-1` absorbe los `6` bastidores de `SUP-02` sin duplicidad |
-| `WIP-CIG-1/2A/2B/3` | Buffers discretos Fe (`9×4`, `5×8`, `5×8`, `4,5×8`) | — | Varios | 152,00 | `hipotesis_de_diseno` · `WIP-CIG-2A` formación cesta `4->36` (`40 m²`); `WIP-CIG-2B` playa interior ventilada de enfriamiento en aire ambiente dentro de nave (`40 m²`) |
-| `Q-REC-AL/FE`, `Q-CUL`, `Q-TAP`, `Q-CIG-90/120/FIN` | Cuarentenas localizadas (`7` recintos) | — | Varios | 130,00 | `hipotesis_de_diseno` · Cada recinto contiguo a su punto de detección (`Q-CIG-90` `4×2` en `I` / `2×4` en `U`; `Q-CIG-120` `2×4`; `Q-CIG-FIN` `16 m²` junto a `OP-140`) |
-| `SUP-03` | Laboratorio CMM y extracción Al/Fe | — | Varios | 240,00 | `reserva_condicionada` · Fachada Norte exterior en `I` y `U`; extracción segregada Al/Fe como hipótesis preventiva (no cláusula ISO); blanco `<= 10 %` y `VDA 19.1`; sin nº CMM, plantilla, lotes ni `20 °C`; `ISO 16232:2018` pendiente de texto íntegro |
-| `SUP-04` | Herramientas, utillajes, repuestos, mant. | — | Varios | 360,00 | `hipotesis_de_diseno` · Fachada Norte exterior en `I` y `U`; acceso común a las tres familias |
-| `SUP-05-06` | Virutas segregadas, lodos CBN y salas téc. | — | Varios | 540,00 | `hipotesis_de_diseno` · Fachada Norte exterior en `I` y `U`; central común de fluidos **sin seleccionar**; 3 aleaciones + lodos separados |
-| `SUP-08` | Bloque social, comedor/office y oficinas (`3` plantas) | — | `PB`: `36×20 + 18×10 + 10×6` | **960,00** *(PB)* / **2.400,00** *(total)* | `hipotesis_de_diseno` · `960,00 m²` en PB (`720` vestuarios/duchas/aseos incl. PMR/botiquín `20 m²`/recepción + `180` comedor `84` plazas + `60` cocina `P <= 20 kW` abierta a `y = 0`) + `1.440,00 m²` en `P2+P3` sobre `36×20 m` (sector administrativo `RD 164/2025` art. 4); dimensionado para base `96` directos + `12` indirectos taller + `42` oficina (`ADI -> ADE`), manteniendo `null` la nómina de [dimensionado de plantilla](dimensionado-plantilla.md) |
-| **Total neto** | **42 bloques canónicos (`49` rect. `I` / `48` `U`; sin pasillos)** | — | — | **19.490,18** *(PB)* / **20.930,18** *(constr.)* | **Excede por sí solo la envolvente previa de `12.000,00 m²`** |
+| Macrocategoría (`encaje-espacial-iu.json#/programa_espacial`) | Composición principal | Superficie neta (m²) |
+| --- | --- | ---: |
+| Producción (`124` base + `OP-95`) | `94` Al (`CUL-01` `48` uds `3.072,00`, `TAP-01 E0` `8` uds `512,00`, `CUL-03` `245,00`, etc.) + `30` Fe (`1 OP-20`, `4 OP-30-50`, etc.) + `1 OP-95` (`42,25`, `freq = 0`) | 5.901,00 |
+| Almacenes (`3N/2N · 4,2 m`) | `ALM-PT` (`7.023,96 m²`, `1.607` bast./fam.) + `ALM-ENT` (`2.999,22 m²`, `1.251` pos. / `1.260` inst.) | 10.023,18 |
+| Playas de muelles (`IN/OUT`) | `SUP-01-07-OP-IN` (`504,00 m²`) + `SUP-01-07-OP-OUT` (`600,00 m²`), adosadas sin troncal interpuesto | 1.104,00 |
+| WIP y cuarentenas | `6` buffers `WIP-*` (`232,00 m²`, incl. `WIP-TAP-1` = `6` bast. `SUP-02`) + `7` recintos `Q-*` (`130,00 m²`) | 362,00 |
+| Apoyos técnicos (`SUP-03/04/05-06`) | `SUP-03` (`240,00`, `ISO 16232:2018` pendiente de texto íntegro), `SUP-04` (`360,00`) y `SUP-05-06` (`540,00`, `3` aleaciones + lodos CBN; central de fluidos sin seleccionar) | 1.140,00 |
+| Bloque social/oficinas (`SUP-08`) | `PB` (`960,00 m²`) + `P2+P3` (`1.440,00 m²`; sector independiente `RD 164/2025` art. 4) | 960,00 *(PB)* / 2.400,00 *(constr.)* |
+| **Total neto (`42` bloques canónicos)** | **Excede por sí solo la envolvente previa de `12.000,00 m²`** | **19.490,18** *(PB)* / **20.930,18** *(constr.)* |
+
+Este bloque **no representa la línea base comercial vigente**, compactada a
+**`14.845,43 m²` netos en PB** (**`16.285,43 m²` construidos** con `SUP-08`,
+`125` puestos base + `OP-95`, `5N/5N · 3,60 m`) en
+`data/distribucion-planta/resultados/encaje-comercial.json#/programa_comercial`.
+Se mantienen vigentes las exclusiones y reservas técnicas: `EcoCflex 3L`
+sigue descartada por cota (`500 < 566,9 mm`), `KOMATSU-GPM240` (`240 < 248 mm`)
+fue sustituida por `Komatsu GPM320` en la línea comercial y `OP-95` (`42,25 m²`,
+`freq = 0`) permanece fuera del parque base salvo que `PC-CIG-6` detecte
+`Ra > 0,25 µm` en cota.
 
 ### Contraste en igualdad de programa y superficie (`I` vs `U`)
 
-Ambos esquemas encajan los `42` bloques canónicos (`49` rectángulos funcionales
-en `I` y `48` en `U` al desagregar `SUP-08` en `PB`, comedor y office, y `CUL-01`
-en sub-bahías; `19.490,18 m²` netos en PB / `20.930,18 m²` construidos con
-`P2+P3`) dentro de **`29.250,00 m²` brutos en planta baja** (**`30.690,00 m²`
-construidos totales**). Treinta y nueve de los cuarenta y dos bloques canónicos (`46`
-rectángulos en `I`, `45` en `U`) conectan físicamente con pasillos vehiculares
-(`>= 4,2 m`), mientras los tres recintos de planta baja de `SUP-08` (`SUP-08-PB`,
-`SUP-08-COM`, `SUP-08-OFF`) mantienen acceso peatonal exclusivo (`ped_only`). La
-red vehicular es conexa, **carece de fondos de saco en todos los ramales internos
-de máquinas (`BR-*`)**, incorpora `2` pasos directos de `2,00 m` entre almacenes
-y playas de muelle contiguos sin troncal interpuesto (`ALM-ENT ↔ OP-IN` y
-`ALM-PT ↔ OP-OUT`) y guarda separación física estricta Al vs Fe
-(`5,0 m`, `TRUNK-SEP-FE`):
+En el antecedente `29.250,00 m²` PB (`30.690,00 m²` constr.), ambos esquemas
+encajan los `42` bloques (`19.490,18 m²` PB), con `39` bloques conectados a
+pasillos vehiculares conexos (`>= 4,2 m`, sin fondos de saco en `BR-*`), `3`
+recintos peatonales en `SUP-08-PB`, `2` pasos directos almacén–playa (`2,00 m`,
+sin troncal interpuesto) y segregación Al/Fe (`5,0 m`, `TRUNK-SEP-FE`):
 
 | Concepto de superficie / geometría | Alternativa `I` (`234,0 × 125,0 m`) | Alternativa `U` (`195,0 × 150,0 m`) | Observación técnica |
 | --- | ---: | ---: | --- |
@@ -1407,58 +925,39 @@ y playas de muelle contiguos sin troncal interpuesto (`ALM-ENT ↔ OP-IN` y
 | Separación `OP-70` (inducción) ↔ `OP-90` (aceite CBN) | **24,36 m** | **6,30 m** | Desacoplamiento térmico/riesgo a favor de `I` (`U` solo deja `6,30 m` tras `TRUNK-CIG-M`) |
 | Limitaciones constructivas abiertas | Retirada de cuerpos `5×4 m` por ramales `4,2 m` exige ventana de parada (`RD 1215/1997`); paso peatonal entre zona Al y Fe sobre cabeceras Este | Igual límite `5×4 m` en ramales `4,2 m`; `SUP-03/04/05-06` ya quedan en fachada Norte exterior (`y = 140..150 m`) | Ambas alternativas requieren verificar retícula de pilares, sectorización `RD 164/2025` (incl. sector `SUP-08`) y patio exterior |
 
-Catalogación explícita de todos los cruces puntuales inevitables e interfaces paralelas continuas de segregación (`RD 486/1997`):
-
-| ID | Coordenadas (m) | Flujos implicados | Tratamiento / riesgo remanente |
-| --- | --- | --- | --- |
-| `CR-I-01` | `(17,00, 60,40)` | Transferencia `SUP-01-07-OP-IN -> REC-AL / ALM-ENT` vs `TRUNK-W-REC / TRUNK-W-HOR` | Regulación en esquina de recepción Al con espejos sin invadir paso directo `ALM-ENT ↔ OP-IN` |
-| `CR-I-02` | `(54,30, 64,90)` | Recepción acero/barras hacia `OP-10 / WIP-CIG-1` vs tráfico Al N–S en `TRUNK-W-INT` (`5,0 m`) | Cruce ortogonal señalizado con prioridad para barras de forja sobre `TRUNK-W-INT` |
-| `CR-I-03` | `(137,60, 80,50)` | Viruta Al cerrada (`CUL-01/TAP-01 -> SUP-05-06`) vs acero en `TRUNK-SEP-FE` (`5,0 m`) | Contenedores cerrados por lote con franja horaria controlada hacia zona Norte |
-| `CR-I-04` | `(162,85, 40,00)` | Peatones `PED-SUP-N / PED-SUP-E -> PED-N-CIG1` vs extremo Este `TRUNK-AL-C` (`5,0 m`) | Paso peatonal balizado con barrera de retención y espejo (`RD 486/1997`) |
-| `CR-I-05` | `(91,00, 93,10)` | Maniobras cigüeñal (`OP-70/OP-60-110/OP-100 -> OP-90`) y retirada equipos `5×4 m` sobre `BR-CIG` (`4,2 m`) | Regulación de prioridad/sentido alterno sobre `BR-CIG` y despeje programado en mantenimiento (`RD 1215/1997`) |
-| `CR-I-06` | `(162,85, 80,50)` | Peatones `PED-SUP-E -> PED-N-CIG1` vs desembocadura Este de `TRUNK-SEP-FE` (`5,0 m`) | Paso peatonal protegido con quitamiedos y señalización prioritaria en cabecera |
-| `CR-I-07` | `(162,85, 105,90)` | Peatones `PED-N-CIG2 -> PED-N-CIG3` vs desembocadura Este de `TRUNK-N-E` (`5,4 m`) | Paso peatonal protegido en encuentro `PED-N-CIG / TRUNK-N-E` con control visual en giro |
-| `CR-U-01` | `(6,00, 79,90)` | Muelles Oeste `OUT` (Sur) y `IN` (Norte) en la misma fachada | Separación física interior `5,0 m` (`TRUNK-DIV-W`) con contacto directo a almacenes; **riesgo remanente exterior** |
-| `CR-U-02` | `(60,40, 84,15)` | Recepción aluminio `SUP-01-07-OP-IN -> REC-AL` vs `TRUNK-MID1` (`5,0 m`) | Paso balizado sobre `TRUNK-MID1` respetando paso directo `ALM-ENT ↔ OP-IN` |
-| `CR-U-03` | `(109,90, 89,90)` | Retornos aluminio `TAP-01/CUL-04/TAP-04 -> ALM-PT` vs tráfico transversal `TRUNK-MID2 / BR-CORE` | Regulación de intersección en eje `TRUNK-MID2` manteniendo segregación Al vs Fe |
-| `CR-U-04` | `(135,00, 123,90)` | Reentrada acabada `OP-100 -> WIP-CIG-3 -> OP-120` (cunas no abrasivas) vs `OP-60-110 -> OP-70` y lodos `OP-90 -> SUP-05-06` en `TRUNK-CIG-M` | Flujo regulado y segregado dentro de la pierna acero sin invadir aluminio |
-| `CR-U-05` | `(156,75, 40,00)` | Peatones salida PB vestuarios (`PED-PROD-W / PED-SUP-W`) vs `TRUNK-S-E` (`5,0 m`) | Paso peatonal balizado con barrera de retención y espejo junto a acceso Sur de `CUL-01` (`RD 486/1997`) |
-| `CR-U-06` | `(194,25, 110,50)` | Peatones corredor `PED-E` vs desembocadura Este de `TRUNK-SEP-FE` (`5,0 m`) | Paso perimetral Este protegido con quitamiedos en cabecera de `TRUNK-SEP-FE` |
-| `CR-U-07` | `(194,25, 123,90)` | Peatones `PED-E` hacia zona Norte acero/apoyos vs desembocaduras `TRUNK-CIG-M` y `TRUNK-N` | Paso balizado y protegido con señalización de prioridad y control visual |
-
-- **Interfaces paralelas continuas de segregación (`RD 486/1997`):** además de los cruces puntuales, los bordes largos paralelos sin paso transversal —en `I`, `PED-PROD-W / PED-SUP-N || SUP-08-PB / TRUNK-AL-C` y `PED-N-CIG1..3 || TRUNK-E-INT`; y en `U`, el frente de acceso de `SUP-08-PB || TRUNK-S-E` y el corredor perimetral `PED-E || BR-U4 / enlaces CIG`— requieren barandilla/defensa física continua, dejando pasos únicamente en las cabeceras catalogadas.
+El antecedente `29.250 m²` cataloga **`7 + 7` cruces puntuales inevitables**
+(`CR-I-01..07` y `CR-U-01..07` en
+`data/distribucion-planta/resultados/encaje-espacial-iu.json#/cruces_inevitables`),
+frente a **`6` cruces (`CR-I-COM-01..06`) en `I-50` comercial** y **`8`
+(`CR-U-COM-01..08`) en `U-50` comercial**
+(`data/distribucion-planta/resultados/encaje-comercial.json#/layouts`),
+manteniendo en `U` el riesgo remanente exterior por compartir frente Oeste
+`IN/OUT` (`CR-U-01` / `CR-U-COM-01`). En todos los bordes largos paralelos sin
+paso transversal entre pasillos peatonales y tráfico vehicular o bloques
+(`PED-* || TRUNK-* / SUP-08-PB / BR-*`) es obligatoria la **segregación física
+continua peatón–vehículo** mediante barandilla/defensa (`RD 486/1997`),
+restringiendo el paso a las cabeceras balizadas.
 
 ### Intralogística, unidades de transferencia y matriz O–D Manhattan
 
-La red de cálculo proyecta puertos en **todos los pasillos vehiculares
-adyacentes (`>= 4,2 m`)** más **pasos directos de `2,00 m`** entre cada
-almacén y playa contigua en fachada de muelles (`S-01`, `S-02`),
-eliminando desvíos artificiales de extremo de pasillo y anulando la antigua
-penalización por vial troncal interpuesto. Al ubicarse cada puerto en el
-centroide de frente de células largas sin subdividir, algunos traspasos contiguos
-(p. ej. `G-09` o `G-10`) miden el recorrido entre centroides por pasillo, sesgo
-local que no altera la lectura macro dominada por `L-01..L-06`, `C-01` y
-`Q-S-TAP-*`. Los almacenes `ALM-PT` y `ALM-ENT` conservan igual recorrido interior
-de pasillo (`4,2 m`) en ambas geometrías, que se cancela en `Δ(U − I)`.
-
-Unidades de carga y transferencia adoptadas:
-- **Bastidor de almacén (`12` piezas, `1,20 × 1,00 m`):** `25.289 viajes/año`
-  en entrada y `25.000 viajes/año` en salida por familia. Para cigüeñal,
-  `propuesta-embalaje-ciguenal.json` registra orientación longitudinal de
-  `726,7 mm` en patrón `[1, 4, 3]` (`332,26 kg` netos terminado / `~365 kg`
-  forja; encaje interior propio y tara pendientes de validar).
-- **Bandeja interoperación / cuna no abrasiva (`4` piezas):** `75.866
-  viajes/año` por familia (`56,8–62,6 kg` culata, `22,3–23,1 kg` tapa,
-  `110,8–121,7 kg` cigüeñal netos; tras `OP-90` siempre cunas no abrasivas sobre
-  apoyos principales). Superan los pesos de referencia de la Tabla 2 INSST
-  (`15/20/25 kg`) y requieren manipulación asistida (`RD 487/1997`).
-- **Cesta térmica `36` piezas (`WIP-CIG-2A -> OP-80 -> WIP-CIG-2B -> OP-90`):**
-  `8.430 viajes/año` (`~1.095 kg` netos en forja). `OP-70 -> WIP-CIG-2A` circula aún en
-  bandejas de `4` (`75.866 viajes/año`).
+La red proyecta puertos en todos los pasillos vehiculares adyacentes (`>= 4,2 m`)
+más pasos directos de `2,00 m` almacén–playa (`S-01`, `S-02`), sin vial
+interpuesto (los pasillos internos de `4,2 m` en `ALM-*` se cancelan en
+`Δ(U − I)`; los centroides en células largas introducen solo sesgos locales en
+traspasos contiguos como `G-09/G-10`). Unidades de transferencia:
+- **Bastidor (`12` piezas, `1,20 × 1,00 m`):** `25.289` entradas / `25.000`
+  salidas/año por familia; cigüeñal (`propuesta-embalaje-ciguenal.json`)
+  orientado a `726,7 mm` en `[1, 4, 3]` (`332,26 kg` terminado / `~365 kg` forja;
+  encaje interior y tara por validar).
+- **Bandeja / cuna no abrasiva (`4` piezas):** `75.866 viajes/año` por familia
+  (`56,8–62,6 kg` culata, `22,3–23,1 kg` tapa, `110,8–121,7 kg` cigüeñal netos;
+  tras `OP-90` cuna no abrasiva sobre apoyos principales; exige manipulación
+  asistida por superar Tabla 2 INSST `15/20/25 kg`, `RD 487/1997`).
+- **Cesta térmica (`36` piezas, `WIP-CIG-2A -> OP-80 -> WIP-CIG-2B -> OP-90`):**
+  `8.430 viajes/año` (`~1.095 kg` netos forja; `OP-70 -> WIP-CIG-2A` en bandejas de `4`).
 - **Contenedor viruta/lodo (`500 kg` estudio):** `883` (`~441,02 t/año`
-  `AlSi7MgCu0.5` proxy `PF-CUL-02`), `123` (`~61,15 t/año` `EN AC-46000`) y
-  `1.654` (`~826,78 t/año` remoción bruta `42CrMo4 +QT` en `W-03A`; los lodos
-  CBN en `W-03B` miden distancia con frecuencia `ND` para no duplicar masa).
+  `AlSi7MgCu0.5`), `123` (`~61,15 t/año` `EN AC-46000`) y `1.654` (`~826,78 t/año`
+  `42CrMo4 +QT` en `W-03A`; `W-03B` en `ND` para no duplicar masa).
 
 | Grupo de flujo (`Pares` / criterio) | `I` (km/año ida) | `U` (km/año ida) | `Δ (U − I)` (km) | Lectura y límites |
 | --- | ---: | ---: | ---: | --- |
@@ -1471,57 +970,37 @@ Unidades de carga y transferencia adoptadas:
 | Residuos (`W-01`, `W-02`, `W-03A`; `W-03B = ND`) y `COND-01/02` (`freq = 0`) | 341,18 | 201,38 | −139,80 | `W-03B` (`OP-90 -> SUP-05-06` en `ND` sin duplicar masa): `22,88 m` en `I` frente a `121,00 m` en `U` |
 | **Total cuantificado (ida / ida y vuelta `2×`)** | **41.297,39 / 82.594,78** | **46.319,08 / 92.638,16** | **+5.021,69 (+12,16 %)** | Permanecen en **`ND`**: `Q-S-CUL`, `Q-S-CIG-120/140`, `QT-01..05C`, `W-03B` |
 
-El detalle completo de los `52` pares (`L-*`, `C-*`, `T-*`, `G-*`, `S-*`,
-`COND-01/02`, `Q-S-*`, `QT-*`, `W-*`) y las posiciones candidatas de buffer
-discreto (`WIP-CUL-1`, `WIP-TAP-1`, `WIP-CIG-1`, `WIP-CIG-2A/2B`, `WIP-CIG-3`)
-reside en `encaje-espacial-iu.json#/intralogistica_y_distancias` y en el HTML a
-escala. Con los `7` recintos de cuarentena contiguos a su punto de detección
-(`QT-05A = 2,00 m / 20,00 m`, `QT-05B = 14,75 m / 14,25 m`, `QT-05C = 5,50 m /
-5,10 m`) y los almacenes en fachada directa de muelles (`S-01 = S-02 =
-2,00 m`), la alternativa `I` resulta ahora `5.021,69 km/año` más corta en
-recorrido cuantificado (`+12,16 %` en `U`), manteniendo mayor separación
-`OP-70↔OP-90` (`24,36 m` vs `6,30 m`), mientras `U` acorta tapas (`L-05`),
-muestreos (`Q-S-TAP-*`) y residuos agregados e integra fachada Norte para
-`SUP-03/04/05-06`: en aquel estadio paramétrico previo la elección quedaba
-abierta (cerrada después en la
-[decisión `I-50` frente a `U-50` comercial](#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial)).
+Los `52` pares y buffers discretos constan en
+`encaje-espacial-iu.json#/intralogistica_y_distancias` y en el HTML a escala.
+Con las `7` cuarentenas contiguas (`QT-05A = 2,00 / 20,00 m`, `QT-05B = 14,75 /
+14,25 m`, `QT-05C = 5,50 / 5,10 m`) y `S-01 = S-02 = 2,00 m`, `I` ahorraba
+`5.021,69 km/año` ida (`+12,16 %` en `U`) y separaba `OP-70 ↔ OP-90` (`24,36`
+vs `6,30 m`), mientras `U` acortaba tapas, muestreos y residuos; esa elección
+abierta en aquel antecedente quedó cerrada en la
+[decisión `I-50` frente a `U-50` comercial](#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial).
 
 ### Consecuencias sobre emplazamiento, sensibilidad en altura y transporte aéreo
 
-Ninguna de las dos candidaturas activas de
-[definición del emplazamiento](definicion-emplazamiento.md) admite en una sola
-planta la huella bruta común de **`29.250,00 m²` en PB (`30.690,00 m²`
-construidos totales con `P2+P3` de `SUP-08`)**:
+En la **etapa previa sin compactar (`29.250,00 m²` PB / `30.690,00 m²` constr.,
+`3N/2N · 4,2 m`)**, ninguna de las dos candidaturas activas de
+[definición del emplazamiento](definicion-emplazamiento.md) admitía la nave en PB:
 
-| Candidatura | Parcela (m²) | Techo ocupación PB (m²) | Edificabilidad total (m²) | Altura máx. | Consecuencia verificada |
-| --- | ---: | ---: | ---: | ---: | --- |
-| `ESP-ARA-01` · PLATEA `LI-1.7` | 35.200,36 | 24.640,25 | 35.200,36 | — | Supera su techo de ocupación PB (déficit `4.609,75 m²` frente a `29.250 m²`), pero **mantiene `+4.510,36 m²` de margen en edificabilidad total** (`35.200,36 > 30.690,00`); estudiar mayor altura/entreplantas |
-| `ESP-ARA-03` · PLAZA `ALI-30` | 33.773,00 | 25.329,75 | 40.529,00 | — | Supera su techo PB (déficit `3.920,25 m²` frente a `29.250 m²`), pero **mantiene `+9.839,00 m²` de margen en edificabilidad total** (`40.529,00 > 30.690,00`); viable en edificabilidad si se compacta la huella |
+| Candidatura | Parcela (m²) | Techo ocupación PB (m²) | Edificabilidad total (m²) | Consecuencia verificada (previa `29.250 m²` PB vs comercial compactada) |
+| --- | ---: | ---: | ---: | --- |
+| `ESP-ARA-01` · PLATEA `LI-1.7` | 35.200,36 | 24.640,25 | 35.200,36 | Excedía techo PB en `4.609,75 m²` (`+4.510,36 m²` en edif.); con `I-50`/`U-50` comercial cumple techo PB (`+865,73`/`+476,65 m²`), **sin cabida para exteriores** |
+| `ESP-ARA-03` · PLAZA `ALI-30` | 33.773,00 | 25.329,75 | 40.529,00 | Excedía techo PB en `3.920,25 m²` (`+9.839,00 m²` en edif.); con `I-50`/`U-50` comercial cumple techo PB (`+1.555,23`/`+1.166,15 m²`), **sin cabida para exteriores** |
 
-Sensibilidad exacta de huella en planta al elevar niveles de estantería
-(`disponer` con pasillo `4,2 m` y `1.607` / `1.251` bastidores, conservando
-`1.440,00 m²` de `P2+P3` en `SUP-08`):
+**Sensibilidad en altura (`3N/2N → 5N/3N` a `4,2 m`):** elevando los niveles
+con `1.607`/`1.251` bastidores y `+1.440,00 m²` de `P2+P3`, los almacenes bajan
+de `10.023,18 m²` (`3N/2N`, nave `29.250,00 / 30.690,00 m²`) a `8.368,56 m²`
+(`S1: 4N/2N`), `7.455,06 m²` (`S2: 4N/3N`) y **`6.519,84 m²` (`S3: 5N/3N`**,
+ahorro `3.503,34 m²`, nave **`25.746,66 m²` PB / `27.186,66 m²` constr.**); ver
+[cribado en altura](../specs/especificacion-parcela.md#cribado-con-almacenamiento-en-altura)
+y `data/distribucion-planta/resultados/encaje-espacial-iu.json#/envolvente_y_emplazamiento`.
 
-| Caso | Niveles `ALM-PT` / `ALM-ENT` | `ALM-PT` (m²) | `ALM-ENT` (m²) | Suma almacenes (m²) | Ahorro suelo vs `3N/2N` (m²) | Nave aprox. PB (m²) | Total construido con `P2+P3` (m²) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Base histórica previa | `3N / 2N` | 7.023,96 | 2.999,22 | 10.023,18 | 0,00 | 29.250,00 | 30.690,00 |
-| Sensibilidad `S1` | `4N / 2N` | 5.369,34 (`82,1×65,4`) | 2.999,22 | 8.368,56 | 1.654,62 | 27.595,38 | 29.035,38 |
-| Sensibilidad `S2` | `4N / 3N` | 5.369,34 | 2.085,72 (`54,6×38,2`) | 7.455,06 | 2.568,12 | 26.681,88 | 28.121,88 |
-| Sensibilidad `S3` | `5N / 3N` | 4.434,12 (`67,8×65,4`) | 2.085,72 | 6.519,84 | 3.503,34 | 25.746,66 | 27.186,66 |
-
-La [ficha de parcela](../specs/especificacion-parcela.md#cribado-con-almacenamiento-en-altura)
-contrasta S2 y S3 con los techos de ocupación y con la reserva inicial de
-aparcamiento y espera. Superado aquel primer ensayo sin compactar (`29.250 /
-28.500 m²`), el redibujo comercial en paridad de `I-50` y `U-50` sobre el
-programa común de **125 puestos base + reserva `OP-95`** (`14.845,43 m²` netos
-en PB / `16.285,43 m²` netos construidos con `P2+P3` de `SUP-08`) adopta
-almacenes **`5N/5N` con pasillo de retráctil de `3,60 m`** (`ALM-PT` `66,6 ×
-59,4 m = 3.956,04 m²`; `ALM-ENT` `42,4 × 28,4 m = 1.204,16 m²`; ahorro neto de
-**`4.862,98 m²`** frente a `3N/2N` a `4,2 m`), `TAP-01 E1` (`6` uds), `2` tornos
-`OP-20` (`8,389 × 6,500 m`/ud.), `5` lavadoras `CUL-03` (`7,254 × 6,780 m`/ud.,
-frente íntegro de `36,27 m` a `BR-AL5`), `4` centros `OP-30–50` con envolvente
-`Komatsu GPM320` (`9,80 × 8,68 m`/ud.) y `WIP-CIG-2B` (`40 m²`, `3` cestas = `108`
-piezas):
+Superada esa etapa, el **redibujo comercial compactado (`5N/5N · 3,60 m` sobre
+`125` puestos base + `OP-95`, `14.845,43 m²` netos PB / `16.285,43 m²` constr.)**
+compara en paridad **`I-50` comercial** y **`U-50` comercial**:
 
 | Magnitud de encaje comercial compactado (`5N/5N · 3,60 m`) | `I-50` comercial | `U-50` comercial |
 | --- | ---: | ---: |
@@ -1536,38 +1015,26 @@ piezas):
 | Margen techo PB en `PLATEA` / `PLAZA` (m²) | `+865,73` / `+1.555,23` (cumple techo PB) | `+476,65` / `+1.166,15` (cumple techo PB) |
 | Rectángulo exterior cribado base / sensibilidad (m²) | `49.408,32` / `52.792,32` | `44.151,20` / `46.652,80` |
 
-En `I-50` comercial los bloques de acero Row 1 quedan enrasados al troncal
-`TRUNK-CIG` y los apoyos `SUP-03/05-06/04` se sirven directamente desde ese eje,
-conservando `6` cruces puntuales (`CR-I-COM-01..06`) y retirando los antiguos
-`CR-I-07` y `CR-I-08`. En `U-50` comercial el corredor peatonal `PED-E` cruza
-por separado `TRUNK-SEP-FE` (`CR-U-COM-06`), `TRUNK-CIG-M` (`CR-U-COM-07` en
-`y = 98,5 m`) y `TRUNK-N` (`CR-U-COM-08` en `y = 112,7 m`), mientras la
-reordenación de `CUL-01` (`CUL-A-A/B` y `BASE-MAN-CUL` al Sur, manteniendo `9+21+20`
-en bahías separadas) elimina el antiguo cuello del `97,98 %` en `CUL-CIERRES` y
-permite operar sin paradas con los mismos `4+2 = 6` pares internos. En ambas
-naves hay **cero fondos de saco en ramales internos de máquina (`BR-*`)**,
-aunque persisten sendos extremos troncales perimetrales heredados de los planos
-previos: `TRUNK-E-INT` en `I` (`37,5 m` al Sur de `TRUNK-AL-C` hasta fachada Sur
-para servir el frente de `ALM-PT`, con bolsa contigua de maniobra de `19,5 ×
-16,0 m` al Sur de `SUP-08-PB`) y `TRUNK-DIV-W` en `U` (`42,4 m` al Oeste de
-`TRUNK-MID1` confinado entre `OP-OUT` y `OP-IN` hasta fachada Oeste). Para la
-banda Sur de aparcamiento se aplica `P_S = ceil(A_aparcamiento / L_nave)`
-(`41 m` base / `49 m` sensibilidad en `I`; `44 m` / `52 m` en `U`; mantener la
-banda histórica fija de `43 m` en `I` daría `49.985,52 m²`, aún `< 50.000 m²`).
-Aunque ambas huellas cumplen el techo PB y edificabilidad de `PLATEA LI-1.7` y
-`PLAZA ALI-30`, ninguna cabe con el programa exterior (quedan apenas `1.109–
-2.926 m²` antes de patios `32 m`, vial PCI y retranqueos). El registro y plano a
-escala con marcadores sin desplazamiento residen en
+En `I-50` comercial, acero Row 1 y apoyos `SUP-03/05-06/04` se sirven desde
+`TRUNK-CIG`, retirando `CR-I-07/08`; en `U-50` comercial, `PED-E` cruza tres
+ejes (`CR-U-COM-06..08`) y la reordenación Sur de `CUL-A-A/B` + `BASE-MAN-CUL`
+elimina el cuello del `97,98 %` en `CUL-CIERRES` (`4+2 = 6` pares). Ambas
+tienen **cero fondos de saco en `BR-*`**, conservando extremos troncales
+perimetrales previos (`TRUNK-E-INT` `37,5 m` con bolsa `19,5×16,0 m` en `I`;
+`TRUNK-DIV-W` `42,4 m` confinado en `U`). La banda Sur usa `P_S =
+ceil(A_aparcamiento / L_nave)` (`41/49 m` en `I`; `44/52 m` en `U`; `43 m` en
+`I` daría `49.985,52 m² < 50.000 m²`). Aunque cumplen techo PB y edificabilidad
+de PLATEA y PLAZA, dejan solo `1.109–2.926 m²` libres antes de patios `32 m`,
+vial PCI y retranqueos. Registro y plano sin desplazamiento:
 `data/distribucion-planta/resultados/encaje-comercial.json` y
 [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html);
-la capacidad residual de la retráctil a `7,2 m` y la recogida de bastidor a
-ras de suelo permanecen como condiciones operativas abiertas de detalle.
+quedan abiertos la capacidad residual de la retráctil a `7,2 m` y el recogido
+de bastidor a ras de suelo.
 
 ### Decisión de configuración interior de referencia (I-50 comercial frente a U-50 comercial)
 
-Al integrar los resultados geométricos en paridad del registro SQLite `data/distribucion-planta/resultados/encaje-comercial.json` ([plano HTML](../data/distribucion-planta/resultados/encaje-comercial.html))
-con el contraste dinámico simétrico de [`contraste-manutencion-comercial-iu.json`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales)
-sobre los cuatro criterios de decisión acordados:
+Integrando la geometría en paridad (`encaje-comercial.json`, [plano HTML](../data/distribucion-planta/resultados/encaje-comercial.html))
+con el contraste dinámico simétrico de [`contraste-manutencion-comercial-iu.json`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales):
 
 | Criterio de decisión (`5N/5N · 3,60 m · E1 · 2 OP-20`) | `I-50` comercial (referencia elegida) | `U-50` comercial (contingencia compacta) | Lectura comparativa |
 | --- | --- | --- | --- |
@@ -1576,73 +1043,47 @@ sobre los cuatro criterios de decisión acordados:
 | **(c) Seguridad, cruces y muelles** | **`OP-70 ↔ OP-90 = 34,56 m`**; **`6` cruces** (`CR-I-COM-01..06`); muelles desacoplados (`42,0 m` O / `12,0 m` E); `TRUNK-E-INT` (`37,5 m`) con bolsa `19,5×16,0 m` | `OP-70 ↔ OP-90 = 6,00 m`; **`8` cruces** (`CR-U-COM-01..08`); playa Oeste común (`12,0 / 12,0 m`, `5,0 m` div.); `TRUNK-DIV-W` (`42,4 m`) confinado | Ventaja neta de `I-50` en separación térmica/viruta CBN, menor número de cruces y operación independiente IN/OUT |
 | **(d) Huella bruta y parcela exterior** | **`204,6 × 116,2 m` (`23.774,52 m²` PB / `25.214,52 m²` constr.)**; caja cribado **`49.408,32 m²`** (`52.792,32 m²` sens.; `49.985,52 m²` con `43 m`) | `193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²` constr.); caja cribado **`44.151,20 m²`** (`46.652,80 m²` sens.) | `I-50` ahorra `389,08 m²` de nave y exige `o >= 48,12 %`, con `+5.257,12 m²` de diferencia entre cajas de parcela base por el doble patio |
 
-Se selecciona **`I-50` comercial (`204,6 × 116,2 m`, `23.774,52 m²` PB / `25.214,52 m²`
-construidos)** como **configuración interior de referencia** para alimentar la
-fase siguiente de diseño de detalle conforme a `VDI 5200 Blatt 1` (desglose de
-plantilla directa e indirecta, nómina, `SUP-08` y aparcamiento definitivo). No
-añade flota respecto a `U-50` (`14` pares totales), aporta mejor reserva en
-aluminio (`64,31 %` frente a `71,27 %`), ahorra `2.953,02 km/año` ida en tráfico
-interno, multiplica por casi seis la separación física entre inducción `OP-70`
-y rectificado CBN en aceite `OP-90` (`34,56 m` frente a `6,00 m`), reduce a
-`6` los cruces puntuales y desacopla los patios exteriores de recepción (`42,0 m`
-Oeste) y expedición (`12,0 m` Este).
+Se selecciona **`I-50` comercial (`204,6 × 116,2 m`, `23.774,52 m²` PB /
+`25.214,52 m²` construidos)** como **configuración interior de referencia**
+(`VDI 5200 Blatt 1` para detallar plantilla, nómina, `SUP-08` y aparcamiento),
+orientando el cribado hacia una parcela apta para **`288,6 × 171,2 m`
+(`49.408,32 m²` base; `52.792,32 m²` sensibilidad `35 m` / `334` plazas;
+`o >= 48,12 %`, `e >= 0,5103` en base y `45,03 %` / `0,4776` en sensibilidad)**
+con doble patio `32 m`, enlace pesado Norte separado del Sur social y reserva
+`>= 16 m` en `OP-OUT` para `>= 3` puertas
+([ficha de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-i-50-comercial)).
+Se conserva **`U-50` comercial (`193,0 × 125,2 m`) como contingencia de parcela
+compacta (`~44.151–49.408 m²`) o frente único**, condicionada a mitigar
+`OP-70 ↔ OP-90` (`6,00 m`), programar maniobras en playa Oeste, ampliar o
+restringir frentes de `12,0 m` y regular `TRUNK-DIV-W` (`42,4 m`). Ni `PLATEA`
+ni `PLAZA` admiten los exteriores de ninguna de las dos.
 
-La selección de `I-50` comercial orienta el cribado hacia una parcela apta para
-el rectángulo exterior de **`288,6 × 171,2 m` (`49.408,32 m²` base; `52.792,32 m²`
-en sensibilidad de `35 m` y `334` plazas)**, o contorno equivalente de ocupación
-`>= 48,12 %` y edificabilidad `>= 0,5103 m²/m²` en base (`>= 45,03 %` / `0,4776`
-en sensibilidad), verificando por separado contorno útil, techos sobre
-superficie computable, retranqueos y maniobras, con doble patio de `32 m` al
-Oeste y al Este, enlace pesado perimetral por el Norte separado del acceso social
-al Sur y reserva de ampliación de fachada en `OP-OUT` si se requieren `>= 3`
-puertas (`3 × 4 m + 2 m` por extremo `= 16 m`); los detalles quedan fijados en la
-[ficha de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-i-50-comercial).
-Se mantiene **`U-50` comercial (`193,0 × 125,2 m`) como contingencia documentada
-de parcela compacta o frente logístico único** (parcelas útiles entre
-`~44.151` y `49.408 m²`), condicionada a mitigar explícitamente la proximidad
-`OP-70 ↔ OP-90` (`6,00 m`), programar las maniobras en la playa Oeste compartida,
-restringir o ampliar los frentes de `12,0 m` y dotar regla operativa o portón de
-servicio para el tramo confinado `TRUNK-DIV-W` (`42,4 m`). Ni `PLATEA LI-1.7` ni
-`PLAZA ALI-30` admiten los exteriores de ninguna de las dos configuraciones.
-
-Subir de `3N/2N` a `4N–5N/3N` exige comprobar en detalle las holguras verticales
-`Y3` (`100 mm` a `6 m` / `125 mm` a `9 m`, `UNE-EN 15620:2022`), cálculo estructural de segundo orden (`φ_uls >= 1/500`, `Qph`, impacto `2,5/1,25 kN` y deformación de losa, `UNE-EN 15512:2021+A1:2024`), inspección `PRSES`/experta `<= 12 meses` (`UNE-EN 15635:2010`), `Ast` de carretilla retráctil/transelevador, gálibo bajo cercha y protección PCI/RSCIEI (`RD 164/2025`).
-
-**Nota cualitativa sobre transporte aéreo y entreplantas:** elevar únicamente
-buffers WIP aporta como máximo **`<= 232 m²`** de ahorro directo en planta baja;
-una reducción significativa de huella exige combinar estanterías más altas con
-entreplantas técnicas (`SUP-03/04`, además de las plantas `P2+P3` de `SUP-08` ya
-contabilizadas) o transporte aéreo por monorraíl/pórtico.
-La [referencia visual ilustrativa](https://www.youtube.com/watch?v=ZkQfKeqALyE)
-muestra el concepto industrial de flujo elevado, con carácter **estrictamente
-visual y no normativo**. Cualquier solución aérea o en entreplanta queda
-condicionada a: `UNE-EN 619:2022` (§4.2.6 resguardos/bandejas contra caída de
-cargas; §4.20.8.1–4 `>= 1,0 m` en puertas/pasos/escaleras, `>= 0,5 m` lateral
-hasta `2,5 m` y vertical sobre máquinas/tráfico, `<= 0,2 m/s` sobre puestos),
-`UNE-EN ISO 14122-1/2/3:2017` (jerarquía de acceso, `h >= 2.100 mm`,
-`w >= 800/1.000 mm`, barandillas `1.100 mm` si caída `> 500 mm` y rodapié
-`>= 100 mm`), `RD 1215/1997` Anexo II y `RD 164/2025` (rociadores).
+**Condiciones de almacenamiento en altura y nota sobre transporte aéreo:**
+subir a `5N` exige verificar holguras `Y3` (`100/125 mm`, `UNE-EN 15620:2022`),
+cálculo de segundo orden (`φ_uls >= 1/500`, `Qph`, impacto `2,5/1,25 kN` y
+losa, `UNE-EN 15512:2021+A1:2024`), inspección `PRSES` `<= 12 meses` (`UNE-EN
+15635:2010`), `Ast`, gálibo bajo cercha y PCI (`RD 164/2025`). Elevar solo WIP
+ahorra `<= 232 m²` en PB; un ahorro mayor exige estanterías altas con
+entreplantas técnicas (`SUP-03/04`, aparte de `P2+P3` de `SUP-08`) o
+monorraíl/pórtico ([referencia visual no
+normativa](https://www.youtube.com/watch?v=ZkQfKeqALyE)), condicionados a
+`UNE-EN 619:2022` (§4.2.6, §4.20.8.1–4 `>= 1,0 / 0,5 m`, `<= 0,2 m/s`), `UNE-EN
+ISO 14122-1/2/3:2017` (`h >= 2.100 mm`, `w >= 800/1.000 mm`, barandilla `1.100
+mm`, rodapié `>= 100 mm`), `RD 1215/1997` Anexo II y `RD 164/2025` (rociadores).
 
 ### Marco normativo verificado y pendientes
 
-| Norma / fuente | Origen verificado | Cláusulas y límites clave aplicados al encaje |
+Resumen agrupado de requisitos legales y normativos (el desglose completo
+cláusula a cláusula reside en `data/distribucion-planta/fuentes/normativa-implantacion-iu.json`
+bajo `#/fuentes_boe_insst_verificadas`, `#/fuentes_une_verificadas` y
+`#/normas_pendientes_acceso_integro`):
+
+| Ámbito normativo | Normas y fuentes verificadas | Cláusulas clave y aspectos pendientes |
 | --- | --- | --- |
-| `RD 164/2025` (`BOE-A-2025-7190`) | BOE (en vigor `10/05/2025`, deroga `RD 2267/2004`; art. 4) | Nuevo RSCIEI; exige cumplimiento de CTE DB-SI y **sector independiente del industrial cuando una actividad administrativa subsidiaria supere `250 m²`** (`SUP-08` suma `2.400 m²` en `3` plantas). Sectorización y rociadores de la nave de `29.250 m²` PB (`OP-70`, `OP-90`, `SUP-05-06`) pendientes de carga de fuego real |
-| `RD 486/1997` (`BOE-A-1997-8669`) | BOE Anexo I.5 | Puertas exteriores `>= 0,80 m`, pasillos `>= 1,00 m` y separación física segura vehículos–peatones (`1,5 / 4,2 / 5,0 m` verificables por evaluación de riesgos) |
-| `RD 486/1997` + FAQ INSST (`SOCIAL-486-1997`) | BOE Anexos V.A.2 y VI; FAQ INSST Guía Técnica (3.ª ed., marzo 2015) | **Local de primeros auxilios obligatorio con `> 50` trabajadores** próximo a puestos, acceso camilla y botiquín/fuente potable (`20 m²` en PB de `SUP-08`). El FAQ INSST aporta recomendación no prescriptiva de `1` retrete/`15` mujeres, `1` retrete + `1` urinario/`25` hombres y `1` ducha/`10` operarios simultáneos (sin ratios legales de comedor ni cotejo literal PVD `RD 488/1997` / URL directa de descarga) |
-| `CTE DB-SI` (`SI 1`) | Ministerio ([DB-SI 04/03/2025](https://www.codigotecnico.org/pdf/Documentos/SI/DBSI.pdf) y [Comentarios](https://www.codigotecnico.org/pdf/Documentos/SI/DccSI.pdf)) | Tabla 1.1 sectorización administrativa subsidiaria (`500 m²` general; `250 m²` en almacenamiento/industrial art. 4 `RD 164/2025`). Tabla 2.1 cocinas: riesgo especial bajo `20 < P <= 30 kW`, medio `30 < P <= 50 kW`, alto `P > 50 kW`; por ello se acota el office PB a `P <= 20 kW` en aparatos de cocción susceptibles de ignición (`calientaplatos/frigoríficos/lavavajillas` excluidos en comentarios, sin presumir exención universal literaria) |
-| `CTE DB-SI` (`SI 3`) | Ministerio ([DB-SI 04/03/2025](https://www.codigotecnico.org/pdf/Documentos/SI/DBSI.pdf)) | Tabla 2.1 ocupación (`10 m²/p` oficinas y servicio bar/cafetería; `2 m²/p` vestíbulos/público adm.; `40 m²/p` archivos/almacén; nula aseos), recorridos (`25 m` general; excepciones `35/50 m` Tabla 3.1) y Tabla 5.1 (escalera no protegida descendente adm. hasta `h <= 14 m`, protegida hasta `28 m`). Pendiente densidad específica de público sentado en comedor y dimensionado íntegro `SI 3-4` (`2` escaleras previstas por seguridad) |
-| `CTE DB-SUA` (`SUA 1` y `SUA 9`) | Ministerio ([DB-SUA 14/06/2022](https://www.codigotecnico.org/pdf/Documentos/SUA/DBSUA.pdf) y [Comentarios](https://www.codigotecnico.org/pdf/Documentos/SUA/DcmSUA.pdf)) | `SUA 1 §4.2.1–4.2.2` huella `>= 28 cm`, contrahuella `13–18,5 cm` (`<= 17,5 cm` uso público/sin ascensor), `54 <= 2C+H <= 70 cm`, anchura `>= 1,00 m` comunicando zona accesible. `SUA 9 §1.2.6` `>= 1` aseo accesible/`10` inodoros y en vestuario `1` cabina + `1` aseo + `1` ducha accesibles/`10` uds, giro `Ø 1,50 m` y paso libre `>= 1,20 m` en baterías. Pendientes cotas finales de cabina `UNE-EN 81-70` y barandillas |
-| `RD 487/1997` + Guía INSST 2024 | BOE + INSST (Tabla 2) | Tabla 2 orientativa: `15, 20 o 25 kg` según sexo y edad en condiciones ideales; exige manipulación mecánica para cigüeñales (`27,7–30,4 kg > 25 kg`), bandejas de 4 (`57–122 kg`), bastidores y cestas de 36 (`~1.095 kg`), y respalda prever ayuda mecánica como hipótesis preventiva para culatas (`14,2–15,6 kg`, entorno de `15 kg`) |
-| `RD 681/2003` + `BASEQUIM 031` | BOE + INSST | Encerramiento, extracción localizada y filtración en origen; clasificación ATEX condicional para finos Al, neblinas aceite CBN y virutas/lodos en `SUP-05-06` |
-| `RD 1215/1997` (`BOE-A-1997-17824`) | BOE arts. 2–3 y Anexo II | Mantenimiento en parada y control de energías (`5×4 m` sobre `4,2 m`); restringe cargas suspendidas sobre puestos sin protección |
-| `UNE-EN 15620:2022` (`N0070437`) | Visor AENORmás ULE (pp. 17, 26–34) | `X3–X6 = 75 mm`, `Y3 = 75..175 mm` (`100` a `6 m`, `125` a `9 m`), flecha `H/200`, `Z1 >= 100 mm`, giro `Ast + >= 200 mm`, pasillo doble sentido `2·max(carretilla,carga) + 900 mm` (`3,30 m` mín. p/ carga `1,20 m`), protecciones sin invadir pasillo |
-| `UNE-EN 15635:2010` | NotebookLM `Normativa-UNE-TFG` (ejemplar en inglés de EN 15635:2008; existe versión española definitiva) | `PRSES` obligatorio (§8.1.1), placas de carga (§8.1.2), inspección visual semanal e inspección experta `<= 12 meses` (§9.4.2), regla `1,0 m` (`3 / 5 / 10 mm`, Verde/Ámbar/Rojo, §9.5), larguero `luz/200` (§9.6), protectores sacrificables |
-| `UNE-EN 15512:2021+A1:2024` | NotebookLM `Normativa-UNE-TFG` | `Qpv = 25 %`, `Qph >= 0,5/0,25 kN`, `Apv = 5,0 kN`, impacto puntal no protegido `2,5/1,25 kN` (§6.3.4), `φ_uls >= 1/500` (§9.3.2), `γG=1,3 / γQ=1,4` incl. deformación de losa (Tablas 3–4) |
-| `UNE-EN 619:2022` | NotebookLM `Normativa-UNE-TFG` | §4.2.6 protección caída de cargas; §4.10.2 cruce `>= 4 s`; §4.20.8.1–4 `>= 1,0 m` puertas/pasos, `>= 0,5 m` lateral y vertical sobre máquinas/vehículos, `<= 0,2 m/s` puestos |
-| `UNE-EN ISO 14122-1/2/3:2017` | NotebookLM `Normativa-UNE-TFG` (BOE-A-2017-4234: *Escaleras, escalas de escalones y guardacuerpos*) | Jerarquía suelo → rampa/escalera → escala (`-1`); `h >= 2.100 mm`, `w >= 800/1.000 mm` (`-2`); `600 <= g+2h <= 660`, barandilla `1.100 mm` desde `> 500 mm`, rodapié `>= 100 mm` (`-3`) |
-| `UNE-EN 1398:2010` | NotebookLM `Normativa-UNE-TFG` | Rampas nivelables `<= 12,5 %` (`~7°`), antideslizante, anchura `>= vía + 0,70 m` (mín. `1,25 m`), paneles rígidos antiatrapamiento (`>= 25 mm` labio) y puntal mecánico |
-| **`ISO 16232:2018`** + `VDA 19.1` | Catálogo ISO/UNE (`ISO 16232:2018`, sin adopción `UNE-EN ISO` en catálogo UNE consultado), vista previa ANSI/ISO y guía `VDA 19.1` (§4.2.1/§5); **pendiente texto íntegro** | Criterio de blanco en vista previa `<= 10 %` del límite de limpieza requerido; `VDA 19.1` no exige sala limpia `ISO 14644` fija si el blanco cumple. Sin cotejo íntegro no se fijan procedimientos ni blancos por método, y la separación Al/Fe en `SUP-03` se conserva solo como hipótesis preventiva frente a contaminación cruzada |
+| PCI y sectorización | `RD 164/2025` (`BOE-A-2025-7190`, art. 4, deroga `RD 2267/2004`); `CTE DB-SI` (`SI 1`, `SI 3`, 04/03/2025) | `SUP-08` (`2.400 m² > 250 m²`) constituye sector independiente del industrial; office PB acotado a `P <= 20 kW` (`SI 1` Tabla 2.1); evacuación `SI 3` con `2` escaleras (`h <= 14 m`). Pendientes: carga de fuego real, rociadores de nave (`OP-70/90`, `SUP-05-06`), densidad comedor y cálculo íntegro `SI 3-4` |
+| Seguridad, accesibilidad, ergonomía y equipos | `RD 486/1997` + FAQ INSST 2015; `CTE DB-SUA` (`SUA 1/9`); `RD 487/1997` + Guía INSST 2024; `RD 681/2003` + `BASEQUIM 031`; `RD 1215/1997` | Puertas `>= 0,80 m`, pasillos `>= 1,00 m`, segregación física peatón–vehículo (`1,5 / 4,2 / 5,0 m`), botiquín `20 m²` (`> 50` trab.), ratios INSST (`1/15` M, `1+1/25` H, `1/10` duchas) y `SUA 9` (`Ø 1,50 m`, `1/10`, cabina `UNE-EN 81-70` pendiente); ayuda mecánica (`15/20/25 kg`) obligatoria en cigüeñal/bandejas/bastidores/cestas y preventiva en culatas (`14,2–15,6 kg`); extracción localizada y ATEX condicional; mantenimiento en parada (`5×4 m` en `4,2 m`) |
+| Estanterías, manutención y accesos | `UNE-EN 15620:2022`; `15635:2010`; `15512:2021+A1:2024`; `619:2022`; `1398:2010`; `UNE-EN ISO 14122-1/2/3:2017` | `X3–X6 = 75 mm`, `Y3 = 75..175 mm` (`100/125 mm`), `Z1 >= 100 mm`, `Ast + >= 200 mm`, doble sentido `>= 3,30 m`; segundo orden (`φ_uls >= 1/500`, `Qph`, impacto `2,5/1,25 kN`, losa); `PRSES` e inspección experta `<= 12 meses` (`1,0 m`: `3/5/10 mm`); transportadores (`>= 1,0/0,5 m`, `<= 0,2 m/s`); rampas `<= 12,5 %`, ancho `>= vía + 0,70 m` (`>= 1,25 m`); pasarelas/escaleras (`h >= 2.100 mm`, barandilla `1.100 mm`, rodapié `>= 100 mm`) |
+| Limpieza técnica | **`ISO 16232:2018`** (pendiente texto íntegro) + `VDA 19.1` (§4.2.1/§5) | Catálogo ISO/UNE y vista previa ANSI/ISO verificados (blanco `<= 10 %` del límite requerido); `VDA 19.1` no exige sala limpia `ISO 14644` fija si el blanco cumple. Sin cotejo íntegro no se fijan procedimientos ni blancos por método, y la separación Al/Fe en `SUP-03` queda como hipótesis preventiva |
 
 ## Orden de desarrollo y estudio económico
 
@@ -1655,54 +1096,33 @@ las relaciones funcionales del esquema conceptual.
 
 ## Balance agregado de comparación
 
-El parque de referencia suma los puestos condicionados ya publicados. Culata y
-tapa reúnen `94`: recepción común `7`, centro de culata `48`, banco `6`, lavado
-`5`, control final `12`, centro de tapa `8`, banco de tapa `4`, lavado de tapa
-`1` y control de tapa `3`. La recepción común entra una vez. El cigüeñal aporta
-las `30` de `OP-10` a `OP-140`. El total es `124`. Quedan fuera `OP-95` y la
-dotación de los apoyos compartidos.
-
-Este balance utiliza `TAP-01 E0` con 8 centros condicionados y ciclo
-preliminar. La selección y el presupuesto de módulos parten del
-[parque de partida para el inventario comercial](#parque-de-partida-para-el-inventario-comercial).
-
-La separación de circuitos de acero y de aluminio, la filtración dedicada de
-aceite y lodos CBN en `OP-90`, los lavados dedicados y las dos recepciones
-quedan como están escritos arriba. La central común de fluidos sigue sin
-seleccionar. La organización de herramientas, útiles y repuestos es común y la
-preparación es específica por familia. El mantenimiento común no fija plantilla.
-
-Los lotes de preparación de `20`, `200` y `1.000`, con la agrupación por caso
-ya usada en el recuento, se conservan. El balance sigue condicionado. Los
-48 centros corresponden a este balance agregado. Para el presupuesto y la
-simulación de diseño se toma el [reparto dedicado de 50](#capacidad-de-cul-01-con-49-y-50-centros),
-que usa otro criterio que el antecedente de 50 con reglajes por operación.
-
-La extracción de `SUP-03` se adopta como hipótesis de diseño dedicada por
-corriente, aluminio frente a acero, sin número de equipos. El uso compartido
-no queda autorizado. La compatibilidad física, por segregación o por limpieza
-y blanco, sigue sin verificar.
+El antecedente agregado (`recuento-puestos.json` y `ruta-tiempos-ciguenal.json`)
+reúne `124` puestos condicionados (`94` de aluminio con recepción común única
+—incluyendo `48` `CUL-01` compartidos y `8` `TAP-01 E0`— más `30` de cigüeñal
+con `1` torno `OP-20`, dejando fuera `OP-95` y la dotación de apoyos), frente a
+la línea base comercial/diseño adoptada (`50` centros dedicados `CUL-01`, `6`
+`TAP-01 E1`, `2` tornos `OP-20` e **`I-50` comercial** en
+[parque de partida para el inventario comercial](#parque-de-partida-para-el-inventario-comercial)
+y [reparto dedicado de 50](#capacidad-de-cul-01-con-49-y-50-centros)). Se
+conservan los criterios y límites vigentes ya fijados en
+[recuento nominal de puestos](#recuento-nominal-de-puestos) y
+[apoyos compartidos y efectos de las rutas](#apoyos-compartidos-y-efectos-de-las-rutas)
+(segregación Al/Fe, filtración CBN dedicada en `OP-90`, lavados dedicados,
+central de fluidos sin seleccionar, extracción dedicada en `SUP-03` sin verificar
+blanco y lotes de preparación `20 / 200 / 1.000`).
 
 ## Decisiones y datos pendientes
 
-**Decisiones del caso que se conservan:** alcance, materiales y condición de
-entrada de culata, tapa y cigüeñal (`42CrMo4 +QT`), y exclusión del montaje del
-motor. Las tres familias disponen de ruta desarrollada, recuento de puestos
-reproducible (`124` puestos base condicionados + reserva condicional `OP-95`),
-programa espacial neto completo (`19.490,18 m²` en PB / `20.930,18 m²`
-construidos con `P2+P3` de `SUP-08`) e implantaciones paramétricas comparables
-`I` (`234,0×125,0 m`) y `U` (`195,0×150,0 m`) en `encaje-espacial-iu.json`. Sus
-documentos dueños están enlazados en las [rutas](rutas-fabricacion.md#base-del-caso).
-**Propuesta y decisión de layout:** tres flujos separados por familia (con
-segregación de aluminio y acero `5,0 m`), cierre comparativo en paridad sobre
-el parque comercial (`125` puestos base + `OP-95`, `5N/5N · 3,60 m`) y selección
-de **`I-50` comercial (`204,6 × 116,2 m`, `23.774,52 m²` PB / `25.214,52 m²`
-construidos)** como **configuración interior de referencia** (conservando `U-50`
-comercial como contingencia de parcela compacta), con almacenes adosados a
-fachada de muelles sin troncal interpuesto, bloque social `SUP-08` de tres
-plantas sobre hipótesis de aforo de tres capas y frentes logístico, público y
-de servicio diferenciados. Los antecedentes paramétricos previos de `29.250,00 m²`
-permanecen trazados en `encaje-espacial-iu.json`.
+**Decisiones vigentes y antecedentes trazados:** se conservan el alcance y
+materiales de las tres familias sin montaje de motor (documentos dueños en
+[rutas](rutas-fabricacion.md#base-del-caso)), la segregación Al/Fe (`5,0 m`),
+el parque comercial (`125` puestos base + `OP-95`, `5N/5N · 3,60 m`) y la
+selección de **`I-50` comercial (`204,6 × 116,2 m`, `23.774,52 m²` PB /
+`25.214,52 m²` construidos)** como **configuración interior de referencia** (con
+`U-50` comercial como contingencia de parcela compacta), almacenes adosados sin
+troncal interpuesto y `SUP-08` en tres plantas (`encaje-comercial.json`; el
+antecedente previo de `29.250,00 m²` / `19.490,18 m²` PB permanece en
+`encaje-espacial-iu.json`).
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
@@ -1721,8 +1141,14 @@ Las referencias de envolvente están en `data/distribucion-planta/fuentes/fuente
 y `data/distribucion-planta/fuentes/envolvente-nave-fuentes.json`. El marco
 normativo verificado (`10` documentos BOE/CTE/INSST, `8` normas UNE/EN/ISO y la
 ficha/vista previa de `ISO 16232:2018` + `VDA 19.1`, pendiente de texto íntegro)
-reside en `data/distribucion-planta/fuentes/normativa-implantacion-iu.json`. El modelo
-paramétrico completo y el plano interactivo a escala residen en
+reside en `data/distribucion-planta/fuentes/normativa-implantacion-iu.json`. La
+configuración interior comercial cerrada (`I-50` comercial frente a `U-50`
+comercial), su plano a escala y su contraste dinámico de manutención residen en
+`data/distribucion-planta/resultados/encaje-comercial.json`,
+[encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html)
+y `data/fabricacion/resultados/contraste-manutencion-comercial-iu.json`. El modelo
+paramétrico previo (`48` centros / `E0` / `3N/2N`) y su plano interactivo a
+escala se conservan en
 `data/distribucion-planta/resultados/encaje-espacial-iu.json` y
 [esquema-general.html](../data/distribucion-planta/resultados/esquema-general.html).
 

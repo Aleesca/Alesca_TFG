@@ -636,15 +636,15 @@ con el proveedor, sin atribuir mínimos T6 a T5. No se adopta un catálogo de de
 
 ### Entregas y reserva de PF-CUL-J
 
-El programa requiere **303.461 preformas admitidas a la ruta por año**.
+El programa requiere **303.461 preformas admitidas a la ruta por año**
+(`η = 0,9906` y reserva estadística fijados en [rendimiento de fabricación](rendimiento-produccion.md)).
 La apertura BASE de referencia es de 235 jornadas productivas de 24 h
 (5.640 h), con un consumo de **1.291,3 preformas/jornada** o 430,4 por
 turno de ocho horas según `cadencia-objetivo.json#/cadencias`. El calendario
 de expedición de terminado se gestiona aparte. El rendimiento interno
-ya está en el programa. El suministro debe cubrir por separado las
-reposiciones por rechazo de recepción y las
-piezas sacrificadas, cuyo volumen depende de los lotes reales.
-[Rendimiento de fabricación](rendimiento-produccion.md)
+ya está incluido en el programa; el suministro debe cubrir por separado las
+reposiciones por rechazo de recepción y las piezas sacrificadas, cuyo
+volumen depende de los lotes reales.
 
 La política de almacenamiento (`almacenamiento-preliminar.json#/politica_entrada_y_retornables`)
 prevé 12 preformas por bastidor de entrada de

@@ -50,8 +50,14 @@ iteración del estudio no equivale a cambiar continuamente de terreno una vez
 implantada la planta.
 
 Como criterio de este encargo, se vuelve únicamente a una entrada que impida
-calcular personal. El transporte queda sin dimensionar si faltan recorridos; esa
-ausencia no impide publicar las cargas manuales de las operaciones. Una futura
+calcular personal. La matriz origen–destino Manhattan interna (`52` pares en
+`data/distribucion-planta/resultados/encaje-comercial.json`) y la simulación
+determinista de manutención entre estaciones (`MotorManutencion`, `14` pares
+totales en `I-50` comercial) ya están disponibles y evaluadas en el
+[contraste simétrico de manutención](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales);
+quedan pendientes los servicios logísticos exteriores (muelles, almacenes y
+residuos), los relevos de turno y su integración en la campaña estocástica. Esa
+pendencia no impide publicar las cargas manuales de las operaciones. Una futura
 elección definitiva de emplazamiento deberá acreditar sus propios requisitos;
 este informe no la elige ni reduce su grado de cierre.
 
@@ -87,7 +93,7 @@ adoptar su software ni afirmar que proporciona los tiempos de este caso.
 | Desplazamientos, habilitaciones y reglas de reparto | Acreditar pools compartidos | No resueltos |
 | Calendarios, descansos y relevos | Convertir carga en cobertura real por turno | Apertura conocida; organización pendiente |
 | Fallos y reparación activa por especialidad | Dimensionar mantenedores y sus esperas | Sin parámetros de planta trazables |
-| Viajes, unidades de carga y recorridos | Dimensionar medios y conductores | Sin matriz de transporte |
+| Viajes, unidades de carga y recorridos | Dimensionar medios y conductores | Matriz O–D Manhattan interna (`52` pares en `data/distribucion-planta/resultados/encaje-comercial.json`) y simulación determinista entre estaciones (`MotorManutencion`, `14` pares totales en `I-50` comercial, [contraste simétrico](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales)); pendientes servicios logísticos exteriores (muelles, almacenes, residuos), relevos de turno e integración estocástica |
 
 No hace falta un cronometraje físico para formular una hipótesis de diseño del
 caso académico, pero debe existir una hipótesis explícita y justificable por
@@ -108,17 +114,17 @@ máquinas las solicitan. Las cotas de operaciones solo se agregan antes del tech
 si compartir personal es admisible. Si cada puesto exige un grupo dedicado,
 sus techos se calculan por separado. No se adopta polivalencia entre familias.
 
-Las **303.461 entradas por familia** ya incorporan la hipótesis de calidad y la
-reserva del programa de 300.000 buenas. Todas reciben la ruta completa: no se
-divide otra vez por rendimiento. La disponibilidad de máquina `A = 0,85` no
-entra en el denominador humano. La fracción manual `f = 0,85`, preexistente en
-tapa, se calcula una sola vez y tiene otro significado; para cigüeñal se muestra
-solo como sensibilidad, sin adoptarla. El caso `f = 1` permite ver la carga sin
-ese descuento. No se añaden otros suplementos de fatiga, absentismo o velocidad.
-
-Al llevar estas pérdidas a eventos de calendario o descansos habrá que conciliar
-qué cubre `f`, evitando descontar lo mismo de nuevo. Tampoco se infiere una
-plantilla de mantenimiento a partir de `A`.
+Las **303.461 entradas por familia** incorporan `η = 0,9906` y la reserva
+binomial del programa de 300.000 buenas
+([rendimiento de fabricación](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)):
+todas reciben la ruta completa y no se vuelve a dividir por rendimiento. La
+disponibilidad de máquina `A = 0,85` no entra en el denominador humano ni
+permite inferir plantilla de mantenimiento. La fracción manual `f = 0,85`,
+preexistente en tapa, tiene distinto significado y se aplica una sola vez
+(`f = 1` muestra la carga sin ese descuento; en cigüeñal y culata `f = 0,85` es
+solo sensibilidad, sin adoptarse). No se añaden otros suplementos de fatiga,
+absentismo o velocidad; al modelar descansos o eventos de calendario habrá que
+conciliar qué cubre `f` para no descontar lo mismo dos veces.
 
 ## Cálculos ejecutados y suficiencia por familia
 
@@ -136,18 +142,23 @@ Las entradas canónicas consultadas por puntero son:
 
 | Bloque | Manual conocido, s/entrada | Carga, h/año | Equivalentes con f = 1 → techo | Equivalentes con f = 0,85 → techo |
 | --- | ---: | ---: | ---: | ---: |
-| Tapa, E0 activo preliminar | 760,994602 | 64.147,829 | 11,3737 → 12 | 13,3809 → 14 |
-| Tapa, E1 alternativo sin activar | 580,994602 | 48.974,779 | 8,6835 → 9 | 10,2158 → 11 |
+| Tapa, E0 (entrada reproducible en `balance-tapa` y `dedicado_96`) | 760,994602 | 64.147,829 | 11,3737 → 12 | 13,3809 → 14 |
+| Tapa, E1 (adoptado en inventario y referencia comercial `I-50`) | 580,994602 | 48.974,779 | 8,6835 → 9 | 10,2158 → 11 |
 | Cigüeñal, ruta vigente de estudio | 434,000000 | 36.583,909 | 6,4865 → 7 | 7,6312 → 8, solo sensibilidad |
 | Culata, reserva de ciclo de estudio | 2.170,000000 | 182.919,547 | 32,4325 → 33 | 38,1559 → 39, solo sensibilidad |
 
 Los valores enteros son **cotas parciales por carga**, no dotaciones adoptadas
 por turno. No se suman para publicar una plantilla de planta.
 
-**Tapa.** E0 suma `90 + 324 + 191,9946015524 + 20 + 135 s/entrada`
-de recepción, centro, desbarbado, lavado y control. Se usa la precisión del
-desglose de desbarbado, no su resumen redondeado a 191,995. E1 sustituye solo los
-324 s del centro por 144 s y sigue siendo una alternativa sin activar. Los
+**Tapa.** `E0` suma `90 + 324 + 191,9946015524 + 20 + 135 s/entrada`
+de recepción, centro, desbarbado, lavado y control y es la entrada reproducible
+conservada en `balance-tapa.json` (y `dimensionado-plantilla.json`) y en el
+contraste estocástico `dedicado_96`. Se usa la precisión del desglose de
+desbarbado, no su resumen redondeado a 191,995. **`E1` sustituye solo los `324 s`
+del centro por `144 s` manuales (`6` centros) y está adoptado en el inventario y
+la referencia comercial `I-50`**, donde el punto de partida de puestos directos
+(`50 CUL-01`, `6 TAP-01 E1`, `2 OP-20`) pasa de `96` a **`94`**
+([contraste simétrico en `I-50` y `U-50`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales)). Los
 20 s de lavado ya son por pieza; no se dividen otra vez por la cesta de cuatro.
 La preparación de campaña registra `600/1.200/300/600/600 s` por 1.000 piezas,
 pero no distingue su parte humana: queda fuera de esta carga conocida.
@@ -486,31 +497,24 @@ El cierre en `S2` se alcanza en **13 réplicas comunes**. El cuello de precisió
 es `ilimitado` / `H-RES-01` en cigüeñal (`CIG`): media `10.365,720 s` y
 semiamplitud `485,170 s` (`4,68 %` de la media, frente al `5 %` objetivo).
 
-Los resultados de los cuatro perfiles sobre la ventana de `540` entradas por
-familia (`TAP-01 E0`, semilla `20261116`) se resumen abajo:
+Los resultados clave de los cuatro perfiles sobre la ventana de `540` entradas
+por familia (`TAP-01 E0`, semilla `20261116`) —con *makespan*, espera media
+por petición (demoras) y espera `CUL / TAP / CIG` en `s/pza`— se resumen abajo:
 
-| Perfil | Puestos | Escenario | Réplicas | Makespan, s | Estancia CUL / TAP / CIG, s/pza | Espera personal por petición, s (dem.) | Espera personal CUL / TAP / CIG, s/pza | Reserva, h-persona |
-| --- | ---: | --- | ---: | ---: | --- | ---: | --- | ---: |
-| `ilimitado` | — | `R0` | 1 | 38.643,838 | 4.269,877 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | — |
-| `H-RES-01` | 124 | `R0` | 1 | 38.643,838 | 4.269,877 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | 966,300 |
-| `dedicado_96` | 96 | `R0` | 1 | 38.643,838 | 4.269,877 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | 554,499 |
-| `polivalente_89` | 89 | `R0` | 1 | 38.643,838 | 4.269,877 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | 554,499 |
-| `ilimitado` | — | `S1` (`cv = 0,10`) | 13 | 39.076,192 | 4.347,146 / 1.365,187 / 9.476,395 | 0,000 (0,0) | 0 / 0 / 0 | — |
-| `H-RES-01` | 124 | `S1` (`cv = 0,10`) | 13 | 39.076,192 | 4.347,146 / 1.365,187 / 9.476,395 | 0,000 (0,0) | 0 / 0 / 0 | 966,826 |
-| `dedicado_96` | 96 | `S1` (`cv = 0,10`) | 13 | 39.232,227 | 4.347,182 / 1.383,040 / 9.555,111 | 2.525,227 (337,2) | 4,080 / 0 / 10,107 | 554,589 |
-| `polivalente_89` | 89 | `S1` (`cv = 0,10`) | 13 | 39.036,819 | 4.339,102 / 1.370,441 / 9.429,516 | 366,980 (101,3) | 0,679 / 0 / < 0,001 | 554,491 |
-| `ilimitado` | — | `S2` (`cv = 0,30`) | 13 | 40.187,290 | 4.488,932 / 1.539,063 / 10.365,720 | 0,000 (0,0) | 0 / 0 / 0 | — |
-| `H-RES-01` | 124 | `S2` (`cv = 0,30`) | 13 | 40.187,290 | 4.488,932 / 1.539,063 / 10.365,720 | 0,000 (0,0) | 0 / 0 / 0 | 965,786 |
-| `dedicado_96` | 96 | `S2` (`cv = 0,30`) | 13 | 41.319,590 | 4.512,482 / 1.512,920 / 10.140,615 | 4.071,976 (423,5) | 5,646 / 0 / 45,720 | 554,566 |
-| `polivalente_89` | 89 | `S2` (`cv = 0,30`) | 13 | 40.411,224 | 4.476,596 / 1.527,850 / 10.526,312 | 384,117 (100,8) | 0,711 / 0 / < 0,001 | 555,136 |
-| `ilimitado` | — | `S3` (fallo CUL) | 1 | 38.643,838 | 4.292,563 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | — |
-| `H-RES-01` | 124 | `S3` (fallo CUL) | 1 | 38.643,838 | 4.292,563 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | 966,300 |
-| `dedicado_96` | 96 | `S3` (fallo CUL) | 1 | 38.643,838 | 4.293,219 / 1.346,394 / 9.144,001 | 155,982 (25) | 0,289 / 0 / 0 | 554,499 |
-| `polivalente_89` | 89 | `S3` (fallo CUL) | 1 | 38.643,838 | 4.292,977 / 1.346,394 / 9.144,001 | 6,352 (4) | 0,012 / 0 / 0 | 554,499 |
+| Perfil (`puestos`) | `R0` (`1` rép.) | `S1` (`cv = 0,10`, `13` rép.) | `S2` (`cv = 0,30`, `13` rép.) | `S3` (fallo `CUL`, `1` rép.) |
+| --- | --- | --- | --- | --- |
+| `ilimitado` (`—`) | `38.643,838 s`; espera `0` (`0 / 0 / 0`); res. `—` | `39.076,192 s`; espera `0` (`0 / 0 / 0`) | `40.187,290 s`; espera `0` (`0 / 0 / 0`); cuello IC95 estancia `CIG`: `10.365,720 ± 485,170 s` (`4,68 %`) | `38.643,838 s`; espera `0` (`0 / 0 / 0`) |
+| `H-RES-01` (`124`) | `38.643,838 s` (`== ilimitado`); espera `0`; res. `966,300 h-p` | `39.076,192 s` (`== ilimitado`); espera `0` | `40.187,290 s` (`== ilimitado`); espera `0`; mismo cuello IC95 `CIG` (`4,68 %`) | `38.643,838 s` (`== ilimitado`); espera `0` |
+| `dedicado_96` (`96`) | `38.643,838 s`; espera `0`; res. `554,499 h-p` | `39.232,227 s`; espera `2.525,227 s` (`337,2` dem.; `4,080 / 0 / 10,107 s/pza`) | `41.319,590 s` (`+1.132,300 s`); espera `4.071,976 s` (`423,5` dem.; `5,646 / 0 / 45,720 s/pza`) | `38.643,838 s`; espera `155,982 s` (`25` dem.; `0,289 / 0 / 0 s/pza`) |
+| `polivalente_89` (`89`) | `38.643,838 s`; espera `0`; res. `554,499 h-p` | `39.036,819 s`; espera `366,980 s` (`101,3` dem.; `0,679 / 0 / < 0,001 s/pza`) | `40.411,224 s` (`+223,934 s`); espera `384,117 s` (`100,8` dem.; `0,711 / 0 / < 0,001 s/pza`) | `38.643,838 s`; espera `6,352 s` (`4` dem.; `0,012 / 0 / 0 s/pza`) |
 
 En `ilimitado`, el campo JSON de reserva humana guarda `0,0` por homogeneidad
 numérica porque no se activa el modelo de fases; en la tabla se indica «—»
-para no confundirlo con trabajo humano nulo.
+para no confundirlo con trabajo humano nulo. El desglose completo por perfil,
+escenario, familia y réplica se consulta en
+`data/fabricacion/resultados/contraste-personal-estocastico.json#/perfiles`
+mediante `scripts/buscar_contexto.py --leer` (concretando `--pointer` por
+perfil o escenario, p. ej. `/perfiles/dedicado_96/escenarios/S2`).
 
 Hallazgos verificados y alcance estadístico del contraste:
 
@@ -604,8 +608,11 @@ los `1.500 s` de controles de culata), las auditorías de laboratorio
 adicionales, la fiabilidad, los desplazamientos físicos, la logística y los
 relevos. La investigación no proporciona sus valores para estas piezas;
 cerrarlos requeriría definir nuevos métodos y parámetros de proceso. La
-configuración industrial conjunta permanece incompleta. No se abre otro plan
-ni se elige emplazamiento para ocultar esa limitación.
+configuración industrial conjunta permanece incompleta. El cierre de la cobertura
+por turno sobre `I-50` comercial, la validación de `SUP-08` y la demanda operativa
+de aparcamiento se gestionan en el
+[plan específico de cierre](../plans/intenciones-plantilla-sup08-aparcamiento.md),
+sin elegir antes emplazamiento para ocultar las limitaciones pendientes.
 
 ## Reproducción
 

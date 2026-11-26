@@ -72,7 +72,12 @@ efecto en las decisiones.
 El [recuento nominal de puestos](distribucion-planta.md#recuento-nominal-de-puestos)
 parte de la demanda, el calendario, el takt y las cargas. La simulación permite
 contrastar esa referencia con variabilidad, bloqueos y averías. El transporte
-vinculado al layout queda pendiente. Las alternativas de layout se compararán
+interno vinculado al layout ya está modelado y evaluado de forma determinista
+para `I-50` y `U-50` comerciales en este mismo documento
+([manutención y esperas en `I-50`](#capacidad-de-manutención-y-esperas-en-i-50) y
+[contraste simétrico `I-50` y `U-50`](#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales)),
+permaneciendo pendientes su integración en la campaña estocástica y el diseño
+de detalle de contenedores y tráfico en pasillo. Las alternativas de layout se compararán
 con métricas comunes una vez comprobada su viabilidad física. La optimización
 global y la elección de una metaheurística quedan abiertas.
 
