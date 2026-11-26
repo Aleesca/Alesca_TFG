@@ -8,7 +8,7 @@ function findRepoRoot(): string {
     const markerA = path.join(cursor, "docs", "definicion-tecnica-piezas.md");
     const markerB = path.join(cursor, "data", "cad", "README.md");
     if (fs.existsSync(markerA) && fs.existsSync(markerB)) {
-      return cursor;
+      return fs.realpathSync(cursor);
     }
     const parent = path.dirname(cursor);
     if (parent === cursor) break;
@@ -21,14 +21,40 @@ function findRepoRoot(): string {
 
 export const REPO_ROOT = findRepoRoot();
 
-export const REPO_BLOB_BASE =
+function validarRepoBlobBase(raw: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new Error(`REPO_BLOB_BASE inválida: ${raw}`);
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error(`REPO_BLOB_BASE debe usar HTTPS: ${raw}`);
+  }
+  if (parsed.hostname !== "github.com") {
+    throw new Error(`REPO_BLOB_BASE solo admite origen github.com: ${raw}`);
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error(
+      `REPO_BLOB_BASE no puede incluir credenciales, query ni fragmento: ${raw}`,
+    );
+  }
+  if (!/^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/blob\/[A-Za-z0-9_./-]+\/?$/.test(parsed.pathname)) {
+    throw new Error(`Ruta de REPO_BLOB_BASE no autorizada: ${parsed.pathname}`);
+  }
+  const normalizada = parsed.href.endsWith("/") ? parsed.href : `${parsed.href}/`;
+  return normalizada;
+}
+
+export const REPO_BLOB_BASE = validarRepoBlobBase(
   process.env.REPO_BLOB_BASE ??
-  "https://github.com/Aleesca/Alesca_TFG/blob/main/";
+    "https://github.com/Aleesca/Alesca_TFG/blob/main/",
+);
 
 export function urlArchivoRepo(ruta: string): string {
   const limpia = ruta.replace(/^\/+/, "");
   const segmentos = limpia.split("/").map((seg) => encodeURIComponent(seg));
-  return REPO_BLOB_BASE.replace(/\/?$/, "/") + segmentos.join("/");
+  return REPO_BLOB_BASE + segmentos.join("/");
 }
 
 function escapeHtmlAttr(value: string): string {
@@ -37,6 +63,125 @@ function escapeHtmlAttr(value: string): string {
     .replaceAll('"', "&quot;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
+}
+
+const ETIQUETAS_SVG_PERMITIDAS = new Set([
+  "svg",
+  "g",
+  "rect",
+  "circle",
+  "ellipse",
+  "line",
+  "polyline",
+  "polygon",
+  "path",
+  "text",
+  "tspan",
+  "title",
+  "desc",
+  "defs",
+  "marker",
+  "clippath",
+  "lineargradient",
+  "stop",
+]);
+
+const ETIQUETAS_SOCIAL_PERMITIDAS = new Set([
+  "article",
+  "div",
+  "h3",
+  "p",
+  "span",
+  "strong",
+  "em",
+  "br",
+]);
+
+const ATRIBUTOS_PERMITIDOS_FRAGMENTO = new Set([
+  "viewbox",
+  "role",
+  "aria-label",
+  "class",
+  "id",
+  "tabindex",
+  "pointer-events",
+  "x",
+  "y",
+  "x1",
+  "y1",
+  "x2",
+  "y2",
+  "cx",
+  "cy",
+  "r",
+  "rx",
+  "ry",
+  "width",
+  "height",
+  "d",
+  "points",
+  "fill",
+  "fill-opacity",
+  "stroke",
+  "stroke-width",
+  "stroke-dasharray",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-opacity",
+  "opacity",
+  "transform",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "text-anchor",
+  "dominant-baseline",
+  "dx",
+  "dy",
+  "markerwidth",
+  "markerheight",
+  "refx",
+  "refy",
+  "orient",
+  "marker-end",
+  "clip-path",
+  "xmlns",
+  "style",
+  "offset",
+  "stop-color",
+  "stop-opacity",
+]);
+
+function validarFragmentoListaBlanca(
+  fragmento: string,
+  etiquetasPermitidas: ReadonlySet<string>,
+  origen: string,
+): void {
+  if (/<!(?:doctype|entity)\b/i.test(fragmento)) {
+    throw new Error(`Directiva XML/DTD prohibida en ${origen}`);
+  }
+  const tagRx = /<!--[\s\S]*?-->|<([^>]+)>/g;
+  let m: RegExpExecArray | null;
+  while ((m = tagRx.exec(fragmento)) !== null) {
+    const raw = m[1]?.trim();
+    if (!raw || raw.startsWith("/")) continue;
+    const nameMatch = /^([A-Za-z0-9:-]+)/.exec(raw);
+    const tag = nameMatch?.[1]?.toLowerCase() ?? "";
+    if (!etiquetasPermitidas.has(tag)) {
+      throw new Error(`Etiqueta no permitida <${tag}> en ${origen}`);
+    }
+    const attrRx = /([A-Za-z0-9_:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    let am: RegExpExecArray | null;
+    while ((am = attrRx.exec(raw)) !== null) {
+      const k = am[1]!.toLowerCase();
+      const v = am[2] ?? am[3] ?? "";
+      if (k.startsWith("on") || !ATRIBUTOS_PERMITIDOS_FRAGMENTO.has(k)) {
+        throw new Error(`Atributo no permitido '${k}' en <${tag}> de ${origen}`);
+      }
+      if (/(?:javascript:|data:|vbscript:|expression\s*\(|url\s*\(\s*['"]?https?:)/i.test(v)) {
+        throw new Error(`Valor peligroso en atributo '${k}' de ${origen}`);
+      }
+    }
+  }
 }
 
 let cachedImages: Record<CadKey, string> | null = null;
@@ -54,7 +199,7 @@ export function extraerImagenesCad3d(): Record<CadKey, string> {
 
   for (const key of keys) {
     const patron = new RegExp(
-      `--img-${key}:url\\("(data:image/webp;base64,[^"]+)"\\)`,
+      `--img-${key}:url\\("(data:image/webp;base64,[A-Za-z0-9+/=]+)"\\)`,
     );
     const match = texto.match(patron);
     if (!match?.[1]) {
@@ -131,7 +276,7 @@ const REEMPLAZOS_DESC_SVG: ReadonlyArray<readonly [string, string]> = [
 const RX_RESIDUAL_SVG =
   /(?:SUP-|OP-|ALM-|REC-|TRUNK-|CUL-|TAP-|WIP-|PED-|CR-|CIG-\d|\bPB\b|\bI-50\b|\bU-50\b)/;
 
-function sanearSvgPlanta(svgRaw: string, nuevoAria: string): string {
+function sanearSvgPlanta(svgRaw: string, nuevoAria: string, origen: string): string {
   let saneado = svgRaw
     .replace(/\s*data-id="[^"]*"/g, "")
     .replace(/\s*data-layer="[^"]*"/g, "")
@@ -147,6 +292,8 @@ function sanearSvgPlanta(svgRaw: string, nuevoAria: string): string {
       throw new Error(`Se detectó un código interno residual tras sanear SVG: ${desc}`);
     }
   }
+
+  validarFragmentoListaBlanca(saneado, ETIQUETAS_SVG_PERMITIDAS, origen);
   return saneado;
 }
 
@@ -178,37 +325,55 @@ export function extraerPlanosComercialesSaneados(): PlanosComerciales {
   const svgLineal = sanearSvgPlanta(
     svgs[0]!,
     "Plano a escala de la distribución lineal en I comercial compactada (204,6 × 116,2 m; 23.774,52 m² en planta baja)",
+    "encaje-comercial.html (SVG lineal)",
   );
   const svgU = sanearSvgPlanta(
     svgs[1]!,
     "Plano a escala de la distribución en U comercial compactada (193,0 × 125,2 m; 24.163,60 m² en planta baja)",
+    "encaje-comercial.html (SVG U)",
   );
 
-  const markerSocial = '<section class="planos-sociales"';
-  const idx = texto.indexOf(markerSocial);
-  if (idx === -1) {
-    throw new Error("No se encontró el bloque .planos-sociales en encaje-comercial.html");
+  const matchSocial = /<section class="planos-sociales"[^>]*>([\s\S]*?)<\/section>/i.exec(
+    texto,
+  );
+  if (!matchSocial?.[1]) {
+    throw new Error("No se encontró el bloque cerrado .planos-sociales en encaje-comercial.html");
   }
-  const bloqueSocialHtml = texto
-    .slice(idx)
-    .replace(/<\/main>\s*<\/html>\s*$/, "")
-    .replace(
-      '<section class="planos-sociales" id="oficinas-y-servicios">',
-      '<div class="planos-sociales">',
-    )
-    .replace(/<\/section>\s*$/, "</div>")
-    .replace(/<h2>[\s\S]*?<\/h2>/, "");
+  const interiorSocial = matchSocial[1].replace(/<h2>[\s\S]*?<\/h2>/i, "").trim();
+  const bloqueSocialHtml = `<div class="planos-sociales">${interiorSocial}</div>`;
+  validarFragmentoListaBlanca(
+    bloqueSocialHtml,
+    ETIQUETAS_SOCIAL_PERMITIDAS,
+    "encaje-comercial.html (.planos-sociales)",
+  );
 
   cachedPlanos = { svgLineal, svgU, bloqueSocialHtml };
   return cachedPlanos;
 }
 
+export function resolverRutaSeguraEnRepo(rutaRelativa: string): string {
+  if (
+    !rutaRelativa ||
+    path.isAbsolute(rutaRelativa) ||
+    rutaRelativa.split(/[\\/]/).includes("..")
+  ) {
+    throw new Error(`Ruta relativa no permitida: ${rutaRelativa}`);
+  }
+  const candidato = path.resolve(REPO_ROOT, rutaRelativa);
+  if (!fs.existsSync(candidato)) {
+    throw new Error(`Archivo enlazado inexistente en el repositorio: ${rutaRelativa}`);
+  }
+  const real = fs.realpathSync(candidato);
+  const rel = path.relative(REPO_ROOT, real);
+  if (rel.startsWith("..") || path.isAbsolute(rel)) {
+    throw new Error(`El archivo apunta fuera de la raíz del repositorio: ${rutaRelativa}`);
+  }
+  return real;
+}
+
 export function validarArchivosEnDisco(archivos: readonly Archivo[]): Archivo[] {
   for (const archivo of archivos) {
-    const abs = path.join(REPO_ROOT, archivo.ruta);
-    if (!fs.existsSync(abs)) {
-      throw new Error(`Archivo enlazado inexistente en el repositorio: ${archivo.ruta}`);
-    }
+    resolverRutaSeguraEnRepo(archivo.ruta);
   }
   return [...archivos];
 }

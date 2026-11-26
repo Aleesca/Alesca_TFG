@@ -3,9 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-const WEB_DIR = path.resolve(import.meta.dirname, "..");
-const DIST_DIR = path.join(WEB_DIR, "dist");
-const REPO_ROOT = path.resolve(WEB_DIR, "..");
+const WEB_DIR = fs.realpathSync(path.resolve(import.meta.dirname, ".."));
+const DIST_DIR = fs.realpathSync(path.join(WEB_DIR, "dist"));
+const REPO_ROOT = fs.realpathSync(path.resolve(WEB_DIR, ".."));
+const MAX_SVG_BYTES = 2 * 1024 * 1024;
 
 const RUTAS_ESPERADAS = [
   "index.html",
@@ -175,9 +176,20 @@ function parseHtmlVisible(contenido: string): ParsedHtml {
 function validarSvgsXml(contenido: string, nombre: string, errores: string[]): number {
   const svgs = contenido.match(/<svg\b[\s\S]*?<\/svg>/g) ?? [];
   for (let i = 0; i < svgs.length; i++) {
+    const svg = svgs[i]!;
+    if (Buffer.byteLength(svg, "utf-8") > MAX_SVG_BYTES) {
+      errores.push(`[${nombre}] SVG #${i + 1} excede el tamaño máximo permitido (${MAX_SVG_BYTES} bytes)`);
+      continue;
+    }
+    if (/<!(?:doctype|entity)\b/i.test(svg)) {
+      errores.push(`[${nombre}] SVG #${i + 1} contiene declaración DTD/ENTITY no permitida`);
+      continue;
+    }
     try {
-      execFileSync("/usr/bin/xmllint", ["--noout", "-"], {
-        input: svgs[i]!,
+      execFileSync("/usr/bin/xmllint", ["--noout", "--nonet", "--nocatalogs", "-"], {
+        input: svg,
+        timeout: 5000,
+        maxBuffer: 1024 * 1024,
         stdio: ["pipe", "pipe", "pipe"],
       });
     } catch (err) {
@@ -203,12 +215,20 @@ function listarArchivosRecursivo(dir: string): string[] {
   return salida;
 }
 
+function estaDentroDeRaiz(raizReal: string, rutaCandidata: string): boolean {
+  if (!fs.existsSync(rutaCandidata)) return false;
+  const real = fs.realpathSync(rutaCandidata);
+  const rel = path.relative(raizReal, real);
+  return !rel.startsWith("..") && !path.isAbsolute(rel);
+}
+
 function existeRutaInternaEnDist(href: string): boolean {
   const limpio = (href.split("#")[0] ?? "").replace(/^\/+/, "").replace(/\/+$/, "");
-  if (!limpio) return fs.existsSync(path.join(DIST_DIR, "index.html"));
+  if (limpio.split("/").includes("..")) return false;
+  if (!limpio) return estaDentroDeRaiz(DIST_DIR, path.join(DIST_DIR, "index.html"));
   return (
-    fs.existsSync(path.join(DIST_DIR, limpio, "index.html")) ||
-    fs.existsSync(path.join(DIST_DIR, limpio))
+    estaDentroDeRaiz(DIST_DIR, path.join(DIST_DIR, limpio, "index.html")) ||
+    estaDentroDeRaiz(DIST_DIR, path.join(DIST_DIR, limpio))
   );
 }
 
@@ -220,8 +240,8 @@ function auditar(): number {
 
   for (const relRuta of RUTAS_ESPERADAS) {
     const rutaHtml = path.join(DIST_DIR, relRuta);
-    if (!fs.existsSync(rutaHtml)) {
-      errores.push(`Falta la página compilada en dist/: ${relRuta}`);
+    if (!estaDentroDeRaiz(DIST_DIR, rutaHtml)) {
+      errores.push(`Falta la página compilada o apunta fuera de dist/: ${relRuta}`);
       continue;
     }
 
@@ -261,9 +281,13 @@ function auditar(): number {
       }
 
       if (repoPath) {
-        const abs = path.join(REPO_ROOT, repoPath);
-        if (!fs.existsSync(abs)) {
-          errores.push(`[${relRuta}] Archivo de repositorio inexistente en disco: ${repoPath}`);
+        if (path.isAbsolute(repoPath) || repoPath.split(/[\\/]/).includes("..")) {
+          errores.push(`[${relRuta}] Ruta de repositorio no permitida: ${repoPath}`);
+          continue;
+        }
+        const abs = path.resolve(REPO_ROOT, repoPath);
+        if (!estaDentroDeRaiz(REPO_ROOT, abs)) {
+          errores.push(`[${relRuta}] Archivo de repositorio inexistente o fuera de raíz: ${repoPath}`);
           continue;
         }
         if ((repoPath.startsWith("scripts/") || repoPath.startsWith("src/")) && repoPath.endsWith(".py")) {
