@@ -481,11 +481,90 @@ posiciones con conductos y acceso caben dentro de los `40 m²` (`5 × 8 m`) ya
 reservados; la comprobación térmica real con la cesta ofertada queda para fase
 de detalle.
 
-El resultado reproducible se guarda en SQLite con el identificador
+El [resultado de I-50 base histórico](#capacidad-de-manutención-y-esperas-en-i-50) se guarda en SQLite con el identificador
 `data/fabricacion/resultados/contraste-manutencion-fabricacion.json`.
 
 ```sh
 bash scripts/uv.sh run --locked python scripts/contrastar_manutencion_fabricacion.py
+```
+
+## Contraste simétrico de continuidad y manutención en `I-50` y `U-50` comerciales
+
+Para decidir entre `I-50` (`204,6 × 116,2 m`) y `U-50` (`193,0 × 125,2 m`) en
+igualdad de condiciones se ejecuta [`MotorManutencion`](../scripts/motor_manutencion.py)
+sobre ambos grafos comerciales compactados (`5N/5N · 3,60 m`) con el parque
+común de estudio: `50` centros dedicados en `CUL-01` (`9+21+20`, con `6` pares
+locales y retardo interno propio por layout de `63,88 / 70,18 s` en `I` y
+`70,16 / 71,19 s` en `U`), `6` centros `TAP-01 E1` (`310,072 s`/pieza según
+[balance-tapa](rutas-fabricacion.md#ciclo-repetitivo-preliminar-de-la-tapa)),
+`2` tornos `OP-20`, `5` lavadoras `CUL-03` y `4` centros `OP-30–50`. Al recalcular
+`pico_reserva` con [`MotorPersonal`](../scripts/simulacion_estocastica/personal_planta.py)
+sobre la ventana de `540` entradas sin demora (`0,0 s` sin manutención), la
+dotación directa de estudio pasa de `96` a **`94` puestos** (`centro_tapa` baja
+de `8` a `5` y `torno_pistas_OP20` sube de `1` a `2`; igual que en el histórico,
+al simular con lotes y traslados sobre `9.000` piezas aparecen colas locales de
+atención compartida —`50,31 h` acumuladas en `I-50` y `58,75 h` en `U-50` en la
+corrida `base`— sin pérdida de ritmo objetivo de salida). Con dos tornos (`OP-20` al
+`48,53 %`), los recursos estáticos limitantes por familia son **`metrologia_culata`
+(`98,91 %`)**, **`lavadora_tapa` (`93,37 %`)** y **`turn_mill_OP30_40_50` (`94,86 %`)**
+(`CUL-01` global queda al `94,42 %`, con `89,03 / 95,09 / 96,13 %` por bahía).
+
+En ambos encajes se aplican las mismas unidades de carga (`4/12/36`), velocidad
+(`1,5 m/s`), maniobras (`15 + 15 s`), topes finitos de `WIP` y puestos, e
+hipótesis de enfriamiento forzado en aire de **`60 min` (`3.600 s`) con `3`
+posiciones de cesta (`108` piezas) en `WIP-CIG-2B`**:
+
+| Magnitud simétrica (`MotorManutencion` · ventana `7.920` entradas) | `I-50` comercial | `U-50` comercial |
+| --- | ---: | ---: |
+| Carga media de flota `Al / Fe / térmico` (pares) | `1,929 / 3,075 / 0,127` (`5,132`) | `2,138 / 2,976 / 0,074` (`5,188`) |
+| Flota mínima / base `85 %` (`+ 6` locales `CUL-01`) | `2+4+1 = 7` (`13`) / `3+4+1 = 8` (`14`) | `3+3+1 = 7` (`13`) / `3+4+1 = 8` (`14`) |
+| Caudal nominal `base` `CUL / TAP / CIG` (pz/h) | `63,300 / 63,428 / 63,316` | `63,316 / 63,436 / 63,332` |
+| Salidas nominales `base` (entradas en corte `7.920`) | `7.920 / 7.936 / 7.922` | `7.922 / 7.937 / 7.924` |
+| Ocupación flota `base` `Al / Fe / térmico` (%) | `64,31 / 76,91 / 12,74` | `71,27 / 74,43 / 7,42` |
+| Espera nominal `G-02` sin medio / sin destino (h) | `7,19 / 0,01` | `5,45 / 0,00` |
+| Espera `G-07` con `3` plazas vs `2` plazas (`3.600 s`, excl. sin destino / total con simultánea, h) | **`0,00`** vs `5,32` (`5,58`) | **`0,00`** vs `3,48` (`3,68`) |
+| Bloqueo nominal / con `flota_minima` (h-máq.) | `0,54` / `0,54` (`Al 96,48 %`) | `0,49` / **`27,45`** (`Fe 99,07 %`, `7.896` CIG) |
+
+Al evaluar cinco paradas equivalentes en la configuración `base` (`3+4+1`):
+
+| Parada equivalente (`base` · `3+4+1`) | Déficit máx. `I` / `U` (pz) | Vuelta al ritmo `I` / `U` (h) | Banda `<= 4 pz` `I` / `U` (h) | Absorción estricta `I` / `U` (h) | Bloqueo `I` / `U` (h-máq.) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Culata · `CUL_metrologia` | `6 / 6` | `7,78 / 7,78` | `0,00 / 0,00` | `4,94 / 7,78` | `0,54 / 0,49` |
+| Tapa · `TAP_lavadora` | `48 / 48` | `7,78 / 7,78` | `10,63 / 10,63` | `13,47 / 13,47` | `1,82 / 1,69` |
+| Cigüeñal · `CIG_OP30_50` (limitante Fe) | `16 / 15` | `7,78 / 7,78` | `4,94 / 0,00` | `n/d (saldo 2)* / 10,63` | `0,62 / 0,59` |
+| Cigüeñal · `CIG_OP20` (`2` tornos) | `8 / 4` | `13,47 / 13,47` | `0,00 / 0,00` | `n/d (saldo 2)* / 39,06` | `0,56 / 0,42` |
+| Cigüeñal · `CIG_OP90` (post-`WIP-CIG-2B`) | `10 / 13` | `19,16 / 19,16` | `0,00 / 0,00` | `n/d (saldo 2)* / 16,32` | `0,39 / 0,46` |
+
+*\*En `I-50` `base`, las tres averías de acero cumplen el ritmo objetivo de la ventana (`7.920` salidas y `63,300` pz/h), pero muestran un saldo de `2` piezas respecto a la referencia nominal `base` porque esta cierra con `+2` piezas adelantadas sobre el corte (`7.922`, `63,316` pz/h). Un valor `0,00 h` en la banda `<= 4` piezas indica que ningún corte de `180` entradas rebasa `4` piezas de atraso —aunque entre eventos `CIG_OP20` y `CIG_OP90` alcanzan `8` y `10` piezas y en los cortes oscilan en `-3..+2` (`CIG_OP20`) y `-4..+4` (`CIG_OP90`)—, mientras `CIG_OP30_50` sí supera esa banda (`-2..+6` en cortes) y entra en ella a las `4,94 h`. Con `refuerzo_flota` (`4+5+1`), el saldo al cierre es `0` en los tres fallos limitantes (`22,00 h` de absorción estricta en `CIG_OP30_50`).*
+
+Las lecturas principales del contraste simétrico son:
+- **Flota idéntica y mayor holgura de aluminio en `I-50`.** Ambos grafos requieren la
+  misma dotación base `85 %` (**`8` pares de nave + `6` locales `CUL-01` = `14` pares**).
+  Con flota mínima (`7 + 6`), `I-50` mantiene el ritmo (`7.919 / 7.937 / 7.922`), mientras
+  `U-50` (`Fe = 2,976` con `3` pares al `99,07 %`) pierde caudal de cigüeñal (`63,108`
+  pz/h: `-24` piezas respecto al corte de `7.920` entradas y `-28` frente a las `7.924`
+  del nominal `base`), dispara el bloqueo nominal a `27,45 h-máq.` y alarga la absorción
+  estricta de `OP-30–50` a `90,25 h`. En `base`, `I-50` conserva además mayor margen en
+  aluminio (`64,31 %` frente a `71,27 %`).
+- **Comparación de `OP-20` entre configuraciones y absorción del enfriamiento.** Al
+  comparar las configuraciones completas —frente al histórico previo (`E0`, `1 OP-20`,
+  `3N/2N` y sin enfriamiento), donde `OP-20` registraba `49` piezas de déficit máximo y
+  `101,62 h` de absorción estricta—, la configuración comercial conjunta (`E1`, `2 OP-20`,
+  `5N/5N` y enfriamiento de `60 min`) deja el déficit máximo en `OP-20` en **`8` (`I-50`)
+  y `4` (`U-50`) piezas** (`0,00 h` bajo el criterio de banda `<= 4` piezas en cortes; en
+  absorción estricta `39,06 h` en `U-50` y `n/d` por saldo `2` en `I-50`), pasando
+  `OP-30–50` a limitante estático de acero (`16 / 15` piezas de déficit máximo y vuelta
+  al ritmo en `7,78 h`). Las **`3` plazas de `WIP-CIG-2B` (`108` piezas)** absorben los
+  `60 min` de enfriamiento forzado con **`0,00 h` de espera por destino en `G-07`**,
+  frente a `5,32 h` exclusivas (`5,58 h` con espera simultánea) en `I` y `3,48 h` (`3,68 h`)
+  si se reduce a `2` plazas (`72` piezas).
+- **Alcance del modelo.** Simulación determinista de fallo único por corrida con
+  retardos locales fijos de `CUL-01`, sin interferencias dinámicas de tráfico en pasillo,
+  retorno de portapiezas, relevos ni servicios auxiliares. Registro en SQLite bajo
+  `data/fabricacion/resultados/contraste-manutencion-comercial-iu.json`.
+
+```sh
+bash scripts/uv.sh run --locked python scripts/contrastar_manutencion_comercial_iu.py --procesos 4
 ```
 
 ## Cierre del parque de CUL-01
