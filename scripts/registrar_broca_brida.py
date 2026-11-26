@@ -1,19 +1,13 @@
 """Registra la captura de evaluar_broca_brida_fusion en el almacén."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
 import almacen_datos as datos
+from _comun import ROOT, save_json, sha256_path
 
-ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "data/definicion-piezas/resultados/acceso-broca-brida-fusion.json"
-
-
-def sha(path):
-    """Calcula el SHA-256 de un archivo físico."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main():
@@ -24,7 +18,7 @@ def main():
     result = json.loads(args.captura.read_text(encoding="utf-8-sig"))
     if datos.digest(ROOT / result["source"]) != result["source_sha256"]:
         raise ValueError("Ha cambiado la medición de referencia")
-    if any(sha(ROOT / p) != h for p, h in result["step_sha256"].items()):
+    if any(sha256_path(ROOT / p) != h for p, h in result["step_sha256"].items()):
         raise ValueError("Ha cambiado un STEP de referencia")
     if (
         result["document_id"] != "urn:adsk.wipprod:dm.lineage:gbxOKw3WQQ6zH6kUEYDjsg"
@@ -39,8 +33,8 @@ def main():
         raise ValueError("La captura no supera el control geométrico")
     script = ROOT / "scripts/evaluar_broca_brida_fusion.py"
     result["script"] = script.relative_to(ROOT).as_posix()
-    result["script_sha256"] = sha(script)
-    datos.save(DEST, result, ensure_ascii=False, indent=2)
+    result["script_sha256"] = sha256_path(script)
+    save_json(DEST, result)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 

@@ -4,7 +4,6 @@ Ejecutar con: scripts/uv.ps1 run --locked python scripts/registrar_cobertura_req
 """
 
 import math
-from pathlib import Path
 
 import numpy as np
 from OCP.Bnd import Bnd_Box
@@ -13,20 +12,18 @@ from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
 from OCP.BRepClass import BRepClass_FaceClassifier
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
-from OCP.BRepGProp import BRepGProp
 from OCP.GeomAbs import GeomAbs_Cylinder, GeomAbs_Plane
 from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt, gp_Trsf
-from OCP.GProp import GProp_GProps
-from OCP.IFSelect import IFSelect_RetDone
-from OCP.STEPControl import STEPControl_Reader
 from OCP.TopAbs import TopAbs_FACE, TopAbs_IN, TopAbs_ON, TopAbs_REVERSED
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
 
 import almacen_datos as datos
+from _comun import ROOT
+from _comun import area_cara_mm2 as _area_mm2
+from _comun import cargar_solido_step as _cargar_solido
 from calcular_ciclo_tapa import calcular as calcular_ciclo_tapa
 
-ROOT = Path(__file__).resolve().parents[1]
 ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
 PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
 DEST_COBERTURA = ROOT / "data/definicion-piezas/resultados/cobertura-caras-tapa.json"
@@ -49,24 +46,6 @@ NORMAL_C = np.array(
         math.sin(math.radians(ANGULO_CUNA_DEG)),
     ]
 )
-
-
-def _cargar_solido(ruta):
-    """Carga un STEP en milímetros y devuelve la forma raíz."""
-    lector = STEPControl_Reader()
-    if lector.ReadFile(str(ruta)) != IFSelect_RetDone:
-        raise RuntimeError(f"No se pudo leer {ruta}")
-    lector.SetSystemLengthUnit(1.0)
-    if not lector.TransferRoot(1):
-        raise RuntimeError(f"No se pudo transferir {ruta}")
-    return lector.Shape(1)
-
-
-def _area_mm2(cara):
-    """Calcula el área superficial de una cara BRep en mm²."""
-    props = GProp_GProps()
-    BRepGProp.SurfaceProperties_s(cara, props, 1e-4)
-    return float(props.Mass())
 
 
 def _dist_seg(p, a, b):

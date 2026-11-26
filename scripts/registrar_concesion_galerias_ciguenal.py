@@ -1,32 +1,14 @@
 """Registra la verificación Fusion de la concesión de galerías CIG-5 en el almacén canónico."""
 
 import argparse
-import hashlib
-import json
 from pathlib import Path
 
 import almacen_datos as datos
+from _comun import ROOT, save_json, sha256_path, unwrap_fusion_output
 
-ROOT = Path(__file__).resolve().parents[1]
 DEST = (
     ROOT / "data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json"
 )
-
-
-def sha(path):
-    """Calcula el SHA-256 de un archivo físico."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def unwrap_fusion_output(raw_text):
-    """Extrae el JSON de la captura directa o de la respuesta del conector de Fusion."""
-    obj = json.loads(raw_text)
-    if "result" in obj and "content" in obj["result"]:
-        inner = json.loads(obj["result"]["content"][0]["text"])
-        if not inner.get("success", True):
-            raise RuntimeError(f"Fusion devolvió error: {inner}")
-        return json.loads(inner["message"])
-    return obj
 
 
 def main():
@@ -42,10 +24,10 @@ def main():
 
     if datos.digest(ROOT / result["source"]) != result["source_sha256"]:
         raise ValueError("Ha cambiado la fuente ciguenal-fusion.json")
-    if sha(ROOT / "data/cad/Ciguenal.step") != result["step_orig_sha256"]:
+    if sha256_path(ROOT / "data/cad/Ciguenal.step") != result["step_orig_sha256"]:
         raise ValueError("Ha cambiado Ciguenal.step")
     if (
-        sha(ROOT / "data/cad/estudio/preforma-ciguenal-reservas-axiales.step")
+        sha256_path(ROOT / "data/cad/estudio/preforma-ciguenal-reservas-axiales.step")
         != result["step_pre_sha256"]
     ):
         raise ValueError("Ha cambiado preforma-ciguenal-reservas-axiales.step")
@@ -80,12 +62,12 @@ def main():
 
     script = ROOT / "scripts/evaluar_concesion_galerias_ciguenal_fusion.py"
     result["script"] = script.relative_to(ROOT).as_posix()
-    result["script_sha256"] = sha(script)
+    result["script_sha256"] = sha256_path(script)
     result["decision_usuario"] = (
         "Concesion aprobada por el usuario: 4 taladros rectos pasantes Ø5 mm sin tapones, "
         "reubicando 180 grados cuatro bocas (F095 z=+32->-32, F125 z=-14->-74, F147 z=-14->-74, F155 z=+32->-32)."
     )
-    datos.save(DEST, result, ensure_ascii=False, indent=2)
+    save_json(DEST, result)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 
