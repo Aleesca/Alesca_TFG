@@ -9,6 +9,7 @@ from pathlib import Path
 import matplotlib
 
 import almacen_datos as _datos_sqlite
+from _comun import ROOT, save_json
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -20,7 +21,6 @@ from shapely.ops import unary_union
 from calcular_envolvente_planta_preliminar import plantilla_distribucion
 from fuentes_externas import ruta_fuente
 
-ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "data/emplazamiento/encajes-finalistas.json"
 OUTPUT = ROOT / "data/emplazamiento/resultados"
 TOL = 1e-6
@@ -126,16 +126,17 @@ def reference_storage(config):
     return row["superficie_m2"]
 
 
-def interior_layout(case, config, programme):
-    """Desplaza bloques funcionales sin confundir su reserva con equipos instalados."""
+def _construir_rectangulos_interiores(case, config, programme):
+    """Obtiene los rectángulos de la distribución interior o None si está pendiente."""
     layout = case.get("distribucion_interior", {})
-    if layout.get("tipo") == "plantilla_comun":
+    tipo = layout.get("tipo")
+    if tipo == "plantilla_comun":
         template = plantilla_distribucion(
             {"lados_m": config["almacen_dimensiones_m"], "niveles_incluido_suelo": 3},
             programme["plantilla_distribucion"],
         )
         ox, oy = layout["origen_m"]
-        rectangles = [
+        return [
             {
                 "id": r["id"],
                 "tipo": r["tipo"],
@@ -148,16 +149,13 @@ def interior_layout(case, config, programme):
             }
             for r in template["rectangulos"]
         ]
-    elif layout.get("tipo") == "bloques_propios":
-        rectangles = layout["rectangulos"]
-    else:
-        return {}, {
-            "estado": "pendiente_de_distribucion_funcional",
-            "limite": layout.get(
-                "limite",
-                "La suma de áreas no comprueba recursos ni conexiones interiores.",
-            ),
-        }
+    if tipo == "bloques_propios":
+        return layout["rectangulos"]
+    return None
+
+
+def _validar_geometria_interior(case, rectangles, programme):
+    """Valida contención, no solape, circulación troncal y áreas del programa."""
     polygons = {r["id"]: box(*r["caja_m"]) for r in rectangles}
     building = (
         Polygon(case["nave_poligono_m"])
@@ -166,9 +164,8 @@ def interior_layout(case, config, programme):
     )
     if len(polygons) != len(rectangles) or not building.is_valid:
         raise ValueError("Identidad repetida o nave inválida en distribución interior")
-    for p in polygons.values():
-        if not building.buffer(TOL).covers(p):
-            raise ValueError("Bloque funcional fuera de la nave")
+    if any(not building.buffer(TOL).covers(p) for p in polygons.values()):
+        raise ValueError("Bloque funcional fuera de la nave")
     items = list(polygons.items())
     if any(
         a.intersection(b).area > TOL
@@ -196,6 +193,24 @@ def interior_layout(case, config, programme):
             polygons[r["id"]].area, r["superficie_estandar_m2"], abs_tol=TOL
         ):
             raise ValueError("Reserva funcional distinta del programa holgado")
+    return polygons, circulation, connections
+
+
+def interior_layout(case, config, programme):
+    """Desplaza bloques funcionales sin confundir su reserva con equipos instalados."""
+    rectangles = _construir_rectangulos_interiores(case, config, programme)
+    if rectangles is None:
+        layout = case.get("distribucion_interior", {})
+        return {}, {
+            "estado": "pendiente_de_distribucion_funcional",
+            "limite": layout.get(
+                "limite",
+                "La suma de áreas no comprueba recursos ni conexiones interiores.",
+            ),
+        }
+    polygons, circulation, connections = _validar_geometria_interior(
+        case, rectangles, programme
+    )
     return {f"interior:{name}": p for name, p in polygons.items()}, {
         "estado": "reservas_acotadas_con_conexiones_geometricas_sin_dotacion_validada",
         "rectangulos": rectangles,
@@ -237,6 +252,295 @@ def warehouse_frontage(building, yard, almacen, blocked):
     )
 
 
+def _construir_geometrias_caso(case, config, plot, envelope):
+    """Construye el diccionario de polígonos principales y auxiliares de un caso."""
+    x, y = case["almacen_origen_m"]
+    width, depth = case.get("almacen_dimensiones_m", config["almacen_dimensiones_m"])
+    road = (
+        LineString(case["acceso_trazado_m"])
+        .buffer(case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre")
+        .intersection(plot)
+    )
+    staff = (
+        LineString(case["personal_trazado_m"])
+        .buffer(
+            case.get("personal_ancho_m", 6) / 2,
+            cap_style="flat",
+            join_style="mitre",
+        )
+        .intersection(plot)
+    )
+    future = [box(*b) for b in case["ampliaciones_cajas_m"]]
+    primary = box(*case["patio_caja_m"])
+    extras = [box(*coords) for coords in case.get("patios_adicionales_m", [])]
+    yard = unary_union([primary, *extras])
+    shapes = {
+        "parcela": plot,
+        "envolvente": envelope,
+        "nave": Polygon(case["nave_poligono_m"])
+        if "nave_poligono_m" in case
+        else box(*case["nave_caja_m"]),
+        "almacen": box(x, y, x + width, y + depth),
+        "patio": yard,
+        "patio_primario": primary,
+        "mercancias": unary_union(
+            [
+                yard,
+                road,
+                *[box(*b) for b in case.get("reservas_mercancias_cajas_m", [])],
+                *[
+                    LineString(points).buffer(
+                        case["acceso_ancho_m"] / 2,
+                        cap_style="flat",
+                        join_style="mitre",
+                    )
+                    for points in case.get("conexiones_mercancias_trazados_m", [])
+                ],
+            ]
+        ),
+        "personal": unary_union([box(*case["personal_caja_m"]), staff]),
+        "aparcamiento": box(*case["personal_caja_m"]),
+        "giro": Point(case["giro_centro_m"]).buffer(
+            config["radio_reserva_giro_m"], quad_segs=64
+        ),
+        "ampliacion": unary_union(future),
+    }
+    return shapes, future, primary, extras, yard
+
+
+def _construir_vehiculos_caso(case, config):
+    """Genera las siluetas rectangulares de vehículos pesados en estudio."""
+    vx, vy = case["vehiculos_origen_m"]
+    along_y = case.get("vehiculos_sentido") == "y"
+    ancho = config["vehiculos_ancho_m"]
+    vehicles = []
+    for index, length in enumerate(config["vehiculos_longitud_m"]):
+        if along_y:
+            vehicles.append(
+                box(vx + index * 5, vy, vx + index * 5 + ancho, vy + length)
+            )
+        else:
+            vehicles.append(
+                box(vx, vy + index * 5, vx + length, vy + index * 5 + ancho)
+            )
+    return vehicles
+
+
+def _evaluar_comprobaciones_caso(
+    case,
+    config,
+    plot,
+    envelope,
+    shapes,
+    interior_shapes,
+    yard,
+    future,
+    vehicles,
+    front_depths,
+    limit,
+    programme_covered,
+):
+    """Evalúa comprobaciones duras y blandas de encaje y exige superar las duras."""
+    building, expansion = shapes["nave"], shapes["ampliacion"]
+    blocked = [
+        geometry
+        for key, geometry in interior_shapes.items()
+        if key.removeprefix("interior:") not in {"ALMACEN"}
+        and not key.removeprefix("interior:").startswith("CIRC")
+    ]
+    reference_depth = config["referencia_maniobra_semirremolque"]["fondo_m"]
+    hard = {
+        "patio_rectangular_dentro_parcela": plot.buffer(TOL).covers(yard),
+        "patio_junto_a_nave": building.boundary.intersection(yard.boundary).length > 1,
+        "patio_en_perimetro_de_almacen": warehouse_frontage(
+            building, yard, shapes["almacen"], blocked
+        ),
+        "nave_en_envolvente_supuesta": envelope.buffer(TOL).covers(building),
+        "almacen_en_nave": building.buffer(TOL).covers(shapes["almacen"]),
+        "escenario_holgado_inicial_cubierto": building.area + TOL
+        >= programme_covered[1],
+        "exteriores_dentro_parcela": all(
+            plot.buffer(TOL).covers(shapes[k]) for k in ("mercancias", "personal")
+        ),
+        "sin_solapes_nave_exteriores": all(
+            building.intersection(shapes[k]).area < TOL
+            for k in ("mercancias", "personal")
+        ),
+        "personal_separado_de_mercancias": shapes["personal"]
+        .intersection(shapes["mercancias"])
+        .area
+        < TOL,
+        "mercancias_conectadas": shapes["mercancias"].geom_type == "Polygon",
+        "ocupacion_y_techo_actuales": building.area <= limit,
+        "mercancias_junto_a_nave": building.boundary.intersection(
+            shapes["mercancias"].boundary
+        ).length
+        > 1,
+        "ampliacion_identificada": (
+            envelope.buffer(TOL).covers(expansion)
+            and building.intersection(expansion).area < TOL
+            and all(
+                expansion.intersection(shapes[k]).area < TOL
+                for k in ("mercancias", "personal")
+            )
+            and unary_union([building, expansion]).geom_type == "Polygon"
+            and math.isclose(sum(p.area for p in future), expansion.area, abs_tol=TOL)
+            and building.area + expansion.area <= limit
+        ),
+    }
+    soft = {
+        "fondo_patio_referencia_semirremolque": bool(front_depths)
+        and min(front_depths) >= reference_depth,
+        "reserva_giro_en_patio": yard.buffer(TOL).covers(shapes["giro"]),
+        "reserva_giro_en_mercancias": shapes["mercancias"]
+        .buffer(TOL)
+        .covers(shapes["giro"]),
+        "siluetas_en_mercancias": all(
+            shapes["mercancias"].buffer(TOL).covers(vehicle) for vehicle in vehicles
+        ),
+    }
+    if any(not value for value in hard.values()):
+        raise ValueError(f"{case['nombre']}: {hard}")
+    return {**hard, **soft}
+
+
+def _evaluar_caso(case, config, storage_area, programme, is_current, covered):
+    """Calcula geometrías, comprobaciones y métricas para una parcela finalista."""
+    extra_paths = {case["fuente"]}
+    if "aparcamiento_norma" in case:
+        extra_paths.add(case["aparcamiento_norma"]["fuente"])
+    plot = parcel(case)
+    declared, ceiling = case["superficie_documental_m2"], case["techo_maximo_m2"]
+    if not plot.is_valid or plot.area <= 0:
+        raise ValueError("Contorno inválido")
+    envelope = plot.buffer(-case["retranqueo_m"], join_style="mitre").intersection(
+        box(-1000, case["frente_retranqueo_m"], 1000, 1000)
+    )
+    shapes, future, primary, extras, yard = _construir_geometrias_caso(
+        case, config, plot, envelope
+    )
+    interior_shapes, interior = interior_layout(case, config, programme)
+    shapes.update(interior_shapes)
+    if (
+        interior_shapes
+        and shapes["almacen"]
+        .symmetric_difference(interior_shapes["interior:ALMACEN"])
+        .area
+        > TOL
+    ):
+        raise ValueError("La distribución interior cambia el almacén común")
+    programme_covered = list(covered)
+    if "SUP_02_reserva_total_m2" in interior:
+        previous = next(
+            r["superficie_estandar_m2"]
+            for r in programme["bloques_funcionales_A"]
+            if r["id"] == "SUP-02"
+        )
+        programme_covered[1] = round(
+            covered[1] - previous + interior["SUP_02_reserva_total_m2"], 2
+        )
+    building, expansion = shapes["nave"], shapes["ampliacion"]
+    yard_depth, horizontal_depth, _ = apron_depth(building, primary)
+    if yard_depth is None:
+        yard_depth, horizontal_depth = 0.0, False
+    front_depths = [
+        round(depth, 3)
+        for rect in (primary, *extras)
+        if (depth := apron_depth(building, rect)[0]) is not None
+    ]
+    vehicles = _construir_vehiculos_caso(case, config)
+    limit = min(declared * case["ocupacion"], ceiling)
+    checks = _evaluar_comprobaciones_caso(
+        case,
+        config,
+        plot,
+        envelope,
+        shapes,
+        interior_shapes,
+        yard,
+        future,
+        vehicles,
+        front_depths,
+        limit,
+        programme_covered,
+    )
+    if not math.isclose(shapes["almacen"].area, storage_area, abs_tol=TOL):
+        raise ValueError("Área de almacén distinta")
+    shapes["funciones"] = building.difference(shapes["almacen"])
+    residual = plot.difference(
+        unary_union([building, shapes["mercancias"], shapes["personal"]])
+    )
+    silhouette_outside = round(
+        sum(vehicle.difference(shapes["mercancias"]).area for vehicle in vehicles), 3
+    )
+    row = {
+        "espacio_id": case["espacio_id"],
+        "configuracion_id": case.get("configuracion_id", case["espacio_id"]),
+        "nombre": case["nombre"],
+        "tipo": case["tipo"],
+        "superficie_documental_m2": declared,
+        "superficie_geometrica_m2": plot.area,
+        "nave_m2": building.area,
+        "programa_vigente_distribuido": is_current,
+        "base_comprobaciones_geometricas": "programa_vigente"
+        if is_current
+        else (
+            "programa_antecedente_distribuido; "
+            "stocks y operación vigentes pendientes de redistribuir"
+        ),
+        "ampliacion_remanente_programa_vigente_m2": expansion.area
+        if is_current
+        else None,
+        "almacen_m2": storage_area,
+        "reserva_cubierta_adicional_m2": shapes["funciones"].area,
+        "escenario_cubierto_inicial_m2": programme_covered,
+        "incertidumbre_inicial_compacto_a_holgado_m2": programme_covered[1]
+        - programme_covered[0],
+        "holgura_dibujo_sobre_escenario_holgado_m2": building.area
+        - programme_covered[1],
+        "distribucion_interior": interior,
+        "mercancias_union_m2": shapes["mercancias"].area,
+        "patio_rectangular_m2": yard.area,
+        "fondo_libre_patio_m": round(yard_depth, 3),
+        "fondos_frentes_almacen_m": front_depths,
+        "fondo_patio_horizontal": horizontal_depth,
+        "frente_patio_nave_m": round(
+            building.boundary.intersection(yard.boundary).length, 3
+        ),
+        "area_siluetas_fuera_de_mercancias_m2": silhouette_outside,
+        "area_giro_fuera_de_patio_m2": round(shapes["giro"].difference(yard).area, 3),
+        "muelles": case.get("muelles", []),
+        "patio_primario_bounds_m": [round(v, 3) for v in primary.bounds],
+        "personal_union_m2": shapes["personal"].area,
+        "contraste_aparcamiento": contraste_aparcamiento(
+            case, config, building.area, building.area + expansion.area
+        ),
+        "libre_sin_asignar_actual_m2": residual.area,
+        "ampliacion_ilustrada_m2": expansion.area,
+        "ampliacion_sobre_parcela_documental_pct": 100 * expansion.area / declared,
+        "ampliacion_sobre_nave_inicial_pct": 100 * expansion.area / building.area,
+        "nave_futura_ilustrada_m2": building.area + expansion.area,
+        "piezas_crecimiento_m2": [p.area for p in future],
+        "ensayos_crecimiento": [
+            {
+                "umbral_superficial_m2": a,
+                "piezas_ilustradas_alcanzan_umbral": expansion.area + TOL >= a,
+            }
+            for a in config["umbrales_crecimiento_de_estudio_m2"]
+        ],
+        "linderos_compartidos": [],
+        "retranqueos_condicion": case["retranqueo_condicion"],
+        "nota": case["nota"],
+        "acceso_referencia_m": case["acceso_trazado_m"][0],
+        "acceso_personal_referencia_m": case["personal_trazado_m"][0],
+        "comprobaciones_geometricas": checks,
+        "admisibilidad": "inconclusa; esquema exploratorio",
+        "barrido_y_operacion_simultanea_validados": False,
+        "geometrias_locales_m": {k: mapping(g) for k, g in shapes.items()},
+    }
+    return row, (shapes, vehicles), extra_paths
+
+
 def calculate(config):
     """Separa incertidumbre inicial y crecimiento sin convertirlos en admisión."""
     shortlist = read_json(config["preseleccion"])["finalistas"]
@@ -261,275 +565,19 @@ def calculate(config):
     }
     results, geometries = [], []
     for case in config["casos"]:
-        if "aparcamiento_norma" in case:
-            paths.add(case["aparcamiento_norma"]["fuente"])
-        shared = []
-        plot = parcel(case)
-        declared, ceiling = (
-            case["superficie_documental_m2"],
-            case["techo_maximo_m2"],
+        row, geom_pair, extra_paths = _evaluar_caso(
+            case, config, storage_area, programme, is_current, covered
         )
-        paths.add(case["fuente"])
-        if not plot.is_valid or plot.area <= 0:
-            raise ValueError("Contorno inválido")
-        envelope = plot.buffer(-case["retranqueo_m"], join_style="mitre")
-        envelope = envelope.intersection(
-            box(-1000, case["frente_retranqueo_m"], 1000, 1000)
-        )
-        x, y = case["almacen_origen_m"]
-        width, depth = case.get(
-            "almacen_dimensiones_m", config["almacen_dimensiones_m"]
-        )
-        road = (
-            LineString(case["acceso_trazado_m"])
-            .buffer(case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre")
-            .intersection(plot)
-        )
-        staff = (
-            LineString(case["personal_trazado_m"])
-            .buffer(
-                case.get("personal_ancho_m", 6) / 2,
-                cap_style="flat",
-                join_style="mitre",
-            )
-            .intersection(plot)
-        )
-        future = [box(*b) for b in case["ampliaciones_cajas_m"]]
-        primary = box(*case["patio_caja_m"])
-        extras = [box(*coords) for coords in case.get("patios_adicionales_m", [])]
-        yard = unary_union([primary, *extras])
-        shapes = {
-            "parcela": plot,
-            "envolvente": envelope,
-            "nave": Polygon(case["nave_poligono_m"])
-            if "nave_poligono_m" in case
-            else box(*case["nave_caja_m"]),
-            "almacen": box(x, y, x + width, y + depth),
-            "patio": yard,
-            "patio_primario": primary,
-            "mercancias": unary_union(
-                [
-                    yard,
-                    road,
-                    *[box(*b) for b in case.get("reservas_mercancias_cajas_m", [])],
-                    *[
-                        LineString(points).buffer(
-                            case["acceso_ancho_m"] / 2,
-                            cap_style="flat",
-                            join_style="mitre",
-                        )
-                        for points in case.get("conexiones_mercancias_trazados_m", [])
-                    ],
-                ]
-            ),
-            "personal": unary_union([box(*case["personal_caja_m"]), staff]),
-            "aparcamiento": box(*case["personal_caja_m"]),
-            "giro": Point(case["giro_centro_m"]).buffer(
-                config["radio_reserva_giro_m"], quad_segs=64
-            ),
-            "ampliacion": unary_union(future),
-        }
-        interior_shapes, interior = interior_layout(case, config, programme)
-        shapes.update(interior_shapes)
-        if (
-            interior_shapes
-            and shapes["almacen"]
-            .symmetric_difference(interior_shapes["interior:ALMACEN"])
-            .area
-            > TOL
-        ):
-            raise ValueError("La distribución interior cambia el almacén común")
-        programme_covered = list(covered)
-        if "SUP_02_reserva_total_m2" in interior:
-            previous = next(
-                r["superficie_estandar_m2"]
-                for r in programme["bloques_funcionales_A"]
-                if r["id"] == "SUP-02"
-            )
-            programme_covered[1] = round(
-                covered[1] - previous + interior["SUP_02_reserva_total_m2"], 2
-            )
-        building, expansion = shapes["nave"], shapes["ampliacion"]
-        yard_depth, horizontal_depth, _primary_frontage = apron_depth(building, primary)
-        if yard_depth is None:
-            yard_depth, horizontal_depth = 0.0, False
-        front_depths = []
-        for rect in (primary, *extras):
-            depth, _vertical, _front = apron_depth(building, rect)
-            if depth is not None:
-                front_depths.append(round(depth, 3))
-        vx, vy = case["vehiculos_origen_m"]
-        along_y = case.get("vehiculos_sentido") == "y"
-        vehicles = []
-        for index, length in enumerate(config["vehiculos_longitud_m"]):
-            if along_y:
-                vehicles.append(
-                    box(
-                        vx + index * 5,
-                        vy,
-                        vx + index * 5 + config["vehiculos_ancho_m"],
-                        vy + length,
-                    )
-                )
-            else:
-                vehicles.append(
-                    box(
-                        vx,
-                        vy + index * 5,
-                        vx + length,
-                        vy + index * 5 + config["vehiculos_ancho_m"],
-                    )
-                )
-        limit = min(declared * case["ocupacion"], ceiling)
-        blocked = [
-            geometry
-            for key, geometry in interior_shapes.items()
-            if key.removeprefix("interior:") not in {"ALMACEN"}
-            and not key.removeprefix("interior:").startswith("CIRC")
-        ]
-        reference_depth = config["referencia_maniobra_semirremolque"]["fondo_m"]
-        hard = {
-            "patio_rectangular_dentro_parcela": plot.buffer(TOL).covers(yard),
-            "patio_junto_a_nave": building.boundary.intersection(yard.boundary).length
-            > 1,
-            "patio_en_perimetro_de_almacen": warehouse_frontage(
-                building, yard, shapes["almacen"], blocked
-            ),
-            "nave_en_envolvente_supuesta": envelope.buffer(TOL).covers(building),
-            "almacen_en_nave": building.buffer(TOL).covers(shapes["almacen"]),
-            "escenario_holgado_inicial_cubierto": building.area + TOL
-            >= programme_covered[1],
-            "exteriores_dentro_parcela": all(
-                plot.buffer(TOL).covers(shapes[k]) for k in ("mercancias", "personal")
-            ),
-            "sin_solapes_nave_exteriores": all(
-                building.intersection(shapes[k]).area < TOL
-                for k in ("mercancias", "personal")
-            ),
-            "personal_separado_de_mercancias": shapes["personal"]
-            .intersection(shapes["mercancias"])
-            .area
-            < TOL,
-            "mercancias_conectadas": shapes["mercancias"].geom_type == "Polygon",
-            "ocupacion_y_techo_actuales": building.area <= limit,
-            "mercancias_junto_a_nave": building.boundary.intersection(
-                shapes["mercancias"].boundary
-            ).length
-            > 1,
-            "ampliacion_identificada": (
-                envelope.buffer(TOL).covers(expansion)
-                and building.intersection(expansion).area < TOL
-                and all(
-                    expansion.intersection(shapes[k]).area < TOL
-                    for k in ("mercancias", "personal")
-                )
-                and unary_union([building, expansion]).geom_type == "Polygon"
-                and math.isclose(
-                    sum(p.area for p in future), expansion.area, abs_tol=TOL
-                )
-                and building.area + expansion.area <= limit
-            ),
-        }
-        soft = {
-            "fondo_patio_referencia_semirremolque": bool(front_depths)
-            and min(front_depths) >= reference_depth,
-            "reserva_giro_en_patio": yard.buffer(TOL).covers(shapes["giro"]),
-            "reserva_giro_en_mercancias": shapes["mercancias"]
-            .buffer(TOL)
-            .covers(shapes["giro"]),
-            "siluetas_en_mercancias": all(
-                shapes["mercancias"].buffer(TOL).covers(vehicle) for vehicle in vehicles
-            ),
-        }
-        failures = [key for key, value in hard.items() if not value]
-        if failures:
-            raise ValueError(f"{case['nombre']}: {hard}")
-        checks = {**hard, **soft}
-        silhouette_outside = round(
-            sum(vehicle.difference(shapes["mercancias"]).area for vehicle in vehicles),
-            3,
-        )
-        if not math.isclose(shapes["almacen"].area, storage_area, abs_tol=TOL):
-            raise ValueError("Área de almacén distinta")
-        shapes["funciones"] = building.difference(shapes["almacen"])
-        residual = plot.difference(
-            unary_union([building, shapes["mercancias"], shapes["personal"]])
-        )
-        results.append(
-            {
-                "espacio_id": case["espacio_id"],
-                "configuracion_id": case.get("configuracion_id", case["espacio_id"]),
-                "nombre": case["nombre"],
-                "tipo": case["tipo"],
-                "superficie_documental_m2": declared,
-                "superficie_geometrica_m2": plot.area,
-                "nave_m2": building.area,
-                "programa_vigente_distribuido": is_current,
-                "base_comprobaciones_geometricas": "programa_vigente"
-                if is_current
-                else "programa_antecedente_distribuido; stocks y operación vigentes pendientes de redistribuir",
-                "ampliacion_remanente_programa_vigente_m2": expansion.area
-                if is_current
-                else None,
-                "almacen_m2": storage_area,
-                "reserva_cubierta_adicional_m2": shapes["funciones"].area,
-                "escenario_cubierto_inicial_m2": programme_covered,
-                "incertidumbre_inicial_compacto_a_holgado_m2": programme_covered[1]
-                - programme_covered[0],
-                "holgura_dibujo_sobre_escenario_holgado_m2": building.area
-                - programme_covered[1],
-                "distribucion_interior": interior,
-                "mercancias_union_m2": shapes["mercancias"].area,
-                "patio_rectangular_m2": yard.area,
-                "fondo_libre_patio_m": round(yard_depth, 3),
-                "fondos_frentes_almacen_m": front_depths,
-                "fondo_patio_horizontal": horizontal_depth,
-                "frente_patio_nave_m": round(
-                    building.boundary.intersection(yard.boundary).length, 3
-                ),
-                "area_siluetas_fuera_de_mercancias_m2": silhouette_outside,
-                "area_giro_fuera_de_patio_m2": round(
-                    shapes["giro"].difference(yard).area, 3
-                ),
-                "muelles": case.get("muelles", []),
-                "patio_primario_bounds_m": [round(v, 3) for v in primary.bounds],
-                "personal_union_m2": shapes["personal"].area,
-                "contraste_aparcamiento": contraste_aparcamiento(
-                    case, config, building.area, building.area + expansion.area
-                ),
-                "libre_sin_asignar_actual_m2": residual.area,
-                "ampliacion_ilustrada_m2": expansion.area,
-                "ampliacion_sobre_parcela_documental_pct": 100
-                * expansion.area
-                / declared,
-                "ampliacion_sobre_nave_inicial_pct": 100
-                * expansion.area
-                / building.area,
-                "nave_futura_ilustrada_m2": building.area + expansion.area,
-                "piezas_crecimiento_m2": [p.area for p in future],
-                "ensayos_crecimiento": [
-                    {
-                        "umbral_superficial_m2": a,
-                        "piezas_ilustradas_alcanzan_umbral": expansion.area + TOL >= a,
-                    }
-                    for a in config["umbrales_crecimiento_de_estudio_m2"]
-                ],
-                "linderos_compartidos": shared,
-                "retranqueos_condicion": case["retranqueo_condicion"],
-                "nota": case["nota"],
-                "acceso_referencia_m": case["acceso_trazado_m"][0],
-                "acceso_personal_referencia_m": case["personal_trazado_m"][0],
-                "comprobaciones_geometricas": checks,
-                "admisibilidad": "inconclusa; esquema exploratorio",
-                "barrido_y_operacion_simultanea_validados": False,
-                "geometrias_locales_m": {k: mapping(g) for k, g in shapes.items()},
-            }
-        )
-        geometries.append((shapes, vehicles))
+        paths.update(extra_paths)
+        results.append(row)
+        geometries.append(geom_pair)
     return {
         "alcance": config["alcance"],
         "programa_vigente_distribuido": is_current,
-        "estado": "esquemas_del_programa_antecedente; no acreditan encaje ni ampliacion del programa vigente"
+        "estado": (
+            "esquemas_del_programa_antecedente; "
+            "no acreditan encaje ni ampliacion del programa vigente"
+        )
         if not is_current
         else "esquemas_conceptuales_del_programa_vigente",
         "escenario_produccion": config["escenario_produccion"],
@@ -573,9 +621,20 @@ COLORS = {
 }
 
 
-def panel(ax, row, shapes, vehicles, compact=False):
-    """Representa las zonas, los accesos propuestos y el fondo libre del patio."""
-    label_size = 11 if compact else 9
+_INTERIOR_LABELS = {
+    "PROD-CUL": "Culata",
+    "PROD-CIG": "Cigüeñal",
+    "SUP-01-07": "Recepción",
+    "SUP-03": "Metrología",
+    "SUP-04": "Mantenim.",
+    "SUP-05-06": "Fluidos",
+    "SUP-08": "Personal",
+    "SUP-02-WIP": "WIP",
+}
+
+
+def _dibujar_capas_base(ax, shapes, vehicles):
+    """Dibuja parcela, envolvente, zonas funcionales, giro y vehículos."""
     draw_geometry(
         ax, shapes["parcela"], facecolor="#f5f4ed", edgecolor="black", linewidth=1.1
     )
@@ -603,17 +662,11 @@ def panel(ax, row, shapes, vehicles, compact=False):
         draw_geometry(
             ax, vehicle, facecolor="white", edgecolor="#263d4a", linewidth=0.7
         )
+
+
+def _dibujar_distribucion_interior(ax, row, shapes, compact):
+    """Dibuja y rotula los bloques funcionales de la distribución interior."""
     interior = row.get("distribucion_interior", {})
-    interior_labels = {
-        "PROD-CUL": "Culata",
-        "PROD-CIG": "Cigüeñal",
-        "SUP-01-07": "Recepción",
-        "SUP-03": "Metrología",
-        "SUP-04": "Mantenim.",
-        "SUP-05-06": "Fluidos",
-        "SUP-08": "Personal",
-        "SUP-02-WIP": "WIP",
-    }
     for rectangle in interior.get("rectangulos", []):
         key = rectangle["id"]
         if key == "ALMACEN":
@@ -626,35 +679,35 @@ def panel(ax, row, shapes, vehicles, compact=False):
             edgecolor="#8e795d",
             linewidth=0.45,
         )
-        if key in interior_labels:
-            p = geometry.representative_point()
-            ax.text(
-                p.x,
-                p.y,
-                interior_labels[key],
-                ha="center",
-                va="center",
-                fontsize=6.5 if compact else 6,
-                rotation=90
-                if key in {"SUP-03", "SUP-04"}
-                and geometry.bounds[2] - geometry.bounds[0]
-                < geometry.bounds[3] - geometry.bounds[1]
-                else 0,
-                bbox={
-                    "facecolor": "white",
-                    "alpha": 0.6,
-                    "edgecolor": "none",
-                    "pad": 0.5,
-                },
-            )
-    for k, label in [
+        if key not in _INTERIOR_LABELS:
+            continue
+        p = geometry.representative_point()
+        vertical = (
+            key in {"SUP-03", "SUP-04"}
+            and geometry.bounds[2] - geometry.bounds[0]
+            < geometry.bounds[3] - geometry.bounds[1]
+        )
+        ax.text(
+            p.x,
+            p.y,
+            _INTERIOR_LABELS[key],
+            ha="center",
+            va="center",
+            fontsize=6.5 if compact else 6,
+            rotation=90 if vertical else 0,
+            bbox={"facecolor": "white", "alpha": 0.6, "edgecolor": "none", "pad": 0.5},
+        )
+
+
+def _etiquetar_zonas_principales(ax, row, shapes, label_size):
+    """Añade rótulos de zonas, ampliaciones, muelles, accesos y cota de patio."""
+    interior = row.get("distribucion_interior", {})
+    for k, label in (
         ("almacen", "Almacén"),
         ("funciones", "Reserva para producción\ny servicios de planta"),
         ("aparcamiento", "Aparcamiento\nde personal"),
-    ]:
-        if shapes[k].is_empty:
-            continue
-        if k == "funciones" and interior.get("rectangulos"):
+    ):
+        if shapes[k].is_empty or (k == "funciones" and interior.get("rectangulos")):
             continue
         p = shapes[k].representative_point()
         if k == "funciones":
@@ -704,8 +757,7 @@ def panel(ax, row, shapes, vehicles, compact=False):
                 },
                 arrowprops={"arrowstyle": "-", "color": "#555555", "lw": 0.7},
             )
-    yard = shapes["patio"]
-    label_point = yard.representative_point()
+    label_point = shapes["patio"].representative_point()
     ax.annotate(
         "Patio del\nalmacén",
         xy=(label_point.x, label_point.y),
@@ -727,10 +779,10 @@ def panel(ax, row, shapes, vehicles, compact=False):
             color="#8c3a2f",
             bbox={"facecolor": "white", "alpha": 0.75, "edgecolor": "none", "pad": 0.4},
         )
-    for key, label, color in [
+    for key, label, color in (
         ("acceso_referencia_m", "Acceso de vehículos pesados", "#21536a"),
         ("acceso_personal_referencia_m", "Acceso de personal", "#654879"),
-    ]:
+    ):
         gate = row[key]
         ax.annotate(
             label,
@@ -764,6 +816,10 @@ def panel(ax, row, shapes, vehicles, compact=False):
         rotation=0 if row["fondo_patio_horizontal"] else 90,
         bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.9, "pad": 1},
     )
+
+
+def _ajustar_campo_y_escala(ax, shapes, compact, label_size):
+    """Fija los límites del plano a escala común y dibuja la barra métrica."""
     # Campo en metros fijado por tamaño físico de hoja y escala, igual en todo el lote.
     x0, y0, x1, y1 = shapes["parcela"].bounds
     if compact:
@@ -781,7 +837,7 @@ def panel(ax, row, shapes, vehicles, compact=False):
         aspect="equal",
     )
     ax.set_axis_off()
-    # Barra métrica en las mismas coordenadas del dibujo; sobrevive al escalado en LaTeX.
+    # Barra métrica en las mismas coordenadas del dibujo; sobrevive al escalado LaTeX.
     sx, sy = (
         (x0, y1 + 14) if compact else (cx - field_x / 2 + 12, cy + field_y / 2 - 10)
     )
@@ -790,6 +846,15 @@ def panel(ax, row, shapes, vehicles, compact=False):
         ax.plot([sx + offset] * 2, [sy - 2, sy + 2], color="black", lw=1)
         ax.text(sx + offset, sy - 4, f"{offset}", ha="center", fontsize=label_size)
     ax.text(sx + 57, sy, "m", va="center", fontsize=label_size)
+
+
+def panel(ax, row, shapes, vehicles, compact=False):
+    """Representa las zonas, los accesos propuestos y el fondo libre del patio."""
+    label_size = 11 if compact else 9
+    _dibujar_capas_base(ax, shapes, vehicles)
+    _dibujar_distribucion_interior(ax, row, shapes, compact)
+    _etiquetar_zonas_principales(ax, row, shapes, label_size)
+    _ajustar_campo_y_escala(ax, shapes, compact, label_size)
 
 
 def figure(row, shapes, vehicles, compact=False):
@@ -883,23 +948,9 @@ def main():
     """Actualiza el resultado común y su figura."""
     result, geometries = calculate(read_json(CONFIG))
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(
-        OUTPUT / "encajes-finalistas.json",
-        result,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    save_json(OUTPUT / "encajes-finalistas.json", result, suffix="\n")
     summary = published_summary(result)
-    _datos_sqlite.save(
-        OUTPUT / "encajes-finalistas-resumen.json",
-        summary,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
+    save_json(OUTPUT / "encajes-finalistas-resumen.json", summary, suffix="\n")
     plot(result, geometries)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 

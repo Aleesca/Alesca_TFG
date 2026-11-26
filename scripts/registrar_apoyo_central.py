@@ -1,13 +1,12 @@
 """Registra la captura de evaluar_apoyo_central_fusion en el almacén."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
 import almacen_datos as datos
+from _comun import ROOT, save_json, sha256_path
 
-ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "data/definicion-piezas/resultados/apoyo-central-ciguenal-fusion.json"
 
 
@@ -20,10 +19,7 @@ def main():
     for key in ("source", "stock_data"):
         if datos.digest(ROOT / result[key]) != result[f"{key}_sha256"]:
             raise ValueError(f"Ha cambiado la entrada {key}")
-    if (
-        hashlib.sha256((ROOT / result["step"]).read_bytes()).hexdigest()
-        != result["step_sha256"]
-    ):
+    if sha256_path(ROOT / result["step"]) != result["step_sha256"]:
         raise ValueError("Ha cambiado el STEP de la preforma")
     if (
         result["document_id"] != "urn:adsk.wipprod:dm.lineage:gbxOKw3WQQ6zH6kUEYDjsg"
@@ -38,8 +34,8 @@ def main():
         raise ValueError("La captura no supera el control geométrico")
     script = ROOT / "scripts/evaluar_apoyo_central_fusion.py"
     result["script"] = script.relative_to(ROOT).as_posix()
-    result["script_sha256"] = hashlib.sha256(script.read_bytes()).hexdigest()
-    datos.save(DEST, result, ensure_ascii=False, indent=2)
+    result["script_sha256"] = sha256_path(script)
+    save_json(DEST, result)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 

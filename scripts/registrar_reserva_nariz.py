@@ -1,19 +1,13 @@
 """Registra en el almacén la captura de medir_reserva_nariz_fusion."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
 import almacen_datos as datos
+from _comun import ROOT, save_json, sha256_path
 
-ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "data/definicion-piezas/resultados/reserva-nariz-ciguenal-fusion.json"
-
-
-def sha(path):
-    """Calcula el SHA-256 de un archivo físico."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main():
@@ -25,7 +19,8 @@ def main():
     if datos.digest(ROOT / result["source"]) != result["source_sha256"]:
         raise ValueError("Ha cambiado la medición de referencia")
     if any(
-        sha(ROOT / name) != digest for name, digest in result["file_sha256"].items()
+        sha256_path(ROOT / name) != digest
+        for name, digest in result["file_sha256"].items()
     ):
         raise ValueError("Han cambiado los STEP medidos")
     if (
@@ -42,8 +37,8 @@ def main():
         raise ValueError("La captura no supera el control de identidad y muestras")
     script = ROOT / "scripts/medir_reserva_nariz_fusion.py"
     result["script"] = script.relative_to(ROOT).as_posix()
-    result["script_sha256"] = sha(script)
-    datos.save(DEST, result, ensure_ascii=False, indent=2)
+    result["script_sha256"] = sha256_path(script)
+    save_json(DEST, result)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
 
 
