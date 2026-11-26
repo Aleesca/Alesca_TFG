@@ -1028,17 +1028,7 @@ def _svg_con_cruces_exactos(
     for cr in crossings_list:
         cx = round(cr["ubicacion_m"][0] * scale, 1)
         cy = round((layout["ancho_m"] - cr["ubicacion_m"][1]) * scale, 1)
-        ctitle = escape(f"{cr['id']} | {' vs '.join(cr['flujos'])} | {cr['tratamiento']}")
-        near_right = cx > vw - 45.0
-        tx = round(cx - 10.0, 1) if near_right else cx
-        ty = round(cy + 3.0, 1) if near_right else round(cy + 14.0, 1)
-        anchor = "end" if near_right else "middle"
-        marcadores.append(
-            f'<g class="map-item" data-layer="cruces" data-id="{escape(cr["id"])}">'
-            f'<circle cx="{cx}" cy="{cy}" r="6.5" fill="#b42318" stroke="#fff" stroke-width="1.5"><title>{ctitle}</title></circle>'
-            f'<text x="{tx}" y="{ty}" text-anchor="{anchor}" font-size="7" font-weight="700" '
-            f'font-family="system-ui,sans-serif" fill="#7a1610">{escape(cr["id"])}</text></g>'
-        )
+        marcadores.append(iu._marcador_cruce(cr, cx, cy, 6.5))
     return base_svg.replace("</svg>", f"{''.join(marcadores)}</svg>", 1)
 
 
@@ -1091,6 +1081,7 @@ def render(resultado: dict) -> str:
         "section{margin:2rem 0}</style>"
         "<main><h1>Encaje comercial compactado · I-50 vs U-50 (5N/5N · 3,60 m)</h1>"
         f"<p>{escape(resultado['alcance'])}</p>"
+        "<p>Los puntos rojos señalan cruces. Pasa el cursor sobre una zona o un cruce para ver su nombre.</p>"
         f"{''.join(secciones)}</main></html>\n"
     )
 

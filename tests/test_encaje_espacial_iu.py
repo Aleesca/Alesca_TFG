@@ -420,7 +420,7 @@ def test_registro_normativo_salidas_y_html_presentes():
     html = DEFAULT_OUT_HTML.read_text(encoding="utf-8")
     assert "Alternativa I" in html and "Alternativa U" in html
     assert "IF-MONTAJE" not in html
-    assert html.count(">Muelles IN (504 m²)</text>") == 4
+    assert html.count("<title>Muelles de recepción · ") == 4
     assert "SUP-08" in html and "2.400,00" in html
     assert "124 + 1" in html and ("5.901,00" in html or "5,901.00" in html)
     assert "None m" not in html
@@ -428,6 +428,7 @@ def test_registro_normativo_salidas_y_html_presentes():
     assert "cota superior" in html.lower()
     assert "ZkQfKeqALyE" in html
     assert "ISO 16232:2018" in html
-    assert "CR-I-07" in html and "CR-U-07" in html
+    assert "<title>Paso norte de cigüeñales</title>" in html
+    assert "<title>Paso este de cigüeñales</title>" in html
     assert "I-50" in html and "U-50" in html
     assert html.count("<svg") >= 4

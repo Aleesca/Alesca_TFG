@@ -15,6 +15,7 @@ from pathlib import Path
 import almacen_datos as ad
 import contrastar_flujo_culata as cfc
 from calcular_almacenamiento_preliminar import disponer
+from etiquetas_planos_planta import NOMBRES_CRUCES, ajustar_rotulo, nombre_zona
 from simulacion_determinista import simulacion_determinista as det
 
 
@@ -2516,6 +2517,17 @@ def catalog_crossings() -> dict:
     }
 
 
+def _marcador_cruce(cruce: dict, cx: float, cy: float, radio: float) -> str:
+    identificador = cruce["id"]
+    nombre = escape(NOMBRES_CRUCES[identificador])
+    detalle = escape(f"{' / '.join(cruce['flujos'])} · {cruce['tratamiento']}")
+    return (
+        f'<g class="map-item" data-layer="cruces" data-id="{escape(identificador)}">'
+        f'<circle cx="{cx}" cy="{cy}" r="{radio}" fill="#b42318" stroke="#fff" stroke-width="1.5">'
+        f'<title>{nombre}</title><desc>{detalle}</desc></circle></g>'
+    )
+
+
 def _svg_for_layout(layout: dict, crossings_list: list[dict] | None = None, scale: float = 4.0) -> str:
     """Construye el SVG interactivo a escala exacta para un layout (I o U) con marcadores de cruce."""
     L, W = layout["largo_m"], layout["ancho_m"]
@@ -2562,43 +2574,32 @@ def _svg_for_layout(layout: dict, crossings_list: list[dict] | None = None, scal
         dash = ' stroke-dasharray="5,3"' if el["categoria"] in {"cond", "quarantine", "wip"} else ""
         stroke_w = "1" if el["categoria"] == "aisle" else "1.6"
         opac = "0.75" if el["categoria"] == "aisle" else "0.95"
-        title = escape(f"{el['id']} | {el['etiqueta']} | {el['ancho_m']}×{el['alto_m']} m = {el['superficie_m2']} m²")
+        nombre = nombre_zona(el["id"])
+        title = escape(f"{nombre} · {el['ancho_m']} × {el['alto_m']} m · {el['superficie_m2']} m²")
         rects.append(
             f'<g class="map-item" data-layer="{layer}" data-id="{escape(el["id"])}">'
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" '
             f'stroke-width="{stroke_w}" fill-opacity="{opac}"{dash}><title>{title}</title></rect>'
         )
-        if el["categoria"] != "aisle" and w >= 24 and h >= 14:
-            tx = round(x + w / 2.0, 1)
-            cy = round(y + h / 2.0, 1)
-            if w < 62 and h >= 90 and w >= 28:
-                font_sz = 9 if w >= 36 and h >= 120 else 6.8
-                lbl = escape(el["etiqueta"])
-                rects.append(
-                    f'<text x="{tx}" y="{cy}" text-anchor="middle" dominant-baseline="central" '
-                    f'transform="rotate(-90 {tx} {cy})" font-size="{font_sz}" '
-                    f'font-family="system-ui,sans-serif" fill="#1a222b">{lbl}</text>'
-                )
-            else:
-                ty = round(cy + 3.0, 1)
-                font_sz = 9 if w >= 70 and h >= 28 else 6.8
-                lbl = escape(el["id"] if w < 62 else el["etiqueta"])
-                rects.append(
-                    f'<text x="{tx}" y="{ty}" text-anchor="middle" font-size="{font_sz}" '
-                    f'font-family="system-ui,sans-serif" fill="#1a222b">{lbl}</text>'
-                )
+        lineas, giro, fuente = ajustar_rotulo(el["id"], nombre, w, h)
+        if lineas:
+            tx = round(x + w / 2, 1)
+            cy = round(y + h / 2, 1)
+            transform = f' transform="rotate({giro} {tx} {cy})"' if giro else ""
+            rects.append(
+                f'<text x="{tx}" y="{cy}" text-anchor="middle" dominant-baseline="central" '
+                f'font-size="{fuente}" font-family="monospace" fill="#1a222b" pointer-events="none"{transform}>'
+            )
+            for i, linea in enumerate(lineas):
+                ty = cy + (fuente + 1) * (i - (len(lineas) - 1) / 2)
+                rects.append(f'<tspan x="{tx}" y="{ty:.1f}">{escape(linea)}</tspan>')
+            rects.append("</text>")
         rects.append("</g>")
 
     for cr in crossings_list or []:
         cx = round(min(max(cr["ubicacion_m"][0] * scale, 14.0), vw - 14.0), 1)
         cy = round(min(max((W - cr["ubicacion_m"][1]) * scale, 14.0), vh - 14.0), 1)
-        ctitle = escape(f"{cr['id']} | {' vs '.join(cr['flujos'])} | {cr['tratamiento']}")
-        rects.append(
-            f'<g class="map-item" data-layer="cruces" data-id="{escape(cr["id"])}">'
-            f'<circle cx="{cx}" cy="{cy}" r="8" fill="#b42318" stroke="#fff" stroke-width="1.5"><title>{ctitle}</title></circle>'
-            f'<text x="{cx}" y="{round(cy + 14.0, 1)}" text-anchor="middle" font-size="7" font-weight="700" '
-            f'font-family="system-ui,sans-serif" fill="#7a1610">{escape(cr["id"])}</text></g>'
-        )
+        rects.append(_marcador_cruce(cr, cx, cy, 8))
 
     return (
         f'<svg viewBox="0 0 {vw} {vh}" role="img" '
@@ -2666,7 +2667,7 @@ def render_esquema_html(result: dict) -> str:
         for cr in cr_list:
             rows_cruces.append(
                 "<tr>"
-                f"<td>{escape(cr['id'])} ({lay_tag})</td>"
+                f"<td>{escape(NOMBRES_CRUCES[cr['id']])} ({lay_tag})</td>"
                 f"<td>({cr['ubicacion_m'][0]:.2f}, {cr['ubicacion_m'][1]:.2f}) m</td>"
                 f"<td>{escape(' vs '.join(cr['flujos']))}</td>"
                 f"<td>{escape(cr['tratamiento'])}</td>"
@@ -2788,25 +2789,27 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 </div>
 <div class="controls" aria-label="Filtros de capa">
   <button class="btn layer-btn" data-layer="all" aria-pressed="true">Todas las capas</button>
-  <button class="btn layer-btn" data-layer="aluminio" aria-pressed="false">Aluminio (CUL + TAP)</button>
-  <button class="btn layer-btn" data-layer="acero" aria-pressed="false">Acero (CIG)</button>
-  <button class="btn layer-btn" data-layer="condicional" aria-pressed="false">OP-95 Condicional</button>
-  <button class="btn layer-btn" data-layer="wip_cuarentena" aria-pressed="false">WIP y Cuarentenas</button>
-  <button class="btn layer-btn" data-layer="residuos" aria-pressed="false">Residuos (SUP-05-06)</button>
-  <button class="btn layer-btn" data-layer="peatones" aria-pressed="false">Peatones y SUP-08</button>
+  <button class="btn layer-btn" data-layer="aluminio" aria-pressed="false">Culatas y tapas</button>
+  <button class="btn layer-btn" data-layer="acero" aria-pressed="false">Cigüeñales</button>
+  <button class="btn layer-btn" data-layer="condicional" aria-pressed="false">Reserva de superacabado</button>
+  <button class="btn layer-btn" data-layer="wip_cuarentena" aria-pressed="false">Acopios y cuarentenas</button>
+  <button class="btn layer-btn" data-layer="residuos" aria-pressed="false">Residuos y salas técnicas</button>
+  <button class="btn layer-btn" data-layer="peatones" aria-pressed="false">Peatones y servicios al personal</button>
   <button class="btn layer-btn" data-layer="cruces" aria-pressed="false">Cruces inevitables</button>
 </div>
 
 <div class="legend">
-  <span><i class="sw" style="background:#d8eef6;border-color:#2b6f8a"></i>Aluminio (CUL/TAP)</span>
-  <span><i class="sw" style="background:#fbe4d5;border-color:#a84c20"></i>Acero (CIG)</span>
-  <span><i class="sw" style="background:#fef2c0;border-color:#9c7000"></i>OP-95 Condicional</span>
+  <span><i class="sw" style="background:#d8eef6;border-color:#2b6f8a"></i>Culatas y tapas</span>
+  <span><i class="sw" style="background:#fbe4d5;border-color:#a84c20"></i>Cigüeñales</span>
+  <span><i class="sw" style="background:#fef2c0;border-color:#9c7000"></i>Reserva de superacabado</span>
   <span><i class="sw" style="background:#e5eaee;border-color:#4d6070"></i>Almacenes 3N/2N</span>
-  <span><i class="sw" style="background:#eaeaf8;border-color:#505694"></i>Apoyos / SUP-03..04</span>
-  <span><i class="sw" style="background:#f8e0e0;border-color:#a12f2f"></i>SUP-05-06 Residuos</span>
+  <span><i class="sw" style="background:#eaeaf8;border-color:#505694"></i>Apoyos</span>
+  <span><i class="sw" style="background:#f8e0e0;border-color:#a12f2f"></i>Residuos y salas técnicas</span>
   <span><i class="sw" style="background:#d4f0c8;border-color:#4f8d38"></i>Peatones (1,5 m)</span>
-  <span><i class="sw" style="background:#b42318;border-color:#fff;border-radius:50%"></i>Cruces (CR-I/U)</span>
+  <span><i class="sw" style="background:#b42318;border-color:#fff;border-radius:50%"></i>Cruces</span>
 </div>
+
+<p class="sub">Los puntos rojos señalan cruces. Pasa el cursor sobre una zona o un cruce para ver su nombre.</p>
 
 <section class="grid-plans both" id="plans">
   <article class="card" id="card-I"><h3>Alternativa I · {I_lay["largo_m"]:.1f} × {I_lay["ancho_m"]:.1f} m (PB 29.250,00 m² · total 30.690,00 m², relación {I_lay["relacion_aspecto"]:.3f}:1 · OP-70↔OP-90: {I_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_I}</article>
@@ -2827,8 +2830,8 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <table><thead><tr><th>Candidatura</th><th>Parcela</th><th>Techo PB</th><th>Edificabilidad total</th><th>H máx.</th><th>Consecuencia</th></tr></thead>
 <tbody>{"".join(rows_parcelas)}</tbody></table>
 
-<h2>Catálogo de cruces inevitables y mitigaciones (CR-I-* y CR-U-*)</h2>
-<table><thead><tr><th>ID</th><th>Coordenadas</th><th>Flujos implicados</th><th>Tratamiento propuesto</th></tr></thead>
+<h2>Catálogo de cruces inevitables y mitigaciones</h2>
+<table><thead><tr><th>Cruce</th><th>Coordenadas</th><th>Flujos implicados</th><th>Tratamiento propuesto</th></tr></thead>
 <tbody>{"".join(rows_cruces)}</tbody></table>
 
 <h2>Matriz comparativa de distancias Manhattan multipuerto y flujo anual</h2>
