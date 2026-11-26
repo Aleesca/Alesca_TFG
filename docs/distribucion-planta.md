@@ -1318,9 +1318,7 @@ están en el [inventario comercial](inventario-equipos-comerciales.md).
 Esos 124 puestos y esos 19.610,18 m² netos siguen siendo el programa de
 una unidad de `OP-20`. La referencia de estudio de ese inventario pasa a
 dos tornos y mantiene cinco lavadoras (**125 puestos base + reserva `OP-95`**).
-El primer redibujo de `I-50` (`234 × 125 m`, `encaje-comercial.json`) ensayó
-esas cantidades manteniendo el pasillo de contrapesada de `4,2 m` y no
-recuperó cabida en PLATEA ni en PLAZA.
+El ensayo intermedio previo de `I-50` sin compactar (`234 × 125 m`, ya sustituido en el registro `encaje-comercial.json` por el redibujo compactado en paridad) mantuvo el pasillo de contrapesada de `4,2 m` y no recuperó cabida en PLATEA ni en PLAZA.
 
 Para el contraste simétrico de los redibujos comerciales de `I-50` y `U-50` y
 su simulación con `MotorManutencion` se fija como **línea base única de estudio**:
@@ -1510,21 +1508,58 @@ Sensibilidad exacta de huella en planta al elevar niveles de estantería
 
 La [ficha de parcela](../specs/especificacion-parcela.md#cribado-con-almacenamiento-en-altura)
 contrasta S2 y S3 con los techos de ocupación y con la reserva inicial de
-aparcamiento y espera. El redibujo de `I-50` con dos tornos en `OP-20`,
-cinco lavadoras en `CUL-03`, `TAP-01` en E1 y almacenes `4N/3N` o `5N/3N`
-conserva la envolvente de `234 × 125 m` (`29.250 m²`) con el pasillo
-interior de `4,2 m`. El bloque de terminado mantiene `65,4 m` en el lado
-que fija el largo, y el acortamiento del otro lado queda dentro de los
-`125 m` que ocupan los servicios del norte. En `5N` el recorrido de ida de
-culata mide `346,94 m`, frente a `375,54 m` en `4N`, porque el lavado
-acompaña al almacén más corto. Con pasillo de `3,6 m` la envolvente
-mediría `228 × 125 m` (`28.500 m²`) y seguiría por encima de los techos de
-PLATEA (`3.859,75 m²`) y de PLAZA (`3.170,25 m²`). Ese pasillo no se
-adopta. Las columnas de nave aproximada descuentan la superficie de
-estantería de la nave de referencia. El registro está en
-`encaje-comercial.json` y en el plano `encaje-comercial.html`. No cierra
-la capacidad residual de la retráctil, la recogida del bastidor ni la
-elección entre `I-50` y `U-50`.
+aparcamiento y espera. Superado aquel primer ensayo sin compactar (`29.250 /
+28.500 m²`), el redibujo comercial en paridad de `I-50` y `U-50` sobre el
+programa común de **125 puestos base + reserva `OP-95`** (`14.845,43 m²` netos
+en PB / `16.285,43 m²` netos construidos con `P2+P3` de `SUP-08`) adopta
+almacenes **`5N/5N` con pasillo de retráctil de `3,60 m`** (`ALM-PT` `66,6 ×
+59,4 m = 3.956,04 m²`; `ALM-ENT` `42,4 × 28,4 m = 1.204,16 m²`; ahorro neto de
+**`4.862,98 m²`** frente a `3N/2N` a `4,2 m`), `TAP-01 E1` (`6` uds), `2` tornos
+`OP-20` (`8,389 × 6,500 m`/ud.), `5` lavadoras `CUL-03` (`7,254 × 6,780 m`/ud.,
+frente íntegro de `36,27 m` a `BR-AL5`), `4` centros `OP-30–50` con envolvente
+`Komatsu GPM320` (`9,80 × 8,68 m`/ud.) y `WIP-CIG-2B` (`40 m²`, `3` cestas = `108`
+piezas):
+
+| Magnitud de encaje comercial compactado (`5N/5N · 3,60 m`) | `I-50` comercial | `U-50` comercial |
+| --- | ---: | ---: |
+| Dimensiones de nave (m) | `204,6 × 116,2` | `193,0 × 125,2` |
+| Superficie bruta PB / construida con `SUP-08` (m²) | `23.774,52 / 25.214,52` | `24.163,60 / 25.603,60` |
+| Separación Al/Fe y `OP-70 ↔ OP-90` (m) | `5,00` / `34,56` | `5,00` / `6,00` |
+| Contacto almacén–muelle exterior (`OP-IN` / `OP-OUT`, m) | `42,0` O / `12,0` E (desacoplados) | `12,0` O / `12,0` O (frente común, `5,0 m` div.) |
+| Contacto interior almacén–playa (`ENT–IN` / `PT–OUT`, m) | `12,0` / `50,0` (sin troncal) | `42,0` / `50,0` (sin troncal) |
+| Cruces puntuales catalogados | `6` (`CR-I-COM-01..06`) | `8` (`CR-U-COM-01..08`) |
+| Recorrido O–D cuantificado ida / i+v (km/año) | `40.047,95 / 80.095,90` | `43.000,97 / 86.001,94` (`+7,37 %`) |
+| Revalidación `CUL-01` local (`6` pares `(1,1,1,1)`) | Invariante (`dx = −23,4 m`; diff `0,0 m`) | DES `comprobar=True`: `7.000/7.000`, déficit `0`, util. máx. `88,21 %` |
+| Margen techo PB en `PLATEA` / `PLAZA` (m²) | `+865,73` / `+1.555,23` (cumple techo PB) | `+476,65` / `+1.166,15` (cumple techo PB) |
+| Rectángulo exterior cribado base / sensibilidad (m²) | `49.408,32` / `52.792,32` | `44.151,20` / `46.652,80` |
+
+En `I-50` comercial los bloques de acero Row 1 quedan enrasados al troncal
+`TRUNK-CIG` y los apoyos `SUP-03/05-06/04` se sirven directamente desde ese eje,
+conservando `6` cruces puntuales (`CR-I-COM-01..06`) y retirando los antiguos
+`CR-I-07` y `CR-I-08`. En `U-50` comercial el corredor peatonal `PED-E` cruza
+por separado `TRUNK-SEP-FE` (`CR-U-COM-06`), `TRUNK-CIG-M` (`CR-U-COM-07` en
+`y = 98,5 m`) y `TRUNK-N` (`CR-U-COM-08` en `y = 112,7 m`), mientras la
+reordenación de `CUL-01` (`CUL-A-A/B` y `BASE-MAN-CUL` al Sur, manteniendo `9+21+20`
+en bahías separadas) elimina el antiguo cuello del `97,98 %` en `CUL-CIERRES` y
+permite operar sin paradas con los mismos `4+2 = 6` pares internos. En ambas
+naves hay **cero fondos de saco en ramales internos de máquina (`BR-*`)**,
+aunque persisten sendos extremos troncales perimetrales heredados de los planos
+previos: `TRUNK-E-INT` en `I` (`37,5 m` al Sur de `TRUNK-AL-C` hasta fachada Sur
+para servir el frente de `ALM-PT`, con bolsa contigua de maniobra de `19,5 ×
+16,0 m` al Sur de `SUP-08-PB`) y `TRUNK-DIV-W` en `U` (`42,4 m` al Oeste de
+`TRUNK-MID1` confinado entre `OP-OUT` y `OP-IN` hasta fachada Oeste). Para la
+banda Sur de aparcamiento se aplica `P_S = ceil(A_aparcamiento / L_nave)`
+(`41 m` base / `49 m` sensibilidad en `I`; `44 m` / `52 m` en `U`; mantener la
+banda histórica fija de `43 m` en `I` daría `49.985,52 m²`, aún `< 50.000 m²`).
+Aunque ambas huellas cumplen el techo PB y edificabilidad de `PLATEA LI-1.7` y
+`PLAZA ALI-30`, ninguna cabe con el programa exterior (quedan apenas `1.109–
+2.926 m²` antes de patios `32 m`, vial PCI y retranqueos). El registro y plano a
+escala con marcadores sin desplazamiento residen en
+`data/distribucion-planta/resultados/encaje-comercial.json` y
+[encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html);
+el contraste de manutención y la elección entre `I` y `U` pasan a los pasos
+siguientes, manteniendo abiertas la capacidad residual de la retráctil a `7,2 m`
+y la recogida de bastidor a ras de suelo.
 
 Subir de `3N/2N` a `4N–5N/3N` exige comprobar en detalle las holguras verticales
 `Y3` (`100 mm` a `6 m` / `125 mm` a `9 m`, `UNE-EN 15620:2022`), cálculo estructural de segundo orden (`φ_uls >= 1/500`, `Qph`, impacto `2,5/1,25 kN` y deformación de losa, `UNE-EN 15512:2021+A1:2024`), inspección `PRSES`/experta `<= 12 meses` (`UNE-EN 15635:2010`), `Ast` de carretilla retráctil/transelevador, gálibo bajo cercha y protección PCI/RSCIEI (`RD 164/2025`).

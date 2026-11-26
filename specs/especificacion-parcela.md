@@ -132,13 +132,7 @@ se requiere comprobar el pasillo con la unidad cargada, maniobras,
 protecciones, cruces y régimen de
 circulación. [Retráctiles y estanterías](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención).
 
-El redibujo de `I-50` con las reservas de `OP-20`, `CUL-03` y `TAP-01` E1
-mantiene `29.250 m²` en `4N/3N` y en `5N/3N` mientras el pasillo interior
-sigue en `4,2 m`. Con `3,6 m` la envolvente redibujada es `28.500 m²` y
-supera los techos de ocupación de PLATEA y de PLAZA. Las plantas bajas
-estimadas de esta sección descuentan el ahorro de estantería sobre la nave
-de referencia; el redibujo no las convierte en cabida. El registro es
-`data/distribucion-planta/resultados/encaje-comercial.json`.
+El redibujo comercial compactado en paridad de `I-50` y `U-50` sobre el parque común de `125` puestos base + `OP-95`, almacenes `5N/5N` con pasillo de `3,60 m` (`10,0–10,5 m` bajo cercha) y `WIP-CIG-2B` de `3` cestas (`108` piezas) reduce la nave a **`204,6 × 116,2 m` (`23.774,52 m²` PB / `25.214,52 m²` construidos)** en `I-50` comercial y **`193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²` construidos)** en `U-50` comercial. Con estas envolventes ambas cumplen el techo de ocupación PB de `PLATEA LI-1.7` (`+865,73 m²` en `I` y `+476,65 m²` en `U`) y `PLAZA ALI-30` (`+1.555,23 m²` en `I` y `+1.166,15 m²` en `U`), así como su edificabilidad total, pero siguen sin admitir los exteriores en ninguna de las dos fincas: la suma parcial `PB + 8.340 m² + 160 m²` (`32.274,52 m²` en `I` y `32.663,60 m²` en `U`) deja solo `2.925,84 m²` (`PLATEA`) y `1.498,48 m²` (`PLAZA`) para `I` (`2.536,76` y `1.109,40 m²` para `U`) antes de patios `32 m`, vial PCI y retranqueos. Sus rectángulos exteriores de cribado aplican la regla de banda Sur `P_S = ceil(A_aparcamiento / L_nave)` (`41 m` base y `49 m` sensibilidad en `I`; `44 m` y `52 m` en `U`) y resultan en **`288,6 × 171,2 m` (`49.408,32 m²`; `o >= 48,12 %`, `e >= 0,5103`)** en `I-50` comercial (`52.792,32 m²` con `35 m` / `334` plazas; fachada accesible `15 %` = `96,24 m`; conservar fija la banda histórica de `43 m` daría `288,6 × 173,2 m = 49.985,52 m²`, todavía por debajo de `50.000 m²`) y **`241,0 × 183,2 m` (`44.151,20 m²`; `o >= 54,73 %`, `e >= 0,5799`)** en `U-50` comercial (`46.652,80 m²` en sensibilidad; fachada accesible `15 %` = `95,46 m`). En `I`, `OP-IN` cuenta con `42,0 m` en fachada Oeste y `OP-OUT` con `12,0 m` en Este; en `U`, ambos tramos quedan en `12,0 m` al Oeste y el ensayo de `3` puertas a `16 m` exigiría girar o alargar los bloques. El registro y los planos a escala residen en `data/distribucion-planta/resultados/encaje-comercial.json` y [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html); la elección entre `I-50` y `U-50` queda pendiente del contraste dinámico de manutención y cierre comparativo.
 
 ### Uso, acceso y agrupación
 
