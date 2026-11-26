@@ -1317,8 +1317,24 @@ Los comparadores, sus dimensiones de catálogo y las condiciones de selección
 están en el [inventario comercial](inventario-equipos-comerciales.md).
 Esos 124 puestos y esos 19.610,18 m² netos siguen siendo el programa de
 una unidad de `OP-20`. La referencia de estudio de ese inventario pasa a
-dos tornos y mantiene cinco lavadoras. El redibujo de 234 × 125 m ya
-ensayó esas cantidades y no recupera cabida en PLATEA ni en PLAZA.
+dos tornos y mantiene cinco lavadoras (**125 puestos base + reserva `OP-95`**).
+El primer redibujo de `I-50` (`234 × 125 m`, `encaje-comercial.json`) ensayó
+esas cantidades manteniendo el pasillo de contrapesada de `4,2 m` y no
+recuperó cabida en PLATEA ni en PLAZA.
+
+Para el contraste simétrico de los redibujos comerciales de `I-50` y `U-50` y
+su simulación con `MotorManutencion` se fija como **línea base única de estudio**:
+`50` centros dedicados en `CUL-01`, `6` centros `TAP-01 E1` (ATC), `2` tornos
+`OP-20` (`8,389 × 6,500 m` por unidad), `5` lavadoras `CUL-03` (`7,254 × 6,780 m`
+por unidad), `4` centros `OP-30–50` con comparador compatible en el escalón
+inmediato superior (`Komatsu GPM320`, `9,80 × 8,68 m`, o `WFL M35/M40`),
+almacenes selectivos **`5N/5N` con pasillo de retráctil de `3,60 m`** bajo
+altura libre común de `10,0–10,5 m` (`ALM-PT`: `3.956,04 m²`, `66,6 × 59,4 m`;
+`ALM-ENT`: `1.204,16 m²`, `42,4 × 28,4 m`; ahorro neto de `4.862,98 m²` frente
+a `3N/2N` a `4,2 m`, ver [inventario comercial](inventario-equipos-comerciales.md#estanterías-y-manutención))
+y playa ventilada `WIP-CIG-2B` con **enfriamiento forzado de `60 min` (`3.600 s`)
+y `3` posiciones de cesta (`108` piezas)** dentro de los `40 m²` ya reservados
+([criterio de enfriamiento](criterio-modelado-evaluacion.md#dotación-y-reservas-que-pasan-a-comprobación-de-encaje)).
 
 ### Programa espacial de comparación con 48 centros y E0
 

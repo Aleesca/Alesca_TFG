@@ -8,7 +8,11 @@ indicadas son ancho × fondo × alto salvo que se especifique otro orden.
 El balance reproducible de tapa y los encajes ya publicados mantienen E0
 como entrada de cálculo. Para presupuestar o redibujar desde este inventario,
 usar la fila E1 de la comparación `comparativa_escenarios_TAP_01` y los
-módulos previstos para seis centros.
+módulos previstos para seis centros. Como criterio general de ingeniería de
+selección comercial, los equipos de catálogo se ofrecen en escalones discretos
+de capacidad, volteo, potencia o altura: cuando una cota calculada cae entre
+dos escalones, se adopta el **escalón comercial inmediato superior** con
+margen explícito, sin exigir coincidencia exacta con el valor teórico.
 
 ## Preselección para dimensionar las estaciones críticas
 
@@ -145,7 +149,7 @@ recorridos.
 | `TAP-01` | 6 | Escenario 1, con cuatro conjuntos preajustados en ATC. | Centro compatible con barras, cuna de 8°, amarre estabilizado y cuatro cambios de 12 s. |
 | `TAP-03` | 1 | Lavado acuoso por cestas de cuatro. | Equipo y cuna con receta de 210 s por cesta, consumos y medidas de instalación. |
 | `OP-20` | 2 | Haas ST-30L / CMZ TA Z1100. | Referencia de dos tornos. Siguen sin cerrar el ciclo ofertado, las tres posiciones de amarre y el cargador. |
-| `OP-30–50` | 4 | Komatsu GPM240, comparador de fresado interior de cigüeñal, 6,400 × 4,000 × 2,550 m. Su volteo de 240 mm queda por debajo de los 248 mm libres de la preforma sobre el eje excéntrico, antes de añadir garras. [Ficha oficial](https://www.komatsu.com/en-us/products/equipment/machine-tools/crankshaft-processing-machines/gpm240). | Equipo que ejecute la secuencia turn-mill con amarre continuo y gálibo con garras. |
+| `OP-30–50` | 4 | **Komatsu NTC GPM320** (escalón inmediato superior al GPM240, descartado por volteo de 240 < 248 mm): volteo máximo **Ø320 mm** (`+72 mm` sobre los 248 mm libres de preforma en eje excéntrico), longitud máx. 1.500 mm, 2 husillos, fresa interior Ø330 mm, cuerpo **6,800 × 4,680 × 3,050 m** (60.000 kg; **9,80 × 8,68 m = 85,06 m²** con bandas de estudio de 1,5/2,0 m frente al módulo histórico de 9,5 × 8,0 m). Comparador europeo multitarea turn-mill: **WFL M35/M40 MILLTURN** (volteo **Ø520 mm**, distancia entre puntos 1.000–2.000 mm). [Komatsu GPM320](https://www.komatsu.com/en-us/products/equipment/machine-tools/crankshaft-processing-machines/gpm320) · [WFL M35](https://www.wfl.at/en/machines/millturn/m30-m30-g-m35-m35-g) · [WFL M40](https://www.wfl.at/en/machines/millturn/m40-m40-g-m40x-m40x-g). | Oferta de equipo que ejecute la secuencia turn-mill con amarre continuo, gálibo real con garras y plano de periféricos. |
 | `OP-60/110` | 4 compartidas | Mollart DrillSprint, 3,000 × 1,500 m para 750 mm de profundidad de taladro, motor de husillo de 7,5 kW y rango Ø2–22 mm con un husillo. Su opción de giro admite hasta Ø72 mm. Widma FLEX OH-900 publica longitudes de 500–900 mm y envolvente máxima Ø210 mm para taladrado de agujeros de aceite. [Mollart, p. 4](https://www.graffmachinetools.com/upload_area/78-baitygundrill/misc/mollart.pdf) · [Widma FLEX OH](https://www.widma.com/product/flex-series-machines/flex-oh-series-flex-machine-for-crankshaft-oil-hole-drilling/). | Cuna, alcance y ciclo de ambos programas. Verificar el acceso a galerías en OP-60, el amarre y los diez taladros de brida en OP-110, y la refrigeración con la configuración ofertada. |
 | `OP-70` | 2 | Inducción con enfriador, tanque de polímero y extracción. [Gama industrial EMA Indutec](https://www.ema-indutec.com/the-company/download/). | Generador, útiles, potencia absorbida, circuito de temple y envolvente de mantenimiento. |
 | `OP-80` | 3 | Candidato Nabertherm W 2200/.. A de convección, variante de 600 °C. Carga máxima 1.500 kg, cámara 1.000 × 2.250 × 1.000 mm, cuerpo 1.980 × 3.100 × 2.560 mm y calefacción trifásica de 96 kW por unidad. Quedan unos 405 kg de capacidad nominal para la cesta y accesorios de la carga de 36 piezas. [Catálogo, p. 45](https://nabertherm.com/sites/default/files/2023-05/thermalprocesstechnology_english.pdf). | Cesta, gálibo con carro extraído, carga realmente admisible con la distribución propuesta, uniformidad a 150–180 °C y ciclo de 5.040 s. La conexión puede superar la potencia de calefacción publicada. |
@@ -159,12 +163,22 @@ recorridos.
 
 ## Estanterías y manutención
 
-- **`ALM-PT 4N–5N` y `ALM-ENT 3N`.** La estantería selectiva
-  Mecalux permite acceder individualmente a cada palé. El proyecto
-  requiere plano de bastidores, luces, carga por nivel y por puntal,
-  losa, protecciones, inspección y coordinación con PCI. Se conserva
-  el pasillo de 4,2 m en el cribado hasta comprobar el ancho de
-  trabajo con el bastidor real. [Paletización convencional](https://www.mecalux.com/warehouse-racking-and-shelving/pallet-racking) ·
+- **`ALM-PT 5N` y `ALM-ENT 5N` (línea base de optimización espacial).** La
+  estantería selectiva Mecalux permite acceder individualmente a cada palé. En
+  naves industriales europeas de automoción con altura libre estándar bajo
+  cercha de **10,0–10,5 m**, operar ambos almacenes a **5 niveles (`5N/5N`)**
+  con carretilla retráctil unifica la flota y la altura de nave (evitando
+  desaprovechar gálibo sobre `ALM-ENT`, con asignación vertical ABC: niveles
+  1–3 para alta rotación diaria y 4–5 para reserva y vacíos). El proyecto
+  requiere plano de bastidores, luces, carga por nivel y por puntal, losa
+  (planitud para retráctil), protecciones, inspección y coordinación con PCI.
+  Aplicando el criterio de escalón inmediato superior sobre el `Ast` derivado
+  del comparador `BT Reflex RRE200H` (abajo), se adopta **pasillo de trabajo
+  de 3,60 m** para los redibujos comerciales de `I-50` y `U-50` (conservando
+  `4,2 m` como antecedente de contrapesada `EFG 320`): `ALM-PT 5N` ocupa
+  **3.956,04 m² (`66,6 × 59,4 m`)** y `ALM-ENT 5N` **1.204,16 m²
+  (`42,4 × 28,4 m`)**, sumando **5.160,20 m²** frente a los `10.023,18 m²` de
+  `3N/2N` a `4,2 m` (**−4.862,98 m²**, −48,5 %). [Paletización convencional](https://www.mecalux.com/warehouse-racking-and-shelving/pallet-racking) ·
   [Alturas y holguras de estudio](../specs/especificacion-parcela.md#altura-libre-y-ampliación).
 - **Residual a la cota de 5N.** El apoyo superior de 5N está a 7.200 mm:
   cuatro pasos de 1.800 mm, y cada paso es 1.500 mm de unidad, 150 mm
@@ -185,11 +199,27 @@ recorridos.
   tipo B. El encabezado lista 900, 1.100 y 1.300 mm entre brazos, y la
   nota dice que 1.300 mm es sin topes. 1.100 mm deja 50 mm por lado
   frente a la base de 1.000 mm. La fila anterior impresa es h23 de
-  7.000 mm, por debajo del apoyo, así que 7.500 mm es la primera por
-  encima: 300 mm sobre 7.200 mm. Esa diferencia no cuantifica el
-  sobrelevantamiento. 1.880 kg queda por encima de la unidad de 1.000 kg.
-  La tabla dice horquillas estándar, carro estándar y desplazador
-  lateral con o sin él, según CE. No se elige el RRE200H. HELI CQD16 y
+  7.000 mm, por debajo del apoyo, así que 7.500 mm es el **escalón comercial
+  inmediato superior**: 300 mm sobre 7.200 mm (la p. 208 del mismo manual
+  publica `h3 = 7.445 mm` y `h4 = 8.046 mm` extendido, por debajo de los
+  8.700 mm de coronación de carga; el escalón siguiente `h23 = 8.000 mm` marca
+  `h4 = 8.547 mm`, también bajo 8.700 mm). Esa diferencia de 300 mm cubre el
+  rango operativo habitual de sobrelevantamiento, pendiente de acotar con la
+  luz exacta del bastidor propio. 1.880 kg queda holgadamente por encima de la
+  unidad de 1.000 kg. En la misma p. 208, el `RRE200H` con mástil `Triplex
+  Hi-Lo - B` publica `Wa = 1.777 mm`, `x = 433 / 361 / 289 mm` (baterías de
+  347 / 419 / 491 mm) y `Ast` VDI 2198 de `2.802 / 2.853 / 2.907 mm` para palé
+  `1.000 × 1.200 mm` transversal y `2.842 / 2.906 / 2.972 mm` para
+  `800 × 1.200 mm` longitudinal. Aplicando la fórmula VDI 2198 (que ya incluye
+  `a = 200 mm`) a nuestra orientación longitudinal de `1.000 × 1.200 mm`
+  (`1.200 mm` en horquillas) resulta `Ast = 2.893 / 2.954 / 3.016 mm`. Con la
+  holgura adicional `UNE-EN 15620:2022` (`+200 mm`), el margen de chasis ancho
+  (`b4 = 1.100 mm`) y protecciones de puntal, el escalón operativo inmediato
+  superior adoptado para el redibujo es **3,60 m** (`+584 mm` sobre el peor
+  `Ast` de `3.016 mm` y por encima del mínimo de doble sentido `2 × 1,270 +
+  0,900 = 3,440 m` de `UNE-EN 15620:2022`). La tabla dice horquillas estándar,
+  carro estándar y desplazador lateral con o sin él, según CE. Se conserva
+  `RRE200H` como comparador de referencia sin adjudicar marca. HELI CQD16 y
   CQD20 GB2SLi imprimen 1.300 kg y 1.700 kg a 7.500 mm y 600 mm, con
   900 mm entre brazos, y no abren la base. El EP CQD16/20RV2 marca
   915 mm; sus curvas no se leen sin interpolar. El cociente medio de
@@ -197,7 +227,7 @@ recorridos.
   R20 W y las opciones anchas del Crown ESR 1245/1265 siguen sin
   kilogramos frente a la altura. La EFG 320 llega a 7.000 mm y su curva
   publicada es de kilogramos frente al centro.
-  [BT Reflex, p. 231](https://www.kraftvelar.is/wp-content/uploads/2018/11/RRE140H-RRE250H-allar-ger%C3%B0ir.pdf) ·
+  [BT Reflex, pp. 208 y 231](https://www.kraftvelar.is/wp-content/uploads/2018/11/RRE140H-RRE250H-allar-ger%C3%B0ir.pdf) ·
   [HELI G2 1,6–2,0 t](https://helieurope.eu/wp-content/uploads/2024/02/G2-1.6-2.0-series-lithium-battery-reach-truck-80V.pdf) ·
   [EP CQD16/20RV2](https://ep-equipment.com/wp-content/uploads/2021/09/CQD16-20RV2.pdf).
 - **Jungheinrich.** Las fichas VDI oficiales de las series vigentes
@@ -295,7 +325,8 @@ residuos a retirar. [Balance de flujos de residuos](distribucion-planta.md#intra
 
 Los originales accesibles se registran con sus URL y revisiones en
 `data/fuentes/catalogo.json` mediante el
-[gestor de fuentes externas](gestion-fuentes.md). La ficha Crown ESR 1200
-está archivada. Las fichas Linde R20–R25 F, Linde serie 1120 y STILL FM-X
-se han leído en el dominio del fabricante y todavía no están en ese archivo.
-Las fichas oficiales de Jungheinrich se han leído en su dominio y todavía no están en ese archivo.
+[gestor de fuentes externas](gestion-fuentes.md). Las fichas Crown ESR 1200 y
+Toyota BT Reflex `RRE140H–RRE250H` (octubre de 2017) están archivadas en `C8`.
+Las fichas Linde R20–R25 F, Linde serie 1120 y STILL FM-X se han leído en el
+dominio del fabricante y todavía no están en ese archivo. Las fichas oficiales
+de Jungheinrich se han leído en su dominio y todavía no están en ese archivo.

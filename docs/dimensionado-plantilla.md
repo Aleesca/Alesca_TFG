@@ -37,8 +37,17 @@ previa a la implantación (capítulos V, VI y VIII; especialmente VI.D, p. 179).
 El modelo [NIST, *Factory Design and Improvement*](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=918224)
 trata la localización como una decisión difícil y costosa de cambiar y distingue
 el diseño de líneas de su integración espacial y comprobación conjunta
-(§3.3.1–3.3.2). La iteración del estudio no equivale a cambiar continuamente de
-terreno una vez implantada la planta.
+(§3.3.1–3.3.2). En el marco europeo, la directriz
+[VDI 5200 Blatt 1 (2011-02), *Factory planning – Planning procedures*](https://www.vdi.de/mitgliedschaft/vdi-richtlinien/details/vdi-5200-blatt-1-factory-planning-planning-procedures)
+estructura la planificación de fábricas de producción discreta en siete fases
+recorridas de forma **secuencial y parcialmente iterativa** (*sequenziell und
+teilweise iterativ*): el desglose de tareas y métodos independientes de la
+distancia puede avanzarse antes o en paralelo, mientras que la cobertura
+compartida por turno (desplazamientos, manutención, mantenimiento, relevos,
+validación de `SUP-08` y demanda operativa de aparcamiento) se cierra sobre el
+layout elegido y realimenta el encaje si altera superficies o accesos. La
+iteración del estudio no equivale a cambiar continuamente de terreno una vez
+implantada la planta.
 
 Como criterio de este encargo, se vuelve únicamente a una entrada que impida
 calcular personal. El transporte queda sin dimensionar si faltan recorridos; esa

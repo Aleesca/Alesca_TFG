@@ -461,9 +461,25 @@ da 57,897 piezas/h y hace crecer el inventario de cigüeñal en 676 piezas
 durante la ventana. La falta de hueco retiene `OP-80` durante 91,03
 h-máquina y `OP-70` durante 79,54. Dos plazas dan 63,268 piezas/h, un
 aumento de 4 piezas respecto al corte inicial y bloqueo nulo. La ocupación
-comprometida alcanza 72 piezas. Reservar dos posiciones de cesta en el
-encaje de `WIP-CIG-2B` para esta sensibilidad y comprobar su huella y el
-tiempo de enfriamiento antes de cerrar el dimensionado físico.
+comprometida alcanza 72 piezas.
+
+Como comprobación física de orden de magnitud para `OP-80 → WIP-CIG-2B → OP-90`,
+un cigüeñal de acero `42CrMo4` (`~28,5 kg` antes de rectificado CBN,
+`c_p ≈ 470 J/(kg·K)`, área efectiva en cesta `~0,25 m²`, `Bi ≈ 0,012 ≪ 0,1`)
+enfriándose desde `180 °C` hasta `≤ 40 °C` (estabilización previa a rectificado
+CBN de tolerancia `±0,0125 mm` en `OP-90`, con ambiente a `22 °C`) requiere
+`~108–162 min` en aire natural en calma (`h_eq ≈ 12–18 W/(m²·K)`, `4–5` cestas)
+y `~39–55 min` en playa interior con ventilación forzada (`h ≈ 35–50 W/(m²·K)`).
+Aplicando el escalón conservador inmediato superior para el contraste simétrico
+de `I-50` y `U-50` comerciales se adopta como hipótesis de diseño de estudio
+**enfriamiento forzado en aire de `60 min` (`3.600 s`)**, que con el takt de
+cesta de `34,12 min` (`2.047,39 s`) da una ocupación media de `~1,79` cestas y
+fija el escalón entero siguiente de **`3` posiciones de cesta (`108` piezas)**
+en `WIP-CIG-2B`. Tomando la cámara del horno comparador `Nabertherm W 2200`
+(`1,00 × 2,25 m` en planta, `2,25 m²` de envolvente máxima de cesta), las tres
+posiciones con conductos y acceso caben dentro de los `40 m²` (`5 × 8 m`) ya
+reservados; la comprobación térmica real con la cesta ofertada queda para fase
+de detalle.
 
 El resultado reproducible se guarda en SQLite con el identificador
 `data/fabricacion/resultados/contraste-manutencion-fabricacion.json`.
