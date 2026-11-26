@@ -50,8 +50,14 @@ iteración del estudio no equivale a cambiar continuamente de terreno una vez
 implantada la planta.
 
 Como criterio de este encargo, se vuelve únicamente a una entrada que impida
-calcular personal. El transporte queda sin dimensionar si faltan recorridos; esa
-ausencia no impide publicar las cargas manuales de las operaciones. Una futura
+calcular personal. La matriz origen–destino Manhattan interna (`52` pares en
+`data/distribucion-planta/resultados/encaje-comercial.json`) y la simulación
+determinista de manutención entre estaciones (`MotorManutencion`, `14` pares
+totales en `I-50` comercial) ya están disponibles y evaluadas en el
+[contraste simétrico de manutención](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales);
+quedan pendientes los servicios logísticos exteriores (muelles, almacenes y
+residuos), los relevos de turno y su integración en la campaña estocástica. Esa
+pendencia no impide publicar las cargas manuales de las operaciones. Una futura
 elección definitiva de emplazamiento deberá acreditar sus propios requisitos;
 este informe no la elige ni reduce su grado de cierre.
 
@@ -87,7 +93,7 @@ adoptar su software ni afirmar que proporciona los tiempos de este caso.
 | Desplazamientos, habilitaciones y reglas de reparto | Acreditar pools compartidos | No resueltos |
 | Calendarios, descansos y relevos | Convertir carga en cobertura real por turno | Apertura conocida; organización pendiente |
 | Fallos y reparación activa por especialidad | Dimensionar mantenedores y sus esperas | Sin parámetros de planta trazables |
-| Viajes, unidades de carga y recorridos | Dimensionar medios y conductores | Sin matriz de transporte |
+| Viajes, unidades de carga y recorridos | Dimensionar medios y conductores | Matriz O–D Manhattan interna (`52` pares en `data/distribucion-planta/resultados/encaje-comercial.json`) y simulación determinista entre estaciones (`MotorManutencion`, `14` pares totales en `I-50` comercial, [contraste simétrico](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales)); pendientes servicios logísticos exteriores (muelles, almacenes, residuos), relevos de turno e integración estocástica |
 
 No hace falta un cronometraje físico para formular una hipótesis de diseño del
 caso académico, pero debe existir una hipótesis explícita y justificable por
@@ -136,18 +142,23 @@ Las entradas canónicas consultadas por puntero son:
 
 | Bloque | Manual conocido, s/entrada | Carga, h/año | Equivalentes con f = 1 → techo | Equivalentes con f = 0,85 → techo |
 | --- | ---: | ---: | ---: | ---: |
-| Tapa, E0 activo preliminar | 760,994602 | 64.147,829 | 11,3737 → 12 | 13,3809 → 14 |
-| Tapa, E1 alternativo sin activar | 580,994602 | 48.974,779 | 8,6835 → 9 | 10,2158 → 11 |
+| Tapa, E0 (entrada reproducible en `balance-tapa` y `dedicado_96`) | 760,994602 | 64.147,829 | 11,3737 → 12 | 13,3809 → 14 |
+| Tapa, E1 (adoptado en inventario y referencia comercial `I-50`) | 580,994602 | 48.974,779 | 8,6835 → 9 | 10,2158 → 11 |
 | Cigüeñal, ruta vigente de estudio | 434,000000 | 36.583,909 | 6,4865 → 7 | 7,6312 → 8, solo sensibilidad |
 | Culata, reserva de ciclo de estudio | 2.170,000000 | 182.919,547 | 32,4325 → 33 | 38,1559 → 39, solo sensibilidad |
 
 Los valores enteros son **cotas parciales por carga**, no dotaciones adoptadas
 por turno. No se suman para publicar una plantilla de planta.
 
-**Tapa.** E0 suma `90 + 324 + 191,9946015524 + 20 + 135 s/entrada`
-de recepción, centro, desbarbado, lavado y control. Se usa la precisión del
-desglose de desbarbado, no su resumen redondeado a 191,995. E1 sustituye solo los
-324 s del centro por 144 s y sigue siendo una alternativa sin activar. Los
+**Tapa.** `E0` suma `90 + 324 + 191,9946015524 + 20 + 135 s/entrada`
+de recepción, centro, desbarbado, lavado y control y es la entrada reproducible
+conservada en `balance-tapa.json` (y `dimensionado-plantilla.json`) y en el
+contraste estocástico `dedicado_96`. Se usa la precisión del desglose de
+desbarbado, no su resumen redondeado a 191,995. **`E1` sustituye solo los `324 s`
+del centro por `144 s` manuales (`6` centros) y está adoptado en el inventario y
+la referencia comercial `I-50`**, donde el punto de partida de puestos directos
+(`50 CUL-01`, `6 TAP-01 E1`, `2 OP-20`) pasa de `96` a **`94`**
+([contraste simétrico en `I-50` y `U-50`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales)). Los
 20 s de lavado ya son por pieza; no se dividen otra vez por la cesta de cuatro.
 La preparación de campaña registra `600/1.200/300/600/600 s` por 1.000 piezas,
 pero no distingue su parte humana: queda fuera de esta carga conocida.
@@ -604,8 +615,11 @@ los `1.500 s` de controles de culata), las auditorías de laboratorio
 adicionales, la fiabilidad, los desplazamientos físicos, la logística y los
 relevos. La investigación no proporciona sus valores para estas piezas;
 cerrarlos requeriría definir nuevos métodos y parámetros de proceso. La
-configuración industrial conjunta permanece incompleta. No se abre otro plan
-ni se elige emplazamiento para ocultar esa limitación.
+configuración industrial conjunta permanece incompleta. El cierre de la cobertura
+por turno sobre `I-50` comercial, la validación de `SUP-08` y la demanda operativa
+de aparcamiento se gestionan en el
+[plan específico de cierre](../plans/intenciones-plantilla-sup08-aparcamiento.md),
+sin elegir antes emplazamiento para ocultar las limitaciones pendientes.
 
 ## Reproducción
 

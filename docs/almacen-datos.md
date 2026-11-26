@@ -86,8 +86,11 @@ extraen con saltos LF según [.gitattributes](../.gitattributes). Así se
 pueden comprobar las mismas huellas al cambiar de sistema operativo.
 
 Los lanzadores de la tarea histórica `TFG-ActualizarIndiceFabricacion`
-ejecutan una comprobación de integridad. La publicación de datos la realizan
-los productores al escribir en el almacén.
+conservados en el repositorio —[`scripts/actualizar_indice_contexto.ps1`](../scripts/actualizar_indice_contexto.ps1)
+y [`scripts/actualizar_indice_contexto.vbs`](../scripts/actualizar_indice_contexto.vbs)—
+ejecutan `scripts/buscar_contexto.py --actualizar` y la comprobación de
+integridad SQLite. La publicación de datos la realizan los productores al
+escribir en el almacén.
 
 El exportador de mallas ejecutado en IronPython escribe temporalmente cuatro
 salidas JSON físicas. Tras finalizar por completo la exportación, ejecutar

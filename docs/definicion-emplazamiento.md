@@ -71,10 +71,17 @@ resultado (`data/emplazamiento/resultados/escenarios-produccion.json`) recalcula
 cadencia, fracción efectiva necesaria y almacén con las mismas hipótesis para
 las dos candidaturas activas. Conserva las reservas conceptuales de producción y
 auxiliares. La dotación y la superficie productiva dependen de ciclos y equipos
-justificados. V300000 conserva los encajes conceptuales históricos. La
-[distribución preliminar de tres familias](distribucion-planta.md#envolvente-provisional-de-la-nave-y-comprobación-de-suficiencia)
-define las cajas de 29.250 m² de huella y 30.690 m² construidos para el nuevo
-cribado. Sigue pendiente su implantación sobre una parcela. Las entradas con
+justificados. V300000 conserva los encajes conceptuales históricos. La etapa
+paramétrica previa sin compactar (`3N/2N` a `4,2 m`) definió las cajas de
+29.250 m² de huella y 30.690 m² construidos en la
+[distribución preliminar de tres familias](distribucion-planta.md#envolvente-provisional-de-la-nave-y-comprobación-de-suficiencia).
+Tras la compactación comercial (`5N/5N` a `3,60 m`), el cribado vigente toma como
+[configuración interior de referencia cerrada `I-50` comercial](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial)
+(`204,6 × 116,2 m`, `23.774,52 m²` PB / `25.214,52 m²` construidos), con una
+caja exterior de cribado de `49.408,32 m²` base / `52.792,32 m²` sensibilidad y
+contingencia `U-50` comercial (`193,0 × 125,2 m`), conforme a los
+[requisitos de parcela impuestos por `I-50` comercial](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-i-50-comercial).
+Sigue pendiente su implantación sobre una parcela. Las entradas con
 rechazo se presupuestan con la hipótesis de calidad adoptada.
 Las sensibilidades de recursos y almacenamiento mantienen la misma demanda.
 
@@ -112,17 +119,21 @@ rechazo para cerrar esos huecos.
 
 ## Programa y encaje conceptual
 
-El almacén de referencia ocupa 4.811,06 m² bajo las hipótesis de bastidores,
-tres niveles y pasillo de 4,2 m. También es una hipótesis condicionada, no un
-límite fijo de la necesidad real de almacenamiento. Se aprobó estudiar una
-alternativa de dos niveles de 125,7 × 110,4 m (13.877,28 m²) y un almacén de
-7.039,50 m²; esa envolvente no permite inferir capacidad de almacenamiento.
+Como **antecedentes históricos de dos familias**, el almacén conceptual de
+referencia previa ocupaba 4.811,06 m² bajo las hipótesis de bastidores, tres
+niveles (`3N`) y pasillo de 4,2 m —también una hipótesis condicionada, no un
+límite fijo de la necesidad real de almacenamiento—, y se aprobó estudiar una
+alternativa de dos niveles de 125,7 × 110,4 m (13.877,28 m²) con un almacén de
+7.039,50 m²; esa envolvente no permite inferir capacidad de almacenamiento. La
+línea base vigente de tres familias pasa a `5N/5N · 3,60 m` (`5.160,20 m²`:
+`3.956,04 m²` en `ALM-PT 5N` y `1.204,16 m²` en `ALM-ENT 5N`), recogida en
+[estanterías y manutención](inventario-equipos-comerciales.md#estanterías-y-manutención).
 Se conservan como autorización de estudio stocks de 1–2 jornadas. Las otras funciones se separan en producción
 de cada familia, recepción/expedición/preformas/retornables, WIP/cuarentena y
 circulación troncal, metrología, herramientas/mantenimiento, fluidos/virutas y
 personal/oficinas. Sus ocho reservas suman 2.640–4.868,06 m²: son hipótesis de concepto,
 pendientes de relacionar con recursos y servicios, no mínimos acreditados.
-`fuentes/produccion/huecos-programa.json` aporta las cotas de la configuración
+`data/fabricacion/fuentes/produccion/huecos-programa.json` aporta las cotas de la configuración
 citada. Esas cotas no modifican el programa ni acreditan la nave: siguen sin
 banda de mantenimiento publicada, sin potencia conectada de Komatsu,
 Junker, Haas, CEMB, EcoCflex y LPW, y sin agua de proceso en todas las
@@ -185,12 +196,26 @@ sin narrar paso a paso la exploración interna.
 | ESP-ARA-01 | PLATEA LI-1.7, lote de estudio condicionado | 35.200,36 m² de ficha | Objeto de venta, autonomía/adquisición individual, precio y costes de división, maniobras |
 | ESP-ARA-03 | PLAZA ALI-30 individual | 33.773 m² catastrales | Retranqueos específicos, maniobras y precio de lote |
 
+`data/emplazamiento/seleccion.json` sigue registrando `PLATEA LI-1.7`
+(`ESP-ARA-01`) y `PLAZA ALI-30` (`ESP-ARA-03`) como candidaturas activas en
+revisión. No obstante, tras la compactación comercial `I-50` y `U-50`
+(`data/distribucion-planta/resultados/encaje-comercial.json` y la
+[ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-i-50-comercial)),
+**ninguna de las dos fincas admite el programa exterior completo**: aunque
+cumplen la ocupación en planta baja y la edificabilidad total, solo quedan
+`1.109–2.926 m²` (`2.925,84 m²` en `PLATEA` y `1.498,48 m²` en `PLAZA` con `I-50`;
+`2.536,76` y `1.109,40 m²` con `U-50`) tras huella, aparcamiento y espera, antes
+de patios de `32 m`, vial PCI y retranqueos.
+
 A Reigosa P-08 (ESP-GAL-03) se retiró por decisión autoral para priorizar el
 margen de ampliación después de revisar el programa inicial. Esta retirada no
 declara incompatibilidad, ni establece un umbral universal de superficie.
-Ambos esquemas activos reservan 32 plazas conceptuales de
-2,5 × 5 m. El cálculo no acredita cumplimiento integral ni sustituye la
-comprobación de la regla aplicable y su base de cómputo.
+Ambos esquemas del antecedente conceptual inicial (`encajes-finalistas.json`)
+reservan 32 plazas conceptuales de 2,5 × 5 m, frente a las 278–334 plazas de
+estudio (`8.340–10.020 m²`) de la
+[ficha de requisitos de parcela](../specs/especificacion-parcela.md#implantación-exterior).
+El cálculo no acredita cumplimiento integral ni sustituye la comprobación de la
+regla aplicable y su base de cómputo.
 
 La evidencia de identificación, oferta y condiciones está en
 identificacion-inmuebles.json (`data/emplazamiento/identificacion-inmuebles.json`).
@@ -304,20 +329,27 @@ estado inconcluso. El contraste y sus fuentes están en
 `infraestructuras-inmuebles.json`, campo `contraste_uso_industrial`, y en la
 tabla de calificación industrial de la memoria.
 
-La elección está reabierta, sin emplazamiento definitivo. El estado se recoge
-en seleccion.json (`data/emplazamiento/seleccion.json`). Se comparan PLATEA LI-1.7 y PLAZA ALI-30 con el escenario
-holgado inicial y el crecimiento paramétrico separado, junto con los quince
-criterios, sus incertidumbres y el desembolso revisado. La sensibilidad no
-genera una elección automática. La lectura urbanística, el diagnóstico de
-maniobras y el contraste de redes dejan visibles las condiciones que siguen
-abiertas: objeto de adquisición de LI-1.7, accesoriedad de
-ALI-30 y emergencias. El objeto de estudio de
-LI-1.7 es la hipótesis académica de la porción publicada de 35.200,36 m².
-Los totales de servicios permanecen null y el stock de ciclo, el material en
-curso, la cuarentena y la recepción siguen sin cifra; ninguna de esas ausencias
-bloquea el cierre por sí sola. Los muelles quedan en dos frentes del almacén
-y la fachada de producción no los tiene. La maniobra de esos frentes está
-comprobada como insuficiente y no cierra la elección. Siguen abiertos la
-espera, el desacople, la emergencia y el enlace con la calle.
-Programa y distribución conservan carácter conceptual. La elección no está
-registrada.
+La elección está reabierta, sin emplazamiento definitivo. El registro
+`data/emplazamiento/seleccion.json` sigue recogiendo `PLATEA LI-1.7`
+(`ESP-ARA-01`) y `PLAZA ALI-30` (`ESP-ARA-03`) como candidaturas activas en
+revisión y las compara con el escenario holgado inicial y el crecimiento
+paramétrico separado, junto con los quince criterios, sus incertidumbres y el
+desembolso revisado. No obstante, tras la compactación comercial `I-50` y `U-50`
+(`data/distribucion-planta/resultados/encaje-comercial.json` y la
+[ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-i-50-comercial)),
+**ninguna de las dos fincas admite el programa exterior completo**: tras huella,
+aparcamiento y espera solo quedan `1.109–2.926 m²`, antes de patios de `32 m`,
+vial PCI y retranqueos. La sensibilidad no genera una elección automática. La
+lectura urbanística, el diagnóstico de maniobras y el contraste de redes dejan
+visibles las condiciones que siguen abiertas: objeto de adquisición de LI-1.7,
+accesoriedad de ALI-30 y emergencias. El objeto de estudio de LI-1.7 es la
+hipótesis académica de la porción publicada de 35.200,36 m². Los totales de
+servicios permanecen null y el stock de ciclo, el material en curso, la
+cuarentena y la recepción siguen sin cifra en ese registro preliminar; ninguna de
+esas ausencias bloquea el cierre por sí sola. Los muelles quedan en dos frentes
+del almacén y la fachada de producción no los tiene. La maniobra de esos frentes
+está comprobada como insuficiente y no cierra la elección. Siguen abiertos la
+espera, el desacople, la emergencia y el enlace con la calle. Mientras `I-50`
+comercial queda fijada como configuración interior de referencia para buscar
+parcela, las candidaturas de `seleccion.json` conservan carácter preliminar y
+la elección de emplazamiento no está registrada.

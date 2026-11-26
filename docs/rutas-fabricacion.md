@@ -4,7 +4,13 @@ Las rutas de culata y tapa desarrollan los bloques de la
 [organización espacial](distribucion-planta.md). Son recorridos funcionales
 candidatos, con escenarios de tiempos por operación.
 El recuento nominal de puestos se consulta en la distribución; no selecciona
-equipos. Las capacidades de espera y las cajas de puesto siguen sin completar.
+equipos. Las capacidades discretas de espera intermedia (`WIP-CUL-1`,
+`WIP-TAP-1`, `WIP-CIG-1/2A/2B/3`, `ESP-CUL-*`) y las envolventes de puesto
+comerciales ya están definidas a nivel de estudio en
+`data/distribucion-planta/resultados/encaje-comercial.json` y en el
+[criterio de modelado y evaluación](criterio-modelado-evaluacion.md#capacidad-de-manutención-y-esperas-en-i-50),
+quedando pendientes la ingeniería física de contenedores/maniobras y las
+envolventes definitivas de fabricante.
 Cada bloque puede contener varias operaciones
 y amarres; una flecha no representa un transportador elegido.
 
@@ -368,7 +374,7 @@ parada siguen los diagramas de esta página y los registros enlazados:
 | --- | --- | --- | --- | --- |
 | **Culata** (`tiempos-ruta-estudio.json`) | `CUL-R` (`MAN-CUL`) → `CUL-01.1` (`CUL-BRUTO`) → `CUL-01.2` → `CUL-01.3` → `CUL-01.4` (`CUL-A`) → `CUL-01.5G` → `CUL-01.5C` (`CUL-CIERRES`) → `CUL-02` → `CUL-03` → `CUL-04`. | `recepcion` (`CUL-R`, `TAP-R`, `345,6 s/pz` conjunta en `recuento-puestos.json#/puestos/0`); `centro_culata` (`CUL-01.1`..`CUL-01.5C`, `2.534,874 s` sin prep.). | Todas las filas se modelan pieza a pieza (`piezas_simultaneas = 1`); `residencia_secuencial_s_sin_colas = 3.854,874 s`. `CUL-03` ocupa `200 s`, con `140 s` automáticos y `60 s` de manipulación. `CUL-04` ocupa `630 s`. El traslado de la descarga conserva la suma de ambos ciclos. | La ruta conserva los ciclos de estación. El catálogo aporta las reservas de atención y el modelo calcula la espera en una ventana determinista. |
 | **Tapa** (`balance-tapa.json`) | `TAP-R` → `TAP-01` (`ciclo_preliminar_no_liberado`, Escenario 0 en `#/comparativa_escenarios_TAP_01/0`) → `TAP-02` → `TAP-03` → `TAP-04`. | `recepcion` (`TAP-R`, `CUL-R` en `recuento-puestos.json#/puestos/0`). La fila representa la corrida de referencia E0. El inventario comercial adopta E1 según la comparación de escenarios de esta página. | `TAP-03` distingue ciclo físico **`210,0 s / cesta de 4`**, carga equivalente **`52,500 s/pz`** (`53,100 s/pz` con prep.) y espera de formación de lote de **`166,227 s`** (`#/residencia_fisica_serie_s/TAP_03_espera_formacion_lote_3_intervalos_s`), que eleva su residencia física a **`376,827 s`** (`1.238,593 s` en serie) **sin ocupar la lavadora**. `TAP-01` sigue condicionado a `revision_estabilizada` (`mecanica-tapa.json`). | Faltan claves separadas `estado_previo`, `proceso_s`, `auxiliares_s` y `control_s` por fila en `balance-tapa.json#/operaciones_finales_hipotesis/*` (los tiempos residen en `desglose_s` y `manual_s_pieza`). Impide cruzar el desglose automático/manual por subtarea de forma uniforme con `CUL` y `CIG`. |
-| **Cigüeñal** (`ruta-tiempos-ciguenal.json`) | `OP-10` → `OP-20` → `OP-30` → `OP-40` → `OP-50` → `OP-60` → `OP-70` → `OP-80` → `OP-90` (y rama condicional `OP-95`) → `OP-100` → `OP-110` → `OP-120` → `OP-130` → `OP-140`. | `turn_mill_OP30_40_50` (`OP-30`, `OP-40`, `OP-50`, amarre continuo); `centro_taladrado_OP60_110` (`OP-60` y `OP-110` no contiguas); `recepcion_ciguenal` queda aparte de `recepcion`. | `OP-80` distingue ciclo físico **`5.040,0 s / cesta de 36`** frente a carga equivalente **`140,000 s/pz`** (`140,600 s/pz` con prep.). La suma en serie (`6.260,09 s`) excluye espera para formar cesta y enfriamiento en aire (`#/resumen_pieza/limite_residencia`). `OP-95` (~`35–45 s/pz`, `1` unidad) es condicional si `Ra > 0,25 µm` (`#/nota_superacabado_condicional`). | Faltan tiempo de espera de cesta y enfriamiento de `OP-80`, campo `control_s` separado por fila y desglose interno de `operario_s`/`auxiliares_s` en `#/operaciones/*`. Impide cerrar la residencia física completa y las concurrencias de atención. |
+| **Cigüeñal** (`ruta-tiempos-ciguenal.json`) | `OP-10` → `OP-20` → `OP-30` → `OP-40` → `OP-50` → `OP-60` → `OP-70` → `OP-80` → `OP-90` (y rama condicional `OP-95`) → `OP-100` → `OP-110` → `OP-120` → `OP-130` → `OP-140`. | `turn_mill_OP30_40_50` (`OP-30`, `OP-40`, `OP-50`, amarre continuo); `centro_taladrado_OP60_110` (`OP-60` y `OP-110` no contiguas); `recepcion_ciguenal` queda aparte de `recepcion`. | `OP-80` distingue ciclo físico **`5.040,0 s / cesta de 36`** frente a carga equivalente **`140,000 s/pz`** (`140,600 s/pz` con prep.). La suma en serie (`6.260,09 s`) excluye espera para formar cesta y enfriamiento en aire (`#/resumen_pieza/limite_residencia`). `OP-95` (~`35–45 s/pz`, `1` unidad) es condicional si `Ra > 0,25 µm` (`#/nota_superacabado_condicional`). | Faltan en el registro tiempo de espera de cesta y enfriamiento de `OP-80` —aunque el estudio comercial `I-50`/`U-50` ya adopta la hipótesis de **enfriamiento forzado en aire de `60 min` (`3.600 s`) con `3` plazas de cesta (`108` piezas) en `WIP-CIG-2B`** ([dotación y reservas](criterio-modelado-evaluacion.md#dotación-y-reservas-que-pasan-a-comprobación-de-encaje))—, campo `control_s` separado por fila y desglose interno de `operario_s`/`auxiliares_s` en `#/operaciones/*`. Impide cerrar la residencia física completa en el registro y las concurrencias de atención. |
 
 #### Atención manual de culata
 
@@ -485,7 +491,7 @@ El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fa
 | Recurso funcional (sin duplicación) | Operaciones asignadas | Ocupación eq. (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Unidades (`η, A`) | Sensibilidad `[0,80×..1,35×]` |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | Recepción y END (`recepcion_ciguenal`) | `OP-10` | 124,50 | 110,0 | 2 | 3 | `2..3` |
-| Torno de pistas (`torno_pistas_OP20`) | `OP-20` | 55,20 | 18,0 | 1 | 1 | `1..2` |
+| Torno de pistas (`torno_pistas_OP20`) | `OP-20` | 55,20 | 18,0 | 1 | 1 *(comercial `I-50`: 2)* | `1..2` |
 | Turn-mill principal (`turn_mill_OP30_40_50`) | `OP-30, OP-40, OP-50` | **215,80** | 27,0 | **4** | **4** | **`4..6`** |
 | Centro de taladrado (`centro_taladrado_OP60_110`) | `OP-60, OP-110` | 173,39 | 30,0 | 3 | 4 | `3..5` |
 | Celda de inducción (`celda_induccion_OP70`) | `OP-70` | 77,20 | 15,0 | 2 | 2 | `2..2` |
@@ -497,7 +503,7 @@ El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fa
 | Control final y protección (`control_final_OP140`) | `OP-140` (incl. `30 s` brida) | 97,50 | 96,0 | 2 | 2 | `2..3` |
 | **Total familia cigüeñal** | **`OP-10`..`OP-140`** | **1.360,09** | **434,0** | **26** | **30** | **Suma convencional: `6.260,09 s` (`104,33 min`)** |
 
-La suma convencional en serie (`6.260,09 s`) incluye preparación amortizada y no incluye espera de formación de cesta ni enfriamiento exterior; no representa la residencia física completa. La diferencia respecto de la ocupación equivalente (`1.360,09 s/pieza`) procede principalmente del horno de revenido: `5.040 s` de ciclo por cesta de `36`, más `0,6 s/pieza` de preparación amortizada, frente a `140,60 s/pieza` de carga. Los tiempos son hipótesis de estudio: con la banda `0,80×..1,35×`, la suma de las unidades por recurso pasa de `30` a `38` en el extremo alto (`24` en el bajo). La mayor utilización estática del parque condicionado corresponde a `OP-20` (aproximadamente `97,1 %`), no a la mayor carga bruta del turn-mill (`94,9 %` con cuatro unidades). Si `PC-CIG-6` encuentra `Ra` superior a `0,25 µm` con los diámetros en cota, se añade una unidad condicional de `OP-95`, fuera de las `30`, con una banda de unos `35–45 s/pieza`, sin frecuencia ni trabajo humano y sin alterar el stock de `0,30 mm`. Si el diámetro queda fuera de cota, la pieza no pasa a superacabado.
+La suma convencional en serie (`6.260,09 s`) incluye preparación amortizada y no incluye espera de formación de cesta ni enfriamiento exterior; no representa la residencia física completa. La diferencia respecto de la ocupación equivalente (`1.360,09 s/pieza`) procede principalmente del horno de revenido: `5.040 s` de ciclo por cesta de `36`, más `0,6 s/pieza` de preparación amortizada, frente a `140,60 s/pieza` de carga. Los tiempos son hipótesis de estudio: con la banda `0,80×..1,35×`, la suma de las unidades por recurso pasa de `30` a `38` en el extremo alto (`24` en el bajo). En el registro `ruta-tiempos-ciguenal.json` (`1` torno `OP-20`, `30` unidades), la mayor utilización estática del parque condicionado corresponde a `OP-20` (aproximadamente `97,1 %`), por encima del turn-mill (`94,9 %` con cuatro unidades). Sin embargo, el [inventario comercial](inventario-equipos-comerciales.md#preselección-para-dimensionar-las-estaciones-críticas) y la referencia comercial (`I-50` comercial) adoptan **`2` tornos paralelos en `OP-20` (`48,53 %`)**, lo que sitúa el parque base de acero en `31` unidades y traslada el recurso limitante estático a `OP-30–50` (`94,86 %`; ver [contraste simétrico en `I-50` y `U-50`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales)). Si `PC-CIG-6` encuentra `Ra` superior a `0,25 µm` con los diámetros en cota, se añade una unidad condicional de `OP-95`, fuera del parque base, con una banda de unos `35–45 s/pieza`, sin frecuencia ni trabajo humano y sin alterar el stock de `0,30 mm`. Si el diámetro queda fuera de cota, la pieza no pasa a superacabado.
 
 ### Notas de soporte de proceso (inducción, brida, rectificado y superacabado)
 
@@ -841,9 +847,12 @@ comprobación geométrica de cobertura, no simulación física de colisiones.
 
 La preparación del útil por campaña se presupuesta aparte en 1.200 s por
 1.000 tapas, equivalente a 1,2 s/pieza; no sustituye los reglajes manuales
-por pieza ya incluidos. La ocupación para capacidad es 443,272 s/pieza.
-La variante de cuatro conjuntos preajustados queda como alternativa sin
-adoptar; requiere montajes y preparación propios.
+por pieza ya incluidos. La ocupación para capacidad de `E0` es 443,272 s/pieza.
+La variante de cuatro conjuntos preajustados en ATC (`E1`, `310,072 s` de ciclo,
+`311,272 s` de ocupación, `144 s` manuales y `6` centros condicionados) queda
+**adoptada como línea base del inventario y del encaje `I-50` comercial** (sujeta
+a montajes, preparación y verificación de envolvente propios), mientras que `E0`
+permanece en `balance-tapa.json` para reproducibilidad de los contrastes publicados.
 
 El ciclo revisa el contacto JA2 para evitar la estrecha condición de
 Ø18,6 mm de su posición anterior. Se propone JA2=(160;−55) mm en el plano
@@ -1100,8 +1109,8 @@ Para recalcular los tiempos desde las entradas guardadas y publicar
 | --- | --- | --- |
 | Recepción pendiente | Documentación, identificación o inspección sin resolver | Retener separado de preformas liberadas; la devolución al proveedor se decide fuera del flujo disponible |
 | Entrada de cada familia | Abastecimiento y desacoplamiento de la logística | Posiciones identificadas por familia; capacidad y prioridad por definir |
-| Entre bloques | Diferencias de ciclo, transferencia, avería o control | Dibujar posiciones cuando se conozcan operaciones; no crear un buffer obligatorio tras cada máquina |
-| Antes y después del lavado | Disponibilidad del lavado y recepción de la descarga | Distinguir pieza sucia de limpia y proteger la salida; tamaños de espera sin dimensionar |
+| Entre bloques | Diferencias de ciclo, transferencia, avería o control | Capacidades discretas (`WIP-CUL-1`, `WIP-TAP-1`, `WIP-CIG-1/2A/2B/3`, `ESP-CUL-*`) y envolventes comerciales ya definidas a nivel de estudio en `data/distribucion-planta/resultados/encaje-comercial.json` y [criterio de modelado](criterio-modelado-evaluacion.md#capacidad-de-manutención-y-esperas-en-i-50) sin crear un buffer obligatorio tras cada máquina; pendientes ingeniería física de contenedores/maniobras y envolventes definitivas de fabricante |
+| Antes y después del lavado | Disponibilidad del lavado y recepción de la descarga | Distinguir pieza sucia de limpia y proteger la salida; tamaños de espera ya definidos a nivel de estudio (`WIP-CUL-1`, `WIP-TAP-1`, `WIP-CIG-2A/2B/3` en `encaje-comercial.json` y `criterio-modelado-evaluacion.md`), pendientes la ingeniería física de contenedores/maniobras y las envolventes definitivas de fabricante |
 | Retención de calidad | Pieza o lote sin liberar | Retirarla del flujo conforme, bloquear consumo y expedición, y aplicar la clase de su puerta |
 | Producto terminado | Pieza liberada pendiente de pedido o entrega | Conservar protección y estado; sin mezclar pendiente de control con disponible |
 
