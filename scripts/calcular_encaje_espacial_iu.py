@@ -12,13 +12,9 @@ from pathlib import Path
 import almacen_datos as ad
 import contrastar_flujo_culata as cfc
 from _encaje_iu_grafo import build_aisle_graph_and_distances
-from _encaje_iu_html import (
-    _marcador_cruce as _marcador_cruce,
-)
-from _encaje_iu_html import (
-    _svg_for_layout as _svg_for_layout,
-)
-from _encaje_iu_html import (
+from _encaje_iu_html import (  # noqa: F401
+    _marcador_cruce,
+    _svg_for_layout,
     render_esquema_html,
 )
 from calcular_almacenamiento_preliminar import disponer

@@ -73,8 +73,10 @@ def _svg_element_group(el: dict, w_layout: float, scale: float) -> str:
     )
     parts = [
         f'<g class="map-item" data-layer="{layer}" data-id="{escape(el["id"])}">',
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" '
-        f'stroke-width="{stroke_w}" fill-opacity="{opac}"{dash}><title>{title}</title></rect>',
+        (
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" '
+            f'stroke-width="{stroke_w}" fill-opacity="{opac}"{dash}><title>{title}</title></rect>'
+        ),
     ]
     lineas, giro, fuente = ajustar_rotulo(el["id"], nombre, w, h)
     if lineas:
