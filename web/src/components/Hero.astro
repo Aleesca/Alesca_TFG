@@ -1,0 +1,32 @@
+---
+import type { CadKey } from "../lib/schemas.ts";
+import { extraerImagenesCad3d } from "../lib/fuentes.ts";
+
+interface Props {
+  kicker: string;
+  h1: string;
+  leadHtml: string;
+  cadKey?: CadKey;
+  cadCaption?: string;
+}
+
+const { kicker, h1, leadHtml, cadKey, cadCaption } = Astro.props;
+const imagenes = cadKey ? extraerImagenesCad3d() : null;
+const srcB64 = cadKey && imagenes ? imagenes[cadKey] : null;
+---
+
+<header class={`hero ${srcB64 ? "con-cad" : ""}`}>
+  <div>
+    <p class="hero-kicker">{kicker}</p>
+    <h1>{h1}</h1>
+    <p class="hero-lead" set:html={leadHtml} />
+  </div>
+  {
+    srcB64 && cadCaption && (
+      <div class="hero-cad-box">
+        <img src={srcB64} alt={cadCaption} />
+        <div class="hero-cad-cap">{cadCaption}</div>
+      </div>
+    )
+  }
+</header>

@@ -1,0 +1,74 @@
+---
+import DataTable from "./DataTable.astro";
+import Callout from "./Callout.astro";
+import ChartCard from "./ChartCard.astro";
+import PlantPlanViewer from "./PlantPlanViewer.astro";
+import FilesExplorer from "./FilesExplorer.astro";
+import type { PaqueteData } from "../lib/schemas.ts";
+
+interface Props {
+  paquete: PaqueteData;
+  idPrefix?: string;
+}
+
+const { paquete, idPrefix = "" } = Astro.props;
+---
+
+{
+  paquete.sections.map((sec) => (
+    <section class="bloque" id={`${idPrefix}${sec.id}`}>
+      <h2>{sec.heading}</h2>
+
+      {sec.paragraphsHtml?.map((p) => (
+        <p set:html={p} />
+      ))}
+
+      {sec.bullets && (
+        <ul>
+          {sec.bullets.map((b) => (
+            <li>
+              {b.strong && <strong>{b.strong} </strong>}
+              <span set:html={b.textHtml} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {sec.callout && <Callout callout={sec.callout} />}
+
+      {sec.cardLinks && (
+        <div class="card-grid">
+          {sec.cardLinks.map((card) => (
+            <div class="card">
+              <h4>
+                <a href={card.href}>{card.title}</a>
+              </h4>
+              <p>{card.summary}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {sec.table && <DataTable tabla={sec.table} />}
+
+      {sec.figures?.map((fig) => (
+        <ChartCard figure={fig} />
+      ))}
+
+      {sec.afterParagraphsHtml?.map((p) => (
+        <p set:html={p} />
+      ))}
+
+      {sec.showPlantViewer && <PlantPlanViewer />}
+    </section>
+  ))
+}
+
+{
+  paquete.archivos && (
+    <FilesExplorer
+      archivos={paquete.archivos}
+      secId={`${idPrefix}archivos-fase`}
+    />
+  )
+}

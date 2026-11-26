@@ -41,3 +41,8 @@ dist/
 
 #arquitectura de datos 
 /docs/arquitectura-datos.html
+
+# Proyecto web de presentación de operaciones (artefactos generados)
+/web/node_modules/
+/web/.astro/
+/web/dist/

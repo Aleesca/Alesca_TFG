@@ -1,0 +1,66 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import KpiGrid from "../components/KpiGrid.astro";
+import PaqueteContenido from "../components/PaqueteContenido.astro";
+import { PAQUETE_00 } from "../data/paquete-00-inicio.ts";
+import { PAQUETE_01 } from "../data/paquete-01-programa.ts";
+import { PAQUETE_02 } from "../data/paquete-02-culata.ts";
+import { PAQUETE_03 } from "../data/paquete-03-tapa.ts";
+import { PAQUETE_04 } from "../data/paquete-04-ciguenal.ts";
+import { PAQUETE_05 } from "../data/paquete-05-simulacion.ts";
+import { PAQUETE_06 } from "../data/paquete-06-planta.ts";
+import { PAQUETE_07 } from "../data/paquete-07-emplazamiento.ts";
+import type { PaqueteData } from "../lib/schemas.ts";
+
+const TODOS_PAQUETES: ReadonlyArray<{ id: string; prefix: string; data: PaqueteData }> = [
+  { id: "paquete-01", prefix: "p01-", data: PAQUETE_01 },
+  { id: "paquete-02", prefix: "p02-", data: PAQUETE_02 },
+  { id: "paquete-03", prefix: "p03-", data: PAQUETE_03 },
+  { id: "paquete-04", prefix: "p04-", data: PAQUETE_04 },
+  { id: "paquete-05", prefix: "p05-", data: PAQUETE_05 },
+  { id: "paquete-06", prefix: "p06-", data: PAQUETE_06 },
+  { id: "paquete-07", prefix: "p07-", data: PAQUETE_07 },
+];
+
+const paqueteUnificado: PaqueteData = {
+  ...PAQUETE_00,
+  slug: "/completo",
+  pageTitle: "Operaciones del proyecto · Vista completa unificada",
+  kicker: "Vista completa continua · Bloques 00 a 07",
+  h1: "Presentación integral del bloque de operaciones (todos los paquetes)",
+  leadHtml:
+    "Recorrido continuo de principio a fin por la estrategia productiva, culata, tapa de culata, cigüeñal, simulación de planta, equipos comerciales, planos interactivos e impacto en el emplazamiento.",
+  toc: [
+    { id: "p00-punto-partida", label: "00 · Resumen ejecutivo" },
+    { id: "paquete-01", label: "01 · Programa y estrategia" },
+    { id: "paquete-02", label: "02 · Culata de aluminio" },
+    { id: "paquete-03", label: "03 · Tapa de culata" },
+    { id: "paquete-04", label: "04 · Cigüeñal forjado" },
+    { id: "paquete-05", label: "05 · Simulación y flujos" },
+    { id: "paquete-06", label: "06 · Equipos y planos" },
+    { id: "paquete-07", label: "07 · Parcela y cierre" },
+  ],
+  siguiente: undefined,
+};
+---
+
+<BaseLayout paquete={paqueteUnificado} mostrarContenidoPorDefecto={false}>
+  <PaqueteContenido paquete={PAQUETE_00} idPrefix="p00-" />
+
+  {
+    TODOS_PAQUETES.map(({ id, prefix, data }) => (
+      <div class="paquete-divisor" id={id}>
+        <Hero
+          kicker={data.kicker}
+          h1={data.h1}
+          leadHtml={data.leadHtml}
+          cadKey={data.cadKey}
+          cadCaption={data.cadCaption}
+        />
+        <KpiGrid kpis={data.kpis} />
+        <PaqueteContenido paquete={data} idPrefix={prefix} />
+      </div>
+    ))
+  }
+</BaseLayout>

@@ -1,0 +1,44 @@
+---
+import { NAVEGACION } from "../data/navegacion.ts";
+
+interface Props {
+  archivoActual: string;
+}
+
+const { archivoActual } = Astro.props;
+---
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="nav-links" aria-label="Navegación principal">
+      {
+        NAVEGACION.map((item) => (
+          <a
+            class={`nav-pill ${item.href === archivoActual ? "active" : ""}`}
+            href={item.href}
+            title={item.subtitle}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="topbar-tools">
+      <button
+        type="button"
+        class="btn-tool"
+        id="btn-modo"
+        aria-pressed="false"
+        title="Oculta rutas de archivo para proyectar ante terceros"
+      >
+        Modo exposición
+      </button>
+      <button type="button" class="btn-tool" id="btn-theme">
+        Tema oscuro
+      </button>
+      <button type="button" class="btn-tool" onclick="window.print()">
+        Imprimir / PDF
+      </button>
+    </div>
+  </div>
+</header>

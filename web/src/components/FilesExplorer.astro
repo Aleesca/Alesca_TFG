@@ -1,0 +1,87 @@
+---
+import type { Archivo } from "../lib/schemas.ts";
+import { urlArchivoRepo, validarArchivosEnDisco } from "../lib/fuentes.ts";
+
+interface Props {
+  archivos: Archivo[];
+  secId?: string;
+}
+
+const { archivos, secId = "archivos-fase" } = Astro.props;
+const validados = validarArchivosEnDisco(archivos);
+
+const categorias: ReadonlyArray<{ key: string; label: string }> = [
+  { key: "todos", label: "Todos" },
+  { key: "calculo", label: "Cálculo en Python" },
+  { key: "cad3d", label: "Inspección y modelos 3D" },
+  { key: "simulacion", label: "Simulación" },
+  { key: "plano", label: "Planos y visuales" },
+  { key: "doc", label: "Documentación y normas" },
+];
+
+const etiquetaCat: Record<Archivo["cat"], { label: string; cls: string }> = {
+  calculo: { label: "Cálculo", cls: "info" },
+  cad3d: { label: "Modelo / 3D", cls: "culata" },
+  simulacion: { label: "Simulación", cls: "tapa" },
+  plano: { label: "Plano / Visual", cls: "ciguenal" },
+  doc: { label: "Documentación", cls: "ok" },
+};
+---
+
+<section class="bloque archivos-explorer" id={secId}>
+  <h2>Scripts, modelos y archivos utilizados en esta fase</h2>
+  <p>
+    Cada elemento se describe por su función real en el proyecto y enlaza al archivo versionado en
+    GitHub. Para proyectar sin rutas de repositorio, activa el botón <strong>Modo exposición</strong>
+    en la barra superior.
+  </p>
+  <div class="archivos-toolbar">
+    <input
+      class="archivos-search"
+      type="search"
+      placeholder="Filtrar por descripción, pieza o tipo de estudio..."
+      aria-label="Filtrar archivos"
+    />
+    <div class="filtro-pills">
+      {
+        categorias.map((c, idx) => (
+          <button
+            type="button"
+            class={`filtro-btn ${idx === 0 ? "active" : ""}`}
+            data-cat={c.key}
+          >
+            {c.label}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <div class="archivos-grid">
+    {
+      validados.map((item) => {
+        const meta = etiquetaCat[item.cat];
+        const href = urlArchivoRepo(item.ruta);
+        return (
+          <article class="archivo-card" data-cat={item.cat}>
+            <div class="archivo-top">
+              <div class="archivo-titulo">{item.title}</div>
+              <span class={`badge ${meta.cls}`}>{meta.label}</span>
+            </div>
+            <div class="archivo-desc">{item.desc}</div>
+            <div class="archivo-foot">
+              <span class="ruta-archivo">{item.ruta}</span>
+              <a
+                href={href}
+                data-repo-path={item.ruta}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Ver en GitHub ↗
+              </a>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>

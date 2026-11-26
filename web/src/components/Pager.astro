@@ -1,0 +1,31 @@
+---
+interface Props {
+  anterior?: { href: string; label: string };
+  siguiente?: { href: string; label: string };
+}
+
+const { anterior, siguiente } = Astro.props;
+---
+
+{
+  (anterior || siguiente) && (
+    <nav class="pager" aria-label="Navegación entre paquetes">
+      {anterior ? (
+        <a href={anterior.href}>
+          <small>← Paquete anterior</small>
+          <strong>{anterior.label}</strong>
+        </a>
+      ) : (
+        <span />
+      )}
+      {siguiente ? (
+        <a href={siguiente.href} style="text-align:right">
+          <small>Siguiente paquete →</small>
+          <strong>{siguiente.label}</strong>
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}

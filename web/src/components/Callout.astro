@@ -1,0 +1,14 @@
+---
+import type { Callout } from "../lib/schemas.ts";
+
+interface Props {
+  callout: Callout;
+}
+
+const { callout } = Astro.props;
+---
+
+<div class={`callout ${callout.tone}`}>
+  <strong>{callout.lead}</strong>{" "}
+  <span set:html={callout.textHtml} />
+</div>

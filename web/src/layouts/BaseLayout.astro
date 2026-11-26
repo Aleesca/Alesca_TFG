@@ -1,0 +1,239 @@
+---
+import "../styles/global.css";
+import NavBar from "../components/NavBar.astro";
+import Hero from "../components/Hero.astro";
+import KpiGrid from "../components/KpiGrid.astro";
+import PaqueteContenido from "../components/PaqueteContenido.astro";
+import Pager from "../components/Pager.astro";
+import type { PaqueteData } from "../lib/schemas.ts";
+
+interface Props {
+  paquete: PaqueteData;
+  mostrarContenidoPorDefecto?: boolean;
+}
+
+const { paquete, mostrarContenidoPorDefecto = true } = Astro.props;
+const tieneToc = paquete.toc.length > 0;
+---
+
+<!doctype html>
+<html lang="es" data-theme="light" data-modo="tecnico">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{paquete.pageTitle}</title>
+  </head>
+  <body>
+    <NavBar archivoActual={paquete.slug} />
+
+    <div class={`page-shell ${tieneToc ? "" : "sin-toc"}`}>
+      {
+        tieneToc && (
+          <aside class="toc" aria-label="Índice del paquete">
+            <p class="toc-title">Contenido</p>
+            {paquete.toc.map((item) => (
+              <a href={`#${item.id}`}>{item.label}</a>
+            ))}
+          </aside>
+        )
+      }
+
+      <main class="main-col">
+        <Hero
+          kicker={paquete.kicker}
+          h1={paquete.h1}
+          leadHtml={paquete.leadHtml}
+          cadKey={paquete.cadKey}
+          cadCaption={paquete.cadCaption}
+        />
+
+        <KpiGrid kpis={paquete.kpis} />
+
+        {mostrarContenidoPorDefecto && <PaqueteContenido paquete={paquete} />}
+
+        <slot />
+
+        <Pager anterior={paquete.anterior} siguiente={paquete.siguiente} />
+      </main>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const root = document.documentElement;
+        const btnTheme = document.getElementById("btn-theme");
+        const btnModo = document.getElementById("btn-modo");
+
+        function setTheme(theme) {
+          root.setAttribute("data-theme", theme);
+          try {
+            localStorage.setItem("tfg_ops_theme", theme);
+          } catch {}
+          if (btnTheme) {
+            btnTheme.textContent = theme === "dark" ? "Tema claro" : "Tema oscuro";
+          }
+        }
+
+        function setModo(exp) {
+          root.setAttribute("data-modo", exp ? "exposicion" : "tecnico");
+          try {
+            localStorage.setItem("tfg_ops_modo", exp ? "exposicion" : "tecnico");
+          } catch {}
+          if (btnModo) {
+            btnModo.setAttribute("aria-pressed", exp ? "true" : "false");
+            btnModo.textContent = exp ? "Modo exposición: activo" : "Modo exposición";
+          }
+        }
+
+        let storedTheme = "light";
+        let storedModo = false;
+        try {
+          storedTheme = localStorage.getItem("tfg_ops_theme") || "light";
+          storedModo = localStorage.getItem("tfg_ops_modo") === "exposicion";
+        } catch {}
+        setTheme(storedTheme);
+        setModo(storedModo);
+
+        if (btnTheme) {
+          btnTheme.addEventListener("click", function () {
+            setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+          });
+        }
+        if (btnModo) {
+          btnModo.addEventListener("click", function () {
+            setModo(root.getAttribute("data-modo") !== "exposicion");
+          });
+        }
+
+        document.querySelectorAll(".archivos-explorer").forEach(function (explorer) {
+          const search = explorer.querySelector(".archivos-search");
+          const pills = explorer.querySelectorAll(".filtro-btn");
+          const cards = explorer.querySelectorAll(".archivo-card");
+          let catActiva = "todos";
+
+          function filtrarArchivos() {
+            const q = (search ? search.value : "").trim().toLowerCase();
+            cards.forEach(function (c) {
+              const cat = c.dataset.cat || "";
+              const txt = (c.textContent || "").toLowerCase();
+              const okCat = catActiva === "todos" || cat === catActiva;
+              const okTxt = !q || txt.includes(q);
+              c.classList.toggle("oculto", !(okCat && okTxt));
+            });
+          }
+
+          if (search) search.addEventListener("input", filtrarArchivos);
+          pills.forEach(function (p) {
+            p.addEventListener("click", function () {
+              pills.forEach(function (x) {
+                x.classList.remove("active");
+              });
+              p.classList.add("active");
+              catActiva = p.dataset.cat || "todos";
+              filtrarArchivos();
+            });
+          });
+        });
+
+        const zoomBar = document.getElementById("zoom-bar");
+        const inspector = document.getElementById("plano-inspector");
+        const msgNave =
+          "Pasa el cursor, pulsa o navega con teclado sobre una zona del plano para ver su función real y medidas.";
+        const msgSocial =
+          "Vista del edificio social en tres plantas (sin recintos interactivos de nave ni zoom vectorial).";
+
+        document.querySelectorAll(".tab-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = btn.dataset.tab;
+            document.querySelectorAll(".tab-btn").forEach(function (b) {
+              const active = b === btn;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            document.querySelectorAll(".tab-pane").forEach(function (pane) {
+              pane.classList.toggle("active", pane.id === id);
+            });
+            const esSocial = id === "pane-social";
+            if (zoomBar) {
+              zoomBar.style.display = esSocial ? "none" : "";
+            }
+            if (inspector) {
+              inspector.textContent = esSocial ? msgSocial : msgNave;
+            }
+          });
+        });
+
+        if (inspector) {
+          document.querySelectorAll(".svg-light-frame svg .map-item").forEach(function (g) {
+            const titleEl = g.querySelector("title");
+            const descEl = g.querySelector("desc");
+            const title = titleEl ? titleEl.textContent : "";
+            const extra = descEl ? descEl.textContent : "";
+            const texto = extra ? title + " — " + extra : title;
+            if (!texto) return;
+            g.style.cursor = "pointer";
+            g.setAttribute("tabindex", "0");
+            g.setAttribute("role", "button");
+            g.setAttribute("aria-label", texto);
+            function anunciar() {
+              inspector.textContent = "Zona seleccionada: " + texto;
+            }
+            g.addEventListener("mouseenter", anunciar);
+            g.addEventListener("click", anunciar);
+            g.addEventListener("focus", anunciar);
+            g.addEventListener("keydown", function (ev) {
+              if (ev.key === "Enter" || ev.key === " ") {
+                ev.preventDefault();
+                anunciar();
+              }
+            });
+          });
+        }
+
+        let zoomFactor = 1;
+        const zoomReadout = document.getElementById("zoom-readout");
+        function aplicarZoom() {
+          document.querySelectorAll(".plano-zoom-stage").forEach(function (stage) {
+            stage.style.width = zoomFactor === 1 ? "" : Math.round(zoomFactor * 100) + "%";
+          });
+          if (zoomReadout) {
+            zoomReadout.textContent = Math.round(zoomFactor * 100) + " %";
+          }
+        }
+        document.querySelectorAll("[data-zoom]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const op = btn.dataset.zoom;
+            if (op === "in") zoomFactor = Math.min(2.2, +(zoomFactor + 0.2).toFixed(1));
+            else if (op === "out") zoomFactor = Math.max(0.8, +(zoomFactor - 0.2).toFixed(1));
+            else zoomFactor = 1;
+            aplicarZoom();
+          });
+        });
+
+        const tocLinks = Array.from(document.querySelectorAll(".toc a"));
+        const sections = tocLinks
+          .map(function (a) {
+            const href = a.getAttribute("href");
+            return href ? document.querySelector(href) : null;
+          })
+          .filter(Boolean);
+        if (sections.length && "IntersectionObserver" in window) {
+          const obs = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (en) {
+                if (en.isIntersecting) {
+                  tocLinks.forEach(function (l) {
+                    l.classList.toggle("active", l.getAttribute("href") === "#" + en.target.id);
+                  });
+                }
+              });
+            },
+            { rootMargin: "-20% 0px -65% 0px" },
+          );
+          sections.forEach(function (s) {
+            obs.observe(s);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
