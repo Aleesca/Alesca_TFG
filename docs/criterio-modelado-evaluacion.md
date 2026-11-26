@@ -580,17 +580,25 @@ y el [modelo de manutención](#capacidad-de-manutención-y-esperas-en-i-50).
 
 ## Decisiones todavía pendientes
 
-Siguen pendientes la compatibilidad de las fuentes de mercado con la demanda
-del caso genérico y sus condiciones de uso. La demanda de referencia y las
-rutas de estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
+Con los resultados de geometría comercial y manutención queda cerrada **`I-50`
+comercial (`204,6 × 116,2 m`, `14` pares totales de manutención en `base`)** como
+[configuración interior de referencia](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial)
+para la fase siguiente de detalle conforme a `VDI 5200 Blatt 1`. Siguen
+pendientes la compatibilidad de las fuentes de mercado con la demanda del caso
+genérico y sus condiciones de uso. La demanda de referencia y las rutas de
+estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
 y en las [rutas de fabricación](rutas-fabricacion.md). Las trece réplicas
 comunes del contraste estocástico de personal cierran la semiamplitud marginal
 del 5 % en `S2` sobre la ventana de referencia (mientras la campaña base sin
 personal conserva diez réplicas). También siguen pendientes los datos y
 parámetros de simulación que esa ventana no fija, las distribuciones concretas,
-la plantilla industrial definitiva y su nómina, la ratificación documental u OEM
-de las hipótesis de estudio del reparto local (soporte local de `2` piezas,
-`15 s/pieza` en parada local, `4` pares locales base —o `5` con `(1, 1, 1, 2)` en
-`U-50`— y puerto frontal fijo único por módulo `8×8 m`), la precisión y las
-réplicas necesarias en comparaciones estocásticas, los umbrales de decisión
-industrial y la función económica.
+la plantilla industrial definitiva y su nómina (`94` puestos directos de estudio
+como punto de partida comercial, sin indirectos ni relevos cerrados), las
+interferencias dinámicas de tráfico y retorno de portapiezas, la ratificación
+documental u OEM de las hipótesis de estudio del reparto local (soporte local de
+`2` piezas, `15 s/pieza` en parada local, `4` pares locales + `2` entre esperas
+con `(1, 1, 1, 1)` ya revalidado en `U-50` comercial —frente al antecedente
+histórico de `5` con `(1, 1, 1, 2)` en `U-50` sin compactar— y puerto frontal
+fijo único por módulo `8×8 m`), la precisión y las réplicas necesarias en
+comparaciones estocásticas, los umbrales de decisión industrial y la función
+económica.

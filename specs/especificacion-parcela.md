@@ -1,7 +1,7 @@
 # Ficha de requisitos de parcela
 
 Cribado documental para la planta de mecanizado de culatas, tapas y cigüeñales.
-Se aplica a las dos alternativas de la [distribución preliminar](../docs/distribucion-planta.md#envolvente-provisional-de-la-nave-y-comprobación-de-suficiencia), con 29.250 m² de huella y 30.690 m² construidos. El encaje se debe comprobar sobre el contorno y las afecciones de cada finca.
+La **configuración interior de referencia cerrada** es **`I-50` comercial (`204,6 × 116,2 m`, `23.774,52 m²` PB / `25.214,52 m²` construidos)** con almacenes `5N/5N` a `3,60 m` bajo `10,0–10,5 m` libres; **`U-50` comercial (`193,0 × 125,2 m`, `24.163,60 / 25.603,60 m²`)** se conserva como contingencia documentada para parcelas compactas o de frente único ([decisión `I` vs `U`](../docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial)). Las secciones históricas siguientes conservan también el antecedente sin compactar (`29.250 m²` / `30.690 m²`); el encaje definitivo se debe comprobar sobre el contorno y las afecciones de cada finca.
 
 ## Implantación exterior
 
@@ -29,7 +29,7 @@ Como prueba de proporción para el dibujo de cribado, cuatro filas de 70 plazas 
 
 Reservar un itinerario perimetral para bomberos y los espacios de intervención exigibles por fachada. Mantenerlos utilizables con los muelles y la espera ocupados. El retranqueo se mide por lindero con el planeamiento y las afecciones aplicables. Solo computar una banda de retranqueo para un uso exterior cuando ese uso esté permitido y su geometría y disponibilidad queden comprobadas. Dibujar las superficies exteriores como polígonos y medir su unión para contar una sola vez los usos compatibles.
 
-El edificio supera 1.000 m² en planta. En el encaje ordinario, reservar 6 m de ancho libre en las fachadas de intervención, con altura libre igual a la del edificio, separación máxima de 15 m a fachada, recorrido máximo de 30 m hasta los accesos necesarios, pendiente de hasta el 10 % y resistencia al punzonamiento de 100 kN sobre 20 cm de diámetro. La fachada accesible de referencia cubre al menos el 15 % del perímetro, **107,7 m en I y 103,5 m en U**, con huecos y accesos según reglamento. En el vial de aproximación comprobar 5 m de ancho libre en recta, 4,5 m de gálibo y 20 kN/m² de capacidad portante. En curva comprobar radios interiores y exteriores de 5,3 y 12,5 m y 7,2 m de ancho libre. En fondos de saco de más de 20 m prever cambio de sentido. [RD 164/2025, anexo II, sección 4](https://www.boe.es/buscar/act.php?id=BOE-A-2025-7190#ai-2).
+El edificio supera 1.000 m² en planta. En el encaje ordinario, reservar 6 m de ancho libre en las fachadas de intervención, con altura libre igual a la del edificio, separación máxima de 15 m a fachada, recorrido máximo de 30 m hasta los accesos necesarios, pendiente de hasta el 10 % y resistencia al punzonamiento de 100 kN sobre 20 cm de diámetro. La fachada accesible cubre al menos el 15 % del perímetro: **`96,24 m` en la configuración interior de referencia `I-50` comercial** (`95,46 m` en la contingencia `U-50` comercial; en el antecedente histórico sin compactar de `29.250 m²` eran `107,7 m` en `I` y `103,5 m` en `U`), con huecos y accesos según reglamento. En el vial de aproximación comprobar 5 m de ancho libre en recta, 4,5 m de gálibo y 20 kN/m² de capacidad portante. En curva comprobar radios interiores y exteriores de 5,3 y 12,5 m y 7,2 m de ancho libre. En fondos de saco de más de 20 m prever cambio de sentido. [RD 164/2025, anexo II, sección 4](https://www.boe.es/buscar/act.php?id=BOE-A-2025-7190#ai-2).
 
 ## Altura libre y ampliación
 
@@ -74,11 +74,9 @@ Si se ensayan 35 m ante cada frente y 334 plazas de turismos, la banda Sur de I 
 
 ### Ocupación, edificabilidad y altura
 
-Aplicar a la parcela la superficie computable que defina su ordenanza. El techo de ocupación debe admitir **29.250 m² en planta baja** y el de edificabilidad **30.690 m² construidos** con las plantas elevadas de `SUP-08`. Estas cifras corresponden a la nave de referencia. Añadir los elementos exteriores computables cuando los haya, como una garita o marquesina. Verificar los límites absolutos, la altura y el número de plantas permitidos, y comprobar por separado si la huella cabe dentro del polígono edificable. Para estas comprobaciones usar los parámetros de cada finca. Los techos efectivos de planta baja de los encajes históricos pueden combinar ocupación y edificabilidad en un solo valor.
+Aplicar a la parcela la superficie computable que defina su ordenanza. Para la **referencia interior cerrada `I-50` comercial** (`204,6 × 116,2 m`), el techo de ocupación debe admitir **`23.774,52 m²` en planta baja** y el de edificabilidad **`25.214,52 m²` construidos** con las plantas elevadas de `SUP-08` (en la contingencia `U-50` comercial, `24.163,60` y `25.603,60 m²`), cuyas exigencias completas figuran en [los requisitos impuestos por `I-50` comercial](#requisitos-de-parcela-impuestos-por-la-referencia-interior-i-50-comercial). Si la ordenanza expresa los techos como coeficientes sobre una misma superficie computable `A`, pedir `ocupación máxima >= 23.774,52 / A` y `edificabilidad máxima >= 25.214,52 / A` (`>= 48,12 %` y `>= 0,5103 m²/m²` sobre la caja orientativa base de `49.408,32 m²`, y `>= 45,03 %` y `>= 0,4776 m²/m²` sobre la de sensibilidad de `52.792,32 m²`). Añadir los elementos exteriores computables cuando los haya, como una garita o marquesina, y verificar por separado los límites absolutos, la altura, el número de plantas y el encaje de la huella dentro del polígono edificable de cada finca.
 
-Si la ordenanza expresa los techos como coeficientes sobre una misma superficie computable `A`, pedir `ocupación máxima ≥ 29.250 / A` y `edificabilidad máxima ≥ 30.690 / A`. Para los rectángulos de referencia, si se computa toda el área y la nave agota las superficies indicadas, las relaciones son aproximadamente **50,54 % y 0,5303 m²/m² en I**, y **58,15 % y 0,6101 m²/m² en U**. Si hay coeficientes publicados `o` y `e`, el suelo computable debe alcanzar a la vez `29.250 / o` y `30.690 / e`. La superficie computable y la geometría útil se comprueban por separado. Un escenario de almacén alto solo reduce los numeradores después de revalidar el encaje y confirmar su altura exterior, carretillas y protección contra incendios.
-
-Con `o = 0,45` y `e = 0,45 m²/m²` sobre la misma base, el techo construido exigiría al menos **68.200 m² computables**, por encima de los 65.000 m² que exige la huella. Todavía habría que verificar la forma útil de la parcela y sus exteriores.
+Como **antecedente histórico sin compactar** (`3N/2N` a `4,2 m`), los encajes previos exigían **29.250 m² en planta baja** y **30.690 m² construidos** (coeficientes sobre sus cajas previas de **50,54 % y 0,5303 m²/m² en `I`**, y **58,15 % y 0,6101 m²/m² en `U`**, o **68.200 m² computables** con `o = 0,45` y `e = 0,45 m²/m²`). Todo aumento de altura o compacidad de almacenaje requiere confirmar gálibo, estructura, carretillas y protección contra incendios.
 
 ### Cribado con almacenamiento en altura
 
@@ -107,12 +105,14 @@ reservar patios, viales y zonas afectadas. La altura exterior, el contorno
 edificable, las maniobras y la autonomía del lote de PLATEA también
 requieren comprobación.
 
-Con el programa evaluado procede abrir el cribado a **parcelas de al menos
-50.000 m²**. Es un filtro de búsqueda. Las cajas de referencia aún
-requieren 57.876 m² en I y 50.301 m² en U. Comprobar la forma útil,
-los coeficientes de ocupación y edificabilidad, la altura y el encaje
-de los exteriores. PLATEA y PLAZA quedan como
-candidaturas condicionadas a que un redibujo demuestre cabida.
+Con aquel escenario intermedio sin compactar se abrió históricamente el cribado
+a **parcelas de al menos 50.000 m²** como filtro previo de búsqueda (entonces
+las cajas eran `57.876 m²` en `I` y `50.301 m²` en `U`), dejando a `PLATEA` y
+`PLAZA` condicionadas a redibujo; las exigencias vigentes tras el redibujo
+comercial compactado figuran al final de este apartado y en
+[los requisitos de parcela de I-50 comercial](#requisitos-de-parcela-impuestos-por-la-referencia-interior-i-50-comercial),
+siempre sujetas a comprobar el contorno útil, los coeficientes sobre superficie
+computable, la altura y los exteriores de cada finca.
 
 Como sensibilidad de geometría, se ensaya un pasillo de **3,60 m** en
 ambos almacenes. Se conservan las 1.607 posiciones por familia de
@@ -132,7 +132,35 @@ se requiere comprobar el pasillo con la unidad cargada, maniobras,
 protecciones, cruces y régimen de
 circulación. [Retráctiles y estanterías](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención).
 
-El redibujo comercial compactado en paridad de `I-50` y `U-50` sobre el parque común de `125` puestos base + `OP-95`, almacenes `5N/5N` con pasillo de `3,60 m` (`10,0–10,5 m` bajo cercha) y `WIP-CIG-2B` de `3` cestas (`108` piezas) reduce la nave a **`204,6 × 116,2 m` (`23.774,52 m²` PB / `25.214,52 m²` construidos)** en `I-50` comercial y **`193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²` construidos)** en `U-50` comercial. Con estas envolventes ambas cumplen el techo de ocupación PB de `PLATEA LI-1.7` (`+865,73 m²` en `I` y `+476,65 m²` en `U`) y `PLAZA ALI-30` (`+1.555,23 m²` en `I` y `+1.166,15 m²` en `U`), así como su edificabilidad total, pero siguen sin admitir los exteriores en ninguna de las dos fincas: la suma parcial `PB + 8.340 m² + 160 m²` (`32.274,52 m²` en `I` y `32.663,60 m²` en `U`) deja solo `2.925,84 m²` (`PLATEA`) y `1.498,48 m²` (`PLAZA`) para `I` (`2.536,76` y `1.109,40 m²` para `U`) antes de patios `32 m`, vial PCI y retranqueos. Sus rectángulos exteriores de cribado aplican la regla de banda Sur `P_S = ceil(A_aparcamiento / L_nave)` (`41 m` base y `49 m` sensibilidad en `I`; `44 m` y `52 m` en `U`) y resultan en **`288,6 × 171,2 m` (`49.408,32 m²`; `o >= 48,12 %`, `e >= 0,5103`)** en `I-50` comercial (`52.792,32 m²` con `35 m` / `334` plazas; fachada accesible `15 %` = `96,24 m`; conservar fija la banda histórica de `43 m` daría `288,6 × 173,2 m = 49.985,52 m²`, todavía por debajo de `50.000 m²`) y **`241,0 × 183,2 m` (`44.151,20 m²`; `o >= 54,73 %`, `e >= 0,5799`)** en `U-50` comercial (`46.652,80 m²` en sensibilidad; fachada accesible `15 %` = `95,46 m`). En `I`, `OP-IN` cuenta con `42,0 m` en fachada Oeste y `OP-OUT` con `12,0 m` en Este; en `U`, ambos tramos quedan en `12,0 m` al Oeste y el ensayo de `3` puertas a `16 m` exigiría girar o alargar los bloques. El registro y los planos a escala residen en `data/distribucion-planta/resultados/encaje-comercial.json` y [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html); la elección entre `I-50` y `U-50` queda pendiente del contraste dinámico de manutención y cierre comparativo.
+El redibujo comercial compactado en paridad de `I-50` y `U-50` sobre el parque común de `125` puestos base + `OP-95`, almacenes `5N/5N` con pasillo de `3,60 m` (`10,0–10,5 m` bajo cercha) y `WIP-CIG-2B` de `3` cestas (`108` piezas) reduce la nave a **`204,6 × 116,2 m` (`23.774,52 m²` PB / `25.214,52 m²` construidos)** en `I-50` comercial y **`193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²` construidos)** en `U-50` comercial. Con estas envolventes ambas cumplen el techo de ocupación PB de `PLATEA LI-1.7` (`+865,73 m²` en `I` y `+476,65 m²` en `U`) y `PLAZA ALI-30` (`+1.555,23 m²` en `I` y `+1.166,15 m²` en `U`), así como su edificabilidad total, pero siguen sin admitir los exteriores en ninguna de las dos fincas: la suma parcial `PB + 8.340 m² + 160 m²` (`32.274,52 m²` en `I` y `32.663,60 m²` en `U`) deja solo `2.925,84 m²` (`PLATEA`) y `1.498,48 m²` (`PLAZA`) para `I` (`2.536,76` y `1.109,40 m²` para `U`) antes de patios `32 m`, vial PCI y retranqueos. Sus rectángulos exteriores de cribado aplican la regla de banda Sur `P_S = ceil(A_aparcamiento / L_nave)` (`41 m` base y `49 m` sensibilidad en `I`; `44 m` y `52 m` en `U`) y resultan en **`288,6 × 171,2 m` (`49.408,32 m²`; `o >= 48,12 %`, `e >= 0,5103`)** en `I-50` comercial (`52.792,32 m²` con `35 m` / `334` plazas; fachada accesible `15 %` = `96,24 m`; conservar fija la banda histórica de `43 m` daría `288,6 × 173,2 m = 49.985,52 m²`, todavía por debajo de `50.000 m²`) y **`241,0 × 183,2 m` (`44.151,20 m²`; `o >= 54,73 %`, `e >= 0,5799`)** en `U-50` comercial (`46.652,80 m²` en sensibilidad; fachada accesible `15 %` = `95,46 m`). En `I`, `OP-IN` cuenta con `42,0 m` en fachada Oeste y `OP-OUT` con `12,0 m` en Este; en `U`, ambos tramos quedan en `12,0 m` al Oeste y el ensayo de `3` puertas a `16 m` exigiría girar o alargar los bloques. El registro y los planos a escala residen en `data/distribucion-planta/resultados/encaje-comercial.json` y [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html), y el contraste dinámico simétrico de manutención figura en `data/fabricacion/resultados/contraste-manutencion-comercial-iu.json`.
+
+### Requisitos de parcela impuestos por la referencia interior I-50 comercial
+
+La selección de **`I-50` comercial** como configuración interior de referencia ([justificación completa `I` vs `U`](../docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial)) impone al emplazamiento las siguientes condiciones mínimas de admisión geométrica y logística (manteniendo abierta la selección definitiva de finca):
+
+| Parámetro de parcela impuesto | Requisito para `I-50` comercial (referencia) | Contingencia `U-50` comercial (parcela compacta) |
+| --- | --- | --- |
+| Caja edificada e impermeabilizada de nave | **`204,6 × 116,2 m`** (`23.774,52 m²` PB / `25.214,52 m²` construidos con `SUP-08` `P2+P3`; relación `1,761:1`) | `193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²` construidos; `+389,08 m²` PB) |
+| Rectángulo exterior de cribado (base `32 m` / `8.340 m²` aparcamiento, `P_S = ceil(A/L)`) | **`288,6 × 171,2 m = 49.408,32 m²`** (`P_S = 41 m`; `49.985,52 m²` con banda fija `43 m`) | **`241,0 × 183,2 m = 44.151,20 m²`** (`P_S = 44 m`; `-5.257,12 m²` de diferencia entre cajas de parcela base) |
+| Sensibilidad exterior (`35 m` patio / `334` plazas = `10.020 m²`) | **`294,6 × 179,2 m = 52.792,32 m²`** (`P_S = 49 m`) | `244,0 × 191,2 m = 46.652,80 m²` (`P_S = 52 m`) |
+| Techos urbanísticos mínimos sobre caja de cribado base (y sensibilidad) | Base: `o >= 48,12 %`, `e >= 0,5103 m²/m²`; sens.: `o >= 45,03 %`, `e >= 0,4776 m²/m²` (`>= 23.774,52 m²` PB y `>= 25.214,52 m²` constr.) | Base: `o >= 54,73 %`, `e >= 0,5799 m²/m²`; sens.: `o >= 51,79 %`, `e >= 0,5488 m²/m²` (`>= 24.163,60 m²` PB y `>= 25.603,60 m²` constr.) |
+| Altura libre bajo cercha en nave (`5N/5N · 3,60 m`) | **`10,00–10,50 m`** libres en almacenes (más sección independiente de `SUP-08` de 3 plantas y cubierta) | Idéntica (`10,00–10,50 m` + sección independiente `SUP-08`) |
+| Frentes de muelles y patios pesados | **Doble patio independiente de `32 m`** (sens. `35 m`): recepción Oeste (`42,0 m` fachada) y expedición Este (`12,0 m` fachada), más enlace pesado por el Norte | Frente único Oeste compartido de `32 m` (`12,0 + 12,0 m`, `5,0 m` divisorio interior) con alternancia o regla de maniobra verificada |
+| Sensibilidad de puertas (`3 × 4 m` + `2 m` por extremo = `16 m`) | Cumplida en recepción (`42,0 m`); en expedición (`12,0 m` al Este) exigiría girar o alargar `OP-OUT` si hacen falta `>= 3` puertas simultáneas | Ambos frentes limitados a `12,0 m` |
+| Accesibilidad PCI perimetral (`RD 164/2025`, anexo II, sec. 4) | Ancho `6,0 m` en intervención (`5,0 m` recta / `7,2 m` curva en aproximación) y **`>= 96,24 m`** de fachada accesible (`15 %` de `641,6 m`) | `>= 95,46 m` de fachada accesible (`15 %` de `636,4 m`) |
+| Acceso social y aparcamiento (pendiente de `VDI 5200`) | Acceso independiente al Sur hasta `SUP-08-OFF` (`y = 0`), separado del tráfico pesado y de catering; reserva de cribado de `278` plazas (`8.340 m²`) hasta `334` (`10.020 m²`) | Idéntico esquema social Sur; banda fija `44–52 m` al Sur |
+| Cabida en `PLATEA LI-1.7` (`35.200,36 m²`) y `PLAZA ALI-30` (`33.773,00 m²`) | **No aptas con exteriores completos** (cumplen PB `+865,73` / `+1.555,23 m²` y edificabilidad, pero dejan solo `2.925,84` y `1.498,48 m²` antes de patios, PCI y retranqueos) | Tampoco admiten exteriores (`2.536,76` y `1.109,40 m²` residuales) |
+
+Estos rectángulos exteriores orientan la búsqueda de suelo: la admisión
+definitiva de cualquier parcela —tanto para `I-50` comercial como si se
+activase la contingencia `U-50` comercial en suelo útil de `~44.151–49.408 m²` o
+con frente pesado único— exige comprobar por separado el contorno útil
+edificable, los techos de ocupación y edificabilidad sobre su superficie
+computable, los retranqueos, las alturas y los barridos completos de vehículos.
+En particular, activar `U-50` comercial requeriría además resolver el resguardo
+físico entre `OP-70` y `OP-90` (`6,00 m`), la compatibilidad de maniobras y citas
+en el frente común Oeste y el gálibo o salida de servicio del tramo confinado
+`TRUNK-DIV-W` (`42,4 m`).
 
 ### Uso, acceso y agrupación
 
