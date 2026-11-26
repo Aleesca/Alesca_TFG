@@ -14,10 +14,10 @@ Las hipótesis de estudio no son prestaciones verificadas.
 ## Alcance
 
 La planta procesa y controla culata, tapa de culata y cigüeñal, con sus
-auxiliares. La única demanda vigente es de 300.000 piezas buenas/año por familia.
-Las entradas se calculan con η = 0,9906 como hipótesis propia autorizada:
-303.461 preformas por familia, incluida reserva binomial, para entregar
-300.000 buenas. El recuento Toyota se extrapola como modelo de proyecto.
+auxiliares. La única demanda vigente es de 300.000 piezas buenas/año por familia,
+presupuestada en 303.461 preformas/familia bajo la hipótesis propia autorizada
+`η = 0,9906` y su reserva binomial
+([rendimiento de fabricación](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)).
 El montaje y el ensayo del
 motor quedan fuera del dimensionado y de la comparación, conforme a la
 [frontera de trabajo](criterio-modelado-evaluacion.md#alcance-del-estudio).
@@ -45,8 +45,10 @@ La red logística conserva sus nodos y destinos en los datos comparables. Las
 series territoriales de clima, calendario y seguridad se actualizan para las
 identidades activas; no se mantienen ámbitos fijos heredados de las
 candidaturas anteriores. El calendario de producción y el cierre del 1 al 21
-de agosto son hipótesis de la fábrica del caso, no un calendario laboral
-provincial ni de HORSE. La proximidad a una planta no basta para elegir.
+de agosto toman como referencia el **año base de calendario 2025**
+(`data/emplazamiento/calendario-2025.json`) y son hipótesis de la fábrica del
+caso, no un calendario laboral provincial ni de HORSE. La proximidad a una
+planta no basta para elegir.
 
 ## Criterios con interpretación confirmada
 

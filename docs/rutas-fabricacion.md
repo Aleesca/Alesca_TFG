@@ -486,7 +486,7 @@ los `60 s` de control de `CUL-R` siguen en la estación.
 
 ### Tiempos reproducibles, recursos compartidos y sensibilidad
 
-El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) separa tiempo de proceso, auxiliares, preparación amortizada por lote, suma convencional de ciclo y preparación, trabajo directo de operario y ocupación equivalente de máquina para **300.000 piezas buenas/año** en `5.640 h/año` (`takt nominal = 67,68 s`), con la misma hipótesis de calidad `η = 0,9906` (`303.461` entradas) y disponibilidad `0,85` (`takt efectivo = 56,87 s`):
+El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) desglosa ciclo, preparación amortizada, trabajo directo y ocupación equivalente para el programa de [rendimiento de fabricación](rendimiento-produccion.md) (**300.000 piezas buenas/año**; `303.461` entradas con `η = 0,9906`) en `5.640 h/año` (`takt nominal = 67,68 s`; con disponibilidad `0,85`, `takt efectivo = 56,87 s`):
 
 | Recurso funcional (sin duplicación) | Operaciones asignadas | Ocupación eq. (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Unidades (`η, A`) | Sensibilidad `[0,80×..1,35×]` |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -660,10 +660,10 @@ Como cribado previo se había comparado en Fusion una red de tres cilindros rect
 por cada comunicación, con dos entradas por las bocas originales y una entrada
 diagonal adicional (`data/definicion-piezas/resultados/candidata-taladros-ciguenal-fusion.json`). El código del ensayo se conserva en el historial Git. Ese ensayo prolongaba `200 mm` la diagonal hasta abrir salidas no admisibles sobre muñequillas acabadas y sobre el cilindro `Ø72 mm` de contrapeso `F014`, y su suma de `5.804,000 mm³` no descontaba el relleno de los codos originales.
 
-Sobre el estado realmente taladrado (semiacabado `Ø64,8 / Ø60,8 mm` derivado de `preforma-ciguenal-reservas-axiales.step`), la comprobación BRep en Fusion (`scripts/evaluar_concesion_galerias_ciguenal_fusion.py` y `scripts/registrar_concesion_galerias_ciguenal.py`, registro `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`) cierra la frontera de `CIG-5` en dos pasos:
+Sobre el estado realmente taladrado (semiacabado `Ø64,8 / Ø60,8 mm` derivado de `preforma-ciguenal-reservas-axiales.step`), la comprobación BRep en Fusion (`scripts/evaluar_concesion_galerias_ciguenal_fusion.py` y `scripts/registrar_concesion_galerias_ciguenal.py`, registro `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`) cierra `OP-60` en dos pasos:
 
-1. **Rechazo geométrico de dos taladros ciegos secantes y de una tercera boca en cara de brazo:** en las cuatro redes, la entrada por las bocas originales con porta `Ø16 × 60 mm` y vástago `Ø5 mm` colisiona con los brazos/contrapesos en el estado semiacabado (`44,0–690,6 mm³` de interferencia del propio vástago `Ø5` y `1.359,8–8.401,5 mm³` del porta `Ø16 × 60`, especialmente en `F125/F147` a `z = −14 mm` frente al contrapeso `R80`); la variante de tercer taladro diagonal exige salida por cara de brazo (`F060/F119/F038/F022`), donde el vano de `45 mm` tampoco aloja un porta `Ø16 × 60 mm` sin interferir el brazo opuesto, y deja un tapón adicional no presente en el objetivo.
-2. **Concesión geométrica aprobada por el usuario (4 taladros rectos pasantes `Ø5 mm`, 0 tapones):** se sustituye cada red curva por un taladro recto pasante desde la generatriz exterior de la muñequilla hasta la generatriz opuesta del apoyo principal (`y = 0`), reubicando `180°` cuatro bocas (`F095 z = +32 → −32`, `F125 z = −14 → −74`, `F147 z = −14 → −74` y `F155 z = +32 → −32`). Las cuatro perforaciones dejan exactamente dos cuerpos exteriores en el booleano contra preforma y semiacabado, tocan solo las dos caras cilíndricas previstas (márgenes circulares `12,662–26,886 mm ≥ 3,0 mm`), conservan ligamentos mínimos `7,794–8,541 mm` frente al resto del exterior, presentan `0,0 mm³` de interferencia con un porta `Ø16 × 60 mm` a `8` y `10 mm` de vuelo fuera de `Ø60,8 mm` y mantienen `≥ 53,701 mm` entre redes (`0,0 mm³` de solape). El balance volumétrico exacto frente a los `10.434,907 mm³` de huecos originales suma `1.645,294 mm³` compartidos, `8.789,612 mm³` de codo relleno y `7.952,268 mm³` de metal nuevo perforado (`+837,345 mm³` o `+6,531 g` netos en la pieza).
+1. **Rechazo geométrico de taladros ciegos y diagonales:** entrar por las bocas originales con vástago `Ø5 mm` y porta `Ø16 × 60 mm` colisiona con los brazos y contrapesos (`44,0–690,6 mm³` de interferencia del vástago y `1.359,8–8.401,5 mm³` del porta, especialmente en `F125/F147` frente al contrapeso `R80`); la variante diagonal con salida por cara de brazo tampoco aloja el porta `Ø16 × 60 mm` en el vano de `45 mm` y añade un tapón ausente en el objetivo.
+2. **Concesión geométrica aprobada para `OP-60` (`4` taladros rectos pasantes `Ø5 mm`, `0` tapones):** cada red pasa en línea recta desde la muñequilla hasta la generatriz opuesta del apoyo principal (`y = 0`, reubicando `180°` cuatro bocas), deja exactamente dos cuerpos exteriores en el booleano contra preforma y semiacabado, conserva ligamentos positivos sin solape entre redes y presenta **`0,0 mm³` de interferencia** con el porta `Ø16 × 60 mm` a `8` y `10 mm` de vuelo fuera de `Ø60,8 mm`. Las coordenadas, longitudes, márgenes, ligamentos detallados y el balance volumétrico completo figuran en la [concesión geométrica aprobada para fabricación (`CIG-5`)](definicion-tecnica-piezas.md#concesión-geométrica-aprobada-para-fabricación-cig-5) y en `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json` (`#/option_c_4straight_approved` y `#/option_c_totals`).
 
 La operación de taladrado se asigna a `OP-60` en el centro de taladrado mediante broca de metal duro integral para agujeros inclinados tipo [Sandvik CoroDrill® 865 Ø5 mm](https://www.industrysourcing.com/article/boosting-production-inclined-oil-holes-crankshafts?email=%5BEMAIL%5D), con condiciones nominales de partida de catálogo para acero ISO P (`vc = 80 m/min`, `f = 0,20–0,28 mm/rev`, adoptando `0,22 mm/rev` como hipótesis nominal de ciclo). La fuente documenta capacidad industrial en producción en serie de cigüeñales para agujeros inclinados de `Ø5–8 mm`, pero el caso concreto a `Ø5 mm` citado en el artículo corresponde a fundición `GGG80`, por lo que las condiciones de corte sobre `42CrMo4 +QT`, la vida de herramienta y el fresado/chaflanado previo de entrada en plano inclinado (`28,269°` / `33,964°`) requieren validación de proceso, así como la verificación hidráulica y de fatiga de las bocas reubicadas en el motor.
 
@@ -737,24 +737,17 @@ $$\sum = 30 + 13,20 + 30 + 15,83 + 30 + 16,49 + 30 + 3,32 + 30 + 0,01 + 30 = \ma
 ### Alcance del subtotal y operaciones de salida de la tapa
 
 Los **228,85 s son únicamente un subtotal histórico de corte efectivo (`V/Q`) y seis
-manipulaciones** (`180 s`), no el ciclo activo ni el usado para dimensionar puestos. El ciclo
+manipulaciones** (`180 s`), no el ciclo activo ni la base para dimensionar puestos. El ciclo
 repetitivo preliminar vigente de `TAP-01` (**`442,072 s/pieza`**, o **`443,272 s/pieza`** de
-ocupación equivalente incluida la preparación amortizada de `1,200 s/pieza`), etiquetado
-explícitamente como **`ciclo_preliminar_no_liberado`**, incorpora las cuatro intervenciones
-adicionales hasta cerrar el estado inicial (`120,000 s`), el reglaje manual de referencias (`24,000 s`),
-las trayectorias reales de planeado por longitud a avance (`31,462 s`), los rápidos a `40 m/min`
-(`16,088 s`) y la reserva de aceleración/arranques (`25,000 s`), como se desglosa abajo en
-[ciclo repetitivo preliminar](#ciclo-repetitivo-preliminar-de-la-tapa). Los `180 s` manuales iniciales
-incluyen el amarre inicial, el cambio de barra, el ajuste radial, los dos cambios de apriete y el
-desamarre con descarga. No añadir otra descarga. Se asigna al amarre inicial la colocación de la
-pieza en A/B/C; sus `30 s` siguen siendo una hipótesis pendiente de verificar para esa tarea completa.
-Ese subtotal histórico no contenía preparación del útil por lote (`1,200 s/pieza`),
-reglaje comprobado (`24,000 s`), desplazamientos rápidos (`16,088 s`), ajuste a `Ø9,6`,
-cambio a la fresa ni retorno de la pieza siguiente (`120,000 s`), todos ellos sí incorporados
-en el ciclo preliminar vigente de `442,072 s`. Son tiempos por pieza, salvo que una organización
-por lotes distinta se defina y compruebe expresamente. Los `12,5 mm` ya contienen `1 mm` adicional
-sobre los `11,5 mm` de entrada; antes de añadir aproximación debe repartirse ese milímetro entre
-entrada y salida para evitar contarlo dos veces.
+ocupación equivalente incluida la preparación amortizada de campaña), etiquetado explícitamente como
+**`ciclo_preliminar_no_liberado`**, completa ese alcance según se tabula inmediatamente debajo en
+el [ciclo repetitivo preliminar](#ciclo-repetitivo-preliminar-de-la-tapa). Los `180 s` manuales
+iniciales ya incluyen amarre inicial en A/B/C (cuyos `30 s` siguen siendo hipótesis por verificar
+para esa colocación completa), cambio de barra, ajuste radial, los dos traslados de apriete y el
+desamarre con descarga; no añadir otra descarga. Son tiempos por pieza, salvo que una organización
+por lotes distinta se defina y compruebe expresamente. La profundidad de corte de `12,5 mm` ya
+contiene `1 mm` adicional sobre los `11,5 mm` de entrada; antes de añadir aproximación debe
+repartirse ese milímetro entre entrada y salida para evitar contarlo dos veces.
 
 Los 45,52 s de mandrinado (tres pasadas de 13,20 s, 15,83 s y 16,49 s sobre
 los siete taladros) adoptan $v_c = 200\text{ m/min}$ y $f_n = 0,05\text{ mm/rev}$
@@ -774,28 +767,18 @@ no valida alcance sin colisiones, refrigeración ni el acoplamiento al husillo.
 Hace falta orientar la pieza o el husillo para mecanizar según esos ejes;
 no basta prescribir un centro vertical sin esa orientación.
 
-Los parámetros de planeado se consolidan en el punto coherente de estudio
-adoptado para el avance de 6.260 mm/min: con Ø160 mm, 16 plaquitas y régimen
-$n = 1.620\text{ min}^{-1}$, la velocidad de corte es $v_c = 814,6\text{ m/min}$
-y el avance por diente $f_z = 0,2415\text{ mm/diente}$ (frente a los valores
-nominales de pantalla $v_c = 830\text{ m/min}$ y $f_z = 0,242\text{ mm}$).
-Los 31,462 s del ciclo repetitivo provienen de la longitud real de trayectorias
-de trabajo (3.282,578 mm) a 6.260 mm/min; los 3,33 s calculados con
-$Q = 1.270\text{ cm}^3/\text{min}$ miden el volumen de metal arrancado, no el barrido.
-Tampoco los 9,344 s de hueco constituyen un barrido: dos tramos rectos de 566,9 mm
-sumarían 10,867 s a 6.260 mm/min, incluso antes de entradas y enlaces.
-
-El planeado se calcula por la longitud de trayectoria a avance de
-trabajo, incluidos los tramos en aire, y con las entradas, retiradas y
-enlaces correspondientes. El cociente V/Q no permite obtenerla. Para un
-disco de corte Ø160 y un apriete idealizado Ø12, sus centros requieren
-al menos 86 mm de separación en proyección si sus alturas interfieren,
-antes de añadir holgura y considerar el cuerpo real del apriete y el
-portaherramientas. La exclusión revisada R100 proporciona 7,556 mm de holgura
-libre frente a las puntas de plaquita de radio 86,444 mm y la zapata JI1.
-El traslado entre JI1/JI2 conserva las referencias A/B/C en equilibrio
-unilateral. El cálculo funcional presupuesta el ciclo sin constituir un
-programa NC de máquina liberado.
+Los parámetros de planeado se consolidan para el avance de `6.260 mm/min` (Ø160 mm, 16 plaquitas,
+$n = 1.620\text{ min}^{-1}$): velocidad de corte $v_c = 814,6\text{ m/min}$ y avance por diente
+$f_z = 0,2415\text{ mm/diente}$ (frente a los nominales de pantalla $830\text{ m/min}$ y
+$0,242\text{ mm}$). El tiempo de planeado se calcula por la longitud real de trayectorias a avance
+de trabajo, incluidos tramos en aire, entradas, retiradas y enlaces (`3.282,578 mm` = `31,462 s`),
+no mediante `V/Q` (`3,33 s`) ni por el hueco de caja (`9,344 s`, menor que dos tramos rectos de
+`566,9 mm`, `10,867 s`). Para un disco de corte Ø160 y un apriete idealizado Ø12, sus centros
+requieren al menos `86 mm` de separación en proyección si sus alturas interfieren, antes de añadir
+holgura y considerar el cuerpo real del apriete y el portaherramientas; la exclusión revisada
+`R100` resuelve el contorno alrededor de `JI1` y el traslado entre `JI1/JI2` conserva las
+referencias A/B/C en equilibrio unilateral. El cálculo presupuesta el ciclo sin constituir un
+programa NC liberado ni validar colisiones continuas en CAM.
 
 ### Ciclo repetitivo preliminar de la tapa
 
@@ -887,53 +870,34 @@ máquina; la interfaz del husillo exige adaptación comprobada al conjunto.
 
 ### Validación digital y alcance de los ensayos pendientes
 
-Se dispone del [modelo detallado de mandrinado exportado de CoroPlus](../data/cad/herramientas/tapa-mandrinado.stp),
-con C3-R824XS06-016, CXS-06-06 030TC05 y TCEX 05 01 01L-F 1125.
-Su procedencia, huella y mediciones están en
-`data/fabricacion/resultados/validacion-tapa.json`, producido por
-`scripts/validar_fabricacion_tapa.py`, que publica las comprobaciones a partir
-de las capturas guardadas. Para actualizar ese registro en SQLite:
+Se dispone de los modelos exportados de CoroPlus para mandrinado
+([`tapa-mandrinado.stp`](../data/cad/herramientas/tapa-mandrinado.stp): `C3-R824XS06-016`,
+`CXS-06-06 030TC05`, `TCEX 05 01 01L-F 1125`) y planeado
+([`tapa-planeado.stp`](../data/cad/herramientas/tapa-planeado.stp): cuerpo `R245-160Q40-12H` con
+16 plaquitas `H10`, sin portafresa). Su procedencia, huella y mediciones en Fusion se recogen en
+`data/fabricacion/resultados/validacion-tapa.json` (el script de captura
+`scripts/fusion_validar_fresa_tapa.py` se retiró tras registrar la huella) y se publican en SQLite
+mediante:
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/validar_fabricacion_tapa.py
 ```
 
-Fusion midió la caja del cabezal
-entre (−16;−16;−36) y (16;16;19) mm en su referencia de ensamblaje;
-la punta de plaquita está en z=−66,999900 mm. Esa caja no se identifica
-con un cilindro completo ni con el volumen de giro del portaherramientas.
-
-La intersección de copias transitorias del cabezal con JA1, JA2 revisado
-y JA3 da volumen nulo en 63 posiciones: siete ejes, tres cotas axiales y
-tres zapatas. El cálculo desplaza conservadoramente el cabezal 1 mm hacia
-cada zapata para el primer montaje a Ø8. Este resultado verifica esas
-posiciones del modelo, sin certificar barrido continuo, rotación completa,
-segunda barra, husillo, fresa, portafresa ni cuerpos completos de apriete.
-No sustituye la comprobación de sujeción bajo fuerza de corte.
-
-La [fresa exportada de CoroPlus](../data/cad/herramientas/tapa-planeado.stp)
-incluye el cuerpo R245-160Q40-12H y sus 16 plaquitas H10, sin portafresa.
-Fusion encuentra vértices a radios 85,500 mm en el cuerpo y 86,444 mm
-en las plaquitas: el diámetro nominal de corte Ø160 no describe la
-envolvente completa. La intersección con JI1 en doce posiciones angulares
-del arco R90 es positiva en las doce, con máximo 0,072313 cm³, para la
-colocación descrita en el registro (`data/fabricacion/resultados/validacion-tapa.json`; el script de captura `scripts/fusion_validar_fresa_tapa.py` se retiró tras registrar la huella).
-Ese arco queda invalidado. Las mismas
-doce posiciones en R100 no intersectan la zapata. La trayectoria vigente
-se revisa a R100 y se recalculan ciclo y capacidad. El contraste del datum axial
-con giro de 180° alrededor de X identifica que el vértice más adelantado de corte de
-las plaquitas H10 (cota nativa `z = −65,654972 mm`) se sitúa sobre el plano de corte de
-junta `z = 82,141 mm`; en esa postura, el frente metálico del cuerpo (`z_nat = −63,571094 mm`)
-queda en **`z = 80,057 mm` (`0,584 mm` libre por fuera de la preforma bruta `80,641 mm` hacia el
-husillo, con el `CRP` en `z = 79,491 mm`)**. La exclusión radial
-R100 proporciona una holgura libre de 7,556 mm frente a las puntas de plaquita
-(radio real 86,444 mm) y la zapata JI1 (Ø12 mm en z80,641 mm), superando el margen
-de 4 mm adoptado. Por el contrario, la auditoría OCCT completa (`data/fabricacion/resultados/mecanica-tapa.json`)
-detecta colisión de `1,001221 cm³` (`−3,263 mm`) de la zapata lateral base `B1_base_D20` con el cilindro
-de la fresa y una flecha de flexión de `269,22 µm` (`I_min`) / `243,00 µm` (`EI(x)`) bajo `JI1 = 7.500 N`,
-por lo que el amarre base queda marcado para aplicar `revision_estabilizada` (`B1/XB1` a `zm = 104`,
-`B2/XB2` a `ym = 80, zm = 102`, secuencia solapada `JI1+JI2` y dos contrapuntos `CP1/CP2` en `F139/F140`)
-antes de liberar CAM o fabricación. El barrido continuo y el portaherramientas se reservan a CAM/taller.
+En mandrinado, las copias transitorias del cabezal desplazado conservadoramente `1 mm` hacia
+`JA1`, `JA2` revisado y `JA3` arrojan volumen de intersección nulo en 63 poses discretas (siete
+ejes, tres cotas axiales y tres zapatas para el primer montaje a `Ø8`), sin certificar barrido
+continuo, rotación completa, segunda barra, husillo, cuerpos completos de apriete ni sujeción
+bajo fuerza de corte. En planeado, la criba alrededor de `JI1` invalida el arco `R90` y valida la
+trayectoria vigente **`R100`** sin intersección en las doce poses angulares; con el vértice de las
+plaquitas sobre el plano de corte (`z = 82,141 mm`), el frente metálico del cuerpo queda en
+**`z = 80,057 mm`** (fuera de la preforma bruta hacia el husillo). El detalle dimensional en Fusion
+y la auditoría mecánica/OCCT completa (`data/fabricacion/resultados/mecanica-tapa.json`) se
+mantienen en el [diseño de estudio](diseno-fabricacion-estudio.md#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada):
+al detectar dicha auditoría colisión de la zapata lateral base con el cilindro de fresa y flexión
+excesiva bajo `JI1`, el amarre de `TAP-01` permanece condicionado a aplicar
+**`revision_estabilizada`** (reubicación de zapatas laterales, secuencia solapada `JI1+JI2` y
+contrapuntos) antes de liberar CAM o fabricación. El barrido continuo y el portaherramientas
+completo se reservan a CAM y taller.
 
 La norma **UNE-EN ISO 13715:2019** rige la indicación y dimensionamiento de bordes.
 Se adopta como prescripción funcional de estudio el matado de aristas en el
@@ -1036,7 +1000,7 @@ flowchart TD
 
 #### Resumen reproducible de recursos, residencia, sensibilidad y escenarios de `TAP-01`
 
-Para `300.000` buenas/año (`303.461` entradas con `η = 0,9906`), apertura `5.640 h/año` y disponibilidad `A = 0,85`:
+Para el programa de [rendimiento de fabricación](rendimiento-produccion.md) (`300.000` buenas/año; `303.461` entradas con `η = 0,9906`), apertura `5.640 h/año` y disponibilidad `A = 0,85`:
 
 | Operación | Ocupación eq. (`s/pz`) | Residencia física (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Unidades (`η, A`) | Sensibilidad `[0,80×..1,35×]` | Superficie (`m²`) |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
@@ -1149,7 +1113,7 @@ Cada espera `ESP-CUL-*` reserva tres plazas de cuna llena y una de intercambio d
 | `OP-130` | Desequilibrio fuera de `≤ 15,0 g·mm/plano` tras la corrección, o zona prohibida | **Retención** junto a `OP-130`. |
 | `PC-CIG-8` | No conformidad final de pieza o lote, incluida la limpieza | **Segregación** en `Q3`. Sin relavado. |
 
-El programa conserva `η = 0,9906` y `303.461` entradas por familia, incluidas `613` de reserva binomial. `OP-95`, `OP-120`, `TAP-01`, `TAP-02` y `TAP-03` vuelven a ocuparse cuando la rama dibujada ocurre. El registro no da la frecuencia, así que el DES no suma esas vueltas a las entradas ni les pone una tasa. [Rendimiento de fabricación](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)
+El programa mantiene las `303.461` entradas por familia (`η = 0,9906` y reserva estadística descrita en [rendimiento de fabricación](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)). `OP-95`, `OP-120`, `TAP-01`, `TAP-02` y `TAP-03` vuelven a ocuparse cuando ocurre el retorno dibujado; el registro no aporta frecuencias, así que el DES no suma esas vueltas a las entradas ni añade una tasa.
 
 ## Fuentes y límites
 
