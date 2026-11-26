@@ -1,8 +1,8 @@
-# Capacidad y distribución en planta para el mecanizado y montaje de motores
+# Capacidad y distribución en planta para el mecanizado de componentes de motor
 
 Trabajo de Fin de Grado sobre capacidad y distribución en planta para el
-mecanizado y montaje de motores. El estudio plantea evaluar el sistema mediante
-simulación de eventos discretos.
+mecanizado de componentes de motor. El estudio plantea evaluar el sistema
+mediante simulación de eventos discretos.
 
 La [memoria](TFG_Memoria/README.md) es el documento que se presenta. Aquí están
 también los datos, los cálculos en Python y los resultados que la apoyan.
