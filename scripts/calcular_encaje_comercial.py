@@ -12,6 +12,7 @@ import almacen_datos as datos
 import calcular_encaje_espacial_iu as iu
 from calcular_almacenamiento_preliminar import disponer
 from contrastar_continuidad_fabricacion import ENCAJE, TRAMOS
+from planos_bloque_social import ESTILOS_PLANOS_SOCIALES, render_planos_sociales
 from simulacion_determinista import simulacion_determinista as det
 from simular_reparto_local_culata import (
     DESTINO as REPARTO_CULATA,
@@ -1034,6 +1035,8 @@ def _svg_con_cruces_exactos(
 
 def render(resultado: dict) -> str:
     """Genera el plano comparativo HTML/SVG a escala para I-50 comercial y U-50 comercial."""
+    apoyos = datos.load(ENCAJE, pointer="/programa_espacial/apoyos")
+    bloque_social = next(apoyo for apoyo in apoyos if apoyo["id"] == "SUP-08")
     secciones = []
     od_res = resultado["intralogistica_y_distancias"]["resumen_recorridos_totales_cuantificados"]
     for key in ("I-50", "U-50"):
@@ -1078,11 +1081,13 @@ def render(resultado: dict) -> str:
         "<title>Encaje comercial compactado · I-50 vs U-50</title><style>"
         "body{font:16px/1.45 system-ui,sans-serif;margin:24px auto;padding:0 16px;max-width:1180px;color:#18252c}"
         "svg{width:100%;height:auto;border:1px solid #d5dee3;background:#fff}"
-        "section{margin:2rem 0}</style>"
+        "section{margin:2rem 0}"
+        f"{ESTILOS_PLANOS_SOCIALES}</style>"
         "<main><h1>Encaje comercial compactado · I-50 vs U-50 (5N/5N · 3,60 m)</h1>"
         f"<p>{escape(resultado['alcance'])}</p>"
         "<p>Los puntos rojos señalan cruces. Pasa el cursor sobre una zona o un cruce para ver su nombre.</p>"
-        f"{''.join(secciones)}</main></html>\n"
+        '<p><a href="#oficinas-y-servicios">Ver las plantas de oficinas y servicios</a>.</p>'
+        f"{''.join(secciones)}{render_planos_sociales(bloque_social)}</main></html>\n"
     )
 
 

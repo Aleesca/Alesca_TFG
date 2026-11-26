@@ -16,6 +16,7 @@ import almacen_datos as ad
 import contrastar_flujo_culata as cfc
 from calcular_almacenamiento_preliminar import disponer
 from etiquetas_planos_planta import NOMBRES_CRUCES, ajustar_rotulo, nombre_zona
+from planos_bloque_social import ESTILOS_PLANOS_SOCIALES, render_planos_sociales
 from simulacion_determinista import simulacion_determinista as det
 
 
@@ -2675,45 +2676,7 @@ def render_esquema_html(result: dict) -> str:
             )
 
     sup08 = next(s for s in prog["apoyos"] if s["id"] == "SUP-08")
-    sup08_pl = sup08["desglose_plantas"]
     sup08_cap = sup08["base_aforo_y_plantilla_diseno"]
-    p2 = sup08_pl["P2_oficina_ingenieros_y_rrhh"]
-    p3 = sup08_pl["P3_direccion_ingenieros_senior_economia_ade_finanzas"]
-    rows_sup08_html = "".join(
-        f"<tr><td>{escape(a)}</td><td>{escape(b)}</td><td>{escape(c)}</td><td>{escape(d)}</td></tr>"
-        for a, b, c, d in [
-            (
-                "PB · Vestuarios, comedor y primeros auxilios",
-                sup08_pl["PB"]["geometria_m"],
-                f"{sup08_pl['PB']['huella_m2']:,.2f} m²",
-                (
-                    "Vestuarios H/M (230 m²), duchas incl. PMR (80 m²), aseos H/M/visitas incl. PMR (80 m²), "
-                    "botiquín RD 486/1997 (20 m²), recepción/espera (60 m²), núcleo 2 escaleras + ascensor (50 m²), "
-                    "pasillo/instalaciones (200 m²), comedor 84 plazas (180 m²) y cocina/office P <= 20 kW con acceso y=0 (60 m²)."
-                ),
-            ),
-            (
-                "P2 · Oficina ingenieros, RRHH y reuniones",
-                p2["geometria_m"],
-                f"{p2['superficie_m2']:,.2f} m²",
-                (
-                    "Oficina de ingenieros en planta abierta (260 m²), sala RRHH (55 m²), salas reuniones grandes (95 m²), "
-                    "salas pequeñas de recepción/entrevistas (45 m²), archivo (35 m²), baños separados H/M + PMR (50 m²), "
-                    "núcleo vertical (50 m²) y distribuidor/IT (130 m²); 22 puestos fijos."
-                ),
-            ),
-            (
-                "P3 · Dirección, ing. senior, Economía, ADE y Finanzas",
-                p3["geometria_m"],
-                f"{p3['superficie_m2']:,.2f} m²",
-                (
-                    "Puestos/despachos dirección (140 m²), despachos individuales ing. senior (120 m²), perfiles Economía, "
-                    "ADE/Administración (sigla ADI resuelta) y Finanzas (180 m²), apoyo/visitas (65 m²), baños planta + PMR (45 m²), "
-                    "archivo (40 m²), núcleo vertical (50 m²) y distribuidor (80 m²); 19 puestos fijos (+ recepción PB = 42)."
-                ),
-            ),
-        ]
-    )
 
     svg_I = _svg_for_layout(I_lay, cruces["cruces_I"])
     svg_U = _svg_for_layout(U_lay, cruces["cruces_U"])
@@ -2765,6 +2728,7 @@ main{{max-width:1180px;margin:auto}}h1{{font-size:24px;margin:0 0 6px}}h2{{font-
 .hidden{{display:none}}.dim-layer{{opacity:.15}}
 table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8px;border-bottom:1px solid #dce2e8;text-align:left;vertical-align:top}}th{{background:#f3f6f9}}
 .legend{{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;margin:10px 0}}.sw{{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:4px;border:1px solid #666}}
+{ESTILOS_PLANOS_SOCIALES}
 </style>
 </head>
 <body>
@@ -2809,17 +2773,15 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
   <span><i class="sw" style="background:#b42318;border-color:#fff;border-radius:50%"></i>Cruces</span>
 </div>
 
-<p class="sub">Los puntos rojos señalan cruces. Pasa el cursor sobre una zona o un cruce para ver su nombre.</p>
+<p class="sub">Los puntos rojos señalan cruces. Pasa el cursor sobre una zona o un cruce para ver su nombre. <a href="#oficinas-y-servicios">Ver las plantas de oficinas y servicios</a>.</p>
 
 <section class="grid-plans both" id="plans">
   <article class="card" id="card-I"><h3>Alternativa I · {I_lay["largo_m"]:.1f} × {I_lay["ancho_m"]:.1f} m (PB 29.250,00 m² · total 30.690,00 m², relación {I_lay["relacion_aspecto"]:.3f}:1 · OP-70↔OP-90: {I_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_I}</article>
   <article class="card" id="card-U"><h3>Alternativa U · {U_lay["largo_m"]:.1f} × {U_lay["ancho_m"]:.1f} m (PB 29.250,00 m² · total 30.690,00 m², relación {U_lay["relacion_aspecto"]:.3f}:1 · OP-70↔OP-90: {U_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_U}</article>
 </section>
 
-<h2>Programa del bloque social y oficinas (SUP-08 · 3 plantas = 2.400,00 m²)</h2>
+{render_planos_sociales(sup08)}
 <p class="sub">Hipótesis auditable de plantilla en 3 capas: <strong>{sup08_cap["capa_1_produccion_directa_simulada_por_turno"]["hipotesis_base_diseno_puestos"]} directos/turno</strong> (sensibilidades {sup08_cap["capa_1_produccion_directa_simulada_por_turno"]["sensibilidad_polivalente_sin_desplazamiento"]} y {sup08_cap["capa_1_produccion_directa_simulada_por_turno"]["sensibilidad_reserva_ciclo_H_RES_01"]}) + <strong>{sup08_cap["capa_2_indirectos_taller_por_turno_hipotesis"]["puestos_por_turno"]} indirectos taller/turno</strong> ({sup08_cap["capa_2_indirectos_taller_por_turno_hipotesis"]["total_planta_por_turno"]} planta/turno) + <strong>{sup08_cap["capa_3_oficinas_recepcion_p2_p3_jornada_diurna"]["puestos_fijos_y_uso"]} oficina/dirección/ADE en P2-P3</strong> y {escape(sup08_cap["capa_3_oficinas_recepcion_p2_p3_jornada_diurna"]["concurrencia_externa_visitas_auditorias_catering"])}; comedor <strong>84 plazas</strong> y cocina P &lt;= 20 kW (CTE DB-SI 1 Tabla 2.1, RD 164/2025 art. 4, CTE DB-SI 3, CTE DB-SUA 1/9 y RD 486/1997).</p>
-<table><thead><tr><th>Planta</th><th>Geometría</th><th>Superficie</th><th>Estancias principales</th></tr></thead>
-<tbody>{rows_sup08_html}</tbody></table>
 
 <h2>Sensibilidad de almacenamiento por altura de estantería</h2>
 <p class="sub">Elevar solo buffers WIP ahorra &lt;= 232 m²; reducir huella requiere elevar estanterías y/o entreplantas. <a href="https://www.youtube.com/watch?v=ZkQfKeqALyE" target="_blank" rel="noopener">Referencia visual ilustrativa no normativa</a> de transporte aéreo elevado, condicionada a UNE-EN 619:2022, UNE-EN ISO 14122-1/2/3:2017, RD 1215/1997 y RD 164/2025.</p>

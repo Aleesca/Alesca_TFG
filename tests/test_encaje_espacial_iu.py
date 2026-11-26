@@ -421,7 +421,12 @@ def test_registro_normativo_salidas_y_html_presentes():
     assert "Alternativa I" in html and "Alternativa U" in html
     assert "IF-MONTAJE" not in html
     assert html.count("<title>Muelles de recepción · ") == 4
-    assert "SUP-08" in html and "2.400,00" in html
+    assert "SUP-08" in html and "2.400 m² construidos" in html
+    assert html.count('<article class="plano-social">') == 3
+    assert html.count('<div class="plano-social-espacio ') == 25
+    for uso in ("Vestuarios", "Duchas", "Aseos"):
+        for grupo in ("hombres", "mujeres"):
+            assert f'<div class="plano-social-subdivision">{uso} de {grupo}</div>' in html
     assert "124 + 1" in html and ("5.901,00" in html or "5,901.00" in html)
     assert "None m" not in html
     assert "35,200.36" in html
