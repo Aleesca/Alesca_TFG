@@ -29,6 +29,14 @@ En Windows (PowerShell):
 .\scripts\web.ps1 verify
 ```
 
+En Windows, el lanzador actualiza una copia de `web/` en `%LOCALAPPDATA%\TFG-web-cache` antes de cada ejecución e instala allí las dependencias. La aplicación consulta los archivos del repositorio original, incluidos los cambios sin commit. Reinicia el lanzador para incorporar cambios en `web/`; los archivos de la copia son temporales y no deben editarse. El resultado de `build` queda en la carpeta `dist` de esa copia.
+
+Si la política de PowerShell impide ejecutar el script, inicia un proceso con una excepción limitada a esa ejecución:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\web.ps1
+```
+
 ## Estructura
 
 - `src/pages/`: índice (`/`), vista unificada continua (`/completo`) y los siete paquetes temáticos (`01` a `07`).

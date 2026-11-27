@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference = 'Stop'
 
 $repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$webDir = Join-Path $repoRoot 'web'
+$sourceWebDir = Join-Path $repoRoot 'web'
 
 $modo = if ($args.Length -gt 0) { [string]$args[0] } else { 'dev' }
 $port = $null
@@ -32,10 +32,19 @@ if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
     throw 'Se requiere pnpm instalado en el sistema.'
 }
 
-if (-not (Test-Path -LiteralPath (Join-Path $webDir 'node_modules'))) {
-    & pnpm --dir $webDir install --frozen-lockfile
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-}
+# Keep pnpm's links on the local filesystem. Each repository gets its own cache.
+$sha = [System.Security.Cryptography.SHA256]::Create()
+try {
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($repoRoot.ToLowerInvariant())
+    $key = [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-', '').Substring(0, 20)
+} finally { $sha.Dispose() }
+$webDir = Join-Path $env:LOCALAPPDATA "TFG-web-cache\$key\web"
+New-Item -ItemType Directory -Path $webDir -Force | Out-Null
+& robocopy $sourceWebDir $webDir /MIR /XD node_modules .astro dist /XF '*.log' /R:2 /W:1 /NFL /NDL /NJH /NJS /NP
+if ($LASTEXITCODE -ge 8) { throw "No se pudo actualizar la copia local de la web (robocopy: $LASTEXITCODE)." }
+$env:TFG_REPO_ROOT = $repoRoot
+& pnpm --dir $webDir install --frozen-lockfile
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $portArgs = @()
 if ($null -ne $port) {

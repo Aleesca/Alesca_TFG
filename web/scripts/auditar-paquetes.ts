@@ -5,7 +5,7 @@ import process from "node:process";
 
 const WEB_DIR = fs.realpathSync(path.resolve(import.meta.dirname, ".."));
 const DIST_DIR = fs.realpathSync(path.join(WEB_DIR, "dist"));
-const REPO_ROOT = fs.realpathSync(path.resolve(WEB_DIR, ".."));
+const REPO_ROOT = fs.realpathSync(process.env.TFG_REPO_ROOT ?? path.resolve(WEB_DIR, ".."));
 const MAX_SVG_BYTES = 2 * 1024 * 1024;
 
 const RUTAS_ESPERADAS = [

@@ -3,6 +3,9 @@ import path from "node:path";
 import type { Archivo, CadKey } from "./schemas.ts";
 
 function findRepoRoot(): string {
+  if (process.env.TFG_REPO_ROOT) {
+    return fs.realpathSync(process.env.TFG_REPO_ROOT);
+  }
   let cursor = process.cwd();
   for (let i = 0; i < 6; i++) {
     const markerA = path.join(cursor, "docs", "definicion-tecnica-piezas.md");
