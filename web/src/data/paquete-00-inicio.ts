@@ -14,17 +14,17 @@ export const PAQUETE_00: PaqueteData = PaqueteDataSchema.parse({
   kpis: [
     {
       label: "Demanda anual neta",
-      value: "300.000",
+      value: "300000",
       sub: "piezas buenas/año por cada una de las 3 familias",
     },
     {
       label: "Entradas presupuestadas",
-      value: "303.461",
-      sub: "preformas/año por familia (910.383 en total)",
+      value: "303461",
+      sub: "preformas/año por familia (910383 en total)",
     },
     {
       label: "Apertura anual de planta",
-      value: "5.640 h",
+      value: "5640 h",
       sub: "235 jornadas de 24 h a 3 turnos (cierre 1–21 agosto)",
     },
     {
@@ -34,8 +34,8 @@ export const PAQUETE_00: PaqueteData = PaqueteDataSchema.parse({
     },
     {
       label: "Nave lineal de referencia",
-      value: "23.774,52 m²",
-      sub: "204,6 × 116,2 m en planta baja (25.214,52 m² construidos)",
+      value: "23774.52 m²",
+      sub: "204.6 × 116.2 m en planta baja (25214.52 m² construidos)",
     },
     {
       label: "Flota logística interna",
@@ -48,13 +48,13 @@ export const PAQUETE_00: PaqueteData = PaqueteDataSchema.parse({
       id: "punto-partida",
       heading: "Por qué se abandonó temporalmente la selección de parcela",
       paragraphsHtml: [
-        "En la fase inicial del Trabajo de Fin de Grado se compararon parcelas industriales en Teruel, Zaragoza y Pontevedra partiendo de una envolvente preliminar de <strong>12.000 m²</strong> pensada solo para dos componentes (culata y cigüeñal). Al intentar comprobar el encaje real del proyecto surgieron cinco huecos que impedían elegir terreno con rigor:",
+        "En la fase inicial del Trabajo de Fin de Grado se compararon parcelas industriales en Teruel, Zaragoza y Pontevedra partiendo de una envolvente preliminar de <strong>12000 m²</strong> pensada solo para dos componentes (culata y cigüeñal). Al intentar comprobar el encaje real del proyecto surgieron cinco huecos que impedían elegir terreno con rigor:",
       ],
       bullets: [
         {
           strong: "Faltaba la tercera familia de fabricación:",
           textHtml:
-            "se incorporó la <strong>tapa de culata</strong> como pieza independiente mecanizada en planta, elevando el programa anual de 600.000 a <strong>900.000 piezas buenas al año</strong>.",
+            "se incorporó la <strong>tapa de culata</strong> como pieza independiente mecanizada en planta, elevando el programa anual de 600000 a <strong>900000 piezas buenas al año</strong>.",
         },
         {
           strong: "Faltaba definir la fabricación real:",
@@ -64,7 +64,7 @@ export const PAQUETE_00: PaqueteData = PaqueteDataSchema.parse({
         {
           strong: "El espacio preliminar era insuficiente:",
           textHtml:
-            "al sumar máquinas reales, tratamientos, lavado, almacenes de entrada y salida, pasillos y bloque social, la superficie neta superó ampliamente los 12.000 m².",
+            "al sumar máquinas reales, tratamientos, lavado, almacenes de entrada y salida, pasillos y bloque social, la superficie neta superó ampliamente los 12000 m².",
         },
         {
           strong: "No había validación dinámica:",
@@ -102,7 +102,7 @@ export const PAQUETE_00: PaqueteData = PaqueteDataSchema.parse({
           title: "01 · Programa y estrategia productiva",
           href: "/01-programa-y-estrategia-produccion",
           summary:
-            "Por qué se pausó el emplazamiento, frontera entre proveedor y planta, calendario base, rendimiento estadístico del 99,06 % y balance de las tres familias.",
+            "Por qué se pausó el emplazamiento, frontera entre proveedor y planta, calendario base, rendimiento estadístico del 99.06 % y balance de las tres familias.",
         },
         {
           title: "02 · Culata de aluminio",
@@ -138,7 +138,7 @@ export const PAQUETE_00: PaqueteData = PaqueteDataSchema.parse({
           title: "07 · Impacto en parcela y hoja de ruta",
           href: "/07-impacto-emplazamiento-y-hoja-de-ruta",
           summary:
-            "Por qué las parcelas históricas de Teruel y Zaragoza no alojan los exteriores completos, caja orientativa de cribado de 49.408,32 m² y pasos finales del TFG.",
+            "Por qué las parcelas históricas de Teruel y Zaragoza no alojan los exteriores completos, caja orientativa de cribado de 49408.32 m² y pasos finales del TFG.",
         },
       ],
     },
@@ -159,7 +159,7 @@ export const PAQUETE_00: PaqueteData = PaqueteDataSchema.parse({
           [
             "Programa, calendario y calidad nominal",
             '<span class="badge ok">Cerrado en estudio</span>',
-            "300.000 piezas buenas/año por familia, 303.461 entradas con riesgo conjunto ≤ 5 %, apertura de 5.640 h/año.",
+            "300000 piezas buenas/año por familia, 303461 entradas con riesgo conjunto ≤ 5 %, apertura de 5640 h/año.",
             "Contrastes experimentales reales de rechazo y retrabajo en taller.",
           ],
           [
@@ -177,13 +177,13 @@ export const PAQUETE_00: PaqueteData = PaqueteDataSchema.parse({
           [
             "Distribución interior y equipos comerciales",
             '<span class="badge ok">Cerrado en interior</span>',
-            "Nave lineal en I de 204,6 × 116,2 m (23.774,52 m² planta baja), almacenes a 5 niveles con pasillo de 3,60 m y flota retráctil cribada.",
+            "Nave lineal en I de 204.6 × 116.2 m (23774.52 m² planta baja), almacenes a 5 niveles con pasillo de 3.60 m y flota retráctil cribada.",
             "Licitación con proveedores, retícula de pilares, protección contra incendios de detalle y central común de fluidos.",
           ],
           [
             "Plantilla operativa, parcela definitiva y costes",
             '<span class="badge warn">En curso / Pendiente</span>',
-            "94 puestos directos base calculados en simulación determinista; caja orientativa de cribado de 288,6 × 171,2 m (49.408,32 m², con 278 plazas provisionales).",
+            "94 puestos directos base calculados en simulación determinista; caja orientativa de cribado de 288.6 × 171.2 m (49408.32 m², con 278 plazas provisionales).",
             "Desglose de controles humanos de culata, mantenimiento e indirectos en nómina, validación del aparcamiento y elección final de finca verificando contorno edificable y maniobras.",
           ],
           [

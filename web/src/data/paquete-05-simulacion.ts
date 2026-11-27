@@ -27,7 +27,7 @@ export const PAQUETE_05: PaqueteData = PaqueteDataSchema.parse({
     {
       label: "Ventana estocástica",
       value: "540 / familia",
-      sub: "Vaciado determinista en 38.643,84 s; 13 réplicas",
+      sub: "Vaciado determinista en 38643.84 s; 13 réplicas",
     },
     {
       label: "Precisión (perfiles)",
@@ -42,12 +42,12 @@ export const PAQUETE_05: PaqueteData = PaqueteDataSchema.parse({
     {
       label: "Célula de culatas",
       value: "50 centros",
-      sub: "Margen 58,58 s/ent. (vs. 1,71 s con 49) + 6 pares locales",
+      sub: "Margen 58.58 s/ent. (vs. 1.71 s con 49) + 6 pares locales",
     },
     {
       label: "Enfriamiento forzado",
       value: "60 min · 3 plazas",
-      sub: "108 cigüeñales en playa; 0,00 h de bloqueo por destino",
+      sub: "108 cigüeñales en playa; 0.00 h de bloqueo por destino",
     },
     {
       label: "Flota total en línea",
@@ -73,38 +73,38 @@ export const PAQUETE_05: PaqueteData = PaqueteDataSchema.parse({
         rows: [
           [
             "Simulación determinista base",
-            "540 entradas/familia cada 56,872 s, arranque en vacío y vaciado.",
-            "Vaciado exacto en 38.643,84 s. Estancia media: 4.269,9 s (culata), 1.346,4 s (tapa), 9.144,0 s (cigüeñal). Material en curso medio: 59,7 / 18,8 / 127,8 piezas.",
+            "540 entradas/familia cada 56.872 s, arranque en vacío y vaciado.",
+            "Vaciado exacto en 38643.84 s. Estancia media: 4269.9 s (culata), 1346.4 s (tapa), 9144.0 s (cigüeñal). Material en curso medio: 59.7 / 18.8 / 127.8 piezas.",
             "Verifica conservación exacta de piezas, cestas de 4/36 y contadores de reglaje por grupo.",
           ],
           [
             "Campaña estocástica Montecarlo",
-            "Variabilidad lognormal del 10 % y 30 % en tiempos de proceso + avería explícita de 44,7 min en culata.",
-            "Con 10 réplicas base al 30 %, la estancia sube hasta 4.469 / 1.541 / 10.418 s (el cigüeñal obtuvo semiamplitud de 595,864 s, > 5 %). En el contraste posterior de perfiles (13 réplicas sí se acotó la semiamplitud del IC95 ≤ 5 %, con 4,68 % en cigüeñal; el ensayo de fallo con perfiles se corrió con 1 réplica).",
+            "Variabilidad lognormal del 10 % y 30 % en tiempos de proceso + avería explícita de 44.7 min en culata.",
+            "Con 10 réplicas base al 30 %, la estancia sube hasta 4469 / 1541 / 10418 s (el cigüeñal obtuvo semiamplitud de 595.864 s, > 5 %). En el contraste posterior de perfiles (13 réplicas sí se acotó la semiamplitud del IC95 ≤ 5 %, con 4.68 % en cigüeñal; el ensayo de fallo con perfiles se corrió con 1 réplica).",
             "Mide la sensibilidad del material en curso y diferencia el criterio de precisión entre campañas.",
           ],
           [
             "Contraste de perfiles de personal",
             "13 réplicas emparejadas comparando ilimitado, presencia permanente (124), dedicados (96) y polivalencia (89).",
-            "Con 96 dedicados al 30 % el vaciado se alarga +1.132,3 s y aparecen +45,7 s/pieza de espera en cigüeñal; con 89 polivalentes baja a +223,9 s y 0,71 s en culata.",
+            "Con 96 dedicados al 30 % el vaciado se alarga +1132.3 s y aparecen +45.7 s/pieza de espera en cigüeñal; con 89 polivalentes baja a +223.9 s y 0.71 s en culata.",
             "Demuestra contención en grupos con menos operarios que máquinas; la plantilla comercial parte de 94 puestos directos sin cerrar aún nómina.",
           ],
           [
             "Célula dedicada de culatas y cunas locales",
-            "Sensibilidad +10 s en bloque intermedio, reparto local prolongado (36.000 entradas) y avería de 44,7 min.",
-            "Con 49 centros en sensibilidad +10 s baja a 31.768/32.000 salidas (232 menos que el objetivo) y sufre 6–8 piezas de atraso en avería. Con 50 centros (9+21+20) logra 32.000/32.000 en sensibilidad intermedia, 31.999 en I / 32.001 en U en reparto local prolongado sin bloqueo, y atraso pico ≤ 4 piezas (saldo 2 piezas al cierre en I).",
+            "Sensibilidad +10 s en bloque intermedio, reparto local prolongado (36000 entradas) y avería de 44.7 min.",
+            "Con 49 centros en sensibilidad +10 s baja a 31768/32000 salidas (232 menos que el objetivo) y sufre 6–8 piezas de atraso en avería. Con 50 centros (9+21+20) logra 32000/32000 en sensibilidad intermedia, 31999 en I / 32001 en U en reparto local prolongado sin bloqueo, y atraso pico ≤ 4 piezas (saldo 2 piezas al cierre en I).",
             "Cierra la célula de culatas en 50 centros dedicados con 6 pares de manutención local.",
           ],
           [
             "Duplicación del torno de pistas",
-            "Ensayo aislado sin recorridos, antecedente histórico con recorridos y contraste comercial con 2 tornos (parada de 44,7 min).",
-            "En ensayo aislado sin traslados, 1 torno acumula 50 piezas de déficit y tarda 30,53 h (109.921 s) en absorción estricta, frente a 3 piezas con 2 tornos. Con recorridos y capacidad finita el histórico único marcaba 49 piezas y 101,62 h, mientras el conjunto comercial con 2 tornos baja a 8 piezas en I / 4 en U.",
+            "Ensayo aislado sin recorridos, antecedente histórico con recorridos y contraste comercial con 2 tornos (parada de 44.7 min).",
+            "En ensayo aislado sin traslados, 1 torno acumula 50 piezas de déficit y tarda 30.53 h (109921 s) en absorción estricta, frente a 3 piezas con 2 tornos. Con recorridos y capacidad finita el histórico único marcaba 49 piezas y 101.62 h, mientras el conjunto comercial con 2 tornos baja a 8 piezas en I / 4 en U.",
             "Incorpora el segundo torno paralelo de preparación en la línea base comercial.",
           ],
           [
             "Manutención comercial finita (I frente a U)",
-            "9.000 entradas (ventana 7.920), flota finita, reservas físicas de espera, retorno vacío e hipótesis de enfriamiento forzado de 60 min.",
-            "3 plazas de cesta (108 piezas) dan 0,00 h de espera por destino frente a 3,5–5,6 h con 2 plazas. Con flota mínima (13 pares), la nave lineal I (96,48 % aluminio, 76,91 % acero) entrega 7.919/7.920 culatas con 0,54 h-máq. de bloqueo; la nave U (99,07 % acero) entrega 7.896/7.920 cigüeñales (−24 piezas) y 27,45 h-máq. de bloqueo.",
+            "9000 entradas (ventana 7920), flota finita, reservas físicas de espera, retorno vacío e hipótesis de enfriamiento forzado de 60 min.",
+            "3 plazas de cesta (108 piezas) dan 0.00 h de espera por destino frente a 3.5–5.6 h con 2 plazas. Con flota mínima (13 pares), la nave lineal I (96.48 % aluminio, 76.91 % acero) entrega 7919/7920 culatas con 0.54 h-máq. de bloqueo; la nave U (99.07 % acero) entrega 7896/7920 cigüeñales (−24 piezas) y 27.45 h-máq. de bloqueo.",
             "Cierra la dotación de 14 pares y decanta la decisión hacia la nave lineal en I (enfriamiento pendiente de validar con cesta ofertada).",
           ],
         ],
@@ -114,7 +114,7 @@ export const PAQUETE_05: PaqueteData = PaqueteDataSchema.parse({
       id: "perfiles-personal",
       heading: "Plantilla directa, variabilidad y ensayos de servicios",
       paragraphsHtml: [
-        "Se descompusieron las 29 operaciones en fases ordenadas para liberar al operario durante el corte automático desatendido, manteniendo una separación estricta entre carga anual conocida, dotación simultánea por turno y nómina total pendiente (que requiere definir relevos y el desglose humano de los 1.500 s reservados en controles de culata).",
+        "Se descompusieron las 29 operaciones en fases ordenadas para liberar al operario durante el corte automático desatendido, manteniendo una separación estricta entre carga anual conocida, dotación simultánea por turno y nómina total pendiente (que requiere definir relevos y el desglose humano de los 1500 s reservados en controles de culata).",
       ],
       figures: [
         {
@@ -124,7 +124,7 @@ export const PAQUETE_05: PaqueteData = PaqueteDataSchema.parse({
         },
       ],
       afterParagraphsHtml: [
-        "En servicios auxiliares se comprobó mediante ensayos dedicados que dos averías simultáneas de 44,7 min exigen al menos dos técnicos de mantenimiento para evitar esperas, y que las descargas en bloque de las cestas de 36 cigüeñales desde el horno generan ráfagas puntuales en pasillo que explican picos muy superiores a la carga media teórica.",
+        "En servicios auxiliares se comprobó mediante ensayos dedicados que dos averías simultáneas de 44.7 min exigen al menos dos técnicos de mantenimiento para evitar esperas, y que las descargas en bloque de las cestas de 36 cigüeñales desde el horno generan ráfagas puntuales en pasillo que explican picos muy superiores a la carga media teórica.",
       ],
     },
     {
@@ -132,7 +132,7 @@ export const PAQUETE_05: PaqueteData = PaqueteDataSchema.parse({
       heading:
         "Célula dedicada de culatas: por qué 50 centros y reparto local en cunas",
       paragraphsHtml: [
-        "Como el traslado a lo largo de la nave de 14–15 kg por pieza superaba los límites ergonómicos de manipulación manual de cargas (> 10 m y > 6.000 kg/turno), se diseñó un circuito mixto: pequeños soportes ergonómicos de 2 piezas junto a cada máquina (≤ 1 m de desplazamiento del operario) abastecidos por vehículos multiparada en el pasillo mediante cunas de 4 culatas.",
+        "Como el traslado a lo largo de la nave de 14–15 kg por pieza superaba los límites ergonómicos de manipulación manual de cargas (> 10 m y > 6000 kg/turno), se diseñó un circuito mixto: pequeños soportes ergonómicos de 2 piezas junto a cada máquina (≤ 1 m de desplazamiento del operario) abastecidos por vehículos multiparada en el pasillo mediante cunas de 4 culatas.",
       ],
       figures: [
         {
@@ -146,7 +146,7 @@ export const PAQUETE_05: PaqueteData = PaqueteDataSchema.parse({
       id: "doble-torno",
       heading: "Continuidad global y justificación del segundo torno de preparación",
       paragraphsHtml: [
-        "Una parada de 44,7 minutos reveló dónde golpeaba más fuerte la falta de holgura: en el ensayo aislado sin recorridos de nave, el torno único de preparación de pistas acumuló un déficit de <strong>50 piezas</strong> y necesitó <strong>30,53 horas (109.921 s)</strong> para la absorción estricta del atraso (y con recorridos y capacidad finita en el encaje preliminar previo, 49 piezas y <strong>101,62 horas</strong> de absorción estricta). Al duplicar ese puesto a <strong>dos tornos paralelos</strong>, el déficit cayó a 3 piezas en el ensayo aislado y a <strong>8 piezas en la nave lineal comercial (4 en la nave en U)</strong>, volviendo a cadencia en ambos escenarios tras desplazar el límite estático de acero al bloque de torneado-fresado principal.",
+        "Una parada de 44.7 minutos reveló dónde golpeaba más fuerte la falta de holgura: en el ensayo aislado sin recorridos de nave, el torno único de preparación de pistas acumuló un déficit de <strong>50 piezas</strong> y necesitó <strong>30.53 horas (109921 s)</strong> para la absorción estricta del atraso (y con recorridos y capacidad finita en el encaje preliminar previo, 49 piezas y <strong>101.62 horas</strong> de absorción estricta). Al duplicar ese puesto a <strong>dos tornos paralelos</strong>, el déficit cayó a 3 piezas en el ensayo aislado y a <strong>8 piezas en la nave lineal comercial (4 en la nave en U)</strong>, volviendo a cadencia en ambos escenarios tras desplazar el límite estático de acero al bloque de torneado-fresado principal.",
       ],
     },
     {
@@ -154,7 +154,7 @@ export const PAQUETE_05: PaqueteData = PaqueteDataSchema.parse({
       heading:
         "Manutención con flota finita, enfriamiento forzado y comparación lineal frente a U",
       paragraphsHtml: [
-        "Un cálculo físico de orden de magnitud sobre los cigüeñales desde 180 °C tras el revenido hasta ≤ 40 °C previos al rectificado de precisión mostró que en aire en calma tardarían ~108–162 min (4–5 cestas ocupadas), mientras que una playa interior con ventilación forzada permite adoptar como <strong>hipótesis de estudio</strong> un enfriamiento de <strong>60 minutos (3.600 s)</strong> ocupando un máximo de <strong>3 cestas (108 piezas)</strong>, pendiente de verificación térmica con la cesta comercial ofertada. La simulación demostró que reducir esa playa a 2 plazas provocaba de 3,5 a 5,6 h de bloqueo en el flujo.",
+        "Un cálculo físico de orden de magnitud sobre los cigüeñales desde 180 °C tras el revenido hasta ≤ 40 °C previos al rectificado de precisión mostró que en aire en calma tardarían ~108–162 min (4–5 cestas ocupadas), mientras que una playa interior con ventilación forzada permite adoptar como <strong>hipótesis de estudio</strong> un enfriamiento de <strong>60 minutos (3600 s)</strong> ocupando un máximo de <strong>3 cestas (108 piezas)</strong>, pendiente de verificación térmica con la cesta comercial ofertada. La simulación demostró que reducir esa playa a 2 plazas provocaba de 3.5 a 5.6 h de bloqueo en el flujo.",
       ],
       figures: [
         {
@@ -284,7 +284,7 @@ export const PAQUETE_05: PaqueteData = PaqueteDataSchema.parse({
       title: "Simulación entre esperas del flujo de culatas",
       cat: "simulacion",
       ruta: "scripts/contrastar_flujo_culata.py",
-      desc: "Evalúa cunas finitas entre los tres bloques de culata comparando 49 frente a 50 centros hasta 36.000 entradas.",
+      desc: "Evalúa cunas finitas entre los tres bloques de culata comparando 49 frente a 50 centros hasta 36000 entradas.",
     },
     {
       title: "Simulador detallado de reparto local en cunas de culata",
@@ -296,7 +296,7 @@ export const PAQUETE_05: PaqueteData = PaqueteDataSchema.parse({
       title: "Contraste de parada puntual en el bloque intermedio de culatas",
       cat: "simulacion",
       ruta: "scripts/contrastar_parada_cul_a.py",
-      desc: "Compara el atraso y tiempo de recuperación de 49 frente a 50 centros tras una parada de 44,7 min.",
+      desc: "Compara el atraso y tiempo de recuperación de 49 frente a 50 centros tras una parada de 44.7 min.",
     },
     {
       title: "Contraste de continuidad global de las tres rutas",
@@ -308,7 +308,7 @@ export const PAQUETE_05: PaqueteData = PaqueteDataSchema.parse({
       title: "Sensibilidad de uno frente a dos tornos de pistas",
       cat: "simulacion",
       ruta: "scripts/contrastar_tornos_op20.py",
-      desc: "Demuestra cómo un segundo torno reduce el déficit máximo por avería de 50 a 3 piezas y evita 109.921 s de arrastre.",
+      desc: "Demuestra cómo un segundo torno reduce el déficit máximo por avería de 50 a 3 piezas y evita 109921 s de arrastre.",
     },
     {
       title: "Motor de simulación de manutención por cargas completas",

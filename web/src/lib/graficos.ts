@@ -2,14 +2,7 @@ import * as echarts from "echarts";
 import type { EChartsCoreOption } from "echarts";
 
 export function formatEs(n: number, decimals = 0): string {
-  const fixed = n.toFixed(decimals);
-  const parts = fixed.split(".");
-  const intPart = parts[0] ?? "0";
-  const sign = intPart.startsWith("-") ? "-" : "";
-  const digits = sign ? intPart.slice(1) : intPart;
-  const withThousands = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  if (!parts[1]) return `${sign}${withThousands}`;
-  return `${sign}${withThousands},${parts[1]}`;
+  return n.toFixed(decimals);
 }
 
 function ensureSvgMetadata(

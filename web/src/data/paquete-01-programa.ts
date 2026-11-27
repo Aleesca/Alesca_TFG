@@ -7,7 +7,7 @@ export const PAQUETE_01: PaqueteData = PaqueteDataSchema.parse({
   kicker: "Paquete 01 · Estrategia, calendario y programa",
   h1: "De la pausa del emplazamiento al programa industrial de tres familias",
   leadHtml:
-    "Cómo se definió qué fabrica exactamente la planta, cuántas horas abre al año, cuántas piezas en bruto entran para garantizar 900.000 entregas conformes y qué volúmenes de viruta genera cada línea.",
+    "Cómo se definió qué fabrica exactamente la planta, cuántas horas abre al año, cuántas piezas en bruto entran para garantizar 900000 entregas conformes y qué volúmenes de viruta genera cada línea.",
   toc: [
     { id: "estrategia", label: "Giro metodológico y frontera" },
     { id: "calendario", label: "Calendario y demanda nominal" },
@@ -23,28 +23,28 @@ export const PAQUETE_01: PaqueteData = PaqueteDataSchema.parse({
     },
     {
       label: "Producción anual buena",
-      value: "900.000",
-      sub: "300.000 unidades buenas por cada componente",
+      value: "900000",
+      sub: "300000 unidades buenas por cada componente",
     },
     {
       label: "Entradas con reserva",
-      value: "303.461 / fam.",
-      sub: "910.383 brutos/año (reserva de 613 uds./familia)",
+      value: "303461 / fam.",
+      sub: "910383 brutos/año (reserva de 613 uds./familia)",
     },
     {
       label: "Rendimiento de diseño",
-      value: "99,06 %",
+      value: "99.06 %",
       sub: "Extrapolación binomial acotada a riesgo ≤ 5 %",
     },
     {
       label: "Cadencia efectiva",
-      value: "56,87 s / pieza",
-      sub: "63,30 entradas/hora efectiva (85 % disponibilidad)",
+      value: "56.87 s / pieza",
+      sub: "63.30 entradas/hora efectiva (85 % disponibilidad)",
     },
     {
       label: "Arranque anual nominal",
-      value: "1.261,28 t/año",
-      sub: "434,50 t aluminio (vigente) + 826,78 t acero bruto; 1.328,95 t logístico previo",
+      value: "1261.28 t/año",
+      sub: "434.50 t aluminio (vigente) + 826.78 t acero bruto; 1328.95 t logístico previo",
     },
   ],
   sections: [
@@ -105,7 +105,7 @@ export const PAQUETE_01: PaqueteData = PaqueteDataSchema.parse({
       id: "calendario",
       heading: "Calendario base y programa anual de producción",
       paragraphsHtml: [
-        "Se retiraron los escenarios tentativos de 240.000 y 360.000 unidades por decisión de proyecto para concentrar toda la ingeniería en un programa único y comparable:",
+        "Se retiraron los escenarios tentativos de 240000 y 360000 unidades por decisión de proyecto para concentrar toda la ingeniería en un programa único y comparable:",
       ],
       bullets: [
         {
@@ -116,12 +116,12 @@ export const PAQUETE_01: PaqueteData = PaqueteDataSchema.parse({
         {
           strong: "Horas disponibles:",
           textHtml:
-            "<strong>5.640 horas/año</strong> de apertura nominal. Aplicando una disponibilidad técnica de máquina del <strong>85 %</strong> para absorber paradas y averías, cada puesto dispone de <strong>4.794 horas efectivas/año</strong>.",
+            "<strong>5640 horas/año</strong> de apertura nominal. Aplicando una disponibilidad técnica de máquina del <strong>85 %</strong> para absorber paradas y averías, cada puesto dispone de <strong>4794 horas efectivas/año</strong>.",
         },
         {
           strong: "Ritmo necesario:",
           textHtml:
-            "para producir 300.000 piezas buenas por familia se exige una salida neta cada <strong>67,68 segundos</strong>. Con las entradas presupuestadas por calidad y disponibilidad de máquina, la cadencia efectiva de línea queda fijada en <strong>56,872 segundos por entrada</strong> (<strong>63,30 piezas/hora</strong>).",
+            "para producir 300000 piezas buenas por familia se exige una salida neta cada <strong>67.68 segundos</strong>. Con las entradas presupuestadas por calidad y disponibilidad de máquina, la cadencia efectiva de línea queda fijada en <strong>56.872 segundos por entrada</strong> (<strong>63.30 piezas/hora</strong>).",
         },
       ],
     },
@@ -135,10 +135,10 @@ export const PAQUETE_01: PaqueteData = PaqueteDataSchema.parse({
         tone: "warn",
         lead: "Criterio adoptado con autorización del proyecto:",
         textHtml:
-          "se toma como hipótesis explícita de diseño el índice de calidad publicado para una línea de culatas de automoción de <strong>Toyota Motor Manufacturing Indonesia (99,06 %; 164 rechazos en 17.441 piezas)</strong>, sin presentarlo como una media universal del sector.",
+          "se toma como hipótesis explícita de diseño el índice de calidad publicado para una línea de culatas de automoción de <strong>Toyota Motor Manufacturing Indonesia (99.06 %; 164 rechazos en 17441 piezas)</strong>, sin presentarlo como una media universal del sector.",
       },
       afterParagraphsHtml: [
-        "En lugar de dividir simplemente por el porcentaje medio (lo que daría 302.848 entradas sin margen estadístico), se aplicó un modelo binomial con un riesgo máximo acumulado del <strong>5 %</strong> (2,5 % en el límite superior unilateral de la tasa de rechazo, con cota de confianza del 97,5 %, y 2,5 % de riesgo de producción repartido entre las tres familias). El resultado añade una reserva de <strong>613 preformas por familia</strong> y fija exactamente <strong>303.461 entradas anuales por pieza</strong> (<strong>910.383 entradas anuales en toda la planta</strong>).",
+        "En lugar de dividir simplemente por el porcentaje medio (lo que daría 302848 entradas sin margen estadístico), se aplicó un modelo binomial con un riesgo máximo acumulado del <strong>5 %</strong> (2.5 % en el límite superior unilateral de la tasa de rechazo, con cota de confianza del 97.5 %, y 2.5 % de riesgo de producción repartido entre las tres familias). El resultado añade una reserva de <strong>613 preformas por familia</strong> y fija exactamente <strong>303461 entradas anuales por pieza</strong> (<strong>910383 entradas anuales en toda la planta</strong>).",
       ],
     },
     {
@@ -153,12 +153,12 @@ export const PAQUETE_01: PaqueteData = PaqueteDataSchema.parse({
             "EN 1706 AC-46000-D-F (inyección)",
             "42CrMo4 / 1.7225 +QT (forjado)",
           ],
-          ["Densidad de cálculo", "2.660 kg/m³", "2.750 kg/m³", "7.800 kg/m³"],
+          ["Densidad de cálculo", "2660 kg/m³", "2750 kg/m³", "7800 kg/m³"],
           [
             "Envolvente acabada (mm)",
-            "566,90 × 270,00 × 80,56",
-            "566,90 × 270,00 × 86 (con cuna 8°)",
-            "726,70 × 152,00 × 160,00",
+            "566.90 × 270.00 × 80.56",
+            "566.90 × 270.00 × 86 (con cuna 8°)",
+            "726.70 × 152.00 × 160.00",
           ],
           [
             "Caras topológicas verificadas",
@@ -168,15 +168,15 @@ export const PAQUETE_01: PaqueteData = PaqueteDataSchema.parse({
           ],
           [
             "Masa preforma / acabada",
-            "15,4235 kg → 14,1932 kg",
-            "5,7822 kg → 5,5807 kg",
-            "30,413 kg → 27,689 kg (~27,69 kg)",
+            "15.4235 kg → 14.1932 kg",
+            "5.7822 kg → 5.5807 kg",
+            "30.413 kg → 27.689 kg (~27.69 kg)",
           ],
           [
             "Arranque unitario / anual",
-            "1,2303 kg (373,35 t/año vigentes · 441,02 t proxy previo)",
-            "0,2015 kg (61,15 t/año)",
-            "2,725 kg (826,78 t/año bruto)",
+            "1.2303 kg (373.35 t/año vigentes · 441.02 t proxy previo)",
+            "0.2015 kg (61.15 t/año)",
+            "2.725 kg (826.78 t/año bruto)",
           ],
         ],
       },
@@ -194,37 +194,37 @@ export const PAQUETE_01: PaqueteData = PaqueteDataSchema.parse({
       title: "Fijación del programa anual de producción",
       cat: "calculo",
       ruta: "scripts/fijar_programa_produccion.py",
-      desc: "Congela el objetivo único de 300.000 piezas buenas por familia, retira los escenarios alternativos de 240.000 y 360.000 y propaga los resultados al calendario y operaciones.",
+      desc: "Congela el objetivo único de 300000 piezas buenas por familia, retira los escenarios alternativos de 240000 y 360000 y propaga los resultados al calendario y operaciones.",
     },
     {
       title: "Modelo estadístico binomial de rechazo y entradas",
       cat: "calculo",
       ruta: "scripts/modelo_rechazo_produccion.py",
-      desc: "Extrapolación binomial del recuento de calidad (164 rechazos en 17.441 culatas) con cota superior unilateral al 97,5 % y riesgo conjunto del 5 % hasta fijar 303.461 entradas por familia.",
+      desc: "Extrapolación binomial del recuento de calidad (164 rechazos en 17441 culatas) con cota superior unilateral al 97.5 % y riesgo conjunto del 5 % hasta fijar 303461 entradas por familia.",
     },
     {
       title: "Cálculo del calendario anual de apertura",
       cat: "calculo",
       ruta: "scripts/calcular_calendario_emplazamiento.py",
-      desc: "Determina los 235 días laborables de apertura en tres turnos de ocho horas para el año base 2025, con parada estival del 1 al 21 de agosto (5.640 horas anuales).",
+      desc: "Determina los 235 días laborables de apertura en tres turnos de ocho horas para el año base 2025, con parada estival del 1 al 21 de agosto (5640 horas anuales).",
     },
     {
       title: "Cálculo de la cadencia y ritmo objetivo",
       cat: "calculo",
       ruta: "scripts/calcular_cadencia_objetivo.py",
-      desc: "Convierte el volumen anual de producción y las horas de apertura en la cadencia nominal objetivo de 67,68 segundos por pieza buena.",
+      desc: "Convierte el volumen anual de producción y las horas de apertura en la cadencia nominal objetivo de 67.68 segundos por pieza buena.",
     },
     {
       title: "Evaluación de escenarios de producción y almacén",
       cat: "calculo",
       ruta: "scripts/calcular_escenarios_produccion.py",
-      desc: "Relaciona volumen anual, disponibilidad técnica del 85 %, cadencia efectiva de 56,87 segundos por entrada y necesidades base de almacenamiento.",
+      desc: "Relaciona volumen anual, disponibilidad técnica del 85 %, cadencia efectiva de 56.87 segundos por entrada y necesidades base de almacenamiento.",
     },
     {
       title: "Balance preliminar de bloques productivos",
       cat: "calculo",
       ruta: "scripts/calcular_produccion_preliminar.py",
-      desc: "Primer cálculo inverso de capacidad por bloque de proceso y reservas superficiales iniciales tras abandonar el supuesto de 12.000 m².",
+      desc: "Primer cálculo inverso de capacidad por bloque de proceso y reservas superficiales iniciales tras abandonar el supuesto de 12000 m².",
     },
     {
       title: "Envolvente preliminar de nave de tres familias",
@@ -320,7 +320,7 @@ export const PAQUETE_01: PaqueteData = PaqueteDataSchema.parse({
       title: "Rendimiento de fabricación y contraste de rechazo",
       cat: "doc",
       ruta: "docs/rendimiento-produccion.md",
-      desc: "Recoge las fuentes de calidad contrastadas, la adopción del 99,06 % y la derivación estadística de las 303.461 entradas.",
+      desc: "Recoge las fuentes de calidad contrastadas, la adopción del 99.06 % y la derivación estadística de las 303461 entradas.",
     },
     {
       title: "Definición técnica de las tres piezas",

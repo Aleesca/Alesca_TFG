@@ -7,7 +7,7 @@ export const PAQUETE_07: PaqueteData = PaqueteDataSchema.parse({
   kicker: "Paquete 07 · Retorno al emplazamiento y cierre",
   h1: "Impacto sobre el emplazamiento, cribado de parcela y hoja de ruta",
   leadHtml:
-    "Cómo todo el trabajo de operaciones se traduce en una caja orientativa de cribado de 49.408,32 m² (con verificaciones urbanísticas, geométricas y de maniobras), por qué descarta en la práctica las fincas iniciales y qué queda abierto para cerrar el proyecto.",
+    "Cómo todo el trabajo de operaciones se traduce en una caja orientativa de cribado de 49408.32 m² (con verificaciones urbanísticas, geométricas y de maniobras), por qué descarta en la práctica las fincas iniciales y qué queda abierto para cerrar el proyecto.",
   toc: [
     { id: "contraste-parcelas", label: "Contraste con las parcelas históricas" },
     { id: "pliego-parcela", label: "Requisitos mínimos de parcela" },
@@ -18,33 +18,33 @@ export const PAQUETE_07: PaqueteData = PaqueteDataSchema.parse({
   kpis: [
     {
       label: "Caja exterior base (lineal)",
-      value: "49.408,32 m²",
-      sub: "288,6 × 171,2 m (patios 32 m + 278 plazas)",
+      value: "49408.32 m²",
+      sub: "288.6 × 171.2 m (patios 32 m + 278 plazas)",
     },
     {
       label: "Caja sensibilidad (lineal)",
-      value: "52.792,32 m²",
-      sub: "294,6 × 179,2 m (patios 35 m + 334 plazas)",
+      value: "52792.32 m²",
+      sub: "294.6 × 179.2 m (patios 35 m + 334 plazas)",
     },
     {
       label: "Contingencia compacta (U)",
-      value: "44.151,20 m²",
-      sub: "241,0 × 183,2 m para parcela de frente único",
+      value: "44151.20 m²",
+      sub: "241.0 × 183.2 m para parcela de frente único",
     },
     {
       label: "Ocupación / edificabilidad",
-      value: "≥ 48,12 % / ≥ 0,51",
-      sub: "Sobre caja base (23.774,52 m² en planta baja / 25.214,52 m² construidos)",
+      value: "≥ 48.12 % / ≥ 0.51",
+      sub: "Sobre caja base (23774.52 m² en planta baja / 25214.52 m² construidos)",
     },
     {
       label: "Fachada accesible bomberos",
-      value: "≥ 96,24 m",
-      sub: "15 % del perímetro de 641,6 m con vial libre de 6 m",
+      value: "≥ 96.24 m",
+      sub: "15 % del perímetro de 641.6 m con vial libre de 6 m",
     },
     {
       label: "Aparcamiento en revisión",
       value: "278–334 plazas",
-      sub: "8.340–10.020 m² brutos (a conciliar en cierre de turnos)",
+      sub: "8340–10020 m² brutos (a conciliar en cierre de turnos)",
     },
   ],
   sections: [
@@ -53,7 +53,7 @@ export const PAQUETE_07: PaqueteData = PaqueteDataSchema.parse({
       heading:
         "Regreso a la parcela: por qué PLATEA y PLAZA no admiten el programa completo",
       paragraphsHtml: [
-        "Al contrastar la planta lineal en I compactada (23.774,52 m²) frente a las dos parcelas que permanecían en revisión desde el inicio del proyecto —la parcela evaluada en la Plataforma Logística de Teruel (<strong>PLATEA</strong>, 35.200,36 m²) y la de la Plataforma Logística de Zaragoza (<strong>PLAZA</strong>, 33.773,00 m²)—, ambas cumplen ahora la ocupación máxima edificada en planta baja y la edificabilidad total. <strong>Sin embargo, ninguna aloja los exteriores necesarios:</strong> al sumar al edificio las 278 plazas de aparcamiento (8.340 m²) y las zonas de espera de camiones (160 m²), solo restan <strong>2.925,84 m²</strong> en PLATEA y <strong>1.498,48 m²</strong> en PLAZA antes de dibujar los dos patios de 32 m, el vial perimetral de bomberos y los retranqueos legales.",
+        "Al contrastar la planta lineal en I compactada (23774.52 m²) frente a las dos parcelas que permanecían en revisión desde el inicio del proyecto —la parcela evaluada en la Plataforma Logística de Teruel (<strong>PLATEA</strong>, 35200.36 m²) y la de la Plataforma Logística de Zaragoza (<strong>PLAZA</strong>, 33773.00 m²)—, ambas cumplen ahora la ocupación máxima edificada en planta baja y la edificabilidad total. <strong>Sin embargo, ninguna aloja los exteriores necesarios:</strong> al sumar al edificio las 278 plazas de aparcamiento (8340 m²) y las zonas de espera de camiones (160 m²), solo restan <strong>2925.84 m²</strong> en PLATEA y <strong>1498.48 m²</strong> en PLAZA antes de dibujar los dos patios de 32 m, el vial perimetral de bomberos y los retranqueos legales.",
       ],
       figures: [
         {
@@ -75,27 +75,27 @@ export const PAQUETE_07: PaqueteData = PaqueteDataSchema.parse({
         rows: [
           [
             "Huella edificada / superficie construida",
-            "204,6 × 116,2 m (23.774,52 m² planta baja / 25.214,52 m² constr.)",
-            "193,0 × 125,2 m (24.163,60 m² planta baja / 25.603,60 m² constr.)",
+            "204.6 × 116.2 m (23774.52 m² planta baja / 25214.52 m² constr.)",
+            "193.0 × 125.2 m (24163.60 m² planta baja / 25603.60 m² constr.)",
           ],
           [
             "Caja orientativa de cribado base (patios 32 m, 278 plazas prov.)",
-            "288,6 × 171,2 m = 49.408,32 m²",
-            "241,0 × 183,2 m = 44.151,20 m²",
+            "288.6 × 171.2 m = 49408.32 m²",
+            "241.0 × 183.2 m = 44151.20 m²",
           ],
           [
             "Caja de sensibilidad (patios 35 m, 334 plazas)",
-            "294,6 × 179,2 m = 52.792,32 m²",
-            "244,0 × 191,2 m = 46.652,80 m²",
+            "294.6 × 179.2 m = 52792.32 m²",
+            "244.0 × 191.2 m = 46652.80 m²",
           ],
           [
             "Coeficientes orientativos sobre caja base y verificaciones de admisión",
-            "Ocupación ≥ 48,12 % · Edificabilidad ≥ 0,5103 m²/m² (verificando contorno edificable, uso industrial, ordenanzas municipales y trazados)",
-            "Ocupación ≥ 54,73 % · Edificabilidad ≥ 0,5799 m²/m²",
+            "Ocupación ≥ 48.12 % · Edificabilidad ≥ 0.5103 m²/m² (verificando contorno edificable, uso industrial, ordenanzas municipales y trazados)",
+            "Ocupación ≥ 54.73 % · Edificabilidad ≥ 0.5799 m²/m²",
           ],
           [
             "Altura libre en nave y edificio social",
-            "10,00–10,50 m libres en almacenes + sección 3 plantas de oficinas/servicios",
+            "10.00–10.50 m libres en almacenes + sección 3 plantas de oficinas/servicios",
             "Idéntica altura libre y sección independiente de 3 plantas",
           ],
           [
@@ -105,8 +105,8 @@ export const PAQUETE_07: PaqueteData = PaqueteDataSchema.parse({
           ],
           [
             "Protección contra incendios y bomberos",
-            "Vial de aproximación (5 m en recta / 7,2 m en curva) y banda de intervención de 6 m libre, 100 kN punzonamiento, ≥ 96,24 m de fachada accesible",
-            "Mismas condiciones perimetrales; ≥ 95,46 m de fachada accesible",
+            "Vial de aproximación (5 m en recta / 7.2 m en curva) y banda de intervención de 6 m libre, 100 kN punzonamiento, ≥ 96.24 m de fachada accesible",
+            "Mismas condiciones perimetrales; ≥ 95.46 m de fachada accesible",
           ],
           [
             "Tráfico pesado vs. acceso personal",
@@ -141,7 +141,7 @@ export const PAQUETE_07: PaqueteData = PaqueteDataSchema.parse({
         {
           strong: "Retirada segregada de residuos:",
           textHtml:
-            "balance nominal desde sólidos vigentes de <strong>1.261,28 t/año</strong> (373,35 t aluminio de culata + 61,15 t aluminio de tapa + 826,78 t acero bruto removido antes de separar la fracción de rectificado CBN, pendiente de reparto para evitar doble cómputo) —o <strong>1.328,95 t/año</strong> bajo la hipótesis logística conservadora con 441,02 t en culata—, más lodos, fluidos agotados y embalajes dañados.",
+            "balance nominal desde sólidos vigentes de <strong>1261.28 t/año</strong> (373.35 t aluminio de culata + 61.15 t aluminio de tapa + 826.78 t acero bruto removido antes de separar la fracción de rectificado CBN, pendiente de reparto para evitar doble cómputo) —o <strong>1328.95 t/año</strong> bajo la hipótesis logística conservadora con 441.02 t en culata—, más lodos, fluidos agotados y embalajes dañados.",
         },
       ],
     },
@@ -156,9 +156,9 @@ export const PAQUETE_07: PaqueteData = PaqueteDataSchema.parse({
         ],
         rows: [
           [
-            "• Programa único 300.000 buenas/año (303.461 entradas) y calendario 5.640 h.<br>• Geometría, preformas, amarres, herramientas y rutas de culata, tapa y cigüeñal.<br>• 50 centros de culata, 2 tornos iniciales, 6 centros con cambio automático de tapa, enfriamiento 60 min / 3 cestas y 14 pares.<br>• Nave lineal en I compactada (23.774,52 m²) y caja orientativa de cribado (49.408,32 m²).",
-            "• Desglosar los 1.500 s humanos de control en culata y los reglajes por familia.<br>• Completar carga de laboratorio para culata y cigüeñal.<br>• Cerrar cobertura por turno (directos, conductores de muelles/residuos, mantenimiento e indirectos) y relevos.<br>• Validar bloque social y ajustar plazas definitivas de aparcamiento.",
-            "<strong>Finales del TFG:</strong><br>• Seleccionar una parcela que supere la caja de cribado (288,6 × 171,2 m = 49.408,32 m², 278 plazas provisionales) verificando contorno edificable, uso industrial, barridos reales y acometidas.<br>• Integrar logística exterior y turnos en simulación estocástica.<br>• Valoración económica y redacción de la memoria.<br><br><strong>Fuera del TFG:</strong><br>• Pruebas físicas en taller, cualificación de fundición/forja y montaje del motor.",
+            "• Programa único 300000 buenas/año (303461 entradas) y calendario 5640 h.<br>• Geometría, preformas, amarres, herramientas y rutas de culata, tapa y cigüeñal.<br>• 50 centros de culata, 2 tornos iniciales, 6 centros con cambio automático de tapa, enfriamiento 60 min / 3 cestas y 14 pares.<br>• Nave lineal en I compactada (23774.52 m²) y caja orientativa de cribado (49408.32 m²).",
+            "• Desglosar los 1500 s humanos de control en culata y los reglajes por familia.<br>• Completar carga de laboratorio para culata y cigüeñal.<br>• Cerrar cobertura por turno (directos, conductores de muelles/residuos, mantenimiento e indirectos) y relevos.<br>• Validar bloque social y ajustar plazas definitivas de aparcamiento.",
+            "<strong>Finales del TFG:</strong><br>• Seleccionar una parcela que supere la caja de cribado (288.6 × 171.2 m = 49408.32 m², 278 plazas provisionales) verificando contorno edificable, uso industrial, barridos reales y acometidas.<br>• Integrar logística exterior y turnos en simulación estocástica.<br>• Valoración económica y redacción de la memoria.<br><br><strong>Fuera del TFG:</strong><br>• Pruebas físicas en taller, cualificación de fundición/forja y montaje del motor.",
           ],
         ],
       },
@@ -175,13 +175,13 @@ export const PAQUETE_07: PaqueteData = PaqueteDataSchema.parse({
       title: "Contraste catastral y registral de la parcela de Teruel",
       cat: "calculo",
       ruta: "scripts/contrastar_identidad_platea.py",
-      desc: "Contrasta la porción publicada de 35.200,36 m² frente a la unidad catastral completa de 62.380 m².",
+      desc: "Contrasta la porción publicada de 35200.36 m² frente a la unidad catastral completa de 62380 m².",
     },
     {
       title: "Cálculo cinemático 2D de maniobras de vehículos pesados",
       cat: "calculo",
       ruta: "scripts/calcular_maniobras_preliminares.py",
-      desc: "Modela trayectorias barridas de semirremolques convencionales (16,49 m), megacamiones (25,25 m) y dúo-tráileres (31,99 m).",
+      desc: "Modela trayectorias barridas de semirremolques convencionales (16.49 m), megacamiones (25.25 m) y dúo-tráileres (31.99 m).",
     },
     {
       title: "Diagnóstico completo de accesos y retroceso a muelles",

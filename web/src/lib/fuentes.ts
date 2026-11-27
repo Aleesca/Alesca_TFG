@@ -279,15 +279,29 @@ const REEMPLAZOS_DESC_SVG: ReadonlyArray<readonly [string, string]> = [
 const RX_RESIDUAL_SVG =
   /(?:SUP-|OP-|ALM-|REC-|TRUNK-|CUL-|TAP-|WIP-|PED-|CR-|CIG-\d|\bPB\b|\bI-50\b|\bU-50\b)/;
 
+function normalizarCifrasTexto(texto: string): string {
+  return texto
+    .replace(/(?<![\d.])([1-9]\d{0,2}(?:\.\d{3})+)(?![\d.])/g, (m) => m.replaceAll(".", ""))
+    .replace(/(\d),(\d)/g, "$1.$2");
+}
+
+function normalizarCifrasEnMarkup(markup: string): string {
+  return markup.replace(/(<[^>]+>)|([^<]+)/g, (_match, tag: string | undefined, text: string | undefined) =>
+    tag !== undefined ? tag : normalizarCifrasTexto(text ?? ""),
+  );
+}
+
 function sanearSvgPlanta(svgRaw: string, nuevoAria: string, origen: string): string {
   let saneado = svgRaw
     .replace(/\s*data-id="[^"]*"/g, "")
     .replace(/\s*data-layer="[^"]*"/g, "")
-    .replace(/aria-label="[^"]*"/, `aria-label="${escapeHtmlAttr(nuevoAria)}"`);
+    .replace(/aria-label="[^"]*"/, `aria-label="${escapeHtmlAttr(normalizarCifrasTexto(nuevoAria))}"`);
 
   for (const [viejo, nuevo] of REEMPLAZOS_DESC_SVG) {
     saneado = saneado.replaceAll(viejo, nuevo);
   }
+
+  saneado = normalizarCifrasEnMarkup(saneado);
 
   const descMatches = saneado.match(/<desc>[\s\S]*?<\/desc>/g) ?? [];
   for (const desc of descMatches) {
@@ -327,12 +341,12 @@ export function extraerPlanosComercialesSaneados(): PlanosComerciales {
 
   const svgLineal = sanearSvgPlanta(
     svgs[0]!,
-    "Plano a escala de la distribución lineal en I comercial compactada (204,6 × 116,2 m; 23.774,52 m² en planta baja)",
+    "Plano a escala de la distribución lineal en I comercial compactada (204.6 × 116.2 m; 23774.52 m² en planta baja)",
     "encaje-comercial.html (SVG lineal)",
   );
   const svgU = sanearSvgPlanta(
     svgs[1]!,
-    "Plano a escala de la distribución en U comercial compactada (193,0 × 125,2 m; 24.163,60 m² en planta baja)",
+    "Plano a escala de la distribución en U comercial compactada (193.0 × 125.2 m; 24163.60 m² en planta baja)",
     "encaje-comercial.html (SVG U)",
   );
 
@@ -343,7 +357,9 @@ export function extraerPlanosComercialesSaneados(): PlanosComerciales {
     throw new Error("No se encontró el bloque cerrado .planos-sociales en encaje-comercial.html");
   }
   const interiorSocial = matchSocial[1].replace(/<h2>[\s\S]*?<\/h2>/i, "").trim();
-  const bloqueSocialHtml = `<div class="planos-sociales">${interiorSocial}</div>`;
+  const bloqueSocialHtml = normalizarCifrasEnMarkup(
+    `<div class="planos-sociales">${interiorSocial}</div>`,
+  );
   validarFragmentoListaBlanca(
     bloqueSocialHtml,
     ETIQUETAS_SOCIAL_PERMITIDAS,
