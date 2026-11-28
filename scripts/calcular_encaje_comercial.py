@@ -982,7 +982,9 @@ def calcular() -> dict:
             "almacenes 5N/5N con pasillo de retráctil de 3,60 m (altura libre común 10,0-10,5 m) y "
             "playa ventilada WIP-CIG-2B de 3 posiciones de cesta (108 piezas). Incluye revalidación "
             "DES local de CUL-01 en U-50-COM y cribado geométrico frente a PLATEA, PLAZA y rectángulos "
-            "exteriores. El contraste dinámico de manutención y la elección I vs U pasan a pasos posteriores."
+            "exteriores. La referencia interior es la U-50 comercial, por el flujo en U y el frente oeste único. "
+            "La I-50 comercial queda como antecedente comparado y sus registros no se retiran. "
+            "La U vigente no sustituye las cifras de la I hasta rehacer el encaje y el contraste."
         ),
         "programa_comercial": {
             "puestos_base_totales": programa["total_unidades_base"],
@@ -1039,7 +1041,8 @@ def render(resultado: dict) -> str:
     bloque_social = next(apoyo for apoyo in apoyos if apoyo["id"] == "SUP-08")
     secciones = []
     od_res = resultado["intralogistica_y_distancias"]["resumen_recorridos_totales_cuantificados"]
-    for key in ("I-50", "U-50"):
+    roles = {"U-50": "referencia", "I-50": "antecedente comparado"}
+    for key in ("U-50", "I-50"):
         info = resultado["layouts"][key]
         plano = info["layout"]
         val = info["validacion_geometrica"]
@@ -1060,7 +1063,7 @@ def render(resultado: dict) -> str:
             f"{max(reval['utilizacion_reparto_local_pct'].values()):.2f} %"
         )
         secciones.append(
-            f"<section><h2>{escape(key)} comercial · {plano['largo_m']:g} × {plano['ancho_m']:g} m "
+            f"<section><h2>{escape(key)} comercial ({escape(roles[key])}) · {plano['largo_m']:g} × {plano['ancho_m']:g} m "
             f"({plano['superficie_bruta_m2']:,.2f} m² PB / {plano['superficie_construida_total_m2']:,.2f} m² constr.)</h2>"
             f"<p>Separación OP-70↔OP-90: <b>{val['separacion_op70_op90_m']:.2f} m</b> · "
             f"Segregación Al/Fe: <b>{val['separacion_minima_bloques_al_fe_m']:.2f} m</b> · "
