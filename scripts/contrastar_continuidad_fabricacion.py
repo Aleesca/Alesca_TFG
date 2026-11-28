@@ -1,4 +1,4 @@
-"""Compara caudal, inventario y recuperación de las tres rutas en I-50."""
+"""Compara caudal, inventario y recuperación de las tres rutas en I-45."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DESTINO = "data/fabricacion/resultados/contraste-continuidad-fabricacion.json"
 ENCAJE = "data/distribucion-planta/resultados/encaje-espacial-iu.json"
 CATALOGO = "data/fabricacion/resultados/fases-atencion.json"
-LAYOUT = "I-50"
+LAYOUT = "I-45"
 BLOQUE = 180  # Múltiplo del cesto de 36, la cesta de 4 y la preparación de 20.
 INICIO_MEDIDA = 1080
 INICIO_FALLO = 1800
@@ -83,15 +83,15 @@ class MotorConRecorridos(MotorEstocastico):
 
 
 def _recorridos():
-    """Mide los tramos de I-50 y recupera los enlaces locales de culata."""
-    encaje = datos.load(ROOT / ENCAJE, pointer="/solucion_cul01_dedicado_50")
+    """Mide los tramos de I-45 y recupera los enlaces locales de culata."""
+    encaje = datos.load(ROOT / ENCAJE, pointer="/solucion_cul01_dedicado_45")
     distancia = build_aisle_graph_and_distances(encaje["layouts"][LAYOUT])[
         "distancia_fn"
     ]
     internos = encaje["analisis"][LAYOUT]["distancias_traspaso"]
     locales = datos.load(
         ROOT / REPARTO_CULATA,
-        pointer=f"/geometria_modulos_y_distancias/{LAYOUT}_50/resumen_distancias_locales_m",
+        pointer=f"/geometria_modulos_y_distancias/{LAYOUT}_45/resumen_distancias_locales_m",
     )
     medidas = {
         familia: [
@@ -118,7 +118,7 @@ def _configuracion(caso):
     parque = dict(caso["parque"])
     parque.pop("centro_culata")
     grupos = {recurso: recurso for recurso in parque}
-    centros = {"CUL-01-BRUTO": 9, "CUL-01-A": 21, "CUL-01-CIERRES": 20}
+    centros = {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
     parque.update(centros)
     grupos.update(dict.fromkeys(centros, "centro_culata"))
     ruta = list(rutas["CUL"])
@@ -289,9 +289,9 @@ def calcular(*, comprobar=False):
     return {
         "estado": "contraste_determinista_de_continuidad_tres_familias",
         "alcance": (
-            "Desde recepción hasta control final, con parque dedicado de 50 CNC de "
+            "Desde recepción hasta control final, con parque dedicado de 45 CNC de "
             "culata y rutas y dotación de estudio de las tres familias. Traslados de ida "
-            "por I-50 como retardos por pieza, sin competencia por flota, agrupación de "
+            "por I-45 como retardos por pieza, sin competencia por flota, agrupación de "
             "viajes, retorno de vacíos ni capacidad finita de buffers. Los lotes de "
             "proceso se conservan. La espera de enfriamiento exterior de OP-80 carece "
             "de tiempo asignado. Una avería adicional por caso sobre el reloj efectivo."

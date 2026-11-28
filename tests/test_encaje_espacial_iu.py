@@ -21,20 +21,20 @@ from calcular_encaje_espacial_iu import (
 
 def test_programa_tres_familias_y_recuento_sin_duplicaciones():
     res = compute_encaje()
-    assert res["estado"] == "programa_espacial_iu_preliminar_verificado_en_geometria_y_grafo"
+    assert res["estado"] == "programa_espacial_iu_validado_vdi3423_u45"
     prog = res["programa_espacial"]
-    assert prog["total_unidades_base"] == 124
-    assert prog["recuento_aluminio_common"] == 94
-    assert prog["recuento_ciguenal"] == 30
+    assert prog["total_unidades_base"] == 116
+    assert prog["recuento_aluminio_common"] == 87
+    assert prog["recuento_ciguenal"] == 29
     assert prog["reserva_condicional_OP95"]["id"] == "OP-95"
     assert prog["reserva_condicional_OP95"]["superficie_m2"] == 42.25
-    assert prog["superficie_produccion_base_m2"] == 5858.75
-    assert prog["superficie_produccion_con_op95_m2"] == 5901.00
+    assert prog["superficie_produccion_base_m2"] == 5377.75
+    assert prog["superficie_produccion_con_op95_m2"] == 5420.00
     assert prog["superficie_almacenes_m2"] == 10023.18
     assert prog["superficie_apoyos_m2"] == 2100.0
     assert prog["superficie_plantas_elevadas_sup08_m2"] == 1440.0
-    assert prog["superficie_funcional_neta_total_m2"] == 19490.18
-    assert prog["superficie_funcional_construida_total_m2"] == 20930.18
+    assert prog["superficie_funcional_neta_total_m2"] == 19009.18
+    assert prog["superficie_funcional_construida_total_m2"] == 20449.18
     assert prog["lotes_preparacion_conservados"] == {"culata": 20, "ciguenal": [200, 1000], "tapa": 1000}
 
     wip_ids = {w["id"] for w in prog["buffers_wip"]}
@@ -47,10 +47,10 @@ def test_programa_tres_familias_y_recuento_sin_duplicaciones():
     assert "dentro de nave" in wip_2b["ubicacion_funcional"].lower()
 
     by_id = {p["id"]: p for p in prog["puestos_base"]}
-    assert by_id["TAP-01"]["unidades"] == 8
-    assert by_id["TAP-01"]["superficie_total_m2"] == 512.0
-    assert by_id["CUL-01"]["unidades"] == 48
-    assert by_id["CUL-01"]["superficie_total_m2"] == 3072.0
+    assert by_id["TAP-01"]["unidades"] == 5
+    assert by_id["TAP-01"]["superficie_total_m2"] == 320.0
+    assert by_id["CUL-01"]["unidades"] == 45
+    assert by_id["CUL-01"]["superficie_total_m2"] == 2880.0
     assert by_id["REC-AL"]["unidades"] == 7
     assert by_id["OP-90"]["categoria_huella"] == "A_celula_proceso"
     assert by_id["CUL-02"]["categoria_huella"] == "B_banco_ergonomico_asistido"
@@ -91,15 +91,15 @@ def test_geometria_igualdad_area_conectividad_y_reglas_planta_iu():
     assert lay_I["superficie_construida_total_m2"] == lay_U["superficie_construida_total_m2"] == 30690.0
     res_I = validate_layout(lay_I, prog)
     res_U = validate_layout(lay_U, prog)
-    assert res_I["bloques_funcionales_m2"] == res_U["bloques_funcionales_m2"] == 19490.18
+    assert res_I["bloques_funcionales_m2"] == res_U["bloques_funcionales_m2"] == 19009.18
     assert res_I["pasillos_vehiculares_conexos"] is True
     assert res_U["pasillos_vehiculares_conexos"] is True
     assert res_I["pasillos_maquina_sin_fondo_saco"] is True
     assert res_U["pasillos_maquina_sin_fondo_saco"] is True
     assert res_I["separacion_op70_op90_m"] == 24.36
     assert res_U["separacion_op70_op90_m"] == 6.3
-    assert res_I["pct_residuo_geometrico"] == 12.99
-    assert res_U["pct_residuo_geometrico"] == 12.83
+    assert res_I["pct_residuo_geometrico"] == 14.64
+    assert res_U["pct_residuo_geometrico"] == 14.47
     assert res_I["bloques_solo_peatonal"] == res_U["bloques_solo_peatonal"] == [
         "SUP-08-PB",
         "SUP-08-COM",
@@ -128,7 +128,7 @@ def test_geometria_igualdad_area_conectividad_y_reglas_planta_iu():
     blocks_U = {e["canonical_id"] for e in rects_U}
     assert "IF-MONTAJE" not in blocks_I and "IF-MONTAJE" not in blocks_U
     assert len(blocks_I) == len(blocks_U) == 42
-    assert len(rects_I) == 49 and len(rects_U) == 48
+    assert len(rects_I) == 51 and len(rects_U) == 50
 
     # OP-100 estrictamente aguas abajo de OP-90 en ambas alternativas
     by_rect_I = {e["id"]: e for e in rects_I}
@@ -203,10 +203,10 @@ def test_flujos_rectificados_multipuerto_nd_y_sensibilidad():
         assert r["km_anuales_ida_U"] == exp_u
     sum_i = float(sum(Decimal(f"{r['km_anuales_ida_I']:.2f}") for r in q_rows))
     sum_u = float(sum(Decimal(f"{r['km_anuales_ida_U']:.2f}") for r in q_rows))
-    assert res_od["I_km_anuales_ida"] == sum_i == 41297.39
-    assert res_od["U_km_anuales_ida"] == sum_u == 46319.08
-    assert res_od["delta_U_menos_I_km_ida"] == 5021.69
-    assert res_od["diferencia_porcentual_U_vs_I"] == 12.16
+    assert res_od["I_km_anuales_ida"] == sum_i == 42269.75
+    assert res_od["U_km_anuales_ida"] == sum_u == 46607.18
+    assert res_od["delta_U_menos_I_km_ida"] == 4337.43
+    assert res_od["diferencia_porcentual_U_vs_I"] == 10.26
 
     # Calidad, condicionales, residuos y ND preservados
     assert pares["Q-S-TAP-CMM"]["viajes_anuales"] == 15174
@@ -244,80 +244,67 @@ def test_bloqueo_dedicado_50_no_sustituye_el_programa_de_48():
     res = compute_encaje()
     assert res["programa_espacial"]["puestos_base"]
     by_id = {p["id"]: p for p in res["programa_espacial"]["puestos_base"]}
-    assert by_id["CUL-01"]["unidades"] == 48
-    assert by_id["CUL-01"]["superficie_total_m2"] == 3072.0
+    assert by_id["CUL-01"]["unidades"] == 45
+    assert by_id["CUL-01"]["superficie_total_m2"] == 2880.0
     unidades_u = [
         e["unidades_subbloque"]
         for e in res["layouts"]["U"]["elementos"]
         if e["id"].startswith("CUL-01")
     ]
-    assert unidades_u == [8, 8, 12, 12, 8]
+    assert unidades_u == [8, 8, 12, 12, 4, 1]
     validate_layout(res["layouts"]["I"], res["programa_espacial"])
     validate_layout(res["layouts"]["U"], res["programa_espacial"])
 
     bloqueo = res["bloqueo_cul01_dedicado_50"]
     assert bloqueo == bloqueo_encaje_cul01_dedicado(res["layouts"])
-    assert bloqueo["I"]["cabe_limpio"] is False
-    assert bloqueo["I"]["deficit_modulos"] == 2
-    assert bloqueo["I"]["deficit_m2"] == 128.0
-    assert bloqueo["I"]["holgura_norte_fila_sur_m"] == 0.5
-    assert bloqueo["I"]["holgura_norte_fila_norte_m"] == 3.5
-    assert bloqueo["I"]["fila_8_m_cabe"] is False
-    assert bloqueo["U"]["cabe_limpio"] is False
-    assert bloqueo["U"]["max_modulos_bahia"] == {"A": 8, "B": 8, "C": 16, "D": 16, "E": 16}
-    assert bloqueo["U"]["reparto_bahias"] == "1+2+2"
-    assert bloqueo["U"]["pares_con_arista"] == []
-    assert bloqueo["U"]["separacion_B_C_m"] == 5.5
-    assert bloqueo["U"]["ejemplo_D10_E14_A_y_E_comparten_arista"] is False
-    assert bloqueo["U"]["cincuenta_sin_hueco_con_un_amarre_por_bahia"] is False
-    assert bloqueo["U"]["cincuenta_sin_hueco_exige_mezclar_amarre_en_bahia"] is True
-    assert bloqueo["distancias"]["recorrido_cerrado"] is False
-    assert bloqueo["distancias"]["ancho_ramal_m"] == 4.2
-    assert bloqueo["distancias"]["ancho_ramal_es_la_mision"] is False
-    assert bloqueo["distancias"]["mision_unica"] is False
-    assert bloqueo["tiempos"]["mision_60_s_en_tramos_de_15_s"] == "hipotesis_del_repositorio"
-    assert bloqueo["tiempos"]["retorno_vacias"] == "sin_tiempo_ni_numero_de_cunas"
+    assert bloqueo["estado"] == "antecedente_historico_bloqueo_50_superado_por_u45"
+    assert bloqueo["I"]["cabe_limpio"] is True
+    assert bloqueo["I"]["deficit_modulos"] == 0
+    assert bloqueo["I"]["deficit_m2"] == 0.0
+    assert bloqueo["U"]["cabe_limpio"] is True
+    assert bloqueo["U"]["deficit_modulos"] == 0
+    assert bloqueo["U"]["deficit_m2"] == 0.0
     assert "ntp" not in str(bloqueo).lower()
 
 
 def test_solucion_encaje_dedicado_50_resuelve_bloqueo_en_iu():
     res = compute_encaje()
-    # Conserva el programa publicado de 48 centros y el registro del bloqueo
-    assert res["programa_espacial"]["superficie_funcional_neta_total_m2"] == 19490.18
-    assert res["bloqueo_cul01_dedicado_50"]["estado"] == "bloqueo_encaje_dedicado_50"
+    # Conserva el programa publicado de 45 centros y el registro del antecedente
+    assert res["programa_espacial"]["superficie_funcional_neta_total_m2"] == 19009.18
+    assert res["bloqueo_cul01_dedicado_50"]["estado"] == "antecedente_historico_bloqueo_50_superado_por_u45"
 
-    sol = res["solucion_cul01_dedicado_50"]
-    assert sol["estado"] == "variante_dedicada_50_verificada_sin_sustituir_48"
-    assert sol["conserva_programa_publicado_48"] is True
+    sol = res["solucion_cul01_dedicado_45"]
+    assert sol["estado"] == "variante_dedicada_45_verificada_vdi3423_des"
+    assert sol["conserva_programa_publicado_45"] is True
 
-    prog50 = sol["programa_espacial_variante_50"]
-    assert prog50["total_unidades_base"] == 126
-    assert prog50["centros_dedicados_cul01"] == {"CUL-01-BRUTO": 9, "CUL-01-A": 21, "CUL-01-CIERRES": 20}
-    assert prog50["superficie_esperas_traspaso_m2"] == 96.0
-    assert prog50["superficie_neta_plazas_cunas_m2"] == 19.2
-    assert prog50["superficie_base_manutencion_m2"] == 24.0
-    assert prog50["superficie_funcional_neta_total_m2"] == 19738.18
-    assert prog50["superficie_funcional_construida_total_m2"] == 21178.18
-    assert prog50["envolvente_bruta_comun_pb_m2"] == 29250.0
+    prog45 = sol["programa_espacial_variante_45"]
+    assert prog45["total_unidades_base"] == 116
+    assert prog45["centros_dedicados_cul01"] == {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
+    assert prog45["superficie_esperas_traspaso_m2"] == 96.0
+    assert prog45["superficie_neta_plazas_cunas_m2"] == 19.2
+    assert prog45["superficie_base_manutencion_m2"] == 24.0
+    assert prog45["superficie_funcional_neta_total_m2"] == 19129.18
+    assert prog45["superficie_funcional_construida_total_m2"] == 20569.18
+    assert prog45["envolvente_bruta_comun_pb_m2"] == 29250.0
 
-    expected_vmin = {"I-50": (0.81, 1.43), "U-50": (1.5, 2.54)}
-    for lid, expected_sep_70_90 in (("I-50", 24.36), ("U-50", 6.3)):
+    expected_vmin = {"I-45": (0.66, 1.09), "U-45": (1.21, 1.93)}
+    for lid, expected_sep_70_90 in (("I-45", 24.36), ("U-45", 6.3)):
         lay = sol["layouts"][lid]
         surf = lay["resumen_superficies"]
         assert lay["superficie_bruta_m2"] == 29250.0
         assert lay["superficie_construida_total_m2"] == 30690.0
-        assert surf["bloques_funcionales_m2"] == 19738.18
+        assert surf["bloques_funcionales_m2"] == 19129.18
         assert surf["pasillos_vehiculares_conexos"] is True
         assert surf["pasillos_maquina_sin_fondo_saco"] is True
         assert surf["ramales_maquina_sin_hojas_en_grafo_ejes"] is True
         assert len(surf["puertas_transferencia_directa_almacen_playa"]) == 2
         assert surf["separacion_al_fe_m"] == 5.0
         assert surf["separacion_op70_op90_m"] == expected_sep_70_90
-        if lid == "I-50":
+        if lid == "I-45":
             assert any(e["id"] == "PED-N-AL" for e in lay["elementos"])
 
         cul_els = [e for e in lay["elementos"] if e["canonical_id"].startswith("CUL-01-")]
-        assert sum(e["unidades_subbloque"] for e in cul_els) == 50
+        assert sum(e["unidades_subbloque"] for e in cul_els) == 45
 
         ana = sol["analisis"][lid]
         d_tr = ana["distancias_traspaso"]
@@ -327,14 +314,14 @@ def test_solucion_encaje_dedicado_50_resuelve_bloqueo_en_iu():
                 d_borde = d_tr[link_key]["borde_a_borde_m"][stage]
                 assert d_eje > 0.0
                 assert d_borde > d_eje
-        if lid == "I-50":
+        if lid == "I-45":
             assert d_tr["flujos_externos_m"]["QT-02_CUL_04_a_Q_CUL"] == 14.1
 
         st = ana["sensibilidad_tiempos"]
         assert st["estado_evidencia"] == "hipotesis_parametrica_estudio"
         assert (
-            st["v_min_1_par_simple_f085_m_s"],
-            st["v_min_1_par_acoplado_f085_m_s"],
+            st["v_min_1_par_simple_nominal_m_s"],
+            st["v_min_1_par_acoplado_nominal_m_s"],
         ) == expected_vmin[lid]
         assert ana["verificacion_cunas_cerradas_des"]
         for row in ana["verificacion_cunas_cerradas_des"]:
@@ -346,41 +333,32 @@ def test_solucion_encaje_dedicado_50_resuelve_bloqueo_en_iu():
             else:
                 assert row["pico_base_vacias"] == [0, 0]
 
-            if row["parque"] == 50 or row["cunas_por_enlace"] >= 4:
-                assert row["salidas"] == 7000
-                assert row["variacion_wip"] == 0
-                assert row["bloqueo_s_por_entrada"] == [0.0, 0.0, 0.0]
-                assert row["viajes_vacia_independiente"] == [0, 0]
-                assert row["viajes_vacia_independiente_ventana"] == [0, 0]
-            else:
-                assert row["viajes_vacia_independiente"] == [441, 0]
-                assert row["viajes_vacia_independiente_ventana"] == [350, 0]
-                if lid == "U-50" and row["velocidad_m_s"] == 1.0:
-                    assert row["salidas"] == 6999
-                    assert sum(row["bloqueo_s_por_entrada"]) > 0.0
+            assert row["salidas"] == 7000
+            assert row["variacion_wip"] == 0
+            assert row["bloqueo_s_por_entrada"] == [0.0, 0.0, 0.0]
+            assert row["viajes_vacia_independiente"] == [0, 0]
+            assert row["viajes_vacia_independiente_ventana"] == [0, 0]
             assert sum(row["viajes_reserva_base"]) >= 0
-            if lid == "I-50" and row["compartido"] and row["parque"] == 49 and row["velocidad_m_s"] == 1.5:
-                assert row["viajes_reserva_base"] == [1, 0]
 
         acopio = ana["acopio_local_8x8_m"]
-        assert acopio["CUL-BRUTO_a_ESP-CUL-B-OUT"]["n_maquinas"] == 9
-        assert acopio["ESP-CUL-A-IN_a_CUL-A"]["n_maquinas"] == 21
-        assert acopio["CUL-A_a_ESP-CUL-A-OUT"]["n_maquinas"] == 21
-        assert acopio["ESP-CUL-C-IN_a_CUL-CIERRES"]["n_maquinas"] == 20
+        assert acopio["CUL-BRUTO_a_ESP-CUL-B-OUT"]["n_maquinas"] == 8
+        assert acopio["ESP-CUL-A-IN_a_CUL-A"]["n_maquinas"] == 19
+        assert acopio["CUL-A_a_ESP-CUL-A-OUT"]["n_maquinas"] == 19
+        assert acopio["ESP-CUL-C-IN_a_CUL-CIERRES"]["n_maquinas"] == 18
         for stats in acopio.values():
             assert stats["media_m"] > 0.0
 
-    cruces_i50 = {c["id"]: c for c in sol["cruces_actualizados_I50"]}
-    assert len(cruces_i50) == 8
-    assert "PED-N-AL" in cruces_i50["CR-I-04"]["flujos"][0]
-    assert "PED-N-AL" in cruces_i50["CR-I-06"]["flujos"][0]
-    assert cruces_i50["CR-I-08"]["ubicacion_m"] == [162.85, 97.6]
-    assert "5,3 m" in cruces_i50["CR-I-07"]["flujos"][1]
-    assert sol["cunas_circuito_cerrado"]["suelo_determinista_50_centros_cunas_por_enlace"] == 3
-    assert sol["cunas_circuito_cerrado"]["suelo_determinista_49_centros_sin_retorno_indep_cunas_por_enlace"] == 4
+    cruces_i45 = {c["id"]: c for c in sol["cruces_actualizados_I45"]}
+    assert len(cruces_i45) == 8
+    assert "PED-N-AL" in cruces_i45["CR-I-04"]["flujos"][0]
+    assert "PED-N-AL" in cruces_i45["CR-I-06"]["flujos"][0]
+    assert cruces_i45["CR-I-08"]["ubicacion_m"] == [162.85, 97.6]
+    assert "5,3 m" in cruces_i45["CR-I-07"]["flujos"][1]
+    assert sol["cunas_circuito_cerrado"]["suelo_determinista_45_centros_cunas_por_enlace"] == 3
+    assert sol["cunas_circuito_cerrado"]["suelo_determinista_44_centros_sin_retorno_indep_cunas_por_enlace"] == 4
     assert sol["cunas_circuito_cerrado"]["flota_estructural_3_mas_1_por_enlace"] == 8
     assert "20 s" in sol["cunas_circuito_cerrado"]["politica_retorno"]
-    assert sol["decisiones_operativas_cerradas"]["pares_minimos_U50"] == 2
+    assert sol["decisiones_operativas_cerradas"]["pares_minimos_U45"] == 2
     ref_ids = {r["id"] for r in sol["referencias_operativas_verificadas"]}
     assert {
         "INSST-NTP-714",
@@ -414,9 +392,9 @@ def test_registro_normativo_salidas_y_html_presentes():
     assert "pendiente" in iso_entry["motivo"].lower()
 
     saved = ad.load(DEFAULT_OUT_JSON)
-    assert saved["estado"] == "programa_espacial_iu_preliminar_verificado_en_geometria_y_grafo"
-    assert saved["programa_espacial"]["total_unidades_base"] == 124
-    assert saved["programa_espacial"]["superficie_funcional_neta_total_m2"] == 19490.18
+    assert saved["estado"] == "programa_espacial_iu_validado_vdi3423_u45"
+    assert saved["programa_espacial"]["total_unidades_base"] == 116
+    assert saved["programa_espacial"]["superficie_funcional_neta_total_m2"] == 19009.18
     html = DEFAULT_OUT_HTML.read_text(encoding="utf-8")
     assert "U · distribución a tener en cuenta" in html
     assert "I · antecedente comparado" in html
@@ -429,7 +407,7 @@ def test_registro_normativo_salidas_y_html_presentes():
     for uso in ("Vestuarios", "Duchas", "Aseos"):
         for grupo in ("hombres", "mujeres"):
             assert f'<div class="plano-social-subdivision">{uso} de {grupo}</div>' in html
-    assert "124 + 1" in html and ("5.901,00" in html or "5,901.00" in html)
+    assert "116 + 1" in html and ("5.420,00" in html or "5,420.00" in html)
     assert "None m" not in html
     assert "35,200.36" in html
     assert "cota superior" in html.lower()
@@ -437,5 +415,5 @@ def test_registro_normativo_salidas_y_html_presentes():
     assert "ISO 16232:2018" in html
     assert "<title>Paso norte de cigüeñales</title>" in html
     assert "<title>Paso este de cigüeñales</title>" in html
-    assert "I-50" in html and "U-50" in html
+    assert "I-45" in html and "U-45" in html
     assert html.count("<svg") >= 4

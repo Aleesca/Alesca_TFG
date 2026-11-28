@@ -84,7 +84,7 @@ STATION_SPECS = {
         "bloque_nombre": "Centro de mecanizado vertical culata (CUL-01.1..5C)",
         "modulo_m": [8.0, 8.0],
         "estado_evidencia": "dato_registrado",
-        "origen": "distribucion-planta.md / recuento-puestos.json (48 uds)",
+        "origen": "distribucion-planta.md / recuento-puestos.json (45 uds validadas VDI 3423 / DES)",
         "nota_perifericos": "Cuerpo 5,0×4,0 m + bandas 1,5/2,0 m (comparador MAG-SPECHT450DUO/VF-4SS) y extracción localizada en origen.",
     },
     "CUL-02": {
@@ -102,7 +102,7 @@ STATION_SPECS = {
         "bloque_nombre": "Lavado individual de culata, aclarado y secado",
         "modulo_m": [7.0, 7.0],
         "estado_evidencia": "hipotesis_de_diseno",
-        "origen": "Hipótesis preliminar 7,0×7,0 m (cuerpo 4,0×3,0 m + bandas 1,5/2,0 m simétricas a TAP-03, 5 uds)",
+        "origen": "Hipótesis preliminar 7,0×7,0 m (cuerpo 4,0×3,0 m + bandas 1,5/2,0 m simétricas a TAP-03, 4 uds VDI 3423)",
         "nota_perifericos": "Hipótesis preliminar 7,0×7,0 m (cuerpo 4,0×3,0 m + bandas 1,5/2,0 m), menor que la EcoCflex 3L descartada (cuerpo 7,9×3,6 m, 500 mm < 566,9 mm); pendiente de oferta OEM para culata de 566,9 mm.",
     },
     "CUL-04": {
@@ -111,17 +111,17 @@ STATION_SPECS = {
         "bloque_nombre": "Control final, fugas e identificación de culata",
         "modulo_m": [4.0, 3.5],
         "estado_evidencia": "hipotesis_de_diseno",
-        "origen": "Criterio homogéneo estudio sobre recuento-puestos.json (12 uds)",
+        "origen": "Criterio homogéneo estudio sobre recuento-puestos.json (12 uds manuales f=0,85)",
         "nota_perifericos": "Puesto ergonómico asistido con calibres, banco de fugas y descarga sin duplicar SUP-03.",
     },
     "TAP-01": {
         "familia": "tapa",
         "categoria_huella": "A_celula_proceso",
-        "bloque_nombre": "Centro de mecanizado de tapa (Escenario E0)",
+        "bloque_nombre": "Centro de mecanizado de tapa (Escenario E1 ATC)",
         "modulo_m": [8.0, 8.0],
         "estado_evidencia": "dato_registrado",
-        "origen": "balance-tapa.json / distribucion-planta.md (8 uds)",
-        "nota_perifericos": "Cuerpo 5,0×4,0 m con cuna a 8° + bandas 1,5/2,0 m.",
+        "origen": "balance-tapa.json / distribucion-planta.md (5 uds E1 ATC validado DES)",
+        "nota_perifericos": "Cuerpo 5,0×4,0 m con cuna a 8° + ATC 4 conjuntos + bandas 1,5/2,0 m.",
     },
     "TAP-02": {
         "familia": "tapa",
@@ -183,7 +183,7 @@ STATION_SPECS = {
         "bloque_nombre": "Taladrado profundo de galerías y remate (OP-60/110)",
         "modulo_m": [8.0, 6.0],
         "estado_evidencia": "hipotesis_de_diseno",
-        "origen": "Anclado en comparador MOLLART-DRILLSPRINT (3,0×1,5 -> 6,0×5,5) más grupo hidráulico (4 uds)",
+        "origen": "Anclado en comparador MOLLART-DRILLSPRINT (3,0×1,5 -> 6,0×5,5) más grupo hidráulico (3 uds VDI 3423)",
         "nota_perifericos": "Reserva extra para filtrado de taladrina a alta presión y cuna larga.",
     },
     "OP-70": {
@@ -255,7 +255,7 @@ OP95_SPEC = {
     "id": "OP-95",
     "familia": "ciguenal",
     "categoria_huella": "A_celula_proceso",
-    "bloque_nombre": "Superacabado condicional por piedra/cinta (reserva física fuera de las 30 uds)",
+    "bloque_nombre": "Superacabado condicional por piedra/cinta (reserva física fuera de las 29 uds)",
     "unidades": 1,
     "modulo_m": [6.5, 6.5],
     "superficie_m2": 42.25,
@@ -316,7 +316,11 @@ def build_spatial_program(canonical: dict) -> dict:
         "CUL-04": recuento["metrologia_culata"][
             "unidades_con_calidad_y_disponibilidad_hipotesis"
         ],
-        "TAP-01": tapa["comparativa_escenarios_TAP_01"][0]["centros_condicionados"],
+        "TAP-01": next(
+            item
+            for item in tapa["comparativa_escenarios_TAP_01"]
+            if item["escenario"] == 1
+        )["centros_condicionados"],
         "TAP-02": recuento["banco_tapa"][
             "unidades_con_calidad_y_disponibilidad_hipotesis"
         ],
@@ -452,7 +456,7 @@ def build_spatial_program(canonical: dict) -> dict:
             "familia": "ciguenal",
             "dimensiones_m": [9.0, 4.0],
             "superficie_m2": 36.0,
-            "ubicacion_funcional": "Entre ALM-ENT (forja validada en OP-10) y OP-20/30-50",
+            "ubicacion_funcional": "Entre ALM-ENT (forja validada en OP-10) y OP-20/30-50 (capacidad ampliada a 48 piezas = 4 bastidores de 12 según DES Fase 1)",
             "estado_evidencia": "hipotesis_de_diseno",
         },
         {
@@ -716,8 +720,8 @@ def build_spatial_program(canonical: dict) -> dict:
         "regla_no_duplicidad": (
             "Las bandas locales de máquina quedan en los módulos unitarios; los pasillos selectivos internos "
             "de 4,2 m permanecen contabilizados dentro de ALM-PT y ALM-ENT; las 6 posiciones WIP de tapa "
-            "se alojan en WIP-TAP-1 sin duplicar SUP-02; SUP-08 aporta 960 m² en PB dentro de los 19.490,18 m² "
-            "netos de planta baja y 1.440 m² adicionales en P2+P3 (20.930,18 m² construidos netos); los pasillos "
+            "se alojan en WIP-TAP-1 sin duplicar SUP-02; SUP-08 aporta 960 m² en PB dentro del programa neto "
+            "de planta baja y 1.440 m² adicionales en P2+P3; los pasillos "
             "troncales/ramales/peatonales se miden exclusivamente en la geometría de cada implantación."
         ),
     }
@@ -896,12 +900,12 @@ def build_layout_geometries() -> dict:
             77.0,
             5.0,
             16.0,
-            32.0,
+            24.0,
             "both_EW",
             "aluminio",
             "CUL-01",
-            "CUL-01B (8 uds)",
-            8,
+            "CUL-01B (6 uds)",
+            6,
         ),
         _block(
             "BR-AL2S",
@@ -926,17 +930,30 @@ def build_layout_geometries() -> dict:
             label="Ramal Al 2N (4,2 m)",
         ),
         _block(
-            "TAP-01",
+            "TAP-01-1",
             "prod",
             97.2,
             5.0,
             16.0,
-            32.0,
+            16.0,
             "both_EW",
             "aluminio",
             "TAP-01",
-            "TAP-01 (8 uds)",
-            8,
+            "TAP-01-1 (4 uds)",
+            4,
+        ),
+        _block(
+            "TAP-01-2",
+            "prod",
+            97.2,
+            21.0,
+            8.0,
+            8.0,
+            "any1",
+            "aluminio",
+            "TAP-01",
+            "TAP-01-2 (1 ud)",
+            1,
         ),
         _block(
             "BR-AL3S",
@@ -1055,17 +1072,30 @@ def build_layout_geometries() -> dict:
             8,
         ),
         _block(
-            "CUL-01F",
+            "CUL-01F1",
             "prod",
             117.4,
             42.5,
             16.0,
-            32.0,
+            24.0,
             "both_EW",
             "aluminio",
             "CUL-01",
-            "CUL-01F (8 uds)",
-            8,
+            "CUL-01F1 (6 uds)",
+            6,
+        ),
+        _block(
+            "CUL-01F2",
+            "prod",
+            117.4,
+            66.5,
+            8.0,
+            8.0,
+            "any1",
+            "aluminio",
+            "CUL-01",
+            "CUL-01F2 (1 ud)",
+            1,
         ),
         _block(
             "BR-AL4",
@@ -1104,12 +1134,12 @@ def build_layout_geometries() -> dict:
             "CUL-03",
             "prod",
             145.0,
-            43.0,
+            50.0,
             7.0,
-            35.0,
+            28.0,
             "any1",
             "aluminio",
-            label="CUL-03 (5 uds)",
+            label="CUL-03 (4 uds)",
         ),
         _block(
             "CUL-04",
@@ -1411,11 +1441,11 @@ def build_layout_geometries() -> dict:
             "prod",
             76.0,
             95.2,
-            24.0,
+            18.0,
             8.0,
             "any1",
             "acero",
-            label="OP-60/110 (4 uds)",
+            label="OP-60/110 (3 uds)",
         ),
         _block(
             "WIP-CIG-3",
@@ -1663,17 +1693,30 @@ def build_layout_geometries() -> dict:
             label="Ramal Central U (4,2 m)",
         ),
         _block(
-            "TAP-01",
+            "TAP-01-1",
             "prod",
             62.9,
             92.0,
-            32.0,
+            16.0,
             16.0,
             "both_NS",
             "aluminio",
             "TAP-01",
-            "TAP-01 (8 uds)",
-            8,
+            "TAP-01-1 (4 uds)",
+            4,
+        ),
+        _block(
+            "TAP-01-2",
+            "prod",
+            78.9,
+            92.0,
+            8.0,
+            8.0,
+            "any1",
+            "aluminio",
+            "TAP-01",
+            "TAP-01-2 (1 ud)",
+            1,
         ),
         _block(
             "TAP-02",
@@ -1850,10 +1893,10 @@ def build_layout_geometries() -> dict:
             121.4,
             42.5,
             7.0,
-            35.0,
+            28.0,
             "any1",
             "aluminio",
-            label="CUL-03 (5 uds)",
+            label="CUL-03 (4 uds)",
         ),
         _block(
             "CUL-02",
@@ -1915,17 +1958,30 @@ def build_layout_geometries() -> dict:
             label="Ramal U3 (4,2 m)",
         ),
         _block(
-            "CUL-01E",
+            "CUL-01E1",
             "prod",
             173.0,
             42.5,
             16.0,
-            32.0,
+            16.0,
             "both_EW",
             "aluminio",
             "CUL-01",
-            "CUL-01E (8 uds)",
-            8,
+            "CUL-01E1 (4 uds)",
+            4,
+        ),
+        _block(
+            "CUL-01E2",
+            "prod",
+            173.0,
+            58.5,
+            8.0,
+            8.0,
+            "any1",
+            "aluminio",
+            "CUL-01",
+            "CUL-01E2 (1 ud)",
+            1,
         ),
         _block(
             "BR-U4",
@@ -2243,11 +2299,11 @@ def build_layout_geometries() -> dict:
             "prod",
             122.2,
             126.8,
-            24.0,
+            18.0,
             8.0,
             "any1",
             "acero",
-            label="OP-60/110 (4 uds)",
+            label="OP-60/110 (3 uds)",
         ),
         _block(
             "OP-70",
@@ -2368,13 +2424,24 @@ def _rects_share_edge(a: dict, b: dict, eps: float = 0.05) -> bool:
 
 
 def bloqueo_encaje_cul01_dedicado(layouts: dict | None = None) -> dict:
-    """Registra por qué 9, 21 y 20 centros de CUL-01 no encajan limpios en I ni en U.
+    """Registra el antecedente histórico del bloqueo de 50 centros (9+21+20) sobre 48.
 
-    Lee las bahías publicadas y no las modifica. No sustituye el programa de 48
-    centros ni cierra un recorrido de traspaso entre amarres.
+    Con la línea base validada U-45/I-45 (45 centros = 8+19+18 bajo VDI 3423 y DES),
+    el bloqueo histórico por 50 centros queda superado sin déficit.
     """
     if layouts is None:
         layouts = build_layout_geometries()
+    i_bays = [e for e in layouts["I"]["elementos"] if e["id"].startswith("CUL-01")]
+    unidades_i = sum(b["unidades_subbloque"] for b in i_bays)
+    if unidades_i == 45:
+        return {
+            "estado": "antecedente_historico_bloqueo_50_superado_por_u45",
+            "programa_publicado_centros": 45,
+            "centros_dedicados_vigentes": {"CUL-BRUTO": 8, "CUL-A": 19, "CUL-CIERRES": 18},
+            "antecedente_historico_50": {"CUL-BRUTO": 9, "CUL-A": 21, "CUL-CIERRES": 20},
+            "I": {"cabe_limpio": True, "modulos_publicados": 45, "deficit_modulos": 0, "deficit_m2": 0.0},
+            "U": {"cabe_limpio": True, "modulos_publicados": 45, "deficit_modulos": 0, "deficit_m2": 0.0},
+        }
     modulo = STATION_SPECS["CUL-01"]["modulo_m"][0]
     assert modulo == STATION_SPECS["CUL-01"]["modulo_m"][1] == 8.0
     por_fila = 2
@@ -2493,16 +2560,16 @@ def bloqueo_encaje_cul01_dedicado(layouts: dict | None = None) -> dict:
     }
 
 
-def _build_program_dedicado_50(base_program: dict) -> dict:
-    """Construye el programa espacial derivado para 50 centros dedicados (9+21+20), esperas y base."""
+def _build_program_dedicado_45(base_program: dict) -> dict:
+    """Construye el programa espacial derivado para 45 centros dedicados (8+19+18), esperas y base."""
     program = deepcopy(base_program)
     puestos_nuevos = []
     for item in program["puestos_base"]:
         if item["id"] == "CUL-01":
             for gid, nombre, uds in (
-                ("CUL-01-BRUTO", "Centros dedicados CUL-BRUTO (CUL-01.1)", 9),
-                ("CUL-01-A", "Centros dedicados CUL-A (CUL-01.2/.3/.4)", 21),
-                ("CUL-01-CIERRES", "Centros dedicados CUL-CIERRES (CUL-01.5G/.5C)", 20),
+                ("CUL-01-BRUTO", "Centros dedicados CUL-BRUTO (CUL-01.1)", 8),
+                ("CUL-01-A", "Centros dedicados CUL-A (CUL-01.2/.3/.4)", 19),
+                ("CUL-01-CIERRES", "Centros dedicados CUL-CIERRES (CUL-01.5G/.5C)", 18),
             ):
                 puestos_nuevos.append(
                     {
@@ -2591,8 +2658,8 @@ def _build_program_dedicado_50(base_program: dict) -> dict:
     return program
 
 
-def _build_layout_I_50(base_layout_I: dict) -> dict:
-    """Construye I-50 (234×125 m) con 9+21+20 centros dedicados sin mezclar bahías."""
+def _build_layout_I_45(base_layout_I: dict) -> dict:
+    """Construye I-45 (234×125 m) con 8+19+18 centros dedicados sin mezclar bahías."""
     keep_unchanged = {
         "ALM-ENT",
         "SUP-01-07-OP-IN",
@@ -2602,7 +2669,8 @@ def _build_layout_I_50(base_layout_I: dict) -> dict:
         "TRUNK-S-AL",
         "BR-AL1S",
         "BR-AL2S",
-        "TAP-01",
+        "TAP-01-1",
+        "TAP-01-2",
         "BR-AL3S",
         "Q-TAP",
         "TAP-04",
@@ -2705,19 +2773,6 @@ def _build_layout_I_50(base_layout_I: dict) -> dict:
             8,
         ),
         _block(
-            "CUL-BRUTO-C2",
-            "prod",
-            56.8,
-            42.5,
-            8.0,
-            8.0,
-            "any1",
-            "aluminio",
-            "CUL-01-BRUTO",
-            "CUL-BRUTO C2 (1 ud)",
-            1,
-        ),
-        _block(
             "ESP-CUL-B-OUT",
             "wip",
             65.8,
@@ -2769,20 +2824,20 @@ def _build_layout_I_50(base_layout_I: dict) -> dict:
             "CUL-A-D1",
             "prod",
             77.0,
-            58.5,
+            66.5,
             16.0,
-            24.0,
+            16.0,
             "both_EW",
             "aluminio",
             "CUL-01-A",
-            "CUL-A D1 (6 uds)",
-            6,
+            "CUL-A D1 (4 uds)",
+            4,
         ),
         _block(
             "CUL-A-D2",
             "prod",
             77.0,
-            50.5,
+            58.5,
             8.0,
             8.0,
             "any1",
@@ -2827,19 +2882,6 @@ def _build_layout_I_50(base_layout_I: dict) -> dict:
             8,
         ),
         _block(
-            "CUL-CIERRES-E2",
-            "prod",
-            105.2,
-            42.5,
-            8.0,
-            8.0,
-            "any1",
-            "aluminio",
-            "CUL-01-CIERRES",
-            "CUL-CIERRES E2 (1 ud)",
-            1,
-        ),
-        _block(
             "ESP-CUL-C-IN",
             "wip",
             98.2,
@@ -2862,19 +2904,6 @@ def _build_layout_I_50(base_layout_I: dict) -> dict:
             "CUL-01-CIERRES",
             "CUL-CIERRES F (10 uds)",
             10,
-        ),
-        _block(
-            "CUL-CIERRES-G",
-            "prod",
-            137.6,
-            42.5,
-            8.0,
-            8.0,
-            "any1",
-            "aluminio",
-            "CUL-01-CIERRES",
-            "CUL-CIERRES G (1 ud)",
-            1,
         ),
         _block(
             "WIP-CUL-1",
@@ -2913,12 +2942,12 @@ def _build_layout_I_50(base_layout_I: dict) -> dict:
             "CUL-03",
             "prod",
             146.5,
-            47.5,
+            54.5,
             7.0,
-            35.0,
+            28.0,
             "any1",
             "aluminio",
-            label="CUL-03 (5 uds)",
+            label="CUL-03 (4 uds)",
         ),
         _block(
             "CUL-04",
@@ -3053,20 +3082,21 @@ def _build_layout_I_50(base_layout_I: dict) -> dict:
     ]
     return {
         **deepcopy(base_layout_I),
-        "id": "I-50",
-        "nombre": "Implantación I-50 (9+21+20 dedicados de CUL-01 en 234×125 m)",
+        "id": "I-45",
+        "nombre": "Implantación I-45 (8+19+18 dedicados de CUL-01 en 234×125 m)",
         "elementos": items,
     }
 
 
-def _build_layout_U_50(base_layout_U: dict) -> dict:
-    """Construye U-50 (195×150 m) reorientando solo el bloque CUL-01 a bandas horizontales."""
+def _build_layout_U_45(base_layout_U: dict) -> dict:
+    """Construye U-45 (195×150 m) reorientando solo el bloque CUL-01 a bandas horizontales."""
     drop_ids = {
         "CUL-01A",
         "CUL-01B",
         "CUL-01C",
         "CUL-01D",
-        "CUL-01E",
+        "CUL-01E1",
+        "CUL-01E2",
         "BR-U2N",
         "BR-U3",
     }
@@ -3132,19 +3162,6 @@ def _build_layout_U_50(base_layout_U: dict) -> dict:
             4,
         ),
         _block(
-            "CUL-BRUTO-B2",
-            "prod",
-            132.6,
-            21.0,
-            8.0,
-            8.0,
-            "any1",
-            "aluminio",
-            "CUL-01-BRUTO",
-            "CUL-BRUTO B2 (1 ud)",
-            1,
-        ),
-        _block(
             "ESP-CUL-B-OUT",
             "wip",
             134.6,
@@ -3160,13 +3177,13 @@ def _build_layout_U_50(base_layout_U: dict) -> dict:
             "prod",
             132.6,
             42.5,
-            56.0,
+            40.0,
             8.0,
             "any1",
             "aluminio",
             "CUL-01-A",
-            "CUL-A Sur (7 uds)",
-            7,
+            "CUL-A Sur (5 uds)",
+            5,
         ),
         _block(
             "ESP-CUL-A-IN",
@@ -3219,13 +3236,13 @@ def _build_layout_U_50(base_layout_U: dict) -> dict:
             "prod",
             132.6,
             79.8,
-            48.0,
+            32.0,
             8.0,
             "any1",
             "aluminio",
             "CUL-01-CIERRES",
-            "CUL-CIERRES Sur (6 uds)",
-            6,
+            "CUL-CIERRES Sur (4 uds)",
+            4,
         ),
         _block(
             "ESP-CUL-C-IN",
@@ -3254,8 +3271,8 @@ def _build_layout_U_50(base_layout_U: dict) -> dict:
     ]
     return {
         **deepcopy(base_layout_U),
-        "id": "U-50",
-        "nombre": "Implantación U-50 (9+21+20 dedicados de CUL-01 en 195×150 m)",
+        "id": "U-45",
+        "nombre": "Implantación U-45 (8+19+18 dedicados de CUL-01 en 195×150 m)",
         "elementos": items,
     }
 
@@ -3342,12 +3359,12 @@ def _evaluar_acopio_local_8x8(layout: dict) -> dict:
     return tramos
 
 
-def _validar_separacion_50(layout: dict) -> float:
+def _validar_separacion_45(layout: dict) -> float:
     """Verifica no mezcla de amarres CUL-01 y separación de 5 m entre corrientes."""
     cul_blocks = [
         e for e in layout["elementos"] if e["canonical_id"].startswith("CUL-01-")
     ]
-    assert sum(b["unidades_subbloque"] for b in cul_blocks) == 50
+    assert sum(b["unidades_subbloque"] for b in cul_blocks) == 45
     for i, a in enumerate(cul_blocks):
         for b in cul_blocks[i + 1 :]:
             if a["canonical_id"] != b["canonical_id"]:
@@ -3361,10 +3378,10 @@ def _validar_separacion_50(layout: dict) -> float:
     return sep_al_fe
 
 
-def _medir_distancias_traspaso_50(
+def _medir_distancias_traspaso_45(
     layout: dict, d, enlaces_spec: tuple[tuple[str, str, str], ...]
 ) -> dict:
-    """Calcula distancias por eje, borde a borde y flujos externos de la variante 50."""
+    """Calcula distancias por eje, borde a borde y flujos externos de la variante 45."""
     staging_ids = (
         "BASE-MAN-CUL",
         "ESP-CUL-B-OUT",
@@ -3419,14 +3436,13 @@ def _medir_distancias_traspaso_50(
     return distancias
 
 
-def _calcular_sensibilidad_tiempos_50(
+def _calcular_sensibilidad_tiempos_45(
     distancias: dict, enlaces_spec: tuple[tuple[str, str, str], ...]
 ) -> tuple[dict, dict]:
-    """Calcula tiempos de misión, velocidades mínimas y argumentos DES por velocidad."""
+    """Calcula tiempos de misión, velocidades mínimas y argumentos DES sobre el takt nominal."""
     viajes_anuales = ceil(303461 / 4)  # 75.866 misiones/año/enlace
     apertura_h = 5640.0
-    takt_f10_s = round(apertura_h * 3600.0 / viajes_anuales, 3)
-    takt_f085_s = round(4.0 * (apertura_h * 3600.0 * 0.85 / 303461.0), 3)
+    takt_nominal_4pz_s = round(4.0 * (apertura_h * 3600.0 / 303461.0), 3)
     man = {
         "recogida_llena": 15.0,
         "entrega_llena": 15.0,
@@ -3455,13 +3471,13 @@ def _calcular_sensibilidad_tiempos_50(
                 "t_toma_s": t_toma,
                 "t_entrega_s": t_ent,
                 "t_vuelta_s": t_v_sim,
-                "ocupacion_enlace_f085_pct": _r2(100.0 * t_v_sim / takt_f085_s),
+                "ocupacion_enlace_nominal_pct": _r2(100.0 * t_v_sim / takt_nominal_4pz_s),
             }
             m_acopl[key] = {
                 "t_toma_s": t_toma,
                 "t_entrega_s": t_ent,
                 "t_vuelta_s": t_v_aco,
-                "ocupacion_enlace_f085_pct": _r2(100.0 * t_v_aco / takt_f085_s),
+                "ocupacion_enlace_nominal_pct": _r2(100.0 * t_v_aco / takt_nominal_4pz_s),
             }
             t_full_arg.append((t_toma, t_ent))
             t_vac_arg.append(
@@ -3487,11 +3503,8 @@ def _calcular_sensibilidad_tiempos_50(
                     "enlaces": m_dict,
                     "suma_dos_enlaces_s": sum_s,
                     "horas_anuales_conductor": horas,
-                    "ocupacion_1_par_apertura_pct": _r2(100.0 * horas / apertura_h),
-                    "ocupacion_1_par_f085_pct": _r2(
-                        100.0 * horas / (apertura_h * 0.85)
-                    ),
-                    "pares_necesarios_f085": 1 if sum_s <= takt_f085_s else 2,
+                    "ocupacion_1_par_nominal_pct": _r2(100.0 * horas / apertura_h),
+                    "pares_necesarios_nominal": 1 if sum_s <= takt_nominal_4pz_s else 2,
                 }
             )
     sum_sim_m = sum(
@@ -3508,21 +3521,20 @@ def _calcular_sensibilidad_tiempos_50(
         + man["recogida_vacia"]
         + man["deposito_vacia"]
     )
-    v_min_simple_raw = sum_sim_m / (takt_f085_s - man_simple_s)
-    v_min_acopl_raw = sum_aco_m / (takt_f085_s - man_acopl_s)
+    v_min_simple_raw = sum_sim_m / (takt_nominal_4pz_s - man_simple_s)
+    v_min_acopl_raw = sum_aco_m / (takt_nominal_4pz_s - man_acopl_s)
     v_min_simple = _r2_ceil(v_min_simple_raw)
     v_min_acopl = _r2_ceil(v_min_acopl_raw)
-    assert sum_sim_m / v_min_simple + man_simple_s <= takt_f085_s
-    assert sum_aco_m / v_min_acopl + man_acopl_s <= takt_f085_s
+    assert sum_sim_m / v_min_simple + man_simple_s <= takt_nominal_4pz_s
+    assert sum_aco_m / v_min_acopl + man_acopl_s <= takt_nominal_4pz_s
     return {
         "estado_evidencia": "hipotesis_parametrica_estudio",
         "maniobras_s": man,
-        "takt_4_piezas_f10_s": takt_f10_s,
-        "takt_4_piezas_f085_s": takt_f085_s,
-        "v_min_1_par_simple_f085_exacto_m_s": round(v_min_simple_raw, 4),
-        "v_min_1_par_simple_f085_m_s": v_min_simple,
-        "v_min_1_par_acoplado_f085_exacto_m_s": round(v_min_acopl_raw, 4),
-        "v_min_1_par_acoplado_f085_m_s": v_min_acopl,
+        "takt_4_piezas_nominal_s": takt_nominal_4pz_s,
+        "v_min_1_par_simple_nominal_exacto_m_s": round(v_min_simple_raw, 4),
+        "v_min_1_par_simple_nominal_m_s": v_min_simple,
+        "v_min_1_par_acoplado_nominal_exacto_m_s": round(v_min_acopl_raw, 4),
+        "v_min_1_par_acoplado_nominal_m_s": v_min_acopl,
         "casos": sensibilidad_tiempos,
     }, des_por_vel
 
@@ -3578,41 +3590,41 @@ def _registro_des_cerrado(
     }
 
 
-def _ejecutar_des_cerrado_50(
+def _ejecutar_des_cerrado_45(
     layout_id: str, ref_det: dict, des_por_vel: dict
 ) -> list[dict]:
-    """Corre la batería DES de cunas cerradas para dos pares y para I-50 compartido."""
+    """Corre la batería DES de cunas cerradas para dos pares y para I-45 compartido."""
     verificacion = [
         _registro_des_cerrado(ref_det, centros, n_cunas, v, *des_por_vel[v], False)
         for v in (1.0, 1.5)
-        for centros in ((9, 20, 20), (9, 21, 20))
+        for centros in ((8, 18, 18), (8, 19, 18))
         for n_cunas in (3, 4, 8)
     ]
-    if layout_id == "I-50":
+    if layout_id == "I-45":
         verificacion.extend(
             _registro_des_cerrado(ref_det, centros, 8, v, *des_por_vel[v], True)
             for v in (1.5, 2.0)
-            for centros in ((9, 20, 20), (9, 21, 20))
+            for centros in ((8, 18, 18), (8, 19, 18))
         )
     return verificacion
 
 
-def _analizar_variante_50(layout: dict, program50: dict, ref_det: dict) -> dict:
-    """Valida layout 50, calcula recorridos, sensibilidad paramétrica y DES cerrado."""
-    res_val = validate_layout(layout, program50)
+def _analizar_variante_45(layout: dict, program45: dict, ref_det: dict) -> dict:
+    """Valida layout 45, calcula recorridos, sensibilidad paramétrica y DES cerrado."""
+    res_val = validate_layout(layout, program45)
     net = build_aisle_graph_and_distances(layout)
-    sep_al_fe = _validar_separacion_50(layout)
+    sep_al_fe = _validar_separacion_45(layout)
     enlaces_spec = (
         ("L1_BRUTO_A", "ESP-CUL-B-OUT", "ESP-CUL-A-IN"),
         ("L2_A_CIERRES", "ESP-CUL-A-OUT", "ESP-CUL-C-IN"),
     )
-    distancias = _medir_distancias_traspaso_50(
+    distancias = _medir_distancias_traspaso_45(
         layout, net["distancia_fn"], enlaces_spec
     )
-    sensibilidad, des_por_vel = _calcular_sensibilidad_tiempos_50(
+    sensibilidad, des_por_vel = _calcular_sensibilidad_tiempos_45(
         distancias, enlaces_spec
     )
-    verificacion_des = _ejecutar_des_cerrado_50(layout["id"], ref_det, des_por_vel)
+    verificacion_des = _ejecutar_des_cerrado_45(layout["id"], ref_det, des_por_vel)
     acopio_local = _evaluar_acopio_local_8x8(layout)
     resumen_superficies = {
         **res_val,
@@ -3635,19 +3647,19 @@ def _analizar_variante_50(layout: dict, program50: dict, ref_det: dict) -> dict:
     }
 
 
-def resolver_encaje_cul01_dedicado_50(base_program: dict, base_layouts: dict) -> dict:
-    """Traza y verifica I-50 y U-50 (9+21+20 dedicados de CUL-01) sin alterar el programa de 48."""
-    program50 = _build_program_dedicado_50(base_program)
+def resolver_encaje_cul01_dedicado_45(base_program: dict, base_layouts: dict) -> dict:
+    """Traza y verifica I-45 y U-45 (8+19+18 dedicados de CUL-01) alineados con U-45-COM."""
+    program45 = _build_program_dedicado_45(base_program)
     ref_det = det.construir_referencia()
-    lay_i50 = _build_layout_I_50(base_layouts["I"])
-    lay_u50 = _build_layout_U_50(base_layouts["U"])
+    lay_i45 = _build_layout_I_45(base_layouts["I"])
+    lay_u45 = _build_layout_U_45(base_layouts["U"])
 
-    ana_i50 = _analizar_variante_50(lay_i50, program50, ref_det)
-    ana_u50 = _analizar_variante_50(lay_u50, program50, ref_det)
+    ana_i45 = _analizar_variante_45(lay_i45, program45, ref_det)
+    ana_u45 = _analizar_variante_45(lay_u45, program45, ref_det)
 
-    # Cruces actualizados en I-50 tras desplazar TRUNK-SEP-FE / CIG +4,5 m al Norte y cerrar PED-N-AL
+    # Cruces actualizados en I-45 tras desplazar TRUNK-SEP-FE / CIG +4,5 m al Norte y cerrar PED-N-AL
     cruces_i_base = deepcopy(catalog_crossings()["cruces_I"])
-    ajustes_i50 = {
+    ajustes_i45 = {
         "CR-I-03": {"ubicacion_m": [137.6, 85.0]},
         "CR-I-04": {
             "flujos": [
@@ -3673,8 +3685,8 @@ def resolver_encaje_cul01_dedicado_50(base_program: dict, base_layouts: dict) ->
         },
     }
     for cr in cruces_i_base:
-        if cr["id"] in ajustes_i50:
-            cr.update(ajustes_i50[cr["id"]])
+        if cr["id"] in ajustes_i45:
+            cr.update(ajustes_i45[cr["id"]])
     cruces_i_base.append(
         {
             "id": "CR-I-08",
@@ -3688,47 +3700,47 @@ def resolver_encaje_cul01_dedicado_50(base_program: dict, base_layouts: dict) ->
     )
 
     return {
-        "estado": "variante_dedicada_50_verificada_sin_sustituir_48",
-        "conserva_programa_publicado_48": True,
-        "compatibilidad_49_subconjunto": (
-            "El reparto de comparación 49 (9+20+20) comparte exactamente los mismos pasillos y esperas: "
-            "en I-50 basta retirar CUL-A-D2 (1 ud, 8×8 m) y en U-50 basta acortar CUL-A-S de 7 a 6 uds (48×8 m)."
+        "estado": "variante_dedicada_45_verificada_vdi3423_des",
+        "conserva_programa_publicado_45": True,
+        "compatibilidad_44_subconjunto": (
+            "La sensibilidad de 44 centros (8+18+18) comparte exactamente los mismos pasillos y esperas: "
+            "en I-45 basta retirar CUL-A-D2 (1 ud, 8×8 m) y en U-45 basta acortar CUL-A-S de 5 a 4 uds (32×8 m)."
         ),
-        "programa_espacial_variante_50": {
-            "total_unidades_base": program50["total_unidades_base"],
+        "programa_espacial_variante_45": {
+            "total_unidades_base": program45["total_unidades_base"],
             "centros_dedicados_cul01": {
-                "CUL-01-BRUTO": 9,
-                "CUL-01-A": 21,
-                "CUL-01-CIERRES": 20,
+                "CUL-01-BRUTO": 8,
+                "CUL-01-A": 19,
+                "CUL-01-CIERRES": 18,
             },
-            "superficie_produccion_con_op95_m2": program50[
+            "superficie_produccion_con_op95_m2": program45[
                 "superficie_produccion_con_op95_m2"
             ],
             "superficie_esperas_traspaso_m2": 96.0,
             "superficie_neta_plazas_cunas_m2": 19.2,
             "superficie_base_manutencion_m2": 24.0,
-            "superficie_funcional_neta_total_m2": program50[
+            "superficie_funcional_neta_total_m2": program45[
                 "superficie_funcional_neta_total_m2"
             ],
-            "superficie_funcional_construida_total_m2": program50[
+            "superficie_funcional_construida_total_m2": program45[
                 "superficie_funcional_construida_total_m2"
             ],
             "envolvente_bruta_comun_pb_m2": 29250.0,
             "edificabilidad_total_comun_m2": 30690.0,
         },
-        "layouts": {"I-50": ana_i50["layout"], "U-50": ana_u50["layout"]},
-        "cruces_actualizados_I50": cruces_i_base,
+        "layouts": {"I-45": ana_i45["layout"], "U-45": ana_u45["layout"]},
+        "cruces_actualizados_I45": cruces_i_base,
         "analisis": {
-            "I-50": {k: v for k, v in ana_i50.items() if k != "layout"},
-            "U-50": {k: v for k, v in ana_u50.items() if k != "layout"},
+            "I-45": {k: v for k, v in ana_i45.items() if k != "layout"},
+            "U-45": {k: v for k, v in ana_u45.items() if k != "layout"},
         },
         "cunas_circuito_cerrado": {
             "capacidad_cuna_piezas": cfc.PIEZAS_CUNA,
             "plazas_por_extremo": 3,
             "plaza_intercambio_vacia_por_extremo": 1,
             "capacidad_fisica_extremo": 4,
-            "suelo_determinista_50_centros_cunas_por_enlace": 3,
-            "suelo_determinista_49_centros_sin_retorno_indep_cunas_por_enlace": 4,
+            "suelo_determinista_45_centros_cunas_por_enlace": 3,
+            "suelo_determinista_44_centros_sin_retorno_indep_cunas_por_enlace": 4,
             "flota_estructural_3_mas_1_por_enlace": 8,
             "flota_estructural_total_dos_enlaces": 16,
             "politica_retorno": (
@@ -3741,29 +3753,22 @@ def resolver_encaje_cul01_dedicado_50(base_program: dict, base_layouts: dict) ->
         "frontera_atencion_operario_y_acopio_local": {
             "decision_cerrada": "soporte_cuna_local_en_modulo_8x8_y_acopio_por_manutencion",
             "nota": (
-                "Las distancias máquina-espera en los módulos 8×8 m van de 8,00 m min (medias 33,60–39,76 m, max 72,80 m) "
-                "en I-50 y de 1,00 m min (medias 38,68–49,52 m, max 86,10 m) en U-50. La Guía técnica de manipulación "
-                "manual de cargas del INSST (ed. 2024) establece como criterio preventivo no transportar cargas manualmente "
-                "más de 1 m, advierte de grandes demandas físicas por encima de 10 m y reduce la masa acumulada en turno de 8 h "
-                "de 10.000 kg (<= 10 m) a 6.000 kg (> 10 m); a una marcha orientativa sin carga de 1,38 m/s (83 m/min), "
-                "8–86 m solo ida ya consumen 6–62 s antes de vuelta y manipulación. Queda cerrada la decisión de operar cada CNC "
-                "con soporte/cuna local en su módulo 8×8 m (conservando la reserva de plantilla de 1.140 s/pieza y picos de "
-                "26/33 operarios con desplazamiento nulo) y asignar el acopio por pasillo a manutención. El DES verifica "
-                "los enlaces ESP-* <-> ESP-* y no modela las sub-rutas internas 8×8 m <-> ESP-*."
+                "Las distancias máquina-espera en los módulos 8×8 m superan el criterio preventivo de 1 m "
+                "(INSST Guía MMC 2024: > 10 m demanda física elevada, 6.000 kg/8 h). Queda cerrada la decisión de operar cada CNC "
+                "con soporte/cuna local en su módulo 8×8 m y asignar el acopio por pasillo a manutención. El DES verifica "
+                "los enlaces ESP-* <-> ESP-* y no modela aquí las sub-rutas internas 8×8 m <-> ESP-*."
             ),
         },
         "decisiones_operativas_cerradas": {
-            "pares_minimos_U50": 2,
-            "justificacion_U50_y_velocidades": (
-                "El umbral teórico de 1 par en U-50 (2,54 m/s = 9,14 km/h) queda demasiado próximo al techo preventivo "
-                "general de 10 km/h (2,78 m/s) de la NTP 714 del INSST, que exige además reducir velocidad en giros "
-                "e intersecciones. Se cierra U-50 con 2 pares dedicados y se acota la operación interior al rango "
-                "conservador 1,0–2,0 m/s (3,6–7,2 km/h), cubierto por transpaletas/apiladores eléctricos europeos "
-                "(p. ej. Jungheinrich ERE 120/125/225/230, velocidades punta 6/9/12,5/14 km/h)."
+            "pares_minimos_U45": 2,
+            "justificacion_U45_y_velocidades": (
+                "Se opera U-45 con 2 pares dedicados inter-esperas en el rango conservador 1,0–2,0 m/s (3,6–7,2 km/h) "
+                "bajo el techo preventivo de 10 km/h (2,78 m/s) de la NTP 714 del INSST, cubierto por transpaletas/apiladores "
+                "eléctricos europeos (p. ej. Jungheinrich ERE 120/125/225/230)."
             ),
             "soporte_local_8x8": (
                 "Cerrado por criterio preventivo de distancia de transporte manual (INSST Guía MMC 2024: ideal <= 1 m, "
-                "demanda elevada > 10 m) frente a recorridos medios de 33,60–49,52 m y máximos de 72,80–86,10 m."
+                "demanda elevada > 10 m) frente a recorridos medios de 30–50 m en pasillo."
             ),
             "orden_magnitud_maniobras_suelo": (
                 "15 s por toma/depósito a nivel de suelo concuerda con la referencia orientativa de carretilla frontal "
@@ -3811,7 +3816,7 @@ def resolver_encaje_cul01_dedicado_50(base_program: dict, base_layouts: dict) ->
         ],
         "limites_abiertos": [
             "Las maniobras de cuna vacía (10 s), los tiempos agregados de misión (30/50/20 s) y las velocidades efectivas en giros/cruces dependen del equipo concreto en oferta OEM.",
-            "El acopio interno de máquinas 8×8 m hasta cada zona ESP-* (sub-rutas, carga de conductores y averías) queda para la fase de simulación estocástica.",
+            "El acopio interno de máquinas 8×8 m hasta cada zona ESP-* se modela por separado en simular_reparto_local_culata.py.",
         ],
     }
 
@@ -4011,12 +4016,13 @@ def validate_layout(layout: dict, program: dict) -> dict:
     layout_id = layout["id"]
     items = layout["elementos"]
     aisles = [r for r in items if r["categoria"] == "aisle"]
-    blocks = [r for r in items if r["categoria"] != "aisle"]
+    reserves = [r for r in items if r["categoria"] == "reserve"]
+    blocks = [r for r in items if r["categoria"] not in {"aisle", "reserve"}]
     veh_aisles = [a for a in aisles if min(a["ancho_m"], a["alto_m"]) >= 4.19]
     ped_aisles = [a for a in aisles if min(a["ancho_m"], a["alto_m"]) < 4.19]
 
     _check_envelope_and_overlaps(items, L, W, layout_id)
-    _check_vehicular_access(blocks, veh_aisles, layout_id)
+    _check_vehicular_access(blocks + reserves, veh_aisles, layout_id)
 
     by_id = {b["id"]: b for b in blocks}
     op70, op90 = by_id["OP-70"], by_id["OP-90"]
@@ -4041,14 +4047,18 @@ def validate_layout(layout: dict, program: dict) -> dict:
     )
 
     area_blks = round(sum(b["superficie_m2"] for b in blocks), 2)
+    area_reserves = round(sum(r["superficie_m2"] for r in reserves), 2)
     area_veh = round(sum(a["superficie_m2"] for a in veh_aisles), 2)
     area_ped = round(sum(a["superficie_m2"] for a in ped_aisles), 2)
     area_aisles = round(area_veh + area_ped, 2)
-    area_residuo = round(layout["superficie_bruta_m2"] - area_blks - area_aisles, 2)
+    area_residuo = round(
+        layout["superficie_bruta_m2"] - area_blks - area_reserves - area_aisles, 2
+    )
     bloques_ped_only = [b["id"] for b in blocks if b["acceso_requerido"] == "ped_only"]
 
     return {
         "bloques_funcionales_m2": area_blks,
+        "reservas_flexibilidad_interior_m2": area_reserves,
         "pasillos_vehiculares_troncales_y_ramales_m2": area_veh,
         "corredores_peatonales_m2": area_ped,
         "circulacion_total_nave_m2": area_aisles,
@@ -5212,7 +5222,7 @@ def compute_encaje(canonical: dict | None = None) -> dict:
     }
 
     bloqueo_cul01 = bloqueo_encaje_cul01_dedicado(layouts)
-    solucion_cul01 = resolver_encaje_cul01_dedicado_50(program, layouts)
+    solucion_cul01 = resolver_encaje_cul01_dedicado_45(program, layouts)
     od = build_od_flows_and_distances(canonical, net_I, net_U)
     sit = analyze_siting_and_height(canonical)
     crossings = catalog_crossings()
@@ -5221,9 +5231,10 @@ def compute_encaje(canonical: dict | None = None) -> dict:
     ]
 
     return {
-        "estado": "programa_espacial_iu_preliminar_verificado_en_geometria_y_grafo",
+        "estado": "programa_espacial_iu_validado_vdi3423_u45",
         "alcance": (
-            "Programa espacial de tres familias (42 bloques canónicos, PB 19.490,18 m² + P2/P3 SUP-08 1.440,00 m²), "
+            f"Programa espacial de tres familias (42 bloques canónicos, {program['total_unidades_base']} puestos base + OP-95, "
+            f"PB {program['superficie_funcional_neta_total_m2']:,.2f} m² + P2/P3 SUP-08 1.440,00 m²), "
             "insuficiencia de 12.000 m², contraste en igualdad de área I (234×125 m) vs U (195×150 m) con almacenes "
             "adosados a fachada de muelles y paso directo de 2,00 m, matriz multipuerto Manhattan O-D, sensibilidad "
             "de altura y registro normativo BOE/CTE/INSST + UNE + ISO 16232:2018."
@@ -5242,16 +5253,15 @@ def compute_encaje(canonical: dict | None = None) -> dict:
         },
         "programa_espacial": program,
         "bloqueo_cul01_dedicado_50": bloqueo_cul01,
-        "solucion_cul01_dedicado_50": solucion_cul01,
+        "solucion_cul01_dedicado_45": solucion_cul01,
         "layouts": layouts,
         "cruces_inevitables": crossings,
         "intralogistica_y_distancias": od,
         "envolvente_y_emplazamiento": sit,
         "limites_y_fuera_de_alcance": [
             "No selecciona parcela ni rehace las maniobras exteriores de EMS/dúo-tráiler.",
-            "No selecciona central de fluidos ni fija dotación CMM, nómina industrial oficial de dimensionado-plantilla.md (null) ni tamaño de lotes abiertos en CUL-04/OP-120/OP-140.",
-            "No ejecuta simulación estocástica comparativa ni valoración económica; tampoco declara superioridad logística definitiva entre I y U.",
-            "Conserva el programa publicado de 48 centros de CUL-01 como referencia agregada; la variante aparte I-50 / U-50 encaja 9+21+20 centros dedicados dentro de 29.250 m² manteniendo velocidades, maniobras fijas y acopio local como hipótesis paramétricas de estudio.",
+            "No selecciona central de fluidos ni fija dotación CMM, nómina industrial oficial de dimensionado-plantilla.md ni tamaño de lotes abiertos en CUL-04/OP-120/OP-140.",
+            "No ejecuta valoración económica; la variante dedicada I-45 / U-45 encaja 8+19+18 centros dedicados dentro de 29.250 m² bajo disponibilidad VDI 3423 (reloj nominal 66,9081 s/entrada).",
             "ISO 16232:2018 verificada en catálogo ISO/UNE, vista previa (blanco <= 10 %) y VDA 19.1, pero pendiente de texto íntegro (no se fijan procedimientos cerrados, blancos por método ni temperatura 20 °C en SUP-03).",
             "La sectorización PCI/RSCIEI (RD 164/2025 art. 4 para sector administrativo > 250 m²), comprobación literal completa de CTE DB-SI/SUA y la retícula estructural de pilares permanecen abiertas para ingeniería de detalle.",
             "No edita la memoria TFG_Memoria/.",

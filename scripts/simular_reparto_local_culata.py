@@ -1,10 +1,11 @@
-"""Simulación determinista del reparto local de culata en CUL-01 (I-50 y U-50).
+"""Simulación determinista del reparto local de culata en CUL-01 (I-45 y U-45).
 
 Extiende el contraste entre esperas ``ESP-*`` de ``contrastar_flujo_culata``
 incorporando los recorridos reales sobre el grafo de pasillos entre módulos
 ``8×8 m`` y esperas ``ESP-*``, soportes locales finitos, 26 operarios directos
 en grupo común según ``fases-atencion.json``, medios locales finitos y retorno
-cerrado de cunas vacías para parques de 49 (9+20+20) y 50 (9+21+20) centros.
+cerrado de cunas vacías para parques de 44 (8+18+18) y 45 (8+19+18) centros
+sobre el reloj nominal de 66,9081 s/entrada (sin descuento 0,85 en máquina).
 
 Alcance del ensayo aislado: serie de 9.000 llegadas a ``CUL-BRUTO`` hasta
 la salida de ``CUL-CIERRES`` con descarga libre. La referencia no incluye
@@ -64,10 +65,11 @@ MANIOBRAS_ESP_S = {
     "deposito_vacia": 10.0,
 }
 
-SUBCONJUNTO_49 = {
-    "I-50": ("CUL-A-D2_0_0",),
-    "U-50": ("CUL-A-S_6_0",),
+SUBCONJUNTO_44 = {
+    "I-45": ("CUL-A-D2_0_0",),
+    "U-45": ("CUL-A-S_4_0",),
 }
+SUBCONJUNTO_49 = SUBCONJUNTO_44
 
 GRUPOS_CUL01 = ("CUL-BRUTO", "CUL-A", "CUL-CIERRES")
 GRUPOS_CANONICOS = ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES")
@@ -444,18 +446,18 @@ def extraer_geometria_local(
     drop_override: tuple[str, ...] | None = None,
 ) -> dict:
     """Extrae módulos 8×8 m, puerto frontal único por módulo y distancias eje/borde."""
-    if layout_id not in SUBCONJUNTO_49:
+    if layout_id not in SUBCONJUNTO_44:
         raise ValueError(f"Implantación no admitida: {layout_id}")
     if encaje is None:
         encaje = ad.load(ROOT / ENCAJE_PATH)
 
-    sol = encaje["solucion_cul01_dedicado_50"]
+    sol = encaje["solucion_cul01_dedicado_45"]
     lay = deepcopy(sol["layouts"][layout_id])
-    retirados_49 = set(SUBCONJUNTO_49[layout_id])
+    retirados_44 = set(SUBCONJUNTO_44[layout_id])
     drop = (
         set(drop_override)
         if drop_override is not None
-        else (retirados_49 if parque_49 else set())
+        else (retirados_44 if parque_49 else set())
     )
 
     veh_aisles = [
@@ -564,15 +566,15 @@ def recuperar_referencia_entre_esperas(encaje: dict | None = None) -> dict:
     """Reproduce y verifica los 4 casos de referencia entre esperas con cunas cerradas."""
     if encaje is None:
         encaje = ad.load(ROOT / ENCAJE_PATH)
-    sol = encaje["solucion_cul01_dedicado_50"]
+    sol = encaje["solucion_cul01_dedicado_45"]
     ref = det.construir_referencia()
     objetivo = VENTANA_DEFECTO[1] - VENTANA_DEFECTO[0]
     casos = {}
-    for layout_id, _parque_49, centros in (
-        ("I-50", False, (9, 21, 20)),
-        ("I-50", True, (9, 20, 20)),
-        ("U-50", False, (9, 21, 20)),
-        ("U-50", True, (9, 20, 20)),
+    for layout_id, _parque_44, centros in (
+        ("I-45", False, (8, 19, 18)),
+        ("I-45", True, (8, 18, 18)),
+        ("U-45", False, (8, 19, 18)),
+        ("U-45", True, (8, 18, 18)),
     ):
         dist_tr = sol["analisis"][layout_id]["distancias_traspaso"]
         t_full, t_vac = _tiempos_enlace_desde_distancias(dist_tr, VELOCIDAD_REF_M_S)
@@ -2421,17 +2423,17 @@ def _especificacion_parametros() -> dict:
             },
             "geometria_enlaces_esp_y_base": {
                 "clase": "referencia_verificada",
-                "fuente": f"{ENCAJE_PATH}#/solucion_cul01_dedicado_50",
-                "detalle": "I-50 y U-50 con los mismos pasillos, 4 esperas ESP-CUL-* de 3+1 plazas (4 cunas máx.), BASE-MAN-CUL, 8 cunas/enlace (16 totales) de 4 piezas y 2 pares dedicados inter-esperas a 1,5 m/s. Poda de 49 en CUL-A: CUL-A-D2_0_0 en I-50 y extremo este CUL-A-S_6_0 en U-50 (con sensibilidad de extremo oeste CUL-A-S_0_0).",
+                "fuente": f"{ENCAJE_PATH}#/solucion_cul01_dedicado_45",
+                "detalle": "I-45 y U-45 con los mismos pasillos, 4 esperas ESP-CUL-* de 3+1 plazas (4 cunas máx.), BASE-MAN-CUL, 8 cunas/enlace (16 totales) de 4 piezas y 2 pares dedicados inter-esperas a 1,5 m/s. Sensibilidad de 44 en CUL-A: CUL-A-D2_0_0 en I-45 y extremo este CUL-A-S_4_0 en U-45 (con sensibilidad de extremo oeste CUL-A-S_0_0).",
             },
             "criterio_soporte_local_8x8": {
                 "clase": "referencia_verificada",
-                "fuente": f"{ENCAJE_PATH}#/solucion_cul01_dedicado_50/frontera_atencion_operario_y_acopio_local",
+                "fuente": f"{ENCAJE_PATH}#/solucion_cul01_dedicado_45/frontera_atencion_operario_y_acopio_local",
                 "detalle": "Cuna/soporte local en cada módulo 8×8 m (<= 1 m del puesto frente a 8–86 m por pasillo; INSST Guía MMC 2024 y RD 487/1997 para 14,2–15,6 kg/culata).",
             },
             "maniobras_cuna_en_suelo": {
                 "clase": "referencia_verificada_y_hipotesis_conservada",
-                "fuente": f"{ENCAJE_PATH}#/solucion_cul01_dedicado_50/decisiones_operativas_cerradas",
+                "fuente": f"{ENCAJE_PATH}#/solucion_cul01_dedicado_45/decisiones_operativas_cerradas",
                 "detalle": "15 s recogida llena / 15 s entrega llena (REF-FREE-LOGISTICS en suelo); 10 s recogida vacía / 10 s depósito vacía (hipótesis conservada de encaje-espacial-iu.json); +20 s en reposición desde base; velocidad 1,5 m/s bajo techo INSST NTP 714 <= 10 km/h.",
             },
         },
@@ -2478,12 +2480,12 @@ def calcular() -> dict:
     fases_cul01 = _cargar_fases_cul01(referencia)
 
     geometrias = {
-        (lid, p49): extraer_geometria_local(lid, parque_49=p49, encaje=encaje)
-        for lid in ("I-50", "U-50")
-        for p49 in (False, True)
+        (lid, p44): extraer_geometria_local(lid, parque_49=p44, encaje=encaje)
+        for lid in ("I-45", "U-45")
+        for p44 in (False, True)
     }
-    geom_u50_49_oeste = extraer_geometria_local(
-        "U-50", parque_49=True, encaje=encaje, drop_override=("CUL-A-S_0_0",)
+    geom_u45_44_oeste = extraer_geometria_local(
+        "U-45", parque_49=True, encaje=encaje, drop_override=("CUL-A-S_0_0",)
     )
 
     referencia_esperas = recuperar_referencia_entre_esperas(encaje)
@@ -2496,14 +2498,14 @@ def calcular() -> dict:
     estabilidad_36000 = {}
 
     orden_casos = (
-        ("I-50_50", "I-50", False),
-        ("I-50_49", "I-50", True),
-        ("U-50_50", "U-50", False),
-        ("U-50_49", "U-50", True),
+        ("I-45_45", "I-45", False),
+        ("I-45_44", "I-45", True),
+        ("U-45_45", "U-45", False),
+        ("U-45_44", "U-45", True),
     )
 
-    for clave, lid, p49 in orden_casos:
-        geom = geometrias[(lid, p49)]
+    for clave, lid, p44 in orden_casos:
+        geom = geometrias[(lid, p44)]
         casos_principales[clave] = simular_reparto_local(
             geom, referencia, fases_cul01, comprobar=True
         )
@@ -2537,13 +2539,13 @@ def calcular() -> dict:
         )
 
     sens_poda_oeste = {
-        "U-50_49_oeste": simular_reparto_local(
-            geom_u50_49_oeste, referencia, fases_cul01, comprobar=False
+        "U-45_44_oeste": simular_reparto_local(
+            geom_u45_44_oeste, referencia, fases_cul01, comprobar=False
         )
     }
-    estabilidad_36000_u50_c2 = {
+    estabilidad_36000_u45_c2 = {
         clave: simular_reparto_local(
-            geometrias[("U-50", p49)],
+            geometrias[("U-45", p44)],
             referencia,
             fases_cul01,
             piezas=36_000,
@@ -2551,11 +2553,11 @@ def calcular() -> dict:
             n_medios_local=(1, 1, 1, 2),
             comprobar=False,
         )
-        for clave, p49 in (("U-50_50", False), ("U-50_49", True))
+        for clave, p44 in (("U-45_45", False), ("U-45_44", True))
     }
 
     geometria_resumen = {
-        f"{lid}_{50 if not p49 else 49}": {
+        f"{lid}_{45 if not p44 else 44}": {
             "layout_id": geom["layout_id"],
             "parque": geom["parque_total"],
             "centros": list(geom["centros"]),
@@ -2563,15 +2565,15 @@ def calcular() -> dict:
             "slots_comunes_cul_a": geom["slots_comunes_cul_a"],
             "resumen_distancias_locales_m": geom["resumen_distancias_locales_m"],
         }
-        for (lid, p49), geom in geometrias.items()
+        for (lid, p44), geom in geometrias.items()
     }
-    geometria_resumen["U-50_49_oeste"] = {
-        "layout_id": geom_u50_49_oeste["layout_id"],
-        "parque": geom_u50_49_oeste["parque_total"],
-        "centros": list(geom_u50_49_oeste["centros"]),
-        "slots_retirados_49": geom_u50_49_oeste["slots_retirados_49"],
-        "slots_comunes_cul_a": geom_u50_49_oeste["slots_comunes_cul_a"],
-        "resumen_distancias_locales_m": geom_u50_49_oeste[
+    geometria_resumen["U-45_44_oeste"] = {
+        "layout_id": geom_u45_44_oeste["layout_id"],
+        "parque": geom_u45_44_oeste["parque_total"],
+        "centros": list(geom_u45_44_oeste["centros"]),
+        "slots_retirados_49": geom_u45_44_oeste["slots_retirados_49"],
+        "slots_comunes_cul_a": geom_u45_44_oeste["slots_comunes_cul_a"],
+        "resumen_distancias_locales_m": geom_u45_44_oeste[
             "resumen_distancias_locales_m"
         ],
     }
@@ -2580,13 +2582,13 @@ def calcular() -> dict:
         "estado": "contraste_reparto_local_culata_sin_averias_verificado",
         "alcance": (
             "Ensayo aislado determinista de CUL-01 (CUL-BRUTO -> CUL-A -> CUL-CIERRES con descarga libre), "
-            "9.000 llegadas al takt efectivo de 56,871888 s y medida en [1.000, 8.000), comparando 49 (9+20+20) "
-            "y 50 (9+21+20) centros en I-50 y U-50 con reparto local, soportes finitos, 26 operarios en grupo común "
+            f"9.000 llegadas al takt nominal de {referencia['intervalo_s']:.6f} s y medida en [1.000, 8.000), comparando 44 (8+18+18) "
+            "y 45 (8+19+18) centros en I-45 y U-45 con reparto local, soportes finitos, 26 operarios en grupo común "
             "y retorno cerrado de cunas vacías. Excluye averías, sensibilidad +10 s en CUL-A, resto de la planta y nómina."
         ),
         "programa_ensayo": {
-            "intervalo_efectivo_s": referencia["intervalo_s"],
-            "cadencia_objetivo_piezas_h_efectiva": round(
+            "intervalo_nominal_s": referencia["intervalo_s"],
+            "cadencia_objetivo_piezas_h_nominal": round(
                 3600.0 / referencia["intervalo_s"], 6
             ),
             "piezas_serie": PIEZAS_SERIE,
@@ -2602,16 +2604,16 @@ def calcular() -> dict:
             "soporte_local_1_pieza": sens_soporte_1,
             "dotacion_local_cul_a_2_pares": sens_medios_cul_a_2,
             "dotacion_local_cul_cierres_2_pares": sens_medios_cul_c_2,
-            "poda_u50_49_extremo_oeste": sens_poda_oeste,
+            "poda_u45_44_extremo_oeste": sens_poda_oeste,
             "estabilidad_36000_entradas": estabilidad_36000,
-            "estabilidad_36000_u50_cul_cierres_2_pares": estabilidad_36000_u50_c2,
+            "estabilidad_36000_u45_cul_cierres_2_pares": estabilidad_36000_u45_c2,
         },
         "limites_abiertos": [
             "No incluye averías ni medición de retorno de ritmo / absorción de atraso tras fallo (corrida de referencia previa a esa fase).",
-            "No ejecuta la sensibilidad de +10 s/entrada en CUL-A con reparto local ni el caso de 1 par compartido inter-esperas en I-50.",
-            "El reglaje sigue el contador por grupo de simulacion_determinista.py (un contador por máquina supondría ~10 reglajes más en CUL-A con 20 centros, ~1,0 s/entrada adicional).",
+            "No ejecuta la sensibilidad de +10 s/entrada en CUL-A con reparto local ni el caso de 1 par compartido inter-esperas en I-45.",
+            "El reglaje sigue el contador por grupo de simulacion_determinista.py.",
             "La capacidad de soporte local (2 piezas), 15 s/pieza en parada de reparto/acopio, 4 pares locales dedicados y el acceso frontal único por módulo 8×8 m son hipótesis de estudio sujetas a detalle de útil y oferta OEM.",
-            "No sustituye el programa publicado de 48 centros ni la nómina oficial en null de dimensionado-plantilla.md; no edita TFG_Memoria/*.tex.",
+            "No sustituye la nómina oficial de dimensionado-plantilla.md; no edita TFG_Memoria/*.tex.",
         ],
         "fuentes_sha256": {ruta: ad.digest(ROOT / ruta) for ruta in FUENTES_SHA256},
     }

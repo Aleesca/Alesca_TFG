@@ -15,7 +15,7 @@ def test_catalogo_concilia_con_ciclos_y_preparaciones_del_motor():
     assert datos.load(DESTINO) == catalogo
     referencia = construir_referencia()
     fases = defaultdict(list)
-    operaciones = [op for op in catalogo["operaciones"] if op["escenario"] != "E1"]
+    operaciones = [op for op in catalogo["operaciones"] if op["escenario"] != "E0"]
     assert Counter(op["familia"] for op in operaciones) == {
         "CUL": 10,
         "TAP": 5,
@@ -66,9 +66,9 @@ def test_los_dos_escenarios_tap01_conservan_su_propio_ciclo_y_atencion():
         for op in catalogo["operaciones"]
         if op["operacion"] == "TAP-01"
     }
-    assert catalogo["escenario_activo_tap01"] == "E0"
+    assert catalogo["escenario_activo_tap01"] == "E1"
     assert (
-        catalogo["escenario_alternativo_tap01"]["estado"] == "condicionado_sin_activar"
+        catalogo["escenario_antecedente_tap01"]["estado"] == "antecedente_historico_sin_atc"
     )
     assert set(tap01) == {"E0", "E1"}
     for escenario, ciclo, manual in (

@@ -1,4 +1,4 @@
-"""Contraste simétrico de continuidad y manutención en I-50 y U-50 comerciales."""
+"""Contraste simétrico de continuidad y manutención en I-45 y U-45 comerciales."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ BALANCE_TAPA = "data/fabricacion/resultados/balance-tapa.json"
 CATALOGO = "data/fabricacion/resultados/fases-atencion.json"
 CONTRASTE_HISTORICO = "data/fabricacion/resultados/contraste-manutencion-fabricacion.json"
 
-WIP_COM = {**WIP, "WIP-CIG-2B": (3, 36)}
+WIP_COM = {**WIP, "WIP-CIG-1": (4, 12), "WIP-CIG-2B": (3, 36)}
 ENFRIAMIENTO_BASE_S = 3600.0
 TOLERANCIA_BANDA_PIEZAS = 4
 PARES_LOCALES_CUL01 = 6
@@ -177,20 +177,22 @@ def _configuracion_comercial(caso: dict) -> dict:
     """Adapta rutas, fases E1, parque comercial, dotación y ocupación estática."""
     rutas = dict(caso["rutas"])
     parque_agrupado = dict(caso["parque"])
-    parque_agrupado.update(
-        {
-            "centro_culata": 50,
-            "centro_tapa": 6,
-            "torno_pistas_OP20": 2,
-        }
-    )
-    if parque_agrupado["lavadora_culata"] != 5 or parque_agrupado["turn_mill_OP30_40_50"] != 4:
-        raise ValueError("El parque base difiere de 5 lavadoras CUL-03 o 4 OP-30-50")
+    if (
+        parque_agrupado["centro_culata"] != 45
+        or parque_agrupado["lavadora_culata"] != 4
+        or parque_agrupado["centro_tapa"] != 5
+        or parque_agrupado["torno_pistas_OP20"] != 1
+        or parque_agrupado["turn_mill_OP30_40_50"] != 4
+        or parque_agrupado["centro_taladrado_OP60_110"] != 3
+    ):
+        raise ValueError(
+            "El parque base difiere del conjunto comercial U-45-COM (45 CUL, 4 lavadoras, 5 TAP, 1 OP-20, 4 OP-30-50, 3 OP-60-110)"
+        )
 
     parque_dedicado = dict(parque_agrupado)
     parque_dedicado.pop("centro_culata")
     grupos = {rec: rec for rec in parque_dedicado}
-    centros_cul = {"CUL-01-BRUTO": 9, "CUL-01-A": 21, "CUL-01-CIERRES": 20}
+    centros_cul = {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
     parque_dedicado.update(centros_cul)
     grupos.update(dict.fromkeys(centros_cul, "centro_culata"))
 
@@ -505,7 +507,7 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
 
 
 def _resumir_comparativa_iu(layouts_out: dict) -> dict:
-    """Construye una síntesis comparativa simétrica entre I-50 y U-50 comerciales."""
+    """Construye una síntesis comparativa simétrica entre I-45 y U-45 comerciales."""
     resumen = {}
     for key, datos_l in layouts_out.items():
         base = datos_l["ensayos"]["base"]
@@ -573,7 +575,7 @@ def calcular(
     procesos: int = 1,
     piezas: int = det.ENTRADAS_CONTRASTE,
 ) -> dict:
-    """Ejecuta el contraste simétrico de manutención y continuidad en I-50 y U-50 comerciales."""
+    """Ejecuta el contraste simétrico de manutención y continuidad en I-45 y U-45 comerciales."""
     caso = det.construir_referencia()
     produccion = _configuracion_comercial(caso)
     enc_com = datos.load(ROOT / ENCAJE_COMERCIAL)
@@ -583,7 +585,7 @@ def calcular(
     intervalo = caso["intervalo_s"]
     cortes = _cortes_medida(piezas)
 
-    layouts_objetivo = tuple(layouts) or ("I-50", "U-50")
+    layouts_objetivo = tuple(layouts) or ("I-45", "U-45")
     configs_por_layout = {}
     tareas = []
     for lkey in layouts_objetivo:
@@ -685,11 +687,11 @@ def calcular(
         "estado": "contraste_manutencion_comercial_iu_5n_5n",
         "alcance": (
             "Contraste simétrico con MotorManutencion desde recepción hasta control final sobre "
-            "I-50-COM y U-50-COM (125+OP-95, TAP-01 E1, 2 OP-20, 5 CUL-03, 4 GPM320, almacenes 5N/5N "
-            "a 3,60 m, enfriamiento forzado de 60 min / 3.600 s y 3 plazas = 108 piezas en WIP-CIG-2B, "
-            "dotación directa derivada de 94 puestos y traslados internos fijos de CUL-01). Sin posición "
-            "dinámica de flota, interferencias de cruce en pasillo, circuito de retorno de portapiezas, "
-            "relevos ni auxiliares."
+            "I-45-COM y U-45-COM (116+OP-95, TAP-01 E1, 1 OP-20, 4 CUL-03, 4 GPM320, 3 OP-60/110, "
+            "almacenes 5N/5N a 3,60 m, enfriamiento forzado de 60 min / 3.600 s, 4 plazas = 48 piezas en "
+            "WIP-CIG-1, 3 plazas = 108 piezas en WIP-CIG-2B, dotación directa derivada por DES del parque "
+            "comercial y traslados internos fijos de CUL-01). Sin posición dinámica de flota, "
+            "interferencias de cruce en pasillo, circuito de retorno de portapiezas, relevos ni auxiliares."
         ),
         "condiciones_comunes": {
             "piezas_por_familia": piezas,
@@ -729,7 +731,7 @@ def main() -> None:
     parser.add_argument(
         "--layout",
         action="append",
-        choices=("I-50", "U-50"),
+        choices=("I-45", "U-45"),
         default=[],
         help="limita la ejecución a un layout, sin publicar en SQLite",
     )

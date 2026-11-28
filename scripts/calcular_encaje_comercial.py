@@ -1,4 +1,4 @@
-"""Redibujo comercial compactado en paridad de I-50 y U-50 sobre el programa común 5N/5N."""
+"""Redibujo comercial compactado en paridad de I-45-COM y U-45-COM sobre el programa común 5N/5N."""
 
 from __future__ import annotations
 
@@ -30,14 +30,16 @@ NIVELES_ALMACEN = {"ALM-PT": 5, "ALM-ENT": 5}
 ALTURA_CERCHA_M = [10.0, 10.5]
 ALMACEN_BASE_3N_2N_M2 = 10023.18
 
-TAP01_E1_MODULO = (16.0, 24.0)
-TAP01_E1_UDS = 6
+TAP01_E1_UDS = 5
+TAP01_E1_AREA_M2 = 320.0
 OP20_TORNO = (8.389, 6.5)
-OP20_UDS = 2
+OP20_UDS = 1
 CUL03_LAVADORA = (7.254, 6.78)
-CUL03_UDS = 5
+CUL03_UDS = 4
 OP30_50_COM = (9.8, 8.68)
 OP30_50_UDS = 4
+OP60_110_UDS = 3
+OP60_110_AREA_M2 = 144.0
 
 APARCAMIENTO_BASE_PLAZAS = 278
 APARCAMIENTO_BASE_M2 = 8340.0
@@ -52,44 +54,49 @@ PASO_PEATONAL_SUR_M = 2.0
 
 
 def construir_programa_comercial(canonical: dict) -> dict:
-    """Construye el programa espacial comercial común (125 base + OP-95, almacenes 5N/5N a 3,60 m)."""
+    """Construye el programa espacial comercial común (116 base + OP-95 + reservas, almacenes 5N/5N a 3,60 m)."""
     alm_cfg = canonical["datos"]["data/emplazamiento/almacenamiento-preliminar.json"]["disposicion"]
     ent = disponer(1251, 1, NIVELES_ALMACEN["ALM-ENT"], PASILLO_ALMACEN_M, alm_cfg)
     pt = disponer(1607, 3, NIVELES_ALMACEN["ALM-PT"], PASILLO_ALMACEN_M, alm_cfg)
 
-    prog50 = iu._build_program_dedicado_50(iu.build_spatial_program(canonical))
+    prog45 = iu._build_program_dedicado_45(iu.build_spatial_program(canonical))
     areas_com = {
         "ALM-ENT": ent["superficie_m2"],
         "ALM-PT": pt["superficie_m2"],
-        "TAP-01": round(TAP01_E1_MODULO[0] * TAP01_E1_MODULO[1], 2),
+        "TAP-01": TAP01_E1_AREA_M2,
         "OP-20": round(OP20_UDS * OP20_TORNO[0] * OP20_TORNO[1], 2),
         "CUL-03": round(CUL03_UDS * CUL03_LAVADORA[0] * CUL03_LAVADORA[1], 2),
         "OP-30-50": round(OP30_50_UDS * OP30_50_COM[0] * OP30_50_COM[1], 2),
+        "OP-60-110": OP60_110_AREA_M2,
     }
 
     puestos_nuevos = []
-    for item in prog50["puestos_base"]:
+    for item in prog45["puestos_base"]:
         nuevo = deepcopy(item)
         if item["id"] == "TAP-01":
             nuevo["unidades"] = TAP01_E1_UDS
             nuevo["superficie_total_m2"] = areas_com["TAP-01"]
-            nuevo["nota"] = "TAP-01 E1 con ATC (6 uds, módulo 16,0 × 24,0 m)"
+            nuevo["nota"] = "TAP-01 E1 con ATC (5 uds validadas VDI 3423 / DES, 320,0 m² + 64,0 m² reserva)"
         elif item["id"] == "OP-20":
             nuevo["unidades"] = OP20_UDS
             nuevo["superficie_total_m2"] = areas_com["OP-20"]
-            nuevo["nota"] = "Dos tornos paralelos comparador Haas ST-30L (8,389 × 6,500 m/ud.)"
+            nuevo["nota"] = "Un torno instalado comparador Haas ST-30L (8,389 × 6,500 m) + plaza reservada OP-20-RES (54,53 m²)"
         elif item["id"] == "CUL-03":
             nuevo["unidades"] = CUL03_UDS
             nuevo["superficie_total_m2"] = areas_com["CUL-03"]
-            nuevo["nota"] = "Cinco lavadoras comparador MecWash MWX600 (7,254 × 6,780 m/ud.)"
+            nuevo["nota"] = "Cuatro lavadoras comparador MecWash MWX600 (7,254 × 6,780 m/ud.)"
         elif item["id"] == "OP-30-50":
             nuevo["unidades"] = OP30_50_UDS
             nuevo["superficie_total_m2"] = areas_com["OP-30-50"]
             nuevo["nota"] = "Cuatro centros comparador Komatsu GPM320 (9,80 × 8,68 m/ud.)"
+        elif item["id"] == "OP-60-110":
+            nuevo["unidades"] = OP60_110_UDS
+            nuevo["superficie_total_m2"] = areas_com["OP-60-110"]
+            nuevo["nota"] = "Tres centros de taladrado (18,0 × 8,0 m) + reserva RES-OP-60 (6,0 × 8,0 m)"
         puestos_nuevos.append(nuevo)
 
     almacenes_nuevos = []
-    for item in prog50["almacenes"]:
+    for item in prog45["almacenes"]:
         nuevo = deepcopy(item)
         info = ent if item["id"] == "ALM-ENT" else pt
         nuevo["superficie_m2"] = info["superficie_m2"]
@@ -98,7 +105,7 @@ def construir_programa_comercial(canonical: dict) -> dict:
         nuevo["pasillo_m"] = PASILLO_ALMACEN_M
         almacenes_nuevos.append(nuevo)
 
-    prog = deepcopy(prog50)
+    prog = deepcopy(prog45)
     prog["puestos_base"] = puestos_nuevos
     prog["almacenes"] = almacenes_nuevos
     prog["total_unidades_base"] = sum(p["unidades"] for p in puestos_nuevos)
@@ -138,9 +145,9 @@ def construir_programa_comercial(canonical: dict) -> dict:
     return prog
 
 
-def build_layout_I50_com(base_i50: dict) -> dict:
-    """Construye I-50 comercial compactado (204,6 × 116,2 m) conservando las bahías de CUL-01."""
-    old = {e["id"]: e for e in base_i50["elementos"]}
+def build_layout_I45_com(base_i45: dict) -> dict:
+    """Construye I-45-COM (204,6 × 116,2 m) con 45 centros CUL-01 y reservas interiores planificadas."""
+    old = {e["id"]: e for e in base_i45["elementos"]}
     dx = -23.4
     largo, ancho = 204.6, 116.2
     items = [
@@ -166,17 +173,14 @@ def build_layout_I50_com(base_i50: dict) -> dict:
         "CUL-A-B",
         "BASE-MAN-CUL",
         "CUL-BRUTO-C1",
-        "CUL-BRUTO-C2",
         "ESP-CUL-B-OUT",
         "CUL-A-D1",
         "CUL-A-D2",
         "ESP-CUL-A-IN",
         "ESP-CUL-A-OUT",
         "CUL-CIERRES-E1",
-        "CUL-CIERRES-E2",
         "ESP-CUL-C-IN",
         "CUL-CIERRES-F",
-        "CUL-CIERRES-G",
         "Q-TAP",
         "TAP-04",
         "TAP-03",
@@ -195,13 +199,18 @@ def build_layout_I50_com(base_i50: dict) -> dict:
         items.append(bloque)
 
     items += [
-        iu._block("TAP-01", "prod", round(97.2 + dx, 3), 5.0, 16.0, 24.0, "both_EW", "aluminio", "TAP-01", "TAP-01 E1 (6 uds)", 6),
+        iu._block("TAP-01-1", "prod", round(97.2 + dx, 3), 5.0, 16.0, 16.0, "both_EW", "aluminio", "TAP-01", "TAP-01 E1 (4 uds)", 4),
+        iu._block("TAP-01-2", "prod", round(97.2 + dx, 3), 21.0, 8.0, 8.0, "any1", "aluminio", "TAP-01", "TAP-01 E1 (1 ud)", 1),
+        iu._block("RES-TAP-01", "reserve", round(105.2 + dx, 3), 21.0, 8.0, 8.0, "any1", "condicional", label="RES-TAP-01"),
+        iu._block("RES-CUL-BRUTO", "reserve", round(56.8 + dx, 3), 42.5, 8.0, 8.0, "any1", "condicional", label="RES-CUL-BRUTO"),
+        iu._block("RES-CUL-A", "reserve", round(77.0 + dx, 3), 50.5, 16.0, 8.0, "both_EW", "condicional", label="RES-CUL-A"),
+        iu._block("RES-CUL-CIERRES", "reserve", round(105.2 + dx, 3), 42.5, 8.0, 8.0, "any1", "condicional", label="RES-CUL-CIERRES"),
         iu._block("WIP-CUL-1", "wip", 114.2, 70.5, 4.0, 12.0, "any1", "aluminio", label="WIP-CUL-1"),
         iu._block("Q-CUL", "quarantine", 114.2, 62.0, 4.0, 7.5, "any1", "aluminio", label="Q-CUL"),
         iu._block("CUL-02", "prod", 118.2, 73.5, 8.0, 9.0, "any1", "aluminio", "CUL-02", "CUL-02 (6 uds)", 6),
         iu._block("CUL-04", "prod", 118.2, 51.5, 8.0, 21.0, "any1", "aluminio", "CUL-04", "CUL-04 (12 uds)", 12),
         iu._block("BR-AL5", "aisle", 126.2, 42.5, 4.2, 40.0, "none", "vehiculos", label="Ramal Al 5 (4,2 m)"),
-        iu._block("CUL-03", "prod", 130.4, 46.23, 6.78, 36.27, "any1", "aluminio", "CUL-03", "CUL-03 (5 MWX600)", 5),
+        iu._block("CUL-03", "prod", 130.4, 53.484, 6.78, 29.016, "any1", "aluminio", "CUL-03", "CUL-03 (4 MWX600)", 4),
         iu._block("TRUNK-E-INT", "aisle", 140.2, 0.0, 5.0, 96.2, "none", "vehiculos", label="Troncal Interior E (5,0 m)"),
         iu._block("ALM-PT", "warehouse", 145.2, 0.0, 59.4, 66.6, "any1", "almacen", label="ALM-PT 5N (3.956,0 m²)"),
         iu._block("SUP-01-07-OP-OUT", "ops", 154.6, 66.6, 50.0, 12.0, "any1", "salida", label="Muelles OUT (600 m²)"),
@@ -210,9 +219,9 @@ def build_layout_I50_com(base_i50: dict) -> dict:
         iu._block("TRUNK-SEP-FE", "aisle", 17.0, 82.5, 123.2, 5.0, "none", "vehiculos", label="Barrera Al/Fe (5,0 m)"),
         iu._block("OP-10", "prod", 17.0, 87.5, 15.0, 4.0, "any1", "acero", label="OP-10 (3 uds)"),
         iu._block("Q-REC-FE", "quarantine", 17.0, 92.2, 6.0, 4.0, "any1", "acero", label="Q-REC-FE"),
-        iu._block("WIP-CIG-1", "wip", 23.0, 92.2, 9.0, 4.0, "any1", "acero", label="WIP-CIG-1"),
+        iu._block("WIP-CIG-1", "wip", 23.0, 92.2, 9.0, 4.0, "any1", "acero", label="WIP-CIG-1 (48 pz · 4 bast.)"),
         iu._block("OP-20-1", "prod", 32.3, 89.7, 8.389, 6.5, "any1", "acero", "OP-20", "OP-20-1 (1 ud)", 1),
-        iu._block("OP-20-2", "prod", 40.7, 89.7, 8.389, 6.5, "any1", "acero", "OP-20", "OP-20-2 (1 ud)", 1),
+        iu._block("OP-20-RES", "reserve", 40.7, 89.7, 8.389, 6.5, "any1", "condicional", label="OP-20-RES"),
         iu._block("OP-30-50", "prod", 49.5, 87.5, 39.2, 8.68, "any1", "acero", "OP-30-50", "OP-30/50 GPM320 (4 uds)", 4),
         iu._block("OP-70", "prod", 89.2, 88.7, 15.0, 7.5, "any1", "acero", label="OP-70 (2 uds)"),
         iu._block("WIP-CIG-2A", "wip", 104.7, 88.2, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2A (4->36)"),
@@ -229,7 +238,8 @@ def build_layout_I50_com(base_i50: dict) -> dict:
         iu._block("Q-CIG-90", "quarantine", 55.5, 101.2, 4.0, 2.0, "any1", "acero", label="Q-CIG-90"),
         iu._block("OP-95", "cond", 60.0, 101.2, 6.5, 6.5, "any1", "condicional", label="OP-95 (Reserva)"),
         iu._block("OP-100", "prod", 67.0, 101.2, 12.0, 8.0, "any1", "acero", label="OP-100 (2 uds)"),
-        iu._block("OP-60-110", "prod", 79.5, 101.2, 24.0, 8.0, "any1", "acero", label="OP-60/110 (4 uds)"),
+        iu._block("OP-60-110", "prod", 79.5, 101.2, 18.0, 8.0, "any1", "acero", label="OP-60/110 (3 uds)"),
+        iu._block("RES-OP-60", "reserve", 97.5, 101.2, 6.0, 8.0, "any1", "condicional", label="RES-OP-60"),
         iu._block("WIP-CIG-3", "wip", 116.0, 101.2, 4.5, 8.0, "any1", "acero", label="WIP-CIG-3"),
         iu._block("SUP-03", "support", 122.0, 101.2, 16.0, 15.0, "any1", "calidad", label="SUP-03 Laboratorio"),
         iu._block("PED-N-CIG2", "aisle", 138.7, 101.2, 1.5, 15.0, "none", "peaton", label="Paso Peatonal Fe-N"),
@@ -238,8 +248,8 @@ def build_layout_I50_com(base_i50: dict) -> dict:
     ]
     bruta = round(largo * ancho, 2)
     return {
-        "id": "I-50-COM",
-        "nombre": "Implantación I-50 comercial compactada (5N/5N · 3,60 m · 204,6×116,2 m)",
+        "id": "I-45-COM",
+        "nombre": "Implantación I-45 comercial compactada (5N/5N · 3,60 m · 204,6×116,2 m)",
         "largo_m": largo,
         "ancho_m": ancho,
         "superficie_bruta_m2": bruta,
@@ -250,9 +260,9 @@ def build_layout_I50_com(base_i50: dict) -> dict:
     }
 
 
-def build_layout_U50_com(base_i50: dict) -> dict:
-    """Construye U-50 comercial compactado (193,0 × 125,2 m) integrando 2 OP-20, 5 CUL-03 y 4 GPM320."""
-    old_i = {e["id"]: e for e in base_i50["elementos"]}
+def build_layout_U45_com(base_i45: dict) -> dict:
+    """Construye U-45-COM (193,0 × 125,2 m) con 1 OP-20 + OP-20-RES, 4 CUL-03, 5 TAP-01 E1 y reservas."""
+    old_i = {e["id"]: e for e in base_i45["elementos"]}
     largo, ancho = 193.0, 125.2
     dx_n = 71.6 - 56.8
     items = [
@@ -268,7 +278,9 @@ def build_layout_U50_com(base_i50: dict) -> dict:
         iu._block("Q-REC-AL", "quarantine", 62.0, 76.4, 4.0, 6.0, "any1", "aluminio", label="Q-REC-AL"),
         iu._block("TRUNK-S-AL", "aisle", 71.6, 0.0, 73.0, 5.0, "none", "vehiculos", label="Troncal Sur Al (5,0 m)"),
         iu._block("TRUNK-AL-C", "aisle", 71.6, 37.5, 115.4, 5.0, "none", "vehiculos", label="Troncal Al-Centro (5,0 m)"),
-        iu._block("TAP-01", "prod", 71.6, 5.0, 16.0, 24.0, "both_EW", "aluminio", "TAP-01", "TAP-01 E1 (6 uds)", 6),
+        iu._block("TAP-01-1", "prod", 71.6, 5.0, 16.0, 16.0, "both_EW", "aluminio", "TAP-01", "TAP-01 E1 (4 uds)", 4),
+        iu._block("TAP-01-2", "prod", 71.6, 21.0, 8.0, 8.0, "any1", "aluminio", "TAP-01", "TAP-01 E1 (1 ud)", 1),
+        iu._block("RES-TAP-01", "reserve", 79.6, 21.0, 8.0, 8.0, "any1", "condicional", label="RES-TAP-01"),
         iu._block("BR-AL1S", "aisle", 87.6, 5.0, 4.2, 32.5, "none", "vehiculos", label="Ramal Al 1S (4,2 m)"),
         iu._block("TAP-04", "prod", 91.8, 5.0, 3.5, 9.0, "any1", "aluminio", label="TAP-04 (3 uds)"),
         iu._block("TAP-03", "prod", 91.8, 14.2, 7.0, 7.0, "any1", "aluminio", label="TAP-03 (1 ud)"),
@@ -288,29 +300,29 @@ def build_layout_U50_com(base_i50: dict) -> dict:
         "BR-AL3N",
         "BR-AL4",
         "CUL-BRUTO-C1",
-        "CUL-BRUTO-C2",
         "ESP-CUL-B-OUT",
         "CUL-A-D1",
         "CUL-A-D2",
         "ESP-CUL-A-IN",
         "ESP-CUL-A-OUT",
         "CUL-CIERRES-E1",
-        "CUL-CIERRES-E2",
         "ESP-CUL-C-IN",
         "CUL-CIERRES-F",
-        "CUL-CIERRES-G",
     ):
         bloque = deepcopy(old_i[bid])
         bloque["x_m"] = round(bloque["x_m"] + dx_n, 3)
         items.append(bloque)
 
     items += [
+        iu._block("RES-CUL-BRUTO", "reserve", round(56.8 + dx_n, 3), 42.5, 8.0, 8.0, "any1", "condicional", label="RES-CUL-BRUTO"),
+        iu._block("RES-CUL-A", "reserve", round(77.0 + dx_n, 3), 50.5, 16.0, 8.0, "both_EW", "condicional", label="RES-CUL-A"),
+        iu._block("RES-CUL-CIERRES", "reserve", round(105.2 + dx_n, 3), 42.5, 8.0, 8.0, "any1", "condicional", label="RES-CUL-CIERRES"),
         iu._block("WIP-CUL-1", "wip", round(114.2 + 38.2, 3), 70.5, 4.0, 12.0, "any1", "aluminio", label="WIP-CUL-1"),
         iu._block("Q-CUL", "quarantine", round(114.2 + 38.2, 3), 62.0, 4.0, 7.5, "any1", "aluminio", label="Q-CUL"),
         iu._block("CUL-02", "prod", round(118.2 + 38.2, 3), 73.5, 8.0, 9.0, "any1", "aluminio", "CUL-02", "CUL-02 (6 uds)", 6),
         iu._block("CUL-04", "prod", round(118.2 + 38.2, 3), 51.5, 8.0, 21.0, "any1", "aluminio", "CUL-04", "CUL-04 (12 uds)", 12),
         iu._block("BR-AL5", "aisle", round(126.2 + 38.2, 3), 42.5, 4.2, 40.0, "none", "vehiculos", label="Ramal Al 5 (4,2 m)"),
-        iu._block("CUL-03", "prod", round(130.4 + 38.2, 3), 46.23, 6.78, 36.27, "any1", "aluminio", "CUL-03", "CUL-03 (5 MWX600)", 5),
+        iu._block("CUL-03", "prod", round(130.4 + 38.2, 3), 53.484, 6.78, 29.016, "any1", "aluminio", "CUL-03", "CUL-03 (4 MWX600)", 4),
         iu._block("PED-PROD-W", "aisle", 149.0, 16.0, 1.5, 20.0, "none", "peaton", label="Paso Acceso Producción"),
         iu._block("PED-SUP-N", "aisle", 149.0, 36.0, 44.0, 1.5, "none", "peaton", label="Paso Peatonal Social N"),
         iu._block("SUP-08-PB", "support", 150.5, 16.0, 36.0, 20.0, "ped_only", "personas", "SUP-08", "SUP-08 PB+P2+P3"),
@@ -333,12 +345,13 @@ def build_layout_U50_com(base_i50: dict) -> dict:
         iu._block("BR-CIG-E1", "aisle", 187.0, 87.5, 4.5, 8.0, "none", "vehiculos", label="Enlace Este CIG-1 (4,5 m)"),
         iu._block("TRUNK-CIG-M", "aisle", 47.4, 95.5, 144.1, 6.0, "none", "vehiculos", label="Troncal Cigüeñal M (6,0 m)"),
         iu._block("Q-REC-FE", "quarantine", 47.4, 101.5, 6.0, 4.0, "any1", "acero", label="Q-REC-FE"),
-        iu._block("WIP-CIG-1", "wip", 53.4, 101.5, 9.0, 4.0, "any1", "acero", label="WIP-CIG-1"),
+        iu._block("WIP-CIG-1", "wip", 53.4, 101.5, 9.0, 4.0, "any1", "acero", label="WIP-CIG-1 (48 pz · 4 bast.)"),
         iu._block("OP-10", "prod", 47.4, 106.2, 15.0, 4.0, "any1", "acero", label="OP-10 (3 uds)"),
         iu._block("OP-20-1", "prod", 62.6, 101.5, 8.389, 6.5, "any1", "acero", "OP-20", "OP-20-1 (1 ud)", 1),
-        iu._block("OP-20-2", "prod", 71.0, 101.5, 8.389, 6.5, "any1", "acero", "OP-20", "OP-20-2 (1 ud)", 1),
+        iu._block("OP-20-RES", "reserve", 71.0, 101.5, 8.389, 6.5, "any1", "condicional", label="OP-20-RES"),
         iu._block("OP-30-50", "prod", 79.6, 101.5, 39.2, 8.68, "any1", "acero", "OP-30-50", "OP-30/50 GPM320 (4 uds)", 4),
-        iu._block("OP-60-110", "prod", 119.0, 101.5, 24.0, 8.0, "any1", "acero", label="OP-60/110 (4 uds)"),
+        iu._block("OP-60-110", "prod", 119.0, 101.5, 18.0, 8.0, "any1", "acero", label="OP-60/110 (3 uds)"),
+        iu._block("RES-OP-60", "reserve", 137.0, 101.5, 6.0, 8.0, "any1", "condicional", label="RES-OP-60"),
         iu._block("OP-70", "prod", 143.2, 101.5, 15.0, 7.5, "any1", "acero", label="OP-70 (2 uds)"),
         iu._block("WIP-CIG-2A", "wip", 158.5, 101.5, 5.0, 8.0, "any1", "acero", label="WIP-CIG-2A (4->36)"),
         iu._block("OP-80", "prod", 163.8, 101.5, 22.5, 8.0, "any1", "acero", label="OP-80 (3 uds)"),
@@ -350,8 +363,8 @@ def build_layout_U50_com(base_i50: dict) -> dict:
     ]
     bruta = round(largo * ancho, 2)
     return {
-        "id": "U-50-COM",
-        "nombre": "Implantación U-50 comercial compactada (5N/5N · 3,60 m · 193,0×125,2 m)",
+        "id": "U-45-COM",
+        "nombre": "Implantación U-45 comercial compactada (5N/5N · 3,60 m · 193,0×125,2 m)",
         "largo_m": largo,
         "ancho_m": ancho,
         "superficie_bruta_m2": bruta,
@@ -366,8 +379,8 @@ def _verificar_segregacion_y_cul01(layout: dict) -> float:
     """Comprueba separación >= 5,0 m entre bloques Al/Fe y no mezcla entre grupos CUL-01."""
     elementos = layout["elementos"]
     cul_blocks = [b for b in elementos if b["canonical_id"].startswith("CUL-01-")]
-    if sum(b["unidades_subbloque"] for b in cul_blocks) != 50:
-        raise ValueError(f"{layout['id']} no suma 50 centros en CUL-01")
+    if sum(b["unidades_subbloque"] for b in cul_blocks) != 45:
+        raise ValueError(f"{layout['id']} no suma 45 centros en CUL-01")
     for idx, bloque_a in enumerate(cul_blocks):
         for bloque_b in cul_blocks[idx + 1 :]:
             if bloque_a["canonical_id"] != bloque_b["canonical_id"] and iu._rects_share_edge(bloque_a, bloque_b):
@@ -389,9 +402,9 @@ def _verificar_segregacion_y_cul01(layout: dict) -> float:
 
 
 def _catalogar_cruces_comerciales() -> dict:
-    """Cataloga los cruces puntuales e interfaces paralelas de los redibujos comerciales I-50 y U-50."""
+    """Cataloga los cruces puntuales e interfaces paralelas de los redibujos comerciales I-45 y U-45."""
     return {
-        "I-50": {
+        "I-45": {
             "cruces": [
                 {
                     "id": "CR-I-COM-01",
@@ -435,7 +448,7 @@ def _catalogar_cruces_comerciales() -> dict:
                 "PED-N-AL / PED-N-CIG1..2 (x=138,7..140,2) || TRUNK-E-INT (x=140,2..145,2) con defensa física continua hasta pasos en y=40,0 / 85,0 / 98,7.",
             ],
         },
-        "U-50": {
+        "U-45": {
             "cruces": [
                 {
                     "id": "CR-U-COM-01",
@@ -495,17 +508,17 @@ def _catalogar_cruces_comerciales() -> dict:
 
 
 def _distancia_od_layout(dist_fn, origen: str, destino: str) -> float:
-    """Adapta orígenes/destinos de CUL-01 al reparto dedicado 9+21+20 sobre el grafo del layout."""
+    """Adapta orígenes/destinos de CUL-01 al reparto dedicado 8+19+18 sobre el grafo del layout."""
     if destino == "CUL-01":
         return dist_fn(origen, "CUL-01-BRUTO")
     if origen == "CUL-01":
         if destino == "WIP-CUL-1":
             return dist_fn("CUL-01-CIERRES", destino)
         ponderada = (
-            9 * dist_fn("CUL-01-BRUTO", destino)
-            + 21 * dist_fn("CUL-01-A", destino)
-            + 20 * dist_fn("CUL-01-CIERRES", destino)
-        ) / 50.0
+            8 * dist_fn("CUL-01-BRUTO", destino)
+            + 19 * dist_fn("CUL-01-A", destino)
+            + 18 * dist_fn("CUL-01-CIERRES", destino)
+        ) / 45.0
         return round(ponderada, 2)
     return dist_fn(origen, destino)
 
@@ -521,7 +534,7 @@ def _medir_matriz_od_comercial(matriz_base: list[dict], dist_I, dist_U) -> tuple
 
     for row in matriz_base:
         origen_lbl = "CUL-01-CIERRES" if row["origen"] == "CUL-01" and row["destino"] == "WIP-CUL-1" else (
-            "CUL-01 (9+21+20)" if row["origen"] == "CUL-01" else row["origen"]
+            "CUL-01 (8+19+18)" if row["origen"] == "CUL-01" else row["origen"]
         )
         destino_lbl = "CUL-01-BRUTO" if row["destino"] == "CUL-01" else row["destino"]
         dI = _distancia_od_layout(dist_I, row["origen"], row["destino"])
@@ -772,7 +785,7 @@ def _auditar_hojas_perimetrales(layout: dict, hojas: list[dict]) -> dict:
 
 
 def _resumir_revalidacion_local(layout_id: str, geom: dict, sim_res: dict | None, ref_loc_i: dict) -> dict:
-    """Resume invariancia en I-50 comercial o resultados DES cerrados en U-50 comercial."""
+    """Resume invariancia en I-45 comercial o resultados DES cerrados en U-45 comercial."""
     if sim_res is None:
         ref_dist = ref_loc_i["resumen_distancias_locales_m"]
         cur_dist = geom["resumen_distancias_locales_m"]
@@ -789,7 +802,7 @@ def _resumir_revalidacion_local(layout_id: str, geom: dict, sim_res: dict | None
             "distancias_traspaso_borde_m": {
                 k: v["borde_a_borde_m"] for k, v in geom["distancias_traspaso"].items()
             },
-            "nota": "Traslación rígida dx=-23,4 m de las bahías CUL-01; conserva idénticos recorridos locales e inter-esperas de I-50.",
+            "nota": "Traslación rígida dx=-23,4 m de las bahías CUL-01; conserva idénticos recorridos locales e inter-esperas de I-45.",
         }
 
     medios = sim_res["medios_manutencion"]
@@ -855,22 +868,22 @@ def _medir_fachadas_muelles(layout: dict, contactos_muelles: dict) -> dict:
 
 
 def calcular() -> dict:
-    """Ejecuta el redibujo comercial compactado en paridad de I-50 y U-50 y valida geometría y parcelas."""
+    """Ejecuta el redibujo comercial compactado en paridad de I-45 y U-45 y valida geometría y parcelas."""
     canonical = iu.load_canonical_inputs()
     programa = construir_programa_comercial(canonical)
-    referencia = datos.load(ROOT / ENCAJE, pointer="/solucion_cul01_dedicado_50")
+    referencia = datos.load(ROOT / ENCAJE, pointer="/solucion_cul01_dedicado_45")
     matriz_base = datos.load(
         ROOT / ENCAJE, pointer="/intralogistica_y_distancias/matriz_origen_destino"
     )
-    ref_local_i50 = datos.load(
-        ROOT / REPARTO_CULATA, pointer="/geometria_modulos_y_distancias/I-50_50"
+    ref_local_i45 = datos.load(
+        ROOT / REPARTO_CULATA, pointer="/geometria_modulos_y_distancias/I-45_45"
     )
     techos = iu.analyze_siting_and_height(canonical)["contraste_parcelas_finalistas"]
 
-    base_i50 = referencia["layouts"]["I-50"]
+    base_i45 = referencia["layouts"]["I-45"]
     layouts_raw = {
-        "I-50": build_layout_I50_com(base_i50),
-        "U-50": build_layout_U50_com(base_i50),
+        "I-45": build_layout_I45_com(base_i45),
+        "U-45": build_layout_U45_com(base_i45),
     }
 
     nets = {}
@@ -886,42 +899,42 @@ def calcular() -> dict:
         nets[key] = iu.build_aisle_graph_and_distances(layout)
         traspasos[key] = _recalcular_traspasos_cul01(layout, nets[key]["distancia_fn"])
         geoms[key] = extraer_geometria_local(
-            "I-50",
+            "I-45",
             encaje={
-                "solucion_cul01_dedicado_50": {
-                    "layouts": {"I-50": layout},
-                    "analisis": {"I-50": {"distancias_traspaso": traspasos[key]}},
+                "solucion_cul01_dedicado_45": {
+                    "layouts": {"I-45": layout},
+                    "analisis": {"I-45": {"distancias_traspaso": traspasos[key]}},
                 }
             },
         )
 
-    # Verifica invariancia exacta de I-50-COM respecto a I-50 canónico en distancias de CUL-01
+    # Verifica invariancia exacta de I-45-COM respecto a I-45 canónico en distancias de CUL-01
     for enlace in ("L1_BRUTO_A", "L2_A_CIERRES"):
-        for tramo, valor in traspasos["I-50"][enlace]["borde_a_borde_m"].items():
-            ref_val = referencia["analisis"]["I-50"]["distancias_traspaso"][enlace][
+        for tramo, valor in traspasos["I-45"][enlace]["borde_a_borde_m"].items():
+            ref_val = referencia["analisis"]["I-45"]["distancias_traspaso"][enlace][
                 "borde_a_borde_m"
             ][tramo]
             if not isclose(valor, ref_val, abs_tol=1e-9):
-                raise ValueError(f"I-50-COM alteró {enlace}.{tramo}: {valor} != {ref_val}")
-    for clave_loc, info_loc in geoms["I-50"]["resumen_distancias_locales_m"].items():
-        ref_val = ref_local_i50["resumen_distancias_locales_m"][clave_loc]["borde_media_m"]
+                raise ValueError(f"I-45-COM alteró {enlace}.{tramo}: {valor} != {ref_val}")
+    for clave_loc, info_loc in geoms["I-45"]["resumen_distancias_locales_m"].items():
+        ref_val = ref_local_i45["resumen_distancias_locales_m"][clave_loc]["borde_media_m"]
         if not isclose(info_loc["borde_media_m"], ref_val, abs_tol=1e-9):
-            raise ValueError(f"I-50-COM alteró {clave_loc}: {info_loc['borde_media_m']} != {ref_val}")
+            raise ValueError(f"I-45-COM alteró {clave_loc}: {info_loc['borde_media_m']} != {ref_val}")
 
-    # Revalidación DES de CUL-01 local para U-50-COM
+    # Revalidación DES de CUL-01 local para U-45-COM
     ref_det = det.construir_referencia()
     fases_cul = _cargar_fases_cul01(ref_det)
     sim_u_local = simular_reparto_local(
-        geoms["U-50"], ref_det, fases_cul, n_medios_local=(1, 1, 1, 1), comprobar=True
+        geoms["U-45"], ref_det, fases_cul, n_medios_local=(1, 1, 1, 1), comprobar=True
     )
 
     pares_od, resumen_od = _medir_matriz_od_comercial(
-        matriz_base, nets["I-50"]["distancia_fn"], nets["U-50"]["distancia_fn"]
+        matriz_base, nets["I-45"]["distancia_fn"], nets["U-45"]["distancia_fn"]
     )
 
     layouts_salida = {}
     for key, layout in layouts_raw.items():
-        sim_local = None if key == "I-50" else sim_u_local
+        sim_local = None if key == "I-45" else sim_u_local
         layouts_salida[key] = {
             "layout": layout,
             "validacion_geometrica": {
@@ -951,7 +964,7 @@ def calcular() -> dict:
                 if k_g not in {"dist_borde", "dist_eje"}
             },
             "revalidacion_local_cul01": _resumir_revalidacion_local(
-                key, geoms[key], sim_local, ref_local_i50
+                key, geoms[key], sim_local, ref_local_i45
             ),
             "contraste_parcela": evaluar_contraste_parcela(layout, techos),
         }
@@ -975,28 +988,29 @@ def calcular() -> dict:
     )
 
     return {
-        "estado": "encaje_comercial_compactado_iu_5n_5n",
+        "estado": "encaje_comercial_compactado_iu_5n_5n_u45",
         "alcance": (
-            "Redibujo comercial compactado en paridad de I-50 y U-50 con 125 puestos base + OP-95, "
-            "TAP-01 E1 (6 uds), 2 tornos OP-20, 5 lavadoras CUL-03 MWX600, 4 Komatsu GPM320 OP-30-50, "
-            "almacenes 5N/5N con pasillo de retráctil de 3,60 m (altura libre común 10,0-10,5 m) y "
-            "playa ventilada WIP-CIG-2B de 3 posiciones de cesta (108 piezas). Incluye revalidación "
-            "DES local de CUL-01 en U-50-COM y cribado geométrico frente a PLATEA, PLAZA y rectángulos "
-            "exteriores. La referencia interior es la U-50 comercial, por el flujo en U y el frente oeste único. "
-            "La I-50 comercial queda como antecedente comparado y sus registros no se retiran. "
-            "La U vigente no sustituye las cifras de la I hasta rehacer el encaje y el contraste."
+            "Redibujo comercial compactado en paridad de I-45-COM y U-45-COM bajo VDI 3423 y DES (reloj nominal 66,9081 s/entrada): "
+            "116 puestos base (87 aluminio + 29 cigüeñal) + OP-95 condicional + reservas interiores planificadas de flexibilidad "
+            "(535,71 m² netos liberados respecto a U-50, incluyendo plaza contigua OP-20-RES, RES-TAP-01, RES-CUL-BRUTO/A/CIERRES y RES-OP-60), "
+            "TAP-01 E1 (5 uds), 1 torno OP-20 (+ OP-20-RES), 4 lavadoras CUL-03 MWX600, 4 Komatsu GPM320 OP-30-50, 3 OP-60/110, "
+            "almacenes 5N/5N con pasillo de 3,60 m, WIP-CIG-1 ampliado a 48 piezas (4 bastidores) y WIP-CIG-2B de 108 piezas. "
+            "Conserva las cajas exteriores U (193,0×125,2 m) e I (204,6×116,2 m). La referencia vigente es U-45-COM; I-45-COM queda como antecedente comparado."
         ),
         "programa_comercial": {
             "puestos_base_totales": programa["total_unidades_base"],
             "puestos_aluminio_comun": programa["recuento_aluminio_common"],
             "puestos_acero": programa["recuento_acero"],
             "reserva_condicional_op95": 1,
+            "plaza_reserva_op20_res": 1,
+            "reservas_flexibilidad_interior_m2": validaciones["U-45"]["reservas_flexibilidad_interior_m2"],
             "niveles_almacen": NIVELES_ALMACEN,
             "pasillo_interno_almacen_m": PASILLO_ALMACEN_M,
             "altura_libre_cercha_m": ALTURA_CERCHA_M,
             "alm_ent": programa["almacenes_disposicion"]["ALM-ENT"],
             "alm_pt": programa["almacenes_disposicion"]["ALM-PT"],
             "ahorro_almacenes_vs_3n_2n_4_2m_m2": programa["ahorro_almacenes_vs_base_3n_2n_m2"],
+            "wip_cig_1_piezas": 48,
             "wip_cig_2b_plazas_cesta": 3,
             "wip_cig_2b_piezas": 108,
             "sup08_construidos_m2": 2400.0,
@@ -1036,13 +1050,13 @@ def _svg_con_cruces_exactos(
 
 
 def render(resultado: dict) -> str:
-    """Genera el plano comparativo HTML/SVG a escala para I-50 comercial y U-50 comercial."""
+    """Genera el plano comparativo HTML/SVG a escala para I-45-COM y U-45-COM."""
     apoyos = datos.load(ENCAJE, pointer="/programa_espacial/apoyos")
     bloque_social = next(apoyo for apoyo in apoyos if apoyo["id"] == "SUP-08")
     secciones = []
     od_res = resultado["intralogistica_y_distancias"]["resumen_recorridos_totales_cuantificados"]
-    roles = {"U-50": "referencia", "I-50": "antecedente comparado"}
-    for key in ("U-50", "I-50"):
+    roles = {"U-45": "referencia vigente", "I-45": "antecedente comparado"}
+    for key in ("U-45", "I-45"):
         info = resultado["layouts"][key]
         plano = info["layout"]
         val = info["validacion_geometrica"]
@@ -1053,7 +1067,7 @@ def render(resultado: dict) -> str:
         rect_b = parc["rectangulo_cribado_base"]
         rect_s = parc["rectangulo_cribado_sensibilidad_35m_334pl"]
         svg = _svg_con_cruces_exactos(plano, cruces)
-        tag = "I" if key == "I-50" else "U"
+        tag = "I" if key == "I-45" else "U"
         km_ida = od_res[f"{tag}_km_anuales_ida"]
         reval = info["revalidacion_local_cul01"]
         reval_txt = (
@@ -1081,29 +1095,29 @@ def render(resultado: dict) -> str:
     return (
         '<!doctype html><html lang="es"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        "<title>Encaje comercial compactado · I-50 vs U-50</title><style>"
+        "<title>Encaje comercial compactado · U-45-COM vs I-45-COM</title><style>"
         "body{font:16px/1.45 system-ui,sans-serif;margin:24px auto;padding:0 16px;max-width:1180px;color:#18252c}"
         "svg{width:100%;height:auto;border:1px solid #d5dee3;background:#fff}"
         "section{margin:2rem 0}"
         f"{ESTILOS_PLANOS_SOCIALES}</style>"
-        "<main><h1>Encaje comercial compactado · I-50 vs U-50 (5N/5N · 3,60 m)</h1>"
+        "<main><h1>Encaje comercial compactado · U-45-COM vs I-45-COM (5N/5N · 3,60 m)</h1>"
         f"<p>{escape(resultado['alcance'])}</p>"
-        "<p>Los puntos rojos señalan cruces. Pasa el cursor sobre una zona o un cruce para ver su nombre.</p>"
+        "<p>Los puntos rojos señalan cruces; los rectángulos discontinuos amarillos señalan reservas interiores planificadas (OP-95, OP-20-RES, RES-*). Pasa el cursor sobre una zona o un cruce para ver su nombre.</p>"
         '<p><a href="#oficinas-y-servicios">Ver las plantas de oficinas y servicios</a>.</p>'
         f"{''.join(secciones)}{render_planos_sociales(bloque_social)}</main></html>\n"
     )
 
 
 def main() -> None:
-    """Calcula, guarda en SQLite y renderiza el encaje comercial en paridad de I-50 y U-50."""
+    """Calcula, guarda en SQLite y renderiza el encaje comercial en paridad de I-45 y U-45."""
     resultado = calcular()
     datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
     HTML.write_text(render(resultado), encoding="utf-8")
     od = resultado["intralogistica_y_distancias"]["resumen_recorridos_totales_cuantificados"]
     print(
-        f"I-50-COM: {resultado['layouts']['I-50']['layout']['superficie_bruta_m2']:.2f} m2 PB, "
+        f"I-45-COM: {resultado['layouts']['I-45']['layout']['superficie_bruta_m2']:.2f} m2 PB, "
         f"OD={od['I_km_anuales_ida']:.2f} km/a | "
-        f"U-50-COM: {resultado['layouts']['U-50']['layout']['superficie_bruta_m2']:.2f} m2 PB, "
+        f"U-45-COM: {resultado['layouts']['U-45']['layout']['superficie_bruta_m2']:.2f} m2 PB, "
         f"OD={od['U_km_anuales_ida']:.2f} km/a"
     )
 

@@ -1,4 +1,4 @@
-"""Generación SVG y HTML interactivo para el esquema general I/U y I-50/U-50."""
+"""Generación SVG y HTML interactivo para el esquema general I/U y I-45/U-45."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ def _svg_element_group(el: dict, w_layout: float, scale: float) -> str:
         layer = "wip_cuarentena"
     dash = (
         ' stroke-dasharray="5,3"'
-        if el["categoria"] in {"cond", "quarantine", "wip"}
+        if el["categoria"] in {"cond", "reserve", "quarantine", "wip"}
         else ""
     )
     stroke_w = "1" if el["categoria"] == "aisle" else "1.6"
@@ -119,7 +119,7 @@ def _svg_for_layout(
 
 
 def _render_tablas_html(
-    od: dict, sit: dict, cruces: dict, sol50: dict
+    od: dict, sit: dict, cruces: dict, sol45: dict
 ) -> tuple[str, str, str, str, str]:
     """Construye las filas HTML de las cinco tablas comparativas del informe."""
     rows_od = "".join(
@@ -168,9 +168,9 @@ def _render_tablas_html(
         for lay_tag, cr_list in (("I", cruces["cruces_I"]), ("U", cruces["cruces_U"]))
         for cr in cr_list
     )
-    rows_sol50_list = []
-    for lid in ("I-50", "U-50"):
-        ana = sol50["analisis"][lid]
+    rows_sol45_list = []
+    for lid in ("I-45", "U-45"):
+        ana = sol45["analisis"][lid]
         d_tr = ana["distancias_traspaso"]
         for k, tag in (
             ("L1_BRUTO_A", "L1 · BRUTO→A"),
@@ -184,14 +184,14 @@ def _render_tablas_html(
                 if c["velocidad_m_s"] == 1.5 and c["modo"] == "retorno_acoplado_vacia"
             )
             m15 = c15["enlaces"][k]
-            rows_sol50_list.append(
+            rows_sol45_list.append(
                 f"<tr><td>{lid}</td><td>{tag}</td>"
                 f"<td>{ej['acceso']:.1f} / {ej['ida']:.1f} / {ej['retorno_base']:.1f} m (acopl. {ej['ciclo_acoplado_vacia']:.1f} m)</td>"
                 f"<td>{bo['acceso']:.1f} / {bo['ida']:.1f} / {bo['retorno_base']:.1f} m (acopl. {bo['ciclo_acoplado_vacia']:.1f} m)</td>"
-                f"<td>{m15['t_toma_s']:.2f} / {m15['t_entrega_s']:.2f} / {m15['t_vuelta_s']:.2f} s ({m15['ocupacion_enlace_f085_pct']:.2f} % f=0,85)</td>"
+                f"<td>{m15['t_toma_s']:.2f} / {m15['t_entrega_s']:.2f} / {m15['t_vuelta_s']:.2f} s ({m15['ocupacion_enlace_nominal_pct']:.2f} % takt nominal)</td>"
                 "</tr>"
             )
-    return rows_od, rows_height, rows_parcelas, rows_cruces, "".join(rows_sol50_list)
+    return rows_od, rows_height, rows_parcelas, rows_cruces, "".join(rows_sol45_list)
 
 
 def render_esquema_html(result: dict) -> str:
@@ -203,10 +203,10 @@ def render_esquema_html(result: dict) -> str:
     res_od = od["resumen_recorridos_totales_cuantificados"]
     sit = result["envolvente_y_emplazamiento"]
     cruces = result["cruces_inevitables"]
-    sol50 = result["solucion_cul01_dedicado_50"]
+    sol45 = result["solucion_cul01_dedicado_45"]
 
-    rows_od, rows_height, rows_parcelas, rows_cruces, rows_sol50 = _render_tablas_html(
-        od, sit, cruces, sol50
+    rows_od, rows_height, rows_parcelas, rows_cruces, rows_sol45 = _render_tablas_html(
+        od, sit, cruces, sol45
     )
 
     sup08 = next(s for s in prog["apoyos"] if s["id"] == "SUP-08")
@@ -214,15 +214,16 @@ def render_esquema_html(result: dict) -> str:
 
     svg_I = _svg_for_layout(I_lay, cruces["cruces_I"])
     svg_U = _svg_for_layout(U_lay, cruces["cruces_U"])
-    i50_lay = sol50["layouts"]["I-50"]
-    u50_lay = sol50["layouts"]["U-50"]
-    svg_I50 = _svg_for_layout(i50_lay, sol50["cruces_actualizados_I50"])
-    svg_U50 = _svg_for_layout(u50_lay, cruces["cruces_U"])
+    i45_lay = sol45["layouts"]["I-45"]
+    u45_lay = sol45["layouts"]["U-45"]
+    svg_I45 = _svg_for_layout(i45_lay, sol45["cruces_actualizados_I45"])
+    svg_U45 = _svg_for_layout(u45_lay, cruces["cruces_U"])
 
     pct_res_I = I_lay["resumen_superficies"]["pct_residuo_geometrico"]
     pct_res_U = U_lay["resumen_superficies"]["pct_residuo_geometrico"]
-    pct_res_I50 = i50_lay["resumen_superficies"]["pct_residuo_geometrico"]
-    pct_res_U50 = u50_lay["resumen_superficies"]["pct_residuo_geometrico"]
+    pct_res_I45 = i45_lay["resumen_superficies"]["pct_residuo_geometrico"]
+    pct_res_U45 = u45_lay["resumen_superficies"]["pct_residuo_geometrico"]
+    prog45 = sol45["programa_espacial_variante_45"]
 
     return f"""<!doctype html>
 <html lang="es">
@@ -251,14 +252,14 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <main>
 <h1>Programa espacial preliminar de tres familias · distribución U</h1>
 <p class="sub">Culata, tapa de culata y cigüeñal · 300.000 piezas buenas/año por familia · Grafo multipuerto Manhattan con paso directo almacén-playa · 42 bloques canónicos. La distribución a tener en cuenta para la planta es la U; la I queda como antecedente comparado.</p>
-<div class="warn"><strong>Base del dibujo:</strong> I y U usan 48 centros de culata. I-50 y U-50 usan 50 (9 + 21 + 20). Los cuatro dibujos conservan TAP-01 E0, un torno en OP-20, almacenes 3N/2N y módulos de estudio basados en reservas y comparadores. Las superficies y recorridos corresponden a esa configuración. El <a href="../../../docs/inventario-equipos-comerciales.md">inventario comercial</a> parte de TAP-01 E1, estudia dos tornos y requiere confirmar las envolventes instaladas para recalcular el encaje y la manutención.</div>
-<div class="warn"><strong>Distribución a tener en cuenta:</strong> la U, por el flujo en U y el frente logístico único. La I queda como antecedente comparado. Las cotas de estos dibujos son las del antecedente sin compactar (29.250 m² PB; U 195 × 150 m e I 234 × 125 m). La U comercial que rige la planta está en <a href="encaje-comercial.html">encaje-comercial.html</a> (193,0 × 125,2 m).</div>
-<div class="warn"><strong>Alcance preliminar:</strong> sectorización PCI/RSCIEI (RD 164/2025, incluido sector administrativo independiente &gt; 250 m² para SUP-08), retícula estructural de pilares, patio exterior de tráileres, oferta OEM de CUL-03, nómina industrial oficial pendiente en dimensionado-plantilla.md, ISO 16232:2018 en texto íntegro (catálogo ISO/UNE, vista previa &lt;= 10 % blanco y VDA 19.1 contrastados) y simulación estocástica pendientes. El residuo de empaquetado ({pct_res_I:.2f} % en I / {pct_res_U:.2f} % en U) no equivale a patio ni retícula estructural.</div>
+<div class="warn"><strong>Base del dibujo:</strong> línea base validada bajo VDI 3423 y DES estocástico (reloj nominal 66,9081 s/entrada; <strong>116 puestos base</strong> = 87 aluminio + 29 cigüeñal + 1 reserva OP-95): I y U usan 45 centros de culata; I-45 y U-45 usan 45 centros dedicados (8 + 19 + 18), TAP-01 E1 (ATC, 5 uds), CUL-03 (4 uds), OP-20 (1 ud + reserva OP-20-RES) y OP-60/110 (3 uds). El histórico previo de 50 centros bajo disponibilidad 0,85 queda únicamente como antecedente trazable. El <a href="../../../docs/inventario-equipos-comerciales.md">inventario comercial</a> recoge las envolventes de máquina aplicadas en <a href="encaje-comercial.html">encaje-comercial.html</a>.</div>
+<div class="warn"><strong>Distribución a tener en cuenta:</strong> la U, por el flujo en U y el frente logístico único. La I queda como antecedente comparado. Las cotas de estos dibujos mantienen la envolvente sin compactar (29.250 m² PB; U 195 × 150 m e I 234 × 125 m; almacenes 3N/2N). La U comercial compactada (5N/5N · 193,0 × 125,2 m) que rige la planta está en <a href="encaje-comercial.html">encaje-comercial.html</a>.</div>
+<div class="warn"><strong>Alcance preliminar:</strong> sectorización PCI/RSCIEI (RD 164/2025, incluido sector administrativo independiente &gt; 250 m² para SUP-08), retícula estructural de pilares, patio exterior de tráileres, oferta OEM de CUL-03, nómina industrial oficial en dimensionado-plantilla.md e ISO 16232:2018 en texto íntegro (catálogo ISO/UNE, vista previa &lt;= 10 % blanco y VDA 19.1 contrastados) pendientes de ingeniería de detalle. El residuo de empaquetado ({pct_res_I:.2f} % en I / {pct_res_U:.2f} % en U) no equivale a patio ni retícula estructural.</div>
 
 <section class="kpis">
-  <div class="kpi"><span>Parque base + reserva OP-95</span><strong>{prog["total_unidades_base"]} + 1 = {prog["superficie_produccion_base_m2"]:,.2f} / {prog["superficie_produccion_con_op95_m2"]:,.2f} m²</strong><span>94 aluminio + 30 cigüeñal base · OP-95 (42,25 m²) condicional</span></div>
+  <div class="kpi"><span>Parque base + reserva OP-95</span><strong>{prog["total_unidades_base"]} + 1 = {prog["superficie_produccion_base_m2"]:,.2f} / {prog["superficie_produccion_con_op95_m2"]:,.2f} m²</strong><span>{prog["recuento_aluminio_common"]} aluminio + {prog["recuento_ciguenal"]} cigüeñal base · OP-95 (42,25 m²) condicional</span></div>
   <div class="kpi"><span>Almacenes en fachada de muelles (3N PT / 2N ENT)</span><strong>{prog["superficie_almacenes_m2"]:,.2f} m²</strong><span>107,4×65,4 m + 57,9×51,8 m · paso directo 2,00 m sin troncal interpuesto</span></div>
-  <div class="kpi"><span>Programa neto (PB / construido con SUP-08 3P)</span><strong>{prog["superficie_funcional_neta_total_m2"]:,.2f} / {prog["superficie_funcional_construida_total_m2"]:,.2f} m²</strong><span>PB 19.490,18 m² + P2/P3 1.440,00 m² · supera 12.000 m²</span></div>
+  <div class="kpi"><span>Programa neto (PB / construido con SUP-08 3P)</span><strong>{prog["superficie_funcional_neta_total_m2"]:,.2f} / {prog["superficie_funcional_construida_total_m2"]:,.2f} m²</strong><span>PB {prog["superficie_funcional_neta_total_m2"]:,.2f} m² + P2/P3 1.440,00 m² · supera 12.000 m²</span></div>
   <div class="kpi"><span>Envolvente común I y U (PB / construida total)</span><strong>{I_lay["superficie_bruta_m2"]:,.2f} / {I_lay["superficie_construida_total_m2"]:,.2f} m²</strong><span>U: 195×150 m · I: 234×125 m (paridad bruta)</span></div>
   <div class="kpi"><span>Recorrido anual cuantificado (ida)</span><strong>U: {res_od["U_km_anuales_ida"]:,.2f} km · I: {res_od["I_km_anuales_ida"]:,.2f} km</strong><span>Δ U vs I: {res_od["diferencia_porcentual_U_vs_I"]:+.2f} % (ida y vuelta 2×: {res_od["U_km_anuales_ida_y_vuelta_2x"]:,.2f} vs {res_od["I_km_anuales_ida_y_vuelta_2x"]:,.2f} km)</span></div>
 </section>
@@ -318,14 +319,14 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <table><thead><tr><th>ID</th><th>Origen → Destino</th><th>Unidad</th><th>Viajes/año</th><th>Dist. I</th><th>Dist. U</th><th>km/año I</th><th>km/año U</th></tr></thead>
 <tbody>{rows_od}</tbody></table>
 
-<h2>Variante de 50 centros dedicados en CUL-01 (U-50 a tener en cuenta · I-50 antecedente comparado · 9+21+20 sin mezcla de amarres)</h2>
-<p class="sub">Los 50 módulos de estudio encajan dentro de la envolvente bruta de 29.250,00 m² PB / 30.690,00 m² construidos (19.738,18 m² netos funcionales en PB incluyendo 4 esperas ESP-CUL-* de 6×4 m y BASE-MAN-CUL de 24 m²; residuo {pct_res_I50:.2f} % en I-50 / {pct_res_U50:.2f} % en U-50). Tiempos de traslado mostrados a v = 1,5 m/s en retorno acoplado de cuna vacía como hipótesis paramétrica de estudio (sin NTP 1131 ni oferta OEM; acopio local 8×8 m separado de la atención CNC).</p>
+<h2>Variante de 45 centros dedicados en CUL-01 (U-45 a tener en cuenta · I-45 antecedente comparado · 8+19+18 sin mezcla de amarres)</h2>
+<p class="sub">Los 45 módulos validados encajan dentro de la envolvente bruta de 29.250,00 m² PB / 30.690,00 m² construidos ({prog45["superficie_funcional_neta_total_m2"]:,.2f} m² netos funcionales en PB incluyendo 4 esperas ESP-CUL-* de 6×4 m y BASE-MAN-CUL de 24 m²; residuo {pct_res_I45:.2f} % en I-45 / {pct_res_U45:.2f} % en U-45). Tiempos de traslado mostrados a v = 1,5 m/s en retorno acoplado de cuna vacía sobre takt nominal de 66,9081 s/entrada (267,632 s cada 4 piezas; acopio local 8×8 m separado de la atención CNC).</p>
 <section class="grid-plans both">
-  <article class="card"><h3>U-50 · distribución a tener en cuenta · 195,0 × 150,0 m (9+21+20 dedicados · OP-70↔OP-90: 6,30 m · sep. Al/Fe: 5,0 m)</h3>{svg_U50}</article>
-  <article class="card"><h3>I-50 · antecedente comparado · 234,0 × 125,0 m (9+21+20 dedicados · OP-70↔OP-90: 24,36 m · sep. Al/Fe: 5,0 m)</h3>{svg_I50}</article>
+  <article class="card"><h3>U-45 · distribución a tener en cuenta · 195,0 × 150,0 m (8+19+18 dedicados · OP-70↔OP-90: {u45_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m · sep. Al/Fe: 5,0 m)</h3>{svg_U45}</article>
+  <article class="card"><h3>I-45 · antecedente comparado · 234,0 × 125,0 m (8+19+18 dedicados · OP-70↔OP-90: {i45_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m · sep. Al/Fe: 5,0 m)</h3>{svg_I45}</article>
 </section>
 <table><thead><tr><th>Variante</th><th>Enlace</th><th>Dist. eje (acc/ida/ret)</th><th>Dist. borde-a-borde (acc/ida/ret)</th><th>Misión acoplada v=1,5 m/s (toma/ent/vuelta)</th></tr></thead>
-<tbody>{rows_sol50}</tbody></table>
+<tbody>{rows_sol45}</tbody></table>
 
 <script>
 const plans=document.getElementById('plans'),cI=document.getElementById('card-I'),cU=document.getElementById('card-U');

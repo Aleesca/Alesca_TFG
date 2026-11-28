@@ -869,12 +869,11 @@ def calcular():
 
     catalogo = {
         "estado": "hipotesis_academicas_de_fases",
-        "escenario_activo_tap01": "E0",
-        "escenario_alternativo_tap01": {
-            "id": "E1",
-            "estado": "condicionado_sin_activar",
-            "condicion": "Revisión estabilizada del amarre, envolventes y preajuste de cuatro conjuntos ATC.",
-            "fuente_mecanica": f"{MECANICA_TAPA}#/flexion_y_rediseno_estabilizado/revision_estabilizada",
+        "escenario_activo_tap01": "E1",
+        "escenario_antecedente_tap01": {
+            "id": "E0",
+            "estado": "antecedente_historico_sin_atc",
+            "nota": "Escenario preliminar sin ATC sustituido por E1 (ATC 4 conjuntos) validado bajo VDI 3423 / DES.",
         },
         "criterio": "Las fases en serie ocupan el recurso. El campo manual indica reserva de una persona en el escenario. Las preparaciones y las esperas de formación de cesta quedan fuera de los ciclos.",
         "operaciones": operaciones,

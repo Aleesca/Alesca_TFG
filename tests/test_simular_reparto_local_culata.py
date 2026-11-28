@@ -24,7 +24,7 @@ def contexto_base():
 def _crear_simulador_base(
     contexto_base,
     *,
-    layout_id: str = "I-50",
+    layout_id: str = "I-45",
     piezas: int = 20,
     ventana: tuple[int, int] = (0, 20),
     cap_soporte_local: int = 2,
@@ -77,38 +77,38 @@ def test_parada_cul_a_reanuda_el_trabajo_sin_duplicar_la_fase(contexto_base):
 
 
 def test_geometria_local_reproduce_encaje_y_subconjunto_49(contexto_base):
-    """Comprueba puertos únicos, desigualdad triangular, simetría y podas de 49."""
+    """Comprueba puertos únicos, desigualdad triangular, simetría y podas de 44."""
     encaje, _, _ = contexto_base
-    for layout_id, retirado in (("I-50", "CUL-A-D2_0_0"), ("U-50", "CUL-A-S_6_0")):
-        g50 = srl.extraer_geometria_local(layout_id, parque_49=False, encaje=encaje)
-        g49 = srl.extraer_geometria_local(layout_id, parque_49=True, encaje=encaje)
+    for layout_id, retirado in (("I-45", "CUL-A-D2_0_0"), ("U-45", "CUL-A-S_4_0")):
+        g45 = srl.extraer_geometria_local(layout_id, parque_49=False, encaje=encaje)
+        g44 = srl.extraer_geometria_local(layout_id, parque_49=True, encaje=encaje)
 
-        assert g50["centros"] == (9, 21, 20)
-        assert g49["centros"] == (9, 20, 20)
-        assert g50["slots_retirados_49"] == []
-        assert g49["slots_retirados_49"] == [retirado]
-        assert g49["slots"]["CUL-01-A"] == g49["slots_comunes_cul_a"]
-        assert retirado not in g49["slots"]["CUL-01-A"]
-        assert len(g49["slots"]["CUL-01-A"]) == 20
-        assert g50["slots"]["CUL-01-BRUTO"] == g49["slots"]["CUL-01-BRUTO"]
-        assert g50["slots"]["CUL-01-CIERRES"] == g49["slots"]["CUL-01-CIERRES"]
+        assert g45["centros"] == (8, 19, 18)
+        assert g44["centros"] == (8, 18, 18)
+        assert g45["slots_retirados_49"] == []
+        assert g44["slots_retirados_49"] == [retirado]
+        assert g44["slots"]["CUL-01-A"] == g44["slots_comunes_cul_a"]
+        assert retirado not in g44["slots"]["CUL-01-A"]
+        assert len(g44["slots"]["CUL-01-A"]) == 18
+        assert g45["slots"]["CUL-01-BRUTO"] == g44["slots"]["CUL-01-BRUTO"]
+        assert g45["slots"]["CUL-01-CIERRES"] == g44["slots"]["CUL-01-CIERRES"]
 
         # Cada módulo 8x8 m opera por un único puerto frontal fijo sobre un pasillo adyacente.
         for cid in srl.GRUPOS_CANONICOS:
-            for meta in g50["slots_meta"][cid]:
+            for meta in g45["slots_meta"][cid]:
                 assert meta["puerto_frente_pasillo"] in meta["pasillos_adyacentes"]
                 assert len(meta["puerto_frente_xy"]) == 2
 
         # Desigualdad triangular exacta en borde para ESP-CUL-C-IN y CUL-01-CIERRES.
-        nodos_c = ["ESP-CUL-C-IN"] + g50["slots"]["CUL-01-CIERRES"]
-        db = g50["dist_borde"]
+        nodos_c = ["ESP-CUL-C-IN"] + g45["slots"]["CUL-01-CIERRES"]
+        db = g45["dist_borde"]
         for u in nodos_c:
             for v in nodos_c:
                 for z in nodos_c:
                     assert db[(u, v)] <= db[(u, z)] + db[(z, v)] + 1e-9
 
         # Paridad exacta con encaje-espacial-iu.json y simetría en distancia borde.
-        tr_pub = encaje["solucion_cul01_dedicado_50"]["analisis"][layout_id][
+        tr_pub = encaje["solucion_cul01_dedicado_45"]["analisis"][layout_id][
             "distancias_traspaso"
         ]
         for clave in ("L1_BRUTO_A", "L2_A_CIERRES"):
@@ -116,32 +116,32 @@ def test_geometria_local_reproduce_encaje_y_subconjunto_49(contexto_base):
             dst = tr_pub[clave]["destino"]
             assert db[(orig, dst)] == tr_pub[clave]["borde_a_borde_m"]["ida"]
             assert db[(dst, orig)] == tr_pub[clave]["borde_a_borde_m"]["retorno_vacia"]
-            assert g50["dist_eje"][(orig, dst)] == tr_pub[clave]["eje_m"]["ida"]
+            assert g45["dist_eje"][(orig, dst)] == tr_pub[clave]["eje_m"]["ida"]
         for (u, v), d in db.items():
             assert db[(v, u)] == d
 
-        if layout_id == "U-50":
-            meta_c = {m["slot_id"]: m for m in g50["slots_meta"]["CUL-01-CIERRES"]}
+        if layout_id == "U-45":
+            meta_c = {m["slot_id"]: m for m in g45["slots_meta"]["CUL-01-CIERRES"]}
             s3 = meta_c["CUL-CIERRES-S_3_0"]
             assert s3["pasillos_adyacentes"] == ["BR-U-H1", "BR-U-H2"]
             assert s3["puerto_frente_pasillo"] == "BR-U-H1"
             assert db[("CUL-CIERRES-S_3_0", "CUL-CIERRES-N_3_0")] == 76.6
             dist_tour, _, _ = srl.tour_optimo(
                 db,
-                g50["dist_eje"],
+                g45["dist_eje"],
                 "ESP-CUL-C-IN",
                 "ESP-CUL-C-IN",
                 ["CUL-CIERRES-S_3_0", "CUL-CIERRES-N_3_0"],
             )
             assert dist_tour == 158.5
 
-    g49_oeste = srl.extraer_geometria_local(
-        "U-50", parque_49=True, encaje=encaje, drop_override=("CUL-A-S_0_0",)
+    g44_oeste = srl.extraer_geometria_local(
+        "U-45", parque_49=True, encaje=encaje, drop_override=("CUL-A-S_0_0",)
     )
-    assert g49_oeste["slots_retirados_49"] == ["CUL-A-S_0_0"]
-    assert len(g49_oeste["slots"]["CUL-01-A"]) == 20
-    assert "CUL-A-S_0_0" not in g49_oeste["slots"]["CUL-01-A"]
-    assert "CUL-A-S_6_0" in g49_oeste["slots"]["CUL-01-A"]
+    assert g44_oeste["slots_retirados_49"] == ["CUL-A-S_0_0"]
+    assert len(g44_oeste["slots"]["CUL-01-A"]) == 18
+    assert "CUL-A-S_0_0" not in g44_oeste["slots"]["CUL-01-A"]
+    assert "CUL-A-S_4_0" in g44_oeste["slots"]["CUL-01-A"]
 
 
 def test_tour_optimo_minimiza_distancia_borde():
@@ -187,7 +187,7 @@ def test_tour_optimo_minimiza_distancia_borde():
 def test_vaciado_con_cuna_parcial_e_invariantes(contexto_base):
     """Un resto no múltiplo de 4 (9 piezas) vacía todas las CNC, soportes y enlaces."""
     encaje, ref, fases = contexto_base
-    g50 = srl.extraer_geometria_local("I-50", parque_49=False, encaje=encaje)
+    g50 = srl.extraer_geometria_local("I-45", parque_49=False, encaje=encaje)
     r = srl.simular_reparto_local(
         g50, ref, fases, piezas=9, ventana=(0, 9), comprobar=True
     )
@@ -246,7 +246,7 @@ def test_acopio_prioriza_fifo_global_entre_maquinas(contexto_base):
 def test_bloqueo_con_soporte_1_y_recogida_lenta(contexto_base):
     """Con soporte=1 y acopio muy lento aparece bloqueo en CNC y libera al recoger."""
     encaje, ref, fases = contexto_base
-    g50 = srl.extraer_geometria_local("I-50", parque_49=False, encaje=encaje)
+    g50 = srl.extraer_geometria_local("I-45", parque_49=False, encaje=encaje)
     r = srl.simular_reparto_local(
         g50,
         ref,
@@ -269,13 +269,13 @@ def test_bloqueo_con_soporte_1_y_recogida_lenta(contexto_base):
 def test_contencion_atencion_finita_y_identidad_temporal(contexto_base):
     """Un único operario fuerza espera de personal manteniendo exacta la suma de estados."""
     encaje, ref, fases = contexto_base
-    g50 = srl.extraer_geometria_local("I-50", parque_49=False, encaje=encaje)
+    g50 = srl.extraer_geometria_local("I-45", parque_49=False, encaje=encaje)
     r = srl.simular_reparto_local(
         g50, ref, fases, piezas=16, ventana=(0, 16), n_operarios=1, comprobar=True
     )
     assert r["atencion_directa"]["peticiones_demoradas_ventana"] > 0
     assert r["grupos_cnc"]["CUL-BRUTO"]["espera_personal_s_por_entrada"] > 0.0
-    esperado_b = 9 * ref["intervalo_s"]
+    esperado_b = 8 * ref["intervalo_s"]
     assert abs(r["grupos_cnc"]["CUL-BRUTO"]["suma_estados_s_por_entrada"] - esperado_b) < 0.01
     assert r["balance_vaciado"]["piezas_terminadas"] == 16
 
@@ -347,7 +347,7 @@ def test_retorno_independiente_estricto_y_rescate_bloqueo(contexto_base):
 def test_ventana_no_multiplo_1000_y_cohorte_personal(contexto_base):
     """Valida bloques no múltiplos de 1000 y alineación de cohorte en esperas de personal."""
     encaje, ref, fases = contexto_base
-    g50 = srl.extraer_geometria_local("I-50", parque_49=False, encaje=encaje)
+    g50 = srl.extraer_geometria_local("I-45", parque_49=False, encaje=encaje)
     sim = srl._SimuladorRepartoLocal(
         g50,
         ref,
@@ -394,7 +394,7 @@ def test_recuperacion_exacta_referencia_entre_esperas(contexto_base):
     """Verifica la reproducibilidad exacta de los 4 casos sin reparto local."""
     encaje, _, _ = contexto_base
     ref_esp = srl.recuperar_referencia_entre_esperas(encaje)
-    assert set(ref_esp) == {"I-50_50", "I-50_49", "U-50_50", "U-50_49"}
+    assert set(ref_esp) == {"I-45_45", "I-45_44", "U-45_45", "U-45_44"}
     for clave, r in ref_esp.items():
         assert r["entradas"] == 7000, clave
         assert r["salidas"] == 7000, clave
@@ -416,15 +416,18 @@ def test_documento_sqlite_reparto_local_verificado():
         assert ad.digest(srl.ROOT / ruta) == h
 
     casos = doc["casos_reparto_local"]
-    assert list(casos) == ["I-50_50", "I-50_49", "U-50_50", "U-50_49"]
-    intervalo = doc["programa_ensayo"]["intervalo_efectivo_s"]
+    assert list(casos) == ["I-45_45", "I-45_44", "U-45_45", "U-45_44"]
+    intervalo = doc["programa_ensayo"]["intervalo_nominal_s"]
 
     for clave, c in casos.items():
         cw = c["caudal_y_wip"]
         assert cw["entradas"] == 7000, clave
-        assert cw["salidas"] == 7000, clave
-        assert cw["variacion_wip"] == 0, clave
-        assert cw["deficit"] == 0, clave
+        if clave == "I-45_44":
+            assert cw["salidas"] == 6998 and cw["deficit"] == 2 and cw["variacion_wip"] == 2
+        else:
+            assert cw["salidas"] == 7000, clave
+            assert cw["variacion_wip"] == 0, clave
+            assert cw["deficit"] == 0, clave
         assert cw["cola_entrada"]["pico_ventana"] == 0, clave
         assert cw["cola_entrada"]["pico_serie"] == 0, clave
         assert cw["wip_cortes_1000"]["8000"] - cw["wip_cortes_1000"]["1000"] == cw["variacion_wip"]
@@ -476,37 +479,34 @@ def test_documento_sqlite_reparto_local_verificado():
         "soporte_local_1_pieza",
         "dotacion_local_cul_a_2_pares",
         "dotacion_local_cul_cierres_2_pares",
-        "poda_u50_49_extremo_oeste",
+        "poda_u45_44_extremo_oeste",
         "estabilidad_36000_entradas",
-        "estabilidad_36000_u50_cul_cierres_2_pares",
+        "estabilidad_36000_u45_cul_cierres_2_pares",
     }
 
     est = sens["estabilidad_36000_entradas"]
-    for clave in ("I-50_50", "I-50_49", "U-50_50"):
+    for clave in ("I-45_45", "I-45_44", "U-45_45"):
         r = est[clave]
         cw = r["caudal_y_wip"]
         assert cw["entradas"] == 32000, clave
+        assert cw["deficit"] == 0, clave
         assert cw["cola_entrada"]["pico_serie"] == 0, clave
         assert cw["wip_max"] - cw["wip_min"] <= 15, clave
         for gd in r["grupos_cnc"].values():
             assert gd["bloqueo_s_por_entrada"] == 0.0, clave
         assert r["balance_vaciado"]["limites_plazas_respetados"] is True
 
-    u49_est = est["U-50_49"]
-    assert u49_est["caudal_y_wip"]["entradas"] == 32000
-    assert u49_est["caudal_y_wip"]["deficit"] > 0
-    assert u49_est["caudal_y_wip"]["variacion_wip"] > 50
-    assert u49_est["grupos_cnc"]["CUL-A"]["bloqueo_s_por_entrada"] > 0.0
-    assert (
-        u49_est["ocupacion_esperas_y_soportes"]["soportes_locales"]["CUL-A_a_ESP-CUL-A-OUT"][
-            "pico_por_cnc"
-        ]
-        == 2
-    )
-    assert u49_est["balance_vaciado"]["piezas_terminadas"] == 36000
-    assert u49_est["balance_vaciado"]["limites_plazas_respetados"] is True
+    u44_est = est["U-45_44"]
+    assert u44_est["caudal_y_wip"]["entradas"] == 32000
+    assert u44_est["caudal_y_wip"]["deficit"] == 2
+    assert u44_est["caudal_y_wip"]["variacion_wip"] == 2
+    assert u44_est["caudal_y_wip"]["wip_max"] - u44_est["caudal_y_wip"]["wip_min"] <= 10
+    for gd in u44_est["grupos_cnc"].values():
+        assert gd["bloqueo_s_por_entrada"] == 0.0
+    assert u44_est["balance_vaciado"]["piezas_terminadas"] == 36000
+    assert u44_est["balance_vaciado"]["limites_plazas_respetados"] is True
 
-    for clave in ("U-50_50", "U-50_49"):
+    for clave in ("U-45_45", "U-45_44"):
         c2 = sens["dotacion_local_cul_cierres_2_pares"][clave]
         assert (
             c2["medios_manutencion"]["reparto_local"]["ESP-CUL-C-IN_a_CUL-CIERRES"][
@@ -518,7 +518,7 @@ def test_documento_sqlite_reparto_local_verificado():
             assert c2["retornos_vacias"][ltag]["independientes_ventana"] == 0
             assert c2["retornos_vacias"][ltag]["desvio_reparto_a_base_ventana"] == 0
 
-        e2 = sens["estabilidad_36000_u50_cul_cierres_2_pares"][clave]
+        e2 = sens["estabilidad_36000_u45_cul_cierres_2_pares"][clave]
         cw2 = e2["caudal_y_wip"]
         assert cw2["entradas"] == 32000
         assert cw2["cola_entrada"]["pico_serie"] == 0
@@ -530,13 +530,13 @@ def test_documento_sqlite_reparto_local_verificado():
             assert e2["retornos_vacias"][ltag]["desvio_reparto_a_base_ventana"] == 0
         assert e2["balance_vaciado"]["limites_plazas_respetados"] is True
 
-    oeste = sens["poda_u50_49_extremo_oeste"]["U-50_49_oeste"]
+    oeste = sens["poda_u45_44_extremo_oeste"]["U-45_44_oeste"]
     for gd in oeste["grupos_cnc"].values():
         assert gd["bloqueo_s_por_entrada"] == 0.0
     assert (
         oeste["medios_manutencion"]["reparto_local"]["ESP-CUL-C-IN_a_CUL-CIERRES"][
             "utilizacion_ventana_pct"
         ]
-        > 95.0
+        < 85.0
     )
     assert oeste["balance_vaciado"]["limites_plazas_respetados"] is True

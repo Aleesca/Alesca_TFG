@@ -12,8 +12,8 @@ INICIO = 1_800
 BLOQUE = 20  # Un reglaje de grupo y cinco cunas.
 # Al inicio, estos puestos están mecanizando en los dos parques del encaje.
 CASOS = {
-    "I-50": ("CUL-A-A_0_1", (1, 1, 1, 1)),
-    "U-50": ("CUL-A-N_0_0", (1, 1, 1, 2)),
+    "I-45": ("CUL-A-A_0_1", (1, 1, 1, 1)),
+    "U-45": ("CUL-A-N_0_1", (1, 1, 1, 2)),
 }
 
 
@@ -70,9 +70,9 @@ def calcular():
     duracion = fallo_centro_culata(ref).reparacion_s
     resultados = {}
     for layout, (puesto, medios) in CASOS.items():
-        for parque in (49, 50):
+        for parque in (44, 45):
             geom = local.extraer_geometria_local(
-                layout, parque_49=parque == 49, encaje=encaje
+                layout, parque_49=parque == 44, encaje=encaje
             )
             parada = local.ParadaCULA(puesto, inicio_s, duracion)
             nominal, fallo = (
@@ -111,10 +111,10 @@ def calcular():
         "scripts/contrastar_parada_cul_a.py",
     )
     return {
-        "alcance": "Parada S3 añadida al reloj efectivo en CUL-01 con descarga libre. "
+        "alcance": "Parada S3 añadida al reloj nominal en CUL-01 con descarga libre (44 vs 45 CNC). "
         "Se reanuda la fase automática interrumpida y se omite el puesto en nuevos despachos "
         "durante la parada. Se conservan las entregas previamente reservadas.",
-        "intervalo_efectivo_s": intervalo,
+        "intervalo_nominal_s": intervalo,
         "inicio_parada_s": inicio_s,
         "duracion_parada_s": duracion,
         "entradas_por_bloque": BLOQUE,
