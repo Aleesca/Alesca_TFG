@@ -10,6 +10,7 @@ import math
 import almacen_datos as datos
 import contrastar_continuidad_fabricacion as continuidad
 import simulacion_determinista.simulacion_determinista as det
+from contrastar_disponibilidad_estocastica import TAKT_NOMINAL_ENTRADAS_S
 from simulacion_estocastica.campana import fallo_centro_culata
 from simulacion_estocastica.escenarios import FalloExplicito, Politica
 
@@ -38,7 +39,7 @@ def calcular():
         raise ValueError("El parque de partida ya no es un torno y cinco lavadoras")
     if parque["centro_tapa"] != 8:
         raise ValueError("TAP-01 de esta sensibilidad ya no es E0")
-    intervalo = caso["intervalo_s"]
+    intervalo = TAKT_NOMINAL_ENTRADAS_S
     piezas = det.ENTRADAS_CONTRASTE
     cortes = list(range(continuidad.INICIO_MEDIDA, piezas + 1, continuidad.BLOQUE))
     llegadas = [det.Llegadas(familia, piezas, intervalo) for familia in det.FAMILIAS]
@@ -87,13 +88,15 @@ def calcular():
         continuidad.CONTRASTE_PERSONAL,
         "scripts/contrastar_tornos_op20.py",
         "scripts/contrastar_continuidad_fabricacion.py",
+        "scripts/contrastar_disponibilidad_estocastica.py",
     )
     return {
-        "estado": "sensibilidad_de_un_torno_y_dos_en_op20",
+        "estado": "sensibilidad_de_un_torno_y_dos_en_op20_reloj_nominal",
         "alcance": (
-            "Mismo parque, traslado nulo y perfil de atención del contraste de "
-            "continuidad. Cambia solo el número de tornos de OP-20. TAP-01 permanece "
-            "en E0. No incluye recorridos, flota ni un ciclo ofertado por el fabricante."
+            "Reloj nominal de entradas (66,9081 s/entrada, sin descuento 0,85 de "
+            "disponibilidad en máquina). Mismo parque de partida, traslado nulo y perfil "
+            "de atención del contraste de continuidad; cambia solo el número de tornos "
+            "de OP-20. TAP-01 permanece en E0. No incluye recorridos ni flota."
         ),
         "condiciones": {
             "tornos": [1, 2],
@@ -101,6 +104,7 @@ def calcular():
             "centros_tapa": parque["centro_tapa"],
             "piezas_por_familia": piezas,
             "intervalo_s": intervalo,
+            "takt_nominal_sin_descuento_085": True,
             "fallo_inicio_entrada": continuidad.INICIO_FALLO,
             "fallo_duracion_s": duracion,
             "cortes_entradas": continuidad.BLOQUE,
