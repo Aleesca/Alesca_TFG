@@ -1,7 +1,7 @@
 # Propuesta de organización espacial de la planta
 
-> **Estado vigente:** **`I-50` comercial** (`204,6 × 116,2 m`, `23.774,52 m²` en
-> planta baja / `25.214,52 m²` construidos con `P2+P3` de `SUP-08`, `125`
+> **Estado vigente:** **`U-50` comercial** (`193,0 × 125,2 m`, `24.163,60 m²` en
+> planta baja / `25.603,60 m²` construidos con `P2+P3` de `SUP-08`, `125`
 > puestos base + reserva condicional `OP-95`, `50` centros dedicados `CUL-01`
 > `9+21+20`, `6` centros `TAP-01 E1` con ATC, `2` tornos `OP-20`, `5` lavadoras
 > `CUL-03`, `4` centros `OP-30–50` comp. `Komatsu GPM320`, almacenes `5N/5N ·
@@ -9,9 +9,10 @@
 > registrado en `data/distribucion-planta/resultados/encaje-comercial.json` y
 > [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html),
 > con contraste dinámico en `data/fabricacion/resultados/contraste-manutencion-comercial-iu.json`)
-> es la **[configuración interior de referencia cerrada](#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial)**,
-> con **`U-50` comercial** (`193,0 × 125,2 m`, `24.163,60 m²` PB / `25.603,60 m²`
-> construidos) como contingencia documentada de parcela compacta. Las tablas y
+> es la **[configuración interior de referencia](#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial)**
+> por el flujo en U y el frente logístico único al oeste.
+> **`I-50` comercial** (`204,6 × 116,2 m`, `23.774,52 m²` PB / `25.214,52 m²`
+> construidos) queda como antecedente comparado y sus registros no se retiran. Las tablas y
 > encajes de `48` centros compartidos `CUL-01` / `TAP-01 E0` (`8` centros) / `1
 > OP-20` / almacenes `3N/2N` / nave bruta de `29.250,00 m²` PB
 > (`recuento-puestos.json`, `balance-tapa.json` y `encaje-espacial-iu.json`, más
@@ -27,10 +28,11 @@ se embalan y expiden desde `ALM-PT` vía `SUP-01-07-OP-OUT` hacia la fábrica de
 cliente (sin reserva de interfaz de montaje ni ensayo de motor). No incluye
 gimnasio, dotación cerrada de CMM, nómina industrial oficial (pendiente en
 [dimensionado de plantilla](dimensionado-plantilla.md)) ni proyecto de detalle
-PCI/RSCIEI. La configuración interior `I-50` comercial queda verificada en
-geometría, grafo de pasillos y contraste dinámico de manutención con `SUP-08`
+PCI/RSCIEI. La referencia `U-50` comercial y el antecedente `I-50` comercial
+quedan verificados en geometría, grafo de pasillos y contraste dinámico de
+manutención con `SUP-08`
 (`960,00 m²` PB / `2.400,00 m²` construidos) y fachada directa de muelles; no
-fija una implantación definitiva en parcela ni sustituye la elección del
+fijan una implantación definitiva en parcela ni sustituyen la elección del
 emplazamiento ni la simulación estocástica.
 
 Las [rutas de fabricación](rutas-fabricacion.md) fijan precedencias, controles,
@@ -167,7 +169,8 @@ Para dimensionar `SUP-08` sin falsificar la nómina pendiente en
 se adopta una **hipótesis de diseño auditable en tres capas**: (1) **`96`
 operarios directos/turno** del escenario precomercial (`TAP-01 E0`, `1 OP-20`,
 `48 CUL-01`; `89` polivalentes, `124` bajo `H-RES-01`), pendiente de conciliar
-con los **`94` puestos directos** de `I-50` comercial en
+con los **`94` puestos directos** del contraste comercial, sobre la referencia
+`U-50` comercial, en
 `plans/intenciones-plantilla-sup08-aparcamiento.md` (conservando `52–61` como
 cota parcial previa); (2) **`12` indirectos/turno** (`4` mantenimiento, `3`
 calidad/`SUP-03`, `4` intralogística/muelles, `1` utillaje/`SUP-04`), total
@@ -200,6 +203,12 @@ incendios independiente** (`> 250 m²`, `RD 164/2025` art. 4, `CTE DB-SI`):
   puestos contables/administrativos y de control), finanzas, sala de apoyo,
   archivo, baños PMR y reprografía (`42` totales con recepción PB). El desglose
   completo por estancia reside en `encaje-espacial-iu.json#/programa_espacial/apoyos`.
+
+El extremo de la nave opuesto a este bloque lleva un retrete con lavabo. No es
+un segundo vestuario, no reparte `SUP-08` por producción y no fija un ratio
+nuevo. Vestuarios, duchas y comedor siguen en `SUP-08`. La condición y su base
+están en la
+[decisión de configuración interior](#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial).
 
 ### Fachada de muelles resuelta sin troncal interpuesto (`I` vs `U`)
 
@@ -1017,11 +1026,13 @@ compara en paridad **`I-50` comercial** y **`U-50` comercial**:
 
 En `I-50` comercial, acero Row 1 y apoyos `SUP-03/05-06/04` se sirven desde
 `TRUNK-CIG`, retirando `CR-I-07/08`; en `U-50` comercial, `PED-E` cruza tres
-ejes (`CR-U-COM-06..08`) y la reordenación Sur de `CUL-A-A/B` + `BASE-MAN-CUL`
-elimina el cuello del `97,98 %` en `CUL-CIERRES` (`4+2 = 6` pares). Ambas
-tienen **cero fondos de saco en `BR-*`**, conservando extremos troncales
-perimetrales previos (`TRUNK-E-INT` `37,5 m` con bolsa `19,5×16,0 m` en `I`;
-`TRUNK-DIV-W` `42,4 m` confinado en `U`). La banda Sur usa `P_S =
+ejes (`CR-U-COM-06..08`). El `97,98 %` de `CUL-CIERRES` es del reparto local
+anterior. En la U comercial, la revalidación local con medios `(1,1,1,1)` deja
+ese tramo al `87,53 %` y el máximo local en la entrada de `CUL-A` al `88,21 %`.
+El contraste de manutención no mide esa utilización. Ambas tienen **cero fondos
+de saco en `BR-*`**. En `I`, `TRUNK-E-INT` mide `37,5 m` con bolsa `19,5×16,0 m`.
+En `U`, `TRUNK-DIV-W` mide `66,6 m` en X y tiene `42,4 m` en fondo de saco.
+La banda Sur usa `P_S =
 ceil(A_aparcamiento / L_nave)` (`41/49 m` en `I`; `44/52 m` en `U`; `43 m` en
 `I` daría `49.985,52 m² < 50.000 m²`). Aunque cumplen techo PB y edificabilidad
 de PLATEA y PLAZA, dejan solo `1.109–2.926 m²` libres antes de patios `32 m`,
@@ -1036,27 +1047,96 @@ de bastidor a ras de suelo.
 Integrando la geometría en paridad (`encaje-comercial.json`, [plano HTML](../data/distribucion-planta/resultados/encaje-comercial.html))
 con el contraste dinámico simétrico de [`contraste-manutencion-comercial-iu.json`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales):
 
-| Criterio de decisión (`5N/5N · 3,60 m · E1 · 2 OP-20`) | `I-50` comercial (referencia elegida) | `U-50` comercial (contingencia compacta) | Lectura comparativa |
+| Criterio de decisión (`5N/5N · 3,60 m · E1 · 2 OP-20`) | `I-50` comercial (antecedente comparado) | `U-50` comercial (referencia) | Lectura comparativa |
 | --- | --- | --- | --- |
-| **(a) Flota total requerida** | `3+4+1 = 8` pares + `6` locales `CUL-01` = **`14` pares** (`Al 64,31 %`, carga `5,132`; mínima `2+4+1` entrega `7.919 / 7.937 / 7.922`, `−1` culata sobre `7.920` con `0,54 h-máq.` bloqueo) | `3+4+1 = 8` pares + `6` locales `CUL-01` = **`14` pares** (`Al 71,27 %`, carga `5,188`; mínima `3+3+1` satura `Fe` al `99,07 %`, cae a `7.896` cigüeñales y `27,45 h-máq.` bloqueo) | Paridad de flota base, con mayor holgura de aluminio (`6,96` puntos) y margen ante flota mínima a favor de `I-50` |
-| **(b) Distancias anuales y estabilidad** | **`40.047,95 km/año` ida** (`80.095,90` i+v); vuelta al ritmo `7,78..19,16 h` (`base` acero: `63,300 pz/h` con saldo `2` frente al nominal `7.922`; saldo `0` con `4+5+1`); espera en `G-07` (`3` plazas): `0,00 h` por destino / `0,34 h` por medio | `43.000,97 km/año` ida (`86.001,94` i+v, **`+7,37 %`**); vuelta al ritmo `7,78..19,16 h` y absorción estricta en `10,63 / 39,06 / 16,32 h` en acero; espera en `G-07` (`3` plazas): `0,00 h` por destino / `0,06 h` por medio | Ahorro de `2.953,02 km/año` ida (`5.906,04` i+v) en `I-50` e igual vuelta al ritmo en `base`, mientras `U-50` completa la absorción estricta con flota base y en `I-50` `base` quedan `2` piezas de saldo frente al nominal en las tres averías de acero (saldo `0` con refuerzo `4+5+1`) |
-| **(c) Seguridad, cruces y muelles** | **`OP-70 ↔ OP-90 = 34,56 m`**; **`6` cruces** (`CR-I-COM-01..06`); muelles desacoplados (`42,0 m` O / `12,0 m` E); `TRUNK-E-INT` (`37,5 m`) con bolsa `19,5×16,0 m` | `OP-70 ↔ OP-90 = 6,00 m`; **`8` cruces** (`CR-U-COM-01..08`); playa Oeste común (`12,0 / 12,0 m`, `5,0 m` div.); `TRUNK-DIV-W` (`42,4 m`) confinado | Ventaja neta de `I-50` en separación térmica/viruta CBN, menor número de cruces y operación independiente IN/OUT |
-| **(d) Huella bruta y parcela exterior** | **`204,6 × 116,2 m` (`23.774,52 m²` PB / `25.214,52 m²` constr.)**; caja cribado **`49.408,32 m²`** (`52.792,32 m²` sens.; `49.985,52 m²` con `43 m`) | `193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²` constr.); caja cribado **`44.151,20 m²`** (`46.652,80 m²` sens.) | `I-50` ahorra `389,08 m²` de nave y exige `o >= 48,12 %`, con `+5.257,12 m²` de diferencia entre cajas de parcela base por el doble patio |
+| **(a) Flota total requerida** | `3+4+1 = 8` pares + `6` locales `CUL-01` = **`14` pares** (`Al 64,31 %`, carga `5,132`; mínima `2+4+1` entrega `7.919 / 7.937 / 7.922`, `−1` culata sobre `7.920` con `0,54 h-máq.` bloqueo) | `3+4+1 = 8` pares + `6` locales `CUL-01` = **`14` pares** (`Al 71,27 %`, carga `5,188`; mínima `3+3+1` satura `Fe` al `99,07 %`, cae a `7.896` cigüeñales y `27,45 h-máq.` bloqueo) | Paridad de flota base. La holgura de aluminio y el margen de la flota mínima quedan en la I vigente |
+| **(b) Distancias anuales y estabilidad** | **`40.047,95 km/año` ida** (`80.095,90` i+v); vuelta al ritmo `7,78..19,16 h` (`base` acero: `63,300 pz/h` con saldo `2` en las tres averías de acero); espera en `G-07` (`3` plazas): `0,00 h` por destino / `0,34 h` por medio | `43.000,97 km/año` ida (`86.001,94` i+v, **`+7,37 %`**); vuelta al ritmo `7,78..19,16 h` y absorción estricta en `10,63 / 39,06 / 16,32 h` en acero; espera en `G-07` (`3` plazas): `0,00 h` por destino / `0,06 h` por medio | La I recorre `2.953,02 km/año` menos de ida. La U absorbe las tres averías de acero con flota base y saldo `0`; la I base deja saldo `2` en esas tres |
+| **(c) Seguridad, cruces y muelles** | **`OP-70 ↔ OP-90 = 34,56 m`**; **`6` cruces** (`CR-I-COM-01..06`); muelles desacoplados (`42,0 m` O / `12,0 m` E); `TRUNK-E-INT` (`37,5 m`) con bolsa `19,5×16,0 m` | `OP-70 ↔ OP-90 = 6,00 m`; **`8` cruces** (`CR-U-COM-01..08`); playa Oeste común (`12,0 / 12,0 m`, `5,0 m` div.); `TRUNK-DIV-W` de `66,6 m` en X con `42,4 m` en fondo de saco | La I vigente separa más `OP-70` de `OP-90`, cataloga menos cruces y desacopla los muelles |
+| **(d) Huella bruta y parcela exterior** | **`204,6 × 116,2 m` (`23.774,52 m²` PB / `25.214,52 m²` constr.)**; caja cribado **`49.408,32 m²`** (`52.792,32 m²` sens.; `49.985,52 m²` con `43 m`) | `193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²` constr.); caja cribado **`44.151,20 m²`** (`46.652,80 m²` sens.) | La I ahorra `389,08 m²` de nave. La U reduce la caja de cribado en `5.257,12 m²` y es la referencia de búsqueda |
 
-Se selecciona **`I-50` comercial (`204,6 × 116,2 m`, `23.774,52 m²` PB /
-`25.214,52 m²` construidos)** como **configuración interior de referencia**
-(`VDI 5200 Blatt 1` para detallar plantilla, nómina, `SUP-08` y aparcamiento),
-orientando el cribado hacia una parcela apta para **`288,6 × 171,2 m`
-(`49.408,32 m²` base; `52.792,32 m²` sensibilidad `35 m` / `334` plazas;
-`o >= 48,12 %`, `e >= 0,5103` en base y `45,03 %` / `0,4776` en sensibilidad)**
-con doble patio `32 m`, enlace pesado Norte separado del Sur social y reserva
-`>= 16 m` en `OP-OUT` para `>= 3` puertas
-([ficha de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-i-50-comercial)).
-Se conserva **`U-50` comercial (`193,0 × 125,2 m`) como contingencia de parcela
-compacta (`~44.151–49.408 m²`) o frente único**, condicionada a mitigar
-`OP-70 ↔ OP-90` (`6,00 m`), programar maniobras en playa Oeste, ampliar o
-restringir frentes de `12,0 m` y regular `TRUNK-DIV-W` (`42,4 m`). Ni `PLATEA`
-ni `PLAZA` admiten los exteriores de ninguna de las dos.
+Se adopta **`U-50` comercial (`193,0 × 125,2 m`, `24.163,60 m²` PB /
+`25.603,60 m²` construidos)** como **configuración interior de referencia** por
+el flujo en U y el frente logístico único al oeste. **`I-50` comercial
+(`204,6 × 116,2 m`, `23.774,52 m²` PB / `25.214,52 m²` construidos)** queda como
+antecedente comparado y sus registros no se retiran. El cribado de parcela se
+orienta a la caja de la U, **`241,0 × 183,2 m` (`44.151,20 m²` base;
+`46.652,80 m²` en sensibilidad `35 m` / `334` plazas; `o >= 54,73 %`,
+`e >= 0,5799` en base)**
+([ficha de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-50-comercial)).
+Ni `PLATEA` ni `PLAZA` admiten los exteriores de ninguna de las dos.
+
+Hecho, sin redibujo. La U vigente no supera a la I en separación
+`OP-70↔OP-90` (`6,00 m` frente a `34,56 m`), cruces catalogados (`8` frente a
+`6`), ida (`43.000,97` frente a `40.047,95` km/año), aluminio con flota base
+`3+4+1` (`71,27 %` y `2,138` pares frente a `64,31 %` y `1,929` pares), mínima
+de acero `3+3+1` (`99,07 %` Fe, `7.896` cigüeñales y `27,45 h-máq.` de bloqueo,
+frente a la mínima I `2+4+1`), `TRUNK-DIV-W` de `66,6 m` en X con `42,4 m` en
+fondo de saco, fachadas de muelle de `12,0 m` y `12,0 m` en la misma playa
+oeste, y planta baja mayor en `389,08 m²`.
+
+La U vigente sí queda por delante en la caja de cribado (`44.151,20 m²` frente
+a `49.408,32 m²`), en kilómetros de cigüeñal (`20.721,14` frente a
+`22.566,72`), en utilización base de acero (`74,43 %` y `2,976` pares frente a
+`76,91 %` y `3,075`) y de térmico (`7,42 %` y `0,074` pares frente a `12,74 %`
+y `0,127`), en la absorción estricta de las tres averías de acero con flota
+base y saldo `0` (`10,63 h`, `39,06 h` y `16,32 h`) mientras la I base deja
+saldo `2` en esas tres, y en la espera sin medio de `G-07` (`0,06 h` frente a
+`0,34 h`). En el subtotal cuantificado de ida, la U supera a la I en culata
+(`+2.868,79` km/año), en la logística de entrada (`+1.944,73` km/año) y en
+tapa (`+107,87` km/año). Ese subtotal no incluye los km anuales en `ND` de
+`Q-S-CUL`, `Q-S-CIG-120`, `Q-S-CIG-140`, `QT-01`, `QT-02`, `QT-03`, `QT-04`,
+`QT-05A`, `QT-05B`, `QT-05C` y `W-03B`. `C-01` a `C-04` miden igual en las dos
+(`25,4 m`, `6,0 m`, `11,59 m` y `2,37 m`). `C-05` mide `43,1 m` en I y
+`129,7 m` en U (`+2.165,00` km/año). `G-08`, de `WIP-CIG-2B` a `OP-90`, mide
+`25,0 m` en U y `99,7 m` en I.
+
+El refuerzo `4+5+1` corre, en I y en U, una nominal y las averías
+`CUL_metrologia`, `TAP_lavadora` y `CIG_OP30_50`. En la avería `CIG_OP30_50` de
+la I el cigüeñal cierra con saldo `0` y la absorción desde la reparación es de
+`22,00 h`. `CIG_OP20` y `CIG_OP90` no están en esas averías. No hay serie de
+`36.000` entradas ni parque de `49` centros sobre esta geometría comercial.
+
+Hipótesis, sin cifra nueva. Sigue habiendo un solo frente oeste y un solo
+patio. No se vuelve a fachadas opuestas, no se añade un segundo patio de
+`32 m` y no se ensancha la nave para convertir `34,56 m` en ancho de pasillo.
+El ajuste de prueba es: apoyar `REC-AL` en `OP-IN` y `ALM-ENT`; trasladar el
+racimo `WIP-CUL-1`, `CUL-02`, `CUL-03` y `CUL-04` junto con `CUL-CIERRES` hacia
+`ALM-PT`, sin mover solo `CUL-04`, y acortar también `L-04` y `L-05` si hace
+falta para la holgura de aluminio; desolarpar `OP-70` y `OP-90` en X con
+objetivo de comprobación por encima de `34,56 m` entre bordes, manteniendo
+`WIP-CIG-2B` junto a `OP-90`; dejar un solo cruce peatonal de la banda de
+acero allí donde hoy `PED-E` cruza tres cabeceras, conservar el cruce del
+pliegue en U del cigüeñal, y no borrar el cruce de playa hasta que las
+maniobras dejen de cruzarse; prolongar el divisor de `5,0 m` al patio único
+para separar envolventes, sin tomar el frente de `16 m` como prueba de que la
+playa común ya supera a la I; abrir `TRUNK-DIV-W` en `x = 0` o retirarlo del
+tráfico ordinario y, si queda un fondo de saco, usar bolsa del orden de la ya
+medida en la I (`19,5 × 16,0 m`) y recalcular la caja de parcela.
+
+Aseos. El `RD 486/1997`, artículo 9 y anexo V-A, apartados 2.4.º y 2.6.º,
+exige locales de aseo y retretes con lavabo en las proximidades de los puestos
+y no fija metros. Las búsquedas en el catálogo AENORmas por «retrete»,
+«servicios higienicos» y «aseo» no devolvieron una UNE de lugares de trabajo
+que fije esa distancia. Esas tres búsquedas no agotan el catálogo. El extremo
+opuesto a `SUP-08` llevará un retrete con lavabo. No es un segundo vestuario,
+no reparte `SUP-08` por producción y no fija un ratio nuevo. Vestuarios,
+duchas y comedor siguen en `SUP-08`.
+
+No se abren la segregación Al/Fe de `5,0 m`, los almacenes `5N/5N` con pasillo
+de `3,60 m`, los `50` centros `9+21+20` ni `SUP-08` en tres plantas. Los seis
+pares locales siguen en `(1,1,1,1)` salvo que la DES del ajuste nuevo pida
+otro reparto.
+
+Hasta rehacer el encaje y el contraste siguen vigentes `43.000,97` km/año,
+`71,27 %` de aluminio, `6,00 m`, `8` cruces y la mínima `3+3+1` fallida. El
+ajuste solo se dará por mejor que la I si la ida baja de `40.047,95` km/año,
+el aluminio base baja del `64,31 %` con `3` pares, la separación `OP-70`/`OP-90`
+supera `34,56 m`, los cruces catalogados bajan de `6`, las playas oeste quedan
+sin envolvente de maniobra común, `TRUNK-DIV-W` queda sin fondo confinado, el
+cigüeñal sigue por debajo de `22.566,72` km/año y `G-07` sin medio sigue por
+debajo de `0,34 h`. La mínima `3+3+1` solo se da por invertida con un ensayo
+nuevo. La fase de plantilla, nómina, `SUP-08` y aparcamiento sigue `VDI 5200
+Blatt 1` sobre esta referencia, sin dar por recalculado el ajuste.
 
 **Condiciones de almacenamiento en altura y nota sobre transporte aéreo:**
 subir a `5N` exige verificar holguras `Y3` (`100/125 mm`, `UNE-EN 15620:2022`),
@@ -1101,7 +1181,7 @@ reúne `124` puestos condicionados (`94` de aluminio con recepción común únic
 —incluyendo `48` `CUL-01` compartidos y `8` `TAP-01 E0`— más `30` de cigüeñal
 con `1` torno `OP-20`, dejando fuera `OP-95` y la dotación de apoyos), frente a
 la línea base comercial/diseño adoptada (`50` centros dedicados `CUL-01`, `6`
-`TAP-01 E1`, `2` tornos `OP-20` e **`I-50` comercial** en
+`TAP-01 E1`, `2` tornos `OP-20` y **`U-50` comercial** en
 [parque de partida para el inventario comercial](#parque-de-partida-para-el-inventario-comercial)
 y [reparto dedicado de 50](#capacidad-de-cul-01-con-49-y-50-centros)). Se
 conservan los criterios y límites vigentes ya fijados en
@@ -1117,19 +1197,19 @@ blanco y lotes de preparación `20 / 200 / 1.000`).
 materiales de las tres familias sin montaje de motor (documentos dueños en
 [rutas](rutas-fabricacion.md#base-del-caso)), la segregación Al/Fe (`5,0 m`),
 el parque comercial (`125` puestos base + `OP-95`, `5N/5N · 3,60 m`) y la
-selección de **`I-50` comercial (`204,6 × 116,2 m`, `23.774,52 m²` PB /
-`25.214,52 m²` construidos)** como **configuración interior de referencia** (con
-`U-50` comercial como contingencia de parcela compacta), almacenes adosados sin
-troncal interpuesto y `SUP-08` en tres plantas (`encaje-comercial.json`; el
-antecedente previo de `29.250,00 m²` / `19.490,18 m²` PB permanece en
-`encaje-espacial-iu.json`).
+selección de **`U-50` comercial (`193,0 × 125,2 m`, `24.163,60 m²` PB /
+`25.603,60 m²` construidos)** como **configuración interior de referencia** (con
+`I-50` comercial como antecedente comparado, sin retirar sus registros),
+almacenes adosados sin troncal interpuesto y `SUP-08` en tres plantas
+(`encaje-comercial.json`; el antecedente previo de `29.250,00 m²` /
+`19.490,18 m²` PB permanece en `encaje-espacial-iu.json`).
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
-| Elección `I` vs `U` y flota base comercial (**cerrado en interior**) | **Cerrado:** elegida **`I-50` comercial** (`14` pares totales en `base`, limitantes `metrologia_culata`, `lavadora_tapa`, `turn_mill_OP30_40_50`, `WIP-CIG-2B` de `3` plazas / `60 min`). Quedan por verificar las interferencias dinámicas en pasillo, maniobras físicas `WIP` y retorno de portapiezas | Capacidad física detallada de contenedores/WIP, selección de medios comerciales y reglas operativas de pasillo sin reabrir `I-50` como referencia interior |
+| Ajuste de la referencia `U-50` comercial (**referencia cerrada; cifras de ventaja abiertas**) | **Cerrado como referencia:** `U-50` comercial por flujo en U y frente oeste único (`14` pares totales en `base`, limitantes `metrologia_culata`, `lavadora_tapa`, `turn_mill_OP30_40_50`, `WIP-CIG-2B` de `3` plazas / `60 min`). La U vigente no sustituye las cifras de la I en kilómetros, holgura de aluminio, separación, cruces, playa ni mínima de acero hasta rehacer encaje y contraste. Siguen por verificar las interferencias dinámicas en pasillo, maniobras físicas `WIP` y retorno de portapiezas | El ajuste de prueba de la decisión. No reabre Al/Fe `5,0 m`, `5N/5N · 3,60 m`, los `50` centros ni `SUP-08` en tres plantas. Los pares locales siguen en `(1,1,1,1)` salvo que la DES nueva pida otro reparto |
 | Central de fluidos, `SUP-03`, `CUL-03` e `ISO 16232:2018` | Selección de central; dotación CMM, lotes de auditoría abiertos y consulta íntegra de `ISO 16232:2018` (vista previa `<= 10 %` blanco y `VDA 19.1` ya contrastados); oferta OEM de `CUL-03` (`566,9 mm`) y marcas comerciales | Superficie/entorno de `SUP-03` y adjudicación de marcas; se conservan la separación Al/Fe, lavados y recepciones |
-| Emplazamiento, altura de estanterías y PCI/RSCIEI | Selección definitiva de parcela para `I-50` comercial (caja orientativa de cribado de `49.408,32 m²` base / `52.792,32 m²` sens., comprobando por separado contorno útil, techos sobre superficie computable y maniobras, frente a insuficiencia exterior de PLATEA/PLAZA); holguras y losa `5N/5N` a `3,60 m` (`UNE-EN 15620/15512/15635`), capacidad residual retráctil a `7,2 m`, sectorización y acometidas `RD 164/2025` | Retícula de pilares, solución estructural de cubierta a `10,0–10,5 m`, ampliación o giro de `OP-OUT` (`12 m` -> `16 m`), y activación condicionada de la contingencia `U-50` comercial si la parcela útil elegida se acota a `44.151–49.408 m²` |
-| Detalle arquitectónico `SUP-08`, aparcamiento y nómina oficial | Validación final de `SUP-08`, dimensionado definitivo de aparcamiento y cierre de plantilla por turno (controles culata, reglajes, `SUP-03`, mantenimiento y logística exterior conforme a `VDI 5200 Blatt 1`) en [dimensionado de plantilla](dimensionado-plantilla.md), `SI 3-4`, cabina `UNE-EN 81-70` y cocina (`P <= 20 kW`) | Distribución interior de oficinas/vestuarios, plazas definitivas de aparcamiento y nómina industrial final sobre la geometría `I-50` comercial |
+| Emplazamiento, altura de estanterías y PCI/RSCIEI | Selección definitiva de parcela para `U-50` comercial (caja orientativa `44.151,20 m²` base / `46.652,80 m²` sens.). Si el fondo de saco de `TRUNK-DIV-W` pasa a bolsa, recalcular esa caja antes de seguir citando `44.151,20 m²`. Comprobar contorno útil, techos sobre superficie computable y maniobras. `PLATEA` y `PLAZA` siguen sin exteriores completos. Holguras y losa `5N/5N` a `3,60 m` (`UNE-EN 15620/15512/15635`), capacidad residual retráctil a `7,2 m`, sectorización y acometidas `RD 164/2025` | Retícula de pilares y cubierta a `10,0–10,5 m`. El frente de `16 m` es sensibilidad de tres puertas, no prueba de que la playa común ya supere a la I. El antecedente `I-50` conserva su caja de `49.408,32 m²` / `52.792,32 m²` |
+| Detalle arquitectónico `SUP-08`, aparcamiento y nómina oficial | Validación de `SUP-08` sobre `U-50` comercial, retrete con lavabo en el extremo opuesto, aparcamiento y plantilla por turno (`VDI 5200 Blatt 1`) en [dimensionado de plantilla](dimensionado-plantilla.md), `SI 3-4`, cabina `UNE-EN 81-70` y cocina (`P <= 20 kW`) | Distribución interior de oficinas, plazas de aparcamiento y nómina. Vestuarios, duchas y comedor siguen en `SUP-08`; el retrete nuevo no es un segundo vestuario ni un ratio nuevo |
 
 Los pendientes propios de cada operación y de calidad se detallan en las
 rutas. Siguen pendientes la comprobación dinámica de capacidad industrial, la
@@ -1142,8 +1222,9 @@ y `data/distribucion-planta/fuentes/envolvente-nave-fuentes.json`. El marco
 normativo verificado (`10` documentos BOE/CTE/INSST, `8` normas UNE/EN/ISO y la
 ficha/vista previa de `ISO 16232:2018` + `VDA 19.1`, pendiente de texto íntegro)
 reside en `data/distribucion-planta/fuentes/normativa-implantacion-iu.json`. La
-configuración interior comercial cerrada (`I-50` comercial frente a `U-50`
-comercial), su plano a escala y su contraste dinámico de manutención residen en
+configuración interior de referencia (`U-50` comercial; `I-50` comercial queda
+como antecedente comparado), su plano a escala y su contraste dinámico de
+manutención residen en
 `data/distribucion-planta/resultados/encaje-comercial.json`,
 [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html)
 y `data/fabricacion/resultados/contraste-manutencion-comercial-iu.json`. El modelo

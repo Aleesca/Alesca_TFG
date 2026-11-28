@@ -540,7 +540,7 @@ Al evaluar cinco paradas equivalentes en la configuración `base` (`3+4+1`):
 | Cigüeñal · `CIG_OP20` (`2` tornos) | `8 / 4` | `13,47 / 13,47` | `0,00 / 0,00` | `n/d (saldo 2)* / 39,06` | `0,56 / 0,42` |
 | Cigüeñal · `CIG_OP90` (post-`WIP-CIG-2B`) | `10 / 13` | `19,16 / 19,16` | `0,00 / 0,00` | `n/d (saldo 2)* / 16,32` | `0,39 / 0,46` |
 
-*\*En `I-50` `base`, las tres averías de acero cumplen el ritmo objetivo de la ventana (`7.920` salidas y `63,300` pz/h), pero muestran un saldo de `2` piezas respecto a la referencia nominal `base` porque esta cierra con `+2` piezas adelantadas sobre el corte (`7.922`, `63,316` pz/h). Un valor `0,00 h` en la banda `<= 4` piezas indica que ningún corte de `180` entradas rebasa `4` piezas de atraso —aunque entre eventos `CIG_OP20` y `CIG_OP90` alcanzan `8` y `10` piezas y en los cortes oscilan en `-3..+2` (`CIG_OP20`) y `-4..+4` (`CIG_OP90`)—, mientras `CIG_OP30_50` sí supera esa banda (`-2..+6` en cortes) y entra en ella a las `4,94 h`. Con `refuerzo_flota` (`4+5+1`), el saldo al cierre es `0` en los tres fallos limitantes (`22,00 h` de absorción estricta en `CIG_OP30_50`).*
+*\*En `I-50` `base`, las tres averías de acero cumplen el ritmo objetivo de la ventana (`7.920` salidas y `63,300` pz/h), pero muestran un saldo de `2` piezas respecto a la referencia nominal `base` porque esta cierra con `+2` piezas adelantadas sobre el corte (`7.922`, `63,316` pz/h). Un valor `0,00 h` en la banda `<= 4` piezas indica que ningún corte de `180` entradas rebasa `4` piezas de atraso —aunque entre eventos `CIG_OP20` y `CIG_OP90` alcanzan `8` y `10` piezas y en los cortes oscilan en `-3..+2` (`CIG_OP20`) y `-4..+4` (`CIG_OP90`)—, mientras `CIG_OP30_50` sí supera esa banda (`-2..+6` en cortes) y entra en ella a las `4,94 h`. El ensayo `refuerzo_flota` (`4+5+1`) corre, en I y en U, una nominal y las averías `CUL_metrologia`, `TAP_lavadora` y `CIG_OP30_50`. En la avería `CIG_OP30_50` de la I el cigüeñal cierra con saldo `0` y la absorción desde la reparación es de `22,00 h`. `CIG_OP20` y `CIG_OP90` no están en esas averías.*
 
 Las lecturas principales del contraste simétrico son:
 - **Flota idéntica y mayor holgura de aluminio en `I-50`.** Ambos grafos requieren la
@@ -585,10 +585,12 @@ y el [modelo de manutención](#capacidad-de-manutención-y-esperas-en-i-50).
 
 ## Decisiones todavía pendientes
 
-Con los resultados de geometría comercial y manutención queda cerrada **`I-50`
-comercial (`204,6 × 116,2 m`, `14` pares totales de manutención en `base`)** como
+Con los resultados de geometría comercial y manutención queda cerrada **`U-50`
+comercial (`193,0 × 125,2 m`, `14` pares totales de manutención en `base`)** como
 [configuración interior de referencia](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial)
-para la fase siguiente de detalle conforme a `VDI 5200 Blatt 1`. Siguen
+para la fase siguiente de detalle conforme a `VDI 5200 Blatt 1`. La U vigente
+no sustituye las cifras de la I hasta rehacer el encaje y el contraste. `I-50`
+comercial permanece como antecedente comparado. Siguen
 pendientes la compatibilidad de las fuentes de mercado con la demanda del caso
 genérico y sus condiciones de uso. La demanda de referencia y las rutas de
 estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
