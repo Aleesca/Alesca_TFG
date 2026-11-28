@@ -197,8 +197,8 @@ def test_referencia_cuadra_con_el_balance_y_conserva_las_piezas():
         assert observada < estatica
         if recurso != "centro_tapa":
             assert segundos == pytest.approx(publicada, abs=1e-6)
-    assert caso["carga_modelo_s"]["centro_tapa"] == pytest.approx(443.272, abs=1e-9)
-    assert caso["carga_publicada_s"]["centro_tapa"] == pytest.approx(443.2718052737101)
+    assert caso["carga_modelo_s"]["centro_tapa"] == pytest.approx(311.272, abs=1e-9)
+    assert caso["carga_publicada_s"]["centro_tapa"] == pytest.approx(311.272, abs=1e-9)
     _precedencias_y_amarres(caso)
 
 

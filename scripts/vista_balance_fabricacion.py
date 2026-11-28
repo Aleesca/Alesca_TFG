@@ -8,19 +8,33 @@ import almacen_datos as datos
 ROOT = Path(__file__).resolve().parents[1]
 RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
 CIG = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
+RECURSOS_MANUALES = frozenset(
+    {
+        "recepcion",
+        "banco_culata",
+        "metrologia_culata",
+        "banco_tapa",
+        "control_tapa",
+        "recepcion_ciguenal",
+        "control_final_OP140",
+    }
+)
 
 
 def filas(recuento, ciguenal):
-    """Combina los recuentos y calcula márgenes y utilización con un calendario común."""
+    """Combina los recuentos y calcula márgenes y utilización bajo VDI 3423 (y f=0,85 manual)."""
     horas = recuento["horas_nominales_comunes"]
     programa = ciguenal["programa"]
     entradas = programa["entradas_anuales_hipotesis"]
-    disponibilidad = programa["disponibilidad_hipotesis"]
+    disp_maquina = programa["disponibilidad_tecnica_maquina_vdi3423"]
+    fraccion_manual = programa["fraccion_tiempo_manual_utilizable"]
     if programa["horas_nominales_anuales"] != horas:
         raise ValueError("Los calendarios no comparten apertura")
     if any(p["entradas_anuales_hipotesis"] != entradas for p in recuento["puestos"]):
         raise ValueError("Las entradas de las familias no coinciden")
-    capacidad_unitaria = horas * 3600 * disponibilidad / entradas
+    takt_entradas = horas * 3600 / entradas
+    cap_maquina = takt_entradas * disp_maquina
+    cap_manual = takt_entradas * fraccion_manual
     resultado = []
     for p in recuento["puestos"]:
         resultado.append(
@@ -40,17 +54,20 @@ def filas(recuento, ciguenal):
                 CIG,
             )
         )
-    return [
-        (
-            nombre,
-            carga,
-            unidades,
-            unidades * capacidad_unitaria - carga,
-            carga / (unidades * capacidad_unitaria),
-            origen,
+    filas_salida = []
+    for nombre, carga, unidades, origen in resultado:
+        cap = cap_manual if nombre in RECURSOS_MANUALES else cap_maquina
+        filas_salida.append(
+            (
+                nombre,
+                carga,
+                unidades,
+                unidades * cap - carga,
+                carga / (unidades * cap),
+                origen,
+            )
         )
-        for nombre, carga, unidades, origen in resultado
-    ]
+    return filas_salida
 
 
 def sensibilidad_centro_culata(recuento, ciguenal):
@@ -66,7 +83,7 @@ def sensibilidad_centro_culata(recuento, ciguenal):
     capacidad = (
         programa["horas_nominales_anuales"]
         * 3600
-        * programa["disponibilidad_hipotesis"]
+        * programa["disponibilidad_tecnica_maquina_vdi3423"]
         / programa["entradas_anuales_hipotesis"]
     )
     return [

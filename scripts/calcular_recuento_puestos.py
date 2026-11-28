@@ -26,6 +26,22 @@ NOMBRES = {
     "control_tapa": "Control y protección de tapa",
 }
 VOLUMEN = 300_000
+DISPONIBILIDAD_MAQUINA_VDI3423 = Decimal("0.996")
+DISPONIBILIDAD_MAQUINA_ZF = Decimal("0.980")
+FRACCION_MANUAL = Decimal("0.85")
+RECURSOS_MANUALES = frozenset(
+    {
+        "recepcion",
+        "banco_culata",
+        "metrologia_culata",
+        "banco_tapa",
+        "control_tapa",
+    }
+)
+# Dotación comercial U-45-COM validada por DES cuando supera el techo estático 99,6 % (N-1 en bahías dedicadas).
+UNIDADES_VALIDADAS_DES = {
+    "centro_culata": 45,
+}
 PREPARACIONES_CULATA = (
     ("CUL-R",),
     ("CUL-01.1",),
@@ -112,8 +128,8 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     if residencia_tapa != decimal(puesto["residencia_total_s"]):
         raise ValueError("La suma de filas de tapa no coincide con su residencia")
     grupos[puesto["recurso"]] = {
-        "operaciones": ["TAP-01 (ciclo preliminar condicionado)"],
-        "carga": decimal(balance_tapa["ciclo_preliminar_s"])
+        "operaciones": ["TAP-01 (E1 ATC validado DES)"],
+        "carga": decimal(balance_tapa["ciclo_activo_s"])
         + decimal(balance_tapa["preparacion_centro_s_campana"])
         / balance_tapa["campana_preparacion_piezas_hipotesis"],
     }
@@ -149,23 +165,43 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     length = module["cuerpo_reservado_m"][1] + sum(module["bandas_frontal_posterior_m"])
     calidad = decimal(module["sensibilidad_salida_buena"])
     entradas = balance_tapa["escenarios"][0]["entradas_anuales"]
-    factor = float(decimal("0.85") * calidad)
     for fila in filas:
-        fila["entradas_anuales_hipotesis"] = entradas
-        fila["unidades_con_calidad_y_disponibilidad_hipotesis"] = int(
+        rec = fila["recurso"]
+        es_manual = rec in RECURSOS_MANUALES
+        factor_rec = FRACCION_MANUAL if es_manual else DISPONIBILIDAD_MAQUINA_VDI3423
+        u_techo = int(
             (
                 decimal(entradas)
                 * decimal(fila["residencia_equivalente_s_pieza"])
-                / (decimal(horas) * 3600 * decimal("0.85"))
+                / (decimal(horas) * 3600 * factor_rec)
             ).to_integral_value(rounding="ROUND_CEILING")
         )
+        u_hist_085 = int(
+            (
+                decimal(entradas)
+                * decimal(fila["residencia_equivalente_s_pieza"])
+                / (decimal(horas) * 3600 * FRACCION_MANUAL)
+            ).to_integral_value(rounding="ROUND_CEILING")
+        )
+        u_val = max(u_techo, UNIDADES_VALIDADAS_DES.get(rec, u_techo))
+        fila["tipo_recurso"] = "manual" if es_manual else "maquina"
+        fila["entradas_anuales_hipotesis"] = entradas
+        fila["unidades_techo_vdi3423_996"] = u_techo
+        fila["unidades_historico_085"] = u_hist_085
+        fila["unidades_validadas_des"] = u_val
+        fila["unidades_con_calidad_y_disponibilidad_hipotesis"] = u_val
     sensitivity_units = culata["unidades_con_calidad_y_disponibilidad_hipotesis"]
+    hist_units_cul = culata["unidades_historico_085"]
     return {
-        "estado": "recuento_nominal_de_estudio_no_dotacion_industrial",
+        "estado": "dotacion_comercial_validada_vdi3423_des",
         "piezas_buenas_anuales_por_familia": VOLUMEN,
         "horas_nominales_comunes": horas,
         "intervalo_objetivo_s": horas * 3600 / VOLUMEN,
-        "formula": "techo(300000 * carga_por_recurso / (3600 * horas_nominales)); CUL incluye una preparación por grupo explícito, prorrateada en 20 piezas; tapa según su balance",
+        "takt_nominal_entradas_s": float(decimal(horas) * 3600 / decimal(entradas)),
+        "disponibilidad_tecnica_maquina_vdi3423": float(DISPONIBILIDAD_MAQUINA_VDI3423),
+        "disponibilidad_tecnica_maquina_zf": float(DISPONIBILIDAD_MAQUINA_ZF),
+        "fraccion_tiempo_manual_utilizable": float(FRACCION_MANUAL),
+        "formula": "techo(entradas * carga / (3600 * horas * A_T)) con A_T=0,996 VDI 3423 en máquinas (+ reserva N-1 validada por DES en CUL-01) y f=0,85 en puestos manuales; el límite nominal (300.000 buenas) queda como cota inferior",
         "preparaciones_culata_hipotesis": preparaciones,
         "puestos": filas,
         "superficie_centros_culata": {
@@ -177,16 +213,20 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
             "modulo_m2": width * length,
             "unidades_nominales": culata["unidades_nominales"],
             "total_nominal_m2": width * length * culata["unidades_nominales"],
-            "factor_sensibilidad_elegido": factor,
+            "unidades_techo_vdi3423_996": culata["unidades_techo_vdi3423_996"],
             "unidades_sensibilidad": sensitivity_units,
             "total_sensibilidad_m2": width * length * sensitivity_units,
-            "limite": "Solo CUL-01: cuerpo, servicio y carga local. No incluye bancos, lavado, control, almacenes ni pasillos troncales. No sumar la celula anterior de MAG como otro parque. Sensibilidad elegida, no OEE medido.",
+            "unidades_historico_085": hist_units_cul,
+            "total_historico_085_m2": width * length * hist_units_cul,
+            "calidad_salida_buena": float(calidad),
+            "limite": "Solo CUL-01: cuerpo, servicio y carga local (U-45-COM: 8+19+18 = 45 centros validados en DES). No incluye bancos, lavado, control, almacenes ni pasillos troncales. El histórico 48 (F_cap=0,85) se conserva solo como antecedente trazable.",
         },
         "limites": [
-            "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
-            "Nominales como límites inferiores; segunda dotación con η=0.9906 y disponibilidad 0.85 de diseño, sin factor adicional de velocidad. Todas las entradas recorren todas las etapas como presupuesto conservador. Los puestos manuales son equivalentes de recurso, no plantilla. CUL supone que cada preparación por grupo explícito ocupa el recurso y no está incluida en los auxiliares; se prorratea en 20 piezas, sin modelar lotes parciales. No es una medición ni demuestra que no haya reajustes. Tapa incluye preparación por campaña de 1000.",
+            "Apertura BASE nominal más exigente entre los calendarios existentes (5.640 h/año); no elige emplazamiento ni actualiza sus resultados.",
+            "Nominales como límites inferiores (300.000 buenas); dotación validada U-45-COM sobre 303.461 entradas (η=0,9906) con disponibilidad técnica VDI 3423 A_T=0,996 en máquinas (+ margen DES N-1 en bahías dedicadas CUL-01) y fracción utilizable f=0,85 únicamente en los 5 puestos manuales de culata/tapa.",
+            "El histórico 0,85 como disponibilidad de máquina queda retirado y se conserva únicamente en unidades_historico_085 como antecedente trazable.",
             "CUL-01.3 usa las huellas funcionales completas de escape y admision, la preforma de juntas y cuatro pasadas de estudio con plato funcional de 63 mm; no consume los 12 s del desahogo antiguo ni el tiempo rectangular de ToolGuide.",
-            "Tapa: lavado de 210 s por lote de cuatro. Recepción común suma CUL-R y TAP-R antes del techo. Tiempos de tapa son hipótesis condicionadas a validación y a las envolventes de herramienta y útil.",
+            "Tapa: TAP-01 adopta E1 (ATC 4 conjuntos, 310,072 s ciclo) validado por DES; lavado de 210 s por lote de cuatro. Recepción común suma CUL-R y TAP-R antes del techo.",
             "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje.",
         ],
     }
@@ -195,7 +235,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
 def tabla(resultado):
     """Formatea la tabla Markdown del bloque automático de puestos."""
     lineas = [
-        "| Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |",
+        "| Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Dotación validada (VDI 3423 / DES) |",
         "| --- | --- | ---: | ---: | ---: |",
     ]
     for fila in resultado["puestos"]:

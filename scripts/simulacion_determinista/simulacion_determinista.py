@@ -528,7 +528,6 @@ def construir_referencia(raiz: Path | None = None):
     intervalo = (
         programa["horas_nominales_anuales"]
         * 3600
-        * programa["disponibilidad_hipotesis"]
         / programa["entradas_anuales_hipotesis"]
     )
     por_id = {op["id"]: op for op in culata["operaciones"]}
@@ -553,9 +552,13 @@ def construir_referencia(raiz: Path | None = None):
             ],
         )
 
-    escenario = tapa["comparativa_escenarios_TAP_01"][0]
-    if escenario["estado"] != "ciclo_preliminar_no_liberado":
-        raise ValueError("TAP-01 ya no está en el escenario 0")
+    escenario = next(
+        item
+        for item in tapa["comparativa_escenarios_TAP_01"]
+        if item["escenario"] == 1
+    )
+    if escenario["estado"] != "escenario_activo_validado_des":
+        raise ValueError("TAP-01 E1 no figura como escenario activo validado")
     lote_tapa = tapa["campana_preparacion_piezas_hipotesis"]
     finales = {op["id"]: op for op in tapa["operaciones_finales_hipotesis"]}
 

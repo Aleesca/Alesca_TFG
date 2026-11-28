@@ -16,7 +16,7 @@ def test_margen_condicionado_y_recepcion_agrupada():
     ]
     filas = {fila[0]: fila for fila in balance.filas(recuento, ciguenal)}
     assert filas["recepcion"][1:3] == (345.6, 7)
-    assert filas["lavadora_culata"][3] == pytest.approx(54.35944, abs=0.001)
+    assert filas["lavadora_culata"][3] == pytest.approx(36.561884, abs=0.001)
     assert filas["torno_pistas_OP20"][4] > filas["turn_mill_OP30_40_50"][4]
     assert (
         ciguenal["resumen_pieza"]["recurso_cuello_de_botella"]
@@ -43,5 +43,5 @@ def test_sensibilidad_culata_no_escala_preparacion():
         datos.load(balance.ROOT / ruta) for ruta in (balance.RECUENTO, balance.CIG)
     ]
     escenarios = balance.sensibilidad_centro_culata(recuento, ciguenal)
-    assert [fila[2] for fila in escenarios] == [39, 48, 63, 70]
+    assert [fila[2] for fila in escenarios] == [33, 41, 54, 60]
     assert escenarios[0][1] == pytest.approx(2534.874 * 0.8 + 150)

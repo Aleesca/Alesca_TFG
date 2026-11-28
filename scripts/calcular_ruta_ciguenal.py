@@ -20,8 +20,16 @@ BRIDA = ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json"
 DEST = ROOT / "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 
 VOLUMEN_BUENAS = 300_000
-DISPONIBILIDAD = 0.85
+DISPONIBILIDAD_MAQUINA_VDI3423 = 0.996
+DISPONIBILIDAD_MAQUINA_ZF = 0.980
+FRACCION_MANUAL_UTILIZABLE = 0.85
 CALIDAD_HIPOTESIS = 0.9905968694455594
+RECURSOS_MANUALES_CIG = frozenset({"recepcion_ciguenal", "control_final_OP140"})
+# Reserva N-1 validada en DES (Fase 1) frente al techo estático 99,6 %.
+RESERVA_DES_N_MENOS_1 = {
+    "rectificadora_cbn_OP90": 4,
+    "equilibradora_OP130": 2,
+}
 
 
 def ceil_units(entries, load_s, hours, avail):
@@ -326,19 +334,27 @@ def main():
     for rec in orden_recursos:
         g = grupos[rec]
         carga = round(g["carga_equivalente_s_pieza"], 3)
+        es_manual = rec in RECURSOS_MANUALES_CIG
+        factor = FRACCION_MANUAL_UTILIZABLE if es_manual else DISPONIBILIDAD_MAQUINA_VDI3423
         u_nom = ceil_units(VOLUMEN_BUENAS, carga, horas, 1.0)
-        u_cond = ceil_units(entradas_anuales, carga, horas, DISPONIBILIDAD)
-        u_opt = ceil_units(entradas_anuales, carga * 0.80, horas, DISPONIBILIDAD)
-        u_cons = ceil_units(entradas_anuales, carga * 1.35, horas, DISPONIBILIDAD)
+        u_techo = ceil_units(entradas_anuales, carga, horas, factor)
+        u_val = max(u_techo, RESERVA_DES_N_MENOS_1.get(rec, u_techo))
+        u_hist_085 = ceil_units(entradas_anuales, carga, horas, 0.85)
+        u_opt = ceil_units(entradas_anuales, carga * 0.80, horas, factor)
+        u_cons = ceil_units(entradas_anuales, carga * 1.35, horas, factor)
         puestos.append(
             {
                 "recurso": rec,
+                "tipo_recurso": "manual" if es_manual else "maquina",
                 "maquina_funcional": g["maquina_funcional"],
                 "operaciones": g["operaciones"],
                 "carga_equivalente_s_pieza": carga,
                 "operario_s_pieza": round(g["operario_s_pieza"], 2),
                 "unidades_nominales": u_nom,
-                "unidades_condicionadas_eta_A": u_cond,
+                "unidades_techo_vdi3423_996": u_techo,
+                "unidades_validadas_des": u_val,
+                "unidades_condicionadas_eta_A": u_val,
+                "unidades_historico_085": u_hist_085,
                 "sensibilidad_unidades_0_80x": u_opt,
                 "sensibilidad_unidades_1_35x": u_cons,
             }
@@ -351,8 +367,9 @@ def main():
             p["carga_equivalente_s_pieza"] / p["unidades_condicionadas_eta_A"]
         ),
     )
+    takt_entradas_s = horas * 3600 / entradas_anuales
     payload = {
-        "alcance": "Balance nominal reproducible de ruta OP-10..OP-140 para el cigüeñal; tiempos de corte/inducción/CBN/desbarbado son hipótesis explícitas de estudio sujetas a validación.",
+        "alcance": "Balance nominal reproducible de ruta OP-10..OP-140 para el cigüeñal bajo disponibilidad técnica VDI 3423 (A_T=0,996 en máquinas, + reserva N-1 validada en DES para OP-90 y OP-130) y fracción manual utilizable f=0,85 en OP-10 y OP-140; tiempos de corte/inducción/CBN/desbarbado son hipótesis explícitas de estudio sujetas a validación.",
         "fuentes": {
             "calendario": CALENDARIO.relative_to(ROOT).as_posix(),
             "calendario_sha256": datos.digest(CALENDARIO),
@@ -365,12 +382,12 @@ def main():
             "piezas_buenas_anuales": VOLUMEN_BUENAS,
             "horas_nominales_anuales": horas,
             "takt_nominal_s": round(takt_nominal_s, 3),
+            "takt_nominal_entradas_s": round(takt_entradas_s, 6),
             "calidad_hipotesis_eta": CALIDAD_HIPOTESIS,
-            "disponibilidad_hipotesis": DISPONIBILIDAD,
+            "disponibilidad_tecnica_maquina_vdi3423": DISPONIBILIDAD_MAQUINA_VDI3423,
+            "disponibilidad_tecnica_maquina_zf": DISPONIBILIDAD_MAQUINA_ZF,
+            "fraccion_tiempo_manual_utilizable": FRACCION_MANUAL_UTILIZABLE,
             "entradas_anuales_hipotesis": entradas_anuales,
-            "takt_efectivo_con_eta_A_s": round(
-                horas * 3600 * DISPONIBILIDAD / entradas_anuales, 3
-            ),
         },
         "resumen_pieza": {
             "residencia_pieza_total_s": round(total_residencia_pieza, 3),

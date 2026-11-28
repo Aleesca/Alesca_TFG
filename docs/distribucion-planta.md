@@ -395,14 +395,14 @@ aplican `0,8×..1,35×` sobre carga con preparación (no son distribuciones de
 probabilidad).
 
 <!-- recuento-puestos:inicio -->
-| Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |
+| Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Dotación validada (VDI 3423 / DES) |
 | --- | --- | ---: | ---: | ---: |
 | Recepción común de culata y tapa | CUL-R, TAP-R | 345,600 | 6 | 7 |
-| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2684,874 | 40 | 48 |
+| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2684,874 | 40 | 45 |
 | Banco de desbarbado de culata | CUL-02 | 310,000 | 5 | 6 |
-| Lavado de culata | CUL-03 | 230,000 | 4 | 5 |
+| Lavado de culata | CUL-03 | 230,000 | 4 | 4 |
 | Control final de culata | CUL-04 | 675,000 | 10 | 12 |
-| Centro de tapa | TAP-01 (ciclo preliminar condicionado) | 443,272 | 7 | 8 |
+| Centro de tapa | TAP-01 (E1 ATC validado DES) | 311,272 | 5 | 5 |
 | Banco de desbarbado de tapa | TAP-02 | 192,295 | 3 | 4 |
 | Lavado de tapa (lote de cuatro) | TAP-03 | 53,100 | 1 | 1 |
 | Control y protección de tapa | TAP-04 | 135,600 | 3 | 3 |

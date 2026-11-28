@@ -29,7 +29,7 @@ def test_cada_operacion_ocupa_un_solo_puesto():
     ids = [op for fila in calculo["puestos"] for op in fila["operaciones"]]
     assert len(ids) == len(set(ids))
     assert set(ids) == {op["id"] for op in datos["ruta"]["operaciones"]} | {
-        "TAP-01 (ciclo preliminar condicionado)",
+        "TAP-01 (E1 ATC validado DES)",
         "TAP-R",
         "TAP-02",
         "TAP-03",
@@ -39,7 +39,7 @@ def test_cada_operacion_ocupa_un_solo_puesto():
     assert filas["recepcion"]["unidades_nominales"] == 6
     assert set(filas["recepcion"]["operaciones"]) == {"CUL-R", "TAP-R"}
     assert filas["recepcion"]["residencia_equivalente_s_pieza"] == 345.6
-    assert filas["centro_tapa"]["unidades_nominales"] == 7
+    assert filas["centro_tapa"]["unidades_nominales"] == 5
     assert filas["centro_culata"]["unidades_nominales"] == 40
     assert filas["centro_culata"]["residencia_equivalente_s_pieza"] == 2684.874
     grupos = {
@@ -84,8 +84,10 @@ def test_superficie_culata_con_bandas_sin_duplicar_parques():
     assert area["modulo_m"] == [8, 8]
     assert area["modulo_m2"] == 64
     assert area["total_nominal_m2"] == 2560
-    assert area["unidades_sensibilidad"] == 48
-    assert area["total_sensibilidad_m2"] == 3072
+    assert area["unidades_techo_vdi3423_996"] == 41
+    assert area["unidades_sensibilidad"] == 45
+    assert area["total_sensibilidad_m2"] == 2880
+    assert area["unidades_historico_085"] == 48
 
 
 def test_calidad_y_disponibilidad_no_se_aplican_dos_veces():
@@ -94,10 +96,13 @@ def test_calidad_y_disponibilidad_no_se_aplican_dos_veces():
         entradas = fila["entradas_anuales_hipotesis"]
         assert entradas == 303461
         assert entradas * (1 - 164 / 17441) > 300000
-        n = fila["unidades_con_calidad_y_disponibilidad_hipotesis"]
+        n_techo = fila["unidades_techo_vdi3423_996"]
+        n_val = fila["unidades_con_calidad_y_disponibilidad_hipotesis"]
         carga = entradas * fila["residencia_equivalente_s_pieza"]
-        tiempo = 5640 * 3600 * 0.85
-        assert (n - 1) * tiempo < carga <= n * tiempo
+        factor = 0.85 if fila["tipo_recurso"] == "manual" else 0.996
+        tiempo = 5640 * 3600 * factor
+        assert (n_techo - 1) * tiempo < carga <= n_techo * tiempo
+        assert n_val >= n_techo
 
 
 def test_exclusion_fresa_respeta_el_hallazgo_del_modelo_real():

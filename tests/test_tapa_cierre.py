@@ -140,9 +140,9 @@ def test_mecanica_tapa_colision_base_y_revision_estabilizada():
 def test_balance_tapa_sin_nulos_recepcion_255_escenarios_y_cmm():
     """El balance incluye la preparación de recepción de culata una sola vez."""
     bal = _datos_sqlite.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")
-    assert bal["estado_ciclo_activo"] == "ciclo_preliminar_no_liberado"
+    assert bal["estado_ciclo_activo"] == "escenario_1_atc_validado_des"
     assert _sin_nulos(bal["escenarios"])
-    assert _sin_nulos(bal["sensibilidad_disponibilidad"])
+    assert _sin_nulos(bal["disponibilidad_tecnica_maquina_vdi3423"])
     assert _sin_nulos(bal["sensibilidad_salida_buena"])
     assert _sin_nulos(bal["comparativa_escenarios_TAP_01"])
 
@@ -155,11 +155,11 @@ def test_balance_tapa_sin_nulos_recepcion_255_escenarios_y_cmm():
     comp = {c["escenario"]: c for c in bal["comparativa_escenarios_TAP_01"]}
     assert set(comp) == {0, 1, 2, 3}
     assert comp[0]["ciclo_s"] == 442.072
-    assert comp[0]["centros_condicionados"] == 8
-    assert comp[0]["superficie_m2"] == 512
+    assert comp[0]["centros_condicionados"] == 7
+    assert comp[0]["superficie_m2"] == 448
     assert comp[1]["ciclo_s"] == 310.072
-    assert comp[1]["centros_condicionados"] == 6
-    assert comp[1]["superficie_m2"] == 384
+    assert comp[1]["centros_condicionados"] == 5
+    assert comp[1]["superficie_m2"] == 320
 
     lab = bal["auditoria_compartida_hipotesis"]
     assert lab["cmm_horas_anuales"] == 1264.4

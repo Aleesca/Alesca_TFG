@@ -19,7 +19,7 @@ def test_vista_reproduce_cargas_y_separa_lotes():
     por_id = {fila[1]: fila for fila in operaciones}
     assert len(por_id) == 29
     assert por_id["CUL-R"][5:7] == (210, None)
-    assert por_id["TAP-01"][5] == pytest.approx(442.072)
+    assert por_id["TAP-01"][5] == pytest.approx(310.072)
     assert por_id["TAP-03"][3:7] == pytest.approx((210, 4, 52.5, 20))
     assert por_id["OP-80"][3:7] == pytest.approx((5040, 36, 140, 15))
     assert por_id["CUL-03"][3] == 200
@@ -41,7 +41,7 @@ def test_vista_reproduce_cargas_y_separa_lotes():
     assert sum(g[6] for g in grupos if g[0] == "CUL" and g[2] == "centro_culata") == 150
     for recurso, carga in (
         ("centro_culata", 2684.874),
-        ("centro_tapa", 443.272),
+        ("centro_tapa", 311.272),
         ("horno_revenido_OP80", 140.6),
     ):
         ciclo = sum(op[5] for op in operaciones if op[2] == recurso)

@@ -90,7 +90,11 @@ def filas(culata, tapa, ciguenal, recuento):
                 f"{CUL}#/operaciones/{i}",
             )
         )
-    preliminar = tapa["comparativa_escenarios_TAP_01"][0]
+    preliminar = next(
+        item
+        for item in tapa["comparativa_escenarios_TAP_01"]
+        if item["escenario"] == 1
+    )
     res_tapa = tapa["residencia_fisica_serie_s"]
     finales = tapa["operaciones_finales_hipotesis"]
     for i, op in enumerate(finales):
@@ -111,7 +115,7 @@ def filas(culata, tapa, ciguenal, recuento):
                     None,
                     None,
                     preliminar["estado"],
-                    f"{TAP}#/comparativa_escenarios_TAP_01/0",
+                    f"{TAP}#/comparativa_escenarios_TAP_01/1",
                 )
             )
             prep = tapa["preparacion_centro_s_campana"]
@@ -219,7 +223,11 @@ def filas(culata, tapa, ciguenal, recuento):
 
 def complementos(culata, tapa, ciguenal, recuento):
     """Devuelve notas de apoyos, esperas de lote y límites existentes en los registros."""
-    prelim = tapa["comparativa_escenarios_TAP_01"][0]
+    prelim = next(
+        item
+        for item in tapa["comparativa_escenarios_TAP_01"]
+        if item["escenario"] == 1
+    )
     res_tapa = tapa["residencia_fisica_serie_s"]
     aud = tapa["auditoria_compartida_hipotesis"]
     res_cig = ciguenal["resumen_pieza"]
@@ -236,15 +244,15 @@ def complementos(culata, tapa, ciguenal, recuento):
             "CUL, TAP",
             "Recepción compartida",
             f"{recep['residencia_equivalente_s_pieza']} s/pz ({', '.join(recep['operaciones'])})",
-            f"{recep['unidades_nominales']} nom / {recep['unidades_con_calidad_y_disponibilidad_hipotesis']} cond",
+            f"{recep['unidades_nominales']} nom / {recep['unidades_con_calidad_y_disponibilidad_hipotesis']} val",
             f"{RECUENTO}#/puestos/0",
         ),
         (
             "TAP",
             "TAP-01 escenario activo",
             f"ciclo {prelim['ciclo_s']} s; manual {prelim['manual_s']} s",
-            f"{prelim['estado']} (escenarios 1..3 sin activar)",
-            f"{TAP}#/comparativa_escenarios_TAP_01/0",
+            f"{prelim['estado']} (E1 ATC validado DES)",
+            f"{TAP}#/comparativa_escenarios_TAP_01/1",
         ),
         (
             "TAP",
