@@ -21,16 +21,16 @@ while [ "$#" -gt 0 ]; do
       shift
       ;;
     *)
-      echo "Uso: $0 [dev|completo|preview|build|verify] [--port <1024-65535>]" >&2
+      echo "Uso: $0 [dev|preview|build|verify] [--port <1024-65535>]" >&2
       exit 2
       ;;
   esac
 done
 
 case "$modo" in
-  dev|completo|preview|build|verify) ;;
+  dev|preview|build|verify) ;;
   *)
-    echo "Uso: $0 [dev|completo|preview|build|verify] [--port <1024-65535>]" >&2
+    echo "Uso: $0 [dev|preview|build|verify] [--port <1024-65535>]" >&2
     exit 2
     ;;
 esac
@@ -52,9 +52,6 @@ fi
 case "$modo" in
   dev)
     exec pnpm --dir "$web_dir" exec astro dev --host 127.0.0.1 --open "${port_args[@]}"
-    ;;
-  completo)
-    exec pnpm --dir "$web_dir" exec astro dev --host 127.0.0.1 --open /completo "${port_args[@]}"
     ;;
   preview)
     pnpm --dir "$web_dir" run build

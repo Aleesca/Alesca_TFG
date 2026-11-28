@@ -6,8 +6,8 @@ $sourceWebDir = Join-Path $repoRoot 'web'
 $modo = if ($args.Length -gt 0) { [string]$args[0] } else { 'dev' }
 $port = $null
 
-if ($modo -notin @('dev', 'completo', 'preview', 'build', 'verify')) {
-    Write-Error 'Uso: .\scripts\web.ps1 [dev|completo|preview|build|verify] [--port <1024-65535>]'
+if ($modo -notin @('dev', 'preview', 'build', 'verify')) {
+    Write-Error 'Uso: .\scripts\web.ps1 [dev|preview|build|verify] [--port <1024-65535>]'
     exit 2
 }
 
@@ -23,7 +23,7 @@ while ($i -lt $args.Length) {
         $i += 2
     }
     else {
-        Write-Error 'Uso: .\scripts\web.ps1 [dev|completo|preview|build|verify] [--port <1024-65535>]'
+        Write-Error 'Uso: .\scripts\web.ps1 [dev|preview|build|verify] [--port <1024-65535>]'
         exit 2
     }
 }
@@ -54,9 +54,6 @@ if ($null -ne $port) {
 switch ($modo) {
     'dev' {
         & pnpm --dir $webDir exec astro dev --host 127.0.0.1 --open @portArgs
-    }
-    'completo' {
-        & pnpm --dir $webDir exec astro dev --host 127.0.0.1 --open /completo @portArgs
     }
     'preview' {
         & pnpm --dir $webDir run build

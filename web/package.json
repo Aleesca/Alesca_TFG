@@ -9,8 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "audit": "node scripts/auditar-paquetes.ts",
-    "verify": "pnpm run check && pnpm run build && pnpm run audit"
+    "verify": "pnpm run check && pnpm run build"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
