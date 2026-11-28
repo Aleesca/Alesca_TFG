@@ -229,7 +229,7 @@ def render_esquema_html(result: dict) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Encaje espacial de tres familias · I vs U</title>
+<title>Encaje espacial de tres familias · distribución U</title>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:var(--background,#fff);color:var(--foreground,#1d252e);font:14px/1.45 var(--font-sans,system-ui,sans-serif);padding:24px 18px}}
 main{{max-width:1180px;margin:auto}}h1{{font-size:24px;margin:0 0 6px}}h2{{font-size:19px;margin:28px 0 10px;border-top:1px solid #d4dbe2;padding-top:18px}}
@@ -249,24 +249,24 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 </head>
 <body>
 <main>
-<h1>Programa espacial preliminar de tres familias y contraste a escala I vs U</h1>
-<p class="sub">Culata, tapa de culata y cigüeñal · 300.000 piezas buenas/año por familia · Grafo multipuerto Manhattan con paso directo almacén-playa · 42 bloques canónicos</p>
+<h1>Programa espacial preliminar de tres familias · distribución U</h1>
+<p class="sub">Culata, tapa de culata y cigüeñal · 300.000 piezas buenas/año por familia · Grafo multipuerto Manhattan con paso directo almacén-playa · 42 bloques canónicos. La distribución a tener en cuenta para la planta es la U; la I queda como antecedente comparado.</p>
 <div class="warn"><strong>Base del dibujo:</strong> I y U usan 48 centros de culata. I-50 y U-50 usan 50 (9 + 21 + 20). Los cuatro dibujos conservan TAP-01 E0, un torno en OP-20, almacenes 3N/2N y módulos de estudio basados en reservas y comparadores. Las superficies y recorridos corresponden a esa configuración. El <a href="../../../docs/inventario-equipos-comerciales.md">inventario comercial</a> parte de TAP-01 E1, estudia dos tornos y requiere confirmar las envolventes instaladas para recalcular el encaje y la manutención.</div>
-<div class="warn"><strong>No es la referencia vigente:</strong> estos planos son el antecedente sin compactar (29.250 m² PB). La referencia interior es la U-50 comercial de <a href="encaje-comercial.html">encaje-comercial.html</a> (193,0 × 125,2 m). La I-50 comercial de ese plano queda como antecedente comparado.</div>
+<div class="warn"><strong>Distribución a tener en cuenta:</strong> la U, por el flujo en U y el frente logístico único. La I queda como antecedente comparado. Las cotas de estos dibujos son las del antecedente sin compactar (29.250 m² PB; U 195 × 150 m e I 234 × 125 m). La U comercial que rige la planta está en <a href="encaje-comercial.html">encaje-comercial.html</a> (193,0 × 125,2 m).</div>
 <div class="warn"><strong>Alcance preliminar:</strong> sectorización PCI/RSCIEI (RD 164/2025, incluido sector administrativo independiente &gt; 250 m² para SUP-08), retícula estructural de pilares, patio exterior de tráileres, oferta OEM de CUL-03, nómina industrial oficial pendiente en dimensionado-plantilla.md, ISO 16232:2018 en texto íntegro (catálogo ISO/UNE, vista previa &lt;= 10 % blanco y VDA 19.1 contrastados) y simulación estocástica pendientes. El residuo de empaquetado ({pct_res_I:.2f} % en I / {pct_res_U:.2f} % en U) no equivale a patio ni retícula estructural.</div>
 
 <section class="kpis">
   <div class="kpi"><span>Parque base + reserva OP-95</span><strong>{prog["total_unidades_base"]} + 1 = {prog["superficie_produccion_base_m2"]:,.2f} / {prog["superficie_produccion_con_op95_m2"]:,.2f} m²</strong><span>94 aluminio + 30 cigüeñal base · OP-95 (42,25 m²) condicional</span></div>
   <div class="kpi"><span>Almacenes en fachada de muelles (3N PT / 2N ENT)</span><strong>{prog["superficie_almacenes_m2"]:,.2f} m²</strong><span>107,4×65,4 m + 57,9×51,8 m · paso directo 2,00 m sin troncal interpuesto</span></div>
   <div class="kpi"><span>Programa neto (PB / construido con SUP-08 3P)</span><strong>{prog["superficie_funcional_neta_total_m2"]:,.2f} / {prog["superficie_funcional_construida_total_m2"]:,.2f} m²</strong><span>PB 19.490,18 m² + P2/P3 1.440,00 m² · supera 12.000 m²</span></div>
-  <div class="kpi"><span>Envolvente común I y U (PB / construida total)</span><strong>{I_lay["superficie_bruta_m2"]:,.2f} / {I_lay["superficie_construida_total_m2"]:,.2f} m²</strong><span>I: 234×125 m · U: 195×150 m (paridad bruta)</span></div>
-  <div class="kpi"><span>Recorrido anual cuantificado (ida)</span><strong>I: {res_od["I_km_anuales_ida"]:,.2f} km · U: {res_od["U_km_anuales_ida"]:,.2f} km</strong><span>Δ U vs I: {res_od["diferencia_porcentual_U_vs_I"]:+.2f} % (ida y vuelta 2×: {res_od["I_km_anuales_ida_y_vuelta_2x"]:,.2f} vs {res_od["U_km_anuales_ida_y_vuelta_2x"]:,.2f} km)</span></div>
+  <div class="kpi"><span>Envolvente común I y U (PB / construida total)</span><strong>{I_lay["superficie_bruta_m2"]:,.2f} / {I_lay["superficie_construida_total_m2"]:,.2f} m²</strong><span>U: 195×150 m · I: 234×125 m (paridad bruta)</span></div>
+  <div class="kpi"><span>Recorrido anual cuantificado (ida)</span><strong>U: {res_od["U_km_anuales_ida"]:,.2f} km · I: {res_od["I_km_anuales_ida"]:,.2f} km</strong><span>Δ U vs I: {res_od["diferencia_porcentual_U_vs_I"]:+.2f} % (ida y vuelta 2×: {res_od["U_km_anuales_ida_y_vuelta_2x"]:,.2f} vs {res_od["I_km_anuales_ida_y_vuelta_2x"]:,.2f} km)</span></div>
 </section>
 
 <div class="controls" aria-label="Selector de vista">
-  <button class="btn view-btn" data-view="both" aria-pressed="true">Comparar I y U</button>
-  <button class="btn view-btn" data-view="I" aria-pressed="false">Solo I (234×125 m)</button>
-  <button class="btn view-btn" data-view="U" aria-pressed="false">Solo U (195×150 m)</button>
+  <button class="btn view-btn" data-view="U" aria-pressed="true">U (195×150 m)</button>
+  <button class="btn view-btn" data-view="both" aria-pressed="false">Comparar con la I</button>
+  <button class="btn view-btn" data-view="I" aria-pressed="false">I, antecedente (234×125 m)</button>
 </div>
 <div class="controls" aria-label="Filtros de capa">
   <button class="btn layer-btn" data-layer="all" aria-pressed="true">Todas las capas</button>
@@ -292,9 +292,9 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 
 <p class="sub">Los puntos rojos señalan cruces. Pasa el cursor sobre una zona o un cruce para ver su nombre. <a href="#oficinas-y-servicios">Ver las plantas de oficinas y servicios</a>.</p>
 
-<section class="grid-plans both" id="plans">
-  <article class="card" id="card-I"><h3>Alternativa I · {I_lay["largo_m"]:.1f} × {I_lay["ancho_m"]:.1f} m (PB 29.250,00 m² · total 30.690,00 m², relación {I_lay["relacion_aspecto"]:.3f}:1 · OP-70↔OP-90: {I_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_I}</article>
-  <article class="card" id="card-U"><h3>Alternativa U · {U_lay["largo_m"]:.1f} × {U_lay["ancho_m"]:.1f} m (PB 29.250,00 m² · total 30.690,00 m², relación {U_lay["relacion_aspecto"]:.3f}:1 · OP-70↔OP-90: {U_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_U}</article>
+<section class="grid-plans" id="plans">
+  <article class="card" id="card-U"><h3>U · distribución a tener en cuenta · {U_lay["largo_m"]:.1f} × {U_lay["ancho_m"]:.1f} m (PB 29.250,00 m² · total 30.690,00 m², relación {U_lay["relacion_aspecto"]:.3f}:1 · OP-70↔OP-90: {U_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_U}</article>
+  <article class="card hidden" id="card-I"><h3>I · antecedente comparado · {I_lay["largo_m"]:.1f} × {I_lay["ancho_m"]:.1f} m (PB 29.250,00 m² · total 30.690,00 m², relación {I_lay["relacion_aspecto"]:.3f}:1 · OP-70↔OP-90: {I_lay["resumen_superficies"]["separacion_op70_op90_m"]:.2f} m)</h3>{svg_I}</article>
 </section>
 
 {render_planos_sociales(sup08)}
@@ -318,11 +318,11 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <table><thead><tr><th>ID</th><th>Origen → Destino</th><th>Unidad</th><th>Viajes/año</th><th>Dist. I</th><th>Dist. U</th><th>km/año I</th><th>km/año U</th></tr></thead>
 <tbody>{rows_od}</tbody></table>
 
-<h2>Variante de 50 centros dedicados en CUL-01 (I-50 vs U-50 · 9+21+20 sin mezcla de amarres)</h2>
+<h2>Variante de 50 centros dedicados en CUL-01 (U-50 a tener en cuenta · I-50 antecedente comparado · 9+21+20 sin mezcla de amarres)</h2>
 <p class="sub">Los 50 módulos de estudio encajan dentro de la envolvente bruta de 29.250,00 m² PB / 30.690,00 m² construidos (19.738,18 m² netos funcionales en PB incluyendo 4 esperas ESP-CUL-* de 6×4 m y BASE-MAN-CUL de 24 m²; residuo {pct_res_I50:.2f} % en I-50 / {pct_res_U50:.2f} % en U-50). Tiempos de traslado mostrados a v = 1,5 m/s en retorno acoplado de cuna vacía como hipótesis paramétrica de estudio (sin NTP 1131 ni oferta OEM; acopio local 8×8 m separado de la atención CNC).</p>
 <section class="grid-plans both">
-  <article class="card"><h3>I-50 · 234,0 × 125,0 m (9+21+20 dedicados · OP-70↔OP-90: 24,36 m · sep. Al/Fe: 5,0 m)</h3>{svg_I50}</article>
-  <article class="card"><h3>U-50 · 195,0 × 150,0 m (9+21+20 dedicados · OP-70↔OP-90: 6,30 m · sep. Al/Fe: 5,0 m)</h3>{svg_U50}</article>
+  <article class="card"><h3>U-50 · distribución a tener en cuenta · 195,0 × 150,0 m (9+21+20 dedicados · OP-70↔OP-90: 6,30 m · sep. Al/Fe: 5,0 m)</h3>{svg_U50}</article>
+  <article class="card"><h3>I-50 · antecedente comparado · 234,0 × 125,0 m (9+21+20 dedicados · OP-70↔OP-90: 24,36 m · sep. Al/Fe: 5,0 m)</h3>{svg_I50}</article>
 </section>
 <table><thead><tr><th>Variante</th><th>Enlace</th><th>Dist. eje (acc/ida/ret)</th><th>Dist. borde-a-borde (acc/ida/ret)</th><th>Misión acoplada v=1,5 m/s (toma/ent/vuelta)</th></tr></thead>
 <tbody>{rows_sol50}</tbody></table>

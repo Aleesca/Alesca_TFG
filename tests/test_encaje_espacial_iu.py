@@ -418,7 +418,9 @@ def test_registro_normativo_salidas_y_html_presentes():
     assert saved["programa_espacial"]["total_unidades_base"] == 124
     assert saved["programa_espacial"]["superficie_funcional_neta_total_m2"] == 19490.18
     html = DEFAULT_OUT_HTML.read_text(encoding="utf-8")
-    assert "Alternativa I" in html and "Alternativa U" in html
+    assert "U · distribución a tener en cuenta" in html
+    assert "I · antecedente comparado" in html
+    assert html.find('id="card-U"') < html.find('id="card-I"')
     assert "IF-MONTAJE" not in html
     assert html.count("<title>Muelles de recepción · ") == 4
     assert "SUP-08" in html and "2.400 m² construidos" in html
