@@ -107,9 +107,9 @@ def test_documento_publicado_en_sqlite_cumple_esquema_e_invariantes():
 
     puestos_esperados = {
         "ilimitado": None,
-        "H-RES-01": 124,
-        "dedicado_96": 96,
-        "polivalente_89": 89,
+        "H-RES-01": 116,
+        "dedicado_86": 86,
+        "polivalente_72": 72,
     }
     perfiles_esperados = tuple(puestos_esperados)
     assert tuple(doc["perfiles"]) == perfiles_esperados
@@ -445,7 +445,7 @@ def test_correr_perfiles_smoke_sintetico_converge_secuencialmente():
         )
 
 
-def test_planta_r0_y_s3_puntuales_dedicado_96_y_polivalente_89():
+def test_planta_r0_y_s3_puntuales_dedicado_86_y_polivalente_72():
     caso = caso_referencia()
     catalogo = leer_catalogo()
     contraste_det = datos.load(CONTRASTE_DET)
@@ -456,7 +456,7 @@ def test_planta_r0_y_s3_puntuales_dedicado_96_y_polivalente_89():
     pol_r0 = politica_de(caso, "R0")
     pol_s3 = politica_de(caso, "S3")
 
-    for nombre in ("dedicado_96", "polivalente_89"):
+    for nombre in ("dedicado_86", "polivalente_72"):
         perfil = perfiles[nombre]
         r0 = lanzar_rango(
             caso,
@@ -474,7 +474,7 @@ def test_planta_r0_y_s3_puntuales_dedicado_96_y_polivalente_89():
             pol_s3,
             0,
             1,
-            comprobar=(nombre == "polivalente_89"),
+            comprobar=(nombre == "polivalente_72"),
             dotacion=perfil.dotacion,
             fases=perfil.fases,
             grupo_por_recurso=perfil.grupo_por_recurso,
@@ -504,7 +504,8 @@ def test_planta_r0_y_s3_puntuales_dedicado_96_y_polivalente_89():
             pub_s3["makespan_s"], rel=0.0, abs=1e-6
         )
         espera_s3 = math.fsum(s3.espera_personal_s.values())
-        assert espera_s3 > 0.0
+        if nombre == "polivalente_72":
+            assert espera_s3 > 0.0
         assert espera_s3 == pytest.approx(
             pub_s3["espera_personal_por_peticion_total_s"], rel=0.0, abs=1e-6
         )

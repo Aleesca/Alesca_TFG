@@ -52,9 +52,9 @@ implantada la planta.
 Como criterio de este encargo, se vuelve únicamente a una entrada que impida
 calcular personal. La matriz origen–destino Manhattan interna (`52` pares en
 `data/distribucion-planta/resultados/encaje-comercial.json`) y la simulación
-determinista de manutención entre estaciones (`MotorManutencion`, `14` pares
-totales en `I-50` comercial) ya están disponibles y evaluadas en el
-[contraste simétrico de manutención](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales);
+determinista de manutención entre estaciones (`MotorManutencion`, `13` pares
+totales en `I-45-COM` y `U-45-COM`) ya están disponibles y evaluadas en el
+[contraste simétrico de manutención](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales);
 quedan pendientes los servicios logísticos exteriores (muelles, almacenes y
 residuos), los relevos de turno y su integración en la campaña estocástica. Esa
 pendencia no impide publicar las cargas manuales de las operaciones. Una futura
@@ -93,7 +93,7 @@ adoptar su software ni afirmar que proporciona los tiempos de este caso.
 | Desplazamientos, habilitaciones y reglas de reparto | Acreditar pools compartidos | No resueltos |
 | Calendarios, descansos y relevos | Convertir carga en cobertura real por turno | Apertura conocida; organización pendiente |
 | Fallos y reparación activa por especialidad | Dimensionar mantenedores y sus esperas | Sin parámetros de planta trazables |
-| Viajes, unidades de carga y recorridos | Dimensionar medios y conductores | Matriz O–D Manhattan interna (`52` pares en `data/distribucion-planta/resultados/encaje-comercial.json`) y simulación determinista entre estaciones (`MotorManutencion`, `14` pares totales en `I-50` comercial, [contraste simétrico](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales)); pendientes servicios logísticos exteriores (muelles, almacenes, residuos), relevos de turno e integración estocástica |
+| Viajes, unidades de carga y recorridos | Dimensionar medios y conductores | Matriz O–D Manhattan interna (`52` pares en `data/distribucion-planta/resultados/encaje-comercial.json`) y simulación determinista entre estaciones (`MotorManutencion`, `13` pares totales en `I-45-COM` / `U-45-COM`, [contraste simétrico](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)); pendientes servicios logísticos exteriores (muelles, almacenes, residuos), relevos de turno e integración estocástica |
 
 No hace falta un cronometraje físico para formular una hipótesis de diseño del
 caso académico, pero debe existir una hipótesis explícita y justificable por
@@ -142,23 +142,24 @@ Las entradas canónicas consultadas por puntero son:
 
 | Bloque | Manual conocido, s/entrada | Carga, h/año | Equivalentes con f = 1 → techo | Equivalentes con f = 0,85 → techo |
 | --- | ---: | ---: | ---: | ---: |
-| Tapa, E0 (entrada reproducible en `balance-tapa` y `dedicado_96`) | 760,994602 | 64.147,829 | 11,3737 → 12 | 13,3809 → 14 |
-| Tapa, E1 (adoptado en inventario y referencia comercial `I-50`) | 580,994602 | 48.974,779 | 8,6835 → 9 | 10,2158 → 11 |
+| Tapa, E1 (activo validado ATC en `balance-tapa`, `dedicado_86` y `U-45-COM`) | 580,994602 | 48.974,779 | 8,6835 → 9 | 10,2158 → 11 |
+| Tapa, E0 (antecedente preliminar sin ATC) | 760,994602 | 64.147,829 | 11,3737 → 12 | 13,3809 → 14 |
 | Cigüeñal, ruta vigente de estudio | 434,000000 | 36.583,909 | 6,4865 → 7 | 7,6312 → 8, solo sensibilidad |
 | Culata, reserva de ciclo de estudio | 2.170,000000 | 182.919,547 | 32,4325 → 33 | 38,1559 → 39, solo sensibilidad |
 
 Los valores enteros son **cotas parciales por carga**, no dotaciones adoptadas
 por turno. No se suman para publicar una plantilla de planta.
 
-**Tapa.** `E0` suma `90 + 324 + 191,9946015524 + 20 + 135 s/entrada`
-de recepción, centro, desbarbado, lavado y control y es la entrada reproducible
-conservada en `balance-tapa.json` (y `dimensionado-plantilla.json`) y en el
-contraste estocástico `dedicado_96`. Se usa la precisión del desglose de
-desbarbado, no su resumen redondeado a 191,995. **`E1` sustituye solo los `324 s`
-del centro por `144 s` manuales (`6` centros) y está adoptado en el inventario y
-la referencia comercial `I-50`**, donde el punto de partida de puestos directos
-(`50 CUL-01`, `6 TAP-01 E1`, `2 OP-20`) pasa de `96` a **`94`**
-([contraste simétrico en `I-50` y `U-50`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales)). Los
+**Tapa.** `E1` suma `90 + 144 + 191,9946015524 + 20 + 135 s/entrada`
+de recepción, centro, desbarbado, lavado y control y es la entrada activa
+en `balance-tapa.json` (`dimensionado-plantilla.json`) y en el contraste
+estocástico `dedicado_86` (**`U-45-COM`**, `5` centros `TAP-01 E1`). Se usa la
+precisión del desglose de desbarbado, no su resumen redondeado a 191,995. **`E0`
+(`324 s` manuales) permanece como antecedente cuantificado**; al retirar
+`0,85` de disponibilidad de máquina (VDI 3423 / DES) y aprobar **`U-45-COM`**
+(`45 CUL-01`, `5 TAP-01 E1`, `1 OP-20`), el punto de partida de puestos directos
+en grupos dedicados queda en **`86` puestos (`dedicado_86`) y `72` en
+polivalencia intrafamilia** ([contraste simétrico en `I-45` y `U-45`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)). Los
 20 s de lavado ya son por pieza; no se dividen otra vez por la cesta de cuatro.
 La preparación de campaña registra `600/1.200/300/600/600 s` por 1.000 piezas,
 pero no distingue su parte humana: queda fuera de esta carga conocida.
@@ -286,7 +287,7 @@ Para manutención hacen falta demandas origen–destino, piezas por viaje,
 carga/descarga, trayectos cargados y vacíos, velocidades, disponibilidad y
 conductor. La cota de carga de un medio será `viajes × tiempo de servicio /
 tiempo disponible`, seguida de comprobación de colas y bloqueo. El
-[contraste de manutención en I-50](criterio-modelado-evaluacion.md#capacidad-de-manutención-y-esperas-en-i-50)
+[contraste de manutención comercial](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)
 aplica este cálculo a misiones por carga y ensaya pares medio–conductor
 con capacidad de espera finita desde recepción hasta control final.
 La dotación de estudio usa cobertura continua durante la ventana. La
@@ -389,15 +390,14 @@ Una configuración incompleta se rechaza. Por defecto cada recurso usa un grupo
 dedicado. El contraste admite agrupar recursos con una asignación explícita de
 habilitaciones para evaluar la polivalencia idealizada.
 
-La cobertura continua de los **124 puestos de referencia** reproduce la
+La cobertura continua bajo **`H-RES-01`** reserva los **`116` puestos instalados** en `U-45-COM` (concurrencia determinista máxima de **`112` puestos simultáneos en `R0`** —`41` activos simultáneos en `centro_culata` frente a `45` instalados como reserva VDI 3423— registrada en `data/fabricacion/resultados/cobertura-plantilla.json`) y reproduce la
 ventana de **540 entradas por familia**, con **540 terminadas de cada una**,
-sin WIP al acabar, **38.643,837624 s de vaciado** y **cero espera de atención**.
+sin WIP al acabar, **44.059,850034 s de vaciado** (reloj nominal `66,908104 s/entrada`) y **cero espera de atención**.
 Las preparaciones y los ciclos concilian con el determinista original; las
-trazas conservan tiempos y unidades, salvo redondeo flotante. El pico de
-intervalos reservados coincide con el parque de cada recurso: siete personas
-en recepción común, 71 en los recursos propios de culata, 16 en los de tapa y
-30 en los de cigüeñal. No se suman a estas reservas las cargas manuales
-calculadas en los apartados anteriores.
+trazas conservan tiempos y unidades, salvo redondeo flotante. En `R0` sin
+averías el pico concurrente suma `7` personas en recepción común, `63` activos
+en culata (`67` instalados con `45 CUL-01`), `13` en tapa y `29` en cigüeñal. No
+se suman a estas reservas las cargas manuales calculadas en los apartados anteriores.
 
 Ese pico es el mínimo para reproducir **esos intervalos reservados sin
 demora**, con pools dedicados y H-RES-01. No es el mínimo que conserva el caudal,
@@ -409,43 +409,46 @@ ejecutable y una referencia conservadora para posteriores alternativas.
 La cobertura se expresa en tiempo abierto neto, con presencia continua. No se
 aplican otra vez disponibilidad, calidad ni `f = 0,85`. Para trasladarla a
 turnos reales habría que garantizar relevos y pausas sin romper esa cobertura.
-La jornada individual y el cuadrante siguen sin adoptarse; **124 no es nómina**.
+La jornada individual y el cuadrante siguen sin adoptarse; **`116` (`112`
+concurrentes `R0`) no es nómina**. La huella del bloque social `SUP-08`
+(`96` directos de diseño base + `12` indirectos) mantiene `+10` puestos de holgura
+frente al perfil `dedicado_86` sin redibujo arquitectónico, y el aparcamiento
+cribado (`278–334` plazas) cubre `H-RES-01` (`318` plazas con `116 + 12`).
 
 ### Contraste con las fases del catálogo
 
 El [contraste determinista](../scripts/contrastar_fases_atencion.py) publica
-`data/fabricacion/resultados/contraste-fases-atencion.json`. Usa TAP-01 E0,
-540 entradas por familia, el parque vigente y el intervalo de 56,871888 s.
+`data/fabricacion/resultados/contraste-fases-atencion.json`. Usa **`TAP-01 E1`**,
+540 entradas por familia, el parque vigente **`U-45-COM` (`116` puestos)** y el
+intervalo nominal de **`66,908104 s`**.
 El adaptador aplica el residuo de redondeo de TAP-01 al último tramo
 automático en el reloj del motor. El catálogo conserva su precisión original.
 
 | Escenario | Puestos | Reserva total, h-persona | Espera total por petición, s |
 | --- | ---: | ---: | ---: |
-| H-RES-01 | 124 | 966,300 | 0 |
-| Fases con grupos dedicados | 96 | 554,499 | 0 |
-| Fases, una persona menos en el centro de culata | 95 | 554,499 | 73,017 |
-| Fases con polivalencia dentro de cada familia | 89 | 554,499 | 0 |
+| H-RES-01 | 116 | 946,500 | 0 |
+| Fases con grupos dedicados (`dedicado_86`) | 86 | 527,499 | 0 |
+| Fases, una persona menos en el centro de culata | 85 | 527,499 | 556,198 |
+| Fases con polivalencia dentro de cada familia (`polivalente_72`) | 72 | 527,499 | 0 |
 
 Los cuatro casos completan las 540 piezas de cada familia y vacían a los
-38.643,838 s. Al entrar la última pieza han terminado 464 culatas, 519 tapas
-y 392 cigüeñales. Con 95 puestos se demoran 26 peticiones de personal. Los
-96 puestos se obtienen calculando el pico por recurso y
-repitiendo la simulación con esa asignación. Los cuatro grupos que bajan son
-el centro de culata (48 a 26), la lavadora de culata (5 a 3), el turn-mill
-de amarre continuo (4 a 2) y el horno de revenido (3 a 1). La sensibilidad de
-89 conserva un grupo de recepción común de siete, con otros 47, 16 y 19
-para culata, tapa y cigüeñal. La reducción adicional se concentra en el
-cigüeñal, cuyo grupo baja de 26 personas dedicadas a 19 que pueden atender
-los distintos puestos de acero. Culata y tapa conservan sus totales. La
-sensibilidad supone habilitación completa dentro de familia y desplazamiento
-nulo. Las cifras corresponden a esta ventana y sus hipótesis.
+`44.059,850 s`. Al entrar la última pieza han terminado `477` culatas, `523` tapas
+y `413` cigüeñales. Con `85` puestos se demoran `125` peticiones de personal. Los
+`86` puestos se obtienen calculando el pico por recurso y
+repitiendo la simulación con esa asignación. Los cinco grupos que bajan respecto
+al parque son el centro de culata (`45` a `21`), la lavadora de culata (`4` a `2`),
+el centro de tapa (`5` a `4`), el turn-mill de amarre continuo (`4` a `2`) y el
+horno de revenido (`3` a `2`). La sensibilidad de
+`72` conserva un grupo de recepción común de `7`, con otros `37`, `12` y `16`
+para culata, tapa y cigüeñal. La reducción adicional libera contención combinada
+dentro de cada familia bajo desplazamiento nulo e igual habilitación. Las cifras
+corresponden a esta ventana y sus hipótesis.
 
 La cota por carga al takt es el techo del trabajo por entrada dividido por el
-intervalo efectivo de la ventana (56,871888 s, con disponibilidad 0,85). La
-cota anual usa 5.640 h de apertura sin aplicar esa disponibilidad. Para
-`OP-10`, `OP-120` y `OP-140` la cota al takt resulta 2, 2 y 2 personas para
-el ciclo, 3, 2 y 2 con preparación, y los picos dedicados observados son
-3, 3 y 2. Cada fase solicita una persona. Los picos superiores a la cota
+intervalo nominal de la ventana (**`66,908104 s`**, sin descuento `0,85` de máquina). La
+cota anual usa 5.640 h de apertura sin aplicar disponibilidad de máquina. Para
+`OP-10`, `OP-120` y `OP-140` la cota al takt resulta `5`, `2` y `1` personas sobre el ciclo y los picos dedicados observados en DES son
+`3`, `3` y `2`. Cada fase solicita una persona. Los picos superiores a la cota
 surgen de peticiones coincidentes de piezas distintas.
 
 La espera de personal se publica por petición y por pieza. En una cesta,
@@ -498,15 +501,16 @@ es `ilimitado` / `H-RES-01` en cigüeñal (`CIG`): media `10.365,720 s` y
 semiamplitud `485,170 s` (`4,68 %` de la media, frente al `5 %` objetivo).
 
 Los resultados clave de los cuatro perfiles sobre la ventana de `540` entradas
-por familia (`TAP-01 E0`, semilla `20261116`) —con *makespan*, espera media
+por familia (`TAP-01 E1`, `U-45-COM` de `116` puestos al takt nominal
+`66,908 s/entrada`, semilla `20261116`) —con *makespan*, espera media
 por petición (demoras) y espera `CUL / TAP / CIG` en `s/pza`— se resumen abajo:
 
-| Perfil (`puestos`) | `R0` (`1` rép.) | `S1` (`cv = 0,10`, `13` rép.) | `S2` (`cv = 0,30`, `13` rép.) | `S3` (fallo `CUL`, `1` rép.) |
+| Perfil (`puestos`) | `R0` (`1` rép.) | `S1` (`cv = 0,10`, `12` rép.) | `S2` (`cv = 0,30`, `12` rép.) | `S3` (fallo `CUL`, `1` rép.) |
 | --- | --- | --- | --- | --- |
-| `ilimitado` (`—`) | `38.643,838 s`; espera `0` (`0 / 0 / 0`); res. `—` | `39.076,192 s`; espera `0` (`0 / 0 / 0`) | `40.187,290 s`; espera `0` (`0 / 0 / 0`); cuello IC95 estancia `CIG`: `10.365,720 ± 485,170 s` (`4,68 %`) | `38.643,838 s`; espera `0` (`0 / 0 / 0`) |
-| `H-RES-01` (`124`) | `38.643,838 s` (`== ilimitado`); espera `0`; res. `966,300 h-p` | `39.076,192 s` (`== ilimitado`); espera `0` | `40.187,290 s` (`== ilimitado`); espera `0`; mismo cuello IC95 `CIG` (`4,68 %`) | `38.643,838 s` (`== ilimitado`); espera `0` |
-| `dedicado_96` (`96`) | `38.643,838 s`; espera `0`; res. `554,499 h-p` | `39.232,227 s`; espera `2.525,227 s` (`337,2` dem.; `4,080 / 0 / 10,107 s/pza`) | `41.319,590 s` (`+1.132,300 s`); espera `4.071,976 s` (`423,5` dem.; `5,646 / 0 / 45,720 s/pza`) | `38.643,838 s`; espera `155,982 s` (`25` dem.; `0,289 / 0 / 0 s/pza`) |
-| `polivalente_89` (`89`) | `38.643,838 s`; espera `0`; res. `554,499 h-p` | `39.036,819 s`; espera `366,980 s` (`101,3` dem.; `0,679 / 0 / < 0,001 s/pza`) | `40.411,224 s` (`+223,934 s`); espera `384,117 s` (`100,8` dem.; `0,711 / 0 / < 0,001 s/pza`) | `38.643,838 s`; espera `6,352 s` (`4` dem.; `0,012 / 0 / 0 s/pza`) |
+| `ilimitado` (`—`) | `44.059,850 s`; espera `0` (`0 / 0 / 0`); res. `—` | `44.135,565 s`; espera `0` (`0 / 0 / 0`) | `44.834,286 s`; espera `0` (`0 / 0 / 0`); `CIG` IC95 `9.332,613 ± 388,399 s` (`4,16 %`) | `44.059,850 s`; espera `0` (`0 / 0 / 0`) |
+| `H-RES-01` (`116`) | `44.059,850 s` (`== ilimitado`); espera `0` | `44.135,565 s` (`== ilimitado`); espera `0` | `44.834,286 s` (`== ilimitado`); espera `0`; mismo IC95 `CIG` (`4,16 %`) | `44.059,850 s` (`== ilimitado`); espera `0` |
+| `dedicado_86` (`86`) | `44.059,850 s`; espera `0` | `44.379,735 s` (`+244,170 s`); espera `9.877,331 s` (`893,3` dem.; `17,869 / 0,282 / 0,140 s/pza`) | `45.126,239 s` (`+291,954 s`, IC95 `[-548,543, +1.132,450]`); espera `16.381,940 s` (`1.314,4` dem.; `28,863 / 1,084 / 1,910 s/pza`) | `44.059,850 s`; espera `0` (`0` dem.) |
+| `polivalente_72` (`72`) | `44.059,850 s`; espera `0` | `44.025,675 s` (`-109,890 s`); espera `7.241,317 s` (`1.192,5` dem.; `13,401 / 0,011 / 0,000 s/pza`) | `45.076,159 s` (`+241,874 s`, IC95 `[-573,450, +1.057,197]`); espera `10.423,616 s` (`1.500,3` dem.; `19,288 / 0,014 / 0,001 s/pza`); cuello IC95 `CIG` (`4,24 %`) | `44.059,850 s`; espera `31,282 s` (`20` dem.; `0,058 / 0 / 0 s/pza`) |
 
 En `ilimitado`, el campo JSON de reserva humana guarda `0,0` por homogeneidad
 numérica porque no se activa el modelo de fases; en la tabla se indica «—»
@@ -514,52 +518,42 @@ para no confundirlo con trabajo humano nulo. El desglose completo por perfil,
 escenario, familia y réplica se consulta en
 `data/fabricacion/resultados/contraste-personal-estocastico.json#/perfiles`
 mediante `scripts/buscar_contexto.py --leer` (concretando `--pointer` por
-perfil o escenario, p. ej. `/perfiles/dedicado_96/escenarios/S2`).
+perfil o escenario, p. ej. `/perfiles/dedicado_86/escenarios/S2`).
 
 Hallazgos verificados y alcance estadístico del contraste:
 
 - **Equivalencia de `R0` y `H-RES-01`:** en `R0`, los cuatro perfiles repiten
-  exactamente el determinista (`38.643,838 s` y cero espera de personal).
-  `H-RES-01` (`124` puestos) coincide con `ilimitado` en los cuatro escenarios
+  exactamente el determinista (`44.059,850 s` y cero espera de personal).
+  `H-RES-01` (`116` puestos) coincide con `ilimitado` en los cuatro escenarios
   (`R0`, `S1`, `S2` y `S3`) con cero espera de personal en todas las réplicas.
-- **Contención bajo variabilidad (`S1` y `S2`):** `dedicado_96` acumula
-  `2.525,227 s` de espera media por petición en `S1` (`337,2` demoras) y
-  `4.071,976 s` en `S2` (`423,5` demoras), concentradas en los cuatro puestos
-  cuya dotación bajó del parque (`centro_culata`, `lavadora_culata`,
-  `horno_revenido_OP80` y `turn_mill_OP30_40_50`). En `S2`, ese cuello de
-  personal eleva el makespan de `dedicado_96` en `+1.132,300 s` frente a
-  `ilimitado` (IC95 `[+493,034, +1.771,566]`, efecto resuelto por encima de
-  cero) y añade `45,720 s/pza` de espera de personal en cigüeñal (las demoras
-  en cesta de 36 piezas del horno repercuten sobre toda la cesta). Con
-  `polivalente_89` (desplazamiento nulo e igual habilitación dentro de cada
-  familia), la espera media baja a `366,980 s` en `S1` y `384,117 s` en `S2`,
-  casi toda en culata (`0,679` y `0,711 s/pza`), sin espera en tapa y con
-  espera residual despreciable en cigüeñal (`0,0002` y `0,0004 s/pza`; `0,114`
-  y `0,203 s` por petición, con IC95 que incluye el cero); su diferencia de
-  makespan en `S2` frente a `ilimitado` (`+223,934 s`, IC95
-  `[-828,170, +1.276,038]`) incluye el cero.
+- **Contención bajo variabilidad (`S1` y `S2`):** `dedicado_86` acumula
+  `9.877,331 s` de espera media por petición en `S1` (`893,3` demoras) y
+  `16.381,940 s` en `S2` (`1.314,4` demoras), concentradas en culata
+  (`17,869` y `28,863 s/pza` con `21` operarios para `45` CNC) y más moderadas
+  en tapa (`0,282` / `1,084 s/pza`) y cigüeñal (`0,140` / `1,910 s/pza`). En
+  `S2`, sus intervalos IC95 de *makespan* frente a `ilimitado` incluyen el cero
+  (`+291,954 s`, IC95 `[-548,543, +1.132,450]`) tras absorber las colas dentro de
+  las bandas operativas. Con `polivalente_72` (desplazamiento nulo e igual
+  habilitación dentro de cada familia), la espera media baja a `7.241,317 s` en
+  `S1` y `10.423,616 s` en `S2`, prácticamente anulada en tapa (`0,011` y
+  `0,014 s/pza`) y cigüeñal (`0,000` y `0,001 s/pza`), concentrándose en los `37`
+  operarios de culata (`13,401` y `19,288 s/pza`), y su *makespan* también cruza
+  el cero respecto a `ilimitado` (`+241,874 s`, IC95 `[-573,450, +1.057,197]`).
 - **Alcance del emparejamiento por semilla:** las réplicas comparten semilla
   por índice sobre el flujo global `rng_ciclos` del motor, sin sincronización
   por operación o familia. En `H-RES-01` el orden de eventos coincide con
-  `ilimitado`, pero en `dedicado_96` y `polivalente_89` la primera demora de
-  personal desincroniza las extracciones posteriores incluso en familias sin
-  contención. Así, `TAP` tiene `0,0 s` de espera de personal en todas las
-  réplicas de los cuatro perfiles y, sin embargo, presenta `Δ = +5,254 s/pza`
-  (`[+0,699, +9,808]`) en `polivalente_89/S1` por puro desfase de `rng_ciclos`.
-  De forma análoga, en `S2` los intervalos de `delta_estancia_vs_ilimitado_s_pieza`
-  de `dedicado_96` y `polivalente_89` incluyen el cero en las tres familias. Por
-  ello, las diferencias emparejadas deben leerse junto con `espera_personal_*`
-  y no como diferencias con reducción óptima de varianza.
+  `ilimitado`, pero en `dedicado_86` y `polivalente_72` la primera demora de
+  personal desincroniza las extracciones posteriores incluso en familias con
+  espera despreciable. Por ello, las diferencias emparejadas deben leerse junto
+  con `espera_personal_*` y no como diferencias con reducción óptima de varianza.
 - **Respuesta al fallo explícito `S3`:** los cuatro perfiles terminan las 540
-  piezas por familia en `38.643,838 s`, con `2.684,874 s` de reparación
-  (`4,972 s/pza` de avería en culata), absorción idéntica (`26.513,787 s` en
-  culata, `6.594,682 s` en tapa y `10.744,762 s` en cigüeñal), retorno de ritmo
-  en culata a los `8.008,966 s` y déficit final nulo. El desfase posterior al
-  fallo genera contención puntual de personal en culata (`155,982 s` y `25`
-  peticiones demoradas en `dedicado_96`; `6,352 s` y `4` demoras en
-  `polivalente_89`), con un aumento de estancia media en culata de `+0,656 s/pza`
-  y `+0,413 s/pza` (redondeo de cada campo) frente a `ilimitado` (`4.293,219`
-  y `4.292,977 s` frente a `4.292,563 s`).
+  piezas por familia en `44.059,850 s`, con `2.684,874 s` de reparación en
+  `centro_culata`, absorción idéntica de `CUL` en `ilimitado`, `H-RES-01` y
+  `dedicado_86` (`9.500,809 s`, retorno de ritmo a `7.200,279 s`, déficit `0`),
+  donde **`dedicado_86` absorbe la parada sin ninguna espera de personal
+  (`0,0 s`)** y `polivalente_72` acumula `31,282 s` (`20` demoras,
+  `+0,092 s/pza` en estancia media de culata y absorción desplazada a
+  `13.382,944 s`).
 
 Este contraste compara perfiles bajo hipótesis de sensibilidad (`cv = 0,10`,
 `0,30` y fallo explícito `S3`); **no elige una plantilla industrial ni cierra
@@ -600,19 +594,20 @@ ello en unidad de transferencia entre máquinas. **No se suman producción,
 mantenimiento y transporte de estos ensayos para anunciar un total de planta.**
 
 Quedan resueltos el mecanismo de personas limitadas en modo determinista y
-estocástico, la cobertura conservadora de las operaciones modeladas, el
-contraste estocástico de perfiles candidatos (`124`, `96` y `89` frente a
+estocástico, la cobertura conservadora de las operaciones modeladas (`116` puestos `H-RES-01` / `112` pico concurrente `R0`), el
+contraste estocástico de perfiles candidatos (`116`, `86` y `72` frente a
 personal ilimitado) y los ensayos de contención de servicios. El cierre de una
 plantilla industrial eficiente necesita el método humano por tarea (incluidos
 los `1.500 s` de controles de culata), las auditorías de laboratorio
 adicionales, la fiabilidad, los desplazamientos físicos, la logística y los
 relevos. La investigación no proporciona sus valores para estas piezas;
 cerrarlos requeriría definir nuevos métodos y parámetros de proceso. La
-configuración industrial conjunta permanece incompleta. El cierre de la cobertura
-por turno sobre `I-50` comercial, la validación de `SUP-08` y la demanda operativa
-de aparcamiento se gestionan en el
-[plan específico de cierre](../plans/intenciones-plantilla-sup08-aparcamiento.md),
-sin elegir antes emplazamiento para ocultar las limitaciones pendientes.
+configuración industrial conjunta permanece incompleta. La envolvente del
+edificio social [`SUP-08` (base conservadora `96 + 12` = `108` puestos de taller por turno)](distribucion-planta.md#programa-e-implantación-de-tres-plantas-en-sup-08-240000-m²-construidos)
+conserva `+10` puestos de holgura bajo el perfil `dedicado_86`, y el aparcamiento
+cribado (`278–334` plazas) absorbe tanto la base `86 + 12` como la cota
+`H-RES-01` (`116 + 12` → `318` plazas); cualquier ajuste ulterior de nómina oficial
+se trata en [`plans/intenciones-plantilla-sup08-aparcamiento.md`](../plans/intenciones-plantilla-sup08-aparcamiento.md).
 
 ## Reproducción
 

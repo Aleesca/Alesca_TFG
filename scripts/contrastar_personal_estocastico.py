@@ -64,17 +64,17 @@ def construir_perfiles(caso, catalogo, contraste_det) -> tuple[PerfilPersonal, .
     escenarios_det = contraste_det["escenarios"]
 
     dotacion_h_res = dict(parque)
-    if sum(dotacion_h_res.values()) != 124:
-        raise ValueError("H-RES-01 debe sumar 124 puestos")
+    if sum(dotacion_h_res.values()) != 116:
+        raise ValueError("H-RES-01 debe sumar 116 puestos")
 
     dotacion_dedicado = dict(escenarios_det["fases_grupos_dedicados"]["dotacion"])
-    if sum(dotacion_dedicado.values()) != 96:
-        raise ValueError("dedicado_96 debe sumar 96 puestos")
+    if sum(dotacion_dedicado.values()) != 86:
+        raise ValueError("dedicado_86 debe sumar 86 puestos")
 
     polivalente_det = escenarios_det["sensibilidad_polivalencia_por_familia"]
     dotacion_polivalente = dict(polivalente_det["dotacion"])
-    if sum(dotacion_polivalente.values()) != 89:
-        raise ValueError("polivalente_89 debe sumar 89 puestos")
+    if sum(dotacion_polivalente.values()) != 72:
+        raise ValueError("polivalente_72 debe sumar 72 puestos")
     grupo_polivalente = dict(polivalente_det["grupo_por_recurso"])
 
     return (
@@ -88,23 +88,23 @@ def construir_perfiles(caso, catalogo, contraste_det) -> tuple[PerfilPersonal, .
         ),
         PerfilPersonal(
             nombre="H-RES-01",
-            puestos=124,
+            puestos=116,
             dotacion=dotacion_h_res,
             fases=fases_reserva(rutas),
             grupo_por_recurso=None,
             regla_fases="H-RES-01: reserva de ciclo completo y preparacion",
         ),
         PerfilPersonal(
-            nombre="dedicado_96",
-            puestos=96,
+            nombre="dedicado_86",
+            puestos=86,
             dotacion=dotacion_dedicado,
             fases=fases_catalogo,
             grupo_por_recurso=None,
             regla_fases="catalogo_fases_grupos_dedicados",
         ),
         PerfilPersonal(
-            nombre="polivalente_89",
-            puestos=89,
+            nombre="polivalente_72",
+            puestos=72,
             dotacion=dotacion_polivalente,
             fases=fases_catalogo,
             grupo_por_recurso=grupo_polivalente,
@@ -728,7 +728,7 @@ def calcular() -> dict:
                 "Las réplicas comparten semilla por índice sobre el flujo global "
                 "rng_ciclos del motor (sin sincronización por operación o familia). "
                 "En H-RES-01 el orden de eventos coincide exactamente con ilimitado; "
-                "en dedicado_96 y polivalente_89 la primera demora de personal "
+                "en dedicado_86 y polivalente_72 la primera demora de personal "
                 "desincroniza las extracciones posteriores incluso en familias sin "
                 "contención de personal, por lo que delta_*_vs_ilimitado debe leerse "
                 "junto con espera_personal_* y reservar la afirmación de efecto a los "

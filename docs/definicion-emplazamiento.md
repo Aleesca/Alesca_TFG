@@ -77,13 +77,13 @@ justificados. V300000 conserva los encajes conceptuales históricos. La etapa
 paramétrica previa sin compactar (`3N/2N` a `4,2 m`) definió las cajas de
 29.250 m² de huella y 30.690 m² construidos en la
 [distribución preliminar de tres familias](distribucion-planta.md#envolvente-provisional-de-la-nave-y-comprobación-de-suficiencia).
-Tras la compactación comercial (`5N/5N` a `3,60 m`), el cribado vigente toma como
-[configuración interior de referencia `U-50` comercial](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial)
-(`193,0 × 125,2 m`, `24.163,60 m²` PB / `25.603,60 m²` construidos), con una
+Tras la compactación comercial (`5N/5N` a `3,60 m`) y la validación VDI 3423 / DES, el cribado vigente toma como
+[configuración interior de referencia `U-45` comercial](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)
+(`193,0 × 125,2 m`, `24.163,60 m²` PB / `25.603,60 m²` construidos; `116` puestos base + `OP-95` + reserva interior `OP-20-RES`), con una
 caja exterior de cribado de `44.151,20 m²` base / `46.652,80 m²` sensibilidad.
-`I-50` comercial (`204,6 × 116,2 m`, caja `49.408,32 m²` / `52.792,32 m²`) queda
+`I-45` comercial (`204,6 × 116,2 m`, caja `49.408,32 m²` / `52.792,32 m²`) queda
 como antecedente comparado, conforme a los
-[requisitos de parcela impuestos por `U-50` comercial](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-50-comercial).
+[requisitos de parcela impuestos por `U-45` comercial](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial).
 Sigue pendiente su implantación sobre una parcela. Las entradas con
 rechazo se presupuestan con la hipótesis de calidad adoptada.
 Las sensibilidades de recursos y almacenamiento mantienen la misma demanda.
@@ -201,13 +201,13 @@ sin narrar paso a paso la exploración interna.
 
 `data/emplazamiento/seleccion.json` sigue registrando `PLATEA LI-1.7`
 (`ESP-ARA-01`) y `PLAZA ALI-30` (`ESP-ARA-03`) como candidaturas activas en
-revisión. No obstante, tras la compactación comercial `I-50` y `U-50`
+revisión. No obstante, tras la compactación comercial `I-45` y `U-45`
 (`data/distribucion-planta/resultados/encaje-comercial.json` y la
-[ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-50-comercial)),
+[ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)),
 **ninguna de las dos fincas admite el programa exterior completo**: aunque
 cumplen la ocupación en planta baja y la edificabilidad total, solo quedan
-`1.109–2.926 m²` (`2.925,84 m²` en `PLATEA` y `1.498,48 m²` en `PLAZA` con `I-50`;
-`2.536,76` y `1.109,40 m²` con `U-50`) tras huella, aparcamiento y espera, antes
+`1.109–2.926 m²` (`2.925,84 m²` en `PLATEA` y `1.498,48 m²` en `PLAZA` con `I-45`;
+`2.536,76` y `1.109,40 m²` con `U-45`) tras huella, aparcamiento y espera, antes
 de patios de `32 m`, vial PCI y retranqueos.
 
 A Reigosa P-08 (ESP-GAL-03) se retiró por decisión autoral para priorizar el
@@ -337,9 +337,9 @@ La elección está reabierta, sin emplazamiento definitivo. El registro
 (`ESP-ARA-01`) y `PLAZA ALI-30` (`ESP-ARA-03`) como candidaturas activas en
 revisión y las compara con el escenario holgado inicial y el crecimiento
 paramétrico separado, junto con los quince criterios, sus incertidumbres y el
-desembolso revisado. No obstante, tras la compactación comercial `I-50` y `U-50`
+desembolso revisado. No obstante, tras la compactación comercial `I-45` y `U-45`
 (`data/distribucion-planta/resultados/encaje-comercial.json` y la
-[ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-50-comercial)),
+[ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)),
 **ninguna de las dos fincas admite el programa exterior completo**: tras huella,
 aparcamiento y espera solo quedan `1.109–2.926 m²`, antes de patios de `32 m`,
 vial PCI y retranqueos. La sensibilidad no genera una elección automática. La
@@ -352,9 +352,9 @@ cuarentena y la recepción siguen sin cifra en ese registro preliminar; ninguna 
 esas ausencias bloquea el cierre por sí sola. Los muelles quedan en dos frentes
 del almacén y la fachada de producción no los tiene. La maniobra de esos frentes
 está comprobada como insuficiente y no cierra la elección. Siguen abiertos la
-espera, el desacople, la emergencia y el enlace con la calle. Mientras `U-50`
+espera, el desacople, la emergencia y el enlace con la calle. Mientras `U-45`
 comercial queda fijada como configuración interior de referencia para buscar
-parcela, y `I-50` comercial permanece como antecedente comparado, las
+parcela, y `I-45` comercial permanece como antecedente comparado, las
 candidaturas de `seleccion.json` conservan carácter preliminar y la elección
 de emplazamiento no está registrada. Si el ajuste de `TRUNK-DIV-W` añade una
 bolsa, la caja de `44.151,20 m²` se recalcula antes de seguir usándola.

@@ -11,18 +11,18 @@ def test_contraste_publicado_reproduce_la_ventana():
     assert datos.load(DESTINO) == resultado
     escenarios = resultado["escenarios"]
     referencia = escenarios["H-RES-01"]
-    assert referencia["puestos"] == 124
-    assert referencia["fin_s"] == pytest.approx(38643.837624, rel=0, abs=1e-6)
+    assert referencia["puestos"] == 116
+    assert referencia["fin_s"] == pytest.approx(44059.850034, rel=0, abs=1e-6)
     for nombre, puestos in (
-        ("fases_grupos_dedicados", 96),
-        ("sensibilidad_polivalencia_por_familia", 89),
-        ("sensibilidad_una_persona_menos_en_centro_culata", 95),
+        ("fases_grupos_dedicados", 86),
+        ("sensibilidad_polivalencia_por_familia", 72),
+        ("sensibilidad_una_persona_menos_en_centro_culata", 85),
     ):
         escenario = escenarios[nombre]
         assert escenario["puestos"] == puestos
         assert escenario["terminadas"] == {"CUL": 540, "TAP": 540, "CIG": 540}
         assert escenario["en_curso_final"] == 0
-        assert escenario["terminadas_al_corte"] == {"CUL": 464, "TAP": 519, "CIG": 392}
+        assert escenario["terminadas_al_corte"] == {"CUL": 477, "TAP": 523, "CIG": 413}
         assert escenario["fin_s"] == pytest.approx(referencia["fin_s"], rel=0, abs=1e-6)
         for familia in referencia["terminadas"]:
             componentes = (
@@ -40,12 +40,12 @@ def test_contraste_publicado_reproduce_la_ventana():
     polivalencia = escenarios["sensibilidad_polivalencia_por_familia"]
     assert polivalencia["dotacion"] == {
         "recepcion_comun": 7,
-        "CUL": 47,
-        "TAP": 16,
-        "CIG": 19,
+        "CUL": 37,
+        "TAP": 12,
+        "CIG": 16,
     }
     assert polivalencia["espera_personal_por_peticion_total_s"] == 0
     reducido = escenarios["sensibilidad_una_persona_menos_en_centro_culata"]
-    assert reducido["espera_personal_por_peticion_total_s"] == pytest.approx(73.017289)
-    assert reducido["peticiones_demoradas"] == 26
+    assert reducido["espera_personal_por_peticion_total_s"] == pytest.approx(556.197505)
+    assert reducido["peticiones_demoradas"] == 125
     assert reducido["espera_personal_media_s_pieza"]["CUL"] > 0

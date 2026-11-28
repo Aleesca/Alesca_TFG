@@ -26,10 +26,13 @@ def main() -> None:
             "escenarios_sensibilidad_vdi3423": [0.996, 0.980, 0.950],
             "calidad_eta_vigente": 1.0 - 164.0 / 17441.0,
             "entradas_anuales_por_familia": 303461,
-            "estrategia_parque_u50": (
-                "Opción A: conservar U-50 congelado como referencia comercial mientras la "
-                "campaña Monte Carlo sobre reloj nominal (66,908 s/entrada) con LeyFallo "
-                "en reloj operativo contrasta el parque vigente frente a parques reducidos."
+            "estrategia_parque_u45": (
+                "Parque comercial U-45-COM validado por VDI 3423 (A_T = 99,6 % base, "
+                "sensibilidad 98,0 % ZF y 95,0 % estrés) y DES en reloj nominal "
+                "(66,908104 s/entrada): 116 puestos base (45 CUL-01, 4 CUL-03, 5 TAP-01 E1 ATC, "
+                "1 OP-20, 3 OP-60/110, 4 OP-90, 2 OP-130) más reserva condicional OP-95 y "
+                "reserva interior OP-20-RES, conservando las cajas de nave 193,0x125,2 m (U) y "
+                "204,6x116,2 m (I) con zonas planificadas de flexibilidad."
             ),
             "reloj_fallo_cnc": "operativo",
             "politica_interrupcion_defecto": "preempt-resume",
@@ -130,6 +133,70 @@ def main() -> None:
                 "url": "https://doi.org/10.1016/j.ress.2019.106701",
                 "dato_clave": "Disponibilidad estacionaria estimada de 90,63 % sobre muestra de campo de CNC.",
                 "limite": "Muestra general de CNC, no línea automotriz cualificada de tren motriz.",
+            },
+            {
+                "id": "VDI-5200-1-2011",
+                "tipo": "norma_europea",
+                "referencia": "Verein Deutscher Ingenieure (2011), VDI 5200 Blatt 1: Factory planning — Planning procedures",
+                "url": "https://www.vdi.de/mitgliedschaft/vdi-richtlinien/details/vdi-5200-blatt-1-factory-planning-planning-procedures",
+                "dato_clave": "Estructura iterativa de planificación industrial (definición de objetivos, determinación de requisitos, planificación conceptual, detallada y ejecución) que separa la fase conceptual de capacidad/implantación de la fase arquitectónica detallada.",
+                "limite": "Metodología marco alemana; no prescribe ratios particulares por puesto ni sustituye normativa edificatoria española.",
+            },
+            {
+                "id": "SCHOENSLEBEN-ETH-CAP",
+                "tipo": "referencia_academica",
+                "referencia": "Schönsleben, P. (ETH Zürich), Capacity, Work Center Efficiency, and Rated Capacity (Integral Logistics Management)",
+                "url": "https://ethz.ch",
+                "dato_clave": "Distingue capacidad teórica, utilización planificada y eficiencia del centro de trabajo (capacidad nominal ajustada = capacidad teórica × utilización planificada × eficiencia), evitando confundir pérdidas de disponibilidad con holgura planificada anti-colas.",
+                "limite": "Marco conceptual de ingeniería de operaciones; exige parametrizar aparte las pérdidas aleatorias por avería en DES.",
+            },
+            {
+                "id": "HOPP-SPEARMAN-2004",
+                "tipo": "articulo_academico",
+                "referencia": "Hopp, W. J., y Spearman, M. L. (2004), To Pull or Not to Pull: What Is the Question?, Manufacturing & Service Operations Management, 6(2), 133–148",
+                "url": "https://doi.org/10.1287/msom.1030.0028",
+                "dato_clave": "Establece que toda variabilidad en sistemas productivos se amortigua exclusivamente mediante una combinación de inventario (WIP), capacidad o tiempo de respuesta.",
+                "limite": "Principio estructural de física de fábricas; requiere simulación numérica para cuantificar cada caso.",
+            },
+            {
+                "id": "FRAUNHOFER-IWU-FP",
+                "tipo": "instituto_tecnologico",
+                "referencia": "Fraunhofer Institute for Machine Tools and Forming Technology (IWU), Factory Planning and Scalable Machining Layouts",
+                "url": "https://www.fraunhofer.de",
+                "dato_clave": "Integra planificación de layout, análisis de cuellos de botella por DES bajo disponibilidad estocástica y reserva de espacio estructural para escalabilidad en mecanizado.",
+                "limite": "Marco metodológico e I+D aplicado; las cifras de cada nave dependen de la geometría y máquina concretas.",
+            },
+            {
+                "id": "FREIHEIT-2004-IJPR",
+                "tipo": "articulo_academico",
+                "referencia": "Freiheit, T., Shpitalni, M., Hu, S. J., y Koren, Y. (2004), Productivity of Synchronized Serial Production Lines with Flexible Reserve Capacity, International Journal of Production Research, 42(10), 2009–2027",
+                "url": "https://www.tandfonline.com",
+                "dato_clave": "Modela líneas seriadas sincronizadas con capacidad de reserva flexible paralela para preservar estados productivos y absorber fallos puntuales de estaciones individuales.",
+                "limite": "Modelo analítico de líneas sincronizadas; el retorno de vacíos y las distancias reales de manutención requieren DES acoplado.",
+            },
+            {
+                "id": "IJPE-2001-BUF-AVAIL",
+                "tipo": "articulo_academico",
+                "referencia": "Buffer allocation and required availability in a transfer line with unreliable machines (2001), International Journal of Production Economics (PII S0925527301001232)",
+                "url": "https://doi.org/10.1016/S0925-5273(01)00123-2",
+                "dato_clave": "Cuantifica el compromiso entre capacidad de buffer inter-estación y disponibilidad requerida en líneas de transferencia con máquinas sujetas a fallo (fundamento para WIP-CIG-1 y OP-20-RES).",
+                "limite": "Formulación de línea de transferencia seriada sin trazado multipasillo en planta.",
+            },
+            {
+                "id": "IPH-HANNOVER-REICHERT",
+                "tipo": "referencia_tecnica",
+                "referencia": "IPH – Institut für Integrierte Produktion Hannover / Praxisseminar Fabrikplanung (comunicación ed. S. Reichert), Synergetische Planung wandlungsfähiger Fabriken",
+                "url": "https://www.iph-hannover.de",
+                "dato_clave": "Conecta planificación de producción y edificación industrial sobre retícula estructural modular y reservas planificadas de adaptabilidad sin recortar vanos parciales.",
+                "limite": "Criterio de ingeniería industrial para naves adaptables; no fija dimensiones de nave de forma aislada.",
+            },
+            {
+                "id": "MAHAJAN-RAM-CNC-DES",
+                "tipo": "referencia_academica",
+                "referencia": "Mahajan et al. (2026) / literatura RAM-DES en sistemas CNC de mecanizado",
+                "url": "https://www.researchgate.net",
+                "dato_clave": "Combina registros RAM de máquinas CNC con simulación de eventos discretos y control operativo en planta.",
+                "limite": "Referencia temática de verificación metodológica; el modelo numérico del repositorio se parametriza explícitamente desde VDI 3423 y el motor propio.",
             },
         ],
     }

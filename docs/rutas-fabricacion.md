@@ -374,7 +374,7 @@ parada siguen los diagramas de esta página y los registros enlazados:
 | --- | --- | --- | --- | --- |
 | **Culata** (`tiempos-ruta-estudio.json`) | `CUL-R` (`MAN-CUL`) → `CUL-01.1` (`CUL-BRUTO`) → `CUL-01.2` → `CUL-01.3` → `CUL-01.4` (`CUL-A`) → `CUL-01.5G` → `CUL-01.5C` (`CUL-CIERRES`) → `CUL-02` → `CUL-03` → `CUL-04`. | `recepcion` (`CUL-R`, `TAP-R`, `345,6 s/pz` conjunta en `recuento-puestos.json#/puestos/0`); `centro_culata` (`CUL-01.1`..`CUL-01.5C`, `2.534,874 s` sin prep.). | Todas las filas se modelan pieza a pieza (`piezas_simultaneas = 1`); `residencia_secuencial_s_sin_colas = 3.854,874 s`. `CUL-03` ocupa `200 s`, con `140 s` automáticos y `60 s` de manipulación. `CUL-04` ocupa `630 s`. El traslado de la descarga conserva la suma de ambos ciclos. | La ruta conserva los ciclos de estación. El catálogo aporta las reservas de atención y el modelo calcula la espera en una ventana determinista. |
 | **Tapa** (`balance-tapa.json`) | `TAP-R` → `TAP-01` (`ciclo_preliminar_no_liberado`, Escenario 0 en `#/comparativa_escenarios_TAP_01/0`) → `TAP-02` → `TAP-03` → `TAP-04`. | `recepcion` (`TAP-R`, `CUL-R` en `recuento-puestos.json#/puestos/0`). La fila representa la corrida de referencia E0. El inventario comercial adopta E1 según la comparación de escenarios de esta página. | `TAP-03` distingue ciclo físico **`210,0 s / cesta de 4`**, carga equivalente **`52,500 s/pz`** (`53,100 s/pz` con prep.) y espera de formación de lote de **`166,227 s`** (`#/residencia_fisica_serie_s/TAP_03_espera_formacion_lote_3_intervalos_s`), que eleva su residencia física a **`376,827 s`** (`1.238,593 s` en serie) **sin ocupar la lavadora**. `TAP-01` sigue condicionado a `revision_estabilizada` (`mecanica-tapa.json`). | Faltan claves separadas `estado_previo`, `proceso_s`, `auxiliares_s` y `control_s` por fila en `balance-tapa.json#/operaciones_finales_hipotesis/*` (los tiempos residen en `desglose_s` y `manual_s_pieza`). Impide cruzar el desglose automático/manual por subtarea de forma uniforme con `CUL` y `CIG`. |
-| **Cigüeñal** (`ruta-tiempos-ciguenal.json`) | `OP-10` → `OP-20` → `OP-30` → `OP-40` → `OP-50` → `OP-60` → `OP-70` → `OP-80` → `OP-90` (y rama condicional `OP-95`) → `OP-100` → `OP-110` → `OP-120` → `OP-130` → `OP-140`. | `turn_mill_OP30_40_50` (`OP-30`, `OP-40`, `OP-50`, amarre continuo); `centro_taladrado_OP60_110` (`OP-60` y `OP-110` no contiguas); `recepcion_ciguenal` queda aparte de `recepcion`. | `OP-80` distingue ciclo físico **`5.040,0 s / cesta de 36`** frente a carga equivalente **`140,000 s/pz`** (`140,600 s/pz` con prep.). La suma en serie (`6.260,09 s`) excluye espera para formar cesta y enfriamiento en aire (`#/resumen_pieza/limite_residencia`). `OP-95` (~`35–45 s/pz`, `1` unidad) es condicional si `Ra > 0,25 µm` (`#/nota_superacabado_condicional`). | Faltan en el registro tiempo de espera de cesta y enfriamiento de `OP-80` —aunque el estudio comercial `I-50`/`U-50` ya adopta la hipótesis de **enfriamiento forzado en aire de `60 min` (`3.600 s`) con `3` plazas de cesta (`108` piezas) en `WIP-CIG-2B`** ([dotación y reservas](criterio-modelado-evaluacion.md#dotación-y-reservas-que-pasan-a-comprobación-de-encaje))—, campo `control_s` separado por fila y desglose interno de `operario_s`/`auxiliares_s` en `#/operaciones/*`. Impide cerrar la residencia física completa en el registro y las concurrencias de atención. |
+| **Cigüeñal** (`ruta-tiempos-ciguenal.json`) | `OP-10` → `OP-20` → `OP-30` → `OP-40` → `OP-50` → `OP-60` → `OP-70` → `OP-80` → `OP-90` (y rama condicional `OP-95`) → `OP-100` → `OP-110` → `OP-120` → `OP-130` → `OP-140`. | `turn_mill_OP30_40_50` (`OP-30`, `OP-40`, `OP-50`, amarre continuo); `centro_taladrado_OP60_110` (`OP-60` y `OP-110` no contiguas); `recepcion_ciguenal` queda aparte de `recepcion`. | `OP-80` distingue ciclo físico **`5.040,0 s / cesta de 36`** frente a carga equivalente **`140,000 s/pz`** (`140,600 s/pz` con prep.). La suma en serie (`6.260,09 s`) excluye espera para formar cesta y enfriamiento en aire (`#/resumen_pieza/limite_residencia`). `OP-95` (~`35–45 s/pz`, `1` unidad) es condicional si `Ra > 0,25 µm` (`#/nota_superacabado_condicional`). | Faltan en el registro tiempo de espera de cesta y enfriamiento de `OP-80` —aunque el estudio comercial `I-45`/`U-45` ya adopta la hipótesis de **enfriamiento forzado en aire de `60 min` (`3.600 s`) con `3` plazas de cesta (`108` piezas) en `WIP-CIG-2B`** ([dotación y reservas](criterio-modelado-evaluacion.md#dotación-y-reservas-que-pasan-a-comprobación-de-encaje))—, campo `control_s` separado por fila y desglose interno de `operario_s`/`auxiliares_s` en `#/operaciones/*`. Impide cerrar la residencia física completa en el registro y las concurrencias de atención. |
 
 #### Atención manual de culata
 
@@ -486,24 +486,24 @@ los `60 s` de control de `CUL-R` siguen en la estación.
 
 ### Tiempos reproducibles, recursos compartidos y sensibilidad
 
-El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) desglosa ciclo, preparación amortizada, trabajo directo y ocupación equivalente para el programa de [rendimiento de fabricación](rendimiento-produccion.md) (**300.000 piezas buenas/año**; `303.461` entradas con `η = 0,9906`) en `5.640 h/año` (`takt nominal = 67,68 s`; con disponibilidad `0,85`, `takt efectivo = 56,87 s`):
+El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) desglosa ciclo, preparación amortizada, trabajo directo y ocupación equivalente para el programa de [rendimiento de fabricación](rendimiento-produccion.md) (**300.000 piezas buenas/año**; `303.461` entradas con `η = 0,9906`) en `5.640 h/año` (`takt nominal de entradas = 66,908104 s/pz`; disponibilidad técnica de máquina **VDI 3423 `A_T = 99,6 %`** y factor manual **`f = 0,85`** únicamente en puestos manuales):
 
-| Recurso funcional (sin duplicación) | Operaciones asignadas | Ocupación eq. (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Unidades (`η, A`) | Sensibilidad `[0,80×..1,35×]` |
+| Recurso funcional (sin duplicación) | Operaciones asignadas | Ocupación eq. (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Parque base (`VDI 3423` / DES) | Sensibilidad `[0,80×..1,35×]` |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| Recepción y END (`recepcion_ciguenal`) | `OP-10` | 124,50 | 110,0 | 2 | 3 | `2..3` |
-| Torno de pistas (`torno_pistas_OP20`) | `OP-20` | 55,20 | 18,0 | 1 | 1 *(comercial `I-50`: 2)* | `1..2` |
-| Turn-mill principal (`turn_mill_OP30_40_50`) | `OP-30, OP-40, OP-50` | **215,80** | 27,0 | **4** | **4** | **`4..6`** |
-| Centro de taladrado (`centro_taladrado_OP60_110`) | `OP-60, OP-110` | 173,39 | 30,0 | 3 | 4 | `3..5` |
-| Celda de inducción (`celda_induccion_OP70`) | `OP-70` | 77,20 | 15,0 | 2 | 2 | `2..2` |
-| Horno revenido 36 pz/cesta (`horno_revenido_OP80`) | `OP-80` (`5.040 s` ciclo/cesta) | 140,60 | 15,0 | 3 | 3 | `2..4` |
-| Rectificadora CBN (`rectificadora_cbn_OP90`) | `OP-90` (`OP-95` aparte si entra) | 191,50 | 18,0 | 3 | 4 | `3..5` |
+| Recepción y END (`recepcion_ciguenal`, manual) | `OP-10` | 124,50 | 110,0 | 2 | 3 | `2..3` |
+| Torno de pistas (`torno_pistas_OP20`) | `OP-20` | 55,20 | 18,0 | 1 | 1 *(+ reserva `OP-20-RES`)* | `1..2` |
+| Turn-mill principal (`turn_mill_OP30_40_50`) | `OP-30, OP-40, OP-50` | **215,80** | 27,0 | **4** | **4** | **`3..5`** |
+| Centro de taladrado (`centro_taladrado_OP60_110`) | `OP-60, OP-110` | 173,39 | 30,0 | 3 | 3 | `3..4` |
+| Celda de inducción (`celda_induccion_OP70`) | `OP-70` | 77,20 | 15,0 | 2 | 2 | `1..2` |
+| Horno revenido 36 pz/cesta (`horno_revenido_OP80`) | `OP-80` (`5.040 s` ciclo/cesta) | 140,60 | 15,0 | 3 | 3 | `2..3` |
+| Rectificadora CBN (`rectificadora_cbn_OP90`) | `OP-90` (`OP-95` aparte si entra) | 191,50 | 18,0 | 3 | 4 *(3 techo + 1 DES)* | `3..4` |
 | Torno de extremos (`torno_extremos_OP100`) | `OP-100` | 68,90 | 15,0 | 2 | 2 | `1..2` |
-| Desbarbado y lavado (`desbarbado_lavado_OP120`) | `OP-120` | 150,60 | 75,0 | 3 | 3 | `3..4` |
-| Equilibradora (`equilibradora_OP130`) | `OP-130` | 64,90 | 15,0 | 1 | 2 | `1..2` |
-| Control final y protección (`control_final_OP140`) | `OP-140` (incl. `30 s` brida) | 97,50 | 96,0 | 2 | 2 | `2..3` |
-| **Total familia cigüeñal** | **`OP-10`..`OP-140`** | **1.360,09** | **434,0** | **26** | **30** | **Suma convencional: `6.260,09 s` (`104,33 min`)** |
+| Desbarbado y lavado (`desbarbado_lavado_OP120`) | `OP-120` | 150,60 | 75,0 | 3 | 3 | `2..4` |
+| Equilibradora (`equilibradora_OP130`) | `OP-130` | 64,90 | 15,0 | 1 | 2 *(1 techo + 1 DES)* | `1..2` |
+| Control final y protección (`control_final_OP140`, manual) | `OP-140` (incl. `30 s` brida) | 97,50 | 96,0 | 2 | 2 | `2..3` |
+| **Total familia cigüeñal** | **`OP-10`..`OP-140`** | **1.360,09** | **434,0** | **26** | **29** *(27 techo + 2 DES)* | **Suma convencional: `6.260,09 s` (`104,33 min`; banda `21..34` uds)** |
 
-La suma convencional en serie (`6.260,09 s`) incluye preparación amortizada y no incluye espera de formación de cesta ni enfriamiento exterior; no representa la residencia física completa. La diferencia respecto de la ocupación equivalente (`1.360,09 s/pieza`) procede principalmente del horno de revenido: `5.040 s` de ciclo por cesta de `36`, más `0,6 s/pieza` de preparación amortizada, frente a `140,60 s/pieza` de carga. Los tiempos son hipótesis de estudio: con la banda `0,80×..1,35×`, la suma de las unidades por recurso pasa de `30` a `38` en el extremo alto (`24` en el bajo). En el registro `ruta-tiempos-ciguenal.json` (`1` torno `OP-20`, `30` unidades), la mayor utilización estática del parque condicionado corresponde a `OP-20` (aproximadamente `97,1 %`), por encima del turn-mill (`94,9 %` con cuatro unidades). Sin embargo, el [inventario comercial](inventario-equipos-comerciales.md#preselección-para-dimensionar-las-estaciones-críticas) y la referencia comercial (`I-50` comercial) adoptan **`2` tornos paralelos en `OP-20` (`48,53 %`)**, lo que sitúa el parque base de acero en `31` unidades y traslada el recurso limitante estático a `OP-30–50` (`94,86 %`; ver [contraste simétrico en `I-50` y `U-50`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-50-y-u-50-comerciales)). Si `PC-CIG-6` encuentra `Ra` superior a `0,25 µm` con los diámetros en cota, se añade una unidad condicional de `OP-95`, fuera del parque base, con una banda de unos `35–45 s/pieza`, sin frecuencia ni trabajo humano y sin alterar el stock de `0,30 mm`. Si el diámetro queda fuera de cota, la pieza no pasa a superacabado.
+La suma convencional en serie (`6.260,09 s`) incluye preparación amortizada y no incluye espera de formación de cesta ni enfriamiento exterior; no representa la residencia física completa. La diferencia respecto de la ocupación equivalente (`1.360,09 s/pieza`) procede principalmente del horno de revenido: `5.040 s` de ciclo por cesta de `36`, más `0,6 s/pieza` de preparación amortizada, frente a `140,60 s/pieza` de carga. Los tiempos son hipótesis de estudio: con la banda `0,80×..1,35×`, la suma de las unidades por recurso va de `21` a `34`. En el registro vigente `ruta-tiempos-ciguenal.json` (`29` unidades en acero, con **`1` torno `OP-20` en servicio** y reserva interior `OP-20-RES` sin activar), la mayor carga por unidad condicionada del parque corresponde a `OP-60/110` (`57,80 s/unidad`, frente a `55,20 s` de `OP-20` y `53,95 s` de `OP-30–50`), y el comportamiento bajo avería y manutención queda validado dinámicamente para **`I-45` y `U-45` comerciales** ([contraste simétrico en `I-45` y `U-45`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)). Si `PC-CIG-6` encuentra `Ra` superior a `0,25 µm` con los diámetros en cota, se añade una unidad condicional de `OP-95`, fuera del parque base, con una banda de unos `35–45 s/pieza`, sin frecuencia ni trabajo humano y sin alterar el stock de `0,30 mm`. Si el diámetro queda fuera de cota, la pieza no pasa a superacabado.
 
 ### Notas de soporte de proceso (inducción, brida, rectificado y superacabado)
 
@@ -830,12 +830,12 @@ comprobación geométrica de cobertura, no simulación física de colisiones.
 
 La preparación del útil por campaña se presupuesta aparte en 1.200 s por
 1.000 tapas, equivalente a 1,2 s/pieza; no sustituye los reglajes manuales
-por pieza ya incluidos. La ocupación para capacidad de `E0` es 443,272 s/pieza.
+por pieza ya incluidos. La ocupación para capacidad de `E0` era 443,272 s/pieza.
 La variante de cuatro conjuntos preajustados en ATC (`E1`, `310,072 s` de ciclo,
-`311,272 s` de ocupación, `144 s` manuales y `6` centros condicionados) queda
-**adoptada como línea base del inventario y del encaje `I-50` comercial** (sujeta
+`311,272 s` de ocupación, `144 s` manuales y `5` centros validados bajo VDI 3423 / DES; `6` en el histórico previo con `0,85`) queda
+**adoptada como línea base del inventario y del encaje comercial `U-45-COM` e `I-45-COM`** (sujeta
 a montajes, preparación y verificación de envolvente propios), mientras que `E0`
-permanece en `balance-tapa.json` para reproducibilidad de los contrastes publicados.
+permanece en `balance-tapa.json` como antecedente histórico cuantificado.
 
 El ciclo revisa el contacto JA2 para evitar la estrecha condición de
 Ø18,6 mm de su posición anterior. Se propone JA2=(160;−55) mm en el plano
@@ -924,7 +924,7 @@ amortizar preparación, separada del lote de cuatro tapas del lavado.
 | Operación | Recurso y método propuesto | Control y frecuencia propuesta | Tiempo y fundamento |
 | --- | --- | --- | --- |
 | Recepción TAP-R | Área común, posición identificada de tapa; comprobar lote, material, reserva y daños | Documentación por lote y examen visual por pieza; verificación de sobreespesor 1,5 mm en junta (`s_min − U ≥ 1,10 mm`) | 90 s/pieza: 20 manipulación + 45 visual/trazabilidad + 25 medición; preparación 600 s/campaña (`90,6 s` eq.) |
-| Mecanizado `TAP-01` | Centro único, A/B/C y herramientas de la tabla; pieza orientada 8° respecto de la configuración CAD | Referencias tras carga y tras traslado de aprietes; primera pieza tras reglaje y cambio de herramienta | Subtotal histórico 228,85 s; **ciclo repetitivo activo `442,072 s/pieza`**, **ocupación `443,272 s/pieza`** (`ciclo_preliminar_no_liberado`) |
+| Mecanizado `TAP-01` | Centro único (base `E1` ATC 4 conjuntos preajustados), A/B/C y herramientas de la tabla; pieza orientada 8° respecto de la configuración CAD | Referencias tras carga y tras traslado de aprietes; primera pieza tras reglaje y cambio de herramienta | **Escenario activo `E1` ATC: ciclo `310,072 s/pieza`**, **ocupación `311,272 s/pieza`** (`144 s` manuales). Antecedente `E0`: `442,072 s` ciclo / `443,272 s` ocupación |
 | Desbarbado TAP-02 | Banco con soporte que preserve la junta; rascado localizado de las 14 bocas y bordes de las nueve caras, sin asignar chaflán dimensional | Visual por pieza de rebabas, rayas y aristas; matado de borde [−0,20; 0,0] mm según ISO 13715 | 191,995 s/pieza: 25 manipulación + 35 bocas + 87,995 contorno + 9 aspiración + 5 cambios + 30 visual; preparación 300 s/campaña (`192,295 s` eq.) |
 | Lavado, aclarado y secado TAP-03 | Cámara acuosa dedicada, drenaje y secado de ambas caras y taladros; química compatible con aluminio | Visual por pieza de viruta libre, humedad y manchas; auditoría gravimétrica ISO 16232 cada 300 piezas | 210 s/lote de cuatro: 80 carga/descarga + 35 lavado + 20 aclarado + 15 drenaje + 60 secado; `53,1 s/pieza` de ocupación, `20 s/pieza` manual (`376,827 s` residencia incl. `166,227 s` espera de lote); preparación 600 s/campaña |
 | Control final TAP-04 | Soporte de metrología, medición de siete diámetros y posiciones, plano común de junta y rugosidad; CMM, calibres y rugosímetro | 100 % visual, calibres pasa/no pasa para Ø10 H11 (`+0,090/0,000 mm`), comparadores para planitud (≤ 0,05 mm) y rugosímetro (Ra ≤ 1,6 µm junta, Ra ≤ 3,2 µm taladros); auditoría CMM cada 20 piezas | 90 s/pieza de comprobaciones: 20 visual + 22 referencias/plano + 28 diámetros + 20 rugosidad; preparación 600 s/campaña para el conjunto TAP-04 |
@@ -1000,30 +1000,25 @@ flowchart TD
 
 #### Resumen reproducible de recursos, residencia, sensibilidad y escenarios de `TAP-01`
 
-Para el programa de [rendimiento de fabricación](rendimiento-produccion.md) (`300.000` buenas/año; `303.461` entradas con `η = 0,9906`), apertura `5.640 h/año` y disponibilidad `A = 0,85`:
+Para el programa de [rendimiento de fabricación](rendimiento-produccion.md) (`300.000` buenas/año; `303.461` entradas con `η = 0,9906`), apertura `5.640 h/año` (`takt nominal = 66,908104 s/entrada`), **VDI 3423 `A_T = 99,6 %`** en máquina CNC y **`f = 0,85`** únicamente en puestos manuales (tabla activa `E1` de `balance-tapa.json`):
 
-| Operación | Ocupación eq. (`s/pz`) | Residencia física (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Unidades (`η, A`) | Sensibilidad `[0,80×..1,35×]` | Superficie (`m²`) |
+| Operación | Ocupación eq. (`s/pz`) | Residencia física (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Parque vigente (`VDI 3423` / `f`) | Sensibilidad `[0,80×..1,35×]` | Superficie (`m²`) |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-| `TAP-R` | `90,600` | `90,600` | `90,000` | `2` | `2` *(en común: 7)* | `2..3` | `21,0` *(incremento `21,0`)* |
-| `TAP-01` (`ciclo_preliminar_no_liberado`) | **`443,272`** | `443,272` | `324,000` | **`7`** | **`8`** | **`7..11`** | **`512,0`** |
-| `TAP-02` | `192,295` | `192,295` | `191,995` | `3` | `4` | `3..5` | `36,0` |
-| `TAP-03` (lote `4`) | `53,100` | `376,827` | `20,000` | `1` | `1` *(+7,1 % margen)* | `1..2` | `49,0` |
-| `TAP-04` | `135,600` | `135,600` | `135,000` | `3` | `3` | `2..4` | `31,5` |
-| **Total familia tapa** | **914,867** | **1.238,593** | **760,995** | **16** | **18** | — | **`1.517,3 h/año` lab. (`CMM` + ext.)** |
+| `TAP-R` (manual) | `90,600` | `90,600` | `90,000` | `2` | `2` *(en común: 7)* | `2..3` | `21,0` *(incremento `21,0`)* |
+| **`TAP-01` (E1 activo, ATC)** | **`311,272`** | `311,272` | `144,000` | **`5`** | **`5`** | **`4..7`** | **`320,0`** |
+| `TAP-02` (manual) | `192,295` | `192,295` | `191,995` | `3` | `4` | `3..5` | `36,0` |
+| `TAP-03` (lote `4`) | `53,100` | `397,363` | `20,000` | `1` | `1` | `1..2` | `49,0` |
+| `TAP-04` (manual) | `135,600` | `135,600` | `135,000` | `3` | `3` | `2..4` | `31,5` |
+| **Total familia tapa (`E1`)** | **782,867** | **1.127,130** | **580,995** | **14** | **15** | — | **`1.517,3 h/año` lab. (`CMM` + ext.)** |
 
-Las cifras agregadas de la tabla anterior y de `recuento-puestos.json`
-corresponden a E0. El parque para el inventario comercial adopta E1,
-cuantificado en `balance-tapa.json#/comparativa_escenarios_TAP_01/1`.
-Su aplicación al proceso sigue condicionada a la revisión estabilizada
-del amarre y a verificar el preajuste, la envolvente y el tiempo de los
-cuatro conjuntos de herramientas en el centro elegido.
+El parque vigente y `recuento-puestos.json` adoptan **E1** (`balance-tapa.json#/comparativa_escenarios_TAP_01/1`), mientras E0 (`443,272 s`, `7 nom / 7 VDI 3423`, `8` bajo histórico `0,85`) se conserva solo como antecedente preliminar sin ATC. Su aplicación al proceso sigue condicionada a la revisión estabilizada del amarre y a verificar el preajuste, la envolvente y el tiempo de los cuatro conjuntos de herramientas en el centro elegido.
 
-| Escenario `TAP-01` | Estado | Ciclo (`s`) | Ocupación (`s`) | Manual (`s`) | CNCs nom / cond | Superficie (`m²`) | Alcance técnico |
+| Escenario `TAP-01` | Estado | Ciclo (`s`) | Ocupación (`s`) | Manual (`s`) | CNCs nom / `VDI 3423` *(hist. `0,85`)* | Superficie (`m²`) | Alcance técnico |
 | :---: | --- | ---: | ---: | ---: | :---: | ---: | --- |
-| 0 | Comparación preliminar | `442,072` | `443,272` | `324,0` | `7 / 8` | `512` | 1 cabezal + cambios/reglajes manuales (`amarres` base con salvedades). |
-| **1** | **Referencia para el inventario** | `310,072` | `311,272` | `144,0` | `5 / 6` | `384` *(−128)* | ATC `4` conjuntos preajustados (`−180 s` manual, `+48 s` ATC). |
-| 2 | Cuantificado (sin activar) | `260,072` | `261,272` | `84,0` | `4 / 5` | `320` *(−192)* | ATC `4` conjuntos + doble actuador automático `JI1/JI2` solapado. |
-| 3 | Cuantificado (sin activar) | `248,072` | `249,272` | `60,0` | `4 / 5` | `320` *(−192)* | Escenario 2 + palpado por sonda (`12 s`) + contrapuntos `CP1/CP2` (`F139/F140`). |
+| 0 | Antecedente sin ATC | `442,072` | `443,272` | `324,0` | `7 / 7` *(8)* | `448` *(512 hist.)* | 1 cabezal + cambios/reglajes manuales (`amarres` base con salvedades). |
+| **1** | **Escenario activo (DES / `U-45-COM`)** | `310,072` | `311,272` | `144,0` | **`5 / 5`** *(6)* | **`320`** | ATC `4` conjuntos preajustados (`−180 s` manual, `+48 s` ATC). |
+| 2 | Cuantificado (sin activar) | `260,072` | `261,272` | `84,0` | `4 / 4` *(5)* | `256` | ATC `4` conjuntos + doble actuador automático `JI1/JI2` solapado. |
+| 3 | Cuantificado (sin activar) | `248,072` | `249,272` | `60,0` | `4 / 4` *(5)* | `256` | Escenario 2 + palpado por sonda (`12 s`) + contrapuntos `CP1/CP2` (`F139/F140`). |
 
 ## Fichas de operación y escenario de ruta completa
 

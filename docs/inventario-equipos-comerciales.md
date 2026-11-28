@@ -1,47 +1,55 @@
 # Inventario comercial preliminar de equipos
 
 El [parque de partida](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial)
-usa 50 centros dedicados de culata y seis de tapa con ATC. El inventario
-cubre las posiciones del programa espacial, incluidas las que requieren
-un útil, un sistema a medida o una oferta de fabricante. Las dimensiones
-indicadas son ancho × fondo × alto salvo que se especifique otro orden.
-El balance reproducible de tapa y los encajes ya publicados mantienen E0
-como entrada de cálculo. Para presupuestar o redibujar desde este inventario,
-usar la fila E1 de la comparación `comparativa_escenarios_TAP_01` y los
-módulos previstos para seis centros. Como criterio general de ingeniería de
-selección comercial, los equipos de catálogo se ofrecen en escalones discretos
-de capacidad, volteo, potencia o altura: cuando una cota calculada cae entre
-dos escalones, se adopta el **escalón comercial inmediato superior** con
-margen explícito, sin exigir coincidencia exacta con el valor teórico.
+usa el dimensionado validado por **VDI 3423 y DES** (`U-45-COM`, `116` puestos
+base + `OP-95` condicional + reserva interior `OP-20-RES`): **45 centros
+dedicados de culata** (`8+19+18`) y **cinco de tapa con ATC (`TAP-01 E1`)**. El
+inventario cubre las posiciones del programa espacial, incluidas las que
+requieren un útil, un sistema a medida o una oferta de fabricante. Las
+dimensiones indicadas son ancho × fondo × alto salvo que se especifique otro
+orden. Tanto el balance de tapa como los encajes comerciales vigentes
+(`U-45-COM` e `I-45-COM`) adoptan **`E1` (`310,072 s` de ciclo / `311,272 s`
+de ocupación / `144 s` manuales / `5` centros de `64 m²`)** sobre reloj
+nominal (`66,908104 s/entrada`), conservando `E0` y el antecedente histórico de
+`0,85` únicamente como referencia de comparación. Como criterio general de
+ingeniería de selección comercial, los equipos de catálogo se ofrecen en
+escalones discretos de capacidad, volteo, potencia o altura: cuando una cota
+calculada cae entre dos escalones, se adopta el **escalón comercial inmediato
+superior** con margen explícito, sin exigir coincidencia exacta con el valor
+teórico.
 
 ## Preselección para dimensionar las estaciones críticas
 
-**OP-20.** La referencia de estudio son dos tornos en paralelo. Con 55,20 s
-de ocupación por pieza y 56,871888 s/entrada, cada torno queda al 48,53 %
-si el reparto es equilibrado. Un torno solo en servicio vuelve al 97,06 %,
-con 1,672 s por entrada de margen estático. En la banda 1,35× una sola
-unidad admite como máximo 42,13 s. Para tres pistas de 20 mm, con
-ap = 2,1 mm, vc = 180 m/min y fn = 0,25 mm/rev, el tiempo teórico de
-corte es de 17,34 s a Ø69 mm y de 16,29 s a Ø64,8 mm. El proceso
-presupuestado es de 24 s. Con 30 s auxiliares y 1,20 s de preparación, la
-ocupación sigue en 55,20 s, 13,07 s por encima de ese techo. El
-cumplimiento del techo de 42,13 s queda pendiente de acreditar con un
-ciclo completo ofertado. Este cribado no selecciona torno ni cierra las
-tres posiciones de amarre, el control de salto y diámetro ni un cargador.
-Ver [ruta de OP-20](rutas-fabricacion.md#fichas-de-operaciones-y-transferencias-op-10-a-op-140).
+**OP-20.** La línea base aprobada tras retirar `0,85` de disponibilidad en CNC es
+**`1` torno en servicio (`OP-20-1`, `82,50 %` de carga nominal sobre
+`66,908104 s/entrada`, `+11,708 s/entrada` de margen estático con `55,20 s` de
+ocupación)** más **`1` plaza interior planificada de reserva flexible
+(`OP-20-RES`, contigua al puesto activo)** y **`4` plazas (`48` piezas) en
+`WIP-CIG-1`**, conforme a la sensibilidad del
+[contraste estocástico de disponibilidad](criterio-modelado-evaluacion.md#revisión-metodológica-de-disponibilidad-vdi-3423-y-contraste-des)
+y del
+[contraste de tornos OP-20](data/fabricacion/resultados/contraste-tornos-op20.json):
+en una parada de `45 min` (`2.700 s`) con un torno, `WIP-CIG-1` alcanza `41`
+piezas (absorbido dentro de las `48` plazas de `4` bastidores, `+0,106 %` de
+impacto en makespan), mientras que un segundo torno queda reservado en `OP-20-RES`
+por si una variación de ciclo o demanda exigiera duplicar la posición sin ampliar
+la nave. Para tres pistas de `20 mm`, con `ap = 2,1 mm`, `vc = 180 m/min` y
+`fn = 0,25 mm/rev`, el tiempo teórico de corte es de `17,34 s` a `Ø69 mm` y de
+`16,29 s` a `Ø64,8 mm`. El proceso presupuestado es de `24 s` (`55,20 s` totales
+con `30 s` auxiliares y `1,20 s` de preparación). En la banda `1,35×` una sola
+unidad admitiría `49,56 s` en reloj nominal, de modo que cualquier ampliación de
+producción encuentra espacio inmediato en `OP-20-RES`. Este cribado no
+selecciona torno ni cierra las tres posiciones de amarre, el control de salto
+y diámetro ni un cargador. Ver
+[ruta de OP-20](rutas-fabricacion.md#fichas-de-operaciones-y-transferencias-op-10-a-op-140).
 
-La sensibilidad usa el motor del
-[contraste de continuidad](criterio-modelado-evaluacion.md#contraste-de-continuidad-de-las-tres-familias)
-con traslado nulo, su perfil de atención, `TAP-01 E0` y los 50 centros
-dedicados, y cambia solo el número de tornos. El fallo de una unidad
-durante 2.684,874 s desde la entrada 1.800, en 9.000 entradas, da un
-déficit máximo de 50 piezas con un torno y de 3 con dos. El saldo al
-cierre es cero en ambos casos. Con un torno, la vuelta al ritmo y la
-absorción se registran a los 48.499,825 s y 109.921,464 s desde el fin de
-la reparación. Con dos tornos, el pico de tres piezas queda entre cortes
-y el déficit es cero en todos los cortes de 180 entradas, por lo que ambos
-tiempos quedan sin valor. Esta comprobación no arrastra recorridos ni
-flota. El registro está en
+La sensibilidad de continuidad sobre reloj nominal (`66,908104 s/entrada`, sin
+descuento `0,85`) compara `1` frente a `2` tornos ante un fallo de una unidad
+durante `2.684,874 s` desde la entrada `1.800` en `9.000` entradas: da un
+déficit máximo de **`36` piezas con un torno y de `0` con dos** (`saldo = 0`
+al cierre en ambos casos; con un torno, vuelta al ritmo a los `33.445,502 s` y
+absorción a los `21.402,043 s` desde el fin de la reparación). Con traslado nulo
+en esta prueba sin flota, se mide exclusivamente la recuperación interna de `OP-20` en
 `data/fabricacion/resultados/contraste-tornos-op20.json`.
 
 - **Haas ST-30L**, comparador de bancada larga. Recorrido Z de 1.587 mm y
@@ -134,23 +142,25 @@ acometidas. `CUL-3`, `CUL-5` y `CUL-6` siguen sin función y fuera del ciclo.
 
 ## Equipos de producción y auxiliares
 
-Las cantidades de esta tabla son la referencia de estudio del inventario:
-dos tornos en `OP-20` y cinco lavadoras de culata. Ese caso suma 125
-puestos base y una reserva `OP-95`. Los 124 puestos y los 19.610,18 m²
-del parque de partida conservan una unidad de `OP-20`. Las cantidades de
-accesorios, estanterías y carretillas dependen del encaje y de los
-recorridos.
+Las cantidades de esta tabla reflejan el parque comercial aprobado (`U-45-COM`,
+**VDI 3423 + DES**, reloj nominal `66,908104 s/entrada`): `116` puestos base
+más la reserva condicional `OP-95` y la plaza interior de reserva `OP-20-RES`.
+Respecto al antecedente histórico de `0,85` (`125` puestos), pasan a línea base
+`45` centros `CUL-01` (`8+19+18`), `4` lavadoras `CUL-03`, `5` centros `TAP-01 E1`,
+`1` torno `OP-20-1` en servicio (+ `OP-20-RES`), `3` `OP-60/110`, `4` `OP-90` y `2` `OP-130`.
+Las cantidades de accesorios, estanterías y carretillas dependen del encaje y
+de los recorridos.
 
 | Puesto | Uds. | Datos disponibles | Dato que gobierna la implantación o el proceso |
 | --- | ---: | --- | --- |
-| `REC-AL`, `CUL-02/04`, `TAP-02/04`, `OP-10/140` | 7 / 6 / 12 / 4 / 3 / 3 / 2 | Bancos con dotación según ruta. | Modelo de ayuda mecánica, masas con útiles, extracción, alcances y gálibo de carga. |
-| `CUL-01` | 50 | Haas VF-4SS como comparador del centro vertical, recorridos 1.270 × 508 × 635 mm, husillo 12.000 rpm y cambiador 30+1. [Catálogo, p. 2](https://pub-aem.haascnc.com/content/dam/haascnc/assets/seriesflyers/20.01_vfss_4-pager.pdf). | Plano con indexador, útiles, extracción y mantenimiento por amarre. |
-| `CUL-03` | 5 | MecWash Maxi 600 / MWX600. | Cribado nominal de cámara en la ficha. Siguen sin oferta el ciclo con cuna, la masa del útil y el plano de instalación. |
-| `TAP-01` | 6 | Escenario 1, con cuatro conjuntos preajustados en ATC. | Centro compatible con barras, cuna de 8°, amarre estabilizado y cuatro cambios de 12 s. |
+| `REC-AL`, `CUL-02/04`, `TAP-02/04`, `OP-10/140` | 7 / 6 / 12 / 4 / 3 / 3 / 2 | Bancos con dotación según ruta (`f = 0,85` manual). | Modelo de ayuda mecánica, masas con útiles, extracción, alcances y gálibo de carga. |
+| `CUL-01` | 45 | Haas VF-4SS como comparador del centro vertical, recorridos 1.270 × 508 × 635 mm, husillo 12.000 rpm y cambiador 30+1. [Catálogo, p. 2](https://pub-aem.haascnc.com/content/dam/haascnc/assets/seriesflyers/20.01_vfss_4-pager.pdf). | Plano con indexador, útiles, extracción y mantenimiento por amarre (`8+19+18` dedicados). |
+| `CUL-03` | 4 | MecWash Maxi 600 / MWX600. | Cribado nominal de cámara en la ficha. Siguen sin oferta el ciclo con cuna, la masa del útil y el plano de instalación. |
+| `TAP-01` | 5 | Escenario 1 (`E1`), con cuatro conjuntos preajustados en ATC (validado DES). | Centro compatible con barras, cuna de 8°, amarre estabilizado y cuatro cambios de 12 s. |
 | `TAP-03` | 1 | Lavado acuoso por cestas de cuatro. | Equipo y cuna con receta de 210 s por cesta, consumos y medidas de instalación. |
-| `OP-20` | 2 | Haas ST-30L / CMZ TA Z1100. | Referencia de dos tornos. Siguen sin cerrar el ciclo ofertado, las tres posiciones de amarre y el cargador. |
+| `OP-20` | 1 + 1 res. | Haas ST-30L / CMZ TA Z1100 (`OP-20-1` en servicio + `OP-20-RES` interior). | Referencia de un torno en servicio al 82,50 % nominal + plaza contigua de reserva. Siguen sin cerrar el ciclo ofertado, las tres posiciones de amarre y el cargador. |
 | `OP-30–50` | 4 | **Komatsu NTC GPM320** (escalón inmediato superior al GPM240, descartado por volteo de 240 < 248 mm): volteo máximo **Ø320 mm** (`+72 mm` sobre los 248 mm libres de preforma en eje excéntrico), longitud máx. 1.500 mm, 2 husillos, fresa interior Ø330 mm, cuerpo **6,800 × 4,680 × 3,050 m** (60.000 kg; **9,80 × 8,68 m = 85,06 m²** con bandas de estudio de 1,5/2,0 m frente al módulo histórico de 9,5 × 8,0 m). Comparador europeo multitarea turn-mill: **WFL M35/M40 MILLTURN** (volteo **Ø520 mm**, distancia entre puntos 1.000–2.000 mm). [Komatsu GPM320](https://www.komatsu.com/en-us/products/equipment/machine-tools/crankshaft-processing-machines/gpm320) · [WFL M35](https://www.wfl.at/en/machines/millturn/m30-m30-g-m35-m35-g) · [WFL M40](https://www.wfl.at/en/machines/millturn/m40-m40-g-m40x-m40x-g). | Oferta de equipo que ejecute la secuencia turn-mill con amarre continuo, gálibo real con garras y plano de periféricos. |
-| `OP-60/110` | 4 compartidas | Mollart DrillSprint, 3,000 × 1,500 m para 750 mm de profundidad de taladro, motor de husillo de 7,5 kW y rango Ø2–22 mm con un husillo. Su opción de giro admite hasta Ø72 mm. Widma FLEX OH-900 publica longitudes de 500–900 mm y envolvente máxima Ø210 mm para taladrado de agujeros de aceite. [Mollart, p. 4](https://www.graffmachinetools.com/upload_area/78-baitygundrill/misc/mollart.pdf) · [Widma FLEX OH](https://www.widma.com/product/flex-series-machines/flex-oh-series-flex-machine-for-crankshaft-oil-hole-drilling/). | Cuna, alcance y ciclo de ambos programas. Verificar el acceso a galerías en OP-60, el amarre y los diez taladros de brida en OP-110, y la refrigeración con la configuración ofertada. |
+| `OP-60/110` | 3 compartidas | Mollart DrillSprint, 3,000 × 1,500 m para 750 mm de profundidad de taladro, motor de husillo de 7,5 kW y rango Ø2–22 mm con un husillo. Su opción de giro admite hasta Ø72 mm. Widma FLEX OH-900 publica longitudes de 500–900 mm y envolvente máxima Ø210 mm para taladrado de agujeros de aceite. [Mollart, p. 4](https://www.graffmachinetools.com/upload_area/78-baitygundrill/misc/mollart.pdf) · [Widma FLEX OH](https://www.widma.com/product/flex-series-machines/flex-oh-series-flex-machine-for-crankshaft-oil-hole-drilling/). | Cuna, alcance y ciclo de ambos programas. Verificar el acceso a galerías en OP-60, el amarre y los diez taladros de brida en OP-110, y la refrigeración con la configuración ofertada. |
 | `OP-70` | 2 | Inducción con enfriador, tanque de polímero y extracción. [Gama industrial EMA Indutec](https://www.ema-indutec.com/the-company/download/). | Generador, útiles, potencia absorbida, circuito de temple y envolvente de mantenimiento. |
 | `OP-80` | 3 | Candidato Nabertherm W 2200/.. A de convección, variante de 600 °C. Carga máxima 1.500 kg, cámara 1.000 × 2.250 × 1.000 mm, cuerpo 1.980 × 3.100 × 2.560 mm y calefacción trifásica de 96 kW por unidad. Quedan unos 405 kg de capacidad nominal para la cesta y accesorios de la carga de 36 piezas. [Catálogo, p. 45](https://nabertherm.com/sites/default/files/2023-05/thermalprocesstechnology_english.pdf). | Cesta, gálibo con carro extraído, carga realmente admisible con la distribución propuesta, uniformidad a 150–180 °C y ciclo de 5.040 s. La conexión puede superar la potencia de calefacción publicada. |
 | `OP-90` | 4 | Plataforma JUNKER JUCRANK para rectificado de cigüeñales, comparador de familia. [Catálogo](https://www.junker-group.com/fileadmin/user_upload/Prospekte/JUNKER_JUCRANK_en.pdf). | Configuración de pieza, filtrado CBN de aceite segregado, extracción de neblina y cambio de muelas. |
@@ -174,7 +184,7 @@ recorridos.
   (planitud para retráctil), protecciones, inspección y coordinación con PCI.
   Aplicando el criterio de escalón inmediato superior sobre el `Ast` derivado
   del comparador `BT Reflex RRE200H` (abajo), se adopta **pasillo de trabajo
-  de 3,60 m** para los redibujos comerciales de `I-50` y `U-50` (conservando
+  de 3,60 m** para los redibujos comerciales de `I-45` y `U-45` (conservando
   `4,2 m` como antecedente de contrapesada `EFG 320`): `ALM-PT 5N` ocupa
   **3.956,04 m² (`66,6 × 59,4 m`)** y `ALM-ENT 5N` **1.204,16 m²
   (`42,4 × 28,4 m`)**, sumando **5.160,20 m²** frente a los `10.023,18 m²` de

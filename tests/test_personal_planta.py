@@ -113,7 +113,8 @@ def test_referencia_completa_conserva_rutas_lotes_y_parque():
             assert personal[1:3] == pytest.approx(original[1:3], abs=1e-8)
     assert obtenido.terminadas == {f: 540 for f in rutas}
     assert not any(motor.espera_personal_s.values())
-    assert pico_reserva(motor.traza_personal, parque) == parque
+    picos = pico_reserva(motor.traza_personal, parque)
+    assert picos == {**parque, "centro_culata": 41}
 
 
 def test_preparacion_compartida_entre_suboperaciones_se_conserva():

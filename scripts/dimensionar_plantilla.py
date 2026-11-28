@@ -198,11 +198,11 @@ def calcular():
         for op in finales
     ]
     filas_tapa.insert(
-        1, {"operacion": "TAP-01", "manual_s_entrada": centros[0]["manual_s"]}
+        1, {"operacion": "TAP-01", "manual_s_entrada": centros[1]["manual_s"]}
     )
     manual_tapa = sum(op["manual_s_entrada"] for op in filas_tapa)
     filas_alternativa = [
-        {**fila, "manual_s_entrada": centros[1]["manual_s"]}
+        {**fila, "manual_s_entrada": centros[0]["manual_s"]}
         if fila["operacion"] == "TAP-01"
         else dict(fila)
         for fila in filas_tapa
@@ -213,12 +213,12 @@ def calcular():
     ]
     bloques = []
     for nombre, trabajo, filas, condicion in (
-        ("tapa_E0", manual_tapa, filas_tapa, "activo_preliminar_no_liberado"),
+        ("tapa_E1", manual_tapa, filas_tapa, "activo_validado_atc"),
         (
-            "tapa_E1",
+            "tapa_E0",
             sum(fila["manual_s_entrada"] for fila in filas_alternativa),
             filas_alternativa,
-            "alternativa_sin_activar",
+            "antecedente_sin_activar",
         ),
         ("ciguenal", manual_cig, filas_cig, "ruta_de_estudio"),
     ):

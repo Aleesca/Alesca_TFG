@@ -283,7 +283,7 @@ def test_equivalencia_motor_personal_ventana_real_540():
     fases_cat = adaptar_fases(leer_catalogo(), rutas)
     fases_res = fases_reserva(rutas)
 
-    # 124 puestos (H-RES-01)
+    # 116 puestos (H-RES-01)
     mp_124 = MotorPersonal(rutas, parque, parque, fases_res)
     res_mp_124 = mp_124.correr(llegadas, comprobar=True)
     res_me_124 = ejecutar(
@@ -295,13 +295,13 @@ def test_equivalencia_motor_personal_ventana_real_540():
         dict(mp_124.reserva_personal_s), rel=0, abs=1e-8
     )
     assert res_me_124.traza_personal == tuple(mp_124.traza_personal)
-    assert sum(parque.values()) == 124
+    assert sum(parque.values()) == 116
 
-    # 96 puestos dedicados
+    # 86 puestos dedicados
     mp_cat = MotorPersonal(rutas, parque, parque, fases_cat)
     mp_cat.correr(llegadas, comprobar=True)
     picos_96 = pico_reserva(mp_cat.traza_personal, parque)
-    assert sum(picos_96.values()) == 96
+    assert sum(picos_96.values()) == 86
 
     mp_96 = MotorPersonal(rutas, parque, picos_96, fases_cat)
     res_mp_96 = mp_96.correr(llegadas, comprobar=True)
@@ -315,7 +315,7 @@ def test_equivalencia_motor_personal_ventana_real_540():
     )
     assert res_me_96.traza_personal == tuple(mp_96.traza_personal)
 
-    # 89 puestos polivalentes
+    # 72 puestos polivalentes
     grupo_por_recurso = {"recepcion": "recepcion_comun"}
     for familia, ruta in rutas.items():
         for paso in ruta:
@@ -328,7 +328,7 @@ def test_equivalencia_motor_personal_ventana_real_540():
         ),
         tuple(dict.fromkeys(grupo_por_recurso.values())),
     )
-    assert sum(picos_89.values()) == 89
+    assert sum(picos_89.values()) == 72
 
     mp_89 = MotorPersonal(
         rutas, parque, picos_89, fases_cat, grupo_por_recurso=grupo_por_recurso
