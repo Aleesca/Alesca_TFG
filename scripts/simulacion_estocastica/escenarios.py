@@ -42,18 +42,25 @@ class FalloExplicito:
     reparacion_s: float
 
 
+RELOJ_PARED = "pared"
+RELOJ_OPERATIVO = "operativo"
+RELOJES_FALLO = (RELOJ_PARED, RELOJ_OPERATIVO)
+
+
 @dataclass(frozen=True, eq=False)
 class LeyFallo:
-    """Hipótesis de fallo sobre el reloj, no sobre horas de máquina.
+    """Hipótesis de fallo exponencial sobre reloj de pared u operativo (busy-time).
 
-    El tiempo hasta el fallo y la reparación se extraen de una exponencial
-    con esa media. El reloj sigue corriendo con la máquina parada o libre,
-    así que la media no es un MTBF de tiempo operativo.
+    ``reloj='pared'`` mantiene el comportamiento previo sobre tiempo transcurrido.
+    ``reloj='operativo'`` acumula la exposición solo mientras la unidad permanece
+    ``OCUPADA`` y la congela en espera, bloqueo, parada o reparación (Chwif, Banks
+    y Vieira, 2014; Michaloski et al., 2010).
     """
 
     media_ttf_s: float
     media_reparacion_s: float
     max_fallos_por_unidad: int = 20
+    reloj: str = RELOJ_PARED
 
 
 @dataclass(frozen=True, eq=False)
@@ -67,6 +74,7 @@ class Politica:
     mantenedores: int = 1
     fallos: tuple[FalloExplicito, ...] = ()
     ley: LeyFallo | None = None
+    leyes_por_recurso: dict[str, LeyFallo] | None = None
 
 
 def _finito_no_negativo(valor: float, nombre: str) -> None:
@@ -75,6 +83,16 @@ def _finito_no_negativo(valor: float, nombre: str) -> None:
         raise TypeError(nombre)
     if not math.isfinite(valor) or valor < 0:
         raise ValueError(nombre)
+
+
+def _validar_ley(ley: LeyFallo) -> None:
+    """Valida medias, tope de fallos y tipo de reloj de una ``LeyFallo``."""
+    if not ley.media_ttf_s > 0 or not ley.media_reparacion_s > 0:
+        raise ValueError("media de fallo")
+    if not 1 <= ley.max_fallos_por_unidad <= MAX_FALLOS_POR_UNIDAD:
+        raise ValueError("tope de fallos")
+    if ley.reloj not in RELOJES_FALLO:
+        raise ValueError("reloj de fallo")
 
 
 def validar_politica(politica: Politica) -> None:
@@ -90,8 +108,11 @@ def validar_politica(politica: Politica) -> None:
         raise ValueError("medios de transporte")
     if not 1 <= politica.mantenedores <= MAX_MANTENEDORES:
         raise ValueError("mantenedores")
-    if politica.ley is not None and politica.fallos:
+    tiene_leyes_rec = bool(politica.leyes_por_recurso)
+    if (politica.ley is not None or tiene_leyes_rec) and politica.fallos:
         raise ValueError("la ley de fallo y los fallos explicitos no se mezclan")
+    if politica.ley is not None and tiene_leyes_rec:
+        raise ValueError("no mezclar ley global y leyes_por_recurso")
     for fallo in politica.fallos:
         _finito_no_negativo(fallo.inicio_s, "inicio de fallo")
         if not fallo.reparacion_s > 0 or fallo.reparacion_s > MAX_HORIZONTE_S:
@@ -99,10 +120,12 @@ def validar_politica(politica: Politica) -> None:
         if fallo.unidad < 0:
             raise ValueError("unidad")
     if politica.ley is not None:
-        if not politica.ley.media_ttf_s > 0 or not politica.ley.media_reparacion_s > 0:
-            raise ValueError("media de fallo")
-        if not 1 <= politica.ley.max_fallos_por_unidad <= MAX_FALLOS_POR_UNIDAD:
-            raise ValueError("tope de fallos")
+        _validar_ley(politica.ley)
+    if politica.leyes_por_recurso is not None:
+        for recurso, ley in politica.leyes_por_recurso.items():
+            if not isinstance(recurso, str) or not recurso:
+                raise ValueError("recurso de ley de fallo")
+            _validar_ley(ley)
 
 
 def validate_run_limits(

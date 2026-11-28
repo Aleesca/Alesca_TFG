@@ -21,7 +21,14 @@ from heapq import heappush
 
 from simulacion_determinista import simulacion_determinista as determinista
 
-from .escenarios import MAX_EVENTOS, Politica, validar_politica
+from .escenarios import (
+    MAX_EVENTOS,
+    RELOJ_OPERATIVO,
+    RELOJ_PARED,
+    LeyFallo,
+    Politica,
+    validar_politica,
+)
 from .muestreo import duracion, exige_ciclo, exige_fallo, exponencial
 
 AVERIADA = 4
@@ -112,6 +119,9 @@ class ResultadoEstocastico:
     averia_pieza_s: dict[tuple[str, int], float] = field(default_factory=dict)
     sobre_recurso_s: dict[str, float] = field(default_factory=dict)
     traza_personal: tuple[dict, ...] = ()
+    reparacion_por_recurso_s: dict[str, float] = field(default_factory=dict)
+    espera_mantenimiento_por_recurso_s: dict[str, float] = field(default_factory=dict)
+    fallos_por_recurso: dict[str, int] = field(default_factory=dict)
 
 
 class MotorEstocastico(determinista.Motor):
@@ -142,6 +152,11 @@ class MotorEstocastico(determinista.Motor):
         self.espera_mantenimiento_s = 0.0
         self.libre_s = 0.0
         self.fallos = 0
+        self.reparacion_por_recurso_s: dict[str, float] = {r: 0.0 for r in parque}
+        self.espera_mantenimiento_por_recurso_s: dict[str, float] = {
+            r: 0.0 for r in parque
+        }
+        self.fallos_por_recurso: dict[str, int] = {r: 0 for r in parque}
         self.mantenedores_ocupados = 0
         self.cola_mant: list[tuple[str, int]] = []
         self.medios_ocupados = 0
@@ -192,6 +207,10 @@ class MotorEstocastico(determinista.Motor):
                 unidad.reparacion_inicio = None
                 unidad.espera_desde = None
                 unidad.cuenta_fallos = 0
+                unidad.op_fallo_desde = None
+                unidad.ttf_operativo_restante = None
+                unidad.reparacion_siguiente = 0.0
+                unidad.op_fallo_token = 0
                 unidad.liquidada = False
                 unidad.fase_estado = None
                 unidad.sub_actual_id = None
@@ -255,6 +274,11 @@ class MotorEstocastico(determinista.Motor):
                 if self._con_personal and self.registrar_traza
                 else ()
             ),
+            reparacion_por_recurso_s=dict(self.reparacion_por_recurso_s),
+            espera_mantenimiento_por_recurso_s=dict(
+                self.espera_mantenimiento_por_recurso_s
+            ),
+            fallos_por_recurso=dict(self.fallos_por_recurso),
         )
 
     def _sobre_recurso_medio(self) -> dict[str, float]:
@@ -283,12 +307,22 @@ class MotorEstocastico(determinista.Motor):
         """Detiene la cola de eventos al alcanzar el horizonte configurado."""
         self.eventos.clear()
 
+    def _ley_de(self, nombre: str) -> LeyFallo | None:
+        """Devuelve la ley de fallos aplicable al recurso ``nombre``."""
+        if self.politica.leyes_por_recurso is not None:
+            return self.politica.leyes_por_recurso.get(nombre)
+        return self.politica.ley
+
     def _comprobar_unidades(self):
-        """Comprueba que todos los fallos explícitos apunten a unidades válidas."""
+        """Comprueba que todos los fallos explícitos y leyes apunten a recursos válidos."""
         for fallo in self.politica.fallos:
             recurso = self.recursos.get(fallo.recurso)
             if recurso is None or fallo.unidad >= recurso.unidades:
                 raise ValueError("fallo fuera de parque")
+        if self.politica.leyes_por_recurso is not None:
+            for nombre in self.politica.leyes_por_recurso:
+                if nombre not in self.recursos:
+                    raise ValueError("ley de fallo fuera de parque")
 
     def _programar_fallos(self):
         """Programa fallos explícitos o el primer fallo aleatorio de cada unidad."""
@@ -305,15 +339,21 @@ class MotorEstocastico(determinista.Motor):
                     fallo.recurso, fallo.unidad, fallo.reparacion_s
                 ),
             )
-        if self.politica.ley is None:
+        if self.politica.ley is None and not self.politica.leyes_por_recurso:
             return
         for nombre in sorted(self.recursos):
+            ley = self._ley_de(nombre)
+            if ley is None:
+                continue
             for indice in range(self.recursos[nombre].unidades):
-                self._siguiente_fallo(nombre, indice, 0.0)
+                if ley.reloj == RELOJ_OPERATIVO:
+                    self._preparar_fallo_operativo(nombre, indice)
+                else:
+                    self._siguiente_fallo(nombre, indice, 0.0)
 
     def _siguiente_fallo(self, nombre, indice, desde):
-        """Programa el siguiente fallo exponencial para ``(nombre, indice)``."""
-        ley = self.politica.ley
+        """Programa el siguiente fallo exponencial en reloj de pared."""
+        ley = self._ley_de(nombre)
         unidad = self.recursos[nombre].parque[indice]
         if ley is None or unidad.cuenta_fallos >= ley.max_fallos_por_unidad:
             return
@@ -332,6 +372,75 @@ class MotorEstocastico(determinista.Motor):
                 nombre, indice, reparacion
             ),
         )
+
+    def _preparar_fallo_operativo(self, nombre, indice):
+        """Extrae el próximo TTF operativo (busy-time) y reparación para la unidad."""
+        ley = self._ley_de(nombre)
+        unidad = self.recursos[nombre].parque[indice]
+        unidad.op_fallo_desde = None
+        unidad.op_fallo_token += 1
+        if ley is None or unidad.cuenta_fallos >= ley.max_fallos_por_unidad:
+            unidad.ttf_operativo_restante = None
+            unidad.reparacion_siguiente = 0.0
+            return
+        unidad.ttf_operativo_restante = exponencial(self.rng_fallos, ley.media_ttf_s)
+        unidad.reparacion_siguiente = exponencial(
+            self.rng_fallos, ley.media_reparacion_s
+        )
+
+    def _activar_reloj_operativo(self, nombre, indice):
+        """Reanuda el descuento de TTF operativo mientras la unidad está ``OCUPADA``."""
+        unidad = self.recursos[nombre].parque[indice]
+        if unidad.ttf_operativo_restante is None or unidad.op_fallo_desde is not None:
+            return
+        unidad.op_fallo_desde = self.ahora
+        unidad.op_fallo_token += 1
+        token_op = unidad.op_fallo_token
+        instante = self.ahora + unidad.ttf_operativo_restante
+        if self.horizonte_s is not None and instante >= self.horizonte_s:
+            return
+        self.programar(
+            instante,
+            determinista.CIERRE,
+            "",
+            -1,
+            indice,
+            lambda nombre=nombre, indice=indice, token_op=token_op: (
+                self._fallar_operativo_si(nombre, indice, token_op)
+            ),
+        )
+
+    def _pausar_reloj_operativo(self, nombre, indice):
+        """Congela el contador de TTF operativo al salir la unidad de ``OCUPADA``."""
+        unidad = self.recursos[nombre].parque[indice]
+        if unidad.op_fallo_desde is None:
+            return
+        consumido = max(0.0, self.ahora - unidad.op_fallo_desde)
+        if unidad.ttf_operativo_restante is not None:
+            unidad.ttf_operativo_restante = max(
+                0.0, unidad.ttf_operativo_restante - consumido
+            )
+        unidad.op_fallo_desde = None
+        unidad.op_fallo_token += 1
+
+    def _fallar_operativo_si(self, nombre, indice, token_op):
+        """Ejecuta el fallo operativo si el token sigue vigente y la unidad ocupada."""
+        unidad = self.recursos[nombre].parque[indice]
+        if (
+            unidad.op_fallo_token != token_op
+            or unidad.op_fallo_desde is None
+            or unidad.estado != determinista.OCUPADA
+        ):
+            return
+        unidad.op_fallo_desde = None
+        unidad.ttf_operativo_restante = None
+        unidad.op_fallo_token += 1
+        self._fallar(nombre, indice, unidad.reparacion_siguiente)
+
+    def _terminar(self, nombre, indice):
+        """Congela el reloj operativo al concluir el paso y delega el cierre."""
+        self._pausar_reloj_operativo(nombre, indice)
+        return super()._terminar(nombre, indice)
 
     def _programar_llegada(self, llegada, ordinal):
         """Programa la llegada siguiente si cae antes del horizonte."""
@@ -496,6 +605,7 @@ class MotorEstocastico(determinista.Motor):
                     nombre, indice, token
                 ),
             )
+            self._activar_reloj_operativo(nombre, indice)
             return
 
         self._sumar_libre(unidad)
@@ -543,6 +653,7 @@ class MotorEstocastico(determinista.Motor):
                     )
                 )
             unidad.subops_pendientes.append((sub.id, segmentos))
+        self._activar_reloj_operativo(nombre, indice)
         self._suboperacion(nombre, indice)
 
     def _suboperacion(self, nombre, indice):
@@ -557,7 +668,7 @@ class MotorEstocastico(determinista.Motor):
             unidad.fase_estado = None
             unidad.sub_actual_id = None
             unidad.segmento_actual = None
-            super()._terminar(nombre, indice)
+            self._terminar(nombre, indice)
             return
         sub_id, segmentos = unidad.subops_pendientes.popleft()
         unidad.sub_actual_id = sub_id
@@ -827,7 +938,9 @@ class MotorEstocastico(determinista.Motor):
         unidad = self.recursos[nombre].parque[indice]
         if unidad.estado == AVERIADA or unidad.fallo_al_soltar:
             return
+        self._pausar_reloj_operativo(nombre, indice)
         self.fallos += 1
+        self.fallos_por_recurso[nombre] += 1
         unidad.cuenta_fallos += 1
         unidad.reparacion_prevista = reparacion
         if unidad.estado == determinista.OCUPADA:
@@ -1004,7 +1117,7 @@ class MotorEstocastico(determinista.Motor):
         unidad.fallo_al_soltar = True
         if grupo is not None:
             self._despachar_personal(grupo)
-        super()._terminar(nombre, indice)
+        self._terminar(nombre, indice)
 
     def _anotar_op(self, piezas, familia, identificador_op, inicio, fin, indice):
         """Registra un tramo no vacío de operación en la ficha de cada pieza."""
@@ -1028,7 +1141,9 @@ class MotorEstocastico(determinista.Motor):
         """Asigna un mantenedor y programa el fin de reparación."""
         unidad = self.recursos[nombre].parque[indice]
         self.mantenedores_ocupados += 1
-        self.espera_mantenimiento_s += self.ahora - unidad.espera_desde
+        espera = self.ahora - unidad.espera_desde
+        self.espera_mantenimiento_s += espera
+        self.espera_mantenimiento_por_recurso_s[nombre] += espera
         unidad.espera_desde = None
         unidad.reparacion_inicio = self.ahora
         duracion_rep = unidad.reparacion_prevista
@@ -1047,9 +1162,13 @@ class MotorEstocastico(determinista.Motor):
         """Completa la reparación, imputa el tiempo de avería y reanuda o libera."""
         self.mantenedores_ocupados -= 1
         self.reparacion_s += duracion_rep
+        self.reparacion_por_recurso_s[nombre] += duracion_rep
         unidad = self.recursos[nombre].parque[indice]
         unidad.reparacion_inicio = None
         self._imputar_averia_interrumpida(unidad)
+        ley = self._ley_de(nombre)
+        if ley is not None and ley.reloj == RELOJ_OPERATIVO:
+            self._preparar_fallo_operativo(nombre, indice)
         tiene_trabajo_pendiente = (
             unidad.interrumpida
             and unidad.trabajo is not None
@@ -1078,7 +1197,7 @@ class MotorEstocastico(determinista.Motor):
                 self._arrancar(nombre)
         self._despachar_mantenedores()
         self._soltar_bloqueos(nombre)
-        if self.politica.ley is not None:
+        if ley is not None and ley.reloj == RELOJ_PARED:
             self._siguiente_fallo(nombre, indice, self.ahora)
 
     def _despachar_mantenedores(self):
@@ -1112,11 +1231,13 @@ class MotorEstocastico(determinista.Motor):
                     nombre, indice, token
                 ),
             )
+            self._activar_reloj_operativo(nombre, indice)
             return
 
         unidad.estado = determinista.OCUPADA
         unidad.interrumpida = False
         unidad.sub_inicio_s = self.ahora
+        self._activar_reloj_operativo(nombre, indice)
         if unidad.segmento_actual is not None:
             self._iniciar_segmento_actual(nombre, indice)
         elif unidad.sub_actual_id is not None:
@@ -1233,10 +1354,14 @@ class MotorEstocastico(determinista.Motor):
                     self._liquidar_trabajo(nombre, indice)
                 elif unidad.estado == AVERIADA:
                     if unidad.reparacion_inicio is not None:
-                        self.reparacion_s += self.ahora - unidad.reparacion_inicio
+                        parcial = self.ahora - unidad.reparacion_inicio
+                        self.reparacion_s += parcial
+                        self.reparacion_por_recurso_s[nombre] += parcial
                         unidad.reparacion_inicio = None
                     elif unidad.espera_desde is not None:
-                        self.espera_mantenimiento_s += self.ahora - unidad.espera_desde
+                        parcial = self.ahora - unidad.espera_desde
+                        self.espera_mantenimiento_s += parcial
+                        self.espera_mantenimiento_por_recurso_s[nombre] += parcial
                         unidad.espera_desde = None
                     self._imputar_averia_interrumpida(unidad)
         return super()._resultado(en_curso)

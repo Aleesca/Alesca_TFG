@@ -248,6 +248,50 @@ def test_el_destino_parado_en_vuelo_no_pierde_la_pieza():
     assert resultado.reparacion_s == 10
 
 
+def test_reloj_operativo_congela_en_libre_y_separa_recursos():
+    # Máquina 'a' trabaja 1 s cada 100 s (1% utilización); 'b' sin ley de fallo.
+    rutas = {"CUL": (_paso("a", 1.0), _paso("b", 1.0))}
+    parque = {"a": 1, "b": 1}
+    llegadas = [det.Llegadas("CUL", 50, 100.0)]
+    ley_op = LeyFallo(
+        media_ttf_s=10.0, media_reparacion_s=2.0, max_fallos_por_unidad=50, reloj="operativo"
+    )
+    ley_pared = LeyFallo(
+        media_ttf_s=10.0, media_reparacion_s=2.0, max_fallos_por_unidad=50, reloj="pared"
+    )
+    res_op = ejecutar(
+        rutas,
+        parque,
+        llegadas,
+        politica=Politica(leyes_por_recurso={"a": ley_op}, mantenedores=1),
+        semilla=20261116,
+        replicas=1,
+        comprobar=True,
+    )[0]
+    res_pared = ejecutar(
+        rutas,
+        parque,
+        llegadas,
+        politica=Politica(leyes_por_recurso={"a": ley_pared}, mantenedores=1),
+        semilla=20261116,
+        replicas=1,
+        comprobar=True,
+    )[0]
+    assert res_op.fallos_por_recurso["b"] == 0
+    assert res_op.reparacion_por_recurso_s["b"] == 0.0
+    assert sum(res_op.fallos_por_recurso.values()) == res_op.fallos
+    assert sum(res_op.reparacion_por_recurso_s.values()) == pytest.approx(
+        res_op.reparacion_s
+    )
+    assert sum(res_op.espera_mantenimiento_por_recurso_s.values()) == pytest.approx(
+        res_op.espera_mantenimiento_s
+    )
+    # Con 50 s operativos y MTTF=10 s, el reloj operativo falla ~5 veces (<=15),
+    # mientras que el reloj de pared sobre 5.000 s alcanza el tope de 50 fallos.
+    assert 1 <= res_op.fallos <= 15
+    assert res_pared.fallos == 50
+
+
 def test_el_paquete_no_ejecuta_ni_abre_red():
     prohibido = ("eval(", "exec(", "pickle", "subprocess", "socket", "urllib")
     for ruta in PAQUETE.glob("*.py"):

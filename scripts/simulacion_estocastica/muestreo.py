@@ -75,5 +75,5 @@ def exige_ciclo(politica: Politica, rng) -> None:
 
 def exige_fallo(politica: Politica, rng) -> None:
     """Exige un generador cuando se configura una ley de fallos."""
-    if politica.ley is not None and rng is None:
+    if (politica.ley is not None or bool(politica.leyes_por_recurso)) and rng is None:
         raise ValueError("falta el generador de fallo")
