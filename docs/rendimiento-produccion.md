@@ -100,6 +100,25 @@ otra métrica si existe retrabajo. Un 4 % de rechazo no es un 4 % de paradas
 ni una reserva de tiempo. La calidad alta por sí sola tampoco permite
 concluir que el coste sea anticompetitivo.
 
+Tras revisar las métricas de proceso y los estudios de líneas de mecanizado
+de tren motriz (`data/fabricacion/fuentes/metricas-disponibilidad-proceso.json`),
+se mantiene **η = 0,9906 (`303.461` entradas/familia)** como hipótesis de calidad
+y se retira la interpretación del **`0,85` como disponibilidad técnica de máquina**
+(el 85 % corresponde al benchmark convencional de OEE global, no a fiabilidad de
+centros CNC). En el dimensionado preliminar previo, ese `0,85` se reinterpreta
+como **factor combinado de capacidad efectiva preliminar (`F_cap = 0,85`)**,
+conservando la fracción manual utilizable `f = 0,85` para operarios. Para el
+modelado dinámico de equipos se adopta **disponibilidad técnica VDI 3423** con
+hipótesis base **`A_T = 99,6 %`** y escenarios de sensibilidad en **`98,0 %`**
+(requisito contractual de [ZF Friedrichshafen AG, 2022, §1.5.3](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=203))
+y **`95,0 %`** (estrés de línea: Toyota `94,92 %`, bloques Rozak et al. `90,1–95,8 %`,
+cárteres Sinaga y Sinaga `93,7 %`). Conforme a **ISO 22400-2:2014**, el cambio
+automático de herramienta (ATC), el indexado y los auxiliares previstos permanecen
+en el ciclo estándar y los reglajes se computan una sola vez, sin multiplicar por
+un factor `P` plano que genere doble cómputo. El OEE se reserva como KPI
+diagnóstico por estación obtenido como salida de la simulación, nunca como
+multiplicador único de diseño de planta.
+
 ## Extrapolación estadística al programa de 900.000 buenas
 
 Se usa el recuento documentado de 164 rechazos sobre 17.441, no 664.

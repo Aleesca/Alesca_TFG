@@ -174,6 +174,55 @@ El [contraste estocástico de perfiles de personal](dimensionado-plantilla.md#co
 usa la misma ventana y semilla. Su diseño de réplicas y sus resultados se
 describen en el dimensionado de plantilla.
 
+### Contraste Monte Carlo sobre reloj nominal con `LeyFallo` operativa
+
+Para corregir la interpretación de `0,85` como disponibilidad de máquina sin
+incurrir en doble descuento, [`MotorEstocastico`](../scripts/simulacion_estocastica/motor.py)
+incorpora en [`LeyFallo`](../scripts/simulacion_estocastica/escenarios.py) el
+**reloj operativo (`reloj="operativo"`, *busy-time*)** —la exposición a fallo
+avanza solo mientras la unidad está `OCUPADA` y se congela en espera, bloqueo,
+parada o reparación, conforme a Chwif, Banks y Vieira (2014) y Michaloski et al.
+(2010, NIST), con política explícita `preempt-resume`— y leyes de fallo por
+recurso (`leyes_por_recurso`, dejando sin avería mecánica CNC los 6 puestos
+manuales/recepción/control que conservan `f = 0,85`).
+
+El [contraste de disponibilidad estocástica](../scripts/contrastar_disponibilidad_estocastica.py)
+ejecuta `12` réplicas Monte Carlo (`semilla = 20261116`, `CV = 0,05`, `3`
+mantenedores) sobre el **takt nominal real de entradas (`66,908 s/entrada`**,
+correspondiente a `303.461` entradas en `5.640 h`, sin aplicar `0,85` al reloj)
+y compara el parque de referencia (`parque_base_F085`, `124` puestos) frente al
+techo estático al `99,6 %` en equipos (`parque_estatico_996`, `111` puestos:
+`-7` `centro_culata`, `-1` `lavadora_culata`, `-1` `metrologia_culata`, `-1`
+`centro_tapa`, `-1` `OP-60/110`, `-1` `OP-90`, `-1` `OP-130`):
+
+| Parque y escenario (`540` entradas/fam., reloj `66,908 s`) | Makespan medio / máx. (s) | Plazo $\le +5\,\%$ | Fallos medios | Cuello de botella (reloj) | Estancia media `CUL / TAP / CIG` (s) | `P95` `CIG` (s) |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| `parque_base_F085` (124) · `R0_nominal` | `44.053 / 44.053` | `1/1` | `0,0` | `metrologia_culata` (`69,0 %`) | `4.235 / 1.255 / 8.644` | `10.326` |
+| `parque_base_F085` (124) · `A996_base` (`99,6 %`) | `44.466 / 48.861` | `11/12` | `5,0` | `metrologia_culata` (`68,4 %`) | `4.251 / 1.311 / 8.709` | `10.400` |
+| `parque_base_F085` (124) · `A980_ZF` (`98,0 %`) | `45.787 / 51.008` | `8/12` | `21,0` | `metrologia_culata` (`66,5 %`) | `4.331 / 1.775 / 9.532` | `12.027` |
+| `parque_base_F085` (124) · `A950_estres` (`95,0 %`) | `63.457 / 76.076` | `0/12` | `42,8` | `metrologia_culata` (`48,7 %`) | `5.196 / 3.434 / 12.888` | `23.137` |
+| `parque_estatico_996` (111) · `R0_nominal` | `46.106 / 46.106` | `1/1` | `0,0` | `equilibradora_OP130` (`76,9 %`) | `4.273 / 1.255 / 10.830` | `11.487` |
+| `parque_estatico_996` (111) · `A996_base` (`99,6 %`) | `46.464 / 49.440` | `11/12` | `4,8` | `equilibradora_OP130` (`76,3 %`) | `4.327 / 1.294 / 11.009` | `11.707` |
+| `parque_estatico_996` (111) · `A980_ZF` (`98,0 %`) | `48.234 / 54.567` | `9/12` | `20,3` | `equilibradora_OP130` (`73,7 %`) | `4.549 / 1.698 / 11.777` | `13.447` |
+| `parque_estatico_996` (111) · `A950_estres` (`95,0 %`) | `68.013 / 80.979` | `0/12` | `42,3` | `equilibradora_OP130` (`52,6 %`) | `6.093 / 3.435 / 18.828` | `31.736` |
+
+La comparación confirma la decisión metodológica (Opción A): el parque con margen
+`F_cap = 0,85` absorbe `A_T = 99,6 %` y `98,0 %` (ZF/VDI 3423) con mínima
+inflación de estancia (`+0,4 %` a `+2,3 %` en `CUL` y `CIG`), mientras recortar
+al techo estático del `99,6 %` traslada el cuello de botella a `equilibradora_OP130`
+(una única unidad al `~97 %` en régimen) y eleva la estancia media de cigüeñal en
+`+26,4 %` en `A996_base` (`11.009` frente a `8.709 s`) y su `P95` hasta `31.736 s`
+bajo estrés (`A950_estres`). En consecuencia, se mantiene `U-50` congelado como
+referencia comercial y se evalúa cualquier ajuste puntual de equipos por criterio
+de flujo en DES (caudal, nivel de servicio, `WIP`, `P95` y espera de mantenedor),
+conservando el OEE y la eficiencia técnica ISO 22400-2 únicamente como diagnóstico
+por estación en `data/fabricacion/resultados/contraste-disponibilidad-estocastica.json`
+y las fuentes en `data/fabricacion/fuentes/metricas-disponibilidad-proceso.json`.
+
+```sh
+bash scripts/uv.sh run --locked python scripts/contrastar_disponibilidad_estocastica.py
+```
+
 Se conservan dos referencias para orientar esa revisión posterior:
 
 - [Armillotta, *On the role of complexity in machining time estimation*](https://d-nb.info/1230382232/34):
