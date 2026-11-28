@@ -33,22 +33,18 @@ El edificio supera 1.000 m² en planta. En el encaje ordinario, reservar 6 m de 
 
 ## Altura libre y ampliación
 
-La altura libre se mide desde el pavimento terminado hasta el intradós más bajo de la estructura en cada zona de almacén. En el cribado se toma el suelo como primer nivel y una unidad cargada de 1,50 m. El valor de 1,50 m procede de la hipótesis de suministro de preformas y se adopta también para producto terminado hasta disponer de cotas de embalaje. El paso provisional de 1,80 m suma 1,50 m de unidad, 0,15 m de larguero y 0,15 m de holgura de colocación. Para obtener la cota bajo cercha se añade 1,00 m sobre la carga superior como reserva conjunta provisional para maniobra e instalaciones. La coronación de la carga queda a `1,50 + (N − 1) × 1,80 m` y se redondea la cota de cribado por exceso a 0,50 m.
+La altura libre se mide desde el pavimento terminado hasta el intradós más bajo de la estructura en cada zona de almacén. En la configuración vigente (**`5N / 5N` con pasillo de trabajo de `3,60 m`** en producto terminado `ALM-PT` y entrada `ALM-ENT`), se toma el suelo como primer nivel (`5` niveles en total en ambos almacenes) y una unidad cargada de `1,50 m` (cota de suministro de preformas adoptada también para producto terminado mientras no exista cota cerrada de embalaje). El paso vertical provisional de `1,80 m` suma `1,50 m` de unidad, `0,15 m` de larguero y `0,15 m` de holgura de colocación: el apoyo superior de `5N` queda a **`7,20 m`** y la coronación de la carga superior a `1,50 + (5 − 1) × 1,80 =` **`8,70 m`** en ambos almacenes.
 
-| Caso | Niveles PT / ENT | Cota de carga superior PT / ENT | Altura libre bajo cercha PT / ENT |
+| Zona / parámetro vigente en uso | Nivel o disposición | Cota de referencia | Altura libre bajo cercha (`+1,00 m` base / `+1,70 m` sens.) |
 | --- | --- | --- | --- |
-| Referencia | 3N / 2N | 5,10 / 3,30 m | **6,50 / 4,50 m** |
-| Sensibilidad intermedia | 4N / 2N | 6,90 / 3,30 m | **8,00 / 4,50 m** |
-| Sensibilidad alta | 4N / 3N | 6,90 / 5,10 m | **8,00 / 6,50 m** |
-| Sensibilidad máxima | 5N / 3N | 8,70 / 5,10 m | **10,00 / 6,50 m** |
+| Almacenes `ALM-PT` y `ALM-ENT` (`5.160,20 m²` tot.; pasillo `3,60 m`) | **`5N / 5N`** (`5` niveles en ambos) | Apoyo sup. `7,20 m`; carga sup. **`8,70 m`** | **`10,00 m`** *(base)* / **`10,50 m`** *(sensibilidad)* |
+| Nave de proceso productivo (`U-45` comercial) | **Planta baja (`1` nivel productivo; `<= 2` niveles)** | Gálibo continuo de nave (`10,00–10,50 m`) | Misma envolvente cubierta (`PB` única en fabricación) |
 
-Para una única altura en ambos almacenes se adopta la mayor de las dos. Comprobar la cota efectiva bajo cada obstáculo (rociadores, conductos, luminarias y otros servicios) con la carga elevada, la altura de mástil, la capacidad residual de la carretilla y las holguras de la estantería. Verificar la protección contra incendios con la configuración real de almacenamiento. La reserva de 1,00 m es geométrica y debe sustituirse por las cotas del sistema. En obra nueva, convertir el gálibo interior en altura a cornisa o cumbrera con una sección que incluya la cubierta y las cotas de rasante del planeamiento. Los escenarios altos requieren rehacer el encaje de bloques y muelles antes de usar su ahorro estimado de huella. [Sensibilidad de superficie y requisitos técnicos](../docs/distribucion-planta.md#consecuencias-sobre-emplazamiento-sensibilidad-en-altura-y-transporte-aéreo) y [RD 164/2025, anexos III y IV](https://www.boe.es/buscar/act.php?id=BOE-A-2025-7190#ai-3).
+Comprobar la cota efectiva bajo cada obstáculo (rociadores `RD 164/2025`, conductos, luminarias y otros servicios) con la carga elevada, la altura de mástil extendido, la capacidad residual real de la carretilla y las holguras de estantería (`UNE-EN 15620:2022`, `15512:2021+A1:2024`, `15635:2010`), sustituyendo las reservas geométricas de `1,00–1,70 m` por la sección coordinada de cubierta y las cotas de rasante del planeamiento.
 
-Para estimar el efecto de una mayor ocupación por instalaciones, ensayar también una reserva conjunta de 1,70 m sobre la última carga. Con la misma estantería, la altura común redondeada pasa a 7,00 m en 3N/2N, 9,00 m en 4N/3N y 10,50 m en 5N/3N. Sustituir este margen de sensibilidad por el resultado de la sección coordinada.
+La elevación de horquillas en `5N` debe cubrir el apoyo superior (`7,20 m`) más el sobrelevantamiento de depósito, superando a `600 mm` de centro de carga el conjunto de estudio de `1.000 kg` (`1.200 × 1.000 mm`). En el cribado vigente con pasillo de **`3,60 m`**, el comparador de carretilla retráctil (`BT Reflex RRE200H`, `h23 = 7.500 mm`, mástil extendido `h4 = 8.046 mm < 8.700 mm`, `1.880 kg` a `600 mm` con `1.100 mm` entre brazos) cubre geométricamente el apoyo de `7,20 m` y los volúmenes de reserva; en proyecto debe acreditarse la placa de capacidad residual con el bastidor real. Registro de partida `data/emplazamiento/almacenamiento-preliminar.json` y detalle de cribado de `5N` en [estanterías y manutención](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención).
 
-La elevación de horquillas debe cubrir la cota del apoyo superior más el sobrelevantamiento de depósito. Para comprobar obstáculos, usar la mayor cota entre la coronación de la carga elevada y el mástil en esa maniobra, con las holguras aplicables a cada elemento. La referencia de carretilla tiene 4,00 m de elevación nominal de horquillas y 4,642 m de mástil extendido. En 4N y 5N el apoyo superior se sitúa a 5,40 y 7,20 m antes del sobrelevantamiento, de modo que esas variantes requieren otro mástil o equipo. La configuración de mayor elevación del catálogo local de la EFG 320 alcanza 7,00 m, por debajo del apoyo de 5N. En todos los casos comprobar capacidad residual para el peso y el centro de gravedad de cada unidad. Registro `data/emplazamiento/almacenamiento-preliminar.json#/evidencia_operacion/carga_y_geometria/altura` y ficha técnica local `jungheinrich-efg-316-320-datos-tecnicos-2024-09.pdf`.
-
-Incluir en la comprobación urbanística una sección independiente de `SUP-08` con sus tres plantas, estructura y cubierta. Dependiendo de cómo se resuelva ese cuerpo, su altura exterior puede gobernar la admisión de la parcela aunque los dos almacenes tengan gálibo suficiente.
+En la comprobación urbanística se incluirá aparte la sección del cuerpo auxiliar `SUP-08` (oficinas, vestuarios y comedor; `960,00 m²` PB + `720,00 m²` `P2` + `720,00 m²` `P3`), ya que su altura exterior se evalúa por separado respecto de la nave productiva en planta baja.
 
 La planta expide las piezas a la fábrica del cliente y no reserva una interfaz de montaje. Para crecimiento se buscará suelo contiguo y edificable como preferencia entre parcelas que cumplen el programa actual. Se anotarán la superficie y las dimensiones efectivamente aprovechables y el margen urbanístico residual. Si una futura ampliación requiere desplazar un patio, vial de bomberos o aparcamiento, se exigirá un encaje por fases que reponga su función antes de ocuparlo.
 
@@ -80,57 +76,7 @@ Como **antecedente histórico sin compactar** (`3N/2N` a `4,2 m`), los encajes p
 
 ### Cribado con almacenamiento en altura
 
-Los encajes preliminares previos (`3N/2N` / `48–50` centros) partían de 29.250 m² brutos en PB. Aplicar
-solo el ahorro de los almacenes, con pasillos de 4,2 m, da el siguiente
-cribado por superficie. Los excesos son positivos al rebasar el techo.
-[Sensibilidad de almacenes](../docs/distribucion-planta.md#consecuencias-sobre-emplazamiento-sensibilidad-en-altura-y-transporte-aéreo).
-
-| Niveles PT / ENT | PB estimada (m²) | Construido con `SUP-08` (m²) | Exceso PB PLATEA LI-1.7 (m²) | Exceso PB PLAZA ALI-30 (m²) |
-| --- | ---: | ---: | ---: | ---: |
-| 4N / 3N | 26.681,88 | 28.121,88 | 2.041,63 | 1.352,13 |
-| 5N / 3N | 25.746,66 | 27.186,66 | 1.106,41 | 416,91 |
-| 5N / 3N, trasladando todo el ahorro neto de E1 a la huella como sensibilidad | 25.618,66 | 27.058,66 | 978,41 | 288,91 |
-
-La tercera fila supone que los 128 m² netos liberados en `TAP-01` se
-convierten íntegramente en reducción de huella. Aún hay que reubicar los
-bloques, añadir el segundo torno si se confirma y sustituir las reservas
-por las envolventes de máquina, periféricos y accesos. En las tres filas
-se cumple el límite superficial de edificabilidad total y se supera el
-de ocupación de PB. [Inventario comercial](../docs/inventario-equipos-comerciales.md).
-
-En 5N/3N, sumar 8.340 m² de aparcamiento y 160 m² de espera a la PB
-estimada da **34.246,66 m²** en usos independientes. PLAZA carece de
-473,66 m² para ese programa parcial. En PLATEA quedan 953,70 m² antes de
-reservar patios, viales y zonas afectadas. La altura exterior, el contorno
-edificable, las maniobras y la autonomía del lote de PLATEA también
-requieren comprobación.
-
-Con aquel escenario intermedio sin compactar se abrió históricamente el cribado
-a **parcelas de al menos 50.000 m²** como filtro previo de búsqueda (entonces
-las cajas eran `57.876 m²` en `I` y `50.301 m²` en `U`), dejando a `PLATEA` y
-`PLAZA` condicionadas a redibujo; las exigencias vigentes tras el redibujo
-comercial compactado figuran al final de este apartado y en
-[los requisitos de parcela de U-45 comercial](#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial),
-siempre sujetas a comprobar el contorno útil, los coeficientes sobre superficie
-computable, la altura y los exteriores de cada finca.
-
-Como sensibilidad de geometría, se ensaya un pasillo de **3,60 m** en
-ambos almacenes. Se conservan las 1.607 posiciones por familia de
-terminado, las 1.251 de entrada y la misma regla de filas, usando
-[`disponer`](../scripts/calcular_almacenamiento_preliminar.py).
-En 4N/3N se obtienen 4.805,46 m² de terminado y 1.847,64 m² de entrada.
-La PB estimada es 25.879,92 m² y excede ambas ocupaciones. En 5N/3N
-el almacén terminado baja a 3.956,04 m² y la PB a **25.030,50 m²**.
-Esa huella excede el techo de ocupación de PLATEA en 390,25 m² y
-deja 299,25 m² de margen de ocupación en PLAZA. En PLAZA quedan
-242,50 m² de parcela tras sumar
-aparcamiento y espera a la huella, antes de reservar patios, viales y
-afecciones. La banda de 32 × 12 m ante el frente de expedición de
-referencia, por sí sola, ocuparía 384 m². Estas cifras parten de
-la huella base y descuentan el ahorro de almacenes. Para aplicar 3,60 m
-se requiere comprobar el pasillo con la unidad cargada, maniobras,
-protecciones, cruces y régimen de
-circulación. [Retráctiles y estanterías](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención).
+Tras descartar por ocupación la configuración preliminar previa (`3N/2N` a `4,2 m`, `29.250,00 m²` PB / `30.690,00 m²` construidos; los escalones intermedios `4N/2N → 5N/3N` quedan archivados en `encaje-espacial-iu.json#/envolvente_y_emplazamiento` y [sensibilidad histórica](../docs/distribucion-planta.md#consecuencias-sobre-emplazamiento-sensibilidad-en-altura-y-transporte-aéreo)), la única configuración vigente de almacenamiento adopta **`5N/5N` con pasillo retráctil de `3,60 m`** (`ALM-PT 5N`: `3.956,04 m²`; `ALM-ENT 5N`: `1.204,16 m²`; ahorro neto de `−4.862,98 m²` frente a `3N/2N`). Para aplicar `3,60 m` se requiere comprobar el pasillo con la unidad cargada, maniobras, protecciones, cruces y régimen de circulación ([retráctiles y estanterías](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención)).
 
 El redibujo comercial compactado en paridad de `I-45` y `U-45` sobre el parque común validado `VDI 3423` / DES (`116` puestos base + `OP-95` + reserva interior `OP-20-RES` y `422,53 m²` netos / `~536 m²` de reservas interiores de flexibilidad), almacenes `5N/5N` con pasillo de `3,60 m` (`10,0–10,5 m` bajo cercha), `WIP-CIG-1` de `4` plazas (`48` piezas) y `WIP-CIG-2B` de `3` cestas (`108` piezas) conserva las cajas exteriores de **`204,6 × 116,2 m` (`23.774,52 m²` PB / `25.214,52 m²` construidos)** en `I-45` comercial y **`193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²` construidos)** en `U-45` comercial. Con estas envolventes ambas cumplen el techo de ocupación PB de `PLATEA LI-1.7` (`+865,73 m²` en `I` y `+476,65 m²` en `U`) y `PLAZA ALI-30` (`+1.555,23 m²` en `I` y `+1.166,15 m²` en `U`), así como su edificabilidad total, pero siguen sin admitir los exteriores en ninguna de las dos fincas: la suma parcial `PB + 8.340 m² + 160 m²` (`32.274,52 m²` en `I` y `32.663,60 m²` en `U`) deja solo `2.925,84 m²` (`PLATEA`) y `1.498,48 m²` (`PLAZA`) para `I` (`2.536,76` y `1.109,40 m²` para `U`) antes de patios `32 m`, vial PCI y retranqueos. Sus rectángulos exteriores de cribado aplican la regla de banda Sur `P_S = ceil(A_aparcamiento / L_nave)` (`41 m` base y `49 m` sensibilidad en `I`; `44 m` y `52 m` en `U`) y resultan en **`288,6 × 171,2 m` (`49.408,32 m²`; `o >= 48,12 %`, `e >= 0,5103`)** en `I-45` comercial (`52.792,32 m²` con `35 m` / `334` plazas; fachada accesible `15 %` = `96,24 m`; conservar fija la banda histórica de `43 m` daría `288,6 × 173,2 m = 49.985,52 m²`, todavía por debajo de `50.000 m²`) y **`241,0 × 183,2 m` (`44.151,20 m²`; `o >= 54,73 %`, `e >= 0,5799`)** en `U-45` comercial (`46.652,80 m²` en sensibilidad; fachada accesible `15 %` = `95,46 m`). En `I`, `OP-IN` cuenta con `42,0 m` en fachada Oeste y `OP-OUT` con `12,0 m` en Este; en `U`, ambos tramos quedan en `12,0 m` al Oeste y el ensayo de `3` puertas a `16 m` exigiría girar o alargar los bloques. El registro y los planos a escala residen en `data/distribucion-planta/resultados/encaje-comercial.json` y [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html), y el contraste dinámico simétrico de manutención figura en `data/fabricacion/resultados/contraste-manutencion-comercial-iu.json`.
 
