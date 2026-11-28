@@ -290,6 +290,11 @@ def test_reloj_operativo_congela_en_libre_y_separa_recursos():
     # mientras que el reloj de pared sobre 5.000 s alcanza el tope de 50 fallos.
     assert 1 <= res_op.fallos <= 15
     assert res_pared.fallos == 50
+    # El reloj operativo no debe adelantar makespan_s por eventos obsoletos futuros.
+    ultimo_fin = max(
+        tramo[2] for ops in res_op.base.intervalos.values() for tramo in ops
+    )
+    assert res_op.base.makespan_s == pytest.approx(ultimo_fin)
 
 
 def test_el_paquete_no_ejecuta_ni_abre_red():

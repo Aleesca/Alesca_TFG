@@ -388,13 +388,22 @@ class MotorEstocastico(determinista.Motor):
             self.rng_fallos, ley.media_reparacion_s
         )
 
-    def _activar_reloj_operativo(self, nombre, indice):
-        """Reanuda el descuento de TTF operativo mientras la unidad está ``OCUPADA``."""
+    def _activar_reloj_operativo(
+        self, nombre, indice, limite_s: float | None = None
+    ):
+        """Reanuda el descuento de TTF operativo mientras la unidad está ``OCUPADA``.
+
+        Si ``limite_s`` es conocido y ``ttf_operativo_restante > limite_s``, el
+        fallo no puede ocurrir durante este tramo: basta registrar ``op_fallo_desde``
+        para descontar la exposición al pausar, evitando eventos obsoletos en cola.
+        """
         unidad = self.recursos[nombre].parque[indice]
         if unidad.ttf_operativo_restante is None or unidad.op_fallo_desde is not None:
             return
         unidad.op_fallo_desde = self.ahora
         unidad.op_fallo_token += 1
+        if limite_s is not None and unidad.ttf_operativo_restante > limite_s:
+            return
         token_op = unidad.op_fallo_token
         instante = self.ahora + unidad.ttf_operativo_restante
         if self.horizonte_s is not None and instante >= self.horizonte_s:
@@ -605,7 +614,9 @@ class MotorEstocastico(determinista.Motor):
                     nombre, indice, token
                 ),
             )
-            self._activar_reloj_operativo(nombre, indice)
+            self._activar_reloj_operativo(
+                nombre, indice, limite_s=unidad.fin_trabajo - self.ahora
+            )
             return
 
         self._sumar_libre(unidad)
@@ -1231,7 +1242,9 @@ class MotorEstocastico(determinista.Motor):
                     nombre, indice, token
                 ),
             )
-            self._activar_reloj_operativo(nombre, indice)
+            self._activar_reloj_operativo(
+                nombre, indice, limite_s=unidad.fin_trabajo - self.ahora
+            )
             return
 
         unidad.estado = determinista.OCUPADA
