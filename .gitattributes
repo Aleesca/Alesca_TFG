@@ -4,6 +4,7 @@
 /scripts/fuentes.sh text eol=lf
 # Staffing records hash the source bytes and must match across checkouts.
 /scripts/catalogar_fases_atencion.py text eol=lf
+/scripts/contrastar_disponibilidad_estocastica.py text eol=lf
 /scripts/contrastar_fases_atencion.py text eol=lf
 /scripts/contrastar_manutencion_fabricacion.py text eol=lf
 /scripts/contrastar_personal_estocastico.py text eol=lf
