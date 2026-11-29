@@ -380,265 +380,74 @@ o una máquina. El ensayo sintético solo verifica el mecanismo de contención.
 
 ## Cobertura conservadora ejecutada sobre las rutas
 
-El resultado `data/fabricacion/resultados/cobertura-plantilla.json` conserva
-una configuración ejecutable sin inventar el desglose humano pendiente.
-**H-RES-01 reserva una persona durante todo el ciclo de cada puesto y toda
-preparación.** Es una decisión de cobertura para este escenario, no una
-medición ni una recomendación de contratación. La persona queda reservada
-incluso en automático; no se acredita atención compartida entre puestos.
-Se supone que cada intervención modelada puede hacerla una sola persona.
+`H-RES-01` reserva una persona por puesto durante el ciclo y la preparación,
+incluidos los tramos automáticos. Con 116 puestos instalados y un pico de
+112 en `R0`, reproduce el determinista de 540 entradas por familia sin
+esperas de atención y con WIP final nulo. Los resultados y la asignación
+están en `data/fabricacion/resultados/cobertura-plantilla.json`.
 
 El [motor con personal](../scripts/simulacion_estocastica/personal_planta.py)
-conserva las rutas, el parque, el orden de amarres, las cestas de cuatro tapas
-y 36 cigüeñales, y los contadores de preparación por grupo de planta. No suma
-atención sobre el ciclo. Retiene la máquina si falta persona y registra esa
-espera aparte. Cuando se suministran fases descompuestas válidas, el tramo
-automático libera a la persona; la suma debe conciliar con el ciclo original.
-Una configuración incompleta se rechaza. Por defecto cada recurso usa un grupo
-dedicado. El contraste admite agrupar recursos con una asignación explícita de
-habilitaciones para evaluar la polivalencia idealizada.
-
-La cobertura continua bajo **`H-RES-01`** reserva los **`116` puestos instalados** en `U-45-COM` (concurrencia determinista máxima de **`112` puestos simultáneos en `R0`** —`41` activos simultáneos en `centro_culata` frente a `45` instalados como reserva VDI 3423— registrada en `data/fabricacion/resultados/cobertura-plantilla.json`) y reproduce la
-ventana de **540 entradas por familia**, con **540 terminadas de cada una**,
-sin WIP al acabar, **44.059,850034 s de vaciado** (reloj nominal `66,908104 s/entrada`) y **cero espera de atención**.
-Las preparaciones y los ciclos concilian con el determinista original; las
-trazas conservan tiempos y unidades, salvo redondeo flotante. En `R0` sin
-averías el pico concurrente suma `7` personas en recepción común, `63` activos
-en culata (`67` instalados con `45 CUL-01`), `13` en tapa y `29` en cigüeñal. No
-se suman a estas reservas las cargas manuales calculadas en los apartados anteriores.
-
-Ese pico es el mínimo para reproducir **esos intervalos reservados sin
-demora**, con pools dedicados y H-RES-01. No es el mínimo que conserva el caudal,
-el mínimo de trabajo manual ni una plantilla económica: incluye presencia
-durante operaciones automáticas. Tampoco acredita cobertura anual ni tareas
-ausentes de las rutas. El objetivo de este caso es proporcionar una entrada
-ejecutable y una referencia conservadora para posteriores alternativas.
-
-La cobertura `H-RES-01` se expresa en tiempo abierto neto y con presencia
-continua, sin aplicar de nuevo disponibilidad, calidad ni `f = 0,85`. Sus
-`116` puestos (`112` concurrentes en `R0`) sirven como referencia conservadora
-para el contraste de perfiles. El ensayo de [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
-trata las pausas y relevos con sus propias hipótesis.
+retiene la máquina mientras espera persona. Cuando se aporta un desglose de
+fases que concilia con el ciclo original, la persona queda libre en automático.
 
 ### Contraste con las fases del catálogo
 
-El [contraste determinista](../scripts/contrastar_fases_atencion.py) publica
-`data/fabricacion/resultados/contraste-fases-atencion.json`. Usa **`TAP-01 E1`**,
-540 entradas por familia, el parque vigente **`U-45-COM` (`116` puestos)** y el
-intervalo nominal de **`66,908104 s`**.
-El adaptador aplica el residuo de redondeo de TAP-01 al último tramo
-automático en el reloj del motor. El catálogo conserva su precisión original.
+Con el tiempo desatendido explícito, 86 personas en grupos dedicados y 72
+con polivalencia idealizada reproducen el nominal sin colas. Quitar una persona
+del centro de culata al perfil de 86 introduce demoras sin retrasar el vaciado.
+El perfil de 72 supone desplazamiento nulo e igual habilitación intrafamilia.
+Consulta asignaciones, cargas y demoras en
+`data/fabricacion/resultados/contraste-fases-atencion.json#/escenarios`.
 
-| Escenario | Puestos | Reserva total, h-persona | Espera total por petición, s |
-| --- | ---: | ---: | ---: |
-| H-RES-01 | 116 | 946,500 | 0 |
-| Fases con grupos dedicados (`dedicado_86`) | 86 | 527,499 | 0 |
-| Fases, una persona menos en el centro de culata | 85 | 527,499 | 556,198 |
-| Fases con polivalencia dentro de cada familia (`polivalente_72`) | 72 | 527,499 | 0 |
-
-Los cuatro casos completan las 540 piezas de cada familia y vacían a los
-`44.059,850 s`. Al entrar la última pieza han terminado `477` culatas, `523` tapas
-y `413` cigüeñales. Con `85` puestos se demoran `125` peticiones de personal. Los
-`86` puestos se obtienen calculando el pico por recurso y
-repitiendo la simulación con esa asignación. Los cinco grupos que bajan respecto
-al parque son el centro de culata (`45` a `21`), la lavadora de culata (`4` a `2`),
-el centro de tapa (`5` a `4`), el turn-mill de amarre continuo (`4` a `2`) y el
-horno de revenido (`3` a `2`). La sensibilidad de
-`72` conserva un grupo de recepción común de `7`, con otros `37`, `12` y `16`
-para culata, tapa y cigüeñal. La reducción adicional libera contención combinada
-dentro de cada familia bajo desplazamiento nulo e igual habilitación. Las cifras
-corresponden a esta ventana y sus hipótesis.
-
-La cota por carga al takt es el techo del trabajo por entrada dividido por el
-intervalo nominal de la ventana (**`66,908104 s`**, sin descuento `0,85` de máquina). La
-cota anual usa 5.640 h de apertura sin aplicar disponibilidad de máquina. Para
-`OP-10`, `OP-120` y `OP-140` la cota al takt resulta `5`, `2` y `1` personas sobre el ciclo y los picos dedicados observados en DES son
-`3`, `3` y `2`. Cada fase solicita una persona. Los picos superiores a la cota
-surgen de peticiones coincidentes de piezas distintas.
-
-La espera de personal se publica por petición y por pieza. En una cesta,
-una petición puede afectar a todas las piezas. Para conciliar la estancia,
-el contraste separa la espera de personal del agregado `sobre_recurso`.
-La cola fuera del recurso conserva su métrica y la formación de cesta se
-identifica dentro de esa espera. La integración estocástica ya implementada
-conserva estas identidades e invalida los eventos afectados por averías;
-siguen pendientes los relevos individuales, los desplazamientos físicos,
-la ocupación y atención efectiva del laboratorio compartido y la retención
-por calidad.
+La espera se mide por petición y por pieza. Una petición puede afectar a
+varias piezas de una cesta. Para conciliar la estancia se separan el tiempo
+en recurso, la espera de personal, la avería y la espera fuera de recurso.
 
 ### Contraste estocástico de perfiles candidatos
 
-El [motor estocástico](../scripts/simulacion_estocastica/motor.py),
-[`ejecutar`](../scripts/simulacion_estocastica/experimentos.py) y
-[`correr_perfiles`](../scripts/simulacion_estocastica/campana.py) integran
-las fases de atención y los grupos de personal junto con la variabilidad de
-ciclo y las averías. El modo sin personal (`dotacion = None`) y la campaña de
-referencia [`correr()`](../scripts/simulacion_estocastica/campana.py) permanecen
-intactos. El [productor](../scripts/contrastar_personal_estocastico.py) publica
-el resultado verificado en
-`data/fabricacion/resultados/contraste-personal-estocastico.json` dentro del
-[almacén canónico](almacen-datos.md).
+La ventana de 540 entradas compara `ilimitado`, `H-RES-01`, `dedicado_86` y
+`polivalente_72` en nominal, con variabilidad de ciclo y ante una parada de
+culata. Un factor de ciclo escala todas las fases de una operación. El fallo
+libera al operario y la máquina solicita la atención pendiente tras reparar.
 
-Se adoptan tres decisiones de modelado para este contraste:
-
-1. **Variabilidad sobre fases (`cv_proceso > 0`):** cada suboperación muestrea
-   un único factor aleatorio (`proceso_unitario / sub.proceso_s`) y escala por
-   igual todas sus fases. Se conserva la lognormal del ciclo, el orden de
-   semillas frente al modo sin personal y la equivalencia exacta
-   `H-RES-01 == ilimitado`.
-2. **Reanudación manual tras avería (`preempt-resume`):** un fallo en máquina
-   ocupada invalida el evento pendiente mediante `unidad.token`, libera de
-   inmediato al operario retenido o cancela su petición en cola, retiene la
-   pieza en estado averiado y solicita operario FCFS solo por el tiempo manual
-   restante tras la reparación. Se cierra la identidad de estancia por pieza
-   en cuatro términos separados:
-   `estancia = sobre_recurso + espera_personal + averia + espera_fuera_de_recurso`.
-3. **Regla secuencial de réplicas en `S2`:** a partir de un piloto de `8`
-   réplicas en `S2`, se añaden réplicas por tramos (`flujos_rango`) hasta que
-   las `12` combinaciones `(perfil, familia)` cumplen semiamplitud IC95
-   marginal `<= 5 %` de la media o se alcanza `MAX_REPLICAS = 128`. `S1`
-   reutiliza ese tamaño común con semilla compartida por índice de réplica.
-   Los IC95 publicados son marginales (sin ajuste simultáneo ni por parada
-   opcional).
-
-El cierre en `S2` se alcanza en **13 réplicas comunes**. El cuello de precisión
-es `ilimitado` / `H-RES-01` en cigüeñal (`CIG`): media `10.365,720 s` y
-semiamplitud `485,170 s` (`4,68 %` de la media, frente al `5 %` objetivo).
-
-Los resultados clave de los cuatro perfiles sobre la ventana de `540` entradas
-por familia (`TAP-01 E1`, `U-45-COM` de `116` puestos al takt nominal
-`66,908 s/entrada`, semilla `20261116`) —con *makespan*, espera media
-por petición (demoras) y espera `CUL / TAP / CIG` en `s/pza`— se resumen abajo:
-
-| Perfil (`puestos`) | `R0` (`1` rép.) | `S1` (`cv = 0,10`, `12` rép.) | `S2` (`cv = 0,30`, `12` rép.) | `S3` (fallo `CUL`, `1` rép.) |
-| --- | --- | --- | --- | --- |
-| `ilimitado` (`—`) | `44.059,850 s`; espera `0` (`0 / 0 / 0`); res. `—` | `44.135,565 s`; espera `0` (`0 / 0 / 0`) | `44.834,286 s`; espera `0` (`0 / 0 / 0`); `CIG` IC95 `9.332,613 ± 388,399 s` (`4,16 %`) | `44.059,850 s`; espera `0` (`0 / 0 / 0`) |
-| `H-RES-01` (`116`) | `44.059,850 s` (`== ilimitado`); espera `0` | `44.135,565 s` (`== ilimitado`); espera `0` | `44.834,286 s` (`== ilimitado`); espera `0`; mismo IC95 `CIG` (`4,16 %`) | `44.059,850 s` (`== ilimitado`); espera `0` |
-| `dedicado_86` (`86`) | `44.059,850 s`; espera `0` | `44.379,735 s` (`+244,170 s`); espera `9.877,331 s` (`893,3` dem.; `17,869 / 0,282 / 0,140 s/pza`) | `45.126,239 s` (`+291,954 s`, IC95 `[-548,543, +1.132,450]`); espera `16.381,940 s` (`1.314,4` dem.; `28,863 / 1,084 / 1,910 s/pza`) | `44.059,850 s`; espera `0` (`0` dem.) |
-| `polivalente_72` (`72`) | `44.059,850 s`; espera `0` | `44.025,675 s` (`-109,890 s`); espera `7.241,317 s` (`1.192,5` dem.; `13,401 / 0,011 / 0,000 s/pza`) | `45.076,159 s` (`+241,874 s`, IC95 `[-573,450, +1.057,197]`); espera `10.423,616 s` (`1.500,3` dem.; `19,288 / 0,014 / 0,001 s/pza`); cuello IC95 `CIG` (`4,24 %`) | `44.059,850 s`; espera `31,282 s` (`20` dem.; `0,058 / 0 / 0 s/pza`) |
-
-En `ilimitado`, el campo JSON de reserva humana guarda `0,0` por homogeneidad
-numérica porque no se activa el modelo de fases; en la tabla se indica «—»
-para no confundirlo con trabajo humano nulo. El desglose completo por perfil,
-escenario, familia y réplica se consulta en
-`data/fabricacion/resultados/contraste-personal-estocastico.json#/perfiles`
-mediante `scripts/buscar_contexto.py --leer` (concretando `--pointer` por
-perfil o escenario, p. ej. `/perfiles/dedicado_86/escenarios/S2`).
-
-Hallazgos verificados y alcance estadístico del contraste:
-
-- **Equivalencia de `R0` y `H-RES-01`:** en `R0`, los cuatro perfiles repiten
-  exactamente el determinista (`44.059,850 s` y cero espera de personal).
-  `H-RES-01` (`116` puestos) coincide con `ilimitado` en los cuatro escenarios
-  (`R0`, `S1`, `S2` y `S3`) con cero espera de personal en todas las réplicas.
-- **Contención bajo variabilidad (`S1` y `S2`):** `dedicado_86` acumula
-  `9.877,331 s` de espera media por petición en `S1` (`893,3` demoras) y
-  `16.381,940 s` en `S2` (`1.314,4` demoras), concentradas en culata
-  (`17,869` y `28,863 s/pza` con `21` operarios para `45` CNC) y más moderadas
-  en tapa (`0,282` / `1,084 s/pza`) y cigüeñal (`0,140` / `1,910 s/pza`). En
-  `S2`, sus intervalos IC95 de *makespan* frente a `ilimitado` incluyen el cero
-  (`+291,954 s`, IC95 `[-548,543, +1.132,450]`) tras absorber las colas dentro de
-  las bandas operativas. Con `polivalente_72` (desplazamiento nulo e igual
-  habilitación dentro de cada familia), la espera media baja a `7.241,317 s` en
-  `S1` y `10.423,616 s` en `S2`, prácticamente anulada en tapa (`0,011` y
-  `0,014 s/pza`) y cigüeñal (`0,000` y `0,001 s/pza`), concentrándose en los `37`
-  operarios de culata (`13,401` y `19,288 s/pza`), y su *makespan* también cruza
-  el cero respecto a `ilimitado` (`+241,874 s`, IC95 `[-573,450, +1.057,197]`).
-- **Alcance del emparejamiento por semilla:** las réplicas comparten semilla
-  por índice sobre el flujo global `rng_ciclos` del motor, sin sincronización
-  por operación o familia. En `H-RES-01` el orden de eventos coincide con
-  `ilimitado`, pero en `dedicado_86` y `polivalente_72` la primera demora de
-  personal desincroniza las extracciones posteriores incluso en familias con
-  espera despreciable. Por ello, las diferencias emparejadas deben leerse junto
-  con `espera_personal_*` y no como diferencias con reducción óptima de varianza.
-- **Respuesta al fallo explícito `S3`:** los cuatro perfiles terminan las 540
-  piezas por familia en `44.059,850 s`, con `2.684,874 s` de reparación en
-  `centro_culata`, absorción idéntica de `CUL` en `ilimitado`, `H-RES-01` y
-  `dedicado_86` (`9.500,809 s`, retorno de ritmo a `7.200,279 s`, déficit `0`),
-  donde **`dedicado_86` absorbe la parada sin ninguna espera de personal
-  (`0,0 s`)** y `polivalente_72` acumula `31,282 s` (`20` demoras,
-  `+0,092 s/pza` en estancia media de culata y absorción desplazada a
-  `13.382,944 s`).
-
-Este contraste compara perfiles bajo hipótesis de sensibilidad (`cv = 0,10`,
-`0,30` y fallo explícito `S3`); **no elige una plantilla industrial ni cierra
-la nómina**, ni modela desplazamientos en polivalencia, relevos de turno ni
-laboratorio compartido.
+`H-RES-01` reproduce `ilimitado` sin esperas. Con variabilidad, los perfiles de
+86 y 72 acumulan esperas principalmente en culata. Los intervalos de diferencia
+de duración en `S2` incluyen cero. La primera demora puede desincronizar el
+flujo aleatorio entre perfiles aunque compartan semilla. Tras un piloto de
+ocho réplicas, el diseño añade réplicas hasta que se alcanza la meta de
+semiamplitud del 5 % en las doce combinaciones perfil–familia o el tope del
+productor. Los intervalos son marginales. Consulta
+`data/fabricacion/resultados/contraste-personal-estocastico.json#/diseno_s2`
+y `#/perfiles`, por ejemplo `/perfiles/dedicado_86/escenarios/S2`.
 
 #### Contraste continuo de 18.000 entradas por familia en `U-45-COM`
 
-Tras verificar la campaña larga sin contención de personal, el mismo protocolo
-continuo de **18.000 entradas por familia** (`54.000` piezas, `U-45-COM` con
-`CUL-01` dedicado `8+19+18` y `TAP-01 E1`, `3` mantenedores y `LeyFallo` operativa)
-se aplica a los perfiles de cobertura continua en
-`data/fabricacion/resultados/contraste-personal-estocastico-largo.json`
-(`12` réplicas por escenario estocástico con piloto de `8` y semilla `20261116`,
-`R0_nominal`, `A996_base` y `A980_ZF`):
+La [campaña larga de disponibilidad](criterio-modelado-evaluacion.md#campaña-larga-continua-de-18000-entradas-por-familia-en-u-45-com)
+se amplía con fases de atención. Con cobertura continua, los perfiles de 86 y
+72 mantienen caudales cercanos a `53,8 pz/h` en el segundo ciclo. A `99,6 %`
+añaden unos 28 y 14 s por pieza de estancia de culata, respectivamente.
+El perfil de 72 ya registra demoras en nominal al repetirse preparaciones.
+La cobertura con pausas y relevos se estudia por separado en el
+[ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial).
 
-| Escenario (`U-45-COM`, `[9k,18k)`) | Perfil (`puestos`) | Carga operarios | Espera personal `[9k,18k)` (s) / demoras | Caudal `CUL/TAP/CIG` (pz/h) | $\Delta$ estancia `CUL` vs `ilimitado` (s) | Eventos máx. / tiempo répl. |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| `R0_nominal` (`1` répl.) | `ilimitado` (`—`) | `—` | `0,0` / `0` | `53,805 / 53,805 / 53,805` | `0,0` | `455.100` / `18,14 s` |
-| `R0_nominal` (`1` répl.) | `H-RES-01` (`116`) | `81,14 %` | `0,0` / `0` | `53,805 / 53,805 / 53,805` | `0,0` | `497.850` / `37,70 s` |
-| `R0_nominal` (`1` répl.) | `dedicado_86` (`86`) | `60,90 %` | `0,0` / `0` | `53,805 / 53,805 / 53,805` | `0,0` | `2.249.350` / `80,25 s` |
-| `R0_nominal` (`1` répl.) | `polivalente_72` (`72`) | `72,75 %` | `1.560,5` / `500` | `53,805 / 53,805 / 53,805` | `0,0` | `2.249.350` / `82,34 s` |
-| `A996_base` (`12` répl.) | `ilimitado` (`—`) | `—` | `0,0` / `0` | `53,810 / 53,806 / 53,836` | `0,0` | `455.730` / `10,70 s` |
-| `A996_base` (`12` répl.) | `dedicado_86` (`86`) | `60,91 %` | `96.230,2` / `8.996,3` | `53,810 / 53,806 / 53,837` | `+27,88` (`IC95 [23,19, 32,56]`) | `2.506.970` / `47,28 s` |
-| `A996_base` (`12` répl.) | `polivalente_72` (`72`) | `72,75 %` | `76.165,8` / `14.961,3` | `53,810 / 53,808 / 53,832` | `+14,19` (`IC95 [10,52, 17,86]`) | `2.506.983` / `46,72 s` |
-| `A980_ZF` (`12` répl.) | `ilimitado` (`—`) | `—` | `0,0` / `0` | `53,795 / 53,815 / 53,844` | `0,0` | `457.095` / `10,06 s` |
-| `A980_ZF` (`12` répl.) | `dedicado_86` (`86`) | `60,91 %` | `108.653,4` / `10.449,6` | `53,794 / 53,818 / 53,838` | `+48,48` (`IC95 [-12,91, 109,87]`) | `2.508.348` / `43,50 s` |
-| `A980_ZF` (`12` répl.) | `polivalente_72` (`72`) | `72,75 %` | `129.576,4` / `21.309,7` | `53,796 / 53,827 / 53,835` | `-2,87` (`IC95 [-56,57, 50,82]`) | `2.508.354` / `44,99 s` |
-
-- **Equivalencia y efecto sobre el caudal:** `H-RES-01` coincide exactamente con `ilimitado` tanto en `R0_nominal` como en la réplica `0` de `A996_base` (cero espera de personal). Tanto `dedicado_86` (`8.761,2–8.761,8 h-persona` en `[9k,18k)`, carga `60,91 %`) como `polivalente_72` (carga `72,75 %`) conservan intacto el caudal del segundo ciclo (`~53,80–53,84 pz/h`, diferencias de duración total cuyo `IC95` cruza el cero respecto a `ilimitado`, manteniendo la desincronización CRN tras la primera espera), absorbiendo la contención en esperas de atención (concentradas principalmente en `CUL`, con `+14–28 s/pza` en `A996_base`, y `1.560,5 s` ya presentes en `polivalente_72` bajo `R0_nominal` al repetirse preparaciones).
-- **Coste computacional de activar el personal:** el desglose por fases eleva los eventos por réplica de `455.100–457.095` (`ilimitado`) a `2.249.350–2.508.354` (`~4,9–5,5×`) y el tiempo por réplica en `~4,3–4,5×` (`~46,1 MB` pico Python en `R0`), por lo que el contraste se lanza con `limite_eventos = 5.000.000` explícito y sin trazas por fase (`registrar_traza=False`, `conservar_intervalos=False`).
-- **Casos que permanecen limitados a `540` entradas:** la campaña de variabilidad `S1/S2/S3` (`cv = 0,10 / 0,30` y parada explícita en [`campana.py`](../scripts/simulacion_estocastica/campana.py) y `contraste-personal-estocastico.json`), los ensayos de parada puntual y la matriz histórica de parques en `contraste-disponibilidad-estocastica.json` se conservan en `540` entradas por familia como antecedentes reproducibles.
-
-Lanzamiento empleado para publicar el contraste:
-
-```sh
-bash scripts/uv.sh run --locked python scripts/contrastar_personal_estocastico.py --modo largo --procesos 4
-```
-
-`--procesos` distribuye las réplicas ya definidas. El diseño fija 12 por perfil
-de la comparación estocástica y cada índice obtiene su flujo con `flujos_rango`.
-La precisión estadística depende del número de réplicas y de su dispersión.
-La campaña conserva el despacho y el reloj de fallo originales.
+Consulta `data/fabricacion/resultados/contraste-personal-estocastico-largo.json#/escenarios`.
+En el [productor](../scripts/contrastar_personal_estocastico.py), `--modo largo`
+elige este horizonte y `--procesos` distribuye las réplicas ya definidas.
+La campaña con fases admite hasta cinco millones de eventos por réplica.
 
 ### Ensayos de servicios y límites del cierre
 
-El ensayo de mantenimiento reutiliza el fallo explícito S3: una reparación
-de **2.684,874 s**. Una persona cubre ese evento sin espera. **H-MANT-01**
-duplica el evento simultáneamente en otra unidad del mismo recurso: con una
-persona hay **2.684,874 s de espera**; con dos, cero. Los dos casos conservan
-**5.369,748 s de reparación activa total**. El mínimo se refiere al criterio
-elegido de cero espera en esos eventos, no a mantener el caudal: el vaciado
-global no cambia en este ensayo. No se deducen tasas de fallo de `A = 0,85`,
-ni se dimensionan prevención o especialidades. Se ejecuta con el motor
-estocástico existente, separado de la limitación de personal de producción.
+`H-MANT-01` solapa dos reparaciones del mismo recurso. El mínimo de dos
+mantenedores se refiere a cero espera para esos eventos. `H-TRANS-01` agrupa
+salidas de cuatro en una demanda congelada. Con servicios de 30, 60 y 120 s,
+los mínimos para cero espera son 17, 18 y 25 pares. El ensayo ilustra el
+efecto de las ráfagas sin distancias ni realimentación sobre producción.
+Ambos usan el [motor de servicios](../scripts/simulacion_estocastica/personal.py).
+Los mínimos de estos ensayos aislados no se suman a la plantilla operativa.
 
-**H-TRANS-01** hace explícita una sensibilidad de servicio: demanda congelada
-de los 21 enlaces entre pasos de las rutas, una misión por cuatro salidas del
-mismo enlace, solicitada al salir la cuarta. Las 540 piezas por familia
-producen **2.835 misiones hipotéticas**. Cuatro piezas es un parámetro de ensayo,
-no la unidad de carga seleccionada ni una capacidad física acreditada. Cada
-servicio retiene un medio y un conductor hasta terminar, incluido su retorno.
-Con servicios totales hipotéticos de 30, 60 y 120 s, los picos para cero espera
-son respectivamente **17, 18 y 25 pares medio–conductor**. Las ráfagas de salida,
-no solo la carga media, explican esos picos. El ensayo verifica las asignaciones
-con el [motor de servicios](../scripts/simulacion_estocastica/personal.py).
-Incluye enlaces entre amarres del mismo recurso y divide las 36 salidas
-simultáneas del horno en nueve solicitudes de cuatro. Ambas son reglas de
-esta demanda hipotética; no acreditan nueve carretillas en el horno ni
-recorridos físicos entre centros.
-
-Estos valores no seleccionan flota. No hay distancias, capacidad física de
-contenedores ni entregas que retroalimenten producción; tampoco se incluyen
-recepción, expedición o residuos. El bastidor de almacén no se convierte por
-ello en unidad de transferencia entre máquinas. **No se suman producción,
-mantenimiento y transporte de estos ensayos para anunciar un total de planta.**
-
-El perfil adoptado en el [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
-alimenta la [validación de `SUP-08`](distribucion-planta.md#validación-de-aforos-aparatos-y-relevo-de-sup-08)
-y el [cálculo de aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
+La [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial) alimenta
+la [validación de SUP-08](distribucion-planta.md#validación-de-aforos-aparatos-y-relevo-de-sup-08)
+y el [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
 Quedan pendientes la nómina anual y el contraste integrado de atención,
 averías, relevos y servicios durante el año.
 
