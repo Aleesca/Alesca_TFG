@@ -587,11 +587,21 @@ se aplica a los perfiles de cobertura continua en
 - **Coste computacional de activar el personal:** el desglose por fases eleva los eventos por réplica de `455.100–457.095` (`ilimitado`) a `2.249.350–2.508.354` (`~4,9–5,5×`) y el tiempo por réplica en `~4,3–4,5×` (`~46,1 MB` pico Python en `R0`), por lo que el contraste se lanza con `limite_eventos = 5.000.000` explícito y sin trazas por fase (`registrar_traza=False`, `conservar_intervalos=False`).
 - **Casos que permanecen limitados a `540` entradas:** la campaña de variabilidad `S1/S2/S3` (`cv = 0,10 / 0,30` y parada explícita en [`campana.py`](../scripts/simulacion_estocastica/campana.py) y `contraste-personal-estocastico.json`), los ensayos de parada puntual y la matriz histórica de parques en `contraste-disponibilidad-estocastica.json` se conservan en `540` entradas por familia como antecedentes reproducibles.
 
+Lanzamiento empleado para publicar el contraste:
+
 ```sh
 bash scripts/uv.sh run --locked python scripts/contrastar_personal_estocastico.py --modo largo --procesos 4
 ```
 
-El ensayo de más procesos y el cierre de los eventos de fallo que no caben en el tramo conocido quedan en [`plans/intenciones-rendimiento-montecarlo.md`](../plans/intenciones-rendimiento-montecarlo.md).
+`--procesos` distribuye las réplicas ya definidas. El diseño fija 12 por perfil
+de la comparación estocástica y cada índice obtiene su flujo con `flujos_rango`.
+La precisión estadística depende del número de réplicas y de su dispersión. En
+el MSI Vector 16 HX AI con Intel Core Ultra 9 275HX, una pasada con un pool por
+perfil, hasta 4 procesos y sin `tracemalloc` tardó 187,2 s. La pasada supervisada
+con pool compartido se interrumpió al medir 86,9 °C en la zona térmica ACPI
+`\_TZ.THRM`, por encima del umbral de parada de 80 °C adoptado para el ensayo.
+La comparación de tiempos se cerró con una sola pasada completa. La campaña
+conserva el despacho y el reloj de fallo originales.
 
 ### Ensayos de servicios y límites del cierre
 
