@@ -99,7 +99,7 @@ def _espacio(uso: tuple[str, str], superficies: dict, clase: str = "") -> str:
     )
 
 
-def render_planos_sociales(bloque: dict) -> str:
+def render_planos_sociales(bloque: dict, *, nota_pb: str = "") -> str:
     """Dibuja la huella de cada planta y el reparto proporcional del programa."""
     niveles = bloque["desglose_plantas"]
     plantas = (
@@ -128,6 +128,8 @@ def render_planos_sociales(bloque: dict) -> str:
         if clave == "PB":
             resumen = f'{nivel["huella_m2"]:g} m² · Cuerpo de 36 × 20 m, comedor de 18 × 10 m y cocina de 10 × 6 m'
             nota = '<p>Las divisiones punteadas muestran usos separados. La superficie indicada corresponde al conjunto.</p>'
+            if nota_pb:
+                nota += f"<p>{escape(nota_pb)}</p>"
             anexos = _espacio(COMEDOR, superficies, "plano-social-comedor")
             anexos += _espacio(COCINA, superficies, "plano-social-cocina")
         else:

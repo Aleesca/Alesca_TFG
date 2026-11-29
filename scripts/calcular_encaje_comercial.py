@@ -10,6 +10,7 @@ from math import ceil, hypot, isclose
 
 import almacen_datos as datos
 import calcular_encaje_espacial_iu as iu
+from calcular_aparcamiento_operativo import DESTINO as APARCAMIENTO_OPERATIVO
 from calcular_almacenamiento_preliminar import disponer
 from contrastar_continuidad_fabricacion import ENCAJE, TRAMOS
 from planos_bloque_social import ESTILOS_PLANOS_SOCIALES, render_planos_sociales
@@ -20,6 +21,7 @@ from simular_reparto_local_culata import (
     extraer_geometria_local,
     simular_reparto_local,
 )
+from validar_sup08 import DESTINO as VALIDACION_SUP08
 
 ROOT = iu.ROOT
 DESTINO = ROOT / "data/distribucion-planta/resultados/encaje-comercial.json"
@@ -1049,10 +1051,37 @@ def _svg_con_cruces_exactos(
     return base_svg.replace("</svg>", f"{''.join(marcadores)}</svg>", 1)
 
 
+def _render_aparcamiento_u45() -> str:
+    aparcamiento = datos.load(APARCAMIENTO_OPERATIVO)
+    escenarios = aparcamiento["escenarios_demanda"]
+    base = escenarios["operativo_base"]
+    conservador = escenarios["operativo_conservador_alpha_100"]
+    alpha_base = f'{base["reparto_modal_alpha"]:.2f}'.replace(".", ",")
+    alpha_conservador = f'{conservador["reparto_modal_alpha"]:.2f}'.replace(".", ",")
+    banda = aparcamiento["geometria_en_plano_banda_sur_u45"]
+    return (
+        '<p><strong>Aparcamiento operativo · banda sur de '
+        f'{banda["frente_disponible_m"]:g} × {banda["fondo_disponible_m"]:g} m.</strong> '
+        f'Demanda de <b>{base["plazas_totales_requeridas"]} plazas</b> (α = {alpha_base}) y '
+        f'<b>{conservador["plazas_totales_requeridas"]} plazas</b> (α = {alpha_conservador}). '
+        f'Capacidad calculada de <b>{banda["plazas_totales_trazadas"]} plazas, '
+        f'incluidas {banda["plazas_pmr_trazadas"]} accesibles</b> según el criterio de proyecto. '
+        'Se prevé un itinerario peatonal protegido hasta SUP-08, separado del tráfico pesado '
+        'y del acceso de catering. '
+        '<a href="../../../specs/especificacion-parcela.md#implantación-exterior">'
+        'Ver condiciones del encaje exterior</a>.</p>'
+    )
+
+
 def render(resultado: dict) -> str:
     """Genera el plano comparativo HTML/SVG a escala para I-45-COM y U-45-COM."""
     apoyos = datos.load(ENCAJE, pointer="/programa_espacial/apoyos")
     bloque_social = next(apoyo for apoyo in apoyos if apoyo["id"] == "SUP-08")
+    sup08 = datos.load(VALIDACION_SUP08, pointer="/contraste_plantilla_turno")
+    nota_social = (
+        f'U-45 · {sup08["operativo_u45_por_turno"]} operarios por turno, '
+        f'frente a {sup08["envolvente_sup08_por_turno"]} de diseño.'
+    )
     secciones = []
     od_res = resultado["intralogistica_y_distancias"]["resumen_recorridos_totales_cuantificados"]
     roles = {"U-45": "referencia vigente", "I-45": "antecedente comparado"}
@@ -1076,6 +1105,15 @@ def render(resultado: dict) -> str:
             else f"DES (1,1,1,1): salidas={reval['caudal_y_wip']['salidas']}, util. máx.="
             f"{max(reval['utilizacion_reparto_local_pct'].values()):.2f} %"
         )
+        aparcamiento_operativo = ""
+        notas_equipos = ""
+        if key == "U-45":
+            aparcamiento_operativo = _render_aparcamiento_u45()
+            notas_equipos = (
+                '<p><strong>SUP-03.</strong> Cabinas de extracción segregadas EXT-AL (aluminio) '
+                'y EXT-FE (acero). <strong>OP-20.</strong> Torno con cargador pórtico integrado '
+                'de doble pinza.</p>'
+            )
         secciones.append(
             f"<section><h2>{escape(key)} comercial ({escape(roles[key])}) · {plano['largo_m']:g} × {plano['ancho_m']:g} m "
             f"({plano['superficie_bruta_m2']:,.2f} m² PB / {plano['superficie_construida_total_m2']:,.2f} m² constr.)</h2>"
@@ -1087,9 +1125,11 @@ def render(resultado: dict) -> str:
             f"PLAZA: <b>{plaza['margen_ocupacion_pb_m2']:+,.2f} m²</b> "
             f"(exteriores insuficientes: {platea['suelo_restante_para_patios_viales_retranqueos_m2']:,.2f} y "
             f"{plaza['suelo_restante_para_patios_viales_retranqueos_m2']:,.2f} m²). "
-            f"Rectángulo cribado base: <b>{rect_b['largo_m']:g} × {rect_b['ancho_m']:g} m ({rect_b['superficie_m2']:,.2f} m²)</b> · "
-            f"Sensibilidad 35 m / 334 pl.: <b>{rect_s['largo_m']:g} × {rect_s['ancho_m']:g} m ({rect_s['superficie_m2']:,.2f} m²)</b>.</p>"
-            f"{svg}</section>"
+            f"Cribado exterior base (32 m de patio / {APARCAMIENTO_BASE_PLAZAS} plazas): "
+            f"<b>{rect_b['largo_m']:g} × {rect_b['ancho_m']:g} m ({rect_b['superficie_m2']:,.2f} m²)</b> · "
+            f"Sensibilidad de cribado (35 m de patio / {APARCAMIENTO_SENS_PLAZAS} plazas): "
+            f"<b>{rect_s['largo_m']:g} × {rect_s['ancho_m']:g} m ({rect_s['superficie_m2']:,.2f} m²)</b>.</p>"
+            f"{aparcamiento_operativo}{svg}{notas_equipos}</section>"
         )
 
     return (
@@ -1104,7 +1144,7 @@ def render(resultado: dict) -> str:
         f"<p>{escape(resultado['alcance'])}</p>"
         "<p>Los puntos rojos señalan cruces; los rectángulos discontinuos amarillos señalan reservas interiores planificadas (OP-95, OP-20-RES, RES-*). Pasa el cursor sobre una zona o un cruce para ver su nombre.</p>"
         '<p><a href="#oficinas-y-servicios">Ver las plantas de oficinas y servicios</a>.</p>'
-        f"{''.join(secciones)}{render_planos_sociales(bloque_social)}</main></html>\n"
+        f"{''.join(secciones)}{render_planos_sociales(bloque_social, nota_pb=nota_social)}</main></html>\n"
     )
 
 
