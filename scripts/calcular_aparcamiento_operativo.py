@@ -18,14 +18,13 @@ ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 ALPHA_OPERATIVO = 0.85  # Polígono industrial periurbano España (DGT/IDAE): ~90 % coche, ocup. ~1,06
 ALPHA_CONSERVADOR = 1.00
 VISITAS_SERVICIOS = 20
-RATIO_PMR_CTE_SUA9 = 33  # 1 plaza PMR cada 33 plazas o fracción (CTE DB-SUA 9)
+PLAZAS_POR_PMR_PROYECTO = 33  # Criterio conservador de diseño, DB-SUA 9 §1.2.3.2.b
 
 # Geometría estándar y PMR (m)
 ANCHO_PLAZA_M = 2.50
 LARGO_PLAZA_M = 5.00
 ANCHO_PMR_M = 2.20
-ZONA_TRANSFERENCIA_PMR_M = 1.50  # Compartida por par de plazas (Orden TMA/851/2021 / CTE DB-SUA 9)
-ANCHO_PAR_PMR_M = 2 * ANCHO_PMR_M + ZONA_TRANSFERENCIA_PMR_M  # 5,90 m por par (2 plazas)
+ZONA_TRANSFERENCIA_PMR_M = 1.50  # Ancho de proyecto, compartido por plazas contiguas
 
 
 def _calcular_escenario(nombre: str, n_turno: int, diurnos: int, alpha: float) -> dict:
@@ -33,7 +32,7 @@ def _calcular_escenario(nombre: str, n_turno: int, diurnos: int, alpha: float) -
     relevo_personal = 2 * n_turno + diurnos
     plazas_personal = math.ceil(relevo_personal * alpha)
     plazas_total = plazas_personal + VISITAS_SERVICIOS
-    pmr_min = math.ceil(plazas_total / RATIO_PMR_CTE_SUA9)
+    pmr_min = math.ceil(plazas_total / PLAZAS_POR_PMR_PROYECTO)
     return {
         "escenario": nombre,
         "plantilla_taller_por_turno": n_turno,
@@ -43,7 +42,7 @@ def _calcular_escenario(nombre: str, n_turno: int, diurnos: int, alpha: float) -
         "plazas_personal": plazas_personal,
         "plazas_visitas_servicios": VISITAS_SERVICIOS,
         "plazas_totales_requeridas": plazas_total,
-        "plazas_pmr_minimas_cte_sua9": pmr_min,
+        "plazas_pmr_segun_criterio_proyecto": pmr_min,
     }
 
 
@@ -71,7 +70,7 @@ def calcular() -> dict:
     esc_hres_085 = _calcular_escenario("sensibilidad_H_RES_01_alpha_085", n_hres01, diurnos, ALPHA_OPERATIVO)
 
     # Comprobación geométrica sobre la banda Sur existente de U-45 (193,0 x 44,0 m = 8.492 m²)
-    fondo_banda_m = 44.0
+    fondo_banda_m = float(caja_base["fondo_aparcamiento_sur_m"])
     superficie_banda_m2 = round(largo_nave_m * fondo_banda_m, 2)  # 8.492,0 m²
     longitud_util_fila_m = largo_nave_m - 12.0  # 181,0 m (descontando cabeceras de giro/acceso)
 
@@ -85,14 +84,20 @@ def calcular() -> dict:
         "total_fondo_m": 44.0,
     }
 
-    # Fila 1 (junto a SUP-08): 8 plazas PMR (4 pares x 5,90 m = 23,60 m) + 62 estándar (155,0 m) = 178,60 m <= 181,0 m
-    pmr_trazadas = 8  # Cubre tanto operativo (7) como alpha=1,00 (8)
-    largo_pmr_m = (pmr_trazadas // 2) * ANCHO_PAR_PMR_M  # 23,60 m
-    estandar_fila1 = int((longitud_util_fila_m - largo_pmr_m) // ANCHO_PLAZA_M)  # 62 (155,0 m; sobra 2,4 m paso)
     # Filas 2, 3 y 4: descontando 2 pasos peatonales transversales protegidos de 2,5 m cada uno (5,0 m) -> 176,0 m -> 70 plazas -> 68 con holgura
     largo_util_con_pasos_m = longitud_util_fila_m - 2 * 2.5  # 176,0 m
     estandar_por_fila_234 = int(largo_util_con_pasos_m // ANCHO_PLAZA_M) - 2  # 68 plazas/fila (holgura 6,0 m)
-    total_trazadas = pmr_trazadas + estandar_fila1 + 3 * estandar_por_fila_234  # 8 + 62 + 204 = 274
+    estandar_ultimas_tres_filas = 3 * estandar_por_fila_234
+
+    # Dimensionar la reserva PMR sobre la capacidad de la banda, usando como cota
+    # superior el recuento con plazas estándar en toda la primera fila.
+    capacidad_maxima = int(longitud_util_fila_m // ANCHO_PLAZA_M) + estandar_ultimas_tres_filas
+    pmr_trazadas = math.ceil(capacidad_maxima / PLAZAS_POR_PMR_PROYECTO)
+    zonas_transferencia = math.ceil(pmr_trazadas / 2)
+    largo_pmr_m = pmr_trazadas * ANCHO_PMR_M + zonas_transferencia * ZONA_TRANSFERENCIA_PMR_M
+    estandar_fila1 = int((longitud_util_fila_m - largo_pmr_m) // ANCHO_PLAZA_M)
+    estandar_trazadas = estandar_fila1 + estandar_ultimas_tres_filas
+    total_trazadas = pmr_trazadas + estandar_trazadas
 
     cambia_caja_exterior = esc_operativo["plazas_totales_requeridas"] > total_trazadas
 
@@ -106,7 +111,12 @@ def calcular() -> dict:
                 "privado (~85-90 %) con ocupación media ~1,06-1,15 pers./vehículo -> alpha = 0,85; "
                 "se contrasta sensibilidad conservadora alpha = 1,00."
             ),
-            "normativa_pmr": "CTE DB-SUA 9 (>= 1 plaza cada 33 o fracción, más exigente que 1/40 de Orden TMA/851/2021); módulo 5,00 x 2,20 m + zona de transferencia lateral de 1,50 m compartida por pares.",
+            "criterio_pmr_proyecto": (
+                "Se adopta 1 plaza accesible por cada 33 plazas o fracción como criterio conservador "
+                "de proyecto, tomando como referencia DB-SUA 9 §1.2.3.2.b. Para otros usos se aplica "
+                "el apartado c cuando corresponda. Módulo de proyecto: 5,00 x 2,20 m, con zona "
+                "lateral de transferencia de 1,50 m individual o compartida entre dos plazas contiguas."
+            ),
         },
         "escenarios_demanda": {
             "operativo_base": esc_operativo,
@@ -121,7 +131,9 @@ def calcular() -> dict:
             "superficie_bruta_banda_m2": superficie_banda_m2,
             "fondo_desglose_m": fondo_desglose,
             "plazas_pmr_trazadas": pmr_trazadas,
-            "plazas_estandar_trazadas": total_trazadas - pmr_trazadas,
+            "plazas_estandar_trazadas": estandar_trazadas,
+            "ancho_modulos_pmr_fila_1_m": round(largo_pmr_m, 2),
+            "zonas_transferencia_fila_1": zonas_transferencia,
             "plazas_totales_trazadas": total_trazadas,
             "margen_sobre_demanda_operativa_plazas": total_trazadas - esc_operativo["plazas_totales_requeridas"],
             "margen_sobre_alpha_100_plazas": total_trazadas - esc_op_100["plazas_totales_requeridas"],
@@ -155,7 +167,8 @@ def main() -> None:
     geo = res["geometria_en_plano_banda_sur_u45"]
     print(
         f"Guardado {DESTINO} | Demanda operativa: {op['plazas_totales_requeridas']} plazas "
-        f"(PMR min {op['plazas_pmr_minimas_cte_sua9']}) | Trazadas en plano: {geo['plazas_totales_trazadas']} "
+        f"(PMR según criterio de proyecto: {op['plazas_pmr_segun_criterio_proyecto']}) | "
+        f"Capacidad calculada: {geo['plazas_totales_trazadas']} "
         f"({geo['plazas_pmr_trazadas']} PMR) | Cambia caja U-45: {res['cambia_caja_exterior_u45']}"
     )
 

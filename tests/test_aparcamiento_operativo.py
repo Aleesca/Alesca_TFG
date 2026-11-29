@@ -15,15 +15,18 @@ def test_aparcamiento_operativo_u45_concilia_y_mantiene_caja():
     assert op["plantilla_taller_por_turno"] == 101
     assert op["reparto_modal_alpha"] == pytest.approx(0.85)
     assert op["plazas_totales_requeridas"] == 228
-    assert op["plazas_pmr_minimas_cte_sua9"] == 7
+    assert op["plazas_pmr_segun_criterio_proyecto"] == 7
 
     op100 = res["escenarios_demanda"]["operativo_conservador_alpha_100"]
     assert op100["plazas_totales_requeridas"] == 264
-    assert op100["plazas_pmr_minimas_cte_sua9"] == 8
+    assert op100["plazas_pmr_segun_criterio_proyecto"] == 8
 
     geo = res["geometria_en_plano_banda_sur_u45"]
     assert geo["plazas_totales_trazadas"] == 274
-    assert geo["plazas_pmr_trazadas"] == 8
+    assert geo["plazas_pmr_trazadas"] == 9
+    assert geo["plazas_estandar_trazadas"] == 265
+    assert geo["zonas_transferencia_fila_1"] == 5
+    assert geo["ancho_modulos_pmr_fila_1_m"] == pytest.approx(27.30)
     assert geo["superficie_bruta_banda_m2"] == pytest.approx(8492.0)
     assert geo["margen_sobre_demanda_operativa_plazas"] == 46
     assert geo["margen_sobre_alpha_100_plazas"] == 10
