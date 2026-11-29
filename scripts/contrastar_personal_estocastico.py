@@ -1,13 +1,27 @@
-"""Contraste estocástico de perfiles candidatos de personal sobre la ventana de 540 entradas."""
+"""Contraste estocástico de perfiles candidatos de personal (540 y 18.000 entradas)."""
 
 from __future__ import annotations
 
+import argparse
 import math
 import statistics
+import time
+import tracemalloc
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import almacen_datos as datos
 from catalogar_fases_atencion import ABS_TOL_S, leer_catalogo
+from contrastar_disponibilidad_estocastica import (
+    CALIDAD_ETA,
+    CV_PROCESO_BASE,
+    ESCENARIOS_DISPONIBILIDAD,
+    MANTENEDORES,
+    RECURSOS_MANUALES,
+    TAKT_NOMINAL_ENTRADAS_S,
+    parques_comerciales_dedicados,
+    rutas_comerciales_dedicadas,
+)
 from contrastar_fases_atencion import DESTINO as CONTRASTE_DET
 from contrastar_fases_atencion import adaptar_fases
 from dimensionar_cobertura import comprobar_traza
@@ -25,7 +39,17 @@ from simulacion_estocastica.campana import (
     utilizacion,
     wip_medio,
 )
-from simulacion_estocastica.escenarios import MAX_REPLICAS
+from simulacion_estocastica.escenarios import (
+    LIMITE_EVENTOS_DEFECTO,
+    MAX_EVENTOS,
+    MAX_FALLOS_CAMPANA_LARGA,
+    MAX_REPLICAS,
+    RELOJ_OPERATIVO,
+    LeyFallo,
+    Politica,
+)
+from simulacion_estocastica.motor import MotorEstocastico
+from simulacion_estocastica.muestreo import flujos_rango
 from simulacion_estocastica.personal_planta import fases_reserva
 from simulacion_estocastica.resultados import (
     Estimacion,
@@ -34,9 +58,19 @@ from simulacion_estocastica.resultados import (
     proporcion,
     recuperacion,
 )
+from simulacion_estocastica.ventanas import (
+    BLOQUE_INTERVALOS,
+    CICLO_PREPARACION,
+    CORTE_CONTINUIDAD,
+    PIEZAS_CAMPANA_LARGA,
+    agregar_replicas_ventanas,
+    cortes_campana,
+    resumir_replica_ventanas,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DESTINO = "data/fabricacion/resultados/contraste-personal-estocastico.json"
+DESTINO_LARGO = "data/fabricacion/resultados/contraste-personal-estocastico-largo.json"
 
 FUENTES_SHA256 = (
     "data/fabricacion/resultados/fases-atencion.json",
@@ -54,6 +88,529 @@ FUENTES_SHA256 = (
     "scripts/simulacion_estocastica/campana.py",
     "scripts/contrastar_personal_estocastico.py",
 )
+FUENTES_SHA256_LARGO = (
+    *FUENTES_SHA256,
+    "scripts/contrastar_disponibilidad_estocastica.py",
+    "scripts/simulacion_estocastica/ventanas.py",
+)
+
+
+def construir_perfiles_u45_com(
+    caso, catalogo, contraste_det
+) -> tuple[dict, dict[str, int], tuple[PerfilPersonal, ...]]:
+    """Adapta los cuatro perfiles de cobertura continua a las rutas y parque U-45-COM."""
+    rutas_com = rutas_comerciales_dedicadas(caso)
+    parque_u45 = parques_comerciales_dedicados(caso)["U45_COM"]
+    fases_catalogo = adaptar_fases(catalogo, rutas_com)
+    escenarios_det = contraste_det["escenarios"]
+
+    dotacion_h_res = dict(parque_u45)
+    if sum(dotacion_h_res.values()) != 116:
+        raise ValueError("H-RES-01 en U-45-COM debe sumar 116 puestos")
+
+    dotacion_dedicado = dict(escenarios_det["fases_grupos_dedicados"]["dotacion"])
+    if sum(dotacion_dedicado.values()) != 86:
+        raise ValueError("dedicado_86 debe sumar 86 puestos")
+    grupos_dedicado = {
+        recurso: (
+            "centro_culata"
+            if recurso in ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES")
+            else recurso
+        )
+        for recurso in parque_u45
+    }
+
+    polivalente_det = escenarios_det["sensibilidad_polivalencia_por_familia"]
+    dotacion_polivalente = dict(polivalente_det["dotacion"])
+    if sum(dotacion_polivalente.values()) != 72:
+        raise ValueError("polivalente_72 debe sumar 72 puestos")
+    grupos_polivalente = dict(polivalente_det["grupo_por_recurso"])
+    grupos_polivalente.pop("centro_culata", None)
+    for recurso in ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES"):
+        grupos_polivalente[recurso] = "CUL"
+
+    perfiles = (
+        PerfilPersonal(
+            nombre="ilimitado",
+            puestos=None,
+            dotacion=None,
+            fases=None,
+            grupo_por_recurso=None,
+            regla_fases="sin_restriccion_personal",
+        ),
+        PerfilPersonal(
+            nombre="H-RES-01",
+            puestos=116,
+            dotacion=dotacion_h_res,
+            fases=fases_reserva(rutas_com),
+            grupo_por_recurso=None,
+            regla_fases="H-RES-01: reserva de ciclo completo y preparacion en U-45-COM",
+        ),
+        PerfilPersonal(
+            nombre="dedicado_86",
+            puestos=86,
+            dotacion=dotacion_dedicado,
+            fases=fases_catalogo,
+            grupo_por_recurso=grupos_dedicado,
+            regla_fases="catalogo_fases_grupos_dedicados_U45_COM",
+        ),
+        PerfilPersonal(
+            nombre="polivalente_72",
+            puestos=72,
+            dotacion=dotacion_polivalente,
+            fases=fases_catalogo,
+            grupo_por_recurso=grupos_polivalente,
+            regla_fases="catalogo_fases_polivalencia_intrafamilia_U45_COM_desplazamiento_nulo",
+        ),
+    )
+    return rutas_com, parque_u45, perfiles
+
+
+def _politica_u45_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
+    """Construye la política VDI 3423 de la campaña larga sobre U-45-COM."""
+    if esc["mttf_op_s"] is None:
+        return Politica(cv_proceso=esc["cv_proceso"], mantenedores=MANTENEDORES)
+    ley = LeyFallo(
+        media_ttf_s=esc["mttf_op_s"],
+        media_reparacion_s=esc["mttr_s"],
+        max_fallos_por_unidad=MAX_FALLOS_CAMPANA_LARGA,
+        reloj=RELOJ_OPERATIVO,
+    )
+    leyes = {recurso: ley for recurso in parque if recurso not in RECURSOS_MANUALES}
+    return Politica(
+        cv_proceso=esc["cv_proceso"],
+        mantenedores=MANTENEDORES,
+        leyes_por_recurso=leyes,
+    )
+
+
+def _correr_replica_larga_personal(args: tuple) -> dict:
+    """Ejecuta y resume en streaming una réplica larga con un perfil de personal."""
+    (
+        rutas_com,
+        parque_u45,
+        llegadas,
+        politica,
+        perfil,
+        semilla,
+        indice,
+        cortes_s,
+        piezas_por_familia,
+        limite_eventos,
+        medir_memoria,
+    ) = args
+    rng_ciclos, rng_fallos, _rng_transporte = next(
+        flujos_rango(semilla, indice, indice + 1)
+    )
+    if medir_memoria:
+        tracemalloc.start()
+    t0 = time.perf_counter()
+    motor = MotorEstocastico(
+        rutas_com,
+        parque_u45,
+        None,
+        politica,
+        rng_ciclos=rng_ciclos,
+        rng_fallos=rng_fallos,
+        dotacion=perfil.dotacion,
+        fases=perfil.fases,
+        grupo_por_recurso=perfil.grupo_por_recurso,
+        registrar_traza=False,
+        cortes_s=cortes_s,
+        conservar_intervalos=False,
+    )
+    res = motor.correr(llegadas, limite_eventos=limite_eventos)
+    duracion_wall_s = time.perf_counter() - t0
+    memoria_pico_mb = None
+    if medir_memoria:
+        _cur, peak = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        memoria_pico_mb = peak / 1e6
+    resumen = resumir_replica_ventanas(
+        res,
+        parque_u45,
+        intervalo_s=TAKT_NOMINAL_ENTRADAS_S,
+        piezas_por_familia=piezas_por_familia,
+        bloque=BLOQUE_INTERVALOS,
+        corte_ciclo2=CICLO_PREPARACION,
+        recursos_manuales=RECURSOS_MANUALES,
+        calidad_eta=CALIDAD_ETA,
+    )
+    resumen["coste_computo"] = {
+        "tiempo_wall_s": duracion_wall_s,
+        "memoria_pico_mb": memoria_pico_mb,
+    }
+    return resumen
+
+
+def _ejecutar_lote_personal_largo(
+    rutas_com: dict,
+    parque_u45: dict[str, int],
+    llegadas: list,
+    politica: Politica,
+    perfil: PerfilPersonal,
+    semilla: int,
+    replicas: int,
+    cortes_s: list[float],
+    piezas_por_familia: int,
+    *,
+    limite_eventos: int,
+    procesos: int,
+    medir_memoria_en: int | None = None,
+) -> list[dict]:
+    """Ejecuta ``replicas`` réplicas en paralelo o secuencial resumiendo cada una."""
+    tareas = [
+        (
+            rutas_com,
+            parque_u45,
+            llegadas,
+            politica,
+            perfil,
+            semilla,
+            idx,
+            cortes_s,
+            piezas_por_familia,
+            limite_eventos,
+            medir_memoria_en == idx,
+        )
+        for idx in range(replicas)
+    ]
+    if procesos > 1 and len(tareas) > 1:
+        with ProcessPoolExecutor(max_workers=min(procesos, len(tareas))) as pool:
+            return list(pool.map(_correr_replica_larga_personal, tareas))
+    return [_correr_replica_larga_personal(t) for t in tareas]
+
+
+def _diferencias_pareadas_vs_ilimitado(
+    res_perfil: list[dict], res_ilim: list[dict]
+) -> dict:
+    """Calcula diferencias CRN emparejadas por réplica frente a ``ilimitado``."""
+    familias = det.FAMILIAS
+    delta_dur = estimar(
+        [
+            rp["vaciado"]["duracion_total_campana_s"]
+            - ri["vaciado"]["duracion_total_campana_s"]
+            for rp, ri in zip(res_perfil, res_ilim, strict=True)
+        ]
+    )
+    delta_caudal = {
+        fam: _estimacion_dict(
+            estimar(
+                [
+                    rp["segundo_ciclo_9000_18000"]["por_familia"][fam][
+                        "caudal_medio_pzh"
+                    ]
+                    - ri["segundo_ciclo_9000_18000"]["por_familia"][fam][
+                        "caudal_medio_pzh"
+                    ]
+                    for rp, ri in zip(res_perfil, res_ilim, strict=True)
+                ]
+            )
+        )
+        for fam in familias
+    }
+    delta_estancia = {
+        fam: _estimacion_dict(
+            estimar(
+                [
+                    rp["segundo_ciclo_9000_18000"]["por_familia"][fam][
+                        "estancia_cohorte_media_s"
+                    ]
+                    - ri["segundo_ciclo_9000_18000"]["por_familia"][fam][
+                        "estancia_cohorte_media_s"
+                    ]
+                    for rp, ri in zip(res_perfil, res_ilim, strict=True)
+                ]
+            )
+        )
+        for fam in familias
+    }
+    return {
+        "duracion_total_campana_s": _estimacion_dict(delta_dur),
+        "ciclo2_caudal_pzh": delta_caudal,
+        "ciclo2_estancia_cohorte_media_s": delta_estancia,
+    }
+
+
+def calcular_largo(
+    semilla: int = SEMILLA,
+    piezas_por_familia: int = PIEZAS_CAMPANA_LARGA,
+    replicas: int = 12,
+    *,
+    procesos: int = 1,
+) -> dict:
+    """Evalúa los perfiles continuos sobre U-45-COM en 18.000 entradas por familia."""
+    caso = caso_referencia()
+    catalogo = leer_catalogo()
+    contraste_det = datos.load(ROOT / CONTRASTE_DET)
+    rutas_com, parque_u45, perfiles = construir_perfiles_u45_com(
+        caso, catalogo, contraste_det
+    )
+    por_nombre = {perfil.nombre: perfil for perfil in perfiles}
+    llegadas = [
+        det.Llegadas(familia, piezas_por_familia, TAKT_NOMINAL_ENTRADAS_S)
+        for familia in det.FAMILIAS
+    ]
+    medio = (CICLO_PREPARACION + piezas_por_familia) // 2
+    cortes_idx, cortes_s = cortes_campana(
+        piezas_por_familia,
+        TAKT_NOMINAL_ENTRADAS_S,
+        bloque=BLOQUE_INTERVALOS,
+        extra_cortes=(
+            CORTE_CONTINUIDAD,
+            CICLO_PREPARACION,
+            medio,
+            piezas_por_familia,
+        ),
+    )
+
+    escenarios_objetivo = [
+        esc
+        for esc in ESCENARIOS_DISPONIBILIDAD
+        if esc["id"] in ("R0_nominal", "A996_base", "A980_ZF")
+    ]
+    limite_largo = MAX_EVENTOS
+    escenarios_out = {}
+    coste_activacion = {}
+    verif_hres = {}
+
+    for esc in escenarios_objetivo:
+        esc_id = esc["id"]
+        pol = _politica_u45_disponibilidad(parque_u45, esc)
+        n_rep = 1 if esc_id == "R0_nominal" else replicas
+        perfiles_esc = (
+            perfiles
+            if esc_id == "R0_nominal"
+            else (
+                por_nombre["ilimitado"],
+                por_nombre["dedicado_86"],
+                por_nombre["polivalente_72"],
+            )
+        )
+
+        res_por_perfil: dict[str, list[dict]] = {}
+        tiempos_esc: dict[str, float] = {}
+        for perfil in perfiles_esc:
+            t_p0 = time.perf_counter()
+            resumenes = _ejecutar_lote_personal_largo(
+                rutas_com,
+                parque_u45,
+                llegadas,
+                pol,
+                perfil,
+                semilla,
+                n_rep,
+                cortes_s,
+                piezas_por_familia,
+                limite_eventos=limite_largo,
+                procesos=1 if n_rep == 1 else procesos,
+                medir_memoria_en=0 if esc_id == "R0_nominal" else None,
+            )
+            tiempos_esc[perfil.nombre] = time.perf_counter() - t_p0
+            if any(r["telemetria"]["tope_fallos_alcanzado"] for r in resumenes):
+                raise RuntimeError(
+                    f"Se alcanzó max_fallos_por_unidad={MAX_FALLOS_CAMPANA_LARGA} en {esc_id}/{perfil.nombre}"
+                )
+            res_por_perfil[perfil.nombre] = resumenes
+
+        # Verificar equivalencia exacta H-RES-01 == ilimitado en R0 y en réplica 0 de A996_base
+        if esc_id == "R0_nominal":
+            for nombre_p in ("ilimitado", "H-RES-01"):
+                r_list = res_por_perfil[nombre_p]
+                if not math.isclose(
+                    r_list[0]["ventana_completa_0_18000"]["espera_personal_total_s"],
+                    0.0,
+                    abs_tol=1e-9,
+                ):
+                    raise ValueError(f"R0_nominal presenta espera de personal en {nombre_p}")
+            r_ilim = res_por_perfil["ilimitado"][0]
+            r_hres = res_por_perfil["H-RES-01"][0]
+            _verificar_equivalencia_hres(r_ilim, r_hres, esc_id)
+            verif_hres[esc_id] = {
+                "equivalente_a_ilimitado": True,
+                "espera_personal_s": 0.0,
+                "replicas_comprobadas": 1,
+            }
+            if r_list := res_por_perfil["dedicado_86"]:
+                if r_list[0]["telemetria"]["eventos_procesados"] <= LIMITE_EVENTOS_DEFECTO:
+                    raise RuntimeError(
+                        "Se esperaba que dedicado_86 superase 2.000.000 de eventos en 18.000 entradas"
+                    )
+        elif esc_id == "A996_base":
+            hres_rep0 = _ejecutar_lote_personal_largo(
+                rutas_com,
+                parque_u45,
+                llegadas,
+                pol,
+                por_nombre["H-RES-01"],
+                semilla,
+                1,
+                cortes_s,
+                piezas_por_familia,
+                limite_eventos=limite_largo,
+                procesos=1,
+                medir_memoria_en=None,
+            )[0]
+            _verificar_equivalencia_hres(
+                res_por_perfil["ilimitado"][0], hres_rep0, f"{esc_id}[0]"
+            )
+            verif_hres[esc_id] = {
+                "equivalente_a_ilimitado": True,
+                "espera_personal_s": hres_rep0["ventana_completa_0_18000"][
+                    "espera_personal_total_s"
+                ],
+                "replicas_comprobadas": 1,
+                "eventos_procesados_rep0": hres_rep0["telemetria"]["eventos_procesados"],
+            }
+
+        ilim_res = res_por_perfil["ilimitado"]
+        ilim_wall_medio = statistics.fmean(
+            [r["coste_computo"]["tiempo_wall_s"] for r in ilim_res]
+        )
+        ilim_ev_medio = statistics.fmean(
+            [r["telemetria"]["eventos_procesados"] for r in ilim_res]
+        )
+
+        perfiles_esc_out = {}
+        coste_esc = {}
+        for perfil in perfiles_esc:
+            resumenes = res_por_perfil[perfil.nombre]
+            agg = agregar_replicas_ventanas(
+                resumenes, piloto_n=PILOTO, fraccion_precision=FRACCION_PRECISION
+            )
+            dur_c2_h = agg["segundo_ciclo_9000_18000"]["duracion_s"] / 3600.0
+            res_h_media = agg["segundo_ciclo_9000_18000"][
+                "reserva_personal_total_h_persona"
+            ]["media"]
+            carga_media = (
+                res_h_media / (perfil.puestos * dur_c2_h)
+                if perfil.puestos is not None and dur_c2_h > 0
+                else None
+            )
+            wall_reps = [r["coste_computo"]["tiempo_wall_s"] for r in resumenes]
+            pico_mb = resumenes[0]["coste_computo"]["memoria_pico_mb"]
+            wall_medio = statistics.fmean(wall_reps)
+            ev_medio = agg["telemetria"]["eventos_procesados_media"]
+            coste_perfil = {
+                "tiempo_total_escenario_s": round(tiempos_esc[perfil.nombre], 3),
+                "tiempo_replica_media_s": round(wall_medio, 3),
+                "memoria_pico_replica0_mb": (
+                    round(pico_mb, 2) if pico_mb is not None else None
+                ),
+                "eventos_procesados_max": agg["telemetria"]["eventos_procesados_max"],
+                "eventos_procesados_media": round(ev_medio, 1),
+                "ratio_tiempo_replica_vs_ilimitado": round(
+                    wall_medio / ilim_wall_medio, 3
+                ),
+                "ratio_eventos_vs_ilimitado": round(ev_medio / ilim_ev_medio, 3),
+            }
+            agg["puestos"] = perfil.puestos
+            agg["regla_fases"] = perfil.regla_fases
+            agg["carga_operarios_ciclo2"] = (
+                round(carga_media, 6) if carga_media is not None else None
+            )
+            agg["coste_computo"] = coste_perfil
+            if perfil.nombre != "ilimitado" and n_rep >= 2:
+                agg["diferencias_pareadas_vs_ilimitado"] = (
+                    _diferencias_pareadas_vs_ilimitado(resumenes, ilim_res)
+                )
+            perfiles_esc_out[perfil.nombre] = agg
+            coste_esc[perfil.nombre] = coste_perfil
+
+        escenarios_out[esc_id] = perfiles_esc_out
+        coste_activacion[esc_id] = coste_esc
+
+    return {
+        "estado": "contraste_estocastico_personal_campana_larga_18000",
+        "alcance": (
+            "Campaña Monte Carlo continua de 18.000 entradas por familia (54.000 totales, "
+            "334,54 h de llegadas sobre reloj continuo de apertura) sobre U-45-COM con "
+            "perfiles de cobertura continua (ilimitado, H-RES-01, dedicado_86 y polivalente_72), "
+            "3 mantenedores y LeyFallo operativa (R0_nominal, A996_base y A980_ZF). "
+            "Sin relevos ni desplazamientos en polivalencia."
+        ),
+        "parque_nombre": "U45_COM",
+        "total_puestos": sum(parque_u45.values()),
+        "parque": parque_u45,
+        "programa": {
+            "piezas_por_familia": piezas_por_familia,
+            "piezas_totales": piezas_por_familia * len(det.FAMILIAS),
+            "takt_nominal_entradas_s": round(TAKT_NOMINAL_ENTRADAS_S, 6),
+            "bloque_intervalos": BLOQUE_INTERVALOS,
+            "corte_llenado_continuidad": CORTE_CONTINUIDAD,
+            "corte_inicio_ciclo2": CICLO_PREPARACION,
+            "cortes_intervalos": cortes_idx,
+            "semilla": semilla,
+            "piloto_n": PILOTO,
+            "replicas_estocasticas": replicas,
+            "mantenedores": MANTENEDORES,
+            "cv_proceso_base": CV_PROCESO_BASE,
+            "max_fallos_por_unidad": MAX_FALLOS_CAMPANA_LARGA,
+            "limite_eventos_defecto_previo": LIMITE_EVENTOS_DEFECTO,
+            "limite_eventos_campana_larga_personal": limite_largo,
+            "calidad_eta_diseno": round(CALIDAD_ETA, 6),
+        },
+        "perfiles_definicion": {
+            p.nombre: {
+                "puestos": p.puestos,
+                "dotacion": None if p.dotacion is None else dict(p.dotacion),
+                "grupo_por_recurso": (
+                    None if p.grupo_por_recurso is None else dict(p.grupo_por_recurso)
+                ),
+                "regla_fases": p.regla_fases,
+            }
+            for p in perfiles
+        },
+        "verificacion_h_res_01_vs_ilimitado": verif_hres,
+        "comparativa_coste_activacion_personal": {
+            "motivo_ampliacion_limite_eventos": (
+                f"El tope por defecto de {LIMITE_EVENTOS_DEFECTO:,} eventos basta para la "
+                "campaña larga sin personal (<= 458.772 eventos/réplica), pero al activar fases "
+                "de atención de personal en 18.000 entradas se superan los 2.000.000 de eventos "
+                f"(dedicado_86 alcanza {coste_activacion['R0_nominal']['dedicado_86']['eventos_procesados_max']:,} "
+                f"en R0), por lo que se amplía MAX_EVENTOS a {MAX_EVENTOS:,} mediante parámetro explícito."
+            ),
+            "por_escenario": coste_activacion,
+        },
+        "escenarios": escenarios_out,
+        "casos_limitados_a_540_entradas": [
+            "data/fabricacion/resultados/contraste-personal-estocastico.json (S1 cv=0,10, S2 cv=0,30 y fallo explícito S3 sobre parque agregado)",
+            "scripts/simulacion_estocastica/campana.py (correr(): ventana de referencia 540 entradas con S1, S2 y S3)",
+            "data/fabricacion/resultados/contraste-disponibilidad-estocastica.json (ensayos_parada_puntual y matriz histórica de parques)",
+        ],
+        "antecedente_campana_corta": DESTINO,
+        "huellas_sha256": {
+            ruta: datos.digest(ROOT / ruta) for ruta in FUENTES_SHA256_LARGO
+        },
+    }
+
+
+def _verificar_equivalencia_hres(r_ilim: dict, r_hres: dict, etiqueta: str) -> None:
+    """Verifica que ``H-RES-01`` coincide con ``ilimitado`` en duración, estancia y espera."""
+    if not math.isclose(
+        r_hres["vaciado"]["duracion_total_campana_s"],
+        r_ilim["vaciado"]["duracion_total_campana_s"],
+        rel_tol=0.0,
+        abs_tol=1e-6,
+    ):
+        raise ValueError(f"H-RES-01 diverge de ilimitado en duración ({etiqueta})")
+    if not math.isclose(
+        r_hres["ventana_completa_0_18000"]["espera_personal_total_s"],
+        0.0,
+        abs_tol=1e-9,
+    ):
+        raise ValueError(f"H-RES-01 presenta espera de personal ({etiqueta})")
+    for fam in det.FAMILIAS:
+        e_h = r_hres["segundo_ciclo_9000_18000"]["por_familia"][fam][
+            "estancia_cohorte_media_s"
+        ]
+        e_i = r_ilim["segundo_ciclo_9000_18000"]["por_familia"][fam][
+            "estancia_cohorte_media_s"
+        ]
+        if not math.isclose(e_h, e_i, rel_tol=0.0, abs_tol=1e-6):
+            raise ValueError(
+                f"H-RES-01 diverge de ilimitado en estancia {fam} ({etiqueta})"
+            )
 
 
 def construir_perfiles(caso, catalogo, contraste_det) -> tuple[PerfilPersonal, ...]:
@@ -758,7 +1315,45 @@ def calcular() -> dict:
 
 
 def main() -> None:
-    """Calcula el contraste estocástico de personal y lo publica en el almacén SQLite."""
+    """Calcula el contraste corto o largo de personal y lo publica en SQLite."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--modo",
+        choices=("corto", "largo"),
+        default="corto",
+        help="Campaña corta de 540 entradas (por defecto) o campaña larga de 18.000 entradas en U-45-COM.",
+    )
+    parser.add_argument(
+        "--procesos",
+        type=int,
+        default=1,
+        help="Número de procesos paralelos para las réplicas del modo largo.",
+    )
+    args = parser.parse_args()
+    if args.modo == "largo":
+        resultado = calcular_largo(procesos=max(1, args.procesos))
+        datos.save(
+            ROOT / DESTINO_LARGO,
+            resultado,
+            ensure_ascii=False,
+            indent=2,
+            encoding="utf-8",
+            suffix="\n",
+        )
+        print(f"Contraste largo de personal publicado en {DESTINO_LARGO}")
+        for esc_id, bloque in resultado["escenarios"].items():
+            print(f"=== {esc_id} ===")
+            for nombre, p in bloque.items():
+                c2 = p["segundo_ciclo_9000_18000"]
+                cost = p["coste_computo"]
+                print(
+                    f"  {nombre:14s} | n={p['replicas']:2d} | esp_c2={c2['espera_personal_total_s']['media']:.1f}s "
+                    f"| carga={p['carga_operarios_ciclo2']} | cau_CIG={c2['por_familia']['CIG']['caudal_medio_pzh']['media']:.3f} "
+                    f"| est_CUL={c2['por_familia']['CUL']['estancia_cohorte_media_s']['media']:.1f}s "
+                    f"| ev={cost['eventos_procesados_max']:,} | dt={cost['tiempo_replica_media_s']:.2f}s"
+                )
+        return
+
     resultado = calcular()
     datos.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
     diseno = resultado["diseno_s2"]

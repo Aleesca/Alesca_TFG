@@ -11,8 +11,11 @@ from catalogar_fases_atencion import leer_catalogo
 from contrastar_fases_atencion import DESTINO as CONTRASTE_DET
 from contrastar_personal_estocastico import (
     DESTINO,
+    DESTINO_LARGO,
     FUENTES_SHA256,
+    FUENTES_SHA256_LARGO,
     construir_perfiles,
+    construir_perfiles_u45_com,
 )
 from dimensionar_cobertura import comprobar_traza
 from simulacion_determinista import simulacion_determinista as det
@@ -30,6 +33,7 @@ from simulacion_estocastica.campana import (
 )
 from simulacion_estocastica.escenarios import MAX_REPLICAS, FalloExplicito
 from simulacion_estocastica.experimentos import ejecutar
+from simulacion_estocastica.motor import validar_personal
 from simulacion_estocastica.personal_planta import FaseAtencion
 from simulacion_estocastica.resultados import fines_de
 
@@ -530,3 +534,57 @@ def test_planta_r0_y_s3_puntuales_dedicado_86_y_polivalente_72():
             assert est_s3 == pytest.approx(
                 pub_s3["estancia_media_s_pieza"][familia], rel=0.0, abs=1e-6
             )
+
+
+def test_perfiles_u45_com_validan_contra_parque_comercial():
+    caso = caso_referencia()
+    catalogo = leer_catalogo()
+    contraste_det = datos.load(CONTRASTE_DET)
+    rutas_com, parque_u45, perfiles = construir_perfiles_u45_com(
+        caso, catalogo, contraste_det
+    )
+    assert sum(parque_u45.values()) == 116
+    assert tuple(p.nombre for p in perfiles) == (
+        "ilimitado",
+        "H-RES-01",
+        "dedicado_86",
+        "polivalente_72",
+    )
+    for perfil in perfiles:
+        if perfil.dotacion is not None:
+            validar_personal(
+                rutas_com,
+                parque_u45,
+                perfil.dotacion,
+                perfil.fases,
+                perfil.grupo_por_recurso,
+            )
+
+
+def test_documento_largo_personal_publicado_en_sqlite():
+    doc = datos.load(DESTINO_LARGO)
+    assert doc["estado"] == "contraste_estocastico_personal_campana_larga_18000"
+    assert doc["parque_nombre"] == "U45_COM"
+    assert doc["total_puestos"] == 116
+    assert doc["antecedente_campana_corta"] == DESTINO
+    assert doc["programa"]["piezas_por_familia"] == 18_000
+    assert doc["programa"]["limite_eventos_defecto_previo"] == 2_000_000
+    assert doc["programa"]["limite_eventos_campana_larga_personal"] == 5_000_000
+
+    assert set(doc["huellas_sha256"]) == set(FUENTES_SHA256_LARGO)
+    for ruta in FUENTES_SHA256_LARGO:
+        assert doc["huellas_sha256"][ruta] == datos.digest(ruta)
+
+    verif = doc["verificacion_h_res_01_vs_ilimitado"]
+    assert verif["R0_nominal"]["equivalente_a_ilimitado"] is True
+    assert verif["A996_base"]["equivalente_a_ilimitado"] is True
+
+    escs = doc["escenarios"]
+    assert set(escs) == {"R0_nominal", "A996_base", "A980_ZF"}
+    assert escs["R0_nominal"]["dedicado_86"]["coste_computo"]["eventos_procesados_max"] > 2_000_000
+    for esc_id in ("A996_base", "A980_ZF"):
+        for nombre in ("ilimitado", "dedicado_86", "polivalente_72"):
+            bloque = escs[esc_id][nombre]
+            assert bloque["replicas"] == 12
+            assert bloque["telemetria"]["tope_fallos_alcanzado_en_alguna_replica"] is False
+            assert bloque["coste_computo"]["eventos_procesados_max"] < 5_000_000

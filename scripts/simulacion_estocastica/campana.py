@@ -26,7 +26,7 @@ from simulacion_determinista import simulacion_determinista as determinista
 from .escenarios import (
     HIPOTESIS_CV_CICLO_ALTA,
     HIPOTESIS_CV_CICLO_BAJA,
-    MAX_EVENTOS,
+    LIMITE_EVENTOS_DEFECTO,
     MAX_PIEZAS,
     MAX_REPLICAS,
     FalloExplicito,
@@ -130,7 +130,7 @@ def lanzar(
     intervalo_s: float | None = None,
     cortes_s=None,
     conservar_intervalos: bool = True,
-    limite_eventos: int = MAX_EVENTOS,
+    limite_eventos: int = LIMITE_EVENTOS_DEFECTO,
 ):
     """Ejecuta ``replicas`` réplicas desde el inicio con la semilla de campaña."""
     return ejecutar(
@@ -165,7 +165,7 @@ def lanzar_rango(
     llegadas=None,
     cortes_s=None,
     conservar_intervalos: bool = True,
-    limite_eventos: int = MAX_EVENTOS,
+    limite_eventos: int = LIMITE_EVENTOS_DEFECTO,
 ) -> list[ResultadoEstocastico]:
     """Ejecuta las réplicas ``[desde, hasta)`` conservando la semilla por ordinal."""
     if (

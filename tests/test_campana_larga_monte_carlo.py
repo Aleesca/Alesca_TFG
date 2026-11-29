@@ -226,3 +226,29 @@ def test_detecta_tope_fallos_por_unidad():
     assert res.max_fallos_por_unidad_observado == 3
     assert res.tope_fallos_alcanzado is True
     assert res.unidades_en_tope_fallos_por_recurso == {"m": 1}
+
+
+def test_eventos_operativos_obsoletos_con_personal_no_adelantan_makespan():
+    rutas = {"CUL": (_paso("m", 5.0),)}
+    parque = {"m": 1}
+    llegadas = [det.Llegadas("CUL", 20, 10.0)]
+    fases = {"op_m": (FaseAtencion(5.0, True, "manual"),)}
+    ley = LeyFallo(
+        media_ttf_s=100_000.0,
+        media_reparacion_s=10.0,
+        max_fallos_por_unidad=50,
+        reloj="operativo",
+    )
+    pol = Politica(ley=ley, mantenedores=1)
+    r_ilim = ejecutar(rutas, parque, llegadas, politica=pol, semilla=20261116)[0]
+    r_hres = ejecutar(
+        rutas,
+        parque,
+        llegadas,
+        politica=pol,
+        dotacion={"m": 1},
+        fases=fases,
+        semilla=20261116,
+    )[0]
+    assert r_hres.base.makespan_s == pytest.approx(r_ilim.base.makespan_s)
+    assert r_hres.base.makespan_s < 500.0

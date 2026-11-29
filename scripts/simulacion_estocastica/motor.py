@@ -23,7 +23,7 @@ from heapq import heappush
 from simulacion_determinista import simulacion_determinista as determinista
 
 from .escenarios import (
-    MAX_EVENTOS,
+    LIMITE_EVENTOS_DEFECTO,
     RELOJ_OPERATIVO,
     RELOJ_PARED,
     LeyFallo,
@@ -296,7 +296,12 @@ class MotorEstocastico(determinista.Motor):
                 unidad.traza_activa = None
 
     def correr(
-        self, llegadas, paradas=(), *, comprobar=False, limite_eventos=MAX_EVENTOS
+        self,
+        llegadas,
+        paradas=(),
+        *,
+        comprobar=False,
+        limite_eventos=LIMITE_EVENTOS_DEFECTO,
     ):
         """Ejecuta la simulación estocástica y devuelve ``ResultadoEstocastico``."""
         if self._con_personal and paradas:
@@ -549,7 +554,7 @@ class MotorEstocastico(determinista.Motor):
             or unidad.op_fallo_desde is None
             or unidad.estado != determinista.OCUPADA
         ):
-            return
+            return determinista._EVENTO_OBSOLETO
         unidad.op_fallo_desde = None
         unidad.ttf_operativo_restante = None
         unidad.op_fallo_token += 1
@@ -919,7 +924,7 @@ class MotorEstocastico(determinista.Motor):
             or unidad.estado != determinista.OCUPADA
             or unidad.segmento_actual is None
         ):
-            return
+            return determinista._EVENTO_OBSOLETO
         era_manual = unidad.fase_estado == EJECUTANDO_MANUAL
         grupo = self._imputar_segmento(
             nombre,
@@ -946,9 +951,9 @@ class MotorEstocastico(determinista.Motor):
         """Termina el paso sin personal si no fue invalidado por una avería."""
         unidad = self.recursos[nombre].parque[indice]
         if unidad.token != token or unidad.trabajo is None:
-            return
+            return determinista._EVENTO_OBSOLETO
         if unidad.estado != determinista.OCUPADA:
-            return
+            return determinista._EVENTO_OBSOLETO
         self._terminar(nombre, indice)
 
     def _soltar_unidad(self, nombre, indice):

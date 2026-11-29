@@ -28,6 +28,7 @@ FAMILIAS = ("CUL", "TAP", "CIG")
 ENTRADAS_CONTRASTE = 9000
 CIERRE, FIN, APERTURA, LLEGADA = 0, 1, 2, 3
 LIBRE, OCUPADA, CERRADA, BLOQUEADA = 0, 1, 2, 3
+_EVENTO_OBSOLETO = object()
 
 
 @dataclass(frozen=True)
@@ -209,8 +210,10 @@ class Motor:
             if eventos > limite_eventos:
                 raise RuntimeError("La corrida superó el límite de eventos")
             instante, *_resto, accion = heappop(self.eventos)
+            ahora_previa = self.ahora
             self.ahora = instante
-            accion()
+            if accion() is _EVENTO_OBSOLETO:
+                self.ahora = ahora_previa
             if comprobar:
                 self._conservacion()
         self.eventos_procesados = eventos

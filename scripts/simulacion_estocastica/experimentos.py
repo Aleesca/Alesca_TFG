@@ -13,7 +13,7 @@ from simulacion_determinista import simulacion_determinista as determinista
 
 from .escenarios import (
     HIPOTESIS_CV_CICLO_BAJA,
-    MAX_EVENTOS,
+    LIMITE_EVENTOS_DEFECTO,
     FalloExplicito,
     Politica,
     validate_run_limits,
@@ -35,7 +35,7 @@ def iterar_replicas(
     semilla: int = 20261116,
     replicas: int = 1,
     comprobar: bool = False,
-    limite_eventos: int = MAX_EVENTOS,
+    limite_eventos: int = LIMITE_EVENTOS_DEFECTO,
     dotacion: dict[str, int] | None = None,
     fases=None,
     grupo_por_recurso: dict[str, str] | None = None,
@@ -95,7 +95,7 @@ def ejecutar(
     semilla: int = 20261116,
     replicas: int = 1,
     comprobar: bool = False,
-    limite_eventos: int = MAX_EVENTOS,
+    limite_eventos: int = LIMITE_EVENTOS_DEFECTO,
     dotacion: dict[str, int] | None = None,
     fases=None,
     grupo_por_recurso: dict[str, str] | None = None,

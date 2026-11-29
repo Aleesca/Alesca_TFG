@@ -30,7 +30,7 @@ import almacen_datos as datos
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import PIEZAS_POR_FAMILIA, SEMILLA, caso_referencia
 from simulacion_estocastica.escenarios import (
-    MAX_EVENTOS,
+    LIMITE_EVENTOS_DEFECTO,
     MAX_FALLOS_CAMPANA_LARGA,
     RELOJ_OPERATIVO,
     FalloExplicito,
@@ -315,7 +315,7 @@ def _correr_replica_larga_disponibilidad(args: tuple) -> dict:
         cortes_s=cortes_s,
         conservar_intervalos=False,
     )
-    res = motor.correr(llegadas, limite_eventos=MAX_EVENTOS)
+    res = motor.correr(llegadas, limite_eventos=LIMITE_EVENTOS_DEFECTO)
     duracion_wall_s = time.perf_counter() - t0
     memoria_pico_mb = None
     if medir_memoria:
@@ -871,7 +871,7 @@ def ejecutar_contraste_largo(
             "memoria_pico_replica0_mb": (
                 round(picos_mb[0], 2) if picos_mb else None
             ),
-            "limite_eventos_por_replica": MAX_EVENTOS,
+            "limite_eventos_por_replica": LIMITE_EVENTOS_DEFECTO,
             "eventos_procesados_max": agg["telemetria"]["eventos_procesados_max"],
             "eventos_procesados_media": round(
                 agg["telemetria"]["eventos_procesados_media"], 1
@@ -915,7 +915,7 @@ def ejecutar_contraste_largo(
             "politica_interrupcion": "preempt-resume",
             "calidad_eta_diseno": round(CALIDAD_ETA, 6),
             "recursos_manuales_sin_averia_cnc": sorted(RECURSOS_MANUALES),
-            "limite_eventos_por_replica": MAX_EVENTOS,
+            "limite_eventos_por_replica": LIMITE_EVENTOS_DEFECTO,
         },
         "verificacion_r0_vs_determinista": {
             "makespan_r0_s": escenarios_out["R0_nominal"]["vaciado"][

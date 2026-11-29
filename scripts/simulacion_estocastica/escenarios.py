@@ -12,12 +12,16 @@ import math
 from dataclasses import dataclass
 
 # Topes del paquete. Admite hasta 54.000 piezas por réplica (18.000 entradas
-# por familia en la campaña larga) manteniendo inicialmente el tope de
-# 2.000.000 de eventos y hasta 100 fallos por unidad para dicha campaña.
+# por familia en la campaña larga). Las corridas sin personal de 18.000 entradas
+# procesan como máximo ~458.772 eventos (bajo el límite por defecto de 2.000.000),
+# mientras que activar fases de atención de personal en 18.000 entradas alcanza
+# ~2.249.250 eventos en R0 (dedicado_86), por lo que MAX_EVENTOS se amplía a
+# 5.000.000 manteniendo 2.000.000 como límite por defecto salvo solicitud explícita.
 MAX_REPLICAS = 128
 MAX_PIEZAS = 54_000
 MAX_HORIZONTE_S = 400 * 24 * 3600
-MAX_EVENTOS = 2_000_000
+LIMITE_EVENTOS_DEFECTO = 2_000_000
+MAX_EVENTOS = 5_000_000
 MAX_CV = 2.0
 MAX_FALLOS_POR_UNIDAD = 100
 MAX_FALLOS_CAMPANA_LARGA = 100
