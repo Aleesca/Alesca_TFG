@@ -373,7 +373,7 @@ parada siguen los diagramas de esta página y los registros enlazados:
 | Familia | Secuencia de ruta y precedencia | Recursos compartidos | Ciclo físico frente a carga equivalente y espera de lote | Campos ausentes (`ND`) y cálculo que impiden |
 | --- | --- | --- | --- | --- |
 | **Culata** (`tiempos-ruta-estudio.json`) | `CUL-R` (`MAN-CUL`) → `CUL-01.1` (`CUL-BRUTO`) → `CUL-01.2` → `CUL-01.3` → `CUL-01.4` (`CUL-A`) → `CUL-01.5G` → `CUL-01.5C` (`CUL-CIERRES`) → `CUL-02` → `CUL-03` → `CUL-04`. | `recepcion` (`CUL-R`, `TAP-R`, `345,6 s/pz` conjunta en `recuento-puestos.json#/puestos/0`); `centro_culata` (`CUL-01.1`..`CUL-01.5C`, `2.534,874 s` sin prep.). | Todas las filas se modelan pieza a pieza (`piezas_simultaneas = 1`); `residencia_secuencial_s_sin_colas = 3.854,874 s`. `CUL-03` ocupa `200 s`, con `140 s` automáticos y `60 s` de manipulación. `CUL-04` ocupa `630 s`. El traslado de la descarga conserva la suma de ambos ciclos. | La ruta conserva los ciclos de estación. El catálogo aporta las reservas de atención y el modelo calcula la espera en una ventana determinista. |
-| **Tapa** (`balance-tapa.json`) | `TAP-R` → `TAP-01` (`ciclo_preliminar_no_liberado`, Escenario 0 en `#/comparativa_escenarios_TAP_01/0`) → `TAP-02` → `TAP-03` → `TAP-04`. | `recepcion` (`TAP-R`, `CUL-R` en `recuento-puestos.json#/puestos/0`). La fila representa la corrida de referencia E0. El inventario comercial adopta E1 según la comparación de escenarios de esta página. | `TAP-03` distingue ciclo físico **`210,0 s / cesta de 4`**, carga equivalente **`52,500 s/pz`** (`53,100 s/pz` con prep.) y espera de formación de lote de **`166,227 s`** (`#/residencia_fisica_serie_s/TAP_03_espera_formacion_lote_3_intervalos_s`), que eleva su residencia física a **`376,827 s`** (`1.238,593 s` en serie) **sin ocupar la lavadora**. `TAP-01` sigue condicionado a `revision_estabilizada` (`mecanica-tapa.json`). | Faltan claves separadas `estado_previo`, `proceso_s`, `auxiliares_s` y `control_s` por fila en `balance-tapa.json#/operaciones_finales_hipotesis/*` (los tiempos residen en `desglose_s` y `manual_s_pieza`). Impide cruzar el desglose automático/manual por subtarea de forma uniforme con `CUL` y `CIG`. |
+| **Tapa** (`balance-tapa.json`) | `TAP-R` → `TAP-01` (`E1`, `#/comparativa_escenarios_TAP_01/1`) → `TAP-02` → `TAP-03` → `TAP-04`. | `recepcion` (`TAP-R`, `CUL-R` en `recuento-puestos.json#/puestos/0`). El inventario comercial adopta `E1` con ATC. | `TAP-03` distingue ciclo físico **`210,0 s / cesta de 4`**, carga equivalente **`52,500 s/pz`** (`53,100 s/pz` con prep.) y espera de formación de lote de **`186,763 s`** (`#/residencia_fisica_serie_s/TAP_03_espera_formacion_lote_3_intervalos_s`), que eleva la residencia de la primera tapa de la cesta a **`397,363 s`** (`1.127,130 s` en serie) **sin ocupar la lavadora**. `TAP-01` sigue condicionado a `revision_estabilizada` (`mecanica-tapa.json`). | Faltan claves separadas `estado_previo`, `proceso_s`, `auxiliares_s` y `control_s` por fila en `balance-tapa.json#/operaciones_finales_hipotesis/*` (los tiempos residen en `desglose_s` y `manual_s_pieza`). Impide cruzar el desglose automático/manual por subtarea de forma uniforme con `CUL` y `CIG`. |
 | **Cigüeñal** (`ruta-tiempos-ciguenal.json`) | `OP-10` → `OP-20` → `OP-30` → `OP-40` → `OP-50` → `OP-60` → `OP-70` → `OP-80` → `OP-90` (y rama condicional `OP-95`) → `OP-100` → `OP-110` → `OP-120` → `OP-130` → `OP-140`. | `turn_mill_OP30_40_50` (`OP-30`, `OP-40`, `OP-50`, amarre continuo); `centro_taladrado_OP60_110` (`OP-60` y `OP-110` no contiguas); `recepcion_ciguenal` queda aparte de `recepcion`. | `OP-80` distingue ciclo físico **`5.040,0 s / cesta de 36`** frente a carga equivalente **`140,000 s/pz`** (`140,600 s/pz` con prep.). La suma en serie (`6.260,09 s`) excluye espera para formar cesta y enfriamiento en aire (`#/resumen_pieza/limite_residencia`). `OP-95` (~`35–45 s/pz`, `1` unidad) es condicional si `Ra > 0,25 µm` (`#/nota_superacabado_condicional`). | Faltan en el registro tiempo de espera de cesta y enfriamiento de `OP-80` —aunque el estudio comercial `I-45`/`U-45` ya adopta la hipótesis de **enfriamiento forzado en aire de `60 min` (`3.600 s`) con `3` plazas de cesta (`108` piezas) en `WIP-CIG-2B`** ([dotación y reservas](criterio-modelado-evaluacion.md#dotación-y-reservas-que-pasan-a-comprobación-de-encaje))—, campo `control_s` separado por fila y desglose interno de `operario_s`/`auxiliares_s` en `#/operaciones/*`. Impide cerrar la residencia física completa en el registro y las concurrencias de atención. |
 
 #### Atención manual de culata
@@ -455,7 +455,7 @@ tapa y las demás operaciones de cigüeñal. Las cestas de proceso siguen su
 propia regla: una culata, cuatro tapas en `TAP-03` y 36 cigüeñales en `OP-80`.
 
 - **Culata (siete grupos en `recuento-puestos.json#/preparaciones_culata_hipotesis`, `45+45+45+60+30+30+45 = 300,0 s/pz` sobre lote hipotético de `20`):** una preparación por caso, no por fila. `CUL-A` entra una vez (`45,0 s/pz` para `CUL-01.2/.3/.4`) y `CUL-CIERRES` una vez (`60,0 s/pz` para `CUL-01.5G/.5C`). En `centro_culata` eso es `45+45+60 = 150,0 s/pz`, sin duplicar `auxiliares_s` por pieza (`manipulacion`, `cambios`, `indexado_A`, `control`). Los `450,0 s/pz` de `tiempos-ruta-estudio.json#/totales/CUL/preparacion_amortizada_s_pieza` suman las diez filas y cuentan tres veces `CUL-A` y dos veces `CUL-CIERRES`. Los grupos y el lote de `20` siguen siendo **hipótesis de estudio**, no eventos acreditados de una línea monoproducto `V300000`. No resuelven qué máquinas de `centro_culata` quedan dedicadas por amarre frente a reajuste periódico, ni los solapes de reglaje entre grupos. El escenario sigue condicionado.
-- **Tapa (campaña de `1.000` piezas, `3,300 s/pz` totales):** `TAP-R` (`600 s`), `TAP-01` (`1.200 s`), `TAP-02` (`300 s`), `TAP-03` (`600 s`) y `TAP-04` (`600 s`). En `TAP-01`, la preparación del útil por campaña (`1,200 s/pz`) no duplica los `24,0 s` de comprobación manual de referencias ni los `300,0 s` de cambios de barra/aprietes incluidos dentro del ciclo preliminar de `442,072 s` (`balance-tapa.json#/preparacion_centro_s_campana`). Falta acreditar si existe cambio real de referencia en línea dedicada.
+- **Tapa (campaña de `1.000` piezas, `3,300 s/pz` totales):** `TAP-R` (`600 s`), `TAP-01` (`1.200 s`), `TAP-02` (`300 s`), `TAP-03` (`600 s`) y `TAP-04` (`600 s`). En `TAP-01`, la preparación del útil por campaña (`1,200 s/pz`) no duplica los `24,0 s` de comprobación manual de referencias ni los `300,0 s` de cambios de barra/aprietes incluidos dentro del ciclo histórico `E0` de `442,072 s` (`balance-tapa.json#/preparacion_centro_s_campana`). Falta acreditar si existe cambio real de referencia en línea dedicada.
 - **Cigüeñal (`11.400 s` de `prep_lote_s`, `16,2 s/pz` amortizados):** `OP-30`, `OP-40` y `OP-50` comparten un amarre continuo. `ruta-tiempos-ciguenal.json#/operaciones/2..4` reúne los tres presupuestos anteriores de `600 s` en un reglaje de estudio de `1.800 s / 1.000 = 1,800 s/pz` al inicio de `OP-30`. Los `214 s` de ciclo mantienen la secuencia y la carga equivalente del puesto de `215,80 s/pz`. En `centro_taladrado_OP60_110` (`OP-60`: `900 s / 1.000`; `OP-110`: `600 s / 1.000`), queda sin resolver si las máquinas se dedican por paso o alternan programa. En `OP-10` (`900 s / 200`) y `OP-140` (`300 s / 200`), coexisten `prep_lote_s` y la amortización por lote sin comprobar si solapan tareas de arranque.
 
 Ninguna fila de preparación de culata, tapa o cigüeñal afirma un cambio de referencia de lote o de campaña, y ninguna acredita el número de reglajes físicos. Los lotes de `20`, de `1.000` y de `200`, y los lavados de tapa (`4`), culata (`1`) y `OP-120` (`1`), siguen sin unificarse. La ocupación de preparación y el balance conjunto permanecen condicionados.
@@ -742,12 +742,11 @@ $$\sum = 30 + 13,20 + 30 + 15,83 + 30 + 16,49 + 30 + 3,32 + 30 + 0,01 + 30 = \ma
 
 ### Alcance del subtotal y operaciones de salida de la tapa
 
-Los **228,85 s son únicamente un subtotal histórico de corte efectivo (`V/Q`) y seis
-manipulaciones** (`180 s`), no el ciclo activo ni la base para dimensionar puestos. El ciclo
-repetitivo preliminar vigente de `TAP-01` (**`442,072 s/pieza`**, o **`443,272 s/pieza`** de
-ocupación equivalente incluida la preparación amortizada de campaña), etiquetado explícitamente como
-**`ciclo_preliminar_no_liberado`**, completa ese alcance según se tabula inmediatamente debajo en
-el [ciclo repetitivo preliminar](#ciclo-repetitivo-preliminar-de-la-tapa). Los `180 s` manuales
+Los **228,85 s** recogen el subtotal histórico de corte efectivo (`V/Q`) y seis
+manipulaciones (`180 s`). El [desglose de E0](#ciclo-repetitivo-preliminar-de-la-tapa)
+completa ese alcance para el antecedente sin ATC. El
+[resumen de escenarios](#resumen-reproducible-de-recursos-residencia-sensibilidad-y-escenarios-de-tap-01)
+recoge los tiempos de E1 que se usan para dimensionar. Los `180 s` manuales
 iniciales ya incluyen amarre inicial en A/B/C (cuyos `30 s` siguen siendo hipótesis por verificar
 para esa colocación completa), cambio de barra, ajuste radial, los dos traslados de apriete y el
 desamarre con descarga; no añadir otra descarga. Son tiempos por pieza, salvo que una organización
@@ -788,7 +787,8 @@ programa NC liberado ni validar colisiones continuas en CAM.
 
 ### Ciclo repetitivo preliminar de la tapa
 
-Se mantiene un cabezal con cambios de barra y reglajes por pieza. El útil
+El escenario histórico `E0` usaba un cabezal con cambios de barra y reglajes
+por pieza. El útil
 orienta la pieza +8° alrededor de X, con transformación
 `xm=x; ym=y cos8°−z sen8°; zm=y sen8°+z cos8°`.
 Los ejes de taladro quedan paralelos a Z. La ruta abierta pasa por
@@ -832,7 +832,7 @@ comprobación geométrica de cobertura, no simulación física de colisiones.
 | Trayectorias de planeado, incluido residual | 31,462 | Longitud/avance supuesto |
 | Rápidos y accesos a P | 16,088 | Longitud/40 m/min, sin atribuir ese rápido a fabricante |
 | Aceleración y arranques de husillo | 25,000 | Reserva temporal explícita, pendiente de simulación o cronometraje |
-| **Ciclo repetitivo preliminar** | **442,072** | Ocupación del centro; incluye 324 s manuales |
+| **Ciclo E0 sin ATC** | **442,072** | Incluye 324 s manuales y excluye la preparación por campaña |
 
 La preparación del útil por campaña se presupuesta aparte en 1.200 s por
 1.000 tapas, equivalente a 1,2 s/pieza; no sustituye los reglajes manuales
@@ -932,7 +932,7 @@ amortizar preparación, separada del lote de cuatro tapas del lavado.
 | Recepción TAP-R | Área común, posición identificada de tapa; comprobar lote, material, reserva y daños | Documentación por lote y examen visual por pieza; verificación de sobreespesor 1,5 mm en junta (`s_min − U ≥ 1,10 mm`) | 90 s/pieza: 20 manipulación + 45 visual/trazabilidad + 25 medición; preparación 600 s/campaña (`90,6 s` eq.) |
 | Mecanizado `TAP-01` | Centro único (base `E1` ATC 4 conjuntos preajustados), A/B/C y herramientas de la tabla; pieza orientada 8° respecto de la configuración CAD | Referencias tras carga y tras traslado de aprietes; primera pieza tras reglaje y cambio de herramienta | **Escenario activo `E1` ATC: ciclo `310,072 s/pieza`**, **ocupación `311,272 s/pieza`** (`144 s` manuales). Antecedente `E0`: `442,072 s` ciclo / `443,272 s` ocupación |
 | Desbarbado TAP-02 | Banco con soporte que preserve la junta; rascado localizado de las 14 bocas y bordes de las nueve caras, sin asignar chaflán dimensional | Visual por pieza de rebabas, rayas y aristas; matado de borde [−0,20; 0,0] mm según ISO 13715 | 191,995 s/pieza: 25 manipulación + 35 bocas + 87,995 contorno + 9 aspiración + 5 cambios + 30 visual; preparación 300 s/campaña (`192,295 s` eq.) |
-| Lavado, aclarado y secado TAP-03 | Cámara acuosa dedicada, drenaje y secado de ambas caras y taladros; química compatible con aluminio | Visual por pieza de viruta libre, humedad y manchas; auditoría gravimétrica ISO 16232 cada 300 piezas | 210 s/lote de cuatro: 80 carga/descarga + 35 lavado + 20 aclarado + 15 drenaje + 60 secado; `53,1 s/pieza` de ocupación, `20 s/pieza` manual (`376,827 s` residencia incl. `166,227 s` espera de lote); preparación 600 s/campaña |
+| Lavado, aclarado y secado TAP-03 | Cámara acuosa dedicada, drenaje y secado de ambas caras y taladros; química compatible con aluminio | Visual por pieza de viruta libre, humedad y manchas; auditoría gravimétrica ISO 16232 cada 300 piezas | 210 s/lote de cuatro: 80 carga/descarga + 35 lavado + 20 aclarado + 15 drenaje + 60 secado; `53,1 s/pieza` de ocupación, `20 s/pieza` manual (`397,363 s` de residencia para la primera tapa, incluidos `186,763 s` de espera de lote); preparación 600 s/campaña |
 | Control final TAP-04 | Soporte de metrología, medición de siete diámetros y posiciones, plano común de junta y rugosidad; CMM, calibres y rugosímetro | 100 % visual, calibres pasa/no pasa para Ø10 H11 (`+0,090/0,000 mm`), comparadores para planitud (≤ 0,05 mm) y rugosímetro (Ra ≤ 1,6 µm junta, Ra ≤ 3,2 µm taladros); auditoría CMM cada 20 piezas | 90 s/pieza de comprobaciones: 20 visual + 22 referencias/plano + 28 diámetros + 20 rugosidad; preparación 600 s/campaña para el conjunto TAP-04 |
 | Identificación y protección, incluida en TAP-04 | Identificar lote, revisión y estado en portapiezas; separadores y cubierta limpia sin contacto con junta; bastidor de planta | Por pieza, comprobar identificación, sequedad, protección y estado de liberación | 45 s/pieza de manipulación, identificación y protección; **TAP-04 completo `135,6 s/pieza`** eq. (`135 s` proceso + `0,6 s` prep.). No sumar de nuevo esos 45 s |
 
@@ -951,10 +951,13 @@ o secado. [NOYEN Compact 800](https://www.noyen.com/machines/compact-800/)
 publica cesta de esas dimensiones y cuerpo exterior 3.800×2.600×2.950 mm;
 no publica un ciclo que valide los 210 s propuestos. Se prevé transferir la
 cesta apoyada en carro, sin atribuir una elevación manual del lote al operario.
-Con llegada regular, la espera máxima de formación es tres intervalos
-entre tapas (`166,227 s` para una llegada regular con intervalo `443,272 / 8 = 55,409 s`);
-no se añade esa espera a la ocupación de la lavadora, pero sí computa en la
-residencia física total en serie (**`1.238,593 s`** = `20,64 min`).
+Con cinco centros `TAP-01 E1` y llegadas regulares, la primera tapa de cada
+cesta espera tres intervalos (`3 × 311,272 / 5 = 186,763 s`). Esa espera se
+suma a la residencia de esa tapa sin ocupar la lavadora. El
+registro `balance-tapa.json#/residencia_fisica_serie_s` da **`397,363 s`**
+en `TAP-03` para esa primera tapa y **`1.127,130 s`** en el recorrido en serie.
+En el antecedente E0 con ocho centros, la espera era `166,227 s` y el total
+en serie `1.238,593 s`.
 
 Las auditorías propuestas añaden `300 s` CMM cada 20 piezas (`15 s/pieza`) y `900 s`
 de extracción cada 300 piezas (`3 s/pieza`), equivalente sobre `303.461 entradas/año`

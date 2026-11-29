@@ -431,8 +431,8 @@ En la línea base comercial vigente ([parque de
 partida](#parque-de-partida-para-el-inventario-comercial), [inventario
 comercial](inventario-equipos-comerciales.md), `encaje-comercial.json`) rige
 **`TAP-01 E1` (ATC de `4` conjuntos preajustados)**: `310,072 s` (`311,272 s`
-ocupación, `144,0 s` manuales), **`5` nominales / `6` condicionados (`384 m²`,
-`−128 m²`, `3` equivalentes manuales)**.
+ocupación, `144,0 s` manuales), **`5` centros y `320 m²`**. El escenario
+previo con `F_cap = 0,85` obtenía `6` centros y `384 m²`.
 
 El recurso funcional conserva cuna a `8°`, recorridos `800×700×500 mm`, módulo
 `8×8 = 64 m²` (`5×4 m` + bandas `1,5/2 m`, sin selección comercial) y exigencia
@@ -440,10 +440,12 @@ obligatoria de `revision_estabilizada` (`CP1/CP2` en `F139/F140` y zapatas
 `B1/B2` desplazadas) antes de la liberación CAM. Las operaciones finales suman
 `116,5 m²`: `4` bancos `TAP-02` (`3..5`, `3×3 m`), `1` lavadora `TAP-03` (`1..2`,
 `7×7 m` con cuerpo `4×3 m`) y `3` puestos `TAP-04` (`2..4`, `3,5×3 m`). El
-lavado (`210 s` por cesta de `4` + `0,6 s/pieza` = `53,1 s/pieza`; residencia
-`376,827 s` incl. `166,227 s` de espera de formación) solo conserva **`+7,1 %` de
-margen** (`15,0 s/cesta` = `3,77 s/pieza`), por lo que cualquier desviación al
-alza exigiría una segunda unidad (`+49 m²`); falta contrastar receta,
+lavado ocupa `53,1 s/pieza` equivalentes (`210 s` por cesta de `4` más
+`0,6 s/pieza` de preparación). La
+[ruta de tapa](rutas-fabricacion.md#resumen-reproducible-de-recursos-residencia-sensibilidad-y-escenarios-de-tap-01)
+distingue esa ocupación de la residencia con la espera de formación de cesta.
+El cribado previo a `F_cap = 0,85` dejaba `15,0 s/cesta` de margen
+(`3,77 s/pieza`), con `49 m²` si se añadía una segunda unidad. Falta contrastar receta,
 separación en cesta y acceso de chorros.
 
 ### Ampliación del programa de emplazamiento por la tapa
