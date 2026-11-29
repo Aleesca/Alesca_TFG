@@ -560,6 +560,37 @@ Este contraste compara perfiles bajo hipótesis de sensibilidad (`cv = 0,10`,
 la nómina**, ni modela desplazamientos en polivalencia, relevos de turno ni
 laboratorio compartido.
 
+#### Contraste continuo de 18.000 entradas por familia en `U-45-COM`
+
+Tras verificar la campaña larga sin contención de personal, el mismo protocolo
+continuo de **18.000 entradas por familia** (`54.000` piezas, `U-45-COM` con
+`CUL-01` dedicado `8+19+18` y `TAP-01 E1`, `3` mantenedores y `LeyFallo` operativa)
+se aplica a los perfiles de cobertura continua en
+`data/fabricacion/resultados/contraste-personal-estocastico-largo.json`
+(`12` réplicas por escenario estocástico con piloto de `8` y semilla `20261116`,
+`R0_nominal`, `A996_base` y `A980_ZF`):
+
+| Escenario (`U-45-COM`, `[9k,18k)`) | Perfil (`puestos`) | Carga operarios | Espera personal `[9k,18k)` (s) / demoras | Caudal `CUL/TAP/CIG` (pz/h) | $\Delta$ estancia `CUL` vs `ilimitado` (s) | Eventos máx. / tiempo répl. |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `R0_nominal` (`1` répl.) | `ilimitado` (`—`) | `—` | `0,0` / `0` | `53,805 / 53,805 / 53,805` | `0,0` | `455.100` / `18,14 s` |
+| `R0_nominal` (`1` répl.) | `H-RES-01` (`116`) | `81,14 %` | `0,0` / `0` | `53,805 / 53,805 / 53,805` | `0,0` | `497.850` / `37,70 s` |
+| `R0_nominal` (`1` répl.) | `dedicado_86` (`86`) | `60,90 %` | `0,0` / `0` | `53,805 / 53,805 / 53,805` | `0,0` | `2.249.350` / `80,25 s` |
+| `R0_nominal` (`1` répl.) | `polivalente_72` (`72`) | `72,75 %` | `1.560,5` / `500` | `53,805 / 53,805 / 53,805` | `0,0` | `2.249.350` / `82,34 s` |
+| `A996_base` (`12` répl.) | `ilimitado` (`—`) | `—` | `0,0` / `0` | `53,810 / 53,806 / 53,836` | `0,0` | `455.730` / `10,70 s` |
+| `A996_base` (`12` répl.) | `dedicado_86` (`86`) | `60,91 %` | `96.230,2` / `8.996,3` | `53,810 / 53,806 / 53,837` | `+27,88` (`IC95 [23,19, 32,56]`) | `2.506.970` / `47,28 s` |
+| `A996_base` (`12` répl.) | `polivalente_72` (`72`) | `72,75 %` | `76.165,8` / `14.961,3` | `53,810 / 53,808 / 53,832` | `+14,19` (`IC95 [10,52, 17,86]`) | `2.506.983` / `46,72 s` |
+| `A980_ZF` (`12` répl.) | `ilimitado` (`—`) | `—` | `0,0` / `0` | `53,795 / 53,815 / 53,844` | `0,0` | `457.095` / `10,06 s` |
+| `A980_ZF` (`12` répl.) | `dedicado_86` (`86`) | `60,91 %` | `108.653,4` / `10.449,6` | `53,794 / 53,818 / 53,838` | `+48,48` (`IC95 [-12,91, 109,87]`) | `2.508.348` / `43,50 s` |
+| `A980_ZF` (`12` répl.) | `polivalente_72` (`72`) | `72,75 %` | `129.576,4` / `21.309,7` | `53,796 / 53,827 / 53,835` | `-2,87` (`IC95 [-56,57, 50,82]`) | `2.508.354` / `44,99 s` |
+
+- **Equivalencia y efecto sobre el caudal:** `H-RES-01` coincide exactamente con `ilimitado` tanto en `R0_nominal` como en la réplica `0` de `A996_base` (cero espera de personal). Tanto `dedicado_86` (`8.761,2–8.761,8 h-persona` en `[9k,18k)`, carga `60,91 %`) como `polivalente_72` (carga `72,75 %`) conservan intacto el caudal del segundo ciclo (`~53,80–53,84 pz/h`, diferencias de duración total cuyo `IC95` cruza el cero respecto a `ilimitado`, manteniendo la desincronización CRN tras la primera espera), absorbiendo la contención en esperas de atención (concentradas principalmente en `CUL`, con `+14–28 s/pza` en `A996_base`, y `1.560,5 s` ya presentes en `polivalente_72` bajo `R0_nominal` al repetirse preparaciones).
+- **Coste computacional de activar el personal:** el desglose por fases eleva los eventos por réplica de `455.100–457.095` (`ilimitado`) a `2.249.350–2.508.354` (`~4,9–5,5×`) y el tiempo por réplica en `~4,3–4,5×` (`~46,1 MB` pico Python en `R0`), por lo que el contraste se lanza con `limite_eventos = 5.000.000` explícito y sin trazas por fase (`registrar_traza=False`, `conservar_intervalos=False`).
+- **Casos que permanecen limitados a `540` entradas:** la campaña de variabilidad `S1/S2/S3` (`cv = 0,10 / 0,30` y parada explícita en [`campana.py`](../scripts/simulacion_estocastica/campana.py) y `contraste-personal-estocastico.json`), los ensayos de parada puntual y la matriz histórica de parques en `contraste-disponibilidad-estocastica.json` se conservan en `540` entradas por familia como antecedentes reproducibles.
+
+```sh
+bash scripts/uv.sh run --locked python scripts/contrastar_personal_estocastico.py --modo largo --procesos 4
+```
+
 ### Ensayos de servicios y límites del cierre
 
 El ensayo de mantenimiento reutiliza el fallo explícito S3: una reparación

@@ -222,6 +222,30 @@ y las `20` fuentes en `data/fabricacion/fuentes/metricas-disponibilidad-proceso.
 bash scripts/uv.sh run --locked python scripts/contrastar_disponibilidad_estocastica.py
 ```
 
+### Campaña larga continua de 18.000 entradas por familia en `U-45-COM`
+
+Para superar los límites de la ventana corta de `540` entradas (que conservan [`campana.py`](../scripts/simulacion_estocastica/campana.py) y el antecedente `data/fabricacion/resultados/contraste-disponibilidad-estocastica.json`) sin duplicar turnos ni calendarios, se amplía el contraste de `U-45-COM` (`116` puestos base) a **18.000 entradas por familia** (`54.000` piezas totales, `334,54 h` o `13,94` jornadas de `24 h` al takt nominal `66,908104 s/entrada`, tres mantenedores y `LeyFallo` en reloj operativo `preempt-resume`). Arranca en vacío una sola vez por réplica, conserva colas, contadores de preparación (cerrando dos ciclos completos de `9.000` intervalos para lotes de `4`, `36`, `20`, `200` y `1.000`), estados y relojes de fallo, mide series de **100 bloques de 180 intervalos**, comprueba el llenado en el corte `1.080` de continuidad y deja vaciar la planta al término de las llegadas. Los cortes por tiempo se toman justo antes de procesar los eventos de cada instante nominal, imputando la fracción exacta de ciclo, bloqueo, reparación, espera de mantenimiento y fases de personal que cruza un límite.
+
+En `R0_nominal`, la capa estocástica coincide exactamente con [`simulacion_determinista`](../scripts/simulacion_determinista/simulacion_determinista.py) (`1.212.293,67 s` = `336,75 h`, `0,0 s` de diferencia), termina las `18.000` piezas por familia con inventario nulo al vaciado, concilia el inventario en cada corte (`WIP = entradas - salidas`) y verifica el llenado en `1.080` (`1.018 / 1.064 / 956` salidas acumuladas y `62 / 16 / 124` de WIP en `CUL / TAP / CIG`). El resumen del segundo ciclo `[9.000, 18.000)` y del vaciado en `data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json` es:
+
+| Escenario (`U-45-COM`, `3` mant.) | Répl. (`piloto = 8`) | Caudal `[9k,18k)` `CUL/TAP/CIG` (pz/h) | Estancia cohorte media `CUL/TAP/CIG` (s) | `P95` cohorte `CUL/TAP/CIG` (s) | `A_T` realizada `TAP-01 / OP-20` (%) | Espera mant. `[9k,18k)` (h) | Vaciado (h) | Régimen `[9k,18k)` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `R0_nominal` (`100 %`) | `1` | `53,805 / 53,805 / 53,805` | `4.250,3 / 1.100,8 / 8.553,0` | `4.966,5 / 1.214,0 / 10.274,8` | `100,00 / 100,00` | `0,00` | `2,21` | `regimen_estable` |
+| `A996_base` (`99,6 %`) | `24` | `53,809 / 53,806 / 53,828` | `4.290,1 / 1.132,6 / 8.677,7` | `5.130,5 / 1.510,9 / 10.441,7` | `99,60 / 99,75` | `0,01` | `2,26` | `regimen_estable` |
+| `A980_ZF` (`98,0 %`) | `24` | `53,788 / 53,823 / 53,797` | `4.481,4 / 1.681,0 / 9.986,8` | `5.683,1 / 4.641,7 / 14.642,5` | `97,78 / 97,27` | `26,43` | `2,79` | `regimen_estable` |
+| `A950_estres` (`95,0 %`) | `12` | `46,246 / 45,779 / 46,170` | `160.874,1 / 175.948,9 / 196.916,8` | `200.920,8 / 226.972,5 / 245.307,0` | `78,94 / 75,23` | `2.137,40` | `69,20` | `estres_horizonte_finito_con_deriva` |
+
+Lecturas verificadas y límites de precisión y cómputo:
+
+- **Estabilidad y deriva en `A950_estres`:** `R0_nominal`, `A996_base` y `A980_ZF` mantienen estabilidad en `[9.000, 18.000)` con cuello de reloj en `centro_tapa` (`93,04–93,07 %`), salvo en `A950_estres`, donde el fallo del `5 %` con `MTTR = 60 min` y `3` mantenedores satura la capacidad y la atención de mantenimiento (`997,9` fallos en `[0, 18.000)`, `14,08 -> 10,17` unidades en espera de mantenimiento entre los cortes `9.000` y `18.000`, `2.712 / 2.965 / 3.188` piezas retenidas en el corte `18.000`, caída de caudal a `~46 pz/h` y `2.137,40 h` de espera de mantenimiento en el segundo ciclo). Por esa deriva, `A950_estres` se conserva en `12` réplicas como escenario de estrés de horizonte finito acompañado de la serie media por `100` bloques.
+- **Precisión (`IC95` marginal entre réplicas):** partiendo de `12` réplicas (piloto inicial de `8`) con objetivo de semiamplitud relativa `<= 5 %` y ampliación acotada a `24` réplicas en escenarios estables, **`A996_base` cumple `<= 5 %` en los 10 indicadores principales** (`max = 4,52 %` en `P95` de `TAP`; caudales `<= 0,06 %`). **`A980_ZF` cumple `<= 5 %` en todos los caudales (`0,05–0,14 %`), duración total (`0,10 %`) y estancias medias de `CUL` (`0,96 %`) y `CIG` (`3,05 %`)**, mientras la estancia media de `TAP` (`8,90 %`) y los percentiles `P95` (`5,21–22,69 %`) superan el `5 %` al cierre de `24` réplicas por la alta varianza relativa que provocan reparaciones exponenciales largas sobre una ruta corta (`1.100,8 s` nominales) con `centro_tapa` al `93,07 %`.
+- **OEE diagnóstico y calidad de diseño:** en `oee_diagnostico_calidad_diseno`, la disponibilidad técnica realizada `VDI 3423` se multiplica explícitamente por la calidad de diseño (`η = 0,990597`, `CALIDAD_ETA`), sin volver a descontarla de los ciclos ni del takt.
+- **Límites de eventos, fallos y cómputo:** con resumen en streaming antes de liberar cada réplica (`conservar_intervalos=False`), las corridas sin personal procesan como máximo `458.772` eventos (`~38,4–38,8 MB` de pico Python, `~8,5–12,0 s/réplica`) bajo el límite por defecto `LIMITE_EVENTOS_DEFECTO = 2.000.000` y `max_fallos_por_unidad = 100` (máximo observado `28` fallos/unidad en `A950_estres`, sin censura). Al activar fases de atención de personal en [contraste-personal-estocastico-largo](dimensionado-plantilla.md#contraste-continuo-de-18000-entradas-por-familia-en-u-45-com), los eventos alcanzan `2,25M–2,51M`, por lo que `MAX_EVENTOS` se amplía a `5.000.000` para peticiones explícitas manteniendo `2.000.000` como tope por defecto. La ejecución permanece en el motor Python (`heapq` + NumPy), sin portar a SimPy ni salabim.
+
+```sh
+bash scripts/uv.sh run --locked python scripts/contrastar_disponibilidad_estocastica.py --modo largo --procesos 4
+```
+
 Se conservan dos referencias para orientar esa revisión posterior:
 
 - [Armillotta, *On the role of complexity in machining time estimation*](https://d-nb.info/1230382232/34):
@@ -623,17 +647,16 @@ recalculados sobre el mismo parque y reloj nominal (`66,908104 s/entrada`).
 Siguen pendientes la compatibilidad de las fuentes de mercado con la demanda del
 caso genérico y sus condiciones de uso. La demanda de referencia y las rutas de
 estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
-y en las [rutas de fabricación](rutas-fabricacion.md). Las doce réplicas
-comunes del contraste estocástico de personal cierran la semiamplitud marginal
-del 5 % en `S2` sobre la ventana de referencia (`116 / 86 / 72`, mientras el
-contraste de disponibilidad VDI 3423 conserva `12` réplicas). También siguen
-pendientes los datos y parámetros de simulación que esa ventana no fija, las
-distribuciones concretas, la plantilla industrial definitiva y su nómina (`86`
-puestos directos `dedicado_86` como punto de partida comercial, sin indirectos ni
-relevos cerrados), las interferencias dinámicas de tráfico y retorno de
-portapiezas, la ratificación documental u OEM de las hipótesis de estudio del
-reparto local (soporte local de `2` piezas, `15 s/pieza` en parada local, `4`
-pares locales + `2` entre esperas con `(1, 1, 1, 1)` ya revalidado en `U-45-COM`
-y puerto frontal fijo único por módulo `8×8 m`), la precisión y las réplicas
-necesarias en comparaciones estocásticas, los umbrales de decisión industrial y
-la función económica.
+y en las [rutas de fabricación](rutas-fabricacion.md). La campaña larga continua
+de `18.000` entradas por familia sobre `U-45-COM` cierra la verificación en dos
+ciclos de preparación (`contraste-disponibilidad-estocastica-largo.json` y
+`contraste-personal-estocastico-largo.json`, conservando las corridas de `540`
+entradas como antecedente identificado), dejando explícitas las cotas de
+precisión en `A980_ZF` y la deriva de horizonte finito de `A950_estres` con `3`
+mantenedores (cuya sensibilidad con más mantenedores queda reservada para otro
+contraste). Quedan fuera del alcance el calendario de turnos, relevos y cierres
+(`paradas`), los desplazamientos físicos en polivalencia, la cola del laboratorio
+compartido, la integración de la manutención física en la campaña estocástica,
+la simulación anual completa, el montaje y ensayo del motor, la validación
+industrial, las distribuciones calibradas en taller, los umbrales de decisión
+industrial y la función económica.
