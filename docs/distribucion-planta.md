@@ -708,7 +708,8 @@ bash scripts/uv.sh run --locked python scripts/contrastar_parada_cul_a.py
 
 Según la [secuencia de lavado y liberación](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata)
 (`303.461` entradas, `4.794 h` efectivas/unidad = `5.640 × 0,85`, reglaje c/20
-piezas incluido):
+piezas incluido; la fila `4 / 5` de `CUL-03` se conserva como condicionante
+histórico de `A = 0,85` frente al parque vigente de `4` lavadoras validadas en DES):
 
 | Recurso | Ciclo + reglaje, s/entrada | Entradas por hora efectiva y unidad | Entradas anuales por unidad | Nominal / condicionado | Uso condicionado |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -729,23 +730,18 @@ como reserva).
 
 #### Carga de laboratorio para el estudio
 
-Para pedir capacidad a `SUP-03` se estudian auditoría dimensional/textura c/20
-piezas y extracción por lote de lavado de hasta `300` piezas/lavadora (más
-eventos de arranque, cambios o incidencias manteniendo identificación;
-sensibilidad `300` y `900 s`/muestra):
+El [análisis de `SUP-03`](../scripts/analizar_metodo_humano_sup03.py) (`data/fabricacion/resultados/metodo-humano-sup03.json`) cierra la carga de equipo y de atención humana de `SUP-03` en régimen de **3 turnos alineado con producción** (`5.640 h/año` nominales, `4.794 h/año` efectivas a `A = 0,85`), actualizando el redondeo de lavado a las **`4` lavadoras `CUL-03` vigentes** (`ceil(303.461 / 300) + (4 - 1) <= 1.015` muestras/año), incorporando las auditorías de cigüeñal y aplicando la regla de no duplicar controles de estación (`CUL-04`, `TAP-04`, `OP-140`). Conforme a **VDA 19.1 / ISO 16232** (riesgo de contaminación cruzada ferromagnética sobre aluminio y requisito de blanco `<= 10 %` del límite permitido), la extracción técnica se segrega en **dos cabinas independientes (`EXT-AL` y `EXT-FE`)**:
 
-| Recurso de SUP-03 | Demanda periódica de culata | Capacidad requerida en esta hipótesis |
-| --- | --- | ---: |
-| CMM | Hasta 15.174 muestras/año, a 300 s de ocupación por muestra | 1.264,5 h/año |
-| Rugosímetro | Hasta 15.174 muestras/año | 252,9 h/año por cada 60 s de ocupación por muestra |
-| Extracción y análisis de aluminio | Hasta 1.016 muestras/año, a 900 s por muestra | 254,0 h/año de conjunto |
+| Recurso de `SUP-03` | Familias y frecuencias | Carga de equipo (h/año) | Uso sobre `4.794 h` | Atención humana (h/año) | Equipos mínimos |
+| --- | --- | ---: | ---: | ---: | ---: |
+| CMM compartida | TAP c/20 (`1.264,4 h`), CUL c/20 (`1.264,5 h`), CIG brida/apoyos c/20 (`1.011,6 h`) | `3.540,5` (`2.528,9` Al) | `73,85 %` | `1.433,1` | `1` |
+| Rugosímetro | CUL c/20 (`252,9 h`), CIG `PC-CIG-6` c/50 (`151,8 h`) | `404,7` | `8,44 %` | `290,8` | `1` |
+| Extracción Al (`EXT-AL`) | TAP c/300 (`252,9 h`) + CUL `<= 1.015` muestras/año (`253,75 h`, `4` lavadoras) | `506,6` | `10,57 %` | `304,0` | `1` |
+| Extracción Fe (`EXT-FE`) | CIG `PC-CIG-7` c/300 (`1.012` muestras/año, `1.200 s`/muestra, segregada) | `337,3` | `7,04 %` | `202,4` | `1` |
+| Metalografía y dureza | CIG `OP-70`/`OP-80` c/1.000 (`304` muestras/año, `3.600 s`/muestra) | `304,0` | `6,34 %` | `202,7` | `1` |
+| **Total atención humana `SUP-03`** | Periódica (`2.433,0 h/año`) + `+15 %` blancos VDA 19.1, arranques y calibración | — | `58,36 %` (1 téc./turno) | **`2.797,9`** | **`1` téc./turno** |
 
-El redondeo por `5` lavadoras suma a lo sumo `4` muestras al techo `303.461 /
-300`. Sumando la carga cuantificada de tapa, la sensibilidad periódica total
-alcanza **`2.528,9 h/año` de CMM y `506,9 h/año` de extracción de aluminio**
-(`< 1` equipo de cada tipo sobre `4.794 h`, pendiente de cargas restantes,
-eventos, calendario propio, plazo de respuesta, solapes internos, horas de
-personal y segregación de extracción de acero).
+El redondeo actualizado a `4` lavadoras `CUL-03` reduce la sensibilidad de extracción de aluminio de `506,9` a **`506,6 h/año`** (`253,75 h/año` de culata), manteniendo el CMM conjunto de aluminio en **`2.528,9 h/año`**. Todos los equipos quedan cubiertos con `1` unidad mínima en 3 turnos (y con `1` técnico dedicado en `SUP-03` por turno al `58,4 %` de ocupación).
 
 ## Entradas de dimensionamiento para el cigüeñal
 

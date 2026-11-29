@@ -423,6 +423,20 @@ separación entre preparación, ejecución NC e interrupciones. Los repartos
 del catálogo se justifican con los presupuestos y la secuencia del estudio.
 [Martinez et al., datos de mecanizado con cambios de preparación](https://pmc.ncbi.nlm.nih.gov/articles/PMC12185752/)
 
+##### Desglose del método humano (controles de culata, reglajes y `OP-20`)
+
+El [análisis de método humano y `SUP-03`](../scripts/analizar_metodo_humano_sup03.py) publica `data/fabricacion/resultados/metodo-humano-sup03.json` conservando intacto el catálogo conservador `fases-atencion.json` (`dedicado_86` y `polivalente_72`):
+
+- **Controles de culata (`1.500,0 s/entrada` en reserva íntegra):** desglosados en **`780,0 s/entrada` (`52,0 %`) de atención humana efectiva** y **`720,0 s/entrada` (`48,0 %`) de operación automática de equipo** (solapable con otras estaciones):
+  - `CUL-R` (`60,0 s`) y `CUL-02` (`120,0 s`): `100 %` humanos (inspección visual, calibre/endoscopio, trazabilidad y probeta amortizada).
+  - `CUL-01` (`720,0 s` en seis suboperaciones): `480,0 s` (`66,7 %`) de palpado CNC automático en máquina y `240,0 s` (`33,3 %`) de verificación manual con galgas y registro SPC al liberar el amarre.
+  - `CUL-04` (`600,0 s`): `240,0 s` (`40,0 %`) de banco automático de estanqueidad y `360,0 s` (`60,0 %`) de inspección visual, galgas pasa/no-pasa, rugosidad en puesto y liberación (sin duplicar auditorías CMM/ISO 16232 de `SUP-03`).
+- **Reglajes amortizados (24 grupos):** separan intervención humana SMED y ciclo de prueba/purga automático:
+  - **Culata** (`300,0 s/pz` por grupos): `247,5 s/pz` (`82,5 %`) humanos y `52,5 s/pz` (`17,5 %`) automáticos (`75 %` humano en centros CNC, `50 %` en `CUL-03`, `100 %` en puestos manuales).
+  - **Tapa** (`3,300 s/pz`): `2,700 s/pz` (`81,8 %`) humanos y `0,600 s/pz` (`18,2 %`) automáticos.
+  - **Cigüeñal** (`16,200 s/pz`): `13,350 s/pz` (`82,4 %`) humanos y `2,850 s/pz` (`17,6 %`) automáticos.
+- **Torno `OP-20` (`54,0 s`) y reserva `OP-20-RES` (`54,53 m²`):** se define un **cargador pórtico (*gantry loader*) de doble pinza integrado** (capacidad `>= 50 kg` para la forja de `30,413 kg`, con cunas de entrada/salida y contrapunto hidráulico CNC). Los `54,0 s` se reparten en `9,0 s` de carga asistida/verificación manual + `6,0 s` de transferencia/amarre automático del pórtico + `24,0 s` de refrentado y centrado CNC + `6,0 s` de desamarre/extracción automática del pórtico + `9,0 s` de inspección rápida y retirada manual (`18,0 s` humanos, `12,0 s` de transferencia automática resueltos sin reserva de persona). `OP-20-RES` permanece como reserva espacial condicional sin máquina ni operario asignado.
+
 #### Atención de cigüeñal (`434,0 s/entrada`)
 
 La suma `434,0 s/entrada` de `ruta-tiempos-ciguenal.json#/resumen_pieza/trabajo_operario_directo_s_pieza`
