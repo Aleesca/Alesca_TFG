@@ -209,6 +209,19 @@ nuevo. Vestuarios, duchas y comedor siguen en `SUP-08`. La condición y su base
 están en la
 [decisión de configuración interior](#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial).
 
+#### Validación de aforos, aparatos y relevo de `SUP-08`
+
+La [validación de `SUP-08`](../scripts/validar_sup08.py) (`data/distribucion-planta/resultados/validacion-sup08.json`) contrasta el programa de `2.400,00 m²` con la cobertura operativa real por turno sobre `U-45` (`101` personas/turno = `78` directos polivalentes + `23` indirectos conciliados):
+
+- **Capacidad de turno y encaje:** los `101` operarios/turno encajan dentro de la envolvente de `108` (`+7` plazas de holgura). Las etiquetas históricas de sensibilidad `89`/`124` de `encaje-espacial-iu.json` quedan superadas por `72`/`78` directos, `101` operativos y `116` instalados (`H-RES-01`). **No requiere redibujo de `SUP-08` ni de su encaje en `U-45`.**
+- **Conciliación de relevo (`2 × 108 = 216` frente a `~180–210`):** con `10 min` de solape en puesto y escalonamiento de llegada/salida en `25 min`, el relevo completo aritmético es `202` (operativo) y `216` (envolvente), mientras la punta simultánea efectiva en el bloque y accesos se sitúa en **`182` (operativo, `90 %`)** y **`190–205` (envolvente, `88–95 %`)**, conciliando la banda `~180–210` del programa.
+- **Aparatos y superficies (`RD 486/1997` Anexo V, Guía Técnica INSST y `CTE DB-SUA 9`):**
+  - *Vestuarios (`230,00 m²`):* `349` taquillas dobles operativas (`373` envolvente con `+15 %` rotación) y `216,0 m²` requeridos en punta (`<= 230,00 m²`).
+  - *Duchas (`80,00 m²`):* ratio `1/10` -> `14` cabinas totales (`8` H + `4` M + `2` PMR en `70/30`; `6` H + `6` M + `2` PMR en paritario `50/50`), `63,0 m² <= 80,00 m²`.
+  - *Aseos y lavabos (`80,00 m²`):* `12` lavabos (`1/10`), `9` inodoros (`1/25` H, `1/15` M + `2` PMR) y `4` urinarios (`62–64 m² <= 80,00 m²` en ambos repartos por sexo).
+  - *Comedor (`180,00 m²`, `84` plazas / `168` servicios en `2` sentadas):* a `2,14 m²/plaza`, cubre la demanda punta de mediodía tanto al `80 %` (`115` comensales) como al `100 %` (`143` operativos / `150` envolvente) sin ampliar `SUP-08-COM` ni `SUP-08-OFF` (`P <= 20 kW`).
+  - *Accesos:* `2` tornos bidireccionales por sentido evacúan la entrada de `108` personas en `< 2 min` (`1,8 min`).
+
 ### Fachada de muelles resuelta sin troncal interpuesto (`I` vs `U`)
 
 `ALM-ENT` y `ALM-PT` quedan adosados a su fachada de muelles y en contacto
