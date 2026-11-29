@@ -26,9 +26,9 @@ teórico.
 ocupación)** más **`1` plaza interior planificada de reserva flexible
 (`OP-20-RES`, contigua al puesto activo)** y **`4` plazas (`48` piezas) en
 `WIP-CIG-1`**, conforme a la sensibilidad del
-[contraste estocástico de disponibilidad](criterio-modelado-evaluacion.md#revisión-metodológica-de-disponibilidad-vdi-3423-y-contraste-des)
+[contraste estocástico de disponibilidad](criterio-modelado-evaluacion.md#contraste-monte-carlo-sobre-reloj-nominal-con-leyfallo-operativa)
 y del
-[contraste de tornos OP-20](data/fabricacion/resultados/contraste-tornos-op20.json):
+[contraste de tornos OP-20](../scripts/contrastar_tornos_op20.py):
 en una parada de `45 min` (`2.700 s`) con un torno, `WIP-CIG-1` alcanza `41`
 piezas (absorbido dentro de las `48` plazas de `4` bastidores, `+0,106 %` de
 impacto en makespan), mientras que un segundo torno queda reservado en `OP-20-RES`
