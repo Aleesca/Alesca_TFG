@@ -6,7 +6,9 @@ Las comprobaciones de este proyecto se realizan mediante documentación, cálcul
 
 Haz el cambio mínimo necesario para resolver la petición, con las comprobaciones que correspondan, y evita ampliar el trabajo. Si encuentras una limitación cuya resolución requiera una cantidad considerable de trabajo adicional, no la abordes en ese turno: completa lo que puedas y explica la limitación y sus consecuencias al finalizar.
 
-Conserva los antecedentes que aporten información necesaria para comprender decisiones, interpretar resultados o continuar el trabajo. Al retirar contenido duplicado o desactualizado, integra su información válida y necesaria en el documento dueño.
+Cuando un escenario queda superado y su registro es consultable, suele bastar con retirarlo de la documentación activa en el mismo cambio. Una referencia breve puede ayudar a comprender decisiones, interpretar resultados o continuar el trabajo. Si al retirar contenido duplicado o desactualizado se encuentra información que sigue siendo necesaria, conviene integrarla en el documento dueño.
+
+En código se prefiere la solución más sencilla que cubra los usos actuales, con una sola implementación cuando se aplica la misma regla. Si un caso límite poco probable añade complejidad, ayuda dejar claro qué requisito cubre o qué fallo concreto evita. Las pruebas unitarias aportan valor cuando verifican un comportamiento relevante o detectan una regresión concreta. Si una prueba repite una comprobación equivalente o fija un detalle de implementación sin valor propio, suele convenir retirarla al revisar ese código.
 
 No inventes datos, fuentes ni resultados. Lo que se presenta es la memoria en `TFG_Memoria/`. El texto guardado que no sea la memoria tiene que seguir siendo cierto.
 
