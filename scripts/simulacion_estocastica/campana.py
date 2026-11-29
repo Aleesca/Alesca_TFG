@@ -27,6 +27,7 @@ from .escenarios import (
     HIPOTESIS_CV_CICLO_ALTA,
     HIPOTESIS_CV_CICLO_BAJA,
     MAX_EVENTOS,
+    MAX_PIEZAS,
     MAX_REPLICAS,
     FalloExplicito,
     Politica,
@@ -67,14 +68,20 @@ def caso_referencia():
     return determinista.construir_referencia()
 
 
-def llegadas_de(caso):
-    """Genera las llegadas de la ventana de 540 piezas por familia."""
-    if PIEZAS_POR_FAMILIA % LOTE_CERRADO:
+def llegadas_de(
+    caso,
+    piezas_por_familia: int = PIEZAS_POR_FAMILIA,
+    *,
+    intervalo_s: float | None = None,
+):
+    """Genera las llegadas de la ventana parametrizada (540 entradas por defecto)."""
+    if piezas_por_familia < 1 or piezas_por_familia % LOTE_CERRADO:
         raise ValueError("la ventana no cierra los lotes de 20, 4 y 36")
-    if PIEZAS_POR_FAMILIA * len(determinista.FAMILIAS) > 2000:
+    if piezas_por_familia * len(determinista.FAMILIAS) > MAX_PIEZAS:
         raise ValueError("ventana")
+    intervalo = caso["intervalo_s"] if intervalo_s is None else intervalo_s
     return [
-        determinista.Llegadas(familia, PIEZAS_POR_FAMILIA, caso["intervalo_s"])
+        determinista.Llegadas(familia, piezas_por_familia, intervalo)
         for familia in determinista.FAMILIAS
     ]
 
@@ -119,20 +126,28 @@ def lanzar(
     fases=None,
     grupo_por_recurso: dict[str, str] | None = None,
     registrar_traza: bool = True,
+    piezas_por_familia: int = PIEZAS_POR_FAMILIA,
+    intervalo_s: float | None = None,
+    cortes_s=None,
+    conservar_intervalos: bool = True,
+    limite_eventos: int = MAX_EVENTOS,
 ):
     """Ejecuta ``replicas`` réplicas desde el inicio con la semilla de campaña."""
     return ejecutar(
         caso["rutas"],
         caso["parque"],
-        llegadas_de(caso),
+        llegadas_de(caso, piezas_por_familia, intervalo_s=intervalo_s),
         politica=politica,
         semilla=SEMILLA,
         replicas=replicas,
         comprobar=comprobar,
+        limite_eventos=limite_eventos,
         dotacion=dotacion,
         fases=fases,
         grupo_por_recurso=grupo_por_recurso,
         registrar_traza=registrar_traza,
+        cortes_s=cortes_s,
+        conservar_intervalos=conservar_intervalos,
     )
 
 
@@ -148,6 +163,9 @@ def lanzar_rango(
     grupo_por_recurso: dict[str, str] | None = None,
     registrar_traza: bool = True,
     llegadas=None,
+    cortes_s=None,
+    conservar_intervalos: bool = True,
+    limite_eventos: int = MAX_EVENTOS,
 ) -> list[ResultadoEstocastico]:
     """Ejecuta las réplicas ``[desde, hasta)`` conservando la semilla por ordinal."""
     if (
@@ -166,7 +184,7 @@ def lanzar_rango(
         replicas=hasta,
         piezas=piezas,
         horizonte_s=None,
-        limite_eventos=MAX_EVENTOS,
+        limite_eventos=limite_eventos,
     )
     salidas: list[ResultadoEstocastico] = []
     for rng_ciclos, rng_fallos, _rng_transporte in flujos_rango(SEMILLA, desde, hasta):
@@ -182,13 +200,15 @@ def lanzar_rango(
             fases=fases,
             grupo_por_recurso=grupo_por_recurso,
             registrar_traza=registrar_traza,
+            cortes_s=cortes_s,
+            conservar_intervalos=conservar_intervalos,
         )
         salidas.append(
             motor.correr(
                 llegadas_activas,
                 (),
                 comprobar=comprobar,
-                limite_eventos=MAX_EVENTOS,
+                limite_eventos=limite_eventos,
             )
         )
     return salidas
@@ -210,25 +230,29 @@ def wip_medio(
     return piezas * tiempo_flujo_medio(fines, intervalo_s, piezas) / makespan_s
 
 
-def flujos_por_familia(resultado, intervalo_s: float) -> dict[str, float]:
+def flujos_por_familia(
+    resultado, intervalo_s: float, piezas_por_familia: int = PIEZAS_POR_FAMILIA
+) -> dict[str, float]:
     """Calcula la estancia media por familia en la ventana de referencia."""
     return {
         familia: tiempo_flujo_medio(
             fines_de(resultado.base.intervalos, familia),
             intervalo_s,
-            PIEZAS_POR_FAMILIA,
+            piezas_por_familia,
         )
         for familia in determinista.FAMILIAS
     }
 
 
-def wip_por_familia(resultado, intervalo_s: float) -> dict[str, float]:
+def wip_por_familia(
+    resultado, intervalo_s: float, piezas_por_familia: int = PIEZAS_POR_FAMILIA
+) -> dict[str, float]:
     """Calcula el WIP medio por familia en la ventana de referencia."""
     return {
         familia: wip_medio(
             fines_de(resultado.base.intervalos, familia),
             intervalo_s,
-            PIEZAS_POR_FAMILIA,
+            piezas_por_familia,
             resultado.base.makespan_s,
         )
         for familia in determinista.FAMILIAS
@@ -266,7 +290,9 @@ def replicas_necesarias(desviacion: float, media: float) -> int:
     return MAX_REPLICAS
 
 
-def familia_de_diseno(replicas, intervalo_s: float):
+def familia_de_diseno(
+    replicas, intervalo_s: float, piezas_por_familia: int = PIEZAS_POR_FAMILIA
+):
     """Familia cuya estancia varía más entre las réplicas del piloto."""
     elegida = None
     for familia in determinista.FAMILIAS:
@@ -274,7 +300,7 @@ def familia_de_diseno(replicas, intervalo_s: float):
             tiempo_flujo_medio(
                 fines_de(item.base.intervalos, familia),
                 intervalo_s,
-                PIEZAS_POR_FAMILIA,
+                piezas_por_familia,
             )
             for item in replicas
         ]
@@ -326,7 +352,9 @@ def grupos_de(resultado, familia: str, operacion: str) -> dict:
     return grupos
 
 
-def _estimar_familia(replicas, intervalo_s: float) -> dict:
+def _estimar_familia(
+    replicas, intervalo_s: float, piezas_por_familia: int = PIEZAS_POR_FAMILIA
+) -> dict:
     """Estima la estancia media por familia entre réplicas de la ventana."""
     return {
         familia: estimar(
@@ -334,7 +362,7 @@ def _estimar_familia(replicas, intervalo_s: float) -> dict:
                 tiempo_flujo_medio(
                     fines_de(item.base.intervalos, familia),
                     intervalo_s,
-                    PIEZAS_POR_FAMILIA,
+                    piezas_por_familia,
                 )
                 for item in replicas
             ]
@@ -343,7 +371,12 @@ def _estimar_familia(replicas, intervalo_s: float) -> dict:
     }
 
 
-def _proporcion_no_mayor(replicas, intervalo_s: float, referencia: dict) -> dict:
+def _proporcion_no_mayor(
+    replicas,
+    intervalo_s: float,
+    referencia: dict,
+    piezas_por_familia: int = PIEZAS_POR_FAMILIA,
+) -> dict:
     """Calcula la proporción de réplicas cuya estancia no supera ``referencia``."""
     return {
         familia: proporcion(
@@ -351,7 +384,7 @@ def _proporcion_no_mayor(replicas, intervalo_s: float, referencia: dict) -> dict
                 tiempo_flujo_medio(
                     fines_de(item.base.intervalos, familia),
                     intervalo_s,
-                    PIEZAS_POR_FAMILIA,
+                    piezas_por_familia,
                 )
                 <= referencia[familia]
                 for item in replicas

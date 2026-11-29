@@ -13,6 +13,7 @@ from simulacion_determinista import simulacion_determinista as determinista
 
 from .escenarios import (
     HIPOTESIS_CV_CICLO_BAJA,
+    MAX_EVENTOS,
     FalloExplicito,
     Politica,
     validate_run_limits,
@@ -20,6 +21,66 @@ from .escenarios import (
 from .motor import MotorEstocastico, ResultadoEstocastico
 from .muestreo import flujos
 from .resultados import estimar, fines_de, proporcion, recuperacion
+
+
+def iterar_replicas(
+    rutas,
+    parque,
+    llegadas,
+    *,
+    paradas=(),
+    cola_max=None,
+    politica: Politica | None = None,
+    horizonte_s: float | None = None,
+    semilla: int = 20261116,
+    replicas: int = 1,
+    comprobar: bool = False,
+    limite_eventos: int = MAX_EVENTOS,
+    dotacion: dict[str, int] | None = None,
+    fases=None,
+    grupo_por_recurso: dict[str, str] | None = None,
+    registrar_traza: bool = True,
+    cortes_s=None,
+    conservar_intervalos: bool = True,
+):
+    """Genera réplicas independientes una a una para resumir y liberar memoria."""
+    politica = Politica() if politica is None else politica
+    if not llegadas:
+        raise ValueError("llegadas")
+    piezas = sum(llegada.piezas for llegada in llegadas)
+    validate_run_limits(
+        replicas=replicas,
+        piezas=piezas,
+        horizonte_s=horizonte_s,
+        limite_eventos=limite_eventos,
+    )
+    for indice, (rng_ciclos, rng_fallos, _rng_transporte) in enumerate(
+        flujos(semilla, replicas)
+    ):
+        motor = MotorEstocastico(
+            rutas,
+            parque,
+            cola_max,
+            politica,
+            rng_ciclos=rng_ciclos,
+            rng_fallos=rng_fallos,
+            horizonte_s=horizonte_s,
+            dotacion=dotacion,
+            fases=fases,
+            grupo_por_recurso=grupo_por_recurso,
+            registrar_traza=registrar_traza,
+            cortes_s=cortes_s,
+            conservar_intervalos=conservar_intervalos,
+        )
+        yield (
+            indice,
+            motor.correr(
+                llegadas,
+                paradas,
+                comprobar=comprobar,
+                limite_eventos=limite_eventos,
+            ),
+        )
 
 
 def ejecutar(
@@ -34,47 +95,37 @@ def ejecutar(
     semilla: int = 20261116,
     replicas: int = 1,
     comprobar: bool = False,
-    limite_eventos: int = 2_000_000,
+    limite_eventos: int = MAX_EVENTOS,
     dotacion: dict[str, int] | None = None,
     fases=None,
     grupo_por_recurso: dict[str, str] | None = None,
     registrar_traza: bool = True,
+    cortes_s=None,
+    conservar_intervalos: bool = True,
 ) -> list[ResultadoEstocastico]:
     """Ejecuta réplicas independientes del modelo estocástico con semilla común."""
-    politica = Politica() if politica is None else politica
-    if not llegadas:
-        raise ValueError("llegadas")
-    piezas = sum(llegada.piezas for llegada in llegadas)
-    validate_run_limits(
-        replicas=replicas,
-        piezas=piezas,
-        horizonte_s=horizonte_s,
-        limite_eventos=limite_eventos,
-    )
-    salidas = []
-    for rng_ciclos, rng_fallos, _rng_transporte in flujos(semilla, replicas):
-        motor = MotorEstocastico(
+    return [
+        resultado
+        for _indice, resultado in iterar_replicas(
             rutas,
             parque,
-            cola_max,
-            politica,
-            rng_ciclos=rng_ciclos,
-            rng_fallos=rng_fallos,
+            llegadas,
+            paradas=paradas,
+            cola_max=cola_max,
+            politica=politica,
             horizonte_s=horizonte_s,
+            semilla=semilla,
+            replicas=replicas,
+            comprobar=comprobar,
+            limite_eventos=limite_eventos,
             dotacion=dotacion,
             fases=fases,
             grupo_por_recurso=grupo_por_recurso,
             registrar_traza=registrar_traza,
+            cortes_s=cortes_s,
+            conservar_intervalos=conservar_intervalos,
         )
-        salidas.append(
-            motor.correr(
-                llegadas,
-                paradas,
-                comprobar=comprobar,
-                limite_eventos=limite_eventos,
-            )
-        )
-    return salidas
+    ]
 
 
 def rutas_publicadas():

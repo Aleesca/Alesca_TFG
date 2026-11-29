@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict, deque
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from heapq import heappush
 
@@ -94,6 +95,46 @@ class _Segmento:
     es_prep: bool
 
 
+@dataclass(frozen=True)
+class InstantaneaCorte:
+    """Estado acumulado e instantáneo de la planta justo antes de los eventos de un corte."""
+
+    instante_s: float
+    entradas_por_familia: dict[str, int]
+    terminadas_por_familia: dict[str, int]
+    wip_por_familia: dict[str, int]
+    fallos: int
+    reparacion_s: float
+    espera_mantenimiento_s: float
+    en_reparacion: int
+    en_espera_mantenimiento: int
+    proceso_s: dict[str, float]
+    preparacion_s: dict[str, float]
+    bloqueo_s: dict[str, float]
+    reparacion_por_recurso_s: dict[str, float]
+    espera_mantenimiento_por_recurso_s: dict[str, float]
+    fallos_por_recurso: dict[str, int]
+    espera_personal_s: dict[str, float] = field(default_factory=dict)
+    reserva_personal_s: dict[str, float] = field(default_factory=dict)
+    peticiones_demoradas: dict[str, int] = field(default_factory=dict)
+
+
+def _parcial_tramos_sin_personal(tramos, elapsed: float) -> tuple[float, float]:
+    """Calcula la preparación y el proceso devengados hasta ``elapsed`` sin personal."""
+    hecho_prep = 0.0
+    hecho_proc = 0.0
+    for _op, inicio, fin_prep, fin in tramos:
+        corte = min(fin, max(elapsed, inicio))
+        if corte <= inicio:
+            continue
+        prep_hasta = min(corte, fin_prep)
+        if prep_hasta > inicio:
+            hecho_prep += prep_hasta - inicio
+        if corte > fin_prep:
+            hecho_proc += corte - max(inicio, fin_prep)
+    return hecho_prep, hecho_proc
+
+
 @dataclass
 class ResultadoEstocastico:
     """Resultado agregado de una réplica estocástica con métricas de personal.
@@ -122,6 +163,14 @@ class ResultadoEstocastico:
     reparacion_por_recurso_s: dict[str, float] = field(default_factory=dict)
     espera_mantenimiento_por_recurso_s: dict[str, float] = field(default_factory=dict)
     fallos_por_recurso: dict[str, int] = field(default_factory=dict)
+    instantaneas_cortes: tuple[InstantaneaCorte, ...] = ()
+    eventos_procesados: int = 0
+    max_fallos_por_unidad_observado: int = 0
+    unidades_en_tope_fallos_por_recurso: dict[str, int] = field(default_factory=dict)
+    tope_fallos_alcanzado: bool = False
+    salidas_piezas: dict[str, tuple[tuple[int, float, float], ...]] = field(
+        default_factory=dict
+    )
 
 
 class MotorEstocastico(determinista.Motor):
@@ -141,6 +190,8 @@ class MotorEstocastico(determinista.Motor):
         fases=None,
         grupo_por_recurso: dict[str, str] | None = None,
         registrar_traza: bool = True,
+        cortes_s: Sequence[float] | None = None,
+        conservar_intervalos: bool = True,
     ):
         """Inicializa el motor estocástico con o sin restricción de personal."""
         super().__init__(rutas, parque, cola_max)
@@ -148,6 +199,24 @@ class MotorEstocastico(determinista.Motor):
         self.rng_ciclos = rng_ciclos
         self.rng_fallos = rng_fallos
         self.horizonte_s = horizonte_s
+        self.conservar_intervalos = bool(conservar_intervalos)
+        if cortes_s is None:
+            self.cortes_s: tuple[float, ...] = ()
+        else:
+            cortes_val = []
+            for t in cortes_s:
+                if isinstance(t, bool) or not isinstance(t, int | float):
+                    raise TypeError("corte")
+                tf = float(t)
+                if not math.isfinite(tf) or tf < 0.0:
+                    raise ValueError("corte")
+                cortes_val.append(tf)
+            self.cortes_s = tuple(sorted(cortes_val))
+        self._instantaneas_cortes: list[InstantaneaCorte] = []
+        self._familias_conocidas = tuple(dict.fromkeys((*determinista.FAMILIAS, *rutas)))
+        self.creadas_por_familia: dict[str, int] = dict.fromkeys(
+            self._familias_conocidas, 0
+        )
         self.reparacion_s = 0.0
         self.espera_mantenimiento_s = 0.0
         self.libre_s = 0.0
@@ -211,6 +280,7 @@ class MotorEstocastico(determinista.Motor):
                 unidad.ttf_operativo_restante = None
                 unidad.reparacion_siguiente = 0.0
                 unidad.op_fallo_token = 0
+                unidad.tope_fallos_alcanzado = False
                 unidad.liquidada = False
                 unidad.fase_estado = None
                 unidad.sub_actual_id = None
@@ -237,6 +307,22 @@ class MotorEstocastico(determinista.Motor):
         exige_ciclo(self.politica, self.rng_ciclos)
         exige_fallo(self.politica, self.rng_fallos)
         self._comprobar_unidades()
+        for t_corte in self.cortes_s:
+            if self.horizonte_s is not None and t_corte > self.horizonte_s:
+                continue
+            self.secuencia += 1
+            heappush(
+                self.eventos,
+                (
+                    t_corte,
+                    -1,
+                    -1,
+                    -1,
+                    -1,
+                    self.secuencia,
+                    lambda t=t_corte: self._capturar_corte(t),
+                ),
+            )
         if self.horizonte_s is not None:
             self.secuencia += 1
             heappush(
@@ -249,6 +335,15 @@ class MotorEstocastico(determinista.Motor):
         )
         if comprobar and self._con_personal and self.registrar_traza:
             self._comprobar_traza_personal()
+        max_fallos_obs = 0
+        unidades_tope: dict[str, int] = {}
+        for nombre, recurso in self.recursos.items():
+            en_tope = sum(1 for u in recurso.parque if u.tope_fallos_alcanzado)
+            if en_tope:
+                unidades_tope[nombre] = en_tope
+            for u in recurso.parque:
+                if u.cuenta_fallos > max_fallos_obs:
+                    max_fallos_obs = u.cuenta_fallos
         return ResultadoEstocastico(
             base=base,
             reparacion_s=self.reparacion_s,
@@ -279,6 +374,12 @@ class MotorEstocastico(determinista.Motor):
                 self.espera_mantenimiento_por_recurso_s
             ),
             fallos_por_recurso=dict(self.fallos_por_recurso),
+            instantaneas_cortes=tuple(self._instantaneas_cortes),
+            eventos_procesados=int(self.eventos_procesados),
+            max_fallos_por_unidad_observado=max_fallos_obs,
+            unidades_en_tope_fallos_por_recurso=unidades_tope,
+            tope_fallos_alcanzado=bool(unidades_tope),
+            salidas_piezas=self._salidas_piezas,
         )
 
     def _sobre_recurso_medio(self) -> dict[str, float]:
@@ -355,7 +456,10 @@ class MotorEstocastico(determinista.Motor):
         """Programa el siguiente fallo exponencial en reloj de pared."""
         ley = self._ley_de(nombre)
         unidad = self.recursos[nombre].parque[indice]
-        if ley is None or unidad.cuenta_fallos >= ley.max_fallos_por_unidad:
+        if ley is None:
+            return
+        if unidad.cuenta_fallos >= ley.max_fallos_por_unidad:
+            unidad.tope_fallos_alcanzado = True
             return
         espera = exponencial(self.rng_fallos, ley.media_ttf_s)
         reparacion = exponencial(self.rng_fallos, ley.media_reparacion_s)
@@ -379,7 +483,12 @@ class MotorEstocastico(determinista.Motor):
         unidad = self.recursos[nombre].parque[indice]
         unidad.op_fallo_desde = None
         unidad.op_fallo_token += 1
-        if ley is None or unidad.cuenta_fallos >= ley.max_fallos_por_unidad:
+        if ley is None:
+            unidad.ttf_operativo_restante = None
+            unidad.reparacion_siguiente = 0.0
+            return
+        if unidad.cuenta_fallos >= ley.max_fallos_por_unidad:
+            unidad.tope_fallos_alcanzado = True
             unidad.ttf_operativo_restante = None
             unidad.reparacion_siguiente = 0.0
             return
@@ -449,7 +558,20 @@ class MotorEstocastico(determinista.Motor):
     def _terminar(self, nombre, indice):
         """Congela el reloj operativo al concluir el paso y delega el cierre."""
         self._pausar_reloj_operativo(nombre, indice)
-        return super()._terminar(nombre, indice)
+        unidad = self.recursos[nombre].parque[indice]
+        familia, _paso, piezas, _tramos = unidad.trabajo
+        salida = super()._terminar(nombre, indice)
+        if not self.conservar_intervalos:
+            for identificador, _desde in piezas:
+                self.piezas[(familia, identificador)]["ops"].clear()
+        return salida
+
+    def _crear(self, familia, identificador, instante):
+        """Registra una pieza nueva por familia y delega la entrada."""
+        self.creadas_por_familia[familia] = (
+            self.creadas_por_familia.get(familia, 0) + 1
+        )
+        return super()._crear(familia, identificador, instante)
 
     def _programar_llegada(self, llegada, ordinal):
         """Programa la llegada siguiente si cae antes del horizonte."""
@@ -555,10 +677,11 @@ class MotorEstocastico(determinista.Motor):
                 unidad.sub_anotada = True
             return
         if self.ahora > unidad.sub_inicio_s or not unidad.sub_anotada:
-            for identificador, _desde in piezas:
-                self.piezas[(familia, identificador)]["ops"].append(
-                    (unidad.sub_actual_id, unidad.sub_inicio_s, self.ahora, indice)
-                )
+            if self.conservar_intervalos:
+                for identificador, _desde in piezas:
+                    self.piezas[(familia, identificador)]["ops"].append(
+                        (unidad.sub_actual_id, unidad.sub_inicio_s, self.ahora, indice)
+                    )
         unidad.sub_actual_id = None
         unidad.sub_anotada = False
 
@@ -1132,7 +1255,7 @@ class MotorEstocastico(determinista.Motor):
 
     def _anotar_op(self, piezas, familia, identificador_op, inicio, fin, indice):
         """Registra un tramo no vacío de operación en la ficha de cada pieza."""
-        if fin <= inicio:
+        if not self.conservar_intervalos or fin <= inicio:
             return
         for identificador, _desde in piezas:
             self.piezas[(familia, identificador)]["ops"].append(
@@ -1357,6 +1480,102 @@ class MotorEstocastico(determinista.Motor):
                 raise RuntimeError("Persona asignada a dos fases solapadas")
             ultimo_fin[clave] = fila["fin_s"]
 
+    def _capturar_corte(self, instante_s: float) -> None:
+        """Captura acumulados y estados fraccionando los tramos que cruzan ``instante_s``."""
+        entradas = dict(self.creadas_por_familia)
+        terminadas = {f: self.terminadas.get(f, 0) for f in self._familias_conocidas}
+        wip = {
+            f: entradas.get(f, 0) - terminadas.get(f, 0)
+            for f in self._familias_conocidas
+        }
+        proceso_s = {n: r.proceso_s for n, r in self.recursos.items()}
+        preparacion_s = {n: r.preparacion_s for n, r in self.recursos.items()}
+        bloqueo_s = {n: r.bloqueo_s for n, r in self.recursos.items()}
+        reparacion_s = self.reparacion_s
+        espera_mantenimiento_s = self.espera_mantenimiento_s
+        reparacion_por_recurso_s = dict(self.reparacion_por_recurso_s)
+        espera_mantenimiento_por_recurso_s = dict(
+            self.espera_mantenimiento_por_recurso_s
+        )
+        espera_personal_s = (
+            dict(self.espera_personal_s) if self._con_personal else {}
+        )
+        reserva_personal_s = (
+            dict(self.reserva_personal_s) if self._con_personal else {}
+        )
+        en_reparacion = 0
+        en_espera_mantenimiento = 0
+
+        for nombre, recurso in self.recursos.items():
+            for unidad in recurso.parque:
+                if unidad.estado == determinista.OCUPADA:
+                    if not self._con_personal:
+                        if unidad.trabajo is None:
+                            continue
+                        elapsed = max(0.0, self.ahora - unidad.inicio)
+                        hecho_prep, hecho_proc = _parcial_tramos_sin_personal(
+                            unidad.trabajo[3], elapsed
+                        )
+                        preparacion_s[nombre] += hecho_prep
+                        proceso_s[nombre] += hecho_proc
+                    elif unidad.fase_estado == ESPERANDO_PERSONAL:
+                        espera_personal_s[nombre] += max(
+                            0.0, self.ahora - unidad.solicitud_personal_desde
+                        )
+                    elif (
+                        unidad.fase_estado
+                        in (EJECUTANDO_MANUAL, EJECUTANDO_AUTOMATICO)
+                        and unidad.segmento_actual is not None
+                    ):
+                        seg = unidad.segmento_actual
+                        hecho = max(
+                            0.0, min(seg.duracion_s, self.ahora - unidad.fase_inicio)
+                        )
+                        if seg.es_prep:
+                            preparacion_s[nombre] += hecho
+                        else:
+                            proceso_s[nombre] += hecho
+                        if unidad.fase_estado == EJECUTANDO_MANUAL:
+                            reserva_personal_s[nombre] += hecho
+                elif unidad.estado == determinista.BLOQUEADA:
+                    bloqueo_s[nombre] += max(0.0, self.ahora - unidad.bloqueo_desde)
+                elif unidad.estado == AVERIADA:
+                    if unidad.reparacion_inicio is not None:
+                        en_reparacion += 1
+                        parcial = max(0.0, self.ahora - unidad.reparacion_inicio)
+                        reparacion_s += parcial
+                        reparacion_por_recurso_s[nombre] += parcial
+                    elif unidad.espera_desde is not None:
+                        en_espera_mantenimiento += 1
+                        parcial = max(0.0, self.ahora - unidad.espera_desde)
+                        espera_mantenimiento_s += parcial
+                        espera_mantenimiento_por_recurso_s[nombre] += parcial
+
+        self._instantaneas_cortes.append(
+            InstantaneaCorte(
+                instante_s=float(instante_s),
+                entradas_por_familia=entradas,
+                terminadas_por_familia=terminadas,
+                wip_por_familia=wip,
+                fallos=int(self.fallos),
+                reparacion_s=float(reparacion_s),
+                espera_mantenimiento_s=float(espera_mantenimiento_s),
+                en_reparacion=en_reparacion,
+                en_espera_mantenimiento=en_espera_mantenimiento,
+                proceso_s=proceso_s,
+                preparacion_s=preparacion_s,
+                bloqueo_s=bloqueo_s,
+                reparacion_por_recurso_s=reparacion_por_recurso_s,
+                espera_mantenimiento_por_recurso_s=espera_mantenimiento_por_recurso_s,
+                fallos_por_recurso=dict(self.fallos_por_recurso),
+                espera_personal_s=espera_personal_s,
+                reserva_personal_s=reserva_personal_s,
+                peticiones_demoradas=(
+                    dict(self.peticiones_demoradas) if self._con_personal else {}
+                ),
+            )
+        )
+
     def _resultado(self, en_curso):
         """Liquida trabajo y averías en curso al cierre y delega en el motor base."""
         for nombre, recurso in self.recursos.items():
@@ -1377,7 +1596,24 @@ class MotorEstocastico(determinista.Motor):
                         self.espera_mantenimiento_por_recurso_s[nombre] += parcial
                         unidad.espera_desde = None
                     self._imputar_averia_interrumpida(unidad)
-        return super()._resultado(en_curso)
+        salidas_por_fam: dict[str, list[tuple[int, float, float]]] = {
+            f: [] for f in self._familias_conocidas
+        }
+        for (familia, identificador), ficha in self.piezas.items():
+            if ficha["fin"] is None:
+                continue
+            salidas_por_fam.setdefault(familia, []).append(
+                (identificador, ficha["llegada"], ficha["fin"])
+            )
+            if not self.conservar_intervalos:
+                ficha["ops"].clear()
+        for lista in salidas_por_fam.values():
+            lista.sort(key=lambda item: item[0])
+        self._salidas_piezas = {f: tuple(lista) for f, lista in salidas_por_fam.items()}
+        base = super()._resultado(en_curso)
+        if not self.conservar_intervalos:
+            base.intervalos = {}
+        return base
 
     def _liquidar_trabajo(self, nombre, indice):
         """Liquida hasta ``self.ahora`` el trabajo activo al cortarse por horizonte."""
@@ -1386,17 +1622,7 @@ class MotorEstocastico(determinista.Motor):
         if not self._con_personal:
             familia, _paso, piezas, tramos = unidad.trabajo
             elapsed = self.ahora - unidad.inicio
-            hecho_prep = 0.0
-            hecho_proc = 0.0
-            for _op, inicio, fin_prep, fin in tramos:
-                corte = min(fin, max(elapsed, inicio))
-                if corte <= inicio:
-                    continue
-                prep_hasta = min(corte, fin_prep)
-                if prep_hasta > inicio:
-                    hecho_prep += prep_hasta - inicio
-                if corte > fin_prep:
-                    hecho_proc += corte - max(inicio, fin_prep)
+            hecho_prep, hecho_proc = _parcial_tramos_sin_personal(tramos, elapsed)
             recurso.preparacion_s += hecho_prep
             recurso.proceso_s += hecho_proc
             for identificador, _desde in piezas:

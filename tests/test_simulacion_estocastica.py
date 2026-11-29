@@ -164,7 +164,7 @@ def test_rechaza_topes_y_mezclas():
         ejecutar(
             rutas,
             parque,
-            [det.Llegadas("CUL", 5_000, 10)],
+            [det.Llegadas("CUL", 55_000, 10)],
         )
     with pytest.raises(ValueError):
         ejecutar(
@@ -222,7 +222,7 @@ def test_varias_entradas_comparten_el_tope_de_piezas():
         ejecutar(
             {"CUL": (_paso("m", 1),), "TAP": (_paso("m", 1),)},
             {"m": 1},
-            [det.Llegadas("CUL", 1_500, 1), det.Llegadas("TAP", 1_500, 1)],
+            [det.Llegadas("CUL", 30_000, 1), det.Llegadas("TAP", 30_000, 1)],
         )
 
 

@@ -45,17 +45,18 @@ def test_la_ventana_cierra_los_lotes_cortos_y_no_los_de_campana():
     assert PIEZAS_POR_FAMILIA % 36 == 0
     assert PIEZAS_POR_FAMILIA % 200 != 0
     assert PIEZAS_POR_FAMILIA % 1000 != 0
-    assert PIEZAS_POR_FAMILIA * 3 <= 2000
+    assert PIEZAS_POR_FAMILIA * 3 <= 54_000
 
 
-def test_nueve_mil_por_familia_no_cabe():
+def test_mas_de_dieciocho_mil_por_familia_no_cabe():
     caso = caso_referencia()
+    assert len(llegadas_de(caso, 9000)) == 3
     with pytest.raises(ValueError):
         ejecutar(
             caso["rutas"],
             caso["parque"],
             [
-                det.Llegadas(familia, 9000, caso["intervalo_s"])
+                det.Llegadas(familia, 18_001, caso["intervalo_s"])
                 for familia in det.FAMILIAS
             ],
         )

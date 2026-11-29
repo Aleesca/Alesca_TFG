@@ -182,6 +182,7 @@ class Motor:
         self.ahora = 0.0
         self.creadas = 0
         self.terminadas = dict.fromkeys(FAMILIAS, 0)
+        self.eventos_procesados = 0
         self._comprobar = False
 
     def programar(self, instante, clase, familia, identificador, paso, accion):
@@ -212,6 +213,7 @@ class Motor:
             accion()
             if comprobar:
                 self._conservacion()
+        self.eventos_procesados = eventos
         en_curso = self.creadas - sum(self.terminadas.values())
         return self._resultado(en_curso)
 

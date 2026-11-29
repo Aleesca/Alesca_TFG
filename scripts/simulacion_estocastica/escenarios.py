@@ -11,14 +11,16 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-# Topes del paquete. El contraste de 9.000 piezas por familia sigue en el
-# motor determinista; esta capa no lo relanza.
+# Topes del paquete. Admite hasta 54.000 piezas por réplica (18.000 entradas
+# por familia en la campaña larga) manteniendo inicialmente el tope de
+# 2.000.000 de eventos y hasta 100 fallos por unidad para dicha campaña.
 MAX_REPLICAS = 128
-MAX_PIEZAS = 2_000
+MAX_PIEZAS = 54_000
 MAX_HORIZONTE_S = 400 * 24 * 3600
 MAX_EVENTOS = 2_000_000
 MAX_CV = 2.0
 MAX_FALLOS_POR_UNIDAD = 100
+MAX_FALLOS_CAMPANA_LARGA = 100
 MAX_MANTENEDORES = 32
 MAX_MEDIOS = 32
 
