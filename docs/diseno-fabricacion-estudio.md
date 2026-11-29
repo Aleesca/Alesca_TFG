@@ -37,244 +37,73 @@ conocer las operaciones que originan sus cargas ni reducir cargas/cuotas para cu
 
 ## Preforma nominal de cigüeñal
 
-La entrada geométrica adoptada es
+La entrada adoptada es
 [preforma-ciguenal-reservas-axiales.step](../data/cad/estudio/preforma-ciguenal-reservas-axiales.step),
-derivada de [preforma-ciguenal-estudio.step](../data/cad/estudio/preforma-ciguenal-estudio.step)
-mediante la adición nominal descrita abajo. Representa un forjado 42CrMo4 +QT con las galerías y los
-taladros de brida macizos. La pieza final sigue siendo
-[Ciguenal.step](../data/cad/Ciguenal.step); rellenar los huecos en la entrada
-no resuelve cómo producir después las galerías curvas.
+un forjado de estudio 42CrMo4 +QT con galerías y taladros de brida macizos.
+Mide **732,7 × 156 × 160 mm** y pesa nominalmente **30,413 kg** a
+`7.800 kg/m³`. El [sólido de referencia](../data/cad/Ciguenal.step) pesa
+27,69 kg bajo la misma hipótesis. La diferencia excluye rebaba y variación
+de forja. La [ruta](rutas-fabricacion.md#restricción-de-las-galerías) aplica
+la concesión de las galerías.
 
-La preforma adoptada tiene un sólido, envolvente **732,7 × 156 × 160 mm**
-y volumen **3.899.069,054 mm³**. Con 7.800 kg/m³ resulta una masa nominal de
-**30,413 kg**, sin rebaba ni variaciones. Son reservas geométricas de estudio,
-no una oferta de forjador ni masa máxima para manipulación.
-
-El sólido original de automóvil representa **27,69 kg** con la misma densidad:
-la diferencia geométrica nominal es **2,72 kg**, aproximadamente el **9,0 %**
-de la masa de entrada. La preforma conserva de forma idealizada los contornos
-de brazos y contrapesos, por lo que esa diferencia no incluye rebaba ni
-variaciones reales de forja y no debe tomarse como rendimiento de proveedor.
-[Bharat Forge CDP](https://bharatforge.eu/produkt/crankshafts/?lang=en) publica
-un intervalo de 12–25 kg para sus brutos de cigüeñales de automóvil de dos a
-seis cilindros; es una referencia de otra gama, no un límite universal ni una
-masa medida de esta pieza. La masa calculada del original es superior al extremo
-de esa gama y se conserva porque procede del sólido elegido para el proyecto.
-La densidad empleada coincide con el valor típico del
-[42CrMo4 de Ovako](https://steelnavigator.ovako.com/steel-grades/42crmo4/);
-[Nippon Steel](https://www.nipponsteel.com/en/news/20151104.html) documenta
-la fabricación de cigüeñales de acero forjado para automóviles. Esas fuentes
-respaldan el material y la densidad del estudio, pero no identifican el motor
-del modelo ni prueban que esta masa corresponda a un componente comercial.
-
-| Zona | Cota nominal de entrada | Referencia final y reserva nominal |
+| Zona | Entrada o reserva nominal | Condición de estudio |
 | --- | --- | --- |
-| Cinco apoyos | Ø69 mm | Ø64 mm; 2,5 mm radiales |
-| Cuatro muñequillas | Ø65 mm | Ø60 mm; 2,5 mm radiales |
-| Brida y nariz | Ø156 y Ø36 mm | Ø152 y Ø32 mm; 2 mm radiales |
-| Extremos | X = −659,7 y +73 mm | X = −656,7 y +70 mm; 3 mm axiales por extremo |
-| Cono y hombro de la nariz | Reserva local añadida | Permite estudiar el saneado del cono; su espesor normal y acceso deben verificarse sobre toda la superficie |
-| Hombros de apoyos y muñequillas; cara interior de brida | Anillos añadidos de 0,5 mm axiales | Reserva nominal de estudio, evaluada por muestras interiores |
-| Brazos y contrapesos | Contorno nominal conservado | Idealización geométrica sin tolerancia ni salida de matriz |
+| Cinco apoyos y cuatro muñequillas | Ø69 y Ø65 mm | 2,5 mm radiales hasta Ø64 y Ø60 mm. Quedan 1,4 mm de desbaste tras descontar las partidas del presupuesto |
+| Brida y nariz | Ø156 y Ø36 mm | 2 mm radiales. El cono F067 lleva reserva local |
+| Extremos | X = −659,7 y +73 mm | 3 mm axiales por extremo. Quedan 2,75 mm para desbaste antes del refrentado de acabado |
+| Hombros y cara interior de brida F170 | 18 anillos de 0,5 mm axiales | 0,05 mm de margen. Una variación de entrada de 0,15 mm lo agota |
+| Cono y hombro de nariz | 1,414 mm normal en F067 y 1 mm axial en la zona muestreada de F068 | El muestreo no fija un mínimo global |
+| Brazos, contrapesos y collares | Contorno nominal conservado | Idealización sin salida de matriz ni tolerancias de forja |
 
-La reserva local de la nariz se ha muestreado en Fusion sobre el objetivo y
-la preforma anterior. En 56 puntos interiores del cono F067 (siete posiciones
-axiales y ocho ángulos), la primera salida de la normal exterior está a
-**1,414 mm**. En el hombro F068 se han tomado ocho radios y ocho ángulos:
-para radios de 18,01 a 29,99 mm, esa distancia es **1,000 mm**. En los radios
-de 16,01 a 17,99 mm la normal atraviesa longitudinalmente la nariz de la
-preforma hasta x = +73 mm; los 149 mm resultantes no representan una reserva
-útil de acabado. Se verificaron pertenencia a las caras y estado de material a
-ambos lados del primer cruce. Son muestras nominales, no un mínimo global ni
-un presupuesto que incluya variación de entrada. Los datos y condiciones están
-en el almacén bajo
-`data/definicion-piezas/resultados/reserva-nariz-ciguenal-fusion.json`, con
-captura por `scripts/medir_reserva_nariz_fusion.py` y registro por
-`scripts/registrar_reserva_nariz.py`.
+El presupuesto resta variación de entrada, localización, distorsión, saneado
+y acabado. Consulta el desglose y sensibilidades en
+`data/fabricacion/resultados/presupuesto-reservas-ciguenal.json`. Como marco
+de estudio se utiliza
+[UNE-EN 10243-1:2000](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0023246)
+para forja en estampa en caliente. La clasificación S3 es preliminar, por
+caja CAD alineada. El ejemplo de la norma corresponde a otra pieza y queda
+por identificar qué modifica la
+[corrección AC:2005](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0034229).
 
-Para examinar el acceso al rincón vivo F068–F069 se ha contrastado una única
-posición de punta ideal en (−76; 0; 16) mm. El inserto prismático ocupa
-X = [−76; −73], Y = [−1; 1], Z = [16; 19] mm, y su soporte ocupa el mismo
-intervalo X e Y y Z = [19; 29] mm. Sobre la preforma anterior, la intersección
-con el soporte es **20,000 mm³**; sobre la pieza terminada es cero. Una
-preparación geométrica ideal que retira el anillo X = [−76; −75] mm, radios
-18–30 mm, elimina **1.809,557 mm³** de la preforma sin intersección volumétrica
-con el acabado y reduce a cero el solape del soporte en esa posición. El inserto
-aún interseca 11,944 mm³ del estado intermedio, interpretados como material de
-corte. La comparación muestra la influencia del estado previo; no selecciona
-una herramienta ni comprueba giro o trayectoria. Los datos están en
-`data/definicion-piezas/resultados/acceso-rincon-nariz-ciguenal-fusion.json`,
-generados por `scripts/evaluar_rincon_nariz_fusion.py` y registrados con
-`scripts/registrar_rincon_nariz.py`.
+Se prescinde de centros en los extremos porque el material eliminable de
+2,75 mm no permite alojar un centrado con arrastre suficiente sin dejar
+vestigio. Se crean tres pistas **Ø64,8 × 20 mm**, en el orden **X = −355,
+−602 y −110 mm**, empezando sobre los apoyos brutos exteriores y trasladando
+el apoyo a las pistas mecanizadas. Los 0,4 mm radiales hasta Ø64 se reservan
+para distorsión (0,1 mm) y rectificado CBN (0,3 mm). La brida se refrenta
+antes de taladrar. El recorrido ideal de broca en ese estado es de 19,771 mm,
+con salida de 1 mm a diámetro completo. El barrido del soporte supuesto
+queda libre en las diez posiciones. Falta verificar el útil.
 
-Para la preforma anterior, en Fusion se importaron los dos STEP en documentos temporales. Las diferencias
-en ambos sentidos entre el original importado y el cuerpo abierto «Ciguenal»
-devolvieron 0 mm³ y ninguna región. La diferencia `original − preforma`,
-calculada también con copias BRep temporales, devolvió **0 mm³ y ninguna
-región**. La preforma base
-anterior también contiene volumétricamente el objetivo, pero esa prueba no
-garantiza reserva positiva: el cono necesita la reserva local de la variante
-adoptada. La comparación no acredita espesor mínimo, condiciones de corte,
-ángulos de desmoldeo, integridad ni propiedades de suministro. El archivo
-original no se modificó. La huella SHA-256 de esa preforma anterior es
-`38c0d3b49cfb4187d19411456a11eda5d266831fcc6b4aa48bc5e38f5f28f2b2`.
-
-En 184 puntos interiores de nueve hombros de apoyos, ocho de muñequillas y
-F170, la variante añade 18 anillos de **0,5 mm** axiales. Las muestras quedan
-dentro del material a 0,499 mm de la cara; no establecen un mínimo global ni
-una tolerancia de forja. La adición neta es 9.299,403 mm³. Tras exportar y
-reimportar el STEP adoptado, las diferencias en ambos sentidos con la variante
-temporal y la diferencia `original − preforma` son 0 mm³, sin regiones. Su
-SHA-256 es `caa68cf97f3b4bece2ac7556ea0c5fcff1bbcce615f745c1b36f521f6d89b32e`.
-El método, las muestras y las comprobaciones se registran en
-`data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json`
-mediante `scripts/evaluar_reservas_hombros_fusion.py` y
-`scripts/registrar_reservas_hombros.py`.
-
-Para dimensionar las reservas se usa la suma de variación de entrada,
-localización, distorsión, saneado y acabado. La [Forging Industry Association](https://www.forging.org/Common/Uploaded%20files/Design%20Engineering%20Center/Product%20Design%20Guide%20for%20Forging.pdf)
-propone acumular las tolerancias de forja y el corte mínimo; el desglose y las cifras
-siguientes son **hipótesis del estudio**, no tolerancias publicadas por esa
-fuente ni garantizadas por un forjador:
-
-| Zona y dirección | Nominal | Variación de entrada | Localización | Distorsión postinducción | Saneado | Acabado | Resto |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Apoyos y muñequillas, radial | 2,50 | 0,30 | 0,20 | 0,10 | 0,20 | 0,30 | 1,40 |
-| Hombros y cara de brida, axial | 0,50 | 0,10 | 0,10 | 0,05 | 0,10 | 0,10 | 0,05 |
-
-Todas las cifras están en mm por superficie. El resto radial es material para
-desbastar; el axial es margen. Si la variación axial fuese 0,15 mm, el margen
-nominal sería cero con las demás hipótesis constantes. La asignación axial es
-por tanto exigente y requiere que entrada, localización y distorsión cumplan
-esos límites en cada zona; el muestreo geométrico no acredita tolerancia de
-suministro ni mínimo global. Como contraste, la guía FIA emplea ±0,8 mm como
-mínimo en sus tolerancias generales de longitud/anchura para el procedimiento
-que describe; no es una tolerancia asignada automáticamente a estos hombros.
-Si se supusiera una pérdida axial local de 0,80 mm, el mismo presupuesto daría
-un déficit de 0,65 mm. El cálculo reproducible está en
-`data/fabricacion/resultados/presupuesto-reservas-ciguenal.json`, generado por
-`scripts/calcular_reservas_ciguenal.py`.
-
-La referencia de estudio es [UNE-EN 10243-1:2000](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0023246)
-con ficha de [corrección AC:2005](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0034229),
-para piezas de acero forjadas en estampa en caliente en martillos o prensas
-verticales. El anexo informativo A.3 de la norma base estudia un cigüeñal de
-28Mn6 y 18 kg y calcula individualmente las cotas menores; por ejemplo, para
-48 mm entre centros utiliza ±0,25 mm en grado E. Ese ejemplo no fija el
-sobrematerial ni la tolerancia de nuestro forjado de 42CrMo4. Sigue pendiente
-identificar qué apartado modifica la corrección. El visor devolvió el texto base.
-
-Como clasificación geométrica de estudio, la preforma ocupa 3.899.069 mm³
-frente a 18.288.192 mm³ de su caja alineada con los ejes CAD; la relación
-0,213 cae en el intervalo S3 descrito en el apartado 4.4 de la norma base.
-La caja utilizada es una aproximación: no se ha demostrado que sea el
-paralelepípedo mínimo ni se ha definido la matriz o su partición. Por ello
-la clasificación no asigna automáticamente tolerancias a los hombros.
-
-Para estudiar la primera localización sobre el bruto se han comprobado dos
-envolventes anulares ideales coaxiales, de anchura 20 mm y radios 34,5–45 mm,
-centradas en x = −602 y −110 mm sobre los dos apoyos extremos Ø69. Cada una
-contacta únicamente con el cilindro previsto, con área ideal 4.335,398 mm² y
-sin intersección volumétrica con la preforma; la envolvente es invariante al
-giro alrededor del eje X. Esta geometría orienta la ubicación de apoyos y
-sujeción, sin representar patas, apertura o fuerzas de un útil real. El registro
-es `data/definicion-piezas/resultados/apoyos-preforma-ciguenal-fusion.json`,
-obtenido con `scripts/evaluar_apoyos_ciguenal_fusion.py` y
-`scripts/registrar_apoyos_ciguenal.py`.
-
-Como comparación geométrica inicial se estudió una pista central sobre
-F139, entre x = −365 y −345 mm. La retirada cilíndrica ideal de Ø69 a Ø64,6 mm
-elimina 9.233,769 mm³ sin invadir el objetivo. Sobre ese estado, una envolvente
-anular ideal de 18 mm de ancho y radios 32,3–45 mm, centrada en x = −355 mm,
-contacta solo con la pista y no interseca volumen de la pieza; quedan 1 mm
-axiales libres a cada lado dentro de la pista. El diámetro deja 0,3 mm radiales
-nominales sobre el Ø64 terminado; esta cifra geométrica no consume ni acredita
-por sí sola el presupuesto frente a distorsión. La comprobación no representa la herramienta que
-crea la pista ni las fuerzas o la apertura del apoyo. Se registra en
-`data/definicion-piezas/resultados/apoyo-central-ciguenal-fusion.json`, mediante
-`scripts/evaluar_apoyo_central_fusion.py` y `scripts/registrar_apoyo_central.py`.
-
-Para la secuencia nominal de transferencia se adoptan tres pistas ideales de
-20 mm de ancho a **Ø64,8 mm**, centradas en x = −355, −602 y −110 mm. Se crean
-en ese orden: durante la primera se conservan los dos apoyos extremos brutos;
-durante la segunda se apoyan la pista central y el extremo bruto de x = −110;
-durante la tercera se apoyan la pista central y el extremo mecanizado de
-x = −602. Los apoyos mecanizados se representan con anillos de 18 mm de ancho
-y 1 mm libre por lado. Cada retirada ideal elimina 8.827,247 mm³, sin invadir
-el objetivo ni las envolventes activas; el objetivo sigue contenido en los tres
-estados. Los 0,4 mm radiales nominales que quedan hasta Ø64 se asignan a
-0,3 mm de acabado y 0,1 mm de distorsión postinducción, según el presupuesto
-de estudio. Se trata de estados y apoyos ideales, sin trayectoria ni esfuerzos.
-El registro es `data/definicion-piezas/resultados/secuencia-pistas-ciguenal-fusion.json`,
-con `scripts/evaluar_secuencia_pistas_fusion.py` y
-`scripts/registrar_secuencia_pistas.py`.
-
-Sobre la preforma anterior se comparó en Fusion un cilindro ideal
-Ø10 mm por posición, axial en +X desde x = −661,7 hasta −635 mm. Cada uno
-atraviesa en la preforma maciza **19,7 mm** y corta **1.547,234 mm³**;
-las posiciones tienen radio 59,5 mm y paso angular 36°. En el acabado los
-cilindros no intersecan material y solo coinciden con sus respectivas paredes.
-El ensayo comprende el diámetro ideal y 5 mm de prolongación respecto de cada
-cara terminada; no incluye la punta ni el portabroca. Los resultados se guardan
-en `data/definicion-piezas/resultados/acceso-taladros-brida-fusion.json`,
-mediante `scripts/evaluar_taladros_brida_fusion.py` y
-`scripts/registrar_taladros_brida.py`.
-
-Sobre esa misma preforma anterior, para la broca de estudio Ø10 mm con punta ideal de 135° y 43 mm desde la
-punta hasta el portabroca se ha ensayado, en las diez posiciones, un soporte
-coaxial supuesto Ø20 × 30 mm. Durante el avance axial de 22,771 mm desde la
-cara inicial de la preforma, el barrido del soporte no interseca la preforma;
-en la posición final queda una separación axial de 20,229 mm entre el frente
-del soporte y el extremo de la preforma. El diámetro completo de la broca
-rebasa 1 mm la cara de salida. La comprobación utiliza una envolvente ideal,
-sin incluir máquina ni amarre. Sus resultados están en
-`data/definicion-piezas/resultados/acceso-broca-brida-fusion.json` y se
-obtienen mediante `scripts/evaluar_broca_brida_fusion.py` y
-`scripts/registrar_broca_brida.py`.
-La preforma adoptada desplaza F170 0,5 mm hacia +X: la brida maciza mide
-20,2 mm antes de refrentar. La ruta adopta refrentar ambas caras a su posición
-final antes de taladrar. En ese estado intermedio ideal, la broca recorre
-19,771 mm desde la cara frontal y el barrido del portabroca supuesto no
-interseca material en las diez posiciones; la punta supera 1 mm con diámetro
-completo la cara de salida. La comprobación usa el registro de reservas axiales
-citado arriba y no incluye el útil de amarre.
-
-Los 2,5, 2 y 3 mm son hipótesis nominales recuperadas del estudio, no valores
-universales de forja ni tolerancias de proveedor. El presupuesto completo de
-estudio (`data/fabricacion/resultados/presupuesto-reservas-ciguenal.json`,
-`scripts/calcular_reservas_ciguenal.py`) amplía el reparto (`nominal − variación − localización − distorsión − saneado − acabado`, usando `0,30 / 0,20 / 0,10 / 0,20 / 0,30 mm` radiales o normales y `0,10 / 0,10 / 0,05 / 0,10 / 0,10 mm` axiales como hipótesis explícitas no prescritas por UNE-EN 10243-1) a todas las zonas mecanizadas y conservadas:
-
-| Zona de la preforma adoptada | Dirección | Nominal (mm) | Suma hipótesis (mm) | Resto / margen (mm) | Alcance y límite |
-| --- | --- | ---: | ---: | ---: | --- |
-| Apoyos y muñequillas | Radial | 2,500 | 1,100 | 1,400 | Desbaste previo a pistas `Ø64,8 / Ø60,8 mm` (`0,40 mm` dejan `0,10` distorsión + `0,30` rectificado CBN). |
-| Hombros de apoyos/muñequillas y `F170` | Axial | 0,500 | 0,450 | 0,050 | Sensible a entrada: si variación axial sube de `0,10` a `0,15 mm`, el margen se anula. |
-| Brida exterior `F003` y nariz `F069` | Radial | 2,000 | 1,100 | 0,900 | Sin inducción; los `0,30 mm` de acabado corresponden a pase final de torno. |
-| Extremos `F000` y `F002` (cada uno) | Axial | 3,000 | 0,450 | 2,550 | Material eliminable antes de refrentado de acabado (`3,00 − 0,10 − 0,10 − 0,05 = 2,75 mm`). |
-| Cono `F067` (45°) | Normal | 1,414 | 1,100 | 0,314 | Muestra de 56 puntos; si la variación sube de `0,30` a `0,62 mm`, el resto normal se anula. |
-| Hombro `F068` (`r = 18,01–29,99 mm`) | Axial | 1,000 | 0,450 | 0,550 | Para `r = 16,01–17,99 mm` la normal atraviesa longitudinalmente hasta `x = +73 mm`. |
-| 17 acuerdos `R1,5` (`CIG-1`, `CIG-2`) | Normal | 2,552–4,736 | 1,100 | 1,452–3,636 | Muestreo Fusion en preforma adoptada; `1,5 mm` es el radio acabado, no el sobrematerial. |
-| 17 collares `Ø71 mm` y 11 toros `R=37,0` | Radial | 0,000 | — | 0,000 | Conservados en estado de forja (`CIG-6`); sin mecanizado en la ruta nominal. |
-
-**Justificación de ausencia de taladros de centrado en extremos:** bajo las
-hipótesis axiales anteriores, el material siempre eliminable antes de acabar cada
-cara extrema es `2,75 mm`. Un taladro de centrado contenido en `≤ 2,75 mm` no
-arrastra una preforma de `30,413 kg`, y cualquier centro más profundo dejaría
-vestigio en `x = −656,7` o `+70 mm`. Por ello la ruta prescinde de centros
-(referencia normativa de representación `UNE-EN ISO 6411:1998`) y utiliza las tres
-pistas `Ø64,8 × 20 mm` en `x = −355, −602 y −110 mm`.
+Las mediciones, revisiones y huellas se consultan en
+`data/definicion-piezas/resultados/`: `reservas-axiales-ciguenal-fusion.json`,
+`reserva-nariz-ciguenal-fusion.json`, `acceso-rincon-nariz-ciguenal-fusion.json`,
+`apoyos-preforma-ciguenal-fusion.json`, `apoyo-central-ciguenal-fusion.json`,
+`secuencia-pistas-ciguenal-fusion.json`, `acceso-taladros-brida-fusion.json` y
+`acceso-broca-brida-fusion.json`. Los ensayos de acceso de la preforma anterior
+se interpretan con la revisión registrada. La contención BRep, incluso tras
+reimportar el STEP adoptado, acredita el nominal y deja por verificar el
+suministro, el mínimo de reserva y las trayectorias reales.
 
 #### Comprobación geométrica de zonas difíciles y modelos mecánicos sin FEM
 
-Sobre la preforma adoptada y su estado semiacabado (`Ø64,8 / Ø60,8 mm`), la
-verificación BRep en Fusion (`scripts/evaluar_zonas_dificiles_ciguenal_fusion.py`,
-registro `data/definicion-piezas/resultados/zonas-dificiles-ciguenal-fusion.json`)
-y los cálculos analíticos conservadores (`scripts/calcular_mecanica_ciguenal.py`,
-`data/fabricacion/resultados/mecanica-ciguenal.json`) establecen:
+- El corredor de muela CBN Ø500 queda libre en el estado semiacabado
+  `Ø64,8 / Ø60,8 mm`. Se requiere perfilar las esquinas a **R1,5** para
+  conservar los acuerdos.
+- El rincón F068–F069 requiere desbastar el anillo
+  `X = [−76; −75] mm`, radios 18–30 mm, antes del acabado. El ensayo con
+  radio de punta 0,20 mm es compatible con la arista de estudio
+  ISO 13715 `[0,0; +0,20] mm`.
+- El volteo nominal es Ø160 mm en el eje principal y **Ø248 mm en el eje
+  de muñequilla**. A ambos hay que añadir el gálibo del amarre.
+- El par estimado en `OP-40` es 177,59 N·m. El útil requiere **arrastre
+  positivo o doble agarre sincronizado**. El contraste de flecha justifica
+  la **luneta sobre la pista central** en `OP-30` y `OP-90`.
 
-1. **Corredores entre contrapesos y muela CBN (`Ø500 mm`):** sobre la preforma bruta un disco de revolución de `34 mm` centrado en las cuatro muñequillas (`r ∈ [30,4; 130] mm`) interseca `14.109,081 mm³` de material, y uno de `30/60 mm` en los apoyos interseca `13.240,871–26.481,741 mm³`; sobre el estado semiacabado (`Ø64,8 / Ø60,8 mm`) ambos corredores dan **`0,000 mm³` de colisión en los 360°** en todas las posiciones. Una muela CBN `Ø500 mm` de ancho `30,8 mm` en apoyo central `F139` y `37,8 mm` en muñequilla `F103` (`+Z` y `−Z`) tampoco interseca el acabado (`0,000 mm³`), mientras que con esquina viva sin redondear (`33,8 / 40,8 mm`) muerde `5,170 / 5,026 mm³` en los acuerdos `R1,5`: se requiere perfilado de esquina de muela a `R1,5 mm` (anchura total `34,0 / 41,0 mm` entre hombros).
-2. **Rincón vivo de nariz `F068–F069`:** el soporte girado alrededor de `X` (`x ∈ [−76; −73]`, `r ∈ [19; 29] mm`) interseca `1.507,965 mm³` en la preforma, pero cae a **`0,000 mm³`** tras el desbaste previo del anillo `x ∈ [−76; −75]`, `r ∈ [18; 30] mm` (dejando `127,963 mm³` de corte al inserto antes de acabar `F068–F069`), con `0,000 mm³` de intrusión en el objetivo. Un radio de punta de placa `r_ε = 0,20 mm` deja un residuo de esquina de `0,863 mm³`, compatible con la especificación `ISO 13715 [0,0; +0,20] mm` sin añadir un acuerdo no pedido.
-3. **Volteo de giro:** los diámetros máximos de revolución de la preforma son **`Ø160,0 mm`** alrededor del eje principal y **`Ø248,0 mm`** alrededor de ambos ejes de muñequilla (`z = ±44 mm`), cifras a las que habrá que sumar el voladizo radial de las garras y el útil antes de seleccionar torno o rectificadora.
-4. **Par de corte frente a amarre y flecha elástica (sin FEM):** usando como hipótesis explícita de catálogo Sandvik `P2.5.Z.HT` (`330 HB` nominal de catálogo, `kc1 = 2.000 N/mm²`, `mc = 0,25`; **no** dureza medida del lote), el desbaste de apoyos (`ap = 2,1 mm`, `fn = 0,25 mm/rev`) genera `Fc = 1.486,3 N` y `51,28 N·m`, exigiendo `12,7–21,1 kN` de fuerza normal en amarre `Ø64,8 mm` (`μ = 0,25–0,15`, `SF = 2,0`). En `OP-40` (muñequillas, peor brazo excéntrico `76,5 mm` con `Fc = 2.321,4 N`), el par resuelto alcanza `177,59 N·m` y requeriría `43,8–73,1 kN` normales por fricción pura: sin incrementar artificialmente las fuerzas de apriete, esto demuestra que el útil de `OP-40` debe incorporar arrastre mecánico positivo o doble agarre sincronizado en ambos extremos (a dimensionar en la ingeniería del útil). Como viga biapoyada `Ø64,8 mm` (`I = 865.505,7 mm⁴`, `E = 210 GPa` típico de acero), bajo `Fr = 750 N` en torneado la flecha es `1,295 µm` en vano `247 mm` y `1,264 µm` en `245 mm` (`0,43 %` de la reserva de rectificado `0,30 mm` y `25,9 %` de la redondez `0,005 mm`), mientras que sin apoyo central (`492 mm`) ascendería a **`10,238 µm`** (`> 5 µm`), justificando la pista central `x = −355 mm` y el uso de luneta en `OP-30` y `OP-90` (`0,345 µm` bajo `200 N` en CBN). La geometría exacta de brazos es una idealización y ninguna de estas comprobaciones acredita por sí sola el útil físico ni el suministro.
+Consulta la geometría, las cargas y los supuestos en
+`data/definicion-piezas/resultados/zonas-dificiles-ciguenal-fusion.json` y
+`data/fabricacion/resultados/mecanica-ciguenal.json`. Los modelos son de
+estudio. Sigue pendiente la comprobación con herramienta y útil reales.
 
 ### Alcance del cierre nominal de culata
 

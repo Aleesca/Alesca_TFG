@@ -345,126 +345,78 @@ flowchart TD
 
 ### Consulta común de tiempos
 
-La vista `scripts/vista_entradas_fabricacion.py` consulta directamente los
-cuatro registros canónicos vigentes (`data/fabricacion/tiempos-ruta-estudio.json`,
-`data/fabricacion/resultados/balance-tapa.json`,
-`data/fabricacion/resultados/ruta-tiempos-ciguenal.json` y
-`data/fabricacion/resultados/recuento-puestos.json`). Se ejecuta desde la raíz con
-`scripts/uv.ps1 run --locked python scripts/vista_entradas_fabricacion.py`
-en PowerShell o `scripts/uv.sh run --locked python scripts/vista_entradas_fabricacion.py`
-en Unix. Cada fila indica su origen y puntero (`#/`); un `ND` o guion no equivale
-a cero.
-
-La primera tabla expone el ciclo físico por estación o lote y el ciclo equivalente
-por pieza **sin preparación**, junto con los campos existentes de recurso compartido,
-caso o estado previo, proceso, auxiliares, control dentro del ciclo y espera de lote
-o estado del registro. La segunda tabla recoge cada grupo de preparación e hipótesis
-de amortización por lote o campaña; el recuento suma esa preparación una sola vez.
-La tercera tabla resume apoyos adicionales, esperas de lote y límites de residencia
-presentes en los registros. Las rutas y registros dueños conservan el detalle de
-controles, retenciones y supuestos; la vista no sustituye esos antecedentes ni
-determina dotación de personal.
+Ejecuta `scripts/uv.ps1 run --locked python scripts/vista_entradas_fabricacion.py`
+en PowerShell o usa `scripts/uv.sh` en Unix. La vista distingue ciclo físico,
+carga por pieza, preparación y residencia. Cada fila muestra el registro
+SQLite y su puntero. `ND` indica un dato sin desglosar. Las precedencias
+y los puntos de parada se consultan en las rutas.
 
 #### Relación entre filas, rutas, recursos compartidos y esperas de lote
 
-El orden de impresión no define precedencias; la secuencia efectiva y los puntos de
-parada siguen los diagramas de esta página y los registros enlazados:
-
-| Familia | Secuencia de ruta y precedencia | Recursos compartidos | Ciclo físico frente a carga equivalente y espera de lote | Campos ausentes (`ND`) y cálculo que impiden |
-| --- | --- | --- | --- | --- |
-| **Culata** (`tiempos-ruta-estudio.json`) | `CUL-R` (`MAN-CUL`) → `CUL-01.1` (`CUL-BRUTO`) → `CUL-01.2` → `CUL-01.3` → `CUL-01.4` (`CUL-A`) → `CUL-01.5G` → `CUL-01.5C` (`CUL-CIERRES`) → `CUL-02` → `CUL-03` → `CUL-04`. | `recepcion` (`CUL-R`, `TAP-R`, `345,6 s/pz` conjunta en `recuento-puestos.json#/puestos/0`); `centro_culata` (`CUL-01.1`..`CUL-01.5C`, `2.534,874 s` sin prep.). | Todas las filas se modelan pieza a pieza (`piezas_simultaneas = 1`); `residencia_secuencial_s_sin_colas = 3.854,874 s`. `CUL-03` ocupa `200 s`, con `140 s` automáticos y `60 s` de manipulación. `CUL-04` ocupa `630 s`. El traslado de la descarga conserva la suma de ambos ciclos. | La ruta conserva los ciclos de estación. El catálogo aporta las reservas de atención y el modelo calcula la espera en una ventana determinista. |
-| **Tapa** (`balance-tapa.json`) | `TAP-R` → `TAP-01` (`E1`, `#/comparativa_escenarios_TAP_01/1`) → `TAP-02` → `TAP-03` → `TAP-04`. | `recepcion` (`TAP-R`, `CUL-R` en `recuento-puestos.json#/puestos/0`). El inventario comercial adopta `E1` con ATC. | `TAP-03` distingue ciclo físico **`210,0 s / cesta de 4`**, carga equivalente **`52,500 s/pz`** (`53,100 s/pz` con prep.) y espera de formación de lote de **`186,763 s`** (`#/residencia_fisica_serie_s/TAP_03_espera_formacion_lote_3_intervalos_s`), que eleva la residencia de la primera tapa de la cesta a **`397,363 s`** (`1.127,130 s` en serie) **sin ocupar la lavadora**. `TAP-01` sigue condicionado a `revision_estabilizada` (`mecanica-tapa.json`). | Faltan claves separadas `estado_previo`, `proceso_s`, `auxiliares_s` y `control_s` por fila en `balance-tapa.json#/operaciones_finales_hipotesis/*` (los tiempos residen en `desglose_s` y `manual_s_pieza`). Impide cruzar el desglose automático/manual por subtarea de forma uniforme con `CUL` y `CIG`. |
-| **Cigüeñal** (`ruta-tiempos-ciguenal.json`) | `OP-10` → `OP-20` → `OP-30` → `OP-40` → `OP-50` → `OP-60` → `OP-70` → `OP-80` → `OP-90` (y rama condicional `OP-95`) → `OP-100` → `OP-110` → `OP-120` → `OP-130` → `OP-140`. | `turn_mill_OP30_40_50` (`OP-30`, `OP-40`, `OP-50`, amarre continuo); `centro_taladrado_OP60_110` (`OP-60` y `OP-110` no contiguas); `recepcion_ciguenal` queda aparte de `recepcion`. | `OP-80` distingue ciclo físico **`5.040,0 s / cesta de 36`** frente a carga equivalente **`140,000 s/pz`** (`140,600 s/pz` con prep.). La suma en serie (`6.260,09 s`) excluye espera para formar cesta y enfriamiento en aire (`#/resumen_pieza/limite_residencia`). `OP-95` (~`35–45 s/pz`, `1` unidad) es condicional si `Ra > 0,25 µm` (`#/nota_superacabado_condicional`). | Faltan en el registro tiempo de espera de cesta y enfriamiento de `OP-80` —aunque el estudio comercial `I-45`/`U-45` ya adopta la hipótesis de **enfriamiento forzado en aire de `60 min` (`3.600 s`) con `3` plazas de cesta (`108` piezas) en `WIP-CIG-2B`** ([dotación y reservas](criterio-modelado-evaluacion.md#dotación-y-reservas-que-pasan-a-comprobación-de-encaje))—, campo `control_s` separado por fila y desglose interno de `operario_s`/`auxiliares_s` en `#/operaciones/*`. Impide cerrar la residencia física completa en el registro y las concurrencias de atención. |
+- **Culata.** `tiempos-ruta-estudio.json#/operaciones` conserva el ciclo por pieza.
+  `CUL-R` y `TAP-R` comparten recepción. Las seis operaciones `CUL-01` forman
+  una familia de centros dedicada por amarre.
+- **Tapa.** `balance-tapa.json#/residencia_fisica_serie_s` separa la ocupación
+  de `TAP-03` y la espera para formar una cesta de cuatro. Las operaciones
+  finales de tapa guardan el desglose en `desglose_s` y `manual_s_pieza`.
+- **Cigüeñal.** `ruta-tiempos-ciguenal.json#/operaciones` agrupa `OP-30–50`
+  en un amarre y `OP-60/110` en el mismo recurso. La residencia en serie del
+  registro excluye la formación de cesta de `OP-80` y el enfriamiento, que
+  se modela en [manutención](criterio-modelado-evaluacion.md#dotación-y-reservas-que-pasan-a-comprobación-de-encaje).
+  `OP-95` es condicional.
 
 #### Atención manual de culata
 
-`tiempos-ruta-estudio.json` no contiene un campo `operario_s`; la vista deja
-`Manual s/pz = ND` en todas las filas de culata. A partir de `tiempos-ruta-estudio.json#/operaciones/*`,
-`operaciones-estudio.json` y `soluciones-procesos-posteriores.json#/lavado/culata/tiempos_s`,
-las tareas y sus solapes posibles quedan acotados así:
-
-- **Puestos de atención directa sin solape separado:** `CUL-R` (`210 s`: `120 s` de `proceso` con `modelo: manual` en `operaciones-estudio.json#/operaciones/0`, `30 s` manipulación, `60 s` control sin separar END/probeta por lote), `CUL-02` (`280 s` en banco manual: `120 s` proceso, `10 s` cambios, `30 s` manipulación, `120 s` control sin separar solape visual) y `CUL-04` (`630 s`: `30 s` manipulación y `600 s` control sin desglosar CMM automática frente a intervención manual, rugosímetro, extracción ni bastidor).
-- **Centro de mecanizado (`CUL-01.1`..`CUL-01.5C`, `2.534,874 s`):** suman `270,0 s/pz` de `manipulacion` (`90 s` en `.1`, `.2` y `.5G`; `0 s` en `.3/.4` y en `.5C`) y `1.544,874 s` de `proceso` más aproximación, indexado y cambios (`912,874 + 340 + 40 + 252 s`). El modelo suma esas partidas en serie y sin solape; no dice si la máquina está parada ni si el `proceso` puede coincidir con otra estación. Permanecen sin desagregar `720,0 s/pz` de `control` (`90+90+60+120+180+180 s`). El registro no separa palpado en husillo y verificación manual, ni reparte la descarga entre `CUL-01.5G` (`90 s` de manipulación) y `CUL-02` (`30 s`).
-- **Lavadora (`CUL-03`, `200 s`):** `soluciones-procesos-posteriores.json#/lavado/culata/tiempos_s` identifica **`30 s` de carga** manual y `140 s` de ciclo automático desatendido (`40+5+20+15+60 s`). Por simetría de maniobra, la ruta imputa **`30 s` de descarga** como hipótesis de diseño y los descuenta de los `60 s` de manipulación del registro de origen de `CUL-04`. Las preparaciones amortizadas fila a fila suman `450,0 s/pz` (`tiempos-ruta-estudio.json#/totales/CUL/preparacion_amortizada_s_pieza`) y tampoco separan intervención manual. Esa suma repite el lote en las filas que comparten caso; el recuento por grupo está más abajo.
-- **Reserva de atención:** el catálogo cuantifica **2.170 s-persona por entrada**
-  con hipótesis explícitas. La atención efectiva de los controles sigue
-  indeterminada. Las preparaciones se contabilizan aparte en el
-  [dimensionado de plantilla](dimensionado-plantilla.md#carga-suplementos-y-dotación).
+La ruta registra ciclos de estación. El catálogo de fases presupone
+2.170 s-persona por entrada antes de preparaciones, con reserva íntegra
+en los controles agregados. En `CUL-03` se imputan 30 s de carga y 30 s
+de descarga a la lavadora, además de 140 s automáticos. El traslado de
+la descarga desde `CUL-04` conserva la suma de ambos ciclos. Para la
+estimación de intervención efectiva, consulta el
+[desglose por tarea](#desglose-del-método-humano-controles-de-culata-reglajes-y-op-20).
 
 #### Catálogo de fases de atención
 
-El [generador de fases](../scripts/catalogar_fases_atencion.py) publica en
-SQLite `data/fabricacion/resultados/fases-atencion.json`. El catálogo ordena
-las fases de las 29 operaciones vigentes y reúne las preparaciones en sus 24
-grupos. Las fases de `TAP-03` y `OP-80` se expresan por cesta física. Los
-tiempos de preparación y formación de cesta se gestionan por separado.
-`OP-95` conserva su condición de rama opcional fuera del ciclo nominal.
-Para regenerar el catálogo se usa
-`scripts/uv.ps1 run --locked python scripts/catalogar_fases_atencion.py`.
-
-`TAP-01` adopta E1 (144 s manuales) para el inventario comercial.
-El catálogo de fases conserva E0 (324 s manuales) para reproducir los
-contrastes publicados. E1 mantiene manuales los
-amarres y las referencias e introduce cuatro cambios ATC de 12 s como
-hipótesis. Está sujeto a la revisión estabilizada del amarre y a verificar el
-preajuste y la envolvente de los cuatro conjuntos. Cada cronograma concilia
-con su propio ciclo sin redondear. El catálogo guarda aparte la diferencia
-con el ciclo a tres decimales que usa el motor de referencia.
-
-La reserva de una persona se declara en `manual`. Cada fase conserva la
-fuente, la categoría de evidencia y el criterio de reparto cuando procede.
-Los controles agregados de culata y las preparaciones se representan con
-reserva íntegra para el modelo de estudio. Su atención efectiva sigue por
-determinar. El control final de culata y el resto de control y protección de
-`OP-140` identifican sus bloques pendientes de deslinde con el laboratorio.
-
-Las sesiones experimentales de Martinez y colaboradores orientan la
-separación entre preparación, ejecución NC e interrupciones. Los repartos
-del catálogo se justifican con los presupuestos y la secuencia del estudio.
-[Martinez et al., datos de mecanizado con cambios de preparación](https://pmc.ncbi.nlm.nih.gov/articles/PMC12185752/)
+El [generador](../scripts/catalogar_fases_atencion.py) publica fases y
+grupos de preparación en `data/fabricacion/resultados/fases-atencion.json`.
+`manual` indica reserva de una persona. Las fases de `TAP-03` y `OP-80`
+se expresan por cesta física. La preparación y la formación de cesta
+tienen cómputos separados. `E1` es el escenario activo de `TAP-01` y
+`E0` queda como antecedente sin ATC. Cada cronograma concilia con su ciclo
+antes de redondear.
 
 ##### Desglose del método humano (controles de culata, reglajes y `OP-20`)
 
-El [análisis de método humano y `SUP-03`](../scripts/analizar_metodo_humano_sup03.py) publica `data/fabricacion/resultados/metodo-humano-sup03.json` conservando intacto el catálogo conservador `fases-atencion.json` (`dedicado_86` y `polivalente_72`):
+El [análisis de método humano](../scripts/analizar_metodo_humano_sup03.py)
+publica `data/fabricacion/resultados/metodo-humano-sup03.json`. De los 1.500 s
+por entrada de control de culata, estima **780 s de atención y 720 s
+automáticos**. También separa intervención de prueba y purga en los reglajes.
 
-- **Controles de culata (`1.500,0 s/entrada` en reserva íntegra):** desglosados en **`780,0 s/entrada` (`52,0 %`) de atención humana efectiva** y **`720,0 s/entrada` (`48,0 %`) de operación automática de equipo** (solapable con otras estaciones):
-  - `CUL-R` (`60,0 s`) y `CUL-02` (`120,0 s`): `100 %` humanos (inspección visual, calibre/endoscopio, trazabilidad y probeta amortizada).
-  - `CUL-01` (`720,0 s` en seis suboperaciones): `480,0 s` (`66,7 %`) de palpado CNC automático en máquina y `240,0 s` (`33,3 %`) de verificación manual con galgas y registro SPC al liberar el amarre.
-  - `CUL-04` (`600,0 s`): `240,0 s` (`40,0 %`) de banco automático de estanqueidad y `360,0 s` (`60,0 %`) de inspección visual, galgas pasa/no-pasa, rugosidad en puesto y liberación (sin duplicar auditorías CMM/ISO 16232 de `SUP-03`).
-- **Reglajes amortizados (24 grupos):** separan intervención humana SMED y ciclo de prueba/purga automático:
-  - **Culata** (`300,0 s/pz` por grupos): `247,5 s/pz` (`82,5 %`) humanos y `52,5 s/pz` (`17,5 %`) automáticos (`75 %` humano en centros CNC, `50 %` en `CUL-03`, `100 %` en puestos manuales).
-  - **Tapa** (`3,300 s/pz`): `2,700 s/pz` (`81,8 %`) humanos y `0,600 s/pz` (`18,2 %`) automáticos.
-  - **Cigüeñal** (`16,200 s/pz`): `13,350 s/pz` (`82,4 %`) humanos y `2,850 s/pz` (`17,6 %`) automáticos.
-- **Torno `OP-20` (`54,0 s`) y reserva `OP-20-RES` (`54,53 m²`):** se define un **cargador pórtico (*gantry loader*) de doble pinza integrado** (capacidad `>= 50 kg` para la forja de `30,413 kg`, con cunas de entrada/salida y contrapunto hidráulico CNC). Los `54,0 s` se reparten en `9,0 s` de carga asistida/verificación manual + `6,0 s` de transferencia/amarre automático del pórtico + `24,0 s` de refrentado y centrado CNC + `6,0 s` de desamarre/extracción automática del pórtico + `9,0 s` de inspección rápida y retirada manual (`18,0 s` humanos, `12,0 s` de transferencia automática resueltos sin reserva de persona). `OP-20-RES` permanece como reserva espacial condicional sin máquina ni operario asignado.
+Para `OP-20` se prevé un pórtico integrado de doble pinza, capacidad mínima
+de 50 kg, con cunas y contrapunto hidráulico CNC. El ciclo de 54 s reserva
+18 s de atención manual para carga asistida e inspección. `OP-20-RES`
+reserva superficie para una ampliación, sin máquina ni operario asignado.
 
 #### Atención de cigüeñal (`434,0 s/entrada`)
 
-La suma `434,0 s/entrada` de `ruta-tiempos-ciguenal.json#/resumen_pieza/trabajo_operario_directo_s_pieza`
-concilia exactamente las catorce operaciones (`#/operaciones/0..13`), pero no separa
-tareas dentro de cada estación ni permite convertir ese total directamente en número de operarios:
-
-- **Conciliación exacta por operación:** `OP-10` `110,0` (de `120,0 s`) + `OP-20` `18,0` (de `54,0 s`) + `OP-30` `15,0` (de `60,0 s`) + `OP-40` `0,0` (de `100,0 s`, mismo amarre) + `OP-50` `12,0` (de `54,0 s`; `27,0 s` totales en `turn_mill_OP30_40_50`) + `OP-60` `15,0` (de `100,77 s`) + `OP-70` `15,0` (de `76,0 s`) + `OP-80` `15,0 s/pz` eq. (de `140,0 s/pz` eq.) + `OP-90` `18,0` (de `190,0 s`) + `OP-100` `15,0` (de `68,0 s`) + `OP-110` `15,0` (de `71,12 s`; los `30 s` de paso de brida van en `OP-140`) + `OP-120` `75,0` (de `150,0 s`) + `OP-130` `15,0` (de `64,0 s`) + `OP-140` `96,0` (de `96,0 s`) = **`434,0 s/entrada`**.
-- **Límites para dimensionar personal:** `OP-10` (`110,0 s`), `OP-120` (`75,0 s`) y `OP-140` (`96,0 s`) superan los `56,872 s/entrada` disponibles para atención manual al aplicar `f = 0,85` al takt nominal de `66,908104 s/entrada`. Cada estación requiere más carga que la que puede cubrir una persona en ese intervalo. El registro carece de intervalos simultáneos y del reparto entre manipulación, control y ensayo por lote en esas tres operaciones. En `OP-80` se presupuesta atención durante los `540 s` de carga y descarga por cesta de `36` (`15 s/pieza`), con sensibilidad de `10 s/pieza` (`429 s/entrada` en total). El control de alabeo sigue sin cronometraje separado. La [cobertura por turno](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial) se estudia con las fases de atención.
+El dato agregado y su desglose por operación están en
+`ruta-tiempos-ciguenal.json#/resumen_pieza/trabajo_operario_directo_s_pieza`
+y `#/operaciones`. `OP-10`, `OP-120` y `OP-140` superan individualmente
+los 56,872 s por entrada disponibles por operario con `f = 0,85`. Las
+concurrencias se estudian en la
+[cobertura por turno](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial).
 
 #### Preparaciones y cambios de referencia (escenario condicionado)
 
-La preparación se imputa al abrir cada lote del grupo, con un contador de
-planta. Los tamaños vigentes son hipótesis de periodicidad. Se usan `20` piezas
-para los siete grupos de culata, `200` para `OP-10` y `OP-140` y `1.000` para
-tapa y las demás operaciones de cigüeñal. Las cestas de proceso siguen su
-propia regla: una culata, cuatro tapas en `TAP-03` y 36 cigüeñales en `OP-80`.
+Imputa una preparación por grupo y lote. La hipótesis usa 20 piezas en
+culata, 200 en `OP-10` y `OP-140`, y 1.000 en tapa y las otras operaciones
+de cigüeñal. Las cestas de proceso tienen tamaño propio.
 
-- **Culata (siete grupos en `recuento-puestos.json#/preparaciones_culata_hipotesis`, `45+45+45+60+30+30+45 = 300,0 s/pz` sobre lote hipotético de `20`):** una preparación por caso, no por fila. `CUL-A` entra una vez (`45,0 s/pz` para `CUL-01.2/.3/.4`) y `CUL-CIERRES` una vez (`60,0 s/pz` para `CUL-01.5G/.5C`). En `centro_culata` eso es `45+45+60 = 150,0 s/pz`, sin duplicar `auxiliares_s` por pieza (`manipulacion`, `cambios`, `indexado_A`, `control`). Los `450,0 s/pz` de `tiempos-ruta-estudio.json#/totales/CUL/preparacion_amortizada_s_pieza` suman las diez filas y cuentan tres veces `CUL-A` y dos veces `CUL-CIERRES`. Los grupos y el lote de `20` siguen siendo **hipótesis de estudio**, no eventos acreditados de una línea monoproducto `V300000`. No resuelven qué máquinas de `centro_culata` quedan dedicadas por amarre frente a reajuste periódico, ni los solapes de reglaje entre grupos. El escenario sigue condicionado.
-- **Tapa (campaña de `1.000` piezas, `3,300 s/pz` totales):** `TAP-R` (`600 s`), `TAP-01` (`1.200 s`), `TAP-02` (`300 s`), `TAP-03` (`600 s`) y `TAP-04` (`600 s`). En `TAP-01`, la preparación del útil por campaña (`1,200 s/pz`) no duplica los `24,0 s` de comprobación manual de referencias ni los `300,0 s` de cambios de barra/aprietes incluidos dentro del ciclo histórico `E0` de `442,072 s` (`balance-tapa.json#/preparacion_centro_s_campana`). Falta acreditar si existe cambio real de referencia en línea dedicada.
-- **Cigüeñal (`11.400 s` de `prep_lote_s`, `16,2 s/pz` amortizados):** `OP-30`, `OP-40` y `OP-50` comparten un amarre continuo. `ruta-tiempos-ciguenal.json#/operaciones/2..4` reúne los tres presupuestos anteriores de `600 s` en un reglaje de estudio de `1.800 s / 1.000 = 1,800 s/pz` al inicio de `OP-30`. Los `214 s` de ciclo mantienen la secuencia y la carga equivalente del puesto de `215,80 s/pz`. En `centro_taladrado_OP60_110` (`OP-60`: `900 s / 1.000`; `OP-110`: `600 s / 1.000`), queda sin resolver si las máquinas se dedican por paso o alternan programa. En `OP-10` (`900 s / 200`) y `OP-140` (`300 s / 200`), coexisten `prep_lote_s` y la amortización por lote sin comprobar si solapan tareas de arranque.
-
-Ninguna fila de preparación de culata, tapa o cigüeñal afirma un cambio de referencia de lote o de campaña, y ninguna acredita el número de reglajes físicos. Los lotes de `20`, de `1.000` y de `200`, y los lavados de tapa (`4`), culata (`1`) y `OP-120` (`1`), siguen sin unificarse. La ocupación de preparación y el balance conjunto permanecen condicionados.
-
-Como referencia para completar ese criterio, la cualificación profesional
-`UC0593_3`, recogida en el anexo IV de la [Orden PRA/1879/2016](https://www.boe.es/eli/es/o/2016/12/09/pra1879),
-contempla la puesta a punto junto con la operación y la máquina al calcular
-tiempos. Es un criterio de competencia profesional, no una regla que establezca
-el número de reglajes reales de estas rutas ni una campaña de 20 piezas.
+En culata aplica `recuento-puestos.json#/preparaciones_culata_hipotesis`.
+Sumar por fila repite `CUL-A` y `CUL-CIERRES` y convierte los 300 s/pieza
+por grupos en 450 s/pieza. En cigüeñal, el amarre continuo `OP-30–50`
+imputa un solo reglaje al inicio. Las periodicidades sirven al cálculo y
+quedan por verificar en línea dedicada.
 
 #### Controles, apoyos auxiliares (CMM y extracción) y puertas de liberación
 
@@ -787,92 +739,26 @@ programa NC liberado ni validar colisiones continuas en CAM.
 
 ### Ciclo repetitivo preliminar de la tapa
 
-El escenario histórico `E0` usaba un cabezal con cambios de barra y reglajes
-por pieza. El útil
-orienta la pieza +8° alrededor de X, con transformación
-`xm=x; ym=y cos8°−z sen8°; zm=y sen8°+z cos8°`.
-Los ejes de taladro quedan paralelos a Z. La ruta abierta pasa por
-`(179,375;−80,376)`, `(179,375;125,624)`, `(−83,525;125,624)`,
-`(−83,525;−80,376)`, `(−320,025;−92,376)`, `(−320,025;157,624)` y
-`(−365,025;157,624)` mm: 1.206,704 mm. La segunda pasada invierte el
-orden; la tercera repite la primera. El avance va de z=80,141 a 92,641 mm,
-repartiendo el milímetro adicional entre 0,5 mm de entrada y 0,5 mm de salida.
+El escenario histórico `E0` parte de un cabezal único y 324 s manuales
+por pieza. `E1` usa cuatro conjuntos preajustados en ATC y conserva
+144 s manuales. Se adopta para cinco centros en el encaje comercial,
+condicionado a validar preajuste, envolvente y tiempos. Los tiempos
+comparados están en
+[escenarios de TAP-01](#resumen-reproducible-de-recursos-residencia-sensibilidad-y-escenarios-de-tap-01).
 
-Se propone plano rápido z=55,641 y punto de acceso/cambio P=(0;0;0),
-como coordenadas funcionales relativas a esta definición, no coordenadas
-de máquina liberadas. El rápido supuesto es 40 m/min. Cada pasada vuelve
-a P para permitir la intervención manual. La comprobación de referencias
-es manual en el útil, presupuestada en 24 s; no supone una sonda montada
-en husillo con cambios de herramienta omitidos.
+El útil gira la pieza 8° en X para alinear los taladros con Z. El planeado
+usa la trayectoria `R100` alrededor de `JI1` y barre el residual tras
+trasladar el apriete a `JI2`. La envolvente real debe quedar dentro de
+R90 a la altura del apriete para conservar 4 mm de margen. Se revisa
+`JA2` a `(160; −55) mm` en el plano de junta con 2.500 N. La prueba de
+contacto y precarga es nominal. Quedan por comprobar fuerzas de corte,
+envolvente del husillo y cuerpos completos del útil.
 
-El planeado se calcula por trayectoria a 6.260 mm/min, sin sumar V/Q.
-El centro describe cuatro rectas para las bandas superior, inferior a
-derecha/izquierda y resaltes, un círculo R100 alrededor de JI1 y, tras
-trasladar el apriete a JI2, un segmento perpendicular a JI1–JI2 de 640 mm.
-Las coordenadas y los enlaces se conservan en el módulo de cálculo interno
-`scripts/calcular_ciclo_tapa.py` y en `/mecanizado_preliminar` del balance
-canónico. Las entradas de las
-rectas y del arco parten de fuera de la caja de material a la cota de
-corte; no se propone penetración axial de la fresa en metal.
-
-La exclusión revisada R100 reserva 4 mm ante una envolvente R90 y zapata
-Ø12; respecto al corte nominal Ø160 conserva un residual R20. El segundo segmento
-barre ese residual con distancia mínima de 104,553 mm a JI2. La longitud
-a avance es 3.282,578 mm. Se comprobó la cobertura ideal de tres bandas
-envolventes con malla de 2 mm: distancia máxima de 53,353 mm al recorrido,
-menor que 80 mm incluso añadiendo 1,415 mm de radio de celda. Es una
-comprobación geométrica de cobertura, no simulación física de colisiones.
-
-| Bloque de TAP-01 | Tiempo de estudio, s/pieza | Naturaleza |
-| --- | ---: | --- |
-| Seis manipulaciones originales | 180,000 | Hipótesis conservada |
-| Ajuste a Ø9,6, cambio a fresa y vuelta a barra/Ø8 | 120,000 | Cuatro intervenciones de 30 s; cierra el estado de la pieza siguiente |
-| Referencias en el útil | 24,000 | Presupuesto manual |
-| Mandrinado de tres pasadas | 45,522 | Fórmula con condiciones de corte aún por validar para ISO N |
-| Trayectorias de planeado, incluido residual | 31,462 | Longitud/avance supuesto |
-| Rápidos y accesos a P | 16,088 | Longitud/40 m/min, sin atribuir ese rápido a fabricante |
-| Aceleración y arranques de husillo | 25,000 | Reserva temporal explícita, pendiente de simulación o cronometraje |
-| **Ciclo E0 sin ATC** | **442,072** | Incluye 324 s manuales y excluye la preparación por campaña |
-
-La preparación del útil por campaña se presupuesta aparte en 1.200 s por
-1.000 tapas, equivalente a 1,2 s/pieza; no sustituye los reglajes manuales
-por pieza ya incluidos. La ocupación para capacidad de `E0` era 443,272 s/pieza.
-La variante de cuatro conjuntos preajustados en ATC (`E1`, `310,072 s` de ciclo,
-`311,272 s` de ocupación, `144 s` manuales y `5` centros validados bajo VDI 3423 / DES; `6` en el histórico previo con `0,85`) queda
-**adoptada como línea base del inventario y del encaje comercial `U-45-COM` e `I-45-COM`** (sujeta
-a montajes, preparación y verificación de envolvente propios), mientras que `E0`
-permanece en `balance-tapa.json` como antecedente histórico cuantificado.
-
-El ciclo revisa el contacto JA2 para evitar la estrecha condición de
-Ø18,6 mm de su posición anterior. Se propone JA2=(160;−55) mm en el plano
-de junta, equivalente a (160;−43,241661;87,510905) mm en el CAD de entrada,
-con los mismos 2.500 N. Fusion comprueba centro y 72 puntos del perímetro
-de su disco Ø12 sobre la cara 5, en su plano real z=80,641179 mm.
-Con los apoyos originales, el equilibrio de precarga da reacciones
-A1=2.647,026 N, A2=2.437,739 N y A3=2.415,234 N; las laterales permanecen
-3.000, 3.000 y 2.000 N. Todas son positivas y las presiones quedan por
-debajo de los 80 MPa de estudio. La variante usada en este ciclo está en
-`/revision_JA2` del balance y la posición anterior en el
-[registro de amarre base](diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio).
-No se ha aplicado fuerza de corte, peso, fricción ni deformación.
-
-La separación mínima entre un eje y las zapatas JA es ahora 29,072 mm:
-una envolvente hipotética Ø40 de cabezal deja 3,072 mm radiales ante la
-zapata Ø12. Para conservar el planeado, la envolvente radial real de fresa
-y portaherramientas en la altura del apriete debe quedar dentro de R90
-para conservar el margen de 4 mm con la nueva exclusión R100.
-Ninguna de esas envolventes se acredita solo con el código comercial o
-el mango Capto C3. Si no se
-cumplen, hay que cambiar herramienta, ubicación/forma del apriete o
-trayectoria y recalcular el ciclo. También quedan por comprobar los
-cuerpos completos de apoyos y aprietes laterales, el husillo y el traslado
-sin pérdida de referencias. No se declara el conjunto libre de colisiones.
-
-Se reserva funcionalmente centro con cuna a 8°, recorridos al menos
-800×700×500 mm y mesa útil para pieza, apoyos y aprietes. Las trayectorias
-incluyen entradas que exceden la caja de pieza; 567 mm de pieza no bastan
-para elegir carrera X. La referencia 28 kW/18.000 min⁻¹ no selecciona
-máquina; la interfaz del husillo exige adaptación comprobada al conjunto.
+Se reserva una máquina con cuna a 8° y recorridos mínimos de 800 × 700 ×
+500 mm. Las entradas de trayectoria exceden la caja de la pieza. Consulta
+coordenadas, comprobaciones y tiempos en
+`balance-tapa.json#/mecanizado_preliminar`, `#/revision_JA2` y el
+[cálculo del ciclo](../scripts/calcular_ciclo_tapa.py).
 
 ### Validación digital y alcance de los ensayos pendientes
 
@@ -919,8 +805,9 @@ El registro de validación conserva esas comprobaciones y sus fuentes.
 
 Se establece la siguiente secuencia funcional posterior como propuesta de
 estudio. El presupuesto temporal se calcula en `scripts/calcular_balance_tapa.py`
-y se conserva en `data/fabricacion/resultados/balance-tapa.json` con estado explícito
-**`ciclo_preliminar_no_liberado`**. Esa ejecución también actualiza
+y se conserva en `data/fabricacion/resultados/balance-tapa.json`, con
+`E1` validado en DES para dimensionar y pendiente de liberación de proceso.
+Esa ejecución también actualiza
 `/programa_comun/ampliacion_tapa` en `data/emplazamiento/envolvente-planta-preliminar.json`.
 Son hipótesis
 de proyecto sujetas a cronometraje y prueba de proceso; no tiempos de proveedor
