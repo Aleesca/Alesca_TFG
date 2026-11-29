@@ -207,7 +207,7 @@ El extremo de la nave opuesto a este bloque lleva un retrete con lavabo. No es
 un segundo vestuario, no reparte `SUP-08` por producción y no fija un ratio
 nuevo. Vestuarios, duchas y comedor siguen en `SUP-08`. La condición y su base
 están en la
-[decisión de configuración interior](#decisión-de-configuración-interior-de-referencia-i-50-comercial-frente-a-u-50-comercial).
+[decisión de configuración interior](#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial).
 
 ### Fachada de muelles resuelta sin troncal interpuesto (`I` vs `U`)
 
