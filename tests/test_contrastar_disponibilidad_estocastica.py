@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+import almacen_datos as datos
 import contrastar_disponibilidad_estocastica as cde
 from simulacion_estocastica.campana import caso_referencia
 
@@ -61,3 +62,47 @@ def test_escenarios_definen_base_996_zf_980_y_estres_950():
         esc = por_id[esc_id]
         a_teorica = esc["mttf_op_s"] / (esc["mttf_op_s"] + esc["mttr_s"])
         assert a_teorica == pytest.approx(esc["disponibilidad_objetivo"])
+
+
+def test_campana_larga_disponibilidad_publicada_en_sqlite():
+    doc = datos.load(cde.DESTINO_LARGO)
+    assert doc["estado"] == "contraste_estocastico_disponibilidad_campana_larga_18000"
+    assert doc["parque_nombre"] == "U45_COM"
+    assert doc["total_puestos"] == 116
+    assert doc["antecedente_campana_corta"] == cde.DESTINO
+    assert doc["parametros_comunes"]["piezas_por_familia"] == 18_000
+    assert doc["parametros_comunes"]["piezas_totales"] == 54_000
+    assert doc["parametros_comunes"]["max_fallos_por_unidad"] == 100
+    assert doc["parametros_comunes"]["limite_eventos_por_replica"] == 2_000_000
+
+    verif_r0 = doc["verificacion_r0_vs_determinista"]
+    assert verif_r0["terminadas_conciliadas"] is True
+    assert verif_r0["diferencia_abs_s"] == pytest.approx(0.0, abs=1e-6)
+
+    assert set(doc["huellas_sha256"]) == set(cde.FUENTES_SHA256_LARGO)
+    for digest_hex in doc["huellas_sha256"].values():
+        assert len(digest_hex) == 64
+
+    escs = doc["escenarios"]
+    assert escs["R0_nominal"]["replicas"] == 1
+    assert escs["A996_base"]["replicas"] == 24
+    assert escs["A996_base"]["precision"]["final"]["precision_5pct_alcanzada"] is True
+    assert (
+        escs["A980_ZF"]["segundo_ciclo_9000_18000"]["diagnostico_estabilidad"][
+            "clasificacion_regimen"
+        ]
+        == "regimen_estable"
+    )
+    assert escs["A980_ZF"]["replicas"] == 24
+    assert (
+        escs["A950_estres"]["segundo_ciclo_9000_18000"]["diagnostico_estabilidad"][
+            "clasificacion_regimen"
+        ]
+        == "estres_horizonte_finito_con_deriva"
+    )
+    assert escs["A950_estres"]["replicas"] == 12
+
+    for esc in escs.values():
+        assert esc["telemetria"]["tope_fallos_alcanzado_en_alguna_replica"] is False
+        assert esc["telemetria"]["eventos_procesados_max"] < 2_000_000
+        assert len(esc["ventana_completa_0_18000"]["serie_bloques_media"]) == 100

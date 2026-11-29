@@ -14,10 +14,14 @@ Ejecutar con:
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import math
 import statistics
+import time
+import tracemalloc
 from bisect import bisect_right
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
@@ -26,16 +30,34 @@ import almacen_datos as datos
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import PIEZAS_POR_FAMILIA, SEMILLA, caso_referencia
 from simulacion_estocastica.escenarios import (
+    MAX_EVENTOS,
+    MAX_FALLOS_CAMPANA_LARGA,
     RELOJ_OPERATIVO,
     FalloExplicito,
     LeyFallo,
     Politica,
 )
 from simulacion_estocastica.experimentos import ejecutar
+from simulacion_estocastica.motor import MotorEstocastico
+from simulacion_estocastica.muestreo import flujos_rango
 from simulacion_estocastica.resultados import estimar, fines_de
+from simulacion_estocastica.ventanas import (
+    BLOQUE_INTERVALOS,
+    CICLO_PREPARACION,
+    CORTE_CONTINUIDAD,
+    PIEZAS_CAMPANA_LARGA,
+    agregar_replicas_ventanas,
+    cortes_campana,
+    resumir_replica_ventanas,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DESTINO = "data/fabricacion/resultados/contraste-disponibilidad-estocastica.json"
+DESTINO_LARGO = (
+    "data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json"
+)
+PILOTO_LARGO = 8
+MAX_REPLICAS_AMPLIACION = 24
 
 HORAS_ANUALES = 5640
 ENTRADAS_ANUALES = 303461
@@ -108,6 +130,10 @@ FUENTES_SHA256 = (
     "scripts/simulacion_estocastica/experimentos.py",
     "scripts/simulacion_estocastica/resultados.py",
     "scripts/contrastar_disponibilidad_estocastica.py",
+)
+FUENTES_SHA256_LARGO = (
+    *FUENTES_SHA256,
+    "scripts/simulacion_estocastica/ventanas.py",
 )
 
 
@@ -247,7 +273,7 @@ def _politica_escenario(parque: dict[str, int], esc: dict) -> Politica:
     ley = LeyFallo(
         media_ttf_s=esc["mttf_op_s"],
         media_reparacion_s=esc["mttr_s"],
-        max_fallos_por_unidad=100,
+        max_fallos_por_unidad=MAX_FALLOS_CAMPANA_LARGA,
         reloj=RELOJ_OPERATIVO,
     )
     leyes = {
@@ -258,6 +284,59 @@ def _politica_escenario(parque: dict[str, int], esc: dict) -> Politica:
         mantenedores=MANTENEDORES,
         leyes_por_recurso=leyes,
     )
+
+
+def _correr_replica_larga_disponibilidad(args: tuple) -> dict:
+    """Ejecuta y resume en streaming una réplica de la campaña larga sin personal."""
+    (
+        rutas,
+        parque,
+        llegadas,
+        politica,
+        semilla,
+        indice,
+        cortes_s,
+        piezas_por_familia,
+        medir_memoria,
+    ) = args
+    rng_ciclos, rng_fallos, _rng_transporte = next(
+        flujos_rango(semilla, indice, indice + 1)
+    )
+    if medir_memoria:
+        tracemalloc.start()
+    t0 = time.perf_counter()
+    motor = MotorEstocastico(
+        rutas,
+        parque,
+        None,
+        politica,
+        rng_ciclos=rng_ciclos,
+        rng_fallos=rng_fallos,
+        cortes_s=cortes_s,
+        conservar_intervalos=False,
+    )
+    res = motor.correr(llegadas, limite_eventos=MAX_EVENTOS)
+    duracion_wall_s = time.perf_counter() - t0
+    memoria_pico_mb = None
+    if medir_memoria:
+        _cur, peak = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        memoria_pico_mb = peak / 1e6
+    resumen = resumir_replica_ventanas(
+        res,
+        parque,
+        intervalo_s=TAKT_NOMINAL_ENTRADAS_S,
+        piezas_por_familia=piezas_por_familia,
+        bloque=BLOQUE_INTERVALOS,
+        corte_ciclo2=CICLO_PREPARACION,
+        recursos_manuales=RECURSOS_MANUALES,
+        calidad_eta=CALIDAD_ETA,
+    )
+    resumen["coste_computo"] = {
+        "tiempo_wall_s": duracion_wall_s,
+        "memoria_pico_mb": memoria_pico_mb,
+    }
+    return resumen
 
 
 def _resumir_corrida(
@@ -630,8 +709,281 @@ def _imprimir_matriz(titulo: str, resultados: dict) -> None:
             )
 
 
+def _ejecutar_lote_replicas_largo(
+    rutas: dict,
+    parque: dict[str, int],
+    llegadas: list,
+    politica: Politica,
+    semilla: int,
+    desde: int,
+    hasta: int,
+    cortes_s: list[float],
+    piezas_por_familia: int,
+    *,
+    procesos: int,
+    medir_memoria_en: int | None = None,
+) -> list[dict]:
+    """Ejecuta un rango de réplicas resumiendo cada una antes de pasar a la siguiente."""
+    tareas = [
+        (
+            rutas,
+            parque,
+            llegadas,
+            politica,
+            semilla,
+            idx,
+            cortes_s,
+            piezas_por_familia,
+            medir_memoria_en == idx,
+        )
+        for idx in range(desde, hasta)
+    ]
+    if procesos > 1 and len(tareas) > 1:
+        with ProcessPoolExecutor(max_workers=min(procesos, len(tareas))) as pool:
+            return list(pool.map(_correr_replica_larga_disponibilidad, tareas))
+    return [_correr_replica_larga_disponibilidad(t) for t in tareas]
+
+
+def ejecutar_contraste_largo(
+    semilla: int = SEMILLA,
+    piezas_por_familia: int = PIEZAS_CAMPANA_LARGA,
+    replicas: int = REPLICAS,
+    *,
+    procesos: int = 1,
+) -> dict:
+    """Ejecuta la campaña larga de 18.000 entradas/familia sobre U-45-COM (sin personal)."""
+    caso = caso_referencia()
+    rutas_com = rutas_comerciales_dedicadas(caso)
+    u45 = parques_comerciales_dedicados(caso)["U45_COM"]
+    llegadas = [
+        det.Llegadas(familia, piezas_por_familia, TAKT_NOMINAL_ENTRADAS_S)
+        for familia in det.FAMILIAS
+    ]
+    medio = (CICLO_PREPARACION + piezas_por_familia) // 2
+    cortes_idx, cortes_s = cortes_campana(
+        piezas_por_familia,
+        TAKT_NOMINAL_ENTRADAS_S,
+        bloque=BLOQUE_INTERVALOS,
+        extra_cortes=(
+            CORTE_CONTINUIDAD,
+            CICLO_PREPARACION,
+            medio,
+            piezas_por_familia,
+        ),
+    )
+
+    # Comprobación exacta de R0 frente al motor determinista con las mismas entradas.
+    det_r0 = det.simular(rutas_com, u45, llegadas, comprobar=False)
+
+    escenarios_out = {}
+    for esc in ESCENARIOS_DISPONIBILIDAD:
+        esc_id = esc["id"]
+        pol = _politica_escenario(u45, esc)
+        n_inicial = 1 if esc_id == "R0_nominal" else replicas
+        t_esc0 = time.perf_counter()
+        resumenes = _ejecutar_lote_replicas_largo(
+            rutas_com,
+            u45,
+            llegadas,
+            pol,
+            semilla,
+            0,
+            n_inicial,
+            cortes_s,
+            piezas_por_familia,
+            procesos=1 if esc_id == "R0_nominal" else procesos,
+            medir_memoria_en=0 if esc_id in ("R0_nominal", "A950_estres") else None,
+        )
+        if any(r["telemetria"]["tope_fallos_alcanzado"] for r in resumenes):
+            raise RuntimeError(
+                f"Se alcanzó max_fallos_por_unidad={MAX_FALLOS_CAMPANA_LARGA} en {esc_id}"
+            )
+        if esc_id == "R0_nominal":
+            r0_v = resumenes[0]["vaciado"]
+            if not math.isclose(
+                r0_v["duracion_total_campana_s"], det_r0.makespan_s, rel_tol=0.0, abs_tol=1e-6
+            ):
+                raise ValueError("R0_nominal largo no coincide con el motor determinista")
+            if r0_v["terminadas_final"] != det_r0.terminadas:
+                raise ValueError("R0_nominal largo difiere en terminadas del determinista")
+            agg = agregar_replicas_ventanas(
+                resumenes, piloto_n=PILOTO_LARGO, fraccion_precision=0.05
+            )
+            ampliacion = {
+                "aplicada": False,
+                "n_inicial": 1,
+                "n_final": 1,
+                "criterio": "Escenario determinista unico",
+                "limite_ampliacion": 1,
+            }
+        else:
+            agg = agregar_replicas_ventanas(
+                resumenes, piloto_n=PILOTO_LARGO, fraccion_precision=0.05
+            )
+            deriva = agg["segundo_ciclo_9000_18000"]["diagnostico_estabilidad"][
+                "deriva_detectada"
+            ]
+            if not deriva and not agg["precision"]["final"]["precision_5pct_alcanzada"]:
+                resumenes.extend(
+                    _ejecutar_lote_replicas_largo(
+                        rutas_com,
+                        u45,
+                        llegadas,
+                        pol,
+                        semilla,
+                        n_inicial,
+                        MAX_REPLICAS_AMPLIACION,
+                        cortes_s,
+                        piezas_por_familia,
+                        procesos=procesos,
+                    )
+                )
+                if any(r["telemetria"]["tope_fallos_alcanzado"] for r in resumenes):
+                    raise RuntimeError(
+                        f"Se alcanzó max_fallos_por_unidad={MAX_FALLOS_CAMPANA_LARGA} en ampliación de {esc_id}"
+                    )
+                agg = agregar_replicas_ventanas(
+                    resumenes, piloto_n=PILOTO_LARGO, fraccion_precision=0.05
+                )
+            ampliacion = {
+                "aplicada": len(resumenes) > n_inicial,
+                "n_inicial": n_inicial,
+                "n_final": len(resumenes),
+                "criterio": (
+                    "Si la semiamplitud relativa IC95 del 5 % se supera en medias principales "
+                    "sin deriva en el segundo ciclo, ampliar hasta 24 réplicas; con deriva, "
+                    "mantener 12 réplicas como estrés de horizonte finito."
+                ),
+                "limite_ampliacion": MAX_REPLICAS_AMPLIACION,
+            }
+
+        tiempo_esc_s = time.perf_counter() - t_esc0
+        picos_mb = [
+            r["coste_computo"]["memoria_pico_mb"]
+            for r in resumenes
+            if r["coste_computo"]["memoria_pico_mb"] is not None
+        ]
+        wall_reps = [r["coste_computo"]["tiempo_wall_s"] for r in resumenes]
+        agg["ampliacion_muestra"] = ampliacion
+        agg["coste_computo"] = {
+            "tiempo_total_escenario_s": round(tiempo_esc_s, 3),
+            "tiempo_replica_media_s": round(statistics.fmean(wall_reps), 3),
+            "memoria_pico_replica0_mb": (
+                round(picos_mb[0], 2) if picos_mb else None
+            ),
+            "limite_eventos_por_replica": MAX_EVENTOS,
+            "eventos_procesados_max": agg["telemetria"]["eventos_procesados_max"],
+            "eventos_procesados_media": round(
+                agg["telemetria"]["eventos_procesados_media"], 1
+            ),
+        }
+        escenarios_out[esc_id] = agg
+
+    return {
+        "estado": "contraste_estocastico_disponibilidad_campana_larga_18000",
+        "alcance": (
+            "Campaña Monte Carlo continua de 18.000 entradas por familia (54.000 totales, "
+            "334,54 h de llegadas sobre reloj continuo de apertura) para U-45-COM (116 puestos "
+            "base) sin contención de personal directo, con tres mantenedores y LeyFallo en "
+            "reloj operativo (preempt-resume). Quedan fuera turnos/relevos, manutención física, "
+            "simulación anual y montaje de motor."
+        ),
+        "parque_nombre": "U45_COM",
+        "total_puestos": sum(u45.values()),
+        "parque": u45,
+        "parametros_comunes": {
+            "piezas_por_familia": piezas_por_familia,
+            "piezas_totales": piezas_por_familia * len(det.FAMILIAS),
+            "takt_nominal_entradas_s": round(TAKT_NOMINAL_ENTRADAS_S, 6),
+            "ventana_llegadas_h": round(
+                piezas_por_familia * TAKT_NOMINAL_ENTRADAS_S / 3600.0, 4
+            ),
+            "jornadas_24h": round(
+                piezas_por_familia * TAKT_NOMINAL_ENTRADAS_S / 86400.0, 4
+            ),
+            "bloque_intervalos": BLOQUE_INTERVALOS,
+            "corte_llenado_continuidad": CORTE_CONTINUIDAD,
+            "corte_inicio_ciclo2": CICLO_PREPARACION,
+            "cortes_intervalos": cortes_idx,
+            "semilla": semilla,
+            "piloto_n": PILOTO_LARGO,
+            "replicas_base": replicas,
+            "mantenedores": MANTENEDORES,
+            "cv_proceso_base": CV_PROCESO_BASE,
+            "max_fallos_por_unidad": MAX_FALLOS_CAMPANA_LARGA,
+            "reloj_fallo": RELOJ_OPERATIVO,
+            "politica_interrupcion": "preempt-resume",
+            "calidad_eta_diseno": round(CALIDAD_ETA, 6),
+            "recursos_manuales_sin_averia_cnc": sorted(RECURSOS_MANUALES),
+            "limite_eventos_por_replica": MAX_EVENTOS,
+        },
+        "verificacion_r0_vs_determinista": {
+            "makespan_r0_s": escenarios_out["R0_nominal"]["vaciado"][
+                "duracion_total_campana_s"
+            ]["media"],
+            "makespan_det_s": det_r0.makespan_s,
+            "diferencia_abs_s": abs(
+                escenarios_out["R0_nominal"]["vaciado"]["duracion_total_campana_s"][
+                    "media"
+                ]
+                - det_r0.makespan_s
+            ),
+            "terminadas_conciliadas": True,
+        },
+        "escenarios_definicion": list(ESCENARIOS_DISPONIBILIDAD),
+        "escenarios": escenarios_out,
+        "antecedente_campana_corta": DESTINO,
+        "huellas_sha256": {
+            ruta: hashlib.sha256((ROOT / ruta).read_bytes()).hexdigest()
+            for ruta in FUENTES_SHA256_LARGO
+        },
+    }
+
+
 def main() -> None:
-    """Ejecuta el contraste, guarda el JSON canónico en SQLite y muestra resumen."""
+    """Ejecuta el contraste corto o largo de disponibilidad y lo guarda en SQLite."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--modo",
+        choices=("corto", "largo"),
+        default="corto",
+        help="Campaña corta (540 entradas, por defecto) o campaña larga (18.000 entradas).",
+    )
+    parser.add_argument(
+        "--procesos",
+        type=int,
+        default=1,
+        help="Número de procesos paralelos para las réplicas del modo largo.",
+    )
+    args = parser.parse_args()
+    if args.modo == "largo":
+        resultado = ejecutar_contraste_largo(procesos=max(1, args.procesos))
+        datos.save(
+            ROOT / DESTINO_LARGO,
+            resultado,
+            ensure_ascii=False,
+            indent=2,
+            encoding="utf-8",
+            suffix="\n",
+        )
+        print(f"Guardado en {DESTINO_LARGO}")
+        for esc_id, bloque in resultado["escenarios"].items():
+            c2 = bloque["segundo_ciclo_9000_18000"]
+            v0 = bloque["ventana_completa_0_18000"]
+            vac = bloque["vaciado"]
+            prec = bloque["precision"]["final"]
+            cost = bloque["coste_computo"]
+            print(
+                f"  {esc_id:12s} | n={bloque['replicas']:2d} | vac_h={vac['tiempo_vaciado_s']['media']/3600:.2f} "
+                f"| esp_mant_c2={c2['espera_mantenimiento_h']['media']:.2f}h "
+                f"| est_CIG_c2={c2['por_familia']['CIG']['estancia_cohorte_media_s']['media']:.1f}s "
+                f"| P95_CIG_c2={c2['por_familia']['CIG']['estancia_cohorte_p95_s']['media']:.1f}s "
+                f"| {c2['diagnostico_estabilidad']['clasificacion_regimen']} "
+                f"| prec={prec.get('semiamplitud_relativa_max')} "
+                f"| ev_max={cost['eventos_procesados_max']:,}"
+            )
+        return
+
     resultado = ejecutar_contraste()
     datos.save(
         ROOT / DESTINO,
