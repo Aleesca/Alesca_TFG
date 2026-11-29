@@ -591,6 +591,8 @@ se aplica a los perfiles de cobertura continua en
 bash scripts/uv.sh run --locked python scripts/contrastar_personal_estocastico.py --modo largo --procesos 4
 ```
 
+El ensayo de más procesos y el cierre de los eventos de fallo que no caben en el tramo conocido quedan en [`plans/intenciones-rendimiento-montecarlo.md`](../plans/intenciones-rendimiento-montecarlo.md).
+
 ### Ensayos de servicios y límites del cierre
 
 El ensayo de mantenimiento reutiliza el fallo explícito S3: una reparación
