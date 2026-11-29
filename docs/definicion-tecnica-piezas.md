@@ -262,7 +262,7 @@ por `scripts/registrar_requisitos_ciguenal.py`.
 
 | Zona | Propuesta fundamentada | Datos necesarios antes de fijar valores |
 |---|---|---|
-| Forjado recibido | Identidad 42CrMo4, +QT, propiedades por sección, integridad y sobrematerial. | Norma aplicable a la modalidad de forja, plano de entrada y documentación del lote. |
+| Forjado recibido | Identidad 42CrMo4, +QT, propiedades por sección, integridad y sobrematerial. La [preforma nominal](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal) fija la modalidad de estudio. | Propiedades acreditadas por sección, plano de entrada y documentación del lote. |
 | Apoyos y muñequillas | Los criterios de tamaño, redondez, conicidad, excentricidad, fase y textura de estudio figuran arriba; definir las demás relaciones entre ejes y orientación de acabado. | Cojinetes, lubricación, cargas, régimen y análisis de fatiga para establecer requisitos de servicio. |
 | Inducción | La [ruta de estudio](rutas-fabricacion.md#cigüeñal) fija dureza superficial y profundidad residual nominales para las pistas de apoyos y muñequillas. | Delimitar la extensión efectiva y transiciones con los acuerdos; la especificación de estudio no acredita fatiga ni desgaste en servicio. |
 | Caras, extremos y radios | Posición axial, orientación, ajustes, transiciones y aristas. | Uniones conjugadas, empuje y tensiones locales. |
