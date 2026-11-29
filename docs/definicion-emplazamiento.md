@@ -67,113 +67,47 @@ comparacion-criterios.json (`data/emplazamiento/comparacion-criterios.json`).
 
 ## Escenarios de producción
 
-escenarios-produccion.json (`data/emplazamiento/escenarios-produccion.json`)
-identifica la única demanda vigente y recursos paralelos de estudio. Su
-resultado (`data/emplazamiento/resultados/escenarios-produccion.json`) recalcula
-cadencia, fracción efectiva necesaria y almacén con las mismas hipótesis para
-las dos candidaturas activas. Conserva las reservas conceptuales de producción y
-auxiliares. La dotación y la superficie productiva dependen de ciclos y equipos
-justificados. V300000 conserva los encajes conceptuales históricos. La etapa
-paramétrica previa sin compactar (`3N/2N` a `4,2 m`) definió las cajas de
-29.250 m² de huella y 30.690 m² construidos en la
-[distribución preliminar de tres familias](distribucion-planta.md#envolvente-provisional-de-la-nave-y-comprobación-de-suficiencia).
-Tras la compactación comercial (`5N/5N` a `3,60 m`) y la validación VDI 3423 / DES, el cribado vigente toma como
-[configuración interior de referencia `U-45` comercial](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)
-(`193,0 × 125,2 m`, `24.163,60 m²` PB / `25.603,60 m²` construidos; `116` puestos base + `OP-95` + reserva interior `OP-20-RES`), con una
-caja exterior de cribado de `44.151,20 m²` base / `46.652,80 m²` sensibilidad.
-`I-45` comercial (`204,6 × 116,2 m`, caja `49.408,32 m²` / `52.792,32 m²`) queda
-como antecedente comparado, conforme a los
-[requisitos de parcela impuestos por `U-45` comercial](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial).
-Sigue pendiente su implantación sobre una parcela. Las entradas con
-rechazo se presupuestan con la hipótesis de calidad adoptada.
-Las sensibilidades de recursos y almacenamiento mantienen la misma demanda.
+El programa de tres familias usa la demanda autorizada en
+[rendimiento de producción](rendimiento-produccion.md). Las sensibilidades
+cambian recursos y almacenamiento con la misma demanda. La cadencia y las
+reservas previas quedan en
+`data/emplazamiento/resultados/escenarios-produccion.json`.
+
+El cribado toma la [configuración interior U-45](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial).
+Para comprobar el terreno usa la
+[ficha de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial),
+que contiene cajas exteriores, sensibilidades y requisitos simultáneos.
 
 ## Almacenamiento
 
-La tapa dispone de un [anexo de ampliación del programa](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-por-la-tapa),
-vinculado desde `/programa_comun/ampliacion_tapa` de la envolvente canónica.
-Contiene el presupuesto productivo, las cargas marginales y la disposición
-de almacenes para tres familias. Los encajes históricos de dos familias
-no incorporan automáticamente esa ampliación y deben revisarse antes de
-adoptar una superficie total de planta o declarar apta una parcela.
+La reserva de preformas y retornables es de 1–2 jornadas. Durante el cierre
+de agosto se ensaya mantener las entregas y alojar la reserva dentro de la
+finca. Suspender las entregas se conserva como sensibilidad. Los tamaños y
+las huellas de esa fase están en
+`data/emplazamiento/almacenamiento-preliminar.json`.
 
-Todo el almacenamiento queda dentro del emplazamiento, incluida la reserva de
-las entregas durante la parada de agosto cuando se usa esa hipótesis. La
-comprobación de encaje toma como referencia las entregas continuadas durante
-la parada. Las entregas suspendidas quedan como sensibilidad. Es una hipótesis
-del caso, no un calendario de HORSE.
-
-Las disposiciones, las huellas y la envolvente de planta están en
-almacenamiento-preliminar.json (`data/emplazamiento/almacenamiento-preliminar.json`),
-envolvente-planta-preliminar.json (`data/emplazamiento/envolvente-planta-preliminar.json`)
-y en `data/emplazamiento/resultados/`.
-
-El encaje comercial emplea bastidores de 1,20 × 1,00 m y doce piezas, con
-cinco niveles en ambos almacenes y pasillos de 3,60 m. El
-[inventario de estanterías y manutención](inventario-equipos-comerciales.md#estanterías-y-manutención)
-recoge las condiciones pendientes de altura y capacidad residual. Para
-preformas y retornables se conserva la reserva de estudio de 1–2 jornadas.
-El antecedente paramétrico `3N/2N` a 4,2 m usaba la contrapesada EFG 320,
-con un Ast calculado de 3,749 m. El registro preliminar deja sin cifra el stock
-de ciclo, el material en curso, la cuarentena y la operación de recepción y
-expedición. El [encaje comercial](distribucion-planta.md#esquema-de-bloques-y-recorridos)
-desarrolla esas funciones para la configuración de referencia.
+La [ampliación por la tapa](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-por-la-tapa)
+identifica la transición desde dos familias. El
+[inventario de estanterías](inventario-equipos-comerciales.md#estanterías-y-manutención)
+recoge el paso a `5N/5N · 3,60 m` y las comprobaciones pendientes de altura
+y capacidad residual.
 
 ## Programa y encaje conceptual
 
-Como **antecedentes históricos de dos familias**, el almacén conceptual de
-referencia previa ocupaba 4.811,06 m² bajo las hipótesis de bastidores, tres
-niveles (`3N`) y pasillo de 4,2 m —también una hipótesis condicionada, no un
-límite fijo de la necesidad real de almacenamiento—, y se aprobó estudiar una
-alternativa de dos niveles de 125,7 × 110,4 m (13.877,28 m²) con un almacén de
-7.039,50 m²; esa envolvente no permite inferir capacidad de almacenamiento. La
-línea base vigente de tres familias pasa a `5N/5N · 3,60 m` (`5.160,20 m²`:
-`3.956,04 m²` en `ALM-PT 5N` y `1.204,16 m²` en `ALM-ENT 5N`), recogida en
-[estanterías y manutención](inventario-equipos-comerciales.md#estanterías-y-manutención).
-Se conservan como autorización de estudio stocks de 1–2 jornadas. Las otras funciones se separan en producción
-de cada familia, recepción/expedición/preformas/retornables, WIP/cuarentena y
-circulación troncal, metrología, herramientas/mantenimiento, fluidos/virutas y
-personal/oficinas. Sus ocho reservas suman 2.640–4.868,06 m²: son hipótesis de concepto,
-pendientes de relacionar con recursos y servicios, no mínimos acreditados.
-`data/fabricacion/fuentes/produccion/huecos-programa.json` aporta las cotas de la configuración
-citada. Esas cotas no modifican el programa ni acreditan la nave: siguen sin
-banda de mantenimiento publicada, sin potencia conectada de Komatsu,
-Junker, Haas, CEMB, EcoCflex y LPW, y sin agua de proceso en todas las
-referencias. El husillo, el depósito y el aire de la ST-30L y los 75 kW
-de la opción de alta presión de la EcoCflex no son carga conectada.
-Los datos necesarios para derivarlas están junto a cada bloque en
-envolvente-planta-preliminar.json (`data/emplazamiento/envolvente-planta-preliminar.json`).
-No se adoptan cantidades de máquinas por una cita genérica o por la superficie
-de una parcela.
+El encaje preliminar de dos familias está en
+`data/emplazamiento/envolvente-planta-preliminar.json`. En las candidaturas,
+la ampliación se mide conservando nave, exteriores y recorridos. Se informa
+en proporción a la parcela y a la nave inicial. La incertidumbre de las
+reservas iniciales queda fuera de la superficie de ampliación.
 
-La nave del estudio histórico suma 7.451,06–9.679,12 m². La diferencia de 2.228,06 m²
-representa incertidumbre del programa inicial y no se cuenta como crecimiento.
-Los esquemas comunes usan una plantilla rectangular de 110,3 × 98,2 m
-(10.831,46 m²), que integra las ocho reservas con pasillos. No es una huella
-industrial acreditada. Solo después se identifican piezas adicionales de
-crecimiento, manteniendo nave, exteriores y recorridos. Las áreas ilustradas
-son 4.556,29 m² en PLATEA LI-1.7 y 2.444 m² en PLAZA ALI-30. Las áreas no son máximos ni capacidad
-productiva acreditada. Se distingue conservar la implantación de reorganizarla;
-el suelo libre no es por sí solo ampliación aprovechable.
-
-El crecimiento ilustrado se informa como porcentaje de la parcela y de la
-nave inicial, según el [criterio de comparación](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
-
-El autor encarga un contraste preliminar de tráiler convencional, EMS y
-dúo-tráiler para orientar el encaje.
-Los 3.200–4.800 m² exteriores son reservas conceptuales, sin maniobras completas
-verificadas ni un máximo exigido a los dibujos. Muelles, circulación,
-espera/desacople, aparcamiento y auxiliares
-se delimitan y se mide su unión. Una franja de retranqueo aprovechada para un
-uso permitido no se suma de nuevo. Las normas de vehículos no validan por sí
-solas el tamaño del patio. No se exige proyecto constructivo para comparar.
-
-Las sumas de reservas no fijan superficie óptima, máximo de parcela ni
-horquilla de búsqueda. Se contrasta el mismo programa con forma, envolvente,
-ocupación, edificabilidad y exteriores simultáneos. Ambas candidaturas activas son
-parcelas individuales; no se desarrolla ninguna agrupación ni se extiende la investigación de agrupaciones a ellas.
-Las condiciones pendientes no son cumplimiento ni incompatibilidad. La regla
-de admisión previa está en la [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
+El autor pidió contrastar tráiler convencional, EMS y dúo-tráiler. El
+[diagnóstico preliminar](#accesos-preliminares) recoge los límites del ensayo.
+Para una finca nueva, medir la unión de muelles, circulación, espera,
+aparcamiento y auxiliares, incluidos los usos permitidos en retranqueos.
+Comprueba simultáneamente forma, ocupación, edificabilidad y exteriores
+según la [ficha de parcela](../specs/especificacion-parcela.md).
+Las candidaturas activas se estudian como parcelas individuales. La
+[SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md) fija la admisión.
 
 ## Preselección y candidaturas conceptuales activas
 
