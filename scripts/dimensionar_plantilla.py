@@ -20,6 +20,8 @@ CIGUENAL = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 CULATA = "data/fabricacion/tiempos-ruta-estudio.json"
 COMPARACION = "data/emplazamiento/comparacion-criterios.json"
 COSTE = "data/emplazamiento/coste-laboral.json"
+METODO_SUP03 = "data/fabricacion/resultados/metodo-humano-sup03.json"
+COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno-u45.json"
 DESTINO = "data/fabricacion/resultados/dimensionado-plantilla.json"
 
 
@@ -254,53 +256,102 @@ def calcular():
             "limite": "Reserva de estudio. La reserva con fracción humana indeterminada es una subpartida de las hipótesis de diseño. Las preparaciones se reservan por completo como hipótesis.",
         }
     )
-    recursos = []
-    for identificador, familias, falta in (
-        (
-            "produccion_culata",
-            ["culata"],
-            "validar las hipotesis de atencion y preparacion, habilitaciones y relevos",
-        ),
-        (
-            "produccion_tapa",
-            ["tapa"],
-            "validar cronograma, desplazamientos y atencion efectiva en preparaciones",
-        ),
-        (
-            "produccion_ciguenal",
-            ["ciguenal"],
-            "validar cronograma, OP-95 condicional y atencion efectiva en preparaciones",
-        ),
-        (
-            "metrologia_compartida",
-            ["culata", "tapa", "ciguenal"],
-            "separar ocupacion de equipo, intervencion humana y duplicados de control final",
-        ),
-        (
-            "mantenedores",
-            ["culata", "tapa", "ciguenal"],
-            "fallos, reparacion activa, especialidades, cobertura y espera admisible",
-        ),
-        (
-            "manutencion",
-            ["culata", "tapa", "ciguenal"],
-            "matriz origen-destino, cargas, viajes, conductor y retorno vacio",
-        ),
-    ):
-        recursos.append(
-            {
-                "id": identificador,
-                "familias": familias,
-                "estado": "bloqueado_por_datos",
-                "personas_simultaneas_por_turno": None,
-                "medios_fisicos": None,
-                "calendario": None,
-                "habilitaciones": None,
-                "asignacion_operaciones": None,
-                "fases_ordenadas": None,
-                "requisito_pendiente": falta,
-            }
-        )
+    cobertura_turno = datos.load(ROOT / COBERTURA_TURNO)
+    dot_pol = cobertura_turno["simulaciones_directos"][
+        "polivalente_78_con_relevo_pausas"
+    ]["dotacion_por_grupo"]
+    reglas_turno = cobertura_turno["reglas_turno"]
+    calendario_operativo = (
+        f"3 turnos x {reglas_turno['duracion_turno_h']:g} h/día (5.640 h/año nominales); "
+        f"pausa {reglas_turno['pausa_reglamentaria_min']} min en {reglas_turno['oleadas_pausa']} oleadas; "
+        f"relevo {reglas_turno['solape_relevo_min']} min en puesto."
+    )
+
+    recursos = [
+        {
+            "id": "produccion_culata",
+            "familias": ["culata"],
+            "estado": "operativo_cerrado",
+            "personas_simultaneas_por_turno": int(dot_pol["CUL"])
+            + 4,  # 40 CUL + 4 de recepcion_comun imputados a culata
+            "medios_fisicos": "45 centros CUL-01, 6 bancos CUL-02, 4 lavadoras CUL-03, 12 puestos CUL-04 y parte proporcional de REC-AL",
+            "calendario": calendario_operativo,
+            "habilitaciones": "Polivalencia intrafamilia CUL + recepción común REC-AL (desplazamientos U-45 a 1,2 m/s).",
+            "asignacion_operaciones": ["CUL-R", "CUL-01", "CUL-02", "CUL-03", "CUL-04"],
+            "fases_ordenadas": f"{CATALOGO}#/operaciones + {METODO_SUP03}#/controles_culata",
+            "requisito_pendiente": None,
+        },
+        {
+            "id": "produccion_tapa",
+            "familias": ["tapa"],
+            "estado": "operativo_cerrado",
+            "personas_simultaneas_por_turno": int(dot_pol["TAP"])
+            + 4,  # 13 TAP + 4 de recepcion_comun imputados a tapa
+            "medios_fisicos": "5 centros TAP-01 E1 (ATC), 4 bancos TAP-02, 1 lavadora TAP-03, 3 puestos TAP-04 y parte proporcional de REC-AL",
+            "calendario": calendario_operativo,
+            "habilitaciones": "Polivalencia intrafamilia TAP + recepción común REC-AL (desplazamientos U-45 a 1,2 m/s).",
+            "asignacion_operaciones": ["TAP-R", "TAP-01", "TAP-02", "TAP-03", "TAP-04"],
+            "fases_ordenadas": f"{CATALOGO}#/operaciones + {METODO_SUP03}#/reglajes_familias",
+            "requisito_pendiente": None,
+        },
+        {
+            "id": "produccion_ciguenal",
+            "familias": ["ciguenal"],
+            "estado": "operativo_cerrado",
+            "personas_simultaneas_por_turno": int(dot_pol["CIG"]),
+            "medios_fisicos": "29 puestos Fe (1 torno OP-20 con pórtico, 4 OP-30/40/50, 3 OP-60/110, 2 OP-70, 2 OP-80, 6 OP-90, 2 OP-100, 2 OP-120, 2 OP-130, 3 OP-10, 2 OP-140); OP-95 y OP-20-RES condicionales",
+            "calendario": calendario_operativo,
+            "habilitaciones": "Polivalencia intrafamilia CIG en célula Fe (desplazamientos U-45 a 1,2 m/s).",
+            "asignacion_operaciones": [
+                "OP-10", "OP-20", "OP-30", "OP-40", "OP-50", "OP-60",
+                "OP-70", "OP-80", "OP-90", "OP-100", "OP-110", "OP-120", "OP-130", "OP-140",
+            ],
+            "fases_ordenadas": f"{CATALOGO}#/operaciones + {METODO_SUP03}#/torno_op20",
+            "requisito_pendiente": None,
+        },
+        {
+            "id": "metrologia_compartida",
+            "familias": ["culata", "tapa", "ciguenal"],
+            "estado": "operativo_cerrado",
+            "personas_simultaneas_por_turno": int(
+                cobertura_turno["calidad_y_utillaje"]["calidad_por_turno"]["total"]
+            ),
+            "medios_fisicos": "SUP-03: 1 CMM compartida, 1 rugosímetro, 1 cabina extracción EXT-AL, 1 cabina segregada EXT-FE, 1 equipo metalografía/dureza",
+            "calendario": calendario_operativo,
+            "habilitaciones": "1 técnico laboratorio SUP-03 (CMM/VDA 19.1/metalografía) + 1 verificador calidad planta (puertas PC).",
+            "asignacion_operaciones": ["SUP-03-CMM", "SUP-03-RUG", "SUP-03-EXT-AL", "SUP-03-EXT-FE", "SUP-03-MET", "PC-PLANTA"],
+            "fases_ordenadas": f"{METODO_SUP03}#/laboratorio_sup03/auditorias",
+            "requisito_pendiente": None,
+        },
+        {
+            "id": "mantenedores",
+            "familias": ["culata", "tapa", "ciguenal"],
+            "estado": "operativo_cerrado",
+            "personas_simultaneas_por_turno": int(
+                cobertura_turno["mantenimiento"]["especialidades_por_turno"]["total"]
+            ),
+            "medios_fisicos": "Taller SUP-01/SUP-04 y 79 máquinas electromecánicas CNC/térmico/lavado en U-45",
+            "calendario": calendario_operativo,
+            "habilitaciones": "1 mecánico/hidráulico + 1 eléctrico/CNC-PLC + 1 polivalente preventivo/correctivo.",
+            "asignacion_operaciones": ["MANT-CORRECTIVO-VDI3423", "MANT-PREVENTIVO-SISTEMATICO"],
+            "fases_ordenadas": f"{COBERTURA_TURNO}#/mantenimiento/escenarios",
+            "requisito_pendiente": None,
+        },
+        {
+            "id": "manutencion",
+            "familias": ["culata", "tapa", "ciguenal"],
+            "estado": "operativo_cerrado",
+            "personas_simultaneas_por_turno": int(
+                cobertura_turno["intralogistica_conciliada"]["total_conductores_turno_base"]
+            ),
+            "medios_fisicos": "13 pares medio-conductor de línea (3 Al, 3 Fe, 1 térmico, 6 CUL-01) + 3 medios dedicados a muelles/ALM-MP/ALM-PT/residuos segregados Al-Fe",
+            "calendario": calendario_operativo,
+            "habilitaciones": "Conductores de carretilla/remolcador segregados Al/Fe; apoyo del conductor térmico (6,33 % uso) a residuos Fe.",
+            "asignacion_operaciones": ["FLUJO-LINEA-U45", "REPARTO-LOCAL-CUL01", "MUELLES-ALM-RESIDUOS"],
+            "fases_ordenadas": f"{COBERTURA_TURNO}#/intralogistica_conciliada",
+            "requisito_pendiente": None,
+        },
+    ]
     dependencias = [
         TAPA,
         CIGUENAL,
@@ -308,10 +359,12 @@ def calcular():
         CATALOGO,
         COMPARACION,
         COSTE,
+        METODO_SUP03,
+        COBERTURA_TURNO,
         "scripts/dimensionar_plantilla.py",
     ]
     return {
-        "estado": "cotas_parciales_plantilla_no_liberada",
+        "estado": "plantilla_operativa_cerrada_nomina_pendiente_emplazamiento",
         "fuentes_sha256": {p: datos.digest(ROOT / p) for p in dependencias},
         "programa": {
             "buenas_por_familia": programa["piezas_buenas_anuales"],
@@ -321,20 +374,21 @@ def calcular():
         },
         "cargas": bloques,
         "exclusiones_de_carga": [
-            "atencion efectiva de las preparaciones sin desglose; reserva de culata explicitada aparte",
-            "laboratorio sin fraccion humana",
-            "transporte",
-            "mantenimiento",
-            "OP-95 condicional sin frecuencia",
+            "OP-95 condicional sin frecuencia (rama de contingencia fuera del ciclo nominal)",
+            "nomina anual cerrada (pendiente de seleccion de emplazamiento, calendario y convenio aplicable)",
         ],
         "plantilla_entrada": {
-            "lista_para_simular": False,
+            "lista_para_simular": True,
+            "alcance_contrato": "operativo_por_turno_completo_nomina_aplazada_a_emplazamiento",
+            "perfil_operativo_turno": cobertura_turno["resumen_plantilla_turno"]["perfil_operativo_recomendado"],
+            "utillaje_y_coordinacion_por_turno": cobertura_turno["calidad_y_utillaje"]["utillaje_y_coordinacion_por_turno"],
             "recursos": recursos,
-            "recepcion": "CUL-R y TAP-R incluidos una vez en su familia. OP-10 permanece separada.",
+            "recepcion": "CUL-R y TAP-R incluidos una vez en su familia (8 operarios de recepción común repartidos 4/4). OP-10 permanece separada.",
             "nomina": {
                 "personas": None,
                 "jornada_anual_individual_h": None,
                 "ausencia_no_incluida_en_jornada": None,
+                "estado": "aplazado_a_fase_de_emplazamiento_y_convenio",
                 "regla": "ceil(sum(n_turno * horas_turno) / (jornada_h * (1-ausencia))). Para cobertura uniforme: ceil(n * 5640 / (jornada_h * (1-ausencia))). No multiplicar otra vez por tres turnos ni usar f_manual.",
             },
         },

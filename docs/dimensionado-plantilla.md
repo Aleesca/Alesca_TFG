@@ -238,21 +238,34 @@ manutención en el mismo reloj.
 
 ## Roles y plantilla formal de entrada
 
-La salida `/plantilla_entrada` fija `lista_para_simular = false`. Cada fila de
-`recursos` contiene identificador, familias, personas simultáneas por turno,
-calendario, habilitaciones, asignación de operaciones, fases ordenadas, medios
-físicos cuando proceda, estado y requisito pendiente. Los campos sin dato son
-`null`, y cada fila conserva el motivo; el motor no debe consumirlos como una
-configuración de personal limitada.
+La salida `/plantilla_entrada` de `dimensionado-plantilla.json` fija **`lista_para_simular = true`** en alcance operativo por turno (`36` campos operativos completos a partir de `cobertura-turno-u45.json` y `metodo-humano-sup03.json`). Los **`3` campos de nómina anual** (`personas`, `jornada_anual_individual_h` y `ausencia_no_incluida_en_jornada`) permanecen en `null`, aplazados a la fase de selección de emplazamiento y convenio aplicable.
 
-| Función de flujo | Frontera y regla | Dotación simultánea |
-| --- | --- | --- |
-| Producción de culata | Recepción, centros, banco, lavado y control con reserva de estudio | ND |
-| Producción de tapa | Incluye TAP-R una vez, centros, banco, lavado y control | ND; cotas calculadas arriba |
-| Producción de cigüeñal | Incluye OP-10, mecanizado, tratamientos, lavado y control | ND; cotas calculadas arriba |
-| Metrología y auditoría compartidas | Separar equipo y persona, muestreo y controles ya incluidos | ND |
-| Mantenimiento | Reparación activa por especialidad, desplazamiento y calendario de cobertura | ND |
-| Manutención | Conductores y medios físicos separados; no convertir flota en personas | ND |
+### Cobertura real por turno sobre `U-45` comercial
+
+El [simulador DES de turno real](../scripts/simular_cobertura_turno_u45.py) (`data/fabricacion/resultados/cobertura-turno-u45.json`) extiende la ventana de `540` entradas/familia sobre la geometría vigente de `U-45` comercial (`193,0 × 125,2 m`), incorporando desplazamientos peatonales reales (`1,2 m/s`, distancias Manhattan entre bloques), pausas reglamentarias escalonadas (`20 min` en `8` oleadas por turno de `8 h`) y solape de relevo de `10 min` en puesto (calibrado en `44.059,85 s` y `0,0 s` de espera sin pausas ni desplazamientos):
+
+| Perfil directo simulado en `U-45` | Directos/turno | Caudal `CUL` / `TAP` / `CIG` (pz/h, obj. `53,805`) | Espera media (s/pz) | Desplazamiento (h-persona) | Total con `23` indirectos |
+| --- | ---: | --- | ---: | ---: | ---: |
+| `polivalente_72_turno_real` (sin correturnos) | `72` | `49,67` / `55,30` / `58,40` (incumple `CUL`) | `209,5` | `50,86` | `95` |
+| **`polivalente_78_con_relevo_pausas` (adoptado)** | **`78`** | **`54,20` / `55,31` / `58,38` (cumple 3 familias)** | **`100,7`** | **`32,05`** | **`101` (`<= 108` `SUP-08`)** |
+| `dedicado_86_turno_real` | `86` | `53,33` / `53,19` / `56,73` | `70,0` | `14,64` | `109` |
+| `dedicado_91_con_relevo_pausas` (sensibilidad) | `91` | `53,56` / `53,18` / `56,65` | `46,1` | `12,40` | `114` (`+6` sobre `108`) |
+
+- **Producción directa adoptada (`78` personas/turno):** `8` en recepción común `REC-AL` (repartidos `4` a culata y `4` a tapa en el contrato por familia), `40` en `CUL`, `13` en `TAP` y `17` en `CIG`. Con polivalencia intrafamilia y `+6` correturnos de pausa/desplazamiento, las tres familias superan el caudal objetivo (`53,805 pz/h`).
+- **Intralogística conciliada (`16` conductores/turno en base; `15` en mínima):** los `13` pares de línea (`3` Al + `3` Fe + `1` térmico + `6` `CUL-01`) cubren el flujo productivo interno. De los `4` indirectos preliminares de muelles/intralogística de `SUP-08`, se consolidan **`3` conductores dedicados** (`2` muelles/`ALM-MP`/`ALM-PT` + `1` retirada segregada de residuos Al/Fe y consumibles) y la cuarta plaza se absorbe con la capacidad libre del conductor térmico de línea (`6,33 %` de uso en `OP-80`), evitando la suma bruta `13 + 4 = 17`.
+- **Mantenimiento (`3` mantenedores/turno):** `1` mecánico/hidráulico + `1` eléctrico/CNC-PLC + `1` polivalente preventivo/correctivo sobre las `79` máquinas electromecánicas (recorrido medio `118,94 m` desde `SUP-01`, `198,2 s` ida y vuelta). En simulación DES anual (`5.640 h`), la utilización total (correctivo + preventivo) es **`38,0 %`** en `A996_base` (`0,09 min` espera) y **`76,34 %`** en `A980_ZF` (`6,11 min` espera).
+- **Calidad (`2` personas/turno) y utillaje/coordinación (`2` personas/turno):** `1` técnico de laboratorio `SUP-03` (`58,4 %` de uso en 3 turnos) + `1` verificador de calidad en planta; `1` técnico de utillaje/preajuste `SUP-04` + `1` coordinador de turno.
+
+| Función de flujo | Frontera y regla | Dotación simultánea por turno |
+| --- | --- | ---: |
+| Producción de culata (`produccion_culata`) | `40` polivalentes `CUL` + `4` de `REC-AL` | **`44`** |
+| Producción de tapa (`produccion_tapa`) | `13` polivalentes `TAP` + `4` de `REC-AL` | **`17`** |
+| Producción de cigüeñal (`produccion_ciguenal`) | `17` polivalentes `CIG` (`OP-10`..`OP-140`) | **`17`** |
+| Metrología y calidad (`metrologia_compartida`) | `1` laboratorio `SUP-03` + `1` verificador planta | **`2`** |
+| Mantenimiento (`mantenedores`) | `1` mecánico + `1` eléctrico/CNC + `1` polivalente | **`3`** |
+| Manutención (`manutencion`) | `13` línea `U-45` + `3` muelles/almacén/residuos (conciliado) | **`16`** |
+| Utillaje `SUP-04` y coordinación de turno | `1` preajuste herramientas + `1` jefe/coordinador de turno | **`2`** |
+| **Total taller por turno (perfil operativo)** | **`78` directos + `23` indirectos (`+7` de holgura en `SUP-08`)** | **`101`** |
 
 La recepción común culata–tapa es una agrupación de recurso del parque,
 no prueba de que una persona pueda compartir todas las tareas. TAP-R ya está

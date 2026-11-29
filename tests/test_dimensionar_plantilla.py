@@ -74,11 +74,24 @@ def test_datos_vigentes_cuadran_sin_liberar_plantilla():
         b["con_fraccion_manual"]["techo_inferior_por_carga"]
         for b in resultado["cargas"]
     ] == [11, 14, 8, 39]
-    assert not resultado["plantilla_entrada"]["lista_para_simular"]
-    assert all(
-        r["personas_simultaneas_por_turno"] is None
-        for r in resultado["plantilla_entrada"]["recursos"]
-    )
+    assert resultado["plantilla_entrada"]["lista_para_simular"] is True
+    for r in resultado["plantilla_entrada"]["recursos"]:
+        assert r["estado"] == "operativo_cerrado"
+        for campo in (
+            "personas_simultaneas_por_turno",
+            "medios_fisicos",
+            "calendario",
+            "habilitaciones",
+            "asignacion_operaciones",
+            "fases_ordenadas",
+        ):
+            assert r[campo] is not None
+        assert r["requisito_pendiente"] is None
+    nomina = resultado["plantilla_entrada"]["nomina"]
+    assert nomina["personas"] is None
+    assert nomina["jornada_anual_individual_h"] is None
+    assert nomina["ausencia_no_incluida_en_jornada"] is None
+    assert resultado["plantilla_entrada"]["perfil_operativo_turno"]["total_taller_por_turno"] == 101
     assert cig["alcance_fraccion"] == "sensibilidad_no_adoptada_para_ciguenal"
     jornadas = resultado["equivalencias_cobertura_condicionadas"]
     assert len(jornadas) == 1
