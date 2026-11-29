@@ -444,7 +444,7 @@ concilia exactamente las catorce operaciones (`#/operaciones/0..13`), pero no se
 tareas dentro de cada estación ni permite convertir ese total directamente en número de operarios:
 
 - **Conciliación exacta por operación:** `OP-10` `110,0` (de `120,0 s`) + `OP-20` `18,0` (de `54,0 s`) + `OP-30` `15,0` (de `60,0 s`) + `OP-40` `0,0` (de `100,0 s`, mismo amarre) + `OP-50` `12,0` (de `54,0 s`; `27,0 s` totales en `turn_mill_OP30_40_50`) + `OP-60` `15,0` (de `100,77 s`) + `OP-70` `15,0` (de `76,0 s`) + `OP-80` `15,0 s/pz` eq. (de `140,0 s/pz` eq.) + `OP-90` `18,0` (de `190,0 s`) + `OP-100` `15,0` (de `68,0 s`) + `OP-110` `15,0` (de `71,12 s`; los `30 s` de paso de brida van en `OP-140`) + `OP-120` `75,0` (de `150,0 s`) + `OP-130` `15,0` (de `64,0 s`) + `OP-140` `96,0` (de `96,0 s`) = **`434,0 s/entrada`**.
-- **Lo que el registro no contiene:** no hay intervalos de atención simultánea. `OP-10` (`110,0 s`), `OP-120` (`75,0 s`) y `OP-140` (`96,0 s`) superan el takt efectivo de `56,872 s/entrada` (`ruta-tiempos-ciguenal.json#/programa/takt_efectivo_con_eta_A_s`). Eso impide cubrir la atención registrada de esa estación, para cada entrada, con una sola persona dentro del takt. No fija cuántas personas coinciden ni en qué intervalo. En `OP-80` se presupone atención durante los `540 s` de carga y descarga por cesta de `36` (`15 s/pieza`). El supuesto anterior de `10 s/pieza` queda como sensibilidad (`429 s/entrada` en total). El control de alabeo carece de cronometraje separado. Tampoco reparte `operario_s` de `OP-10`, `OP-120` y `OP-140` entre manipulación, control y ensayo por lote. Por ello `434,0 s/entrada` no se convierte en plantilla.
+- **Límites para dimensionar personal:** `OP-10` (`110,0 s`), `OP-120` (`75,0 s`) y `OP-140` (`96,0 s`) superan los `56,872 s/entrada` disponibles para atención manual al aplicar `f = 0,85` al takt nominal de `66,908104 s/entrada`. Cada estación requiere más carga que la que puede cubrir una persona en ese intervalo. El registro carece de intervalos simultáneos y del reparto entre manipulación, control y ensayo por lote en esas tres operaciones. En `OP-80` se presupuesta atención durante los `540 s` de carga y descarga por cesta de `36` (`15 s/pieza`), con sensibilidad de `10 s/pieza` (`429 s/entrada` en total). El control de alabeo sigue sin cronometraje separado. La [cobertura por turno](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial) se estudia con las fases de atención.
 
 #### Preparaciones y cambios de referencia (escenario condicionado)
 
@@ -474,29 +474,21 @@ el número de reglajes reales de estas rutas ni una campaña de 20 piezas.
 El catálogo registra estas seis auditorías en `laboratorio_compartido`, fuera
 de las fases de estación. Los ciclos de `CUL-04`, `TAP-04` y `OP-140` conservan
 `630`, `135` y `96 s/pieza` en la estación. Los `600 s` de culata y los `48 s`
-de cigüeñal no se descuentan hacia `SUP-03`. La carga de equipo ya cuantificada
-allí es la de tapa, `1.517,3 h/año`. La CMM de brida sigue prevista en la primera
-pieza y cada `20` piezas, sin identificar ese lote con los de `1.000` o `200` y
-sin duración de equipo en el registro. La extracción de `OP-120` no tiene tamaño
-de lote en el registro. Esas auditorías de cigüeñal no añaden horas ni equipos
-al DES. La demanda periódica de culata sigue siendo la sensibilidad ya usada
-para pedir capacidad en el [presupuesto de SUP-03](distribucion-planta.md#carga-de-laboratorio-para-el-estudio).
+de cigüeñal permanecen en sus estaciones. El catálogo prevé CMM de brida en
+la primera pieza y cada `20`, con una periodicidad independiente de los lotes
+de preparación de `1.000` o `200`. Los tiempos y frecuencias de estudio de las
+auditorías de las tres familias se reúnen en el
+[dimensionado de `SUP-03`](distribucion-planta.md#carga-de-laboratorio-para-el-estudio),
+que incluye extracción segregada Al/Fe, metalografía y dureza. La capacidad
+calculada queda sujeta a comprobar el blanco y a integrar la cola del
+laboratorio en el DES.
 
 La conformidad se consulta en la puerta de liberación correspondiente. Una
 pieza o lote puede seguir retenido tras el ensayo mientras se espera el
 resultado. Esa espera se imputará aparte de la ocupación del equipo y la
 atención humana. Para tapa, la reserva íntegra de una persona durante cada
-ensayo solo sirve como sensibilidad. La carga cuantificada de equipo sigue
-limitada a tapa. La carga conjunta no tiene valor. La extracción de `SUP-03`
-se adopta dedicada por corriente, aluminio frente a acero, sin número de
-equipos y sin uso compartido. La compatibilidad física seguiría exigiendo
-segregación o limpieza y control del blanco; esa verificación queda fuera
-de este cierre.
-
-La microdureza de `OP-70`/`OP-80` pertenece al ensayo metalográfico y no tiene
-horas en el balance de recursos. Esos ensayos y los de
-recepción permanecen fuera de las `1.517,3 h/año`: los `110 s` de `OP-10` y
-los `60 s` de control de `CUL-R` siguen en la estación.
+ensayo sirve como sensibilidad. Los `110 s` de `OP-10` y los `60 s` de
+control de `CUL-R` corresponden a la recepción en estación.
 
 ### Tiempos reproducibles, recursos compartidos y sensibilidad
 

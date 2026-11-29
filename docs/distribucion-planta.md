@@ -54,11 +54,10 @@ La fase previa de dos familias comparó cajas de una planta de **120 × 100 m** 
 programa vigente de tres familias (**300.000 piezas buenas/año por familia**,
 `303.461` entradas con `η = 0,9906` y reserva binomial de `613` en
 [rendimiento de producción](rendimiento-produccion.md)), **`12.000 m²` resultan
-insuficientes**: los `42` bloques históricos de `encaje-espacial-iu.json` suman
-ya **`19.490,18 m²` netos en PB** (**`20.930,18 m²` construidos** con `P2+P3`
-de `SUP-08`, desglosados en el
-[programa espacial de comparación](#programa-espacial-de-comparación-con-48-centros-y-e0))
-antes de pasillos. Para contrastar `I` frente a `U` en igualdad de programa y
+insuficientes**: el
+[programa previo a la compactación comercial](#programa-espacial-previo-a-la-compactación-comercial)
+suma **`19.009,18 m²` netos en PB** antes de pasillos. Para contrastar
+`I` frente a `U` en igualdad de programa y
 huella tras alojar `SUP-08` y adosar los almacenes a muelles, se adoptaron
 envolventes previas de **29.250,00 m² PB** (**`30.690,00 m²` construidos**):
 **234,0 × 125,0 m** (`I`, `1,872:1`) y **195,0 × 150,0 m** (`U`, `1,300:1`), en
@@ -165,18 +164,11 @@ cálculo de `encaje-espacial-iu.json`** y del plano a escala.
 
 ### Programa e implantación de tres plantas en `SUP-08` (`2.400,00 m²` construidos)
 
-Para dimensionar `SUP-08` como envolvente edilicia conservadora antes del cierre
-de nómina en [dimensionado de plantilla](dimensionado-plantilla.md) (que cierra
-`86` dedicados y `72` polivalentes en directo, más `116` puestos instalados bajo
-`H-RES-01`), se mantiene el **diseño en tres capas** originalmente adoptado:
-(1) envolvente de **`96` operarios directos/turno** de la hipótesis previa (`>= +10`
-plazas de holgura por turno frente a `86` dedicados y `+24` frente a `72`
-polivalentes); (2) **`12` indirectos/turno** (`4` mantenimiento, `3`
-calidad/`SUP-03`, `4` intralogística/muelles, `1` utillaje/`SUP-04`), total
-**`108` personas/turno** (`324` equiv. en 3 turnos antes de absentismo y
-solapes); y (3) **`42` puestos diurnos** en oficinas/recepción (`P2+P3` y PB)
-más **`15–20` visitas/externos** (punta de relevo hasta `~180–210` operarios +
-`42` oficina + `15–20` externos, conservando `52–61` como cota parcial previa).
+La envolvente de diseño de `SUP-08` reserva **108 personas de taller por turno**
+(96 directos y 12 indirectos en la hipótesis inicial), **42 puestos diurnos**
+de oficinas y recepción, y **15–20 plazas para visitas y externos**. La
+[validación de aforos y relevo](#validación-de-aforos-aparatos-y-relevo-de-sup-08)
+comprueba esa envolvente frente al perfil operativo adoptado.
 
 `SUP-08` ocupa la esquina Sur-Este (`y = 0`) con **`960,00 m²` PB + `720,00 m²`
 `P2` + `720,00 m²` `P3` = `2.400,00 m²` construidos**, constituyendo **sector de
@@ -345,24 +337,22 @@ máquina seleccionada.
 
 La vista `scripts/vista_balance_fabricacion.py` (`scripts/uv.ps1 run --locked
 python scripts/vista_balance_fabricacion.py` o `scripts/uv.sh` en Unix) reúne
-los dos resultados vigentes y calcula utilización y margen sin crear un segundo
-registro. Para `300.000` buenas/año por familia (`303.461` entradas con `η =
-0,9906` extrapolado de Toyota y reserva binomial de `613` en
-[rendimiento de producción](rendimiento-produccion.md)) y apertura menor
-`5.640 h/año` (`5.640–5.664 h/año` en `cadencia-objetivo.json`,
-año base de calendario 2025 (`calendario-2025.json`), `67,68 s/pieza buena`, disponibilidad
-`0,85`), la capacidad unitaria es `56,872 s/entrada` (`5.640 × 3.600 × 0,85 /
-303.461`); todas las entradas recorren todas las etapas sin descontar de nuevo
-`η` ni disponibilidad. Para regenerar `recuento-puestos.json` en SQLite y
-actualizar la tabla inferior (tras verificar rutas, `cadencia-objetivo.json` y
-`balance-tapa.json`):
+los resultados de culata, tapa y cigüeñal y calcula utilización y margen.
+El dimensionado comercial usa el reloj nominal de **66,908104 s/entrada**
+y el [parque validado con VDI 3423 y DES](#parque-de-partida-para-el-inventario-comercial).
+El [cálculo de entradas](rendimiento-produccion.md) recoge demanda, calidad y
+reserva estadística. Para regenerar `recuento-puestos.json` en SQLite y
+actualizar la tabla inferior, verificar antes las rutas,
+`cadencia-objetivo.json` y `balance-tapa.json`:
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/calcular_recuento_puestos.py
 ```
 
-En la **base reproducible de partida** (`recuento-puestos.json` y
-`balance-tapa.json`: `48` `CUL-01` compartidos / `8` `TAP-01 E0` / `1 OP-20`),
+En el **antecedente con `F_cap = 0,85`**, el reloj efectivo era de
+`56,872 s/entrada` (`5.640 × 3.600 × 0,85 / 303.461`). El cálculo recorría
+todas las etapas con cada entrada, con calidad y capacidad efectiva ya
+aplicadas. Con `48` `CUL-01` compartidos, `8` `TAP-01 E0` y `1 OP-20`,
 todos los márgenes estáticos son positivos (capacidad equivalente restante, no
 esperas admisibles ni capacidad transferible), siendo los limitantes `CUL-04`
 (`675 s/entrada` en `12` puestos, `98,91 %`, margen `7,463 s`), `CUL-01` (`48`
@@ -372,26 +362,21 @@ de lavado y control de culata](#capacidad-de-lavado-control-y-auditoría-de-cula
 imputa la descarga a `CUL-03` (`5` uds) y la lavadora de tapa (`1` ud, `93,4 %`)
 conserva `3,772 s/entrada`. La recepción común suma culata y tapa antes del
 techo (`345,6 s/juego`, `7` uds, margen `52,503 s`); `recepcion_ciguenal` queda
-aparte (`124,5 s/entrada`, `3` uds, margen `46,116 s`). Por el contrario, en la
-**línea base comercial vigente** ([parque de
-partida](#parque-de-partida-para-el-inventario-comercial), [inventario
-comercial](inventario-equipos-comerciales.md) y `encaje-comercial.json`) rigen
-**`50` centros dedicados `CUL-01` (`9+21+20`)**, **`6` `TAP-01 E1` con ATC**,
-**`2` tornos `OP-20` (`48,53 %`/ud.)** y **`4` `Komatsu GPM320`** (frente a
-`GPM240` descartado por volteo `240 < 248 mm`).
+aparte (`124,5 s/entrada`, `3` uds, margen `46,116 s`). La etapa comercial
+anterior al contraste VDI 3423 estudió `50` centros dedicados `CUL-01`
+(`9+21+20`), `6` centros `TAP-01 E1` y `2` tornos `OP-20`. El
+[inventario comercial](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares)
+recoge los comparadores de equipo.
 
 La atención manual no equivale al número de máquinas (`324 s/entrada` en `TAP-01
 E0` + operaciones finales; `434 s/entrada` `operario_s` en cigüeñal; `2.170` de
 ciclo + `300 s-persona` de preparación en culata, contrastados en ventana de
-`540` entradas en [dimensionado de plantilla](dimensionado-plantilla.md), donde
-las dotaciones sin justificar siguen sin cifra y `H-RES-01` no constituye nómina
-adoptada). `CUL-04` y `OP-140` no desglosan el tiempo por equipo común, y la
-auditoría de tapa añade `1.264,4 h/año` de CMM y `252,9 h/año` de extracción
-(`balance-tapa.json#/auditoria_compartida_hipotesis`,
-`capacidad_libre_acreditada = false`, sin doble cómputo en ciclos de control),
-manteniendo abierto el margen de laboratorio.
+`540` entradas en [dimensionado de plantilla](dimensionado-plantilla.md)).
+La auditoría de tapa añade `1.264,4 h/año` de CMM y `252,9 h/año` de extracción
+fuera del ciclo de control. El [dimensionado de laboratorio](#carga-de-laboratorio-para-el-estudio)
+reúne las cargas de estudio de las tres familias.
 
-Este balance es **condicionado, no validado**: calcula `techo(300.000 ×
+El límite nominal de la tabla calcula `techo(300.000 ×
 residencia equivalente / (5.640 × 3.600))` («unidades» = puestos equivalentes en
 bancos y control), incorpora la [ruta nominal de culata](rutas-fabricacion.md#culata)
 (`PF-CUL-J`, `Ø63`, sin desahogo previo) y conserva criterios heterogéneos de
@@ -555,7 +540,7 @@ de medir para este proceso).
 Se adopta la **dedicación por amarre como configuración preferente de diseño**
 para mantener continuidad de referencias, evitar cambios de útil entre amarres
 y especificar equipos por amarre (p. ej. planeado en `CUL-BRUTO` vs indexado
-en `CUL-A`). El [contraste de capacidad](#capacidad-de-cul-01-con-49-y-50-centros)
+en `CUL-A`). El [contraste de capacidad](#capacidad-de-cul-01-con-44-y-45-centros)
 fija el reparto de diseño; los escenarios de `48` quedan como referencia
 agregada y la atención se detalla en [dimensionado de plantilla](dimensionado-plantilla.md#atención-en-centros-compartidos-y-dedicados-de-cul-01).
 
@@ -619,7 +604,7 @@ conservándose `3` plazas como reserva ante perturbaciones.
 ### Capacidad de CUL-01 con 44 y 45 centros
 
 El [contraste determinista](../scripts/contrastar_flujo_culata.py) y la
-validación **VDI 3423 / DES** ([contraste de disponibilidad](criterio-modelado-evaluacion.md#revisión-metodológica-de-disponibilidad-vdi-3423-y-contraste-des))
+validación **VDI 3423 / DES** ([contraste de disponibilidad](criterio-modelado-evaluacion.md#contraste-monte-carlo-sobre-reloj-nominal-con-leyfallo-operativa))
 adoptan **`45` centros dedicados (`8 + 19 + 18`)** al takt nominal de entradas
 **`66,908104 s/entrada`** (`37,65 h/año` de holgura estática total en `CUL-01`,
 frente al antecedente histórico de `48/50` centros con `A = 0,85` y reloj
@@ -759,8 +744,9 @@ El redondeo actualizado a `4` lavadoras `CUL-03` reduce la sensibilidad de extra
 ## Entradas de dimensionamiento para el cigüeñal
 
 La [tabla de recursos del cigüeñal](rutas-fabricacion.md#tiempos-reproducibles-recursos-compartidos-y-sensibilidad)
-reúne ocupación, atención manual, unidades y sensibilidad por puesto. Para el
-layout se parte de su parque condicionado de 30 unidades. Los registros
+reúne ocupación, atención manual, unidades y sensibilidad por puesto. El
+[parque comercial](#parque-de-partida-para-el-inventario-comercial) incluye
+29 puestos base de cigüeñal y reserva espacio para `OP-95` y `OP-20-RES`. Los registros
 de soporte son `ruta-tiempos-ciguenal.json` y `mecanica-ciguenal.json`, en
 `data/fabricacion/resultados/`.
 
@@ -804,7 +790,7 @@ contigua), **`3` unidades `OP-60/110`**, **`4` rectificadoras `OP-90`** y
 común + `29` acero) + `OP-95` condicional + `OP-20-RES`**. Con `116` puestos
 base, el programa neto sin compactar queda en `19.009,18 m²` PB / `20.449,18 m²`
 construidos (`19.129,18 m²` PB / `20.569,18 m²` construidos con esperas locales
-dedicadas en `encaje-espacial-iu.json#/solucion_cul01_dedicado_45`). El
+dedicadas en `encaje-espacial-iu.json#/solucion_cul01_dedicado_45/programa_espacial_variante_45`). El
 [inventario comercial](inventario-equipos-comerciales.md) y `encaje-comercial.json`
 implantan esta **línea base única (`116` puestos base + `OP-95` + reservas
 interiores planificadas `OP-20-RES` y bandas `RES-*` hasta `422,53 m²` netos /
@@ -816,9 +802,9 @@ bajo `10,0–10,5 m` libres (`ALM-PT`: `3.956,04 m²`, `66,6 × 59,4 m`; `ALM-EN
 con enfriamiento forzado de `60 min` (`3.600 s`) y `3` cestas (`108` piezas)**
 en `40 m²` ([criterio](criterio-modelado-evaluacion.md#dotación-y-reservas-que-pasan-a-comprobación-de-encaje)).
 
-### Programa espacial vigente (45 centros, E1 y 116 puestos base)
+### Programa espacial previo a la compactación comercial
 
-Resumen del programa espacial vigente (`45` centros `CUL-01`, `TAP-01 E1`,
+Programa previo a la compactación (`45` centros `CUL-01`, `TAP-01 E1`,
 `1 OP-20`, `KOMATSU-GPM240` base en modelo preliminar y `3N/2N · 4,2 m`; `116`
 puestos base + `OP-95`, sin duplicar pasillos troncales/internos ni `SUP-02`),
 almacenado bloque a bloque en `data/distribucion-planta/resultados/encaje-espacial-iu.json#/programa_espacial`
@@ -850,8 +836,10 @@ fue sustituida por `Komatsu GPM320` en la línea comercial y `OP-95` (`42,25 m²
 
 ### Contraste en igualdad de programa y superficie (`I` vs `U`)
 
-En el antecedente `29.250,00 m²` PB (`30.690,00 m²` constr.), ambos esquemas
-encajan los `42` bloques (`19.490,18 m²` PB), con `39` bloques conectados a
+El contraste inicial de `29.250,00 m²` PB (`30.690,00 m²` construidos)
+usaba el parque previo al dimensionado VDI 3423. Sus superficies se conservan
+en la revisión `79ace70` de Git. Ambos esquemas encajaban los `42` bloques
+(`19.490,18 m²` PB), con `39` bloques conectados a
 pasillos vehiculares conexos (`>= 4,2 m`, sin fondos de saco en `BR-*`), `3`
 recintos peatonales en `SUP-08-PB`, `2` pasos directos almacén–playa (`2,00 m`,
 sin troncal interpuesto) y segregación Al/Fe (`5,0 m`, `TRUNK-SEP-FE`):
@@ -1069,41 +1057,14 @@ máquina no equivale a un operario. Los gastos compartidos se asignarán por
 uso, sin imponer un reparto a partes iguales. El coste unitario no bloquea
 las relaciones funcionales del esquema conceptual.
 
-## Balance agregado de comparación
-
-El parque vigente (`recuento-puestos.json` y `ruta-tiempos-ciguenal.json`,
-validado por VDI 3423 y DES al reloj nominal de `66,908104 s/entrada`) reúne
-**`116` puestos base** (`87` de aluminio con recepción común única —incluyendo
-`45` `CUL-01` dedicados, `4` `CUL-03` y `5` `TAP-01 E1`— más `29` de cigüeñal
-con `1` torno `OP-20-1` en servicio, `3` `OP-60/110`, `4` `OP-90`, `2` `OP-130`,
-dejando fuera `OP-95` condicional y la reserva interior `OP-20-RES`), operando
-bajo **`U-45` comercial** ([parque de partida para el inventario comercial](#parque-de-partida-para-el-inventario-comercial)).
-Se conservan los criterios y límites vigentes ya fijados en
-[recuento nominal de puestos](#recuento-nominal-de-puestos) y
-[apoyos compartidos y efectos de las rutas](#apoyos-compartidos-y-efectos-de-las-rutas)
-(segregación Al/Fe, filtración CBN dedicada en `OP-90`, lavados dedicados,
-central de fluidos sin seleccionar, extracción dedicada en `SUP-03` sin verificar
-blanco y lotes de preparación `20 / 200 / 1.000`).
-
 ## Decisiones y datos pendientes
-
-**Decisiones vigentes y antecedentes trazados:** se conservan el alcance y
-materiales de las tres familias sin montaje de motor (documentos dueños en
-[rutas](rutas-fabricacion.md#base-del-caso)), la segregación Al/Fe (`5,0 m`),
-el parque comercial validado (`116` puestos base + `OP-95` condicional + reserva
-interior `OP-20-RES`, `5N/5N · 3,60 m`) y la selección de **`U-45` comercial
-(`193,0 × 125,2 m`, `24.163,60 m²` PB / `25.603,60 m²` construidos)** como
-**configuración interior de referencia** (con `I-45` comercial como antecedente
-comparado, sin retirar sus registros), almacenes adosados sin troncal interpuesto
-y `SUP-08` en tres plantas (`encaje-comercial.json`; el modelo previo sin
-compactar permanece en `encaje-espacial-iu.json`).
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
 | Validación en planta real de la línea base `U-45` comercial | **Cerrado en simulación y geometría:** `U-45` comercial por flujo en U y frente oeste único (`13` pares totales en `base`, `12` en mínima sin bloqueo; limitantes `centro_culata`, `centro_tapa`, `OP-60/110`; `WIP-CIG-1` de `4` plazas / `48` pz y `WIP-CIG-2B` de `3` plazas / `108` pz / `60 min`). Quedan por verificar en fase constructiva las interferencias dinámicas en pasillo, maniobras físicas `WIP` y circuito de retorno de portapiezas | No reabre Al/Fe `5,0 m`, `5N/5N · 3,60 m`, los `45` centros `CUL-01` ni `SUP-08` en tres plantas. Las reservas interiores (`OP-20-RES` + `RES-*`) absorben eventuales variaciones sin tocar la envolvente |
 | Central de fluidos, `SUP-03`, `CUL-03` e `ISO 16232:2018` | Selección de central; dotación CMM, lotes de auditoría abiertos y consulta íntegra de `ISO 16232:2018` (vista previa `<= 10 %` blanco y `VDA 19.1` ya contrastados); oferta OEM de `CUL-03` (`566,9 mm`) y marcas comerciales | Superficie/entorno de `SUP-03` y adjudicación de marcas; se conservan la separación Al/Fe, lavados y recepciones |
 | Emplazamiento, altura de estanterías y PCI/RSCIEI | Selección definitiva de parcela para `U-45` comercial (caja orientativa `44.151,20 m²` base / `46.652,80 m²` sens.). Si el fondo de saco de `TRUNK-DIV-W` pasa a bolsa, recalcular esa caja antes de seguir citando `44.151,20 m²`. Comprobar contorno útil, techos sobre superficie computable y maniobras. `PLATEA` y `PLAZA` siguen sin exteriores completos. Holguras y losa `5N/5N` a `3,60 m` (`UNE-EN 15620/15512/15635`), capacidad residual retráctil a `7,2 m`, sectorización y acometidas `RD 164/2025` | Retícula de pilares y cubierta a `10,0–10,5 m`. El frente de `16 m` es sensibilidad de tres puertas. El antecedente `I-45` conserva su caja de `49.408,32 m²` / `52.792,32 m²` |
-| Detalle arquitectónico `SUP-08`, aparcamiento y nómina oficial | Validación de `SUP-08` sobre `U-45` comercial (`96` directos base conservan `+10` plazas frente a `dedicado_86`), retrete con lavabo en extremo opuesto, aparcamiento (`278–334` plazas cubriendo `H-RES-01` = `318`) y nómina por turno (`VDI 5200 Blatt 1`) en [dimensionado de plantilla](dimensionado-plantilla.md), `SI 3-4`, cabina `UNE-EN 81-70` y cocina (`P <= 20 kW`) | Distribución interior de oficinas, plazas de aparcamiento y nómina. Vestuarios, duchas y comedor siguen en `SUP-08`; el retrete nuevo no es un segundo vestuario ni un ratio nuevo |
+| Detalle arquitectónico de `SUP-08`, aparcamiento y nómina anual | La [validación de `SUP-08`](#validación-de-aforos-aparatos-y-relevo-de-sup-08) da 7 plazas de holgura frente al turno operativo. Quedan el detalle de oficinas y del retrete con lavabo en el extremo opuesto, `SI 3-4`, cabina `UNE-EN 81-70` y cocina (`P <= 20 kW`). Comprobar la [dotación urbanística de aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) y cerrar la [nómina anual](dimensionado-plantilla.md#equivalencia-en-nómina) al elegir parcela y convenio | Distribución interior, dotación definitiva de aparcamiento y nómina |
 
 Los pendientes propios de cada operación y de calidad se detallan en las
 rutas. Siguen pendientes la comprobación dinámica de capacidad industrial, la

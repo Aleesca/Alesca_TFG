@@ -109,8 +109,8 @@ variable y sus supuestos sean adecuados.
 
 ### Variabilidad de los tiempos de fabricación
 
-La campaña estocástica de referencia está en
-[campana.py](../scripts/simulacion_estocastica/campana.py). Son 540 entradas
+La campaña de sensibilidad al ciclo se reproduce con
+[campana.py](../scripts/simulacion_estocastica/campana.py). Usa 540 entradas
 por familia, planta vacía y vaciado, con el parque condicionado y el intervalo
 efectivo. Aísla la sensibilidad a la variación de ciclo y a un fallo explícito
 del parque agregado. Las políticas de esa campaña dejan el valor por defecto
@@ -173,6 +173,8 @@ Esta ventana no estima la probabilidad de alcanzar 300000 piezas buenas al año.
 El [contraste estocástico de perfiles de personal](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos)
 usa la misma ventana y semilla. Su diseño de réplicas y sus resultados se
 describen en el dimensionado de plantilla.
+
+<a id="revisión-metodológica-de-disponibilidad-vdi-3423-y-contraste-des"></a>
 
 ### Contraste Monte Carlo sobre reloj nominal con `LeyFallo` operativa
 
@@ -399,6 +401,10 @@ bash scripts/uv.sh run --locked python scripts/contrastar_continuidad_fabricacio
 
 ## Capacidad de manutención y esperas en I-50
 
+Este antecedente usa el parque `I-50`. El
+[contraste comercial simétrico](#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)
+aplica el mismo método de transferencia al parque posterior.
+
 El [contraste de manutención](../scripts/contrastar_manutencion_fabricacion.py)
 mantiene el parque, la atención directa, la serie, la ventana de medida y
 las tres paradas del contraste de continuidad. Para cada combinación de
@@ -442,11 +448,11 @@ comprobación de huella deja pendientes accesos, giros y huecos de maniobra.
 La cesta térmica carece de envolvente documentada. Para propagar la falta
 de espacio se limitan las esperas inmediatas en los extremos próximos a
 las paradas y al horno. El resultado tabula sus topes en piezas. Los
-demás extremos tienen espera abierta. Se conserva el retardo interior de
-`CUL-01` del contraste anterior. El [reparto local de culata](distribucion-planta.md#reparto-local-de-culata-y-contraste-sin-averías-49-y-50-centros-en-i-50-y-u-50)
-aporta el dimensionado de referencia para régimen sin averías, con cuatro
-pares de reparto local y dos entre esperas. Esta flota interior queda fuera
-de la dotación calculada aquí.
+demás extremos tienen espera abierta. El ensayo conserva el retardo interior
+de `CUL-01` del reparto histórico de `I-50`, con cuatro pares locales y
+dos entre esperas. Esta flota interior queda fuera de la dotación calculada
+aquí. El [reparto local de 44 y 45 centros](distribucion-planta.md#reparto-local-de-culata-y-contraste-sin-averías-44-y-45-centros-en-i-45-y-u-45)
+documenta el contraste posterior.
 
 A 63,300 entradas por hora y familia, la carga media de misión equivale
 a 2,167 pares ocupados continuamente en aluminio, 2,762 en acero y 0,122
@@ -654,9 +660,10 @@ ciclos de preparación (`contraste-disponibilidad-estocastica-largo.json` y
 entradas como antecedente identificado), dejando explícitas las cotas de
 precisión en `A980_ZF` y la deriva de horizonte finito de `A950_estres` con `3`
 mantenedores (cuya sensibilidad con más mantenedores queda reservada para otro
-contraste). Quedan fuera del alcance el calendario de turnos, relevos y cierres
-(`paradas`), los desplazamientos físicos en polivalencia, la cola del laboratorio
-compartido, la integración de la manutención física en la campaña estocástica,
-la simulación anual completa, el montaje y ensayo del motor, la validación
-industrial, las distribuciones calibradas en taller, los umbrales de decisión
-industrial y la función económica.
+contraste). El [ensayo de cobertura por turno](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)
+modela por separado las pausas, los relevos y los desplazamientos peatonales.
+Quedan pendientes de integración anual esas reglas, los cierres de calendario
+(`paradas`), la cola del laboratorio compartido y la manutención física. El
+montaje y ensayo del motor, la validación industrial y la calibración en taller
+quedan fuera del estudio. Siguen abiertos los umbrales de decisión industrial
+y la función económica.

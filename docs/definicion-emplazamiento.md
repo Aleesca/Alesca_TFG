@@ -108,17 +108,16 @@ almacenamiento-preliminar.json (`data/emplazamiento/almacenamiento-preliminar.js
 envolvente-planta-preliminar.json (`data/emplazamiento/envolvente-planta-preliminar.json`)
 y en `data/emplazamiento/resultados/`.
 
-La hipótesis que sostiene el almacén de referencia es geométrica: bastidor de
-1,20 × 1,00 m, doce piezas, tres niveles incluido el suelo para el producto
-terminado de cierre y protección, dos niveles para preformas y vacíos, y
-pasillo de estudio de 4,2 m frente a un Ast calculado de 3,749 m con la
-geometría publicada del EFG 320. El autor acepta como hipótesis de estudio esos
-niveles y pasillo, junto con una reserva de 1–2 jornadas de preformas y retornables.
-La capacidad residual a 600 mm y la altura libre de la nave no están
-acreditadas. Siguen sin cuantificar el stock de ciclo, el material en curso,
-la cuarentena y la operación de recepción y expedición. Esa ausencia es propia
-de esta fase y no impide cerrar el emplazamiento. No se adopta una tasa de
-rechazo para cerrar esos huecos.
+El encaje comercial emplea bastidores de 1,20 × 1,00 m y doce piezas, con
+cinco niveles en ambos almacenes y pasillos de 3,60 m. El
+[inventario de estanterías y manutención](inventario-equipos-comerciales.md#estanterías-y-manutención)
+recoge las condiciones pendientes de altura y capacidad residual. Para
+preformas y retornables se conserva la reserva de estudio de 1–2 jornadas.
+El antecedente paramétrico `3N/2N` a 4,2 m usaba la contrapesada EFG 320,
+con un Ast calculado de 3,749 m. El registro preliminar deja sin cifra el stock
+de ciclo, el material en curso, la cuarentena y la operación de recepción y
+expedición. El [encaje comercial](distribucion-planta.md#esquema-de-bloques-y-recorridos)
+desarrolla esas funciones para la configuración de referencia.
 
 ## Programa y encaje conceptual
 
@@ -157,15 +156,8 @@ son 4.556,29 m² en PLATEA LI-1.7 y 2.444 m² en PLAZA ALI-30. Las áreas no son
 productiva acreditada. Se distingue conservar la implantación de reorganizarla;
 el suelo libre no es por sí solo ampliación aprovechable.
 
-Los ejemplos corporativos no fijan un rango de crecimiento ni añaden un
-criterio de puntuación.
-[Ford, el 24 de marzo de 2023](https://www.fromtheroad.ford.com/us/en/articles/2023/ford-to-build-next-electric-truck--project-t3--at-blueoval-city),
-publica 380 acres para expansión sobre un campus de 3.600 acres en BlueOval
-City, el 10,56 % de ese suelo. El
-[plano de NACL de 2021](https://environmentclearance.nic.in/writereaddata/Online/TOR/12_Oct_2021_17521662783059762Annexure.pdf)
-señala un 28,01 % del suelo como expansión futura. Son programas distintos.
-Aquí el crecimiento ilustrado se informa como porcentaje de la parcela y de
-la nave inicial, con ambos denominadores.
+El crecimiento ilustrado se informa como porcentaje de la parcela y de la
+nave inicial, según el [criterio de comparación](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
 
 El autor encarga un contraste preliminar de tráiler convencional, EMS y
 dúo-tráiler para orientar el encaje.
@@ -213,12 +205,11 @@ de patios de `32 m`, vial PCI y retranqueos.
 A Reigosa P-08 (ESP-GAL-03) se retiró por decisión autoral para priorizar el
 margen de ampliación después de revisar el programa inicial. Esta retirada no
 declara incompatibilidad, ni establece un umbral universal de superficie.
-Ambos esquemas del antecedente conceptual inicial (`encajes-finalistas.json`)
-reservan 32 plazas conceptuales de 2,5 × 5 m, frente a las 278–334 plazas de
-estudio (`8.340–10.020 m²`) de la
-[ficha de requisitos de parcela](../specs/especificacion-parcela.md#implantación-exterior).
-El cálculo no acredita cumplimiento integral ni sustituye la comprobación de la
-regla aplicable y su base de cómputo.
+Los dos esquemas conceptuales iniciales (`encajes-finalistas.json`) dibujan
+32 plazas de 2,5 × 5 m. La
+[ficha de parcela](../specs/especificacion-parcela.md#implantación-exterior)
+recoge el cálculo operativo de `U-45`, la capacidad de su banda de aparcamiento
+y la comprobación urbanística que depende de la finca elegida.
 
 La evidencia de identificación, oferta y condiciones está en
 identificacion-inmuebles.json (`data/emplazamiento/identificacion-inmuebles.json`).
@@ -278,8 +269,9 @@ en ambas candidaturas activas. El AHP no compensa las condiciones que siguen inc
 
 ## Accesos preliminares
 
-Se sitúan los muelles en dos frentes del almacén, uno de entrada y otro de
-salida; la fachada de producción no tiene muelles. El
+Los encajes conceptuales iniciales situaban los muelles en dos frentes del
+almacén y dejaban libre la fachada de producción. La configuración comercial
+de referencia reúne entrada y salida en el frente oeste. El
 resumen de maniobras (`data/emplazamiento/resultados/diagnostico-maniobras-implantaciones-resumen.json`)
 recoge el diagnóstico por candidatura; los barridos detallados se reproducen
 con el [cálculo de maniobras](../scripts/diagnosticar_maniobras_implantaciones.py).
@@ -332,29 +324,10 @@ estado inconcluso. El contraste y sus fuentes están en
 `infraestructuras-inmuebles.json`, campo `contraste_uso_industrial`, y en la
 tabla de calificación industrial de la memoria.
 
-La elección está reabierta, sin emplazamiento definitivo. El registro
-`data/emplazamiento/seleccion.json` sigue recogiendo `PLATEA LI-1.7`
-(`ESP-ARA-01`) y `PLAZA ALI-30` (`ESP-ARA-03`) como candidaturas activas en
-revisión y las compara con el escenario holgado inicial y el crecimiento
-paramétrico separado, junto con los quince criterios, sus incertidumbres y el
-desembolso revisado. No obstante, tras la compactación comercial `I-45` y `U-45`
-(`data/distribucion-planta/resultados/encaje-comercial.json` y la
-[ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)),
-**ninguna de las dos fincas admite el programa exterior completo**: tras huella,
-aparcamiento y espera solo quedan `1.109–2.926 m²`, antes de patios de `32 m`,
-vial PCI y retranqueos. La sensibilidad no genera una elección automática. La
-lectura urbanística, el diagnóstico de maniobras y el contraste de redes dejan
-visibles las condiciones que siguen abiertas: objeto de adquisición de LI-1.7,
-accesoriedad de ALI-30 y emergencias. El objeto de estudio de LI-1.7 es la
-hipótesis académica de la porción publicada de 35.200,36 m². Los totales de
-servicios permanecen null y el stock de ciclo, el material en curso, la
-cuarentena y la recepción siguen sin cifra en ese registro preliminar; ninguna de
-esas ausencias bloquea el cierre por sí sola. Los muelles quedan en dos frentes
-del almacén y la fachada de producción no los tiene. La maniobra de esos frentes
-está comprobada como insuficiente y no cierra la elección. Siguen abiertos la
-espera, el desacople, la emergencia y el enlace con la calle. Mientras `U-45`
-comercial queda fijada como configuración interior de referencia para buscar
-parcela, y `I-45` comercial permanece como antecedente comparado, las
-candidaturas de `seleccion.json` conservan carácter preliminar y la elección
-de emplazamiento no está registrada. Si el ajuste de `TRUNK-DIV-W` añade una
-bolsa, la caja de `44.151,20 m²` se recalcula antes de seguir usándola.
+La elección de parcela sigue abierta. El registro
+`data/emplazamiento/seleccion.json` conserva la comparación preliminar de
+[PLATEA LI-1.7 y PLAZA ALI-30](#preselección-y-candidaturas-conceptuales-activas).
+Ambas quedan sin cabida para el programa exterior completo en el cribado
+comercial. La búsqueda sigue los [requisitos de parcela de `U-45`](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial),
+incluida la condición de recalcular la caja si se añade una bolsa en
+`TRUNK-DIV-W`.

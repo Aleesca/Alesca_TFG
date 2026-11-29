@@ -1,11 +1,11 @@
 # Dimensionado de la plantilla de la simulación
 
-El cálculo distingue **carga de trabajo conocida**, **dotación simultánea
-factible** y **plantilla total en nómina**. Las cotas de las tres familias
-usan el catálogo de fases y las hipótesis de reserva documentadas. La atención
-efectiva en controles y preparaciones, la carga humana del laboratorio, los
-relevos, la fiabilidad y el transporte siguen pendientes para dimensionar la planta.
-Los valores pendientes permanecen en `null`; no significan cero personas.
+El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
+y **plantilla total en nómina**. Para `U-45` se adopta una
+[dotación operativa simulada](#cobertura-real-por-turno-sobre-u-45-comercial)
+de **101 personas por turno (78 directos y 23 indirectos)**. La nómina anual
+queda pendiente del emplazamiento y del convenio aplicable. Los campos
+pendientes se representan con `null`.
 
 Para avanzar con el modelo existe además una **cobertura conservadora
 ejecutable H-RES-01**: reserva personas durante todo el ciclo y la preparación,
@@ -49,17 +49,10 @@ layout elegido y realimenta el encaje si altera superficies o accesos. La
 iteración del estudio no equivale a cambiar continuamente de terreno una vez
 implantada la planta.
 
-Como criterio de este encargo, se vuelve únicamente a una entrada que impida
-calcular personal. La matriz origen–destino Manhattan interna (`52` pares en
-`data/distribucion-planta/resultados/encaje-comercial.json`) y la simulación
-determinista de manutención entre estaciones (`MotorManutencion`, `13` pares
-totales en `I-45-COM` y `U-45-COM`) ya están disponibles y evaluadas en el
-[contraste simétrico de manutención](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales);
-quedan pendientes los servicios logísticos exteriores (muelles, almacenes y
-residuos), los relevos de turno y su integración en la campaña estocástica. Esa
-pendencia no impide publicar las cargas manuales de las operaciones. Una futura
-elección definitiva de emplazamiento deberá acreditar sus propios requisitos;
-este informe no la elige ni reduce su grado de cierre.
+La [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
+incorpora desplazamientos, pausas y relevos, y concilia los conductores de
+línea con los de muelles, almacenes y residuos. Su integración en la campaña
+estocástica de planta completa sigue pendiente.
 
 ## Método y requisitos mínimos
 
@@ -89,11 +82,11 @@ adoptar su software ni afirmar que proporciona los tiempos de este caso.
 | Entradas, mezcla y apertura | Convertir segundos por entrada en carga anual | Disponibles para las tres familias |
 | Tiempo humano separado del ciclo de equipo | Calcular carga de atención | Catálogo disponible; culata incluye reservas de estudio |
 | Orden y frecuencia de las intervenciones | Comprobar colisiones y acoplamiento multimáquina | Cronogramas de estudio con hipótesis documentadas |
-| Preparaciones por grupo y participación humana | No contar varios reglajes ni omitir personal | Ocupación registrada, parte humana pendiente |
-| Desplazamientos, habilitaciones y reglas de reparto | Acreditar pools compartidos | No resueltos |
-| Calendarios, descansos y relevos | Convertir carga en cobertura real por turno | Apertura conocida; organización pendiente |
+| Preparaciones por grupo y participación humana | Imputar una vez cada reglaje y su atención | [Desglose de estudio](rutas-fabricacion.md#desglose-del-método-humano-controles-de-culata-reglajes-y-op-20) |
+| Desplazamientos, habilitaciones y reglas de reparto | Dimensionar grupos compartidos | Hipótesis del [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial) |
+| Calendarios, descansos y relevos | Convertir carga en cobertura real por turno | Pausas y relevos simulados. Jornada individual y cuadrante anual pendientes |
 | Fallos y reparación activa por especialidad | Dimensionar mantenedores y sus esperas | Sin parámetros de planta trazables |
-| Viajes, unidades de carga y recorridos | Dimensionar medios y conductores | Matriz O–D Manhattan interna (`52` pares en `data/distribucion-planta/resultados/encaje-comercial.json`) y simulación determinista entre estaciones (`MotorManutencion`, `13` pares totales en `I-45-COM` / `U-45-COM`, [contraste simétrico](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)); pendientes servicios logísticos exteriores (muelles, almacenes, residuos), relevos de turno e integración estocástica |
+| Viajes, unidades de carga y recorridos | Dimensionar medios y conductores | [Contraste de manutención entre estaciones](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales) y conciliación de conductores por turno |
 
 No hace falta un cronometraje físico para formular una hipótesis de diseño del
 caso académico, pero debe existir una hipótesis explícita y justificable por
@@ -189,11 +182,12 @@ techo por carga pasa de 33 a 37 equivalentes al incluir las preparaciones con
 
 ### Atención en centros compartidos y dedicados de CUL-01
 
-Las dos [configuraciones de máquinas](distribucion-planta.md#comparación-de-centros-compartidos-y-dedicados-en-cul-01)
+Las dos [configuraciones del contraste preliminar](distribucion-planta.md#comparación-de-centros-compartidos-y-dedicados-en-cul-01-antecedente-preliminar-a--085)
 conservan 270 s de manipulación por entrada, 720 s de reserva íntegra
 de controles y 150 s de reserva íntegra de reglajes. Se presupone que
 la persona queda disponible durante los otros 1.544,874 s de ciclo CNC.
-La parte humana efectiva de los controles y reglajes sigue pendiente.
+El [desglose del método humano](rutas-fabricacion.md#desglose-del-método-humano-controles-de-culata-reglajes-y-op-20)
+estima la intervención en controles y reglajes con hipótesis por tarea.
 
 | Amarre | Manipulación, s-persona/entrada | Control reservado | Reglaje reservado | Cota por carga con f = 1 | Sensibilidad con f = 0,85 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -289,10 +283,11 @@ código, no resultados: `mantenedores = 1` no dimensiona el taller y
 
 Para mantenimiento hacen falta fallos por equipo y exposición temporal,
 reparación activa frente a espera, especialidades, prioridad, prevención y
-cobertura. `LeyFallo` usa reloj, no horas operativas; no se renombra su media
-como MTBF operativo. Se compararán enteros de mantenedores con demanda y
-recuperación del flujo y espera de reparación; todavía no hay umbrales de
-aceptación adoptados. [NIST Simantha](https://www.nist.gov/services-resources/software/simantha-simulation-manufacturing)
+cobertura. `LeyFallo` admite reloj de pared y reloj operativo. El
+[contraste de disponibilidad](criterio-modelado-evaluacion.md#contraste-monte-carlo-sobre-reloj-nominal-con-leyfallo-operativa)
+usa el operativo. Se comparan dotaciones por espera de reparación y
+recuperación del flujo, con umbrales de aceptación industrial pendientes.
+[NIST Simantha](https://www.nist.gov/services-resources/software/simantha-simulation-manufacturing)
 proporciona un precedente de simulación con mantenedor y políticas alternativas,
 no parámetros de fiabilidad transferibles a esta planta.
 
@@ -327,8 +322,8 @@ recoge 1.752 h para Teruel en `data/emplazamiento/`. Para la apertura
 común da **3,2192 equivalentes anuales por puesto
 simultáneo**, sin ausencias adicionales. Es una conversión condicionada, no
 selección de provincia ni nómina cerrada. No se redondea cada puesto antes de
-sumar una cobertura agrupable. La nómina total sigue ND porque la dotación
-simultánea y la jornada aplicable al caso no están cerradas.
+sumar una cobertura agrupable. La nómina total requiere la jornada, las
+ausencias y el cuadrante aplicables a la dotación por turno.
 
 ## Integración especificada y ensayo controlado
 
@@ -419,14 +414,11 @@ durante operaciones automáticas. Tampoco acredita cobertura anual ni tareas
 ausentes de las rutas. El objetivo de este caso es proporcionar una entrada
 ejecutable y una referencia conservadora para posteriores alternativas.
 
-La cobertura se expresa en tiempo abierto neto, con presencia continua. No se
-aplican otra vez disponibilidad, calidad ni `f = 0,85`. Para trasladarla a
-turnos reales habría que garantizar relevos y pausas sin romper esa cobertura.
-La jornada individual y el cuadrante siguen sin adoptarse; **`116` (`112`
-concurrentes `R0`) no es nómina**. La huella del bloque social `SUP-08`
-(`96` directos de diseño base + `12` indirectos) mantiene `+10` puestos de holgura
-frente al perfil `dedicado_86` sin redibujo arquitectónico, y el aparcamiento
-cribado (`278–334` plazas) cubre `H-RES-01` (`318` plazas con `116 + 12`).
+La cobertura `H-RES-01` se expresa en tiempo abierto neto y con presencia
+continua, sin aplicar de nuevo disponibilidad, calidad ni `f = 0,85`. Sus
+`116` puestos (`112` concurrentes en `R0`) sirven como referencia conservadora
+para el contraste de perfiles. El ensayo de [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
+trata las pausas y relevos con sus propias hipótesis.
 
 ### Contraste con las fases del catálogo
 
@@ -608,13 +600,8 @@ bash scripts/uv.sh run --locked python scripts/contrastar_personal_estocastico.p
 
 `--procesos` distribuye las réplicas ya definidas. El diseño fija 12 por perfil
 de la comparación estocástica y cada índice obtiene su flujo con `flujos_rango`.
-La precisión estadística depende del número de réplicas y de su dispersión. En
-el MSI Vector 16 HX AI con Intel Core Ultra 9 275HX, una pasada con un pool por
-perfil, hasta 4 procesos y sin `tracemalloc` tardó 187,2 s. La pasada supervisada
-con pool compartido se interrumpió al medir 86,9 °C en la zona térmica ACPI
-`\_TZ.THRM`, por encima del umbral de parada de 80 °C adoptado para el ensayo.
-La comparación de tiempos se cerró con una sola pasada completa. La campaña
-conserva el despacho y el reloj de fallo originales.
+La precisión estadística depende del número de réplicas y de su dispersión.
+La campaña conserva el despacho y el reloj de fallo originales.
 
 ### Ensayos de servicios y límites del cierre
 
@@ -649,21 +636,11 @@ recepción, expedición o residuos. El bastidor de almacén no se convierte por
 ello en unidad de transferencia entre máquinas. **No se suman producción,
 mantenimiento y transporte de estos ensayos para anunciar un total de planta.**
 
-Quedan resueltos el mecanismo de personas limitadas en modo determinista y
-estocástico, la cobertura conservadora de las operaciones modeladas (`116` puestos `H-RES-01` / `112` pico concurrente `R0`), el
-contraste estocástico de perfiles candidatos (`116`, `86` y `72` frente a
-personal ilimitado) y los ensayos de contención de servicios. El cierre de una
-plantilla industrial eficiente necesita el método humano por tarea (incluidos
-los `1.500 s` de controles de culata), las auditorías de laboratorio
-adicionales, la fiabilidad, los desplazamientos físicos, la logística y los
-relevos. La investigación no proporciona sus valores para estas piezas;
-cerrarlos requeriría definir nuevos métodos y parámetros de proceso. La
-configuración industrial conjunta permanece incompleta. La envolvente del
-edificio social [`SUP-08` (base conservadora `96 + 12` = `108` puestos de taller por turno)](distribucion-planta.md#programa-e-implantación-de-tres-plantas-en-sup-08-240000-m²-construidos)
-conserva `+10` puestos de holgura bajo el perfil `dedicado_86`, y el aparcamiento
-cribado (`278–334` plazas) absorbe tanto la base `86 + 12` como la cota
-`H-RES-01` (`116 + 12` → `318` plazas); cualquier ajuste ulterior de nómina oficial
-se trata en [`plans/intenciones-plantilla-sup08-aparcamiento.md`](../plans/intenciones-plantilla-sup08-aparcamiento.md).
+El perfil adoptado en el [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
+alimenta la [validación de `SUP-08`](distribucion-planta.md#validación-de-aforos-aparatos-y-relevo-de-sup-08)
+y el [cálculo de aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
+Quedan pendientes la nómina anual y el contraste integrado de atención,
+averías, relevos y servicios durante el año.
 
 ## Reproducción
 
