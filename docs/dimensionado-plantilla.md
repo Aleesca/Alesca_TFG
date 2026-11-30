@@ -51,8 +51,8 @@ implantada la planta.
 
 La [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
 incorpora desplazamientos y pausas, y concilia los conductores de línea con
-los de muelles, almacenes y residuos. El relevo explícito y la comprobación
-conjunta quedan para el [piloto por ventanas](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual).
+los de muelles, almacenes y residuos. El [piloto por ventanas](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual)
+prueba la dotación con relevo explícito y las tres familias en producción.
 
 ## Método y requisitos mínimos
 
@@ -448,8 +448,9 @@ Los mínimos de estos ensayos aislados no se suman a la plantilla operativa.
 La [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial) alimenta
 la [validación de SUP-08](distribucion-planta.md#validación-de-aforos-aparatos-y-relevo-de-sup-08)
 y el [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
-Quedan pendientes la nómina anual y el
-[piloto integrado por ventanas](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual).
+El [piloto integrado por ventanas](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual)
+registra las colas, los máximos de ocupación y la respuesta a las averías.
+Queda pendiente la nómina anual.
 
 ## Reproducción
 
