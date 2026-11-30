@@ -80,11 +80,36 @@ que contiene cajas exteriores, sensibilidades y requisitos simultáneos.
 
 ## Almacenamiento
 
-La reserva de preformas y retornables es de 1–2 jornadas. Durante el cierre
-de agosto se ensaya mantener las entregas y alojar la reserva dentro de la
-finca. Suspender las entregas se conserva como sensibilidad. Los tamaños y
-las huellas de esa fase están en
-`data/emplazamiento/almacenamiento-preliminar.json`.
+El cierre BASE del 1 al 21 de agosto del calendario de estudio afecta a
+producción, preformas y expedición de forma distinta. La
+[jornada punta](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
+dimensiona los viajes y los intercambios de vacíos. El balance de cierre usa
+`data/emplazamiento/resultados/reserva-cierre.json#/escenarios` para
+terminado y `data/distribucion-planta/resultados/encaje-comercial.json#/programa_comercial`
+para los huecos.
+
+| Corriente | Condición de acopio y rearranque |
+|---|---|
+| Terminado con expedición durante el cierre | En 249 jornadas de expedición, 14 coinciden con el cierre. Preparar 16.868 piezas por familia (1.406 bastidores) antes de parar. Con dos entregas de protección, el máximo conjunto es 1.607 bastidores por familia, frente a 1.620 huecos dibujados en `ALM-PT`. Quedan 13 huecos por familia. Sostener los turnos de expedición y coordinar la recogida de sus retornables aunque producción esté cerrada. |
+| Terminado con expedición suspendida | En 235 jornadas, el pico medio redondeado es 107 bastidores por familia en las citas ordinarias. El cierre no genera reserva de expedición. Mantener 213 bastidores por familia como protección de dos jornadas en la sensibilidad y confirmar la primera carga contra saldo liberado. |
+| Preformas | Suspender las entregas durante el cierre y terminar con una jornada liberada para el rearranque (108 bastidores de culata). Programar la siguiente liberación dentro de las primeras 24 h productivas y mantener el máximo de 216 de ciclo más reserva. Si en cambio llegan 108 bastidores diarios durante las 14 fechas de la sensibilidad, se acumulan 1.512 adicionales por familia sin consumo. Ya culata sola rebasa los 1.280 huecos de `ALM-ENT` antes de sumar el saldo inicial, otras familias o vacíos. Acordar pausa o retención en origen con el proveedor y reponer por consumo, sin concentrar las entregas omitidas al abrir. |
+| Retornables | Coordinar la última recogida de vacíos de preforma antes del cierre y la primera al abrir. Los de terminado siguen el calendario de expedición. Si retornan 101 bastidores/día durante 14 días sin consumo ni retirada, se acumulan 1.414 por familia aun partiendo de cero, frente a los 201 huecos previstos. Con expedición durante el cierre, aplazar la devolución al cliente o pactar un circuito de recogida que sostenga el saldo. |
+
+El margen de terminado es geométrico y depende del embalaje, los huecos
+utilizables y la disponibilidad de producto liberado al parar. La reserva
+de 1.607 cubre el cierre más la protección prevista. Prepararla requiere
+programar el excedente de producción antes de agosto y vigilar el saldo en
+cada expedición. Con producción y expedición uniformes de 300.000 buenas,
+hasta el 31 de julio hay 144 de 235 días productivos en los calendarios
+de estudio de Teruel y Zaragoza y 145 de 249 días de expedición en el
+calendario hipotético del cliente. El saldo teórico por familia partiendo
+de cero es `300.000 × (144/235 − 145/249) ≈ 9.131` piezas. Faltan
+7.737 piezas para la reserva de cierre, o 10.147 con dos entregas de
+protección, redondeando la necesidad desde el cálculo sin redondeos
+intermedios. El saldo inicial o la secuencia de producción y expedición
+deben cerrar ese déficit antes de comprometer el calendario. La [simulación
+integrada](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual)
+contrasta si la producción que alimenta este balance es sostenible.
 
 La [ampliación por la tapa](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-por-la-tapa)
 identifica la transición desde dos familias. El
@@ -260,6 +285,7 @@ La elección de parcela sigue abierta. El registro
 `data/emplazamiento/seleccion.json` conserva la comparación preliminar de
 [PLATEA LI-1.7 y PLAZA ALI-30](#preselección-y-candidaturas-conceptuales-activas).
 Ambas quedan sin cabida para el programa exterior completo en el cribado
-comercial. La búsqueda sigue los [requisitos de parcela de `U-45`](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial),
-incluida la condición de recalcular la caja si se añade una bolsa en
-`TRUNK-DIV-W`.
+comercial. Para retomar la búsqueda, delimitar primero el conjunto de
+alternativas con la [ficha de parcela de `U-45`](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial).
+Documentar la admisión y comparar las candidaturas según
+[SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
