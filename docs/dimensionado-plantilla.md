@@ -50,9 +50,9 @@ iteración del estudio no equivale a cambiar continuamente de terreno una vez
 implantada la planta.
 
 La [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
-incorpora desplazamientos, pausas y relevos, y concilia los conductores de
-línea con los de muelles, almacenes y residuos. Su integración en la campaña
-estocástica de planta completa sigue pendiente.
+incorpora desplazamientos y pausas, y concilia los conductores de línea con
+los de muelles, almacenes y residuos. El relevo explícito y la comprobación
+conjunta quedan para el [piloto por ventanas](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual).
 
 ## Método y requisitos mínimos
 
@@ -236,7 +236,7 @@ La salida `/plantilla_entrada` de `dimensionado-plantilla.json` fija **`lista_pa
 
 ### Cobertura real por turno sobre `U-45` comercial
 
-El [simulador DES de turno real](../scripts/simular_cobertura_turno_u45.py) (`data/fabricacion/resultados/cobertura-turno-u45.json`) extiende la ventana de `540` entradas/familia sobre la geometría vigente de `U-45` comercial (`193,0 × 125,2 m`), incorporando desplazamientos peatonales reales (`1,2 m/s`, distancias Manhattan entre bloques), pausas reglamentarias escalonadas (`20 min` en `8` oleadas por turno de `8 h`) y solape de relevo de `10 min` en puesto (calibrado en `44.059,85 s` y `0,0 s` de espera sin pausas ni desplazamientos):
+El [ensayo DES de turno](../scripts/simular_cobertura_turno_u45.py) (`data/fabricacion/resultados/cobertura-turno-u45.json`) usa `540` entradas por familia, desplazamientos a `1,2 m/s` estimados sobre la geometría de `U-45` comercial y pausas de `20 min` en `8` oleadas por turno de `8 h`. Agrupa los `45` centros de culata en un recurso común. El solape de `10 min` figura como dato de salida y el ensayo carece de un evento de relevo. La referencia sin pausas ni desplazamientos da `44.059,85 s` de duración y `0,0 s` de espera.
 
 | Perfil directo simulado en `U-45` | Directos/turno | Caudal `CUL` / `TAP` / `CIG` (pz/h, obj. `53,805`) | Espera media (s/pz) | Desplazamiento (h-persona) | Total con `23` indirectos |
 | --- | ---: | --- | ---: | ---: | ---: |
@@ -247,7 +247,7 @@ El [simulador DES de turno real](../scripts/simular_cobertura_turno_u45.py) (`da
 
 - **Producción directa adoptada (`78` personas/turno):** `8` en recepción común `REC-AL` (repartidos `4` a culata y `4` a tapa en el contrato por familia), `40` en `CUL`, `13` en `TAP` y `17` en `CIG`. Con polivalencia intrafamilia y `+6` correturnos de pausa/desplazamiento, las tres familias superan el caudal objetivo (`53,805 pz/h`).
 - **Intralogística conciliada (`16` conductores/turno en base; `15` en mínima):** los `13` pares de línea (`3` Al + `3` Fe + `1` térmico + `6` `CUL-01`) cubren el flujo productivo interno. De los `4` indirectos preliminares de muelles/intralogística de `SUP-08`, se consolidan **`3` conductores dedicados** (`2` muelles/`ALM-MP`/`ALM-PT` + `1` retirada segregada de residuos Al/Fe y consumibles) y la cuarta plaza se absorbe con la capacidad libre del conductor térmico de línea (`6,33 %` de uso en `OP-80`), evitando la suma bruta `13 + 4 = 17`.
-- **Mantenimiento (`3` mantenedores/turno):** `1` mecánico/hidráulico + `1` eléctrico/CNC-PLC + `1` polivalente preventivo/correctivo sobre las `79` máquinas electromecánicas (recorrido medio `118,94 m` desde `SUP-01`, `198,2 s` ida y vuelta). En simulación DES anual (`5.640 h`), la utilización total (correctivo + preventivo) es **`38,0 %`** en `A996_base` (`0,09 min` espera) y **`76,34 %`** en `A980_ZF` (`6,11 min` espera).
+- **Mantenimiento (`3` mantenedores/turno):** `1` mecánico/hidráulico + `1` eléctrico/CNC-PLC + `1` polivalente preventivo/correctivo sobre las `79` máquinas electromecánicas (recorrido medio `118,94 m` desde `SUP-01`, `198,2 s` ida y vuelta). En el ensayo separado de la cola de mantenimiento (`5.640 h`), la utilización total (correctivo + preventivo) es **`38,0 %`** en `A996_base` (`0,09 min` espera) y **`76,34 %`** en `A980_ZF` (`6,11 min` espera).
 - **Calidad (`2` personas/turno) y utillaje/coordinación (`2` personas/turno):** `1` técnico de laboratorio `SUP-03` (`58,4 %` de uso en 3 turnos) + `1` verificador de calidad en planta; `1` técnico de utillaje/preajuste `SUP-04` + `1` coordinador de turno.
 
 | Función de flujo | Frontera y regla | Dotación simultánea por turno |
@@ -427,8 +427,8 @@ se amplía con fases de atención. Con cobertura continua, los perfiles de 86 y
 72 mantienen caudales cercanos a `53,8 pz/h` en el segundo ciclo. A `99,6 %`
 añaden unos 28 y 14 s por pieza de estancia de culata, respectivamente.
 El perfil de 72 ya registra demoras en nominal al repetirse preparaciones.
-La cobertura con pausas y relevos se estudia por separado en el
-[ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial).
+El [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial) estudia
+por separado el perfil de 78 directos con pausas y desplazamientos.
 
 Consulta `data/fabricacion/resultados/contraste-personal-estocastico-largo.json#/escenarios`.
 En el [productor](../scripts/contrastar_personal_estocastico.py), `--modo largo`
@@ -448,8 +448,8 @@ Los mínimos de estos ensayos aislados no se suman a la plantilla operativa.
 La [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial) alimenta
 la [validación de SUP-08](distribucion-planta.md#validación-de-aforos-aparatos-y-relevo-de-sup-08)
 y el [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
-Quedan pendientes la nómina anual y el contraste integrado de atención,
-averías, relevos y servicios durante el año.
+Quedan pendientes la nómina anual y el
+[piloto integrado por ventanas](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual).
 
 ## Reproducción
 
