@@ -467,14 +467,110 @@ tapa): la cuarentena debe comprobarse al máximo de lotes simultáneos pendiente
 (reprogramando envíos o reteniendo en origen si falta capacidad segregada) y
 disponer el flujo hacia `ALM-ENT` desde `REC-AL`.
 
-Los `7` puestos equivalentes de `REC-AL` incluyen culata (`255 s/entrada` con
-reglajes = `91,5 h/jornada` o `17,9–18,7 h/entrega base`) y tapa; comprometer
-entregas requiere confirmar qué tareas ejecuta el proveedor, disponibilidad de
-puestos y tiempo de liberación, además del solape de muelles con tapa, cigüeñal
-y retorno. La recogida base de hasta `22` vacíos de entrada (`26,4 m²` en playa;
-un día omitido acumula `~108` vacíos adicionales) es circuito distinto de las
-`201` posiciones de vacíos de terminado y exige validar el calendario de
-recogida y las maniobras de carga/descarga.
+Los `7` puestos equivalentes de `REC-AL` incluyen culata y tapa. El
+[contraste de jornada](#jornada-punta-del-frente-oeste-u-45-com) separa el
+servicio de un camión del tiempo de control y liberación por calidad.
+
+### Jornada punta del frente oeste U-45-COM
+
+El [cálculo de citas](../scripts/comprobar_jornada_muelles_u45.py) ensaya
+**15 visitas de recepción y 15 de expedición en 24 h**, con una puerta por
+flujo. Se toma la entrega de culata como base y se supone una unidad de
+estudio de 12 piezas por bastidor de 1,20 × 1,00 m para las tres familias.
+Las cargas de acero, tapa y terminado se deben verificar con sus embalajes
+reales, taras, estiba y reparto de masa. El máximo de 26 bastidores por
+vehículo es una sensibilidad de capacidad, condicionada a esa misma
+comprobación.
+
+| Flujo | Carga de estudio por familia en el día punta | Secuencia en la puerta |
+|---|---|---|
+| Recepción | 108 bastidores, 1.296 preformas (3 viajes de 22 y 2 de 21). Por viaje de 22, masa neta aproximada de 4,07 t de culata, 8,03 t de cigüeñal o 1,53 t de tapa. | Descargar preformas, comprobar identificación y cargar hasta 22 vacíos de entrada de esa familia en el mismo camión. |
+| Expedición con entregas durante el cierre | Hasta 101 bastidores, 1.212 piezas (1 viaje de 21 y 4 de 20). | Descargar vacíos de terminado y cargar producto liberado de esa familia. Se ensaya un retorno máximo igual a la carga expedida. |
+| Expedición con entregas suspendidas durante el cierre | Hasta 107 bastidores, 1.284 piezas (2 viajes de 22 y 3 de 21). | Misma secuencia, con preparación de carga antes de la cita. |
+
+Tomando 06:00 como origen, `IN` cita cada 90 min de 06:00 a 03:00 y
+`OUT` hace lo mismo de 06:45 a 03:45. Cada puerta recorre cinco veces
+la secuencia culata, cigüeñal y tapa. El servicio de estudio dura **55 min
+en `IN` y 45 min en `OUT`**, incluidos los intercambios de vacíos y el
+control logístico, con **8 min por movimiento** de entrada o salida.
+La playa se ocupa por turnos, con prioridad a la salida lista y entrada
+por antigüedad entre las puertas disponibles. En empate prima la cita
+anterior. Se admite servicio simultáneo
+con ambos vehículos atracados. Las cifras presuponen puertas dotadas durante
+las 24 h, carga/descarga efectiva de las unidades y autorización de acceso
+antes de ocupar una plaza. La portería y la dotación de muelles se deben
+comprobar con los tiempos y horarios de implantación.
+
+| Sensibilidad | Máximo de esperas simultáneas | Espera máxima | Última salida desde el inicio |
+|---|---:|---:|---:|
+| Citas base | 0 | 0 min | 22 h 46 min |
+| Coincidencia de las citas IN de 12:00 y OUT de 12:45 a las 12:45 | 1 | 32 min | 22 h 46 min |
+| Misma coincidencia con 60/50 min de servicio y 10 min por maniobra | 1 | 45 min | 23 h 15 min |
+| Citas en hora con 70/60 min de servicio y 12 min por maniobra | 2, una por flujo | 56 min | 23 h 44 min |
+| Misma demora de 45 min con 70/60 min de servicio y 12 min por maniobra | 4 | 205 min | 26 h 11 min |
+| Cuatro citas seguidas concentradas a las 13:30 con ese servicio prolongado | 5 | 250 min | 26 h 56 min |
+| Un solo vehículo admitido entre playa y puertas, tiempos base | 10 | 614 min | 33 h |
+
+Las dos plazas absorben el día punta con citas y el solape con servicio
+extendido. La combinación de demora y servicio prolongado rebasa la espera
+y arrastra salidas a la jornada siguiente. En ese caso, retrasar la salida
+de origen o reasignar citas antes de que llegue el camión. Si la previsión
+agota una plaza por flujo o pierde el margen de fin de jornada, liberar la
+siguiente cita cuando haya una posición confirmada. Comprobar el retorno a
+la cadencia antes de reponer el calendario completo. La [ficha de
+parcela](../specs/especificacion-parcela.md#operación-y-barrido-del-frente-oeste)
+recoge las trayectorias y las condiciones geométricas de esta regla.
+
+**Liberación y cuarentena.** Una entrega completa de 22 bastidores solicita
+26,4 m² netos de 24 m² de `Q-REC-AL`; un lote pendiente que abarque dos
+entregas de 22 requeriría 52,8 m². Escalonar las citas permite descargar
+si el lote entrante cabe junto al saldo pendiente y se confirma
+cuándo queda libre la zona. Ensayar como límite **6 bastidores pendientes
+por familia de aluminio**, 7,2 m² netos cada una, con 9,6 m² brutos de margen
+conjunto para separación, paso y acceso. Es una asignación de estudio.
+Confirmar la disposición y la manutención en el recinto de 4 × 6 m antes de
+usar esas plazas. En `Q-REC-FE` (24 m²), ensayar el mismo tope inicial de 6
+bastidores con el embalaje de acero y su propio acceso.
+
+Antes de autorizar el envío, Calidad comprueba la documentación y el saldo
+segregado de **todos los bastidores del lote**. Si el lote pendiente supera
+el saldo, se retiene en origen hasta que esté liberado o haya capacidad
+verificada para retenerlo entero. Se puede dividir el viaje conservando la
+trazabilidad si el lote completo sigue controlado y cada parte pendiente
+cabe hasta la decisión de liberación. Si el resultado desfavorable se
+detecta en puerta y el lote no cabe, bloquear su descarga y acordar retorno
+o retención segregada fuera del muelle. En un supuesto extremo en el que
+todos los viajes de culata deban dividirse en grupos de hasta 6, se pasa de
+5 a al menos 18 viajes de culata al día. Superaría las 15 citas totales de
+recepción del ensayo. Conservar las cinco citas requiere un acuerdo de
+control en origen y mantener los controles de confirmación y la liberación
+por Calidad según la [recepción de culata](diseno-fabricacion-estudio.md#recepción-liberación-y-retorno-de-los-bastidores-de-culata).
+
+Con las operaciones actuales, culata requiere 17,9–18,7 h-persona de
+`REC-AL` por viaje (255 s/pieza). A 1.296 piezas/día, culata y tapa suman
+124,4 h-persona/día con 255 y 90,6 s/pieza, respectivamente. Siete puestos
+equivalen a 168 h brutas en 24 h si se dotan los tres turnos. A fracción
+manual 0,85 quedan 142,8 h, sin cargar tareas adicionales ni confirmar la
+liberación a tiempo. Incluso siete puestos con toda su capacidad en
+paralelo necesitarían 2 h 40 min para revisar 264 culatas. La ocupación del
+muelle de 55 min depende de separar la descarga de ese control o de
+completar tareas en origen con el procedimiento aprobado. Verificar antes
+de adoptar la operación dónde se mantiene el material hasta liberar y que
+el saldo conforme protege una jornada de producción.
+
+**Vacíos de entrada.** Preparar por flujo los retornos compatibles fuera de
+los carriles y del barrido, con hasta 22 unidades de una familia por
+intercambio (26,4 m² netos a un nivel). Una recogida diaria omitida suma
+hasta 108 vacíos de esa familia (129,6 m² netos adicionales). Si ya hay 22 en
+preparación, el máximo de la contingencia asciende a 130 (156,0 m² netos
+antes de pasillos). Los 201 huecos de vacíos de terminado de esa familia
+pertenecen a otro circuito. Con 26 huecos de carga comprobados para vacíos y
+5 visitas diarias se devuelven hasta 130 al día: frente a 108 nuevos, el
+exceso de 108 tarda cinco jornadas en salir. Si se omite la recogida de las
+tres familias, se acumulan hasta 324 unidades adicionales; la tolerancia
+geométrica de `ALM-ENT` sobre el programa es de 29 posiciones
+(1.280 − 1.251). Evitar el fallo por citas de recogida confirmadas o habilitar
+reserva segregada y viajes de contingencia con su propia cita.
 
 ### Reserva espacial de CUL-01
 
