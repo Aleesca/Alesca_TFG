@@ -75,9 +75,10 @@ contrastar esa referencia con variabilidad, bloqueos y averías. El transporte
 interno vinculado al layout ya está modelado y evaluado de forma determinista
 para `I-45` y `U-45` comerciales en este mismo documento
 ([manutención y esperas históricas en `I`](#capacidad-de-manutención-y-esperas-en-i-50) y
-[contraste simétrico `I-45` y `U-45`](#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)),
-permaneciendo pendientes su integración en la campaña estocástica y el diseño
-de detalle de contenedores y tráfico en pasillo. Las alternativas de layout se compararán
+[contraste simétrico `I-45` y `U-45`](#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)).
+El [piloto por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
+integra la manutención de `U-45` en el modelo estocástico. Queda pendiente el
+diseño de detalle de contenedores y tráfico en pasillo. Las alternativas de layout se compararán
 con métricas comunes una vez comprobada su viabilidad física. La optimización
 global y la elección de una metaheurística quedan abiertas.
 
@@ -191,8 +192,8 @@ esperas separadas de `sobre_recurso`) ya está integrado en el
 publicados en `data/fabricacion/resultados/contraste-personal-estocastico.json`
 y analizados en
 [dimensionado-plantilla.md](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos).
-La cobertura operativa por turno se ha ensayado por separado. Queda por
-comprobarla con el [piloto integrado por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual).
+El [piloto integrado por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
+incorpora la cobertura operativa por turno al flujo de las tres familias.
 
 Python es la plataforma principal del modelo reproducible. Simio queda como
 ampliación opcional para contraste o visualización si está disponible y aporta
@@ -353,20 +354,167 @@ decisión industrial y la función económica.
 
 ### Piloto integrado por ventanas y capacidad anual
 
-La siguiente comprobación de `U-45-COM` usa ventanas de varios turnos y un
-ensayo de parada y rearranque. Parte de la
-[dotación operativa de 78 directos](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)
-y usa los grupos de centros de culata dedicados (`8+19+18`). Integra el
-relevo como evento, las pausas, los desplazamientos, las averías con atención
-de mantenimiento, la manutención con plazas finitas y la cola del laboratorio
-`SUP-03`. Comprobar el balance de piezas, el caudal por familia frente a
-`53,805 pz/h`, las colas, el material en curso y la recuperación del atraso.
-Ampliar la ventana si hace falta distinguir el transitorio de una deriva
-sostenida o si una mayor precisión puede cambiar la decisión.
+El [piloto](../scripts/piloto_integrado_u45.py) admite una pieza de cada
+familia cada `66,908104 s` (`53,805 pz/h` por familia). Cuenta las salidas
+liberadas, el material en curso y las retenciones por auditoría. Comprueba el
+balance por familia en cada corte y concilia el vaciado, incluidos los
+medios y las plazas de manutención. El vaciado queda fuera de la medida de
+caudal sostenido y de la recuperación tras avería.
 
-La capacidad anual se estima a partir del caudal sostenido y el calendario de
-`5.640 h/año`, con los efectos de cierres y rearranques calculados por separado.
-El calendario anual se aplica mediante un cálculo agregado y el DES se limita
-a las ventanas de contraste. El caudal y la capacidad obtenidos quedan
-condicionados por los supuestos de operación, el estado del material en curso
-y la estabilidad observada.
+- **Producción y personal.** Rutas comerciales con `TAP-01` E1, culata
+  `8+19+18` y [78 directos](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)
+  (`8` en recepción de aluminio, `40` en culata, `13` en tapa y `17` en
+  cigüeñal, incluida su recepción). En cada turno de `8 h` se programan
+  ocho oleadas de pausa de `20 min`. La persona debe poder llegar y concluir
+  la fase manual antes de su pausa. En el solape de relevo de `10 min` se
+  transfiere la posición de trabajo al equipo entrante. Las fases iniciadas
+  conservan su atención hasta el fin de fase. Los `78` puestos se mantienen
+  durante el relevo y los indirectos tienen cobertura continua.
+- **Manutención.** Flota comercial `3 Al + 3 Fe + 1 térmico`, lotes, retornos
+  y plazas finitas del contraste comercial. Los dos enlaces `ESP-CUL`
+  agregan una cuna de cuatro piezas por viaje, un par por enlace y tres
+  plazas en cada extremo. Usan los tiempos de ida y vuelta del reparto
+  local. Los cuatro servicios dentro de bahía, el stock de cunas vacías y
+  los conflictos dinámicos de tráfico precisan comprobación aparte.
+- **Averías.** Parada puntual de `OP-20` a la hora `32`, con `45 min` de
+  reparación más el desplazamiento de mantenimiento del caso comercial.
+  Las sensibilidades `A996_base` y `A980_ZF` conservan las leyes de la
+  campaña larga, el `CV = 0,05` y tres mantenedores polivalentes con cola
+  común. La máquina reanuda la fase que se interrumpió. El desplazamiento
+  de ida y vuelta consume tiempo de correctivo. La capacidad específica
+  por especialidad y el preventivo quedan fuera del piloto.
+- **Laboratorio.** Un técnico y un equipo por tipo, con extracción Al y Fe
+  separada, tiempos y frecuencias de
+  [SUP-03](distribucion-planta.md#carga-de-laboratorio-para-el-estudio).
+  Se agrega la atención humana al inicio del ensayo con el margen del
+  `15 %` y el equipo termina por su cuenta. Se lanza el muestreo con la
+  primera pieza de la serie periódica y se retiene a la salida de línea
+  cuando su resultado sigue pendiente. Se supone conformidad y espacio
+  disponible para la retención. Para `CUL-03` se usa una serie común de
+  `300` piezas y los muestreos con dos puntos de origen se imputan al
+  último. La hipótesis no fija el tamaño del lote industrial ni modela
+  no conformidades, retornos o consumo de muestras destructivas.
+
+**Balance nominal y estabilidad.** La ventana de `9.000` entradas por
+familia dura `167,27 h` e incluye `20` relevos. Al cerrarla hay `8.740`,
+`8.970` y `8.784` salidas de culata, tapa y cigüeñal, más `260`, `30` y
+`216` piezas en curso. Tras el vaciado se liberan las `9.000` piezas de cada
+familia y quedan vacíos los recintos modelados.
+
+| Familia | Caudal 16–88 h (pz/h) | Caudal 88–160 h (pz/h) | WIP a 16, 88 y 160 h (pz) | WIP máximo (pz) |
+| --- | ---: | ---: | ---: | ---: |
+| Culata | 52,931 | 53,000 | 121 → 184 → 242 | 276 |
+| Tapa | 53,736 | 53,875 | 30 → 35 → 30 | 81 |
+| Cigüeñal | 53,778 | 53,778 | 213 → 215 → 217 | 279 |
+
+La culata queda por debajo de `53,805 pz/h` en las dos mitades y su cola
+antes de `CUL-03` pasa de `18` a `90` y `146` piezas en los mismos cortes.
+Llega a `161` en una cola cuya capacidad física no está fijada en el modelo.
+Tapa y cigüeñal oscilan cerca de la cadencia, con salidas por lotes y sin
+una acumulación nominal comparable. `WIP-CIG-2B` alcanza `108/108` piezas
+y `ESP-CUL-A-IN` reserva `12/12`, con `10` piezas presentes como máximo.
+`SUP-03` llega a `11` muestras en espera (`7` para CMM) y a `51`, `51` y
+`48` piezas retenidas por familia en sus respectivos picos. Son ocupaciones
+del modelo, pendientes de conciliar con las plazas físicas de retención.
+
+**Parada puntual.** `OP-20` se reincorpora a las `32,805 h`, tras `48,30 min`
+incluido el viaje. `WIP-CIG-1` llega a `44/48` frente a `24/48` nominales
+reservadas y el WIP de cigüeñal alcanza `285` piezas. El atraso máximo
+frente al nominal es de `48` cigüeñales. Las diferencias entre salidas
+por lotes reaparecen. La banda de hasta cuatro piezas de atraso se mantiene
+desde unas `133 h` después de la reparación hasta el corte previo al
+vaciado. En ese corte, el escenario con avería ha liberado dos cigüeñales
+más que el nominal.
+
+**Averías aleatorias.** Cuatro réplicas por caso con semilla `20261130` y
+`9.000` entradas por familia. Todas cierran el balance y liberan las `9.000`
+piezas tras el vaciado. Los intervalos t al `95 %` se calculan sobre el
+caudal medio de cada réplica entre las horas `16` y `160`.
+
+| Caso | Culata (pz/h) | Tapa (pz/h) | Cigüeñal (pz/h) |
+| --- | ---: | ---: | ---: |
+| `A996_base` | 52,938 [52,794–53,081] | 53,828 [53,763–53,893] | 53,830 [53,746–53,913] |
+| `A980_ZF` | 52,484 [51,929–53,040] | 53,774 [53,643–53,905] | 53,813 [53,565–54,060] |
+
+El WIP de culata aumenta en las dos mitades de todas las réplicas y la
+cola de `CUL-03` alcanza `178` piezas en base y `304` a `98 %`. Los
+intervalos de culata quedan por debajo de la cadencia objetivo y los de
+tapa y cigüeñal la incluyen. En `A980_ZF`, el WIP de cigüeñal llega a `454`
+piezas, `WIP-CIG-1` reserva `48/48`, la cola de mantenimiento llega a siete
+unidades y la del laboratorio a `13` muestras. La dispersión de cigüeñal
+en ese caso limita la precisión sobre su margen. La deriva de culata ya
+descarta la cadencia conjunta solicitada dentro de estas hipótesis.
+
+**Cierre y rearranque.** El ensayo termina las entradas `4,08 h` antes del
+fin del vaciado nominal, reserva las `504 h` civiles del cierre base de agosto
+y vuelve a arrancar vacío con la misma dotación y preformas disponibles.
+Las primeras salidas llegan a las `1,88`, `1,01` y `4,98 h` de la reapertura.
+En sus primeras `24 h` se liberan `1.174`, `1.260` y `1.035` piezas. El saldo
+del vaciado más esa ventana queda `77`, `221` y `260` piezas por debajo de
+una operación continua al takt durante esas horas activas. Las `5.640 h/año`
+ya descuentan el cierre base. El saldo de transición se calcula con las
+horas activas de vaciado y rearranque.
+
+El nominal sin personal dedicado a lavado deja sin acreditar la capacidad
+anual conjunta. Como
+referencia, mantener el caudal medio medido de culata (`52,965 pz/h`) durante
+todas las horas del calendario daría unas `298.724` salidas, incluso antes
+del rearranque y de descontar rechazos. Es una extrapolación de la ventana
+con atraso creciente. El [ajuste de lavado](#ajuste-de-operación-de-cul-03)
+contrasta la asignación de personal. El programa anual sigue siendo la
+hipótesis de `303.461` entradas, con su rendimiento, el cierre de agosto y
+el saldo de rearranque.
+
+Para reproducir los cortes, colas y máximos, ejecutar
+`bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --piezas 9000 --replicas 4 --procesos 8`.
+La salida del piloto se calcula desde las entradas del almacén y se emite
+por consola.
+
+### Ajuste de operación de CUL-03
+
+Cuatro cámaras a `200 + 30 s` por entrada admiten unas `62,6 pz/h`. El hueco
+respecto de `53,805 pz/h` no es falta de cámara. Se compararon `3.600`
+entradas por familia en nominal, al takt de estudio y con la espera de lavado
+abierta. El caudal de la tabla es la media entre las horas `16` y `64`.
+
+| Ajuste ensayado | Caudal de culata (pz/h) | Pico antes de CUL-03 (pz) |
+| --- | ---: | ---: |
+| Cuatro lavadoras y 40 personas polivalentes de culata | 52,917 | 74 |
+| Mismos medios y reglaje de 300 s manuales más 300 s automáticos | 53,333 | 57 |
+| Cuatro lavadoras, con dos de las 40 personas dedicadas a lavado | 53,896 | 26 |
+| Quinta lavadora y 40 personas polivalentes | 53,750 | 6 |
+
+El candidato conserva cuatro lavadoras, el reglaje de `600 s` entero como
+reserva manual y los `78` puestos. Pasa dos personas del grupo de culata a
+carga, descarga y reglaje. En esta ventana el WIP de culata pasa de `101` a
+`99` y `97`. Partir el reglaje deja la cola en `57` piezas. La quinta cámara
+deja el caudal en `53,750 pz/h` y el WIP termina en `104`. Ninguna de las dos
+entra en este paso. La plantilla y el aparcamiento no cambian.
+
+La ventana de `3.600` solo elige el candidato. El cierre es una trayectoria
+nominal de dos ciclos de `9.000` entradas por familia, con un solo arranque,
+cuatro lavadoras, la dotación `38+2` y el takt de estudio. El segundo ciclo
+empieza a las `167,27 h`. Sus cortes de turno análogos a las horas `16`, `88`
+y `160` caen en `184`, `256` y `328 h`.
+
+| Familia | Caudal 184–256 h (pz/h) | Caudal 256–328 h (pz/h) | WIP a 184, 256 y 328 h (pz) |
+| --- | ---: | ---: | ---: |
+| Culata | 53,875 | 53,819 | 101 → 96 → 95 |
+| Tapa | 53,736 | 53,875 | 30 → 35 → 30 |
+| Cigüeñal | 53,833 | 53,778 | 217 → 215 → 217 |
+
+En esos tres cortes la cola anterior a `CUL-03` tiene `0`, `5` y `6` piezas.
+Dentro del segundo ciclo, en los cortes de turno, queda entre `0` y `8`. El
+máximo de toda la trayectoria es de `26` piezas, frente a `161` con las `40`
+personas polivalentes. Entre las horas `184` y `328` el WIP de culata baja de
+`101` a `95`. En el corte de `9.000` entradas hay `100` culatas en curso y,
+al completar las `18.000`, `106`. Tapa y cigüeñal siguen el mismo orden que
+en el piloto de una semana. En los cortes de turno, la cola de las dos
+personas de lavado queda en cero salvo apuntes de `1` y `2` peticiones. No aparece
+otra deriva en `CUL-02` ni en `CUL-04`: sus picos son `16` y `10` piezas.
+
+Esa trayectoria no añade una quinta cámara, no parte el reglaje y no cambia
+la caja de cribado. La respuesta con averías sigue siendo un foco
+experimental: una cola alta a `98 %` no incorpora otra lavadora antes del
+cribado de fincas. Para reproducir el nominal, ejecutar
+`bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --lavado dedicado --piezas 18000 --nominal`.
