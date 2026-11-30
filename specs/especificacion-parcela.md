@@ -120,10 +120,11 @@ En el [ensayo cinemático](../scripts/comprobar_maniobras_u45.py), el
 articulado convencional mide **`16,49 × 2,55 m`**. Con origen en la
 esquina sudoeste de la nave, las puertas se ensayan en `x = 0` y
 `y = 65,4 m` (`OUT`) y `82,4 m` (`IN`). Las plazas de estudio están
-en `x = −36…−32 m`, `y = 8…28 m` y `97…117 m`. Una salida hacia
-delante por puerta, con giro de 90° a radio del eje tractor de `15 m`
-y recta de `20 m`, alcanza `28,588 m` de fondo máximo con paso de
-muestreo de `0,10 m`. Quedan `3,412 m` hasta el borde de la playa.
+en `x = −36…−32 m`, `y = 8…28 m` y `97…117 m`. Las salidas hacia
+delante giran al sur en `OUT` y al norte en `IN`. Cada giro de 90° a
+radio del eje tractor de `15 m`, seguido de `20 m` en recta, alcanza
+`28,588 m` de fondo máximo con paso de muestreo de `0,10 m`.
+Quedan `3,412 m` hasta el borde de la playa.
 Las separaciones geométricas mínimas son `14,167 m` al otro vehículo
 atracado y `4,1935 m` a los vehículos en espera. Entre los dos barridos
 locales quedan al menos `13,884 m` en el eje longitudinal de fachada.
@@ -138,8 +139,9 @@ prolongados, hay que retener o reprogramar camiones antes de su salida.
 Para admitir una finca, cerrar la trayectoria desde calle y portería
 hasta espera y puerta, y comprobar la salida por delante, la articulación
 inicial alcanzable, los límites del vehículo, las holguras de seguridad
-y el vial PCI libre con esperas ocupadas. El cálculo parcial tampoco
-autoriza maniobras simultáneas.
+y el vial PCI libre con esperas ocupadas. Enlazar ambos extremos de la
+playa con el acceso o recalcular las trayectorias para la embocadura de
+la finca. La simultaneidad completa queda sin demostrar.
 
 `TRUNK-DIV-W` queda reservado para servicio interior. La operación
 ensayada de articulados discurre por la playa y no usa sus `42,4 m` de
