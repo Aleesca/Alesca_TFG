@@ -438,7 +438,7 @@ class MotorPiloto(MotorManutencion):
         return super().correr(*args, **kwargs)
 
 
-def _entradas():
+def _entradas(*, lavado_dedicado=False):
     """Carga las rutas, el personal, la flota y la calidad del caso comercial."""
     caso = det.construir_referencia()
     rutas = rutas_comerciales_dedicadas(caso)
@@ -471,6 +471,12 @@ def _entradas():
     )
     plazas = manut["ensayos"]["base"]["capacidad_piezas"]
     flota = manut["flota_base_85"]
+    if lavado_dedicado:
+        # Dos personas de la misma dotación cubren el lavado. El parque y las plazas no cambian.
+        dotacion = dict(dotacion)
+        dotacion["CUL"] -= 2
+        dotacion["lavado_culata"] = 2
+        grupos["lavadora_culata"] = "lavado_culata"
 
     distancias = datos.load(
         ENCAJE_COMERCIAL,
@@ -734,15 +740,23 @@ def _estadistica_caudal(corridas):
     return por_familia
 
 
-def calcular(*, piezas=9000, replicas=4, procesos=1, comprobar=False):
+def calcular(
+    *,
+    piezas=9000,
+    replicas=4,
+    procesos=1,
+    comprobar=False,
+    lavado="base",
+    solo_nominal=False,
+):
     """Contrasta nominal, parada puntual, rearranque y sensibilidades de avería."""
-    entradas = _entradas()
-    _, parque, takt, opciones = entradas
+    rutas, parque, takt, opciones = _entradas(lavado_dedicado=lavado == "dedicado")
+    entradas = rutas, parque, takt, opciones
     if not 1800 <= piezas <= MAX_PIEZAS // len(det.FAMILIAS) or any(
         piezas % n
         for n in (
             BLOQUE,
-            *(p.piezas_ciclo for r in entradas[0].values() for p in r),
+            *(p.piezas_ciclo for r in rutas.values() for p in r),
             *(t.carga for c in opciones["cadenas"].values() for t in c),
         )
     ):
@@ -751,6 +765,15 @@ def calcular(*, piezas=9000, replicas=4, procesos=1, comprobar=False):
         )
     nominal, fines_nominal = _correr(entradas, piezas, Politica(), comprobar=comprobar)
     nominal["estabilidad"] = _tramos(nominal)
+    if solo_nominal:
+        return {
+            "objetivo_pz_h": 3600 / takt,
+            "entradas_pz_h": 3600 / takt,
+            "lavado": lavado,
+            "horas_calendario_anual": HORAS_ANUALES,
+            "semilla": SEMILLA,
+            "nominal": nominal,
+        }
     inicio_paro = 4 * TURNO_S
     fallo = FalloExplicito("torno_pistas_OP20", 0, inicio_paro, 45 * 60)
     puntual, fines_paro = _correr(entradas, piezas, Politica(fallos=(fallo,)))
@@ -824,6 +847,8 @@ def calcular(*, piezas=9000, replicas=4, procesos=1, comprobar=False):
                 grupos[nombre].append(resultado)
     return {
         "objetivo_pz_h": 3600 / takt,
+        "entradas_pz_h": 3600 / takt,
+        "lavado": lavado,
         "horas_calendario_anual": HORAS_ANUALES,
         "semilla": SEMILLA,
         "nominal": nominal,
@@ -843,6 +868,17 @@ def main():
     p.add_argument("--replicas", default=4, type=int)
     p.add_argument("--procesos", default=1, type=int)
     p.add_argument(
+        "--lavado",
+        choices=("base", "dedicado"),
+        default="base",
+        help="dedicado pasa dos personas de culata al lavado, sin cambiar parque ni takt",
+    )
+    p.add_argument(
+        "--nominal",
+        action="store_true",
+        help="emite solo la trayectoria nominal",
+    )
+    p.add_argument(
         "--comprobar",
         action="store_true",
         help="verifica el balance nominal en cada evento",
@@ -850,7 +886,20 @@ def main():
     a = p.parse_args()
     if not 0 <= a.replicas <= MAX_REPLICAS or a.procesos < 1:
         p.error(f"se requieren de 0 a {MAX_REPLICAS} réplicas y al menos un proceso")
-    print(json.dumps(calcular(**vars(a)), ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            calcular(
+                piezas=a.piezas,
+                replicas=a.replicas,
+                procesos=a.procesos,
+                comprobar=a.comprobar,
+                lavado=a.lavado,
+                solo_nominal=a.nominal,
+            ),
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

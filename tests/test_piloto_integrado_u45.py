@@ -1,4 +1,4 @@
-from piloto_integrado_u45 import PAUSA_S, Auditoria, MotorPiloto
+from piloto_integrado_u45 import PAUSA_S, Auditoria, MotorPiloto, _entradas
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import FalloExplicito, Politica
 from simulacion_estocastica.personal_planta import fases_reserva
@@ -6,6 +6,22 @@ from simulacion_estocastica.personal_planta import fases_reserva
 
 def paso(nombre):
     return det.Paso(nombre, 1, (det.Suboperacion(nombre, 10, 0, 1, nombre),))
+
+
+def test_lavado_dedicado_reparte_dos_personas_sin_cambiar_parque_ni_plazas():
+    _, parque_base, takt_base, base = _entradas()
+    _, parque_ajustado, takt_ajustado, ajustado = _entradas(lavado_dedicado=True)
+
+    assert parque_ajustado == parque_base
+    assert takt_ajustado == takt_base
+    assert ajustado["plazas"] == base["plazas"]
+    assert sum(ajustado["dotacion"].values()) == sum(base["dotacion"].values()) == 78
+    assert base["dotacion"]["CUL"] == 40
+    assert ajustado["dotacion"]["CUL"] == 38
+    assert ajustado["dotacion"]["lavado_culata"] == 2
+    assert "lavado_culata" not in base["dotacion"]
+    assert ajustado["grupo_por_recurso"]["lavadora_culata"] == "lavado_culata"
+    assert base["grupo_por_recurso"]["lavadora_culata"] == "CUL"
 
 
 def test_pausa_escalonada_retiene_pieza_y_el_laboratorio_demora_la_liberacion():

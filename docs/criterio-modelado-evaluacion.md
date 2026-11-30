@@ -455,15 +455,66 @@ una operación continua al takt durante esas horas activas. Las `5.640 h/año`
 ya descuentan el cierre base. El saldo de transición se calcula con las
 horas activas de vaciado y rearranque.
 
-El nominal integrado deja sin acreditar la capacidad anual conjunta. Como
+El nominal sin personal dedicado a lavado deja sin acreditar la capacidad
+anual conjunta. Como
 referencia, mantener el caudal medio medido de culata (`52,965 pz/h`) durante
 todas las horas del calendario daría unas `298.724` salidas, incluso antes
 del rearranque y de descontar rechazos. Es una extrapolación de la ventana
-con atraso creciente. Para estimar una capacidad sostenible quedan por
-resolver la deriva en `CUL-03`, el espacio de retención y el régimen de
-paradas y arranques fuera del cierre de agosto.
+con atraso creciente. El [ajuste de lavado](#ajuste-de-operación-de-cul-03)
+contrasta la asignación de personal. El programa anual sigue siendo la
+hipótesis de `303.461` entradas, con su rendimiento, el cierre de agosto y
+el saldo de rearranque.
 
 Para reproducir los cortes, colas y máximos, ejecutar
 `bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --piezas 9000 --replicas 4 --procesos 8`.
 La salida del piloto se calcula desde las entradas del almacén y se emite
 por consola.
+
+### Ajuste de operación de CUL-03
+
+Cuatro cámaras a `200 + 30 s` por entrada admiten unas `62,6 pz/h`. El hueco
+respecto de `53,805 pz/h` no es falta de cámara. Se compararon `3.600`
+entradas por familia en nominal, al takt de estudio y con la espera de lavado
+abierta. El caudal de la tabla es la media entre las horas `16` y `64`.
+
+| Ajuste ensayado | Caudal de culata (pz/h) | Pico antes de CUL-03 (pz) |
+| --- | ---: | ---: |
+| Cuatro lavadoras y 40 personas polivalentes de culata | 52,917 | 74 |
+| Mismos medios y reglaje de 300 s manuales más 300 s automáticos | 53,333 | 57 |
+| Cuatro lavadoras, con dos de las 40 personas dedicadas a lavado | 53,896 | 26 |
+| Quinta lavadora y 40 personas polivalentes | 53,750 | 6 |
+
+El candidato conserva cuatro lavadoras, el reglaje de `600 s` entero como
+reserva manual y los `78` puestos. Pasa dos personas del grupo de culata a
+carga, descarga y reglaje. En esta ventana el WIP de culata pasa de `101` a
+`99` y `97`. Partir el reglaje deja la cola en `57` piezas. La quinta cámara
+deja el caudal en `53,750 pz/h` y el WIP termina en `104`. Ninguna de las dos
+entra en este paso. La plantilla y el aparcamiento no cambian.
+
+La ventana de `3.600` solo elige el candidato. El cierre es una trayectoria
+nominal de dos ciclos de `9.000` entradas por familia, con un solo arranque,
+cuatro lavadoras, la dotación `38+2` y el takt de estudio. El segundo ciclo
+empieza a las `167,27 h`. Sus cortes de turno análogos a las horas `16`, `88`
+y `160` caen en `184`, `256` y `328 h`.
+
+| Familia | Caudal 184–256 h (pz/h) | Caudal 256–328 h (pz/h) | WIP a 184, 256 y 328 h (pz) |
+| --- | ---: | ---: | ---: |
+| Culata | 53,875 | 53,819 | 101 → 96 → 95 |
+| Tapa | 53,736 | 53,875 | 30 → 35 → 30 |
+| Cigüeñal | 53,833 | 53,778 | 217 → 215 → 217 |
+
+En esos tres cortes la cola anterior a `CUL-03` tiene `0`, `5` y `6` piezas.
+Dentro del segundo ciclo, en los cortes de turno, queda entre `0` y `8`. El
+máximo de toda la trayectoria es de `26` piezas, frente a `161` con las `40`
+personas polivalentes. Entre las horas `184` y `328` el WIP de culata baja de
+`101` a `95`. En el corte de `9.000` entradas hay `100` culatas en curso y,
+al completar las `18.000`, `106`. Tapa y cigüeñal siguen el mismo orden que
+en el piloto de una semana. En los cortes de turno, la cola de las dos
+personas de lavado queda en cero salvo apuntes de `1` y `2` peticiones. No aparece
+otra deriva en `CUL-02` ni en `CUL-04`: sus picos son `16` y `10` piezas.
+
+Esa trayectoria no añade una quinta cámara, no parte el reglaje y no cambia
+la caja de cribado. La respuesta con averías sigue siendo un foco
+experimental: una cola alta a `98 %` no incorpora otra lavadora antes del
+cribado de fincas. Para reproducir el nominal, ejecutar
+`bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --lavado dedicado --piezas 18000 --nominal`.

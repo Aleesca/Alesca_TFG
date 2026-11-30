@@ -700,7 +700,7 @@ recuperación, asignación de flota y saldo en
 Según la [secuencia de lavado y liberación](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata)
 (`303.461` entradas, `4.794 h` efectivas/unidad = `5.640 × 0,85`, reglaje c/20
 piezas incluido; la fila `4 / 5` de `CUL-03` se conserva como condicionante
-histórico de `A = 0,85` frente al parque vigente de `4` lavadoras validadas en DES):
+de disponibilidad `A = 0,85` frente al parque comercial de `4` lavadoras):
 
 | Recurso | Ciclo + reglaje, s/entrada | Entradas por hora efectiva y unidad | Entradas anuales por unidad | Nominal / condicionado | Uso condicionado |
 | --- | ---: | ---: | ---: | ---: | ---: |
