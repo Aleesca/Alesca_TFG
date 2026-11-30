@@ -119,11 +119,22 @@ segundo patio de `32 m` ni se vuelve a fachadas opuestas.
 
 | Condición de admisión | Evidencia solicitada para la parcela |
 | --- | --- |
-| Electricidad de proceso y auxiliares | Punto de conexión, potencia y plazo de disponibilidad. Prever el espacio de transformación cuando proceda. Contrastar la capacidad con la carga simultánea de mecanizado, inducción, horno, lavado y auxiliares al cerrar equipos. |
-| Agua para personal y proceso | Punto de conexión, caudales, presión y calidad disponibles. Confirmar el agua potable y cómo se suministra la requerida para lavado y otros usos de proceso. |
-| Agua para protección contra incendios | Caudal, presión y autonomía que pueda acreditar la solución PCI, mediante red o reserva propia. La existencia de red de agua del parque no acredita esa prestación. |
-| Saneamiento y gestión de efluentes | Identificar destino y conexiones de sanitarias, pluviales e industriales. Pedir condiciones de aceptación de caudal y composición de descarga industrial, y prever el pretratamiento necesario. Confirmar con el titular de la red o la autoridad de vertido, según el destino. [Texto refundido de la Ley de Aguas, arts. 100 y 101](https://www.boe.es/buscar/act.php?id=BOE-A-2001-14276). |
+| Electricidad de proceso y auxiliares | Registrar el punto de conexión y, si están documentados para la finca, la capacidad asignable, el plazo y la necesidad de reservar espacio para transformación. |
+| Agua para personal y proceso | Identificar la red de agua potable y la opción de suministro para lavado y otros usos de proceso. Registrar caudal, presión y calidad donde consten. |
+| Agua para protección contra incendios | Identificar la red o posibilidad de reserva propia. Registrar el caudal, la presión y la autonomía acreditados para la finca, si constan. |
+| Saneamiento y gestión de efluentes | Identificar destino y conexiones de sanitarias, pluviales e industriales. Registrar las condiciones documentadas por el titular de la red o la autoridad de vertido, incluidos los límites de descarga y la exigencia de pretratamiento cuando consten. [Texto refundido de la Ley de Aguas, arts. 100 y 101](https://www.boe.es/buscar/act.php?id=BOE-A-2001-14276). |
 | Retirada de residuos industriales | Acreditar una vía de retirada mediante gestores habilitados y el acceso de sus vehículos. Prever almacenamiento y recogida por corrientes, con separación de viruta de aluminio, viruta férrea y lodos de rectificado CBN. |
-| Servicios ligados a los equipos y a la operación | Confirmar cobertura de telecomunicaciones. Comprobar gas u otro suministro energético específico si lo exige el equipo seleccionado. Prever la generación interior de aire comprimido u otros auxiliares cuando corresponda. |
+| Servicios ligados a los equipos y a la operación | Registrar la cobertura de telecomunicaciones. Identificar gas u otro suministro energético específico si lo exige el equipo, así como la necesidad de aire comprimido u otros auxiliares interiores. |
 
-La confirmación de un servicio debe identificar el punto de acometida o la solución autónoma viable y sus condiciones. La potencia, el agua, los efluentes y los residuos totales quedan pendientes de dimensionado con las cargas y consumos de los equipos y sus simultaneidades. Registrar cada requisito como `cumple`, `inconcluso` o `incumple`, con evidencia y lote. Una incompatibilidad demostrada excluye la opción. La ausencia de datos conserva la condición inconclusa y se trata según la puerta de admisión de [SPEC-001](SPEC-001-evaluacion-emplazamientos-ahp.md). [Servicios y redes publicados](../docs/definicion-emplazamiento.md#servicios-y-redes-publicadas).
+El TFG identifica los servicios del proceso y contrasta la infraestructura
+documentada de cada finca. El cálculo de cargas y simultaneidades, la potencia
+total de conexión y el dimensionado de acometidas, redes y demás instalaciones
+corresponden al proyecto de ingeniería paralelo.
+
+Registrar cada requisito como `cumple`, `inconcluso` o `incumple`, con evidencia
+y lote. Para dar un servicio por confirmado, identificar el punto de conexión
+o la solución autónoma documentada y sus condiciones. Una incompatibilidad
+demostrada excluye la opción. Si falta evidencia de la capacidad de la finca,
+incluido el caso en que solo se acredita la red del parque, la comprobación
+queda inconclusa según
+[SPEC-001](SPEC-001-evaluacion-emplazamientos-ahp.md). [Servicios y redes publicados](../docs/definicion-emplazamiento.md#servicios-y-redes-publicadas).

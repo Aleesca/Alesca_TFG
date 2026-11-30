@@ -222,18 +222,16 @@ preliminares no son una certificación de acceso.
 
 Los totales de potencia, agua, efluente y residuos siguen en null en
 produccion-preliminar.json (`data/emplazamiento/produccion-preliminar.json`).
-Por decisión del autor, esas demandas se fijarán con la distribución de planta,
-las máquinas y el cálculo de producción. El
-[inventario comercial](inventario-equipos-comerciales.md#acometidas-y-corrientes-residuales)
-recoge las cotas y cargas parciales de catálogo y el balance inicial de
-remoción de material. La comparación preliminar admite
-que la comprobación de servicios quede pendiente.
-El contraste por candidatura distingue la red publicada del parque de la
-capacidad asignada a la parcela: PLATEA anuncia electricidad, agua y tratamiento sin cifras de
-LI-1.7 y PLAZA publica la red del parque, incluidos 240 MW de capacidad total,
-sin asignarlos a ALI-30. La reserva SUP-05-06 no está dimensionada con estos totales. Si
-la demanda, cuando exista, supera esa capacidad no publicada o no hay
-aceptación del efluente, se revisan la reserva y la candidatura.
+La [ficha de parcela](../specs/especificacion-parcela.md#suministros-y-servicios)
+delimita el contraste documental del TFG y el alcance del proyecto de
+instalaciones. El [inventario comercial](inventario-equipos-comerciales.md#acometidas-y-corrientes-residuales)
+conserva datos parciales de catálogo y el balance de remoción de material.
+`SUP-05-06` es una reserva conceptual.
+
+El contraste por candidatura distingue lo publicado para el parque de lo
+acreditado para cada finca. PLATEA anuncia electricidad, agua y tratamiento
+sin cifras para LI-1.7. Los 240 MW anunciados por PLAZA corresponden al parque
+y la capacidad asignable a ALI-30 sigue inconclusa.
 
 ## Precio y utilidad del suelo
 
