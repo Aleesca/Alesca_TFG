@@ -143,12 +143,17 @@ autoriza maniobras simultáneas.
 
 `TRUNK-DIV-W` queda reservado para servicio interior. La operación
 ensayada de articulados discurre por la playa y no usa sus `42,4 m` de
-fondo de saco ni sus `5 m` de ancho. La bolsa de referencia de
+fondo de saco ni sus `5 m` de ancho. Al excluir del grafo de manutención
+los primeros `36 m` desde la fachada, se conservan los `52` pares
+origen-destino y quedan `6 m` de contacto con `OP-IN`. Solo se acortan
+`L-01` y `L-03A` (18 m de eje en cada uno). Esta variante permite
+ensayar el servicio desde el extremo interior, con la entrada directa de
+`OP-IN` a `ALM-ENT`. La bolsa de referencia de
 `19,5 × 16 m` de la I aporta `11 m` más de ancho; ensayada junto a
-fachada en la U solapa `214,5 m²` con `OP-IN`. Antes de exigir una
-bolsa, comprobar la ruta y el retorno del equipo real de manutención o
-la salida por un portón de servicio. Si su operación exige una bolsa,
-determinar su posición y revisar el encaje interior y exterior.
+fachada en la U solapa `214,5 m²` con `OP-IN`. Comprobar el giro del
+equipo de manutención en el tramo útil, su retorno y la segregación de
+pasos antes de cerrar el fondo de saco al tránsito. Si el servicio exige
+una bolsa, determinar su posición y revisar el encaje interior y exterior.
 
 ### Uso, acceso y agrupación
 

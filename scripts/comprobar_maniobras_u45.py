@@ -8,12 +8,17 @@ las plazas de espera y los márgenes operativos.
 import json
 import math
 from itertools import combinations
+from pathlib import Path
 
 from shapely.geometry import box
 
+import almacen_datos as datos
 import calcular_maniobras_preliminares as motor
+from _encaje_iu_grafo import build_aisle_graph_and_distances
+from calcular_encaje_comercial import _distancia_od_layout
 from diagnosticar_maniobras_implantaciones import simulate_route
 
+RESULTADOS = Path(__file__).resolve().parents[1] / "data/distribucion-planta/resultados"
 VEHICULO = {"geometria": "convencional"}
 FRENTES = {"OUT": (59.4, 71.4), "IN": (76.4, 88.4)}
 PLAYA = box(-32, 0, 0, 125.2)
@@ -140,5 +145,46 @@ def calcular():
     }
 
 
+def contrastar_troncal():
+    """Comprueba los pares internos dejando fuera de ruta 36 m del extremo oeste."""
+    layout = datos.load(
+        RESULTADOS / "encaje-comercial.json", pointer="/layouts/U-45/layout"
+    )
+    pares = datos.load(
+        RESULTADOS / "encaje-espacial-iu.json",
+        pointer="/intralogistica_y_distancias/matriz_origen_destino",
+    )
+    inicio = 36.0
+    variante = dict(
+        layout,
+        elementos=[
+            dict(bloque, x_m=inicio, ancho_m=round(bloque["ancho_m"] - inicio, 3))
+            if bloque["id"] == "TRUNK-DIV-W"
+            else bloque
+            for bloque in layout["elementos"]
+        ],
+    )
+    base = build_aisle_graph_and_distances(layout)["distancia_fn"]
+    red = build_aisle_graph_and_distances(variante)
+    cambios = {}
+    for par in pares:
+        original = _distancia_od_layout(base, par["origen"], par["destino"])
+        corta = _distancia_od_layout(red["distancia_fn"], par["origen"], par["destino"])
+        if original != corta:
+            cambios[par["id"]] = [original, corta]
+    return {
+        "tramo_excluido_m": inicio,
+        "pares_conectados": len(pares),
+        "distancias_eje_modificadas_m": cambios,
+        "extremo_grafo": [
+            hoja["punto_m"]
+            for hoja in red["nodos_hoja_grafo_ejes"]
+            if "TRUNK-DIV-W" in hoja["aisles"]
+        ],
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps(calcular(), ensure_ascii=False, indent=2, allow_nan=False))
+    resultado = calcular()
+    resultado["contraste_grafo_troncal"] = contrastar_troncal()
+    print(json.dumps(resultado, ensure_ascii=False, indent=2, allow_nan=False))
