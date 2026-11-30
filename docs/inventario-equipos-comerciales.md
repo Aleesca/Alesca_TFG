@@ -169,7 +169,7 @@ de los recorridos.
 | `OP-120` | 3 | Lavado dirigido a alta presión de galerías y secado. LPW ofrece soluciones adaptadas. [Catálogo LPW](https://www.lpw-reinigungssysteme.de/data/uploads/downloads/LPW-More-than-Cleaning.en.pdf). | Equipo que acredite ≤1,5 mg en galerías, ciclo y consumos por receta. |
 | `OP-130` | 2 | CEMB ZBK200-TA, comparador de equilibrado automático. El catálogo de familia desglosa el modelo ZBK200/G/TT. [Gama CEMB](https://www.cemb.com/en/industry/balancing-machines-for-special-purpose/crankshafts/) · [Catálogo](https://www.kmc.se/wp-content/uploads/2025/05/CEMB_Crankshafts.pdf). | Capacidad y repetibilidad con la pieza real, corrección radial, ciclo, aspiración seca y acometidas del modelo ofertado. |
 | `SUP-03` | Por dimensionar | ZEISS CONTURA para medición. Pall/Leica PCCL y PCCXL para extracción por enjuague a presión, con cuerpos de 2.095 × 911 × 2.304 y 2.495 × 1.215 × 2.662 mm, respectivamente. La cabina usa disolvente presurizado recirculado y requiere alimentación eléctrica y salida de extracción. [ZEISS](https://qualityforum.zeiss.com/migration/images/4521_1758ceda87d840003bcdc02d5524183a.pdf) · [Pall/Leica, p. 2](https://www.pall.com/content/dam/pall/industrial-manufacturing/literature-library/non-gated/PCC-LEICA%20datasheet%20(2).pdf). | Volumen de medida y apertura de extracción con útiles, control ambiental, rugosimetría, circuitos de extracción dedicados para Al y Fe con blanco verificado, filtrado, secado, balanza y análisis de partículas. |
-| `SUP-05-06` | Por dimensionar | KNOLL CA 100, ejemplo de centrífuga de baño auxiliar, hasta 80 l/min de emulsión o 60 l/min de aceite. La ficha publica versión de 11 kW y 2.309 mm de alto o de 15 kW y 2.366 mm, planta de cuerpo de 817 × 790 mm y cotas L1/B1 ampliadas de 1.017 × 1.230 mm y capacidad por carga de lodo de 4,2 kg o 4 l. [Sistemas centrales](https://www.knoll-mb.de/fileadmin/Home/Zentralsysteme/KNOLL-Data-sheet-Central-systems-Overall-brochure-EN.pdf) · [CA 100, p. 4](https://www.knoll-mb.de/fileadmin/Home/Einzelanlagen/Filteranlagen/Fluessigkeitszentrifuge_CA_100/KNOLL-Data-sheet-Filter-system-Fluid-centrifuge-CA100-EN.pdf). | Red segregada Al/Fe, caudales simultáneos, filtración dedicada de aceite CBN, depósitos y transporte de virutas y lodos. Los caudales de la centrífuga corresponden al tratamiento interno del baño. Calcular el caudal efectivo considerando su regeneración, de al menos cinco minutos. |
+| `SUP-05-06` | Reserva conceptual | KNOLL CA 100, ejemplo de centrífuga de baño auxiliar, hasta 80 l/min de emulsión o 60 l/min de aceite. La ficha publica versión de 11 kW y 2.309 mm de alto o de 15 kW y 2.366 mm, planta de cuerpo de 817 × 790 mm y cotas L1/B1 ampliadas de 1.017 × 1.230 mm y capacidad por carga de lodo de 4,2 kg o 4 l. [Sistemas centrales](https://www.knoll-mb.de/fileadmin/Home/Zentralsysteme/KNOLL-Data-sheet-Central-systems-Overall-brochure-EN.pdf) · [CA 100, p. 4](https://www.knoll-mb.de/fileadmin/Home/Einzelanlagen/Filteranlagen/Fluessigkeitszentrifuge_CA_100/KNOLL-Data-sheet-Filter-system-Fluid-centrifuge-CA100-EN.pdf). | Red segregada Al/Fe, filtración dedicada de aceite CBN, depósitos y transporte de virutas y lodos. Los caudales de la centrífuga corresponden al tratamiento interno del baño. El cálculo de la instalación debe considerar el caudal simultáneo y el tiempo de regeneración de al menos cinco minutos. |
 
 ## Estanterías y manutención
 
@@ -312,18 +312,16 @@ de los recorridos.
 
 ## Acometidas y corrientes residuales
 
-Tres hornos de la variante estudiada sumarían 288 kW nominales de
-calefacción. Es un subtotal de catálogo previo a la selección y al
-dimensionado de la acometida. Los valores de husillo y de centrífuga son
-también parciales. El dimensionado eléctrico
-requiere potencia conectada por versión, periféricos, cargadores y
-simultaneidad de los modos de producción, lavado y tratamientos térmicos.
-Para el agua de proceso se necesitan volúmenes de cubas, frecuencia de
-renovación, reposición por arrastre y evaporación, y requisitos de calidad.
-El efluente se calcula con las purgas y vaciados y su composición tras el
-pretratamiento. La frecuencia de renovación y las pérdidas determinan el caudal
-de acometida. Quedan pendientes los cuatro totales en
-`data/emplazamiento/produccion-preliminar.json`.
+El horno candidato para `OP-80` tiene `96 kW` de calefacción nominal de
+catálogo por unidad (`288 kW` para tres hornos). La cesta de `36` piezas y
+el ciclo de `5.040 s` son hipótesis del DES. El análisis térmico, incluida
+la comprobación de uniformidad con la carga prevista y el CFD, queda fuera
+del TFG.
+
+El inventario aporta al cribado de parcela los servicios requeridos y las
+cargas parciales publicadas. La potencia total de conexión, la simultaneidad
+y el dimensionado de acometidas y redes corresponden al proyecto de
+instalaciones. [Comprobación documental por parcela](../specs/especificacion-parcela.md#suministros-y-servicios).
 
 Como balance parcial de sólidos, la remoción de material de las tres rutas
 suma **1.328,95 t/año** con la hipótesis de producción registrada.

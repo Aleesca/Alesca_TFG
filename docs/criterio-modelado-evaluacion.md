@@ -191,10 +191,8 @@ esperas separadas de `sobre_recurso`) ya está integrado en el
 publicados en `data/fabricacion/resultados/contraste-personal-estocastico.json`
 y analizados en
 [dimensionado-plantilla.md](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos).
-Siguen pendientes la elección de plantilla industrial y su conversión a nómina,
-los relevos y turnos (`paradas`), los desplazamientos físicos en polivalencia,
-la cola del laboratorio compartido, las leyes generales de fallo (`LeyFallo`) y
-la integración de la logística del layout en la campaña estocástica.
+La cobertura operativa por turno se ha ensayado por separado. Queda por
+comprobarla con el [piloto integrado por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual).
 
 Python es la plataforma principal del modelo reproducible. Simio queda como
 ampliación opcional para contraste o visualización si está disponible y aporta
@@ -349,10 +347,26 @@ ciclos de preparación (`contraste-disponibilidad-estocastica-largo.json` y
 entradas como antecedente identificado), dejando explícitas las cotas de
 precisión en `A980_ZF` y la deriva de horizonte finito de `A950_estres` con `3`
 mantenedores (cuya sensibilidad con más mantenedores queda reservada para otro
-contraste). El [ensayo de cobertura por turno](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)
-modela por separado las pausas, los relevos y los desplazamientos peatonales.
-Quedan pendientes de integración anual esas reglas, los cierres de calendario
-(`paradas`), la cola del laboratorio compartido y la manutención física. El
-montaje y ensayo del motor, la validación industrial y la calibración en taller
-quedan fuera del estudio. Siguen abiertos los umbrales de decisión industrial
-y la función económica.
+contraste). El montaje y ensayo del motor, la validación industrial y la
+calibración en taller quedan fuera del estudio. Siguen abiertos los umbrales de
+decisión industrial y la función económica.
+
+### Piloto integrado por ventanas y capacidad anual
+
+La siguiente comprobación de `U-45-COM` usa ventanas de varios turnos y un
+ensayo de parada y rearranque. Parte de la
+[dotación operativa de 78 directos](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)
+y usa los grupos de centros de culata dedicados (`8+19+18`). Integra el
+relevo como evento, las pausas, los desplazamientos, las averías con atención
+de mantenimiento, la manutención con plazas finitas y la cola del laboratorio
+`SUP-03`. Comprobar el balance de piezas, el caudal por familia frente a
+`53,805 pz/h`, las colas, el material en curso y la recuperación del atraso.
+Ampliar la ventana si hace falta distinguir el transitorio de una deriva
+sostenida o si una mayor precisión puede cambiar la decisión.
+
+La capacidad anual se estima a partir del caudal sostenido y el calendario de
+`5.640 h/año`, con los efectos de cierres y rearranques calculados por separado.
+El calendario anual se aplica mediante un cálculo agregado y el DES se limita
+a las ventanas de contraste. El caudal y la capacidad obtenidos quedan
+condicionados por los supuestos de operación, el estado del material en curso
+y la estabilidad observada.
