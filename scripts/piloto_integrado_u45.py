@@ -7,10 +7,12 @@ import json
 import math
 import re
 from bisect import bisect_right
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
 from itertools import pairwise
+
+import numpy as np
 
 import almacen_datos as datos
 import modelo_rechazo_produccion as rechazo
@@ -66,6 +68,11 @@ CICLO_H = 21 * 8
 CIERRE_AGOSTO_H = 21 * 24
 HORAS_RETORNO = 24
 LOTE_LIBERACION = {"CUL": 20, "TAP": 4, "CIG": 20}
+COLA_MAX_ABIERTAS = {
+    "lavadora_culata": 12,
+    "banco_tapa": 12,
+    "centro_taladrado_OP60_110": 12,
+}
 
 
 @dataclass(frozen=True)
@@ -109,7 +116,7 @@ class MotorPiloto(MotorManutencion):
         self.pico_cola_transporte = Counter()
         self.pico_cola_mantenimiento = 0
         self.pico_wip = dict.fromkeys(det.FAMILIAS, 0)
-        self.fines_proceso = {f: [] for f in det.FAMILIAS}
+        self.fines_proceso = defaultdict(list)
         self.fin_reparaciones = []
         self.cola_en_corte = {}
 
@@ -153,8 +160,9 @@ class MotorPiloto(MotorManutencion):
         return persona, viaje_s
 
     def _despachar_personal(self, grupo):
-        """Reserva la persona y programa el fin de fase tras desplazamiento y trabajo."""
+        """Reserva la persona y programa el fin de fase sin bloqueo de cabeza de cola antes de pausas."""
         cola = self.peticiones[grupo]
+        omitidas = deque()
         while self.libres[grupo] and cola:
             solicitud, nombre, indice, token = cola[0]
             unidad = self.recursos[nombre].parque[indice]
@@ -168,7 +176,8 @@ class MotorPiloto(MotorManutencion):
             duracion = unidad.segmento_actual.duracion_s
             asignacion = self._seleccionar_persona(grupo, nombre, indice, duracion)
             if asignacion is None:
-                return
+                omitidas.append(cola.popleft())
+                continue
             persona, traslado_s = asignacion
             cola.popleft()
             self.libres[grupo].remove(persona)
@@ -191,6 +200,10 @@ class MotorPiloto(MotorManutencion):
                     n, i, token
                 ),
             )
+        if omitidas:
+            omitidas.extend(cola)
+            cola.clear()
+            cola.extend(omitidas)
 
     def _terminar(self, nombre, indice):
         """Congela la exposición al acabar la fase, aunque quede bloqueada la salida."""
@@ -553,9 +566,40 @@ def _entradas(*, lavado_dedicado=False):
             "cadenas": cadenas,
             "flota": flota,
             "plazas": plazas,
+            "cola_max": dict(COLA_MAX_ABIERTAS),
             "auditorias": dict(auditorias),
         },
     )
+
+
+def _flujos_crn(rutas, parque, rng):
+    """Deriva flujos CRN independientes por (familia, recurso) y (recurso, unidad)."""
+    if rng is None:
+        return None, None
+    rng_ciclos, rng_fallos = rng[0], rng[1]
+    ciclos_por_clave = None
+    fallos_por_unidad = None
+    seq_c = getattr(getattr(rng_ciclos, "bit_generator", None), "seed_seq", None)
+    if seq_c is not None:
+        claves_c = sorted(
+            {(f, p.recurso) for f, ruta in rutas.items() for p in ruta}
+        )
+        hijos_c = seq_c.spawn(len(claves_c))
+        ciclos_por_clave = {
+            clave: np.random.default_rng(hijo)
+            for clave, hijo in zip(claves_c, hijos_c, strict=True)
+        }
+    seq_f = getattr(getattr(rng_fallos, "bit_generator", None), "seed_seq", None)
+    if seq_f is not None:
+        claves_f = sorted(
+            (r, i) for r, u in parque.items() for i in range(u)
+        )
+        hijos_f = seq_f.spawn(len(claves_f))
+        fallos_por_unidad = {
+            clave: np.random.default_rng(hijo)
+            for clave, hijo in zip(claves_f, hijos_f, strict=True)
+        }
+    return ciclos_por_clave, fallos_por_unidad
 
 
 def _correr(entradas, piezas, politica, rng=None, *, comprobar=False):
@@ -569,6 +613,7 @@ def _correr(entradas, piezas, politica, rng=None, *, comprobar=False):
             *(i * TURNO_S for i in range(1, math.floor(fin / TURNO_S) + 1)),
         }
     )
+    rng_ciclos_por_clave, rng_fallos_por_unidad = _flujos_crn(rutas, parque, rng)
     motor = MotorPiloto(
         rutas,
         parque,
@@ -578,6 +623,8 @@ def _correr(entradas, piezas, politica, rng=None, *, comprobar=False):
         conservar_intervalos=False,
         rng_ciclos=None if rng is None else rng[0],
         rng_fallos=None if rng is None else rng[1],
+        rng_ciclos_por_clave=rng_ciclos_por_clave,
+        rng_fallos_por_unidad=rng_fallos_por_unidad,
         **opciones,
     )
     res = motor.correr(

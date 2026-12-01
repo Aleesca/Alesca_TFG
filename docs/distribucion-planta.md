@@ -788,7 +788,7 @@ liberado. Las cuarentenas de recepción y las retenciones intermedias siguen
 en sus puntos de detección.
 
 El [piloto con lavado dedicado](criterio-modelado-evaluacion.md#averías-con-lavado-dedicado)
-da picos de `13` muestras en cola en total y `8` ante CMM. Para piezas
+da picos de `13` muestras en cola en total y `9` ante CMM (`8` en `A996_base`). Para piezas
 retenidas se compara el máximo por familia en nominal, paradas aisladas y
 réplicas de avería. El cómputo de reserva supone un bastidor de estudio de
 `12` piezas y `1,20 × 1,00 m`. La fila geométrica coloca el lado de `1,00 m`
@@ -796,8 +796,8 @@ en la longitud mayor, sin holguras ni superficie de maniobra.
 
 | Zona | Recinto dibujado (m) | Pico retenido (pz) | Bastidores mínimos por piezas | Huella mínima (m²) | Huecos máximos en una fila |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `Q-CUL` | 4 × 7,5 | 62 | 6 | 7,2 | 7 |
-| `Q-TAP` | 4 × 5 | 56 | 5 | 6,0 | 5 |
+| `Q-CUL` | 4 × 7,5 | 63 | 6 | 7,2 | 7 |
+| `Q-TAP` | 4 × 5 | 72 | 6 | 7,2 | 5 |
 | `Q-CIG-FIN` | 4 × 7,5 | 62 | 6 | 7,2 | 7 |
 
 La huella de las piezas entra en la superficie bruta. Tras ampliar `Q-CIG-FIN`
@@ -805,8 +805,10 @@ de `4 × 4 m` a `4 × 7,5 m` (`30,0 m²`, ocupando la banda libre al sur de
 `TRUNK-CIG-M` con `0,60 m` a `OP-140`, `1,00 m` a `OP-130` y `5,50 m` de
 separación Al/Fe sobre `TRUNK-SEP-FE`, sin variar la envolvente de nave),
 `Q-CIG-FIN` aloja hasta `7` bastidores en una fila (`84` piezas), cubriendo el
-pico de `62` piezas (`6` bastidores) igual que `Q-CUL`. En `Q-TAP` la fila se
-agota sin dejar holguras. Para
+pico de `62` piezas (`6` bastidores) igual que `Q-CUL`. En `Q-TAP` (`4 × 5 m`),
+el pico bajo colas acotadas y CRN alcanza `72` piezas (`6` bastidores en
+`A996_base`; `67` en `A980_ZF`), superando la fila única de `5` huecos y
+requiriendo doble fila o ajuste de soporte en fase de detalle. Para
 cerrar el encaje hacen falta el soporte real, la distribución y la maniobra
 con los lotes segregados. Tanto el cálculo de `SUP-03` (`1.012` muestras/año)
 como el piloto DES agrupan en una serie única de `300` piezas tanto las `4`
@@ -1107,16 +1109,17 @@ pueden ocurrir en momentos distintos.
 | Cuatro extremos `ESP-CUL-*` | 12/12 por extremo |
 
 La capacidad finita del modelo acota el material en esos puntos y puede
-bloquear la entrega. Quedan colas sin plaza finita asignada. La espera
-inmediata de `CUL-03` alcanza `33` piezas en `A996_base` y `110` en
-`A980_ZF`, aguas abajo de `CUL-02`. Con cuatro piezas por cuna y el módulo
-de `1,20 m²` se necesitarían como mínimo `9` o `28` cunas (`10,8` o
-`33,6 m²` netos), respectivamente. `WIP-CUL-1` está antes de `CUL-02`.
-También se observan hasta `100` piezas en la cola del banco de tapa y `157`
-en la cola agrupada del centro compartido `OP-60/110`. Para comprobar el
-encaje hay que localizar esas esperas por origen y estado, dimensionar los
-soportes y volver a contrastar con sus límites físicos. Las
-[retenciones de auditoría](#retención-de-auditorías) tienen reserva aparte.
+bloquear la entrega. Además de esas `23` plazas de manutención, el piloto acota
+físicamente a **`12` piezas (`3` cunas de `4`)** con bloqueo propagado aguas
+arriba las tres colas antes abiertas: entrada a `CUL-03` (`lavadora_culata`),
+entrada a `TAP-02` (`banco_tapa`) y entrada agrupada a `OP-60/110`
+(`centro_taladrado_OP60_110`), manteniendo abierta la salida de `OP-60/110` para
+evitar bloqueo circular en el flujo reentrante. En nominal de `18.000` entradas
+y en las réplicas de `A996_base` y `A980_ZF`, las tres respetan el tope
+(`12/12`, `4/12` nominal y `12/12` en averías para `TAP-02`, y `12/12` en
+`OP-60/110`) con vaciado completo y sin sustituir `RES-OP-60` ni invadir el
+pasillo de `4,2 m`. Las [retenciones de auditoría](#retención-de-auditorías)
+tienen reserva aparte.
 
 ## Decisiones y datos pendientes
 

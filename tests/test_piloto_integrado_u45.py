@@ -4,6 +4,7 @@ from piloto_integrado_u45 import (
     MotorPiloto,
     _absorcion_banda,
     _entradas,
+    _flujos_crn,
     _tramos,
 )
 from simulacion_determinista import simulacion_determinista as det
@@ -202,3 +203,80 @@ def test_absorcion_banda_lote_evita_artefacto_y_exige_saldo_final():
     )
     assert abs_pend is None
     assert saldo_pend == 5
+
+
+def test_crn_flujos_identicos_entre_lavado_base_y_dedicado():
+    from simulacion_estocastica.muestreo import flujos
+
+    rutas_b, parque_b, _, _ = _entradas(lavado_dedicado=False)
+    rutas_d, parque_d, _, _ = _entradas(lavado_dedicado=True)
+    c_b, f_b = _flujos_crn(rutas_b, parque_b, next(flujos(20261130, 1)))
+    c_d, f_d = _flujos_crn(rutas_d, parque_d, next(flujos(20261130, 1)))
+    assert set(c_b) == set(c_d)
+    assert set(f_b) == set(f_d)
+    assert c_b[("CIG", "torno_pistas_OP20")].random() == c_d[("CIG", "torno_pistas_OP20")].random()
+    assert f_b[("lavadora_culata", 0)].random() == f_d[("lavadora_culata", 0)].random()
+
+
+def test_cola_finita_propaga_bloqueo_sin_rebasar_limite():
+    from motor_manutencion import Tramo
+
+    rutas = {
+        "CUL": (
+            det.Paso("a", 1, (det.Suboperacion("a", 5, 0, 1, "a"),)),
+            det.Paso("b", 1, (det.Suboperacion("b", 50, 0, 1, "b"),)),
+        )
+    }
+    motor = MotorPiloto(
+        rutas,
+        {"a": 1, "b": 1},
+        Politica(),
+        dotacion={"a": 1, "b": 1},
+        fases=fases_reserva(rutas),
+        cadenas={("CUL", 1): (Tramo("a:sal", "b:ent", "g", 1, 1, 1, 0, 0),)},
+        flota={"g": 1},
+        plazas={},
+        cola_max={"b": 1},
+        ventana=(0, 500),
+        desplazamientos={},
+        auditorias={},
+    )
+    res = motor.correr([det.Llegadas("CUL", 5, 0)], comprobar=True)
+    assert res.base.terminadas["CUL"] == 5
+    assert motor.pico_cola_recurso["b"] <= 1
+    assert motor.recursos["a"].bloqueo_s > 0
+
+
+def test_despachar_personal_evita_bloqueo_cabeza_de_cola_antes_de_pausa():
+    rutas_prueba = {
+        "CUL": (det.Paso("larga", 1, (det.Suboperacion("larga", 100, 0, 1, "larga"),)),),
+        "TAP": (det.Paso("corta", 1, (det.Suboperacion("corta", 5, 0, 1, "corta"),)),),
+    }
+    inicio_pausa = 2 * 3600
+    # Dos recursos comparten 1 operario; llega primero la fase larga (no cabe en 10 s antes de pausa)
+    # y 1 s después la corta (5 s, sí cabe antes de la pausa).
+    motor = MotorPiloto(
+        rutas_prueba,
+        {"larga": 1, "corta": 1},
+        Politica(),
+        dotacion={"G": 1},
+        grupo_por_recurso={"larga": "G", "corta": "G"},
+        fases=fases_reserva(rutas_prueba),
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, inicio_pausa + PAUSA_S + 200),
+        desplazamientos={
+            "distancias_entre_recursos_m": {"larga": {"corta": 0}, "corta": {"larga": 0}}
+        },
+        auditorias={},
+    )
+    res = motor.correr(
+        [
+            det.Llegadas("CUL", 1, 0, inicio_pausa - 10),
+            det.Llegadas("TAP", 1, 0, inicio_pausa - 9),
+        ],
+        comprobar=True,
+    )
+    assert res.salidas_piezas["TAP"][0][2] == inicio_pausa - 4
+    assert res.salidas_piezas["CUL"][0][2] == inicio_pausa + PAUSA_S + 100

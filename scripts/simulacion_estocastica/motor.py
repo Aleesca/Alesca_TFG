@@ -185,6 +185,8 @@ class MotorEstocastico(determinista.Motor):
         *,
         rng_ciclos=None,
         rng_fallos=None,
+        rng_ciclos_por_clave=None,
+        rng_fallos_por_unidad=None,
         horizonte_s: float | None = None,
         dotacion: dict[str, int] | None = None,
         fases=None,
@@ -198,6 +200,12 @@ class MotorEstocastico(determinista.Motor):
         self.politica = politica
         self.rng_ciclos = rng_ciclos
         self.rng_fallos = rng_fallos
+        self.rng_ciclos_por_clave = (
+            dict(rng_ciclos_por_clave) if rng_ciclos_por_clave is not None else None
+        )
+        self.rng_fallos_por_unidad = (
+            dict(rng_fallos_por_unidad) if rng_fallos_por_unidad is not None else None
+        )
         self.horizonte_s = horizonte_s
         self.conservar_intervalos = bool(conservar_intervalos)
         if cortes_s is None:
@@ -466,8 +474,13 @@ class MotorEstocastico(determinista.Motor):
         if unidad.cuenta_fallos >= ley.max_fallos_por_unidad:
             unidad.tope_fallos_alcanzado = True
             return
-        espera = exponencial(self.rng_fallos, ley.media_ttf_s)
-        reparacion = exponencial(self.rng_fallos, ley.media_reparacion_s)
+        rng_f = (
+            self.rng_fallos_por_unidad[(nombre, indice)]
+            if self.rng_fallos_por_unidad is not None
+            else self.rng_fallos
+        )
+        espera = exponencial(rng_f, ley.media_ttf_s)
+        reparacion = exponencial(rng_f, ley.media_reparacion_s)
         instante = desde + espera
         if self.horizonte_s is not None and instante >= self.horizonte_s:
             return
@@ -497,9 +510,14 @@ class MotorEstocastico(determinista.Motor):
             unidad.ttf_operativo_restante = None
             unidad.reparacion_siguiente = 0.0
             return
-        unidad.ttf_operativo_restante = exponencial(self.rng_fallos, ley.media_ttf_s)
+        rng_f = (
+            self.rng_fallos_por_unidad[(nombre, indice)]
+            if self.rng_fallos_por_unidad is not None
+            else self.rng_fallos
+        )
+        unidad.ttf_operativo_restante = exponencial(rng_f, ley.media_ttf_s)
         unidad.reparacion_siguiente = exponencial(
-            self.rng_fallos, ley.media_reparacion_s
+            rng_f, ley.media_reparacion_s
         )
 
     def _activar_reloj_operativo(
@@ -590,15 +608,27 @@ class MotorEstocastico(determinista.Motor):
         super()._programar_llegada(llegada, ordinal)
 
     def _muestrear_suboperacion(
-        self, recurso, sub, num_piezas: int
+        self,
+        recurso,
+        sub,
+        num_piezas: int,
+        familia: str | None = None,
+        nombre: str | None = None,
     ) -> tuple[float, float]:
         """Extrae cobro de preparación y duración de proceso y avanza el contador de lote."""
         contador = recurso.contadores.get(sub.grupo, 0)
+        rng_c = (
+            self.rng_ciclos_por_clave[(familia, nombre)]
+            if self.rng_ciclos_por_clave is not None
+            and familia is not None
+            and nombre is not None
+            else self.rng_ciclos
+        )
         preparacion_unitaria = duracion(
-            self.rng_ciclos, sub.preparacion_s, self.politica.cv_preparacion
+            rng_c, sub.preparacion_s, self.politica.cv_preparacion
         )
         proceso_unitario = duracion(
-            self.rng_ciclos, sub.proceso_s, self.politica.cv_proceso
+            rng_c, sub.proceso_s, self.politica.cv_proceso
         )
         cobro = (
             determinista._inicios_de_lote(contador, num_piezas, sub.lote_preparacion)
@@ -712,7 +742,7 @@ class MotorEstocastico(determinista.Motor):
             tramos = []
             for sub in definicion.suboperaciones:
                 cobro, proceso_unitario = self._muestrear_suboperacion(
-                    recurso, sub, len(piezas)
+                    recurso, sub, len(piezas), familia, nombre
                 )
                 inicio = cursor
                 cursor += cobro
@@ -770,7 +800,7 @@ class MotorEstocastico(determinista.Motor):
 
         for sub in definicion.suboperaciones:
             cobro, proceso_unitario = self._muestrear_suboperacion(
-                recurso, sub, len(piezas)
+                recurso, sub, len(piezas), familia, nombre
             )
             segmentos: deque[_Segmento] = deque()
             if cobro > 0:
