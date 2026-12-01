@@ -128,7 +128,6 @@ def test_documento_publicado_en_sqlite_cumple_esquema_e_invariantes():
             assert sum(perfil["dotacion"].values()) == puestos_esperados[nombre]
         assert set(perfil["escenarios"]) == {"R0", "S1", "S2", "S3"}
 
-        # R0 y S3: métricas únicas e identidad de estancia.
         for escenario in ("R0", "S3"):
             res = perfil["escenarios"][escenario]
             assert res["terminadas"] == dict.fromkeys(familias, PIEZAS_POR_FAMILIA)
@@ -152,7 +151,6 @@ def test_documento_publicado_en_sqlite_cumple_esquema_e_invariantes():
         assert s3["fallos"] == 1
         assert set(s3["recuperacion"]) == set(familias)
 
-        # S1 y S2: identidad de estancia en medias e igualdad de réplicas.
         for escenario in ("S1", "S2"):
             estoc = perfil["escenarios"][escenario]
             assert estoc["replicas"] == diseno["replicas_comunes"]
@@ -167,7 +165,6 @@ def test_documento_publicado_en_sqlite_cumple_esquema_e_invariantes():
                     "media"
                 ] == pytest.approx(componentes, rel=0.0, abs=1e-6)
 
-    # Coherencia de diseno_s2 frente a las semiamplitudes publicadas de S2.
     semiamplitudes = [
         doc["perfiles"][nombre]["escenarios"]["S2"]["estancia_media_s_pieza"][familia][
             "semiamplitud_relativa"

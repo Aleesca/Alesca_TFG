@@ -27,13 +27,11 @@ def test_cobertura_turno_u45_concilia_y_cumple_caudal():
     assert intra["total_conductores_turno_base"] == 16
     assert intra["total_conductores_turno_minima"] == 15
 
-    # Mantenimiento (3 especialidades, 79 máquinas, A980_ZF < 85 %)
     mant = res["mantenimiento"]
     assert mant["especialidades_por_turno"]["total"] == 3
     assert mant["escenarios"]["A980_ZF"]["maquinas_electromecanicas"] == 79
     assert mant["escenarios"]["A980_ZF"]["utilizacion_total_pct"] < 85.0
 
-    # Resumen final
     perfil = res["resumen_plantilla_turno"]["perfil_operativo_recomendado"]
     assert perfil["directos_por_turno"] == 78
     assert perfil["indirectos_por_turno"] == 23

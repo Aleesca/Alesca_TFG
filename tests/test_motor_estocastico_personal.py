@@ -630,8 +630,8 @@ def test_multiples_fallos_consecutivos_misma_pieza_y_segmento():
     fases = {"op": (FaseAtencion(30.0, True, "manual"),)}
     politica = Politica(
         fallos=(
-            FalloExplicito("m", 0, 10.0, 5.0),  # [10, 15)
-            FalloExplicito("m", 0, 22.0, 8.0),  # [22, 30)
+            FalloExplicito("m", 0, 10.0, 5.0),
+            FalloExplicito("m", 0, 22.0, 8.0),
         )
     )
     motor = MotorEstocastico(

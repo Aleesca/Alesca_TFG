@@ -121,7 +121,6 @@ def test_geometria_igualdad_area_conectividad_y_reglas_planta_iu():
             for aid in leaf["aisles"]
         )
 
-    # Paridad exacta de 42 bloques canónicos (49 rectángulos en I, 48 en U con desglose PB SUP-08 y CUL-01)
     rects_I = [e for e in lay_I["elementos"] if e["categoria"] != "aisle"]
     rects_U = [e for e in lay_U["elementos"] if e["categoria"] != "aisle"]
     blocks_I = {e["canonical_id"] for e in rects_I}
@@ -208,7 +207,6 @@ def test_flujos_rectificados_multipuerto_nd_y_sensibilidad():
     assert res_od["delta_U_menos_I_km_ida"] == 4337.43
     assert res_od["diferencia_porcentual_U_vs_I"] == 10.26
 
-    # Calidad, condicionales, residuos y ND preservados
     assert pares["Q-S-TAP-CMM"]["viajes_anuales"] == 15174
     assert pares["Q-S-TAP-EXT"]["origen"] == "TAP-03"
     assert pares["Q-S-TAP-EXT"]["viajes_anuales"] == 1012
@@ -226,7 +224,6 @@ def test_flujos_rectificados_multipuerto_nd_y_sensibilidad():
     assert sens[-1]["niveles_pt"] == 5 and sens[-1]["niveles_ent"] == 3
     assert sens[-1]["suma_almacenes_m2"] == 6519.84
 
-    # Cruces puntuales e interfaces paralelas
     cruces = res["cruces_inevitables"]
     assert len(cruces["cruces_I"]) == 7 and len(cruces["cruces_U"]) == 7
     assert len(cruces["interfaces_paralelas_segregacion"]) >= 4
