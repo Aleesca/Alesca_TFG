@@ -23,14 +23,14 @@ CONTRASTE_PERS = "data/fabricacion/resultados/contraste-personal-estocastico.jso
 METODO_SUP03 = "data/fabricacion/resultados/metodo-humano-sup03.json"
 
 VELOCIDAD_PEATON_M_S = 1.2
-TURNO_S = 8 * 3600.0  # 28.800 s
-PAUSA_S = 20 * 60.0  # 1.200 s por persona y turno
-SOLAPE_RELEVO_S = 10 * 60.0  # 600 s de relevo en puesto
+TURNO_S = 8 * 3600.0
+PAUSA_S = 20 * 60.0  # por persona y turno
+SOLAPE_RELEVO_S = 10 * 60.0  # relevo en puesto
 OLEADAS_PAUSA = 8
 ENTRADAS_TURNO_VENTANA = 540  # ~10,03 h (> 1 turno completo con todas las oleadas)
 HORAS_ANUALES = 5640.0
 ENTRADAS_ANUALES = 303461
-CAUDAL_OBJETIVO_PZ_H = ENTRADAS_ANUALES / HORAS_ANUALES  # 53,8051 pz/h
+CAUDAL_OBJETIVO_PZ_H = ENTRADAS_ANUALES / HORAS_ANUALES
 
 # Mapeo recurso DES -> prefijos/ids de bloque en encaje-comercial U-45
 MAPEO_BLOQUE_U45 = {
@@ -224,7 +224,6 @@ def _simular_turno_directo(
         nonlocal espera_personal_total_s, peticiones_demoradas
         cola = cola_operario[grupo]
         while cola:
-            # Buscar operario libre en t_actual (y no en pausa) con menor desplazamiento
             req_t, _, job = cola[0]
             recurso = job["recurso"]
             idx_maq = job["idx_maq"]
@@ -238,8 +237,8 @@ def _simular_turno_directo(
                     else:
                         candidatos.append((tiempo_desp(op, recurso, idx_maq), op[0], i))
             if not candidatos:
-                # Si todos los operarios libres están en pausa, programar reintento al fin de la primera pausa
                 if prox_pausa_fin < math.inf:
+                    # El evento de liberación reintenta la petición cuando acaba la primera pausa.
                     push_ev(prox_pausa_fin, 0, {"grupo": grupo})
                 return
             candidatos.sort()
@@ -267,7 +266,6 @@ def _simular_turno_directo(
         grupo = grupo_por_recurso[recurso]
         cola_fases = job["fases_pendientes"]
         if not cola_fases:
-            # Liberar máquina y despachar piezas al paso siguiente
             maquinas_libres[recurso].append(job["idx_maq"])
             if cola_maquina[recurso]:
                 sig_job = cola_maquina[recurso].pop(0)
@@ -405,7 +403,7 @@ def _simular_mantenimiento_anual(
     """Simula cola DES de mantenimiento (79 máquinas, 5.640 h) en A996_base y A980_ZF."""
     maquinas_elec = sum(
         u for r, u in parque.items() if r not in RECURSOS_MANUALES
-    )  # 79 máquinas
+    )
     horizonte_s = HORAS_ANUALES * 3600.0
     uso_medio_maquina = 0.85
 
@@ -490,17 +488,17 @@ def calcular() -> dict:
             if paso.recurso != "recepcion":
                 grupo_pol[paso.recurso] = fam
 
-    # Compensación de pausas escalonadas (4 oleadas de 20 min) y desplazamientos en U-45
+    # Compensación de pausas escalonadas y desplazamientos en U-45
     dot_ded_91 = dict(dot_ded_86)
     for rec in ("recepcion", "centro_culata", "metrologia_culata", "centro_tapa", "rectificadora_cbn_OP90"):
-        dot_ded_91[rec] += 1  # +5 correturnos = 91 directos
+        dot_ded_91[rec] += 1
 
     dot_pol_78 = {
-        "recepcion_comun": dot_pol_72["recepcion_comun"] + 1,  # 8
-        "CUL": dot_pol_72["CUL"] + 3,  # 40
-        "TAP": dot_pol_72["TAP"] + 1,  # 13
-        "CIG": dot_pol_72["CIG"] + 1,  # 17
-    }  # 78 directos
+        "recepcion_comun": dot_pol_72["recepcion_comun"] + 1,
+        "CUL": dot_pol_72["CUL"] + 3,
+        "TAP": dot_pol_72["TAP"] + 1,
+        "CIG": dot_pol_72["CIG"] + 1,
+    }
 
     sim_ded_86 = _simular_turno_directo(
         caso, fases, dot_ded_86, grupo_ded, desplazamientos, con_pausas=True, con_desplazamientos=True
@@ -518,8 +516,8 @@ def calcular() -> dict:
     # Conciliación expresa de intralogística (13 pares de línea vs 4 indirectos muelles)
     manut_u45 = contraste_manut["comparativa_resumen_iu"]["U-45"]
     intralogistica = {
-        "pares_linea_base": int(manut_u45["flota_total_con_cul01_local"]["flota_base_total"]),  # 13
-        "pares_linea_minima": int(manut_u45["flota_total_con_cul01_local"]["flota_minima_total"]),  # 12
+        "pares_linea_base": int(manut_u45["flota_total_con_cul01_local"]["flota_base_total"]),
+        "pares_linea_minima": int(manut_u45["flota_total_con_cul01_local"]["flota_minima_total"]),
         "desglose_linea_base": {
             "Al_nave": int(manut_u45["flota_base_85"]["Al"]),
             "Fe_nave": int(manut_u45["flota_base_85"]["Fe"]),
@@ -569,23 +567,21 @@ def calcular() -> dict:
         + mantenimiento["especialidades_por_turno"]["total"]
         + calidad_y_utillaje["calidad_por_turno"]["total"]
         + calidad_y_utillaje["utillaje_y_coordinacion_por_turno"]["total"]
-    )  # 16 + 3 + 2 + 2 = 23
+    )
 
     indirectos_min = (
         intralogistica["total_conductores_turno_minima"]
         + mantenimiento["especialidades_por_turno"]["total"]
         + calidad_y_utillaje["calidad_por_turno"]["total"]
         + calidad_y_utillaje["utillaje_y_coordinacion_por_turno"]["total"]
-    )  # 15 + 3 + 2 + 2 = 22
+    )
 
-    # Perfil operativo recomendado: polivalente_78 (78 directos) + 23 indirectos = 101 personas/turno <= 108 SUP-08
-    # Perfil conservador dedicado: dedicado_91 (91 directos) + 23 indirectos = 114 personas/turno (sensibilidad)
     resumen_plantilla_turno = {
         "perfil_operativo_recomendado": {
             "id": "polivalente_78_con_relevo_pausas",
             "directos_por_turno": 78,
             "indirectos_por_turno": indirectos_base,
-            "total_taller_por_turno": 78 + indirectos_base,  # 101
+            "total_taller_por_turno": 78 + indirectos_base,
             "encaja_en_sup08_108": (78 + indirectos_base) <= 108,
             "holgura_frente_a_108": 108 - (78 + indirectos_base),
             "justificacion": (
@@ -598,14 +594,14 @@ def calcular() -> dict:
             "id": "dedicado_91_con_relevo_pausas",
             "directos_por_turno": 91,
             "indirectos_por_turno": indirectos_base,
-            "total_taller_por_turno": 91 + indirectos_base,  # 114
+            "total_taller_por_turno": 91 + indirectos_base,
             "encaja_en_sup08_108": (91 + indirectos_base) <= 108,
             "exceso_frente_a_108": max(0, (91 + indirectos_base) - 108),
         },
         "sensibilidad_flota_minima": {
             "directos_por_turno": 78,
             "indirectos_por_turno": indirectos_min,
-            "total_taller_por_turno": 78 + indirectos_min,  # 100
+            "total_taller_por_turno": 78 + indirectos_min,
         },
         "desglose_indirectos_base": {
             "intralogistica_total": intralogistica["total_conductores_turno_base"],

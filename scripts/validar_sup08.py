@@ -24,7 +24,7 @@ SUP08_P3_M2 = 720.0
 SUP08_TOTAL_M2 = 2400.0
 COMEDOR_PLAZAS_SENTADA = 84
 COMEDOR_SENTADAS = 2
-COMEDOR_SERVICIOS_MAX = COMEDOR_PLAZAS_SENTADA * COMEDOR_SENTADAS  # 168
+COMEDOR_SERVICIOS_MAX = COMEDOR_PLAZAS_SENTADA * COMEDOR_SENTADAS
 
 
 def _comprobar_aparatos(n_turno: int, fraccion_h: float, etiqueta: str) -> dict:
@@ -83,27 +83,27 @@ def calcular() -> dict:
     """Contrasta la cobertura real de U-45 con el programa de SUP-08."""
     cobertura = datos.load(COBERTURA_TURNO)
     perfil = cobertura["resumen_plantilla_turno"]["perfil_operativo_recomendado"]
-    n_operativo = int(perfil["total_taller_por_turno"])  # 101
-    n_directos = int(perfil["directos_por_turno"])  # 78
-    n_indirectos = int(perfil["indirectos_por_turno"])  # 23
+    n_operativo = int(perfil["total_taller_por_turno"])
+    n_directos = int(perfil["directos_por_turno"])
+    n_indirectos = int(perfil["indirectos_por_turno"])
 
     # Conciliación relevo completo vs punta de diseño (~180-210)
-    relevo_operativo_completo = 2 * n_operativo  # 202
-    relevo_operativo_punta = round(relevo_operativo_completo * 0.90)  # 182
-    relevo_envolvente_completo = 2 * SUP08_ENVOLVENTE_TURNO  # 216
-    relevo_envolvente_punta_min = round(relevo_envolvente_completo * 0.88)  # 190
-    relevo_envolvente_punta_max = round(relevo_envolvente_completo * 0.95)  # 205
+    relevo_operativo_completo = 2 * n_operativo
+    relevo_operativo_punta = round(relevo_operativo_completo * 0.90)
+    relevo_envolvente_completo = 2 * SUP08_ENVOLVENTE_TURNO
+    relevo_envolvente_punta_min = round(relevo_envolvente_completo * 0.88)
+    relevo_envolvente_punta_max = round(relevo_envolvente_completo * 0.95)
 
     # Vestuarios (230 m²): 3 turnos x n + 15 % rotación -> taquillas dobles
-    taquillas_operativas = math.ceil(3 * n_operativo * 1.15)  # 349
-    taquillas_envolvente = math.ceil(3 * SUP08_ENVOLVENTE_TURNO * 1.15)  # 373
+    taquillas_operativas = math.ceil(3 * n_operativo * 1.15)
+    taquillas_envolvente = math.ceil(3 * SUP08_ENVOLVENTE_TURNO * 1.15)
     # Ocupación simultánea en vestuario durante relevo: ~1 turno completo (101-108) cambiando en ventana de 20 min
-    area_vestuario_req_m2 = round(SUP08_ENVOLVENTE_TURNO * 2.0, 1)  # 216,0 m² <= 230,0 m²
+    area_vestuario_req_m2 = round(SUP08_ENVOLVENTE_TURNO * 2.0, 1)
 
     # Comedor (180 m², 84 plazas, 168 servicios en 2 sentadas)
-    comensales_max_operativo_100 = n_operativo + SUP08_DIURNOS  # 143
-    comensales_max_envolvente_100 = SUP08_ENVOLVENTE_TURNO + SUP08_DIURNOS  # 150
-    comensales_esperados_80 = math.ceil(comensales_max_operativo_100 * 0.80)  # 115
+    comensales_max_operativo_100 = n_operativo + SUP08_DIURNOS
+    comensales_max_envolvente_100 = SUP08_ENVOLVENTE_TURNO + SUP08_DIURNOS
+    comensales_esperados_80 = math.ceil(comensales_max_operativo_100 * 0.80)
 
     aparatos_70_30 = _comprobar_aparatos(SUP08_ENVOLVENTE_TURNO, 0.70, "70H_30M_industrial")
     aparatos_50_50 = _comprobar_aparatos(SUP08_ENVOLVENTE_TURNO, 0.50, "50H_50M_paritario")

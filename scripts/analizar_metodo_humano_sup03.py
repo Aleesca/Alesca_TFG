@@ -21,7 +21,7 @@ ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 ABS_TOL = 1e-6
 HORAS_NOMINALES_ANUALES = 5640.0
 DISPONIBILIDAD_REF = 0.85
-HORAS_EFECTIVAS_ANUALES = HORAS_NOMINALES_ANUALES * DISPONIBILIDAD_REF  # 4794.0 h
+HORAS_EFECTIVAS_ANUALES = HORAS_NOMINALES_ANUALES * DISPONIBILIDAD_REF
 MARGEN_EVENTOS_LAB = 0.15
 
 
@@ -336,7 +336,7 @@ def _desglosar_op20(ruta_cig: dict, encaje_comercial: dict) -> dict:
 def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
     """Completa la carga de equipo y atención humana de SUP-03 para CUL, TAP y CIG."""
     lab = catalogo_fases["laboratorio_compartido"]
-    entradas = int(lab["entradas_anuales_por_familia"])  # 303.461
+    entradas = int(lab["entradas_anuales_por_familia"])
     lavadoras_cul03 = next(
         int(p["unidades_validadas_des"])
         for p in recuento["puestos"]
@@ -345,17 +345,17 @@ def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
     if lavadoras_cul03 != 4:
         raise ValueError(f"Se esperaban 4 lavadoras CUL-03 validadas, hay {lavadoras_cul03}")
 
-    muestras_cul_cmm = math.ceil(entradas / 20)  # 15.174
-    muestras_cul_ext = math.ceil(entradas / 300) + (lavadoras_cul03 - 1)  # 1.015
-    muestras_cig_cmm = math.ceil(entradas / 20)  # 15.174
-    muestras_cig_rug = math.ceil(entradas / 50)  # 6.070
-    muestras_cig_ext = math.ceil(entradas / 300)  # 1.012 (1 lavadora OP-120)
-    muestras_cig_met = math.ceil(entradas / 1000)  # 304 (1 por lote de 1.000)
+    muestras_cul_cmm = math.ceil(entradas / 20)
+    muestras_cul_ext = math.ceil(entradas / 300) + (lavadoras_cul03 - 1)
+    muestras_cig_cmm = math.ceil(entradas / 20)
+    muestras_cig_rug = math.ceil(entradas / 50)
+    muestras_cig_ext = math.ceil(entradas / 300)  # 1 lavadora OP-120
+    muestras_cig_met = math.ceil(entradas / 1000)
 
     aud_tap_cmm = lab["auditorias"][0]
     aud_tap_ext = lab["auditorias"][1]
-    tap_cmm_h = float(aud_tap_cmm["carga_equipo_h_anuales"])  # 1264.420833...
-    tap_ext_h = float(aud_tap_ext["carga_equipo_h_anuales"])  # 252.884166...
+    tap_cmm_h = float(aud_tap_cmm["carga_equipo_h_anuales"])
+    tap_ext_h = float(aud_tap_ext["carga_equipo_h_anuales"])
 
     filas = [
         {

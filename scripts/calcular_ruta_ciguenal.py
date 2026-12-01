@@ -52,7 +52,7 @@ def main():
     brida = datos.load(BRIDA)
 
     # OP-60: 4 taladros rectos pasantes Ø5 mm con CoroDrill 865 (vc=80 m/min, f=0,22 mm/rev)
-    vf_op60 = (1000.0 * 80.0 / (math.pi * 5.0)) * 0.22  # 1120,45 mm/min
+    vf_op60 = (1000.0 * 80.0 / (math.pi * 5.0)) * 0.22
     recorrido_op60_mm = sum(
         n["length_through_semi_mm"] + 6.5 for n in gal_nets
     )  # +3,5 entrada +3,0 salida
@@ -66,7 +66,7 @@ def main():
     )  # carga/amarre/tope + 4 indexados/entradas + cambio fresa->broca
 
     # OP-110: 10 agujeros brida Ø10 con Nachi AQRVDS (reutilizando 46,122 s de taladrado-brida-ciguenal.json sin duplicar)
-    t_proceso_op110 = round(brida["tiempo_avance_s"], 2)  # 14,12 s
+    t_proceso_op110 = round(brida["tiempo_avance_s"], 2)
     t_aux_op110 = round(
         brida["ocupacion_incremental_maquina_s"] - brida["tiempo_avance_s"] + 25.0, 2
     )
@@ -295,7 +295,6 @@ def main():
         },
     ]
 
-    # Calcular métricas por operación separando ciclo de estación, residencia de pieza y ocupación equivalente de máquina
     total_residencia_pieza = 0.0
     total_ocupacion_equivalente = 0.0
     total_operario = 0.0
@@ -360,7 +359,6 @@ def main():
             }
         )
 
-    # Cuellos de botella y totales
     cuello = max(
         puestos,
         key=lambda p: (

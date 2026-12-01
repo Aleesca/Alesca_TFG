@@ -52,14 +52,14 @@ def calcular() -> dict:
     val_sup08 = datos.load(VALIDACION_SUP08)
     encaje_u45 = datos.load(ENCAJE_COMERCIAL, pointer="/layouts/U-45")
 
-    n_op = int(val_sup08["contraste_plantilla_turno"]["operativo_u45_por_turno"])  # 101
-    n_env = int(val_sup08["contraste_plantilla_turno"]["envolvente_sup08_por_turno"])  # 108
-    diurnos = int(val_sup08["contraste_plantilla_turno"]["diurnos_oficina"])  # 42
+    n_op = int(val_sup08["contraste_plantilla_turno"]["operativo_u45_por_turno"])
+    n_env = int(val_sup08["contraste_plantilla_turno"]["envolvente_sup08_por_turno"])
+    diurnos = int(val_sup08["contraste_plantilla_turno"]["diurnos_oficina"])
     n_hres01 = 116 + int(
         cobertura["resumen_plantilla_turno"]["perfil_operativo_recomendado"]["indirectos_por_turno"]
-    )  # 139
+    )
 
-    largo_nave_m = float(encaje_u45["layout"]["largo_m"])  # 193,0 m
+    largo_nave_m = float(encaje_u45["layout"]["largo_m"])
     caja_base = encaje_u45["contraste_parcela"]["rectangulo_cribado_base"]
     caja_sens = encaje_u45["contraste_parcela"]["rectangulo_cribado_sensibilidad_35m_334pl"]
 
@@ -69,12 +69,11 @@ def calcular() -> dict:
     esc_env_100 = _calcular_escenario("cribado_envolvente_alpha_100", n_env, diurnos, ALPHA_CONSERVADOR)
     esc_hres_085 = _calcular_escenario("sensibilidad_H_RES_01_alpha_085", n_hres01, diurnos, ALPHA_OPERATIVO)
 
-    # Comprobación geométrica sobre la banda Sur existente de U-45 (193,0 x 44,0 m = 8.492 m²)
+    # Comprobación geométrica sobre la banda Sur existente de U-45.
     fondo_banda_m = float(caja_base["fondo_aparcamiento_sur_m"])
-    superficie_banda_m2 = round(largo_nave_m * fondo_banda_m, 2)  # 8.492,0 m²
-    longitud_util_fila_m = largo_nave_m - 12.0  # 181,0 m (descontando cabeceras de giro/acceso)
+    superficie_banda_m2 = round(largo_nave_m * fondo_banda_m, 2)
+    longitud_util_fila_m = largo_nave_m - 12.0  # Descuenta cabeceras de giro y acceso.
 
-    # Desglose de fondo (m): 4 filas x 5,0 + 2 calles x 6,5 + 2 pasillos peatonales x 2,0 + acera SUP-08 2,5 + cabeceras/drenaje 4,5 = 44,0 m
     fondo_desglose = {
         "cuatro_filas_bateria_5m": 20.0,
         "dos_calles_bidireccionales_6_5m": 13.0,
@@ -84,9 +83,9 @@ def calcular() -> dict:
         "total_fondo_m": 44.0,
     }
 
-    # Filas 2, 3 y 4: descontando 2 pasos peatonales transversales protegidos de 2,5 m cada uno (5,0 m) -> 176,0 m -> 70 plazas -> 68 con holgura
-    largo_util_con_pasos_m = longitud_util_fila_m - 2 * 2.5  # 176,0 m
-    estandar_por_fila_234 = int(largo_util_con_pasos_m // ANCHO_PLAZA_M) - 2  # 68 plazas/fila (holgura 6,0 m)
+    # Filas 2, 3 y 4: descontar los pasos peatonales transversales protegidos.
+    largo_util_con_pasos_m = longitud_util_fila_m - 2 * 2.5
+    estandar_por_fila_234 = int(largo_util_con_pasos_m // ANCHO_PLAZA_M) - 2  # Deja holgura en cada fila.
     estandar_ultimas_tres_filas = 3 * estandar_por_fila_234
 
     # Dimensionar la reserva PMR sobre la capacidad de la banda, usando como cota
