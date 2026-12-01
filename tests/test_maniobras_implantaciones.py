@@ -15,10 +15,6 @@ import diagnosticar_maniobras_implantaciones as diagnosis
 
 @pytest.fixture(scope="module")
 def full_diagnosis():
-    if not _datos_sqlite.is_file(diagnosis.OUTPUT):
-        pytest.skip(
-            "Falta en SQLite el registro regenerable del diagnóstico completo de maniobras"
-        )
     return diagnosis.load(diagnosis.OUTPUT)
 
 

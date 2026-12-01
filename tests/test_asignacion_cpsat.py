@@ -12,7 +12,9 @@ import math
 
 import pytest
 
-ortools = pytest.importorskip("ortools", reason="requiere uv run --group optimizacion")
+ortools = pytest.importorskip(  # noqa: TID251
+    "ortools", reason="requiere uv run --group optimizacion"
+)
 from ortools.sat.python import cp_model
 
 from asignacion_cpsat import clasificar_estado, resolver_asignacion

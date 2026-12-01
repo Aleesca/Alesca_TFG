@@ -50,9 +50,19 @@ include = ["*.py"]
 extend-exclude = ["data/definicion-piezas/resultados/mallas/export-calculix"]
 
 [tool.ruff.lint]
-extend-select = ["I", "UP", "B"]
+extend-select = ["I", "UP", "B", "TID251", "RUF100"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"pytest.skip".msg = "A test omission requires an explicit exception and reason."
+"pytest.mark.skip".msg = "A test omission requires an explicit exception and reason."
+"pytest.mark.skipif".msg = "A test omission requires an explicit exception and reason."
+"pytest.importorskip".msg = "A test omission requires an explicit exception and reason."
+"unittest.skip".msg = "A test omission requires an explicit exception and reason."
+"unittest.skipIf".msg = "A test omission requires an explicit exception and reason."
+"unittest.skipUnless".msg = "A test omission requires an explicit exception and reason."
 
 [tool.ruff.lint.per-file-ignores]
+"!tests/**" = ["TID251", "RUF100"]
 "scripts/medir_cad_emplazamiento.py" = ["B905"]
 
 [tool.ruff.format]

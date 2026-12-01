@@ -7,8 +7,10 @@ import pytest
 
 import almacen_datos as _datos_sqlite
 
-pytest.importorskip("shapely", reason="requiere uv run --group geometria")
-pytest.importorskip("matplotlib", reason="requiere uv run --group geometria")
+pytest.importorskip("shapely", reason="requiere uv run --group geometria")  # noqa: TID251
+pytest.importorskip(  # noqa: TID251
+    "matplotlib", reason="requiere uv run --group geometria"
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 

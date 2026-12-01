@@ -8,7 +8,7 @@ import pytest
 
 import almacen_datos as _datos_sqlite
 
-pytest.importorskip("shapely", reason="requiere uv run --group geometria")
+pytest.importorskip("shapely", reason="requiere uv run --group geometria")  # noqa: TID251
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 model = importlib.import_module("calcular_maniobras_preliminares")
