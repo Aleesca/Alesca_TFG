@@ -513,8 +513,101 @@ en el piloto de una semana. En los cortes de turno, la cola de las dos
 personas de lavado queda en cero salvo apuntes de `1` y `2` peticiones. No aparece
 otra deriva en `CUL-02` ni en `CUL-04`: sus picos son `16` y `10` piezas.
 
-Esa trayectoria no añade una quinta cámara, no parte el reglaje y no cambia
-la caja de cribado. La respuesta con averías sigue siendo un foco
-experimental: una cola alta a `98 %` no incorpora otra lavadora antes del
-cribado de fincas. Para reproducir el nominal, ejecutar
+La trayectoria conserva la caja de cribado. Para reproducir el nominal, ejecutar
 `bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --lavado dedicado --piezas 18000 --nominal`.
+
+#### Averías con lavado dedicado
+
+El contraste mantiene las cuatro cámaras, la dotación `38+2` de culata y las
+plazas del piloto. Compara `9.000` entradas por familia con la misma cadencia
+de `53,805 pz/h`. Las dos mitades (`16–88 h` y `88–160 h`) excluyen el llenado
+inicial y el vaciado. La variación del material en curso (WIP) se concilia
+con las entradas y liberaciones en cada corte. Los escenarios con averías
+incluyen dispersión del ciclo (`CV = 0,05`) y tres mantenedores polivalentes.
+
+En nominal, el WIP pasa de `101 → 95 → 95` culatas, `30 → 35 → 30`
+tapas y `213 → 215 → 217` cigüeñales. Los máximos entre eventos son
+`153`, `85` y `279` piezas, respectivamente. La producción alterna salidas
+individuales y por lotes, por lo que se comparan los dos tramos completos.
+
+Cada escenario usa cuatro réplicas con semilla `20261130`. El intervalo t
+al `95 %` corresponde a las medias de caudal por réplica (horas `16–160`).
+
+| Caso | Familia | Caudal medio [IC t] (pz/h) | ΔWIP de 16 a 160 h entre réplicas (pz) | WIP máximo (pz) |
+| --- | --- | ---: | ---: | ---: |
+| `A996_base` | Culata | 53,813 [53,753–53,872] | −5 a +7 | 163 |
+| `A996_base` | Tapa | 53,821 [53,771–53,871] | −9 a 0 | 145 |
+| `A996_base` | Cigüeñal | 53,757 [53,735–53,779] | +4 a +8 | 290 |
+| `A980_ZF` | Culata | 53,740 [53,365–54,114] | −16 a +59 | 251 |
+| `A980_ZF` | Tapa | 53,863 [53,802–53,924] | −11 a 0 | 182 |
+| `A980_ZF` | Cigüeñal | 53,601 [53,154–54,047] | −12 a +78 | 407 |
+
+El lavado dedicado acerca culata a la cadencia en `A996_base`. Cigüeñal
+acumula WIP en las cuatro réplicas y su intervalo queda por debajo de
+`53,805 pz/h`. La deriva es pequeña y cambia entre mitades. La ventana deja
+sin acreditar la cadencia conjunta. En `A980_ZF`, culata y cigüeñal presentan
+mayor dispersión. La cola previa a `CUL-03` llega a `110` piezas (`33` en
+`A996_base`) y la de mantenimiento a cinco unidades (una en base). Todos
+los balances cierran con `9.000` salidas por familia tras el vaciado.
+
+#### Recuperación de paradas aisladas
+
+Se para por separado una de las lavadoras de `CUL-03`, la de `TAP-03` y un
+torno de `OP-20` a la hora `32`. La reparación de estudio dura `45 min`,
+más `3,30 min` de desplazamiento. Se compara cada parada con el nominal
+de lavado dedicado hasta el fin de las llegadas, antes del vaciado. Las
+horas de la tabla se cuentan desde el fin de la reparación.
+
+| Parada | Atraso máximo en su familia (pz) | Primer retorno del ritmo (h) | Banda sostenida de hasta 4 pz de atraso (h) | Saldo pendiente al fin de entradas (pz) |
+| --- | ---: | ---: | ---: | ---: |
+| `CUL-03` | 20 | 3,20 | 132,31 | 0 |
+| `TAP-03` | 48 | 0,54 | 133,65 | −1 |
+| `OP-20` | 44 | 2,23 | 133,42 | −2 |
+
+El retorno del ritmo exige dos intervalos consecutivos sin empeorar el
+atraso. La banda exige mantenerse hasta el corte previo al vaciado. Un saldo
+negativo indica más salidas que el nominal en ese corte. En las tres
+paradas se absorbe el atraso final del caso, aunque las diferencias entre
+salidas por lotes reaparecen durante la recuperación. Estos tiempos describen
+tres fallos aislados con el resto del sistema en nominal.
+
+Para reproducir las dos paradas de lavado, ejecutar
+`bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --lavado dedicado --piezas 9000 --procesos 2 --solo-paradas-lavado`.
+
+#### Vaciado y rearranque con lavado dedicado
+
+El vaciado operativo nominal requiere `3,79 h` desde la última entrada
+programada. Tras las `504 h` civiles de cierre, el piloto arranca vacío y
+con preformas disponibles. Las `5.640 h/año` productivas ya descuentan
+agosto. La pérdida de transición compara el vaciado y las primeras `24 h`
+de reapertura con la operación continua al takt durante esas horas activas.
+
+| Familia | Salidas durante el vaciado | Primera salida desde la apertura (h) | Salidas en las primeras 24 h | Pérdida bruta de transición (pz) |
+| --- | ---: | ---: | ---: | ---: |
+| Culata | 100 | 1,88 | 1.194 | 201,4 |
+| Tapa | 30 | 1,01 | 1.260 | 205,4 |
+| Cigüeñal | 216 | 4,98 | 1.020 | 259,4 |
+
+**Lectura anual.** Con los caudales medios de `A996_base`, las `5.640 h`
+del calendario y esa pérdida nominal, el cálculo de sensibilidad da las
+siguientes salidas. Se limita el caudal proyectado al de entrada, se resta
+la pérdida de transición antes de redondear a piezas enteras y se aplica
+una vez `η = 1 − 164/17.441`.
+
+| Familia | Salidas brutas de referencia | Buenas esperadas con η | Brutas pendientes para recuperar la reserva de 303.461 |
+| --- | ---: | ---: | ---: |
+| Culata | 303.259 | ≈300.407 | 202 |
+| Tapa | 303.255 | ≈300.403 | 206 |
+| Cigüeñal | 302.929 | ≈300.081 | 532 |
+
+La cifra de cigüeñal es sensible a la ventana. Al usar el límite inferior
+del intervalo de caudal de `A996_base` resultan `302.805` brutas y unas
+`299.958` buenas. Este cálculo usa las medias de una semana y una transición
+nominal. Sirve para medir el margen, sin acreditar las `300.000` buenas
+anuales. Las tres familias quedan por debajo de las `303.461` necesarias para
+conservar la [reserva estadística de calidad](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas).
+La extrapolación no incluye una disponibilidad adicional ni una carga de
+retrabajo o baja de muestras. No estima una probabilidad anual de cumplir.
+
+Para reproducir los casos con averías y el rearranque, ejecutar
+`bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --lavado dedicado --piezas 9000 --replicas 4 --procesos 8`.

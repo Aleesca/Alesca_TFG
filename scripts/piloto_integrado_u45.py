@@ -715,6 +715,38 @@ def _absorcion_banda(fines_nominal, fines_paro, parada, reparacion, cierre):
     return recuperacion - reparacion
 
 
+def _parada_puntual(entradas, piezas, fines_nominal, recurso):
+    """Compara la parada aislada de una unidad con el mismo nominal."""
+    takt = entradas[2]
+    inicio_paro = 4 * TURNO_S
+    fallo = FalloExplicito(recurso, 0, inicio_paro, 45 * 60)
+    puntual, fines_paro = _correr(entradas, piezas, Politica(fallos=(fallo,)))
+    (fin_reparacion_h,) = puntual["reparaciones_finalizadas_h"]
+    fin_reparacion = fin_reparacion_h * 3600
+    puntual["fallo"] = asdict(fallo)
+    cortes = [*range(0, piezas, round(15 * 60 / takt)), piezas]
+    puntual["recuperacion"] = {
+        f: _recuperacion(
+            fines_nominal[f],
+            fines_paro[f],
+            intervalo=takt,
+            cortes=cortes,
+            inicio_fallo=inicio_paro,
+            fin_reparacion=fin_reparacion,
+        )
+        for f in det.FAMILIAS
+    }
+    for f, r in puntual["recuperacion"].items():
+        r["absorcion_banda_4_pz_s"] = _absorcion_banda(
+            fines_nominal[f],
+            fines_paro[f],
+            inicio_paro,
+            fin_reparacion,
+            piezas * takt,
+        )
+    return puntual
+
+
 def _replica(argumentos):
     """Ejecuta una réplica con su propio par de flujos aleatorios."""
     nombre, politica, entradas, piezas, rng = argumentos
@@ -748,8 +780,9 @@ def calcular(
     comprobar=False,
     lavado="base",
     solo_nominal=False,
+    solo_paradas_lavado=False,
 ):
-    """Contrasta nominal, parada puntual, rearranque y sensibilidades de avería."""
+    """Contrasta el nominal con paradas, rearranque y sensibilidades de avería."""
     rutas, parque, takt, opciones = _entradas(lavado_dedicado=lavado == "dedicado")
     entradas = rutas, parque, takt, opciones
     if not 1800 <= piezas <= MAX_PIEZAS // len(det.FAMILIAS) or any(
@@ -765,41 +798,33 @@ def calcular(
         )
     nominal, fines_nominal = _correr(entradas, piezas, Politica(), comprobar=comprobar)
     nominal["estabilidad"] = _tramos(nominal)
-    if solo_nominal:
-        return {
-            "objetivo_pz_h": 3600 / takt,
-            "entradas_pz_h": 3600 / takt,
-            "lavado": lavado,
-            "horas_calendario_anual": HORAS_ANUALES,
-            "semilla": SEMILLA,
-            "nominal": nominal,
-        }
-    inicio_paro = 4 * TURNO_S
-    fallo = FalloExplicito("torno_pistas_OP20", 0, inicio_paro, 45 * 60)
-    puntual, fines_paro = _correr(entradas, piezas, Politica(fallos=(fallo,)))
-    (fin_reparacion_h,) = puntual["reparaciones_finalizadas_h"]
-    fin_reparacion = fin_reparacion_h * 3600
-    puntual["fallo"] = asdict(fallo)
-    cortes = [*range(0, piezas, round(15 * 60 / takt)), piezas]
-    puntual["recuperacion"] = {
-        f: _recuperacion(
-            fines_nominal[f],
-            fines_paro[f],
-            intervalo=takt,
-            cortes=cortes,
-            inicio_fallo=inicio_paro,
-            fin_reparacion=fin_reparacion,
-        )
-        for f in det.FAMILIAS
+    informe = {
+        "objetivo_pz_h": 3600 / takt,
+        "entradas_pz_h": 3600 / takt,
+        "lavado": lavado,
+        "horas_calendario_anual": HORAS_ANUALES,
+        "semilla": SEMILLA,
+        "nominal": nominal,
     }
-    for f, r in puntual["recuperacion"].items():
-        r["absorcion_banda_4_pz_s"] = _absorcion_banda(
-            fines_nominal[f],
-            fines_paro[f],
-            inicio_paro,
-            fin_reparacion,
-            piezas * takt,
-        )
+    if solo_nominal:
+        return informe
+    if solo_paradas_lavado:
+        recursos = ("lavadora_culata", "lavadora_tapa")
+        if procesos == 1:
+            paradas = {
+                r: _parada_puntual(entradas, piezas, fines_nominal, r) for r in recursos
+            }
+        else:
+            with ProcessPoolExecutor(max_workers=len(recursos)) as executor:
+                ensayos = {
+                    r: executor.submit(
+                        _parada_puntual, entradas, piezas, fines_nominal, r
+                    )
+                    for r in recursos
+                }
+                paradas = {r: ensayo.result() for r, ensayo in ensayos.items()}
+        return {**informe, "paradas_lavado": paradas}
+    puntual = _parada_puntual(entradas, piezas, fines_nominal, "torno_pistas_OP20")
 
     # Se cierra tras liberar el último lote y devolver el último medio.
     # El turno tras el cierre parte con otro motor y arranca sobre su propio reloj.
@@ -846,12 +871,7 @@ def calcular(
             for nombre, resultado in executor.map(_replica, tareas):
                 grupos[nombre].append(resultado)
     return {
-        "objetivo_pz_h": 3600 / takt,
-        "entradas_pz_h": 3600 / takt,
-        "lavado": lavado,
-        "horas_calendario_anual": HORAS_ANUALES,
-        "semilla": SEMILLA,
-        "nominal": nominal,
+        **informe,
         "parada_op20": puntual,
         "rearranque_nominal": rearranque,
         "variabilidad": dict(grupos),
@@ -873,10 +893,16 @@ def main():
         default="base",
         help="dedicado pasa dos personas de culata al lavado, sin cambiar parque ni takt",
     )
-    p.add_argument(
+    modo = p.add_mutually_exclusive_group()
+    modo.add_argument(
         "--nominal",
         action="store_true",
         help="emite solo la trayectoria nominal",
+    )
+    modo.add_argument(
+        "--solo-paradas-lavado",
+        action="store_true",
+        help="contrasta el nominal con paradas aisladas de CUL-03 y TAP-03",
     )
     p.add_argument(
         "--comprobar",
@@ -895,6 +921,7 @@ def main():
                 comprobar=a.comprobar,
                 lavado=a.lavado,
                 solo_nominal=a.nominal,
+                solo_paradas_lavado=a.solo_paradas_lavado,
             ),
             ensure_ascii=False,
             indent=2,
