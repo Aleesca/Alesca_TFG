@@ -269,6 +269,24 @@ expedición–preformas, residuos–producto limpio, retirada de equipos–circu
 retornos entre familias; los inevitables exigen tratamiento en implantación (el
 esquema funcional no los resuelve por sí solo).
 
+### Operación de los cruces en U-45-COM
+
+Aplicar estas reglas en las ocho intersecciones del registro
+`encaje-comercial.json#/layouts/U-45/cruces_catalogados`.
+
+| Cruce | Regla de paso |
+| --- | --- |
+| `CR-U-COM-01`, frente oeste | Admitir una maniobra a la vez y dar prioridad a la salida lista. Admitir servicio simultáneo con ambos vehículos atracados. Aplicar la [regla de citas](#jornada-punta-del-frente-oeste-u-45-com) al agotar las esperas. |
+| `CR-U-COM-02/03`, recepción y retorno de aluminio | Ceder al tráfico de `TRUNK-MID1/2`. Entrar con el cruce despejado y posición de descarga disponible. Conservar la separación Al/Fe. |
+| `CR-U-COM-04`, ida y retorno de cigüeñal | Autorizar un solo movimiento cuando se solapen trayectorias de equipos cargados. Comprobar el hueco de recepción, incluido `WIP-CIG-3` en la reentrada. |
+| `CR-U-COM-05`, vestuarios, y `06–08`, corredor este | Conservar las barreras y concentrar el tránsito en los pasos protegidos. Dar prioridad peatonal y detener el vehículo antes del paso ocupado. Situar las esperas fuera del barrido. |
+
+La implantación debe comprobar el barrido y la visibilidad con el medio y
+la carga definitiva, el espacio de espera antes del cruce y la llegada de
+peatones en los relevos. El ensayo del frente oeste sí contrasta la cola
+de vehículos. Los cruces interiores conservan pendiente la comprobación
+de concurrencia y de capacidad con la circulación real.
+
 ## Apoyos compartidos y efectos de las rutas
 
 Las rutas conservan tres flujos productivos separados por familia (culata,
@@ -682,6 +700,26 @@ Consulta `data/distribucion-planta/resultados/reparto-local-culata.json`.
 La [parada puntual](#parada-puntual-en-cul-a) comprueba el margen adicional
 que justifica el centro 45.
 
+#### Circuito de portapiezas de CUL-01
+
+Cada enlace usa ocho cunas identificadas y conserva su propio saldo. El
+ensayo local `U-45_45` parte por enlace de cuatro vacías en origen y cuatro
+en `BASE-MAN-CUL`. Priorizar el retorno de una vacía desde el destino en la
+misma misión que entrega una llena. Hacer un retorno independiente si el
+origen se queda sin vacías o para desatascar y vaciar el circuito. Si el
+origen no puede recibir el retorno, devolverlo a la base. En cada extremo
+se mantienen tres posiciones para cunas llenas y una de intercambio.
+
+En `9.000` piezas sin averías, el ensayo registra `2.248` retornos acoplados
+y uno independiente por enlace, sin rebasar las posiciones de extremo.
+El máximo de la base es de cuatro vacías por enlace, con una cota conjunta
+de `9,60 m²` netos frente a `24 m²` brutos. Tras el vaciado se concilian las
+ocho cunas de cada enlace. La comprobación documenta el circuito local.
+Para cerrar su encaje físico faltan el acceso y la maniobra en la base y
+el contraste conjunto con averías y tráfico. El piloto integrado contabiliza
+el tiempo de retorno del medio. El [ensayo local](../scripts/simular_reparto_local_culata.py)
+controla además la identidad y la ocupación de las cunas.
+
 ### Parada puntual en CUL-A
 
 Se detiene un centro activo durante `2.684,874 s` tras 1.800 intervalos.
@@ -1033,11 +1071,42 @@ máquina no equivale a un operario. Los gastos compartidos se asignarán por
 uso, sin imponer un reparto a partes iguales. El coste unitario no bloquea
 las relaciones funcionales del esquema conceptual.
 
+## Plazas de espera con lavado dedicado
+
+En el [piloto integrado](criterio-modelado-evaluacion.md#averías-con-lavado-dedicado),
+las `23` esperas de manutención que tienen límite respetan la capacidad en
+nominal, paradas aisladas y réplicas aleatorias. `15` llegan al límite en
+algún caso. La tabla muestra el pico de plazas reservadas, que incluye el
+material que todavía viaja hacia el destino. Los máximos de cada fila
+pueden ocurrir en momentos distintos.
+
+| Espera | Pico/capacidad (pz) |
+| --- | ---: |
+| `WIP-CUL-1` | 8/24 |
+| `WIP-TAP-1` | 24/24 |
+| `WIP-CIG-1` | 48/48 |
+| `WIP-CIG-2A` | 40/72 |
+| `WIP-CIG-2B` | 108/108 |
+| `WIP-CIG-3` | 8/24 |
+| Cuatro extremos `ESP-CUL-*` | 12/12 por extremo |
+
+La capacidad finita del modelo acota el material en esos puntos y puede
+bloquear la entrega. Quedan colas sin plaza finita asignada. La espera
+inmediata de `CUL-03` alcanza `33` piezas en `A996_base` y `110` en
+`A980_ZF`, aguas abajo de `CUL-02`. Con cuatro piezas por cuna y el módulo
+de `1,20 m²` se necesitarían como mínimo `9` o `28` cunas (`10,8` o
+`33,6 m²` netos), respectivamente. `WIP-CUL-1` está antes de `CUL-02`.
+También se observan hasta `100` piezas en la cola del banco de tapa y `157`
+en la cola agrupada del centro compartido `OP-60/110`. Para comprobar el
+encaje hay que localizar esas esperas por origen y estado, dimensionar los
+soportes y volver a contrastar con sus límites físicos. Las
+[retenciones de auditoría](#retención-de-auditorías) tienen reserva aparte.
+
 ## Decisiones y datos pendientes
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
-| Validación en planta real de la línea base `U-45` comercial | **Cerrado en simulación y geometría:** `U-45` comercial por flujo en U y frente oeste único (`13` pares totales en `base`, `12` en mínima sin bloqueo; limitantes `centro_culata`, `centro_tapa`, `OP-60/110`; `WIP-CIG-1` de `4` plazas / `48` pz y `WIP-CIG-2B` de `3` plazas / `108` pz / `60 min`). Quedan por verificar en fase constructiva las interferencias dinámicas en pasillo, maniobras físicas `WIP` y circuito de retorno de portapiezas | No reabre Al/Fe `5,0 m`, `5N/5N · 3,60 m`, los `45` centros `CUL-01` ni `SUP-08` en tres plantas. Las reservas interiores (`OP-20-RES` + `RES-*`) absorben eventuales variaciones sin tocar la envolvente |
+| Encaje operativo de la línea base `U-45` comercial | Los ensayos acotan las [plazas de manutención](#plazas-de-espera-con-lavado-dedicado), el [circuito local de portapiezas](#circuito-de-portapiezas-de-cul-01) y el frente oeste. Quedan por contrastar las esperas abiertas, las maniobras y la concurrencia de equipos y peatones en cruces interiores | Las reservas interiores (`OP-20-RES` y `RES-*`) son candidatas para comprobar el encaje antes de cambiar la envolvente |
 | Central de fluidos, `SUP-03`, `CUL-03` e `ISO 16232:2018` | Selección de central; dotación CMM, lotes de auditoría abiertos y consulta íntegra de `ISO 16232:2018` (vista previa `<= 10 %` blanco y `VDA 19.1` ya contrastados); oferta OEM de `CUL-03` (`566,9 mm`) y marcas comerciales | Superficie/entorno de `SUP-03` y adjudicación de marcas; se conservan la separación Al/Fe, lavados y recepciones |
 | Emplazamiento, altura de estanterías y PCI/RSCIEI | Selección definitiva de parcela para `U-45` comercial (caja orientativa `44.151,20 m²` base / `46.652,80 m²` sens.). Si el fondo de saco de `TRUNK-DIV-W` pasa a bolsa, recalcular esa caja antes de seguir citando `44.151,20 m²`. Comprobar contorno útil, techos sobre superficie computable y maniobras. `PLATEA` y `PLAZA` siguen sin exteriores completos. Holguras y losa `5N/5N` a `3,60 m` (`UNE-EN 15620/15512/15635`), capacidad residual retráctil a `7,2 m`, sectorización y acometidas `RD 164/2025` | Retícula de pilares y cubierta a `10,0–10,5 m`. El frente de `16 m` es sensibilidad de tres puertas. El antecedente `I-45` conserva su caja de `49.408,32 m²` / `52.792,32 m²` |
 | Detalle arquitectónico de `SUP-08`, aparcamiento y nómina anual | La [validación de `SUP-08`](#validación-de-aforos-aparatos-y-relevo-de-sup-08) da 7 plazas de holgura frente al turno operativo. Quedan el detalle de oficinas y del retrete con lavabo en el extremo opuesto, `SI 3-4`, cabina `UNE-EN 81-70` y cocina (`P <= 20 kW`). Comprobar la [dotación urbanística de aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) y cerrar la [nómina anual](dimensionado-plantilla.md#equivalencia-en-nómina) al elegir parcela y convenio | Distribución interior, dotación definitiva de aparcamiento y nómina |

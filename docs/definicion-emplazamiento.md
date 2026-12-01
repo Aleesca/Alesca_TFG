@@ -81,7 +81,10 @@ que contiene cajas exteriores, sensibilidades y requisitos simultáneos.
 ## Almacenamiento
 
 El cierre BASE del 1 al 21 de agosto del calendario de estudio afecta a
-producción, preformas y expedición de forma distinta. La
+producción, preformas y expedición de forma distinta. Se adopta para el
+estudio suspender recepción y expedición durante el cierre, sujeto a que
+proveedores y cliente acuerden ese calendario. La expedición continua se
+mantiene como sensibilidad. La
 [jornada punta](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
 dimensiona los viajes y los intercambios de vacíos. El balance de cierre usa
 `data/emplazamiento/resultados/reserva-cierre.json#/escenarios` para
@@ -95,9 +98,19 @@ para los huecos.
 | Preformas | Suspender las entregas durante el cierre y terminar con una jornada liberada para el rearranque (108 bastidores de culata). Programar la siguiente liberación dentro de las primeras 24 h productivas y mantener el máximo de 216 de ciclo más reserva. Si en cambio llegan 108 bastidores diarios durante las 14 fechas de la sensibilidad, se acumulan 1.512 adicionales por familia sin consumo. Ya culata sola rebasa los 1.280 huecos de `ALM-ENT` antes de sumar el saldo inicial, otras familias o vacíos. Acordar pausa o retención en origen con el proveedor y reponer por consumo, sin concentrar las entregas omitidas al abrir. |
 | Retornables | Coordinar la última recogida de vacíos de preforma antes del cierre y la primera al abrir. Los de terminado siguen el calendario de expedición. Si retornan 101 bastidores/día durante 14 días sin consumo ni retirada, se acumulan 1.414 por familia aun partiendo de cero, frente a los 201 huecos previstos. Con expedición durante el cierre, aplazar la devolución al cliente o pactar un circuito de recogida que sostenga el saldo. |
 
+Antes de parar, programar la última recogida de vacíos de entrada, vaciar
+la línea y comprobar una jornada de preformas liberadas para la apertura.
+Durante el cierre, dejar en origen las entregas suspendidas y coordinar con
+el cliente el aplazamiento de retornables de terminado. Al reabrir, separar
+las citas de ambos flujos, confirmar la siguiente liberación de preformas
+dentro de las primeras 24 h productivas y autorizar cada salida contra
+producto liberado y hueco para los vacíos previstos. Reponer las citas al
+ritmo de consumo y expedición. Llevar saldos por familia y tipo de bastidor.
+
 El margen de terminado es geométrico y depende del embalaje, los huecos
-utilizables y la disponibilidad de producto liberado al parar. La reserva
-de 1.607 cubre el cierre más la protección prevista. Prepararla requiere
+utilizables y la disponibilidad de producto liberado al parar. En la
+sensibilidad con expedición continua, la reserva de 1.607 bastidores cubre
+el cierre más la protección prevista. Prepararla requiere
 programar el excedente de producción antes de agosto y vigilar el saldo en
 cada expedición. Con producción y expedición uniformes de 300.000 buenas,
 hasta el 31 de julio hay 144 de 235 días productivos en los calendarios
