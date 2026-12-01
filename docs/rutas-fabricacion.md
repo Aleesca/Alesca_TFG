@@ -1027,6 +1027,8 @@ Cada espera `ESP-CUL-*` reserva tres plazas de cuna llena y una de intercambio d
 | `OP-130` | Desequilibrio fuera de `≤ 15,0 g·mm/plano` tras la corrección, o zona prohibida | **Retención** junto a `OP-130`. |
 | `PC-CIG-8` | No conformidad final de pieza o lote, incluida la limpieza | **Segregación** en `Q3`. Sin relavado. |
 
+Correspondencia entre los códigos de ruta y los recintos dibujados en el [layout comercial](distribucion-planta.md#retención-de-auditorías): `Q-CUL` cubre la retención y segregación final de `CUL-04`; `Q-TAP` cubre el cierre de `TAP-04` (`Q-TAP-3`) y la retención tras lavado de `TAP-03` (`Q-TAP-2`), mientras `Q-TAP-1` corresponde a recepción aluminio (`Q-REC-AL`) y `REJ-TAP` se segrega junto a `TAP-02`; en cigüeñal, `Q-CIG-FIN` corresponde a `Q3` (`PC-CIG-8`), `Q1` a `Q-REC-FE`, las retenciones de `PC-CIG-6` y `PC-CIG-7` a `Q-CIG-90` y `Q-CIG-120`, y los rechazos `REJ` (sin recuperación) se segregan en punto de detección hacia destino autorizado sin recinto propio de retención.
+
 El programa mantiene las `303.461` entradas por familia (`η = 0,9906` y
 reserva estadística descrita en el [rendimiento de fabricación](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)).
 Cada retorno a `OP-95`, `OP-120`, `TAP-01`, `TAP-02` o `TAP-03` vuelve a

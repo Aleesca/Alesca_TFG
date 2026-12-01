@@ -507,7 +507,9 @@ En esos tres cortes la cola anterior a `CUL-03` tiene `0`, `5` y `6` piezas.
 Dentro del segundo ciclo, en los cortes de turno, queda entre `0` y `8`. El
 máximo de toda la trayectoria es de `26` piezas, frente a `161` con las `40`
 personas polivalentes. Entre las horas `184` y `328` el WIP de culata baja de
-`101` a `95`. En el corte de `9.000` entradas hay `100` culatas en curso y,
+`101` a `95` (pendiente OLS `+0,006 pz/h`; `+0,005 pz/h` en tapa y `+0,023 pz/h`
+en cigüeñal), y el bloque `estabilidad` del piloto queda alineado a esos mismos
+cortes (`184 / 256 / 328 h`). En el corte de `9.000` entradas hay `100` culatas en curso y,
 al completar las `18.000`, `106`. Tapa y cigüeñal siguen el mismo orden que
 en el piloto de una semana. En los cortes de turno, la cola de las dos
 personas de lavado queda en cero salvo apuntes de `1` y `2` peticiones. No aparece
@@ -524,31 +526,42 @@ de `53,805 pz/h`. Las dos mitades (`16–88 h` y `88–160 h`) excluyen el llena
 inicial y el vaciado. La variación del material en curso (WIP) se concilia
 con las entradas y liberaciones en cada corte. Los escenarios con averías
 incluyen dispersión del ciclo (`CV = 0,05`) y tres mantenedores polivalentes.
+En esta variante del piloto, `--lavado base` y `--lavado dedicado` comparten
+semilla global pero **no** comparten números aleatorios por familia ni por
+recurso (al alterarse el orden de eventos de lavado se desincronizan los flujos
+aleatorios compartidos).
 
 En nominal, el WIP pasa de `101 → 95 → 95` culatas, `30 → 35 → 30`
 tapas y `213 → 215 → 217` cigüeñales. Los máximos entre eventos son
 `153`, `85` y `279` piezas, respectivamente. La producción alterna salidas
-individuales y por lotes, por lo que se comparan los dos tramos completos.
+individuales y por lotes, por lo que se separa el caudal de régimen en la
+ventana completa (`16–160 h`, acompañado de la pendiente OLS del WIP sobre los
+cortes de turno) de la pérdida de transición de cierre y rearranque.
 
 Cada escenario usa cuatro réplicas con semilla `20261130`. El intervalo t
-al `95 %` corresponde a las medias de caudal por réplica (horas `16–160`).
+al `95 %` corresponde a las medias por réplica en `16–160 h`.
 
-| Caso | Familia | Caudal medio [IC t] (pz/h) | ΔWIP de 16 a 160 h entre réplicas (pz) | WIP máximo (pz) |
+| Caso | Familia | Caudal de régimen [IC t] (pz/h) | Pendiente OLS WIP [IC t] (pz/h) | WIP máximo (pz) |
 | --- | --- | ---: | ---: | ---: |
-| `A996_base` | Culata | 53,813 [53,753–53,872] | −5 a +7 | 163 |
-| `A996_base` | Tapa | 53,821 [53,771–53,871] | −9 a 0 | 145 |
-| `A996_base` | Cigüeñal | 53,757 [53,735–53,779] | +4 a +8 | 290 |
-| `A980_ZF` | Culata | 53,740 [53,365–54,114] | −16 a +59 | 251 |
-| `A980_ZF` | Tapa | 53,863 [53,802–53,924] | −11 a 0 | 182 |
-| `A980_ZF` | Cigüeñal | 53,601 [53,154–54,047] | −12 a +78 | 407 |
+| `A996_base` | Culata | 53,813 [53,753–53,872] | −0,008 [−0,029 a +0,012] | 163 |
+| `A996_base` | Tapa | 53,821 [53,771–53,871] | +0,001 [−0,029 a +0,031] | 145 |
+| `A996_base` | Cigüeñal | 53,757 [53,735–53,779] | −0,022 [−0,083 a +0,039] | 290 |
+| `A980_ZF` | Culata | 53,740 [53,365–54,114] | +0,132 [−0,217 a +0,482] | 251 |
+| `A980_ZF` | Tapa | 53,863 [53,802–53,924] | −0,016 [−0,138 a +0,105] | 182 |
+| `A980_ZF` | Cigüeñal | 53,601 [53,154–54,047] | +0,170 [−0,064 a +0,403] | 407 |
 
-El lavado dedicado acerca culata a la cadencia en `A996_base`. Cigüeñal
-acumula WIP en las cuatro réplicas y su intervalo queda por debajo de
-`53,805 pz/h`. La deriva es pequeña y cambia entre mitades. La ventana deja
-sin acreditar la cadencia conjunta. En `A980_ZF`, culata y cigüeñal presentan
-mayor dispersión. La cola previa a `CUL-03` llega a `110` piezas (`33` en
-`A996_base`) y la de mantenimiento a cinco unidades (una en base). Todos
-los balances cierran con `9.000` salidas por familia tras el vaciado.
+El lavado dedicado acerca culata a la cadencia en `A996_base`. Aunque el caudal
+de cigüeñal en la ventana fija `16–160 h` queda en `53,757 pz/h`, su pendiente
+OLS de WIP es ligeramente negativa (`−0,022 pz/h`, con `0` dentro del IC95) y
+la segunda mitad alcanza `53,813 pz/h`: la diferencia respecto a `53,805 pz/h`
+responde a la fase de los lotes en los extremos de la ventana y **no** a que el
+cigüeñal limite el escenario `A996_base`. Por el mismo motivo no se extrapola
+ese caudal semanal de una ventana no conmensurable al año completo. En
+`A980_ZF`, culata y cigüeñal presentan mayor dispersión y pendientes medias
+positivas con intervalos amplios que incluyen el cero. La cola previa a
+`CUL-03` llega a `110` piezas (`33` en `A996_base`) y la de mantenimiento a
+cinco unidades (una en base). Todos los balances cierran con `9.000` salidas
+por familia tras el vaciado.
 
 #### Recuperación de paradas aisladas
 
@@ -556,58 +569,68 @@ Se para por separado una de las lavadoras de `CUL-03`, la de `TAP-03` y un
 torno de `OP-20` a la hora `32`. La reparación de estudio dura `45 min`,
 más `3,30 min` de desplazamiento. Se compara cada parada con el nominal
 de lavado dedicado hasta el fin de las llegadas, antes del vaciado. Las
-horas de la tabla se cuentan desde el fin de la reparación.
+horas de la tabla se cuentan desde el fin de la reparación. La absorción mide
+el primer retorno sostenido (ventana consecutiva de `2 h`) a una banda de
+`<= 4` piezas de desfase equivalente tras el pico, tanto sobre la salida de
+proceso (antes de la retención de `SUP-03`) como sobre la salida liberada en
+cortes alineados al lote de liberación (`20` piezas en culata y cigüeñal, `4`
+en tapa), exigiendo además saldo final `<= 4` piezas al corte de llegadas.
 
-| Parada | Atraso máximo en su familia (pz) | Primer retorno del ritmo (h) | Banda sostenida de hasta 4 pz de atraso (h) | Saldo pendiente al fin de entradas (pz) |
-| --- | ---: | ---: | ---: | ---: |
-| `CUL-03` | 20 | 3,20 | 132,31 | 0 |
-| `TAP-03` | 48 | 0,54 | 133,65 | −1 |
-| `OP-20` | 44 | 2,23 | 133,42 | −2 |
+| Parada | Atraso máximo en su familia (pz) | Primer retorno del ritmo (h) | Absorción en proceso (h) | Absorción en liberación por lote (h) | Saldo final proceso / liberado (pz) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `CUL-03` | 20 | 3,20 | 8,62 | 9,45 | 0 / 0 |
+| `TAP-03` | 48 | 0,54 | 2,99 | 2,99 | −1 / −1 |
+| `OP-20` | 44 | 2,23 | 12,21 | 12,24 | −2 / −2 |
 
 El retorno del ritmo exige dos intervalos consecutivos sin empeorar el
-atraso. La banda exige mantenerse hasta el corte previo al vaciado. Un saldo
-negativo indica más salidas que el nominal en ese corte. En las tres
-paradas se absorbe el atraso final del caso, aunque las diferencias entre
-salidas por lotes reaparecen durante la recuperación. Estos tiempos describen
-tres fallos aislados con el resto del sistema en nominal.
+atraso. Un saldo negativo indica más salidas que el nominal en el corte de
+llegadas. Las tres paradas se absorben en proceso y en liberación por lote en
+`3,0–12,2 h` (frente al artefacto previo de `132–133 h` causado por el desfase
+discreto de lotes de auditoría al evaluar el último reingreso hasta el cierre).
+Estos tiempos describen tres fallos aislados con el resto del sistema en nominal.
 
 Para reproducir las dos paradas de lavado, ejecutar
 `bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --lavado dedicado --piezas 9000 --procesos 2 --solo-paradas-lavado`.
 
 #### Vaciado y rearranque con lavado dedicado
 
-El vaciado operativo nominal requiere `3,79 h` desde la última entrada
-programada. Tras las `504 h` civiles de cierre, el piloto arranca vacío y
-con preformas disponibles. Las `5.640 h/año` productivas ya descuentan
-agosto. La pérdida de transición compara el vaciado y las primeras `24 h`
-de reapertura con la operación continua al takt durante esas horas activas.
+El vaciado operativo de planta requiere `3,79 h` desde la última entrada
+programada, pero cada familia completa su propio vaciado en `1,67 h` (culata),
+`0,54 h` (tapa) y `3,79 h` (cigüeñal). Tras las `504 h` civiles de cierre, el
+piloto arranca vacío y con preformas disponibles. Las `5.640 h/año` productivas
+ya descuentan agosto. La pérdida de transición por familia compara su vaciado
+propio (`vaciado_desde_corte_h`) más las primeras `24 h` de reapertura con la
+operación continua al takt durante esas horas activas.
 
-| Familia | Salidas durante el vaciado | Primera salida desde la apertura (h) | Salidas en las primeras 24 h | Pérdida bruta de transición (pz) |
-| --- | ---: | ---: | ---: | ---: |
-| Culata | 100 | 1,88 | 1.194 | 201,4 |
-| Tapa | 30 | 1,01 | 1.260 | 205,4 |
-| Cigüeñal | 216 | 4,98 | 1.020 | 259,4 |
+| Familia | Vaciado propio (h) | Salidas durante el vaciado | Primera salida desde la apertura (h) | Salidas en las primeras 24 h | Pérdida bruta de transición (pz) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Culata | 1,67 | 100 | 1,88 | 1.194 | 87,4 |
+| Tapa | 0,54 | 30 | 1,01 | 1.260 | 30,5 |
+| Cigüeñal | 3,79 | 216 | 4,98 | 1.020 | 259,4 |
 
-**Lectura anual.** Con los caudales medios de `A996_base`, las `5.640 h`
-del calendario y esa pérdida nominal, el cálculo de sensibilidad da las
-siguientes salidas. Se limita el caudal proyectado al de entrada, se resta
-la pérdida de transición antes de redondear a piezas enteras y se aplica
-una vez `η = 1 − 164/17.441`.
+**Lectura de transición y calidad sobre el calendario nominal.** Separando la
+pérdida de transición del caudal estocástico semanal (sin extrapolar una
+ventana semanal a `302.929` brutas ni `532` pendientes) y aplicando una única
+regla entera (`floor`) a brutas y buenas sobre las `5.640 h` al takt nominal:
 
-| Familia | Salidas brutas de referencia | Buenas esperadas con η | Brutas pendientes para recuperar la reserva de 303.461 |
-| --- | ---: | ---: | ---: |
-| Culata | 303.259 | ≈300.407 | 202 |
-| Tapa | 303.255 | ≈300.403 | 206 |
-| Cigüeñal | 302.929 | ≈300.081 | 532 |
+| Familia | Brutas calendario menos transición (`floor`) | Buenas esperadas con `η` (`floor`) | Muestras destructivas anuales | Entregables esperadas con `η` | Brutas pendientes sobre reserva `303.461` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Culata | 303.373 | 300.520 | 0 | 300.520 | 88 |
+| Tapa | 303.430 | 300.576 | 0 | 300.576 | 31 |
+| Cigüeñal | 303.201 | 300.349 | 304 | 300.045 | 260 |
 
-La cifra de cigüeñal es sensible a la ventana. Al usar el límite inferior
-del intervalo de caudal de `A996_base` resultan `302.805` brutas y unas
-`299.958` buenas. Este cálculo usa las medias de una semana y una transición
-nominal. Sirve para medir el margen, sin acreditar las `300.000` buenas
-anuales. Las tres familias quedan por debajo de las `303.461` necesarias para
-conservar la [reserva estadística de calidad](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas).
-La extrapolación no incluye una disponibilidad adicional ni una carga de
-retrabajo o baja de muestras. No estima una probabilidad anual de cumplir.
+Conviene separar las dos referencias de calidad del
+[modelo de rendimiento](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas):
+`η = 1 − 164/17.441 = 0,9906` es el rendimiento puntual usado para estimar
+buenas esperadas, mientras que la cota unilateral `1 − p_U = 0,9891`
+(`p_U = 0,01095`) es la que sustenta la reserva binomial de `303.461` entradas
+por familia. En cigüeñal hay que dejar constancia además de las **`304` muestras
+destructivas anuales** de metalografía (`OP-70`/`OP-80`, `1/1.000`), que se
+descuentan de las entregables sin alterar `η` ni `303.461`. La pérdida nominal
+de cierre y rearranque deja a las tres familias entre `31` y `260` piezas
+brutas por debajo de `303.461`; este cálculo acota el efecto de transición, sin
+incorporar aún disponibilidad anual adicional ni acreditar por sí solo la
+probabilidad de cumplir `300.000` entregables.
 
 Para reproducir los casos con averías y el rearranque, ejecutar
 `bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --lavado dedicado --piezas 9000 --replicas 4 --procesos 8`.

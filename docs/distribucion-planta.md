@@ -764,7 +764,7 @@ El [análisis de `SUP-03`](../scripts/analizar_metodo_humano_sup03.py) (`data/fa
 | CMM compartida | TAP c/20 (`1.264,4 h`), CUL c/20 (`1.264,5 h`), CIG brida/apoyos c/20 (`1.011,6 h`) | `3.540,5` (`2.528,9` Al) | `73,85 %` | `1.433,1` | `1` |
 | Rugosímetro | CUL c/20 (`252,9 h`), CIG `PC-CIG-6` c/50 (`151,8 h`) | `404,7` | `8,44 %` | `290,8` | `1` |
 | Extracción Al (`EXT-AL`) | TAP c/300 (`252,9 h`) + CUL `<= 1.015` muestras/año (`253,75 h`, `4` lavadoras) | `506,6` | `10,57 %` | `304,0` | `1` |
-| Extracción Fe (`EXT-FE`) | CIG `PC-CIG-7` c/300 (`1.012` muestras/año, `1.200 s`/muestra, segregada) | `337,3` | `7,04 %` | `202,4` | `1` |
+| Extracción Fe (`EXT-FE`) | CIG `PC-CIG-7` c/300 (`1.012` muestras/año, `1.200 s`/muestra, segregada; hipótesis de serie/lote único para las `3` unidades `OP-120`) | `337,3` | `7,04 %` | `202,4` | `1` |
 | Metalografía y dureza | CIG `OP-70`/`OP-80` c/1.000 (`304` muestras/año, `3.600 s`/muestra) | `304,0` | `6,34 %` | `202,7` | `1` |
 | **Total atención humana `SUP-03`** | Periódica (`2.433,0 h/año`) + `+15 %` blancos VDA 19.1, arranques y calibración | — | `58,36 %` (1 téc./turno) | **`2.797,9`** | **`1` téc./turno** |
 
@@ -773,7 +773,15 @@ El redondeo actualizado a `4` lavadoras `CUL-03` reduce la sensibilidad de extra
 #### Retención de auditorías
 
 Asignar dentro de `Q-CUL`, `Q-TAP` y `Q-CIG-FIN` la retención de las piezas
-pendientes de liberación al final de cada ruta. Dentro de cada zona identificar las
+pendientes de liberación al final de cada ruta. En relación con los
+[códigos de las rutas](rutas-fabricacion.md#esperas-calidad-y-retornos-comunes),
+`Q-CUL` cubre la retención y segregación final en `CUL-04`; `Q-TAP` agrupa el
+cierre de `TAP-04` (`Q-TAP-3`) y la retención tras lavado de `TAP-03`
+(`Q-TAP-2`), mientras `Q-TAP-1` corresponde a `Q-REC-AL` y `REJ-TAP` se segrega
+junto a `TAP-02`; y `Q-CIG-FIN` corresponde a `Q3` (`PC-CIG-8`), mientras `Q1`
+corresponde a `Q-REC-FE`, `PC-CIG-6`/`PC-CIG-7` a `Q-CIG-90`/`Q-CIG-120` y los
+rechazos `REJ` sin recuperación se segregan en el punto de detección hacia
+destino autorizado. Dentro de cada zona identificar las
 posiciones por familia, lote y estado. Mantener separados los rechazos y
 las piezas en investigación, con acceso a la muestra sin mover el producto
 liberado. Las cuarentenas de recepción y las retenciones intermedias siguen
@@ -796,10 +804,14 @@ La huella de las piezas entra en la superficie bruta. Una sola fila en
 `Q-CIG-FIN` queda corta incluso en `A996_base`, cuyo pico de `52` piezas
 pide cinco bastidores. En `Q-TAP` la fila se agota sin dejar holguras. Para
 cerrar el encaje hacen falta el soporte real, la distribución y la maniobra
-con los lotes segregados. El piloto usa una serie común de `300` culatas
-para extracción, mientras que el [plan de estudio](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata)
-muestrea por cámara. Esa diferencia impide convertir el pico de culata en
-capacidad confirmada de retención de lotes.
+con los lotes segregados. Tanto el cálculo de `SUP-03` (`1.012` muestras/año)
+como el piloto DES agrupan en una serie única de `300` piezas tanto las `4`
+lavadoras de `CUL-03` (mientras el [plan de estudio](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata)
+muestrea por cámara) como las `3` unidades de `OP-120` del parque comercial; si
+en calificación industrial se muestreara por unidad en `OP-120`, subiría a
+`<= 1.014` muestras/año y exigiría segregar por máquina en `Q-CIG-120`. Esa
+diferencia impide convertir los picos de retención en capacidad confirmada de
+lotes por cámara.
 
 Para contar huecos, sumar por separado los soportes parciales de cada lote
 y estado. Reservar sitio para las muestras pendientes de ensayo y para su

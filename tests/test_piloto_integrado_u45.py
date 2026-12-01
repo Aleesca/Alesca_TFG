@@ -1,4 +1,11 @@
-from piloto_integrado_u45 import PAUSA_S, Auditoria, MotorPiloto, _entradas
+from piloto_integrado_u45 import (
+    PAUSA_S,
+    Auditoria,
+    MotorPiloto,
+    _absorcion_banda,
+    _entradas,
+    _tramos,
+)
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import FalloExplicito, Politica
 from simulacion_estocastica.personal_planta import fases_reserva
@@ -141,3 +148,57 @@ def test_relevo_conserva_la_fase_activa_y_la_dotacion():
         TURNO_S + 5,
         TURNO_S + 16,
     ]
+
+
+def test_tramos_alinea_segundo_ciclo_y_calcula_pendiente_ols():
+    cortes = [
+        {
+            "hora": float(h),
+            "salidas": {"CUL": int(54 * h), "TAP": int(54 * h), "CIG": int(54 * h)},
+            "wip": {"CUL": 100 + h // 8, "TAP": 30, "CIG": 215},
+        }
+        for h in range(0, 336, 8)
+    ]
+    res = _tramos({"horas_llegadas": 334.54, "cortes": cortes})
+    tramos_cul = res["CUL"]["tramos"]
+    assert [(t["inicio_h"], t["fin_h"]) for t in tramos_cul] == [
+        (184.0, 256.0),
+        (256.0, 328.0),
+    ]
+    assert abs(res["CUL"]["pendiente_wip_pz_h"] - 0.125) < 1e-12
+    assert res["TAP"]["pendiente_wip_pz_h"] == 0.0
+
+
+def test_absorcion_banda_lote_evita_artefacto_y_exige_saldo_final():
+    # Nominal libera en lotes de 20 cada 1000 s (takt = 50 s); el paro retrasa el lote 3 y converge en el 4.
+    fines_nom = [t for k in range(1, 11) for t in [k * 1000.0] * 20]
+    fines_paro = (
+        [t for k in range(1, 3) for t in [k * 1000.0] * 20]
+        + [3500.0] * 20  # 500 s de desfase = 10 piezas (> 4)
+        + [t + 2.0 for k in range(4, 11) for t in [k * 1000.0] * 20]  # 2 s = 0,04 pz (<= 4)
+    )
+    abs_lib, saldo = _absorcion_banda(
+        fines_nom,
+        fines_paro,
+        inicio_paro=2000.0,
+        reparacion=2500.0,
+        cierre=10500.0,
+        takt=50.0,
+        lote=20,
+        ventana_permanencia_s=2000.0,
+    )
+    assert abs_lib == 1500.0  # t=4000 - 2500
+    assert saldo == 0
+    # Si al cierre queda un saldo > 4, devuelve None aunque haya cortes previos en banda.
+    abs_pend, saldo_pend = _absorcion_banda(
+        fines_nom,
+        fines_paro[:-5],
+        inicio_paro=2000.0,
+        reparacion=2500.0,
+        cierre=10500.0,
+        takt=50.0,
+        lote=20,
+        ventana_permanencia_s=2000.0,
+    )
+    assert abs_pend is None
+    assert saldo_pend == 5

@@ -13,6 +13,7 @@ from dataclasses import asdict, dataclass, replace
 from itertools import pairwise
 
 import almacen_datos as datos
+import modelo_rechazo_produccion as rechazo
 from catalogar_fases_atencion import leer_catalogo
 from contrastar_continuidad_fabricacion import _recuperacion
 from contrastar_disponibilidad_estocastica import (
@@ -61,8 +62,10 @@ from simular_reparto_local_culata import (
 SEMILLA = 20261130
 CASOS_ALEATORIOS = ESCENARIOS_DISPONIBILIDAD[1:3]
 BLOQUE = 180
+CICLO_H = 21 * 8
 CIERRE_AGOSTO_H = 21 * 24
 HORAS_RETORNO = 24
+LOTE_LIBERACION = {"CUL": 20, "TAP": 4, "CIG": 20}
 
 
 @dataclass(frozen=True)
@@ -106,6 +109,7 @@ class MotorPiloto(MotorManutencion):
         self.pico_cola_transporte = Counter()
         self.pico_cola_mantenimiento = 0
         self.pico_wip = dict.fromkeys(det.FAMILIAS, 0)
+        self.fines_proceso = {f: [] for f in det.FAMILIAS}
         self.fin_reparaciones = []
         self.cola_en_corte = {}
 
@@ -295,9 +299,11 @@ class MotorPiloto(MotorManutencion):
             if lote in self.lotes_en_ensayo:
                 self.lotes_en_ensayo[lote].add(pieza)
                 self.auditorias_pendientes[pieza].add(lote)
-        if paso == len(self.rutas[familia]) and pieza in self.auditorias_pendientes:
-            self.retenidas.add(pieza)
-            return
+        if paso == len(self.rutas[familia]):
+            self.fines_proceso[familia].append(self.ahora)
+            if pieza in self.auditorias_pendientes:
+                self.retenidas.add(pieza)
+                return
         super()._entrar(familia, identificador, paso, lista_desde)
 
     def _fin_atencion_lab(self):
@@ -669,58 +675,128 @@ def _correr(entradas, piezas, politica, rng=None, *, comprobar=False):
         },
         "cortes": series,
     }
-    return resumen, fines
+    fines_proceso = {f: sorted(motor.fines_proceso[f]) for f in det.FAMILIAS}
+    return resumen, fines, fines_proceso
 
 
 def _tramos(resumen):
-    """Descarta el llenado y compara dos mitades de igual duración en turnos completos."""
+    """Mide dos mitades del ciclo de régimen (16/88/160 h o 184/256/328 h) y la pendiente OLS del WIP."""
     cortes_turno = [s for s in resumen["cortes"] if (s["hora"] / 8).is_integer()]
-    n_turnos = ((len(cortes_turno) - 3) // 2) * 2
-    inicio, medio, fin = (
-        cortes_turno[i] for i in (-(n_turnos + 1), -(n_turnos // 2 + 1), -1)
+    por_hora = {round(s["hora"]): s for s in cortes_turno}
+    ultimo = max(h for h in por_hora if h <= resumen["horas_llegadas"] + 1e-9)
+    k = 0
+    while 160 + (k + 1) * CICLO_H <= ultimo + 1e-9:
+        k += 1
+    inicio_h, medio_h, fin_h = (
+        16 + k * CICLO_H,
+        88 + k * CICLO_H,
+        160 + k * CICLO_H,
     )
+    if inicio_h in por_hora and medio_h in por_hora and fin_h in por_hora:
+        inicio, medio, fin = por_hora[inicio_h], por_hora[medio_h], por_hora[fin_h]
+    else:
+        n_turnos = ((len(cortes_turno) - 3) // 2) * 2
+        inicio, medio, fin = (
+            cortes_turno[i] for i in (-(n_turnos + 1), -(n_turnos // 2 + 1), -1)
+        )
+    cortes_ventana = [
+        s
+        for s in cortes_turno
+        if inicio["hora"] - 1e-9 <= s["hora"] <= fin["hora"] + 1e-9
+    ]
+    horas = [s["hora"] for s in cortes_ventana]
+    n = len(horas)
+    sh = math.fsum(horas)
+    sh2 = math.fsum(h * h for h in horas)
+    denom = n * sh2 - sh * sh
+
+    def _pendiente_wip(familia):
+        w = [s["wip"][familia] for s in cortes_ventana]
+        if n < 2 or denom == 0:
+            return 0.0
+        sw = math.fsum(w)
+        shw = math.fsum(h * wi for h, wi in zip(horas, w, strict=True))
+        return (n * shw - sh * sw) / denom
+
     return {
-        f: [
-            {
-                "inicio_h": a["hora"],
-                "fin_h": b["hora"],
-                "caudal_pz_h": (b["salidas"][f] - a["salidas"][f])
-                / (b["hora"] - a["hora"]),
-                "wip_inicio": a["wip"][f],
-                "wip_fin": b["wip"][f],
-            }
-            for a, b in ((inicio, medio), (medio, fin))
-        ]
+        f: {
+            "tramos": [
+                {
+                    "inicio_h": a["hora"],
+                    "fin_h": b["hora"],
+                    "caudal_pz_h": (b["salidas"][f] - a["salidas"][f])
+                    / (b["hora"] - a["hora"]),
+                    "wip_inicio": a["wip"][f],
+                    "wip_fin": b["wip"][f],
+                }
+                for a, b in ((inicio, medio), (medio, fin))
+            ],
+            "pendiente_wip_pz_h": _pendiente_wip(f),
+        }
         for f in det.FAMILIAS
     }
 
 
-def _absorcion_banda(fines_nominal, fines_paro, parada, reparacion, cierre):
-    """Mide persistencia de la banda sobre cambios de salidas antes del vaciado."""
-    hubo_exceso = False
-    recuperacion = None
-    for t in sorted(
-        {parada, *(s for s in (*fines_nominal, *fines_paro) if parada <= s < cierre)}
-    ):
-        deficit = bisect_right(fines_nominal, t) - bisect_right(fines_paro, t)
-        if deficit > TOLERANCIA_BANDA_PIEZAS:
-            hubo_exceso = True
-            recuperacion = None
-        elif hubo_exceso and recuperacion is None:
-            recuperacion = max(t, reparacion)
-    if not hubo_exceso:
-        return 0.0
-    if recuperacion is None or cierre - recuperacion < 15 * 60:
-        return None
-    return recuperacion - reparacion
+VENTANA_PERMANENCIA_S = 2 * 3600
 
 
-def _parada_puntual(entradas, piezas, fines_nominal, recurso):
+def _absorcion_banda(
+    fines_nominal,
+    fines_paro,
+    inicio_paro,
+    reparacion,
+    cierre,
+    takt,
+    lote=None,
+    ventana_permanencia_s=VENTANA_PERMANENCIA_S,
+):
+    """Mide retorno sostenido a la banda de 4 pz tras el pico y saldo al corte."""
+    saldo_corte = bisect_right(fines_nominal, cierre) - bisect_right(fines_paro, cierre)
+    if saldo_corte > TOLERANCIA_BANDA_PIEZAS:
+        return None, saldo_corte
+    n_comun = min(len(fines_nominal), len(fines_paro))
+    if lote is None:
+        indices = range(n_comun)
+    else:
+        indices = range(lote - 1, n_comun, lote)
+    puntos = [
+        (fines_nominal[i], (fines_paro[i] - fines_nominal[i]) / takt)
+        for i in indices
+        if inicio_paro <= fines_nominal[i] < cierre
+    ]
+    if len(puntos) < 2:
+        return None, saldo_corte
+    excursiones = [
+        (i, lag) for i, (_, lag) in enumerate(puntos) if lag > TOLERANCIA_BANDA_PIEZAS
+    ]
+    if not excursiones:
+        return 0.0, saldo_corte
+    idx_pico = max(excursiones, key=lambda x: x[1])[0]
+    for idx in range(idx_pico + 1, len(puntos)):
+        t_ini, lag = puntos[idx]
+        if t_ini < reparacion or lag > TOLERANCIA_BANDA_PIEZAS:
+            continue
+        t_fin = min(cierre, t_ini + ventana_permanencia_s)
+        en_ventana = [
+            l for tt, l in puntos[idx:] if tt <= t_fin + 1e-9
+        ]
+        if len(en_ventana) >= 2 and all(
+            l <= TOLERANCIA_BANDA_PIEZAS for l in en_ventana
+        ):
+            return max(0.0, t_ini - reparacion), saldo_corte
+    return None, saldo_corte
+
+
+def _parada_puntual(
+    entradas, piezas, fines_nominal, fines_proceso_nominal, recurso
+):
     """Compara la parada aislada de una unidad con el mismo nominal."""
     takt = entradas[2]
     inicio_paro = 4 * TURNO_S
     fallo = FalloExplicito(recurso, 0, inicio_paro, 45 * 60)
-    puntual, fines_paro = _correr(entradas, piezas, Politica(fallos=(fallo,)))
+    puntual, fines_paro, fines_proceso_paro = _correr(
+        entradas, piezas, Politica(fallos=(fallo,))
+    )
     (fin_reparacion_h,) = puntual["reparaciones_finalizadas_h"]
     fin_reparacion = fin_reparacion_h * 3600
     puntual["fallo"] = asdict(fallo)
@@ -736,31 +812,54 @@ def _parada_puntual(entradas, piezas, fines_nominal, recurso):
         )
         for f in det.FAMILIAS
     }
+    cierre = piezas * takt
     for f, r in puntual["recuperacion"].items():
-        r["absorcion_banda_4_pz_s"] = _absorcion_banda(
+        abs_proc, saldo_proc = _absorcion_banda(
+            fines_proceso_nominal[f],
+            fines_proceso_paro[f],
+            inicio_paro,
+            fin_reparacion,
+            cierre,
+            takt,
+            lote=None,
+        )
+        abs_lib, saldo_lib = _absorcion_banda(
             fines_nominal[f],
             fines_paro[f],
             inicio_paro,
             fin_reparacion,
-            piezas * takt,
+            cierre,
+            takt,
+            lote=LOTE_LIBERACION[f],
         )
+        r["absorcion_proceso_s"] = abs_proc
+        r["saldo_proceso_al_corte"] = saldo_proc
+        r["absorcion_liberada_s"] = abs_lib
+        r["saldo_liberado_al_corte"] = saldo_lib
     return puntual
 
 
 def _replica(argumentos):
     """Ejecuta una réplica con su propio par de flujos aleatorios."""
     nombre, politica, entradas, piezas, rng = argumentos
-    resultado, _ = _correr(entradas, piezas, politica, rng)
+    resultado, _, _ = _correr(entradas, piezas, politica, rng)
     resultado["estabilidad"] = _tramos(resultado)
     return nombre, resultado
 
 
 def _estadistica_caudal(corridas):
-    """Aplica el IC entre réplicas a cada mitad y a la ventana completa."""
+    """Aplica el IC entre réplicas a cada mitad, a la ventana y a la pendiente OLS del WIP."""
     por_familia = {}
     for familia in det.FAMILIAS:
         caudales = [
-            [tramo["caudal_pz_h"] for tramo in corrida["estabilidad"][familia]]
+            [
+                tramo["caudal_pz_h"]
+                for tramo in corrida["estabilidad"][familia]["tramos"]
+            ]
+            for corrida in corridas
+        ]
+        pendientes = [
+            corrida["estabilidad"][familia]["pendiente_wip_pz_h"]
             for corrida in corridas
         ]
         por_familia[familia] = {
@@ -768,6 +867,7 @@ def _estadistica_caudal(corridas):
                 asdict(estimar(list(mitad))) for mitad in zip(*caudales, strict=True)
             ],
             "ventana": asdict(estimar([(a + b) / 2 for a, b in caudales])),
+            "pendiente_wip_pz_h": asdict(estimar(pendientes)),
         }
     return por_familia
 
@@ -796,7 +896,9 @@ def calcular(
         raise ValueError(
             "La campaña necesita al menos 1.800 entradas y cargas completas"
         )
-    nominal, fines_nominal = _correr(entradas, piezas, Politica(), comprobar=comprobar)
+    nominal, fines_nominal, fines_proceso_nominal = _correr(
+        entradas, piezas, Politica(), comprobar=comprobar
+    )
     nominal["estabilidad"] = _tramos(nominal)
     informe = {
         "objetivo_pz_h": 3600 / takt,
@@ -812,49 +914,82 @@ def calcular(
         recursos = ("lavadora_culata", "lavadora_tapa")
         if procesos == 1:
             paradas = {
-                r: _parada_puntual(entradas, piezas, fines_nominal, r) for r in recursos
+                r: _parada_puntual(
+                    entradas, piezas, fines_nominal, fines_proceso_nominal, r
+                )
+                for r in recursos
             }
         else:
             with ProcessPoolExecutor(max_workers=len(recursos)) as executor:
                 ensayos = {
                     r: executor.submit(
-                        _parada_puntual, entradas, piezas, fines_nominal, r
+                        _parada_puntual,
+                        entradas,
+                        piezas,
+                        fines_nominal,
+                        fines_proceso_nominal,
+                        r,
                     )
                     for r in recursos
                 }
                 paradas = {r: ensayo.result() for r, ensayo in ensayos.items()}
         return {**informe, "paradas_lavado": paradas}
-    puntual = _parada_puntual(entradas, piezas, fines_nominal, "torno_pistas_OP20")
+    puntual = _parada_puntual(
+        entradas,
+        piezas,
+        fines_nominal,
+        fines_proceso_nominal,
+        "torno_pistas_OP20",
+    )
 
     # Se cierra tras liberar el último lote y devolver el último medio.
     # El turno tras el cierre parte con otro motor y arranca sobre su propio reloj.
-    reinicio, _ = _correr(entradas, 1800, Politica())
+    reinicio, _, _ = _correr(entradas, 1800, Politica())
     pre = nominal["horas_llegadas"]
     vacio = nominal["horas_hasta_vaciado_operativo"]
+    calidad = rechazo.calcular()
+    eta = calidad["calidad_estimada"]
+    p_u = calidad["rechazo_limite_superior"]
+    entradas_reserva = calidad["entradas_planificadas_por_familia"]
+    por_familia_rearranque = {}
+    for f in det.FAMILIAS:
+        vaciado_f = nominal["arranque_y_vaciado"][f]["vaciado_desde_corte_h"]
+        salidas_vac = nominal["arranque_y_vaciado"][f]["salidas_vaciado"]
+        salidas_24 = reinicio["arranque_y_vaciado"][f]["salidas_24h"]
+        deficit_f = (vaciado_f + HORAS_RETORNO) * 3600 / takt - salidas_vac - salidas_24
+        brutas_nom = math.floor(HORAS_ANUALES * 3600 / takt - deficit_f)
+        buenas_eta = math.floor(brutas_nom * eta)
+        muestras_dest = math.ceil(entradas_reserva / 1000) if f == "CIG" else 0
+        por_familia_rearranque[f] = {
+            "vaciado_desde_corte_h": vaciado_f,
+            "salidas_en_vaciado": salidas_vac,
+            "primera_salida_tras_reabrir_h": reinicio["arranque_y_vaciado"][f][
+                "primera_salida_h"
+            ],
+            "salidas_primeras_24h_tras_reabrir": salidas_24,
+            "deficit_frente_al_takt_en_transicion_piezas": deficit_f,
+            "brutas_calendario_menos_transicion_floor": brutas_nom,
+            "buenas_esperadas_eta_floor": buenas_eta,
+            "muestras_destructivas_anuales": muestras_dest,
+            "entregables_tras_muestras_eta_floor": buenas_eta - muestras_dest,
+            "brutas_pendientes_sobre_reserva": entradas_reserva - brutas_nom,
+        }
     rearranque = {
         "corte_llegadas_h": pre,
         "vaciado_previo_h": vacio,
         "fin_cierre_horas_sobre_reloj_civil": vacio + CIERRE_AGOSTO_H,
         "horas_cerrado_calendario": CIERRE_AGOSTO_H,
-        "por_familia": {
-            f: {
-                "salidas_en_vaciado": nominal["arranque_y_vaciado"][f][
-                    "salidas_vaciado"
-                ],
-                "primera_salida_tras_reabrir_h": reinicio["arranque_y_vaciado"][f][
-                    "primera_salida_h"
-                ],
-                "salidas_primeras_24h_tras_reabrir": reinicio["arranque_y_vaciado"][f][
-                    "salidas_24h"
-                ],
-                "deficit_frente_al_takt_en_transicion_piezas": (
-                    (vacio - pre + HORAS_RETORNO) * 3600 / takt
-                    - nominal["arranque_y_vaciado"][f]["salidas_vaciado"]
-                    - reinicio["arranque_y_vaciado"][f]["salidas_24h"]
-                ),
-            }
-            for f in det.FAMILIAS
+        "regla_entera": "floor",
+        "calidad_referencia": {
+            "eta_puntual": eta,
+            "p_U_cota_superior": p_u,
+            "rendimiento_cota_1_menos_p_U": 1 - p_u,
+            "entradas_reserva_anual_por_familia": entradas_reserva,
+            "muestras_destructivas_metalografia_cig": math.ceil(
+                entradas_reserva / 1000
+            ),
         },
+        "por_familia": por_familia_rearranque,
     }
 
     tareas = [

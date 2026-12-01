@@ -241,9 +241,11 @@ El [ensayo DES de turno](../scripts/simular_cobertura_turno_u45.py) (`data/fabri
 | Perfil directo simulado en `U-45` | Directos/turno | Caudal `CUL` / `TAP` / `CIG` (pz/h, obj. `53,805`) | Espera media (s/pz) | Desplazamiento (h-persona) | Total con `23` indirectos |
 | --- | ---: | --- | ---: | ---: | ---: |
 | `polivalente_72_turno_real` (sin correturnos) | `72` | `49,67` / `55,30` / `58,40` (incumple `CUL`) | `209,5` | `50,86` | `95` |
-| **`polivalente_78_con_relevo_pausas` (adoptado)** | **`78`** | **`54,20` / `55,31` / `58,38` (cumple 3 familias)** | **`100,7`** | **`32,05`** | **`101` (`<= 108` `SUP-08`)** |
+| **`polivalente_78_con_relevo_pausas` (adoptado; ensayo corto con 40 `CUL` polivalentes)** | **`78`** | **`54,20` / `55,31` / `58,38` (cumple 3 familias)** | **`100,7`** | **`32,05`** | **`101` (`<= 108` `SUP-08`)** |
 | `dedicado_86_turno_real` | `86` | `53,33` / `53,19` / `56,73` | `70,0` | `14,64` | `109` |
 | `dedicado_91_con_relevo_pausas` (sensibilidad) | `91` | `53,56` / `53,18` / `56,65` | `46,1` | `12,40` | `114` (`+6` sobre `108`) |
+
+*Nota sobre la tabla:* la fila `polivalente_78_con_relevo_pausas` hereda las métricas del ensayo corto de turno (`540` entradas/familia, `CUL-01` agrupado y `40` operarios polivalentes en `CUL` sin dedicación a lavado) y no corresponde al piloto integrado `38+2` (`8+19+18` dedicado, manutención finita, laboratorio `SUP-03` y `2` de esas `40` personas asignadas a `CUL-03`; [ajuste de lavado](criterio-modelado-evaluacion.md#ajuste-de-operación-de-cul-03)).
 
 - **Producción directa adoptada (`78` personas/turno):** `8` en recepción común `REC-AL` (repartidos `4` a culata y `4` a tapa en el contrato por familia), `40` en `CUL`, `13` en `TAP` y `17` en `CIG`. El ensayo de turno usa polivalencia intrafamilia y `+6` correturnos de pausa y desplazamiento. El [piloto integrado](criterio-modelado-evaluacion.md#ajuste-de-operación-de-cul-03) asigna dos de las 40 personas de culata a `CUL-03`.
 - **Intralogística conciliada (`16` conductores/turno en base; `15` en mínima):** los `13` pares de línea (`3` Al + `3` Fe + `1` térmico + `6` `CUL-01`) cubren el flujo productivo interno. De los `4` indirectos preliminares de muelles/intralogística de `SUP-08`, se consolidan **`3` conductores dedicados** (`2` muelles/`ALM-MP`/`ALM-PT` + `1` retirada segregada de residuos Al/Fe y consumibles) y la cuarta plaza se absorbe con la capacidad libre del conductor térmico de línea (`6,33 %` de uso en `OP-80`), evitando la suma bruta `13 + 4 = 17`.
