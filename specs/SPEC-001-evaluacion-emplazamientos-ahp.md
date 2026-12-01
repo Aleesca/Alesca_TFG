@@ -27,9 +27,9 @@ lotes.
 
 ## Encajes comparables y programa vigente
 
-La [ficha de requisitos de parcela](especificacion-parcela.md) fija el cribado
-para el programa vigente de tres familias. Las dimensiones y reservas de los
-encajes de candidaturas que se describen aquí corresponden a su programa de estudio.
+La [ficha de requisitos de parcela](especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
+fija el cribado vigente del programa de tres familias. Las cifras de esta sección
+describen el programa preliminar usado para comparar las candidaturas en el AHP.
 
 Los encajes conceptuales comparan las dos candidaturas activas con el mismo
 programa: ocupación y distribución general, accesos, maniobras de tráiler
@@ -38,7 +38,7 @@ límite y condiciones pendientes. No son una distribución definitiva ni un
 proyecto constructivo. El encaje aporta evidencia para la admisibilidad, sin
 añadir un criterio ni alterar los quince pesos.
 
-La implantación inicial parte de reservas cubiertas de 7.451,06–9.679,12 m².
+La implantación preliminar comparada parte de reservas cubiertas de 7.451,06–9.679,12 m².
 Los 2.228,06 m² de diferencia son incertidumbre del programa inicial, no
 ampliación futura. La plantilla rectangular común de 110,3 × 98,2 m
 (10.831,46 m²) acomoda ocho reservas con pasillos; no fija capacidad

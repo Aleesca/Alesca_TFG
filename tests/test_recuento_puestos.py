@@ -24,6 +24,14 @@ def resultado():
     return MOD.calcular(**datos), datos
 
 
+def test_tabla_generada_de_distribucion_coincide_con_el_recuento():
+    calculo, _ = resultado()
+    texto = (ROOT / "docs/distribucion-planta.md").read_text(encoding="utf-8")
+    _, bloque = texto.split("<!-- recuento-puestos:inicio -->\n")
+    tabla, _ = bloque.split("\n<!-- recuento-puestos:fin -->")
+    assert tabla == MOD.tabla(calculo)
+
+
 def test_cada_operacion_ocupa_un_solo_puesto():
     calculo, datos = resultado()
     ids = [op for fila in calculo["puestos"] for op in fila["operaciones"]]

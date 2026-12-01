@@ -1,7 +1,10 @@
 # Ficha de requisitos de parcela
 
 Cribado documental para la planta de mecanizado de culatas, tapas y cigüeñales.
-La **configuración interior de referencia** es **`U-45` comercial (`193,0 × 125,2 m`, `24.163,60 m²` PB / `25.603,60 m²` construidos)** con parque validado `VDI 3423` / DES (`116` puestos base + `OP-95` + reserva interior `OP-20-RES` y bandas de flexibilidad, manteniendo la caja exterior), almacenes `5N/5N` a `3,60 m` bajo `10,0–10,5 m` libres y frente logístico único al oeste. **`I-45` comercial (`204,6 × 116,2 m`, `23.774,52 m²` PB / `25.214,52 m²` construidos)** queda como antecedente comparado y sus registros no se retiran ([decisión `I` vs `U`](../docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)). Las secciones históricas siguientes conservan también el antecedente sin compactar (`29.250 m²` / `30.690 m²`); el encaje definitivo se debe comprobar sobre el contorno y las afecciones de cada finca. Tanto `U-45-COM` como `I-45-COM` ya están redibujadas y contrastadas de forma simétrica sobre las mismas hipótesis (`encaje-comercial.json` y `contraste-manutencion-comercial-iu.json`).
+La [decisión de distribución interior](../docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)
+adopta **`U-45` comercial** y conserva **`I-45` comercial** como antecedente
+comparado. Esta ficha define los [requisitos vigentes de parcela](#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial).
+El encaje definitivo se comprueba sobre el contorno y las afecciones de cada finca.
 
 ## Implantación exterior
 
@@ -54,33 +57,41 @@ La planta expide las piezas a la fábrica del cliente y no reserva una interfaz 
 
 ### Superficie y forma de cribado
 
-Para iniciar la búsqueda se adopta un rectángulo de referencia por alternativa. El ancho se mide de Oeste a Este y el fondo de Sur a Norte. Se pueden girar las cajas manteniendo la relación entre nave, muelles y acceso. Cada patio se reserva en toda la longitud de su lado en este dibujo simplificado para disponer de margen lateral al trazar las maniobras cerca de las esquinas.
+Para iniciar la búsqueda se usa el [rectángulo de cribado vigente](#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial).
+El ancho se mide de Oeste a Este y el fondo de Sur a Norte. La caja se puede girar
+manteniendo la relación entre nave, muelles y acceso. Un contorno más ajustado
+puede admitir el programa si se verifican simultáneamente la nave, los
+exteriores, los retranqueos y los accesos.
 
-| Componente del dibujo | I | U |
-| --- | --- | --- |
-| Nave | 234 × 125 m | 195 × 150 m |
-| Bandas Oeste y Este | `32 + 4 + 6 m` a cada lado | `32 + 4 + 6 m` al Oeste y `6 m` al Este |
-| Bandas Norte y Sur | 6 m al Norte y `6 + 2 + 43 m` al Sur | 6 m al Norte y `6 + 2 + 43 m` al Sur |
-| Rectángulo de referencia | **318 × 182 m (57.876 m²)** | **243 × 207 m (50.301 m²)** |
-| Reserva de aparcamiento al Sur, dentro de esa caja | 234 × 43 m (10.062 m²) | 195 × 43 m (8.385 m²) |
-
-En cada lado de muelles, los 32 m se miden desde la fachada, con 4 m de banda exterior para ubicar espera en línea y otros 6 m libres para circulación perimetral. En los lados de muelle el vial perimetral queda al exterior del patio. Situar la fachada accesible de intervención en las franjas Norte o Sur junto a la nave, a distancia reglamentaria, y enlazarla con la aproximación. La banda Sur asigna 2 m al itinerario peatonal protegido, fuera de la franja de intervención y del aparcamiento. Comprobar los ensanches de curvas, accesos, portería, paso peatonal y la llegada a las plazas de espera sin pérdida de paso de bomberos. Si se reserva una banda de parada de servicio de 4 m al Norte, añadirla donde sea necesaria y comprobar los barridos de recogida de residuos y el vial libre con esa parada ocupada.
-
-Las franjas se cuentan una sola vez. En cada lindero, si el retranqueo admite el uso previsto, tomar el mayor de su anchura y la de la franja funcional. Si el retranqueo excluye ese uso, sumar la anchura inutilizable donde afecte al encaje. Los rectángulos dan una referencia para buscar. Se puede admitir un contorno más ajustado cuando se dibuje la nave y se verifiquen todos los exteriores, retranqueos y accesos simultáneamente. Incluso antes de sumar patios y viales, la base de estudio exige `29.250 + 8.340 + 160 = 37.750 m²` para huella, aparcamiento y dos posiciones de espera, tres usos con polígonos independientes en este esquema. La cuantía final es el área de la unión de todos los usos necesarios, con sus márgenes y suelo inutilizable.
-
-Si se ensayan 35 m ante cada frente y 334 plazas de turismos, la banda Sur de I conserva superficie suficiente para esa dotación bruta. En U se necesitan al menos `10.020 / 195 = 51,39 m` de aparcamiento. Con 52 m de aparcamiento, 2 m de paso peatonal y los mismos viales y bandas de espera, los rectángulos de sensibilidad son **324 × 182 m (58.968 m²)** en I y **246 × 216 m (53.136 m²)** en U. Las cuatro posiciones de espera de la sensibilidad deben poder dibujarse en sus bandas laterales y funcionar sin bloquear la circulación.
+Las franjas se cuentan una sola vez. Si el retranqueo admite el uso previsto,
+se toma el mayor de su anchura y la de la franja funcional. Si lo excluye,
+se añade la anchura inutilizable en el lindero afectado. La superficie
+necesaria es la unión de los usos exteriores y la huella, con sus márgenes y
+el suelo inutilizable. Si se reserva una banda de parada de servicio al Norte,
+se comprueban los barridos de recogida de residuos y el vial libre con la
+parada ocupada.
 
 ### Ocupación, edificabilidad y altura
 
-Aplicar a la parcela la superficie computable que defina su ordenanza. Para la **referencia interior `U-45` comercial** (`193,0 × 125,2 m`), el techo de ocupación debe admitir **`24.163,60 m²` en planta baja** y el de edificabilidad **`25.603,60 m²` construidos** con las plantas elevadas de `SUP-08` (en el antecedente comparado `I-45` comercial, `23.774,52` y `25.214,52 m²`), cuyas exigencias completas figuran en [los requisitos impuestos por `U-45` comercial](#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial). Si la ordenanza expresa los techos como coeficientes sobre una misma superficie computable `A`, pedir `ocupación máxima >= 24.163,60 / A` y `edificabilidad máxima >= 25.603,60 / A` (`>= 54,73 %` y `>= 0,5799 m²/m²` sobre la caja orientativa base de `44.151,20 m²`, y `>= 51,79 %` y `>= 0,5488 m²/m²` sobre la de sensibilidad de `46.652,80 m²`). Añadir los elementos exteriores computables cuando los haya, como una garita o marquesina, y verificar por separado los límites absolutos, la altura, el número de plantas y el encaje de la huella dentro del polígono edificable de cada finca.
-
-Como **antecedente histórico sin compactar** (`3N/2N` a `4,2 m`), los encajes previos exigían **29.250 m² en planta baja** y **30.690 m² construidos** (coeficientes sobre sus cajas previas de **50,54 % y 0,5303 m²/m² en `I`**, y **58,15 % y 0,6101 m²/m² en `U`**, o **68.200 m² computables** con `o = 0,45` y `e = 0,45 m²/m²`). Todo aumento de altura o compacidad de almacenaje requiere confirmar gálibo, estructura, carretillas y protección contra incendios.
+Se aplica la superficie computable que defina la ordenanza de cada finca.
+Si los techos se expresan como coeficientes, se dividen las superficies
+requeridas de ocupación y edificabilidad de la [tabla vigente](#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
+por la superficie computable que corresponda. Se añaden los elementos
+exteriores computables, como garitas o marquesinas, y se verifican por
+separado los límites absolutos, la altura, el número de plantas y el encaje
+de la huella en el polígono edificable.
 
 ### Cribado con almacenamiento en altura
 
-Tras descartar por ocupación la configuración preliminar previa (`3N/2N` a `4,2 m`, `29.250,00 m²` PB / `30.690,00 m²` construidos; los escalones intermedios `4N/2N → 5N/3N` quedan archivados en `encaje-espacial-iu.json#/envolvente_y_emplazamiento` y [sensibilidad histórica](../docs/distribucion-planta.md#consecuencias-sobre-emplazamiento-sensibilidad-en-altura-y-transporte-aéreo)), la única configuración vigente de almacenamiento adopta **`5N/5N` con pasillo retráctil de `3,60 m`** (`ALM-PT 5N`: `3.956,04 m²`; `ALM-ENT 5N`: `1.204,16 m²`; ahorro neto de `−4.862,98 m²` frente a `3N/2N`). Para aplicar `3,60 m` se requiere comprobar el pasillo con la unidad cargada, maniobras, protecciones, cruces y régimen de circulación ([retráctiles y estanterías](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención)).
+El [gálibo y el almacén vigentes](#altura-libre-y-ampliación) corresponden
+al esquema comercial de cinco niveles en ambos almacenes. Se comprueba
+el pasillo con la unidad cargada, las maniobras, las protecciones, los
+cruces y el régimen de circulación.
+[Retráctiles y estanterías](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención).
 
-El redibujo comercial compactado en paridad de `I-45` y `U-45` sobre el parque común validado `VDI 3423` / DES (`116` puestos base + `OP-95` + reserva interior `OP-20-RES` y `422,53 m²` netos / `~536 m²` de reservas interiores de flexibilidad), almacenes `5N/5N` con pasillo de `3,60 m` (`10,0–10,5 m` bajo cercha), `WIP-CIG-1` de `4` plazas (`48` piezas) y `WIP-CIG-2B` de `3` cestas (`108` piezas) conserva las cajas exteriores de **`204,6 × 116,2 m` (`23.774,52 m²` PB / `25.214,52 m²` construidos)** en `I-45` comercial y **`193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²` construidos)** en `U-45` comercial. Con estas envolventes ambas cumplen el techo de ocupación PB de `PLATEA LI-1.7` (`+865,73 m²` en `I` y `+476,65 m²` en `U`) y `PLAZA ALI-30` (`+1.555,23 m²` en `I` y `+1.166,15 m²` en `U`), así como su edificabilidad total, pero siguen sin admitir los exteriores en ninguna de las dos fincas: la suma parcial `PB + 8.340 m² + 160 m²` (`32.274,52 m²` en `I` y `32.663,60 m²` en `U`) deja solo `2.925,84 m²` (`PLATEA`) y `1.498,48 m²` (`PLAZA`) para `I` (`2.536,76` y `1.109,40 m²` para `U`) antes de patios `32 m`, vial PCI y retranqueos. Sus rectángulos exteriores de cribado aplican la regla de banda Sur `P_S = ceil(A_aparcamiento / L_nave)` (`41 m` base y `49 m` sensibilidad en `I`; `44 m` y `52 m` en `U`) y resultan en **`288,6 × 171,2 m` (`49.408,32 m²`; `o >= 48,12 %`, `e >= 0,5103`)** en `I-45` comercial (`52.792,32 m²` con `35 m` / `334` plazas; fachada accesible `15 %` = `96,24 m`; conservar fija la banda histórica de `43 m` daría `288,6 × 173,2 m = 49.985,52 m²`, todavía por debajo de `50.000 m²`) y **`241,0 × 183,2 m` (`44.151,20 m²`; `o >= 54,73 %`, `e >= 0,5799`)** en `U-45` comercial (`46.652,80 m²` en sensibilidad; fachada accesible `15 %` = `95,46 m`). En `I`, `OP-IN` cuenta con `42,0 m` en fachada Oeste y `OP-OUT` con `12,0 m` en Este; en `U`, ambos tramos quedan en `12,0 m` al Oeste y el ensayo de `3` puertas a `16 m` exigiría girar o alargar los bloques. El registro y los planos a escala residen en `data/distribucion-planta/resultados/encaje-comercial.json` y [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html), y el contraste dinámico simétrico de manutención figura en `data/fabricacion/resultados/contraste-manutencion-comercial-iu.json`.
+El esquema sin compactar y sus variantes intermedias se conservan como
+[antecedente de la evaluación](../docs/distribucion-planta.md#consecuencias-sobre-emplazamiento-sensibilidad-en-altura-y-transporte-aéreo)
+y en `encaje-espacial-iu.json#/envolvente_y_emplazamiento`.
 
 ### Requisitos de parcela impuestos por la referencia interior U-45 comercial
 

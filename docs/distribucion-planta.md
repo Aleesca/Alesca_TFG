@@ -575,12 +575,10 @@ reserva segregada y viajes de contingencia con su propia cita.
 ### Reserva espacial de CUL-01
 
 El módulo de estudio es **`8×8 m = 64 m²`** (cuerpo/indexador `5×4 m`, bandas
-`1,5 m` laterales y `2 m` delante/detrás, sin multiplicador ni marca). Según
-`recuento-puestos.json`, este bloque suma **`2.560 m²`** (`40` nominales) y
-**`3.072 m²`** (`48` compartidos, aparte bancos, lavado, control, almacenes y
-pasillos troncales; la antigua referencia `MAG` no se suma). Esta reserva de
-bloque rebasa por sí sola una nave previa de `1.100 m²` y no acredita encaje ni
-sustituye la simulación dinámica.
+`1,5 m` laterales y `2 m` delante/detrás, sin multiplicador ni marca). El
+[encaje de los centros dedicados](#resolución-del-encaje-dedicado-de-45-centros-i-45-y-u-45)
+aplica ese módulo al parque de referencia. Bancos, lavado, control, almacenes
+y pasillos troncales se dimensionan aparte.
 
 ### Comparación de centros compartidos y dedicados en CUL-01 (antecedente preliminar `A = 0,85`)
 
@@ -917,17 +915,13 @@ con el contraste dinámico simétrico de [`contraste-manutencion-comercial-iu.js
 | **(a) Flota total requerida** | `2+4+1 = 7` pares + `6` locales `CUL-01` = **`13` pares** (`Al 84,22 %`, `Fe 65,40 %`, carga `4,407`; mínima `2+3+1+6 = 12` cumple `7.920 / 7.926 / 7.922`, bloq. `0,00 h`) | `3+3+1 = 7` pares + `6` locales `CUL-01` = **`13` pares** (`Al 61,88 %`, `Fe 83,42 %`, carga `4,419`; mínima `2+3+1+6 = 12` cumple `7.924 / 7.926 / 7.924`, bloq. `0,00 h`) | Paridad de flota total (`13` base, `12` mínima sin bloqueo). La holgura en aluminio y el reparto `61,88 / 83,42 %` validan `U-45` |
 | **(b) Distancias anuales y estabilidad** | **`40.731,52 km/año` ida** (`81.463,04` i+v); vuelta al ritmo `9,29..15,98 h` (`saldo 0` en todas las averías); espera en `G-07` (`3` plazas): `0,00 h` por destino | `43.144,57 km/año` ida (`86.289,14` i+v, **`+5,92 %`**); vuelta al ritmo `9,29..26,02 h`, `WIP-CIG-1` `48 pz` acota `OP-20` en `37` pz; espera en `G-07` (`3` plazas): `0,00 h` por destino | La I recorre `2.413,05 km/año` menos de ida. Ambas operan sin bloqueo con `13` pares |
 | **(c) Seguridad, cruces y muelles** | **`OP-70 ↔ OP-90 = 34,56 m`**; **`6` cruces** (`CR-I-COM-01..06`); muelles desacoplados (`42,0 m` O / `12,0 m` E); `TRUNK-E-INT` (`37,5 m`) con bolsa `19,5×16,0 m` | `OP-70 ↔ OP-90 = 6,00 m`; **`8` cruces** (`CR-U-COM-01..08`); playa Oeste común (`12,0 / 12,0 m`, `5,0 m` div.); `TRUNK-DIV-W` de `66,6 m` en X con `42,4 m` en fondo de saco | La I separa más `OP-70` de `OP-90`, cataloga menos cruces y desacopla los muelles |
-| **(d) Huella bruta y parcela exterior** | **`204,6 × 116,2 m` (`23.774,52 m²` PB / `25.214,52 m²` constr.)**; caja cribado **`49.408,32 m²`** (`52.792,32 m²` sens.; `49.985,52 m²` con `43 m`) | `193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²` constr.); caja cribado **`44.151,20 m²`** (`46.652,80 m²` sens.) | La I ahorra `389,08 m²` de nave. La U reduce la caja de cribado en `5.257,12 m²` y es la referencia de búsqueda |
+| **(d) Huella bruta y parcela exterior** | Menor huella de nave | Menor caja exterior de cribado | La playa común reduce la superficie de parcela que se debe buscar |
 
-Se adopta **`U-45` comercial (`193,0 × 125,2 m`, `24.163,60 m²` PB /
-`25.603,60 m²` construidos)** como **configuración interior de referencia** por
-el flujo en U y el frente logístico único al oeste. **`I-45` comercial
-(`204,6 × 116,2 m`, `23.774,52 m²` PB / `25.214,52 m²` construidos)** queda como
-antecedente comparado y sus registros no se retiran. El cribado de parcela se
-orienta a la caja de la U, **`241,0 × 183,2 m` (`44.151,20 m²` base;
-`46.652,80 m²` en sensibilidad `35 m` / `334` plazas; `o >= 54,73 %`,
-`e >= 0,5799` en base)**
-([ficha de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)).
+Se adopta **`U-45` comercial** como **configuración interior de referencia**
+por el flujo en U y el frente logístico único al oeste. **`I-45` comercial**
+queda como antecedente comparado. La
+[ficha de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
+fija la caja de cribado, sus sensibilidades y los techos urbanísticos exigidos.
 Ni `PLATEA` ni `PLAZA` admiten los exteriores de ninguna de las dos.
 
 Ambas configuraciones (`U-45-COM` e `I-45-COM`) han sido redibujadas y
