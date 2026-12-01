@@ -6,8 +6,9 @@ from collections import deque
 from heapq import heappop
 from pathlib import Path
 
-import almacen_datos as ad
 import pytest
+
+import almacen_datos as ad
 import simular_reparto_local_culata as srl
 from simulacion_determinista import simulacion_determinista as det
 

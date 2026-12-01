@@ -431,9 +431,12 @@ def calcular_largo(
                 "espera_personal_s": 0.0,
                 "replicas_comprobadas": 1,
             }
-            if r_list := res_por_perfil["dedicado_86"]:
-                if r_list[0]["telemetria"]["eventos_procesados"] <= LIMITE_EVENTOS_DEFECTO:
-                    raise RuntimeError(
+            if (
+                (r_list := res_por_perfil["dedicado_86"])
+                and r_list[0]["telemetria"]["eventos_procesados"]
+                <= LIMITE_EVENTOS_DEFECTO
+            ):
+                raise RuntimeError(
                         "Se esperaba que dedicado_86 superase 2.000.000 de eventos en 18.000 entradas"
                     )
         elif esc_id == "A996_base":

@@ -202,6 +202,7 @@ def calcular() -> dict:
 
 
 def main() -> None:
+    """Valida la capacidad de SUP-08 para U-45 y guarda el dictamen en SQLite."""
     res = calcular()
     datos.save(DESTINO, res, ensure_ascii=False, indent=2)
     print(

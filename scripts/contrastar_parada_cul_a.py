@@ -62,6 +62,7 @@ def _recuperacion(nominal, parada, *, intervalo, inicio_s, reparacion_s):
 
 
 def calcular():
+    """Simula el par nominal y con parada S3 en CUL-01 para los casos configurados."""
     encaje = datos.load(local.ROOT / local.ENCAJE_PATH)
     ref = local.det.construir_referencia()
     fases = local._cargar_fases_cul01(ref)
@@ -124,6 +125,7 @@ def calcular():
 
 
 def main():
+    """Calcula y guarda en SQLite el contraste de parada puntual en CUL-A."""
     resultado = calcular()
     datos.save(local.ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
     for nombre, caso in resultado["casos"].items():

@@ -355,8 +355,7 @@ class MotorEstocastico(determinista.Motor):
             if en_tope:
                 unidades_tope[nombre] = en_tope
             for u in recurso.parque:
-                if u.cuenta_fallos > max_fallos_obs:
-                    max_fallos_obs = u.cuenta_fallos
+                max_fallos_obs = max(max_fallos_obs, u.cuenta_fallos)
         return ResultadoEstocastico(
             base=base,
             reparacion_s=self.reparacion_s,
@@ -711,12 +710,13 @@ class MotorEstocastico(determinista.Motor):
                 )
                 unidad.sub_anotada = True
             return
-        if self.ahora > unidad.sub_inicio_s or not unidad.sub_anotada:
-            if self.conservar_intervalos:
-                for identificador, _desde in piezas:
-                    self.piezas[(familia, identificador)]["ops"].append(
-                        (unidad.sub_actual_id, unidad.sub_inicio_s, self.ahora, indice)
-                    )
+        if (
+            self.ahora > unidad.sub_inicio_s or not unidad.sub_anotada
+        ) and self.conservar_intervalos:
+            for identificador, _desde in piezas:
+                self.piezas[(familia, identificador)]["ops"].append(
+                    (unidad.sub_actual_id, unidad.sub_inicio_s, self.ahora, indice)
+                )
         unidad.sub_actual_id = None
         unidad.sub_anotada = False
 

@@ -233,7 +233,7 @@ def _desglosar_reglajes(catalogo_fases: dict) -> dict:
         acum["amortizado_total_s_pieza"] += duracion / lote
         acum["amortizado_humano_s_pieza"] += humana_lote / lote
 
-    for fam, acum in resumen_familia.items():
+    for acum in resumen_familia.values():
         tot = acum["amortizado_total_s_pieza"]
         hum = acum["amortizado_humano_s_pieza"]
         acum["amortizado_total_s_pieza"] = round(tot, 6)
@@ -578,6 +578,7 @@ def calcular() -> dict:
 
 
 def main() -> None:
+    """Calcula el desglose humano y de SUP-03 y lo guarda en SQLite."""
     resultado = calcular()
     datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
     sup = resultado["laboratorio_sup03"]

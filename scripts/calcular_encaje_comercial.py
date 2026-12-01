@@ -3,20 +3,22 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 from itertools import pairwise
 from math import ceil, hypot, isclose
 
 import almacen_datos as datos
 import calcular_encaje_espacial_iu as iu
-from calcular_aparcamiento_operativo import DESTINO as APARCAMIENTO_OPERATIVO
 from calcular_almacenamiento_preliminar import disponer
+from calcular_aparcamiento_operativo import DESTINO as APARCAMIENTO_OPERATIVO
 from contrastar_continuidad_fabricacion import ENCAJE, TRAMOS
 from planos_bloque_social import ESTILOS_PLANOS_SOCIALES, render_planos_sociales
 from simulacion_determinista import simulacion_determinista as det
 from simular_reparto_local_culata import (
     DESTINO as REPARTO_CULATA,
+)
+from simular_reparto_local_culata import (
     _cargar_fases_cul01,
     extraer_geometria_local,
     simular_reparto_local,
@@ -1065,6 +1067,7 @@ def _svg_con_cruces_exactos(
 
 
 def _render_aparcamiento_u45() -> str:
+    """Renderiza el resumen HTML del aparcamiento operativo de la banda sur de U-45."""
     aparcamiento = datos.load(APARCAMIENTO_OPERATIVO)
     escenarios = aparcamiento["escenarios_demanda"]
     base = escenarios["operativo_base"]

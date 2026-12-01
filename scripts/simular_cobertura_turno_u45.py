@@ -910,6 +910,7 @@ def calcular() -> dict:
 
 
 def main() -> None:
+    """Ejecuta la simulación de cobertura por turno de U-45 y la publica en SQLite."""
     res = calcular()
     datos.save(DESTINO, res, ensure_ascii=False, indent=2)
     for k, s in res["simulaciones_directos"].items():

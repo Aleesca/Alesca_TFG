@@ -2,7 +2,6 @@
 
 from textwrap import wrap
 
-
 ZONAS = {
     "ALM-ENT": "Almacén de entrada",
     "ALM-PT": "Almacén de producto terminado",
@@ -135,6 +134,7 @@ CRUCES_U = (
 
 
 def nombre_zona(identificador: str) -> str:
+    """Devuelve la etiqueta legible en plano para un identificador de zona."""
     if identificador.startswith("CUL-01"):
         return "Mecanizado de culatas"
     if identificador.startswith("CUL-BRUTO-"):

@@ -13,6 +13,8 @@ from simulacion_estocastica.motor import MotorEstocastico
 
 @dataclass(frozen=True)
 class Tramo:
+    """Definición de un tramo de manutención entre dos nodos físicos."""
+
     origen: str
     destino: str
     grupo: str
@@ -41,6 +43,7 @@ class MotorManutencion(MotorEstocastico):
         cola_max=None,
         **kwargs,
     ):
+        """Inicializa el motor de manutención, valida cadenas y prepara contadores."""
         super().__init__(rutas, parque, None, politica, **kwargs)
         self.cola_max_recurso = dict(cola_max) if cola_max is not None else {}
         self.cadenas = {k: tuple(v) for k, v in cadenas.items()}
@@ -140,9 +143,11 @@ class MotorManutencion(MotorEstocastico):
         self._hambre_con_carga_sin_medio = dict.fromkeys(self.recursos, 0.0)
 
     def _duracion_traslado(self, familia, paso):
+        """Devuelve la duración fija de traslado auxiliar para un paso si existe."""
         return self.traslados.get((familia, paso), 0.0)
 
     def _contar(self):
+        """Acumula tiempos de flota, bloqueos y esperas dentro de la ventana de medida."""
         dt = max(
             0.0, min(self.ahora, self.ventana[1]) - max(self._ultimo, self.ventana[0])
         )
@@ -182,6 +187,7 @@ class MotorManutencion(MotorEstocastico):
         self._ultimo = self.ahora
 
     def programar(self, instante, clase, familia, identificador, paso, accion):
+        """Programa un evento contabilizando el intervalo previo y reintentando despachos."""
         def evento():
             self._contar()
             accion()
@@ -190,12 +196,14 @@ class MotorManutencion(MotorEstocastico):
         super().programar(instante, clase, familia, identificador, paso, evento)
 
     def _cabe(self, nodo, cantidad):
+        """Indica si el nodo físico admite reservar la cantidad indicada."""
         return (
             nodo not in self.plazas
             or self.ocupacion[nodo] + cantidad <= self.plazas[nodo]
         )
 
     def _admite_recurso(self, recurso, cantidad):
+        """Indica si la cola acotada del recurso destino admite la carga más los en vuelo."""
         limite = self.cola_max_recurso.get(recurso)
         if limite is None:
             return True
@@ -205,15 +213,18 @@ class MotorManutencion(MotorEstocastico):
         return comprometidas + cantidad <= limite
 
     def _es_ultimo_tramo(self, clave):
+        """Indica si el tramo identificado por clave entrega directamente al recurso destino."""
         familia, paso, indice = clave
         return indice + 1 == len(self.cadenas[(familia, paso)])
 
     def _admite_ultimo_tramo(self, clave, cantidad):
+        """Verifica la capacidad de cola del recurso destino cuando el tramo es el final."""
         if not self._es_ultimo_tramo(clave):
             return True
         return self._admite_recurso(self.puestos_destino[clave], cantidad)
 
     def _salida_bloqueada_por_cola_destino(self, clave):
+        """Indica si un tramo directo retiene la máquina origen por cola llena en destino."""
         cadena = self.cadenas[clave]
         if len(cadena) != 1:
             return False
@@ -226,6 +237,7 @@ class MotorManutencion(MotorEstocastico):
         )
 
     def _reservar(self, nodo, cantidad):
+        """Reserva plazas en un nodo físico y actualiza el pico de ocupación."""
         if nodo in self.plazas:
             self.ocupacion[nodo] += cantidad
             self.pico_reservado[nodo] = max(
@@ -233,6 +245,7 @@ class MotorManutencion(MotorEstocastico):
             )
 
     def _entregar(self, nodo, cantidad):
+        """Registra la entrega física en nodo y actualiza el pico entregado."""
         if nodo in self.plazas:
             self.entregado[nodo] += cantidad
             self.pico_entregado[nodo] = max(
@@ -240,11 +253,13 @@ class MotorManutencion(MotorEstocastico):
             )
 
     def _liberar(self, nodo, cantidad):
+        """Libera reserva y ocupación física al retirar piezas de un nodo."""
         if nodo in self.plazas:
             self.ocupacion[nodo] -= cantidad
             self.entregado[nodo] -= cantidad
 
     def _terminar(self, nombre, indice):
+        """Finaliza el paso en máquina y bloquea la descarga si el origen o destino está lleno."""
         unidad = self.recursos[nombre].parque[indice]
         familia, paso, piezas, _ = unidad.trabajo
         clave = (familia, paso + 1)
@@ -267,6 +282,7 @@ class MotorManutencion(MotorEstocastico):
             self._transfiriendo = None
 
     def _suboperacion(self, nombre, indice):
+        """Avanza a la siguiente suboperación o cierra la operación delegando el bloqueo."""
         unidad = self.recursos[nombre].parque[indice]
         if unidad.subops_pendientes:
             return super()._suboperacion(nombre, indice)
@@ -278,6 +294,7 @@ class MotorManutencion(MotorEstocastico):
         self._terminar(nombre, indice)
 
     def _entrar(self, familia, identificador, paso, lista_desde):
+        """Encola la pieza saliente en el primer tramo de manutención o en el motor base."""
         clave = (familia, paso)
         if self._transfiriendo == clave:
             tramo = self.cadenas[clave][0]
@@ -287,6 +304,7 @@ class MotorManutencion(MotorEstocastico):
         super()._entrar(familia, identificador, paso, lista_desde)
 
     def _ocupar(self, nombre, indice, familia, paso, piezas):
+        """Libera la plaza de entrada retenida por las piezas al comenzar su proceso."""
         for identificador, _ in piezas:
             nodo = self.en_entrada.pop((familia, identificador), None)
             if nodo is not None:
@@ -294,6 +312,7 @@ class MotorManutencion(MotorEstocastico):
         super()._ocupar(nombre, indice, familia, paso, piezas)
 
     def _activar(self):
+        """Desbloquea máquinas en salida y despacha cargas completas elegibles por antigüedad."""
         if self._despachando:
             return
         self._despachando = True
@@ -347,6 +366,7 @@ class MotorManutencion(MotorEstocastico):
             self._despachando = False
 
     def _despachar(self, clave, carga):
+        """Reserva destino y medio, y programa recogida, entrega y retorno vacío del viaje."""
         familia, paso, indice = clave
         tramo = self.tramos[clave]
         del self.colas[clave][: len(carga)]
@@ -409,6 +429,7 @@ class MotorManutencion(MotorEstocastico):
         )
 
     def _conservacion(self):
+        """Comprueba la conservación total de piezas y la coherencia de ocupación en nodos."""
         total = sum(self.terminadas.values()) + len(self.en_transito)
         for recurso in self.recursos.values():
             total += recurso.esperando()
@@ -430,6 +451,7 @@ class MotorManutencion(MotorEstocastico):
             raise RuntimeError("Capacidad de nodo incoherente")
 
     def resumen_manutencion(self):
+        """Devuelve el resumen agregado de viajes, esperas, bloqueos y ocupación de nodos."""
         self._contar()
         duracion = self.ventana[1] - self.ventana[0]
         return {

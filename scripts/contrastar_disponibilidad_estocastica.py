@@ -246,8 +246,7 @@ def _wip_max_buffer(intervalos: dict, familia: str, op_prev: str, op_next: str) 
     maximo = 0
     for _t, delta in eventos:
         actual += delta
-        if actual > maximo:
-            maximo = actual
+        maximo = max(maximo, actual)
     return maximo
 
 
@@ -969,7 +968,6 @@ def main() -> None:
         print(f"Guardado en {DESTINO_LARGO}")
         for esc_id, bloque in resultado["escenarios"].items():
             c2 = bloque["segundo_ciclo_9000_18000"]
-            v0 = bloque["ventana_completa_0_18000"]
             vac = bloque["vaciado"]
             prec = bloque["precision"]["final"]
             cost = bloque["coste_computo"]

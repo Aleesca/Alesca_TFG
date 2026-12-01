@@ -83,6 +83,7 @@ COLUMNAS_P3 = (
 
 
 def _espacio(uso: tuple[str, str], superficies: dict, clase: str = "") -> str:
+    """Renderiza una celda HTML del plano del bloque social con su superficie."""
     clave, nombre = uso
     if clave.startswith("pasillo_") or uso == NUCLEO:
         clase = "circulacion"
