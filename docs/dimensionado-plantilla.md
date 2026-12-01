@@ -245,14 +245,14 @@ El [ensayo DES de turno](../scripts/simular_cobertura_turno_u45.py) (`data/fabri
 | `dedicado_86_turno_real` | `86` | `53,33` / `53,19` / `56,73` | `70,0` | `14,64` | `109` |
 | `dedicado_91_con_relevo_pausas` (sensibilidad) | `91` | `53,56` / `53,18` / `56,65` | `46,1` | `12,40` | `114` (`+6` sobre `108`) |
 
-- **Producción directa adoptada (`78` personas/turno):** `8` en recepción común `REC-AL` (repartidos `4` a culata y `4` a tapa en el contrato por familia), `40` en `CUL`, `13` en `TAP` y `17` en `CIG`. Con polivalencia intrafamilia y `+6` correturnos de pausa/desplazamiento, las tres familias superan el caudal objetivo (`53,805 pz/h`).
+- **Producción directa adoptada (`78` personas/turno):** `8` en recepción común `REC-AL` (repartidos `4` a culata y `4` a tapa en el contrato por familia), `40` en `CUL`, `13` en `TAP` y `17` en `CIG`. El ensayo de turno usa polivalencia intrafamilia y `+6` correturnos de pausa y desplazamiento. El [piloto integrado](criterio-modelado-evaluacion.md#ajuste-de-operación-de-cul-03) asigna dos de las 40 personas de culata a `CUL-03`.
 - **Intralogística conciliada (`16` conductores/turno en base; `15` en mínima):** los `13` pares de línea (`3` Al + `3` Fe + `1` térmico + `6` `CUL-01`) cubren el flujo productivo interno. De los `4` indirectos preliminares de muelles/intralogística de `SUP-08`, se consolidan **`3` conductores dedicados** (`2` muelles/`ALM-MP`/`ALM-PT` + `1` retirada segregada de residuos Al/Fe y consumibles) y la cuarta plaza se absorbe con la capacidad libre del conductor térmico de línea (`6,33 %` de uso en `OP-80`), evitando la suma bruta `13 + 4 = 17`.
-- **Mantenimiento (`3` mantenedores/turno):** `1` mecánico/hidráulico + `1` eléctrico/CNC-PLC + `1` polivalente preventivo/correctivo sobre las `79` máquinas electromecánicas (recorrido medio `118,94 m` desde `SUP-01`, `198,2 s` ida y vuelta). En el ensayo separado de la cola de mantenimiento (`5.640 h`), la utilización total (correctivo + preventivo) es **`38,0 %`** en `A996_base` (`0,09 min` espera) y **`76,34 %`** en `A980_ZF` (`6,11 min` espera).
+- **Mantenimiento (`3` mantenedores/turno):** `1` mecánico/hidráulico + `1` eléctrico/CNC-PLC + `1` polivalente preventivo/correctivo sobre las `79` máquinas electromecánicas del ensayo. La [comprobación de cobertura](#cobertura-de-mantenimiento-por-turno) distingue la carga agregada de la respuesta por especialidad.
 - **Calidad (`2` personas/turno) y utillaje/coordinación (`2` personas/turno):** `1` técnico de laboratorio `SUP-03` (`58,4 %` de uso en 3 turnos) + `1` verificador de calidad en planta; `1` técnico de utillaje/preajuste `SUP-04` + `1` coordinador de turno.
 
 | Función de flujo | Frontera y regla | Dotación simultánea por turno |
 | --- | --- | ---: |
-| Producción de culata (`produccion_culata`) | `40` polivalentes `CUL` + `4` de `REC-AL` | **`44`** |
+| Producción de culata (`produccion_culata`) | `38` polivalentes `CUL` + `2` de `CUL-03` + `4` de `REC-AL` | **`44`** |
 | Producción de tapa (`produccion_tapa`) | `13` polivalentes `TAP` + `4` de `REC-AL` | **`17`** |
 | Producción de cigüeñal (`produccion_ciguenal`) | `17` polivalentes `CIG` (`OP-10`..`OP-140`) | **`17`** |
 | Metrología y calidad (`metrologia_compartida`) | `1` laboratorio `SUP-03` + `1` verificador planta | **`2`** |
@@ -290,6 +290,68 @@ recuperación del flujo, con umbrales de aceptación industrial pendientes.
 [NIST Simantha](https://www.nist.gov/services-resources/software/simantha-simulation-manufacturing)
 proporciona un precedente de simulación con mantenedor y políticas alternativas,
 no parámetros de fiabilidad transferibles a esta planta.
+
+#### Correctivo y preventivo
+
+Aplicar preventivo según el manual y las consecuencias de cada modo de
+fallo. Incluye lubricación y filtros de CNC, revisión de bombas, boquillas
+y circuitos de lavado, y revisión de refrigeración, sensores y protecciones
+de los equipos térmicos. Mantener capacidad de correctivo en cada turno.
+Una pérdida de seguridad, de control de calidad o de capacidad crítica sin
+alternativa exige parar o aislar lo afectado y atender la avería de inmediato.
+Un fallo con efecto controlado puede diferirse a una ventana confirmada,
+con límite, responsable y registro. Operar deliberadamente hasta fallo se
+reserva para funciones auxiliares con efecto aceptable y reposición
+disponible, como una señalización redundante sin función de seguridad ni
+efecto en el proceso. La criticidad se comprueba por función y modo de fallo.
+
+Los temas 1, 3 y 6 del cuaderno
+[`Mantenimiento_industrial`](https://notebooklm.google.com/notebook/f29cc3ed-8d92-4c94-9564-3bacad9978e1)
+apoyan la distinción entre correctivo inmediato y diferido, la selección
+según criticidad y la reserva de tiempo ante incidencias. El contraste de
+fabricantes muestra que el alcance depende del equipo. EMAG incluye ejes NC,
+husillos y automatización en sus servicios, y Ecoclean ofrece formación
+específica de operación, servicio y mantenimiento en lavado.
+[EMAG, mantenimiento de máquinas](https://www.emag.com/products-services/after-sales-service/technical-services/maintenance/) ·
+[Ecoclean, recursos y formación](https://ecoclean-group.net/news/downloads/).
+
+#### Cobertura de mantenimiento por turno
+
+El mecánico/hidráulico cubre transmisiones, husillos, circuitos de fluido y
+neumática. El eléctrico/CNC-PLC cubre potencia, accionamientos, sensores,
+automatización y diagnóstico del control. El polivalente ejecuta el preventivo
+programado y apoya averías dentro de su competencia acreditada. Acordar el
+escalado para electrónica de potencia de inducción, seguridad de equipos
+térmicos, PLC de seguridad y otras intervenciones que requieran formación o
+asistencia de fabricante. La respuesta inicial y el escalado deben estar
+cubiertos en los tres turnos. El inventario de tareas debe incluir también
+los medios de manutención. El cálculo de `79` máquinas toma el parque de
+proceso como población de fallos.
+
+El [ensayo de cobertura](../scripts/simular_cobertura_turno_u45.py) supone
+79 máquinas, tres mantenedores intercambiables para el correctivo y
+198,2 s de viaje de ida y vuelta (recorrido medio de `118,94 m` en cada
+sentido). Suma después una reserva de **4.794 h/año**
+de preventivo, equivalente a `0,85` de un puesto durante las `5.640 h`
+productivas. Los tiempos de espera de la tabla corresponden a la cola común
+de correctivo antes de añadir esa reserva.
+
+| Escenario | Correctivo (h/año) | Uso medio con reserva preventiva | Espera media en cola correctiva |
+| --- | ---: | ---: | ---: |
+| `A996_base` | 1.635,9 | 38,00 % | 0,09 min |
+| `A980_ZF` | 8.123,0 | 76,34 % | 6,11 min |
+
+Los tres puestos se mantienen como dotación de estudio. El agregado deja
+margen medio, pero en `A980_ZF` el correctivo equivale a **1,44 puestos**.
+Si recayera entero en una especialidad y el polivalente mantuviera la reserva
+de preventivo, ambos aportarían solo `1,15` puestos para atenderla. Esa
+prueba de concentración muestra por qué hacen falta fallos, horas activas y
+viajes por especialidad, simultaneidad y prioridades, tareas e intervalos del
+preventivo y plazos de apoyo externo. Registrar también si la intervención
+puede pausarse o exige dos personas. Con esas entradas se puede contrastar
+la cobertura por especialidad y el preventivo dentro de la misma cola.
+
+#### Manutención
 
 Para manutención hacen falta demandas origen–destino, piezas por viaje,
 carga/descarga, trayectos cargados y vacíos, velocidades, disponibilidad y
