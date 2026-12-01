@@ -732,6 +732,44 @@ El [análisis de `SUP-03`](../scripts/analizar_metodo_humano_sup03.py) (`data/fa
 
 El redondeo actualizado a `4` lavadoras `CUL-03` reduce la sensibilidad de extracción de aluminio de `506,9` a **`506,6 h/año`** (`253,75 h/año` de culata), manteniendo el CMM conjunto de aluminio en **`2.528,9 h/año`**. Todos los equipos quedan cubiertos con `1` unidad mínima en 3 turnos (y con `1` técnico dedicado en `SUP-03` por turno al `58,4 %` de ocupación).
 
+#### Retención de auditorías
+
+Asignar dentro de `Q-CUL`, `Q-TAP` y `Q-CIG-FIN` la retención de las piezas
+pendientes de liberación al final de cada ruta. Dentro de cada zona identificar las
+posiciones por familia, lote y estado. Mantener separados los rechazos y
+las piezas en investigación, con acceso a la muestra sin mover el producto
+liberado. Las cuarentenas de recepción y las retenciones intermedias siguen
+en sus puntos de detección.
+
+El [piloto con lavado dedicado](criterio-modelado-evaluacion.md#averías-con-lavado-dedicado)
+da picos de `13` muestras en cola en total y `8` ante CMM. Para piezas
+retenidas se compara el máximo por familia en nominal, paradas aisladas y
+réplicas de avería. El cómputo de reserva supone un bastidor de estudio de
+`12` piezas y `1,20 × 1,00 m`. La fila geométrica coloca el lado de `1,00 m`
+en la longitud mayor, sin holguras ni superficie de maniobra.
+
+| Zona | Recinto dibujado (m) | Pico retenido (pz) | Bastidores mínimos por piezas | Huella mínima (m²) | Huecos máximos en una fila |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `Q-CUL` | 4 × 7,5 | 62 | 6 | 7,2 | 7 |
+| `Q-TAP` | 4 × 5 | 56 | 5 | 6,0 | 5 |
+| `Q-CIG-FIN` | 4 × 4 | 62 | 6 | 7,2 | 4 |
+
+La huella de las piezas entra en la superficie bruta. Una sola fila en
+`Q-CIG-FIN` queda corta incluso en `A996_base`, cuyo pico de `52` piezas
+pide cinco bastidores. En `Q-TAP` la fila se agota sin dejar holguras. Para
+cerrar el encaje hacen falta el soporte real, la distribución y la maniobra
+con los lotes segregados. El piloto usa una serie común de `300` culatas
+para extracción, mientras que el [plan de estudio](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata)
+muestrea por cámara. Esa diferencia impide convertir el pico de culata en
+capacidad confirmada de retención de lotes.
+
+Para contar huecos, sumar por separado los soportes parciales de cada lote
+y estado. Reservar sitio para las muestras pendientes de ensayo y para su
+retorno o disposición. Si el resto del lote afectado no cabe, Calidad
+bloquea la liberación y se detiene el avance a ese punto antes de agotar la
+reserva. Los huecos de producto terminado liberado no se asignan a esa
+retención.
+
 ## Entradas de dimensionamiento para el cigüeñal
 
 La [tabla de recursos del cigüeñal](rutas-fabricacion.md#tiempos-reproducibles-recursos-compartidos-y-sensibilidad)

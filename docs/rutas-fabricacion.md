@@ -227,22 +227,28 @@ si se demuestra compatible con la geometría y el control.
 
 ### Lavado, descarga y liberación de culata
 
-**CUL-03.** Usar una cámara acuosa individual dedicada a culata, con
+**CUL-03.** Para `U-45-COM` se adoptan cuatro cámaras acuosas de una pieza,
+atendidas por dos de las 40 personas de culata. Cada cámara incorpora
 aspersión, colector dirigido a las ocho guías, aclarado, drenaje y secado.
 Prever recirculación filtrada, maniobra asistida y una cuna de apoyos
 laterales que deje libre el plano de junta y permita el escurrido a 15°.
 La cámara funcional de estudio es de 700 × 400 × 250 mm para la culata de
-566,9 mm de largo y 14,194 kg. Los pasos `CUL-3`, `CUL-5` y `CUL-6`
-siguen pendientes de definir. La configuración se basa en
+566,9 mm de largo y 14,194 kg. El acceso, el drenaje y el secado efectivos en
+los pasos `CUL-3`, `CUL-5` y `CUL-6` quedan pendientes de cualificación.
+La configuración se basa en
 `soluciones-procesos-posteriores.json#/lavado/culata`.
 
 La persona carga la cámara, descarga la pieza seca sobre un apoyo limpio
 y entrega a CUL-04 conservando la identificación. La carga y descarga
 ocupan 30 s cada una en el presupuesto de estudio, con la descarga
-estimada por simetría con la carga. Las cinco fases
-automáticas suman 140 s (40 + 5 + 20 + 15 + 60). El registro preliminar de
-170 s termina antes de la descarga. El ciclo vigente de CUL-03 es de
-200 s y usa 30 s originalmente imputados a la manipulación de CUL-04.
+estimada por simetría con la carga. Las fases automáticas suman 140 s
+(40 s de aspersión, 5 s en colector, 20 s de aclarado, 15 s de drenaje y 60 s
+de secado). El ciclo es de 200 s. Se reservan además 600 s manuales por
+reglaje cada 20 piezas, equivalentes a 30 s/entrada. Registrar pieza, cámara,
+serie y receta, y segregar las piezas afectadas si se interrumpe el ciclo o
+falla el control de salida. La oferta y la cualificación deben fijar química,
+presión, temperatura, filtración, cobertura de chorros, secado y tiempos
+reales con esa carga. Se aplican los objetivos de limpieza de `SUP-03`.
 
 **CUL-04.** En cada pieza, verificar identidad, registro conforme del
 lavado, estado visual de las superficies accesibles, ausencia visible de
@@ -268,11 +274,19 @@ puede alterar el resultado. La espera de liberación ocurre fuera del
 equipo de ensayo. Registrar el destino de la muestra y contabilizar en
 producción cualquier baja o relavado que exija el ensayo.
 
-La [reserva de capacidad](distribucion-planta.md#capacidad-de-lavado-control-y-auditoría-de-culata)
-incluye una hipótesis de muestreo periódico y de comprobaciones de
-arranque y tras incidencias. Para cerrar los intervalos y tiempos
-hacen falta los programas de medición y ensayo y la cualificación
-del proceso y de los equipos.
+Para dimensionar `SUP-03` se aplican las frecuencias de la
+[tabla de laboratorio](distribucion-planta.md#carga-de-laboratorio-para-el-estudio).
+La extracción de culata se programa por cámara, una muestra por cada 300
+piezas, con una primera muestra al abrir la serie de cada lavadora. La
+periodicidad de estudio se complementa con verificaciones de arranque y tras
+intervenciones que puedan afectar al resultado. Identificar el alcance de
+cada serie por familia, proceso, equipo y rango de piezas, y trazar las
+muestras al lote. Mientras quede un resultado pendiente, bloquear la
+liberación de las piezas afectadas y mantenerlas en soportes identificados.
+Si se detecta una desviación, Calidad delimita y bloquea el alcance desde
+la última condición conforme documentada, decide el destino y autoriza
+cualquier nueva inspección o vuelta. Los programas de medición, la
+representatividad de las muestras y el lote industrial requieren cualificación.
 
 ## Cigüeñal
 
@@ -784,12 +798,21 @@ trayectoria vigente **`R100`** sin intersección en las doce poses angulares; co
 plaquitas sobre el plano de corte (`z = 82,141 mm`), el frente metálico del cuerpo queda en
 **`z = 80,057 mm`** (fuera de la preforma bruta hacia el husillo). El detalle dimensional en Fusion
 y la auditoría mecánica/OCCT completa (`data/fabricacion/resultados/mecanica-tapa.json`) se
-mantienen en el [diseño de estudio](diseno-fabricacion-estudio.md#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada):
-al detectar dicha auditoría colisión de la zapata lateral base con el cilindro de fresa y flexión
-excesiva bajo `JI1`, el amarre de `TAP-01` permanece condicionado a aplicar
-**`revision_estabilizada`** (reubicación de zapatas laterales, secuencia solapada `JI1+JI2` y
-contrapuntos) antes de liberar CAM o fabricación. El barrido continuo y el portaherramientas
-completo se reservan a CAM y taller.
+mantienen en el [diseño de estudio](diseno-fabricacion-estudio.md#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada).
+Para preparar CAM se adopta **`revision_estabilizada`**, con `JA2` revisado,
+las zapatas laterales reubicadas, los contrapuntos `CP1` y `CP2` aplicados
+antes del apriete y el traslado solapado `JI1→JI2` sin perder `A/B/C`. Las
+flechas de 6,22 y 14,69 µm corresponden a cargas separadas de `JI1` y `JI2`.
+Durante el solape queda por verificar la secuencia de fuerzas, el contacto
+y la flexión, manteniendo el apoyo sin prescribir dos cargas plenas simultáneas.
+
+La liberación digital del CAM queda pendiente del montaje revisado completo
+y del programa. Incorporar la preforma a 8°, todas las posiciones del útil y
+los conjuntos reales de barra, portafresa, husillo y cambio de herramienta.
+Simular el barrido continuo de corte, aproximación, cambios y retirada,
+incluida la rotación. Comprobar los siete `Ø10 H11`, las nueve caras del plano
+de junta y la holgura de estudio de al menos 4 mm en la trayectoria `R100`
+frente a `JI1`. `E1` sigue siendo el ciclo de dimensionamiento del DES.
 
 La norma **UNE-EN ISO 13715:2019** rige la indicación y dimensionamiento de bordes.
 Se adopta como prescripción funcional de estudio el matado de aristas en el
@@ -966,7 +989,7 @@ Para recalcular los tiempos desde las entradas guardadas y publicar
 | Entrada de cada familia | Abastecimiento y desacoplamiento de la logística | Posiciones identificadas por familia; capacidad y prioridad por definir |
 | Entre bloques | Diferencias de ciclo, transferencia, avería o control | Capacidades discretas (`WIP-CUL-1`, `WIP-TAP-1`, `WIP-CIG-1/2A/2B/3`, `ESP-CUL-*`) y envolventes comerciales ya definidas a nivel de estudio en `data/distribucion-planta/resultados/encaje-comercial.json` y [criterio de modelado](criterio-modelado-evaluacion.md#capacidad-de-manutención-y-esperas-en-i-50) sin crear un buffer obligatorio tras cada máquina; pendientes ingeniería física de contenedores/maniobras y envolventes definitivas de fabricante |
 | Antes y después del lavado | Disponibilidad del lavado y recepción de la descarga | Distinguir pieza sucia de limpia y proteger la salida; tamaños de espera ya definidos a nivel de estudio (`WIP-CUL-1`, `WIP-TAP-1`, `WIP-CIG-2A/2B/3` en `encaje-comercial.json` y `criterio-modelado-evaluacion.md`), pendientes la ingeniería física de contenedores/maniobras y las envolventes definitivas de fabricante |
-| Retención de calidad | Pieza o lote sin liberar | Retirarla del flujo conforme, bloquear consumo y expedición, y aplicar la clase de su puerta |
+| Retención de calidad | Pieza o lote sin liberar | Retirarla del flujo conforme, bloquear consumo y expedición, y aplicar la clase de su puerta y la [reserva de retención](distribucion-planta.md#retención-de-auditorías) |
 | Producto terminado | Pieza liberada pendiente de pedido o entrega | Conservar protección y estado; sin mezclar pendiente de control con disponible |
 
 No se adopta un catálogo de defectos ni una ruta de reparación. La pieza no conforme se retiene. No hay porcentajes de rechazo ni tiempos de decisión. El rechazo se segrega y recibe un destino autorizado; no se trata automáticamente como viruta de mecanizado.
@@ -1004,7 +1027,17 @@ Cada espera `ESP-CUL-*` reserva tres plazas de cuna llena y una de intercambio d
 | `OP-130` | Desequilibrio fuera de `≤ 15,0 g·mm/plano` tras la corrección, o zona prohibida | **Retención** junto a `OP-130`. |
 | `PC-CIG-8` | No conformidad final de pieza o lote, incluida la limpieza | **Segregación** en `Q3`. Sin relavado. |
 
-El programa mantiene las `303.461` entradas por familia (`η = 0,9906` y reserva estadística descrita en [rendimiento de fabricación](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)). `OP-95`, `OP-120`, `TAP-01`, `TAP-02` y `TAP-03` vuelven a ocuparse cuando ocurre el retorno dibujado; el registro no aporta frecuencias, así que el DES no suma esas vueltas a las entradas ni añade una tasa.
+El programa mantiene las `303.461` entradas por familia (`η = 0,9906` y
+reserva estadística descrita en el [rendimiento de fabricación](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)).
+Cada retorno a `OP-95`, `OP-120`, `TAP-01`, `TAP-02` o `TAP-03` vuelve a
+ocupar la operación. Para estimar la carga se requieren, por puerta y
+causa, el número inspeccionado, las piezas que vuelven, el número de
+vueltas por pieza, los segundos adicionales de equipo y de atención y
+los tiempos de traslado y nueva inspección. Registrar también el destino
+final y las bajas por muestreo. Las horas adicionales de cada recurso se
+obtienen sumando el tiempo de cada nueva intervención, incluidos los
+reglajes que provoque. Con los registros actuales el DES conserva la ruta
+sin carga adicional de retrabajo.
 
 ## Fuentes y límites
 
