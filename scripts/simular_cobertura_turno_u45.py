@@ -101,7 +101,10 @@ def _extraer_centroides_u45(encaje_comercial: dict) -> dict[str, tuple[float, fl
     return centroides
 
 
-def _matriz_desplazamientos_s(centroides: dict[str, tuple[float, float]]) -> dict:
+def _matriz_desplazamientos_s(
+    centroides: dict[str, tuple[float, float]],
+    parque: dict[str, int],
+) -> dict:
     """Calcula tiempos de desplazamiento peatonal (Manhattan / 1,2 m/s) en U-45."""
     # Distancia media entre máquinas adyacentes de una misma celda/recurso (m)
     dist_intra_m = {
@@ -130,14 +133,17 @@ def _matriz_desplazamientos_s(centroides: dict[str, tuple[float, float]]) -> dic
                 # Factor 0,5 porque en polivalencia cada operario se asigna a subzona contigua
                 inter_m[r1][r2] = round(0.5 * (abs(x1 - x2) + abs(y1 - y2)), 2)
 
-    # Distancia media de mantenimiento desde SUP-01 a las 79 máquinas electromecánicas
+    # Distancia media de mantenimiento desde SUP-01 ponderada por las 79 máquinas electromecánicas
     x0, y0 = centroides["SUP-01"]
-    dists_mant = [
-        abs(centroides[r][0] - x0) + abs(centroides[r][1] - y0)
-        for r in MAPEO_BLOQUE_U45
-        if r not in RECURSOS_MANUALES
-    ]
-    dist_media_mant_m = sum(dists_mant) / len(dists_mant)
+    recursos_elec = [r for r in MAPEO_BLOQUE_U45 if r not in RECURSOS_MANUALES]
+    total_maquinas_elec = sum(parque[r] for r in recursos_elec)
+    dist_media_mant_m = (
+        sum(
+            (abs(centroides[r][0] - x0) + abs(centroides[r][1] - y0)) * parque[r]
+            for r in recursos_elec
+        )
+        / total_maquinas_elec
+    )
 
     return {
         "velocidad_peaton_m_s": VELOCIDAD_PEATON_M_S,
@@ -396,19 +402,240 @@ def _simular_turno_directo(
     }
 
 
+PLAN_PREVENTIVO_FAMILIAS = (
+    ("CNC Aluminio (CUL-01, TAP-01)", 50, 40.0, 56.0, "proceso"),
+    ("CNC y CBN Acero (OP-20..60/110, OP-90, OP-100)", 14, 57.0, 72.0, "proceso"),
+    ("Lavadoras acuosas (CUL-03, TAP-03, OP-120)", 8, 74.5, 40.0, "proceso"),
+    ("Inducción (OP-70, sin análisis térmico/TUS)", 2, 98.0, 48.0, "proceso"),
+    ("Hornos de revenido (OP-80, sin TUS ni CFD)", 3, 34.5, 24.0, "proceso"),
+    ("Equilibradoras (OP-130, ISO 21940-21)", 2, 40.0, 24.0, "proceso"),
+    ("Manutención eléctrica (13 línea + 3 muelles/residuos)", 16, 15.0, 20.0, "manutencion"),
+)
+
+
+def _construir_plan_preventivo() -> dict:
+    """Consolida la estimación bottom-up de preventivo (95 activos; excluye nivel 1 y TUS/CFD)."""
+    familias = []
+    for nombre, uds, lv_u, fuera_u, bloque in PLAN_PREVENTIVO_FAMILIAS:
+        lv_h = round(uds * lv_u, 1)
+        fuera_h = round(uds * fuera_u, 1)
+        familias.append(
+            {
+                "familia": nombre,
+                "bloque": bloque,
+                "unidades": uds,
+                "horas_lv_por_unidad_anuales": lv_u,
+                "horas_fuera_turno_por_unidad_anuales": fuera_u,
+                "horas_lv_anuales": lv_h,
+                "horas_fuera_turno_anuales": fuera_h,
+                "horas_totales_anuales": round(lv_h + fuera_h, 1),
+            }
+        )
+    proc_lv = round(sum(f["horas_lv_anuales"] for f in familias if f["bloque"] == "proceso"), 1)
+    proc_fuera = round(
+        sum(f["horas_fuera_turno_anuales"] for f in familias if f["bloque"] == "proceso"), 1
+    )
+    total_lv = round(sum(f["horas_lv_anuales"] for f in familias), 1)
+    total_fuera = round(sum(f["horas_fuera_turno_anuales"] for f in familias), 1)
+    return {
+        "activos_totales": sum(f["unidades"] for f in familias),
+        "maquinas_proceso": sum(f["unidades"] for f in familias if f["bloque"] == "proceso"),
+        "medios_manutencion": sum(
+            f["unidades"] for f in familias if f["bloque"] == "manutencion"
+        ),
+        "horas_proceso_lv_anuales": proc_lv,
+        "horas_proceso_fuera_turno_anuales": proc_fuera,
+        "horas_lv_anuales": total_lv,
+        "horas_fuera_turno_anuales": total_fuera,
+        "horas_totales_anuales": round(total_lv + total_fuera, 1),
+        "puestos_equivalentes_lv": round(total_lv / HORAS_ANUALES, 4),
+        "puestos_equivalentes_totales": round((total_lv + total_fuera) / HORAS_ANUALES, 4),
+        "alcance": (
+            "Estimación bottom-up por familia de equipo en 3 turnos (5.640 h/año L-V). "
+            "Excluye mantenimiento autónomo diario de nivel 1 (operarios directos) y análisis térmico/TUS/CFD de OP-70/OP-80. "
+            "El bloque fuera de turno corresponde a sábados, parada de agosto y campañas OEM/FEM 4.004."
+        ),
+        "familias": familias,
+    }
+
+
+def _simular_misma_cola_especialidades(
+    eventos_corr: list[tuple[float, float, float]],
+    preventivo_lv_h: float,
+    p_mec: float,
+    politica: str,
+    horizonte_s: float,
+) -> dict:
+    """Simula 1 mecánico, 1 eléctrico/CNC y 1 polivalente compartiendo cola con preventivo L-V."""
+    bloques_por_turno = 4
+    n_turnos = round(HORAS_ANUALES / 8.0)
+    n_bloques_prev = n_turnos * bloques_por_turno
+    espaciado_prev_s = TURNO_S / bloques_por_turno
+    dur_prev_s = (preventivo_lv_h * 3600.0) / n_bloques_prev
+
+    # Cola de eventos: (t, tipo, seq, payload)
+    # tipo: 0=FIN_SERVICIO, 1=LLEGADA_CORR, 2=LLEGADA_PREV
+    ev: list[tuple[float, int, int, tuple]] = []
+    seq = 0
+    for t_lleg, dur_s, u_esp in eventos_corr:
+        seq += 1
+        esp = "mec" if u_esp < p_mec else "elec"
+        heapq.heappush(ev, (t_lleg, 1, seq, (esp, dur_s)))
+    for k in range(n_bloques_prev):
+        seq += 1
+        heapq.heappush(ev, (k * espaciado_prev_s, 2, seq, (dur_prev_s,)))
+
+    ocupado = {"mec": False, "elec": False, "poli": False}
+    uso_s = {"mec": 0.0, "elec": 0.0, "poli_corr": 0.0, "poli_prev": 0.0}
+    cola_mec: list[tuple[float, float]] = []
+    cola_elec: list[tuple[float, float]] = []
+    cola_prev: list[tuple[float, float]] = []
+    esperas_corr: list[float] = []
+    esperas_mec: list[float] = []
+    esperas_elec: list[float] = []
+    prev_ejec_s = 0.0
+
+    def asignar(servidor: str, t_now: float, tipo_trab: str, t_lleg: float, dur: float) -> None:
+        nonlocal seq, prev_ejec_s
+        ocupado[servidor] = True
+        fin = t_now + dur
+        efectivo = max(0.0, min(fin, horizonte_s) - t_now)
+        if tipo_trab == "prev":
+            uso_s["poli_prev"] += efectivo
+            prev_ejec_s += efectivo
+        else:
+            esp_s = t_now - t_lleg
+            esperas_corr.append(esp_s)
+            if tipo_trab == "mec":
+                esperas_mec.append(esp_s)
+            else:
+                esperas_elec.append(esp_s)
+            if servidor == "poli":
+                uso_s["poli_corr"] += efectivo
+            else:
+                uso_s[servidor] += efectivo
+        if fin < horizonte_s:
+            seq += 1
+            heapq.heappush(ev, (fin, 0, seq, (servidor,)))
+
+    def despachar(t_now: float) -> None:
+        if not ocupado["mec"] and cola_mec:
+            t_l, d = cola_mec.pop(0)
+            asignar("mec", t_now, "mec", t_l, d)
+        if not ocupado["elec"] and cola_elec:
+            t_l, d = cola_elec.pop(0)
+            asignar("elec", t_now, "elec", t_l, d)
+        if not ocupado["poli"]:
+            if politica == "preventivo_protegido" and cola_prev:
+                t_l, d = cola_prev.pop(0)
+                asignar("poli", t_now, "prev", t_l, d)
+                return
+            cand_m = cola_mec[0][0] if cola_mec else math.inf
+            cand_e = cola_elec[0][0] if cola_elec else math.inf
+            if cand_m <= cand_e and cand_m < math.inf:
+                t_l, d = cola_mec.pop(0)
+                asignar("poli", t_now, "mec", t_l, d)
+            elif cand_e < math.inf:
+                t_l, d = cola_elec.pop(0)
+                asignar("poli", t_now, "elec", t_l, d)
+            elif cola_prev:
+                t_l, d = cola_prev.pop(0)
+                asignar("poli", t_now, "prev", t_l, d)
+
+    while ev:
+        t_now, tipo, _, payload = heapq.heappop(ev)
+        if t_now >= horizonte_s:
+            break
+        if tipo == 0:
+            ocupado[payload[0]] = False
+        elif tipo == 1:
+            esp, dur = payload
+            if esp == "mec":
+                cola_mec.append((t_now, dur))
+            else:
+                cola_elec.append((t_now, dur))
+        else:
+            cola_prev.append((t_now, payload[0]))
+        despachar(t_now)
+
+    # Incluye en la espera de cierre los fallos aún en cola al terminar el horizonte
+    pendientes = len(cola_mec) + len(cola_elec)
+    for t_l, _ in cola_mec:
+        w = horizonte_s - t_l
+        esperas_corr.append(w)
+        esperas_mec.append(w)
+    for t_l, _ in cola_elec:
+        w = horizonte_s - t_l
+        esperas_corr.append(w)
+        esperas_elec.append(w)
+
+    def p95(vals: list[float]) -> float:
+        if not vals:
+            return 0.0
+        s = sorted(vals)
+        idx = min(len(s) - 1, int(0.95 * (len(s) - 1)))
+        return s[idx] / 60.0
+
+    prev_ejec_h = prev_ejec_s / 3600.0
+    prev_dif_h = max(0.0, preventivo_lv_h - prev_ejec_h)
+    return {
+        "reparto_mecanico_pct": round(100.0 * p_mec, 1),
+        "reparto_electrico_pct": round(100.0 * (1.0 - p_mec), 1),
+        "fallos_atendidos": len(eventos_corr) - pendientes,
+        "fallos_pendientes_cierre": pendientes,
+        "espera_media_correctivo_min": round(
+            (sum(esperas_corr) / len(esperas_corr)) / 60.0, 2
+        )
+        if esperas_corr
+        else 0.0,
+        "espera_p95_correctivo_min": round(p95(esperas_corr), 2),
+        "espera_media_mecanico_min": round(
+            (sum(esperas_mec) / len(esperas_mec)) / 60.0, 2
+        )
+        if esperas_mec
+        else 0.0,
+        "espera_media_electrico_min": round(
+            (sum(esperas_elec) / len(esperas_elec)) / 60.0, 2
+        )
+        if esperas_elec
+        else 0.0,
+        "preventivo_ejecutado_h": round(prev_ejec_h, 1),
+        "preventivo_diferido_h": round(prev_dif_h, 1),
+        "cumplimiento_preventivo_pct": round(
+            100.0 * prev_ejec_h / preventivo_lv_h, 2
+        ),
+        "utilizacion_mecanico_pct": round(100.0 * uso_s["mec"] / horizonte_s, 2),
+        "utilizacion_electrico_pct": round(100.0 * uso_s["elec"] / horizonte_s, 2),
+        "utilizacion_polivalente_pct": round(
+            100.0 * (uso_s["poli_corr"] + uso_s["poli_prev"]) / horizonte_s, 2
+        ),
+        "utilizacion_polivalente_correctivo_pct": round(
+            100.0 * uso_s["poli_corr"] / horizonte_s, 2
+        ),
+        "utilizacion_polivalente_preventivo_pct": round(
+            100.0 * uso_s["poli_prev"] / horizonte_s, 2
+        ),
+    }
+
+
 def _simular_mantenimiento_anual(
     parque: dict[str, int],
     tiempo_desp_s: float,
 ) -> dict:
-    """Simula cola DES de mantenimiento (79 máquinas, 5.640 h) en A996_base y A980_ZF."""
+    """Simula cola DES de mantenimiento (79 máquinas, 5.640 h) y contraste con especialidades."""
     maquinas_elec = sum(
         u for r, u in parque.items() if r not in RECURSOS_MANUALES
     )
     horizonte_s = HORAS_ANUALES * 3600.0
     uso_medio_maquina = 0.85
+    plan_prev = _construir_plan_preventivo()
+    preventivo_lv_h = plan_prev["horas_lv_anuales"]
 
-    def correr_escenario(nombre: str, mttf_op_h: float, mttr_activo_s: float, mantenedores: int, semilla: int) -> dict:
+    def correr_escenario(
+        nombre: str, mttf_op_h: float, mttr_activo_s: float, mantenedores: int, semilla: int
+    ) -> tuple[dict, list[tuple[float, float, float]]]:
         rng = random.Random(semilla)
+        rng_esp = random.Random(semilla + 1000)
         tasa_fallo_s = uso_medio_maquina / (mttf_op_h * 3600.0)
         llegadas: list[float] = []
         for _ in range(maquinas_elec):
@@ -423,30 +650,52 @@ def _simular_mantenimiento_anual(
         libres = [0.0] * mantenedores
         esperas_s = []
         servicio_total_s = 0.0
+        eventos_crn: list[tuple[float, float, float]] = []
         for t_llegada in llegadas:
             idx = min(range(mantenedores), key=lambda i: libres[i])
             t_ini = max(t_llegada, libres[idx])
             esperas_s.append(t_ini - t_llegada)
             dur = rng.expovariate(1.0 / mttr_activo_s) + tiempo_desp_s
+            eventos_crn.append((t_llegada, dur, rng_esp.random()))
             libres[idx] = t_ini + dur
             servicio_total_s += dur
 
-        # Preventivo sistemático (0,85 mantenedor equivalente en 3 turnos: lubricación, filtros, calibración)
-        preventivo_h = 0.85 * HORAS_ANUALES
         correctivo_h = servicio_total_s / 3600.0
-        uso_total_pct = 100.0 * (correctivo_h + preventivo_h) / (mantenedores * HORAS_ANUALES)
-        return {
+        uso_total_pct = (
+            100.0 * (correctivo_h + preventivo_lv_h) / (mantenedores * HORAS_ANUALES)
+        )
+        resumen = {
             "escenario": nombre,
             "maquinas_electromecanicas": maquinas_elec,
             "mantenedores_por_turno": mantenedores,
             "fallos_anuales_simulados": len(llegadas),
             "fallos_medios_por_turno": round(len(llegadas) / (HORAS_ANUALES / 8.0), 2),
             "carga_correctiva_h_anuales": round(correctivo_h, 1),
-            "carga_preventiva_h_anuales": round(preventivo_h, 1),
-            "espera_media_atencion_min": round((sum(esperas_s) / len(esperas_s)) / 60.0, 2)
+            "carga_preventiva_h_anuales": preventivo_lv_h,
+            "espera_media_atencion_min": round(
+                (sum(esperas_s) / len(esperas_s)) / 60.0, 2
+            )
             if esperas_s
             else 0.0,
             "utilizacion_total_pct": round(uso_total_pct, 2),
+        }
+        return resumen, eventos_crn
+
+    base_a996, ev_a996 = correr_escenario("A996_base", 124.5, 1800.0, 3, 202601)
+    base_a980, ev_a980 = correr_escenario("A980_ZF", 36.75, 2700.0, 3, 202602)
+
+    repartos = (("50_50", 0.50), ("70_30", 0.70), ("100_0", 1.00))
+    politicas = ("correctivo_prioritario_np", "preventivo_protegido")
+    contraste_esc = {}
+    for esc_id, evs in (("A996_base", ev_a996), ("A980_ZF", ev_a980)):
+        contraste_esc[esc_id] = {
+            pol: {
+                etq: _simular_misma_cola_especialidades(
+                    evs, preventivo_lv_h, p_mec, pol, horizonte_s
+                )
+                for etq, p_mec in repartos
+            }
+            for pol in politicas
         }
 
     return {
@@ -457,9 +706,27 @@ def _simular_mantenimiento_anual(
             "total": 3,
         },
         "desplazamiento_medio_ida_vuelta_s": tiempo_desp_s,
+        "plan_preventivo_estimado": plan_prev,
         "escenarios": {
-            "A996_base": correr_escenario("A996_base", 124.5, 1800.0, 3, 202601),
-            "A980_ZF": correr_escenario("A980_ZF", 36.75, 2700.0, 3, 202602),
+            "A996_base": base_a996,
+            "A980_ZF": base_a980,
+        },
+        "contraste_misma_cola_especialidades_preventivo": {
+            "hipotesis_sensibilidad": {
+                "bloques_preventivo_por_turno": 4,
+                "duracion_bloque_preventivo_h": round(
+                    preventivo_lv_h / ((HORAS_ANUALES / 8.0) * 4), 4
+                ),
+                "preventivo_programado_lv_h_anuales": preventivo_lv_h,
+                "repartos_mecanico_electrico": [etq for etq, _ in repartos],
+                "politicas": list(politicas),
+                "nota": (
+                    "Sensibilidad paramétrica con CRN sobre las mismas llegadas y duraciones "
+                    "que la cola común; los repartos 50/50-100/0 no sustituyen un catálogo "
+                    "empírico de fallos por especialidad ni de tareas OEM cerradas."
+                ),
+            },
+            "escenarios": contraste_esc,
         },
     }
 
@@ -475,7 +742,7 @@ def calcular() -> dict:
     metodo_sup03 = datos.load(METODO_SUP03)
 
     centroides = _extraer_centroides_u45(encaje_comercial)
-    desplazamientos = _matriz_desplazamientos_s(centroides)
+    desplazamientos = _matriz_desplazamientos_s(centroides, caso["parque"])
 
     # Grupos dedicados (1 grupo por recurso) vs polivalentes por familia
     dot_ded_86 = dict(contraste_pers["perfiles"]["dedicado_86"]["dotacion"])

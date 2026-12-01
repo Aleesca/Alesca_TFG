@@ -331,27 +331,55 @@ los medios de manutención. El cálculo de `79` máquinas toma el parque de
 proceso como población de fallos.
 
 El [ensayo de cobertura](../scripts/simular_cobertura_turno_u45.py) supone
-79 máquinas, tres mantenedores intercambiables para el correctivo y
-198,2 s de viaje de ida y vuelta (recorrido medio de `118,94 m` en cada
-sentido). Suma después una reserva de **4.794 h/año**
-de preventivo, equivalente a `0,85` de un puesto durante las `5.640 h`
-productivas. Los tiempos de espera de la tabla corresponden a la cola común
-de correctivo antes de añadir esa reserva.
+79 máquinas electromecánicas de proceso, tres mantenedores y
+`192,5 s` de viaje de ida y vuelta (recorrido medio ponderado por las `79`
+máquinas de `115,48 m` desde `SUP-01`, frente a `118,94 m` sin ponderar). El
+preventivo técnico se estima *bottom-up* por familia sobre **`95` activos**
+(`79` máquinas + `16` medios de manutención eléctrica), excluyendo el
+mantenimiento autónomo diario de nivel 1 (operarios directos) y el análisis
+térmico/TUS/CFD de `OP-70`/`OP-80` (fuera del alcance del TFG): **`4.013,5 h/año`**
+en turno productivo L–V (`0,7116` puestos; `3.773,5 h` proceso + `240,0 h`
+manutención) más **`4.664,0 h/año`** fuera de turno (sábados, parada de agosto
+y campañas OEM/`FEM 4.004`), para un total de **`8.677,5 h/año`** (`1,54`
+puestos equivalentes; desglose completo en
+`cobertura-turno-u45.json#/mantenimiento/plan_preventivo_estimado`).
 
-| Escenario | Correctivo (h/año) | Uso medio con reserva preventiva | Espera media en cola correctiva |
-| --- | ---: | ---: | ---: |
-| `A996_base` | 1.635,9 | 38,00 % | 0,09 min |
-| `A980_ZF` | 8.123,0 | 76,34 % | 6,11 min |
+En la línea base de cola común (`3` mantenedores intercambiables para el
+correctivo, sumando el preventivo L–V *ex post*):
 
-Los tres puestos se mantienen como dotación de estudio. El agregado deja
-margen medio, pero en `A980_ZF` el correctivo equivale a **1,44 puestos**.
-Si recayera entero en una especialidad y el polivalente mantuviera la reserva
-de preventivo, ambos aportarían solo `1,15` puestos para atenderla. Esa
-prueba de concentración muestra por qué hacen falta fallos, horas activas y
-viajes por especialidad, simultaneidad y prioridades, tareas e intervalos del
-preventivo y plazos de apoyo externo. Registrar también si la intervención
-puede pausarse o exige dos personas. Con esas entradas se puede contrastar
-la cobertura por especialidad y el preventivo dentro de la misma cola.
+| Escenario | Correctivo (h/año) | Preventivo L–V (h/año) | Uso medio en turno L–V | Espera media en cola correctiva |
+| --- | ---: | ---: | ---: | ---: |
+| `A996_base` | 1.631,1 | 4.013,5 | 33,36 % | 0,09 min |
+| `A980_ZF` | 8.106,9 | 4.013,5 | 71,63 % | 6,07 min |
+
+Al introducir las especialidades (`1` mecánico + `1` eléctrico/CNC + `1`
+polivalente) y el preventivo L–V (`4.013,5 h/año`, `4` bloques/turno) dentro de
+la **misma cola** con números aleatorios comunes (CRN) y sensibilidad
+paramétrica de reparto mecánico/eléctrico (`50/50`, `70/30`, `100/0`),
+`A996_base` sostiene `100,00 %` de cumplimiento preventivo con esperas medias de
+`2,46–5,15 min` en ambas políticas. En `A980_ZF`, en cambio, la cola común
+(`6,07 min`) oculta congestión severa:
+
+| Política en `A980_ZF` | Reparto mec/elec | Espera media corr. (min) | Espera p95 corr. (min) | Preventivo L–V ejecutado (%) | Preventivo diferido (h/año) | Fallos pendientes al cierre |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `correctivo_prioritario_np` | `50/50` | 21,92 | 85,56 | 91,73 % | 331,9 | 0 |
+| `correctivo_prioritario_np` | `70/30` | 27,71 | 107,26 | 85,63 % | 576,9 | 0 |
+| `correctivo_prioritario_np` | `100/0` | 64,17 | 204,35 | 57,19 % | 1.718,3 | 0 |
+| `preventivo_protegido` | `50/50` | 45,84 | 192,96 | 100,00 % | 0,0 | 0 |
+| `preventivo_protegido` | `70/30` | 94,39 | 391,62 | 100,00 % | 0,0 | 0 |
+| `preventivo_protegido` | `100/0` | 17.551,54 | 33.796,83 | 100,00 % | 0,0 | 1.051 (diverge) |
+
+Los tres puestos se mantienen como dotación de estudio para `A996_base`, con el
+preventivo mayor planificado fuera de turno (`4.664,0 h/año`). En `A980_ZF`, el
+correctivo equivale a **`1,44` puestos** frente a **`1,29` puestos**
+disponibles para una especialidad si el polivalente protege sus `0,71` puestos
+de preventivo L–V (`1,00` especialista + `0,29` margen), provocando diferimiento
+de preventivo (`8,3–42,8 %`) cuando prima el correctivo o divergencia de cola
+(`1.051` averías pendientes) si se concentra en una especialidad protegiendo el
+preventivo. Los repartos `50/50–100/0` y las horas preventivas por familia son
+estimaciones de proyecto; siguen pendientes los fallos y viajes reales por
+especialidad, las intervenciones que exigen dos personas, la pausabilidad y los
+plazos de apoyo OEM.
 
 #### Manutención
 

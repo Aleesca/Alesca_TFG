@@ -107,9 +107,22 @@ def construir_programa_comercial(canonical: dict) -> dict:
         nuevo["pasillo_m"] = PASILLO_ALMACEN_M
         almacenes_nuevos.append(nuevo)
 
+    cuarentenas_nuevas = []
+    for item in prog45["cuarentenas"]:
+        nuevo = deepcopy(item)
+        if item["id"] == "Q-CIG-FIN":
+            nuevo["superficie_m2"] = 30.0
+            nuevo["lados_m"] = [4.0, 7.5]
+            nuevo["nota"] = "Cuarentena final cigüeñales (4,0 × 7,5 m, 7 bastidores en 1 fila, cubre pico 62 pz)"
+        cuarentenas_nuevas.append(nuevo)
+
     prog = deepcopy(prog45)
     prog["puestos_base"] = puestos_nuevos
     prog["almacenes"] = almacenes_nuevos
+    prog["cuarentenas"] = cuarentenas_nuevas
+    prog["superficie_cuarentenas_m2"] = round(
+        sum(q["superficie_m2"] for q in cuarentenas_nuevas), 2
+    )
     prog["total_unidades_base"] = sum(p["unidades"] for p in puestos_nuevos)
     prog["recuento_aluminio_common"] = sum(
         p["unidades"]
@@ -234,7 +247,7 @@ def build_layout_I45_com(base_i45: dict) -> dict:
         iu._block("Q-CIG-120", "quarantine", 171.2, 92.2, 2.0, 4.0, "any1", "acero", label="Q-CIG-120"),
         iu._block("OP-130", "prod", 173.7, 90.2, 12.0, 6.0, "any1", "acero", label="OP-130 (2 uds)"),
         iu._block("OP-140", "prod", 186.2, 88.2, 5.0, 8.0, "any1", "acero", label="OP-140 (2 uds)"),
-        iu._block("Q-CIG-FIN", "quarantine", 191.7, 92.2, 4.0, 4.0, "any1", "acero", label="Q-CIG-FIN"),
+        iu._block("Q-CIG-FIN", "quarantine", 191.7, 88.7, 4.0, 7.5, "any1", "acero", label="Q-CIG-FIN"),
         iu._block("TRUNK-CIG", "aisle", 17.0, 96.2, 187.6, 5.0, "none", "vehiculos", label="Troncal Cigüeñal (5,0 m)"),
         iu._block("OP-90", "prod", 17.0, 101.2, 38.0, 8.0, "any1", "acero", label="OP-90 CBN (4 uds)"),
         iu._block("Q-CIG-90", "quarantine", 55.5, 101.2, 4.0, 2.0, "any1", "acero", label="Q-CIG-90"),
@@ -334,7 +347,7 @@ def build_layout_U45_com(base_i45: dict) -> dict:
         iu._block("BR-U-E", "aisle", 187.0, 37.5, 4.5, 45.0, "none", "vehiculos", label="Ramal U-E (4,5 m)"),
         iu._block("TRUNK-SEP-FE", "aisle", 47.4, 82.5, 144.1, 5.0, "none", "vehiculos", label="Barrera Al/Fe (5,0 m)"),
         iu._block("OP-140", "prod", 47.4, 87.5, 5.0, 8.0, "any1", "acero", label="OP-140 (2 uds)"),
-        iu._block("Q-CIG-FIN", "quarantine", 53.0, 91.5, 4.0, 4.0, "any1", "acero", label="Q-CIG-FIN"),
+        iu._block("Q-CIG-FIN", "quarantine", 53.0, 88.0, 4.0, 7.5, "any1", "acero", label="Q-CIG-FIN"),
         iu._block("OP-130", "prod", 58.0, 89.5, 12.0, 6.0, "any1", "acero", label="OP-130 (2 uds)"),
         iu._block("Q-CIG-120", "quarantine", 70.5, 91.5, 2.0, 4.0, "any1", "acero", label="Q-CIG-120"),
         iu._block("OP-120", "prod", 73.0, 88.0, 25.5, 7.5, "any1", "acero", label="OP-120 (3 uds)"),

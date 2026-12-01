@@ -798,11 +798,15 @@ en la longitud mayor, sin holguras ni superficie de maniobra.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `Q-CUL` | 4 × 7,5 | 62 | 6 | 7,2 | 7 |
 | `Q-TAP` | 4 × 5 | 56 | 5 | 6,0 | 5 |
-| `Q-CIG-FIN` | 4 × 4 | 62 | 6 | 7,2 | 4 |
+| `Q-CIG-FIN` | 4 × 7,5 | 62 | 6 | 7,2 | 7 |
 
-La huella de las piezas entra en la superficie bruta. Una sola fila en
-`Q-CIG-FIN` queda corta incluso en `A996_base`, cuyo pico de `52` piezas
-pide cinco bastidores. En `Q-TAP` la fila se agota sin dejar holguras. Para
+La huella de las piezas entra en la superficie bruta. Tras ampliar `Q-CIG-FIN`
+de `4 × 4 m` a `4 × 7,5 m` (`30,0 m²`, ocupando la banda libre al sur de
+`TRUNK-CIG-M` con `0,60 m` a `OP-140`, `1,00 m` a `OP-130` y `5,50 m` de
+separación Al/Fe sobre `TRUNK-SEP-FE`, sin variar la envolvente de nave),
+`Q-CIG-FIN` aloja hasta `7` bastidores en una fila (`84` piezas), cubriendo el
+pico de `62` piezas (`6` bastidores) igual que `Q-CUL`. En `Q-TAP` la fila se
+agota sin dejar holguras. Para
 cerrar el encaje hacen falta el soporte real, la distribución y la maniobra
 con los lotes segregados. Tanto el cálculo de `SUP-03` (`1.012` muestras/año)
 como el piloto DES agrupan en una serie única de `300` piezas tanto las `4`

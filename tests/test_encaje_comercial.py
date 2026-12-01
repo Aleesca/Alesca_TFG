@@ -67,8 +67,8 @@ def test_encaje_comercial_compactado_iu_en_paridad():
 
     prog = res["programa_comercial"]
     assert prog["puestos_base_totales"] == 116
-    assert prog["superficie_neta_pb_m2"] == 14309.72
-    assert prog["superficie_neta_construida_m2"] == 15749.72
+    assert prog["superficie_neta_pb_m2"] == 14323.72
+    assert prog["superficie_neta_construida_m2"] == 15763.72
     assert prog["ahorro_almacenes_vs_3n_2n_4_2m_m2"] == 4862.98
 
     i_info = res["layouts"]["I-45"]
@@ -87,7 +87,7 @@ def test_encaje_comercial_compactado_iu_en_paridad():
 
     for info in (i_info, u_info):
         val = info["validacion_geometrica"]
-        assert val["bloques_funcionales_m2"] == 14309.72
+        assert val["bloques_funcionales_m2"] == 14323.72
         assert val["pasillos_vehiculares_conexos"] is True
         assert val["pasillos_maquina_sin_fondo_saco"] is True
         assert val["ramales_maquina_sin_hojas_en_grafo_ejes"] is True
