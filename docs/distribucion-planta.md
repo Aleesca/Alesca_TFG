@@ -278,7 +278,7 @@ Aplicar estas reglas en las ocho intersecciones del registro
 | --- | --- |
 | `CR-U-COM-01`, frente oeste | Admitir una maniobra a la vez y dar prioridad a la salida lista. Admitir servicio simultáneo con ambos vehículos atracados. Aplicar la [regla de citas](#jornada-punta-del-frente-oeste-u-45-com) al agotar las esperas. |
 | `CR-U-COM-02/03`, recepción y retorno de aluminio | Ceder al tráfico de `TRUNK-MID1/2`. Entrar con el cruce despejado y posición de descarga disponible. Conservar la separación Al/Fe. |
-| `CR-U-COM-04`, ida y retorno de cigüeñal | Autorizar un solo movimiento cuando se solapen trayectorias de equipos cargados. Comprobar el hueco de recepción, incluido `WIP-CIG-3` en la reentrada. |
+| `CR-U-COM-04`, ida y retorno de cigüeñal | Autorizar un solo movimiento cuando se solapen trayectorias de equipos cargados. Comprobar el hueco de recepción, incluido `WIP-CIG-3` en la reentrada `OP-100 → OP-110 → WIP-CIG-3 → OP-120`. |
 | `CR-U-COM-05`, vestuarios, y `06–08`, corredor este | Conservar las barreras y concentrar el tránsito en los pasos protegidos. Dar prioridad peatonal y detener el vehículo antes del paso ocupado. Situar las esperas fuera del barrido. |
 
 La implantación debe comprobar el barrido y la visibilidad con el medio y

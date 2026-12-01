@@ -473,7 +473,7 @@ def _catalogar_cruces_comerciales() -> dict:
                 {
                     "id": "CR-U-COM-04",
                     "ubicacion_m": [135.0, 98.5],
-                    "flujos": ["Ida de forja/mecanizado OP-20..80 (fila Norte)", "Retorno OP-90..140 y reentrada OP-100 -> WIP-CIG-3 -> OP-120 en TRUNK-CIG-M (6,0 m)"],
+                    "flujos": ["Ida de forja/mecanizado OP-20..80 (fila Norte)", "Retorno OP-90..140 y reentrada OP-100 -> OP-110 -> WIP-CIG-3 -> OP-120 en TRUNK-CIG-M (6,0 m)"],
                     "tratamiento": "Flujo regulado y segregado en cuna no abrasiva sobre TRUNK-CIG-M sin invadir zona aluminio.",
                 },
                 {

@@ -84,7 +84,11 @@ El cierre BASE del 1 al 21 de agosto del calendario de estudio afecta a
 producción, preformas y expedición de forma distinta. Se adopta para el
 estudio suspender recepción y expedición durante el cierre, sujeto a que
 proveedores y cliente acuerden ese calendario. La expedición continua se
-mantiene como sensibilidad. La
+mantiene como sensibilidad; el dimensionado vigente de `ALM-PT` (`1.607`
+bastidores por familia, `1.620` huecos dibujados) y la caja de `44.151,20 m²`
+de `U-45` comercial responden a esa sensibilidad de expedición continua en
+agosto como reserva robusta de espacio, mientras la regla adoptada para el
+estudio sigue siendo suspender recepción y expedición. La
 [jornada punta](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
 dimensiona los viajes y los intercambios de vacíos. El balance de cierre usa
 `data/emplazamiento/resultados/reserva-cierre.json#/escenarios` para
