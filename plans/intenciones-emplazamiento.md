@@ -45,6 +45,14 @@ juicios ni las 15 rúbricas AHP:
   (`≥ 2023`, sin IVA ni obra) con `€/m²` y desembolso total; y (7) diversidad
   territorial con señal documental oficial de redes (`A-03` a `A-05`).
 
+- **Entrega incremental por candidatura:** quiero ir cerrando y validando las
+  cuatro alternativas una a una (cada parcela verificada con sus siete
+  controles antes de pasar a la siguiente), evitando búsquedas abiertas en
+  bloque que no cierren resultados verificables. Como primeras pistas a
+  comprobar dentro de la banda compacta figuran suelo urbanizado junto a la
+  A-2 en **Épila** y parcelas de **SEPIDES en PEPA Avilés**, sujetas a los
+  mismos siete controles sin compromiso previo.
+
 Quiero localizar **cuatro alternativas nuevas** que satisfagan simultáneamente
 los requisitos reales de parcela impuestos por `U-45-COM` en la
 [ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial):
@@ -87,14 +95,15 @@ registral trazable:
   posibles afecciones.
 
 Quiero encargar esta exploración visual a **Gemini 4 Hydrogen** usando el
-**navegador integrado** (computer use), y que **deje las consultas abiertas en
-el navegador integrado** para que pueda inspeccionarlas directamente.
+**navegador integrado** (computer use), y que **las consultas de las parcelas
+seleccionadas queden abiertas en el navegador integrado del hilo principal**
+para poder inspeccionarlas directamente.
 
 ## 3. Búsqueda web de los quince criterios y puntuaciones sólidas
 
-Quiero encargar a **GPT-6 Luna Medium** (con el plugin de Exa, priorizando
-fuentes oficiales de España y la Unión Europea) la búsqueda web verificada de
-evidencias para los quince criterios de
+Quiero encargar a **Gemini 4 Hydrogen** (priorizando fuentes oficiales de
+España y la Unión Europea) la búsqueda web verificada de evidencias para los
+quince criterios de
 [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md#quince-criterios-y-economía)
 en las **cuatro nuevas alternativas**, con especial atención a cerrar con datos
 trazables los aspectos que anteriormente generaban horquillas amplias:
@@ -155,8 +164,7 @@ Una vez reunidas las cuatro nuevas parcelas con sus evidencias:
 
 | Bloque | Modelo asignado | Medio y alcance |
 | --- | --- | --- |
-| Búsqueda web de criterios y fuentes | **GPT-6 Luna Medium** (`codex / gpt-6-luna`, `reasoningEffort: medium`) | Plugin de Exa (prioridad fuentes España/UE) y trazabilidad de fuentes primarias para las cuatro candidaturas |
-| Parcelas en Sede del Catastro y Google Earth | **Gemini 4 Hydrogen** (`antigravity / gemini-4-hydrogen`) | Navegador integrado (computer use), dejando abiertas las pestañas consultadas |
+| Búsqueda web de criterios, fuentes y parcelas en Sede del Catastro / Google Earth | **Gemini 4 Hydrogen** (`antigravity / gemini-4-hydrogen`, `thought_level: high`) | Búsqueda web verificada (prioridad fuentes España/UE) y comprobación parcelaria en navegador integrado dejando abiertas las pestañas consultadas |
 | Decisiones clave, auditoría de notas y elección | **Gemini 4 Neon High** (`antigravity / gemini-4-neon`, `thought_level: high`) y **Grok 4.7 xhigh** (`grok / grok-4.7`, `reasoningEffort: xhigh`) | Contraste técnico-decisional sobre admisibilidad, cierre de horquillas y elección final |
 
 Antes de adoptar decisiones operativas que alteren rúbricas o exijan buscar
