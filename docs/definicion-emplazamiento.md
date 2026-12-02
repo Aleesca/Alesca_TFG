@@ -221,6 +221,66 @@ se recogerá en `identificacion-inmuebles.json`
 (`data/emplazamiento/identificacion-inmuebles.json`), exigiendo GML o plano
 oficial acotado.
 
+### Cuatro alternativas para los encajes de U-45-COM
+
+Las cuatro parcelas son unidades catastrales independientes. La
+preselección documental del 2 de diciembre de 2026 reúne una oferta en
+Tarancón y tres parcelas que el promotor de Noblejas publica como suelo
+libre en su plano de febrero de 2026. Las tres últimas comparten entorno
+territorial, pero tienen contornos y frentes distintos.
+
+| Parcela | RC de parcela y contorno oficial | Cabida catastral | Cabida publicada | Centro de la caja de sensibilidad EPSG:25830 (m) | Giro antihorario desde el Este | Distancia al lindero |
+|---|---|---:|---:|---|---:|---:|
+| Tarancón I-12, c/ París 2 | [2748501WK0224N](../data/emplazamiento/geometria/tarancon-i12.gml) | 79.281 m² | 79.281 m² | (502565,72; 4425044,79) | 131,5° | 5,69 m |
+| Noblejas I-12-1, c/ La Viralta 1201(P) | [0461401VK6206S](../data/emplazamiento/geometria/noblejas-i12-1.gml) | 106.358 m² | 106.355,54 m² | (460233,68; 4426020,13) | 70,5° | 20,28 m |
+| Noblejas I-14-1, c/ Benefactores de Noblejas 1401(P) | [9664609VK5296S](../data/emplazamiento/geometria/noblejas-i14-1.gml) | 200.002 m² | 200.000,02 m² | (459326,03; 4426231,78) | 0° | 23,58 m |
+| Noblejas I-14-3, c/ Benefactores de Noblejas 1403(P) | [9664607VK5296S](../data/emplazamiento/geometria/noblejas-i14-3.gml) | 125.499 m² | 125.500,00 m² | (459811,88; 4426081,50) | 147,5° | 30,56 m |
+
+Cada posición contiene el rectángulo de sensibilidad de `244,0 × 191,2 m`
+íntegro dentro del GML. La caja base de `241,0 × 183,2 m`, con el mismo
+centro y giro, también cabe. La distancia indicada es la mínima al
+lindero catastral para esa posición. La geometría da margen para estudiar
+la implantación y la ampliación; queda por comprobar el contorno útil
+urbanístico y el enlace operativo de la caja con cada vial.
+
+Las [capturas de Catastro y Google Earth](../data/emplazamiento/capturas/)
+identifican cada finca por el mismo nombre que su GML.
+
+- **Tarancón.** El parcelario provincial sitúa I-12 al sur de la calle
+  París. La oferta individual de 79.281 m² coincide con Catastro y publica
+  4.520.000 €, ocupación del 60 %, edificabilidad de 1,3 m²/m²,
+  25 m a cornisa y retranqueo de 5 m. La vista satelital muestra suelo
+  sin nave y frente a calle París junto a su glorieta con calle Atenas.
+  La distribuidora documenta la subestación del polígono.
+  [Parcelario provincial](https://www.invierteencuenca.es/storage/contents/fichas/180.pdf#page=4) ·
+  [Oferta ref. 14583](https://www.loopnet.es/anuncio/tarancon/38349025/) ·
+  [Subestación Senda de los Pastores](https://www.iberdrolaespana.com/sala-comunicacion/noticias/detalle/190225_np_02_senda_pastores_tarancon).
+- **Noblejas.** El plano de comercialización vincula los tres solares a
+  sus viales previstos y el Ayuntamiento documenta actuaciones sobre la
+  urbanización y el suministro eléctrico del sector. En la vista
+  satelital se aprecian terrenos sin nave, movimientos de tierra y
+  tramos de urbanización. La oferta de 10.635.555 € para 106.355,54 m²
+  coincide con I-12-1 por cabida. I-14-1 y I-14-3 quedan con precio
+  vigente por confirmar. El expediente municipal 70.2021 de I-14-1
+  tiene el plazo cerrado, por lo que su precio de salida es histórico.
+  [Plano de comercialización publicado por el promotor](https://ptlnoblejas.com/wp-content/uploads/2026/03/Parcelas-disponibles.pdf) ·
+  [Urbanismo municipal](https://noblejas.es/area-urbanismo/) ·
+  [Oferta de 106.355,54 m²](https://www.solucionesm2.com/es/venta/ref-17696) ·
+  [Expediente 70.2021](https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=CP8WoLaJhs9vYnTkQN0%2FZA%3D%3D).
+
+La admisión permanece `inconclusa` en los siete controles de SPEC-001.
+Falta vincular la ordenanza y el régimen ambiental a las cuatro
+operaciones del proceso (A-01), comprobar retranqueos, alturas y
+ampliación en cada implantación (A-02), verificar capacidad eléctrica,
+agua, saneamiento y retirada de corrientes en finca (A-03 a A-05), y
+completar los barridos, el itinerario hasta portería, la rasante y las
+afecciones (A-06 y A-07). En Noblejas también queda por confirmar la
+disponibilidad efectiva y la recepción de los viales de cada solar. Las
+cuatro alternativas están listas para el estudio de encaje conceptual y
+quedan pendientes de activación en SQLite y valoración AHP.
+
+### Otros emplazamientos en comprobación
+
 En Parc Sagunt II, el expediente `2026_073_EEE_COM` ofrece hasta el
 1 de febrero de 2027 el resto de IN-1 (finca registral 76478,
 `585.601,73 m²`) o, alternativamente, sus lotes. Los lotes 3 (A,
@@ -325,12 +385,10 @@ estado inconcluso. El contraste y sus fuentes se registran en
 `infraestructuras-inmuebles.json`, campo `contraste_uso_industrial`, y en la
 tabla de calificación industrial de la memoria.
 
-La elección de parcela sigue abierta y el estudio parte actualmente **sin
-candidaturas activas** (`data/emplazamiento/seleccion.json` con
-`candidaturas_activas: []` y `preseleccion.json` con `finalistas: []`), tras
-retirar `PLATEA LI-1.7` y `PLAZA ALI-30` por falta de cabida para el programa
-exterior completo de `U-45` comercial. Para incorporar las cuatro nuevas
-alternativas, delimitar primero el conjunto candidato con la
-[ficha de parcela de `U-45`](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
-y documentar la admisión y la comparación según
+La elección de parcela sigue abierta. Las
+[cuatro alternativas para los encajes de U-45-COM](#cuatro-alternativas-para-los-encajes-de-u-45-com)
+han superado el cribado geométrico del contorno catastral. Quedan por
+incorporar sus encajes y su admisión conforme a
 [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
+El almacén mantiene `candidaturas_activas: []` en `seleccion.json` y
+`finalistas: []` en `preseleccion.json` hasta incorporar esa evidencia.
