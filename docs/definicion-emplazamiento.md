@@ -209,6 +209,25 @@ se recogerá en `identificacion-inmuebles.json`
 (`data/emplazamiento/identificacion-inmuebles.json`), exigiendo GML o plano
 oficial acotado.
 
+En Parc Sagunt II, el expediente `2026_073_EEE_COM` ofrece hasta el
+1 de febrero de 2027 el resto de IN-1 (finca registral 76478,
+`585.601,73 m²`) o, alternativamente, sus lotes. Los lotes 3 (A,
+`164.407,59 m²`) y 4 (B, `388.377,50 m²`) tienen uso principal
+industrial y logístico según el pliego. El lote 2 agrupa A y B y
+se solapa con ellos. El lote 5 queda por debajo de la superficie
+de cribado. [Pliego de Espacios Económicos Empresariales](https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=wsWrifCK820l5NjlNci%2BtA%3D%3D).
+
+La RC `4322514YJ3942S`, con `618.403 m²` de superficie gráfica,
+corresponde a un contorno más amplio que la oferta. En el
+[GML del Catastro](../data/emplazamiento/geometria/sagunt-in-1-catastral.gml)
+se inscribe la caja de `241,0 × 183,2 m` alineada con los ejes EPSG:25830
+y centrada en `(733341,01; 4391704,48) m`. Los lotes A y B requieren
+segregación. Su cribado queda pendiente de los planos de los anexos II
+y III y del contraste de los límites urbanísticos y las servidumbres
+sobre cada contorno ofertado. El enlace a los anexos del pliego devuelve
+HTTP 403.
+[Consulta INSPIRE del Catastro](https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=GetParcel&refcat=4322514YJ3942S&srsname=EPSG:25830).
+
 Antes de valorar los quince criterios se desarrollan los encajes conceptuales
 comparables: ocupación y distribución general de funciones, accesos y maniobras
 de tráiler convencional, EMS y dúo-tráiler, y posible ampliación identificada.
