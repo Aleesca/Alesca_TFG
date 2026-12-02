@@ -21,9 +21,58 @@ def model(monkeypatch):
     return importlib.import_module("calcular_encajes_finalistas")
 
 
+def _synthetic_case(eid, name, patio_x0=15.0):
+    return {
+        "espacio_id": eid,
+        "configuracion_id": eid,
+        "nombre": name,
+        "tipo": "Parcela individual",
+        "base": "plano_acotado",
+        "fuente": "data/emplazamiento/encajes-finalistas.json",
+        "vertices_locales_m": [[0, 0], [250, 0], [250, 200], [0, 200]],
+        "superficie_documental_m2": 50000.0,
+        "ocupacion": 0.7,
+        "techo_maximo_m2": 50000.0,
+        "retranqueo_m": 5.0,
+        "frente_retranqueo_m": 5.0,
+        "retranqueo_condicion": "Caso sintético de prueba",
+        "nota": "Solo prueba geométrica",
+        "almacen_origen_m": [50.0, 40.0],
+        "nave_caja_m": [50.0, 40.0, 160.3, 138.2],
+        "patio_caja_m": [patio_x0, 40.0, 50.0, 98.6],
+        "ampliaciones_cajas_m": [[160.3, 40.0, 200.3, 138.2]],
+        "personal_caja_m": [50.0, 10.0, 160.3, 35.0],
+        "acceso_trazado_m": [[0.0, 69.3], [patio_x0, 69.3]],
+        "acceso_ancho_m": 8.0,
+        "personal_trazado_m": [[105.0, 0.0], [105.0, 10.0]],
+        "personal_ancho_m": 6.0,
+        "vehiculos_origen_m": [patio_x0 + 1.0, 42.0],
+        "vehiculos_sentido": "x",
+        "giro_centro_m": [(patio_x0 + 50.0) / 2, 69.3],
+        "muelles": [
+            {"id": "entrada", "segmento_m": [[50.0, 45.0], [50.0, 65.0]]},
+            {"id": "salida", "segmento_m": [[50.0, 70.0], [50.0, 90.0]]},
+        ],
+        "distribucion_interior": {"tipo": "plantilla_comun", "origen_m": [50.0, 40.0]},
+    }
+
+
 @pytest.fixture
-def config():
-    return _datos_sqlite.load(ROOT / "data/emplazamiento/encajes-finalistas.json")
+def config(model, monkeypatch):
+    live = _datos_sqlite.load(ROOT / "data/emplazamiento/encajes-finalistas.json")
+    live["casos"] = [
+        _synthetic_case("SINT-01", "Parcela sintética A", patio_x0=15.0),
+        _synthetic_case("SINT-02", "Parcela sintética B", patio_x0=25.0),
+    ]
+    orig_read_json = model.read_json
+    monkeypatch.setattr(
+        model,
+        "read_json",
+        lambda p: {"finalistas": ["SINT-01", "SINT-02"]}
+        if p == live["preseleccion"]
+        else orig_read_json(p),
+    )
+    return live
 
 
 def test_resumen_de_encajes_conserva_las_areas(model):
@@ -33,6 +82,7 @@ def test_resumen_de_encajes_conserva_las_areas(model):
     saved = _datos_sqlite.load(
         ROOT / "data/emplazamiento/resultados/encajes-finalistas-resumen.json"
     )
+    assert full["casos"] == []
     assert saved == model.published_summary(full)
 
 
@@ -47,10 +97,10 @@ def test_dos_encajes_condicionados_con_almacen_comun_y_balance_sin_duplicar(
         for row in result["casos"]
     )
     assert sum(row["tipo"] == "Parcela individual" for row in result["casos"]) == 2
-    platea = next(row for row in result["casos"] if row["espacio_id"] == "ESP-ARA-01")
-    assert platea["superficie_documental_m2"] == 35200.36
-    assert platea["superficie_geometrica_m2"] == pytest.approx(35199.84)
-    assert platea["admisibilidad"] == "inconclusa; esquema exploratorio"
+    first = next(row for row in result["casos"] if row["espacio_id"] == "SINT-01")
+    assert first["superficie_documental_m2"] == 50000.0
+    assert first["superficie_geometrica_m2"] == pytest.approx(50000.0)
+    assert first["admisibilidad"] == "inconclusa; esquema exploratorio"
     rows = result["casos"]
     assert len(geometries) == 2
     for row, (shapes, _) in zip(rows, geometries, strict=True):
@@ -114,19 +164,19 @@ def test_no_reduce_almacen_para_hacer_caber_la_nave(model, config):
 
 
 def test_una_ampliacion_que_invade_el_patio_no_es_reserva_util(model, config):
-    config["casos"][0]["ampliaciones_cajas_m"] = [[125, 40, 160, 90]]
+    config["casos"][0]["ampliaciones_cajas_m"] = [[15, 40, 50, 98.6]]
     with pytest.raises(ValueError, match="ampliacion_identificada.*False"):
         model.calculate(config)
 
 
 def test_no_presenta_un_patio_superpuesto_a_la_nave_como_encaje(model, config):
-    config["casos"][0]["patio_caja_m"] = [100, 35, 230, 75]
+    config["casos"][0]["patio_caja_m"] = [40, 40, 75, 98.6]
     with pytest.raises(ValueError, match="sin_solapes_nave_exteriores.*False"):
         model.calculate(config)
 
 
 def test_no_recorta_el_patio_con_el_lindero_para_aparentar_cabida(model, config):
-    config["casos"][1]["patio_caja_m"] = [125, 10, 250, 60]
+    config["casos"][1]["patio_caja_m"] = [-5, 40, 50, 98.6]
     with pytest.raises(ValueError, match="patio_rectangular_dentro_parcela.*False"):
         model.calculate(config)
 
@@ -134,8 +184,8 @@ def test_no_recorta_el_patio_con_el_lindero_para_aparentar_cabida(model, config)
 def test_el_fondo_libre_se_mide_perpendicular_a_la_fachada(model, config):
     result, geometries = model.calculate(config)
     expected = {
-        "ESP-ARA-01": 27.5,
-        "ESP-ARA-03": 15,
+        "SINT-01": 35.0,
+        "SINT-02": 25.0,
     }
     for row, (shapes, _) in zip(result["casos"], geometries[:2], strict=True):
         assert row["fondo_libre_patio_m"] == pytest.approx(expected[row["espacio_id"]])
@@ -149,15 +199,11 @@ def test_el_fondo_libre_se_mide_perpendicular_a_la_fachada(model, config):
 def test_funciones_acotadas_no_se_declaran_dotacion_ni_capacidad(model, config):
     result, _ = model.calculate(config)
     for row in result["casos"]:
-        if row["espacio_id"] in {
-            "ESP-ARA-01",
-            "ESP-ARA-03",
-        }:
-            interior = row["distribucion_interior"]
-            assert interior["contenido_sin_solape"]
-            assert len(interior["frentes_adyacentes_a_circulacion_m"]) == 9
-            assert min(interior["frentes_adyacentes_a_circulacion_m"].values()) > 0
-            assert not interior["recursos_y_capacidad_productiva_validados"]
+        interior = row["distribucion_interior"]
+        assert interior["contenido_sin_solape"]
+        assert len(interior["frentes_adyacentes_a_circulacion_m"]) == 9
+        assert min(interior["frentes_adyacentes_a_circulacion_m"].values()) > 0
+        assert not interior["recursos_y_capacidad_productiva_validados"]
 
 
 def test_finalistas_activas_excluyen_retiradas_y_conservan_plazas_estudio(
@@ -165,9 +211,7 @@ def test_finalistas_activas_excluyen_retiradas_y_conservan_plazas_estudio(
 ):
     result, _ = model.calculate(config)
     ids = {r["espacio_id"] for r in result["casos"]}
-    assert ids == {"ESP-ARA-01", "ESP-ARA-03"}
-    finalistas = set(model.read_json(config["preseleccion"])["finalistas"])
-    assert finalistas == ids
+    assert ids == {"SINT-01", "SINT-02"}
     assert result["plazas_estudio"] == config["plazas_estudio"]
     for row in result["casos"]:
         assert not row["contraste_aparcamiento"]["disposicion_acotada"]
@@ -176,7 +220,7 @@ def test_finalistas_activas_excluyen_retiradas_y_conservan_plazas_estudio(
 
 
 def test_rechaza_compresion_de_nave_sobre_bloques_funcionales(model, config):
-    config["casos"][0]["nave_caja_m"] = [15, 27.5, 120, 125.7]
+    config["casos"][0]["nave_caja_m"] = [50, 40, 155, 138.2]
     with pytest.raises(ValueError, match="Bloque funcional fuera"):
         model.calculate(config)
 

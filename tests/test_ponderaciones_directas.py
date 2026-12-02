@@ -31,12 +31,27 @@ def test_priorities_are_allocated_once_and_unknowns_keep_their_weight():
 
 
 def test_replacement_does_not_inherit_old_capacity_price_or_admission():
-    registro = _datos_sqlite.load(
-        REPO / "data/emplazamiento/identificacion-inmuebles.json"
-    )
-    nueva = next(f for f in registro["inmuebles"] if f.get("sustituye"))
-    registro["inmuebles"] = [nueva]
-    original = nueva["sustituye"]
+    registro = {
+        "consulta": "2026-11-01",
+        "inmuebles": [
+            {
+                "id": "ESP-SINT-02",
+                "sustituye": "ESP-SINT-01",
+                "inmueble": "Parcela sintética nueva",
+                "tipo_activo": "parcela",
+                "modalidad": "compra",
+                "region": "Aragón",
+                "municipio": "Municipio sintético",
+                "direccion": "Polígono Norte, parcela 1",
+                "referencia_catastral": "0000000XX0000X0001XX",
+                "fuente_lote": "urn:prueba:ficha",
+                "fuente_catastro": "urn:prueba:catastro",
+                "superficie_catastral_m2": 50000,
+                "limite": "Solo caso sintético",
+            }
+        ],
+    }
+    original = "ESP-SINT-01"
     model = {
         "parques": [{"id": original, "nombre": "Inmueble artificial anterior"}],
         "datos": [{"alternativa": original, "valor": 99}],
@@ -54,8 +69,8 @@ def test_replacement_does_not_inherit_old_capacity_price_or_admission():
         ],
     }
     updated = actualizar_inmuebles(model, registro)
-    assert updated["parques"][0]["id"] == "ESP-ARA-03"
-    assert updated["capacidades"][0]["valor"] == 33773
+    assert updated["parques"][0]["id"] == "ESP-SINT-02"
+    assert updated["capacidades"][0]["valor"] == 50000
     assert updated["capacidades"][1]["valor"] is None
     assert updated["datos"][0]["valor"] is None
     assert updated["costes"][0]["inicial"] is None

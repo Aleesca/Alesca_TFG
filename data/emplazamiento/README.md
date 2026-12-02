@@ -10,14 +10,19 @@ seleccion.json (`data/emplazamiento/seleccion.json`).
 El contrato está en [SPEC-001](../../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
 El estado de admisibilidad
 está en el [balance](../../TFG_Memoria/sections/emplazamiento/balance_decision.tex).
-El inventario interno conserva las candidaturas activas y sus antecedentes.
-preseleccion.json (`data/emplazamiento/preseleccion.json`) delimita dos candidaturas conceptuales
-activas para la memoria: PLATEA LI-1.7 y PLAZA ALI-30. A Reigosa P-08 se retiró por decisión autoral para priorizar margen
-de ampliación; no se declaró incompatible. Ambas candidaturas activas son parcelas individuales.
+El inventario interno conserva los antecedentes no activos y la estructura del
+estudio. preseleccion.json (`data/emplazamiento/preseleccion.json`) registra
+actualmente **`finalistas: []`** (cero candidaturas activas) y `seleccion.json`
+mantiene **`candidaturas_activas: []`** tras la retirada de `PLATEA LI-1.7`
+(`ESP-ARA-01`) y `PLAZA ALI-30` (`ESP-ARA-03`), que no admitían el programa
+exterior completo de `U-45` comercial. A Reigosa P-08 se retiró previamente
+por decisión autoral para priorizar margen de ampliación; no se declaró
+incompatible.
 La preselección es documental, sin declarar compatibilidad ni una clasificación.
-Se desarrollan primero sus dos encajes conceptuales comparables y después
-se valoran las notas documentadas de los quince criterios, conservando las
-condiciones de admisibilidad pendientes bajo el modo académico explícito.
+Cuando se incorporen nuevas candidaturas, se desarrollan primero sus encajes
+conceptuales comparables y después se valoran las notas documentadas de los
+quince criterios, conservando las condiciones de admisibilidad pendientes bajo
+el modo académico explícito.
 No es necesario completar A-01 a A-07 antes de dibujar, ni el encaje añade un
 criterio. Los auxiliares de calendario, carreteras, meteorología, salarios,
 empleo y seguridad se refieren a las identidades y coberturas territoriales
@@ -31,39 +36,24 @@ Para consultar valoraciones y datos sin abrir archivos completos, usa el
 Los JSON, el libro `entradas-ahp.xlsx` y `mis_valoraciones.md` contienen las
 entradas y valoraciones. El estado de la comparación está en la
 [definición del emplazamiento](../../docs/definicion-emplazamiento.md#estado-de-la-decisión).
-`geometria/` guarda los GML de las candidaturas activas, el contorno de Reigosa
-conservado como antecedente y la unidad mayor consultada en PLATEA, que no
-sustituye al lote LI-1.7.
+`geometria/` guarda los contornos GML de las candidaturas que se carguen y el
+contorno de Reigosa conservado como antecedente.
 `fuentes/` conserva los metadatos y documentos auxiliares citados por los
 registros de identificación y precios. Los PDF se archivaron en el cuaderno del
-almacén externo que corresponde a su temática. El plano de PLATEA
-(`platea-li17.pdf`, C1) aporta el contorno oficial acotado y los parámetros
-propios de LI-1.7, sin confirmar su oferta actual ni precio.
-`identidad-platea.json` distingue la ficha de
-35.200,36 m² de los 62.380 m² catastrales y conserva el antecedente de división
-urbanística, el archivo del instrumento de gestión y el inventario de seguros
-de APL. Este último separa LI-1-7 y LI-1.13, pero les asigna la misma referencia
-catastral; no acredita dos fincas registrales ni venta independiente.
-El autor adopta el 25-10-2026, como hipótesis académica y no como confirmación
-profesional, que el objeto de estudio es la porción publicada de 35.200,36 m²,
-entendida por el autor como media parcela. Esa hipótesis no equipara la porción
-a los 62.380 m² ni afirma que la división esté formalizada. La candidatura no
-se retira y sigue condicionada a aclarar el objeto de venta y su título o
-procedimiento de adquisición individual.
-La reconstrucción propia alinea tres lados con el GML sin cambiar de escala;
-el límite interior procede solo de las cotas y no es un deslinde oficial.
-`scripts/contrastar_identidad_platea.py` genera sus mediciones y su vista
-cartográfica, identificada como elaboración propia, sin alterar las capturas.
-`capturas/` identifica las parcelas consultadas; las figuras de la
+almacén externo que corresponde a su temática.
+`capturas/` conserva las vistas catastrales y satelitales de las parcelas
+consultadas (actualmente el antecedente de A Reigosa); las figuras de la
 memoria están en `TFG_Memoria/Figuras/emplazamiento/`. Los expedientes de autorización citados
 desde `residuos-seguridad.json` y `red-logistica.json` se archivaron en el
 cuaderno C4 del almacén externo.
-`humedad-era5-1991-2020.json.gz` conserva las series de humedad para los emplazamientos incluidos en el
-estudio vigente. La media que usa la valoración está en
+`humedad-era5-1991-2020.json.gz` conserva las series de humedad de referencia
+(actualmente `A Reigosa P-08`, tras retirar las series de `PLATEA LI-1.7` y
+`PLAZA ALI-30`). La media que usa la valoración está en
 `humedad-era5-1991-2020-resumen.json`. `clima-era5-1991-2020.json.gz` conserva
-la serie antigua de temperatura y precipitación. Las series de clima
-anteriores que ya no puntúan no amplían la cobertura activa. `seguridad-provincial.json` y `facilidad-gubernamental.json`
-fijan evidencia comparable y límites de los nuevos indicadores.
+la serie antigua de temperatura y precipitación sin las parcelas retiradas. Las
+series de clima anteriores que ya no puntúan no amplían la cobertura activa.
+`seguridad-provincial.json` y `facilidad-gubernamental.json` fijan evidencia
+comparable y límites de los nuevos indicadores.
 `juicios-ahp.json` contiene los 33 juicios AHP ratificados por el autor el
 25-10-2026 que gobiernan los pesos actuales;
 `mis_valoraciones.md` y el libro son antecedentes auxiliares.
@@ -89,10 +79,6 @@ del cálculo:
   `precios-industriales-muestra-provincial.json`. Las páginas 14–18 contienen el
   informe de valoración y el estudio de once testigos, con referencias de 2021;
   no es una media provincial actual.
-- **Normas de PLATEA, modificación 2 de 2014** (C1): antecedente identificado en
-  `infraestructuras-inmuebles.json`. La página 1 publica la aprobación y el
-  texto refundido de entonces; no sustituye la modificación 5 de 2024 citada por
-  el registro.
 - **LPW PowerJet 670 T4 Twin CNp de segunda mano** (C8): referencia descartada
   en `produccion-preliminar.json`. La página 1 describe ese modelo concreto; sus
   dimensiones y consumos no se transfieren al caso PowerJet 960 T3 Triple
@@ -115,7 +101,6 @@ Desde la raíz, ejecuta los productores necesarios para actualizar el registro
 que vas a usar. Los comandos publican resultados y leen las entradas guardadas.
 
 ```bash
-bash scripts/uv.sh run --locked --group geometria python scripts/contrastar_identidad_platea.py
 bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encajes_finalistas.py
 bash scripts/uv.sh run --locked python scripts/calcular_ahp_criterios.py
 bash scripts/uv.sh run --locked python scripts/calcular_indicadores_emplazamiento.py
@@ -142,16 +127,15 @@ bash scripts/uv.sh run --locked python src/emplazamiento_ahp.py data/emplazamien
 
 ### Encajes y maniobras
 
-`encajes-finalistas.json` define posiciones y supuestos de las dos
-candidaturas activas. El programa actualizado suma reservas funcionales
-adicionales de 2.640–4.868,06 m², además del almacén de referencia de 4.811,06
-m², con exterior de 3.200–4.800 m². La plantilla común es 110,3 × 98,2 m
-(10.831,46 m²); la reserva cubierta inicial queda en 7.451,06–9.679,12 m²,
-con 2.228,06 m² de incertidumbre entre extremos. Ese rango no es crecimiento.
-El cálculo mide uniones de exteriores sin duplicarlas y comprueba contención
-y separación de las geometrías dibujadas. Los crecimientos separados
-ilustrados son 4.556,29 m² en PLATEA y 2.444 m² en PLAZA. Las superficies no
-son máximos ni capacidad productiva acreditada.
+`encajes-finalistas.json` define posiciones y supuestos de las candidaturas
+activas (actualmente vacío tras retirar las parcelas previas). El programa
+preliminar suma reservas funcionales adicionales de 2.640–4.868,06 m², además
+del almacén de referencia de 4.811,06 m², con exterior de 3.200–4.800 m². La
+plantilla común es 110,3 × 98,2 m (10.831,46 m²); la reserva cubierta inicial
+queda en 7.451,06–9.679,12 m², con 2.228,06 m² de incertidumbre entre extremos.
+Ese rango no es crecimiento. El cálculo mide uniones de exteriores sin
+duplicarlas y comprueba contención y separación de las geometrías dibujadas.
+Las superficies no son máximos ni capacidad productiva acreditada.
 Guarda en SQLite `data/emplazamiento/resultados/encajes-finalistas.json` y
 `encajes-finalistas-resumen.json`, y genera los gráficos PDF y PNG en la carpeta
 de resultados. Las áreas de crecimiento comprobadas se
@@ -178,4 +162,4 @@ de resultados y el PDF de la memoria.
 
 ### Precios provinciales
 
-`precios-industriales-muestra-provincial.json` conserva 6 ofertas públicas industriales de 2023 en adelante, en Teruel y Zaragoza, con documentos fuente en `fuentes/precio-provincial/`. `actualizar_precios_emplazamiento.py` lee esa muestra, obtiene referencias provinciales por importe conjunto/superficie conjunta y actualiza solo Precio Suelo. No lee ni copia `fuentes/precio-provincial/aragon-iaf-poligonos-industriales.json`, que conserva la respuesta archivada del catálogo. Una oferta nueva se añade como fila de la muestra, con su PDF en el cuaderno C2 del almacén externo. No son medias oficiales ni ofertas de las candidaturas. `precios-suelo.json` conserva aparte las ofertas reales y las referencias IAF de 2012, excluidas del cálculo. El balance distingue importes orientativos de desembolsos ofertados.
+`precios-industriales-muestra-provincial.json` conserva 6 ofertas públicas industriales de 2023 en adelante, en Teruel y Zaragoza. `actualizar_precios_emplazamiento.py` lee esa muestra, obtiene referencias provinciales por importe conjunto/superficie conjunta y actualiza solo Precio Suelo. Una oferta nueva se añade como fila de la muestra, con su PDF en el cuaderno C2 del almacén externo. No son medias oficiales ni ofertas de las candidaturas. `precios-suelo.json` conserva aparte las ofertas reales y las referencias IAF de 2012, excluidas del cálculo. El balance distingue importes orientativos de desembolsos ofertados.

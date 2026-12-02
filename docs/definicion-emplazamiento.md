@@ -7,8 +7,9 @@ El estado de admisibilidad y de la comparación está en la memoria
 ([balance](../TFG_Memoria/sections/emplazamiento/balance_decision.tex))
 y en
 balance-criterios.json (`data/emplazamiento/resultados/balance-criterios.json`).
-Los encajes de las dos candidaturas activas están en
-encajes-finalistas.json (`data/emplazamiento/encajes-finalistas.json`).
+Los encajes conceptuales de candidaturas activas se registran en
+encajes-finalistas.json (`data/emplazamiento/encajes-finalistas.json`),
+actualmente vacío tras retirar las candidaturas previas.
 Las hipótesis de estudio no son prestaciones verificadas.
 
 ## Alcance
@@ -153,95 +154,63 @@ Las candidaturas activas se estudian como parcelas individuales. La
 
 ## Preselección y candidaturas conceptuales activas
 
-El registro interno conserva las candidaturas activas y sus antecedentes. La
-preselección documental (`data/emplazamiento/preseleccion.json`) delimita los
-dos casos que se desarrollan en la memoria, priorizando parcelas
-individuales y contornos definidos mediante GML o plano oficial acotado.
-Esta preselección
-no acredita compatibilidad industrial ni constituye una clasificación por los
-quince criterios. La memoria presenta las dos candidaturas activas y su encaje,
-sin narrar paso a paso la exploración interna.
+El registro interno conserva el esquema de análisis y los antecedentes no
+activos. La preselección documental (`data/emplazamiento/preseleccion.json`)
+registra actualmente **`finalistas: []`** (cero candidaturas activas) y
+`data/emplazamiento/seleccion.json` mantiene **`candidaturas_activas: []`** en
+estado `en_revision`, listo para cargar cuatro nuevas parcelas compatibles con
+`U-45` comercial.
 
-| ID | Configuración | Superficie y base | Comprobación pendiente principal |
-|---|---|---|---|
-| ESP-ARA-01 | PLATEA LI-1.7, lote de estudio condicionado | 35.200,36 m² de ficha | Objeto de venta, autonomía/adquisición individual, precio y costes de división, maniobras |
-| ESP-ARA-03 | PLAZA ALI-30 individual | 33.773 m² catastrales | Retranqueos específicos, maniobras y precio de lote |
-
-`data/emplazamiento/seleccion.json` sigue registrando `PLATEA LI-1.7`
-(`ESP-ARA-01`) y `PLAZA ALI-30` (`ESP-ARA-03`) como candidaturas activas en
-revisión. No obstante, tras la compactación comercial `I-45` y `U-45`
+Las candidaturas anteriores (`PLATEA LI-1.7` / `ESP-ARA-01` y `PLAZA ALI-30` /
+`ESP-ARA-03`) fueron retiradas del estudio junto con sus datos, geometrías y
+registros exclusivos: tras la compactación comercial `I-45` y `U-45`
 (`data/distribucion-planta/resultados/encaje-comercial.json` y la
 [ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)),
-**ninguna de las dos fincas admite el programa exterior completo**: aunque
-cumplen la ocupación en planta baja y la edificabilidad total, solo quedan
-`1.109–2.926 m²` (`2.925,84 m²` en `PLATEA` y `1.498,48 m²` en `PLAZA` con `I-45`;
-`2.536,76` y `1.109,40 m²` con `U-45`) tras huella, aparcamiento y espera, antes
-de patios de `32 m`, vial PCI y retranqueos.
+ninguna de las dos admitía el programa exterior completo (dejaban solo
+`1.109–2.926 m²` antes de patios de `32 m`, vial PCI y retranqueos). A Reigosa
+P-08 (`ESP-GAL-03`) ya había sido retirada previamente por decisión autoral para
+priorizar margen de ampliación, sin declarar incompatibilidad.
 
-A Reigosa P-08 (ESP-GAL-03) se retiró por decisión autoral para priorizar el
-margen de ampliación después de revisar el programa inicial. Esta retirada no
-declara incompatibilidad, ni establece un umbral universal de superficie.
-Los dos esquemas conceptuales iniciales (`encajes-finalistas.json`) dibujan
-32 plazas de 2,5 × 5 m. La
-[ficha de parcela](../specs/especificacion-parcela.md#implantación-exterior)
+La [ficha de parcela](../specs/especificacion-parcela.md#implantación-exterior)
 recoge el cálculo operativo de `U-45`, la capacidad de su banda de aparcamiento
-y la comprobación urbanística que depende de la finca elegida.
+y la comprobación urbanística que depende de cada finca que se incorpore.
+La evidencia de identificación, oferta y condiciones de las nuevas candidaturas
+se recogerá en `identificacion-inmuebles.json`
+(`data/emplazamiento/identificacion-inmuebles.json`), exigiendo GML o plano
+oficial acotado.
 
-La evidencia de identificación, oferta y condiciones está en
-identificacion-inmuebles.json (`data/emplazamiento/identificacion-inmuebles.json`).
-La ficha oficial acotada de PLATEA LI-1.7 (`platea-li17.pdf`, cuaderno C1 del
-almacén externo de fuentes) permite trabajar con su contorno propio y publica
-ocupación del 70 %, techo de 35.200,36 m² y retranqueos de 7,5 m. La unidad
-catastral mayor no sustituye ese contorno. La ficha no acredita oferta actual ni
-precio de adquisición.
-El antecedente de división urbanística y el estado de su gestión, junto con la
-distinción entre ficha, inventario APL y Catastro, están en
-identidad-platea.json (`data/emplazamiento/identidad-platea.json`).
-La reconstrucción propia permite ilustrar la correspondencia de tres lados,
-pero no acredita un lindero interior catastral ni una finca vendible independiente.
-Se continúa con el concepto condicionado a aclarar qué se transmitiría y con
-qué título o procedimiento. Precio individual, costes de eventual división o
-regularización y su reparto entre las partes permanecen desconocidos.
+Antes de valorar los quince criterios se desarrollan los encajes conceptuales
+comparables: ocupación y distribución general de funciones, accesos y maniobras
+de tráiler convencional, EMS y dúo-tráiler, y posible ampliación identificada.
+Se representan los supuestos y límites de cada propuesta con el mismo programa,
+sin exigir distribución definitiva. El encaje no añade un criterio ni modifica
+los pesos.
 
-Antes de valorar los quince criterios se desarrollan dos encajes
-conceptuales comparables: ocupación y distribución general de funciones,
-accesos y maniobras de tráiler convencional, EMS y dúo-tráiler, y posible
-ampliación identificada. Se representan los supuestos y límites de cada
-propuesta con el mismo programa, sin exigir distribución definitiva.
-El encaje no añade un criterio ni modifica los pesos.
-
-Los dos esquemas se reproducen desde
-`encajes-finalistas.json` (`data/emplazamiento/encajes-finalistas.json`).
-El script [calcular_encajes_finalistas.py](../scripts/calcular_encajes_finalistas.py)
-genera las figuras y las áreas en `data/emplazamiento/resultados/encajes-finalistas.json`.
-El cálculo contrasta la implantación inicial holgada y el crecimiento separado
-en las dos candidaturas activas. Las áreas de crecimiento se consultan en
-su resultado geométrico, sin anticiparlas a partir de la cabida. No son máximos
-ni capacidad industrial acreditada. Las siluetas de los esquemas no son el
-barrido; el diagnóstico de las trazas hipotéticas está en el apartado de
-accesos y no declara la maniobra comprobada. Tampoco presuponen compra o
-agrupación legal.
+Los encajes se reproducen desde `encajes-finalistas.json`
+(`data/emplazamiento/encajes-finalistas.json`). El script
+[calcular_encajes_finalistas.py](../scripts/calcular_encajes_finalistas.py)
+genera las figuras y las áreas en
+`data/emplazamiento/resultados/encajes-finalistas.json` cuando existen
+finalistas activas. Las áreas de crecimiento no son máximos ni capacidad
+industrial acreditada, ni presuponen compra o agrupación legal.
 
 No es necesario resolver A-01 a A-07 antes de dibujar: los encajes aportan
 evidencia para esas comprobaciones. El modo académico compara las notas
 documentadas conservando las condiciones pendientes; cualquier incompatibilidad
 demostrada sigue siendo excluyente. No se trasladan rutas ni parámetros
-de un lote a otro; los datos internos de las candidaturas no activas no se
-incorporan a la matriz de candidaturas activas.
-Las notas de contexto territorial se conservan con su alcance publicado. Rutas, umbrales y puntos de referencia se revisan cuando
-la nueva identidad física pueda alterar su aplicación.
+de un lote a otro; los datos de antecedentes no activos no se incorporan a la
+matriz de candidaturas activas.
+Las notas de contexto territorial se conservan con su alcance publicado. Rutas,
+umbrales y puntos de referencia se revisan cuando las nuevas candidaturas
+puedan alterar su aplicación.
 
 ## Lectura urbanística preliminar
 
-El contraste de cada candidatura está en
+El contraste de cada candidatura se registra en
 infraestructuras-inmuebles.json (`data/emplazamiento/infraestructuras-inmuebles.json`),
-campo `lectura_tres_estados`. No hay incompatibilidad probada del mecanizado
-en ambas candidaturas activas. El AHP no compensa las condiciones que siguen inconclusas.
-
-| Candidatura | Cumplimiento documental | Condición inconclusa | Qué reabre el caso |
-|---|---|---|---|
-| PLATEA LI-1.7 | Zona L.I. con producción industrial principal; ocupación 0,70, techo 35.200,36 m² y retranqueo 7,5 m del lote dibujado | El autor adopta como hipótesis académica la porción publicada de 35.200,36 m², entendida como media parcela. Catastro registra 62.380 m². La formalización de la división y el objeto de adquisición siguen sin confirmar | Título transmisible distinto del contorno de estudio, o uso no admitido en el lote |
-| PLAZA ALI-30 | Ficha logística-industrial; producción industrial con componente logístico; ocupación 0,75 | Industrial vinculado y accesorio al logístico; altura y retranqueos no publicados en la ficha | Mecanizado autónomo incompatible con esa accesoriedad, o retranqueos distintos de la banda de estudio |
+campo `lectura_tres_estados`, actualmente sin candidaturas activas cargadas tras
+la retirada de `PLATEA LI-1.7` y `PLAZA ALI-30`. El AHP no compensa las
+condiciones que queden inconclusas.
 
 ## Accesos preliminares
 
@@ -271,19 +240,16 @@ conserva datos parciales de catálogo y el balance de remoción de material.
 `SUP-05-06` es una reserva conceptual.
 
 El contraste por candidatura distingue lo publicado para el parque de lo
-acreditado para cada finca. PLATEA anuncia electricidad, agua y tratamiento
-sin cifras para LI-1.7. Los 240 MW anunciados por PLAZA corresponden al parque
-y la capacidad asignable a ALI-30 sigue inconclusa.
+acreditado para cada finca: las redes y capacidades anunciadas a escala de
+polígono no sustituyen la capacidad asignable a la parcela concreta.
 
 ## Precio y utilidad del suelo
 
 La jerarquía para estimar desembolso es oferta individual, media del polígono
 y, si faltan, muestra provincial de ofertas. No son fuentes de igual calidad.
 El registro de precios (`data/emplazamiento/precios-suelo.json`) conserva
-importes de cada lote, cabidas, cocientes, periodos y limitaciones de los proxies.
-
-Para PLATEA LI-1.7 y PLAZA ALI-30 se conservan referencias provinciales: las ofertas reales de ambos lotes siguen
-pendientes. No se estiman formalización, partición o acometidas sin datos.
+importes de cada lote, cabidas, cocientes, periodos y limitaciones de los proxies,
+sin atribuir ofertas ni estimar formalización, partición o acometidas sin datos.
 
 Una mayor extensión no es automáticamente ineficiente. La ampliación requiere
 una pieza utilizable, acceso y compatibilidad; no equivale al suelo libre restante.
@@ -294,15 +260,16 @@ El uso industrial requerido se comprueba expresamente en A-01, con el
 planeamiento y la correspondencia de zona y parcela. Si no está permitido,
 se descarta la candidatura; no se presupone una recalificación ni una
 penalización compensable por adaptación. La falta de evidencia conserva el
-estado inconcluso. El contraste y sus fuentes están en
+estado inconcluso. El contraste y sus fuentes se registran en
 `infraestructuras-inmuebles.json`, campo `contraste_uso_industrial`, y en la
 tabla de calificación industrial de la memoria.
 
-La elección de parcela sigue abierta. El registro
-`data/emplazamiento/seleccion.json` conserva la comparación preliminar de
-[PLATEA LI-1.7 y PLAZA ALI-30](#preselección-y-candidaturas-conceptuales-activas).
-Ambas quedan sin cabida para el programa exterior completo en el cribado
-comercial. Para retomar la búsqueda, delimitar primero el conjunto de
-alternativas con la [ficha de parcela de `U-45`](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial).
-Documentar la admisión y comparar las candidaturas según
+La elección de parcela sigue abierta y el estudio parte actualmente **sin
+candidaturas activas** (`data/emplazamiento/seleccion.json` con
+`candidaturas_activas: []` y `preseleccion.json` con `finalistas: []`), tras
+retirar `PLATEA LI-1.7` y `PLAZA ALI-30` por falta de cabida para el programa
+exterior completo de `U-45` comercial. Para incorporar las cuatro nuevas
+alternativas, delimitar primero el conjunto candidato con la
+[ficha de parcela de `U-45`](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
+y documentar la admisión y la comparación según
 [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).

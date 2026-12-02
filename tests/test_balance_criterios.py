@@ -122,11 +122,61 @@ def test_modo_desconocido_no_relaja_cribado():
 def test_notas_actuales_separan_base_logistica_precio_y_aptitud():
     matrix = _datos_sqlite.load(ROOT / M.MATRIX)
     criteria = _datos_sqlite.load(ROOT / M.CRITERIA)
-    result = M.evaluate(criteria, matrix)
+    live_result = M.evaluate(criteria, matrix)
+    assert live_result["parcelas"] == []
+    assert live_result["pendientes_de_admisibilidad"] == []
+
+    sample_matrix = {
+        "modo": M.ACADEMIC_MODE,
+        "parcelas": [
+            {
+                "espacio_id": eid,
+                "evaluaciones": [
+                    {
+                        "criterio": "Integración Logística",
+                        "peso": next(
+                            c["peso"]
+                            for c in criteria["criterios"]
+                            if c["nombre"] == "Integración Logística"
+                        ),
+                        "nota_o_intervalo": 62.5,
+                        "estado": "sintetico",
+                    },
+                    {
+                        "criterio": "Precio Suelo",
+                        "peso": next(
+                            c["peso"]
+                            for c in criteria["criterios"]
+                            if c["nombre"] == "Precio Suelo"
+                        ),
+                        "nota_o_intervalo": price_grade,
+                        "estado": "sintetico",
+                    },
+                ],
+                "evidencia_criterios": [
+                    {
+                        "criterio": "Integración Logística",
+                        "medida": {
+                            "escenarios": [
+                                {"escenario": "BASE", "nota_referencia": 62.5}
+                            ]
+                        },
+                    }
+                ],
+                "aptitud_fisica_y_legal": {
+                    "requisitos": {
+                        f"A-{i:02}": {"estado": "inconcluso"} for i in range(1, 8)
+                    }
+                },
+            }
+            for eid, price_grade in (("SINT-01", 100), ("SINT-02", 50))
+        ],
+    }
+    result = M.evaluate(criteria, sample_matrix)
     assert len(result["parcelas"]) == 2
     assert len(result["pendientes_de_admisibilidad"]) == 2
     assert all(r["aptitud"] == "inconcluso" for r in result["parcelas"])
-    for parcel, row in zip(matrix["parcelas"], result["parcelas"], strict=True):
+    for parcel, row in zip(sample_matrix["parcelas"], result["parcelas"], strict=True):
         notes = {e["criterio"]: e["nota_o_intervalo"] for e in row["detalle"]}
         evidence = {e["criterio"]: e for e in parcel["evidencia_criterios"]}
         reference = next(
@@ -136,16 +186,15 @@ def test_notas_actuales_separan_base_logistica_precio_y_aptitud():
         )
         assert notes["Integración Logística"] == [reference, reference]
         assert notes["Restricciones medioambientales"] == [0, 100]
-        if parcel["espacio_id"].startswith("ESP-ARA"):
-            expected = 100 if parcel["espacio_id"] == "ESP-ARA-01" else 50
-            assert notes["Precio Suelo"] == [expected, expected]
+        expected = 100 if parcel["espacio_id"] == "SINT-01" else 50
+        assert notes["Precio Suelo"] == [expected, expected]
 
 
 def test_media_de_parque_no_produce_oferta_de_adquisicion():
     prices = {
         "inmuebles": [
             {
-                "espacio_id": "ESP-ARA-01",
+                "espacio_id": "SINT-SIN-OFERTA",
                 "precio_por_m2_publicado_eur": None,
                 "precio_base_publicado_eur": None,
             },
@@ -224,15 +273,15 @@ def test_inventario_programa_economia_y_cribado_comparten_candidaturas():
         for key in ("inmuebles", "candidatos_en_contraste")
         for row in inventory[key]
     }
-    assert len(ids) == 5
+    assert len(ids) == 3
+    assert inventory["inmuebles"] == []
     finalists = set(read("preseleccion")["finalistas"])
-    assert len(finalists) == 2
-    assert finalists < ids
+    assert finalists == set()
     assert finalists == {
         r["espacio_id"] for r in read("comparacion-criterios")["parcelas"]
     }
     cases = [r for r in read("preseleccion")["casos"] if r["desarrollar_en_memoria"]]
-    assert sum(r["tipo"] == "parcela_individual" for r in cases) == 2
+    assert sum(r["tipo"] == "parcela_individual" for r in cases) == 0
     assert ids == {
         r["espacio_id"]
         for r in read("envolvente-planta-preliminar")["techos_parcelas_para_contraste"]

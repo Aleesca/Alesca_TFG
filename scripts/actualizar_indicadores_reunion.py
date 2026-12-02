@@ -18,8 +18,6 @@ HUMIDITY_SOURCES = [
     HUMIDITY,
 ]
 POINT_IDENTITIES = {
-    "PLATEA LI-1.7": "ESP-ARA-01",
-    "PLAZA ALI-30": "ESP-ARA-03",
     "A Reigosa P-08": "ESP-GAL-03",
 }
 GOV_NAME = "Facilidad gubernamental para la implantación industrial"
@@ -96,7 +94,7 @@ def humedades_activas(identities):
         ):
             if response["requested_point"] != point:
                 raise ValueError("Punto distinto de la consulta de humedad")
-            identity = POINT_IDENTITIES[point["name"]]
+            identity = point.get("espacio_id") or POINT_IDENTITIES[point["name"]]
             if identity in records:
                 raise ValueError("Serie de humedad duplicada para una identidad")
             records[identity] = (path, metadata, response)

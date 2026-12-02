@@ -110,7 +110,7 @@ o `bash scripts/uv.sh run --locked python` en Unix:
 
 ```text
 scripts/consultar_json.py descubrir
-scripts/consultar_json.py criterio "Precio Suelo" --inmueble ESP-ARA-01
+scripts/consultar_json.py criterio "Precio Suelo" --inmueble <ESPACIO_ID>
 scripts/consultar_json.py criterio "Carga impositiva" --detalle
 scripts/consultar_json.py seleccion
 scripts/consultar_json.py inventario

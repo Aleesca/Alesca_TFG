@@ -690,13 +690,14 @@ def main():
             },
         }
         reports.append(report)
-    figure.suptitle(
-        "Barridos en los dos frentes del almacén · sin acceso público ni operación autorizada\n"
-        "Azul convencional · naranja B-double · verde dúo; X = cola en pose final"
-    )
-    FIGURE_PNG.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(FIGURE_PNG, dpi=180)
-    figure.savefig(FIGURE_PDF)
+    if reports:
+        figure.suptitle(
+            "Barridos en los dos frentes del almacén · sin acceso público ni operación autorizada\n"
+            "Azul convencional · naranja B-double · verde dúo; X = cola en pose final"
+        )
+        FIGURE_PNG.parent.mkdir(parents=True, exist_ok=True)
+        figure.savefig(FIGURE_PNG, dpi=180)
+        figure.savefig(FIGURE_PDF)
     plt.close(figure)
     result = {
         "titulo": "Diagnóstico preliminar de maniobras en implantaciones finalistas",

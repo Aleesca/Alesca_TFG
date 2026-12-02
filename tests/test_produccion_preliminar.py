@@ -44,8 +44,8 @@ def test_rechaza_recurso_fraccionario():
 def test_cadencia_no_puede_perder_un_inmueble():
     cfg = config()
     cadence = _datos_sqlite.load(ROOT / cfg["fuentes_entrada"]["cadencia"])
+    ids = [r["espacio_id"] for r in cadence["cadencias"]]
     cadence["cadencias"].pop()
-    ids = [r["id"] for r in _datos_sqlite.load(ROOT / M.REGISTER)["inmuebles"]]
     with pytest.raises(ValueError, match="inmuebles vigentes"):
         M.capacity_frontier(cadence, ids, [1, 2, 3])
 
@@ -62,7 +62,7 @@ def test_lavado_declarado_desfasado_se_rechaza():
 def test_referencia_comun_y_huellas_sin_totales_ficticios():
     result = M.calculate(config())
     cap = result["capacidad"]
-    assert len(cap["por_inmueble"]) == 2
+    assert cap["por_inmueble"] == []
     assert cap["intervalo_municipal_min_max_s"] == pytest.approx([67.68, 67.68])
     assert [
         r["maximo_t_sobre_b_r_s"] for r in cap["frontera_generica"]

@@ -950,13 +950,11 @@ abierta en aquel antecedente quedó cerrada en la
 ### Consecuencias sobre emplazamiento, sensibilidad en altura y transporte aéreo
 
 En la **etapa previa sin compactar (`29.250,00 m²` PB / `30.690,00 m²` constr.,
-`3N/2N · 4,2 m`)**, ninguna de las dos candidaturas activas de
-[definición del emplazamiento](definicion-emplazamiento.md) admitía la nave en PB:
-
-| Candidatura | Parcela (m²) | Techo ocupación PB (m²) | Edificabilidad total (m²) | Consecuencia verificada (previa `29.250 m²` PB vs comercial compactada) |
-| --- | ---: | ---: | ---: | --- |
-| `ESP-ARA-01` · PLATEA `LI-1.7` | 35.200,36 | 24.640,25 | 35.200,36 | Excedía techo PB en `4.609,75 m²` (`+4.510,36 m²` en edif.); con `I-45`/`U-45` comercial cumple techo PB (`+865,73`/`+476,65 m²`), **sin cabida para exteriores** |
-| `ESP-ARA-03` · PLAZA `ALI-30` | 33.773,00 | 25.329,75 | 40.529,00 | Excedía techo PB en `3.920,25 m²` (`+9.839,00 m²` en edif.); con `I-45`/`U-45` comercial cumple techo PB (`+1.555,23`/`+1.166,15 m²`), **sin cabida para exteriores** |
+`3N/2N · 4,2 m`)**, las candidaturas anteriores superaban ya el techo de ocupación
+en planta baja; tras compactar a `I-45`/`U-45` comercial, tampoco admitieron el
+programa exterior completo y quedaron retiradas de
+[definición del emplazamiento](definicion-emplazamiento.md), dejándose el estudio
+abierto para cargar nuevas parcelas compatibles con `U-45` comercial.
 
 **Sensibilidad en altura (`3N/2N → 5N/3N` a `4,2 m`):** elevando los niveles
 con `1.607`/`1.251` bastidores y `+1.440,00 m²` de `P2+P3`, los almacenes bajan
@@ -980,7 +978,6 @@ compara en paridad **`I-45` comercial** y **`U-45` comercial**:
 | Cruces puntuales catalogados | `6` (`CR-I-COM-01..06`) | `8` (`CR-U-COM-01..08`) |
 | Recorrido O–D cuantificado ida / i+v (km/año) | `40.731,52 / 81.463,04` | `43.144,57 / 86.289,14` (`+5,92 %`) |
 | Revalidación `CUL-01` local (`6` pares `(1,1,1,1)`) | Invariante (`dx = −23,4 m`; diff `0,0 m`) | DES `comprobar=True`: `6.999/7.000` (`WIP 52–58`), bloq. `0`, util. máx. `84,19 %` |
-| Margen techo PB en `PLATEA` / `PLAZA` (m²) | `+865,73` / `+1.555,23` (cumple techo PB) | `+476,65` / `+1.166,15` (cumple techo PB) |
 | Rectángulo exterior cribado base / sensibilidad (m²) | `49.408,32` / `52.792,32` | `44.151,20` / `46.652,80` |
 
 En `I-45` comercial, acero Row 1 y apoyos `SUP-03/05-06/04` se sirven desde
@@ -993,8 +990,8 @@ tienen **cero fondos de saco en `BR-*`**. En `I`, `TRUNK-E-INT` mide `37,5 m`
 con bolsa `19,5×16,0 m`. En `U`, `TRUNK-DIV-W` mide `66,6 m` en X y tiene `42,4 m`
 en fondo de saco. La banda Sur usa `P_S = ceil(A_aparcamiento / L_nave)`
 (`41/49 m` en `I`; `44/52 m` en `U`; `43 m` en `I` daría `49.985,52 m² <
-50.000 m²`). Aunque cumplen techo PB y edificabilidad de PLATEA y PLAZA, dejan
-solo `1.109–2.926 m²` libres antes de patios `32 m`, vial PCI y retranqueos.
+50.000 m²`). Ninguna candidatura previa del estudio cubre los exteriores completos
+con `32 m` de patio, vial PCI y retranqueos.
 Registro y plano sin desplazamiento:
 `data/distribucion-planta/resultados/encaje-comercial.json` y
 [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html);
@@ -1018,7 +1015,8 @@ por el flujo en U y el frente logístico único al oeste. **`I-45` comercial**
 queda como antecedente comparado. La
 [ficha de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
 fija la caja de cribado, sus sensibilidades y los techos urbanísticos exigidos.
-Ni `PLATEA` ni `PLAZA` admiten los exteriores de ninguna de las dos.
+Las candidaturas anteriores (`PLATEA LI-1.7` y `PLAZA ALI-30`) quedaron retiradas
+por falta de cabida exterior para ninguna de las dos configuraciones.
 
 Ambas configuraciones (`U-45-COM` e `I-45-COM`) han sido redibujadas y
 contrastadas en igualdad de condiciones en `encaje-comercial.json` y
@@ -1131,7 +1129,7 @@ tienen reserva aparte.
 | --- | --- | --- |
 | Encaje operativo de la línea base `U-45` comercial | Los ensayos acotan las [plazas de manutención](#plazas-de-espera-con-lavado-dedicado), el [circuito local de portapiezas](#circuito-de-portapiezas-de-cul-01) y el frente oeste. Quedan por contrastar las maniobras y la concurrencia de equipos y peatones en cruces interiores. En [`Q-TAP`](#retención-de-auditorías), los picos de `72` piezas en `A996_base` y `67` en `A980_ZF` requieren seis bastidores (huella de `7,2 m²` en un recinto de `20 m²`). Queda por detallar la doble fila o el soporte con maniobra y lotes segregados. Con cinco huecos en fila única se agotaría la retención y Calidad detendría el avance. La [dotación de mantenimiento de estudio](dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno) cubre `A996_base` y resulta insuficiente en `A980_ZF` cuando los fallos se concentran por especialidad. | Las reservas interiores (`OP-20-RES` y `RES-*`) son candidatas para comprobar el encaje antes de cambiar la envolvente |
 | Central de fluidos, `SUP-03`, `CUL-03` e `ISO 16232:2018` | Selección de central; dotación CMM, lotes de auditoría abiertos y consulta íntegra de `ISO 16232:2018` (vista previa `<= 10 %` blanco y `VDA 19.1` ya contrastados); oferta OEM de `CUL-03` (`566,9 mm`) y marcas comerciales | Superficie/entorno de `SUP-03` y adjudicación de marcas; se conservan la separación Al/Fe, lavados y recepciones |
-| Emplazamiento, altura de estanterías y PCI/RSCIEI | Selección definitiva de parcela para `U-45` comercial (caja orientativa `44.151,20 m²` base / `46.652,80 m²` sens.). Si el fondo de saco de `TRUNK-DIV-W` pasa a bolsa, recalcular esa caja antes de seguir citando `44.151,20 m²`. Comprobar contorno útil, techos sobre superficie computable y maniobras. `PLATEA` y `PLAZA` siguen sin exteriores completos. Holguras y losa `5N/5N` a `3,60 m` (`UNE-EN 15620/15512/15635`), capacidad residual retráctil a `7,2 m`, sectorización y acometidas `RD 164/2025` | Retícula de pilares y cubierta a `10,0–10,5 m`. El frente de `16 m` es sensibilidad de tres puertas. El antecedente `I-45` conserva su caja de `49.408,32 m²` / `52.792,32 m²` |
+| Emplazamiento, altura de estanterías y PCI/RSCIEI | Selección definitiva de parcela para `U-45` comercial (caja orientativa `44.151,20 m²` base / `46.652,80 m²` sens.). Si el fondo de saco de `TRUNK-DIV-W` pasa a bolsa, recalcular esa caja antes de seguir citando `44.151,20 m²`. Comprobar contorno útil, techos sobre superficie computable y maniobras (sin candidaturas activas cargadas tras retirar las parcelas previas). Holguras y losa `5N/5N` a `3,60 m` (`UNE-EN 15620/15512/15635`), capacidad residual retráctil a `7,2 m`, sectorización y acometidas `RD 164/2025` | Retícula de pilares y cubierta a `10,0–10,5 m`. El frente de `16 m` es sensibilidad de tres puertas. El antecedente `I-45` conserva su caja de `49.408,32 m²` / `52.792,32 m²` |
 | Detalle arquitectónico de `SUP-08`, aparcamiento y nómina anual | La [validación de `SUP-08`](#validación-de-aforos-aparatos-y-relevo-de-sup-08) da 7 plazas de holgura frente al turno operativo. Quedan el detalle de oficinas y del retrete con lavabo en el extremo opuesto, `SI 3-4`, cabina `UNE-EN 81-70` y cocina (`P <= 20 kW`). Comprobar la [dotación urbanística de aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) y cerrar la [nómina anual](dimensionado-plantilla.md#equivalencia-en-nómina) al elegir parcela y convenio | Distribución interior, dotación definitiva de aparcamiento y nómina |
 
 Los pendientes propios de cada operación y de calidad se detallan en las

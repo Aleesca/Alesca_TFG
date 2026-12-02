@@ -409,7 +409,7 @@ No se descuentan dos veces descansos o ausencias ya incorporados. El techo
 anual no demuestra por sí solo que exista un cuadrante de relevos factible.
 
 El cálculo recupera evidencia ya registrada, sin actualizar ni certificar su
-vigencia legal: `comparacion-criterios.json#/parcelas/0/evidencia_criterios/13/medida`
+vigencia legal: `coste-laboral.json#/provincias/1`
 recoge 1.752 h para Teruel en `data/emplazamiento/`. Para la apertura
 común da **3,2192 equivalentes anuales por puesto
 simultáneo**, sin ausencias adicionales. Es una conversión condicionada, no

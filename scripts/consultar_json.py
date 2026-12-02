@@ -577,12 +577,15 @@ class Pilot:
                 _datos_sqlite.read_bytes(path) if _datos_sqlite.is_file(path) else None
             )
             fingerprints[name] = hashlib.sha256(raw).hexdigest() if raw else None
+        finalists = self.finalists
+        first_id = finalists[0] if finalists else None
+        second_id = finalists[1] if len(finalists) > 1 else first_id
         tasks = (
-            ("criterio_individual", "criterion", ("Precio Suelo", "ESP-ARA-01")),
+            ("criterio_individual", "criterion", ("Precio Suelo", first_id)),
             (
                 "criterio_con_referencia_sin_selector",
                 "criterion",
-                ("Acceso a distribuidores", "ESP-ARA-01"),
+                ("Acceso a distribuidores", first_id),
             ),
             ("comparar_criterio", "criterion", ("Carga impositiva", None)),
             ("estado_eleccion", "selection", ()),
@@ -629,8 +632,8 @@ class Pilot:
         # Una justificación completa necesita el detalle. Probar breve y volver
         # a pedirlo es un flujo válido, pero transporta más contexto que ir directo.
         brief_probe, full_probe = Pilot(self.root), Pilot(self.root)
-        brief = brief_probe.criterion("Precio Suelo", "ESP-ARA-03")
-        full = full_probe.criterion("Precio Suelo", "ESP-ARA-03", detail=True)
+        brief = brief_probe.criterion("Precio Suelo", second_id)
+        full = full_probe.criterion("Precio Suelo", second_id, detail=True)
         full_bytes = len(encode(full).encode("utf-8"))
         results.append(
             {
@@ -645,8 +648,10 @@ class Pilot:
                     "bytes_respuestas": len(encode(brief).encode("utf-8")) + full_bytes,
                     "consultas": 2,
                 },
-                "valores_y_estado_conservados": brief["parcelas"][0]["valoracion"]
-                == full["parcelas"][0]["valoracion"],
+                "valores_y_estado_conservados": [
+                    r["valoracion"] for r in brief["parcelas"]
+                ]
+                == [r["valoracion"] for r in full["parcelas"]],
             }
         )
         return {

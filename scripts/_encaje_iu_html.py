@@ -307,8 +307,7 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{padding:7px 8p
 <tbody>{rows_height}</tbody></table>
 
 <h2>Contraste con techos de parcelas finalistas</h2>
-<table><thead><tr><th>Candidatura</th><th>Parcela</th><th>Techo PB</th><th>Edificabilidad total</th><th>H máx.</th><th>Consecuencia</th></tr></thead>
-<tbody>{rows_parcelas}</tbody></table>
+{"<table><thead><tr><th>Candidatura</th><th>Parcela</th><th>Techo PB</th><th>Edificabilidad total</th><th>H máx.</th><th>Consecuencia</th></tr></thead><tbody>" + rows_parcelas + "</tbody></table>" if rows_parcelas else "<p class=\"sub\">Sin candidaturas activas cargadas tras la retirada de las parcelas previas; consultar la ficha de requisitos vigente en specs/especificacion-parcela.md.</p>"}
 
 <h2>Catálogo de cruces inevitables y mitigaciones</h2>
 <table><thead><tr><th>Cruce</th><th>Coordenadas</th><th>Flujos implicados</th><th>Tratamiento propuesto</th></tr></thead>

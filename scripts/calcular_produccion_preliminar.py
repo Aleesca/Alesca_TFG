@@ -35,8 +35,11 @@ def required_fraction(cycle_s, batch, resources, takt_s):
 def capacity_frontier(cadence, ids, resources):
     """Conserva los calendarios disponibles y obtiene la referencia comun mas exigente."""
     rows = [r for r in cadence["cadencias"] if r["escenario_calendario"] == "BASE"]
-    if len(rows) != len(ids) or {r["espacio_id"] for r in rows} != set(ids):
-        raise ValueError("Las cadencias no corresponden a todos los inmuebles vigentes")
+    if ids:
+        if len(rows) != len(ids) or {r["espacio_id"] for r in rows} != set(ids):
+            raise ValueError("Las cadencias no corresponden a todos los inmuebles vigentes")
+    elif not rows:
+        raise ValueError("Se requiere al menos un calendario BASE de referencia")
     if not resources or len(set(resources)) != len(resources):
         raise ValueError("Recursos de estudio ausentes o duplicados")
     for n in resources:
@@ -44,6 +47,7 @@ def capacity_frontier(cadence, ids, resources):
             raise ValueError("Recursos de estudio enteros positivos requeridos")
     observations = []
     volumes = set()
+    intervals = []
     for row in rows:
         volume = positive(row["piezas_buenas_objetivo_anuales_por_familia"], "volumen")
         hours = positive(row["horas_nominales"], "horas nominales")
@@ -51,26 +55,28 @@ def capacity_frontier(cadence, ids, resources):
         takt = 3600 * hours / volume
         if not math.isclose(takt, row["segundos_entre_piezas_buenas_objetivo"]):
             raise ValueError("Cadencia inconsistente con volumen y horas")
-        observations.append(
-            {
-                "espacio_id": row["espacio_id"],
-                "horas_nominales": hours,
-                "piezas_buenas_requeridas_h": volume / hours,
-                "intervalo_objetivo_s": takt,
-            }
-        )
+        intervals.append(takt)
+        if ids:
+            observations.append(
+                {
+                    "espacio_id": row["espacio_id"],
+                    "horas_nominales": hours,
+                    "piezas_buenas_requeridas_h": volume / hours,
+                    "intervalo_objetivo_s": takt,
+                }
+            )
     if len(volumes) != 1:
         raise ValueError(
             "El escenario requiere el mismo volumen en todos los inmuebles"
         )
-    reference = min(r["intervalo_objetivo_s"] for r in observations)
+    reference = min(intervals)
     return {
         "piezas_buenas_anuales_por_familia": volumes.pop(),
         "por_inmueble": observations,
         "intervalo_comun_exigente_s": reference,
         "intervalo_municipal_min_max_s": [
             reference,
-            max(r["intervalo_objetivo_s"] for r in observations),
+            max(intervals),
         ],
         "definicion": "Para un grupo de recursos equivalentes paralelos: t/(b*r) <= n*T. t es intervalo ideal por recurso, b piezas por salida, r fraccion efectiva buena sobre apertura nominal, n recursos y T intervalo objetivo. No se calcula r ni se lo identifica automaticamente con OEE.",
         "frontera_generica": [
