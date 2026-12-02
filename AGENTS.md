@@ -8,13 +8,13 @@ Haz el cambio mínimo necesario para resolver la petición, con las comprobacion
 
 Cuando un escenario queda superado y su registro es consultable, suele bastar con retirarlo de la documentación activa en el mismo cambio. Una referencia breve puede ayudar a comprender decisiones, interpretar resultados o continuar el trabajo. Si al retirar contenido duplicado o desactualizado se encuentra información que sigue siendo necesaria, conviene integrarla en el documento dueño.
 
-En código se prefiere la solución más sencilla que cubra los usos actuales, con una sola implementación cuando se aplica la misma regla. Si un caso límite poco probable añade complejidad, ayuda dejar claro qué requisito cubre o qué fallo concreto evita. Las pruebas unitarias aportan valor cuando verifican un comportamiento relevante o detectan una regresión concreta. Si una prueba repite una comprobación equivalente o fija un detalle de implementación sin valor propio, suele convenir retirarla al revisar ese código.
+En código se prefiere la solución más sencilla que cubra los usos actuales, con una sola implementación cuando se aplica la misma regla. Si un caso límite poco probable añade complejidad, ayuda dejar claro qué requisito cubre o qué fallo concreto evita. Las pruebas unitarias aportan valor cuando verifican un comportamiento relevante o detectan una regresión concreta. Si una prueba repite una comprobación equivalente o fija un detalle de implementación sin valor propio, retírala al revisar ese código.
 
 No inventes datos, fuentes ni resultados. Lo que se presenta es la memoria en `TFG_Memoria/`. El texto guardado que no sea la memoria tiene que seguir siendo cierto.
 
-Los nombres de archivos son funcionales. El historial lo lleva Git. Un plan, si hace falta, va en `plans/` y se retira cuando el trabajo ya está en el archivo. No dejes bitácoras de ejecución.
+Un plan, si hace falta, va en `plans/` y se retira cuando el trabajo ya está en el archivo. No dejes bitácoras de ejecución.
 
-Durante el trabajo, crea commits sin pedir confirmación al completar cada decisión o fase que constituya una unidad coherente y verificable. Sigue siempre la skill `crear-commits-pequenos` (asunto Conventional Commits en inglés y cuerpo breve obligatorio en inglés indicando alcance y límites; nunca en español ni sin descripción) y espera a que terminen las comprobaciones y operaciones que puedan afectar al contenido antes de crear el commit. Incluye solo los cambios correspondientes a esa unidad y respeta los cambios preexistentes o ajenos. No fuerces commits de trabajo incompleto. Haz `push` solo con autorización del usuario. Al finalizar, informa de los commits creados como indica la skill `crear-commits-pequenos`.
+Durante el trabajo, crea commits sin pedir confirmación al completar cada decisión o fase que constituya una unidad coherente y verificable. Sigue siempre la skill `crear-commits-pequenos`  y espera a que terminen las comprobaciones y operaciones que puedan afectar al contenido antes de crear el commit. Incluye solo los cambios correspondientes a esa unidad y respeta los cambios preexistentes o ajenos. No fuerces commits de trabajo incompleto. Haz `push` solo con autorización del usuario. Al finalizar, informa de los commits creados como indica la skill `crear-commits-pequenos`.
 
 ## Ramas, worktrees y PR
 
@@ -30,8 +30,6 @@ En el momento de realizar decisiones operativas, consulte al user si buscar fuen
 Cada encargo lleva solo los archivos y hechos necesarios, un resultado concreto y una respuesta breve con referencias. No delegues un paso solo por ser auxiliar de la tarea pedida.
 
 En las ejecuciones con subagentes, la búsqueda web que los subagentes principales indican con el plugin de Exa toma como agente web a Codex `gpt-6-luna` con razonamiento medium.
-
-En el caso de que haya que analizar la geometría de la culata y el cigüeñal, activa el MCP de Fusion para realizar esa tarea.
 
 No desarrolles la memoria como parte de otra tarea. No crees ni edites `.tex` de `TFG_Memoria/` salvo que el usuario lo pida en esa petición, o que el `.md` que se está ejecutando lo encargue de forma expresa. Una decisión, un cálculo o un dato nuevo no autorizan por sí solos a redactar el capítulo. 
 
