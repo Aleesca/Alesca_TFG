@@ -5,7 +5,7 @@ La [definición del emplazamiento](definicion-emplazamiento.md) recoge el estado
 la comparación. Los [ensayos de simulación](#simulación-averías-y-buffers)
 delimitan qué puede evaluarse con cada variante del modelo. El
 [contraste de continuidad de las tres familias](#contraste-de-continuidad-de-las-tres-familias)
-da la referencia para el [contraste con flota y plazas finitas](#capacidad-de-manutención-y-esperas-en-i-50).
+da la referencia para el [contraste con flota y plazas finitas](#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales).
 El [cierre del parque de CUL-01](#cierre-del-parque-de-cul-01) fija la
 referencia del estudio dedicado de culata.
 
@@ -39,17 +39,13 @@ comparar fabricantes y seleccionar modelos comerciales de máquinas, medios de
 manutención y otros equipos. La selección se justifica con los requisitos del
 caso y el alcance de la evidencia disponible.
 
-La demanda de estudio es el escenario V300000 de la
-[definición del emplazamiento](definicion-emplazamiento.md).
-Está previsto consultar JATO como referencia sobre fabricantes y contexto del
-sector. Esa consulta no asignará una marca o modelo al motor genérico. El acceso,
-las condiciones de uso y cualquier uso de datos JATO para sustituir ese escenario
-siguen pendientes.
-
-Si no se dispone de JATO o de datos industriales utilizables, se emplearán
-fuentes públicas, derivaciones y supuestos explícitos. La procedencia y los
-límites de cada entrada deben permitir reproducir el caso sin atribuir sus
-conclusiones a una planta real. Este criterio no autoriza por sí solo otra recopilación o desarrollo.
+La demanda única vigente es el escenario `V300000` (`300.000` piezas buenas/año
+por familia; `303.461` entradas con `η = 0,9906`) de la
+[definición del emplazamiento](definicion-emplazamiento.md), apoyado en fuentes
+públicas, derivaciones y supuestos explícitos. La procedencia y los límites de
+cada entrada deben permitir reproducir el caso sin atribuir sus conclusiones a
+una planta real. Este criterio no autoriza por sí solo otra recopilación o
+desarrollo.
 
 La comparación de emplazamientos mediante AHP es un bloque previo y acotado
 del estudio. El diseño y la evaluación dinámica de la planta constituyen el
@@ -74,8 +70,7 @@ parte de la demanda, el calendario, el takt y las cargas. La simulación permite
 contrastar esa referencia con variabilidad, bloqueos y averías. El transporte
 interno vinculado al layout ya está modelado y evaluado de forma determinista
 para `I-45` y `U-45` comerciales en este mismo documento
-([manutención y esperas históricas en `I`](#capacidad-de-manutención-y-esperas-en-i-50) y
-[contraste simétrico `I-45` y `U-45`](#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)).
+([contraste simétrico `I-45` y `U-45`](#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)).
 El [piloto por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
 integra la manutención de `U-45` en el modelo estocástico. Queda pendiente el
 diseño de detalle de contenedores y tráfico en pasillo. Las alternativas de layout se compararán
@@ -107,26 +102,6 @@ estiman incertidumbre con semillas controladas en el mismo modelo. La elección
 de distribuciones para llegadas, procesos, transporte, fallos y reparación
 depende del fenómeno y de la evidencia. Poisson solo se empleará cuando su
 variable y sus supuestos sean adecuados.
-
-### Variabilidad de los tiempos de fabricación
-
-La campaña de sensibilidad usa 540 entradas por familia, arranque en vacío y
-vaciado, parque agregado y reloj efectivo. Ensaya ciclos lognormales con
-`CV = 0,10` y `0,30` y un fallo explícito en culata. Mantiene fija la preparación
-y representa el transporte entre estaciones como instantáneo. El
-[contraste de personal](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos)
-usa la misma ventana y semilla.
-
-En el ensayo, el aumento del CV elevó las estancias y el paro dejó déficit
-final nulo. La recuperación por salidas regularmente espaciadas solo se
-detectó en culata, porque tapa y cigüeñal liberan cestas. Los escenarios sirven
-para sensibilidad. Para calibrar la dispersión hacen falta observaciones
-comparables de corte, atención manual, lotes y operaciones condicionales;
-los rangos de ingeniería y las tasas de recuento de Poisson no la determinan.
-
-Reproducción con `scripts/uv.ps1 run --locked python -m simulacion_estocastica.campana`.
-La [implementación](../scripts/simulacion_estocastica/campana.py) enumera los
-escenarios y las métricas.
 
 ### Contraste Monte Carlo sobre reloj nominal con `LeyFallo` operativa
 
@@ -226,19 +201,6 @@ cumplan se harán explícitos los compromisos entre coste, superficie, trabajo e
 curso y robustez antes de elegir una configuración. Los umbrales y la regla de
 decisión industrial siguen pendientes.
 
-La comparación estocástica usa la ventana ya publicada de 540 entradas por
-familia, con planta vacía, vaciado, la semilla 20261116, las rutas y el parque
-condicionado de la referencia y el intervalo efectivo. No estima la
-probabilidad de alcanzar 300000 piezas buenas al año. Sin datos nuevos, el
-modelo puede cambiar el número de unidades de un recurso, el tope de cola, el
-coeficiente de ciclo, un fallo explícito y la dotación o agrupación del
-personal directo. La semiamplitud objetivo de los contrastes se aplica a cada
-estancia media. Para medir diferencias entre perfiles hay que considerar que
-el flujo global `rng_ciclos` se desincroniza cuando aparecen demoras de
-personal. La [distribución en planta](distribucion-planta.md) queda fuera de
-esa campaña de referencia. El contraste de continuidad usa recorridos internos
-del modelo para examinar el efecto del tiempo de viaje.
-
 Antes de usar réplicas estocásticas para decidir, el modelo deberá superar casos
 deterministas y extremos que comprueben balance de materiales, precedencias,
 unidades, ausencia de fallos, buffers nulo y amplio, fallo crítico y capacidad
@@ -263,26 +225,7 @@ Los resultados completos están en
 `data/fabricacion/resultados/contraste-continuidad-fabricacion.json`.
 Usa `--comprobar` para verificar el balance y las asignaciones en cada evento.
 
-## Capacidad de manutención y esperas en I-50
-
-El [ensayo histórico](../scripts/contrastar_manutencion_fabricacion.py)
-compara flota y plazas finitas con el parque `I-50` y reloj efectivo.
-Separa bloqueo de máquina, espera por hueco y espera por medio.
-El resultado está en
-`data/fabricacion/resultados/contraste-manutencion-fabricacion.json`.
-
-### Caudal, bloqueo y recuperación
-
-El caso base `3+4+1` de aluminio, acero y térmico cierra con saldo cero en
-las tres rutas. El nominal no presenta bloqueo. Una parada de lavado llena
-la espera de tapa, y una parada de torno llena `WIP-CIG-1` y propaga el atraso
-hasta almacén. `OP-20` es la recuperación más lenta de ese contraste.
-
-### Dotación y reservas que pasan a comprobación de encaje
-
-En el antecedente, un cuarto par de acero elimina el déficit residual del
-torno que quedaba con tres. La comparación comercial posterior recalcula
-la dotación con otro parque y reloj nominal.
+### Enfriamiento forzado en WIP-CIG-2B
 
 Para `OP-80 → WIP-CIG-2B → OP-90` se adopta **enfriamiento forzado en aire de
 60 min**. La estimación de orden de magnitud para 42CrMo4 (de 180 °C a
@@ -395,84 +338,9 @@ caudal sostenido y de la recuperación tras avería.
   último. La hipótesis no fija el tamaño del lote industrial ni modela
   no conformidades, retornos o consumo de muestras destructivas.
 
-#### Registro del ensayo con colas sin acotar
-
-Estos resultados corresponden al ensayo anterior a `95beff1` y motivan el paso
-a la dotación `38+2` en culata. El registro vigente está en el
-[ajuste de lavado dedicado](#ajuste-de-operación-de-cul-03).
-
-**Balance nominal y estabilidad.** La ventana de `9.000` entradas por
-familia dura `167,27 h` e incluye `20` relevos. Al cerrarla hay `8.740`,
-`8.970` y `8.784` salidas de culata, tapa y cigüeñal, más `260`, `30` y
-`216` piezas en curso. Tras el vaciado se liberan las `9.000` piezas de cada
-familia y quedan vacíos los recintos modelados.
-
-| Familia | Caudal 16–88 h (pz/h) | Caudal 88–160 h (pz/h) | WIP a 16, 88 y 160 h (pz) | WIP máximo (pz) |
-| --- | ---: | ---: | ---: | ---: |
-| Culata | 52,931 | 53,000 | 121 → 184 → 242 | 276 |
-| Tapa | 53,736 | 53,875 | 30 → 35 → 30 | 81 |
-| Cigüeñal | 53,778 | 53,778 | 213 → 215 → 217 | 279 |
-
-La culata queda por debajo de `53,805 pz/h` en las dos mitades y su cola
-antes de `CUL-03` pasa de `18` a `90` y `146` piezas en los mismos cortes.
-Llega a `161` en una cola cuya capacidad física no está fijada en el modelo.
-Tapa y cigüeñal oscilan cerca de la cadencia, con salidas por lotes y sin
-una acumulación nominal comparable. `WIP-CIG-2B` alcanza `108/108` piezas
-y `ESP-CUL-A-IN` reserva `12/12`, con `10` piezas presentes como máximo.
-`SUP-03` llega a `11` muestras en espera (`7` para CMM) y a `51`, `51` y
-`48` piezas retenidas por familia en sus respectivos picos. Son ocupaciones
-del modelo, pendientes de conciliar con las plazas físicas de retención.
-
-**Parada puntual.** `OP-20` se reincorpora a las `32,805 h`, tras `48,30 min`
-incluido el viaje. `WIP-CIG-1` llega a `44/48` frente a `24/48` nominales
-reservadas y el WIP de cigüeñal alcanza `285` piezas. El atraso máximo
-frente al nominal es de `48` cigüeñales. Las diferencias entre salidas
-por lotes reaparecen. La banda de hasta cuatro piezas de atraso se mantiene
-desde unas `133 h` después de la reparación hasta el corte previo al
-vaciado. En ese corte, el escenario con avería ha liberado dos cigüeñales
-más que el nominal.
-
-**Averías aleatorias.** Cuatro réplicas por caso con semilla `20261130` y
-`9.000` entradas por familia. Todas cierran el balance y liberan las `9.000`
-piezas tras el vaciado. Los intervalos t al `95 %` se calculan sobre el
-caudal medio de cada réplica entre las horas `16` y `160`.
-
-| Caso | Culata (pz/h) | Tapa (pz/h) | Cigüeñal (pz/h) |
-| --- | ---: | ---: | ---: |
-| `A996_base` | 52,938 [52,794–53,081] | 53,828 [53,763–53,893] | 53,830 [53,746–53,913] |
-| `A980_ZF` | 52,484 [51,929–53,040] | 53,774 [53,643–53,905] | 53,813 [53,565–54,060] |
-
-El WIP de culata aumenta en las dos mitades de todas las réplicas y la
-cola de `CUL-03` alcanza `178` piezas en base y `304` a `98 %`. Los
-intervalos de culata quedan por debajo de la cadencia objetivo y los de
-tapa y cigüeñal la incluyen. En `A980_ZF`, el WIP de cigüeñal llega a `454`
-piezas, `WIP-CIG-1` reserva `48/48`, la cola de mantenimiento llega a siete
-unidades y la del laboratorio a `13` muestras. La dispersión de cigüeñal
-en ese caso limita la precisión sobre su margen. La deriva de culata ya
-descarta la cadencia conjunta solicitada dentro de estas hipótesis.
-
-**Cierre y rearranque.** El ensayo termina las entradas `4,08 h` antes del
-fin del vaciado nominal, reserva las `504 h` civiles del cierre base de agosto
-y vuelve a arrancar vacío con la misma dotación y preformas disponibles.
-Las primeras salidas llegan a las `1,88`, `1,01` y `4,98 h` de la reapertura.
-En sus primeras `24 h` se liberan `1.174`, `1.260` y `1.035` piezas. El saldo
-del vaciado más esa ventana queda `77`, `221` y `260` piezas por debajo de
-una operación continua al takt durante esas horas activas. Las `5.640 h/año`
-ya descuentan el cierre base. El saldo de transición se calcula con las
-horas activas de vaciado y rearranque.
-
-El nominal sin personal dedicado a lavado deja sin acreditar la capacidad
-anual conjunta. Como
-referencia, mantener el caudal medio medido de culata (`52,965 pz/h`) durante
-todas las horas del calendario daría unas `298.724` salidas, incluso antes
-del rearranque y de descontar rechazos. Es una extrapolación de la ventana
-con atraso creciente. El [ajuste de lavado](#ajuste-de-operación-de-cul-03)
-contrasta la asignación de personal. El programa anual sigue siendo la
-hipótesis de `303.461` entradas, con su rendimiento, el cierre de agosto y
-el saldo de rearranque.
-
-El script vigente aplica `COLA_MAX_ABIERTAS` también en modo base, por lo
-que ya no reproduce los picos de este ensayo.
+El ensayo inicial anterior a `95beff1` (sin personal dedicado a lavado y con
+colas sin acotar, ya no reproducible tras aplicar `COLA_MAX_ABIERTAS`) mostró
+deriva en `CUL-03` y motivó el paso a la dotación vigente `38+2` en culata.
 
 ### Ajuste de operación de CUL-03
 

@@ -90,7 +90,7 @@ cruces y el régimen de circulación.
 [Retráctiles y estanterías](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención).
 
 El esquema sin compactar y sus variantes intermedias se conservan como
-[antecedente de la evaluación](../docs/distribucion-planta.md#consecuencias-sobre-emplazamiento-sensibilidad-en-altura-y-transporte-aéreo)
+[encaje comercial vigente](../docs/distribucion-planta.md#intralogística-unidades-de-transferencia-y-encaje-comercial-compactado)
 y en `encaje-espacial-iu.json#/envolvente_y_emplazamiento`.
 
 ### Requisitos de parcela impuestos por la referencia interior U-45 comercial

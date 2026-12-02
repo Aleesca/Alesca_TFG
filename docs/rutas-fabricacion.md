@@ -8,7 +8,7 @@ equipos. Las capacidades discretas de espera intermedia (`WIP-CUL-1`,
 `WIP-TAP-1`, `WIP-CIG-1/2A/2B/3`, `ESP-CUL-*`) y las envolventes de puesto
 comerciales ya están definidas a nivel de estudio en
 `data/distribucion-planta/resultados/encaje-comercial.json` y en el
-[criterio de modelado y evaluación](criterio-modelado-evaluacion.md#capacidad-de-manutención-y-esperas-en-i-50),
+[criterio de modelado y evaluación](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales),
 quedando pendientes la ingeniería física de contenedores/maniobras y las
 envolventes definitivas de fabricante.
 Cada bloque puede contener varias operaciones
@@ -376,7 +376,7 @@ y los puntos de parada se consultan en las rutas.
 - **Cigüeñal.** `ruta-tiempos-ciguenal.json#/operaciones` agrupa `OP-30–50`
   en un amarre y `OP-60/110` en el mismo recurso. La residencia en serie del
   registro excluye la formación de cesta de `OP-80` y el enfriamiento, que
-  se modela en [manutención](criterio-modelado-evaluacion.md#dotación-y-reservas-que-pasan-a-comprobación-de-encaje).
+  se modela en [enfriamiento forzado](criterio-modelado-evaluacion.md#enfriamiento-forzado-en-wip-cig-2b).
   `OP-95` es condicional.
 
 #### Atención manual de culata
@@ -685,40 +685,16 @@ recomendación devuelta por ToolGuide.
    - Con la tasa de arranque de viruta $Q = 1.270\text{ cm}^3\text{/min}$ ($21,167\text{ cm}^3\text{/s}$) obtenida en ToolGuide para la fresa **CoroMill® 245 `R245-160Q40-12H`** con 16 plaquitas **`R245-12 T3 E-AL H10`** ($v_c = 830\text{ m/min}$, $v_f = 6.260\text{ mm/min}$, centro de mecanizado universal 28 kW, 18000 1/min), la **residencia de corte del metal es $3,33\text{ s}$** ($70,576 / 21,167 = 3,334\text{ s}$). Los $9,344\text{ s}$ corresponden al hueco del rectángulo envolvente ($566,9 \times 270\text{ mm}$) recorrido a avance de trabajo ($6.260\text{ mm/min}$), no al aire entre caras. *(Segunda recomendación de contraste: CoroMill® 200 `RA200-114R38-13M` con 10 plaquitas `RCKT 13 04 00-WM H10F`).*
    - La pasada es única, de $1,5\text{ mm}$. El disco del apriete de $7.500\text{ N}$ mide $\varnothing 12\text{ mm}$ ($113\text{ mm}^2$). A la misma tasa, esa huella son $0,008\text{ s}$ y el resto de las nueve caras, $3,326\text{ s}$. El traslado de ese apriete ocupa $30\text{ s}$. Cada manipulación manual de amarre de esta ruta usa ese mismo tiempo de estudio.
 
-### Antecedente de TAP-01: subtotal de corte y manipulación
+### Alcance de tiempos de corte y condiciones de `TAP-01`
 
-Esta secuencia dio el subtotal histórico de 228,85 s. Para la ocupación del
-centro, usa el [ciclo repetitivo preliminar](#ciclo-repetitivo-preliminar-de-la-tapa).
-
-| Fase / Op. | Operación | Referencia y amarre | Herramienta | Plaquita | Máquina | Condiciones de corte | Residencia (s) |
-| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| 1 | Amarre | A, tres contactos en el plano de entrada; B, dos contactos en la cara de normal exterior −X; C, un contacto. Tres aprietes de 2.500 N sobre la junta | — | — | — | Manual, 30 s por manipulación | 30,0 |
-| 2 | Mandrinado $\varnothing 7 \to 8\text{ mm}$, siete taladros | A, B y C. Los tres aprietes de 2.500 N siguen puestos | `C3-R824XS06-016` + `CXS-06-06 030TC05` | `TCEX 05 01 01L-F 1125` | Centro de mecanizado universal 28 kW, 18 000 1/min | $v_c = 200\text{ m/min}$, $f_n = 0,05\text{ mm/rev}$, $a_p = 0,50\text{ mm}$ | 13,20 |
-| 3 | Cambio a la barra de $\varnothing 8\text{ mm}$ | Mismo amarre | `CXS-06-08 030TC05` en el mismo cabezal | La misma plaquita | — | Manual, 30 s | 30,0 |
-| 4 | Mandrinado $\varnothing 8 \to 9,6\text{ mm}$, siete taladros | Mismo amarre | `C3-R824XS06-016` + `CXS-06-08 030TC05` | `TCEX 05 01 01L-F 1125` | Centro de mecanizado universal 28 kW, 18 000 1/min | $v_c = 200\text{ m/min}$, $f_n = 0,05\text{ mm/rev}$, $a_p = 0,80\text{ mm}$ | 15,83 |
-| 5 | Ajuste del cabezal a $\varnothing 10\text{ mm}$ | Mismo amarre | El mismo | La misma plaquita | — | Manual, 30 s | 30,0 |
-| 6 | Mandrinado $\varnothing 9,6 \to 10\text{ mm}$, siete taladros | Mismo amarre | `C3-R824XS06-016` + `CXS-06-08 030TC05` | `TCEX 05 01 01L-F 1125` | Centro de mecanizado universal 28 kW, 18 000 1/min | $v_c = 200\text{ m/min}$, $f_n = 0,05\text{ mm/rev}$, $a_p = 0,20\text{ mm}$ | 16,49 |
-| 7 | Retirar los tres aprietes y poner el de 7.500 N en la posición 1 | $(−114,100; −39,250; 86,950)\text{ mm}$. A, B y C se mantienen | — | — | — | Manual, 30 s | 30,0 |
-| 8 | Planeado de la junta fuera del disco de la posición 1 | Pasada única de 1,5 mm. La segunda recomendación es CoroMill® 200 `RA200-114R38-13M` | CoroMill® 245 `R245-160Q40-12H` | `R245-12 T3 E-AL H10`. Segunda: `RCKT 13 04 00-WM H10F` | Centro de mecanizado universal 28 kW, 18 000 1/min | $n = 1.620\text{ rpm}$, $v_c = 814,6\text{ m/min}$, $f_z = 0,2415\text{ mm/diente}$, $v_f = 6.260\text{ mm/min}$, $a_p = 1,5\text{ mm}$ | 3,32 |
-| 9 | Traslado del apriete de 7.500 N a la posición 2 | $(−9,700; −33,650; 86,163)\text{ mm}$. A, B y C se mantienen | — | — | — | Manual, 30 s | 30,0 |
-| 10 | Planeado de la huella $\varnothing 12\text{ mm}$ de la posición 1 | Misma pasada de 1,5 mm. Huella $113\text{ mm}^2$ | CoroMill® 245 `R245-160Q40-12H` | `R245-12 T3 E-AL H10` | Centro de mecanizado universal 28 kW, 18 000 1/min | Las de la fila 8 | 0,01 |
-| 11 | Desamarre y descarga | Se retiran los aprietes | — | — | — | Manual, 30 s | 30,0 |
-
-$$\sum = 30 + 13,20 + 30 + 15,83 + 30 + 16,49 + 30 + 3,32 + 30 + 0,01 + 30 = \mathbf{228,85\text{ s}}$$
-
-### Alcance del subtotal y operaciones de salida de la tapa
-
-Los **228,85 s** recogen el subtotal histórico de corte efectivo (`V/Q`) y seis
-manipulaciones (`180 s`). El [desglose de E0](#ciclo-repetitivo-preliminar-de-la-tapa)
-completa ese alcance para el antecedente sin ATC. El
-[resumen de escenarios](#resumen-reproducible-de-recursos-residencia-sensibilidad-y-escenarios-de-tap-01)
-recoge los tiempos de E1 que se usan para dimensionar. Los `180 s` manuales
-iniciales ya incluyen amarre inicial en A/B/C (cuyos `30 s` siguen siendo hipótesis por verificar
-para esa colocación completa), cambio de barra, ajuste radial, los dos traslados de apriete y el
-desamarre con descarga; no añadir otra descarga. Son tiempos por pieza, salvo que una organización
-por lotes distinta se defina y compruebe expresamente. La profundidad de corte de `12,5 mm` ya
-contiene `1 mm` adicional sobre los `11,5 mm` de entrada; antes de añadir aproximación debe
-repartirse ese milímetro entre entrada y salida para evitar contarlo dos veces.
+El dimensionado vigente de `TAP-01` utiliza el escenario activo **`E1` con ATC**
+(`310,072 s` de ciclo / `311,272 s` de ocupación / `144 s` manuales;
+[resumen de escenarios](#resumen-reproducible-de-recursos-residencia-sensibilidad-y-escenarios-de-tap-01)).
+El subtotal histórico de `228,85 s` (`V/Q` y seis manipulaciones manuales) y el
+escenario preliminar sin ATC (`E0`) quedan superados. La profundidad de corte de
+`12,5 mm` ya contiene `1 mm` adicional sobre los `11,5 mm` de entrada; antes de
+añadir aproximación debe repartirse ese milímetro entre entrada y salida para
+evitar contarlo dos veces.
 
 Los 45,52 s de mandrinado (tres pasadas de 13,20 s, 15,83 s y 16,49 s sobre
 los siete taladros) adoptan $v_c = 200\text{ m/min}$ y $f_n = 0,05\text{ mm/rev}$
@@ -830,8 +806,6 @@ Se establece la siguiente secuencia funcional posterior como propuesta de
 estudio. El presupuesto temporal se calcula en `scripts/calcular_balance_tapa.py`
 y se conserva en `data/fabricacion/resultados/balance-tapa.json`, con
 `E1` validado en DES para dimensionar y pendiente de liberación de proceso.
-Esa ejecución también actualiza
-`/programa_comun/ampliacion_tapa` en `data/emplazamiento/envolvente-planta-preliminar.json`.
 Son hipótesis
 de proyecto sujetas a cronometraje y prueba de proceso; no tiempos de proveedor
 ni valores heredados de culata. Se presupone una campaña de 1.000 tapas para
@@ -987,14 +961,14 @@ Para recalcular los tiempos desde las entradas guardadas y publicar
 | --- | --- | --- |
 | Recepción pendiente | Documentación, identificación o inspección sin resolver | Retener separado de preformas liberadas; la devolución al proveedor se decide fuera del flujo disponible |
 | Entrada de cada familia | Abastecimiento y desacoplamiento de la logística | Posiciones identificadas por familia; capacidad y prioridad por definir |
-| Entre bloques | Diferencias de ciclo, transferencia, avería o control | Capacidades discretas (`WIP-CUL-1`, `WIP-TAP-1`, `WIP-CIG-1/2A/2B/3`, `ESP-CUL-*`) y envolventes comerciales ya definidas a nivel de estudio en `data/distribucion-planta/resultados/encaje-comercial.json` y [criterio de modelado](criterio-modelado-evaluacion.md#capacidad-de-manutención-y-esperas-en-i-50) sin crear un buffer obligatorio tras cada máquina; pendientes ingeniería física de contenedores/maniobras y envolventes definitivas de fabricante |
+| Entre bloques | Diferencias de ciclo, transferencia, avería o control | Capacidades discretas (`WIP-CUL-1`, `WIP-TAP-1`, `WIP-CIG-1/2A/2B/3`, `ESP-CUL-*`) y envolventes comerciales ya definidas a nivel de estudio en `data/distribucion-planta/resultados/encaje-comercial.json` y [criterio de modelado](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual) sin crear un buffer obligatorio tras cada máquina; pendientes ingeniería física de contenedores/maniobras y envolventes definitivas de fabricante |
 | Antes y después del lavado | Disponibilidad del lavado y recepción de la descarga | Distinguir pieza sucia de limpia y proteger la salida; tamaños de espera ya definidos a nivel de estudio (`WIP-CUL-1`, `WIP-TAP-1`, `WIP-CIG-2A/2B/3` en `encaje-comercial.json` y `criterio-modelado-evaluacion.md`), pendientes la ingeniería física de contenedores/maniobras y las envolventes definitivas de fabricante |
 | Retención de calidad | Pieza o lote sin liberar | Retirarla del flujo conforme, bloquear consumo y expedición, y aplicar la clase de su puerta y la [reserva de retención](distribucion-planta.md#retención-de-auditorías) |
 | Producto terminado | Pieza liberada pendiente de pedido o entrega | Conservar protección y estado; sin mezclar pendiente de control con disponible |
 
 No se adopta un catálogo de defectos ni una ruta de reparación. La pieza no conforme se retiene. No hay porcentajes de rechazo ni tiempos de decisión. El rechazo se segrega y recibe un destino autorizado; no se trata automáticamente como viruta de mecanizado.
 
-Cada espera `ESP-CUL-*` reserva tres plazas de cuna llena y una de intercambio de cunas vacías para el flujo conforme. La pieza retenida por calidad queda fuera de esas plazas. El DES de reparto local no añade por esa retención una parada de CNC. La espera de un resultado de auditoría ya previsto retiene la pieza o el lote y no reserva puesto, equipo ni persona. Los `210 s` de `CUL-R`, los `630 s` de `CUL-04` y los `96 s` de `OP-140` permanecen en su puesto. `SUP-03` conserva aparte las `1.517,3 h/año` de tapa.
+Cada espera `ESP-CUL-*` reserva tres plazas de cuna llena y una de intercambio de cunas vacías para el flujo conforme. La pieza retenida por calidad queda fuera de esas plazas. El DES de reparto local no añade por esa retención una parada de CNC. La espera de un resultado de auditoría ya previsto retiene la pieza o el lote y no reserva puesto, equipo ni persona. Los `210 s` de `CUL-R`, los `630 s` de `CUL-04` y los `96 s` de `OP-140` permanecen en su puesto. En `SUP-03`, las `1.517,3 h/año` de tapa se integran dentro de la carga humana total de laboratorio de las tres familias (`2.797,9 h/año` en [distribución de planta](distribucion-planta.md#carga-de-laboratorio-para-el-estudio)).
 
 | Puerta | Condición | Clase y destino |
 | --- | --- | --- |
