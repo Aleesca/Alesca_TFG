@@ -1009,9 +1009,11 @@ def calcular() -> dict:
         "alcance": (
             "Redibujo comercial compactado en paridad de I-45-COM y U-45-COM bajo VDI 3423 y DES (reloj nominal 66,9081 s/entrada): "
             "116 puestos base (87 aluminio + 29 cigüeñal) + OP-95 condicional + reservas interiores planificadas de flexibilidad "
-            "(535,71 m² netos liberados respecto a U-50, incluyendo plaza contigua OP-20-RES, RES-TAP-01, RES-CUL-BRUTO/A/CIERRES y RES-OP-60), "
+            "(422,53 m² netos, incluyendo plaza contigua OP-20-RES, RES-TAP-01, RES-CUL-BRUTO/A/CIERRES y RES-OP-60), "
             "TAP-01 E1 (5 uds), 1 torno OP-20 (+ OP-20-RES), 4 lavadoras CUL-03 MWX600, 4 Komatsu GPM320 OP-30-50, 3 OP-60/110, "
             "almacenes 5N/5N con pasillo de 3,60 m, WIP-CIG-1 ampliado a 48 piezas (4 bastidores) y WIP-CIG-2B de 108 piezas. "
+            "La diferencia neta de planta baja frente al programa U-50 de 125 puestos (14.845,43 m²) es 521,71 m². "
+            "Los 535,71 m² medían esa diferencia cuando el redibujo estaba en 14.309,72 m², antes de ampliar Q-CIG-FIN. "
             "Conserva las cajas exteriores U (193,0×125,2 m) e I (204,6×116,2 m). La referencia vigente es U-45-COM; I-45-COM queda como antecedente comparado."
         ),
         "programa_comercial": {
@@ -1129,6 +1131,11 @@ def render(resultado: dict) -> str:
                 '<p><strong>SUP-03.</strong> Cabinas de extracción segregadas EXT-AL (aluminio) '
                 'y EXT-FE (acero). <strong>OP-20.</strong> Torno con cargador pórtico integrado '
                 'de doble pinza.</p>'
+                '<p><strong>Q-TAP.</strong> El pico de retención es de 72 piezas en A996_base '
+                'y 67 en A980_ZF. El recinto de 4,0 × 5,0 m (20 m²) admite la huella de '
+                '7,2 m² de los seis bastidores de estudio. Queda por detallar la doble fila '
+                'o el soporte, con espacio de maniobra y lotes segregados. Con cinco huecos '
+                'en fila única se agotaría la retención y Calidad detendría el avance.</p>'
             )
         secciones.append(
             f"<section><h2>{escape(key)} comercial ({escape(roles[key])}) · {plano['largo_m']:g} × {plano['ancho_m']:g} m "

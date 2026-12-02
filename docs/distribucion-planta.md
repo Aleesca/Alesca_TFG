@@ -878,8 +878,10 @@ construidos (`19.129,18 m²` PB / `20.569,18 m²` construidos con esperas locale
 dedicadas en `encaje-espacial-iu.json#/solucion_cul01_dedicado_45/programa_espacial_variante_45`). El
 [inventario comercial](inventario-equipos-comerciales.md) y `encaje-comercial.json`
 implantan esta **línea base única (`116` puestos base + `OP-95` + reservas
-interiores planificadas `OP-20-RES` y bandas `RES-*` hasta `422,53 m²` netos /
-`~536 m²` brutos liberados frente al antecedente `125`)**, junto con `Komatsu
+interiores planificadas `OP-20-RES` y bandas `RES-*` hasta `422,53 m²` netos;
+la diferencia neta de planta baja frente al programa `U-50` de `125` puestos,
+`14.845,43 m²`, es `521,71 m²`; los `535,71 m²` medían esa diferencia cuando
+el redibujo estaba en `14.309,72 m²`, antes de ampliar `Q-CIG-FIN`)**, junto con `Komatsu
 GPM320` (`9,80 × 8,68 m`), almacenes **`5N/5N` con pasillo retráctil de `3,60 m`**
 bajo `10,0–10,5 m` libres (`ALM-PT`: `3.956,04 m²`, `66,6 × 59,4 m`; `ALM-ENT`:
 `1.204,16 m²`, `42,4 × 28,4 m`; ahorro neto de **`4.862,98 m²`** frente a
@@ -965,7 +967,7 @@ ahorro `3.503,34 m²`, nave **`25.746,66 m²` PB / `27.186,66 m²` constr.**); v
 y `data/distribucion-planta/resultados/encaje-espacial-iu.json#/envolvente_y_emplazamiento`.
 
 Superada esa etapa, el **redibujo comercial compactado (`5N/5N · 3,60 m` sobre
-`116` puestos base + `OP-95` + `OP-20-RES` y reservas interiores `422,53 m²` netos / `~536 m²` brutos, `14.309,72 m²` netos PB / `15.749,72 m²` constr.)**
+`116` puestos base + `OP-95` + `OP-20-RES` y reservas interiores `422,53 m²` netos; diferencia neta `521,71 m²` frente al programa `U-50` de `14.845,43 m²`; los `535,71 m²` medían esa diferencia con el redibujo en `14.309,72 m²`; programa vigente `14.323,72 m²` netos PB / `15.763,72 m²` constr.)**
 compara en paridad **`I-45` comercial** y **`U-45` comercial**:
 
 | Magnitud de encaje comercial compactado (`5N/5N · 3,60 m`) | `I-45` comercial | `U-45` comercial |
@@ -1021,10 +1023,12 @@ Ni `PLATEA` ni `PLAZA` admiten los exteriores de ninguna de las dos.
 Ambas configuraciones (`U-45-COM` e `I-45-COM`) han sido redibujadas y
 contrastadas en igualdad de condiciones en `encaje-comercial.json` y
 `contraste-manutencion-comercial-iu.json`. Con la retirada de `0,85` como
-disponibilidad de máquina, los `~536 m²` liberados frente al programa de `125`
-puestos se conservan dentro de la envolvente exterior modulada como **reservas
-interiores planificadas de flexibilidad** (`OP-20-RES`, `RES-TAP-01`,
+disponibilidad de máquina, las reservas interiores de flexibilidad permanecen
+dentro de la envolvente (`OP-20-RES`, `RES-TAP-01`,
 `RES-CUL-BRUTO`, `RES-CUL-A`, `RES-CUL-CIERRES`, `RES-OP-60`, `422,53 m²` netos).
+La diferencia neta de planta baja frente al programa `U-50` de `125` puestos
+(`14.845,43 m²`) es `521,71 m²`. Los `535,71 m²` medían esa diferencia cuando
+el redibujo estaba en `14.309,72 m²`, antes de ampliar `Q-CIG-FIN`.
 
 En la lectura detallada frente a `I-45-COM`, `U-45-COM` intercambia mayor
 recorrido anual en aluminio y entrada (`43.144,57` frente a `40.731,52 km/año`
@@ -1125,7 +1129,7 @@ tienen reserva aparte.
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
-| Encaje operativo de la línea base `U-45` comercial | Los ensayos acotan las [plazas de manutención](#plazas-de-espera-con-lavado-dedicado), el [circuito local de portapiezas](#circuito-de-portapiezas-de-cul-01) y el frente oeste. Quedan por contrastar las esperas abiertas, las maniobras y la concurrencia de equipos y peatones en cruces interiores | Las reservas interiores (`OP-20-RES` y `RES-*`) son candidatas para comprobar el encaje antes de cambiar la envolvente |
+| Encaje operativo de la línea base `U-45` comercial | Los ensayos acotan las [plazas de manutención](#plazas-de-espera-con-lavado-dedicado), el [circuito local de portapiezas](#circuito-de-portapiezas-de-cul-01) y el frente oeste. Quedan por contrastar las maniobras y la concurrencia de equipos y peatones en cruces interiores. En [`Q-TAP`](#retención-de-auditorías), los picos de `72` piezas en `A996_base` y `67` en `A980_ZF` requieren seis bastidores (huella de `7,2 m²` en un recinto de `20 m²`). Queda por detallar la doble fila o el soporte con maniobra y lotes segregados. Con cinco huecos en fila única se agotaría la retención y Calidad detendría el avance. La [dotación de mantenimiento de estudio](dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno) cubre `A996_base` y resulta insuficiente en `A980_ZF` cuando los fallos se concentran por especialidad. | Las reservas interiores (`OP-20-RES` y `RES-*`) son candidatas para comprobar el encaje antes de cambiar la envolvente |
 | Central de fluidos, `SUP-03`, `CUL-03` e `ISO 16232:2018` | Selección de central; dotación CMM, lotes de auditoría abiertos y consulta íntegra de `ISO 16232:2018` (vista previa `<= 10 %` blanco y `VDA 19.1` ya contrastados); oferta OEM de `CUL-03` (`566,9 mm`) y marcas comerciales | Superficie/entorno de `SUP-03` y adjudicación de marcas; se conservan la separación Al/Fe, lavados y recepciones |
 | Emplazamiento, altura de estanterías y PCI/RSCIEI | Selección definitiva de parcela para `U-45` comercial (caja orientativa `44.151,20 m²` base / `46.652,80 m²` sens.). Si el fondo de saco de `TRUNK-DIV-W` pasa a bolsa, recalcular esa caja antes de seguir citando `44.151,20 m²`. Comprobar contorno útil, techos sobre superficie computable y maniobras. `PLATEA` y `PLAZA` siguen sin exteriores completos. Holguras y losa `5N/5N` a `3,60 m` (`UNE-EN 15620/15512/15635`), capacidad residual retráctil a `7,2 m`, sectorización y acometidas `RD 164/2025` | Retícula de pilares y cubierta a `10,0–10,5 m`. El frente de `16 m` es sensibilidad de tres puertas. El antecedente `I-45` conserva su caja de `49.408,32 m²` / `52.792,32 m²` |
 | Detalle arquitectónico de `SUP-08`, aparcamiento y nómina anual | La [validación de `SUP-08`](#validación-de-aforos-aparatos-y-relevo-de-sup-08) da 7 plazas de holgura frente al turno operativo. Quedan el detalle de oficinas y del retrete con lavabo en el extremo opuesto, `SI 3-4`, cabina `UNE-EN 81-70` y cocina (`P <= 20 kW`). Comprobar la [dotación urbanística de aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) y cerrar la [nómina anual](dimensionado-plantilla.md#equivalencia-en-nómina) al elegir parcela y convenio | Distribución interior, dotación definitiva de aparcamiento y nómina |

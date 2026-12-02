@@ -395,6 +395,12 @@ caudal sostenido y de la recuperación tras avería.
   último. La hipótesis no fija el tamaño del lote industrial ni modela
   no conformidades, retornos o consumo de muestras destructivas.
 
+#### Registro del ensayo con colas sin acotar
+
+Estos resultados corresponden al ensayo anterior a `95beff1` y motivan el paso
+a la dotación `38+2` en culata. El registro vigente está en el
+[ajuste de lavado dedicado](#ajuste-de-operación-de-cul-03).
+
 **Balance nominal y estabilidad.** La ventana de `9.000` entradas por
 familia dura `167,27 h` e incluye `20` relevos. Al cerrarla hay `8.740`,
 `8.970` y `8.784` salidas de culata, tapa y cigüeñal, más `260`, `30` y
@@ -465,10 +471,8 @@ contrasta la asignación de personal. El programa anual sigue siendo la
 hipótesis de `303.461` entradas, con su rendimiento, el cierre de agosto y
 el saldo de rearranque.
 
-Para reproducir los cortes, colas y máximos, ejecutar
-`bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --piezas 9000 --replicas 4 --procesos 8`.
-La salida del piloto se calcula desde las entradas del almacén y se emite
-por consola.
+El script vigente aplica `COLA_MAX_ABIERTAS` también en modo base, por lo
+que ya no reproduce los picos de este ensayo.
 
 ### Ajuste de operación de CUL-03
 
