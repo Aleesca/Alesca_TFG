@@ -201,6 +201,18 @@ intersección vacía en las 1.800 orientaciones para la caja
 `241,0 × 183,2 m`, incluso antes de aplicar retranqueos.
 [Consulta INSPIRE del Catastro](https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=GetParcel&refcat=4322507YJ3942S&srsname=EPSG:25830).
 
+La parcela 5 de Catalunya Sud (Tortosa), RC `7253305BF9175C`, queda
+fuera por forma. El contorno resaltado en el anuncio de `50.000 m²`
+coincide con la parcela 5 del plano municipal. La Sede del Catastro
+registra `49.741 m²`. Con el
+[GML oficial](../data/emplazamiento/geometria/tortosa-parcela-5.gml) en
+EPSG:25831 y el mismo método aplicado en Monzón, la caja de
+`241,0 × 183,2 m` queda fuera del contorno en las 1.800 orientaciones
+comprobadas, antes de aplicar retranqueos.
+[Plano parcelario municipal](https://www2.tortosa.cat/urbanisme/?slug=pla-parcial-catalunya-sud) ·
+[Imagen del anuncio](https://static.fotocasa.es/images/ads/0b4acff0-2ef7-4e56-9417-29b0c314cc1a?rule=web_948x542_ar) ·
+[Consulta INSPIRE del Catastro](https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=GetParcel&refcat=7253305BF9175C&srsname=EPSG:25831).
+
 La [ficha de parcela](../specs/especificacion-parcela.md#implantación-exterior)
 recoge el cálculo operativo de `U-45`, la capacidad de su banda de aparcamiento
 y la comprobación urbanística que depende de cada finca que se incorpore.
