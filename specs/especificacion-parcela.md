@@ -57,11 +57,20 @@ La planta expide las piezas a la fábrica del cliente y no reserva una interfaz 
 
 ### Superficie y forma de cribado
 
-Para iniciar la búsqueda se usa el [rectángulo de cribado vigente](#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial).
-El ancho se mide de Oeste a Este y el fondo de Sur a Norte. La caja se puede girar
-manteniendo la relación entre nave, muelles y acceso. Un contorno más ajustado
-puede admitir el programa si se verifican simultáneamente la nave, los
-exteriores, los retranqueos y los accesos.
+La puerta geométrica de admisión es un **test bicapa sobre el GML oficial** de la parcela (o de la unión en agrupación), manteniendo fija la nave `U-45` comercial (`193,0 × 125,2 m`, `24.163,60 m²` PB / `25.603,60 m²` construidos):
+
+1. **Capa 1 (Edificación):** inscribir la nave `193,0 × 125,2 m` dentro del polígono edificable tras descontar los retranqueos edificatorios reales de cada lindero según la ordenanza. Se admiten solo rotaciones rígidas sin reflexión, conservando los muelles (`OP-IN`/`OP-OUT`) al Oeste y el bloque social `SUP-08` en la esquina Sureste.
+2. **Capa 2 (Usos exteriores):** en esa misma posición y orientación, inscribir la unión disjunta de playa común Oeste (`32 m` base / `35 m` sensibilidad), esperas (`2` / `4` plazas de `20 × 4 m`), vial perimetral PCI (`RD 164/2025`), aparcamiento operativo (`≥ 274` / `≥ 334` plazas) y pasos protegidos dentro de las superficies autorizadas por la ordenanza para cada uso. En admisión deben acreditarse los giros `RD 164/2025` (`7,2 m` libres y radios `5,3 / 12,5 m`), la fachada accesible (`≥ 95,46 m`, evaluando por superar `10.000 m²` si hacen falta accesos o tramos adicionales) con los apartaderos ocupados, y la segregación peatonal hacia `SUP-08` respecto a tráfico pesado y catering (`NTP 1076`, `NTP 1178`).
+
+Como plantillas suficientes de cribado del test bicapa se adoptan tres implantaciones exteriores admisibles (la configuración base actúa como puerta de entrada; la sensibilidad se registra y no excluye):
+
+| Plantilla exterior | Base (`32 m`, `≥ 274` plazas) | Sensibilidad (`35 m`, `≥ 334` plazas) | Desglose desde fachadas (O / E / S / N) |
+| --- | --- | --- | --- |
+| **Tipo A · Sur** | `241,0 × 183,2 m` (`44.151,20 m²`) | `244,0 × 191,2 m` (`46.652,80 m²`) | O `42/45` · E `6,0` · S `6,0+2,0+44,0/52,0` (`4/5` filas, `274/334` plazas) · N `6,0` |
+| **Tipo B · Este (longitudinal)** | `313,0 × 149,2 m` (`46.699,60 m²`) | `321,0 × 149,2 m` (`47.893,20 m²`) | O `42/45` · E `6,0+72,0=78,0` / `6,0+77,0=83,0` (`7/8` filas, `295/337` plazas, `9/11` PMR) · S `12,0` · N `12,0` |
+| **Tipo C · En L (Sureste)** | `285,0 × 170,7 m` (`48.649,50 m²`) | `299,5 × 170,7 m` (`51.124,65 m²`) | O `42/45` · E `50,0/61,5` (`4/5` filas) · S `33,5` (`2` filas) · N `12,0` (`306/348` plazas, `10/11` PMR) |
+
+En la sección de `n` filas de aparcamiento se aplica la misma fórmula que en la banda Sur (`5,0n + 6,5·⌈n/2⌉ + 4,0 + 2,5 + 4,5`, con la acera de `2,5 m` incluida en el módulo) más `6,0 m` de vial de intervención entre la fachada y las plazas. En el test poligonal real, en recta Norte sin parada ni curva la banda puede estrecharse localmente a `6,0 m` libres con apartadero local de servicio (`+3,5 m` y acuerdos); el frente Sureste (catering en `y = 0` y giro) no baja de `12,0 m`.
 
 Las franjas se cuentan una sola vez. Si el retranqueo admite el uso previsto,
 se toma el mayor de su anchura y la de la franja funcional. Si lo excluye,
@@ -73,13 +82,10 @@ parada ocupada.
 
 ### Ocupación, edificabilidad y altura
 
-Se aplica la superficie computable que defina la ordenanza de cada finca.
-Si los techos se expresan como coeficientes, se dividen las superficies
-requeridas de ocupación y edificabilidad de la [tabla vigente](#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
-por la superficie computable que corresponda. Se añaden los elementos
-exteriores computables, como garitas o marquesinas, y se verifican por
-separado los límites absolutos, la altura, el número de plantas y el encaje
-de la huella en el polígono edificable.
+Se aplica la superficie computable `S_computable` que defina la ordenanza de cada finca o agrupación (no por defecto la catastral). Los techos urbanísticos se evalúan siempre para cada alternativa:
+- **Ocupación:** `o ≥ 24.163,60 / S_computable` (añadiendo los elementos exteriores que computen ocupación según ordenanza), sin sustituir a la Capa 1 del test bicapa. Los valores `54,73 %` y `0,5799 m²/m²` de la tabla siguiente corresponden únicamente al caso particular `S = 44.151,20 m²` y no son mínimos universales.
+- **Edificabilidad:** `e ≥ 25.603,60 / S_computable` (`PB + P2 + P3` de `SUP-08`, más marquesinas, garitas o entreplantas computables), aplicando las exenciones que la ordenanza establezca para nave industrial.
+- **Altura y plantas:** como **filtro preliminar de cribado**, una ordenanza con cornisa `≥ 12 m` y `3` plantas permitidas en la zona de `SUP-08` (o nave en 1 planta y anexo de oficinas en 3 plantas) pasa el filtro sin sección previa; el `cumple` definitivo en `A-02` sigue condicionado a la sección coordinada que acredite `10,00 m` libres bajo cercha (`10,50 m` en sensibilidad) y el encaje del bloque social. Una cornisa `< 12 m` que pueda alojar `10,00 m` libres y `3` plantas queda `inconcluso` hasta disponer de sección; `2` plantas o una cornisa incompatible con `10,00 m` libres es `incumple`.
 
 ### Cribado con almacenamiento en altura
 
@@ -100,9 +106,8 @@ La selección de **`U-45` comercial** como configuración interior de referencia
 | Parámetro de parcela impuesto | Requisito para `U-45` comercial (referencia) | Antecedente `I-45` comercial |
 | --- | --- | --- |
 | Caja edificada e impermeabilizada de nave | **`193,0 × 125,2 m`** (`24.163,60 m²` PB / `25.603,60 m²` construidos con `SUP-08` `P2+P3`; `+389,08 m²` PB respecto de la I) | `204,6 × 116,2 m` (`23.774,52 m²` PB / `25.214,52 m²` construidos; relación `1,761:1`) |
-| Rectángulo exterior de cribado (base `32 m` / `8.340 m²` aparcamiento, `P_S = ceil(A/L)`) | **`241,0 × 183,2 m = 44.151,20 m²`** (`P_S = 44 m`; `-5.257,12 m²` respecto de la caja I) | **`288,6 × 171,2 m = 49.408,32 m²`** (`P_S = 41 m`; `49.985,52 m²` con banda fija `43 m`) |
-| Sensibilidad exterior (`35 m` patio / `334` plazas = `10.020 m²`) | **`244,0 × 191,2 m = 46.652,80 m²`** (`P_S = 52 m`) | `294,6 × 179,2 m = 52.792,32 m²` (`P_S = 49 m`) |
-| Techos urbanísticos mínimos sobre caja de cribado base (y sensibilidad) | Base: `o >= 54,73 %`, `e >= 0,5799 m²/m²`; sens.: `o >= 51,79 %`, `e >= 0,5488 m²/m²` (`>= 24.163,60 m²` PB y `>= 25.603,60 m²` constr.) | Base: `o >= 48,12 %`, `e >= 0,5103 m²/m²`; sens.: `o >= 45,03 %`, `e >= 0,4776 m²/m²` (`>= 23.774,52 m²` PB y `>= 25.214,52 m²` constr.) |
+| Plantillas exteriores de cribado (test bicapa sobre GML; base `32 m` / sens. `35 m`) | **Tipo A (Sur):** `241,0 × 183,2 m = 44.151,20 m²` (`244,0 × 191,2 m = 46.652,80 m²` sens.) · **Tipo B (Este):** `313,0 × 149,2 m = 46.699,60 m²` (`321,0 × 149,2 m = 47.893,20 m²` sens.) · **Tipo C (En L):** `285,0 × 170,7 m = 48.649,50 m²` (`299,5 × 170,7 m = 51.124,65 m²` sens.) | `288,6 × 171,2 m = 49.408,32 m²` (`294,6 × 179,2 m = 52.792,32 m²` sens.) |
+| Techos urbanísticos mínimos | Evaluados sobre la `S_computable` de cada finca: `o ≥ 24.163,60 / S_computable`, `e ≥ 25.603,60 / S_computable` (`≥ 24.163,60 m²` PB y `≥ 25.603,60 m²` constr.). *(Sobre Tipo A base `44.151,20 m²`: `54,73 %` y `0,5799 m²/m²`)* | Base: `o >= 48,12 %`, `e >= 0,5103 m²/m²`; sens.: `o >= 45,03 %`, `e >= 0,4776 m²/m²` (`>= 23.774,52 m²` PB y `>= 25.214,52 m²` constr.) |
 | Altura libre bajo cercha en nave (`5N/5N · 3,60 m`) | **`10,00–10,50 m`** libres en almacenes (más sección independiente de `SUP-08` de 3 plantas y cubierta) | Idéntica (`10,00–10,50 m` + sección independiente `SUP-08`) |
 | Frentes de muelles y patios pesados | Playa Oeste común de `32 m` de fondo, con `12,0 m` de fachada por flujo y `5,0 m` entre frentes. Una puerta por flujo, maniobra alternada y dos esperas fuera del barrido de estudio | Doble patio independiente de `32 m` (sens. `35 m`): recepción Oeste (`42,0 m` fachada) y expedición Este (`12,0 m` fachada), más enlace pesado por el Norte |
 | Sensibilidad de puertas (`3 × 4 m` + `2 m` por extremo = `16 m`) | Ambos frentes limitados a `12,0 m`. Los `16 m` son sensibilidad, no un resultado de la playa común | Cumplida en recepción (`42,0 m`); en expedición (`12,0 m` al Este) exigiría girar o alargar `OP-OUT` si hacen falta `>= 3` puertas simultáneas |
@@ -118,8 +123,9 @@ Sigue abierta la comprobación del resguardo interior de `6,00 m` entre
 
 ### Operación y barrido del frente oeste
 
-Se conserva **`241,0 × 183,2 m = 44.151,20 m²` como caja de cribado
-condicionada**. La sección oeste mantiene `32 m` de playa, `4 m` de
+Se conserva **`241,0 × 183,2 m = 44.151,20 m²` como plantilla Tipo A (Sur)
+condicionada**, junto con las plantillas **Tipo B (Este)** y **Tipo C (En L)**
+del test bicapa. La sección oeste mantiene `32 m` de playa, `4 m` de
 espera y `6 m` libres de vial PCI. Al este se reservan `6 m`. Al norte
 se reservan `6 m` y al sur `6 + 2 + 44 m` para vial, paso protegido y
 aparcamiento. Las dos plazas de `20 × 4 m` se cuentan dentro de la banda
@@ -172,7 +178,7 @@ una bolsa, determinar su posición y revisar el encaje interior y exterior.
 
 - Confirmar con planeamiento y documentación municipal la admisión del mecanizado como **uso industrial principal**, incluidos el tratamiento térmico local, lavado y almacenamiento asociados, y comprobar el régimen ambiental aplicable. Una calificación logística requiere comprobar si admite esa actividad como principal.
 - Verificar el itinerario de los articulados desde la red principal hasta el portón y el permiso o compatibilidad del acceso, incluidos restricciones de masa y gálibo, radios, pendientes, cruces y posibilidad de espera dentro de la finca. Si se prevé usar EMS o dúo-tráiler, comprobar el itinerario habilitado, la excepción aplicable al enlace con el destino y las restricciones del último tramo. [DGT, condiciones de circulación de conjuntos euromodulares](https://www.dgt.es/nuestros-servicios/autorizaciones-obras-y-usos-excepcionales-de-la-via/autorizaciones-especiales-de-circulacion/autorizaciones-para-conjuntos-euromodulares-megacamiones/index.html) y [resolución de itinerarios](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21711).
-- Si se necesitan varias fincas, identificar los lotes con documentación catastral y registral, acreditar disponibilidad y continuidad física, y comprobar que el régimen permite agruparlos o implantarlos conjuntamente. Pedir el cálculo urbanístico sobre la configuración que pueda formalizarse. Comprobar que la rasante permite una implantación continua y qué servidumbres, alineaciones y retranqueos interiores mantienen efecto. Verificar los servicios sobre el conjunto y el punto real de conexión.
+- **Agrupación de `2–3` parcelas contiguas (8 controles obligatorios, todos en `cumple`):** se prioriza la finca individual de RC única, pero una agrupación de `2–3` parcelas contiguas entra en igualdad de condiciones (una sola fila, un encaje y una nota; sin prima ni penalización AHP) únicamente si cumple simultáneamente: (1) `2–3` RC con GML INSPIRE (`4+` fuera); (2) oferta conjunta vigente (`≥ 2023`, sin IVA ni obra; desembolso = suma exacta, sin imputar precios faltantes); (3) lindero común de longitud `> 0 m` en GML sin vial, cauce ni finca de tercero y con continuidad de rasante; (4) misma ordenanza que permita implantación unitaria —si la ordenanza no anula expresamente el retranqueo interior o guarda silencio, las bandas interiores se descuentan en la Capa 1—; (5) sin servidumbres ni redes en el lindero interior que crucen nave, playa, aparcamiento o vial PCI; (6) salidas de tráfico pesado y de personal a vial público sin pisar suelo ajeno al grupo; (7) `S_bruta` igual a la suma catastral y capas de superficie medidas una sola vez sobre la unión; y (8) indivisibilidad de candidatura (si cae un lote, cae el grupo).
 
 ### Suministros y servicios
 

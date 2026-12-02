@@ -29,29 +29,42 @@ El criterio de superficie se aplica solo al cribado previo y no modifica los 33
 juicios ni las 15 rúbricas AHP:
 
 - **Banda orientativa de cabida bruta:** `50.000 – 70.000 m²` en parcelas
-  regulares (piso funcional `46.652,80 m²` más retranqueos y ampliación
-  contigua moderada de `~30–60 m`), admitiendo hasta `75.000 m²` únicamente si
-  existe merma geométrica acreditada que mantenga la superficie útil contigua
-  dentro de la misma escala, con dispersión del cuarteto `S_max / S_min ≤ 1,40`
-  (límite máximo `1,50`).
-- **Puerta de entrada obligatoria (7 controles):** (1) RC única y GML INSPIRE
-  con cabida contrastada; (2) ancho útil `≥ 195–205 m` y contención verificada
-  de `241,0 × 183,2 m` y `244,0 × 191,2 m` aplicando ya el retranqueo real de
-  la ordenanza; (3) enlace operativo viable del frente Oeste (camiones) y Sur
-  (personal) al vial público real; (4) urbanización consolidada con vial
-  pavimentado existente en Catastro y Google Earth; (5) planeamiento/ordenanza
-  primaria que acredite uso industrial compatible (`A-01`), ocupación,
-  edificabilidad, altura y retranqueos; (6) oferta pública individual vigente
-  (`≥ 2023`, sin IVA ni obra) con `€/m²` y desembolso total; y (7) diversidad
-  territorial con señal documental oficial de redes (`A-03` a `A-05`).
+  regulares (admitiendo hasta `75.000 m²` únicamente si existe merma geométrica
+  acreditada que mantenga la superficie útil contigua dentro de la misma
+  escala), con dispersión del cuarteto `S_max / S_min ≤ 1,40` (límite máximo
+  `1,50`).
+- **Puerta de entrada obligatoria (7 controles):** (1) RC única prioritaria —o
+  agrupación de `2–3` parcelas contiguas únicamente si supera los `8` controles
+  de agrupación de la ficha de parcela— con GML INSPIRE y cabida contrastada;
+  (2) **test bicapa sobre el GML oficial** (Capa 1: nave fija `193,0 × 125,2 m`
+  en rotación rígida sin reflexión dentro del polígono edificable tras
+  retranqueos edificatorios reales; Capa 2: unión disjunta de usos exteriores
+  en zonas autorizadas por la ordenanza mediante las plantillas **Tipo A · Sur**
+  `241,0 × 183,2 m`, **Tipo B · Este** `313,0 × 149,2 m` o **Tipo C · En L**
+  `285,0 × 170,7 m`, registrando la sensibilidad sin carácter excluyente);
+  (3) enlace operativo viable del frente Oeste (camiones) y del frente social
+  (Sur en Tipo A/C o Este en Tipo B) al vial público real sin cruces con
+  pesados ni catering; (4) urbanización consolidada con frente a vial público
+  pavimentado existente en Catastro y ortofoto actual; (5) planeamiento y
+  ordenanza primaria que acrediten uso industrial principal compatible (`A-01`),
+  `o ≥ 24.163,60 / S_computable`, `e ≥ 25.603,60 / S_computable`, retranqueos
+  reales y filtro preliminar de altura (`cornisa ≥ 12 m` y `3` plantas en
+  `SUP-08`, quedando el `cumple` definitivo de `A-02` condicionado a sección
+  que acredite `10,00 m` libres bajo cercha); (6) oferta pública individual o
+  conjunta vigente (`≥ 2023`, sin IVA ni obra) con `€/m²` y desembolso total; y
+  (7) diversidad territorial (cuatro parques y municipios distintos) con
+  presencia publicada de redes (`A-03` electricidad, `A-04` agua potable y
+  `A-05` saneamiento/pluviales y retirada de residuos; la capacidad no
+  publicada queda `inconcluso`).
 
 - **Entrega incremental por candidatura:** quiero ir cerrando y validando las
-  cuatro alternativas una a una (cada parcela verificada con sus siete
-  controles antes de pasar a la siguiente), evitando búsquedas abiertas en
-  bloque que no cierren resultados verificables. Como primeras pistas a
-  comprobar dentro de la banda compacta figuran suelo urbanizado junto a la
-  A-2 en **Épila** y parcelas de **SEPIDES en PEPA Avilés**, sujetas a los
-  mismos siete controles sin compromiso previo.
+  cuatro alternativas una a una (cada parcela o agrupación verificada con sus
+  siete controles antes de pasar a la siguiente), evitando búsquedas abiertas en
+  bloque que no cierren resultados verificables. Las pistas ya comprobadas y
+  descartadas por fallo en los controles de entrada (Épila, PEPA Avilés,
+  Valcorba Soria, Montes del Cierzo Tudela, Salvatierra/Agurain, Onda SUR-13)
+  no se repiten; cualquier reutilización de una finca vista bajo la nueva
+  plantilla Tipo B exige superar íntegros los siete controles.
 
 Quiero localizar **cuatro alternativas nuevas** que satisfagan simultáneamente
 los requisitos reales de parcela impuestos por `U-45-COM` en la
@@ -60,14 +73,18 @@ los requisitos reales de parcela impuestos por `U-45-COM` en la
 - Caja de nave de `193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²`
   construidos con `SUP-08` en tres plantas) y altura libre bajo cercha de
   `10,00–10,50 m` (`5N/5N · 3,60 m`).
-- Rectángulo exterior de cribado condicionado de **`241,0 × 183,2 m = 44.151,20
-  m²`** (`46.652,80 m²` en sensibilidad), integrando playa común Oeste de
-  `32 m`, dos plazas de espera de `20 × 4 m`, vial perimetral PCI (`RD
-  164/2025`, `>= 95,46 m` de fachada accesible) y aparcamiento operativo al Sur
-  (`228–264` plazas; banda de `274` plazas con `9` PMR), priorizando parcelas
-  individuales con margen contiguo edificable para ampliación futura (o
-  agrupaciones solo si acreditan disponibilidad conjunta, continuidad física y
-  régimen urbanístico compatible).
+- Implantación exterior verificada mediante el **test bicapa sobre GML** con
+  cualquiera de las tres plantillas admisibles (**Tipo A · Sur**
+  `241,0 × 183,2 m = 44.151,20 m²`, **Tipo B · Este**
+  `313,0 × 149,2 m = 46.699,60 m²` o **Tipo C · En L**
+  `285,0 × 170,7 m = 48.649,50 m²`, con sus sensibilidades no excluyentes),
+  integrando playa común Oeste de `32 m`, dos plazas de espera de `20 × 4 m`,
+  vial perimetral PCI (`RD 164/2025`, `≥ 95,46 m` de fachada accesible, giros
+  `7,2 m` / `5,3–12,5 m` con apartaderos ocupados) y aparcamiento operativo
+  segregado (`228–264` plazas; `≥ 274` plazas con `≥ 9` PMR), priorizando
+  parcelas individuales con margen contiguo edificable para ampliación futura y
+  admitiendo agrupaciones de `2–3` parcelas contiguas si superan los `8`
+  controles obligatorios.
 - Comprobación documental de admisión `A-01` a `A-07` conforme a
   [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md#comprobaciones-y-alcance-de-la-decisión):
   uso industrial principal compatible con mecanizado, temple por inducción,
@@ -94,16 +111,15 @@ registral trazable:
   visualmente accesos de vehículos pesados, entorno colindante, rasante y
   posibles afecciones.
 
-Quiero encargar esta exploración visual a **Gemini 4 Hydrogen** usando el
-**navegador integrado** (computer use), y que **las consultas de las parcelas
-seleccionadas queden abiertas en el navegador integrado del hilo principal**
-para poder inspeccionarlas directamente.
+Quiero que las consultas de las parcelas seleccionadas en la Sede Electrónica
+del Catastro y Google Earth **queden abiertas en el navegador integrado del hilo
+principal** para poder inspeccionarlas directamente.
 
 ## 3. Búsqueda web de los quince criterios y puntuaciones sólidas
 
-Quiero encargar a **Gemini 4 Hydrogen** (priorizando fuentes oficiales de
-España y la Unión Europea) la búsqueda web verificada de evidencias para los
-quince criterios de
+Quiero encargar a **Codex `gpt-6-luna` (`medium`)** (priorizando fuentes
+oficiales de España y la Unión Europea) la búsqueda web verificada de parcelas y
+de evidencias para los quince criterios de
 [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md#quince-criterios-y-economía)
 en las **cuatro nuevas alternativas**, con especial atención a cerrar con datos
 trazables los aspectos que anteriormente generaban horquillas amplias:
@@ -164,8 +180,9 @@ Una vez reunidas las cuatro nuevas parcelas con sus evidencias:
 
 | Bloque | Modelo asignado | Medio y alcance |
 | --- | --- | --- |
-| Búsqueda web de criterios, fuentes y parcelas en Sede del Catastro / Google Earth | **Gemini 4 Hydrogen** (`antigravity / gemini-4-hydrogen`, `thought_level: high`) | Búsqueda web verificada (prioridad fuentes España/UE) y comprobación parcelaria en navegador integrado dejando abiertas las pestañas consultadas |
-| Decisiones clave, auditoría de notas y elección | **Gemini 4 Neon High** (`antigravity / gemini-4-neon`, `thought_level: high`) y **Grok 4.7 xhigh** (`grok / grok-4.7`, `reasoningEffort: xhigh`) | Contraste técnico-decisional sobre admisibilidad, cierre de horquillas y elección final |
+| Búsqueda web de parcelas, fuentes oficiales y quince criterios AHP | **Codex `gpt-6-luna` medium** (`codex / gpt-6-luna`, `reasoningEffort: medium`) | Búsqueda web verificada (prioridad fuentes España/UE) y recopilación documental de ofertas, ordenanzas y criterios |
+| Comprobación parcelaria visual en Sede del Catastro / Google Earth | Hilo principal (`preview_*`) | Capturas limpias en `data/emplazamiento/capturas/` dejando abiertas las pestañas de las cuatro parcelas seleccionadas |
+| Decisiones clave, auditoría de notas y elección | **Gemini 4 Neon High** (`antigravity / gemini-4-neon`, `thought_level: high`), **GPT-6.2 Sol High** (`codex / gpt-6.2-sol`, `reasoningEffort: high`) y **Grok 4.7 xhigh** (`grok / grok-4.7`, `reasoningEffort: xhigh`) | Contraste técnico-decisional sobre admisibilidad, cierre de horquillas y elección final |
 
 Antes de adoptar decisiones operativas que alteren rúbricas o exijan buscar
 fuentes adicionales para ratificar un criterio, se consultará al usuario. Al
