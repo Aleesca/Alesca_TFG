@@ -10,28 +10,34 @@ La ampliación por la tapa y los límites del programa están en la
 [definición del emplazamiento](../docs/definicion-emplazamiento.md).
 El proyecto constructivo y los costes y plazos de obra quedan fuera.
 
-La revisión aplica las mismas necesidades a dos candidaturas conceptuales
-activas: PLATEA LI-1.7 y PLAZA ALI-30, ambas parcelas individuales. A Reigosa P-08 se retiró por
-decisión autoral para priorizar margen de ampliación; no se declaró incompatible
-ni se fijó un umbral universal de superficie. No se amplía la investigación
-de agrupaciones.
+La revisión parte actualmente **sin candidaturas conceptuales activas**
+(`seleccion.json` con `candidaturas_activas: []` y `preseleccion.json` con
+`finalistas: []`), tras retirar `PLATEA LI-1.7` (`ESP-ARA-01`) y `PLAZA ALI-30`
+(`ESP-ARA-03`) junto con sus datos y geometrías al comprobar que no admiten el
+programa exterior completo de `U-45` comercial. `A Reigosa P-08` se retiró
+previamente por decisión autoral para priorizar margen de ampliación, sin
+declararla incompatible ni fijar un umbral universal de superficie. No se
+amplía la investigación de agrupaciones sin acreditar continuidad, disponibilidad
+y régimen urbanístico compatible.
 Una extensión mayor no es automáticamente ineficiente. Una ampliación necesita
 un contorno y un aprovechamiento preliminar comprobables.
 
-El inventario `data/emplazamiento/identificacion-inmuebles.json` conserva las candidaturas activas y sus antecedentes como análisis interno. `preseleccion.json` recoge
-la regla documental y delimita las dos candidaturas activas de la memoria y de
-`comparacion-criterios.json`. La preselección prioriza parcelas individuales y
-contornos definidos mediante GML o plano oficial acotado. No clasifica prestaciones ni acredita admisibilidad.
-La memoria desarrolla las dos candidaturas activas sin narrar la exploración interna. Los auxiliares no extrapolan rutas, series ni cadencias entre
-lotes.
+El inventario `data/emplazamiento/identificacion-inmuebles.json` conserva el
+esquema de registro y los antecedentes como análisis interno, listo para cargar
+cuatro nuevas candidaturas compatibles con `U-45` comercial. `preseleccion.json`
+recoge la regla documental y delimita las candidaturas activas de la memoria y
+de `comparacion-criterios.json`. La preselección prioriza parcelas individuales
+y contornos definidos mediante GML o plano oficial acotado. No clasifica
+prestaciones ni acredita admisibilidad. Los auxiliares no extrapolan rutas,
+series ni cadencias entre lotes.
 
 ## Encajes comparables y programa vigente
 
 La [ficha de requisitos de parcela](especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
 fija el cribado vigente del programa de tres familias. Las cifras de esta sección
-describen el programa preliminar usado para comparar las candidaturas en el AHP.
+describen el programa preliminar usado para estructurar los encajes y el AHP.
 
-Los encajes conceptuales comparan las dos candidaturas activas con el mismo
+Los encajes conceptuales comparan las candidaturas activas con el mismo
 programa: ocupación y distribución general, accesos, maniobras de tráiler
 convencional, EMS y dúo-tráiler, y crecimiento identificado. Exponen hipótesis,
 límite y condiciones pendientes. No son una distribución definitiva ni un
@@ -53,36 +59,15 @@ en curso, la cuarentena y la recepción sigan sin cifra es propio de esta fase
 y no impide cerrar el emplazamiento.
 
 El crecimiento se comprueba por separado, manteniendo nave inicial, exteriores
-y recorridos. Las áreas ilustradas son 4.556,29 m² para
-PLATEA y 2.444 m² para PLAZA. Se registran contornos, conexión a nave y límites
-urbanísticos supuestos. Una pieza ilustrada no equivale al máximo posible ni
-acredita aumento de producción; la incertidumbre inicial y toda la superficie
-libre quedan fuera de la ampliación contada.
+y recorridos. Se registran contornos, conexión a nave y límites urbanísticos
+supuestos. Una pieza ilustrada no equivale al máximo posible ni acredita aumento
+de producción; la incertidumbre inicial y toda la superficie libre quedan fuera
+de la ampliación contada.
 
 El crecimiento de estudio se compara sin anticiparlo desde la cabida. Los totales de electricidad,
 agua, efluentes y residuos de la planta permanecen null. El autor decide el
 25-10-2026 no fijarlos sin distribución de planta, máquinas ni cálculo de
 producción. Esa comprobación es posterior y no bloquea el emplazamiento.
-
-La ficha oficial `platea-li17.pdf`, en el cuaderno C1 del almacén externo de
-fuentes, permite desarrollar
-LI-1.7 sobre su contorno acotado: 35.200,36 m², ocupación del 70 %, techo de
-35.200,36 m² y retranqueos de 7,5 m. El autor adopta el 25-10-2026, como
-hipótesis académica y no como confirmación profesional, que el objeto de
-estudio es esa porción publicada, entendida por el autor como media parcela.
-No se equipara a los 62.380 m² catastrales ni se afirma que la división esté
-formalizada. La candidatura no se retira. No se utiliza la unidad catastral
-mayor como perímetro de ese lote; oferta actual y precio permanecen pendientes.
-La candidatura es conceptual y queda condicionada a acreditar el objeto de
-transmisión y su autonomía o procedimiento de adquisición individual.
-La reconstrucción cartográfica de elaboración propia se obtiene con
-`contrastar_identidad_platea.py`: ajusta tres lados de la ficha al GML mayor
-sin cambiar de escala y distingue el límite interior tomado solo de la ficha.
-No se presenta como visor oficial ni como acreditación de segregación o venta.
-El antecedente de división urbanística, el archivo del instrumento de gestión
-y el inventario APL se conservan en `data/emplazamiento/identidad-platea.json`.
-Los costes de eventual división/regularización y su reparto quedan desconocidos;
-no se imputan como cero ni se estiman usando la media de precio del parque.
 
 ## Comprobaciones y alcance de la decisión
 
@@ -204,7 +189,7 @@ y deriva el unitario medio con la cabida comercial. No multiplica medias de
 polígono para inventar ofertas individuales. La utilidad de reservas se expone
 aparte; no se añade un decimosexto criterio ni se redistribuyen prioridades.
 
-La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024) y Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real, que sigue pendiente para LI-1.7 y ALI-30. No estima formalización, partición ni acometidas.
+La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024) y Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real; no estima formalización, partición ni acometidas.
 
 Las notas de contexto territorial mantienen sus límites y usan los pesos AHP. Se revisa la atribución de rutas,
 umbrales y parámetros específicos cuando cambie la identidad física del estudio.
@@ -260,8 +245,8 @@ mercancías y personal, unión de superficies compartidas y límites de ocupaci�
 y techo. La ampliación ilustrada debe compartir borde con la nave y mantener
 libres patios y accesos; si no se asigna, no se declara imposible en otras
 distribuciones. Los resultados son geometrías de estudio, sin barridos ni
-admisibilidad integral acreditados. PLAZA usa 10 m de retranqueo como hipótesis
-expresa; PLATEA utiliza su plano acotado, sin georreferenciarlo como Catastro.
+admisibilidad integral acreditados. Los retranqueos y contornos se aplican
+según el planeamiento y la ficha o GML de cada nueva candidatura.
 
 Los dibujos se publican en hojas independientes A4 apaisadas, sin ejes ni
 cuadrícula, a escala común 1:1500 en el PDF original al 100 % y con barra métrica

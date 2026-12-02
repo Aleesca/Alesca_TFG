@@ -4906,10 +4906,14 @@ def analyze_siting_and_height(canonical: dict) -> dict:
     objetivo_edif_total_m2 = 30690.0
     elevadas_sup08_m2 = 1440.0
 
+    finalistas_ids = {
+        c["espacio_id"]
+        for c in datos["data/emplazamiento/encajes-finalistas.json"]["casos"]
+    }
     contraste_parcelas = []
     for c in env["escenario_referencia_entregas_continuadas"]["contraste_parcelas"]:
         eid = c["espacio_id"]
-        if eid not in {"ESP-ARA-01", "ESP-ARA-03"}:
+        if eid not in finalistas_ids:
             continue
         techo_pb = c["techo_efectivo_planta_baja_m2"]
         techo_edif = ef[eid].get("techo_maximo_m2")

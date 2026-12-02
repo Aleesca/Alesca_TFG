@@ -46,9 +46,6 @@ def physical_path(path):
     except ValueError:
         return path
     relocated = {
-        "data/emplazamiento/capturas/platea-catastro-ficha.png": "TFG_Memoria/Figuras/emplazamiento/platea-catastro-ficha.png",
-        "data/emplazamiento/capturas/platea-unidad-catastro.png": "TFG_Memoria/Figuras/emplazamiento/platea-unidad-catastro.png",
-        "data/emplazamiento/capturas/platea-earth.jpg": "TFG_Memoria/Figuras/emplazamiento/platea-earth.jpg",
         "results/emplazamiento/figuras/maniobras-implantaciones-ems.pdf": "TFG_Memoria/Figuras/emplazamiento/maniobras-implantaciones-ems.pdf",
     }
     name = logical_identifier(name)

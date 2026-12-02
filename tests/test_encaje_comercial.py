@@ -176,10 +176,8 @@ def test_encaje_comercial_compactado_iu_en_paridad():
     pi = i_info["contraste_parcela"]
     pu = u_info["contraste_parcela"]
     assert pi["comparacion_banda_43m_fijos_base_m2"] == 49985.52
-    assert pi["finalistas_aragon"]["ESP-ARA-01"]["margen_ocupacion_pb_m2"] == 865.73
-    assert pi["finalistas_aragon"]["ESP-ARA-03"]["margen_ocupacion_pb_m2"] == 1555.23
-    assert pu["finalistas_aragon"]["ESP-ARA-01"]["margen_ocupacion_pb_m2"] == 476.65
-    assert pu["finalistas_aragon"]["ESP-ARA-03"]["margen_ocupacion_pb_m2"] == 1166.15
+    assert pi["finalistas"] == {}
+    assert pu["finalistas"] == {}
 
     assert pi["rectangulo_cribado_base"]["superficie_m2"] == 49408.32
     assert pi["rectangulo_cribado_sensibilidad_35m_334pl"]["superficie_m2"] == 52792.32

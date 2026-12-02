@@ -676,8 +676,8 @@ def _medir_pasos_familia(layout: dict, dist_fn, geom_local: dict) -> dict[str, l
     return medidas
 
 
-def evaluar_contraste_parcela(layout: dict, techos: list[dict]) -> dict:
-    """Evalúa ocupación PB, edificabilidad, cabida en PLATEA/PLAZA y rectángulos exteriores de cribado."""
+def evaluar_contraste_parcela(layout: dict, techos: list[dict] | None = None) -> dict:
+    """Evalúa rectángulos exteriores de cribado, ocupación PB y contraste con techos disponibles."""
     largo = layout["largo_m"]
     ancho = layout["ancho_m"]
     pb = layout["superficie_bruta_m2"]
@@ -685,7 +685,7 @@ def evaluar_contraste_parcela(layout: dict, techos: list[dict]) -> dict:
 
     finalistas = {}
     suma_usos_parcial = round(pb + APARCAMIENTO_BASE_M2 + ESPERA_CAMIONES_BASE_M2, 2)
-    for item in techos:
+    for item in techos or []:
         eid = item["espacio_id"]
         techo_pb = item["techo_ocupacion_pb_m2"]
         techo_edif = item["techo_edificabilidad_m2"]
@@ -739,7 +739,7 @@ def evaluar_contraste_parcela(layout: dict, techos: list[dict]) -> dict:
     )
     perimetro = round(2.0 * (largo + ancho), 2)
     return {
-        "finalistas_aragon": finalistas,
+        "finalistas": finalistas,
         "regla_fondo_aparcamiento_sur": "ceil(A_aparcamiento_m2 / largo_nave_m)",
         "rectangulo_cribado_base": rect_base,
         "rectangulo_cribado_sensibilidad_35m_334pl": rect_sens,
@@ -1109,8 +1109,6 @@ def render(resultado: dict) -> str:
         val = info["validacion_geometrica"]
         parc = info["contraste_parcela"]
         cruces = info["cruces_catalogados"]["cruces"]
-        platea = parc["finalistas_aragon"]["ESP-ARA-01"]
-        plaza = parc["finalistas_aragon"]["ESP-ARA-03"]
         rect_b = parc["rectangulo_cribado_base"]
         rect_s = parc["rectangulo_cribado_sensibilidad_35m_334pl"]
         svg = _svg_con_cruces_exactos(plano, cruces)
@@ -1144,11 +1142,7 @@ def render(resultado: dict) -> str:
             f"Segregación Al/Fe: <b>{val['separacion_minima_bloques_al_fe_m']:.2f} m</b> · "
             f"Recorrido O–D cuantificado: <b>{km_ida:,.2f} km/año ida</b> · "
             f"CUL-01 local: {escape(reval_txt)}</p>"
-            f"<p>Margen techo PB PLATEA: <b>{platea['margen_ocupacion_pb_m2']:+,.2f} m²</b> · "
-            f"PLAZA: <b>{plaza['margen_ocupacion_pb_m2']:+,.2f} m²</b> "
-            f"(exteriores insuficientes: {platea['suelo_restante_para_patios_viales_retranqueos_m2']:,.2f} y "
-            f"{plaza['suelo_restante_para_patios_viales_retranqueos_m2']:,.2f} m²). "
-            f"Cribado exterior base (32 m de patio / {APARCAMIENTO_BASE_PLAZAS} plazas): "
+            f"<p>Cribado exterior base (32 m de patio / {APARCAMIENTO_BASE_PLAZAS} plazas): "
             f"<b>{rect_b['largo_m']:g} × {rect_b['ancho_m']:g} m ({rect_b['superficie_m2']:,.2f} m²)</b> · "
             f"Sensibilidad de cribado (35 m de patio / {APARCAMIENTO_SENS_PLAZAS} plazas): "
             f"<b>{rect_s['largo_m']:g} × {rect_s['ancho_m']:g} m ({rect_s['superficie_m2']:,.2f} m²)</b>.</p>"

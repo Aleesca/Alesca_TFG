@@ -67,7 +67,7 @@ def test_resultado_no_declara_admisibilidad_ni_inventa_catastral():
     assert len(resultado["resultados"]) == 36
     for fila in resultado["resultados"]:
         assert "admisibilidad" not in fila
-        assert "ESP-ARA-01" not in {p["id"] for p in fila["cribado_area_bruta"]}
+        assert fila["cribado_area_bruta"] == []
 
 
 def test_politica_cobertura_redondea_y_aplica_unidad_autorizada():

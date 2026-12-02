@@ -406,7 +406,7 @@ def test_registro_normativo_salidas_y_html_presentes():
             assert f'<div class="plano-social-subdivision">{uso} de {grupo}</div>' in html
     assert "116 + 1" in html and ("5.420,00" in html or "5,420.00" in html)
     assert "None m" not in html
-    assert "35,200.36" in html
+    assert "sin candidaturas activas" in html.lower()
     assert "cota superior" in html.lower()
     assert "ZkQfKeqALyE" in html
     assert "ISO 16232:2018" in html

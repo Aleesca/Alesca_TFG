@@ -18,7 +18,6 @@ ROOT = Path(__file__).resolve().parents[1]
 TAPA = "data/fabricacion/resultados/balance-tapa.json"
 CIGUENAL = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 CULATA = "data/fabricacion/tiempos-ruta-estudio.json"
-COMPARACION = "data/emplazamiento/comparacion-criterios.json"
 COSTE = "data/emplazamiento/coste-laboral.json"
 METODO_SUP03 = "data/fabricacion/resultados/metodo-humano-sup03.json"
 COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno-u45.json"
@@ -151,9 +150,10 @@ def calcular():
         raise ValueError(
             "La ruta de culata incorpora atención propia: conciliar con el catálogo"
         )
-    jornada_teruel = datos.load(
-        ROOT / COMPARACION,
-        pointer="/parcelas/0/evidencia_criterios/13/medida/jornada_anual_h",
+    jornada_teruel = next(
+        p["jornada_anual_h"]
+        for p in datos.load(ROOT / COSTE, pointer="/provincias")
+        if p["provincia"] == "Teruel"
     )
     entradas = programa["entradas_anuales"]
     if (
@@ -357,7 +357,6 @@ def calcular():
         CIGUENAL,
         CULATA,
         CATALOGO,
-        COMPARACION,
         COSTE,
         METODO_SUP03,
         COBERTURA_TURNO,
@@ -406,7 +405,7 @@ def calcular():
                 (
                     "Teruel",
                     jornada_teruel,
-                    COMPARACION + "#/parcelas/0/evidencia_criterios/13/medida",
+                    COSTE + "#/provincias/1",
                 ),
             )
         ],

@@ -28,8 +28,6 @@ SHEET_MM = (297, 210)
 DRAWING_RECT = (0.03, 0.105, 0.94, 0.82)
 SCALE = 1500
 DRAWING_NAMES = {
-    "ESP-ARA-01": "encaje-platea-li17",
-    "ESP-ARA-03": "encaje-plaza-ali30",
     "ESP-GAL-03": "encaje-reigosa-p08-finalista",
 }
 
@@ -895,8 +893,11 @@ def figure(row, shapes, vehicles, compact=False):
 
 def plot(result, geometries):
     """Una alternativa activa por hoja."""
-    OUTPUT.mkdir(parents=True, exist_ok=True)
     rows = result["casos"]
+    if not rows:
+        _datos_sqlite.unlink(OUTPUT / "encajes-finalistas.png", missing_ok=True)
+        return
+    OUTPUT.mkdir(parents=True, exist_ok=True)
     with (
         PdfPages(OUTPUT / "encajes-finalistas.pdf") as finalists,
         PdfPages(
