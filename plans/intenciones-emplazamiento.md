@@ -1,136 +1,178 @@
-# Intenciones para la elección de emplazamiento con U-45-COM
+# Intenciones para la evaluación y elección de emplazamiento con U-45-COM
 
-Quiero llevar a cabo internamente la nueva selección de emplazamiento a partir
-del proceso de fabricación, la distribución interior y la operación ya cerrados
-en `U-45-COM` (`300.000` piezas buenas/año por familia y `303.461` entradas con
-`η = 0,9906`). Partimos sin candidaturas activas (descartados ya los
-antecedentes insuficientes, incluida la agrupación de cinco parcelas de Ircio
-de `20.600 m²`) para localizar **cuatro alternativas nuevas**, documentarlas
-con la Sede Electrónica del Catastro y Google Earth, compararlas bajo los
-quince criterios ratificados y establecer puntuaciones sólidas sin las
-horquillas amplias de la fase previa sin producción definida.
+Con la preselección conceptual de las **cuatro alternativas** ya cerrada sobre
+el proceso de fabricación, la distribución interior y la operación de
+`U-45-COM` (`300.000` piezas buenas/año por familia y `303.461` entradas con
+`η = 0,9906`), estas intenciones redefinen el trabajo restante para completar
+el análisis de emplazamiento conforme a
+[SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md) y a la
+[ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial).
 
-El alcance de estas intenciones es llegar internamente a la elección motivada
-de parcela en datos, cálculos y documentación operativa. Quedan fuera la
-redacción o reestructuración de `TFG_Memoria/` (reservada a una fase
-posterior), el proyecto constructivo de nave, los costes y plazos de obra y el
-proyecto de instalaciones de detalle.
+El alcance sigue siendo llegar internamente a la elección motivada de parcela
+en datos, cálculos y documentación operativa. Quedan fuera la redacción o
+reestructuración de `TFG_Memoria/` (reservada a una fase posterior), el
+proyecto constructivo de nave, los costes y plazos de obra y el proyecto de
+instalaciones de detalle.
 
-## 1. Búsqueda y cribado de cuatro alternativas nuevas
+## 1. Cuatro alternativas elegidas (punto de partida cerrado)
 
-Quiero localizar **cuatro alternativas nuevas** que satisfagan simultáneamente
-los requisitos reales de parcela impuestos por `U-45-COM` en la
-[ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial):
+La búsqueda y el cribado inicial han concluido con las cuatro implantaciones
+en parques y municipios distintos recogidas en
+[definición del emplazamiento](../docs/definicion-emplazamiento.md#cuatro-alternativas-de-implantación-u-45-com),
+manteniendo fija la caja de nave `193,0 × 125,2 m` (`24.163,60 m²` PB /
+`25.603,60 m²` construidos con `SUP-08` en tres plantas, `10,00–10,50 m`
+libres bajo cercha en `5N/5N · 3,60 m`) y el programa de producción:
 
-- Caja de nave de `193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²`
-  construidos con `SUP-08` en tres plantas) y altura libre bajo cercha de
-  `10,00–10,50 m` (`5N/5N · 3,60 m`).
-- Rectángulo exterior de cribado condicionado de **`241,0 × 183,2 m = 44.151,20
-  m²`** (`46.652,80 m²` en sensibilidad), integrando playa común Oeste de
-  `32 m`, dos plazas de espera de `20 × 4 m`, vial perimetral PCI (`RD
-  164/2025`, `>= 95,46 m` de fachada accesible) y aparcamiento operativo al Sur
-  (`228–264` plazas; banda de `274` plazas con `9` PMR), priorizando parcelas
-  individuales con margen contiguo edificable para ampliación futura (o
-  agrupaciones solo si acreditan disponibilidad conjunta, continuidad física y
-  régimen urbanístico compatible).
-- Comprobación documental de admisión `A-01` a `A-07` conforme a
-  [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md#comprobaciones-y-alcance-de-la-decisión):
-  uso industrial principal compatible con mecanizado, temple por inducción,
-  rectificado CBN y lavado industrial; contorno útil con retranqueos,
-  ocupación, edificabilidad y alturas; evidencias de electricidad (`288 kW`
-  parciales catalogados para hornos `OP-80`), agua, saneamiento/vertidos y
-  retirada segregada de virutas de aluminio, acero y lodos CBN (`1.328,95
-  t/año` de remoción bruta de sólidos); y acceso de semirremolque desde la red
-  viaria.
+| Alternativa | Referencia(s) catastral(es) y GML | Cabida y precio de partida | Implantación propuesta | Condiciones abiertas a contrastar |
+| --- | --- | --- | --- | --- |
+| **Escúzar (Granada)** · CITAI, SUBS-IT 29 | `3242103VG3034S0001ZA` · `escuzar-citai-3242103vg3034s.gml` | `51.811 m²` · `3.367.715 €` (`65,00 €/m²`) | Tipo B base (`313,0 × 149,2 m`); nave a `12,14 m` del lindero | Confirmar calificación industrial extensiva en plano de ordenación, compatibilidad de actividad/exteriores, acometidas y conexión de los dos frentes al viario |
+| **Tarancón (Cuenca)** · Senda de los Pastores, I-12 | `2748501WK0224N` · `tarancon-i12.gml` | `79.281 m²` · `4.520.000 €` (`57,01 €/m²`) | Tipo A con sensibilidad (`244,0 × 191,2 m`); se contabiliza el desembolso del lote entero | Comprobar separación efectiva de los dos accesos sobre c/ París, itinerario interior protegido al bloque social y régimen ambiental/ordenanza |
+| **Badajoz** · P.I.R. Plataforma Logística del Suroeste Europeo, L.I.-8 y L.I.-8A | `3289701PD7038G` + `3289702PD7038G` · `badajoz-li-8.gml`, `badajoz-li-8a.gml` | `61.644 m²` (`28.585 + 33.059 m²`) · última licitación CASA 47 `4.315.000 €` sin impuestos (`70,00 €/m²`) | Variante Tipo B (`313,0 × 143,2 m`, `6 m` recta norte y `12 m` sur); nave a `6,50 m` del lindero | Agrupación con licencia, ensanches en giros PCI, parada de servicio fuera de la recta norte, sección bajo cercha (`15 m` a cumbrera) y disponibilidad conjunta futura |
+| **Albacete** · Polígono Industrial Romica, Avda. Finlandia 54–56 (Parcelas 18 y 19) | `1047107XJ0214N` + `1047108XJ0214N` · `albacete-romica-18.gml`, `albacete-romica-19.gml` | `53.796 m²` catastrales (`54.000 m²` comercial) · oferta «a negociar» (referencia Romica `25,00–71,25 €/m²`, mediana `~43 €/m²`, `~2,31 M€`) | Tipo A base (`241,0 × 183,2 m`), aparcamiento completo en superficie (`274` plazas); nave a `24,93 m` del lindero | Agrupación con licencia, ratificar en cédula urbanística la excepción de altura `≥ 12 m` por proceso productivo y el coeficiente de edificabilidad, y documentar/cerrar referencia económica |
 
-[Ficha de parcela U-45-COM](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial) ·
-[Acometidas y corrientes](../docs/inventario-equipos-comerciales.md#acometidas-y-corrientes-residuales)
+No se buscan nuevas fincas salvo que alguna de las cuatro quede excluida por
+una incompatibilidad urbanística o técnica demostrada durante la fase de
+comprobación.
 
-## 2. Comprobación parcelaria en Catastro y Google Earth
+## 2. Base gráfica, capturas y alta en el almacén de datos
 
-Para las **cuatro alternativas nuevas** quiero recopilar la base gráfica y
-registral trazable:
+- **Contornos GML:** los seis GML INSPIRE de las cuatro alternativas ya están
+  descargados en `data/emplazamiento/geometria/`.
+- **Capturas pendientes en Catastro y Google Earth:** completar las vistas
+  limpias de la Sede Electrónica del Catastro y Google Earth en
+  `data/emplazamiento/capturas/` para **Escúzar**, **Badajoz** y **Albacete**
+  (Tarancón I-12 ya dispone de `tarancon-i12-catastro.png` y
+  `tarancon-i12-earth.png`), comprobando visualmente accesos de pesados,
+  colindancias, rasante y posibles afecciones. Las consultas de las cuatro
+  alternativas quedarán abiertas en el navegador integrado del hilo principal
+  (`preview_*`) para inspección directa.
+- **Registro en SQLite:** dar de alta las cuatro candidaturas en
+  `identificacion-inmuebles.json`, `preseleccion.json` (`finalistas`) y
+  `seleccion.json` (`candidaturas_activas`, manteniendo el estado `en_revision`
+  hasta el dictamen final).
 
-- Identificación de referencia catastral, superficie catastral frente a cabida
-  comercial de la oferta, ficha urbanística o plano oficial acotado y descarga
-  del contorno GML oficial en `data/emplazamiento/geometria/`.
-- Capturas limpias del visor de la Sede Electrónica del Catastro y vistas
-  satelitales de Google Earth en `data/emplazamiento/capturas/`, comprobando
-  visualmente accesos de vehículos pesados, entorno colindante, rasante y
-  posibles afecciones.
+## 3. Encajes conceptuales, ampliación y maniobras sobre U-45-COM
 
-Quiero encargar esta exploración visual a **GPT-6.1 Terra** usando el
-**navegador integrado** (computer use), y que **deje las consultas abiertas en
-el navegador integrado** para que pueda inspeccionarlas directamente.
+Antes o en paralelo al cierre de puntuaciones AHP, se ejecuta para las cuatro
+alternativas el bloque geométrico y de accesos del estudio:
 
-## 3. Búsqueda web de los quince criterios y puntuaciones sólidas
+- Cargar las cuatro implantaciones en `encajes-finalistas.json` y ejecutar
+  `scripts/calcular_encajes_finalistas.py` para obtener planos comparables,
+  ocupación y edificabilidad sobre `S_computable` (desglosando
+  `S_caja`, `S_resguardo`, `S_ampliable contigua` y `S_exceso`) y la pieza de
+  ampliación contigua edificable donde exista.
+- Verificar en cada finca la implantación exterior de `U-45-COM`: playa común
+  Oeste de `32 m` (y sensibilidad `35 m`), dos plazas de espera de `20 × 4 m`,
+  vial perimetral PCI (`RD 164/2025`, `≥ 95,46 m` de fachada accesible y giros
+  `7,2 m` / `5,3–12,5 m` con apartaderos ocupados), aparcamiento operativo
+  segregado (`228–264` plazas; `≥ 274` con `≥ 9` PMR) y enlace al vial público
+  sin cruces entre pesados, personal y catering.
+- Reproducir el diagnóstico de barridos para tráiler convencional (`16,49 m`)
+  y el contraste conceptual de EMS (`25,25 m`) y dúo-tráiler (`31,99 m`)
+  mediante `scripts/comprobar_maniobras_u45.py` y
+  `scripts/diagnosticar_maniobras_implantaciones.py`, registrando las
+  condiciones que queden abiertas para proyecto.
 
-Quiero encargar a **GPT-6 Luna Medium** (con el plugin de Exa, priorizando
-fuentes oficiales de España y la Unión Europea) la búsqueda web verificada de
-evidencias para los quince criterios de
-[SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md#quince-criterios-y-economía)
-en las **cuatro nuevas alternativas**, con especial atención a cerrar con datos
-trazables los aspectos que anteriormente generaban horquillas amplias:
+## 4. Admisibilidad `A-01` a `A-07` y recopilación de los quince criterios
 
-- **Restricciones medioambientales:** planeamiento aplicable, ordenanzas
-  municipales de emisiones, ruido y vertidos y colindancia con espacios
-  naturales protegidos, contrastados ya frente a las corrientes reales del
-  proceso definido.
-- **Competencia y gestión de residuos:** acreditación de las cuatro familias de
-  capacidad industrial y de las cuatro familias LER (`12 01 01/03`
-  diferenciando reciclado `R4` de `R13`, `12 01 09*`/`12 03 01*`,
-  `15 01 10*`/`15 02 02*` y `12 01 14*`/`12 01 15`) a `<= 90 min` por carretera
-  en ambos sentidos.
-- **Facilidad gubernamental:** comprobación de las cuatro funciones publicadas
-  en cada comunidad y municipio (interlocución, acompañamiento, coordinación
-  administrativa y orientación financiera).
-- **Acceso a instalaciones y servicios `A-03` a `A-05`:** electricidad, agua,
-  saneamiento/depuración y telecomunicaciones documentados a escala de parque y
-  de finca.
-- **Precio del suelo:** priorizar ofertas públicas individuales vigentes sin
-  IVA ni obra frente a muestras provinciales orientativas, registrando además
-  el desembolso total de cada alternativa.
-- **Resto de criterios sobre base homogénea:** demanda local (`<= 90 min`),
-  acceso a distribuidores (`5` categorías `<= 90 min`), integración logística
-  (Ourense, Aretxabaleta, Valladolid y sensibilidad Steyr), carga impositiva
-  (IBI + IAE), humedad ERA5 (`1991–2020`), coste de agua (`10.000 m³/año`,
-  calibre `25 mm`), coste de mano de obra (convenio provincial del metal,
-  Oficial 1.ª), mano de obra cualificada (CNAE 10–33 y FP a `<= 60 min`,
-  contrastado con los `101` trabajadores/turno de `U-45-COM` en
-  [cobertura por turno](../docs/dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial))
-  y seguridad provincial (Interior y padrón 2025).
+Se encarga a **Codex `gpt-6-luna` (`medium`)** (priorizando fuentes oficiales
+de España y la Unión Europea) completar las evidencias documentales para las
+cuatro alternativas en los registros correspondientes de SQLite:
 
-Las puntuaciones se cerrarán solo con evidencia documental verificable; si en
-algún indicador falta realmente fuente pública, se conserva su intervalo
-analítico sin imputar puntos medios ni inventar datos.
+1. **Admisibilidad `A-01` a `A-07`** en `infraestructuras-inmuebles.json`
+   (`contraste_uso_industrial` y `lectura_tres_estados`):
+   - `A-01`: planeamiento, ordenanza y compatibilidad del uso industrial
+     principal (mecanizado, temple por inducción, rectificado CBN y lavado) y
+     régimen ambiental.
+   - `A-02`: contorno útil con retranqueos reales, ocupación, edificabilidad,
+     altura/plantas (`SUP-08` en 3 plantas y filtro `≥ 12 m` / excepción) y
+     agrupación en Badajoz y Albacete.
+   - `A-03` a `A-05`: redes y condiciones publicadas a escala de parque y finca
+     para electricidad (`288 kW` parciales de hornos `OP-80`), agua potable y
+     PCI, saneamiento/vertidos y retirada segregada de virutas y lodos CBN
+     (`1.328,95 t/año` brutos).
+   - `A-06` y `A-07`: acceso de semirremolque desde la red viaria, rasante y
+     afecciones/servidumbres.
+2. **Los quince criterios AHP** de
+   [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md#quince-criterios-y-economía)
+   sobre base homogénea para **Escúzar (Granada)**, **Tarancón (Cuenca)**,
+   **Badajoz** y **Albacete**:
+   - **Precio del suelo** (`precios-suelo.json`): ofertas vigentes sin IVA ni
+     obra, desembolso total de cada lote y tratamiento trazable de la horquilla
+     de Romica (o precio cerrado si se obtiene).
+   - **Carga impositiva** (`carga-impositiva-municipios.json`): ordenanzas
+     fiscales vigentes de IBI e IAE en los cuatro municipios.
+   - **Coste de agua** (`coste-agua.json`): tarifa municipal para `10.000 m³/año`
+     y calibre `25 mm`.
+   - **Coste de mano de obra** (`coste-laboral.json`): convenio provincial del
+     metal (Oficial 1.ª) de Granada, Cuenca, Badajoz y Albacete.
+   - **Mano de obra cualificada** (`empleo-formacion-ayudas.json`): empleo
+     manufacturero CNAE 10–33 y oferta de FP pertinente a `≤ 60 min`,
+     contrastado con los `101` trabajadores/turno de `U-45-COM`
+     ([cobertura por turno](../docs/dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)).
+   - **Ecosistema industrial** (`ecosistema-industrial.json`): demanda local
+     (`≤ 90 min`), acceso a distribuidores (`5` categorías `≤ 90 min`) y
+     competencia (`4` familias de capacidad industrial `≤ 90 min`).
+   - **Integración logística** (`red-logistica.json`): distancias y tiempos a
+     Ourense, Aretxabaleta y Valladolid, más sensibilidad Steyr.
+   - **Gestión de residuos** (`residuos-seguridad.json`): cuatro familias LER
+     (`12 01 01/03` diferenciando reciclado `R4` de `R13`,
+     `12 01 09*`/`12 03 01*`, `15 01 10*`/`15 02 02*` y
+     `12 01 14*`/`12 01 15`) a `≤ 90 min` en ambos sentidos.
+   - **Restricciones medioambientales:** ordenanzas de emisiones, ruido y
+     vertidos y colindancia con espacios naturales protegidos frente a las
+     corrientes reales de `U-45-COM`.
+   - **Facilidad gubernamental** (`facilidad-gubernamental.json`): cobertura de
+     las cuatro funciones publicadas en Andalucía/Escúzar, Castilla-La
+     Mancha/Tarancón, Extremadura/Badajoz y Castilla-La Mancha/Albacete.
+   - **Meteorología** (`humedad-era5-1991-2020.json.gz` y resumen): serie ERA5
+     `1991–2020` (`10.958` días) de humedad relativa a 2 m para las coordenadas
+     de las cuatro parcelas.
+   - **Seguridad provincial** (`seguridad-provincial.json`): categoría 7 de
+     robos con fuerza de Interior (2025) y padrón provincial a 1-1-2025 para
+     Granada, Cuenca, Badajoz y Albacete.
+   - **Acceso a instalaciones y servicios** (`A-03` a `A-05` + telecomunicaciones):
+     contraste parque frente a finca.
+   - **Calendario laboral de estudio** (`calendario-2025.json`): actualizar la
+     cobertura territorial del calendario base si los festivos locales de las
+     cuatro ubicaciones alteran el balance de cierre de agosto.
 
-## 4. Comparación multicriterio y decisiones importantes
+Las puntuaciones se cierran únicamente con evidencia documental verificable; si
+en algún indicador falta fuente pública, se conserva su intervalo analítico sin
+imputar puntos medios ni inventar datos.
 
-Una vez reunidas las cuatro nuevas parcelas con sus evidencias:
+## 5. Evaluación multicriterio, sensibilidad y decisión motivada
 
-- Registrar las cuatro alternativas en SQLite, generar los encajes geométricos
-  y el contraste de maniobras con la caja vigente `U-45-COM` y recalcular
-  indicadores, balance ponderado
-  (`scripts/evaluar_comparacion_emplazamientos.py`) y sensibilidad AHP
-  (`scripts/calcular_sensibilidad_ahp.py`).
-- Tomar las **decisiones importantes** mediante contraste conjunto entre
-  **Gemini 4 Neon High** y **GPT-6.2 Sol High**:
-  1. Selección de las cuatro candidaturas tras el cribado inicial y dictamen de
-     admisión `A-01` a `A-07` (`cumple`, `inconcluso` o `incumple`).
-  2. Auditoría y cierre sólido de las puntuaciones de los quince criterios,
-     manteniendo los 33 juicios AHP ratificados salvo consulta expresa al
-     usuario antes de modificar cualquier preferencia o rúbrica.
+Una vez cargados los registros en SQLite y completados los encajes:
+
+- Ejecutar la cadena de cálculo reproducible:
+  `scripts/calcular_ahp_criterios.py`,
+  `scripts/calcular_indicadores_emplazamiento.py`,
+  `scripts/actualizar_indicadores_reunion.py`,
+  `scripts/actualizar_precios_emplazamiento.py`,
+  `scripts/evaluar_comparacion_emplazamientos.py` (modo
+  `seleccion_academica_con_condiciones`, generando `balance-criterios.json`) y
+  `scripts/calcular_sensibilidad_ahp.py` (`±10 %`, `±20 %` y perturbación de
+  juicios AHP con control `CR ≤ 0,10`).
+- Contrastar las **decisiones importantes** entre **Gemini 4 Neon High**,
+  **GPT-6.2 Sol High** y **Grok 4.7 xhigh**:
+  1. Dictamen de admisión `A-01` a `A-07` (`cumple`, `inconcluso` o `incumple`)
+     y verificación de las condiciones abiertas de cada finca.
+  2. Auditoría y cierre sólido de las notas en `comparacion-criterios.json`,
+     manteniendo los 33 juicios AHP (`juicios-ahp.json`) y las 15 rúbricas
+     (`criterios-usuario.json`) ratificados salvo consulta expresa al usuario.
   3. Valoración comparada final y elección motivada de emplazamiento,
-     registrando límites y condiciones pendientes en
+     registrando la decisión, sus límites y condiciones pendientes en
+     `seleccion.json` y en
      [estado de la decisión](../docs/definicion-emplazamiento.md#estado-de-la-decisión).
 
-## 5. Reparto de agentes y condiciones de ejecución
+## 6. Reparto de agentes y condiciones de ejecución
 
 | Bloque | Modelo asignado | Medio y alcance |
 | --- | --- | --- |
-| Búsqueda web de criterios y fuentes | **GPT-6 Luna Medium** (`codex / gpt-6-luna`, `reasoningEffort: medium`) | Plugin de Exa (prioridad fuentes España/UE) y trazabilidad de fuentes primarias para las cuatro candidaturas |
-| Parcelas en Sede del Catastro y Google Earth | **GPT-6.1 Terra** (`codex / gpt-6.1-terra`) | Navegador integrado (computer use), dejando abiertas las pestañas consultadas |
-| Decisiones clave, auditoría de notas y elección | **Gemini 4 Neon High** (`antigravity / gemini-4-neon`, `thought_level: high`) y **GPT-6.2 Sol High** (`codex / gpt-6.2-sol`, `reasoningEffort: high`) | Contraste técnico-decisional sobre admisibilidad, cierre de horquillas y elección final |
+| Recopilación web de `A-01` a `A-07`, fuentes oficiales y los quince criterios AHP | **Codex `gpt-6-luna` medium** (`codex / gpt-6-luna`, `reasoningEffort: medium`) | Búsqueda web verificada (prioridad fuentes España/UE) para Escúzar, Tarancón, Badajoz y Albacete |
+| Comprobación parcelaria visual en Sede del Catastro / Google Earth | Hilo principal (`preview_*`) | Capturas limpias pendientes en `data/emplazamiento/capturas/` dejando abiertas las pestañas de las cuatro alternativas |
+| Decisiones clave, auditoría de notas y elección final | **Gemini 4 Neon High** (`antigravity / gemini-4-neon`, `thought_level: high`), **GPT-6.2 Sol High** (`codex / gpt-6.2-sol`, `reasoningEffort: high`) y **Grok 4.7 xhigh** (`grok / grok-4.7`, `reasoningEffort: xhigh`) | Contraste técnico-decisional sobre admisibilidad, cierre de horquillas y elección motivada |
 
 Antes de adoptar decisiones operativas que alteren rúbricas o exijan buscar
 fuentes adicionales para ratificar un criterio, se consultará al usuario. Al
