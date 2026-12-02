@@ -88,14 +88,14 @@ en esta prueba sin flota, se mide exclusivamente la recuperación interna de `OP
   el ciclo completo con carga y descarga.
   [Serie TA](https://www.cmz.com/en/ta-series/) · [Pórtico GL20II](https://www.cmz.com/es/gantry-loader/).
 
-**CUL-03.** La referencia de estudio sigue en cinco cámaras individuales.
+**CUL-03.** La configuración vigente `U-45-COM` adopta **cuatro cámaras individuales**
+sobre el reloj nominal (`66,908 s/entrada`, `5.640 h/año`).
 La ruta requiere una envolvente funcional de 700 × 400 × 250 mm para la
 culata de 566,9 mm, la cuna inclinada y el colector. La ocupación de
 estudio suma 230 s por entrada, con 140 s automáticos, 60 s de maniobras
-y 30 s de preparación amortizada. Cuatro cámaras aportan 227,488 s por
-entrada. Con cinco, el margen es de 54,359 s por entrada y la utilización
-es del 80,88 %. A igualdad de maniobras y preparación, se llega al 100 %
-a 194,36 s automáticos. Esto no cualifica el lavado ni dimensiona
+y 30 s de preparación amortizada. Cuatro cámaras aportan 267,632 s por
+entrada, con un margen de 37,632 s por entrada y una utilización nominal
+del 85,94 %. Esto no cualifica el lavado ni dimensiona
 acometidas. `CUL-3`, `CUL-5` y `CUL-6` siguen sin función y fuera del ciclo.
 [Ruta y condiciones de CUL-03](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata) ·
 [Capacidad en el programa de implantación](distribucion-planta.md#capacidad-de-lavado-control-y-auditoría-de-culata) ·
@@ -329,7 +329,7 @@ Incluye 441,02 t/año de aluminio de culata (proxy), 61,15 t/año de aluminio
 de tapa y 826,78 t/año de acero bruto removido antes de separar la fracción
 CBN. Faltan las taras, la humedad y los fluidos retenidos, los reactivos
 agotados, los consumibles y otras corrientes para obtener toneladas de
-residuos a retirar. [Balance de flujos de residuos](distribucion-planta.md#intralogística-unidades-de-transferencia-y-matriz-od-manhattan).
+residuos a retirar. [Balance de flujos de residuos](distribucion-planta.md#intralogística-unidades-de-transferencia-y-encaje-comercial-compactado).
 
 Los originales accesibles se registran con sus URL y revisiones en
 `data/fuentes/catalogo.json` mediante el

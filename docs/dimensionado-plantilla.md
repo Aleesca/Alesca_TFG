@@ -111,8 +111,9 @@ Las **303.461 entradas por familia** incorporan `η = 0,9906` y la reserva
 binomial del programa de 300.000 buenas
 ([rendimiento de fabricación](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)):
 todas reciben la ruta completa y no se vuelve a dividir por rendimiento. La
-disponibilidad de máquina `A = 0,85` no entra en el denominador humano ni
-permite inferir plantilla de mantenimiento. La fracción manual `f = 0,85`,
+disponibilidad de máquina se modela por averías VDI 3423 en simulación y no
+entra en el denominador humano ni permite inferir plantilla de mantenimiento.
+La fracción manual `f = 0,85`,
 preexistente en tapa, tiene distinto significado y se aplica una sola vez
 (`f = 1` muestra la carga sin ese descuento; en cigüeñal y culata `f = 0,85` es
 solo sensibilidad, sin adoptarse). No se añaden otros suplementos de fatiga,
@@ -180,55 +181,16 @@ En conjunto son 2.470 s-persona por entrada y 208.207,964 h-persona/año. El
 techo por carga pasa de 33 a 37 equivalentes al incluir las preparaciones con
 `f = 1`, y de 39 a 44 en la sensibilidad con `f = 0,85`.
 
-### Atención en centros compartidos y dedicados de CUL-01
+### Atención en centros dedicados de CUL-01 (`U-45-COM`)
 
-Las dos [configuraciones del contraste preliminar](distribucion-planta.md#comparación-de-centros-compartidos-y-dedicados-en-cul-01-antecedente-preliminar-a--085)
-conservan 270 s de manipulación por entrada, 720 s de reserva íntegra
-de controles y 150 s de reserva íntegra de reglajes. Se presupone que
-la persona queda disponible durante los otros 1.544,874 s de ciclo CNC.
-El [desglose del método humano](rutas-fabricacion.md#desglose-del-método-humano-controles-de-culata-reglajes-y-op-20)
-estima la intervención en controles y reglajes con hipótesis por tarea.
-
-| Amarre | Manipulación, s-persona/entrada | Control reservado | Reglaje reservado | Cota por carga con f = 1 | Sensibilidad con f = 0,85 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| CUL-BRUTO | 90 | 90 | 45 | 4 | 4 |
-| CUL-A | 90 | 270 | 45 | 7 | 8 |
-| CUL-CIERRES | 90 | 360 | 60 | 8 | 9 |
-| Grupos de personas independientes | 270 | 720 | 150 | 19 | 21 |
-| Grupo común de personas | 270 | 720 | 150 | 18 | 21 |
-
-La reserva suma 96.095,983 h-persona/año para 303.461 entradas. Las
-cotas usan 5.640 h/año y el factor manual `f`, sin aplicar la
-disponibilidad de máquina al tiempo humano. Con centros dedicados se
-puede seguir estudiando un grupo común de personas habilitadas en los
-tres amarres.
-
-Se contrastó la atención con el mismo catálogo, intervalo de 56,871888 s
-y ventana de 540 entradas por familia del [modelo determinista](#contraste-con-las-fases-del-catálogo).
-Para la configuración dedicada se asignó cada paso de `centro_culata` a
-un recurso independiente conservando sus operaciones y preparaciones.
-Se midió el pico con cobertura suficiente y se repitió cada caso con ese
-pico para comprobar que reproduce los intervalos sin espera de personal.
-
-| Centros CUL-01 | Pico de personas con grupo común | Pico con grupos separados | Culatas terminadas al entrar la última pieza |
-| --- | ---: | ---: | ---: |
-| 48 compartidos en el modelo agregado | 26 | — | 464 |
-| 49 dedicados (9 + 20 + 20) | 26 | 32 (7 + 12 + 13) | 463 |
-| 50 dedicados (9 + 21 + 20) | 26 | 33 (7 + 12 + 14) | 464 |
-| 47 dedicados (8 + 20 + 19), sensibilidad con reglaje cada 200 entradas | 24 | — | 465 |
-
-Todos los casos completan las 540 culatas al vaciar la ventana. Las
-cifras son reservas simultáneas para reproducir esas secuencias, con
-desplazamiento nulo, sin averías y con las preparaciones contadas por
-grupo. Los primeros tres conservan el reglaje cada 20 entradas.
-La dotación industrial depende de los recorridos, los relevos
-y la atención efectiva que se defina para cada intervención.
-
-El [traspaso en cuna entre amarres](distribucion-planta.md#traspasos-entre-amarres-de-cul-01)
-añade una reserva separada de conductor y medio. Los picos de la tabla
-cubren las operaciones con desplazamiento nulo. Para estudiar una
-cobertura compartida hay que conciliar los intervalos de CNC y de
-manutención en el mismo reloj.
+La configuración vigente de `45` centros dedicados `CUL-01` (`8 + 19 + 18` en
+`CUL-BRUTO`, `CUL-A` y `CUL-CIERRES`) adopta la cobertura por turno calculada
+en [cobertura real por turno sobre U-45 comercial](#cobertura-real-por-turno-sobre-u-45-comercial)
+(`38` directos de producción + `2` dedicados a lavado `CUL-03`), con el
+[traspaso en cuna entre amarres](distribucion-planta.md#traspasos-entre-amarres-de-cul-01)
+cubierto en la dotación de manutención. Los antecedentes preliminares de
+`47–50` centros bajo el factor retirado `A = 0,85` quedan fuera del estudio
+vigente.
 
 ## Roles y plantilla formal de entrada
 
@@ -408,14 +370,11 @@ otra vez por tres. La fracción manual `f` no sustituye a la jornada individual.
 No se descuentan dos veces descansos o ausencias ya incorporados. El techo
 anual no demuestra por sí solo que exista un cuadrante de relevos factible.
 
-El cálculo recupera evidencia ya registrada, sin actualizar ni certificar su
-vigencia legal: `coste-laboral.json#/provincias/1`
-recoge 1.752 h para Teruel en `data/emplazamiento/`. Para la apertura
-común da **3,2192 equivalentes anuales por puesto
-simultáneo**, sin ausencias adicionales. Es una conversión condicionada, no
-selección de provincia ni nómina cerrada. No se redondea cada puesto antes de
-sumar una cobertura agrupable. La nómina total requiere la jornada, las
-ausencias y el cuadrante aplicables a la dotación por turno.
+La conversión a nómina anual se aplicará con la jornada del convenio provincial
+del metal correspondiente al emplazamiento que resulte elegido (Granada,
+Cuenca, Badajoz o Albacete), sin redondear cada puesto antes de sumar una
+cobertura agrupable. La nómina total requiere la jornada, las ausencias y el
+cuadrante aplicables a la dotación por turno.
 
 ## Integración especificada y ensayo controlado
 
@@ -436,8 +395,8 @@ reglas para el modelo y sus ampliaciones:
    de nuevo la atención que ya forma parte de `proceso_s`.
 2. Adquirir persona habilitada y equipo cuando la fase lo requiera. Registrar
    aparte la espera por persona e indicar si retiene máquina. Liberar a la
-   persona durante el tramo automático. Para tapa, usar el orden de fases y
-   asignar los 324 s de atención a los tramos correspondientes.
+   persona durante el tramo automático. Para tapa (`E1` activo), usar el orden
+   de fases y asignar los 144 s de atención a los tramos correspondientes.
 3. Definir calendarios, relevos, asignaciones, prioridad y desempate, bloqueo,
    interrupción por avería y liberación de recursos. Impedir solapes de fases
    asignadas a una persona e invalidar los eventos afectados por un fallo.
