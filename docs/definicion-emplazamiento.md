@@ -171,6 +171,17 @@ ninguna de las dos admitía el programa exterior completo (dejaban solo
 P-08 (`ESP-GAL-03`) ya había sido retirada previamente por decisión autoral para
 priorizar margen de ampliación, sin declarar incompatibilidad.
 
+Monzón de Campos (Palencia), RC `5727802UM7652S`, queda fuera del cribado
+por forma. Sus `50.000 m²` catastrales no contienen el rectángulo exterior
+de `241,0 × 183,2 m`, incluso antes de aplicar retranqueos. Sobre el
+[GML del Catastro](../data/emplazamiento/geometria/monzon-5727802um7652s.gml)
+en EPSG:25830 se intersectaron las cuatro traslaciones de la envolvente
+convexa necesarias para inscribir los vértices del rectángulo. La intersección
+fue vacía para todas las orientaciones entre 0° y 180° a pasos de 0,1°,
+incluso ampliando la envolvente 0,20 m. El giro entre muestras solo puede
+desplazar un vértice 0,133 m respecto de la orientación más cercana.
+[Consulta INSPIRE del Catastro](https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=GetParcel&refcat=5727802UM7652S&srsname=EPSG:25830).
+
 La [ficha de parcela](../specs/especificacion-parcela.md#implantación-exterior)
 recoge el cálculo operativo de `U-45`, la capacidad de su banda de aparcamiento
 y la comprobación urbanística que depende de cada finca que se incorpore.
