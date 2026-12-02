@@ -193,6 +193,14 @@ contrasta con los `62.668,70 m²` del
 [pliego de CASA 47](https://www.casa47.es/w/-parque-huelva-empresarial-1%C2%AA-fase-concurso-2026-1).
 [Consulta INSPIRE del Catastro](https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=GetParcel&refcat=8717406PB8381N&srsname=EPSG:25829).
 
+La parcela TR-3 de Parc Sagunt II, RC `4322507YJ3942S`, queda fuera por
+forma. El [GML del Catastro](../data/emplazamiento/geometria/sagunt-tr-3.gml)
+en EPSG:25830 recoge `58.117 m²` de superficie gráfica. El contraste de
+la envolvente convexa con el mismo método aplicado en Monzón dio
+intersección vacía en las 1.800 orientaciones para la caja
+`241,0 × 183,2 m`, incluso antes de aplicar retranqueos.
+[Consulta INSPIRE del Catastro](https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=GetParcel&refcat=4322507YJ3942S&srsname=EPSG:25830).
+
 La [ficha de parcela](../specs/especificacion-parcela.md#implantación-exterior)
 recoge el cálculo operativo de `U-45`, la capacidad de su banda de aparcamiento
 y la comprobación urbanística que depende de cada finca que se incorpore.
