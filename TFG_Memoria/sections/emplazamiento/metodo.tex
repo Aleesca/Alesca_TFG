@@ -7,9 +7,9 @@ La selección de un emplazamiento industrial exige integrar magnitudes de natura
 
 Las preferencias entre criterios se obtienen mediante el proceso analítico jerárquico (AHP, \textit{Analytic Hierarchy Process})~\cite{saaty2008measurement}. Se comparan tres grupos y, dentro de cada uno, cinco criterios, evitando una única matriz de quince elementos. El autor ha ratificado los 33 juicios independientes y las rúbricas comunes el 25 de octubre de 2026. Los pares proceden de una propuesta técnica revisada y aceptada para este estudio, sin presentarlos como una elicitación original de preferencias personales. La consistencia aritmética permite detectar contradicciones entre pares; la aceptación corresponde a esa revisión y no se deduce del valor de $CR$.
 
-La evidencia de las dos alternativas activas se convierte en notas mediante las mismas rúbricas absolutas de 0 a 100. El AHP determina aquí los pesos de los criterios; las rúbricas conservan sus anclas convencionales, sin obtenerse a su vez por pares de intensidades. Por ello, la aplicación combina ponderación AHP y valoración aditiva por rúbricas. No se fabrican juicios entre parcelas a partir de cocientes de notas, que serían indefinidos con ceros y desconocidos.
+La evidencia de cada alternativa candidata se convierte en notas mediante las mismas rúbricas absolutas de 0 a 100. El AHP determina aquí los pesos de los criterios; las rúbricas conservan sus anclas convencionales, sin obtenerse a su vez por pares de intensidades. Por ello, la aplicación combina ponderación AHP y valoración aditiva por rúbricas. No se fabrican juicios entre parcelas a partir de cocientes de notas, que serían indefinidos con ceros y desconocidos.
 
-El flujo completo de evaluación se sintetiza en la \figref{fig:proceso-emplazamiento}. Primero se recopila la evidencia documental y cartográfica a partir del Catastro oficial \cite{catastroVisor2026} y los catálogos públicos promotores y se delimitan las dos candidaturas activas con contorno trazable por GML o ficha acotada. Después se dibuja un encaje conceptual comparable de cada una y se incorpora esa evidencia al contraste de compatibilidad física y legal. El dibujo no requiere haber resuelto previamente todos los requisitos de admisibilidad. Las notas documentadas de las dos candidaturas se valoran con las rúbricas y los quince pesos normalizados, conservando las condiciones pendientes; el balance y su sensibilidad fundamentan la elección académica sin compensar una incompatibilidad demostrada con ventajas económicas o logísticas.
+El flujo completo de evaluación se sintetiza en la \figref{fig:proceso-emplazamiento}. Primero se recopila la evidencia documental y cartográfica a partir del Catastro oficial \cite{catastroVisor2026} y los catálogos públicos promotores y se delimitan las candidaturas evaluadas con contorno trazable por GML o ficha acotada. Después se dibuja un encaje conceptual comparable de cada una y se incorpora esa evidencia al contraste de compatibilidad física y legal. El dibujo no requiere haber resuelto previamente todos los requisitos de admisibilidad. Las notas documentadas de cada candidatura se valoran con las rúbricas y los quince pesos normalizados, conservando las condiciones pendientes; el balance y su sensibilidad fundamentan la elección académica sin compensar una incompatibilidad demostrada con ventajas económicas o logísticas.
 
 El desarrollo por fases permite distinguir la incertidumbre del alcance inicial de las decisiones de crecimiento. Como referencia metodológica, la guía DOE G 413.3-12A del Departamento de Energía de Estados Unidos evalúa la madurez de la definición del proyecto antes de fijar sus bases de control~\cite{usdoe2023frontEndPlanning}. Es una guía voluntaria para proyectos del propio departamento, no una norma española ni una obligación del TFG. En este trabajo se toma esa distinción para mantener el programa espacial como hipótesis revisable y aplazar la elección definitiva mientras se contrastan implantación inicial, crecimiento y condiciones de cada configuración.
 
@@ -33,7 +33,7 @@ El desarrollo por fases permite distinguir la incertidumbre del alcance inicial 
     \node[concepto] (criterios) at (6.2,0)
       {\textbf{Quince criterios}\\Comparaciones\\por pares};
     \node[concepto] (opciones) at (11.3,0)
-      {\textbf{Dos finalistas}\\Parcelas individuales\\de estudio};
+      {\textbf{Alternativas}\\Parcelas industriales\\de estudio};
     \draw[tfg/flecha] (objetivo) -- (criterios);
     \draw[tfg/flecha] (criterios) -- (opciones);
     \node[anchor=west,font=\small\sffamily\bfseries,text=black] at (-1.3,-1.65)
@@ -57,14 +57,14 @@ El desarrollo por fases permite distinguir la incertidumbre del alcance inicial 
     \node[anchor=west,font=\scriptsize\sffamily] at (9.45,-1.55)
       {Pesos normalizados};
   \end{tikzpicture}
-  \caption[Proceso de evaluación del emplazamiento]{Jerarquía AHP de criterios y procedimiento de comparación de las dos alternativas mediante rúbricas comunes y agregación ponderada. La primera fila representa los niveles propios del planteamiento multicriterio, mientras que la segunda recoge la secuencia que debe seguir la evaluación. Fuente: Elaboración propia.}
+  \caption[Proceso de evaluación del emplazamiento]{Jerarquía AHP de criterios y procedimiento de comparación de las alternativas mediante rúbricas comunes y agregación ponderada. La primera fila representa los niveles propios del planteamiento multicriterio, mientras que la segunda recoge la secuencia que debe seguir la evaluación. Fuente: Elaboración propia.}
   \label{fig:proceso-emplazamiento}
 \end{figure}
 % Fin figura fig:proceso-emplazamiento
 
 \paragraph{Identificación y comprobación de admisibilidad}
 
-Las candidaturas se identifican mediante oferta y parcelarios, contrastados con la cartografía catastral oficial cuando existe correspondencia comprobada~\cite{catastroVisor2026}, la información técnica de los organismos promotores públicos y el planeamiento urbanístico aplicable. Las distintas fórmulas jurídicas de acceso a un mismo inmueble no se computan como alternativas espaciales independientes, dado que no alteran su geometría ni sus condiciones territoriales. Se estudia suelo industrial para una nueva implantación, manteniendo explícita la falta de confirmación de disponibilidad cuando corresponda. El alcance excluye el proyecto constructivo y no obliga a agrupar parcelas: ambas candidaturas activas se estudian individualmente, con adquisición independiente pendiente de acreditar en LI-1.7.
+Las candidaturas se identifican mediante oferta y parcelarios, contrastados con la cartografía catastral oficial cuando existe correspondencia comprobada~\cite{catastroVisor2026}, la información técnica de los organismos promotores públicos y el planeamiento urbanístico aplicable. Las distintas fórmulas jurídicas de acceso a un mismo inmueble no se computan como alternativas espaciales independientes, dado que no alteran su geometría ni sus condiciones territoriales. Se estudia suelo industrial para una nueva implantación, manteniendo explícita la falta de confirmación de disponibilidad cuando corresponda. El alcance excluye el proyecto constructivo y no obliga a agrupar parcelas; la disponibilidad y las condiciones jurídicas de adquisición se comprueban por separado para cada candidatura.
 
 De manera independiente a la calificación multicriterio, cada parcela se somete al contraste de los siete requisitos de admisibilidad (A-01 a A-07) definidos en la \tabref{tab:admisibilidad-emplazamiento}, cuyo propósito es detectar restricciones físicas, técnicas o jurídicas que impidan o condicionen la implantación. Se distingue entre cumplimiento acreditado, incompatibilidad probada y condición pendiente. La comparación académica utiliza las notas documentadas y conserva los requisitos inconclusos como condiciones de la elección del TFG, sin declararlos cumplidos. Una incompatibilidad demostrada sí excluye la candidatura; una incertidumbre no recibe una penalización numérica improvisada.
 
@@ -93,23 +93,8 @@ Esta separación metodológica responde al carácter no compensatorio de la viab
 \paragraph{Calificación industrial del suelo}
 \label{par:calificacion-industrial}
 
-La comprobación del uso industrial se recoge en la \tabref{tab:calificacion-industrial}. Se distinguen la clasificación del suelo, su calificación y usos permitidos, el estado de urbanización y la compatibilidad del proceso propuesto. La existencia de servicios o el uso consignado en Catastro no resuelven por sí solos esas comprobaciones. El nivel preliminar del estudio permite contrastarlas con el planeamiento publicado, sin exigir una licencia concedida.
-
-\begin{table}[htbp]
-  \centering\small
-  \caption[Contraste del uso industrial del suelo]{Evidencia urbanística disponible y alcance pendiente de la comprobación A-01. Fuente: Elaboración propia a partir de los documentos citados.}
-  \label{tab:calificacion-industrial}
-  \begin{tabularx}{\linewidth}{p{2.7cm}X}
-    \toprule
-    Candidatura & Uso documentado y alcance del contraste \\
-    \midrule
-    PLATEA LI-1.7 & Las normas refundidas de 2024 permiten actividades productivas industriales como uso principal de la zona L.I. La ficha identifica LI-1.7 como logístico-industrial. El objeto de estudio es la hipótesis académica del 25 de octubre de 2026: la porción publicada de 35200.36 m\textsuperscript{2}, entendida por el autor como media parcela, sin equipararla a los 62380 m\textsuperscript{2} catastrales ni dar por formalizada la división. Queda por cruzar el lote con el plano aprobado y resolver la adquisición~\cite{plateaNormas2024,plateaLI17}. \\
-    PLAZA ALI-30 & Las normas incluyen producción industrial con componente logístico y condicionan el uso industrial en ALI a su vinculación y accesoriedad al logístico. La ficha identifica ALI-30, pero falta cerrar el encuadre urbanístico de la planta de mecanizado~\cite{plazaNormas2022,plazaALI30Ficha}. \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-El contraste separa tres resultados. El cumplimiento documental alcanza el uso publicado en el ámbito identificado: la zona L.I. de PLATEA con producción industrial como uso principal y la identificación logístico-industrial de ALI-30. No hay incompatibilidad probada que excluya el mecanizado en ninguna de las dos candidaturas activas. Permanecen inconclusos el objeto de adquisición de LI-1.7 y la condición de que el industrial de ALI sea vinculado y accesorio al logístico. El objeto de estudio de LI-1.7 queda fijado, como hipótesis académica, en la porción publicada de 35200.36 m\textsuperscript{2}. Esas condiciones pueden acompañar una comparación académica y no se dan por resueltas. Si LI-1.7 no puede transmitirse como el lote de estudio o si el mecanizado autónomo no cumple la accesoriedad de ALI, la candidatura afectada queda excluida o debe reabrirse con independencia de su nota AHP. La revisión de modificaciones posteriores de PLAZA no es exhaustiva. A-01 sigue inconcluso.
+La comprobación del uso industrial (requisito A-01) distingue la clasificación del suelo, su calificación y usos permitidos, el estado de urbanización y la compatibilidad del proceso propuesto. La existencia de servicios o el uso consignado en Catastro no resuelven por sí solos esas comprobaciones. El nivel preliminar del estudio permite contrastarlas con el planeamiento publicado, sin exigir una licencia concedida. Si el régimen urbanístico excluye la actividad o una condición de compatibilidad o disponibilidad queda sin acreditar, el criterio AHP no compensa esa restricción.
+% PENDIENTE: incorporar el contraste urbanístico (A-01) de las cuatro nuevas parcelas candidatas.
 
 \paragraph{Juicios, prioridades y consistencia}
 
@@ -177,7 +162,36 @@ La consistencia se comprueba con la ecuación~\ref{eq:ahp-consistencia}. Se adop
  \label{eq:ahp-consistencia}
 \end{equation}
 
-Las matrices de grupos, continuidad, economía y personas, y entorno presentan valores de $CR$ de 0.0000, 0.0022, 0.0022, 0.0030, respectivamente. La demanda local pasa del 9.709\,\% del esquema directo anterior al 1.294\,\% de la propuesta AHP. Esta reducción procede de los pares declarados, sin introducir un porcentaje objetivo. La \tabref{tab:notas-finalistas} presenta los quince pesos resultantes.
+Las matrices de grupos, continuidad, economía y personas, y entorno presentan valores de $CR$ de 0.0000, 0.0022, 0.0022, 0.0030, respectivamente. La demanda local pasa del 9.709\,\% del esquema directo anterior al 1.294\,\% de la propuesta AHP. Esta reducción procede de los pares declarados, sin introducir un porcentaje objetivo. La \tabref{tab:pesos-ahp} presenta los quince pesos resultantes.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption[Pesos AHP de los quince criterios]{Pesos globales resultantes de las matrices de comparación por pares ratificadas. Fuente: Elaboración propia.}
+  \label{tab:pesos-ahp}
+  \begin{tabularx}{\linewidth}{lXr}
+    \toprule
+    Grupo & Criterio & Peso, \% \\
+    \midrule
+    Continuidad & Acceso a distribuidores & 11.140 \\
+                & Integración logística & 11.140 \\
+                & Coste de acceso de agua & 5.921 \\
+                & Gestión de residuos & 3.516 \\
+                & Acceso a instalaciones & 11.140 \\
+    \midrule
+    Economía y personas & Precio del suelo & 7.899 \\
+                        & Carga impositiva & 7.899 \\
+                        & Coste de mano de obra & 7.899 \\
+                        & Acceso a mano de obra cualificada & 14.961 \\
+                        & Facilidad gubernamental & 4.199 \\
+    \midrule
+    Entorno & Demanda local & 1.294 \\
+            & Restricciones medioambientales & 2.443 \\
+            & Competencia & 4.369 \\
+            & Meteorología (humedad media) & 1.294 \\
+            & Seguridad provincial & 4.886 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \paragraph{Agregación e incertidumbre}
 
@@ -196,7 +210,7 @@ Una nota desconocida conserva $[0,100]$, con todos los pesos vigentes. Las cotas
 
 \paragraph{Escenarios y sensibilidad}
 
-V240000, V300000 y V360000 distinguen volúmenes de 240000, 300000 y 360000 piezas buenas anuales por familia. Dentro de cada escenario se aplican las mismas hipótesis a las dos candidaturas activas. V300000 es la referencia de los encajes actuales; las otras variantes recalculan recursos condicionales y superficies sin heredar la validación geométrica. Tanto PLATEA LI-1.7 como PLAZA ALI-30 son parcelas individuales.
+V240000, V300000 y V360000 distinguen volúmenes de 240000, 300000 y 360000 piezas buenas anuales por familia. Dentro de cada escenario se aplican las mismas hipótesis a todas las candidaturas evaluadas. V300000 es la referencia de los encajes preliminares; las otras variantes recalculan recursos condicionales y superficies sin heredar la validación geométrica.
 
 Los 2228.06 m\textsuperscript{2} entre los extremos compacto y holgado corresponden a incertidumbre del programa inicial. El crecimiento se comprueba aparte mediante superficies adicionales de 1000, 2000 y 4000 m\textsuperscript{2}, sin que una pieza ilustrada acredite aumento de producción.
 
