@@ -182,6 +182,17 @@ incluso ampliando la envolvente 0,20 m. El giro entre muestras solo puede
 desplazar un vértice 0,133 m respecto de la orientación más cercana.
 [Consulta INSPIRE del Catastro](https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=GetParcel&refcat=5727802UM7652S&srsname=EPSG:25830).
 
+La parcela 19.1 del Parque Huelva Empresarial, RC `8717406PB8381N`,
+queda fuera por anchura. El
+[GML del Catastro](../data/emplazamiento/geometria/huelva-19-1.gml) en
+EPSG:25829 da una anchura máxima de `162,46 m` en la dirección
+perpendicular al lindero largo, inferior al lado menor de la caja
+`241,0 × 183,2 m`. El descarte se aplica antes de restar
+retranqueos y servidumbres. La superficie gráfica de `62.707 m²` se
+contrasta con los `62.668,70 m²` del
+[pliego de CASA 47](https://www.casa47.es/w/-parque-huelva-empresarial-1%C2%AA-fase-concurso-2026-1).
+[Consulta INSPIRE del Catastro](https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=GetParcel&refcat=8717406PB8381N&srsname=EPSG:25829).
+
 La [ficha de parcela](../specs/especificacion-parcela.md#implantación-exterior)
 recoge el cálculo operativo de `U-45`, la capacidad de su banda de aparcamiento
 y la comprobación urbanística que depende de cada finca que se incorpore.
