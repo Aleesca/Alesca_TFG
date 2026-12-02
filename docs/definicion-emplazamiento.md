@@ -221,13 +221,32 @@ se recogerá en `identificacion-inmuebles.json`
 (`data/emplazamiento/identificacion-inmuebles.json`), exigiendo GML o plano
 oficial acotado.
 
-### Cuatro alternativas para los encajes de U-45-COM
+### Encajes de la primera búsqueda U-45-COM (retirada del conjunto candidato)
 
 Las cuatro parcelas son unidades catastrales independientes. La
-preselección documental del 2 de diciembre de 2026 reúne una oferta en
+preselección documental del 2 de diciembre de 2026 reunió una oferta en
 Tarancón y tres parcelas que el promotor de Noblejas publica como suelo
 libre en su plano de febrero de 2026. Las tres últimas comparten entorno
-territorial, pero tienen contornos y frentes distintos.
+territorial y tienen contornos y frentes distintos.
+
+Tras la auditoría conjunta de escala y comparabilidad (Gemini 4 Neon High y
+Grok 4.7 xhigh), **las cuatro fincas quedan retiradas del conjunto candidato**
+y se conservan únicamente como evidencia histórica del cribado geométrico:
+
+- `Noblejas I-14-1` (`200.002 m²`, `4,29×` sensibilidad, `+153.349,20 m²`),
+  `Noblejas I-14-3` (`125.499 m²`, `2,69×`, `+78.846,20 m²`) y
+  `Noblejas I-12-1` (`106.358 m²`, `2,28×`, `+59.705,20 m²`, `10,64 M€`)
+  superan la escala del programa, concentran tres ofertas en el mismo parque
+  (centros a `426–932 m`), muestran urbanización incompleta en las vistas
+  satelitales de julio de 2026 y carecen de precio vigente en el caso de
+  `I-14-1` e `I-14-3`.
+- `Tarancón I-12` (`79.281 m²`, `1,70×` sensibilidad, `+32.628,20 m²`,
+  `4,52 M€`) queda también retirada del cuarteto para buscar cuatro fincas
+  nuevas más compactas en parques distintos dentro de la banda orientativa de
+  `50.000 – 70.000 m²` (hasta `75.000 m²` con merma de forma y
+  `S_max / S_min ≤ 1,40–1,50`), dado que su muesca noreste y retranqueo
+  absorben `~22.130 m²` y dejan `~10.500 m²` útiles adicionales pagando el lote
+  bruto completo.
 
 | Parcela | RC de parcela y contorno oficial | Cabida catastral | Cabida publicada | Centro de la caja de sensibilidad EPSG:25830 (m) | Giro antihorario desde el Este | Distancia al lindero |
 |---|---|---:|---:|---|---:|---:|
@@ -275,9 +294,8 @@ ampliación en cada implantación (A-02), verificar capacidad eléctrica,
 agua, saneamiento y retirada de corrientes en finca (A-03 a A-05), y
 completar los barridos, el itinerario hasta portería, la rasante y las
 afecciones (A-06 y A-07). En Noblejas también queda por confirmar la
-disponibilidad efectiva y la recepción de los viales de cada solar. Las
-cuatro alternativas están listas para el estudio de encaje conceptual y
-quedan pendientes de activación en SQLite y valoración AHP.
+disponibilidad efectiva y la recepción de los viales de cada solar.
+Los encajes se conservan como evidencia del cribado geométrico.
 
 ### Otros emplazamientos en comprobación
 
@@ -385,10 +403,12 @@ estado inconcluso. El contraste y sus fuentes se registran en
 `infraestructuras-inmuebles.json`, campo `contraste_uso_industrial`, y en la
 tabla de calificación industrial de la memoria.
 
-La elección de parcela sigue abierta. Las
-[cuatro alternativas para los encajes de U-45-COM](#cuatro-alternativas-para-los-encajes-de-u-45-com)
-han superado el cribado geométrico del contorno catastral. Quedan por
-incorporar sus encajes y su admisión conforme a
+La elección de parcela sigue abierta. Los
+[encajes de la primera búsqueda U-45-COM](#encajes-de-la-primera-búsqueda-u-45-com-retirada-del-conjunto-candidato)
+quedan retirados del conjunto candidato tras la auditoría de escala y
+comparabilidad; se buscarán cuatro parcelas nuevas más compactas en parques
+distintos (`50.000–70.000 m²` regulares, hasta `75.000 m²` con merma de forma
+y `S_max/S_min ≤ 1,40–1,50`) antes de continuar con la admisión conforme a
 [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
 El almacén mantiene `candidaturas_activas: []` en `seleccion.json` y
 `finalistas: []` en `preseleccion.json` hasta incorporar esa evidencia.

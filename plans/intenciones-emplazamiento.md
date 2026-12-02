@@ -18,6 +18,33 @@ proyecto de instalaciones de detalle.
 
 ## 1. Búsqueda y cribado de cuatro alternativas nuevas
 
+La nueva búsqueda compara **cuatro fincas nuevas** de cabida bruta semejante en
+parques y municipios distintos (máximo una parcela por parque/municipio), tras
+retirar del conjunto candidato las cuatro parcelas de la primera búsqueda
+(`Tarancón I-12`, `Noblejas I-12-1`, `Noblejas I-14-3` y `Noblejas I-14-1`) y
+descartar `Parc Sagunt II IN-1`. Para cada oferta se contrasta el desembolso
+del suelo que se adquiriría y se desglosa la superficie en cuatro capas
+disjuntas (`S_bruta = S_caja + S_resguardo + S_ampliable contigua + S_exceso`).
+El criterio de superficie se aplica solo al cribado previo y no modifica los 33
+juicios ni las 15 rúbricas AHP:
+
+- **Banda orientativa de cabida bruta:** `50.000 – 70.000 m²` en parcelas
+  regulares (piso funcional `46.652,80 m²` más retranqueos y ampliación
+  contigua moderada de `~30–60 m`), admitiendo hasta `75.000 m²` únicamente si
+  existe merma geométrica acreditada que mantenga la superficie útil contigua
+  dentro de la misma escala, con dispersión del cuarteto `S_max / S_min ≤ 1,40`
+  (límite máximo `1,50`).
+- **Puerta de entrada obligatoria (7 controles):** (1) RC única y GML INSPIRE
+  con cabida contrastada; (2) ancho útil `≥ 195–205 m` y contención verificada
+  de `241,0 × 183,2 m` y `244,0 × 191,2 m` aplicando ya el retranqueo real de
+  la ordenanza; (3) enlace operativo viable del frente Oeste (camiones) y Sur
+  (personal) al vial público real; (4) urbanización consolidada con vial
+  pavimentado existente en Catastro y Google Earth; (5) planeamiento/ordenanza
+  primaria que acredite uso industrial compatible (`A-01`), ocupación,
+  edificabilidad, altura y retranqueos; (6) oferta pública individual vigente
+  (`≥ 2023`, sin IVA ni obra) con `€/m²` y desembolso total; y (7) diversidad
+  territorial con señal documental oficial de redes (`A-03` a `A-05`).
+
 Quiero localizar **cuatro alternativas nuevas** que satisfagan simultáneamente
 los requisitos reales de parcela impuestos por `U-45-COM` en la
 [ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial):
@@ -59,7 +86,7 @@ registral trazable:
   visualmente accesos de vehículos pesados, entorno colindante, rasante y
   posibles afecciones.
 
-Quiero encargar esta exploración visual a **GPT-6.1 Terra** usando el
+Quiero encargar esta exploración visual a **Gemini 4 Hydrogen** usando el
 **navegador integrado** (computer use), y que **deje las consultas abiertas en
 el navegador integrado** para que pueda inspeccionarlas directamente.
 
@@ -114,7 +141,7 @@ Una vez reunidas las cuatro nuevas parcelas con sus evidencias:
   (`scripts/evaluar_comparacion_emplazamientos.py`) y sensibilidad AHP
   (`scripts/calcular_sensibilidad_ahp.py`).
 - Tomar las **decisiones importantes** mediante contraste conjunto entre
-  **Gemini 4 Neon High** y **GPT-6.2 Sol High**:
+  **Gemini 4 Neon High** y **Grok 4.7 xhigh**:
   1. Selección de las cuatro candidaturas tras el cribado inicial y dictamen de
      admisión `A-01` a `A-07` (`cumple`, `inconcluso` o `incumple`).
   2. Auditoría y cierre sólido de las puntuaciones de los quince criterios,
@@ -129,8 +156,8 @@ Una vez reunidas las cuatro nuevas parcelas con sus evidencias:
 | Bloque | Modelo asignado | Medio y alcance |
 | --- | --- | --- |
 | Búsqueda web de criterios y fuentes | **GPT-6 Luna Medium** (`codex / gpt-6-luna`, `reasoningEffort: medium`) | Plugin de Exa (prioridad fuentes España/UE) y trazabilidad de fuentes primarias para las cuatro candidaturas |
-| Parcelas en Sede del Catastro y Google Earth | **GPT-6.1 Terra** (`codex / gpt-6.1-terra`) | Navegador integrado (computer use), dejando abiertas las pestañas consultadas |
-| Decisiones clave, auditoría de notas y elección | **Gemini 4 Neon High** (`antigravity / gemini-4-neon`, `thought_level: high`) y **GPT-6.2 Sol High** (`codex / gpt-6.2-sol`, `reasoningEffort: high`) | Contraste técnico-decisional sobre admisibilidad, cierre de horquillas y elección final |
+| Parcelas en Sede del Catastro y Google Earth | **Gemini 4 Hydrogen** (`antigravity / gemini-4-hydrogen`) | Navegador integrado (computer use), dejando abiertas las pestañas consultadas |
+| Decisiones clave, auditoría de notas y elección | **Gemini 4 Neon High** (`antigravity / gemini-4-neon`, `thought_level: high`) y **Grok 4.7 xhigh** (`grok / grok-4.7`, `reasoningEffort: xhigh`) | Contraste técnico-decisional sobre admisibilidad, cierre de horquillas y elección final |
 
 Antes de adoptar decisiones operativas que alteren rúbricas o exijan buscar
 fuentes adicionales para ratificar un criterio, se consultará al usuario. Al
