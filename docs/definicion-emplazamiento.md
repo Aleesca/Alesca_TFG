@@ -7,9 +7,8 @@ El estado de admisibilidad y de la comparación está en la memoria
 ([balance](../TFG_Memoria/sections/emplazamiento/balance_decision.tex))
 y en
 balance-criterios.json (`data/emplazamiento/resultados/balance-criterios.json`).
-Los encajes conceptuales de candidaturas activas se registran en
-encajes-finalistas.json (`data/emplazamiento/encajes-finalistas.json`),
-actualmente vacío tras retirar las candidaturas previas.
+Los encajes conceptuales de las cuatro alternativas elegidas se cargarán en
+encajes-finalistas.json (`data/emplazamiento/encajes-finalistas.json`).
 Las hipótesis de estudio no son prestaciones verificadas.
 
 ## Alcance
@@ -118,9 +117,8 @@ sensibilidad con expedición continua, la reserva de 1.607 bastidores cubre
 el cierre más la protección prevista. Prepararla requiere
 programar el excedente de producción antes de agosto y vigilar el saldo en
 cada expedición. Con producción y expedición uniformes de 300.000 buenas,
-hasta el 31 de julio hay 144 de 235 días productivos en los calendarios
-de estudio de Teruel y Zaragoza y 145 de 249 días de expedición en el
-calendario hipotético del cliente. El saldo teórico por familia partiendo
+hasta el 31 de julio hay 144 de 235 días productivos en el calendario base de
+estudio y 145 de 249 días de expedición en el calendario hipotético del cliente. El saldo teórico por familia partiendo
 de cero es `300.000 × (144/235 − 145/249) ≈ 9.131` piezas. Faltan
 7.737 piezas para la reserva de cierre, o 10.147 con dos entregas de
 protección, redondeando la necesidad desde el cálculo sin redondeos
@@ -137,47 +135,149 @@ y capacidad residual.
 
 ## Programa y encaje conceptual
 
-El encaje preliminar de dos familias está en
-`data/emplazamiento/envolvente-planta-preliminar.json`. En las candidaturas,
-la ampliación se mide conservando nave, exteriores y recorridos. Se informa
-en proporción a la parcela y a la nave inicial. La incertidumbre de las
-reservas iniciales queda fuera de la superficie de ampliación.
+En las cuatro alternativas vigentes, la ampliación se mide sobre el programa
+interior `U-45-COM` conservando nave, exteriores y recorridos. Se informa en
+proporción a la parcela y a la nave inicial. La incertidumbre de las reservas
+iniciales queda fuera de la superficie de ampliación.
 
 El autor pidió contrastar tráiler convencional, EMS y dúo-tráiler. El
-[diagnóstico preliminar](#accesos-preliminares) recoge los límites del ensayo.
-Para una finca nueva, medir la unión de muelles, circulación, espera,
-aparcamiento y auxiliares, incluidos los usos permitidos en retranqueos.
-Comprueba simultáneamente forma, ocupación, edificabilidad y exteriores
-según la [ficha de parcela](../specs/especificacion-parcela.md).
-Las candidaturas activas se estudian como parcelas individuales. La
+[diagnóstico de accesos](#accesos-preliminares) recoge los límites del ensayo.
+Para cada finca se mide la unión de muelles, circulación, espera, aparcamiento
+y auxiliares, incluidos los usos permitidos en retranqueos, comprobando
+simultáneamente forma, ocupación, edificabilidad y exteriores según la
+[ficha de parcela](../specs/especificacion-parcela.md). La
 [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md) fija la admisión.
 
 ## Preselección y candidaturas conceptuales activas
 
-El registro interno conserva el esquema de análisis y los antecedentes no
-activos. La preselección documental (`data/emplazamiento/preseleccion.json`)
-registra actualmente **`finalistas: []`** (cero candidaturas activas) y
-`data/emplazamiento/seleccion.json` mantiene **`candidaturas_activas: []`** en
-estado `en_revision`, listo para cargar cuatro nuevas parcelas compatibles con
-`U-45` comercial.
+Los registros de SQLite (`data/emplazamiento/preseleccion.json` y
+`data/emplazamiento/seleccion.json`) permanecen en estado `en_revision`
+pendientes de cargar las cuatro alternativas elegidas que se detallan a
+continuación.
 
-Las candidaturas anteriores (`PLATEA LI-1.7` / `ESP-ARA-01` y `PLAZA ALI-30` /
-`ESP-ARA-03`) fueron retiradas del estudio junto con sus datos, geometrías y
-registros exclusivos: tras la compactación comercial `I-45` y `U-45`
-(`data/distribucion-planta/resultados/encaje-comercial.json` y la
-[ficha de requisitos de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)),
-ninguna de las dos admitía el programa exterior completo (dejaban solo
-`1.109–2.926 m²` antes de patios de `32 m`, vial PCI y retranqueos). A Reigosa
-P-08 (`ESP-GAL-03`) ya había sido retirada previamente por decisión autoral para
-priorizar margen de ampliación, sin declarar incompatibilidad.
+### Cuatro alternativas de implantación U-45-COM
 
-La [ficha de parcela](../specs/especificacion-parcela.md#implantación-exterior)
-recoge el cálculo operativo de `U-45`, la capacidad de su banda de aparcamiento
-y la comprobación urbanística que depende de cada finca que se incorpore.
-La evidencia de identificación, oferta y condiciones de las nuevas candidaturas
-se recogerá en `identificacion-inmuebles.json`
+Se mantiene la nave de `193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²`
+construidos con `SUP-08` en tres plantas) y el programa de producción
+`U-45-COM`. Los encajes permiten comparar cuatro emplazamientos en parques y
+municipios distintos. La sección constructiva, el detalle de acometidas y las
+autorizaciones de obra se resolverían en proyecto. La geometría se comprobó
+sobre Catastro.
+
+| Finca | Cabida y precio del suelo | Implantación propuesta | Condición que puede cambiar el encaje |
+| --- | --- | --- | --- |
+| Escúzar, CITAI, SUBS-IT 29 | `51.811 m²` · anuncio `3.367.715 €` · `65,00 €/m²` | Tipo B base. Patio pesado en un extremo y acceso social en el opuesto. La nave conserva `12,14 m` al lindero más cercano. | Confirmar la zona industrial extensiva y la conexión de los dos frentes al viario. [Anuncio](https://www.pisos.com/comprar/terreno-escuzar_centro_urbano-46668181875_996567/) |
+| Tarancón, Senda de los Pastores, I-12 | `79.281 m²` · anuncio `4.520.000 €` · `57,01 €/m²` | Tipo A con sensibilidad. Reservar dos accesos separados sobre la calle París y un itinerario interior protegido al bloque social. | Comprobar la separación efectiva de accesos. Se adopta I-12 contabilizando el desembolso del lote entero. [Parcelario](https://www.invierteencuenca.es/storage/contents/fichas/180.pdf#page=4) · [Anuncio](https://www.loopnet.es/anuncio/tarancon/38349025/) |
+| Badajoz, Plataforma Logística del Suroeste Europeo, L.I.-8 y L.I.-8A | `61.644 m²` · última licitación `4.315.000 €` sin impuestos · `70,00 €/m²` | Variante del Tipo B de `313,0 × 143,2 m`, con `6 m` en la recta norte, `12 m` al sur y los módulos de patio pesado y aparcamiento del Tipo B. | Agrupar las dos fincas, reservar ensanches en los giros y resolver la parada de servicio fuera de la recta. Los dos solares tendrían que volver a estar disponibles juntos. [Concurso de CASA 47](https://www.casa47.es/w/p.i.r.-de-badajoz-badajoz-1) |
+| Albacete, Polígono Industrial Romica, Avda. Finlandia 54–56 (Parcelas 18 y 19) | `53.796 m²` catastrales (`54.000 m²` comercial) · anuncio «a negociar» · referencia de mercado Romica `25,00–71,25 €/m²` (`~43 €/m²` mediana, `~2,31 M€`) | Tipo A base (`241,0 × 183,2 m`), con aparcamiento completo en superficie (`274` plazas) y `0,92 m` de holgura al perímetro. La nave queda a `24,93 m` del lindero más cercano. | Agrupar las dos parcelas contiguas (`221,41 m` de lindero común), ratificar en cédula urbanística la excepción de altura `≥ 12 m` por proceso productivo y el coeficiente exacto de edificabilidad, y cerrar oferta económica en firme. [Anuncio ADEPRO](https://www.adepro.org/venta-y-alquiler-en-romica/parcela-disponible-avenida-a-poligono-romica/) |
+
+El precio unitario usa la superficie completa ofrecida. En Badajoz se trata del
+precio base de un concurso cerrado el 29 de octubre de 2026. En Albacete Romica
+la oferta de las dos parcelas contiguas figura «a negociar», por lo que se
+registra la horquilla trazable de ofertas vigentes en el propio polígono
+(`25,00 €/m²` en parcela de `25.000 m²` hasta `43,04–43,08 €/m²` en solares
+medianos y `71,25 €/m²` en parcela de acceso) hasta disponer de precio cerrado
+de propiedad.
+
+- **Escúzar (CITAI, SUBS-IT 29).** RC `3242103VG3034S0001ZA`, suelo urbano con
+  `51.811 m²` catastrales y `0 m²` construidos, coincidente en cabida y
+  localización con la oferta en avenida Entrecaminos (`3.367.715 €` antes de
+  impuestos, `65,00 €/m²`; el anuncio no publica la RC). Sobre el
+  [GML oficial](../data/emplazamiento/geometria/escuzar-citai-3242103vg3034s.gml)
+  en EPSG:25830, el cribado encuentra encaje bruto Tipo B base y de
+  sensibilidad a `39,1°` desde el Este; en la posición base con centro
+  `(433190,18; 4103921,21) m` quedan `0,08 m` de holgura mínima al lindero y
+  `12,14 m` entre la nave y el lindero (nave desplazada `18,0 m` al oeste
+  local). El artículo O.2.3.1.1 de la innovación n.º 6 del Plan Parcial SUBS-IT
+  fija para la zona industrial extensiva ocupación del `60 %`, edificabilidad
+  de `0,90 m²/m²`, altura reguladora de `14 m` (tres plantas) y retranqueos de
+  `5 m` a linderos públicos y `3 m` al resto, superando el `46,64 %` y
+  `0,4942 m²/m²` requeridos si los `51.811 m²` resultan computables. Quedan por
+  acreditar la calificación pormenorizada en el plano de ordenación, la
+  compatibilidad de actividades/exteriores, las acometidas y el enlace
+  operativo de ambos frentes.
+  [Consulta catastral](https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCListaBienes.aspx?RC1=3242103&RC2=VG3034S) ·
+  [Consulta INSPIRE](https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=GetParcel&refcat=3242103VG3034S&srsname=EPSG:25830) ·
+  [Ordenanza industrial extensiva, BOP de Granada n.º 6, p. 37](https://bop.dipgra.es/export/sites/bop/publica/boletines-anteriores/.galleries/Boletines-Anteriores/20210112-2021006.pdf#page=37).
+- **Tarancón (Senda de los Pastores, I-12).** RC `2748501WK0224N` (c/ París 2),
+  con `79.281 m²` catastrales y publicados y oferta individual de `4.520.000 €`
+  (`57,01 €/m²`). Sobre el
+  [GML oficial](../data/emplazamiento/geometria/tarancon-i12.gml) en
+  EPSG:25830, el rectángulo de sensibilidad Tipo A (`244,0 × 191,2 m`) —y la
+  caja base de `241,0 × 183,2 m`— queda íntegro dentro del contorno con centro
+  `(502565,72; 4425044,79) m`, giro `131,5°` antihorario desde el Este y
+  `5,69 m` de distancia mínima al lindero. La oferta publica ocupación del
+  `60 %`, edificabilidad de `1,3 m²/m²`, `25 m` a cornisa y retranqueo de
+  `5 m`. Las [capturas de Catastro y Google Earth](../data/emplazamiento/capturas/)
+  muestran suelo sin nave frente a c/ París junto a la glorieta con c/ Atenas,
+  y la distribuidora documenta la subestación del polígono. Quedan por
+  contrastar la ordenanza primaria, el régimen ambiental, la separación
+  efectiva de accesos y las acometidas en finca.
+  [Parcelario provincial](https://www.invierteencuenca.es/storage/contents/fichas/180.pdf#page=4) ·
+  [Oferta ref. 14583](https://www.loopnet.es/anuncio/tarancon/38349025/) ·
+  [Subestación Senda de los Pastores](https://www.iberdrolaespana.com/sala-comunicacion/noticias/detalle/190225_np_02_senda_pastores_tarancon).
+- **Badajoz (P.I.R. Plataforma Logística del Suroeste Europeo, L.I.-8 y L.I.-8A).**
+  La unión de los
+  [GML de L.I.-8 (RC `3289701PD7038G`, `28.585 m²`)](../data/emplazamiento/geometria/badajoz-li-8.gml) y
+  [L.I.-8A (RC `3289702PD7038G`, `33.059 m²`)](../data/emplazamiento/geometria/badajoz-li-8a.gml)
+  suma `61.644 m²` (`4.315.000 €` sin impuestos, `70,00 €/m²` en la licitación
+  de CASA 47 cerrada el 29 de octubre de 2026). La anchura mínima entre
+  paralelas de la envolvente convexa conjunta es `144,33 m` y contiene la caja
+  Tipo B adaptada (`313,0 × 143,2 m`) a `124,4°` desde el Este, con centro
+  `(673213,88; 4309043,98) m` en EPSG:25829 y `0,47 m` de holgura al perímetro;
+  la nave queda desplazada `−18 m` en X local y `+3 m` en Y local, con `6,50 m`
+  de holgura mínima a linderos. El uso industrial es predominante, la
+  edificabilidad máxima es `0,90 m²/m²`, el retranqueo ordinario a viario es
+  `5 m` (muelle hacia el vial D a más de `15 m`) y la altura máxima es `15 m` a
+  cumbrera (hasta cinco plantas), con agrupación y uso de retranqueos para
+  maniobra o aparcamiento permitidos con licencia.
+  [Ordenanza del P.I.R., arts. 19, 49, 52 y 67–71](https://doe.juntaex.es/pdfs/doe/2016/2290o/16040210.pdf) ·
+  [Plano parcelario](https://www.casa47.es/documents/36596/1061026/Plano_PIR%2BBadajoz_2026.pdf/4aa65a6e-2118-3857-c3b4-8ac48b33387b) ·
+  [Pliego de CASA 47](https://www.casa47.es/documents/36596/540853/2026%2BPliego%2BPIR%2BBadajoz.pdf/697acea2-1a1f-5b30-0568-5701b03ae1a4#page=2) ·
+  [Precios base](https://www.casa47.es/documents/36596/45079/Precios_PIR%2BBadajoz_2026.pdf/52e67e15-6643-d9e9-5167-d5701a186fb5).
+- **Albacete (Polígono Industrial Romica, Avda. Finlandia 54–56, Parcelas 18 y 19).**
+  La unión de los
+  [GML de Avda. Finlandia 54 (RC `1047107XJ0214N`, `31.668 m²`)](../data/emplazamiento/geometria/albacete-romica-18.gml) y
+  [Avda. Finlandia 56 (RC `1047108XJ0214N`, `22.128 m²`)](../data/emplazamiento/geometria/albacete-romica-19.gml)
+  forma un único polígono contiguo de `53.794,64 m²` (`53.796 m²` catastrales,
+  `221,41 m` de lindero común, ambas fincas sin edificar `sfc = 0`). Contiene
+  la plantilla **Tipo A base (`241,0 × 183,2 m`)** a `98,8°` desde el Este, con
+  centro `(600853,19; 4324836,94) m` en EPSG:25830 y `0,92 m` de holgura al
+  lindero bruto; la nave fija de `193,0 × 125,2 m` cabe dentro de un retranqueo
+  uniforme agravado de `8 m` con `16,93 m` de holgura adicional (`24,93 m` al
+  lindero bruto). El Plan Parcial Romica (mod. 26/02/2015, art. 2.3.2.2) admite
+  el uso industrial en tipos D, E y F (mecanizado y metalurgia compatibles, no
+  afectados por la Mod. n.º 60 del PGOU de diciembre de 2024). La Norma Zonal
+  11 Grado 2.º del
+  [PGOU de Albacete (refundido dic. 2024)](https://gerencia-urbanismo.albacete.es/sites/default/files/repositorio-archivos/refundido_normas_con_modificacion_n60_actualizado_dic-2024_-_sefycu_5269104.pdf)
+  establece `70 %` de ocupación máxima, `1,00 m²/m²` de edificabilidad de
+  referencia, retranqueos de `5 m` a vial y `3 m` a linderos (`8 m` con riesgo
+  de incendio), agrupación permitida con licencia (art. 8.54), uso de
+  retranqueos para aparcamiento y maniobra, hasta `3` plantas de oficinas y
+  altura máxima general de `10,50 m` con excepción expresa por exigencias del
+  proceso productivo (pendiente de ratificar en cédula urbanística municipal
+  junto con la sección de `10,00 m` libres bajo cercha). El polígono cuenta con
+  EUC consolidada, subestación propia (`400/132/20 kV`), red municipal de Aguas
+  de Albacete, saneamiento separativo conectado a la EDAR de Albacete, gas
+  natural y fibra óptica.
+  [Cuadros de normativa de polígonos](https://gerencia-urbanismo.albacete.es/sites/default/files/repositorio-archivos/cuadros_de_normativa_y_comparativas_de_uso_de_los_poligonos_industriales.pdf) ·
+  [EUC Romica](https://eucromica.es/la-euc.html).
+
+La evidencia de identificación, oferta y condiciones de estas cuatro
+candidaturas se cargará en `identificacion-inmuebles.json`
 (`data/emplazamiento/identificacion-inmuebles.json`), exigiendo GML o plano
 oficial acotado.
+
+### Antecedentes retirados del cribado
+
+Las candidaturas anteriores al encaje `U-45-COM` (`PLATEA LI-1.7`, `PLAZA
+ALI-30` y `A Reigosa P-08`) y las pistas descartadas durante la búsqueda
+(`Noblejas I-12-1/I-14-1/I-14-3`, `Monzón de Campos`, `Parque Huelva
+Empresarial 19.1`, `As Somozas`, `Parc Sagunt II TR-3` e `IN-1`, `Tortosa
+parcela 5`, y las ofertas sin perímetro acreditado de `Reus`, `Calasparra`,
+`San Isidro` y `Alcalá de Guadaíra`) quedan retiradas de la documentación
+activa junto con sus geometrías y capturas; su trazabilidad se conserva en el
+historial de Git.
 
 Antes de valorar los quince criterios se desarrollan los encajes conceptuales
 comparables: ocupación y distribución general de funciones, accesos y maniobras
@@ -190,7 +290,7 @@ Los encajes se reproducen desde `encajes-finalistas.json`
 (`data/emplazamiento/encajes-finalistas.json`). El script
 [calcular_encajes_finalistas.py](../scripts/calcular_encajes_finalistas.py)
 genera las figuras y las áreas en
-`data/emplazamiento/resultados/encajes-finalistas.json` cuando existen
+`data/emplazamiento/resultados/encajes-finalistas.json` una vez cargadas las
 finalistas activas. Las áreas de crecimiento no son máximos ni capacidad
 industrial acreditada, ni presuponen compra o agrupación legal.
 
@@ -208,26 +308,23 @@ puedan alterar su aplicación.
 
 El contraste de cada candidatura se registra en
 infraestructuras-inmuebles.json (`data/emplazamiento/infraestructuras-inmuebles.json`),
-campo `lectura_tres_estados`, actualmente sin candidaturas activas cargadas tras
-la retirada de `PLATEA LI-1.7` y `PLAZA ALI-30`. El AHP no compensa las
-condiciones que queden inconclusas.
+campo `lectura_tres_estados`, pendiente de cargar las cuatro alternativas
+elegidas. El AHP no compensa las condiciones que queden inconclusas.
 
 ## Accesos preliminares
 
-Los encajes conceptuales iniciales situaban los muelles en dos frentes del
-almacén y dejaban libre la fachada de producción. La configuración comercial
-de referencia reúne entrada y salida en el frente oeste. El
-resumen de maniobras (`data/emplazamiento/resultados/diagnostico-maniobras-implantaciones-resumen.json`)
-recoge el diagnóstico por candidatura; los barridos detallados se reproducen
-con el [cálculo de maniobras](../scripts/diagnosticar_maniobras_implantaciones.py).
-El retroceso y giro de estudio no quedan contenidos en todos los frentes;
-los conjuntos largos tampoco tienen espacio resuelto. El diagnóstico es
-insuficiente para autorizar la operación o cerrar la elección.
+La configuración comercial de referencia `U-45-COM` reúne recepción y
+expedición en el frente oeste común (`32 m` de playa y `2` plazas de espera de
+`20 × 4 m`). El ensayo cinemático base sobre fachada oeste está en
+[especificacion-parcela.md](../specs/especificacion-parcela.md#operación-y-barrido-del-frente-oeste)
+y el diagnóstico por candidatura se reproducirá con
+[diagnosticar_maniobras_implantaciones.py](../scripts/diagnosticar_maniobras_implantaciones.py)
+una vez cargados los encajes de las cuatro fincas.
 
-No hay posiciones de espera/desenganche, itinerario de emergencia ni modelo
-del acceso público resueltos. Un solape nulo no acredita simultaneidad.
-El encaje debe resolver esos usos y el enlace con la calle; los barridos
-preliminares no son una certificación de acceso.
+Quedan abiertos por candidatura el enlace con el vial público, los giros PCI
+con esperas ocupadas, el itinerario de emergencia y la verificación de
+conjuntos largos (EMS y dúo-tráiler). Un solape nulo no acredita simultaneidad
+y los barridos preliminares no constituyen certificación de acceso.
 
 ## Servicios y redes publicadas
 
@@ -264,12 +361,8 @@ estado inconcluso. El contraste y sus fuentes se registran en
 `infraestructuras-inmuebles.json`, campo `contraste_uso_industrial`, y en la
 tabla de calificación industrial de la memoria.
 
-La elección de parcela sigue abierta y el estudio parte actualmente **sin
-candidaturas activas** (`data/emplazamiento/seleccion.json` con
-`candidaturas_activas: []` y `preseleccion.json` con `finalistas: []`), tras
-retirar `PLATEA LI-1.7` y `PLAZA ALI-30` por falta de cabida para el programa
-exterior completo de `U-45` comercial. Para incorporar las cuatro nuevas
-alternativas, delimitar primero el conjunto candidato con la
-[ficha de parcela de `U-45`](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
-y documentar la admisión y la comparación según
-[SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
+La elección de parcela sigue abierta. Las
+[cuatro alternativas de implantación](#cuatro-alternativas-de-implantación-u-45-com)
+cierran la preselección conceptual en cuatro parques y municipios distintos.
+La evaluación AHP queda pendiente de incorporar la evidencia de cada finca
+conforme a [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
