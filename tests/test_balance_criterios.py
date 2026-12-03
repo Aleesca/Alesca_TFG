@@ -268,6 +268,25 @@ def test_reabrir_decision_retira_la_eleccion_anterior():
         M.incorporar_decision(result, decision, {})
 
 
+def test_ponderacion_directa_exige_resolver_las_notas_antes_de_elegir():
+    criteria = _datos_sqlite.load(ROOT / M.CRITERIA)
+    weights = M.direct_weights(criteria)
+    assert sum(weights.values()) == pytest.approx(1.0)
+    assert weights["Carga impositiva"] == pytest.approx(weights["Demanda local"])
+    assert weights["Carga impositiva"] > 0.09
+
+    resolution = M.score_resolution(
+        [
+            {"espacio_id": "A", "intervalo_balance_0_100": [49, 52]},
+            {"espacio_id": "B", "intervalo_balance_0_100": [49, 53]},
+        ]
+    )
+    assert resolution["candidaturas_pendientes"] == ["B"]
+    result = {"modo": M.ACADEMIC_MODE, "resolucion_de_notas": resolution}
+    with pytest.raises(ValueError, match="amplitud máxima de 3 puntos"):
+        M.incorporar_decision(result, {"espacio_id": "A"}, {})
+
+
 def test_inventario_programa_economia_y_cribado_comparten_candidaturas():
     def read(name):
         """Lee un registro del caso para contrastar sus identidades."""

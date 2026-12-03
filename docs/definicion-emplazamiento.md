@@ -24,16 +24,16 @@ existente. El predimensionado usa rangos e hipótesis comunes; no exige
 completar preformas, CAM ni ciclos detallados. Sirve para comprobar si el
 programa cabe, sin añadir criterios de obra.
 
-Los pesos se obtienen por AHP jerárquico a partir de
-juicios-ahp.json (`data/emplazamiento/juicios-ahp.json`). Sus 33 juicios
-proceden de una propuesta técnica que el autor ratificó junto con las rúbricas.
-La ratificación documenta su conformidad con la propuesta. Sus prioridades
-directas se conservan en [mis_valoraciones.md](../data/emplazamiento/mis_valoraciones.md).
-La demanda local tiene menor prioridad relativa en el AHP que en esa ponderación.
-Las unidades y las rúbricas de 0–100 están en
-criterios-usuario.json (`data/emplazamiento/criterios-usuario.json`):
-son convenciones de cálculo ratificadas, no preferencias adicionales ni
-umbrales de aptitud industrial.
+El emplazamiento se pospuso para definir las operaciones y los procesos de
+fabricación, la colocación de las máquinas y la simulación de Monte Carlo.
+Ese trabajo fija el programa común con el que se comparan las cuatro fincas.
+
+La comparación usa las [prioridades directas del autor](../data/emplazamiento/mis_valoraciones.md)
+normalizadas a suma uno. Cada criterio recibe una nota de 0 a 100 a partir de
+una medida o de un nivel cualitativo con evidencia, según
+`data/emplazamiento/criterios-usuario.json`. El AHP jerárquico se ensayó como
+antecedente. La decisión vigente usa la suma de las notas ponderadas y exige
+una nota global puntual o una horquilla de hasta 3 puntos sobre 100 por finca.
 
 ## Red hipotética
 
@@ -371,30 +371,15 @@ Las cuatro fichas contienen el dictamen A-01 a A-07 en
 inconclusa en las cuatro. El dictamen conserva las condiciones de uso y
 encaje, acometidas, vertidos y residuos, accesos, maniobras y afecciones.
 
-El balance `data/emplazamiento/resultados/balance-criterios.json` aplica los
-quince pesos ratificados y conserva los intervalos de las notas pendientes.
-Las cotas de las cuatro fincas comparten un tramo en los 60 ensayos de pesos
-(±10 % y ±20 %), los 66 cambios de un juicio a su vecino y los seis escenarios
-de logística. La mayor variación de un extremo respecto a la base es de
-2,06 puntos al variar pesos, 2,24 al variar juicios y 3,48 al variar la
-logística. La cobertura de distribuidores y los datos comparables sobre
-personal cualificado están entre las mayores fuentes de incertidumbre.
-Se pueden consultar los ensayos en `data/emplazamiento/resultados/sensibilidad-ahp.json`.
+El balance `data/emplazamiento/resultados/balance-criterios.json` muestra qué
+criterios impiden alcanzar la precisión requerida. Para cada finca, la
+amplitud de la nota global es la suma de las amplitudes de los criterios,
+multiplicadas por sus pesos. Si la puntuación solo está acotada en parte,
+se necesita evidencia adicional para decidir el tramo aplicable de la rúbrica.
+La sensibilidad de los pesos y de la logística se conserva en
+`data/emplazamiento/resultados/sensibilidad-ponderada.json`.
 
-**Tarancón, Senda de los Pastores I-12, queda adoptada para el TFG con
-condiciones.** La finca individual aloja U-45-COM incluso con la plantilla de
-sensibilidad. La lámina conserva una playa de 35 m y una reserva contigua de
-6.562 m², equivalente al 27,16 % de la nave inicial. Tarancón obtiene la mayor
-nota logística BASE, 37,5 puntos, bajo la red hipotética común. Su intervalo
-AHP de 30,43–86,22 puntos se solapa con los de las otras tres fincas. El encaje, la ampliación y la
-logística fundamentan el juicio académico.
-
-El importe publicado de I-12 es de 4.520.000 €, 1.152.285 € por encima de
-Escúzar. Badajoz aporta una reserva de crecimiento mayor, sujeta a agrupar los
-dos lotes del concurso cerrado. Romica parte de un parque consolidado y mayor
-afiliación industrial en su municipio, con agrupación, excepción de altura y
-precio por resolver. Para Tarancón siguen abiertos la ordenanza y el régimen
-ambiental aplicables, las acometidas, los dos vados en calle París, el
-itinerario protegido hasta SUP-08 y la solución para conjuntos largos. El
-registro `data/emplazamiento/seleccion.json` conserva las condiciones y las
-tres valoraciones técnicas que se usaron en la decisión.
+La elección permanece abierta bajo la puntuación directa. Tarancón I-12 fue
+la elección académica con el método anterior y conserva su encaje y su
+reserva contigua de 6.562 m² como evidencia comparable. El registro
+`data/emplazamiento/seleccion.json` enlaza esa revisión anterior.

@@ -32,10 +32,9 @@ Para consultar registros de SQLite sin abrir archivos completos, usa el
   el cierre base, la reapertura y la apertura nominal usando el mismo programa.
   `resultados/cadencia-candidaturas-2025.json` da las cadencias nominales por
   finca y alimenta los contrastes preliminares de producción y almacenamiento.
-- `mis_valoraciones.md` y `entradas-ahp.xlsx`: antecedentes auxiliares de
-  prioridades directas y del modelo previo de diez indicadores, conservados por
-  dependencia de pruebas unitarias; los pesos vigentes se gobiernan desde
-  `juicios-ahp.json` (33 juicios AHP ratificados el 25-10-2026).
+- `mis_valoraciones.md` conserva las prioridades directas del autor. Los pesos
+  normalizados para las rúbricas actuales están en `criterios-usuario.json`.
+  `entradas-ahp.xlsx` y `juicios-ahp.json` conservan antecedentes de ponderación.
 
 ## Reproducción
 
@@ -45,7 +44,6 @@ identificadores lógicos. Desde la raíz, ejecuta los productores necesarios:
 ```bash
 bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encajes_finalistas.py
 bash scripts/uv.sh run --locked --group geometria python scripts/diagnosticar_maniobras_implantaciones.py
-bash scripts/uv.sh run --locked python scripts/calcular_ahp_criterios.py
 bash scripts/uv.sh run --locked python scripts/calcular_indicadores_emplazamiento.py
 bash scripts/uv.sh run --locked python scripts/actualizar_indicadores_reunion.py
 bash scripts/uv.sh run --locked python scripts/actualizar_precios_emplazamiento.py

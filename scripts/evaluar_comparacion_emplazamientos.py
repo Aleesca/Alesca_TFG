@@ -1,4 +1,4 @@
-"""Balance de quince criterios con pesos AHP e incertidumbre conservada."""
+"""Balance de quince criterios de puntuación directa con incertidumbre conservada."""
 
 import hashlib
 import math
@@ -14,6 +14,39 @@ SELECTION = "data/emplazamiento/seleccion.json"
 CONCEPTS = "data/emplazamiento/resultados/encajes-finalistas.json"
 ACADEMIC_MODE = "seleccion_academica_con_condiciones"
 STRICT_MODE = "admisibilidad_previa_estricta"
+DIRECT_METHOD = "ponderacion_directa"
+MAX_WIDTH = 3.0
+
+
+def direct_weights(criteria):
+    """Normaliza las prioridades directas publicadas para las rúbricas vigentes."""
+    priorities = {r["nombre"]: r["prioridad_original"] for r in criteria["criterios"]}
+    if (
+        len(priorities) != 15
+        or len(criteria["criterios"]) != 15
+        or any(
+            isinstance(value, bool) or not math.isfinite(value) or value <= 0
+            for value in priorities.values()
+        )
+    ):
+        raise ValueError("Se requieren quince prioridades directas positivas")
+    total = sum(priorities.values())
+    return {name: value / total for name, value in priorities.items()}
+
+
+def score_resolution(rows):
+    """Comprueba la amplitud de la nota global sobre la escala de 100 puntos."""
+    widths = {}
+    for row in rows:
+        lower, upper = row["intervalo_balance_0_100"]
+        widths[row["espacio_id"]] = upper - lower
+    return {
+        "amplitud_maxima_admitida_puntos": MAX_WIDTH,
+        "amplitud_por_candidatura_puntos": widths,
+        "candidaturas_pendientes": [
+            site for site, width in widths.items() if width > MAX_WIDTH + 1e-9
+        ],
+    }
 
 
 def bounds(value):
@@ -315,6 +348,11 @@ def incorporar_decision(result, decision, concepts):
         return result
     if result.get("modo") != "seleccion_academica_con_condiciones":
         raise ValueError("La decisión del TFG requiere el modo académico explícito")
+    resolution = result.get("resolucion_de_notas")
+    if resolution and resolution["candidaturas_pendientes"]:
+        raise ValueError(
+            "La elección requiere notas globales con amplitud máxima de 3 puntos"
+        )
     chosen = decision["espacio_id"]
     rows = [r for r in result["parcelas"] if r["espacio_id"] == chosen]
     layouts = [r for r in concepts["casos"] if r["espacio_id"] == chosen]
@@ -350,16 +388,14 @@ def incorporar_decision(result, decision, concepts):
 def main():
     """Guarda la comparación con el alcance y modo declarados en la entrada."""
     criteria = _datos_sqlite.load(ROOT / CRITERIA)
-    from calcular_ahp_criterios import SOURCE, ponderar
-
-    priorities = ponderar(_datos_sqlite.load(ROOT / SOURCE))
+    if criteria.get("ponderacion", {}).get("metodo") != DIRECT_METHOD:
+        raise ValueError("El balance vigente requiere ponderación directa")
+    weights = direct_weights(criteria)
     if any(
-        not math.isclose(
-            r["peso"], priorities["pesos"].get(r["nombre"], -1), abs_tol=1e-12
-        )
+        not math.isclose(r["peso"], weights[r["nombre"]], abs_tol=1e-12)
         for r in criteria["criterios"]
     ):
-        raise ValueError("Pesos desfasados respecto de los juicios AHP")
+        raise ValueError("Pesos desfasados respecto de las prioridades directas")
     matrix = _datos_sqlite.load(ROOT / MATRIX)
     result = evaluate(criteria, matrix)
     prices = _datos_sqlite.load(ROOT / PRICES)
@@ -379,7 +415,8 @@ def main():
             raise ValueError(
                 "Nota de suelo desfasada respecto del precio de referencia"
             )
-    result["ponderacion_ahp"] = priorities
+    result["ponderacion"] = {**criteria["ponderacion"], "pesos": weights}
+    result["resolucion_de_notas"] = score_resolution(result["parcelas"])
     result["escenario_produccion"] = matrix["escenario_produccion"]
     result["contraste_adquisicion"] = acquisition_contrast(
         {
@@ -395,17 +432,21 @@ def main():
     concepts = _datos_sqlite.load(ROOT / CONCEPTS)
     decision = _datos_sqlite.load(ROOT / SELECTION)
     incorporar_decision(result, decision, concepts)
+    if result["resolucion_de_notas"]["candidaturas_pendientes"]:
+        result["estado"] = "pendiente_de_resolucion_para_seleccion"
     expansion_by_site = {
-        case["espacio_id"]: case["ampliacion_ilustrada_m2"] for case in concepts["casos"]
+        case["espacio_id"]: case["ampliacion_ilustrada_m2"]
+        for case in concepts["casos"]
     }
     for row in result["contraste_adquisicion"]["parcelas"]:
-        row["ampliacion_conceptual_ilustrada_m2"] = expansion_by_site.get(row["espacio_id"])
+        row["ampliacion_conceptual_ilustrada_m2"] = expansion_by_site.get(
+            row["espacio_id"]
+        )
     result["huellas_sha256"] = {
         path: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
         for path in [
             CRITERIA,
-            SOURCE,
-            "src/ponderacion_ahp.py",
+            criteria["ponderacion"]["entrada"],
             MATRIX,
             PRICES,
             "data/emplazamiento/precios-industriales-muestra-provincial.json",

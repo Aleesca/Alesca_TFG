@@ -108,31 +108,23 @@ cuentan dos veces.
 
 ## Quince criterios y economía
 
-Los quince criterios se ponderan mediante AHP jerárquico: una matriz 3 × 3
-compara continuidad, economía/personas y entorno; tres matrices 5 × 5 comparan
-sus criterios. `juicios-ahp.json` contiene los 33 pares independientes,
-recíprocos y su justificación. El autor ratificó los 33 juicios y las rúbricas
-actuales el 25-10-2026; no se atribuye una elicitación original de pares.
-La escala admite 1 a 9 y sus inversos, con diagonal unidad. Se obtiene el
-autovector principal positivo normalizado y el peso global es el producto de
-prioridad de grupo y prioridad local. Se calcula CI=(lambda_max-n)/(n-1) y
-CR=CI/RI; se adoptan RI3=0,52 y RI5=1,11 de la tabla 5 de Saaty (2008),
-referencia existente `saaty2008measurement`. CR>0,10 rechaza la matriz; no se
-corrigen juicios para favorecer una candidatura. La menor importancia de
-Demanda local se expresa en los pares, sin prefijar su porcentaje.
+Cada candidatura se puntúa de 0 a 100 por criterio mediante una medida o un
+nivel cualitativo acreditado. Las rúbricas son comunes y se fijan con
+independencia de los extremos de las alternativas. Para obtener la nota
+global se suman los productos de cada nota por su peso. Los pesos proceden de
+las prioridades directas y se normalizan una vez a suma uno. La rúbrica actual
+de facilidad gubernamental conserva el peso del factor de apoyo público de
+la matriz original. Los juicios por pares y sus comprobaciones de
+consistencia se conservan en `juicios-ahp.json` como antecedente del AHP.
 
-Las alternativas se valoran mediante rúbricas absolutas comunes de 0–100,
-independientes de sus valores extremos. El AHP se aplica a las preferencias
-entre criterios; no se simulan comparaciones de alternativas dividiendo notas,
-ceros o ausencias, ni se atribuye al autor una elicitación no realizada.
-`calcular_ahp_criterios.py` recalcula y sincroniza pesos; el evaluador vuelve a
-resolver las matrices y rechaza entradas con pesos desfasados. Las prioridades
-directas anteriores son auxiliares y no gobiernan el balance vigente.
-
-Una nota ausente conserva [0,100]; no se imputa cero ni media, ni se
-renormaliza sobre notas conocidas. El evaluador rechaza duplicados, criterios
-ajenos, pesos distintos e intervalos inválidos. La suma ponderada mantiene
-las cotas analíticas, sin atribuirles confianza probabilística.
+En una ficha sin dato suficiente, el intervalo de 0 a 100 es un diagnóstico
+de evidencia pendiente. Las cotas más estrechas se fundamentan en los tramos
+de la rúbrica compatibles con la documentación. La amplitud total en puntos
+es la suma de las amplitudes de cada criterio multiplicadas por su peso. El
+evaluador exige notas puntuales o cotas de amplitud máxima de 3 puntos para
+todas las candidaturas comparadas antes de registrar la elección. Mantiene
+los quince pesos al diagnosticar las lagunas y rechaza pesos desfasados,
+criterios duplicados e intervalos inválidos.
 
 Las rúbricas de `criterios-usuario.json` fueron ratificadas el 25-10-2026:
 
@@ -167,7 +159,7 @@ Las rúbricas de `criterios-usuario.json` fueron ratificadas el 25-10-2026:
   personal disponible son conceptos distintos. Agua atiende a refrigeración y
   lavado: tarifa y servicio publicado no acreditan caudal o calidad A-04.
 
-El indicador Precio Suelo conserva su rúbrica unitaria y recibe el peso AHP. El contraste de
+El indicador Precio Suelo conserva su rúbrica unitaria y su peso directo. El contraste de
 adquisición añade el desembolso de la candidatura completa sobre una base común
 sin IVA, obra ni bonificaciones condicionadas. Para agrupaciones suma ofertas
 y deriva el unitario medio con la cabida comercial. No multiplica medias de
@@ -176,7 +168,7 @@ aparte; no se añade un decimosexto criterio ni se redistribuyen prioridades.
 
 La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024) y Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real; no estima formalización, partición ni acometidas.
 
-Las notas de contexto territorial mantienen sus límites y usan los pesos AHP. Se revisa la atribución de rutas,
+Las notas de contexto territorial mantienen sus límites y usan los pesos directos. Se revisa la atribución de rutas,
 umbrales y parámetros específicos cuando cambie la identidad física del estudio.
 
 Logística mantiene los arcos Ourense, Aretxabaleta y Valladolid, con Steyr como
@@ -199,9 +191,8 @@ la sensibilidad conserva la ausencia de elección o propaga una decisión
 declarada, sin elegir otra por algoritmo.
 `calcular_sensibilidad_ahp.py` utiliza las candidaturas del balance
 bajo su mismo alcance, incluido el modo académico condicionado; modifica un
-peso ±10 % y ±20 % y reescala los restantes. Añade la perturbación de cada juicio AHP al vecino inmediato de la escala,
-recalcula las prioridades y rechaza los casos con CR>0,10. No propone
-una ubicación por mayor cota inferior. Sin dos candidaturas comparables devuelve
+peso ±10 % y ±20 %, reescala los restantes y guarda los ensayos en
+`sensibilidad-ponderada.json`. Sin dos candidaturas comparables devuelve
 `no_calculable`. Los intervalos son posibilidades analíticas, no estadísticos.
 La logística BASE usa su nota de referencia puntual; la sensibilidad al
 destino y al reparto de arcos se calcula aparte. La elección para el TFG se
