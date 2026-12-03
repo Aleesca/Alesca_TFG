@@ -430,21 +430,32 @@ def _construir_geometrias_caso(case, config, plot, envelope):
     return shapes, future, primary, extras, yard
 
 
-def _construir_vehiculos_caso(case, config):
-    """Genera las siluetas rectangulares de vehículos pesados en estudio."""
+def _siluetas_desde_origen(vx, vy, ancho, longitudes, along_y):
+    """Construye las siluetas rectangulares desde el origen y sentido indicados."""
+    if along_y:
+        return [
+            box(vx + index * 5, vy, vx + index * 5 + ancho, vy + length)
+            for index, length in enumerate(longitudes)
+        ]
+    return [
+        box(vx, vy + index * 5, vx + length, vy + index * 5 + ancho)
+        for index, length in enumerate(longitudes)
+    ]
+
+
+def _construir_vehiculos_caso(case, config, mercancias=None):
+    """Genera siluetas de vehículos pesados; gira al eje ortogonal si exceden mercancías."""
     vx, vy = case["vehiculos_origen_m"]
     along_y = case.get("vehiculos_sentido") == "y"
     ancho = config["vehiculos_ancho_m"]
-    vehicles = []
-    for index, length in enumerate(config["vehiculos_longitud_m"]):
-        if along_y:
-            vehicles.append(
-                box(vx + index * 5, vy, vx + index * 5 + ancho, vy + length)
-            )
-        else:
-            vehicles.append(
-                box(vx, vy + index * 5, vx + length, vy + index * 5 + ancho)
-            )
+    longitudes = config["vehiculos_longitud_m"]
+    vehicles = _siluetas_desde_origen(vx, vy, ancho, longitudes, along_y)
+    if mercancias is not None and not all(
+        mercancias.buffer(TOL).covers(vehicle) for vehicle in vehicles
+    ):
+        rotated = _siluetas_desde_origen(vx, vy, ancho, longitudes, not along_y)
+        if all(mercancias.buffer(TOL).covers(vehicle) for vehicle in rotated):
+            return rotated
     return vehicles
 
 
@@ -585,7 +596,7 @@ def _evaluar_caso(case, config, storage_area, programme, is_current, covered):
         for rect in (primary, *extras)
         if (depth := apron_depth(building, rect)[0]) is not None
     ]
-    vehicles = _construir_vehiculos_caso(case, config)
+    vehicles = _construir_vehiculos_caso(case, config, shapes["mercancias"])
     ocupacion = case.get("ocupacion")
     limit = ceiling if ocupacion is None else min(declared * ocupacion, ceiling)
     checks = _evaluar_comprobaciones_caso(
