@@ -179,7 +179,7 @@ sobre Catastro.
 | Finca | Cabida y precio del suelo | Implantación propuesta | Condición que puede cambiar el encaje |
 | --- | --- | --- | --- |
 | Escúzar, CITAI, SUBS-IT 29 | `51.811 m²` · anuncio `3.367.715 €` · `65,00 €/m²` | Tipo B base. Patio pesado en un extremo y acceso social en el opuesto. La nave conserva `12,14 m` al lindero más cercano. | Confirmar la zona industrial extensiva y la conexión de los dos frentes al viario. [Anuncio](https://www.pisos.com/comprar/terreno-escuzar_centro_urbano-46668181875_996567/) |
-| Tarancón, Senda de los Pastores, I-12 | `79.281 m²` · anuncio `4.520.000 €` · `57,01 €/m²` | Tipo A con sensibilidad. Reservar dos accesos separados sobre la calle París y un itinerario interior protegido al bloque social. | Comprobar la separación efectiva de accesos. Se adopta I-12 contabilizando el desembolso del lote entero. [Parcelario](https://www.invierteencuenca.es/storage/contents/fichas/180.pdf#page=4) · [Anuncio](https://www.loopnet.es/anuncio/tarancon/38349025/) |
+| Tarancón, Senda de los Pastores, I-12 | `79.281 m²` · anuncio `4.520.000 €` · `57,01 €/m²` | Tipo A con sensibilidad. Reservar dos accesos separados sobre la calle París y un itinerario interior protegido al bloque social. | Comprobar la separación efectiva de accesos. La comparación contabiliza el desembolso del lote entero. [Parcelario](https://www.invierteencuenca.es/storage/contents/fichas/180.pdf#page=4) · [Anuncio](https://www.loopnet.es/anuncio/tarancon/38349025/) |
 | Badajoz, Plataforma Logística del Suroeste Europeo, L.I.-8 y L.I.-8A | `61.644 m²` · última licitación `4.315.000 €` sin impuestos · `70,00 €/m²` | Variante del Tipo B de `313,0 × 143,2 m`, con `6 m` en la recta norte, `12 m` al sur y los módulos de patio pesado y aparcamiento del Tipo B. | Agrupar las dos fincas, reservar ensanches en los giros y resolver la parada de servicio fuera de la recta. Los dos solares tendrían que volver a estar disponibles juntos. [Concurso de CASA 47](https://www.casa47.es/w/p.i.r.-de-badajoz-badajoz-1) |
 | Albacete, Polígono Industrial Romica, Avda. Finlandia 54–56 (Parcelas 18 y 19) | `53.796 m²` catastrales (`54.000 m²` comerciales) · anuncio «a negociar» | Tipo A base (`241,0 × 183,2 m`), con `274` plazas de estudio en superficie. La nave de la lámina queda a `8,06 m` del lindero más cercano. | Agrupar las dos parcelas (`221,41 m` de lindero común), aclarar la afección de la AB-823, ratificar la excepción de altura y la edificabilidad y cerrar la oferta. [Anuncio ADEPRO](https://www.adepro.org/venta-y-alquiler-en-romica/parcela-disponible-avenida-a-poligono-romica/) |
 
@@ -379,6 +379,25 @@ Las cuatro fichas contienen el dictamen A-01 a A-07 en
 `data/emplazamiento/comparacion-criterios.json`. La admisibilidad queda
 inconclusa en las cuatro. El dictamen conserva las condiciones de uso y
 encaje, acometidas, vertidos y residuos, accesos, maniobras y afecciones.
+
+En Tarancón, el cruce del GML de I-12 con el SIU regional sitúa **78.903,05 m²**
+en el sector industrial urbanizado **SAU I-1**, ordenanza **S1**. Otros
+**378,52 m²** del borde coinciden con la capa de suelo rústico de reserva.
+La nave, la ampliación, las zonas de mercancías y personal y el vial PCI del
+encaje conceptual quedan íntegros dentro del sector industrial cartografiado.
+El vial PCI es el elemento más próximo al suelo rústico, a 2,79 m. Queda por
+cotejar el límite con el plano normativo y comprobar los usos detallados y los
+parámetros de S1 para el proceso y la implantación. La descarga autonómica
+consultada contiene la modificación n.º 26, que se refiere a OR-6.
+[SIU de Castilla-La Mancha](https://geoservicios.castillalamancha.es/arcgis/rest/services/WFS/SIU_WFS/MapServer/0) ·
+[Descarga autonómica del planeamiento](https://ficheroscomunes.castillalamancha.es/planeamiento/CUENCA/16203_TARANCON.zip).
+
+En el cribado del SNCZI, la envolvente de I-12 ampliada 2 km en cada eje no
+devuelve elementos de las capas de inundación fluvial T10, T50, T100 y T500,
+flujo preferente y dominio público hidráulico cartográfico y deslindado. La
+consulta a 50 km sí devuelve elementos de las siete capas. Quedan por
+comprobar el drenaje pluvial local, las rasantes y las servidumbres de redes.
+[Catálogo de capas del MITECO](https://www.miteco.gob.es/es/cartografia-y-sig/ide/directorio_datos_servicios/agua/wms-inspire-agua.html).
 
 En Romica, la autorización AAI-AB-064 de Naturcomval Ambiental (NIMA
 `0200015609`, Hoya Gonzalo) y el Anexo II acreditan las cuatro familias de
