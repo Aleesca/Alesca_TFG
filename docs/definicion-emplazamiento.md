@@ -354,6 +354,43 @@ El contraste por candidatura distingue lo publicado para el parque de lo
 acreditado para cada finca: las redes y capacidades anunciadas a escala de
 polígono no sustituyen la capacidad asignable a la parcela concreta.
 
+En Tarancón, la distribuidora documenta la puesta en servicio en 2019 de la
+subestación del polígono con un transformador de 25 MVA en su primera fase.
+Quedan por acreditar el punto de conexión y la potencia asignable a I-12.
+[Ficha de la distribuidora](https://www.iberdrolaespana.com/sala-comunicacion/noticias/detalle/190225_np_02_senda_pastores_tarancon).
+
+Aqualia identifica la red industrial **SINAC 3004** y su alimentación desde el
+sondeo Rozalén. En la consulta del 3 de diciembre de 2026, SINAC recoge un
+análisis completo del 18 de agosto con resultado de no aptitud para consumo y
+un análisis de control del 6 de octubre con resultado de aptitud. Quedan por
+confirmar la red de I-12, el suministro apto para el personal, la calidad de
+proceso y el caudal y presión de servicio y de PCI. Para la nota económica se
+usa la tarifa industrial de proceso que Aqualia publica para Tarancón
+(0,8009 €/m³). Con la cuota variable y el recargo de contador sin acceso, el
+perfil de referencia alcanzaría 0,9086 €/m³ y seguiría en el tramo de 100/100.
+La aplicación de esas partidas a I-12 queda por comprobar.
+[Ciclo del agua de Aqualia](https://www.aqualia.com/informacion-al-ciudadano/ciclo-integral/tarancon) ·
+[Ficha SINAC 3004](https://sinacv2.sanidad.gob.es/CiudadanoWeb/ciudadano/informacionAbastecimientoActionDetalleRed.do?codMunicipio=16203&idRed=3004) ·
+[Tarifas publicadas por el operador](https://www.aqualia.com/en/web/servicio-municipal-de-agua-tarifas/cuenca).
+
+La ordenanza municipal de vertidos de Tarancón establece permiso, limitaciones
+y control del vertido industrial. Consta una EDARI con un caudal medio de
+diseño publicado de 4.500 m³/día. La ampliación aprobada en el expediente
+AD-CU-25-002 corresponde a la depuradora urbana. Quedan por confirmar el
+colector al que conectaría I-12, el caudal y la composición admisibles del
+efluente y la aceptación y destino de los residuos.
+[Ordenanza municipal](https://nuevaweb.tarancon.es/wp-content/uploads/2021/09/21-ORDENANZA-DE-VERTIDOS-Pleno-141030.pdf) ·
+[Ficha de la EDARI](https://www.fondoseuropeos.hacienda.gob.es/sitios/dgfc/es-ES/ipr/fcp1420/c/ac/aa/Documents/A%c3%91O%202017/E_D_A_R_I_TARANCO_N_Buena%20Pra_ctica-CM.pdf) ·
+[Expediente de la EDAR urbana](https://docm.jccm.es/docm/detalleDocumento.do?idDisposicion=1768209162806910213).
+
+La rehabilitación de la urbanización del parque consta como contrato
+formalizado en enero de 2025. Los dos accesos de I-12 sobre calle París
+siguen siendo trazas conceptuales pendientes de contraste con los vados,
+las rasantes y los barridos desde el vial. El formulario municipal de vado
+pide croquis de localización y memoria justificativa del paso.
+[Expediente municipal de obras 12095/2024](https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=BpV7YifSjIMtm4eBPtV6eQ%3D%3D) ·
+[Solicitud municipal de vado](https://nuevaweb.tarancon.es/wp-content/uploads/2022/01/SolicitudAutorizacionVados.pdf).
+
 ## Precio y utilidad del suelo
 
 La jerarquía para estimar desembolso es oferta individual, media del polígono
