@@ -380,21 +380,27 @@ Las cuatro fichas contienen el dictamen A-01 a A-07 en
 inconclusa en las cuatro. El dictamen conserva las condiciones de uso y
 encaje, acometidas, vertidos y residuos, accesos, maniobras y afecciones.
 
+En Romica, la autorización AAI-AB-064 de Naturcomval Ambiental (NIMA
+`0200015609`, Hoya Gonzalo) y el Anexo II acreditan las cuatro familias de
+residuos mediante R12 y R13, operaciones previas a la valorización. El mayor
+tiempo de ida y vuelta por carretera es de 45,89 minutos sobre un límite de
+90 minutos por sentido. La rúbrica asigna **100/100** de cobertura documental
+preliminar. La clasificación de los residuos reales, su destino final y su
+aceptación por el gestor quedan por determinar.
+[Resolución DOCM y Anexo II](https://docm.jccm.es/docm/verArchivoHtml.do?ruta=2023%2F04%2F27%2Fhtml%2F2023_3689.html&tipo=rutaDocm).
+
 El balance `data/emplazamiento/resultados/balance-criterios.json` aplica los
-quince pesos directos y conserva los intervalos solo en los criterios con
-evidencia aún parcial. Las notas globales resultantes (0–100) son:
-`ESP-CLM-01` (Tarancón I-12) **76,32** (amplitud `0,00`), `ESP-AND-01`
-(Escúzar CITAI) **63,16** (amplitud `0,00`), `ESP-CLM-02` (Albacete Romica
-18-19) **[59,30, 64,15]** (amplitud `4,85`, único criterio abierto: residuos
-en IRENO/DOCM) y `ESP-EXT-01` (Badajoz PLSE LI-8/LI-8a) **[56,86, 58,56]**
-(amplitud `1,70`: 3 pagas extra sin columna en el anexo del convenio del
-metal). Tarancón domina estrictamente a las otras tres candidaturas en la base,
+quince pesos directos. Las notas globales (0–100) son **76,32** para Tarancón
+I-12, **64,15** para Albacete Romica 18-19, **63,16** para Escúzar CITAI y
+**[56,86, 58,56]** para Badajoz PLSE LI-8/LI-8a. La amplitud de Badajoz es de
+1,70 puntos en los escenarios de cálculo del coste de mano de obra, porque
+el anexo del convenio provincial omite el importe de las tres pagas extra.
+Tarancón domina estrictamente a las otras tres candidaturas en la base,
 en los 60 ensayos de pesos (±10 % y ±20 %) y en los 6 escenarios logísticos
 (`data/emplazamiento/resultados/sensibilidad-ponderada.json`).
 
-El registro `data/emplazamiento/seleccion.json` sigue temporalmente en
-revisión (`pendiente_de_resolucion_para_seleccion`) mientras el evaluador exija
-amplitud ≤ 3,0 puntos en las cuatro candidaturas a la vez y `ESP-CLM-02`
-conserve abierto el criterio de residuos (`4,85` puntos). Tarancón I-12
-conserva su encaje, su reserva contigua de 6.562 m² y la referencia a la
-revisión AHP anterior (`1d62c43`).
+Las amplitudes del balance quedan dentro del umbral académico de 3,0 puntos
+con los escenarios salariales indicados. El registro
+`data/emplazamiento/seleccion.json` sigue en revisión hasta adoptar la decisión
+académica de forma expresa. Tarancón I-12 conserva su encaje, su reserva contigua
+de 6.562 m² y la referencia a la revisión AHP anterior (`1d62c43`).
