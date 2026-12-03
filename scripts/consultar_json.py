@@ -398,7 +398,7 @@ class Pilot:
         rule = self.matches(RULES, "criterios", "nombre", criterion)
         identities = self.finalists if identity is None else [identity]
         if any(i not in self.finalists for i in identities):
-            raise ValueError("Identificador fuera de los dos finalistas")
+            raise ValueError("Identificador fuera de las candidaturas activas")
         self.require(MATRIX)
         result = {
             "rubrica": rule,

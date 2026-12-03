@@ -395,12 +395,11 @@ def main():
     concepts = _datos_sqlite.load(ROOT / CONCEPTS)
     decision = _datos_sqlite.load(ROOT / SELECTION)
     incorporar_decision(result, decision, concepts)
+    expansion_by_site = {
+        case["espacio_id"]: case["ampliacion_ilustrada_m2"] for case in concepts["casos"]
+    }
     for row in result["contraste_adquisicion"]["parcelas"]:
-        row["ampliacion_conceptual_ilustrada_m2"] = next(
-            c["ampliacion_ilustrada_m2"]
-            for c in concepts["casos"]
-            if c["espacio_id"] == row["espacio_id"]
-        )
+        row["ampliacion_conceptual_ilustrada_m2"] = expansion_by_site.get(row["espacio_id"])
     result["huellas_sha256"] = {
         path: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
         for path in [

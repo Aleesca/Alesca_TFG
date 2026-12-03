@@ -133,7 +133,7 @@ def main():
     weather = humedades_activas(identities)
     result = {"humedad": [], "seguridad": [], "facilidad_gubernamental": []}
     for site in identities:
-        humidity_path, _metadata, response = weather[site]
+        humidity_path, metadata, response = weather[site]
         point = response["requested_point"]
         average = humedad_media(response)
         h = {
@@ -163,16 +163,31 @@ def main():
         result["seguridad"].append(crime)
         result["facilidad_gubernamental"].append(gov)
         p = next(r for r in matrix["parcelas"] if r["espacio_id"] == site)
-        for name, value, path, measure, limit in (
+        for name, value, path, measure, limit, consulted in (
             (
                 "Meteorología",
                 h["nota"],
                 humidity_path,
                 h,
                 "Media ERA5 de celda; no microclima ni modelo de corrosion o paradas. Menor humedad como preferencia de estudio, sin afirmar un optimo tecnico.",
+                metadata.get("fecha_consulta"),
             ),
-            ("Seguridad", crime["nota"], SECURITY, crime, security["limite"]),
-            (GOV_NAME, gov["nota"], GOVERNMENT, gov, government["limite"]),
+            (
+                "Seguridad",
+                crime["nota"],
+                SECURITY,
+                crime,
+                security["limite"],
+                security["fecha_consulta"],
+            ),
+            (
+                GOV_NAME,
+                gov["nota"],
+                GOVERNMENT,
+                gov,
+                government["limite"],
+                government["fecha_consulta"],
+            ),
         ):
             entry = next(e for e in p["evaluaciones"] if e["criterio"] == name)
             entry.update(
@@ -193,7 +208,7 @@ def main():
                         "archivo": "data/emplazamiento/resultados/indicadores-reunion.json",
                         "selector": f"{category}[espacio_id={site}]",
                         "entrada": path,
-                        "consulta": "2026-10-25",
+                        "consulta": consulted,
                     }
                 ],
                 medida=measure,

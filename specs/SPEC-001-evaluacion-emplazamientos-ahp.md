@@ -4,27 +4,21 @@
 
 El único escenario de demanda activo es `V300000`, con 300.000 piezas
 buenas/año por familia. Cada resultado de producción, almacenamiento y encaje
-identifica su escenario. Los encajes conceptuales conservan el programa base
-de culata y cigüeñal, con auxiliares y almacenamiento íntegramente interior.
-La ampliación por la tapa y los límites del programa están en la
+identifica su escenario. Las cuatro implantaciones conservan la nave U-45-COM,
+con culata, tapa de culata, cigüeñal, auxiliares y almacenamiento interior.
+Los límites del programa están en la
 [definición del emplazamiento](../docs/definicion-emplazamiento.md).
 El proyecto constructivo y los costes y plazos de obra quedan fuera.
 
-La revisión parte actualmente **sin candidaturas conceptuales activas**
-(`seleccion.json` con `candidaturas_activas: []` y `preseleccion.json` con
-`finalistas: []`), tras retirar `PLATEA LI-1.7` (`ESP-ARA-01`) y `PLAZA ALI-30`
-(`ESP-ARA-03`) junto con sus datos y geometrías al comprobar que no admiten el
-programa exterior completo de `U-45` comercial. `A Reigosa P-08` se retiró
-previamente por decisión autoral para priorizar margen de ampliación, sin
-declararla incompatible ni fijar un umbral universal de superficie. No se
-amplía la investigación de agrupaciones sin acreditar continuidad, disponibilidad
-y régimen urbanístico compatible.
+La revisión compara las [cuatro candidaturas activas](../docs/definicion-emplazamiento.md#cuatro-alternativas-de-implantación-u-45-com)
+de `preseleccion.json` y `seleccion.json`. Las dos agrupaciones se estudian
+bajo las condiciones geométricas, comerciales y urbanísticas de la
+[ficha de parcela](especificacion-parcela.md#uso-acceso-y-agrupación).
 Una extensión mayor no es automáticamente ineficiente. Una ampliación necesita
 un contorno y un aprovechamiento preliminar comprobables.
 
-El inventario `data/emplazamiento/identificacion-inmuebles.json` conserva el
-esquema de registro y los antecedentes como análisis interno, listo para cargar
-cuatro nuevas candidaturas compatibles con `U-45` comercial. `preseleccion.json`
+El inventario `data/emplazamiento/identificacion-inmuebles.json` conserva las
+cuatro candidaturas y los antecedentes del análisis interno. `preseleccion.json`
 recoge la regla documental y delimita las candidaturas activas de la memoria y
 de `comparacion-criterios.json`. La preselección prioriza parcelas individuales
 y contornos definidos mediante GML o plano oficial acotado. No clasifica
@@ -44,19 +38,10 @@ límite y condiciones pendientes. No son una distribución definitiva ni un
 proyecto constructivo. El encaje aporta evidencia para la admisibilidad, sin
 añadir un criterio ni alterar los quince pesos.
 
-La implantación preliminar comparada parte de reservas cubiertas de 7.451,06–9.679,12 m².
-Los 2.228,06 m² de diferencia son incertidumbre del programa inicial, no
-ampliación futura. La plantilla rectangular común de 110,3 × 98,2 m
-(10.831,46 m²) acomoda ocho reservas con pasillos; no fija capacidad
-industrial ni distribución definitiva. El almacén de referencia de 4.811,06 m²
-permanece condicionado por las hipótesis de bastidores, niveles y operación.
-Se autorizó estudiar una alternativa de dos niveles de 125,7 × 110,4 m
-(13.877,28 m²) y un almacén de 7.039,50 m², además de stocks de 1–2 jornadas;
-esas dimensiones no permiten inferir capacidad real. El autor acepta el
-25-10-2026 la hipótesis geométrica de tres niveles, pasillo de 4,2 m y
-1–2 jornadas de preformas y retornables. Que el stock de ciclo, el material
-en curso, la cuarentena y la recepción sigan sin cifra es propio de esta fase
-y no impide cerrar el emplazamiento.
+La nave de referencia es de 193,0 × 125,2 m, con 24.163,60 m² en planta baja
+y 25.603,60 m² construidos al contabilizar `SUP-08` en tres plantas. Se
+conservan las mismas reservas interiores y los módulos exteriores definidos
+en la ficha de parcela para cada tipo de implantación.
 
 El crecimiento se comprueba por separado, manteniendo nave inicial, exteriores
 y recorridos. Se registran contornos, conexión a nave y límites urbanísticos
@@ -205,9 +190,8 @@ Las definiciones completas están en los criterios de la memoria.
 ## Resultados y comprobación
 
 `evaluar_comparacion_emplazamientos.py` genera `balance-criterios.json`.
-`seleccion.json` registra el estado `en_revision`, sin identidad elegida.
-La elección definitiva se ha retirado. Ante una futura decisión explícita,
-el evaluador exige que la identidad elegida
+`seleccion.json` registra el estado de la decisión y la justificación cuando
+se adopta una candidatura. El evaluador exige que la identidad elegida
 tenga notas y encaje comparados, comprobaciones geométricas satisfactorias
 y, cuando la decisión lo requiere, una ampliación identificada. No exige ni
 fabrica dominancia matemática. El resultado conserva la aptitud inconclusa;
@@ -249,9 +233,9 @@ admisibilidad integral acreditados. Los retranqueos y contornos se aplican
 según el planeamiento y la ficha o GML de cada nueva candidatura.
 
 Los dibujos se publican en hojas independientes A4 apaisadas, sin ejes ni
-cuadrícula, a escala común 1:1500 en el PDF original al 100 % y con barra métrica
+cuadrícula, a escala común 1:2000 en el PDF original al 100 % y con barra métrica
 para su reproducción en la memoria. Cada alternativa ocupa una página también
-en las colecciones PDF. La memoria conserva una figura por hoja.
+en las colecciones PDF.
 Los rótulos usan tipografía romana y nombran directamente cada zona, sin
 leyenda. Se emplean «Reserva para producción y servicios de planta», «Reserva
 para ampliación», «Patio de maniobras», «Aparcamiento de personal», «Acceso de
@@ -259,23 +243,20 @@ vehículos pesados» y «Acceso de personal». El interior separa las ocho
 reservas funcionales y los corredores acotados, sin equipararlos a dotaciones
 de máquinas ni superficies definitivas; el acceso de personal
 no se equipara a un itinerario exclusivamente peatonal. Las bases bibliográficas
-de la nomenclatura se citan en la memoria. Las exportaciones `*-memoria.pdf` aprovechan el espacio de
-la página con un campo ajustado a cada parcela y rótulos mayores; su escala
-se lee en la barra métrica, sin atribuirles la escala física de los originales.
+de la nomenclatura se citan en la memoria. La colección `encajes-finalistas-ajustado.pdf`
+aprovecha la página con un campo adaptado a cada parcela y rótulos mayores.
+En esa colección la escala se lee en la barra métrica.
 
 El patio se reserva como rectángulo completo junto a la nave: no se recorta
 contra la punta triangular para aparentar cabida. Se comprueba su contención,
 su contacto con la fachada y su fondo perpendicular libre, que se acota.
 La referencia de 32 m delante del muelle procede de la NTP 1076 del INSHT
 (2016), para semirremolques; es buena práctica de estudio, sin validar conjuntos
-de 25,25 o 32 m. Los muelles de estudio quedan en dos frentes del bloque
-de almacén, entrada y salida. La fachada de producción no tiene muelles. El
-diagnóstico de retroceso a esos frentes mide la maniobra como insuficiente.
-El conjunto de 16,49 m llega en retroceso recto donde el fondo alcanza. El
-giro de estudio de 15 m no cabe en ninguna de las playas evaluadas. Siguen abiertos la espera, el desacople, la emergencia y el enlace con la
-calle. El solape de 0 m² no valida la simultaneidad. Reproducir el cálculo no
-autoriza la operación ni certifica el barrido. La superficie de recepción
-permanece null.
+de 25,25 o 32 m. Los muelles de recepción y expedición comparten el frente
+oeste del programa U-45-COM. El diagnóstico distingue el retroceso desde una
+pose prealineada, el giro local de salida de radio 15 m y la continuidad del
+recorrido desde la calle. Los resultados y pendientes están en la
+[definición del emplazamiento](../docs/definicion-emplazamiento.md#accesos-preliminares).
 
 Los exteriores y las piezas de crecimiento se contrastan con cada nueva
 configuración, sin trasladar las superficies del esquema auxiliar de tres
