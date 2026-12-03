@@ -217,13 +217,16 @@ referencia media trazable que cumpla la rúbrica.
   EPSG:25830, el rectángulo de sensibilidad Tipo A (`244,0 × 191,2 m`) —y la
   caja base de `241,0 × 183,2 m`— queda íntegro dentro del contorno con centro
   `(502565,72; 4425044,79) m`, giro `131,5°` antihorario desde el Este y
-  `5,69 m` de distancia mínima al lindero. La oferta publica ocupación del
-  `60 %`, edificabilidad de `1,3 m²/m²`, `25 m` a cornisa y retranqueo de
-  `5 m`. Las [capturas de Catastro y Google Earth](../data/emplazamiento/capturas/)
+  `5,69 m` de distancia mínima al lindero. El acuerdo de aprobación de la
+  modificación n.º 4 confirma para OR-S1 una ocupación del `60 %` y una
+  edificabilidad de `1,30 m²/m²` de parcela neta. Los `25 m` de cornisa y los
+  `5 m` de retranqueo proceden de la oferta. Las
+  [capturas de Catastro y Google Earth](../data/emplazamiento/capturas/)
   muestran suelo sin nave frente a c/ París junto a la glorieta con c/ Atenas,
   y la distribuidora documenta la subestación del polígono. Quedan por
-  contrastar la ordenanza primaria, el régimen ambiental, la separación
+  comprobar la altura, los retranqueos, los usos pormenorizados, la separación
   efectiva de accesos y las acometidas en finca.
+  [Acuerdo de la Comisión Provincial de Urbanismo, 31/07/2002, punto 2](https://urbanismo.castillalamancha.es/sites/default/files/expedientes/CPUCU2002_07_31.pdf) ·
   [Parcelario provincial](https://www.invierteencuenca.es/storage/contents/fichas/180.pdf#page=4) ·
   [Oferta ref. 14583](https://www.loopnet.es/anuncio/tarancon/38349025/) ·
   [Subestación Senda de los Pastores](https://www.iberdrolaespana.com/sala-comunicacion/noticias/detalle/190225_np_02_senda_pastores_tarancon).
@@ -422,10 +425,20 @@ en el sector industrial urbanizado **SAU I-1**, ordenanza **S1**. Otros
 **378,52 m²** del borde coinciden con la capa de suelo rústico de reserva.
 La nave, la ampliación, las zonas de mercancías y personal y el vial PCI del
 encaje conceptual quedan íntegros dentro del sector industrial cartografiado.
-El vial PCI es el elemento más próximo al suelo rústico, a 2,79 m. Queda por
-cotejar el límite con el plano normativo y comprobar los usos detallados y los
-parámetros de S1 para el proceso y la implantación. La descarga autonómica
+El vial PCI es el elemento más próximo al suelo rústico, a 2,79 m. La CPU de
+Cuenca aprobó definitivamente la modificación puntual n.º 4 el 31 de julio
+de 2002. Su acta identifica el SAU I-1 como Expansión Industrial Sócrates 1
+y recoge los límites de la ordenanza OR-S1 sobre parcela neta.
+
+Sobre los **78.903,05 m²** de suelo industrial cartografiado, el encaje con
+ampliación ocupa **30.725,60 m² (38,94 %)** y suma **32.165,60 m² de techo
+(0,4077 m²/m²)**. Ambos valores quedan dentro del **60 %** y **1,30 m²/m²**
+del acuerdo. La nave ampliada queda a **8,99 m** del borde más próximo de
+la superficie industrial utilizada en el cálculo. La comprobación de altura,
+retranqueos y admisión pormenorizada del proceso exige el articulado del plan
+y el cotejo del lindero con su plano normativo. La descarga autonómica
 consultada contiene la modificación n.º 26, que se refiere a OR-6.
+[Acta de aprobación de la modificación n.º 4, punto 2](https://urbanismo.castillalamancha.es/sites/default/files/expedientes/CPUCU2002_07_31.pdf) ·
 [SIU de Castilla-La Mancha](https://geoservicios.castillalamancha.es/arcgis/rest/services/WFS/SIU_WFS/MapServer/0) ·
 [Descarga autonómica del planeamiento](https://ficheroscomunes.castillalamancha.es/planeamiento/CUENCA/16203_TARANCON.zip).
 
