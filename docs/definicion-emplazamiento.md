@@ -389,18 +389,44 @@ preliminar. La clasificación de los residuos reales, su destino final y su
 aceptación por el gestor quedan por determinar.
 [Resolución DOCM y Anexo II](https://docm.jccm.es/docm/verArchivoHtml.do?ruta=2023%2F04%2F27%2Fhtml%2F2023_3689.html&tipo=rutaDocm).
 
-El balance `data/emplazamiento/resultados/balance-criterios.json` aplica los
-quince pesos directos. Las notas globales (0–100) son **76,32** para Tarancón
-I-12, **64,15** para Albacete Romica 18-19, **63,16** para Escúzar CITAI y
-**[56,86, 58,56]** para Badajoz PLSE LI-8/LI-8a. La amplitud de Badajoz es de
-1,70 puntos en los escenarios de cálculo del coste de mano de obra, porque
-el anexo del convenio provincial omite el importe de las tres pagas extra.
-Tarancón domina estrictamente a las otras tres candidaturas en la base,
-en los 60 ensayos de pesos (±10 % y ±20 %) y en los 6 escenarios logísticos
-(`data/emplazamiento/resultados/sensibilidad-ponderada.json`).
+El coste de mano de obra de Badajoz recibe una nota estimada de **75/100**. El
+cálculo usa los importes de 2026 del convenio provincial para Oficial de 1.ª,
+con 365 días de salario base y tres pagas extraordinarias. El anexo omite
+la cuantía de las extras. Por indicación del autor se estiman
+30 días de salario base por paga a partir de las pagas de verano y Navidad
+de los convenios del metal de Sevilla y Córdoba. El cálculo aplica también
+ese multiplicador a la paga de beneficios de Badajoz. El plus de asistencia
+se computa íntegro en los 12 meses ordinarios y se excluye de las extras
+conforme al artículo 38. El cálculo `365 × 36,66 + 12 × 287,60 + 3 × 30 × 36,66`
+da **20.131,50 €/año**. La nota baja de 100 a 75 en cuanto las extras superan
+3.167,90 €/año con ese subtotal ordinario. La cuantía provincial de las extras
+y el alcance de la retribución de vacaciones siguen pendientes de aclaración.
+Una tabla de 2026 que detalle las tres pagas de Oficial de 1.ª o un acta de la
+comisión paritaria permitiría sustituir la estimación en el mismo cálculo.
+[DOE 122, arts. 32–39 y anexo de 2026](https://doe.juntaex.es/otrosFormatos/html.php?anio=2025&doe=1220o&xml=2025062518) ·
+[Tabla de 2026 difundida por UGT](https://www.ugtextremadura.org/sites/www.ugtextremadura.org/files/Tabla_Metal_Badajoz_2026.pdf) ·
+[Convenio de Sevilla, art. 14.4](https://bopsevilla.dipusevilla.es/export/sites/bop/.galleries/Documentos-Anuncios-en-PDF/firmado-1730851327255-final-6634d5de-1.pdf) ·
+[Convenio de Córdoba, arts. 15 y 17](https://bop.dipucordoba.es/visor-pdf/02-11-2023/BOP-A-2023-4554.pdf) ·
+[REGCON, convenio de Badajoz](https://expinterweb.mites.gob.es/regcon/pub/consultaCodigoMapas?convenioMapa=06000505011981).
 
-Las amplitudes del balance quedan dentro del umbral académico de 3,0 puntos
-con los escenarios salariales indicados. El registro
-`data/emplazamiento/seleccion.json` sigue en revisión hasta adoptar la decisión
-académica de forma expresa. Tarancón I-12 conserva su encaje, su reserva contigua
-de 6.562 m² y la referencia a la revisión AHP anterior (`1d62c43`).
+El balance `data/emplazamiento/resultados/balance-criterios.json` aplica los
+quince pesos directos. Con los valores de referencia, las notas globales
+(0–100) son **76,32** para Tarancón I-12, **64,15** para Albacete Romica 18-19,
+**63,16** para Escúzar CITAI y **56,86** para Badajoz PLSE LI-8/LI-8a. Granada
+conserva la tabla de 2025 como referencia salarial. El balance nominal satisface
+el umbral académico de amplitud de 3,0 puntos.
+
+Al sustituir las notas salariales de Badajoz y Granada por el intervalo
+completo [0, 100], sus notas globales de base quedan en [51,76–58,56] y
+[58,06–64,86], respectivamente, con una amplitud de 6,80 puntos en cada caso.
+En ese contraste Tarancón conserva una
+ventaja de 11,46 puntos en la base, con una ventaja mínima de 9,56 en los 60
+ensayos de pesos (±10 % y ±20 %) y de 8,73 en los seis escenarios logísticos.
+La ventaja mínima es de 6,77 puntos al aplicar los seis escenarios logísticos
+a cada uno de los 60 juegos de pesos. El cálculo usa los mismos pesos y
+escenarios que `data/emplazamiento/resultados/sensibilidad-ponderada.json`.
+
+El registro `data/emplazamiento/seleccion.json` sigue en revisión hasta adoptar
+la decisión académica de forma expresa. Tarancón I-12 conserva su encaje, su
+reserva contigua de 6.562 m² y la referencia a la revisión AHP anterior
+(`1d62c43`).
