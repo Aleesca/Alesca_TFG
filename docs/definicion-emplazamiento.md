@@ -63,6 +63,12 @@ remite a los boletines aplicados.
   limita a las preformas ni vuelve a sumar los tiempos de la integración
   logística.
 - **Competencia:** ecosistema de empresas afines con capacidad de cooperación.
+- **Restricciones medioambientales:** evaluación simplificada que atiende
+  exclusivamente a la calificación del suelo para uso industrial (penalizando
+  al mínimo o descartando cualquier alternativa que exija recalificación por
+  sobrecoste de adaptación) y a la disponibilidad de saneamiento en cada
+  parcela o parque, sin análisis exhaustivo de legislación medioambiental
+  específica; condiciones equivalentes reciben la misma valoración.
   Más competidores no implican por sí solos una nota mejor. Personal, ayudas
   y suministros siguen en sus propios criterios.
 
@@ -371,15 +377,21 @@ Las cuatro fichas contienen el dictamen A-01 a A-07 en
 inconclusa en las cuatro. El dictamen conserva las condiciones de uso y
 encaje, acometidas, vertidos y residuos, accesos, maniobras y afecciones.
 
-El balance `data/emplazamiento/resultados/balance-criterios.json` muestra qué
-criterios impiden alcanzar la precisión requerida. Para cada finca, la
-amplitud de la nota global es la suma de las amplitudes de los criterios,
-multiplicadas por sus pesos. Si la puntuación solo está acotada en parte,
-se necesita evidencia adicional para decidir el tramo aplicable de la rúbrica.
-La sensibilidad de los pesos y de la logística se conserva en
-`data/emplazamiento/resultados/sensibilidad-ponderada.json`.
+El balance `data/emplazamiento/resultados/balance-criterios.json` aplica los
+quince pesos directos y conserva los intervalos solo en los criterios con
+evidencia aún parcial. Las notas globales resultantes (0–100) son:
+`ESP-CLM-01` (Tarancón I-12) **71,08** (amplitud `0,00`), `ESP-AND-01`
+(Escúzar CITAI) **[60,34, 62,28]** (amplitud `1,94`), `ESP-CLM-02` (Albacete
+Romica 18-19) **[54,50, 59,35]** (amplitud `4,85`, único criterio abierto:
+residuos en IRENO) y `ESP-EXT-01` (Badajoz PLSE LI-8/LI-8a) **[49,82, 58,80]**
+(amplitud `8,98`: residuos en Extremambiente, IBI industrial diferenciado y
+pagas extra no cuantificadas en tabla). Tarancón domina estrictamente a las
+otras tres candidaturas en la base, en los 60 ensayos de pesos (±10 % y ±20 %)
+y en los 6 escenarios logísticos (`data/emplazamiento/resultados/sensibilidad-ponderada.json`).
 
-La elección permanece abierta bajo la puntuación directa. Tarancón I-12 fue
-la elección académica con el método anterior y conserva su encaje y su
-reserva contigua de 6.562 m² como evidencia comparable. El registro
-`data/emplazamiento/seleccion.json` enlaza esa revisión anterior.
+El registro `data/emplazamiento/seleccion.json` sigue temporalmente en
+revisión (`pendiente_de_resolucion_para_seleccion`) mientras el evaluador exija
+amplitud ≤ 3,0 puntos en las cuatro candidaturas a la vez, incluidas las
+dominadas (`ESP-CLM-02` y `ESP-EXT-01`). Tarancón I-12 conserva su encaje, su
+reserva contigua de 6.562 m² y la referencia a la revisión AHP anterior
+(`1d62c43`).

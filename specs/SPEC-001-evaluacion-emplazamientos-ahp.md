@@ -154,6 +154,14 @@ Las rúbricas de `criterios-usuario.json` fueron ratificadas el 25-10-2026:
   explícito, instalación, LER y operación pertinentes dentro de 90 minutos por
   carretera en ambos sentidos, usando max(ida,vuelta). R4 y R13 se distinguen;
   almacenamiento previo no se presenta como reciclaje final ni como contrato.
+- **Restricciones medioambientales (regla simplificada, 03-12-2026):** atiende
+  exclusivamente a la calificación del suelo para uso industrial (penalizando
+  al mínimo o descartando alternativas que requieran recalificación por
+  sobrecoste de adaptación) y a la disponibilidad de saneamiento en cada
+  parcela o parque, sin análisis exhaustivo de legislación medioambiental
+  específica; condiciones equivalentes reciben la misma puntuación (`100` si
+  ambas constan, `50` si falta acreditar saneamiento, `0` si exige
+  recalificación).
 - Salario de Oficial de Primera del metal y empleo manufacturero/FP pertinente
   conservan sus bases comparables. Salario convencional, coste empresarial y
   personal disponible son conceptos distintos. Agua atiende a refrigeración y
@@ -166,7 +174,7 @@ y deriva el unitario medio con la cabida comercial. No multiplica medias de
 polígono para inventar ofertas individuales. La utilidad de reservas se expone
 aparte; no se añade un decimosexto criterio ni se redistribuyen prioridades.
 
-La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024) y Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real; no estima formalización, partición ni acometidas.
+La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024), Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025) y Albacete 38,18 EUR/m² (dos operaciones en Caudete y Almansa, pliegos PCSP 2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real; no estima formalización, partición ni acometidas.
 
 Las notas de contexto territorial mantienen sus límites y usan los pesos directos. Se revisa la atribución de rutas,
 umbrales y parámetros específicos cuando cambie la identidad física del estudio.
