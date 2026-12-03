@@ -57,11 +57,14 @@ remite a los boletines aplicados.
 ## Criterios con interpretación confirmada
 
 - **Demanda local:** posibles compradores cercanos, sin suponer compras ni
-  contratos. El destino de la red no acredita por sí solo un comprador.
-- **Acceso a distribuidores:** materias primas, repuestos, herramientas y
-  otros materiales esenciales, con continuidad y respuesta urgente. No se
-  limita a las preformas ni vuelve a sumar los tiempos de la integración
-  logística.
+  contratos. El destino de la red no acredita por sí solo un comprador. El
+  autor señala que es un criterio de escasa relevancia para este tipo de
+  fábrica, sin eliminarlo del modelo.
+- **Acceso a distribuidores:** presencia y proximidad de industrias auxiliares
+  de automoción en la provincia propia y en provincias limítrofes (locales de
+  la división CNAE 29 del DIRCE 2025, plantas de componentes verificadas,
+  clústeres formales y tiempos OSRM por carretera), otorgando mayor puntuación
+  a las alternativas más próximas al tejido industrial del sector.
 - **Competencia:** ecosistema de empresas afines con capacidad de cooperación.
 - **Restricciones medioambientales:** evaluación simplificada que atiende
   exclusivamente a la calificación del suelo para uso industrial (penalizando
@@ -380,18 +383,18 @@ encaje, acometidas, vertidos y residuos, accesos, maniobras y afecciones.
 El balance `data/emplazamiento/resultados/balance-criterios.json` aplica los
 quince pesos directos y conserva los intervalos solo en los criterios con
 evidencia aún parcial. Las notas globales resultantes (0–100) son:
-`ESP-CLM-01` (Tarancón I-12) **71,08** (amplitud `0,00`), `ESP-AND-01`
-(Escúzar CITAI) **[60,34, 62,28]** (amplitud `1,94`), `ESP-CLM-02` (Albacete
-Romica 18-19) **[54,50, 59,35]** (amplitud `4,85`, único criterio abierto:
-residuos en IRENO) y `ESP-EXT-01` (Badajoz PLSE LI-8/LI-8a) **[49,82, 58,80]**
-(amplitud `8,98`: residuos en Extremambiente, IBI industrial diferenciado y
-pagas extra no cuantificadas en tabla). Tarancón domina estrictamente a las
-otras tres candidaturas en la base, en los 60 ensayos de pesos (±10 % y ±20 %)
-y en los 6 escenarios logísticos (`data/emplazamiento/resultados/sensibilidad-ponderada.json`).
+`ESP-CLM-01` (Tarancón I-12) **76,32** (amplitud `0,00`), `ESP-AND-01`
+(Escúzar CITAI) **63,16** (amplitud `0,00`), `ESP-CLM-02` (Albacete Romica
+18-19) **[59,30, 64,15]** (amplitud `4,85`, único criterio abierto: residuos
+en IRENO/DOCM) y `ESP-EXT-01` (Badajoz PLSE LI-8/LI-8a) **[56,86, 58,56]**
+(amplitud `1,70`: 3 pagas extra sin columna en el anexo del convenio del
+metal). Tarancón domina estrictamente a las otras tres candidaturas en la base,
+en los 60 ensayos de pesos (±10 % y ±20 %) y en los 6 escenarios logísticos
+(`data/emplazamiento/resultados/sensibilidad-ponderada.json`).
 
 El registro `data/emplazamiento/seleccion.json` sigue temporalmente en
 revisión (`pendiente_de_resolucion_para_seleccion`) mientras el evaluador exija
-amplitud ≤ 3,0 puntos en las cuatro candidaturas a la vez, incluidas las
-dominadas (`ESP-CLM-02` y `ESP-EXT-01`). Tarancón I-12 conserva su encaje, su
-reserva contigua de 6.562 m² y la referencia a la revisión AHP anterior
-(`1d62c43`).
+amplitud ≤ 3,0 puntos en las cuatro candidaturas a la vez y `ESP-CLM-02`
+conserve abierto el criterio de residuos (`4,85` puntos). Tarancón I-12
+conserva su encaje, su reserva contigua de 6.562 m² y la referencia a la
+revisión AHP anterior (`1d62c43`).
