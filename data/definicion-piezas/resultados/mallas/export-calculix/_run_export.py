@@ -8,11 +8,13 @@ import socket
 import sys
 import time
 import traceback
+from pathlib import Path
 
-STEP_PATH = r"G:\Mi unidad\00_Mecanica\00_TFG\Data\cad\entrega\culata-entrega.step"
+SCRIPT_PATH = Path(__file__).resolve()
+STEP_PATH = str(SCRIPT_PATH.parents[5] / "data/cad/entrega/culata-entrega.step")
 EXPECTED_SHA256 = "cd6e6f248249a9cfacb9287cdf86386c09533cfbaabe9b075b5a4d1eb9356aa4"
 EXEC_FILE = r"C:\Program Files\ANSYS Inc\ANSYS Student\v261\aisol\bin\winx64\AnsysWBU.exe"
-OUT_DIR = r"G:\Mi unidad\00_Mecanica\00_TFG\Data\definicion-piezas\resultados\mallas\export-calculix"
+OUT_DIR = str(SCRIPT_PATH.parent)
 
 os.makedirs(OUT_DIR, exist_ok=True)
 log_path = os.path.join(OUT_DIR, "_run_export.log")
@@ -104,7 +106,7 @@ except BaseException as launch_exc:
     })
     sys.exit(1)
 
-ironpython_script = r"""
+ironpython_script = f"out_dir = u{ascii(OUT_DIR)}\nstep_path = u{ascii(STEP_PATH)}\n" + r"""
 import clr
 clr.AddReference("System")
 from System.IO import FileStream, FileMode, FileAccess, FileShare, StreamWriter
@@ -117,9 +119,7 @@ import os
 import time
 import traceback
 
-out_dir = r"G:\Mi unidad\00_Mecanica\00_TFG\Data\definicion-piezas\resultados\mallas\export-calculix"
 raw_report_path = os.path.join(out_dir, "_raw_ironpython_report.json")
-step_path = r"G:\Mi unidad\00_Mecanica\00_TFG\Data\cad\entrega\culata-entrega.step"
 
 def save_progress(data):
     with open(raw_report_path, "wb") as f:
