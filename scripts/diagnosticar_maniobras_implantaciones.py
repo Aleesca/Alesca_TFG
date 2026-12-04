@@ -793,7 +793,7 @@ def main():
         ax_extra.set_visible(False)
     if reports:
         figure.suptitle(
-            "Ensayos de retroceso en los dos muelles · enlace con la calle pendiente\n"
+            "Ensayos de retroceso interior en los dos muelles\n"
             "Azul convencional · naranja B-double · verde dúo; X = cola en pose final"
         )
         FIGURE_PNG.parent.mkdir(parents=True, exist_ok=True)
@@ -803,7 +803,7 @@ def main():
     plt.close(figure)
     result = {
         "titulo": "Diagnóstico preliminar de maniobras en implantaciones finalistas",
-        "estado": "Comparación de retrocesos interiores a muelle. Enlace con la calle y autorización de operación pendientes.",
+        "estado": "Comparación de retrocesos interiores a muelle. El enlace con la calle y la autorización de operación quedan fuera del ensayo.",
         "resolucion_m": 0.1,
         "tolerancia_posicional_m": POSITION_TOL,
         "fuentes_geometricas": [

@@ -1,4 +1,4 @@
-"""Protect the current municipality-to-site calendar attribution."""
+"""Check municipality-to-site calendar attribution for the 2025 case."""
 
 import importlib.util
 from pathlib import Path

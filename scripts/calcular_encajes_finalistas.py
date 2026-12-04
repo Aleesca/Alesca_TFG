@@ -635,10 +635,7 @@ def _evaluar_caso(case, config, storage_area, programme, is_current, covered):
         "programa_vigente_distribuido": is_current,
         "base_comprobaciones_geometricas": "programa_vigente"
         if is_current
-        else (
-            "programa_antecedente_distribuido; "
-            "stocks y operación vigentes pendientes de redistribuir"
-        ),
+        else "programa_antecedente_distribuido",
         "ampliacion_remanente_programa_vigente_m2": round(expansion.area, 2)
         if is_current
         else None,
@@ -1157,7 +1154,7 @@ def figure(row, shapes, vehicles, compact=False):
             fig.text(
                 0.5,
                 0.025,
-                "Antecedente geométrico: stocks y operación vigentes pendientes de redistribuir",
+                "Antecedente geométrico del programa previo",
                 ha="center",
                 fontsize=9,
             )

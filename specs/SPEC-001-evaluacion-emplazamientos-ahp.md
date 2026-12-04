@@ -1,6 +1,6 @@
 # Evaluación de emplazamientos
 
-## Contrato vigente
+## Alcance
 
 El único escenario de demanda activo es `V300000`, con 300.000 piezas
 buenas/año por familia. Cada resultado de producción, almacenamiento y encaje
@@ -10,8 +10,8 @@ Los límites del programa están en la
 [definición del emplazamiento](../docs/definicion-emplazamiento.md).
 El proyecto constructivo y los costes y plazos de obra quedan fuera.
 
-La revisión compara las [cuatro candidaturas activas](../docs/definicion-emplazamiento.md#cuatro-alternativas-de-implantación-u-45-com)
-de `preseleccion.json` y `seleccion.json`. Las dos agrupaciones se estudian
+La revisión compara las [cuatro candidaturas](../docs/definicion-emplazamiento.md#cuatro-alternativas-de-implantación-u-45-com)
+de `preseleccion.json`. Las dos agrupaciones se estudian
 bajo las condiciones geométricas, comerciales y urbanísticas de la
 [ficha de parcela](especificacion-parcela.md#uso-acceso-y-agrupación).
 Una extensión mayor no es automáticamente ineficiente. Una ampliación necesita
@@ -25,17 +25,15 @@ y contornos definidos mediante GML o plano oficial acotado. No clasifica
 prestaciones ni acredita admisibilidad. Los auxiliares no extrapolan rutas,
 series ni cadencias entre lotes.
 
-## Encajes comparables y programa vigente
+## Encajes comparables
 
 La [ficha de requisitos de parcela](especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
-fija el cribado vigente del programa de tres familias. Las cifras de esta sección
-describen el programa preliminar usado para estructurar los encajes y el AHP.
+fija el cribado del programa de tres familias.
 
 Los encajes conceptuales comparan las candidaturas activas con el mismo
 programa: ocupación y distribución general, accesos, maniobras de tráiler
-convencional, EMS y dúo-tráiler, y crecimiento identificado. Exponen hipótesis,
-límite y condiciones pendientes. No son una distribución definitiva ni un
-proyecto constructivo. El encaje aporta evidencia para la admisibilidad, sin
+convencional, EMS y dúo-tráiler, y crecimiento identificado. Documentan las
+hipótesis y los límites del cribado. El encaje aporta evidencia para la admisibilidad, sin
 añadir un criterio ni alterar los quince pesos.
 
 La nave de referencia es de 193,0 × 125,2 m, con 24.163,60 m² en planta baja
@@ -50,14 +48,13 @@ de producción; la incertidumbre inicial y toda la superficie libre quedan fuera
 de la ampliación contada.
 
 El crecimiento de estudio se compara sin anticiparlo desde la cabida. Los totales de electricidad,
-agua, efluentes y residuos de la planta permanecen null. El autor decide el
-25-10-2026 no fijarlos sin distribución de planta, máquinas ni cálculo de
-producción. Esa comprobación es posterior y no bloquea el emplazamiento.
+agua, efluentes y residuos de la planta se registran como `null` en la
+comparación. Su cálculo corresponde al dimensionado de las instalaciones.
 
 ## Comprobaciones y alcance de la decisión
 
 A-01 a A-07 cubren uso/ambiente, encaje, electricidad, agua, corrientes
-residuales, acceso/manobras y afecciones/seguridad de implantación. Cada
+residuales, acceso/maniobras y afecciones/seguridad de implantación. Cada
 comprobación registra `cumple`, `incumple` o `inconcluso` y evidencia.
 Dentro de A-01 se comprueba expresamente que la calificación y los usos
 urbanísticos aplicables a la parcela permiten el uso industrial. Se identifica
@@ -72,7 +69,7 @@ permanecen inconclusas; una incompatibilidad demostrada es excluyente y no
 se compensa mediante la nota de restricciones medioambientales.
 Si el régimen urbanístico no permite el uso industrial principal que necesita
 la planta, se descarta la candidatura. No se presupone una recalificación ni
-se sustituye esa incompatibilidad por una penalización compensable en AHP.
+se sustituye esa incompatibilidad por una penalización compensable en la suma ponderada.
 Un eventual cambio de uso y sus costes exigirían otro supuesto de estudio;
 no se estiman como un sobrecoste cierto sin procedimiento y evidencia.
 El nivel es preliminar: no exige licencia, contrato de acometida, CAM completo
@@ -90,19 +87,19 @@ rechaza estados inválidos y cumplimientos sin evidencia, y rechaza la entrada
 de candidaturas con incumplimientos: se retiran junto con sus datos exclusivos.
 En el modo estricto, alguna condición inconclusa impide calcular puntuación
 global. En el modo académico autorizado, calcula intervalos con los quince
-pesos y conserva los requisitos pendientes, sin sustituirlos por `cumple`.
+pesos y conserva el estado `inconcluso` de los requisitos sin evidencia suficiente.
 La falta de información no es una incompatibilidad. El evaluador no escoge
 una identidad por mayor cota inferior ni por puntuación imputada. La elección
-permanece reabierta; una decisión posterior se registrará como juicio académico
-explícito y se contrastará con los resultados.
+se registra como juicio académico explícito en `seleccion.json`. Su fundamento
+se documenta en la [definición del emplazamiento](../docs/definicion-emplazamiento.md#estado-de-la-decisión).
 
 El predimensionado separa el almacén calculado por unidades de carga y las
 reservas conceptuales por función. Las superficies de máquinas de referencia
 no fijan dotaciones. Las ocho reservas funcionales suman 2.640–4.868,06 m²;
 las superficies exteriores de 3.200–4.800 m² son hipótesis, sin mínimo industrial acreditado; no se atribuyen
 a una norma ni se usan para afirmar aptitud. Se consideran tráiler convencional,
-EMS y dúo-tráiler como escenarios conceptuales autorizados por el autor el
-21-10-2026. La suma de áreas no prueba encaje, ni un círculo de giro demuestra
+EMS y dúo-tráiler. El articulado es el vehículo habitual. EMS y dúo-tráiler
+son llegadas ocasionales ensayadas por separado. La suma de áreas no prueba encaje, ni un círculo de giro demuestra
 barrido. Retranqueos, viales compartidos, aparcamiento y auxiliares no se
 cuentan dos veces.
 
@@ -117,8 +114,8 @@ de facilidad gubernamental conserva el peso del factor de apoyo público de
 la matriz original. Los juicios por pares y sus comprobaciones de
 consistencia se conservan en `juicios-ahp.json` como antecedente del AHP.
 
-En una ficha sin dato suficiente, el intervalo de 0 a 100 es un diagnóstico
-de evidencia pendiente. Las cotas más estrechas se fundamentan en los tramos
+En una ficha sin dato suficiente, el intervalo de 0 a 100 conserva la
+incertidumbre de la nota. Las cotas más estrechas se fundamentan en los tramos
 de la rúbrica compatibles con la documentación. La amplitud total en puntos
 es la suma de las amplitudes de cada criterio multiplicadas por su peso. El
 evaluador exige notas puntuales o cotas de amplitud máxima de 3 puntos para
@@ -213,10 +210,10 @@ de admisibilidad. Aplica las mismas reservas compactas/holgadas al programa
 común; no convierte el contraste en una matriz de todas las candidaturas del
 inventario interno. La sensibilidad de
 entregas suspendidas no reemplaza el escenario de entregas continuadas.
-Los dos encajes se rigen por este contrato. Ninguno valida agrupación legal, disponibilidad del suelo,
+Los encajes conceptuales no validan agrupación legal, disponibilidad del suelo,
 derechos edificatorios, cumplimiento normativo integral, acometidas, barridos,
 itinerarios de emergencia, aparcamiento normativo, capacidad de almacén ni
-aumento productivo. Las condiciones pendientes se conservan en los datos de
+aumento productivo. Los límites de la evidencia se conservan en los datos de
 cada candidatura. Reproducir el cálculo o alcanzar una superficie no elige
 emplazamiento. Los ejemplos de Ford y de NACL no fijan un porcentaje de
 crecimiento ni añaden un criterio.
@@ -254,7 +251,7 @@ La referencia de 32 m delante del muelle procede de la NTP 1076 del INSHT
 de 25,25 o 32 m. Los muelles de recepción y expedición comparten el frente
 oeste del programa U-45-COM. El diagnóstico distingue el retroceso desde una
 pose prealineada, el giro local de salida de radio 15 m y la continuidad del
-recorrido desde la calle. Los resultados y pendientes están en la
+recorrido desde la calle. Los resultados y el alcance de los ensayos están en la
 [definición del emplazamiento](../docs/definicion-emplazamiento.md#accesos-preliminares).
 
 Los exteriores y las piezas de crecimiento se contrastan con cada nueva

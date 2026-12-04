@@ -205,7 +205,7 @@ def evaluate(criteria, matrix):
             reverse=True,
         ),
         "emplazamiento_elegido": None,
-        "limite": "Una cota inferior alta no es una clasificacion ni una recomendacion. Las rubricas son convenciones propuestas y las fuentes tienen condiciones de vigencia. Un resultado de notas no compensa incompatibilidad fisica o legal. La aptitud y la sensibilidad de las propias escalas requieren contraste antes de elegir.",
+        "limite": "Las rúbricas son convenciones comunes de puntuación. La elección se fundamenta en las notas, el encaje y los límites de la evidencia. Una incompatibilidad física o legal excluye la candidatura.",
     }
 
 
@@ -379,8 +379,9 @@ def incorporar_decision(result, decision, concepts):
     result["estado"] = "emplazamiento_adoptado_para_el_tfg_con_condiciones"
     result["limite"] = (
         "Los intervalos no generan una clasificación total ni se sustituyen por medias. "
-        "La elección registrada es un juicio académico explícito; conserva los requisitos "
-        "pendientes y no acredita permisos, suministros ni operación real."
+        "La elección registrada es un juicio académico explícito. La evidencia "
+        "inconclusa delimita su alcance. Permisos, suministros y operación real "
+        "quedan fuera de la elección académica."
     )
     return result
 

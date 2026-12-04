@@ -412,18 +412,18 @@ def calcular(config, almacenamiento):
             "incremento_minimo_sobre_antiguo_holgado_m2": round(
                 stock_ref["superficie_m2"] - previous_stock["superficie_estandar_m2"], 2
             ),
-            "limite": "Las naves y reservas de ampliación anteriores tienen geometría de antecedente, pero carecen de distribución del stock vigente. Hay que cuantificar operación de recepción/expedición y revisar nave, exteriores y crecimiento; el subtotal conocido no acredita cobertura completa ni permite conservar reserva futura.",
+            "limite": "El subtotal pertenece al cribado preliminar. La distribución de existencias, los muelles y el crecimiento de referencia se estudian en los encajes de U-45-COM.",
         },
         "plantillas_distribucion": {
             **config["plantilla_distribucion"],
             "variantes": plantillas,
-            "interpretacion": "Antecedentes con recepción/stock de950m²; solo se auditan sus contornos y conexiones. No contienen el stock2085,72m² ni la operación pendiente, no representan el programa vigente y no acreditan reserva remanente.",
+            "interpretacion": "Plantillas de antecedente con 950 m² para recepción y existencias. Este cálculo audita sus contornos y conexiones.",
         },
         "sintesis_cribado": {
             "emplazamiento_elegido": None,
             "alcance": "Este contraste escalar no elige ubicación. La elección académica está en seleccion.json y balance-criterios.json.",
             "minimo_industrial_acreditado_m2": None,
-            "conclusion_operativa": "Reservas conceptuales comunes; sin rango óptimo de parcela ni límite superior. Contrastar programa, forma, envolvente, exteriores y accesos. La comparación académica conserva las condiciones pendientes; los valores compactos/holgados no son mínimos industriales acreditados.",
+            "conclusion_operativa": "Los valores compactos y holgados sirven para comparar reservas conceptuales. El encaje de cada finca se documenta con su programa, contorno, exteriores y accesos de estudio.",
         },
     }
 

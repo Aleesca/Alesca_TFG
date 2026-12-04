@@ -2,7 +2,7 @@
 
 Este documento define el programa común de la revisión preliminar.
 La [ficha de requisitos de parcela](../specs/especificacion-parcela.md) fija el
-cribado para la planta de tres familias con los encajes vigentes en I y U.
+cribado para la planta de tres familias con la referencia U-45-COM.
 El dictamen de admisibilidad, la comparación y el estado de la elección se
 consultan en [Estado de la decisión](#estado-de-la-decisión) y en los registros
 SQLite que allí se indican.
@@ -23,10 +23,6 @@ edificación o adecuación y de plazos de obra. Se admiten parcelas sin nave
 existente. El predimensionado usa rangos e hipótesis comunes; no exige
 completar preformas, CAM ni ciclos detallados. Sirve para comprobar si el
 programa cabe, sin añadir criterios de obra.
-
-El emplazamiento se pospuso para definir las operaciones y los procesos de
-fabricación, la colocación de las máquinas y la simulación de Monte Carlo.
-Ese trabajo fija el programa común con el que se comparan las cuatro fincas.
 
 La comparación usa las [prioridades directas del autor](../data/emplazamiento/mis_valoraciones.md)
 normalizadas a suma uno. Cada criterio recibe una nota de 0 a 100 a partir de
@@ -143,8 +139,7 @@ contrasta si la producción que alimenta este balance es sostenible.
 La [ampliación por la tapa](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-por-la-tapa)
 identifica la transición desde dos familias. El
 [inventario de estanterías](inventario-equipos-comerciales.md#estanterías-y-manutención)
-recoge el paso a `5N/5N · 3,60 m` y las comprobaciones pendientes de altura
-y capacidad residual.
+recoge los límites de altura y capacidad residual del esquema `5N/5N · 3,60 m`.
 
 ## Programa y encaje conceptual
 
@@ -163,9 +158,8 @@ simultáneamente forma, ocupación, edificabilidad y exteriores según la
 
 ## Preselección y candidaturas conceptuales activas
 
-Los registros de SQLite (`data/emplazamiento/preseleccion.json` y
-`data/emplazamiento/seleccion.json`) contienen las cuatro candidaturas
-activas que se detallan a continuación.
+El registro `data/emplazamiento/preseleccion.json` identifica las cuatro
+candidaturas comparadas.
 
 ### Cuatro alternativas de implantación U-45-COM
 
@@ -176,19 +170,18 @@ municipios distintos. La sección constructiva, el detalle de acometidas y las
 autorizaciones de obra se resolverían en proyecto. La geometría se comprobó
 sobre Catastro.
 
-| Finca | Cabida y precio del suelo | Implantación propuesta | Condición que puede cambiar el encaje |
+| Finca | Cabida y precio del suelo | Implantación de estudio | Límites del encaje |
 | --- | --- | --- | --- |
-| Escúzar, CITAI, SUBS-IT 29 | `51.811 m²` · anuncio `3.367.715 €` · `65,00 €/m²` | Tipo B base. Patio pesado en un extremo y acceso social en el opuesto. La nave conserva `12,14 m` al lindero más cercano. | Confirmar la zona industrial extensiva y la conexión de los dos frentes al viario. [Anuncio](https://www.pisos.com/comprar/terreno-escuzar_centro_urbano-46668181875_996567/) |
+| Escúzar, CITAI, SUBS-IT 29 | `51.811 m²` · anuncio `3.367.715 €` · `65,00 €/m²` | Tipo B base. Patio pesado en un extremo y acceso social en el opuesto. La nave conserva `12,14 m` al lindero más cercano. | Calificación pormenorizada y conexión de los dos frentes al viario sin acreditar. [Anuncio](https://www.pisos.com/comprar/terreno-escuzar_centro_urbano-46668181875_996567/) |
 | Tarancón, Senda de los Pastores, I-12 | `79.281 m²` · anuncio `4.520.000 €` · `57,01 €/m²` | Tipo A con sensibilidad. Reservar dos accesos separados sobre la calle París y un itinerario interior protegido al bloque social. | Comprobar la separación efectiva de accesos. La comparación contabiliza el desembolso del lote entero. [Parcelario](https://www.invierteencuenca.es/storage/contents/fichas/180.pdf#page=4) · [Anuncio](https://www.loopnet.es/anuncio/tarancon/38349025/) |
-| Badajoz, Plataforma Logística del Suroeste Europeo, L.I.-8 y L.I.-8A | `61.644 m²` · última licitación `4.315.000 €` sin impuestos · `70,00 €/m²` | Variante del Tipo B de `313,0 × 143,2 m`, con `6 m` en la recta norte, `12 m` al sur y los módulos de patio pesado y aparcamiento del Tipo B. | Agrupar las dos fincas, reservar ensanches en los giros y resolver la parada de servicio fuera de la recta. Los dos solares tendrían que volver a estar disponibles juntos. [Concurso de CASA 47](https://www.casa47.es/w/p.i.r.-de-badajoz-badajoz-1) |
-| Albacete, Polígono Industrial Romica, Avda. Finlandia 54–56 (Parcelas 18 y 19) | `53.796 m²` catastrales (`54.000 m²` comerciales) · anuncio «a negociar» | Tipo A base (`241,0 × 183,2 m`), con `274` plazas de estudio en superficie. La nave de la lámina queda a `8,06 m` del lindero más cercano. | Agrupar las dos parcelas (`221,41 m` de lindero común), aclarar la afección de la AB-823, ratificar la excepción de altura y la edificabilidad y cerrar la oferta. [Anuncio ADEPRO](https://www.adepro.org/venta-y-alquiler-en-romica/parcela-disponible-avenida-a-poligono-romica/) |
+| Badajoz, Plataforma Logística del Suroeste Europeo, L.I.-8 y L.I.-8A | `61.644 m²` · última licitación `4.315.000 €` sin impuestos · `70,00 €/m²` | Variante del Tipo B de `313,0 × 143,2 m`, con `6 m` en la recta norte, `12 m` al sur y los módulos de patio pesado y aparcamiento del Tipo B. | El dibujo supone la agrupación de las dos fincas. El encaje requiere ensanches en los giros y una parada de servicio fuera de la recta. La oferta corresponde a un concurso cerrado. [Concurso de CASA 47](https://www.casa47.es/w/p.i.r.-de-badajoz-badajoz-1) |
+| Albacete, Polígono Industrial Romica, Avda. Finlandia 54–56 (Parcelas 18 y 19) | `53.796 m²` catastrales (`54.000 m²` comerciales) · anuncio «a negociar» | Tipo A base (`241,0 × 183,2 m`), con `274` plazas de estudio en superficie. La nave de la lámina queda a `8,06 m` del lindero más cercano. | El dibujo supone la agrupación de las parcelas (`221,41 m` de lindero común). La afección de la AB-823, la aplicación de la excepción de altura y la edificabilidad de la agrupación limitan la lectura urbanística. [Anuncio ADEPRO](https://www.adepro.org/venta-y-alquiler-en-romica/parcela-disponible-avenida-a-poligono-romica/) |
 
 El precio unitario usa la superficie completa ofrecida. En Badajoz se trata del
 precio base de un concurso cerrado el 29 de octubre de 2026. En Albacete Romica
-la oferta de las dos parcelas contiguas figura «a negociar», por lo que se
-conserva una horquilla orientativa de `25,00–71,25 €/m²` de anuncios del parque.
-La nota sigue en `[0,100]` hasta contar con el precio de los dos lotes o una
-referencia media trazable que cumpla la rúbrica.
+la oferta de las dos parcelas contiguas figura «a negociar». La nota de
+precio del suelo es `75/100` y usa `38,18 €/m²` de la muestra provincial
+industrial, como referencia de comparación.
 
 - **Escúzar (CITAI, SUBS-IT 29).** RC `3242103VG3034S0001ZA`, suelo urbano con
   `51.811 m²` catastrales y `0 m²` construidos, coincidente en cabida y
@@ -203,10 +196,9 @@ referencia media trazable que cumpla la rúbrica.
   fija para la zona industrial extensiva ocupación del `60 %`, edificabilidad
   de `0,90 m²/m²`, altura reguladora de `14 m` (tres plantas) y retranqueos de
   `5 m` a linderos públicos y `3 m` al resto, superando el `46,64 %` y
-  `0,4942 m²/m²` requeridos si los `51.811 m²` resultan computables. Quedan por
-  acreditar la calificación pormenorizada en el plano de ordenación, la
-  compatibilidad de actividades/exteriores, las acometidas y el enlace
-  operativo de ambos frentes.
+  `0,4942 m²/m²` requeridos si los `51.811 m²` resultan computables. Faltan datos específicos de la finca sobre la
+  calificación pormenorizada, la compatibilidad de las actividades, las
+  acometidas y el enlace de ambos frentes.
   [Consulta catastral](https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCListaBienes.aspx?RC1=3242103&RC2=VG3034S) ·
   [Consulta INSPIRE](https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=GetParcel&refcat=3242103VG3034S&srsname=EPSG:25830) ·
   [Ordenanza industrial extensiva, BOP de Granada n.º 6, p. 37](https://bop.dipgra.es/export/sites/bop/publica/boletines-anteriores/.galleries/Boletines-Anteriores/20210112-2021006.pdf#page=37).
@@ -223,9 +215,8 @@ referencia media trazable que cumpla la rúbrica.
   `5 m` de retranqueo proceden de la oferta. Las
   [capturas de Catastro y Google Earth](../data/emplazamiento/capturas/)
   muestran suelo sin nave frente a c/ París junto a la glorieta con c/ Atenas,
-  y la distribuidora documenta la subestación del polígono. Quedan por
-  comprobar la altura, los retranqueos, los usos pormenorizados, la separación
-  efectiva de accesos y las acometidas en finca.
+  y la distribuidora documenta la subestación del polígono. La comprobación urbanística y de accesos se
+  limita a la documentación identificada.
   [Acuerdo de la Comisión Provincial de Urbanismo, 31/07/2002, punto 2](https://urbanismo.castillalamancha.es/sites/default/files/expedientes/CPUCU2002_07_31.pdf) ·
   [Parcelario provincial](https://www.invierteencuenca.es/storage/contents/fichas/180.pdf#page=4) ·
   [Oferta ref. 14583](https://www.loopnet.es/anuncio/tarancon/38349025/) ·
@@ -269,8 +260,8 @@ referencia media trazable que cumpla la rúbrica.
   de incendio), agrupación permitida con licencia (art. 8.54), uso de
   retranqueos para aparcamiento y maniobra, hasta `3` plantas de oficinas y
   altura máxima general de `10,50 m` con excepción expresa por exigencias del
-  proceso productivo (pendiente de ratificar en cédula urbanística municipal
-  junto con la sección de `10,00 m` libres bajo cercha). El polígono cuenta con
+  proceso productivo. El cribado no acredita la aplicación de la excepción
+  ni los 10,00 m libres bajo cercha. El polígono cuenta con
   EUC consolidada, subestación propia (`400/132/20 kV`), red municipal de Aguas
   de Albacete, saneamiento separativo conectado a la EDAR de Albacete, gas
   natural y fibra óptica.
@@ -279,17 +270,6 @@ referencia media trazable que cumpla la rúbrica.
 
 La evidencia de identificación, oferta, vistas y geometrías oficiales de las
 cuatro candidaturas se consulta en `data/emplazamiento/identificacion-inmuebles.json`.
-
-### Antecedentes retirados del cribado
-
-Las candidaturas anteriores al encaje `U-45-COM` (`PLATEA LI-1.7`, `PLAZA
-ALI-30` y `A Reigosa P-08`) y las pistas descartadas durante la búsqueda
-(`Noblejas I-12-1/I-14-1/I-14-3`, `Monzón de Campos`, `Parque Huelva
-Empresarial 19.1`, `As Somozas`, `Parc Sagunt II TR-3` e `IN-1`, `Tortosa
-parcela 5`, y las ofertas sin perímetro acreditado de `Reus`, `Calasparra`,
-`San Isidro` y `Alcalá de Guadaíra`) quedan retiradas de la documentación
-activa junto con sus geometrías y capturas; su trazabilidad se conserva en el
-historial de Git.
 
 Antes de valorar los quince criterios se desarrollan los encajes conceptuales
 comparables: ocupación y distribución general de funciones, accesos y maniobras
@@ -309,8 +289,8 @@ por finca y la proporción respecto a la parcela y a la nave inicial.
 
 No es necesario resolver A-01 a A-07 antes de dibujar: los encajes aportan
 evidencia para esas comprobaciones. El modo académico compara las notas
-documentadas conservando las condiciones pendientes; cualquier incompatibilidad
-demostrada sigue siendo excluyente. No se trasladan rutas ni parámetros
+documentadas con los límites de la evidencia; cualquier incompatibilidad
+demostrada es excluyente. No se trasladan rutas ni parámetros
 de un lote a otro; los datos de antecedentes no activos no se incorporan a la
 matriz de candidaturas activas.
 Las notas de contexto territorial se conservan con su alcance publicado. Rutas,
@@ -321,7 +301,7 @@ puedan alterar su aplicación.
 
 El contraste de cada candidatura se registra en
 `data/emplazamiento/infraestructuras-inmuebles.json`, campo `lectura_tres_estados`.
-Las condiciones siguen abiertas hasta que se acredite cada comprobación.
+Las condiciones sin evidencia pública delimitan el estudio.
 
 ## Accesos preliminares
 
@@ -336,7 +316,7 @@ El retroceso interior recto desde pose prealineada del tráiler convencional
 llega a los dos muelles en los cuatro casos. En un ensayo aparte, la salida
 con radio de 15 m ocupa 28,588 m de fondo, dentro de las playas de 32 a 35 m.
 El mismo ensayo exige 37,348 m en EMS y 44,088 m en dúo-tráiler, por encima
-de la playa dibujada. La entrada y alineación desde el vial siguen pendientes.
+de la playa dibujada. La entrada y alineación desde el vial quedan fuera del ensayo.
 
 En I-12 se ha ensayado una salida alternativa hacia el lindero de calle París
 desde cada muelle, desplazando las cuatro esperas 15 m hacia el oeste y con un
@@ -353,10 +333,10 @@ comparación de pasos de cálculo se guardan en
 `data/emplazamiento/resultados/salidas-tarancon.json`, reproducible con
 [`ensayar_salidas_tarancon.py`](../scripts/ensayar_salidas_tarancon.py).
 
-Quedan abiertos por candidatura el enlace con el vial público, los giros PCI
-con esperas ocupadas, el itinerario de emergencia y la verificación de
-conjuntos largos (EMS y dúo-tráiler). Un solape nulo no acredita simultaneidad
-y los barridos preliminares no constituyen certificación de acceso.
+Los barridos describen las trayectorias ensayadas. El enlace con el vial
+público, el itinerario de emergencia y los giros PCI con esperas ocupadas
+quedan fuera de estos ensayos. Los solapes geométricos sólo caracterizan las
+poses evaluadas. La certificación de acceso corresponde al proyecto.
 
 ## Servicios y redes publicadas
 
@@ -374,19 +354,20 @@ polígono no sustituyen la capacidad asignable a la parcela concreta.
 
 En Tarancón, la distribuidora documenta la puesta en servicio en 2019 de la
 subestación del polígono con un transformador de 25 MVA en su primera fase.
-Quedan por acreditar el punto de conexión y la potencia asignable a I-12.
+El punto de conexión y la potencia asignable a I-12 carecen de evidencia
+específica.
 [Ficha de la distribuidora](https://www.iberdrolaespana.com/sala-comunicacion/noticias/detalle/190225_np_02_senda_pastores_tarancon).
 
 Aqualia identifica la red industrial **SINAC 3004** y su alimentación desde el
 sondeo Rozalén. En la consulta del 3 de diciembre de 2026, SINAC recoge un
 análisis completo del 18 de agosto con resultado de no aptitud para consumo y
-un análisis de control del 6 de octubre con resultado de aptitud. Quedan por
-confirmar la red de I-12, el suministro apto para el personal, la calidad de
-proceso y el caudal y presión de servicio y de PCI. Para la nota económica se
+un análisis de control del 6 de octubre con resultado de aptitud. Esos
+resultados corresponden a la red industrial. El estudio carece de datos
+propios de I-12 sobre red, calidad, caudal y presión. Para la nota económica se
 usa la tarifa industrial de proceso que Aqualia publica para Tarancón
 (0,8009 €/m³). Con la cuota variable y el recargo de contador sin acceso, el
 perfil de referencia alcanzaría 0,9086 €/m³ y seguiría en el tramo de 100/100.
-La aplicación de esas partidas a I-12 queda por comprobar.
+El cálculo tarifario es una referencia del municipio.
 [Ciclo del agua de Aqualia](https://www.aqualia.com/informacion-al-ciudadano/ciclo-integral/tarancon) ·
 [Ficha SINAC 3004](https://sinacv2.sanidad.gob.es/CiudadanoWeb/ciudadano/informacionAbastecimientoActionDetalleRed.do?codMunicipio=16203&idRed=3004) ·
 [Tarifas publicadas por el operador](https://www.aqualia.com/en/web/servicio-municipal-de-agua-tarifas/cuenca).
@@ -394,17 +375,17 @@ La aplicación de esas partidas a I-12 queda por comprobar.
 La ordenanza municipal de vertidos de Tarancón establece permiso, limitaciones
 y control del vertido industrial. Consta una EDARI con un caudal medio de
 diseño publicado de 4.500 m³/día. La ampliación aprobada en el expediente
-AD-CU-25-002 corresponde a la depuradora urbana. Quedan por confirmar el
-colector al que conectaría I-12, el caudal y la composición admisibles del
-efluente y la aceptación y destino de los residuos.
+AD-CU-25-002 corresponde a la depuradora urbana. El colector de I-12, el
+caudal y la composición admisibles del efluente, así como la aceptación y
+destino de sus residuos, carecen de evidencia de parcela.
 [Ordenanza municipal](https://nuevaweb.tarancon.es/wp-content/uploads/2021/09/21-ORDENANZA-DE-VERTIDOS-Pleno-141030.pdf) ·
 [Ficha de la EDARI](https://www.fondoseuropeos.hacienda.gob.es/sitios/dgfc/es-ES/ipr/fcp1420/c/ac/aa/Documents/A%c3%91O%202017/E_D_A_R_I_TARANCO_N_Buena%20Pra_ctica-CM.pdf) ·
 [Expediente de la EDAR urbana](https://docm.jccm.es/docm/detalleDocumento.do?idDisposicion=1768209162806910213).
 
 La rehabilitación de la urbanización del parque consta como contrato
 formalizado en enero de 2025. Los dos accesos de I-12 sobre calle París
-siguen siendo trazas conceptuales pendientes de contraste con los vados,
-las rasantes y los barridos desde el vial. El formulario municipal de vado
+son trazas conceptuales. El dibujo carece de vados, rasantes y barridos desde
+el vial. El formulario municipal de vado
 pide croquis de localización y memoria justificativa del paso.
 [Expediente municipal de obras 12095/2024](https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=BpV7YifSjIMtm4eBPtV6eQ%3D%3D) ·
 [Solicitud municipal de vado](https://nuevaweb.tarancon.es/wp-content/uploads/2022/01/SolicitudAutorizacionVados.pdf).
@@ -460,8 +441,8 @@ consultada contiene la modificación n.º 26, que se refiere a OR-6.
 En el cribado del SNCZI, la envolvente de I-12 ampliada 2 km en cada eje no
 devuelve elementos de las capas de inundación fluvial T10, T50, T100 y T500,
 flujo preferente y dominio público hidráulico cartográfico y deslindado. La
-consulta a 50 km sí devuelve elementos de las siete capas. Quedan por
-comprobar el drenaje pluvial local, las rasantes y las servidumbres de redes.
+consulta a 50 km sí devuelve elementos de las siete capas. El cribado
+excluye el drenaje pluvial local, las rasantes y las servidumbres de redes.
 [Catálogo de capas del MITECO](https://www.miteco.gob.es/es/cartografia-y-sig/ide/directorio_datos_servicios/agua/wms-inspire-agua.html).
 
 En Romica, la autorización AAI-AB-064 de Naturcomval Ambiental (NIMA
@@ -469,8 +450,8 @@ En Romica, la autorización AAI-AB-064 de Naturcomval Ambiental (NIMA
 residuos mediante R12 y R13, operaciones previas a la valorización. El mayor
 tiempo de ida y vuelta por carretera es de 45,89 minutos sobre un límite de
 90 minutos por sentido. La rúbrica asigna **100/100** de cobertura documental
-preliminar. La clasificación de los residuos reales, su destino final y su
-aceptación por el gestor quedan por determinar.
+preliminar. La nota acredita cobertura documental. El destino y la aceptación de los
+residuos reales quedan fuera de ese contraste.
 [Resolución DOCM y Anexo II](https://docm.jccm.es/docm/verArchivoHtml.do?ruta=2023%2F04%2F27%2Fhtml%2F2023_3689.html&tipo=rutaDocm).
 
 El coste de mano de obra de Badajoz recibe una nota estimada de **75/100**. El
@@ -483,10 +464,7 @@ ese multiplicador a la paga de beneficios de Badajoz. El plus de asistencia
 se computa íntegro en los 12 meses ordinarios y se excluye de las extras
 conforme al artículo 38. El cálculo `365 × 36,66 + 12 × 287,60 + 3 × 30 × 36,66`
 da **20.131,50 €/año**. La nota baja de 100 a 75 en cuanto las extras superan
-3.167,90 €/año con ese subtotal ordinario. La cuantía provincial de las extras
-y el alcance de la retribución de vacaciones siguen pendientes de aclaración.
-Una tabla de 2026 que detalle las tres pagas de Oficial de 1.ª o un acta de la
-comisión paritaria permitiría sustituir la estimación en el mismo cálculo.
+3.167,90 €/año con ese subtotal ordinario. El estudio adopta la estimación y la nota de 75.
 [DOE 122, arts. 32–39 y anexo de 2026](https://doe.juntaex.es/otrosFormatos/html.php?anio=2025&doe=1220o&xml=2025062518) ·
 [Tabla de 2026 difundida por UGT](https://www.ugtextremadura.org/sites/www.ugtextremadura.org/files/Tabla_Metal_Badajoz_2026.pdf) ·
 [Convenio de Sevilla, art. 14.4](https://bopsevilla.dipusevilla.es/export/sites/bop/.galleries/Documentos-Anuncios-en-PDF/firmado-1730851327255-final-6634d5de-1.pdf) ·
@@ -510,7 +488,6 @@ La ventaja mínima es de 6,77 puntos al aplicar los seis escenarios logísticos
 a cada uno de los 60 juegos de pesos. El cálculo usa los mismos pesos y
 escenarios que `data/emplazamiento/resultados/sensibilidad-ponderada.json`.
 
-El registro `data/emplazamiento/seleccion.json` sigue en revisión hasta adoptar
-la decisión académica de forma expresa. Tarancón I-12 conserva su encaje, su
-reserva contigua de 6.562 m² y la referencia a la revisión AHP anterior
-(`1d62c43`).
+El registro `data/emplazamiento/seleccion.json` recoge la decisión académica
+y su alcance. El encaje de Tarancón I-12 incluye una reserva contigua de
+6.562 m². La revisión AHP anterior consta en `1d62c43`.

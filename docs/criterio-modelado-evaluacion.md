@@ -47,9 +47,9 @@ cada entrada deben permitir reproducir el caso sin atribuir sus conclusiones a
 una planta real. Este criterio no autoriza por sí solo otra recopilación o
 desarrollo.
 
-La comparación de emplazamientos mediante AHP es un bloque previo y acotado
-del estudio. El diseño y la evaluación dinámica de la planta constituyen el
-desarrollo principal.
+La [comparación de emplazamientos por notas ponderadas](definicion-emplazamiento.md#estado-de-la-decisión)
+es un bloque acotado del estudio. El diseño y la evaluación dinámica de la
+planta constituyen el desarrollo principal.
 
 ## Representación del sistema
 
@@ -272,7 +272,7 @@ tres familias desde recepción hasta control final se estudia en el
 [contraste de continuidad](#contraste-de-continuidad-de-las-tres-familias)
 y el [modelo de manutención](#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales).
 
-## Decisiones todavía pendientes
+## Configuración de referencia y límites de la simulación
 
 Con los resultados de geometría comercial y manutención queda consolidada
 **`U-45` comercial (`193,0 × 125,2 m`, `116` puestos base + `OP-95` +
@@ -281,8 +281,7 @@ Con los resultados de geometría comercial y manutención queda consolidada
 para la fase siguiente de detalle conforme a `VDI 5200 Blatt 1`. Tanto
 `U-45-COM` como el antecedente comparado `I-45-COM` (`204,6 × 116,2 m`) quedan
 recalculados sobre el mismo parque y reloj nominal (`66,908104 s/entrada`).
-Siguen pendientes la compatibilidad de las fuentes de mercado con la demanda del
-caso genérico y sus condiciones de uso. La demanda de referencia y las rutas de
+La demanda es una hipótesis del caso genérico. Su alcance y las rutas de
 estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
 y en las [rutas de fabricación](rutas-fabricacion.md). La campaña larga continua
 de `18.000` entradas por familia sobre `U-45-COM` cierra la verificación en dos
