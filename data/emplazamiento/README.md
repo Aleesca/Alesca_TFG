@@ -35,6 +35,17 @@ Para consultar registros de SQLite sin abrir archivos completos, usa el
 - `mis_valoraciones.md` conserva las prioridades directas del autor. Los pesos
   normalizados para las rúbricas actuales están en `criterios-usuario.json`.
   `entradas-ahp.xlsx` y `juicios-ahp.json` conservan antecedentes de ponderación.
+- [Base CAD de I-12](resultados/tarancon-autoturn-base.dxf) reúne en metros el
+  contorno catastral, la implantación, las esperas desplazadas y los seis ejes de
+  salida ensayados. Los ejes corresponden al centro del eje trasero equivalente
+  de la tractora. El modo centrado de Adaptive Simulation sigue el eje directriz,
+  por lo que requiere transformar la trayectoria antes de comparar los barridos.
+  El dibujo llega al entorno del lindero. La calzada y sus bordillos quedan fuera
+  de la base CAD.
+- [Piloto AutoTURN de la salida del dúo-tráiler](resultados/tarancon-autoturn-piloto-salida-duo.dwg)
+  conserva la directriz del eje director y el barrido desde el muelle de
+  expedición. El [diagnóstico de accesos](../../docs/definicion-emplazamiento.md#accesos-preliminares)
+  documenta el alcance de la simulación.
 
 ## Reproducción
 
@@ -52,4 +63,11 @@ bash scripts/uv.sh run --locked python scripts/calcular_sensibilidad_ahp.py
 bash scripts/uv.sh run --locked python scripts/calcular_reserva_cierre.py data/emplazamiento/entregas-cliente-2025.json --salida data/emplazamiento/resultados/reserva-cierre.json
 bash scripts/uv.sh run --locked python scripts/calcular_cadencia_objetivo.py data/emplazamiento/calendario-candidaturas-2025.json --salida data/emplazamiento/resultados/cadencia-candidaturas-2025.json
 bash scripts/uv.sh run --locked python scripts/calcular_escenarios_produccion.py
+```
+
+Para generar una copia nueva de la base CAD en PowerShell, indica un nombre de
+salida que aún no exista:
+
+```powershell
+.\scripts\uv.ps1 run --locked --group geometria python scripts/exportar_base_cad_tarancon.py tarancon-autoturn-copia.dxf
 ```

@@ -295,6 +295,7 @@ def diagnostic_shapes(case, config):
         "parcela": plot,
         "nave": nave,
         "patio": yard,
+        "acceso": road,
         "esperas": unary_union(waits) if waits else Polygon(),
         "almacen": almacen,
         "mercancias": unary_union(goods),

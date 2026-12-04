@@ -17,6 +17,12 @@ import diagnosticar_maniobras_implantaciones as diag
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data/emplazamiento/resultados/salidas-tarancon.json"
+VEHICLES = (
+    ("convencional", 11.625, {}),
+    ("b_double", 20.385, {"link_axle_m": 7.5}),
+    ("duo", 27.125, {"dolly_delta_m": 0.08}),
+)
+WAIT_OFFSET_M = -15
 
 
 def route(dock_y, offset):
@@ -34,8 +40,8 @@ def route(dock_y, offset):
     }
 
 
-def calculate():
-    config = datos.load(diag.CONFIG)
+def study_case(config):
+    """Devuelve el caso del que dependen los tramos dimensionados de salida."""
     case = next(c for c in config["casos"] if c["espacio_id"] == "ESP-CLM-01")
     docks = {d["id"]: d["target_xy_m"] for d in case["trazados_muelles"]["muelles"]}
     expected = {"salida": (-77, 29.8), "entrada": (-77, 46.8)}
@@ -43,16 +49,18 @@ def calculate():
         math.dist(docks[key], expected[key]) > 1e-6 for key in expected
     ):
         raise ValueError("El trazado ensayado debe revisarse tras el cambio de muelles")
+    return case
+
+
+def calculate():
+    config = datos.load(diag.CONFIG)
+    case = study_case(config)
     shapes = diag.diagnostic_shapes(case, config)
-    waits = translate(shapes["esperas"], xoff=-15)
+    waits = translate(shapes["esperas"], xoff=WAIT_OFFSET_M)
     pci = unary_union([box(*p) for p in case["vial_pci_cajas_m"]])
     tractor, chain, _ = motor.make_vehicle({"geometria": "convencional"})
     results = []
-    for kind, offset, kwargs in (
-        ("convencional", 11.625, {}),
-        ("b_double", 20.385, {"link_axle_m": 7.5}),
-        ("duo", 27.125, {"dolly_delta_m": 0.08}),
-    ):
+    for kind, offset, kwargs in VEHICLES:
         for dock, y, other_y in (("salida", 29.8, 46.8), ("entrada", 46.8, 29.8)):
             other_state = [-88.625, other_y, math.pi, math.pi]
             other = unary_union(
