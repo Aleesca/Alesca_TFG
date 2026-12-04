@@ -734,6 +734,8 @@ Fusion retirados.
 `--fusion-sha256` permite indicar la huella esperada de la medición. Por
 omisión se calcula la huella del registro actual. Las capturas `*_fusion.py`
 requieren una sesión de Autodesk Fusion con acceso a sus documentos.
+Si el repositorio está en otra ubicación, define `TFG_ROOT` con la ruta
+absoluta de su raíz en el entorno del proceso que ejecuta la captura.
 
 Las mediciones de CUL-E-02 se conservan en
 `data/definicion-piezas/resultados/radios-culata-fusion.json`. Los scripts
