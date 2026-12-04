@@ -6,9 +6,11 @@ conserva metadatos, huellas, revisiones e identificadores de NotebookLM.
 Los PDF históricos y las fuentes previas de los cuadernos no se registran
 retrospectivamente. La detección de duplicados cubre lo registrado en el catálogo.
 
-El almacén conocido es `G:\Mi unidad\00_Mecanica\00_TFG_Fuentes` en Windows
-y `$HOME/Documents/00_TFG_Fuentes` en Linux. Una ruta distinta se configura con
-`iniciar`; queda en `.local/fuentes.json`, fuera de Git. `pdfs/` contiene
+En Windows, el gestor busca la carpeta `00_TFG_Fuentes` junto al repositorio.
+En Linux, busca en `$HOME/Documents/00_TFG_Fuentes`.
+La configuración de `.local/fuentes.json` tiene prioridad. Usa `iniciar` para
+configurar otra ubicación o actualiza el campo `almacen` si mueves un
+almacén ya configurado. `pdfs/` contiene
 originales archivados por el gestor; `entrada/` contiene las carpetas temáticas.
 No editar ni renombrar `pdfs/` ni los originales históricos de `entrada/`.
 Las citas a antiguas rutas PDF se resuelven mediante el almacén: los cálculos

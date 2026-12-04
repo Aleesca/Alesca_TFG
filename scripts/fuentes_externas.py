@@ -12,9 +12,8 @@ import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = Path(".local/fuentes.json")
-# Carpetas ya creadas en los dos portátiles. Otra copia usa .local/fuentes.json.
+# Ubicación conservada para las instalaciones de Linux.
 ALMACENES = {
-    "win32": Path(r"G:\Mi unidad\00_Mecanica\00_TFG_Fuentes"),
     "linux": Path.home() / "Documents" / "00_TFG_Fuentes",
 }
 
@@ -29,7 +28,11 @@ def ruta_almacen(root=None):
         if not isinstance(raw, str) or not raw.strip():
             raise ValueError("La configuración local no indica el almacén.")
         return Path(raw).expanduser().resolve()
-    known = ALMACENES.get(sys.platform)
+    known = (
+        root.parent / "00_TFG_Fuentes"
+        if sys.platform == "win32"
+        else ALMACENES.get(sys.platform)
+    )
     if known is not None and known.is_dir():
         return known.resolve()
     raise FileNotFoundError(

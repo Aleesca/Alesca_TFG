@@ -397,12 +397,16 @@ def test_nlm_adapter_uses_real_cli_json_contract(library, tmp_path, monkeypatch)
 def test_sin_configuracion_usa_la_carpeta_del_sistema(tmp_path, monkeypatch):
     repo = tmp_path / "repo"
     M.write_json(repo / M.CATALOG, M.read_json(ROOT / M.CATALOG))
-    store = tmp_path / "00_TFG_Fuentes"
-    store.mkdir()
-    monkeypatch.setattr(F.sys, "platform", "linux")
-    monkeypatch.setitem(F.ALMACENES, "linux", store)
+    windows_store = tmp_path / "00_TFG_Fuentes"
+    linux_store = tmp_path / "almacen-linux"
+    windows_store.mkdir()
+    linux_store.mkdir()
     library = M.Library(repo)
-    assert library.storage() == store.resolve()
+    monkeypatch.setattr(F.sys, "platform", "win32")
+    assert library.storage() == windows_store.resolve()
+    monkeypatch.setattr(F.sys, "platform", "linux")
+    monkeypatch.setitem(F.ALMACENES, "linux", linux_store)
+    assert library.storage() == linux_store.resolve()
     monkeypatch.setattr(F.sys, "platform", "darwin")
     with pytest.raises(FileNotFoundError, match="almacén externo"):
         library.storage()
