@@ -4,27 +4,21 @@
 
 El único escenario de demanda activo es `V300000`, con 300.000 piezas
 buenas/año por familia. Cada resultado de producción, almacenamiento y encaje
-identifica su escenario. Los encajes conceptuales conservan el programa base
-de culata y cigüeñal, con auxiliares y almacenamiento íntegramente interior.
-La ampliación por la tapa y los límites del programa están en la
+identifica su escenario. Las cuatro implantaciones conservan la nave U-45-COM,
+con culata, tapa de culata, cigüeñal, auxiliares y almacenamiento interior.
+Los límites del programa están en la
 [definición del emplazamiento](../docs/definicion-emplazamiento.md).
 El proyecto constructivo y los costes y plazos de obra quedan fuera.
 
-La revisión parte actualmente **sin candidaturas conceptuales activas**
-(`seleccion.json` con `candidaturas_activas: []` y `preseleccion.json` con
-`finalistas: []`), tras retirar `PLATEA LI-1.7` (`ESP-ARA-01`) y `PLAZA ALI-30`
-(`ESP-ARA-03`) junto con sus datos y geometrías al comprobar que no admiten el
-programa exterior completo de `U-45` comercial. `A Reigosa P-08` se retiró
-previamente por decisión autoral para priorizar margen de ampliación, sin
-declararla incompatible ni fijar un umbral universal de superficie. No se
-amplía la investigación de agrupaciones sin acreditar continuidad, disponibilidad
-y régimen urbanístico compatible.
+La revisión compara las [cuatro candidaturas activas](../docs/definicion-emplazamiento.md#cuatro-alternativas-de-implantación-u-45-com)
+de `preseleccion.json` y `seleccion.json`. Las dos agrupaciones se estudian
+bajo las condiciones geométricas, comerciales y urbanísticas de la
+[ficha de parcela](especificacion-parcela.md#uso-acceso-y-agrupación).
 Una extensión mayor no es automáticamente ineficiente. Una ampliación necesita
 un contorno y un aprovechamiento preliminar comprobables.
 
-El inventario `data/emplazamiento/identificacion-inmuebles.json` conserva el
-esquema de registro y los antecedentes como análisis interno, listo para cargar
-cuatro nuevas candidaturas compatibles con `U-45` comercial. `preseleccion.json`
+El inventario `data/emplazamiento/identificacion-inmuebles.json` conserva las
+cuatro candidaturas y los antecedentes del análisis interno. `preseleccion.json`
 recoge la regla documental y delimita las candidaturas activas de la memoria y
 de `comparacion-criterios.json`. La preselección prioriza parcelas individuales
 y contornos definidos mediante GML o plano oficial acotado. No clasifica
@@ -44,19 +38,10 @@ límite y condiciones pendientes. No son una distribución definitiva ni un
 proyecto constructivo. El encaje aporta evidencia para la admisibilidad, sin
 añadir un criterio ni alterar los quince pesos.
 
-La implantación preliminar comparada parte de reservas cubiertas de 7.451,06–9.679,12 m².
-Los 2.228,06 m² de diferencia son incertidumbre del programa inicial, no
-ampliación futura. La plantilla rectangular común de 110,3 × 98,2 m
-(10.831,46 m²) acomoda ocho reservas con pasillos; no fija capacidad
-industrial ni distribución definitiva. El almacén de referencia de 4.811,06 m²
-permanece condicionado por las hipótesis de bastidores, niveles y operación.
-Se autorizó estudiar una alternativa de dos niveles de 125,7 × 110,4 m
-(13.877,28 m²) y un almacén de 7.039,50 m², además de stocks de 1–2 jornadas;
-esas dimensiones no permiten inferir capacidad real. El autor acepta el
-25-10-2026 la hipótesis geométrica de tres niveles, pasillo de 4,2 m y
-1–2 jornadas de preformas y retornables. Que el stock de ciclo, el material
-en curso, la cuarentena y la recepción sigan sin cifra es propio de esta fase
-y no impide cerrar el emplazamiento.
+La nave de referencia es de 193,0 × 125,2 m, con 24.163,60 m² en planta baja
+y 25.603,60 m² construidos al contabilizar `SUP-08` en tres plantas. Se
+conservan las mismas reservas interiores y los módulos exteriores definidos
+en la ficha de parcela para cada tipo de implantación.
 
 El crecimiento se comprueba por separado, manteniendo nave inicial, exteriores
 y recorridos. Se registran contornos, conexión a nave y límites urbanísticos
@@ -123,31 +108,23 @@ cuentan dos veces.
 
 ## Quince criterios y economía
 
-Los quince criterios se ponderan mediante AHP jerárquico: una matriz 3 × 3
-compara continuidad, economía/personas y entorno; tres matrices 5 × 5 comparan
-sus criterios. `juicios-ahp.json` contiene los 33 pares independientes,
-recíprocos y su justificación. El autor ratificó los 33 juicios y las rúbricas
-actuales el 25-10-2026; no se atribuye una elicitación original de pares.
-La escala admite 1 a 9 y sus inversos, con diagonal unidad. Se obtiene el
-autovector principal positivo normalizado y el peso global es el producto de
-prioridad de grupo y prioridad local. Se calcula CI=(lambda_max-n)/(n-1) y
-CR=CI/RI; se adoptan RI3=0,52 y RI5=1,11 de la tabla 5 de Saaty (2008),
-referencia existente `saaty2008measurement`. CR>0,10 rechaza la matriz; no se
-corrigen juicios para favorecer una candidatura. La menor importancia de
-Demanda local se expresa en los pares, sin prefijar su porcentaje.
+Cada candidatura se puntúa de 0 a 100 por criterio mediante una medida o un
+nivel cualitativo acreditado. Las rúbricas son comunes y se fijan con
+independencia de los extremos de las alternativas. Para obtener la nota
+global se suman los productos de cada nota por su peso. Los pesos proceden de
+las prioridades directas y se normalizan una vez a suma uno. La rúbrica actual
+de facilidad gubernamental conserva el peso del factor de apoyo público de
+la matriz original. Los juicios por pares y sus comprobaciones de
+consistencia se conservan en `juicios-ahp.json` como antecedente del AHP.
 
-Las alternativas se valoran mediante rúbricas absolutas comunes de 0–100,
-independientes de sus valores extremos. El AHP se aplica a las preferencias
-entre criterios; no se simulan comparaciones de alternativas dividiendo notas,
-ceros o ausencias, ni se atribuye al autor una elicitación no realizada.
-`calcular_ahp_criterios.py` recalcula y sincroniza pesos; el evaluador vuelve a
-resolver las matrices y rechaza entradas con pesos desfasados. Las prioridades
-directas anteriores son auxiliares y no gobiernan el balance vigente.
-
-Una nota ausente conserva [0,100]; no se imputa cero ni media, ni se
-renormaliza sobre notas conocidas. El evaluador rechaza duplicados, criterios
-ajenos, pesos distintos e intervalos inválidos. La suma ponderada mantiene
-las cotas analíticas, sin atribuirles confianza probabilística.
+En una ficha sin dato suficiente, el intervalo de 0 a 100 es un diagnóstico
+de evidencia pendiente. Las cotas más estrechas se fundamentan en los tramos
+de la rúbrica compatibles con la documentación. La amplitud total en puntos
+es la suma de las amplitudes de cada criterio multiplicadas por su peso. El
+evaluador exige notas puntuales o cotas de amplitud máxima de 3 puntos para
+todas las candidaturas comparadas antes de registrar la elección. Mantiene
+los quince pesos al diagnosticar las lagunas y rechaza pesos desfasados,
+criterios duplicados e intervalos inválidos.
 
 Las rúbricas de `criterios-usuario.json` fueron ratificadas el 25-10-2026:
 
@@ -177,21 +154,29 @@ Las rúbricas de `criterios-usuario.json` fueron ratificadas el 25-10-2026:
   explícito, instalación, LER y operación pertinentes dentro de 90 minutos por
   carretera en ambos sentidos, usando max(ida,vuelta). R4 y R13 se distinguen;
   almacenamiento previo no se presenta como reciclaje final ni como contrato.
+- **Restricciones medioambientales (regla simplificada, 03-12-2026):** atiende
+  exclusivamente a la calificación del suelo para uso industrial (penalizando
+  al mínimo o descartando alternativas que requieran recalificación por
+  sobrecoste de adaptación) y a la disponibilidad de saneamiento en cada
+  parcela o parque, sin análisis exhaustivo de legislación medioambiental
+  específica; condiciones equivalentes reciben la misma puntuación (`100` si
+  ambas constan, `50` si falta acreditar saneamiento, `0` si exige
+  recalificación).
 - Salario de Oficial de Primera del metal y empleo manufacturero/FP pertinente
   conservan sus bases comparables. Salario convencional, coste empresarial y
   personal disponible son conceptos distintos. Agua atiende a refrigeración y
   lavado: tarifa y servicio publicado no acreditan caudal o calidad A-04.
 
-El indicador Precio Suelo conserva su rúbrica unitaria y recibe el peso AHP. El contraste de
+El indicador Precio Suelo conserva su rúbrica unitaria y su peso directo. El contraste de
 adquisición añade el desembolso de la candidatura completa sobre una base común
 sin IVA, obra ni bonificaciones condicionadas. Para agrupaciones suma ofertas
 y deriva el unitario medio con la cabida comercial. No multiplica medias de
 polígono para inventar ofertas individuales. La utilidad de reservas se expone
 aparte; no se añade un decimosexto criterio ni se redistribuyen prioridades.
 
-La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024) y Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real; no estima formalización, partición ni acometidas.
+La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024), Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025) y Albacete 38,18 EUR/m² (dos operaciones en Caudete y Almansa, pliegos PCSP 2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real; no estima formalización, partición ni acometidas.
 
-Las notas de contexto territorial mantienen sus límites y usan los pesos AHP. Se revisa la atribución de rutas,
+Las notas de contexto territorial mantienen sus límites y usan los pesos directos. Se revisa la atribución de rutas,
 umbrales y parámetros específicos cuando cambie la identidad física del estudio.
 
 Logística mantiene los arcos Ourense, Aretxabaleta y Valladolid, con Steyr como
@@ -205,9 +190,8 @@ Las definiciones completas están en los criterios de la memoria.
 ## Resultados y comprobación
 
 `evaluar_comparacion_emplazamientos.py` genera `balance-criterios.json`.
-`seleccion.json` registra el estado `en_revision`, sin identidad elegida.
-La elección definitiva se ha retirado. Ante una futura decisión explícita,
-el evaluador exige que la identidad elegida
+`seleccion.json` registra el estado de la decisión y la justificación cuando
+se adopta una candidatura. El evaluador exige que la identidad elegida
 tenga notas y encaje comparados, comprobaciones geométricas satisfactorias
 y, cuando la decisión lo requiere, una ampliación identificada. No exige ni
 fabrica dominancia matemática. El resultado conserva la aptitud inconclusa;
@@ -215,9 +199,8 @@ la sensibilidad conserva la ausencia de elección o propaga una decisión
 declarada, sin elegir otra por algoritmo.
 `calcular_sensibilidad_ahp.py` utiliza las candidaturas del balance
 bajo su mismo alcance, incluido el modo académico condicionado; modifica un
-peso ±10 % y ±20 % y reescala los restantes. Añade la perturbación de cada juicio AHP al vecino inmediato de la escala,
-recalcula las prioridades y rechaza los casos con CR>0,10. No propone
-una ubicación por mayor cota inferior. Sin dos candidaturas comparables devuelve
+peso ±10 % y ±20 %, reescala los restantes y guarda los ensayos en
+`sensibilidad-ponderada.json`. Sin dos candidaturas comparables devuelve
 `no_calculable`. Los intervalos son posibilidades analíticas, no estadísticos.
 La logística BASE usa su nota de referencia puntual; la sensibilidad al
 destino y al reparto de arcos se calcula aparte. La elección para el TFG se
@@ -249,9 +232,9 @@ admisibilidad integral acreditados. Los retranqueos y contornos se aplican
 según el planeamiento y la ficha o GML de cada nueva candidatura.
 
 Los dibujos se publican en hojas independientes A4 apaisadas, sin ejes ni
-cuadrícula, a escala común 1:1500 en el PDF original al 100 % y con barra métrica
+cuadrícula, a escala común 1:2000 en el PDF original al 100 % y con barra métrica
 para su reproducción en la memoria. Cada alternativa ocupa una página también
-en las colecciones PDF. La memoria conserva una figura por hoja.
+en las colecciones PDF.
 Los rótulos usan tipografía romana y nombran directamente cada zona, sin
 leyenda. Se emplean «Reserva para producción y servicios de planta», «Reserva
 para ampliación», «Patio de maniobras», «Aparcamiento de personal», «Acceso de
@@ -259,23 +242,20 @@ vehículos pesados» y «Acceso de personal». El interior separa las ocho
 reservas funcionales y los corredores acotados, sin equipararlos a dotaciones
 de máquinas ni superficies definitivas; el acceso de personal
 no se equipara a un itinerario exclusivamente peatonal. Las bases bibliográficas
-de la nomenclatura se citan en la memoria. Las exportaciones `*-memoria.pdf` aprovechan el espacio de
-la página con un campo ajustado a cada parcela y rótulos mayores; su escala
-se lee en la barra métrica, sin atribuirles la escala física de los originales.
+de la nomenclatura se citan en la memoria. La colección `encajes-finalistas-ajustado.pdf`
+aprovecha la página con un campo adaptado a cada parcela y rótulos mayores.
+En esa colección la escala se lee en la barra métrica.
 
 El patio se reserva como rectángulo completo junto a la nave: no se recorta
 contra la punta triangular para aparentar cabida. Se comprueba su contención,
 su contacto con la fachada y su fondo perpendicular libre, que se acota.
 La referencia de 32 m delante del muelle procede de la NTP 1076 del INSHT
 (2016), para semirremolques; es buena práctica de estudio, sin validar conjuntos
-de 25,25 o 32 m. Los muelles de estudio quedan en dos frentes del bloque
-de almacén, entrada y salida. La fachada de producción no tiene muelles. El
-diagnóstico de retroceso a esos frentes mide la maniobra como insuficiente.
-El conjunto de 16,49 m llega en retroceso recto donde el fondo alcanza. El
-giro de estudio de 15 m no cabe en ninguna de las playas evaluadas. Siguen abiertos la espera, el desacople, la emergencia y el enlace con la
-calle. El solape de 0 m² no valida la simultaneidad. Reproducir el cálculo no
-autoriza la operación ni certifica el barrido. La superficie de recepción
-permanece null.
+de 25,25 o 32 m. Los muelles de recepción y expedición comparten el frente
+oeste del programa U-45-COM. El diagnóstico distingue el retroceso desde una
+pose prealineada, el giro local de salida de radio 15 m y la continuidad del
+recorrido desde la calle. Los resultados y pendientes están en la
+[definición del emplazamiento](../docs/definicion-emplazamiento.md#accesos-preliminares).
 
 Los exteriores y las piezas de crecimiento se contrastan con cada nueva
 configuración, sin trasladar las superficies del esquema auxiliar de tres
