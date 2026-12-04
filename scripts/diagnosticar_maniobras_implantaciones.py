@@ -67,11 +67,18 @@ def docks_for(case, config):
     return docks
 
 
-def simulate_route(spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=None):
+def simulate_route(
+    spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=None, initial_state=None
+):
     """Integra un vehículo sobre una traza de emplazamiento y conserva cada pose."""
     tractor, chain, variants = motor.make_vehicle(spec, link_axle_m, dolly_delta_m)
-    x, y, heading = route_spec["start"]
-    state = [x, y] + [heading] * (1 + len(chain))
+    if initial_state is None:
+        x, y, heading = route_spec["start"]
+        state = [x, y] + [heading] * (1 + len(chain))
+    else:
+        if len(initial_state) != 3 + len(chain):
+            raise ValueError("El estado inicial debe contener posición y todos los rumbos")
+        state = list(initial_state)
     sweeps = [[] for _ in range(1 + len(chain))]
     poses = []
     station = 0.0

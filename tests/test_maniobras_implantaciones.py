@@ -135,3 +135,27 @@ def test_rk4_maneuver_reaches_target_dock_and_checks_outside_sweep():
     assert math.isclose(state[0], 11.625, abs_tol=0.02)
     assert math.isclose(state[1], 50.0, abs_tol=0.02)
     assert abs(motor.wrap_angle(state[2])) < 1e-6
+
+
+def test_split_route_preserves_all_articulations():
+    spec = {"geometria": "b_double"}
+    kwargs = {"link_axle_m": 7.5}
+    first = ("giro", 15 * math.pi / 2, 1 / 15, 1)
+    second = ("recta", 12, 0, 1)
+    start = [0, 0, 0]
+    _, _, _, _, _, _, _, rows, *_ = diagnosis.simulate_route(
+        spec, {"start": start, "segments": [first]}, **kwargs
+    )
+    state = [*rows[0]["center"], *(row["heading_rad"] for row in rows)]
+    assert abs(state[2] - state[3]) > 0.1
+    _, _, _, _, _, _, _, resumed, *_ = diagnosis.simulate_route(
+        spec, {"segments": [second]}, initial_state=state, **kwargs
+    )
+    _, _, _, _, _, _, _, uninterrupted, *_ = diagnosis.simulate_route(
+        spec, {"start": start, "segments": [first, second]}, **kwargs
+    )
+    for a, b in zip(resumed, uninterrupted, strict=True):
+        assert a["center"] == pytest.approx(b["center"], abs=1e-8)
+        assert a["heading_rad"] == pytest.approx(b["heading_rad"], abs=1e-8)
+    with pytest.raises(ValueError):
+        diagnosis.simulate_route(spec, {"segments": []}, initial_state=[0, 0, 0], **kwargs)
