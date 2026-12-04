@@ -19,8 +19,6 @@ def main():
     result = ponderar(_datos_sqlite.load(source))
     criteria_path = ROOT / "data/emplazamiento/criterios-usuario.json"
     criteria = _datos_sqlite.load(criteria_path)
-    if criteria.get("ponderacion", {}).get("metodo") == "ponderacion_directa":
-        raise ValueError("Los juicios AHP son un antecedente de la evaluación vigente")
     if set(result["pesos"]) != {r["nombre"] for r in criteria["criterios"]}:
         raise ValueError("Los criterios del AHP no corresponden a las rubricas")
     for row in criteria["criterios"]:

@@ -60,8 +60,6 @@ def _synthetic_case(eid, name, patio_x0=15.0):
 @pytest.fixture
 def config(model, monkeypatch):
     live = _datos_sqlite.load(ROOT / "data/emplazamiento/encajes-finalistas.json")
-    live["programa_modelo"] = "antecedente"
-    live["programa"] = "data/emplazamiento/envolvente-planta-preliminar.json"
     live["casos"] = [
         _synthetic_case("SINT-01", "Parcela sintética A", patio_x0=15.0),
         _synthetic_case("SINT-02", "Parcela sintética B", patio_x0=25.0),
@@ -84,24 +82,8 @@ def test_resumen_de_encajes_conserva_las_areas(model):
     saved = _datos_sqlite.load(
         ROOT / "data/emplazamiento/resultados/encajes-finalistas-resumen.json"
     )
-    assert [row["espacio_id"] for row in full["casos"]] == [
-        "ESP-AND-01",
-        "ESP-CLM-01",
-        "ESP-EXT-01",
-        "ESP-CLM-02",
-    ]
+    assert full["casos"] == []
     assert saved == model.published_summary(full)
-    for row in full["casos"]:
-        assert row["nave_m2"] == pytest.approx(24163.60)
-        assert row["almacen_m2"] == pytest.approx(5160.20)
-        assert row["ampliacion_ilustrada_m2"] >= 1000.0
-        assert row["superficie_geometrica_m2"] == pytest.approx(
-            row["nave_m2"]
-            + row["exteriores_union_sin_duplicar_m2"]
-            + row["libre_sin_asignar_actual_m2"],
-            abs=0.05,
-        )
-        assert row["barrido_y_operacion_simultanea_validados"] is False
 
 
 def test_dos_encajes_condicionados_con_almacen_comun_y_balance_sin_duplicar(

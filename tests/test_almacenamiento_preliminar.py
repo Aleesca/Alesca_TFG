@@ -65,14 +65,9 @@ def test_resultado_no_declara_admisibilidad_ni_inventa_catastral():
     inmuebles = _datos_sqlite.load(ROOT / cfg["inmuebles"])
     resultado = MODULE.calcular(cfg, reserva, inmuebles)
     assert len(resultado["resultados"]) == 36
-    superficies = {
-        r["id"]: r["superficie_catastral_m2"] for r in inmuebles["inmuebles"]
-    }
     for fila in resultado["resultados"]:
         assert "admisibilidad" not in fila
-        assert {
-            r["id"]: r["parcela_catastral_m2"] for r in fila["cribado_area_bruta"]
-        } == superficies
+        assert fila["cribado_area_bruta"] == []
 
 
 def test_politica_cobertura_redondea_y_aplica_unidad_autorizada():

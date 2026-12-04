@@ -35,7 +35,7 @@ def test_servicio_desconocido_no_es_ausente_ni_confirmado():
 def test_humedad_exige_periodo_completo_y_no_imputa_huecos():
     with gzip.open(ROOT / M.HUMIDITY, "rt", encoding="utf-8") as stream:
         response = json.load(stream)["responses"][0]
-    assert 0 < M.humedad_media(response) < 100
+    assert M.humedad_media(response) == pytest.approx(80.471, abs=0.001)
     for value in (None, float("nan"), 101, True):
         invalid = deepcopy(response)
         invalid["daily"]["relative_humidity_2m_mean"][0] = value
@@ -47,17 +47,26 @@ def test_humedad_exige_periodo_completo_y_no_imputa_huecos():
         M.humedad_media(invalid)
 
 
-def test_humedades_activas_conserva_identidades_vigentes():
+def test_humedades_activas_conserva_identidades_vigentes(monkeypatch):
     assert M.humedades_activas([]) == {}
-    finalists = M._datos_sqlite.load(ROOT / "data/emplazamiento/preseleccion.json")[
-        "finalistas"
-    ]
-    series = M.humedades_activas(finalists)
-    assert list(series) == finalists
-    for identity, (path, _, response) in series.items():
-        assert path == M.HUMIDITY
-        assert response["requested_point"]["espacio_id"] == identity
-        assert 0 < M.humedad_media(response) < 100
+    monkeypatch.setattr(
+        M._datos_sqlite,
+        "load",
+        lambda _path: {
+            "inmuebles": [
+                {
+                    "id": "ESP-GAL-03",
+                    "latitud": 42.4011400103365,
+                    "longitud": -8.58220990229397,
+                }
+            ]
+        },
+    )
+    series = M.humedades_activas(["ESP-GAL-03"])
+    path, _, response = series["ESP-GAL-03"]
+    assert path == M.HUMIDITY
+    assert response["requested_point"]["name"] == "A Reigosa P-08"
+    assert M.humedad_media(response) == pytest.approx(80.471, abs=0.001)
 
 
 def test_rechaza_espacio_sin_serie_propia():

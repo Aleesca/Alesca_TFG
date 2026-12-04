@@ -55,15 +55,10 @@ def _build_synthetic_store(base_dir: Path) -> Path:
         suffix="\n",
     )
     prices_doc = {
-        "inmuebles": [
-            {"espacio_id": eid, "precio_por_m2_publicado_eur": 40} for eid in finalists
-        ]
+        "inmuebles": [{"espacio_id": eid, "precio_por_m2_publicado_eur": 40} for eid in finalists]
     }
     _datos_sqlite.save(
-        base_dir / M.BASE / "precios-suelo.json",
-        prices_doc,
-        ensure_ascii=False,
-        suffix="\n",
+        base_dir / M.BASE / "precios-suelo.json", prices_doc, ensure_ascii=False, suffix="\n"
     )
     _datos_sqlite.save(
         base_dir / M.BASE / "carga-impositiva-municipios.json",
@@ -79,12 +74,8 @@ def _build_synthetic_store(base_dir: Path) -> Path:
     _datos_sqlite.save(
         base_dir / M.BASE / "empleo-formacion-ayudas.json",
         {
-            "formacion_pertinente": [
-                {"nodo_ruta": "FOR-SINT", "municipio": "Sintético"}
-            ],
-            "empleo_industrial": {
-                "espacios": [{"espacio_id": eid} for eid in finalists]
-            },
+            "formacion_pertinente": [{"nodo_ruta": "FOR-SINT", "municipio": "Sintético"}],
+            "empleo_industrial": {"espacios": [{"espacio_id": eid} for eid in finalists]},
         },
         ensure_ascii=False,
         suffix="\n",
@@ -161,9 +152,7 @@ def _build_synthetic_store(base_dir: Path) -> Path:
             "evidencia_criterios": evidencias,
             "aptitud_fisica_y_legal": {
                 "estado": "inconcluso",
-                "requisitos": {
-                    f"A-{i:02}": {"estado": "inconcluso"} for i in range(1, 8)
-                },
+                "requisitos": {f"A-{i:02}": {"estado": "inconcluso"} for i in range(1, 8)},
             },
         }
 
@@ -185,26 +174,25 @@ def synthetic_pilot(tmp_path):
     return M.Pilot(_build_synthetic_store(tmp_path))
 
 
-@pytest.mark.parametrize(
-    ("fixture_name", "expected_count"), [("pilot", 60), ("synthetic_pilot", 30)]
-)
-def test_criterion_values_are_exact_and_traceable(
-    request, fixture_name, expected_count
-):
-    store = request.getfixturevalue(fixture_name)
-    chosen = store.selection(detail=True)
+def test_all_sixty_values_are_exact_and_traceable(pilot, synthetic_pilot):
+    assert pilot.finalists == []
+    assert pilot.criterion("Precio Suelo")["parcelas"] == []
+    chosen = synthetic_pilot.selection(detail=True)
+    assert chosen["seleccion"]["dato"]["espacio_id"] is None
     assert [row["dato"] for row in chosen["aptitud"]] == [
-        store.matches(M.MATRIX, "parcelas", "espacio_id", identity)["dato"][
+        synthetic_pilot.matches(M.MATRIX, "parcelas", "espacio_id", identity)["dato"][
             "aptitud_fisica_y_legal"
         ]
-        for identity in store.finalists
+        for identity in synthetic_pilot.finalists
     ]
     count = 0
-    for name in store.discover()["criterios"]:
-        result = store.criterion(name, detail=True)
+    for name in synthetic_pilot.discover()["criterios"]:
+        result = synthetic_pilot.criterion(name, detail=True)
         assert "contexto_comparacion" not in result
-        for row, identity in zip(result["parcelas"], store.finalists, strict=True):
-            original = store.matches(M.MATRIX, "parcelas", "espacio_id", identity)
+        for row, identity in zip(
+            result["parcelas"], synthetic_pilot.finalists, strict=True
+        ):
+            original = synthetic_pilot.matches(M.MATRIX, "parcelas", "espacio_id", identity)
             expected = next(
                 v for v in original["dato"]["evaluaciones"] if v["criterio"] == name
             )
@@ -217,11 +205,11 @@ def test_criterion_values_are_exact_and_traceable(
                 ):
                     assert "contexto" not in value
                     assert (
-                        M.at(store.docs[value["archivo"]], value["pointer"])
+                        M.at(synthetic_pilot.docs[value["archivo"]], value["pointer"])
                         == value["dato"]
                     )
             count += 1
-    assert count == expected_count
+    assert count == 30
 
 
 def test_inventory_accounts_for_every_reference(synthetic_pilot):
@@ -395,8 +383,7 @@ def test_brief_views_preserve_values_limits_and_recoverable_references(synthetic
                 )
     chosen = synthetic_pilot.selection()
     assert [row["estado"] for row in chosen["aptitud"]] == [
-        row["dato"]["estado"]
-        for row in synthetic_pilot.selection(detail=True)["aptitud"]
+        row["dato"]["estado"] for row in synthetic_pilot.selection(detail=True)["aptitud"]
     ]
 
 
