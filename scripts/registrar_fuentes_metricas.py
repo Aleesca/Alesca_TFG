@@ -17,7 +17,7 @@ def main() -> None:
         "decision_alumno": {
             "retirar_085_como_disponibilidad_maquina": True,
             "redefinicion_085": (
-                "En el dimensionado preliminar vigente, 0,85 se interpreta como factor "
+                "En el dimensionado preliminar previo, 0,85 se interpreta como factor "
                 "combinado de capacidad efectiva preliminar (F_cap = 0,85, reserva frente a "
                 "variabilidad, colas y mantenimiento), no como disponibilidad técnica de CNC. "
                 "La fracción manual utilizable de operarios (f = 0,85) se mantiene."
