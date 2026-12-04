@@ -135,7 +135,7 @@ def calcular():
         },
         "salidas_y_retroceso_inverso": salidas(),
         "limites": [
-            "Las trayectorias terminan dentro del patio: falta enlace con portería, calle y acceso a esperas.",
+            "Las trayectorias se limitan al patio. El enlace con portería, calle y esperas queda fuera del modelo.",
             "El retroceso inverso parte de la articulación final indicada, no de un vehículo perfectamente alineado.",
             "La unión de poses discretas no es un barrido continuo certificado; no se conoce el límite de giro del vehículo real.",
             "Las separaciones son geométricas y no incluyen holgura de seguridad ni obstáculos.",

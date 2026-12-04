@@ -352,7 +352,7 @@ def test_equivalencia_motor_personal_ventana_real_540():
 
 
 # ---------------------------------------------------------------------------
-# 3. Equivalencia CRN 124 (H-RES-01) == ilimitado con cv=0.10 y fallo S3
+# 3. Equivalencia de H-RES-01 con dotación ilimitada, cv=0.10 y fallo S3
 # ---------------------------------------------------------------------------
 
 
@@ -769,7 +769,7 @@ def test_identidad_exacta_estancia_con_espera_personal_averia_y_cestas():
 
 
 # ---------------------------------------------------------------------------
-# 6. Regresiones y casos límite detectados en revisión T2
+# 6. Regresiones y casos límite
 # ---------------------------------------------------------------------------
 
 

@@ -741,8 +741,9 @@ usa la trayectoria `R100` alrededor de `JI1` y barre el residual tras
 trasladar el apriete a `JI2`. La envolvente real debe quedar dentro de
 R90 a la altura del apriete para conservar 4 mm de margen. Se revisa
 `JA2` a `(160; −55) mm` en el plano de junta con 2.500 N. La prueba de
-contacto y precarga es nominal. Quedan por comprobar fuerzas de corte,
-envolvente del husillo y cuerpos completos del útil.
+contacto y precarga es nominal. La [auditoría mecánica](diseno-fabricacion-estudio.md#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada)
+calcula las fuerzas de corte y revisa las interferencias del amarre estabilizado.
+El montaje completo queda fuera del contraste digital.
 
 Se reserva una máquina con cuna a 8° y recorridos mínimos de 800 × 700 ×
 500 mm. Las entradas de trayectoria exceden la caja de la pieza. Consulta
@@ -966,7 +967,7 @@ Para recalcular los tiempos desde las entradas guardadas y publicar
 | Retención de calidad | Pieza o lote sin liberar | Retirarla del flujo conforme, bloquear consumo y expedición, y aplicar la clase de su puerta y la [reserva de retención](distribucion-planta.md#retención-de-auditorías) |
 | Producto terminado | Pieza liberada pendiente de pedido o entrega | Conservar protección y estado; sin mezclar pendiente de control con disponible |
 
-No se adopta un catálogo de defectos ni una ruta de reparación. La pieza no conforme se retiene. No hay porcentajes de rechazo ni tiempos de decisión. El rechazo se segrega y recibe un destino autorizado; no se trata automáticamente como viruta de mecanizado.
+No se adopta un catálogo de defectos ni una ruta de reparación. La pieza no conforme se retiene. El [rendimiento de diseño](rendimiento-produccion.md) se aplica de forma agregada. Las puertas carecen de tasas de rechazo y tiempos de decisión asignados. El rechazo se segrega y recibe un destino autorizado; no se trata automáticamente como viruta de mecanizado.
 
 Cada espera `ESP-CUL-*` reserva tres plazas de cuna llena y una de intercambio de cunas vacías para el flujo conforme. La pieza retenida por calidad queda fuera de esas plazas. El DES de reparto local no añade por esa retención una parada de CNC. La espera de un resultado de auditoría ya previsto retiene la pieza o el lote y no reserva puesto, equipo ni persona. Los `210 s` de `CUL-R`, los `630 s` de `CUL-04` y los `96 s` de `OP-140` permanecen en su puesto. En `SUP-03`, las `1.517,3 h/año` de tapa se integran dentro de la carga humana total de laboratorio de las tres familias (`2.797,9 h/año` en [distribución de planta](distribucion-planta.md#carga-de-laboratorio-para-el-estudio)).
 

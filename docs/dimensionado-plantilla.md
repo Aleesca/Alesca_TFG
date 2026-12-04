@@ -3,9 +3,9 @@
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
 y **plantilla total en nómina**. Para `U-45` se adopta una
 [dotación operativa simulada](#cobertura-real-por-turno-sobre-u-45-comercial)
-de **101 personas por turno (78 directos y 23 indirectos)**. La nómina anual
-queda pendiente del emplazamiento y del convenio aplicable. Los campos
-pendientes se representan con `null`.
+de **101 personas por turno (78 directos y 23 indirectos)**. El
+[cálculo de nómina anual](#equivalencia-en-nómina) requiere la jornada
+aplicable, las ausencias y el cuadrante de relevos.
 
 Para avanzar con el modelo existe además una **cobertura conservadora
 ejecutable H-RES-01**: reserva personas durante todo el ciclo y la preparación,
@@ -21,9 +21,8 @@ memoria, las rutas o el parque de referencia.
 
 ## Dependencia del emplazamiento
 
-Para ejecutar este dimensionado se conserva la apertura común de **5.640 h/año**
-y el programa vigente. No se exige elegir antes una parcela, diseñar los muelles
-ni completar los costes por pieza. La posición de las máquinas se necesita
+El dimensionado por turno usa la apertura de **5.640 h/año** y el programa
+de tres familias. La posición de las máquinas se necesita
 cuando se calculan desplazamientos o se acredita atención compartida; la
 geografía interviene al fijar calendario individual y disponibilidad de personal.
 El cierre de estos bloques se trata dentro de sus entradas, sin convertirlos en
@@ -194,7 +193,7 @@ vigente.
 
 ## Roles y plantilla formal de entrada
 
-La salida `/plantilla_entrada` de `dimensionado-plantilla.json` fija **`lista_para_simular = true`** en alcance operativo por turno (`36` campos operativos completos a partir de `cobertura-turno-u45.json` y `metodo-humano-sup03.json`). Los **`3` campos de nómina anual** (`personas`, `jornada_anual_individual_h` y `ausencia_no_incluida_en_jornada`) permanecen en `null`, aplazados a la fase de selección de emplazamiento y convenio aplicable.
+La salida `/plantilla_entrada` de `dimensionado-plantilla.json` fija **`lista_para_simular = true`** en alcance operativo por turno (`36` campos operativos completos a partir de `cobertura-turno-u45.json` y `metodo-humano-sup03.json`). Los **`3` campos de nómina anual** (`personas`, `jornada_anual_individual_h` y `ausencia_no_incluida_en_jornada`) se registran como `null`.
 
 ### Cobertura real por turno sobre `U-45` comercial
 
@@ -370,11 +369,10 @@ otra vez por tres. La fracción manual `f` no sustituye a la jornada individual.
 No se descuentan dos veces descansos o ausencias ya incorporados. El techo
 anual no demuestra por sí solo que exista un cuadrante de relevos factible.
 
-La conversión a nómina anual se aplicará con la jornada del convenio provincial
-del metal correspondiente al emplazamiento que resulte elegido (Granada,
-Cuenca, Badajoz o Albacete), sin redondear cada puesto antes de sumar una
-cobertura agrupable. La nómina total requiere la jornada, las ausencias y el
-cuadrante aplicables a la dotación por turno.
+La conversión usa la jornada del convenio aplicable en el
+[emplazamiento del TFG](definicion-emplazamiento.md#estado-de-la-decisión),
+las ausencias y el cuadrante de la dotación por turno. El redondeo se aplica
+después de sumar una cobertura agrupable.
 
 ## Integración especificada y ensayo controlado
 
@@ -501,7 +499,6 @@ la [validación de SUP-08](distribucion-planta.md#validación-de-aforos-aparatos
 y el [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
 El [piloto integrado por ventanas](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual)
 registra las colas, los máximos de ocupación y la respuesta a las averías.
-Queda pendiente la nómina anual.
 
 ## Reproducción
 

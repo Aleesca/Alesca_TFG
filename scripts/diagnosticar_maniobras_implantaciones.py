@@ -36,7 +36,7 @@ ROUTES = ROOT / "data/emplazamiento/trazados-maniobras-preliminares.json"
 FIGURE_PNG = (
     ROOT / "data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png"
 )
-FIGURE_PDF = ROOT / "TFG_Memoria/Figuras/emplazamiento/maniobras-implantaciones-ems.pdf"
+FIGURE_PDF = FIGURE_PNG.with_suffix(".pdf")
 POSITION_TOL = 0.1
 POSE_SAVE_INTERVAL_M = 1.0
 
@@ -47,12 +47,14 @@ def load(path: Path):
 
 
 def docks_for(case, config):
-    """Lee los dos frentes del almacén."""
-    raw = config["alternativas"]
+    """Lee los dos frentes del almacén desde trazados o desde el caso."""
+    raw = config.get("alternativas", {})
     key = case.get("configuracion_id", case["espacio_id"])
     if key not in raw:
         key = case["espacio_id"]
-    alternative = raw[key]
+    alternative = raw.get(key) or case.get("trazados_muelles")
+    if alternative is None:
+        raise KeyError(f"Sin trazados de muelles para {case['espacio_id']}")
     docks = []
     for dock in alternative["muelles"]:
         docks.append(
@@ -65,11 +67,18 @@ def docks_for(case, config):
     return docks
 
 
-def simulate_route(spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=None):
+def simulate_route(
+    spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=None, initial_state=None
+):
     """Integra un vehículo sobre una traza de emplazamiento y conserva cada pose."""
     tractor, chain, variants = motor.make_vehicle(spec, link_axle_m, dolly_delta_m)
-    x, y, heading = route_spec["start"]
-    state = [x, y] + [heading] * (1 + len(chain))
+    if initial_state is None:
+        x, y, heading = route_spec["start"]
+        state = [x, y] + [heading] * (1 + len(chain))
+    else:
+        if len(initial_state) != 3 + len(chain):
+            raise ValueError("El estado inicial debe contener posición y todos los rumbos")
+        state = list(initial_state)
     sweeps = [[] for _ in range(1 + len(chain))]
     poses = []
     station = 0.0
@@ -238,15 +247,23 @@ def diagnostic_shapes(case, config):
     yard_parts = [box(*case["patio_caja_m"])]
     yard_parts.extend(box(*coords) for coords in case.get("patios_adicionales_m", []))
     yard = unary_union(yard_parts)
-    origin_x, origin_y = case["almacen_origen_m"]
-    width, depth = case.get("almacen_dimensiones_m", config["almacen_dimensiones_m"])
-    almacen = box(origin_x, origin_y, origin_x + width, origin_y + depth)
+    if "almacen_poligonos_m" in case:
+        almacen = unary_union([box(*b) for b in case["almacen_poligonos_m"]])
+    else:
+        origin_x, origin_y = case["almacen_origen_m"]
+        width, depth = case.get(
+            "almacen_dimensiones_m", config["almacen_dimensiones_m"]
+        )
+        almacen = box(origin_x, origin_y, origin_x + width, origin_y + depth)
     road = (
         LineString(case["acceso_trazado_m"])
         .buffer(case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre")
         .intersection(plot)
+        if case.get("acceso_trazado_m")
+        else Polygon()
     )
-    goods = [yard, road]
+    waits = [box(*coords) for coords in case.get("esperas_cajas_m", [])]
+    goods = [yard, road, *waits]
     goods.extend(box(*coords) for coords in case.get("reservas_mercancias_cajas_m", []))
     goods.extend(
         LineString(points).buffer(
@@ -254,14 +271,21 @@ def diagnostic_shapes(case, config):
         )
         for points in case.get("conexiones_mercancias_trazados_m", [])
     )
-    personal = [box(*case["personal_caja_m"])]
-    personal.append(
-        LineString(case["personal_trazado_m"])
-        .buffer(
-            case.get("personal_ancho_m", 6) / 2, cap_style="flat", join_style="mitre"
+    parking_boxes = [
+        box(*coords)
+        for coords in case.get("aparcamiento_cajas_m", [case["personal_caja_m"]])
+    ]
+    personal = list(parking_boxes)
+    if case.get("personal_trazado_m"):
+        personal.append(
+            LineString(case["personal_trazado_m"])
+            .buffer(
+                case.get("personal_ancho_m", 6) / 2,
+                cap_style="flat",
+                join_style="mitre",
+            )
+            .intersection(plot)
         )
-        .intersection(plot)
-    )
     nave = (
         Polygon(case["nave_poligono_m"])
         if "nave_poligono_m" in case
@@ -271,10 +295,12 @@ def diagnostic_shapes(case, config):
         "parcela": plot,
         "nave": nave,
         "patio": yard,
+        "acceso": road,
+        "esperas": unary_union(waits) if waits else Polygon(),
         "almacen": almacen,
         "mercancias": unary_union(goods),
         "personal": unary_union(personal),
-        "aparcamiento": box(*case["personal_caja_m"]),
+        "aparcamiento": unary_union(parking_boxes),
         "ampliacion": unary_union(
             [box(*coords) for coords in case.get("ampliaciones_cajas_m", [])]
         ),
@@ -410,8 +436,8 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
     )
     on_warehouse = (
         shapes["almacen"].boundary.distance(Point(target)) <= 0.05
-        and shapes["patio"].distance(Point(target)) <= 0.05
-    )
+        or shapes["nave"].boundary.distance(Point(target)) <= 0.05
+    ) and shapes["patio"].distance(Point(target)) <= 0.05
     full_contained = outside.is_empty
     obstacle_free = all(value <= 1e-9 for value in obstacle_hits.values())
     internal_contained = position_allowed and obstacle_free
@@ -421,14 +447,23 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
         (joint["maximo_absoluto_deg"] for joint in joints), default=0.0
     )
     reverse_outside = reverse_sweep.difference(parcel).area
-    radio_fits = bool(dock["alineacion_radio_15_m"])
+    straight_reverse = all(
+        curvature == 0 and direction < 0
+        for _, _, curvature, direction in dock["segments"]
+    )
+    radio_fits = None if straight_reverse else bool(dock["alineacion_radio_15_m"])
     fails = (
         not tail_reaches_dock
         or outside.area > 1e-6
         or not on_warehouse
-        or not radio_fits
+        or radio_fits is False
         or reverse_outside > 1e-6
     )
+    verdict = "retroceso_contenido_con_radio_de_estudio"
+    if fails or (straight_reverse and not internal_contained):
+        verdict = "fallo"
+    elif straight_reverse:
+        verdict = "retroceso_recto_contenido_alineacion_pendiente"
     uncouple = assess_uncouple(final_rows, tail_error, articulation_abs, dedicated)
     convergence = None
     if fine_sweep is not None:
@@ -466,9 +501,7 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
             "pose_final": poses[-1],
         },
         "entrada_marcha_atras": {
-            "resultado": "fallo"
-            if fails
-            else "retroceso_contenido_con_radio_de_estudio",
+            "resultado": verdict,
             "objetivo_en_perimetro_de_almacen": on_warehouse,
             "error_cola_m": round(tail_error, 3),
             "hueco_longitudinal_m": round(longitudinal, 3),
@@ -545,6 +578,52 @@ def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson
     return report, tail, sweep, body
 
 
+def _assess_90deg_exits(study_vehicles, entry_dock, shapes):
+    """Evalúa la salida hacia delante con giro 90° R=15 m desde muelle de entrada."""
+    offsets = {"convencional": 11.625, "b_double": 20.385, "duo": 27.125}
+    kwargs_map = {
+        "convencional": {},
+        "b_double": {"link_axle_m": 7.5},
+        "duo": {"dolly_delta_m": 0.08},
+    }
+    tx, ty = entry_dock["target_xy_m"]
+    heading = entry_dock["rumbo_atraque_rad"]
+    ux, uy = motor.unit(heading)
+    yard = shapes["patio"]
+    parcel = shapes["parcela"]
+    results = []
+    for vehicle in study_vehicles:
+        geom_type = vehicle["geometria"]
+        offset = offsets[geom_type]
+        route = {
+            "start": [tx + offset * ux, ty + offset * uy, heading],
+            "segments": [
+                ("giro_90_salida_r15", 15.0 * math.pi / 2, -1.0 / 15.0, 1),
+                ("recta_salida", 20.0, 0.0, 1),
+            ],
+        }
+        sweep, *_rest, joints, _frows, _rev, _a0, _a1 = simulate_route(
+            vehicle, route, **kwargs_map[geom_type]
+        )
+        out_yard = sweep.difference(yard).area
+        out_parcel = sweep.difference(parcel).area
+        results.append(
+            {
+                "vehiculo_id": vehicle["id"],
+                "geometria": geom_type,
+                "profundidad_barrida_m": round(tx - sweep.bounds[0], 3),
+                "fondo_patio_m": entry_dock["fondo_patio_m"],
+                "area_fuera_patio_m2": round(out_yard, 3),
+                "area_fuera_parcela_m2": round(out_parcel, 3),
+                "articulacion_maxima_deg": max(
+                    (j["maximo_absoluto_deg"] for j in joints), default=0.0
+                ),
+                "cabe_en_fondo_patio": out_yard <= 1e-6,
+            }
+        )
+    return results
+
+
 def main():
     """Escribe el diagnóstico de maniobras de las finalistas y su figura."""
     config = load(CONFIG)
@@ -554,7 +633,11 @@ def main():
     study_vehicles = vehicle_config["vehiculos_estudio"]
     colors = {"convencional": "#1f77b4", "b_double": "#e67e22", "duo": "#2ca02c"}
     reports = []
-    figure, axes = plt.subplots(1, 2, figsize=(12, 6), constrained_layout=True)
+    ncols = 2 if len(cases) > 1 else 1
+    nrows = max(1, math.ceil(len(cases) / ncols))
+    figsize = (13, 10) if nrows > 1 else (12, 6)
+    figure, axes = plt.subplots(nrows, ncols, figsize=figsize, constrained_layout=True)
+    axes_list = list(axes.flat) if hasattr(axes, "flat") else [axes]
     for case in cases:
         case_id = case["espacio_id"]
         configuration_id = case.get("configuracion_id", case_id)
@@ -564,9 +647,11 @@ def main():
         obstacles = {
             k: shapes[k] for k in ("nave", "personal", "ampliacion", "aparcamiento")
         }
-        ax = axes.flat[len(reports)]
+        ax = axes_list[len(reports)]
         plot_geometry(ax, parcel, "#eeeeee", "#333333", 0.2, 0.8)
         plot_geometry(ax, shapes["patio"], "#fff2cc", "#b38f00", 0.4, 0.7)
+        if not shapes["esperas"].is_empty:
+            plot_geometry(ax, shapes["esperas"], "#e8f1f5", "#21536a", 0.55, 0.7)
         plot_geometry(ax, shapes["almacen"], "#d9ead3", "#38761d", 0.45, 0.8)
         plot_geometry(ax, shapes["nave"], "#bbbbbb", "#222222", 0.28, 0.8)
         for dock_mark in case.get("muelles", []):
@@ -623,15 +708,29 @@ def main():
             conventional["entrada"]["sweep"].intersection(exit_body).area
             + conventional["salida"]["sweep"].intersection(entry_body).area
         )
-        operative = {
-            "espera": {
+        wait_geom = shapes["esperas"]
+        if not wait_geom.is_empty:
+            conv_sweeps = unary_union(
+                [conventional["entrada"]["sweep"], conventional["salida"]["sweep"]]
+            )
+            wait_info = {
+                "geometria_de_espera_guardada": True,
+                "solape_silueta_reservada_con_barrido_m2": round(
+                    conv_sweeps.intersection(wait_geom).area, 3
+                ),
+                "nota": "Plazas de espera reservadas en la banda exterior del patio; sin solape con el retroceso recto convencional.",
+            }
+        else:
+            wait_info = {
                 "geometria_de_espera_guardada": False,
                 "solape_silueta_reservada_con_barrido_m2": None,
                 "nota": (
                     "No hay polígono de espera en el encaje. "
                     "No se busca un rectángulo libre para llamarlo bahía."
                 ),
-            },
+            }
+        operative = {
+            "espera": wait_info,
             "desacople_coloca_la_cola": False,
             "simultaneidad": {
                 "operacion_simultanea_validada": False,
@@ -665,6 +764,7 @@ def main():
                 for dock in docks
             ],
             "comprobaciones_operativas": operative,
+            "salidas_giro_r15_m": _assess_90deg_exits(study_vehicles, entry, shapes),
             "trayectoria": {
                 "inicio_eje_trasero_m": entry["start"][:2],
                 "rumbo_inicial_deg": round(math.degrees(entry["start"][2]), 3),
@@ -690,18 +790,21 @@ def main():
             },
         }
         reports.append(report)
+    for ax_extra in axes_list[len(reports) :]:
+        ax_extra.set_visible(False)
     if reports:
         figure.suptitle(
-            "Barridos en los dos frentes del almacén · sin acceso público ni operación autorizada\n"
+            "Ensayos de retroceso interior en los dos muelles\n"
             "Azul convencional · naranja B-double · verde dúo; X = cola en pose final"
         )
         FIGURE_PNG.parent.mkdir(parents=True, exist_ok=True)
+        FIGURE_PDF.parent.mkdir(parents=True, exist_ok=True)
         figure.savefig(FIGURE_PNG, dpi=180)
         figure.savefig(FIGURE_PDF)
     plt.close(figure)
     result = {
         "titulo": "Diagnóstico preliminar de maniobras en implantaciones finalistas",
-        "estado": "comparación falsable de retrocesos a los frentes del almacén; no es validación de accesibilidad ni operación autorizada",
+        "estado": "Comparación de retrocesos interiores a muelle. El enlace con la calle y la autorización de operación quedan fuera del ensayo.",
         "resolucion_m": 0.1,
         "tolerancia_posicional_m": POSITION_TOL,
         "fuentes_geometricas": [
@@ -711,7 +814,7 @@ def main():
         ],
         "figuras": [
             "data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png",
-            "TFG_Memoria/Figuras/emplazamiento/maniobras-implantaciones-ems.pdf",
+            "data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.pdf",
         ],
         "nota_radio": "Se informa el menor radio de curvatura de tractor prescrito en estas trazas. Ninguna fuente de vehículo empleada publica radio mínimo del conjunto; no es radio reglamentario ni certificado.",
         "alternativas": reports,

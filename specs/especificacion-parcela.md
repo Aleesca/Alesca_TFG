@@ -3,7 +3,7 @@
 Cribado documental para la planta de mecanizado de culatas, tapas y cigüeñales.
 La [decisión de distribución interior](../docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)
 adopta **`U-45` comercial** y conserva **`I-45` comercial** como antecedente
-comparado. Esta ficha define los [requisitos vigentes de parcela](#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial).
+comparado. Esta ficha define los [requisitos de parcela](#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial).
 El encaje definitivo se comprueba sobre el contorno y las afecciones de cada finca.
 
 ## Implantación exterior
@@ -14,7 +14,7 @@ El encaje definitivo se comprueba sobre el contorno y las afecciones de cada fin
 | Fondo perpendicular libre | 32 m como umbral de cribado para semirremolque convencional en cada frente. | 32 m como umbral de cribado para semirremolque convencional en el frente común. |
 | Espera interior | Una posición de cribado por flujo, fuera del barrido. | Dos posiciones de cribado en total, una por flujo, fuera del barrido compartido. |
 
-Los 32 m son una recomendación de la [NTP 1076 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad). La NTP contempla 30 m con al menos 2 m entre camiones y recomienda 3,7 m mínimos entre ejes de puertas. Se usan los 32 m para el cribado. La aceptación exige comprobar con trayectoria barrida el acceso desde la calle, la aproximación, el retroceso, el atraque y la salida hacia delante, con los vehículos en muelle y las posiciones de espera ocupadas. Ampliar el fondo si la trayectoria lo necesita. Para la espera del conjunto convencional de estudio de 16,49 m se parte de dos rectángulos de 20 × 4 m cada uno, con accesos comprobados aparte. El número definitivo depende de los picos de llegada, el tiempo de servicio, el número de puertas y la política de citas. Comprobar por separado los escenarios EMS (25,25 m) y dúo-tráiler (31,99 m) si forman parte de la operación prevista, incluidos espera, posible desacople y acceso autorizado desde la red exterior. Geometrías en el registro `data/emplazamiento/vehiculos-preliminares.json#/vehiculos_estudio` y [diagnóstico previo](../docs/definicion-emplazamiento.md#accesos-preliminares).
+Los 32 m son una recomendación de la [NTP 1076 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad). La NTP contempla 30 m con al menos 2 m entre camiones y recomienda 3,7 m mínimos entre ejes de puertas. Se usan los 32 m para el cribado. La aceptación exige comprobar con trayectoria barrida el acceso desde la calle, la aproximación, el retroceso, el atraque y la salida hacia delante, con los vehículos en muelle y las posiciones de espera ocupadas. Ampliar el fondo si la trayectoria lo necesita. Para la espera del conjunto convencional de estudio de 16,49 m se parte de dos rectángulos de 20 × 4 m cada uno, con accesos comprobados aparte. El número definitivo depende de los picos de llegada, el tiempo de servicio, el número de puertas y la política de citas. EMS (25,25 m) y dúo-tráiler (31,99 m) se contrastan aparte, como llegadas ocasionales, no como flota simultánea con el articulado ni entre sí. El fondo de cribado no se amplía por esos escenarios. El autor lo fijó el 4 de diciembre de 2026. Geometrías en el registro `data/emplazamiento/vehiculos-preliminares.json#/vehiculos_estudio` y [diagnóstico previo](../docs/definicion-emplazamiento.md#accesos-preliminares).
 
 En el dibujo, los 50 m de contacto de `OP-OUT` con `ALM-PT` son interiores. `OP-OUT` tiene 12 m de contacto con fachada en cada alternativa. `OP-IN` tiene 42 m de fachada en I y 12 m en U, con 5 m entre los bloques de muelle de U. La hipótesis de puertas y alternancia de la configuración comercial figura en [operación y barrido del frente oeste](#operación-y-barrido-del-frente-oeste).
 
@@ -95,13 +95,13 @@ el pasillo con la unidad cargada, las maniobras, las protecciones, los
 cruces y el régimen de circulación.
 [Retráctiles y estanterías](../docs/inventario-equipos-comerciales.md#estanterías-y-manutención).
 
-El esquema sin compactar y sus variantes intermedias se conservan como
-[encaje comercial vigente](../docs/distribucion-planta.md#intralogística-unidades-de-transferencia-y-encaje-comercial-compactado)
-y en `encaje-espacial-iu.json#/envolvente_y_emplazamiento`.
+El [encaje comercial compactado](../docs/distribucion-planta.md#intralogística-unidades-de-transferencia-y-encaje-comercial-compactado)
+fija la geometría de referencia. El esquema sin compactar y sus variantes
+quedan documentados en `encaje-espacial-iu.json#/envolvente_y_emplazamiento`.
 
 ### Requisitos de parcela impuestos por la referencia interior U-45 comercial
 
-La selección de **`U-45` comercial** como configuración interior de referencia ([decisión `I` vs `U`](../docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)) impone al emplazamiento las siguientes condiciones mínimas de admisión geométrica y logística. `I-45` comercial permanece como antecedente comparado. La selección definitiva de finca sigue abierta. Tanto `U-45-COM` como `I-45-COM` cuentan con encaje interior y contraste dinámico de manutención simétrico en `encaje-comercial.json` y `contraste-manutencion-comercial-iu.json`.
+La selección de **`U-45` comercial** como configuración interior de referencia ([decisión `I` vs `U`](../docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)) impone al emplazamiento las siguientes condiciones mínimas de admisión geométrica y logística. La [elección académica y sus límites](../docs/definicion-emplazamiento.md#estado-de-la-decisión) se recogen en la definición del emplazamiento. Tanto `U-45-COM` como `I-45-COM` cuentan con encaje interior y contraste dinámico de manutención simétrico en `encaje-comercial.json` y `contraste-manutencion-comercial-iu.json`.
 
 | Parámetro de parcela impuesto | Requisito para `U-45` comercial (referencia) | Antecedente `I-45` comercial |
 | --- | --- | --- |
@@ -113,13 +113,10 @@ La selección de **`U-45` comercial** como configuración interior de referencia
 | Sensibilidad de puertas (`3 × 4 m` + `2 m` por extremo = `16 m`) | Ambos frentes limitados a `12,0 m`. Los `16 m` son sensibilidad, no un resultado de la playa común | Cumplida en recepción (`42,0 m`); en expedición (`12,0 m` al Este) exigiría girar o alargar `OP-OUT` si hacen falta `>= 3` puertas simultáneas |
 | Accesibilidad PCI perimetral (`RD 164/2025`, anexo II, sec. 4) | Ancho `6,0 m` en intervención (`5,0 m` recta / `7,2 m` curva en aproximación) y **`>= 95,46 m`** de fachada accesible (`15 %` de `636,4 m`) | `>= 96,24 m` de fachada accesible (`15 %` de `641,6 m`) |
 | Acceso social y aparcamiento operativo | Acceso peatonal protegido desde el Sur a la entrada de `SUP-08`, separado del tráfico pesado y de catering. Demanda de **`228` plazas** (`264` a `α = 1,00`) y capacidad calculada de **`274` plazas, incluidas `9` PMR**, en la banda Sur de `193,0 × 44,0 m` (`8.492 m²`). Se conservan las cajas de `44.151,20` y `46.652,80 m²` y el retrete con lavabo en el extremo de nave opuesto a `SUP-08`. | Mismo esquema social Sur sobre su propia caja |
-| Candidaturas activas cargadas | **Ninguna activa**: las parcelas previas (`PLATEA LI-1.7` y `PLAZA ALI-30`) fueron retiradas por falta de cabida para el programa exterior completo de `U-45` comercial. | — |
 
 Los rectángulos orientan la búsqueda. La admisión de cada parcela exige
 comprobar el contorno útil edificable, los techos urbanísticos sobre su
 superficie computable, los retranqueos, las alturas y los barridos completos.
-Sigue abierta la comprobación del resguardo interior de `6,00 m` entre
-`OP-70` y `OP-90`.
 
 ### Operación y barrido del frente oeste
 
@@ -148,17 +145,17 @@ locales quedan al menos `13,884 m` en el eje longitudinal de fachada.
 La inversión de cada trayectoria reproduce el retroceso y el atraque
 desde una pose de partida con `2,091°` de articulación.
 
-Para cribar se aplica una maniobra cada vez, con servicio concurrente de
-los dos vehículos atracados. La [jornada punta](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
-cabe con ese régimen y citas reguladas. Incluir en la misma regla cualquier
-vehículo de servicio que comparta la playa. Si coinciden demoras y servicios
-prolongados, hay que retener o reprogramar camiones antes de su salida.
-Para admitir una finca, cerrar la trayectoria desde calle y portería
-hasta espera y puerta, y comprobar la salida por delante, la articulación
-inicial alcanzable, los límites del vehículo, las holguras de seguridad
-y el vial PCI libre con esperas ocupadas. Enlazar ambos extremos de la
-playa con el acceso o recalcular las trayectorias para la embocadura de
-la finca. La simultaneidad completa queda sin demostrar.
+La [jornada punta ensayada](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
+supone servicio concurrente de dos articulados atracados, maniobras alternadas
+y citas reguladas. La hipótesis de servicio del emplazamiento prevé un
+articulado en muelle y llegadas ocasionales de EMS o dúo-tráiler sin
+coincidencia con otro pesado. El [diagnóstico de accesos](../docs/definicion-emplazamiento.md#accesos-preliminares)
+delimita las maniobras estudiadas.
+
+Para una implantación real, la comprobación del acceso abarca la trayectoria
+desde la calle y la portería hasta la espera y la puerta, la salida hacia
+delante, la articulación inicial alcanzable, los límites del vehículo,
+las holguras y el vial PCI con esperas ocupadas.
 
 `TRUNK-DIV-W` queda reservado para servicio interior. La operación
 ensayada de articulados discurre por la playa y no usa sus `42,4 m` de
@@ -178,7 +175,7 @@ una bolsa, determinar su posición y revisar el encaje interior y exterior.
 
 - Confirmar con planeamiento y documentación municipal la admisión del mecanizado como **uso industrial principal**, incluidos el tratamiento térmico local, lavado y almacenamiento asociados, y comprobar el régimen ambiental aplicable. Una calificación logística requiere comprobar si admite esa actividad como principal.
 - Verificar el itinerario de los articulados desde la red principal hasta el portón y el permiso o compatibilidad del acceso, incluidos restricciones de masa y gálibo, radios, pendientes, cruces y posibilidad de espera dentro de la finca. Si se prevé usar EMS o dúo-tráiler, comprobar el itinerario habilitado, la excepción aplicable al enlace con el destino y las restricciones del último tramo. [DGT, condiciones de circulación de conjuntos euromodulares](https://www.dgt.es/nuestros-servicios/autorizaciones-obras-y-usos-excepcionales-de-la-via/autorizaciones-especiales-de-circulacion/autorizaciones-para-conjuntos-euromodulares-megacamiones/index.html) y [resolución de itinerarios](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21711).
-- **Agrupación de `2–3` parcelas contiguas (8 controles obligatorios, todos en `cumple`):** se prioriza la finca individual de RC única, pero una agrupación de `2–3` parcelas contiguas entra en igualdad de condiciones (una sola fila, un encaje y una nota; sin prima ni penalización AHP) únicamente si cumple simultáneamente: (1) `2–3` RC con GML INSPIRE (`4+` fuera); (2) oferta conjunta vigente (`≥ 2023`, sin IVA ni obra; desembolso = suma exacta, sin imputar precios faltantes); (3) lindero común de longitud `> 0 m` en GML sin vial, cauce ni finca de tercero y con continuidad de rasante; (4) misma ordenanza que permita implantación unitaria —si la ordenanza no anula expresamente el retranqueo interior o guarda silencio, las bandas interiores se descuentan en la Capa 1—; (5) sin servidumbres ni redes en el lindero interior que crucen nave, playa, aparcamiento o vial PCI; (6) salidas de tráfico pesado y de personal a vial público sin pisar suelo ajeno al grupo; (7) `S_bruta` igual a la suma catastral y capas de superficie medidas una sola vez sobre la unión; y (8) indivisibilidad de candidatura (si cae un lote, cae el grupo).
+- **Agrupación de `2–3` parcelas contiguas (8 controles obligatorios, todos en `cumple`):** se prioriza la finca individual de RC única, pero una agrupación de `2–3` parcelas contiguas entra en igualdad de condiciones (una sola fila, un encaje y una nota) únicamente si cumple simultáneamente: (1) `2–3` RC con GML INSPIRE (`4+` fuera); (2) oferta conjunta vigente (`≥ 2023`, sin IVA ni obra; desembolso = suma exacta, sin imputar precios faltantes); (3) lindero común de longitud `> 0 m` en GML sin vial, cauce ni finca de tercero y con continuidad de rasante; (4) misma ordenanza que permita implantación unitaria —si la ordenanza no anula expresamente el retranqueo interior o guarda silencio, las bandas interiores se descuentan en la Capa 1—; (5) sin servidumbres ni redes en el lindero interior que crucen nave, playa, aparcamiento o vial PCI; (6) salidas de tráfico pesado y de personal a vial público sin pisar suelo ajeno al grupo; (7) `S_bruta` igual a la suma catastral y capas de superficie medidas una sola vez sobre la unión; y (8) indivisibilidad de candidatura (si cae un lote, cae el grupo).
 
 ### Suministros y servicios
 

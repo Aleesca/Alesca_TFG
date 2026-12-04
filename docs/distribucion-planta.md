@@ -32,9 +32,8 @@ dimensionado de plantilla se recoge en [dimensionado de plantilla](dimensionado-
 La referencia `U-45` comercial y el antecedente `I-45` comercial
 quedan verificados en geometría, grafo de pasillos y contraste dinámico de
 manutención con `SUP-08` (`960,00 m²` PB / `2.400,00 m²` construidos) y fachada
-directa de muelles; no fijan una implantación definitiva en parcela ni
-sustituyen la elección del emplazamiento ni la simulación estocástica completa
-de planta.
+directa de muelles. La [elección académica del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
+documenta el encaje en parcela y el alcance de sus comprobaciones.
 
 Las [rutas de fabricación](rutas-fabricacion.md) fijan precedencias, controles,
 esperas y decisiones de calidad. La línea base comercial compactada reside en
@@ -272,7 +271,7 @@ Aplicar estas reglas en las ocho intersecciones del registro
 
 | Cruce | Regla de paso |
 | --- | --- |
-| `CR-U-COM-01`, frente oeste | Admitir una maniobra a la vez y dar prioridad a la salida lista. Admitir servicio simultáneo con ambos vehículos atracados. Aplicar la [regla de citas](#jornada-punta-del-frente-oeste-u-45-com) al agotar las esperas. |
+| `CR-U-COM-01`, frente oeste | Una maniobra a la vez, con prioridad para la salida lista. La [jornada punta ensayada](#jornada-punta-del-frente-oeste-u-45-com) admite dos articulados atracados. La [hipótesis de servicio del emplazamiento](definicion-emplazamiento.md#accesos-preliminares) prevé un articulado en muelle. |
 | `CR-U-COM-02/03`, recepción y retorno de aluminio | Ceder al tráfico de `TRUNK-MID1/2`. Entrar con el cruce despejado y posición de descarga disponible. Conservar la separación Al/Fe. |
 | `CR-U-COM-04`, ida y retorno de cigüeñal | Autorizar un solo movimiento cuando se solapen trayectorias de equipos cargados. Comprobar el hueco de recepción, incluido `WIP-CIG-3` en la reentrada `OP-100 → OP-110 → WIP-CIG-3 → OP-120`. |
 | `CR-U-COM-05`, vestuarios, y `06–08`, corredor este | Conservar las barreras y concentrar el tránsito en los pasos protegidos. Dar prioridad peatonal y detener el vehículo antes del paso ocupado. Situar las esperas fuera del barrido. |
@@ -484,8 +483,8 @@ en `IN` y 45 min en `OUT`**, incluidos los intercambios de vacíos y el
 control logístico, con **8 min por movimiento** de entrada o salida.
 La playa se ocupa por turnos, con prioridad a la salida lista y entrada
 por antigüedad entre las puertas disponibles. En empate prima la cita
-anterior. Se admite servicio simultáneo
-con ambos vehículos atracados. Las cifras presuponen puertas dotadas durante
+anterior. El ensayo base admite servicio simultáneo con ambos vehículos
+atracados. Las cifras presuponen puertas dotadas durante
 las 24 h, carga/descarga efectiva de las unidades y autorización de acceso
 antes de ocupar una plaza. La portería y la dotación de muelles se deben
 comprobar con los tiempos y horarios de implantación.
@@ -500,15 +499,17 @@ comprobar con los tiempos y horarios de implantación.
 | Cuatro citas seguidas concentradas a las 13:30 con ese servicio prolongado | 5 | 250 min | 26 h 56 min |
 | Un solo vehículo admitido entre playa y puertas, tiempos base | 10 | 614 min | 33 h |
 
-Las dos plazas absorben el día punta con citas y el solape con servicio
-extendido. La combinación de demora y servicio prolongado rebasa la espera
+En el ensayo de dos vehículos atracados, las dos plazas absorben el día punta
+con citas y el solape con servicio extendido. La combinación de demora y servicio prolongado rebasa la espera
 y arrastra salidas a la jornada siguiente. En ese caso, retrasar la salida
 de origen o reasignar citas antes de que llegue el camión. Si la previsión
 agota una plaza por flujo o pierde el margen de fin de jornada, liberar la
 siguiente cita cuando haya una posición confirmada. Comprobar el retorno a
-la cadencia antes de reponer el calendario completo. La [ficha de
-parcela](../specs/especificacion-parcela.md#operación-y-barrido-del-frente-oeste)
-recoge las trayectorias y las condiciones geométricas de esta regla.
+la cadencia antes de reponer el calendario completo. La
+[regla de servicio del emplazamiento](definicion-emplazamiento.md#accesos-preliminares)
+prevé un vehículo en muelle. La jornada base cuantifica el escenario de dos
+atraques en servicio y la última sensibilidad restringe también la ocupación
+de la playa.
 
 **Liberación y cuarentena.** Una entrega completa de 22 bastidores solicita
 26,4 m² netos de 24 m² de `Q-REC-AL`; un lote pendiente que abarque dos
@@ -789,11 +790,9 @@ Condiciones mecánicas y físicas de implantación para la fase de simulación y
 
 ## Forma del flujo y orientación (`U-45-COM` frente a `I-45-COM`)
 
-Sin parcela definitiva elegida, la orientación cardinal se resolverá en cada
-candidatura por este orden: (1) orientar frentes logístico y de personas a sus
-respectivos accesos; (2) conectar las tres familias a entrada/expedición sin
-mezclar flujos; y (3) ajustar oficinas, comedor y huecos a soleamiento, vistas
-y vientos. Conforme a
+La orientación del encaje se apoya en los accesos al tráfico pesado y al
+itinerario de personal descritos en la [comparación de parcelas](definicion-emplazamiento.md#cuatro-alternativas-de-implantación-u-45-com).
+El detalle de oficinas, comedor y huecos atiende a soleamiento, vistas y vientos. Conforme a
 [IDAE, Guía técnica de luz natural, §4.2.4, pp. 40–41](https://www.idae.es/sites/default/files/documentos/publicaciones_idae/documentos_10055_gt_aprovechamiento_luz_natural_05_c7e314e8.pdf),
 los huecos Norte aportan iluminación constante con menor ganancia solar que Este
 y Oeste (estudio de luz difusa y protección solar; criterio de fachadas, no eje
@@ -1003,12 +1002,12 @@ tienen reserva aparte.
 | --- | --- | --- |
 | Encaje operativo de la línea base `U-45` comercial | Los ensayos acotan las [plazas de manutención](#plazas-de-espera-con-lavado-dedicado), el [circuito local de portapiezas](#circuito-de-portapiezas-de-cul-01) y el frente oeste. Quedan por contrastar las maniobras y la concurrencia de equipos y peatones en cruces interiores. En [`Q-TAP`](#retención-de-auditorías), los picos de `72` piezas en `A996_base` y `67` en `A980_ZF` requieren seis bastidores (huella de `7,2 m²` en un recinto de `20 m²`). Queda por detallar la doble fila o el soporte con maniobra y lotes segregados. Con cinco huecos en fila única se agotaría la retención y Calidad detendría el avance. La [dotación de mantenimiento de estudio](dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno) cubre `A996_base` y resulta insuficiente en `A980_ZF` cuando los fallos se concentran por especialidad. | Las reservas interiores (`OP-20-RES` y `RES-*`) son candidatas para comprobar el encaje antes de cambiar la envolvente |
 | Central de fluidos, `SUP-03`, `CUL-03` e `ISO 16232:2018` | Selección de central; dotación CMM, lotes de auditoría abiertos y consulta íntegra de `ISO 16232:2018` (vista previa `<= 10 %` blanco y `VDA 19.1` ya contrastados); oferta OEM de `CUL-03` (`566,9 mm`) y marcas comerciales | Superficie/entorno de `SUP-03` y adjudicación de marcas; se conservan la separación Al/Fe, lavados y recepciones |
-| Emplazamiento, altura de estanterías y PCI/RSCIEI | Evaluación AHP y selección definitiva entre las [cuatro alternativas elegidas](definicion-emplazamiento.md#cuatro-alternativas-de-implantación-u-45-com) para `U-45` comercial (plantillas Tipo A/B/C). Si el fondo de saco de `TRUNK-DIV-W` pasa a bolsa, recalcular la caja exterior. Comprobar contorno útil, techos sobre superficie computable y maniobras en cada finca. Holguras y losa `5N/5N` a `3,60 m` (`UNE-EN 15620/15512/15635`), placa de capacidad residual de la retráctil con el bastidor real (`BT Reflex RRE200H` ya cribada a `7,2 m`), sectorización y acometidas `RD 164/2025` | Retícula de pilares y cubierta a `10,0–10,5 m`. El frente de `16 m` es sensibilidad de tres puertas. El antecedente `I-45` conserva su caja de `49.408,32 m²` / `52.792,32 m²` |
-| Detalle arquitectónico de `SUP-08`, aparcamiento y nómina anual | La [validación de `SUP-08`](#validación-de-aforos-aparatos-y-relevo-de-sup-08) da 7 plazas de holgura frente al turno operativo. Quedan el detalle de oficinas y del retrete con lavabo en el extremo opuesto, `SI 3-4`, cabina `UNE-EN 81-70` y cocina (`P <= 20 kW`). Comprobar la [dotación urbanística de aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) y cerrar la [nómina anual](dimensionado-plantilla.md#equivalencia-en-nómina) al elegir parcela y convenio | Distribución interior, dotación definitiva de aparcamiento y nómina |
+| Detalle de nave, estanterías y PCI/RSCIEI | Holguras y losa `5N/5N` a `3,60 m` (`UNE-EN 15620/15512/15635`), placa de capacidad residual de la retráctil con el bastidor real (`BT Reflex RRE200H` ya cribada a `7,2 m`), sectorización y acometidas `RD 164/2025`. Si el fondo de saco de `TRUNK-DIV-W` pasa a bolsa, recalcular la caja exterior | Retícula de pilares y cubierta a `10,0–10,5 m` |
+| Detalle arquitectónico de `SUP-08` y aparcamiento | La [validación de `SUP-08`](#validación-de-aforos-aparatos-y-relevo-de-sup-08) da 7 plazas de holgura frente al turno operativo. El detalle comprende oficinas, retrete con lavabo en el extremo opuesto, `SI 3-4`, cabina `UNE-EN 81-70`, cocina (`P <= 20 kW`) y [dotación urbanística de aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) | Distribución interior y dotación de aparcamiento |
 
-Los pendientes propios de cada operación y de calidad se detallan en las
-rutas. Siguen pendientes la comprobación dinámica de capacidad industrial, la
-elección definitiva de parcela y la valoración de costes.
+Las rutas detallan las comprobaciones de cada operación y sus controles de
+calidad. La [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
+recoge la elección académica y los límites del encaje.
 
 ## Fuentes y alcance de la consulta
 

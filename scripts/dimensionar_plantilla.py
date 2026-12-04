@@ -363,7 +363,7 @@ def calcular():
         "scripts/dimensionar_plantilla.py",
     ]
     return {
-        "estado": "plantilla_operativa_cerrada_nomina_pendiente_emplazamiento",
+        "estado": "plantilla_operativa_por_turno_nomina_no_calculada",
         "fuentes_sha256": {p: datos.digest(ROOT / p) for p in dependencias},
         "programa": {
             "buenas_por_familia": programa["piezas_buenas_anuales"],
@@ -374,11 +374,11 @@ def calcular():
         "cargas": bloques,
         "exclusiones_de_carga": [
             "OP-95 condicional sin frecuencia (rama de contingencia fuera del ciclo nominal)",
-            "nomina anual cerrada (pendiente de seleccion de emplazamiento, calendario y convenio aplicable)",
+            "Nómina anual: requiere jornada aplicable, ausencias y cuadrante de relevos.",
         ],
         "plantilla_entrada": {
             "lista_para_simular": True,
-            "alcance_contrato": "operativo_por_turno_completo_nomina_aplazada_a_emplazamiento",
+            "alcance_contrato": "operativo_por_turno",
             "perfil_operativo_turno": cobertura_turno["resumen_plantilla_turno"]["perfil_operativo_recomendado"],
             "utillaje_y_coordinacion_por_turno": cobertura_turno["calidad_y_utillaje"]["utillaje_y_coordinacion_por_turno"],
             "recursos": recursos,
@@ -387,7 +387,7 @@ def calcular():
                 "personas": None,
                 "jornada_anual_individual_h": None,
                 "ausencia_no_incluida_en_jornada": None,
-                "estado": "aplazado_a_fase_de_emplazamiento_y_convenio",
+                "estado": "no_calculada",
                 "regla": "ceil(sum(n_turno * horas_turno) / (jornada_h * (1-ausencia))). Para cobertura uniforme: ceil(n * 5640 / (jornada_h * (1-ausencia))). No multiplicar otra vez por tres turnos ni usar f_manual.",
             },
         },
@@ -459,7 +459,7 @@ def main():
         print(
             f"{bloque['bloque']}: {cota['manual_s_entrada']:.6f} s/entrada; techo por carga {cota['techo_inferior_por_carga']}; dotacion ND"
         )
-    print("Plantilla no liberada; equivalencia de nomina ND")
+    print("Dotación operativa por turno disponible. Nómina anual sin calcular.")
 
 
 if __name__ == "__main__":

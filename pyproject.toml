@@ -31,6 +31,7 @@ dev = [
     "ruff>=0.16.10",
 ]
 geometria = [
+    "ezdxf>=1.4.5",
     "matplotlib>=3.11.2",
     "shapely>=2.2.0",
 ]

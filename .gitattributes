@@ -4,12 +4,22 @@
 /scripts/fuentes.sh text eol=lf
 # Staffing records hash the source bytes and must match across checkouts.
 /scripts/catalogar_fases_atencion.py text eol=lf
+/scripts/calcular_encaje_espacial_iu.py text eol=lf
 /scripts/contrastar_disponibilidad_estocastica.py text eol=lf
 /scripts/contrastar_fases_atencion.py text eol=lf
+/scripts/contrastar_flujo_culata.py text eol=lf
 /scripts/contrastar_manutencion_fabricacion.py text eol=lf
 /scripts/contrastar_personal_estocastico.py text eol=lf
 /scripts/dimensionar_cobertura.py text eol=lf
 /scripts/dimensionar_plantilla.py text eol=lf
 /scripts/motor_manutencion.py text eol=lf
+/scripts/simular_reparto_local_culata.py text eol=lf
 /scripts/simulacion_determinista/*.py text eol=lf
 /scripts/simulacion_estocastica/*.py text eol=lf
+# Site comparison records hash the source bytes and the original GML downloads.
+/data/emplazamiento/geometria/*.gml -text
+/data/emplazamiento/mis_valoraciones.md text eol=lf
+/scripts/actualizar_precios_emplazamiento.py text eol=lf
+/scripts/calcular_encajes_finalistas.py text eol=lf
+/scripts/calcular_sensibilidad_ahp.py text eol=lf
+/scripts/evaluar_comparacion_emplazamientos.py text eol=lf

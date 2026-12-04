@@ -123,8 +123,14 @@ def test_notas_actuales_separan_base_logistica_precio_y_aptitud():
     matrix = _datos_sqlite.load(ROOT / M.MATRIX)
     criteria = _datos_sqlite.load(ROOT / M.CRITERIA)
     live_result = M.evaluate(criteria, matrix)
-    assert live_result["parcelas"] == []
-    assert live_result["pendientes_de_admisibilidad"] == []
+    finalists = _datos_sqlite.load(ROOT / "data/emplazamiento/preseleccion.json")[
+        "finalistas"
+    ]
+    assert [row["espacio_id"] for row in live_result["parcelas"]] == finalists
+    assert {
+        row["espacio_id"] for row in live_result["pendientes_de_admisibilidad"]
+    } == set(finalists)
+    assert all(len(row["detalle"]) == 15 for row in live_result["parcelas"])
 
     sample_matrix = {
         "modo": M.ACADEMIC_MODE,
@@ -262,29 +268,45 @@ def test_reabrir_decision_retira_la_eleccion_anterior():
         M.incorporar_decision(result, decision, {})
 
 
+def test_ponderacion_directa_exige_resolver_las_notas_antes_de_elegir():
+    criteria = _datos_sqlite.load(ROOT / M.CRITERIA)
+    weights = M.direct_weights(criteria)
+    assert sum(weights.values()) == pytest.approx(1.0)
+    assert weights["Carga impositiva"] == pytest.approx(weights["Demanda local"])
+    assert weights["Carga impositiva"] > 0.09
+
+    resolution = M.score_resolution(
+        [
+            {"espacio_id": "A", "intervalo_balance_0_100": [49, 52]},
+            {"espacio_id": "B", "intervalo_balance_0_100": [49, 53]},
+        ]
+    )
+    assert resolution["candidaturas_pendientes"] == ["B"]
+    result = {"modo": M.ACADEMIC_MODE, "resolucion_de_notas": resolution}
+    with pytest.raises(ValueError, match="amplitud máxima de 3 puntos"):
+        M.incorporar_decision(result, {"espacio_id": "A"}, {})
+
+
 def test_inventario_programa_economia_y_cribado_comparten_candidaturas():
     def read(name):
         """Lee un registro del caso para contrastar sus identidades."""
         return _datos_sqlite.load(ROOT / f"data/emplazamiento/{name}.json")
 
     inventory = read("identificacion-inmuebles")
-    ids = {
-        row["id"]
-        for key in ("inmuebles", "candidatos_en_contraste")
-        for row in inventory[key]
-    }
-    assert len(ids) == 3
-    assert inventory["inmuebles"] == []
+    active_ids = {row["id"] for row in inventory["inmuebles"]}
+    other_ids = {row["id"] for row in inventory["candidatos_en_contraste"]}
+    assert len(active_ids) == 4
+    assert active_ids.isdisjoint(other_ids)
     finalists = set(read("preseleccion")["finalistas"])
-    assert finalists == set()
+    assert finalists == active_ids
     assert finalists == {
         r["espacio_id"] for r in read("comparacion-criterios")["parcelas"]
     }
-    cases = [r for r in read("preseleccion")["casos"] if r["desarrollar_en_memoria"]]
-    assert sum(r["tipo"] == "parcela_individual" for r in cases) == 0
-    assert ids == {
+    cases = [r for r in read("preseleccion")["casos"] if r["espacio_id"] in finalists]
+    assert sum(r["tipo"] == "parcela_individual" for r in cases) == 2
+    assert other_ids == {
         r["espacio_id"]
         for r in read("envolvente-planta-preliminar")["techos_parcelas_para_contraste"]
     }
     prices = read("precios-suelo")
-    assert ids == {r["espacio_id"] for r in prices["inmuebles"]}
+    assert (active_ids | other_ids) == {r["espacio_id"] for r in prices["inmuebles"]}
