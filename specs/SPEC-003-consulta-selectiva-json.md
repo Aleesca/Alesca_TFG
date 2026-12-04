@@ -8,13 +8,15 @@ resolución y vigencia siguen aplicándose a los valores almacenados.
 
 ## Contrato del lector
 
-`scripts/consultar_json.py` consulta sin modificar fuentes los dos IDs de
+`scripts/consultar_json.py` consulta sin modificar fuentes los IDs de
 `preseleccion.json`, sus quince criterios en `comparacion-criterios.json`,
 las rúbricas de `criterios-usuario.json` y `seleccion.json`. No calcula notas.
 Conserva literalmente los valores que devuelve, incluidos `null` e intervalos.
 
-`criterio` exige el nombre exacto y admite un finalista o ambos. Su vista
-habitual devuelve la valoración completa, los pendientes comunes y de parcela,
+`criterio` exige el nombre exacto y consulta toda la preselección si se omite
+`--inmueble`. Su vista
+habitual devuelve la valoración completa, las condiciones que el registro
+recoge en los campos de pendientes comunes y de parcela,
 los escalares del fundamento y de la medida, y referencias a la rúbrica y
 evidencias. Conserva los escalares de selección, incluidas
 sus condiciones y límites. Las colecciones de evidencia quedan en sus fuentes.
@@ -29,9 +31,8 @@ Una referencia comprobada lleva identificador, SHA-256 y JSON Pointer. `dato` es
 subárbol intacto; `campos` es una proyección de sus escalares e intervalos numéricos,
 no el subárbol completo. No se recorta texto. Las vistas breves se rechazan
 si su JSON compacto supera 24.576 bytes UTF-8, sin contar el salto final.
-El límite permite comparar los dos finalistas actuales conservando sus
-condiciones; no es una estimación de tokens. Se puede concretar la consulta
-o pedir `--detalle` para ampliar.
+Para una consulta que exceda el límite, se puede indicar un solo inmueble
+o pedir `--detalle`.
 
 `criterio --detalle` abre y comprueba las evidencias y conserva el fundamento
 completo, la rúbrica y las evidencias a un nivel.
@@ -79,7 +80,8 @@ límite de tamaño; el detalle se solicita expresamente.
 
 ## Comprobación y comparación
 
-Las pruebas contrastan los 30 pares criterio/finalista y sus ubicaciones,
+Las pruebas contrastan los 30 pares criterio/finalista de un caso con dos
+inmuebles y sus ubicaciones,
 los pendientes, condiciones, intervalos y `null`, así como la recuperación
 del contenido omitido. Cubren fallos de referencias y punteros, claves
 duplicadas, rutas, cambios de fuente y discrepancias transitivas de huellas.

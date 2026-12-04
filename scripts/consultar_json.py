@@ -242,7 +242,7 @@ class Pilot:
 
     @property
     def finalists(self):
-        """Los dos identificadores vigentes de la preselección."""
+        """Devuelve los identificadores registrados en la preselección."""
         self.require(PRE)
         return self.docs[PRE]["finalistas"]
 
@@ -366,7 +366,7 @@ class Pilot:
         }
 
     def selection(self, detail=False):
-        """Conserva elección abierta y requisitos completos de los finalistas."""
+        """Devuelve la decisión registrada y la aptitud de los finalistas."""
         result = {
             "seleccion": self.fragment(SELECTION),
             "aptitud": [
