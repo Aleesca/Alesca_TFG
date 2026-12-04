@@ -32,19 +32,23 @@ def test_exportador_embebido_comparte_las_rutas_del_lanzador():
         root / "data/definicion-piezas/resultados/mallas/export-calculix/_run_export.py"
     )
     tree = ast.parse(source.read_text(encoding="utf-8"))
-    assignments = {
-        node.targets[0].id: node.value.value
+    names = {"SCRIPT_PATH", "STEP_PATH", "OUT_DIR", "ironpython_script"}
+    assignments = [
+        node
         for node in tree.body
         if isinstance(node, ast.Assign)
-        and len(node.targets) == 1
         and isinstance(node.targets[0], ast.Name)
-        and isinstance(node.value, ast.Constant)
-        and isinstance(node.value.value, str)
-    }
+        and node.targets[0].id in names
+    ]
+    launcher = {"Path": Path, "__file__": str(source)}
+    exec(  # noqa: S102 - solo se ejecutan las asignaciones de rutas del script local
+        compile(ast.Module(body=assignments, type_ignores=[]), str(source), "exec"),
+        launcher,
+    )
     embedded = ast.parse(
         "\n".join(
             line
-            for line in assignments["ironpython_script"].splitlines()
+            for line in launcher["ironpython_script"].splitlines()
             if line.startswith(("out_dir = ", "step_path = "))
         )
     )
@@ -57,5 +61,6 @@ def test_exportador_embebido_comparte_las_rutas_del_lanzador():
         and isinstance(node.value, ast.Constant)
         and isinstance(node.value.value, str)
     }
-    assert paths["out_dir"] == assignments["OUT_DIR"]
-    assert paths["step_path"] == assignments["STEP_PATH"]
+    assert paths["out_dir"] == launcher["OUT_DIR"] == str(source.parent)
+    assert Path(launcher["STEP_PATH"]) == root / "data/cad/entrega/culata-entrega.step"
+    assert paths["step_path"] == launcher["STEP_PATH"]

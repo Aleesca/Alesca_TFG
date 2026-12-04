@@ -15,7 +15,7 @@ from pathlib import Path
 import adsk.core
 import adsk.fusion
 
-ROOT = Path(os.environ.get("TFG_ROOT", r"G:\Mi unidad\00_Mecanica\00_TFG"))
+ROOT = Path(os.environ.get("TFG_ROOT") or Path.home() / "Projects" / "00_TFG")
 sys.path.insert(0, str(ROOT))
 from scripts.almacen_datos import digest, load
 
