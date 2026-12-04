@@ -13,12 +13,11 @@ El [alcance](docs/criterio-modelado-evaluacion.md#alcance-del-estudio) distingue
 dimensionado de la fase de emplazamiento, que excluye el montaje y ensayo del
 motor completo.
 
-La elección del emplazamiento sigue reabierta. El
-estado de la selección (`data/emplazamiento/seleccion.json`) y el
-[balance de la memoria](TFG_Memoria/sections/emplazamiento/balance_decision.tex)
-recogen las alternativas y las comprobaciones pendientes. El diseño detallado
-de procesos, la simulación y la evaluación económica siguen abiertos según el
-[criterio de modelado](docs/criterio-modelado-evaluacion.md).
+El TFG adopta Tarancón (Cuenca) como emplazamiento de la planta. La
+[decisión de emplazamiento](docs/definicion-emplazamiento.md#estado-de-la-decisión)
+recoge los motivos de la elección académica y las comprobaciones pendientes.
+El diseño detallado de procesos, la simulación y la evaluación económica
+siguen abiertos según el [criterio de modelado](docs/criterio-modelado-evaluacion.md).
 
 Para trabajar en fabricación, la [ficha de piezas](docs/definicion-tecnica-piezas.md)
 define culata, tapa y cigüeñal; el [diseño](docs/diseno-fabricacion-estudio.md)
