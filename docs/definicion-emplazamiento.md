@@ -338,6 +338,21 @@ con radio de 15 m ocupa 28,588 m de fondo, dentro de las playas de 32 a 35 m.
 El mismo ensayo exige 37,348 m en EMS y 44,088 m en dúo-tráiler, por encima
 de la playa dibujada. La entrada y alineación desde el vial siguen pendientes.
 
+En I-12 se ha ensayado una salida alternativa hacia el lindero de calle París
+desde cada muelle, desplazando las cuatro esperas 15 m hacia el oeste y con un
+tráiler convencional atracado en el otro muelle. Para las geometrías base del
+convencional, EMS y dúo, los seis barridos no se solapan con nave, aparcamiento,
+esperas desplazadas ni vehículo atracado. La separación mínima a las esperas
+es 5,91 m y al vehículo atracado 7,36 m; las esperas desplazadas caben en la
+parcela y no se solapan con el vial PCI dibujado. El barrido del dúo cruza ese
+vial durante la maniobra: no se ha comprobado su disponibilidad simultánea.
+El ensayo cruza el lindero y termina transversal a la calle, sin resolver la incorporación a la calzada,
+la llegada desde ella ni las maniobras de las esperas. Es una propuesta de
+trazado, no una modificación adoptada de la implantación. Los detalles y la
+comparación de pasos de cálculo se guardan en
+`data/emplazamiento/resultados/salidas-tarancon.json`, reproducible con
+[`ensayar_salidas_tarancon.py`](../scripts/ensayar_salidas_tarancon.py).
+
 Quedan abiertos por candidatura el enlace con el vial público, los giros PCI
 con esperas ocupadas, el itinerario de emergencia y la verificación de
 conjuntos largos (EMS y dúo-tráiler). Un solape nulo no acredita simultaneidad
