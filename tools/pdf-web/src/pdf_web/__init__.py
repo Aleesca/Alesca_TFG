@@ -57,33 +57,31 @@ def download(url):
     return final, data
 
 
-def ingest(url, language, reprocess=False):
+def ingest(url, language, reprocess=False, *, retry_ocr=False):
     urls = CACHE / "urls"
     urls.mkdir(parents=True, exist_ok=True)
     key = hashlib.sha256(url.encode()).hexdigest()
     pointer = urls / key
     with FileLock(str(pointer) + ".lock"):
-        if not reprocess and pointer.exists():
-            folder = CACHE / pointer.read_text(encoding="utf-8")
-            if (folder / "pages.json").exists() and (folder / "original.pdf").exists():
-                return folder.name
-        digest = _ingest(url, language, reprocess)
-        atomic_write(pointer, digest.encode())
+        digest = pointer.read_text(encoding="utf-8") if pointer.exists() else ""
+        if reprocess or not digest or not (CACHE / digest / "original.pdf").is_file():
+            digest = _ingest(url, reprocess)
+        folder = CACHE / digest
+        with FileLock(str(folder / ".lock")):
+            ensure_extraction(folder, language, force=reprocess or retry_ocr)
+        if not pointer.exists() or pointer.read_text(encoding="utf-8") != digest:
+            atomic_write(pointer, digest.encode())
         return digest
 
 
-def _ingest(url, language, reprocess):
+def _ingest(url, reprocess):
     legacy = []
     for metadata_file in CACHE.glob("*/metadata.json") if not reprocess else ():
         try:
             metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
         except OSError, ValueError:
             continue
-        if (
-            metadata.get("extraction_version") == EXTRACTION_VERSION
-            and (metadata_file.parent / "pages.json").exists()
-            and (metadata_file.parent / "original.pdf").exists()
-        ):
+        if (metadata_file.parent / "original.pdf").is_file():
             legacy.extend(
                 (s["downloaded_at"], metadata["sha256"])
                 for s in metadata["sources"]
@@ -114,11 +112,11 @@ def _ingest(url, language, reprocess):
     folder = CACHE / digest
     folder.mkdir(parents=True, exist_ok=True)
     with FileLock(str(folder / ".lock")):
-        save_document(folder, data, url, source, language, reprocess)
+        save_document(folder, data, url, source)
     return digest
 
 
-def save_document(folder, data, url, source, language, reprocess):
+def save_document(folder, data, url, source):
     digest = folder.name
     original = folder / "original.pdf"
     if not original.exists():
@@ -140,11 +138,18 @@ def save_document(folder, data, url, source, language, reprocess):
         metadata_file,
         json.dumps(metadata, ensure_ascii=False, indent=2).encode("utf-8"),
     )
+
+
+def ensure_extraction(folder, language, *, force):
+    original = folder / "original.pdf"
+    metadata_file = folder / "metadata.json"
+    metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
     pages_file = folder / "pages.json"
     if (
-        reprocess
+        force
         or not pages_file.exists()
         or metadata.get("extraction_version") != EXTRACTION_VERSION
+        or metadata.get("ocr_language") != language
     ):
         pages = []
         with pymupdf.open(original) as doc:
@@ -185,6 +190,7 @@ def save_document(folder, data, url, source, language, reprocess):
                 )
         atomic_write(pages_file, json.dumps(pages, ensure_ascii=False).encode("utf-8"))
         metadata["extraction_version"] = EXTRACTION_VERSION
+        metadata["ocr_language"] = language
         atomic_write(
             metadata_file,
             json.dumps(metadata, ensure_ascii=False, indent=2).encode("utf-8"),
@@ -218,6 +224,11 @@ def main():
         help="pregunta; se buscan literalmente sus palabras significativas",
     )
     query.add_argument("--idioma-ocr", default="spa+eng")
+    query.add_argument(
+        "--reintentar-ocr",
+        action="store_true",
+        help="repetir el OCR usando el PDF local",
+    )
     page = sub.add_parser("paginas", help="leer páginas y localizar el original")
     page.add_argument("id")
     page.add_argument("numeros", nargs="+", type=int)
@@ -250,7 +261,7 @@ def main():
         failures = 0
         for url in args.urls:
             try:
-                digest = ingest(url, args.idioma_ocr)
+                digest = ingest(url, args.idioma_ocr, retry_ocr=args.reintentar_ocr)
                 print_results(digest, words=words)
             except (OSError, ValueError, RuntimeError) as exc:
                 failures += 1

@@ -154,3 +154,49 @@ def test_refresh_updates_url_and_keeps_old_original(tmp_path, monkeypatch):
     assert first != current
     assert consulta.ingest(url, "eng") == current
     assert (tmp_path / first / "original.pdf").read_bytes() == old
+
+
+def test_query_refreshes_ocr_locally_and_retries_on_request(
+    tmp_path, monkeypatch, capsys
+):
+    with pymupdf.open() as doc:
+        page = doc.new_page()
+        page.insert_text((72, 72), "VF-2")
+        data = doc.tobytes()
+    downloads, attempts = [], []
+    url = "https://example.org/catalog.pdf"
+
+    def download(url):
+        downloads.append(url)
+        return url, data
+
+    def recognize(page, *, language, **kwargs):
+        attempts.append(language)
+        if len(attempts) < 3:
+            raise RuntimeError("OCR no disponible")
+        return page.get_textpage()
+
+    monkeypatch.setattr(consulta, "CACHE", tmp_path)
+    monkeypatch.setattr(consulta, "download", download)
+    monkeypatch.setattr(pymupdf.Page, "get_textpage_ocr", recognize)
+    digest = consulta.ingest(url, "eng")
+    args = ["consulta", "consultar", url, "--pregunta", "VF-2", "--idioma-ocr", "spa"]
+    monkeypatch.setattr(sys, "argv", args)
+    consulta.main()
+    consulta.main()
+    assert attempts == ["eng", "spa"]
+    capsys.readouterr()
+
+    monkeypatch.setattr(sys, "argv", [*args, "--reintentar-ocr"])
+    consulta.main()
+
+    results = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert attempts == ["eng", "spa", "spa"]
+    assert downloads == [url]
+    assert results[0]["sha256"] == digest
+    assert results[1]["method"] == "ocr"
+    monkeypatch.setattr(consulta, "EXTRACTION_VERSION", consulta.EXTRACTION_VERSION + 1)
+    monkeypatch.setattr(sys, "argv", args)
+    consulta.main()
+    assert attempts == ["eng", "spa", "spa", "spa"]
+    assert downloads == [url]
