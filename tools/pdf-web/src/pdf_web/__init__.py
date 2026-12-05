@@ -10,7 +10,7 @@ import tempfile
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urldefrag, urljoin, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import pymupdf
@@ -106,7 +106,7 @@ def _ingest(url, reprocess):
         parser.feed(data.decode("utf-8", errors="replace"))
         links = list(
             dict.fromkeys(
-                urljoin(final, u)
+                urldefrag(urljoin(final, u)).url
                 for u in parser.urls
                 if urlparse(u).path.lower().endswith(".pdf")
             )

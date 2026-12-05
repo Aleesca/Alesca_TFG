@@ -152,7 +152,10 @@ def test_static_page_resolves_pdf_and_marks_missing_ocr(tmp_path, monkeypatch):
 
     def download(url):
         if url.endswith("/ficha"):
-            return url, b'<a href="catalogo.pdf">PDF</a>'
+            return (
+                url,
+                b'<a href="catalogo.pdf">PDF</a><a href="catalogo.pdf#page=2">Tabla</a>',
+            )
         return url, data
 
     def unavailable(*args, **kwargs):
