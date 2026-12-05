@@ -76,9 +76,16 @@ bash scripts/uv.sh sync --locked --group geometria
 ```
 
 Usa estos lanzadores para ejecutar Python y conserva `--locked` al sincronizar
-o ejecutar. Mantienen el entorno fuera del repositorio, en las rutas definidas
-en los scripts. Esas rutas se reservan a la copia principal: no compartas el
-entorno entre proyectos o checkouts.
+o ejecutar. Por defecto, uv utiliza `.venv` en el proyecto, ignorado por Git;
+`UV_PROJECT_ENVIRONMENT` permite cambiar esa ubicación. Para añadir una
+dependencia, usa `uv add` (o `uv add --group` para un grupo): actualiza
+`pyproject.toml` y `uv.lock`. El proyecto ya está inicializado, por lo que no
+es necesario ejecutar `uv init` de nuevo.
+
+La caché de uv es independiente del entorno y se comparte entre proyectos.
+Consulta su ubicación con `uv cache dir`; `uv cache prune` retira entradas
+que ya no se necesitan y `uv cache clean` vacía la caché completa, por lo que
+otros proyectos podrían tener que descargar paquetes de nuevo.
 
 El grupo `geometria` incluye Shapely y Matplotlib para los encajes y sus pruebas.
 El grupo `optimizacion` aporta OR-Tools para las pruebas del solver CP-SAT.
