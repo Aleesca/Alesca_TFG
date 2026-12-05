@@ -68,6 +68,32 @@ def test_model_search_does_not_match_variant(tmp_path, monkeypatch, capsys):
     assert [item["page"] for item in results if "page" in item] == [2]
 
 
+def test_query_returns_late_code_before_generic_pages(tmp_path, monkeypatch, capsys):
+    with pymupdf.open() as doc:
+        for _ in range(110):
+            page = doc.new_page()
+            page.insert_text((72, 72), "recorrido")
+            for line in range(5):
+                page.insert_text((72, 90 + line * 14), "Datos generales. " * 4)
+        doc.new_page().insert_text(
+            (72, 72), "VF-2 has travel 762 x 406 x 508 mm and other specifications."
+        )
+        data = doc.tobytes()
+    url = "https://example.org/catalog.pdf"
+    monkeypatch.setattr(consulta, "CACHE", tmp_path)
+    monkeypatch.setattr(consulta, "download", lambda url: (url, data))
+    monkeypatch.setattr(
+        sys, "argv", ["consulta", "consultar", url, "--pregunta", "recorrido VF-2"]
+    )
+
+    consulta.main()
+
+    results = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert results[1]["page"] == 111
+    assert "VF-2" in results[1]["text"]
+    assert "aviso" in results[-1]
+
+
 def test_large_page_is_returned_truncated(tmp_path, monkeypatch, capsys):
     digest = "a" * 64
     folder = tmp_path / digest

@@ -278,6 +278,40 @@ def main():
     )
 
 
+def search_pages(pages, words):
+    patterns = [
+        (
+            re.compile(
+                r"(?<![\w/-])" + re.escape(word.translate(DASHES)) + r"(?![\w/-]|\.\w)",
+                re.IGNORECASE,
+            ),
+            any(char.isdigit() for char in word),
+        )
+        for word in words
+    ]
+    specific, general = [], []
+    for item in pages:
+        original = item["text"]
+        normalized = original.translate(DASHES)
+        matches = [
+            (is_specific, match)
+            for pattern, is_specific in patterns
+            if (match := pattern.search(normalized))
+        ]
+        if matches:
+            is_specific, match = min(
+                matches, key=lambda pair: (not pair[0], pair[1].start())
+            )
+            results = specific if is_specific else general
+            results.append(
+                {
+                    **item,
+                    "text": original[max(0, match.start() - 200) : match.end() + 200],
+                }
+            )
+    return specific + general
+
+
 def print_results(identifier, words=None, numbers=None):
     if not re.fullmatch(r"[0-9a-f]{64}", identifier):
         raise ValueError("El ID debe ser la huella SHA-256 completa")
@@ -300,35 +334,12 @@ def print_results(identifier, words=None, numbers=None):
     if incomplete:
         print(json.dumps({"paginas_sin_ocr": incomplete}))
     remaining = 20_000
-    for item in pages:
-        text = item["text"]
-        if words is not None:
-            matches = [
-                (word, m)
-                for word in words
-                for m in re.finditer(
-                    r"(?<![\w/-])"
-                    + re.escape(word.translate(DASHES))
-                    + r"(?![\w/-]|\.\w)",
-                    text.translate(DASHES),
-                    re.IGNORECASE,
-                )
-            ]
-            if not matches:
-                continue
-            _, match = min(
-                matches,
-                key=lambda pair: (
-                    not any(c.isdigit() for c in pair[0]),
-                    pair[1].start(),
-                ),
-            )
-            item = {
-                **item,
-                "text": text[max(0, match.start() - 200) : match.end() + 200],
-            }
-        elif item["page"] not in numbers:
-            continue
+    results = (
+        search_pages(pages, words)
+        if words is not None
+        else (item for item in pages if item["page"] in numbers)
+    )
+    for item in results:
         encoded = json.dumps(item, ensure_ascii=False)
         size = len(encoded.encode("utf-8"))
         if size > remaining:
