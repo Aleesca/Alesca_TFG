@@ -44,6 +44,50 @@ class Links(HTMLParser):
             self.urls.extend(v for k, v in attrs if k.lower() == "href" and v)
 
 
+def pdf_links(base, hrefs):
+    return {
+        url
+        for href in hrefs
+        if (url := urldefrag(urljoin(base, href)).url)
+        and urlparse(url).scheme == "https"
+        and urlparse(url).path.lower().endswith(".pdf")
+    }
+
+
+def browser_pdf_links(url):
+    from playwright.sync_api import Error, TimeoutError, sync_playwright
+
+    responses = set()
+
+    def observe(response):
+        if (
+            200 <= response.status < 300
+            and urlparse(response.url).scheme == "https"
+            and response.headers.get("content-type", "").split(";")[0].strip().lower()
+            == "application/pdf"
+        ):
+            responses.add(urldefrag(response.url).url)
+
+    try:
+        with sync_playwright() as playwright, playwright.chromium.launch() as browser:
+            context = browser.new_context(service_workers="block")
+            context.route("http://**/*", lambda route: route.abort())
+            page = context.new_page()
+            page.on("response", observe)
+            try:
+                page.goto(url, wait_until="networkidle", timeout=12_000)
+            except TimeoutError:
+                pass
+            links = page.locator(
+                "a[href], iframe[src], embed[src], object[data]"
+            ).evaluate_all(
+                "(elements) => elements.map(el => el.href || el.src || el.data)"
+            )
+            return responses | pdf_links(page.url, links)
+    except Error as exc:
+        raise ValueError(f"No se pudo resolver el PDF con Chromium: {exc}") from exc
+
+
 class HTTPSRedirectHandler(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if urlparse(newurl).scheme != "https":
@@ -104,18 +148,14 @@ def _ingest(url, reprocess):
     if not data.startswith(b"%PDF-"):
         parser = Links()
         parser.feed(data.decode("utf-8", errors="replace"))
-        links = list(
-            dict.fromkeys(
-                urldefrag(urljoin(final, u)).url
-                for u in parser.urls
-                if urlparse(u).path.lower().endswith(".pdf")
-            )
-        )
+        links = pdf_links(final, parser.urls)
+        if not links:
+            links = browser_pdf_links(final)
         if len(links) != 1:
             raise ValueError(
                 f"La página contiene {len(links)} enlaces PDF; indique el enlace directo"
             )
-        source, data = download(links[0])
+        source, data = download(next(iter(links)))
         if not data.startswith(b"%PDF-"):
             raise ValueError("El enlace no devuelve un PDF")
     digest = hashlib.sha256(data).hexdigest()
@@ -210,7 +250,7 @@ def ensure_extraction(folder, language, *, force):
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="Ejemplo: consulta-pdf-web consultar https://ejemplo.org/ficha.pdf --pregunta 'superficie industrial'. La búsqueda es literal. Para portales con JavaScript, localiza la URL directa en el navegador. Comprueba los datos y las figuras en el original.",
+        epilog="Ejemplo: consulta-pdf-web consultar https://ejemplo.org/ficha.pdf --pregunta 'superficie industrial'. La búsqueda es literal. Las fichas dinámicas pueden requerir el Chromium de Playwright. Comprueba los datos y las figuras en el original.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
     add = sub.add_parser(

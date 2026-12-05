@@ -172,6 +172,38 @@ def test_static_page_resolves_pdf_and_marks_missing_ocr(tmp_path, monkeypatch):
     assert pages[0]["method"].startswith("ocr unavailable")
 
 
+def test_dynamic_portal_only_resolves_on_cache_miss(tmp_path, monkeypatch, capsys):
+    with pymupdf.open() as doc:
+        doc.new_page().insert_text(
+            (72, 72), "Dimensiones del centro de mecanizado VF-2."
+        )
+        data = doc.tobytes()
+    url = "https://example.org/ficha"
+    pdf_url = "https://example.org/catalog.pdf"
+    visited = []
+
+    def resolve(page_url):
+        visited.append(page_url)
+        return {pdf_url}
+
+    monkeypatch.setattr(consulta, "CACHE", tmp_path)
+    monkeypatch.setattr(consulta, "browser_pdf_links", resolve)
+    monkeypatch.setattr(
+        consulta,
+        "download",
+        lambda url: (url, data if url == pdf_url else b"<script>load()</script>"),
+    )
+    monkeypatch.setattr(
+        sys, "argv", ["consulta", "consultar", url, "--pregunta", "VF-2"]
+    )
+    consulta.main()
+    rows = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert rows[0]["sources"][0]["pdf_url"] == pdf_url
+    assert rows[1]["page"] == 1
+    consulta.main()
+    assert visited == [url]
+
+
 def test_refresh_updates_url_and_keeps_old_original(tmp_path, monkeypatch):
     def make_pdf(text):
         with pymupdf.open() as doc:
