@@ -1,0 +1,130 @@
+import json
+import sys
+from pathlib import Path
+
+import pymupdf
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/pdf-web/src"))
+import pdf_web as consulta
+
+
+def test_cache_and_page_search(tmp_path, monkeypatch, capsys):
+    doc = pymupdf.open()
+    for text in (
+        "Documento de prueba con texto suficiente para evitar OCR.",
+        "Modelo VF-2: recorrido de 762 mm y otros datos técnicos.",
+    ):
+        doc.new_page().insert_text((72, 72), text)
+    data = doc.tobytes()
+    doc.close()
+    calls = []
+
+    def download(url):
+        calls.append(url)
+        return url, data
+
+    monkeypatch.setattr(consulta, "CACHE", tmp_path)
+    monkeypatch.setattr(consulta, "download", download)
+    digest = consulta.ingest("https://example.org/catalog.pdf", "eng")
+    assert consulta.ingest("https://example.org/catalog.pdf", "eng") == digest
+    assert len(calls) == 1
+    monkeypatch.setattr("sys.argv", ["consulta", "buscar", digest, "VF-2"])
+    consulta.main()
+    lines = capsys.readouterr().out.splitlines()
+    assert json.loads(lines[-1])["page"] == 2
+    assert (tmp_path / digest / "original.pdf").read_bytes() == data
+
+
+def test_model_search_does_not_match_variant(tmp_path, monkeypatch, capsys):
+    doc = pymupdf.open()
+    doc.new_page().insert_text(
+        (72, 72),
+        "VF-2YT VF-2-EU VF-2/50 VF-2.1 are variants with different designations.",
+    )
+    doc.new_page().insert_text(
+        (72, 72), "VF-2 has travel 762 x 406 x 508 mm and other specifications."
+    )
+    data = doc.tobytes()
+    doc.close()
+    monkeypatch.setattr(consulta, "CACHE", tmp_path)
+    monkeypatch.setattr(consulta, "download", lambda url: (url, data))
+    digest = consulta.ingest("https://example.org/catalog.pdf", "eng")
+    consulta.print_results(digest, words=["VF-2"])
+    results = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [item["page"] for item in results if "page" in item] == [2]
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "consulta",
+            "consultar",
+            "https://example.org/catalog.pdf",
+            "--pregunta",
+            "VF-2",
+        ],
+    )
+    consulta.main()
+    results = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert results[0]["sha256"] == digest
+    assert [item["page"] for item in results if "page" in item] == [2]
+
+
+def test_large_page_is_returned_truncated(tmp_path, monkeypatch, capsys):
+    digest = "a" * 64
+    folder = tmp_path / digest
+    folder.mkdir()
+    (folder / "metadata.json").write_text(json.dumps({"sources": []}), encoding="utf-8")
+    (folder / "pages.json").write_text(
+        json.dumps([{"page": 1, "method": "text", "text": "x" * 30000}]),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(consulta, "CACHE", tmp_path)
+    consulta.print_results(digest, numbers=[1])
+    result = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert result[1]["truncado"] is True
+    assert len(result[1]["text"]) > 0
+
+
+def test_static_page_resolves_pdf_and_marks_missing_ocr(tmp_path, monkeypatch):
+    doc = pymupdf.open()
+    doc.new_page()
+    data = doc.tobytes()
+    doc.close()
+    monkeypatch.setattr(consulta, "CACHE", tmp_path)
+
+    def download(url):
+        if url.endswith("/ficha"):
+            return url, b'<a href="catalogo.pdf">PDF</a>'
+        return url, data
+
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("OCR no disponible")
+
+    monkeypatch.setattr(consulta, "download", download)
+    monkeypatch.setattr(pymupdf.Page, "get_textpage_ocr", unavailable)
+    digest = consulta.ingest("https://example.org/ficha", "eng")
+    metadata = json.loads(
+        (tmp_path / digest / "metadata.json").read_text(encoding="utf-8")
+    )
+    pages = json.loads((tmp_path / digest / "pages.json").read_text(encoding="utf-8"))
+    assert metadata["sources"][0]["pdf_url"] == "https://example.org/catalogo.pdf"
+    assert pages[0]["method"].startswith("ocr unavailable")
+
+
+def test_refresh_updates_url_and_keeps_old_original(tmp_path, monkeypatch):
+    def make_pdf(text):
+        with pymupdf.open() as doc:
+            doc.new_page().insert_text((72, 72), text)
+            return doc.tobytes()
+
+    old = make_pdf("Primera revision del catalogo de maquinaria industrial.")
+    new = make_pdf("Segunda revision del catalogo de maquinaria industrial.")
+    downloads = iter((old, new))
+    monkeypatch.setattr(consulta, "CACHE", tmp_path)
+    monkeypatch.setattr(consulta, "download", lambda url: (url, next(downloads)))
+
+    url = "https://example.org/catalog.pdf"
+    first = consulta.ingest(url, "eng")
+    current = consulta.ingest(url, "eng", reprocess=True)
+    assert first != current
+    assert consulta.ingest(url, "eng") == current
+    assert (tmp_path / first / "original.pdf").read_bytes() == old

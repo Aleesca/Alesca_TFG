@@ -1,0 +1,16 @@
+[project]
+name = "consulta-pdf-web"
+version = "0.1.0"
+description = "Consulta local de PDF públicos por página"
+requires-python = ">=3.14"
+dependencies = ["pymupdf>=2.2", "filelock>=4.3.3"]
+
+[project.scripts]
+consulta-pdf-web = "pdf_web:cli"
+
+[build-system]
+requires = ["uv_build>=0.12.13,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "pdf_web"
