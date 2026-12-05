@@ -11,6 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/pdf-web/src"))
 import pdf_web as consulta
+from pdf_web import semantic
 
 
 def test_download_checks_redirect_before_opening_destination(monkeypatch):
@@ -268,3 +269,40 @@ def test_query_refreshes_ocr_locally_and_retries_on_request(
     consulta.main()
     assert attempts == ["eng", "spa", "spa", "spa"]
     assert downloads == [url]
+
+
+def test_semantic_queries_reuse_document_vectors_and_keep_exact_codes(
+    tmp_path, monkeypatch, capsys
+):
+    with pymupdf.open() as doc:
+        for content in (
+            "Modelo VF-2 con recorrido de ejes de 762 x 406 x 508 mm.",
+            "El husillo gira a diez mil revoluciones por minuto.",
+        ):
+            doc.new_page().insert_text((72, 72), content)
+        data = doc.tobytes()
+    url = "https://example.org/catalog.pdf"
+    first = "velocidad de rotacion"
+    second = "ritmo de giro VF-2"
+    batches = []
+
+    def vectors(cache, texts):
+        batches.append(texts)
+        return iter([1.0, 0.0] if "recorrido" in text else [0.0, 1.0] for text in texts)
+
+    monkeypatch.setattr(consulta, "CACHE", tmp_path)
+    monkeypatch.setattr(consulta, "download", lambda url: (url, data))
+    monkeypatch.setattr(semantic, "vectors", vectors)
+    args = ["consulta", "consultar", url, "--semantica", "--pregunta"]
+    monkeypatch.setattr(sys, "argv", [*args, first])
+    consulta.main()
+    rows = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert rows[1]["page"] == 2
+    assert rows[1]["match"] == "semantic"
+
+    monkeypatch.setattr(sys, "argv", [*args, second])
+    consulta.main()
+    rows = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [row["page"] for row in rows[1:]] == [1, 2]
+    assert [len(batch) for batch in batches] == [2, 1, 1]
+    assert batches[1:] == [[first], [second]]

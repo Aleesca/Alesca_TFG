@@ -250,7 +250,7 @@ def ensure_extraction(folder, language, *, force):
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="Ejemplo: consulta-pdf-web consultar https://ejemplo.org/ficha.pdf --pregunta 'superficie industrial'. La búsqueda es literal. Las fichas dinámicas pueden requerir el Chromium de Playwright. Comprueba los datos y las figuras en el original.",
+        epilog="Ejemplo: consulta-pdf-web consultar https://ejemplo.org/ficha.pdf --pregunta 'superficie industrial' --semantica. Las fichas dinámicas pueden requerir el Chromium de Playwright. Comprueba los datos y las figuras en el original.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
     add = sub.add_parser(
@@ -274,6 +274,11 @@ def main():
         help="pregunta; se buscan literalmente sus palabras significativas",
     )
     query.add_argument("--idioma-ocr", default="spa+eng")
+    query.add_argument(
+        "--semantica",
+        action="store_true",
+        help="combinar la búsqueda literal con un modelo local (se descarga la primera vez)",
+    )
     query.add_argument(
         "--reintentar-ocr",
         action="store_true",
@@ -306,13 +311,15 @@ def main():
                 "con",
             }
         ]
-        if not words:
+        if not args.pregunta.strip() or (not words and not args.semantica):
             raise ValueError("La pregunta necesita al menos un término de búsqueda")
         failures = 0
         for url in args.urls:
             try:
                 digest = ingest(url, args.idioma_ocr, retry_ocr=args.reintentar_ocr)
-                print_results(digest, words=words)
+                print_results(
+                    digest, words=words, query=args.pregunta if args.semantica else None
+                )
             except (OSError, ValueError, RuntimeError) as exc:
                 failures += 1
                 print(json.dumps({"url": url, "error": str(exc)}, ensure_ascii=False))
@@ -370,10 +377,10 @@ def search_pages(pages, words):
                     "text": original[max(0, match.start() - 200) : match.end() + 200],
                 }
             )
-    return specific + general
+    return specific, general
 
 
-def print_results(identifier, words=None, numbers=None):
+def print_results(identifier, words=None, numbers=None, query=None):
     if not re.fullmatch(r"[0-9a-f]{64}", identifier):
         raise ValueError("El ID debe ser la huella SHA-256 completa")
     folder = CACHE / identifier
@@ -395,12 +402,21 @@ def print_results(identifier, words=None, numbers=None):
     if incomplete:
         print(json.dumps({"paginas_sin_ocr": incomplete}))
     remaining = 20_000
-    results = (
-        search_pages(pages, words)
-        if words is not None
-        else (item for item in pages if item["page"] in numbers)
-    )
+    if words is None:
+        results = (item for item in pages if item["page"] in numbers)
+    else:
+        specific, general = search_pages(pages, words)
+        semantic = []
+        if query is not None:
+            from pdf_web.semantic import semantic_pages
+
+            semantic = semantic_pages(folder, pages, query)
+        results = specific + semantic + general
+    seen = set()
     for item in results:
+        if item["page"] in seen:
+            continue
+        seen.add(item["page"])
         encoded = json.dumps(item, ensure_ascii=False)
         size = len(encoded.encode("utf-8"))
         if size > remaining:
