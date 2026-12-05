@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import pymupdf
 from filelock import FileLock
@@ -44,10 +44,20 @@ class Links(HTMLParser):
             self.urls.extend(v for k, v in attrs if k.lower() == "href" and v)
 
 
+class HTTPSRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urlparse(newurl).scheme != "https":
+            raise ValueError("La redirección no usa HTTPS")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def download(url):
     if urlparse(url).scheme != "https":
         raise ValueError("Solo se admiten URL HTTPS")
-    with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=45) as r:
+    opener = build_opener(HTTPSRedirectHandler())
+    with opener.open(
+        Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=45
+    ) as r:
         final = r.geturl()
         if urlparse(final).scheme != "https":
             raise ValueError("La redirección no usa HTTPS")

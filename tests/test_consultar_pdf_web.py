@@ -1,11 +1,44 @@
 import json
 import sys
+from email.message import Message
+from io import BytesIO
 from pathlib import Path
+from urllib.request import HTTPHandler, HTTPSHandler
+from urllib.response import addinfourl
 
 import pymupdf
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/pdf-web/src"))
 import pdf_web as consulta
+
+
+def test_download_checks_redirect_before_opening_destination(monkeypatch):
+    seen = []
+
+    def redirect(handler, request):
+        seen.append(request.full_url)
+        headers = Message()
+        destination = locations.get(request.full_url)
+        if destination:
+            headers["Location"] = destination
+        response = addinfourl(
+            BytesIO(b"%PDF-"), headers, request.full_url, 302 if destination else 200
+        )
+        response.msg = "Found" if destination else "OK"
+        return response
+
+    start = "https://example.org/catalog.pdf"
+    intermediate = "https://example.org/redirect"
+    insecure = "http://example.org/document.pdf"
+    locations = {start: "/redirect", intermediate: insecure}
+    monkeypatch.setattr(HTTPSHandler, "https_open", redirect)
+    monkeypatch.setattr(HTTPHandler, "http_open", redirect)
+
+    with pytest.raises(ValueError, match="redirección no usa HTTPS"):
+        consulta.download(start)
+
+    assert seen == [start, intermediate]
 
 
 def test_cache_and_page_search(tmp_path, monkeypatch, capsys):
