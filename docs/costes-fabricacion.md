@@ -10,8 +10,11 @@ y el orden en que se abordarán los entregables siguientes.
 **Estado:** marco normativo vigente con el **Bloque 1 (preformas / pieza bruta)**
 evaluado para `V300000` (referencias de metal base registradas y coste de
 preforma conformada **abierto, pendiente de cotización de proveedor** por falta
-de tarifas públicas equivalentes). Los bloques de Fábrica y Transformación
-interna siguen pendientes y no se modifica `TFG_Memoria/`.
+de tarifas públicas equivalentes) y el sub-bloque **4.1 Fábrica — Emplazamiento
+y nave (`V300000`)** cuantificado con carácter orientativo sobre la parcela
+`I-12` de Tarancón y la nave `U-45` comercial. Siguen pendientes los sub-bloques
+`4.2` a `4.4` de Fábrica y el bloque de Transformación interna (laboral, energía
+y proceso). No se modifica `TFG_Memoria/`.
 
 ## Condiciones vigentes de partida
 
@@ -234,6 +237,154 @@ respaldo:
   contextuales se adopta como precio de preforma; todas las URL, emisores y
   fechas quedan trazados en `data/costes/resultados/costes-preformas-v300000.json`.
 
+## Bloque 4.1: Fábrica — Emplazamiento y nave (`V300000`)
+
+La evaluación reproducible de este sub-bloque se genera con
+[`scripts/fabricacion/calcular_costes_emplazamiento_nave.py`](../scripts/fabricacion/calcular_costes_emplazamiento_nave.py)
+y se guarda en el almacén canónico SQLite en
+`data/costes/resultados/costes-emplazamiento-nave-v300000.json` (consulta pública
+del `2026-12-06` realizada con Codex `gpt-6-luna`, razonamiento `medium`, y Exa,
+priorizando Tarancón, Cuenca, Castilla-La Mancha y España). Todas las cifras se
+expresan **sin IVA**, **sin coste financiero** y a nivel **total planta**, bajo
+el régimen de compra de parcela `I-12` y construcción de nave a medida.
+
+### Parámetros internos de partida (Nivel 1)
+
+- **Suelo:** parcela `I-12` en Tarancón (Cuenca, Senda de los Pastores, RC
+  `2748501WK0224N`, `79.281 m²`), con oferta pública directa de **`4.520.000,00 €`**
+  (`57,01 €/m²`, consulta LoopNet `2026-10-21`) adoptada en
+  [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión).
+- **Superficies de edificación (`U-45` comercial, `193,0 × 125,2 m`):** la huella
+  en planta baja de **`24.163,60 m²`** se descompone en **`23.203,60 m²`** de
+  nave industrial en planta baja (`10,00–10,50 m` libres bajo cercha) más
+  **`960,00 m²`** de planta baja del bloque social `SUP-08` (`720,00 m²` cuerpo
+  base + `180,00 m²` comedor + `60,00 m²` office). Sumando los **`1.440,00 m²`**
+  en plantas elevadas de `SUP-08` (`720,00 m²` en `P2` + `720,00 m²` en `P3`),
+  `SUP-08` totaliza **`2.400,00 m²`** construidos y la edificación completa de
+  planta alcanza **`25.603,60 m²`** construidos.
+- **Implantación Tipo A (parcela exterior):** en base (`241,0 × 183,2 m = 44.151,20 m²`),
+  la superficie exterior urbanizada es `44.151,20 − 24.163,60 =` **`19.987,60 m²`**
+  (`8.492,00 m²` de aparcamiento Sur de `274` plazas + `11.495,60 m²` de playa
+  Oeste de `32 m`, esperas y vial perimetral PCI), con **`2` muelles de carga**
+  (`1` recepción + `1` expedición, frentes de `12 m`). En sensibilidad cerrada
+  (`244,0 × 191,2 m = 46.652,80 m²`), el exterior urbanizado asciende a
+  **`22.489,20 m²`** (`10.036,00 m²` de aparcamiento de `334` plazas +
+  `12.453,20 m²` de zona pesada y vial) manteniendo `2` muelles en los frentes
+  cerrados de `12 m`; el ensayo de `6` muelles (`3` por flujo, `16 m` por frente)
+  se evalúa aparte como sensibilidad parcial. El resto de la parcela no ocupado
+  ni urbanizado en `V300000` suma **`35.129,80 m²`** en base (que **incluye** la
+  reserva contigua de ampliación de `6.562 m²` y `28.567,80 m²` de remanente
+  adicional).
+- **Referencia productiva agregada (solo informativa):** `300.000` piezas buenas/año
+  por familia (`900.000` piezas buenas totales de planta). **No se introduce
+  ningún reparto por familia**, que queda diferido al eje operativo de Proceso.
+
+### Inversión inicial estimada (CAPEX sin IVA)
+
+| Partida | Nivel | Municipio, superficie y régimen | Fuente y referencia base | Ajustes reproducibles | Mínimo (`€`) | Central (`€`) | Máximo (`€`) | Límites principales |
+| --- | :---: | --- | --- | --- | ---: | ---: | ---: | --- |
+| 1. Suelo (`I-12`) | 1/2 | Tarancón · `79.281 m²` · Compra directa sin edificar | `definicion-emplazamiento.md` / LoopNet (`2026-10-21`) | Importe publicado directo (`57,01 €/m²`) | `4.520.000,00` | **`4.520.000,00`** | `4.520.000,00` | Sujeto a disponibilidad; AJD (`67.800,00 €`) fuera de total. |
+| 2. Nave industrial `U-45` (PB) | 3 | Tarancón · `23.203,60 m²` · Obra nueva a medida | COACM 2026 (`M=480`, `Cm=1,00`, `Ca=0,95`, `Ch=1,00`, `C_gp=0,90` ap. 7) | PEM (`Cc=0,90/1,00/1,10`; `C_gp=0,90` por `>10.000 m²`) × `1,19` (`13 % GG + 6 % BI`, RGLCAP art. 131) | `10.198.873,22` | **`11.332.081,35`** | `12.465.289,48` | Unitario PEC redondeado: `439,54` / `488,38` / `537,21 €/m²` (totales sobre `PEM × 1,19`); contrastes Quostra `350–650 €/m²` y EY `628 €/m²`. |
+| 3. Bloque social `SUP-08` (`PB+P2+P3`) | 3 | Tarancón · `2.400,00 m²` · Obra nueva administrativa | COACM 2026 (`M=480`, `Cm=1,60`, `Ca=0,95`, `Ch=1,00`, `C_gp=0,90` ap. 7) | PEM (`Cc=0,90/1,00/1,10`; `C_gp=0,90` promoción única `>10.000 m²`) × `1,19` (RGLCAP art. 131) | `1.687.838,88` | **`1.875.363,84`** | `2.062.888,80` | Unitario PEC redondeado: `703,27` / `781,40` / `859,54 €/m²`; contraste Quostra oficinas `700–1.600 €/m²`. |
+| 4. Urbanización interior básica | 3 | Tarancón · `19.987,60 m²` · Obra nueva Tipo A base | Quostra 2026 plataforma logística (`60–150 €/m²` PEM) | PEM (`60` / `105` / `150 €/m²`) × `1,19` (RGLCAP art. 131) → PEC sin IVA (`71,40` / `124,95` / `178,50 €/m²`) | `1.427.114,64` | **`2.497.450,62`** | `3.567.786,60` | Si Quostra ya incluyera GG+BI, el CAPEX central bajaría `398.752,62 €`; CYPE parcial solo contrasta capas (`MFF010`, `RSI003`, `MPB010`, `UVT`). |
+| 5. Muelles de carga (`2` uds base) | 3 | Tarancón · `2` uds (`1 IN + 1 OUT`) · Obra + equipamiento | Quostra 2026 completo (`15.000–30.000 €/ud`; punto medio `22.500 €/ud`) | Multiplicación directa por `2` uds (contraste TRAGSA solo suministro: `20.000 €`) | `30.000,00` | **`45.000,00`** | `60.000,00` | Partida separada de nave y urbanización para evitar doble conteo; fuera de base ICIO por predominio electromecánico (impacto máx. `< 1.350 €`). |
+| 6. ICIO Tarancón (`3,00 %`) | 2/3 | Tarancón · Edificación + urbanización · Tributo local | OF n.º 18 Tarancón (BOP Cuenca n.º 82, `2022-07-18`), aviso `2026-11-20` y TRLRHL art. 102 | `3 % × PEM_edif` (`299.665,01` / `332.960,80` / `366.256,60 €`) + `3 % × PEM_urb` (`35.977,68` / `62.960,94` / `89.944,20 €`) | `335.642,69` | **`395.921,74`** | `456.200,80` | Tipo Nivel 2 sobre bases PEM Nivel 3; la modificación provisional del `20-11-2026` afecta a bonificación de vivienda asequible (no al `3 %` industrial); la ordenanza prevé módulos mínimos municipales. |
+| **Subtotal inversión amortizable** | — | Activos amortizables (`2 + 3 + 4 + 5 + 6`) | — | Capitalización de ICIO en cada activo (NRV 2.ª PGC) | `13.679.469,43` | **`16.145.817,55`** | `18.612.165,68` | Base amortizable en tabla LIS. |
+| **CAPEX total planta** | — | **Total inversión inicial (`1 + subtotal amortizable`)** | — | **Sin IVA, sin coste financiero, sin formalización/tasas** | **`18.199.469,43`** | **`20.665.817,55`** | **`23.132.165,68`** | No constituye presupuesto cerrado de obra. |
+
+> **Nota fiscal separada sobre la compra del suelo (no sumada al CAPEX):** si
+> la transmisión de `I-12` tributa por IVA (`21 %`, arts. 20.Uno.20.º y 90 LIVA,
+> cuya deducibilidad debe verificarse por separado) y se formaliza en escritura
+> sujeta a cuota gradual, el **AJD de Castilla-La Mancha (`1,50 %`, Ley 8/2013
+> art. 21)** supondría **`67.800,00 €`** orientativos sobre el precio ofertado
+> (la base imponible puede diferir del precio según `TRLITPAJD` arts. 30–31).
+> Queda fuera del total cerrado al no estar verificada la condición fiscal del
+> vendedor ni los aranceles de notaría y registro.
+
+### Anualización por amortización lineal normativa (Ley 27/2014 art. 12.1.a)
+
+Se aplica exclusivamente amortización lineal fiscal sin tasa de descuento ni
+WACC. El suelo permanece separado con cuota anual nula (`RD 634/2015` art. 3.2,
+`PGC` NRV 2.ª, `Res. ICAC 01/03/2013`) y el ICIO se amortiza al tipo del activo
+en que se capitaliza (`NRV 2.ª PGC`). En urbanización se adopta el epígrafe
+`Pavimentos` (`6,0 %`) por predominar firmes pesados y aparcamiento en la caja
+de cribado Tipo A (acotando cerramientos y redes menores con la sensibilidad de
+`Obra civil general` al `2,0 %`).
+
+| Activo / concepto | Epígrafe tabla LIS (`art. 12.1.a`) | Coef. máx. (`%/año`) | Vida útil / máx. LIS | Mínimo (`€/año`) | Central (`€/año`) | Máximo (`€/año`) |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| 1. Suelo (`I-12`) | No amortizable (`RD 634/2015` art. 3.2) | `0,0 %` | Ilimitada | `0,00` | **`0,00`** | `0,00` |
+| 2. Nave industrial + su ICIO | `Edificios industriales` | `3,0 %` | `33,33` años (máx. `68`) | `313.679,63` | **`348.532,92`** | `383.386,21` |
+| 3. Bloque social `SUP-08` + su ICIO | `Edificios comerciales, administrativos, de servicios y viviendas` | `2,0 %` | `50,00` años (máx. `100`) | `34.607,79` | **`38.452,84`** | `42.297,89` |
+| 4. Urbanización interior + su ICIO | `Pavimentos` | `6,0 %` | `16,67` años (máx. `34`) | `87.785,54` | **`153.624,69`** | `219.463,85` |
+| 5. Muelles de carga (`2` uds) | `Resto instalaciones` | `10,0 %` | `10,00` años (máx. `20`) | `3.000,00` | **`4.500,00`** | `6.000,00` |
+| **Total amortización anual planta** | **Inversión amortizable (`2 + 3 + 4 + 5`)** | — | — | **`439.072,96`** | **`545.110,45`** | **`651.147,95`** |
+| *Referencia agregada informativa* | *Sobre `900.000` piezas buenas totales de planta (sin reparto)* | — | — | *`0,49 €/pieza`* | ***`0,61 €/pieza`*** | *`0,72 €/pieza`* |
+
+*(Advertencia: el cociente informativo de `0,49–0,72 €/pieza buena` divide el
+coste anual total de planta entre `900.000` piezas buenas agregadas únicamente
+como orden de magnitud; no asigna ni reparte el edificio entre culata, tapa y
+cigüeñal.)*
+
+### Sensibilidades evaluadas
+
+| Escenario de sensibilidad | CAPEX total planta `[mín – central – máx]` (`€`) | Amortización anual `[mín – central – máx]` (`€/año`) | Variación central vs base |
+| --- | ---: | ---: | --- |
+| **Base (`Tipo A base`, COACM ap. 7 `C_gp=0,90`, coef. máx. LIS)** | `18.199.469,43` – **`20.665.817,55`** – `23.132.165,68` | `439.072,96` – **`545.110,45`** – `651.147,95` | Referencia |
+| 1a. `Tipo A sensibilidad` cerrada (`22.489,20 m²` urb., `2` muelles) | `18.382.586,55` – `20.986.272,51` – `23.589.958,48` | `450.059,99` – `564.337,75` – `678.615,52` | `+320.454,96 €` CAPEX; `+19.227,30 €/año` |
+| 1b. *Sensibilidad parcial:* `Tipo A sens.` + `6` muelles *(frentes `16 m` sin reencajar)* | `18.442.586,55` – `21.076.272,51` – `23.709.958,48` | `456.059,99` – `573.337,75` – `690.615,52` | `+410.454,96 €` CAPEX; `+28.227,30 €/año` |
+| 2. COACM sin minoración gran promoción (`C_gp = 1,00` vs `0,90`) | `19.553.498,31` – `22.170.307,11` – `24.787.115,90` | `477.771,30` – `588.108,87` – `698.446,44` | `+1.504.489,56 €` CAPEX; `+42.998,42 €/año` |
+| 3. `SUP-08` integrado en `Edificios industriales` (`3,0 %` vs `2,0 %`) | Idéntico a base | `456.376,85` – `564.336,87` – `672.296,89` | `+19.226,42 €/año` |
+| 4. Urbanización en `Obra civil general` (`2,0 %` vs `6,0 %`) | Idéntico a base | `380.549,27` – `442.693,99` – `504.838,72` | `−102.416,46 €/año` |
+| 5. Períodos máximos LIS (`68` / `100` / `34` / `20` años) | Idéntico a base | `215.600,54` – `267.632,11` – `319.663,68` | `−277.478,34 €/año` |
+
+### Partidas excluidas y límites abiertos
+
+Quedan explícitamente **fuera del total cerrado** por falta de datos asignados a
+`I-12`, falta de texto normativo consolidado vigente o pertenencia a fases
+posteriores del estudio:
+
+- **Acometidas exteriores** (`MT/CT`, agua potable/PCI, saneamiento, gas,
+  telecomunicaciones), no asignadas en `data/emplazamiento/seleccion.json`.
+- **Ingeniería de detalle especial:** proyecto PCI/RSCIEI (`RD 164/2025`),
+  estudio geotécnico y cimentaciones especiales, y depuración de aguas/hidrocarburos.
+- **Tasa municipal de licencias y actuaciones urbanísticas de Tarancón:**
+  `OF-02` (`40–800 €`, `1989/2001`) y `OF-27` (`2,4 %`, `2006`) carecen de texto
+  consolidado vigente verificado a `2026-12-06`.
+- **Honorarios técnicos** (proyecto, DO, DEO, CSS, topográfico/geotécnico):
+  la Ley `25/2009` prohíbe los baremos colegiales orientativos; se documentan
+  únicamente como contexto no adoptado dos licitaciones del COACM (`015/2023` al
+  `1,37 %` PEM para proyecto de rehabilitación y `2026/036938` al `3,74 %` PEM
+  para dirección facultativa de un centro tecnológico en CLM).
+- **Fiscalidad y formalización de compraventa de suelo:** AJD CLM (`1,50 %` =
+  `67.800,00 €` orientativos sobre precio ofertado; base sujeta a `TRLITPAJD`
+  arts. 30–31) y gastos de notaría/registro.
+- **Suelo no empleado en `V300000`:** resto de parcela no ocupado ni urbanizado
+  (`35.129,80 m²` en base, que **incluye** la reserva contigua de ampliación de
+  `6.562 m²` y `28.567,80 m²` de remanente adicional).
+- **Otros bloques de coste y reparto:** maquinaria de proceso, estanterías y
+  manutención interna, mantenimiento externo, repuestos, consumibles y el reparto
+  entre culata, tapa de culata y cigüeñal.
+
+### Contraste contextual de mercado de naves en Tarancón y Cuenca (no adoptado)
+
+Ninguna nave en venta localizada en la zona alcanza los `24.163,60 m²` en planta
+baja ni los `10,0–10,5 m` libres exigidos por `U-45`; se registran únicamente
+como referencia de precios publicados (`2026-12-06`) sin sustituir la
+construcción a medida:
+
+| Ubicación y portal | Superficie nave (`m²`) | Parcela (`m²`) | Precio (`€`) | Unitario (`€/m²`) | Observaciones / estado |
+| --- | ---: | ---: | ---: | ---: | --- |
+| San Juan, Tarancón (Habitaclia) | `649` | `1.280` | `490.000` | `755,01` | Construida en `1984` |
+| Antonio Machado, Tarancón (Fotocasa) | `305` | `—` | `150.000` | `491,80` | Nave existente de pequeña escala |
+| La Mancha Alta, Tarancón (Habitaclia) | `6.144` | `—` | `2.300.000` | `374,35` | Año `2007`, **sin posesión** |
+| Villares del Saz (Pisos.com) | `771` | `3.271` | `200.000` | `259,40` | Act. `2026-03-13` |
+| Villares del Saz (Pisos.com) | `2.771` | `3.818` | `270.000` | `97,44` | A reformar, act. `2026-10-12` |
+
+- **Gestión de fuentes:** no se han ingerido nuevos PDFs en `scripts/fuentes.ps1`;
+  todas las URLs, fechas y parámetros normativos o comparables quedan trazados en
+  `data/costes/resultados/costes-emplazamiento-nave-v300000.json`.
+
 ## Orden de desarrollo posterior
 
 Los bloques cuantitativos se abren en entregables independientes y pequeños,
@@ -243,10 +394,18 @@ en este orden:
    completados (`2026-12-06`); referencias de metal base cuantificadas y coste
    de preforma conformada **abierto** a la espera de cotizaciones industriales
    equivalentes (`RFQ`).
-2. **Fábrica (emplazamiento y máquinas):** aprovechamiento del registro ya
-   disponible de la parcela `I-12` de Tarancón y búsqueda orientativa de nave
-   industrial (en Tarancón o provincia de Cuenca) y de equipos del inventario
-   comercial con `gpt-6-luna` (`medium`) y Exa.
+2. **Fábrica:**
+   - **4.1 Emplazamiento y nave (`V300000`):** **completado** (`2026-12-06`)
+     con carácter orientativo para la parcela `I-12` de Tarancón y la nave
+     `U-45` comercial.
+   - **4.2 Maquinaria de proceso:** valoración orientativa de centros de
+     mecanizado, lavado, tratamiento y verificación del inventario comercial.
+   - **4.3 Estanterías y manutención interna:** equipamiento de almacenes `5N/5N`
+     (`ALM-ENT` y `ALM-PT`), carretillas retráctiles, contrapesadas y medios de
+     transferencia.
+   - **4.4 Mantenimiento externo, repuestos y consumibles:** contratas externas,
+     repuestos, herramientas, taladrina y consumibles de lavado (sin mano de obra
+     propia, imputada en Laboral).
 3. **Transformación interna (laboral, energía y proceso):** definición de costes
    de plantilla (referencia salarial de Cuenca sobre la dotación ya modelada),
    tarifa y estados de consumo eléctrico, y asignación operativa por tiempos de
