@@ -1,20 +1,11 @@
 # Costes de fabricación
 
-## Función y estado
+## Función
 
 Este documento fija el marco de partida para el estudio de costes de fabricación
 del TFG. Define la frontera del estudio, las capas y bloques de coste, las reglas
 para evitar duplicidades, los criterios de trazabilidad de datos y estimaciones,
 y el orden en que se abordarán los entregables siguientes.
-
-**Estado:** marco normativo vigente con el **Bloque 1 (preformas / pieza bruta)**
-evaluado para `V300000` (referencias de metal base registradas y coste de
-preforma conformada **abierto, pendiente de cotización de proveedor** por falta
-de tarifas públicas equivalentes) y el sub-bloque **4.1 Fábrica — Emplazamiento
-y nave (`V300000`)** cuantificado con carácter orientativo sobre la parcela
-`I-12` de Tarancón y la nave `U-45` comercial. Siguen pendientes los sub-bloques
-`4.2` a `4.4` de Fábrica y el bloque de Transformación interna (laboral, energía
-y proceso). No se modifica `TFG_Memoria/`.
 
 ## Condiciones vigentes de partida
 
