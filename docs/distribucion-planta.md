@@ -177,7 +177,7 @@ están en la
 
 #### Validación de aforos, aparatos y relevo de `SUP-08`
 
-La [validación de `SUP-08`](../scripts/validar_sup08.py) (`data/distribucion-planta/resultados/validacion-sup08.json`) contrasta el programa de `2.400,00 m²` con la cobertura operativa real por turno sobre `U-45` (`101` personas/turno = `78` directos polivalentes + `23` indirectos conciliados):
+La [validación de `SUP-08`](../scripts/distribucion_planta/validar_sup08.py) (`data/distribucion-planta/resultados/validacion-sup08.json`) contrasta el programa de `2.400,00 m²` con la cobertura operativa real por turno sobre `U-45` (`101` personas/turno = `78` directos polivalentes + `23` indirectos conciliados):
 
 - **Capacidad de turno y encaje:** los `101` operarios/turno encajan dentro de la envolvente de `108` (`+7` plazas de holgura). Las etiquetas históricas de sensibilidad `89`/`124` de `encaje-espacial-iu.json` quedan superadas por `72`/`78` directos, `101` operativos y `116` instalados (`H-RES-01`). **No requiere redibujo de `SUP-08` ni de su encaje en `U-45`.**
 - **Conciliación de relevo (`2 × 108 = 216` frente a `~180–210`):** con `10 min` de solape en puesto y escalonamiento de llegada/salida en `25 min`, el relevo completo aritmético es `202` (operativo) y `216` (envolvente), mientras la punta simultánea efectiva en el bloque y accesos se sitúa en **`182` (operativo, `90 %`)** y **`190–205` (envolvente, `88–95 %`)**, conciliando la banda `~180–210` del programa.
@@ -326,8 +326,8 @@ máquina seleccionada.
 
 ## Recuento nominal de puestos
 
-La vista `scripts/vista_balance_fabricacion.py` (`scripts/uv.ps1 run --locked
-python scripts/vista_balance_fabricacion.py` o `scripts/uv.sh` en Unix) reúne
+La vista `scripts/fabricacion/vista_balance_fabricacion.py` (`scripts/uv.ps1 run --locked
+python scripts/fabricacion/vista_balance_fabricacion.py` o `scripts/uv.sh` en Unix) reúne
 los resultados de culata, tapa y cigüeñal y calcula utilización y margen.
 El dimensionado comercial usa el reloj nominal de **66,908104 s/entrada**
 y el [parque validado con VDI 3423 y DES](#parque-de-partida-para-el-inventario-comercial).
@@ -337,7 +337,7 @@ actualizar la tabla inferior, verificar antes las rutas,
 `cadencia-objetivo.json` y `balance-tapa.json`:
 
 ```powershell
-.\scripts\uv.ps1 run --locked python scripts/calcular_recuento_puestos.py
+.\scripts\uv.ps1 run --locked python scripts/fabricacion/calcular_recuento_puestos.py
 ```
 
 La atención manual no equivale al número de máquinas (`144 s/entrada` en `TAP-01
@@ -461,7 +461,7 @@ servicio de un camión del tiempo de control y liberación por calidad.
 
 ### Jornada punta del frente oeste U-45-COM
 
-El [cálculo de citas](../scripts/comprobar_jornada_muelles_u45.py) ensaya
+El [cálculo de citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py) ensaya
 **15 visitas de recepción y 15 de expedición en 24 h**, con una puerta por
 flujo. Se toma la entrega de culata como base y se supone una unidad de
 estudio de 12 piezas por bastidor de 1,20 × 1,00 m para las tres familias.
@@ -627,7 +627,7 @@ perturbaciones, verificada en el [reparto local de culata](#reparto-local-de-cul
 
 ### Capacidad de CUL-01 con 44 y 45 centros
 
-El [contraste determinista](../scripts/contrastar_flujo_culata.py) y la
+El [contraste determinista](../scripts/simulacion/contrastar_flujo_culata.py) y la
 validación **VDI 3423 / DES** ([contraste de disponibilidad](criterio-modelado-evaluacion.md#contraste-monte-carlo-sobre-reloj-nominal-con-leyfallo-operativa))
 adoptan **`45` centros dedicados (`8 + 19 + 18`)** al takt nominal de entradas
 **`66,908104 s/entrada`** (`37,65 h/año` de holgura estática total en `CUL-01`,
@@ -639,7 +639,7 @@ makespan (`wip_max = 2` piezas en DES y saldo al cierre `0` en `parada-cul-a.jso
 
 ### Reparto local de culata y contraste sin averías (44 y 45 centros en I-45 y U-45)
 
-El [ensayo](../scripts/simular_reparto_local_culata.py) usa cuatro pares
+El [ensayo](../scripts/simulacion/simular_reparto_local_culata.py) usa cuatro pares
 locales y dos entre esperas, 26 personas directas y soporte local de dos
 piezas por centro. Con 45 centros, las dos geometrías completan 7.000
 salidas en el corte de medida sin bloqueo. Con 44, I queda dos piezas por
@@ -666,7 +666,7 @@ de `9,60 m²` netos frente a `24 m²` brutos. Tras el vaciado se concilian las
 ocho cunas de cada enlace. La comprobación documenta el circuito local.
 Para cerrar su encaje físico faltan el acceso y la maniobra en la base y
 el contraste conjunto con averías y tráfico. El piloto integrado contabiliza
-el tiempo de retorno del medio. El [ensayo local](../scripts/simular_reparto_local_culata.py)
+el tiempo de retorno del medio. El [ensayo local](../scripts/simulacion/simular_reparto_local_culata.py)
 controla además la identidad y la ocupación de las cunas.
 
 ### Parada puntual en CUL-A
@@ -676,7 +676,7 @@ Con 45 centros, I y U cierran con saldo cero. Con 44 quedan tres piezas
 pendientes en I y dos en U. Esta sensibilidad respalda el reparto
 **`8 + 19 + 18`**.
 
-El [productor](../scripts/contrastar_parada_cul_a.py) publica déficit,
+El [productor](../scripts/simulacion/contrastar_parada_cul_a.py) publica déficit,
 recuperación, asignación de flota y saldo en
 `data/distribucion-planta/resultados/parada-cul-a.json`.
 
@@ -703,7 +703,7 @@ como reserva).
 
 #### Carga de laboratorio para el estudio
 
-El [análisis de `SUP-03`](../scripts/analizar_metodo_humano_sup03.py) (`data/fabricacion/resultados/metodo-humano-sup03.json`) cierra la carga de equipo y de atención humana de `SUP-03` en régimen de **3 turnos alineado con producción** (`5.640 h/año` nominales, `4.794 h/año` efectivas a `A = 0,85`), actualizando el redondeo de lavado a las **`4` lavadoras `CUL-03` vigentes** (`ceil(303.461 / 300) + (4 - 1) <= 1.015` muestras/año), incorporando las auditorías de cigüeñal y aplicando la regla de no duplicar controles de estación (`CUL-04`, `TAP-04`, `OP-140`). Conforme a **VDA 19.1 / ISO 16232** (riesgo de contaminación cruzada ferromagnética sobre aluminio y requisito de blanco `<= 10 %` del límite permitido), la extracción técnica se segrega en **dos cabinas independientes (`EXT-AL` y `EXT-FE`)**:
+El [análisis de `SUP-03`](../scripts/plantilla/analizar_metodo_humano_sup03.py) (`data/fabricacion/resultados/metodo-humano-sup03.json`) cierra la carga de equipo y de atención humana de `SUP-03` en régimen de **3 turnos alineado con producción** (`5.640 h/año` nominales, `4.794 h/año` efectivas a `A = 0,85`), actualizando el redondeo de lavado a las **`4` lavadoras `CUL-03` vigentes** (`ceil(303.461 / 300) + (4 - 1) <= 1.015` muestras/año), incorporando las auditorías de cigüeñal y aplicando la regla de no duplicar controles de estación (`CUL-04`, `TAP-04`, `OP-140`). Conforme a **VDA 19.1 / ISO 16232** (riesgo de contaminación cruzada ferromagnética sobre aluminio y requisito de blanco `<= 10 %` del límite permitido), la extracción técnica se segrega en **dos cabinas independientes (`EXT-AL` y `EXT-FE`)**:
 
 | Recurso de `SUP-03` | Familias y frecuencias | Carga de equipo (h/año) | Uso sobre `4.794 h` | Atención humana (h/año) | Equipos mínimos |
 | --- | --- | ---: | ---: | ---: | ---: |

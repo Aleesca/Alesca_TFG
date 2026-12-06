@@ -112,7 +112,7 @@ Los puestos manuales conservan `f = 0,85`. El takt de entradas es
 Las hipótesis de disponibilidad están en
 `data/fabricacion/fuentes/metricas-disponibilidad-proceso.json`.
 
-El [contraste de disponibilidad](../scripts/contrastar_disponibilidad_estocastica.py)
+El [contraste de disponibilidad](../scripts/simulacion/contrastar_disponibilidad_estocastica.py)
 compara 540 entradas por familia sobre el parque comercial y sus sensibilidades.
 Para `U-45-COM`, el plazo de referencia se cumplió en 10 de 12 réplicas a
 `A_T = 99,6 %`, 9 de 12 a `98,0 %` y ninguna a `95,0 %`. En el ensayo puntual
@@ -125,7 +125,7 @@ Consulta comparativas, réplicas y paradas en
 
 ### Campaña larga continua de 18.000 entradas por familia en `U-45-COM`
 
-El [productor](../scripts/contrastar_disponibilidad_estocastica.py) usa
+El [productor](../scripts/simulacion/contrastar_disponibilidad_estocastica.py) usa
 `--modo largo` para simular dos ciclos de preparación de 9.000 entradas por
 familia con un solo arranque. Conserva colas y estados y mide el segundo ciclo
 antes del vaciado. Usa el reloj nominal y tres mantenedores.
@@ -155,15 +155,15 @@ piezas distintas.
 El [dimensionado de plantilla](dimensionado-plantilla.md) reúne las cargas
 manuales calculables, los bloques sin datos suficientes y el contrato de fases
 de atención. El ensayo sintético comprueba la contención de operarios en un
-prototipo separado. [MotorPersonal](../scripts/simulacion_estocastica/personal_planta.py)
+prototipo separado. [MotorPersonal](../scripts/simulacion/simulacion_estocastica/personal_planta.py)
 ejecuta fases ordenadas con grupos de operarios sobre el motor determinista, y
 la cobertura continua `H-RES-01` reserva personal durante todo el ciclo. El
 personal directo de producción (fases del catálogo, grupos dedicados o
 polivalentes, interrupción y reanudación `preempt-resume` ante averías y
 esperas separadas de `sobre_recurso`) ya está integrado en el
-[motor estocástico](../scripts/simulacion_estocastica/motor.py), en
-[experimentos.py](../scripts/simulacion_estocastica/experimentos.py) y en
-[campana.py](../scripts/simulacion_estocastica/campana.py), con resultados
+[motor estocástico](../scripts/simulacion/simulacion_estocastica/motor.py), en
+[experimentos.py](../scripts/simulacion/simulacion_estocastica/experimentos.py) y en
+[campana.py](../scripts/simulacion/simulacion_estocastica/campana.py), con resultados
 publicados en `data/fabricacion/resultados/contraste-personal-estocastico.json`
 y analizados en
 [dimensionado-plantilla.md](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos).
@@ -209,7 +209,7 @@ recuperación apoyarán esa verificación; una animación espacial será opciona
 
 ## Contraste de continuidad de las tres familias
 
-El [ensayo](../scripts/contrastar_continuidad_fabricacion.py) aplica el parque
+El [ensayo](../scripts/simulacion/contrastar_continuidad_fabricacion.py) aplica el parque
 de 116 puestos y el perfil `dedicado_86` con traslados fijos del encaje `I-45`.
 Usa 9.000 entradas por familia y mide `[1.080, 9.000)`. Compara el nominal con
 y sin viajes y la pérdida de una unidad en `CUL-04`, `TAP-03` u `OP-20`
@@ -241,7 +241,7 @@ Queda por comprobar el enfriamiento y el acceso con la cesta ofertada.
 
 ## Contraste simétrico de continuidad y manutención en `I-45` y `U-45` comerciales
 
-El [contraste](../scripts/contrastar_manutencion_comercial_iu.py) compara ambos
+El [contraste](../scripts/simulacion/contrastar_manutencion_comercial_iu.py) compara ambos
 grafos con el mismo parque, takt nominal, perfil `dedicado_86` y unidades de
 transferencia de 4, 12 o 36 piezas. Cada misión toma 15 s de recogida y otros
 15 s de depósito, con ida cargada y retorno a `1,5 m/s`. El destino se reserva
@@ -296,7 +296,7 @@ decisión industrial y la función económica.
 
 ### Piloto integrado por ventanas y capacidad anual
 
-El [piloto](../scripts/piloto_integrado_u45.py) admite una pieza de cada
+El [piloto](../scripts/simulacion/piloto_integrado_u45.py) admite una pieza de cada
 familia cada `66,908104 s` (`53,805 pz/h` por familia). Cuenta las salidas
 liberadas, el material en curso y las retenciones por auditoría. Comprueba el
 balance por familia en cada corte y concilia el vaciado, incluidos los
@@ -384,7 +384,7 @@ trayectoria de `18.000` entradas quedan en `12`, `4` y `12` piezas,
 respectivamente, con balance cerrado y vaciado completo.
 
 La trayectoria conserva la caja de cribado. Para reproducir el nominal, ejecutar
-`bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --lavado dedicado --piezas 18000 --nominal`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado_u45.py --lavado dedicado --piezas 18000 --nominal`.
 
 #### Averías con lavado dedicado
 
@@ -457,7 +457,7 @@ discreto de lotes de auditoría al evaluar el último reingreso hasta el cierre)
 Estos tiempos describen tres fallos aislados con el resto del sistema en nominal.
 
 Para reproducir las dos paradas de lavado, ejecutar
-`bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --lavado dedicado --piezas 9000 --procesos 2 --solo-paradas-lavado`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado_u45.py --lavado dedicado --piezas 9000 --procesos 2 --solo-paradas-lavado`.
 
 #### Vaciado y rearranque con lavado dedicado
 
@@ -500,4 +500,4 @@ incorporar aún disponibilidad anual adicional ni acreditar por sí solo la
 probabilidad de cumplir `300.000` entregables.
 
 Para reproducir los casos con averías y el rearranque, ejecutar
-`bash scripts/uv.sh run --locked python scripts/piloto_integrado_u45.py --lavado dedicado --piezas 9000 --replicas 4 --procesos 8`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado_u45.py --lavado dedicado --piezas 9000 --replicas 4 --procesos 8`.

@@ -82,7 +82,7 @@ cribado. La selección del TFG utiliza el modo explícito
 con requisitos inconclusos, conservando ese estado y sus condiciones. La
 elección académica no acredita que una implantación real esté autorizada.
 
-`scripts/evaluar_comparacion_emplazamientos.py` exige las siete comprobaciones,
+`scripts/emplazamiento/evaluar_comparacion_emplazamientos.py` exige las siete comprobaciones,
 rechaza estados inválidos y cumplimientos sin evidencia, y rechaza la entrada
 de candidaturas con incumplimientos: se retiran junto con sus datos exclusivos.
 En el modo estricto, alguna condición inconclusa impide calcular puntuación

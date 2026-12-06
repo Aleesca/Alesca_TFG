@@ -153,7 +153,7 @@ cerrado de planta.
 ## Bloque 1: Preformas / pieza bruta (`V300000`)
 
 La evaluación reproducible de este bloque se genera con
-[`scripts/calcular_costes_preformas.py`](../scripts/calcular_costes_preformas.py)
+[`scripts/fabricacion/calcular_costes_preformas.py`](../scripts/fabricacion/calcular_costes_preformas.py)
 y se guarda en el almacén canónico SQLite en
 `data/costes/resultados/costes-preformas-v300000.json` (consulta pública del
 `2026-12-06` realizada con Codex `gpt-6-luna`, razonamiento `medium`, y Exa,

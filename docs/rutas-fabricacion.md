@@ -359,7 +359,7 @@ flowchart TD
 
 ### Consulta común de tiempos
 
-Ejecuta `scripts/uv.ps1 run --locked python scripts/vista_entradas_fabricacion.py`
+Ejecuta `scripts/uv.ps1 run --locked python scripts/fabricacion/vista_entradas_fabricacion.py`
 en PowerShell o usa `scripts/uv.sh` en Unix. La vista distingue ciclo físico,
 carga por pieza, preparación y residencia. Cada fila muestra el registro
 SQLite y su puntero. `ND` indica un dato sin desglosar. Las precedencias
@@ -391,7 +391,7 @@ estimación de intervención efectiva, consulta el
 
 #### Catálogo de fases de atención
 
-El [generador](../scripts/catalogar_fases_atencion.py) publica fases y
+El [generador](../scripts/plantilla/catalogar_fases_atencion.py) publica fases y
 grupos de preparación en `data/fabricacion/resultados/fases-atencion.json`.
 `manual` indica reserva de una persona. Las fases de `TAP-03` y `OP-80`
 se expresan por cesta física. La preparación y la formación de cesta
@@ -401,7 +401,7 @@ antes de redondear.
 
 ##### Desglose del método humano (controles de culata, reglajes y `OP-20`)
 
-El [análisis de método humano](../scripts/analizar_metodo_humano_sup03.py)
+El [análisis de método humano](../scripts/plantilla/analizar_metodo_humano_sup03.py)
 publica `data/fabricacion/resultados/metodo-humano-sup03.json`. De los 1.500 s
 por entrada de control de culata, estima **780 s de atención y 720 s
 automáticos**. También separa intervención de prueba y purga en los reglajes.
@@ -458,7 +458,7 @@ control de `CUL-R` corresponden a la recepción en estación.
 
 ### Tiempos reproducibles, recursos compartidos y sensibilidad
 
-El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) desglosa ciclo, preparación amortizada, trabajo directo y ocupación equivalente para el programa de [rendimiento de fabricación](rendimiento-produccion.md) (**300.000 piezas buenas/año**; `303.461` entradas con `η = 0,9906`) en `5.640 h/año` (`takt nominal de entradas = 66,908104 s/pz`; disponibilidad técnica de máquina **VDI 3423 `A_T = 99,6 %`** y factor manual **`f = 0,85`** únicamente en puestos manuales):
+El cálculo reproducible (`scripts/fabricacion/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) desglosa ciclo, preparación amortizada, trabajo directo y ocupación equivalente para el programa de [rendimiento de fabricación](rendimiento-produccion.md) (**300.000 piezas buenas/año**; `303.461` entradas con `η = 0,9906`) en `5.640 h/año` (`takt nominal de entradas = 66,908104 s/pz`; disponibilidad técnica de máquina **VDI 3423 `A_T = 99,6 %`** y factor manual **`f = 0,85`** únicamente en puestos manuales):
 
 | Recurso funcional (sin duplicación) | Operaciones asignadas | Ocupación eq. (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Parque base (`VDI 3423` / DES) | Sensibilidad `[0,80×..1,35×]` |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -502,7 +502,7 @@ perfil de microdureza se mide en sección de una pieza o probeta representativa
 tras el acabado. Se mide la deformación antes de rectificar. La especificación
 no acredita por sí sola fatiga o desgaste de servicio. Sus datos se registran
 en `data/fabricacion/resultados/especificacion-induccion-ciguenal.json` mediante
-`scripts/registrar_induccion_ciguenal.py`.
+`scripts/definicion_piezas/registrar_induccion_ciguenal.py`.
 
 Para los diez agujeros de brida se adopta taladrar después de refrentar las dos
 caras hasta F002 y F170: la entrada se realiza sobre una cara mecanizada y se
@@ -544,7 +544,7 @@ comprobación geométrica de los cilindros y su alcance figuran
 en el [diseño de estudio](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal);
 el cálculo reproducible se registra en
 `data/fabricacion/resultados/taladrado-brida-ciguenal.json` mediante
-`scripts/calcular_taladrado_brida_ciguenal.py`.
+`scripts/fabricacion/calcular_taladrado_brida_ciguenal.py`.
 
 Para desarrollar el acabado, la patente [US6878043B1](https://patents.google.com/patent/US6878043B1/en)
 describe el rectificado de un cigüeñal de acero tratado en un amarre: desbaste
@@ -632,7 +632,7 @@ Como cribado previo se había comparado en Fusion una red de tres cilindros rect
 por cada comunicación, con dos entradas por las bocas originales y una entrada
 diagonal adicional (`data/definicion-piezas/resultados/candidata-taladros-ciguenal-fusion.json`). El código del ensayo se conserva en el historial Git. Ese ensayo prolongaba `200 mm` la diagonal hasta abrir salidas no admisibles sobre muñequillas acabadas y sobre el cilindro `Ø72 mm` de contrapeso `F014`, y su suma de `5.804,000 mm³` no descontaba el relleno de los codos originales.
 
-Sobre el estado realmente taladrado (semiacabado `Ø64,8 / Ø60,8 mm` derivado de `preforma-ciguenal-reservas-axiales.step`), la comprobación BRep en Fusion (`scripts/evaluar_concesion_galerias_ciguenal_fusion.py` y `scripts/registrar_concesion_galerias_ciguenal.py`, registro `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`) cierra `OP-60` en dos pasos:
+Sobre el estado realmente taladrado (semiacabado `Ø64,8 / Ø60,8 mm` derivado de `preforma-ciguenal-reservas-axiales.step`), la comprobación BRep en Fusion (`scripts/definicion_piezas/fusion/evaluar_concesion_galerias_ciguenal_fusion.py` y `scripts/definicion_piezas/registrar_concesion_galerias_ciguenal.py`, registro `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`) cierra `OP-60` en dos pasos:
 
 1. **Rechazo geométrico de taladros ciegos y diagonales:** entrar por las bocas originales con vástago `Ø5 mm` y porta `Ø16 × 60 mm` colisiona con los brazos y contrapesos (`44,0–690,6 mm³` de interferencia del vástago y `1.359,8–8.401,5 mm³` del porta, especialmente en `F125/F147` frente al contrapeso `R80`); la variante diagonal con salida por cara de brazo tampoco aloja el porta `Ø16 × 60 mm` en el vano de `45 mm` y añade un tapón ausente en el objetivo.
 2. **Concesión geométrica aprobada para `OP-60` (`4` taladros rectos pasantes `Ø5 mm`, `0` tapones):** cada red pasa en línea recta desde la muñequilla hasta la generatriz opuesta del apoyo principal (`y = 0`, reubicando `180°` cuatro bocas), deja exactamente dos cuerpos exteriores en el booleano contra preforma y semiacabado, conserva ligamentos positivos sin solape entre redes y presenta **`0,0 mm³` de interferencia** con el porta `Ø16 × 60 mm` a `8` y `10 mm` de vuelo fuera de `Ø60,8 mm`. Las coordenadas, longitudes, márgenes, ligamentos detallados y el balance volumétrico completo figuran en la [concesión geométrica aprobada para fabricación (`CIG-5`)](definicion-tecnica-piezas.md#concesión-geométrica-aprobada-para-fabricación-cig-5) y en `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json` (`#/option_c_4straight_approved` y `#/option_c_totals`).
@@ -749,7 +749,7 @@ Se reserva una máquina con cuna a 8° y recorridos mínimos de 800 × 700 ×
 500 mm. Las entradas de trayectoria exceden la caja de la pieza. Consulta
 coordenadas, comprobaciones y tiempos en
 `balance-tapa.json#/mecanizado_preliminar`, `#/revision_JA2` y el
-[cálculo del ciclo](../scripts/calcular_ciclo_tapa.py).
+[cálculo del ciclo](../scripts/fabricacion/calcular_ciclo_tapa.py).
 
 ### Validación digital y alcance de los ensayos pendientes
 
@@ -763,7 +763,7 @@ Se dispone de los modelos exportados de CoroPlus para mandrinado
 mediante:
 
 ```powershell
-.\scripts\uv.ps1 run --locked python scripts/validar_fabricacion_tapa.py
+.\scripts\uv.ps1 run --locked python scripts/fabricacion/validar_fabricacion_tapa.py
 ```
 
 En mandrinado, las copias transitorias del cabezal desplazado conservadoramente `1 mm` hacia
@@ -804,7 +804,7 @@ ruta, el utillaje y los controles, distinguiéndolas de las pruebas de taller.
 El registro de validación conserva esas comprobaciones y sus fuentes.
 
 Se establece la siguiente secuencia funcional posterior como propuesta de
-estudio. El presupuesto temporal se calcula en `scripts/calcular_balance_tapa.py`
+estudio. El presupuesto temporal se calcula en `scripts/fabricacion/calcular_balance_tapa.py`
 y se conserva en `data/fabricacion/resultados/balance-tapa.json`, con
 `E1` validado en DES para dimensionar y pendiente de liberación de proceso.
 Son hipótesis
@@ -953,7 +953,7 @@ Para recalcular los tiempos desde las entradas guardadas y publicar
 `tiempos-ruta-estudio.json` en SQLite:
 
 ```powershell
-.\scripts\uv.ps1 run --locked python scripts/calcular_ruta_completa.py
+.\scripts\uv.ps1 run --locked python scripts/fabricacion/calcular_ruta_completa.py
 ```
 
 ## Esperas, calidad y retornos comunes

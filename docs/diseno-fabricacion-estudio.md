@@ -264,7 +264,7 @@ recoge a continuación.
 
 ### Presupuesto de reservas y tolerancias HPDC de la tapa
 
-El cálculo reproducible de propiedades másicas y reservas (`scripts/calcular_reservas_tapa.py`,
+El cálculo reproducible de propiedades másicas y reservas (`scripts/fabricacion/calcular_reservas_tapa.py`,
 `data/fabricacion/resultados/presupuesto-reservas-tapa.json`) mide sobre los STEP de estudio
 (`AC-46000`, densidad nominal `2,75 kg/dm³`) **`2.102,6329 cm³` (`5,7822 kg`, `56,704 N`)** para
 la preforma (`CG_CAD = (−82,576; 38,413; 105,939) mm`) y **`2.029,3344 cm³` (`5,5807 kg`)** para
@@ -291,7 +291,7 @@ y prenúcleos `Ø7 ≤ 7,50 mm`, sin liberación por promedio de lote.
 
 ### Auditoría mecánica del amarre base, colisiones y revisión estabilizada
 
-El modelo mecánico reproducible (`scripts/calcular_mecanica_tapa.py`,
+El modelo mecánico reproducible (`scripts/fabricacion/amarres/calcular_mecanica_tapa.py`,
 `data/fabricacion/resultados/mecanica-tapa.json`) audita fuerzas de corte, equilibrio 6-DOF con
 rozamiento, geometría BRep de zapatas en OpenCASCADE y flexión continua sobre **53 secciones
 transversales OCCT** (`X = −349..173 mm`, `A = 2.719,1..9.306,0 mm²`,
@@ -341,7 +341,7 @@ externo tendrá que comprobar el inserto real.
 PF-CUL-01 fue la definición por zonas de la culata, no el sólido de entrada
 vigente. Los códigos de zona y parámetros sin valor (`null`, no cero) están
 en preformas.json (`data/definicion-piezas/resultados/preformas.json`), derivado por
-[derivar_preformas_fabricabilidad.py](../scripts/derivar_preformas_fabricabilidad.py).
+[derivar_preformas_fabricabilidad.py](../scripts/fabricacion/derivar_preformas_fabricabilidad.py).
 CUL-E-01 añadió alojamientos y cajas; CUL-E-02 incorpora sus radios y llano.
 Las caras Fxxx solo valen para la revisión medida.
 
@@ -670,7 +670,7 @@ objetivos nominales y el procedimiento del caso. La retención funcional de
 insertos y la validación térmica/fatiga del motor requieren sus propias
 interfaces y no se obtienen de esta recepción de preformas.
 
-Reproducción: `scripts/uv.ps1 run --locked python scripts/verificar_suministro_preformas.py`.
+Reproducción: `scripts/uv.ps1 run --locked python scripts/fabricacion/verificar_suministro_preformas.py`.
 
 ### Suministro y recepción nominal del cigüeñal (`CIG-R`)
 
@@ -687,7 +687,7 @@ a la comprobación física:
 ## Estado de las comprobaciones de rigidez
 
 Las entradas de rigidez (`data/fabricacion/rigidez-amarres.json`), el
-[cálculo reproducible](../scripts/calcular_rigidez_amarres.py) y sus
+[cálculo reproducible](../scripts/fabricacion/amarres/calcular_rigidez_amarres.py) y sus
 resultados (`data/definicion-piezas/resultados/rigidez-amarres.json`) sustituyen la
 adopción anterior de UTIL-CUL-01. Son modelos, no ensayos.
 Usan módulo hipotético de 70 GPa para aluminio,
@@ -728,7 +728,7 @@ SQLite. Su comprobación de huellas conserva como históricos los scripts de
 Fusion retirados.
 
 ```powershell
-.\scripts\uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py
+.\scripts\uv.ps1 run --locked python scripts/fabricacion/calcular_estudio_fabricacion.py
 ```
 
 `--fusion-sha256` permite indicar la huella esperada de la medición. Por

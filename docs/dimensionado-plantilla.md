@@ -197,7 +197,7 @@ La salida `/plantilla_entrada` de `dimensionado-plantilla.json` fija **`lista_pa
 
 ### Cobertura real por turno sobre `U-45` comercial
 
-El [ensayo DES de turno](../scripts/simular_cobertura_turno_u45.py) (`data/fabricacion/resultados/cobertura-turno-u45.json`) usa `540` entradas por familia, desplazamientos a `1,2 m/s` estimados sobre la geometría de `U-45` comercial y pausas de `20 min` en `8` oleadas por turno de `8 h`. Agrupa los `45` centros de culata en un recurso común. El solape de `10 min` figura como dato de salida y el ensayo carece de un evento de relevo. La referencia sin pausas ni desplazamientos da `44.059,85 s` de duración y `0,0 s` de espera.
+El [ensayo DES de turno](../scripts/plantilla/simular_cobertura_turno_u45.py) (`data/fabricacion/resultados/cobertura-turno-u45.json`) usa `540` entradas por familia, desplazamientos a `1,2 m/s` estimados sobre la geometría de `U-45` comercial y pausas de `20 min` en `8` oleadas por turno de `8 h`. Agrupa los `45` centros de culata en un recurso común. El solape de `10 min` figura como dato de salida y el ensayo carece de un evento de relevo. La referencia sin pausas ni desplazamientos da `44.059,85 s` de duración y `0,0 s` de espera.
 
 | Perfil directo simulado en `U-45` | Directos/turno | Caudal `CUL` / `TAP` / `CIG` (pz/h, obj. `53,805`) | Espera media (s/pz) | Desplazamiento (h-persona) | Total con `23` indirectos |
 | --- | ---: | --- | ---: | ---: | ---: |
@@ -239,7 +239,7 @@ este informe.
 
 ### Mantenedores y manutención
 
-El [motor actual](../scripts/simulacion_estocastica/motor.py) admite colas de
+El [motor actual](../scripts/simulacion/simulacion_estocastica/motor.py) admite colas de
 mantenimiento y de medios. Sus valores por defecto son configuraciones de
 código, no resultados: `mantenedores = 1` no dimensiona el taller y
 `medios = None` significa capacidad no limitada, no cero vehículos.
@@ -291,7 +291,7 @@ cubiertos en los tres turnos. El inventario de tareas debe incluir también
 los medios de manutención. El cálculo de `79` máquinas toma el parque de
 proceso como población de fallos.
 
-El [ensayo de cobertura](../scripts/simular_cobertura_turno_u45.py) supone
+El [ensayo de cobertura](../scripts/plantilla/simular_cobertura_turno_u45.py) supone
 79 máquinas electromecánicas de proceso, tres mantenedores y
 `192,5 s` de viaje de ida y vuelta (recorrido medio ponderado por las `79`
 máquinas de `115,48 m` desde `SUP-01`, frente a `118,94 m` sin ponderar). El
@@ -379,10 +379,10 @@ después de sumar una cobertura agrupable.
 La salida `/integracion_motor_productivo` conserva el contrato completo de
 extensión. Las fases ordenadas, los grupos de personal por recurso y la
 interrupción por avería (`preempt-resume`) están integrados tanto en el modo
-determinista ([`MotorPersonal`](../scripts/simulacion_estocastica/personal_planta.py))
+determinista ([`MotorPersonal`](../scripts/simulacion/simulacion_estocastica/personal_planta.py))
 como en el motor estocástico
-([`MotorEstocastico`](../scripts/simulacion_estocastica/motor.py) y
-[campana.py](../scripts/simulacion_estocastica/campana.py)). Quedan fuera los
+([`MotorEstocastico`](../scripts/simulacion/simulacion_estocastica/motor.py) y
+[campana.py](../scripts/simulacion/simulacion_estocastica/campana.py)). Quedan fuera los
 relevos individuales y calendarios de turno, los desplazamientos físicos entre
 puestos y la cola del laboratorio compartido. El contrato completo fija estas
 reglas para el modelo y sus ampliaciones:
@@ -435,7 +435,7 @@ incluidos los tramos automáticos. Con 116 puestos instalados y un pico de
 esperas de atención y con WIP final nulo. Los resultados y la asignación
 están en `data/fabricacion/resultados/cobertura-plantilla.json`.
 
-El [motor con personal](../scripts/simulacion_estocastica/personal_planta.py)
+El [motor con personal](../scripts/simulacion/simulacion_estocastica/personal_planta.py)
 retiene la máquina mientras espera persona. Cuando se aporta un desglose de
 fases que concilia con el ciclo original, la persona queda libre en automático.
 
@@ -480,7 +480,7 @@ El [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial) estudia
 por separado el perfil de 78 directos con pausas y desplazamientos.
 
 Consulta `data/fabricacion/resultados/contraste-personal-estocastico-largo.json#/escenarios`.
-En el [productor](../scripts/contrastar_personal_estocastico.py), `--modo largo`
+En el [productor](../scripts/plantilla/contrastar_personal_estocastico.py), `--modo largo`
 elige este horizonte y `--procesos` distribuye las réplicas ya definidas.
 La campaña con fases admite hasta cinco millones de eventos por réplica.
 
@@ -491,7 +491,7 @@ mantenedores se refiere a cero espera para esos eventos. `H-TRANS-01` agrupa
 salidas de cuatro en una demanda congelada. Con servicios de 30, 60 y 120 s,
 los mínimos para cero espera son 17, 18 y 25 pares. El ensayo ilustra el
 efecto de las ráfagas sin distancias ni realimentación sobre producción.
-Ambos usan el [motor de servicios](../scripts/simulacion_estocastica/personal.py).
+Ambos usan el [motor de servicios](../scripts/simulacion/simulacion_estocastica/personal.py).
 Los mínimos de estos ensayos aislados no se suman a la plantilla operativa.
 
 La [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial) alimenta
@@ -511,16 +511,16 @@ Para reproducir la campaña base, usa
 `python -m simulacion_estocastica` ejecuta la demostración sintética.
 
 ```powershell
-.\scripts\uv.ps1 run --locked python scripts/dimensionar_plantilla.py
-.\scripts\uv.ps1 run --locked python scripts/dimensionar_cobertura.py
-.\scripts\uv.ps1 run --locked python scripts/catalogar_fases_atencion.py
-.\scripts\uv.ps1 run --locked python scripts/contrastar_fases_atencion.py
-.\scripts\uv.ps1 run --locked python scripts/contrastar_personal_estocastico.py
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /cargas/0
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /plantilla_entrada
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/contraste-personal-estocastico.json --pointer /diseno_s2
-.\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_plantilla.py -q
-.\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_cobertura.py tests/test_personal.py tests/test_personal_planta.py tests/test_catalogar_fases_atencion.py tests/test_contrastar_fases_atencion.py -q
-.\scripts\uv.ps1 run --locked pytest tests/test_motor_estocastico_personal.py tests/test_contrastar_personal_estocastico.py -q
-.\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
+.\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_plantilla.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_cobertura.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/catalogar_fases_atencion.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_fases_atencion.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_personal_estocastico.py
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /cargas/0
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /plantilla_entrada
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/resultados/contraste-personal-estocastico.json --pointer /diseno_s2
+.\scripts\uv.ps1 run --locked pytest tests/plantilla/test_dimensionar_plantilla.py -q
+.\scripts\uv.ps1 run --locked pytest tests/plantilla/test_dimensionar_cobertura.py tests/plantilla/test_personal.py tests/plantilla/test_personal_planta.py tests/plantilla/test_catalogar_fases_atencion.py tests/plantilla/test_contrastar_fases_atencion.py -q
+.\scripts\uv.ps1 run --locked pytest tests/plantilla/test_motor_estocastico_personal.py tests/plantilla/test_contrastar_personal_estocastico.py -q
+.\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
 ```

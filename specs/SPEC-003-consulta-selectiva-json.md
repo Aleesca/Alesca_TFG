@@ -8,7 +8,7 @@ resolución y vigencia siguen aplicándose a los valores almacenados.
 
 ## Contrato del lector
 
-`scripts/consultar_json.py` consulta sin modificar fuentes los IDs de
+`scripts/infra/consultar_json.py` consulta sin modificar fuentes los IDs de
 `preseleccion.json`, sus quince criterios en `comparacion-criterios.json`,
 las rúbricas de `criterios-usuario.json` y `seleccion.json`. No calcula notas.
 Conserva literalmente los valores que devuelve, incluidos `null` e intervalos.
@@ -111,14 +111,14 @@ Desde la raíz, anteponer `.\scripts\uv.ps1 run --locked python` en Windows
 o `bash scripts/uv.sh run --locked python` en Unix:
 
 ```text
-scripts/consultar_json.py descubrir
-scripts/consultar_json.py criterio "Precio Suelo" --inmueble <ESPACIO_ID>
-scripts/consultar_json.py criterio "Carga impositiva" --detalle
-scripts/consultar_json.py seleccion
-scripts/consultar_json.py inventario
-scripts/consultar_json.py leer data/emplazamiento/precios-suelo.json --pointer /inmuebles/0
-scripts/consultar_json.py vigencia data/definicion-piezas/resultados/caracteristicas.json
-scripts/consultar_json.py evaluar --guardar
+scripts/infra/consultar_json.py descubrir
+scripts/infra/consultar_json.py criterio "Precio Suelo" --inmueble <ESPACIO_ID>
+scripts/infra/consultar_json.py criterio "Carga impositiva" --detalle
+scripts/infra/consultar_json.py seleccion
+scripts/infra/consultar_json.py inventario
+scripts/infra/consultar_json.py leer data/emplazamiento/precios-suelo.json --pointer /inmuebles/0
+scripts/infra/consultar_json.py vigencia data/definicion-piezas/resultados/caracteristicas.json
+scripts/infra/consultar_json.py evaluar --guardar
 ```
 
 `--catalogo .cache/consulta-json/catalogo.json` precede al subcomando y guarda

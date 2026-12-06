@@ -21,7 +21,7 @@ de fabricación. Sus unidades geométricas declaradas son milímetros.
 | [Ciguenal.step](../../data/cad/Ciguenal.step) | 2026-09-29T13:20:46+02:00. | Un sólido; representación de material #2961 «Acero» y densidad #2956 de 7.850 kg/m³. El estilo «Acero - Satinado» es visual: no acredita grado, tratamiento ni rugosidad funcional. |
 
 La geometría proporcionada evita buscar otra pieza o motor comercial. El
-[medidor por nombre de producto](../../scripts/medir_cad_emplazamiento.py)
+[medidor por nombre de producto](../../scripts/emplazamiento/medir_cad_emplazamiento.py)
 usa el lector BREP opcional `cadquery-ocp-novtk` 8.0.1.0.0, importa un único
 sólido, normaliza a milímetros y mide las superficies, sin usar extremos de
 puntos STEP.

@@ -150,9 +150,9 @@ para entregar 300.000 buenas de cada componente. La reserva estadística
 es de 613 entradas por familia sobre la extrapolación puntual. No se añade
 otro porcentaje arbitrario de defectos sobre esa cantidad.
 
-`scripts/modelo_rechazo_produccion.py` calcula y muestra el resultado. El
+`scripts/fabricacion/modelo_rechazo_produccion.py` calcula y muestra el resultado. El
 registro canónico de rendimiento lo conserva en `/modelo_estadistico`.
-`scripts/fijar_programa_produccion.py` aplica la decisión de `V300000`: reescribe
+`scripts/fabricacion/fijar_programa_produccion.py` aplica la decisión de `V300000`: reescribe
 en SQLite `calendario-2025.json`, `escenarios-produccion.json`,
 `operaciones-estudio.json` y `data/fabricacion/fuentes/rendimiento-produccion.json`.
 El identificador `calendario-2025.json` corresponde al **año base de calendario

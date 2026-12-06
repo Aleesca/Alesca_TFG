@@ -53,21 +53,21 @@ Los registros estructurados están en SQLite y sus rutas `.json` son
 identificadores lógicos. Desde la raíz, ejecuta los productores necesarios:
 
 ```bash
-bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encajes_finalistas.py
-bash scripts/uv.sh run --locked --group geometria python scripts/diagnosticar_maniobras_implantaciones.py
-bash scripts/uv.sh run --locked python scripts/calcular_indicadores_emplazamiento.py
-bash scripts/uv.sh run --locked python scripts/actualizar_indicadores_reunion.py
-bash scripts/uv.sh run --locked python scripts/actualizar_precios_emplazamiento.py
-bash scripts/uv.sh run --locked python scripts/evaluar_comparacion_emplazamientos.py
-bash scripts/uv.sh run --locked python scripts/calcular_sensibilidad_ahp.py
-bash scripts/uv.sh run --locked python scripts/calcular_reserva_cierre.py data/emplazamiento/entregas-cliente-2025.json --salida data/emplazamiento/resultados/reserva-cierre.json
-bash scripts/uv.sh run --locked python scripts/calcular_cadencia_objetivo.py data/emplazamiento/calendario-candidaturas-2025.json --salida data/emplazamiento/resultados/cadencia-candidaturas-2025.json
-bash scripts/uv.sh run --locked python scripts/calcular_escenarios_produccion.py
+bash scripts/uv.sh run --locked --group geometria python scripts/emplazamiento/calcular_encajes_finalistas.py
+bash scripts/uv.sh run --locked --group geometria python scripts/emplazamiento/diagnosticar_maniobras_implantaciones.py
+bash scripts/uv.sh run --locked python scripts/emplazamiento/calcular_indicadores_emplazamiento.py
+bash scripts/uv.sh run --locked python scripts/emplazamiento/actualizar_indicadores_reunion.py
+bash scripts/uv.sh run --locked python scripts/emplazamiento/actualizar_precios_emplazamiento.py
+bash scripts/uv.sh run --locked python scripts/emplazamiento/evaluar_comparacion_emplazamientos.py
+bash scripts/uv.sh run --locked python scripts/emplazamiento/calcular_sensibilidad_ahp.py
+bash scripts/uv.sh run --locked python scripts/fabricacion/calcular_reserva_cierre.py data/emplazamiento/entregas-cliente-2025.json --salida data/emplazamiento/resultados/reserva-cierre.json
+bash scripts/uv.sh run --locked python scripts/fabricacion/calcular_cadencia_objetivo.py data/emplazamiento/calendario-candidaturas-2025.json --salida data/emplazamiento/resultados/cadencia-candidaturas-2025.json
+bash scripts/uv.sh run --locked python scripts/fabricacion/calcular_escenarios_produccion.py
 ```
 
 Para generar una copia nueva de la base CAD en PowerShell, indica un nombre de
 salida que aún no exista:
 
 ```powershell
-.\scripts\uv.ps1 run --locked --group geometria python scripts/exportar_base_cad_tarancon.py tarancon-autoturn-copia.dxf
+.\scripts\uv.ps1 run --locked --group geometria python scripts/emplazamiento/exportar_base_cad_tarancon.py tarancon-autoturn-copia.dxf
 ```

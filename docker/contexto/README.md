@@ -7,7 +7,7 @@ la imagen.
 ```powershell
 $contexto = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path (Join-Path $contexto 'scripts') | Out-Null
-Copy-Item -LiteralPath scripts/buscar_contexto.py,scripts/almacen_datos.py -Destination (Join-Path $contexto 'scripts')
+Copy-Item -LiteralPath scripts/infra/buscar_contexto.py,scripts/infra/almacen_datos.py -Destination (Join-Path $contexto 'scripts')
 Copy-Item -LiteralPath docker/contexto/Dockerfile -Destination $contexto
 docker build -t tfg-contexto $contexto
 docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --mount "type=bind,source=C:\ruta-local\carpeta-base,target=/datos,readonly" tfg-contexto "CUL-01.1" --limite 5

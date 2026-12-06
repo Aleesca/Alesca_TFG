@@ -21,7 +21,7 @@ Los diseños nativos y STEP se eligen desde [CAD](../cad/README.md).
 Para leer una parte sin volcar el registro completo, desde la raíz:
 
 ```powershell
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/mediciones-cad-operaciones-fusion.json --pointer /prenucleos/guia_escape
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/mediciones-cad-operaciones-fusion.json --pointer /prenucleos/guia_escape
 ```
 
 Las referencias `archivo.json#/ruta` identifican un subárbol mediante JSON

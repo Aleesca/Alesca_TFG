@@ -7,8 +7,8 @@ sus unidades, condiciones y fuente. Las rutas `.json` son identificadores del
 Desde la raíz, en PowerShell:
 
 ```powershell
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py "CUL-01.1" --limite 5
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/recuento-puestos.json --pointer /puestos/0
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py "CUL-01.1" --limite 5
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/resultados/recuento-puestos.json --pointer /puestos/0
 ```
 
 En Unix, usa `bash scripts/uv.sh run --locked python` con los mismos argumentos.

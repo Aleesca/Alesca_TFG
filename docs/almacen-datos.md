@@ -37,7 +37,7 @@ no sustituye una política de copias externas de seguridad a largo plazo.
 
 ## Modelo y escritura
 
-`scripts/almacen_datos.py` es la única persistencia de los documentos migrados:
+`scripts/infra/almacen_datos.py` es la única persistencia de los documentos migrados:
 
 - `documents`: identificador lógico, SHA-256 y metadatos de representación.
 - `nodes`: documento, puntero, padre, clave, orden, tipo y valor escalar.
@@ -71,8 +71,8 @@ ambos añaden los módulos del proyecto al entorno del proceso.
 ## Consulta y administración
 
 ```powershell
-.\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py estado
-.\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
+.\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py estado
+.\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
 ```
 
 La verificación contrasta integridad SQLite, relaciones declaradas, valores y
@@ -88,13 +88,13 @@ pueden comprobar las mismas huellas al cambiar de sistema operativo.
 Los lanzadores de la tarea histórica `TFG-ActualizarIndiceFabricacion`
 conservados en el repositorio —[`scripts/actualizar_indice_contexto.ps1`](../scripts/actualizar_indice_contexto.ps1)
 y [`scripts/actualizar_indice_contexto.vbs`](../scripts/actualizar_indice_contexto.vbs)—
-ejecutan `scripts/buscar_contexto.py --actualizar` y la comprobación de
+ejecutan `scripts/infra/buscar_contexto.py --actualizar` y la comprobación de
 integridad SQLite. La publicación de datos la realizan los productores al
 escribir en el almacén.
 
 El exportador de mallas ejecutado en IronPython escribe temporalmente cuatro
 salidas JSON físicas. Tras finalizar por completo la exportación, ejecutar
-`scripts/uv.ps1 run --locked python scripts/gestionar_datos.py importar-exportacion`.
+`scripts/uv.ps1 run --locked python scripts/infra/gestionar_datos.py importar-exportacion`.
 El comando exige las cuatro salidas y el estado correcto de ambos informes,
 valida e incorpora los datos y retira cada archivo solo
 si sus bytes siguen siendo los importados. No ejecutar ambos procesos a la vez.

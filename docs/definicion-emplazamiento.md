@@ -338,7 +338,7 @@ la llegada desde ella ni las maniobras de las esperas. Es una propuesta de
 trazado, no una modificación adoptada de la implantación. Los detalles y la
 comparación de pasos de cálculo se guardan en
 `data/emplazamiento/resultados/salidas-tarancon.json`, reproducible con
-[`ensayar_salidas_tarancon.py`](../scripts/ensayar_salidas_tarancon.py).
+[`ensayar_salidas_tarancon.py`](../scripts/emplazamiento/ensayar_salidas_tarancon.py).
 
 Sobre esa salida, el [piloto de AutoTURN del dúo-tráiler](../data/emplazamiento/resultados/tarancon-autoturn-piloto-salida-duo.dwg)
 recorre el muelle de expedición. La directriz del eje director es la polilínea `44E8`, en la capa
@@ -390,7 +390,7 @@ tres, con la misma fachada de 318,2 m y sin esa corona. Escúzar mantiene
 12,0 m en el sur y 6,0 m en los tramos que limitan la esquina, con 386,0 m de
 fachada; sus esquinas tampoco contienen la corona. El detalle está en
 `data/emplazamiento/resultados/giros-pci-esperas.json`, reproducible con
-[`medir_giros_pci.py`](../scripts/medir_giros_pci.py).
+[`medir_giros_pci.py`](../scripts/distribucion_planta/medir_giros_pci.py).
 
 La red de itinerarios aptos para conjuntos euromodulares incluye la A-3 del
 km 14,460 al 352,50, de Madrid (M-50) a Valencia (V-30). Fuera de la red, el

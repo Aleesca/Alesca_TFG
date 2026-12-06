@@ -120,7 +120,7 @@ conceptual, secuencia y tiempos. El cierre nominal excluye cargas, rigidez y FEM
 | Fijaciones | Posiciones respecto de referencias, profundidades, roscas donde correspondan y aristas. | Función de cada taladro y plano de interfaces. |
 | Circuitos y entrega | Criterios de rebaba, partículas, secado y protección; estanqueidad donde se requiera. | Circuitos identificados, contaminante admisible, método y condiciones de ensayo. No se presupone una prueba ni presión de ensayo concreta. |
 
-La partición de las 817 caras de `CUL-E-02` está en `data/definicion-piezas/resultados/cobertura-caras-cylinder-head.json`, generada por `scripts/registrar_cobertura_requisitos_cylinder_head.py`. Cubre `F000–F816` sin solapes: 448 planos, 335 cilindros, 4 conos y 30 toros; 67 caras mecanizadas por completo, 2 laterales parciales y 748 conservadas en bruto. El espesor radial guía–saliente es 3,0 mm en los ocho ejes. El ligamento mínimo entre cajas es 16,153 mm, el mínimo al plano inferior es 4,551 mm y la separación mínima a `CUL-4` es 67,304 mm. Los 19 criterios siguen en `data/fabricacion/estudio-fabricacion.json` y se reúnen en `data/definicion-piezas/resultados/requisitos-completos-cylinder-head.json`. Ese registro no adopta `EN AC-45500` ni asigna un grado de ISO 8062-3 a `PF-CUL-J`.
+La partición de las 817 caras de `CUL-E-02` está en `data/definicion-piezas/resultados/cobertura-caras-cylinder-head.json`, generada por `scripts/definicion_piezas/registrar_cobertura_requisitos_cylinder_head.py`. Cubre `F000–F816` sin solapes: 448 planos, 335 cilindros, 4 conos y 30 toros; 67 caras mecanizadas por completo, 2 laterales parciales y 748 conservadas en bruto. El espesor radial guía–saliente es 3,0 mm en los ocho ejes. El ligamento mínimo entre cajas es 16,153 mm, el mínimo al plano inferior es 4,551 mm y la separación mínima a `CUL-4` es 67,304 mm. Los 19 criterios siguen en `data/fabricacion/estudio-fabricacion.json` y se reúnen en `data/definicion-piezas/resultados/requisitos-completos-cylinder-head.json`. Ese registro no adopta `EN AC-45500` ni asigna un grado de ISO 8062-3 a `PF-CUL-J`.
 
 ## Ficha de cigüeñal
 
@@ -157,8 +157,8 @@ de 0,001 mm² y 0,001 mm. Esos umbrales no son tolerancias de fabricación.
 Las coordenadas siguientes están en milímetros y corresponden al componente.
 La lectura y sus adyacencias están en el almacén bajo
 `data/definicion-piezas/resultados/censo-exterior-ciguenal-fusion.json`;
-se obtiene con `scripts/inspeccionar_ciguenal_fusion.py` y se registra con
-`scripts/registrar_inspeccion_ciguenal.py`.
+se obtiene con `scripts/definicion_piezas/fusion/inspeccionar_ciguenal_fusion.py` y se registra con
+`scripts/definicion_piezas/registrar_inspeccion_ciguenal.py`.
 
 | Zona | Geometría nominal medida |
 |---|---|
@@ -200,8 +200,8 @@ Los ocho rayos centrales exteriores en dirección +Z no encuentran otra cara;
 no incluyen diámetro ni portaherramientas. Las medidas, condiciones e
 identificación de las caras están en el almacén bajo
 `data/definicion-piezas/resultados/trayectorias-galerias-ciguenal-fusion.json`,
-con captura por `scripts/medir_galerias_ciguenal_fusion.py` y registro por
-`scripts/registrar_galerias_ciguenal.py`.
+con captura por `scripts/definicion_piezas/fusion/medir_galerias_ciguenal_fusion.py` y registro por
+`scripts/definicion_piezas/registrar_galerias_ciguenal.py`.
 
 En un punto de cada una de las 24 caras de pared se ha sondeado a ±0,1 mm de su normal: Fusion clasifica un lado como material y el otro como exterior al material. Es una comprobación local que complementa la adyacencia; no certifica sección mínima, caudal, pérdidas, limpieza o estanqueidad. No se ha acreditado una comunicación interior entre los cuatro conjuntos ni una alimentación desde F174.
 
@@ -216,7 +216,7 @@ Por decisión del usuario ante la ausencia de capacidad industrial de serie para
 | `CIG-5-3` | `(−412,0; 0; −74,0)` [`F147`] | `(−355,0; 0; +32,0)` [`F139`] | `F147`: `z = −14 → −74` | `120,354 / 121,262` | `28,269°` | `8,393 mm` (`F145`) |
 | `CIG-5-4` | `(−526,0; 0; +74,0)` [`F163`] | `(−469,0; 0; −32,0)` [`F155`] | `F155`: `z = +32 → −32` | `120,354 / 121,262` | `28,269°` | `8,541 mm` (`F161`) |
 
-Frente a las cuatro redes curvas originales (`10.434,907 mm³` totales), la intersección compartida de los nuevos conductos es `1.645,294 mm³`, se rellenan `8.789,612 mm³` de tramo curvo original y se perforan `7.952,268 mm³` de metal nuevo, lo que supone una variación neta de pieza de **`+837,345 mm³` (`+6,531 g` a `7.800 kg/m³`)**. La separación mínima entre redes es `53,701 mm` (`0,0 mm³` de solape) y las distancias mínimas de boca a borde circular de cara son `12,662–26,886 mm` (`≥ 3,0 mm`). El respaldo completo está en `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`, generado por `scripts/evaluar_concesion_galerias_ciguenal_fusion.py` y `scripts/registrar_concesion_galerias_ciguenal.py`. La reubicación angular de las cuatro bocas exige confirmar el engrase de los cojinetes y la concentración de tensiones en el diseño del motor.
+Frente a las cuatro redes curvas originales (`10.434,907 mm³` totales), la intersección compartida de los nuevos conductos es `1.645,294 mm³`, se rellenan `8.789,612 mm³` de tramo curvo original y se perforan `7.952,268 mm³` de metal nuevo, lo que supone una variación neta de pieza de **`+837,345 mm³` (`+6,531 g` a `7.800 kg/m³`)**. La separación mínima entre redes es `53,701 mm` (`0,0 mm³` de solape) y las distancias mínimas de boca a borde circular de cara son `12,662–26,886 mm` (`≥ 3,0 mm`). El respaldo completo está en `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`, generado por `scripts/definicion_piezas/fusion/evaluar_concesion_galerias_ciguenal_fusion.py` y `scripts/definicion_piezas/registrar_concesion_galerias_ciguenal.py`. La reubicación angular de las cuatro bocas exige confirmar el engrase de los cojinetes y la concentración de tensiones en el diseño del motor.
 
 ### Requisitos de estudio para apoyos y muñequillas
 
@@ -256,7 +256,7 @@ de planificación, no datos de servicio: implican una carrera cinemática de
 88,00 ± 0,04 mm y un arco de aproximadamente 0,038 mm para 0,05° a 44 mm.
 Los criterios y su procedencia se registran en
 `data/definicion-piezas/resultados/requisitos-apoyos-ciguenal.json`, generado
-por `scripts/registrar_requisitos_ciguenal.py`.
+por `scripts/definicion_piezas/registrar_requisitos_ciguenal.py`.
 
 ### Requisitos propuestos y pendientes
 
@@ -276,7 +276,7 @@ desbarban ambas bocas sin dejar rebaba visible. Son valores para planificar
 taladrado y control, no definen rosca, ajuste de pasador ni una unión conjugada.
 El registro reproducible es
 `data/definicion-piezas/resultados/requisitos-brida-ciguenal.json`, generado
-por `scripts/registrar_requisitos_brida_ciguenal.py`.
+por `scripts/definicion_piezas/registrar_requisitos_brida_ciguenal.py`.
 
 #### Cobertura completa de las 176 caras y requisitos extendidos de estudio
 
@@ -314,7 +314,7 @@ Como hipótesis de planificación para cerrar la ruta nominal (20 °C y banda de
 Los registros reproducibles de cobertura y requisitos completos se almacenan bajo
 `data/definicion-piezas/resultados/cobertura-caras-ciguenal.json` y
 `data/definicion-piezas/resultados/requisitos-completos-ciguenal.json`, generados
-por `scripts/registrar_cobertura_requisitos_ciguenal.py`.
+por `scripts/definicion_piezas/registrar_cobertura_requisitos_ciguenal.py`.
 
 ## Ficha de tapa de culata
 
@@ -345,7 +345,7 @@ los contactos y la secuencia de amarre. No se acredita estanqueidad por contacto
 
 #### Cobertura de las 143 caras, ligamentos y requisitos completos de la tapa
 
-La partición exhaustiva en OpenCASCADE de las 143 caras del sólido de entrega `Tapa Culata.step` (`F000–F142`: `115` planos, `28` cilindros y `0` otras superficies) asigna todas las caras sin omisiones ni solapamientos mediante `scripts/registrar_cobertura_requisitos_tapa.py`:
+La partición exhaustiva en OpenCASCADE de las 143 caras del sólido de entrega `Tapa Culata.step` (`F000–F142`: `115` planos, `28` cilindros y `0` otras superficies) asigna todas las caras sin omisiones ni solapamientos mediante `scripts/definicion_piezas/registrar_cobertura_requisitos_tapa.py`:
 
 | Familia | Subzonas cubiertas (`F000–F142`) | Tipo geométrico | Tratamiento | N.º caras |
 | --- | --- | --- | --- | ---: |
@@ -430,7 +430,7 @@ Se comprobó en Fusion el comando integrado «Configuración de integración de 
 
 La dureza de catálogo no se convierte en requisito ni acredita conformidad con UNE-EN ISO 683-2 del forjado. El prefijo F del catálogo tampoco reemplaza la especificación europea de suministro. Las capturas de aluminio muestran la cadena buscada con los filtros UNE y EU y un área de resultados sin filas visibles; la captura UNE conserva la cabecera del acero previamente seleccionado. Acreditan la consulta archivada, no una selección de aluminio ni una búsqueda exhaustiva del catálogo. Se conserva el material elegido y el pendiente normativo. Las observaciones se recogen en coroplus-materiales.json (`data/fabricacion/fuentes/definicion-piezas/coroplus-materiales.json`). No se seleccionan herramientas, máquinas, amarres, parámetros de corte ni tiempos.
 
-Las masas se calculan como m = V × ρ / 10⁹ con V en mm³, ρ en kg/m³ y m en kg. La [derivación](../scripts/derivar_definicion_piezas.py) comprueba coherencia de los ejes y pasos.
+Las masas se calculan como m = V × ρ / 10⁹ con V en mm³, ρ en kg/m³ y m en kg. La [derivación](../scripts/definicion_piezas/derivar_definicion_piezas.py) comprueba coherencia de los ejes y pasos.
 
 Las copias de entrega representan los alojamientos y fondos de la culata. Permanecen abiertos los planos y ajustes de los componentes conjugados, los planos de suministro de las preformas, la equivalencia normalizada exacta de culata y T5, el suministro de ambos materiales y la validación estructural y de aceptación. Las cotas de estudio permiten revisar la forma; no sustituyen esos datos.
 

@@ -45,9 +45,9 @@ El marco de partida del estudio económico está en
 | `data/definicion-piezas/resultados/` | Mallas, vistas y salidas generadas para la definición y comprobación de las piezas. |
 | `data/distribucion-planta/` | Fuentes (`fuentes/`) y esquemas generados (`resultados/`) de distribución y organización espacial. |
 | [data/cad/](data/cad/README.md) | Modelos STEP y F3D, herramientas de estudio y límites de uso. |
-| [scripts/](scripts/) y [src/](src/) | Cálculos del estudio, gestión del almacén SQLite y evaluador heredado de emplazamientos. |
+| [scripts/](scripts/README.md) y [src/](src/) | Cálculos del estudio organizados por ámbito, gestión del almacén SQLite y evaluador heredado de emplazamientos. |
 | [docker/contexto/](docker/contexto/README.md) | Receta opcional para consultar SQLite en un contenedor de solo lectura. |
-| [tests/](tests/) | Pruebas del código, del almacén de datos y de reproducción. |
+| [tests/](tests/README.md) | Pruebas del código, del almacén de datos y de reproducción, organizadas por ámbito. |
 | [docs/](docs/) y [specs/](specs/ESPECIFICACION.md) | Alcance, decisiones técnicas, gobierno de datos y contratos de los cálculos. |
 
 Cada asunto tiene un registro dueño; los demás documentos lo enlazan.
@@ -101,13 +101,13 @@ El proyecto no se instala como paquete.
 Balance de emplazamientos con quince criterios:
 
 ```powershell
-.\scripts\uv.ps1 run --locked python scripts/evaluar_comparacion_emplazamientos.py
+.\scripts\uv.ps1 run --locked python scripts/emplazamiento/evaluar_comparacion_emplazamientos.py
 ```
 
 Encajes conceptuales de las alternativas:
 
 ```powershell
-.\scripts\uv.ps1 run --locked --group geometria python scripts/calcular_encajes_finalistas.py
+.\scripts\uv.ps1 run --locked --group geometria python scripts/emplazamiento/calcular_encajes_finalistas.py
 ```
 
 Estos comandos actualizan los registros estructurados en el [almacén SQLite](docs/almacen-datos.md)
@@ -125,7 +125,7 @@ las comprobaciones pendientes están en la
 
 ```powershell
 .\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -rs
-.\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
+.\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
 .\scripts\uv.ps1 run --locked ruff check .
 .\scripts\uv.ps1 run --locked ruff format --check .
 ```
@@ -138,7 +138,7 @@ Las exclusiones de Ruff están en `pyproject.toml`.
 el [diagnóstico completo regenerable](data/emplazamiento/README.md#reproducción).
 
 Para inventariar las docstrings de `src/` y `scripts/`, ejecuta
-`.\scripts\uv.ps1 run --locked python scripts/auditar_documentacion.py`.
+`.\scripts\uv.ps1 run --locked python scripts/infra/auditar_documentacion.py`.
 El auditor indica las definiciones sin docstring, salvo las anidadas dentro de
 funciones, y devuelve código 1 si detecta ausencias. La vigencia de la
 documentación se comprueba contrastándola con el comportamiento del código
