@@ -957,8 +957,10 @@ bajo `#/fuentes_boe_insst_verificadas`, `#/fuentes_une_verificadas` y
 
 ## Orden de desarrollo y estudio económico
 
-Las rutas y el recuento nominal alimentan la revisión del encaje. El estudio
-económico comparará inversión, transformación y coste completo por familia.
+Las rutas y el recuento nominal alimentan la revisión del encaje. El marco del
+estudio económico se define en [costes de fabricación](costes-fabricacion.md)
+(inversión, coste de preforma, coste de transformación y coste de fabricación en
+planta por familia), sin cerrar aquí importes.
 La atención del personal depende de las tareas y la automatización: una
 máquina no equivale a un operario. Los gastos compartidos se asignarán por
 uso, sin imponer un reparto a partes iguales. El coste unitario no bloquea
