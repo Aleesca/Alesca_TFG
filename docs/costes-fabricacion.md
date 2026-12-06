@@ -287,12 +287,14 @@ art. 26; `1.770 h/año` en `2028`), `22` días laborables de vacaciones L–V
 núcleo `15 × (SB + CC)`), **plus salarial de grupo** por día efectivo más
 vacaciones (`1.774 / 8 + 22 = 243,75` días/año, art. 5, vigente desde
 `2026-01-01` en sustitución del transporte), **plus de turnicidad** de tres
-turnos (`10 % × SB × 12` meses, arts. 14 y 28) y **plus de nocturnidad**
-(`25 %` del valor hora ordinaria fija `(núcleo + PG) / J` en `22:00–06:00`,
-art. 11 y `ET art. 36`). Al cumplirse el requisito de habitualidad del art. 28
-(`≥ 7` de los `11` meses anteriores por rotación uniforme a tres turnos), la
-nocturnidad incluye su parte proporcional en los `22` días de vacaciones
-(`243,75 × 8 / 3 = 650,0 h/año` retribuidas en `2026`).
+turnos (`10 % × SB × 12` meses, arts. 14 y 28) y **plus de nocturnidad** para
+las horas trabajadas entre las `22:00` y las `06:00` (`ET art. 36`). El art. 11
+del convenio fija el plus en el `25 %` del valor de la hora ordinaria. El
+modelo limita la base de ese plus a `(núcleo + plus de grupo anual) / J` e
+incorpora la turnicidad al bruto por separado. Al cumplirse el requisito de
+habitualidad del art. 28 (`≥ 7` de los `11` meses anteriores por rotación
+uniforme a tres turnos), la nocturnidad incluye su parte proporcional en los
+`22` días de vacaciones (`243,75 × 8 / 3 = 650,0 h/año` retribuidas en `2026`).
 
 Para la **cotización empresarial TGSS `2026`** (`Orden PJC/297/2026`, `RDL
 3/2026`, `RDL 2/2023`, `LGSS DA 61.ª` en `CNAE-2025`): contingencias comunes
@@ -346,6 +348,13 @@ polivalente con carga/descarga, control en puesto y reglajes básicos
 | **Subtotal laboral indirecto (bolsa)** | — | **`23`** | **`73,12`** | **`79`** | — | **`2.286.180,28`** | **`2.352.933,22`** | **`2.379.020,34`** | ***Bolsa planta*** |
 | **Total Bloque 2 — Planta** | — | **`101`** | **`321,10`** | **`329`** | — | **`9.152.872,78`** | **`9.468.103,22`** | **`9.711.695,34`** | *Ref. agreg.: `10,17` / `10,52` / `10,79`* |
 
+Los costes directos de culata y tapa incluyen una imputación provisional de los
+`8` puestos de recepción común `REC-AL`. El
+[dimensionado de plantilla](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)
+asigna `4` a cada familia. En el eje de Proceso, el coste de `REC-AL` se repartirá
+según la carga de recepción modelada de culata y tapa, conforme a la
+[regla de reparto por uso](#reglas-de-consistencia-y-anti-doble-conteo).
+
 *(Advertencias: los subtotales de `P_eq` se redondean desde el valor exacto en
 SQLite — `247,9820` y `73,1229` —, por lo que pueden diferir en `0,01` de la
 suma de celdas mostradas a dos decimales. El cociente informativo de
@@ -393,9 +402,10 @@ los Anexos IV–V.)*
     absorbe pausas de `20 min` mediante `+6` correturnos.
   - El encuadre AT/EP definitivo dependerá del código CNAE-2025 comunicado a la
     TGSS (`29.32` en División 29 vs `25.53` en División 25).
-  - Quedan fuera del bloque el personal de `SUP-08` (`P2/P3` y recepción), las
-    `4.664,0 h/año` de mantenimiento fuera de turno (Bloque 4.4) y el reparto
-    de la bolsa indirecta entre familias (eje de Proceso).
+  - Quedan fuera del bloque el personal de `SUP-08` (`P2/P3` y recepción) y las
+    `4.664,0 h/año` de mantenimiento fuera de turno (Bloque 4.4). En el eje de
+    Proceso se repartirán por uso el coste de `REC-AL` entre culata y tapa y la
+    bolsa indirecta entre familias.
 - **Gestión de fuentes:** no se han ingerido nuevos PDFs en `scripts/fuentes.ps1`;
   todas las URLs, fechas y parámetros normativos o estadísticos quedan trazados
   en `data/costes/resultados/costes-laboral-v300000.json`.
