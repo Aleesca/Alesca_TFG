@@ -7,7 +7,20 @@ $uvExitCode = 1
 
 try {
     Set-Location -LiteralPath $repoRoot
-    $env:PYTHONPATH = (Join-Path $repoRoot 'scripts') + [IO.Path]::PathSeparator + (Join-Path $repoRoot 'src') + [IO.Path]::PathSeparator + $originalPythonPath
+    $pyPaths = @(
+        (Join-Path $repoRoot 'scripts'),
+        (Join-Path $repoRoot 'scripts\infra'),
+        (Join-Path $repoRoot 'scripts\emplazamiento'),
+        (Join-Path $repoRoot 'scripts\definicion_piezas'),
+        (Join-Path $repoRoot 'scripts\fabricacion'),
+        (Join-Path $repoRoot 'scripts\fabricacion\amarres'),
+        (Join-Path $repoRoot 'scripts\distribucion_planta'),
+        (Join-Path $repoRoot 'scripts\plantilla'),
+        (Join-Path $repoRoot 'scripts\simulacion'),
+        (Join-Path $repoRoot 'src')
+    )
+    if ($originalPythonPath) { $pyPaths += $originalPythonPath }
+    $env:PYTHONPATH = $pyPaths -join [IO.Path]::PathSeparator
     $PSNativeCommandUseErrorActionPreference = $false
     & uv @args
     $uvExitCode = $LASTEXITCODE

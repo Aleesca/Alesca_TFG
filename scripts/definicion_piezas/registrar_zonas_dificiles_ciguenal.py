@@ -1,0 +1,69 @@
+"""Registra las comprobaciones Fusion de zonas difíciles y acuerdos R1,5 del cigüeñal."""
+
+import argparse
+from pathlib import Path
+
+import almacen_datos as datos
+from _comun import ROOT, save_json, sha256_path, unwrap_fusion_output
+
+DEST = ROOT / "data/definicion-piezas/resultados/zonas-dificiles-ciguenal-fusion.json"
+
+
+def main():
+    """Verifica la captura y registra los cribados de acceso y reservas del cigüeñal."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "captura",
+        type=Path,
+        help="Captura JSON directa de Fusion o respuesta de su MCP",
+    )
+    args = parser.parse_args()
+    result = unwrap_fusion_output(args.captura.read_text(encoding="utf-8-sig"))
+
+    if datos.digest(ROOT / result["source"]) != result["source_sha256"]:
+        raise ValueError("Ha cambiado ciguenal-fusion.json")
+    if sha256_path(ROOT / "data/cad/Ciguenal.step") != result["step_orig_sha256"]:
+        raise ValueError("Ha cambiado Ciguenal.step")
+    if (
+        sha256_path(ROOT / "data/cad/estudio/preforma-ciguenal-reservas-axiales.step")
+        != result["step_pre_sha256"]
+    ):
+        raise ValueError("Ha cambiado preforma-ciguenal-reservas-axiales.step")
+    if (
+        result["document_id"] != "urn:adsk.wipprod:dm.lineage:gbxOKw3WQQ6zH6kUEYDjsg"
+        or result["version"] != 1
+        or result["body"] != "Cuerpo1"
+        or result["face_count"] != 176
+        or result["identity_max_area_delta_mm2"] > 0.001
+        or result["identity_max_bbox_delta_mm"] > 0.001
+    ):
+        raise ValueError("Fallo de identidad del cuerpo")
+
+    if len(result["inner_fillets_R1_5_stock"]) != 17 or any(
+        f["min_mm"] <= 2.5 for f in result["inner_fillets_R1_5_stock"]
+    ):
+        raise ValueError("Reserva insuficiente en acuerdos R1,5")
+    if len(result["collars_phi71_stock"]) != 17 or any(
+        c["max_mm"] != 0.0 for c in result["collars_phi71_stock"]
+    ):
+        raise ValueError("Se esperaba reserva nula en collares Ø71")
+    if any(c["semi_hit_mm3"] != 0.0 for c in result["crankpin_corridors_34mm"]):
+        raise ValueError("Colisión en corredor de muñequillas sobre semiacabado")
+    if any(c["semi_hit_mm3"] != 0.0 for c in result["journal_corridors"]):
+        raise ValueError("Colisión en corredor de apoyos sobre semiacabado")
+    if result["nose_corner_F068_F069"]["prefinish_r18_holder_rev_hit_mm3"] != 0.0:
+        raise ValueError("Colisión de soporte en estado previo al acabado de nariz")
+    if result["cbn_wheel_500mm_checks"]["wheel_500_j3_w30_8_pz_orig_mm3"] != 0.0:
+        raise ValueError("Colisión en muela CBN sobre apoyo")
+    if result["cbn_wheel_500mm_checks"]["wheel_500_p1_w37_8_pz_orig_mm3"] != 0.0:
+        raise ValueError("Colisión en muela CBN sobre muñequilla")
+
+    script = ROOT / "scripts/definicion_piezas/fusion/evaluar_zonas_dificiles_ciguenal_fusion.py"
+    result["script"] = script.relative_to(ROOT).as_posix()
+    result["script_sha256"] = sha256_path(script)
+    save_json(DEST, result)
+    print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
+
+
+if __name__ == "__main__":
+    main()

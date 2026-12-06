@@ -42,13 +42,36 @@ optimizacion = [
 ]
 
 [tool.pytest.ini_options]
-pythonpath = ["src", "scripts"]
+pythonpath = [
+    "src",
+    "scripts",
+    "scripts/infra",
+    "scripts/emplazamiento",
+    "scripts/definicion_piezas",
+    "scripts/fabricacion",
+    "scripts/fabricacion/amarres",
+    "scripts/distribucion_planta",
+    "scripts/plantilla",
+    "scripts/simulacion",
+]
 testpaths = ["tests"]
 
 [tool.ruff]
 target-version = "py314"
 line-length = 88
-src = ["src", "scripts", "tests"]
+src = [
+    "src",
+    "scripts",
+    "scripts/infra",
+    "scripts/emplazamiento",
+    "scripts/definicion_piezas",
+    "scripts/fabricacion",
+    "scripts/fabricacion/amarres",
+    "scripts/distribucion_planta",
+    "scripts/plantilla",
+    "scripts/simulacion",
+    "tests",
+]
 include = ["*.py"]
 extend-exclude = ["data/definicion-piezas/resultados/mallas/export-calculix"]
 
@@ -66,11 +89,11 @@ extend-select = ["I", "UP", "B", "TID251", "RUF100"]
 
 [tool.ruff.lint.per-file-ignores]
 "!tests/**" = ["TID251", "RUF100"]
-"scripts/medir_cad_emplazamiento.py" = ["B905"]
+"scripts/emplazamiento/medir_cad_emplazamiento.py" = ["B905"]
 
 [tool.ruff.format]
 exclude = [
     "src/emplazamiento_ahp.py",
-    "scripts/calcular_calendario_emplazamiento.py",
-    "scripts/medir_cad_emplazamiento.py",
+    "scripts/emplazamiento/calcular_calendario_emplazamiento.py",
+    "scripts/emplazamiento/medir_cad_emplazamiento.py",
 ]
