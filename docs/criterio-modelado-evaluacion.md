@@ -21,7 +21,7 @@ El programa de emplazamiento abarca las tres familias y sus auxiliares. La
 tapa se mecaniza como pieza independiente. Su montaje, el ensamblaje del
 motor y su ensayo quedan fuera de esta fase. La demanda V300000, el
 calendario y el estado de los encajes se consultan en la
-[definición del emplazamiento](definicion-emplazamiento.md#escenarios-de-producción).
+[definición del emplazamiento](definicion-emplazamiento.md#programa-de-producción-vigente-v300000).
 La fabricación nominal se concreta en el [diseño](diseno-fabricacion-estudio.md)
 y las [rutas](rutas-fabricacion.md), sin convertir el CAD en pieza certificada.
 

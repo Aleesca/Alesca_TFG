@@ -74,12 +74,13 @@ remite a los boletines aplicados.
 La evidencia y las notas de los quince criterios están en
 comparacion-criterios.json (`data/emplazamiento/comparacion-criterios.json`).
 
-## Escenarios de producción
+## Programa de producción vigente (V300000)
 
-El programa de tres familias usa la demanda autorizada en
-[rendimiento de producción](rendimiento-produccion.md). Las sensibilidades
-cambian recursos y almacenamiento con la misma demanda. La cadencia y las
-reservas previas quedan en
+La única demanda vigente es `V300000` (`300.000` piezas buenas/año por familia);
+no aplica ningún otro escenario de volumen. El programa de tres familias usa la
+demanda autorizada en [rendimiento de producción](rendimiento-produccion.md).
+Las sensibilidades cambian recursos y almacenamiento manteniendo fija esa misma
+demanda. La cadencia y las reservas previas quedan en
 `data/emplazamiento/resultados/escenarios-produccion.json`.
 
 El cribado toma la [configuración interior U-45](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial).
@@ -143,7 +144,7 @@ recoge los límites de altura y capacidad residual del esquema `5N/5N · 3,60 m`
 
 ## Programa y encaje conceptual
 
-En las cuatro alternativas vigentes, la ampliación se mide sobre el programa
+En las cuatro alternativas comparadas en la fase de selección, la ampliación se mide sobre el programa
 interior `U-45-COM` conservando nave, exteriores y recorridos. Se informa en
 proporción a la parcela y a la nave inicial. La incertidumbre de las reservas
 iniciales queda fuera de la superficie de ampliación.
@@ -156,10 +157,13 @@ simultáneamente forma, ocupación, edificabilidad y exteriores según la
 [ficha de parcela](../specs/especificacion-parcela.md). La
 [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md) fija la admisión.
 
-## Preselección y candidaturas conceptuales activas
+## Preselección y candidaturas comparadas (fase cerrada)
 
-El registro `data/emplazamiento/preseleccion.json` identifica las cuatro
-candidaturas comparadas.
+La selección de emplazamiento quedó cerrada el 4 de diciembre de 2026 a favor de
+Tarancón `I-12` ([estado de la decisión](#estado-de-la-decisión)); las otras
+tres fincas se conservan solo como registro de aquella comparación. El registro
+`data/emplazamiento/preseleccion.json` identifica las cuatro candidaturas
+comparadas.
 
 ### Cuatro alternativas de implantación U-45-COM
 
@@ -293,8 +297,8 @@ No es necesario resolver A-01 a A-07 antes de dibujar: los encajes aportan
 evidencia para esas comprobaciones. El modo académico compara las notas
 documentadas con los límites de la evidencia; cualquier incompatibilidad
 demostrada es excluyente. No se trasladan rutas ni parámetros
-de un lote a otro; los datos de antecedentes no activos no se incorporan a la
-matriz de candidaturas activas.
+de un lote a otro; los datos de antecedentes descartados no se incorporaron a la
+matriz de candidaturas comparadas.
 Las notas de contexto territorial se conservan con su alcance publicado. Rutas,
 umbrales y puntos de referencia se revisan cuando las nuevas candidaturas
 puedan alterar su aplicación.

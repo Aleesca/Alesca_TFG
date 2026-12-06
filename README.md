@@ -30,6 +30,8 @@ que respaldan sus decisiones.
 El [dimensionado de plantilla](docs/dimensionado-plantilla.md) distingue carga
 manual, dotación simultánea y nómina. Reúne la cobertura conservadora y los
 contrastes determinista y estocástico de perfiles candidatos.
+El marco de partida del estudio económico está en
+[costes de fabricación](docs/costes-fabricacion.md).
 
 ## Dónde está cada cosa
 
