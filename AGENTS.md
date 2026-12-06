@@ -16,6 +16,8 @@ Un plan, si hace falta, va en `plans/` y se retira cuando el trabajo ya está en
 
 Durante el trabajo, crea commits sin pedir confirmación al completar cada decisión o fase que constituya una unidad coherente y verificable. Sigue siempre la skill `crear-commits-pequenos`  y espera a que terminen las comprobaciones y operaciones que puedan afectar al contenido antes de crear el commit. Incluye solo los cambios correspondientes a esa unidad y respeta los cambios preexistentes o ajenos. No fuerces commits de trabajo incompleto. Haz `push` solo con autorización del usuario. Al finalizar, informa de los commits creados como indica la skill `crear-commits-pequenos`.
 
+Actúa con autonomía y resuelve los problemas por tu cuenta. No delegues trabajo que puedas resolver tú mismo. Pregunta únicamente cuando sea imprescindible para continuar.
+
 ## Ramas, worktrees y PR
 
 - Agrupa en una PR los commits de una funcionalidad completa o de una línea de desarrollo del TFG cuyo resultado se pueda revisar e integrar por sí solo. Incorpora los retoques y las optimizaciones a la rama del mismo entregable y a su PR si sigue abierta.
