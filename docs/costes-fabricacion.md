@@ -228,6 +228,178 @@ respaldo:
   contextuales se adopta como precio de preforma; todas las URL, emisores y
   fechas quedan trazados en `data/costes/resultados/costes-preformas-v300000.json`.
 
+## Bloque 2: Laboral de fabricación (`V300000`)
+
+La evaluación reproducible de este bloque se genera con
+[`scripts/fabricacion/calcular_costes_laboral.py`](../scripts/fabricacion/calcular_costes_laboral.py)
+y se guarda en el almacén canónico SQLite en
+`data/costes/resultados/costes-laboral-v300000.json` (consulta pública del
+`2026-12-06` realizada con Codex `gpt-6-luna`, razonamiento `medium`, y Exa, y
+contrastada directamente contra la API del INE para las tablas ETCL `6044` y
+`6061`). Todas las cifras se expresan en **coste empresa anual (`2026`)**, sin
+antigüedad ni complementos variables o voluntarios.
+
+### Parámetros internos de partida y frontera (Nivel 1)
+
+Se parte sin reabrirlas de las decisiones cerradas en
+[dimensionado de plantilla](dimensionado-plantilla.md) y en
+`data/fabricacion/resultados/cobertura-turno-u45.json`:
+
+- **Dotación simultánea y frontera de personal:** `101` puestos operativos por
+  turno (`78` directos + `23` indirectos) en `5.640 h/año` de apertura
+  productiva (que ya contienen los `3` turnos de `8 h/día`; no se multiplica por
+  `3`). Queda explícitamente fuera el personal diurno de `SUP-08` (`P2/P3` y
+  recepción general).
+- **Directos por familia (`78` puestos/turno):** `44` en culata (`38`
+  polivalentes `CUL` + `2` `CUL-03` + `4` de recepción común `REC-AL`), `17` en
+  tapa (`13` polivalentes `TAP` + `4` de `REC-AL`) y `17` en cigüeñal
+  (`OP-10`..`OP-140`). Se referencian a `300.000` piezas buenas/año por familia
+  (con las `303.461` entradas y las `304` muestras destructivas de cigüeñal ya
+  absorbidas en la carga).
+- **Indirectos en bolsa total planta (`23` puestos/turno, sin reparto):** `16`
+  conductores de manutención interna (`13` línea `U-45` + `3` muelles/almacén/residuos
+  conciliados), `3` mantenedores propios (`1` mecánico/hidráulico + `1`
+  eléctrico/CNC-PLC + `1` polivalente), `2` calidad/metrología (`1` técnico de
+  laboratorio `SUP-03` + `1` verificador de planta) y `2` utillaje/coordinación
+  (`1` técnico de utillaje/preajuste `SUP-04` + `1` coordinador/jefe de turno).
+  Su reparto entre familias queda diferido al eje operativo de Proceso.
+- **Corte de mantenimiento fuera de turno:** los `3` mantenedores propios por
+  turno cubren el correctivo y el preventivo L–V (`4.013,5 h/año`). Las
+  **`4.664,0 h/año`** de preventivo fuera de turno (sábados, parada de agosto y
+  campañas OEM/`FEM 4.004`) quedan fuera de este bloque y asignadas al futuro
+  **Bloque 4.4** como criterio de modelización para respetar el tope legal de
+  `80 h/año` de horas extraordinarias (`ET art. 35.2`) sin reabrir la dotación
+  de `101` puestos.
+- **Equivalencia en nómina:** `P_eq = n × H / (J × (1 − a))` y
+  `P_nom = techo(P_eq)` aplicado por cada familia o rol/especialidad no
+  intercambiable (sin polivalencia entre familias ni entre especialidades
+  técnicas). En el caso base se adopta **`a = 0 %`** como cota inferior
+  explícita (vacaciones y pausas ya absorbidas en `J` y en los `+6` correturnos
+  de `U-45`).
+
+### Base salarial y cotización empresarial (`2026`)
+
+Se adopta el **Convenio Colectivo del Metal para la provincia de Cuenca
+(`2025–2028`)** (código REGCON `16000185011981`, BOP de Cuenca n.º 27 de
+`2026-03-04`, anuncio `495`), con jornada efectiva `J = 1.774 h/año` (`2026`,
+art. 26; `1.770 h/año` en `2028`), `22` días laborables de vacaciones L–V
+(art. 28), `3` pagas extraordinarias de `30` días de `SB + CC` (art. 15 →
+núcleo `15 × (SB + CC)`), **plus salarial de grupo** por día efectivo más
+vacaciones (`1.774 / 8 + 22 = 243,75` días/año, art. 5, vigente desde
+`2026-01-01` en sustitución del transporte), **plus de turnicidad** de tres
+turnos (`10 % × SB × 12` meses, arts. 14 y 28) y **plus de nocturnidad**
+(`25 %` del valor hora ordinaria fija `(núcleo + PG) / J` en `22:00–06:00`,
+art. 11 y `ET art. 36`). Al cumplirse el requisito de habitualidad del art. 28
+(`≥ 7` de los `11` meses anteriores por rotación uniforme a tres turnos), la
+nocturnidad incluye su parte proporcional en los `22` días de vacaciones
+(`243,75 × 8 / 3 = 650,0 h/año` retribuidas en `2026`).
+
+Para la **cotización empresarial TGSS `2026`** (`Orden PJC/297/2026`, `RDL
+3/2026`, `RDL 2/2023`, `LGSS DA 61.ª` en `CNAE-2025`): contingencias comunes
+`23,60 %`, desempleo indefinido `5,50 %`, FOGASA `0,20 %`, formación profesional
+`0,60 %` y MEI empresa `0,75 %` (`30,65 %` ordinaria) más **AT/EP División 29**
+(`29.32`, fabricación de componentes de vehículos de motor: `1,60 %` IT +
+`1,20 %` IMS = `2,80 %`), total **`33,45 %`**. Como comprobación orientativa
+sobre el bruto anual prorrateado entre `12` (`1.681,89–2.021,08 €/mes`), todos
+los grupos profesionales superan la base mínima mensual de los grupos de
+cotización TGSS `3` (`1.435,20 €`) y `4–7` (`1.424,40 €`) así como la base
+mínima diaria de `31` días de los grupos de cotización TGSS `8–10` de oficiales
+y especialistas (`47,48 €/día → 1.471,88 €`), y quedan muy por debajo de la base
+máxima (`5.101,20 €/mes`), con cotización adicional de solidaridad nula
+(`0,00 €`).
+
+| Grupo Cuenca `2026` (Anexo III) | `SB` (`€/mes`) | `CC` (`€/mes`) | `PG` (`€/día`) | Núcleo `15×(SB+CC)` (`€`) | Plus Grupo `243,75 d` (`€`) | Turnicidad `10 % SB` (`€`) | Nocturnidad `25 %` (`650 h`, `€`) | Bruto anual (`€`) | SS empresa `33,45 %` (`€`) | Coste empresa anual (`€`) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `3` (Jefe taller cualif.) | `1.173,04` | `122,89` | `6,11` | `19.438,95` | `1.489,31` | `1.407,65` | `1.917,05` | `24.252,96` | `8.112,62` | **`32.365,58`** |
+| `4` (Téc. lab., Encargado gran emp.) | `1.139,72` | `119,40` | `5,93` | `18.886,80` | `1.445,44` | `1.367,66` | `1.862,45` | `23.562,35` | `7.881,61` | **`31.443,96`** |
+| `5 I` (Oficial 1.ª) | `1.097,60` | `114,99` | `5,71` | `18.188,85` | `1.391,81` | `1.317,12` | `1.793,61` | `22.691,39` | `7.590,27` | **`30.281,66`** |
+| `5 II` (Oficial 2.ª, Cond. maq.) | `1.063,14` | `111,38` | `5,53` | `17.617,80` | `1.347,94` | `1.275,77` | `1.737,28` | `21.978,79` | `7.351,91` | **`29.330,70`** |
+| `6 I` (Oficial 3.ª / P. Almacén) | `1.031,55` | `108,07` | `5,37` | `17.094,30` | `1.308,94` | `1.237,86` | `1.685,75` | `21.326,85` | `7.133,83` | **`28.460,68`** |
+| `6 II` (Especialista / Almacenero) | `995,56` | `104,30` | `5,18` | `16.497,90` | `1.262,62` | `1.194,67` | `1.626,88` | `20.582,07` | `6.884,70` | **`27.466,77`** |
+| `7` (Peón — solo referencia) | `976,24` | `102,27` | `5,08` | `16.177,65` | `1.238,25` | `1.171,49` | `1.595,31` | `20.182,70` | `6.751,11` | `26.933,81` |
+
+### Coste laboral anual estimado en base (`a = 0 %`, `J = 1.774 h`, TGSS `33,45 %`)
+
+El encuadre salarial combina categorías literales de Cuenca `2026` (Nivel 2:
+`Conductor de maquinaria` en `5 II` para manutención — con `6 I` `P. de Almacén`
+solo como cota mínima baja —; `Técnico de laboratorio` en `4` para `SUP-03`; y
+`Jefe de taller` / responsabilidad de turno completo de `101` puestos en `3` con
+cota mínima `4` `Encargado de gran empresa`) con encuadres funcionales Nivel 3
+apoyados en el **IV Convenio Estatal del Metal** (`BOE-A-2022-479`, arts. 35–37)
+sobre filas reales del Anexo III de Cuenca `2026`: operación CNC automatizada
+polivalente con carga/descarga, control en puesto y reglajes básicos
+(`6 II` / `6 I` / `5 II`), verificación metrológica en puertas PC de planta
+(`6 I` / `5 II` / `5 I`), preajuste y montaje de utillaje en `SUP-04`
+(`5 II` / `5 I` / `4`) y mantenimiento mecánico, eléctrico/CNC-PLC y polivalente
+(`5 II` / `5 I` / `4`):
+
+| Concepto / Rol | Nivel | Puestos/turno (`n`) | `P_eq` | `P_nom` | Grupos `[mín / cen / máx]` | Mínimo (`€/año`) | Central (`€/año`) | Máximo (`€/año`) | `€/pieza buena` (`300.000`) |
+| --- | :---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: | --- |
+| Directos — Culata (`40 + 4` rec.) | 3 | `44` | `139,89` | `140` | `6 II / 6 I / 5 II` | `3.845.347,80` | **`3.984.495,20`** | `4.106.298,00` | `12,82` / **`13,28`** / `13,69` |
+| Directos — Tapa (`13 + 4` rec.) | 3 | `17` | `54,05` | `55` | `6 II / 6 I / 5 II` | `1.510.672,35` | **`1.565.337,40`** | `1.613.188,50` | `5,04` / **`5,22`** / `5,38` |
+| Directos — Cigüeñal (`OP-10..140`) | 3 | `17` | `54,05` | `55` | `6 II / 6 I / 5 II` | `1.510.672,35` | **`1.565.337,40`** | `1.613.188,50` | `5,04` / **`5,22`** / `5,38` |
+| **Subtotal laboral directo** | — | **`78`** | **`247,98`** | **`250`** | — | **`6.866.692,50`** | **`7.115.170,00`** | **`7.332.675,00`** | — |
+| Manutención interna (`13 + 3`) | 2/3 | `16` | `50,87` | `51` | `6 I / 5 II / 5 II` | `1.451.494,68` | **`1.495.865,70`** | `1.495.865,70` | *Sin reparto* |
+| Mantenimiento propio (`1+1+1`) | 2/3 | `3` | `9,54` | `12` | `5 II / 5 I / 4` (`4` c/u) | `351.968,40` | **`363.379,92`** | `377.327,52` | *Sin reparto* |
+| Calidad y metrología (`1+1`) | 2 / 3 | `2` | `6,36` | `8` | Lab `4/4/3`; Verif. `6 I/5 II/5 I` | `239.618,56` | **`243.098,64`** | `250.588,96` | *Sin reparto* |
+| Utillaje `SUP-04` y coord. (`1+1`) | 3 / 2 | `2` | `6,36` | `8` | Uti. `5 II/5 I/4`; Coord. `4/3/3` | `243.098,64` | **`250.588,96`** | `255.238,16` | *Sin reparto* |
+| **Subtotal laboral indirecto (bolsa)** | — | **`23`** | **`73,12`** | **`79`** | — | **`2.286.180,28`** | **`2.352.933,22`** | **`2.379.020,34`** | ***Bolsa planta*** |
+| **Total Bloque 2 — Planta** | — | **`101`** | **`321,10`** | **`329`** | — | **`9.152.872,78`** | **`9.468.103,22`** | **`9.711.695,34`** | *Ref. agreg.: `10,17` / `10,52` / `10,79`* |
+
+*(Advertencias: los subtotales de `P_eq` se redondean desde el valor exacto en
+SQLite — `247,9820` y `73,1229` —, por lo que pueden diferir en `0,01` de la
+suma de celdas mostradas a dos decimales. El cociente informativo de
+`10,17–10,79 €/pieza buena` divide el coste laboral total de planta entre
+`900.000` piezas buenas agregadas únicamente como orden de magnitud; no asigna
+la bolsa indirecta de `2.352.933,22 €/año` entre culata, tapa y cigüeñal.)*
+
+### Sensibilidades evaluadas (ausencias INE/ETCL, AT/EP, redondeo y jornada `2028`)
+
+| Escenario de sensibilidad | `P_nom` | Coste total planta `[mín – central – máx]` (`€/año`) | Variación central vs base |
+| --- | ---: | ---: | --- |
+| **Base (`a = 0 %`, `J = 1.774 h`, CNAE Div. 29 `33,45 %`, `P_entero`)** | `329` | `9.152.872,78` – **`9.468.103,22`** – `9.711.695,34` | Referencia (`10,52 €/p` agreg.) |
+| 1. Absentismo IT INE ETCL `6044` (`2025` Ind. España, s/ pactadas `a = 5,72 %`) | `347` | `9.650.256,37` – `9.983.005,52` – `10.239.647,94` | `+514.902,30 €/año` (`+5,44 %`; `+18` pers.) |
+| 2. Absentismo IT INE ETCL `6044` (`2025`, s/ jornada neta vac./fest. `a = 6,39 %`) | `349` | `9.706.183,82` – `10.040.796,90` – `10.298.309,34` | `+572.693,68 €/año` (`+6,05 %`; `+20` pers.) |
+| 3. Ausencias ampliadas (IT + mat./pat. + permisos s/ neta `a = 7,71 %`) | `354` | `9.844.511,58` – `10.183.970,32` – `10.444.962,84` | `+715.867,10 €/año` (`+7,56 %`; `+25` pers.) |
+| 4. AT/EP en CNAE-2025 División 25 (`25.53` mecanizado, `3,85 %` → TGSS `34,50 %`) | `329` | `9.224.887,95` – `9.542.598,43` – `9.788.105,75` | `+74.495,21 €/año` (`+0,79 %`; `0` pers.) |
+| 5. Cómputo continuo FTE (`P_eq`, sin redondeo `ceil` por rol) | `321,10` | `8.922.423,87` – `9.230.941,35` – `9.467.425,03` | `−237.161,87 €/año` (`−2,50 %`; `−7,90` FTE) |
+| 6. Jornada convenio `2028` a tablas `2026` (`J = 1.770 h/año`, art. 26; `243,25 d` PG) | `330` | `9.179.225,74` – `9.495.409,37` – `9.739.840,66` | `+27.306,15 €/año` (`+0,29 %`; `+1` pers.) |
+
+*(Notas sobre sensibilidades: las sensibilidades `1–3` valoran la plantilla
+adicional al `100 %` del coste empresa anual como cota superior conservadora,
+sin descontar el subsidio de IT a cargo de Seguridad Social/Mutua desde el
+día `16` ni pluses no devengados en baja. La sensibilidad `6` aísla el efecto
+puro de la reducción de jornada de `1.774` a `1.770 h/año` a tablas salariales
+`2026`, sin proyectar las subidas del `3,5 %` en `2027` y `3,5 %` en `2028` de
+los Anexos IV–V.)*
+
+### Contraste contextual INE ETCL Castilla-La Mancha y límites abiertos
+
+- **Contraste regional (no adoptado):** en la tabla `6061` del INE (ETCL,
+  Castilla-La Mancha, Industria), el coste laboral total medio (`ETCL3924`) fue
+  de **`3.227,90 €/mes`** (`38.734,83 €/año`, media 4T `2025`: `2.372,67 €/mes`
+  coste salarial `ETCL3923` y `814,84 €/mes` cotizaciones `ETCL3919`), y de
+  `3.200,11 €/mes` (`2026T1`) y `3.392,93 €/mes` (`2026T2`). Los unitarios de
+  convenio sin antigüedad ni complementos voluntarios de Cuenca (`27.467–32.366
+  €/año`) representan el `71–84 %` de esa media industrial agregada, diferencia
+  coherente con la exclusión de antigüedad, incentivos, convenios de gran
+  empresa y personal técnico/directivo de oficinas.
+- **Límites explícitos:**
+  - El techo anual en nómina (`329` personas en `a = 0 %`, `349` en IT neta
+    `6,39 %`) no diseña el cuadrante detallado de relevos ni incorpora
+    indemnizaciones por rotación o formación inicial.
+  - La pausa de `15 min` del art. 26 del Convenio de Cuenca no declara
+    expresamente su cómputo como tiempo efectivo; el ensayo de turno `U-45` ya
+    absorbe pausas de `20 min` mediante `+6` correturnos.
+  - El encuadre AT/EP definitivo dependerá del código CNAE-2025 comunicado a la
+    TGSS (`29.32` en División 29 vs `25.53` en División 25).
+  - Quedan fuera del bloque el personal de `SUP-08` (`P2/P3` y recepción), las
+    `4.664,0 h/año` de mantenimiento fuera de turno (Bloque 4.4) y el reparto
+    de la bolsa indirecta entre familias (eje de Proceso).
+- **Gestión de fuentes:** no se han ingerido nuevos PDFs en `scripts/fuentes.ps1`;
+  todas las URLs, fechas y parámetros normativos o estadísticos quedan trazados
+  en `data/costes/resultados/costes-laboral-v300000.json`.
+
 ## Bloque 4.1: Fábrica — Emplazamiento y nave (`V300000`)
 
 La evaluación reproducible de este sub-bloque se genera con
@@ -389,11 +561,13 @@ evitar que las partidas sin tarifa comercial bloqueen la transformación interna
 2. **Bloque 4.1 — Fábrica: emplazamiento y nave (`V300000`):** **completado**
    (`2026-12-06`) con carácter orientativo para la parcela `I-12` de Tarancón y
    la nave `U-45` comercial.
-3. **Bloque 2 — Laboral de fabricación (`V300000`):** siguiente entregable
-   inmediato. Coste empresa de la dotación operativa adoptada (`101` puestos
-   simultáneos/turno en `5.640 h/año`, con los `78` directos trazados por
-   familia y los `23` indirectos en bolsa de planta), cerrando la frontera de
-   mantenimiento propio antes de valorar contratas externas.
+3. **Bloque 2 — Laboral de fabricación (`V300000`):** **completado**
+   (`2026-12-06`) con coste empresa anual `2026` del Convenio del Metal de
+   Cuenca (`2025–2028`) y cotización TGSS `2026` para la dotación operativa
+   adoptada (`101` puestos/turno en `5.640 h/año`, `78` directos trazados por
+   familia y `23` indirectos en bolsa de planta sin reparto), cerrando el corte
+   de mantenimiento propio frente a las `4.664,0 h/año` fuera de turno
+   (diferidas a `4.4`).
 4. **Bloque 4.2a — Maquinaria CNC general:** valoración orientativa de los `51`
    centros de mecanizado de catálogo (`45 CUL-01`, `5 TAP-01`, `1 OP-20`,
    excluyendo `OP-20-RES` y `OP-95` del CAPEX base) e inicio del censo de
