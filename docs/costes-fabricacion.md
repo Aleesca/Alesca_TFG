@@ -155,7 +155,6 @@ cerrado de planta.
 La evaluación reproducible de este bloque se genera con
 [`scripts/calcular_costes_preformas.py`](../scripts/calcular_costes_preformas.py)
 y se guarda en el almacén canónico SQLite en
-`data/costes/fuentes/preformas-v300000.json` y
 `data/costes/resultados/costes-preformas-v300000.json` (consulta pública del
 `2026-12-06` realizada con Codex `gpt-6-luna`, razonamiento `medium`, y Exa,
 priorizando España y Europa).
@@ -232,8 +231,8 @@ respaldo:
   confirmar expresamente capacidad dimensional y prensa adecuada (>8.000 t).
 - **Gestión de fuentes:** no se han incorporado PDFs externos al gestor de
   fuentes (`scripts/fuentes.ps1`) porque ninguna cifra de esos documentos
-  contextuales se adopta como precio de preforma; todas las URL, emisores, fechas
-  y localizadores quedan trazados en `data/costes/fuentes/preformas-v300000.json`.
+  contextuales se adopta como precio de preforma; todas las URL, emisores y
+  fechas quedan trazados en `data/costes/resultados/costes-preformas-v300000.json`.
 
 ## Orden de desarrollo posterior
 
