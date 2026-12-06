@@ -379,25 +379,44 @@ construcción a medida:
 ## Orden de desarrollo posterior
 
 Los bloques cuantitativos se abren en entregables independientes y pequeños,
-en este orden:
+priorizando los bloques con mayor peso económico y trazabilidad pública para
+evitar que las partidas sin tarifa comercial bloqueen la transformación interna:
 
-1. **Preformas / pieza bruta:** búsqueda y registro de referencias públicas
-   completados (`2026-12-06`); referencias de metal base cuantificadas y coste
-   de preforma conformada **abierto** a la espera de cotizaciones industriales
-   equivalentes (`RFQ`).
-2. **Fábrica:**
-   - **4.1 Emplazamiento y nave (`V300000`):** **completado** (`2026-12-06`)
-     con carácter orientativo para la parcela `I-12` de Tarancón y la nave
-     `U-45` comercial.
-   - **4.2 Maquinaria de proceso:** valoración orientativa de centros de
-     mecanizado, lavado, tratamiento y verificación del inventario comercial.
-   - **4.3 Estanterías y manutención interna:** equipamiento de almacenes `5N/5N`
-     (`ALM-ENT` y `ALM-PT`), carretillas retráctiles, contrapesadas y medios de
-     transferencia.
-   - **4.4 Mantenimiento externo, repuestos y consumibles:** contratas externas,
-     repuestos, herramientas, taladrina y consumibles de lavado (sin mano de obra
-     propia, imputada en Laboral).
-3. **Transformación interna (laboral, energía y proceso):** definición de costes
-   de plantilla (referencia salarial de Cuenca sobre la dotación ya modelada),
-   tarifa y estados de consumo eléctrico, y asignación operativa por tiempos de
-   ciclo y tiempos muertos.
+1. **Bloque 1 — Preformas / pieza bruta (`V300000`):** búsqueda y registro de
+   referencias públicas completados (`2026-12-06`); referencias de metal base
+   cuantificadas y coste de preforma conformada **abierto** a la espera de
+   cotizaciones industriales equivalentes (`RFQ`).
+2. **Bloque 4.1 — Fábrica: emplazamiento y nave (`V300000`):** **completado**
+   (`2026-12-06`) con carácter orientativo para la parcela `I-12` de Tarancón y
+   la nave `U-45` comercial.
+3. **Bloque 2 — Laboral de fabricación (`V300000`):** siguiente entregable
+   inmediato. Coste empresa de la dotación operativa adoptada (`101` puestos
+   simultáneos/turno en `5.640 h/año`, con los `78` directos trazados por
+   familia y los `23` indirectos en bolsa de planta), cerrando la frontera de
+   mantenimiento propio antes de valorar contratas externas.
+4. **Bloque 4.2a — Maquinaria CNC general:** valoración orientativa de los `51`
+   centros de mecanizado de catálogo (`45 CUL-01`, `5 TAP-01`, `1 OP-20`,
+   excluyendo `OP-20-RES` y `OP-95` del CAPEX base) e inicio del censo de
+   potencias nominales (`kW`).
+5. **Bloque 4.3 — Estanterías y manutención interna:** traducción previa de los
+   `13 + 3` pares medio–conductor a activos físicos de una sola flota y
+   equipamiento de almacenes `5N/5N` (`ALM-ENT` y `ALM-PT`), descontando los
+   `2` muelles ya capitalizados en `4.1` y capturando potencias de carga.
+6. **Bloque 4.2b — Maquinaria especial y auxiliares:** resto del parque
+   comercial vigente (`28` máquinas con cantidades `3 OP-80 / 4 OP-90 / 3 OP-120`
+   más auxiliares y metrología `SUP-03`/`SUP-04`), valorando en Nivel 2/3 lo
+   respaldado por comparables reproducibles, declarando en `RFQ` el resto con
+   cobertura explícita y cerrando el censo de potencias (`kW`).
+7. **Bloque 3 — Energía:** consumo eléctrico sobre el censo de potencias y
+   estados capturado en `4.2a`/`4.3`/`4.2b` más servicios de nave
+   `U-45`/`SUP-08` y tarifa industrial española vigente.
+8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** valoración
+   *bottom-up* sin ratios `% CAPEX`, incorporando las `4.664,0 h/año` de
+   preventivo fuera de turno (sábados, parada de agosto y campañas OEM/`FEM 4.004`)
+   junto con repuestos, herramientas, taladrina y consumibles de lavado.
+9. **Eje operativo — Proceso y consolidación (`V300000`):** cierre único final
+   con reparto por uso de los bloques compartidos a las tres familias (`€/año` y
+   `€/pieza buena` sobre `300.000`), cuantificación de subactividad, **Coste de
+   Transformación en Planta** con trazabilidad de partidas cerradas frente a
+   pendientes y expresión paramétrica del **Coste de Fabricación en Planta**
+   mientras el Bloque 1 permanezca en `RFQ`.
