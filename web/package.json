@@ -9,6 +9,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "lint": "oxlint -c ../.oxlintrc.json astro.config.mjs src",
+    "format": "oxfmt -c ../.oxfmtrc.json --threads=1 --write .",
+    "format:check": "oxfmt -c ../.oxfmtrc.json --threads=1 --check .",
     "verify": "pnpm run check && pnpm run build"
   },
   "dependencies": {

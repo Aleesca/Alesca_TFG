@@ -6,8 +6,8 @@ $sourceWebDir = Join-Path $repoRoot 'web'
 $modo = if ($args.Length -gt 0) { [string]$args[0] } else { 'dev' }
 $port = $null
 
-if ($modo -notin @('dev', 'preview', 'build', 'verify')) {
-    Write-Error 'Uso: .\scripts\web.ps1 [dev|preview|build|verify] [--port <1024-65535>]'
+if ($modo -notin @('dev', 'preview', 'build', 'verify', 'lint', 'format')) {
+    Write-Error 'Uso: .\scripts\web.ps1 [dev|preview|build|verify|lint|format] [--port <1024-65535>]'
     exit 2
 }
 
@@ -23,7 +23,7 @@ while ($i -lt $args.Length) {
         $i += 2
     }
     else {
-        Write-Error 'Uso: .\scripts\web.ps1 [dev|preview|build|verify] [--port <1024-65535>]'
+        Write-Error 'Uso: .\scripts\web.ps1 [dev|preview|build|verify|lint|format] [--port <1024-65535>]'
         exit 2
     }
 }
@@ -38,10 +38,12 @@ try {
     $bytes = [System.Text.Encoding]::UTF8.GetBytes($repoRoot.ToLowerInvariant())
     $key = [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-', '').Substring(0, 20)
 } finally { $sha.Dispose() }
-$webDir = Join-Path $env:LOCALAPPDATA "TFG-web-cache\$key\web"
+$cacheRoot = Join-Path $env:LOCALAPPDATA "TFG-web-cache\$key"
+$webDir = Join-Path $cacheRoot 'web'
 New-Item -ItemType Directory -Path $webDir -Force | Out-Null
 & robocopy $sourceWebDir $webDir /MIR /XD node_modules .astro dist /XF '*.log' /R:2 /W:1 /NFL /NDL /NJH /NJS /NP
 if ($LASTEXITCODE -ge 8) { throw "No se pudo actualizar la copia local de la web (robocopy: $LASTEXITCODE)." }
+Copy-Item -Path (Join-Path $repoRoot '.oxlintrc.json'), (Join-Path $repoRoot '.oxfmtrc.json') -Destination $cacheRoot -Force
 $env:TFG_REPO_ROOT = $repoRoot
 & pnpm --dir $webDir install --frozen-lockfile
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -60,7 +62,23 @@ switch ($modo) {
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & pnpm --dir $webDir exec astro preview --host 127.0.0.1 --open @portArgs
     }
+    'lint' {
+        & pnpm --dir $webDir run lint
+    }
+    'format' {
+        Push-Location $repoRoot
+        try {
+            & (Join-Path $webDir 'node_modules\.bin\oxfmt.cmd') --threads=1 --write .
+        } finally { Pop-Location }
+    }
     'verify' {
+        & pnpm --dir $webDir run lint
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        Push-Location $repoRoot
+        try {
+            & (Join-Path $webDir 'node_modules\.bin\oxfmt.cmd') --threads=1 --check .
+        } finally { Pop-Location }
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & pnpm --dir $webDir run verify
     }
     'build' {

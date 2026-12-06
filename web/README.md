@@ -13,8 +13,12 @@ En Linux / macOS:
 # Compilar y previsualizar la versión de producción
 ./scripts/web.sh preview
 
-# Comprobar tipos y compilar
+# Comprobar formato, lint, tipos y compilar
 ./scripts/web.sh verify
+
+# Ejecutar solo lint o formateo en el repositorio
+./scripts/web.sh lint
+./scripts/web.sh format
 ```
 
 En Windows (PowerShell):
@@ -23,6 +27,8 @@ En Windows (PowerShell):
 .\scripts\web.ps1
 .\scripts\web.ps1 preview
 .\scripts\web.ps1 verify
+.\scripts\web.ps1 lint
+.\scripts\web.ps1 format
 ```
 
 En Windows, el lanzador actualiza una copia de `web/` en `%LOCALAPPDATA%\TFG-web-cache` antes de cada ejecución e instala allí las dependencias. Reinicia el lanzador para incorporar cambios en `web/`; los archivos de la copia son temporales y no deben editarse.

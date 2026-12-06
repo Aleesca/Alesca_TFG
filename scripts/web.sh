@@ -21,16 +21,16 @@ while [ "$#" -gt 0 ]; do
       shift
       ;;
     *)
-      echo "Uso: $0 [dev|preview|build|verify] [--port <1024-65535>]" >&2
+      echo "Uso: $0 [dev|preview|build|verify|lint|format] [--port <1024-65535>]" >&2
       exit 2
       ;;
   esac
 done
 
 case "$modo" in
-  dev|preview|build|verify) ;;
+  dev|preview|build|verify|lint|format) ;;
   *)
-    echo "Uso: $0 [dev|preview|build|verify] [--port <1024-65535>]" >&2
+    echo "Uso: $0 [dev|preview|build|verify|lint|format] [--port <1024-65535>]" >&2
     exit 2
     ;;
 esac
@@ -57,7 +57,15 @@ case "$modo" in
     pnpm --dir "$web_dir" run build
     exec pnpm --dir "$web_dir" exec astro preview --host 127.0.0.1 --open "${port_args[@]}"
     ;;
+  lint)
+    exec pnpm --dir "$web_dir" run lint
+    ;;
+  format)
+    (cd "$repo_root" && exec "$web_dir/node_modules/.bin/oxfmt" --write .)
+    ;;
   verify)
+    pnpm --dir "$web_dir" run lint
+    (cd "$repo_root" && "$web_dir/node_modules/.bin/oxfmt" --check .)
     exec pnpm --dir "$web_dir" run verify
     ;;
   build)
