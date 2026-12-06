@@ -1,0 +1,21 @@
+{
+  "printWidth": 80,
+  "sortPackageJson": false,
+  "astro": true,
+  "ignorePatterns": [
+    "/.agents/**",
+    "/.venv/**",
+    "/AGENTS.md",
+    "/README.md",
+    "/TFG_Memoria/**",
+    "/data/**",
+    "/docker/contexto/README.md",
+    "/docs/**",
+    "/plans/**",
+    "/pyproject.toml",
+    "/scripts/README.md",
+    "/specs/**",
+    "/tests/README.md",
+    "/tools/pdf-web/pyproject.toml"
+  ]
+}

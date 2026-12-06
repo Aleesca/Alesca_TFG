@@ -21,7 +21,11 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/compiler-rs": "^0.5.3",
     "@types/node": "^26.6.10",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "tsrs": "7.1.0-beta.tsrs9",
     "typescript": "^5.8.0"
   }
 }

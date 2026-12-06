@@ -23,3 +23,14 @@
 /scripts/calcular_encajes_finalistas.py text eol=lf
 /scripts/calcular_sensibilidad_ahp.py text eol=lf
 /scripts/evaluar_comparacion_emplazamientos.py text eol=lf
+# Keep Oxc configs and web source files in LF so oxfmt checks match across OSes.
+/.oxlintrc.json text eol=lf
+/.oxfmtrc.json text eol=lf
+/web/*.mjs text eol=lf
+/web/*.json text eol=lf
+/web/*.md text eol=lf
+/web/src/**/*.astro text eol=lf
+/web/src/**/*.ts text eol=lf
+/web/src/**/*.js text eol=lf
+/web/src/**/*.css text eol=lf
+/web/src/**/*.json text eol=lf

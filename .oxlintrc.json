@@ -1,0 +1,29 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": ["**/*.css"]
+      }
+    ]
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    ".venv/**",
+    "TFG_Memoria/**",
+    "data/**",
+    "web/.astro/**",
+    "web/dist/**"
+  ],
+  "env": {
+    "builtin": true
+  }
+}
