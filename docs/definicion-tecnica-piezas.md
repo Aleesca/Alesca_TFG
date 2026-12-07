@@ -6,35 +6,11 @@ están en el [diseño de estudio](diseno-fabricacion-estudio.md#preforma-nominal
 y su ruta detallada `OP-10..OP-140` con concesión aprobada de galerías (`CIG-5`) y
 autorización de equilibrado (`CIG-6`) en [rutas de fabricación](rutas-fabricacion.md#cigüeñal).
 
-Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones. La tapa de culata entra como EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. La ficha cierra la junta con la culata, los taladros de fijación, una sobremedida de 1,5 mm y el sólido de entrada que contiene la entrega. La pieza que apoya en la culata sigue siendo el sólido de entrega.
-
-El [diseño de fabricación de estudio](diseno-fabricacion-estudio.md) fija
-preformas nominales, referencias físicas de proceso, cargas y objetivos
-numéricos de aceptación para culata y tapa de culata. Las mediciones
-de cuerpos originales y revisiones geométricas 2 que siguen conservan su
-alcance histórico; no acreditan ensayos ni tolerancias de un lote industrial.
-
-La revisión geométrica previa de entrega de culata (`data/definicion-piezas/resultados/revision-entrega-fusion.json`) está modelada y guardada aparte en Fusion y en [data/cad/entrega](../data/cad/entrega/); `CUL-E-01`, revisión geométrica 2, queda como antecedente histórico de la propuesta de entrega. Las mediciones de los cuerpos originales conservan su alcance histórico y no se trasladan automáticamente entre revisiones.
-
-El [diseño de estudio](diseno-fabricacion-estudio.md) y la ficha siguiente adoptan la revisión posterior
-`CUL-E-02` (`culata-radios-estudio.step`, con radios y llano de las ocho cajas medidos) sobre la preforma nominal `PF-CUL-J`, mientras que la ficha de cigüeñal mantiene el sólido original [Ciguenal.step](../data/cad/Ciguenal.step). La
-[especificación de preformas](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción)
-define los requisitos nominales y el procedimiento de recepción. Sus
-objetivos propios no convierten las propiedades de suministro en garantías
-demostradas ni modifican las decisiones de material de esta ficha.
+Estas fichas caracterizan las piezas del caso (sin planos liberados ni marca/modelo de motor) separando mediciones, material y requisitos. La tapa de culata entra como `EN 1706 AC-46000-D-F` (HPDC estado `F`) con sobremedida de `1,5 mm`; la culata adopta la revisión `CUL-E-02` (`culata-radios-estudio.step`) sobre `PF-CUL-J` (`CUL-E-01`, revisión geométrica 2, queda en `data/definicion-piezas/resultados/revision-entrega-fusion.json` y [data/cad/entrega](../data/cad/entrega/) como antecedente histórico); y el cigüeñal mantiene el sólido original [Ciguenal.step](../data/cad/Ciguenal.step). El [diseño de fabricación de estudio](diseno-fabricacion-estudio.md) fija preformas, amarres, cargas y criterios de aceptación y [recepción](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción), sin acreditar ensayos ni tolerancias de lote industrial.
 
 ## Base geométrica y procedencia
 
-Las capturas de referencia proceden del MCP de Autodesk Fusion 2706.1.14.
-Identifican el cuerpo «Cuerpo1» del componente «Culata» de «Culata v2», revisión 2,
-y el cuerpo «Cuerpo1» del componente «Ciguenal v1» de «Ciguenal v1», revisión 1.
-La masa de la culata corresponde al cuerpo seleccionado.
-
-Las mediciones de culata (`data/definicion-piezas/resultados/culata-fusion.json`) y cigüeñal (`data/definicion-piezas/resultados/ciguenal-fusion.json`) conservan fecha, identificadores de documento, revisión, caras y huellas. Los originales STEP respaldan las mediciones históricas. Las operaciones de culata usan los [pares de preforma y objetivo de estudio](../data/cad/README.md#base-para-las-operaciones-de-mecanizado). El sólido original es la referencia del cigüeñal, con la [concesión CIG-5](#concesión-geométrica-aprobada-para-fabricación-cig-5) en su ruta. La huella de un STEP no demuestra por sí sola identidad BRep con un documento de nube. F000 es la primera cara del recorrido, con índice cero; las referencias Fxxx solo corresponden a la revisión medida. Las coordenadas y envolventes pertenecen a la definición del componente, no a la posición del ensamblaje.
-
-Fusion reconoce un sólido de 785 caras en la culata y uno de 176 en el cigüeñal. Se conservan los límites de los [diagnósticos previos](../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md): la lectura no repara ni certifica la validez topológica o funcional de los modelos. El material genérico «Acero» almacenado en Fusion no se adopta como especificación del material del caso.
-
-La comprobación de interfaces (`data/definicion-piezas/resultados/interfaces-fusion.json`) amplía esa inspección con la adyacencia de las paredes de los conductos del cigüeñal y la comparación de ejes entre culata y válvulas. Antes de reutilizar Fxxx contrasta documento, revisión, tipos de superficie, envolventes y áreas de todas las caras con la medición original. Los umbrales numéricos de esa comparación no son tolerancias de fabricación. La lectura no altera el estado de modificación de los documentos ni los guarda.
+Las capturas proceden del MCP de Autodesk Fusion 2706.1.14 (`Culata v2` rev. 2 `Cuerpo1`, `785` caras; `Ciguenal v1` rev. 1 `Cuerpo1`, `176` caras), con respaldos en `data/definicion-piezas/resultados/culata-fusion.json`, `ciguenal-fusion.json` e `interfaces-fusion.json`. Las operaciones de culata usan los [pares preforma/objetivo](../data/cad/README.md#base-para-las-operaciones-de-mecanizado) y el cigüeñal incorpora la [concesión CIG-5](#concesión-geométrica-aprobada-para-fabricación-cig-5). `F000` inicia la indexación por revisión medida (no es posición de ensamblaje ni identidad BRep automática por huella STEP). Se conservan los límites de diagnóstico geométrico ([definición del emplazamiento](definicion-emplazamiento.md#alcance)): la lectura no repara ni certifica validez funcional, el material genérico «Acero» de Fusion no se adopta y antes de reutilizar `Fxxx` se contrastan tipo, envolvente y área.
 
 ## Ficha de culata
 
@@ -64,15 +40,9 @@ La comprobación de interfaces (`data/definicion-piezas/resultados/interfaces-fu
 
 ### Entrega del cuerpo antes del montaje externo
 
-La frontera ya está decidida en el [documento del caso](../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md): la planta mecaniza los alojamientos y entrega el cuerpo lavado; guías y asientos se instalan fuera. La revisión modela las superficies nuevas sobre los ocho ejes medidos. Los diámetros de ajuste, la retención y la pared mínima admisible siguen sin valor.
+La frontera ya está decidida en la [definición del emplazamiento](definicion-emplazamiento.md#alcance) y en el [criterio de modelado](criterio-modelado-evaluacion.md#alcance-del-estudio): la planta mecaniza los alojamientos y entrega el cuerpo lavado; guías y asientos se instalan fuera. La revisión modela las superficies nuevas sobre los ocho ejes medidos, manteniendo sin valor diámetros de ajuste, retención y pared mínima admisible.
 
-La comparación se realiza en un mismo contexto de ensamblaje, sin mezclar coordenadas nativas y posiciones de los componentes. F693–F696 se corresponden con los cuatro vástagos de escape y F697–F700 con los de admisión. La diferencia nominal entre diámetro del tramo Ø3,5 y diámetro del vástago es nula dentro del cálculo; ello no acredita una holgura de funcionamiento. Esas superficies Ø3,5 no pueden asumirse como alojamientos para insertar guías de espesor positivo.
-
-En cada eje existen además superficies Ø12 y Ø30/Ø34: por ejemplo, F696/F734/F594 en escape y F700/F735/F595 en admisión. La normal de las ocho caras Ø12 apunta radialmente hacia fuera del cilindro: **son superficies exteriores de salientes, no agujeros Ø12 para guías**. En las caras Ø3,5 y Ø30/Ø34 la orientación es interior. La colinealidad no acredita por sí sola un alojamiento de asiento o su ajuste. La definición previa al montaje requiere guía e inserto concretos y revisión del cuerpo. Las bocas laterales de CUL-3 tienen ejes a 90° de Z y son superficies distintas.
-
-La comprobación de adyacencia (`data/definicion-piezas/resultados/entrega-culata-fusion.json`) relaciona cada una de las ocho paredes Ø3,5 con una transición tórica que también limita una boca lateral CUL-3 y la pared Ø30/Ø34 coaxial con la válvula. Cada una de estas últimas paredes linda con la transición y con una superficie cónica de cámara. Esta conexión por aristas identifica las superficies del modelo; no demuestra que la superficie cónica sea un apoyo de inserto ni define el mecanizado de la boca.
-
-El mismo examen registra siete caras cilíndricas Ø11 en cada eje longitudinal CUL-4. En el eje de y = −34,168 mm son F736–F742; sus envolventes y caras adyacentes están en la traza. El recuento identifica caras parciales, no apoyos completos ni cierres.
+En el mismo contexto de ensamblaje, `F693–F696` corresponden a los cuatro vástagos de escape y `F697–F700` a los de admisión (holgura nominal nula frente a `Ø3,5`, lo que no acredita holgura de funcionamiento ni permite usarlos para insertar guías). Las caras `Ø12` (`F734/F735`, etc.) tienen normal exterior (superficies exteriores de salientes, no agujeros) y las `Ø3,5` y `Ø30/Ø34` normal interior. La comprobación de adyacencia (`data/definicion-piezas/resultados/entrega-culata-fusion.json`) enlaza cada pared `Ø3,5` con una transición tórica hacia su boca lateral `CUL-3` y su pared `Ø30/Ø34` (que linda con la cámara cónica), y censa siete caras parciales `Ø11` por eje `CUL-4` (`F736–F742` en `y = −34,168 mm`), sin acreditar apoyo completo ni cierres.
 
 | Característica a especificar | Aceptación que debe definir la planta | Interfaz externa necesaria |
 |---|---|---|
@@ -80,15 +50,7 @@ El mismo examen registra siete caras cilíndricas Ø11 en cada eje longitudinal 
 | Alojamiento de asiento en el cuerpo | Diámetro, profundidad, apoyo axial, forma y relación con el eje correspondiente, textura y aristas. | Dimensiones y material del inserto, retención y operaciones posteriores. La banda de contacto con la válvula no se acepta como superficie del cuerpo de aluminio sin inserto. |
 | Cuerpo entregado | Identificación de revisión y lote, conformidad de las superficies mecanizadas, limpieza, secado y protección según criterios acordados. | Responsabilidad de instalación y acabado, controles posteriores y tratamiento de una no conformidad atribuible al alojamiento. |
 
-La revisión CUL-E-01, geométrica 2 (`data/definicion-piezas/resultados/revision-culata-diseno.json`) representa ocho alojamientos nuevos de guía y ocho cajas con fondo anular plano. Fusion devuelve un único sólido cerrado y, en cada fondo, una cara plana con dos lazos. Los fondos se han creado por mecanizado en la revisión; no se reutilizan los extremos de los salientes como apoyos de asiento.
-
-El modelo utiliza Ø6 para las guías y Ø31/Ø35 para las cajas de escape/admisión como **cotas de estudio geométrico**, con anillos de 0,5 mm de ancho radial. No son dimensiones comerciales ni ajustes elegidos. Los diámetros conjugados, las longitudes útiles, la retención y los mínimos estructurales siguen sin valor. La adaptación a los componentes externos exige volver a comprobar la geometría.
-
-El alcance de entrega (`data/definicion-piezas/resultados/alcance-culata-entrega.json`) identifica las ocho bocas de gases, los planos F004/F251 y las catorce superficies parciales de distribución. Conserva un censo de paredes cilíndricas interiores y contornos planos sin función acreditada: quedan excluidos del mecanizado de entrega. Las cavidades CUL-6 conservan su forma; no se les atribuye refrigeración o lubricación ni se añade ensayo de un circuito no identificado.
-
-En el [modelo CUL-E-02](../data/cad/estudio/culata-radios-estudio.f3d), cada plano lateral es una cara continua cuyo contorno exterior alcanza X = −566,419 mm. Los lazos 1–4 de cada cara son bordes interiores de las bocas, no el contorno exterior de la superficie de junta. La boca extrema alcanza aproximadamente X = −505,919 mm en un lado y −507,919 mm en el otro. Estas cotas no definen la anchura necesaria de sellado ni justifican excluir el resto de la cara: la extensión funcional se concreta en las interfaces del estudio definidas abajo. La clasificación de los demás contornos por función desconocida tampoco excluye por sí sola el plano que los rodea.
-
-Como referencia de la interfaz de escape, el ensamblaje de Fusion `Culata`, versión 4, contiene `Junta Colector:1` y `Colector Escape:1`. La cara de la junta que mira a la culata está en el plano F004; su contorno exterior ocupa X = −534,919…−104,919 mm y Z = 7,5…52,5 mm en coordenadas de la culata. La operación de solape de caras de Fusion devuelve 12 240,217 mm² de contacto coincidente, igual al área de esa cara de la junta; incluye cuatro contornos de bocas y otros huecos. Es una referencia geométrica del ensamblaje, no una comprobación de presión de contacto ni estanqueidad, y no define por sí sola la interfaz de admisión. El [estudio de Delprete y Rosso](https://saemobilus.sae.org/papers/exhaust-manifold-thermo-structural-simulation-methodology-2005-01-1076) ilustra que la unión de escape involucra colector, junta, culata y pretensión: su análisis no valida esta geometría ni proporciona una anchura universal de sellado.
+`CUL-E-01` (`data/definicion-piezas/resultados/revision-culata-diseno.json`, antecedente geométrico) y `CUL-E-02` usan `Ø6` y `Ø31/Ø35` con anillos de `0,5 mm` como cotas de estudio geométrico con fondo anular plano nuevo (sin reutilizar los salientes). El alcance de entrega (`data/definicion-piezas/resultados/alcance-culata-entrega.json`) incluye las ocho bocas, `F004/F251` y las 14 parciales `CUL-4`, excluyendo taladros/contornos sin función acreditada y conservando `CUL-6` sin ensayo atribuido. En [`CUL-E-02`](../data/cad/estudio/culata-radios-estudio.f3d), `F004` alcanza `X = −566,419 mm` y coincide en `12.240,217 mm²` con `Junta Colector:1` (`X = −534,919…−104,919`, `Z = 7,5…52,5 mm`), lo que sirve solo como referencia geométrica sin validar estanqueidad ni anchura de sellado ([Delprete y Rosso](https://saemobilus.sae.org/papers/exhaust-manifold-thermo-structural-simulation-methodology-2005-01-1076)).
 
 ### Interfaces laterales del estudio
 
@@ -160,161 +122,51 @@ La lectura y sus adyacencias están en el almacén bajo
 se obtiene con `scripts/definicion_piezas/fusion/inspeccionar_ciguenal_fusion.py` y se registra con
 `scripts/definicion_piezas/registrar_inspeccion_ciguenal.py`.
 
-| Zona | Geometría nominal medida |
-|---|---|
-| Nariz | F000 es la cara circular completa Ø32 en x = +70; F069 es el cilindro Ø32 entre x = −76 y +70. F068 es el hombro plano en x = −76, entre Ø32 y Ø60. Su unión con F069 es una arista viva en el modelo, sin superficie de acuerdo interpuesta. |
-| Transición de nariz | F067 es una superficie cónica de 45° entre x = −78 y −76, de Ø64 a Ø60, contigua al apoyo F095. |
-| Brida | F002 y F170 son las caras en x = −656,7 y −640; F003 es el exterior Ø152. Las paredes F001 y F004–F012 forman diez agujeros pasantes Ø10, entre esas caras y con centros a 59,5 del eje. |
-| Acuerdos de muñequillas | Los pares F101/F104, F123/F126, F145/F148 y F161/F164, contiguos respectivamente a F103, F125, F147 y F163, son toros de radio menor 1,5. |
-| Acuerdos de apoyos | Los pares F109/F112, F137/F140, F153/F156 y F166/F175, contiguos respectivamente a F111, F139, F155 y F174, son toros de radio menor 1,5. En F095, F096 es el acuerdo de radio menor 1,5 por el lado del brazo y F067 la transición por el lado de la nariz. |
-
-El radio menor del toro describe aquí el acuerdo; no debe confundirse con su
-radio mayor. Estas medidas describen el modelo y no designan una cara de
-empuje funcional ni especifican tolerancias o acabado.
+El censo de caras exteriores (`results/definicion-piezas/censo-exterior-ciguenal-fusion.json`, script `inspeccionar_ciguenal_fusion.py` / `registrar_inspeccion_ciguenal.py`) localiza la nariz (`F000` en `x = +70 mm`, cilindro `F069` `Ø32` en `x = −76..+70 mm`, hombro vivo `F068` en `x = −76 mm` sin acuerdo interpuesto y cono `F067` `45°` en `x = −78..−76 mm` contiguo a `F095`), la brida (`F002`/`F170` en `x = −656,7`/`−640 mm`, exterior `F003` `Ø152 mm` y `10` taladros `Ø10 mm` en `Ø119 mm`), los `8` acuerdos de muñequillas (`R1,5` en `F101/F104`, `F123/F126`, `F145/F148`, `F161/F164`) y los `9` acuerdos de apoyos (`R1,5` en `F109/F112`, `F137/F140`, `F153/F156`, `F166/F175`, más `F096` en `F095`). El radio menor del toro describe aquí el acuerdo, no su radio mayor ni tolerancias o acabado.
 
 ### Comunicaciones internas comprobadas
 
-La adyacencia por aristas de las caras F070–F093 permite separar los siguientes conjuntos. Las caras de apoyo y muñequilla se identifican por su geometría, sin numerarlas según un orden funcional de motor.
+La adyacencia por aristas separa las 24 caras `F070–F093` en cuatro redes conexas `apoyo ↔ muñequilla` (`CIG-5-1`: `F095 ↔ F103`, longitud estimada `136,893 mm`, transiciones tóricas `F070/F073`; `CIG-5-2`: `F111 ↔ F125`, `≈131,699 mm`, NURBS; `CIG-5-3`: `F139 ↔ F147`, `≈131,699 mm`, NURBS; `CIG-5-4`: `F155 ↔ F163`, `131,621 mm`, transiciones tóricas `F089/F092`). Sus coordenadas de boca, tramos rectos y sondeos se consultan en `results/definicion-piezas/trayectorias-galerias-ciguenal-fusion.json#/networks` (`medir_galerias_ciguenal_fusion.py` / `registrar_galerias_ciguenal.py`). En `CIG-5-1` y `CIG-5-4` el recorrido suma rectas y arcos centrales; en `CIG-5-2` y `CIG-5-3` promedia los arcos de costura NURBS sin demostrar una línea central completa. Los ocho rayos centrales `+Z` no encuentran otra cara; sondeos a `±0,1 mm` confirman orientación local sin certificar caudal, limpieza ni comunicación entre redes o alimentación desde `F174`.
 
-| ID | Boca en apoyo principal | Boca en muñequilla | Tramos cilíndricos Ø5 mm | Transiciones |
-|---|---|---|---|---|
-| CIG-5-1 | F095 | F103 | F071, F072, F074 | F070 y F073, tóricas. |
-| CIG-5-2 | F111 | F125 | F077, F078, F081 | F075, F076, F079 y F080, NURBS. |
-| CIG-5-3 | F139 | F147 | F084, F087, F088 | F082, F083, F085 y F086, NURBS. |
-| CIG-5-4 | F155 | F163 | F090, F091, F093 | F089 y F092, tóricas. |
-
-Las coordenadas de intersección de los ejes de los tramos extremos con las
-superficies de apoyo y muñequilla, y las longitudes obtenidas en Fusion, son:
-
-| Red | Boca en apoyo (x, y, z), mm | Boca en muñequilla (x, y, z), mm | Longitudes de tramos rectos, mm | Longitud estimada de recorrido, mm |
-|---|---|---|---|---:|
-| CIG-5-1 | (−112,6; 0; 32) | (−184; 0; 74) | 19,930; 72,458; 4,540 | 136,893 |
-| CIG-5-2 | (−241; 0; 32) | (−298; 0; −14) | 22,807; 50,247; 18,773 | ≈131,699 |
-| CIG-5-3 | (−355; 0; 32) | (−412; 0; −14) | 22,807; 50,247; 18,773 | ≈131,699 |
-| CIG-5-4 | (−469; 0; 32) | (−526; 0; 74) | 20,000; 50,247; 21,580 | 131,621 |
-
-En CIG-5-1 y CIG-5-4 el recorrido suma rectas y arcos centrales de los toros;
-en CIG-5-2 y CIG-5-3 usa la media de los dos arcos de costura de cada transición
-NURBS como aproximación, sin demostrar una línea central de toda la pared.
-Los ocho rayos centrales exteriores en dirección +Z no encuentran otra cara;
-no incluyen diámetro ni portaherramientas. Las medidas, condiciones e
-identificación de las caras están en el almacén bajo
-`data/definicion-piezas/resultados/trayectorias-galerias-ciguenal-fusion.json`,
-con captura por `scripts/definicion_piezas/fusion/medir_galerias_ciguenal_fusion.py` y registro por
-`scripts/definicion_piezas/registrar_galerias_ciguenal.py`.
-
-En un punto de cada una de las 24 caras de pared se ha sondeado a ±0,1 mm de su normal: Fusion clasifica un lado como material y el otro como exterior al material. Es una comprobación local que complementa la adyacencia; no certifica sección mínima, caudal, pérdidas, limpieza o estanqueidad. No se ha acreditado una comunicación interior entre los cuatro conjuntos ni una alimentación desde F174.
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/definicion-piezas/censo-exterior-ciguenal-fusion.json --pointer /faces
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/definicion-piezas/trayectorias-galerias-ciguenal-fusion.json --pointer /networks
+```
 
 #### Concesión geométrica aprobada para fabricación (`CIG-5`)
 
-Por decisión del usuario ante la ausencia de capacidad industrial de serie para conductos curvos `R12–R15 mm` a `Ø5 mm` en acero `42CrMo4 +QT` y el rechazo booleano de las alternativas ciegas o con tapón, la ruta nominal adopta **cuatro taladros rectos pasantes `Ø5 mm` sin tapones** (uno por red), conservando las cuatro comunicaciones `apoyo ↔ muñequilla` y reubicando `180°` cuatro de las ocho bocas sobre sus respectivos cilindros (`y = 0`):
+Por decisión del usuario ante la ausencia de capacidad industrial de serie para conductos curvos `R12–R15 mm` a `Ø5 mm` en acero `42CrMo4 +QT` y el rechazo booleano de las alternativas ciegas o con tapón, la ruta nominal adopta **cuatro taladros rectos pasantes `Ø5 mm` sin tapones** (`CIG-5-1..4`), conservando las cuatro comunicaciones `apoyo ↔ muñequilla` y reubicando `180°` cuatro bocas sobre `y = 0` (`F095` `z = +32 → −32`, `F125` `z = −14 → −74`, `F147` `z = −14 → −74`, `F155` `z = +32 → −32`), con longitudes entre bocas de **`127,804 / 128,769 mm`** (`CIG-5-1`, `33,964°`, ligamento mínimo `7,794 mm` a `F096`) y **`120,354 / 121,262 mm`** (`CIG-5-2..4`, `28,269°`, ligamento `8,393–8,541 mm` a `F123/F145/F161`).
 
-| Red | Entrada en muñequilla (mm) | Salida en apoyo (mm) | Boca reubicada `180°` | Longitud entre bocas (acabado / semiacabado), mm | Ángulo vs. normal | Ligamento mínimo a exterior |
-| --- | --- | --- | --- | ---: | ---: | --- |
-| `CIG-5-1` | `(−184,0; 0; +74,0)` [`F103`] | `(−112,6; 0; −32,0)` [`F095`] | `F095`: `z = +32 → −32` | `127,804 / 128,769` | `33,964°` | `7,794 mm` (`F096`) |
-| `CIG-5-2` | `(−298,0; 0; −74,0)` [`F125`] | `(−241,0; 0; +32,0)` [`F111`] | `F125`: `z = −14 → −74` | `120,354 / 121,262` | `28,269°` | `8,393 mm` (`F123`) |
-| `CIG-5-3` | `(−412,0; 0; −74,0)` [`F147`] | `(−355,0; 0; +32,0)` [`F139`] | `F147`: `z = −14 → −74` | `120,354 / 121,262` | `28,269°` | `8,393 mm` (`F145`) |
-| `CIG-5-4` | `(−526,0; 0; +74,0)` [`F163`] | `(−469,0; 0; −32,0)` [`F155`] | `F155`: `z = +32 → −32` | `120,354 / 121,262` | `28,269°` | `8,541 mm` (`F161`) |
+Frente a las cuatro redes curvas originales (`10.434,907 mm³` totales), la intersección compartida de los nuevos conductos es `1.645,294 mm³`, se rellenan `8.789,612 mm³` de tramo curvo original y se perforan `7.952,268 mm³` de metal nuevo, lo que supone una variación neta de pieza de **`+837,345 mm³` (`+6,531 g` a `7.800 kg/m³`)**. La separación mínima entre redes es `53,701 mm` (`0,0 mm³` de solape) y las distancias mínimas de boca a borde circular de cara son `12,662–26,886 mm` (`≥ 3,0 mm`). Las coordenadas exactas por red y el balance volumétrico completo se consultan en `results/definicion-piezas/concesion-galerias-ciguenal-fusion.json` (`#/option_c_4straight_approved` y `#/option_c_totals`, generados por `evaluar_concesion_galerias_ciguenal_fusion.py` y `registrar_concesion_galerias_ciguenal.py`). La reubicación angular de las cuatro bocas exige confirmar el engrase de los cojinetes y la concentración de tensiones en el diseño del motor.
 
-Frente a las cuatro redes curvas originales (`10.434,907 mm³` totales), la intersección compartida de los nuevos conductos es `1.645,294 mm³`, se rellenan `8.789,612 mm³` de tramo curvo original y se perforan `7.952,268 mm³` de metal nuevo, lo que supone una variación neta de pieza de **`+837,345 mm³` (`+6,531 g` a `7.800 kg/m³`)**. La separación mínima entre redes es `53,701 mm` (`0,0 mm³` de solape) y las distancias mínimas de boca a borde circular de cara son `12,662–26,886 mm` (`≥ 3,0 mm`). El respaldo completo está en `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`, generado por `scripts/definicion_piezas/fusion/evaluar_concesion_galerias_ciguenal_fusion.py` y `scripts/definicion_piezas/registrar_concesion_galerias_ciguenal.py`. La reubicación angular de las cuatro bocas exige confirmar el engrase de los cojinetes y la concentración de tensiones en el diseño del motor.
+### Requisitos de estudio para apoyos, muñequillas y brida
 
-### Requisitos de estudio para apoyos y muñequillas
+A `20 °C` y bajo regla de banda de guarda (`[L + U; H − U]` o `medida + U ≤ T`, sin ser tolerancias OEM), las hipótesis de acabado en las nueve superficies `CIG-1`/`CIG-2` (`results/definicion-piezas/requisitos-apoyos-ciguenal.json`) fijan: apoyos `63,9875–64,0125 mm` (`U = 0,002`), muñequillas `59,9875–60,0125 mm` (`U = 0,002`), redondez radial `≤ 0,005 mm` (`U = 0,001`), conicidad `≤ 0,010 mm` (`U = 0,002`), excentricidad `44,00 ± 0,02 mm` respecto a `A` (`U = 0,004`), fase `0°, 180°, 180°, 0° ± 0,05°` respecto a `C` (`U = 0,01°`) y `Ra ≤ 0,25 µm` (`U = 0,03 µm`). [MAHLE](https://www.mahle-aftermarket.com/media/local-media-north-america/pdfs-%26-thumbnails/catalogs-and-literature/engine-parts-hd/ep-30jd-06web.pdf) y su [guía de rectificado/pulido](https://www.mahle-aftermarket.com/na/en/support/installation-tips/crank-grinding-and-polishing.jsp) sirven como referencia metodológica sin atribuir categoría de carga ni garantizar `Ra` solo con rectificado (`A` por ejes de `F174/F095`, `C` por `A` y eje de `F163`; carrera `88,00 ± 0,04 mm`).
 
-Para dimensionar el acabado y su control se adoptan las siguientes hipótesis
-en las nueve superficies cilíndricas CIG-1 y CIG-2. No son tolerancias del
-fabricante del motor ni establecen holgura de cojinete. La temperatura de
-referencia es 20 °C; U es una cuota máxima de incertidumbre expandida del
-método, no una incertidumbre medida. Para un intervalo se acepta la medida
-entre L + U y H − U; para un máximo, si medida + U no supera el límite.
-
-| Característica | Límite de estudio | Cuota U | Control previsto |
-|---|---:|---:|---|
-| Diámetro de apoyos | 63,9875–64,0125 mm | 0,002 mm | Micrómetro o medición equivalente en varias secciones y direcciones. |
-| Diámetro de muñequillas | 59,9875–60,0125 mm | 0,002 mm | Igual que los apoyos. |
-| Redondez | Zona radial ≤ 0,005 mm | 0,001 mm | Medición de forma en varias secciones de cada cilindro. |
-| Conicidad | Diferencia de diámetros entre secciones extremas ≤ 0,010 mm | 0,002 mm | Comparar diámetros en ambos extremos de cada cilindro. |
-| Excentricidad de muñequillas | 44,00 ± 0,02 mm respecto a A | 0,004 mm | Medir los ejes de muñequillas respecto al eje de estudio A. |
-| Fase de muñequillas | 0°, 180°, 180°, 0° ± 0,05° respecto a C, en el orden F163, F147, F125, F103 | 0,01° | Medir orientación de los ejes respecto al plano C. |
-| Textura | Ra ≤ 0,25 µm | 0,03 µm | Rugosímetro sobre cada cilindro, con procedimiento y filtro definidos para la inspección. |
-
-[MAHLE](https://www.mahle-aftermarket.com/media/local-media-north-america/pdfs-%26-thumbnails/catalogs-and-literature/engine-parts-hd/ep-30jd-06web.pdf)
-recomienda para muñones de 38 a 250 mm una amplitud diametral de 0,025 mm;
-para aplicaciones de alta carga indica una diferencia de diámetros por falta de
-redondez de 0,005 mm y Ra de 10 micropulgadas, aproximadamente 0,254 µm. Centrar
-el intervalo en el nominal, usar una zona radial de redondez de 0,005 mm y
-redondear Ra a 0,25 µm son elecciones del estudio: la zona radial no equivale
-directamente a la diferencia de diámetros de la fuente. Se adopta esa textura
-como objetivo conservador sin atribuir al motor una categoría de carga. Para la
-conicidad se usa como hipótesis 0,010 mm en toda la cara cilíndrica; la fuente
-asocia ese valor a longitudes de 25 a 50 mm. Las cuotas U son hipótesis para
-planificar la metrología. La guía de [rectificado y pulido de MAHLE](https://www.mahle-aftermarket.com/na/en/support/installation-tips/crank-grinding-and-polishing.jsp)
-trata el acabado de muñones; alcanzar el valor de textura mediante rectificado
-solo no se presupone.
-Para el control de estudio, A se materializa con los ejes de F174 y F095 y C
-contiene A y el eje de F163. Las bandas de excentricidad y fase son hipótesis
-de planificación, no datos de servicio: implican una carrera cinemática de
-88,00 ± 0,04 mm y un arco de aproximadamente 0,038 mm para 0,05° a 44 mm.
-Los criterios y su procedencia se registran en
-`data/definicion-piezas/resultados/requisitos-apoyos-ciguenal.json`, generado
-por `scripts/definicion_piezas/registrar_requisitos_ciguenal.py`.
+Para los diez agujeros pasantes de brida (`results/definicion-piezas/requisitos-brida-ciguenal.json`, `registrar_requisitos_brida_ciguenal.py`) se adoptan `Ø10 ± 0,075 mm` (`U = 0,005`), posición `Ø0,20 mm` respecto a `A|B|C` en `Ø119 mm` (`U = 0,020`) y `Ra ≤ 3,2 µm` (`U = 0,3 µm`), desbarbando ambas bocas sin definir rosca ni unión conjugada.
 
 ### Requisitos propuestos y pendientes
 
 | Zona | Propuesta fundamentada | Datos necesarios antes de fijar valores |
 |---|---|---|
 | Forjado recibido | Identidad 42CrMo4, +QT, propiedades por sección, integridad y sobrematerial. La [preforma nominal](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal) fija la modalidad de estudio. | Propiedades acreditadas por sección, plano de entrada y documentación del lote. |
-| Apoyos y muñequillas | Los criterios de tamaño, redondez, conicidad, excentricidad, fase y textura de estudio figuran arriba; definir las demás relaciones entre ejes y orientación de acabado. | Cojinetes, lubricación, cargas, régimen y análisis de fatiga para establecer requisitos de servicio. |
-| Inducción | La [ruta de estudio](rutas-fabricacion.md#cigüeñal) fija dureza superficial y profundidad residual nominales para las pistas de apoyos y muñequillas. | Delimitar la extensión efectiva y transiciones con los acuerdos; la especificación de estudio no acredita fatiga ni desgaste en servicio. |
+| Apoyos y muñequillas | Criterios de tamaño, redondez, conicidad, excentricidad, fase y textura arriba indicados; definir resto de relaciones entre ejes y orientación de acabado. | Cojinetes, lubricación, cargas, régimen y análisis de fatiga. |
+| Inducción | La [ruta](rutas-fabricacion.md#cigüeñal) fija dureza superficial y profundidad residual nominales en pistas de apoyos y muñequillas. | Delimitar extensión y transiciones con acuerdos; no acredita fatiga ni desgaste. |
 | Caras, extremos y radios | Posición axial, orientación, ajustes, transiciones y aristas. | Uniones conjugadas, empuje y tensiones locales. |
 | Equilibrado y entrega | Estado de equilibrio, zonas/límites de corrección, limpieza de galerías, secado y protección. | Conjunto rotativo, velocidad de referencia, criterio de aceptación, contaminante admisible y conservación. |
 
-Para los diez agujeros pasantes de brida se adoptan como hipótesis de estudio
-Ø10 ± 0,075 mm, posición diametral máxima 0,20 mm respecto a A|B|C sobre la
-circunferencia nominal Ø119 mm y Ra ≤ 3,2 µm. Las cuotas U para la regla de
-aceptación anterior son respectivamente 0,005 mm, 0,020 mm y 0,3 µm. Se
-desbarban ambas bocas sin dejar rebaba visible. Son valores para planificar
-taladrado y control, no definen rosca, ajuste de pasador ni una unión conjugada.
-El registro reproducible es
-`data/definicion-piezas/resultados/requisitos-brida-ciguenal.json`, generado
-por `scripts/definicion_piezas/registrar_requisitos_brida_ciguenal.py`.
-
 #### Cobertura completa de las 176 caras y requisitos extendidos de estudio
 
-La partición exhaustiva de las 176 caras del sólido `Ciguenal.step` (`Cuerpo1`: 1 cono, 82 cilindros, 8 NURBS, 53 planos y 32 toros) distingue tres tratamientos de estudio, verificados frente a `preforma-ciguenal-reservas-axiales.step`:
+La partición exhaustiva de las 176 caras del sólido `Ciguenal.step` (`Cuerpo1`: 1 cono, 82 cilindros, 8 NURBS, 53 planos y 32 toros) frente a `preforma-ciguenal-reservas-axiales.step` (`results/definicion-piezas/cobertura-caras-ciguenal.json#/recuento_por_familia`, `registrar_cobertura_requisitos_ciguenal.py`) cubre `F000–F175` sin solapamientos ni omisiones: **`60` mecanizadas** (`23` `CIG-1`, `20` `CIG-2`, `13` `CIG-3`, `4` `CIG-4`), **`24` interiores** (`CIG-5`) y **`92` conservadas de forja** (`CIG-6`: `17` collares `Ø71 mm`, `11` toros `R = 37,0 mm` y `64` caras de brazos/contrapesos).
 
-| Familia | Subzonas cubiertas (F000–F175) | Tratamiento | N.º caras |
-| --- | --- | --- | ---: |
-| CIG-1 | 5 apoyos (`F095, F111, F139, F155, F174`), 9 acuerdos `R1,5` y 9 hombros planos | Mecanizada | 23 |
-| CIG-2 | 4 muñequillas (`F103, F125, F147, F163`), 8 acuerdos `R1,5` y 8 hombros planos | Mecanizada | 20 |
-| CIG-3 | Brida (`F002, F003, F170`) y 10 agujeros pasantes Ø10 (`F001, F004–F012`) | Mecanizada | 13 |
-| CIG-4 | Nariz (`F000, F069, F068`) y cono 45° (`F067`) | Mecanizada | 4 |
-| CIG-5 | 4 redes de galerías Ø5 (`F070–F093`, incluidas transiciones tóricas/NURBS) | Interior | 24 |
-| CIG-6 | 17 collares cilíndricos Ø71 mm (`0,000 mm` de reserva radial), 11 toros exteriores `R=37,0 mm` y 64 caras de brazos/contrapesos | Conservada de forja | 92 |
-| **Total** | **F000–F175 sin solapamientos ni omisiones** | **60 mec. / 24 int. / 92 forja** | **176** |
+En el muestreo sobre `preforma-ciguenal-reservas-axiales.step` (`results/fabricacion/presupuesto-reservas-ciguenal.json#/acuerdos_R1_5_normal_muestreado`), los `17` acuerdos interiores `R1,5` (`R = 33,5 mm` en apoyos y `R = 31,5 mm` en muñequillas) disponen de reserva normal positiva (**`2,5515–4,7361 mm`**, remanente mínimo `1,4515 mm`), mientras que los `17` collares `Ø71 mm` (`R = 35,5 mm`) y sus `11` toros exteriores (`R = 37,0; r = 1,5 mm`) tienen reserva radial nula y se conservan en estado de forja. Sobre los ocho arcos exteriores `Ø160 mm` de contrapesos (`F017/F027/F055/F065` en `−Z` y `F029/F039/F045/F048` en `+Z`) queda autorizada la corrección puntual de equilibrado mediante taladrado radial.
 
-En el muestreo sobre `preforma-ciguenal-reservas-axiales.step`, los 17 acuerdos interiores `R1,5` (`R = 33,5 mm` en apoyos y `R = 31,5 mm` en muñequillas) disponen de reserva normal positiva (`2,582–4,113 mm`), mientras que los 17 collares cilíndricos Ø71 mm (`R = 35,5 mm`) y sus 11 toros exteriores (`R = 37,0; r = 1,5 mm`) tienen reserva radial nula y se conservan en estado de forja. Sobre los ocho arcos exteriores Ø160 mm de los contrapesos (`F017/F027/F055/F065` en `−Z` y `F029/F039/F045/F048` en `+Z`) queda autorizada, por decisión del usuario, la corrección puntual de equilibrado mediante taladrado radial.
+Los criterios extendidos de planificación (`20 °C` y banda de guarda con cuota `U`, no cotas OEM: coaxialidad apoyos intermedios `≤ 0,015 mm`, paralelismo muñequillas `≤ 0,010 mm`, anchuras de hombros `34,00` / `72,00` / `41,00 mm`, `17` acuerdos `R1,50 ± 0,15 mm` con guarda inducción `1,5–2,5 mm`, nariz `F069` `Ø31,984–32,000 mm`, longitud `726,70 ± 0,20 mm`, rincón vivo `F068–F069` `ISO 13715 [0,0; +0,20] mm`, cono `F067` `45,0° ± 0,5°`, brida `Ø152,00 ± 0,05 mm` × `16,70 ± 0,05 mm`, aristas exteriores `[−0,20; 0,0]` / bocas `CIG-5` `[−0,30; −0,05] mm`, equilibrado `≤ 15,0 g·mm/plano` y limpieza `ISO 16232 ≤ 5,0 mg/pieza`, `≤ 1,5 mg` en galerías) se consultan íntegros con sus `U` y métodos en `results/definicion-piezas/requisitos-completos-ciguenal.json`:
 
-Como hipótesis de planificación para cerrar la ruta nominal (20 °C y banda de guarda con cuota `U`, no cotas de fabricante de motor), se añaden:
-
-| Característica extendida | Criterio nominal de estudio | Cuota U | Control previsto |
-|---|---|---:|---|
-| Coaxialidad de apoyos intermedios `F155/F139/F111` | `≤ 0,015 mm` respecto a A | 0,003 mm | Comparador / CMM sobre apoyos |
-| Paralelismo de muñequillas `F163/F147/F125/F103` | `≤ 0,010 mm` en 38 mm respecto a A | 0,002 mm | CMM respecto a A |
-| Anchura de hombros: empuje `F138/F136` | `34,00 ± 0,04 mm`; salto axial `≤ 0,015 mm`; `Ra ≤ 0,8 µm` | 0,006 mm | Galga / CMM y rugosímetro |
-| Anchura de hombros: apoyos `F155/F111` y `F174` | `34,00 ± 0,06 mm` y `72,00 ± 0,08 mm`; salto `≤ 0,030 mm`; `Ra ≤ 1,6 µm` | 0,006 mm | Calibre / CMM |
-| Anchura de hombros de muñequillas (4 pares) | `41,00 ± 0,05 mm`; perpendicularidad `≤ 0,025 mm`; `Ra ≤ 0,8 µm` | 0,006 mm | Calibre / CMM y rugosímetro |
-| 17 acuerdos `R1,5` (`CIG-1` y `CIG-2`) | `R = 1,50 ± 0,15 mm`; escalón tangencia `≤ 0,010 mm`; `Ra ≤ 0,8 µm`; guarda inducción `1,5–2,5 mm` | 0,020 mm | Proyector / perfilómetro |
-| Nariz `F069` y frente `F000` | `F069`: `Ø31,984–32,000 mm`, redond. `0,005`, conic. `0,010`, coax. `0,020 mm`, `Ra ≤ 0,8 µm`. `F000`: long. total `726,70 ± 0,20 mm`, perp. `0,050 mm`, `Ra ≤ 3,2 µm` | 0,002 / 0,030 mm | Micrómetro / medidor de longitud |
-| Hombro `F068`, rincón vivo `F068–F069` y cono `F067` | `F068`: pos. B `580,70 ± 0,10 mm`, salto `≤ 0,020 mm`, `Ra ≤ 1,6 µm`; arista interior `ISO 13715 [0,0; +0,20] mm`. `F067`: `45,0° ± 0,5°`, perfil `≤ 0,10 mm`, `Ra ≤ 1,6 µm` | 0,030 / 0,015 mm | Perfilómetro / plantilla óptica / CMM |
-| Brida `F003`, `F002` y `F170` | `F003`: `Ø152,00 ± 0,05 mm`, coax. `0,030 mm`. `F002`: planitud `0,015`, salto `0,020 mm`, `Ra ≤ 0,8 µm`. Espesor `16,70 ± 0,05 mm`, paral. `F170 ≤ 0,040 mm`, `Ra ≤ 3,2 µm` | — | Micrómetro, comparador y rugosímetro |
-| Aristas exteriores y bocas `CIG-5` | Exteriores y brida: `ISO 13715 [-0,20; 0,0] mm`; bocas `CIG-5`: `[-0,30; -0,05] mm` sin rebaba | 0,050 mm | Inspección visual / boroscopio y galga |
-| Equilibrado dinámico (2 planos) | Desequilibrio residual `≤ 15,0 g·mm/plano` (referencia metodológica `ISO 21940-11`, no dato OEM); corrección por taladro radial Ø8–12 mm en arcos Ø160 mm (ligamento `≥ 8,0 mm` a `CIG-5` y `≥ 3,0 mm` a caras laterales) | 1,5 g·mm | Equilibradora dinámica bifásica |
-| Limpieza técnica (`ISO 16232`) | Residuo total `≤ 5,0 mg/pieza` (subcuota galerías `≤ 1,5 mg`); partículas metálicas `< 100 µm`, no metálicas `< 200 µm`; blanco `≤ 10 %`, recuperación `≥ 90 %`, decaimiento `≤ 10 %` | 0,5 mg / 10 µm | Extracción gravimétrica y granulométrica por lote |
-
-Los registros reproducibles de cobertura y requisitos completos se almacenan bajo
-`data/definicion-piezas/resultados/cobertura-caras-ciguenal.json` y
-`data/definicion-piezas/resultados/requisitos-completos-ciguenal.json`, generados
-por `scripts/definicion_piezas/registrar_cobertura_requisitos_ciguenal.py`.
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/definicion-piezas/cobertura-caras-ciguenal.json --pointer /subzonas
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/definicion-piezas/requisitos-completos-ciguenal.json --pointer /criterios_adicionales
+```
 
 ## Ficha de tapa de culata
 
@@ -345,32 +197,16 @@ los contactos y la secuencia de amarre. No se acredita estanqueidad por contacto
 
 #### Cobertura de las 143 caras, ligamentos y requisitos completos de la tapa
 
-La partición exhaustiva en OpenCASCADE de las 143 caras del sólido de entrega `Tapa Culata.step` (`F000–F142`: `115` planos, `28` cilindros y `0` otras superficies) asigna todas las caras sin omisiones ni solapamientos mediante `scripts/definicion_piezas/registrar_cobertura_requisitos_tapa.py`:
+La partición exhaustiva en OpenCASCADE de las 143 caras de `Tapa Culata.step` (`F000–F142`: `115` planos, `28` cilindros; `registrar_cobertura_requisitos_tapa.py`, `results/definicion-piezas/cobertura-caras-tapa.json`) asigna **`16` caras mecanizadas** (`TAP-1`: `9` de junta `46.689,2 mm²`, `N·x = 82,141 mm`; `TAP-2`: `7` taladros `Ø7 → Ø10 H11`, `L = 10,0 mm` acabado / `11,5 mm` bruto) y **`127` conservadas HPDC** (`TAP-3`: `2` bandas datum `A`, `13.888,03 mm²`; `TAP-4`: `73` caras `±X` incl. datum `B`; `TAP-5`: `31` caras `±ym` incl. datum `C`; `TAP-6`: `7` bóvedas `Ø180`/`Ø160` y `14` conductos `Ø11 mm`).
 
-| Familia | Subzonas cubiertas (`F000–F142`) | Tipo geométrico | Tratamiento | N.º caras |
-| --- | --- | --- | --- | ---: |
-| `TAP-1` | Plano de junta (`2` largueros `F005/F142` + `7` puentes coplanarios `N·x = 82,141 mm`; `46.689,2 mm²`) | Plane | Mecanizada (`TAP-01` planeado `R245`, `−1,5 mm`) | 9 |
-| `TAP-2` | `7` taladros pasantes de fijación `Ø7 → Ø10 H11` (`L = 10,0 mm` acabado / `11,5 mm` bruto) | Cylinder | Mecanizada (`TAP-01` mandrinado `CoroBore`, `+1,5 mm` radial) | 7 |
-| `TAP-3` | `2` bandas traseras de apoyo datum `A` (`N·x = 92,141 mm`, `13.888,03 mm²`; alojan `A1–A3` y contrapunto) | Plane | Conservada HPDC (referencia primaria `A`) | 2 |
-| `TAP-4` | `73` caras frontales longitudinales (`±X`) y nervios (incluye datum `B1/B2` en `F001/F007` y `XB` en `F031`) | Plane | Conservada HPDC (incluye datum `B`) | 73 |
-| `TAP-5` | `31` caras laterales transversales (`±ym`; incluye datum `C` en `F138` y apriete `OC` en `F086`) | Plane | Conservada HPDC (incluye datum `C`) | 31 |
-| `TAP-6` | `7` bóvedas cilíndricas (`1×Ø180 F004 + 6×Ø160`) y `14` conductos cilíndricos `Ø11 mm` | Cylinder | Conservada HPDC (sin función de inyector/sensor atribuida) | 21 |
-| **Total** | **`F000–F142` sin solapamientos ni omisiones** | **115 Plane / 28 Cylinder** | **16 mec. / 127 HPDC** | **143** |
+Sobre `TAP-1`, el muestreo BRep 2D (`46.674` puntos a `1 mm`) verifica cobertura del **`97,842 %`** antes de trasladar a `JI2` (`99,561 mm`) y **`100,0 %`** tras `JI2` (`54,062 mm < 80,0 mm`). En `TAP-2`, la separación mínima entre ejes es **`45,0 mm`** y los ligamentos mínimos al exterior son **`7,0 mm`** (`F008, F009, F038, F039`) y **`5,0 mm`** (`F010, F040, F041`).
 
-Sobre las nueve caras coplanarias de `TAP-1`, la comprobación BRep 2D en malla de `1 mm` (`46.674` puntos muestreados) verifica una cobertura del **`97,842 %`** antes del traslado a `JI2` (`distancia_maxima_previa = 99,561 mm`) y del **`100,0 %`** tras el segmento de `JI2`, con distancia máxima **`54,062 mm < 80,0 mm`** (margen radial residual `25,938 mm`). En los siete taladros `TAP-2`, la separación mínima entre ejes es **`45,0 mm`** y los ligamentos mínimos de pared al contorno exterior medidos en `BRepExtrema` son **`7,0 mm`** en `F008, F009, F038, F039` y **`5,0 mm`** en `F010, F040, F041`.
+El inventario completo de requisitos bajo regla de banda de guarda (`Ø10 H11` `U=0,005 mm`, localización `Ø0,20 mm` `U=0,020 mm`, planitud `≤ 0,05 mm` `U=0,005 mm`, cota `N·x = 82,141 ± 0,10 mm` `U=0,020 mm`, `Ra ≤ 1,6 / 3,2 µm` `U=0,2/0,3 µm`, aristas `ISO 13715 [−0,20; 0,0] mm` `U=0,050 mm`, limpieza `ISO 16232 ≤ 3,0 mg/tapa` con partículas `< 100 / < 200 µm` y `U=0,3 mg / 10 µm`, y `127` caras HPDC bajo `ISO 8062-3 DCTG 9/10` y `GCTG 3`) se consulta en `results/definicion-piezas/requisitos-completos-tapa.json`:
 
-El inventario de requisitos y cuotas de incertidumbre `U` (`data/definicion-piezas/resultados/requisitos-completos-tapa.json`, derivado de `data/definicion-piezas/resultados/cobertura-caras-tapa.json`) aplica la regla de aceptación con banda de guarda (`[L + U; H − U]` o `medida + U ≤ T`):
-
-| Característica de la tapa | Criterio nominal de estudio | Cuota `U` | Control y norma de referencia |
-| --- | --- | ---: | --- |
-| Diámetro `7` taladros (`TAP-2`) | `Ø10 H11` (`[10,000; 10,090] mm`, ISO 286-2:2010 tramo `>6..10 mm`) | `0,005 mm` | Calibre P/NP en puesto + CMM c/20 pz |
-| Localización de taladros | `Ø0,20 mm` respecto a `A\|B\|C` | `0,020 mm` | Auditoría CMM c/20 pz (`ISO 1101 / ISO 5459`) |
-| Planitud global de junta (`TAP-1`) | `≤ 0,05 mm` sobre `9` caras coplanarias (incl. huella `JI1`) | `0,005 mm` | Mármol/comparadores `100 %` + CMM c/20 pz |
-| Cota de plano de junta | `N·x = 82,141 ± 0,10 mm` respecto a `A` (espesor `10,00 ± 0,10 mm`) | `0,020 mm` | Galga/comparador respecto a `A` + CMM c/20 pz |
-| Rugosidad `Ra` junta / taladros | Junta `≤ 1,6 µm`; taladros `≤ 3,2 µm` (validar BUE en `1125`) | `0,2 / 0,3 µm` | Rugosímetro (`UNE-EN ISO 21920-1/-2/-3:2023`) |
-| Matado de aristas (`14` bocas y junta) | `[−0,20; 0,0] mm` sin rebaba cortante o desprendible, viruta adherida, rayado ni redondeo destructivo de las caras de junta | `0,050 mm` | Visual `100 %` (`UNE-EN ISO 13715:2019`) |
-| Limpieza final | Masa extraíble `≤ 3,0 mg/tapa`, partículas metálicas `< 100 µm` y no metálicas `< 200 µm` | `0,3 mg` para masa y `10 µm` para tamaño | Inspección visual de limpieza y secado por pieza. Gravimetría y granulometría c/300 pz (`ISO 16232:2018`) |
-| `127` superficies HPDC conservadas | `DCTG 9 = 3,6 mm` (`>400..630 mm`), `GCTG 3 = 0,9 mm`, pared `DCTG 10 = 2,2 mm` | — | Control de recepción de lote (`UNE-EN ISO 8062-3:2023`) |
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/definicion-piezas/cobertura-caras-tapa.json --pointer /subzonas
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/definicion-piezas/requisitos-completos-tapa.json --pointer /criterios
+```
 
 ## Normas UNE y correspondencia europea
 
@@ -418,21 +254,11 @@ Se mantiene **AlSi7MgCu0.5 T5** como decisión del caso y **EN AC-45500** como c
 | Tratamiento del proveedor | Condición T5 elegida; ciclo y propiedades sin documentación localizada para este suministro. La definición normativa del código no acredita el tratamiento del proveedor. | Solubilizado, temple y envejecido artificial completo, propuestos para suministro T6. Requiere controlar deformación antes de la entrega. |
 | Capacidad funcional demostrada | No hay validación de esta culata. | Tampoco hay validación de esta culata. La normalización facilita especificar el suministro, pero no acredita fatiga térmica, estanqueidad o durabilidad. |
 
-La tabla 3 de EN 1706:2020+A1:2021, p. 16 impresa (p. 18 del PDF archivado), establece para **EN AC-45500 T6** en coquilla/baja presión los mínimos **Rm = 320 MPa, Rp0,2 = 240 MPa, A = 4 % y HBW = 100** en probetas coladas separadamente. La ficha de Raffmetal coincide con esa fila. Los valores sirven para comparar el suministro propuesto; no son límites aprobados para toda zona de la culata. Las muestras, su representatividad y la aceptación sobre pieza deben concretarse según las cláusulas 7.3 y 7.4 y el acuerdo de suministro.
-
-Adoptar esta alternativa exigiría aprobar el cambio T5 → T6 y definir garantías sobre pieza y lote. Solubilizado, temple y envejecido continuarían en el proveedor: **no se añade tratamiento general de culata dentro de la planta**. Por su posible deformación habría que confirmar sobrematerial y estabilidad de la preforma antes de cerrar operaciones y controles. No se modifica el CAD, la ruta ni las masas vigentes por preparar esta comparación.
-
-La alternativa ofrece una vía normativa más concreta para el suministro del caso genérico; no se presenta como sustitución metalúrgica demostrada de la referencia T5. Quedan por resolver las propiedades funcionales de la culata y la aceptación de la preforma, cualquiera que sea la opción elegida.
+La tabla 3 de `EN 1706:2020+A1:2021` (p. 16 impresa; coincide con Raffmetal) fija para **EN AC-45500 T6** en coquilla/baja presión los mínimos **Rm = 320 MPa, Rp0,2 = 240 MPa, A = 4 % y HBW = 100** en probetas coladas separadamente (aceptación sobre pieza según cláusulas 7.3–7.4 y acuerdo de suministro). Adoptarla exigiría aprobar el cambio `T5 → T6` y confirmar estabilidad/sobrematerial ante deformación, manteniendo solubilizado, temple y envejecido en el proveedor (**sin añadir tratamiento general de culata en planta**) y sin modificar CAD, ruta ni masas por esta comparativa. Quedan por resolver las propiedades funcionales y la aceptación de preforma en cualquiera de las dos opciones.
 
 ## Consulta CoroPlus y estado de los requisitos
 
-Se comprobó en Fusion el comando integrado «Configuración de integración de CoroPlus®». La consulta se continuó en el [ToolGuide autenticado](https://www.sandvik.coromant.com/es-es/tools/coroplus-toolguide), mediante Computer Use. Se aplicó expresamente **Estándares de materiales → Nacional → UNE** y se seleccionó **F.8232-42CrMo4**, variante que ToolGuide identifica como P2.5.Z.HT, 311 HB nominales. La [captura del filtro](../data/fabricacion/fuentes/definicion-piezas/toolguide-une-42crmo4-busqueda.png) y la [cabecera seleccionada](../data/fabricacion/fuentes/definicion-piezas/toolguide-une-42crmo4-seleccion.png) permiten comprobarlo.
-
-La dureza de catálogo no se convierte en requisito ni acredita conformidad con UNE-EN ISO 683-2 del forjado. El prefijo F del catálogo tampoco reemplaza la especificación europea de suministro. Las capturas de aluminio muestran la cadena buscada con los filtros UNE y EU y un área de resultados sin filas visibles; la captura UNE conserva la cabecera del acero previamente seleccionado. Acreditan la consulta archivada, no una selección de aluminio ni una búsqueda exhaustiva del catálogo. Se conserva el material elegido y el pendiente normativo. Las observaciones se recogen en coroplus-materiales.json (`data/fabricacion/fuentes/definicion-piezas/coroplus-materiales.json`). No se seleccionan herramientas, máquinas, amarres, parámetros de corte ni tiempos.
-
-Las masas se calculan como m = V × ρ / 10⁹ con V en mm³, ρ en kg/m³ y m en kg. La [derivación](../scripts/definicion_piezas/derivar_definicion_piezas.py) comprueba coherencia de los ejes y pasos.
-
-Las copias de entrega representan los alojamientos y fondos de la culata. Permanecen abiertos los planos y ajustes de los componentes conjugados, los planos de suministro de las preformas, la equivalencia normalizada exacta de culata y T5, el suministro de ambos materiales y la validación estructural y de aceptación. Las cotas de estudio permiten revisar la forma; no sustituyen esos datos.
+La consulta en [CoroPlus ToolGuide](https://www.sandvik.coromant.com/es-es/tools/coroplus-toolguide) bajo **Estándares de materiales → Nacional → UNE** identificó **F.8232-42CrMo4** (`P2.5.Z.HT`, `311 HB` nominales; [filtro](../data/fabricacion/fuentes/definicion-piezas/toolguide-une-42crmo4-busqueda.png), [selección](../data/fabricacion/fuentes/definicion-piezas/toolguide-une-42crmo4-seleccion.png)), sin filas visibles en aluminio y sin trasladar la dureza de catálogo a requisito contractual ni sustituir `UNE-EN ISO 683-2` (`data/fabricacion/fuentes/definicion-piezas/coroplus-materiales.json`). Las masas se calculan con `m = V × ρ / 10⁹` en [`derivar_definicion_piezas.py`](../scripts/definicion_piezas/derivar_definicion_piezas.py). Siguen abiertos los ajustes conjugados, planos de fundición/forja de proveedor, equivalencia normalizada exacta de culata `T5` y validación estructural/de servicio.
 
 ## Fuentes técnicas
 

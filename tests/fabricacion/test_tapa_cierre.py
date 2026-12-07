@@ -182,7 +182,9 @@ def test_documentacion_tapa_sin_enlaces_rotos_ni_erratas_historicas():
         assert "10,15" not in texto
 
     assert "81,575" not in rutas
-    assert "80,057 mm" in rutas
+    assert "81,575" not in diseno
+    assert "80,057 mm" in diseno
+    assert "mecanica-tapa.json" in rutas
     assert "[tapa](#ciclo-repetitivo-preliminar-de-la-tapa)" in rutas
     assert "### Ciclo repetitivo preliminar de la tapa" in rutas.splitlines()
     assert "PC-TAP-1" in rutas and "PC-TAP-5" in rutas

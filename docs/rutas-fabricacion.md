@@ -35,8 +35,9 @@ La [frontera de trabajo](criterio-modelado-evaluacion.md#alcance-del-estudio) ma
 control de las piezas del caso con sus auxiliares. Montaje y ensayo del motor
 quedan fuera de esta fase; la salida conserva una interfaz futura con ellos.
 
-El [documento del caso](../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md),
-apartados de materiales y tratamientos, registra las decisiones del usuario:
+El marco vigente de la [definición del emplazamiento](definicion-emplazamiento.md#alcance)
+y la [definición técnica de piezas](definicion-tecnica-piezas.md) registran las
+decisiones del usuario sobre materiales, tratamientos y frontera de planta:
 
 - **Culata:** cuerpo de AlSi7MgCu0.5 T5 fundido por gravedad y recibido en esa
   condición. Se mecanizan cuerpo y alojamientos; no se instalan asientos,
@@ -175,25 +176,19 @@ ni tasa de recuperación.
 
 ### Secuencia de CUL-01 y transferencia de referencias
 
-La tabla reúne secuencia, herramienta, amarre y parada. Los valores son
-escenarios nominales, sin colas. El [diseño](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles)
-es dueño de los requisitos de entrega; los tiempos (`data/fabricacion/tiempos-ruta-estudio.json`)
-conservan el desglose. No instalar guías/asientos ni mecanizar sus conjugados
-externos en esta planta. CUL-5/CUL-6 no reciben operaciones por inferencia de su forma.
-Los cierres y caras parciales de distribución no reciben el Ra de otra zona.
+La secuencia nominal de culata conserva las precedencias, los amarres conceptuales y los controles que detienen el avance (`data/fabricacion/tiempos-ruta-estudio.json#/operaciones` y `results/fabricacion/recuento-puestos.json#/preparaciones_culata_hipotesis`). Los valores de tiempo son escenarios nominales sin colas. El [diseño](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles) es dueño de los requisitos de entrega. No instalar guías/asientos ni mecanizar sus conjugados externos en esta planta; `CUL-5`/`CUL-6` no reciben operaciones por inferencia de su forma, ni los cierres y caras parciales heredan el `Ra` de otra zona.
 
-| Paso | Operación y herramienta/recurso | Referencia y amarre | Control que detiene el avance | Proceso / residencia (s) |
-| --- | --- | --- | --- | --- |
-| Recepción CUL-R | Identificar y liberar la preforma.<br>Durómetro y control del suministro; puesto de recepción | Sin amarre de mecanizado. Caso MAN-CUL. | Cumplir la [recepción](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción) antes de abastecer. | 120 / 210 |
-| 1 · CUL-01.1 | Plano de unión inferior CUL-1<br>CoroMill Dura Ø25 H10F, Weldon Ø25; centro BT40, Lagun L2000 como comparador | Sujetar sobre zonas exteriores de fundición en bruto correspondientes a parte superior y laterales, dejando libre el plano inferior (CUL-BRUTO). Transferir al plano inferior obtenido como datum A. Caso CUL-BRUTO. | Comprobar continuidad de las zonas de apoyo, planitud 0,05 mm y 0,02/100 mm, y Ra ≤0,8 µm, antes de invertir | 178,7 / 410,7 |
-| 2 · CUL-01.2 | Caras de cierre superiores CUL-1<br>CoroMill 245 Ø125 y Ø76 con árboles correspondientes; fresa Ø10 para despeje local | En amarre CUL-A sobre plano inferior terminado, con tope longitudinal y orientación lateral. Planear cierres superiores dejando terminadas las huellas Ø12 mm para el apoyo posterior Caso CUL-A. | Comprobar planitud 0,03 mm y perfil respecto de A 0,05 mm. Comprobar repetibilidad al amarrar | 32,7 / 276,7 |
-| 3 · CUL-01.3 | Huellas completas de escape/admisión y referencias B<br>Plato funcional Ø63, huellas de junta y B; indexador A | CUL-A sobre A; tope lateral opuesto y extremo. Plato funcional Ø63, dos capas por lado; A=+90°/−90°. El mismo plato termina el disco de referencia Caso CUL-A. | Planitud 0,05 mm, posición ±0,10 mm y Ra≤1,6 µm; controlar antes de transferir | 74,2 / 226,2 |
-| 4 · CUL-01.4 | Catorce caras parciales de distribución CUL-4<br>Fresa esférica funcional Ø5, interpolación de las catorce superficies parciales | En el mismo amarre CUL-A, fresar caras parciales de distribución dejando libre su acceso superior. Para el paso siguiente, invertir sobre zonas de cierre superior terminadas y transferir la referencia Caso CUL-A. | Comprobar perfil total 0,03 mm. No aceptar un alojamiento cerrado a partir de superficies parciales sin sus cierres | 395,8 / 587,8 |
-| 5 · CUL-01.5G | Mecanizar los ocho alojamientos de guía antes de las cajas del mismo eje.<br>Broca Ø5,8 y escariador especial Ø6,005 en pinza de precisión | Apoyar en zonas de cierre superior terminadas (CUL-CIERRES), con localización lateral y longitudinal en caras ya utilizadas, dejando libre el acceso desde la parte inferior. Reorientar para cada familia de ejes inclinados. Mantener la localización de cada conjunto al pasar del alojamiento a su caja Caso CUL-CIERRES. | Comprobar Ø6,000–6,010, Ø31,000–31,020 o Ø35,000–35,020 mm, coaxialidad diametral 0,030, fondo ±0,03 mm y Ra ≤0,8 µm. Conservar el exterior Ø12 | 114,1 / 560,1 |
-| 5 · CUL-01.5C | Terminar cada caja y fondo anular después de su alojamiento de guía.<br>Apertura Ø20 y perfiladores UT-CUL-P31/P35 en sus pinzas definidas | Apoyar en zonas de cierre superior terminadas (CUL-CIERRES), con localización lateral y longitudinal en caras ya utilizadas, dejando libre el acceso desde la parte inferior. Reorientar para cada familia de ejes inclinados. Mantener la localización de cada conjunto al pasar del alojamiento a su caja Caso CUL-CIERRES. | Comprobar Ø6,000–6,010, Ø31,000–31,020 o Ø35,000–35,020 mm, coaxialidad diametral 0,030, fondo ±0,03 mm y Ra ≤0,8 µm. Conservar el exterior Ø12 | 117,4 / 473,4 |
-| 6 · CUL-02 | Cierre de CUL-01 → CUL-02<br>Rascador, fresa rotativa Ø3 y cepillo sin abrasivo desprendible; banco | Descargar sobre apoyos que protejan los planos y alojamientos terminados; mantener identificación de pieza y estado de control Caso MAN-CUL. | Retener antes del lavado cualquier pieza con resultado dimensional pendiente o no conforme; CUL-02 debe verificar rebabas en aristas, bocas y fondos accesibles antes de pasar a CUL-03 | 120 / 280 |
-| CUL-03 | Lavado individual, aclarado y secado.<br>Cámara funcional individual, colector y apoyos laterales | Útil que permita acceso y drenaje. Caso MAN-CUL. | Verificar limpieza según el diseño; el método y el equipo no están cualificados. | 140 / 200 |
-| CUL-04 y salida | Control final, identificación y liberación.<br>Banco asistido, calibres asignados y bastidor. Auditorías en SUP-03. | Conservar referencias e identificación. Caso MAN-CUL. | Retener si falta conformidad; proteger para expedición. | 0 / 630 |
+- **`CUL-R` (Recepción, `MAN-CUL`, `120 s` proceso / `210 s` residencia):** sin amarre de corte; identifica y libera la preforma (durómetro y control documental/lote) antes de abastecer.
+- **`1 · CUL-01.1` (Plano inferior `CUL-1`, `CUL-BRUTO`, `178,7 s` / `410,7 s`):** sujeción sobre zonas exteriores de fundición en bruto (superior y laterales) dejando libre el plano inferior; fresado con `CoroMill Dura Ø25 H10F` (`Weldon Ø25`) y transferencia al plano inferior obtenido como datum `A`. **Parada:** continuidad de apoyos, planitud `0,05 mm` (`0,02/100 mm`) y `Ra ≤ 0,8 µm` antes de invertir.
+- **`2 · CUL-01.2` (Cierres superiores `CUL-1`, `CUL-A`, `32,7 s` / `276,7 s`):** apoyo sobre plano inferior terminado `A`, tope longitudinal y orientación lateral; planeado (`CoroMill 245 Ø125` y `Ø76`, fresa `Ø10` de despeje) dejando terminadas las huellas `Ø12 mm` para el apoyo posterior. **Parada:** planitud `0,03 mm`, perfil respecto de `A` `0,05 mm` y repetibilidad de amarre.
+- **`3 · CUL-01.3` (Huellas escape/admisión y referencias `B`, `CUL-A`, `74,2 s` / `226,2 s`):** mismo amarre sobre `A` con tope lateral opuesto y extremo; plato funcional `Ø63` con indexador `A = +90°/−90°` en dos capas por lado, terminando ambos discos de referencia `B` (el primer lateral controlado antes del segundo). **Parada:** planitud `0,05 mm`, posición `±0,10 mm` y `Ra ≤ 1,6 µm` antes de transferir.
+- **`4 · CUL-01.4` (Catorce caras parciales `CUL-4`, `CUL-A`, `395,8 s` / `587,8 s`):** en el mismo amarre `CUL-A`, interpolación con fresa esférica funcional `Ø5`; después invertir sobre las zonas de cierre superior terminadas y transferir la referencia. **Parada:** perfil total `0,03 mm`; no aceptar un alojamiento cerrado desde superficies parciales sin sus cierres.
+- **`5 · CUL-01.5G` y `5 · CUL-01.5C` (Ocho guías antes de sus cajas, `CUL-CIERRES`, `114,1 s` / `560,1 s` y `117,4 s` / `473,4 s`):** apoyo en cierres superiores terminados con localización lateral/longitudinal en caras ya usadas, acceso inferior y reorientación para cada familia a `8°`, manteniendo la localización entre guía (`broca Ø5,8` + `escariador Ø6,005`) y caja (`apertura Ø20` + perfiladores propios `UT-CUL-P31/P35`) del mismo eje. **Parada:** `Ø6,000–6,010`, `Ø31,000–31,020` / `Ø35,000–35,020 mm`, coaxialidad diametral `0,030 mm`, fondo `±0,03 mm`, `Ra ≤ 0,8 µm` y conservación del exterior `Ø12`.
+- **`6 · CUL-02` → `CUL-03` → `CUL-04` (Acabado y liberación, `MAN-CUL`):** descarga en apoyos protectores hacia `CUL-02` (`120 s` / `280 s`, rascado/desbarbado de aristas, bocas y fondos accesibles; **retención** antes de lavado de toda pieza pendiente o no conforme), lavado individual `CUL-03` (`140 s` / `200 s`) y control final `CUL-04` (`0 s` / `630 s`, retención si falta conformidad o protección en bastidor).
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/tiempos-ruta-estudio.json --pointer /operaciones
+```
 
 ### Acabado de las ocho cajas con perfilador especial
 
@@ -216,77 +211,13 @@ control del perfilador debe sostenerse antes de adoptar su proceso.
 
 ### Desarrollo preliminar de CUL-02
 
-En CUL-02 se identifican y eliminan las rebabas de las superficies
-mecanizadas, las bocas y los fondos accesibles, protegiendo las referencias y
-los alojamientos terminados. Se inspeccionan las aristas y se retira el
-residuo generado antes de entregar la pieza a lavado. La elección de una
-herramienta y la cobertura de las cavidades interiores requieren identificar
-accesos y límites de arista; la inspección visual exterior no acredita el
-interior. El proceso puede integrarse en CUL-01 o en el lavado únicamente
-si se demuestra compatible con la geometría y el control.
+**CUL-02.** Elimina rebabas en superficies mecanizadas, bocas y fondos accesibles protegiendo referencias y alojamientos terminados; la inspección visual exterior no acredita el interior y cualquier integración en `CUL-01`/`CUL-03` exige demostrar compatibilidad con geometría y control.
 
 ### Lavado, descarga y liberación de culata
 
-**CUL-03.** Para `U-45-COM` se adoptan cuatro cámaras acuosas de una pieza,
-atendidas por dos de las 40 personas de culata. Cada cámara incorpora
-aspersión, colector dirigido a las ocho guías, aclarado, drenaje y secado.
-Prever recirculación filtrada, maniobra asistida y una cuna de apoyos
-laterales que deje libre el plano de junta y permita el escurrido a 15°.
-La cámara funcional de estudio es de 700 × 400 × 250 mm para la culata de
-566,9 mm de largo y 14,194 kg. El acceso, el drenaje y el secado efectivos en
-los pasos `CUL-3`, `CUL-5` y `CUL-6` quedan pendientes de cualificación.
-La configuración se basa en
-`soluciones-procesos-posteriores.json#/lavado/culata`.
+**CUL-03.** En `U-45-COM` operan cuatro cámaras acuosas individuales (atendidas por dos de las 40 personas de culata) con aspersión, colector hacia las ocho guías, aclarado, drenaje y secado sobre cuna de apoyos laterales a `15°` (cámara funcional `700 × 400 × 250 mm` para la culata de `566,9 mm` y **`14,1932 kg`**, valor nominal de la ficha técnica. El registro de lavado utiliza `14,194 kg`; `soluciones-procesos-posteriores.json#/lavado/culata`). El ciclo de `200 s` suma `30 s` carga + `140 s` automáticos (`40` aspersión + `5` colector + `20` aclarado + `15` drenaje + `60` secado) + `30 s` descarga, más `600 s` de reglaje cada `20` piezas (`30 s/entrada`). Acceso, drenaje, secado, química y tiempos reales quedan pendientes de cualificación; las piezas afectadas por interrupción de ciclo o fallo se segregan.
 
-La persona carga la cámara, descarga la pieza seca sobre un apoyo limpio
-y entrega a CUL-04 conservando la identificación. La carga y descarga
-ocupan 30 s cada una en el presupuesto de estudio, con la descarga
-estimada por simetría con la carga. Las fases automáticas suman 140 s
-(40 s de aspersión, 5 s en colector, 20 s de aclarado, 15 s de drenaje y 60 s
-de secado). El ciclo es de 200 s. Se reservan además 600 s manuales por
-reglaje cada 20 piezas, equivalentes a 30 s/entrada. Registrar pieza, cámara,
-serie y receta, y segregar las piezas afectadas si se interrumpe el ciclo o
-falla el control de salida. La oferta y la cualificación deben fijar química,
-presión, temperatura, filtración, cobertura de chorros, secado y tiempos
-reales con esa carga. Se aplican los objetivos de limpieza de `SUP-03`.
-
-**CUL-04.** En cada pieza, verificar identidad, registro conforme del
-lavado, estado visual de las superficies accesibles, ausencia visible de
-viruta y humedad y conformidad de los controles de paso. Usar un banco
-asistido con cuna limpia, iluminación y medios de identificación,
-protección y colocación en bastidor. Usar comprobación dimensional en
-puesto cuando el plan de control le asigne una característica y un calibre
-cualificado. Conservar las comprobaciones de CUL-01 y CUL-02 en sus puntos
-de paso. CUL-04 autoriza la salida al bastidor de terminado o retiene la
-pieza o el lote si hay desviaciones o resultados pendientes.
-
-**SUP-03.** Auditar por muestreo con CMM la geometría de planos, caras
-parciales, guías y cajas, incluidas las relaciones de posición y
-coaxialidad aplicables. Comprobar la textura de las superficies
-especificadas con rugosímetro. Comprobar por extracción
-el residuo y las partículas, con filtración, secado, balanza y análisis
-del filtro. El circuito de extracción para aluminio se mantiene separado
-del de acero. Aplicar los [criterios de estudio](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles),
-incluidos 5 mg por culata como máximo, los límites por tamaño de partícula
-y la comprobación del blanco, la recuperación y el decaimiento del método.
-Usar una muestra de limpieza separada si la manipulación metrológica
-puede alterar el resultado. La espera de liberación ocurre fuera del
-equipo de ensayo. Registrar el destino de la muestra y contabilizar en
-producción cualquier baja o relavado que exija el ensayo.
-
-Para dimensionar `SUP-03` se aplican las frecuencias de la
-[tabla de laboratorio](distribucion-planta.md#carga-de-laboratorio-para-el-estudio).
-La extracción de culata se programa por cámara, una muestra por cada 300
-piezas, con una primera muestra al abrir la serie de cada lavadora. La
-periodicidad de estudio se complementa con verificaciones de arranque y tras
-intervenciones que puedan afectar al resultado. Identificar el alcance de
-cada serie por familia, proceso, equipo y rango de piezas, y trazar las
-muestras al lote. Mientras quede un resultado pendiente, bloquear la
-liberación de las piezas afectadas y mantenerlas en soportes identificados.
-Si se detecta una desviación, Calidad delimita y bloquea el alcance desde
-la última condición conforme documentada, decide el destino y autoriza
-cualquier nueva inspección o vuelta. Los programas de medición, la
-representatividad de las muestras y el lote industrial requieren cualificación.
+**CUL-04 y `SUP-03`.** `CUL-04` verifica por pieza identidad, registro de lavado, aspecto visual, ausencia de viruta/humedad y conformidad de pasos anteriores (`CUL-01`/`CUL-02`) en banco asistido, liberando al bastidor o reteniendo ante desviación o resultado pendiente. `SUP-03` audita por muestreo en CMM, rugosímetro y extracción segregada Al/Fe (`≤ 5 mg/culata` y límites de partícula de [diseño](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles), más blanco/recuperación/decaimiento; `1` muestra cada `300` piezas y al abrir serie por cámara), con frecuencias en la [carga de laboratorio](distribucion-planta.md#carga-de-laboratorio-para-el-estudio). Las piezas afectadas quedan bloqueadas hasta el resultado, sin trasladar la espera al equipo de ensayo.
 
 ## Cigüeñal
 
@@ -308,22 +239,20 @@ Cada operación parte de un estado previo verificado y solo utiliza referencias 
 
 ### Fichas de operaciones y transferencias (`OP-10` a `OP-140`)
 
-| OP | Máquina funcional | Estado previo → posterior | Referencias, sujeción y arrastre | Herramienta, condiciones y secuencia | Control de transferencia |
-| :---: | --- | --- | --- | --- | --- |
-| `OP-10` | Puesto de recepción y END (`CIG-R`) | Bruto `42CrMo4 +QT` (`30,413 kg`, `3.899.069 mm³`) → Preforma liberada | Sin amarre de corte; cuna de recepción por colada y lote (`UNE-EN 10204:2006 3.1`). | Control documental, dureza `HBW 100 %`, reservas (`CIG-R`), END MT/UT y probeta sacrificable por lote. | **PC-CIG-1:** retener lote si falla `+QT`, integridad o reserva mínima (`L+U ≤ y ≤ H−U`). |
-| `OP-20` | Torno de preparación de pistas | Bruto `Ø69 mm` en apoyos → Tres pistas `Ø64,8 × 20 mm` en `x = −355, −602, −110 mm` | Garras sobre bruto `Ø69` en `−602` y `−110` para `−355`; luego sobre pista `−355` y bruto `−110` para `−602`; finalmente sobre `−355` y `−602` para `−110`. | Placa de torneado `ISO P` (`P2.5.Z.HT` hipótesis `vc = 180 m/min`, `ap = 2,1 mm`, `fn = 0,25 mm/rev`). Entrada radial/axial, desbaste de pista de `20 mm`, retirada. | Comprobar diámetro `Ø64,8 ± 0,05 mm` y salto de pistas (`0,40 mm` radiales conservados para distorsión y CBN). |
-| `OP-30` | Torno multi-eje / turn-mill *(compartido con `OP-40` y `OP-50`)* | Tres pistas `Ø64,8 mm` → Resto de 5 apoyos a `Ø64,8 mm`, hombros `0,5 mm` axial y acuerdos `R1,5` con reserva | Amarre sobre pistas `Ø64,8` de `−602` y `−110` con luneta en pista central `−355` (flecha `1,295 µm` vs `10,238 µm` sin luneta). | Torneado en eje principal (`vc = 180 m/min`, `fn = 0,25 mm/rev`); desbaste y semiacabado sin tocar los `0,40 mm` finales de pistas ni los collares `Ø71`. | Verificar anchuras previas de hombros y reserva radial `≥ 0,40 mm` en los 5 apoyos. |
-| `OP-40` | El mismo turn-mill *(2 fases excéntricas, husillo parado al indexar)* | Apoyos `Ø64,8 mm`; muñequillas `Ø65 mm` → 4 muñequillas a `Ø60,8 mm` y acuerdos/hombros con reserva; eje `C` fijado | Apoyos `Ø64,8` en extremos; **arrastre mecánico positivo obligatorio** en brazo/contrapeso o doble agarre sincronizado (`177,59 N·m` peor caso en `e = 44 mm`). | Fresado exterior por disco (`ap = 2,1 mm`, `fz = 0,18 mm`, corredores `34 mm` verificados en Fusion sin colisión). Secuencia: fase `0°` (`F163/F103`), parada, indexado `180°` (`F147/F125`), retirada. | **PC-CIG-2:** comprobar `Ø60,8 mm`, excentricidad `44,0 mm` y fase `0°/180°` antes de `OP-50`. |
-| `OP-50` | El mismo turn-mill *(eje principal, sin desmontar)* | Apoyos `Ø64,8`, muñequillas `Ø60,8` → Brida `F003`, nariz `F069`, cono `F067` y hombro `F068` a cota de semiacabado (`0,30 mm` acabado); extremos con reserva `3 mm` | Apoyos `Ø64,8`; eje de fase ya materializado en muñequillas semiacabadas. | Torneado CNC con despeje previo del anillo `x ∈ [−76; −75]`, `r ∈ [18; 30] mm` en `F068` (elimina colisión de soporte en `F068–F069`); descarga final del turn-mill. | Verificar `0,30 mm` de acabado en brida/nariz/cono y despeje en `F068` antes de liberar del torno. |
-| `OP-60` | Centro de taladrado *(compartido con `OP-110`)* | Semiacabado `Ø64,8 / Ø60,8 mm` → 4 taladros rectos pasantes `CIG-5` `Ø5 mm` sin tapones | Pistas `Ø64,8`, tope axial provisional y una muñequilla para fase `C`. Bocas en material que `OP-90` rebajará `0,40 mm`. | Fresado breve de 4 asientos planos en muñequilla (`12 s`), broca integral [CoroDrill® 865 `Ø5 mm`](https://www.industrysourcing.com/article/boosting-production-inclined-oil-holes-crankshafts?email=%5BEMAIL%5D) (`vc = 80 m/min`, `f = 0,22 mm/rev`, recorrido `128,8 / 121,3 mm` + `6,5 mm`). | **PC-CIG-3:** verificar paso libre con galga/aire en las 4 redes y ausencia de desviación o rotura de broca. Obstrucción o rotura va a `REJ`; la desviación sin obstrucción ni rotura se retiene junto a `OP-60`. |
-| `OP-70` | Celda de inducción *(útil propio)* | Semiacabado con galerías taladradas → Capa endurecida en 9 pistas (`F174, F155, F139, F111, F095, F163, F147, F125, F103`) | Muñones libres en caliente sobre útil dedicado de inducción (no reutiliza amarre de torno ni suma peso a lunetas). | Inductores dedicados con guarda `1,5–2,5 mm` respecto a acuerdos `R1,5` y ducha polimérica; brida y nariz fuera de inducción. | **PC-CIG-4:** control de receta/energía por pista y ausencia de grietas térmicas antes del horno. |
-| `OP-80` | Horno de revenido *(lote de 36 piezas)* | Piezas templadas superficialmente → Tensiones aliviadas (`≥53 HRC` final objetivo) | Cestas de 36 piezas con separadores que protegen apoyos. | Ciclo térmico `150–180 °C`, `60 min` de meseta (`4.500 s` horno + `540 s` carga/descarga = `140,0 s/pz` eq. (`140,6 s/pz` con prep.)) y enfriamiento en aire. | **PC-CIG-5:** dureza por pieza (`≥53 HRC` objetivo tras rectificado), ausencia de fisuras y alabeo pre-rectificado (`< 0,10 mm` presupuesto). |
-| `OP-90` | Rectificadora CNC CBN *(+ `OP-95` condicional si `Ra > 0,25 µm`)* | Semiacabado `Ø64,8 / Ø60,8 mm` revenido → Apoyos `Ø64,000`, muñequillas `Ø60,000`, hombros y `17` acuerdos `R1,5` | Arrastre y puntos de amarre sobre pistas con **luneta obligatoria** sobre apoyo existente. | Muela CBN `Ø500 mm` con esquinas perfiladas `R1,5 mm` (ancho `34 / 41 mm` verificado en Fusion). Secuencia `US6878043B1`: desbaste apoyos → desbaste muñequillas → acabado muñequillas → acabado apoyos los últimos. | **PC-CIG-6:** diámetro, redondez `≤ 0,005`, conicidad `≤ 0,010`, excentricidad `44±0,02`, fase `±0,05°`, `R1,5` y `Ra ≤ 0,25 µm` (`OP-95` superacabado aparte si supera `0,25 µm`, sin consumir los `0,30 mm`). |
-| `OP-100` | Torno de acabado de extremos | Apoyos y muñequillas rectificados; extremos con `3 mm` → Longitud `726,70 mm`, brida `Ø152`, nariz `Ø32`, cono `F067`, rincón `F068–F069` | Amarre en pinzas protegidas sobre apoyos rectificados `F174/F095` (`Ø64,000`) y cara axial intermedia. | Refrentado a `x = −656,7` y `+70 mm` (`3 mm` por extremo); acabado de brida, nariz, cono y rincón vivo `F068–F069` con placa `r_ε = 0,20 mm` (`ISO 13715 [0;+0,20] mm`). | Comprobar longitud total `726,70 ± 0,20 mm`, perfil de cono `F067`, `F068` y ausencia de rebaba/intrusion en `F069`. |
-| `OP-110` | El mismo centro de `OP-60` *(2.º programa, mismo útil si brida y bocas libres)* | Brida refrentada a `16,70 mm` (`F002/F170`) → 10 agujeros pasantes `Ø10 ± 0,075 mm` en `Ø119 mm` | Datum `A` en apoyos rectificados `F174/F095`, `B` en `F002` y `C` en `F163` (libre acceso de 10 entradas/salidas). | Broca Nachi `AQRVDS Ø10 mm` (`2.500 rpm`, `840 mm/min`, soluble). Reutiliza `46,122 s` incrementales de `taladrado-brida-ciguenal.json` + `25 s` carga/palpado. | Auditoría primera pieza y c/20 piezas (`Ø10`, posición `Ø0,20 mm`, `Ra ≤ 3,2 µm`); `30 s` de paso manual contabilizados en `OP-140`. |
-| `OP-120` | Puesto de desbarbado + lavadora técnica | Pieza mecanizada completa → Aristas `ISO 13715`, bocas `[−0,30;−0,05] mm`, residuo `≤ 5,0 mg` | Cuna de apoyo protegido sin contacto metálico en muñones acabados. | Desbarbado mecánico/cepillado de `8` bocas `CIG-5`, `20` bocas de brida y aristas exteriores; lavado dirigido por boquillas en galerías, aclarado y secado térmico. | **PC-CIG-7:** inspección visual exterior e interior por boroscopio `100 %`; auditoría gravimétrica/granulométrica `ISO 16232` por lote (`≤ 1,5 mg` en galerías). |
-| `OP-130` | Equilibradora dinámica bifásica + taladro radial | Pieza limpia y seca → Desequilibrio residual `≤ 15,0 g·mm/plano` | Apoyo sobre rodillos protegidos en apoyos `F174/F095` y lectura angular de fase `C`. | Medición en 2 planos + taladrado radial autorizado `Ø8–12 mm` solo en arcos exteriores `Ø160 mm` de contrapesos (`F017/F027/F055/F065`, `F029/F039/F045/F048`, ligamento `≥ 8 mm` a `CIG-5`), desbarbado y re-lavado puntual. | Repetir medición bifásica tras corrección; retener si no alcanza `≤ 15,0 g·mm/plano` o invade zona prohibida. |
-| `OP-140` | Puesto de control final y protección | Pieza equilibrada y limpia → Pieza liberada, aceitada y en bastidor (o retenida/rechazada) | Cunas no abrasivas conservando trazabilidad de lote y pieza. | Incluye los `30 s` manuales de paso/aspecto de los 10 taladros de brida, comprobación final `100 %` en línea, marcaje láser/punteado en brazo autorizado, aceite anticorrosivo y capuchones en apoyos y bocas. | **PC-CIG-8:** liberación formal si todos los `PC-CIG` y auditorías CMM/metalografía/limpieza del lote están conformes; segregar no conformes. |
+El desglose de herramientas, parámetros de corte y tiempos por operación se consulta en `results/fabricacion/ruta-tiempos-ciguenal.json#/operaciones`. La cadena de referencias y amarres conserva las siguientes transferencias y controles:
+
+- **`OP-10` (`CIG-R`, recepción y END):** sin amarre de corte; cuna por colada/lote (`3.1`), dureza `HBW 100 %`, reservas (`CIG-R`), MT/UT y probeta sacrificable. Puerta **`PC-CIG-1`**.
+- **`OP-20` (Torno de pistas):** tres pistas `Ø64,8 × 20 mm` sobre bruto `Ø69 mm` alternando garras (`−602`/`−110` para `−355`; luego `−355`/`−110` para `−602`; luego `−355`/`−602` para `−110`), conservando `0,40 mm` radiales de distorsión y CBN. Control de `Ø64,8 ± 0,05 mm` y salto.
+- **`OP-30` → `OP-40` → `OP-50` (Mismo turn-mill, amarre continuo):** `OP-30` amarra en pistas `Ø64,8` (`−602`/`−110`) con **luneta en pista central `−355`** (`1,295 µm` vs `10,238 µm`) y semiacaba los 5 apoyos/hombros/`R1,5` sin tocar los `0,40 mm` ni los collares `Ø71`; `OP-40` mantiene apoyos extremos con **arrastre mecánico positivo obligatorio** (`177,59 N·m` en `e = 44 mm`), fresa por disco las 4 muñequillas a `Ø60,8 mm` en fases `0°` (`F163/F103`) y `180°` (`F147/F125`) — puerta **`PC-CIG-2`** —; `OP-50` sin desmontar tornea brida `F003`, nariz `F069`, cono `F067` y hombro `F068` a `0,30 mm` de acabado despejando el anillo `x ∈ [−76; −75]`, `r ∈ [18; 30] mm` antes de descargar.
+- **`OP-60` (Centro de taladrado, compartido con `OP-110`):** pistas `Ø64,8`, tope axial provisional y muñequilla para fase `C`; fresa 4 asientos planos y ejecuta los 4 taladros rectos pasantes `CIG-5` `Ø5 mm` sin tapones en material que `OP-90` rebaja `0,40 mm`. Puerta **`PC-CIG-3`**.
+- **`OP-70` (Inducción) → `OP-80` (Horno revenido, cesta `36 pz`):** `OP-70` sobre útil propio dedicado en caliente (sin reutilizar amarre de torno ni lunetas) en 9 pistas con guarda `1,5–2,5 mm` en acuerdos `R1,5`, brida/nariz fuera (`PC-CIG-4`); `OP-80` en cestas protegidas a `150–180 °C`, `60 min` meseta y enfriamiento al aire (`PC-CIG-5`: `≥ 53 HRC` objetivo tras rectificado, sin fisuras, alabeo `< 0,10 mm`).
+- **`OP-90` (Rectificadora CBN + `OP-95` condicional):** arrastre y amarre sobre pistas con **luneta obligatoria**; secuencia `US6878043B1` (desbaste apoyos → desbaste muñequillas → acabado muñequillas → acabado apoyos). Puerta **`PC-CIG-6`** (`OP-95` superacabado aparte si `Ra > 0,25 µm` con diámetros en cota, sin consumir los `0,30 mm`).
+- **`OP-100` (Torno de acabado de extremos) → `OP-110` (2.º programa centro `OP-60`):** `OP-100` amarra con pinzas protegidas sobre apoyos rectificados `F174/F095` (`Ø64,000`) y cara axial intermedia para acabar longitud `726,70 mm`, brida, nariz, cono y rincón `F068–F069`; `OP-110` toma datum `A` (`F174/F095`), `B` (`F002` refrentada) y `C` (`F163`) con libre acceso a 10 entradas/salidas para los `10 × Ø10 mm` de brida.
+- **`OP-120` (Desbarbado + lavado) → `OP-130` (Equilibradora) → `OP-140` (Control final y protección):** cunas sin contacto metálico en muñones acabados; `OP-120` desbarba `8` bocas `CIG-5`, `20` de brida y aristas más lavado por boquillas (`PC-CIG-7` boroscopio `100 %` + `ISO 16232`); `OP-130` apoya en rodillos protegidos sobre `F174/F095`, mide en 2 planos y taladra radialmente `Ø8–12 mm` solo en arcos exteriores `Ø160 mm` (ligamento `≥ 8 mm` a `CIG-5`); `OP-140` integra los `30 s` de paso de brida, control `100 %`, marcaje y protección (`PC-CIG-8`).
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/fabricacion/ruta-tiempos-ciguenal.json --pointer /operaciones
+```
 
 ### Controles de parada, cuarentena y flujo de calidad (`PC-CIG-1` a `PC-CIG-8`)
 
@@ -359,123 +288,27 @@ flowchart TD
 
 ### Consulta común de tiempos
 
-Ejecuta `scripts/uv.ps1 run --locked python scripts/fabricacion/vista_entradas_fabricacion.py`
-en PowerShell o usa `scripts/uv.sh` en Unix. La vista distingue ciclo físico,
-carga por pieza, preparación y residencia. Cada fila muestra el registro
-SQLite y su puntero. `ND` indica un dato sin desglosar. Las precedencias
-y los puntos de parada se consultan en las rutas.
-
-#### Relación entre filas, rutas, recursos compartidos y esperas de lote
-
-- **Culata.** `tiempos-ruta-estudio.json#/operaciones` conserva el ciclo por pieza.
-  `CUL-R` y `TAP-R` comparten recepción. Las seis operaciones `CUL-01` forman
-  una familia de centros dedicada por amarre.
-- **Tapa.** `balance-tapa.json#/residencia_fisica_serie_s` separa la ocupación
-  de `TAP-03` y la espera para formar una cesta de cuatro. Las operaciones
-  finales de tapa guardan el desglose en `desglose_s` y `manual_s_pieza`.
-- **Cigüeñal.** `ruta-tiempos-ciguenal.json#/operaciones` agrupa `OP-30–50`
-  en un amarre y `OP-60/110` en el mismo recurso. La residencia en serie del
-  registro excluye la formación de cesta de `OP-80` y el enfriamiento, que
-  se modela en [enfriamiento forzado](criterio-modelado-evaluacion.md#enfriamiento-forzado-en-wip-cig-2b).
-  `OP-95` es condicional.
-
-#### Atención manual de culata
-
-La ruta registra ciclos de estación. El catálogo de fases presupone
-2.170 s-persona por entrada antes de preparaciones, con reserva íntegra
-en los controles agregados. En `CUL-03` se imputan 30 s de carga y 30 s
-de descarga a la lavadora, además de 140 s automáticos. El traslado de
-la descarga desde `CUL-04` conserva la suma de ambos ciclos. Para la
-estimación de intervención efectiva, consulta el
-[desglose por tarea](#desglose-del-método-humano-controles-de-culata-reglajes-y-op-20).
+Ejecuta `.\scripts\uv.ps1 run --locked python scripts/fabricacion/vista_entradas_fabricacion.py` (o `scripts/uv.sh` en Unix) para distinguir ciclo físico, carga por pieza, preparación y residencia con su puntero SQLite.
 
 #### Catálogo de fases de atención
 
-El [generador](../scripts/plantilla/catalogar_fases_atencion.py) publica fases y
-grupos de preparación en `data/fabricacion/resultados/fases-atencion.json`.
-`manual` indica reserva de una persona. Las fases de `TAP-03` y `OP-80`
-se expresan por cesta física. La preparación y la formación de cesta
-tienen cómputos separados. `E1` es el escenario activo de `TAP-01` y
-`E0` queda como antecedente sin ATC. Cada cronograma concilia con su ciclo
-antes de redondear.
+- **Culata:** `data/fabricacion/tiempos-ruta-estudio.json#/operaciones` conserva el ciclo por pieza (`CUL-R` y `TAP-R` comparten recepción; `CUL-01` dedica centros por amarre; `CUL-04` suma `630 s` sin desglose de apoyo). El catálogo ([`catalogar_fases_atencion.py`](../scripts/plantilla/catalogar_fases_atencion.py) → `data/fabricacion/resultados/fases-atencion.json`) presupone `2.170 s-persona/entrada` antes de preparaciones (`30 s` carga + `30 s` descarga en `CUL-03` aparte de `140 s` automáticos). Las preparaciones agrupadas (`300 s/pz` por grupos vs `450 s/pz` por fila) usan `results/fabricacion/recuento-puestos.json#/preparaciones_culata_hipotesis`.
 
 ##### Desglose del método humano (controles de culata, reglajes y `OP-20`)
 
-El [análisis de método humano](../scripts/plantilla/analizar_metodo_humano_sup03.py)
-publica `data/fabricacion/resultados/metodo-humano-sup03.json`. De los 1.500 s
-por entrada de control de culata, estima **780 s de atención y 720 s
-automáticos**. También separa intervención de prueba y purga en los reglajes.
-
-Para `OP-20` se prevé un pórtico integrado de doble pinza, capacidad mínima
-de 50 kg, con cunas y contrapunto hidráulico CNC. El ciclo de 54 s reserva
-18 s de atención manual para carga asistida e inspección. `OP-20-RES`
-reserva superficie para una ampliación, sin máquina ni operario asignado.
-
-#### Atención de cigüeñal (`434,0 s/entrada`)
-
-El dato agregado y su desglose por operación están en
-`ruta-tiempos-ciguenal.json#/resumen_pieza/trabajo_operario_directo_s_pieza`
-y `#/operaciones`. `OP-10`, `OP-120` y `OP-140` superan individualmente
-los 56,872 s por entrada disponibles por operario con `f = 0,85`. Las
-concurrencias se estudian en la
-[cobertura por turno](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial).
-
-#### Preparaciones y cambios de referencia (escenario condicionado)
-
-Imputa una preparación por grupo y lote. La hipótesis usa 20 piezas en
-culata, 200 en `OP-10` y `OP-140`, y 1.000 en tapa y las otras operaciones
-de cigüeñal. Las cestas de proceso tienen tamaño propio.
-
-En culata aplica `recuento-puestos.json#/preparaciones_culata_hipotesis`.
-Sumar por fila repite `CUL-A` y `CUL-CIERRES` y convierte los 300 s/pieza
-por grupos en 450 s/pieza. En cigüeñal, el amarre continuo `OP-30–50`
-imputa un solo reglaje al inicio. Las periodicidades sirven al cálculo y
-quedan por verificar en línea dedicada.
-
-#### Controles, apoyos auxiliares (CMM y extracción) y puertas de liberación
-
-- **Tapa (separación ya cuantificada, no volver a sumar):** `TAP-04` (`135,0 s` ciclo + `0,6 s` prep.) integra inspección 100 % en línea, identificación y protección (`45 s` incluidos). Aparte figuran las auditorías compartidas de laboratorio en `balance-tapa.json#/auditoria_compartida_hipotesis`: **CMM `300 s` cada `20` piezas (`15,0 s/pz` = `1.264,4 h/año`)** y **extracción gravimétrica ISO 16232 `900 s` cada `300` piezas (`3,0 s/pz` = `252,9 h/año`)**, total **`1.517,3 h/año`** con `capacidad_libre_acreditada: false`. Liberación/retención en `PC-TAP-1`..`PC-TAP-5` (`Q-TAP-1..3`, `REJ-TAP`).
-- **Culata (`CUL-04` y `CUL-R`, sin desglose en registro):** `CUL-04` (`630 s` sin prep.: `30 s` manipulación + `600 s` `control` en `tiempos-ruta-estudio.json#/operaciones/9`) agrupa CMM, rugosímetro, extracción de limpieza y protección/bastidor sin desglose de tiempo por apoyo y con frecuencia industrial sin fijar (`operaciones-estudio.json#/operaciones/9`: *"limpieza por muestreo no fijado industrialmente"*). `CUL-R` (`210 s`) tampoco separa END/probeta por lote de la inspección 100 %. Puerta de liberación final en `CUL-04` (retención junto a detección, sin ruta de reparación).
-- **Cigüeñal (`OP-140` y controles de lote):** el ciclo de `96,0 s` comprende `78,0 s` de proceso y `18,0 s` auxiliares. El desglose del proceso asigna `30,0 s` al control visual de los diez taladros de brida y `48,0 s` al resto de control y protección. Los `30,0 s` proceden de `taladrado-brida-ciguenal.json#/auxiliares_hipotesis/control_pasante_visual_diez_agujeros_s` y se imputan una sola vez, en `OP-140`. Con la preparación amortizada de `1,5 s/pieza`, la ocupación asciende a `97,5 s/pieza`. Los `48 s` permanecen en `OP-140`. La conformidad de las auditorías de lote se consulta en `PC-CIG-8`.
-El catálogo registra estas seis auditorías en `laboratorio_compartido`, fuera
-de las fases de estación. Los ciclos de `CUL-04`, `TAP-04` y `OP-140` conservan
-`630`, `135` y `96 s/pieza` en la estación. Los `600 s` de culata y los `48 s`
-de cigüeñal permanecen en sus estaciones. El catálogo prevé CMM de brida en
-la primera pieza y cada `20`, con una periodicidad independiente de los lotes
-de preparación de `1.000` o `200`. Los tiempos y frecuencias de estudio de las
-auditorías de las tres familias se reúnen en el
-[dimensionado de `SUP-03`](distribucion-planta.md#carga-de-laboratorio-para-el-estudio),
-que incluye extracción segregada Al/Fe, metalografía y dureza. La capacidad
-calculada queda sujeta a comprobar el blanco y a integrar la cola del
-laboratorio en el DES.
-
-La conformidad se consulta en la puerta de liberación correspondiente. Una
-pieza o lote puede seguir retenido tras el ensayo mientras se espera el
-resultado. Esa espera se imputará aparte de la ocupación del equipo y la
-atención humana. Para tapa, la reserva íntegra de una persona durante cada
-ensayo sirve como sensibilidad. Los `110 s` de `OP-10` y los `60 s` de
-control de `CUL-R` corresponden a la recepción en estación.
+- El análisis [`analizar_metodo_humano_sup03.py`](../scripts/plantilla/analizar_metodo_humano_sup03.py) (`data/fabricacion/resultados/metodo-humano-sup03.json`) estima **`780 s` de atención y `720 s` automáticos** en los `1.500 s` de control de culata, y separa prueba/purga en reglajes. Para `OP-20` se prevé pórtico integrado (`≥ 50 kg`, `54 s` con `18 s` manuales; `OP-20-RES` sin máquina ni operario).
+- **Tapa:** `results/fabricacion/balance-tapa.json` separa ocupación (`TAP-03`), espera de cesta (`#/residencia_fisica_serie_s`) y desglose final (`#/operaciones_finales_hipotesis`). `E1` es el escenario activo de `TAP-01` (`E0` queda como antecedente sin ATC). `TAP-04` (`135,0 s + 0,6 s` prep.) incluye `45 s` de identificación/protección; aparte figuran las auditorías compartidas en `balance-tapa.json#/auditoria_compartida_hipotesis` (**CMM `300 s` c/20 pz = `1.264,4 h/año`** y **extracción ISO 16232 `900 s` c/300 pz = `252,9 h/año`**, total **`1.517,3 h/año`** con `capacidad_libre_acreditada: false`).
+- **Cigüeñal:** `results/fabricacion/ruta-tiempos-ciguenal.json` agrupa `OP-30–50` en un amarre (un solo reglaje inicial) y `OP-60/110` en el mismo recurso; suma **`434,0 s/entrada`** directos (`#/resumen_pieza/trabajo_operario_directo_s_pieza`), superando `OP-10`, `OP-120` y `OP-140` los `56,872 s` por operario (`f = 0,85`, ver [cobertura por turno](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)). En `OP-140` (`96,0 s` ciclo + `1,5 s` prep. = `97,5 s/pz`), los `30,0 s` de paso visual de brida (`taladrado-brida-ciguenal.json#/auxiliares_hipotesis/control_pasante_visual_diez_agujeros_s`) se imputan una sola vez sin sumar doble.
+- **Laboratorio compartido (`SUP-03`):** el catálogo registra las seis auditorías en `laboratorio_compartido` fuera de las estaciones, manteniendo los ciclos en estación (`CUL-04` `630 s`, `TAP-04` `135 s`, `OP-140` `96 s`) y las frecuencias de estudio en [dimensionado de `SUP-03`](distribucion-planta.md#carga-de-laboratorio-para-el-estudio). Las esperas de resultado retienen pieza/lote fuera del equipo de ensayo.
 
 ### Tiempos reproducibles, recursos compartidos y sensibilidad
 
-El cálculo reproducible (`scripts/fabricacion/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) desglosa ciclo, preparación amortizada, trabajo directo y ocupación equivalente para el programa de [rendimiento de fabricación](rendimiento-produccion.md) (**300.000 piezas buenas/año**; `303.461` entradas con `η = 0,9906`) en `5.640 h/año` (`takt nominal de entradas = 66,908104 s/pz`; disponibilidad técnica de máquina **VDI 3423 `A_T = 99,6 %`** y factor manual **`f = 0,85`** únicamente en puestos manuales):
+El cálculo reproducible (`scripts/fabricacion/calcular_ruta_ciguenal.py`, registro `results/fabricacion/ruta-tiempos-ciguenal.json`) aplica `303.461` entradas/año (`η = 0,9906`, `5.640 h/año`, `takt = 66,908104 s/pz`, **VDI 3423 `A_T = 99,6 %`** en máquina y **`f = 0,85`** únicamente en puestos manuales). Para `OP-10..OP-140`, totaliza **`1.360,09 s/pieza`** de ocupación equivalente, **`434,0 s/pieza`** de operario directo, **`26` unidades nominales / `29` parque base (`27` techo + `2` DES, más `OP-20-RES` en reserva y `1 OP-95` condicional aparte)**, banda de sensibilidad `[0,80×..1,35×]` de **`21..34` unidades** y suma convencional en serie de **`6.260,09 s`** (`104,33 min`, sin espera de cesta ni enfriamiento de [WIP-CIG-2B](criterio-modelado-evaluacion.md#enfriamiento-forzado-en-wip-cig-2b)). La mayor carga por unidad condicionada corresponde a `OP-60/110` (`57,80 s/ud`, frente a `55,20 s` en `OP-20` y `53,95 s` en `OP-30–50`), con validación dinámica en **`I-45` y `U-45` comerciales** ([contraste simétrico](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)). Si `PC-CIG-6` detecta `Ra > 0,25 µm` con diámetros en cota, `OP-95` añade ~`35–45 s/pz` sin consumir los `0,30 mm`.
 
-| Recurso funcional (sin duplicación) | Operaciones asignadas | Ocupación eq. (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Parque base (`VDI 3423` / DES) | Sensibilidad `[0,80×..1,35×]` |
-| --- | --- | ---: | ---: | ---: | ---: | --- |
-| Recepción y END (`recepcion_ciguenal`, manual) | `OP-10` | 124,50 | 110,0 | 2 | 3 | `2..3` |
-| Torno de pistas (`torno_pistas_OP20`) | `OP-20` | 55,20 | 18,0 | 1 | 1 *(+ reserva `OP-20-RES`)* | `1..2` |
-| Turn-mill principal (`turn_mill_OP30_40_50`) | `OP-30, OP-40, OP-50` | **215,80** | 27,0 | **4** | **4** | **`3..5`** |
-| Centro de taladrado (`centro_taladrado_OP60_110`) | `OP-60, OP-110` | 173,39 | 30,0 | 3 | 3 | `3..4` |
-| Celda de inducción (`celda_induccion_OP70`) | `OP-70` | 77,20 | 15,0 | 2 | 2 | `1..2` |
-| Horno revenido 36 pz/cesta (`horno_revenido_OP80`) | `OP-80` (`5.040 s` ciclo/cesta) | 140,60 | 15,0 | 3 | 3 | `2..3` |
-| Rectificadora CBN (`rectificadora_cbn_OP90`) | `OP-90` (`OP-95` aparte si entra) | 191,50 | 18,0 | 3 | 4 *(3 techo + 1 DES)* | `3..4` |
-| Torno de extremos (`torno_extremos_OP100`) | `OP-100` | 68,90 | 15,0 | 2 | 2 | `1..2` |
-| Desbarbado y lavado (`desbarbado_lavado_OP120`) | `OP-120` | 150,60 | 75,0 | 3 | 3 | `2..4` |
-| Equilibradora (`equilibradora_OP130`) | `OP-130` | 64,90 | 15,0 | 1 | 2 *(1 techo + 1 DES)* | `1..2` |
-| Control final y protección (`control_final_OP140`, manual) | `OP-140` (incl. `30 s` brida) | 97,50 | 96,0 | 2 | 2 | `2..3` |
-| **Total familia cigüeñal** | **`OP-10`..`OP-140`** | **1.360,09** | **434,0** | **26** | **29** *(27 techo + 2 DES)* | **Suma convencional: `6.260,09 s` (`104,33 min`; banda `21..34` uds)** |
-
-La suma convencional en serie (`6.260,09 s`) incluye preparación amortizada y no incluye espera de formación de cesta ni enfriamiento exterior; no representa la residencia física completa. La diferencia respecto de la ocupación equivalente (`1.360,09 s/pieza`) procede principalmente del horno de revenido: `5.040 s` de ciclo por cesta de `36`, más `0,6 s/pieza` de preparación amortizada, frente a `140,60 s/pieza` de carga. Los tiempos son hipótesis de estudio: con la banda `0,80×..1,35×`, la suma de las unidades por recurso va de `21` a `34`. En el registro vigente `ruta-tiempos-ciguenal.json` (`29` unidades en acero, con **`1` torno `OP-20` en servicio** y reserva interior `OP-20-RES` sin activar), la mayor carga por unidad condicionada del parque corresponde a `OP-60/110` (`57,80 s/unidad`, frente a `55,20 s` de `OP-20` y `53,95 s` de `OP-30–50`), y el comportamiento bajo avería y manutención queda validado dinámicamente para **`I-45` y `U-45` comerciales** ([contraste simétrico en `I-45` y `U-45`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)). Si `PC-CIG-6` encuentra `Ra` superior a `0,25 µm` con los diámetros en cota, se añade una unidad condicional de `OP-95`, fuera del parque base, con una banda de unos `35–45 s/pieza`, sin frecuencia ni trabajo humano y sin alterar el stock de `0,30 mm`. Si el diámetro queda fuera de cota, la pieza no pasa a superacabado.
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/fabricacion/ruta-tiempos-ciguenal.json --pointer /puestos_funcionales
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/fabricacion/ruta-tiempos-ciguenal.json --pointer /resumen_pieza
+```
 
 ### Notas de soporte de proceso (inducción, brida, rectificado y superacabado)
 
@@ -569,22 +402,7 @@ El cribado siguiente explica por qué se aprobó la
 exacta de las redes curvas del STEP original y la validación funcional de las
 bocas reubicadas siguen pendientes.
 
-La inspección de las caras tóricas en el documento abierto de Fusion da los
-siguientes radios de la superficie matemática, en milímetros:
-
-| Conjunto | Cara | Radio mayor | Radio menor |
-| --- | --- | ---: | ---: |
-| CIG-5-1 | F070 | 12,0695 | 2,5 |
-| CIG-5-1 | F073 | 15,0 | 2,5 |
-| CIG-5-4 | F089 | 12,0 | 2,5 |
-| CIG-5-4 | F092 | 15,0 | 2,5 |
-
-La lectura corresponde al cuerpo de 176 caras del documento abierto; se ha
-contrastado F070 con su tipo, caja y radios registrados en
-`data/definicion-piezas/resultados/interfaces-fusion.json#/ciguenal/wall_faces/F070`.
-Las otras transiciones de CIG-5-2 y CIG-5-3 son NURBS: no se les atribuye
-un radio de curvatura constante. Los radios matemáticos no son tolerancias ni
-demuestran acceso, guiado, evacuación o acabado de un electrodo.
+La inspección de las caras tóricas en Fusion registra en `results/definicion-piezas/interfaces-fusion.json#/ciguenal/wall_faces` radios menores de `2,5 mm` y radios mayores de `12,0695 mm` (`F070`), `15,0 mm` (`F073`), `12,0 mm` (`F089`) y `15,0 mm` (`F092`) en `CIG-5-1` y `CIG-5-4`, mientras las transiciones de `CIG-5-2` y `CIG-5-3` son NURBS sin radio constante ni demostración de acceso o acabado de electrodo.
 
 El cribado geométrico guardado en
 `data/definicion-piezas/resultados/fabricabilidad-fusion.json#/ciguenal`
@@ -669,18 +487,18 @@ Mandrinar es ampliar y terminar un agujero existente mediante una herramienta
 de corte. Planear es mecanizar una superficie plana; aquí, las caras de unión
 con la culata. La tabla siguiente separa cortes y manipulaciones del amarre.
 
-La referencia funcional del puesto de tapa es un centro de mecanizado universal
-de 28 kW y 18.000 1/min. Hace tanto el mandrinado como el planeado con el cabezal,
-las barras y la fresa ya elegidos; no hay una mandrinadora aparte.
-La máquina del mandrinado es una asignación de este estudio, no una
-recomendación devuelta por ToolGuide.
+El cálculo de corte de ToolGuide para el planeado usó como referencia un centro
+universal de 28 kW y 18.000 1/min. El [inventario comercial](inventario-equipos-comerciales.md)
+contrasta `TAP-01` con el Lagun L2000 y su opción de 12.000 rpm. El mismo puesto
+realiza el mandrinado y el planeado. La asignación del mandrinado forma parte
+del estudio de proceso.
 
 1. **Ampliación y mandrinado de los 7 taladros pasantes ($\varnothing 7\text{ mm} \to \varnothing 10\text{ mm}$, profundidad $11,5\text{ mm}$):**
    - ToolGuide no devolvió herramienta. El cierre es CoroBore® 824 XS. El cabezal `C3-R824XS06-016` ajusta 1 mm en radio. La barra `CXS-06-06 030TC05` tiene mango de 6 mm, $D_\min = 6\text{ mm}$ y anchura funcional 3 mm, así que corta de $\varnothing 6\text{ mm}$ a $\varnothing 8\text{ mm}$. La barra `CXS-06-08 030TC05` tiene el mismo mango y $D_\min = 8\text{ mm}$, y con el mismo ajuste llega a $\varnothing 10\text{ mm}$. El asiento admite `TCEX 05 01 01L-F`; esa plaquita no existe en H10. Se usa `TCEX 05 01 01L-F 1125`.
    - La ficha de la 1125 publica, para el grupo que muestra, $a_p = 0,05\text{–}0,80\text{ mm}$, $f_n = 0,05\text{ mm/rev}$ y $v_c = 200\text{ m/min}$. Con $a_p \le 0,80\text{ mm}$ hacen falta tres pasadas: $\varnothing 7 \to 8\text{ mm}$ ($0,50\text{ mm}$), $\varnothing 8 \to 9,6\text{ mm}$ ($0,80\text{ mm}$) y $\varnothing 9,6 \to 10\text{ mm}$ ($0,20\text{ mm}$). La longitud de corte es 12,5 mm. Los siete taladros de cada pasada suman 13,20 s, 15,83 s y 16,49 s. El cambio de barra y el segundo ajuste del cabezal usan los mismos 30 s de manipulación. ToolGuide no devolvió máquina.
 
 2. **Planeado de la junta sobre las 9 caras coplanarias (sobreespesor $1,5\text{ mm}$):**
-   - El metal a mecanizar sobre las 9 caras suma un área de $47.050,75\text{ mm}^2$, lo que representa un volumen de corte efectivo de:
+   - El área **de preforma** a mecanizar sobre las 9 caras suma $47.050,75\text{ mm}^2$ (frente a los $46.689,2\text{ mm}^2$ de la junta de **entrega** en `cobertura-caras-tapa.json#/area_junta_entrega_mm2`), lo que representa un volumen de corte efectivo de:
      $$V = 47.050,75\text{ mm}^2 \times 1,5\text{ mm} = 70.576,1\text{ mm}^3 = 70,576\text{ cm}^3$$
    - Con la tasa de arranque de viruta $Q = 1.270\text{ cm}^3\text{/min}$ ($21,167\text{ cm}^3\text{/s}$) obtenida en ToolGuide para la fresa **CoroMill® 245 `R245-160Q40-12H`** con 16 plaquitas **`R245-12 T3 E-AL H10`** ($v_c = 830\text{ m/min}$, $v_f = 6.260\text{ mm/min}$, centro de mecanizado universal 28 kW, 18000 1/min), la **residencia de corte del metal es $3,33\text{ s}$** ($70,576 / 21,167 = 3,334\text{ s}$). Los $9,344\text{ s}$ corresponden al hueco del rectángulo envolvente ($566,9 \times 270\text{ mm}$) recorrido a avance de trabajo ($6.260\text{ mm/min}$), no al aire entre caras. *(Segunda recomendación de contraste: CoroMill® 200 `RA200-114R38-13M` con 10 plaquitas `RCKT 13 04 00-WM H10F`).*
    - La pasada es única, de $1,5\text{ mm}$. El disco del apriete de $7.500\text{ N}$ mide $\varnothing 12\text{ mm}$ ($113\text{ mm}^2$). A la misma tasa, esa huella son $0,008\text{ s}$ y el resto de las nueve caras, $3,326\text{ s}$. El traslado de ese apriete ocupa $30\text{ s}$. Cada manipulación manual de amarre de esta ruta usa ese mismo tiempo de estudio.
@@ -751,122 +569,19 @@ coordenadas, comprobaciones y tiempos en
 `balance-tapa.json#/mecanizado_preliminar`, `#/revision_JA2` y el
 [cálculo del ciclo](../scripts/fabricacion/calcular_ciclo_tapa.py).
 
-### Validación digital y alcance de los ensayos pendientes
+### Validación digital, alcance y secuencia posterior de tapa (`results/fabricacion/balance-tapa.json`)
 
-Se dispone de los modelos exportados de CoroPlus para mandrinado
-([`tapa-mandrinado.stp`](../data/cad/herramientas/tapa-mandrinado.stp): `C3-R824XS06-016`,
-`CXS-06-06 030TC05`, `TCEX 05 01 01L-F 1125`) y planeado
-([`tapa-planeado.stp`](../data/cad/herramientas/tapa-planeado.stp): cuerpo `R245-160Q40-12H` con
-16 plaquitas `H10`, sin portafresa). Su procedencia, huella y mediciones en Fusion se recogen en
-`data/fabricacion/resultados/validacion-tapa.json` (el script de captura
-`scripts/fusion_validar_fresa_tapa.py` se retiró tras registrar la huella) y se publican en SQLite
-mediante:
+La validación geométrica de las herramientas exportadas de CoroPlus ([`tapa-mandrinado.stp`](../data/cad/herramientas/tapa-mandrinado.stp) y [`tapa-planeado.stp`](../data/cad/herramientas/tapa-planeado.stp)) en `data/fabricacion/resultados/validacion-tapa.json` (`scripts/fabricacion/validar_fabricacion_tapa.py`) y la auditoría mecánica/OCCT completa (`results/fabricacion/mecanica-tapa.json`, `revision_estabilizada`, desplazamiento de `B1/B2`, contrapuntos `CP1`/`CP2` y transferencia solapada `JI1→JI2`) se consultan en su documento dueño, el [diseño de estudio](diseno-fabricacion-estudio.md#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada). Para preparar CAM se adopta `revision_estabilizada`, quedando pendiente la simulación continua de barrido con útil, barras, portafresa y husillo reales.
 
-```powershell
-.\scripts\uv.ps1 run --locked python scripts/fabricacion/validar_fabricacion_tapa.py
-```
+No se han realizado ensayos físicos de corte, lavado, extracción, secado, rigidez o cronometraje. El presupuesto temporal posterior (`scripts/fabricacion/calcular_balance_tapa.py`, campaña `1.000` tapas, lote `4` tapas en lavado) se registra en `results/fabricacion/balance-tapa.json#/operaciones_finales_hipotesis` y `#/residencia_fisica_serie_s`:
 
-En mandrinado, las copias transitorias del cabezal desplazado conservadoramente `1 mm` hacia
-`JA1`, `JA2` revisado y `JA3` arrojan volumen de intersección nulo en 63 poses discretas (siete
-ejes, tres cotas axiales y tres zapatas para el primer montaje a `Ø8`), sin certificar barrido
-continuo, rotación completa, segunda barra, husillo, cuerpos completos de apriete ni sujeción
-bajo fuerza de corte. En planeado, la criba alrededor de `JI1` invalida el arco `R90` y valida la
-trayectoria vigente **`R100`** sin intersección en las doce poses angulares; con el vértice de las
-plaquitas sobre el plano de corte (`z = 82,141 mm`), el frente metálico del cuerpo queda en
-**`z = 80,057 mm`** (fuera de la preforma bruta hacia el husillo). El detalle dimensional en Fusion
-y la auditoría mecánica/OCCT completa (`data/fabricacion/resultados/mecanica-tapa.json`) se
-mantienen en el [diseño de estudio](diseno-fabricacion-estudio.md#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada).
-Para preparar CAM se adopta **`revision_estabilizada`**, con `JA2` revisado,
-las zapatas laterales reubicadas, los contrapuntos `CP1` y `CP2` aplicados
-antes del apriete y el traslado solapado `JI1→JI2` sin perder `A/B/C`. Las
-flechas de 6,22 y 14,69 µm corresponden a cargas separadas de `JI1` y `JI2`.
-Durante el solape queda por verificar la secuencia de fuerzas, el contacto
-y la flexión, manteniendo el apoyo sin prescribir dos cargas plenas simultáneas.
+- **`TAP-R` (Recepción común, `90,6 s` eq.):** verificación de lote, material y reserva `s_min − U ≥ 1,10 mm` (`PC-TAP-1`).
+- **`TAP-01` (Escenario activo `E1` ATC):** **`310,072 s` ciclo / `311,272 s` ocupación** (`144 s` manuales; `4` conjuntos preajustados, cuna `8°`, `PC-TAP-2`). Antecedente `E0`: `442,072 s` ciclo / `443,272 s` ocupación.
+- **`TAP-02` (Desbarbado, `192,295 s` eq.):** rascado de `14` bocas y `4.399,730 mm` de contorno exterior (`87,995 s` a `50 mm/s`), aristas `ISO 13715 [−0,20; 0,0] mm` (`PC-TAP-3`).
+- **`TAP-03` (Lavado acuoso en cesta de `4`, `53,1 s/pz` ocupación / `397,363 s` residencia primera tapa):** `210 s/lote` (`80` carga/descarga + `35` lavado + `20` aclarado + `15` drenaje + `60` secado) más `186,763 s` de espera de lote en `E1`; cámara `800×800×600 mm` (ref. `NOYEN Compact 800`, sin validar ciclo ni chorros), `PC-TAP-4` (`ISO 16232 ≤ 3,0 mg/tapa`).
+- **`TAP-04` (Control final y protección, `135,6 s/pz` eq.):** `90 s` de inspección (`100 %` visual, `Ø10 H11` P/NP, planitud `≤ 0,05 mm`, `Ra ≤ 1,6/3,2 µm`) + `45 s` de identificación/protección incluidos (no sumar de nuevo), `PC-TAP-5`.
 
-La liberación digital del CAM queda pendiente del montaje revisado completo
-y del programa. Incorporar la preforma a 8°, todas las posiciones del útil y
-los conjuntos reales de barra, portafresa, husillo y cambio de herramienta.
-Simular el barrido continuo de corte, aproximación, cambios y retirada,
-incluida la rotación. Comprobar los siete `Ø10 H11`, las nueve caras del plano
-de junta y la holgura de estudio de al menos 4 mm en la trayectoria `R100`
-frente a `JI1`. `E1` sigue siendo el ciclo de dimensionamiento del DES.
-
-La norma **UNE-EN ISO 13715:2019** rige la indicación y dimensionamiento de bordes.
-Se adopta como prescripción funcional de estudio el matado de aristas en el
-intervalo [−0,20; 0,0] mm en las 14 bocas de taladro y en el contorno de junta,
-asegurando bordes sin filo cortante ni desprendimiento de virutas hacia la distribución,
-sin invadir destructivamente el ancho de sellado de las nueve caras coplanarias.
-
-No se han realizado ensayos físicos de corte, lavado, extracción, secado,
-rigidez o cronometraje. Las tolerancias dimensionales, geométricas, de acabado
-y de limpieza se incorporan como decisiones funcionales del TFG para definir la
-ruta, el utillaje y los controles, distinguiéndolas de las pruebas de taller.
-El registro de validación conserva esas comprobaciones y sus fuentes.
-
-Se establece la siguiente secuencia funcional posterior como propuesta de
-estudio. El presupuesto temporal se calcula en `scripts/fabricacion/calcular_balance_tapa.py`
-y se conserva en `data/fabricacion/resultados/balance-tapa.json`, con
-`E1` validado en DES para dimensionar y pendiente de liberación de proceso.
-Son hipótesis
-de proyecto sujetas a cronometraje y prueba de proceso; no tiempos de proveedor
-ni valores heredados de culata. Se presupone una campaña de 1.000 tapas para
-amortizar preparación, separada del lote de cuatro tapas del lavado.
-
-| Operación | Recurso y método propuesto | Control y frecuencia propuesta | Tiempo y fundamento |
-| --- | --- | --- | --- |
-| Recepción TAP-R | Área común, posición identificada de tapa; comprobar lote, material, reserva y daños | Documentación por lote y examen visual por pieza; verificación de sobreespesor 1,5 mm en junta (`s_min − U ≥ 1,10 mm`) | 90 s/pieza: 20 manipulación + 45 visual/trazabilidad + 25 medición; preparación 600 s/campaña (`90,6 s` eq.) |
-| Mecanizado `TAP-01` | Centro único (base `E1` ATC 4 conjuntos preajustados), A/B/C y herramientas de la tabla; pieza orientada 8° respecto de la configuración CAD | Referencias tras carga y tras traslado de aprietes; primera pieza tras reglaje y cambio de herramienta | **Escenario activo `E1` ATC: ciclo `310,072 s/pieza`**, **ocupación `311,272 s/pieza`** (`144 s` manuales). Antecedente `E0`: `442,072 s` ciclo / `443,272 s` ocupación |
-| Desbarbado TAP-02 | Banco con soporte que preserve la junta; rascado localizado de las 14 bocas y bordes de las nueve caras, sin asignar chaflán dimensional | Visual por pieza de rebabas, rayas y aristas; matado de borde [−0,20; 0,0] mm según ISO 13715 | 191,995 s/pieza: 25 manipulación + 35 bocas + 87,995 contorno + 9 aspiración + 5 cambios + 30 visual; preparación 300 s/campaña (`192,295 s` eq.) |
-| Lavado, aclarado y secado TAP-03 | Cámara acuosa dedicada, drenaje y secado de ambas caras y taladros; química compatible con aluminio | Visual por pieza de viruta libre, humedad y manchas; auditoría gravimétrica ISO 16232 cada 300 piezas | 210 s/lote de cuatro: 80 carga/descarga + 35 lavado + 20 aclarado + 15 drenaje + 60 secado; `53,1 s/pieza` de ocupación, `20 s/pieza` manual (`397,363 s` de residencia para la primera tapa, incluidos `186,763 s` de espera de lote); preparación 600 s/campaña |
-| Control final TAP-04 | Soporte de metrología, medición de siete diámetros y posiciones, plano común de junta y rugosidad; CMM, calibres y rugosímetro | 100 % visual, calibres pasa/no pasa para Ø10 H11 (`+0,090/0,000 mm`), comparadores para planitud (≤ 0,05 mm) y rugosímetro (Ra ≤ 1,6 µm junta, Ra ≤ 3,2 µm taladros); auditoría CMM cada 20 piezas | 90 s/pieza de comprobaciones: 20 visual + 22 referencias/plano + 28 diámetros + 20 rugosidad; preparación 600 s/campaña para el conjunto TAP-04 |
-| Identificación y protección, incluida en TAP-04 | Identificar lote, revisión y estado en portapiezas; separadores y cubierta limpia sin contacto con junta; bastidor de planta | Por pieza, comprobar identificación, sequedad, protección y estado de liberación | 45 s/pieza de manipulación, identificación y protección; **TAP-04 completo `135,6 s/pieza`** eq. (`135 s` proceso + `0,6 s` prep.). No sumar de nuevo esos 45 s |
-
-El contorno exterior medido en Fusion sobre el STEP de entrega suma
-4.399,730 mm (nueve planos de junta, solo bucles exteriores; los taladros
-se cuentan por sus 14 bocas). La velocidad de rascado de 50 mm/s y los
-2,5 s/boca son hipótesis: el contorno exige 87,995 s, en lugar de asignar
-el mismo tiempo a caras de perímetro muy distinto. La accesibilidad del
-útil y el estado de arista deben comprobarse sin alterar la junta.
-
-Para lavado se estudian cuatro tapas de canto, inclinadas 15°, paso
-175 mm. Una caja conservadora de pieza 567×270×86 mm, con 50 mm libres
-por extremo de la envolvente del lote, cabe aritméticamente en una cámara
-800×800×600 mm. Esa comprobación no demuestra acceso de chorros, drenaje
-o secado. [NOYEN Compact 800](https://www.noyen.com/machines/compact-800/)
-publica cesta de esas dimensiones y cuerpo exterior 3.800×2.600×2.950 mm;
-no publica un ciclo que valide los 210 s propuestos. Se prevé transferir la
-cesta apoyada en carro, sin atribuir una elevación manual del lote al operario.
-Con cinco centros `TAP-01 E1` y llegadas regulares, la primera tapa de cada
-cesta espera tres intervalos (`3 × 311,272 / 5 = 186,763 s`). Esa espera se
-suma a la residencia de esa tapa sin ocupar la lavadora. El
-registro `balance-tapa.json#/residencia_fisica_serie_s` da **`397,363 s`**
-en `TAP-03` para esa primera tapa y **`1.127,130 s`** en el recorrido en serie.
-En el antecedente E0 con ocho centros, la espera era `166,227 s` y el total
-en serie `1.238,593 s`.
-
-Las auditorías propuestas añaden `300 s` CMM cada 20 piezas (`15 s/pieza`) y `900 s`
-de extracción cada 300 piezas (`3 s/pieza`), equivalente sobre `303.461 entradas/año`
-a **`1.264,4 h/año` de CMM y `252,9 h/año` de extracción (`1.517,3 h/año` de laboratorio)**.
-Son carga adicional compartida del laboratorio; no se presume capacidad libre.
-El tiempo de extracción presupuestado no prueba recuperación o eficacia
-del método. Un cambio de frecuencia o método modifica la carga.
-
-El lavado sigue al desbarbado. Manipular después con guantes y apoyos limpios;
-si un control o retoque recontamina la pieza, repetir la limpieza necesaria
-antes de liberarla. Retener no conformes en posición segregada junto a su
-detección, con identificación y bloqueo de expedición; no se define reparación.
-
-La [limpieza acuosa industrial de tapas HPDC documentada por NOYEN](https://www.noyen.com/case-study/final-cleaning-of-aluminum-covers-and-housings-for-car-electronic-control-unit-ecu/)
-apoya estudiar lavado, aclarado y secado, pero corresponde a otras piezas.
-Conforme a [ISO 16232:2018](https://www.iso.org/standard/70267.html), se adopta
-un límite gravimétrico residual de estudio de masa total ≤ 3,0 mg/tapa (partículas
-metálicas < 100 µm y no metálicas < 200 µm). Quedan fijadas en el estudio las
-prescripciones funcionales de diámetros (**Ø10 H11, `+0,090 / 0,000 mm` según ISO 286-2**), localización (Ø0,20 mm respecto a A|B|C),
-planitud de junta (≤ 0,05 mm), cota mecanizada (N·x = 82,141 ± 0,10 mm), rugosidad
-(Ra ≤ 1,6 µm en junta y Ra ≤ 3,2 µm en taladros), aristas ([−0,20; 0,0] mm) y limpieza (≤ 3,0 mg).
-El control dimensional en puesto y las auditorías de laboratorio CMM/gravimétrica
-cierran la cadena de aseguramiento de calidad, reservando a taller la cualificación física
-de penetración de chorros y cronometraje in situ.
+Los detalles de frecuencias compartidas (`1.517,3 h/año` de laboratorio) y criterios de aceptación de tapa se conservan en la [ficha técnica de la tapa](definicion-tecnica-piezas.md#ficha-de-tapa-de-culata). El lavado sigue al desbarbado con manipulación limpia; no conformes segregados en posición identificada sin reparación definida.
 
 #### Controles de parada, cuarentena y flujo de calidad de la tapa (`PC-TAP-1` a `PC-TAP-5`)
 
@@ -894,25 +609,13 @@ flowchart TD
 
 #### Resumen reproducible de recursos, residencia, sensibilidad y escenarios de `TAP-01`
 
-Para el programa de [rendimiento de fabricación](rendimiento-produccion.md) (`300.000` buenas/año; `303.461` entradas con `η = 0,9906`), apertura `5.640 h/año` (`takt nominal = 66,908104 s/entrada`), **VDI 3423 `A_T = 99,6 %`** en máquina CNC y **`f = 0,85`** únicamente en puestos manuales (tabla activa `E1` de `balance-tapa.json`):
+Para `300.000` buenas/año (`303.461` entradas con `η = 0,9906`, `5.640 h/año`, `takt = 66,908104 s/entrada`, **VDI 3423 `A_T = 99,6 %`** en máquina CNC y **`f = 0,85`** en puestos manuales; `results/fabricacion/balance-tapa.json` y `results/fabricacion/recuento-puestos.json`), el escenario activo **`E1` con ATC** (`4` conjuntos preajustados; `310,072 s` ciclo / `311,272 s` ocupación / `144,0 s` manuales) arroja para la familia tapa **`782,867 s/pz`** de ocupación equivalente, **`1.127,130 s/pz`** de residencia física en serie, **`580,995 s/pz`** de operario y **`15` puestos vigentes** (`2` `TAP-R` + **`5` `TAP-01` (`320,0 m²`)** + `4` `TAP-02` + `1` `TAP-03` + `3` `TAP-04`, más `1.517,3 h/año` de laboratorio). `E0` sin ATC (`443,272 s`, `7` CNCs VDI / `8` hist.) queda como antecedente, y los escenarios `2` (`261,272 s`, `4` CNCs con actuadores solapados) y `3` (`249,272 s`, `4` CNCs con sonda y `CP1/CP2`) quedan cuantificados sin activar (`#/comparativa_escenarios_TAP_01`).
 
-| Operación | Ocupación eq. (`s/pz`) | Residencia física (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Parque vigente (`VDI 3423` / `f`) | Sensibilidad `[0,80×..1,35×]` | Superficie (`m²`) |
-| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-| `TAP-R` (manual) | `90,600` | `90,600` | `90,000` | `2` | `2` *(en común: 7)* | `2..3` | `21,0` *(incremento `21,0`)* |
-| **`TAP-01` (E1 activo, ATC)** | **`311,272`** | `311,272` | `144,000` | **`5`** | **`5`** | **`4..7`** | **`320,0`** |
-| `TAP-02` (manual) | `192,295` | `192,295` | `191,995` | `3` | `4` | `3..5` | `36,0` |
-| `TAP-03` (lote `4`) | `53,100` | `397,363` | `20,000` | `1` | `1` | `1..2` | `49,0` |
-| `TAP-04` (manual) | `135,600` | `135,600` | `135,000` | `3` | `3` | `2..4` | `31,5` |
-| **Total familia tapa (`E1`)** | **782,867** | **1.127,130** | **580,995** | **14** | **15** | — | **`1.517,3 h/año` lab. (`CMM` + ext.)** |
-
-El parque vigente y `recuento-puestos.json` adoptan **E1** (`balance-tapa.json#/comparativa_escenarios_TAP_01/1`), mientras E0 (`443,272 s`, `7 nom / 7 VDI 3423`, `8` bajo histórico `0,85`) se conserva solo como antecedente preliminar sin ATC. Su aplicación al proceso sigue condicionada a la revisión estabilizada del amarre y a verificar el preajuste, la envolvente y el tiempo de los cuatro conjuntos de herramientas en el centro elegido.
-
-| Escenario `TAP-01` | Estado | Ciclo (`s`) | Ocupación (`s`) | Manual (`s`) | CNCs nom / `VDI 3423` *(hist. `0,85`)* | Superficie (`m²`) | Alcance técnico |
-| :---: | --- | ---: | ---: | ---: | :---: | ---: | --- |
-| 0 | Antecedente sin ATC | `442,072` | `443,272` | `324,0` | `7 / 7` *(8)* | `448` *(512 hist.)* | 1 cabezal + cambios/reglajes manuales (`amarres` base con salvedades). |
-| **1** | **Escenario activo (DES / `U-45-COM`)** | `310,072` | `311,272` | `144,0` | **`5 / 5`** *(6)* | **`320`** | ATC `4` conjuntos preajustados (`−180 s` manual, `+48 s` ATC). |
-| 2 | Cuantificado (sin activar) | `260,072` | `261,272` | `84,0` | `4 / 4` *(5)* | `256` | ATC `4` conjuntos + doble actuador automático `JI1/JI2` solapado. |
-| 3 | Cuantificado (sin activar) | `248,072` | `249,272` | `60,0` | `4 / 4` *(5)* | `256` | Escenario 2 + palpado por sonda (`12 s`) + contrapuntos `CP1/CP2` (`F139/F140`). |
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/fabricacion/balance-tapa.json --pointer /resumen_operario_y_ocupacion
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/fabricacion/balance-tapa.json --pointer /comparativa_escenarios_TAP_01
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/fabricacion/recuento-puestos.json --pointer /puestos
+```
 
 ## Fichas de operación y escenario de ruta completa
 

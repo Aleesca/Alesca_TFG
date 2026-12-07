@@ -46,19 +46,7 @@ Mide **732,7 × 156 × 160 mm** y pesa nominalmente **30,413 kg** a
 de forja. La [ruta](rutas-fabricacion.md#restricción-de-las-galerías) aplica
 la concesión de las galerías.
 
-| Zona | Entrada o reserva nominal | Condición de estudio |
-| --- | --- | --- |
-| Cinco apoyos y cuatro muñequillas | Ø69 y Ø65 mm | 2,5 mm radiales hasta Ø64 y Ø60 mm. Quedan 1,4 mm de desbaste tras descontar las partidas del presupuesto |
-| Brida y nariz | Ø156 y Ø36 mm | 2 mm radiales. El cono F067 lleva reserva local |
-| Extremos | X = −659,7 y +73 mm | 3 mm axiales por extremo. Quedan 2,75 mm para desbaste antes del refrentado de acabado |
-| Hombros y cara interior de brida F170 | 18 anillos de 0,5 mm axiales | 0,05 mm de margen. Una variación de entrada de 0,15 mm lo agota |
-| Cono y hombro de nariz | 1,414 mm normal en F067 y 1 mm axial en la zona muestreada de F068 | El muestreo no fija un mínimo global |
-| Brazos, contrapesos y collares | Contorno nominal conservado | Idealización sin salida de matriz ni tolerancias de forja |
-
-El presupuesto resta variación de entrada, localización, distorsión, saneado
-y acabado. Consulta el desglose y sensibilidades en
-`data/fabricacion/resultados/presupuesto-reservas-ciguenal.json`. Como marco
-de estudio se utiliza
+El presupuesto de reservas (`results/fabricacion/presupuesto-reservas-ciguenal.json`) asigna `2,5 mm` radiales en los `5` apoyos (`Ø69 mm`) y `4` muñequillas (`Ø65 mm`, quedando `1,4 mm` de desbaste), `2 mm` radiales en brida (`Ø156 mm`) y nariz (`Ø36 mm`), `3 mm` axiales por extremo (`X = −659,7` y `+73 mm`, `2,75 mm` de desbaste), `0,5 mm` axiales en los `18` anillos de hombros/brida (`0,05 mm` de margen, agotado con `0,15 mm` de variación), `1,414 mm` normal en cono `F067`, `1 mm` axial en la zona muestreada de `F068` y `2,5515–4,7361 mm` normal muestreada en los `17` acuerdos `R1,5` (manteniendo sin reserva brazos, contrapesos y collares `Ø71 mm`). Resta variación de entrada, localización, distorsión, saneado y acabado (`buscar_contexto.py --leer results/fabricacion/presupuesto-reservas-ciguenal.json --pointer /`). Como marco de estudio se utiliza
 [UNE-EN 10243-1:2000](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0023246)
 para forja en estampa en caliente. La clasificación S3 es preliminar, por
 caja CAD alineada. El ejemplo de la norma corresponde a otra pieza y queda
@@ -138,20 +126,7 @@ Las acciones de resultados históricos no son órdenes de reanudar un solver.
 
 ## Preformas nominales
 
-La entrada nominal de culata es [PF-CUL-J](#definición-lateral-adoptada-para-la-culata).
-Deriva de PF-CUL-02 y conserva sus reservas salvo el cambio lateral indicado
-en esa sección. Ambas son geometrías de estudio. Las superficies que no se
-mecanizan conservan el nominal de referencia, sin escalar el cuerpo completo.
-Salidas, llenado, fibra,
-integridad y variación de fundición requieren comprobaciones de suministro.
-
-| Zona | Entrada nominal elegida | Reserva o transformación |
-| --- | --- | --- |
-| Culata, inferior y cierres | z = −3 y 83,559146 mm | 3 mm normales a cada plano de entrega |
-| Culata, laterales de gases en PF-CUL-02 | y = ±92 mm | 2 mm por lateral hasta ±90 mm; conservar paredes de conductos |
-| Culata, guías | Prenúcleos coaxiales Ø3 mm | Mecanizar a Ø6; exterior Ø12 conservado |
-| Culata, asientos | Cámaras Ø30/34 de la referencia | Cajas Ø31/35 y fondos modelados. La reserva radial de 0,5 mm es la semidiferencia de esos diámetros de estudio; las cámaras no se desplazan en la preforma |
-| Culata, distribución | Catorce superficies parciales Ø9 | Reserva radial de 1 mm hasta las catorce caras Ø11 |
+La entrada nominal de culata es [PF-CUL-J](#definición-lateral-adoptada-para-la-culata). Deriva de `PF-CUL-02` y conserva sus reservas (`3 mm` normales en plano inferior `z = −3` y cierres `83,559146 mm`, prenúcleos coaxiales `Ø3 → Ø6 mm` en guías conservando exterior `Ø12`, `0,5 mm` radiales en cajas `Ø31/35`, `1 mm` radial en `14` superficies parciales `Ø9 → Ø11` de distribución, sustituyendo los `2 mm` laterales completos de `PF-CUL-02` por el pad y discos `B` de `PF-CUL-J`). Las superficies no mecanizadas conservan el nominal de referencia, sin escalar el cuerpo completo; llenado, fibra, integridad y variación de fundición requieren comprobaciones de suministro.
 
 Los balances siguientes de PF-CUL-02 conservan su alcance histórico.
 
@@ -229,38 +204,7 @@ comprobaciones separadas. El amarre base requiere la
 [revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada)
 antes de liberar el proceso.
 
-La comprobación geométrica de la herramienta de planeado CoroMill® 245
-(`data/cad/herramientas/tapa-planeado.stp`) en Fusion con giro de 180° alrededor de X
-sitúa el vértice axial más adelantado de corte de las plaquitas H10 (cota nativa
-z = −65,6549715523898 mm) en el plano de corte de junta z = 82,141 mm.
-Con esa orientación, el frente del cuerpo metálico de la fresa (cota nativa
-z = −63,57109373048873 mm) queda en z = 80,057 mm, es decir, 0,584 mm por fuera
-de la cara en bruto de la preforma (z = 80,641179 mm, hacia el husillo), garantizando
-que el cuerpo no penetra en el material y que la pasada axial de 1,5 mm se realiza
-exclusivamente por el filo de corte de las plaquitas (el CRP nativo z = −63,005061 mm
-queda en z = 79,491 mm).
-En el plano radial, la criba discreta a R90 mm alrededor de la zapata JI1 (radio 6 mm)
-arrojó colisión en sus 12 orientaciones (volumen máximo 0,0723 cm³), ya que las puntas
-de plaquita alcanzan un radio real de 86,444 mm (86,444 + 6 = 92,444 mm > 90 mm).
-El recorrido revisado a R100 mm proporciona una holgura libre calculada de
-100 − 86,444 − 6 = 7,556 mm, superando el margen de seguridad de 4 mm adoptado.
-El barrido continuo del conjunto y el cuerpo del portafresa se reservan a CAM y taller.
-
-Para el mandrinado, el modelo STEP disponible (`tapa-mandrinado.stp`) conserva la barra
-CXS-06-06 030TC05 en su configuración nominal a aprox. Ø6 mm; no se han reconstruido en CAD
-los sólidos reglado a Ø8 mm ni la segunda barra CXS-06-08 030TC05 reglada a Ø9,6 y Ø10 mm.
-La caja del cabezal mide 32 mm de diámetro exterior (radio 16 mm, envolvente supuesta Ø40 mm);
-frente a la distancia mínima de 29,072 mm entre los siete ejes de taladro y las zapatas JA1,
-JA2 y JA3 (radio 6 mm), la holgura radial libre es 29,072 − 16 − 6 = 7,072 mm
-(o 3,072 mm respecto a la envolvente supuesta Ø40 mm), manteniéndose como comprobación de
-estudio pendiente de contrastar con los montajes físicos reales.
-Durante el traslado del apriete central de JI1 a JI2, los contactos primarios A1, A2, A3
-y los topes B y C se conservan permanentemente apoyados bajo el modelo de precarga unilateral
-(reacción mínima en A1 de 1.125 N en ambas posiciones JI y presiones de 66,31 MPa bajo el
-apriete de 7.500 N y 43,10 MPa en A2, inferiores al límite de compresión de 80 MPa).
-Ese antecedente base (`amarres-tapa-culata-2026-11-07.json`) no incorporaba corte, peso,
-rozamiento, envolventes de zapata en B1/B2 ni flexión de la carcasa; su extensión completa se
-recoge a continuación.
+La comprobación geométrica de planeado (`data/cad/herramientas/tapa-planeado.stp`) sitúa el vértice axial de las plaquitas `H10` en `z = 82,141 mm` y el frente metálico del cuerpo en `z = 80,057 mm` (`0,584 mm` fuera de la preforma bruta `z = 80,641179 mm`), invalida el arco `R90` alrededor de `JI1` por colisión (`0,0723 cm³`) y valida **`R100`** (`7,556 mm > 4 mm` de holgura; detalles en `data/fabricacion/resultados/validacion-tapa.json`). En mandrinado (`tapa-mandrinado.stp` a `Ø6 mm`, `CXS-06-06 030TC05`), la envolvente `Ø32 mm` (`Ø40 mm` supuesta) guarda `7,072 mm` (`3,072 mm` vs `Ø40`) respecto a `JA1–JA3` (`63` poses discretas sin choque en la primera barra; quedan pendientes el barrido continuo CAM, la segunda barra y el portafresa real). Durante el traslado `JI1→JI2`, los apoyos `A1–A3`, `B` y `C` permanecen cargados bajo precarga unilateral (`1.125 N` mín. en `A1`, `≤ 66,31 MPa < 80 MPa`), pero el antecedente base (`amarres-tapa-culata-2026-11-07.json`) exigía la [revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada) detallada abajo.
 
 ### Presupuesto de reservas y tolerancias HPDC de la tapa
 
@@ -279,12 +223,7 @@ Para el espesor de pared (`11,50 mm` brutos en junta, tramo `> 10..16 mm`), el c
 incrementa la clase en +1 hasta `DCTG 10 = 2,2 mm`: con disposición simétrica (`±1,10 mm`),
 el extremo inferior (`10,40 mm`, reserva `0,40 mm`) no garantizaría el saneado completo tras
 localización y planitud, por lo que **conforme a §7.2 Nota 4 se especifica disposición
-asimétrica `+1,10 / −0,40 mm`** sobre los `11,50 mm` (`s_min = 1,10 mm` desde datum `A`):
-
-| Zona de la tapa | Nominal (`mm`) | Variación entrada (`mm`) | Localización 3-2-1 (`mm`) | Alabeo / flexión (`mm`) | Saneado piel (`mm`) | Acabado (`mm`) | Margen (`mm`) | Reserva mín. recepción (`mm`) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `TAP-1`: junta axial (`N·x = 82,141`) | `1,50` | `0,40` | `0,25` | `0,25` | `0,20` | `0,15` | **`0,25`** | **`1,10`** |
-| `TAP-2`: 7 taladros radial (`Ø7 → Ø10`) | `1,50` | `0,25` | `0,25` | `0,20` | `0,20` | `0,20` | **`0,40`** | **`1,25`** |
+asimétrica `+1,10 / −0,40 mm`** sobre los `11,50 mm` (`s_min = 1,10 mm` desde datum `A`). El desglose por partidas (`results/fabricacion/presupuesto-reservas-tapa.json#/presupuesto_zonas_mm`) fija para **`TAP-1` junta axial** (`1,50 mm` nominal, variación `0,40`, localización `0,25`, alabeo `0,25`, saneado `0,20`, acabado `0,15`) un margen de **`0,25 mm`** y reserva mínima en recepción de **`1,10 mm`**, y para **`TAP-2` 7 taladros** (`1,50 mm` nominal radial, variación `0,25`, localización `0,25`, alabeo `0,20`, saneado `0,20`, acabado `0,20`) un margen de **`0,40 mm`** y reserva mínima de **`1,25 mm`**.
 
 En recepción (`PC-TAP-1`), se exige **`s_min_medido − U ≥ 1,10 mm`** (`≥ 1,15 mm` con `U ≤ 0,05 mm`)
 y prenúcleos `Ø7 ≤ 7,50 mm`, sin liberación por promedio de lote.
@@ -351,80 +290,9 @@ conservan métodos, localizadores y límites, sin transferir resultados de probe
 
 ## Radios y llano de las cajas de culata
 
-Se define **CUL-E-02, revisión 1 de estudio**, en
-[culata-radios-estudio.f3d](../data/cad/estudio/culata-radios-estudio.f3d) y
-[STEP](../data/cad/estudio/culata-radios-estudio.step). Conserva los ocho
-ejes, cajas Ø31/35 y planos de fondo de CUL-E-01. Añade R0,08 mm en la
-unión pared exterior–fondo y R0,02 mm en la transición interior hacia la
-cámara Ø30/34. La traza identifica las caras y tokens de ambas transiciones.
+**CUL-E-02, revisión 1 de estudio** ([`culata-radios-estudio.f3d`](../data/cad/estudio/culata-radios-estudio.f3d), [STEP](../data/cad/estudio/culata-radios-estudio.step), `817` caras; contenido en `PF-CUL-02` sin alterar `CUL-E-01`) conserva ejes, cajas `Ø31/35` y fondos de `CUL-E-01` añadiendo `R0,08 mm` exterior (`≤ 0,100 mm`, `0,020 mm` de reserva) y `R0,02 mm` interior (`≤ 0,050 mm`). Fusion comprueba en las ocho cajas (`results/definicion-piezas/radios-culata-fusion.json`) un **llano nominal continuo de `0,400 mm`** (`≥ 0,350 mm`; escape `Ø31`: `r = 15,020–15,420 mm`, `38,252 mm²`; admisión `Ø35`: `r = 17,020–17,420 mm`, `43,279 mm²`), coaxialidad y normales en `16` puntos, sin verificar aún el apoyo ni la retención del inserto conjugado. Las longitudes axiales (`results/definicion-piezas/longitudes-cule02.json`) coinciden `< 0,001 mm` por familia (`11,424 / 5,641 mm` en escape y `11,847 / 1,048 mm` en admisión, medidas de sólido).
 
-Fusion comprueba cada una de las ocho cajas, sin extrapolar entre cámaras:
-
-| Familia | Cajas comprobadas | Radios límite del plano, mm | Llano nominal continuo, mm | Área del llano, mm² |
-| --- | --- | --- | --- | --- |
-| Escape Ø31 | 4 | 15,020–15,420 | 0,400 | 38,252 |
-| Admisión Ø35 | 4 | 17,020–17,420 | 0,400 | 43,279 |
-
-Cada fondo tiene dos círculos completos, dos lazos y el área anular
-correspondiente; sus vecinos son toros con radios menores 0,02 y 0,08 mm.
-En las ocho cajas se comprueba además la coaxialidad de los círculos del
-fondo, los toros y las paredes cilíndricas contiguas. Cada transición se
-verifica hacia el fondo y hacia su pared mediante geometría analítica y
-comparación de normales en 16 puntos de cada círculo completo. La traza
-identifica las caras y tokens de esas paredes. El llano nominal ocupa
-r=15,020–15,420 mm en escape y r=17,020–17,420 mm en admisión; esos
-intervalos describen el plano disponible del cuerpo. La compatibilidad del
-borde y la zona de contacto del inserto conjugado sigue sin verificarse y
-no se demuestra su retención.
-
-Las longitudes axiales de las caras cilíndricas de ese cuerpo están en
-`data/definicion-piezas/resultados/longitudes-cule02.json`.
-Los cuatro ejes de cada familia coinciden por debajo de 0,001 mm. Redondeadas
-a esa cifra:
-
-| Familia | Longitud del alojamiento Ø6, mm | Longitud de la pared cilíndrica de la caja, mm |
-| --- | --- | --- |
-| Escape | 11,424 | 5,641 |
-| Admisión | 11,847 | 1,048 |
-
-Son medidas del sólido. No son longitud útil de inserción, profundidad de
-inserto ni espesor mínimo. Los índices de cara valen solo para esta revisión.
-
-El cuerpo conserva un único sólido de 817 caras. Las reimportaciones F3D
-y STEP dan diferencia bidireccional vacía y PF-CUL-02 contiene el nuevo
-nominal. No se alteran los archivos de entrega de CUL-E-01 ni sus huellas.
-
-Se repite el acceso en los ocho ejes: vástago Ø5,8 y portaherramientas Ø20
-libres, envolvente ideal de cortador de caja con esquina R0,08 libre y sin
-choque con los diez localizadores/contrapuntos del montaje de guías/cajas.
-Cada disco Ø12 de ese montaje se vuelve a comprobar sobre el nuevo cuerpo.
-La separación de 0,001 mm usada en el booleano es numérica; no se declara
-holgura de proceso, herramienta comercial elegida ni programa CAM completo.
-
-Los radios son decisiones geométricas del estudio: AERA fundamenta el
-fondo plano y la pared recta, pero no prescribe estos valores. El nominal
-de 0,400 mm supera en 0,050 mm el criterio vigente de llano ≥0,350 mm.
-Se eligen máximos R exterior 0,100 e interior 0,050 mm; esa cuenta presupone
-el anillo de 0,500 mm y no sustituye medir el llano efectivo con sus
-errores de forma, diámetro y desbarbado. Para recepción de la interfaz se
-asigna U de estudio ≤0,010 mm al ancho: exigir `ancho medido − U ≥0,350 mm`
-en toda la circunferencia. Los radios se comprueban por perfil con la
-misma regla de banda de guarda aplicada a sus máximos. La capacidad real
-de mecanizado y de esa medición aún no está demostrada.
-El nominal exterior de 0,080 mm reserva 0,020 mm frente a su máximo de
-0,100 mm, en lugar de situar el nominal en el límite de aceptación. Los
-parámetros de radios (`data/fabricacion/radios-culata.json`) guardan estos
-valores y las cuotas U de radio y ancho.
-
-Faltan el radio/chaflán del inserto conjugado, su zona de contacto, ajuste,
-material y condiciones de montaje. Por ello el llano del cuerpo queda
-definido, pero no se acredita que el inserto apoye sobre él ni su retención.
-No se convierte el nominal CAD en una medida de pieza física.
-
-La verificación de revisiones (`data/definicion-piezas/resultados/revision-entrega-fusion.json`)
-registra la fecha y la correspondencia entre el cuerpo inspeccionado de Culata
-v3 y la copia de entrega. La comprobación se circunscribe a los cuerpos y
-revisiones identificados en ese registro.
+El acceso se repite en los ocho ejes (`vástago Ø5,8`, `portaherramientas Ø20`, cortador `R0,08` y discos `Ø12` libres frente a los diez localizadores/contrapuntos a `0,001 mm` numéricos, sin ser programa CAM ni holgura de proceso). Para recepción de interfaz (`data/fabricacion/radios-culata.json`), se exige `ancho medido − U ≥ 0,350 mm` (`U ≤ 0,010 mm`) y banda de guarda en perfiles de radio (AERA fundamenta fondo plano y pared recta, sin prescribir estas cotas ni demostrar capacidad real). La correspondencia con Culata v3 queda en `data/definicion-piezas/resultados/revision-entrega-fusion.json`.
 
 ## Objetivos de aceptación y controles
 
@@ -465,94 +333,15 @@ con el proveedor, sin atribuir mínimos T6 a T5. No se adopta un catálogo de de
 
 ### Entregas y reserva de PF-CUL-J
 
-El programa requiere **303.461 preformas admitidas a la ruta por año**
-(`η = 0,9906` y reserva estadística fijados en [rendimiento de fabricación](rendimiento-produccion.md)).
-La apertura BASE de referencia es de 235 jornadas productivas de 24 h
-(5.640 h), con un consumo de **1.291,3 preformas/jornada** o 430,4 por
-turno de ocho horas según `cadencia-objetivo.json#/cadencias`. El calendario
-de expedición de terminado se gestiona aparte. El rendimiento interno
-ya está incluido en el programa; el suministro debe cubrir por separado las
-reposiciones por rechazo de recepción y las piezas sacrificadas, cuyo
-volumen depende de los lotes reales.
+El programa exige **303.461 preformas admitidas/año** ([rendimiento de fabricación](rendimiento-produccion.md)) en `235` jornadas de `24 h` (`5.640 h`): consumo de **`1.291,3` preformas/jornada** (`430,4` por turno; `cadencia-objetivo.json#/cadencias`), debiendo el suministro reponer aparte rechazos de recepción y muestras. La política de almacenamiento (`almacenamiento-preliminar.json#/politica_entrada_y_retornables`) fija `12` preformas por bastidor (`1,20 × 1,00 × ≤ 1,50 m`, `≤ 1 t` bruta, `185,082 kg` netos de `PF-CUL-J` a `15,4235 kg` [nominal](definicion-tecnica-piezas.md#ficha-de-culata); tara y centro de gravedad por confirmar).
 
-La política de almacenamiento (`almacenamiento-preliminar.json#/politica_entrada_y_retornables`)
-prevé 12 preformas por bastidor de entrada de
-1,20 × 1,00 m, con altura cargada de hasta 1,50 m y 1 t bruta como
-límite de diseño. La PF-CUL-J pesa nominalmente 15,4235 kg según el
-volumen almacenado. La carga neta es de 185,082 kg por bastidor completo.
-Confirmar tara, altura con separadores, centro de gravedad y compatibilidad
-con horquillas, estantería y amarre. [Definición de PF-CUL-J](definicion-tecnica-piezas.md#ficha-de-culata)
+El **plan de suministro** prevé `5` entregas/jornada de **`21–22` bastidores (`252–264` preformas)** (`107–108` bastidores/día dentro de las ventanas de muelle, en vehículos con hasta `26` plazas en una capa = `4,81 t` netas; concentrarlo en `4` cargas completas + `1` de ajuste implicaría mínimo `973` viajes/año y `25.289` bastidores antes de mermas; [Schmitz Cargobull](https://www.cargobull.com/en/products/curtainsider/curtainsider-semi-trailer/s-cs-universal) · [Nolan Transport](https://www.nolantransport.com/transport-warehousing-customs-supplychain-systems/transport/fleet-equipment/)).
 
-**Plan de suministro de estudio:** cinco entregas por jornada productiva,
-de **21–22 bastidores (252–264 preformas) por entrega**. Programar 107 o
-108 bastidores diarios según el consumo, las existencias y el momento
-previsto de liberación. Mantener la secuencia de entregas dentro de las
-ventanas de muelle acordadas. La base comercial de una capa es de hasta
-26 posiciones para la huella de 1.200 × 1.000 mm. Confirmar la
-capacidad útil y el reparto de masa del vehículo concreto con el
-bastidor. Un viaje con 26 bastidores completos de culata lleva 4,81 t
-netas de piezas, a las que hay que sumar bastidores y separadores.
-[Schmitz Cargobull S.CS UNIVERSAL](https://www.cargobull.com/en/products/curtainsider/curtainsider-semi-trailer/s-cs-universal) ·
-[Nolan Transport, dimensiones de palé industrial](https://www.nolantransport.com/transport-warehousing-customs-supplychain-systems/transport/fleet-equipment/)
-
-Con 26 plazas verificadas, se puede estudiar concentrar la carga en
-cuatro entregas completas y una quinta de ajuste según saldo. Cuatro
-entregas aportan 1.248 preformas y dejan un déficit medio de 43,3 por
-jornada. El mínimo teórico anual de esta alternativa son 973 viajes
-con 25.289 bastidores, antes de fracciones por lote de calidad,
-reposiciones o muestras. El plan base de cinco ventanas permite
-distribuir el trabajo de recepción y probar su capacidad de liberación.
-
-| Cobertura de consumo | Preformas demandadas, redondeo superior | Bastidores | Plazas de preforma |
-| --- | ---: | ---: | ---: |
-| 1 jornada | 1.292 | 108 | 1.296 |
-| 2 jornadas | 2.583 | 216 | 2.592 |
-| 3 jornadas | 3.874 | 323 | 3.876 |
-
-Reservar **108 bastidores liberados** como protección ante una jornada
-productiva sin reposición liberada. Usar los otros 108 para el stock
-de ciclo, con un objetivo superior de **216 bastidores** tras reponer.
-Calcular las coberturas con el consumo anual dividido por 235 y
-redondear por bastidor. Programar sobre el saldo de piezas conformes
-y el tiempo hasta la siguiente liberación, con alerta si se prevé
-consumir la jornada de reserva. Ante una interrupción, confirmar que
-el lote sustituto puede entrar liberado en 24 h productivas. Si el
-escenario exige dos jornadas de protección más una de ciclo, la
-capacidad sube a 323 bastidores. [Reserva espacial y recepción](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+El plan de coberturas (`303.461 / 235` redondeado por bastidor de `12` plazas) requiere **`1.292` preformas (`108` bastidores, `1.296` plazas)** para `1` jornada, **`2.583` (`216` bastidores, `2.592` plazas)** para `2` jornadas y **`3.874` (`323` bastidores, `3.876` plazas)** para `3` jornadas. Se reservan **108 bastidores liberados** de protección (ante `24 h` sin reposición) más `108` de ciclo (**`216` bastidores objetivo**, subiendo a `323` con `2` jornadas de protección; [reserva espacial](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)).
 
 ### Recepción, liberación y retorno de los bastidores de culata
 
-El lote de calidad se define por colada, revisión, modalidad y carga T5.
-Un envío puede repartir o reunir lotes con su identidad conservada.
-Asignar cada bastidor a un solo lote, registrar cantidades, pieza,
-bastidor y albarán, y verificar la integridad de la carga al descargar.
-Las preparaciones de CUL-R tienen su propio contador de estudio.
-
-Pedir antes del envío el documento de inspección 3.1 y los informes
-trazables de tratamiento, geometría, dureza y ensayos del lote. En
-recepción, comprobar la correspondencia entre documentos y piezas y
-completar las verificaciones requeridas en el [plan de aceptación](#lote-muestras-y-aceptación).
-Los controles unitarios incluyen identidad, visual, geometría, tres
-huellas HBW y penetrantes en superficies accesibles. El expediente
-incluye tracción de una pieza del lote y examen interno en primera
-pieza y una por lote según `suministro-preformas.json#/culata/integridad`.
-Usar galgas solo si se cualifican para la característica, con su
-incertidumbre. Acordar qué controles se hacen en origen y cuáles en
-planta, con trazabilidad de los resultados. Calidad libera el lote
-tras comprobar la conformidad con banda de guarda. Un resultado
-pendiente o desfavorable retiene el lote, incluso si abarca varios
-envíos. Solo el material liberado repone la reserva.
-
-Separar vacíos de entrada, cargados y dañados. Al consumir las
-preformas, identificar, contar e inspeccionar los bastidores y
-separadores. Limpiar cuando proceda, separar los dañados y registrar
-los aptos para devolución. En el siguiente vehículo de reposición,
-tras descargar, devolver vacíos aptos disponibles al proveedor y
-confirmar el intercambio en albarán. El objetivo es devolver un vacío por cada
-bastidor recibido, con regularización de diferencias por viaje. Mantener
-el circuito de retorno de preformas separado del de terminado
-hasta acreditar compatibilidad. El parque de embalajes se calcula
-cuando se conozca el tiempo de retorno, reinspección y recarga.
+Cada lote de calidad se define por colada, revisión, modalidad y carga T5, asignando cada bastidor a un solo lote y documentando antes del envío certificado `3.1` e informes de tratamiento, geometría, dureza y ensayos. En recepción (`CUL-R`), se comprueban identidad, visual, geometría, tres huellas HBW y penetrantes accesibles, más tracción de una pieza por lote y examen interno en primera pieza y una por lote (`data/fabricacion/suministro-preformas.json#/culata/integridad`), con galgas cualificadas y banda de guarda. Solo Calidad libera el lote para reponer la reserva (cualquier pendiente o fallo retiene el lote completo). Los bastidores vacíos aptos se inspeccionan, segregan de los dañados y se devuelven `1:1` en el vehículo de reposición en circuito separado del de terminado hasta dimensionar el parque con tiempos reales de retorno.
 
 ## Definición lateral adoptada para la culata
 
@@ -695,16 +484,12 @@ sin atribuirlo a propiedades medidas T5.
 La cuota es el 20 % de T−U, o del semiancho bilateral tras U: elección del
 estudio, no exigencia universal. Equilibrio y reacciones positivas no prueban rigidez.
 
-| Característica | Cuota |
-| --- | --- |
-| Planitud global del inferior | 0,009 mm |
-| Planitud de cierres | 0,0052 mm |
-| Planitud de laterales | 0,009 mm |
+Las cuotas de rigidez (`results/definicion-piezas/rigidez-amarres.json#/cuotas`) fijan `0,009 mm` en planitud global del inferior, `0,0052 mm` en planitud de cierres y `0,009 mm` en planitud de laterales. El dictamen conserva la no adopción de `UTIL-CUL-02` (el incremento de corte supera las cuotas de forma y abre contactos en cierres, laterales y guías; tampoco se adopta la hipótesis coaxial de `1.000 N`) y mantiene las mallas auditadas de elasticidad sólida de culata sin solución de corte acreditada ni comparación de deformaciones convergidas, lo que no declara capacidad ni prueba imposibilidad de fabricación.
 
-| Caso | Dictamen y causa que se conserva |
-| --- | --- |
-| UTIL-CUL-02 | No adoptado: el incremento de corte supera las cuotas de forma y abre contactos en cierres, laterales y guías. La precarga sola entra; añadir cuatro discos no resuelve el corte. La hipótesis coaxial de 1.000 N es distinta y tampoco se adopta |
-| Elasticidad sólida de culata | Hay mallas auditadas, sin solución de corte acreditada ni comparación de deformaciones convergidas. No declara capacidad ni prueba imposibilidad de fabricación |
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/definicion-piezas/rigidez-amarres.json --pointer /cuotas
+.\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/definicion-piezas/longitudes-cule02.json --pointer /ejes
+```
 
 La auditoría de mallas (`data/definicion-piezas/resultados/mallas/export-calculix/auditoria-mallas-calculix.json`)
 comprueba conectividades/jacobianos, no elasticidad ni independencia de malla.
