@@ -81,7 +81,7 @@ la reserva local que invade cada zapata antes de usarla. Los índices de cara
 pertenecen a la revisión medida, no identifican caras de otra importación.
 
 Las consultas de corte (`data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json`),
-los comparadores de máquinas (`data/emplazamiento/fuentes/maquinas-candidatas-mecanizado.json`)
+los comparadores preliminares fechados de máquinas (`data/emplazamiento/fuentes/maquinas-candidatas-mecanizado.json`, `2026-11-02`, superados por el [inventario de equipos comerciales](inventario-equipos-comerciales.md) donde `Haas VF-4SS` quedó retirada por envolvente)
 y la estimación inicial de planeado (`data/fabricacion/fuerzas-planeado-preliminares.json`)
 conservan sus entradas y límites. Catálogo no significa propiedad medida,
 equipo elegido ni fuerza completa del caso. Las operaciones y tiempos de la

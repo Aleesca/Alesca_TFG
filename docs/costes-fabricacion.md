@@ -558,6 +558,178 @@ construcción a medida:
   todas las URLs, fechas y parámetros normativos o comparables quedan trazados en
   `data/costes/resultados/costes-emplazamiento-nave-v300000.json`.
 
+## Bloque 4.2a: Fábrica — Maquinaria CNC general (V300000)
+
+La evaluación reproducible de este sub-bloque y del censo eléctrico inicial para
+el Bloque 3 se genera con
+[`scripts/fabricacion/calcular_costes_maquinaria_cnc.py`](../scripts/fabricacion/calcular_costes_maquinaria_cnc.py)
+y se guarda en el almacén canónico SQLite en
+`data/costes/resultados/costes-maquinaria-cnc-v300000.json` y
+`data/costes/resultados/censo-electrico-v300000.json` (consulta pública del
+`2026-12-07`). Se valora sobre **tarifas publicadas en EUR tratadas como base
+neta B2B sin IVA por hipótesis de trabajo (sin confirmación expresa de exclusión
+de IVA ni Incoterm `EXW` en la lista Lagun ni en Landré NL; pendiente de
+confirmar en `RFQ`)**, para **equipos nuevos** con **`0 %` de descuento por
+flota** en base.
+
+### Parámetros internos de partida y configuración de flota (Nivel 1)
+
+- **Recuento y encaje `U-45`:** `51` máquinas activas (`45 CUL-01` = `8 CUL-BRUTO`
+  + `19 CUL-A` + `18 CUL-CIERRES`; `5 TAP-01`; `1 OP-20-1`), más la plaza de
+  reserva interior `OP-20-RES` (`unidades_base = 0`, excluida del CAPEX base y
+  de la suma eléctrica).
+- **Programa `V300000`:** `300.000` piezas buenas/año por familia y `5.640 h/año`
+  (`3` turnos × `8 h/turno` × `235` días laborables/año). En `operaciones-estudio.json`,
+  `CUL-01.5G` no exige expresamente refrigeración interna `TSC`, por lo que `TSC`
+  pasa a sensibilidad.
+- **Retirada previa de `Haas VF-4SS`:** excluida de la base, del inventario y de
+  las sensibilidades por envolvente (`Y = 508 < 650 mm` y `Z = 635 < 800 mm`;
+  incluso `VF-6/40..VF-9/40` quedan en `Z = 762 < 800 mm`).
+- **Regla de talla VMC (plataforma unificada de `50` centros):** `Lagun L1600`
+  (control FANUC 0i MF Plus; ficha oficial `X = 1.620`, `Y = 700`, `Z = 640 mm`
+  con luz husillo-mesa `65–705 mm`, mesa `1.700 × 620 mm`, `BBT40`, ATC `30`
+  `Ø76` contiguo / `Ø150 mm` alterno, `8.000 rpm` `15/22 kW` S1/S6 estándar,
+  cuerpo `3.800 × 3.040 × 2.900 mm`, `11.000 kg`, potencia instalada sin
+  opciones `29,5/36/28 kW` FAGOR/HEIDENHAIN/FANUC) es el menor escalón comercial
+  en EUR que cubre `CUL-01` al incorporar la extensión de columna OEM
+  `9320004L1416` (`+4.808 €`: literal *«Extra charge for higher column to reach
+  825mm. traverse on the Z axis (only for model L1600)»*; alimentación estándar
+  `400 V 3F 50 Hz`; `6,800 × 7,040 m = 47,87 m² ≤ 64,00 m²` en `U-45`).
+  **`Lagun L1400`** (`1.430 × 670 × 640 mm`) queda descartada porque la opción
+  `Z = 825 mm` es exclusiva *«only for model L1600»*. Al cubrir `Y = 700 mm` de
+  serie, se unifica la plataforma para los `45 CUL-01` y los `5 TAP-01`
+  (`Z = 640 ≥ 500 mm`), añadiendo también a `TAP-01` el husillo por correas de
+  **`12.000 rpm` (`+2.862 €/ud`)** porque el primer mandrinado (`vc = 200 m/min`
+  a `Ø7 mm`) requiere `~9.095 rpm` (`> 8.000 rpm` estándar). Como respaldo
+  documentado si la `RFQ` OEM no confirma recorrido útil `Z ≥ 800 mm` en `L1600`,
+  **`Lagun L2000`** ofrece `2.000 × 820 × 820 mm` nativos (`4.800 × 3.190 ×
+  3.385 mm` → `7,80 × 7,19 m = 56,08 m² ≤ 64,00 m²` orientado por el lado de
+  `5 m`, `19.000 kg`, `251.305 €` FANUC en la misma lista de septiembre de 2024).
+
+### Piso valorado de CAPEX (`51` máquinas activas) y frontera `RFQ`
+
+| Puesto / familia | Uds. | Modelo y configuración | Unitario (`€`) | CAPEX (`€`) | Partidas obligatorias `RFQ` / observaciones |
+| --- | ---: | --- | ---: | ---: | --- |
+| `CUL-01-BRUTO` (`3` ejes) | `8` | Lagun L1600 FANUC (`145.076`) + col. `Z=825` (`4.808`) + `12.000 rpm` (`2.862`) + extractor cadena (`6.491`) | `159.237,00` | `1.273.896,00` | Lista Export Sept `2024` (Nivel `2/3`). Confirmar tarifa EUR vigente y recorrido útil `Z ≥ 800 mm`. |
+| `CUL-01-A` (`3+1` ejes) | `19` | Mismo conjunto (`159.237`) + preinst. 4.º eje FANUC (`3.521`) | `162.758,00` | `3.092.402,00` | **`RFQ`:** indexador A (`≥ Ø450 mm`, centro `≥ 225 mm`) + puente/trunnion + contrapunto. |
+| `CUL-01-CIERRES` (`3+1` ejes) | `18` | Mismo conjunto (`159.237`) + preinst. 4.º eje FANUC (`3.521`) | `162.758,00` | `2.929.644,00` | **`RFQ`:** mismo conjunto eje A / puente / contrapunto. |
+| **Subtotal Culata (`CUL-01`)** | **`45`** | **Plataforma Lagun L1600** | — | **`7.295.942,00`** | **Más `37` conjuntos eje A (`RFQ`) y logística/instalación (`RFQ`).** |
+| `TAP-01` (`3` ejes) | `5` | Lagun L1600 FANUC (`145.076`) + `12.000 rpm` (`2.862`) + extractor cadena (`6.491`) (`Z=640 mm`, sin `18.000 rpm`) | `154.429,00` | `772.145,00` | **`RFQ`:** verificar fresa `Ø160 mm` (`R245-160Q40-12H`) en ATC `BBT40` (`Ø150 mm` máx. alternos: puesto sobredimensionado, carga manual o contraste `Ø114 mm` `RA200-114R38-13M`) y logística/instalación. |
+| `OP-20-1` (`cigüeñal` parcial) | `1` | `Haas ST-30L` (incluye plato hidráulico `254 mm` y contrapunto hidráulico programable) | `104.995,00` | `104.995,00` | Precio "desde" Landré NL (`2026-12-07`). **`RFQ`:** provisión `SRP-2` + luneta hidráulica + extractor. |
+| **Total piso valorado `4.2a`** | **`51`** | **Equipos nuevos, `0 %` descuento por flota** | — | **`8.173.082,00`** | **Base neta B2B sin IVA por hipótesis de trabajo; más partidas `RFQ` detalladas abajo.** |
+
+- **Advertencias sobre tarifas publicadas y contraste USD:** la lista Lagun
+  Export `septiembre 2024` es histórica y la URL original en `cnchungaria.hu`
+  devolvió HTTP `404` en la comprobación en vivo (recuperada desde copia
+  indexada el `2026-12-07`), además de no explicitar Incoterm `EXW` ni
+  exclusión de IVA; el precio Landré NL de `Haas ST-30L` (`104.995,00 €`) es un
+  precio publicado «desde» sin aclarar configuración final, Incoterm `EXW` ni
+  IVA. En consecuencia, todas las partidas de `4.2a` utilizan **tarifas
+  publicadas en EUR tratadas como base neta B2B sin IVA por hipótesis de
+  trabajo (sin confirmación expresa de exclusión de IVA ni Incoterm `EXW` en la
+  lista Lagun ni en Landré NL; pendiente de confirmar en `RFQ`)**. Como
+  contraste estadounidense no adoptado, Machine Tool Index (`2026-10-02`, fuente
+  secundaria no confirmada en la página primaria de Haas) recoge `119.995 USD`
+  que equivalen a **`110.441,79 €`** al cambio oficial BCE del `2026-12-07`
+  (`1 EUR = 1,0865 USD`, gráfico oficial) o **`111.096,19 €`** al boletín
+  previo del `2026-12-04` (`1,0801 USD`), excluyendo flete marítimo, aranceles,
+  *rigging*, impuestos e instalación.
+- **Líneas `RFQ` obligatorias dentro de `4.2a`:** (1) `37` conjuntos de
+  indexador eje A (`giro ≥ Ø450 mm`, altura de centro `≥ 225 mm`) +
+  puente/plato *trunnion* + contrapunto para `CUL-A` y `CUL-CIERRES` (la mesa
+  `DETRON GXA-320H` + contrapunto manual `210 mm` de la lista Lagun, `17.323 +
+  1.354 = 18.677 €`, solo aporta contexto porque `210 < 225 mm`, `2×210 = 420
+  < 450 mm`, y `DETRON GXA-400H` de `255 mm` más el puente carecen de tarifa EUR
+  publicada); (2) verificación OEM/herramienta en `5 × TAP-01` de la fresa de
+  planeado `Ø160 mm` (`CoroMill 245 R245-160Q40-12H`) en el ATC `BBT40` de
+  `L1600` (cuya ficha limita los puestos alternos a `Ø150 mm`: validar opción de
+  puesto sobredimensionado, carga manual o el contraste documentado `Ø114 mm`
+  `RA200-114R38-13M`); (3) confirmación OEM Lagun de tarifa EUR vigente y de que
+  `9320004L1416` aporta recorrido útil `Z ≥ 800 mm` en `L1600` (con `L2000` como
+  respaldo documentado); (4) provisión de luneta `SRP-2` + luneta hidráulica
+  completa + extractor de virutas en `OP-20-1`; y (5) entrega, descarga,
+  posicionamiento (*rigging*), instalación y puesta en marcha de las `51`
+  máquinas en partida separada de `4.2a` (`RFQ` sin tarifa unitaria publicada;
+  CIEMAT `BOE-B-2026-24947` de `150.000 €` agrupados solo como contexto no
+  desagregable).
+- **Exclusiones y dueños únicos fuera de `4.2a`:** sondas `WIPS` (Renishaw
+  `OMP60 + OTS AA`, `15.435 €/ud` en catálogo Lagun) excluidas de base por ser
+  **opcional no de serie indivisible**; `TSC` diferida a sensibilidades;
+  portaherramientas iniciales reutilizables en **Bloque `4.4`**; utillajes
+  dedicados y pórtico de `OP-20` en **Bloque `4.2b` / `RFQ`**; `SUP-05-06`
+  (fluidos y viruta centrales) y el resto de máquinas de cigüeñal y lavado
+  (`OP-30-50`, `OP-60/110`, `OP-70`, `OP-80`, `OP-90`, `OP-95`, `OP-100`,
+  `OP-120`, `OP-130`, `CUL-03`, `TAP-03`) en **Bloque `4.2b`**.
+
+### Anualización por familia (`Ley 27/2014` LIS art. 12.1.a) y sensibilidades
+
+En base se aplica el coeficiente lineal máximo de `Maquinaria` (`12,0 %` / `8,33`
+años; período máximo `18` años; en las sensibilidades `1` y `2` la amortización
+anual se calcula con las **fracciones exactas `1/18` y `56/225`**, sin redondear
+a `6` decimales):
+
+| Familia (referencia `300.000` buenas/año) | Uds. activas | CAPEX (`€`) | Amortización base `12,0 %` (`€/año`) | `€/pieza buena` | Alcance |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Culata (`CUL-01`) | `45` | `7.295.942,00` | `875.513,04` | `2,92` | Completo en `4.2a` (+ `RFQ` eje A, `Z=825` y puesta en marcha) |
+| Tapa de culata (`TAP-01`) | `5` | `772.145,00` | `92.657,40` | `0,31` | Completo en `4.2a` (+ `RFQ` `Ø160 mm` en ATC y puesta en marcha) |
+| Cigüeñal (`OP-20-1`) | `1` | `104.995,00` | `12.599,40` | `0,04` | **Parcial (`OP-20-1`)**; resto de máquinas en `4.2b` |
+| **Total Bloque `4.2a`** | **`51`** | **`8.173.082,00`** | **`980.769,84`** | ***No aplicable*** | **Sin cociente sobre `900.000` piezas** |
+
+*(Advertencia: no se calcula ningún cociente sobre `900.000` piezas porque
+`OP-20-1` cubre únicamente la operación inicial del cigüeñal y el resto de su
+parque pertenece al Bloque `4.2b`.)*
+
+| Escenario de sensibilidad | CAPEX `4.2a` (`€`) | Amortización (`€/año`) | Variación vs base |
+| --- | ---: | ---: | --- |
+| **Base (`51` uds, LIS `12,0 %`, `0 %` desc. flota)** | **`8.173.082,00`** | **`980.769,84`** | Referencia |
+| 1. Período máximo LIS (`18` años → fracción exacta `1/18 = 5,5556 %`) | `8.173.082,00` | `454.060,11` | `−526.709,73 €/año` |
+| 2. Multi-turno `RD 634/2015` art. 4.2 (`24 h/día`, fracción exacta `56/225 = 24,8889 %`, `~4,02` años) | `8.173.082,00` | `2.034.189,30` | `+1.053.419,46 €/año` *(cota superior de apertura `24 h/día` frente a utilización efectiva `82,50 %` en `OP-20-1`; excluye uso continuado y sujeto a `LIS art. 11.3`)* |
+| 3. Activación de `OP-20-RES` (`+1` `Haas ST-30L`) | `8.278.077,00` | `993.369,24` | `+104.995,00 €` CAPEX; `+12.599,40 €/año` (cigüeñal parcial `0,08 €/p`) |
+| 4. Dos tallas VMC (`45 Lagun L1600` + `5 CORMAK MILL1470` a `74.750,00 €/ud` ex VAT `cormak.de`) | `7.774.687,00` | `932.962,44` | `−398.395,00 €` CAPEX; `−47.807,40 €/año` (tapa `0,15 €/p`; ref. `cormak.nl` `71.192,56 €` = `−3.557,44 €/ud`; pte. discrepancia `BT40`/`BT50-24`, extractor, `Ø160 mm` ATC y `~9.095 rpm` vs `8.000 rpm`) |
+| 5. Preinstalación 4.º eje en `8 CUL-BRUTO` (`+3.521 €/ud`) | `8.201.250,00` | `984.150,00` | `+28.168,00 €` CAPEX; `+3.380,16 €/año` (+ `8` conj. eje A en `RFQ`) |
+| 6a. `TSC 20 bar` correas en `18 CUL-CIERRES` (`+6.944 €/ud`) | `8.298.074,00` | `995.768,88` | `+124.992,00 €` CAPEX; `+14.999,04 €/año` |
+| 6b. `TSC 40 bar` correas en `18 CUL-CIERRES` (`+13.358 €/ud`) | `8.413.526,00` | `1.009.623,12` | `+240.444,00 €` CAPEX; `+28.853,28 €/año` |
+
+- **Descuento por flota:** registrado explícitamente como
+  `no_evaluada_sin_evidencia_publica` al no haberse localizado tablas públicas de
+  descuento por volumen en Haas, Lagun, DMG MORI, Okuma, Hurco ni Mazak.
+- **Condición literal BOE y alcance en sensibilidad 2 (`RD 634/2015` art. 4.2):**
+  sobre el calendario vigente de `3` turnos (`3` turnos × `8 h/turno` × `235 d
+  = 5.640 h/año`), `coef_min + (coef_max − coef_min) × (24 / 8) = 1/18 + (0,12
+  − 1/18) × 3 = 56/225 = 24,8889 %` (calculado con la fracción exacta `56/225`),
+  recordando que *«Lo dispuesto en este apartado no será de aplicación a aquellos
+  elementos que por su naturaleza técnica deban ser utilizados de forma
+  continuada»*, que tomar `24 h/día` trata la apertura programada completa como
+  cota superior frente a la utilización efectiva (por ejemplo, `82,50 %` en
+  `OP-20-1`) y que la deducibilidad fiscal queda sujeta a inscripción contable
+  (`LIS art. 11.3`).
+
+### Censo eléctrico inicial para Bloque 3 (`censo-electrico-v300000.json`)
+
+El registro inicial del censo armoniza las claves en todos los equipos, separa
+los regímenes de husillo sin mezclar `S1` de VMC con potencia máxima del torno
+(`750,0 kW S1` / `1.100,0 kW S6` en `50` VMC frente a `22,4 kW máx.` en `1`
+`Haas ST-30L`, sin `S1` publicado), distingue la acometida base sin opciones de
+los periféricos pendientes, deja en `null` los parámetros propios de Energía
+(`factor_carga`, `factor_simultaneidad`, `cos_phi`, `horas_activas_ano`,
+`consumo_kwh_ano`, `tarifa_eur_kwh`) y excluye de la suma base a `OP-20-RES`
+(`unidades_base: 0`, `incluir_en_suma_base: false`, `unidades_reserva: 1`):
+
+| Puesto | Uds. base | Suma en base | Modelo | Husillo (`kW/ud`) | Acometida base sin opciones (`kW/ud`) | Aire comprimido | Periféricos excluidos / notas |
+| --- | ---: | :---: | --- | --- | --- | --- | --- |
+| `CUL-01-BRUTO` | `8` | Sí | Lagun L1600 (`12.000 rpm`) | `15,0 S1` / `22,0 S6` | `28,0` (`400 V 3F 50 Hz`) | `null` (sin dato OEM) | Excluye opción `12.000 rpm`, extractor de cadena y `TSC`. |
+| `CUL-01-A` | `19` | Sí | Lagun L1600 (`12.000 rpm`) | `15,0 S1` / `22,0 S6` | `28,0` (`400 V 3F 50 Hz`) | `null` (sin dato OEM) | Excluye opción `12.000 rpm`, extractor, servodrive/indexador 4.º eje y `TSC`. |
+| `CUL-01-CIERRES` | `18` | Sí | Lagun L1600 (`12.000 rpm`) | `15,0 S1` / `22,0 S6` | `28,0` (`400 V 3F 50 Hz`) | `null` (sin dato OEM) | Excluye opción `12.000 rpm`, extractor, servodrive/indexador 4.º eje y `TSC`. |
+| `TAP-01` | `5` | Sí | Lagun L1600 (`12.000 rpm`) | `15,0 S1` / `22,0 S6` | `28,0` (`400 V 3F 50 Hz`) | `null` (sin dato OEM) | Excluye opción `12.000 rpm`, extractor de cadena y `TSC`. |
+| `OP-20-1` | `1` | Sí | Haas ST-30L | `22,4 máx.` (`S1` no pub.) | `null` (`35 A @ 440 V` / `70 A @ 220 V`) | `113,0 l/min @ 6,9 bar` (`mín. 5,5 bar`) | Sin `kW`/`kVA` a `400 V` ni periféricos (transportador de virutas y luneta hidráulica opcionales) en guía OEM. |
+| `OP-20-RES` | `0` (`1` res.) | **No** | Haas ST-30L | `22,4 máx.` (`S1` no pub.) | `null` | `113,0 l/min @ 6,9 bar` | Reserva excluida de la suma base. |
+| **Resumen parcial `4.2a`** | **`51`** | — | — | **`750,0 kW S1` VMC (`1.100,0 S6`) + `22,4 kW máx.` torno** | **`1.400,0 kW` base sin opciones (`50` VMC)** | **`113,0 l/min` (`1` ud; `50` ptes.)** | **Pendientes: `1` torno sin FLA `400 V`/kVA + `50` extractores + `50` husillos `12.000 rpm` + `37` 4.º ejes sin `kW` OEM.** |
+
+- **Gestión de fuentes:** no se han ingerido nuevos PDFs en `scripts/fuentes.ps1`;
+  todas las URLs, fechas y referencias quedan trazadas en
+  `data/costes/resultados/costes-maquinaria-cnc-v300000.json` y
+  `data/costes/resultados/censo-electrico-v300000.json`.
+
 ## Orden de desarrollo posterior
 
 Los bloques cuantitativos se abren en entregables independientes y pequeños,
@@ -578,10 +750,16 @@ evitar que las partidas sin tarifa comercial bloqueen la transformación interna
    familia y `23` indirectos en bolsa de planta sin reparto), cerrando el corte
    de mantenimiento propio frente a las `4.664,0 h/año` fuera de turno
    (diferidas a `4.4`).
-4. **Bloque 4.2a — Maquinaria CNC general:** valoración orientativa de los `51`
-   centros de mecanizado de catálogo (`45 CUL-01`, `5 TAP-01`, `1 OP-20`,
-   excluyendo `OP-20-RES` y `OP-95` del CAPEX base) e inicio del censo de
-   potencias nominales (`kW`).
+4. **Bloque 4.2a — Maquinaria CNC general (`V300000`):** **completado**
+   (`2026-12-07`) con piso valorado para las `51` máquinas activas (`50 Lagun
+   L1600` + `1 Haas ST-30L`, excluyendo `OP-20-RES` del CAPEX base) sobre
+   tarifas publicadas en EUR tratadas como base neta B2B sin IVA por hipótesis
+   de trabajo (sin confirmación expresa de exclusión de IVA ni Incoterm `EXW`
+   en la lista Lagun ni en Landré NL; pendiente de confirmar en `RFQ`),
+   declarando en `RFQ` los `37` conjuntos de eje A `≥ Ø450 mm`, la verificación
+   de fresa `Ø160 mm` en ATC para `5 × TAP-01`, la confirmación de `Z ≥ 800 mm`
+   útil en `L1600`, los opcionales de `OP-20-1` y el transporte/instalación, e
+   inicio del censo eléctrico para el Bloque 3.
 5. **Bloque 4.3 — Estanterías y manutención interna:** traducción previa de los
    `13 + 3` pares medio–conductor a activos físicos de una sola flota y
    equipamiento de almacenes `5N/5N` (`ALM-ENT` y `ALM-PT`), descontando los
