@@ -85,7 +85,7 @@ STATION_SPECS = {
         "modulo_m": [8.0, 8.0],
         "estado_evidencia": "dato_registrado",
         "origen": "distribucion-planta.md / recuento-puestos.json (45 uds validadas VDI 3423 / DES)",
-        "nota_perifericos": "Cuerpo 5,0×4,0 m + bandas 1,5/2,0 m (comparador MAG-SPECHT450DUO/VF-4SS) y extracción localizada en origen.",
+        "nota_perifericos": "Cuerpo 5,0×4,0 m + bandas 1,5/2,0 m (comparador MAG-SPECHT450DUO/Lagun L1600, cuerpo 3,80×3,04 m) y extracción localizada en origen.",
     },
     "CUL-02": {
         "familia": "culata",
