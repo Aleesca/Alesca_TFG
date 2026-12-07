@@ -73,6 +73,7 @@ ambos añaden los módulos del proyecto al entorno del proceso.
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py estado
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
+.\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py vigencia --solo-datos
 ```
 
 La verificación contrasta integridad SQLite, relaciones declaradas, valores y
@@ -85,12 +86,19 @@ Los scripts que entran en las huellas de los contrastes de plantilla se
 extraen con saltos LF según [.gitattributes](../.gitattributes). Así se
 pueden comprobar las mismas huellas al cambiar de sistema operativo.
 
-Los lanzadores de la tarea histórica `TFG-ActualizarIndiceFabricacion`
-conservados en el repositorio —[`scripts/actualizar_indice_contexto.ps1`](../scripts/actualizar_indice_contexto.ps1)
-y [`scripts/actualizar_indice_contexto.vbs`](../scripts/actualizar_indice_contexto.vbs)—
-ejecutan `scripts/infra/buscar_contexto.py --actualizar` y la comprobación de
-integridad SQLite. La publicación de datos la realizan los productores al
-escribir en el almacén.
+`gestionar_datos.py vigencia` (opcionalmente con un documento concreto y
+`--solo-datos` o `--detalle`) inspecciona tanto `huellas_sha256` como
+`fuentes_sha256` en los documentos almacenados, ignora de forma segura los que
+no son objetos JSON, localiza los PDF movidos a `00_TFG_Fuentes` mediante
+`fuentes_externas.ruta_fuente()` antes de marcarlos ausentes y clasifica cada
+discrepancia en `datos`, `codigo` (`.py`) o `ruta_ausente` dentro de
+`resumen_causas`. Devuelve código `0` si todo coincide, `1` si hay
+discrepancias o faltan huellas en un documento concreto y `2` ante error de
+consulta.
+
+La publicación de datos la realizan los productores directamente al escribir en
+el almacén; `scripts/infra/buscar_contexto.py --actualizar` únicamente comprueba
+la integridad del almacén SQLite.
 
 El exportador de mallas ejecutado en IronPython escribe temporalmente cuatro
 salidas JSON físicas. Tras finalizar por completo la exportación, ejecutar
@@ -102,7 +110,8 @@ Si una salida física difiere de la base, la lectura falla para evitar usar una
 versión antigua inadvertidamente. La exportación CAD/Mechanical no se ha
 ejecutado para probar esta adaptación de rutas.
 
-`gestionar_datos.py inventario` enumera estáticamente los accesos de los módulos.
+`gestionar_datos.py inventario` enumera estáticamente los accesos de los módulos
+bajo `scripts/`, `src/` y `tests/`.
 `retirar` es una operación de migración: verifica todos los originales presentes
 antes de retirar ninguno. Un original con huella diferente impide la retirada.
 No usarla para eliminar datos nuevos sin importarlos y revisarlos primero.

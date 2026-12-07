@@ -1,4 +1,4 @@
-"""Consultas acotadas sobre el almacén SQLite canónico de data/results."""
+"""Consultas acotadas sobre el almacén SQLite canónico."""
 
 import argparse
 import json
@@ -90,9 +90,6 @@ def main():
     parser.add_argument("--pointer", default="")
     parser.add_argument("--limite", type=int, default=10)
     parser.add_argument("--base", type=Path, help="Base independiente de solo lectura")
-    parser.add_argument(
-        "--solo-base", action="store_true", help="Compatibilidad: ya no se leen JSON"
-    )
     parser.add_argument(
         "--actualizar", action="store_true", help="Comprobar el almacén canónico"
     )
