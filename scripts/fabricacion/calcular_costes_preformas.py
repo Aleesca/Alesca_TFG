@@ -1,4 +1,4 @@
-"""Registra las referencias de metal base y el estado abierto de preformas (V300000)."""
+"""Registra las referencias de metal base y el estado pendiente de estimación Nivel 3 de preformas (V300000)."""
 
 from pathlib import Path
 
@@ -52,7 +52,7 @@ def main() -> None:
     tapa_kg = [2.43, 2.53]
 
     payload = {
-        "alcance": "Bloque 1 (preformas/pieza bruta, V300000). Referencias aritméticas de metal base; coste de preforma conformada abierto por falta de tarifa pública equivalente.",
+        "alcance": "Bloque 1 (preformas/pieza bruta, V300000). Referencias aritméticas de metal base; coste de preforma conformada pendiente de estimación orientativa documentada (Nivel 3) sin recurrir a solicitudes de presupuesto externas.",
         "fecha_consulta": FECHA_CONSULTA,
         "fuentes_internas_sha256": {
             p.relative_to(ROOT).as_posix(): datos.digest(p)
@@ -78,7 +78,7 @@ def main() -> None:
                     "max": escalar(m_culata * cul_kg[1], entradas, buenas),
                     "limite": "Suma asíncrona (LME dic-2026 + prima PFA Si7 may-2026 DDP Alemania con CBAM, sin 0,5 % Cu).",
                 },
-                "preforma_conformada": {"estado": "pendiente_cotizacion", "eur_preforma": None, "eur_ano": None, "eur_pieza_buena": None},
+                "preforma_conformada": {"estado": "pendiente_estimacion_nivel_3", "eur_preforma": None, "eur_ano": None, "eur_pieza_buena": None},
             },
             "tapa_culata": {
                 "masa_bruta_kg": m_tapa,
@@ -90,7 +90,7 @@ def main() -> None:
                     "max": escalar(m_tapa * tapa_kg[1], entradas, buenas),
                     "limite": "Lingote DIN 226/A380 DAP Europa (flete no separable); sin rendimiento HPDC, conversión ni molde.",
                 },
-                "preforma_conformada": {"estado": "pendiente_cotizacion", "eur_preforma": None, "eur_ano": None, "eur_pieza_buena": None},
+                "preforma_conformada": {"estado": "pendiente_estimacion_nivel_3", "eur_preforma": None, "eur_ano": None, "eur_pieza_buena": None},
             },
             "ciguenal": {
                 "masa_bruta_kg": m_ciguenal,
@@ -101,7 +101,7 @@ def main() -> None:
                     "ref_minorista": escalar(m_ciguenal * 2.10, entradas, buenas),
                     "limite": "Barra minorista Ø100 mm +QT sin IVA ni fecha/flete; Ovako y Sidenor solo publican recargos sin precio base SBQ. Comforsa (8.000 t) limita longitud a 600 mm < 732,7 mm.",
                 },
-                "preforma_conformada": {"estado": "pendiente_cotizacion", "eur_preforma": None, "eur_ano": None, "eur_pieza_buena": None},
+                "preforma_conformada": {"estado": "pendiente_estimacion_nivel_3", "eur_preforma": None, "eur_ano": None, "eur_pieza_buena": None},
             },
         },
         "fuentes": FUENTES,

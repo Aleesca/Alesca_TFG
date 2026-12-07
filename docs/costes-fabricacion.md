@@ -96,8 +96,8 @@ El coste de fabricación en planta se organiza en **cuatro bloques de recurso** 
 
 ## Qué queda fuera
 
-Quedan fuera de la frontera del estudio de costes por requerir cotizaciones
-comerciales o estructura empresarial ajenas al alcance académico:
+Quedan fuera de la frontera del estudio de costes por corresponder a la
+estructura comercial y corporativa ajena al coste de fabricación en planta:
 
 - Logística externa de entrada y salida.
 - Comercialización y distribución al cliente (entendida como entrega externa; la
@@ -106,8 +106,8 @@ comerciales o estructura empresarial ajenas al alcance académico:
   fabricación.
 
 Quedan además fuera de este documento las claves detalladas de imputación de
-los bloques de Fábrica y Transformación interna, cualquier oferta comercial
-vinculante y cualquier edición en `TFG_Memoria/`.
+los bloques de Fábrica y Transformación interna y cualquier edición en
+`TFG_Memoria/`.
 
 ## Trazabilidad de datos y estimaciones orientativas
 
@@ -140,9 +140,13 @@ Requisitos mínimos de documentación al estimar cada partida futura:
   utillaje. Una cotización de metal base respalda solo el componente de materia
   prima, no la preforma conformada completa.
 
-Una estimación orientativa documentada aporta un orden de magnitud trazable para
-el estudio académico; no constituye una oferta vinculante ni un presupuesto
-cerrado de planta.
+Una estimación orientativa documentada aporta un orden de magnitud trazable y
+autosuficiente para el estudio académico, dentro de los límites explícitos de
+sus hipótesis y comparables. **El estudio de costes se sostiene por sí mismo
+dentro de estos tres niveles, sin depender de solicitudes de presupuesto ni de
+ofertas comerciales externas:** cualquier partida sin tarifa pública directa se
+cierra dentro del propio modelo mediante estimación orientativa documentada
+(Nivel 3) con fuentes, ajustes reproducibles e intervalos explícitos.
 
 ## Bloque 1: Preformas / pieza bruta (`V300000`)
 
@@ -184,19 +188,22 @@ canales o rebaba), la conversión, los utillajes, los tratamientos y los ensayos
 
 ### Estado del coste de preforma conformada
 
-No se han localizado tarifas públicas europeas ni ajustes reproducibles que
-respalden cerrar un valor adoptado o un intervalo defendible de preforma
-conformada para `303.461` unidades/año en ninguna de las tres familias. Por
-rigor metodológico, el coste adoptado del bloque queda **abierto (pendiente de
-cotización industrial RFQ)** en lugar de completarse con multiplicadores sin
-respaldo:
+No se han localizado tarifas públicas europeas directas de preforma conformada
+para `303.461` unidades/año en ninguna de las tres familias. Descartado el
+recurso a solicitudes de presupuesto externas por ser inviable en el alcance del
+TFG, el cierre de este bloque requiere construir una **estimación orientativa
+documentada (Nivel 3)** autosuficiente (materia prima con rendimiento metálico,
+conversión por proceso y amortización de utillajes a partir de literatura
+técnica y comparables reproducibles). Mientras se elabora dicho modelo Nivel 3,
+la capa de preforma conformada queda registrada como **pendiente de estimación
+Nivel 3**:
 
-| Familia | Estado | `€/preforma` | `€/año` | `€/pieza buena` | Partidas sin respaldo público que debe cubrir la RFQ |
+| Familia | Estado | `€/preforma` | `€/año` | `€/pieza buena` | Partidas que deberá modelar la estimación Nivel 3 |
 | --- | --- | :---: | :---: | :---: | --- |
-| Culata (`PF-CUL-J`) | Pendiente de cotización | `—` | `—` | `—` | Lingote `AlSi7MgCu0.5` `EXW`, conversión GDC con machos y rendimiento metálico, amortización de coquillas/cajas de machos, `T5`, certificado `3.1` y END. |
-| Tapa de culata | Pendiente de cotización | `—` | `—` | `—` | Conversión HPDC y rendimiento metálico interno, molde e insertos recurrentes a `303.461 u/año`, desbarbado/granallado, `PC-TAP-1` y desglose `EXW`. |
-| Cigüeñal | Pendiente de cotización | `—` | `—` | `—` | Barra/palanquilla SBQ `42CrMo4` gran serie, forja en estampa pesada y aprovechamiento por rebaba, juegos de matrices, `+QT` post-forja, END (`UT`/`MT`) y desglose `EXW`. |
-| **Total bloque preformas** | **Abierto** | `—` | `—` | `—` | El coste de fabricación en planta no puede sumarse hasta cerrar las tres familias. |
+| Culata (`PF-CUL-J`) | Pendiente de estimación (Nivel 3) | `—` | `—` | `—` | Lingote `AlSi7MgCu0.5` `EXW`, conversión GDC con machos y rendimiento metálico, amortización de coquillas/cajas de machos, `T5`, certificado `3.1` y END. |
+| Tapa de culata | Pendiente de estimación (Nivel 3) | `—` | `—` | `—` | Conversión HPDC y rendimiento metálico interno, molde e insertos recurrentes a `303.461 u/año`, desbarbado/granallado, `PC-TAP-1` y ajuste a condición `EXW`. |
+| Cigüeñal | Pendiente de estimación (Nivel 3) | `—` | `—` | `—` | Barra/palanquilla SBQ `42CrMo4` gran serie, forja en estampa pesada y aprovechamiento por rebaba, juegos de matrices, `+QT` post-forja, END (`UT`/`MT`) y ajuste a condición `EXW`. |
+| **Total bloque preformas** | **Pendiente de estimación (Nivel 3)** | `—` | `—` | `—` | El coste de fabricación en planta se sumará al cerrar la estimación Nivel 3 de las tres familias. |
 
 ### Comparables contextuales no equivalentes y restricciones técnicas
 
@@ -221,8 +228,9 @@ respaldo:
 - **Restricción de capacidad en forja de cigüeñal:** Comforsa (España) publica
   capacidad de forja bruta de cigüeñales en prensa de `8.000 t` hasta `40 kg`
   (cubre los `30,413 kg`), pero con longitud máxima de **`600 mm`**, inferior a
-  los **`732,7 mm`** de la preforma del caso. Cualquier RFQ de cigüeñal deberá
-  confirmar expresamente capacidad dimensional y prensa adecuada (>8.000 t).
+  los **`732,7 mm`** de la preforma del caso. Este límite técnico acota el tipo
+  de línea de forja pesada (`>8.000 t`) que debe tomarse como referencia en la
+  estimación Nivel 3 del cigüeñal.
 - **Gestión de fuentes:** no se han incorporado PDFs externos al gestor de
   fuentes (`scripts/fuentes.ps1`) porque ninguna cifra de esos documentos
   contextuales se adopta como precio de preforma; todas las URL, emisores y
@@ -567,10 +575,9 @@ y se guarda en el almacén canónico SQLite en
 `data/costes/resultados/costes-maquinaria-cnc-v300000.json` y
 `data/costes/resultados/censo-electrico-v300000.json` (consulta pública
 vigente del `2026-12-07`, sin enlaces `404`). Se valora sobre **tarifas publicadas en EUR
-tratadas como base neta B2B sin IVA por hipótesis de trabajo (Landré NL no
-confirma expresamente exclusión de IVA ni Incoterm `EXW`; pendiente de confirmar
-en `RFQ`)**, para **equipos nuevos** con **`0 %` de descuento por flota** en
-base.
+adoptadas como base neta B2B sin IVA por hipótesis de trabajo (Landré NL no
+desglosa expresamente IVA ni condiciones de entrega `EXW` en su precio «desde»)**,
+para **equipos nuevos** con **`0 %` de descuento por flota** en base.
 
 ### Parámetros internos de partida y configuración de flota (Nivel 1)
 
@@ -612,59 +619,59 @@ base.
 - **Torno de bancada larga (`OP-20-1`, alcance parcial en cigüeñal) — `Haas
   ST-30L`:** publicado en Landré NL (**`desde 104.995,00 €`**, `HTTP 200`;
   incluye plato hidráulico de `254 mm` y contrapunto hidráulico programable;
-  `22,4 kW` máx., `Z = 1.587 mm`, `113 l/min @ 6,9 bar`), con `SRP-2` + luneta
-  hidráulica + extractor de virutas en `RFQ`.
+  `22,4 kW` máx., `Z = 1.587 mm`, `113 l/min @ 6,9 bar`), quedando fuera de la
+  base valorada la provisión `SRP-2`, la luneta hidráulica y el extractor de
+  virutas por carecer de tarifa pública EUR.
 
-### Piso valorado de CAPEX (`51` máquinas activas) y frontera `RFQ`
+### Base valorada de CAPEX (`51` máquinas activas) y partidas fuera de base
 
-| Puesto / familia | Uds. | Modelo y configuración | Unitario (`€`) | CAPEX (`€`) | Partidas obligatorias `RFQ` / observaciones |
+| Puesto / familia | Uds. | Modelo y configuración | Unitario (`€`) | CAPEX (`€`) | Partidas fuera de base (Nivel 3 pendiente) / observaciones |
 | --- | ---: | --- | ---: | ---: | --- |
-| `CUL-01-BRUTO` (`3` ejes) | `8` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `1.151.960,00` | **`RFQ`:** `Z ≥ 800 mm` (`−38 mm` en `VF-6/40` base), `12.000 rpm`, extractor de virutas y logística/instalación. |
-| `CUL-01-A` (`3+1` ejes) | `19` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `2.735.905,00` | **`RFQ`:** accionamiento + mesa `4.º eje ≥ Ø450 mm` (centro `≥ 225 mm`; ref. `Haas HRT310` `228,60 mm`) + puente/trunnion + contrapunto, `Z ≥ 800 mm`, `12.000 rpm` y extractor. |
-| `CUL-01-CIERRES` (`3+1` ejes) | `18` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `2.591.910,00` | **`RFQ`:** mismo conjunto eje A / puente / contrapunto, `Z ≥ 800 mm`, `12.000 rpm` y extractor. |
-| **Subtotal Culata (`CUL-01`)** | **`45`** | **Plataforma comparable `Haas VF-6/40` (geom. `Lagun L2000`)** | — | **`6.479.775,00`** | **Más `37` conjuntos eje A, opcionales `Z`/`12.000 rpm`/extractor y logística/instalación (`RFQ`).** |
-| `TAP-01` (`3` ejes) | `5` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `719.975,00` | **`RFQ`:** fresa `Ø160 mm` (`R245-160Q40-12H`) en ATC (`L2000` `BBT40` limita alternos a `Ø150 mm` y `VF-6/40` `30+1` a `Ø152 mm` con adyacentes vacíos: exige ATC/configuración alternativa o contraste `Ø114 mm` `RA200-114R38-13M`; carga manual exigiría reevaluar ciclo `E1`), `12.000 rpm` (`~9.095 rpm`) y extractor. |
-| `OP-20-1` (`cigüeñal` parcial) | `1` | `Haas ST-30L` (incluye plato hidráulico `254 mm` y contrapunto hidráulico programable) | `104.995,00` | `104.995,00` | Precio «desde» Landré NL (`2026-12-07`). **`RFQ`:** provisión `SRP-2` + luneta hidráulica + extractor. |
-| **Total piso valorado `4.2a`** | **`51`** | **Equipos nuevos, `0 %` descuento por flota** | — | **`7.304.745,00`** | **Base neta B2B sin IVA por hipótesis de trabajo; más partidas `RFQ` detalladas abajo.** |
+| `CUL-01-BRUTO` (`3` ejes) | `8` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `1.151.960,00` | **Fuera de base:** `Z ≥ 800 mm` (`−38 mm` en `VF-6/40` base), `12.000 rpm`, extractor de virutas y logística/instalación. |
+| `CUL-01-A` (`3+1` ejes) | `19` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `2.735.905,00` | **Fuera de base:** accionamiento + mesa `4.º eje ≥ Ø450 mm` (centro `≥ 225 mm`; ref. `Haas HRT310` `228,60 mm`) + puente/trunnion + contrapunto, `Z ≥ 800 mm`, `12.000 rpm` y extractor. |
+| `CUL-01-CIERRES` (`3+1` ejes) | `18` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `2.591.910,00` | **Fuera de base:** mismo conjunto eje A / puente / contrapunto, `Z ≥ 800 mm`, `12.000 rpm` y extractor. |
+| **Subtotal Culata (`CUL-01`)** | **`45`** | **Plataforma comparable `Haas VF-6/40` (geom. `Lagun L2000`)** | — | **`6.479.775,00`** | **No incluye `37` conjuntos eje A, opcionales `Z`/`12.000 rpm`/extractor ni logística/instalación (Nivel 3 pendiente).** |
+| `TAP-01` (`3` ejes) | `5` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `719.975,00` | **Fuera de base:** ajuste para fresa `Ø160 mm` (`R245-160Q40-12H`) en ATC (`L2000` `BBT40` limita alternos a `Ø150 mm` y `VF-6/40` `30+1` a `Ø152 mm` con adyacentes vacíos: exige ATC/configuración alternativa o contraste `Ø114 mm` `RA200-114R38-13M`; carga manual exigiría reevaluar ciclo `E1`), `12.000 rpm` (`~9.095 rpm`) y extractor. |
+| `OP-20-1` (`cigüeñal` parcial) | `1` | `Haas ST-30L` (incluye plato hidráulico `254 mm` y contrapunto hidráulico programable) | `104.995,00` | `104.995,00` | Precio «desde» Landré NL (`2026-12-07`). **Fuera de base:** provisión `SRP-2` + luneta hidráulica + extractor. |
+| **Total base valorada `4.2a`** | **`51`** | **Equipos nuevos, `0 %` descuento por flota** | — | **`7.304.745,00`** | **Base neta B2B sin IVA por hipótesis de trabajo; partidas fuera de base detalladas abajo.** |
 
 - **Advertencias sobre tarifas publicadas y contraste USD:** las tarifas de
   Landré NL para `Haas VF-6/40` (`desde 143.995,00 €`) y `Haas ST-30L` (`desde
   104.995,00 €`, ambas `HTTP 200` a `2026-12-07`) son precios publicados «desde»
-  sin desglose de configuración final ni confirmación expresa de exclusión de
-  IVA ni Incoterm `EXW`. En consecuencia, todas las partidas de `4.2a` utilizan
-  **tarifas publicadas en EUR tratadas como base neta B2B sin IVA por hipótesis
-  de trabajo (Landré NL no confirma expresamente exclusión de IVA ni Incoterm
-  `EXW`; pendiente de confirmar en `RFQ`)**. Como contraste estadounidense no
+  sin desglose de configuración final ni mención expresa de exclusión de IVA o
+  Incoterm `EXW`. En consecuencia, todas las partidas de `4.2a` utilizan
+  **tarifas publicadas en EUR adoptadas como base neta B2B sin IVA por hipótesis
+  de trabajo**. Como contraste estadounidense no
   adoptado para `Haas ST-30L`, Machine Tool Index (`2026-10-02`, fuente
   secundaria no confirmada en la página primaria de Haas) recoge `119.995 USD`
   que equivalen a **`110.441,79 €`** al cambio oficial BCE del `2026-12-07`
   (`1 EUR = 1,0865 USD`, gráfico oficial) o **`111.096,19 €`** al boletín
   previo del `2026-12-04` (`1,0801 USD`), excluyendo flete marítimo, aranceles,
   *rigging*, impuestos e instalación.
-- **Líneas `RFQ` obligatorias dentro de `4.2a`:** (1) `37` conjuntos de
+- **Partidas de configuración y puesta en marcha no valoradas en la base de
+  `4.2a` (pendientes de estimación Nivel 3):** (1) `37` conjuntos de
   accionamiento de 4.º eje + indexador eje A (`giro ≥ Ø450 mm`, altura de
   centro `≥ 225 mm`) + puente/plato *trunnion* + contrapunto para `CUL-A` y
   `CUL-CIERRES` (`Haas HRT310` aporta únicamente geometría con centro `228,60 mm`
   → volteo `Ø457,2 mm`, sin tarifa EUR nueva publicada; la referencia de `12.000 €`
   en Machineseeker es equipo usado y queda solo como contexto no adoptado);
-  (2) confirmación OEM en los `50` VMC de recorrido útil `Z ≥ 800 mm` (`−38 mm`
-  en `Haas VF-6/40` base frente a `820 mm` de serie en `Lagun L2000`), husillo
-  `12.000 rpm` (`8.100 rpm` base en `VF-6/40` / `8.000 rpm` base en `L2000`) y
-  extractor de virutas; (3) verificación OEM/herramienta en `5 × TAP-01` de la
+  (2) ajuste de configuración en los `50` VMC para recorrido útil `Z ≥ 800 mm`
+  (`−38 mm` en `Haas VF-6/40` base frente a `820 mm` de serie en `Lagun L2000`),
+  husillo `12.000 rpm` (`8.100 rpm` base en `VF-6/40` / `8.000 rpm` base en
+  `L2000`) y extractor de virutas; (3) compatibilidad en `5 × TAP-01` de la
   fresa de planeado `Ø160 mm` (`CoroMill 245 R245-160Q40-12H`) en ATC (`Lagun
-  L2000` `BBT40` limita puestos alternos a `Ø150 mm`; validar en `VF-6/40`
-  `30+1` puesto sobredimensionado, carga manual o el contraste `Ø114 mm`
-  `RA200-114R38-13M`); (4) provisión de luneta `SRP-2` + luneta hidráulica
-  completa + extractor de virutas en `OP-20-1`; y (5) entrega, descarga,
-  posicionamiento (*rigging*), instalación y puesta en marcha de las `51`
-  máquinas en partida separada de `4.2a` (`RFQ` sin tarifa unitaria publicada;
-  CIEMAT `BOE-B-2026-24947` de `150.000 €` agrupados solo como contexto no
-  desagregable).
+  L2000` `BBT40` limita puestos alternos a `Ø150 mm`; evaluar puesto
+  sobredimensionado, carga manual o el contraste `Ø114 mm` `RA200-114R38-13M`);
+  (4) provisión de luneta `SRP-2` + luneta hidráulica completa + extractor de
+  virutas en `OP-20-1`; y (5) entrega, descarga, posicionamiento (*rigging*),
+  instalación y puesta en marcha de las `51` máquinas en partida separada de
+  `4.2a` (sin tarifa unitaria pública; CIEMAT `BOE-B-2026-24947` de `150.000 €`
+  agrupados solo como contexto no desagregable).
 - **Exclusiones y dueños únicos fuera de `4.2a`:** sondas de palpado (`WIPS`)
   y refrigeración interna `TSC` excluidas de base (sin tarifa pública EUR viva
   `HTTP 200` para equipo nuevo; `CUL-01.5G` no exige `TSC` expresamente);
   portaherramientas iniciales reutilizables en **Bloque `4.4`**; utillajes
-  dedicados y pórtico de `OP-20` en **Bloque `4.2b` / `RFQ`**; `SUP-05-06`
+  dedicados y pórtico de `OP-20` en **Bloque `4.2b`**; `SUP-05-06`
   (fluidos y viruta centrales) y el resto de máquinas de cigüeñal y lavado
   (`OP-30-50`, `OP-60/110`, `OP-70`, `OP-80`, `OP-90`, `OP-95`, `OP-100`,
   `OP-120`, `OP-130`, `CUL-03`, `TAP-03`) en **Bloque `4.2b`**.
@@ -678,8 +685,8 @@ a `6` decimales):
 
 | Familia (referencia `300.000` buenas/año) | Uds. activas | CAPEX (`€`) | Amortización base `12,0 %` (`€/año`) | `€/pieza buena` | Alcance |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Culata (`CUL-01`) | `45` | `6.479.775,00` | `777.573,00` | `2,59` | Completo en `4.2a` (+ `RFQ` eje A, `Z ≥ 800`, `12.000 rpm`, extractor y puesta en marcha) |
-| Tapa de culata (`TAP-01`) | `5` | `719.975,00` | `86.397,00` | `0,29` | Completo en `4.2a` (+ `RFQ` `Ø160 mm` en ATC, `12.000 rpm`, extractor y puesta en marcha) |
+| Culata (`CUL-01`) | `45` | `6.479.775,00` | `777.573,00` | `2,59` | Base `4.2a` (excluye eje A, `Z ≥ 800`, `12.000 rpm`, extractor y puesta en marcha) |
+| Tapa de culata (`TAP-01`) | `5` | `719.975,00` | `86.397,00` | `0,29` | Base `4.2a` (excluye ajuste ATC `Ø160 mm`, `12.000 rpm`, extractor y puesta en marcha) |
 | Cigüeñal (`OP-20-1`) | `1` | `104.995,00` | `12.599,40` | `0,04` | **Parcial (`OP-20-1`)**; resto de máquinas en `4.2b` |
 | **Total Bloque `4.2a`** | **`51`** | **`7.304.745,00`** | **`876.569,40`** | ***No aplicable*** | **Sin cociente sobre `900.000` piezas** |
 
@@ -747,13 +754,15 @@ VF-6/40`, deja en `null` los parámetros propios de Energía (`factor_carga`,
 ## Orden de desarrollo posterior
 
 Los bloques cuantitativos se abren en entregables independientes y pequeños,
-priorizando los bloques con mayor peso económico y trazabilidad pública para
-evitar que las partidas sin tarifa comercial bloqueen la transformación interna:
+priorizando los bloques con mayor peso económico y trazabilidad pública directa,
+y cerrando las partidas sin tarifa publicada mediante estimaciones orientativas
+documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
 
 1. **Bloque 1 — Preformas / pieza bruta (`V300000`):** búsqueda y registro de
-   referencias públicas completados (`2026-12-06`); referencias de metal base
-   cuantificadas y coste de preforma conformada **abierto** a la espera de
-   cotizaciones industriales equivalentes (`RFQ`).
+   referencias públicas de metal base completados (`2026-12-06`); pendiente de
+   cierre mediante estimación orientativa documentada (Nivel 3) que incorpore
+   rendimiento metálico, conversión por proceso y amortización de utillajes para
+   sostener la capa de preforma por sí misma.
 2. **Bloque 4.1 — Fábrica: emplazamiento y nave (`V300000`):** **completado**
    (`2026-12-06`) con carácter orientativo para la parcela `I-12` de Tarancón y
    la nave `U-45` comercial.
@@ -764,27 +773,27 @@ evitar que las partidas sin tarifa comercial bloqueen la transformación interna
    familia y `23` indirectos en bolsa de planta sin reparto), cerrando el corte
    de mantenimiento propio frente a las `4.664,0 h/año` fuera de turno
    (diferidas a `4.4`).
-4. **Bloque 4.2a — Maquinaria CNC general (`V300000`):** **completado**
-   (`2026-12-07`) con piso valorado en fuentes **100 % vivas (`HTTP 200`)**
-   para las `51` máquinas activas (`50 Haas VF-6/40` como comparable económico
-   Nivel 3 sobre referencia geométrica `Lagun L2000` + `1 Haas ST-30L`,
-   excluyendo `OP-20-RES` del CAPEX base) sobre tarifas publicadas en EUR
-   tratadas como base neta B2B sin IVA por hipótesis de trabajo (Landré NL no
-   confirma expresamente exclusión de IVA ni Incoterm `EXW`; pendiente de
-   confirmar en `RFQ`), declarando en `RFQ` los `37` conjuntos de eje A `≥
-   Ø450 mm`, el cierre de `Z ≥ 800 mm` / `12.000 rpm` / extractores, la
-   verificación de fresa `Ø160 mm` en ATC para `5 × TAP-01`, los opcionales de
-   `OP-20-1` y el transporte/instalación, e inicio del censo eléctrico para el
-   Bloque 3.
+4. **Bloque 4.2a — Maquinaria CNC general (`V300000`):** **base completada**
+   (`2026-12-07`) en fuentes **100 % vivas (`HTTP 200`)** para las `51` máquinas
+   activas (`50 Haas VF-6/40` como comparable económico Nivel 3 sobre referencia
+   geométrica `Lagun L2000` + `1 Haas ST-30L`, excluyendo `OP-20-RES` del CAPEX
+   base) sobre tarifas publicadas en EUR adoptadas como base neta B2B sin IVA
+   por hipótesis de trabajo, registrando por separado las partidas de
+   configuración y puesta en marcha pendientes de estimación Nivel 3 (`37`
+   conjuntos de eje A `≥ Ø450 mm`, ajuste de `Z ≥ 800 mm` / `12.000 rpm` /
+   extractores, compatibilidad de fresa `Ø160 mm` en ATC para `5 × TAP-01`,
+   opcionales de `OP-20-1` y transporte/instalación), e inicio del censo
+   eléctrico para el Bloque 3.
 5. **Bloque 4.3 — Estanterías y manutención interna:** traducción previa de los
    `13 + 3` pares medio–conductor a activos físicos de una sola flota y
    equipamiento de almacenes `5N/5N` (`ALM-ENT` y `ALM-PT`), descontando los
    `2` muelles ya capitalizados en `4.1` y capturando potencias de carga.
 6. **Bloque 4.2b — Maquinaria especial y auxiliares:** resto del parque
    comercial vigente (`28` máquinas con cantidades `3 OP-80 / 4 OP-90 / 3 OP-120`
-   más auxiliares y metrología `SUP-03`/`SUP-04`), valorando en Nivel 2/3 lo
-   respaldado por comparables reproducibles, declarando en `RFQ` el resto con
-   cobertura explícita y cerrando el censo de potencias (`kW`).
+   más auxiliares y metrología `SUP-03`/`SUP-04`), valorado íntegramente en
+   Nivel 2/3 mediante comparables reproducibles y estimaciones orientativas
+   documentadas con intervalos y límites de validez explícitos, y cerrando el
+   censo de potencias (`kW`).
 7. **Bloque 3 — Energía:** consumo eléctrico sobre el censo de potencias y
    estados capturado en `4.2a`/`4.3`/`4.2b` más servicios de nave
    `U-45`/`SUP-08` y tarifa industrial española vigente.
@@ -795,6 +804,7 @@ evitar que las partidas sin tarifa comercial bloqueen la transformación interna
 9. **Eje operativo — Proceso y consolidación (`V300000`):** cierre único final
    con reparto por uso de los bloques compartidos a las tres familias (`€/año` y
    `€/pieza buena` sobre `300.000`), cuantificación de subactividad, **Coste de
-   Transformación en Planta** con trazabilidad de partidas cerradas frente a
-   pendientes y expresión paramétrica del **Coste de Fabricación en Planta**
-   mientras el Bloque 1 permanezca en `RFQ`.
+   Transformación en Planta** y **Coste de Fabricación en Planta** cerrados de
+   forma autosuficiente (incorporando la estimación Nivel 3 de preformas del
+   Bloque 1 y los complementos Nivel 3 de `4.2a`), con trazabilidad de fuentes,
+   intervalos y sensibilidades.

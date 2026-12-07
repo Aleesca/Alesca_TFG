@@ -15,7 +15,7 @@ DESTINO_CENSO = ROOT / "data/costes/resultados/censo-electrico-v300000.json"
 FECHA_CONSULTA = "2026-12-07"
 DIAS_LABORABLES_ANO, TURNOS_DIA, HORAS_TURNO = 235, 3, 8.0
 
-# Tarifas EUR vivas (HTTP 200, 2026-12-07), tratadas como base neta B2B sin IVA por hipótesis de trabajo (confirmar en RFQ)
+# Tarifas EUR vivas (HTTP 200, 2026-12-07), adoptadas como base neta B2B sin IVA por hipótesis de trabajo
 PRECIO_HAAS_VF6_40_EUR = 143995.0
 PRECIO_HAAS_ST30L_EUR = 104995.0
 PRECIO_CORMAK_MILL1470_DE_EUR = 71192.44
@@ -51,7 +51,7 @@ FUENTES = [
     {"id": "HAAS-ST30L-TECH", "emisor": "Haas Automation", "fecha": "vigente", "valor": "ST-30L: 22,4 kW máx., plato 254 mm, Z=1587 mm, aire 113 l/min @ 6,9 bar", "url": "https://haascnc.com/reference-container/Technical-Details/Machines/Lathes/st-30l.html"},
     {"id": "HAAS-ST30L-STANDARD", "emisor": "Haas Automation", "fecha": "vigente", "valor": "Equipamiento estándar ST-30L (plato 254 mm y contrapunto hidráulico)", "url": "https://www.haascnc.com/hr/machines/lathes/st/models/standard/st-30l.html"},
     {"id": "HAAS-ST30L-PREINSTALL", "emisor": "Haas Automation", "fecha": "vigente", "valor": "35 A @ 440 VAC / 70 A @ 220 VAC 3F (sin FLA 400 V ni kVA); aire mín. 5,5 bar", "url": "https://haascnc.com/pre-install-guide/st-30l"},
-    {"id": "HAAS-SRP2", "emisor": "Haas Automation", "fecha": "vigente", "valor": "Provisión de luneta SRP-2 (opción RFQ)", "url": "https://haascnc.com/reference-container/Technical-Details/Options/product-options/srp-2.html"},
+    {"id": "HAAS-SRP2", "emisor": "Haas Automation", "fecha": "vigente", "valor": "Provisión de luneta SRP-2 (opción de configuración sin tarifa pública EUR)", "url": "https://haascnc.com/reference-container/Technical-Details/Options/product-options/srp-2.html"},
     {"id": "MTI-HAAS-ST30L", "emisor": "Machine Tool Index", "fecha": "2026-10-02", "valor": "Contraste US secundario no adoptado: 119.995 USD", "url": "https://machinetoolindex.com/machines/haas-st-30l"},
     {"id": "BCE-FX-GRAFICO-20261207", "emisor": "BCE", "fecha": "2026-12-07", "valor": "1 EUR = 1,0865 USD", "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html"},
     {"id": "BCE-FX-PDF-20261204", "emisor": "BCE", "fecha": "2026-12-04", "valor": "1 EUR = 1,0801 USD", "url": "https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/12/20261204.pdf"},
@@ -199,16 +199,16 @@ def calcular_modelo(e: dict) -> dict:
         }
 
     return {
-        "alcance": "Bloque 4.2a: Maquinaria CNC general (V300000). Piso orientativo para 51 máquinas activas nuevas (0 % desc. flota), alcance parcial en cigüeñal (solo OP-20-1), tarifas EUR vivas sin IVA por hipótesis de trabajo (confirmar en RFQ).",
+        "alcance": "Bloque 4.2a: Maquinaria CNC general (V300000). Base orientativa para 51 máquinas activas nuevas (0 % desc. flota), alcance parcial en cigüeñal (solo OP-20-1), tarifas EUR vivas adoptadas como base neta B2B sin IVA por hipótesis de trabajo; partidas de configuración sin tarifa pública registradas por separado para su estimación Nivel 3.",
         "fecha_consulta": FECHA_CONSULTA,
         "fuentes_internas_sha256": e["sha256"],
         "parametros_internos_nivel_1": {k: v for k, v in e.items() if k != "sha256"},
         "totales_base": base,
         "sensibilidades": sensibilidades,
-        "partidas_rfq_4_2a": [
+        "partidas_no_valoradas_en_base_4_2a": [
             "37 conjuntos 4.º eje (accionamiento + mesa >= Ø450 mm / centro >= 225 mm, ref. geom. Haas HRT310 + puente + contrapunto)",
-            "50 VMC: confirmación OEM Z >= 800 mm (-38 mm en VF-6/40 vs 820 mm Lagun L2000), husillo 12.000 rpm y extractor de virutas",
-            "5 TAP-01: verificación ATC fresa Ø160 mm (R245-160Q40-12H; contraste Ø114 mm RA200-114R38-13M)",
+            "50 VMC: ajuste de configuración Z >= 800 mm (-38 mm en VF-6/40 vs 820 mm Lagun L2000), husillo 12.000 rpm y extractor de virutas",
+            "5 TAP-01: compatibilidad ATC fresa Ø160 mm (R245-160Q40-12H; contraste Ø114 mm RA200-114R38-13M)",
             "OP-20-1: provisión de luneta (SRP-2) + luneta hidráulica + extractor de virutas",
             "Entrega, rigging, instalación y puesta en marcha de las 51 máquinas",
         ],
@@ -241,7 +241,7 @@ def calcular_censo_electrico(e: dict) -> dict:
             "potencia_husillo_max_kw": None,
             "potencia_acometida_base_sin_opciones_kw": 36.0,
             "potencia_acometida_kva": None,
-            "tension_alimentacion": "400 V 3F 50 Hz (ref. UE; confirmar en RFQ)",
+            "tension_alimentacion": "400 V 3F 50 Hz (estándar trifásico industrial UE; hipótesis de trabajo)",
             "corriente_plena_carga_ref_oem": None,
             "aire_comprimido": None,
             **energia_nula,
