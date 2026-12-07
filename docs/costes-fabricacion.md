@@ -558,6 +558,192 @@ construcción a medida:
   todas las URLs, fechas y parámetros normativos o comparables quedan trazados en
   `data/costes/resultados/costes-emplazamiento-nave-v300000.json`.
 
+## Bloque 4.2a: Fábrica — Maquinaria CNC general (V300000)
+
+La evaluación reproducible de este sub-bloque y del censo eléctrico inicial para
+el Bloque 3 se genera con
+[`scripts/fabricacion/calcular_costes_maquinaria_cnc.py`](../scripts/fabricacion/calcular_costes_maquinaria_cnc.py)
+y se guarda en el almacén canónico SQLite en
+`data/costes/resultados/costes-maquinaria-cnc-v300000.json` y
+`data/costes/resultados/censo-electrico-v300000.json` (consulta pública
+vigente del `2026-12-07`, sin enlaces `404`). Se valora sobre **tarifas publicadas en EUR
+tratadas como base neta B2B sin IVA por hipótesis de trabajo (Landré NL no
+confirma expresamente exclusión de IVA ni Incoterm `EXW`; pendiente de confirmar
+en `RFQ`)**, para **equipos nuevos** con **`0 %` de descuento por flota** en
+base.
+
+### Parámetros internos de partida y configuración de flota (Nivel 1)
+
+- **Recuento y encaje `U-45`:** `51` máquinas activas (`45 CUL-01` = `8 CUL-BRUTO`
+  + `19 CUL-A` + `18 CUL-CIERRES`; `5 TAP-01`; `1 OP-20-1`), más la plaza de
+  reserva interior `OP-20-RES` (`unidades_base = 0`, excluida del CAPEX base y
+  de la suma eléctrica).
+- **Programa `V300000`:** `300.000` piezas buenas/año por familia y `5.640 h/año`
+  (`3` turnos × `8 h/turno` × `235` días laborables/año). En `operaciones-estudio.json`,
+  `CUL-01.5G` no exige expresamente refrigeración interna `TSC`, por lo que `TSC`
+  no entra en el piso base.
+- **Retirada previa de `Haas VF-4SS`:** excluida previamente de los
+  comparadores activos por envolvente (`Y = 508 < 650 mm` y `Z = 635 < 800 mm`).
+- **Comparador geométrico VMC (`Z ≥ 800 mm` de serie) — `Lagun L2000`:** cubre
+  nativamente **`X = 2.000, Y = 820, Z = 820 mm`** (cubre `CUL-01` `900 × 650 ×
+  800 mm` y `TAP-01` `800 × 700 × 500 mm` sin suplementos de columna), cono
+  `BBT40`, husillo estándar `8.000 rpm` (`18,5/26 kW` S1/S6) con opción
+  `12.000 rpm`, ATC `30` (`Ø76 mm` contiguo / `Ø150 mm` alterno) y cuerpo
+  **`4,800 × 3,190 × 3,385 m`** (`19.000 kg` → **`7,80 × 7,19 m = 56,08 m² ≤
+  64,00 m²`** en `U-45` orientando `4,80 m` según el eje de `5,0 m`), con
+  potencia instalada sin opciones de `36 kW` (FANUC) / `24 kW` (FAGOR) / `42 kW`
+  (HEIDENHAIN) y sin caudal de aire comprimido publicado.
+- **Comparable económico Nivel 3 VMC (`50` centros) — `Haas VF-6/40`:** al no
+  existir tarifa pública EUR viva (`HTTP 200`) para `Lagun L2000`, se adopta
+  como **comparable económico Nivel 3** el **`Haas VF-6/40`** publicado en
+  Landré NL (**`desde 143.995,00 €`**, `HTTP 200`; ficha oficial Haas UK
+  `1.626 × 813 × 762 mm`, `CT/BT40`, `8.100 rpm`, `22,4 kW` potencia máxima de
+  husillo, ATC `30+1`, `113 l/min @ 6,9 bar`). Se documentan explícitamente sus
+  diferencias frente a los requisitos de `CUL-01`/`TAP-01`: déficit de **`−38 mm`
+  en `Z`** (`762` vs `800 mm`), husillo base de **`8.100 rpm`** (`< 12.000 rpm`
+  en `CUL-01.1` y `< ~9.095 rpm` en `TAP-01`), y opcionales obligatorios no
+  desglosados en el precio «desde» de Landré NL (extractor de virutas, husillo
+  `12.000 rpm`, accionamiento + mesa giratoria `4.º eje ≥ Ø450 mm` + puente +
+  contrapunto en `37` máquinas y verificación `Ø160 mm` en ATC de `5 TAP-01`).
+  Como **comparador geométrico de 4.º eje**, **`Haas HRT310`** publica altura
+  de centro de **`228,60 mm`** (volteo `Ø457,2 mm ≥ Ø450 mm`), mientras que la
+  referencia usada de `12.000 €` en Machineseeker queda estrictamente como
+  contexto no adoptado.
+- **Torno de bancada larga (`OP-20-1`, alcance parcial en cigüeñal) — `Haas
+  ST-30L`:** publicado en Landré NL (**`desde 104.995,00 €`**, `HTTP 200`;
+  incluye plato hidráulico de `254 mm` y contrapunto hidráulico programable;
+  `22,4 kW` máx., `Z = 1.587 mm`, `113 l/min @ 6,9 bar`), con `SRP-2` + luneta
+  hidráulica + extractor de virutas en `RFQ`.
+
+### Piso valorado de CAPEX (`51` máquinas activas) y frontera `RFQ`
+
+| Puesto / familia | Uds. | Modelo y configuración | Unitario (`€`) | CAPEX (`€`) | Partidas obligatorias `RFQ` / observaciones |
+| --- | ---: | --- | ---: | ---: | --- |
+| `CUL-01-BRUTO` (`3` ejes) | `8` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `1.151.960,00` | **`RFQ`:** `Z ≥ 800 mm` (`−38 mm` en `VF-6/40` base), `12.000 rpm`, extractor de virutas y logística/instalación. |
+| `CUL-01-A` (`3+1` ejes) | `19` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `2.735.905,00` | **`RFQ`:** accionamiento + mesa `4.º eje ≥ Ø450 mm` (centro `≥ 225 mm`; ref. `Haas HRT310` `228,60 mm`) + puente/trunnion + contrapunto, `Z ≥ 800 mm`, `12.000 rpm` y extractor. |
+| `CUL-01-CIERRES` (`3+1` ejes) | `18` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `2.591.910,00` | **`RFQ`:** mismo conjunto eje A / puente / contrapunto, `Z ≥ 800 mm`, `12.000 rpm` y extractor. |
+| **Subtotal Culata (`CUL-01`)** | **`45`** | **Plataforma comparable `Haas VF-6/40` (geom. `Lagun L2000`)** | — | **`6.479.775,00`** | **Más `37` conjuntos eje A, opcionales `Z`/`12.000 rpm`/extractor y logística/instalación (`RFQ`).** |
+| `TAP-01` (`3` ejes) | `5` | Comparable Nivel 3 `Haas VF-6/40` (`desde` Landré NL; ref. geom. `Lagun L2000`) | `143.995,00` | `719.975,00` | **`RFQ`:** fresa `Ø160 mm` (`R245-160Q40-12H`) en ATC (`L2000` `BBT40` limita alternos a `Ø150 mm` y `VF-6/40` `30+1` a `Ø152 mm` con adyacentes vacíos: exige ATC/configuración alternativa o contraste `Ø114 mm` `RA200-114R38-13M`; carga manual exigiría reevaluar ciclo `E1`), `12.000 rpm` (`~9.095 rpm`) y extractor. |
+| `OP-20-1` (`cigüeñal` parcial) | `1` | `Haas ST-30L` (incluye plato hidráulico `254 mm` y contrapunto hidráulico programable) | `104.995,00` | `104.995,00` | Precio «desde» Landré NL (`2026-12-07`). **`RFQ`:** provisión `SRP-2` + luneta hidráulica + extractor. |
+| **Total piso valorado `4.2a`** | **`51`** | **Equipos nuevos, `0 %` descuento por flota** | — | **`7.304.745,00`** | **Base neta B2B sin IVA por hipótesis de trabajo; más partidas `RFQ` detalladas abajo.** |
+
+- **Advertencias sobre tarifas publicadas y contraste USD:** las tarifas de
+  Landré NL para `Haas VF-6/40` (`desde 143.995,00 €`) y `Haas ST-30L` (`desde
+  104.995,00 €`, ambas `HTTP 200` a `2026-12-07`) son precios publicados «desde»
+  sin desglose de configuración final ni confirmación expresa de exclusión de
+  IVA ni Incoterm `EXW`. En consecuencia, todas las partidas de `4.2a` utilizan
+  **tarifas publicadas en EUR tratadas como base neta B2B sin IVA por hipótesis
+  de trabajo (Landré NL no confirma expresamente exclusión de IVA ni Incoterm
+  `EXW`; pendiente de confirmar en `RFQ`)**. Como contraste estadounidense no
+  adoptado para `Haas ST-30L`, Machine Tool Index (`2026-10-02`, fuente
+  secundaria no confirmada en la página primaria de Haas) recoge `119.995 USD`
+  que equivalen a **`110.441,79 €`** al cambio oficial BCE del `2026-12-07`
+  (`1 EUR = 1,0865 USD`, gráfico oficial) o **`111.096,19 €`** al boletín
+  previo del `2026-12-04` (`1,0801 USD`), excluyendo flete marítimo, aranceles,
+  *rigging*, impuestos e instalación.
+- **Líneas `RFQ` obligatorias dentro de `4.2a`:** (1) `37` conjuntos de
+  accionamiento de 4.º eje + indexador eje A (`giro ≥ Ø450 mm`, altura de
+  centro `≥ 225 mm`) + puente/plato *trunnion* + contrapunto para `CUL-A` y
+  `CUL-CIERRES` (`Haas HRT310` aporta únicamente geometría con centro `228,60 mm`
+  → volteo `Ø457,2 mm`, sin tarifa EUR nueva publicada; la referencia de `12.000 €`
+  en Machineseeker es equipo usado y queda solo como contexto no adoptado);
+  (2) confirmación OEM en los `50` VMC de recorrido útil `Z ≥ 800 mm` (`−38 mm`
+  en `Haas VF-6/40` base frente a `820 mm` de serie en `Lagun L2000`), husillo
+  `12.000 rpm` (`8.100 rpm` base en `VF-6/40` / `8.000 rpm` base en `L2000`) y
+  extractor de virutas; (3) verificación OEM/herramienta en `5 × TAP-01` de la
+  fresa de planeado `Ø160 mm` (`CoroMill 245 R245-160Q40-12H`) en ATC (`Lagun
+  L2000` `BBT40` limita puestos alternos a `Ø150 mm`; validar en `VF-6/40`
+  `30+1` puesto sobredimensionado, carga manual o el contraste `Ø114 mm`
+  `RA200-114R38-13M`); (4) provisión de luneta `SRP-2` + luneta hidráulica
+  completa + extractor de virutas en `OP-20-1`; y (5) entrega, descarga,
+  posicionamiento (*rigging*), instalación y puesta en marcha de las `51`
+  máquinas en partida separada de `4.2a` (`RFQ` sin tarifa unitaria publicada;
+  CIEMAT `BOE-B-2026-24947` de `150.000 €` agrupados solo como contexto no
+  desagregable).
+- **Exclusiones y dueños únicos fuera de `4.2a`:** sondas de palpado (`WIPS`)
+  y refrigeración interna `TSC` excluidas de base (sin tarifa pública EUR viva
+  `HTTP 200` para equipo nuevo; `CUL-01.5G` no exige `TSC` expresamente);
+  portaherramientas iniciales reutilizables en **Bloque `4.4`**; utillajes
+  dedicados y pórtico de `OP-20` en **Bloque `4.2b` / `RFQ`**; `SUP-05-06`
+  (fluidos y viruta centrales) y el resto de máquinas de cigüeñal y lavado
+  (`OP-30-50`, `OP-60/110`, `OP-70`, `OP-80`, `OP-90`, `OP-95`, `OP-100`,
+  `OP-120`, `OP-130`, `CUL-03`, `TAP-03`) en **Bloque `4.2b`**.
+
+### Anualización por familia (`Ley 27/2014` LIS art. 12.1.a) y sensibilidades
+
+En base se aplica el coeficiente lineal máximo de `Maquinaria` (`12,0 %` / `8,33`
+años; período máximo `18` años; en las sensibilidades `1` y `2` la amortización
+anual se calcula con las **fracciones exactas `1/18` y `56/225`**, sin redondear
+a `6` decimales):
+
+| Familia (referencia `300.000` buenas/año) | Uds. activas | CAPEX (`€`) | Amortización base `12,0 %` (`€/año`) | `€/pieza buena` | Alcance |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Culata (`CUL-01`) | `45` | `6.479.775,00` | `777.573,00` | `2,59` | Completo en `4.2a` (+ `RFQ` eje A, `Z ≥ 800`, `12.000 rpm`, extractor y puesta en marcha) |
+| Tapa de culata (`TAP-01`) | `5` | `719.975,00` | `86.397,00` | `0,29` | Completo en `4.2a` (+ `RFQ` `Ø160 mm` en ATC, `12.000 rpm`, extractor y puesta en marcha) |
+| Cigüeñal (`OP-20-1`) | `1` | `104.995,00` | `12.599,40` | `0,04` | **Parcial (`OP-20-1`)**; resto de máquinas en `4.2b` |
+| **Total Bloque `4.2a`** | **`51`** | **`7.304.745,00`** | **`876.569,40`** | ***No aplicable*** | **Sin cociente sobre `900.000` piezas** |
+
+*(Advertencia: no se calcula ningún cociente sobre `900.000` piezas porque
+`OP-20-1` cubre únicamente la operación inicial del cigüeñal y el resto de su
+parque pertenece al Bloque `4.2b`.)*
+
+| Escenario de sensibilidad | CAPEX `4.2a` (`€`) | Amortización (`€/año`) | Variación vs base |
+| --- | ---: | ---: | --- |
+| **Base (`51` uds, LIS `12,0 %`, `0 %` desc. flota)** | **`7.304.745,00`** | **`876.569,40`** | Referencia |
+| 1. Período máximo LIS (`18` años → fracción exacta `1/18 = 5,5556 %`) | `7.304.745,00` | `405.819,17` | `−470.750,23 €/año` |
+| 2. Multi-turno `RD 634/2015` art. 4.2 (`24 h/día`, fracción exacta `56/225 = 24,8889 %`, `~4,02` años) | `7.304.745,00` | `1.818.069,87` | `+941.500,47 €/año` *(cota superior de apertura `24 h/día` frente a utilización efectiva `82,50 %` en `OP-20-1`; excluye uso continuado y sujeto a `LIS art. 11.3`)* |
+| 3. Activación de `OP-20-RES` (`+1` `Haas ST-30L`) | `7.409.740,00` | `889.168,80` | `+104.995,00 €` CAPEX; `+12.599,40 €/año` (cigüeñal parcial `0,08 €/p`) |
+| 4a. Dos tallas VMC (`45 Haas VF-6/40` + `5 CORMAK MILL1470` a `71.192,44 €/ud` ex VAT `cormak.de`) | `6.940.732,20` | `832.887,86` | `−364.012,80 €` CAPEX; `−43.681,54 €/año` (tapa `0,14 €/p`; ref. `cormak.nl` `71.192,56 €` = `+0,12 €/ud`; pte. discrepancia `BT40`/`BT50-24`, extractor, `Ø160 mm` ATC y `~9.095 rpm` vs `8.000 rpm`) |
+| 4b. Contraste VMC económico (`50 CORMAK MILL 1780` a `88.692,44 €/ud` ex VAT `cormak.de` + `1 ST-30L`) | `4.539.617,00` | `544.754,04` | `−2.765.128,00 €` CAPEX; `−331.815,36 €/año` (`1.500×800×700 mm`, `BT50`, `8.000 rpm`, `ATC 24`, `15 kW`, `25 kVA`, `4,22×2,80 m`; `−100 mm` déficit `Z`) |
+
+- **Sensibilidades no evaluadas por ausencia de tarifa pública EUR viva (`HTTP 200`):**
+  quedan registradas explícitamente en
+  `sensibilidades_no_evaluadas_sin_tarifa_publica_viva` la refrigeración
+  interna `TSC`, el `4.º eje en CUL-BRUTO` y el **descuento por flota** (`estado:
+  no_evaluada_sin_evidencia_publica`, sin tabla pública en Haas, Lagun, DMG
+  MORI, Okuma, Hurco ni Mazak). El **`Haas VR-8`** (`364.995 €`, `HTTP 200`) se
+  documenta únicamente como contexto sobredimensionado no adoptado al ser una
+  máquina de 5 ejes cuyo cuerpo (`5,198 × 3,835 m`) rebasa el eje de `5,0 m`.
+- **Condición literal BOE y alcance en sensibilidad 2 (`RD 634/2015` art. 4.2):**
+  sobre el calendario vigente de `3` turnos (`3` turnos × `8 h/turno` × `235 d
+  = 5.640 h/año`), `coef_min + (coef_max − coef_min) × (24 / 8) = 1/18 + (0,12
+  − 1/18) × 3 = 56/225 = 24,8889 %` (calculado con la fracción exacta `56/225`),
+  recordando que *«Lo dispuesto en este apartado no será de aplicación a aquellos
+  elementos que por su naturaleza técnica deban ser utilizados de forma
+  continuada»*, que tomar `24 h/día` trata la apertura programada completa como
+  cota superior frente a la utilización efectiva (por ejemplo, `82,50 %` en
+  `OP-20-1`) y que la deducibilidad fiscal queda sujeta a inscripción contable
+  (`LIS art. 11.3`).
+
+### Censo eléctrico inicial para Bloque 3 (`censo-electrico-v300000.json`)
+
+El registro inicial del censo armoniza las claves en todos los equipos, separa
+los regímenes de husillo sin mezclar `S1/S6` del comparador geométrico VMC con
+la potencia máxima del torno (`925,0 kW S1` / `1.300,0 kW S6` en `50` `Lagun
+L2000` frente a `22,4 kW máx.` en `1` `Haas ST-30L`, sin `S1` publicado),
+distingue la acometida base FANUC sin opciones (`1.800,0 kW`; nota FAGOR `24 kW`
+/ HEIDENHAIN `42 kW`) de los periféricos pendientes, documenta como contexto de
+comparable económico los `22,4 kW` máx. y `113 l/min @ 6,9 bar` del `Haas
+VF-6/40`, deja en `null` los parámetros propios de Energía (`factor_carga`,
+`factor_simultaneidad`, `cos_phi`, `horas_activas_ano`, `consumo_kwh_ano`,
+`tarifa_eur_kwh`) y excluye de la suma base a `OP-20-RES` (`unidades_base: 0`,
+`incluir_en_suma_base: false`, `unidades_reserva: 1`):
+
+| Puesto | Uds. base | Suma en base | Modelo | Husillo (`kW/ud`) | Acometida base sin opciones (`kW/ud`) | Aire comprimido | Periféricos excluidos / notas |
+| --- | ---: | :---: | --- | --- | --- | --- | --- |
+| `CUL-01-BRUTO` | `8` | Sí | Lagun L2000 FANUC (`ref. geom.`; econ. `Haas VF-6/40`) | `18,5 S1` / `26,0 S6` | `36,0` FANUC (`24` FAGOR / `42` HEIDENHAIN) | `null` (sin dato `L2000`; `VF-6/40`: `113 l/min @ 6,9 bar`) | Excluye opción `12.000 rpm`, extractor de virutas y `TSC`. |
+| `CUL-01-A` | `19` | Sí | Lagun L2000 FANUC (`ref. geom.`; econ. `Haas VF-6/40`) | `18,5 S1` / `26,0 S6` | `36,0` FANUC (`24` FAGOR / `42` HEIDENHAIN) | `null` (sin dato `L2000`; `VF-6/40`: `113 l/min @ 6,9 bar`) | Excluye opción `12.000 rpm`, extractor, servodrive/indexador 4.º eje y `TSC`. |
+| `CUL-01-CIERRES` | `18` | Sí | Lagun L2000 FANUC (`ref. geom.`; econ. `Haas VF-6/40`) | `18,5 S1` / `26,0 S6` | `36,0` FANUC (`24` FAGOR / `42` HEIDENHAIN) | `null` (sin dato `L2000`; `VF-6/40`: `113 l/min @ 6,9 bar`) | Excluye opción `12.000 rpm`, extractor, servodrive/indexador 4.º eje y `TSC`. |
+| `TAP-01` | `5` | Sí | Lagun L2000 FANUC (`ref. geom.`; econ. `Haas VF-6/40`) | `18,5 S1` / `26,0 S6` | `36,0` FANUC (`24` FAGOR / `42` HEIDENHAIN) | `null` (sin dato `L2000`; `VF-6/40`: `113 l/min @ 6,9 bar`) | Excluye opción `12.000 rpm`, extractor de virutas y `TSC`. |
+| `OP-20-1` | `1` | Sí | Haas ST-30L | `22,4 máx.` (`S1` no pub.) | `null` (`35 A @ 440 V` / `70 A @ 220 V`) | `113,0 l/min @ 6,9 bar` (`mín. 5,5 bar`) | Sin `kW`/`kVA` a `400 V` ni periféricos (transportador de virutas y luneta hidráulica opcionales) en guía OEM. |
+| `OP-20-RES` | `0` (`1` res.) | **No** | Haas ST-30L | `22,4 máx.` (`S1` no pub.) | `null` | `113,0 l/min @ 6,9 bar` | Reserva excluida de la suma base. |
+| **Resumen parcial `4.2a`** | **`51`** | — | — | **`925,0 kW S1` VMC (`1.300,0 S6`) + `22,4 kW máx.` torno** | **`1.800,0 kW` base FANUC sin opciones (`50` VMC)** | **`113,0 l/min` (`1` ud; `50` ptes.)** | **Pendientes: `1` torno sin FLA `400 V`/kVA + `50` extractores + `50` husillos `12.000 rpm` + `37` 4.º ejes sin `kW` OEM.** |
+
+- **Gestión de fuentes:** no se han ingerido nuevos PDFs en `scripts/fuentes.ps1`;
+  todas las URLs públicas vigentes (sin enlaces `404`), fechas y referencias quedan trazadas en
+  `data/costes/resultados/costes-maquinaria-cnc-v300000.json` y
+  `data/costes/resultados/censo-electrico-v300000.json`.
+
 ## Orden de desarrollo posterior
 
 Los bloques cuantitativos se abren en entregables independientes y pequeños,
@@ -578,10 +764,18 @@ evitar que las partidas sin tarifa comercial bloqueen la transformación interna
    familia y `23` indirectos en bolsa de planta sin reparto), cerrando el corte
    de mantenimiento propio frente a las `4.664,0 h/año` fuera de turno
    (diferidas a `4.4`).
-4. **Bloque 4.2a — Maquinaria CNC general:** valoración orientativa de los `51`
-   centros de mecanizado de catálogo (`45 CUL-01`, `5 TAP-01`, `1 OP-20`,
-   excluyendo `OP-20-RES` y `OP-95` del CAPEX base) e inicio del censo de
-   potencias nominales (`kW`).
+4. **Bloque 4.2a — Maquinaria CNC general (`V300000`):** **completado**
+   (`2026-12-07`) con piso valorado en fuentes **100 % vivas (`HTTP 200`)**
+   para las `51` máquinas activas (`50 Haas VF-6/40` como comparable económico
+   Nivel 3 sobre referencia geométrica `Lagun L2000` + `1 Haas ST-30L`,
+   excluyendo `OP-20-RES` del CAPEX base) sobre tarifas publicadas en EUR
+   tratadas como base neta B2B sin IVA por hipótesis de trabajo (Landré NL no
+   confirma expresamente exclusión de IVA ni Incoterm `EXW`; pendiente de
+   confirmar en `RFQ`), declarando en `RFQ` los `37` conjuntos de eje A `≥
+   Ø450 mm`, el cierre de `Z ≥ 800 mm` / `12.000 rpm` / extractores, la
+   verificación de fresa `Ø160 mm` en ATC para `5 × TAP-01`, los opcionales de
+   `OP-20-1` y el transporte/instalación, e inicio del censo eléctrico para el
+   Bloque 3.
 5. **Bloque 4.3 — Estanterías y manutención interna:** traducción previa de los
    `13 + 3` pares medio–conductor a activos físicos de una sola flota y
    equipamiento de almacenes `5N/5N` (`ALM-ENT` y `ALM-PT`), descontando los
