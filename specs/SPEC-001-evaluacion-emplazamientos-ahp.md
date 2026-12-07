@@ -38,7 +38,7 @@ añadir un criterio ni alterar los quince pesos.
 
 Los encajes conservan la envolvente de nave `U-45-COM`, las reservas
 interiores y los módulos exteriores definidos en la
-[ficha de parcela](especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-com)
+[ficha de parcela](especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
 para cada tipo de implantación.
 
 El crecimiento se comprueba por separado, manteniendo nave inicial, exteriores
