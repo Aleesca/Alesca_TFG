@@ -7,6 +7,7 @@ import sqlite3
 import pytest
 
 import almacen_datos as A
+import fuentes_externas as F
 import gestionar_datos as G
 
 
@@ -155,3 +156,132 @@ def test_saltos_de_linea_deterministas(store, newline):
     path = repo / "data/a.json"
     A.save(path, {"valor": "á"}, indent=2, ensure_ascii=False, newline=newline)
     assert A.read_bytes(path) == b'{\n  "valor": "\xc3\xa1"\n}\n'
+
+
+def test_inventario_detecta_scripts_en_subcarpetas(store):
+    repo, _ = store
+    for rel, code in (
+        ("scripts/sub/ejemplo.py", "datos.load('x')\n"),
+        ("tests/sub/test_ejemplo.py", "datos.save('y', {})\n"),
+    ):
+        target = repo / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(code, encoding="utf-8")
+    assert G.inventory() == [
+        {"archivo": "scripts/sub/ejemplo.py", "accesos": {"load": 1}},
+        {"archivo": "tests/sub/test_ejemplo.py", "accesos": {"save": 1}},
+    ]
+
+
+def test_vigencia_almacen_clasifica_causas_pdfs_y_listas(
+    store, tmp_path, monkeypatch
+):
+    repo, _ = store
+    A.import_repository()
+    monkeypatch.setattr(F, "ROOT", repo)
+    ext_root = tmp_path / "00_TFG_Fuentes"
+    pdf_file = ext_root / "entrada/tema/norma.pdf"
+    pdf_file.parent.mkdir(parents=True)
+    pdf_file.write_bytes(b"%PDF-1.4\n")
+    pdf_hash = hashlib.sha256(b"%PDF-1.4\n").hexdigest()
+    (repo / ".local").mkdir()
+    (repo / ".local/fuentes.json").write_text(
+        json.dumps({"almacen": str(ext_root)}), encoding="utf-8"
+    )
+
+    script_path = repo / "scripts/sub/calculo.py"
+    script_path.parent.mkdir(parents=True)
+    script_path.write_bytes(b"x = 1\n")
+    script_hash = hashlib.sha256(b"x = 1\n").hexdigest()
+
+    entrada = repo / "data/entrada.json"
+    A.save(entrada, {"v": 1})
+    entrada_hash = A.digest(entrada)
+
+    falta = repo / "data/falta.json"
+    A.save(falta, {"falta": True}, ensure_ascii=False, suffix="\n")
+    falta_hash = A.digest(falta)
+
+    A.save(repo / "data/fuentes.json", [{"id": "lista"}])
+    A.save(
+        repo / "data/resultado_huellas.json",
+        {
+            "huellas_sha256": {
+                "data/entrada.json": entrada_hash,
+                "scripts/sub/calculo.py": script_hash,
+                "data/fuentes/norma.pdf": pdf_hash,
+                "data/falta.json": falta_hash,
+            }
+        },
+    )
+    A.save(
+        repo / "data/resultado_fuentes.json",
+        {
+            "fuentes_sha256": [
+                {"archivo": "data/fuentes/norma.pdf", "sha256": pdf_hash},
+                {"archivo": "data/entrada.json", "sha256": entrada_hash},
+            ]
+        },
+    )
+
+    assert G.freshness()["estado"] == "coinciden"
+    assert G.freshness("data/fuentes.json")["estado"] == "sin_huellas"
+
+    A.unlink(falta)
+    A.save(entrada, {"v": 2})
+    script_path.write_bytes(b"x = 2\n")
+
+    report = G.freshness()
+    assert report["estado"] == "requiere_revision"
+    assert report["documentos_no_objeto"] == 1
+    assert report["resumen_causas"] == {"datos": 2, "codigo": 1, "ruta_ausente": 1}
+
+    only_data = G.freshness(solo_datos=True)
+    assert only_data["resumen_causas"] == {"datos": 2, "codigo": 0, "ruta_ausente": 0}
+    assert all(
+        diff["causa"] == "datos"
+        for doc in only_data["documentos"]
+        for diff in doc["diferencias"]
+    )
+
+
+def test_vigencia_documento_transitivo_ciclos_y_cli(store, monkeypatch, capsys):
+    repo, _ = store
+    A.import_repository()
+
+    def save_doc(rel, value):
+        path = repo / rel
+        A.save(path, value)
+        return A.digest(path)
+
+    leaf_hash = save_doc("data/leaf.json", {"dato": None})
+    child_hash = save_doc("data/child.json", {"huellas_sha256": {"data/leaf.json": leaf_hash}})
+    save_doc("data/parent.json", {"huellas_sha256": {"data/child.json": child_hash}})
+    assert G.freshness("data/parent.json")["estado"] == "coinciden"
+
+    save_doc("data/leaf.json", {"dato": 3})
+    changed = G.freshness("data/parent.json", detail=True)
+    assert changed["estado"] == "requiere_revision"
+    assert changed["resumen_causas"]["datos"] == 1
+    assert changed["derivados"][0]["diferencias"][0]["estado"] == "cambiado"
+
+    save_doc("data/outside_ref.json", {"huellas_sha256": {"../outside.json": "0" * 64}})
+    outside = G.freshness("data/outside_ref.json")
+    assert outside["diferencias"][0]["estado"] == "ruta_no_permitida"
+    assert outside["diferencias"][0]["causa"] == "ruta_ausente"
+
+    save_doc("data/cycle.json", {"huellas_sha256": {"data/cycle.json": "0" * 64}})
+    cycle = G.freshness("data/cycle.json")
+    assert cycle["estado"] == "requiere_revision"
+    assert cycle["derivados"] == [{"archivo": "data/cycle.json", "estado": "ciclo"}]
+
+    bad_json = repo / "broken.json"
+    bad_json.write_text("not JSON", encoding="utf-8")
+    bad_hash = hashlib.sha256(b"not JSON").hexdigest()
+    save_doc("data/uses_broken.json", {"huellas_sha256": {"broken.json": bad_hash}})
+    assert G.freshness("data/uses_broken.json")["diferencias"][0]["estado"] == "json_inaccesible"
+
+    save_doc("data/sin_huellas.json", {})
+    monkeypatch.setattr(G.sys, "argv", ["gestionar_datos.py", "vigencia", "data/sin_huellas.json"])
+    assert G.main() == 1
+    assert json.loads(capsys.readouterr().out)["estado"] == "sin_huellas"

@@ -6,8 +6,6 @@ from pathlib import Path
 
 import pytest
 
-import emplazamiento_ahp
-
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
     "sensibilidad", ROOT / "scripts/emplazamiento/calcular_sensibilidad_ahp.py"
@@ -65,7 +63,9 @@ def test_balance_no_admitido_no_pasa_por_sensibilidad():
 
 def test_la_perturbacion_coincide_con_el_reescalado_vigente():
     pesos = {"a": 0.2, "b": 0.3, "c": 0.5}
-    assert M.perturbar(pesos, "a", 0.1) == emplazamiento_ahp.perturb(pesos, "a", 0.1)
+    resultado = M.perturbar(pesos, "a", 0.1)
+    assert resultado == pytest.approx({"a": 0.22, "b": 0.2925, "c": 0.4875})
+    assert sum(resultado.values()) == pytest.approx(1)
     assert pesos == {"a": 0.2, "b": 0.3, "c": 0.5}
 
 

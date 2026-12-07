@@ -153,7 +153,7 @@ otro porcentaje arbitrario de defectos sobre esa cantidad.
 `scripts/fabricacion/modelo_rechazo_produccion.py` calcula y muestra el resultado. El
 registro canónico de rendimiento lo conserva en `/modelo_estadistico`.
 `scripts/fabricacion/fijar_programa_produccion.py` aplica la decisión de `V300000`: reescribe
-en SQLite `calendario-2025.json`, `escenarios-produccion.json`,
+en SQLite `calendario-2025.json`, `results/emplazamiento/escenarios-produccion.json`,
 `operaciones-estudio.json` y `data/fabricacion/fuentes/rendimiento-produccion.json`.
 El identificador `calendario-2025.json` corresponde al **año base de calendario
 2025** congelado para el caso.

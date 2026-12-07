@@ -4,7 +4,7 @@ description: Use when the user wants to stress-test a plan or design before buil
 ---
 
 Use this interview in the planning phase under the repository's
-[workflow guidelines](../../../AGENTS.md#fases-de-trabajo-planificación-e-implementación).
+[workflow guidelines](../../../AGENTS.md).
 Revise the plan incrementally; an implementation order is required to proceed.
 
 Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.

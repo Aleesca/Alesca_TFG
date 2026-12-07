@@ -1,7 +1,6 @@
 """Consulta exacta del piloto de emplazamiento; contrato en SPEC-003."""
 
 import argparse
-import hashlib
 import json
 import re
 import sys
@@ -17,13 +16,12 @@ RULES = BASE + "criterios-usuario.json"
 PRE = BASE + "preseleccion.json"
 SELECTION = BASE + "seleccion.json"
 IDENTITY = BASE + "identificacion-inmuebles.json"
-VERSION = 1
 BRIEF_LIMIT = 24_576
 TOKEN = re.compile(r"([^.[\]/=]+)(?:\[([^\[\]=]+)=([^\[\]]+)\])?")
 
 
 def encode(value):
-    """Serializa igual las respuestas y las muestras de evaluación."""
+    """Serializa de forma compacta y determinista las respuestas."""
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
@@ -164,16 +162,12 @@ def resolve(document, selector):
 class Pilot:
     """Lee cada consulta desde sus fuentes, sin anticipar el cierre completo."""
 
-    def __init__(self, root=ROOT, cache=None):
-        """Prepara la raíz. El catálogo persistido es optativo y se regenera."""
+    def __init__(self, root=ROOT):
+        """Prepara la raíz del repositorio para consultar las fuentes de emplazamiento."""
         self.root = Path(root).resolve()
         self.docs = {}
         self.files = {}
-        self.bytes_read = 0
         self._relations = None
-        self.cache_state = "sin_persistir"
-        if cache is not None:
-            self.persist_catalog(cache)
 
     def safe_path(self, name):
         """Impide salir del repositorio, incluidos enlaces simbólicos."""
@@ -188,7 +182,6 @@ class Pilot:
             return
         digest = None
         try:
-            self.bytes_read += _datos_sqlite.size(self.safe_path(name))
             digest = _datos_sqlite.digest(self.safe_path(name))
             document = _datos_sqlite.load(
                 self.safe_path(name), object_pairs_hook=unique_object
@@ -245,66 +238,6 @@ class Pilot:
         """Devuelve los identificadores registrados en la preselección."""
         self.require(PRE)
         return self.docs[PRE]["finalistas"]
-
-    def source_names(self):
-        """Archivos base y citados. No implica haberlos leído."""
-        names = [PRE, MATRIX, RULES, SELECTION, IDENTITY]
-        for relation in self.relations:
-            if relation["archivo"] not in names:
-                names.append(relation["archivo"])
-        return names
-
-    def file_size(self, name):
-        """Tamaño en disco, cero si el archivo citado ya no está."""
-        path = self.safe_path(name)
-        return _datos_sqlite.size(path) if _datos_sqlite.is_file(path) else 0
-
-    def indexed_file(self, name):
-        """Añade estructura e identidades solo al catálogo persistido."""
-        self.load(name)
-        info = dict(self.files[name])
-        document = self.docs.get(name)
-        if document is None:
-            return info
-        info["estructura"] = [
-            {"pointer": pointer, "tipo": type(value).__name__}
-            for pointer, value in walk(document)
-            if isinstance(value, (list, dict))
-        ]
-        info["identidades"] = [
-            {"pointer": pointer, "campo": key, "valor": value[key]}
-            for pointer, value in walk(document)
-            if isinstance(value, dict)
-            for key in ("id", "espacio_id", "inmueble_id")
-            if key in value
-        ]
-        return info
-
-    def catalog_body(self):
-        """Cierre completo, usado solo cuando se pide persistir el catálogo."""
-        return {
-            "version": VERSION,
-            "archivos": {name: self.indexed_file(name) for name in self.source_names()},
-            "finalistas": self.finalists,
-            "relaciones": self.relations,
-        }
-
-    def persist_catalog(self, cache):
-        """Compara el catálogo derivado y lo reescribe si la fuente cambió."""
-        destination = self.safe_path(cache)
-        if not destination.is_relative_to(self.root / ".cache/consulta-json"):
-            raise ValueError("El catálogo debe estar en .cache/consulta-json/")
-        body = self.catalog_body()
-        previous = None
-        if _datos_sqlite.exists(destination):
-            try:
-                previous = _datos_sqlite.load(destination)
-            except ValueError, OSError:
-                pass
-        self.cache_state = "vigente" if previous == body else "regenerado"
-        if previous != body:
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            _datos_sqlite.write_text(destination, encode(body) + "\n", encoding="utf-8")
 
     def fragment(self, name, pointer=""):
         """Devuelve el dato intacto con archivo, huella y puntero."""
@@ -476,15 +409,7 @@ class Pilot:
         """Inventaría relaciones y permite localizar sus fallos en el original."""
         relations = [self.evidence(r) for r in self.relations]
         result = {
-            "catalogo": self.cache_state,
-            "archivos": {
-                k: {
-                    f: v
-                    for f, v in item.items()
-                    if f not in {"estructura", "identidades"}
-                }
-                for k, item in self.files.items()
-            },
+            "archivos": {k: dict(item) for k, item in self.files.items()},
             "resumen": dict(Counter(r["estado"] for r in relations)),
             "referencias": relations,
         }
@@ -503,255 +428,34 @@ class Pilot:
             }
         )
 
-    def freshness(self, name, visiting=None, detail=False):
-        """Contrasta huellas declaradas y derivados JSON sin reescribir procedencias."""
-        visiting = set() if visiting is None else visiting
-        if name in visiting:
-            return {"archivo": name, "estado": "ciclo"}
-        self.require(name)
-        if not isinstance(self.docs[name], dict):
-            raise TypeError("La comprobación de huellas requiere un objeto JSON")
-        hashes = self.docs[name].get("huellas_sha256")
-        if not isinstance(hashes, dict) or not hashes:
-            return {"archivo": name, "estado": "sin_huellas"}
-        differences, derived = [], []
-        for dependency, expected in hashes.items():
-            current, state = None, "coincide"
-            try:
-                path = self.safe_path(dependency)
-            except ValueError:
-                differences.append(
-                    {"archivo": dependency, "estado": "ruta_no_permitida"}
-                )
-                continue
-            try:
-                current = _datos_sqlite.digest(path)
-                if not isinstance(expected, str) or not re.fullmatch(
-                    r"[0-9a-f]{64}", expected
-                ):
-                    state = "huella_invalida"
-                elif current != expected:
-                    state = "cambiado"
-                if path.suffix == ".json":
-                    self.load(dependency)
-                    if dependency not in self.docs:
-                        state = "json_inaccesible"
-                    elif isinstance(self.docs[dependency], dict) and (
-                        "huellas_sha256" in self.docs[dependency]
-                    ):
-                        derived.append(
-                            self.freshness(dependency, visiting | {name}, detail=detail)
-                        )
-            except OSError:
-                state = "inaccesible"
-            if state != "coincide":
-                difference = {"archivo": dependency, "estado": state}
-                if detail:
-                    difference.update(
-                        sha256_registrado=expected,
-                        sha256_actual=current,
-                    )
-                differences.append(difference)
-        result = {
-            "archivo": name,
-            "estado": "requiere_revision"
-            if differences or any(row["estado"] != "coinciden" for row in derived)
-            else "coinciden",
-            "dependencias_declaradas": len(hashes),
-            "diferencias": differences,
-            "derivados": derived,
-            "limite": "Solo contrasta huellas declaradas. Una diferencia no prueba "
-            "error numérico; coincidir no acredita fuentes vigentes ni dependencias omitidas.",
-        }
-        return result if detail else bounded(result)
-
-    def evaluate(self):
-        """Compara consultas completas, incluida una ampliación, sin simular tokens."""
-        survey = Pilot(self.root)
-        names = survey.source_names()
-        closure = sum(survey.file_size(name) for name in names)
-        fingerprints = {}
-        for name in names:
-            path = survey.safe_path(name)
-            raw = (
-                _datos_sqlite.read_bytes(path) if _datos_sqlite.is_file(path) else None
-            )
-            fingerprints[name] = hashlib.sha256(raw).hexdigest() if raw else None
-        finalists = self.finalists
-        first_id = finalists[0] if finalists else None
-        second_id = finalists[1] if len(finalists) > 1 else first_id
-        tasks = (
-            ("criterio_individual", "criterion", ("Precio Suelo", first_id)),
-            (
-                "criterio_con_referencia_sin_selector",
-                "criterion",
-                ("Acceso a distribuidores", first_id),
-            ),
-            ("comparar_criterio", "criterion", ("Carga impositiva", None)),
-            ("estado_eleccion", "selection", ()),
-        )
-        results = []
-        for label, method, task_args in tasks:
-            probe = Pilot(self.root)
-            response = getattr(probe, method)(*task_args)
-            previous = Pilot(self.root)
-            full = getattr(previous, method)(*task_args, detail=True)
-            unread = sorted(
-                {
-                    item["archivo"]
-                    for row in response.get("parcelas", [])
-                    for item in row["evidencias"]
-                    if item["estado"] == "sin_selector"
-                }
-            )
-            results.append(
-                {
-                    "tarea": label,
-                    "bytes_leidos": probe.bytes_read,
-                    "bytes_respuesta": len(encode(response).encode("utf-8")),
-                    "archivos_leidos": sorted(probe.files),
-                    "archivos_sin_selector": unread,
-                    "antes": {
-                        "bytes_leidos": previous.bytes_read,
-                        "bytes_respuestas": len(encode(full).encode("utf-8")),
-                        "consultas": 1,
-                    },
-                    "despues": {
-                        "bytes_leidos": probe.bytes_read,
-                        "bytes_respuestas": len(encode(response).encode("utf-8")),
-                        "consultas": 1,
-                    },
-                    "valores_y_estado_conservados": (
-                        response["seleccion"]["campos"]
-                        == project(full["seleccion"])["campos"]
-                        and [r["valoracion"] for r in response.get("parcelas", [])]
-                        == [r["valoracion"] for r in full.get("parcelas", [])]
-                    ),
-                }
-            )
-        # Una justificación completa necesita el detalle. Probar breve y volver
-        # a pedirlo es un flujo válido, pero transporta más contexto que ir directo.
-        brief_probe, full_probe = Pilot(self.root), Pilot(self.root)
-        brief = brief_probe.criterion("Precio Suelo", second_id)
-        full = full_probe.criterion("Precio Suelo", second_id, detail=True)
-        full_bytes = len(encode(full).encode("utf-8"))
-        results.append(
-            {
-                "tarea": "justificar_con_ampliacion",
-                "antes": {
-                    "bytes_leidos": full_probe.bytes_read,
-                    "bytes_respuestas": full_bytes,
-                    "consultas": 1,
-                },
-                "despues": {
-                    "bytes_leidos": brief_probe.bytes_read + full_probe.bytes_read,
-                    "bytes_respuestas": len(encode(brief).encode("utf-8")) + full_bytes,
-                    "consultas": 2,
-                },
-                "valores_y_estado_conservados": [
-                    r["valoracion"] for r in brief["parcelas"]
-                ]
-                == [r["valoracion"] for r in full["parcelas"]],
-            }
-        )
-        return {
-            "unidad": "bytes de archivo leídos y bytes UTF-8 de la respuesta; no tokens",
-            "metodo": "SPEC-003; cada tarea parte sin archivos cargados",
-            "codigo_sha256": hashlib.sha256(
-                _datos_sqlite.read_bytes(self.root / "scripts/infra/consultar_json.py")
-            ).hexdigest(),
-            "cierre_bytes": closure,
-            "cierre_archivos": len(names),
-            "fuentes_sha256": fingerprints,
-            "tareas": results,
-            "uso_agentes": {
-                "tokens_totales": None,
-                "contexto_total": None,
-                "llamadas_modelo": None,
-                "ampliaciones_y_correcciones_agente": None,
-                "motivo": "Este ensayo ejecuta consultas deterministas, no agentes. "
-                "No dispone de telemetría de modelos, caché, razonamiento ni subagentes.",
-            },
-            "decision": "Compare el total de respuestas y consultas por tarea. "
-            "Si se necesita justificar, pida --detalle directamente. "
-            "Los bytes no permiten afirmar ahorro de tokens de una sesión.",
-        }
-
 
 def main():
     """Ofrece consultas reproducibles y errores de entrada con salida JSON."""
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--catalogo")
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("descubrir", "seleccion", "inventario"):
         command = commands.add_parser(name)
         if name != "descubrir":
             command.add_argument("--detalle", action="store_true")
-    evaluation = commands.add_parser("evaluar")
-    evaluation.add_argument(
-        "--guardar",
-        action="store_true",
-        help="Guarda data/consulta-json/resultados/evaluacion.json",
-    )
     criterion = commands.add_parser("criterio")
     criterion.add_argument("nombre")
     criterion.add_argument("--inmueble")
     criterion.add_argument("--detalle", action="store_true")
-    read = commands.add_parser("leer")
-    read.add_argument("archivo")
-    read.add_argument("--pointer", required=True)
-    freshness = commands.add_parser("vigencia")
-    freshness.add_argument("archivo")
-    freshness.add_argument("--detalle", action="store_true")
     args = parser.parse_args()
     try:
-        pilot = Pilot(cache=args.catalogo)
+        pilot = Pilot()
         if args.command == "criterio":
             response = pilot.criterion(args.nombre, args.inmueble, detail=args.detalle)
         elif args.command in {"seleccion", "inventario"}:
             method = "selection" if args.command == "seleccion" else "inventory"
             response = getattr(pilot, method)(detail=args.detalle)
-        elif args.command == "vigencia":
-            response = pilot.freshness(args.archivo, detail=args.detalle)
-        elif args.command == "leer":
-            if not args.pointer:
-                raise ValueError(
-                    "Indique un puntero no vacío; no se vuelca el archivo padre"
-                )
-            if args.archivo not in pilot.source_names():
-                raise ValueError("Archivo no disponible en el catálogo del piloto")
-            response = pilot.fragment(args.archivo, args.pointer)
         else:
-            method = {
-                "descubrir": "discover",
-                "evaluar": "evaluate",
-            }[args.command]
-            response = getattr(pilot, method)()
-        if args.command == "evaluar" and args.guardar:
-            destination = pilot.safe_path(
-                "data/consulta-json/resultados/evaluacion.json"
-            )
-            if not destination.is_relative_to(
-                pilot.root / "data/consulta-json/resultados"
-            ):
-                raise ValueError(
-                    "La salida debe permanecer en data/consulta-json/resultados/"
-                )
-            _datos_sqlite.save(
-                destination,
-                response,
-                ensure_ascii=False,
-                indent=2,
-                encoding="utf-8",
-                suffix="\n",
-            )
+            response = pilot.discover()
     except (ValueError, TypeError, KeyError, IndexError, OSError) as error:
         print(encode({"error": str(error)}))
         return 2
     print(encode(response))
-    if args.command == "vigencia" and response["estado"] != "coinciden":
-        return 1
     return 0
 
 

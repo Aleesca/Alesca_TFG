@@ -39,6 +39,7 @@ Persistencia SQLite, consultas de contexto, piloto JSON, fuentes externas, PDF w
 | [`test_auditar_documentacion.py`](infra/test_auditar_documentacion.py) | Comprueba la auditoría de docstrings sin ejecutar el código medido. |
 | [`test_buscar_contexto.py`](infra/test_buscar_contexto.py) | Consulta de campos tipados, límites reales y acceso sin JSON físicos. |
 | [`test_consultar_json.py`](infra/test_consultar_json.py) | Comprueba fidelidad, fallos explícitos y regeneración del piloto JSON. |
+| [`test_indices_documentacion.py`](infra/test_indices_documentacion.py) | Comprueba los enlaces y la cobertura de los índices de documentación, scripts y pruebas. |
 | [`test_consultar_pdf_web.py`](infra/test_consultar_pdf_web.py) | — |
 | [`test_contexto_sqlite.py`](infra/test_contexto_sqlite.py) | El contrato acota la salida completa de búsquedas y lecturas. |
 | [`test_gestionar_fuentes.py`](infra/test_gestionar_fuentes.py) | Comprueba recepción, revisiones, envíos ambiguos y el índice real de Git. |
@@ -55,7 +56,6 @@ AHP, ponderaciones, sensibilidad, precios provinciales, calendarios, indicadores
 | [`test_calendario_emplazamiento.py`](emplazamiento/test_calendario_emplazamiento.py) | Check municipality-to-site calendar attribution for the 2025 case. |
 | [`test_cribar_plantilla_gml.py`](emplazamiento/test_cribar_plantilla_gml.py) | La criba reproduce el encaje Tipo A de Tarancón y el rechazo Tipo A en Escúzar. |
 | [`test_distancia_geometrica.py`](emplazamiento/test_distancia_geometrica.py) | — |
-| [`test_emplazamiento_ahp.py`](emplazamiento/test_emplazamiento_ahp.py) | Casos artificiales separados de los parques investigados. |
 | [`test_encajes_finalistas.py`](emplazamiento/test_encajes_finalistas.py) | El concepto mantiene almacén, separación de usos y crecimiento identificable. |
 | [`test_indicadores_emplazamiento.py`](emplazamiento/test_indicadores_emplazamiento.py) | Comprobaciones de direccion vial, datos ausentes y union de episodios. |
 | [`test_indicadores_reunion.py`](emplazamiento/test_indicadores_reunion.py) | El cambio de indicador no hereda notas ni convierte ausencias en ventajas. |
@@ -73,6 +73,9 @@ Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, 
 | Test | Descripción |
 | --- | --- |
 | [`test_asignacion_cpsat.py`](fabricacion/test_asignacion_cpsat.py) | Pruebas de integracion CP-SAT con datos sinteticos identificados como tales. |
+| [`test_costes_emplazamiento_nave.py`](fabricacion/test_costes_emplazamiento_nave.py) | Comprueba las bases y los límites de la estimación de suelo y nave. |
+| [`test_costes_laboral.py`](fabricacion/test_costes_laboral.py) | Comprueba la composición del coste laboral y su aplicación a la dotación. |
+| [`test_costes_maquinaria_cnc.py`](fabricacion/test_costes_maquinaria_cnc.py) | Comprueba el perímetro y las hipótesis de inversión del parque CNC general. |
 | [`test_cylinder_head_closure.py`](fabricacion/test_cylinder_head_closure.py) | Comprobaciones integrales del cierre técnico, mecánico y documental de la culata (Opción 2). |
 | [`test_escenarios_produccion.py`](fabricacion/test_escenarios_produccion.py) | Demanda única y sensibilidades de recursos sin acreditar capacidad. |
 | [`test_mecanica_amarres.py`](fabricacion/test_mecanica_amarres.py) | Independent mechanics checks; do not mirror fixture parameter values. |

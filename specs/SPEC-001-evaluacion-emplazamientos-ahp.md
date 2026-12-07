@@ -36,10 +36,10 @@ convencional, EMS y dúo-tráiler, y crecimiento identificado. Documentan las
 hipótesis y los límites del cribado. El encaje aporta evidencia para la admisibilidad, sin
 añadir un criterio ni alterar los quince pesos.
 
-La nave de referencia es de 193,0 × 125,2 m, con 24.163,60 m² en planta baja
-y 25.603,60 m² construidos al contabilizar `SUP-08` en tres plantas. Se
-conservan las mismas reservas interiores y los módulos exteriores definidos
-en la ficha de parcela para cada tipo de implantación.
+Los encajes conservan la envolvente de nave `U-45-COM`, las reservas
+interiores y los módulos exteriores definidos en la
+[ficha de parcela](especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
+para cada tipo de implantación.
 
 El crecimiento se comprueba por separado, manteniendo nave inicial, exteriores
 y recorridos. Se registran contornos, conexión a nave y límites urbanísticos
@@ -93,11 +93,12 @@ una identidad por mayor cota inferior ni por puntuación imputada. La elección
 se registra como juicio académico explícito en `seleccion.json`. Su fundamento
 se documenta en la [definición del emplazamiento](../docs/definicion-emplazamiento.md#estado-de-la-decisión).
 
-El predimensionado separa el almacén calculado por unidades de carga y las
-reservas conceptuales por función. Las superficies de máquinas de referencia
-no fijan dotaciones. Las ocho reservas funcionales suman 2.640–4.868,06 m²;
-las superficies exteriores de 3.200–4.800 m² son hipótesis, sin mínimo industrial acreditado; no se atribuyen
-a una norma ni se usan para afirmar aptitud. Se consideran tráiler convencional,
+El predimensionado separa el almacén calculado por unidades de carga
+(`almacenamiento-preliminar.json`) y las reservas conceptuales por función
+([ficha de parcela](especificacion-parcela.md)). Las superficies de máquinas de
+referencia no fijan dotaciones, y las bandas de reserva interior y exterior son
+hipótesis de estudio sin mínimo industrial acreditado; no se atribuyen a una
+norma ni se usan para afirmar aptitud. Se consideran tráiler convencional,
 EMS y dúo-tráiler. El articulado es el vehículo habitual. EMS y dúo-tráiler
 son llegadas ocasionales ensayadas por separado. La suma de áreas no prueba encaje, ni un círculo de giro demuestra
 barrido. Retranqueos, viales compartidos, aparcamiento y auxiliares no se
@@ -123,42 +124,27 @@ todas las candidaturas comparadas antes de registrar la elección. Mantiene
 los quince pesos al diagnosticar las lagunas y rechaza pesos desfasados,
 criterios duplicados e intervalos inválidos.
 
-Las rúbricas de `criterios-usuario.json` fueron ratificadas el 25-10-2026:
+Las definiciones operativas, fórmulas y anclas de las rúbricas constan en
+`criterios-usuario.json` (con registros territoriales auxiliares en
+`facilidad-gubernamental.json`, `seguridad-provincial.json`, etc.), manteniendo
+las siguientes reglas de alcance y comparabilidad:
 
-- **Facilidad gubernamental para la implantación industrial:** cobertura de
-  interlocución, acompañamiento individual, coordinación entre administraciones
-  y orientación de instrumentos públicos de inversión. Cada función acreditada
-  aporta 25 puntos; desconocida conserva [0,25], ausencia probada aporta cero.
-  `facilidad-gubernamental.json` contiene fuentes regionales y localizadores.
-  No puntúan empleo, proveedores, número de fábricas, concesiones supuestas ni
-  vías estratégicas cuya elegibilidad no se ha acreditado. Es un proxy de apoyo
-  publicado, sin medir plazos ni resultados reales de tramitación.
-- **Seguridad:** categoría 7 de robos con fuerza de Interior, enero–diciembre
-  de 2025, dividida por población provincial oficial a 1-1-2025 y multiplicada
-  por 1.000. `seguridad-provincial.json` fija s=100 max(0,1-r/5), anclas
-  convencionales independientes de la muestra. El balance no publica polígonos;
-  se declara la escala provincial y la inclusión de domicilios. La seguridad
-  interna y del proceso es una condición excluyente del diseño y operación,
-  sin puntuación territorial.
-- **Meteorología:** humedad relativa media a 2 m de ERA5, 1991–2020, UTC,
-  misma variable y periodo completo de 10.958 días para los puntos asociados
-  a las candidaturas activas.
-  No se reutilizan puntos de referencia de las candidaturas retiradas.
-  s=100-H es una preferencia de estudio por menor humedad, sin modelo de
-  corrosión ni óptimo higrotérmico acreditado. Se conservan respuesta completa,
-  consulta y puntos pedido/devuelto; calor, helada y lluvia intensa no puntúan.
-- **Residuos:** cuatro familias con gestores autorizados y reciclaje metálico
-  explícito, instalación, LER y operación pertinentes dentro de 90 minutos por
-  carretera en ambos sentidos, usando max(ida,vuelta). R4 y R13 se distinguen;
-  almacenamiento previo no se presenta como reciclaje final ni como contrato.
-- **Restricciones medioambientales (regla simplificada, 03-12-2026):** atiende
-  exclusivamente a la calificación del suelo para uso industrial (penalizando
-  al mínimo o descartando alternativas que requieran recalificación por
-  sobrecoste de adaptación) y a la disponibilidad de saneamiento en cada
-  parcela o parque, sin análisis exhaustivo de legislación medioambiental
-  específica; condiciones equivalentes reciben la misma puntuación (`100` si
-  ambas constan, `50` si falta acreditar saneamiento, `0` si exige
-  recalificación).
+- **Facilidad gubernamental:** proxy de apoyo institucional publicado sobre
+  funciones de acompañamiento acreditadas, sin puntuar empleo, proveedores ni
+  vías estratégicas sin elegibilidad probada, y sin medir plazos reales.
+- **Seguridad:** balance oficial de criminalidad provincial; declara la escala
+  provincial y la inclusión de domicilios, sin puntuar la seguridad interna o
+  del proceso.
+- **Meteorología:** serie climática común para las candidaturas activas, sin
+  reutilizar puntos de referencia de lotes retirados ni atribuirle modelos de
+  corrosión.
+- **Residuos:** cobertura de gestores autorizados pertinentes por carretera en
+  ambos sentidos, distinguiendo tratamiento final de almacenamiento previo y sin
+  equivaler a contrato.
+- **Restricciones medioambientales:** regla simplificada sobre calificación
+  industrial del suelo y disponibilidad de saneamiento (penalizando al mínimo o
+  descartando la necesidad de recalificación, sin compensarla con la nota de
+  criterios), sin sustituir la comprobación urbanística y ambiental en `A-01`.
 - Salario de Oficial de Primera del metal y empleo manufacturero/FP pertinente
   conservan sus bases comparables. Salario convencional, coste empresarial y
   personal disponible son conceptos distintos. Agua atiende a refrigeración y
@@ -171,7 +157,13 @@ y deriva el unitario medio con la cabida comercial. No multiplica medias de
 polígono para inventar ofertas individuales. La utilidad de reservas se expone
 aparte; no se añade un decimosexto criterio ni se redistribuyen prioridades.
 
-La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024), Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025) y Albacete 38,18 EUR/m² (dos operaciones en Caudete y Almansa, pliegos PCSP 2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real; no estima formalización, partición ni acometidas.
+La referencia de Precio Suelo sigue la prioridad oferta individual, media
+industrial del polígono y muestra provincial industrial
+(`data/emplazamiento/precios-industriales-muestra-provincial.json` y
+`precios-suelo.json`). Las medias requieren precios fechados desde 2023 (sin
+IVA, excluyendo referencias IAF de 2012 y suelo urbano de usos mezclados). La
+muestra provincial constituye un proxy orientativo limitado que no representa
+media oficial del mercado ni estima formalización, partición o acometidas.
 
 Las notas de contexto territorial mantienen sus límites y usan los pesos directos. Se revisa la atribución de rutas,
 umbrales y parámetros específicos cuando cambie la identidad física del estudio.
@@ -186,7 +178,7 @@ Las definiciones completas están en los criterios de la memoria.
 
 ## Resultados y comprobación
 
-`evaluar_comparacion_emplazamientos.py` genera `balance-criterios.json`.
+`scripts/emplazamiento/evaluar_comparacion_emplazamientos.py` genera `balance-criterios.json`.
 `seleccion.json` registra el estado de la decisión y la justificación cuando
 se adopta una candidatura. El evaluador exige que la identidad elegida
 tenga notas y encaje comparados, comprobaciones geométricas satisfactorias
@@ -194,7 +186,7 @@ y, cuando la decisión lo requiere, una ampliación identificada. No exige ni
 fabrica dominancia matemática. El resultado conserva la aptitud inconclusa;
 la sensibilidad conserva la ausencia de elección o propaga una decisión
 declarada, sin elegir otra por algoritmo.
-`calcular_sensibilidad_ahp.py` utiliza las candidaturas del balance
+`scripts/emplazamiento/calcular_sensibilidad_ahp.py` utiliza las candidaturas del balance
 bajo su mismo alcance, incluido el modo académico condicionado; modifica un
 peso ±10 % y ±20 %, reescala los restantes y guarda los ensayos en
 `sensibilidad-ponderada.json`. Sin dos candidaturas comparables devuelve
@@ -204,7 +196,7 @@ destino y al reparto de arcos se calcula aparte. La elección para el TFG se
 fundamenta en las notas, los encajes y sus límites, sin exigir dominancia
 matemática donde los intervalos se solapan.
 
-`calcular_envolvente_planta_preliminar.py` valida reservas individuales y sus
+`scripts/distribucion_planta/calcular_envolvente_planta_preliminar.py` valida reservas individuales y sus
 sumas, mantiene techos desconocidos como nulos y distingue contraste escalar
 de admisibilidad. Aplica las mismas reservas compactas/holgadas al programa
 común; no convierte el contraste en una matriz de todas las candidaturas del
@@ -215,10 +207,9 @@ derechos edificatorios, cumplimiento normativo integral, acometidas, barridos,
 itinerarios de emergencia, aparcamiento normativo, capacidad de almacén ni
 aumento productivo. Los límites de la evidencia se conservan en los datos de
 cada candidatura. Reproducir el cálculo o alcanzar una superficie no elige
-emplazamiento. Los ejemplos de Ford y de NACL no fijan un porcentaje de
-crecimiento ni añaden un criterio.
+emplazamiento.
 
-`encajes-finalistas.json` y `calcular_encajes_finalistas.py` materializan un
+`encajes-finalistas.json` y `scripts/emplazamiento/calcular_encajes_finalistas.py` materializan un
 esquema por candidatura activa con el programa inicial y crecimiento separado. Comprueban contención de la nave y las
 piezas de crecimiento en la envolvente supuesta, separación entre nave,
 mercancías y personal, unión de superficies compartidas y límites de ocupación
@@ -245,13 +236,10 @@ En esa colección la escala se lee en la barra métrica.
 
 El patio se reserva como rectángulo completo junto a la nave: no se recorta
 contra la punta triangular para aparentar cabida. Se comprueba su contención,
-su contacto con la fachada y su fondo perpendicular libre, que se acota.
-La referencia de 32 m delante del muelle procede de la NTP 1076 del INSHT
-(2016), para semirremolques; es buena práctica de estudio, sin validar conjuntos
-de 25,25 o 32 m. Los muelles de recepción y expedición comparten el frente
-oeste del programa U-45-COM. El diagnóstico distingue el retroceso desde una
-pose prealineada, el giro local de salida de radio 15 m y la continuidad del
-recorrido desde la calle. Los resultados y el alcance de los ensayos están en la
+su contacto con la fachada y su fondo perpendicular libre, que se acota; los
+requisitos geométricos de muelles y playas constan en la
+[ficha de parcela](especificacion-parcela.md#implantación-exterior) y el alcance
+de los ensayos de acceso en la
 [definición del emplazamiento](../docs/definicion-emplazamiento.md#accesos-preliminares).
 
 Los exteriores y las piezas de crecimiento se contrastan con cada nueva
@@ -266,12 +254,7 @@ maniobras no pasan a acreditadas por reproducir un cálculo. Las pruebas cubren 
 la derivación y consistencia de los pesos y la conservación de lo desconocido, la economía sin
 ofertas ficticias y la sensibilidad sin selección forzada.
 
-El libro y el evaluador AHP de diez indicadores se conservan como auxiliares
-del subconjunto con entradas anteriores, sin los lotes retirados. No ejecutan
-la selección de quince criterios ni su cobertura territorial fija constituye
-un requisito de la revisión. Sus casos sintéticos no eligen emplazamiento.
-
-`calcular_escenarios_produccion.py` recalcula para los escenarios configurados la
+`scripts/fabricacion/calcular_escenarios_produccion.py` recalcula para los escenarios configurados la
 frontera inversa de capacidad, los recursos paralelos de estudio, los bastidores
 y la disposición. La configuración vigente solo incluye `V300000`.
 Las reservas productivas y auxiliares se mantienen explícitas como hipótesis;

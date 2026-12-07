@@ -2,9 +2,7 @@
 
 El nombre es histórico. Los identificadores `.json` de esta especificación
 se resuelven ahora en el [almacén canónico SQLite](../docs/almacen-datos.md).
-Los contadores de bytes conservados corresponden a representaciones lógicas,
-no a lecturas físicas de archivos ni páginas SQLite. Las reglas de filtros,
-resolución y vigencia siguen aplicándose a los valores almacenados.
+Las reglas de filtros y resolución se aplican a los valores almacenados.
 
 ## Contrato del lector
 
@@ -39,13 +37,10 @@ completo, la rúbrica y las evidencias a un nivel.
 Los fallos de resolución y las evidencias inaccesibles se informan en esa consulta.
 `seleccion --detalle` devuelve la selección y las aptitudes completas. Para justificar una nota con
 toda su evidencia, conviene pedir detalle directamente.
-`leer IDENTIFICADOR --pointer /ruta` recupera un subárbol exacto del catálogo y
-exige un puntero no vacío.
 
 `inventario` muestra recuentos por estado y todas las referencias no resueltas,
 incluidas las que carecen de selector. `inventario --detalle` enumera cada
-relación y sus fragmentos completos. El catálogo persistido es optativo y se
-regenera solo con `--catalogo`, mediante comparación de versión y huellas.
+relación y sus fragmentos completos.
 
 Los selectores son claves separadas por puntos y filtros literales
 `[campo=texto]`. No se equiparan `id`, `espacio_id` e `inmueble_id`. Solo se
@@ -60,50 +55,13 @@ Se rechazan rutas que salgan de la raíz, también mediante enlaces simbólicos.
 El lector recupera los documentos migrados desde SQLite y rechaza claves
 duplicadas al analizar JSON físicos. Una fuente base inválida impide consultar.
 
-## Correspondencia de resultados con sus dependencias
+## Comprobación
 
-`vigencia IDENTIFICADOR` compara las `huellas_sha256` declaradas por un objeto
-con sus dependencias actuales, sean documentos en SQLite o archivos físicos.
-Sigue las dependencias JSON que también declaran huellas. Conserva los
-resultados y sus huellas históricas. La salida breve
-identifica rutas y estados; `--detalle` añade las huellas registrada y actual.
-
-`coinciden` significa únicamente que coinciden las huellas declaradas. Una
-diferencia directa o transitiva, un ciclo o una dependencia inaccesible produce
-`requiere_revision`. Si faltan huellas se devuelve `sin_huellas`. El alcance
-del comando es la comparación de las huellas declaradas. Su uso es opcional,
-según la necesidad concreta de comparar dependencias.
-
-El comando termina con código 0 si coinciden, 1 si requieren revisión o faltan
-huellas, y 2 ante error de consulta. Las vistas breves mantienen el mismo
-límite de tamaño; el detalle se solicita expresamente.
-
-## Comprobación y comparación
-
-Las pruebas contrastan los 30 pares criterio/finalista de un caso con dos
-inmuebles y sus ubicaciones,
-los pendientes, condiciones, intervalos y `null`, así como la recuperación
-del contenido omitido. Cubren fallos de referencias y punteros, claves
-duplicadas, rutas, cambios de fuente y discrepancias transitivas de huellas.
-
-`evaluar` compara con las mismas fuentes cuatro tareas de consulta entre la
-interfaz completa conservada (`antes`) y la breve (`despues`). Añade una
-justificación que comienza breve y luego pide detalle: suma ambas respuestas
-y ambas lecturas, con una instancia nueva por consulta. Esto permite detectar
-cuándo una ampliación cuesta más que pedir detalle desde el principio.
-
-La comparación registra el tamaño de las representaciones cargadas
-(`bytes_leidos`), los bytes de las respuestas, el número de consultas, la
-coincidencia de valoraciones y estado y las huellas de fuentes y código. Los
-campos históricos que mencionan archivos conservan su nombre. El ensayo mide
-recuperación determinista. Los tokens, el contexto
-total de modelos y subagentes, las llamadas y las correcciones de agentes
-quedan `null` porque el ensayo no tiene esa telemetría. No estima dinero ni
-afirma un ahorro de tokens. Esa comparación requiere métricas reales de todas
-las llamadas de las sesiones contrastadas, con calidad equivalente.
-La vista breve de criterio evita ahora las lecturas de evidencias;
-la completa sigue comprobándolas. Su igualdad de valoraciones
-y estado de selección no significa igualdad de verificación de evidencias.
+Las pruebas contrastan los 30 pares criterio/finalista de un caso sintético con
+dos inmuebles y los 60 pares del caso real, sus ubicaciones, los pendientes,
+condiciones, intervalos y `null`, así como la recuperación del contenido omitido
+en las vistas breves. Cubren fallos de referencias y punteros, claves
+duplicadas, rutas fuera del repositorio y límites de tamaño de respuesta.
 
 ## Uso
 
@@ -116,16 +74,12 @@ scripts/infra/consultar_json.py criterio "Precio Suelo" --inmueble <ESPACIO_ID>
 scripts/infra/consultar_json.py criterio "Carga impositiva" --detalle
 scripts/infra/consultar_json.py seleccion
 scripts/infra/consultar_json.py inventario
-scripts/infra/consultar_json.py leer data/emplazamiento/precios-suelo.json --pointer /inmuebles/0
-scripts/infra/consultar_json.py vigencia data/definicion-piezas/resultados/caracteristicas.json
-scripts/infra/consultar_json.py evaluar --guardar
 ```
 
-`--catalogo .cache/consulta-json/catalogo.json` precede al subcomando y guarda
-un catálogo derivado opcional. `evaluar --guardar` publica la comparación en
-SQLite con el identificador `data/consulta-json/resultados/evaluacion.json`.
-Para consultar documentos de otros ámbitos, usa la
-[consulta general de SQLite](../docs/busqueda-contexto.md).
+Para leer fragmentos por puntero o consultar documentos de otros ámbitos, usa la
+[consulta general de SQLite](../docs/busqueda-contexto.md) (`buscar_contexto.py --leer`).
+Para comprobar `huellas_sha256` y `fuentes_sha256`, usa `gestionar_datos.py vigencia`
+descrito en [el almacén de datos](../docs/almacen-datos.md).
 
 Las ubicaciones siguen [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html).
 Se usan [hashlib](https://docs.python.org/3/library/hashlib.html) para huellas y

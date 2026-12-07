@@ -42,7 +42,7 @@ de agosto toman como referencia el **año base de calendario 2025**
 caso, no un calendario laboral provincial ni de HORSE. La proximidad a una
 planta no basta para elegir.
 
-El contraste de `resultados/calendario-candidaturas-2025.json` da 235 días de
+El contraste de `data/emplazamiento/resultados/calendario-candidaturas-2025.json` da 235 días de
 apertura nominal en Escúzar y Badajoz, y 236 en Tarancón y Albacete. Ningún
 festivo local coincide con el cierre del 1 al 21 de agosto. El 15 de agosto
 es festivo nacional dentro del cierre. Escúzar tiene un festivo local el
@@ -61,15 +61,11 @@ remite a los boletines aplicados.
   la división CNAE 29 del DIRCE 2025, plantas de componentes verificadas,
   clústeres formales y tiempos OSRM por carretera), otorgando mayor puntuación
   a las alternativas más próximas al tejido industrial del sector.
-- **Competencia:** ecosistema de empresas afines con capacidad de cooperación.
-- **Restricciones medioambientales:** evaluación simplificada que atiende
-  exclusivamente a la calificación del suelo para uso industrial (penalizando
-  al mínimo o descartando cualquier alternativa que exija recalificación por
-  sobrecoste de adaptación) y a la disponibilidad de saneamiento en cada
-  parcela o parque, sin análisis exhaustivo de legislación medioambiental
-  específica; condiciones equivalentes reciben la misma valoración.
-  Más competidores no implican por sí solos una nota mejor. Personal, ayudas
+- **Competencia:** ecosistema de empresas afines con capacidad de cooperación
+  (más competidores no implican por sí solos una nota mejor). Personal, ayudas
   y suministros siguen en sus propios criterios.
+- **Restricciones medioambientales:** se aplica la regla simplificada definida
+  en [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md#quince-criterios-y-economía).
 
 La evidencia y las notas de los quince criterios están en
 comparacion-criterios.json (`data/emplazamiento/comparacion-criterios.json`).
@@ -293,12 +289,10 @@ límites urbanísticos y, cuando procede, a la agrupación. El registro
 `data/emplazamiento/resultados/encajes-finalistas.json` guarda las comprobaciones
 por finca y la proporción respecto a la parcela y a la nave inicial.
 
-No es necesario resolver A-01 a A-07 antes de dibujar: los encajes aportan
-evidencia para esas comprobaciones. El modo académico compara las notas
-documentadas con los límites de la evidencia; cualquier incompatibilidad
-demostrada es excluyente. No se trasladan rutas ni parámetros
-de un lote a otro; los datos de antecedentes descartados no se incorporaron a la
-matriz de candidaturas comparadas.
+El orden entre encajes y comprobaciones `A-01` a `A-07`, el modo académico
+condicionado, la exclusión por incompatibilidad y la no reutilización de
+parámetros entre lotes se rigen por
+[SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md#comprobaciones-y-alcance-de-la-decisión).
 Las notas de contexto territorial se conservan con su alcance publicado. Rutas,
 umbrales y puntos de referencia se revisan cuando las nuevas candidaturas
 puedan alterar su aplicación.
@@ -354,15 +348,13 @@ grupos de ejes y la geometría se conservó. El barrido se limita a ese tramo
 de salida. Su alcance excluye el cálculo de área exterior, la entrada y el
 enlace con la calzada.
 
-El 4 de diciembre de 2026 el autor fija la regla de servicio. En esta planta
-el vehículo habitual es un semirremolque articulado, y en muelle opera uno.
-Un EMS o un dúo-tráiler puede llegar de forma ocasional. Los tres conjuntos no
-coinciden, ni un conjunto largo coincide con otro vehículo pesado en el otro
-muelle. El ensayo que deja un articulado atracado mientras sale el dúo es una
-comprobación conservadora, no la operación prevista. El fondo de cribado sigue
-siendo el de 32 m del articulado. El exceso de 7,845 m y el cruce del vial PCI
-del dúo quedan medidos y no amplían la playa ni condicionan la comparación
-académica.
+Bajo la regla de servicio fijada el 4 de diciembre de 2026 en
+[especificacion-parcela.md](../specs/especificacion-parcela.md#implantación-exterior)
+(articulado habitual, llegadas ocasionales de EMS o dúo-tráiler sin
+coincidencia en muelle y fondo de cribado de `32 m`), el ensayo que deja un
+articulado atracado mientras sale el dúo es una comprobación conservadora: el
+exceso medido de `7,845 m` y el cruce del vial PCI no amplían la playa ni
+condicionan la comparación académica.
 
 No hay plano público del enlace con el vial ni del itinerario de emergencia
 en Escúzar, Romica, Badajoz ni I-12. En I-12 no se
@@ -481,13 +473,11 @@ una pieza utilizable, acceso y compatibilidad; no equivale al suelo libre restan
 
 ## Estado de la decisión
 
-El uso industrial requerido se comprueba expresamente en A-01, con el
-planeamiento y la correspondencia de zona y parcela. Si no está permitido,
-se descarta la candidatura; no se presupone una recalificación ni una
-penalización compensable por adaptación. La falta de evidencia conserva el
-estado inconcluso. El contraste y sus fuentes se registran en
-`infraestructuras-inmuebles.json`, campo `contraste_uso_industrial`, y en la
-tabla de calificación industrial de la memoria.
+El contraste del uso industrial requerido en `A-01` (conforme a
+[SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md#comprobaciones-y-alcance-de-la-decisión))
+y sus fuentes se registran en `data/emplazamiento/infraestructuras-inmuebles.json`,
+campo `contraste_uso_industrial`, y en la tabla de calificación industrial de
+la memoria.
 
 Las cuatro fichas contienen el dictamen A-01 a A-07 en
 `data/emplazamiento/comparacion-criterios.json`. La admisibilidad queda
@@ -577,8 +567,7 @@ El 4 de diciembre de 2026 se adopta Tarancón I-12, `ESP-CLM-01`, como
 emplazamiento del TFG. La nota de referencia es 76,32. La ventaja en la base
 es de 11,46 puntos y la mínima del contraste de pesos y logística es de 6,77.
 La falta de datos públicos delimita el alcance de la elección académica.
-Tarancón conserva el encaje, la reserva contigua de 6.562 m² y la referencia
-a la revisión AHP anterior (`1d62c43`). El registro está en
+Tarancón conserva el encaje y la reserva contigua de 6.562 m². El registro está en
 `data/emplazamiento/seleccion.json`.
 
 El almacén conserva las búsquedas que sustentan los límites documentales en
