@@ -320,7 +320,7 @@ máquina seleccionada.
 
 | Puesto | Función ya escrita en la ruta | Envolvente para el dibujo |
 | --- | --- | --- |
-| Centro de culata | Mecanizado del cuerpo, de CUL-01.1 a CUL-01.5 | La fila no fija caja de puesto. El Lagun L1600 (con extensión Z=825 mm) es comparador |
+| Centro de culata | Mecanizado del cuerpo, de CUL-01.1 a CUL-01.5 | La fila no fija caja de puesto. El Lagun L2000 (2.000 × 820 × 820 mm de serie; 4,80 × 3,19 m → 56,08 m² ≤ 64,00 m² en U-45) es comparador |
 | Centro de tapa | Mandrinado y planeado en un solo centro de mecanizado universal de 28 kW y 18.000 1/min | La ruta no fija caja de puesto. Cabezal, barras y fresa trabajan en ese centro; no se añade mandrinadora |
 | Lavado | CUL-03 en la culata, cámara individual; TAP-03 en la tapa, lote de cuatro | La fila no fija la cifra de la caja. EcoCflex 3L y NOYEN Compact 800 son comparadores |
 

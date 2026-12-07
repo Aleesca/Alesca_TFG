@@ -21,25 +21,50 @@ TURNOS_DIA = 3
 HORAS_TURNO = 8.0
 HORAS_DIARIAS_MULTITURNO = 24.0
 
-# Tarifas comerciales EUR verificadas (Nivel 2/3, tratadas como base neta B2B sin IVA por hipótesis de trabajo; pendiente confirmar en RFQ)
-LAGUN_L1600 = {
-    "base_fanuc": 145076.0,
-    "columna_z825_9320004L1416": 4808.0,
-    "husillo_12000_rpm_correas": 2862.0,
-    "extractor_virutas_cadena": 6491.0,
-    "preinstalacion_4_eje_fanuc": 3521.0,
-    "tsc_20bar_correas": 6944.0,
-    "tsc_40bar_correas": 13358.0,
+# Comparadores comerciales verificados 100 % en vivo (HTTP 200, 2026-12-07)
+# Tarifas publicadas en EUR tratadas como base neta B2B sin IVA por hipótesis de trabajo (pendiente de confirmar en RFQ).
+LAGUN_L2000_GEOM = {
+    "recorridos_mm": [2000, 820, 820],
+    "cono": "BBT40",
+    "rpm_base": 8000,
+    "rpm_opcion": 12000,
+    "potencia_husillo_s1_kw": 18.5,
+    "potencia_husillo_s6_kw": 26.0,
+    "atc_puestos": 30,
+    "atc_diam_max_contiguo_mm": 76,
+    "atc_diam_max_alterno_mm": 150,
+    "dimensiones_cuerpo_m": [4.800, 3.190, 3.385],
+    "masa_kg": 19000,
+    "caja_con_bandas_u45_m": [7.80, 7.19],
+    "superficie_u45_m2": 56.08,
+    "potencia_instalada_sin_opciones_kw": {"FANUC": 36.0, "FAGOR": 24.0, "HEIDENHAIN": 42.0},
 }
-LAGUN_L2000_FALLBACK_EUR = 251305.0
-DETRON_REF_CONTEXTUAL = {
-    "gxa_320h": 17323.0,
-    "contrapunto_manual_210mm": 1354.0,
-    "total_contextual": 18677.0,
-    "altura_centro_mm": 210,
-    "altura_centro_min_requerida_mm": 225,
+HAAS_VF6_40 = {
+    "precio_desde_landre_nl_eur": 143995.0,
+    "recorridos_mm": [1626, 813, 762],
+    "deficit_z_vs_800mm_mm": -38,
+    "cono": "CT/BT40",
+    "rpm_base": 8100,
+    "potencia_husillo_max_kw": 22.4,
+    "atc": "30+1",
+    "aire_comprimido_l_min": 113.0,
+    "aire_presion_bar": 6.9,
 }
-WIPS_RENISHAW_OMP60_OTS_EUR = 15435.0
+HAAS_HRT310_GEOM = {
+    "altura_centro_mm": 228.60,
+    "volteo_mm": 457.2,
+    "altura_centro_min_requerida_mm": 225.0,
+    "volteo_min_requerido_mm": 450.0,
+    "referencia_usado_machineseeker_eur": 12000.0,
+}
+HAAS_VR8_CONTEXTO = {
+    "precio_desde_landre_nl_eur": 364995.0,
+    "dimensiones_cuerpo_m": [5.198, 3.835],
+    "motivo_no_adopcion": (
+        "Centro de 5 ejes sobredimensionado cuyo cuerpo (5,198 × 3,835 m) rebasa el eje de 5,0 m en U-45; "
+        "documentado únicamente como contexto no adoptado."
+    ),
+}
 HAAS_ST30L = {
     "precio_desde_landre_nl_eur": 104995.0,
     "contraste_usd_mti": 119995.0,
@@ -47,8 +72,19 @@ HAAS_ST30L = {
     "bce_eur_usd_2026_12_04": 1.0801,
 }
 CORMAK_MILL1470 = {
-    "precio_cormak_de_ex_vat_eur": 74750.0,
+    "precio_cormak_de_ex_vat_eur": 71192.44,
     "precio_cormak_nl_ex_vat_eur": 71192.56,
+}
+CORMAK_MILL1780 = {
+    "precio_cormak_de_ex_vat_eur": 88692.44,
+    "recorridos_mm": [1500, 800, 700],
+    "deficit_z_vs_800mm_mm": -100,
+    "cono": "BT50",
+    "rpm_base": 8000,
+    "atc_puestos": 24,
+    "potencia_husillo_kw": 15.0,
+    "potencia_acometida_kva": 25.0,
+    "dimensiones_cuerpo_m": [4.22, 2.80],
 }
 
 # Ley 27/2014 (LIS) art. 12.1.a — Maquinaria, y RD 634/2015 (RIS) art. 4.2
@@ -64,67 +100,54 @@ CONDICION_LITERAL_RD_634_2015_ART_4_2 = (
 
 FUENTES = [
     {
-        "id": "LAGUN-EXPORT-2024",
-        "emisor": "Lagun Machinery / CNC Hungaria",
-        "fecha": "2024-09",
-        "valor": (
-            "L1600 FANUC 145.076 €; 9320004L1416: 'Extra charge for higher column to reach 825mm. traverse on the Z axis (only for model L1600)' "
-            "(4.808 €); 12.000 rpm correas 2.862 €; extractor cadena 6.491 €; preinst. 4.º eje 3.521 €; TSC 20/40 bar 6.944/13.358 €; "
-            "WIPS 15.435 €; Detron GXA-320H 17.323 € + contrapunto 1.354 €; L2000 FANUC 251.305 €; alimentación estándar 400 V 3F 50 Hz. "
-            "Descarta Lagun L1400 (1.430×670×640 mm) porque la extensión Z=825 mm es exclusiva 'only for model L1600'. "
-            "Advertencia URL: cnchungaria.hu devolvió HTTP 404 en la comprobación en vivo (recuperado de copia indexada el 2026-12-07), "
-            "por lo que la RFQ OEM debe confirmar tarifa EUR vigente y que 9320004L1416 aporta recorrido útil Z >= 800 mm (no solo luz husillo-mesa)."
-        ),
-        "url": "https://cnchungaria.hu/wp-content/uploads/2025/01/L-series-Export-List-Price-September-2024.pdf",
-    },
-    {
-        "id": "LAGUN-L1600-FICHA",
-        "emisor": "Lagun Machinery",
-        "fecha": "vigente",
-        "valor": (
-            "X=1.620, Y=700, Z=640 mm (husillo-mesa 65–705 mm); mesa 1.700×620 mm; BBT40; ATC 30 (Ø76 cont. / Ø150 alt.); "
-            "8.000 rpm (15/22 kW S1/S6); 3.800×3.040×2.900 mm; 11.000 kg; potencia instalada sin opciones 29,5/36/28 kW (FAGOR/HEIDENHAIN/FANUC)"
-        ),
-        "url": "https://www.lagunmachinery.com/en/l-1600/ficha-producto",
-    },
-    {
         "id": "LAGUN-L2000-FICHA",
         "emisor": "Lagun Machinery",
         "fecha": "vigente",
         "valor": (
-            "Alternativa de respaldo documentada (si RFQ OEM no confirma recorrido útil Z=825 mm en L1600): "
-            "recorridos nativos 2.000×820×820 mm; cuerpo 4.800×3.190×3.385 mm (7,80×7,19 m = 56,08 m² <= 64,00 m² orientado por el lado de 5 m en U-45); "
-            "19.000 kg; tarifa de lista Sept 2024 251.305 € (FANUC)."
+            "Comparador geométrico VMC con Z >= 800 mm nativo: recorridos 2.000×820×820 mm; BBT40; husillo 8.000 rpm "
+            "(18,5/26 kW S1/S6), opc. 12.000 rpm; ATC 30 (Ø76 mm contiguo / Ø150 mm alterno); cuerpo 4,800×3,190×3,385 m "
+            "(19.000 kg; 7,80×7,19 m = 56,08 m² <= 64,00 m² en U-45 orientando 4,80 m según el eje de 5,0 m); "
+            "potencia instalada sin opciones 36 kW (FANUC) / 24 kW (FAGOR) / 42 kW (HEIDENHAIN); aire comprimido no publicado."
         ),
         "url": "https://www.lagunmachinery.com/en/l-2000/ficha-producto",
     },
     {
-        "id": "DETRON-GXA-320H",
-        "emisor": "Detron",
-        "fecha": "vigente",
-        "valor": "GXA-320H: altura de centro 210 mm (< 225 mm requeridos)",
-        "url": "https://www.detron-rotary.com/gxa-h-gx-h-series/gxa-320h",
+        "id": "LANDRE-HAAS-VF6-40",
+        "emisor": "Landré NL (distribuidor europeo Haas)",
+        "fecha": "2026-12-07",
+        "valor": "Haas VF-6/40 precio publicado 'desde' 143.995,00 € (comparable económico Nivel 3 en EUR para los 50 VMC).",
+        "url": "https://www.landre.nl/verspaning/freesmachines/verticale-freesmachines/haas-vf-serie/haas-vf-6-40/",
     },
     {
-        "id": "DETRON-GXA-400H",
-        "emisor": "Detron",
+        "id": "HAAS-VF6-40-TECH",
+        "emisor": "Haas Automation UK",
         "fecha": "vigente",
-        "valor": "GXA-400H: altura de centro 255 mm (sin tarifa EUR publicada en lista Lagun)",
-        "url": "https://www.detron-rotary.com/gxa-h-gx-h-series/gxa-400h",
+        "valor": (
+            "Haas VF-6/40: recorridos 1.626×813×762 mm (−38 mm frente a Z=800 mm); CT/BT40; 8.100 rpm estándar; "
+            "22,4 kW potencia máxima de husillo; ATC 30+1 (máx. Ø152 mm con puestos adyacentes vacíos); aire comprimido 113 l/min @ 6,9 bar."
+        ),
+        "url": "https://www.haas.co.uk/machines/vf-6-40/",
     },
     {
-        "id": "DETRON-GXA-CATALOGO",
-        "emisor": "Detron",
+        "id": "HAAS-HRT310-TECH",
+        "emisor": "Haas Automation UK",
         "fecha": "vigente",
-        "valor": "Catálogo serie GXA-H (dimensiones y alturas de centro)",
-        "url": "https://www.detron-rotary.com/upload-files/products/4-axis/gxa-h-gx-h-series/gxa-h-series.pdf",
+        "valor": "Haas HRT310 (comparador geométrico de 4.º eje): altura de centro 228,60 mm -> volteo Ø457,2 mm (>= Ø450 mm requeridos).",
+        "url": "https://www.haas.co.uk/rotaries/hrt310/",
+    },
+    {
+        "id": "MACHINESEEKER-ROTARY",
+        "emisor": "Machineseeker",
+        "fecha": "2026-12-07",
+        "valor": "Referencia contextual usada no adoptada: mesas giratorias de ocasión desde 12.000 € (no comparable con equipo nuevo).",
+        "url": "https://www.machineseeker.com/Rotary-tables/ci-1310",
     },
     {
         "id": "CORMAK-MILL1470",
         "emisor": "CORMAK (cormak.de)",
         "fecha": "2026-12-07",
         "valor": (
-            "MILL1470: 74.750,00 € ex VAT (cota superior conservadora de las dos páginas live UE); 1.300×700×700 mm; "
+            "MILL1470: 71.192,44 € ex VAT en vivo (84.719,00 € con 19 % IVA); 1.300×700×700 mm; "
             "discrepancia publicada en ficha entre husillo BT40 y ATC BT50-24; 8.000 rpm estándar; 3,92×2,80×2,81 m; "
             "15 kW husillo; 25 kVA; aire 5-7 kgf/cm²"
         ),
@@ -134,77 +157,87 @@ FUENTES = [
         "id": "CORMAK-MILL1470-NL",
         "emisor": "CORMAK (cormak.nl)",
         "fecha": "2026-12-07",
-        "valor": "Referencia contextual no adoptada en sensibilidad: 71.192,56 € ex VAT (−3.557,44 €/ud frente a cormak.de)",
+        "valor": "Referencia contextual no adoptada en sensibilidad 4a: 71.192,56 € ex VAT (+0,12 €/ud frente a cormak.de)",
         "url": "https://www.cormak.nl/product/3390-cnc-bewerkingscentrum-mill-1470-1400x700-siemens-sinumerik-5906800308955.html",
+    },
+    {
+        "id": "CORMAK-MILL1780",
+        "emisor": "CORMAK (cormak.de)",
+        "fecha": "2026-12-07",
+        "valor": (
+            "MILL 1780: 88.692,44 € ex VAT en vivo; 1.500×800×700 mm (−100 mm en Z frente a 800 mm); BT50; 8.000 rpm; "
+            "ATC 24; 15 kW husillo; 25 kVA; cuerpo 4,22×2,80 m."
+        ),
+        "url": "https://cormak.de/product/1539-cnc-bearbeitungszentrum-cormak-mill-1780-1700800-siemens-sinumerik-5906800308948.html",
     },
     {
         "id": "LANDRE-HAAS-ST30L",
         "emisor": "Landré NL (distribuidor europeo Haas)",
         "fecha": "2026-12-07",
-        "valor": "Haas ST-30L precio publicado 'desde' 104.995 € (orientativo en EUR)",
+        "valor": "Haas ST-30L precio publicado 'desde' 104.995,00 € (orientativo en EUR).",
         "url": "https://www.landre.nl/verspaning/draaibanken/haas-st-serie/haas-st-30l/",
     },
     {
         "id": "HAAS-ST30L-TECH",
         "emisor": "Haas Automation",
         "fecha": "vigente",
-        "valor": "ST-30L: husillo 22,4 kW; plato hidráulico 254 mm; Z=1.587 mm; aire 113 l/min @ 6,9 bar",
+        "valor": "ST-30L: husillo 22,4 kW; plato hidráulico 254 mm; Z=1.587 mm; aire 113 l/min @ 6,9 bar.",
         "url": "https://haascnc.com/reference-container/Technical-Details/Machines/Lathes/st-30l.html",
     },
     {
         "id": "HAAS-ST30L-STANDARD",
         "emisor": "Haas Automation",
         "fecha": "vigente",
-        "valor": "Equipamiento estándar ST-30L (incluye plato 254 mm y contrapunto hidráulico programable)",
+        "valor": "Equipamiento estándar ST-30L (incluye plato 254 mm y contrapunto hidráulico programable).",
         "url": "https://www.haascnc.com/hr/machines/lathes/st/models/standard/st-30l.html",
     },
     {
         "id": "HAAS-ST30L-PREINSTALL",
         "emisor": "Haas Automation",
         "fecha": "vigente",
-        "valor": "Preinstalación ST-30L: 35 A @ 440 VAC / 70 A @ 220 VAC 3F (sin FLA 400 V ni kVA publicados); aire min. 5,5 bar (113 l/min @ 6,9 bar)",
+        "valor": "Preinstalación ST-30L: 35 A @ 440 VAC / 70 A @ 220 VAC 3F (sin FLA 400 V ni kVA publicados); aire min. 5,5 bar (113 l/min @ 6,9 bar).",
         "url": "https://haascnc.com/pre-install-guide/st-30l",
     },
     {
         "id": "HAAS-SRP2",
         "emisor": "Haas Automation",
         "fecha": "vigente",
-        "valor": "Provisión de luneta SRP-2 (opción sin tarifa EUR publicada)",
+        "valor": "Provisión de luneta SRP-2 (opción sin tarifa EUR publicada).",
         "url": "https://haascnc.com/reference-container/Technical-Details/Options/product-options/srp-2.html",
     },
     {
         "id": "MTI-HAAS-ST30L",
         "emisor": "Machine Tool Index",
         "fecha": "2026-10-02",
-        "valor": "Contraste US secundario no adoptado: 119.995 USD",
+        "valor": "Contraste US secundario no adoptado: 119.995 USD.",
         "url": "https://machinetoolindex.com/machines/haas-st-30l",
     },
     {
         "id": "BCE-FX-GRAFICO-20261207",
         "emisor": "BCE",
         "fecha": "2026-12-07",
-        "valor": "1 EUR = 1,0865 USD (gráfico oficial BCE a fecha de consulta)",
+        "valor": "1 EUR = 1,0865 USD (gráfico oficial BCE a fecha de consulta).",
         "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html",
     },
     {
         "id": "BCE-FX-PDF-20261204",
         "emisor": "BCE",
         "fecha": "2026-12-04",
-        "valor": "1 EUR = 1,0801 USD (boletín diario previo)",
+        "valor": "1 EUR = 1,0801 USD (boletín diario previo).",
         "url": "https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/12/20261204.pdf",
     },
     {
         "id": "LEY-27-2014-LIS",
         "emisor": "BOE",
         "fecha": "2014-11-27",
-        "valor": "art. 12.1.a Maquinaria: coeficiente máximo 12,0 % (8,33 años), período máximo 18 años",
+        "valor": "art. 12.1.a Maquinaria: coeficiente máximo 12,0 % (8,33 años), período máximo 18 años.",
         "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328",
     },
     {
         "id": "RD-634-2015-RIS",
         "emisor": "BOE",
         "fecha": "2015-07-10",
-        "valor": "art. 4.2 amortización multi-turno: coef_min + (coef_max - coef_min) * (horas_diarias / 8), excluyendo elementos de uso continuado por naturaleza técnica",
+        "valor": "art. 4.2 amortización multi-turno: coef_min + (coef_max - coef_min) * (horas_diarias / 8), excluyendo elementos de uso continuado por naturaleza técnica.",
         "url": "https://www.boe.es/buscar/pdf/2015/BOE-A-2015-7771-consolidado.pdf",
     },
 ]
@@ -286,23 +319,6 @@ def _leer_entradas() -> dict:
     }
 
 
-def _precio_l1600_base_3_ejes() -> float:
-    return (
-        LAGUN_L1600["base_fanuc"]
-        + LAGUN_L1600["columna_z825_9320004L1416"]
-        + LAGUN_L1600["husillo_12000_rpm_correas"]
-        + LAGUN_L1600["extractor_virutas_cadena"]
-    )
-
-
-def _precio_l1600_tap01() -> float:
-    return (
-        LAGUN_L1600["base_fanuc"]
-        + LAGUN_L1600["husillo_12000_rpm_correas"]
-        + LAGUN_L1600["extractor_virutas_cadena"]
-    )
-
-
 def _linea_equipo(nombre: str, modelo: str, unidades: int, unitario_eur: float, coef: Fraction | float, rfq_obligatoria: str | None) -> dict:
     capex = round(unidades * unitario_eur, 2)
     amort = round(float(Fraction(str(capex)) * coef) if isinstance(coef, Fraction) else capex * coef, 2)
@@ -322,48 +338,66 @@ def _evaluar_flota(
     coef: Fraction | float,
     *,
     op20_res_activa: bool = False,
-    tap_cormak: bool = False,
-    cuarto_eje_cul_bruto: bool = False,
-    tsc_cul_cierres_eur: float = 0.0,
+    tap_cormak_1470: bool = False,
+    vmc_cormak_1780: bool = False,
 ) -> dict:
     r = e["recuento_u45"]
     buenas = e["programa"]["buenas_por_familia"]
 
-    u_bruto = _precio_l1600_base_3_ejes() + (LAGUN_L1600["preinstalacion_4_eje_fanuc"] if cuarto_eje_cul_bruto else 0.0)
-    u_3p1 = _precio_l1600_base_3_ejes() + LAGUN_L1600["preinstalacion_4_eje_fanuc"]
-    u_cierres = u_3p1 + tsc_cul_cierres_eur
-    u_tap = CORMAK_MILL1470["precio_cormak_de_ex_vat_eur"] if tap_cormak else _precio_l1600_tap01()
+    if vmc_cormak_1780:
+        u_vmc = CORMAK_MILL1780["precio_cormak_de_ex_vat_eur"]
+        mod_cul_3 = "CORMAK MILL 1780 (Siemens, contraste económico)"
+        mod_cul_3p1 = "CORMAK MILL 1780 (Siemens, contraste económico)"
+        mod_tap = "CORMAK MILL 1780 (Siemens, contraste económico)"
+    else:
+        u_vmc = HAAS_VF6_40["precio_desde_landre_nl_eur"]
+        mod_cul_3 = "Haas VF-6/40 (comparable Nivel 3; ref. geométrica Lagun L2000)"
+        mod_cul_3p1 = "Haas VF-6/40 (comparable Nivel 3; ref. geométrica Lagun L2000)"
+        mod_tap = "CORMAK MILL1470 (Siemens)" if tap_cormak_1470 else "Haas VF-6/40 (comparable Nivel 3; ref. geométrica Lagun L2000)"
+
+    u_tap = CORMAK_MILL1470["precio_cormak_de_ex_vat_eur"] if tap_cormak_1470 else u_vmc
     n_op20 = r["op_20_1_activa"] + (r["op_20_res_reserva"] if op20_res_activa else 0)
 
-    rfq_3p1 = "Indexador eje A (giro >= Ø450 mm, altura de centro >= 225 mm) + puente/plato trunnion + contrapunto"
-    rfq_tap_l1600 = (
-        "Verificar con OEM/herramienta la fresa de planeado Ø160 mm (CoroMill 245 R245-160Q40-12H) en ATC BBT40 de Lagun L1600 "
-        "(la ficha oficial limita puestos alternos a Ø150 mm; alternativas: opción de puesto sobredimensionado, carga manual o contraste Ø114 mm RA200-114R38-13M)."
-    )
-    rfq_tap_cormak = (
-        "Verificar extractor de virutas, 4 conjuntos preajustados y paso Ø160 mm en ATC, "
-        "discrepancia husillo BT40 vs ATC BT50-24 en cormak.de, y ~9.095 rpm requeridas en primer mandrinado (vc=200 m/min a Ø7 mm) frente a 8.000 rpm estándar."
-    )
+    if vmc_cormak_1780:
+        rfq_cul_bruto = (
+            "Contraste económico: -100 mm en Z (700 < 800 mm), 8.000 rpm estándar (< 12.000 rpm en CUL-01.1), "
+            "cono BT50 / ATC 24, extractor de virutas y logística/instalación en RFQ."
+        )
+        rfq_cul_3p1 = (
+            "Contraste económico: -100 mm en Z (700 < 800 mm), 8.000 rpm estándar, accionamiento + mesa 4.º eje >= Ø450 mm "
+            "(centro >= 225 mm) + puente + contrapunto, extractor de virutas y logística/instalación en RFQ."
+        )
+        rfq_tap = (
+            "Contraste económico: -100 mm en Z para unificación de talla (700 >= 500 mm TAP-01), 8.000 rpm estándar (< ~9.095 rpm), "
+            "ATC 24 BT50 y verificación fresa Ø160 mm (R245-160Q40-12H), extractor de virutas y logística/instalación."
+        )
+    else:
+        rfq_cul_bruto = (
+            "Opciones no desglosadas en precio 'desde' Landré NL: recorrido útil Z >= 800 mm (-38 mm en VF-6/40 base: 762 vs 800 mm; "
+            "Lagun L2000 cubre 820 mm de serie), husillo 12.000 rpm (8.100 rpm base), extractor de virutas y logística/instalación."
+        )
+        rfq_cul_3p1 = (
+            "Accionamiento 4.º eje + indexador eje A (>= Ø450 mm, centro >= 225 mm; ref. geom. Haas HRT310 228,60 mm -> Ø457,2 mm) + "
+            "puente/trunnion + contrapunto, Z >= 800 mm (-38 mm en VF-6/40 base), husillo 12.000 rpm, extractor de virutas y logística/instalación."
+        )
+        rfq_tap_base = (
+            "Verificar con OEM/herramienta la fresa de planeado Ø160 mm (CoroMill 245 R245-160Q40-12H) en ATC "
+            "(Lagun L2000 BBT40 limita puestos alternos a Ø150 mm y Haas VF-6/40 ATC 30+1 a Ø152 mm con puestos adyacentes vacíos: "
+            "exige configuración/ATC alternativo o cambio a contraste Ø114 mm RA200-114R38-13M; una carga manual exigiría reevaluar el ciclo E1), "
+            "husillo 12.000 rpm (>= ~9.095 rpm frente a 8.100 rpm base VF-6/40) y extractor de virutas."
+        )
+        rfq_tap_cormak = (
+            "Verificar extractor de virutas, 4 conjuntos preajustados y paso Ø160 mm en ATC, "
+            "discrepancia husillo BT40 vs ATC BT50-24 en cormak.de, y ~9.095 rpm requeridas en primer mandrinado (vc=200 m/min a Ø7 mm) frente a 8.000 rpm estándar."
+        )
+        rfq_tap = rfq_tap_cormak if tap_cormak_1470 else rfq_tap_base
+
     rfq_op20 = "Provisión de luneta (SRP-2) + luneta hidráulica completa + extractor de virutas"
 
-    l_bruto = _linea_equipo(
-        "CUL-01-BRUTO",
-        "Lagun L1600 FANUC (3+1 ejes)" if cuarto_eje_cul_bruto else "Lagun L1600 FANUC (3 ejes)",
-        r["cul_01_bruto"],
-        u_bruto,
-        coef,
-        rfq_3p1 if cuarto_eje_cul_bruto else None,
-    )
-    l_a = _linea_equipo("CUL-01-A", "Lagun L1600 FANUC (3+1 ejes)", r["cul_01_a"], u_3p1, coef, rfq_3p1)
-    l_cierres = _linea_equipo("CUL-01-CIERRES", "Lagun L1600 FANUC (3+1 ejes)", r["cul_01_cierres"], u_cierres, coef, rfq_3p1)
-    l_tap = _linea_equipo(
-        "TAP-01",
-        "CORMAK MILL1470 (Siemens)" if tap_cormak else "Lagun L1600 FANUC (3 ejes, Z=640 mm, 12.000 rpm)",
-        r["tap_01"],
-        u_tap,
-        coef,
-        rfq_tap_cormak if tap_cormak else rfq_tap_l1600,
-    )
+    l_bruto = _linea_equipo("CUL-01-BRUTO", mod_cul_3, r["cul_01_bruto"], u_vmc, coef, rfq_cul_bruto)
+    l_a = _linea_equipo("CUL-01-A", mod_cul_3p1, r["cul_01_a"], u_vmc, coef, rfq_cul_3p1)
+    l_cierres = _linea_equipo("CUL-01-CIERRES", mod_cul_3p1, r["cul_01_cierres"], u_vmc, coef, rfq_cul_3p1)
+    l_tap = _linea_equipo("TAP-01", mod_tap, r["tap_01"], u_tap, coef, rfq_tap)
     l_op20 = _linea_equipo("OP-20", "Haas ST-30L", n_op20, HAAS_ST30L["precio_desde_landre_nl_eur"], coef, rfq_op20)
 
     def _familia(nombre: str, lineas: list[dict], alcance_parcial: bool = False, nota: str | None = None) -> dict:
@@ -389,12 +423,7 @@ def _evaluar_flota(
         if op20_res_activa
         else "Alcance parcial en 4.2a: solo OP-20-1; el resto del parque de cigüeñal pertenece al Bloque 4.2b."
     )
-    fam_cig = _familia(
-        "ciguenal",
-        [l_op20],
-        alcance_parcial=True,
-        nota=nota_cig,
-    )
+    fam_cig = _familia("ciguenal", [l_op20], alcance_parcial=True, nota=nota_cig)
 
     cap_tot = round(fam_cul["capex_eur"] + fam_tap["capex_eur"] + fam_cig["capex_eur"], 2)
     amort_tot = round(fam_cul["amortizacion_anual_eur"] + fam_tap["amortizacion_anual_eur"] + fam_cig["amortizacion_anual_eur"], 2)
@@ -440,27 +469,22 @@ def calcular_modelo(e: dict) -> dict:
             "descripcion": "Activación de la plaza de reserva OP-20-RES (+1 Haas ST-30L = 104.995,00 €).",
             "kwargs": {"coef": LIS_COEF_MAX, "op20_res_activa": True},
         },
-        "4_dos_tallas_tap01_cormak_mill1470": {
+        "4a_dos_tallas_tap01_cormak_mill1470": {
             "descripcion": (
-                f"Dos tallas VMC: 45 Lagun L1600 en culata + 5 CORMAK MILL1470 (74.750,00 €/ud ex VAT en cormak.de como cota superior conservadora; "
+                f"Dos tallas VMC: 45 Haas VF-6/40 en culata + 5 CORMAK MILL1470 (74.750,00 €/ud ex VAT en cormak.de como cota superior conservadora; "
                 f"referencia contextual cormak.nl 71.192,56 €/ud ex VAT, {delta_cormak_nl_de:+.2f} €/ud) en TAP-01; "
                 "pendiente verificar discrepancia husillo BT40 vs ATC BT50-24 en cormak.de, extractor de virutas, paso Ø160 mm en ATC y ~9.095 rpm frente a 8.000 rpm estándar."
             ),
             "referencia_contextual_cormak_nl_eur_ud": CORMAK_MILL1470["precio_cormak_nl_ex_vat_eur"],
             "delta_cormak_nl_vs_de_eur_ud": delta_cormak_nl_de,
-            "kwargs": {"coef": LIS_COEF_MAX, "tap_cormak": True},
+            "kwargs": {"coef": LIS_COEF_MAX, "tap_cormak_1470": True},
         },
-        "5_cuarto_eje_cul_bruto": {
-            "descripcion": "Preinstalación de 4.º eje (+3.521 €/ud) en las 8 CUL-BRUTO, más 8 conjuntos adicionales indexador/puente/contrapunto en RFQ.",
-            "kwargs": {"coef": LIS_COEF_MAX, "cuarto_eje_cul_bruto": True},
-        },
-        "6a_tsc_20bar_cul_cierres": {
-            "descripcion": "Refrigeración interna TSC 20 bar por correas (+6.944 €/ud) en 18 CUL-CIERRES.",
-            "kwargs": {"coef": LIS_COEF_MAX, "tsc_cul_cierres_eur": LAGUN_L1600["tsc_20bar_correas"]},
-        },
-        "6b_tsc_40bar_cul_cierres": {
-            "descripcion": "Refrigeración interna TSC 40 bar por correas (+13.358 €/ud) en 18 CUL-CIERRES.",
-            "kwargs": {"coef": LIS_COEF_MAX, "tsc_cul_cierres_eur": LAGUN_L1600["tsc_40bar_correas"]},
+        "4b_contraste_vmc_economico_cormak_mill1780": {
+            "descripcion": (
+                "Contraste económico VMC: 50 CORMAK MILL 1780 (93.125,00 €/ud ex VAT en cormak.de, HTTP 200; 1.500×800×700 mm, BT50, 8.000 rpm, "
+                "ATC 24, 15 kW, 25 kVA, 4,22×2,80 m; −100 mm de déficit en Z respecto a 800 mm) + 1 Haas ST-30L."
+            ),
+            "kwargs": {"coef": LIS_COEF_MAX, "vmc_cormak_1780": True},
         },
     }
 
@@ -479,61 +503,105 @@ def calcular_modelo(e: dict) -> dict:
                 item[extra_k] = cfg[extra_k]
         sensibilidades[nombre] = item
 
+    sensibilidades_no_evaluadas = {
+        "tsc_refrigeracion_interna": {
+            "estado": "no_evaluada_sin_tarifa_publica_viva",
+            "motivo": (
+                "CUL-01.5G no exige TSC expresamente y no existe tarifa pública EUR viva (HTTP 200) para añadir TSC 20/40 bar a máquina nueva; "
+                "queda para verificación/cotización en RFQ sobre 18 CUL-CIERRES."
+            ),
+        },
+        "cuarto_eje_cul_bruto": {
+            "estado": "no_evaluada_sin_tarifa_publica_viva",
+            "motivo": (
+                "No existe tarifa pública EUR viva (HTTP 200) para preinstalación de 4.º eje ni conjunto mesa >= Ø450 mm + puente + contrapunto nuevo. "
+                "Haas HRT310 (centro 228,60 mm -> volteo Ø457,2 mm) se documenta como comparador geométrico y Machineseeker (12.000 € usado) solo como contexto no adoptado."
+            ),
+        },
+        "descuento_por_flota": {
+            "estado": "no_evaluada_sin_evidencia_publica",
+            "motivo": "Sin tabla pública de descuento por volumen en Haas, Lagun, DMG MORI, Okuma, Hurco ni Mazak; el piso base mantiene 0 %.",
+        },
+        "contexto_sobredimensionado_no_adoptado": {
+            "modelo": "Haas VR-8",
+            "precio_desde_landre_nl_eur": HAAS_VR8_CONTEXTO["precio_desde_landre_nl_eur"],
+            "dimensiones_cuerpo_m": HAAS_VR8_CONTEXTO["dimensiones_cuerpo_m"],
+            "motivo_no_adopcion": HAAS_VR8_CONTEXTO["motivo_no_adopcion"],
+        },
+    }
+
     usd = HAAS_ST30L["contraste_usd_mti"]
     return {
         "alcance": (
             "Bloque 4.2a: Fábrica — Maquinaria CNC general (V300000). Piso valorado para 51 máquinas activas nuevas "
             "(0 % descuento por flota), con alcance parcial en cigüeñal (solo OP-20-1), sobre tarifas publicadas en EUR "
-            "tratadas como base neta B2B sin IVA por hipótesis de trabajo (sin confirmación expresa de exclusión de IVA ni "
-            "Incoterm EXW en la lista Lagun ni en Landré NL; pendiente de confirmar en RFQ)."
+            "100 % vivas (HTTP 200) tratadas como base neta B2B sin IVA por hipótesis de trabajo (Landré NL no confirma "
+            "expresamente exclusión de IVA ni Incoterm EXW; pendiente de confirmar en RFQ)."
         ),
         "fecha_consulta": FECHA_CONSULTA,
         "fuentes_internas_sha256": e["sha256"],
         "parametros_internos_nivel_1": {k: v for k, v in e.items() if k != "sha256"},
         "configuracion_flota_base": {
-            "criterio_talla_vmc": (
-                "Plataforma unificada Lagun L1600 (FANUC 0i MF Plus) para los 50 VMC al cubrir Y=700 mm de serie y Z=825 mm en CUL-01 con extensión de columna 9320004L1416 "
-                "(47,87 m² <= 64,00 m² en U-45). Se añade el husillo por correas de 12.000 rpm (+2.862 €/ud) también a las 5 TAP-01 porque el primer mandrinado "
-                "(vc=200 m/min a Ø7 mm) exige ~9.095 rpm > 8.000 rpm estándar. Lagun L1400 (1.430×670×640 mm) queda descartada porque 9320004L1416 es exclusiva 'only for model L1600'. "
-                f"Respaldo documentado si la RFQ OEM no confirma recorrido útil Z>=800 mm en L1600: Lagun L2000 (2.000×820×820 mm nativos, 56,08 m² <= 64,00 m², {LAGUN_L2000_FALLBACK_EUR:,.0f} € FANUC lista Sept 2024)."
-            ),
-            "retirada_previa": "Haas VF-4SS excluida de base, inventario y sensibilidades por envolvente (Y=508 < 650 mm, Z=635 < 800 mm). Haas VF-6/40..VF-9/40 también quedan en Z=762 < 800 mm.",
+            "comparador_geometrico_vmc": {
+                "modelo": "Lagun L2000",
+                "detalle": (
+                    "Plataforma geométrica de referencia para los 50 VMC (45 CUL-01 + 5 TAP-01) al cubrir nativamente "
+                    "X=2.000, Y=820, Z=820 mm (Z >= 800 mm de serie sin suplemento de columna), BBT40, 8.000 rpm estándar "
+                    "(18,5/26 kW S1/S6) con opción 12.000 rpm, ATC 30 (Ø76 mm contiguo / Ø150 mm alterno) y cuerpo 4,800×3,190×3,385 m "
+                    "(19.000 kg -> 7,80×7,19 m = 56,08 m² <= 64,00 m² en U-45 orientando 4,80 m según el eje de 5,0 m)."
+                ),
+                "especificaciones": LAGUN_L2000_GEOM,
+            },
+            "comparable_economico_nivel_3_vmc": {
+                "modelo": "Haas VF-6/40",
+                "tarifa_desde_landre_nl_eur": HAAS_VF6_40["precio_desde_landre_nl_eur"],
+                "diferencias_nivel_3_vs_requisitos": (
+                    "Comparable económico Nivel 3 en EUR vivo (HTTP 200) para los 50 VMC: presenta déficit de −38 mm en Z "
+                    "(762 vs 800 mm requeridos en CUL-01), husillo base de 8.100 rpm (< 12.000 rpm en CUL-01.1 y < ~9.095 rpm en TAP-01), "
+                    "y precio 'desde' Landré NL sin desglose de extractor de virutas, opción 12.000 rpm, accionamiento + mesa giratoria "
+                    "4.º eje >= Ø450 mm + puente + contrapunto en 37 máquinas, ni verificación Ø160 mm en ATC de 5 TAP-01."
+                ),
+                "especificaciones": HAAS_VF6_40,
+            },
+            "comparador_geometrico_4_eje": {
+                "modelo": "Haas HRT310",
+                "especificaciones": HAAS_HRT310_GEOM,
+                "nota": "Altura de centro 228,60 mm -> volteo Ø457,2 mm (>= Ø450 mm requeridos). Referencia usada 12.000 € en Machineseeker solo como contexto no adoptado.",
+            },
+            "retirada_previa": "Haas VF-4SS retirada previamente de comparadores activos por envolvente (Y=508 < 650 mm, Z=635 < 800 mm).",
+            "contexto_sobredimensionado_no_adoptado": HAAS_VR8_CONTEXTO,
             "estado_equipos": "nuevos",
             "descuento_flota_base_pct": 0.0,
             "descuento_por_flota": {
                 "estado": "no_evaluada_sin_evidencia_publica",
                 "nota": "Sin tabla pública de descuento por volumen en Haas, Lagun, DMG MORI, Okuma, Hurco ni Mazak.",
             },
-            "tarifas_lagun_l1600_eur": LAGUN_L1600,
+            "tarifa_haas_vf6_40_eur": HAAS_VF6_40["precio_desde_landre_nl_eur"],
             "tarifa_haas_st30l_eur": HAAS_ST30L["precio_desde_landre_nl_eur"],
-            "nota_tarifa_lagun": (
-                "Lista histórica Export Sept 2024 (Nivel 2/3), cuya URL en cnchungaria.hu devolvió HTTP 404 en la comprobación en vivo "
-                "(recuperada de copia indexada el 2026-12-07). Tarifas publicadas en EUR tratadas como base neta B2B sin IVA por hipótesis de trabajo "
-                "(sin confirmación expresa de exclusión de IVA ni Incoterm EXW en la lista Lagun ni en Landré NL; pendiente de confirmar en RFQ)."
-            ),
-            "nota_tarifa_haas": (
-                "Precio publicado 'desde' en distribuidor europeo Landré NL; tarifas publicadas en EUR tratadas como base neta B2B sin IVA por hipótesis de trabajo "
-                "(sin confirmación expresa de exclusión de IVA ni Incoterm EXW en la lista Lagun ni en Landré NL; pendiente de confirmar en RFQ)."
+            "nota_tarifas_eur": (
+                "Tarifas publicadas 'desde' en el distribuidor europeo Landré NL (HTTP 200 a 2026-12-07), tratadas como base neta B2B "
+                "sin IVA por hipótesis de trabajo (Landré NL no confirma expresamente exclusión de IVA ni Incoterm EXW; pendiente de confirmar en RFQ)."
             ),
         },
         "totales_base": base,
         "sensibilidades": sensibilidades,
+        "sensibilidades_no_evaluadas_sin_tarifa_publica_viva": sensibilidades_no_evaluadas,
         "partidas_rfq_y_frontera": {
             "rfq_obligatorias_en_4_2a": [
                 {
-                    "partida": "37 conjuntos eje A (indexador >= Ø450 mm, centro >= 225 mm) + puente/plato trunnion + contrapunto para 19 CUL-A + 18 CUL-CIERRES",
+                    "partida": "37 conjuntos accionamiento 4.º eje + indexador eje A (>= Ø450 mm, centro >= 225 mm) + puente/plato trunnion + contrapunto para 19 CUL-A + 18 CUL-CIERRES",
                     "estado": "RFQ",
-                    "referencia_contextual_no_adoptada": {
-                        **DETRON_REF_CONTEXTUAL,
-                        "motivo_exclusion": "DETRON GXA-320H tiene altura de centro 210 mm < 225 mm (2×210=420 < 450 mm); DETRON GXA-400H (255 mm) y puente carecen de tarifa EUR publicada.",
+                    "referencia_geometrica_no_valorada": {
+                        **HAAS_HRT310_GEOM,
+                        "nota": "Haas HRT310 cubre centro 228,60 mm (>= 225 mm) y volteo Ø457,2 mm (>= Ø450 mm) sin tarifa EUR nueva publicada; Machineseeker (12.000 € usado) queda solo como contexto no adoptado.",
                     },
                 },
                 {
-                    "partida": "5 × TAP-01: verificación OEM/herramienta de fresa Ø160 mm (CoroMill 245 R245-160Q40-12H) en ATC BBT40 de Lagun L1600 (ficha limita alternos a Ø150 mm: puesto sobredimensionado, carga manual o contraste Ø114 mm RA200-114R38-13M)",
+                    "partida": "50 VMC (45 CUL-01 + 5 TAP-01): confirmación OEM de recorrido útil Z >= 800 mm (-38 mm en VF-6/40 base vs Lagun L2000 Z=820 mm de serie), husillo >= 12.000 rpm en CUL-01.1 / >= 9.095 rpm en TAP-01 y extractor de virutas",
                     "estado": "RFQ",
                 },
                 {
-                    "partida": "Confirmación OEM Lagun sobre tarifa EUR vigente y verificación de que 9320004L1416 aporta recorrido útil Z >= 800 mm en L1600 (respaldo L2000 si no se confirma)",
+                    "partida": "5 × TAP-01: verificación OEM/herramienta de fresa Ø160 mm (CoroMill 245 R245-160Q40-12H) en ATC (Lagun L2000 BBT40 limita alternos a Ø150 mm; VF-6/40 ATC 30+1: puesto sobredimensionado, carga manual o contraste Ø114 mm RA200-114R38-13M)",
                     "estado": "RFQ",
                 },
                 {
@@ -547,8 +615,8 @@ def calcular_modelo(e: dict) -> dict:
                 },
             ],
             "excluidas_de_base_4_2a": [
-                {"partida": "Sondas WIPS (Renishaw OMP60 + OTS AA)", "precio_catalogo_eur_ud": WIPS_RENISHAW_OMP60_OTS_EUR, "motivo": "Opcional no de serie indivisible."},
-                {"partida": "Refrigeración interna TSC (20/40 bar)", "precio_catalogo_eur_ud": [LAGUN_L1600["tsc_20bar_correas"], LAGUN_L1600["tsc_40bar_correas"]], "motivo": "CUL-01.5G no exige TSC expresamente; evaluada en sensibilidades 6a/6b."},
+                {"partida": "Sondas de palpado (WIPS)", "motivo": "Opcional no de serie indivisible; sin tarifa pública EUR viva HTTP 200 para equipo nuevo."},
+                {"partida": "Refrigeración interna TSC", "motivo": "CUL-01.5G no exige TSC expresamente y no existe tarifa pública EUR viva HTTP 200 para equipo nuevo."},
             ],
             "asignadas_a_otros_bloques": {
                 "portaherramientas_iniciales_reutilizables": "Bloque 4.4",
@@ -583,24 +651,32 @@ def _campos_energia_pendientes() -> dict:
 
 def calcular_censo_electrico(e: dict) -> dict:
     r = e["recuento_u45"]
-    nota_vmc_base = "Potencia eléctrica instalada de catálogo de máquina estándar sin opciones (excluye opción husillo 12.000 rpm, extractor de virutas de cadena y TSC opcional)."
-    nota_vmc_3p1 = "Potencia eléctrica instalada de catálogo de máquina estándar sin opciones (excluye opción husillo 12.000 rpm, extractor de virutas de cadena, servodrive/indexador de 4.º eje y TSC opcional)."
+    nota_vmc_base = (
+        "Potencia eléctrica instalada FANUC sin opciones de Lagun L2000 (36,0 kW FANUC; 24,0 kW FAGOR; 42,0 kW HEIDENHAIN; "
+        "excluye opción 12.000 rpm, extractor de virutas y TSC; aire comprimido no publicado en ficha Lagun L2000). "
+        "Contexto comparable económico Haas VF-6/40: 22,4 kW máx. husillo y 113 l/min @ 6,9 bar aire comprimido."
+    )
+    nota_vmc_3p1 = (
+        "Potencia eléctrica instalada FANUC sin opciones de Lagun L2000 (36,0 kW FANUC; 24,0 kW FAGOR; 42,0 kW HEIDENHAIN; "
+        "excluye opción 12.000 rpm, extractor de virutas, servodrive/indexador 4.º eje y TSC; aire comprimido no publicado en ficha Lagun L2000). "
+        "Contexto comparable económico Haas VF-6/40: 22,4 kW máx. husillo y 113 l/min @ 6,9 bar aire comprimido."
+    )
 
     equipos = [
         {
             "id_puesto": "CUL-01-BRUTO",
             "bloque_coste": "4.2a",
             "familia": "culata",
-            "modelo_referencia": "Lagun L1600 FANUC (3 ejes, 12.000 rpm)",
+            "modelo_referencia": "Lagun L2000 FANUC (ref. geométrica VMC 3 ejes; comparable económico Haas VF-6/40)",
             "unidades_base": r["cul_01_bruto"],
             "unidades_reserva": 0,
             "incluir_en_suma_base": True,
-            "potencia_husillo_s1_kw": 15.0,
-            "potencia_husillo_s6_kw": 22.0,
+            "potencia_husillo_s1_kw": 18.5,
+            "potencia_husillo_s6_kw": 26.0,
             "potencia_husillo_max_kw": None,
-            "potencia_acometida_base_sin_opciones_kw": 28.0,
+            "potencia_acometida_base_sin_opciones_kw": 36.0,
             "potencia_acometida_kva": None,
-            "tension_alimentacion": "400 V 3F 50 Hz",
+            "tension_alimentacion": "400 V 3F 50 Hz (ref. estándar industrial UE; confirmar en RFQ)",
             "corriente_plena_carga_ref_oem": None,
             "perifericos_excluidos_de_acometida": nota_vmc_base,
             "aire_comprimido": None,
@@ -610,16 +686,16 @@ def calcular_censo_electrico(e: dict) -> dict:
             "id_puesto": "CUL-01-A",
             "bloque_coste": "4.2a",
             "familia": "culata",
-            "modelo_referencia": "Lagun L1600 FANUC (3+1 ejes, 12.000 rpm)",
+            "modelo_referencia": "Lagun L2000 FANUC (ref. geométrica VMC 3+1 ejes; comparable económico Haas VF-6/40)",
             "unidades_base": r["cul_01_a"],
             "unidades_reserva": 0,
             "incluir_en_suma_base": True,
-            "potencia_husillo_s1_kw": 15.0,
-            "potencia_husillo_s6_kw": 22.0,
+            "potencia_husillo_s1_kw": 18.5,
+            "potencia_husillo_s6_kw": 26.0,
             "potencia_husillo_max_kw": None,
-            "potencia_acometida_base_sin_opciones_kw": 28.0,
+            "potencia_acometida_base_sin_opciones_kw": 36.0,
             "potencia_acometida_kva": None,
-            "tension_alimentacion": "400 V 3F 50 Hz",
+            "tension_alimentacion": "400 V 3F 50 Hz (ref. estándar industrial UE; confirmar en RFQ)",
             "corriente_plena_carga_ref_oem": None,
             "perifericos_excluidos_de_acometida": nota_vmc_3p1,
             "aire_comprimido": None,
@@ -629,16 +705,16 @@ def calcular_censo_electrico(e: dict) -> dict:
             "id_puesto": "CUL-01-CIERRES",
             "bloque_coste": "4.2a",
             "familia": "culata",
-            "modelo_referencia": "Lagun L1600 FANUC (3+1 ejes, 12.000 rpm)",
+            "modelo_referencia": "Lagun L2000 FANUC (ref. geométrica VMC 3+1 ejes; comparable económico Haas VF-6/40)",
             "unidades_base": r["cul_01_cierres"],
             "unidades_reserva": 0,
             "incluir_en_suma_base": True,
-            "potencia_husillo_s1_kw": 15.0,
-            "potencia_husillo_s6_kw": 22.0,
+            "potencia_husillo_s1_kw": 18.5,
+            "potencia_husillo_s6_kw": 26.0,
             "potencia_husillo_max_kw": None,
-            "potencia_acometida_base_sin_opciones_kw": 28.0,
+            "potencia_acometida_base_sin_opciones_kw": 36.0,
             "potencia_acometida_kva": None,
-            "tension_alimentacion": "400 V 3F 50 Hz",
+            "tension_alimentacion": "400 V 3F 50 Hz (ref. estándar industrial UE; confirmar en RFQ)",
             "corriente_plena_carga_ref_oem": None,
             "perifericos_excluidos_de_acometida": nota_vmc_3p1,
             "aire_comprimido": None,
@@ -648,16 +724,16 @@ def calcular_censo_electrico(e: dict) -> dict:
             "id_puesto": "TAP-01",
             "bloque_coste": "4.2a",
             "familia": "tapa",
-            "modelo_referencia": "Lagun L1600 FANUC (3 ejes, 12.000 rpm)",
+            "modelo_referencia": "Lagun L2000 FANUC (ref. geométrica VMC 3 ejes; comparable económico Haas VF-6/40)",
             "unidades_base": r["tap_01"],
             "unidades_reserva": 0,
             "incluir_en_suma_base": True,
-            "potencia_husillo_s1_kw": 15.0,
-            "potencia_husillo_s6_kw": 22.0,
+            "potencia_husillo_s1_kw": 18.5,
+            "potencia_husillo_s6_kw": 26.0,
             "potencia_husillo_max_kw": None,
-            "potencia_acometida_base_sin_opciones_kw": 28.0,
+            "potencia_acometida_base_sin_opciones_kw": 36.0,
             "potencia_acometida_kva": None,
-            "tension_alimentacion": "400 V 3F 50 Hz",
+            "tension_alimentacion": "400 V 3F 50 Hz (ref. estándar industrial UE; confirmar en RFQ)",
             "corriente_plena_carga_ref_oem": None,
             "perifericos_excluidos_de_acometida": nota_vmc_base,
             "aire_comprimido": None,
@@ -769,16 +845,21 @@ def calcular_censo_electrico(e: dict) -> dict:
             },
             "aire_comprimido_conocido_l_min": suma_aire,
             "maquinas_aire_comprimido_pendiente": pend_aire,
+            "contexto_comparable_economico_vmc": (
+                "Comparable económico Haas VF-6/40 publica 22,4 kW máx. de husillo y 113 l/min @ 6,9 bar de aire comprimido "
+                "(no sumados en el censo de Lagun L2000 para no mezclar plataformas)."
+            ),
             "nota_alcance": (
                 "Suma exclusivamente equipos con incluir_en_suma_base=true (51 máquinas activas); OP-20-RES tiene unidades_base=0 y no suma. "
-                "No mezcla regímenes S1 de VMC (750,0 kW S1 / 1.100,0 kW S6 en 50 Lagun L1600) con la potencia máxima publicada del torno Haas ST-30L (22,4 kW; S1 no publicado). "
+                "No mezcla regímenes S1/S6 de VMC (925,0 kW S1 / 1.300,0 kW S6 y 1.800,0 kW FANUC base sin opciones en 50 Lagun L2000; FAGOR 24 kW / HEIDENHAIN 42 kW) "
+                "con la potencia máxima publicada del torno Haas ST-30L (22,4 kW; S1 no publicado). "
                 "Faltan los bloques 4.3 y 4.2b y el bloque 3 de Energía."
             ),
         },
         "fuentes": [
             f
             for f in FUENTES
-            if f["id"] in {"LAGUN-L1600-FICHA", "LAGUN-EXPORT-2024", "HAAS-ST30L-TECH", "HAAS-ST30L-PREINSTALL"}
+            if f["id"] in {"LAGUN-L2000-FICHA", "HAAS-VF6-40-TECH", "HAAS-ST30L-TECH", "HAAS-ST30L-PREINSTALL"}
         ],
     }
 

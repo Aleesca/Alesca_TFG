@@ -1,5 +1,7 @@
 """Identidades aritméticas, sensibilidad normativa, censo eléctrico y reproducibilidad del Bloque 4.2a."""
 
+import urllib.parse
+
 import pytest
 
 import almacen_datos as datos
@@ -39,24 +41,24 @@ def test_base_capex_amortizacion_y_frontera():
 
     assert base["coeficiente_amortizacion"] == pytest.approx(0.12)
     assert fams["culata"]["unidades_activas"] == 45
-    assert fams["culata"]["capex_eur"] == pytest.approx(7295942.0)
-    assert fams["culata"]["amortizacion_anual_eur"] == pytest.approx(875513.04)
-    assert fams["culata"]["coste_eur_pieza_buena"] == pytest.approx(2.92)
+    assert fams["culata"]["capex_eur"] == pytest.approx(6479775.0)
+    assert fams["culata"]["amortizacion_anual_eur"] == pytest.approx(777573.0)
+    assert fams["culata"]["coste_eur_pieza_buena"] == pytest.approx(2.59)
 
     cul_desglose = {d["nombre"]: d for d in fams["culata"]["desglose"]}
-    assert cul_desglose["CUL-01-BRUTO"]["unitario_eur"] == pytest.approx(159237.0)
-    assert cul_desglose["CUL-01-BRUTO"]["capex_eur"] == pytest.approx(1273896.0)
-    assert cul_desglose["CUL-01-A"]["unitario_eur"] == pytest.approx(162758.0)
-    assert cul_desglose["CUL-01-A"]["capex_eur"] == pytest.approx(3092402.0)
-    assert cul_desglose["CUL-01-CIERRES"]["unitario_eur"] == pytest.approx(162758.0)
-    assert cul_desglose["CUL-01-CIERRES"]["capex_eur"] == pytest.approx(2929644.0)
+    assert cul_desglose["CUL-01-BRUTO"]["unitario_eur"] == pytest.approx(143995.0)
+    assert cul_desglose["CUL-01-BRUTO"]["capex_eur"] == pytest.approx(1151960.0)
+    assert cul_desglose["CUL-01-A"]["unitario_eur"] == pytest.approx(143995.0)
+    assert cul_desglose["CUL-01-A"]["capex_eur"] == pytest.approx(2735905.0)
+    assert cul_desglose["CUL-01-CIERRES"]["unitario_eur"] == pytest.approx(143995.0)
+    assert cul_desglose["CUL-01-CIERRES"]["capex_eur"] == pytest.approx(2591910.0)
 
     assert fams["tapa"]["unidades_activas"] == 5
-    assert fams["tapa"]["capex_eur"] == pytest.approx(772145.0)
-    assert fams["tapa"]["amortizacion_anual_eur"] == pytest.approx(92657.40)
-    assert fams["tapa"]["coste_eur_pieza_buena"] == pytest.approx(0.31)
+    assert fams["tapa"]["capex_eur"] == pytest.approx(719975.0)
+    assert fams["tapa"]["amortizacion_anual_eur"] == pytest.approx(86397.0)
+    assert fams["tapa"]["coste_eur_pieza_buena"] == pytest.approx(0.29)
     tap_linea = fams["tapa"]["desglose"][0]
-    assert tap_linea["unitario_eur"] == pytest.approx(154429.0)
+    assert tap_linea["unitario_eur"] == pytest.approx(143995.0)
     assert tap_linea["rfq_obligatoria"] is not None
     assert "R245-160Q40-12H" in tap_linea["rfq_obligatoria"]
     assert "RA200-114R38-13M" in tap_linea["rfq_obligatoria"]
@@ -68,23 +70,41 @@ def test_base_capex_amortizacion_y_frontera():
     assert fams["ciguenal"]["coste_eur_pieza_buena"] == pytest.approx(0.04)
 
     assert tot["unidades_activas"] == 51
-    assert tot["capex_eur"] == pytest.approx(8173082.0)
-    assert tot["amortizacion_anual_eur"] == pytest.approx(980769.84)
+    assert tot["capex_eur"] == pytest.approx(7304745.0)
+    assert tot["amortizacion_anual_eur"] == pytest.approx(876569.40)
     assert "coste_eur_pieza_buena" not in tot
 
     assert "hipótesis de trabajo" in calc["alcance"]
     assert "confirmado sin IVA" not in calc["alcance"]
 
     fuentes_ids = {f["id"]: f for f in calc["fuentes"]}
-    assert "LAGUN-EXPORT-2024" in fuentes_ids
-    assert "LAGUN-L2000-FICHA" in fuentes_ids
-    assert "CORMAK-MILL1470-NL" in fuentes_ids
-    assert "only for model L1600" in fuentes_ids["LAGUN-EXPORT-2024"]["valor"]
-    assert "400 V 3F 50 Hz" not in fuentes_ids["LAGUN-L1600-FICHA"]["valor"]
-    assert "Z=640/825" not in fuentes_ids["LAGUN-L1600-FICHA"]["valor"]
+    assert {
+        "LAGUN-L2000-FICHA",
+        "LANDRE-HAAS-VF6-40",
+        "HAAS-VF6-40-TECH",
+        "HAAS-HRT310-TECH",
+        "MACHINESEEKER-ROTARY",
+        "CORMAK-MILL1470",
+        "CORMAK-MILL1470-NL",
+        "CORMAK-MILL1780",
+    } <= set(fuentes_ids)
+    dominios_vivos = {
+        "www.lagunmachinery.com",
+        "www.landre.nl",
+        "www.haas.co.uk",
+        "www.machineseeker.com",
+        "cormak.de",
+        "www.cormak.nl",
+        "haascnc.com",
+        "www.haascnc.com",
+        "machinetoolindex.com",
+        "www.ecb.europa.eu",
+        "www.boe.es",
+    }
+    assert {urllib.parse.urlparse(f["url"]).netloc for f in calc["fuentes"]} <= dominios_vivos
 
     wips = next(x for x in calc["partidas_rfq_y_frontera"]["excluidas_de_base_4_2a"] if "WIPS" in x["partida"])
-    assert wips["motivo"] == "Opcional no de serie indivisible."
+    assert "sin tarifa pública EUR viva" in wips["motivo"]
 
     assert calc["configuracion_flota_base"]["descuento_por_flota"]["estado"] == "no_evaluada_sin_evidencia_publica"
     usd = calc["contraste_usd_haas_st30l_no_adoptado"]
@@ -95,55 +115,50 @@ def test_base_capex_amortizacion_y_frontera():
 def test_sensibilidades_bloque_4_2a():
     calc = datos.load(mod.DESTINO)
     sens = calc["sensibilidades"]
-    assert len(sens) == 7
+    assert len(sens) == 5
 
     s1 = sens["1_periodo_maximo_lis_18_anos"]
     assert s1["coeficiente_exacto"] == "1/18"
-    assert s1["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(454060.11)
-    assert s1["delta_amort_eur_ano"] == pytest.approx(-526709.73)
+    assert s1["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(405819.17)
+    assert s1["delta_amort_eur_ano"] == pytest.approx(-470750.23)
 
     s2 = sens["2_multiturno_rd_634_2015_art_4_2"]
     assert s2["coeficiente_exacto"] == "56/225"
     assert s2["resultados"]["coeficiente_amortizacion"] == pytest.approx(56.0 / 225.0, abs=1e-6)
-    assert s2["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(2034189.30)
-    assert s2["delta_amort_eur_ano"] == pytest.approx(1053419.46)
+    assert s2["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(1818069.87)
+    assert s2["delta_amort_eur_ano"] == pytest.approx(941500.47)
     assert "forma continuada" in s2["condicion_literal_boe"]
     assert "LIS art. 11.3" in s2["descripcion"]
 
     s3 = sens["3_activacion_op20_res"]
-    assert s3["resultados"]["total_bloque_4_2a"]["capex_eur"] == pytest.approx(8278077.0)
-    assert s3["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(993369.24)
+    assert s3["resultados"]["total_bloque_4_2a"]["capex_eur"] == pytest.approx(7409740.0)
+    assert s3["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(889168.80)
     assert s3["resultados"]["familias"]["ciguenal"]["coste_eur_pieza_buena"] == pytest.approx(0.08)
     assert s3["resultados"]["familias"]["ciguenal"]["nota_alcance"] == (
         "Alcance parcial en cigüeñal (solo OP-20-1 + OP-20-RES; resto del parque de cigüeñal en Bloque 4.2b)."
     )
 
-    s4 = sens["4_dos_tallas_tap01_cormak_mill1470"]
-    assert s4["resultados"]["total_bloque_4_2a"]["capex_eur"] == pytest.approx(7774687.0)
-    assert s4["delta_capex_eur"] == pytest.approx(-398395.0)
-    assert s4["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(932962.44)
-    assert s4["delta_amort_eur_ano"] == pytest.approx(-47807.40)
-    assert s4["resultados"]["familias"]["tapa"]["coste_eur_pieza_buena"] == pytest.approx(0.15)
-    assert s4["referencia_contextual_cormak_nl_eur_ud"] == pytest.approx(71192.56)
-    assert s4["delta_cormak_nl_vs_de_eur_ud"] == pytest.approx(-3557.44)
+    s4a = sens["4a_dos_tallas_tap01_cormak_mill1470"]
+    assert s4a["resultados"]["total_bloque_4_2a"]["capex_eur"] == pytest.approx(6940732.20)
+    assert s4a["delta_capex_eur"] == pytest.approx(-364012.80)
+    assert s4a["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(832887.86)
+    assert s4a["delta_amort_eur_ano"] == pytest.approx(-43681.54)
+    assert s4a["resultados"]["familias"]["tapa"]["coste_eur_pieza_buena"] == pytest.approx(0.14)
+    assert s4a["referencia_contextual_cormak_nl_eur_ud"] == pytest.approx(71192.56)
+    assert s4a["delta_cormak_nl_vs_de_eur_ud"] == pytest.approx(0.12)
 
-    s5 = sens["5_cuarto_eje_cul_bruto"]
-    assert s5["resultados"]["total_bloque_4_2a"]["capex_eur"] == pytest.approx(8201250.0)
-    assert s5["delta_capex_eur"] == pytest.approx(28168.0)
-    assert s5["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(984150.00)
-    assert s5["delta_amort_eur_ano"] == pytest.approx(3380.16)
+    s4b = sens["4b_contraste_vmc_economico_cormak_mill1780"]
+    assert s4b["resultados"]["total_bloque_4_2a"]["capex_eur"] == pytest.approx(4539617.0)
+    assert s4b["delta_capex_eur"] == pytest.approx(-2765128.0)
+    assert s4b["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(544754.04)
+    assert s4b["delta_amort_eur_ano"] == pytest.approx(-331815.36)
 
-    s6a = sens["6a_tsc_20bar_cul_cierres"]
-    assert s6a["resultados"]["total_bloque_4_2a"]["capex_eur"] == pytest.approx(8298074.0)
-    assert s6a["delta_capex_eur"] == pytest.approx(124992.0)
-    assert s6a["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(995768.88)
-    assert s6a["delta_amort_eur_ano"] == pytest.approx(14999.04)
-
-    s6b = sens["6b_tsc_40bar_cul_cierres"]
-    assert s6b["resultados"]["total_bloque_4_2a"]["capex_eur"] == pytest.approx(8413526.0)
-    assert s6b["delta_capex_eur"] == pytest.approx(240444.0)
-    assert s6b["resultados"]["total_bloque_4_2a"]["amortizacion_anual_eur"] == pytest.approx(1009623.12)
-    assert s6b["delta_amort_eur_ano"] == pytest.approx(28853.28)
+    no_eval = calc["sensibilidades_no_evaluadas_sin_tarifa_publica_viva"]
+    assert no_eval["tsc_refrigeracion_interna"]["estado"] == "no_evaluada_sin_tarifa_publica_viva"
+    assert no_eval["cuarto_eje_cul_bruto"]["estado"] == "no_evaluada_sin_tarifa_publica_viva"
+    assert no_eval["descuento_por_flota"]["estado"] == "no_evaluada_sin_evidencia_publica"
+    assert no_eval["contexto_sobredimensionado_no_adoptado"]["modelo"] == "Haas VR-8"
+    assert no_eval["contexto_sobredimensionado_no_adoptado"]["precio_desde_landre_nl_eur"] == pytest.approx(364995.0)
 
 
 def test_censo_electrico_parcial_bloque_3():
@@ -167,10 +182,10 @@ def test_censo_electrico_parcial_bloque_3():
     assert "suma_potencia_acometida_conocida_kw" not in resumen
     assert resumen["unidades_base"] == 51
     assert resumen["unidades_reserva_excluidas_de_suma"] == 1
-    assert resumen["suma_potencia_husillo_s1_vmc_kw"] == pytest.approx(750.0)
-    assert resumen["suma_potencia_husillo_s6_vmc_kw"] == pytest.approx(1100.0)
+    assert resumen["suma_potencia_husillo_s1_vmc_kw"] == pytest.approx(925.0)
+    assert resumen["suma_potencia_husillo_s6_vmc_kw"] == pytest.approx(1300.0)
     assert resumen["suma_potencia_husillo_max_torno_kw"] == pytest.approx(22.4)
-    assert resumen["suma_potencia_acometida_base_sin_opciones_kw"] == pytest.approx(1400.0)
+    assert resumen["suma_potencia_acometida_base_sin_opciones_kw"] == pytest.approx(1800.0)
     assert resumen["maquinas_acometida_kw_pendiente"] == 1
     assert resumen["perifericos_y_acometidas_pendientes"]["tornos_op20_1_sin_fla_400v_kva"] == 1
     assert resumen["perifericos_y_acometidas_pendientes"]["transportadores_viruta_vmc_sin_kw_oem"] == 50
@@ -178,3 +193,10 @@ def test_censo_electrico_parcial_bloque_3():
     assert resumen["perifericos_y_acometidas_pendientes"]["accionamientos_4_eje_sin_kw_oem"] == 37
     assert resumen["aire_comprimido_conocido_l_min"] == pytest.approx(113.0)
     assert resumen["maquinas_aire_comprimido_pendiente"] == 50
+
+    assert {f["id"] for f in censo["fuentes"]} == {
+        "LAGUN-L2000-FICHA",
+        "HAAS-VF6-40-TECH",
+        "HAAS-ST30L-TECH",
+        "HAAS-ST30L-PREINSTALL",
+    }
