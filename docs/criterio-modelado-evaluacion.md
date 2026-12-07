@@ -39,13 +39,12 @@ comparar fabricantes y seleccionar modelos comerciales de máquinas, medios de
 manutención y otros equipos. La selección se justifica con los requisitos del
 caso y el alcance de la evidencia disponible.
 
-La demanda única vigente es el escenario `V300000` (`300.000` piezas buenas/año
-por familia; `303.461` entradas con `η = 0,9906`) de la
-[definición del emplazamiento](definicion-emplazamiento.md), apoyado en fuentes
-públicas, derivaciones y supuestos explícitos. La procedencia y los límites de
-cada entrada deben permitir reproducir el caso sin atribuir sus conclusiones a
-una planta real. Este criterio no autoriza por sí solo otra recopilación o
-desarrollo.
+El escenario de demanda vigente (`V300000`) se detalla en la
+[definición del emplazamiento](definicion-emplazamiento.md#programa-de-producción-vigente-v300000),
+apoyado en fuentes públicas, derivaciones y supuestos explícitos. La procedencia
+y los límites de cada entrada deben permitir reproducir el caso sin atribuir sus
+conclusiones a una planta real. Este criterio no autoriza por sí solo otra
+recopilación o desarrollo.
 
 La [comparación de emplazamientos por notas ponderadas](definicion-emplazamiento.md#estado-de-la-decisión)
 es un bloque acotado del estudio. El diseño y la evaluación dinámica de la
@@ -337,9 +336,9 @@ caudal sostenido y de la recuperación tras avería.
   último. La hipótesis no fija el tamaño del lote industrial ni modela
   no conformidades, retornos o consumo de muestras destructivas.
 
-El ensayo inicial anterior a `95beff1` (sin personal dedicado a lavado y con
-colas sin acotar, ya no reproducible tras aplicar `COLA_MAX_ABIERTAS`) mostró
-deriva en `CUL-03` y motivó el paso a la dotación vigente `38+2` en culata.
+El ensayo inicial sin personal dedicado a lavado y con colas sin acotar
+(ya no reproducible tras aplicar `COLA_MAX_ABIERTAS`) mostró deriva en `CUL-03`
+y motivó el paso a la dotación vigente `38+2` en culata.
 
 ### Ajuste de operación de CUL-03
 

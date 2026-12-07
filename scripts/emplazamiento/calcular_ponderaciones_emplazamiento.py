@@ -3,7 +3,6 @@
 import argparse
 import copy
 import hashlib
-import sys
 from decimal import Decimal
 from pathlib import Path
 
@@ -167,18 +166,11 @@ def actualizar_inmuebles(modelo, identificacion):
 
 
 def main():
-    """Guarda los pesos directos y la comparacion solicitada con sus entradas."""
+    """Guarda los pesos directos calculados desde las prioridades del autor."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", required=True, type=Path)
-    parser.add_argument("--libro", type=Path)
-    parser.add_argument("--comparacion", type=Path)
-    parser.add_argument("--inmuebles", type=Path)
     args = parser.parse_args()
-    if bool(args.libro) != bool(args.comparacion):
-        parser.error("--libro y --comparacion deben indicarse juntos")
-    if args.inmuebles and not args.libro:
-        parser.error("--inmuebles requiere --libro y --comparacion")
     result = calcular(_datos_sqlite.read_text(args.entrada, encoding="utf-8-sig"))
     result["fuente"] = args.entrada.as_posix()
     result["sha256_fuente"] = hashlib.sha256(
@@ -194,37 +186,6 @@ def main():
         encoding="utf-8",
         suffix="\n",
     )
-    if args.libro:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-        from emplazamiento_ahp import evaluate, json_default, read_book
-
-        model = read_book(args.libro)
-        if args.inmuebles:
-            model = actualizar_inmuebles(model, _datos_sqlite.load(args.inmuebles))
-        model["ponderacion_directa"] = result
-        evaluation = evaluate(model)
-        evaluation["entrada_libro"] = {
-            "ruta": args.libro.as_posix(),
-            "sha256": hashlib.sha256(_datos_sqlite.read_bytes(args.libro)).hexdigest(),
-        }
-        if args.inmuebles:
-            evaluation["identificacion_inmuebles"] = {
-                "ruta": args.inmuebles.as_posix(),
-                "sha256": hashlib.sha256(
-                    _datos_sqlite.read_bytes(args.inmuebles)
-                ).hexdigest(),
-            }
-        args.comparacion.parent.mkdir(parents=True, exist_ok=True)
-        _datos_sqlite.save(
-            args.comparacion,
-            evaluation,
-            ensure_ascii=False,
-            indent=2,
-            default=json_default,
-            allow_nan=False,
-            encoding="utf-8",
-            suffix="\n",
-        )
 
 
 if __name__ == "__main__":

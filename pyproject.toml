@@ -93,7 +93,6 @@ extend-select = ["I", "UP", "B", "TID251", "RUF100"]
 
 [tool.ruff.format]
 exclude = [
-    "src/emplazamiento_ahp.py",
     "scripts/emplazamiento/calcular_calendario_emplazamiento.py",
     "scripts/emplazamiento/medir_cad_emplazamiento.py",
 ]
