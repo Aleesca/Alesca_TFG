@@ -126,16 +126,25 @@ muelle ni con las esperas; las coordenadas, ángulos y holguras exactos se
 conservan en dicho script y en `encaje-comercial.json`.
 
 La jornada punta simula cuatro muelles (`2 IN + 2 OUT`), con una sola
-maniobra simultánea en la playa y prioridad a las salidas. El cribado de
-cuatro ejes a `6,0 m` con giro hacia fuera de cada pareja verifica salidas
-dentro de los `32 m` de playa, con los otros tres articulados atracados y dos
-esperas ocupadas. El giro hacia el sur con `3,0 m` de avance alineado en la
-puerta norte de cada pareja deja una separación mínima de `2,27 m` al
-vehículo contiguo y ocupa hasta `31,59 m` de fondo. Quedan por comprobar el acceso, el atraque y las maniobras
-con cuatro esperas ocupadas. El servicio habitual se dimensiona con articulados
-convencionales. Cada llegada ocasional de un tren de carretera EMS o un
-dúo-tráiler se programa en una ventana exclusiva, con los demás muelles y
-esperas de pesados libres. Estos escenarios de margen se comprueban por separado.
+maniobra simultánea en la playa y prioridad a las salidas. El cribado analítico
+de cuatro ejes a `6,0 m` verifica salidas dentro de `32 m` (`31,59 m`, `2,27 m`
+al contiguo), y el contraste AutoTURN (`MdF 2016 ES`, `16,50 m`) en
+[tarancon-autoturn-piloto.dwg](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+confirma salidas dentro de `32 m` en `OUT-1`/`IN-1` (`31,883 m`) y dentro del
+patio pavimentado de `35 m` (`x = -112 m`) en `OUT-2`/`IN-2` con `+3,0 m` de
+avance alineado (`34,883 m`, `+4,117 m` al vial PCI y `2,427 m` al contiguo).
+Quedan por comprobar el enlace desde calle París, el atraque en retroceso
+alineado a los cuatro muelles y el acceso/salida independiente de las cuatro
+esperas ocupadas. El servicio habitual se dimensiona con articulados
+convencionales. Cada llegada ocasional de un tren de carretera EMS (`40,992 m`) o un
+dúo-tráiler (`48,573 m`) se programa en una ventana exclusiva, con los demás
+muelles y esperas de pesados libres. En la implantación optimizada de `I-12`
+(esperas paralelas al lindero oeste a `2,5 m`, vial PCI en `[-128, -122] m` y
+patio ampliado a `43 m` en `[-120, -77] m`), el EMS queda contenido en patio
+(`+2,008 m`, sin invadir el PCI) y el dúo-tráiler limita su solape a `3,573 m`
+del borde este del PCI con `8,242 m` libres a las esperas alineadas. Estos
+escenarios de margen se recogen en
+[distribución en planta](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
 [Jornada punta](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com) · [Ensayo de maniobras](../scripts/distribucion_planta/comprobar_maniobras_u45.py) · [Diagnóstico de accesos](../docs/definicion-emplazamiento.md#accesos-preliminares)
 
 Para una implantación real, la comprobación del acceso abarca la trayectoria

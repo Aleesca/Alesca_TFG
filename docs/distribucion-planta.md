@@ -339,13 +339,56 @@ Los intervalos por réplica y los ensayos de sensibilidad se consultan en
 `data/distribucion-planta/resultados/dimensionado-muelles-des-u45.json`,
 en `/escenarios_estocasticos` y `/escenarios_estocasticos_4_plazas`.
 
-El cribado de salidas coloca dos ejes separados `6,0 m` en cada frente de
+El cribado cinemático de salidas coloca dos ejes separados `6,0 m` en cada frente de
 `12,0 m`. Con tres vehículos atracados y dos esperas ocupadas, el giro hacia
 el sur de las puertas al norte de cada pareja usa `3,0 m` de avance alineado,
 alcanza `31,59 m` de fondo en la playa de `32 m` y deja `2,27 m` al vehículo
-contiguo. Quedan por comprobar el acceso desde calle París, el atraque y las
-maniobras con las cuatro esperas ocupadas. Los casos ocasionales EMS y dúo se
-comprueban por separado en ventana exclusiva. [Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras_u45.py) · [Accesos preliminares](definicion-emplazamiento.md#accesos-preliminares)
+contiguo. El contraste directo en AutoTURN (`MdF 2016 ES`, `16,50 m`) sobre
+[tarancon-autoturn-piloto.dwg](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+confirma las salidas desde los cuatro muelles con los articulados contiguos
+atracados y las cuatro esperas desplazadas (`x = [-131, -127] m`):
+
+| Capa AutoTURN (`tarancon-autoturn-piloto.dwg`) | Vehículo y maniobra | Envolvente `x` / `y` (m) | Fondo desde fachada `x = -77 m` | Margen playa `32 m` (`-109 m`) / patio `35 m` (`-112 m`) | Margen vial PCI (`-116 m`) | Dist. a `4` esperas / atracado contiguo |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| `U45_AT_SALIDA_OUT1_CONV` | `MdF 2016 ES` (`16,50 m`), salida sur `OUT-1` | `[-108,883; -77,001]` / `[-8,620; 28,289]` | `31,883 m` | `+0,117 m` / `+3,117 m` | `+7,117 m` | `18,127 m` / `3,236 m` (`OUT-2`) |
+| `U45_AT_SALIDA_OUT2_CONV` | `MdF 2016 ES` (`16,50 m`), salida sur `OUT-2` (`+3 m` recto) | `[-111,883; -77,001]` / `[-2,620; 34,290]` | `34,883 m` | `-2,883 m` / `+0,117 m` | `+4,117 m` | `15,117 m` / `2,427 m` (`OUT-1`) |
+| `U45_AT_SALIDA_IN1_CONV` | `MdF 2016 ES` (`16,50 m`), salida sur `IN-1` | `[-108,883; -77,001]` / `[8,380; 45,289]` | `31,883 m` | `+0,117 m` / `+3,117 m` | `+7,117 m` | `18,117 m` / `3,236 m` (`IN-2`) |
+| `U45_AT_SALIDA_IN2_CONV` | `MdF 2016 ES` (`16,50 m`), salida sur `IN-2` (`+3 m` recto) | `[-111,883; -77,001]` / `[14,380; 51,290]` | `34,883 m` | `-2,883 m` / `+0,117 m` | `+4,117 m` | `15,154 m` / `2,427 m` (`IN-1`) |
+| `U45_AT_VENTANA_EMS_CUSTOM` | `Custom EMS Fliegl-Schmitz 390` (`25,25 m`), ventana exclusiva `OUT-1` | `[-117,992; -77,325]` / `[-8,620; 28,203]` | `40,992 m` | `-8,992 m` / `-5,992 m` | `-1,992 m` (invade PCI) | `9,025 m` / n/a (ventana exclusiva) |
+| `U45_AT_VENTANA_DUO_CUSTOM` | `Custom Duo Krone Schmitz 390` (`32,10 m`, `4` partes), ventana exclusiva `OUT-1` | `[-125,573; -77,001]` / `[-8,784; 28,324]` | `48,573 m` | `-16,573 m` / `-13,573 m` | `-9,573 m` (cruza PCI) | `1,427 m` / n/a (ventana exclusiva) |
+
+Todas las envolventes de salida quedan dentro de la parcela. Sobre la banda
+oeste de referencia (`playa 32 m` en `x = -109 m`, `patio 35 m` en `-112 m`,
+`vial PCI` en `[-122, -116] m`), `OUT-1` e `IN-1` quedan en `31,883 m` (dentro
+de `32 m`), mientras que `OUT-2` e `IN-2` (`+3,0 m` de avance recto, `2,427 m`
+al contiguo) alcanzan `34,883 m` (dentro del patio de `35 m` y a `4,117 m` del
+vial PCI), y EMS/dúo invaden `1,992 m` / cruzan `[-122, -116] m` el vial PCI.
+Aprovechando el margen triangular junto al lindero oeste inclinado de `I-12`,
+la implantación optimizada en
+[tarancon-autoturn-piloto.dwg](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+(con tres planos paralelos para `4 × MdF 2016`, `EMS` y `dúo-tráiler` hasta la
+salida a calle París) alinea las `4` plazas de espera (`20 × 4 m`, separación
+`6,0 m`) en paralelo al lindero oeste a `2,5 m` del vallado, desplaza el
+`VIAL_PCI` `6 m` al oeste (`x = [-128, -122] m`, libre `4,23 m` al lindero y
+`1,63 m` mínimo a la plaza sur) y amplía el patio pavimentado a **`43 m`**
+(`x = [-120, -77] m`, `2,0 m` libres al vial PCI): con ello los cuatro
+articulados convencionales disponen de **`+8,12` a `+11,12 m`** de margen en
+patio (`+10,12` a `+13,12 m` al PCI y `>= 21,58 m` a esperas), el **`EMS`
+(`40,992 m`) queda contenido íntegramente en el patio de `43 m` (`+2,008 m`)
+sin invadir el vial PCI (`+4,008 m` libres y `14,741 m` a esperas)**, y el
+**dúo-tráiler (`48,573 m`)** solo ocupa `3,573 m` del borde este del vial PCI
+(sin rebasar `x = -128 m`) con **`8,242 m`** libres a las esperas alineadas;
+EMS y dúo mantienen en todo caso operación en **ventana exclusiva**. En el mismo DWG, el recorrido interior de acceso
+(`U45_AT_ACCESO_CONV`, `x = [-100,075; -18,823] m`, `y = [-156,621; -23,398] m`)
+discurre al este de `x = -109 m` (`+8,925 m` sobre playa y `+15,925 m` al PCI),
+mientras que el atraque en retroceso solo dispone de un ensayo exploratorio en
+`OUT-2` (`U45_AT_ATRAQUE_OUT2_CONV`, fondo `33,497 m`, pose final no alineada
+`y = [30,23; 37,01] m` y rebose de `0,184 m` en fachada) porque esta edición de
+AutoTURN únicamente expone `Forward Line Path` por comandos y exige arrastre
+interactivo para marcha atrás; quedan así acotados como pendientes el enlace
+con calle París, el atraque en retroceso alineado a los cuatro muelles y el
+acceso/salida independiente de las cuatro plazas de espera ocupadas.
+[Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras_u45.py) · [Accesos preliminares](definicion-emplazamiento.md#accesos-preliminares)
 
 ### Reserva espacial de CUL-01
 
@@ -553,7 +596,7 @@ av., `OP-60/110` `12/12`, salida de `OP-60/110` abierta) con vaciado completo.
 | Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
 | Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
 | Detalle `SUP-08` y aparcamiento | Oficinas, retrete opuesto, `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`+21` plazas de holgura en turno) | Distribución interior y plazas de aparcamiento |
-| Maniobras de los cuatro muelles | Acreditar el recorrido desde la calle, el atraque y la concurrencia con las cuatro plazas de espera de la sensibilidad `Tipo A` | Playa y cola exterior |
+| Maniobras de los cuatro muelles | Cerrar en fase ejecutiva el enlace con calle París, el atraque en retroceso alineado a los cuatro muelles (limitación de comandos en AutoTURN) y el acceso/salida independiente de las cuatro esperas ocupadas | Playa (`32–35 m`) y cola exterior |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.
