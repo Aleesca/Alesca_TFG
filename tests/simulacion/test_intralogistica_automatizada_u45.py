@@ -106,6 +106,15 @@ def test_des_solo_reduccion_cola_buffers_no_validados_y_nucleo(res_calculada):
         ), sub_id
 
     assert des_sub["ALM_5N_RETRACTIL"]["baja_24h_con_standby_n_mas_1"]["retardo_activacion_reserva_s"] == 120.0
+    nominal_5n = des_sub["ALM_5N_RETRACTIL"]["nominal_con_carga_y_disponibilidad"]
+    zonas_5n = nominal_5n["detalle_por_zona"]
+    ent_5n, pt_5n = zonas_5n["ALM_5N_ENT"], zonas_5n["ALM_5N_PT"]
+    assert nominal_5n["vehiculos_fisicos"] == 5
+    assert ent_5n["vehiculos_fisicos"] + pt_5n["vehiculos_fisicos"] == 6
+    assert nominal_5n["utilizacion_efectiva_parque_pct"] == pytest.approx(47.2)
+    sin_reserva_5n = des_sub["ALM_5N_RETRACTIL"]["baja_24h_sin_standby"]
+    assert sin_reserva_5n["vehiculos_fisicos"] == 4
+    assert sin_reserva_5n["utilizacion_efectiva_parque_pct"] == pytest.approx(59.0)
     assert des_sub["TALLER_FE_HORIZ"]["nominal_con_carga_y_disponibilidad"]["backlog_max_misiones"] == 47
     assert des_sub["TALLER_FE_HORIZ"]["baja_24h_sin_standby"]["backlog_max_misiones"] == 243
     assert des_sub["TALLER_FE_HORIZ"]["baja_24h_con_standby_n_mas_1"]["backlog_max_misiones"] == 51
@@ -127,7 +136,17 @@ def test_sensibilidades_sin_suelos_ocultos_calidad_y_residual_compatible(res_cal
     sens = res["sensibilidades"]
     assert sens["3a_margenes_separados_10pct_carga_fuera_ociosidad"]["delta_fisicos"] == 1
     assert sens["3b_estres_combinado_margenes_separados_15pct_y_95pct"]["delta_fisicos"] == 2
-    assert sens["4_almacen_5n_pool_y_retardo_110m"]["activos_pool_unificado_sin_particion"] == 3
+    pool_5n = sens["4_almacen_5n_pool_y_retardo_110m"]
+    assert pool_5n["activos_pool_unificado_sin_particion"] == 3
+    assert pool_5n["activos_doble_ciclo_30pct_formula"] == 2
+    assert pool_5n["activos_sin_retornables_formula"] == 2
+    assert pool_5n["doble_ciclo_30pct_eq"] == pytest.approx(1.4907)
+    assert pool_5n["sin_retornables_en_altura_eq"] == pytest.approx(1.5287)
+    assert pool_5n["margen_s02_75867_eq"] == pytest.approx(0.0069)
+    calibracion_s02 = res["desglose_cargas_y_flujos_u45"]["almacenes_5n"][
+        "calibracion_vacios_s02_75000_vs_75867"
+    ]
+    assert calibracion_s02["margen_eq_5n"] == pool_5n["margen_s02_75867_eq"]
     assert sens["6_cul01_pool_teorico_y_sensibilidad_2_4_piezas"]["activos_formula_pool_sin_suelo"] == 5
     assert (
         sens["6_cul01_pool_teorico_y_sensibilidad_2_4_piezas"]["sensibilidad_tiempos_2_vs_4"][

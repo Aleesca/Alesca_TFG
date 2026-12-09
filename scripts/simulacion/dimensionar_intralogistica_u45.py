@@ -636,7 +636,7 @@ def _calcular_almacen_5n(
             "hipotesis": (
                 "S-02 (75.000/año) coincide 1:1 con S-01 (300.000 buenas/12) y se contabiliza "
                 "una sola vez en ALM-ENT; los +867 bastidores/año frente a entradas con rechazo "
-                "(75.867 = 3 x 25.289) suponen +1,16 % (+0,0070 eq. en 5N) y quedan cubiertos como margen."
+                "(75.867 = 3 x 25.289) suponen +1,16 % y quedan cubiertos como margen."
             ),
         },
         "total_5n": {
@@ -970,11 +970,13 @@ def _simular_5n_dos_zonas_des(alm_5n: dict, apertura_h: float) -> dict:
         ce = res_ent[caso_k]
         cp = res_pt[caso_k]
         m_tot = round(ce["misiones_medias_720h"] + cp["misiones_medias_720h"], 1)
+        # Cada zona se simula con reserva local. El parque comparte una sola, así que no se divide entre 6.
+        n_parque = 5 if ce["con_standby"] else 4
         item = {
             "subflota": "ALM_5N_RETRACTIL",
             "modelo_colas": "par_de_colas_2_ENT_mas_2_PT_con_1_standby_comun",
             "con_standby": ce["con_standby"],
-            "vehiculos_fisicos": 5 if ce["con_standby"] else 4,
+            "vehiculos_fisicos": n_parque,
             "activos_nominales": 4,
             "baja_prolongada_h": ce["baja_prolongada_h"],
             "retardo_activacion_reserva_s": ce["retardo_activacion_reserva_s"],
@@ -995,8 +997,11 @@ def _simular_5n_dos_zonas_des(alm_5n: dict, apertura_h: float) -> dict:
                 ce["backlog_max_misiones"], cp["backlog_max_misiones"]
             ),
             "utilizacion_efectiva_parque_pct": round(
-                (2 * ce["utilizacion_efectiva_parque_pct"] + 2 * cp["utilizacion_efectiva_parque_pct"])
-                / 4.0,
+                (
+                    ce["utilizacion_efectiva_parque_pct"] * ce["vehiculos_fisicos"]
+                    + cp["utilizacion_efectiva_parque_pct"] * cp["vehiculos_fisicos"]
+                )
+                / n_parque,
                 2,
             ),
             "detalle_por_zona": {"ALM_5N_ENT": ce, "ALM_5N_PT": cp},
@@ -1580,6 +1585,16 @@ def _construir_sensibilidades(
         OPORTUNIDAD_CARGA_BASE,
         DISPONIBILIDAD_TEC_BASE,
     )
+    eq_base_5n = alm_5n["total_5n"]["carga_equivalente_pares"]
+    eq_s02 = alm_75867["total_5n"]["carga_equivalente_pares"]
+    margen_s02 = round(eq_s02 - eq_base_5n, 4)
+    margen_txt = f"{margen_s02:.4f}".replace(".", ",")
+    alm_5n["calibracion_vacios_s02_75000_vs_75867"]["margen_eq_5n"] = margen_s02
+    alm_5n["calibracion_vacios_s02_75000_vs_75867"]["hipotesis"] = (
+        "S-02 (75.000/año) coincide 1:1 con S-01 (300.000 buenas/12) y se contabiliza "
+        "una sola vez en ALM-ENT; los +867 bastidores/año frente a entradas con rechazo "
+        f"(75.867 = 3 x 25.289) suponen +1,16 % (+{margen_txt} eq. en 5N) y quedan cubiertos como margen."
+    )
 
     # Sensibilidad pool 5N con retardo de activación sobre fallo (0 s vs 120 s vs 300 s)
     spec_5n_pool = SubflotaSpec(
@@ -1755,7 +1770,8 @@ def _construir_sensibilidades(
             "activos_doble_ciclo_30pct_formula": act_5n_dc,
             "sin_retornables_en_altura_eq": alm_sin_ret["total_5n"]["carga_equivalente_pares"],
             "activos_sin_retornables_formula": act_5n_sin_ret,
-            "s02_calibrado_75867_eq": alm_75867["total_5n"]["carga_equivalente_pares"],
+            "s02_calibrado_75867_eq": eq_s02,
+            "margen_s02_75867_eq": margen_s02,
         },
         "5_taller_sin_portacargas_universal_bastidor_vs_bandeja": {
             "al_bastidores_eq": round(al_bast_eq, 4),

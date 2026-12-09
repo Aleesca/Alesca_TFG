@@ -162,7 +162,7 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
 | Carga `20 %` (`> 15 %` ociosidad) o `A_tec = 95 %` | `19 / 24` (`+1` en `Al` a `20 %`) / `18 / 23` (`0` a `95 %`) | A partir de `> 15 %` de carga, `Al` requiere cuarto vehículo |
 | **Márgenes separados** (`0,7497`, `10 %` fuera de ociosidad) | `19 / 24` (`+1` en `TALLER_AL_HORIZ`) | Recupera `Al = 4` si las ventanas de carga no coinciden con esperas |
 | **Estrés combinado** (`15 %` fuera ociosidad + `95 %` `A_tec`) | `20 / 25` (`+1` `Al`, `+1` `Fe`) | `Al: 3 -> 4`, `Fe: 4 -> 5` (`factor = 0,6864`) |
-| `ALM 5N` como pool único sin partición (`retardo 120 s`) | `3` act. / `4` fís. (`-1` vs `2+2`) | DES `3` act.: `89,75 s` media, `46` cola sin medir traslados cruzados `~110 m`; baja a `2` act. con `30 %` doble ciclo o sin vacíos en altura (`1,5287 eq.`) |
+| `ALM 5N` como pool único sin partición (`retardo 120 s`) | `3` act. / `4` fís. (`-1` vs `2+2`) | DES `3` act.: `89,75 s` media, `46` cola sin medir traslados cruzados `~110 m`; baja a `2` act. con `30 %` doble ciclo (`1,4907` eq.) o sin vacíos en altura (`1,5287` eq.) |
 | Taller sin portacargas universal (`bastidor` ≠ `bandeja`) | `8` act. (`+1` vs `Al+Fe=7`) / `+3` fís. | `Al` sube a `4` activos (`2+2`) y exige reservas propias por tipo |
 | `CUL-01` fórmula pool (`5`), sensibilidad `2/4` pz (`+15/+30 %`) y `[1,2,2,1]` | `5` (teór.) / `6` (`+15 %`) / `7` (`+30 %`) / `8+1` | A `+30 %` (`223,56 s`), la fórmula pide `7` activos y con `6` la cola DES salta de `15` a `82` (`3.683,2 s` máx.) |
 | Opción cabecera Este `OP-IN` | `-0,0866` eq. `Al`, `-0,0538` eq. `Fe` | Saca `L-01` y `L-03A` de `TRUNK-DIV-W` sin modificar `encaje-comercial.json` |
@@ -189,7 +189,7 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
 - **Vacíos `S-02` en consistencia `1:1`:** se contabilizan **una sola vez** en
   `ALM-ENT` vía `S-02 = 75.000` (`1:1` con `S-01`); la diferencia de `+867`
   bastidores/año frente a `3 × 25.289 = 75.867` entradas (`+1,16 %`) se calibra
-  como margen explícito (`+0,0070` eq. `5N`), y el eventual retorno interior sin
+  como margen explícito (`+0,0069` eq. `5N`), y el eventual retorno interior sin
   arco `O-D` en matriz se cuantifica aparte (`+0,2775` eq. `Al`, `+0,0507` eq. `Fe`).
 - **Flujos de calidad `Q-S-*` reconciliados con `SUP-03`:** usando las
   frecuencias de `metodo-humano-sup03.json`, el traslado `1 a 1` sin agrupar
