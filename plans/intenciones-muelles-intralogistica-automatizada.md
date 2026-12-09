@@ -7,13 +7,18 @@ y la [sensibilidad económica](../docs/costes-fabricacion.md#sensibilidad-cad-de
 ya están documentadas. El DES, la flota de AGV/AMR y la reconciliación de
 plantilla y costes están cerrados.
 
-- En AutoTURN, distinguir las seis trayectorias por vehículo y muelle en el
-  espacio modelo, desde el inicio hasta el final. Usar una única silueta
-  junto al muelle por trayectoria. La lámina A3 identifica los escenarios.
-- Comprobar el enlace con calle París, el retroceso alineado a los cuatro
-  muelles y el acceso y salida independientes con las plazas de espera
-  vecinas ocupadas. Mantener documentado el alcance de cada barrido.
-- Evaluar la disponibilidad del vial PCI en los cruces de las salidas y de
-  las esperas, y comprobar sus giros antes de aceptar la variante de `49 m`.
+- Levantar la sección de calle París frente a I-12 y comprobar el enlace
+  con el acceso interior y la pose inicial de los cuatro retrocesos
+  cinemáticos. La lámina A3 distingue los ensayos de AutoTURN y de apoyo.
+- Resolver la entrada a `E2`–`E4` con la plaza precedente ocupada.
+  Comprobar la secuencia de uso o redistribuir las esperas si se exige
+  acceso independiente.
+- Acreditar la disponibilidad del vial PCI en los cruces de pesados y
+  peatones, su gálibo, firme, pendiente y huecos accesibles. Los giros
+  dibujados ya tienen radios de `5,3/12,5 m` y ancho de `7,2 m`.
+- Coordinar la acera este con las plazas de aparcamiento y la entrada a
+  `SUP-08`. Dimensionar con la sección del muelle y el equipo seleccionado
+  las rampas, la posición de las guías respecto a las ruedas y la retención
+  de vehículos.
 - Retirar este archivo cuando queden resueltas las comprobaciones o se
   acuerde su alcance final. El Bloque 4.3 se desarrolla por separado.

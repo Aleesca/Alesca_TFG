@@ -367,9 +367,13 @@ contraste previo con `0,117 m` de margen. Con ese patio y el PCI oeste en
 `x = [-122; -116] m`, el EMS invade el vial y el dúo-tráiler lo atraviesa.
 
 La variante dibujada de I-12 sitúa el patio de `49 m` en
-`x = [-126; -77] m`, el PCI oeste en `x = [-132,5; -126,5] m` y las
-cuatro esperas en paralelo al lindero inclinado. Las franjas de patio y PCI
-quedan dentro del contorno catastral. En la maniobra junto al muelle, el
+`x = [-126; -77] m`, la recta oeste del PCI en `x = [-132,5; -126,5] m`
+y las cuatro esperas en paralelo al lindero inclinado. El vial perimetral
+(`1135A` y `1135B` en el panel convencional) tiene `6,0 m` en recta
+y cuatro curvas de radios `5,3/12,5 m` con `7,2 m` libres. El anillo queda
+dentro de la parcela y sin invadir nave, ampliación ni esperas. Comparte
+`4,13 m²` de pavimento con el patio en la esquina suroeste, fuera de los
+seis corredores de salida. En la maniobra junto al muelle, el
 `EMS de 25,25 m` deja `8,008 m` al borde del patio y el `dúo-tráiler de
 32,10 m`, `0,427 m`. El margen mínimo en `x` entre el bloque del
 dúo-tráiler y la banda oeste de PCI es `0,927 m`. El conjunto de
@@ -380,14 +384,38 @@ disponibilidad durante las salidas. Las llegadas de EMS y dúo-tráiler se
 estudian en ventana exclusiva; los vehículos contiguos de los paneles de
 AutoTURN sirven de contraste geométrico.
 
-El acceso interior convencional (`U45_AT_ACCESO_CONV`) y el retroceso
-exploratorio en `OUT-2` (`U45_AT_ATRAQUE_OUT2_CONV`) figuran en el DWG.
-En el segundo la pose final queda sin alinear y el bloque rebasa la fachada
-`0,184 m`. Quedan pendientes el enlace con la calzada de calle París,
-el atraque en retroceso alineado a los cuatro muelles y el acceso y salida
-independientes de las esperas con plazas vecinas ocupadas.
+El DWG conserva el acceso interior convencional en AutoTURN
+(`U45_AT_ACCESO_CONV`) y el ensayo exploratorio de retroceso en `OUT-2`
+(`U45_AT_ATRAQUE_OUT2_CONV`). Las capas `U45_CIN_*` contienen ensayos
+cinemáticos de apoyo con el articulado de `16,49 × 2,55 m`:
+
+- El acceso interior desde el lindero sur (`11368`) queda dentro de la
+  parcela y cruza el PCI sur en `15,49 m²`. Para prolongarlo a calle París
+  faltan bordillos, ancho, rasantes y geometría del entronque.
+- Los cuatro retrocesos (`11369`–`1136C`) llegan alineados desde una
+  pose prealineada. Ocupan hasta `32,58 m` de fondo, dejan al menos `2,59 m`
+  a los camiones atracados contiguos y quedan fuera del PCI. Falta enlazar
+  esa pose con la llegada desde el vial exterior.
+- Las salidas de las cuatro esperas (`1136D`–`11370`) libran las plazas
+  vecinas ocupadas. Las salidas de `E1`–`E3` y las entradas de
+  `E1`–`E3` cruzan el PCI oeste. En la entrada de `E2`–`E4`
+  quedan solo `0,046–0,047 m` al camión vecino y se invade la plaza previa.
+  La disposición actual requiere una secuencia que mantenga libre la plaza
+  precedente o una redistribución para admitir entradas independientes.
+
+El panel convencional dibuja la acera de salida de los muelles y su paso
+sobre el PCI sur (`11387`), la acera perimetral y el acercamiento a
+`SUP-08` por el este. Queda por coordinar este último con las plazas de
+aparcamiento, su entrada al edificio y los cruces con el PCI. Los cuatro
+muelles tienen un foso de estudio de `2,00 × 2,50 m`, un labio de
+`0,40 m` y pares de guías longitudinales de `3,00 m`, con separación
+nominal de `2,625 m`. La compatibilidad con los ejes y ruedas durante el
+atraque requiere comprobación. La sección de rampa, el desnivel de trabajo
+y el sistema de retención se verifican con el vehículo y el equipo que se
+seleccionen.
 [Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras_u45.py) ·
-[Valoración de la variante de 49 m](costes-fabricacion.md#sensibilidad-cad-del-patio-oeste-de-i-12)
+[Valoración de la variante de 49 m](costes-fabricacion.md#sensibilidad-cad-del-patio-oeste-de-i-12) ·
+[NTP 1076 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad)
 
 ### Reserva espacial de CUL-01
 

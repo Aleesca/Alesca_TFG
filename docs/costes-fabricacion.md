@@ -213,22 +213,24 @@ se compara con su geometría CAD de partida, de `35 m` y `4` esperas.
 | Superficie medida en CAD | Patio de 35 m (m²) | Patio de 49 m (m²) | Incremento neto (m²) |
 | --- | ---: | ---: | ---: |
 | Patio junto a fachada, longitud `125,2 m` | 4.382,00 | 6.134,80 | 1.752,80 |
-| Vial PCI, cuatro tramos | 4.838,40 | 4.964,40 | 126,00 |
-| **Patio y vial PCI** | **9.220,40** | **11.099,20** | **1.878,80** |
+| Vial PCI | 4.838,40 | 5.061,03 | 222,63 |
+| Pavimento común a descontar | 0,00 | 4,13 | 4,13 |
+| **Unión de patio y vial PCI** | **9.220,40** | **11.191,69** | **1.971,29** |
 
-El vial oeste se desplaza `10,5 m` con el mismo ancho de `6 m`. Los tramos
-norte y sur se alargan en igual medida. El incremento neto de superficie
-comprende `2.082,80 m²` incorporados y `204,00 m²` liberados. Las cuatro
-esperas se recolocan con su superficie nominal de `20 × 4 m` por plaza.
+El PCI oeste se desplaza `10,5 m` y el PCI este `5,3 m`. El vial se mide
+entre sus dos bordes cerrados en CAD, con `6,0 m` en recta y `7,2 m` en
+curva. La unión descuenta el pavimento compartido con el patio en la
+esquina suroeste. Las cuatro esperas mantienen `20 × 4 m` nominales por
+plaza. El total se redondea una vez calculada la unión.
 
 Aplicando los precios unitarios de urbanización de `4.1` (`60/105/150 €/m²`
 PEM), el factor de contrata `1,19` y el ICIO sobre PEM `0,03`, el incremento
-central de **CAPEX es `240.674,28 €`** (`137.528,16–343.820,40 €`). Con la
+central de **CAPEX es `252.522,25 €`** (`144.298,43–360.746,07 €`). Con la
 tasa de pavimentos del `6 %`, la amortización adicional central es
-**`14.440,46 €/año`** (`8.251,69–20.629,22 €/año`). La sensibilidad valora
+**`15.151,33 €/año`** (`8.657,91–21.644,76 €/año`). La sensibilidad valora
 la superficie neta en una implantación aún sin ejecutar. Quedan fuera del
-incremento las diferencias de drenaje, firmes, adecuación de giros y enlace
-con la calle, que requieren medición de la variante completa. La cifra se
+incremento las diferencias de drenaje, sección de firmes, protecciones y
+enlace con la calle, que requieren medición de la variante completa. La cifra se
 lee como diferencial frente al CAD de `35 m` y `4` esperas. El presupuesto
 base y la sensibilidad de aparcamiento se consultan en el resultado de `4.1`.
 [Cotas y alcance de AutoTURN](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)

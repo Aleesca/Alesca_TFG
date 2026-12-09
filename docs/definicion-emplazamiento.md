@@ -345,10 +345,12 @@ comparación de pasos de cálculo se guardan en
 [`ensayar_salidas_tarancon.py`](../scripts/emplazamiento/ensayar_salidas_tarancon.py).
 
 En la variante AutoTURN, las cuatro esperas quedan al oeste del vial PCI.
-Para llegar a ellas desde el patio hay que cruzar el vial. Queda pendiente el
-barrido de ese cruce y la maniobra independiente con las plazas vecinas
-ocupadas. Los casos habituales usan el articulado convencional. EMS y
-dúo-tráiler se estudian como llegadas ocasionales en ventana exclusiva.
+Los ensayos cinemáticos de entrada y salida muestran cruces con el PCI
+oeste y un conflicto en las entradas independientes a `E2`–`E4` con la
+espera precedente ocupada. Los casos habituales usan el articulado
+convencional. EMS y dúo-tráiler se estudian como llegadas ocasionales en
+ventana exclusiva.
+[Maniobras y holguras](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com) ·
 [Ficha de requisitos](../specs/especificacion-parcela.md#implantación-exterior)
 
 No hay plano público del enlace con el vial ni del itinerario de emergencia
@@ -364,8 +366,8 @@ simultaneidad y los barridos preliminares no constituyen certificación de
 acceso.
 [Relación de planes municipales homologados, p. 5](https://112.castillalamancha.es/sites/default/files/2025-06/Planes%20Municipales%20Homologados%20WEB%2017-06-25.pdf#page=5).
 
-Con las esperas ocupadas, el vial PCI dibujado conserva su ancho: las cajas
-de espera tocan el borde interior y el solape es nulo. En I-12 los cuatro
+En el cribado de finalistas, el solape entre el vial y las esperas es nulo.
+En el encaje inicial de I-12, los cuatro
 tramos miden 6,0 m, por encima de los 5 m de recta del RD 164/2025. La banda
 de 6 m coincidente con ese vial cubre 125,2 m en el este y 193,0 m en el sur,
 318,2 m en total, por encima de los 95,46 m que resultan del 15 % del
@@ -378,6 +380,14 @@ tres, con la misma fachada de 318,2 m y sin esa corona. Escúzar mantiene
 fachada; sus esquinas tampoco contienen la corona. El detalle está en
 `data/emplazamiento/resultados/giros-pci-esperas.json`, reproducible con
 [`medir_giros_pci.py`](../scripts/distribucion_planta/medir_giros_pci.py).
+
+En el [DWG de I-12 actualizado](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+el anillo tiene cuatro giros de radios `5,3/12,5 m` y ancho `7,2 m`. El
+tramo este queda separado `5,3 m` de la fachada. Queda por acreditar la
+disponibilidad en los cruces con los pesados y peatones, el enlace exterior,
+el gálibo, la capacidad portante y las condiciones de la superficie de
+intervención. El contraste de la fachada accesible se completa con los
+huecos y accesos que correspondan.
 
 La red de itinerarios aptos para conjuntos euromodulares incluye la A-3 del
 km 14,460 al 352,50, de Madrid (M-50) a Valencia (V-30). Fuera de la red, el

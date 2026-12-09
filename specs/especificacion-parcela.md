@@ -133,9 +133,11 @@ mide el giro exigente de los articulados convencionales en `34,883 m`.
 En la variante CAD de `49 m` se desplazan el PCI oeste y las cuatro
 esperas para contrastar también el EMS (`25,25 m`) y el dúo-tráiler
 custom (`32,10 m`, frente a `31,99 m` del vehículo de estudio). Ambos se
-programan en ventanas exclusivas. La aceptación de la variante depende de
-comprobar el enlace con calle París, el retroceso alineado, el acceso a las
-esperas y la disponibilidad del vial PCI en los cruces.
+programan en ventanas exclusivas. El DWG incorpora los cuatro giros del
+vial PCI y ensayos cinemáticos de retroceso alineado desde pose prealineada.
+La aceptación depende de enlazar esa pose con calle París, resolver la
+entrada a las esperas con plazas vecinas ocupadas y comprobar la
+disponibilidad del vial PCI en los cruces, su gálibo y capacidad portante.
 
 Para una implantación real, la comprobación del acceso abarca la trayectoria
 desde la calle y la portería hasta la espera y la puerta, la salida hacia
