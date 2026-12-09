@@ -8,7 +8,7 @@ def test_cobertura_turno_u45_concilia_y_cumple_caudal():
     res = calcular()
     assert datos.load(DESTINO) == res
 
-    # Perfil operativo recomendado: polivalente_78 (78 directos) + 23 indirectos = 101 <= 108
+    # Perfil operativo recomendado: polivalente_78 (78 directos) + 9 indirectos = 87 <= 108
     sim_pol78 = res["simulaciones_directos"]["polivalente_78_con_relevo_pausas"]
     assert sim_pol78["puestos_directos"] == 78
     assert sim_pol78["terminadas_por_familia"] == {"CUL": 540, "TAP": 540, "CIG": 540}

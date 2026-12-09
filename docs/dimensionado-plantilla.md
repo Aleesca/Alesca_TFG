@@ -129,7 +129,7 @@ El [ensayo DES de turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
 y `--pointer /resumen_plantilla_turno`) ensaya `540` entradas/familia con
 desplazamientos a `1,2 m/s` en `U-45-COM` y `8` oleadas de pausa de `20 min/turno`:
 
-- **`polivalente_72_turno_real` (`72` dir. + `23` ind. = `95`):** incumple
+- **`polivalente_72_turno_real` (`72` dir. + `9` ind. = `81`):** incumple
   caudal objetivo (`53,805 pz/h`) en culata (`49,67 / 55,30 / 58,40 pz/h`;
   espera `209,5 s/pz`).
 - **`polivalente_78_con_relevo_pausas` (`78` dir. + `9` ind. = `87 <= 108`

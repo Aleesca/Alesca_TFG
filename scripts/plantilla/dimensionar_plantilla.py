@@ -345,8 +345,12 @@ def calcular():
                 cobertura_turno["intralogistica_conciliada"]["total_conductores_turno_base"]
             ),
             "medios_fisicos": (
-                "24 AGV/AMR en parque único 3 turnos (19 activos + 5 standby N+1 en 5 subflotas: "
-                "ALM 5N, taller Al, taller Fe, térmico OP-80 y célula CUL-01) + 2 equipos tripulados residuales"
+                f"{int(cobertura_turno['intralogistica_conciliada']['parque_unico_agv_amr_3_turnos']['fisicos_totales'])} "
+                "AGV/AMR en parque único 3 turnos "
+                f"({int(cobertura_turno['intralogistica_conciliada']['parque_unico_agv_amr_3_turnos']['activos_base'])} activos + "
+                f"{int(cobertura_turno['intralogistica_conciliada']['parque_unico_agv_amr_3_turnos']['standby_fisico'])} standby N+1 "
+                "en 5 subflotas: ALM 5N, taller Al, taller Fe, térmico OP-80 y célula CUL-01) + "
+                f"{int(cobertura_turno['intralogistica_conciliada']['total_conductores_turno_base'])} equipos tripulados residuales"
             ),
             "calendario": calendario_operativo,
             "habilitaciones": (

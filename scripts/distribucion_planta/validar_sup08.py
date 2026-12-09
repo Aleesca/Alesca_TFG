@@ -97,7 +97,7 @@ def calcular() -> dict:
     # Vestuarios (230 m²): 3 turnos x n + 15 % rotación -> taquillas dobles
     taquillas_operativas = math.ceil(3 * n_operativo * 1.15)
     taquillas_envolvente = math.ceil(3 * SUP08_ENVOLVENTE_TURNO * 1.15)
-    # Ocupación simultánea en vestuario durante relevo: ~1 turno completo (101-108) cambiando en ventana de 20 min
+    # Ocupación simultánea en vestuario durante relevo: ~1 turno de la envolvente SUP-08 (108; operativo vigente 87) en ventana de 20 min
     area_vestuario_req_m2 = round(SUP08_ENVOLVENTE_TURNO * 2.0, 1)
 
     # Comedor (180 m², 84 plazas, 168 servicios en 2 sentadas)

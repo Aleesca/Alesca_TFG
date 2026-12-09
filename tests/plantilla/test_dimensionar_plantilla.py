@@ -5,7 +5,9 @@ from itertools import pairwise
 
 import pytest
 
+import almacen_datos as datos
 from dimensionar_plantilla import (
+    DESTINO,
     calcular,
     cota_carga,
     ensayo_atencion,
@@ -53,6 +55,10 @@ def test_concurrencia_sintetica_cambia_cuello_y_conserva_trabajo():
 
 def test_datos_vigentes_cuadran_sin_liberar_plantilla():
     resultado = calcular()
+    assert datos.load(DESTINO) == resultado
+    manut = next(r for r in resultado["plantilla_entrada"]["recursos"] if r["id"] == "manutencion")
+    assert "23 AGV/AMR" in manut["medios_fisicos"]
+    assert "18 activos + 5 standby" in manut["medios_fisicos"]
     tapa, alternativa, cig, cul = resultado["cargas"]
     assert tapa["bloque"] == "tapa_E1"
     assert tapa["estado"] == "activo_validado_atc"

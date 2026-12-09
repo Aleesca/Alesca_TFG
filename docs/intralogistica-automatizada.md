@@ -4,10 +4,11 @@ Este documento fija el dimensionado técnico y operativo de la manutención inte
 automatizada en la configuración de referencia **`U-45` comercial**
 (`193,0 × 125,2 m`, `5N/5N · 3,60 m`, escenario único `V300000` con `300.000`
 piezas buenas/año por familia y `5.640 h/año` en tres turnos). Su generador es
-[`dimensionar_intralogistica_u45.py`](../scripts/simulacion/dimensionar_intralogistica_u45.py)
-(la publicación en `data/fabricacion/resultados/intralogistica-automatizada-u45.json`
-y su reconciliación aguas abajo en `cobertura-turno-u45.json` quedan pendientes de
-cerrar el DES de muelles sin alterar huellas).
+[`dimensionar_intralogistica_u45.py`](../scripts/simulacion/dimensionar_intralogistica_u45.py),
+publicado en `data/fabricacion/resultados/intralogistica-automatizada-u45.json`
+y reconciliado aguas abajo en `cobertura-turno-u45.json`,
+`dimensionado-plantilla.json`, [`dimensionado de plantilla`](dimensionado-plantilla.md)
+y [`costes de fabricación`](costes-fabricacion.md).
 
 > **Caso de dimensionado:** se propone un **parque único compartido a tres turnos**
 > de **`23` AGV/AMR físicos (`18` activos + `5` en reserva física `N+1`)**
@@ -138,8 +139,8 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
   ventana, `56,53 s` media en ventana, `1.090,03 s` máx. `720 h`).
 - **`TERMICO_OP80` (`1` activo + `1` standby):** `nominal` **`8` misiones**
   (`3,21 s` media, `6.058,18 s` máx. por solape sintético de microparada/umbral);
-  baja sin reserva **`111` misiones** (`46.000,53 s` media en ventana, `90.232,05 s`
-  máx.); baja con reserva **`5` misiones** (`0,76 s` media y `243,15 s` máx. en
+  baja sin reserva **`111` misiones** (`46.000,53 s` media y `86.643,15 s` máx.
+  en ventana, `90.232,05 s` máx. `720 h`); baja con reserva **`5` misiones** (`0,76 s` media y `243,15 s` máx. en
   ventana, `3.832,05 s` máx. `720 h`). Que `nominal` (`8`) y `con reserva` (`5`)
   superen las `3` plazas de `WIP-CIG-2B` confirma que **los buffers físicos no
   están validados** en este DES de cola abierta.
@@ -205,11 +206,12 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
   **`375,0 h/año` L-V + `500,0 h/año` fuera de turno = `875,0 h/año`**. El
   correctivo AGV queda **por resolver** (las microparadas `2 %` / `MTTR 1.500 s`
   son indisponibilidad de escenario y no acreditan horas-persona de reparación).
-- **Alcance aguas abajo pendiente:** la reducción de `24 -> 23` AGV físicos
+- **Reconciliación aguas abajo cerrada:** la reducción de `24 -> 23` AGV físicos
   (`19 -> 18` activos; `-35,0 h/año` de preventivo, `-20,0 h/año` fuera de
-  turno) requiere reconciliación aguas abajo en `cobertura-turno-u45.json`,
-  [`dimensionado de plantilla`](dimensionado-plantilla.md) y `costes-fabricacion.md`
-  tras publicar el JSON de intralogística al cierre del DES de muelles.
+  turno) ya está incorporada en `intralogistica-automatizada-u45.json`,
+  `cobertura-turno-u45.json` (`4.844,0 h/año` fuera de turno),
+  `dimensionado-plantilla.json`, [`dimensionado de plantilla`](dimensionado-plantilla.md)
+  y [`costes de fabricación`](costes-fabricacion.md).
 
 ## Reproducción (solo lectura) y cuestiones pendientes
 

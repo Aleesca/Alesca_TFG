@@ -336,10 +336,10 @@ def test_resultado_canonico_y_coherencia_u45():
     assert esp["balance_detallado_acopios_verificado"] is False
     assert esp["cribado_cinematico_salidas_4_muelles"]["area_fuera_patio_max_m2"] == 0.0
     assert esp["cribado_cinematico_salidas_4_muelles"]["profundidad_maxima_m"] == pytest.approx(
-        28.5876
+        31.5876
     )
     assert esp["cribado_cinematico_salidas_4_muelles"]["holgura_atracados_min_m"] == pytest.approx(
-        3.1671
+        2.266, abs=1e-3
     )
     assert len(esp["pendiente_validacion_cinematica"]) >= 3
 

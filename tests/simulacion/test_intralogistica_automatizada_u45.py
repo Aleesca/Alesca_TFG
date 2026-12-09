@@ -2,17 +2,19 @@
 
 import pytest
 
+import almacen_datos as datos
 import dimensionar_intralogistica_u45 as mod
 
 
 @pytest.fixture(scope="module")
 def res_calculada() -> dict:
-    """Ejecuta calcular() en modo solo lectura sin publicar aún en SQLite."""
+    """Ejecuta calcular() y contrasta su reproducibilidad frente a SQLite."""
     return mod.calcular()
 
 
 def test_intralogistica_5_subflotas_formula_base_y_proteccion_espacial(res_calculada):
     res = res_calculada
+    assert datos.load(mod.DESTINO) == res
     p = res["parametros_base"]
     assert p["factor_capacidad_base_sin_apilar"] == pytest.approx(0.833, abs=1e-4)
     assert p["factor_capacidad_sensibilidad_apilado"] == pytest.approx(0.7497, abs=1e-4)

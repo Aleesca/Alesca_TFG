@@ -319,7 +319,7 @@ def leer_entradas_repositorio() -> dict:
     )
 
     maniobras_sal = maniobras_u45_salidas()
-    maniobras_4 = maniobras_u45_salidas_cuatro()
+    maniobras_4 = maniobras_u45_salidas_cuatro(hacia_sur=True)
     intralogistica = cob["intralogistica_conciliada"]
     if "servicios_tripulados_residuales" in intralogistica:
         operarios_muelle = intralogistica["servicios_tripulados_residuales"][
