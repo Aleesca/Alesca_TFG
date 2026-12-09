@@ -248,10 +248,16 @@ documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
    extractores, compatibilidad de fresa `Ø160 mm` en ATC para `5 × TAP-01`,
    opcionales de `OP-20-1` y transporte/instalación), e inicio del censo
    eléctrico para el Bloque 3.
-5. **Bloque 4.3 — Estanterías y manutención interna:** traducción previa de los
-   `13 + 3` pares medio–conductor a activos físicos de una sola flota y
-   equipamiento de almacenes `5N/5N` (`ALM-ENT` y `ALM-PT`), descontando los
-   `2` muelles ya capitalizados en `4.1` y capturando potencias de carga.
+5. **Bloque 4.3 — Estanterías y manutención interna:** valoración pendiente
+   del parque físico compartido por los tres turnos, incluida la reserva,
+   del equipamiento de los almacenes `5N/5N` (`ALM-ENT` y `ALM-PT`) por hueco
+   instalado y de la infraestructura de carga. El caso base considera compra
+   amortizable con baterías Li-ion, carga de oportunidad y un diseño de
+   partida sin sala ATEX sujeto a la comprobación de la instalación. El
+   plomo-ácido y el *renting* financiero sin mantenimiento
+   quedan como sensibilidades. Los muelles se imputan a `4.1`, los utillajes
+   y sistemas propios de proceso a `4.2b` y el mantenimiento a `4.4`, que
+   delimita la exclusión del *renting full-service*.
 6. **Bloque 4.2b — Maquinaria especial y auxiliares:** resto del parque
    comercial vigente (`28` máquinas con cantidades `3 OP-80 / 4 OP-90 / 3 OP-120`
    más auxiliares y metrología `SUP-03`/`SUP-04`), valorado íntegramente en
