@@ -343,53 +343,51 @@ El cribado cinemático de salidas coloca dos ejes separados `6,0 m` en cada fren
 `12,0 m`. Con tres vehículos atracados y dos esperas ocupadas, el giro hacia
 el sur de las puertas al norte de cada pareja usa `3,0 m` de avance alineado,
 alcanza `31,59 m` de fondo en la playa de `32 m` y deja `2,27 m` al vehículo
-contiguo. El contraste directo en AutoTURN (`MdF 2016 ES`, `16,50 m`) sobre
-[tarancon-autoturn-piloto.dwg](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
-confirma las salidas desde los cuatro muelles con los articulados contiguos
-atracados y las cuatro esperas desplazadas (`x = [-131, -127] m`):
+contiguo. El [plano AutoTURN de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+contiene el giro al sur desde los cuatro muelles y su prolongación hasta el
+interior del lindero de calle París. El tramo AutoTURN es el bloque de
+maniobra junto al muelle. La prolongación está dibujada como polilínea auxiliar.
+La tabla mide ambos en las coordenadas del escenario convencional, trasladando
+los paneles EMS y dúo-tráiler `390 m` y `780 m` al oeste respectivamente.
 
-| Capa AutoTURN (`tarancon-autoturn-piloto.dwg`) | Vehículo y maniobra | Envolvente `x` / `y` (m) | Fondo desde fachada `x = -77 m` | Margen playa `32 m` (`-109 m`) / patio `35 m` (`-112 m`) | Margen vial PCI (`-116 m`) | Dist. a `4` esperas / atracado contiguo |
-| --- | --- | --- | ---: | ---: | ---: | ---: |
-| `U45_AT_SALIDA_OUT1_CONV` | `MdF 2016 ES` (`16,50 m`), salida sur `OUT-1` | `[-108,883; -77,001]` / `[-8,620; 28,289]` | `31,883 m` | `+0,117 m` / `+3,117 m` | `+7,117 m` | `18,127 m` / `3,236 m` (`OUT-2`) |
-| `U45_AT_SALIDA_OUT2_CONV` | `MdF 2016 ES` (`16,50 m`), salida sur `OUT-2` (`+3 m` recto) | `[-111,883; -77,001]` / `[-2,620; 34,290]` | `34,883 m` | `-2,883 m` / `+0,117 m` | `+4,117 m` | `15,117 m` / `2,427 m` (`OUT-1`) |
-| `U45_AT_SALIDA_IN1_CONV` | `MdF 2016 ES` (`16,50 m`), salida sur `IN-1` | `[-108,883; -77,001]` / `[8,380; 45,289]` | `31,883 m` | `+0,117 m` / `+3,117 m` | `+7,117 m` | `18,117 m` / `3,236 m` (`IN-2`) |
-| `U45_AT_SALIDA_IN2_CONV` | `MdF 2016 ES` (`16,50 m`), salida sur `IN-2` (`+3 m` recto) | `[-111,883; -77,001]` / `[14,380; 51,290]` | `34,883 m` | `-2,883 m` / `+0,117 m` | `+4,117 m` | `15,154 m` / `2,427 m` (`IN-1`) |
-| `U45_AT_VENTANA_EMS_CUSTOM` | `Custom EMS Fliegl-Schmitz 390` (`25,25 m`), ventana exclusiva `OUT-1` | `[-117,992; -77,325]` / `[-8,620; 28,203]` | `40,992 m` | `-8,992 m` / `-5,992 m` | `-1,992 m` (invade PCI) | `9,025 m` / n/a (ventana exclusiva) |
-| `U45_AT_VENTANA_DUO_CUSTOM` | `Custom Duo Krone Schmitz 390` (`32,10 m`, `4` partes), ventana exclusiva `OUT-1` | `[-125,573; -77,001]` / `[-8,784; 28,324]` | `48,573 m` | `-16,573 m` / `-13,573 m` | `-9,573 m` (cruza PCI) | `1,427 m` / n/a (ventana exclusiva) |
+| Salida | Fondo del bloque AutoTURN (m) | Fondo del corredor prolongado (m) | Distancia mínima del corredor a las cuatro esperas (m) | Distancia mínima del corredor al PCI oeste (m) |
+| --- | ---: | ---: | ---: | ---: |
+| `OUT-1` · MdF 2016 ES (`9782` / `10E36`) | 31,883 | 31,950 | 24,331 | 17,550 |
+| `OUT-2` · MdF 2016 ES (`A53F` / `10E42`) | 34,883 | 34,950 | 21,341 | 14,550 |
+| `IN-1` · MdF 2016 ES (`AB03` / `10E4F`) | 31,883 | 31,950 | 24,339 | 17,550 |
+| `IN-2` · MdF 2016 ES (`B19C` / `10E5C`) | 34,883 | 34,950 | 21,340 | 14,550 |
+| `OUT-1` · Custom EMS Fliegl-Schmitz 390 (`C17F` / `10F13`) | 40,992 | 41,610 | 14,676 | 7,890 |
+| `OUT-1` · Custom Duo Krone Schmitz 390 (`D856` / `10F1F`) | 48,573 | 48,050 | 8,241 | 1,450 |
 
-Todas las envolventes de salida quedan dentro de la parcela. Sobre la banda
-oeste de referencia (`playa 32 m` en `x = -109 m`, `patio 35 m` en `-112 m`,
-`vial PCI` en `[-122, -116] m`), `OUT-1` e `IN-1` quedan en `31,883 m` (dentro
-de `32 m`), mientras que `OUT-2` e `IN-2` (`+3,0 m` de avance recto, `2,427 m`
-al contiguo) alcanzan `34,883 m` (dentro del patio de `35 m` y a `4,117 m` del
-vial PCI), y EMS/dúo invaden `1,992 m` / cruzan `[-122, -116] m` el vial PCI.
-Aprovechando el margen triangular junto al lindero oeste inclinado de `I-12`,
-la implantación optimizada en
-[tarancon-autoturn-piloto.dwg](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
-(con tres planos paralelos hasta la salida a calle París: `4 × MdF 2016`,
-`1 × EMS + 3 × MdF 2016` y `1 × dúo-tráiler + 3 × MdF 2016`) alinea las `4`
-plazas de espera (`20 × 4 m`, separación `6,0 m`) en paralelo al lindero oeste
-a `2,0 m` del vallado, desplaza el `VIAL_PCI` a `x = [-132,5; -126,5] m`
-(`2,38 m` libres al lindero y `>= 0,78 m` a la plaza sur) y amplía el patio
-pavimentado a **`49 m`** (`x = [-126,0; -77,0] m`, `0,5 m` libres al vial PCI):
-con ello los cuatro articulados convencionales disponen de **`+14,12` a
-`+17,12 m`** de margen en patio (`+14,62` a `+17,62 m` al PCI), el **`EMS`
-(`40,992 m`) queda contenido en el patio de `49 m` (`+8,008 m`, `+8,508 m` al
-PCI y `3,322 m` al articulado atracado en `OUT-2`)**, y el **dúo-tráiler
-(`48,573 m`) queda íntegramente contenido dentro del patio de `49 m`
-(`+0,427 m`) sin invadir el vial PCI (`+0,927 m` libres, `8,741 m` a las
-esperas alineadas y `3,217 m` al articulado atracado en `OUT-2`)**; EMS y dúo
-mantienen en todo caso operación en **ventana exclusiva**. En el mismo DWG, el recorrido interior de acceso
-(`U45_AT_ACCESO_CONV`, `x = [-100,075; -18,823] m`, `y = [-156,621; -23,398] m`)
-discurre al este de `x = -109 m` (`+8,925 m` sobre playa y `+15,925 m` al PCI),
-mientras que el atraque en retroceso solo dispone de un ensayo exploratorio en
-`OUT-2` (`U45_AT_ATRAQUE_OUT2_CONV`, fondo `33,497 m`, pose final no alineada
-`y = [30,23; 37,01] m` y rebose de `0,184 m` en fachada) porque esta edición de
-AutoTURN únicamente expone `Forward Line Path` por comandos y exige arrastre
-interactivo para marcha atrás; quedan así acotados como pendientes el enlace
-con calle París, el atraque en retroceso alineado a los cuatro muelles y el
-acceso/salida independiente de las cuatro plazas de espera ocupadas.
-[Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras_u45.py) · [Accesos preliminares](definicion-emplazamiento.md#accesos-preliminares)
+El fondo se mide desde la fachada `x = -77 m`. Los convencionales
+(`16,50 m`) salen con las puertas contiguas ocupadas en el ensayo. En
+`OUT-2` e `IN-2` necesitan `3,0 m` de avance recto y rebasan la playa de
+`32 m` del cribado. Su giro cabe en el patio pavimentado de `35 m` del
+contraste previo con `0,117 m` de margen. Con ese patio y el PCI oeste en
+`x = [-122; -116] m`, el EMS invade el vial y el dúo-tráiler lo atraviesa.
+
+La variante dibujada de I-12 sitúa el patio de `49 m` en
+`x = [-126; -77] m`, el PCI oeste en `x = [-132,5; -126,5] m` y las
+cuatro esperas en paralelo al lindero inclinado. Las franjas de patio y PCI
+quedan dentro del contorno catastral. En la maniobra junto al muelle, el
+`EMS de 25,25 m` deja `8,008 m` al borde del patio y el `dúo-tráiler de
+32,10 m`, `0,427 m`. El margen mínimo en `x` entre el bloque del
+dúo-tráiler y la banda oeste de PCI es `0,927 m`. El conjunto de
+maniobra y prolongación alcanza `41,610 m` para el EMS y `48,573 m`
+para el dúo-tráiler. Los seis corredores prolongados cruzan el tramo **sur**
+del vial PCI (`y = [-41,6; -35,6] m`), por lo que queda por comprobar su
+disponibilidad durante las salidas. Las llegadas de EMS y dúo-tráiler se
+estudian en ventana exclusiva; los vehículos contiguos de los paneles de
+AutoTURN sirven de contraste geométrico.
+
+El acceso interior convencional (`U45_AT_ACCESO_CONV`) y el retroceso
+exploratorio en `OUT-2` (`U45_AT_ATRAQUE_OUT2_CONV`) figuran en el DWG.
+En el segundo la pose final queda sin alinear y el bloque rebasa la fachada
+`0,184 m`. Quedan pendientes el enlace con la calzada de calle París,
+el atraque en retroceso alineado a los cuatro muelles y el acceso y salida
+independientes de las esperas con plazas vecinas ocupadas.
+[Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras_u45.py) ·
+[Valoración de la variante de 49 m](costes-fabricacion.md#sensibilidad-cad-del-patio-oeste-de-i-12)
 
 ### Reserva espacial de CUL-01
 

@@ -305,42 +305,23 @@ Las condiciones sin evidencia pública delimitan el estudio.
 
 ## Accesos preliminares
 
-La configuración comercial de referencia `U-45-COM` reúne recepción y
-expedición en el frente oeste común (`32 m` de playa y `2` plazas de espera de
-`20 × 4 m` en cribado base, con `4` plazas recomendadas por el
-[dimensionado DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
-e incluidas en la envolvente de la sensibilidad `Tipo A` sobre `I-12`). Se
-reservan **`4` muelles (`2 IN + 2 OUT`)** en los dos frentes de `12,0 m`.
-El cribado analítico de cuatro ejes comprueba las salidas con tres puertas y dos
-esperas ocupadas (`31,59 m` de fondo y `2,27 m` al articulado contiguo). El
-contraste AutoTURN sobre los cuatro muelles (`2 IN + 2 OUT`) en
-[tarancon-autoturn-piloto.dwg](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
-(desglosado en [distribución en planta](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com))
-confirma con `MdF 2016 ES` (`16,50 m`) que `OUT-1` e `IN-1` ocupan `31,883 m`
-(dentro de la playa de `32 m`, margen `+0,117 m`) y que `OUT-2` e `IN-2`
-(con `+3,0 m` de avance alineado) alcanzan `34,883 m` (dentro del patio
-pavimentado de `35 m` en `x = -112 m`, margen `+0,117 m`, con `+4,117 m` al
-vial PCI en `x = -116 m`, `>= 15,12 m` a las cuatro esperas desplazadas y
-`2,427 m` al articulado contiguo). En ventana exclusiva desde `OUT-1`, el
-`Custom EMS Fliegl-Schmitz 390` (`25,25 m`) alcanza `40,992 m` y el
-`Custom Duo Krone Schmitz 390` (`32,10 m`, `4` partes) alcanza `48,573 m`. Con la optimización de la banda oeste adoptada en el DWG (alineando las `4`
-esperas en paralelo al lindero oeste a `2,0 m`, desplazando el vial PCI a
-`x = [-132,5; -126,5] m` y ampliando el patio a `49 m` en
-`x = [-126,0; -77,0] m`, con planos paralelos de `4 × conv`, `1 × EMS + 3 × conv`
-y `1 × dúo + 3 × conv`), los cuatro articulados convencionales mantienen
-`+14,12` a `+17,12 m` dentro del patio, el EMS queda en patio (`+8,008 m`,
-`+8,508 m` al PCI y `3,322 m` a `OUT-2`) y el dúo-tráiler queda contenido en el
-patio de `49 m` (`+0,427 m`) sin invadir el vial PCI (`+0,927 m`, `8,741 m` a
-las esperas alineadas y `3,217 m` a `OUT-2`), manteniendo ambos ventana
-exclusiva. El enlace desde calle París, el atraque
-en retroceso alineado a los cuatro muelles (esta edición de AutoTURN solo
-automatiza `Forward Line Path` por comandos y el ensayo exploratorio en `OUT-2`
-deja la pose final no alineada) y la entrada/salida independiente de las cuatro
-esperas ocupadas siguen pendientes. La hipótesis de maniobra está en
-[especificacion-parcela.md](../specs/especificacion-parcela.md#operación-y-barrido-del-frente-oeste)
-y el diagnóstico por finca se recoge en el
-[plano de barridos](../data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png)
-y en `data/emplazamiento/resultados/diagnostico-maniobras-implantaciones.json`.
+La configuración comercial de referencia `U-45-COM` reserva
+`4` muelles (`2 IN + 2 OUT`) en dos frentes de `12,0 m`. Usa `32 m` de
+playa y `2` esperas de pesados en el cribado base. La sensibilidad
+`Tipo A` usa `35 m` y las `4` esperas recomendadas por el
+[dimensionado DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
+
+El [plano AutoTURN de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+documenta la variante con patio de `49 m`, vial PCI oeste desplazado y cuatro
+esperas paralelas al lindero. La variante contiene los giros de salida
+convencionales y los giros de EMS y dúo-tráiler en ventana exclusiva dentro
+del patio. La prolongación de las salidas cruza el vial PCI sur. El
+[contraste de cotas y maniobras](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
+recoge las mediciones y las comprobaciones pendientes. El
+[Bloque 4.1](costes-fabricacion.md#sensibilidad-cad-del-patio-oeste-de-i-12)
+valora la caja base de cribado y estima por separado el coste incremental
+de la ampliación dibujada.
+
 El retroceso interior recto desde pose prealineada del tráiler convencional
 llega a los dos muelles en los cuatro casos. En un ensayo aparte, la salida
 con radio de 15 m ocupa 28,588 m de fondo, dentro de las playas de 32 a 35 m.
@@ -363,35 +344,12 @@ comparación de pasos de cálculo se guardan en
 `data/emplazamiento/resultados/salidas-tarancon.json`, reproducible con
 [`ensayar_salidas_tarancon.py`](../scripts/emplazamiento/ensayar_salidas_tarancon.py).
 
-Sobre esa salida, el [piloto previo de AutoTURN del dúo-tráiler](../data/emplazamiento/resultados/tarancon-autoturn-piloto-salida-duo.dwg)
-recorrió el muelle de expedición de la disposición anterior, con un eje por
-flujo (antecedente sustituido para `2 IN + 2 OUT` por el contraste actualizado
-en [tarancon-autoturn-piloto.dwg](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
-recogido en [distribución en planta](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)).
-En esa implantación, las cuatro esperas desplazadas quedan al oeste
-del vial PCI. El acceso a ellas por la playa cruza esa banda y requiere un
-barrido específico. El encaje de referencia con cuatro esperas deja `6,0 m`
-longitudinales entre los rectángulos de cada pareja. El acceso independiente
-con la plaza vecina ocupada sigue pendiente. La directriz del piloto previo es la polilínea `44E8`, en la capa
-`PILOTO_DIRECTRIZ_SALIDA_DUO_390`, con 275 vértices y 283,535 m. El vehículo
-Duo Krone Schmitz 390 mide 32,10 m; los 0,11 m sobre los 31,99 m del estudio
-corresponden a la tractora MdF de batalla 3,90 m y no se retocaron. El barrido
-`6335` se extiende de x = −121,180 m a −26,570 m y de y = −170,500 m a 39,020 m.
-La punta sur queda 7,845 m por debajo del mínimo de la parcela (`30`,
-y = −162,655 m): la directriz ya termina en y = −169,1 m y el voladizo delantero
-de 1,40 m añade el resto. El extremo oeste queda al oeste de la línea interior
-del vial PCI, x = −116 m. AutoTURN avisó de un posible solape de carrocerías o
-grupos de ejes y la geometría se conservó. El barrido se limita a ese tramo
-de salida. Su alcance excluye el cálculo de área exterior, la entrada y el
-enlace con la calzada.
-
-El dimensionado de la jornada habitual usa articulados convencionales. Los
-trenes de carretera EMS y dúo-tráiler se estudian como casos ocasionales de
-margen, con una ventana de acceso y maniobra exclusiva para cada conjunto.
-El ensayo geométrico anterior con un convencional atracado durante la salida
-del dúo queda como contraste de concurrencia extraordinaria. El aviso del
-piloto AutoTURN corresponde al barrido del propio dúo y su causa queda por
-comprobar. [Ficha de requisitos](../specs/especificacion-parcela.md#implantación-exterior)
+En la variante AutoTURN, las cuatro esperas quedan al oeste del vial PCI.
+Para llegar a ellas desde el patio hay que cruzar el vial. Queda pendiente el
+barrido de ese cruce y la maniobra independiente con las plazas vecinas
+ocupadas. Los casos habituales usan el articulado convencional. EMS y
+dúo-tráiler se estudian como llegadas ocasionales en ventana exclusiva.
+[Ficha de requisitos](../specs/especificacion-parcela.md#implantación-exterior)
 
 No hay plano público del enlace con el vial ni del itinerario de emergencia
 en Escúzar, Romica, Badajoz ni I-12. En I-12 no se

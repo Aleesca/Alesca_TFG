@@ -35,17 +35,12 @@ Para consultar registros de SQLite sin abrir archivos completos, usa el
 - `mis_valoraciones.md` conserva las prioridades directas del autor. Los pesos
   normalizados para las rúbricas actuales están en `criterios-usuario.json`.
   `entradas-ahp.xlsx` y `juicios-ahp.json` conservan antecedentes de ponderación.
-- [Base CAD de I-12](resultados/tarancon-autoturn-base.dxf) reúne en metros el
-  contorno catastral, la implantación, las esperas desplazadas y los seis ejes de
-  salida ensayados. Los ejes corresponden al centro del eje trasero equivalente
-  de la tractora. El modo centrado de Adaptive Simulation sigue el eje directriz,
-  por lo que requiere transformar la trayectoria antes de comparar los barridos.
-  El dibujo llega al entorno del lindero. La calzada y sus bordillos quedan fuera
-  de la base CAD.
-- [Piloto AutoTURN de la salida del dúo-tráiler](resultados/tarancon-autoturn-piloto-salida-duo.dwg)
-  conserva la directriz del eje director y el barrido desde el muelle de
-  expedición. El [diagnóstico de accesos](../../docs/definicion-emplazamiento.md#accesos-preliminares)
-  documenta el alcance de la simulación.
+- [Plano AutoTURN de I-12](resultados/tarancon-autoturn-piloto.dwg) reúne el
+  contorno catastral en metros, los cuatro muelles, las cuatro esperas, el patio
+  de 49 m y los seis barridos de salida. La lámina `A3_BARRIDOS_3_ESCENARIOS`
+  identifica los vehículos y sus trayectorias. El [GML de I-12](geometria/tarancon-i12.gml)
+  conserva el contorno catastral original. Las cotas y el alcance de los ensayos
+  están en [distribución en planta](../../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
 
 ## Reproducción
 
@@ -65,8 +60,8 @@ bash scripts/uv.sh run --locked python scripts/fabricacion/calcular_cadencia_obj
 bash scripts/uv.sh run --locked python scripts/fabricacion/calcular_escenarios_produccion.py
 ```
 
-Para generar una copia nueva de la base CAD en PowerShell, indica un nombre de
-salida que aún no exista:
+Para reproducir el DXF del cribado de salidas previo al contraste AutoTURN,
+indica un nombre de salida que aún no exista:
 
 ```powershell
 .\scripts\uv.ps1 run --locked --group geometria python scripts/emplazamiento/exportar_base_cad_tarancon.py tarancon-autoturn-copia.dxf
