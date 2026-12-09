@@ -155,7 +155,7 @@ simultáneamente forma, ocupación, edificabilidad y exteriores según la
 
 ## Preselección y candidaturas comparadas (fase cerrada)
 
-La selección de emplazamiento quedó cerrada el 4 de diciembre de 2026 a favor de
+La selección de emplazamiento quedó cerrada a favor de
 Tarancón `I-12` ([estado de la decisión](#estado-de-la-decisión)); las otras
 tres fincas se conservan solo como registro de aquella comparación. El registro
 `data/emplazamiento/preseleccion.json` identifica las cuatro candidaturas
@@ -558,7 +558,7 @@ La ventaja mínima es de 6,77 puntos al aplicar los seis escenarios logísticos
 a cada uno de los 60 juegos de pesos. El cálculo usa los mismos pesos y
 escenarios que `data/emplazamiento/resultados/sensibilidad-ponderada.json`.
 
-El 4 de diciembre de 2026 se adopta Tarancón I-12, `ESP-CLM-01`, como
+Se adopta Tarancón I-12, `ESP-CLM-01`, como
 emplazamiento del TFG. La nota de referencia es 76,32. La ventaja en la base
 es de 11,46 puntos y la mínima del contraste de pesos y logística es de 6,77.
 La falta de datos públicos delimita el alcance de la elección académica.
