@@ -3,7 +3,7 @@
 > **Estado vigente:** **`U-45` comercial** (`193,0 × 125,2 m`, `24.163,60 m²`
 > PB / `25.603,60 m²` construidos con `SUP-08`, `116` puestos base + `OP-95` +
 > `OP-20-RES` + bandas `RES-*`, `5N/5N · 3,60 m` bajo `10,0–10,5 m` libres y
-> `13` pares totales de manutención; `encaje-comercial.json`,
+> `encaje-comercial.json`,
 > [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html)
 > y `contraste-manutencion-comercial-iu.json`) es la
 > **[configuración interior de referencia](#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)**
@@ -12,6 +12,10 @@
 > antecedente comparado; el escenario paramétrico previo (`3N/2N`, `29.250,00 m²`
 > PB en `encaje-espacial-iu.json` y [esquema-general.html](../data/distribucion-planta/resultados/esquema-general.html))
 > se conserva únicamente como antecedente reproducible.
+
+La dotación operativa se consulta en el [dimensionado AGV/AMR](intralogistica-automatizada.md).
+Las comparaciones de layouts y el piloto integrado conservan las flotas
+tripuladas con las que se ejecutaron.
 
 Organiza el mecanizado, tratamiento térmico local, lavado y control de culatas,
 tapas y cigüeñales (`300.000` piezas buenas/año por familia, `recuento-puestos.json`
@@ -110,13 +114,16 @@ reparte `SUP-08`).
 
 La [validación de `SUP-08`](../scripts/distribucion_planta/validar_sup08.py)
 (`buscar_contexto.py --leer data/distribucion-planta/resultados/validacion-sup08.json --pointer /aforos_y_recintos_pb`
-y `--pointer /conciliacion_relevo`) verifica los `101` operarios/turno de `U-45`
-(`78` directos + `23` indirectos `<= 108`, `+7` holgura; **sin redibujo**):
-relevo punta `182` (`90 %`) / `190–205` (`88–95 %`); vestuarios `216,0 <=
-230,00 m²` (`349`/`373` taquillas); duchas `14` cabinas (`63,0 <= 80,00 m²`);
-aseos con `12` lavabos, `9` inodoros y **`65,3 m²` con `4` urinarios en
-`70H/30M` y `64,1 m²` con `3` urinarios en `50H/50M` (ambos `<= 80,00 m²`)**;
-comedor `180,00 m²` cubre `115–150` comensales; `2` tornos/sentido (`1,8 min`).
+y `--pointer /conciliacion_relevo`) verifica los `87` operarios/turno de `U-45`
+(`78` directos + `9` indirectos `<= 108`, `+21` de holgura). El relevo punta
+operativo se estima en `157` personas (`90 %`) y el de diseño en `190–205`
+(`88–95 %`). Los vestuarios requieren `216,0 <= 230,00 m²` según la envolvente
+(`301`/`373` taquillas para el operativo y el de diseño), y las `14` cabinas
+de ducha ocupan `63,0 <= 80,00 m²`. Los aseos cuentan con `12` lavabos y
+`9` inodoros. Requieren `65,3 m²` con `4` urinarios en `70H/30M` y `64,1 m²`
+con `3` urinarios en `50H/50M` (ambos `<= 80,00 m²`). El comedor de
+`180,00 m²` cubre la punta estimada de `104` comensales y el máximo
+de diseño de `150`, con `2` tornos por sentido en el acceso (`1,8 min`).
 
 ### Fachada de muelles resuelta sin troncal interpuesto (`U-45-COM` frente a `I-45-COM`)
 
@@ -180,7 +187,7 @@ Reglas para `encaje-comercial.json#/layouts/U-45/cruces_catalogados`:
 
 | Cruce | Regla de paso |
 | --- | --- |
-| `CR-U-COM-01`, frente oeste | Una maniobra a la vez, con prioridad para la salida lista. La [jornada punta ensayada](#jornada-punta-del-frente-oeste-u-45-com) admite dos articulados atracados. La [hipótesis de servicio del emplazamiento](definicion-emplazamiento.md#accesos-preliminares) prevé un articulado en muelle. |
+| `CR-U-COM-01`, frente oeste | Una maniobra a la vez, con prioridad para la salida lista. El [dimensionado DES del frente oeste](#jornada-punta-del-frente-oeste-u-45-com) adopta **`4` muelles (`2 IN + 2 OUT`)** dentro de los `12,0 m` de cada frente, manteniendo la [hipótesis de servicio del emplazamiento](definicion-emplazamiento.md#accesos-preliminares) para llegadas ocasionales de EMS/dúo sin coincidencia en muelle. |
 | `CR-U-COM-02/03`, recepción y retorno de aluminio | Ceder al tráfico de `TRUNK-MID1/2`. Entrar con el cruce despejado y posición de descarga disponible. Conservar la separación Al/Fe. |
 | `CR-U-COM-04`, ida y retorno de cigüeñal | Autorizar un solo movimiento cuando se solapen trayectorias de equipos cargados. Comprobar el hueco de recepción, incluido `WIP-CIG-3` en la reentrada `OP-100 → OP-110 → WIP-CIG-3 → OP-120`. |
 | `CR-U-COM-05`, vestuarios, y `06–08`, corredor este | Conservar las barreras y concentrar el tránsito en los pasos protegidos. Dar prioridad peatonal y detener el vehículo antes del paso ocupado. Situar las esperas fuera del barrido. |
@@ -276,17 +283,69 @@ lotes pendientes o retener en origen.
 
 ### Jornada punta del frente oeste U-45-COM
 
-El [ensayo de citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py)
-prueba **15 `IN` y 15 `OUT` en 24 h** (`5` olas c/`90 min`, `55/45 min` de
-servicio, `8 min` de maniobra, `108` bastidores `IN` / `101–107` `OUT`): con `2`
-atracados el caso base cierra en `22 h 46 min` con `0` esperas (`32–56 min` con
-solapes/servicio extendido; `26 h 11 min–26 h 56 min` si concurre demora de
-`45 min`), mientras limitar la playa a `1` vehículo dispara la espera a
-`614 min` (`33 h`). `Q-REC-AL` y `Q-REC-FE` (`24 m²`) acotan inicialmente `6`
-bastidores pendientes/familia (todo lote sin hueco se retiene en origen); `REC-AL`
-demanda `124,4 h-p/día` (`<= 142,8 h` de `7` puestos a `f = 0,85`), exigiendo
-separar descarga e inspección; y omitir las recogidas de las `3` familias
-acumularía `324` vacíos frente a `29` huecos de margen en `ALM-ENT`.
+El [DES de muelles](../scripts/simulacion/dimensionar_muelles_des_u45.py)
+evalúa la recepción y la expedición bajo el programa `V300000` con
+`15 IN + 15 OUT` citas por jornada. Usa `24` réplicas independientes de
+`235` jornadas productivas consecutivas y `5` de calentamiento, con semilla `20261209`
+y las mismas llegadas y servicios entre variantes de dotación. El [cribado
+determinista](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py)
+es la referencia para verificar la jornada nominal de `1 IN + 1 OUT`.
+
+La playa permite una maniobra simultánea y da prioridad a las salidas. Se
+ensayan `2` y `4` posiciones físicas de `20 × 4 m`. Cuando están llenas,
+un camión sin acceso directo a puerta queda en retención externa y vuelve
+a solicitar entrada cada `10 min`. La espera conserva la hora original.
+La retención representa una política de portería y reprogramación que exige
+un punto habilitado o control en origen. El almacenamiento de preformas y
+producto terminado conserva sus propias cotas de acopio y debe verificar
+la superficie útil de transferencia en el detalle.
+
+La bolsa polivalente de dos operarios por turno cubre ambos frentes, con
+pausas escalonadas de `20 min` y prioridad a la carga y descarga. La campaña
+añade `S-01/S-02` como cota conservadora de trabajo separado del tráiler y
+aplica la carga de residuos y la bolsa de apoyo de la [intralogística
+automatizada](intralogistica-automatizada.md). La avería cierra la puerta a
+nuevas entradas. Si ya hay un camión atracado, la reparación empieza al
+completar su servicio y liberar la puerta.
+
+El caso normal `S1` usa desviación de cita de `12 min` y `CV = 0,15` en
+el servicio de `55/45 min`. `S2` añade incidencias de tráfico (retraso de
+`30–90 min` en el `25 %`, media de `1,5` camiones sin cita por jornada y
+`CV = 0,25`). `S3` ensaya averías prolongadas (`4 h` de reparación media
+y un intervalo medio de `30` jornadas por puerta). `S4` combina incidencias
+con servicio un `15 %` más largo, maniobras de `10 min` y disponibilidad de
+puerta del `98 %`. Las distribuciones son hipótesis de estudio. Los
+precedentes justifican el método y quedan pendientes registros de portería,
+báscula y SGA para calibrarlo. [Gattuso y Cassone](https://doi.org/10.1016/j.sbspro.2012.09.773) · [Neagoe et al.](https://vbn.aau.dk/ws/portalfiles/portal/332159430/136036_Modelling_the_supply_chain_impact_of_a_digital_terminal_appointment_systems.pdf)
+
+| Escenario | Muelles IN+OUT | Espera elegible media con 2 plazas (min) | Visitas desviadas con 2 / 4 plazas (%) | Jornadas con alguna visita citada sin salir a las 00:00 (2 plazas, %) |
+| --- | --- | ---: | ---: | ---: |
+| `S1` Normal | `2+2` | 0,73 | 0 / 0 | 0 |
+| `S2` Tráfico | `2+2` | 1,78 | 0,030 / 0 | 7,54 |
+| `S3` Avería | `2+2` | 0,74 | 0 / 0 | 0 |
+| `S4` Combinado | `1+1` | 78,84 | 31,700 / 7,331 | 80,35 |
+| `S4` Combinado | `2+1` | 22,20 | 3,690 / 0,280 | 43,33 |
+| `S4` Combinado | `2+2` | 3,46 | 0,127 / 0 | 14,54 |
+| `S4` Combinado | `3+3` | 2,29 | 0,036 / 0 | 14,04 |
+
+Se propone **`2 IN + 2 OUT`** para el estudio y su valoración en `4.1`.
+En `S4`, con dos plazas, queda demanda externa de hasta dos vehículos en
+las réplicas. Con cuatro plazas no se observaron desvíos de `2+2` en la
+campaña. El `14,54 %` de jornadas con citas aún sin salir a medianoche
+incluye tráileres en servicio o llegadas tardías. La cola elegible a esa hora
+aparece en el `0,89 %` de jornadas. La parada aislada de una puerta de
+`IN` o `OUT` durante `8 h` deja la otra del mismo flujo en servicio.
+Los intervalos por réplica y los ensayos de sensibilidad se consultan en
+`data/distribucion-planta/resultados/dimensionado-muelles-des-u45.json`,
+en `/escenarios_estocasticos` y `/escenarios_estocasticos_4_plazas`.
+
+El cribado de salidas coloca dos ejes separados `6,0 m` en cada frente de
+`12,0 m`. Con tres vehículos atracados y dos esperas ocupadas, el giro hacia
+el sur de las puertas al norte de cada pareja usa `3,0 m` de avance alineado,
+alcanza `31,59 m` de fondo en la playa de `32 m` y deja `2,27 m` al vehículo
+contiguo. Quedan por comprobar el acceso desde calle París, el atraque y las
+maniobras con las cuatro esperas ocupadas. Los casos ocasionales EMS y dúo se
+comprueban por separado en ventana exclusiva. [Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras_u45.py) · [Accesos preliminares](definicion-emplazamiento.md#accesos-preliminares)
 
 ### Reserva espacial de CUL-01
 
@@ -493,7 +552,8 @@ av., `OP-60/110` `12/12`, salida de `OP-60/110` abierta) con vaciado completo.
 | Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; detallar doble fila/soporte en [`Q-TAP`](#retención-de-auditorías) (picos `72/67` pz = `6` bastidores en `20 m²` vs `5` huecos en fila); reforzar [mantenimiento](dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno) si rige `A980_ZF` | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
 | Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
 | Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
-| Detalle `SUP-08` y aparcamiento | Oficinas, retrete opuesto, `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`+7` plazas de holgura en turno) | Distribución interior y plazas de aparcamiento |
+| Detalle `SUP-08` y aparcamiento | Oficinas, retrete opuesto, `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`+21` plazas de holgura en turno) | Distribución interior y plazas de aparcamiento |
+| Maniobras de los cuatro muelles | Acreditar el recorrido desde la calle, el atraque y la concurrencia con las cuatro plazas de espera de la sensibilidad `Tipo A` | Playa y cola exterior |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.
@@ -508,6 +568,8 @@ vigente `U-45` (y antecedente `I-45`) en
 `data/distribucion-planta/resultados/encaje-comercial.json`,
 [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html)
 y `data/fabricacion/resultados/contraste-manutencion-comercial-iu.json`;
+dimensionado DES de muelles en
+`data/distribucion-planta/resultados/dimensionado-muelles-des-u45.json`;
 antecedente `3N/2N` en `encaje-espacial-iu.json` y
 [esquema-general.html](../data/distribucion-planta/resultados/esquema-general.html);
 contraste de rutas en [rutas preliminares](rutas-fabricacion.md#fuentes-y-límites).

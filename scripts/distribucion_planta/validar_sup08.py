@@ -1,5 +1,5 @@
 """Valida la envolvente de SUP-08 (2.400 m², 108 plazas/turno) frente a la cobertura
-real por turno en U-45 (101 personas/turno) según RD 486/1997, INSST y CTE DB-SUA 9.
+real por turno en U-45 según RD 486/1997, INSST y CTE DB-SUA 9.
 
 Publica `data/distribucion-planta/resultados/validacion-sup08.json` en SQLite.
 """
@@ -138,7 +138,7 @@ def calcular() -> dict:
             "nota_etiquetas_historicas": (
                 "Las sensibilidades previas 89 y 124 de encaje-espacial-iu.json quedan "
                 "superadas por 72 (polivalente continuo), 78 (polivalente turno real), "
-                "101 (total operativo) y 116 (H-RES-01 instalado)."
+                f"{n_operativo} (total operativo) y 116 (H-RES-01 instalado)."
             ),
         },
         "conciliacion_relevo": {

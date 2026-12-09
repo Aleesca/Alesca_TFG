@@ -344,11 +344,22 @@ def calcular():
             "personas_simultaneas_por_turno": int(
                 cobertura_turno["intralogistica_conciliada"]["total_conductores_turno_base"]
             ),
-            "medios_fisicos": "13 pares medio-conductor de línea (3 Al, 3 Fe, 1 térmico, 6 CUL-01) + 3 medios dedicados a muelles/ALM-MP/ALM-PT/residuos segregados Al-Fe",
+            "medios_fisicos": (
+                "24 AGV/AMR en parque único 3 turnos (19 activos + 5 standby N+1 en 5 subflotas: "
+                "ALM 5N, taller Al, taller Fe, térmico OP-80 y célula CUL-01) + 2 equipos tripulados residuales"
+            ),
             "calendario": calendario_operativo,
-            "habilitaciones": "Conductores de carretilla/remolcador segregados Al/Fe; apoyo del conductor térmico (6,33 % uso) a residuos Fe.",
-            "asignacion_operaciones": ["FLUJO-LINEA-U45", "REPARTO-LOCAL-CUL01", "MUELLES-ALM-RESIDUOS"],
-            "fases_ordenadas": f"{COBERTURA_TURNO}#/intralogistica_conciliada",
+            "habilitaciones": (
+                "2 conductores tripulados residuales/turno (1 Muelle IN / retornables S-02 + 1 Muelle OUT / "
+                "residuos segregados Al-Fe / consumibles / incidencias); 0 conductores para flujos AGV/AMR "
+                "(contraste tripulado previo: 16 conductores/turno)."
+            ),
+            "asignacion_operaciones": [
+                "MUELLES-IN-OUT-S01-S02",
+                "RESIDUOS-SEGREGADOS-AL-FE",
+                "CONSUMIBLES-E-INCIDENCIAS-AGV",
+            ],
+            "fases_ordenadas": f"{COBERTURA_TURNO}#/intralogistica_conciliada + data/fabricacion/resultados/intralogistica-automatizada-u45.json",
             "requisito_pendiente": None,
         },
     ]

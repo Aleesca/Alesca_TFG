@@ -139,13 +139,13 @@ def test_encaje_comercial_compactado_iu_en_paridad():
     html = (ROOT / MODULE.HTML).read_text(encoding="utf-8")
     assert html == MODULE.render(res)
     plano_u = html.split("<h2>U-45 comercial", 1)[1].split("</section>", 1)[0]
-    assert "<b>228 plazas</b>" in plano_u
-    assert "<b>264 plazas</b>" in plano_u
+    assert "<b>204 plazas</b>" in plano_u
+    assert "<b>236 plazas</b>" in plano_u
     assert "274 plazas, incluidas 9 accesibles" in plano_u
     assert "35 m de patio / 334 plazas" in plano_u
     assert "EXT-AL (aluminio) y EXT-FE (acero)" in plano_u
     assert "Torno con cargador pórtico integrado" in plano_u
-    assert "101 operarios por turno, frente a 108 de diseño" in html
+    assert "87 operarios por turno, frente a 108 de diseño" in html
     for info in (i_info, u_info):
         ancho = info["layout"]["ancho_m"]
         for cr in info["cruces_catalogados"]["cruces"]:

@@ -91,7 +91,8 @@ def test_datos_vigentes_cuadran_sin_liberar_plantilla():
     assert nomina["personas"] is None
     assert nomina["jornada_anual_individual_h"] is None
     assert nomina["ausencia_no_incluida_en_jornada"] is None
-    assert resultado["plantilla_entrada"]["perfil_operativo_turno"]["total_taller_por_turno"] == 101
+    assert resultado["plantilla_entrada"]["perfil_operativo_turno"]["total_taller_por_turno"] == 87
+    assert resultado["plantilla_entrada"]["perfil_operativo_turno"]["antecedente_tripulado_total_turno"] == 101
     assert cig["alcance_fraccion"] == "sensibilidad_no_adoptada_para_ciguenal"
     jornadas = resultado["equivalencias_cobertura_condicionadas"]
     assert len(jornadas) == 1

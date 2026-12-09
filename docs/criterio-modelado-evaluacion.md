@@ -275,11 +275,14 @@ y el [modelo de manutención](#contraste-simétrico-de-continuidad-y-manutenció
 
 Con los resultados de geometría comercial y manutención queda consolidada
 **`U-45` comercial (`193,0 × 125,2 m`, `116` puestos base + `OP-95` +
-`OP-20-RES`, `13` pares totales de manutención en `base`)** como
+`OP-20-RES`)** como
 [configuración interior de referencia](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)
 para la fase siguiente de detalle conforme a `VDI 5200 Blatt 1`. Tanto
 `U-45-COM` como el antecedente comparado `I-45-COM` (`204,6 × 116,2 m`) quedan
 recalculados sobre el mismo parque y reloj nominal (`66,908104 s/entrada`).
+El contraste de layouts empleó `13` pares de manutención en base. El parque
+y la plantilla operativos se desarrollan en el [dimensionado de intralogística
+automatizada](intralogistica-automatizada.md).
 La demanda es una hipótesis del caso genérico. Su alcance y las rutas de
 estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
 y en las [rutas de fabricación](rutas-fabricacion.md). La campaña larga continua

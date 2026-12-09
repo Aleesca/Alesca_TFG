@@ -3,7 +3,9 @@
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
 y **plantilla total en nómina**. Para `U-45` se adopta una
 [dotación operativa simulada](#cobertura-real-por-turno-sobre-u-45-comercial)
-de **101 personas por turno (78 directos y 23 indirectos)**. El
+de **87 personas por turno (78 directos y 9 indirectos)** tras la
+[automatización intralogística con AGV/AMR](intralogistica-automatizada.md)
+(frente al antecedente tripulado de `101` personas/turno con `16` conductores). El
 [cálculo de nómina anual](#equivalencia-en-nómina) requiere la jornada
 aplicable, las ausencias y el cuadrante de relevos.
 
@@ -130,18 +132,18 @@ desplazamientos a `1,2 m/s` en `U-45-COM` y `8` oleadas de pausa de `20 min/turn
 - **`polivalente_72_turno_real` (`72` dir. + `23` ind. = `95`):** incumple
   caudal objetivo (`53,805 pz/h`) en culata (`49,67 / 55,30 / 58,40 pz/h`;
   espera `209,5 s/pz`).
-- **`polivalente_78_con_relevo_pausas` (`78` dir. + `23` ind. = `101 <= 108`
+- **`polivalente_78_con_relevo_pausas` (`78` dir. + `9` ind. = `87 <= 108`
   `SUP-08`, adoptado):** cumple en las tres familias (`54,20 / 55,31 / 58,38
   pz/h`, espera `100,7 s/pz`, `32,05 h-p` desplazamiento). En el [piloto
   integrado](criterio-modelado-evaluacion.md#ajuste-de-operación-de-cul-03)
   (`8+19+18` dedicado y manutención finita), `2` de las `40` personas de `CUL`
   pasan dedicadas a `CUL-03` (`38+2`).
-- **`dedicado_86_turno_real` (`86` + `23` = `109`) y sensibilidad `91` (`114`):**
-  rebasan la envolvente de `108` plazas/turno de `SUP-08` (caudales `53,33 /
-  53,19 / 56,73` y `53,56 / 53,18 / 56,65 pz/h`).
+- **`dedicado_86_turno_real` (`86` + `9` = `95`) y sensibilidad `91` (`100`):**
+  mantienen caudales `53,33 / 53,19 / 56,73` y `53,56 / 53,18 / 56,65 pz/h` con
+  mayor dotación directa frente al grupo polivalente `78`.
 
-Desglose operativo por turno (`101` personas, detalle en
-`cobertura-turno-u45.json#/resumen_plantilla_turno` e
+Desglose operativo por turno (`87` personas; antecedente tripulado `101`,
+detalle en `cobertura-turno-u45.json#/resumen_plantilla_turno` e
 `#/intralogistica_conciliada`):
 
 | Función de flujo | Frontera y regla | Dotación/turno |
@@ -151,9 +153,9 @@ Desglose operativo por turno (`101` personas, detalle en
 | Cigüeñal (`produccion_ciguenal`) | `17` polivalentes `CIG` (`OP-10..OP-140`) | **`17`** |
 | Metrología y calidad | `1` laboratorio `SUP-03` (`58,36 %`) + `1` verificador planta | **`2`** |
 | Mantenimiento (`mantenedores`) | `1` mecánico + `1` eléctrico/CNC + `1` polivalente | **`3`** |
-| Manutención (`manutencion`) | `13` pares línea `U-45` + `3` muelles/almacén/residuos (4.ª plaza absorbida en `OP-80` térmico) | **`16`** |
+| Manutención (`manutencion`) | **`2` conductores residuales** (muelles `IN/OUT`, residuos `Al/Fe/CBN`, consumibles e incidencias, sensibilidad `3`). El caso de estudio asigna los flujos `5N` y de línea a **`23` AGV/AMR físicos** (`18 + 5` en reserva). | **`2`** |
 | Utillaje `SUP-04` y coordinación | `1` preajuste herramientas + `1` coordinador de turno | **`2`** |
-| **Total taller por turno** | **`78` directos + `23` indirectos (`+7` holgura `SUP-08`)** | **`101`** |
+| **Total taller por turno** | **`78` directos + `9` indirectos (`+21` holgura `SUP-08`; antecedente `101`)** | **`87`** |
 
 `REC-AL` es agrupación de máquina, no polivalencia automática de tareas;
 `1.517,3 h/año` de tapa en `SUP-03` son carga de laboratorio, no horas humanas
@@ -189,20 +191,23 @@ escalado OEM para inducción, PLC de seguridad e intervenciones de dos personas)
 El [ensayo de cobertura](../scripts/plantilla/simular_cobertura_turno_u45.py)
 (`buscar_contexto.py --leer data/fabricacion/resultados/cobertura-turno-u45.json --pointer /mantenimiento`)
 modela `79` máquinas (`192,5 s` ida/vuelta desde `SUP-01`, `115,48 m`
-ponderados) y estima el preventivo sobre `95` activos (`79` máquinas + `16`
-manutención, excluyendo nivel 1 autónomo y TUS/CFD): **`4.013,5 h/año`** en
-turno L–V (`0,7116` puestos) más **`4.664,0 h/año`** fuera de turno =
-**`8.677,5 h/año`** (`1,54` puestos).
+ponderados) y estima el preventivo sobre **`104` activos** (`79` máquinas,
+`23` AGV/AMR físicos y `2` equipos tripulados residuales, excluyendo el
+preventivo autónomo de nivel 1 y TUS/CFD). Resultan **`4.148,5 h/año`** en
+turno L–V y **`4.844,0 h/año`** fuera de turno, `8.992,5 h/año` en total.
+Los tiempos por vehículo son una hipótesis de cobertura. El correctivo de
+la simulación se limita a las máquinas y queda pendiente cerrar las tareas
+de reparación de los vehículos y el apoyo del proveedor.
 
 - **Cola común (`3` intercambiables + preventivo L–V *ex post*):** `A996_base`
-  (`1.631,1 h/año` corr., `33,36 %` uso, `0,09 min` espera) y `A980_ZF`
-  (`8.106,9 h/año` corr., `71,63 %` uso, `6,07 min` espera).
+  (`1.631,1 h/año` corr., `34,16 %` uso, `0,09 min` espera) y `A980_ZF`
+  (`8.106,9 h/año` corr., `72,43 %` uso, `6,07 min` espera).
 - **Con especialidades y preventivo L–V en la misma cola (CRN, repartos
   mec./eléc. `50/50`, `70/30`, `100/0`):** `A996_base` cumple el `100,00 %` del
-  preventivo con esperas medias de `2,46–5,15 min`. En `A980_ZF`, el correctivo
+  preventivo con esperas medias de `2,55–5,33 min`. En `A980_ZF`, el correctivo
   (`1,44` puestos) rebasa los `1,29` puestos efectivos de una especialidad y
-  provoca diferimiento del `8,3–42,8 %` bajo `correctivo_prioritario_np` (`21,92–64,17 min`
-  espera media) o divergencia (`1.051` fallos pendientes en `100/0`) bajo
+  provoca diferimiento del `10,41–44,10 %` bajo `correctivo_prioritario_np`
+  (`22,33–65,41 min` de espera media) o divergencia (`1.223` fallos pendientes en `100/0`) bajo
   `preventivo_protegido`.
 
 Los tres mantenedores se sostienen para `A996_base` (con preventivo mayor fuera
@@ -211,10 +216,12 @@ apoyo OEM.
 
 #### Manutención
 
-La cota de carga (`viajes × tiempo de servicio / tiempo disponible`) precede a la
-comprobación de colas y bloqueo
-([contraste comercial](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)),
-quedando pendiente la integración completa fuera de línea en nómina.
+La [intralogística automatizada](intralogistica-automatizada.md) asigna los
+flujos repetitivos de almacén `5N` y suministro a línea a `23` AGV/AMR físicos
+(`18` activos y `5` en reserva). La nómina de manutención recoge una bolsa
+polivalente de **`2` conductores residuales/turno** para los muelles, los
+retornables, los residuos, los consumibles y las incidencias. Se estudia un
+tercer conductor como sensibilidad. El antecedente tripulado tenía `16`.
 
 ## Equivalencia en nómina
 

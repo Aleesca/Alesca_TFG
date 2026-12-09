@@ -216,8 +216,10 @@ Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_est
 | [`contrastar_flujo_culata.py`](simulacion/contrastar_flujo_culata.py) | Contraste determinista de cunas finitas entre los tres amarres de CUL-01. |
 | [`contrastar_manutencion_comercial_iu.py`](simulacion/contrastar_manutencion_comercial_iu.py) | Contraste simétrico de continuidad y manutención en I-45 y U-45 comerciales. |
 | [`contrastar_manutencion_fabricacion.py`](simulacion/contrastar_manutencion_fabricacion.py) | Contrasta flota y plazas de manutención para las tres rutas en I-50. |
+| [`dimensionar_muelles_des_u45.py`](simulacion/dimensionar_muelles_des_u45.py) | Compara dotaciones de muelles, espera y resiliencia en la playa oeste de U-45. |
 | [`contrastar_parada_cul_a.py`](simulacion/contrastar_parada_cul_a.py) | Compara los parques de CUL-01 ante una misma parada puntual de CUL-A. |
 | [`contrastar_tornos_op20.py`](simulacion/contrastar_tornos_op20.py) | Compara uno y dos tornos de OP-20 con el mismo parque y traslado nulo. |
+| [`dimensionar_intralogistica_u45.py`](simulacion/dimensionar_intralogistica_u45.py) | Dimensiona y verifica por DES la flota AGV/AMR (5 subflotas 5N/taller), reserva física N+1 y operación tripulada residual en U-45-COM. |
 | [`motor_manutencion.py`](simulacion/motor_manutencion.py) | Manutención por cargas completas, con reservas de capacidad y retorno vacío. |
 | [`piloto_integrado_u45.py`](simulacion/piloto_integrado_u45.py) | Piloto DES de U-45-COM con turnos, manutención y liberación de auditorías. |
 | [`registrar_fuentes_metricas.py`](simulacion/registrar_fuentes_metricas.py) | Registra en SQLite las fuentes normativas y empíricas sobre disponibilidad, OEE y DES. |

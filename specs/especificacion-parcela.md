@@ -10,19 +10,24 @@ El encaje definitivo se comprueba sobre el contorno y las afecciones de cada fin
 
 | Requisito | Distribución I | Distribución U |
 | --- | --- | --- |
-| Frentes de muelle | Recepción en Oeste y expedición en Este. Reservar y comprobar cada patio por separado. | Recepción y expedición en Oeste. Reservar una playa continua y comprobar ambos flujos en el frente común. |
+| Frentes de muelle | Recepción en Oeste y expedición en Este. Reservar y comprobar cada patio por separado. | Recepción y expedición en Oeste, con dos puertas por flujo. Reservar una playa continua y comprobar ambos flujos en el frente común. |
 | Fondo perpendicular libre | 32 m como umbral de cribado para semirremolque convencional en cada frente. | 32 m como umbral de cribado para semirremolque convencional en el frente común. |
-| Espera interior | Una posición de cribado por flujo, fuera del barrido. | Dos posiciones de cribado en total, una por flujo, fuera del barrido compartido. |
+| Espera interior | Una posición de cribado por flujo, fuera del barrido. | Dos posiciones en la base de cribado y cuatro recomendadas para incidencias, fuera del barrido compartido. |
 
 Los 32 m son una recomendación de la [NTP 1076 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad). La NTP contempla 30 m con al menos 2 m entre camiones y recomienda 3,7 m mínimos entre ejes de puertas. Se usan los 32 m para el cribado. La aceptación exige comprobar con trayectoria barrida el acceso desde la calle, la aproximación, el retroceso, el atraque y la salida hacia delante, con los vehículos en muelle y las posiciones de espera ocupadas. Ampliar el fondo si la trayectoria lo necesita. Para la espera del conjunto convencional de estudio de 16,49 m se parte de dos rectángulos de 20 × 4 m cada uno, con accesos comprobados aparte. El número definitivo depende de los picos de llegada, el tiempo de servicio, el número de puertas y la política de citas. EMS (25,25 m) y dúo-tráiler (31,99 m) se contrastan aparte, como llegadas ocasionales, no como flota simultánea con el articulado ni entre sí. El fondo de cribado no se amplía por esos escenarios. El autor lo fijó el 4 de diciembre de 2026. Geometrías en el registro `data/emplazamiento/vehiculos-preliminares.json#/vehiculos_estudio` y [diagnóstico previo](../docs/definicion-emplazamiento.md#accesos-preliminares).
 
 En la envolvente comercial (`encaje-comercial.json`), cada frente de muelle en
 `U-45` tiene `12,0 m` de fachada con `5,0 m` entre bloques (`42,0 m` en
-recepción y `12,0 m` en expedición para `I-45`); la hipótesis de puertas y
-alternancia figura en
-[operación y barrido del frente oeste](#operación-y-barrido-del-frente-oeste).
+recepción y `12,0 m` en expedición para `I-45`). Se proponen dos ejes de puerta
+centrados por flujo, separados `6,0 m`. El DES contrasta la operación de los
+cuatro muelles con maniobra alternada. [Dimensionado de muelles](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com) · [Operación y barrido del frente oeste](#operación-y-barrido-del-frente-oeste)
 
-Ensayar también una playa de 35 m y cuatro posiciones de espera de 20 × 4 m (320 m², más accesos) como sensibilidad. Para detectar si habrá que girar o alargar los bloques, dibujar tres puertas con módulo provisional de 4 m y 2 m de margen en cada extremo. El esquema exige 16 m de fachada y rebasa los tramos actuales de 12 m. El número de puertas depende de la operación, y los 35 m requieren igualmente verificar el barrido completo y el enderezamiento antes del retroceso.
+La sensibilidad de `35 m` de playa incorpora cuatro posiciones de espera de
+`20 × 4 m` (`320 m²`, más accesos). El DES recomienda esas cuatro posiciones
+para las incidencias ensayadas. La sensibilidad de seis muelles requiere
+`16 m` de fachada por flujo con el módulo provisional de `4 m` y `2 m` de
+margen a cada extremo. Cualquier fondo de playa requiere verificar el barrido
+completo y el enderezamiento antes del retroceso.
 
 Dimensionar la cola de cada flujo por el máximo de vehículos admitidos que aún no han pasado a muelle en los periodos de punta. La espera se resuelve dentro de la finca, incluida la de control de entrada si se forma cola en la portería. Si se comparte un acceso, comprobar su capacidad y el cruce con el vehículo saliente. En I debe existir una conexión operativa con ambos patios y en U una maniobra de un flujo debe dejar disponible la circulación del otro o quedar sujeta a la regla de alternancia verificada.
 
@@ -30,7 +35,7 @@ Si un vehículo descarga retornables y carga producto en la misma visita, compro
 
 En el informe de barridos, registrar por separado la distancia entre la trasera del vehículo y la cara del muelle al acabar el retroceso, las salidas de la zona de vehículos pesados y los conflictos entre trayectorias. Conservar una holgura de seguridad respecto de obstáculos y de otros vehículos. Si se reproduce el diagnóstico previo, identificar su tolerancia de atraque de 0,10 m como parámetro del cálculo. La ocupación de la cola de espera se calcula a partir de llegadas y servicio. Los movimientos medios de bastidores corresponden a logística interna y a calendarios distintos. Para traducirlos a camiones hacen falta la carga útil por viaje y el perfil horario de llegadas y salidas.
 
-Reservar acceso de turismos y un itinerario peatonal protegido hasta la entrada a `SUP-08`, separados del tráfico pesado y del servicio de catering. El [cálculo operativo de aparcamiento](../scripts/distribucion_planta/calcular_aparcamiento_operativo.py) (`data/distribucion-planta/resultados/aparcamiento-operativo-u45.json`) fija la demanda sobre la plantilla operativa de `U-45` con reparto modal periurbano **`α = 0,85`** en **`228` plazas operativas** (**`264` plazas** en sensibilidad conservadora `α = 1,00`). Se adopta el máximo entre esta demanda operativa y la dotación urbanística local aplicable al emplazamiento definitivo. [Validación de `SUP-08`](../docs/distribucion-planta.md#validación-de-aforos-aparatos-y-relevo-de-sup-08) y [dimensionado de plantilla](../docs/dimensionado-plantilla.md).
+Reservar acceso de turismos y un itinerario peatonal protegido hasta la entrada a `SUP-08`, separados del tráfico pesado y del servicio de catering. El [cálculo operativo de aparcamiento](../scripts/distribucion_planta/calcular_aparcamiento_operativo.py) (`data/distribucion-planta/resultados/aparcamiento-operativo-u45.json`) fija la demanda sobre la plantilla operativa de `U-45` con reparto modal periurbano **`α = 0,85`** en **`204` plazas operativas** (**`236` plazas** en sensibilidad conservadora `α = 1,00`). Se adopta el máximo entre esta demanda operativa y la dotación urbanística local aplicable al emplazamiento definitivo. [Validación de `SUP-08`](../docs/distribucion-planta.md#validación-de-aforos-aparatos-y-relevo-de-sup-08) y [dimensionado de plantilla](../docs/dimensionado-plantilla.md).
 
 Como criterio conservador de proyecto se adopta una plaza accesible cada `33` plazas o fracción. El CTE recoge ese cociente para uso comercial, pública concurrencia y aparcamiento de uso público. Para los demás usos prevé una plaza por cada `50` o fracción hasta `200` y una por cada `100` adicionales o fracción. La dotación definitiva se comprobará con el uso y la normativa aplicables al emplazamiento. [CTE DB-SUA 9, apartado 1.2.3](https://www.codigotecnico.org/pdf/Documentos/SUA/DBSUA.pdf#page=32).
 
@@ -100,7 +105,7 @@ quedan documentados en `encaje-espacial-iu.json#/envolvente_y_emplazamiento`.
 
 ### Requisitos de parcela impuestos por la referencia interior U-45 comercial
 
-La selección de **`U-45` comercial** como configuración interior de referencia ([decisión `I` vs `U`](../docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)) impone al emplazamiento el conjunto simultáneo de condiciones descritas en las secciones anteriores ([implantación exterior](#implantación-exterior), [altura libre](#altura-libre-y-ampliación) y [admisión del emplazamiento](#admisión-del-emplazamiento)): nave `193,0 × 125,2 m`, plantillas del test bicapa sobre GML (Tipo A/B/C), techos sobre `S_computable`, altura libre `10,00–10,50 m`, frente oeste común de muelles (`12,0 m` por flujo y `5,0 m` entre frentes; sensibilidad de `16 m`), vial PCI (`RD 164/2025`, fachada accesible `≥ 95,46 m`), acceso social Sur separado con aparcamiento operativo (`aparcamiento-operativo-u45.json`) y retrete con lavabo en el extremo opuesto a `SUP-08`. La [elección académica y sus límites](../docs/definicion-emplazamiento.md#estado-de-la-decisión) se recogen en la definición del emplazamiento. La comparativa geométrica y de manutención frente al antecedente **`I-45` comercial** consta en `encaje-comercial.json` y `contraste-manutencion-comercial-iu.json`.
+La selección de **`U-45` comercial** como configuración interior de referencia ([decisión `I` vs `U`](../docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)) impone al emplazamiento el conjunto simultáneo de condiciones descritas en las secciones anteriores ([implantación exterior](#implantación-exterior), [altura libre](#altura-libre-y-ampliación) y [admisión del emplazamiento](#admisión-del-emplazamiento)): nave `193,0 × 125,2 m`, plantillas del test bicapa sobre GML (Tipo A/B/C), techos sobre `S_computable`, altura libre `10,00–10,50 m`, frente oeste común (`4` muelles, dos por flujo, en frentes de `12,0 m` separados `5,0 m`), vial PCI (`RD 164/2025`, fachada accesible `≥ 95,46 m`), acceso social Sur separado con aparcamiento operativo (`aparcamiento-operativo-u45.json`) y retrete con lavabo en el extremo opuesto a `SUP-08`. La [elección académica y sus límites](../docs/definicion-emplazamiento.md#estado-de-la-decisión) se recogen en la definición del emplazamiento. La comparativa geométrica y de manutención frente al antecedente **`I-45` comercial** consta en `encaje-comercial.json` y `contraste-manutencion-comercial-iu.json`.
 
 Los rectángulos orientan la búsqueda. La admisión de cada parcela exige
 comprobar el contorno útil edificable, los techos urbanísticos sobre su
@@ -120,12 +125,18 @@ prealineada quedan contenidos en la playa de `32 m` sin interferir con el otro
 muelle ni con las esperas; las coordenadas, ángulos y holguras exactos se
 conservan en dicho script y en `encaje-comercial.json`.
 
-La [jornada punta ensayada](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
-supone servicio concurrente de dos articulados atracados, maniobras alternadas
-y citas reguladas. La hipótesis de servicio del emplazamiento prevé un
-articulado en muelle y llegadas ocasionales de EMS o dúo-tráiler sin
-coincidencia con otro pesado. El [diagnóstico de accesos](../docs/definicion-emplazamiento.md#accesos-preliminares)
-delimita las maniobras estudiadas.
+La jornada punta simula cuatro muelles (`2 IN + 2 OUT`), con una sola
+maniobra simultánea en la playa y prioridad a las salidas. El cribado de
+cuatro ejes a `6,0 m` con giro hacia fuera de cada pareja verifica salidas
+dentro de los `32 m` de playa, con los otros tres articulados atracados y dos
+esperas ocupadas. El giro hacia el sur con `3,0 m` de avance alineado en la
+puerta norte de cada pareja deja una separación mínima de `2,27 m` al
+vehículo contiguo y ocupa hasta `31,59 m` de fondo. Quedan por comprobar el acceso, el atraque y las maniobras
+con cuatro esperas ocupadas. El servicio habitual se dimensiona con articulados
+convencionales. Cada llegada ocasional de un tren de carretera EMS o un
+dúo-tráiler se programa en una ventana exclusiva, con los demás muelles y
+esperas de pesados libres. Estos escenarios de margen se comprueban por separado.
+[Jornada punta](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com) · [Ensayo de maniobras](../scripts/distribucion_planta/comprobar_maniobras_u45.py) · [Diagnóstico de accesos](../docs/definicion-emplazamiento.md#accesos-preliminares)
 
 Para una implantación real, la comprobación del acceso abarca la trayectoria
 desde la calle y la portería hasta la espera y la puerta, la salida hacia

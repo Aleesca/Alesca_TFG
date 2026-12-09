@@ -307,7 +307,17 @@ Las condiciones sin evidencia pública delimitan el estudio.
 
 La configuración comercial de referencia `U-45-COM` reúne recepción y
 expedición en el frente oeste común (`32 m` de playa y `2` plazas de espera de
-`20 × 4 m`). El ensayo cinemático base sobre fachada oeste está en
+`20 × 4 m` en cribado base, con `4` plazas recomendadas por el
+[dimensionado DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
+e incluidas en la envolvente de la sensibilidad `Tipo A` sobre `I-12`). Se
+reservan **`4` muelles (`2 IN + 2 OUT`)** en los dos frentes de `12,0 m`.
+El cribado de cuatro ejes comprueba las salidas con tres puertas y dos
+esperas ocupadas. En el giro hacia el sur, las puertas al norte de cada pareja
+necesitan `3,0 m` de avance alineado antes de girar para dejar `2,27 m` al
+articulado contiguo. El barrido alcanza `31,59 m` dentro del fondo de `32 m`,
+con `0,41 m` de margen geométrico hasta el límite oeste. El acceso desde la
+calle, el atraque y las maniobras con cuatro esperas siguen pendientes. La
+hipótesis de maniobra está en
 [especificacion-parcela.md](../specs/especificacion-parcela.md#operación-y-barrido-del-frente-oeste)
 y el diagnóstico por finca se recoge en el
 [plano de barridos](../data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png)
@@ -335,7 +345,14 @@ comparación de pasos de cálculo se guardan en
 [`ensayar_salidas_tarancon.py`](../scripts/emplazamiento/ensayar_salidas_tarancon.py).
 
 Sobre esa salida, el [piloto de AutoTURN del dúo-tráiler](../data/emplazamiento/resultados/tarancon-autoturn-piloto-salida-duo.dwg)
-recorre el muelle de expedición. La directriz del eje director es la polilínea `44E8`, en la capa
+recorre el muelle de expedición de la disposición anterior, con un eje por
+flujo. En esa implantación, las cuatro esperas desplazadas quedan al oeste
+del vial PCI. El acceso a ellas por la playa cruza esa banda y requiere un
+barrido específico. El encaje de referencia con cuatro esperas deja `6,0 m`
+longitudinales entre los rectángulos de cada pareja. El acceso independiente
+con la plaza vecina ocupada sigue pendiente. El candidato `2 IN + 2 OUT` requiere su propio ensayo
+de AutoTURN con un articulado convencional, las puertas contiguas y las
+esperas ocupadas. La directriz del piloto previo es la polilínea `44E8`, en la capa
 `PILOTO_DIRECTRIZ_SALIDA_DUO_390`, con 275 vértices y 283,535 m. El vehículo
 Duo Krone Schmitz 390 mide 32,10 m; los 0,11 m sobre los 31,99 m del estudio
 corresponden a la tractora MdF de batalla 3,90 m y no se retocaron. El barrido
@@ -348,13 +365,13 @@ grupos de ejes y la geometría se conservó. El barrido se limita a ese tramo
 de salida. Su alcance excluye el cálculo de área exterior, la entrada y el
 enlace con la calzada.
 
-Bajo la regla de servicio fijada el 4 de diciembre de 2026 en
-[especificacion-parcela.md](../specs/especificacion-parcela.md#implantación-exterior)
-(articulado habitual, llegadas ocasionales de EMS o dúo-tráiler sin
-coincidencia en muelle y fondo de cribado de `32 m`), el ensayo que deja un
-articulado atracado mientras sale el dúo es una comprobación conservadora: el
-exceso medido de `7,845 m` y el cruce del vial PCI no amplían la playa ni
-condicionan la comparación académica.
+El dimensionado de la jornada habitual usa articulados convencionales. Los
+trenes de carretera EMS y dúo-tráiler se estudian como casos ocasionales de
+margen, con una ventana de acceso y maniobra exclusiva para cada conjunto.
+El ensayo geométrico anterior con un convencional atracado durante la salida
+del dúo queda como contraste de concurrencia extraordinaria. El aviso del
+piloto AutoTURN corresponde al barrido del propio dúo y su causa queda por
+comprobar. [Ficha de requisitos](../specs/especificacion-parcela.md#implantación-exterior)
 
 No hay plano público del enlace con el vial ni del itinerario de emergencia
 en Escúzar, Romica, Badajoz ni I-12. En I-12 no se

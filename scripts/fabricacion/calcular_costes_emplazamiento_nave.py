@@ -10,6 +10,7 @@ IDENTIFICACION = ROOT / "data/emplazamiento/identificacion-inmuebles.json"
 ENCAJE_COMERCIAL = ROOT / "data/distribucion-planta/resultados/encaje-comercial.json"
 APARCAMIENTO = ROOT / "data/distribucion-planta/resultados/aparcamiento-operativo-u45.json"
 ENCAJES_FINALISTAS = ROOT / "data/emplazamiento/resultados/encajes-finalistas.json"
+DIMENSIONADO_MUELLES = ROOT / "data/distribucion-planta/resultados/dimensionado-muelles-des-u45.json"
 RENDIMIENTO = ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
 DESTINO = ROOT / "data/costes/resultados/costes-emplazamiento-nave-v300000.json"
 
@@ -24,7 +25,7 @@ COACM_CC = {"minimo": 0.90, "central": 1.00, "maximo": 1.10}
 FACTOR_GG_BI, ICIO_TIPO, AJD_TIPO = 1.19, 0.03, 0.015
 URB_PEM_M2 = {"minimo": 60.0, "central": 105.0, "maximo": 150.0}
 MUELLE_UD_EUR = {"minimo": 15000.0, "central": 22500.0, "maximo": 30000.0}
-MUELLES_BASE, MUELLES_PARCIAL = 2, 6
+MUELLES_PARCIAL = 6
 
 # Ley 27/2014 (LIS) art. 12.1.a: (coef_max, periodo_max_anos)
 LIS = {
@@ -161,12 +162,23 @@ def _leer_entradas() -> dict:
     caja_sens = float(cp["rectangulo_cribado_sensibilidad_35m_334pl"]["superficie_m2"])
     parcela_m2 = float(suelo["superficie_comercial_publicada_m2"])
     reserva_m2 = float(_por_id(datos.load(ENCAJES_FINALISTAS)["casos"], ESPACIO_ID)["ampliacion_remanente_programa_vigente_m2"])
+    des = datos.load(DIMENSIONADO_MUELLES)
+    muelles_des = des["decision_recomendada"]
+    muelles_base_ud = int(muelles_des["muelles_totales"])
     rend = datos.load(RENDIMIENTO)["modelo_estadistico"]
 
     return {
         "sha256": {
             p.relative_to(ROOT).as_posix(): datos.digest(p)
-            for p in (PRECIOS_SUELO, IDENTIFICACION, ENCAJE_COMERCIAL, APARCAMIENTO, ENCAJES_FINALISTAS, RENDIMIENTO)
+            for p in (
+                PRECIOS_SUELO,
+                IDENTIFICACION,
+                ENCAJE_COMERCIAL,
+                APARCAMIENTO,
+                ENCAJES_FINALISTAS,
+                DIMENSIONADO_MUELLES,
+                RENDIMIENTO,
+            )
         },
         "rc": suelo_id["parcelas"][0]["referencia_catastral_parcela"],
         "municipio": suelo_id["municipio"],
@@ -182,6 +194,13 @@ def _leer_entradas() -> dict:
         "urb_base_m2": round(caja_base - huella_pb, 2),
         "urb_sens_m2": round(caja_sens - huella_pb, 2),
         "plazas_base": int(datos.load(APARCAMIENTO)["geometria_en_plano_banda_sur_u45"]["plazas_totales_trazadas"]),
+        "muelles_base_ud": muelles_base_ud,
+        "muelles_base_desglose": dict(muelles_des["desglose_muelles"]),
+        "estado_dimensionado_muelles": muelles_des["estado_decision"],
+        "espera_pesados_base_plazas": des["escenarios_estocasticos"]["S1_normal"][
+            "plazas_espera_fisicas"
+        ],
+        "espera_pesados_sensibilidad_plazas": muelles_des["plazas_espera_recomendadas"],
         "reserva_m2": reserva_m2,
         "no_urbanizado_base_m2": round(parcela_m2 - caja_base, 2),
         "buenas_totales": int(rend["buenas_por_familia"]) * int(rend["familias"]),
@@ -203,17 +222,18 @@ def calcular_modelo(e: dict) -> dict:
             for k in ESCENARIOS
         }
 
-    base = correr(nave_base, sup_base, e["urb_base_m2"], MUELLES_BASE, t_base)
+    muelles_base = int(e["muelles_base_ud"])
+    base = correr(nave_base, sup_base, e["urb_base_m2"], muelles_base, t_base)
     bc_capex = base["central"]["capex_eur"]["total_planta"]
     bc_amort = base["central"]["amortizacion_anual_eur"]["total_planta"]
 
     espec_sens = {
-        "1a_tipo_a_sensibilidad_cerrada": (nave_base, sup_base, e["urb_sens_m2"], MUELLES_BASE, t_base),
+        "1a_tipo_a_sensibilidad_cerrada": (nave_base, sup_base, e["urb_sens_m2"], muelles_base, t_base),
         "1b_tipo_a_sensibilidad_parcial_6_muelles": (nave_base, sup_base, e["urb_sens_m2"], MUELLES_PARCIAL, t_base),
-        "2_sin_minoracion_gran_promocion_coacm": (nave_sgp, sup_sgp, e["urb_base_m2"], MUELLES_BASE, t_base),
-        "3_sup08_edificio_industrial_3pct": (nave_base, sup_base, e["urb_base_m2"], MUELLES_BASE, (LIS["nave"][0], LIS["nave"][0], LIS["urb"][0], LIS["muelles"][0])),
-        "4_urbanizacion_obra_civil_2pct": (nave_base, sup_base, e["urb_base_m2"], MUELLES_BASE, (LIS["nave"][0], LIS["sup08"][0], LIS["obra_civil"][0], LIS["muelles"][0])),
-        "5_periodos_maximos_lis": (nave_base, sup_base, e["urb_base_m2"], MUELLES_BASE, t_max),
+        "2_sin_minoracion_gran_promocion_coacm": (nave_sgp, sup_sgp, e["urb_base_m2"], muelles_base, t_base),
+        "3_sup08_edificio_industrial_3pct": (nave_base, sup_base, e["urb_base_m2"], muelles_base, (LIS["nave"][0], LIS["nave"][0], LIS["urb"][0], LIS["muelles"][0])),
+        "4_urbanizacion_obra_civil_2pct": (nave_base, sup_base, e["urb_base_m2"], muelles_base, (LIS["nave"][0], LIS["sup08"][0], LIS["obra_civil"][0], LIS["muelles"][0])),
+        "5_periodos_maximos_lis": (nave_base, sup_base, e["urb_base_m2"], muelles_base, t_max),
     }
     sensibilidades = {}
     for nombre, args in espec_sens.items():
@@ -234,7 +254,7 @@ def calcular_modelo(e: dict) -> dict:
             "2_nave_industrial": "3",
             "3_bloque_social_sup08": "3",
             "4_urbanizacion_interior": "3",
-            "5_muelles_carga": "3",
+            "5_muelles_carga": "1/3",
             "6_icio_tarancon": "2/3",
         },
         "edificacion_coacm_2026": {"nave_industrial": nave_base, "bloque_social_sup08": sup_base},

@@ -24,9 +24,9 @@ def test_reproducibilidad_convenio_dotacion_y_sensibilidades():
     p = calc["parametros_internos_nivel_1"]
     pt = p["puestos_turno"]
     assert pt["directos"] == {"culata": 44, "tapa": 17, "ciguenal": 17}
-    assert sum(pt["directos"].values()) == 78 and sum(pt["indirectos"].values()) == 23
+    assert sum(pt["directos"].values()) == 78 and sum(pt["indirectos"].values()) == 9
     assert p["apertura_h_anuales"] == 5640.0 and p["buenas_por_familia"] == 300000
-    assert p["mantenimiento_preventivo_h"] == {"lv_anuales": 4013.5, "fuera_turno_bloque_4_4": 4664.0}
+    assert p["mantenimiento_preventivo_h"] == {"lv_anuales": 4148.5, "fuera_turno_bloque_4_4": 4844.0}
 
     tgss = calc["parametros_tgss_2026"]
     assert tgss["total_div29"] == pytest.approx(0.3345)
@@ -63,13 +63,18 @@ def test_reproducibilidad_convenio_dotacion_y_sensibilidades():
         assert tot["coste_anual_eur"] == pytest.approx(sd["coste_anual_eur"] + si["coste_anual_eur"], abs=0.02)
         assert tot["ref_agregada_eur_pieza"] == pytest.approx(tot["coste_anual_eur"] / 900000, abs=0.01)
 
-    # Sensibilidades: totales y deltas frente a base central
-    assert len(calc["sensibilidades"]) == 6
+    # Sensibilidades: totales y deltas frente a base central (incluye residual 3 conductores)
+    assert len(calc["sensibilidades"]) == 7
     bc = calc["totales_base_a0"]["central"]["total_planta"]
-    assert bc["p_nomina"] == 329 and bc["coste_anual_eur"] == pytest.approx(9468103.22)
+    assert bc["p_nomina"] == 285 and bc["coste_anual_eur"] == pytest.approx(8177552.42)
+    assert calc["contraste_escenario_tripulado_anterior"]["central"]["ahorro_anual_manutencion_eur"] == pytest.approx(1290550.80)
+    assert calc["contraste_escenario_tripulado_anterior"]["central"]["reduccion_personas_nomina"] == 44
     for sens in calc["sensibilidades"].values():
         sp = sens["parametros"]
-        assert sens["resultados"] == mod._evaluar(mod._leer_entradas(), sp["jornada_h"], sp["ausencia_a"], sp["tgss_tipo"], sp["continuo"], detallado=False)
+        e_eval = mod._leer_entradas()
+        if sp.get("manutencion_puestos_turno") is not None:
+            e_eval = {**e_eval, "puestos_turno": {**e_eval["puestos_turno"], "indirectos": {**e_eval["puestos_turno"]["indirectos"], "manutencion": sp["manutencion_puestos_turno"]}}}
+        assert sens["resultados"] == mod._evaluar(e_eval, sp["jornada_h"], sp["ausencia_a"], sp["tgss_tipo"], sp["continuo"], detallado=False)
         sc = sens["resultados"]["central"]
         assert sens["delta_central_eur_ano"] == pytest.approx(sc["coste_anual_eur"] - bc["coste_anual_eur"], abs=0.01)
         assert sens["delta_central_personas"] == pytest.approx(sc["p_nomina"] - bc["p_nomina"], abs=1e-4)
