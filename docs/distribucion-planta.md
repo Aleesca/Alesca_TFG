@@ -389,30 +389,51 @@ El DWG conserva el acceso interior convencional en AutoTURN
 (`U45_AT_ATRAQUE_OUT2_CONV`). Las capas `U45_CIN_*` contienen ensayos
 cinemáticos de apoyo con el articulado de `16,49 × 2,55 m`:
 
-- El acceso interior desde el lindero sur (`11368`) queda dentro de la
-  parcela y cruza el PCI sur en `15,49 m²`. Para prolongarlo a calle París
-  faltan bordillos, ancho, rasantes y geometría del entronque.
+- El acceso interior (`11368`) queda dentro de la parcela y cruza el
+  PCI sur en `15,49 m²`. La interfaz de `2,55 m` de ancho (`11416`)
+  prolonga el extremo del barrido hasta el lindero. Para enlazar con
+  calle París faltan bordillos, ancho, rasantes y geometría del entronque.
 - Los cuatro retrocesos (`11369`–`1136C`) llegan alineados desde una
   pose prealineada. Ocupan hasta `32,58 m` de fondo, dejan al menos `2,59 m`
   a los camiones atracados contiguos y quedan fuera del PCI. Falta enlazar
   esa pose con la llegada desde el vial exterior.
-- Las salidas de las cuatro esperas (`1136D`–`11370`) libran las plazas
-  vecinas ocupadas. Las salidas de `E1`–`E3` y las entradas de
-  `E1`–`E3` cruzan el PCI oeste. En la entrada de `E2`–`E4`
-  quedan solo `0,046–0,047 m` al camión vecino y se invade la plaza previa.
-  La disposición actual requiere una secuencia que mantenga libre la plaza
-  precedente o una redistribución para admitir entradas independientes.
+- Las salidas (`1136D`–`11370`) y las entradas recalculadas
+  (`11401`–`11404`) libran las plazas vecinas ocupadas. En las entradas
+  la separación mínima a la caja de una plaza vecina es `6,355 m` en
+  `E1` y `0,616 m` en `E2`–`E4`. Las cuatro entradas cruzan el
+  PCI oeste (`20,74–27,83 m²`), al igual que las salidas de `E1`–`E3`.
+  Cada plaza puede ocuparse y liberarse con las otras tres ocupadas.
+  La capacidad geométrica de cuatro esperas del DES se conserva.
 
 El panel convencional dibuja la acera de salida de los muelles y su paso
-sobre el PCI sur (`11387`), la acera perimetral y el acercamiento a
-`SUP-08` por el este. Queda por coordinar este último con las plazas de
-aparcamiento, su entrada al edificio y los cruces con el PCI. Los cuatro
-muelles tienen un foso de estudio de `2,00 × 2,50 m`, un labio de
-`0,40 m` y pares de guías longitudinales de `3,00 m`, con separación
-nominal de `2,625 m`. La compatibilidad con los ejes y ruedas durante el
-atraque requiere comprobación. La sección de rampa, el desnivel de trabajo
-y el sistema de retención se verifican con el vehículo y el equipo que se
-seleccionen.
+sobre el PCI sur (`11409`), las zonas de resguardo de ambos cruces y el
+enlace este de `2,50 m` hasta la fachada sur de `SUP-08-PB` (`11407`).
+Ese enlace deja `14,50 m` al área de catering y llega a fachada sin
+presuponer un hueco de acceso. La acera requiere coordinar el despiece de
+las plazas y el hueco de entrada. Si ocupa un módulo adicional de la
+primera fila, la banda conserva `273` plazas y `9` PMR, con márgenes
+operativos de `69` y `37` plazas. Para conservar las `274` del cribado
+puede recuperarse un módulo en el margen longitudinal de las filas
+restantes, sujeto al replanteo de los pasos protegidos.
+
+Los cuatro muelles tienen un foso de estudio de `2,00 × 2,50 m`, un
+labio de `0,40 m`, zonas de retención dibujadas (`1140C`–`1140F`) y
+pares de guías de `3,00 m` a `5,00 m` del tope. La separación
+`2,625 m` se mide como luz libre entre guías. El primer eje de referencia
+del semirremolque queda a `5,61 m` del tope en posición atracada, dentro
+del tramo longitudinal de la guía. Una rampa de `2,50 m` al `12,5 %`
+salva teóricamente `0,31 m` en altura. La selección de la rampa y la
+retención se verifica con la altura de caja, la sección real y el ancho
+exterior de neumáticos durante la maniobra.
+
+Las reservas `H1`–`H3` (`11410`, `11412`, `11414`) alojan una
+huella de `16,49 × 3,00 m` dentro de la parcela y a `2,00 m` del PCI.
+La comprobación de solapes confirma espacio para detenerse. Las reservas
+son de estudio porque falta verificar su conexión con cada trayectoria:
+`H2` queda fuera de varios corredores de salida y `H3` solo se
+superpone al corredor de entrada de `E2`. Se requiere una ruta hasta el
+punto de detención de cada cruce antes de implantar el paso alternado con
+prioridad de bomberos. El vial queda libre de espera y estacionamiento.
 [Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras_u45.py) ·
 [Valoración de la variante de 49 m](costes-fabricacion.md#sensibilidad-cad-del-patio-oeste-de-i-12) ·
 [NTP 1076 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad)

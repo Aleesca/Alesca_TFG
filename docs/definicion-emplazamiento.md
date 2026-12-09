@@ -345,11 +345,11 @@ comparación de pasos de cálculo se guardan en
 [`ensayar_salidas_tarancon.py`](../scripts/emplazamiento/ensayar_salidas_tarancon.py).
 
 En la variante AutoTURN, las cuatro esperas quedan al oeste del vial PCI.
-Los ensayos cinemáticos de entrada y salida muestran cruces con el PCI
-oeste y un conflicto en las entradas independientes a `E2`–`E4` con la
-espera precedente ocupada. Los casos habituales usan el articulado
-convencional. EMS y dúo-tráiler se estudian como llegadas ocasionales en
-ventana exclusiva.
+Los ensayos cinemáticos del DWG actual comprueban la entrada y la salida
+independientes con las plazas vecinas ocupadas. Las entradas a las cuatro
+esperas y las salidas de `E1`–`E3` cruzan el PCI oeste. Los casos habituales
+usan el articulado convencional. EMS y dúo-tráiler se estudian como
+llegadas ocasionales en ventana exclusiva.
 [Maniobras y holguras](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com) ·
 [Ficha de requisitos](../specs/especificacion-parcela.md#implantación-exterior)
 
