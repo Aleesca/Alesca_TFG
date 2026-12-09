@@ -135,10 +135,10 @@ esperas para contrastar también el EMS (`25,25 m`) y el dúo-tráiler
 custom (`32,10 m`, frente a `31,99 m` del vehículo de estudio). Ambos se
 programan en ventanas exclusivas. El DWG incorpora los cuatro giros del
 vial PCI, los retrocesos desde pose prealineada y las entradas y salidas
-independientes de las esperas con las vecinas ocupadas. La aceptación
-depende de enlazar el acceso y la pose inicial de retroceso con calle París
-y acreditar la disponibilidad del PCI en los cruces, su gálibo y capacidad
-portante.
+independientes de las esperas con las vecinas ocupadas. La aceptación de
+la implantación real requiere enlazar el acceso y la pose inicial de
+retroceso con calle París y acreditar la disponibilidad del PCI en los
+cruces, su gálibo y capacidad portante.
 
 Para una implantación real, la comprobación del acceso abarca la trayectoria
 desde la calle y la portería hasta la espera y la puerta, la salida hacia

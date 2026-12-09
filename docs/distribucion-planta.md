@@ -434,6 +434,12 @@ son de estudio porque falta verificar su conexión con cada trayectoria:
 superpone al corredor de entrada de `E2`. Se requiere una ruta hasta el
 punto de detención de cada cruce antes de implantar el paso alternado con
 prioridad de bomberos. El vial queda libre de espera y estacionamiento.
+
+El estudio del TFG queda cerrado para el dimensionado de los cuatro
+muelles, las cuatro esperas y el contraste geométrico interior de I-12.
+La implantación real requiere verificar la continuidad de las maniobras
+desde calle París, la disponibilidad del PCI en los cruces y el detalle
+constructivo del acceso peatonal y de los equipos de muelle.
 [Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras_u45.py) ·
 [Valoración de la variante de 49 m](costes-fabricacion.md#sensibilidad-cad-del-patio-oeste-de-i-12) ·
 [NTP 1076 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad)
@@ -644,7 +650,6 @@ av., `OP-60/110` `12/12`, salida de `OP-60/110` abierta) con vaciado completo.
 | Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
 | Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
 | Detalle `SUP-08` y aparcamiento | Oficinas, retrete opuesto, `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+21` plazas de holgura en turno en `SUP-08`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `204`/`236` operativas) | Distribución interior y plazas de aparcamiento |
-| Maniobras de los cuatro muelles | Cerrar en fase ejecutiva el enlace con calle París, el atraque en retroceso alineado a los cuatro muelles (limitación de comandos en AutoTURN) y el acceso/salida independiente de las cuatro esperas ocupadas | Playa (`32–35 m`) y cola exterior |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.
