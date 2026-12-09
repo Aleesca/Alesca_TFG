@@ -1842,7 +1842,7 @@ def ejecutar_campana(
             "demanda_y_calendario": (
                 "15 camiones IN + 15 camiones OUT/día (30/día en 235 días/año de ENTREGAS_INTERRUMPIDAS), "
                 "21–22 bastidores/camión de 12 piezas con retorno 1:1 de vacíos en la misma visita; "
-                "articulado convencional 16,49×2,55 m (EMS/dúo excluidos de simultaneidad en muelle por regla 04/12/2026). "
+                "articulado convencional 16,49×2,55 m (EMS y dúo-tráiler en ventanas exclusivas). "
                 "El régimen de 235 jornadas es la envolvente diaria conservadora frente al calendario continuado de 249 días "
                 "(300.000 piezas/familia/año repartidas en 101 bastidores/familia/día)."
             ),
