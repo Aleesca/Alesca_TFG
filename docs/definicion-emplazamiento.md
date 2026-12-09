@@ -323,14 +323,16 @@ pavimentado de `35 m` en `x = -112 m`, margen `+0,117 m`, con `+4,117 m` al
 vial PCI en `x = -116 m`, `>= 15,12 m` a las cuatro esperas desplazadas y
 `2,427 m` al articulado contiguo). En ventana exclusiva desde `OUT-1`, el
 `Custom EMS Fliegl-Schmitz 390` (`25,25 m`) alcanza `40,992 m` y el
-`Custom Duo Krone Schmitz 390` (`32,10 m`, `4` partes) alcanza `48,573 m`. Con
-la optimización de la banda oeste adoptada en el DWG (alineando las `4` esperas
-en paralelo al lindero oeste a `2,5 m`, desplazando el vial PCI a
-`x = [-128, -122] m` y ampliando el patio a `43 m` en `x = [-120, -77] m`),
-los cuatro articulados convencionales mantienen `+8,12` a `+11,12 m` dentro del
-patio, el EMS queda íntegramente contenido en el patio (`+2,008 m`, sin invadir
-el PCI: `+4,008 m`) y el dúo-tráiler solo muerde `3,573 m` del borde este del
-PCI a `8,242 m` de las esperas alineadas (ambos en ventana exclusiva). El enlace desde calle París, el atraque
+`Custom Duo Krone Schmitz 390` (`32,10 m`, `4` partes) alcanza `48,573 m`. Con la optimización de la banda oeste adoptada en el DWG (alineando las `4`
+esperas en paralelo al lindero oeste a `2,0 m`, desplazando el vial PCI a
+`x = [-132,5; -126,5] m` y ampliando el patio a `49 m` en
+`x = [-126,0; -77,0] m`, con planos paralelos de `4 × conv`, `1 × EMS + 3 × conv`
+y `1 × dúo + 3 × conv`), los cuatro articulados convencionales mantienen
+`+14,12` a `+17,12 m` dentro del patio, el EMS queda en patio (`+8,008 m`,
+`+8,508 m` al PCI y `3,322 m` a `OUT-2`) y el dúo-tráiler queda contenido en el
+patio de `49 m` (`+0,427 m`) sin invadir el vial PCI (`+0,927 m`, `8,741 m` a
+las esperas alineadas y `3,217 m` a `OUT-2`), manteniendo ambos ventana
+exclusiva. El enlace desde calle París, el atraque
 en retroceso alineado a los cuatro muelles (esta edición de AutoTURN solo
 automatiza `Forward Line Path` por comandos y el ensayo exploratorio en `OUT-2`
 deja la pose final no alineada) y la entrada/salida independiente de las cuatro

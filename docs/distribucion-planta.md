@@ -366,19 +366,20 @@ vial PCI), y EMS/dúo invaden `1,992 m` / cruzan `[-122, -116] m` el vial PCI.
 Aprovechando el margen triangular junto al lindero oeste inclinado de `I-12`,
 la implantación optimizada en
 [tarancon-autoturn-piloto.dwg](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
-(con tres planos paralelos para `4 × MdF 2016`, `EMS` y `dúo-tráiler` hasta la
-salida a calle París) alinea las `4` plazas de espera (`20 × 4 m`, separación
-`6,0 m`) en paralelo al lindero oeste a `2,5 m` del vallado, desplaza el
-`VIAL_PCI` `6 m` al oeste (`x = [-128, -122] m`, libre `4,23 m` al lindero y
-`1,63 m` mínimo a la plaza sur) y amplía el patio pavimentado a **`43 m`**
-(`x = [-120, -77] m`, `2,0 m` libres al vial PCI): con ello los cuatro
-articulados convencionales disponen de **`+8,12` a `+11,12 m`** de margen en
-patio (`+10,12` a `+13,12 m` al PCI y `>= 21,58 m` a esperas), el **`EMS`
-(`40,992 m`) queda contenido íntegramente en el patio de `43 m` (`+2,008 m`)
-sin invadir el vial PCI (`+4,008 m` libres y `14,741 m` a esperas)**, y el
-**dúo-tráiler (`48,573 m`)** solo ocupa `3,573 m` del borde este del vial PCI
-(sin rebasar `x = -128 m`) con **`8,242 m`** libres a las esperas alineadas;
-EMS y dúo mantienen en todo caso operación en **ventana exclusiva**. En el mismo DWG, el recorrido interior de acceso
+(con tres planos paralelos hasta la salida a calle París: `4 × MdF 2016`,
+`1 × EMS + 3 × MdF 2016` y `1 × dúo-tráiler + 3 × MdF 2016`) alinea las `4`
+plazas de espera (`20 × 4 m`, separación `6,0 m`) en paralelo al lindero oeste
+a `2,0 m` del vallado, desplaza el `VIAL_PCI` a `x = [-132,5; -126,5] m`
+(`2,38 m` libres al lindero y `>= 0,78 m` a la plaza sur) y amplía el patio
+pavimentado a **`49 m`** (`x = [-126,0; -77,0] m`, `0,5 m` libres al vial PCI):
+con ello los cuatro articulados convencionales disponen de **`+14,12` a
+`+17,12 m`** de margen en patio (`+14,62` a `+17,62 m` al PCI), el **`EMS`
+(`40,992 m`) queda contenido en el patio de `49 m` (`+8,008 m`, `+8,508 m` al
+PCI y `3,322 m` al articulado atracado en `OUT-2`)**, y el **dúo-tráiler
+(`48,573 m`) queda íntegramente contenido dentro del patio de `49 m`
+(`+0,427 m`) sin invadir el vial PCI (`+0,927 m` libres, `8,741 m` a las
+esperas alineadas y `3,217 m` al articulado atracado en `OUT-2`)**; EMS y dúo
+mantienen en todo caso operación en **ventana exclusiva**. En el mismo DWG, el recorrido interior de acceso
 (`U45_AT_ACCESO_CONV`, `x = [-100,075; -18,823] m`, `y = [-156,621; -23,398] m`)
 discurre al este de `x = -109 m` (`+8,925 m` sobre playa y `+15,925 m` al PCI),
 mientras que el atraque en retroceso solo dispone de un ensayo exploratorio en

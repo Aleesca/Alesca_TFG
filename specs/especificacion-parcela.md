@@ -138,11 +138,11 @@ alineado a los cuatro muelles y el acceso/salida independiente de las cuatro
 esperas ocupadas. El servicio habitual se dimensiona con articulados
 convencionales. Cada llegada ocasional de un tren de carretera EMS (`40,992 m`) o un
 dúo-tráiler (`48,573 m`) se programa en una ventana exclusiva, con los demás
-muelles y esperas de pesados libres. En la implantación optimizada de `I-12`
-(esperas paralelas al lindero oeste a `2,5 m`, vial PCI en `[-128, -122] m` y
-patio ampliado a `43 m` en `[-120, -77] m`), el EMS queda contenido en patio
-(`+2,008 m`, sin invadir el PCI) y el dúo-tráiler limita su solape a `3,573 m`
-del borde este del PCI con `8,242 m` libres a las esperas alineadas. Estos
+muelles y esperas de pesados libres. En la implantación optimizada de `I-12` (esperas paralelas al lindero oeste a
+`2,0 m`, vial PCI en `[-132,5; -126,5] m` y patio ampliado a `49 m` en
+`[-126,0; -77,0] m`), tanto el EMS (`+8,008 m` en patio, `+8,508 m` al PCI)
+como el dúo-tráiler (`+0,427 m` en patio, `+0,927 m` al PCI y `8,741 m` a las
+esperas alineadas) quedan contenidos dentro del patio sin invadir el vial PCI. Estos
 escenarios de margen se recogen en
 [distribución en planta](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
 [Jornada punta](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com) · [Ensayo de maniobras](../scripts/distribucion_planta/comprobar_maniobras_u45.py) · [Diagnóstico de accesos](../docs/definicion-emplazamiento.md#accesos-preliminares)
