@@ -161,7 +161,7 @@ def measure(case):
 
 
 def calculate():
-    """Mide las cuatro implantaciones activas."""
+    """Mide las implantaciones con un vial dibujado mediante cajas."""
     config = datos.load(CONFIG)
     return {
         "alcance": (
@@ -178,7 +178,12 @@ def calculate():
             "fraccion_fachada": FACADE_FRACTION,
         },
         "fuente": "data/emplazamiento/encajes-finalistas.json",
-        "resultados": [measure(case) for case in config["casos"]],
+        "resultados": [measure(case) for case in config["casos"] if "vial_pci_cajas_m" in case],
+        "viales_curvos_en_cad": {
+            case["espacio_id"]: case["plano_vial_pci"]
+            for case in config["casos"]
+            if "plano_vial_pci" in case
+        },
     }
 
 

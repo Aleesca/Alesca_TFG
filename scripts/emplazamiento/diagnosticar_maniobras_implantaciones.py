@@ -7,16 +7,11 @@ import math
 import sys
 from pathlib import Path
 
-import matplotlib
-
-import almacen_datos as _datos_sqlite
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.patches import Polygon as PlotPolygon
 from shapely.affinity import translate
 from shapely.geometry import LineString, Point, Polygon, box, mapping
 from shapely.ops import unary_union
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -33,10 +28,6 @@ SUMMARY = (
     / "data/emplazamiento/resultados/diagnostico-maniobras-implantaciones-resumen.json"
 )
 ROUTES = ROOT / "data/emplazamiento/trazados-maniobras-preliminares.json"
-FIGURE_PNG = (
-    ROOT / "data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png"
-)
-FIGURE_PDF = FIGURE_PNG.with_suffix(".pdf")
 POSITION_TOL = 0.1
 POSE_SAVE_INTERVAL_M = 1.0
 
@@ -222,25 +213,6 @@ def variants_for(vehicle):
     raise ValueError(vehicle["geometria"])
 
 
-def plot_geometry(ax, geometry, facecolor, edgecolor, alpha=0.22, linewidth=0.45):
-    """Dibuja una geometría de Shapely en un eje de Matplotlib."""
-    if geometry.is_empty:
-        return
-    if geometry.geom_type == "Polygon":
-        patch = PlotPolygon(
-            list(geometry.exterior.coords),
-            closed=True,
-            facecolor=facecolor,
-            edgecolor=edgecolor,
-            alpha=alpha,
-            linewidth=linewidth,
-        )
-        ax.add_patch(patch)
-        return
-    for part in geometry.geoms:
-        plot_geometry(ax, part, facecolor, edgecolor, alpha, linewidth)
-
-
 def diagnostic_shapes(case, config):
     """Reconstruye patio, almacén y accesos sin depender del interior productivo."""
     plot = encajes.parcel(case)
@@ -255,15 +227,10 @@ def diagnostic_shapes(case, config):
             "almacen_dimensiones_m", config["almacen_dimensiones_m"]
         )
         almacen = box(origin_x, origin_y, origin_x + width, origin_y + depth)
-    road = (
-        LineString(case["acceso_trazado_m"])
-        .buffer(case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre")
-        .intersection(plot)
-        if case.get("acceso_trazado_m")
-        else Polygon()
-    )
-    waits = [box(*coords) for coords in case.get("esperas_cajas_m", [])]
+    road = encajes.poligono_acceso(case, plot)
+    waits = encajes.poligonos_espera(case)
     goods = [yard, road, *waits]
+    goods.extend(Polygon(points) for points in case.get("enlaces_esperas_poligonos_m", []))
     goods.extend(box(*coords) for coords in case.get("reservas_mercancias_cajas_m", []))
     goods.extend(
         LineString(points).buffer(
@@ -625,19 +592,13 @@ def _assess_90deg_exits(study_vehicles, entry_dock, shapes):
 
 
 def main():
-    """Escribe el diagnóstico de maniobras de las finalistas y su figura."""
+    """Escribe el diagnóstico de maniobras de las finalistas."""
     config = load(CONFIG)
     vehicle_config = load(VEHICLES)
     route_config = load(ROUTES)
     cases = config["casos"]
     study_vehicles = vehicle_config["vehiculos_estudio"]
-    colors = {"convencional": "#1f77b4", "b_double": "#e67e22", "duo": "#2ca02c"}
     reports = []
-    ncols = 2 if len(cases) > 1 else 1
-    nrows = max(1, math.ceil(len(cases) / ncols))
-    figsize = (13, 10) if nrows > 1 else (12, 6)
-    figure, axes = plt.subplots(nrows, ncols, figsize=figsize, constrained_layout=True)
-    axes_list = list(axes.flat) if hasattr(axes, "flat") else [axes]
     for case in cases:
         case_id = case["espacio_id"]
         configuration_id = case.get("configuracion_id", case_id)
@@ -647,28 +608,13 @@ def main():
         obstacles = {
             k: shapes[k] for k in ("nave", "personal", "ampliacion", "aparcamiento")
         }
-        ax = axes_list[len(reports)]
-        plot_geometry(ax, parcel, "#eeeeee", "#333333", 0.2, 0.8)
-        plot_geometry(ax, shapes["patio"], "#fff2cc", "#b38f00", 0.4, 0.7)
-        if not shapes["esperas"].is_empty:
-            plot_geometry(ax, shapes["esperas"], "#e8f1f5", "#21536a", 0.55, 0.7)
-        plot_geometry(ax, shapes["almacen"], "#d9ead3", "#38761d", 0.45, 0.8)
-        plot_geometry(ax, shapes["nave"], "#bbbbbb", "#222222", 0.28, 0.8)
-        for dock_mark in case.get("muelles", []):
-            segment = dock_mark["segmento_m"]
-            ax.plot(
-                [segment[0][0], segment[1][0]],
-                [segment[0][1], segment[1][1]],
-                color="#7a1f1f",
-                linewidth=1.6,
-            )
         dock_reports = {}
         conventional = {}
         for dock in docks:
             variant_reports = []
             for vehicle in study_vehicles:
                 for variant in variants_for(vehicle):
-                    report_row, tail, sweep, body = evaluate_vehicle(
+                    report_row, _, sweep, body = evaluate_vehicle(
                         vehicle,
                         variant,
                         dock,
@@ -678,21 +624,6 @@ def main():
                         geojson=dock["id"] == "entrada",
                     )
                     variant_reports.append(report_row)
-                    plot_geometry(
-                        ax,
-                        sweep,
-                        colors[vehicle["geometria"]],
-                        colors[vehicle["geometria"]],
-                        0.065,
-                        0.22,
-                    )
-                    ax.plot(
-                        tail[0],
-                        tail[1],
-                        marker="x",
-                        color=colors[vehicle["geometria"]],
-                        markersize=3,
-                    )
                     if (
                         vehicle["geometria"] == "convencional"
                         and variant["label"] == "base"
@@ -742,11 +673,6 @@ def main():
                 shapes["personal"], shapes["nave"], parcel, [entry_body, exit_body]
             ),
         }
-        ax.set_title(case.get("nombre", case_id), fontsize=9)
-        ax.set_aspect("equal", adjustable="datalim")
-        ax.set_xlabel("x local (m)")
-        ax.set_ylabel("y local (m)")
-        ax.grid(True, alpha=0.2)
         report = {
             "espacio_id": case_id,
             "configuracion_id": configuration_id,
@@ -790,18 +716,6 @@ def main():
             },
         }
         reports.append(report)
-    for ax_extra in axes_list[len(reports) :]:
-        ax_extra.set_visible(False)
-    if reports:
-        figure.suptitle(
-            "Ensayos de retroceso interior en los dos muelles\n"
-            "Azul convencional · naranja B-double · verde dúo; X = cola en pose final"
-        )
-        FIGURE_PNG.parent.mkdir(parents=True, exist_ok=True)
-        FIGURE_PDF.parent.mkdir(parents=True, exist_ok=True)
-        figure.savefig(FIGURE_PNG, dpi=180)
-        figure.savefig(FIGURE_PDF)
-    plt.close(figure)
     result = {
         "titulo": "Diagnóstico preliminar de maniobras en implantaciones finalistas",
         "estado": "Comparación de retrocesos interiores a muelle. El enlace con la calle y la autorización de operación quedan fuera del ensayo.",
@@ -811,10 +725,6 @@ def main():
             "data/emplazamiento/encajes-finalistas.json",
             "data/emplazamiento/vehiculos-preliminares.json",
             "data/emplazamiento/trazados-maniobras-preliminares.json",
-        ],
-        "figuras": [
-            "data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png",
-            "data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.pdf",
         ],
         "nota_radio": "Se informa el menor radio de curvatura de tractor prescrito en estas trazas. Ninguna fuente de vehículo empleada publica radio mínimo del conjunto; no es radio reglamentario ni certificado.",
         "alternativas": reports,

@@ -18,6 +18,9 @@ def test_identidades_superficies_amortizacion_y_reproducibilidad():
     assert p["parcela_m2"] - p["caja_base_m2"] == pytest.approx(p["no_urbanizado_base_m2"])
     assert p["reserva_m2"] < p["no_urbanizado_base_m2"]
     assert p["suelo_eur"] == pytest.approx(4520000.0)
+    assert p["muelles_base_ud"] == 4
+    assert p["muelles_base_desglose"] == {"IN": 2, "OUT": 2}
+    assert calculado["totales_planta_base"]["central"]["capex_eur"]["muelles_carga"] == pytest.approx(90000.0)
 
     # COACM 2026 (ap. 2 y 7) e ICIO estrictamente sobre PEM
     nave_c = calculado["edificacion_coacm_2026"]["nave_industrial"]["central"]

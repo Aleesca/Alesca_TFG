@@ -172,7 +172,7 @@ Cálculo reproducible en [`calcular_costes_laboral.py`](../scripts/fabricacion/c
 
 ### Parámetros internos de partida y base salarial/TGSS (Nivel 1 y Nivel 2)
 
-Según [dimensionado de plantilla](dimensionado-plantilla.md) y `data/fabricacion/resultados/cobertura-turno-u45.json`: **`101` puestos/turno** en `5.640 h/año` (`3` turnos × `8 h`, sin multiplicar por `3`; fuera `SUP-08` `P2/P3` y recepción). **Directos (`78`/turno):** `44` culata (`40 + 4` `REC-AL`), `17` tapa (`13 + 4` `REC-AL`), `17` cigüeñal (`OP-10..140`) sobre `300.000` buenas/año por familia (`303.461` entradas y `304` destructivas absorbidas). **Indirectos en bolsa planta (`23`/turno, sin reparto):** `16` manutención (`13 + 3`), `3` mantenedores propios (`1+1+1`), `2` calidad/metrología (`SUP-03` + verificador) y `2` utillaje/coordinación (`SUP-04` + coordinador). Las **`4.664,0 h/año`** de preventivo fuera de turno (sábados, agosto, `FEM 4.004`) quedan en **Bloque 4.4** para respetar `80 h/año` de extras (`ET art. 35.2`). Equivalencia en nómina: `P_eq = n × H / (J × (1 − a))` y `P_nom = techo(P_eq)` por rol no intercambiable, con **`a = 0 %`** en base (`+6` correturnos en `U-45`).
+Según [dimensionado de plantilla](dimensionado-plantilla.md) y `data/fabricacion/resultados/cobertura-turno-u45.json`: **`87` puestos/turno** en `5.640 h/año` (`3` turnos × `8 h`, sin multiplicar por `3`; fuera `SUP-08` `P2/P3` y recepción). **Directos (`78`/turno):** `44` culata (`40 + 4` `REC-AL`), `17` tapa (`13 + 4` `REC-AL`), `17` cigüeñal (`OP-10..140`) sobre `300.000` buenas/año por familia (`303.461` entradas y `304` destructivas absorbidas). **Indirectos en bolsa planta (`9`/turno, sin reparto):** `2` conductores de manutención residual según el [dimensionado AGV/AMR](intralogistica-automatizada.md), `3` mantenedores propios (`1+1+1`), `2` calidad/metrología (`SUP-03` + verificador) y `2` utillaje/coordinación (`SUP-04` + coordinador). Las **`4.844,0 h/año`** de preventivo fuera de turno (sábados, agosto, `FEM 4.004`) quedan en **Bloque 4.4** para respetar `80 h/año` de extras (`ET art. 35.2`). Equivalencia en nómina: `P_eq = n × H / (J × (1 − a))` y `P_nom = techo(P_eq)` por rol no intercambiable, con **`a = 0 %`** en base (`+6` correturnos en `U-45`).
 
 Se aplica el **Convenio del Metal de Cuenca (`2025–2028`)** (BOP Cuenca n.º 27, `2026-03-04`, `J = 1.774 h/año` en `2026`, `22` días vacaciones, `3` pagas extras, plus grupo `243,75 d/año`, turnicidad `10 % SB`, nocturnidad `25 %` sobre `(núcleo + PG)/J` en `650,0 h/año`) y **TGSS `2026`** de **`33,45 %`** (`30,65 %` ordinaria incl. MEI `0,75 %` + `2,80 %` AT/EP Div. 29 `29.32`; todos los grupos entre bases mínima y máxima, solidaridad `0,00 €`). Los unitarios de empresa van de **`27.466,77 €/año`** (`6 II`) a **`32.365,58 €/año`** (`3`; peón `7`: `26.933,81 €/año`) en `#/coste_unitario_por_grupo_2026`.
 
@@ -181,10 +181,16 @@ Se aplica el **Convenio del Metal de Cuenca (`2025–2028`)** (BOP Cuenca n.º 2
 En base (`a = 0 %`, `J = 1.774 h`, TGSS `33,45 %`, `#/totales_base_a0/central`):
 
 - **Laboral directo (`78` puestos/turno, `247,98` `P_eq`, `250` `P_nom`, grupo central `6 I`):** **`7.115.170,00 €/año`** (`mín. 6.866.692,50` – `máx. 7.332.675,00`): **Culata `3.984.495,20 €/año`** (`13,28 €/pz`), **Tapa `1.565.337,40 €/año`** (`5,22 €/pz`) y **Cigüeñal `1.565.337,40 €/año`** (`5,22 €/pz`). La imputación `4+4` de `REC-AL` es provisional y se repartirá por uso en el eje de Proceso.
-- **Laboral indirecto en bolsa planta (`23` puestos/turno, `73,12` `P_eq`, `79` `P_nom`, sin reparto):** **`2.352.933,22 €/año`** (`mín. 2.286.180,28` – `máx. 2.379.020,34`; manutención `1.495.865,70 €`, mantenimiento `363.379,92 €`, calidad `243.098,64 €`, utillaje/coord. `250.588,96 €`).
-- **Total Bloque 2 — Planta:** **`9.468.103,22 €/año`** (`mín. 9.152.872,78` – `máx. 9.711.695,34`; `329` `P_nom`, `321,10` `P_eq`; ref. informativa agregada `10,52 €/pieza buena` sobre `900.000`, sin asignar la bolsa indirecta).
+- **Laboral indirecto en bolsa planta (`9` puestos/turno, `28,61` `P_eq`, `35` `P_nom`, sin reparto):** **`1.062.382,42 €/año`** (`mín. 1.033.910,36` – `máx. 1.088.469,54`; manutención `205.314,90 €`, mantenimiento `363.379,92 €`, calidad `243.098,64 €`, utillaje/coord. `250.588,96 €`).
+- **Total Bloque 2 — Planta:** **`8.177.552,42 €/año`** (`mín. 7.900.602,86` – `máx. 8.421.144,54`; `285` `P_nom`, `276,60` `P_eq`; ref. informativa agregada `9,09 €/pieza buena` sobre `900.000`, sin asignar la bolsa indirecta).
 
-Las seis sensibilidades (`#/sensibilidades`) recorren desde **`9.230.941,35 €/año`** (FTE continuo `321,10`, `−237.161,87 €`) hasta **`10.183.970,32 €/año`** (ausencias ampliadas `a = 7,71 %`, `+715.867,10 €`, `354` pers.), pasando por IT neta `6,39 %` (`10.040.796,90 €/año`, `349` pers.), AT/EP Div. 25 `34,50 %` (`+74.495,21 €`) y jornada `2028` `1.770 h` (`+27.306,15 €`, `330` pers.). En contraste regional no adoptado (`#/contraste_etcl_no_adoptado`), INE ETCL `6061` CLM marca `38.734,83 €/año` (`4T 2025`, `71–84 %` en unitarios sin antigüedad ni complementos). Límites: no diseña cuadrante ni rotación, `U-45` ya absorbe pausas de `20 min` (`+6` correturnos), AT/EP depende del CNAE-2025 comunicado a TGSS y `SUP-08`/`4.4`/reparto quedan fuera. Consulta: `buscar_contexto.py --leer results/costes/costes-laboral-v300000.json --pointer /totales_base_a0/central` (y `/sensibilidades`, `/coste_unitario_por_grupo_2026`, `/fuentes`).
+Las siete sensibilidades (`#/sensibilidades`) recorren desde **`7.925.444,12 €/año`** (FTE continuo `276,60`, `−252.108,30 €`) hasta **`8.746.766,02 €/año`** (ausencias ampliadas `a = 7,71 %`, `+569.213,60 €`, `305` pers.), pasando por IT neta `6,39 %` (`8.632.923,30 €/año`, `301` pers.), AT/EP Div. 25 `34,50 %` (`+64.341,33 €`) y jornada `2028` `1.770 h` (`+27.463,23 €`, `286` pers.) y tres conductores residuales en vez de dos (`+87.992,10 €/año`, `288` pers.). En contraste regional no adoptado (`#/contraste_etcl_no_adoptado`), INE ETCL `6061` CLM marca `38.734,83 €/año` (`4T 2025`, `71–84 %` en unitarios sin antigüedad ni complementos). Límites: no diseña cuadrante ni rotación, `U-45` ya absorbe pausas de `20 min` (`+6` correturnos), AT/EP depende del CNAE-2025 comunicado a TGSS y `SUP-08`/`4.4`/reparto quedan fuera. Consulta: `buscar_contexto.py --leer results/costes/costes-laboral-v300000.json --pointer /totales_base_a0/central` (y `/sensibilidades`, `/coste_unitario_por_grupo_2026`, `/fuentes`).
+
+Con la misma base salarial y jornada, el paso de `16` a `2` puestos por turno
+en manutención reduce en `44` las personas en nómina y en `1.290.550,80 €/año`
+el coste laboral central estimado. El contraste con la flota tripulada queda
+en `#/contraste_escenario_tripulado_anterior`. El importe corresponde al
+Bloque 2 y la inversión AGV/AMR se valorará en el Bloque 4.3.
 
 ## Bloque 4.1: Fábrica — Emplazamiento y nave (`V300000`)
 
@@ -192,10 +198,39 @@ Cálculo reproducible en [`calcular_costes_emplazamiento_nave.py`](../scripts/fa
 
 ### Parámetros internos (Nivel 1), CAPEX, LIS y límites (`results/costes/costes-emplazamiento-nave-v300000.json`)
 
-- **Nivel 1:** parcela **`I-12`** en Tarancón (`RC 2748501WK0224N`, `79.281 m²`, **`4.520.000,00 €`**, `57,01 €/m²` LoopNet `2026-10-21`); edificación **`U-45`** (`193,0 × 125,2 m`, huella PB `24.163,60 m²` = **`23.203,60 m²`** nave `10,0–10,5 m` libres + **`960,00 m²`** PB `SUP-08`, más `1.440,00 m²` en `P2+P3` → **`2.400,00 m²`** `SUP-08` y **`25.603,60 m²`** totales); implantación **Tipo A base** (`44.151,20 m²` → **`19.987,60 m²`** exterior urbanizado con `274` plazas y **`2` muelles** `12 m`; sensibilidad `22.489,20 m²` / `334` plazas; resto parcela `35.129,80 m²` incl. reserva `6.562 m²`); referencia agregada informativa `900.000` buenas/año sin reparto.
-- **CAPEX y anualización LIS (`Ley 27/2014` art. 12.1.a, `#/totales_planta_base/central`):** **CAPEX total planta = `20.665.817,55 €`** (`18.199.469,43–23.132.165,68 €`), con **`16.145.817,55 €`** amortizables (suelo `4.520.000,00 €` no amortizable; nave `U-45` COACM 2026 `11.332.081,35 €` al `3,0 %`; `SUP-08` `1.875.363,84 €` al `2,0 %`; urbanización Quostra 2026 `2.497.450,62 €` en `Pavimentos` `6,0 %`; `2` muelles `45.000,00 €` al `10,0 %`; ICIO Tarancón `3,00 %` = `395.921,74 €` capitalizado según NRV 2.ª PGC). **Amortización anual = `545.110,45 €/año`** (`439.072,96–651.147,95 €/año`; ref. informativa agregada `0,61 €/pieza`). El **AJD CLM (`1,50 %` = `67.800,00 €`)** queda fuera de CAPEX (`#/nota_ajd_clm_no_incluido_eur`).
-- **Sensibilidades y contraste (`#/sensibilidades`, `#/contraste_mercado_no_adoptado`):** `Tipo A` cerrada (`+320.454,96 €` / `+19.227,30 €/año`), `6` muelles parcial (`+410.454,96 €` / `+28.227,30 €/año`), COACM sin `C_gp = 0,90` (`+1.504.489,56 €` / `+42.998,42 €/año`), `SUP-08` al `3,0 %` (`+19.226,42 €/año`), urbanización `Obra civil` `2,0 %` (`−102.416,46 €/año`) y períodos máx. LIS (`−277.478,34 €/año`). Cinco naves de mercado local (`97,44–755,01 €/m²`) quedan como contexto no adoptado por falta de superficie/altura.
+- **Nivel 1:** parcela **`I-12`** en Tarancón (`RC 2748501WK0224N`, `79.281 m²`, **`4.520.000,00 €`**, `57,01 €/m²` LoopNet `2026-10-21`); edificación **`U-45`** (`193,0 × 125,2 m`, huella PB `24.163,60 m²` = **`23.203,60 m²`** nave `10,0–10,5 m` libres + **`960,00 m²`** PB `SUP-08`, más `1.440,00 m²` en `P2+P3` → **`2.400,00 m²`** `SUP-08` y **`25.603,60 m²`** totales); implantación **Tipo A base** (`44.151,20 m²` → **`19.987,60 m²`** exterior urbanizado con `274` plazas y **`4` muelles** (`2 IN + 2 OUT` en frentes de `12 m`) y `2` plazas de espera de pesados; sensibilidad de aparcamiento con `21.915,60 m²` de exterior / `334` plazas de turismos; las `4` esperas de pesados se recomiendan para incidencias en el [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com); resto parcela `35.129,80 m²` incl. reserva `6.562 m²`); referencia agregada informativa `900.000` buenas/año sin reparto.
+- **CAPEX y anualización LIS (`Ley 27/2014` art. 12.1.a, `#/totales_planta_base/central`):** **CAPEX total planta = `20.710.817,55 €`** (`18.229.469,43–23.192.165,68 €`), con **`16.190.817,55 €`** amortizables (suelo `4.520.000,00 €` no amortizable; nave `U-45` COACM 2026 `11.332.081,35 €` al `3,0 %`; `SUP-08` `1.875.363,84 €` al `2,0 %`; urbanización Quostra 2026 `2.497.450,62 €` en `Pavimentos` `6,0 %`; `4` muelles `90.000,00 €` al `10,0 %`; ICIO Tarancón `3,00 %` = `395.921,74 €` capitalizado según NRV 2.ª PGC). **Amortización anual = `549.610,45 €/año`** (`442.072,96–657.147,95 €/año`; ref. informativa agregada `0,61 €/pieza`). El **AJD CLM (`1,50 %` = `67.800,00 €`)** queda fuera de CAPEX (`#/nota_ajd_clm_no_incluido_eur`).
+- **Sensibilidades y contraste (`#/sensibilidades`, `#/contraste_mercado_no_adoptado`):** `Tipo A` cerrada (`+246.976,80 €` / `+14.818,61 €/año`), `6` muelles parcial (`+291.976,80 €` / `+19.318,61 €/año`), COACM sin `C_gp = 0,90` (`+1.504.489,56 €` / `+42.998,42 €/año`), `SUP-08` al `3,0 %` (`+19.226,42 €/año`), urbanización `Obra civil` `2,0 %` (`−102.416,46 €/año`) y períodos máx. LIS (`−279.728,34 €/año`). Cinco naves de mercado local (`97,44–755,01 €/m²`) quedan como contexto no adoptado por falta de superficie/altura.
 - **Exclusiones:** acometidas exteriores, PCI/RSCIEI (`RD 164/2025`), geotécnico/cimentaciones, tasas `OF-02`/`OF-27` sin texto consolidado, honorarios técnicos (Ley `25/2009`), fiscalidad/notaría del suelo, suelo remanente y bloques `4.2`..`4.4`. Consulta: `buscar_contexto.py --leer results/costes/costes-emplazamiento-nave-v300000.json --pointer /totales_planta_base/central` (y `/sensibilidades`, `/trazabilidad_niveles`, `/fuentes`).
+
+### Patio oeste y vial PCI de I-12
+
+El [plano AutoTURN](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+de I-12 mide el patio oeste de `49 m` y el anillo PCI perimetral.
+
+| Superficie medida en CAD | Área (m²) |
+| --- | ---: |
+| Patio junto a fachada, longitud `125,2 m` | 6.134,80 |
+| Vial PCI | 5.061,03 |
+| Pavimento común a descontar | 4,13 |
+| **Unión de patio y vial PCI** | **11.191,69** |
+
+El vial se mide entre sus dos bordes cerrados en CAD, con `6,0 m` en
+recta y `7,2 m` en curva. La unión descuenta el pavimento compartido con el patio en la
+esquina suroeste. Las cuatro esperas mantienen `20 × 4 m` nominales por
+plaza. El total se redondea una vez calculada la unión.
+
+Aplicando los precios unitarios de urbanización de `4.1` (`60/105/150 €/m²`
+PEM), el factor de contrata `1,19` y el ICIO sobre PEM `0,03`, la
+**estimación central del patio y el vial es `1.433.655,49 €`**
+(`819.231,71–2.048.079,26 €`). Con la tasa de pavimentos del
+`6 %`, equivale a **`86.019,33 €/año`** de amortización central
+(`49.153,90–122.884,76 €/año`). Es un desglose orientativo de los
+`11.191,69 m²` medidos. El presupuesto base de `4.1` ya incluye
+urbanización mediante la caja de cribado. Para incorporar la geometría
+CAD al presupuesto habría que recalcular la unión del exterior completo,
+incluidas esperas, accesos, aparcamiento y protecciones.
+[Cotas y alcance de AutoTURN](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
 
 ## Bloque 4.2a: Fábrica — Maquinaria CNC general (`V300000`)
 
@@ -229,13 +264,13 @@ documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
    sostener la capa de preforma por sí misma.
 2. **Bloque 4.1 — Fábrica: emplazamiento y nave (`V300000`):** **completado**
    (`2026-12-06`) con carácter orientativo para la parcela `I-12` de Tarancón y
-   la nave `U-45` comercial.
+   la nave `U-45` comercial, actualizada a `4` muelles según el DES de la jornada punta.
 3. **Bloque 2 — Laboral de fabricación (`V300000`):** **completado**
    (`2026-12-06`) con coste empresa anual `2026` del Convenio del Metal de
    Cuenca (`2025–2028`) y cotización TGSS `2026` para la dotación operativa
-   adoptada (`101` puestos/turno en `5.640 h/año`, `78` directos trazados por
-   familia y `23` indirectos en bolsa de planta sin reparto), cerrando el corte
-   de mantenimiento propio frente a las `4.664,0 h/año` fuera de turno
+   adoptada (`87` puestos/turno en `5.640 h/año`, `78` directos trazados por
+   familia y `9` indirectos en bolsa de planta sin reparto), cerrando el corte
+   de mantenimiento propio frente a las `4.844,0 h/año` fuera de turno
    (diferidas a `4.4`).
 4. **Bloque 4.2a — Maquinaria CNC general (`V300000`):** **base completada**
    (`2026-12-07`) en fuentes **100 % vivas (`HTTP 200`)** para las `51` máquinas
@@ -248,10 +283,16 @@ documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
    extractores, compatibilidad de fresa `Ø160 mm` en ATC para `5 × TAP-01`,
    opcionales de `OP-20-1` y transporte/instalación), e inicio del censo
    eléctrico para el Bloque 3.
-5. **Bloque 4.3 — Estanterías y manutención interna:** traducción previa de los
-   `13 + 3` pares medio–conductor a activos físicos de una sola flota y
-   equipamiento de almacenes `5N/5N` (`ALM-ENT` y `ALM-PT`), descontando los
-   `2` muelles ya capitalizados en `4.1` y capturando potencias de carga.
+5. **Bloque 4.3 — Estanterías y manutención interna:** valoración pendiente
+   del parque físico compartido por los tres turnos, incluida la reserva,
+   del equipamiento de los almacenes `5N/5N` (`ALM-ENT` y `ALM-PT`) por hueco
+   instalado y de la infraestructura de carga. El caso base considera compra
+   amortizable con baterías Li-ion, carga de oportunidad y un diseño de
+   partida sin sala ATEX sujeto a la comprobación de la instalación. El
+   plomo-ácido y el *renting* financiero sin mantenimiento
+   quedan como sensibilidades. Los muelles se imputan a `4.1`, los utillajes
+   y sistemas propios de proceso a `4.2b` y el mantenimiento a `4.4`, que
+   delimita la exclusión del *renting full-service*.
 6. **Bloque 4.2b — Maquinaria especial y auxiliares:** resto del parque
    comercial vigente (`28` máquinas con cantidades `3 OP-80 / 4 OP-90 / 3 OP-120`
    más auxiliares y metrología `SUP-03`/`SUP-04`), valorado íntegramente en
@@ -262,7 +303,7 @@ documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
    estados capturado en `4.2a`/`4.3`/`4.2b` más servicios de nave
    `U-45`/`SUP-08` y tarifa industrial española vigente.
 8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** valoración
-   *bottom-up* sin ratios `% CAPEX`, incorporando las `4.664,0 h/año` de
+   *bottom-up* sin ratios `% CAPEX`, incorporando las `4.844,0 h/año` de
    preventivo fuera de turno (sábados, parada de agosto y campañas OEM/`FEM 4.004`)
    junto con repuestos, herramientas, taladrina y consumibles de lavado.
 9. **Eje operativo — Proceso y consolidación (`V300000`):** cierre único final

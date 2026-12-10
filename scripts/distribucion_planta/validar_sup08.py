@@ -1,5 +1,5 @@
 """Valida la envolvente de SUP-08 (2.400 m², 108 plazas/turno) frente a la cobertura
-real por turno en U-45 (101 personas/turno) según RD 486/1997, INSST y CTE DB-SUA 9.
+real por turno en U-45 según RD 486/1997, INSST y CTE DB-SUA 9.
 
 Publica `data/distribucion-planta/resultados/validacion-sup08.json` en SQLite.
 """
@@ -97,7 +97,7 @@ def calcular() -> dict:
     # Vestuarios (230 m²): 3 turnos x n + 15 % rotación -> taquillas dobles
     taquillas_operativas = math.ceil(3 * n_operativo * 1.15)
     taquillas_envolvente = math.ceil(3 * SUP08_ENVOLVENTE_TURNO * 1.15)
-    # Ocupación simultánea en vestuario durante relevo: ~1 turno completo (101-108) cambiando en ventana de 20 min
+    # Ocupación simultánea en vestuario durante relevo: ~1 turno de la envolvente SUP-08 (108; operativo vigente 87) en ventana de 20 min
     area_vestuario_req_m2 = round(SUP08_ENVOLVENTE_TURNO * 2.0, 1)
 
     # Comedor (180 m², 84 plazas, 168 servicios en 2 sentadas)
@@ -138,7 +138,7 @@ def calcular() -> dict:
             "nota_etiquetas_historicas": (
                 "Las sensibilidades previas 89 y 124 de encaje-espacial-iu.json quedan "
                 "superadas por 72 (polivalente continuo), 78 (polivalente turno real), "
-                "101 (total operativo) y 116 (H-RES-01 instalado)."
+                f"{n_operativo} (total operativo) y 116 (H-RES-01 instalado)."
             ),
         },
         "conciliacion_relevo": {

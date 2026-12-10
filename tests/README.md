@@ -131,7 +131,9 @@ Motores determinista y estocástico, campañas Monte Carlo, manutención, repart
 | [`test_contrastar_flujo_culata.py`](simulacion/test_contrastar_flujo_culata.py) | — |
 | [`test_contrastar_tornos_op20.py`](simulacion/test_contrastar_tornos_op20.py) | El corte de las tres pistas queda por debajo del proceso presupuestado. |
 | [`test_contraste_manutencion_comercial_iu.py`](simulacion/test_contraste_manutencion_comercial_iu.py) | Verifica el contraste simétrico de manutención comercial en I-45 y U-45. |
+| [`test_intralogistica_automatizada_u45.py`](simulacion/test_intralogistica_automatizada_u45.py) | Verifica las 5 subflotas AGV/AMR, verificación DES de reserva física N+1, sensibilidades y operación tripulada residual en U-45. |
 | [`test_motor_manutencion.py`](simulacion/test_motor_manutencion.py) | — |
+| [`test_dimensionar_muelles_des_u45.py`](simulacion/test_dimensionar_muelles_des_u45.py) | Verificación del DES de muelles y del resultado publicado. |
 | [`test_piloto_integrado_u45.py`](simulacion/test_piloto_integrado_u45.py) | — |
 | [`test_simulacion_determinista.py`](simulacion/test_simulacion_determinista.py) | Comprueba estaciones calculables y el contraste con el balance estático. |
 | [`test_simulacion_estocastica.py`](simulacion/test_simulacion_estocastica.py) | Contraste del paquete estocástico con el motor determinista y casos pequeños. |

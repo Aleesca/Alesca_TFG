@@ -5,7 +5,9 @@ from itertools import pairwise
 
 import pytest
 
+import almacen_datos as datos
 from dimensionar_plantilla import (
+    DESTINO,
     calcular,
     cota_carga,
     ensayo_atencion,
@@ -53,6 +55,10 @@ def test_concurrencia_sintetica_cambia_cuello_y_conserva_trabajo():
 
 def test_datos_vigentes_cuadran_sin_liberar_plantilla():
     resultado = calcular()
+    assert datos.load(DESTINO) == resultado
+    manut = next(r for r in resultado["plantilla_entrada"]["recursos"] if r["id"] == "manutencion")
+    assert "23 AGV/AMR" in manut["medios_fisicos"]
+    assert "18 activos + 5 standby" in manut["medios_fisicos"]
     tapa, alternativa, cig, cul = resultado["cargas"]
     assert tapa["bloque"] == "tapa_E1"
     assert tapa["estado"] == "activo_validado_atc"
@@ -91,7 +97,8 @@ def test_datos_vigentes_cuadran_sin_liberar_plantilla():
     assert nomina["personas"] is None
     assert nomina["jornada_anual_individual_h"] is None
     assert nomina["ausencia_no_incluida_en_jornada"] is None
-    assert resultado["plantilla_entrada"]["perfil_operativo_turno"]["total_taller_por_turno"] == 101
+    assert resultado["plantilla_entrada"]["perfil_operativo_turno"]["total_taller_por_turno"] == 87
+    assert resultado["plantilla_entrada"]["perfil_operativo_turno"]["antecedente_tripulado_total_turno"] == 101
     assert cig["alcance_fraccion"] == "sensibilidad_no_adoptada_para_ciguenal"
     jornadas = resultado["equivalencias_cobertura_condicionadas"]
     assert len(jornadas) == 1

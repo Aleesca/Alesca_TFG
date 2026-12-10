@@ -65,9 +65,7 @@ Evaluación multicriterio (AHP y ponderación directa), precios, calendarios, in
 | [`calcular_sensibilidad_ahp.py`](emplazamiento/calcular_sensibilidad_ahp.py) | Sensibilidad de quince pesos y logística bajo el alcance declarado. |
 | [`cribar_plantilla_gml.py`](emplazamiento/cribar_plantilla_gml.py) | Criba un GML catastral contra las plantillas exteriores de U-45-COM. |
 | [`diagnosticar_maniobras_implantaciones.py`](emplazamiento/diagnosticar_maniobras_implantaciones.py) | Barridos completos hipotéticos para maniobras de carga en finalistas. |
-| [`ensayar_salidas_tarancon.py`](emplazamiento/ensayar_salidas_tarancon.py) | Ensayo de salidas desde muelles de I-12 hasta el lindero de calle París. |
 | [`evaluar_comparacion_emplazamientos.py`](emplazamiento/evaluar_comparacion_emplazamientos.py) | Balance de quince criterios de puntuación directa con incertidumbre conservada. |
-| [`exportar_base_cad_tarancon.py`](emplazamiento/exportar_base_cad_tarancon.py) | Exporta a DXF métrico la hipótesis de salidas de I-12 para AutoTURN. |
 | [`medir_cad_emplazamiento.py`](emplazamiento/medir_cad_emplazamiento.py) | Measure one named solid in a STEP file without changing the file. |
 
 ## Definición de piezas
@@ -216,8 +214,10 @@ Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_est
 | [`contrastar_flujo_culata.py`](simulacion/contrastar_flujo_culata.py) | Contraste determinista de cunas finitas entre los tres amarres de CUL-01. |
 | [`contrastar_manutencion_comercial_iu.py`](simulacion/contrastar_manutencion_comercial_iu.py) | Contraste simétrico de continuidad y manutención en I-45 y U-45 comerciales. |
 | [`contrastar_manutencion_fabricacion.py`](simulacion/contrastar_manutencion_fabricacion.py) | Contrasta flota y plazas de manutención para las tres rutas en I-50. |
+| [`dimensionar_muelles_des_u45.py`](simulacion/dimensionar_muelles_des_u45.py) | Compara dotaciones de muelles, espera y resiliencia en la playa oeste de U-45. |
 | [`contrastar_parada_cul_a.py`](simulacion/contrastar_parada_cul_a.py) | Compara los parques de CUL-01 ante una misma parada puntual de CUL-A. |
 | [`contrastar_tornos_op20.py`](simulacion/contrastar_tornos_op20.py) | Compara uno y dos tornos de OP-20 con el mismo parque y traslado nulo. |
+| [`dimensionar_intralogistica_u45.py`](simulacion/dimensionar_intralogistica_u45.py) | Dimensiona y verifica por DES la flota AGV/AMR (5 subflotas 5N/taller), reserva física N+1 y operación tripulada residual en U-45-COM. |
 | [`motor_manutencion.py`](simulacion/motor_manutencion.py) | Manutención por cargas completas, con reservas de capacidad y retorno vacío. |
 | [`piloto_integrado_u45.py`](simulacion/piloto_integrado_u45.py) | Piloto DES de U-45-COM con turnos, manutención y liberación de auditorías. |
 | [`registrar_fuentes_metricas.py`](simulacion/registrar_fuentes_metricas.py) | Registra en SQLite las fuentes normativas y empíricas sobre disponibilidad, OEE y DES. |

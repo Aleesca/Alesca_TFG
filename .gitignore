@@ -38,6 +38,9 @@ dist/
 
 # Registros de traducción y exportación CAD
 *.log
+/data/emplazamiento/resultados/tarancon-autoturn-piloto.bak
+/data/emplazamiento/resultados/tarancon-autoturn-piloto.dwl
+/data/emplazamiento/resultados/tarancon-autoturn-piloto.dwl2
 
 #arquitectura de datos 
 /docs/arquitectura-datos.html

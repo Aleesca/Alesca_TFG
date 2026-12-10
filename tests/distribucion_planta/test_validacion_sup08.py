@@ -10,10 +10,10 @@ def test_sup08_validado_sin_ampliacion():
     assert res["requiere_redibujo_sup08_o_u45"] is False
     assert res["superficie_sup08_m2"]["total_construido"] == 2400.0
     ct = res["contraste_plantilla_turno"]
-    assert ct["operativo_u45_por_turno"] == 101
-    assert ct["holgura_plazas_por_turno"] == 7
+    assert ct["operativo_u45_por_turno"] == 87
+    assert ct["holgura_plazas_por_turno"] == 21
     rel = res["conciliacion_relevo"]
-    assert rel["operativo_relevo_completo"] == 202
+    assert rel["operativo_relevo_completo"] == 174
     assert rel["envolvente_relevo_completo"] == 216
     assert rel["concilia_banda_programa_180_210"] is True
     pb = res["aforos_y_recintos_pb"]

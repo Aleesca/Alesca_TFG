@@ -219,6 +219,11 @@ def _leer_entradas() -> dict:
             "lv_anuales": float(mant_plan["horas_lv_anuales"]),
             "fuera_turno_bloque_4_4": float(mant_plan["horas_fuera_turno_anuales"]),
         },
+        "intralogistica_antecedente_tripulado": {
+            "conductores_turno_anterior": int(cob["intralogistica_conciliada"]["antecedente_tripulado"]["total_conductores_turno_anterior"]),
+            "conductores_turno_residual_agv": int(cob["intralogistica_conciliada"]["total_conductores_turno_base"]),
+            "conductores_turno_sensibilidad_residual": int(cob["intralogistica_conciliada"]["total_conductores_turno_sensibilidad_residual"]),
+        },
     }
 
 
@@ -261,25 +266,59 @@ def calcular_modelo(e: dict) -> dict:
     bc = base["central"]["total_planta"]
 
     espec_sens = {
-        "1_absentismo_it_pactadas_5_72pct": (J_2026, tasas["it_sobre_pactadas"], TGSS_DIV29, False),
-        "2_absentismo_it_neta_6_39pct": (J_2026, tasas["it_sobre_neta"], TGSS_DIV29, False),
-        "3_ausencias_ampliadas_neta_7_71pct": (J_2026, tasas["ausencias_ampliadas_sobre_neta"], TGSS_DIV29, False),
-        "4_atep_cnae_div25_34_50pct": (J_2026, 0.0, TGSS_DIV25, False),
-        "5_fte_continuo_sin_redondeo": (J_2026, 0.0, TGSS_DIV29, True),
-        "6_jornada_2028_1770h": (J_2028, 0.0, TGSS_DIV29, False),
+        "1_absentismo_it_pactadas_5_72pct": (J_2026, tasas["it_sobre_pactadas"], TGSS_DIV29, False, None),
+        "2_absentismo_it_neta_6_39pct": (J_2026, tasas["it_sobre_neta"], TGSS_DIV29, False, None),
+        "3_ausencias_ampliadas_neta_7_71pct": (J_2026, tasas["ausencias_ampliadas_sobre_neta"], TGSS_DIV29, False, None),
+        "4_atep_cnae_div25_34_50pct": (J_2026, 0.0, TGSS_DIV25, False, None),
+        "5_fte_continuo_sin_redondeo": (J_2026, 0.0, TGSS_DIV29, True, None),
+        "6_jornada_2028_1770h": (J_2028, 0.0, TGSS_DIV29, False, None),
+        "7_intralogistica_residual_3_conductores": (
+            J_2026,
+            0.0,
+            TGSS_DIV29,
+            False,
+            e["intralogistica_antecedente_tripulado"]["conductores_turno_sensibilidad_residual"],
+        ),
     }
     sensibilidades = {}
-    for nombre, (j_h, aus, tgss, cont) in espec_sens.items():
-        res = _evaluar(e, j_h, aus, tgss, continuo=cont, detallado=False)
+    for nombre, (j_h, aus, tgss, cont, man_turno) in espec_sens.items():
+        e_eval = e
+        if man_turno is not None:
+            e_eval = {**e, "puestos_turno": {**e["puestos_turno"], "indirectos": {**e["puestos_turno"]["indirectos"], "manutencion": man_turno}}}
+        res = _evaluar(e_eval, j_h, aus, tgss, continuo=cont, detallado=False)
         sc = res["central"]
         delta = round(sc["coste_anual_eur"] - bc["coste_anual_eur"], 2)
         sensibilidades[nombre] = {
-            "parametros": {"jornada_h": j_h, "ausencia_a": aus, "tgss_tipo": tgss, "continuo": cont},
+            "parametros": {"jornada_h": j_h, "ausencia_a": aus, "tgss_tipo": tgss, "continuo": cont, "manutencion_puestos_turno": man_turno},
             "resultados": res,
             "delta_central_eur_ano": delta,
             "delta_central_pct": round(delta / bc["coste_anual_eur"] * 100.0, 2),
             "delta_central_personas": round(sc["p_nomina"] - bc["p_nomina"], 4),
         }
+
+    # Contraste trazable frente al escenario tripulado anterior (16 conductores/turno, 101 puestos totales)
+    n_ant = e["intralogistica_antecedente_tripulado"]["conductores_turno_anterior"]
+    e_trip = {**e, "puestos_turno": {**e["puestos_turno"], "indirectos": {**e["puestos_turno"]["indirectos"], "manutencion": n_ant}}}
+    res_trip = _evaluar(e_trip, J_2026, 0.0, TGSS_DIV29, continuo=False, detallado=True)
+    contraste_tripulado = {
+        esc: {
+            "manutencion_anterior_eur": res_trip[esc]["indirecto_bolsa_planta"]["manutencion"]["coste_anual_eur"],
+            "manutencion_residual_agv_eur": base[esc]["indirecto_bolsa_planta"]["manutencion"]["coste_anual_eur"],
+            "ahorro_anual_manutencion_eur": round(
+                res_trip[esc]["indirecto_bolsa_planta"]["manutencion"]["coste_anual_eur"]
+                - base[esc]["indirecto_bolsa_planta"]["manutencion"]["coste_anual_eur"],
+                2,
+            ),
+            "total_planta_anterior_eur": res_trip[esc]["total_planta"]["coste_anual_eur"],
+            "total_planta_actual_eur": base[esc]["total_planta"]["coste_anual_eur"],
+            "p_nomina_manutencion_anterior": res_trip[esc]["indirecto_bolsa_planta"]["manutencion"]["p_nomina"],
+            "p_nomina_manutencion_actual": base[esc]["indirecto_bolsa_planta"]["manutencion"]["p_nomina"],
+            "reduccion_personas_nomina": (
+                res_trip[esc]["total_planta"]["p_nomina"] - base[esc]["total_planta"]["p_nomina"]
+            ),
+        }
+        for esc in ESCENARIOS
+    }
 
     return {
         "fecha_consulta": FECHA_CONSULTA,
@@ -289,6 +328,7 @@ def calcular_modelo(e: dict) -> dict:
         "parametros_tgss_2026": {**TGSS_ORDINARIA, "base_ordinaria": TGSS_BASE, "atep_div29": ATEP_DIV29, "atep_div25": ATEP_DIV25, "total_div29": TGSS_DIV29, "total_div25": TGSS_DIV25, "todos_dentro_topes": all(v["dentro_topes_2026"] for v in unitarios.values())},
         "coste_unitario_por_grupo_2026": unitarios,
         "totales_base_a0": base,
+        "contraste_escenario_tripulado_anterior": contraste_tripulado,
         "sensibilidades": sensibilidades,
         "contraste_etcl_no_adoptado": etcl,
         "fuentes": FUENTES,

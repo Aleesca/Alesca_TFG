@@ -23,6 +23,9 @@ VEHICULO = {"geometria": "convencional"}
 FRENTES = {"OUT": (59.4, 71.4), "IN": (76.4, 88.4)}
 PLAYA = box(-32, 0, 0, 125.2)
 PLAZAS = (box(-36, 8, -32, 28), box(-36, 97, -32, 117))
+RADIO_SALIDA_M = 15.0
+RECTA_SALIDA_M = 20.0
+RECTA_SALIDA_CUATRO_MUELLES_M = 19.0
 
 
 def unidades_estudio(tractor, semirremolque):
@@ -53,7 +56,7 @@ def salidas(ds=0.1):
         ("OUT", centro_out, centro_in, 1),
         ("IN", centro_in, centro_out, -1),
     ):
-        segments = [("giro", 15 * math.pi / 2, sign / 15, 1), ("recta", 20, 0, 1)]
+        segments = segmentos_salida(sign)
         route = {"start": [-largo_trasero, y, math.pi], "segments": segments}
         sweep, _, _, _, _, _, joints, rows, *_ = simulate_route(VEHICULO, route, ds=ds)
         parked = box(-largo, other_y - ancho / 2, 0, other_y + ancho / 2)
@@ -68,8 +71,8 @@ def salidas(ds=0.1):
                 )
                 remaining -= step
         results[name] = {
-            "radio_eje_tractor_m": 15,
-            "recta_despues_giro_m": 20,
+            "radio_eje_tractor_m": RADIO_SALIDA_M,
+            "recta_despues_giro_m": RECTA_SALIDA_M,
             "limites_barrido_xy_m": [round(x, 4) for x in sweep.bounds],
             "profundidad_maxima_m": round(-sweep.bounds[0], 4),
             "area_fuera_patio_m2": round(sweep.difference(PLAYA).area, 6),
@@ -89,13 +92,77 @@ def salidas(ds=0.1):
     return results
 
 
+def segmentos_salida(sign, recta_m=RECTA_SALIDA_M):
+    return [
+        ("giro", RADIO_SALIDA_M * math.pi / 2, sign / RADIO_SALIDA_M, 1),
+        ("recta", recta_m, 0, 1),
+    ]
+
+
+def centros_cuatro_muelles():
+    return {
+        flujo: [(bajo + alto) / 2 + offset for offset in (-3.0, 3.0)]
+        for flujo, (bajo, alto) in FRENTES.items()
+    }
+
+
+def salidas_cuatro_muelles(ds=0.1, *, hacia_sur=False):
+    """Criba cuatro ejes centrados en los frentes con tres tráileres atracados."""
+    tractor, chain, _ = motor.make_vehicle(VEHICULO)
+    largo_trasero, largo, ancho, esperas = unidades_estudio(tractor, chain[0])
+    ejes = {
+        f"{flujo}-{numero}": y
+        for flujo, centros in centros_cuatro_muelles().items()
+        for numero, y in enumerate(centros, 1)
+    }
+    atracados = {
+        puerta: box(-largo, y - ancho / 2, 0, y + ancho / 2)
+        for puerta, y in ejes.items()
+    }
+    resultados = {}
+    for puerta, y in ejes.items():
+        es_puerta_norte = puerta.endswith("-2")
+        signo = 1 if hacia_sur or not es_puerta_norte else -1
+        avance_m = 3.0 if hacia_sur and es_puerta_norte else 0.0
+        segmentos = segmentos_salida(signo, RECTA_SALIDA_CUATRO_MUELLES_M)
+        if avance_m:
+            segmentos.insert(0, ("avance_alineado", avance_m, 0, 1))
+        ruta = {
+            "start": [-largo_trasero, y, math.pi],
+            "segments": segmentos,
+        }
+        barrido, _, _, _, _, _, juntas, *_ = simulate_route(VEHICULO, ruta, ds=ds)
+        resultados[puerta] = {
+            "eje_y_m": round(y, 4),
+            "sentido_giro": signo,
+            "avance_alineado_m": avance_m,
+            "recta_despues_giro_m": RECTA_SALIDA_CUATRO_MUELLES_M,
+            "limites_barrido_xy_m": [round(x, 4) for x in barrido.bounds],
+            "articulacion_final_deg": juntas[0]["final_deg"],
+            "profundidad_maxima_m": round(-barrido.bounds[0], 4),
+            "area_fuera_patio_m2": round(barrido.difference(PLAYA).area, 6),
+            "holgura_atracados_min_m": round(
+                min(
+                    barrido.distance(cuerpo)
+                    for nombre, cuerpo in atracados.items()
+                    if nombre != puerta
+                ),
+                4,
+            ),
+            "holgura_esperas_min_m": round(
+                min(barrido.distance(e) for e in esperas), 4
+            ),
+        }
+    return resultados
+
+
 def calcular():
     """Mide barridos exactos para conjuntos inicialmente alineados y rectos."""
     tractor, chain, _ = motor.make_vehicle(VEHICULO)
     _, length, width, waits = unidades_estudio(tractor, chain[0])
     # Cola inicial a 14,375 m de fachada; se retrocede hasta la cara x=0.
     reverse = 14.375
-    centers = {name: [low + 3, low + 7] for name, (low, _) in FRENTES.items()}
+    centers = centros_cuatro_muelles()
     sweeps = {
         f"{name}-{i}": box(-length - reverse, y - width / 2, 0, y + width / 2)
         for name, ys in centers.items()
@@ -134,6 +201,8 @@ def calcular():
             "nota": "Una ubicación de ejemplo, no demuestra que no exista otra solución.",
         },
         "salidas_y_retroceso_inverso": salidas(),
+        "salidas_cuatro_muelles_dos_esperas_ocupadas": salidas_cuatro_muelles(),
+        "salidas_cuatro_muelles_hacia_sur": salidas_cuatro_muelles(hacia_sur=True),
         "limites": [
             "Las trayectorias se limitan al patio. El enlace con portería, calle y esperas queda fuera del modelo.",
             "El retroceso inverso parte de la articulación final indicada, no de un vehículo perfectamente alineado.",

@@ -357,13 +357,7 @@ def warehouse_frontage(building, yard, almacen, blocked, allow_ops=False):
 
 def _construir_geometrias_caso(case, config, plot, envelope):
     """Construye el diccionario de polígonos principales y auxiliares de un caso."""
-    road = (
-        LineString(case["acceso_trazado_m"])
-        .buffer(case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre")
-        .intersection(plot)
-        if case.get("acceso_trazado_m")
-        else Polygon()
-    )
+    road = poligono_acceso(case, plot)
     staff = (
         LineString(case["personal_trazado_m"])
         .buffer(
@@ -379,8 +373,12 @@ def _construir_geometrias_caso(case, config, plot, envelope):
     primary = box(*case["patio_caja_m"])
     extras = [box(*coords) for coords in case.get("patios_adicionales_m", [])]
     yard = unary_union([primary, *extras])
-    waits = [box(*coords) for coords in case.get("esperas_cajas_m", [])]
-    pci_boxes = [box(*coords) for coords in case.get("vial_pci_cajas_m", [])]
+    waits = poligonos_espera(case)
+    if "vial_pci_anillos_m" in case:
+        exterior, interior = case["vial_pci_anillos_m"]
+        pci = Polygon(exterior, [interior])
+    else:
+        pci = unary_union([box(*coords) for coords in case.get("vial_pci_cajas_m", [])])
     parking_boxes = [
         box(*coords)
         for coords in case.get("aparcamiento_cajas_m", [case["personal_caja_m"]])
@@ -403,12 +401,13 @@ def _construir_geometrias_caso(case, config, plot, envelope):
         "patio": yard,
         "patio_primario": primary,
         "esperas": unary_union(waits) if waits else Polygon(),
-        "vial_pci": unary_union(pci_boxes) if pci_boxes else Polygon(),
+        "vial_pci": pci,
         "mercancias": unary_union(
             [
                 yard,
                 road,
                 *waits,
+                *[Polygon(points) for points in case.get("enlaces_esperas_poligonos_m", [])],
                 *[box(*b) for b in case.get("reservas_mercancias_cajas_m", [])],
                 *[
                     LineString(points).buffer(
@@ -441,6 +440,26 @@ def _siluetas_desde_origen(vx, vy, ancho, longitudes, along_y):
         box(vx, vy + index * 5, vx + length, vy + index * 5 + ancho)
         for index, length in enumerate(longitudes)
     ]
+
+
+def poligono_acceso(case, plot):
+    """Usa el corredor medido cuando el encaje lo incorpora."""
+    if "acceso_poligonos_m" in case:
+        return unary_union([Polygon(points) for points in case["acceso_poligonos_m"]])
+    if case.get("acceso_trazado_m"):
+        return (
+            LineString(case["acceso_trazado_m"])
+            .buffer(case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre")
+            .intersection(plot)
+        )
+    return Polygon()
+
+
+def poligonos_espera(case):
+    """Devuelve las esperas dibujadas, incluidas las oblicuas de I-12."""
+    if "esperas_poligonos_m" in case:
+        return [Polygon(coords) for coords in case["esperas_poligonos_m"]]
+    return [box(*coords) for coords in case.get("esperas_cajas_m", [])]
 
 
 def _construir_vehiculos_caso(case, config, mercancias=None):

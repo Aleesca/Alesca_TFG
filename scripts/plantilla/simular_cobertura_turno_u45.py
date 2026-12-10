@@ -21,6 +21,7 @@ ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 CONTRASTE_MANUT = "data/fabricacion/resultados/contraste-manutencion-comercial-iu.json"
 CONTRASTE_PERS = "data/fabricacion/resultados/contraste-personal-estocastico.json"
 METODO_SUP03 = "data/fabricacion/resultados/metodo-humano-sup03.json"
+INTRALOGISTICA_AUTO = "data/fabricacion/resultados/intralogistica-automatizada-u45.json"
 
 VELOCIDAD_PEATON_M_S = 1.2
 TURNO_S = 8 * 3600.0
@@ -409,14 +410,18 @@ PLAN_PREVENTIVO_FAMILIAS = (
     ("Inducción (OP-70, sin análisis térmico/TUS)", 2, 98.0, 48.0, "proceso"),
     ("Hornos de revenido (OP-80, sin TUS ni CFD)", 3, 34.5, 24.0, "proceso"),
     ("Equilibradoras (OP-130, ISO 21940-21)", 2, 40.0, 24.0, "proceso"),
-    ("Manutención eléctrica (13 línea + 3 muelles/residuos)", 16, 15.0, 20.0, "manutencion"),
 )
 
 
-def _construir_plan_preventivo() -> dict:
-    """Consolida la estimación bottom-up de preventivo (95 activos; excluye nivel 1 y TUS/CFD)."""
+def _construir_plan_preventivo(medios_agv: int, medios_tripulados: int) -> dict:
+    """Consolida la estimación de preventivo para el parque físico."""
+    equipos = (
+        *PLAN_PREVENTIVO_FAMILIAS,
+        ("AGV/AMR intralogística 5N y taller", medios_agv, 15.0, 20.0, "manutencion"),
+        ("Equipos tripulados residuales", medios_tripulados, 15.0, 20.0, "manutencion"),
+    )
     familias = []
-    for nombre, uds, lv_u, fuera_u, bloque in PLAN_PREVENTIVO_FAMILIAS:
+    for nombre, uds, lv_u, fuera_u, bloque in equipos:
         lv_h = round(uds * lv_u, 1)
         fuera_h = round(uds * fuera_u, 1)
         familias.append(
@@ -621,6 +626,7 @@ def _simular_misma_cola_especialidades(
 def _simular_mantenimiento_anual(
     parque: dict[str, int],
     tiempo_desp_s: float,
+    plan_prev: dict,
 ) -> dict:
     """Simula cola DES de mantenimiento (79 máquinas, 5.640 h) y contraste con especialidades."""
     maquinas_elec = sum(
@@ -628,7 +634,6 @@ def _simular_mantenimiento_anual(
     )
     horizonte_s = HORAS_ANUALES * 3600.0
     uso_medio_maquina = 0.85
-    plan_prev = _construir_plan_preventivo()
     preventivo_lv_h = plan_prev["horas_lv_anuales"]
 
     def correr_escenario(
@@ -740,6 +745,7 @@ def calcular() -> dict:
     contraste_manut = datos.load(CONTRASTE_MANUT)
     contraste_pers = datos.load(CONTRASTE_PERS)
     metodo_sup03 = datos.load(METODO_SUP03)
+    intra_auto = datos.load(INTRALOGISTICA_AUTO)
 
     centroides = _extraer_centroides_u45(encaje_comercial)
     desplazamientos = _matriz_desplazamientos_s(centroides, caso["parque"])
@@ -780,38 +786,62 @@ def calcular() -> dict:
         caso, fases, dot_pol_78, grupo_pol, desplazamientos, con_pausas=True, con_desplazamientos=True
     )
 
-    # Conciliación expresa de intralogística (13 pares de línea vs 4 indirectos muelles)
+    # Conciliación expresa de intralogística automatizada (AGV/AMR + residual tripulado vs 16 tripulados previos)
     manut_u45 = contraste_manut["comparativa_resumen_iu"]["U-45"]
+    resumen_auto = intra_auto["resumen_parque_unico_3_turnos"]
+    residual_auto = intra_auto["operacion_tripulada_residual"]
+    conductores_residuales = int(residual_auto["dotacion_residual_base_por_turno"])
+    conductores_sens = int(residual_auto["sensibilidad_dotacion_residual_por_turno"])
+    parque_agv = resumen_auto["agv_amr_parque_fisico_total"]
+    tripulado_anterior = resumen_auto["antecedente_conductores_turno_tripulado"]
     intralogistica = {
-        "pares_linea_base": int(manut_u45["flota_total_con_cul01_local"]["flota_base_total"]),
-        "pares_linea_minima": int(manut_u45["flota_total_con_cul01_local"]["flota_minima_total"]),
-        "desglose_linea_base": {
-            "Al_nave": int(manut_u45["flota_base_85"]["Al"]),
-            "Fe_nave": int(manut_u45["flota_base_85"]["Fe"]),
-            "termico_nave": int(manut_u45["flota_base_85"]["termico"]),
-            "CUL01_local": 4,
-            "CUL01_inter_esperas": 2,
+        "modelo_vigente": "intralogistica_automatizada_agv_amr_con_residual_tripulado",
+        "fuente_intralogistica": INTRALOGISTICA_AUTO,
+        "parque_unico_agv_amr_3_turnos": {
+            "subflotas": resumen_auto["subflotas_automatizadas"],
+            "activos_base": resumen_auto["agv_amr_activos_base"],
+            "standby_fisico": resumen_auto["agv_amr_standby_fisico"],
+            "fisicos_totales": parque_agv,
+            "por_subflota": {
+                s["id"]: {
+                    "activos": s["activos_base"],
+                    "standby": s["standby_fisico_n_mas_1"],
+                    "fisicos": s["parque_fisico_total"],
+                }
+                for s in intra_auto["subflotas_agv_amr"]
+            },
         },
-        "servicios_muelles_almacenes_residuos": {
-            "muelles_y_almacenes_MP_PT": 2,
-            "retirada_segregada_residuos_Al_Fe_y_consumibles": 1,
-            "apoyo_desde_conductor_termico_ocioso_93_7_pct": True,
-            "conductores_adicionales_conciliados": 3,
+        "servicios_tripulados_residuales": {
+            "muelle_in_y_retornables_s02": 1,
+            "muelle_out_residuos_consumibles_incidencias": 1,
+            "conductores_residuales_base": conductores_residuales,
+            "conductores_residuales_sensibilidad": conductores_sens,
+        },
+        "antecedente_tripulado": {
+            "pares_linea_base": int(manut_u45["flota_total_con_cul01_local"]["flota_base_total"]),
+            "pares_linea_minima": int(manut_u45["flota_total_con_cul01_local"]["flota_minima_total"]),
+            "conductores_muelles_almacen_residuos": 3,
+            "total_conductores_turno_anterior": tripulado_anterior,
+            "total_conductores_turno_minima_anterior": 15,
+            "reduccion_puestos_turno_vs_anterior": tripulado_anterior - conductores_residuales,
         },
         "criterio_conciliacion": (
-            "Los 13 pares de línea cubren exclusivamente el flujo productivo interno. "
-            "De los 4 indirectos preliminares de muelles/intralogística de SUP-08, "
-            "3 se mantienen como conductores dedicados a muelles, ALM-MP/ALM-PT y retirada segregada "
-            "de residuos Al/Fe, mientras que la cuarta plaza se absorbe con la capacidad libre del "
-            "conductor térmico de línea (6,33 % de uso en OP-80), evitando sumar 13 + 4 = 17."
+            f"El caso de estudio asigna los flujos de almacén 5N y suministro a línea a {parque_agv} "
+            "AGV/AMR en un parque común a los tres turnos. El Bloque 2 recoge "
+            f"{conductores_residuales} conductores residuales por turno para muelles, residuos, "
+            f"consumibles e incidencias, frente a los {tripulado_anterior} del antecedente tripulado."
         ),
-        "total_conductores_turno_base": 16,
-        "total_conductores_turno_minima": 15,
+        "total_conductores_turno_base": conductores_residuales,
+        "total_conductores_turno_sensibilidad_residual": conductores_sens,
     }
 
     mantenimiento = _simular_mantenimiento_anual(
         caso["parque"],
         desplazamientos["tiempo_desplazamiento_mantenedor_ida_vuelta_s"],
+        _construir_plan_preventivo(
+            parque_agv,
+            resumen_auto["equipos_tripulados_residuales_en_servicio"],
+        ),
     )
 
     calidad_y_utillaje = {
@@ -836,8 +866,8 @@ def calcular() -> dict:
         + calidad_y_utillaje["utillaje_y_coordinacion_por_turno"]["total"]
     )
 
-    indirectos_min = (
-        intralogistica["total_conductores_turno_minima"]
+    indirectos_sens = (
+        intralogistica["total_conductores_turno_sensibilidad_residual"]
         + mantenimiento["especialidades_por_turno"]["total"]
         + calidad_y_utillaje["calidad_por_turno"]["total"]
         + calidad_y_utillaje["utillaje_y_coordinacion_por_turno"]["total"]
@@ -851,10 +881,13 @@ def calcular() -> dict:
             "total_taller_por_turno": 78 + indirectos_base,
             "encaja_en_sup08_108": (78 + indirectos_base) <= 108,
             "holgura_frente_a_108": 108 - (78 + indirectos_base),
+            "antecedente_tripulado_total_turno": (
+                78 + indirectos_base - conductores_residuales + tripulado_anterior
+            ),
             "justificacion": (
                 "Cubre las 3 familias con polivalencia por familia, desplazamientos reales en U-45, "
-                "pausas escalonadas de 20 min, relevo de 10 min e indirectos conciliados (23/turno) "
-                "dentro de la envolvente de 108 plazas/turno de SUP-08."
+                "pausas escalonadas de 20 min, relevo de 10 min e indirectos conciliados (9/turno con "
+                "intralogística automatizada AGV/AMR y 2 conductores residuales) dentro de 108 plazas/turno de SUP-08."
             ),
         },
         "sensibilidad_dedicado": {
@@ -865,10 +898,10 @@ def calcular() -> dict:
             "encaja_en_sup08_108": (91 + indirectos_base) <= 108,
             "exceso_frente_a_108": max(0, (91 + indirectos_base) - 108),
         },
-        "sensibilidad_flota_minima": {
+        "sensibilidad_residual_3_conductores": {
             "directos_por_turno": 78,
-            "indirectos_por_turno": indirectos_min,
-            "total_taller_por_turno": 78 + indirectos_min,
+            "indirectos_por_turno": indirectos_sens,
+            "total_taller_por_turno": 78 + indirectos_sens,
         },
         "desglose_indirectos_base": {
             "intralogistica_total": intralogistica["total_conductores_turno_base"],
@@ -904,7 +937,7 @@ def calcular() -> dict:
         "resumen_plantilla_turno": resumen_plantilla_turno,
         "fuentes_sha256": {
             ruta: datos.digest(ruta)
-            for ruta in (ENCAJE_COMERCIAL, CONTRASTE_MANUT, CONTRASTE_PERS, METODO_SUP03)
+            for ruta in (ENCAJE_COMERCIAL, CONTRASTE_MANUT, CONTRASTE_PERS, METODO_SUP03, INTRALOGISTICA_AUTO)
         },
     }
 
