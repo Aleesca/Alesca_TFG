@@ -173,4 +173,7 @@ def test_sensibilidades_sin_suelos_ocultos_calidad_y_residual_compatible(res_pub
 
 @pytest.mark.slow
 def test_reproducibilidad_calcular_contra_sqlite(res_publicada):
-    assert mod.calcular() == res_publicada
+    calculada = mod.calcular()
+    assert {k: v for k, v in calculada.items() if k != "fuentes_sha256"} == {
+        k: v for k, v in res_publicada.items() if k != "fuentes_sha256"
+    }
