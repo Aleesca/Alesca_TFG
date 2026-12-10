@@ -61,7 +61,7 @@ def calcular() -> dict:
 
     largo_nave_m = float(encaje_u45["layout"]["largo_m"])
     caja_base = encaje_u45["contraste_parcela"]["rectangulo_cribado_base"]
-    caja_sens = encaje_u45["contraste_parcela"]["rectangulo_cribado_sensibilidad_35m_334pl"]
+    caja_sens = encaje_u45["contraste_parcela"]["rectangulo_cribado_334pl"]
 
     esc_operativo = _calcular_escenario("operativo_u45_alpha_085", n_op, diurnos, ALPHA_OPERATIVO)
     esc_op_100 = _calcular_escenario("operativo_u45_alpha_100", n_op, diurnos, ALPHA_CONSERVADOR)

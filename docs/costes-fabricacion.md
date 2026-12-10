@@ -198,41 +198,38 @@ Cálculo reproducible en [`calcular_costes_emplazamiento_nave.py`](../scripts/fa
 
 ### Parámetros internos (Nivel 1), CAPEX, LIS y límites (`results/costes/costes-emplazamiento-nave-v300000.json`)
 
-- **Nivel 1:** parcela **`I-12`** en Tarancón (`RC 2748501WK0224N`, `79.281 m²`, **`4.520.000,00 €`**, `57,01 €/m²` LoopNet `2026-10-21`); edificación **`U-45`** (`193,0 × 125,2 m`, huella PB `24.163,60 m²` = **`23.203,60 m²`** nave `10,0–10,5 m` libres + **`960,00 m²`** PB `SUP-08`, más `1.440,00 m²` en `P2+P3` → **`2.400,00 m²`** `SUP-08` y **`25.603,60 m²`** totales); implantación **Tipo A base** (`44.151,20 m²` → **`19.987,60 m²`** exterior urbanizado con `274` plazas y **`4` muelles** (`2 IN + 2 OUT` en frentes de `12 m`) y `2` plazas de espera de pesados; sensibilidad `22.489,20 m²` / `334` plazas de turismos y `4` plazas de espera de pesados, recomendadas para incidencias por el [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com); resto parcela `35.129,80 m²` incl. reserva `6.562 m²`); referencia agregada informativa `900.000` buenas/año sin reparto.
+- **Nivel 1:** parcela **`I-12`** en Tarancón (`RC 2748501WK0224N`, `79.281 m²`, **`4.520.000,00 €`**, `57,01 €/m²` LoopNet `2026-10-21`); edificación **`U-45`** (`193,0 × 125,2 m`, huella PB `24.163,60 m²` = **`23.203,60 m²`** nave `10,0–10,5 m` libres + **`960,00 m²`** PB `SUP-08`, más `1.440,00 m²` en `P2+P3` → **`2.400,00 m²`** `SUP-08` y **`25.603,60 m²`** totales); implantación **Tipo A base** (`44.151,20 m²` → **`19.987,60 m²`** exterior urbanizado con `274` plazas y **`4` muelles** (`2 IN + 2 OUT` en frentes de `12 m`) y `2` plazas de espera de pesados; sensibilidad de aparcamiento con `21.915,60 m²` de exterior / `334` plazas de turismos; las `4` esperas de pesados se recomiendan para incidencias en el [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com); resto parcela `35.129,80 m²` incl. reserva `6.562 m²`); referencia agregada informativa `900.000` buenas/año sin reparto.
 - **CAPEX y anualización LIS (`Ley 27/2014` art. 12.1.a, `#/totales_planta_base/central`):** **CAPEX total planta = `20.710.817,55 €`** (`18.229.469,43–23.192.165,68 €`), con **`16.190.817,55 €`** amortizables (suelo `4.520.000,00 €` no amortizable; nave `U-45` COACM 2026 `11.332.081,35 €` al `3,0 %`; `SUP-08` `1.875.363,84 €` al `2,0 %`; urbanización Quostra 2026 `2.497.450,62 €` en `Pavimentos` `6,0 %`; `4` muelles `90.000,00 €` al `10,0 %`; ICIO Tarancón `3,00 %` = `395.921,74 €` capitalizado según NRV 2.ª PGC). **Amortización anual = `549.610,45 €/año`** (`442.072,96–657.147,95 €/año`; ref. informativa agregada `0,61 €/pieza`). El **AJD CLM (`1,50 %` = `67.800,00 €`)** queda fuera de CAPEX (`#/nota_ajd_clm_no_incluido_eur`).
-- **Sensibilidades y contraste (`#/sensibilidades`, `#/contraste_mercado_no_adoptado`):** `Tipo A` cerrada (`+320.454,96 €` / `+19.227,30 €/año`), `6` muelles parcial (`+365.454,96 €` / `+23.727,30 €/año`), COACM sin `C_gp = 0,90` (`+1.504.489,56 €` / `+42.998,42 €/año`), `SUP-08` al `3,0 %` (`+19.226,42 €/año`), urbanización `Obra civil` `2,0 %` (`−102.416,46 €/año`) y períodos máx. LIS (`−279.728,34 €/año`). Cinco naves de mercado local (`97,44–755,01 €/m²`) quedan como contexto no adoptado por falta de superficie/altura.
+- **Sensibilidades y contraste (`#/sensibilidades`, `#/contraste_mercado_no_adoptado`):** `Tipo A` cerrada (`+246.976,80 €` / `+14.818,61 €/año`), `6` muelles parcial (`+291.976,80 €` / `+19.318,61 €/año`), COACM sin `C_gp = 0,90` (`+1.504.489,56 €` / `+42.998,42 €/año`), `SUP-08` al `3,0 %` (`+19.226,42 €/año`), urbanización `Obra civil` `2,0 %` (`−102.416,46 €/año`) y períodos máx. LIS (`−279.728,34 €/año`). Cinco naves de mercado local (`97,44–755,01 €/m²`) quedan como contexto no adoptado por falta de superficie/altura.
 - **Exclusiones:** acometidas exteriores, PCI/RSCIEI (`RD 164/2025`), geotécnico/cimentaciones, tasas `OF-02`/`OF-27` sin texto consolidado, honorarios técnicos (Ley `25/2009`), fiscalidad/notaría del suelo, suelo remanente y bloques `4.2`..`4.4`. Consulta: `buscar_contexto.py --leer results/costes/costes-emplazamiento-nave-v300000.json --pointer /totales_planta_base/central` (y `/sensibilidades`, `/trazabilidad_niveles`, `/fuentes`).
 
-### Sensibilidad CAD del patio oeste de I-12
+### Patio oeste y vial PCI de I-12
 
-El presupuesto base de `4.1` parte de la caja Tipo A con `32 m` de playa
-y `2` esperas. Para valorar el orden de magnitud del patio de `49 m` del
-[plano AutoTURN](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg),
-se compara con su geometría CAD de partida, de `35 m` y `4` esperas.
+El [plano AutoTURN](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+de I-12 mide el patio oeste de `49 m` y el anillo PCI perimetral.
 
-| Superficie medida en CAD | Patio de 35 m (m²) | Patio de 49 m (m²) | Incremento neto (m²) |
-| --- | ---: | ---: | ---: |
-| Patio junto a fachada, longitud `125,2 m` | 4.382,00 | 6.134,80 | 1.752,80 |
-| Vial PCI | 4.838,40 | 5.061,03 | 222,63 |
-| Pavimento común a descontar | 0,00 | 4,13 | 4,13 |
-| **Unión de patio y vial PCI** | **9.220,40** | **11.191,69** | **1.971,29** |
+| Superficie medida en CAD | Área (m²) |
+| --- | ---: |
+| Patio junto a fachada, longitud `125,2 m` | 6.134,80 |
+| Vial PCI | 5.061,03 |
+| Pavimento común a descontar | 4,13 |
+| **Unión de patio y vial PCI** | **11.191,69** |
 
-El PCI oeste se desplaza `10,5 m` y el PCI este `5,3 m`. El vial se mide
-entre sus dos bordes cerrados en CAD, con `6,0 m` en recta y `7,2 m` en
-curva. La unión descuenta el pavimento compartido con el patio en la
+El vial se mide entre sus dos bordes cerrados en CAD, con `6,0 m` en
+recta y `7,2 m` en curva. La unión descuenta el pavimento compartido con el patio en la
 esquina suroeste. Las cuatro esperas mantienen `20 × 4 m` nominales por
 plaza. El total se redondea una vez calculada la unión.
 
 Aplicando los precios unitarios de urbanización de `4.1` (`60/105/150 €/m²`
-PEM), el factor de contrata `1,19` y el ICIO sobre PEM `0,03`, el incremento
-central de **CAPEX es `252.522,25 €`** (`144.298,43–360.746,07 €`). Con la
-tasa de pavimentos del `6 %`, la amortización adicional central es
-**`15.151,33 €/año`** (`8.657,91–21.644,76 €/año`). La sensibilidad valora
-la superficie neta en una implantación aún sin ejecutar. Quedan fuera del
-incremento las diferencias de drenaje, sección de firmes, protecciones y
-enlace con la calle, que requieren medición de la variante completa. La cifra se
-lee como diferencial frente al CAD de `35 m` y `4` esperas. El presupuesto
-base y la sensibilidad de aparcamiento se consultan en el resultado de `4.1`.
+PEM), el factor de contrata `1,19` y el ICIO sobre PEM `0,03`, la
+**estimación central del patio y el vial es `1.433.655,49 €`**
+(`819.231,71–2.048.079,26 €`). Con la tasa de pavimentos del
+`6 %`, equivale a **`86.019,33 €/año`** de amortización central
+(`49.153,90–122.884,76 €/año`). Es un desglose orientativo de los
+`11.191,69 m²` medidos. El presupuesto base de `4.1` ya incluye
+urbanización mediante la caja de cribado. Para incorporar la geometría
+CAD al presupuesto habría que recalcular la unión del exterior completo,
+incluidas esperas, accesos, aparcamiento y protecciones.
 [Cotas y alcance de AutoTURN](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
 
 ## Bloque 4.2a: Fábrica — Maquinaria CNC general (`V300000`)

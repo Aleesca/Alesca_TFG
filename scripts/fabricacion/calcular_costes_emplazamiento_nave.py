@@ -159,7 +159,7 @@ def _leer_entradas() -> dict:
     huella_pb = float(lay["superficie_bruta_m2"])
     sup08_pb = round(sum(float(e["superficie_m2"]) for e in lay["elementos"] if e.get("canonical_id") == "SUP-08"), 2)
     caja_base = float(cp["rectangulo_cribado_base"]["superficie_m2"])
-    caja_sens = float(cp["rectangulo_cribado_sensibilidad_35m_334pl"]["superficie_m2"])
+    caja_sens = float(cp["rectangulo_cribado_334pl"]["superficie_m2"])
     parcela_m2 = float(suelo["superficie_comercial_publicada_m2"])
     reserva_m2 = float(_por_id(datos.load(ENCAJES_FINALISTAS)["casos"], ESPACIO_ID)["ampliacion_remanente_programa_vigente_m2"])
     des = datos.load(DIMENSIONADO_MUELLES)

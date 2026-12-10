@@ -51,7 +51,6 @@ APARCAMIENTO_SENS_PLAZAS = 334
 APARCAMIENTO_SENS_M2 = 10020.0
 ESPERA_CAMIONES_BASE_M2 = 160.0
 FONDO_PATIO_BASE_M = 32.0
-FONDO_PATIO_SENS_M = 35.0
 BANDA_ESPERA_EXT_M = 4.0
 VIAL_PCI_M = 6.0
 PASO_PEATONAL_SUR_M = 2.0
@@ -705,12 +704,11 @@ def evaluar_contraste_parcela(layout: dict, techos: list[dict] | None = None) ->
         }
 
     def _rectangulo(
-        patio_m: float,
         aparc_m2: float,
         patios_este_y_oeste: bool,
         fondo_override_m: int | None = None,
     ) -> dict:
-        lado_patio = patio_m + BANDA_ESPERA_EXT_M + VIAL_PCI_M
+        lado_patio = FONDO_PATIO_BASE_M + BANDA_ESPERA_EXT_M + VIAL_PCI_M
         ext_e = lado_patio if patios_este_y_oeste else VIAL_PCI_M
         ext_o = lado_patio
         fondo_park = ceil(aparc_m2 / largo) if fondo_override_m is None else fondo_override_m
@@ -732,17 +730,15 @@ def evaluar_contraste_parcela(layout: dict, techos: list[dict] | None = None) ->
         }
 
     es_doble_patio = layout["id"].startswith("I-")
-    rect_base = _rectangulo(FONDO_PATIO_BASE_M, APARCAMIENTO_BASE_M2, es_doble_patio)
-    rect_sens = _rectangulo(FONDO_PATIO_SENS_M, APARCAMIENTO_SENS_M2, es_doble_patio)
-    rect_43 = _rectangulo(
-        FONDO_PATIO_BASE_M, APARCAMIENTO_BASE_M2, es_doble_patio, fondo_override_m=43
-    )
+    rect_base = _rectangulo(APARCAMIENTO_BASE_M2, es_doble_patio)
+    rect_sens = _rectangulo(APARCAMIENTO_SENS_M2, es_doble_patio)
+    rect_43 = _rectangulo(APARCAMIENTO_BASE_M2, es_doble_patio, fondo_override_m=43)
     perimetro = round(2.0 * (largo + ancho), 2)
     return {
         "finalistas": finalistas,
         "regla_fondo_aparcamiento_sur": "ceil(A_aparcamiento_m2 / largo_nave_m)",
         "rectangulo_cribado_base": rect_base,
-        "rectangulo_cribado_sensibilidad_35m_334pl": rect_sens,
+        "rectangulo_cribado_334pl": rect_sens,
         "comparacion_banda_43m_fijos_base_m2": rect_43["superficie_m2"],
         "perimetro_nave_m": perimetro,
         "fachada_accesible_15pct_rd164_m": round(0.15 * perimetro, 2),
@@ -1110,7 +1106,7 @@ def render(resultado: dict) -> str:
         parc = info["contraste_parcela"]
         cruces = info["cruces_catalogados"]["cruces"]
         rect_b = parc["rectangulo_cribado_base"]
-        rect_s = parc["rectangulo_cribado_sensibilidad_35m_334pl"]
+        rect_s = parc["rectangulo_cribado_334pl"]
         svg = _svg_con_cruces_exactos(plano, cruces)
         tag = "I" if key == "I-45" else "U"
         km_ida = od_res[f"{tag}_km_anuales_ida"]
@@ -1144,7 +1140,7 @@ def render(resultado: dict) -> str:
             f"CUL-01 local: {escape(reval_txt)}</p>"
             f"<p>Cribado exterior base (32 m de patio / {APARCAMIENTO_BASE_PLAZAS} plazas): "
             f"<b>{rect_b['largo_m']:g} × {rect_b['ancho_m']:g} m ({rect_b['superficie_m2']:,.2f} m²)</b> · "
-            f"Sensibilidad de cribado (35 m de patio / {APARCAMIENTO_SENS_PLAZAS} plazas): "
+            f"Sensibilidad de aparcamiento ({APARCAMIENTO_SENS_PLAZAS} plazas): "
             f"<b>{rect_s['largo_m']:g} × {rect_s['ancho_m']:g} m ({rect_s['superficie_m2']:,.2f} m²)</b>.</p>"
             f"{aparcamiento_operativo}{svg}{notas_equipos}</section>"
         )

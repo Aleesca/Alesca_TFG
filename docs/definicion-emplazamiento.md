@@ -206,10 +206,10 @@ industrial, como referencia de comparación.
   con `79.281 m²` catastrales y publicados y oferta individual de `4.520.000 €`
   (`57,01 €/m²`). Sobre el
   [GML oficial](../data/emplazamiento/geometria/tarancon-i12.gml) en
-  EPSG:25830, el rectángulo de sensibilidad Tipo A (`244,0 × 191,2 m`) —y la
-  caja base de `241,0 × 183,2 m`— queda íntegro dentro del contorno con centro
-  `(502565,72; 4425044,79) m`, giro `131,5°` antihorario desde el Este y
-  `5,69 m` de distancia mínima al lindero. El acuerdo de aprobación de la
+  EPSG:25830, la caja base de cribado (`241,0 × 183,2 m`) queda dentro del
+  contorno con centro `(502565,72; 4425044,79) m` y giro `131,5°`
+  antihorario desde el Este. El [encaje exterior dibujado](../data/emplazamiento/resultados/encaje-tarancon-i12.pdf)
+  incorpora el patio de `49 m` del DWG. El acuerdo de aprobación de la
   modificación n.º 4 confirma para OR-S1 una ocupación del `60 %` y una
   edificabilidad de `1,30 m²/m²` de parcela neta. Los `25 m` de cornisa y los
   `5 m` de retranqueo proceden de la oferta. Las
@@ -307,9 +307,9 @@ Las condiciones sin evidencia pública delimitan el estudio.
 
 La configuración comercial de referencia `U-45-COM` reserva
 `4` muelles (`2 IN + 2 OUT`) en dos frentes de `12,0 m`. Usa `32 m` de
-playa y `2` esperas de pesados en el cribado base. La sensibilidad
-`Tipo A` usa `35 m` y las `4` esperas recomendadas por el
-[dimensionado DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
+playa y `2` esperas de pesados en el cribado base. El
+[dimensionado DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
+recomienda `4` esperas para las incidencias ensayadas.
 
 El [plano AutoTURN de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
 documenta la variante con patio de `49 m`, vial PCI oeste desplazado y cuatro
@@ -318,31 +318,13 @@ convencionales y los giros de EMS y dúo-tráiler en ventana exclusiva dentro
 del patio. La prolongación de las salidas cruza el vial PCI sur. El
 [contraste de cotas y maniobras](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
 recoge las mediciones y las comprobaciones pendientes. El
-[Bloque 4.1](costes-fabricacion.md#sensibilidad-cad-del-patio-oeste-de-i-12)
-valora la caja base de cribado y estima por separado el coste incremental
-de la ampliación dibujada.
+[Bloque 4.1](costes-fabricacion.md#patio-oeste-y-vial-pci-de-i-12)
+valora la caja base de cribado y estima por separado el coste de urbanización
+del patio y el vial PCI medidos en el CAD.
 
-El retroceso interior recto desde pose prealineada del tráiler convencional
-llega a los dos muelles en los cuatro casos. En un ensayo aparte, la salida
-con radio de 15 m ocupa 28,588 m de fondo, dentro de las playas de 32 a 35 m.
-El mismo ensayo exige 37,348 m en EMS y 44,088 m en dúo-tráiler, por encima
-de la playa dibujada. No hay sección publicada del vial para alinear la
-entrada. El estudio se queda con el retroceso interior ya medido.
-
-En I-12 se ha ensayado una salida alternativa hacia el lindero de calle París
-desde cada muelle, desplazando las cuatro esperas 15 m hacia el oeste y con un
-tráiler convencional atracado en el otro muelle. Para las geometrías base del
-convencional, EMS y dúo, los seis barridos no se solapan con nave, aparcamiento,
-esperas desplazadas ni vehículo atracado. La separación mínima a las esperas
-es 5,91 m y al vehículo atracado 7,36 m; las esperas desplazadas caben en la
-parcela y no se solapan con el vial PCI dibujado. El barrido del dúo cruza ese
-vial durante la maniobra: no se ha comprobado su disponibilidad simultánea.
-El ensayo cruza el lindero y termina transversal a la calle, sin resolver la incorporación a la calzada,
-la llegada desde ella ni las maniobras de las esperas. Es una propuesta de
-trazado, no una modificación adoptada de la implantación. Los detalles y la
-comparación de pasos de cálculo se guardan en
-`data/emplazamiento/resultados/salidas-tarancon.json`, reproducible con
-[`ensayar_salidas_tarancon.py`](../scripts/emplazamiento/ensayar_salidas_tarancon.py).
+El diagnóstico comparativo ensaya el retroceso interior desde pose
+prealineada. Para I-12, las cotas del patio y las trayectorias del frente
+de cuatro puertas se consultan en el DWG.
 
 En la variante AutoTURN, las cuatro esperas quedan al oeste del vial PCI.
 Los ensayos cinemáticos del DWG actual comprueban la entrada y la salida
@@ -367,13 +349,7 @@ acceso.
 [Relación de planes municipales homologados, p. 5](https://112.castillalamancha.es/sites/default/files/2025-06/Planes%20Municipales%20Homologados%20WEB%2017-06-25.pdf#page=5).
 
 En el cribado de finalistas, el solape entre el vial y las esperas es nulo.
-En el encaje inicial de I-12, los cuatro
-tramos miden 6,0 m, por encima de los 5 m de recta del RD 164/2025. La banda
-de 6 m coincidente con ese vial cubre 125,2 m en el este y 193,0 m en el sur,
-318,2 m en total, por encima de los 95,46 m que resultan del 15 % del
-perímetro de 636,4 m. Las cuatro esquinas son vivas. El radio exterior que
-cabe desde la esquina interior es 6,0 m, y la corona de 5,3 m y 12,5 m no
-entra en el vial. Romica mide 5,75 m en el tramo oeste y 6,0 m en los otros
+Romica mide 5,75 m en el tramo oeste y 6,0 m en los otros
 tres, con la misma fachada de 318,2 m y sin esa corona. Escúzar mantiene
 6,0 m en los cuatro tramos y 386,0 m de fachada sobre el vial. Badajoz mide
 12,0 m en el sur y 6,0 m en los tramos que limitan la esquina, con 386,0 m de

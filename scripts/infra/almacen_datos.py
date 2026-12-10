@@ -45,12 +45,7 @@ def physical_path(path):
         name = absolute.relative_to(ROOT.resolve()).as_posix()
     except ValueError:
         return path
-    relocated = {
-        "results/emplazamiento/figuras/maniobras-implantaciones-ems.pdf": "TFG_Memoria/Figuras/emplazamiento/maniobras-implantaciones-ems.pdf",
-    }
     name = logical_identifier(name)
-    if name in relocated:
-        return ROOT / relocated[name]
     if name.startswith("results/"):
         tail = name[len("results/") :]
         domain, separator, rest = tail.partition("/")

@@ -362,9 +362,7 @@ los paneles EMS y dúo-tráiler `390 m` y `780 m` al oeste respectivamente.
 El fondo se mide desde la fachada `x = -77 m`. Los convencionales
 (`16,50 m`) salen con las puertas contiguas ocupadas en el ensayo. En
 `OUT-2` e `IN-2` necesitan `3,0 m` de avance recto y rebasan la playa de
-`32 m` del cribado. Su giro cabe en el patio pavimentado de `35 m` del
-contraste previo con `0,117 m` de margen. Con ese patio y el PCI oeste en
-`x = [-122; -116] m`, el EMS invade el vial y el dúo-tráiler lo atraviesa.
+`32 m` del cribado. Los cuatro giros caben en el patio de `49 m` de I-12.
 
 La variante dibujada de I-12 sitúa el patio de `49 m` en
 `x = [-126; -77] m`, la recta oeste del PCI en `x = [-132,5; -126,5] m`
@@ -441,7 +439,7 @@ La implantación real requiere verificar la continuidad de las maniobras
 desde calle París, la disponibilidad del PCI en los cruces y el detalle
 constructivo del acceso peatonal y de los equipos de muelle.
 [Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras_u45.py) ·
-[Valoración de la variante de 49 m](costes-fabricacion.md#sensibilidad-cad-del-patio-oeste-de-i-12) ·
+[Valoración del patio de 49 m](costes-fabricacion.md#patio-oeste-y-vial-pci-de-i-12) ·
 [NTP 1076 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad)
 
 ### Reserva espacial de CUL-01
@@ -575,13 +573,13 @@ Resumen del redibujo compactado (`buscar_contexto.py --leer data/distribucion-pl
   frente Oeste común (`12,0 m` ext., `42,0/50,0 m` int.), `OP-70 ↔ OP-90 = 6,00 m`,
   sep. Al/Fe `5,00 m`, `8` cruces (`CR-U-COM-01..08`), `TRUNK-DIV-W` (`66,6 m`,
   `42,4 m` fondo de saco), `0` fondos de saco en `BR-*`, `43.144,57 km/año` ida,
-  caja exterior `44.151,20 / 46.652,80 m²` (`P_S = 44/52 m`) y revalidación
+  caja exterior `44.151,20 / 46.079,20 m²` (`P_S = 44/52 m`) y revalidación
   `CUL-01` (`comprobar=True`, `(1,1,1,1)`: `6.999/7.000`, `WIP 52–58`, bloq. `0`,
   util. máx. `84,19 %`).
 - **`I-45-COM` (`204,6 × 116,2 m`, `23.774,52 m²` PB / `25.214,52 m²` constr.):**
   muelles desacoplados (`42,0 m` O / `12,0 m` E), `OP-70 ↔ OP-90 = 34,56 m`, `6`
   cruces, `TRUNK-E-INT` (`37,5 m` + bolsa `19,5×16,0 m`), `40.731,52 km/año` ida
-  y caja exterior `49.408,32 / 52.792,32 m²` (`P_S = 41/49 m`).
+  y caja exterior `49.408,32 / 51.717,12 m²` (`P_S = 41/49 m`).
 
 Retráctil `7,2 m` cribada con `BT Reflex RRE200H` en
 [estanterías y manutención](inventario-equipos-comerciales.md#estanterías-y-manutención).

@@ -59,10 +59,3 @@ bash scripts/uv.sh run --locked python scripts/fabricacion/calcular_reserva_cier
 bash scripts/uv.sh run --locked python scripts/fabricacion/calcular_cadencia_objetivo.py data/emplazamiento/calendario-candidaturas-2025.json --salida data/emplazamiento/resultados/cadencia-candidaturas-2025.json
 bash scripts/uv.sh run --locked python scripts/fabricacion/calcular_escenarios_produccion.py
 ```
-
-Para reproducir el DXF del cribado de salidas previo al contraste AutoTURN,
-indica un nombre de salida que aún no exista:
-
-```powershell
-.\scripts\uv.ps1 run --locked --group geometria python scripts/emplazamiento/exportar_base_cad_tarancon.py tarancon-autoturn-copia.dxf
-```

@@ -116,8 +116,12 @@ def test_diagnostic_covers_conv_ems_duo_and_never_claims_certification(
         assert all("reservar espacio" in v["pendiente_duo"] for v in duo)
         exits = {e["geometria"]: e for e in case["salidas_giro_r15_m"]}
         assert exits["convencional"]["cabe_en_fondo_patio"] is True
-        assert exits["b_double"]["cabe_en_fondo_patio"] is False
-        assert exits["duo"]["cabe_en_fondo_patio"] is False
+        es_i12 = case["espacio_id"] == "ESP-CLM-01"
+        assert exits["b_double"]["cabe_en_fondo_patio"] is es_i12
+        assert exits["duo"]["cabe_en_fondo_patio"] is es_i12
+        if es_i12:
+            assert exits["b_double"]["fondo_patio_m"] == 49.0
+            assert exits["duo"]["fondo_patio_m"] == 49.0
 
 
 def test_rk4_maneuver_reaches_target_dock_and_checks_outside_sweep():

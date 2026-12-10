@@ -393,12 +393,6 @@ def leer_entradas_repositorio() -> dict:
             u45["contraste_parcela"]["rectangulo_cribado_base"]["banda_oeste_m"]
         )
         - 10.0,
-        "fondo_playa_sens_m": float(
-            u45["contraste_parcela"]["rectangulo_cribado_sensibilidad_35m_334pl"][
-                "banda_oeste_m"
-            ]
-        )
-        - 10.0,
         "profundidad_barrido_salida_m": max(
             v["profundidad_maxima_m"] for v in maniobras_sal.values()
         ),

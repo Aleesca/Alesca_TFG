@@ -142,7 +142,7 @@ def test_encaje_comercial_compactado_iu_en_paridad():
     assert "<b>204 plazas</b>" in plano_u
     assert "<b>236 plazas</b>" in plano_u
     assert "274 plazas, incluidas 9 accesibles" in plano_u
-    assert "35 m de patio / 334 plazas" in plano_u
+    assert "Sensibilidad de aparcamiento (334 plazas)" in plano_u
     assert "EXT-AL (aluminio) y EXT-FE (acero)" in plano_u
     assert "Torno con cargador pórtico integrado" in plano_u
     assert "87 operarios por turno, frente a 108 de diseño" in html
@@ -180,6 +180,6 @@ def test_encaje_comercial_compactado_iu_en_paridad():
     assert pu["finalistas"] == {}
 
     assert pi["rectangulo_cribado_base"]["superficie_m2"] == 49408.32
-    assert pi["rectangulo_cribado_sensibilidad_35m_334pl"]["superficie_m2"] == 52792.32
+    assert pi["rectangulo_cribado_334pl"]["superficie_m2"] == 51717.12
     assert pu["rectangulo_cribado_base"]["superficie_m2"] == 44151.20
-    assert pu["rectangulo_cribado_sensibilidad_35m_334pl"]["superficie_m2"] == 46652.80
+    assert pu["rectangulo_cribado_334pl"]["superficie_m2"] == 46079.20

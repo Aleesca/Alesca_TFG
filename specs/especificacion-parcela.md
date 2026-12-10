@@ -22,8 +22,8 @@ recepción y `12,0 m` en expedición para `I-45`). Se proponen dos ejes de puert
 centrados por flujo, separados `6,0 m`. El DES contrasta la operación de los
 cuatro muelles con maniobra alternada. [Dimensionado de muelles](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com) · [Operación y barrido del frente oeste](#operación-y-barrido-del-frente-oeste)
 
-La sensibilidad de `35 m` de playa incorpora cuatro posiciones de espera de
-`20 × 4 m` (`320 m²`, más accesos). El DES recomienda esas cuatro posiciones
+El patio de `49 m` de I-12 incorpora cuatro posiciones de espera de
+`20 × 4 m` (`320 m²`, más accesos). El DES recomienda esas posiciones
 para las incidencias ensayadas. La sensibilidad de seis muelles requiere
 `16 m` de fachada por flujo con el módulo provisional de `4 m` y `2 m` de
 margen a cada extremo. Cualquier fondo de playa requiere verificar el barrido
@@ -39,7 +39,7 @@ Reservar acceso de turismos y un itinerario peatonal protegido hasta la entrada 
 
 Como criterio conservador de proyecto se adopta una plaza accesible cada `33` plazas o fracción. El CTE recoge ese cociente para uso comercial, pública concurrencia y aparcamiento de uso público. Para los demás usos prevé una plaza por cada `50` o fracción hasta `200` y una por cada `100` adicionales o fracción. La dotación definitiva se comprobará con el uso y la normativa aplicables al emplazamiento. [CTE DB-SUA 9, apartado 1.2.3](https://www.codigotecnico.org/pdf/Documentos/SUA/DBSUA.pdf#page=32).
 
-La comprobación geométrica de la banda Sur de `U-45` (`193,0 × 44,0 m`) admite **`274` plazas** (`9` PMR por el criterio `1/33` y `265` estándar), cubriendo la demanda operativa y conservando las cajas de cribado de `44.151,20 m²` en base y `46.652,80 m²` (`334` plazas) en sensibilidad (`aparcamiento-operativo-u45.json`).
+La comprobación geométrica de la banda Sur de `U-45` (`193,0 × 44,0 m`) admite **`274` plazas** (`9` PMR por el criterio `1/33` y `265` estándar), cubriendo la demanda operativa y conservando las cajas de cribado de `44.151,20 m²` en base y `46.079,20 m²` (`334` plazas) en sensibilidad (`aparcamiento-operativo-u45.json`).
 
 Reservar un itinerario perimetral para bomberos y los espacios de intervención exigibles por fachada. Mantenerlos utilizables con los muelles y la espera ocupados. El retranqueo se mide por lindero con el planeamiento y las afecciones aplicables. Solo computar una banda de retranqueo para un uso exterior cuando ese uso esté permitido y su geometría y disponibilidad queden comprobadas. Dibujar las superficies exteriores como polígonos y medir su unión para contar una sola vez los usos compatibles.
 
@@ -64,15 +64,15 @@ La planta expide las piezas a la fábrica del cliente y no reserva una interfaz 
 La puerta geométrica de admisión es un **test bicapa sobre el GML oficial** de la parcela (o de la unión en agrupación), manteniendo fija la nave `U-45` comercial (`193,0 × 125,2 m`, `24.163,60 m²` PB / `25.603,60 m²` construidos):
 
 1. **Capa 1 (Edificación):** inscribir la nave `193,0 × 125,2 m` dentro del polígono edificable tras descontar los retranqueos edificatorios reales de cada lindero según la ordenanza. Se admiten solo rotaciones rígidas sin reflexión, conservando los muelles (`OP-IN`/`OP-OUT`) al Oeste y el bloque social `SUP-08` en la esquina Sureste.
-2. **Capa 2 (Usos exteriores):** en esa misma posición y orientación, inscribir la unión disjunta de playa común Oeste (`32 m` base / `35 m` sensibilidad), esperas (`2` / `4` plazas de `20 × 4 m`), vial perimetral PCI (`RD 164/2025`), aparcamiento operativo (`≥ 274` / `≥ 334` plazas) y pasos protegidos dentro de las superficies autorizadas por la ordenanza para cada uso. En admisión deben acreditarse los giros `RD 164/2025` (`7,2 m` libres y radios `5,3 / 12,5 m`), la fachada accesible (`≥ 95,46 m`, evaluando por superar `10.000 m²` si hacen falta accesos o tramos adicionales) con los apartaderos ocupados, y la segregación peatonal hacia `SUP-08` respecto a tráfico pesado y catering (`NTP 1076`, `NTP 1178`).
+2. **Capa 2 (Usos exteriores):** en esa misma posición y orientación, inscribir la unión disjunta de playa común Oeste (`32 m` en la plantilla de cribado), esperas (`2` plazas de `20 × 4 m` en base), vial perimetral PCI (`RD 164/2025`), aparcamiento operativo (`≥ 274` / `≥ 334` plazas) y pasos protegidos dentro de las superficies autorizadas por la ordenanza para cada uso. En admisión deben acreditarse los giros `RD 164/2025` (`7,2 m` libres y radios `5,3 / 12,5 m`), la fachada accesible (`≥ 95,46 m`, evaluando por superar `10.000 m²` si hacen falta accesos o tramos adicionales) con los apartaderos ocupados, y la segregación peatonal hacia `SUP-08` respecto a tráfico pesado y catering (`NTP 1076`, `NTP 1178`).
 
 Como plantillas suficientes de cribado del test bicapa se adoptan tres implantaciones exteriores admisibles (la configuración base actúa como puerta de entrada; la sensibilidad se registra y no excluye):
 
-| Plantilla exterior | Base (`32 m`, `≥ 274` plazas) | Sensibilidad (`35 m`, `≥ 334` plazas) | Desglose desde fachadas (O / E / S / N) |
+| Plantilla exterior | Base (`32 m`, `≥ 274` plazas) | Sensibilidad de aparcamiento (`≥ 334` plazas) | Desglose desde fachadas (O / E / S / N) |
 | --- | --- | --- | --- |
-| **Tipo A · Sur** | `241,0 × 183,2 m` (`44.151,20 m²`) | `244,0 × 191,2 m` (`46.652,80 m²`) | O `42/45` · E `6,0` · S `6,0+2,0+44,0/52,0` (`4/5` filas, `274/334` plazas) · N `6,0` |
-| **Tipo B · Este (longitudinal)** | `313,0 × 149,2 m` (`46.699,60 m²`) | `321,0 × 149,2 m` (`47.893,20 m²`) | O `42/45` · E `6,0+72,0=78,0` / `6,0+77,0=83,0` (`7/8` filas, `295/337` plazas, `9/11` PMR) · S `12,0` · N `12,0` |
-| **Tipo C · En L (Sureste)** | `285,0 × 170,7 m` (`48.649,50 m²`) | `299,5 × 170,7 m` (`51.124,65 m²`) | O `42/45` · E `50,0/61,5` (`4/5` filas) · S `33,5` (`2` filas) · N `12,0` (`306/348` plazas, `10/11` PMR) |
+| **Tipo A · Sur** | `241,0 × 183,2 m` (`44.151,20 m²`) | `241,0 × 191,2 m` (`46.079,20 m²`) | O `42` · E `6,0` · S `6,0+2,0+44,0/52,0` (`4/5` filas, `274/334` plazas) · N `6,0` |
+| **Tipo B · Este (longitudinal)** | `313,0 × 149,2 m` (`46.699,60 m²`) | `318,0 × 149,2 m` (`47.445,60 m²`) | O `42` · E `6,0+72,0=78,0` / `6,0+77,0=83,0` (`7/8` filas, `295/337` plazas, `9/11` PMR) · S `12,0` · N `12,0` |
+| **Tipo C · En L (Sureste)** | `285,0 × 170,7 m` (`48.649,50 m²`) | `299,5 × 170,7 m` (`50.441,85 m²`) | O `42` · E `50,0/61,5` (`4/5` filas) · S `33,5` (`2` filas) · N `12,0` (`306/348` plazas, `10/11` PMR) |
 
 En la sección de `n` filas de aparcamiento se aplica la misma fórmula que en la banda Sur (`5,0n + 6,5·⌈n/2⌉ + 4,0 + 2,5 + 4,5`, con la acera de `2,5 m` incluida en el módulo) más `6,0 m` de vial de intervención entre la fachada y las plazas. En el test poligonal real, en recta Norte sin parada ni curva la banda puede estrecharse localmente a `6,0 m` libres con apartadero local de servicio (`+3,5 m` y acuerdos); el frente Sureste (catering en `y = 0` y giro) no baja de `12,0 m`.
 

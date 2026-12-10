@@ -33,4 +33,4 @@ def test_aparcamiento_operativo_u45_concilia_y_mantiene_caja():
 
     caja = res["efecto_sobre_caja_parcela"]
     assert caja["caja_base_u45_m2"] == pytest.approx(44151.2)
-    assert caja["caja_sensibilidad_u45_m2"] == pytest.approx(46652.8)
+    assert caja["caja_sensibilidad_u45_m2"] == pytest.approx(46079.2)

@@ -65,9 +65,7 @@ Evaluación multicriterio (AHP y ponderación directa), precios, calendarios, in
 | [`calcular_sensibilidad_ahp.py`](emplazamiento/calcular_sensibilidad_ahp.py) | Sensibilidad de quince pesos y logística bajo el alcance declarado. |
 | [`cribar_plantilla_gml.py`](emplazamiento/cribar_plantilla_gml.py) | Criba un GML catastral contra las plantillas exteriores de U-45-COM. |
 | [`diagnosticar_maniobras_implantaciones.py`](emplazamiento/diagnosticar_maniobras_implantaciones.py) | Barridos completos hipotéticos para maniobras de carga en finalistas. |
-| [`ensayar_salidas_tarancon.py`](emplazamiento/ensayar_salidas_tarancon.py) | Ensayo de salidas desde muelles de I-12 hasta el lindero de calle París. |
 | [`evaluar_comparacion_emplazamientos.py`](emplazamiento/evaluar_comparacion_emplazamientos.py) | Balance de quince criterios de puntuación directa con incertidumbre conservada. |
-| [`exportar_base_cad_tarancon.py`](emplazamiento/exportar_base_cad_tarancon.py) | Exporta a DXF métrico la hipótesis de salidas de I-12 para AutoTURN. |
 | [`medir_cad_emplazamiento.py`](emplazamiento/medir_cad_emplazamiento.py) | Measure one named solid in a STEP file without changing the file. |
 
 ## Definición de piezas
