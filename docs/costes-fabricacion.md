@@ -298,7 +298,7 @@ documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
    extractores, compatibilidad de fresa `Ø160 mm` en ATC para `5 × TAP-01`,
    opcionales de `OP-20-1` y transporte/instalación), e inicio del censo
    eléctrico para el Bloque 3.
-5. **Bloque 4.3 — Estanterías y manutención interna:** base parcial de Nivel 3 (`2026-12-10`). La implantación sin tarifa queda fuera del total. Sigue abierto el contraste de flotas por servicio equivalente.
+5. **Bloque 4.3 — Estanterías y manutención interna:** **cerrado** (`2026-12-10`) como base parcial de Nivel 3. Lo que no tiene tarifa pública queda fuera del total y no sigue abierto. El parque tripulado físico no está dimensionado en el dato dueño, así que no se resta ni se deja pendiente. El saldo parcial no acredita la rentabilidad de la automatización.
 6. **Bloque 4.2b — Maquinaria especial y auxiliares:** resto del parque
    comercial vigente (`28` máquinas con cantidades `3 OP-80 / 4 OP-90 / 3 OP-120`
    más auxiliares y metrología `SUP-03`/`SUP-04`), valorado íntegramente en
