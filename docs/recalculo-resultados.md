@@ -1,12 +1,12 @@
-# Propuesta para evitar recálculos en U-45
+# Propuesta para evitar recálculos en el repositorio
 
-Git conserva el código y las versiones de la copia portable. SQLite conserva los resultados publicados. La decisión de repetir una simulación depende de los valores que recibe y del comportamiento del modelo que los procesa.
+Git conserva el código y las versiones de la copia portable. SQLite conserva los resultados publicados. La misma regla se aplica a los cálculos de fabricación, costes, emplazamiento, geometría, plantilla y simulación. Se repite el trabajo cuando cambian las entradas efectivas o una operación que puede cambiar el resultado. También se aplica a los productores que generan archivos fuera de SQLite.
 
 ## Qué ocurre hoy
 
 - [`verificar`](../scripts/infra/gestionar_datos.py#L52) comprueba la integridad del almacén, las huellas y la equivalencia de los documentos reconstruidos. Esa comprobación sigue siendo necesaria para recuperar y validar la copia portable.
 - [`vigencia`](../scripts/infra/gestionar_datos.py#L311) informa de diferencias en las dependencias declaradas. La consulta global comprueba referencias directas. La consulta de un documento también sigue los derivados que declaran huellas. Ambos modos terminan sin ejecutar productores. `--solo-datos` excluye las discrepancias de código y las rutas ausentes.
-- Los productores de [intralogística](../scripts/simulacion/dimensionar_intralogistica_u45.py#L1456) y [muelles](../scripts/simulacion/dimensionar_muelles_des_u45.py#L217) incluyen en el documento de salida las huellas completas de sus entradas. Si se regenera solo para actualizar una huella, la salida cambia incluso cuando conserva los mismos valores técnicos. El siguiente consumidor puede entonces pedir otra revisión por el mismo cambio editorial.
+- Productores de distintos ámbitos incluyen en la salida las huellas completas de sus entradas. Si se regenera solo para actualizar una huella, la salida cambia incluso cuando conserva los mismos valores técnicos. El siguiente consumidor puede entonces pedir otra revisión por el mismo cambio editorial. Hay ejemplos en [coste laboral](../scripts/fabricacion/calcular_costes_laboral.py#L325), [sensibilidad AHP](../scripts/emplazamiento/calcular_sensibilidad_ahp.py#L321), [encaje comercial](../scripts/distribucion_planta/calcular_encaje_comercial.py#L1040) e [intralogística](../scripts/simulacion/dimensionar_intralogistica_u45.py#L1456).
 - El test de [reproducibilidad de intralogística](../tests/simulacion/test_intralogistica_automatizada_u45.py#L174) ejecuta el cálculo completo y compara el documento entero. Desde `e81b9ac`, ese test y el equivalente de cobertura de turno están marcados como `slow`. Las [pruebas rápidas](../tests/README.md#cómo-ejecutar) excluyen esas campañas, pero la [prueba del resultado publicado de muelles](../tests/simulacion/test_dimensionar_muelles_des_u45.py#L191) todavía compara un bloque con huellas completas.
 
 ## Cuándo ejecutar
@@ -15,15 +15,28 @@ Git conserva el código y las versiones de la copia portable. SQLite conserva lo
 | --- | --- |
 | Prosa, formato o una métrica que el consumidor no lee | Conservar el cálculo de ese consumidor. Revisar la presentación o el esquema si se editaron. |
 | Valor, unidad, ID, orden o condición que el consumidor utiliza y que cambia su entrada efectiva | Ejecutar el cálculo afectado. Revisar en cada consumidor directo qué valores publicados cambiaron antes de ejecutar el siguiente. |
-| Modelo, motor importado, muestreo, parámetros, semilla, número de réplicas, horizonte o dependencia de ejecución que puede alterar el resultado | Ejecutar la campaña afectada con su configuración de publicación y comprobar sus resultados. Una refactorización de efecto incierto requiere la regresión del cálculo afectado. |
+| Fórmula, código importado, parámetros, configuración o versión de una herramienta que puede alterar el resultado | Ejecutar el cálculo afectado con su configuración de publicación y comprobar los resultados. Una refactorización de efecto incierto requiere la regresión del cálculo afectado. |
 | Falta un resultado o una entrada, cambió el esquema de una entrada o no se puede acreditar la equivalencia | Revisar primero la entrada o el resultado intermedio. Ejecutar el productor afectado si el resultado falta o la equivalencia no puede verificarse con el registro disponible. |
-| Cambio exclusivo de un campo publicado que no interviene en la simulación | Actualizar ese campo, sus validaciones y los consumidores que lo usan. Conservar la campaña si las entradas efectivas siguen siendo las mismas. |
+| Cambio exclusivo de un campo publicado que no interviene en el cálculo | Actualizar ese campo, sus validaciones y los consumidores que lo usan. Conservar el cálculo si las entradas efectivas siguen siendo las mismas. |
 
 Un cambio de commit sirve para localizar código y datos que conviene revisar. Git versiona el `.sqlite.gz` como un binario completo y puede haber cambios locales antes del commit. Para comprobar un dato hay que comparar el valor de la copia de referencia con el de la copia de trabajo. Una coincidencia de huellas declaradas tampoco cubre código o dependencias que el productor nunca registró.
 
 Por ejemplo, intralogística usa `MotorManutencion` y construye una referencia determinista para el contraste del núcleo. Esta referencia también consulta los tiempos de ruta y el recuento de puestos. Revisar esas entradas antes de reutilizar el contraste. [Contraste del núcleo](../scripts/simulacion/dimensionar_intralogistica_u45.py#L775) · [Referencia determinista](../scripts/simulacion/simulacion_determinista/simulacion_determinista.py#L22)
 
 Si una entrada se obtiene de otro cálculo, hay que resolver primero los cambios efectivos de ese productor. Comparar un resultado intermedio todavía sin actualizar con el resultado anterior puede dar una coincidencia engañosa. Una vez actualizado o revisado, se detiene la propagación en cada consumidor que sigue recibiendo los mismos valores.
+
+## Aplicación fuera de simulación
+
+| Caso | Qué comprobar antes de volver a ejecutar |
+| --- | --- |
+| Coste laboral | Su lector ya extrae dotaciones, horarios, volumen y mantenimiento. Comparar esos parámetros y revisar las tarifas, fórmulas o condiciones del modelo que hayan cambiado. La huella completa de cobertura solo aporta procedencia. [Entradas y modelo](../scripts/fabricacion/calcular_costes_laboral.py#L185) |
+| Emplazamiento | En el AHP, revisar los pesos, notas de evaluación y datos logísticos empleados. Una edición de la justificación que no cambie esos valores requiere revisar la publicación. [Sensibilidad AHP](../scripts/emplazamiento/calcular_sensibilidad_ahp.py#L236) |
+| CAD y fabricación | El cálculo mecánico de tapa carga sólidos STEP, además de parámetros de material, amarre y corte. Un STEP sustituido requiere comprobar la geometría usada. Si no hay una comparación fiable, repetir la validación afectada. La huella del archivo sirve para comprobar qué entrada se utilizó. [Cálculo mecánico](../scripts/fabricacion/amarres/calcular_mecanica_tapa.py#L330) |
+| Presentación y fuentes externas | Un cambio solo en el renderizado del encaje requiere regenerar el HTML a partir del resultado válido. Un PDF reemplazado requiere verificar el archivo y revisar los datos o la justificación extraídos. Se actualizan los cálculos que usen datos cambiados y las publicaciones que citen la fuente. [Renderizado](../scripts/distribucion_planta/calcular_encaje_comercial.py#L1166) · [Gestión de fuentes](gestion-fuentes.md) |
+
+Aplicar primero la regla con los lectores y comandos existentes. Los cálculos baratos se pueden repetir cuando comprobar equivalencia dé más trabajo que ejecutarlos. Donde una comprobación manual falle con frecuencia o el ahorro sea apreciable, añadir una comparación local de los valores que ya prepara el productor. El inventario de `vigencia` ayuda a detectar referencias declaradas. Su cobertura es parcial y no sustituye revisar las lecturas e importaciones efectivas. Un registro central de dependencias solo tendría sentido si varios productores muestran la misma necesidad.
+
+En una comprobación en memoria con el lector y el modelo de coste laboral, añadir una nota al documento de cobertura dejó iguales los resultados del modelo. Aumentar en uno el número de conductores sí cambió el coste anual. El ensayo mantuvo las huellas almacenadas y aisló el efecto de los valores de entrada.
 
 ## Piloto propuesto
 
