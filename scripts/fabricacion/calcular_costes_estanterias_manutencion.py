@@ -24,30 +24,6 @@ TARIFA = {
     "TERMICO_OP80": (TERMICO, TERMICO, TERMICO),
 }
 
-# Tarifas recuperadas de 39352f4; los enlaces se contrastaron el 2026-12-10.
-FUENTES = {
-    "BITO": {"url": "https://shop.bito.com/es-es/p/estanterias-para-palets-modulo-adicional-peso-por-palet-1000-kg-p109498/115978/3098851", "consulta": "2026-12-10", "condiciones": "379 € sin IVA ni envío por módulo adicional de 2,50 m y 6 palets europeos; anclajes incluidos, montaje excluido."},
-    "KPC": {"url": "https://microrriego.org/uploads/o_1jtnf26pcthc11sli3g17ioc89a.pdf", "consulta": "2026-12-10", "condiciones": "Tarifa 2026, FBR20-8: 34.228 € sin IVA, batería de plomo y cargador; precio informativo sujeto a cambios."},
-    "MIR": {"url": "https://elmark-automation.com/shop/mobile-industrial-robots/autonomous-pallet-truck-mir1200-pallet-jack", "consulta": "2026-12-10", "condiciones": "MiR1200: precio desde 137.025 € netos; capacidad 1.200 kg. El anuncio cita tres baterías de ion-litio; la integración no entra en ese precio."},
-    "MP2000": {"url": "https://www.rh-bots.com/robots/mp2000/", "consulta": "2026-12-10", "condiciones": "Pudu MP2000: 30.000 € más IVA; carga útil nominal 2.000 kg; horquillas de 80 a 200 mm. No acredita cesta térmica, entorno de horno ni estación de carga."},
-    "T150": {"url": "https://www.rh-bots.com/robots/t150/", "consulta": "2026-12-10", "condiciones": "Pudu T150, página viva: 9.500 € más IVA y carga máxima 150 kg. Hay versión Lifting sin precio propio. No se adopta en el total."},
-    "TORKKA": {"url": "https://torkka.com/es/modelos/fe-fb20/", "consulta": "2026-12-10", "condiciones": "FE FB20: 20.400 € sin IVA, con batería de 11,6 kWh y cargador de 80 V/65 A incluidos; transporte aparte, tarifa hasta 31-12-2026. No se suma otra batería."},
-    "TVL151": {"url": "https://ep-store.com/es/products/carretillas-elevadoras-electricas/tvl151", "consulta": "2026-12-10", "condiciones": "EP TVL151: 15.999 € sin IVA, 1.500 kg, batería de litio y cargador integrado de 35 A incluidos. Cota baja del residual; no acredita la rampa."},
-    "MB": {"url": "https://www.europeadecarretillas.com/carretilla-elevadora-electrica-4-ruedas-mb-forklift-efl303-litio-80v-205ah-3751015.html", "consulta": "2026-12-10", "condiciones": "EFL303: 24.900 € sin impuestos; la ficha describe batería y cargador, sin confirmar su inclusión en el precio."},
-    "AMS": {"url": "https://esd.equipment/de/bosch-3842560814.html", "consulta": "2026-12-10", "condiciones": "AMS 2.0: 2.991,46 € netos por vehículo y año; integración y compatibilidad no acreditadas. No es la puesta en marcha."},
-    "LIS": {"url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328", "consulta": "2026-12-10", "condiciones": "Art. 12.1.a: transporte interno y mobiliario, máximo lineal 10 % y período máximo 20 años. Se clasifican las estanterías como mobiliario de almacén; las baterías incluidas no son activos separados y la licencia anual no es software amortizable."},
-    "INTERES_LEGAL_2023": {"url": "https://www.boe.es/eli/es/l/2022/12/23/31", "fecha_norma": "2022-12-23", "condiciones": "Ley 31/2022, disposición adicional 42: interés legal del dinero del 3,25 % hasta el 31-12-2023. Referencia histórica para sensibilidad, no oferta de financiación ni tipo vigente supuesto."},
-    "TOPREGAL_MONTANTE": {"url": "https://www.topregal.es/es/estanterias-pales/tipo-pr9000/piezas-sueltas-y-accesorios/estanterias-de-paletizacion-pr9000-montantes/", "consulta": "2026-12-10", "condiciones": "Montantes PR9000 de fondo 80 cm, con 21 % de IVA: 129,90 € a 2,5 m, 142,90 € a 3 m y 170,90 € a 3,5 m. El rango de catálogo acaba en 7,5 m. No se adopta."},
-    "BITO_P25_OCASION": {"url": "https://www.werktuigen.nl/30%2C80+lfm+bito+p25+12+palettenregal-h+8%2C40+m+%7C+t+1%2C10+m+%7C+2.700+kg%2Ffach/wt-232-95471", "consulta": "2026-12-10", "condiciones": "Lote usado BITO P25: 12 bastidores de 8,40 m, 88 travesaños de 2,70 m y 176 pasadores; 30,8 m lineales por 3.920 € sin IVA. Carga declarada 2.700 kg por nivel. Transporte y montaje aparte. No se adopta."},
-}
-REFERENCIAS = {
-    "ALM_5N_RETRACTIL": ("KPC", "KPC", "MIR", "Retráctil tripulada, con batería de plomo y cargador en la tarifa. No hay factor de automatización ni se acredita la carga residual a 7,20 m."),
-    "TALLER_AL_HORIZ": ("MIR", "MIR", "MIR", "Cubre 1.200 kg frente a bastidor de hasta 1.000 kg. No acredita la interfaz ni incluye la integración."),
-    "TALLER_FE_HORIZ": ("MIR", "MIR", "MIR", "Cubre 1.200 kg frente a bastidor de hasta 1.000 kg. No acredita la cuna ni incluye la integración."),
-    "TERMICO_OP80": ("MP2000", "MP2000", "MP2000", "Peldaño de catálogo por encima de la cesta de 1.500 kg. No acredita la cesta, el horno ni la integración."),
-    "tripulado_residual": ("TORKKA", "TVL151", "MB", "Lectura y cota baja incluyen batería y cargador. La cota alta no confirma esa inclusión. Ninguna acredita la rampa."),
-}
-
 
 def _leer_entradas():
     tecnico = datos.load(TECNICO)
@@ -88,15 +64,7 @@ def calcular_modelo(e):
     partidas += [_linea(id_, detalle[id_]["fisicos"], *TARIFA[id_]) for id_ in TARIFA]
     partidas.append(_linea("tripulado_residual", resumen["equipos_tripulados_residuales_en_servicio"], RESIDUAL, RESIDUAL_BAJO, RESIDUAL_ALTO))
     celda_n = detalle["CUL01_CELDA"]["fisicos"]
-    no_adoptadas = [{"id": "CUL01_CELDA", "cantidad": celda_n, "tarifa_eur": CELDA, "importe_eur": 0.0,
-                     "fuente": "T150", "limite": "9.500 € más IVA y 150 kg en página viva. Dos culatas en bruto suman 30,85 kg y la tara del soporte no figura, así que no se acredita el límite de 150 kg. La variante Lifting no tiene precio propio."}]
-    for partida in partidas:
-        id_ = partida["id"]
-        if id_.startswith("estanterias_"):
-            refs = ("BITO", "BITO", "BITO", "Módulo adicional de 2,50 m para europalet; no acredita la configuración 5N ni la coronación de 8,70 m del diseño.")
-        else:
-            refs = REFERENCIAS[id_]
-        partida.update({"fuente_lectura": refs[0], "fuente_min": refs[1], "fuente_max": refs[2], "limite": refs[3]})
+    no_adoptadas = [{"id": "CUL01_CELDA", "cantidad": celda_n, "tarifa_eur": CELDA, "importe_eur": 0.0}]
     capex = round(sum(p["importe_eur"] for p in partidas), 2)
     capex_min = round(sum(p["importe_min_eur"] for p in partidas), 2)
     capex_max = round(sum(p["importe_max_eur"] for p in partidas), 2)
@@ -125,12 +93,8 @@ def calcular_modelo(e):
     escenarios["reserva_compartida_fe_termico"] = {"origen": "8_standby_compartido_fe_y_termico", "delta_fisicos": reserva["delta_fisicos_vs_base"], "fisicos_totales": reserva["fisicos_totales"], "standby_totales": reserva["standby_totales"], "delta_eur_si_mir": reserva["delta_fisicos_vs_base"] * SUELO, "delta_eur_si_mp2000": reserva["delta_fisicos_vs_base"] * TERMICO, "limite": "El dato técnico no identifica el vehículo retirado."}
     cuota = capex * INTERES_RENTING / (1 - (1 + INTERES_RENTING) ** -PLAZO_RENTING)
     return {
-        "alcance": "Base parcial de equipos con comparables de alcance limitado. Las partidas sin tarifa o sin factor de catálogo quedan fuera del total, no pendientes.",
-        "fuentes": FUENTES,
-        "estanterias_altura": {"decision": "no_extrapolada", "fuente": "TOPREGAL_MONTANTE",
-                               "motivo": "Entre 2,5 m y 3,5 m el montante sube 13 € y luego 28 € por cada 0,5 m, IVA incluido. El factor no es estable y el rango publicado acaba en 7,5 m, por debajo de la coronación de 8,70 m. Se mantiene el módulo BITO de 2,50 m.",
-                               "ocasion": {"decision": "no_adoptada", "fuente": "BITO_P25_OCASION", "altura_m": 8.4, "longitud_m": 30.8, "precio_sin_iva_eur": 3920.0, "eur_por_m": round(3920.0 / 30.8, 2),
-                                           "motivo": "Comparable usado de 8,40 m. No se reparte sobre los huecos del diseño: el lote no es equipo nuevo, no mide 8,70 m y la cantidad del proyecto no está en metros lineales. El montaje no está incluido."}},
+        "estanterias_altura": {"decision": "no_extrapolada",
+                               "ocasion": {"decision": "no_adoptada", "altura_m": 8.4, "longitud_m": 30.8, "precio_sin_iva_eur": 3920.0, "eur_por_m": round(3920.0 / 30.8, 2)}},
         "excluido_sin_valorar": [
             "montaje, protecciones y señalización: sin precio ni factor de catálogo",
             "estaciones P&D: el objeto no está definido como equipo y no hay tarifa de la estación",
