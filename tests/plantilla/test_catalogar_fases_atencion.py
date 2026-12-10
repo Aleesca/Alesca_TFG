@@ -6,13 +6,35 @@ from collections import Counter, defaultdict
 import pytest
 
 import almacen_datos as datos
-from catalogar_fases_atencion import ABS_TOL_S, DESTINO, calcular, validar
+import catalogar_fases_atencion as fases_atencion
+from catalogar_fases_atencion import (
+    ABS_TOL_S,
+    DESTINO,
+    calcular,
+    leer_catalogo,
+    validar,
+)
 from simulacion_determinista.simulacion_determinista import construir_referencia
+
+
+def test_leer_catalogo_atiende_al_contenido_ante_una_huella_distinta(monkeypatch):
+    original = datos.load(DESTINO)
+    ruta = next(iter(original["fuentes_sha256"]))
+    digest = datos.digest
+    monkeypatch.setattr(datos, "digest", lambda p: "0" * 64 if p == ruta else digest(p))
+
+    assert leer_catalogo() == original
+
+    cambiado = calcular()
+    cambiado["operaciones"][0]["recurso"] = "cambio técnico"
+    monkeypatch.setattr(fases_atencion, "calcular", lambda: cambiado)
+    with pytest.raises(ValueError, match="cambió su contenido"):
+        leer_catalogo()
 
 
 def test_catalogo_concilia_con_ciclos_y_preparaciones_del_motor():
     catalogo = calcular()
-    assert datos.load(DESTINO) == catalogo
+    assert datos.mismo_resultado(datos.load(DESTINO), catalogo)
     referencia = construir_referencia()
     fases = defaultdict(list)
     operaciones = [op for op in catalogo["operaciones"] if op["escenario"] != "E0"]

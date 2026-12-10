@@ -404,7 +404,7 @@ def main():
         except (ValueError, TypeError, OSError) as error:
             print(json.dumps({"error": str(error)}, ensure_ascii=False, indent=2))
             return 2
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print(json.dumps({"alcance": "procedencia", **result}, ensure_ascii=False, indent=2))
         return 0 if result["estado"] == "coinciden" else 1
     if args.accion == "inventario":
         result = inventory()

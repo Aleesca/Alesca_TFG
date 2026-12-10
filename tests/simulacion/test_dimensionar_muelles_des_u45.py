@@ -1,8 +1,5 @@
 """Pruebas de verificación, invariantes físicos y reproducibilidad del DES de muelles."""
 
-from copy import deepcopy
-from unittest.mock import Mock
-
 import numpy as np
 import pytest
 
@@ -191,54 +188,13 @@ def test_alineacion_agv_y_no_ic_degenerado():
     assert m["cota_sup_95_regla_del_tres_replicas"] == pytest.approx(3.0 / 24.0)
 
 
-@pytest.mark.parametrize(
-    ("caso", "estado", "mensaje"),
-    [
-        ("huella", 0, "Coinciden los datos publicados"),
-        ("informe", 1, "cambios en los datos del informe"),
-        ("carga", 1, "Hace falta una campaña"),
-        ("dias", 1, "Hace falta una campaña"),
-        ("semilla", 1, "Hace falta una campaña"),
-        ("ausente", 1, "Falta el resultado publicado"),
-    ],
-)
-def test_comprobar_entradas_no_ejecuta_ni_publica(monkeypatch, capsys, caso, estado, mensaje):
-    publicado = datos.load(mod.DESTINO)
-    actuales = deepcopy(publicado["entradas_repositorio"])
-    argv = ["dimensionar_muelles_des_u45.py", "--comprobar-entradas"]
-    if caso == "huella":
-        actuales["sha256_fuentes"] = {}
-    elif caso == "informe":
-        actuales["op_in_m2"] += 1
-    elif caso == "carga":
-        actuales["carga_residual_agv"]["s01_min_por_lote_camion_out"] += 1
-    elif caso == "dias":
-        argv.extend(["--dias", "1"])
-    elif caso == "semilla":
-        monkeypatch.setattr(mod, "SEMILLA", publicado["semilla"] + 1)
-    elif caso == "ausente":
-        monkeypatch.setattr(datos, "load", Mock(side_effect=FileNotFoundError))
-
-    simular = Mock()
-    publicar = Mock()
-    monkeypatch.setattr(mod.sys, "argv", argv)
-    monkeypatch.setattr(mod, "leer_entradas_repositorio", lambda: actuales)
-    monkeypatch.setattr(mod, "ejecutar_campana", simular)
-    monkeypatch.setattr(datos, "save", publicar)
-
-    assert mod.main() == estado
-    assert mensaje in capsys.readouterr().out
-    simular.assert_not_called()
-    publicar.assert_not_called()
-
-
 def test_resultado_canonico_y_coherencia_u45():
     guardado = datos.load(mod.DESTINO)
     entradas = mod.leer_entradas_repositorio()
-    anteriores = guardado["entradas_repositorio"]
-    assert {k: v for k, v in anteriores.items() if k != "sha256_fuentes"} == {
-        k: v for k, v in entradas.items() if k != "sha256_fuentes"
-    }
+    assert datos.mismo_resultado(
+        {"entradas_repositorio": guardado["entradas_repositorio"]},
+        {"entradas_repositorio": entradas},
+    )
 
     esp = guardado["verificacion_espacial_u45"]
     assert esp["validacion_layout_completa"] is False

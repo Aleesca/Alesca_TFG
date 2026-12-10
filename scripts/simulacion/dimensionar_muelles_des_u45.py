@@ -218,58 +218,6 @@ def leer_entradas_repositorio() -> dict:
     }
 
 
-def _carga_campana(entradas: dict) -> dict:
-    carga = entradas["carga_residual_agv"]
-    return {
-        "carga_s01_por_camion_min": carga["s01_min_por_lote_camion_out"],
-        "carga_s02_por_camion_min": carga["s02_min_por_lote_camion_in"],
-        "carga_aux_planta_dia_min": carga["carga_auxiliar_planta_min_por_jornada"],
-        "lotes_aux_dia": carga["lotes_auxiliares_planta_por_jornada"],
-    }
-
-
-def _horizonte_campana(entradas: dict, replicas: int, warmup: int, dias: int) -> dict:
-    return {
-        "replicas": replicas,
-        "dias_warmup": warmup,
-        "dias_medicion": dias,
-        "camiones_programados_dia": entradas["citas_dia_in"] + entradas["citas_dia_out"],
-    }
-
-
-def _comprobar_entradas(entradas: dict, replicas: int, dias: int) -> int:
-    """Compara datos publicados sin ejecutar ni reescribir la campaña."""
-    try:
-        publicado = datos.load(DESTINO)
-    except FileNotFoundError:
-        print("Falta el resultado publicado. Hace falta una campaña.")
-        return 1
-
-    try:
-        anteriores = publicado["entradas_repositorio"]
-        misma_carga = _carga_campana(anteriores) == _carga_campana(entradas)
-        mismo_horizonte = publicado["horizonte_simulacion"] == _horizonte_campana(
-            entradas, replicas, DIAS_WARMUP, dias
-        )
-        misma_semilla = publicado["semilla"] == SEMILLA
-    except (KeyError, TypeError):
-        print("La publicación carece de entradas comparables. Hace falta revisar la campaña.")
-        return 1
-
-    if not (misma_carga and mismo_horizonte and misma_semilla):
-        print("Cambió la carga, el horizonte o la semilla. Hace falta una campaña.")
-        return 1
-
-    actuales = {campo: valor for campo, valor in entradas.items() if campo != "sha256_fuentes"}
-    previas = {campo: valor for campo, valor in anteriores.items() if campo != "sha256_fuentes"}
-    if actuales != previas:
-        print("La carga, el horizonte y la semilla coinciden. Hay cambios en los datos del informe.")
-        return 1
-
-    print("Coinciden los datos publicados, el horizonte y la semilla. Revisa el modelo y sus dependencias antes de reutilizar la campaña.")
-    return 0
-
-
 def generar_camiones_campana(
     esc: EscenarioDES, dias_totales: int, rng_lleg, rng_serv, rng_man
 ) -> list[Camion]:
@@ -870,6 +818,10 @@ def _correr_replica_crn(tarea: tuple) -> tuple[str, dict[int, dict[str, dict]]]:
                 n_in=cfg["n_in"],
                 n_out=cfg["n_out"],
                 n_operarios=esc.n_operarios,
+                carga_s01_por_camion_min=carga_res["s01_min_por_lote_camion_out"],
+                carga_s02_por_camion_min=carga_res["s02_min_por_lote_camion_in"],
+                carga_aux_planta_dia_min=carga_res["carga_auxiliar_planta_min_por_jornada"],
+                lotes_aux_dia=carga_res["lotes_auxiliares_planta_por_jornada"],
                 plazas_espera=plazas_esp,
                 dias_warmup=dias_warmup,
                 dias_medicion=dias_medicion,
@@ -877,7 +829,6 @@ def _correr_replica_crn(tarea: tuple) -> tuple[str, dict[int, dict[str, dict]]]:
                 mttr_muelle_min=esc.mttr_muelle_min,
                 cv_mttr=esc.cv_mttr,
                 rng_averia=np.random.default_rng(s_av),
-                **carga_res,
             )
     return esc.id, salida
 
@@ -987,7 +938,7 @@ def verificar_casos_deterministas(entradas: dict) -> dict:
         }
 
     cam_d2 = generar_camiones_campana(d0, 8, rng_cero, rng_cero, rng_cero)
-    carga_res = _carga_campana(entradas)
+    carga_res = entradas["carga_residual_agv"]
     d2_out = {}
     for clave_d2, flujo_av, t_off in (
         ("D2_parada_aislada_8h_muelle_IN", "IN", 380.0),
@@ -1000,11 +951,14 @@ def verificar_casos_deterministas(entradas: dict) -> dict:
                 n_in=n_in,
                 n_out=n_out,
                 n_operarios=2,
+                carga_s01_por_camion_min=carga_res["s01_min_por_lote_camion_out"],
+                carga_s02_por_camion_min=carga_res["s02_min_por_lote_camion_in"],
+                carga_aux_planta_dia_min=carga_res["carga_auxiliar_planta_min_por_jornada"],
+                lotes_aux_dia=carga_res["lotes_auxiliares_planta_por_jornada"],
                 plazas_espera=PLAZAS_ESPERA_SENS,
                 dias_warmup=1,
                 dias_medicion=7,
                 averia_puntual=(flujo_av, 0, 2 * JORNADA_MIN + t_off, 480.0),
-                **carga_res,
             )
             det_av = r["detalle_averia_puntual"] or {}
             d2_out[clave_d2][cfg_id] = {
@@ -1039,7 +993,7 @@ def ejecutar_campana(
 ) -> dict:
     """Ejecuta verificación determinista, matriz estocástica CRN (2 y 4 plazas) y sensibilidades."""
     verif = verificar_casos_deterministas(entradas)
-    carga_res = _carga_campana(entradas)
+    carga_res = entradas["carga_residual_agv"]
     plazas_matriz = (PLAZAS_ESPERA_BASE, PLAZAS_ESPERA_SENS)
 
     ss_base = np.random.SeedSequence(SEMILLA)
@@ -1139,7 +1093,12 @@ def ejecutar_campana(
 
     return {
         "semilla": SEMILLA,
-        "horizonte_simulacion": _horizonte_campana(entradas, replicas, dias_warmup, dias_medicion),
+        "horizonte_simulacion": {
+            "replicas": replicas,
+            "dias_warmup": dias_warmup,
+            "dias_medicion": dias_medicion,
+            "camiones_programados_dia": entradas["citas_dia_in"] + entradas["citas_dia_out"],
+        },
         "entradas_repositorio": entradas,
         "verificacion_determinista_y_extremos": verif,
         "escenarios_estocasticos": matriz_2pl,
@@ -1199,31 +1158,22 @@ def _imprimir_resumen(res: dict) -> None:
                 )
 
 
-def main() -> int:
+def main() -> None:
     parser = argparse.ArgumentParser(description="Dimensionado DES de muelles U-45-COM")
     parser.add_argument("--replicas", type=int, default=REPLICAS_BASE)
     parser.add_argument("--dias", type=int, default=None)
     parser.add_argument("--procesos", type=int, default=min(8, max(1, os.cpu_count() or 1)))
-    modo = parser.add_mutually_exclusive_group()
-    modo.add_argument("--solo-imprimir", action="store_true")
-    modo.add_argument(
-        "--comprobar-entradas",
-        action="store_true",
-        help="compara los datos con la publicación sin simular ni escribir",
-    )
+    parser.add_argument("--solo-imprimir", action="store_true")
     args = parser.parse_args()
 
     entradas = leer_entradas_repositorio()
     dias = entradas["dias_base_235"] if args.dias is None else args.dias
-    if args.comprobar_entradas:
-        return _comprobar_entradas(entradas, args.replicas, dias)
     res = ejecutar_campana(entradas, replicas=args.replicas, dias_medicion=dias, procesos=args.procesos)
     _imprimir_resumen(res)
     if not args.solo_imprimir:
         datos.save(DESTINO, res, ensure_ascii=False, indent=2)
         print(f"\nGuardado en SQLite: {DESTINO.relative_to(ROOT).as_posix()}")
-    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

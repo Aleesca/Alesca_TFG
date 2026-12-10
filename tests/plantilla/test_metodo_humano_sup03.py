@@ -8,7 +8,7 @@ from analizar_metodo_humano_sup03 import DESTINO, calcular
 
 def test_metodo_humano_y_sup03_concilian():
     res = calcular()
-    assert datos.load(DESTINO) == res
+    assert datos.mismo_resultado(datos.load(DESTINO), res)
 
     cul = res["controles_culata"]
     assert cul["reserva_catalogo_total_s_entrada"] == pytest.approx(1500.0)

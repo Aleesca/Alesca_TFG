@@ -91,6 +91,78 @@ def test_escritura_directa_y_restauracion(store):
     assert not A.exists(path)
 
 
+def test_publicacion_detiene_cascada_de_procedencia(store, monkeypatch):
+    repo, _ = store
+    A.import_repository()
+    fuente = repo / "data/fabricacion/entrada.json"
+    derivado = repo / "data/fabricacion/resultados/carga.json"
+    consumidor = repo / "data/costes/resultados/coste.json"
+    referencia = fuente.relative_to(repo).as_posix()
+
+    def producir():
+        huella = A.digest(fuente)
+        A.save(
+            derivado,
+            {
+                "carga": A.load(fuente)["valor"] * 2,
+                "fuentes_sha256": {referencia: huella},
+                "entradas_repositorio": {"sha256_fuentes": {referencia: huella}},
+                "huellas_sha256": [{"archivo": referencia, "sha256": huella}],
+            },
+        )
+
+    A.save(fuente, {"valor": 4, "nota": "original"})
+    producir()
+    huella_derivado = A.digest(derivado)
+    A.save(
+        consumidor,
+        {
+            "coste": 20,
+            "fuentes_internas_sha256": {
+                derivado.relative_to(repo).as_posix(): huella_derivado
+            },
+        },
+    )
+
+    A.save(fuente, {"valor": 4, "nota": "editada"})
+    with monkeypatch.context() as no_publicar:
+        def inesperado(*args, **kwargs):
+            pytest.fail("Una huella interna distinta no debe publicar el resultado")
+
+        no_publicar.setattr(A, "_publish", inesperado)
+        producir()
+    assert A.digest(derivado) == huella_derivado
+    assert G.freshness()["documentos_con_discrepancias"] == 1
+    assert G.freshness(consumidor.relative_to(repo).as_posix())["diferencias"] == []
+
+    A.save(fuente, {"valor": 5, "nota": "editada"})
+    producir()
+    assert A.load(derivado)["carga"] == 10
+    assert A.digest(derivado) != huella_derivado
+    assert G.freshness()["documentos_con_discrepancias"] == 1
+    assert G.freshness(consumidor.relative_to(repo).as_posix())["diferencias"][0][
+        "archivo"
+    ] == derivado.relative_to(repo).as_posix()
+
+
+def test_publicar_preserva_cambios_de_evidencia_y_tipado(store):
+    repo, _ = store
+    A.import_repository()
+    destino = repo / "data/definicion-piezas/resultados/validacion.json"
+    publicado = {"valor": 1, "huellas_sha256": {"data/pieza.step": "0" * 64}}
+    A.save(destino, publicado)
+    publicado["huellas_sha256"]["data/pieza.step"] = "1" * 64
+    A.save(destino, publicado)
+    assert A.load(destino) == publicado
+    A.save(destino, {**publicado, "valor": True})
+    assert A.load(destino)["valor"] is True
+
+    A.save(destino, {"huellas_sha256": {"data/medida.json": "2" * 64}})
+    evidencia = {"huellas_sha256": {"data/medida.json": "3" * 64}}
+    A.save(destino, evidencia, actualizar_procedencia=True)
+    assert A.load(destino) == evidencia
+
+
 def test_error_no_publica_cambios(store):
     repo, _ = store
     A.import_repository()

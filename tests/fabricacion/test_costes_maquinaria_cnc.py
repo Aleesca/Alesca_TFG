@@ -32,7 +32,7 @@ def _check_flota(res: dict, buenas: int) -> None:
 def test_costes_maquinaria_cnc_y_sensibilidades():
     entradas = mod._leer_entradas()
     calc = mod.calcular_modelo(entradas)
-    assert calc == datos.load(mod.DESTINO)
+    assert datos.mismo_resultado(datos.load(mod.DESTINO), calc)
 
     buenas = calc["parametros_internos_nivel_1"]["programa"]["buenas_por_familia"]
     base = calc["totales_base"]

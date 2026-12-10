@@ -290,8 +290,6 @@ evalúa la recepción y la expedición bajo el programa `V300000` con
 y las mismas llegadas y servicios entre variantes de dotación. El [cribado
 determinista](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py)
 es la referencia para verificar la jornada nominal de `1 IN + 1 OUT`.
-Antes de repetir la campaña por un cambio en los datos, se pueden
-[comparar sus entradas con las publicadas](recalculo-resultados.md#primera-integración-en-muelles).
 
 La playa permite una maniobra simultánea y da prioridad a las salidas. Se
 ensayan `2` y `4` posiciones físicas de `20 × 4 m`. Cuando están llenas,

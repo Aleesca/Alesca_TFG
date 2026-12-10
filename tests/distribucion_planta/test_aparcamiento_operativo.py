@@ -6,7 +6,7 @@ from calcular_aparcamiento_operativo import DESTINO, calcular
 
 def test_aparcamiento_operativo_u45_concilia_y_mantiene_caja():
     res = calcular()
-    assert datos.load(DESTINO) == res
+    assert datos.mismo_resultado(datos.load(DESTINO), res)
     assert res["cambia_caja_exterior_u45"] is False
 
     op = res["escenarios_demanda"]["operativo_base"]

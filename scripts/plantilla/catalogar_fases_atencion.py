@@ -898,11 +898,13 @@ def calcular():
 
 
 def leer_catalogo():
-    """Carga el catálogo, verifica las huellas de sus entradas y valida sus fases."""
+    """Verifica el contenido de las fases si han cambiado sus fuentes registradas."""
     catalogo = datos.load(DESTINO)
-    for ruta, huella in catalogo["fuentes_sha256"].items():
-        if datos.digest(ruta) != huella:
-            raise ValueError(f"Regenerar el catálogo de fases: cambió {ruta}")
+    huellas_distintas = any(
+        datos.digest(ruta) != huella for ruta, huella in catalogo["fuentes_sha256"].items()
+    )
+    if huellas_distintas and not datos.mismo_resultado(catalogo, calcular()):
+        raise ValueError("Regenerar el catálogo de fases: cambió su contenido")
     validar(catalogo)
     return catalogo
 

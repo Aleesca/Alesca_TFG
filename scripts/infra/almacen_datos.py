@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT = ROOT / "data/almacen/datos.sqlite.gz"
 VERSION = 1
 _validated = {}
+_HUELLAS_RESULTADO = ("huellas_sha256", "fuentes_sha256", "fuentes_internas_sha256")
 
 
 def logical_identifier(name):
@@ -221,21 +222,26 @@ def connection():
 
 
 @contextmanager
+def _mutation(db):
+    signature = _snapshot_signature()
+    database_path().with_suffix(".sha256").unlink(missing_ok=True)
+    _validated.pop(str(database_path()), None)
+    try:
+        with db:
+            yield db
+        if _snapshot_signature() != signature:
+            raise RuntimeError("La copia portable cambió durante la escritura")
+        _publish(db, expected_signature=signature)
+    except BaseException:
+        _validated.pop(str(database_path()), None)
+        raise
+
+
+@contextmanager
 def mutation():
     """Un fallo o cierre antes de publicar obliga a restaurar la copia cerrada."""
-    with connection() as db:
-        signature = _snapshot_signature()
-        database_path().with_suffix(".sha256").unlink(missing_ok=True)
-        _validated.pop(str(database_path()), None)
-        try:
-            with db:
-                yield db
-            if _snapshot_signature() != signature:
-                raise RuntimeError("La copia portable cambió durante la escritura")
-            _publish(db, expected_signature=signature)
-        except BaseException:
-            _validated.pop(str(database_path()), None)
-            raise
+    with connection() as db, _mutation(db):
+        yield db
 
 
 def _publish(db, expected_signature=None):
@@ -412,8 +418,69 @@ def load(path, *, pointer="", **options):
         return _get(db, name, pointer)
 
 
-def save(path, value, *, encoding="utf-8", newline=None, suffix="\n", **options):
-    """Escribe directamente en tablas; no crea un JSON en data/results."""
+def _huella_comparable(ruta, huella):
+    nombre = logical_identifier(ruta.replace("\\", "/")) if isinstance(ruta, str) else ""
+    if (
+        nombre.startswith(("data/", "results/"))
+        and nombre.endswith(".json")
+        and ".." not in nombre.split("/")
+        and isinstance(huella, str)
+        and len(huella) == 64
+        and all(c in "0123456789abcdef" for c in huella)
+    ):
+        return (True,)
+    return (False, huella)
+
+
+def _procedencia_comparable(huellas):
+    if isinstance(huellas, dict):
+        return {ruta: _huella_comparable(ruta, h) for ruta, h in huellas.items()}
+    if isinstance(huellas, list):
+        return [
+            {**item, "sha256": _huella_comparable(item.get("archivo"), item["sha256"])}
+            if isinstance(item, dict) and "sha256" in item
+            else item
+            for item in huellas
+        ]
+    return huellas
+
+
+def _contenido_resultado(documento, solo_huellas_internas):
+    if not isinstance(documento, dict):
+        return documento
+    contenido = documento.copy()
+    campos = [(contenido, campo) for campo in _HUELLAS_RESULTADO]
+    entradas = contenido.get("entradas_repositorio")
+    if isinstance(entradas, dict) and "sha256_fuentes" in entradas:
+        contenido["entradas_repositorio"] = entradas.copy()
+        campos.append((contenido["entradas_repositorio"], "sha256_fuentes"))
+    for bloque, campo in campos:
+        if campo in bloque:
+            if solo_huellas_internas:
+                bloque[campo] = _procedencia_comparable(bloque[campo])
+            else:
+                del bloque[campo]
+    return contenido
+
+
+def mismo_resultado(anterior, actual, *, solo_huellas_internas=False):
+    """Compara resultados sin confundir valores, tipos y orden con sus huellas."""
+    return json.dumps(_contenido_resultado(anterior, solo_huellas_internas)) == json.dumps(
+        _contenido_resultado(actual, solo_huellas_internas)
+    )
+
+
+def save(
+    path,
+    value,
+    *,
+    encoding="utf-8",
+    newline=None,
+    suffix="\n",
+    actualizar_procedencia=False,
+    **options,
+):
+    """Publica valores en SQLite y conserva resultados que solo cambian de huella interna."""
     name = logical_name(path)
     text = json.dumps(value, **options) + suffix
     if name is None:
@@ -424,11 +491,23 @@ def save(path, value, *, encoding="utf-8", newline=None, suffix="\n", **options)
     # Tras normalizar default ya no hace falta para reconstruir los bytes.
     line_ending = "\n" if newline in (None, "") else newline
     raw = text.replace("\n", line_ending).encode(encoding)
-    with mutation() as db:
+    serializacion = (json.dumps(style), encoding, line_ending, suffix)
+    with connection() as db:
         check_conflict(db, name)
         if physical_path(ROOT / name).is_file():
             raise ValueError("Retire el JSON físico verificado antes de escribir")
-        _put(db, name, value, raw, json.dumps(style), encoding, line_ending, suffix)
+        if name.startswith("results/") and not actualizar_procedencia:
+            anterior = db.execute(
+                "SELECT style,encoding,newline,suffix FROM documents "
+                "WHERE name=? AND original IS NULL",
+                (name,),
+            ).fetchone()
+            if anterior == serializacion and mismo_resultado(
+                _get(db, name), value, solo_huellas_internas=True
+            ):
+                return len(text)
+        with _mutation(db):
+            _put(db, name, value, raw, *serializacion)
     return len(text)
 
 
@@ -473,6 +552,7 @@ def write_text(path, text, encoding="utf-8", errors=None, newline=None):
     return save(
         path,
         json.loads(text, object_pairs_hook=_unique),
+        actualizar_procedencia=True,
         encoding=encoding,
         newline=newline,
         ensure_ascii=False,

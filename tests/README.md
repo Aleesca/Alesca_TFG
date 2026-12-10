@@ -11,13 +11,13 @@ Verificación rápida durante el desarrollo (excluye simulaciones largas y recon
 .\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -m "not slow" -q
 ```
 
-Suite completa (antes de cerrar una PR):
+Cuando cambie un modelo o sus entradas efectivas, ejecutar las regresiones `slow` de los ámbitos afectados. Para una validación deliberada de todo el repositorio, ejecutar la suite completa:
 
 ```powershell
 .\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -rs
 ```
 
-Comprobación rápida de vigencia de huellas en SQLite:
+Consulta de procedencia en SQLite. Una discrepancia de huella requiere interpretar qué cambió en la entrada antes de decidir un recálculo. [Criterio de recálculo](../docs/recalculo-resultados.md)
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py vigencia --solo-datos
