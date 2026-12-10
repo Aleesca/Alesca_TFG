@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import sys
 import tempfile
 import time
 from contextlib import contextmanager
@@ -470,6 +471,45 @@ def mismo_resultado(anterior, actual, *, solo_huellas_internas=False):
     )
 
 
+def clave_calculo(entradas, codigo, *, bibliotecas=None):
+    """Identifica los argumentos preparados y el código que los procesa."""
+    return json.dumps(
+        {
+            "entradas": entradas,
+            "codigo": {
+                path.resolve().relative_to(ROOT.resolve()).as_posix(): hashlib.sha256(
+                    path.read_bytes().replace(b"\r\n", b"\n")
+                ).hexdigest()
+                for path in codigo
+            },
+            "python": sys.version,
+            "plataforma": sys.platform,
+            "bibliotecas": bibliotecas,
+        },
+        separators=(",", ":"),
+    )
+
+
+def _calculo_registrado(db, name):
+    if db.execute(
+        "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='calculos'"
+    ).fetchone() is None:
+        return None
+    return db.execute("SELECT clave FROM calculos WHERE documento=?", (name,)).fetchone()
+
+
+def cargar_calculo(path, clave):
+    """Devuelve la publicación de ese cálculo, si su clave sigue coincidiendo."""
+    name = logical_name(path)
+    if name is None or not name.startswith("results/"):
+        raise ValueError(f"El cálculo debe publicar un resultado en SQLite: {path}")
+    with connection() as db:
+        check_conflict(db, name)
+        if _calculo_registrado(db, name) == (clave,):
+            return _get(db, name)
+    return None
+
+
 def save(
     path,
     value,
@@ -478,11 +518,14 @@ def save(
     newline=None,
     suffix="\n",
     actualizar_procedencia=False,
+    calculo=None,
     **options,
 ):
     """Publica valores en SQLite y conserva resultados que solo cambian de huella interna."""
     name = logical_name(path)
     text = json.dumps(value, **options) + suffix
+    if calculo is not None and (name is None or not name.startswith("results/")):
+        raise ValueError(f"El cálculo debe publicar un resultado en SQLite: {path}")
     if name is None:
         return physical_path(path).write_text(text, encoding=encoding, newline=newline)
     # Normaliza extensiones como fechas/default antes de validar los tipos.
@@ -496,18 +539,39 @@ def save(
         check_conflict(db, name)
         if physical_path(ROOT / name).is_file():
             raise ValueError("Retire el JSON físico verificado antes de escribir")
+        conservar = False
         if name.startswith("results/") and not actualizar_procedencia:
             anterior = db.execute(
-                "SELECT style,encoding,newline,suffix FROM documents "
-                "WHERE name=? AND original IS NULL",
+                "SELECT original IS NULL,style,encoding,newline,suffix "
+                "FROM documents WHERE name=?",
                 (name,),
             ).fetchone()
-            if anterior == serializacion and mismo_resultado(
-                _get(db, name), value, solo_huellas_internas=True
+            conservar = (
+                anterior is not None
+                and (calculo is not None or anterior == (1, *serializacion))
+                and mismo_resultado(
+                    _get(db, name), value, solo_huellas_internas=calculo is None
+                )
+            )
+            if conservar and (
+                calculo is None or _calculo_registrado(db, name) == (calculo,)
             ):
                 return len(text)
         with _mutation(db):
-            _put(db, name, value, raw, *serializacion)
+            if not conservar:
+                _put(db, name, value, raw, *serializacion)
+            if calculo is not None:
+                db.execute("""
+                    CREATE TABLE IF NOT EXISTS calculos (
+                        documento TEXT PRIMARY KEY REFERENCES documents(name) ON DELETE CASCADE,
+                        clave TEXT NOT NULL
+                    )
+                """)
+                db.execute(
+                    "INSERT INTO calculos VALUES (?, ?) "
+                    "ON CONFLICT(documento) DO UPDATE SET clave=excluded.clave",
+                    (name, calculo),
+                )
     return len(text)
 
 

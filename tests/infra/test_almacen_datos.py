@@ -163,6 +163,39 @@ def test_publicar_preserva_cambios_de_evidencia_y_tipado(store):
     assert A.load(destino) == evidencia
 
 
+def test_referencia_de_calculo_se_restaura_y_no_cambia_huella_del_resultado(store):
+    repo, database = store
+    A.import_repository()
+    codigo = repo / "modelo.py"
+    codigo.write_text("x = 1\n", encoding="utf-8")
+    destino = repo / "data/resultados/calculo.json"
+    publicado = {"carga": 1, "fuentes_sha256": {"modelo.py": A.digest(codigo)}}
+    A.save(destino, publicado)
+    huella = A.digest(destino)
+    clave = A.clave_calculo({"entrada": 2}, (codigo,))
+    assert A.cargar_calculo(destino, clave) is None
+
+    A.save(destino, publicado, calculo=clave, indent=2)
+    anterior = A.SNAPSHOT.read_bytes()
+    database.unlink()
+    assert A.cargar_calculo(destino, clave) == publicado
+    A.save(destino, publicado, calculo=clave, indent=2)
+    assert A.SNAPSHOT.read_bytes() == anterior
+    assert A.cargar_calculo(destino, A.clave_calculo({"entrada": 3}, (codigo,))) is None
+
+    codigo.write_text("x = 2\n", encoding="utf-8")
+    nueva_clave = A.clave_calculo({"entrada": 2}, (codigo,))
+    assert A.cargar_calculo(destino, nueva_clave) is None
+    actualizado = {**publicado, "fuentes_sha256": {"modelo.py": A.digest(codigo)}}
+    A.save(destino, actualizado, calculo=nueva_clave)
+    assert A.digest(destino) == huella
+    assert A.cargar_calculo(destino, clave) is None
+    assert A.cargar_calculo(destino, nueva_clave) == publicado
+
+    A.save(destino, {"carga": 2})
+    assert A.cargar_calculo(destino, nueva_clave) is None
+
+
 def test_error_no_publica_cambios(store):
     repo, _ = store
     A.import_repository()

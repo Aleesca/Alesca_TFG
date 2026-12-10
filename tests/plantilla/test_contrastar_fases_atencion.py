@@ -1,9 +1,48 @@
 """Verifica la ventana publicada y la contabilidad de la espera de personal."""
 
+import sys
+
 import pytest
 
 import almacen_datos as datos
+import contrastar_fases_atencion as mod
 from contrastar_fases_atencion import DESTINO, calcular
+
+
+def test_main_reutiliza_el_contraste_ante_un_cambio_de_prosa(store, monkeypatch):
+    repo, _ = store
+    datos.import_repository()
+    codigo = repo / "modelo.py"
+    codigo.write_text("x = 1\n", encoding="utf-8")
+    monkeypatch.setattr(mod, "CODIGO_CONTRASTE", (codigo,))
+    monkeypatch.setattr(mod, "DESTINO", repo / DESTINO)
+    monkeypatch.setattr(sys, "argv", ["contrastar_fases_atencion.py"])
+    caso = {"rutas": {}, "parque": {"m": 1}, "intervalo_s": 3}
+    fases = {"actividad": (mod.FaseAtencion(1, True, "original"),)}
+    monkeypatch.setattr(mod, "_preparar_entradas", lambda: (caso, fases, "E1", ({}, {})))
+    ejecuciones = []
+
+    def calcular_prueba(caso, fases, escenario, reservas):
+        ejecuciones.append(fases["actividad"][0].duracion_s)
+        resumen = {
+            "puestos": 1,
+            "fin_s": ejecuciones[-1],
+            "espera_personal_por_peticion_total_s": 0,
+        }
+        return {"escenarios": {"H-RES-01": resumen}}
+
+    monkeypatch.setattr(mod, "_calcular", calcular_prueba)
+    mod.main()
+    fases["actividad"] = (mod.FaseAtencion(1, True, "texto editado"),)
+    mod.main()
+    assert ejecuciones == [1]
+
+    fases["actividad"] = (mod.FaseAtencion(2, True, "texto editado"),)
+    mod.main()
+    assert ejecuciones == [1, 2]
+    monkeypatch.setattr(sys, "argv", ["contrastar_fases_atencion.py", "--forzar"])
+    mod.main()
+    assert ejecuciones == [1, 2, 2]
 
 
 @pytest.mark.slow

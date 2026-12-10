@@ -19,7 +19,15 @@ Al guardar un resultado en SQLite, el almacén compara el documento publicado co
 
 Cuando un consumidor necesita verificar una entrada derivada, debe comprobar el contenido que usa. El lector del catálogo de fases solo pide regenerarlo si una diferencia de huella va acompañada de un cambio en el catálogo calculado. El cotejo de las fases es suficiente para decidir si las simulaciones y cálculos que usan el catálogo pueden seguir leyendo la publicación. [Lector del catálogo](../scripts/plantilla/catalogar_fases_atencion.py)
 
-Ejecutar un productor de forma explícita sigue ejecutando su cálculo. El corte en la publicación evita extender una diferencia de procedencia a los demás productores. Las pruebas de reproducibilidad comparan el contenido mediante `mismo_resultado()`. Las validaciones de fuentes conservan sus propios cotejos exactos.
+Las pruebas de reproducibilidad comparan el contenido mediante `mismo_resultado()`. Las validaciones de fuentes conservan sus propios cotejos exactos.
+
+## Reutilización antes de ejecutar
+
+El contraste de fases de atención y el DES de muelles preparan sus entradas antes de invocar el motor. Reutilizan la publicación si coinciden esas entradas, el código del cálculo y el entorno de ejecución. La copia vigente incluye las referencias iniciales, comprobadas mediante la reproducción completa de ambos resultados. Las copias anteriores sin referencia la adquieren cuando el productor calcula y publica.
+
+En muelles, los cambios de geometría o de otros campos que solo se publican en el informe se incorporan usando la campaña guardada. Un horizonte o número de réplicas distinto del perfil base se ejecuta en modo de consulta. En los dos productores, `--forzar` vuelve a ejecutar el modelo para verificar la reproducibilidad. [Contraste de fases](../scripts/plantilla/contrastar_fases_atencion.py) · [DES de muelles](../scripts/simulacion/dimensionar_muelles_des_u45.py)
+
+Para aplicar la regla a otro productor, preparar los valores que consume y declarar el código y las versiones de las herramientas que pueden afectar a la ejecución. El cálculo depende de los valores preparados. El almacén conserva la referencia junto con la publicación y descarta la referencia si otra operación sustituye el resultado. Una coincidencia de huellas declaradas de procedencia sirve para consultar la traza histórica.
 
 ## Decisión de arquitectura
 

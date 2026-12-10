@@ -188,6 +188,86 @@ def test_alineacion_agv_y_no_ic_degenerado():
     assert m["cota_sup_95_regla_del_tres_replicas"] == pytest.approx(3.0 / 24.0)
 
 
+def test_main_reutiliza_campana_y_actualiza_solo_el_informe(store, monkeypatch):
+    repo, _ = store
+    datos.import_repository()
+    destino = repo / mod.DESTINO.relative_to(mod.ROOT)
+    codigo = repo / "modelo.py"
+    codigo.write_text("x = 1\n", encoding="utf-8")
+    monkeypatch.setattr(mod, "ROOT", repo)
+    monkeypatch.setattr(mod, "DESTINO", destino)
+    monkeypatch.setattr(mod, "CODIGO_CAMPANA", (codigo,))
+    monkeypatch.setattr(mod.sys, "argv", ["dimensionar_muelles_des_u45.py"])
+    monkeypatch.setattr(mod, "_imprimir_resumen", lambda resultado: None)
+
+    entradas = {
+        "dias_base_235": 235,
+        "carga_residual_agv": {
+            "s01_min_por_lote_camion_out": 1,
+            "s02_min_por_lote_camion_in": 2,
+            "carga_auxiliar_planta_min_por_jornada": 3,
+            "lotes_auxiliares_planta_por_jornada": 4,
+        },
+        "fachada_op_in_m": 12,
+        "fachada_op_out_m": 12,
+        "op_in_m2": 100,
+        "op_out_m2": 110,
+        "cribado_salidas_cuatro_muelles": {},
+        "fondo_playa_base_m": 20,
+        "operarios_muelle_almacen_u45": 2,
+        "sha256_fuentes": {"data/entrada.json": "1" * 64},
+    }
+    campanas = []
+
+    def simular(entradas, **configuracion):
+        campanas.append(configuracion)
+        pico = {
+            "pico_bastidores_op_in": {"max": 1},
+            "pico_bastidores_op_out": {"max": 2},
+        }
+        return mod._componer_resultado(
+            entradas,
+            {
+                "semilla": mod.SEMILLA,
+                "horizonte_simulacion": configuracion,
+                "verificacion_determinista_y_extremos": {},
+                "escenarios_estocasticos": {},
+                "escenarios_estocasticos_4_plazas": {
+                    "S4_estres_combinado": {"configuraciones": {"2IN_2OUT": pico}}
+                },
+                "sensibilidades": {},
+            },
+        )
+
+    monkeypatch.setattr(mod, "leer_entradas_repositorio", lambda: entradas)
+    monkeypatch.setattr(mod, "ejecutar_campana", simular)
+    mod.main()
+    huella = datos.digest(destino)
+    entradas["sha256_fuentes"]["data/entrada.json"] = "2" * 64
+    mod.main()
+    assert len(campanas) == 1
+    assert datos.digest(destino) == huella
+
+    entradas["op_in_m2"] = 101
+    mod.main()
+    assert len(campanas) == 1
+    assert datos.load(destino)["verificacion_espacial_u45"]["playa_interior_op_in_m2"] == 101
+
+    entradas["carga_residual_agv"]["s01_min_por_lote_camion_out"] += 1
+    mod.main()
+    mod.main()
+    assert len(campanas) == 2
+    huella_base = datos.digest(destino)
+    monkeypatch.setattr(mod.sys, "argv", ["dimensionar_muelles_des_u45.py", "--dias", "1"])
+    mod.main()
+    assert len(campanas) == 3
+    assert campanas[-1]["dias_medicion"] == 1
+    assert datos.digest(destino) == huella_base
+    monkeypatch.setattr(mod.sys, "argv", ["dimensionar_muelles_des_u45.py"])
+    mod.main()
+    assert len(campanas) == 3
+
+
 def test_resultado_canonico_y_coherencia_u45():
     guardado = datos.load(mod.DESTINO)
     entradas = mod.leer_entradas_repositorio()

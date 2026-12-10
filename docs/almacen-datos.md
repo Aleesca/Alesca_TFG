@@ -70,6 +70,14 @@ externos se comparan como parte de la publicación. Usar
 `actualizar_procedencia=True` cuando el productor publica un nuevo registro de
 evidencia y la nueva procedencia es parte del entregable.
 
+Los productores que reutilizan cálculos preparan una `clave_calculo` con sus
+entradas efectivas, código y entorno. `cargar_calculo` consulta esa clave en
+la tabla `calculos`, que se crea al registrar el primer cálculo. La clave y el
+resultado se guardan en la misma transacción. Si el cálculo se repite por un
+cambio de entrada o de modelo y produce el mismo contenido, se actualiza la
+clave y se conserva la huella del documento publicado. Las copias anteriores
+son compatibles y adquieren la referencia cuando el productor calcula y publica.
+
 `digest`, `exists`, `size`, `glob_paths` y `unlink` resuelven también los
 identificadores lógicos. No usar `Path.read_text`, `Path.exists`, `glob` ni
 `open` sobre ellos. No parcheamos `pathlib` ni interceptamos globalmente Python.

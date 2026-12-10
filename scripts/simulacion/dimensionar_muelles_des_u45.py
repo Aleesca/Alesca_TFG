@@ -30,6 +30,12 @@ from simulacion_estocastica.muestreo import duracion  # noqa: E402
 from simulacion_estocastica.resultados import estimar  # noqa: E402
 
 DESTINO = ROOT / "data/distribucion-planta/resultados/dimensionado-muelles-des-u45.json"
+CODIGO_CAMPANA = (
+    Path(__file__),
+    ROOT / "scripts/distribucion_planta/comprobar_jornada_muelles_u45.py",
+    ROOT / "scripts/simulacion/simulacion_estocastica/muestreo.py",
+    ROOT / "scripts/simulacion/simulacion_estocastica/resultados.py",
+)
 
 SEMILLA = 20261209
 REPLICAS_BASE = 24
@@ -216,6 +222,30 @@ def leer_entradas_repositorio() -> dict:
         },
         "sha256_fuentes": {p: datos.digest(ROOT / p) for p in fuentes},
     }
+
+
+def _carga_campana(entradas):
+    carga = entradas["carga_residual_agv"]
+    return {
+        "carga_s01_por_camion_min": carga["s01_min_por_lote_camion_out"],
+        "carga_s02_por_camion_min": carga["s02_min_por_lote_camion_in"],
+        "carga_aux_planta_dia_min": carga["carga_auxiliar_planta_min_por_jornada"],
+        "lotes_aux_dia": carga["lotes_auxiliares_planta_por_jornada"],
+    }
+
+
+def _clave_campana(entradas, replicas, dias):
+    return datos.clave_calculo(
+        {
+            "carga": _carga_campana(entradas),
+            "semilla": SEMILLA,
+            "replicas": replicas,
+            "calentamiento": DIAS_WARMUP,
+            "dias": dias,
+        },
+        CODIGO_CAMPANA,
+        bibliotecas={"numpy": np.__version__},
+    )
 
 
 def generar_camiones_campana(
@@ -818,10 +848,6 @@ def _correr_replica_crn(tarea: tuple) -> tuple[str, dict[int, dict[str, dict]]]:
                 n_in=cfg["n_in"],
                 n_out=cfg["n_out"],
                 n_operarios=esc.n_operarios,
-                carga_s01_por_camion_min=carga_res["s01_min_por_lote_camion_out"],
-                carga_s02_por_camion_min=carga_res["s02_min_por_lote_camion_in"],
-                carga_aux_planta_dia_min=carga_res["carga_auxiliar_planta_min_por_jornada"],
-                lotes_aux_dia=carga_res["lotes_auxiliares_planta_por_jornada"],
                 plazas_espera=plazas_esp,
                 dias_warmup=dias_warmup,
                 dias_medicion=dias_medicion,
@@ -829,6 +855,7 @@ def _correr_replica_crn(tarea: tuple) -> tuple[str, dict[int, dict[str, dict]]]:
                 mttr_muelle_min=esc.mttr_muelle_min,
                 cv_mttr=esc.cv_mttr,
                 rng_averia=np.random.default_rng(s_av),
+                **carga_res,
             )
     return esc.id, salida
 
@@ -938,7 +965,7 @@ def verificar_casos_deterministas(entradas: dict) -> dict:
         }
 
     cam_d2 = generar_camiones_campana(d0, 8, rng_cero, rng_cero, rng_cero)
-    carga_res = entradas["carga_residual_agv"]
+    carga_res = _carga_campana(entradas)
     d2_out = {}
     for clave_d2, flujo_av, t_off in (
         ("D2_parada_aislada_8h_muelle_IN", "IN", 380.0),
@@ -951,14 +978,11 @@ def verificar_casos_deterministas(entradas: dict) -> dict:
                 n_in=n_in,
                 n_out=n_out,
                 n_operarios=2,
-                carga_s01_por_camion_min=carga_res["s01_min_por_lote_camion_out"],
-                carga_s02_por_camion_min=carga_res["s02_min_por_lote_camion_in"],
-                carga_aux_planta_dia_min=carga_res["carga_auxiliar_planta_min_por_jornada"],
-                lotes_aux_dia=carga_res["lotes_auxiliares_planta_por_jornada"],
                 plazas_espera=PLAZAS_ESPERA_SENS,
                 dias_warmup=1,
                 dias_medicion=7,
                 averia_puntual=(flujo_av, 0, 2 * JORNADA_MIN + t_off, 480.0),
+                **carga_res,
             )
             det_av = r["detalle_averia_puntual"] or {}
             d2_out[clave_d2][cfg_id] = {
@@ -993,7 +1017,7 @@ def ejecutar_campana(
 ) -> dict:
     """Ejecuta verificación determinista, matriz estocástica CRN (2 y 4 plazas) y sensibilidades."""
     verif = verificar_casos_deterministas(entradas)
-    carga_res = entradas["carga_residual_agv"]
+    carga_res = _carga_campana(entradas)
     plazas_matriz = (PLAZAS_ESPERA_BASE, PLAZAS_ESPERA_SENS)
 
     ss_base = np.random.SeedSequence(SEMILLA)
@@ -1087,11 +1111,7 @@ def ejecutar_campana(
         for esc in ESCENARIOS
     }
 
-    s4_22_4pl = matriz_4pl["S4_estres_combinado"]["configuraciones"]["2IN_2OUT"]
-    pico_bast_in = math.ceil(s4_22_4pl["pico_bastidores_op_in"]["max"])
-    pico_bast_out = math.ceil(s4_22_4pl["pico_bastidores_op_out"]["max"])
-
-    return {
+    campana = {
         "semilla": SEMILLA,
         "horizonte_simulacion": {
             "replicas": replicas,
@@ -1099,11 +1119,27 @@ def ejecutar_campana(
             "dias_medicion": dias_medicion,
             "camiones_programados_dia": entradas["citas_dia_in"] + entradas["citas_dia_out"],
         },
-        "entradas_repositorio": entradas,
         "verificacion_determinista_y_extremos": verif,
         "escenarios_estocasticos": matriz_2pl,
         "escenarios_estocasticos_4_plazas": matriz_4pl,
         "sensibilidades": sensibilidades,
+    }
+    return _componer_resultado(entradas, campana)
+
+
+def _componer_resultado(entradas, campana):
+    s4 = campana["escenarios_estocasticos_4_plazas"]["S4_estres_combinado"]
+    s4_22_4pl = s4["configuraciones"]["2IN_2OUT"]
+    pico_bast_in = math.ceil(s4_22_4pl["pico_bastidores_op_in"]["max"])
+    pico_bast_out = math.ceil(s4_22_4pl["pico_bastidores_op_out"]["max"])
+    return {
+        "semilla": campana["semilla"],
+        "horizonte_simulacion": campana["horizonte_simulacion"],
+        "entradas_repositorio": entradas,
+        "verificacion_determinista_y_extremos": campana["verificacion_determinista_y_extremos"],
+        "escenarios_estocasticos": campana["escenarios_estocasticos"],
+        "escenarios_estocasticos_4_plazas": campana["escenarios_estocasticos_4_plazas"],
+        "sensibilidades": campana["sensibilidades"],
         "verificacion_espacial_u45": {
             "validacion_layout_completa": False,
             "fachada_oeste_op_in_m": entradas["fachada_op_in_m"],
@@ -1160,18 +1196,42 @@ def _imprimir_resumen(res: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Dimensionado DES de muelles U-45-COM")
-    parser.add_argument("--replicas", type=int, default=REPLICAS_BASE)
-    parser.add_argument("--dias", type=int, default=None)
+    parser.add_argument(
+        "--replicas", type=int, default=REPLICAS_BASE,
+        help="un valor distinto del perfil base se ejecuta sin publicar",
+    )
+    parser.add_argument(
+        "--dias", type=int, default=None,
+        help="un horizonte distinto del perfil base se ejecuta sin publicar",
+    )
     parser.add_argument("--procesos", type=int, default=min(8, max(1, os.cpu_count() or 1)))
     parser.add_argument("--solo-imprimir", action="store_true")
+    parser.add_argument(
+        "--forzar", action="store_true", help="ejecuta aunque coincidan las entradas"
+    )
     args = parser.parse_args()
 
     entradas = leer_entradas_repositorio()
     dias = entradas["dias_base_235"] if args.dias is None else args.dias
-    res = ejecutar_campana(entradas, replicas=args.replicas, dias_medicion=dias, procesos=args.procesos)
+    publicar = (
+        not args.solo_imprimir
+        and args.replicas == REPLICAS_BASE
+        and dias == entradas["dias_base_235"]
+    )
+    clave = _clave_campana(entradas, args.replicas, dias) if publicar else None
+    publicada = datos.cargar_calculo(DESTINO, clave) if clave and not args.forzar else None
+    if publicada is None:
+        res = ejecutar_campana(
+            entradas, replicas=args.replicas, dias_medicion=dias, procesos=args.procesos
+        )
+    else:
+        res = _componer_resultado(entradas, publicada)
+        print("Campaña reutilizada desde SQLite.")
     _imprimir_resumen(res)
-    if not args.solo_imprimir:
-        datos.save(DESTINO, res, ensure_ascii=False, indent=2)
+    if clave is not None and not datos.mismo_resultado(publicada, res):
+        if clave != _clave_campana(entradas, args.replicas, dias):
+            raise RuntimeError("El modelo cambió durante la campaña")
+        datos.save(DESTINO, res, calculo=clave, ensure_ascii=False, indent=2)
         print(f"\nGuardado en SQLite: {DESTINO.relative_to(ROOT).as_posix()}")
 
 
