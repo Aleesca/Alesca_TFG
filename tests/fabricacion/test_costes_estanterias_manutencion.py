@@ -18,6 +18,8 @@ def test_lectura_envolvente_y_efecto():
     assert ent["importe_eur"] == pytest.approx(80853.33)
     assert pt["importe_eur"] == pytest.approx(306990.00)
     assert modelo["estanterias_altura"]["decision"] == "no_extrapolada"
+    assert modelo["estanterias_altura"]["ocasion"]["decision"] == "no_adoptada"
+    assert modelo["estanterias_altura"]["ocasion"]["eur_por_m"] == pytest.approx(127.27)
     assert _partida(modelo, "ALM_5N_RETRACTIL")["tarifa_eur"] == 34228
     assert _partida(modelo, "TERMICO_OP80")["tarifa_eur"] == 30000
     assert (_partida(modelo, "TALLER_AL_HORIZ")["cantidad"], _partida(modelo, "TALLER_FE_HORIZ")["cantidad"]) == (4, 5)

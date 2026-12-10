@@ -38,6 +38,7 @@ FUENTES = {
     "LIS": {"url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328", "consulta": "2026-12-10", "condiciones": "Art. 12.1.a: transporte interno y mobiliario, máximo lineal 10 % y período máximo 20 años. Se clasifican las estanterías como mobiliario de almacén; las baterías incluidas no son activos separados y la licencia anual no es software amortizable."},
     "INTERES_LEGAL_2023": {"url": "https://www.boe.es/eli/es/l/2022/12/23/31", "fecha_norma": "2022-12-23", "condiciones": "Ley 31/2022, disposición adicional 42: interés legal del dinero del 3,25 % hasta el 31-12-2023. Referencia histórica para sensibilidad, no oferta de financiación ni tipo vigente supuesto."},
     "TOPREGAL_MONTANTE": {"url": "https://www.topregal.es/es/estanterias-pales/tipo-pr9000/piezas-sueltas-y-accesorios/estanterias-de-paletizacion-pr9000-montantes/", "consulta": "2026-12-10", "condiciones": "Montantes PR9000 de fondo 80 cm, con 21 % de IVA: 129,90 € a 2,5 m, 142,90 € a 3 m y 170,90 € a 3,5 m. El rango de catálogo acaba en 7,5 m. No se adopta."},
+    "BITO_P25_OCASION": {"url": "https://www.werktuigen.nl/30%2C80+lfm+bito+p25+12+palettenregal-h+8%2C40+m+%7C+t+1%2C10+m+%7C+2.700+kg%2Ffach/wt-232-95471", "consulta": "2026-12-10", "condiciones": "Lote usado BITO P25: 12 bastidores de 8,40 m, 88 travesaños de 2,70 m y 176 pasadores; 30,8 m lineales por 3.920 € sin IVA. Carga declarada 2.700 kg por nivel. Transporte y montaje aparte. No se adopta."},
 }
 REFERENCIAS = {
     "ALM_5N_RETRACTIL": ("KPC", "KPC", "MIR", "Retráctil tripulada, con batería de plomo y cargador en la tarifa. No hay factor de automatización ni se acredita la carga residual a 7,20 m."),
@@ -127,7 +128,9 @@ def calcular_modelo(e):
         "alcance": "Base parcial de equipos con comparables de alcance limitado. Las partidas sin tarifa o sin factor de catálogo quedan fuera del total, no pendientes.",
         "fuentes": FUENTES,
         "estanterias_altura": {"decision": "no_extrapolada", "fuente": "TOPREGAL_MONTANTE",
-                               "motivo": "Entre 2,5 m y 3,5 m el montante sube 13 € y luego 28 € por cada 0,5 m, IVA incluido. El factor no es estable y el rango publicado acaba en 7,5 m, por debajo de la coronación de 8,70 m. Se mantiene el módulo BITO de 2,50 m."},
+                               "motivo": "Entre 2,5 m y 3,5 m el montante sube 13 € y luego 28 € por cada 0,5 m, IVA incluido. El factor no es estable y el rango publicado acaba en 7,5 m, por debajo de la coronación de 8,70 m. Se mantiene el módulo BITO de 2,50 m.",
+                               "ocasion": {"decision": "no_adoptada", "fuente": "BITO_P25_OCASION", "altura_m": 8.4, "longitud_m": 30.8, "precio_sin_iva_eur": 3920.0, "eur_por_m": round(3920.0 / 30.8, 2),
+                                           "motivo": "Comparable usado de 8,40 m. No se reparte sobre los huecos del diseño: el lote no es equipo nuevo, no mide 8,70 m y la cantidad del proyecto no está en metros lineales. El montaje no está incluido."}},
         "excluido_sin_valorar": [
             "montaje, protecciones y señalización: sin precio ni factor de catálogo",
             "estaciones P&D: el objeto no está definido como equipo y no hay tarifa de la estación",
