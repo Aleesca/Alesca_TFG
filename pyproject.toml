@@ -55,6 +55,10 @@ pythonpath = [
     "scripts/simulacion",
 ]
 testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "slow: pruebas largas de simulacion completa o reconstruccion integral de SQLite",
+]
 
 [tool.ruff]
 target-version = "py314"

@@ -4,6 +4,8 @@ import sys
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -19,8 +21,14 @@ from calcular_encaje_espacial_iu import (
 )
 
 
-def test_programa_tres_familias_y_recuento_sin_duplicaciones():
-    res = compute_encaje()
+@pytest.fixture(scope="module")
+def encaje_calculado():
+    return compute_encaje()
+
+
+@pytest.mark.slow
+def test_programa_tres_familias_y_recuento_sin_duplicaciones(encaje_calculado):
+    res = encaje_calculado
     assert res["estado"] == "programa_espacial_iu_validado_vdi3423_u45"
     prog = res["programa_espacial"]
     assert prog["total_unidades_base"] == 116
@@ -81,8 +89,9 @@ def test_programa_tres_familias_y_recuento_sin_duplicaciones():
     assert cap["capa_3_oficinas_recepcion_p2_p3_jornada_diurna"]["puestos_fijos_y_uso"] == 42
 
 
-def test_geometria_igualdad_area_conectividad_y_reglas_planta_iu():
-    res = compute_encaje()
+@pytest.mark.slow
+def test_geometria_igualdad_area_conectividad_y_reglas_planta_iu(encaje_calculado):
+    res = encaje_calculado
     prog = res["programa_espacial"]
     lay_I = res["layouts"]["I"]
     lay_U = res["layouts"]["U"]
@@ -136,8 +145,9 @@ def test_geometria_igualdad_area_conectividad_y_reglas_planta_iu():
     assert by_rect_U["OP-100"]["x_m"] < by_rect_U["OP-90"]["x_m"]
 
 
-def test_segregacion_aluminio_acero_e_insuficiencia_12000():
-    res = compute_encaje()
+@pytest.mark.slow
+def test_segregacion_aluminio_acero_e_insuficiencia_12000(encaje_calculado):
+    res = encaje_calculado
     sit = res["envolvente_y_emplazamiento"]
     assert sit["antecedente_dos_familias_m2"] == 10831.46
     assert sit["cajas_provisionales_insuficientes_m2"] == [12000.0]
@@ -157,8 +167,9 @@ def test_segregacion_aluminio_acero_e_insuficiencia_12000():
                 assert e["x_m"] >= 62.9 - 1e-6 and e["y_m"] >= 113.0 - 1e-6
 
 
-def test_flujos_rectificados_multipuerto_nd_y_sensibilidad():
-    res = compute_encaje()
+@pytest.mark.slow
+def test_flujos_rectificados_multipuerto_nd_y_sensibilidad(encaje_calculado):
+    res = encaje_calculado
     od = res["intralogistica_y_distancias"]
     pares = {r["id"]: r for r in od["matriz_origen_destino"]}
 
@@ -237,8 +248,9 @@ def test_flujos_rectificados_multipuerto_nd_y_sensibilidad():
         assert 0.0 <= cr["ubicacion_m"][0] <= 195.0 and 0.0 <= cr["ubicacion_m"][1] <= 150.0
 
 
-def test_bloqueo_dedicado_50_no_sustituye_el_programa_de_48():
-    res = compute_encaje()
+@pytest.mark.slow
+def test_bloqueo_dedicado_50_no_sustituye_el_programa_de_48(encaje_calculado):
+    res = encaje_calculado
     assert res["programa_espacial"]["puestos_base"]
     by_id = {p["id"]: p for p in res["programa_espacial"]["puestos_base"]}
     assert by_id["CUL-01"]["unidades"] == 45
@@ -264,8 +276,9 @@ def test_bloqueo_dedicado_50_no_sustituye_el_programa_de_48():
     assert "ntp" not in str(bloqueo).lower()
 
 
-def test_solucion_encaje_dedicado_50_resuelve_bloqueo_en_iu():
-    res = compute_encaje()
+@pytest.mark.slow
+def test_solucion_encaje_dedicado_50_resuelve_bloqueo_en_iu(encaje_calculado):
+    res = encaje_calculado
     # Conserva el programa publicado de 45 centros y el registro del antecedente
     assert res["programa_espacial"]["superficie_funcional_neta_total_m2"] == 19009.18
     assert res["bloqueo_cul01_dedicado_50"]["estado"] == "antecedente_historico_bloqueo_50_superado_por_u45"

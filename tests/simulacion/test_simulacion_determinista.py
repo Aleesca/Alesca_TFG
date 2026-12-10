@@ -179,6 +179,7 @@ def test_la_misma_configuracion_repite_el_registro():
     assert una.preparacion_s == otra.preparacion_s
 
 
+@pytest.mark.slow
 def test_referencia_cuadra_con_el_balance_y_conserva_las_piezas():
     caso = sim.ejecutar_referencia(comprobar=True)
     resultado = caso["resultado"]

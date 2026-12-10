@@ -233,6 +233,7 @@ def test_documento_publicado_en_sqlite_cumple_esquema_e_invariantes():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_lanzar_rango_equivale_bit_a_bit_a_lanzar_y_valida_rangos():
     caso = caso_referencia()
     politica = politica_de(caso, "S2")
@@ -313,6 +314,7 @@ def test_lanzar_rango_equivale_bit_a_bit_a_lanzar_y_valida_rangos():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_correr_perfiles_smoke_sintetico_converge_secuencialmente():
     rutas = {
         "CUL": (
@@ -449,6 +451,7 @@ def test_correr_perfiles_smoke_sintetico_converge_secuencialmente():
         )
 
 
+@pytest.mark.slow
 def test_planta_r0_y_s3_puntuales_dedicado_86_y_polivalente_72():
     caso = caso_referencia()
     catalogo = leer_catalogo()

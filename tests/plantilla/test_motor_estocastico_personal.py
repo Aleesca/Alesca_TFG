@@ -276,6 +276,7 @@ def _assert_base_equivalente(obtenido: det.Resultado, esperado: det.Resultado) -
     )
 
 
+@pytest.mark.slow
 def test_equivalencia_motor_personal_ventana_real_540():
     caso = det.construir_referencia()
     rutas, parque = caso["rutas"], caso["parque"]

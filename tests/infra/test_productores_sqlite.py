@@ -3,6 +3,8 @@
 import runpy
 import shutil
 
+import pytest
+
 import almacen_datos as datos
 
 
@@ -19,6 +21,7 @@ def referencias_historicas(value):
     return value
 
 
+@pytest.mark.slow
 def test_productores_escriben_y_consumidores_leen_sin_json(tmp_path, monkeypatch):
     snapshot = tmp_path / "portable/datos.sqlite.gz"
     snapshot.parent.mkdir()

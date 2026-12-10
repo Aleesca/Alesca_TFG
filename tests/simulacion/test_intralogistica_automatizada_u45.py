@@ -9,14 +9,13 @@ import dimensionar_intralogistica_u45 as mod
 
 
 @pytest.fixture(scope="module")
-def res_calculada() -> dict:
-    """Ejecuta calcular() una vez para contrastar SQLite e invariantes."""
-    return mod.calcular()
+def res_publicada() -> dict:
+    """Lee una vez el resultado publicado en SQLite para comprobar invariantes."""
+    return datos.load(mod.DESTINO)
 
 
-def test_intralogistica_5_subflotas_formula_base_y_proteccion_espacial(res_calculada):
-    res = res_calculada
-    assert datos.load(mod.DESTINO) == res
+def test_intralogistica_5_subflotas_formula_base_y_proteccion_espacial(res_publicada):
+    res = res_publicada
 
     p = res["parametros_base"]
     f_base = mod.DISPONIBILIDAD_TEC_BASE * min(
@@ -60,8 +59,8 @@ def test_intralogistica_5_subflotas_formula_base_y_proteccion_espacial(res_calcu
     )
 
 
-def test_corredores_comunes_5n_y_termico(res_calculada):
-    desglose = res_calculada["desglose_cargas_y_flujos_u45"]
+def test_corredores_comunes_5n_y_termico(res_publicada):
+    desglose = res_publicada["desglose_cargas_y_flujos_u45"]
     corr = desglose["analisis_corredores_y_opcion_op_in"]
     assert corr["segregacion_por_y_valida"] is False
     ev = corr["evidencia_no_segregacion"]
@@ -82,14 +81,14 @@ def test_corredores_comunes_5n_y_termico(res_calculada):
     cal = alm["calibracion_vacios_s02_75000_vs_75867"]
     assert cal["diferencia_bastidores_ano"] == cal["in_preformas_anual"] - cal["s02_matriz_anual"] > 0
 
-    ter = res_calculada["detalle_termico_op80"]
+    ter = res_publicada["detalle_termico_op80"]
     assert ter["masa_neta_cesta_kg"] + ter["tara_maxima_cesta_kg"] == pytest.approx(
         ter["limite_bruto_horno_kg"], abs=0.01
     )
 
 
-def test_des_solo_reduccion_cola_buffers_no_validados_y_nucleo(res_calculada):
-    vdes = res_calculada["verificacion_des"]
+def test_des_solo_reduccion_cola_buffers_no_validados_y_nucleo(res_publicada):
+    vdes = res_publicada["verificacion_des"]
     alc = vdes["alcance_y_aproximaciones"]
     assert alc["promesa_continuidad_retirada"] is True
     assert alc["buffers_fisicos_validados"] is False
@@ -129,8 +128,8 @@ def test_des_solo_reduccion_cola_buffers_no_validados_y_nucleo(res_calculada):
     assert nucleo["baja_1_fe_sin_standby_4_3_1"]["utilizacion_pct"]["Fe"] > 80.0
 
 
-def test_sensibilidades_sin_suelos_ocultos_calidad_y_residual_compatible(res_calculada):
-    res = res_calculada
+def test_sensibilidades_sin_suelos_ocultos_calidad_y_residual_compatible(res_publicada):
+    res = res_publicada
     sens = res["sensibilidades"]
     assert sens["3a_margenes_separados_10pct_carga_fuera_ociosidad"]["delta_fisicos"] > 0
     assert (
@@ -170,3 +169,8 @@ def test_sensibilidades_sin_suelos_ocultos_calidad_y_residual_compatible(res_cal
     assert mant["horas_totales_anuales"] == pytest.approx(
         mant["medios_totales"] * (mod.PREVENTIVO_MANUT_LV_H_UD + mod.PREVENTIVO_MANUT_FUERA_H_UD)
     )
+
+
+@pytest.mark.slow
+def test_reproducibilidad_calcular_contra_sqlite(res_publicada):
+    assert mod.calcular() == res_publicada

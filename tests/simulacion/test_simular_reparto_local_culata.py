@@ -391,6 +391,7 @@ def test_ventana_no_multiplo_1000_y_cohorte_personal(contexto_base):
     )
 
 
+@pytest.mark.slow
 def test_recuperacion_exacta_referencia_entre_esperas(contexto_base):
     """Verifica la reproducibilidad exacta de los 4 casos sin reparto local."""
     encaje, _, _ = contexto_base

@@ -1,12 +1,13 @@
 """Verifica la simulación DES de cobertura real por turno sobre U-45 comercial."""
 
+import pytest
+
 import almacen_datos as datos
 from simular_cobertura_turno_u45 import CAUDAL_OBJETIVO_PZ_H, DESTINO, calcular
 
 
 def test_cobertura_turno_u45_concilia_y_cumple_caudal():
-    res = calcular()
-    assert datos.load(DESTINO) == res
+    res = datos.load(DESTINO)
 
     # Perfil operativo recomendado: polivalente_78 (78 directos) + 9 indirectos = 87 <= 108
     sim_pol78 = res["simulaciones_directos"]["polivalente_78_con_relevo_pausas"]
@@ -51,3 +52,8 @@ def test_cobertura_turno_u45_concilia_y_cumple_caudal():
     assert perfil["antecedente_tripulado_total_turno"] == 101
     assert perfil["encaja_en_sup08_108"] is True
     assert perfil["holgura_frente_a_108"] == 21
+
+
+@pytest.mark.slow
+def test_reproducibilidad_cobertura_turno_u45():
+    assert datos.load(DESTINO) == calcular()

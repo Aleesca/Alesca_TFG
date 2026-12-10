@@ -132,13 +132,20 @@ def import_export():
 
 
 def _dependency_entries(document):
-    """Extrae dependencias declaradas en huellas_sha256 y fuentes_sha256."""
+    """Extrae dependencias declaradas en huellas_sha256, fuentes_sha256 y bloques de entrada."""
     if not isinstance(document, dict):
         return []
     entries = []
     seen = set()
-    for field in ("huellas_sha256", "fuentes_sha256"):
-        raw = document.get(field)
+    sources = [
+        document.get("huellas_sha256"),
+        document.get("fuentes_sha256"),
+        document.get("fuentes_internas_sha256"),
+    ]
+    entradas = document.get("entradas_repositorio")
+    if isinstance(entradas, dict):
+        sources.append(entradas.get("sha256_fuentes"))
+    for raw in sources:
         if isinstance(raw, dict):
             pairs = raw.items()
         elif isinstance(raw, list):
@@ -238,19 +245,24 @@ def _check_dependency(dep, expected, *, detail=False, store_hashes=None):
     return item, readable_json
 
 
-def _freshness_document(name, visiting=None, *, solo_datos=False, detail=False):
+def _freshness_document(
+    name, visiting=None, *, solo_datos=False, detail=False, memo=None
+):
     """Contrasta un documento y sigue sus derivados JSON con huellas declaradas."""
     norm = name.replace("\\", "/")
     visiting = set() if visiting is None else visiting
     if norm in visiting:
         return {"archivo": norm, "estado": "ciclo"}
+    memo = {} if memo is None else memo
+    if norm in memo:
+        return memo[norm]
     candidate = datos.ROOT / norm
     if not candidate.resolve().is_relative_to(datos.ROOT.resolve()):
         raise ValueError("Ruta fuera del repositorio")
     document = datos.load(candidate)
     deps = _dependency_entries(document)
     if not deps:
-        return {
+        result = {
             "archivo": norm,
             "estado": "sin_huellas",
             "dependencias_declaradas": 0,
@@ -258,6 +270,8 @@ def _freshness_document(name, visiting=None, *, solo_datos=False, detail=False):
             "derivados": [],
             "resumen_causas": _empty_causes(),
         }
+        memo[norm] = result
+        return result
     differences, derived = [], []
     for dep, expected in deps:
         diff, readable_json = _check_dependency(dep, expected, detail=detail)
@@ -272,6 +286,7 @@ def _freshness_document(name, visiting=None, *, solo_datos=False, detail=False):
                         visiting | {norm},
                         solo_datos=solo_datos,
                         detail=detail,
+                        memo=memo,
                     )
                 )
     causes = _count_causes(differences)
@@ -281,7 +296,7 @@ def _freshness_document(name, visiting=None, *, solo_datos=False, detail=False):
     has_issue = bool(differences) or any(
         row["estado"] != "coinciden" for row in derived
     )
-    return {
+    result = {
         "archivo": norm,
         "estado": "requiere_revision" if has_issue else "coinciden",
         "dependencias_declaradas": len(deps),
@@ -289,6 +304,8 @@ def _freshness_document(name, visiting=None, *, solo_datos=False, detail=False):
         "derivados": derived,
         "resumen_causas": causes,
     }
+    memo[norm] = result
+    return result
 
 
 def freshness(archivo=None, *, solo_datos=False, detail=False):

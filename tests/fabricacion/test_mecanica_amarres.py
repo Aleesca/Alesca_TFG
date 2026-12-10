@@ -79,6 +79,7 @@ def test_lame_thick_ring_and_unload():
     assert unloaded["cambio_diametro_mm"] == 0
 
 
+@pytest.mark.slow
 def test_balanced_disk_has_no_center_reaction_and_refines():
     contacts = [
         (math.pi / 2, 100, 0.01),

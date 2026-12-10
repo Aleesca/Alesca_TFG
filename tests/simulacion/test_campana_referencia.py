@@ -62,6 +62,7 @@ def test_mas_de_dieciocho_mil_por_familia_no_cabe():
         )
 
 
+@pytest.mark.slow
 def test_r0_repite_el_determinista_y_vacia_la_ventana(referencia):
     caso, esperado, obtenido = referencia
     assert obtenido.base.intervalos == esperado.intervalos
@@ -79,6 +80,7 @@ def test_r0_repite_el_determinista_y_vacia_la_ventana(referencia):
         )
 
 
+@pytest.mark.slow
 def test_r0_conserva_precedencias_amarre_y_cestas(referencia):
     caso, _esperado, obtenido = referencia
     assert precedencias_cumplidas(obtenido, caso["rutas"])
@@ -91,6 +93,7 @@ def test_r0_conserva_precedencias_amarre_y_cestas(referencia):
     assert all(len(piezas) == 36 for piezas in hornos.values())
 
 
+@pytest.mark.slow
 def test_el_wip_medio_repite_la_suma_de_estancias(referencia):
     caso, _esperado, obtenido = referencia
     wip = wip_por_familia(obtenido, caso["intervalo_s"])
@@ -112,6 +115,7 @@ def test_el_fallo_sale_de_la_residencia_y_de_la_carga():
     assert fallo.reparacion_s == pytest.approx(2684.874)
 
 
+@pytest.mark.slow
 def test_s3_termina_la_ventana_y_cuenta_un_fallo():
     caso = caso_referencia()
     resultado = lanzar(caso, politica_de(caso, "S3"), 1, comprobar=True)[0]
@@ -124,6 +128,7 @@ def test_s3_termina_la_ventana_y_cuenta_un_fallo():
     assert resultado.espera_mantenimiento_s == 0
 
 
+@pytest.mark.slow
 def test_una_replica_de_cada_coeficiente_conserva_las_piezas():
     caso = caso_referencia()
     for escenario, coeficiente in (
@@ -141,6 +146,7 @@ def test_una_replica_de_cada_coeficiente_conserva_las_piezas():
         assert resultado.fallos == 0
 
 
+@pytest.mark.slow
 def test_la_campana_sembrada_mantiene_el_resultado_publicado():
     tabla = correr()
     assert tabla["replicas"] == 12

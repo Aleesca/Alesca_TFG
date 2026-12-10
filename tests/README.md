@@ -5,10 +5,22 @@ La suite de pruebas se organiza en las mismas áreas temáticas que [`scripts/`]
 
 ## Cómo ejecutar
 
-Suite completa:
+Verificación rápida durante el desarrollo (excluye simulaciones largas y reconstrucciones completas marcadas como `slow`):
+
+```powershell
+.\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -m "not slow" -q
+```
+
+Suite completa (antes de cerrar una PR):
 
 ```powershell
 .\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -rs
+```
+
+Comprobación rápida de vigencia de huellas en SQLite:
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py vigencia --solo-datos
 ```
 
 Por ámbito concreto (ejemplo):

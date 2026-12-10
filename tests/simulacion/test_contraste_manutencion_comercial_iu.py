@@ -4,6 +4,8 @@ import sys
 from math import isclose
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -36,6 +38,7 @@ def test_configuracion_estatica_y_dotacion_comercial():
     assert MODULE._cortes_medida(360) == [180, 360]
 
 
+@pytest.mark.slow
 def test_ejecucion_corta_motor_con_invariantes():
     """Comprueba en vivo las invariantes de MotorManutencion para I-45 y U-45 comerciales."""
     res = MODULE.calcular(

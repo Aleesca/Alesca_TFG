@@ -285,3 +285,18 @@ def test_vigencia_documento_transitivo_ciclos_y_cli(store, monkeypatch, capsys):
     monkeypatch.setattr(G.sys, "argv", ["gestionar_datos.py", "vigencia", "data/sin_huellas.json"])
     assert G.main() == 1
     assert json.loads(capsys.readouterr().out)["estado"] == "sin_huellas"
+
+    leaf_cur = A.digest(repo / "data/leaf.json")
+    save_doc(
+        "data/coste_interno.json",
+        {"fuentes_internas_sha256": {"data/leaf.json": leaf_cur}},
+    )
+    save_doc(
+        "data/muelles_ref.json",
+        {"entradas_repositorio": {"sha256_fuentes": {"data/leaf.json": leaf_cur}}},
+    )
+    assert G.freshness("data/coste_interno.json")["estado"] == "coinciden"
+    assert G.freshness("data/muelles_ref.json")["estado"] == "coinciden"
+    save_doc("data/leaf.json", {"dato": 4})
+    assert G.freshness("data/coste_interno.json")["estado"] == "requiere_revision"
+    assert G.freshness("data/muelles_ref.json")["estado"] == "requiere_revision"

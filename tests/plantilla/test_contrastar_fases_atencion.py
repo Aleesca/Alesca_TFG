@@ -6,6 +6,7 @@ import almacen_datos as datos
 from contrastar_fases_atencion import DESTINO, calcular
 
 
+@pytest.mark.slow
 def test_contraste_publicado_reproduce_la_ventana():
     resultado = calcular()
     assert datos.load(DESTINO) == resultado
