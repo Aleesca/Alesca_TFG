@@ -324,6 +324,3 @@ campaña base y la demo sintética):
 .\scripts\uv.ps1 run --locked pytest -m "not slow" tests/plantilla/test_motor_estocastico_personal.py tests/plantilla/test_contrastar_personal_estocastico.py -q
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
 ```
-
-Al cambiar el modelo de plantilla o sus entradas efectivas, ejecutar las
-regresiones largas del ámbito según la [guía de pruebas](../tests/README.md#cómo-ejecutar).

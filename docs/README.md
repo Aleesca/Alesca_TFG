@@ -9,4 +9,3 @@
 | Planta, equipos y personas | [Distribución en planta](distribucion-planta.md), [inventario de equipos](inventario-equipos-comerciales.md), [intralogística automatizada](intralogistica-automatizada.md) y [dimensionado de plantilla](dimensionado-plantilla.md) |
 | Estimación económica | [Costes de fabricación](costes-fabricacion.md) |
 | Datos y fuentes | [Almacén SQLite](almacen-datos.md), [consulta de datos](busqueda-contexto.md) y [gestión de fuentes](gestion-fuentes.md) |
-| Vigencia de resultados | [Recálculo a partir de las entradas efectivas](recalculo-resultados.md) |

@@ -22,7 +22,7 @@ base local o cambiar la copia portable (por ejemplo tras un checkout), Python
 la restaura y comprueba su integridad. La copia portable es la autoridad para
 recuperación y sincronización; no editar la base local con SQL externo.
 
-Cada cambio guardado publica una copia portable completa.
+Cada escritura del módulo publica una copia portable completa.
 Un bloqueo local entre procesos cubre restauración, lectura, escritura y
 publicación. Si una escritura no llega a publicarse, el acceso siguiente
 restaura la copia cerrada anterior. No trabajar simultáneamente sobre la misma
@@ -62,22 +62,6 @@ siguen usando el sistema de archivos: PDF, CAD, CSV, figuras y logs.
 Los JSON comprimidos de proveedores, como las series meteorológicas, se
 conservan como entradas originales externas al conjunto migrado.
 
-Al guardar en una ruta de resultados, `save` conserva la publicación si la
-única diferencia es el valor de huellas declaradas de documentos SQLite. Se
-conservan también sus huellas históricas y los bytes de la copia portable. Los
-valores publicados, el orden, la lista de fuentes y las huellas de archivos
-externos se comparan como parte de la publicación. Usar
-`actualizar_procedencia=True` cuando el productor publica un nuevo registro de
-evidencia y la nueva procedencia es parte del entregable.
-
-Los productores que reutilizan cálculos preparan una `clave_calculo` con sus
-entradas efectivas, código y entorno. `cargar_calculo` consulta esa clave en
-la tabla `calculos`, que se crea al registrar el primer cálculo. La clave y el
-resultado se guardan en la misma transacción. Si el cálculo se repite por un
-cambio de entrada o de modelo y produce el mismo contenido, se actualiza la
-clave y se conserva la huella del documento publicado. Las copias anteriores
-son compatibles y adquieren la referencia cuando el productor calcula y publica.
-
 `digest`, `exists`, `size`, `glob_paths` y `unlink` resuelven también los
 identificadores lógicos. No usar `Path.read_text`, `Path.exists`, `glob` ni
 `open` sobre ellos. No parcheamos `pathlib` ni interceptamos globalmente Python.
@@ -111,9 +95,6 @@ discrepancia en `datos`, `codigo` (`.py`) o `ruta_ausente` dentro de
 `resumen_causas`. Devuelve código `0` si todo coincide, `1` si hay
 discrepancias o faltan huellas en un documento concreto y `2` ante error de
 consulta.
-
-La salida identifica su alcance como `procedencia`. El [criterio de recálculo](recalculo-resultados.md)
-documenta cuándo una discrepancia justifica volver a ejecutar un productor.
 
 La publicación de datos la realizan los productores directamente al escribir en
 el almacén; `scripts/infra/buscar_contexto.py --actualizar` únicamente comprueba
