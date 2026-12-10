@@ -96,7 +96,7 @@ discrepancia en `datos`, `codigo` (`.py`) o `ruta_ausente` dentro de
 discrepancias o faltan huellas en un documento concreto y `2` ante error de
 consulta.
 
-El comando solo emite un diagnóstico. La [propuesta de recálculo selectivo](recalculo-resultados.md)
+El comando solo emite un diagnóstico. El [criterio de recálculo por entradas](recalculo-resultados.md)
 documenta cuándo una discrepancia justifica volver a ejecutar un productor del repositorio.
 
 La publicación de datos la realizan los productores directamente al escribir en
