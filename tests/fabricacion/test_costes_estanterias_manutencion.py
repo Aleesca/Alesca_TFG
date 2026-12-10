@@ -39,6 +39,21 @@ def test_lectura_envolvente_y_efecto():
     assert modelo["sensibilidades"]["sin_reserva_fisica"]["delta_fisicos"] == -5
 
 
+def test_sensibilidades_y_clasificacion():
+    modelo = mod.calcular_modelo(mod._leer_entradas())
+    assert modelo["clasificacion_amortizacion"]["estanterias"] == "mobiliario"
+    renting = modelo["renting_sensibilidad"]
+    assert renting["principal_eur"] == modelo["capex_lectura_eur"]
+    assert renting["cuota_eur_ano"] == pytest.approx(224758.91)
+    assert renting["intereses_totales_eur"] == pytest.approx(354580.76)
+    escenarios = modelo["sensibilidades"]
+    assert (escenarios["carga_oportunidad_20pct"]["delta_fisicos"], escenarios["carga_oportunidad_20pct"]["delta_eur"]) == (1, 137025)
+    assert (escenarios["pool_almacen"]["delta_fisicos"], escenarios["pool_almacen"]["delta_eur"]) == (-1, -34228)
+    assert (escenarios["taller_portacargas_separados"]["delta_fisicos"], escenarios["taller_portacargas_separados"]["delta_eur"]) == (3, 411075)
+    assert (escenarios["refuerzo_celda"]["delta_fisicos"], escenarios["refuerzo_celda"]["delta_eur"]) == (2, 0)
+    assert (escenarios["reserva_compartida_fe_termico"]["delta_eur_si_mir"], escenarios["reserva_compartida_fe_termico"]["delta_eur_si_mp2000"]) == (-137025, -30000)
+
+
 def test_censo():
     censo = mod.calcular_censo(23)
     assert censo == datos.load(mod.CENSO)

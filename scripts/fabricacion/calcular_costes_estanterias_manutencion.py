@@ -16,6 +16,7 @@ RETRACTIL, SUELO, TERMICO = 34228.0, 137025.0, 30000.0
 CELDA = 9500.0
 RESIDUAL, RESIDUAL_BAJO, RESIDUAL_ALTO = 20400.0, 15999.0, 24900.0
 LICENCIA, COEF, KW_PUNTO = 2991.46, 0.10, 6
+INTERES_RENTING, PLAZO_RENTING = 0.0325, 10
 TARIFA = {
     "ALM_5N_RETRACTIL": (RETRACTIL, RETRACTIL, SUELO),
     "TALLER_AL_HORIZ": (SUELO, SUELO, SUELO),
@@ -34,7 +35,8 @@ FUENTES = {
     "TVL151": {"url": "https://ep-store.com/es/products/carretillas-elevadoras-electricas/tvl151", "consulta": "2026-12-10", "condiciones": "EP TVL151: 15.999 € sin IVA, 1.500 kg, batería de litio y cargador integrado de 35 A incluidos. Cota baja del residual; no acredita la rampa."},
     "MB": {"url": "https://www.europeadecarretillas.com/carretilla-elevadora-electrica-4-ruedas-mb-forklift-efl303-litio-80v-205ah-3751015.html", "consulta": "2026-12-10", "condiciones": "EFL303: 24.900 € sin impuestos; la ficha describe batería y cargador, sin confirmar su inclusión en el precio."},
     "AMS": {"url": "https://esd.equipment/de/bosch-3842560814.html", "consulta": "2026-12-10", "condiciones": "AMS 2.0: 2.991,46 € netos por vehículo y año; integración y compatibilidad no acreditadas. No es la puesta en marcha."},
-    "LIS": {"url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328", "consulta": "2026-12-10", "condiciones": "Art. 12.1.a: transporte interno, máximo lineal 10 % y período máximo 20 años; mobiliario y resto de instalaciones también 10 %. Clasificación de estanterías pendiente."},
+    "LIS": {"url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328", "consulta": "2026-12-10", "condiciones": "Art. 12.1.a: transporte interno y mobiliario, máximo lineal 10 % y período máximo 20 años. Se clasifican las estanterías como mobiliario de almacén; las baterías incluidas no son activos separados y la licencia anual no es software amortizable."},
+    "INTERES_LEGAL_2023": {"url": "https://www.boe.es/eli/es/l/2022/12/23/31", "fecha_norma": "2022-12-23", "condiciones": "Ley 31/2022, disposición adicional 42: interés legal del dinero del 3,25 % hasta el 31-12-2023. Referencia histórica para sensibilidad, no oferta de financiación ni tipo vigente supuesto."},
     "TOPREGAL_MONTANTE": {"url": "https://www.topregal.es/es/estanterias-pales/tipo-pr9000/piezas-sueltas-y-accesorios/estanterias-de-paletizacion-pr9000-montantes/", "consulta": "2026-12-10", "condiciones": "Montantes PR9000 de fondo 80 cm, con 21 % de IVA: 129,90 € a 2,5 m, 142,90 € a 3 m y 170,90 € a 3,5 m. El rango de catálogo acaba en 7,5 m. No se adopta."},
 }
 REFERENCIAS = {
@@ -107,11 +109,23 @@ def calcular_modelo(e):
     diferencial = round(capex_flota * COEF + licencia - capex_tripulado * COEF, 2)
     escenarios = {}
     for nombre, clave in (("margenes_separados", "3a_margenes_separados_10pct_carga_fuera_ociosidad"),
-                          ("estres", "3b_estres_combinado_margenes_separados_15pct_y_95pct")):
+                          ("estres", "3b_estres_combinado_margenes_separados_15pct_y_95pct"),
+                          ("carga_oportunidad_15pct", "2_carga_oportunidad_15pct_en_ociosidad"),
+                          ("carga_oportunidad_20pct", "2b_carga_oportunidad_20pct_supera_ociosidad"),
+                          ("disponibilidad_95pct", "3_disponibilidad_tecnica_95pct")):
         escenario = sens[clave]
-        escenarios[nombre] = {"delta_fisicos": escenario["delta_fisicos"], **_delta(detalle, escenario["detalle"])}
+        escenarios[nombre] = {"origen": clave, "delta_fisicos": escenario["delta_fisicos"], **_delta(detalle, escenario["detalle"])}
     sin_reserva = {id_: {"fisicos": fila["activos"]} for id_, fila in detalle.items()}
     escenarios["sin_reserva_fisica"] = {"delta_fisicos": -ref["standby"], **_delta(detalle, sin_reserva)}
+    pool = sens["4_almacen_5n_pool_y_retardo_110m"]
+    taller = sens["5_taller_sin_portacargas_universal_bastidor_vs_bandeja"]
+    celda = sens["6_cul01_pool_teorico_y_sensibilidad_2_4_piezas"]["refuerzo_dedicado_1_2_2_1"]
+    reserva = sens["8_standby_compartido_fe_y_termico"]
+    escenarios["pool_almacen"] = {"origen": "4_almacen_5n_pool_y_retardo_110m", "delta_fisicos": pool["delta_fisicos_pool_vs_base_2_mas_2"], "delta_eur": pool["delta_fisicos_pool_vs_base_2_mas_2"] * RETRACTIL, "delta_min_eur": pool["delta_fisicos_pool_vs_base_2_mas_2"] * SUELO, "delta_max_eur": pool["delta_fisicos_pool_vs_base_2_mas_2"] * RETRACTIL}
+    escenarios["taller_portacargas_separados"] = {"origen": "5_taller_sin_portacargas_universal_bastidor_vs_bandeja", "delta_fisicos": taller["delta_fisicos_con_standby_propio"], "delta_eur": taller["delta_fisicos_con_standby_propio"] * SUELO}
+    escenarios["refuerzo_celda"] = {"origen": "6_cul01_pool_teorico_y_sensibilidad_2_4_piezas/refuerzo_dedicado_1_2_2_1", "delta_fisicos": celda["delta_fisicos_vs_base"], "delta_eur": 0.0, "limite": "Célula sin tarifa adoptada."}
+    escenarios["reserva_compartida_fe_termico"] = {"origen": "8_standby_compartido_fe_y_termico", "delta_fisicos": reserva["delta_fisicos_vs_base"], "fisicos_totales": reserva["fisicos_totales"], "standby_totales": reserva["standby_totales"], "delta_eur_si_mir": reserva["delta_fisicos_vs_base"] * SUELO, "delta_eur_si_mp2000": reserva["delta_fisicos_vs_base"] * TERMICO, "limite": "El dato técnico no identifica el vehículo retirado."}
+    cuota = capex * INTERES_RENTING / (1 - (1 + INTERES_RENTING) ** -PLAZO_RENTING)
     return {
         "alcance": "Base parcial de equipos con comparables de alcance limitado. Las partidas sin tarifa o sin factor de catálogo quedan fuera del total, no pendientes.",
         "fuentes": FUENTES,
@@ -138,6 +152,8 @@ def calcular_modelo(e):
             "total": round(capex * COEF, 2),
         },
         "coeficiente_amortizacion": {"valor": COEF, "fuente": "LIS"},
+        "clasificacion_amortizacion": {"estanterias": "mobiliario", "vehiculos": "transporte interno", "baterias": "Sin activo separado: incluidas en KPC, Torkka y TVL151; sin partida propia en MiR ni MP2000.", "licencia": "Gasto anual, no adquisición de software amortizable."},
+        "renting_sensibilidad": {"principal_eur": capex, "tipo_anual": INTERES_RENTING, "fuente_tipo": "INTERES_LEGAL_2023", "plazo_anos": PLAZO_RENTING, "cuotas": "anuales vencidas constantes, sin entrada ni valor residual", "cuota_eur_ano": round(cuota, 2), "principal_eur_ano_medio": round(capex / PLAZO_RENTING, 2), "intereses_totales_eur": round(cuota * PLAZO_RENTING - capex, 2), "intereses_eur_ano_medio": round((cuota * PLAZO_RENTING - capex) / PLAZO_RENTING, 2)},
         "licencia_eur_ano": licencia,
         "fuente_licencia": "AMS",
         "contraste_tripulado": {"retractiles": n_retractil, "contrapesadas": n_contrapesada, "capex_eur": capex_tripulado,
