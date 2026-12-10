@@ -250,6 +250,14 @@ Sensibilidades (`#/sensibilidades`): `18` años (`1/18` → `405.819,17 €/año
 
 El **censo eléctrico inicial** (`results/costes/censo-electrico-v300000.json#/resumen_parcial_bloque_4_2a`, excluyendo `OP-20-RES`) suma **`925,0 kW S1`** (`1.300,0 kW S6`) de husillo y **`1.800,0 kW`** de acometida base FANUC (`50` `Lagun L2000`), más **`22,4 kW máx.`** y **`113,0 l/min @ 6,9 bar`** en `OP-20-1`, con parámetros de Energía en `null` y periféricos pendientes (`50` extractores, `50` husillos `12.000 rpm`, `37` 4.º ejes, aire VMC y FLA `400 V` del torno). Consulta: `buscar_contexto.py --leer results/costes/costes-maquinaria-cnc-v300000.json --pointer /totales_base` (y `/sensibilidades`, `censo-electrico-v300000.json --pointer /resumen_parcial_bloque_4_2a`).
 
+## Bloque 4.3: Estanterías y manutención interna (`V300000`)
+
+El bloque **no está cerrado**. El [script de cálculo](../scripts/fabricacion/calcular_costes_estanterias_manutencion.py) publica `results/costes/costes-estanterias-manutencion-v300000.json` y el censo independiente `results/costes/censo-electrico-manutencion-v300000.json` (consulta `2026-12-10`).
+
+El único importe adoptado es un comparable de Nivel 3 para las dos subflotas de suelo (`TALLER_AL_HORIZ` y `TALLER_FE_HORIZ`, `9` vehículos físicos): el MiR1200 Pallet Jack a **`137.025,00 €` netos** por unidad (`1.200 kg`, elevación de horquillas `1.120 mm`, precio desde y sin stock en la consulta). La ficha no desglosa batería, cargador ni puesta en marcha. Cubre el orden de carga del bastidor y no acredita la plataforma del proyecto, el retráctil de `7,20 m` ni la cesta de `1.500 kg`. Esas `9` unidades suman `1.233.225,00 €` en `capex_comparable_nivel_3_eur` y `123.322,50 €/año` en `vehiculos_comparable_nivel_3`. `total_planta_adoptable_eur`, `capex_autonomo_eur` y la amortización de vehículos del parque siguen en null.
+
+La estantería no se multiplica. BITO publica **`379,00 €` netos** por módulo adicional de `2.500 mm` y `6` palets europeos, con anclajes y sin montaje. Esa unidad no es un hueco instalado a `8,70 m` ni un palet de `1.200 × 1.000 mm`. Retráctil `5N`, eje térmico, célula `CUL-01`, equipo residual, baterías, cargadores y P&D siguen sin tarifa adoptable. La licencia AMS 2.0 de **`2.991,46 €` netos por vehículo y año** queda fuera del CAPEX: es un año de software, sin integración y sin compatibilidad acreditada. Contenedores y estibas siguen fuera de base por cantidad y titularidad. El contraste tripulado es unitario. El efecto neto frente al ahorro laboral no se calcula. Muelles, conductores, energía, utillajes de proceso y mantenimiento siguen en sus bloques.
+
 ## Orden de desarrollo posterior
 
 Los bloques cuantitativos se abren en entregables independientes y pequeños,
@@ -283,16 +291,7 @@ documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
    extractores, compatibilidad de fresa `Ø160 mm` en ATC para `5 × TAP-01`,
    opcionales de `OP-20-1` y transporte/instalación), e inicio del censo
    eléctrico para el Bloque 3.
-5. **Bloque 4.3 — Estanterías y manutención interna:** valoración pendiente
-   del parque físico compartido por los tres turnos, incluida la reserva,
-   del equipamiento de los almacenes `5N/5N` (`ALM-ENT` y `ALM-PT`) por hueco
-   instalado y de la infraestructura de carga. El caso base considera compra
-   amortizable con baterías Li-ion, carga de oportunidad y un diseño de
-   partida sin sala ATEX sujeto a la comprobación de la instalación. El
-   plomo-ácido y el *renting* financiero sin mantenimiento
-   quedan como sensibilidades. Los muelles se imputan a `4.1`, los utillajes
-   y sistemas propios de proceso a `4.2b` y el mantenimiento a `4.4`, que
-   delimita la exclusión del *renting full-service*.
+5. **Bloque 4.3 — Estanterías y manutención interna:** comparable de Nivel 3 adoptado solo para las `9` unidades de suelo; estanterías, resto del parque, infraestructura y titularidad de las unidades de carga siguen sin cierre.
 6. **Bloque 4.2b — Maquinaria especial y auxiliares:** resto del parque
    comercial vigente (`28` máquinas con cantidades `3 OP-80 / 4 OP-90 / 3 OP-120`
    más auxiliares y metrología `SUP-03`/`SUP-04`), valorado íntegramente en
