@@ -124,7 +124,7 @@ las comprobaciones pendientes están en la
 ## Comprobar el código y los datos
 
 ```powershell
-.\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -rs
+.\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -m "not slow" -rs
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
 .\scripts\uv.ps1 run --locked ruff check .
 .\scripts\uv.ps1 run --locked ruff format --check .
@@ -134,7 +134,9 @@ En Bash, sustituye `.\scripts\uv.ps1` por `bash scripts/uv.sh` y conserva los
 argumentos de todos los comandos anteriores.
 
 Las exclusiones de Ruff están en `pyproject.toml`.
-`pytest -rs` indica las pruebas omitidas. Tres pruebas de maniobras requieren
+La comprobación habitual excluye las pruebas `slow`. Consulta cómo ejecutar
+[las regresiones largas y la suite completa](tests/README.md#cómo-ejecutar).
+`-rs` indica las pruebas omitidas. Tres pruebas de maniobras requieren
 el [diagnóstico completo regenerable](data/emplazamiento/README.md#reproducción).
 
 Para inventariar las docstrings de `src/` y `scripts/`, ejecuta

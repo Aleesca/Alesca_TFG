@@ -216,9 +216,12 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
 ## Reproducción (solo lectura) y cuestiones pendientes
 
 ```powershell
-.\scripts\uv.ps1 run --locked pytest tests/simulacion/test_intralogistica_automatizada_u45.py -q
+.\scripts\uv.ps1 run --locked --group geometria pytest -m "not slow" tests/simulacion/test_intralogistica_automatizada_u45.py -q
 .\scripts\uv.ps1 run --locked ruff check scripts/simulacion/dimensionar_intralogistica_u45.py tests/simulacion/test_intralogistica_automatizada_u45.py
 ```
+
+Para reproducir el resultado cuando cambie el modelo o sus entradas efectivas,
+ejecutar la prueba del mismo archivo con `-m slow`.
 
 Permanecen abiertos para ingeniería de detalle: (1) placa residual de retráctil
 `5N`, cesta térmica (`<= 1.500 kg` brutos) y bastidor (`<= 1.000 kg`) al centro

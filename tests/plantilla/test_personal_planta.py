@@ -94,6 +94,7 @@ def test_pico_sin_falso_solape_en_relevos_de_instante():
     assert pico_reserva(traza, {"m": 2}) == {"m": 1}
 
 
+@pytest.mark.slow
 def test_referencia_completa_conserva_rutas_lotes_y_parque():
     caso = det.construir_referencia()
     rutas, parque = caso["rutas"], caso["parque"]

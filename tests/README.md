@@ -11,7 +11,13 @@ Verificación rápida durante el desarrollo (excluye simulaciones largas y recon
 .\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -m "not slow" -q
 ```
 
-Cuando cambie un modelo o sus entradas efectivas, ejecutar las regresiones `slow` de los ámbitos afectados. Para una validación deliberada de todo el repositorio, ejecutar la suite completa:
+Cuando cambie un modelo o sus entradas efectivas, ejecutar las regresiones `slow` de los ámbitos afectados. Por ejemplo, para un cambio de simulación, usar este comando.
+
+```powershell
+.\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -m slow tests/simulacion -rs
+```
+
+Para una validación integral, ejecutar la suite completa.
 
 ```powershell
 .\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -rs
@@ -23,11 +29,11 @@ Consulta de procedencia en SQLite. Una discrepancia de huella requiere interpret
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py vigencia --solo-datos
 ```
 
-Por ámbito concreto (ejemplo):
+Para limitar la comprobación rápida a un ámbito, indicar su carpeta.
 
 ```powershell
-.\scripts\uv.ps1 run --locked --group geometria pytest tests/emplazamiento
-.\scripts\uv.ps1 run --locked pytest tests/simulacion
+.\scripts\uv.ps1 run --locked --group geometria pytest -m "not slow" tests/emplazamiento
+.\scripts\uv.ps1 run --locked --group geometria pytest -m "not slow" tests/simulacion
 ```
 
 ## Mapa de carpetas

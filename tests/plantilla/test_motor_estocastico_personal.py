@@ -357,6 +357,7 @@ def test_equivalencia_motor_personal_ventana_real_540():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.slow
 def test_equivalencia_crn_h_res_01_e_ilimitado_con_cv_y_fallo_s3():
     caso = det.construir_referencia()
     rutas, parque = caso["rutas"], caso["parque"]
