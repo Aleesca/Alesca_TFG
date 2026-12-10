@@ -96,6 +96,9 @@ discrepancia en `datos`, `codigo` (`.py`) o `ruta_ausente` dentro de
 discrepancias o faltan huellas en un documento concreto y `2` ante error de
 consulta.
 
+El comando solo emite un diagnóstico. La [propuesta de recálculo selectivo](recalculo-resultados.md)
+documenta cómo decidir cuándo una discrepancia justifica volver a ejecutar una simulación.
+
 La publicación de datos la realizan los productores directamente al escribir en
 el almacén; `scripts/infra/buscar_contexto.py --actualizar` únicamente comprueba
 la integridad del almacén SQLite.
