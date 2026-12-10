@@ -37,7 +37,7 @@ def test_lectura_envolvente_y_efecto():
     assert modelo["ahorro_laboral_eur_ano"] == pytest.approx(1290550.8)
     assert modelo["contraste_tripulado"]["parque_fisico"] == "no_dimensionado"
     assert modelo["contraste_tripulado"]["capex_eur"] is None
-    assert modelo["coste_anual_automatizado_valorado_eur"] == pytest.approx(194299.86)
+    assert modelo["coste_anual_vehiculos_valorados_eur"] == pytest.approx(194299.86)
     assert modelo["efecto_neto_eur_ano"] == pytest.approx(1096250.94)
     assert modelo["sensibilidades"]["margenes_separados"]["delta_fisicos"] == 1
     assert modelo["sensibilidades"]["estres"]["delta_fisicos"] == 2

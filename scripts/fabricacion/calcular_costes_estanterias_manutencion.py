@@ -104,7 +104,7 @@ def calcular_modelo(e):
     capex_flota = round(sum(p["importe_eur"] for p in flota), 2)
     n_valorados = sum(detalle[id_]["fisicos"] for id_ in TARIFA)
     licencia = round(n_valorados * LICENCIA, 2)
-    coste_automatizado = round(capex_flota * COEF + licencia, 2)
+    coste_valorado = round(capex_flota * COEF + licencia, 2)
     escenarios = {}
     for nombre, clave in (("margenes_separados", "3a_margenes_separados_10pct_carga_fuera_ociosidad"),
                           ("estres", "3b_estres_combinado_margenes_separados_15pct_y_95pct"),
@@ -158,8 +158,8 @@ def calcular_modelo(e):
         "fuente_licencia": "AMS",
         "contraste_tripulado": {"parque_fisico": "no_dimensionado", "capex_eur": None,
                                 "limite": "El antecedente de 16 puestos por turno no dimensiona vehículos físicos por función; no se resta CAPEX tripulado. Estanterías y equipos residuales se consideran comunes."},
-        "coste_anual_automatizado_valorado_eur": coste_automatizado,
-        "efecto_neto_eur_ano": round(e["ahorro"] - coste_automatizado, 2),
+        "coste_anual_vehiculos_valorados_eur": coste_valorado,
+        "efecto_neto_eur_ano": round(e["ahorro"] - coste_valorado, 2),
         "ahorro_laboral_eur_ano": e["ahorro"],
         "sensibilidades": escenarios,
     }
