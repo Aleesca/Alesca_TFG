@@ -17,18 +17,23 @@ def test_lectura_envolvente_y_efecto():
     assert (ent["cantidad"], pt["cantidad"]) == (1280, 4860)
     assert ent["importe_eur"] == pytest.approx(80853.33)
     assert pt["importe_eur"] == pytest.approx(306990.00)
+    assert modelo["estanterias_altura"]["decision"] == "no_extrapolada"
     assert _partida(modelo, "ALM_5N_RETRACTIL")["tarifa_eur"] == 34228
-    assert (_partida(modelo, "CUL01_CELDA")["cantidad"], _partida(modelo, "CUL01_CELDA")["tarifa_eur"]) == (7, 9500)
+    assert _partida(modelo, "TERMICO_OP80")["tarifa_eur"] == 30000
     assert (_partida(modelo, "TALLER_AL_HORIZ")["cantidad"], _partida(modelo, "TALLER_FE_HORIZ")["cantidad"]) == (4, 5)
     assert _partida(modelo, "TALLER_AL_HORIZ")["tarifa_eur"] == 137025
-    assert modelo["capex_lectura_eur"] == pytest.approx(2173558.33)
+    assert _partida(modelo, "tripulado_residual")["importe_min_eur"] == pytest.approx(31998)
+    celda = modelo["no_adoptadas"][0]
+    assert (celda["cantidad"], celda["tarifa_eur"], celda["importe_eur"]) == (7, 9500, 0.0)
+    assert modelo["vehiculos_con_tarifa"] == 16
+    assert modelo["capex_lectura_eur"] == pytest.approx(1893008.33)
     assert modelo["amortizacion_eur_ano"]["tripulado_residual"] == 4080
-    assert modelo["amortizacion_eur_ano"]["total"] == pytest.approx(217355.83)
+    assert modelo["amortizacion_eur_ano"]["total"] == pytest.approx(189300.83)
     assert sum(modelo["amortizacion_eur_ano"][k] for k in ("vehiculos", "estanterias", "tripulado_residual")) == pytest.approx(modelo["amortizacion_eur_ano"]["total"])
     assert modelo["capex_min_eur"] < modelo["capex_lectura_eur"] < modelo["capex_max_eur"]
-    assert modelo["licencia_eur_ano"] == pytest.approx(68803.58)
+    assert modelo["licencia_eur_ano"] == pytest.approx(47863.36)
     assert modelo["ahorro_laboral_eur_ano"] == pytest.approx(1290550.8)
-    assert modelo["efecto_neto_eur_ano"] == pytest.approx(1086809.72)
+    assert modelo["efecto_neto_eur_ano"] == pytest.approx(1135804.94)
     assert modelo["sensibilidades"]["margenes_separados"]["delta_fisicos"] == 1
     assert modelo["sensibilidades"]["estres"]["delta_fisicos"] == 2
     assert modelo["sensibilidades"]["sin_reserva_fisica"]["delta_fisicos"] == -5
@@ -38,4 +43,5 @@ def test_censo():
     censo = mod.calcular_censo(23)
     assert censo == datos.load(mod.CENSO)
     assert censo["es_demanda"] is False
+    assert censo["incluye_celda_sin_tarifa_adoptada"] is True
     assert censo["kw_si_un_punto_por_vehiculo"] == 138
