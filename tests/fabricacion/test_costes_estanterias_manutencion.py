@@ -1,4 +1,4 @@
-"""Comprobaciones del alcance y de la reproducción del bloque 4.3."""
+"""Comprobaciones del cierre de Nivel 3 del bloque 4.3."""
 
 import pytest
 
@@ -6,48 +6,44 @@ import almacen_datos as datos
 import calcular_costes_estanterias_manutencion as mod
 
 
-def test_resultados_y_limites():
+def _id(modelo, partida_id):
+    return next(p for p in modelo["partidas"] if p["id"] == partida_id)
+
+
+def test_lectura_envolvente_y_efecto():
     modelo = mod.calcular_modelo(mod._leer_entradas())
     assert modelo == datos.load(mod.DESTINO)
-    assert modelo["bloque_completo"] is False
-    excluidas = [p for p in modelo["partidas"] if p["estado"] in {"sin_tarifa_adoptable", "fuera_de_base"}]
-    assert excluidas and all(p["importe_eur"] is None for p in excluidas)
-    suelo = {p["id"]: p for p in modelo["partidas"] if p["estado"] == "comparable_nivel_3"}
-    assert set(suelo) == {"TALLER_AL_HORIZ", "TALLER_FE_HORIZ"}
-    assert suelo["TALLER_AL_HORIZ"]["cantidad"] == 4
-    assert suelo["TALLER_FE_HORIZ"]["cantidad"] == 5
-    assert all(p["tarifa_adoptable_eur"] == 137025 and p["fuente"] == "MIR1200" for p in suelo.values())
-    assert modelo["total_planta_adoptable_eur"] is None
-    assert modelo["capex_autonomo_eur"] is None
-    assert modelo["capex_comparable_nivel_3_eur"] == pytest.approx(1233225)
-    assert modelo["capex_comparable_nivel_3_eur"] == pytest.approx(sum(p["importe_eur"] for p in suelo.values()))
-    assert modelo["desglose_subflotas"]["delta_fisicos"] == 0
-    estanterias = [p for p in modelo["partidas"] if p["id"].startswith("estanterias_")]
-    assert [p["id"] for p in estanterias] == ["estanterias_alm_ent", "estanterias_alm_pt"]
-    assert all(p["importe_eur"] is None and p["comparable_no_aplicado"]["precio_neto_eur"] == 379
-               and p["comparable_no_aplicado"]["altura_mm"] == 2500 for p in estanterias)
+    assert modelo["estimacion_nivel_3_cerrada"] is True
+    ent, pt = _id(modelo, "estanterias_alm_ent"), _id(modelo, "estanterias_alm_pt")
+    assert ent["cantidad"] == 1280 and pt["cantidad"] == 4860
+    assert ent["importe_eur"] == pytest.approx(80853.33)
+    assert pt["importe_eur"] == pytest.approx(306990.00)
+    assert _id(modelo, "ALM_5N_RETRACTIL")["tarifa_lectura_eur"] == 34228
+    assert _id(modelo, "CUL01_CELDA")["fuente"] == "T150"
+    assert _id(modelo, "CUL01_CELDA")["cantidad"] == 7
+    assert _id(modelo, "TALLER_AL_HORIZ")["cantidad"] == 4
+    assert _id(modelo, "TALLER_FE_HORIZ")["cantidad"] == 5
+    assert _id(modelo, "TALLER_AL_HORIZ")["tarifa_lectura_eur"] == 137025
+    assert modelo["capex_lectura_eur"] == pytest.approx(2173558.33)
+    assert modelo["capex_min_eur"] < modelo["capex_lectura_eur"] < modelo["capex_max_eur"]
+    assert all(p["importe_eur"] == 0 and p["entra_en_estimacion"] is False for p in modelo["fuera_de_estimacion"])
     assert modelo["licencia_fms_anual"]["entra_en_capex"] is False
-    assert modelo["contraste_laboral"]["efecto_neto_contra_inversion_agv"] is None
-    assert modelo["lis"]["amortizacion_eur_ano"]["vehiculos"] is None
-    assert modelo["lis"]["amortizacion_eur_ano"]["vehiculos_comparable_nivel_3"] == pytest.approx(123322.50)
-    assert next(p["fuente_no_aplicada"] for p in modelo["partidas"] if p["id"] == "fms_rcs") == "BOSCH-AMS"
-    assert modelo["licencia_fms_anual"]["fuente"] == "ESD-AMS-ANUAL"
-    assert modelo["lis"]["amortizacion_eur_ano"]["estanterias"] is None
-    assert modelo["lis"]["amortizacion_eur_ano"]["software"] is None
-    assert mod.amortizacion(None, 0.1) is None
-    assert mod.amortizacion(1000, 0.1) == 100
-    assert modelo["contraste_tripulado_solo_unitario_eur"]["contrapesada"]["central"] == 22650
-    assert modelo["contraste_tripulado_solo_unitario_eur"]["transpaleta"]["central"] == 1445
-    assert len(modelo["contraste_tripulado_solo_unitario_eur"]["retractiles_fuentes_sin_central"]) == 2
+    assert modelo["licencia_fms_anual"]["importe_eur_ano"] == pytest.approx(68803.58)
+    assert modelo["renting_financiero"]["delta_principal_amortizable_eur"] == 0
+    laboral = modelo["contraste_laboral"]
+    assert laboral["ahorro_anual_eur"] == pytest.approx(1290550.8)
+    assert laboral["efecto_neto_eur_ano"] == pytest.approx(1086809.72)
+    assert modelo["sensibilidades_flota"]["margenes_separados"]["delta_fisicos"] == 1
+    assert modelo["sensibilidades_flota"]["estres"]["delta_fisicos"] == 2
+    assert modelo["sensibilidades_flota"]["sin_reserva_fisica"]["delta_fisicos"] == -5
 
 
 def test_censo_y_renting():
-    censo = mod.calcular_censo()
+    censo = mod.calcular_censo(23)
     assert censo == datos.load(mod.CENSO)
     assert censo["potencia_total_kw"] is None
-    assert all(e["cantidad"] is None for e in censo["equipos"])
-    assert [e["potencias_ficha_kw"] for e in censo["equipos"]] == [[2, 4, 6], [3, 6, 9], [6.6]]
-    assert mod.renting_financiero(1000, [550, 550], None) is None
-    assert mod.renting_financiero(1000, [550, 550], 0)["carga_financiera_total_eur"] == 100
+    assert censo["hipotesis_un_punto_48v_6kw"]["es_demanda"] is False
+    assert censo["hipotesis_un_punto_48v_6kw"]["potencia_agregada_kw"] == 138
+    assert mod.amortizacion(None, 0.1) is None
     with pytest.raises(ValueError):
         mod.renting_financiero(1000, [550], -1)

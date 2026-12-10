@@ -1,4 +1,4 @@
-"""Bloque 4.3: partidas pendientes y contraste de manutención V300000."""
+"""Bloque 4.3: estimación de Nivel 3 de estanterías y manutención (V300000)."""
 
 from pathlib import Path
 
@@ -39,13 +39,28 @@ FUENTES = [
     fuente("BITO-MODULO", "BITO", "sin fecha; consulta 2026-12-10", "379,00 € netos por módulo adicional; altura 2.500 mm; 6 palets europeos declarados; anclajes incluidos; montaje no incluido", "https://shop.bito.com/es-es/p/estanterias-para-palets-modulo-adicional-peso-por-palet-1000-kg-p109498/115978/3098851"),
     fuente("MIR1200", "Elmark Automatyka", "sin fecha; consulta 2026-12-10", "MiR1200 Pallet Jack: 137.025,00 € netos; 1.200 kg; elevación de horquillas 1.120 mm", "https://elmark-automation.com/shop/mobile-industrial-robots/autonomous-pallet-truck-mir1200-pallet-jack"),
     fuente("ESD-AMS-ANUAL", "ESD Equipment", "sin fecha; consulta 2026-12-10", "AMS 2.0 ref. 3842560814: 2.991,46 € netos por vehículo y año; sin integración", "https://esd.equipment/de/bosch-3842560814.html"),
+    fuente("T150", "RH·BOTS", "sin fecha; consulta 2026-12-10", "Pudu T150: 9.500 € más IVA; 150 kg; superficie 1.200 × 1.000 mm", "https://www.rh-bots.com/robots/t150/"),
 ]
 
 LIS_VEHICULO = 0.10
+LIS_ESTANTERIA = 0.10
 MIR_NETO = 137025.0
+T150_NETO = 9500.0
+KPC_NETO = 34228.0
 BITO_MODULO_NETO = 379.0
+POSICIONES_MODULO = 6
 LICENCIA_ANUAL_NETA = 2991.46
-CLASES_SUELO = ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ")
+RESIDUAL_LECTURA = 20400.0
+RESIDUAL_MIN = 1300.0
+RESIDUAL_MAX = 24900.0
+# Lectura: precio publicado más próximo a la función. Envolvente: otras tarifas públicas que no certifican la función.
+CLASE = {
+    "ALM_5N_RETRACTIL": ("KPC-FBR20-8", KPC_NETO, KPC_NETO, MIR_NETO, "Lectura: retráctil tripulada de 8 m, 2.000 kg, plomo y cargador. Máximo: MiR1200 autónomo de 1,12 m. No certifica un AGV de 7,20 m."),
+    "TALLER_AL_HORIZ": ("MIR1200", MIR_NETO, MIR_NETO, MIR_NETO, "Transpaleta autónoma de 1.200 kg y 1.120 mm. No acredita la plataforma del bastidor."),
+    "TALLER_FE_HORIZ": ("MIR1200", MIR_NETO, MIR_NETO, MIR_NETO, "Misma lectura que el taller de aluminio. No acredita la cuna de acero."),
+    "TERMICO_OP80": ("MIR1200", MIR_NETO, KPC_NETO, MIR_NETO, "La lectura autónoma declara 1.200 kg, por debajo de 1.500 kg. El mínimo de la envolvente es la retráctil tripulada, que sí cubre la masa y no es el vehículo de transferencia."),
+    "CUL01_CELDA": ("T150", T150_NETO, T150_NETO, MIR_NETO, "T150 de 150 kg y elevación 60 mm. El máximo es el MiR1200. No acredita el soporte de dos piezas ni la célula."),
+}
 
 
 def amortizacion(importe, coeficiente):
@@ -76,102 +91,161 @@ def _leer_entradas():
             "huellas": {p.relative_to(ROOT).as_posix(): datos.digest(p) for p in (TECNICO, LABORAL)}}
 
 
-def _partida(id_, cantidad, motivo, estado="sin_tarifa_adoptable"):
-    return {"id": id_, "cantidad": cantidad, "estado": estado, "motivo": motivo,
-            "tarifa_adoptable_eur": None, "titularidad_planta_confirmada": None,
-            "importe_eur": None, "amortizacion_anual_eur": None}
+def _euros(cantidad, unitario):
+    return round(cantidad * unitario, 2)
 
 
-def _suelo(id_, cantidad):
-    importe = round(cantidad * MIR_NETO, 2)
-    return {"id": id_, "cantidad": cantidad, "estado": "comparable_nivel_3",
-            "motivo": "MiR1200 como comparable económico de vehículo de suelo hasta 1.200 kg. No es la plataforma del bastidor ni acredita la interfaz.",
-            "fuente": "MIR1200", "tarifa_adoptable_eur": MIR_NETO, "titularidad_planta_confirmada": True,
-            "estado_equipo": "Nuevo de catálogo, precio desde, sin stock en la consulta.",
-            "servicios": "La ficha no desglosa batería, cargador ni puesta en marcha. Describe tres baterías Li-ion de 48 V como alimentación y no autoriza a sumar otra batería ni otro cargador.",
-            "importe_eur": importe, "amortizacion_anual_eur": amortizacion(importe, LIS_VEHICULO),
-            "limite": "Transpaleta autónoma, elevación 1.120 mm. Fuera: retráctil de 7,20 m y cesta de 1.500 kg."}
+def _banda(cantidad, bajo, alto):
+    a, b = _euros(cantidad, bajo), _euros(cantidad, alto)
+    return (a, b) if a <= b else (b, a)
+
+
+def _estanteria(zona, huecos):
+    importe = _euros(huecos, BITO_MODULO_NETO / POSICIONES_MODULO)
+    return {"id": "estanterias_" + zona, "cantidad": huecos, "estado": "estimacion_nivel_3",
+            "fuente": "BITO-MODULO", "entra_en_estimacion": True,
+            "eur_por_posicion_declarada": round(BITO_MODULO_NETO / POSICIONES_MODULO, 4),
+            "importe_eur": importe, "importe_min_eur": importe, "importe_max_eur": importe,
+            "amortizacion_anual_eur": amortizacion(importe, LIS_ESTANTERIA),
+            "criterio": "379,00 € del módulo adicional repartidos entre las 6 posiciones que declara la ficha. Incluye estructura, largueros, anclajes y nivel apoyado en suelo. No incluye montaje, protector de puntal ni señal.",
+            "limite": "Módulo de 2.500 mm y palet europeo. No es la estantería de 8,70 m ni el palet 1.200 × 1.000 mm."}
+
+
+def _flota(id_, cantidad):
+    fuente_id, lectura, bajo, alto, limite = CLASE[id_]
+    lo, hi = _banda(cantidad, bajo, alto)
+    importe = _euros(cantidad, lectura)
+    return {"id": id_, "cantidad": cantidad, "estado": "estimacion_nivel_3", "fuente": fuente_id,
+            "entra_en_estimacion": True, "tarifa_lectura_eur": lectura,
+            "importe_eur": importe, "importe_min_eur": lo, "importe_max_eur": hi,
+            "amortizacion_anual_eur": amortizacion(importe, LIS_VEHICULO), "limite": limite}
+
+
+def _residual(cantidad):
+    importe = _euros(cantidad, RESIDUAL_LECTURA)
+    return {"id": "tripulado_residual", "cantidad": cantidad, "estado": "estimacion_nivel_3",
+            "fuente": "TORKKA-FB20", "entra_en_estimacion": True, "tarifa_lectura_eur": RESIDUAL_LECTURA,
+            "importe_eur": importe, "importe_min_eur": _euros(cantidad, RESIDUAL_MIN),
+            "importe_max_eur": _euros(cantidad, RESIDUAL_MAX),
+            "amortizacion_anual_eur": amortizacion(importe, LIS_VEHICULO),
+            "limite": "La lectura es la contrapesada de 2 t con batería y cargador. La envolvente va de la transpaleta de 1.300 € a la contrapesada de 24.900 €. No se elige un solo tipo ni se acredita la rampa."}
+
+
+def _fuera(id_, motivo, fuente_id=None):
+    partida = {"id": id_, "cantidad": None, "estado": "fuera_de_estimacion", "entra_en_estimacion": False,
+               "importe_eur": 0.0, "motivo": motivo}
+    if fuente_id:
+        partida["fuente"] = fuente_id
+    return partida
+
+
+def _variacion(base, otro):
+    lectura = minimo = maximo = 0.0
+    for id_, spec in CLASE.items():
+        _, unit, bajo, alto, _ = spec
+        delta = otro[id_]["fisicos"] - base[id_]["fisicos"]
+        lectura += delta * unit
+        lo, hi = _banda(delta, bajo, alto)
+        minimo += lo
+        maximo += hi
+    return {"delta_eur_lectura": round(lectura, 2), "delta_eur_min": round(minimo, 2), "delta_eur_max": round(maximo, 2)}
 
 
 def calcular_modelo(e):
     resumen, almacenes, sens = e["resumen"], e["almacenes"], e["sensibilidades"]
     base = sens["referencia_base"]
-    estanteria = "Módulo BITO de 379,00 € netos a 2.500 mm y 6 palets europeos. No es un hueco a 8,70 m ni palet 1.200 × 1.000 mm; el montaje no entra."
-    partidas = [_partida("estanterias_" + zona, almacenes[zona].get("capacidad_bastidores"), estanteria)
-                for zona in ("alm_ent", "alm_pt")]
-    for p in partidas:
-        p["comparable_no_aplicado"] = {"fuente": "BITO-MODULO", "precio_neto_eur": BITO_MODULO_NETO,
-                                       "palets_europeos_declarados": 6, "altura_mm": 2500}
     cota = sens["1_carga_oportunidad_5pct"]
     if cota["delta_fisicos"] != 0 or cota["fisicos_totales"] != base["fisicos_totales"] or cota["activos"] != base["activos"]:
         raise ValueError("El desglose de subflotas no corresponde al parque base")
     detalle = cota["detalle"]
-    partidas += [_suelo(k, v.get("fisicos")) if k in CLASES_SUELO
-                 else _partida(k, v.get("fisicos"), "No hay tarifa adoptable para esta subflota y su interfaz.")
-                 for k, v in detalle.items()]
-    partidas += [
-        _partida("tripulado_residual", resumen.get("equipos_tripulados_residuales_en_servicio"), "No acredita bastidor en rampa y contenedor de 500 kg."),
-        _partida("baterias", None, "Li-ion de catálogo y kit de plomo no asignables a las subflotas."),
-        _partida("cargadores", None, "Una ficha con impuestos incluidos no proporciona base neta; puntos sin definir."),
-        _partida("pd", None, "Sin tarifa de transferencia separada."),
-        _partida("fms_rcs", None, "La licencia anual no es inmovilizado y no incluye la integración."),
-        _partida("contenedores_y_estibas", None, "Sin cantidad ni titularidad explícita: planta, cliente, proveedor o gestor.", "fuera_de_base"),
-    ]
-    next(p for p in partidas if p["id"] == "fms_rcs")["fuente_no_aplicada"] = "BOSCH-AMS"
+    partidas = [_estanteria(zona, almacenes[zona]["capacidad_bastidores"]) for zona in ("alm_ent", "alm_pt")]
+    partidas += [_flota(k, v["fisicos"]) for k, v in detalle.items()]
+    partidas.append(_residual(resumen["equipos_tripulados_residuales_en_servicio"]))
+    dentro = [p for p in partidas if p["entra_en_estimacion"]]
+    capex = round(sum(p["importe_eur"] for p in dentro), 2)
+    capex_min = round(sum(p["importe_min_eur"] for p in dentro), 2)
+    capex_max = round(sum(p["importe_max_eur"] for p in dentro), 2)
+    vehiculos = [p for p in partidas if p["id"] in CLASE]
+    capex_agv = round(sum(p["importe_eur"] for p in vehiculos), 2)
+    capex_agv_min = round(sum(p["importe_min_eur"] for p in vehiculos), 2)
+    capex_agv_max = round(sum(p["importe_max_eur"] for p in vehiculos), 2)
+    amort_agv = amortizacion(capex_agv, LIS_VEHICULO)
+    amort_est = amortizacion(round(sum(p["importe_eur"] for p in partidas if p["id"].startswith("estanterias_")), 2), LIS_ESTANTERIA)
+    n_trip = detalle["ALM_5N_RETRACTIL"]["fisicos"] + detalle["TALLER_AL_HORIZ"]["fisicos"] + detalle["TALLER_FE_HORIZ"]["fisicos"] + detalle["TERMICO_OP80"]["fisicos"]
+    capex_trip = _euros(detalle["ALM_5N_RETRACTIL"]["fisicos"], KPC_NETO) + _euros(n_trip - detalle["ALM_5N_RETRACTIL"]["fisicos"], RESIDUAL_LECTURA)
+    amort_trip = amortizacion(capex_trip, LIS_VEHICULO)
+    n_agv = resumen["agv_amr_parque_fisico_total"]
+    licencia = round(n_agv * LICENCIA_ANUAL_NETA, 2)
+    ahorro = e["laboral"]["ahorro_anual_manutencion_eur"]
+    diferencial = round(amort_agv + licencia - amort_trip, 2)
+    efecto = round(ahorro - diferencial, 2)
     escenarios = {}
     for nombre, clave in (("margenes_separados", "3a_margenes_separados_10pct_carga_fuera_ociosidad"), ("estres", "3b_estres_combinado_margenes_separados_15pct_y_95pct")):
         s = sens[clave]
-        escenarios[nombre] = {"activos": s["activos"], "fisicos": s["fisicos_totales"], "delta_fisicos": s["delta_fisicos"], "delta_eur": None}
-    escenarios["sin_reserva_fisica_cota_cantidad"] = {"fisicos": base["activos"], "delta_fisicos": -base["standby"], "delta_eur": None}
-    adoptables = [p for p in partidas if p["importe_eur"] is not None]
-    capex_suelo = round(sum(p["importe_eur"] for p in adoptables), 2) if adoptables else None
-    vehiculos = resumen.get("agv_amr_parque_fisico_total")
+        escenarios[nombre] = {"activos": s["activos"], "fisicos": s["fisicos_totales"], "delta_fisicos": s["delta_fisicos"], **_variacion(detalle, s["detalle"])}
+    sin_reserva = {k: {"fisicos": v["activos"]} for k, v in detalle.items()}
+    escenarios["sin_reserva_fisica"] = {"fisicos": base["activos"], "delta_fisicos": -base["standby"], **_variacion(detalle, sin_reserva)}
+    escenarios["reserva_residual"] = {"delta_cantidad": 1, "delta_eur_lectura": RESIDUAL_LECTURA, "delta_eur_min": RESIDUAL_MIN, "delta_eur_max": RESIDUAL_MAX}
     return {
-        "alcance": "Bloque 4.3, V300000, U-45-COM 5N/5N; total planta, compra sin IVA ni coste financiero.",
-        "fecha_consulta": FECHA, "fuentes_internas_sha256": e["huellas"],
+        "alcance": "Bloque 4.3, V300000. Estimación de Nivel 3 cerrada: compra sin IVA ni coste financiero. No es un precio llave en mano.",
+        "fecha_consulta": FECHA, "fuentes_internas_sha256": e["huellas"], "estimacion_nivel_3_cerrada": True,
         "parque": {"resumen": resumen, "subflotas_no_intercambiables": detalle},
         "desglose_subflotas": {"fuente": "1_carga_oportunidad_5pct", "delta_fisicos": cota["delta_fisicos"]},
-        "partidas": partidas, "bloque_completo": False,
-        "total_planta_adoptable_eur": None,
-        "capex_autonomo_eur": None,
-        "capex_comparable_nivel_3_eur": capex_suelo,
-        "criterio": "El comparable de suelo no rellena el total de planta ni la amortización del parque. Las partidas en null no suman cero.",
-        "unidades_carga": {"fuentes": ["DENIOS", "SCHAFER", "KRUIZINGA", "TEKIPEO"], "cantidad": None, "titularidad": None, "criterio": "Compra no imputada mientras la propiedad de planta, cliente, proveedor o gestor no sea explícita."},
-        "contraste_tripulado_solo_unitario_eur": {
-            "contrapesada": {"minimo": 20400, "central": (20400 + 24900) / 2, "maximo": 24900, "fuentes": ["TORKKA-FB20", "MB-EFL303"]},
-            "transpaleta": {"minimo": 1300, "central": (1300 + 1590) / 2, "maximo": 1590, "fuentes": ["LIFSTAR", "STILL"], "limite": "No acredita rampa."},
-            "criterio_central": "Punto medio aritmético, no media de mercado; no fija número de máquinas.",
-            "retractiles_fuentes_sin_central": ["TORKKA-RETRACTIL", "KPC-FBR20-8"]},
-        "lis": {"vehiculos": {"coeficiente": 0.10, "periodo_max_anos": 20},
-                "estanterias": {"coeficiente": 0.10, "periodo_max_anos": 20, "adscripcion": "Sin certificar entre mobiliario y resto de instalaciones."},
-                "bateria_separada": {"coeficiente": None, "epigrafe": None},
-                "software": {"coeficiente": 0.33, "periodo_max_anos": 6, "sin_vida_util_estimable": "art. 12.2: límite anual 5 %", "suscripcion": "No se trata como activo."},
-                "amortizacion_eur_ano": {"vehiculos": None, "vehiculos_comparable_nivel_3": amortizacion(capex_suelo, LIS_VEHICULO),
-                                         "estanterias": None, "bateria_separada": None, "software": None}},
-        "licencia_fms_anual": {"fuente": "ESD-AMS-ANUAL", "precio_neto_eur_vehiculo_ano": LICENCIA_ANUAL_NETA, "vehiculos_fisicos": vehiculos,
-                               "importe_si_una_licencia_por_vehiculo_eur_ano": None if vehiculos is None else round(vehiculos * LICENCIA_ANUAL_NETA, 2),
-                               "entra_en_capex": False,
-                               "motivo": "Un año de AMS 2.0 por vehículo físico, sin integración y sin compatibilidad acreditada. No se amortiza."},
-        "renting_financiero": {"tipo_i": None, "resultado": renting_financiero(None, None, None), "criterio": "NRV 8.ª; pagos sin mantenimiento, tipo por periodo no fijado."},
-        "contraste_laboral": {"fuente": "data/costes/resultados/costes-laboral-v300000.json#/contraste_escenario_tripulado_anterior/central", "dato": e["laboral"], "efecto_neto_contra_inversion_agv": None},
+        "partidas": partidas,
+        "fuera_de_estimacion": [
+            _fuera("montaje_estanterias", "BITO entrega el módulo desmontado y no publica el montaje."),
+            _fuera("protectores_y_senal", "Hay precios unitarios de protector y no hay recuento de puntales."),
+            _fuera("cargadores", "La única tarifa lleva impuestos incluidos y el estudio no fija el número de puntos.", "DBATERIAS"),
+            _fuera("pd", "No hay tarifa de estación. Los huecos P&D ya están dentro de los huecos de estantería."),
+            _fuera("integracion_fms", "La licencia anual no incluye la integración.", "BOSCH-AMS"),
+            _fuera("contenedores_viruta", "Titularidad no atribuida a la planta: no entran en el CAPEX.", "DENIOS"),
+            _fuera("bastidores_retornables", "Titularidad no atribuida a la planta: no entran en el CAPEX.", "KRUIZINGA"),
+            _fuera("baterias_separadas", "No se suma batería: KPC la incluye, y MiR1200 y T150 la describen como alimentación del vehículo."),
+            _fuera("sala_carga", "El diseño de partida no tiene sala ATEX. No hay presupuesto de obra aplicable."),
+        ],
+        "capex_lectura_eur": capex, "capex_min_eur": capex_min, "capex_max_eur": capex_max,
+        "capex_vehiculos_lectura_eur": capex_agv, "capex_vehiculos_min_eur": capex_agv_min, "capex_vehiculos_max_eur": capex_agv_max,
+        "criterio": "La lectura usa la tarifa publicada más próxima a cada función. La envolvente recoge las otras tarifas públicas sin convertirlas en certificación. Estanterías y equipo residual se suponen comunes con el escenario tripulado y no entran en el diferencial.",
+        "lis": {"vehiculos": {"coeficiente": LIS_VEHICULO, "periodo_max_anos": 20},
+                "estanterias": {"coeficiente": LIS_ESTANTERIA, "periodo_max_anos": 20, "adscripcion": "Sin certificar entre mobiliario y resto de instalaciones."},
+                "software": {"suscripcion": "La licencia anual no es inmovilizado."},
+                "amortizacion_eur_ano": {"vehiculos_lectura": amort_agv, "estanterias_lectura": amort_est, "software": None}},
+        "licencia_fms_anual": {"fuente": "ESD-AMS-ANUAL", "precio_neto_eur_vehiculo_ano": LICENCIA_ANUAL_NETA,
+                               "vehiculos_fisicos": n_agv, "importe_eur_ano": licencia, "entra_en_capex": False,
+                               "motivo": "Una licencia por vehículo físico del parque autónomo. No incluye integración ni acredita compatibilidad."},
+        "renting_financiero": {"tipo_i": None, "delta_principal_amortizable_eur": 0.0,
+                               "criterio": "Al separar la carga financiera, el principal comparable es el de la compra. El bloque no incorpora coste financiero en ninguno de los dos lados."},
+        "contraste_tripulado": {
+            "hipotesis": "Cinco retráctiles tripulados al precio KPC y el resto de roles de taller y eje térmico como contrapesada de 2 t. La célula no añade otro vehículo tripulado. Estanterías y residual se cancelan.",
+            "cantidad_retractil": detalle["ALM_5N_RETRACTIL"]["fisicos"],
+            "cantidad_contrapesada": n_trip - detalle["ALM_5N_RETRACTIL"]["fisicos"],
+            "capex_eur": capex_trip, "amortizacion_anual_eur": amort_trip},
+        "contraste_laboral": {"fuente": "results/costes/costes-laboral-v300000.json#/contraste_escenario_tripulado_anterior/central",
+                              "ahorro_anual_eur": ahorro, "diferencial_equipo_y_licencia_eur_ano": diferencial,
+                              "efecto_neto_eur_ano": efecto,
+                              "lectura": "Ahorro laboral del Bloque 2 menos el sobrecoste anual de equipo y licencia. No vuelve a contar los conductores."},
         "sensibilidades_flota": escenarios,
-        "exclusiones": ["muelles 4.1", "conductores Bloque 2", "energía kWh Bloque 3", "utillajes CUL-01, cestas OP-80 y SUP-05-06", "mantenimiento y renting full-service 4.4"],
+        "exclusiones_de_bloque": ["muelles 4.1", "conductores Bloque 2", "energía kWh Bloque 3", "utillajes CUL-01, cestas OP-80 y SUP-05-06", "mantenimiento y renting full-service 4.4"],
         "fuentes": FUENTES,
     }
 
 
-def calcular_censo():
-    return {"alcance": "Potencias unitarias de ficha; no son potencia instalada ni consumo.", "fecha_consulta": FECHA,
-            "equipos": [{"fuente": "KONTAKT", "tension_v": 24, "potencias_ficha_kw": [2, 4, 6], "cantidad": None},
-                        {"fuente": "KONTAKT", "tension_v": 48, "potencias_ficha_kw": [3, 6, 9], "cantidad": None},
-                        {"fuente": "DBATERIAS", "modelo": "ST CTHF48T100ST", "potencias_ficha_kw": [6.6], "cantidad": None}],
+def calcular_censo(n_vehiculos):
+    return {"alcance": "Potencias de ficha para el Bloque 3. La hipótesis no es la potencia instalada.", "fecha_consulta": FECHA,
+            "equipos": [{"fuente": "KONTAKT", "tension_v": 24, "potencias_ficha_kw": [2, 4, 6]},
+                        {"fuente": "KONTAKT", "tension_v": 48, "potencias_ficha_kw": [3, 6, 9]},
+                        {"fuente": "DBATERIAS", "modelo": "ST CTHF48T100ST", "potencias_ficha_kw": [6.6]}],
+            "hipotesis_un_punto_48v_6kw": {"cantidad": n_vehiculos, "potencia_unitaria_kw": 6, "potencia_agregada_kw": n_vehiculos * 6,
+                                           "es_demanda": False},
             "potencia_total_kw": None, "fuentes": [f for f in FUENTES if f["id"] in ("KONTAKT", "DBATERIAS")]}
 
 
 def main():
-    datos.save(DESTINO, calcular_modelo(_leer_entradas()), ensure_ascii=False, indent=2)
-    datos.save(CENSO, calcular_censo(), ensure_ascii=False, indent=2)
-    print("Guardados resultados de costes y censo de manutención")
+    modelo = calcular_modelo(_leer_entradas())
+    datos.save(DESTINO, modelo, ensure_ascii=False, indent=2)
+    n = modelo["parque"]["resumen"]["agv_amr_parque_fisico_total"]
+    datos.save(CENSO, calcular_censo(n), ensure_ascii=False, indent=2)
+    print(modelo["capex_lectura_eur"], modelo["contraste_laboral"]["efecto_neto_eur_ano"])
 
 
 if __name__ == "__main__":
