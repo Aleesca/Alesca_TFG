@@ -101,12 +101,9 @@ def calcular_modelo(e):
     capex_max = round(sum(p["importe_max_eur"] for p in partidas), 2)
     flota = [p for p in partidas if p["id"] in TARIFA]
     capex_flota = round(sum(p["importe_eur"] for p in flota), 2)
-    n_retractil = detalle["ALM_5N_RETRACTIL"]["fisicos"]
-    n_contrapesada = detalle["TALLER_AL_HORIZ"]["fisicos"] + detalle["TALLER_FE_HORIZ"]["fisicos"] + detalle["TERMICO_OP80"]["fisicos"]
-    capex_tripulado = round(n_retractil * RETRACTIL + n_contrapesada * RESIDUAL, 2)
     n_valorados = sum(detalle[id_]["fisicos"] for id_ in TARIFA)
     licencia = round(n_valorados * LICENCIA, 2)
-    diferencial = round(capex_flota * COEF + licencia - capex_tripulado * COEF, 2)
+    coste_automatizado = round(capex_flota * COEF + licencia, 2)
     escenarios = {}
     for nombre, clave in (("margenes_separados", "3a_margenes_separados_10pct_carga_fuera_ociosidad"),
                           ("estres", "3b_estres_combinado_margenes_separados_15pct_y_95pct"),
@@ -156,9 +153,10 @@ def calcular_modelo(e):
         "renting_sensibilidad": {"principal_eur": capex, "tipo_anual": INTERES_RENTING, "fuente_tipo": "INTERES_LEGAL_2023", "plazo_anos": PLAZO_RENTING, "cuotas": "anuales vencidas constantes, sin entrada ni valor residual", "cuota_eur_ano": round(cuota, 2), "principal_eur_ano_medio": round(capex / PLAZO_RENTING, 2), "intereses_totales_eur": round(cuota * PLAZO_RENTING - capex, 2), "intereses_eur_ano_medio": round((cuota * PLAZO_RENTING - capex) / PLAZO_RENTING, 2)},
         "licencia_eur_ano": licencia,
         "fuente_licencia": "AMS",
-        "contraste_tripulado": {"retractiles": n_retractil, "contrapesadas": n_contrapesada, "capex_eur": capex_tripulado,
-                                "amortizacion_eur_ano": round(capex_tripulado * COEF, 2)},
-        "efecto_neto_eur_ano": round(e["ahorro"] - diferencial, 2),
+        "contraste_tripulado": {"parque_fisico": "no_dimensionado", "capex_eur": None,
+                                "limite": "El antecedente de 16 puestos por turno no dimensiona vehículos físicos por función; no se resta CAPEX tripulado. Estanterías y equipos residuales se consideran comunes."},
+        "coste_anual_automatizado_valorado_eur": coste_automatizado,
+        "efecto_neto_eur_ano": round(e["ahorro"] - coste_automatizado, 2),
         "ahorro_laboral_eur_ano": e["ahorro"],
         "sensibilidades": escenarios,
     }
