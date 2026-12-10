@@ -22,6 +22,9 @@ def test_lectura_envolvente_y_efecto():
     assert (_partida(modelo, "TALLER_AL_HORIZ")["cantidad"], _partida(modelo, "TALLER_FE_HORIZ")["cantidad"]) == (4, 5)
     assert _partida(modelo, "TALLER_AL_HORIZ")["tarifa_eur"] == 137025
     assert modelo["capex_lectura_eur"] == pytest.approx(2173558.33)
+    assert modelo["amortizacion_eur_ano"]["tripulado_residual"] == 4080
+    assert modelo["amortizacion_eur_ano"]["total"] == pytest.approx(217355.83)
+    assert sum(modelo["amortizacion_eur_ano"][k] for k in ("vehiculos", "estanterias", "tripulado_residual")) == pytest.approx(modelo["amortizacion_eur_ano"]["total"])
     assert modelo["capex_min_eur"] < modelo["capex_lectura_eur"] < modelo["capex_max_eur"]
     assert modelo["licencia_eur_ano"] == pytest.approx(68803.58)
     assert modelo["ahorro_laboral_eur_ano"] == pytest.approx(1290550.8)
