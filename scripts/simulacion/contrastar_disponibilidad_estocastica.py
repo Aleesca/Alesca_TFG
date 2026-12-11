@@ -1,12 +1,12 @@
 """Contraste Monte Carlo sobre reloj nominal (66,908 s/entrada) con LeyFallo operativa.
 
 Sustituye la interpretación de 0,85 como disponibilidad de máquina por leyes
-explícitas de avería en reloj operativo (busy-time, VDI 3423; Chwif et al., 2014)
+explícitas de avería en reloj operativo
 y compara el parque de referencia (F_cap = 0,85, 124 puestos) frente al techo
 estático al 99,6 % en equipos (111 puestos, manteniendo f = 0,85 en puestos
 manuales). Publica métricas de flujo de planta (nivel de servicio, caudal,
 estancia media y P95, WIP, cuello de botella) y KPI diagnósticos por estación
-(disponibilidad técnica realizada VDI 3423 y eficiencia técnica ISO 22400-2).
+(disponibilidad y eficiencia técnica realizadas).
 
 Ejecutar con:
     bash scripts/uv.sh run --locked python scripts/simulacion/contrastar_disponibilidad_estocastica.py
@@ -15,7 +15,6 @@ Ejecutar con:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import math
 import statistics
 import time
@@ -82,7 +81,7 @@ RECURSOS_MANUALES = frozenset(
     }
 )
 
-# Escenarios de disponibilidad técnica VDI 3423 (reloj operativo / busy-time).
+# Escenarios de disponibilidad técnica en reloj operativo.
 ESCENARIOS_DISPONIBILIDAD = (
     {
         "id": "R0_nominal",
@@ -95,7 +94,7 @@ ESCENARIOS_DISPONIBILIDAD = (
     },
     {
         "id": "A996_base",
-        "descripcion": "Hipótesis base del alumno: A_T = 99,6 % (VDI 3423), MTTR = 30 min, MTTF_op = 124,5 h, CV ciclo = 0,05.",
+        "descripcion": "Hipótesis base del alumno: A_T = 99,6 %, MTTR = 30 min, MTTF_op = 124,5 h, CV ciclo = 0,05.",
         "disponibilidad_objetivo": 0.996,
         "mttr_s": 1800.0,
         "mttf_op_s": 1800.0 * 0.996 / 0.004,
@@ -104,7 +103,7 @@ ESCENARIOS_DISPONIBILIDAD = (
     },
     {
         "id": "A980_ZF",
-        "descripcion": "Sensibilidad contractual ZF Friedrichshafen AG (2022) §1.5.3 / VDI 3423: A_T = 98,0 %, MTTR = 45 min, MTTF_op = 36,75 h, CV = 0,05.",
+        "descripcion": "Sensibilidad contractual: A_T = 98,0 %, MTTR = 45 min, MTTF_op = 36,75 h, CV = 0,05.",
         "disponibilidad_objetivo": 0.980,
         "mttr_s": 2700.0,
         "mttf_op_s": 2700.0 * 0.980 / 0.020,
@@ -113,7 +112,7 @@ ESCENARIOS_DISPONIBILIDAD = (
     },
     {
         "id": "A950_estres",
-        "descripcion": "Sensibilidad de estrés de línea (referencia líneas automotrices Toyota/bloques): A_T = 95,0 %, MTTR = 60 min, MTTF_op = 19,0 h, CV = 0,05.",
+        "descripcion": "Sensibilidad de estrés de línea: A_T = 95,0 %, MTTR = 60 min, MTTF_op = 19,0 h, CV = 0,05.",
         "disponibilidad_objetivo": 0.950,
         "mttr_s": 3600.0,
         "mttf_op_s": 3600.0 * 0.950 / 0.050,
@@ -122,19 +121,6 @@ ESCENARIOS_DISPONIBILIDAD = (
     },
 )
 
-FUENTES_SHA256 = (
-    "scripts/simulacion/simulacion_determinista/simulacion_determinista.py",
-    "scripts/simulacion/simulacion_estocastica/escenarios.py",
-    "scripts/simulacion/simulacion_estocastica/muestreo.py",
-    "scripts/simulacion/simulacion_estocastica/motor.py",
-    "scripts/simulacion/simulacion_estocastica/experimentos.py",
-    "scripts/simulacion/simulacion_estocastica/resultados.py",
-    "scripts/simulacion/contrastar_disponibilidad_estocastica.py",
-)
-FUENTES_SHA256_LARGO = (
-    *FUENTES_SHA256,
-    "scripts/simulacion/simulacion_estocastica/ventanas.py",
-)
 
 
 def parque_estatico_maquinas(caso: dict, disponibilidad_maquina: float) -> dict[str, int]:

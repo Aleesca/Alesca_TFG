@@ -81,16 +81,6 @@ STAGING_IDS = (
     "ESP-CUL-C-IN",
 )
 
-FUENTES_SHA256 = (
-    ENCAJE_PATH,
-    FASES_PATH,
-    PERSONAL_ESTOCASTICO_PATH,
-    RUTA_CULATA_PATH,
-    RECUENTO_PATH,
-    "scripts/simulacion/simular_reparto_local_culata.py",
-    "scripts/simulacion/contrastar_flujo_culata.py",
-    "scripts/distribucion_planta/calcular_encaje_espacial_iu.py",
-)
 
 
 def _r2(val: float) -> float:
