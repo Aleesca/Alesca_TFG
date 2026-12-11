@@ -56,7 +56,6 @@ INPUT_PATHS = (
     "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json",
     "results/emplazamiento/componentes/propuesta-embalaje-ciguenal.json",
     "data/emplazamiento/residuos-seguridad.json",
-    "data/distribucion-planta/fuentes/normativa-implantacion-iu.json",
 )
 
 DENSIDAD_CULATA_KG_M3 = 2660.0
@@ -3776,44 +3775,6 @@ def resolver_encaje_cul01_dedicado_45(base_program: dict, base_layouts: dict) ->
                 "transelevadores en gran altura y no a carretillas en suelo."
             ),
         },
-        "referencias_operativas_verificadas": [
-            {
-                "id": "INSST-NTP-714",
-                "organismo": "INSST",
-                "titulo": "NTP 714: Carretillas elevadoras automotoras (II): principales peligros y medidas preventivas",
-                "anio": 2005,
-                "estado": "vigente",
-                "alcance": "Recomendación general <= 10 km/h (2,78 m/s) y reducción de velocidad en giros e intersecciones.",
-                "url": "https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/20-serie-ntp-numeros-681-a-715-ano-2005/ntp-714-carretillas-elevadoras-automotoras-ii-principales-peligros-y-medidas-preventivas",
-            },
-            {
-                "id": "INSST-GUIA-MMC-2024",
-                "organismo": "INSST",
-                "titulo": "Guía técnica para la evaluación y prevención de los riesgos relativos a la manipulación manual de cargas",
-                "anio": 2024,
-                "estado": "vigente",
-                "alcance": "Referencia preventiva <= 1 m ideal, > 10 m demanda física elevada; límite acumulado en 8 h: 10.000 kg (<= 10 m) y 6.000 kg (> 10 m).",
-                "url": "https://www.insst.es/documentacion/material-normativo/guia-tecnica-para-la-evaluacion-y-prevencion-de-los-riesgos-relativos-a-la-manipulacion-manual-de-cargas",
-            },
-            {
-                "id": "OEM-JUNGHEINRICH-ERE",
-                "organismo": "Jungheinrich España",
-                "titulo": "Transpaletas eléctricas ERE 120 / 125 / 225 / 230",
-                "anio": None,
-                "estado": "catalogo_oem_europeo",
-                "alcance": "Configuraciones comerciales con velocidades punta de 6 / 9 / 12,5 / 14 km/h (dato de producto, no consigna en curva).",
-                "url": "https://www.jungheinrich.es/productos/carretillas-nuevas/transpaletas/transpaletas-electricas/ere-120-125-225-230-482544",
-            },
-            {
-                "id": "REF-FREE-LOGISTICS",
-                "organismo": "Free Logistics",
-                "titulo": "Tiempos estándares de operaciones en Logística",
-                "anio": None,
-                "estado": "referencia_orientativa_no_oficial",
-                "alcance": "Valores orientativos: carretilla frontal en suelo 15 s toma / 13,8 s depósito; transpaleta 18 s; marcha sin carga 83 m/min (1,38 m/s).",
-                "url": "https://www.free-logistics.com/index.php/es/Fichas-Tecnicas/Generalidades/Tiempos-estandares-de-operaciones-en-Logistica.html",
-            },
-        ],
         "limites_abiertos": [
             "Las maniobras de cuna vacía (10 s), los tiempos agregados de misión (30/50/20 s) y las velocidades efectivas en giros/cruces dependen del equipo concreto en oferta OEM.",
             "El acopio interno de máquinas 8×8 m hasta cada zona ESP-* se modela por separado en simular_reparto_local_culata.py.",
@@ -5005,7 +4966,6 @@ def analyze_siting_and_height(canonical: dict) -> dict:
                 "únicamente buffers WIP aporta como máximo <= 232 m² de ahorro directo en suelo; una reducción "
                 "sustancial de huella requiere elevar estanterías y/o entreplantas técnicas."
             ),
-            "referencia_visual_no_normativa": "https://www.youtube.com/watch?v=ZkQfKeqALyE",
             "descripcion": (
                 "En plantas de mecanizado automotriz de alta cadencia es práctica habitual elevar sobre el "
                 "gálibo libre de operarios el transporte aéreo por monorraíl/pórtico o entreplantas técnicas "
@@ -5230,9 +5190,6 @@ def compute_encaje(canonical: dict | None = None) -> dict:
     od = build_od_flows_and_distances(canonical, net_I, net_U)
     sit = analyze_siting_and_height(canonical)
     crossings = catalog_crossings()
-    norm = canonical["datos"][
-        "data/distribucion-planta/fuentes/normativa-implantacion-iu.json"
-    ]
 
     return {
         "estado": "programa_espacial_iu_validado_vdi3423_u45",
@@ -5244,17 +5201,6 @@ def compute_encaje(canonical: dict | None = None) -> dict:
             "de altura y registro normativo BOE/CTE/INSST + UNE + ISO 16232:2018."
         ),
         "trazabilidad": canonical["huellas"],
-        "marco_normativo_y_fuentes": {
-            "registro_sql": "data/distribucion-planta/fuentes/normativa-implantacion-iu.json",
-            "n_boe_insst_verificadas": len(norm["fuentes_boe_insst_verificadas"]),
-            "n_une_verificadas": len(norm["fuentes_une_verificadas"]),
-            "normas_une_verificadas": [
-                u["norma"] for u in norm["fuentes_une_verificadas"]
-            ],
-            "pendientes_texto_integro": [
-                p["norma"] for p in norm["normas_pendientes_acceso_integro"]
-            ],
-        },
         "programa_espacial": program,
         "bloqueo_cul01_dedicado_50": bloqueo_cul01,
         "solucion_cul01_dedicado_45": solucion_cul01,

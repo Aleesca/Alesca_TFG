@@ -242,7 +242,6 @@ def calcular(config, reserva, inmuebles, cadencia=None):
         "ambito": config["ambito"],
         "escenario_referencia": config["escenario_referencia"],
         "criterio_referencia": config["criterio_referencia"],
-        "fuentes_referencia": config["fuentes_referencia"],
         "hipotesis_disposicion": disposicion,
         "fundamento": config["fundamento"],
         "evidencia_operacion": calcular_evidencia_operacion(
