@@ -879,30 +879,14 @@ def calcular():
         "operaciones": operaciones,
         "preparaciones": preparaciones,
         "laboratorio_compartido": deslindar_laboratorio(tapa),
-        "fuentes_sha256": {
-            ruta: datos.digest(ruta)
-            for ruta in (
-                CUL,
-                TAP,
-                CIG,
-                RECUENTO,
-                LAVADO,
-                BRIDA,
-                MECANICA_TAPA,
-                OPERACIONES_CULATA,
-            )
-        },
     }
     validar(catalogo)
     return catalogo
 
 
 def leer_catalogo():
-    """Carga el catálogo, verifica las huellas de sus entradas y valida sus fases."""
+    """Carga el catálogo y valida sus fases."""
     catalogo = datos.load(DESTINO)
-    for ruta, huella in catalogo["fuentes_sha256"].items():
-        if datos.digest(ruta) != huella:
-            raise ValueError(f"Regenerar el catálogo de fases: cambió {ruta}")
     validar(catalogo)
     return catalogo
 

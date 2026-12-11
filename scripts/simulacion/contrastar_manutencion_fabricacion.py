@@ -343,15 +343,6 @@ def calcular(*, comprobar=False, ensayos=(), procesos=1):
         with ProcessPoolExecutor(max_workers=procesos) as executor:
             resultados = dict(executor.map(_ejecutar_ensayo, argumentos))
 
-    fuentes = (
-        CONTINUIDAD,
-        ENCAJE,
-        *datos.load(ROOT / CONTINUIDAD, pointer="/fuentes_sha256"),
-        "scripts/distribucion_planta/calcular_encaje_espacial_iu.py",
-        "scripts/simulacion/contrastar_continuidad_fabricacion.py",
-        "scripts/simulacion/motor_manutencion.py",
-        "scripts/simulacion/contrastar_manutencion_fabricacion.py",
-    )
     return {
         "estado": "contraste_determinista_de_manutencion_en_i_50",
         "alcance": "Recepción a control final. CUL-01 interior con demoras publicadas por pieza. "
@@ -380,9 +371,6 @@ def calcular(*, comprobar=False, ensayos=(), procesos=1):
             },
         },
         "ensayos": resultados,
-        "fuentes_sha256": {
-            ruta: datos.digest(ROOT / ruta) for ruta in dict.fromkeys(fuentes)
-        },
     }
 
 

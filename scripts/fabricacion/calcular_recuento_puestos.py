@@ -250,10 +250,6 @@ def main():
     """Genera recuento-puestos.json y actualiza el bloque de distribución-planta.md."""
     datos = {clave: _datos_sqlite.load(ROOT / ruta) for clave, ruta in ENTRADAS.items()}
     resultado = calcular(**datos)
-    resultado["huellas_sha256"] = {
-        ruta: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / ruta)).hexdigest()
-        for ruta in [*ENTRADAS.values(), "scripts/fabricacion/calcular_recuento_puestos.py"]
-    }
     destino = ROOT / "data/fabricacion/resultados/recuento-puestos.json"
     destino.parent.mkdir(parents=True, exist_ok=True)
     _datos_sqlite.save(

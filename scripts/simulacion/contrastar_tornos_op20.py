@@ -78,18 +78,6 @@ def calcular():
             inicio_fallo=origen,
             fin_reparacion=origen + duracion,
         )
-    fuentes = (
-        det.CUL,
-        det.TAP,
-        det.CIG,
-        det.RECUENTO,
-        continuidad.ENCAJE,
-        continuidad.CATALOGO,
-        continuidad.CONTRASTE_PERSONAL,
-        "scripts/simulacion/contrastar_tornos_op20.py",
-        "scripts/simulacion/contrastar_continuidad_fabricacion.py",
-        "scripts/simulacion/contrastar_disponibilidad_estocastica.py",
-    )
     return {
         "estado": "sensibilidad_de_un_torno_y_dos_en_op20_reloj_nominal",
         "alcance": (
@@ -113,7 +101,6 @@ def calcular():
             str(diametro): round(tiempo_corte_s(diametro), 2) for diametro in DIAMETROS_MM
         },
         "recuperacion": comparacion,
-        "fuentes_sha256": {ruta: datos.digest(ROOT / ruta) for ruta in fuentes},
     }
 
 

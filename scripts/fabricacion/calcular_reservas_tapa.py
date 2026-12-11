@@ -177,11 +177,6 @@ def main():
             ENTREGA_STEP.relative_to(ROOT).as_posix(),
             AENOR_FUENTE.relative_to(ROOT).as_posix(),
         ],
-        "fuentes_sha256": {
-            "preforma": datos.digest(PREFORMA_STEP),
-            "entrega": datos.digest(ENTREGA_STEP),
-            "aenor": datos.digest(AENOR_FUENTE),
-        },
         "propiedades_fisicas_AC46000": {
             "densidad_nominal_kg_dm3": DENSIDAD_KG_DM3,
             "preforma_entrada": preforma,

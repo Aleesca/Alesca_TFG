@@ -127,7 +127,3 @@ def test_resultado_publicado_contraste_comercial():
     assert sum(u_min["manutencion"]["bloqueo_s"].values()) == 0.0
     assert isclose(u_min["manutencion"]["flota_utilizacion"]["Fe"] * 100.0, 83.42, abs_tol=0.02)
     assert res["layouts"]["I-45"]["ensayos"]["flota_minima"]["nominal"]["familias"]["CIG"]["salidas"] >= 7920
-    assert "scripts/simulacion/simulacion_estocastica/motor.py" in {
-        datos.physical_path(datos.ROOT / r).relative_to(datos.ROOT).as_posix()
-        for r in res["fuentes_sha256"]
-    }

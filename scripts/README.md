@@ -127,6 +127,7 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`calcular_ciclo_tapa.py`](fabricacion/calcular_ciclo_tapa.py) | Trayectoria funcional de estudio; no programa NC ni simulación de conjunto. |
 | [`calcular_costes_preformas.py`](fabricacion/calcular_costes_preformas.py) | Registra las referencias de metal base y el estado pendiente de estimación Nivel 3 de preformas (V300000). |
 | [`calcular_costes_emplazamiento_nave.py`](fabricacion/calcular_costes_emplazamiento_nave.py) | Estima el coste del suelo y la nave. |
+| [`calcular_costes_estanterias_manutencion.py`](fabricacion/calcular_costes_estanterias_manutencion.py) | Estima el coste de las estanterías y los equipos de manutención. |
 | [`calcular_costes_laboral.py`](fabricacion/calcular_costes_laboral.py) | Estima el coste laboral por perfil y escenario de dotación. |
 | [`calcular_costes_maquinaria_cnc.py`](fabricacion/calcular_costes_maquinaria_cnc.py) | Estima la inversión del parque CNC general. |
 | [`calcular_escenarios_produccion.py`](fabricacion/calcular_escenarios_produccion.py) | Separa volumen, recursos y superficie con las mismas hipotesis por alternativa. |

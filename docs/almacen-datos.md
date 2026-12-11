@@ -22,7 +22,10 @@ base local o cambiar la copia portable (por ejemplo tras un checkout), Python
 la restaura y comprueba su integridad. La copia portable es la autoridad para
 recuperación y sincronización; no editar la base local con SQL externo.
 
-Cada escritura del módulo publica una copia portable completa.
+El `digest` de un JSON lógico es el SHA-256 de sus bytes, registrado en
+`documents.sha256`. Una escritura con el mismo valor JSON canónico completo
+conserva el documento guardado y no republica la copia. Una escritura con un
+valor distinto publica una copia portable completa.
 Un bloqueo local entre procesos cubre restauración, lectura, escritura y
 publicación. Si una escritura no llega a publicarse, el acceso siguiente
 restaura la copia cerrada anterior. No trabajar simultáneamente sobre la misma
@@ -73,28 +76,11 @@ ambos añaden los módulos del proyecto al entorno del proceso.
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py estado
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
-.\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py vigencia --solo-datos
 ```
 
 La verificación contrasta integridad SQLite, relaciones declaradas, valores y
 huellas de todos los documentos. No certifica vigencia técnica de fuentes ni
-equivalencia de resultados con una nueva ejecución del cálculo. Una huella de
-archivo no es el identificador de objeto Git. Cambiar un script puede hacer que
-las huellas de resultados históricos señalen revisión; no se actualizan para
-fingir que esos resultados se han recalculado.
-Los scripts que entran en las huellas de los contrastes de plantilla se
-extraen con saltos LF según [.gitattributes](../.gitattributes). Así se
-pueden comprobar las mismas huellas al cambiar de sistema operativo.
-
-`gestionar_datos.py vigencia` (opcionalmente con un documento concreto y
-`--solo-datos` o `--detalle`) inspecciona tanto `huellas_sha256` como
-`fuentes_sha256` en los documentos almacenados, ignora de forma segura los que
-no son objetos JSON, localiza los PDF movidos a `00_TFG_Fuentes` mediante
-`fuentes_externas.ruta_fuente()` antes de marcarlos ausentes y clasifica cada
-discrepancia en `datos`, `codigo` (`.py`) o `ruta_ausente` dentro de
-`resumen_causas`. Devuelve código `0` si todo coincide, `1` si hay
-discrepancias o faltan huellas en un documento concreto y `2` ante error de
-consulta.
+equivalencia de resultados con una nueva ejecución del cálculo.
 
 La publicación de datos la realizan los productores directamente al escribir en
 el almacén; `scripts/infra/buscar_contexto.py --actualizar` únicamente comprueba

@@ -582,9 +582,6 @@ def calcular_largo(
             "data/fabricacion/resultados/contraste-disponibilidad-estocastica.json (ensayos_parada_puntual y matriz histórica de parques)",
         ],
         "antecedente_campana_corta": DESTINO,
-        "huellas_sha256": {
-            ruta: datos.digest(ROOT / ruta) for ruta in FUENTES_SHA256_LARGO
-        },
     }
 
 
@@ -1313,7 +1310,6 @@ def calcular() -> dict:
             "reparacion_s": float(fallo.reparacion_s),
         },
         "perfiles": perfiles_json,
-        "fuentes_sha256": {ruta: datos.digest(ROOT / ruta) for ruta in FUENTES_SHA256},
     }
 
 

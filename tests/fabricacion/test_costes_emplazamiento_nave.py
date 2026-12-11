@@ -8,7 +8,7 @@ import calcular_costes_emplazamiento_nave as mod
 
 def test_identidades_superficies_amortizacion_y_reproducibilidad():
     calculado = mod.calcular_modelo(mod._leer_entradas())
-    assert calculado == datos.load(mod.DESTINO)
+    assert datos.load(mod.DESTINO) == calculado
 
     p = calculado["parametros_internos_nivel_1"]
     assert p["nave_pb_m2"] + p["sup08_pb_m2"] == pytest.approx(p["huella_pb_m2"])

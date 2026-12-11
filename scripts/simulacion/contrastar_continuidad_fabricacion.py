@@ -266,26 +266,6 @@ def calcular(*, comprobar=False):
                 fin_reparacion=fallo.inicio_s + fallo.reparacion_s,
             ),
         }
-    fuentes = (
-        det.CUL,
-        det.TAP,
-        det.CIG,
-        det.RECUENTO,
-        ENCAJE,
-        REPARTO_CULATA,
-        CONTRASTE_PERSONAL,
-        CATALOGO,
-        "scripts/distribucion_planta/calcular_encaje_espacial_iu.py",
-        "scripts/plantilla/catalogar_fases_atencion.py",
-        "scripts/simulacion/contrastar_continuidad_fabricacion.py",
-        "scripts/plantilla/contrastar_fases_atencion.py",
-        "scripts/simulacion/simulacion_determinista/simulacion_determinista.py",
-        "scripts/simulacion/simulacion_estocastica/campana.py",
-        "scripts/simulacion/simulacion_estocastica/escenarios.py",
-        "scripts/simulacion/simulacion_estocastica/motor.py",
-        "scripts/simulacion/simulacion_estocastica/resultados.py",
-        "scripts/simulacion/simular_reparto_local_culata.py",
-    )
     return {
         "estado": "contraste_determinista_de_continuidad_tres_familias",
         "alcance": (
@@ -309,7 +289,6 @@ def calcular(*, comprobar=False):
         "sin_traslados": sin_traslados,
         "nominal_con_traslados": con_traslados,
         "averias_con_traslados": averias,
-        "fuentes_sha256": {ruta: datos.digest(ROOT / ruta) for ruta in fuentes},
     }
 
 

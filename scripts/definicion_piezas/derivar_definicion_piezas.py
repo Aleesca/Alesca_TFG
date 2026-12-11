@@ -153,15 +153,6 @@ def main():
                 "Certificados, piezas y END",
             ],
         },
-        "huellas_sha256": {
-            p: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / p)).hexdigest()
-            for p in paths
-            + [
-                "scripts/definicion_piezas/derivar_definicion_piezas.py",
-                "data/cad/Culata.step",
-                "data/cad/Ciguenal.step",
-            ]
-        },
     }
     result["codigo_fusion_historico"] = {
         "archivo": "scripts/fusion_definicion_piezas.py",

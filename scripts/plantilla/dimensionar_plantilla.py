@@ -367,19 +367,8 @@ def calcular():
             "requisito_pendiente": None,
         },
     ]
-    dependencias = [
-        TAPA,
-        CIGUENAL,
-        CULATA,
-        CATALOGO,
-        COSTE,
-        METODO_SUP03,
-        COBERTURA_TURNO,
-        "scripts/plantilla/dimensionar_plantilla.py",
-    ]
     return {
         "estado": "plantilla_operativa_por_turno_nomina_no_calculada",
-        "fuentes_sha256": {p: datos.digest(ROOT / p) for p in dependencias},
         "programa": {
             "buenas_por_familia": programa["piezas_buenas_anuales"],
             "entradas_por_familia": entradas,

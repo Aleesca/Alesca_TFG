@@ -79,7 +79,6 @@ def _leer_entradas() -> dict:
     u_vmc = u_bruto + u_a + u_cierres + u_tap
 
     return {
-        "sha256": {p.relative_to(ROOT).as_posix(): datos.digest(p) for p in (ENCAJE_COMERCIAL, RENDIMIENTO, DIMENSIONADO)},
         "recuento_u45": {
             "cul_01_bruto": u_bruto,
             "cul_01_a": u_a,
@@ -201,8 +200,7 @@ def calcular_modelo(e: dict) -> dict:
     return {
         "alcance": "Bloque 4.2a: Maquinaria CNC general (V300000). Base orientativa para 51 máquinas activas nuevas (0 % desc. flota), alcance parcial en cigüeñal (solo OP-20-1), tarifas EUR vivas adoptadas como base neta B2B sin IVA por hipótesis de trabajo; partidas de configuración sin tarifa pública registradas por separado para su estimación Nivel 3.",
         "fecha_consulta": FECHA_CONSULTA,
-        "fuentes_internas_sha256": e["sha256"],
-        "parametros_internos_nivel_1": {k: v for k, v in e.items() if k != "sha256"},
+        "parametros_internos_nivel_1": e,
         "totales_base": base,
         "sensibilidades": sensibilidades,
         "partidas_no_valoradas_en_base_4_2a": [
@@ -281,7 +279,6 @@ def calcular_censo_electrico(e: dict) -> dict:
     return {
         "alcance": "Censo eléctrico inicial para Bloque 3 (Energía) — cobertura parcial limitada al Bloque 4.2a; se completará en 4.3 y 4.2b.",
         "fecha_consulta": FECHA_CONSULTA,
-        "fuentes_internas_sha256": e["sha256"],
         "equipos": equipos,
         "resumen_parcial_bloque_4_2a": {
             "unidades_base": sum(eq["unidades_base"] for eq in activos),

@@ -7,6 +7,7 @@ permite restaurar otra copia sin depender de la caché de este equipo.
 import fnmatch
 import gzip
 import hashlib
+import io
 import json
 import os
 import sqlite3
@@ -17,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT = ROOT / "data/almacen/datos.sqlite.gz"
-VERSION = 1
+VERSION = 3
 _validated = {}
 
 
@@ -105,7 +106,7 @@ def _connect(path):
     """Abre SQLite con claves foráneas y exige la versión de esquema admitida."""
     db = sqlite3.connect(path, timeout=60)
     db.execute("PRAGMA foreign_keys = ON")
-    if db.execute("PRAGMA user_version").fetchone()[0] != VERSION:
+    if db.execute("PRAGMA user_version").fetchone()[0] not in (1, 2, VERSION):
         db.close()
         raise ValueError("Versión de almacén desconocida")
     return db
@@ -124,7 +125,7 @@ def _schema(db):
           kind TEXT NOT NULL CHECK(kind IN ('dict','list','str','int','float','bool','null')),
           value TEXT, PRIMARY KEY(document, pointer));
         CREATE INDEX children ON nodes(document, parent, ordinal);
-        PRAGMA user_version = 1;
+        PRAGMA user_version = 3;
     """)
 
 
@@ -165,9 +166,9 @@ def _writer_lock():
 
 
 def _snapshot_signature():
-    """Obtiene el tamaño y la fecha de modificación de la copia portable."""
+    """Distingue una sustitución de la copia aunque conserve tamaño y fecha."""
     stat = SNAPSHOT.stat()
-    return stat.st_size, stat.st_mtime_ns
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
 
 
 def _ensure_locked():
@@ -184,12 +185,16 @@ def _ensure_locked():
         and stamp.read_text() == cached[1]
     ):
         return
-    digest = hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
+    comprimida = SNAPSHOT.read_bytes()
+    digest = hashlib.sha256(comprimida).hexdigest()
     if not target.is_file() or not stamp.is_file() or stamp.read_text() != digest:
         target.parent.mkdir(parents=True, exist_ok=True)
         handle, temporary = tempfile.mkstemp(dir=target.parent, suffix=".sqlite")
         try:
-            with os.fdopen(handle, "wb") as out, gzip.open(SNAPSHOT, "rb") as source:
+            with (
+                os.fdopen(handle, "wb") as out,
+                gzip.GzipFile(fileobj=io.BytesIO(comprimida)) as source,
+            ):
                 while block := source.read(1024 * 1024):
                     out.write(block)
             restored = _connect(temporary)
@@ -215,27 +220,69 @@ def connection():
         _ensure_locked()
         db = _connect(database_path())
         try:
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version in (1, 2):
+                with _mutation(db):
+                    if version == 2:
+                        db.execute("ALTER TABLE documents DROP COLUMN sha256_valores")
+                    rows = db.execute(
+                        "SELECT name,style,encoding,newline,suffix FROM documents"
+                    ).fetchall()
+                    for name, style, encoding, newline, suffix in rows:
+                        if name in {
+                            "results/definicion-piezas/vistas/procedencia.json",
+                            "results/definicion-piezas/fabricabilidad-fusion.json",
+                            "results/definicion-piezas/estudio-fabricacion-fusion.json",
+                        }:
+                            continue
+                        value = _get(db, name)
+                        if not isinstance(value, dict):
+                            continue
+                        changed = False
+                        for key in (
+                            "huellas_sha256", "fuentes_sha256", "fuentes_internas_sha256"
+                        ):
+                            if key in value:
+                                del value[key]
+                                changed = True
+                        entries = value.get("entradas_repositorio")
+                        if isinstance(entries, dict) and "sha256_fuentes" in entries:
+                            del entries["sha256_fuentes"]
+                            changed = True
+                        if changed:
+                            raw = (
+                                (json.dumps(value, **json.loads(style)) + suffix)
+                                .replace("\n", newline)
+                                .encode(encoding)
+                            )
+                            _put(db, name, value, raw, style, encoding, newline, suffix)
+                    db.execute("PRAGMA user_version = 3")
             yield db
         finally:
             db.close()
 
 
 @contextmanager
+def _mutation(db):
+    signature = _snapshot_signature()
+    database_path().with_suffix(".sha256").unlink(missing_ok=True)
+    _validated.pop(str(database_path()), None)
+    try:
+        with db:
+            yield db
+        if _snapshot_signature() != signature:
+            raise RuntimeError("La copia portable cambió durante la escritura")
+        _publish(db, expected_signature=signature)
+    except BaseException:
+        _validated.pop(str(database_path()), None)
+        raise
+
+
+@contextmanager
 def mutation():
     """Un fallo o cierre antes de publicar obliga a restaurar la copia cerrada."""
-    with connection() as db:
-        signature = _snapshot_signature()
-        database_path().with_suffix(".sha256").unlink(missing_ok=True)
-        _validated.pop(str(database_path()), None)
-        try:
-            with db:
-                yield db
-            if _snapshot_signature() != signature:
-                raise RuntimeError("La copia portable cambió durante la escritura")
-            _publish(db, expected_signature=signature)
-        except BaseException:
-            _validated.pop(str(database_path()), None)
-            raise
+    with connection() as db, _mutation(db):
+        yield db
 
 
 def _publish(db, expected_signature=None):
@@ -265,15 +312,17 @@ def _publish(db, expected_signature=None):
                     packed.write(block)
             output.flush()
             os.fsync(output.fileno())
+        with Path(temporary).open("rb") as source:
+            digest = hashlib.file_digest(source, "sha256").hexdigest()
         if (
             expected_signature is not None
             and _snapshot_signature() != expected_signature
         ):
             raise RuntimeError("La copia portable cambió durante la publicación")
+        target = database_path()
+        _validated.pop(str(target), None)
         os.replace(temporary, SNAPSHOT)
-        digest = hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
-        database_path().with_suffix(".sha256").write_text(digest)
-        _validated[str(database_path())] = (_snapshot_signature(), digest)
+        target.with_suffix(".sha256").write_text(digest)
     finally:
         if temporary is not None:
             Path(temporary).unlink(missing_ok=True)
@@ -331,7 +380,7 @@ def _put(
     """Reemplaza un documento, su huella y sus nodos en la conexión dada."""
     db.execute("DELETE FROM documents WHERE name = ?", (name,))
     db.execute(
-        "INSERT INTO documents VALUES (?,?,?,?,?,?,?)",
+        "INSERT INTO documents (name,sha256,original,style,encoding,newline,suffix) VALUES (?,?,?,?,?,?,?)",
         (
             name,
             hashlib.sha256(raw).hexdigest(),
@@ -412,8 +461,16 @@ def load(path, *, pointer="", **options):
         return _get(db, name, pointer)
 
 
-def save(path, value, *, encoding="utf-8", newline=None, suffix="\n", **options):
-    """Escribe directamente en tablas; no crea un JSON en data/results."""
+def save(
+    path,
+    value,
+    *,
+    encoding="utf-8",
+    newline=None,
+    suffix="\n",
+    **options,
+):
+    """Publica valores distintos de los ya guardados en SQLite."""
     name = logical_name(path)
     text = json.dumps(value, **options) + suffix
     if name is None:
@@ -424,11 +481,20 @@ def save(path, value, *, encoding="utf-8", newline=None, suffix="\n", **options)
     # Tras normalizar default ya no hace falta para reconstruir los bytes.
     line_ending = "\n" if newline in (None, "") else newline
     raw = text.replace("\n", line_ending).encode(encoding)
-    with mutation() as db:
+    serializacion = (json.dumps(style), encoding, line_ending, suffix)
+    with connection() as db:
         check_conflict(db, name)
         if physical_path(ROOT / name).is_file():
             raise ValueError("Retire el JSON físico verificado antes de escribir")
-        _put(db, name, value, raw, json.dumps(style), encoding, line_ending, suffix)
+        anterior = db.execute(
+            "SELECT 1 FROM documents WHERE name=?", (name,)
+        ).fetchone()
+        if anterior is not None:
+            canonical_options = dict(sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+            if json.dumps(_get(db, name), **canonical_options) == json.dumps(value, **canonical_options):
+                return len(text)
+        with _mutation(db):
+            _put(db, name, value, raw, *serializacion)
     return len(text)
 
 

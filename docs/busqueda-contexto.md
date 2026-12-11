@@ -23,5 +23,4 @@ La respuesta admite hasta 24.576 bytes en UTF-8. Si se supera el límite, concre
 
 Para comparar criterios o consultar evidencias por candidatura, usa las
 [vistas de emplazamiento](../specs/SPEC-003-consulta-selectiva-json.md).
-Para comprobar la integridad del almacén o la vigencia de `huellas_sha256` y
-`fuentes_sha256`, usa `gestionar_datos.py` según [el almacén de datos](almacen-datos.md).
+Para comprobar la integridad del almacén, usa `gestionar_datos.py verificar` según [el almacén de datos](almacen-datos.md).

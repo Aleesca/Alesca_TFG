@@ -137,18 +137,6 @@ def main():
     """Guarda escenarios comparables y huellas de las entradas consumidas."""
     config = _datos_sqlite.load(ROOT / CONFIG)
     result = calcular(config)
-    result["huellas_sha256"] = {
-        p: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / p)).hexdigest()
-        for p in [
-            CONFIG,
-            *config["entradas"].values(),
-            "scripts/fabricacion/calcular_escenarios_produccion.py",
-            "scripts/fabricacion/calcular_produccion_preliminar.py",
-            "scripts/fabricacion/calcular_reserva_cierre.py",
-            "scripts/distribucion_planta/calcular_almacenamiento_preliminar.py",
-            "scripts/distribucion_planta/calcular_envolvente_planta_preliminar.py",
-        ]
-    }
     _datos_sqlite.save(
         ROOT / "data/emplazamiento/resultados/escenarios-produccion.json",
         result,

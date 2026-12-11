@@ -249,21 +249,6 @@ def calcular_cobertura(piezas=540):
             "personas": None,
             "motivo": "Escenario de cobertura, sin jornada ni cuadrante adoptados; no sumar reservas y mantenimiento de ensayos separados.",
         },
-        "fuentes_sha256": {
-            p: datos.digest(ROOT / p)
-            for p in (
-                det.CUL,
-                det.TAP,
-                det.CIG,
-                det.RECUENTO,
-                "scripts/simulacion/simulacion_determinista/simulacion_determinista.py",
-                "scripts/simulacion/simulacion_estocastica/personal.py",
-                "scripts/simulacion/simulacion_estocastica/personal_planta.py",
-                "scripts/simulacion/simulacion_estocastica/campana.py",
-                "scripts/simulacion/simulacion_estocastica/motor.py",
-                "scripts/plantilla/dimensionar_cobertura.py",
-            )
-        },
     }
     resultado_cobertura["transporte"] = transporte_parametrico(caso, referencia)
     return resultado_cobertura

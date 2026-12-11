@@ -152,10 +152,6 @@ def calcular() -> dict:
                 f"{total_trazadas} plazas trazadas en la banda sur."
             ),
         },
-        "fuentes_sha256": {
-            ruta: datos.digest(ruta)
-            for ruta in (COBERTURA_TURNO, VALIDACION_SUP08, ENCAJE_COMERCIAL)
-        },
     }
 
 

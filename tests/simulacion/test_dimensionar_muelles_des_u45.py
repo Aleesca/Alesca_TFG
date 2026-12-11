@@ -191,7 +191,7 @@ def test_alineacion_agv_y_no_ic_degenerado():
 def test_resultado_canonico_y_coherencia_u45():
     guardado = datos.load(mod.DESTINO)
     entradas = mod.leer_entradas_repositorio()
-    assert guardado["entradas_repositorio"] == entradas
+    assert {"entradas_repositorio": guardado["entradas_repositorio"]} == {"entradas_repositorio": entradas}
 
     esp = guardado["verificacion_espacial_u45"]
     assert esp["validacion_layout_completa"] is False

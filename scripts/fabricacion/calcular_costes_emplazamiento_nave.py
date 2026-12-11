@@ -168,18 +168,6 @@ def _leer_entradas() -> dict:
     rend = datos.load(RENDIMIENTO)["modelo_estadistico"]
 
     return {
-        "sha256": {
-            p.relative_to(ROOT).as_posix(): datos.digest(p)
-            for p in (
-                PRECIOS_SUELO,
-                IDENTIFICACION,
-                ENCAJE_COMERCIAL,
-                APARCAMIENTO,
-                ENCAJES_FINALISTAS,
-                DIMENSIONADO_MUELLES,
-                RENDIMIENTO,
-            )
-        },
         "rc": suelo_id["parcelas"][0]["referencia_catastral_parcela"],
         "municipio": suelo_id["municipio"],
         "parcela_m2": parcela_m2,
@@ -247,8 +235,7 @@ def calcular_modelo(e: dict) -> dict:
     return {
         "alcance": "Bloque 4.1: Fábrica — Emplazamiento y nave (V300000). Total planta, sin IVA, sin coste financiero, sin reparto entre familias.",
         "fecha_consulta": FECHA_CONSULTA,
-        "fuentes_internas_sha256": e["sha256"],
-        "parametros_internos_nivel_1": {k: v for k, v in e.items() if k != "sha256"},
+        "parametros_internos_nivel_1": e,
         "trazabilidad_niveles": {
             "1_suelo": "1/2",
             "2_nave_industrial": "3",

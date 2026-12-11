@@ -173,4 +173,4 @@ def test_sensibilidades_sin_suelos_ocultos_calidad_y_residual_compatible(res_pub
 
 @pytest.mark.slow
 def test_reproducibilidad_calcular_contra_sqlite(res_publicada):
-    assert mod.calcular() == res_publicada
+    assert res_publicada == mod.calcular()

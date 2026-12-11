@@ -801,10 +801,6 @@ def calculate(config):
             "referencia_maniobra_semirremolque"
         ],
         "casos": results,
-        "huellas_sha256": {
-            p: hashlib.sha256(_datos_sqlite.read_bytes(ruta_fuente(p))).hexdigest()
-            for p in sorted(paths)
-        },
     }, geometries
 
 

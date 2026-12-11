@@ -309,19 +309,13 @@ def main():
         _datos_sqlite.load(ROOT / MATRIX),
     )
     direct = balance.get("ponderacion", {}).get("metodo") == "ponderacion_directa"
-    dependencies = [BALANCE, MATRIX, Path(__file__).relative_to(ROOT).as_posix()]
     if not direct:
         source = "data/emplazamiento/juicios-ahp.json"
         _, notas = cargar_balance(balance)
         resultado["sensibilidad_juicios"] = sensibilidad_juicios(
             _datos_sqlite.load(ROOT / source), notas
         )
-        dependencies.extend([source, "src/ponderacion_ahp.py"])
     resultado["escenario_produccion"] = balance["escenario_produccion"]
-    resultado["huellas_sha256"] = {
-        p: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / p)).hexdigest()
-        for p in dependencies
-    }
     _datos_sqlite.save(
         ROOT / (SALIDA_DIRECTA if direct else SALIDA),
         resultado,

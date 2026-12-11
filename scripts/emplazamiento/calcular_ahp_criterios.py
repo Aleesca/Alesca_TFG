@@ -47,14 +47,6 @@ def main():
     _datos_sqlite.save(
         matrix_path, matrix, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
     )
-    result["huellas_sha256"] = {
-        path: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
-        for path in (
-            SOURCE,
-            "src/ponderacion_ahp.py",
-            "scripts/emplazamiento/calcular_ahp_criterios.py",
-        )
-    }
     _datos_sqlite.save(
         ROOT / "data/emplazamiento/resultados/ponderaciones-ahp.json",
         result,

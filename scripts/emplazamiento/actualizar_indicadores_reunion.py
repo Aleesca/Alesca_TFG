@@ -229,17 +229,6 @@ def main():
                 if e["criterio"] == "Gestión de residuos"
             )
             evidence["medida"] = residual
-    paths = [
-        *HUMIDITY_SOURCES,
-        "data/emplazamiento/preseleccion.json",
-        SECURITY,
-        GOVERNMENT,
-        WASTE,
-        "scripts/emplazamiento/actualizar_indicadores_reunion.py",
-    ]
-    result["huellas_sha256"] = {
-        p: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / p)).hexdigest() for p in paths
-    }
     for path, value in (
         ("data/emplazamiento/resultados/indicadores-reunion.json", result),
         ("data/emplazamiento/comparacion-criterios.json", matrix),

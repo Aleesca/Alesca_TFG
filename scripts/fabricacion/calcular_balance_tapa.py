@@ -488,24 +488,6 @@ def main():
         "estado": "hipotesis_diseno_con_demanda_unica_300000",
         "estado_ciclo_activo": "escenario_1_atc_validado_des",
         "fuentes": [fuente, calendario, "data/emplazamiento/calendario-2025.json"],
-        "huellas_sha256": {
-            p: datos.digest(ROOT / p)
-            for p in [
-                fuente,
-                calendario,
-                "scripts/fabricacion/calcular_ciclo_tapa.py",
-                "scripts/distribucion_planta/calcular_almacenamiento_preliminar.py",
-                "scripts/distribucion_planta/calcular_envolvente_planta_preliminar.py",
-                "scripts/fabricacion/calcular_balance_tapa.py",
-                "data/fabricacion/amarres-tapa-culata-2026-11-07.json",
-                "data/cad/estudio/preforma-tapa-culata-estudio.step",
-                "data/emplazamiento/almacenamiento-preliminar.json",
-                "data/emplazamiento/resultados/almacenamiento-preliminar.json",
-                "data/emplazamiento/envolvente-planta-preliminar.json",
-                "data/fabricacion/fuentes/rendimiento-produccion.json",
-                "scripts/fabricacion/modelo_rechazo_produccion.py",
-            ]
-        },
         "horas_nominales_base": horas,
         "subtotal_cortes_manipulaciones_s": subtotal,
         "manual_incluido_en_subtotal_s": manual,

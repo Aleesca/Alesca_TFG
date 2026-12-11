@@ -26,12 +26,11 @@ def digest(path):
     return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
 
 
-def read_source(name, hashes):
-    """Lee una entrada dentro del proyecto y añade su huella a la traza."""
+def read_source(name):
+    """Lee una entrada dentro del proyecto."""
     path = (ROOT / name).resolve()
     if not path.is_relative_to(ROOT):
         raise ValueError(f"Fuente fuera del repositorio: {name}")
-    hashes[name] = _datos_sqlite.digest(path)
     return _datos_sqlite.load(path)
 
 
@@ -156,7 +155,7 @@ def cleanliness(data):
     }
 
 
-def fusion_calculations(data, confirmed_hash, hashes):
+def fusion_calculations(data, confirmed_hash):
     """Verifica la traza de Fusion y deriva masas de las mediciones registradas."""
     require(confirmed_hash is not None, "Falta huella de geometría")
     path = data["fuentes"]["fusion"]
@@ -165,7 +164,7 @@ def fusion_calculations(data, confirmed_hash, hashes):
         digest(ROOT / path) == confirmed_hash.lower(),
         "Fusion cambió respecto de la huella confirmada",
     )
-    fusion = read_source(path, hashes)
+    fusion = read_source(path)
     scripts_posteriores = []
     codigo_fusion_historico = []
     for name, expected in fusion["huellas_sha256"].items():
@@ -193,7 +192,6 @@ def fusion_calculations(data, confirmed_hash, hashes):
                     "huella_actual": actual,
                 }
             )
-        hashes[name] = actual
     masses = {}
     for part, material in [("culata", "aluminio")]:
         p = fusion[part]
@@ -246,18 +244,8 @@ def fusion_calculations(data, confirmed_hash, hashes):
 
 def calculate(confirmed_hash=None):
     """Reúne reservas, aceptación, cargas de amarre y huellas del estudio."""
-    hashes = {
-        name: digest(ROOT / name)
-        for name in [
-            SCRIPT,
-            "scripts/fabricacion/amarres/calcular_amarres_estudio.py",
-            "pyproject.toml",
-            "uv.lock",
-            "scripts/uv.ps1",
-        ]
-    }
-    data = read_source(DATA, hashes)
-    fusion = read_source(data["fuentes"]["fusion"], hashes)
+    data = read_source(DATA)
+    fusion = read_source(data["fuentes"]["fusion"])
     head = head_fixture(data, fusion)
     result = {
         "version": 1,
@@ -268,7 +256,7 @@ def calculate(confirmed_hash=None):
         "util_culata": head,
         "aceptacion_guardband": acceptance(data),
         "limpieza": cleanliness(data),
-        "dependencias_fusion": fusion_calculations(data, confirmed_hash, hashes),
+        "dependencias_fusion": fusion_calculations(data, confirmed_hash),
         "fallos_y_resoluciones": [
             {
                 "fallo": "Culata: fricción no cubre la envolvente de fuerza más momento.",
@@ -282,7 +270,6 @@ def calculate(confirmed_hash=None):
             "Verificar físicamente los fondos; no medir fondos desde el stock.",
             "Montaje del motor y retención de guías/asientos excluidos.",
         ],
-        "huellas_sha256": hashes,
     }
     require(
         all(p["presupuesto_no_negativo"] for p in result["presupuestos"]["partidas"]),

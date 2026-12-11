@@ -78,8 +78,6 @@ scripts/infra/consultar_json.py inventario
 
 Para leer fragmentos por puntero o consultar documentos de otros ámbitos, usa la
 [consulta general de SQLite](../docs/busqueda-contexto.md) (`buscar_contexto.py --leer`).
-Para comprobar `huellas_sha256` y `fuentes_sha256`, usa `gestionar_datos.py vigencia`
-descrito en [el almacén de datos](../docs/almacen-datos.md).
 
 Las ubicaciones siguen [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html).
 Se usan [hashlib](https://docs.python.org/3/library/hashlib.html) para huellas y

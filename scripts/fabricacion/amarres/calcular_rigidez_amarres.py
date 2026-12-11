@@ -290,18 +290,11 @@ def main():
             ]
         )
     ]
-    dependencies = [
-        getattr(args, key) for key in ["definicion", "estudio", "muestreo", "fuentes"]
-    ]
     dependencies += [
         Path(__file__),
         ROOT / "scripts/fabricacion/amarres/mecanica_secciones_amarres.py",
         ROOT / "scripts/fabricacion/amarres/mecanica_conjunto_amarres.py",
     ]
-    result["huellas_sha256"] = {
-        path.resolve().relative_to(ROOT.resolve()).as_posix(): file_hash(path)
-        for path in dependencies
-    }
     _datos_sqlite.save(
         args.salida, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
     )

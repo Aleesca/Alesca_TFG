@@ -681,10 +681,6 @@ def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
             "MTTR (30/45/60 min) y MTTF_op son parámetros de escenario coherentes con A_T = 99,6 % (hipótesis base), 98,0 % (ZF Friedrichshafen AG 2022 §1.5.3 / VDI 3423) y 95,0 % (estrés de línea), no mediciones de taller.",
             "El OEE diagnóstico por estación se calcula como salida (A_T_real × η) sin factor P adicional, porque ATC, indexado y reglajes ya constan en la carga estándar (ISO 22400-2:2014).",
         ],
-        "huellas_sha256": {
-            ruta: hashlib.sha256((ROOT / ruta).read_bytes()).hexdigest()
-            for ruta in FUENTES_SHA256
-        },
     }
 
 
@@ -932,10 +928,6 @@ def ejecutar_contraste_largo(
         "escenarios_definicion": list(ESCENARIOS_DISPONIBILIDAD),
         "escenarios": escenarios_out,
         "antecedente_campana_corta": DESTINO,
-        "huellas_sha256": {
-            ruta: hashlib.sha256((ROOT / ruta).read_bytes()).hexdigest()
-            for ruta in FUENTES_SHA256_LARGO
-        },
     }
 
 

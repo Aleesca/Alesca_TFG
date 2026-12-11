@@ -217,18 +217,11 @@ def main():
             "element_ids": "ID originales, orden de exportación",
             "tet10": "IDs de nodos originales, no índices; orden exportado C3D10",
         },
-        "fuentes_sha256": {
-            str(p.relative_to(ROOT)).replace("\\", "/"): sha(p)
-            for p in (AXES, STEP, FUSION, MECH, Path(__file__).resolve())
-        },
         "num_cilindros_fuente": len(axes),
         "comparacion_volumen": comparison,
         "mallas": results,
         "limitacion": "Jacobianos evaluados solo en cuatro puntos de Gauss; no se demuestra positividad en todo el elemento. Volumen firmado; no se atribuye causa a las discrepancias.",
     }
-    result["huellas_sha256"] = dict(result["fuentes_sha256"])
-    for mesh in results.values():
-        result["huellas_sha256"].update(mesh["entrada_sha256"])
     path = DIR / "auditoria-mallas-calculix.json"
     _datos_sqlite.save(
         path, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"

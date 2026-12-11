@@ -604,7 +604,6 @@ def main():
             "nodos": len(node_ids),
             "elementos": len(elements),
             "discos": pads,
-            "huellas_sha256": {p: sha(ROOT / p) for p in paths},
             "limite": "Solo precarga. El corte y las cuotas requieren sus respuestas incrementales; no se adopta el util.",
         }
     )

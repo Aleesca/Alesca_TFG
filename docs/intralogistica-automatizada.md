@@ -216,7 +216,7 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
 ## Reproducción (solo lectura) y cuestiones pendientes
 
 ```powershell
-.\scripts\uv.ps1 run --locked pytest tests/simulacion/test_intralogistica_automatizada_u45.py -q
+.\scripts\uv.ps1 run --locked --group geometria pytest -m "not slow" tests/simulacion/test_intralogistica_automatizada_u45.py -q
 .\scripts\uv.ps1 run --locked ruff check scripts/simulacion/dimensionar_intralogistica_u45.py tests/simulacion/test_intralogistica_automatizada_u45.py
 ```
 

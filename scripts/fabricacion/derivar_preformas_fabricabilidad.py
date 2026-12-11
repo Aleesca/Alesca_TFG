@@ -115,15 +115,8 @@ def main():
             ["F000", "F006", "F015"],
         ),
     ]
-    paths = [
-        BASE + "fabricabilidad-fusion.json",
-        SOURCES + "fuentes.json",
-        "scripts/fabricacion/derivar_preformas_fabricabilidad.py",
-    ]
-    paths += [SOURCES + s["archivo"] for s in sources["fuentes"]]
     summary = {
         "codigo_fusion_historico": {
-            "huellas_sha256": codigos_historicos,
             "limite": "Código retirado; las huellas proceden de la medición y no se verifican en esta ejecución.",
         },
         "fecha": measurement["fecha_utc"],
@@ -147,7 +140,6 @@ def main():
             "alojamiento_prenucleado": "D_prenucleo = D_alojamiento - 2*s_radial, si se adopta prenúcleo",
             "limite": "Relaciones nominales por zona, no cadena completa de tolerancias ni regla para asignar s. No se aplica escalado uniforme.",
         },
-        "huellas_sha256": {p: digest(p) for p in paths},
     }
     target = ROOT / BASE / "preformas.json"
     _datos_sqlite.save(
