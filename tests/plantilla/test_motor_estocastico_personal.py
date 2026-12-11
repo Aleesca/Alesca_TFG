@@ -19,6 +19,7 @@ def _paso(
         (det.Suboperacion(op_id, proceso, preparacion, lote, f"{recurso}:g"),),
     )
 
+
 def test_fallo_mientras_maquina_espera_personal():
     rutas = {"CUL": (_paso("m", 10.0),)}
     fases = {"op": (FaseAtencion(10.0, True, "manual"),)}
@@ -63,6 +64,32 @@ def test_fallo_durante_fase_manual_de_proceso():
     # Pieza 1 entra en máquina 1 en t=0, espera [0, 4), toma persona [4, 10), auto [10, 14).
     # Pieza 0 reanuda manual restante (2 s) en t=14 -> [14, 16), auto [16, 20).
     assert res.base.makespan_s == pytest.approx(20.0)
+
+
+def test_fallo_durante_fase_automatica():
+    rutas = {"CUL": (_paso("m", 10.0),)}
+    fases = {
+        "op": (
+            FaseAtencion(2.0, True, "carga"),
+            FaseAtencion(8.0, False, "maquinado"),
+        )
+    }
+    politica = Politica(fallos=(FalloExplicito("m", 0, 5.0, 10.0),))
+    motor = MotorEstocastico(
+        rutas, {"m": 1}, None, politica, dotacion={"m": 1}, fases=fases
+    )
+    res = motor.correr([det.Llegadas("CUL", 1, 0.0)], comprobar=True)
+    comprobar_traza(res.traza_personal)
+
+    assert res.base.proceso_s == {"m": 10.0}
+    assert res.reserva_personal_s == {"m": 2.0}
+    assert res.averia_pieza_s == {("CUL", 0): 10.0}
+    assert res.base.makespan_s == pytest.approx(20.0)
+    assert res.base.intervalos[("CUL", 0)] == (
+        ("op", 0.0, 5.0, 0),
+        ("op", 15.0, 20.0, 0),
+    )
+
 
 def test_horizonte_liquida_cola_de_mantenimiento_y_deja_pool_integro():
     rutas = {"CUL": (_paso("m", 20.0),)}
