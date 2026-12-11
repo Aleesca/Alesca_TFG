@@ -196,7 +196,6 @@ def _leer_entradas() -> dict:
     uti = cob["calidad_y_utillaje"]["utillaje_y_coordinacion_por_turno"]
 
     return {
-        "sha256": {p.relative_to(ROOT).as_posix(): datos.digest(p) for p in (COBERTURA, DIMENSIONADO, RENDIMIENTO)},
         "perfil_operativo": perfil["id"],
         "apertura_h_anuales": float(dim["programa"]["apertura_h_anuales"]),
         "buenas_por_familia": int(rend["buenas_por_familia"]),
@@ -322,8 +321,7 @@ def calcular_modelo(e: dict) -> dict:
 
     return {
         "fecha_consulta": FECHA_CONSULTA,
-        "fuentes_internas_sha256": e["sha256"],
-        "parametros_internos_nivel_1": {k: v for k, v in e.items() if k != "sha256"},
+        "parametros_internos_nivel_1": e,
         "encuadre_roles": {k: list(v) for k, v in ENCUADRE.items()},
         "parametros_tgss_2026": {**TGSS_ORDINARIA, "base_ordinaria": TGSS_BASE, "atep_div29": ATEP_DIV29, "atep_div25": ATEP_DIV25, "total_div29": TGSS_DIV29, "total_div25": TGSS_DIV25, "todos_dentro_topes": all(v["dentro_topes_2026"] for v in unitarios.values())},
         "coste_unitario_por_grupo_2026": unitarios,

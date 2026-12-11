@@ -12,7 +12,7 @@ from simulacion_determinista.simulacion_determinista import construir_referencia
 
 def test_catalogo_concilia_con_ciclos_y_preparaciones_del_motor():
     catalogo = calcular()
-    assert datos.mismo_resultado(datos.load(DESTINO), catalogo)
+    assert datos.load(DESTINO) == catalogo
     referencia = construir_referencia()
     fases = defaultdict(list)
     operaciones = [op for op in catalogo["operaciones"] if op["escenario"] != "E0"]

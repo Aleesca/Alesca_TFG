@@ -119,7 +119,6 @@ def test_exclusion_fresa_respeta_el_hallazgo_del_modelo_real():
     )
     fresa = validacion["fresa_R245"]
     modelo = fresa["modelo"]
-    assert _datos_sqlite.digest(ROOT / modelo) == validacion["fuentes_sha256"][modelo]
     assert fresa["R90"]["poses_con_interseccion"] > 0
     assert (
         ciclo_tapa()["radio_arco_mm"]

@@ -494,28 +494,6 @@ def calculate(config):
         "oee_adoptado": None,
         "planta_dimensionada": False,
         "limite": "Los bloques agrupados no son una maquina ni un grupo de recursos intercambiables. La frontera se aplica a cada grupo homogeneo de operaciones; sumar capacidades de etapas secuenciales no da capacidad de linea. Deben comprobarse tambien bloqueo, falta de material y rendimientos posteriores: son condiciones necesarias, no capacidad efectiva acreditada. Un recurso paralelo no equivale automaticamente a un husillo MAG. Referencias de cuerpo sin completar auxiliares, automatizacion, mantenimiento y circulacion; no se suman como linea completa ni se validan notas o admisibilidad.",
-        "huellas_sha256": {
-            path: hashlib.sha256(
-                _datos_sqlite.read_bytes(ruta_fuente(path))
-            ).hexdigest()
-            for path in [
-                *sources.values(),
-                *[
-                    r["evidencia_cuerpo_y_conexion"]["archivo"]
-                    for r in config["referencias_geometricas"]
-                    if "evidencia_cuerpo_y_conexion" in r
-                ],
-                *[
-                    document["archivo"]
-                    for reference in config["referencias_geometricas"]
-                    for document in reference.get("evidencias_documentales", [])
-                    if document.get("archivo")
-                ],
-                REGISTER,
-                CONFIG,
-                Path(__file__).relative_to(ROOT).as_posix(),
-            ]
-        },
     }
 
 

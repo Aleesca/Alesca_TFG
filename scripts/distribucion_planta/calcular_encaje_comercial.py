@@ -982,23 +982,6 @@ def calcular() -> dict:
             "contraste_parcela": evaluar_contraste_parcela(layout, techos),
         }
 
-    fuentes = (
-        ENCAJE,
-        REPARTO_CULATA,
-        det.CUL,
-        det.TAP,
-        det.CIG,
-        det.RECUENTO,
-        "data/emplazamiento/almacenamiento-preliminar.json",
-        "data/emplazamiento/encajes-finalistas.json",
-        "data/emplazamiento/identificacion-inmuebles.json",
-        "data/emplazamiento/resultados/envolvente-planta-preliminar.json",
-        "docs/inventario-equipos-comerciales.md",
-        "scripts/distribucion_planta/calcular_encaje_comercial.py",
-        "scripts/distribucion_planta/calcular_encaje_espacial_iu.py",
-        "scripts/distribucion_planta/calcular_almacenamiento_preliminar.py",
-        "scripts/simulacion/simular_reparto_local_culata.py",
-    )
 
     return {
         "estado": "encaje_comercial_compactado_iu_5n_5n_u45",
@@ -1037,7 +1020,6 @@ def calcular() -> dict:
             "resumen_recorridos_totales_cuantificados": resumen_od,
             "matriz_origen_destino": pares_od,
         },
-        "fuentes_sha256": {ruta: datos.digest(ROOT / ruta) for ruta in fuentes},
     }
 
 

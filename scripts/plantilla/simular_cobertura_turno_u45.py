@@ -935,10 +935,6 @@ def calcular() -> dict:
         "mantenimiento": mantenimiento,
         "calidad_y_utillaje": calidad_y_utillaje,
         "resumen_plantilla_turno": resumen_plantilla_turno,
-        "fuentes_sha256": {
-            ruta: datos.digest(ruta)
-            for ruta in (ENCAJE_COMERCIAL, CONTRASTE_MANUT, CONTRASTE_PERS, METODO_SUP03, INTRALOGISTICA_AUTO)
-        },
     }
 
 

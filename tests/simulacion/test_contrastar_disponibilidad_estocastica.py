@@ -79,12 +79,6 @@ def test_campana_larga_disponibilidad_publicada_en_sqlite():
     assert verif_r0["terminadas_conciliadas"] is True
     assert verif_r0["diferencia_abs_s"] == pytest.approx(0.0, abs=1e-6)
 
-    assert {
-        datos.physical_path(datos.ROOT / r).relative_to(datos.ROOT).as_posix()
-        for r in doc["huellas_sha256"]
-    } == set(cde.FUENTES_SHA256_LARGO)
-    for digest_hex in doc["huellas_sha256"].values():
-        assert len(digest_hex) == 64
 
     escs = doc["escenarios"]
     assert escs["R0_nominal"]["replicas"] == 1

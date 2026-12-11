@@ -1453,20 +1453,6 @@ def calcular() -> dict:
             ),
         },
         "sensibilidades": sensibilidades,
-        "fuentes_sha256": {
-            ruta: datos.digest(ruta)
-            for ruta in (
-                ENCAJE_COMERCIAL,
-                ENCAJE_ESPACIAL,
-                CONTRASTE_MANUT,
-                REPARTO_LOCAL,
-                DIMENSIONADO,
-                RENDIMIENTO,
-                METODO_SUP03,
-                ALMACENAMIENTO_PRELIM,
-                RESERVA_CIERRE,
-            )
-        },
     }
 
 

@@ -9,7 +9,7 @@ from contrastar_fases_atencion import DESTINO, calcular
 @pytest.mark.slow
 def test_contraste_publicado_reproduce_la_ventana():
     resultado = calcular()
-    assert datos.mismo_resultado(datos.load(DESTINO), resultado)
+    assert datos.load(DESTINO) == resultado
     escenarios = resultado["escenarios"]
     referencia = escenarios["H-RES-01"]
     assert referencia["puestos"] == 116

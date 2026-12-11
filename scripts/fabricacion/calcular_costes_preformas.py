@@ -54,10 +54,6 @@ def main() -> None:
     payload = {
         "alcance": "Bloque 1 (preformas/pieza bruta, V300000). Referencias aritméticas de metal base; coste de preforma conformada pendiente de estimación orientativa documentada (Nivel 3) sin recurrir a solicitudes de presupuesto externas.",
         "fecha_consulta": FECHA_CONSULTA,
-        "fuentes_internas_sha256": {
-            p.relative_to(ROOT).as_posix(): datos.digest(p)
-            for p in (RENDIMIENTO, CULATA, TAPA, CIGUENAL)
-        },
         "programa": {
             "escenario": "V300000",
             "entradas_anuales_por_familia": entradas,

@@ -413,8 +413,6 @@ def test_documento_sqlite_reparto_local_verificado():
 
     doc = ad.load(srl.ROOT / ruta_logica)
     assert doc["estado"] == "contraste_reparto_local_culata_sin_averias_verificado"
-    assert set(doc["fuentes_sha256"]) == set(srl.FUENTES_SHA256)
-    assert all(len(huella) == 64 for huella in doc["fuentes_sha256"].values())
 
     casos = doc["casos_reparto_local"]
     assert list(casos) == ["I-45_45", "I-45_44", "U-45_45", "U-45_44"]

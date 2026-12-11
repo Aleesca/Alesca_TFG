@@ -2,10 +2,9 @@
 
 import json
 import re
-from pathlib import Path
 
 import almacen_datos as _datos_sqlite
-from calcular_deformacion_util_cul_02 import OUT, ROOT, load, save, sha
+from calcular_deformacion_util_cul_02 import OUT, ROOT, load, save
 from calcular_rigidez_amarres import cuota
 
 
@@ -35,18 +34,7 @@ def main():
     allowances = {
         key: cuota(criteria[key], definition["fraccion_presupuesto"]) for key in keys
     }
-    meshes, dependencies = (
-        {},
-        [
-            audit_path,
-            contacts_path,
-            definition_path,
-            study_path,
-            hypothesis_path,
-            Path(__file__),
-            ROOT / "scripts/fabricacion/amarres/calcular_rigidez_amarres.py",
-        ],
-    )
+    meshes = {}
     for name in ("malla4-10mm", "malla6-4mm"):
         folder = OUT / name
         attempts = []
@@ -73,32 +61,18 @@ def main():
                     "archivo_resultado": str(path.relative_to(ROOT)),
                 }
             )
-            dependencies.append(path)
-            if _datos_sqlite.exists(log):
-                dependencies.append(log)
         original = audit["mallas"][name]
         validation_path = folder / "precarga-validacion.json"
         validation = (
             load(validation_path) if _datos_sqlite.exists(validation_path) else None
         )
-        validation_current = (
-            validation is not None
-            and bool(validation.get("huellas_sha256"))
-            and all(
-                _datos_sqlite.exists(ROOT / key) and sha(ROOT / key) == expected
-                for key, expected in validation.get("huellas_sha256", {}).items()
-            )
-        )
+        validation_current = validation is not None
         accredited = bool(
             validation_current
             and validation.get("precarga_acreditada_en_modelo_lineal")
         )
-        if _datos_sqlite.exists(validation_path):
-            dependencies.append(validation_path)
         cut = folder / "corte/cargas.json"
         prepared = load(cut) if _datos_sqlite.exists(cut) else None
-        if prepared is not None:
-            dependencies.append(cut)
         meshes[name] = {
             "nodos": original["nodos"],
             "tet10": original["elementos"],
@@ -147,9 +121,6 @@ def main():
         "conclusion": "No hay deformacion de corte acreditada ni comparacion de convergencia de deformaciones. No se adopta el util por este calculo.",
         "solver_alternativo": "PaStiX solo ante falta de memoria o no convergencia; no corrige un jacobiano no positivo y no se invoca por ese motivo.",
         "limite": "Un FRD puede existir por un error del solver sin contener desplazamientos. Se exige terminacion correcta y datos de desplazamiento antes de presentar una malla como resuelta.",
-        "huellas_sha256": {
-            str(path.relative_to(ROOT)): sha(path) for path in dependencies
-        },
     }
     path = ROOT / "data/definicion-piezas/resultados/deformacion-util-cul-02.json"
     save(path, result)

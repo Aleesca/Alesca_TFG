@@ -23,12 +23,6 @@ Suite completa.
 .\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -rs
 ```
 
-Consulta de procedencia en SQLite.
-
-```powershell
-.\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py vigencia --solo-datos
-```
-
 Comprobación rápida por ámbito.
 
 ```powershell

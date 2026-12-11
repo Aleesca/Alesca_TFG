@@ -106,11 +106,6 @@ def calcular():
                     reparacion_s=inicio_s + duracion,
                 ),
             }
-    fuentes = (
-        *local.FUENTES_SHA256,
-        "scripts/simulacion/simulacion_estocastica/campana.py",
-        "scripts/simulacion/contrastar_parada_cul_a.py",
-    )
     return {
         "alcance": "Parada S3 añadida al reloj nominal en CUL-01 con descarga libre (44 vs 45 CNC). "
         "Se reanuda la fase automática interrumpida y se omite el puesto en nuevos despachos "
@@ -120,7 +115,6 @@ def calcular():
         "duracion_parada_s": duracion,
         "entradas_por_bloque": BLOQUE,
         "casos": resultados,
-        "fuentes_sha256": {ruta: datos.digest(local.ROOT / ruta) for ruta in fuentes},
     }
 
 

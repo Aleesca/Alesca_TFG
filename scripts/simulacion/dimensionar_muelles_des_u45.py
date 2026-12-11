@@ -214,7 +214,6 @@ def leer_entradas_repositorio() -> dict:
             "holgura_esperas_min_m": min(v["holgura_esperas_min_m"] for v in maniobras_4.values()),
             "por_puerta": maniobras_4,
         },
-        "sha256_fuentes": {p: datos.digest(ROOT / p) for p in fuentes},
     }
 
 

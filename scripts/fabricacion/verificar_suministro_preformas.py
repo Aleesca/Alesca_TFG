@@ -1,6 +1,5 @@
 """Deriva reservas y controles nominales de recepción, sin declarar lotes conformes."""
 
-import hashlib
 import json
 from pathlib import Path
 
@@ -13,10 +12,8 @@ OUT = "data/definicion-piezas/resultados/suministro-preformas.json"
 
 def main():
     """Contrasta la especificación nominal con sus registros y publica los límites."""
-    hashes = {}
 
     def read(path):
-        hashes[path] = _datos_sqlite.digest(ROOT / path)
         return _datos_sqlite.load(ROOT / path)
 
     spec = read(SPEC)
@@ -61,14 +58,6 @@ def main():
         aluminium["Rp02_min_MPa"]
         >= 2 * study["culata_util"]["limite_compresion_elegido_MPa"]
     )
-    for piece in ["culata"]:
-        for key in ["geometria", "entrega"]:
-            path = spec[piece][key]
-            hashes[path] = hashlib.sha256(
-                _datos_sqlite.read_bytes(ROOT / path)
-            ).hexdigest()
-    script = "scripts/fabricacion/verificar_suministro_preformas.py"
-    hashes[script] = hashlib.sha256(_datos_sqlite.read_bytes(ROOT / script)).hexdigest()
     result = {
         "revision": spec["revision"],
         "estado": spec["estado"],
@@ -78,7 +67,6 @@ def main():
         "limite_cribas": "Objetivos de suministro, no resistencia demostrada de piezas, contacto, fatiga o servicio.",
         "sin_medidas_fisicas": True,
         "suministro_cualificado": False,
-        "huellas_sha256": hashes,
     }
     _datos_sqlite.save(
         ROOT / OUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"

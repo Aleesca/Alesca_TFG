@@ -89,31 +89,12 @@ def calcular():
         "cef4b653a8897dc68e30f092920d2e824f808928e0cd8436e962d8bdf9493fab"
     )
     fusion_presente = datos.exists(ROOT / fusion_script)
-    fuentes_sha256 = {
-        p: datos.digest(ROOT / p)
-        for p in (
-            modelo,
-            "data/cad/herramientas/tapa-planeado.stp",
-            "scripts/fabricacion/validar_fabricacion_tapa.py",
-            "data/fabricacion/resultados/balance-tapa.json",
-            "data/fabricacion/resultados/mecanica-tapa.json",
-            "data/definicion-piezas/resultados/cobertura-caras-tapa.json",
-            "data/fabricacion/fuentes/rendimiento-produccion.json",
-            "data/emplazamiento/resultados/almacenamiento-preliminar.json",
-        )
-    }
-    fuentes_sha256[fusion_script] = (
-        datos.digest(ROOT / fusion_script)
-        if fusion_presente
-        else fusion_sha256_historico
-    )
     mecanica = datos.load(ROOT / "data/fabricacion/resultados/mecanica-tapa.json")
     cobertura = datos.load(
         ROOT / "data/definicion-piezas/resultados/cobertura-caras-tapa.json"
     )
     return {
         "estado": "validacion_digital_parcial_no_liberacion_del_proceso",
-        "fuentes_sha256": fuentes_sha256,
         **(
             {}
             if fusion_presente

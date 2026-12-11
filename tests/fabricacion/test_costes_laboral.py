@@ -19,7 +19,7 @@ def _check_hoja(item: dict, factor: float, j_h: float, tgss: float, continuo: bo
 
 def test_reproducibilidad_convenio_dotacion_y_sensibilidades():
     calc = mod.calcular_modelo(mod._leer_entradas())
-    assert datos.mismo_resultado(datos.load(mod.DESTINO), calc)
+    assert datos.load(mod.DESTINO) == calc
 
     p = calc["parametros_internos_nivel_1"]
     pt = p["puestos_turno"]

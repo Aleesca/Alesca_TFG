@@ -570,10 +570,6 @@ def calcular() -> dict:
         "reglajes_familias": _desglosar_reglajes(catalogo_fases),
         "torno_op20": _desglosar_op20(ruta_cig, encaje_comercial),
         "laboratorio_sup03": _calcular_sup03(catalogo_fases, recuento),
-        "fuentes_sha256": {
-            ruta: datos.digest(ruta)
-            for ruta in (FASES, TIEMPOS_CUL, RUTA_CIG, RECUENTO, ENCAJE_COMERCIAL)
-        },
     }
 
 

@@ -56,4 +56,4 @@ def test_cobertura_turno_u45_concilia_y_cumple_caudal():
 
 @pytest.mark.slow
 def test_reproducibilidad_cobertura_turno_u45():
-    assert datos.mismo_resultado(datos.load(DESTINO), calcular())
+    assert datos.load(DESTINO) == calcular()

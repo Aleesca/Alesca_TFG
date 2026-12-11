@@ -79,16 +79,9 @@ def test_documento_publicado_en_sqlite_cumple_esquema_e_invariantes():
         "diseno_s2",
         "fallo_s3",
         "perfiles",
-        "fuentes_sha256",
     ):
         assert clave in doc
 
-    assert {
-        datos.physical_path(datos.ROOT / r).relative_to(datos.ROOT).as_posix()
-        for r in doc["fuentes_sha256"]
-    } == set(FUENTES_SHA256)
-    for digest_hex in doc["fuentes_sha256"].values():
-        assert len(digest_hex) == 64
 
     programa = doc["programa"]
     assert programa["entradas_por_familia"] == PIEZAS_POR_FAMILIA
@@ -574,12 +567,6 @@ def test_documento_largo_personal_publicado_en_sqlite():
     assert doc["programa"]["limite_eventos_defecto_previo"] == 2_000_000
     assert doc["programa"]["limite_eventos_campana_larga_personal"] == 5_000_000
 
-    assert {
-        datos.physical_path(datos.ROOT / r).relative_to(datos.ROOT).as_posix()
-        for r in doc["huellas_sha256"]
-    } == set(FUENTES_SHA256_LARGO)
-    for digest_hex in doc["huellas_sha256"].values():
-        assert len(digest_hex) == 64
 
     verif = doc["verificacion_h_res_01_vs_ilimitado"]
     assert verif["R0_nominal"]["equivalente_a_ilimitado"] is True

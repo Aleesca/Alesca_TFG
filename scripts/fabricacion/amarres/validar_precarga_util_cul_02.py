@@ -93,10 +93,6 @@ def validate(name, attempt="precarga-t6-campo20"):
         "reacciones": reactions,
         "precarga_acreditada_en_modelo_lineal": equilibrium and compression,
         "corte_resuelto": False,
-        "huellas_sha256": {
-            str(p.relative_to(ROOT)): sha(p)
-            for p in (model_path, result_path, dat_path, Path(__file__))
-        },
     }
     save(path, output)
     np.savez_compressed(

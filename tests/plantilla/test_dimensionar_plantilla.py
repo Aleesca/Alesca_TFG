@@ -55,7 +55,7 @@ def test_concurrencia_sintetica_cambia_cuello_y_conserva_trabajo():
 
 def test_datos_vigentes_cuadran_sin_liberar_plantilla():
     resultado = calcular()
-    assert datos.mismo_resultado(datos.load(DESTINO), resultado)
+    assert datos.load(DESTINO) == resultado
     manut = next(r for r in resultado["plantilla_entrada"]["recursos"] if r["id"] == "manutencion")
     assert "23 AGV/AMR" in manut["medios_fisicos"]
     assert "18 activos + 5 standby" in manut["medios_fisicos"]

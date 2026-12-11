@@ -663,26 +663,6 @@ def calcular(
         else None
     )
 
-    fuentes = (
-        ENCAJE_COMERCIAL,
-        ENCAJE,
-        BALANCE_TAPA,
-        CATALOGO,
-        CONTRASTE_HISTORICO,
-        *datos.load(ROOT / ENCAJE_COMERCIAL, pointer="/fuentes_sha256"),
-        "scripts/simulacion/contrastar_continuidad_fabricacion.py",
-        "scripts/simulacion/contrastar_manutencion_fabricacion.py",
-        "scripts/simulacion/contrastar_manutencion_comercial_iu.py",
-        "scripts/plantilla/contrastar_fases_atencion.py",
-        "scripts/plantilla/catalogar_fases_atencion.py",
-        "scripts/simulacion/motor_manutencion.py",
-        "scripts/simulacion/simulacion_estocastica/personal_planta.py",
-        "scripts/simulacion/simulacion_estocastica/motor.py",
-        "scripts/simulacion/simulacion_estocastica/campana.py",
-        "scripts/simulacion/simulacion_estocastica/escenarios.py",
-        "scripts/simulacion/simulacion_estocastica/resultados.py",
-        "scripts/simulacion/simulacion_determinista/simulacion_determinista.py",
-    )
     return {
         "estado": "contraste_manutencion_comercial_iu_5n_5n",
         "alcance": (
@@ -714,9 +694,6 @@ def calcular(
         },
         "layouts": layouts_out,
         "comparativa_resumen_iu": comparativa,
-        "fuentes_sha256": {
-            ruta: datos.digest(ROOT / ruta) for ruta in dict.fromkeys(fuentes)
-        },
     }
 
 

@@ -195,9 +195,6 @@ def calcular() -> dict:
                 "no reparte SUP-08 por producción y no fija un ratio nuevo; vestuarios, duchas y comedor siguen en SUP-08."
             ),
         },
-        "fuentes_sha256": {
-            ruta: datos.digest(ruta) for ruta in (COBERTURA_TURNO, ENCAJE_ESPACIAL)
-        },
     }
 
 

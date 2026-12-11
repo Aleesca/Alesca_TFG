@@ -301,16 +301,6 @@ def main():
     result = {
         "logistica": road_indicators(roads, ids),
         "meteorologia": humidity,
-        "huellas_sha256": {
-            path: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
-            for path in [
-                REGISTER,
-                ROADS,
-                *HUMIDITY_SOURCES,
-                "scripts/emplazamiento/actualizar_indicadores_reunion.py",
-                Path(__file__).relative_to(ROOT).as_posix(),
-            ]
-        },
     }
     _datos_sqlite.save(
         ROOT / "data/emplazamiento/resultados/indicadores-emplazamiento.json",

@@ -300,15 +300,6 @@ def calcular():
         "criterio": "Los picos dedicados reproducen los intervalos del catálogo sin espera en esta ventana.",
         "escenarios": casos,
         "cotas_por_recurso": cotas_por_recurso(catalogo, caso["intervalo_s"], picos),
-        "fuentes_sha256": {
-            p: datos.digest(p)
-            for p in (
-                CATALOGO,
-                "scripts/plantilla/contrastar_fases_atencion.py",
-                "scripts/simulacion/simulacion_estocastica/personal_planta.py",
-                "scripts/simulacion/simulacion_determinista/simulacion_determinista.py",
-            )
-        },
     }
 
 

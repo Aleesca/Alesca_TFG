@@ -375,16 +375,6 @@ def main():
         "Se esperaban 16 paredes por dos repartos",
         len(records),
     )
-    paths = [
-        faces_path,
-        EXPORT / f"{args.malla}-calculix.npz",
-        ROOT / "data/fabricacion/rigidez-amarres.json",
-        ROOT / "data/fabricacion/estudio-fabricacion.json",
-        ROOT / "data/fabricacion/deformacion-util-cul-02.json",
-        Path(__file__),
-        ROOT / "scripts/fabricacion/amarres/calcular_deformacion_util_cul_02.py",
-        ROOT / "data/definicion-piezas/resultados/revision-culata-diseno.json",
-    ]
     save(
         folder / "cargas.json",
         {
@@ -399,7 +389,6 @@ def main():
             ],
             "casos": records,
             "exclusiones": exclusions,
-            "huellas_sha256": {str(p.relative_to(ROOT)): sha(p) for p in paths},
             "limite": hypotheses["corte"]["limites"],
         },
     )

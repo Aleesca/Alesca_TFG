@@ -2615,7 +2615,6 @@ def calcular() -> dict:
             "La capacidad de soporte local (2 piezas), 15 s/pieza en parada de reparto/acopio, 4 pares locales dedicados y el acceso frontal único por módulo 8×8 m son hipótesis de estudio sujetas a detalle de útil y oferta OEM.",
             "No sustituye la nómina oficial de dimensionado-plantilla.md; no edita TFG_Memoria/*.tex.",
         ],
-        "fuentes_sha256": {ruta: ad.digest(ROOT / ruta) for ruta in FUENTES_SHA256},
     }
 
 

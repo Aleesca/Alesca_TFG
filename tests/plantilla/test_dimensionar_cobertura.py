@@ -51,7 +51,6 @@ def test_transporte_conserva_demanda_y_no_adopta_flota(cobertura):
     picos = [c["pico_medios_y_conductores_sin_espera"] for c in casos]
     assert picos == sorted(picos)
     assert transporte["dotacion_adoptada"] is None
-    assert "scripts/simulacion/simulacion_estocastica/personal.py" in cobertura["fuentes_sha256"]
 
 
 def test_comprobacion_detecta_persona_duplicada():

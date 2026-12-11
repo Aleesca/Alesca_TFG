@@ -597,13 +597,6 @@ def main():
             ESTUDIO_PATH.relative_to(ROOT).as_posix(),
             TOOLGUIDE_PATH.relative_to(ROOT).as_posix(),
         ],
-        "fuentes_sha256": {
-            "preforma": datos.digest(PREFORMA_STEP),
-            "entrega": datos.digest(ENTREGA_STEP),
-            "amarre": datos.digest(AMARRE_PATH),
-            "estudio": datos.digest(ESTUDIO_PATH),
-            "toolguide": datos.digest(TOOLGUIDE_PATH),
-        },
         "corte_y_barra": corte,
         "equilibrio_base_auditado": {
             "precarga_mandrinado_min_N": round(

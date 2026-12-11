@@ -6,7 +6,7 @@ from validar_sup08 import DESTINO, calcular
 
 def test_sup08_validado_sin_ampliacion():
     res = calcular()
-    assert datos.mismo_resultado(datos.load(DESTINO), res)
+    assert datos.load(DESTINO) == res
     assert res["requiere_redibujo_sup08_o_u45"] is False
     assert res["superficie_sup08_m2"]["total_construido"] == 2400.0
     ct = res["contraste_plantilla_turno"]

@@ -443,20 +443,6 @@ def main():
         row["ampliacion_conceptual_ilustrada_m2"] = expansion_by_site.get(
             row["espacio_id"]
         )
-    result["huellas_sha256"] = {
-        path: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
-        for path in [
-            CRITERIA,
-            criteria["ponderacion"]["entrada"],
-            MATRIX,
-            PRICES,
-            "data/emplazamiento/precios-industriales-muestra-provincial.json",
-            "scripts/emplazamiento/actualizar_precios_emplazamiento.py",
-            SELECTION,
-            CONCEPTS,
-            Path(__file__).relative_to(ROOT).as_posix(),
-        ]
-    }
     _datos_sqlite.save(
         ROOT / "data/emplazamiento/resultados/balance-criterios.json",
         result,
