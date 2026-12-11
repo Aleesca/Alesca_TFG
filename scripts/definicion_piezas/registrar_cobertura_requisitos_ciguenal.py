@@ -184,45 +184,6 @@ def main():
     }
     datos.save(DEST_COBERTURA, cobertura, ensure_ascii=False, indent=2)
 
-    normas_aenormas = [
-        {
-            "codigo": "UNE-EN ISO 13715:2019",
-            "equivalencia": "ISO 13715:2017",
-            "estado_aenormas": "Vigente (01/11/2019)",
-            "uso_estudio": "Especificación de aristas exteriores [-0,20; 0,0] mm, bocas de galerías [-0,30; -0,05] mm y rincón interior vivo F068-F069 [0,0; +0,20] mm.",
-        },
-        {
-            "codigo": "UNE-EN ISO 22081:2023",
-            "equivalencia": "ISO 22081:2021",
-            "estado_aenormas": "Vigente (08/02/2023)",
-            "uso_estudio": "Especificaciones geométricas generales; sustituye a UNE-EN 22768-2:1994 (Anulada 08/02/2023) y evita usar ISO 2768-1:1989 (Anulada 09/11/2026).",
-        },
-        {
-            "codigo": "ISO 16232:2018",
-            "equivalencia": "ISO 16232:2018",
-            "estado_aenormas": "Vigente (12/12/2018)",
-            "uso_estudio": "Marco metodológico para limpieza técnica de componentes de automoción (no confundir con UNE-EN 16232 de columpios).",
-        },
-        {
-            "codigo": "ISO 21940-11:2016 + Amd 1:2022",
-            "equivalencia": "ISO 21940-11",
-            "estado_aenormas": "Vigente (solo catálogo AENOR)",
-            "uso_estudio": "Marco de referencia de equilibrado de rotores rígidos para fijar la hipótesis de estudio 15,0 g·mm/plano.",
-        },
-        {
-            "codigo": "UNE-EN ISO 18203:2022",
-            "equivalencia": "ISO 18203:2016 (ISO 18203:2026 Vigente en ISO)",
-            "estado_aenormas": "Vigente (UNE)",
-            "uso_estudio": "Marco para medición metalográfica de profundidad de capa endurecida por inducción (450 HV).",
-        },
-        {
-            "codigo": "UNE-EN ISO 6411:1998",
-            "equivalencia": "ISO 6411:1982",
-            "estado_aenormas": "Vigente (11/08/1998)",
-            "uso_estudio": "Referencia de taladros de centrado; la ruta nominal prescinde de centros permanentes/temporales mediante pistas Ø64,8.",
-        },
-    ]
-
     requisitos = {
         "alcance": "Requisitos nominales completos de estudio del cigüeñal a 20 °C con cuotas U; hipótesis de planificación, no plano de motor aprobado.",
         "fuente_cobertura": DEST_COBERTURA.relative_to(ROOT).as_posix(),
@@ -233,7 +194,6 @@ def main():
             "C": "Plano semiinfinito que contiene A y el eje de F163 (z = +44,0 mm, fase 0°)",
         },
         "regla_control": "Intervalo [L; H]: aceptar si L+U <= medida <= H-U. Máximo T: aceptar si medida+U <= T.",
-        "normas_verificadas_aenormas": normas_aenormas,
         "criterios_adicionales": [
             {
                 "id": "coaxialidad_apoyos_intermedios",
