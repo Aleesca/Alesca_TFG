@@ -32,3 +32,10 @@ def test_redondeo_conjunto_no_suma_de_dias_ni_de_bloques():
         ]
         == 1
     )
+
+
+def test_cierre_invertido_se_rechaza():
+    config, calendario = entradas()
+    calendario["cierres"]["BASE"] = ["2025-08-21", "2025-08-01"]
+    with pytest.raises(ValueError, match="Cierre inválido"):
+        MODULE.calcular(config, calendario)
