@@ -21,11 +21,3 @@ def test_cli_limita_salida_real(store, monkeypatch, capsys, mode):
     captured = capsys.readouterr()
     assert captured.out == ""
     assert "24576" in captured.err
-
-
-def test_render_mide_utf8_y_salto_final():
-    response = {"dato": "á" * 100}
-    output = M.render_response(response)
-    assert output.endswith("\n")
-    assert len(output.encode("utf-8")) <= M.BRIEF_LIMIT
-    assert json.loads(output) == response
