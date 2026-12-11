@@ -3,9 +3,19 @@
 from pathlib import Path
 
 import almacen_datos as datos
-from calcular_almacenamiento_preliminar import calcular_politica_entrada
+from calcular_almacenamiento_preliminar import calcular_politica_entrada, disponer
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def config():
+    return datos.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")[
+        "disposicion"
+    ]
+
+
+def test_cero_reserva_no_crea_almacen_ficticio():
+    assert disponer(0, 2, 1, 3.8, config())["superficie_m2"] == 0
 
 
 def test_cobertura_redondea_cargas_y_comparte_pasillos():

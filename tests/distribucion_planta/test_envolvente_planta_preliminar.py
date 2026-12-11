@@ -53,3 +53,27 @@ def test_plantilla_rechaza_el_solape_si_se_comprime_la_caja():
             {"lados_m": [50, 20], "niveles_incluido_suelo": 3},
             cfg["plantilla_distribucion"],
         )
+
+
+def test_no_se_admite_una_circulacion_oculta_en_el_total_de_SUP02():
+    cfg, almacen = entradas()
+    next(
+        r
+        for r in cfg["programa_antecedente_distribuido"]["bloques_funcionales_A"]
+        if r["id"] == "SUP-02"
+    )["superficie_estandar_m2"] = 380
+    with pytest.raises(ValueError, match="circulación y WIP"):
+        M.calcular(cfg, almacen)
+
+
+def test_no_oculta_reservas_negativas_ni_desgloses_incoherentes():
+    cfg, almacen = entradas()
+    cfg["bloques_funcionales_A"][0]["superficie_minima_m2"] = -1
+    with pytest.raises(ValueError, match="inválida"):
+        M.calcular(cfg, almacen)
+    cfg, almacen = entradas()
+    cfg["requerimiento_exterior_maniobra_camiones"]["zonas_exteriores"][0][
+        "superficie_minima_m2"
+    ] += 10
+    with pytest.raises(ValueError, match="subtotales"):
+        M.calcular(cfg, almacen)
