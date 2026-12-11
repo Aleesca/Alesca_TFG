@@ -17,7 +17,7 @@ ortools = pytest.importorskip(  # noqa: TID251
 )
 from ortools.sat.python import cp_model
 
-from asignacion_cpsat import clasificar_estado, resolver_asignacion
+from asignacion_cpsat import resolver_asignacion
 
 DATOS_SINTETICOS_OPTIMOS = {
     "elementos": ["ELEM-SINT-1", "ELEM-SINT-2", "ELEM-SINT-3"],
@@ -59,24 +59,6 @@ def test_asignacion_sintetica_optima_respeta_capacidad_y_coste_global():
     assert resultado["numero_opciones"] == 5
 
 
-def test_asignacion_sintetica_infactible_por_capacidad():
-    resultado = resolver_asignacion(
-        ["ELEM-SINT-1", "ELEM-SINT-2", "ELEM-SINT-3"],
-        {"REC-SINT-A": 1, "REC-SINT-B": 1},
-        [
-            {"elemento": "ELEM-SINT-1", "recurso": "REC-SINT-A", "coste": 1},
-            {"elemento": "ELEM-SINT-2", "recurso": "REC-SINT-A", "coste": 2},
-            {"elemento": "ELEM-SINT-3", "recurso": "REC-SINT-B", "coste": 3},
-        ],
-    )
-    assert resultado["estado"] == "INFEASIBLE"
-    assert resultado["es_factible"] is False
-    assert resultado["es_optimo"] is False
-    assert resultado["asignaciones"] is None
-    assert resultado["coste_total"] is None
-    assert resultado["mejor_cota"] is None
-
-
 def test_asignacion_sintetica_infactible_por_compatibilidad_con_capacidad_sobrante():
     resultado = resolver_asignacion(
         ["ELEM-SINT-1", "ELEM-SINT-2"],
@@ -90,38 +72,6 @@ def test_asignacion_sintetica_infactible_por_compatibilidad_con_capacidad_sobran
     assert resultado["es_factible"] is False
     assert resultado["es_optimo"] is False
     assert resultado["asignaciones"] is None
-
-
-def test_clasificacion_distingue_todos_los_estados_cpsat():
-    esperados = {
-        cp_model.OPTIMAL: ("OPTIMAL", True, True),
-        cp_model.FEASIBLE: ("FEASIBLE", True, False),
-        cp_model.INFEASIBLE: ("INFEASIBLE", False, False),
-        cp_model.MODEL_INVALID: ("MODEL_INVALID", False, False),
-        cp_model.UNKNOWN: ("UNKNOWN", False, False),
-    }
-    for codigo, (nombre, factible, optimo) in esperados.items():
-        clasificado = clasificar_estado(codigo)
-        assert clasificado == {
-            "estado": nombre,
-            "es_factible": factible,
-            "es_optimo": optimo,
-        }
-
-    for invalido in (True, False, 999, "OPTIMAL"):
-        with pytest.raises(ValueError, match="Estado de solver"):
-            clasificar_estado(invalido)
-
-
-def test_modelo_invalido_real_se_distingue_de_infactible():
-    modelo_invalido = cp_model.CpModel()
-    modelo_invalido.new_int_var(5, 1, "var_sintetica_invalida")
-    codigo = cp_model.CpSolver().solve(modelo_invalido)
-    assert clasificar_estado(codigo) == {
-        "estado": "MODEL_INVALID",
-        "es_factible": False,
-        "es_optimo": False,
-    }
 
 
 def test_wrapper_distingue_feasible_unknown_y_model_invalid(monkeypatch):

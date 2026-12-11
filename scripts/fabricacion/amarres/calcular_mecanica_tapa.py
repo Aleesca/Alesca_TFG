@@ -590,13 +590,6 @@ def main():
 
     payload = {
         "alcance": "Estudio mecánico sin FEM ni medición experimental de la tapa de culata: fuerzas de corte (N1.3.C.AG/ToolGuide), equilibrio 6-GDL con y sin fricción, holguras reales de zapatas B/XB y flexión elástica OCCT con rediseño estabilizado.",
-        "fuentes": [
-            PREFORMA_STEP.relative_to(ROOT).as_posix(),
-            ENTREGA_STEP.relative_to(ROOT).as_posix(),
-            AMARRE_PATH.relative_to(ROOT).as_posix(),
-            ESTUDIO_PATH.relative_to(ROOT).as_posix(),
-            TOOLGUIDE_PATH.relative_to(ROOT).as_posix(),
-        ],
         "corte_y_barra": corte,
         "equilibrio_base_auditado": {
             "precarga_mandrinado_min_N": round(

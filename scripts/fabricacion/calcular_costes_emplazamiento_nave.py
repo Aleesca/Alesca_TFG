@@ -36,42 +36,13 @@ LIS = {
     "muelles": (0.10, 20),
 }
 
-FUENTES = [
-    {"id": "COACM-2026", "emisor": "COACM", "fecha": "2025-11-05", "valor": "M=480, Cm=1,00/1,60, Ca=0,95, Cc=0,90/1,00/1,10, Ch=1,00, C_gp=0,90 (ap. 7)", "url": "https://www.coacm.es/files/documentacion/documentos/nvprem-2026.pdf"},
-    {"id": "QUOSTRA-LOG-2026", "emisor": "Quostra", "fecha": "2026-10-21", "valor": "nave 400-600, ofi 900-1400, urb PEM 60-150 €/m², muelle 15.000-30.000 €/ud", "url": "https://quostra.com/es-es/blog/coste-construccion-m2/coste-plataforma-logistica"},
-    {"id": "QUOSTRA-NAV-2026", "emisor": "Quostra", "fecha": "2026", "valor": "env 250-450, nave 350-650, llave en mano 500-900 €/m²", "url": "https://quostra.com/es-es/blog/coste-construccion-m2/coste-naves-industriales"},
-    {"id": "QUOSTRA-OFI-2026", "emisor": "Quostra", "fecha": "2026-08-18", "valor": "shell&core 700-1000, Cat A 1000-1600 €/m²", "url": "https://quostra.com/es-es/blog/coste-construccion-m2/coste-oficinas-m2"},
-    {"id": "EY-ESP-2026", "emisor": "EY España", "fecha": "2026-09-30", "valor": "628 €/m² (+4,1 % vs 2025)", "url": "https://www.ey.com/es_es/newsroom/2026/09/la-escasez-de-suelo-y-activos-modernos-marca-el-pulso-del-mercado-logistico-vasco"},
-    {"id": "CYPE-MFF010", "emisor": "CYPE", "fecha": "sin_fecha", "valor": "35,32 €/m² (firme flexible T0)", "url": "https://generadordeprecios.info/espacios_urbanos/Firmes_y_pavimentos_urbanos/Secciones_de_firme/Flexible/Firme_flexible.html"},
-    {"id": "CYPE-MPB010", "emisor": "CYPE", "fecha": "sin_fecha", "valor": "6,71 €/m² (rodadura 5 cm)", "url": "https://www.generadordeprecios.info/espacios_urbanos/Firmes_y_pavimentos_urbanos/Pavimentos_urbanos/Bituminosos/MPB010_Pavimento_de_mezcla_bituminosa_cont.html"},
-    {"id": "CYPE-RSI003", "emisor": "CYPE", "fecha": "sin_fecha", "valor": "73,33 €/m² (solera HA-30 20 cm)", "url": "https://generadordeprecios.info/obra_nueva/Revestimientos_y_trasdosados/Pavimentos/RSI_Sistemas_de_pavimentos_industr/RSI003_Solera_de_hormigon_de_alta_resisten.html"},
-    {"id": "CYPE-UVT010", "emisor": "CYPE", "fecha": "sin_fecha", "valor": "19,43 €/ml (vallado simple)", "url": "https://www.generadordeprecios.info/obra_nueva/Urbanizacion_interior_de_la_parcela/Cerramientos_exteriores/Mallas_metalicas/UVT010_Vallado_de_parcela__de_malla_de_sim.html"},
-    {"id": "CYPE-UVT030", "emisor": "CYPE", "fecha": "sin_fecha", "valor": "74,43 €/ml (vallado electrosoldado)", "url": "https://www.generadordeprecios.info/obra_nueva/Urbanizacion_interior_de_la_parcela/Cerramientos_exteriores/Mallas_metalicas/UVT030_Vallado_de_parcela__de_malla_electr.html"},
-    {"id": "TRAGSA-TSA0080831-PCAP", "emisor": "TRAGSA/PCSP", "fecha": "2025-06-18", "valor": "10.000 €/ud (solo suministro muelle sin IVA)", "url": "https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?DocumentIdParam=DjEymR3xYic6VHsypKuTeJHei%2BUXeNBEWc3d4WjSgDg47CaE2OlquJxJLsWgDQl60IarNAy6xwPP29YrmVtoawmjw8bCzvcAJWxxJP5L8SzVTD3T98KC0nSgQFM0q%2B5s&cifrado=QUC1GjXXSiLkydRHJBmbpw%3D%3D"},
-    {"id": "TRAGSA-TSA0080831-PPT", "emisor": "TRAGSA/PCSP", "fecha": "2025-06-18", "valor": "puerta 3x3 + nivelador 2x2,5 + topes + abrigo 3,5x3,5 m", "url": "https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?DocumentIdParam=I8DgCAoIscPUdciFiIjWj8KVsLM5ZHAY3RBeTFuapwfC4B24CJ67Ep4Cey3QI6MgcoObGEfM5OvxwCTJIrulekxYlU73B50KeLVGIXeAl8dt/o8fNevwsujgRzaBbugn&cifrado=QUC1GjXXSiLkydRHJBmbpw%3D%3D"},
-    {"id": "LEY-27-2014-LIS", "emisor": "BOE", "fecha": "2014-11-27", "valor": "art. 12.1.a (3%/68, 2%/100, 6%/34, 2%/100, 10%/20)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328"},
-    {"id": "RD-634-2015-RIS", "emisor": "BOE", "fecha": "2015-07-10", "valor": "art. 3.2 (suelo no amortizable)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-7771"},
-    {"id": "PGC-RD-1514-2007", "emisor": "BOE", "fecha": "2007-11-16", "valor": "NRV 2.ª (inmovilizado material y terrenos)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-19884"},
-    {"id": "ICAC-2013-03-01", "emisor": "BOE", "fecha": "2013-03-01", "valor": "terrenos vida ilimitada y activación de tributos", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2013-2557"},
-    {"id": "RGLCAP-RD-1098-2001", "emisor": "BOE", "fecha": "2001-10-12", "valor": "art. 131 (13 % GG + 6 % BI)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2001-19995"},
-    {"id": "OF-18-ICIO-TARANCON", "emisor": "Ayto. Tarancón (BOP Cuenca n.º 82)", "fecha": "2022-07-18", "valor": "3,00 % sobre PEM", "url": "https://nuevaweb.tarancon.es/wp-content/uploads/2022/08/7.pdf"},
-    {"id": "OF-18-AVISO-NOV-2026", "emisor": "Ayto. Tarancón", "fecha": "2026-11-20", "valor": "modificación provisional bonificación 95 % vivienda asequible (tipo 3 % sin cambios)", "url": "https://oficius.es/informacion-oficial/cuenca/2026-11-20/aprobacion-inicial-ordenanza-fiscal-no-18-reguladora-impuesto-construcciones-instalaciones-obras-icio-5R378R"},
-    {"id": "TRLRHL-RDL-2-2004", "emisor": "BOE", "fecha": "2004-03-05", "valor": "art. 102 (base PEM y tope estatal 4 %)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2004-4214"},
-    {"id": "OF-02-TARANCON", "emisor": "Ayto. Tarancón", "fecha": "1989/2001", "valor": "40-800 € (sin texto consolidado vigente verificado)", "url": "https://www.tarancon.es/wp-content/uploads/2015/08/OF-02-TASA-LICENCIAS-URBANISTICAS.pdf"},
-    {"id": "OF-27-TARANCON", "emisor": "Ayto. Tarancón", "fecha": "2006", "valor": "2,4 % (sin texto consolidado vigente verificado)", "url": "https://www.tarancon.es/wp-content/uploads/2015/08/OF-27-ORDENANZA-TASA-ACTUACIONES-URBANISTICAS.pdf"},
-    {"id": "LEY-25-2009", "emisor": "BOE", "fecha": "2009-12-22", "valor": "prohibición de baremos orientativos colegiales", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20725"},
-    {"id": "COACM-LIC-015-2023", "emisor": "COACM", "fecha": "2023", "valor": "1,37 % PEM (proyecto rehabilitación, contexto)", "url": "https://www.coacm.es/es/126-Licitaciones/5-Licitacion-0152023.htm"},
-    {"id": "COACM-LIC-2026-036938", "emisor": "COACM", "fecha": "2026", "valor": "3,74 % PEM (DF Centro Tecnológico CLM, contexto)", "url": "https://www.coacm.es/es/126-Licitaciones/406-Licitacion-2026036938-Ciudad-Real-CR.htm"},
-    {"id": "LIVA-LEY-37-1992", "emisor": "BOE", "fecha": "1992-12-28", "valor": "arts. 20.Uno.20.º y 90 (IVA 21 %)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"},
-    {"id": "LEY-8-2013-CLM", "emisor": "BOE", "fecha": "2013-11-21", "valor": "art. 21 (AJD 1,50 % CLM)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368"},
-]
 
 CONTRASTE_MERCADO = [
-    {"ubicacion": "San Juan, Tarancón", "portal": "Habitaclia", "m2": 649.0, "parcela_m2": 1280.0, "eur": 490000.0, "eur_m2": 755.01, "estado": "1984", "url": "https://www.habitaclia.com/comprar/industrial/tarancon/9c8aea9d-0e49-44f4-9fc2-8fa8ea166b19/d"},
-    {"ubicacion": "Antonio Machado, Tarancón", "portal": "Fotocasa", "m2": 305.0, "parcela_m2": None, "eur": 150000.0, "eur_m2": 491.80, "estado": "existente", "url": "https://www.fotocasa.es/de/kaufen/geschaftsraum/tarancon/tarancon/187199823/d"},
-    {"ubicacion": "La Mancha Alta, Tarancón", "portal": "Habitaclia", "m2": 6144.0, "parcela_m2": None, "eur": 2300000.0, "eur_m2": 374.35, "estado": "2007, sin posesión", "url": "https://www.habitaclia.com/comprar/industrial/tarancon/ddc00c1a-8920-4b46-84e9-03116f527a74/d"},
-    {"ubicacion": "Villares del Saz", "portal": "Pisos.com", "m2": 771.0, "parcela_m2": 3271.0, "eur": 200000.0, "eur_m2": 259.40, "estado": "act. 2026-03-13", "url": "https://www.pisos.com/comprar/nave_industrial-villares_del_saz_centro_urbano-62530607410_100500/"},
-    {"ubicacion": "Villares del Saz", "portal": "Pisos.com", "m2": 2771.0, "parcela_m2": 3818.0, "eur": 270000.0, "eur_m2": 97.44, "estado": "a reformar, act. 2026-10-12", "url": "https://www.pisos.com/comprar/nave_industrial-villares_del_saz_centro_urbano-66758274717_106100/"},
+    {"ubicacion": "San Juan, Tarancón", "portal": "Habitaclia", "m2": 649.0, "parcela_m2": 1280.0, "eur": 490000.0, "eur_m2": 755.01, "estado": "1984"},
+    {"ubicacion": "Antonio Machado, Tarancón", "portal": "Fotocasa", "m2": 305.0, "parcela_m2": None, "eur": 150000.0, "eur_m2": 491.80, "estado": "existente"},
+    {"ubicacion": "La Mancha Alta, Tarancón", "portal": "Habitaclia", "m2": 6144.0, "parcela_m2": None, "eur": 2300000.0, "eur_m2": 374.35, "estado": "2007, sin posesión"},
+    {"ubicacion": "Villares del Saz", "portal": "Pisos.com", "m2": 771.0, "parcela_m2": 3271.0, "eur": 200000.0, "eur_m2": 259.40, "estado": "act. 2026-03-13"},
+    {"ubicacion": "Villares del Saz", "portal": "Pisos.com", "m2": 2771.0, "parcela_m2": 3818.0, "eur": 270000.0, "eur_m2": 97.44, "estado": "a reformar, act. 2026-10-12"},
 ]
 
 
@@ -250,7 +221,6 @@ def calcular_modelo(e: dict) -> dict:
         "totales_planta_base": base,
         "sensibilidades": sensibilidades,
         "contraste_mercado_no_adoptado": CONTRASTE_MERCADO,
-        "fuentes": FUENTES,
     }
 
 

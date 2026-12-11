@@ -172,11 +172,6 @@ def main():
 
     payload = {
         "alcance": "Propiedades másicas exactas de preforma/entrega, verificación ISO 8062-3:2023 y presupuesto formal de reservas de la tapa de culata.",
-        "fuentes": [
-            PREFORMA_STEP.relative_to(ROOT).as_posix(),
-            ENTREGA_STEP.relative_to(ROOT).as_posix(),
-            AENOR_FUENTE.relative_to(ROOT).as_posix(),
-        ],
         "propiedades_fisicas_AC46000": {
             "densidad_nominal_kg_dm3": DENSIDAD_KG_DM3,
             "preforma_entrada": preforma,

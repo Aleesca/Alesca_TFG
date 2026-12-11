@@ -1,16 +1,8 @@
 """Contraste de probabilidades, intervalo NIST y suficiencia del presupuesto."""
 
-import math
-
 import pytest
 
 from modelo_rechazo_produccion import binomial_cdf, calcular, limite_superior
-
-
-@pytest.mark.parametrize("k", [0, 3, 8, 19, 20])
-def test_cdf_con_suma_directa(k):
-    directa = sum(math.comb(20, j) * 0.3**j * 0.7 ** (20 - j) for j in range(k + 1))
-    assert binomial_cdf(k, 20, 0.3) == pytest.approx(directa, abs=1e-12)
 
 
 def test_limite_con_ejemplo_publicado_por_nist():

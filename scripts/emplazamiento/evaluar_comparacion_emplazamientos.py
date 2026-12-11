@@ -1,6 +1,5 @@
 """Balance de quince criterios de puntuación directa con incertidumbre conservada."""
 
-import hashlib
 import math
 from pathlib import Path
 
@@ -222,12 +221,6 @@ def reference_price(parcel):
             "eur_m2": unit,
             "tipo": "oferta_publicada_no_adjudicacion",
             "ambito": parcel.get("parcela"),
-            "fuentes": [
-                current
-                or parcel.get("fuente_precio")
-                or parcel.get("fuente_precio_y_estado")
-                or {}
-            ],
         }
     else:
         result = None
@@ -253,7 +246,6 @@ def reference_price(parcel):
                 ),
                 "tipo": kind,
                 "ambito": ref["ambito"],
-                "fuentes": ref["fuentes"],
                 "fecha_dato": ref.get("fecha_dato"),
                 "metodo": ref.get("metodo"),
                 "tratamiento_fiscal": ref.get("tratamiento_fiscal"),

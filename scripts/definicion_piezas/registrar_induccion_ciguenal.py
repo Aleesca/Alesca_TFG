@@ -35,11 +35,7 @@ def main():
                 "tiempo_meseta_hipotesis_min": 60,
                 "enfriamiento": "aire",
             },
-            "fuentes": [
-                "https://steelnavigator.ovako.com/steel-grades/42crmo4/pdf?variantIDs=50",
-                "https://patents.google.com/patent/US20190143398A1/en",
-            ],
-            "fundamento": "Ovako indica para su material aptitud para inducción, mínimo 53 HRC y alivio 150–180 °C en aire; adoptar 53 HRC para el forjado acabado es una hipótesis de estudio, no propiedad garantizada de suministro. La meseta de 60 min y la banda residual 0,7–1,5 mm al umbral elegido de 450 HV son hipótesis propias para planificar el tratamiento. La patente cita 1,5–3 mm antes de rectificado y al menos 0,5 mm terminado como antecedentes generales, sin especificar este acero ni umbral HV. Se necesita presupuestar retirada y distorsión para derivar la capa previa.",
+            "fundamento": "Los 53 HRC para el forjado acabado son una hipótesis de estudio, no una propiedad garantizada de suministro. La meseta de 60 min y la banda residual 0,7–1,5 mm al umbral elegido de 450 HV son hipótesis propias para planificar el tratamiento. Se necesita presupuestar retirada y distorsión para derivar la capa previa.",
             "control": "Dureza superficial y fisuras por pieza; perfil de microdureza en sección de probeta o pieza representativa tras acabado; registrar distorsión antes del rectificado.",
         },
         ensure_ascii=False,

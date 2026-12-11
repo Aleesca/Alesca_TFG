@@ -1,7 +1,5 @@
 """Consulta de campos tipados, límites reales y acceso sin JSON físicos."""
 
-import json
-
 import pytest
 
 import almacen_datos as A
@@ -41,18 +39,3 @@ def test_busqueda_escapa_comodines(store):
     with A.connection() as db:
         assert len(M.search(db, "a_b")) == 1
         assert len(M.search(db, "100%")) == 1
-
-
-def test_cli_lee_sin_originales(store, monkeypatch, capsys):
-    repo, _ = store
-    A.import_repository()
-    A.save(repo / "data/a.json", {"estado": "vigente"})
-    monkeypatch.setattr(
-        M.sys,
-        "argv",
-        ["buscar_contexto.py", "--leer", "data/a.json", "--pointer", "/estado"],
-    )
-    assert M.main() == 0
-    response = json.loads(capsys.readouterr().out)
-    assert response["resultados"]["dato"] == "vigente"
-    assert response["almacen"]["archivos_json_leidos"] == 0

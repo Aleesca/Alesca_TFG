@@ -122,7 +122,6 @@ def main():
         "sha256_codigo": hashlib.sha256(
             _datos_sqlite.read_bytes(Path(__file__))
         ).hexdigest(),
-        "fuentes_festivos": [config["fuente_local"], config["fuente_regional"]],
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     _datos_sqlite.save(

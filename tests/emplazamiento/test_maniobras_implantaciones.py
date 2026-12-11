@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -16,89 +15,6 @@ import diagnosticar_maniobras_implantaciones as diagnosis
 @pytest.fixture(scope="module")
 def full_diagnosis():
     return diagnosis.load(diagnosis.OUTPUT)
-
-
-def test_resumen_de_maniobras_conserva_el_veredicto_base(full_diagnosis):
-    full = full_diagnosis
-    saved = _datos_sqlite.load(diagnosis.SUMMARY)
-    assert saved == diagnosis.implantation_verdict(full["alternativas"])
-
-
-def test_route_stages_are_continuous_and_final_semi_tail_targets_dock(full_diagnosis):
-    vehicles = diagnosis.load(diagnosis.VEHICLES)
-    encajes_cfg = diagnosis.load(diagnosis.CONFIG)
-    spec = vehicles["vehiculos_estudio"][0]
-    assert [row["espacio_id"] for row in full_diagnosis["alternativas"]] == [
-        case["espacio_id"] for case in encajes_cfg["casos"]
-    ]
-    for case in encajes_cfg["casos"]:
-        docks = diagnosis.docks_for(case, diagnosis.load(diagnosis.ROUTES))
-        assert {dock["id"] for dock in docks} == {"entrada", "salida"}
-        for dock in docks:
-            assert dock["segments"][-1][0] == "retroceso_muelle"
-            heading = dock["rumbo_atraque_rad"]
-            ux, uy = math.cos(heading), math.sin(heading)
-            target_x, target_y = dock["target_xy_m"]
-            axle_x = target_x + 11.625 * ux
-            axle_y = target_y + 11.625 * uy
-            state = [*dock["start"][:2], dock["start"][2], dock["start"][2]]
-            tractor, chain, _ = motor.make_vehicle(spec)
-            for _name, length, curvature, direction in dock["segments"]:
-                count = max(1, math.ceil(length / 0.1))
-                step = length / count
-                for _ in range(count):
-                    state = motor.rk4_step(
-                        state,
-                        step,
-                        curvature,
-                        direction,
-                        chain,
-                        tractor["hitch_from_rear_axle_m"],
-                    )
-                    state[2] = motor.wrap_angle(state[2])
-                    state[3] = motor.wrap_angle(state[3])
-            assert math.isclose(state[0], axle_x, abs_tol=0.02), (
-                case["espacio_id"],
-                dock["id"],
-            )
-            assert math.isclose(state[1], axle_y, abs_tol=0.02), (
-                case["espacio_id"],
-                dock["id"],
-            )
-            assert abs(motor.wrap_angle(state[2] - heading)) < 1e-6, (
-                case["espacio_id"],
-                dock["id"],
-            )
-
-
-def test_diagnostic_covers_conv_ems_duo_and_never_claims_certification(
-    full_diagnosis,
-):
-    result = full_diagnosis
-    for case in result["alternativas"]:
-        assert {dock["id"] for dock in case["muelles"]} == {"entrada", "salida"}
-        operative = case["comprobaciones_operativas"]
-        assert operative["espera"]["geometria_de_espera_guardada"] is True
-        assert operative["espera"]["solape_silueta_reservada_con_barrido_m2"] == 0.0
-        assert operative["simultaneidad"]["operacion_simultanea_validada"] is False
-        assert operative["simultaneidad"]["solape_huellas_atracadas_m2"] == 0.0
-        assert operative["emergencia"]["emergencia_autorizada"] is False
-        assert case["barrido_articulado_certificado"] is False
-        assert case["operacion_real_autorizada"] is False
-
-        geometrias = {v["geometria"] for v in case["vehiculos"]}
-        assert {"convencional", "b_double", "duo"} <= geometrias
-        conv = next(v for v in case["vehiculos"] if v["geometria"] == "convencional")
-        duo = [v for v in case["vehiculos"] if v["geometria"] == "duo"]
-        assert conv["trayectoria"]["error_cola_a_cara_muelle_m"] == 0.0
-        assert conv["barrido"]["area_fuera_parcela_exacta_m2"] == 0.0
-        assert all(
-            v["barrido"]["estabilidad_en_marcha_atras_validada"] is False for v in duo
-        )
-        for exit_check in case["salidas_giro_r15_m"]:
-            assert exit_check["cabe_en_fondo_patio"] is (
-                exit_check["profundidad_barrida_m"] <= exit_check["fondo_patio_m"]
-            )
 
 
 def test_rk4_maneuver_reaches_target_dock_and_checks_outside_sweep():

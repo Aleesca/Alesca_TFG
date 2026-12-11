@@ -38,26 +38,6 @@ CAMPOS_ENERGIA_PENDIENTES = (
     "tarifa_eur_kwh",
 )
 
-FUENTES = [
-    {"id": "LAGUN-L2000-FICHA", "emisor": "Lagun Machinery", "fecha": "vigente", "valor": "2000x820x820 mm, BBT40, 18,5/26 kW S1/S6, 36/24/42 kW FANUC/FAGOR/HEID., 4,80x3,19 m (56,08 m2 U-45)", "url": "https://www.lagunmachinery.com/en/l-2000/ficha-producto"},
-    {"id": "LANDRE-HAAS-VF6-40", "emisor": "Landré NL", "fecha": "2026-12-07", "valor": "Haas VF-6/40 desde 143.995,00 € (comparable Nivel 3)", "url": "https://www.landre.nl/verspaning/freesmachines/verticale-freesmachines/haas-vf-serie/haas-vf-6-40/"},
-    {"id": "HAAS-VF6-40-TECH", "emisor": "Haas Automation UK", "fecha": "vigente", "valor": "1626x813x762 mm (-38 mm Z), CT/BT40, 8100 rpm, 22,4 kW máx., ATC 30+1 (Ø152 mm alt.), 113 l/min @ 6,9 bar", "url": "https://www.haas.co.uk/machines/vf-6-40/"},
-    {"id": "HAAS-HRT310-TECH", "emisor": "Haas Automation UK", "fecha": "vigente", "valor": "4.º eje ref. geom.: centro 228,60 mm -> volteo Ø457,2 mm (>= Ø450 mm)", "url": "https://www.haas.co.uk/rotaries/hrt310/"},
-    {"id": "MACHINESEEKER-ROTARY", "emisor": "Machineseeker", "fecha": "2026-12-07", "valor": "Contexto usado no adoptado: mesas giratorias desde 12.000 €", "url": "https://www.machineseeker.com/Rotary-tables/ci-1310"},
-    {"id": "CORMAK-MILL1470", "emisor": "CORMAK (cormak.de)", "fecha": "2026-12-07", "valor": "MILL1470: 71.192,44 € ex VAT; 1300x700x700 mm, 8000 rpm, 15 kW, 25 kVA", "url": "https://cormak.de/product/3390-vertikales-cnc-bearbeitungszentrum-cormak-mill1470-1400700-siemens-sinumerik-5906800308955.html"},
-    {"id": "CORMAK-MILL1470-NL", "emisor": "CORMAK (cormak.nl)", "fecha": "2026-12-07", "valor": "MILL1470 contexto: 71.192,56 € ex VAT (+0,12 €/ud vs DE)", "url": "https://www.cormak.nl/product/3390-cnc-bewerkingscentrum-mill-1470-1400x700-siemens-sinumerik-5906800308955.html"},
-    {"id": "CORMAK-MILL1780", "emisor": "CORMAK (cormak.de)", "fecha": "2026-12-07", "valor": "MILL 1780: 88.692,44 € ex VAT; 1500x800x700 mm (-100 mm Z), BT50, 8000 rpm, ATC 24, 15 kW, 25 kVA", "url": "https://cormak.de/product/1539-cnc-bearbeitungszentrum-cormak-mill-1780-1700800-siemens-sinumerik-5906800308948.html"},
-    {"id": "LANDRE-HAAS-ST30L", "emisor": "Landré NL", "fecha": "2026-12-07", "valor": "Haas ST-30L desde 104.995,00 €", "url": "https://www.landre.nl/verspaning/draaibanken/haas-st-serie/haas-st-30l/"},
-    {"id": "HAAS-ST30L-TECH", "emisor": "Haas Automation", "fecha": "vigente", "valor": "ST-30L: 22,4 kW máx., plato 254 mm, Z=1587 mm, aire 113 l/min @ 6,9 bar", "url": "https://haascnc.com/reference-container/Technical-Details/Machines/Lathes/st-30l.html"},
-    {"id": "HAAS-ST30L-STANDARD", "emisor": "Haas Automation", "fecha": "vigente", "valor": "Equipamiento estándar ST-30L (plato 254 mm y contrapunto hidráulico)", "url": "https://www.haascnc.com/hr/machines/lathes/st/models/standard/st-30l.html"},
-    {"id": "HAAS-ST30L-PREINSTALL", "emisor": "Haas Automation", "fecha": "vigente", "valor": "35 A @ 440 VAC / 70 A @ 220 VAC 3F (sin FLA 400 V ni kVA); aire mín. 5,5 bar", "url": "https://haascnc.com/pre-install-guide/st-30l"},
-    {"id": "HAAS-SRP2", "emisor": "Haas Automation", "fecha": "vigente", "valor": "Provisión de luneta SRP-2 (opción de configuración sin tarifa pública EUR)", "url": "https://haascnc.com/reference-container/Technical-Details/Options/product-options/srp-2.html"},
-    {"id": "MTI-HAAS-ST30L", "emisor": "Machine Tool Index", "fecha": "2026-10-02", "valor": "Contraste US secundario no adoptado: 119.995 USD", "url": "https://machinetoolindex.com/machines/haas-st-30l"},
-    {"id": "BCE-FX-GRAFICO-20261207", "emisor": "BCE", "fecha": "2026-12-07", "valor": "1 EUR = 1,0865 USD", "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html"},
-    {"id": "BCE-FX-PDF-20261204", "emisor": "BCE", "fecha": "2026-12-04", "valor": "1 EUR = 1,0801 USD", "url": "https://www.ecb.europa.eu/stats/exchange/eurofxref/shared/pdf/2026/12/20261204.pdf"},
-    {"id": "LEY-27-2014-LIS", "emisor": "BOE", "fecha": "2014-11-27", "valor": "art. 12.1.a Maquinaria: coef. máx. 12 %, período máx. 18 años", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328"},
-    {"id": "RD-634-2015-RIS", "emisor": "BOE", "fecha": "2015-07-10", "valor": "art. 4.2 multi-turno (excluye elementos de uso continuado por naturaleza técnica)", "url": "https://www.boe.es/buscar/pdf/2015/BOE-A-2015-7771-consolidado.pdf"},
-]
 
 
 def _leer_entradas() -> dict:
@@ -216,7 +196,6 @@ def calcular_modelo(e: dict) -> dict:
             "eur_a_tipo_bce_2026_12_04": round(PRECIO_HAAS_ST30L_USD_MTI / BCE_EUR_USD["2026-12-04"], 2),
             "cormak_mill1470_nl_vs_de_eur_ud": round(PRECIO_CORMAK_MILL1470_NL_EUR - PRECIO_CORMAK_MILL1470_DE_EUR, 2),
         },
-        "fuentes": FUENTES,
     }
 
 
@@ -297,7 +276,6 @@ def calcular_censo_electrico(e: dict) -> dict:
             "aire_comprimido_conocido_l_min": round(sum(eq["unidades_base"] * eq["aire_comprimido"]["caudal_l_min"] for eq in activos if eq["aire_comprimido"] is not None), 2),
             "maquinas_aire_comprimido_pendiente": sum(eq["unidades_base"] for eq in activos if eq["aire_comprimido"] is None),
         },
-        "fuentes": [f for f in FUENTES if f["id"] in {"LAGUN-L2000-FICHA", "HAAS-VF6-40-TECH", "HAAS-ST30L-TECH", "HAAS-ST30L-PREINSTALL"}],
     }
 
 

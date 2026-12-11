@@ -72,29 +72,6 @@ ROOT = Path(__file__).resolve().parents[2]
 DESTINO = "data/fabricacion/resultados/contraste-personal-estocastico.json"
 DESTINO_LARGO = "data/fabricacion/resultados/contraste-personal-estocastico-largo.json"
 
-FUENTES_SHA256 = (
-    "data/fabricacion/resultados/fases-atencion.json",
-    CONTRASTE_DET,
-    "scripts/plantilla/catalogar_fases_atencion.py",
-    "scripts/plantilla/contrastar_fases_atencion.py",
-    "scripts/plantilla/dimensionar_cobertura.py",
-    "scripts/simulacion/simulacion_determinista/simulacion_determinista.py",
-    "scripts/simulacion/simulacion_estocastica/escenarios.py",
-    "scripts/simulacion/simulacion_estocastica/muestreo.py",
-    "scripts/simulacion/simulacion_estocastica/motor.py",
-    "scripts/simulacion/simulacion_estocastica/experimentos.py",
-    "scripts/simulacion/simulacion_estocastica/resultados.py",
-    "scripts/simulacion/simulacion_estocastica/personal_planta.py",
-    "scripts/simulacion/simulacion_estocastica/campana.py",
-    "scripts/plantilla/contrastar_personal_estocastico.py",
-)
-FUENTES_SHA256_LARGO = (
-    *FUENTES_SHA256,
-    "scripts/simulacion/contrastar_disponibilidad_estocastica.py",
-    "scripts/simulacion/simulacion_estocastica/ventanas.py",
-)
-
-
 def construir_perfiles_u45_com(
     caso, catalogo, contraste_det
 ) -> tuple[dict, dict[str, int], tuple[PerfilPersonal, ...]]:

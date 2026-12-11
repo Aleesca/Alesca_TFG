@@ -228,15 +228,14 @@ def main():
         "definicion": "data/fabricacion/rigidez-amarres.json",
         "estudio": "data/fabricacion/estudio-fabricacion.json",
         "muestreo": "data/definicion-piezas/resultados/muestreo-rigidez-cad.json",
-        "fuentes": "data/fabricacion/fuentes/cierre-diseno/fuentes.json",
         "salida": "data/definicion-piezas/resultados/rigidez-amarres.json",
     }
     for key, path in defaults.items():
         parser.add_argument("--" + key, type=Path, default=ROOT / path)
     args = parser.parse_args()
-    definition, study, sampling, sources = [
+    definition, study, sampling = [
         load_json(getattr(args, key))
-        for key in ["definicion", "estudio", "muestreo", "fuentes"]
+        for key in ["definicion", "estudio", "muestreo"]
     ]
     if sampling["estado"] != "completed":
         raise ValueError("Incomplete CAD sampling")
@@ -271,30 +270,6 @@ def main():
         "limite": "Huella conservada en la definición; código retirado y no verificado en esta ejecución.",
     }
     result["auditoria_contactos"] = audits
-    result["fuentes_mecanicas"] = [
-        item["id"]
-        for item in sources["fuentes"]
-        if any(
-            word in item["id"].upper()
-            for word in [
-                "NIST",
-                "HIRANO",
-                "SNEDDON",
-                "TORSION",
-                "FRANC",
-                "SOBOTKA",
-                "Q4",
-                "KIT",
-                "IIT",
-                "TRAN",
-            ]
-        )
-    ]
-    dependencies += [
-        Path(__file__),
-        ROOT / "scripts/fabricacion/amarres/mecanica_secciones_amarres.py",
-        ROOT / "scripts/fabricacion/amarres/mecanica_conjunto_amarres.py",
-    ]
     _datos_sqlite.save(
         args.salida, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
     )

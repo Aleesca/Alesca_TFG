@@ -100,8 +100,6 @@ def calcular(configuracion):
                         {'piezas_anuales_por_familia': volumen, 'piezas_por_hora': volumen / horas}
                         for volumen in configuracion['volumenes_por_familia']
                     ],
-                    'fuentes': [configuracion['fuentes']['nacional_autonomico']]
-                        + [configuracion['fuentes'][clave] for clave in ficha['fuentes']],
                     'limite': ficha['limite'],
                 })
     return {'anio': anio, 'limite': configuracion['limite_comun'], 'calendarios': salida}

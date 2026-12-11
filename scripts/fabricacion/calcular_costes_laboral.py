@@ -72,21 +72,6 @@ ETCL_6061_CLM = {
     "ETCL3919_cotizaciones_obligatorias": {"2025_t1_t4": [812.72, 813.06, 813.26, 820.33], "2026_t1": 836.11, "2026_t2": 846.28},
 }
 
-FUENTES = [
-    {"id": "REGCON-CUENCA-16000185011981", "emisor": "REGCON / MITES", "fecha": "2026-03-04", "valor": "Convenio Metal Cuenca 2025-2028 (código 16000185011981)", "url": "https://expinterweb.mites.gob.es/regcon/pub/consultaCodigoMapas?convenioMapa=16000185011981"},
-    {"id": "BOP-CUENCA-27-2026", "emisor": "Diputación de Cuenca (BOP n.º 27, anuncio 495)", "fecha": "2026-03-04", "valor": "Publicación oficial Convenio Metal Cuenca 2025-2028", "url": "https://www.dipucuenca.es/boletin-oficial-de-la-provincia"},
-    {"id": "ASPROMETAL-CUENCA-2025-2028", "emisor": "ASPROMETAL", "fecha": "2026-03-04", "valor": "Texto íntegro y Anexo III (tabla 2026): J=1.774/1.770 h, 22 d vac., 3 pagas, PG, 10 % turn., 25 % noct.", "url": "https://www.asprometal.es/convenios_colectivos/16/582-ConvenioCuenca2025-2028.pdf"},
-    {"id": "CCOO-CLM-CUENCA-2025-2028", "emisor": "CCOO Industria CLM", "fecha": "2026-03-04", "valor": "Copia íntegra Convenio Metal Cuenca 2025-2028", "url": "https://castillalamancha.ccoo.es/21386726f2b7994711ee31a233f88c43000052.pdf"},
-    {"id": "IV-CEM-BOE-A-2022-479", "emisor": "BOE", "fecha": "2022-01-12", "valor": "arts. 35-37 (grupos profesionales del sector del metal)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2022-479"},
-    {"id": "ORDEN-PJC-297-2026", "emisor": "BOE", "fecha": "2026-03-31", "valor": "CC 23,60 %, Desemp. 5,50 %, FOGASA 0,20 %, FP 0,60 %; bases mín./máx. 2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-7296"},
-    {"id": "RDL-3-2026", "emisor": "BOE", "fecha": "2026-02-04", "valor": "MEI empresa 2026 = 0,75 % y DA 61.ª LGSS (AT/EP CNAE-2025)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-2548"},
-    {"id": "RDL-2-2023", "emisor": "BOE", "fecha": "2023-03-17", "valor": "DT 43.ª LGSS (despliegue MEI y base máxima)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2023-6967"},
-    {"id": "RD-10-2025-CNAE2025", "emisor": "BOE", "fecha": "2025-01-15", "valor": "CNAE-2025 Div. 29 (29.32) y Div. 25 (25.53)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2025-587"},
-    {"id": "ET-RDL-2-2015", "emisor": "BOE", "fecha": "2015-10-24", "valor": "art. 35.2 (tope 80 h/año extra) y art. 36 (nocturno y turnos)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430"},
-    {"id": "LGSS-RDL-8-2015", "emisor": "BOE", "fecha": "2015-10-31", "valor": "art. 147 y DA 61.ª (AT/EP 2026: Div. 29 = 2,80 %, Div. 25 = 3,85 %)", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724"},
-    {"id": "INE-ETCL-6044", "emisor": "INE (ETCL 4T25)", "fecha": "2026-03-17", "valor": "Industria España 2025 T1-T4: pactadas 1.982,7; vac. 116,4; fiestas 92,1; IT 113,4; mat. 14,4; perm. 9,0 h/año", "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=6044"},
-    {"id": "INE-ETCL-6061", "emisor": "INE (ETCL 2T26)", "fecha": "2026-09-17", "valor": "CLM Industria ETCL3924: 2025 media 4T 3.227,90 €/mes (38.734,83 €/año); 2026T1 3.200,11; 2026T2 3.392,93", "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=6061"},
-]
 
 
 def _coste_grupo(grupo: str, jornada_h: float, tgss_tipo: float) -> dict[str, float | bool]:
@@ -329,7 +314,6 @@ def calcular_modelo(e: dict) -> dict:
         "contraste_escenario_tripulado_anterior": contraste_tripulado,
         "sensibilidades": sensibilidades,
         "contraste_etcl_no_adoptado": etcl,
-        "fuentes": FUENTES,
     }
 
 

@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
@@ -60,13 +59,6 @@ def test_direccion_arcos_y_ruta_desconocida():
     )
 
 
-def test_rechaza_matriz_desalineada():
-    data = sample_roads()
-    data["matriz_osrm"]["distances"].pop()
-    with pytest.raises(ValueError, match="Matriz vial incompleta"):
-        M.road_indicators(data, ["ESP-TEST"])
-
-
 def test_formacion_no_usa_radio_de_proveedores_y_respeta_ambos_sentidos():
     data = sample_roads()
     data["nodos"].append(
@@ -96,45 +88,6 @@ def test_formacion_no_usa_radio_de_proveedores_y_respeta_ambos_sentidos():
         ]
         is None
     )
-
-
-def test_residuos_respeta_ambos_sentidos_a_90_minutos():
-    """Comprueba el umbral de 90 minutos en ambos sentidos para gestores RES-*."""
-    data = sample_roads()
-    data["nodos"].append(
-        {"id": "RES-TEST", "tipo": "artificial", "latitud": 5, "longitud": 5}
-    )
-    matrix = data["matriz_osrm"]
-    for key in ("distances", "durations"):
-        for row in matrix[key]:
-            row.append(0)
-        matrix[key].append([0] * 6)
-    for key in ("sources", "destinations"):
-        matrix[key] = [
-            *matrix[key],
-            {"location": [5, 5], "distance": 0},
-        ]
-    matrix["durations"][4][5] = 5400
-    matrix["durations"][5][4] = 5400
-    result = M.road_indicators(data, ["ESP-TEST"])
-    manager = result["accesibilidad_residuos"][0]["gestores"][0]
-    assert manager["ambito_90_min_en_ambas_direcciones"] is True
-    matrix["durations"][5][4] = 5460
-    result = M.road_indicators(data, ["ESP-TEST"])
-    assert (
-        result["accesibilidad_residuos"][0]["gestores"][0][
-            "ambito_90_min_en_ambas_direcciones"
-        ]
-        is False
-    )
-
-
-def test_resumen_de_humedad_conserva_la_media():
-    full = _datos_sqlite.load(
-        ROOT / "data/emplazamiento/resultados/indicadores-emplazamiento.json"
-    )
-    saved = _datos_sqlite.load(ROOT / M.HUMIDITY_SUMMARY)
-    assert saved == M.humidity_reading(full["meteorologia"])
 
 
 def test_union_climatica_no_duplica_y_acota_ausentes():

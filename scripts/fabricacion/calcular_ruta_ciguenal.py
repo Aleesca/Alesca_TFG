@@ -368,14 +368,6 @@ def main():
     takt_entradas_s = horas * 3600 / entradas_anuales
     payload = {
         "alcance": "Balance nominal reproducible de ruta OP-10..OP-140 para el cigüeñal bajo disponibilidad técnica VDI 3423 (A_T=0,996 en máquinas, + reserva N-1 validada en DES para OP-90 y OP-130) y fracción manual utilizable f=0,85 en OP-10 y OP-140; tiempos de corte/inducción/CBN/desbarbado son hipótesis explícitas de estudio sujetas a validación.",
-        "fuentes": {
-            "calendario": CALENDARIO.relative_to(ROOT).as_posix(),
-            "calendario_sha256": datos.digest(CALENDARIO),
-            "concesion_galerias": CONCESION.relative_to(ROOT).as_posix(),
-            "concesion_galerias_sha256": datos.digest(CONCESION),
-            "taladrado_brida": BRIDA.relative_to(ROOT).as_posix(),
-            "taladrado_brida_sha256": datos.digest(BRIDA),
-        },
         "programa": {
             "piezas_buenas_anuales": VOLUMEN_BUENAS,
             "horas_nominales_anuales": horas,

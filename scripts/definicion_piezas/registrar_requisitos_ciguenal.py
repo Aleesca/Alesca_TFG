@@ -16,7 +16,6 @@ def main():
         "fuente_geometria_sha256": datos.digest(
             ROOT / "data/definicion-piezas/resultados/ciguenal-fusion.json"
         ),
-        "referencia_tecnica": "https://www.mahle-aftermarket.com/media/local-media-north-america/pdfs-%26-thumbnails/catalogs-and-literature/engine-parts-hd/ep-30jd-06web.pdf",
         "condiciones": "20 °C; U es cuota máxima de incertidumbre expandida del método. Intervalo: L+U <= medida <= H-U; máximo: medida+U <= límite.",
         "criterios": [
             {
@@ -69,7 +68,7 @@ def main():
                 "U": 0.03,
             },
         ],
-        "fundamento": "El intervalo de 0,025 mm toma la amplitud de la recomendación general de MAHLE para muñones de 38 a 250 mm; centrarlo en el nominal es hipótesis. La redondez de zona radial es una hipótesis distinta de la diferencia de diámetros del catálogo. Conicidad 0,010 mm es una elección de estudio y coincide numéricamente con la recomendación para longitudes de 25 a 50 mm; se aplica aquí a toda la cara cilíndrica. Ra 0,25 µm aproxima 10 micropulgadas, recomendadas para carga elevada: se adopta conservadoramente sin atribuir esa categoría al motor. Las cuotas U son hipótesis para planificar metrología, no incertidumbres demostradas.",
+        "fundamento": "Centrar el intervalo de 0,025 mm en el nominal es una hipótesis. La redondez de zona radial es una hipótesis distinta de la diferencia de diámetros. Conicidad 0,010 mm es una elección de estudio aplicada a toda la cara cilíndrica. Ra 0,25 µm se adopta conservadoramente sin atribuir una categoría de carga al motor. Las cuotas U son hipótesis para planificar metrología, no incertidumbres demostradas.",
         "posicion_fundamento": "Excentricidad y fase son hipótesis de planificación, no requisitos del motor. A se materializa con los ejes de F174 y F095; C contiene A y el eje de F163. La banda de e implica carrera cinemática 88,00 ± 0,04 mm; ±0,05 grados equivale a unos ±0,038 mm de arco a e=44 mm.",
     }
     datos.save(DEST, resultado, ensure_ascii=False, indent=2)
