@@ -1,14 +1,77 @@
 from piloto_integrado_u45 import (
     PAUSA_S,
+    TURNO_S,
     MotorPiloto,
+    _entradas,
 )
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import Politica
+from simulacion_estocastica.escenarios import FalloExplicito, Politica
 from simulacion_estocastica.personal_planta import fases_reserva
 
 
 def paso(nombre):
     return det.Paso(nombre, 1, (det.Suboperacion(nombre, 10, 0, 1, nombre),))
+
+
+def test_lavado_dedicado_reparte_dos_personas_sin_cambiar_parque_ni_plazas():
+    _, parque_base, takt_base, base = _entradas()
+    _, parque_ajustado, takt_ajustado, ajustado = _entradas(lavado_dedicado=True)
+
+    assert parque_ajustado == parque_base
+    assert takt_ajustado == takt_base
+    assert base["dotacion"]["CUL"] == 40
+    assert ajustado["dotacion"]["CUL"] == 38
+    assert ajustado["dotacion"]["lavado_culata"] == 2
+
+
+def test_averia_en_desplazamiento_reanuda_la_fase_manual_entera():
+    rutas = {"CUL": (paso("a"), paso("b"))}
+    motor = MotorPiloto(
+        rutas,
+        {"a": 1, "b": 1},
+        Politica(fallos=(FalloExplicito("b", 0, 12, 4),)),
+        dotacion={"CUL": 1},
+        grupo_por_recurso={"a": "CUL", "b": "CUL"},
+        fases=fases_reserva(rutas),
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, 60),
+        desplazamientos={
+            "distancias_entre_recursos_m": {"a": {"b": 12}},
+            "tiempo_desplazamiento_mantenedor_ida_vuelta_s": 5,
+        },
+        auditorias={},
+    )
+    res = motor.correr([det.Llegadas("CUL", 1, 0)], comprobar=True)
+    assert res.base.proceso_s == {"a": 10, "b": 10}
+    assert motor.fin_reparaciones == [21]
+    assert res.salidas_piezas["CUL"][0][2] == 31
+
+
+def test_relevo_conserva_la_fase_activa_y_la_dotacion():
+    rutas = {"CUL": (paso("m"),)}
+    motor = MotorPiloto(
+        rutas,
+        {"m": 2},
+        Politica(),
+        dotacion={"m": 1},
+        fases=fases_reserva(rutas),
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, TURNO_S + 30),
+        cortes_s=(TURNO_S + 1,),
+        desplazamientos={"tiempos_intra_celda_s": {"m": 1}},
+        auditorias={},
+    )
+    res = motor.correr([det.Llegadas("CUL", 2, 0, TURNO_S - 5)], comprobar=True)
+    assert motor.cola_en_corte[TURNO_S + 1]["relevos"] == 1
+    assert motor.cola_en_corte[TURNO_S + 1]["personal"]["m"] == 1
+    assert [fin for _, _, fin in res.salidas_piezas["CUL"]] == [
+        TURNO_S + 5,
+        TURNO_S + 16,
+    ]
 
 
 def test_reloj_operativo_se_congela_al_bloquear_descarga():

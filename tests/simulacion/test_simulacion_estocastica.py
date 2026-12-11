@@ -31,6 +31,50 @@ def _fines(resultado, familia="CUL"):
     return fines
 
 
+def test_variacion_nula_repite_el_determinista():
+    rutas = {"CUL": (_paso("a", 5), _paso("b", 10, piezas=2))}
+    parque = {"a": 1, "b": 1}
+    llegadas = [det.Llegadas("CUL", 4, 3)]
+    paradas = [det.Parada("a", 4, 6)]
+    esperado = det.simular(rutas, parque, llegadas, paradas, comprobar=True)
+    obtenido = ejecutar(
+        rutas,
+        parque,
+        llegadas,
+        paradas=paradas,
+        semilla=7,
+        replicas=2,
+        comprobar=True,
+    )
+    assert obtenido[0].base.intervalos == esperado.intervalos
+    assert obtenido[0].fallos == 0
+
+
+def test_el_fallo_en_el_instante_de_fin_no_toma_otra_pieza():
+    resultado = ejecutar(
+        {"CUL": (_paso("m", 5),)},
+        {"m": 1},
+        [det.Llegadas("CUL", 2, 0)],
+        politica=Politica(fallos=(FalloExplicito("m", 0, 5.0, 10.0),)),
+        comprobar=True,
+    )[0]
+    assert _fines(resultado.base) == [5, 20]
+    assert resultado.reparacion_s == 10
+
+
+def test_rechaza_mezcla_de_ley_y_fallos_explicitos():
+    with pytest.raises(ValueError):
+        ejecutar(
+            {"CUL": (_paso("m", 8),)},
+            {"m": 1},
+            [det.Llegadas("CUL", 1, 0)],
+            politica=Politica(
+                ley=LeyFallo(100.0, 10.0),
+                fallos=(FalloExplicito("m", 0, 1.0, 1.0),),
+            ),
+        )
+
+
 def test_el_fallo_interrumpe_y_conserva_el_proceso():
     rutas = {"CUL": (_paso("m", 8),)}
     resultado = ejecutar(

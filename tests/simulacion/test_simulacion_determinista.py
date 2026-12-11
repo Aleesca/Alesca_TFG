@@ -35,6 +35,36 @@ def test_lote_de_cuatro_no_ocupa_hasta_cerrarlo():
     assert _fines(resultado) == [35, 35, 35, 35, 55, 55, 55, 55]
 
 
+def test_parada_no_parte_el_ciclo_empezado():
+    resultado = sim.simular(
+        {"CUL": (_paso("m", 10),)},
+        {"m": 1},
+        [sim.Llegadas("CUL", 2, 5)],
+        [sim.Parada("m", 10, 20)],
+        comprobar=True,
+    )
+    assert _fines(resultado) == [10, 30]
+    assert resultado.proceso_s["m"] == 20
+
+
+def test_una_unidad_de_dos_queda_cerrada():
+    resultado = sim.simular(
+        {"CUL": (_paso("m", 10),)},
+        {"m": 2},
+        [sim.Llegadas("CUL", 4, 0)],
+        [sim.Parada("m", 0, 10, unidad=0)],
+        comprobar=True,
+    )
+    assert _fines(resultado) == [10, 20, 20, 30]
+    ocupada_en_cierre = [
+        inicio
+        for pid in range(4)
+        for _op, inicio, _fin, unidad in resultado.intervalos[("CUL", pid)]
+        if unidad == 0 and inicio < 10
+    ]
+    assert ocupada_en_cierre == []
+
+
 def test_buffer_cero_retiene_la_maquina_anterior():
     resultado = sim.simular(
         {"CUL": (_paso("a", 5), _paso("b", 10))},
