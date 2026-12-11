@@ -321,6 +321,6 @@ campaña base y la demo sintética):
 .\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/resultados/contraste-personal-estocastico.json --pointer /diseno_s2
 .\scripts\uv.ps1 run --locked pytest -m "not slow" tests/plantilla/test_dimensionar_plantilla.py -q
 .\scripts\uv.ps1 run --locked pytest -m "not slow" tests/plantilla/test_dimensionar_cobertura.py tests/plantilla/test_personal.py tests/plantilla/test_personal_planta.py tests/plantilla/test_catalogar_fases_atencion.py -q
-.\scripts\uv.ps1 run --locked pytest -m "not slow" tests/plantilla/test_motor_estocastico_personal.py tests/plantilla/test_contrastar_personal_estocastico.py -q
+.\scripts\uv.ps1 run --locked pytest -m "not slow" tests/plantilla/test_motor_estocastico_personal.py -q
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
 ```

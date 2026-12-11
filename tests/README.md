@@ -37,8 +37,8 @@ Comprobación rápida por ámbito.
 | [`infra/`](infra/) | Persistencia SQLite, consultas de contexto, piloto JSON, fuentes externas, PDF web, auditoría de docstrings y productores. |
 | [`emplazamiento/`](emplazamiento/) | AHP, ponderaciones, sensibilidad, precios provinciales, calendarios, indicadores, criba GML, encajes finalistas y maniobras. |
 | [`fabricacion/`](fabricacion/) | Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, puestos, mecánica de amarres, CP-SAT y vistas. |
-| [`distribucion_planta/`](distribucion_planta/) | Almacenamiento, envolvente, encajes I/U y comercial, aparcamiento operativo, maniobras U-45 y validación SUP-08. |
-| [`plantilla/`](plantilla/) | Método humano SUP-03, fases de atención, cobertura, personal en planta y contrastes estocásticos de perfiles. |
+| [`distribucion_planta/`](distribucion_planta/) | Almacenamiento, envolvente, encaje I/U y maniobras U-45. |
+| [`plantilla/`](plantilla/) | Cobertura, personal en planta y el motor estocástico con personal. |
 | [`simulacion/`](simulacion/) | Motores determinista y estocástico, campañas Monte Carlo, manutención, reparto local y piloto integrado U-45. |
 
 ## Infraestructura y almacén (`tests/infra/`)
@@ -51,11 +51,9 @@ Persistencia SQLite, consultas de contexto, piloto JSON, fuentes externas, PDF w
 | [`test_auditar_documentacion.py`](infra/test_auditar_documentacion.py) | Comprueba la auditoría de docstrings sin ejecutar el código medido. |
 | [`test_buscar_contexto.py`](infra/test_buscar_contexto.py) | Consulta de campos tipados, límites reales y acceso sin JSON físicos. |
 | [`test_consultar_json.py`](infra/test_consultar_json.py) | Comprueba fidelidad, fallos explícitos y regeneración del piloto JSON. |
-| [`test_indices_documentacion.py`](infra/test_indices_documentacion.py) | Comprueba los enlaces y la cobertura de los índices de documentación, scripts y pruebas. |
 | [`test_consultar_pdf_web.py`](infra/test_consultar_pdf_web.py) | — |
 | [`test_contexto_sqlite.py`](infra/test_contexto_sqlite.py) | El contrato acota la salida completa de búsquedas y lecturas. |
 | [`test_gestionar_fuentes.py`](infra/test_gestionar_fuentes.py) | Comprueba recepción, revisiones, envíos ambiguos y el índice real de Git. |
-| [`test_productores_sqlite.py`](infra/test_productores_sqlite.py) | Productores reales equivalentes sin reconstruir archivos JSON. |
 | [`test_rutas_figuras.py`](infra/test_rutas_figuras.py) | Los productores de figuras pueden ejecutarse en una copia limpia. |
 
 ## Emplazamiento (`tests/emplazamiento/`)
@@ -65,7 +63,6 @@ AHP, ponderaciones, sensibilidad, precios provinciales, calendarios, indicadores
 | Test | Descripción |
 | --- | --- |
 | [`test_balance_criterios.py`](emplazamiento/test_balance_criterios.py) | El desconocimiento no debe generar notas bajas ni pesos redistribuidos. |
-| [`test_calendario_emplazamiento.py`](emplazamiento/test_calendario_emplazamiento.py) | Check municipality-to-site calendar attribution for the 2025 case. |
 | [`test_cribar_plantilla_gml.py`](emplazamiento/test_cribar_plantilla_gml.py) | La criba reproduce el encaje Tipo A de Tarancón y el rechazo Tipo A en Escúzar. |
 | [`test_distancia_geometrica.py`](emplazamiento/test_distancia_geometrica.py) | — |
 | [`test_encajes_finalistas.py`](emplazamiento/test_encajes_finalistas.py) | El concepto mantiene almacén, separación de usos y crecimiento identificable. |
@@ -89,44 +86,35 @@ Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, 
 | [`test_costes_estanterias_manutencion.py`](fabricacion/test_costes_estanterias_manutencion.py) | Verifica las cantidades, tarifas y el censo eléctrico de la estimación de manutención. |
 | [`test_costes_laboral.py`](fabricacion/test_costes_laboral.py) | Comprueba la composición del coste laboral y su aplicación a la dotación. |
 | [`test_costes_maquinaria_cnc.py`](fabricacion/test_costes_maquinaria_cnc.py) | Comprueba el perímetro y las hipótesis de inversión del parque CNC general. |
-| [`test_cylinder_head_closure.py`](fabricacion/test_cylinder_head_closure.py) | Comprobaciones integrales del cierre técnico, mecánico y documental de la culata (Opción 2). |
 | [`test_escenarios_produccion.py`](fabricacion/test_escenarios_produccion.py) | Demanda única y sensibilidades de recursos sin acreditar capacidad. |
 | [`test_mecanica_amarres.py`](fabricacion/test_mecanica_amarres.py) | Independent mechanics checks; do not mirror fixture parameter values. |
 | [`test_modelo_rechazo_produccion.py`](fabricacion/test_modelo_rechazo_produccion.py) | Contraste de probabilidades, intervalo NIST y suficiencia del presupuesto. |
 | [`test_produccion_preliminar.py`](fabricacion/test_produccion_preliminar.py) | Balances analiticos y proteccion de las hipotesis del predimensionado. |
 | [`test_recuento_puestos.py`](fabricacion/test_recuento_puestos.py) | Comprobaciones del balance nominal y sus límites de agrupación. |
 | [`test_reserva_cierre.py`](fabricacion/test_reserva_cierre.py) | Check annual balance, overlapping holidays and aggregate container rounding. |
-| [`test_tapa_cierre.py`](fabricacion/test_tapa_cierre.py) | Comprobaciones integrales del cierre técnico, mecánico y documental de la tapa de culata. |
 | [`test_vista_balance_fabricacion.py`](fabricacion/test_vista_balance_fabricacion.py) | Comprueba el margen sobre recursos y la base de producción compartida. |
 | [`test_vista_entradas_fabricacion.py`](fabricacion/test_vista_entradas_fabricacion.py) | La vista conserva el significado de las cifras de origen. |
 
 ## Distribución en planta (`tests/distribucion_planta/`)
 
-Almacenamiento, envolvente, encajes I/U y comercial, aparcamiento operativo, maniobras U-45 y validación SUP-08.
+Almacenamiento, envolvente, encaje I/U y maniobras U-45.
 
 | Test | Descripción |
 | --- | --- |
 | [`test_almacenamiento_preliminar.py`](distribucion_planta/test_almacenamiento_preliminar.py) | Comprueba capacidad fisica y recuento de calles del escenario de almacen. |
-| [`test_aparcamiento_operativo.py`](distribucion_planta/test_aparcamiento_operativo.py) | Verifica la demanda operativa de aparcamiento, plazas PMR y trazado en U-45. |
-| [`test_encaje_comercial.py`](distribucion_planta/test_encaje_comercial.py) | Verifica el redibujo comercial compactado en paridad de I-45 y U-45. |
 | [`test_encaje_espacial_iu.py`](distribucion_planta/test_encaje_espacial_iu.py) | Pruebas del programa espacial de tres familias, contraste I/U, grafo multipuerto y marco normativo. |
 | [`test_envolvente_planta_preliminar.py`](distribucion_planta/test_envolvente_planta_preliminar.py) | La suma conceptual no acredita encaje ni convierte datos ausentes en ceros. |
 | [`test_maniobras_u45.py`](distribucion_planta/test_maniobras_u45.py) | Regresión de los dos trazados hipotéticos de la playa U-45-COM. |
-| [`test_validacion_sup08.py`](distribucion_planta/test_validacion_sup08.py) | Verifica la validación de aforos, aparatos y relevo de SUP-08. |
 
 ## Plantilla y atención humana (`tests/plantilla/`)
 
-Método humano SUP-03, fases de atención, cobertura, personal en planta y contrastes estocásticos de perfiles.
+Cobertura, personal en planta y el motor estocástico con personal.
 
 | Test | Descripción |
 | --- | --- |
 | [`test_catalogar_fases_atencion.py`](plantilla/test_catalogar_fases_atencion.py) | Comprueba la conciliación del catálogo con las rutas y los lotes físicos. |
-| [`test_cobertura_turno_u45.py`](plantilla/test_cobertura_turno_u45.py) | Verifica la simulación DES de cobertura real por turno sobre U-45 comercial. |
-| [`test_contrastar_fases_atencion.py`](plantilla/test_contrastar_fases_atencion.py) | Verifica la ventana publicada y la contabilidad de la espera de personal. |
-| [`test_contrastar_personal_estocastico.py`](plantilla/test_contrastar_personal_estocastico.py) | Pruebas del contraste estocástico de perfiles de personal y su productor SQLite. |
 | [`test_dimensionar_cobertura.py`](plantilla/test_dimensionar_cobertura.py) | Contrasta cobertura y servicios sin convertir escenarios en plantilla. |
 | [`test_dimensionar_plantilla.py`](plantilla/test_dimensionar_plantilla.py) | Comprueba contabilidad humana, cobertura y contención entre máquinas. |
-| [`test_metodo_humano_sup03.py`](plantilla/test_metodo_humano_sup03.py) | Verifica el desglose del método humano (controles, reglajes, OP-20) y SUP-03. |
 | [`test_motor_estocastico_personal.py`](plantilla/test_motor_estocastico_personal.py) | Pruebas unitarias y de borde para el motor estocástico unificado con personal. |
 | [`test_personal.py`](plantilla/test_personal.py) | Verifica atención, calendarios y lotes físicos en el motor de servicios. |
 | [`test_personal_planta.py`](plantilla/test_personal_planta.py) | Verifica personal limitado sin alterar ciclos, lotes ni parque publicados. |
@@ -142,9 +130,6 @@ Motores determinista y estocástico, campañas Monte Carlo, manutención, repart
 | [`test_contrastar_continuidad_fabricacion.py`](simulacion/test_contrastar_continuidad_fabricacion.py) | Comprobación del contraste con producción agrupada y horizonte finito. |
 | [`test_contrastar_disponibilidad_estocastica.py`](simulacion/test_contrastar_disponibilidad_estocastica.py) | Pruebas del contraste estocástico de disponibilidad en reloj nominal. |
 | [`test_contrastar_flujo_culata.py`](simulacion/test_contrastar_flujo_culata.py) | — |
-| [`test_contrastar_tornos_op20.py`](simulacion/test_contrastar_tornos_op20.py) | El corte de las tres pistas queda por debajo del proceso presupuestado. |
-| [`test_contraste_manutencion_comercial_iu.py`](simulacion/test_contraste_manutencion_comercial_iu.py) | Verifica el contraste simétrico de manutención comercial en I-45 y U-45. |
-| [`test_intralogistica_automatizada_u45.py`](simulacion/test_intralogistica_automatizada_u45.py) | Verifica las 5 subflotas AGV/AMR, verificación DES de reserva física N+1, sensibilidades y operación tripulada residual en U-45. |
 | [`test_motor_manutencion.py`](simulacion/test_motor_manutencion.py) | — |
 | [`test_dimensionar_muelles_des_u45.py`](simulacion/test_dimensionar_muelles_des_u45.py) | Verificación del DES de muelles y del resultado publicado. |
 | [`test_piloto_integrado_u45.py`](simulacion/test_piloto_integrado_u45.py) | — |

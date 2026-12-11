@@ -17,7 +17,7 @@ ortools = pytest.importorskip(  # noqa: TID251
 )
 from ortools.sat.python import cp_model
 
-from asignacion_cpsat import clasificar_estado, resolver_asignacion
+from asignacion_cpsat import resolver_asignacion
 
 DATOS_SINTETICOS_OPTIMOS = {
     "elementos": ["ELEM-SINT-1", "ELEM-SINT-2", "ELEM-SINT-3"],

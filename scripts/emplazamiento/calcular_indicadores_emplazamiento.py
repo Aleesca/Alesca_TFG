@@ -1,6 +1,5 @@
 """Indicadores geograficos reproducibles del subconjunto con datos propios."""
 
-import hashlib
 import math
 from datetime import date, timedelta
 from pathlib import Path

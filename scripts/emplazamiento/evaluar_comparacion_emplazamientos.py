@@ -1,6 +1,5 @@
 """Balance de quince criterios de puntuación directa con incertidumbre conservada."""
 
-import hashlib
 import math
 from pathlib import Path
 
