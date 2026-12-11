@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-import argparse
 import math
 from collections import defaultdict
-from dataclasses import asdict
-from pathlib import Path
 
 import almacen_datos as datos
 from catalogar_fases_atencion import ABS_TOL_S, leer_catalogo
@@ -22,13 +19,6 @@ from simulacion_estocastica.personal_planta import (
 
 DESTINO = "data/fabricacion/resultados/contraste-fases-atencion.json"
 ENTRADAS_VENTANA = 540
-CODIGO_CONTRASTE = (
-    Path(__file__),
-    datos.ROOT / "scripts/plantilla/catalogar_fases_atencion.py",
-    datos.ROOT / "scripts/plantilla/dimensionar_cobertura.py",
-    Path(det.__file__),
-    datos.ROOT / "scripts/simulacion/simulacion_estocastica/personal_planta.py",
-)
 
 
 def adaptar_fases(catalogo, rutas):
@@ -177,7 +167,8 @@ def resumir(motor, resultado, dotacion, corte):
     }
 
 
-def _reservas_por_recurso(catalogo):
+def cotas_por_recurso(catalogo, intervalo, picos):
+    """Compara carga humana equivalente y pico de dotación dedicada por recurso."""
     ciclos = defaultdict(float)
     preparaciones = defaultdict(float)
     for op in catalogo["operaciones"]:
@@ -193,76 +184,30 @@ def _reservas_por_recurso(catalogo):
             for f in grupo["fases"]
             if f["manual"]
         )
-    return ciclos, preparaciones
-
-
-def _cotas_por_recurso(reservas, intervalo, picos):
-    ciclos, preparaciones = reservas
-    cotas = {}
-    for recurso, pico in picos.items():
-        ciclo = ciclos.get(recurso, 0.0)
-        preparacion = preparaciones.get(recurso, 0.0)
-        cotas[recurso] = {
-            "reserva_ciclo_s_persona_por_juego": ciclo,
-            "reserva_preparacion_s_persona_por_juego": preparacion,
-            "cota_ciclo_al_takt": math.ceil(ciclo / intervalo),
+    return {
+        recurso: {
+            "reserva_ciclo_s_persona_por_juego": ciclos[recurso],
+            "reserva_preparacion_s_persona_por_juego": preparaciones[recurso],
+            "cota_ciclo_al_takt": math.ceil(ciclos[recurso] / intervalo),
             "cota_ciclo_y_preparacion_al_takt": math.ceil(
-                (ciclo + preparacion) / intervalo
+                (ciclos[recurso] + preparaciones[recurso]) / intervalo
             ),
             "pico_dedicado_en_ventana": pico,
         }
-    return cotas
-
-
-def _preparar_entradas():
-    catalogo = leer_catalogo()
-    caso = det.construir_referencia()
-    return (
-        caso,
-        adaptar_fases(catalogo, caso["rutas"]),
-        catalogo["escenario_activo_tap01"],
-        _reservas_por_recurso(catalogo),
-    )
-
-
-def _clave_contraste(caso, fases, escenario, reservas):
-    # El fundamento solo se usa para comprobar que la fase tiene nombre.
-    fases_efectivas = {
-        sub: [
-            (
-                fase.duracion_s,
-                fase.manual,
-                isinstance(fase.fundamento, str) and bool(fase.fundamento.strip()),
-            )
-            for fase in serie
-        ]
-        for sub, serie in fases.items()
+        for recurso, pico in picos.items()
     }
-    return datos.clave_calculo(
-        {
-            "entradas_por_familia": ENTRADAS_VENTANA,
-            "intervalo_s": caso["intervalo_s"],
-            "parque": caso["parque"],
-            "rutas": {f: [asdict(p) for p in ruta] for f, ruta in caso["rutas"].items()},
-            "fases": fases_efectivas,
-            "escenario_tap01": escenario,
-            "reservas": reservas,
-        },
-        CODIGO_CONTRASTE,
-    )
 
 
 def calcular():
-    """Ejecuta el contraste de dotaciones con las entradas actuales."""
-    return _calcular(*_preparar_entradas())
-
-
-def _calcular(caso, fases, escenario, reservas):
+    """Contrasta dotaciones con coberturas dedicadas y grupos de atención compartidos."""
+    catalogo = leer_catalogo()
+    caso = det.construir_referencia()
     parque = caso["parque"]
     llegadas = [
         det.Llegadas(f, ENTRADAS_VENTANA, caso["intervalo_s"]) for f in det.FAMILIAS
     ]
     corte = (ENTRADAS_VENTANA - 1) * caso["intervalo_s"]
+    fases = adaptar_fases(catalogo, caso["rutas"])
     reserva, referencia = ejecutar(caso, llegadas, parque, fases_reserva(caso["rutas"]))
     completo, resultado_completo = ejecutar(caso, llegadas, parque, fases)
 
@@ -351,10 +296,10 @@ def _calcular(caso, fases, escenario, reservas):
         "entradas_por_familia": ENTRADAS_VENTANA,
         "intervalo_s": caso["intervalo_s"],
         "corte_ultima_entrada_s": corte,
-        "escenario_tap01": escenario,
+        "escenario_tap01": catalogo["escenario_activo_tap01"],
         "criterio": "Los picos dedicados reproducen los intervalos del catálogo sin espera en esta ventana.",
         "escenarios": casos,
-        "cotas_por_recurso": _cotas_por_recurso(reservas, caso["intervalo_s"], picos),
+        "cotas_por_recurso": cotas_por_recurso(catalogo, caso["intervalo_s"], picos),
         "fuentes_sha256": {
             p: datos.digest(p)
             for p in (
@@ -369,30 +314,8 @@ def _calcular(caso, fases, escenario, reservas):
 
 def main():
     """Publica el contraste determinista y muestra las esperas por perfil."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--forzar", action="store_true", help="ejecuta aunque coincidan las entradas"
-    )
-    args = parser.parse_args()
-    revision = datos.revision_almacen()
-    entradas = _preparar_entradas()
-    clave = _clave_contraste(*entradas)
-    contraste = None if args.forzar else datos.cargar_calculo(DESTINO, clave)
-    if contraste is None:
-        contraste = _calcular(*entradas)
-        if clave != _clave_contraste(*entradas):
-            raise RuntimeError("El modelo cambió durante el contraste")
-
-        def revisar():
-            if clave == _clave_contraste(*_preparar_entradas()):
-                return contraste
-            return None
-
-        contraste = datos.guardar_calculo(
-            DESTINO, contraste, clave, revision=revision, revisar=revisar
-        )
-    else:
-        print("Contraste reutilizado desde SQLite.")
+    contraste = calcular()
+    datos.save(DESTINO, contraste, ensure_ascii=False, indent=2)
     for nombre, escenario in contraste["escenarios"].items():
         print(
             nombre,

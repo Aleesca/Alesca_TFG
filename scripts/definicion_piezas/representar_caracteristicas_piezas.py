@@ -117,7 +117,6 @@ def main():
     _datos_sqlite.save(
         FOLDER / "procedencia.json",
         trace,
-        actualizar_procedencia=True,
         ensure_ascii=False,
         indent=2,
         encoding="utf-8",
