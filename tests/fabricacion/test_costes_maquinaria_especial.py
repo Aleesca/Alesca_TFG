@@ -51,3 +51,6 @@ def test_censo():
     assert op100['aire_comprimido'] is None
     cul = next(eq for eq in censo['equipos'] if eq['id'] == 'CUL-03')
     assert cul['componentes_kw']['vacio_opcional'] == 7.5
+    op70 = next(eq for eq in censo['equipos'] if eq['id'] == 'OP-70')
+    assert op70['salida_mf_kw_min'] == 120 and op70['salida_mf_kw_max'] == 1500
+    assert op70['incluir_en_suma'] is False

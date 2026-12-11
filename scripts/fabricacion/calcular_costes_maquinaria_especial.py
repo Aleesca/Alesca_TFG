@@ -33,7 +33,7 @@ FUENTES = [
  fuente('NOYEN', 'NOYEN', 'Ultrasonidos 8 kW, 25 kHz', 'https://www.noyen.com/machines/compact-800/'),
  fuente('MOLLART', 'Mollart', 'DrillSprint: motor de husillo 7,5 kW', 'https://www.graffmachinetools.com/upload_area/78-baitygundrill/misc/mollart.pdf'),
  fuente('HORNO', 'Nabertherm', 'W 2200: 96 kW calefacción; carga conectada puede ser superior', 'https://nabertherm.com/en/products/industrie/thermprozesstechnik/prozesse-unter-luft/forced-convection-furnaces/forced-2'),
- fuente('INDUCCION', 'ALFING', 'BAZ-2: 3 x 80 kW salida MF, pieza hasta 700 mm y 30 kg', 'https://www.alfing-corp.com/uploads/content_block/translation/download/245/AC_BAZ-2_Datasheet_2025.pdf'),
+ fuente('INDUCCION', 'ALFING', 'FLEX 1.5: cigüeñales hasta 1500 mm y 250 kg; salida MF de 1x120 kW a 5x300 kW, sin precio', 'https://www.alfing-corp.com/uploads/content_block/translation/download/249/AC_FLEX1-5_Datasheet_2025.pdf'),
  fuente('FILTRO', 'KNOLL', 'CA 100 variantes de 11 y 15 kW', 'https://www.knoll-mb.de/fileadmin/Home/Einzelanlagen/Filteranlagen/Fluessigkeitszentrifuge_CA_100/KNOLL-Data-sheet-Filter-system-Fluid-centrifuge-CA100-EN.pdf'),
  fuente('EXTRACCION', 'Pall', 'PCCXL 2,6 kW, 110/230 V monofásica', 'https://www.pall.com/content/dam/pall/industrial-manufacturing/literature-library/non-gated/PCCXL%20Component%20Cleanliness%20Cabinet.pdf'),
 ]
@@ -55,7 +55,7 @@ CONTRASTES = [
 EXCLUIDAS = {
  'CUL-03': 'Sin tarifa nueva de la clase MecWash.', 'TAP-03': 'Sin tarifa nueva de la clase del puesto.',
  'OP-30-50': 'Sin tarifa nueva de turn-mill de la clase del puesto.', 'OP-60/110': 'Sin tarifa nueva de taladrado de galerías de la clase.',
- 'OP-70': 'Sin tarifa nueva de inducción de la clase.', 'OP-80': 'Sin tarifa nueva de horno de la clase W 2200.',
+ 'OP-70': 'Sin tarifa. El censo usa ALFING FLEX 1.5, escalón de 1500 mm y 250 kg; BAZ-2 queda en 700 mm.', 'OP-80': 'Sin tarifa nueva de horno de la clase W 2200.',
  'OP-90': 'Sin tarifa nueva de rectificadora de la clase.', 'OP-120': 'Sin tarifa nueva de lavadora de galerías de la clase.',
  'OP-130': 'Sin tarifa nueva de equilibradora automática de la clase.', 'CMM SUP-03': 'Sin tarifa nueva de la clase del puesto.',
  'EXT-AL y EXT-FE': 'Sin tarifa nueva de las dos cabinas de extracción.', 'utillaje de proceso': 'Sin tarifa nueva de las cunas y útiles de proceso.',
@@ -118,7 +118,7 @@ def calcular_censo_electrico(e):
     agregar('TAP-03', 1, potencia_ultrasonidos_kw=8, frecuencia_khz=25, fuente_id='NOYEN')
     agregar('OP-30-50', 4)
     agregar('OP-60/110', 3, potencia_husillo_kw=7.5, fuente_id='MOLLART')
-    agregar('OP-70', 2, salida_mf_kw=[80,80,80], limite_pieza='700 mm y 30 kg; estudio 732,7 mm y 30,413 kg', fuente_id='INDUCCION')
+    agregar('OP-70', 2, salida_mf_kw_min=120, salida_mf_kw_max=1500, limite_pieza='FLEX 1.5: 1500 mm y 250 kg; cubre el estudio de 732,7 mm y 30,413 kg', nota='Salida de media frecuencia de 1x120 kW a 5x300 kW. No es acometida y no entra en el resumen.', fuente_id='INDUCCION')
     agregar('OP-80', 3, potencia_calefaccion_kw=96, nota='La carga conectada puede ser superior. La calefacción no es acometida.', fuente_id='HORNO')
     agregar('OP-90', 4)
     agregar('OP-95', 0, nota='Sin unidades en base. Existe solo si PC-CIG-6 da Ra > 0,25 µm con los diámetros en cota.')
