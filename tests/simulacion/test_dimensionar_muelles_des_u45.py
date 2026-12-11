@@ -273,6 +273,18 @@ def test_main_reutiliza_campana_y_actualiza_solo_el_informe(store, monkeypatch):
     mod.main()
     assert len(campanas) == 3
 
+    def simular_y_editar_informe(entradas_campana, **configuracion):
+        resultado = simular(entradas_campana, **configuracion)
+        entradas["op_in_m2"] = 102
+        datos.save(repo / "data/encaje.json", {"superficie_m2": 102})
+        return resultado
+
+    monkeypatch.setattr(mod, "ejecutar_campana", simular_y_editar_informe)
+    monkeypatch.setattr(mod.sys, "argv", ["dimensionar_muelles_des_u45.py", "--forzar"])
+    mod.main()
+    assert len(campanas) == 4
+    assert datos.load(destino)["verificacion_espacial_u45"]["playa_interior_op_in_m2"] == 102
+
 
 def test_resultado_canonico_y_coherencia_u45():
     guardado = datos.load(mod.DESTINO)

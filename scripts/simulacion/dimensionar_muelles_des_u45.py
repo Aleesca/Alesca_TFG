@@ -1211,6 +1211,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    revision = datos.revision_almacen()
     entradas = leer_entradas_repositorio()
     dias = entradas["dias_base_235"] if args.dias is None else args.dias
     perfil_base = args.replicas == REPLICAS_BASE and dias == entradas["dias_base_235"]
@@ -1223,15 +1224,26 @@ def main() -> None:
     else:
         res = _componer_resultado(entradas, publicada)
         print("Campaña reutilizada desde SQLite.")
-    _imprimir_resumen(res)
-    if (
+    publicar = (
         clave is not None
         and not args.solo_imprimir
         and not datos.mismo_resultado(publicada, res)
-    ):
+    )
+    if publicar:
         if clave != _clave_campana(entradas, args.replicas, dias):
             raise RuntimeError("El modelo cambió durante la campaña")
-        datos.save(DESTINO, res, calculo=clave, ensure_ascii=False, indent=2)
+
+        def revisar():
+            vigentes = leer_entradas_repositorio()
+            if dias != vigentes["dias_base_235"] or clave != _clave_campana(
+                vigentes, args.replicas, dias
+            ):
+                return None
+            return _componer_resultado(vigentes, res)
+
+        res = datos.guardar_calculo(DESTINO, res, clave, revision=revision, revisar=revisar)
+    _imprimir_resumen(res)
+    if publicar:
         print(f"\nGuardado en SQLite: {DESTINO.relative_to(ROOT).as_posix()}")
 
 

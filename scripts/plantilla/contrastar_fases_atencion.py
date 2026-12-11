@@ -374,6 +374,7 @@ def main():
         "--forzar", action="store_true", help="ejecuta aunque coincidan las entradas"
     )
     args = parser.parse_args()
+    revision = datos.revision_almacen()
     entradas = _preparar_entradas()
     clave = _clave_contraste(*entradas)
     contraste = None if args.forzar else datos.cargar_calculo(DESTINO, clave)
@@ -381,7 +382,15 @@ def main():
         contraste = _calcular(*entradas)
         if clave != _clave_contraste(*entradas):
             raise RuntimeError("El modelo cambió durante el contraste")
-        datos.save(DESTINO, contraste, calculo=clave, ensure_ascii=False, indent=2)
+
+        def revisar():
+            if clave == _clave_contraste(*_preparar_entradas()):
+                return contraste
+            return None
+
+        contraste = datos.guardar_calculo(
+            DESTINO, contraste, clave, revision=revision, revisar=revisar
+        )
     else:
         print("Contraste reutilizado desde SQLite.")
     for nombre, escenario in contraste["escenarios"].items():

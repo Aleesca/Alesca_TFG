@@ -45,6 +45,35 @@ def test_main_reutiliza_el_contraste_ante_un_cambio_de_prosa(store, monkeypatch)
     assert ejecuciones == [1, 2, 2]
 
 
+def test_main_no_sustituye_el_resultado_de_entradas_mas_recientes(store, monkeypatch):
+    repo, _ = store
+    datos.import_repository()
+    codigo = repo / "modelo.py"
+    codigo.write_text("x = 1\n", encoding="utf-8")
+    destino = repo / DESTINO
+    fuente = repo / "data/cadencia.json"
+    monkeypatch.setattr(mod, "CODIGO_CONTRASTE", (codigo,))
+    monkeypatch.setattr(mod, "DESTINO", destino)
+    monkeypatch.setattr(sys, "argv", ["contrastar_fases_atencion.py"])
+
+    def preparar():
+        caso = {"rutas": {}, "parque": {}, "intervalo_s": datos.load(fuente)["intervalo_s"]}
+        return caso, {}, "E1", ({}, {})
+
+    def calcular_prueba(caso, *_):
+        datos.save(fuente, {"intervalo_s": 5})
+        clave_actual = mod._clave_contraste(*preparar())
+        datos.save(destino, {"valor": 5}, calculo=clave_actual)
+        return {"valor": caso["intervalo_s"]}
+
+    monkeypatch.setattr(mod, "_preparar_entradas", preparar)
+    monkeypatch.setattr(mod, "_calcular", calcular_prueba)
+    datos.save(fuente, {"intervalo_s": 3})
+    with pytest.raises(RuntimeError, match="Las entradas cambiaron durante el cálculo"):
+        mod.main()
+    assert datos.cargar_calculo(destino, mod._clave_contraste(*preparar())) == {"valor": 5}
+
+
 @pytest.mark.slow
 def test_contraste_publicado_reproduce_la_ventana():
     resultado = calcular()

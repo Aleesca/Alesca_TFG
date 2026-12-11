@@ -196,6 +196,31 @@ def test_referencia_de_calculo_se_restaura_y_no_cambia_huella_del_resultado(stor
     assert A.cargar_calculo(destino, nueva_clave) is None
 
 
+def test_guardar_calculo_revalida_sin_repetirlo_si_cambia_otro_documento(store):
+    repo, _ = store
+    A.import_repository()
+    fuente = repo / "data/entrada.json"
+    otro = repo / "data/otro.json"
+    destino = repo / "data/resultados/calculo.json"
+    A.save(fuente, {"valor": 2})
+    revision = A.revision_almacen()
+    salida = {"valor": 4}
+    revisiones = []
+
+    def revisar():
+        revisiones.append(A.load(fuente))
+        if len(revisiones) == 1:
+            A.save(otro, {"nota": "segunda edición"})
+        return salida
+
+    A.save(otro, {"nota": "primera edición"})
+    assert A.guardar_calculo(
+        destino, salida, "clave", revision=revision, revisar=revisar
+    ) == salida
+    assert revisiones == [{"valor": 2}, {"valor": 2}]
+    assert A.cargar_calculo(destino, "clave") == salida
+
+
 def test_error_no_publica_cambios(store):
     repo, _ = store
     A.import_repository()

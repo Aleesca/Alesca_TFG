@@ -510,6 +510,35 @@ def cargar_calculo(path, clave):
     return None
 
 
+def revision_almacen():
+    """Identifica la copia portable desde la que se prepararon las entradas."""
+    return _snapshot_signature()
+
+
+class _CambioDeRevision(RuntimeError):
+    """La copia portable cambió antes de entrar en la transacción."""
+
+
+def guardar_calculo(path, resultado, clave, *, revision, revisar):
+    """Vuelve a cotejar las entradas si hubo escrituras durante un cálculo."""
+    while True:
+        actual = revision_almacen()
+        if actual != revision:
+            resultado = revisar()
+            if revision_almacen() != actual:
+                continue
+            if resultado is None:
+                raise RuntimeError("Las entradas cambiaron durante el cálculo")
+        try:
+            save(
+                path, resultado, calculo=clave, revision=actual,
+                ensure_ascii=False, indent=2,
+            )
+        except _CambioDeRevision:
+            continue
+        return resultado
+
+
 def save(
     path,
     value,
@@ -519,6 +548,7 @@ def save(
     suffix="\n",
     actualizar_procedencia=False,
     calculo=None,
+    revision=None,
     **options,
 ):
     """Publica valores en SQLite y conserva resultados que solo cambian de huella interna."""
@@ -536,6 +566,8 @@ def save(
     raw = text.replace("\n", line_ending).encode(encoding)
     serializacion = (json.dumps(style), encoding, line_ending, suffix)
     with connection() as db:
+        if revision is not None and revision_almacen() != revision:
+            raise _CambioDeRevision("La copia portable cambió antes de publicar")
         check_conflict(db, name)
         if physical_path(ROOT / name).is_file():
             raise ValueError("Retire el JSON físico verificado antes de escribir")
