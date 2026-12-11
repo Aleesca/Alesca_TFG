@@ -10,7 +10,7 @@ Cuando un escenario queda superado y su registro es consultable, suele bastar co
 
 En código se prefiere la solución más sencilla que cubra los usos actuales, con una sola implementación cuando se aplica la misma regla. Si un caso límite poco probable añade complejidad, ayuda dejar claro qué requisito cubre o qué fallo concreto evita. Las pruebas unitarias aportan valor cuando verifican un comportamiento relevante o detectan una regresión concreta. Si una prueba repite una comprobación equivalente o fija un detalle de implementación sin valor propio, retírala al revisar ese código.
 
-En los scripts de cálculo, reutiliza las entrada que ya existen y define cada supuesto nuevo una sola vez. Si el script muestra una cifra, tómala de una entrada o del resultado correspondiente. Cuando añadas una prueba de cálculo, evite test espejo que repitan la fórmula.
+En los scripts de cálculo no pongas bibliografía: las fuentes van en el documento dueño. Reutiliza las entradas que ya existen y define cada supuesto nuevo una sola vez. Si el script muestra una cifra, tómala de una entrada o del resultado correspondiente. Cuando añadas una prueba de cálculo, evite test espejo que repitan la fórmula.
 
 No inventes datos, fuentes ni resultados. Lo que se presenta es la memoria en `TFG_Memoria/`. El texto guardado que no sea la memoria tiene que seguir siendo cierto.
 
