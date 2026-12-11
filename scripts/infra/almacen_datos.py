@@ -7,6 +7,7 @@ permite restaurar otra copia sin depender de la caché de este equipo.
 import fnmatch
 import gzip
 import hashlib
+import io
 import json
 import os
 import sqlite3
@@ -170,9 +171,9 @@ def _writer_lock():
 
 
 def _snapshot_signature():
-    """Obtiene el tamaño y la fecha de modificación de la copia portable."""
+    """Distingue una sustitución de la copia aunque conserve tamaño y fecha."""
     stat = SNAPSHOT.stat()
-    return stat.st_size, stat.st_mtime_ns
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
 
 
 def _ensure_locked():
@@ -189,12 +190,16 @@ def _ensure_locked():
         and stamp.read_text() == cached[1]
     ):
         return
-    digest = hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
+    comprimida = SNAPSHOT.read_bytes()
+    digest = hashlib.sha256(comprimida).hexdigest()
     if not target.is_file() or not stamp.is_file() or stamp.read_text() != digest:
         target.parent.mkdir(parents=True, exist_ok=True)
         handle, temporary = tempfile.mkstemp(dir=target.parent, suffix=".sqlite")
         try:
-            with os.fdopen(handle, "wb") as out, gzip.open(SNAPSHOT, "rb") as source:
+            with (
+                os.fdopen(handle, "wb") as out,
+                gzip.GzipFile(fileobj=io.BytesIO(comprimida)) as source,
+            ):
                 while block := source.read(1024 * 1024):
                     out.write(block)
             restored = _connect(temporary)
@@ -275,15 +280,17 @@ def _publish(db, expected_signature=None):
                     packed.write(block)
             output.flush()
             os.fsync(output.fileno())
+        with Path(temporary).open("rb") as source:
+            digest = hashlib.file_digest(source, "sha256").hexdigest()
         if (
             expected_signature is not None
             and _snapshot_signature() != expected_signature
         ):
             raise RuntimeError("La copia portable cambió durante la publicación")
+        target = database_path()
+        _validated.pop(str(target), None)
         os.replace(temporary, SNAPSHOT)
-        digest = hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
-        database_path().with_suffix(".sha256").write_text(digest)
-        _validated[str(database_path())] = (_snapshot_signature(), digest)
+        target.with_suffix(".sha256").write_text(digest)
     finally:
         if temporary is not None:
             Path(temporary).unlink(missing_ok=True)
