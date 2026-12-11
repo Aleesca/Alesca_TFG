@@ -86,7 +86,6 @@ def calcular(rechazos=164, muestra=17441, buenas=300000, familias=3):
         "entradas_planificadas_totales": familias * low,
         "metodo": "Binomial iid; límite exacto unilateral de rechazo97.5%; dimensionado binomial por familia con riesgo0.025/3. Unión de riesgos<=0.05 bajo el modelo.",
         "limite": "Supone tasa común estable, piezas independientes y recuento de defectos equivalente a rechazo final sin reparación. No acredita transferencia Toyota-TFG ni cubre variación sistemática entre familias, lotes o herramientas.",
-        "fuente_metodo": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm",
     }
 
 

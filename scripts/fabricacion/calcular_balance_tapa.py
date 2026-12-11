@@ -487,7 +487,6 @@ def main():
     resultado = {
         "estado": "hipotesis_diseno_con_demanda_unica_300000",
         "estado_ciclo_activo": "escenario_1_atc_validado_des",
-        "fuentes": [fuente, calendario, "data/emplazamiento/calendario-2025.json"],
         "horas_nominales_base": horas,
         "subtotal_cortes_manipulaciones_s": subtotal,
         "manual_incluido_en_subtotal_s": manual,
@@ -535,7 +534,6 @@ def main():
             "piezas_lote": 4,
             "caja_lote_con_holguras_mm": caja_lote,
             "inclinacion_grados": 15,
-            "procedencia_camara_y_comparador": "https://www.noyen.com/machines/compact-800/",
             "limite": "Comparador: cesta 800x800x600 y exterior 3800x2600x2950 publicados; no selecciona equipo ni valida receta/ciclo. Cuerpo reservado 4x3 m más 1.5 m a cada lado y 2 m delante/detras: 7x7=49 m2.",
         },
         "auditoria_compartida_hipotesis": {

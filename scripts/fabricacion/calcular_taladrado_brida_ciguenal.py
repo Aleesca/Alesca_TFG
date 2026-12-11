@@ -26,7 +26,6 @@ def main():
         "alcance": "Tiempo básico de avance axial programado, sin movimientos auxiliares ni tiempo de ciclo completo.",
         "geometria": SOURCE.relative_to(ROOT).as_posix(),
         "geometria_sha256": datos.digest(SOURCE),
-        "fuente_herramienta": "https://www.nachi.de/media/2023-05-02_ne-23016_tool_aquarevo_micro_bro_en_web.pdf",
         "herramienta": "Nachi AquaREVO AQRVDS 9198601000; Ø10 mm, punta 135°, longitud de corte 43 mm",
         "condicion": "42CrMo4 20–30 HRC como hipótesis de estudio, lubricación soluble; valores de catálogo sin acreditación de dureza del lote",
         "numero_agujeros": 10,

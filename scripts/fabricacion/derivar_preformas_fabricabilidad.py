@@ -11,7 +11,6 @@ import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "data/definicion-piezas/resultados/"
-SOURCES = "data/fabricacion/fuentes/preformas-fabricabilidad/"
 
 
 def read(path):
@@ -56,15 +55,6 @@ def main():
         measurement["document_modified_before"]
         == measurement["document_modified_after"]
     )
-    sources = read(SOURCES + "fuentes.json")
-    for source in sources["fuentes"]:
-        assert digest(SOURCES + source["archivo"]).lower() == source["sha256"].lower()
-    source_ids = {s["id"] for s in sources["fuentes"]}
-    assert {
-        "iso-8062-3-2023",
-        "fia-product-design-guide-for-forging",
-        "feuer-powertrain-oil-gallery-drilling",
-    } <= source_ids
     head_zones = [
         zone(
             "PF-CUL-01/CUL-1",
@@ -72,7 +62,7 @@ def main():
             "Mecanizar planos de unión",
             "Caras según plano de bloque, junta y cierres pendientes",
             "Cadena de tolerancias de fundición, posición/variación de caras, estado T5 recibido y condición de sellado",
-            ["F784", "F255", "F258", "iso-8062-3-2023"],
+            ["F784", "F255", "F258"],
         ),
         zone(
             "PF-CUL-01/CUL-2-G",
@@ -88,7 +78,7 @@ def main():
             "Crear diámetro, profundidad y fondo del alojamiento del inserto elegido",
             "Cuerpo sin insertos; contacto y acabado de válvula corresponden al montaje externo",
             "Inserto exterior, apoyo axial, retención, espesor y relación con eje de guía; Ø30/34 no son cajas aceptadas",
-            ["F592-F599", "aera-valve-seat-press-fit-guidelines"],
+            ["F592-F599"],
         ),
         zone(
             "PF-CUL-01/CUL-3-6",
@@ -96,7 +86,7 @@ def main():
             "Conservar como coladas solo las zonas expresamente identificadas; definir interfaces de boca que se mecanizan",
             "Circuitos identificados, limpios y con aceptación de integridad por definir",
             "Desplazamiento de machos y espesor mínimo funcional; no se engrosan todas las paredes internas",
-            ["CUL-3", "CUL-6", "iso-8062-3-2023"],
+            ["CUL-3", "CUL-6"],
         ),
         zone(
             "PF-CUL-01/CUL-4",

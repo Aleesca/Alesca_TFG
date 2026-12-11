@@ -109,7 +109,6 @@ def calcular():
         "cabezal_C3": {
             "modelo": modelo,
             "procedencia": "CoroPlus Tool Library, ensamblaje Tapa culata mandrinado 2026-11-08; exportación GTC detallada, entrada product_3d_models_detailed/Tapa culata mandrinado 2026-11-08.stp",
-            "url": "https://toollibrary.sandvik.coromant.com/#/assemblies-builder/building?assemblyId=fa8324fd-8fa2-4ec0-89ff-5074a84ca717",
             "medicion_fusion": {
                 "caja_cabezal_mm": [[-16, -16, -36], [16, 16, 19]],
                 "punta_plaquita_z_mm": -66.99989993811306,
@@ -130,7 +129,6 @@ def calcular():
         "fresa_R245": {
             "modelo": "data/cad/herramientas/tapa-planeado.stp",
             "procedencia": "CoroPlus Tool Library, ensamblaje Tapa culata estudio 2026-11-08, paquete GTC detallado",
-            "url": "https://toollibrary.sandvik.coromant.com/#/assemblies-builder/building?assemblyId=436d6a16-3877-4797-803f-f397b254e29b",
             "cuerpo": "R245-160Q40-12H",
             "plaquitas": "16 R245-12 T3 E-AL H10",
             "radio_maximo_vertices_cuerpo_mm": 85.50000000000058,

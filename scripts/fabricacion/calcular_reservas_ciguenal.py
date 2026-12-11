@@ -71,12 +71,9 @@ def main():
             "diametro_objetivo_apoyo_mm": diametro_objetivo,
             "diametro_preforma_munequilla_mm": 65.0,
             "diametro_objetivo_munequilla_mm": diametro_munequilla,
-            "referencia_metodo": "https://www.forging.org/Common/Uploaded%20files/Design%20Engineering%20Center/Product%20Design%20Guide%20for%20Forging.pdf",
             "marco_normativo": {
                 "norma": "UNE-EN 10243-1:2000",
-                "ficha": "https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0023246",
                 "correccion": "UNE-EN 10243-1:2000/AC:2005",
-                "ficha_correccion": "https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0034229",
                 "estado": "Ambas fichas figuran vigentes en AENORmás; el visor de la corrección abrió el texto base y no permitió identificar sus cambios.",
                 "relacion_volumen_caja_cad": relacion_forma,
                 "volumen_caja_cad_mm3": volumen_envolvente,
