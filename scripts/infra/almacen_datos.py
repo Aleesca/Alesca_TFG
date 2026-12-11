@@ -18,12 +18,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT = ROOT / "data/almacen/datos.sqlite.gz"
-VERSION = 1
+VERSION = 2
 _validated = {}
 _HUELLAS_RESULTADO = ("huellas_sha256", "fuentes_sha256", "fuentes_internas_sha256")
 _RESULTADOS_CON_PROCEDENCIA_EXACTA = {
     "results/definicion-piezas/vistas/procedencia.json",
-    "results/fabricacion/fases-atencion.json",
 }
 
 
@@ -111,7 +110,7 @@ def _connect(path):
     """Abre SQLite con claves foráneas y exige la versión de esquema admitida."""
     db = sqlite3.connect(path, timeout=60)
     db.execute("PRAGMA foreign_keys = ON")
-    if db.execute("PRAGMA user_version").fetchone()[0] != VERSION:
+    if db.execute("PRAGMA user_version").fetchone()[0] not in (1, VERSION):
         db.close()
         raise ValueError("Versión de almacén desconocida")
     return db
@@ -123,14 +122,14 @@ def _schema(db):
         CREATE TABLE documents (
           name TEXT PRIMARY KEY, sha256 TEXT NOT NULL,
           original BLOB, style TEXT NOT NULL, encoding TEXT NOT NULL,
-          newline TEXT NOT NULL, suffix TEXT NOT NULL);
+          newline TEXT NOT NULL, suffix TEXT NOT NULL, sha256_valores TEXT NOT NULL);
         CREATE TABLE nodes (
           document TEXT NOT NULL REFERENCES documents(name) ON DELETE CASCADE,
           pointer TEXT NOT NULL, parent TEXT, key TEXT, ordinal INTEGER NOT NULL,
           kind TEXT NOT NULL CHECK(kind IN ('dict','list','str','int','float','bool','null')),
           value TEXT, PRIMARY KEY(document, pointer));
         CREATE INDEX children ON nodes(document, parent, ordinal);
-        PRAGMA user_version = 1;
+        PRAGMA user_version = 2;
     """)
 
 
@@ -225,6 +224,15 @@ def connection():
         _ensure_locked()
         db = _connect(database_path())
         try:
+            if db.execute("PRAGMA user_version").fetchone()[0] == 1:
+                with _mutation(db):
+                    db.execute("ALTER TABLE documents ADD COLUMN sha256_valores TEXT NOT NULL DEFAULT ''")
+                    for (name,) in db.execute("SELECT name FROM documents").fetchall():
+                        db.execute(
+                            "UPDATE documents SET sha256_valores=? WHERE name=?",
+                            (_digest_valores(name, _get(db, name)), name),
+                        )
+                    db.execute("PRAGMA user_version = 2")
             yield db
         finally:
             db.close()
@@ -348,7 +356,7 @@ def _put(
     """Reemplaza un documento, su huella y sus nodos en la conexión dada."""
     db.execute("DELETE FROM documents WHERE name = ?", (name,))
     db.execute(
-        "INSERT INTO documents VALUES (?,?,?,?,?,?,?)",
+        "INSERT INTO documents (name,sha256,original,style,encoding,newline,suffix,sha256_valores) VALUES (?,?,?,?,?,?,?,?)",
         (
             name,
             hashlib.sha256(raw).hexdigest(),
@@ -357,6 +365,7 @@ def _put(
             encoding,
             newline,
             suffix,
+            _digest_valores(name, value),
         ),
     )
     db.executemany("INSERT INTO nodes VALUES (?,?,?,?,?,?,?)", _rows(name, value))
@@ -481,6 +490,13 @@ def mismo_resultado(anterior, actual, *, solo_huellas_internas=False):
     )
 
 
+def _digest_valores(name, value):
+    if name not in _RESULTADOS_CON_PROCEDENCIA_EXACTA:
+        value = _contenido_resultado(value, False)
+    canonical = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def save(
     path,
     value,
@@ -507,20 +523,11 @@ def save(
         check_conflict(db, name)
         if physical_path(ROOT / name).is_file():
             raise ValueError("Retire el JSON físico verificado antes de escribir")
-        if (
-            name.startswith("results/")
-            and name not in _RESULTADOS_CON_PROCEDENCIA_EXACTA
-            and not actualizar_procedencia
-        ):
-            anterior = db.execute(
-                "SELECT style,encoding,newline,suffix FROM documents "
-                "WHERE name=? AND original IS NULL",
-                (name,),
-            ).fetchone()
-            if anterior == serializacion and mismo_resultado(
-                _get(db, name), value, solo_huellas_internas=True
-            ):
-                return len(text)
+        anterior = db.execute(
+            "SELECT sha256_valores FROM documents WHERE name=?", (name,)
+        ).fetchone()
+        if anterior is not None and anterior[0] == _digest_valores(name, value):
+            return len(text)
         with _mutation(db):
             _put(db, name, value, raw, *serializacion)
     return len(text)
@@ -610,11 +617,26 @@ def digest(path):
     with connection() as db:
         check_conflict(db, logical_name(path))
         row = db.execute(
-            "SELECT sha256 FROM documents WHERE name=?", (logical_name(path),)
+            "SELECT sha256_valores FROM documents WHERE name=?", (logical_name(path),)
         ).fetchone()
         if row is None:
             raise FileNotFoundError(str(path))
         return row[0]
+
+
+def huella_vigente(path, expected):
+    """Acepta la huella de valores o la huella histórica de bytes."""
+    name = logical_name(path)
+    if name is None:
+        return digest(path) == expected
+    with connection() as db:
+        check_conflict(db, name)
+        row = db.execute(
+            "SELECT sha256,sha256_valores FROM documents WHERE name=?", (name,)
+        ).fetchone()
+        if row is None:
+            raise FileNotFoundError(str(path))
+        return expected in row
 
 
 def glob_paths(folder, pattern):

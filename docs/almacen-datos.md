@@ -22,7 +22,12 @@ base local o cambiar la copia portable (por ejemplo tras un checkout), Python
 la restaura y comprueba su integridad. La copia portable es la autoridad para
 recuperación y sincronización; no editar la base local con SQL externo.
 
-Cada escritura del módulo publica una copia portable completa.
+El `digest` de un JSON lógico identifica sus valores mediante SHA-256 de su
+representación canónica, excluyendo las huellas de procedencia salvo en el
+documento `results/definicion-piezas/vistas/procedencia.json`. La columna
+`documents.sha256` sigue verificando la integridad de los bytes. Una escritura
+con los mismos valores conserva el documento guardado y no republica la copia.
+Una escritura con valores distintos publica una copia portable completa.
 Un bloqueo local entre procesos cubre restauración, lectura, escritura y
 publicación. Si una escritura no llega a publicarse, el acceso siguiente
 restaura la copia cerrada anterior. No trabajar simultáneamente sobre la misma

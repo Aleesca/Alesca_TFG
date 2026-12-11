@@ -1,6 +1,7 @@
 """Contrato de persistencia, equivalencia y recuperación del almacén."""
 
 import hashlib
+import gzip
 import json
 import sqlite3
 
@@ -67,7 +68,10 @@ def test_importacion_equivalente_y_retirada(store):
     assert list(A.load(path)) == ["long-key", "x", "empty"]
     assert A.load(path, pointer="/x/a~1b~0c/2") == 12345678901234567890123
     assert A.read_bytes(path) == raw
-    assert A.digest(path) == hashlib.sha256(raw).hexdigest()
+    expected = json.dumps(json.loads(raw), sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+    assert A.digest(path) == hashlib.sha256(expected).hexdigest()
+    assert A.huella_vigente(path, hashlib.sha256(raw).hexdigest())
+    assert A.huella_vigente(path, A.digest(path))
     assert database.is_file() and A.SNAPSHOT.is_file()
     assert A.exists(path)
     assert A.glob_paths(repo / "Data", "*.json") == [path]
@@ -83,12 +87,74 @@ def test_escritura_directa_y_restauracion(store):
     assert A.load(path) == value
     expected = (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode()
     assert A.read_bytes(path) == expected
-    assert A.digest(path) == hashlib.sha256(expected).hexdigest()
+    canonical = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+    assert A.digest(path) == hashlib.sha256(canonical).hexdigest()
+    assert G.verify()["huellas"] == "ok"
     database.unlink()
     assert A.load(path) == value
     assert A.read_bytes(path) == expected
     A.unlink(path)
     assert not A.exists(path)
+
+
+@pytest.mark.parametrize("rel", ["data/entrada.json", "results/fabricacion/fases-atencion.json"])
+def test_mismos_valores_conservan_procedencia_y_copia(store, rel):
+    repo, _ = store
+    A.import_repository()
+    path = repo / rel
+    value = {"valor": 1, "huellas_sha256": {"a": "antigua"},
+             "fuentes_sha256": ["anterior"], "fuentes_internas_sha256": {},
+             "entradas_repositorio": {"sha256_fuentes": "anterior", "otra": 3}}
+    A.save(path, value)
+    previous, digest = A.SNAPSHOT.read_bytes(), A.digest(path)
+    changed = {**value, "huellas_sha256": {"a": "nueva"},
+               "fuentes_sha256": ["nueva"], "fuentes_internas_sha256": {"b": "c"},
+               "entradas_repositorio": {"sha256_fuentes": "nueva", "otra": 3}}
+    A.save(path, changed, indent=2, actualizar_procedencia=True)
+    assert A.SNAPSHOT.read_bytes() == previous
+    assert A.digest(path) == digest
+    assert A.load(path) == value
+    A.save(path, {**changed, "valor": 2})
+    assert A.SNAPSHOT.read_bytes() != previous
+    assert A.digest(path) != digest
+    assert A.load(path)["valor"] == 2
+    assert not A.huella_vigente(path, digest)
+
+
+def test_procedencia_incluye_huellas(store):
+    repo, _ = store
+    A.import_repository()
+    path = repo / "results/definicion-piezas/vistas/procedencia.json"
+    A.save(path, {"huellas_sha256": {"a": "1"}})
+    previous, digest = A.SNAPSHOT.read_bytes(), A.digest(path)
+    A.save(path, {"huellas_sha256": {"a": "2"}})
+    assert A.SNAPSHOT.read_bytes() != previous
+    assert A.digest(path) != digest
+    assert A.load(path)["huellas_sha256"]["a"] == "2"
+
+
+def test_migracion_version_uno_conserva_nodos(store):
+    repo, database = store
+    A.import_repository()
+    path = repo / "data/a.json"
+    A.save(path, {"valor": [1, "á"], "huellas_sha256": {"a": "b"}})
+    db = sqlite3.connect(database)
+    before = db.execute("SELECT * FROM nodes ORDER BY document,pointer").fetchall()
+    original = db.execute("SELECT name,sha256,original,style,encoding,newline,suffix FROM documents").fetchall()
+    db.execute("ALTER TABLE documents DROP COLUMN sha256_valores")
+    db.execute("PRAGMA user_version=1")
+    db.commit()
+    db.close()
+    A.SNAPSHOT.write_bytes(gzip.compress(database.read_bytes(), mtime=0))
+    database.with_suffix(".sha256").unlink()
+    with A.connection() as migrated:
+        assert migrated.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert migrated.execute("SELECT * FROM nodes ORDER BY document,pointer").fetchall() == before
+        assert migrated.execute("SELECT name,sha256,original,style,encoding,newline,suffix FROM documents").fetchall() == original
+        assert migrated.execute("SELECT sha256_valores FROM documents").fetchone()[0] == A._digest_valores(A.logical_name(path), A._get(migrated, A.logical_name(path)))
+    with sqlite3.connect(":memory:") as check:
+        check.deserialize(gzip.decompress(A.SNAPSHOT.read_bytes()))
+        assert check.execute("PRAGMA user_version").fetchone()[0] == 2
 
 
 def test_error_no_publica_cambios(store):

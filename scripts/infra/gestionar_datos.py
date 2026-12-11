@@ -204,7 +204,7 @@ def _check_dependency(dep, expected, *, detail=False, store_hashes=None):
         if store_hashes is not None and logical is not None:
             if logical not in store_hashes:
                 raise FileNotFoundError(dep)
-            current = store_hashes[logical]
+            byte_hash, current = store_hashes[logical]
         else:
             current = datos.digest(candidate)
     except FileNotFoundError:
@@ -223,6 +223,14 @@ def _check_dependency(dep, expected, *, detail=False, store_hashes=None):
             r"[0-9a-f]{64}", expected
         ):
             state = "huella_invalida"
+        elif logical is not None:
+            matches = (
+                expected in (byte_hash, current)
+                if store_hashes is not None
+                else datos.huella_vigente(candidate, expected)
+            )
+            if not matches:
+                state = "cambiado"
         elif current != expected:
             state = "cambiado"
         if is_json and (store_hashes is None or logical is None):
@@ -314,13 +322,38 @@ def freshness(archivo=None, *, solo_datos=False, detail=False):
         return _freshness_document(archivo, solo_datos=solo_datos, detail=detail)
     store_hashes = {}
     store_docs = {}
+    pointers = (
+        "/huellas_sha256",
+        "/fuentes_sha256",
+        "/fuentes_internas_sha256",
+        "/entradas_repositorio/sha256_fuentes",
+    )
     with datos.connection() as db:
-        for name, digest in db.execute(
-            "SELECT name, sha256 FROM documents ORDER BY name"
+        documents = list(db.execute(
+            "SELECT name, sha256, sha256_valores FROM documents ORDER BY name"
+        ))
+        markers = {}
+        for name, pointer, kind in db.execute(
+            "SELECT document, pointer, kind FROM nodes WHERE pointer IN (?,?,?,?,?)",
+            ("", *pointers),
         ):
+            markers.setdefault(name, {})[pointer] = kind
+        for name, byte_hash, value_hash in documents:
             datos.check_conflict(db, name)
-            store_hashes[name] = digest
-            store_docs[name] = datos._get(db, name)
+            store_hashes[name] = (byte_hash, value_hash)
+            present = markers.get(name, {})
+            if present.get("") != "dict":
+                store_docs[name] = None
+                continue
+            doc = {}
+            for pointer in pointers:
+                if pointer in present:
+                    value = datos._get(db, name, pointer)
+                    if pointer.startswith("/entradas_repositorio/"):
+                        doc["entradas_repositorio"] = {"sha256_fuentes": value}
+                    else:
+                        doc[pointer[1:]] = value
+            store_docs[name] = doc
     non_dict = 0
     with_hashes = 0
     flagged = []
