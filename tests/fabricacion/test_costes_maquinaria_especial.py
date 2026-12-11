@@ -31,7 +31,7 @@ def test_parque_y_amortizacion():
         assert 'coste_eur_pieza_buena' not in resultado['total']
         assert all('coste_eur_pieza_buena' not in x for x in lineas[1:])
     assert {x['modelo'] for x in modelo['base']['lineas']}.isdisjoint(x['modelo'] for x in modelo['contrastes_no_adoptados'])
-    assert modelo['base']['total']['capex_eur'] == 2 * mod.PRECIO_HAAS_ST30L_EUR + 4950 + 4357 + 3000 + 10748
+    assert modelo['base']['total']['capex_eur'] == 2 * mod.PRECIO_HAAS_ST30L_EUR + 3999 + 4357 + 3000 + 10748
     op100 = modelo['base']['lineas'][0]
     assert 'contrapunto' in op100['limites'] and 'pinzas' in op100['limites']
     assert '113' not in next(f['valor'] for f in modelo['fuentes'] if f['id'] == 'ST30-FICHA')

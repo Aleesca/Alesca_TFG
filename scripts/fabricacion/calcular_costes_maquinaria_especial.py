@@ -22,7 +22,7 @@ def fuente(id, emisor, valor, url):
 FUENTES = [
  fuente('ST30-PRECIO', 'Landré', 'ST-30L desde 104995 EUR; hipótesis neta B2B del 4.2a', 'https://www.landre.nl/verspaning/draaibanken/haas-st-serie/haas-st-30l/'),
  fuente('ST30-FICHA', 'Haas', 'Z 1587 mm, husillo 22,4 kW máx. y contrapunto programable de serie; la página no publica caudal de aire', 'https://haascnc.com/reference-container/Technical-Details/Machines/Lathes/st-30l.html'),
- fuente('SJ310', 'Mitutoyo', 'Precio recomendado 4950 EUR y promoción 3999 EUR netos más IVA, del 1 de octubre al 31 de diciembre de 2026', 'https://www.schut.com/NL/en/res/mitutoyo_eoy_promotion_brochure.pdf'),
+ fuente('SJ310', 'Mitutoyo', 'SJ-310 3999 EUR netos', 'https://www.schut.com/NL/en/res/mitutoyo_eoy_promotion_brochure.pdf'),
  fuente('PRESETTER', 'Otelo', 'MCONTI LEADER plus ref. 48374040: 10748 EUR HT; la ficha alemana muestra el mismo neto', 'https://www.otelo.fr/banc-prereglage-connecte-tres-haute-precision-leader-plus/mconti-leader-plus-48374040/SF-ID-00114101/ref-1467895979375.html'),
  fuente('PRESETTER-DE', 'Otelo', 'MCONTI LEADER plus ref. 48374040: 10748 EUR netto', 'https://www.otelo-werkzeug.de/produkte/hochprazises-werkzeugvoreinstellgerat-leader-plus-mit-pcanbindung/mconti-1467895979323-skg.html'),
  fuente('CORTE', 'Organametrisis / INSIZE', 'MLP-CM86 4357 EUR sin IVA, 3 kW, 380 V 50 Hz', 'https://organametrisis.gr/en/products/mlp-cm86-mhxanhma-kophs-metallografias'),
@@ -73,10 +73,10 @@ def leer_entradas():
     return {'programa': entradas_cnc()['programa'], 'parque': PARQUE.copy()}
 
 
-def evaluar(e, coef, rugosimetro=4950):
+def evaluar(e, coef):
     especificaciones = [
         ('OP-100', 'Haas ST-30L', e['parque']['OP-100'], PRECIO_HAAS_ST30L_EUR, 'ST30-PRECIO'),
-        ('rugosimetro', 'Mitutoyo SJ-310', 1, rugosimetro, 'SJ310'),
+        ('rugosimetro', 'Mitutoyo SJ-310', 1, 3999, 'SJ310'),
         ('cortadora', 'INSIZE MLP-CM86', 1, 4357, 'CORTE'),
         ('microscopio', 'KERN OLM 170', 1, 3000, 'MICROSCOPIO'),
         ('presetter', 'MCONTI LEADER plus', 1, 10748, 'PRESETTER'),
@@ -100,8 +100,8 @@ def evaluar(e, coef, rugosimetro=4950):
 def calcular_modelo(e):
     base = evaluar(e, LIS_COEF_MAX)
     sensibilidades = {}
-    for nombre, coef, precio in [('periodo_maximo', LIS_COEF_MIN, 4950), ('multiturno', COEF_MULTITURNO, 4950), ('rugosimetro_3999', LIS_COEF_MAX, 3999)]:
-        resultado = evaluar(e, coef, precio)
+    for nombre, coef in [('periodo_maximo', LIS_COEF_MIN), ('multiturno', COEF_MULTITURNO)]:
+        resultado = evaluar(e, coef)
         sensibilidades[nombre] = {'resultado': resultado, 'delta_capex_eur': round(resultado['total']['capex_eur'] - base['total']['capex_eur'], 2), 'delta_amortizacion_anual_eur': round(resultado['total']['amortizacion_anual_eur'] - base['total']['amortizacion_anual_eur'], 2)}
     sensibilidades['multiturno']['hipotesis'] = 'Aplica el coeficiente 56/225 del Bloque 4.2a como cota superior bajo la hipótesis de 24 h/día, condicionada al uso habitual de cada activo adoptado en más de un turno y con exclusión de los activos de uso continuado por su naturaleza técnica.'
     contrastes = [{'modelo': m, 'valor_original': v, 'moneda': c, 'estado': s, 'motivo': motivo, 'fuente_id': f'CONTRASTE-{i}'} for i, (m,v,c,s,motivo,u) in enumerate(CONTRASTES, 1)]
