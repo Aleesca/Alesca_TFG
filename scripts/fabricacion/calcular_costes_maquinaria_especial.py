@@ -55,7 +55,7 @@ CONTRASTES = [
 EXCLUIDAS = {
  'CUL-03': 'Sin tarifa nueva de la clase MecWash.', 'TAP-03': 'Sin tarifa nueva de la clase del puesto.',
  'OP-30-50': 'Sin tarifa nueva de turn-mill de la clase del puesto.', 'OP-60/110': 'Sin tarifa nueva de taladrado de galerías de la clase.',
- 'OP-70': 'Sin tarifa. El censo usa ALFING FLEX 1.5, escalón de 1500 mm y 250 kg; BAZ-2 queda en 700 mm.', 'OP-80': 'Sin tarifa nueva de horno de la clase W 2200.',
+ 'OP-70': 'Sin tarifa. No hay escalón de automóvil publicado entre 700 mm y FLEX 1.5 (1500 mm, 250 kg). BAZ-2 y FAST-NG se quedan en 700 mm; EloCrank en 650 mm.', 'OP-80': 'Sin tarifa nueva de horno de la clase W 2200.',
  'OP-90': 'Sin tarifa nueva de rectificadora de la clase.', 'OP-120': 'Sin tarifa nueva de lavadora de galerías de la clase.',
  'OP-130': 'Sin tarifa nueva de equilibradora automática de la clase.', 'CMM SUP-03': 'Sin tarifa nueva de la clase del puesto.',
  'EXT-AL y EXT-FE': 'Sin tarifa nueva de las dos cabinas de extracción.', 'utillaje de proceso': 'Sin tarifa nueva de las cunas y útiles de proceso.',
@@ -118,7 +118,7 @@ def calcular_censo_electrico(e):
     agregar('TAP-03', 1, potencia_ultrasonidos_kw=8, frecuencia_khz=25, fuente_id='NOYEN')
     agregar('OP-30-50', 4)
     agregar('OP-60/110', 3, potencia_husillo_kw=7.5, fuente_id='MOLLART')
-    agregar('OP-70', 2, salida_mf_kw_min=120, salida_mf_kw_max=1500, limite_pieza='FLEX 1.5: 1500 mm y 250 kg; cubre el estudio de 732,7 mm y 30,413 kg', nota='Salida de media frecuencia de 1x120 kW a 5x300 kW. No es acometida y no entra en el resumen.', fuente_id='INDUCCION')
+    agregar('OP-70', 2, salida_mf_kw_min=120, salida_mf_kw_max=1500, limite_pieza='FLEX 1.5: 1500 mm y 250 kg; cubre 732,7 mm y 30,413 kg', nota='Menor ficha que cubre longitud y masa a la vez. No hay escalón de automóvil intermedio: BAZ-2 y FAST-NG llegan a 700 mm, EloCrank a 650 mm y EloCrank L repite 1500 mm y 250 kg en gama de camión. Salida MF de 1x120 kW a 5x300 kW, no acometida, fuera del resumen.', fuente_id='INDUCCION')
     agregar('OP-80', 3, potencia_calefaccion_kw=96, nota='La carga conectada puede ser superior. La calefacción no es acometida.', fuente_id='HORNO')
     agregar('OP-90', 4)
     agregar('OP-95', 0, nota='Sin unidades en base. Existe solo si PC-CIG-6 da Ra > 0,25 µm con los diámetros en cota.')
