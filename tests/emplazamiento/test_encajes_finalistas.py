@@ -107,3 +107,34 @@ def test_rechaza_bloque_aislado_de_circulacion_comun(model, config):
     case["distribucion_interior"] = {"tipo": "bloques_propios", "rectangulos": blocks}
     with pytest.raises(ValueError, match="sin conexión"):
         model.calculate(config)
+
+
+def test_el_crecimiento_no_cubre_carencias_del_programa_inicial(model, config):
+    config["casos"][0]["nave_caja_m"] = [15, 27.5, 100, 107.5]
+    config["casos"][0].pop("distribucion_interior", None)
+    with pytest.raises(ValueError, match="escenario_holgado_inicial_cubierto.*False"):
+        model.calculate(config)
+
+
+def test_no_reduce_almacen_para_hacer_caber_la_nave(model, config):
+    config["almacen_dimensiones_m"] = [50, 50]
+    with pytest.raises(ValueError, match="Almacén desfasado"):
+        model.calculate(config)
+
+
+def test_una_ampliacion_que_invade_el_patio_no_es_reserva_util(model, config):
+    config["casos"][0]["ampliaciones_cajas_m"] = [[15, 40, 50, 98.6]]
+    with pytest.raises(ValueError, match="ampliacion_identificada.*False"):
+        model.calculate(config)
+
+
+def test_no_recorta_el_patio_con_el_lindero_para_aparentar_cabida(model, config):
+    config["casos"][1]["patio_caja_m"] = [-5, 40, 50, 98.6]
+    with pytest.raises(ValueError, match="patio_rectangular_dentro_parcela.*False"):
+        model.calculate(config)
+
+
+def test_rechaza_compresion_de_nave_sobre_bloques_funcionales(model, config):
+    config["casos"][0]["nave_caja_m"] = [50, 40, 155, 138.2]
+    with pytest.raises(ValueError, match="Bloque funcional fuera"):
+        model.calculate(config)
