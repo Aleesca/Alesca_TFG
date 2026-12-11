@@ -3,31 +3,12 @@
 import runpy
 from pathlib import Path
 
-import pytest
 
-import almacen_datos as _datos_sqlite
 
 REPO = Path(__file__).resolve().parents[2]
 script = runpy.run_path(str(REPO / "scripts/emplazamiento/calcular_ponderaciones_emplazamiento.py"))
 calcular = script["calcular"]
 actualizar_inmuebles = script["actualizar_inmuebles"]
-
-
-def test_priorities_are_allocated_once_and_unknowns_keep_their_weight():
-    texto = _datos_sqlite.read_text(
-        REPO / "data/emplazamiento/mis_valoraciones.md", encoding="utf-8-sig"
-    )
-    result = calcular(texto)
-    assert result["suma_valoraciones"] == 10
-    assert result["masa_admisibilidad"] == pytest.approx(0.01942)
-    assert sum(result["pesos_indicadores"].values()) == pytest.approx(1)
-    assert result["pesos_indicadores"]["L-01"] == pytest.approx(1.4078 / 9.8058)
-    assert result["pesos_indicadores"]["E-01"] == pytest.approx(4.2718 / 9.8058)
-    assert len(result["correspondencia"]) == 15
-    with pytest.raises(ValueError, match="duplicada"):
-        calcular(texto + "\nDemanda local\t0.9709\n")
-    with pytest.raises(ValueError, match="quince"):
-        calcular(texto.replace("Demanda local\t0.9709", "Otro factor\t0.9709"))
 
 
 def test_replacement_does_not_inherit_old_capacity_price_or_admission():

@@ -272,14 +272,12 @@ def main():
     ids = [r["id"] for r in register["inmuebles"]]
     roads = _datos_sqlite.load(ROOT / ROADS)
     from actualizar_indicadores_reunion import (
-        HUMIDITY_SOURCES,
         humedad_media,
         humedades_activas,
     )
 
     climate = humedades_activas(ids)
     humidity = {
-        "fuentes": {path: metadata for path, metadata, _ in climate.values()},
         "variable": "Humedad relativa media a 2 m, %",
         "periodo": ["1991-01-01", "2020-12-31"],
         "resolucion_grados": 0.25,

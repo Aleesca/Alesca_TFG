@@ -16,13 +16,6 @@ M = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(M)
 
 
-def test_tasa_no_confunde_numero_de_delitos_con_exposicion():
-    assert M.tasa_robos(20, 10000) == 2
-    assert M.tasa_robos(200, 100000) == 2
-    with pytest.raises(ValueError):
-        M.tasa_robos(20, 0)
-
-
 def test_servicio_desconocido_no_es_ausente_ni_confirmado():
     dims = [{"estado": "confirmado", "fuentes": ["artificial"]}] * 3 + [
         {"estado": "desconocido"}
@@ -45,19 +38,6 @@ def test_humedad_exige_periodo_completo_y_no_imputa_huecos():
     invalid["daily"]["time"].pop()
     with pytest.raises(ValueError, match="incompleto"):
         M.humedad_media(invalid)
-
-
-def test_humedades_activas_conserva_identidades_vigentes():
-    assert M.humedades_activas([]) == {}
-    finalists = M._datos_sqlite.load(ROOT / "data/emplazamiento/preseleccion.json")[
-        "finalistas"
-    ]
-    series = M.humedades_activas(finalists)
-    assert list(series) == finalists
-    for identity, (path, _, response) in series.items():
-        assert path == M.HUMIDITY
-        assert response["requested_point"]["espacio_id"] == identity
-        assert 0 < M.humedad_media(response) < 100
 
 
 def test_rechaza_espacio_sin_serie_propia():

@@ -454,7 +454,6 @@ def calculate(config, ds=None, turn_radius_m=None):
         "titulo": config["titulo"],
         "estado": config["estado"],
         "parametros_comunes": config["convenciones"],
-        "fuentes_componentes": config["componentes"],
         "resultados": runs,
     }
 

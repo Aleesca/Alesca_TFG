@@ -721,11 +721,6 @@ def main():
         "estado": "Comparación de retrocesos interiores a muelle. El enlace con la calle y la autorización de operación quedan fuera del ensayo.",
         "resolucion_m": 0.1,
         "tolerancia_posicional_m": POSITION_TOL,
-        "fuentes_geometricas": [
-            "data/emplazamiento/encajes-finalistas.json",
-            "data/emplazamiento/vehiculos-preliminares.json",
-            "data/emplazamiento/trazados-maniobras-preliminares.json",
-        ],
         "nota_radio": "Se informa el menor radio de curvatura de tractor prescrito en estas trazas. Ninguna fuente de vehículo empleada publica radio mínimo del conjunto; no es radio reglamentario ni certificado.",
         "alternativas": reports,
     }
