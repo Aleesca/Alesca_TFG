@@ -248,7 +248,13 @@ def test_main_reutiliza_campana_y_actualiza_solo_el_informe(store, monkeypatch):
     assert len(campanas) == 1
     assert datos.digest(destino) == huella
 
+    monkeypatch.setattr(mod.sys, "argv", ["dimensionar_muelles_des_u45.py", "--solo-imprimir"])
     entradas["op_in_m2"] = 101
+    mod.main()
+    assert len(campanas) == 1
+    assert datos.digest(destino) == huella
+
+    monkeypatch.setattr(mod.sys, "argv", ["dimensionar_muelles_des_u45.py"])
     mod.main()
     assert len(campanas) == 1
     assert datos.load(destino)["verificacion_espacial_u45"]["playa_interior_op_in_m2"] == 101

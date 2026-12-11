@@ -1213,12 +1213,8 @@ def main() -> None:
 
     entradas = leer_entradas_repositorio()
     dias = entradas["dias_base_235"] if args.dias is None else args.dias
-    publicar = (
-        not args.solo_imprimir
-        and args.replicas == REPLICAS_BASE
-        and dias == entradas["dias_base_235"]
-    )
-    clave = _clave_campana(entradas, args.replicas, dias) if publicar else None
+    perfil_base = args.replicas == REPLICAS_BASE and dias == entradas["dias_base_235"]
+    clave = _clave_campana(entradas, args.replicas, dias) if perfil_base else None
     publicada = datos.cargar_calculo(DESTINO, clave) if clave and not args.forzar else None
     if publicada is None:
         res = ejecutar_campana(
@@ -1228,7 +1224,11 @@ def main() -> None:
         res = _componer_resultado(entradas, publicada)
         print("Campaña reutilizada desde SQLite.")
     _imprimir_resumen(res)
-    if clave is not None and not datos.mismo_resultado(publicada, res):
+    if (
+        clave is not None
+        and not args.solo_imprimir
+        and not datos.mismo_resultado(publicada, res)
+    ):
         if clave != _clave_campana(entradas, args.replicas, dias):
             raise RuntimeError("El modelo cambió durante la campaña")
         datos.save(DESTINO, res, calculo=clave, ensure_ascii=False, indent=2)
