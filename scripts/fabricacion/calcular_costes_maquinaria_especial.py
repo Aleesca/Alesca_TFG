@@ -1,4 +1,5 @@
-﻿"""Bloque 4.2b: CAPEX adoptado, amortización y censo de potencias publicadas."""
+"""Bloque 4.2b: CAPEX adoptado, amortización y censo de potencias publicadas."""
+from math import ceil
 from pathlib import Path
 
 import almacen_datos as datos
@@ -25,6 +26,44 @@ PRECIO = {
     "OP-130": sum(EQUILIBRADO_USD) / 2 / BCE_EUR_USD["2026-12-07"],
 }
 AUXILIARES = {"rugosimetro": 3999, "cortadora": 4357, "microscopio": 3000, "presetter": 10748}
+LAB = RECUENTO.with_name("metodo-humano-sup03.json")
+
+
+def dimensionar_laboratorio(lab):
+    horas = lab["calendario"]["horas_efectivas_anuales"]
+    resumen = lab["resumen_por_equipo"]
+    cargas = {k: resumen[k]["carga_equipo_h_anuales"] for k in (
+        "CMM", "extraccion_ISO_16232_Al", "extraccion_ISO_16232_Fe")}
+    cajas = {"CUL": [566.9, 270, 80.56], "TAP": [567, 270, 86], "CIG": [726.7, 152, 160]}
+    reservas = [100, 100, 150]
+    volumen = [max(eje) + extra for eje, extra in zip(zip(*cajas.values()), reservas)]
+    recorridos = [1000, 800, 600]
+    if any(v > r for v, r in zip(volumen, recorridos)):
+        raise ValueError("El volumen de medida excede el comparable CMM")
+    equipos = {}
+
+    def incluir(nombre, cantidad, precio, moneda):
+        cambio = {"GBP": GBP_EUR, "INR": INR_EUR, "USD": BCE_EUR_USD["2026-12-07"], "EUR": 1}[moneda]
+        unitario = round(precio / cambio, 2)
+        equipos[nombre] = {"unidades": cantidad, "precio_original": precio, "moneda": moneda,
+                           "unitario_eur": unitario, "capex_eur": round(cantidad * unitario, 2)}
+
+    incluir("CMM", ceil(cargas["CMM"] / horas), 47880, "GBP")
+    for metal in ("Al", "Fe"):
+        n = ceil(cargas[f"extraccion_ISO_16232_{metal}"] / horas)
+        incluir(f"cabina_{metal}", n, 20000, "USD")
+    # Cota conservadora: ocupar cada equipo compartido durante todo el ensayo.
+    carga_comun = sum(h for k, h in cargas.items() if k != "CMM")
+    comunes = ceil(carga_comun / horas)
+    incluir("estufa", comunes, 1778.22, "EUR")
+    incluir("balanza", comunes, 435000, "INR")
+    incluir("analisis_filtros", comunes, 25000, "USD")
+    total = round(sum(p["capex_eur"] for p in equipos.values()), 2)
+    return {"horas_disponibles": horas, "cargas_h": cargas, "cota_compartidos_h": carga_comun,
+            "cajas_mm": cajas, "reservas_mm": reservas, "medida_necesaria_mm": volumen,
+            "recorridos_orientados_mm": recorridos, "equipos": equipos, "capex_eur": total,
+            "amortizacion_anual_eur": _amort(total, LIS_COEF_MAX),
+            "cmm_con_carga_doble": ceil(2 * cargas["CMM"] / horas)}
 
 
 def leer_entradas():
@@ -33,7 +72,8 @@ def leer_entradas():
         encontrados = [p for p in rec["puestos"] if p["recurso"] == recurso]
         if len(encontrados) != 1 or encontrados[0]["unidades_validadas_des"] != PARQUE[puesto]:
             raise ValueError(f"El recuento DES contradice el parque cerrado para {puesto}")
-    return {"programa": entradas_cnc()["programa"], "parque": PARQUE.copy()}
+    return {"programa": entradas_cnc()["programa"], "parque": PARQUE.copy(),
+            "laboratorio": dimensionar_laboratorio(datos.load(LAB)["laboratorio_sup03"])}
 
 
 def evaluar(e, coef):
@@ -82,7 +122,11 @@ def calcular_modelo(e):
         delta = round((round(precio, 2) - round(PRECIO[puesto], 2)) * e["parque"][puesto], 2)
         sensibilidades[nombre] = {"delta_capex_eur": delta,
                                   "delta_amortizacion_anual_eur": _amort(delta, LIS_COEF_MAX)}
-    return {"fecha_consulta": FECHA, "entradas": e, "base": base, "sensibilidades": sensibilidades}
+    lab = e["laboratorio"]
+    total = round(base["total"]["capex_eur"] + lab["capex_eur"], 2)
+    return {"fecha_consulta": FECHA, "entradas": {k: e[k] for k in ("programa", "parque")},
+            "base": base, "sensibilidades": sensibilidades, "sup03": lab,
+            "con_laboratorio": {"capex_eur": total, "amortizacion_anual_eur": _amort(total, LIS_COEF_MAX)}}
 
 
 def calcular_censo_electrico(e):
@@ -104,13 +148,13 @@ def calcular_censo_electrico(e):
         fila("OP-100", 2, potencia_husillo_max_kw=22.4, aire_comprimido=None),
         fila("OP-120", 3),
         fila("OP-130", 2),
-        fila("CMM SUP-03", None),
+        fila("CMM SUP-03", e["laboratorio"]["equipos"]["CMM"]["unidades"]),
         fila("rugosimetro", 1),
         fila("cortadora", 1, potencia_kw=3),
         fila("microscopio", 1, iluminacion_kw=0.005),
         fila("presetter SUP-04", 1),
         fila("SUP-05-06", 0, variantes_kw=[11, 15]),
-        fila("extraccion PCCXL referencia", None, potencia_kw=2.6),
+        *(fila(k, p["unidades"]) for k, p in e["laboratorio"]["equipos"].items() if k != "CMM"),
     ]
     por_id = {x["id"]: x for x in equipos}
     return {

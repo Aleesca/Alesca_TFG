@@ -8,3 +8,15 @@ def test_capex_maquinaria_especial_base():
     assert sum(p["unidades"] for p in lineas if p["id"] == "OP-60/110") == 3
     assert all(p["id"] != "OP-95" for p in lineas)
     assert modelo["base"]["familias"]["planta"]["capex_eur"] == 22104
+
+
+def test_laboratorio_segrega_cabinas_y_comparte_medicion():
+    lab = mod.datos.load(mod.LAB)["laboratorio_sup03"]
+    resultado = mod.dimensionar_laboratorio(lab)
+    equipos = resultado["equipos"]
+    assert equipos["cabina_Al"]["unidades"] == equipos["cabina_Fe"]["unidades"] == 1
+    assert equipos["CMM"]["unidades"] == equipos["balanza"]["unidades"] == 1
+    assert resultado["medida_necesaria_mm"] == [826.7, 370, 310]
+    assert not equipos.keys() & mod.AUXILIARES.keys()
+    lab["calendario"]["horas_efectivas_anuales"] = 3000
+    assert mod.dimensionar_laboratorio(lab)["equipos"]["CMM"]["unidades"] == 2
