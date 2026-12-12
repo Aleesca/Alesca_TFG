@@ -171,7 +171,6 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         return {"eur_unidad_min": minimo / cambio, "eur_unidad_max": maximo / cambio}
 
     contrapunto_usd = 1895
-    tarifa_eur_km, distancia_km = 1.6824, 85.9
     partidas = {
         "cuarto_eje": intervalo(n_ejes, {
             "accionamiento": usd(3195, 3195),
@@ -186,13 +185,11 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
             "luneta_hidraulica": usd(17588.28, 17588.28),
             "extractor": usd(5295, 6295),
         }, "Contrapunto de serie no se suma de nuevo."),
-        "entrega_instalacion": intervalo(r["total_maquinas_activas_4_2a"], {
-            "transporte": {"eur_unidad_min": distancia_km * tarifa_eur_km, "eur_unidad_max": distancia_km * tarifa_eur_km},
+        "instalacion": intervalo(r["total_maquinas_activas_4_2a"], {
             "montaje": {"eur_unidad_min": 1330, "eur_unidad_max": 2 * 1330},
             "puesta_en_marcha": {"eur_unidad_min": 0.5 * 1460, "eur_unidad_max": 1460},
-        }, "Sin grúa específica ni transporte especial, sujetos a los accesos."),
+        }, "Sin transporte externo ni grúa de descarga."),
     }
-    partidas["entrega_instalacion"]["tarifa_transporte_eur_km"] = tarifa_eur_km
     complementos = {k: round(sum(p["capex_eur"][k] for p in partidas.values() if p["capex_eur"] is not None), 2) for k in ("min", "max")}
     capex_base = base["total_bloque_4_2a"]["capex_eur"]
     tapa = datos.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")["mecanizado_preliminar"]

@@ -11,7 +11,8 @@ def test_complementos_no_valoran_reserva():
     entradas = mod._leer_entradas()
     complementos = mod.calcular_modelo(entradas)["complementos_4_2a"]
     partidas = complementos["partidas"]
-    assert partidas["entrega_instalacion"]["unidades"] == 51
+    assert partidas["instalacion"]["unidades"] == 51
+    assert set(partidas["instalacion"]["componentes"]) == {"montaje", "puesta_en_marcha"}
     assert partidas["op20"]["unidades"] == 1
     assert partidas["configuracion_vmc"]["unidades"] == 13
     for extremo in ("min", "max"):

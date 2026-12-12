@@ -126,9 +126,7 @@ def evaluar(e, coef):
 def integrar(parque, subtotal):
     cnc = datos.load(DESTINO.with_name("costes-maquinaria-cnc-v300000.json"))
     partidas = cnc["complementos_4_2a"]["partidas"]
-    servicios = dict(partidas["entrega_instalacion"]["componentes"])
-    tarifa = partidas["entrega_instalacion"]["tarifa_transporte_eur_km"]
-    servicios["transporte"] = {"eur_unidad_min": 500 * tarifa, "eur_unidad_max": 1500 * tarifa}
+    servicios = partidas["instalacion"]["componentes"]
     torno = partidas["op20"]["componentes"]
     escenarios = {}
     for extremo in ("min", "max"):
@@ -136,9 +134,7 @@ def integrar(parque, subtotal):
         filas = {}
         for puesto, n in parque.items():
             ciclos = {"OP-30-50": 3, "OP-60/110": 2, "OP-90": 4}.get(puesto, 1)
-            flete_incierto = puesto in ("OP-30-50", "OP-70", "OP-90")
-            costes = {k: round(n * v[clave], 2) for k, v in servicios.items()
-                      if k != "transporte" or not flete_incierto or extremo == "max"}
+            costes = {k: round(n * v[clave], 2) for k, v in servicios.items()}
             costes["integracion"] = round(n * ciclos * servicios["puesta_en_marcha"][clave], 2)
             if puesto == "OP-100":
                 costes["luneta_y_preparacion"] = round(n * sum(
