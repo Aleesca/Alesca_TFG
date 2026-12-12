@@ -17,6 +17,7 @@ VOLUMENES_TALADRINA_ANO = (2, 3)
 CONCENTRACION_LAVADO = (0.02, 0.06)
 CAMBIOS_LAVADO_ANO = (4, 12)
 PRECIO_PET_CAJA = 125.00
+PRECIO_CALIBRACION_RUGOSIMETRO = 334.62
 
 
 def filtros_muestreo(lab):
@@ -97,6 +98,7 @@ def calcular() -> dict:
     vmc = cnc["configuracion_vmc"]["unidades"]
     ejes = cnc["cuarto_eje"]["unidades"]
     equipos = {p["id"]: p["unidades"] for p in especial["base"]["lineas"] if p["id"] in parque}
+    rugosimetros = next(p["unidades"] for p in especial["base"]["lineas"] if p["id"] == "rugosimetro")
     tornos = cnc["op20"]["unidades"] + equipos["OP-100"]
     taladros = equipos["OP-60/110"]
     manutencion = {p["id"]: p["cantidad"] for p in leer("estanterias-manutencion")["partidas"]}
@@ -150,6 +152,8 @@ def calcular() -> dict:
                   CAMBIOS_LAVADO_ANO[i], 82.89 / 20)
         for circuito, cajas in paquetes(filtros_muestreo(lab)[2]).items():
             linea("membranas_sup03", "pet_47_5um_" + circuito, 1, cajas, 1, PRECIO_PET_CAJA)
+        # Una calibración externa al año por hipótesis.
+        linea("calibracion_externa", "rugosimetro", rugosimetros, 1, 1, PRECIO_CALIBRACION_RUGOSIMETRO)
         for partida in partidas.values():
             partida["eur_ano"] = round(sum(x["eur_ano"] for x in partida["lineas"].values()), 2)
         total = round(sum(p["eur_ano"] for p in partidas.values()), 2)
