@@ -197,6 +197,8 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     corte_tapa = tapa["corte_planeado"]
     masa_fresa, longitud_fresa, rpm_max_fresa = 2.95, 63.0, 14000
     masa_portafresa, vuelo_portafresa, d1 = 2.3, 60.0, 85.0
+    masa_plaquitas = corte_tapa["plaquitas"] * 6.2 / 1000
+    masa_con_plaquitas = masa_fresa + masa_portafresa + masa_plaquitas
     # En el arco se conserva la holgura de la fresa más la diferencia de radios.
     # Tras el traslado, la pasada por JI1 es perpendicular a JI1–JI2.
     holgura_ji1 = tapa["holgura_ideal_fresa_zapata_mm"] + (corte_tapa["dcx_mm"] - d1) / 2
@@ -294,10 +296,12 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
             "longitud_mm": vuelo_portafresa + longitud_fresa,
             "margen_longitud_mm": limite_longitud - vuelo_portafresa - longitud_fresa,
             "masa_sin_plaquitas_kg": masa_fresa + masa_portafresa,
-            "margen_masa_sin_plaquitas_kg": round(limite_masa - masa_fresa - masa_portafresa, 2),
+            "masa_plaquitas_kg": masa_plaquitas,
+            "masa_con_plaquitas_kg": round(masa_con_plaquitas, 3),
+            "margen_masa_con_plaquitas_kg": round(limite_masa - masa_con_plaquitas, 3),
             "rpm_planeado": round(corte_tapa["n_rpm"], 1),
             "rpm_maxima_fresa": rpm_max_fresa,
-            "estado": "Cribado con BBT40 de doble contacto y posiciones alternas en la L2000. Pendientes fijación de la fresa, masa equipada y barrido CAM.",
+            "estado": "Cribado con BBT40 y plaquitas en posiciones alternas. Pendientes perno de retención, fijación de la fresa, zona del brazo y barrido CAM.",
         },
         "sensibilidad_puente_no_incluido": puente,
         "partidas": partidas,

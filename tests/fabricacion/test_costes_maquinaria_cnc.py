@@ -55,7 +55,7 @@ def test_giro_culata_con_hrt450_es_un_cribado_no_una_validacion():
 def test_fresa_de_tapa_cabe_en_el_atc_de_serie():
     atc = mod.calcular_modelo(mod._leer_entradas())["complementos_4_2a"]["cribado_atc_tap_01"]
     for margen in ("margen_diametral_posiciones_alternas_mm", "margen_longitud_mm",
-                   "margen_masa_sin_plaquitas_kg"):
+                   "margen_masa_con_plaquitas_kg"):
         assert atc[margen] > 0
     assert atc["rpm_planeado"] < atc["rpm_maxima_fresa"]
     assert min(atc["holgura_xy_d1_zapata_mm"].values()) > 0
