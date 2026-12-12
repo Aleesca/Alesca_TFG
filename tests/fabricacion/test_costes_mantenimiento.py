@@ -4,6 +4,7 @@ import calcular_costes_mantenimiento as mantenimiento
 def test_preventivo_completo_y_reposicion_del_parque_valorado():
     modelo = mantenimiento.calcular()
     assert sum(modelo["activos_plan_con_capex"].values()) == 104
+    assert modelo["auxiliares_sin_horas_asignadas"] == {"iniciales": 4, "adicionales_sup03": 6}
     for escenario in modelo["escenarios"].values():
         partidas = escenario["partidas"]
         horas = partidas["preventivo_externo"]["lineas"]
@@ -11,3 +12,13 @@ def test_preventivo_completo_y_reposicion_del_parque_valorado():
         assert partidas["taladrina"]["lineas"]["taladrado_l"]["unidades"] == 3
         assert partidas["repuestos"]["lineas"]["aceite_hrt450_l"]["unidades"] == 37
         assert partidas["portaherramientas"]["lineas"]["bot"]["unidades"] == 3
+
+
+def test_sensibilidades_separan_concentracion_y_renovacion():
+    modelo = mantenimiento.calcular()
+    sensibilidad = modelo["sensibilidades_independientes"]
+    concentracion = sensibilidad["concentracion_taladrina_5_a_10_pct"]
+    volumen = sensibilidad["volumenes_taladrina_2_a_3"]
+    assert concentracion["base_eur_ano"] == volumen["base_eur_ano"]
+    assert concentracion["delta_eur_ano"] > volumen["delta_eur_ano"] > 0
+    assert sensibilidad["vida_filtro_5_a_3_anos"]["base_eur_ano"] < modelo["escenarios"]["min"]["partidas"]["repuestos"]["eur_ano"]

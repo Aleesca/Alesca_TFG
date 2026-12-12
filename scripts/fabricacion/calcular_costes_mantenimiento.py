@@ -7,6 +7,12 @@ from calcular_costes_maquinaria_cnc import BCE_EUR_USD
 
 CARPETA = Path(__file__).resolve().parents[2] / "data/costes/resultados"
 DESTINO = CARPETA / "costes-mantenimiento-v300000.json"
+VIDA_ANOS = (5, 3)
+VIDA_HUSILLO_ANOS = (10, 5)
+CONCENTRACION_TALADRINA = (0.05, 0.10)
+VOLUMENES_TALADRINA_ANO = (2, 3)
+CONCENTRACION_LAVADO = (0.02, 0.06)
+CAMBIOS_LAVADO_ANO = (4, 12)
 
 
 def calcular() -> dict:
@@ -59,18 +65,19 @@ def calcular() -> dict:
 
         tarifa = (50, 75)[i]
         linea("preventivo_externo", "con_capex", 1, horas, 1, tarifa)
-        renovacion = 1 / (5, 3)[i]
+        renovacion = 1 / VIDA_ANOS[i]
         linea("repuestos", "kit_filtro_estandar", vmc + tornos + taladros, 1, renovacion, 499.95 / cambio)
         linea("repuestos", "aceite_hrt450_l", ejes, 4.16, 0.5, 99.95 / 3.78 / cambio)
         linea("repuestos", "rueda_contrapesada", residuales, 2, (0.5, 1)[i], 582.26 / cambio)
+        linea("repuestos", "reconstruccion_husillo_vmc", vmc, 1, 1 / VIDA_HUSILLO_ANOS[i], (4800, 7200)[i] / cambio)
         linea("portaherramientas", "bt40", vmc + taladros, 30, renovacion, (43, 55.88)[i])
         linea("portaherramientas", "bot", tornos, 12, renovacion, (364.97, 404.95)[i] / cambio)
         for nombre, unidades, litros in (("vmc", vmc, 360), ("torno", tornos, 208), ("taladrado", taladros, 208)):
-            linea("taladrina", nombre + "_l", unidades, litros * (0.05, 0.10)[i],
-                  (2, 3)[i], 172.48 / 20)
+            linea("taladrina", nombre + "_l", unidades, litros * CONCENTRACION_TALADRINA[i],
+                  VOLUMENES_TALADRINA_ANO[i], 172.48 / 20)
         for puesto, litros in (("CUL-03", 1480), ("TAP-03", 500), ("OP-120", 780)):
-            linea("lavado", puesto, parque[puesto], litros * (0.02, 0.06)[i],
-                  (4, 12)[i], 82.89 / 20)
+            linea("lavado", puesto, parque[puesto], litros * CONCENTRACION_LAVADO[i],
+                  CAMBIOS_LAVADO_ANO[i], 82.89 / 20)
         for partida in partidas.values():
             partida["eur_ano"] = round(sum(x["eur_ano"] for x in partida["lineas"].values()), 2)
         total = round(sum(p["eur_ano"] for p in partidas.values()), 2)
@@ -78,12 +85,33 @@ def calcular() -> dict:
             "partidas": partidas,
             "eur_ano": total,
         }
+    minimo = escenarios["min"]["partidas"]
+    def sensibilidad(base, razon):
+        alternativo = round(base * razon, 2)
+        return {"base_eur_ano": base, "alternativo_eur_ano": alternativo,
+                "delta_eur_ano": round(alternativo - base, 2)}
+
+    sensibilidades = {
+        "vida_filtro_5_a_3_anos": sensibilidad(minimo["repuestos"]["lineas"]["kit_filtro_estandar"]["eur_ano"], VIDA_ANOS[0] / VIDA_ANOS[1]),
+        "vida_husillo_10_a_5_anos": sensibilidad(minimo["repuestos"]["lineas"]["reconstruccion_husillo_vmc"]["eur_ano"], VIDA_HUSILLO_ANOS[0] / VIDA_HUSILLO_ANOS[1]),
+        "vida_portaherramientas_5_a_3_anos": sensibilidad(minimo["portaherramientas"]["eur_ano"], VIDA_ANOS[0] / VIDA_ANOS[1]),
+        "concentracion_taladrina_5_a_10_pct": sensibilidad(minimo["taladrina"]["eur_ano"], CONCENTRACION_TALADRINA[1] / CONCENTRACION_TALADRINA[0]),
+        "volumenes_taladrina_2_a_3": sensibilidad(minimo["taladrina"]["eur_ano"], VOLUMENES_TALADRINA_ANO[1] / VOLUMENES_TALADRINA_ANO[0]),
+        "concentracion_lavado_2_a_6_pct": sensibilidad(minimo["lavado"]["eur_ano"], CONCENTRACION_LAVADO[1] / CONCENTRACION_LAVADO[0]),
+        "cambios_lavado_4_a_12": sensibilidad(minimo["lavado"]["eur_ano"], CAMBIOS_LAVADO_ANO[1] / CAMBIOS_LAVADO_ANO[0]),
+    }
     return {
         "nivel": 3, "fecha_consulta": "2026-12-12",
         "alcance": "Preventivo externo de todo el parque valorado y cesta parcial de reposición.",
         "activos_plan": plan["activos_totales"],
         "activos_plan_con_capex": valorados,
+        "auxiliares_sin_horas_asignadas": {
+            "iniciales": sum(p["unidades"] for p in especial["base"]["lineas"]
+                             if p["familia"] == "planta"),
+            "adicionales_sup03": sum(p["unidades"] for p in especial["sup03"]["equipos"].values()),
+        },
         "escenarios": escenarios,
+        "sensibilidades_independientes": sensibilidades,
     }
 
 
