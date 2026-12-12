@@ -636,8 +636,8 @@ importes aquí; gastos compartidos por uso).
 ## Plazas de espera con lavado dedicado
 
 En el [piloto integrado](criterio-modelado-evaluacion.md#averías-con-lavado-dedicado),
-las `23` esperas finitas respetan su tope (`15` lo alcanzan: `WIP-CUL-1` `8/24`,
-`WIP-TAP-1` `24/24`, `WIP-CIG-1` `48/48`, `WIP-CIG-2A` `40/72`, `WIP-CIG-2B`
+las `23` esperas finitas respetan su tope (`13` lo alcanzan: `WIP-CUL-1` `8/24`,
+`WIP-TAP-1` `24/24`, `WIP-CIG-1` `48/48`, `WIP-CIG-2A` `36/72`, `WIP-CIG-2B`
 `108/108`, `WIP-CIG-3` `8/24` y `ESP-CUL-*` `12/12` pz/extremo), igual que las
 tres colas acotadas a `12` pz (`CUL-03` `12/12`, `TAP-02` `4/12` nom. / `12/12`
 av., `OP-60/110` `12/12`, salida de `OP-60/110` abierta) con vaciado completo.
