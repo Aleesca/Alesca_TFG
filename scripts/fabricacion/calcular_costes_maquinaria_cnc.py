@@ -195,10 +195,14 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     partidas["entrega_instalacion"]["tarifa_transporte_eur_km"] = tarifa_eur_km
     complementos = {k: round(sum(p["capex_eur"][k] for p in partidas.values() if p["capex_eur"] is not None), 2) for k in ("min", "max")}
     capex_base = base["total_bloque_4_2a"]["capex_eur"]
-    corte_tapa = datos.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")["mecanizado_preliminar"]["corte_planeado"]
-    # Catálogo Sandvik 2020 de la fresa y portafresa Showa BT40-SMB38.1-060.
+    tapa = datos.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")["mecanizado_preliminar"]
+    corte_tapa = tapa["corte_planeado"]
     masa_fresa, longitud_fresa, rpm_max_fresa = 2.95, 63.0, 14000
-    masa_portafresa, vuelo_portafresa = 2.6, 60.0
+    masa_portafresa, vuelo_portafresa, d1 = 2.3, 60.0, 85.0
+    # En el arco se conserva la holgura de la fresa más la diferencia de radios.
+    # Tras el traslado, la pasada por JI1 es perpendicular a JI1–JI2.
+    holgura_ji1 = tapa["holgura_ideal_fresa_zapata_mm"] + (corte_tapa["dcx_mm"] - d1) / 2
+    holgura_ji2 = holgura_ji1 + tapa["separacion_JI1_JI2_mm"] - tapa["radio_arco_mm"]
     # Ficha Lagun L2000: ATC con posiciones alternas.
     limite_masa, limite_longitud, limite_diametro = 8.0, 300.0, 150.0
     puente_usd = 14800
@@ -231,17 +235,19 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         "fecha_consulta": "2026-12-12",
         "cribado_geometrico_cul_01_3": geometria,
         "cribado_atc_tap_01": {
-            "fresa": "Sandvik RA200-114R38-13M",
-            "portafresa": "Showa BT40-SMB38.1-060",
+            "fresa": "Sandvik " + corte_tapa["fresa"],
+            "portafresa": "BIG-PLUS BBT40-FMB38.1-60",
+            "diametro_d1_portafresa_mm": d1,
+            "holgura_xy_d1_zapata_mm": {"JI1": holgura_ji1, "JI2": round(holgura_ji2, 3)},
             "diametro_dcx_mm": corte_tapa["dcx_mm"],
-            "margen_diametral_posiciones_alternas_mm": limite_diametro - corte_tapa["dcx_mm"],
+            "margen_diametral_posiciones_alternas_mm": limite_diametro - max(corte_tapa["dcx_mm"], d1),
             "longitud_mm": vuelo_portafresa + longitud_fresa,
             "margen_longitud_mm": limite_longitud - vuelo_portafresa - longitud_fresa,
             "masa_sin_plaquitas_kg": masa_fresa + masa_portafresa,
             "margen_masa_sin_plaquitas_kg": round(limite_masa - masa_fresa - masa_portafresa, 2),
             "rpm_planeado": round(corte_tapa["n_rpm"], 1),
             "rpm_maxima_fresa": rpm_max_fresa,
-            "estado": "cabe en el ATC de serie de L2000 con posiciones alternas; portafresa BT40 sin acreditar en el husillo BBT40",
+            "estado": "Cribado con BBT40 de doble contacto y posiciones alternas en la L2000. Pendientes fijación de la fresa, masa equipada y barrido CAM.",
         },
         "sensibilidad_puente_no_incluido": puente,
         "partidas": partidas,

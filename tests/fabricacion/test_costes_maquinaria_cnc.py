@@ -45,3 +45,4 @@ def test_fresa_de_tapa_cabe_en_el_atc_de_serie():
                    "margen_masa_sin_plaquitas_kg"):
         assert atc[margen] > 0
     assert atc["rpm_planeado"] < atc["rpm_maxima_fresa"]
+    assert min(atc["holgura_xy_d1_zapata_mm"].values()) > 0
