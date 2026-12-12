@@ -126,6 +126,16 @@ de montaje. Los tres apoyos Ø12 × 20 mm conservan las coordenadas de
 CUL-A. Los 40 mm hasta el plano quedan disponibles para su base y fijación,
 sin definir su construcción. No se han modelado las bridas ni los topes.
 
+Los apoyos están en Y = ±80 mm y quedan a 66,4 mm de los bordes de la
+placa. PF-CUL-J ocupa Y = −125…145 mm y deja 27,4 y 7,4 mm hasta esos
+bordes. Solo la caja conceptual vuela 27,6 mm por lado y ningún apoyo
+queda bajo ese voladizo. El radio máximo respecto del eje es 204,05 mm en
+PF-CUL-J y 201,95 mm en CUL-E-02, dentro de los 240,83 mm de la caja.
+Bajo el plano no hay nada modelado y en la posición retirada nada supera
+la caja. Por tanto, con los elementos modelados no hace falta subplaca
+ni se consume el margen de 57,90 mm de la L2000. Quedan sin comprobar
+bridas, bases de apoyo, el cuerpo del divisor y el apoyo exterior.
+
 En Fusion 2706.1.17 se reimportaron PF-CUL-J y CUL-E-02. El intervalo de
 altura de ambas piezas es 167,10–437,10 mm a +90° y 147,10–417,10 mm a
 −90°. En la pieza terminada, las sondas Ø12 con penetración de 0,1 mm
