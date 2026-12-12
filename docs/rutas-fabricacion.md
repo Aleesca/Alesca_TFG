@@ -120,21 +120,84 @@ retirado. Los 205,91 mm de radio del registro inicial corresponden a
 situar A en Z = 0. No se trasladan al puente con la superficie en el eje.
 
 El modelo muestra la salida de corte en X = −533,5 mm sobre CUL-E-02.
-Para ver la otra posición, ocultar los nueve cuerpos A+90 y mostrar los
-nueve A−90. El plano transparente de 700 × 304,8 mm representa la cara
+Para ver la otra posición, ocultar los 21 cuerpos A+90 y mostrar los
+21 A−90. El plano transparente de 700 × 304,8 mm representa la cara
 de montaje. Los tres apoyos Ø12 × 20 mm conservan las coordenadas de
-CUL-A. Los 40 mm hasta el plano quedan disponibles para su base y fijación,
-sin definir su construcción. No se han modelado las bridas ni los topes.
+CUL-A. Los tres cilindros transparentes «Limite base» representan el espacio
+disponible entre el plano del puente y los apoyos, de Z = −60 a −20 mm.
+Los topes no están modelados.
+
+Para bases circulares coaxiales e iguales, el ancho de placa limita el radio
+a 152,4 − 80 = 72,4 mm. Con Ø144,8 mm se agota el margen lateral y quedan
+27,6 mm hasta el extremo más próximo en X. Al medir en Fusion a ±90° quedan
+111,325 mm entre las envolventes 1 y 3 y 20 mm entre cada una y CUL-E-02.
+En la pasada recta, el plato, el cuello y el porta quedan por encima de
+Z = −20 mm en coordenadas de pieza. El husillo empieza en |Y| = 260 mm,
+fuera de los 152,4 mm que alcanzan las bases. El límite geométrico no
+reserva espacio para el anclaje ni fija el diámetro de fabricación.
 
 Los apoyos están en Y = ±80 mm y quedan a 66,4 mm de los bordes de la
 placa. PF-CUL-J ocupa Y = −125…145 mm y deja 27,4 y 7,4 mm hasta esos
 bordes. Solo la caja conceptual vuela 27,6 mm por lado y ningún apoyo
 queda bajo ese voladizo. El radio máximo respecto del eje es 204,05 mm en
 PF-CUL-J y 201,95 mm en CUL-E-02, dentro de los 240,83 mm de la caja.
-Bajo el plano no hay nada modelado y en la posición retirada nada supera
-la caja. Por tanto, con los elementos modelados no hace falta subplaca
-ni se consume el margen de 101,90 mm de la VF-6/40. Quedan sin comprobar
-bridas, bases de apoyo, el cuerpo del divisor y el apoyo exterior.
+Los apoyos y las bridas permanecen dentro de la caja. Para alojarlos
+no hace falta subplaca ni se consume el margen de 101,90 mm de la VF-6/40.
+La fijación y la resistencia
+de las bases quedan fuera del diseño geométrico de estudio.
+
+**Bridas superiores durante las pasadas laterales.** Desde los cierres
+acabados en Z = 80,559 mm quedan 19,441 mm hasta el techo de la caja.
+Para comprobar el acceso se representan tres contactos Ø12 × 6 mm sobre
+los apoyos A y dos travesaños desmontables de 20 mm de ancho y 13,441 mm
+de alto en Y = ±80 mm. Cada uno descansa en dos pilares de 20 × 20 mm
+centrados en X = −635 y 20 mm. La separación mínima en X entre pilares
+y envolventes de base es 2,6 mm. Estas dimensiones delimitan una hipótesis
+de espacio para CUL-01.3, sin dimensionar el mecanismo ni su rigidez.
+
+En Fusion, a ±90°, cada sonda Ø12 penetra 0,1 mm en el cierre de CUL-E-02
+y ocupa 11,309734 mm³, correspondientes al disco completo. Los travesaños
+dejan 6 mm hasta la pieza y 3 mm hasta PF-CUL-J. Los contactos requieren
+los cierres ya mecanizados. Las cajas de los nueve cuerpos de apriete de
+cada posición quedan fuera de las cajas barridas en X por los cuatro
+elementos de herramienta. El plato llega a Z = 68,7 mm, 11,859 mm por
+debajo del contacto. Los pilares quedan fuera del tramo barrido por el
+plato en X y el husillo fuera de los pilares en Y. Esta comprobación
+no cubre el cambio de apriete entre operaciones ni las trayectorias de CUL-01.4.
+
+**Extremos del puente.** En Fusion se midieron las proyecciones en X
+respecto de los planos X = −650 y +50 mm. Las bridas dejan 5 y 20 mm,
+respectivamente, y las bases límite 27,6 y 57,6 mm. Durante la pasada
+completa, el husillo Ø120 abarca X = −593,5…−10 mm y deja 56,5 y 60 mm.
+El giro alrededor de X conserva las proyecciones del montaje.
+
+**Divisor a la derecha.** Se usa la orientación del [Stallion 12-48](https://www.trunniontable.com/_files/ugd/d314d4_77c3c39e2e4346f59244d3d5f833bd13.pdf).
+La placa de unión de 2 pulgadas entre el extremo X = 50 mm y el plato
+sitúa su cara en X = 100,8 mm. En las vistas superior y lateral de la
+[HRT450, revisión A de 2016, p. 1](https://www.haas.co.uk/wp-content/uploads/2019/10/HRT450_Dimensions.pdf#page=1)
+la carcasa queda detrás de esa cara. Se toma la profundidad total de
+286 mm y la altura de 568 mm. Para cubrir cualquier posición transversal
+del eje dentro de los 725 mm de ancho, se reservan 725 mm a cada lado.
+La caja de comprobación ocupa X = 100,8…386,8 mm, Y = ±725 mm y
+Z = 0…568 mm sobre mesa. En Fusion se puede mostrar «HRT450 | Limite
+conservador de carcasa y plato» junto al plano frontal Ø450 mm.
+
+En las dos posiciones, la caja deja 70,8 mm hasta las bridas y 145,319 mm
+hasta CUL-E-02. El husillo en X = −70 mm es el elemento más próximo
+de la herramienta y deja 110,8 mm. La separación axial se conserva
+durante la retirada en Y y el indexado con la herramienta aparcada
+dentro del intervalo de X. El resultado depende de esa revisión y
+orientación, sin accesorios salientes ni comprobación de la tornillería.
+
+**Apoyo exterior a la izquierda.** En el alzado del Stallion el apoyo
+y la placa de extremo quedan fuera del vano. En Fusion se ocupó todo el
+paso a la izquierda de X = −650 mm en la zona del montaje. A ±90° quedan
+5 mm hasta pilares y travesaños, 27,6 mm hasta las bases límite, 38,581 mm
+hasta CUL-E-02 y 56,5 mm hasta el husillo en la salida. Los 5 mm son
+la reserva axial si se conserva la disposición del alzado. La cota de
+2,5 pulgadas corresponde al soporte y no se suma a esa reserva. Si el
+apoyo adaptado a 292,10 mm de altura o sus anclajes entran 5 mm o más
+en el vano, la separación por X deja de bastar para descartar el choque.
 
 En Fusion 2706.1.17 se reimportaron PF-CUL-J y CUL-E-02. El intervalo de
 altura de ambas piezas es 167,10–437,10 mm a +90° y 147,10–417,10 mm a

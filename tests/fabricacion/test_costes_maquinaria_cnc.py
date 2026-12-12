@@ -29,6 +29,18 @@ def test_giro_culata_con_hrt450_es_un_cribado_no_una_validacion():
     assert giro["margen_mesa_sin_subplaca_mm"] is None
     assert giro["trayectoria_corte_cul_01_3"]["longitud_corte_x_mm"] == 463.5
     montaje = giro["montaje_indexado"]
+    bases = montaje["limite_bases_coaxiales"]
+    assert (bases["diametro_sin_margen_mm"], bases["altura_mm"]) == (144.8, 40)  # Sólidos de Fusion.
+    assert bases["margen_lateral_y_mm"] == 0 < bases["separacion_libre_minima_mm"]
+    bridas = montaje["bridas_de_estudio"]
+    assert bridas["margen_con_zapata_de_20_mm"] < 0 < bridas["altura_travesano_mm"]
+    assert bridas["separacion_x_pilar_base_mm"] > 0
+    axial = montaje["margenes_axiales_x_mm"]
+    assert all(0 < b < h for b, h in zip(axial["bridas"], axial["herramienta_en_pasada"], strict=True))
+    divisor = montaje["divisor_derecho"]
+    # Distancias medidas contra la envolvente del divisor en Fusion.
+    assert divisor["separacion_bridas_mm"] == pytest.approx(70.8)
+    assert divisor["separacion_herramienta_mm"] == pytest.approx(110.8)
     assert montaje["recorrido_z_utilizado_mm"] == 210
     assert montaje["limites"]["L2000"]["margen_superior_retirada_mm"] == 257.9
     for maquina in ("VF-6/40", "VF-6/50"):

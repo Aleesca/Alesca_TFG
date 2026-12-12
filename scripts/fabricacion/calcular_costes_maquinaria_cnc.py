@@ -1,6 +1,7 @@
 """Estima el CAPEX y amortización lineal (LIS) de maquinaria CNC general (Bloque 4.2a) y el censo eléctrico inicial (Bloque 3) para V300000."""
 
 from fractions import Fraction
+from itertools import combinations
 from math import hypot
 from pathlib import Path
 
@@ -204,6 +205,58 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     limite_masa, limite_longitud, limite_diametro = 8.0, 300.0, 150.0
     puente_usd = 14800
     longitud_max, ancho_puente = 48 * 25.4, 12 * 25.4
+    casos = datos.load(ROOT / "data/fabricacion/casos-comprobacion-amarres.json")["casos"]
+    apoyo = next(c for c in casos if c["identificador"] == "CUL-APOYO-INFERIOR")
+    puntos = [p["punto_mm"] for p in apoyo["comprobacion_geometrica"]["puntos"]]
+    separacion = min(hypot(x - u, y - v) for (x, y, _), (u, v, _) in combinations(puntos, 2))
+    borde_x = min(min(x - x0, x1 - x) for x, _, _ in puntos)
+    borde_y = ancho_puente / 2 - max(abs(y) for _, y, _ in puntos)
+    radio_base = min(borde_x, borde_y, separacion / 2)
+    alto_apoyo = 20.0
+    mediciones = datos.load(ROOT / "data/fabricacion/mediciones-cad-operaciones-fusion.json")
+    cierres = mediciones["comprobacion_cierres_culata_2026_10_28"]["contactos"]
+    superiores = [c["punto_mm"] for c in cierres]
+    if sorted(p[:2] for p in superiores) != sorted(p[:2] for p in puntos):
+        raise ValueError("Las bridas de CUL-A deben quedar sobre los tres apoyos")
+    z_cierre = max(p[2] for p in superiores)
+    alto_contacto, lado_pilar = 6.0, 20.0
+    pilares_x = (-635.0, 20.0)
+    radio_herramienta = max(fresa[k] for k in (
+        "diametro_mm", "cuello_diametro_mm", "porta_diametro_mm", "husillo_diametro_mm")) / 2
+    axial = {
+        "extremos_puente": [x0, x1],
+        "bridas": [min(pilares_x) - lado_pilar / 2 - x0, x1 - max(pilares_x) - lado_pilar / 2],
+        "herramienta_en_pasada": [x_salida - radio_herramienta - x0, x1 - x_entrada - radio_herramienta],
+        "alcance": "Distancias a los planos extremos del puente, sin incluir las placas de unión.",
+    }
+    geometria["montaje_indexado"]["margenes_axiales_x_mm"] = axial
+    espesor_union = 2 * 25.4
+    geometria["montaje_indexado"]["divisor_derecho"] = {
+        "espesor_union_mm": espesor_union,
+        "x_frente_plato_mm": x1 + espesor_union,
+        "separacion_bridas_mm": axial["bridas"][1] + espesor_union,
+        "separacion_herramienta_mm": axial["herramienta_en_pasada"][1] + espesor_union,
+        "alcance": "HRT450 a la derecha, con cuerpo tras el frente del plato. No cubre el apoyo izquierdo ni accesorios.",
+    }
+    geometria["montaje_indexado"]["bridas_de_estudio"] = {
+        "contactos_mm": superiores,
+        "altura_contacto_mm": alto_contacto,
+        "margen_con_zapata_de_20_mm": round(z_max - z_cierre - alto_apoyo, 3),
+        "altura_travesano_mm": round(z_max - z_cierre - alto_contacto, 3),
+        "lado_pilar_mm": lado_pilar,
+        "centros_pilares_x_mm": list(pilares_x),
+        "separacion_x_pilar_base_mm": round(min(abs(x - u) for x, _, _ in puntos for u in pilares_x)
+                                            - lado_pilar / 2 - radio_base, 3),
+        "alcance": "Envolventes para las pasadas laterales tras acabar los cierres, sin cálculo de apriete.",
+    }
+    geometria["montaje_indexado"]["limite_bases_coaxiales"] = {
+        "altura_mm": min(z for _, _, z in puntos) - alto_apoyo - z_min,
+        "diametro_sin_margen_mm": round(2 * radio_base, 3),
+        "margen_extremo_x_mm": round(borde_x - radio_base, 3),
+        "margen_lateral_y_mm": round(borde_y - radio_base, 3),
+        "separacion_libre_minima_mm": round(separacion - 2 * radio_base, 3),
+        "alcance": "Envolventes iguales sobre el plano del puente, sin seleccionar bases ni fijaciones.",
+    }
     radio_montado = hypot(ancho / 2, z_max - z_min)
     neto = puente_usd - contrapunto_usd
     puente = intervalo(n_ejes, {
