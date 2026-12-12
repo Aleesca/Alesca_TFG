@@ -5,6 +5,8 @@ from pathlib import Path
 
 import almacen_datos as datos
 from calcular_costes_maquinaria_cnc import BCE_EUR_USD
+from calcular_costes_estanterias_manutencion import TECNICO
+from calcular_costes_maquinaria_especial import LAB
 
 CARPETA = Path(__file__).resolve().parents[2] / "data/costes/resultados"
 DESTINO = CARPETA / "costes-mantenimiento-v300000.json"
@@ -16,16 +18,16 @@ CONCENTRACION_LAVADO = (0.02, 0.06)
 CAMBIOS_LAVADO_ANO = (4, 12)
 
 
-def sensibilidad_membranas(lab):
+def sensibilidad_membranas(lab, series_ano):
     auditorias = {a["familia"]: a for a in lab["auditorias"]
                   if a["equipo"].startswith("extraccion_")}
     muestras = {k: ceil(a["muestras_anuales"]) for k, a in auditorias.items()}
     # Dos fracciones en acero para separar galerías y resto de la pieza.
     filtros = {"Al": muestras["CUL"] + muestras["TAP"], "Fe": 2 * muestras["CIG"]}
-    calendario = lab["calendario"]
+
     escenarios = {}
-    for nombre, intervalo in (("diario", 24), ("por_turno", 8)):
-        series = ceil(calendario["horas_nominales_anuales"] / intervalo)
+    for nombre, series in series_ano.items():
+
         blancos = {"Al": series, "Fe": 2 * series}
         paquetes = {k: ceil((filtros[k] + blancos[k]) / 100) for k in filtros}
         horas = {}
@@ -46,14 +48,39 @@ def sensibilidad_membranas(lab):
     return {"muestras": muestras, "filtros_sin_blancos": filtros, "escenarios": escenarios}
 
 
+def sensibilidad_t300(fisicos, series_ano):
+    celda = datos.load(TECNICO)["sensibilidades"]["1_carga_oportunidad_5pct"]["detalle"]["CUL01_CELDA"]
+    if celda["activos"] + celda["standby"] != fisicos:
+        raise ValueError("El parque de célula difiere del valorado en manutención")
+    activos = celda["activos"]
+    precios = {"LK": 731.90, "MM": 746.40}
+    umbral = 1000
+    rueda = 67.90
+    escenarios = {}
+    for escenario, series in series_ano.items():
+        ciclos = activos * series
+        escenarios[escenario] = {
+            "ciclos_flota_ano": ciclos,
+            "baterias_equivalentes_al_umbral": ciclos / umbral,
+            "eur_ano_al_umbral": {k: round(ciclos / umbral * precio, 2) for k, precio in precios.items()},
+        }
+    return {"parque": celda, "bateria_eur": precios, "umbral_ciclos": umbral,
+            "rueda_eur": rueda, "una_rueda_por_activo_eur": round(rueda * activos, 2),
+            "escenarios": escenarios}
+
+
 def calcular() -> dict:
     def leer(nombre):
         return datos.load(CARPETA / f"costes-{nombre}-v300000.json")
 
     laboral = leer("laboral")["parametros_internos_nivel_1"]
+    lab = datos.load(LAB)["laboratorio_sup03"]
     horas = laboral["mantenimiento_preventivo_h"]["fuera_turno_bloque_4_4"]
     cnc = leer("maquinaria-cnc")["complementos_4_2a"]["partidas"]
     especial = leer("maquinaria-especial")
+    programa = especial["entradas"]["programa"]
+    dias = programa["dias_laborables_ano"]
+    series_ano = {"diario": dias, "por_turno": dias * programa["turnos_dia"]}
     parque = especial["entradas"]["parque"]
     vmc = cnc["configuracion_vmc"]["unidades"]
     ejes = cnc["cuarto_eje"]["unidades"]
@@ -143,8 +170,8 @@ def calcular() -> dict:
         },
         "escenarios": escenarios,
         "sensibilidades_independientes": sensibilidades,
-        "membranas_fuera_total": sensibilidad_membranas(datos.load(
-            CARPETA.parents[1] / "fabricacion/resultados/metodo-humano-sup03.json")["laboratorio_sup03"]),
+        "membranas_fuera_total": sensibilidad_membranas(lab, series_ano),
+        "t300_fuera_total": sensibilidad_t300(manutencion["CUL01_CELDA"], series_ano),
     }
 
 
