@@ -93,24 +93,36 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     n_ejes = r["cul_01_a"] + r["cul_01_cierres"]
     n_vmc = r["cul_01_total"] + r["tap_01"]
 
-    # Caja de planificación del útil y pieza de CUL-01.3, respecto al eje A.
-    largo, semiancho, z_extremo = 700.0, 180.0, 100.0
-    radio = hypot(semiancho, z_extremo)
-    altura_eje = 292.10
+    # Caja y trayectoria de planificación de CUL-01.3, en coordenadas de pieza.
+    largo = 700.0
     recorrido_x, recorrido_yz = 2000.0, 820.0
+    x_entrada, x_salida = -70.0, -533.5
+    ancho, z_min, z_max = 360.0, -60.0, 100.0
+    altura, retirada = 292.10, 500.0
+    radio = hypot(ancho / 2, max(abs(z_min), abs(z_max)))
     geometria = {
-        "caja_util_pieza_mm": {"largo": largo, "ancho": semiancho * 2, "z_min": -60.0, "z_max": z_extremo},
-        "altura_eje_hrt450_mm": altura_eje,
-        "radio_barrido_mm": round(radio, 2),
-        "diametro_barrido_mm": round(2 * radio, 2),
-        "margen_mesa_sin_subplaca_mm": round(altura_eje - radio, 2),
+        "caja_util_pieza_mm": {"largo": largo, "ancho": ancho, "z_min": z_min, "z_max": z_max},
+        "altura_eje_hrt450_mm": altura,
+        "hipotesis_a_centrado_en_ancho_z_cero": {
+            "radio_mm": round(radio, 2), "margen_mesa_mm": round(altura - radio, 2),
+            "retirada_mm": retirada, "margen_frente_mm": round(retirada - radio, 2),
+            "altura_frente_retirado_sobre_mesa_mm": altura + retirada,
+        },
+        "posicion_eje_a_en_pieza_mm": None,
+        "radio_barrido_mm": None,
+        "margen_mesa_sin_subplaca_mm": None,
+        "trayectoria_corte_cul_01_3": {
+            "x_entrada_pieza_mm": x_entrada,
+            "x_salida_pieza_mm": x_salida,
+            "longitud_corte_x_mm": abs(x_salida - x_entrada),
+            "z_pieza_mm": 37.2,
+            "indexado_grados": [90, -90],
+        },
         "recorrido_y_lagun_mm": recorrido_yz,
         "recorrido_z_lagun_mm": recorrido_yz,
         "recorrido_x_lagun_mm": recorrido_x,
         "diferencia_x_caja_mm": recorrido_x - largo,
-        "diferencia_y_diametro_barrido_mm": round(recorrido_yz - 2 * radio, 2),
-        "diferencia_z_diametro_barrido_mm": round(recorrido_yz - 2 * radio, 2),
-        "estado": "cribado conceptual; faltan geometría del puente, posición del husillo, largo de herramienta y márgenes de maniobra para acreditar accesibilidad y carrera útil",
+        "estado": "cribado conceptual; faltan posición del eje A en la pieza, geometría del puente, posición del husillo, largo de herramienta y márgenes de maniobra para acreditar giro, accesibilidad y carrera útil",
     }
 
     def intervalo(unidades: int, componentes: dict, excluido: str) -> dict:
@@ -153,6 +165,10 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     }
     complementos = {k: round(sum(p["capex_eur"][k] for p in partidas.values() if p["capex_eur"] is not None), 2) for k in ("min", "max")}
     capex_base = base["total_bloque_4_2a"]["capex_eur"]
+    masa_fresa, masa_portafresa, masa_plaquita = 4.49, 4.6, 0.00559
+    numero_plaquitas, limite_masa_atc = 16, 13.6
+    masa_parcial = masa_fresa + masa_portafresa + numero_plaquitas * masa_plaquita
+    longitud_fresa, vuelo_portafresa = 63.0, 50.0
     return {
         "fecha_consulta": "2026-12-12",
         "cribado_geometrico_cul_01_3": geometria,
@@ -160,15 +176,23 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
             "fresa": "Sandvik R245-160Q40-12H",
             "diametro_nominal_mm": 160.0,
             "diametro_maximo_fresa_mm": 172.5,
-            "longitud_funcional_mm": 63.0,
-            "masa_cuerpo_catalogo_2017_kg": 4.49,
+            "longitud_funcional_mm": longitud_fresa,
+            "vuelo_portafresa_mm": vuelo_portafresa,
+            "longitud_nominal_caras_en_contacto_mm": vuelo_portafresa + longitud_fresa,
+            "masa_cuerpo_catalogo_2017_kg": masa_fresa,
+            "portafresa_comparador": "BT50-FMC40-50",
+            "masa_portafresa_kg": masa_portafresa,
+            "numero_plaquitas": numero_plaquitas,
+            "masa_plaquita_kg": masa_plaquita,
+            "masa_parcial_sin_tornillos_kg": round(masa_parcial, 5),
+            "margen_masa_parcial_kg": round(limite_masa_atc - masa_parcial, 5),
             "diametro_atc_lagun_alterno_mm": 150.0,
             "diametro_atc_haas_vf6_50_bolsillos_libres_mm": 254.0,
-            "limite_masa_atc_haas_vf6_50_kg": 13.6,
+            "limite_masa_atc_haas_vf6_50_kg": limite_masa_atc,
             "limite_longitud_atc_haas_vf6_50_mm": 406.0,
             "longitud_conjunto_montado_mm": None,
             "masa_conjunto_montado_kg": None,
-            "estado": "diámetro viable en VF-6/50 con huecos vacíos; masa y longitud del conjunto y compatibilidad del cambio pendientes",
+            "estado": "diámetro y masa parcial bajo límites de VF-6/50 con huecos vacíos y husillo BT50; acoplamiento, masa completa, longitud y compatibilidad del conjunto y del cambio pendientes; BT50 no acredita compatibilidad con BBT40 de Lagun",
         },
         "sensibilidad_placa_no_incluida": {
             "unidades": n_ejes,

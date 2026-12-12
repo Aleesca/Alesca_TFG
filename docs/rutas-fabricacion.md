@@ -111,9 +111,10 @@ cortar hacia X=−533,5 y retirar en Y. La reserva nominal es 2,0 mm;
 2,4 mm es el máximo presupuestado al sumar la variación de suministro de
 0,4 mm, no el espesor medido en el sólido. Se hacen dos capas por lado,
 de hasta 1,2 mm. Antes del indexado, retirar el frente a 500 mm del eje.
-La caja reservada al útil conceptual, 700×360 mm y Z=−60…100 mm,
-da radio de giro acotado de 205,9 mm y margen de parque de 294,1 mm.
-Son cotas de planificación, sin diseño constructivo ni estudio dinámico.
+Si el eje A pasa por el centro del ancho a Z=0 de pieza, la caja del útil
+de 700×360 mm y Z=−60…100 mm barre un radio de 205,9 mm y deja 294,1 mm
+hasta el frente retirado. Falta fijar la posición del eje en el puente
+y comprobar el barrido del conjunto montado.
 
 **Tiempo nominal.** Se eligen 3.000 rpm y fz=0,10 mm con cinco filos:
 vf=1.500 mm/min. Las cuatro pasadas de 463,5 mm suman **74,16 s de corte**.

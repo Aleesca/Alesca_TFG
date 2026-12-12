@@ -23,6 +23,15 @@ def test_complementos_no_valoran_atc_ni_reserva():
 def test_giro_culata_con_hrt450_es_un_cribado_no_una_validacion():
     complementos = mod.calcular_modelo(mod._leer_entradas())["complementos_4_2a"]
     giro = complementos["cribado_geometrico_cul_01_3"]
-    assert giro["diametro_barrido_mm"] == pytest.approx(411.83, abs=0.01)
-    assert giro["margen_mesa_sin_subplaca_mm"] == pytest.approx(86.19, abs=0.01)
+    assert giro["posicion_eje_a_en_pieza_mm"] is None
+    assert giro["radio_barrido_mm"] is None
+    assert giro["margen_mesa_sin_subplaca_mm"] is None
+    assert giro["trayectoria_corte_cul_01_3"]["longitud_corte_x_mm"] == 463.5
     assert "faltan" in giro["estado"]
+
+
+def test_atc_solo_acredita_masa_parcial():
+    atc = mod.calcular_modelo(mod._leer_entradas())["complementos_4_2a"]["cribado_atc_tap_01"]
+    assert atc["masa_parcial_sin_tornillos_kg"] == pytest.approx(9.17944)
+    assert atc["masa_conjunto_montado_kg"] is None
+    assert atc["longitud_conjunto_montado_mm"] is None
