@@ -83,6 +83,11 @@ def calcular() -> dict:
     """Contrasta la cobertura real de U-45 con el programa de SUP-08."""
     cobertura = datos.load(COBERTURA_TURNO)
     perfil = cobertura["resumen_plantilla_turno"]["perfil_operativo_recomendado"]
+    pol_continuo, pol_turno_real = (
+        sum(sim["dotacion_por_grupo"].values())
+        for nombre, sim in cobertura["simulaciones_directos"].items()
+        if nombre.startswith("polivalente_")
+    )
     n_operativo = int(perfil["total_taller_por_turno"])
     n_directos = int(perfil["directos_por_turno"])
     n_indirectos = int(perfil["indirectos_por_turno"])
@@ -137,7 +142,7 @@ def calcular() -> dict:
             "externos_visitas": [SUP08_EXTERNOS_MIN, SUP08_EXTERNOS_MAX],
             "nota_etiquetas_historicas": (
                 "Las sensibilidades previas 89 y 124 de encaje-espacial-iu.json quedan "
-                "superadas por 72 (polivalente continuo), 78 (polivalente turno real), "
+                f"superadas por {pol_continuo} (polivalente continuo), {pol_turno_real} (polivalente turno real), "
                 f"{n_operativo} (total operativo) y 116 (H-RES-01 instalado)."
             ),
         },

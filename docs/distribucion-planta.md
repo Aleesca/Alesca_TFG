@@ -114,11 +114,11 @@ reparte `SUP-08`).
 
 La [validación de `SUP-08`](../scripts/distribucion_planta/validar_sup08.py)
 (`buscar_contexto.py --leer data/distribucion-planta/resultados/validacion-sup08.json --pointer /aforos_y_recintos_pb`
-y `--pointer /conciliacion_relevo`) verifica los `87` operarios/turno de `U-45`
-(`78` directos + `9` indirectos `<= 108`, `+21` de holgura). El relevo punta
-operativo se estima en `157` personas (`90 %`) y el de diseño en `190–205`
+y `--pointer /conciliacion_relevo`) verifica los `88` operarios/turno de `U-45`
+(`79` directos + `9` indirectos `<= 108`, `+20` de holgura). El relevo punta
+operativo se estima en `158` personas (`90 %`) y el de diseño en `190–205`
 (`88–95 %`). Los vestuarios requieren `216,0 <= 230,00 m²` según la envolvente
-(`301`/`373` taquillas para el operativo y el de diseño), y las `14` cabinas
+(`304`/`373` taquillas para el operativo y el de diseño), y las `14` cabinas
 de ducha ocupan `63,0 <= 80,00 m²`. Los aseos cuentan con `12` lavabos y
 `9` inodoros. Requieren `65,3 m²` con `4` urinarios en `70H/30M` y `64,1 m²`
 con `3` urinarios en `50H/50M` (ambos `<= 80,00 m²`). El comedor de
@@ -238,13 +238,13 @@ finales; `434 s/entrada` en cigüeñal; `2.170 + 300 s-p` en culata;
 [plantilla](dimensionado-plantilla.md)), y la auditoría de tapa añade
 `1.264,4 h/año` de CMM y `252,9 h/año` de extracción en `SUP-03`. El límite nominal
 calcula `techo(300.000 × residencia / (5.640 × 3.600))` (`PF-CUL-J`, `Ø63`;
-lotes `20 / 1.000 / 200-1.000`; reglaje culata `150 s` sobre `2.534,874 s`):
+lotes `20 / 1.000 / 200-1.000`; reglaje culata `150 s` sobre `2.537,067 s`):
 
 <!-- recuento-puestos:inicio -->
 | Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Dotación validada (VDI 3423 / DES) |
 | --- | --- | ---: | ---: | ---: |
 | Recepción común de culata y tapa | CUL-R, TAP-R | 345,600 | 6 | 7 |
-| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2684,874 | 40 | 45 |
+| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2687,067 | 40 | 45 |
 | Banco de desbarbado de culata | CUL-02 | 310,000 | 5 | 6 |
 | Lavado de culata | CUL-03 | 230,000 | 4 | 4 |
 | Control final de culata | CUL-04 | 675,000 | 10 | 12 |
@@ -410,7 +410,7 @@ Ese enlace deja `14,50 m` al área de catering y llega a fachada sin
 presuponer un hueco de acceso. La acera requiere coordinar el despiece de
 las plazas y el hueco de entrada. Si ocupa un módulo adicional de la
 primera fila, la banda conserva `273` plazas y `9` PMR, con márgenes
-operativos de `69` y `37` plazas. Para conservar las `274` del cribado
+operativos de `67` y `35` plazas. Para conservar las `274` del cribado
 puede recuperarse un módulo en el margen longitudinal de las filas
 restantes, sujeto al replanteo de los pasos protegidos.
 
@@ -492,10 +492,12 @@ netos `<= 24 m²`; `1.750` acoplados y `0` independientes en la revalidación de
 
 ### Parada puntual en CUL-A
 
-Parada de `2.684,874 s` tras `1.800` intervalos (`buscar_contexto.py --leer
-data/distribucion-planta/resultados/parada-cul-a.json --pointer /casos`): `45`
-centros cierra en saldo `0` en I y U (vs `3` pendientes en `I-44` y `2` en
-`U-44`), respaldando **`8 + 19 + 18`**.
+Parada de `2.687,067 s` tras `1.800` intervalos sobre el primer puesto `CUL-A`
+que está cortando en ese instante (`CUL-A-A_1_0` en I, `CUL-A-N_4_0` en U;
+`buscar_contexto.py --leer data/distribucion-planta/resultados/parada-cul-a.json
+--pointer /casos`). Con `44` y `45` centros el saldo al cierre queda entre `−1`
+y `0`, con un déficit máximo de `4` a `5` piezas. Esta parada ya no distingue
+`44` de `45`; **`8 + 19 + 18`** se apoya en la reserva `N-1` validada por DES.
 
 ### Capacidad de lavado, control y auditoría de culata
 
@@ -593,7 +595,7 @@ con [`contraste-manutencion-comercial-iu.json`](criterio-modelado-evaluacion.md#
 | Criterio (`5N/5N · 3,60 m · E1 · 1 OP-20 + res.`) | `I-45` comercial (antecedente) | `U-45` comercial (referencia) | Lectura comparativa |
 | --- | --- | --- | --- |
 | **(a) Flota total** | `2+4+1 + 6` = **`13` pares** (`Al 84,22 %`, `Fe 65,40 %`; mín. `12` sin bloq.) | `3+3+1 + 6` = **`13` pares** (`Al 61,88 %`, `Fe 83,42 %`; mín. `12` sin bloq.) | Paridad (`13` base, `12` mín.); reparto `61,88 / 83,42 %` valida `U-45` |
-| **(b) Distancias y estabilidad** | **`40.731,52 km/año`** ida (`81.463,04` i+v); vuelta `9,29..15,98 h` (`saldo 0`); `G-07` `0,00 h` | `43.144,57 km/año` ida (`86.289,14` i+v, `+5,92 %`); vuelta `9,29..26,02 h`; `WIP-CIG-1` `37 <= 48`; `G-07` `0,00 h` | La I recorre `2.413,05 km/año` menos de ida; ambas sin bloqueo |
+| **(b) Distancias y estabilidad** | **`40.731,52 km/año`** ida (`81.463,04` i+v); vuelta `9,29..15,98 h` (`saldo 0`); `G-07` `0,00 h` | `43.144,57 km/año` ida (`86.289,14` i+v, `+5,92 %`); vuelta `9,29..26,02 h`; `WIP-CIG-1` `36 <= 48`; `G-07` `0,00 h` | La I recorre `2.413,05 km/año` menos de ida; ambas sin bloqueo |
 | **(c) Seguridad, cruces y muelles** | `OP-70 ↔ OP-90 = 34,56 m`; `6` cruces (`CR-I-COM-01..06`); muelles desacoplados (`42,0 O / 12,0 E`); bolsa `19,5×16,0 m` | `OP-70 ↔ OP-90 = 6,00 m`; `8` cruces (`CR-U-COM-01..08`); frente O común (`12,0/12,0 m`, `5,0 m` div.); `TRUNK-DIV-W` `66,6 m` (`42,4 m` saco) | La I separa más `OP-70/90`, tiene menos cruces y desacopla muelles |
 | **(d) Huella y parcela** | Menor huella de nave | Menor caja exterior de cribado | El frente común reduce la parcela a buscar |
 
@@ -647,7 +649,7 @@ av., `OP-60/110` `12/12`, salida de `OP-60/110` abierta) con vaciado completo.
 | Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; detallar doble fila/soporte en [`Q-TAP`](#retención-de-auditorías) (picos `72/67` pz = `6` bastidores en `20 m²` vs `5` huecos en fila); reforzar [mantenimiento](dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno) si rige `A980_ZF` | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
 | Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
 | Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
-| Detalle `SUP-08` y aparcamiento | Oficinas, retrete opuesto, `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+21` plazas de holgura en turno en `SUP-08`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `204`/`236` operativas) | Distribución interior y plazas de aparcamiento |
+| Detalle `SUP-08` y aparcamiento | Oficinas, retrete opuesto, `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+20` plazas de holgura en turno en `SUP-08`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `206`/`238` operativas) | Distribución interior y plazas de aparcamiento |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.

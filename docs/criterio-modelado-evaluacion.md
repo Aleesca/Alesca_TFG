@@ -114,7 +114,7 @@ Las hipótesis de disponibilidad están en
 El [contraste de disponibilidad](../scripts/simulacion/contrastar_disponibilidad_estocastica.py)
 compara 540 entradas por familia sobre el parque comercial y sus sensibilidades.
 Para `U-45-COM`, el plazo de referencia se cumplió en 10 de 12 réplicas a
-`A_T = 99,6 %`, 9 de 12 a `98,0 %` y ninguna a `95,0 %`. En el ensayo puntual
+`A_T = 99,6 %`, 10 de 12 a `98,0 %` y ninguna a `95,0 %`. En el ensayo puntual
 de 45 min de `OP-20`, el buffer alcanzó 41 de sus 48 piezas. La decisión de
 parque se desarrolla en [distribución](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial).
 
@@ -134,9 +134,10 @@ antes del vaciado. Usa el reloj nominal y tres mantenedores.
 - A `95,0 %` aparecen deriva, cola de mantenimiento y un caudal de unas
   `46 pz/h`. La campaña describe un horizonte finito con tres mantenedores.
 - Con hasta 24 réplicas, el caso base alcanza la meta de semiamplitud del
-  IC95 del 5 % para los diez indicadores principales. A `98,0 %` la cumplen
-  los caudales, pero quedan por encima algunos indicadores de estancia,
-  incluida la media de tapa y los P95.
+  IC95 del 5 % para nueve de los diez indicadores principales; queda por
+  encima el P95 de estancia de tapa. A `98,0 %` la cumplen los caudales, pero
+  quedan por encima algunos indicadores de estancia, incluida la media de tapa
+  y los P95 de cigüeñal y tapa.
 
 La serie, cortes, métricas de precisión y vaciado están en
 `data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json`.
@@ -212,7 +213,7 @@ El [ensayo](../scripts/simulacion/contrastar_continuidad_fabricacion.py) aplica 
 de 116 puestos y el perfil `dedicado_86` con traslados fijos del encaje `I-45`.
 Usa 9.000 entradas por familia y mide `[1.080, 9.000)`. Compara el nominal con
 y sin viajes y la pérdida de una unidad en `CUL-04`, `TAP-03` u `OP-20`
-durante `2.684,874 s`.
+durante `2.687,067 s`.
 
 Las tres rutas alcanzan saldo cero frente al nominal en la ventana. En este
 ensayo, `OP-20` tarda más en absorber el atraso. Los viajes representan
@@ -290,7 +291,7 @@ de `18.000` entradas por familia sobre `U-45-COM` cierra la verificación en dos
 ciclos de preparación (`contraste-disponibilidad-estocastica-largo.json` y
 `contraste-personal-estocastico-largo.json`, conservando las corridas de `540`
 entradas como antecedente identificado), dejando explícitas las cotas de
-precisión en `A980_ZF` y la deriva de horizonte finito de `A950_estres` con `3`
+precisión en `A996_base` y `A980_ZF` y la deriva de horizonte finito de `A950_estres` con `3`
 mantenedores (cuya sensibilidad con más mantenedores queda reservada para otro
 contraste). El montaje y ensayo del motor, la validación industrial y la
 calibración en taller quedan fuera del estudio. Siguen abiertos los umbrales de
@@ -306,13 +307,13 @@ medios y las plazas de manutención. El vaciado queda fuera de la medida de
 caudal sostenido y de la recuperación tras avería.
 
 - **Producción y personal.** Rutas comerciales con `TAP-01` E1, culata
-  `8+19+18` y [78 directos](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)
-  (`8` en recepción de aluminio, `40` en culata, `13` en tapa y `17` en
+  `8+19+18` y [79 directos](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)
+  (`8` en recepción de aluminio, `41` en culata, `13` en tapa y `17` en
   cigüeñal, incluida su recepción). En cada turno de `8 h` se programan
   ocho oleadas de pausa de `20 min`. La persona debe poder llegar y concluir
   la fase manual antes de su pausa. En el solape de relevo de `10 min` se
   transfiere la posición de trabajo al equipo entrante. Las fases iniciadas
-  conservan su atención hasta el fin de fase. Los `78` puestos se mantienen
+  conservan su atención hasta el fin de fase. Los `79` puestos se mantienen
   durante el relevo y los indirectos tienen cobertura continua.
 - **Manutención.** Flota comercial `3 Al + 3 Fe + 1 térmico`, lotes, retornos
   y plazas finitas del contraste comercial. Los dos enlaces `ESP-CUL`

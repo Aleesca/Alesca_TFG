@@ -23,7 +23,7 @@ from contrastar_disponibilidad_estocastica import (
     rutas_comerciales_dedicadas,
 )
 from contrastar_fases_atencion import DESTINO as CONTRASTE_DET
-from contrastar_fases_atencion import adaptar_fases
+from contrastar_fases_atencion import adaptar_fases, clave_polivalente, nombre_polivalente
 from dimensionar_cobertura import comprobar_traza
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import (
@@ -99,8 +99,7 @@ def construir_perfiles_u45_com(
 
     polivalente_det = escenarios_det["sensibilidad_polivalencia_por_familia"]
     dotacion_polivalente = dict(polivalente_det["dotacion"])
-    if sum(dotacion_polivalente.values()) != 72:
-        raise ValueError("polivalente_72 debe sumar 72 puestos")
+    puestos_polivalente = sum(dotacion_polivalente.values())
     grupos_polivalente = dict(polivalente_det["grupo_por_recurso"])
     grupos_polivalente.pop("centro_culata", None)
     for recurso in ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES"):
@@ -132,8 +131,8 @@ def construir_perfiles_u45_com(
             regla_fases="catalogo_fases_grupos_dedicados_U45_COM",
         ),
         PerfilPersonal(
-            nombre="polivalente_72",
-            puestos=72,
+            nombre=nombre_polivalente(puestos_polivalente),
+            puestos=puestos_polivalente,
             dotacion=dotacion_polivalente,
             fases=fases_catalogo,
             grupo_por_recurso=grupos_polivalente,
@@ -361,7 +360,7 @@ def calcular_largo(
             else (
                 por_nombre["ilimitado"],
                 por_nombre["dedicado_86"],
-                por_nombre["polivalente_72"],
+                por_nombre[clave_polivalente(por_nombre)],
             )
         )
 
@@ -505,7 +504,7 @@ def calcular_largo(
         "alcance": (
             "Campaña Monte Carlo continua de 18.000 entradas por familia (54.000 totales, "
             "334,54 h de llegadas sobre reloj continuo de apertura) sobre U-45-COM con "
-            "perfiles de cobertura continua (ilimitado, H-RES-01, dedicado_86 y polivalente_72), "
+            "perfiles de cobertura continua (ilimitado, H-RES-01, dedicado_86 y polivalente), "
             "3 mantenedores y LeyFallo operativa (R0_nominal, A996_base y A980_ZF). "
             "Sin relevos ni desplazamientos en polivalencia."
         ),
@@ -607,8 +606,7 @@ def construir_perfiles(caso, catalogo, contraste_det) -> tuple[PerfilPersonal, .
 
     polivalente_det = escenarios_det["sensibilidad_polivalencia_por_familia"]
     dotacion_polivalente = dict(polivalente_det["dotacion"])
-    if sum(dotacion_polivalente.values()) != 72:
-        raise ValueError("polivalente_72 debe sumar 72 puestos")
+    puestos_polivalente = sum(dotacion_polivalente.values())
     grupo_polivalente = dict(polivalente_det["grupo_por_recurso"])
 
     return (
@@ -637,8 +635,8 @@ def construir_perfiles(caso, catalogo, contraste_det) -> tuple[PerfilPersonal, .
             regla_fases="catalogo_fases_grupos_dedicados",
         ),
         PerfilPersonal(
-            nombre="polivalente_72",
-            puestos=72,
+            nombre=nombre_polivalente(puestos_polivalente),
+            puestos=puestos_polivalente,
             dotacion=dotacion_polivalente,
             fases=fases_catalogo,
             grupo_por_recurso=grupo_polivalente,
@@ -1262,7 +1260,7 @@ def calcular() -> dict:
                 "Las réplicas comparten semilla por índice sobre el flujo global "
                 "rng_ciclos del motor (sin sincronización por operación o familia). "
                 "En H-RES-01 el orden de eventos coincide exactamente con ilimitado; "
-                "en dedicado_86 y polivalente_72 la primera demora de personal "
+                "en dedicado_86 y el perfil polivalente la primera demora de personal "
                 "desincroniza las extracciones posteriores incluso en familias sin "
                 "contención de personal, por lo que delta_*_vs_ilimitado debe leerse "
                 "junto con espera_personal_* y reservar la afirmación de efecto a los "

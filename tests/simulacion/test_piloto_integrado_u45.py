@@ -19,8 +19,7 @@ def test_lavado_dedicado_reparte_dos_personas_sin_cambiar_parque_ni_plazas():
 
     assert parque_ajustado == parque_base
     assert takt_ajustado == takt_base
-    assert base["dotacion"]["CUL"] == 40
-    assert ajustado["dotacion"]["CUL"] == 38
+    assert ajustado["dotacion"]["CUL"] == base["dotacion"]["CUL"] - 2
     assert ajustado["dotacion"]["lavado_culata"] == 2
 
 

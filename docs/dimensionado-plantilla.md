@@ -3,9 +3,9 @@
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
 y **plantilla total en nómina**. Para `U-45` se adopta una
 [dotación operativa simulada](#cobertura-real-por-turno-sobre-u-45-comercial)
-de **87 personas por turno (78 directos y 9 indirectos)** tras la
+de **88 personas por turno (79 directos y 9 indirectos)** tras la
 [automatización intralogística con AGV/AMR](intralogistica-automatizada.md)
-(frente al antecedente tripulado de `101` personas/turno con `16` conductores). El
+(frente al antecedente tripulado de `102` personas/turno con `16` conductores). El
 [cálculo de nómina anual](#equivalencia-en-nómina) requiere la jornada
 aplicable, las ausencias y el cuadrante de relevos.
 
@@ -103,13 +103,13 @@ con orígenes `balance-tapa.json`, `ruta-tiempos-ciguenal.json` y
 Estos enteros son cotas parciales por carga, no dotaciones por turno. Al
 retirar `0,85` de disponibilidad en máquinas y aprobar `U-45-COM` (`45 CUL-01`,
 `5 TAP-01 E1`, `1 OP-20`), los puestos directos de partida quedan en **`86`
-dedicados (`dedicado_86`) y `72` en polivalencia intrafamilia**
+dedicados (`dedicado_86`) y `73` en polivalencia intrafamilia**
 ([contraste simétrico](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)).
 
 ### Atención en centros dedicados de CUL-01 (`U-45-COM`)
 
 Los `45` centros `CUL-01` (`8 + 19 + 18` en `CUL-BRUTO`, `CUL-A` y `CUL-CIERRES`)
-adoptan la cobertura calculada abajo (`38` directos de producción + `2`
+adoptan la cobertura calculada abajo (`39` directos de producción + `2`
 dedicados a `CUL-03`), con los [traspasos en cuna](distribucion-planta.md#traspasos-entre-amarres-de-cul-01)
 en la dotación de manutención. Los antecedentes `47–50` centros (`A = 0,85`)
 quedan fuera del estudio vigente.
@@ -129,33 +129,33 @@ El [ensayo DES de turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
 y `--pointer /resumen_plantilla_turno`) ensaya `540` entradas/familia con
 desplazamientos a `1,2 m/s` en `U-45-COM` y `8` oleadas de pausa de `20 min/turno`:
 
-- **`polivalente_72_turno_real` (`72` dir. + `9` ind. = `81`):** incumple
-  caudal objetivo (`53,805 pz/h`) en culata (`49,67 / 55,30 / 58,40 pz/h`;
-  espera `209,5 s/pz`).
-- **`polivalente_78_con_relevo_pausas` (`78` dir. + `9` ind. = `87 <= 108`
-  `SUP-08`, adoptado):** cumple en las tres familias (`54,20 / 55,31 / 58,38
-  pz/h`, espera `100,7 s/pz`, `32,05 h-p` desplazamiento). En el [piloto
+- **`polivalente_73_turno_real` (`73` dir. + `9` ind. = `82`):** incumple
+  caudal objetivo (`53,805 pz/h`) en culata (`51,57 / 55,31 / 58,40 pz/h`;
+  espera `175,9 s/pz`).
+- **`polivalente_79_con_relevo_pausas` (`79` dir. + `9` ind. = `88 <= 108`
+  `SUP-08`, adoptado):** cumple en las tres familias (`54,19 / 55,32 / 58,38
+  pz/h`, espera `78,1 s/pz`, `27,50 h-p` desplazamiento). En el [piloto
   integrado](criterio-modelado-evaluacion.md#ajuste-de-operación-de-cul-03)
-  (`8+19+18` dedicado y manutención finita), `2` de las `40` personas de `CUL`
-  pasan dedicadas a `CUL-03` (`38+2`).
+  (`8+19+18` dedicado y manutención finita), `2` de las `41` personas de `CUL`
+  pasan dedicadas a `CUL-03` (`39+2`).
 - **`dedicado_86_turno_real` (`86` + `9` = `95`) y sensibilidad `91` (`100`):**
-  mantienen caudales `53,33 / 53,19 / 56,73` y `53,56 / 53,18 / 56,65 pz/h` con
-  mayor dotación directa frente al grupo polivalente `78`.
+  mantienen caudales `53,34 / 53,22 / 56,73` y `53,56 / 53,19 / 56,65 pz/h` con
+  mayor dotación directa frente al grupo polivalente `79`.
 
-Desglose operativo por turno (`87` personas; antecedente tripulado `101`,
+Desglose operativo por turno (`88` personas; antecedente tripulado `102`,
 detalle en `cobertura-turno-u45.json#/resumen_plantilla_turno` e
 `#/intralogistica_conciliada`):
 
 | Función de flujo | Frontera y regla | Dotación/turno |
 | --- | --- | ---: |
-| Culata (`produccion_culata`) | `38` polivalentes `CUL` + `2` `CUL-03` + `4` `REC-AL` | **`44`** |
+| Culata (`produccion_culata`) | `39` polivalentes `CUL` + `2` `CUL-03` + `4` `REC-AL` | **`45`** |
 | Tapa (`produccion_tapa`) | `13` polivalentes `TAP` + `4` `REC-AL` | **`17`** |
 | Cigüeñal (`produccion_ciguenal`) | `17` polivalentes `CIG` (`OP-10..OP-140`) | **`17`** |
 | Metrología y calidad | `1` laboratorio `SUP-03` (`58,36 %`) + `1` verificador planta | **`2`** |
 | Mantenimiento (`mantenedores`) | `1` mecánico + `1` eléctrico/CNC + `1` polivalente | **`3`** |
 | Manutención (`manutencion`) | **`2` conductores residuales** (muelles `IN/OUT`, residuos `Al/Fe/CBN`, consumibles e incidencias, sensibilidad `3`). El caso de estudio asigna los flujos `5N` y de línea a **`23` AGV/AMR físicos** (`18 + 5` en reserva). | **`2`** |
 | Utillaje `SUP-04` y coordinación | `1` preajuste herramientas + `1` coordinador de turno | **`2`** |
-| **Total taller por turno** | **`78` directos + `9` indirectos (`+21` holgura `SUP-08`; antecedente `101`)** | **`87`** |
+| **Total taller por turno** | **`79` directos + `9` indirectos (`+20` holgura `SUP-08`; antecedente `102`)** | **`88`** |
 
 `REC-AL` es agrupación de máquina, no polivalencia automática de tareas;
 `1.517,3 h/año` de tapa en `SUP-03` son carga de laboratorio, no horas humanas
@@ -270,28 +270,29 @@ cuando las fases concilian con el ciclo, la persona queda libre en automático.
 ### Contraste con las fases del catálogo
 
 Con tiempo desatendido explícito (`contraste-fases-atencion.json#/escenarios`),
-`dedicado_86` y `polivalente_72` reproducen el nominal de `540` entradas sin
+`dedicado_86` y `polivalente_73` reproducen el nominal de `540` entradas sin
 colas; retirar una persona en `CUL-01` sobre `86` genera demoras sin retrasar el
 vaciado.
 
 ### Contraste estocástico de perfiles candidatos
 
 En `540` entradas (`contraste-personal-estocastico.json#/diseno_s2` y
-`#/perfiles`), `ilimitado`, `H-RES-01`, `dedicado_86` y `polivalente_72` se
+`#/perfiles`), `ilimitado`, `H-RES-01`, `dedicado_86` y `polivalente_73` se
 comparan en nominal, `S2` (variabilidad de ciclo; semiamplitud objetivo `5 %`) y
 `S3` (parada de culata, liberando al operario al fallar). `H-RES-01` iguala a
-`ilimitado`; `86` y `72` acumulan esperas en culata con intervalos de diferencia
-en `S2` que incluyen cero.
+`ilimitado`; en `S2`, `86` y `73` acumulan `27,6` y `8,6 s/pz` de espera de
+personal en culata. Frente a `ilimitado`, la estancia de culata crece
+`53,5 s/pz` en `86` (IC95 `27,0–80,0`), y en `73` el intervalo incluye cero.
 
 #### Contraste continuo de 18.000 entradas por familia en `U-45-COM`
 
 Ampliando la [campaña larga](criterio-modelado-evaluacion.md#campaña-larga-continua-de-18000-entradas-por-familia-en-u-45-com)
 con fases de atención y cobertura continua (`contraste-personal-estocastico-largo.json#/escenarios`;
 `--modo largo` en [contrastar_personal_estocastico.py](../scripts/plantilla/contrastar_personal_estocastico.py)),
-`dedicado_86` y `polivalente_72` sostienen `~53,8 pz/h` en el segundo ciclo y
-añaden `~28 s` y `~14 s` por pieza de estancia en culata a `99,6 %` (`72` ya
+`dedicado_86` y `polivalente_73` sostienen `~53,8 pz/h` en el segundo ciclo y
+añaden `~30 s` y `~6 s` por pieza de estancia en culata a `99,6 %` (`73` ya
 presenta demoras en nominal al coincidir preparaciones). El [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
-evalúa aparte los `78` directos con pausas y desplazamientos.
+evalúa aparte los `79` directos con pausas y desplazamientos.
 
 ### Ensayos de servicios y límites del cierre
 

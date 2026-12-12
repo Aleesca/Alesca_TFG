@@ -173,7 +173,7 @@ def _leer_entradas() -> dict:
     rend = datos.load(RENDIMIENTO)["modelo_estadistico"]
 
     perfil = cob["resumen_plantilla_turno"]["perfil_operativo_recomendado"]
-    g = cob["simulaciones_directos"]["polivalente_78_con_relevo_pausas"]["dotacion_por_grupo"]
+    g = cob["simulaciones_directos"][perfil["id"]]["dotacion_por_grupo"]
     rec_mitad = int(g["recepcion_comun"]) // 2
     mant_esp = cob["mantenimiento"]["especialidades_por_turno"]
     mant_plan = cob["mantenimiento"]["plan_preventivo_estimado"]

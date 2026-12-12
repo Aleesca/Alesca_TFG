@@ -13,7 +13,7 @@ from collections import defaultdict
 
 import almacen_datos as datos
 from catalogar_fases_atencion import leer_catalogo
-from contrastar_fases_atencion import adaptar_fases
+from contrastar_fases_atencion import adaptar_fases, clave_polivalente, nombre_polivalente_con_relevo
 from simulacion_determinista import simulacion_determinista as det
 
 DESTINO = "data/fabricacion/resultados/cobertura-turno-u45.json"
@@ -754,7 +754,9 @@ def calcular() -> dict:
     dot_ded_86 = dict(contraste_pers["perfiles"]["dedicado_86"]["dotacion"])
     grupo_ded = {r: r for r in dot_ded_86}
 
-    dot_pol_72 = dict(contraste_pers["perfiles"]["polivalente_72"]["dotacion"])
+    perfiles_pers = contraste_pers["perfiles"]
+    clave_pol = clave_polivalente(perfiles_pers)
+    dot_pol = dict(perfiles_pers[clave_pol]["dotacion"])
     grupo_pol = {"recepcion": "recepcion_comun"}
     for fam, ruta in caso["rutas"].items():
         for paso in ruta:
@@ -766,11 +768,11 @@ def calcular() -> dict:
     for rec in ("recepcion", "centro_culata", "metrologia_culata", "centro_tapa", "rectificadora_cbn_OP90"):
         dot_ded_91[rec] += 1
 
-    dot_pol_78 = {
-        "recepcion_comun": dot_pol_72["recepcion_comun"] + 1,
-        "CUL": dot_pol_72["CUL"] + 3,
-        "TAP": dot_pol_72["TAP"] + 1,
-        "CIG": dot_pol_72["CIG"] + 1,
+    dot_pol_relevo = {
+        "recepcion_comun": dot_pol["recepcion_comun"] + 1,
+        "CUL": dot_pol["CUL"] + 3,
+        "TAP": dot_pol["TAP"] + 1,
+        "CIG": dot_pol["CIG"] + 1,
     }
 
     sim_ded_86 = _simular_turno_directo(
@@ -779,11 +781,13 @@ def calcular() -> dict:
     sim_ded_91 = _simular_turno_directo(
         caso, fases, dot_ded_91, grupo_ded, desplazamientos, con_pausas=True, con_desplazamientos=True
     )
-    sim_pol_72 = _simular_turno_directo(
-        caso, fases, dot_pol_72, grupo_pol, desplazamientos, con_pausas=True, con_desplazamientos=True
+    sim_pol_continuo = _simular_turno_directo(
+        caso, fases, dot_pol, grupo_pol, desplazamientos, con_pausas=True, con_desplazamientos=True
     )
-    sim_pol_78 = _simular_turno_directo(
-        caso, fases, dot_pol_78, grupo_pol, desplazamientos, con_pausas=True, con_desplazamientos=True
+    n_pol_relevo = sum(dot_pol_relevo.values())
+    id_pol_relevo = nombre_polivalente_con_relevo(n_pol_relevo)
+    sim_pol_relevo = _simular_turno_directo(
+        caso, fases, dot_pol_relevo, grupo_pol, desplazamientos, con_pausas=True, con_desplazamientos=True
     )
 
     # Conciliación expresa de intralogística automatizada (AGV/AMR + residual tripulado vs 16 tripulados previos)
@@ -875,14 +879,14 @@ def calcular() -> dict:
 
     resumen_plantilla_turno = {
         "perfil_operativo_recomendado": {
-            "id": "polivalente_78_con_relevo_pausas",
-            "directos_por_turno": 78,
+            "id": id_pol_relevo,
+            "directos_por_turno": n_pol_relevo,
             "indirectos_por_turno": indirectos_base,
-            "total_taller_por_turno": 78 + indirectos_base,
-            "encaja_en_sup08_108": (78 + indirectos_base) <= 108,
-            "holgura_frente_a_108": 108 - (78 + indirectos_base),
+            "total_taller_por_turno": n_pol_relevo + indirectos_base,
+            "encaja_en_sup08_108": (n_pol_relevo + indirectos_base) <= 108,
+            "holgura_frente_a_108": 108 - (n_pol_relevo + indirectos_base),
             "antecedente_tripulado_total_turno": (
-                78 + indirectos_base - conductores_residuales + tripulado_anterior
+                n_pol_relevo + indirectos_base - conductores_residuales + tripulado_anterior
             ),
             "justificacion": (
                 "Cubre las 3 familias con polivalencia por familia, desplazamientos reales en U-45, "
@@ -899,9 +903,9 @@ def calcular() -> dict:
             "exceso_frente_a_108": max(0, (91 + indirectos_base) - 108),
         },
         "sensibilidad_residual_3_conductores": {
-            "directos_por_turno": 78,
+            "directos_por_turno": n_pol_relevo,
             "indirectos_por_turno": indirectos_sens,
-            "total_taller_por_turno": 78 + indirectos_sens,
+            "total_taller_por_turno": n_pol_relevo + indirectos_sens,
         },
         "desglose_indirectos_base": {
             "intralogistica_total": intralogistica["total_conductores_turno_base"],
@@ -928,8 +932,8 @@ def calcular() -> dict:
         "simulaciones_directos": {
             "dedicado_86_turno_real": sim_ded_86,
             "dedicado_91_con_relevo_pausas": sim_ded_91,
-            "polivalente_72_turno_real": sim_pol_72,
-            "polivalente_78_con_relevo_pausas": sim_pol_78,
+            f"{clave_pol}_turno_real": sim_pol_continuo,
+            id_pol_relevo: sim_pol_relevo,
         },
         "intralogistica_conciliada": intralogistica,
         "mantenimiento": mantenimiento,

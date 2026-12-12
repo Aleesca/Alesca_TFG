@@ -258,7 +258,7 @@ def calcular():
     )
     cobertura_turno = datos.load(ROOT / COBERTURA_TURNO)
     dot_pol = cobertura_turno["simulaciones_directos"][
-        "polivalente_78_con_relevo_pausas"
+        cobertura_turno["resumen_plantilla_turno"]["perfil_operativo_recomendado"]["id"]
     ]["dotacion_por_grupo"]
     reglas_turno = cobertura_turno["reglas_turno"]
     calendario_operativo = (

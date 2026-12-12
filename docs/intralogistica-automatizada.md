@@ -151,7 +151,7 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
   **omite `L-01`, `L-03A`, `C-05`, `T-05` y `G-15`**, recarga y tráfico de pasillos.
   `bloqueo_maquina_total_s = 0,0 s` indica ausencia de bloqueo de máquina en ese
   núcleo (no ausencia de tráfico). Con `Al=3, Fe=4, térmico=1` cierra en `61,84 % /
-  62,49 % / 6,33 %`; caer a `Al=2` eleva el núcleo `Al` a **`92,81 %`** y caer a
+  62,49 % / 6,33 %`; caer a `Al=2` eleva el núcleo `Al` a **`92,82 %`** y caer a
   `Fe=3` eleva `Fe` a **`83,38 %`** antes de sumar las entradas y salidas a `ALM`.
 
 ## Sensibilidades del parque AGV/AMR (sin suelos ocultos)

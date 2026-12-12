@@ -463,9 +463,13 @@ def _entradas(*, lavado_dedicado=False):
     rutas = rutas_comerciales_dedicadas(caso)
     parque = parques_comerciales_dedicados(caso)["U45_COM"]
     fases = adaptar_fases(leer_catalogo(), rutas)
+    id_perfil = datos.load(
+        COBERTURA_TURNO,
+        pointer="/resumen_plantilla_turno/perfil_operativo_recomendado/id",
+    )
     dotacion = datos.load(
         COBERTURA_TURNO,
-        pointer="/simulaciones_directos/polivalente_78_con_relevo_pausas/dotacion_por_grupo",
+        pointer=f"/simulaciones_directos/{id_perfil}/dotacion_por_grupo",
     )
     grupos = {paso.recurso: f for f, ruta in rutas.items() for paso in ruta}
     grupos["recepcion"] = "recepcion_comun"

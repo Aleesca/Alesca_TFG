@@ -10,11 +10,7 @@ from simulacion_estocastica.campana import fallo_centro_culata
 DESTINO = "data/distribucion-planta/resultados/parada-cul-a.json"
 INICIO = 1_800
 BLOQUE = 20  # Un reglaje de grupo y cinco cunas.
-# Al inicio, estos puestos están mecanizando en los dos parques del encaje.
-CASOS = {
-    "I-45": ("CUL-A-A_0_1", (1, 1, 1, 1)),
-    "U-45": ("CUL-A-N_0_1", (1, 1, 1, 2)),
-}
+CASOS = {"I-45": (1, 1, 1, 1), "U-45": (1, 1, 1, 2)}
 
 
 def _recuperacion(nominal, parada, *, intervalo, inicio_s, reparacion_s):
@@ -70,23 +66,46 @@ def calcular():
     inicio_s = INICIO * intervalo
     duracion = fallo_centro_culata(ref).reparacion_s
     resultados = {}
-    for layout, (puesto, medios) in CASOS.items():
-        for parque in (44, 45):
-            geom = local.extraer_geometria_local(
+    for layout, medios in CASOS.items():
+        geoms = {
+            parque: local.extraer_geometria_local(
                 layout, parque_49=parque == 44, encaje=encaje
             )
-            parada = local.ParadaCULA(puesto, inicio_s, duracion)
-            nominal, fallo = (
-                local.simular_reparto_local(
-                    geom,
-                    ref,
-                    fases,
-                    n_medios_local=medios,
-                    parada=caso,
-                    registrar_salidas=True,
-                )
-                for caso in (None, parada)
+            for parque in (44, 45)
+        }
+
+        def simular(parque, parada):
+            return local.simular_reparto_local(
+                geoms[parque],
+                ref,
+                fases,
+                n_medios_local=medios,
+                parada=parada,
+                registrar_salidas=True,
             )
+
+        nominales = {parque: simular(parque, None) for parque in (44, 45)}
+        # Se para el primer puesto de CUL-A que esté en fase automática a la
+        # entrada INICIO en ambos parques.
+        for puesto in geoms[45]["slots"]["CUL-01-A"]:
+            if puesto not in geoms[44]["slots"]["CUL-01-A"]:
+                continue
+            try:
+                paradas = {
+                    parque: simular(
+                        parque, local.ParadaCULA(puesto, inicio_s, duracion)
+                    )
+                    for parque in (44, 45)
+                }
+            except ValueError as error:
+                if "fase automática activa" not in str(error):
+                    raise
+                continue
+            break
+        else:
+            raise ValueError(f"Ningún puesto de CUL-A está mecanizando en {layout}")
+        for parque in (44, 45):
+            nominal, fallo = nominales[parque], paradas[parque]
             tiempos_nominal = nominal.pop("instantes_salida_s")
             tiempos_fallo = fallo.pop("instantes_salida_s")
             if (
