@@ -94,12 +94,27 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     n_vmc = r["cul_01_total"] + r["tap_01"]
 
     # Caja y trayectoria de planificación de CUL-01.3, en coordenadas de pieza.
-    largo = 700.0
+    lateral = datos.load(ROOT / "data/fabricacion/interfaces-laterales-culata.json")
+    amarre, fresa = lateral["amarre_nominal"], lateral["fresado"]
+    (x0, y0, z_min), (x1, y1, z_max) = amarre["envolvente_reservada_mm"]
+    largo, ancho = x1 - x0, y1 - y0
     recorrido_x, recorrido_yz = 2000.0, 820.0
-    x_entrada, x_salida = -70.0, -533.5
-    ancho, z_min, z_max = 360.0, -60.0, 100.0
-    altura, retirada = 292.10, 500.0
+    x_salida, x_entrada = fresa["centros_x_mm"]
+    altura, retirada = 292.10, amarre["parque_herramienta_distancia_eje_mm"]
     radio = hypot(ancho / 2, max(abs(z_min), abs(z_max)))
+    # En el plano final, el cuello comienza justo detrás del cuerpo del plato.
+    cara = fresa["cuello_y_abs_mm"][0] - fresa["cuerpo_longitud_mm"]
+    vuelo = fresa["husillo_y_abs_mm"][0] - cara
+    nariz_corte = altura + cara + vuelo
+    nariz_retirada = altura + retirada + vuelo
+    limites = {}
+    for maquina, inferior, superior in (("L2000", 200, 1020), ("VF-6/40", 102, 864), ("VF-6/50", 127, 889)):
+        limites[maquina] = {
+            "nariz_mesa_mm": [inferior, superior], "carrera_z_mm": superior - inferior,
+            "margen_inferior_corte_mm": round(nariz_corte - inferior, 2),
+            "margen_superior_retirada_mm": round(superior - nariz_retirada, 2),
+            "vuelo_maximo_sin_suplemento_mm": round(superior - altura - retirada, 2),
+        }
     geometria = {
         "caja_util_pieza_mm": {"largo": largo, "ancho": ancho, "z_min": z_min, "z_max": z_max},
         "altura_eje_hrt450_mm": altura,
@@ -115,14 +130,24 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
             "x_entrada_pieza_mm": x_entrada,
             "x_salida_pieza_mm": x_salida,
             "longitud_corte_x_mm": abs(x_salida - x_entrada),
-            "z_pieza_mm": 37.2,
+            "z_pieza_mm": fresa["centro_z_mm"],
             "indexado_grados": [90, -90],
+        },
+        "montaje_indexado": {
+            "eje_yz_pieza_mm": [0, z_min],
+            "separacion_y_entre_pasadas_mm": round(2 * (fresa["centro_z_mm"] - z_min), 2),
+            "frente_corte_sobre_mesa_mm": altura + cara,
+            "vuelo_funcional_mm": vuelo,
+            "nariz_corte_sobre_mesa_mm": nariz_corte,
+            "nariz_retirada_sobre_mesa_mm": nariz_retirada,
+            "recorrido_z_utilizado_mm": round(nariz_retirada - nariz_corte, 2),
+            "limites": limites,
         },
         "recorrido_y_lagun_mm": recorrido_yz,
         "recorrido_z_lagun_mm": recorrido_yz,
         "recorrido_x_lagun_mm": recorrido_x,
         "diferencia_x_caja_mm": recorrido_x - largo,
-        "estado": "cribado conceptual; faltan posición del eje A en la pieza, geometría del puente, posición del husillo, largo de herramienta y márgenes de maniobra para acreditar giro, accesibilidad y carrera útil",
+        "estado": "Montaje de estudio con la caja apoyada sobre A. Faltan cotas de fijaciones, divisor, herramienta comercial y maniobras de máquina.",
     }
 
     def intervalo(unidades: int, componentes: dict, excluido: str) -> dict:
@@ -169,7 +194,11 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     masa_fresa, masa_portafresa, masa_plaquita = 4.49, 4.6, 0.00559
     numero_plaquitas, limite_masa_atc = 16, 13.6
     masa_parcial = masa_fresa + masa_portafresa + numero_plaquitas * masa_plaquita
-    longitud_fresa, vuelo_portafresa = 63.0, 50.0
+    fresa_tapa = datos.load(ROOT / "data/fabricacion/resultados/validacion-tapa.json")["fresa_R245"]
+    diametro_cad = 2 * fresa_tapa["envolvente_radial"]["radio_cilindro_mm"]
+    diametro_min = 2 * fresa_tapa["radio_maximo_vertices_plaquitas_mm"]
+    longitud_cad = fresa_tapa["maximo_axial_nativo_z_mm"] - fresa_tapa["extremo_axial_plaquitas_nativo_z_mm"]
+    vuelo_portafresa = 50.0
     puente_usd = 14800
     longitud_max, ancho_puente = 48 * 25.4, 12 * 25.4
     radio_montado = hypot(ancho / 2, z_max - z_min)
@@ -184,6 +213,8 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         "ancho_mm": round(ancho_puente, 1),
         "voladizo_lateral_caja_centrada_mm": round((ancho - ancho_puente) / 2, 1),
         "radio_caja_apoyada_en_eje_mm": round(radio_montado, 2),
+        "diametro_libre_caja_mm": round(2 * radio_montado, 2),
+        "margen_mesa_hrt310_mm": round(228.60 - radio_montado, 2),
         "margen_mesa_sin_placa_mm": round(altura - radio_montado, 2),
         "margen_frente_retirado_mm": round(retirada - radio_montado, 2),
         "placa_opcional": placa,
@@ -200,10 +231,11 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         "cribado_atc_tap_01": {
             "fresa": "Sandvik R245-160Q40-12H",
             "diametro_nominal_mm": 160.0,
-            "diametro_maximo_fresa_mm": 172.5,
-            "longitud_funcional_mm": longitud_fresa,
+            "diametro_catalogo_dcx_mm": 172.5,
+            "diametro_barrido_cad_mm": [round(diametro_min, 6), diametro_cad],
+            "longitud_cad_mm": round(longitud_cad, 6),
             "vuelo_portafresa_mm": vuelo_portafresa,
-            "longitud_nominal_caras_en_contacto_mm": vuelo_portafresa + longitud_fresa,
+            "longitud_nominal_caras_en_contacto_mm": round(vuelo_portafresa + longitud_cad, 6),
             "masa_cuerpo_catalogo_2017_kg": masa_fresa,
             "portafresa_comparador": "BT50-FMC40-50",
             "masa_portafresa_kg": masa_portafresa,
@@ -211,8 +243,11 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
             "masa_plaquita_kg": masa_plaquita,
             "masa_parcial_sin_tornillos_kg": round(masa_parcial, 5),
             "margen_masa_parcial_kg": round(limite_masa_atc - masa_parcial, 5),
-            "diametro_atc_lagun_alterno_mm": 150.0,
-            "diametro_atc_haas_vf6_50_bolsillos_libres_mm": 254.0,
+            "margenes_diametrales_mm": {
+                modelo: {"limite": limite, "margen_con_cilindro": limite - diametro_cad}
+                for modelo, limite in (("L2000", 150), ("VF-6/40", 152), ("VF-6/50", 254))
+            },
+            "rpm_vf6_50": {"serie": 7500, "opcion": 10000},
             "limite_masa_atc_haas_vf6_50_kg": limite_masa_atc,
             "limite_longitud_atc_haas_vf6_50_mm": 406.0,
             "longitud_conjunto_montado_mm": None,

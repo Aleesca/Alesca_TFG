@@ -111,10 +111,32 @@ cortar hacia X=−533,5 y retirar en Y. La reserva nominal es 2,0 mm;
 2,4 mm es el máximo presupuestado al sumar la variación de suministro de
 0,4 mm, no el espesor medido en el sólido. Se hacen dos capas por lado,
 de hasta 1,2 mm. Antes del indexado, retirar el frente a 500 mm del eje.
-Si el eje A pasa por el centro del ancho a Z=0 de pieza, la caja del útil
-de 700×360 mm y Z=−60…100 mm barre un radio de 205,9 mm y deja 294,1 mm
-hasta el frente retirado. Falta fijar la posición del eje en el puente
-y comprobar el barrido del conjunto montado.
+El [montaje de estudio en Fusion](../data/cad/estudio/cul-01-3-indexado.f3d)
+apoya la caja de 700 × 360 mm y Z = −60…100 mm sobre la superficie del
+puente en el eje A (Y = 0, Z = −60 mm de pieza). Para una altura de centro
+de 292,10 mm, la cota sobre mesa es 292,10 + Y sen A + (Z + 60) cos A.
+La caja barre un radio de 240,83 mm y deja 259,17 mm hasta el frente
+retirado. Los 205,91 mm de radio del registro inicial corresponden a
+situar A en Z = 0. No se trasladan al puente con la superficie en el eje.
+
+El modelo muestra la salida de corte en X = −533,5 mm sobre CUL-E-02.
+Para ver la otra posición, ocultar los nueve cuerpos A+90 y mostrar los
+nueve A−90. El plano transparente de 700 × 304,8 mm representa la cara
+de montaje. Los tres apoyos Ø12 × 20 mm conservan las coordenadas de
+CUL-A. Los 40 mm hasta el plano quedan disponibles para su base y fijación,
+sin definir su construcción. No se han modelado las bridas ni los topes.
+
+En Fusion 2706.1.17 se reimportaron PF-CUL-J y CUL-E-02. El intervalo de
+altura de ambas piezas es 167,10–437,10 mm a +90° y 147,10–417,10 mm a
+−90°. En la pieza terminada, las sondas Ø12 con penetración de 0,1 mm
+dan 11,309734 mm³ de intersección por punto y las zapatas exteriores
+no invaden el sólido. En cada lateral se barrió el plato, el cuello,
+el porta y el husillo de `interfaces-laterales-culata.json#/fresado`
+entre los dos extremos de X. Para cada cilindro se unieron las dos
+posiciones extremas y el prisma tangente entre centros. Ninguno de
+los ocho barridos intersectó el volumen final. Esta prueba se limita
+a las pasadas rectas y a la herramienta funcional, sin simular el
+arranque de material ni el movimiento de los órganos de la máquina.
 
 **Tiempo nominal.** Se eligen 3.000 rpm y fz=0,10 mm con cinco filos:
 vf=1.500 mm/min. Las cuatro pasadas de 463,5 mm suman **74,16 s de corte**.
