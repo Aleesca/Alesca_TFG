@@ -140,13 +140,12 @@ Requisitos mínimos de documentación al estimar cada partida futura:
   utillaje. Una cotización de metal base respalda solo el componente de materia
   prima, no la preforma conformada completa.
 
-Una estimación orientativa documentada aporta un orden de magnitud trazable y
-autosuficiente para el estudio académico, dentro de los límites explícitos de
-sus hipótesis y comparables. **El estudio de costes se sostiene por sí mismo
-dentro de estos tres niveles, sin depender de solicitudes de presupuesto ni de
-ofertas comerciales externas:** cualquier partida sin tarifa pública directa se
-cierra dentro del propio modelo mediante estimación orientativa documentada
-(Nivel 3) con fuentes, ajustes reproducibles e intervalos explícitos.
+Sin tarifa pública directa se puede estimar una partida en el Nivel 3 si
+existe un comparable aplicable y se documentan la fuente, los ajustes y
+el intervalo. Cuando falta esa referencia o no se conoce la cantidad que
+se consumiría, la partida se identifica en su bloque y queda fuera de
+la suma. Su exclusión no implica coste cero. Los totales son parciales
+y las opciones condicionadas se presentan aparte.
 
 ## Bloque 1: Preformas / pieza bruta (`V300000`)
 
@@ -498,7 +497,7 @@ Se supone una posición ocupada por cada alojamiento del almacén o torreta. Se 
 
 En [CUL01_CELDA](intralogistica-automatizada.md) trabajan seis vehículos y uno queda de reserva. Para el comparable T300, FENKA publica la [rueda doble de 3 pulgadas 19999-001712](https://shop.fenka.de/en/shop/ersatzteile-pudu-t300-13/19999-001712-t300-lenkrolle-3-zoll-doppelreihig-3-inch-double-row-universal-wheel-3469) a 67,90 €, la [batería LK 19999-002333](https://shop.fenka.de/en/shop/ersatzteile-pudu-t300-13/19999-002333-t300-akku-lk-battery-lk-3295) a 731,90 € y la [MM 19999-001573](https://shop.fenka.de/products/t300-akku-mm) a 746,40 €. Son precios netos consultados el 12-12-2026 sin garantía de existencias. La versión de la batería debe corresponder al vehículo. Cambiar una rueda por activo costaría 407,40 € por intervención conjunta, sin frecuencia acreditada.
 
-El [manual de PUDU, p. 21](https://cdn.pudutech.com/CN_20260420_1f4410eb20.pdf#page=12) indica menos de 1.000 ciclos para la batería de 30 Ah. Se usa el umbral de 1.000 solo para estimar el coste que se superaría con una vida menor a igual uso. Un ciclo por día productivo y vehículo activo suma 1.410 ciclos/año en la flota, equivalentes en ese umbral a 1,41 baterías o 1.031,98 € con LK y 1.052,42 € con MM. Un ciclo por turno daría 4.230 ciclos y 3.095,94 o 3.157,27 €/año, respectivamente. Son hipótesis de uso alternativas. La recarga parcial de oportunidad no determina los ciclos equivalentes. Sin historial de descarga ni desgaste, `/t300_fuera_total` queda separado del total anual.
+La [ficha de PUDU, p. 21](https://cdn.pudutech.com/CN_20260420_1f4410eb20.pdf#page=12) indica menos de 1.000 ciclos para la batería de 30 Ah y cita un estado de salud (SOH) del 70 %. La ficha no aporta un historial de ciclos en servicio. Se usa el umbral de 1.000 solo para estimar el coste que se superaría con una vida menor a igual uso. Un ciclo por día productivo y vehículo activo suma 1.410 ciclos/año en la flota, equivalentes en ese umbral a 1,41 baterías o 1.031,98 € con LK y 1.052,42 € con MM. Un ciclo por turno daría 4.230 ciclos y 3.095,94 o 3.157,27 €/año, respectivamente. Son hipótesis de uso alternativas. La recarga parcial de oportunidad no determina los ciclos equivalentes. Sin historial de descarga ni desgaste, `/t300_fuera_total` queda separado del total anual.
 
 ### Membranas de SUP-03 y carga de los blancos
 
@@ -518,10 +517,8 @@ La segunda fracción de Fe consume por sí sola 337,33 h de equipo y 202,40 h de
 
 ## Orden de desarrollo posterior
 
-Los bloques cuantitativos se abren en entregables independientes y pequeños,
-priorizando los bloques con mayor peso económico y trazabilidad pública directa,
-y cerrando las partidas sin tarifa publicada mediante estimaciones orientativas
-documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
+Cada bloque indica qué cubre su estimación y qué queda fuera. Se emplean
+fuentes públicas sin solicitar presupuestos.
 
 1. **Bloque 1 — Preformas:** estimación de Nivel 3 para las tres familias a salida de fábrica, sin flete externo; pendientes comparables de materia prima, conversión y servicios de origen.
 2. **Bloque 4.1 — Fábrica: emplazamiento y nave (`V300000`):** **completado**
