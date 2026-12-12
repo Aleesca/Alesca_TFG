@@ -41,7 +41,7 @@ def test_giro_culata_con_hrt450_es_un_cribado_no_una_validacion():
 
 def test_atc_solo_acredita_masa_parcial():
     atc = mod.calcular_modelo(mod._leer_entradas())["complementos_4_2a"]["cribado_atc_tap_01"]
-    assert atc["masa_parcial_sin_tornillos_kg"] == pytest.approx(9.17944)
+    assert atc["masa_parcial_sin_tornillos_kg"] == pytest.approx(8.78944)
     assert atc["masa_conjunto_montado_kg"] is None
     assert atc["longitud_conjunto_montado_mm"] is None
     inferior, superior = atc["diametro_barrido_cad_mm"]

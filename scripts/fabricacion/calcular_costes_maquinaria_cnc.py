@@ -191,7 +191,7 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     }
     complementos = {k: round(sum(p["capex_eur"][k] for p in partidas.values() if p["capex_eur"] is not None), 2) for k in ("min", "max")}
     capex_base = base["total_bloque_4_2a"]["capex_eur"]
-    masa_fresa, masa_portafresa, masa_plaquita = 4.49, 4.6, 0.00559
+    masa_fresa, masa_portafresa, masa_plaquita = 4.1, 4.6, 0.00559
     numero_plaquitas, limite_masa_atc = 16, 13.6
     masa_parcial = masa_fresa + masa_portafresa + numero_plaquitas * masa_plaquita
     fresa_tapa = datos.load(ROOT / "data/fabricacion/resultados/validacion-tapa.json")["fresa_R245"]
@@ -236,7 +236,8 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
             "longitud_cad_mm": round(longitud_cad, 6),
             "vuelo_portafresa_mm": vuelo_portafresa,
             "longitud_nominal_caras_en_contacto_mm": round(vuelo_portafresa + longitud_cad, 6),
-            "masa_cuerpo_catalogo_2017_kg": masa_fresa,
+            "masa_cuerpo_sandvik_kg": masa_fresa,
+            "rpm_maxima_fresa": 8900,
             "portafresa_comparador": "BT50-FMC40-50",
             "masa_portafresa_kg": masa_portafresa,
             "numero_plaquitas": numero_plaquitas,
