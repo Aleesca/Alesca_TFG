@@ -39,6 +39,34 @@ def dimensionar_corrientes(rendimientos, dias_productivos, dias_entrega, disposi
     }
 
 
+def retirada_progresiva():
+    """Adelanto radial de las plaquitas sobre el cuerpo dentro del espesor a retirar."""
+    # Fusion 2706.1.17: sólidos recortados a z <= extremo de plaquitas + altura;
+    # radios por bisección con cilindros coaxiales (TemporaryBRepManager).
+    plaquitas = {0.01: (77.680, 79.996), 0.5: (76.890, 80.480),
+                 1.0: (76.216, 80.975), 1.5: (75.590, 81.471)}
+    cuerpo = {0.664: (75.854, 79.545), 1.005: (75.454, 79.922), 1.5: (74.904, 80.438)}
+    # Se compara cada nivel del cuerpo con el nivel medido de plaquita igual o inferior.
+    adelanto = {h: round(plaquitas[max(k for k in plaquitas if k <= h)][1] - r[1], 3)
+                for h, r in cuerpo.items()}
+    # Planeado de la ruta: 6.260 mm/min a 1.620 min⁻¹ con 16 plaquitas.
+    avance_diente = 6260 / 1620 / 16
+    minimo = min(adelanto.values())
+    if minimo <= avance_diente:
+        raise ValueError("El cuerpo puede alcanzar material antes del paso de una plaquita")
+    return {
+        "espesor_a_retirar_mm": 1.5,
+        "plaquitas_r_min_max_mm_por_altura": plaquitas,
+        "cuerpo_r_min_max_mm_por_altura": cuerpo,
+        "adelanto_radial_mm": adelanto,
+        "avance_por_diente_mm": round(avance_diente, 4),
+        "pasadas_minimas_antes_del_cuerpo": round(minimo / avance_diente, 2),
+        "condicion": "Entrada lateral desde fuera del material a profundidad constante, sin penetración axial en metal.",
+        "resultado": "Cada punto del espesor queda cortado por varias plaquitas antes de alcanzar el cuerpo.",
+        "no_cubre": ["descentrado axial o radial de plaquitas", "portafresa y husillo", "barrido continuo en CAM"],
+    }
+
+
 def calcular():
     """Consolida la validación digital parcial de herramientas, stock, mecánica y cobertura de la tapa."""
     balance = datos.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")
@@ -152,7 +180,8 @@ def calcular():
             "metodo": "Fusion 2706.1.17, preciseBoundingBox y TemporaryBRepManager. Los 17 cuerpos en contexto de ensamblaje, giro X=180°, extremo axial de las plaquitas colocado en z82.141. Centro de fresa alrededor de JI1 de 0° a 330° cada 30°; zapata cilíndrica Ø12x20 en contacto con preforma z80.6411791497615. Volumen por pose: suma de intersecciones positivas; operaciones temporales, sin alterar modelo.",
             "resultado": "R90 invalidado para la colocación examinada; trayectoria de estudio revisada a R100 y ciclo recalculado.",
             "revision_datum_axial": "Con giro X=180°, el extremo axial de plaquitas nativo z=−63,005062 mm se sitúa en z=82,141 mm. El frente del cuerpo queda en z≈81,477 mm, unos 0,836 mm dentro del stock inicial z=80,641179 mm; esto no demuestra colisión, pues el material se retira durante el corte. La cota radial conservadora de 86,50 mm deja 7,50 mm de separación frente a JI1 en R100, superior al margen adoptado de 4 mm. La antigua cota −65,654972 mm correspondía a una boundingBox aproximada, no a un vértice.",
-            "limite": "Comprobación geométrica restringida: no simula la retirada de material ni el barrido continuo de la trayectoria, husillo o portafresa, ni valida el datum NC de corte. El máximo de vértices es una cota inferior del radio; el cilindro comprobado acota los 17 sólidos del STEP, que no incluye portafresa. Pendiente simulación CAM.",
+            "retirada_progresiva": retirada_progresiva(),
+            "limite": "Comprobación geométrica restringida: no simula el barrido continuo de la trayectoria, husillo o portafresa, ni valida el datum NC de corte. El máximo de vértices es una cota inferior del radio; el cilindro comprobado acota los 17 sólidos del STEP, que no incluye portafresa. Pendiente simulación CAM.",
         },
         "mecanica_y_cobertura_resumen": {
             "total_caras_cubiertas": cobertura["total_caras"],
