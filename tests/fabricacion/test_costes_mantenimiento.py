@@ -30,8 +30,13 @@ def test_sensibilidades_separan_concentracion_y_renovacion():
 
 def test_membranas_segregadas_y_margen_para_blancos():
     modelo = mantenimiento.calcular()
-    filtros = modelo["membranas_fuera_total"]
+    filtros = modelo["membranas_blancos_fuera_total"]
     assert filtros["filtros_sin_blancos"] == {"Al": 2027, "Fe": 2024}
+    # El total de 4.4 compra solo las cajas del muestreo; los blancos quedan aparte.
+    for escenario in modelo["escenarios"].values():
+        lineas = escenario["partidas"]["membranas_sup03"]["lineas"]
+        assert {k: v["cantidad_anual"] for k, v in lineas.items()} == {
+            "pet_47_5um_Al": 21, "pet_47_5um_Fe": 21}
     diario, turno = (filtros["escenarios"][k] for k in ("diario", "por_turno"))
     assert diario["paquetes_100"] == {"Al": 23, "Fe": 25}
     assert diario["saldo_margen_eventos_h"] > 0 > turno["saldo_margen_eventos_h"]

@@ -16,20 +16,32 @@ CONCENTRACION_TALADRINA = (0.05, 0.10)
 VOLUMENES_TALADRINA_ANO = (2, 3)
 CONCENTRACION_LAVADO = (0.02, 0.06)
 CAMBIOS_LAVADO_ANO = (4, 12)
+PRECIO_PET_CAJA = 125.00
 
 
-def sensibilidad_membranas(lab, series_ano):
+def filtros_muestreo(lab):
     auditorias = {a["familia"]: a for a in lab["auditorias"]
                   if a["equipo"].startswith("extraccion_")}
     muestras = {k: ceil(a["muestras_anuales"]) for k, a in auditorias.items()}
     # Dos fracciones en acero para separar galerías y resto de la pieza.
     filtros = {"Al": muestras["CUL"] + muestras["TAP"], "Fe": 2 * muestras["CIG"]}
+    return auditorias, muestras, filtros
+
+
+def paquetes(filtros):
+    # Cajas completas de 100 por circuito.
+    return {k: ceil(n / 100) for k, n in filtros.items()}
+
+
+def sensibilidad_membranas(lab, series_ano):
+    auditorias, muestras, filtros = filtros_muestreo(lab)
+    rutina = sum(paquetes(filtros).values())
 
     escenarios = {}
     for nombre, series in series_ano.items():
 
         blancos = {"Al": series, "Fe": 2 * series}
-        paquetes = {k: ceil((filtros[k] + blancos[k]) / 100) for k in filtros}
+        cajas = paquetes({k: filtros[k] + blancos[k] for k in filtros})
         horas = {}
         for campo in ("ocupacion_equipo_s_muestra", "atencion_humana_s_muestra"):
             al = max(auditorias[k][campo] for k in ("CUL", "TAP"))
@@ -37,9 +49,9 @@ def sensibilidad_membranas(lab, series_ano):
             horas[campo] = round((blancos["Al"] * al + (blancos["Fe"] + muestras["CIG"]) * fe) / 3600, 2)
         humano = lab["carga_humana_total"]
         escenarios[nombre] = {
-            "blancos": blancos, "paquetes_100": paquetes,
-            "eur_ano_ca": sum(paquetes.values()) * 270,
-            "eur_ano_pvdf": round(sum(paquetes.values()) * 303 / BCE_EUR_USD["2026-12-07"], 2),
+            "blancos": blancos, "paquetes_100": cajas,
+            "eur_ano_pet": sum(cajas.values()) * PRECIO_PET_CAJA,
+            "eur_ano_adicional_a_4_4": (sum(cajas.values()) - rutina) * PRECIO_PET_CAJA,
             "horas_equipo_adicionales": horas["ocupacion_equipo_s_muestra"],
             "horas_tecnico_adicionales": horas["atencion_humana_s_muestra"],
             "saldo_margen_eventos_h": round(humano["total_h_anuales"] - humano["periodica_h_anuales"]
@@ -136,6 +148,8 @@ def calcular() -> dict:
         for puesto, litros in (("CUL-03", 1480), ("TAP-03", 500), ("OP-120", 780)):
             linea("lavado", puesto, parque[puesto], litros * CONCENTRACION_LAVADO[i],
                   CAMBIOS_LAVADO_ANO[i], 82.89 / 20)
+        for circuito, cajas in paquetes(filtros_muestreo(lab)[2]).items():
+            linea("membranas_sup03", "pet_47_5um_" + circuito, 1, cajas, 1, PRECIO_PET_CAJA)
         for partida in partidas.values():
             partida["eur_ano"] = round(sum(x["eur_ano"] for x in partida["lineas"].values()), 2)
         total = round(sum(p["eur_ano"] for p in partidas.values()), 2)
@@ -170,7 +184,7 @@ def calcular() -> dict:
         },
         "escenarios": escenarios,
         "sensibilidades_independientes": sensibilidades,
-        "membranas_fuera_total": sensibilidad_membranas(lab, series_ano),
+        "membranas_blancos_fuera_total": sensibilidad_membranas(lab, series_ano),
         "t300_fuera_total": sensibilidad_t300(manutencion["CUL01_CELDA"], series_ano),
     }
 
