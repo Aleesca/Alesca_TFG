@@ -26,7 +26,7 @@ def calcular() -> dict:
     manutencion = {p["id"]: p["cantidad"] for p in leer("estanterias-manutencion")["partidas"]}
     residuales = manutencion["tripulado_residual"]
     moviles = sum(manutencion[k] for k in (
-        "ALM_5N_RETRACTIL", "TALLER_AL_HORIZ", "TALLER_FE_HORIZ", "TERMICO_OP80"
+        "ALM_5N_RETRACTIL", "TALLER_AL_HORIZ", "TALLER_FE_HORIZ", "TERMICO_OP80", "CUL01_CELDA"
     ))
     cobertura = datos.load(CARPETA.parents[1] / "fabricacion/resultados/cobertura-turno-u45.json")
     plan = cobertura["mantenimiento"]["plan_preventivo_estimado"]

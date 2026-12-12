@@ -13,7 +13,7 @@ CENSO = ROOT / "data/costes/resultados/censo-electrico-manutencion-v300000.json"
 # Tarifas netas de la lectura y, si difiere, de la envolvente (bajo, alto).
 MODULO, POSICIONES = 379.0, 6
 RETRACTIL, SUELO, TERMICO = 34228.0, 137025.0, 30000.0
-CELDA = 9500.0
+CELDA = 17000.0
 RESIDUAL, RESIDUAL_BAJO, RESIDUAL_ALTO = 20400.0, 15999.0, 24900.0
 LICENCIA, COEF, KW_PUNTO = 2991.46, 0.10, 6
 INTERES_RENTING, PLAZO_RENTING = 0.0325, 10
@@ -22,6 +22,7 @@ TARIFA = {
     "TALLER_AL_HORIZ": (SUELO, SUELO, SUELO),
     "TALLER_FE_HORIZ": (SUELO, SUELO, SUELO),
     "TERMICO_OP80": (TERMICO, TERMICO, TERMICO),
+    "CUL01_CELDA": (CELDA, CELDA, CELDA),
 }
 
 
@@ -63,8 +64,6 @@ def calcular_modelo(e):
                 for zona in ("alm_ent", "alm_pt")]
     partidas += [_linea(id_, detalle[id_]["fisicos"], *TARIFA[id_]) for id_ in TARIFA]
     partidas.append(_linea("tripulado_residual", resumen["equipos_tripulados_residuales_en_servicio"], RESIDUAL, RESIDUAL_BAJO, RESIDUAL_ALTO))
-    celda_n = detalle["CUL01_CELDA"]["fisicos"]
-    no_adoptadas = [{"id": "CUL01_CELDA", "cantidad": celda_n, "tarifa_eur": CELDA, "importe_eur": 0.0}]
     capex = round(sum(p["importe_eur"] for p in partidas), 2)
     capex_min = round(sum(p["importe_min_eur"] for p in partidas), 2)
     capex_max = round(sum(p["importe_max_eur"] for p in partidas), 2)
@@ -89,7 +88,7 @@ def calcular_modelo(e):
     reserva = sens["8_standby_compartido_fe_y_termico"]
     escenarios["pool_almacen"] = {"origen": "4_almacen_5n_pool_y_retardo_110m", "delta_fisicos": pool["delta_fisicos_pool_vs_base_2_mas_2"], "delta_eur": pool["delta_fisicos_pool_vs_base_2_mas_2"] * RETRACTIL, "delta_min_eur": pool["delta_fisicos_pool_vs_base_2_mas_2"] * SUELO, "delta_max_eur": pool["delta_fisicos_pool_vs_base_2_mas_2"] * RETRACTIL}
     escenarios["taller_portacargas_separados"] = {"origen": "5_taller_sin_portacargas_universal_bastidor_vs_bandeja", "delta_fisicos": taller["delta_fisicos_con_standby_propio"], "delta_eur": taller["delta_fisicos_con_standby_propio"] * SUELO}
-    escenarios["refuerzo_celda"] = {"origen": "6_cul01_pool_teorico_y_sensibilidad_2_4_piezas/refuerzo_dedicado_1_2_2_1", "delta_fisicos": celda["delta_fisicos_vs_base"], "delta_eur": 0.0, "limite": "Célula sin tarifa adoptada."}
+    escenarios["refuerzo_celda"] = {"origen": "6_cul01_pool_teorico_y_sensibilidad_2_4_piezas/refuerzo_dedicado_1_2_2_1", "delta_fisicos": celda["delta_fisicos_vs_base"], "delta_eur": celda["delta_fisicos_vs_base"] * CELDA}
     escenarios["reserva_compartida_fe_termico"] = {"origen": "8_standby_compartido_fe_y_termico", "delta_fisicos": reserva["delta_fisicos_vs_base"], "fisicos_totales": reserva["fisicos_totales"], "standby_totales": reserva["standby_totales"], "delta_eur_si_mir": reserva["delta_fisicos_vs_base"] * SUELO, "delta_eur_si_mp2000": reserva["delta_fisicos_vs_base"] * TERMICO, "limite": "El dato técnico no identifica el vehículo retirado."}
     cuota = capex * INTERES_RENTING / (1 - (1 + INTERES_RENTING) ** -PLAZO_RENTING)
     return {
@@ -102,10 +101,9 @@ def calcular_modelo(e):
             "sala de plomo-ácido: el layout no fija superficie y no se multiplica el €/m² de la nave del bloque 4.1",
             "batería o cargador fuera de la tarifa del vehículo",
             "retráctil automatizada: no hay suplemento de automatización; la lectura es la KPC tripulada",
-            "célula: el T150 no entra en el total",
+            "célula: soporte, elevación y transferencia automática fuera de la tarifa del vehículo",
         ],
         "partidas": partidas,
-        "no_adoptadas": no_adoptadas,
         "vehiculos_con_tarifa": n_valorados,
         "capex_lectura_eur": capex, "capex_min_eur": capex_min, "capex_max_eur": capex_max,
         "capex_vehiculos_lectura_eur": capex_flota,
@@ -130,9 +128,9 @@ def calcular_modelo(e):
 
 
 def calcular_censo(n_vehiculos):
-    return {"vehiculos": n_vehiculos, "incluye_celda_sin_tarifa_adoptada": True, "kw_por_punto": KW_PUNTO,
+    return {"vehiculos": n_vehiculos, "kw_por_punto": KW_PUNTO,
             "kw_si_un_punto_por_vehiculo": n_vehiculos * KW_PUNTO, "es_demanda": False,
-            "nota": "Hipótesis de un punto por vehículo físico del diseño, incluida la célula no valorada. No es la potencia de placa ni la demanda. La energía en €/año queda en el bloque 3."}
+            "nota": "Hipótesis de un punto por vehículo físico del diseño, incluida la célula. No es la potencia de placa ni la demanda. La energía en €/año queda en el bloque 3."}
 
 
 def main():
