@@ -25,4 +25,9 @@ def test_laboratorio_segrega_cabinas_y_comparte_medicion():
     assert resultado["medida_necesaria_mm"] == [826.7, 370, 310]
     assert not equipos.keys() & mod.AUXILIARES.keys()
     lab["calendario"]["horas_efectivas_anuales"] = 3000
-    assert mod.dimensionar_laboratorio(lab)["equipos"]["CMM"]["unidades"] == 2
+    doble = mod.dimensionar_laboratorio(lab)
+    assert doble["equipos"]["CMM"]["unidades"] == 2
+    una = resultado["software_y_formacion"]["lista"]
+    dos = doble["software_y_formacion"]["lista"]
+    assert dos["licencias_eur"] > una["licencias_eur"]
+    assert dos["formacion_eur"] == una["formacion_eur"]

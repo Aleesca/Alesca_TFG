@@ -1,5 +1,5 @@
 """Bloque 4.2b: CAPEX adoptado, amortización y censo de potencias publicadas."""
-from math import ceil
+from math import ceil, sqrt
 from pathlib import Path
 
 import almacen_datos as datos
@@ -38,6 +38,11 @@ def dimensionar_laboratorio(lab):
     reservas = [100, 100, 150]
     volumen = [max(eje) + extra for eje, extra in zip(zip(*cajas.values()), reservas)]
     recorridos = [1000, 800, 600]
+    largo, ancho, alto = cajas["CIG"]
+    recinto = [700, 600, 700]
+    proyeccion = (largo + alto) / sqrt(2)
+    margen = min((disponible - ocupado) / 2 for disponible, ocupado in
+                 zip(recinto, (proyeccion, ancho, proyeccion)))
     if any(v > r for v, r in zip(volumen, recorridos)):
         raise ValueError("El volumen de medida excede el comparable CMM")
     equipos = {}
@@ -59,11 +64,24 @@ def dimensionar_laboratorio(lab):
     incluir("balanza", comunes, 435000, "INR")
     incluir("analisis_filtros", comunes, 25000, "USD")
     total = round(sum(p["capex_eur"] for p in equipos.values()), 2)
+    cambio = BCE_EUR_USD["2026-12-07"]
+    arranque = {}
+    for tarifa, licencia, curso in (("oferta", 8184, 5370.75), ("lista", 8800, 5775)):
+        licencias = round(equipos["CMM"]["unidades"] * licencia / cambio, 2)
+        formacion = round(curso / cambio, 2)
+        arranque[tarifa] = {
+            "licencia_unitaria_usd": licencia, "curso_grupo_usd": curso,
+            "licencias_eur": licencias, "formacion_eur": formacion,
+            "desembolso_sup03_eur": round(total + licencias + formacion, 2),
+        }
     return {"horas_disponibles": horas, "cargas_h": cargas, "cota_compartidos_h": carga_comun,
             "cajas_mm": cajas, "reservas_mm": reservas, "medida_necesaria_mm": volumen,
             "recorridos_orientados_mm": recorridos, "equipos": equipos, "capex_eur": total,
+            "cabina_fe": {"recinto_mm": recinto, "proyeccion_xz_45_mm": round(proyeccion, 2),
+                          "holgura_minima_por_cara_mm": round(margen, 2)},
             "amortizacion_anual_eur": _amort(total, LIS_COEF_MAX),
-            "cmm_con_carga_doble": ceil(2 * cargas["CMM"] / horas)}
+            "cmm_con_carga_doble": ceil(2 * cargas["CMM"] / horas),
+            "software_y_formacion": arranque}
 
 
 def leer_entradas():
