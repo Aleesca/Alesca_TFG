@@ -116,8 +116,9 @@ def integrar(parque, subtotal):
         filas = {}
         for puesto, n in parque.items():
             ciclos = {"OP-30-50": 3, "OP-60/110": 2, "OP-90": 4}.get(puesto, 1)
+            flete_incierto = puesto in ("OP-30-50", "OP-70", "OP-90")
             costes = {k: round(n * v[clave], 2) for k, v in servicios.items()
-                      if k != "transporte" or puesto not in ("OP-30-50", "OP-70", "OP-90")}
+                      if k != "transporte" or not flete_incierto or extremo == "max"}
             costes["integracion"] = round(n * ciclos * servicios["puesta_en_marcha"][clave], 2)
             if puesto == "OP-100":
                 costes["luneta_y_preparacion"] = round(n * sum(
