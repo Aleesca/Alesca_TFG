@@ -18,10 +18,8 @@ DIAS_LABORABLES_ANO, TURNOS_DIA, HORAS_TURNO = 235, 3, 8.0
 
 # Tarifas EUR vivas (HTTP 200, 2026-12-07), adoptadas como base neta B2B sin IVA por hipótesis de trabajo
 PRECIO_HAAS_VF6_40_EUR = 143995.0
+MODELO_VMC = "Haas VF-6/40 (comparable Nivel 3; ref. geom. Lagun L2000)"
 PRECIO_HAAS_ST30L_EUR = 104995.0
-PRECIO_CORMAK_MILL1470_DE_EUR = 71192.44
-PRECIO_CORMAK_MILL1470_NL_EUR = 71192.56
-PRECIO_CORMAK_MILL1780_DE_EUR = 88692.44
 PRECIO_HAAS_ST30L_USD_MTI = 119995.0
 BCE_EUR_USD = {"2026-12-07": 1.0865, "2026-12-04": 1.0801}
 
@@ -87,11 +85,16 @@ def _amort(capex: float, coef: Fraction) -> float:
     return round(float(Fraction(str(capex)) * coef), 2)
 
 
+def _vmc_con_husillo_12000(r: dict) -> int:
+    return r["cul_01_bruto"] + r["tap_01"]
+
+
 def _calcular_complementos(e: dict, base: dict) -> dict:
     r = e["recuento_u45"]
     cambio = BCE_EUR_USD["2026-12-07"]
     n_ejes = r["cul_01_a"] + r["cul_01_cierres"]
     n_vmc = r["cul_01_total"] + r["tap_01"]
+    n_husillo_12000 = _vmc_con_husillo_12000(r)
 
     # Caja y trayectoria de planificación de CUL-01.3, en coordenadas de pieza.
     lateral = datos.load(ROOT / "data/fabricacion/interfaces-laterales-culata.json")
@@ -174,9 +177,9 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
             "mesa_hrt450": usd(31795, 36895),
             "contrapunto": usd(contrapunto_usd, contrapunto_usd),
         }, "Puente excluido sin verificar montaje, barrido y apoyo exterior."),
-        "configuracion_vmc": intervalo(n_vmc, {
+        "configuracion_vmc": intervalo(n_husillo_12000, {
             "husillo_12000": usd(12000 * 0.85, 12000),
-        }, "Sin suplemento de Z: la VF-6/40 cubre la retirada de CUL-01.3 con el parque de 300 mm. Sinfín de serie en la base."),
+        }, "La opción se aplica solo a CUL-01-BRUTO y TAP-01. Sin suplemento de Z: la VF-6/40 cubre la retirada de CUL-01.3 con el parque de 300 mm. Sinfín de serie en la base."),
         "op20": intervalo(r["op_20_1_activa"], {
             "srp2": usd(7495, 7495),
             "luneta_hidraulica": usd(17588.28, 17588.28),
@@ -252,14 +255,8 @@ def _evaluar_flota(
     coef: Fraction,
     *,
     op20_res_activa: bool = False,
-    tap_eur: float | None = None,
-    vmc_eur: float = PRECIO_HAAS_VF6_40_EUR,
-    modelo_vmc: str = "Haas VF-6/40 (comparable Nivel 3; ref. geom. Lagun L2000)",
-    modelo_tap: str | None = None,
 ) -> dict:
     r, buenas = e["recuento_u45"], e["programa"]["buenas_por_familia"]
-    u_tap = vmc_eur if tap_eur is None else tap_eur
-    m_tap = modelo_vmc if modelo_tap is None else modelo_tap
     n_op20 = r["op_20_1_activa"] + (r["op_20_res_reserva"] if op20_res_activa else 0)
 
     def _linea(nombre: str, modelo: str, uds: int, unit: float) -> dict:
@@ -288,11 +285,11 @@ def _evaluar_flota(
 
     fams = {
         "culata": _familia("culata", [
-            _linea("CUL-01-BRUTO", modelo_vmc, r["cul_01_bruto"], vmc_eur),
-            _linea("CUL-01-A", modelo_vmc, r["cul_01_a"], vmc_eur),
-            _linea("CUL-01-CIERRES", modelo_vmc, r["cul_01_cierres"], vmc_eur),
+            _linea("CUL-01-BRUTO", MODELO_VMC, r["cul_01_bruto"], PRECIO_HAAS_VF6_40_EUR),
+            _linea("CUL-01-A", MODELO_VMC, r["cul_01_a"], PRECIO_HAAS_VF6_40_EUR),
+            _linea("CUL-01-CIERRES", MODELO_VMC, r["cul_01_cierres"], PRECIO_HAAS_VF6_40_EUR),
         ]),
-        "tapa": _familia("tapa", [_linea("TAP-01", m_tap, r["tap_01"], u_tap)]),
+        "tapa": _familia("tapa", [_linea("TAP-01", MODELO_VMC, r["tap_01"], PRECIO_HAAS_VF6_40_EUR)]),
         "ciguenal": _familia("ciguenal", [_linea("OP-20", "Haas ST-30L", n_op20, PRECIO_HAAS_ST30L_EUR)], parcial=True),
     }
 
@@ -317,16 +314,6 @@ def calcular_modelo(e: dict) -> dict:
         "1_periodo_maximo_lis_18_anos": {"coef": LIS_COEF_MIN},
         "2_multiturno_rd_634_2015_art_4_2": {"coef": COEF_MULTITURNO},
         "3_activacion_op20_res": {"coef": LIS_COEF_MAX, "op20_res_activa": True},
-        "4a_dos_tallas_tap01_cormak_mill1470": {
-            "coef": LIS_COEF_MAX,
-            "tap_eur": PRECIO_CORMAK_MILL1470_DE_EUR,
-            "modelo_tap": "CORMAK MILL1470 (Siemens)",
-        },
-        "4b_contraste_vmc_economico_cormak_mill1780": {
-            "coef": LIS_COEF_MAX,
-            "vmc_eur": PRECIO_CORMAK_MILL1780_DE_EUR,
-            "modelo_vmc": "CORMAK MILL 1780 (Siemens, contraste económico)",
-        },
     }
     sensibilidades = {}
     for nombre, kwargs in espec_sens.items():
@@ -349,7 +336,6 @@ def calcular_modelo(e: dict) -> dict:
             "precio_usd": PRECIO_HAAS_ST30L_USD_MTI,
             "eur_a_tipo_bce_2026_12_07": round(PRECIO_HAAS_ST30L_USD_MTI / BCE_EUR_USD["2026-12-07"], 2),
             "eur_a_tipo_bce_2026_12_04": round(PRECIO_HAAS_ST30L_USD_MTI / BCE_EUR_USD["2026-12-04"], 2),
-            "cormak_mill1470_nl_vs_de_eur_ud": round(PRECIO_CORMAK_MILL1470_NL_EUR - PRECIO_CORMAK_MILL1470_DE_EUR, 2),
         },
     }
 
@@ -425,7 +411,7 @@ def calcular_censo_electrico(e: dict) -> dict:
             "perifericos_pendientes_kw": {
                 "tornos_op20_1": r["op_20_1_activa"],
                 "transportadores_viruta_vmc": n_vmc,
-                "opciones_husillo_12000_rpm": n_vmc,
+                "opciones_husillo_12000_rpm": _vmc_con_husillo_12000(r),
                 "accionamientos_4_eje": r["cul_01_a"] + r["cul_01_cierres"],
             },
             "aire_comprimido_conocido_l_min": round(sum(eq["unidades_base"] * eq["aire_comprimido"]["caudal_l_min"] for eq in activos if eq["aire_comprimido"] is not None), 2),

@@ -89,13 +89,15 @@ def calcular() -> dict:
     laboral = leer("laboral")["parametros_internos_nivel_1"]
     lab = datos.load(LAB)["laboratorio_sup03"]
     horas = laboral["mantenimiento_preventivo_h"]["fuera_turno_bloque_4_4"]
-    cnc = leer("maquinaria-cnc")["complementos_4_2a"]["partidas"]
+    resultado_cnc = leer("maquinaria-cnc")
+    cnc = resultado_cnc["complementos_4_2a"]["partidas"]
     especial = leer("maquinaria-especial")
     programa = especial["entradas"]["programa"]
     dias = programa["dias_laborables_ano"]
     series_ano = {"diario": dias, "por_turno": dias * programa["turnos_dia"]}
     parque = especial["entradas"]["parque"]
-    vmc = cnc["configuracion_vmc"]["unidades"]
+    recuento = resultado_cnc["parametros_internos_nivel_1"]["recuento_u45"]
+    vmc = recuento["cul_01_total"] + recuento["tap_01"]
     ejes = cnc["cuarto_eje"]["unidades"]
     equipos = {p["id"]: p["unidades"] for p in especial["base"]["lineas"] if p["id"] in parque}
     rugosimetros = next(p["unidades"] for p in especial["base"]["lineas"] if p["id"] == "rugosimetro")

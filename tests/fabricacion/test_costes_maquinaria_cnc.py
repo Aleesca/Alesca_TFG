@@ -13,6 +13,7 @@ def test_complementos_no_valoran_reserva():
     partidas = complementos["partidas"]
     assert partidas["entrega_instalacion"]["unidades"] == 51
     assert partidas["op20"]["unidades"] == 1
+    assert partidas["configuracion_vmc"]["unidades"] == 13
     for extremo in ("min", "max"):
         capex = complementos["total_conciliado_capex_eur"][extremo]
         cuota = complementos["total_conciliado_amortizacion_anual_eur"][extremo]
