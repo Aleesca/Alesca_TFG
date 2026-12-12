@@ -86,6 +86,62 @@ def _amort(capex: float, coef: Fraction) -> float:
     return round(float(Fraction(str(capex)) * coef), 2)
 
 
+def _calcular_complementos(e: dict, base: dict) -> dict:
+    r = e["recuento_u45"]
+    cambio = BCE_EUR_USD["2026-12-07"]
+    n_ejes = r["cul_01_a"] + r["cul_01_cierres"]
+    n_vmc = r["cul_01_total"] + r["tap_01"]
+
+    def intervalo(unidades: int, componentes: dict, excluido: str) -> dict:
+        if not componentes:
+            return {"unidades": unidades, "componentes": {}, "capex_eur": None,
+                    "amortizacion_anual_eur": None, "exclusion": excluido}
+        minimo = unidades * sum(c["eur_unidad_min"] for c in componentes.values())
+        maximo = unidades * sum(c["eur_unidad_max"] for c in componentes.values())
+        return {
+            "unidades": unidades,
+            "componentes": componentes,
+            "capex_eur": {"min": round(minimo, 2), "max": round(maximo, 2)},
+            "amortizacion_anual_eur": {"min": _amort(minimo, LIS_COEF_MAX), "max": _amort(maximo, LIS_COEF_MAX)},
+            "exclusion": excluido,
+        }
+
+    def usd(minimo: float, maximo: float) -> dict:
+        return {"eur_unidad_min": minimo / cambio, "eur_unidad_max": maximo / cambio}
+
+    partidas = {
+        "cuarto_eje": intervalo(n_ejes, {
+            "accionamiento": usd(3195, 3195),
+            "mesa_hrt450": usd(31795, 36895),
+            "contrapunto": usd(1895, 1895),
+        }, "Puente excluido por falta de comparable público."),
+        "configuracion_vmc": intervalo(n_vmc, {
+            "husillo_12000": usd(12000 * 0.85, 12000),
+        }, "Recorrido Z excluido sin comparable. Sinfín de serie en la base."),
+        "compatibilidad_atc_tap": intervalo(r["tap_01"], {}, "Compatibilidad ATC excluida por falta de comparable público."),
+        "op20": intervalo(r["op_20_1_activa"], {
+            "srp2": usd(7495, 7495),
+            "luneta_hidraulica": usd(17588.28, 17588.28),
+            "extractor": usd(5295, 6295),
+        }, "Contrapunto de serie no se suma de nuevo."),
+        "entrega_instalacion": intervalo(r["total_maquinas_activas_4_2a"], {
+            "transporte": {"eur_unidad_min": 500 * 1.6824, "eur_unidad_max": 1500 * 1.6824},
+            "montaje": {"eur_unidad_min": 1330, "eur_unidad_max": 2 * 1330},
+            "puesta_en_marcha": {"eur_unidad_min": 0.5 * 1460, "eur_unidad_max": 1460},
+        }, "Sin grúa específica ni transporte especial, sujetos a los accesos."),
+    }
+    complementos = {k: round(sum(p["capex_eur"][k] for p in partidas.values() if p["capex_eur"] is not None), 2) for k in ("min", "max")}
+    capex_base = base["total_bloque_4_2a"]["capex_eur"]
+    return {
+        "fecha_consulta": "2026-12-12",
+        "partidas": partidas,
+        "complementos_capex_eur": complementos,
+        "complementos_amortizacion_anual_eur": {k: _amort(v, LIS_COEF_MAX) for k, v in complementos.items()},
+        "total_conciliado_capex_eur": {k: round(capex_base + v, 2) for k, v in complementos.items()},
+        "total_conciliado_amortizacion_anual_eur": {k: _amort(capex_base + v, LIS_COEF_MAX) for k, v in complementos.items()},
+    }
+
+
 def _evaluar_flota(
     e: dict,
     coef: Fraction,
@@ -183,13 +239,7 @@ def calcular_modelo(e: dict) -> dict:
         "parametros_internos_nivel_1": e,
         "totales_base": base,
         "sensibilidades": sensibilidades,
-        "partidas_no_valoradas_en_base_4_2a": [
-            "37 conjuntos 4.º eje (accionamiento + mesa >= Ø450 mm / centro >= 225 mm, ref. geom. Haas HRT310 + puente + contrapunto)",
-            "50 VMC: ajuste de configuración Z >= 800 mm (-38 mm en VF-6/40 vs 820 mm Lagun L2000), husillo 12.000 rpm y extractor de virutas",
-            "5 TAP-01: compatibilidad ATC fresa Ø160 mm (R245-160Q40-12H; contraste Ø114 mm RA200-114R38-13M)",
-            "OP-20-1: provisión de luneta (SRP-2) + luneta hidráulica + extractor de virutas",
-            "Entrega, rigging, instalación y puesta en marcha de las 51 máquinas",
-        ],
+        "complementos_4_2a": _calcular_complementos(e, base),
         "contraste_usd_haas_st30l_no_adoptado": {
             "precio_usd": PRECIO_HAAS_ST30L_USD_MTI,
             "eur_a_tipo_bce_2026_12_07": round(PRECIO_HAAS_ST30L_USD_MTI / BCE_EUR_USD["2026-12-07"], 2),
@@ -281,8 +331,14 @@ def calcular_censo_electrico(e: dict) -> dict:
 
 def main() -> None:
     entradas = _leer_entradas()
-    datos.save(DESTINO, calcular_modelo(entradas), ensure_ascii=False, indent=2)
-    datos.save(DESTINO_CENSO, calcular_censo_electrico(entradas), ensure_ascii=False, indent=2)
+    fuentes = datos.load(ROOT / "data/costes/fuentes/referencias-maquinaria-cnc.json")
+    modelo = calcular_modelo(entradas)
+    modelo["fuentes"] = fuentes
+    censo = calcular_censo_electrico(entradas)
+    ids = {"LAGUN-L2000-FICHA", "HAAS-VF6-40-TECH", "HAAS-ST30L-TECH", "HAAS-ST30L-PREINSTALL"}
+    censo["fuentes"] = [f for f in fuentes if f["id"] in ids]
+    datos.save(DESTINO, modelo, ensure_ascii=False, indent=2)
+    datos.save(DESTINO_CENSO, censo, ensure_ascii=False, indent=2)
     print(f"Guardado {DESTINO.relative_to(ROOT).as_posix()}")
     print(f"Guardado {DESTINO_CENSO.relative_to(ROOT).as_posix()}")
 
