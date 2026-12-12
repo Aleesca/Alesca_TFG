@@ -1,5 +1,5 @@
 """Bloque 4.2b: CAPEX adoptado, amortización y censo de potencias publicadas."""
-from math import ceil, sqrt
+from math import asin, ceil, cos, degrees, pi, sin, sqrt
 from pathlib import Path
 
 import almacen_datos as datos
@@ -43,6 +43,11 @@ def dimensionar_laboratorio(lab):
     proyeccion = (largo + alto) / sqrt(2)
     margen = min((disponible - ocupado) / 2 for disponible, ocupado in
                  zip(recinto, (proyeccion, ancho, proyeccion)))
+    # Giro en planta que iguala el espacio sobrante en X e Y. Entrada recta según Y.
+    angulo = pi / 4 - asin((recinto[0] - recinto[1]) / (sqrt(2) * (largo - ancho)))
+    x = largo * cos(angulo) + ancho * sin(angulo)
+    y = largo * sin(angulo) + ancho * cos(angulo)
+    margen_xy = min(recinto[0] - x, recinto[1] - y, recinto[2] - alto) / 2
     if any(v > r for v, r in zip(volumen, recorridos)):
         raise ValueError("El volumen de medida excede el comparable CMM")
     equipos = {}
@@ -78,7 +83,14 @@ def dimensionar_laboratorio(lab):
             "cajas_mm": cajas, "reservas_mm": reservas, "medida_necesaria_mm": volumen,
             "recorridos_orientados_mm": recorridos, "equipos": equipos, "capex_eur": total,
             "cabina_fe": {"recinto_mm": recinto, "proyeccion_xz_45_mm": round(proyeccion, 2),
-                          "holgura_minima_por_cara_mm": round(margen, 2)},
+                          "holgura_minima_por_cara_mm": round(margen, 2),
+                          "entrada_frontal_sin_util": {
+                              "giro_xy_grados": round(degrees(angulo), 4),
+                              "paso_xz_mm": [round(x, 3), alto],
+                              "fondo_ocupado_mm": round(y, 3),
+                              "holgura_minima_centrada_mm": round(margen_xy, 3),
+                              "alcance": "Traslación paralela a Y. Sin cotas de puerta, apoyos ni conexiones.",
+                          }},
             "amortizacion_anual_eur": _amort(total, LIS_COEF_MAX),
             "cmm_con_carga_doble": ceil(2 * cargas["CMM"] / horas),
             "software_y_formacion": arranque}

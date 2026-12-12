@@ -22,6 +22,10 @@ def test_laboratorio_segrega_cabinas_y_comparte_medicion():
     assert equipos["cabina_Al"]["unidades"] == equipos["cabina_Fe"]["unidades"] == 1
     assert equipos["CMM"]["unidades"] == equipos["balanza"]["unidades"] == 1
     assert resultado["medida_necesaria_mm"] == [826.7, 370, 310]
+    cabina = resultado["cabina_fe"]
+    entrada = cabina["entrada_frontal_sin_util"]
+    assert 0 < entrada["holgura_minima_centrada_mm"] < cabina["holgura_minima_por_cara_mm"]
+    assert entrada["paso_xz_mm"][1] < cabina["proyeccion_xz_45_mm"] < entrada["paso_xz_mm"][0]
     assert not equipos.keys() & mod.AUXILIARES.keys()
     lab["calendario"]["horas_efectivas_anuales"] = 3000
     doble = mod.dimensionar_laboratorio(lab)
