@@ -341,6 +341,37 @@ Quedan fuera por carecer de tarifa nueva de la clase `CUL-03`, `TAP-03`, `OP-30�
 El censo eléctrico distingue `288 kW` de calefacción en `OP-80`, `44,8 kW` de husillo máximo en `OP-100`, `22,5 kW` de husillo Mollart y `3 kW` de la cortadora. Esas magnitudes no se suman entre sí ni se presentan como acometida: `potencia_acometida_kw` queda en `null`. El censo no trae un indicador `incluir_en_suma`. La ficha Haas del ST-30L no publica caudal de aire, así que `OP-100` no lleva esa cifra. La iluminación del microscopio es `0,005 kW` separada. Los componentes de `CUL-03` salen de la [tabla MWX600, p. 4](https://www.mecwash.com/downloads/Mecwash-2025-MWX300-400-4pp-brochure-WEB.pdf?v=131125#page=4); el vacío de `7,5 kW` es opcional y no entra en el resumen. Los ultrasonidos de `TAP-03`, la salida MF de `OP-70`, la reserva de filtración y la referencia de extracción permanecen desglosados sin suma. `OP-70` toma el [ALFING FLEX 1.5](https://www.alfing-corp.com/uploads/content_block/translation/download/249/AC_FLEX1-5_Datasheet_2025.pdf), de `1.500 mm` y `250 kg`, porque es la ficha más pequeña que cubre a la vez los `732,7 mm` y `30,413 kg`. No hay escalón de automóvil intermedio: `BAZ-2` y `FAST-NG` llegan a `700 mm`, EloCrank a `650 mm`, y EloCrank L repite `1.500 mm` y `250 kg` en gama de camión. La salida de media frecuencia va de `1×120 kW` a `5×300 kW`; no es acometida ni precio, y el salto de máquina queda explícito. Una pasada por adjudicaciones y memorias de planta no separó un precio de máquina para el resto de clases. Los factores de carga y simultaneidad, cos φ, horas, consumo y tarifa quedan en `null`.
 
 
+## Bloque 4.4. Mantenimiento externo, repuestos y consumibles (V300000)
+
+El [cálculo anual](../scripts/fabricacion/calcular_costes_mantenimiento.py) publica `results/costes/costes-mantenimiento-v300000.json`. En `/escenarios/min` y `/escenarios/max` cada línea multiplica unidades por cantidad por intervención, frecuencia anual y precio unitario. Se redondea cada línea a céntimos. La estimación de Nivel 3 combina tarifas públicas consultadas el 12-12-2026 e hipótesis de reposición. Se usa el cambio del Bloque 4.2a de 1,0865 USD/EUR, sin actualizar listas ni añadir IVA, transporte o desplazamientos.
+
+| Partida | Mínimo (€/año) | Máximo (€/año) |
+|---|---:|---:|
+| Preventivo externo | 242.200,00 | 363.300,00 |
+| Repuestos y lubricante | 7.822,32 | 12.145,84 |
+| Portaherramientas | 15.318,58 | 32.412,53 |
+| Taladrina concentrada | 16.061,34 | 48.184,01 |
+| Detergente de lavado | 2.904,47 | 26.140,19 |
+| **Total parcial 4.4** | **284.306,71** | **482.182,57** |
+
+**Preventivo.** Las 4.844 h/año del [plan de cobertura](dimensionado-plantilla.md) comprenden 4.344 h de proceso y 500 de manutención sobre 104 activos. Se conservan completas, incluidas las campañas OEM y FEM, aunque solo parte del parque tenga precio de compra. Las 4.148,5 h en turno y los tres mantenedores propios por turno permanecen en el Bloque 2. [Industrial Laborum, tarifa de asistencia](https://www.industriallaborum.com/es/manutencao/) publica 50 €/h ordinaria y 75 €/h de sábado. Se aplican como extremos para parada programada y trabajo extraordinario sin conocer su mezcla. Se presupone tarifa neta de técnico industrial ibérico, sin suplemento específico del fabricante.
+
+**Parque y reposición.** El cálculo lee las partidas de 4.2a, las líneas de base y el parque de 4.2b y los vehículos residuales de 4.3. Son 50 VMC con husillo de 12.000 rpm, 37 ejes adicionales y tres tornos (OP-20-1 y dos OP-100). No se incluye OP-20-RES. Se anualizan consumos en régimen estable, sin comprar de nuevo la dotación inicial. A falta de historial se ensayan vidas de cinco y tres años para cuerpos de filtro y portaherramientas, y dos y un año para el par de ruedas de carga. Son hipótesis de desgaste a tres turnos, no intervalos del fabricante.
+
+| Concepto | Cantidad y frecuencia | Precio de referencia |
+|---|---|---|
+| Cabezal y vaso del filtro estándar | 1 por cada uno de los 53 CNC cada 5–3 años | [Haas 93-2356](https://www.haastooling.com/p/93-2356), 499,95 USD/kit |
+| Aceite de cuarto eje | 37 × [4,16 L por HRT450](https://www.haascnc.com/service/online-manuals/rotary---service-manual/rotary---maintenance.html) cada dos años | [Haas 93-4578](https://www.haastooling.com/p/93-4578), 99,95 USD/3,78 L |
+| Ruedas de las dos contrapesadas residuales | 2 por vehículo cada 2–1 años | [Forklift Tire, rueda maciza 6.00×9](https://www.forklifttire.com/6-00x9-black-rubber-forklift-resilient-solid-tire-and-wheel-9x4-6-hole-split-wheel-assembly/), 582,26 USD/ud, con porte estadounidense incorporado |
+| Portaherramientas VMC | 50 × 30 posiciones cada 5–3 años | [Unceta BT40 ER32](https://www.unceta.es/productos/portaherramientas-y-accesorios/portapinzas/portapinzas-er32-bt40-corto-zidC02001000032), oferta y lista de 43,00–55,88 €/ud |
+| Portaherramientas de torno | 3 × 12 posiciones cada 5–3 años | [Haas BOT10 04-0082](https://www.haastooling.com/p/04-0082), oferta y lista de 364,97–404,95 USD/ud |
+
+Se supone una posición ocupada por cada alojamiento del almacén o torreta. Se valora el cuerpo por un modelo representativo, sin duplicar posiciones por el cuarto eje ni contar filos, pinzas o la adaptación del ATC. No se acredita equilibrado, compatibilidad de cada mango ni medida de rueda. El [programa Haas VMC](https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/vmc-maintenance-schedule.html) distingue cambio bienal de aceite y limpieza semestral del depósito y filtro. La limpieza no implica sustituir el conjunto. La cesta de repuestos es parcial. No cubre averías mayores, recambios específicos de husillo, luneta y transportador, baterías de robots ni instrumentación auxiliar sin historial de sustitución.
+
+**Taladrina.** Se toman los depósitos de [VF-6/40, 360 L](https://www.haascnc.com/machines/vertical-mills/vf-series/models/large/vf-6-40.html) y [ST-30L, 208 L](https://legacy-aem.haascnc.com/machines/lathes/st/models/standard/st-30l.html), en total 18.624 L. Se suponen dos renovaciones anuales coincidentes con la limpieza, extrapoladas a los tornos, y hasta otro volumen equivalente por arrastre y reposiciones. [Lubricalia, COGELSA Ultrasol E55](https://www.lubricalia.com/en/2290-cogelsa-ultrasol-e55-20l-boron-free-coolant.html) indica 5–10 % para mecanizado de acero y aluminio y 172,48 €/20 L sin IVA. Resultan 1.862,4–5.587,2 L/año de concentrado.
+
+**Lavado.** Se incluye solo el detergente de las ocho máquinas del [inventario de proceso](inventario-equipos-comerciales.md), cuya inversión queda fuera de 4.2b. Para cuatro CUL-03 se toman 1.480 L de baño por [MWX600, p. 4](https://www.mecwash.com/downloads/Mecwash-2025-MWX300-400-4pp-brochure-WEB.pdf?v=131125#page=4). Para una TAP-03 y tres OP-120 se aproximan los depósitos con [Sonixtek SPR-500 y SPR-780](https://sonixtek.com/es/productos/lavadora-piezas-aspersion/), 500 y 780 L respectivamente, reservando la cesta mayor para el cigüeñal largo. El volumen comparable no acredita limpieza de galerías. Se ensayan renovaciones trimestrales y mensuales por acumulación de contaminantes, sin datos de saturación. A los 8.760 L se aplica 2–6 % de [MET-KLEEN 140, aspersión y ultrasonidos](https://www.lubricalia.com/en/62-met-kleen-140-20l.html), 82,89 €/20 L sin IVA. Se consumen 700,8–6.307,2 L/año, sin agua, aclarado, gestión del baño agotado ni energía.
+
 ## Orden de desarrollo posterior
 
 Los bloques cuantitativos se abren en entregables independientes y pequeños,
@@ -358,7 +389,7 @@ documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
    adoptada (`87` puestos/turno en `5.640 h/año`, `78` directos trazados por
    familia y `9` indirectos en bolsa de planta sin reparto), cerrando el corte
    de mantenimiento propio frente a las `4.844,0 h/año` fuera de turno
-   (diferidas a `4.4`).
+   (valoradas en `4.4`).
 4. **Bloque 4.2a — Maquinaria CNC general:** base de 51 máquinas y complementos de Nivel 3 conciliados. Puente, ampliación de carrera Z y adaptación del ATC quedan fuera del total parcial.
 5. **Bloque 4.3 — Estanterías y manutención interna:** **cerrado** (`2026-12-10`) como base parcial de Nivel 3. Lo que no tiene tarifa pública queda fuera del total y no sigue abierto. El parque tripulado físico no está dimensionado en el dato dueño, así que no se resta ni se deja pendiente. El saldo parcial no acredita la rentabilidad de la automatización.
 6. **Bloque 4.2b — Maquinaria especial y auxiliares:** cerrado como base parcial (`2026-12-11`). Lo que no tiene tarifa nueva de la clase no entra en este total; si esa partida entra en el coste consolidado, la estima el Nivel 3, y este bloque no le asigna un precio nuevo.
@@ -366,10 +397,7 @@ documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
    calefacción OP-80 y secado CUL-03 suman `1.144,111 MWh/año` y
    `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas sigue fuera y
    su incorporación puede cambiar la banda.
-8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** valoración
-   *bottom-up* sin ratios `% CAPEX`, incorporando las `4.844,0 h/año` de
-   preventivo fuera de turno (sábados, parada de agosto y campañas OEM/`FEM 4.004`)
-   junto con repuestos, herramientas, taladrina y consumibles de lavado.
+8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** desglose anual de Nivel 3 publicado, con preventivo externo completo y cesta parcial de reposición.
 9. **Eje operativo — Proceso y consolidación (`V300000`):** cierre único final
    con reparto por uso de los bloques compartidos a las tres familias (`€/año` y
    `€/pieza buena` sobre `300.000`), cuantificación de subactividad, **Coste de
