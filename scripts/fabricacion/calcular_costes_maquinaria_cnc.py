@@ -142,12 +142,13 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     def usd(minimo: float, maximo: float) -> dict:
         return {"eur_unidad_min": minimo / cambio, "eur_unidad_max": maximo / cambio}
 
+    contrapunto_usd = 1895
     partidas = {
         "cuarto_eje": intervalo(n_ejes, {
             "accionamiento": usd(3195, 3195),
             "mesa_hrt450": usd(31795, 36895),
-            "contrapunto": usd(1895, 1895),
-        }, "Puente excluido por falta de comparable público."),
+            "contrapunto": usd(contrapunto_usd, contrapunto_usd),
+        }, "Puente excluido sin verificar montaje, barrido y apoyo exterior."),
         "configuracion_vmc": intervalo(n_vmc, {
             "husillo_12000": usd(12000 * 0.85, 12000),
         }, "Recorrido Z excluido sin comparable. Sinfín de serie en la base."),
@@ -169,6 +170,30 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     numero_plaquitas, limite_masa_atc = 16, 13.6
     masa_parcial = masa_fresa + masa_portafresa + numero_plaquitas * masa_plaquita
     longitud_fresa, vuelo_portafresa = 63.0, 50.0
+    puente_usd = 14800
+    longitud_max, ancho_puente = 48 * 25.4, 12 * 25.4
+    radio_montado = hypot(ancho / 2, z_max - z_min)
+    neto = puente_usd - contrapunto_usd
+    puente = intervalo(n_ejes, {
+        "puente_neto": usd(neto, neto),
+    }, "Fuera de la base. Se supone que el apoyo exterior del plano sustituye al contrapunto.")
+    placa = intervalo(n_ejes, {"base": usd(3000, 3425)}, "Una opción por montaje si se requiere.")
+    puente.update({
+        "precio_usd_unidad": puente_usd,
+        "longitud_maxima_mm": round(longitud_max, 1),
+        "ancho_mm": round(ancho_puente, 1),
+        "voladizo_lateral_caja_centrada_mm": round((ancho - ancho_puente) / 2, 1),
+        "radio_caja_apoyada_en_eje_mm": round(radio_montado, 2),
+        "margen_mesa_sin_placa_mm": round(altura - radio_montado, 2),
+        "margen_frente_retirado_mm": round(retirada - radio_montado, 2),
+        "placa_opcional": placa,
+        "capex_conciliado_si_aplicable_eur": {
+            k: round(capex_base + complementos[k] + puente["capex_eur"][k]
+                     + (placa["capex_eur"][k] if k == "max" else 0), 2)
+            for k in ("min", "max")},
+    })
+    puente["amortizacion_conciliada_si_aplicable_eur_ano"] = {
+        k: _amort(v, LIS_COEF_MAX) for k, v in puente["capex_conciliado_si_aplicable_eur"].items()}
     return {
         "fecha_consulta": "2026-12-12",
         "cribado_geometrico_cul_01_3": geometria,
@@ -194,13 +219,7 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
             "masa_conjunto_montado_kg": None,
             "estado": "diámetro y masa parcial bajo límites de VF-6/50 con huecos vacíos y husillo BT50; acoplamiento, masa completa, longitud y compatibilidad del conjunto y del cambio pendientes; BT50 no acredita compatibilidad con BBT40 de Lagun",
         },
-        "sensibilidad_placa_no_incluida": {
-            "unidades": n_ejes,
-            "precio_usd_unidad": 3995.95,
-            "capex_eur": round(n_ejes * 3995.95 / cambio, 2),
-            "amortizacion_anual_eur": _amort(n_ejes * 3995.95 / cambio, LIS_COEF_MAX),
-            "estado": "placa menor para trunnion; no representa ni valora el puente requerido",
-        },
+        "sensibilidad_puente_no_incluido": puente,
         "partidas": partidas,
         "complementos_capex_eur": complementos,
         "complementos_amortizacion_anual_eur": {k: _amort(v, LIS_COEF_MAX) for k, v in complementos.items()},

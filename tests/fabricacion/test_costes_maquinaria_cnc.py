@@ -28,6 +28,10 @@ def test_giro_culata_con_hrt450_es_un_cribado_no_una_validacion():
     assert giro["margen_mesa_sin_subplaca_mm"] is None
     assert giro["trayectoria_corte_cul_01_3"]["longitud_corte_x_mm"] == 463.5
     assert "faltan" in giro["estado"]
+    puente = complementos["sensibilidad_puente_no_incluido"]
+    assert puente["voladizo_lateral_caja_centrada_mm"] == 27.6
+    assert 0 < puente["margen_mesa_sin_placa_mm"] < giro["hipotesis_a_centrado_en_ancho_z_cero"]["margen_mesa_mm"]
+    assert puente["capex_eur"]["min"] == 439470.78  # Descuenta los 37 contrapuntos.
 
 
 def test_atc_solo_acredita_masa_parcial():
