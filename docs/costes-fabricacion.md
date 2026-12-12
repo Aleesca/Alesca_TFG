@@ -398,6 +398,17 @@ Las sensibilidades independientes usan los coeficientes ya importados del Bloque
 
 La reserva SUP-05-06 queda fuera de la inversión. OP-95 es condicional si PC-CIG-6 detecta Ra superior a 0,25 µm con diámetros en cota. El folleto de Happy Forgings, fila 16, incluye un sistema de microacabado de cigüeñales por 8,07 millones INR con instalación. Se excluye al no haber unidades de OP-95 en el parque base.
 
+### Integración y útiles de las 28 máquinas
+
+Sobre el subtotal con laboratorio del apartado siguiente, la provisión añade **156.224,23–281.417,43 €**. El total parcial de 4.2b alcanza **10.191.697,25–10.316.890,45 €** y **1.223.003,67–1.238.026,85 €/año** al 12 %. Las sensibilidades fiscales anteriores se aplican solo a la base. El desglose por puesto y servicio figura en `/con_integracion`.
+
+Se reutilizan los precios de 4.2a para montaje, arranque y un viaje por máquina, salvo en las diez unidades de Happy Forgings que ya incluyen expedición. La cobertura hasta Tarancón, el transporte especial y la descarga de equipos pesados siguen sin acreditar. Al arranque en vacío se añade por hipótesis media jornada a una jornada de técnico a 1.460 €/día para ajustar interfaces y probar cada programa con pieza. Se cuenta un programa por equipo, dos en OP-60/110, tres en OP-30–50 y cuatro etapas de rectificado en OP-90 según las [rutas](rutas-fabricacion.md). Es una provisión de asistencia en planta. No cubre desarrollar el control ni modificar la máquina.
+
+- Las cuatro OP-90 añaden 19.920–39.840 € por montaje, arranque e integración. Si faltase la luneta, cuatro [AMC-SCHOU de 30–180 mm](https://pommee.nl/collections/crankshaft-grinding) a 3.008,25 € sumarían 12.033 € aparte. La referencia admite el diámetro nominal, pero se desconoce el acoplamiento a la Landis y la dotación incluida. Siguen fuera la adaptación del arrastre y el circuito segregado de aceite CBN.
+- Las cuatro OP-30–50 añaden 17.000–34.000 €. La oferta de fresado carece de desglose para torneado, luneta central y arrastre positivo. Añadir otro torno rompería el amarre continuo. En las dos OP-100 se incluyen 46.172,63 € de preparación y luneta al precio de OP-20, sin repetir extractor ni contrapunto. El ajuste a las pistas y las pinzas protegidas quedan fuera, al igual que cunas de taladrado, inductores y cestas de horno.
+- En las ocho lavadoras se presupuestan por separado las pruebas de colector de guías en CUL-03, cesta de cuatro en TAP-03 y galerías en OP-120. Se conserva el precio común de adquisición. La [NOYEN Compact 800](https://www.noyen.com/machines/compact-800/) admite la cesta de 800 × 800 × 600 mm sin tarifa pública. Tres [XTON MC1000](https://xton24.eu/category/machines/cabin-parts-washers/) a 7.850 € netos supondrían 23.550 € solo para cabinas de [lanza manual](https://xton.co.uk/offer/master-cleaner-mc-1000/). No sustituyen la inyección automática, secado ni verificación de 1,5 mg en galerías. Faltan los útiles y colectores específicos.
+- Para OP-130, [CEMB ZBK200-TA](https://cemb-usa.com/zbk200-ta/) incorpora perforación correctora sin tarifa pública. Los 100.000–350.000 USD FOB de [JP A1WZQ](https://www.coowor.com/shop/product-detail/20180307154515R4AM.htm) para motocicleta tampoco acreditan los 15 g·mm por plano. El punto medio anterior sigue siendo una hipótesis de alta incertidumbre. Se excluyen utillaje, aspiración y validación de la corrección. Comparables consultados el 12-12-2026.
+
 ### Metrología y limpieza de SUP-03
 
 La [carga de laboratorio](distribucion-planta.md#carga-de-laboratorio-para-el-estudio) deja 4.794 h/año efectivas por equipo. Medir una de cada 20 piezas ocupa 300 s en tapa y culata y 240 s en cigüeñal. Las 3.540,52 h/año consumen el 73,85 % de **una CMM**. Duplicar el muestreo exigiría dos y añadiría 55.407,05 € al mismo precio. El cálculo anual no resuelve las colas de muestras.
@@ -476,7 +487,7 @@ documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
    (valoradas en `4.4`).
 4. **Bloque 4.2a — Maquinaria CNC general:** base de 51 máquinas y complementos de Nivel 3 conciliados. Puente, ampliación de carrera Z y adaptación del ATC quedan fuera del total parcial.
 5. **Bloque 4.3 — Estanterías y manutención interna:** **cerrado** (`2026-12-12`) como base parcial de Nivel 3. Lo que no tiene tarifa pública queda fuera del total y no sigue abierto. El parque tripulado físico no está dimensionado en el dato dueño, así que no se resta ni se deja pendiente. El saldo parcial no acredita la rentabilidad de la automatización.
-6. **Bloque 4.2b — Maquinaria especial y auxiliares:** valoración de Nivel 3 para los 28 equipos de proceso y cuatro auxiliares compartidos. Las exclusiones y sensibilidades figuran en el bloque.
+6. **Bloque 4.2b — Maquinaria especial y auxiliares:** valoración parcial de 28 equipos, cuatro auxiliares iniciales, seis medios de SUP-03 y servicios de integración. Las exclusiones y sensibilidades figuran en el bloque.
 7. **Bloque 3 — Energía:** referencia parcial cuantificada (`2026-12-12`):
    calefacción OP-80 y secado CUL-03 suman `1.144,111 MWh/año` y
    `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas sigue fuera y

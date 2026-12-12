@@ -105,6 +105,32 @@ def evaluar(e, coef):
             "familias": familias, "total": sumar(lineas)}
 
 
+def integrar(parque, subtotal):
+    cnc = datos.load(DESTINO.with_name("costes-maquinaria-cnc-v300000.json"))
+    partidas = cnc["complementos_4_2a"]["partidas"]
+    servicios = partidas["entrega_instalacion"]["componentes"]
+    torno = partidas["op20"]["componentes"]
+    escenarios = {}
+    for extremo in ("min", "max"):
+        clave = f"eur_unidad_{extremo}"
+        filas = {}
+        for puesto, n in parque.items():
+            ciclos = {"OP-30-50": 3, "OP-60/110": 2, "OP-90": 4}.get(puesto, 1)
+            costes = {k: round(n * v[clave], 2) for k, v in servicios.items()
+                      if k != "transporte" or puesto not in ("OP-30-50", "OP-70", "OP-90")}
+            costes["integracion"] = round(n * ciclos * servicios["puesta_en_marcha"][clave], 2)
+            if puesto == "OP-100":
+                costes["luneta_y_preparacion"] = round(n * sum(
+                    torno[k][clave] for k in ("srp2", "luneta_hidraulica")), 2)
+            filas[puesto] = {"unidades": n, "etapas": ciclos, "costes_eur": costes,
+                             "capex_eur": round(sum(costes.values()), 2)}
+        adicion = round(sum(f["capex_eur"] for f in filas.values()), 2)
+        total = round(subtotal + adicion, 2)
+        escenarios[extremo] = {"puestos": filas, "adicional_eur": adicion,
+                               "capex_eur": total, "amortizacion_anual_eur": _amort(total, LIS_COEF_MAX)}
+    return escenarios
+
+
 def calcular_modelo(e):
     base = evaluar(e, LIS_COEF_MAX)
     sensibilidades = {}
@@ -124,8 +150,11 @@ def calcular_modelo(e):
                                   "delta_amortizacion_anual_eur": _amort(delta, LIS_COEF_MAX)}
     lab = e["laboratorio"]
     total = round(base["total"]["capex_eur"] + lab["capex_eur"], 2)
+    sensibilidades["lunetas_rectificado_si_ausentes_eur"] = round(e["parque"]["OP-90"] * 3008.25, 2)
+    sensibilidades["cabinas_manuales_op120_no_equivalentes_eur"] = e["parque"]["OP-120"] * 7850
     return {"fecha_consulta": FECHA, "entradas": {k: e[k] for k in ("programa", "parque")},
             "base": base, "sensibilidades": sensibilidades, "sup03": lab,
+            "con_integracion": integrar(e["parque"], total),
             "con_laboratorio": {"capex_eur": total, "amortizacion_anual_eur": _amort(total, LIS_COEF_MAX)}}
 
 

@@ -8,6 +8,12 @@ def test_capex_maquinaria_especial_base():
     assert sum(p["unidades"] for p in lineas if p["id"] == "OP-60/110") == 3
     assert all(p["id"] != "OP-95" for p in lineas)
     assert modelo["base"]["familias"]["planta"]["capex_eur"] == 22104
+    for escenario in modelo["con_integracion"].values():
+        puestos = escenario["puestos"]
+        assert sum(p["unidades"] for p in puestos.values()) == 28
+        assert {k for k, p in puestos.items() if "transporte" not in p["costes_eur"]} == {
+            "OP-30-50", "OP-70", "OP-90"}
+        assert escenario["capex_eur"] > modelo["con_laboratorio"]["capex_eur"]
 
 
 def test_laboratorio_segrega_cabinas_y_comparte_medicion():
