@@ -3,7 +3,7 @@ from pathlib import Path
 
 import almacen_datos as datos
 from calcular_costes_maquinaria_cnc import (
-    PRECIO_HAAS_ST30L_EUR, LIS_COEF_MAX, LIS_COEF_MIN, COEF_MULTITURNO,
+    BCE_EUR_USD, PRECIO_HAAS_ST30L_EUR, LIS_COEF_MAX, LIS_COEF_MIN, COEF_MULTITURNO,
     CAMPOS_ENERGIA_PENDIENTES, _leer_entradas as entradas_cnc, _amort,
 )
 
@@ -11,9 +11,20 @@ ROOT = Path(__file__).resolve().parents[2]
 RECUENTO = ROOT / "data/fabricacion/resultados/recuento-puestos.json"
 DESTINO = ROOT / "data/costes/resultados/costes-maquinaria-especial-v300000.json"
 DESTINO_CENSO = ROOT / "data/costes/resultados/censo-electrico-maquinaria-especial-v300000.json"
-FECHA = "2026-12-11"
+FECHA = "2026-12-12"
 PARQUE = {"CUL-03": 4, "TAP-03": 1, "OP-30-50": 4, "OP-60/110": 3, "OP-70": 2, "OP-80": 3, "OP-90": 4, "OP-100": 2, "OP-120": 3, "OP-130": 2}
-PRECIO = {"OP-100": PRECIO_HAAS_ST30L_EUR, "rugosimetro": 3999, "cortadora": 4357, "microscopio": 3000, "presetter": 10748}
+INR_EUR = 91.097
+GBP_EUR = 0.86415
+LAVADORA = 150000 / GBP_EUR
+EQUILIBRADO_USD = (10000, 100000)
+PRECIO = {
+    "CUL-03": LAVADORA, "TAP-03": LAVADORA, "OP-120": LAVADORA,
+    "OP-30-50": 25.12e6 / INR_EUR, "OP-60/110": 271995,
+    "OP-70": 11.58e6 / INR_EUR, "OP-80": 45760,
+    "OP-90": 133.94e6 / INR_EUR, "OP-100": PRECIO_HAAS_ST30L_EUR,
+    "OP-130": sum(EQUILIBRADO_USD) / 2 / BCE_EUR_USD["2026-12-07"],
+}
+AUXILIARES = {"rugosimetro": 3999, "cortadora": 4357, "microscopio": 3000, "presetter": 10748}
 
 
 def leer_entradas():
@@ -26,22 +37,32 @@ def leer_entradas():
 
 
 def evaluar(e, coef):
-    unidades = {"OP-100": e["parque"]["OP-100"], "rugosimetro": 1, "cortadora": 1, "microscopio": 1, "presetter": 1}
     lineas = []
-    for id, uds in unidades.items():
-        capex = round(uds * PRECIO[id], 2)
-        linea = {"id": id, "unidades": uds, "unitario_eur": PRECIO[id], "capex_eur": capex, "amortizacion_anual_eur": _amort(capex, coef)}
-        if id == "OP-100":
-            linea["coste_eur_pieza_buena"] = round(linea["amortizacion_anual_eur"] / e["programa"]["buenas_por_familia"], 2)
-        lineas.append(linea)
-    op100 = lineas[0]
-    capex = round(sum(x["capex_eur"] for x in lineas), 2)
-    return {
-        "coeficiente_exacto": str(coef),
-        "lineas": lineas,
-        "familias": {"ciguenal": {"capex_eur": op100["capex_eur"], "amortizacion_anual_eur": op100["amortizacion_anual_eur"], "coste_eur_pieza_buena": op100["coste_eur_pieza_buena"], "alcance_parcial": True}},
-        "total": {"capex_eur": capex, "amortizacion_anual_eur": round(sum(x["amortizacion_anual_eur"] for x in lineas), 2)},
-    }
+    familias = {}
+    for puesto, unidades in e["parque"].items():
+        familia = {"CUL-03": "culata", "TAP-03": "tapa"}.get(puesto, "ciguenal")
+        unitario = round(PRECIO[puesto], 2)
+        capex = round(unidades * unitario, 2)
+        lineas.append({"id": puesto, "familia": familia, "unidades": unidades,
+                       "unitario_eur": unitario, "capex_eur": capex,
+                       "amortizacion_anual_eur": _amort(capex, coef)})
+    for puesto, precio in AUXILIARES.items():
+        lineas.append({"id": puesto, "familia": "planta", "unidades": 1,
+                       "unitario_eur": precio, "capex_eur": precio,
+                       "amortizacion_anual_eur": _amort(precio, coef)})
+
+    def sumar(filas):
+        return {k: round(sum(x[k] for x in filas), 2)
+                for k in ("capex_eur", "amortizacion_anual_eur")}
+
+    for familia in ("culata", "tapa", "ciguenal", "planta"):
+        subtotal = sumar([x for x in lineas if x["familia"] == familia])
+        if familia != "planta":
+            subtotal["coste_eur_pieza_buena"] = round(
+                subtotal["amortizacion_anual_eur"] / e["programa"]["buenas_por_familia"], 2)
+        familias[familia] = subtotal
+    return {"coeficiente_exacto": str(coef), "lineas": lineas,
+            "familias": familias, "total": sumar(lineas)}
 
 
 def calcular_modelo(e):
@@ -54,6 +75,13 @@ def calcular_modelo(e):
             "delta_capex_eur": round(resultado["total"]["capex_eur"] - base["total"]["capex_eur"], 2),
             "delta_amortizacion_anual_eur": round(resultado["total"]["amortizacion_anual_eur"] - base["total"]["amortizacion_anual_eur"], 2),
         }
+    for nombre, precio in (("equilibradora_min", EQUILIBRADO_USD[0] / BCE_EUR_USD["2026-12-07"]),
+                           ("equilibradora_max", EQUILIBRADO_USD[1] / BCE_EUR_USD["2026-12-07"]),
+                           ("horno_3600_l", 58870)):
+        puesto = "OP-80" if nombre == "horno_3600_l" else "OP-130"
+        delta = round((round(precio, 2) - round(PRECIO[puesto], 2)) * e["parque"][puesto], 2)
+        sensibilidades[nombre] = {"delta_capex_eur": delta,
+                                  "delta_amortizacion_anual_eur": _amort(delta, LIS_COEF_MAX)}
     return {"fecha_consulta": FECHA, "entradas": e, "base": base, "sensibilidades": sensibilidades}
 
 
@@ -86,7 +114,7 @@ def calcular_censo_electrico(e):
     ]
     por_id = {x["id"]: x for x in equipos}
     return {
-        "fecha_consulta": FECHA,
+        "fecha_consulta": "2026-12-11",
         "equipos": equipos,
         "resumen": {
             "calefaccion_op80_kw": por_id["OP-80"]["unidades_base"] * por_id["OP-80"]["potencia_calefaccion_kw"],
