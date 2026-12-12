@@ -43,18 +43,19 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
         minutos = (1, 1.5, 2) if culata else (0, 0, 0)
 
     metal_base = masa * precios_exw[1] / rendimientos[1]
-    certificado = 60 * lotes / entradas if acero or culata else 0
-
-    def servicios_origen(i):
+    def servicios_origen(i, numero_lotes):
         return {
             "tratamiento": masa * tratamientos[i] / cambio / (0.45359237 if acero else 1),
-            "certificado": certificado,
-            "end": minutos[i] / 60 * 85 / cambio,
+            "certificado": 60 * numero_lotes / entradas if acero or culata else 0,
+            # La culata reparte el tiempo supuesto entre LP por pieza y examen interno por lote.
+            "end": (minutos[i] / 60 * 85 / cambio *
+                    ((0.5 + 0.5 * numero_lotes / entradas) if culata else 1)),
         }
 
-    def valorar(metal, proceso, servicios, rendimiento=None):
+    def valorar(metal, proceso, servicios, rendimiento=None, numero_lotes=None):
         # Índices 0, 1 y 2 para favorable, referencia y desfavorable.
         rendimiento = metal if rendimiento is None else rendimiento
+        numero_lotes = lotes if numero_lotes is None else numero_lotes
         if acero:
             util = 45000 / cambio / (30000, 22500, 15000)[proceso]
             conversion = metal_base * (1 / cuotas[proceso] - 1) - util
@@ -63,19 +64,19 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
             motores = masa * 2592 / 264
             if culata:
                 total = (masa * 2689 / 300, motores, metal_base * (100 - 8) / 31
-                         + sum(servicios_origen(1).values()))[proceso]
+                         + sum(servicios_origen(1, lotes).values()))[proceso]
                 amort = 6 if proceso == 2 else 9
             else:
                 total = (masa * 823906 / 121440, metal_base * (100 - 3) / 32, motores)[proceso]
                 amort = 13
             util = total * amort / 200
-            conversion = total - metal_base - sum(servicios_origen(1).values()) - util
+            conversion = total - metal_base - sum(servicios_origen(1, lotes).values()) - util
 
         componentes = {
             "metal_exw": masa * precios_exw[metal] / rendimientos[rendimiento],
             "conversion": conversion,
             "utillaje": util,
-            **servicios_origen(servicios),
+            **servicios_origen(servicios, numero_lotes),
         }
         return {
             "metal_eur_kg": precios_exw[metal],
@@ -99,6 +100,20 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
         nombre: valorar(1, 1, 1, rendimiento=i)
         for nombre, i in (("min", 0), ("max", 2))
     }
+    if acero or culata:
+        resultado["sensibilidad"]["numero_lotes"] = {
+            nombre: valorar(1, 1, 1, numero_lotes=n)
+            for nombre, n in (("min", lotes // 2), ("max", lotes * 2))
+        }
+        resultado["servicios_origen_frecuencias"] = {
+            "lotes_anuales_referencia": lotes,
+            "certificados_anuales": lotes,
+            "end_superficial_piezas_anuales": entradas,
+            "end_interno_examenes_anuales": lotes if culata else entradas,
+            "minutos_end_superficial_por_pieza": minutos[1] / 2,
+            "minutos_end_interno_por_examen": minutos[1] / 2,
+            "tratamiento_kg_anuales": masa * entradas,
+        }
     return resultado
 
 
