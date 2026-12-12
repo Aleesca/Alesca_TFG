@@ -171,10 +171,11 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         return {"eur_unidad_min": minimo / cambio, "eur_unidad_max": maximo / cambio}
 
     contrapunto_usd = 1895
+    tarifa_eur_km, distancia_km = 1.6824, 85.9
     partidas = {
         "cuarto_eje": intervalo(n_ejes, {
             "accionamiento": usd(3195, 3195),
-            "mesa_hrt450": usd(31795, 36895),
+            "mesa_hrt450": usd(36895, 36895),
             "contrapunto": usd(contrapunto_usd, contrapunto_usd),
         }, "Puente excluido sin verificar montaje, barrido y apoyo exterior."),
         "configuracion_vmc": intervalo(n_husillo_12000, {
@@ -186,11 +187,12 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
             "extractor": usd(5295, 6295),
         }, "Contrapunto de serie no se suma de nuevo."),
         "entrega_instalacion": intervalo(r["total_maquinas_activas_4_2a"], {
-            "transporte": {"eur_unidad_min": 500 * 1.6824, "eur_unidad_max": 1500 * 1.6824},
+            "transporte": {"eur_unidad_min": distancia_km * tarifa_eur_km, "eur_unidad_max": distancia_km * tarifa_eur_km},
             "montaje": {"eur_unidad_min": 1330, "eur_unidad_max": 2 * 1330},
             "puesta_en_marcha": {"eur_unidad_min": 0.5 * 1460, "eur_unidad_max": 1460},
         }, "Sin grúa específica ni transporte especial, sujetos a los accesos."),
     }
+    partidas["entrega_instalacion"]["tarifa_transporte_eur_km"] = tarifa_eur_km
     complementos = {k: round(sum(p["capex_eur"][k] for p in partidas.values() if p["capex_eur"] is not None), 2) for k in ("min", "max")}
     capex_base = base["total_bloque_4_2a"]["capex_eur"]
     corte_tapa = datos.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")["mecanizado_preliminar"]["corte_planeado"]
