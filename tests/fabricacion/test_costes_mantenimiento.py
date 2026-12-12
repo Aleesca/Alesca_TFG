@@ -37,6 +37,8 @@ def test_membranas_segregadas_y_margen_para_blancos():
         lineas = escenario["partidas"]["membranas_sup03"]["lineas"]
         assert {k: v["cantidad_anual"] for k, v in lineas.items()} == {
             "pet_47_5um_Al": 21, "pet_47_5um_Fe": 21}
+    reinicio = filtros["escenarios"]["rearranques_tarancon"]
+    assert reinicio["paquetes_100"] == {"Al": 21, "Fe": 22}
     diario, turno = (filtros["escenarios"][k] for k in ("diario", "por_turno"))
     assert diario["paquetes_100"] == {"Al": 23, "Fe": 25}
     assert diario["saldo_margen_eventos_h"] > 0 > turno["saldo_margen_eventos_h"]

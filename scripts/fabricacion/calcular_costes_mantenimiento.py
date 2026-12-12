@@ -1,5 +1,6 @@
 """Costes anuales de preventivo externo, repuestos y consumibles de V300000."""
 
+from datetime import date, timedelta
 from math import ceil
 from pathlib import Path
 
@@ -34,23 +35,46 @@ def paquetes(filtros):
     return {k: ceil(n / 100) for k, n in filtros.items()}
 
 
+def rearranques_tarancon():
+    calendario = datos.load(CARPETA.parents[1] / "emplazamiento/resultados/calendario-candidaturas-2025.json")
+    base = next(c for c in calendario["calendarios"]
+                if c["espacio_id"] == "ESP-CLM-01" and c["escenario_calendario"] == "BASE")
+    cierre = set(map(date.fromisoformat, base["sin_apertura_laborables"]))
+    dia = date(calendario["anio"], 1, 1)
+    abierto = False
+    arranques = 0
+    while dia.year == calendario["anio"]:
+        hoy = dia.weekday() < 5 and dia not in cierre
+        if hoy and not abierto:
+            arranques += 1
+        abierto = hoy
+        dia += timedelta(days=1)
+    return arranques
+
+
 def sensibilidad_membranas(lab, series_ano):
     auditorias, muestras, filtros = filtros_muestreo(lab)
     rutina = sum(paquetes(filtros).values())
 
     escenarios = {}
-    for nombre, series in series_ano.items():
+    campos = {"equipo": "ocupacion_equipo_s_muestra", "tecnico": "atencion_humana_s_muestra"}
+    segunda_fe = {k: muestras["CIG"] * auditorias["CIG"][campo] for k, campo in campos.items()}
+    for nombre, series in {"rearranques_tarancon": rearranques_tarancon(), **series_ano}.items():
 
         blancos = {"Al": series, "Fe": 2 * series}
         cajas = paquetes({k: filtros[k] + blancos[k] for k in filtros})
         horas = {}
-        for campo in ("ocupacion_equipo_s_muestra", "atencion_humana_s_muestra"):
+        horas_blancos = {}
+        for recurso, campo in campos.items():
             al = max(auditorias[k][campo] for k in ("CUL", "TAP"))
             fe = auditorias["CIG"][campo]
-            horas[campo] = round((blancos["Al"] * al + (blancos["Fe"] + muestras["CIG"]) * fe) / 3600, 2)
+            segundos = blancos["Al"] * al + blancos["Fe"] * fe
+            horas_blancos[recurso] = round(segundos / 3600, 2)
+            horas[campo] = round((segundos + segunda_fe[recurso]) / 3600, 2)
         humano = lab["carga_humana_total"]
         escenarios[nombre] = {
             "blancos": blancos, "paquetes_100": cajas,
+            "horas_solo_blancos": horas_blancos,
             "eur_ano_pet": sum(cajas.values()) * PRECIO_PET_CAJA,
             "eur_ano_adicional_a_4_4": (sum(cajas.values()) - rutina) * PRECIO_PET_CAJA,
             "horas_equipo_adicionales": horas["ocupacion_equipo_s_muestra"],
@@ -58,7 +82,9 @@ def sensibilidad_membranas(lab, series_ano):
             "saldo_margen_eventos_h": round(humano["total_h_anuales"] - humano["periodica_h_anuales"]
                                            - horas["atencion_humana_s_muestra"], 2),
         }
-    return {"muestras": muestras, "filtros_sin_blancos": filtros, "escenarios": escenarios}
+    return {"muestras": muestras, "filtros_sin_blancos": filtros,
+            "horas_segunda_fraccion_fe": {k: round(s / 3600, 2) for k, s in segunda_fe.items()},
+            "escenarios": escenarios}
 
 
 def sensibilidad_t300(fisicos, series_ano):
