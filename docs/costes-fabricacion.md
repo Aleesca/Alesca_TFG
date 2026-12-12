@@ -163,7 +163,7 @@ Identidades de escala: `€/año = €/preforma × 303.461` y `€/pieza buena =
 
 Para el estudio se adopta una referencia de Nivel 3 por familia. Se calcula cada componente antes de redondear. La columna anual incorpora las 303.461 entradas y la última columna reparte ese importe entre las 300.000 piezas buenas.
 
-La referencia sigue pendiente de contraste con una barra 42CrMo4 sin bonificar apta para forja y con conversiones de fundición y servicios de origen comparables a la escala y controles del programa. La estadística de barra no identifica su estado de tratamiento: se añade el +QT por separado como hipótesis, pero no puede descartarse solapamiento con el precio agregado. Los importes son orientativos hasta disponer de ese desglose.
+La estadística de barra no distingue el 42CrMo4 sin bonificar por diámetro y lote. Se presupuesta el +QT por separado, con riesgo de solapamiento si el precio agregado ya incluye tratamiento. En fundición, los comparables tampoco aíslan la conversión y los servicios de origen a la escala y con los controles del programa.
 
 | Familia | €/preforma de referencia | €/año | €/pieza buena |
 |---|---:|---:|---:|
@@ -524,7 +524,7 @@ La segunda fracción de Fe consume por sí sola 337,33 h de equipo y 202,40 h de
 Cada bloque indica qué cubre su estimación y qué queda fuera. Se emplean
 fuentes públicas sin solicitar presupuestos.
 
-1. **Bloque 1 — Preformas:** estimación de Nivel 3 para las tres familias a salida de fábrica, sin flete externo; pendientes comparables de materia prima, conversión y servicios de origen.
+1. **Bloque 1 — Preformas:** estimación de Nivel 3 para las tres familias a salida de fábrica, sin flete externo. El desglose de materia prima, conversión y servicios de origen es orientativo.
 2. **Bloque 4.1 — Fábrica: emplazamiento y nave (`V300000`):** **completado**
    (`2026-12-06`) con carácter orientativo para la parcela `I-12` de Tarancón y
    la nave `U-45` comercial, actualizada a `4` muelles según el DES de la jornada punta.
@@ -542,7 +542,7 @@ fuentes públicas sin solicitar presupuestos.
    calefacción OP-80 y secado CUL-03 suman `1.144,111 MWh/año` y
    `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas sigue fuera y
    su incorporación puede cambiar la banda.
-8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** desglose anual de Nivel 3 publicado, con preventivo externo completo y cesta parcial de reposición.
+8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** estimación anual de Nivel 3 para los 104 activos del plan preventivo, una cesta parcial de reposición y la calibración del rugosímetro. No se imputan horas de preventivo a los diez auxiliares sin tiempos asignados.
 9. **Eje operativo — Proceso y consolidación (`V300000`):** cierre único final
    con reparto por uso de los bloques compartidos a las tres familias (`€/año` y
    `€/pieza buena` sobre `300.000`), cuantificación de subactividad, **Coste de
