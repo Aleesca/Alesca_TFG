@@ -23,10 +23,23 @@ def calcular() -> dict:
     tornos = cnc["op20"]["unidades"] + sum(
         p["unidades"] for p in especial["base"]["lineas"] if p["id"] == "OP-100"
     )
-    residuales = next(
-        p["cantidad"] for p in leer("estanterias-manutencion")["partidas"]
-        if p["id"] == "tripulado_residual"
-    )
+    manutencion = {p["id"]: p["cantidad"] for p in leer("estanterias-manutencion")["partidas"]}
+    residuales = manutencion["tripulado_residual"]
+    moviles = sum(manutencion[k] for k in (
+        "ALM_5N_RETRACTIL", "TALLER_AL_HORIZ", "TALLER_FE_HORIZ", "TERMICO_OP80"
+    ))
+    cobertura = datos.load(CARPETA.parents[1] / "fabricacion/resultados/cobertura-turno-u45.json")
+    plan = cobertura["mantenimiento"]["plan_preventivo_estimado"]
+    valorados = {"CNC Aluminio": vmc, "CNC y CBN Acero": tornos,
+                 "AGV/AMR": moviles, "Equipos tripulados": residuales}
+    horas_valoradas = 0
+    for prefijo, cantidad in valorados.items():
+        fila = next(f for f in plan["familias"] if f["familia"].startswith(prefijo))
+        if cantidad > fila["unidades"]:
+            raise ValueError(f"El parque valorado supera el plan de preventivo de {prefijo}")
+        horas_valoradas += cantidad * fila["horas_fuera_turno_por_unidad_anuales"]
+    if horas != plan["horas_fuera_turno_anuales"]:
+        raise ValueError("El preventivo del Bloque 2 no coincide con el plan de cobertura")
     cambio = BCE_EUR_USD["2026-12-07"]
     escenarios = {}
     for i, extremo in enumerate(("min", "max")):
@@ -41,7 +54,9 @@ def calcular() -> dict:
                 "cantidad_anual": round(anual, 6), "eur_ano": round(anual * precio, 2),
             }
 
-        linea("preventivo_externo", "horas", 1, horas, 1, (50, 75)[i])
+        tarifa = (50, 75)[i]
+        linea("preventivo_externo", "con_capex", 1, horas_valoradas, 1, tarifa)
+        linea("preventivo_externo", "sin_capex", 1, horas - horas_valoradas, 1, tarifa)
         renovacion = 1 / (5, 3)[i]
         linea("repuestos", "kit_filtro_estandar", vmc + tornos, 1, renovacion, 499.95 / cambio)
         linea("repuestos", "aceite_hrt450_l", ejes, 4.16, 0.5, 99.95 / 3.78 / cambio)
@@ -56,13 +71,18 @@ def calcular() -> dict:
                   (4, 12)[i], 82.89 / 20)
         for partida in partidas.values():
             partida["eur_ano"] = round(sum(x["eur_ano"] for x in partida["lineas"].values()), 2)
+        total = round(sum(p["eur_ano"] for p in partidas.values()), 2)
+        sin_capex = partidas["preventivo_externo"]["lineas"]["sin_capex"]["eur_ano"]
         escenarios[extremo] = {
             "partidas": partidas,
-            "eur_ano": round(sum(p["eur_ano"] for p in partidas.values()), 2),
+            "eur_ano": total,
+            "solo_equipos_con_capex_eur_ano": round(total - sin_capex - partidas["lavado"]["eur_ano"], 2),
         }
     return {
         "nivel": 3, "fecha_consulta": "2026-12-12",
         "alcance": "Preventivo externo completo y cesta parcial. Lavado sin CAPEX de lavadoras.",
+        "activos_plan": plan["activos_totales"],
+        "activos_plan_con_capex": valorados,
         "escenarios": escenarios,
     }
 
