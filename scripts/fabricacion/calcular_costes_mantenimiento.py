@@ -54,7 +54,7 @@ def rearranques_tarancon():
 
 def sensibilidad_membranas(lab, series_ano):
     auditorias, muestras, filtros = filtros_muestreo(lab)
-    rutina = sum(paquetes(filtros).values())
+    referencia = "diario"
 
     escenarios = {}
     campos = {"equipo": "ocupacion_equipo_s_muestra", "tecnico": "atencion_humana_s_muestra"}
@@ -76,13 +76,16 @@ def sensibilidad_membranas(lab, series_ano):
             "blancos": blancos, "paquetes_100": cajas,
             "horas_solo_blancos": horas_blancos,
             "eur_ano_pet": sum(cajas.values()) * PRECIO_PET_CAJA,
-            "eur_ano_adicional_a_4_4": (sum(cajas.values()) - rutina) * PRECIO_PET_CAJA,
             "horas_equipo_adicionales": horas["ocupacion_equipo_s_muestra"],
             "horas_tecnico_adicionales": horas["atencion_humana_s_muestra"],
             "saldo_margen_eventos_h": round(humano["total_h_anuales"] - humano["periodica_h_anuales"]
                                            - horas["atencion_humana_s_muestra"], 2),
         }
+    coste_base = escenarios[referencia]["eur_ano_pet"]
+    for escenario in escenarios.values():
+        escenario["delta_4_4_eur_ano"] = escenario["eur_ano_pet"] - coste_base
     return {"muestras": muestras, "filtros_sin_blancos": filtros,
+            "referencia_4_4": referencia,
             "horas_segunda_fraccion_fe": {k: round(s / 3600, 2) for k, s in segunda_fe.items()},
             "escenarios": escenarios}
 
@@ -121,6 +124,8 @@ def calcular() -> dict:
     programa = especial["entradas"]["programa"]
     dias = programa["dias_laborables_ano"]
     series_ano = {"diario": dias, "por_turno": dias * programa["turnos_dia"]}
+    membranas = sensibilidad_membranas(lab, series_ano)
+    consumo = membranas["escenarios"][membranas["referencia_4_4"]]
     parque = especial["entradas"]["parque"]
     recuento = resultado_cnc["parametros_internos_nivel_1"]["recuento_u45"]
     vmc = recuento["cul_01_total"] + recuento["tap_01"]
@@ -178,7 +183,7 @@ def calcular() -> dict:
         for puesto, litros in (("CUL-03", 1480), ("TAP-03", 500), ("OP-120", 780)):
             linea("lavado", puesto, parque[puesto], litros * CONCENTRACION_LAVADO[i],
                   CAMBIOS_LAVADO_ANO[i], 82.89 / 20)
-        for circuito, cajas in paquetes(filtros_muestreo(lab)[2]).items():
+        for circuito, cajas in consumo["paquetes_100"].items():
             linea("membranas_sup03", "pet_47_5um_" + circuito, 1, cajas, 1, PRECIO_PET_CAJA)
         # Una calibración externa al año por hipótesis.
         linea("calibracion_externa", "rugosimetro", rugosimetros, 1, 1, PRECIO_CALIBRACION_RUGOSIMETRO)
@@ -216,7 +221,7 @@ def calcular() -> dict:
         },
         "escenarios": escenarios,
         "sensibilidades_independientes": sensibilidades,
-        "membranas_blancos_fuera_total": sensibilidad_membranas(lab, series_ano),
+        "membranas_sup03": membranas,
         "t300_fuera_total": sensibilidad_t300(manutencion["CUL01_CELDA"], series_ano),
     }
 

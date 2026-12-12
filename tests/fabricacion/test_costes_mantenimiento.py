@@ -30,15 +30,16 @@ def test_sensibilidades_separan_concentracion_y_renovacion():
 
 def test_membranas_segregadas_y_margen_para_blancos():
     modelo = mantenimiento.calcular()
-    filtros = modelo["membranas_blancos_fuera_total"]
+    filtros = modelo["membranas_sup03"]
     assert filtros["filtros_sin_blancos"] == {"Al": 2027, "Fe": 2024}
-    # El total de 4.4 compra solo las cajas del muestreo; los blancos quedan aparte.
+    diario, turno = (filtros["escenarios"][k] for k in ("diario", "por_turno"))
+    assert diario["blancos"] == {"Al": 235, "Fe": 470}
     for escenario in modelo["escenarios"].values():
         lineas = escenario["partidas"]["membranas_sup03"]["lineas"]
         assert {k: v["cantidad_anual"] for k, v in lineas.items()} == {
-            "pet_47_5um_Al": 21, "pet_47_5um_Fe": 21}
+            "pet_47_5um_Al": 23, "pet_47_5um_Fe": 25}
+        assert escenario["partidas"]["membranas_sup03"]["eur_ano"] == diario["eur_ano_pet"]
     reinicio = filtros["escenarios"]["rearranques_tarancon"]
     assert reinicio["paquetes_100"] == {"Al": 21, "Fe": 22}
-    diario, turno = (filtros["escenarios"][k] for k in ("diario", "por_turno"))
-    assert diario["paquetes_100"] == {"Al": 23, "Fe": 25}
+    assert reinicio["delta_4_4_eur_ano"] < 0 == diario["delta_4_4_eur_ano"] < turno["delta_4_4_eur_ano"]
     assert diario["saldo_margen_eventos_h"] > 0 > turno["saldo_margen_eventos_h"]
