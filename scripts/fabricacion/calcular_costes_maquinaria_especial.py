@@ -150,7 +150,7 @@ def calcular_modelo(e):
                                   "delta_amortizacion_anual_eur": _amort(delta, LIS_COEF_MAX)}
     lab = e["laboratorio"]
     total = round(base["total"]["capex_eur"] + lab["capex_eur"], 2)
-    sensibilidades["lunetas_rectificado_si_ausentes_eur"] = round(e["parque"]["OP-90"] * 3008.25, 2)
+    sensibilidades["lunetas_rectificado_si_ausentes_eur"] = round(e["parque"]["OP-90"] * 3200, 2)
     sensibilidades["cabinas_manuales_op120_no_equivalentes_eur"] = e["parque"]["OP-120"] * 7850
     return {"fecha_consulta": FECHA, "entradas": {k: e[k] for k in ("programa", "parque")},
             "base": base, "sensibilidades": sensibilidades, "sup03": lab,
