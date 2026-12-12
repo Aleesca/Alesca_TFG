@@ -16,7 +16,7 @@ exacta. Dimensiones en ancho × fondo × alto salvo indicación contraria.
 `82,50 %` nominal sobre `66,908104 s/entrada`, `55,20 s` de ocupación)** + **`1`
 plaza interior de reserva (`OP-20-RES`)** + **`4` plazas (`48` pz) en
 `WIP-CIG-1`** (`41` pz en parada de `45 min`, `+0,106 %` makespan; en fallo de
-`2.684,874 s` sin flota, déficit máx. `36` pz con `1` torno vs `0` con `2`,
+`2.687,067 s` sin flota, déficit máx. `43` pz con `1` torno vs `3` con `2`,
 `saldo = 0`; `buscar_contexto.py --leer data/fabricacion/resultados/contraste-tornos-op20.json --pointer /recuperacion`).
 El corte presupuestado (`3` pistas de `20 mm`, `ap = 2,1 mm`, `vc = 180 m/min`,
 `fn = 0,25 mm/rev`) es `24 s` (`17,34 s` teóricos a `Ø69 mm`, `16,29 s` a
