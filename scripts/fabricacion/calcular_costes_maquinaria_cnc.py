@@ -1,6 +1,7 @@
 """Estima el CAPEX y amortización lineal (LIS) de maquinaria CNC general (Bloque 4.2a) y el censo eléctrico inicial (Bloque 3) para V300000."""
 
 from fractions import Fraction
+from math import hypot
 from pathlib import Path
 
 import almacen_datos as datos
@@ -92,6 +93,26 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     n_ejes = r["cul_01_a"] + r["cul_01_cierres"]
     n_vmc = r["cul_01_total"] + r["tap_01"]
 
+    # Caja de planificación del útil y pieza de CUL-01.3, respecto al eje A.
+    largo, semiancho, z_extremo = 700.0, 180.0, 100.0
+    radio = hypot(semiancho, z_extremo)
+    altura_eje = 292.10
+    recorrido_x, recorrido_yz = 2000.0, 820.0
+    geometria = {
+        "caja_util_pieza_mm": {"largo": largo, "ancho": semiancho * 2, "z_min": -60.0, "z_max": z_extremo},
+        "altura_eje_hrt450_mm": altura_eje,
+        "radio_barrido_mm": round(radio, 2),
+        "diametro_barrido_mm": round(2 * radio, 2),
+        "margen_mesa_sin_subplaca_mm": round(altura_eje - radio, 2),
+        "recorrido_y_lagun_mm": recorrido_yz,
+        "recorrido_z_lagun_mm": recorrido_yz,
+        "recorrido_x_lagun_mm": recorrido_x,
+        "diferencia_x_caja_mm": recorrido_x - largo,
+        "diferencia_y_diametro_barrido_mm": round(recorrido_yz - 2 * radio, 2),
+        "diferencia_z_diametro_barrido_mm": round(recorrido_yz - 2 * radio, 2),
+        "estado": "cribado conceptual; faltan geometría del puente, posición del husillo, largo de herramienta y márgenes de maniobra para acreditar accesibilidad y carrera útil",
+    }
+
     def intervalo(unidades: int, componentes: dict, excluido: str) -> dict:
         if not componentes:
             return {"unidades": unidades, "componentes": {}, "capex_eur": None,
@@ -134,6 +155,28 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     capex_base = base["total_bloque_4_2a"]["capex_eur"]
     return {
         "fecha_consulta": "2026-12-12",
+        "cribado_geometrico_cul_01_3": geometria,
+        "cribado_atc_tap_01": {
+            "fresa": "Sandvik R245-160Q40-12H",
+            "diametro_nominal_mm": 160.0,
+            "diametro_maximo_fresa_mm": 172.5,
+            "longitud_funcional_mm": 63.0,
+            "masa_cuerpo_catalogo_2017_kg": 4.49,
+            "diametro_atc_lagun_alterno_mm": 150.0,
+            "diametro_atc_haas_vf6_50_bolsillos_libres_mm": 254.0,
+            "limite_masa_atc_haas_vf6_50_kg": 13.6,
+            "limite_longitud_atc_haas_vf6_50_mm": 406.0,
+            "longitud_conjunto_montado_mm": None,
+            "masa_conjunto_montado_kg": None,
+            "estado": "diámetro viable en VF-6/50 con huecos vacíos; masa y longitud del conjunto y compatibilidad del cambio pendientes",
+        },
+        "sensibilidad_placa_no_incluida": {
+            "unidades": n_ejes,
+            "precio_usd_unidad": 3995.95,
+            "capex_eur": round(n_ejes * 3995.95 / cambio, 2),
+            "amortizacion_anual_eur": _amort(n_ejes * 3995.95 / cambio, LIS_COEF_MAX),
+            "estado": "placa menor para trunnion; no representa ni valora el puente requerido",
+        },
         "partidas": partidas,
         "complementos_capex_eur": complementos,
         "complementos_amortizacion_anual_eur": {k: _amort(v, LIS_COEF_MAX) for k, v in complementos.items()},
