@@ -150,7 +150,7 @@ cierra dentro del propio modelo mediante estimación orientativa documentada
 
 ## Bloque 1: Preformas / pieza bruta (`V300000`)
 
-Cálculo reproducible en [`calcular_costes_preformas.py`](../scripts/fabricacion/calcular_costes_preformas.py) → `results/costes/costes-preformas-v300000.json` (consulta `2026-12-06`).
+Cálculo reproducible en [`calcular_costes_preformas.py`](../scripts/fabricacion/calcular_costes_preformas.py) → `results/costes/costes-preformas-v300000.json` (metal de contraste del 06-12-2026 y estimación del 12-12-2026).
 
 ### Parámetros internos de partida (Nivel 1)
 
@@ -160,9 +160,30 @@ Identidades de escala: `€/año = €/preforma × 303.461` y `€/pieza buena =
 - **Tapa de culata:** `EN 1706 AC-46000-D-F` (`AlSi9Cu3(Fe)`), HPDC estado `F` (sin TT), `ISO 8062-3` asimétrica en junta y `PC-TAP-1`; **`5,7822 kg`** brutos, `303.461` entradas/año.
 - **Cigüeñal:** `42CrMo4 (1.7225)`, forja en estampa en caliente (`UNE-EN 10243-1`), `+QT` en origen (inducción en planta), propiedades por sección, END y lote; **`30,413 kg`** brutos (`732,7 mm`), `303.461` entradas/año (incl. `304` destructivas).
 
-### Estado Nivel 3 y referencias de metal base (`results/costes/costes-preformas-v300000.json`)
+### Precio de la preforma conformada a salida de fábrica (Nivel 3)
 
-Sin tarifas públicas europeas directas de preforma conformada para `303.461 u/año` (y descartadas solicitudes externas de presupuesto), las tres familias y el total del Bloque 1 quedan **pendientes de estimación orientativa documentada (Nivel 3)** que modele materia prima `EXW`, rendimiento metálico interno, conversión, amortización de utillajes recurrentes, `T5`/`+QT`, certificados `3.1` y END (`#/familias/<familia>/preforma_conformada`).
+| Familia | €/preforma | €/año | €/pieza buena |
+|---|---:|---:|---:|
+| Culata | 133,73–190,89 | 40.581.386,71–57.926.987,28 | 135,27–193,09 |
+| Tapa | 38,61–51,00 | 11.717.749,75–15.475.641,65 | 39,06–51,59 |
+| Cigüeñal | 84,21–148,49 | 25.555.127,42–45.062.297,38 | 85,18–150,21 |
+
+Los extremos combinan hipótesis favorables y desfavorables. Se escala antes de redondear. En `/familias/<familia>/preforma_conformada` se conservan entradas y desglose por extremo. Fuentes consultadas el 12-12-2026 salvo las referencias de metal y el cambio ya registrados en `/fuentes` (BCE, 04-12-2026, 1,0801 USD/EUR). Se usan precios nominales sin actualización.
+
+**Aluminio.** Para aproximar EXW se descuenta de los dos índices entregados de abajo el coste de un recorrido supuesto de 1.500 km en el extremo bajo y 500 km en el alto. El [Observatorio de Transportes, enero de 2026, §2.2](https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/actividades-servicios/observatorios-costes-transporte-mercancias/2026/Observatorio%20Costes%20Mercanc%C3%ADas_2026-01%20Enero.pdf) da 1,6824 €/km en carga y 25.000 kg útiles. Es una corrección de escenario, sin ruta conocida ni separación de CBAM o del cobre de la culata. Se divide la masa por 0,97–0,93 suponiendo retorno íntegro de canales y mazarotas y pérdida definitiva del 3–7 % comprado por escorias, según el [DOE, plantas de fundición, p. 63](https://www.energy.gov/sites/prod/files/2013/11/f4/energyuseinselectedmetalcasting_5_28_04.pdf#page=71). No se abona recuperación posterior.
+
+[Roland Berger para PFA, p. 77, estructura de 2019](https://elucid.media/wp-content/uploads/2021/11/PFA-Etude-fonderie-automobile-Synthese-1.pdf?x79800=#page=77) permite comparar procesos de automoción en países de coste bajo y alto. Por cada 100 de venta se toman, en ese orden, las siguientes cuotas de metal, logística de salida, subcontratación y amortización.
+
+| Proceso | Coste bajo | Coste alto |
+|---|---|---|
+| GDC | 38 / 4 / 9 / 9 | 31 / 0 / 8 / 6 |
+| HPDC | 32 / 3 / 8 / 13 | 28 / 0 / 8 / 11 |
+
+Cada punto vale el metal cargado por pieza dividido por su cuota. Se retiran logística y subcontratación para estimar aparte los servicios de origen. Se atribuye por hipótesis media amortización a reposición de coquillas, cajas de machos o matrices. El resto hasta 100, descontados también metal y utillaje, es conversión con margen, incluidos los machos de GDC. El reparto interno no cambia el precio. Se supone que la subcontratación retirada se sustituye por completo y que el molde trabaja en serie. La estructura sectorial no identifica las operaciones de cada proveedor.
+
+**Forja.** Se aproxima el redondo negro con [EUROMETAL, Italia, abril de 2026](https://eurometal.net/italian-merchant-bar-producers-push-up-prices/), barra comercial EXW con suplementos dimensionales de 750–775 €/t en total, más [HERSTA, abril de 2026, fila 42CrMo4](https://backend.hersta.de/wp-content/uploads/2026/03/Zuschlaege-Deutsch-04.2026.pdf), 159 €/t de aleación. La calidad de barra para forja y el diámetro pueden encarecer esos 909–934 €/t. [REFORCH, CORDIS](https://cordis.europa.eu/project/id/315106/reporting) sitúa el aprovechamiento en 60–80 % y el material hasta en el 50 % del coste. Se supone que representa el 50–40 % del precio antes de tratamiento y control, con diez puntos de sensibilidad por complejidad. Del saldo de conversión se separan 45.000 USD por juego de matrices cada 30.000–15.000 piezas, tomando el [ejemplo DFMA, pasos 2 y 5](https://www.dfma.com/resources/forging-cost-estimating.asp) y reduciendo a la mitad la vida como sensibilidad a la geometría. El juego de ejemplo es más pequeño y solo orienta el reparto.
+
+**Tratamiento y control en origen.** [HKX, tabla de tratamientos en China](https://hkxcast.com/heat-treatment-cost-per-kg-what-chinese-foundries-charge/) da 0,15–0,30 USD/kg para T5. DFMA da 0,20–0,40 USD/lb para temple y revenido (0,45359237 kg/lb). Se aplican a masa bruta sin ajuste geográfico. Para culata y cigüeñal se imputan 304 certificados anuales a [60 €/documento, NieRuf ZEU31APZ00](https://www.nieruf.de/Zertifikate), suponiendo una carga por muestra de cigüeñal y la misma frecuencia para culata. Como aproximación al tiempo ocupado de célula se trasladan los 85 USD/h de máquina del ejemplo DFMA a 1–2 min por culata para penetrantes y prorrateo del examen interno, y 2–4 min por cigüeñal para MT y UT en zonas críticas. Se supone un minuto por técnica y hasta el doble con manipulación. Es el componente con menor respaldo directo, sin tarifa de laboratorio ni ciclo validado. Los controles de recepción en planta se mantienen separados según [suministro y recepción](diseno-fabricacion-estudio.md). La tapa en F solo incorpora el control ordinario en conversión, sin recargo de tratamiento, 3.1 o END específico.
 
 Las referencias públicas de metal/barra nominal por masa bruta (`#/familias/<familia>/metal_nominal_no_adoptable`: culata **`56,73–58,15 €/preforma`**, tapa **`14,05–14,63 €/preforma`**, cigüeñal **`63,87 €/preforma`** ref. minorista) **no son adoptables** por flete `DAP`/`DDP` no separable, canal minorista o desfase de aleación/fecha y por omitir conversión, merma metálica y utillajes. EFF/EUROFORGE/PRODCOM y comparables bibliográficos no dan `€/preforma` reproducible; como restricción técnica en forja, Comforsa (`8.000 t`) limita la longitud a **`600 mm`** frente a **`732,7 mm`** del cigüeñal. Consulta: `buscar_contexto.py --leer results/costes/costes-preformas-v300000.json --pointer /familias` (y `/fuentes`).
 
@@ -307,11 +328,7 @@ priorizando los bloques con mayor peso económico y trazabilidad pública direct
 y cerrando las partidas sin tarifa publicada mediante estimaciones orientativas
 documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
 
-1. **Bloque 1 — Preformas / pieza bruta (`V300000`):** búsqueda y registro de
-   referencias públicas de metal base completados (`2026-12-06`); pendiente de
-   cierre mediante estimación orientativa documentada (Nivel 3) que incorpore
-   rendimiento metálico, conversión por proceso y amortización de utillajes para
-   sostener la capa de preforma por sí misma.
+1. **Bloque 1 — Preformas:** estimación de Nivel 3 completada para las tres familias a salida de fábrica, sin flete externo.
 2. **Bloque 4.1 — Fábrica: emplazamiento y nave (`V300000`):** **completado**
    (`2026-12-06`) con carácter orientativo para la parcela `I-12` de Tarancón y
    la nave `U-45` comercial, actualizada a `4` muelles según el DES de la jornada punta.
