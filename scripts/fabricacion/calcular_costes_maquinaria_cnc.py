@@ -176,7 +176,7 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         }, "Puente excluido sin verificar montaje, barrido y apoyo exterior."),
         "configuracion_vmc": intervalo(n_vmc, {
             "husillo_12000": usd(12000 * 0.85, 12000),
-        }, "Recorrido Z excluido sin comparable. Sinfín de serie en la base."),
+        }, "Sin suplemento de Z: la VF-6/40 cubre la retirada de CUL-01.3 con el parque de 300 mm. Sinfín de serie en la base."),
         "op20": intervalo(r["op_20_1_activa"], {
             "srp2": usd(7495, 7495),
             "luneta_hidraulica": usd(17588.28, 17588.28),

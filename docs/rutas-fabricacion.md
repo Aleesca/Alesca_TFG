@@ -110,12 +110,12 @@ se expresa en coordenadas de pieza: entrar en Y desde X=−70, Z=37,2 mm,
 cortar hacia X=−533,5 y retirar en Y. La reserva nominal es 2,0 mm;
 2,4 mm es el máximo presupuestado al sumar la variación de suministro de
 0,4 mm, no el espesor medido en el sólido. Se hacen dos capas por lado,
-de hasta 1,2 mm. Antes del indexado, retirar el frente a 500 mm del eje.
+de hasta 1,2 mm. Antes del indexado, retirar el frente a 300 mm del eje.
 El [montaje de estudio en Fusion](../data/cad/estudio/cul-01-3-indexado.f3d)
 apoya la caja de 700 × 360 mm y Z = −60…100 mm sobre la superficie del
 puente en el eje A (Y = 0, Z = −60 mm de pieza). Para una altura de centro
 de 292,10 mm, la cota sobre mesa es 292,10 + Y sen A + (Z + 60) cos A.
-La caja barre un radio de 240,83 mm y deja 259,17 mm hasta el frente
+La caja barre un radio de 240,83 mm y deja 59,17 mm hasta el frente
 retirado. Los 205,91 mm de radio del registro inicial corresponden a
 situar A en Z = 0. No se trasladan al puente con la superficie en el eje.
 
@@ -133,7 +133,7 @@ queda bajo ese voladizo. El radio máximo respecto del eje es 204,05 mm en
 PF-CUL-J y 201,95 mm en CUL-E-02, dentro de los 240,83 mm de la caja.
 Bajo el plano no hay nada modelado y en la posición retirada nada supera
 la caja. Por tanto, con los elementos modelados no hace falta subplaca
-ni se consume el margen de 57,90 mm de la L2000. Quedan sin comprobar
+ni se consume el margen de 101,90 mm de la VF-6/40. Quedan sin comprobar
 bridas, bases de apoyo, el cuerpo del divisor y el apoyo exterior.
 
 En Fusion 2706.1.17 se reimportaron PF-CUL-J y CUL-E-02. El intervalo de

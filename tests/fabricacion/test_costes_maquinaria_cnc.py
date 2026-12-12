@@ -27,10 +27,10 @@ def test_giro_culata_con_hrt450_es_un_cribado_no_una_validacion():
     assert giro["margen_mesa_sin_subplaca_mm"] is None
     assert giro["trayectoria_corte_cul_01_3"]["longitud_corte_x_mm"] == 463.5
     montaje = giro["montaje_indexado"]
-    assert montaje["recorrido_z_utilizado_mm"] == 410
-    assert montaje["limites"]["L2000"]["margen_superior_retirada_mm"] == 57.9
+    assert montaje["recorrido_z_utilizado_mm"] == 210
+    assert montaje["limites"]["L2000"]["margen_superior_retirada_mm"] == 257.9
     for maquina in ("VF-6/40", "VF-6/50"):
-        assert montaje["limites"][maquina]["margen_superior_retirada_mm"] < 0
+        assert montaje["limites"][maquina]["margen_superior_retirada_mm"] > 0
     puente = complementos["sensibilidad_puente_no_incluido"]
     assert puente["voladizo_lateral_caja_centrada_mm"] == 27.6
     assert puente["margen_mesa_hrt310_mm"] < 0
