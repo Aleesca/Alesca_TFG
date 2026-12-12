@@ -194,20 +194,23 @@ Bloque 2 y la inversión AGV/AMR se valorará en el Bloque 4.3.
 
 ## Bloque 3: Energía (`V300000`)
 
-El [cálculo reproducible](../scripts/fabricacion/calcular_costes_energia.py) publica `results/costes/costes-energia-v300000.json` a partir de los censos eléctricos de `4.2a`, `4.2b` y `4.3`. Ninguna carga cuenta con una potencia activa que sea base de energía o demanda: el alcance cuantificado está vacío y el consumo total en `kWh/año` y el coste en `€/año` quedan en `null`, no en cero. No se asignan factores de carga, simultaneidad, cos φ ni horas activas. La incertidumbre del consumo no se puede cuantificar con estos datos y el coste anual no está cerrado.
+El [cálculo reproducible](../scripts/fabricacion/calcular_costes_energia.py) publica `results/costes/costes-energia-v300000.json` con una referencia parcial a plena potencia durante dos fases cronometradas, para las `303.461` entradas anuales por familia:
 
-La referencia pública localizada, y no aplicada, es Eurostat `nrg_pc_205`, España, banda IC, primer semestre de 2026, `I_TAX`: **`0,1604 €/kWh`**, consultada el `2026-12-12` ([tabla](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205__custom_20969627/default/table), [definición de la banda](https://ec.europa.eu/eurostat/databrowser/bookmark/39df2ba1-2f5c-48e0-b329-aea76b1506f9?lang=en)). Es el precio medio facturado con impuestos y gravámenes, para un consumo de `500` a menos de `2.000 MWh/año`, sin tensión especificada. No multiplica el consumo porque ese consumo no existe y la banda IC no se puede comprobar. `I_TAX` incluye impuestos; el resto del estudio está sin IVA. El `€/kWh` del total cuantificado sigue en `null`.
+- **OP-80, calefacción:** `96 kW` durante `4.500 s` térmicos por cesta de `36` cigüeñales. El techo de entradas entre 36 da `8.430` cestas, incluida la última parcial como ciclo completo: **`1.011.600 kWh/año`**. Los `540 s` auxiliares son carga y descarga; las tres unidades ya se reparten las cestas. La regulación durante la meseta está pendiente y la conexión puede superar los 96 kW publicados de calefacción.
+- **CUL-03, secado:** ventilador de `2,2 kW` y calentador de `24 kW` durante los `60 s/pieza` de secado de la [ruta de culata](rutas-fabricacion.md), con las potencias del censo de maquinaria especial: **`132.511,30 kWh/año`**. Se supone plena potencia durante la fase; no se aplican los `200 s` del ciclo ni los `230 s` de cámara, y no se multiplica por las cuatro cámaras.
 
-La **acometida parcial identificada** es `1.800 kW`, correspondientes a `50` VMC con `36 kW` de acometida base cada una. No representa la demanda ni la conexión total de la planta. Por separado se conservan los husillos VMC (`925 kW S1` y `1.300 kW S6`), el máximo de `22,4 kW` de `OP-20-1` y el resumen de componentes de maquinaria especial: `288 kW` de calefacción `OP-80`, `44,8 kW` de husillos máximos `OP-100`, `22,5 kW` de husillos Mollart y `3 kW` de la cortadora. No se suman a la acometida ni se convierten en consumo. La hipótesis de `6 kW` por punto para `23` vehículos físicos da `138 kW`; no es potencia de placa ni demanda y tampoco entra en la acometida o el consumo. El cálculo de cargas, simultaneidad, potencia total de conexión y redes corresponde al proyecto de instalaciones.
+El total cuantificado es **`1.144.111,30 kWh/año` (`1.144,111 MWh/año`)**. Se aplica la banda IC (`500` a menos de `2.000 MWh/año`) de [Eurostat nrg_pc_205](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table?lang=en), España, `2026-S1`, columna `X_VAT`, sin IVA ni impuestos recuperables, consultada el `2026-12-12`: **`0,1631 €/kWh`** y **`186.604,55 €/año`** para estas dos cargas. Los precios `X_VAT` por banda son IA `0,1286`, IB `0,2417`, IC `0,1631`, ID `0,1336`, IE `0,1177`, IF `0,0917` e IG `0,0777 €/kWh`; límites superiores excluidos `20`, `500`, `2.000`, `20.000`, `70.000` y `150.000 MWh/año`, respectivamente. `0,1604 €/kWh` corresponde a `I_TAX` de ID y no se aplica. La banda se selecciona con el total parcial, no con el de la planta, y podría cambiar al incorporar husillos, baños, nave y recarga.
+
+La **acometida parcial identificada** es `1.800 kW`, correspondientes a `50` VMC con `36 kW` de acometida base cada una. No representa la demanda ni la conexión total de la planta ni se convierte en consumo. Los `288 kW` de calefacción de los tres hornos son potencia instalada, no la potencia que multiplica cada cesta. La hipótesis de `6 kW` por punto para `23` vehículos físicos da `138 kW`; no es demanda y no se multiplica por las `5.640 h/año`. El cálculo de cargas, simultaneidad, potencia total de conexión y redes corresponde al proyecto de instalaciones.
 
 La cobertura excluida del consumo cuantificado comprende:
 
 - **CNC:** las VMC y `OP-20-1`, extractores y transportadores de viruta, husillos opcionales de `12.000 rpm`, cuartos ejes y aire comprimido; `OP-20-RES` queda fuera de la base. El aire de `OP-20-1` (`113 l/min` a `6,9 bar`) y la corriente disponible a `220/440 V` no proporcionan potencia eléctrica utilizable a `400 V`.
-- **Maquinaria especial y auxiliares:** `CUL-03`, `TAP-03`, `OP-30–50`, `OP-60/110`, `OP-70`, `OP-80`, `OP-90`, `OP-100`, `OP-120`, `OP-130`, CMM `SUP-03`, rugosímetro, cortadora, microscopio, presetter `SUP-04` y extracción; `OP-95` y `SUP-05-06` no tienen unidades base. Sus componentes, rangos, opciones y referencias —incluidos el vacío opcional, ultrasonidos, salida MF, iluminación del microscopio y variantes de filtración— no constituyen una base de energía.
+- **Maquinaria especial y auxiliares:** salvo las dos fases anteriores, quedan fuera las bombas y calentadores de baño de `CUL-03`, `TAP-03` (`8 kW`), husillos de `7,5 kW` aunque existan segundos de corte, `OP-70`, cortadora (`3 kW`), iluminación del microscopio, extracción (`2,6 kW`), rangos, opcionales y el resto de equipos sin base de energía.
 - **Recarga de manutención:** los `23` vehículos físicos, incluida la célula sin valoración, carecen de demanda eléctrica o base de energía.
 - **Servicios de `U-45` y `SUP-08`:** alumbrado, climatización, fuerza general y compresor carecen de potencia utilizable. El límite de `20 kW` del office es un tope de incendio, no una carga.
 
-Las `5.640 h/año` son apertura del programa, no horas que puedan aplicarse a las potencias disponibles. La utilización de `OP-20-1` es un contraste de amortización, no un factor de carga eléctrico. `potencia_conectada_planta_kw` sigue en `null` desde la decisión del `2026-10-25`. La referencia no adoptada EcoCwave (`56 kW` y `75 kW`) no es consumo medio ni potencia de planta. Consulta: `buscar_contexto.py --leer results/costes/costes-energia-v300000.json`.
+Las `5.640 h/año` son apertura del programa, no horas que puedan aplicarse a las potencias disponibles. Los valores de `10` o `25 W/m²` del CTE DB-HE3 no se aplican al taller industrial. `cos φ` sigue en `null` y no escala los kW. El resultado es una cota para las fases modeladas, no para el consumo total de planta. Consulta: `buscar_contexto.py --leer results/costes/costes-energia-v300000.json`.
 
 ## Bloque 4.1: Fábrica — Emplazamiento y nave (`V300000`)
 
@@ -332,10 +335,10 @@ documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
    eléctrico para el Bloque 3.
 5. **Bloque 4.3 — Estanterías y manutención interna:** **cerrado** (`2026-12-10`) como base parcial de Nivel 3. Lo que no tiene tarifa pública queda fuera del total y no sigue abierto. El parque tripulado físico no está dimensionado en el dato dueño, así que no se resta ni se deja pendiente. El saldo parcial no acredita la rentabilidad de la automatización.
 6. **Bloque 4.2b — Maquinaria especial y auxiliares:** cerrado como base parcial (`2026-12-11`). Lo que no tiene tarifa nueva de la clase no entra en este total; si esa partida entra en el coste consolidado, la estima el Nivel 3, y este bloque no le asigna un precio nuevo.
-7. **Bloque 3 — Energía:** cerrado como cobertura sin consumo (`2026-12-12`).
-   Ninguna carga publicada entra en kWh. Eurostat `nrg_pc_205` banda IC
-   `2026-S1` (`0,1604 €/kWh`, `I_TAX`) queda registrada y no aplicada. El
-   `€/año` permanece en `null`.
+7. **Bloque 3 — Energía:** referencia parcial cuantificada (`2026-12-12`):
+   calefacción OP-80 y secado CUL-03 suman `1.144,111 MWh/año` y
+   `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas sigue fuera y
+   su incorporación puede cambiar la banda.
 8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** valoración
    *bottom-up* sin ratios `% CAPEX`, incorporando las `4.844,0 h/año` de
    preventivo fuera de turno (sábados, parada de agosto y campañas OEM/`FEM 4.004`)
