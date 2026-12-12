@@ -574,7 +574,7 @@ de `73,5 mm` alrededor de `JI1` (`63,5 mm` de DCX, zapata R6 y margen de `4 mm`)
 `4,69 mm` de margen sobre el radio DC/2 de `57,15 mm` (`cobertura-caras-tapa.json#/cobertura_malla_1mm`).
 Se mantienen las abscisas de entrada fuera del material de la trayectoria anterior.
 Los cinco centros admiten hasta `19,144 s` más de ciclo, lo que equivale a un avance mínimo de
-unos `3.580 mm/min` con esta trayectoria. Las campañas estocásticas largas que validan los cinco centros se ejecutaron con los `310,072 s` de la fresa Ø160 y no se han repetido con los `2,786 s` adicionales. El traslado entre `JI1/JI2` conserva las referencias
+unos `3.580 mm/min` con esta trayectoria. Las campañas estocásticas largas que validan los cinco centros usan ya el ciclo de `312,858 s`. El traslado entre `JI1/JI2` conserva las referencias
 A/B/C en equilibrio unilateral. El cálculo presupuesta el ciclo sin constituir un programa NC
 liberado. Sin modelo 3D de la fresa no se han comprobado el cuerpo, el portafresa ni el barrido
 continuo en CAM.
