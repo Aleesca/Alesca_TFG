@@ -162,13 +162,25 @@ Identidades de escala: `€/año = €/preforma × 303.461` y `€/pieza buena =
 
 ### Precio de la preforma conformada a salida de fábrica (Nivel 3)
 
-| Familia | €/preforma | €/año | €/pieza buena |
-|---|---:|---:|---:|
-| Culata | 133,73–190,89 | 40.581.386,71–57.926.987,28 | 135,27–193,09 |
-| Tapa | 38,61–51,00 | 11.717.749,75–15.475.641,65 | 39,06–51,59 |
-| Cigüeñal | 84,21–148,49 | 25.555.127,42–45.062.297,38 | 85,18–150,21 |
+Para el estudio se adopta una referencia de Nivel 3 por familia. Se calcula cada componente antes de redondear. La columna anual incorpora las 303.461 entradas y la última columna reparte ese importe entre las 300.000 piezas buenas.
 
-Los extremos combinan hipótesis favorables y desfavorables. Se escala antes de redondear. En `/familias/<familia>/preforma_conformada` se conservan entradas y desglose por extremo. Fuentes consultadas el 12-12-2026 salvo las referencias de metal y el cambio ya registrados en `/fuentes` (BCE, 04-12-2026, 1,0801 USD/EUR). Se usan precios nominales sin actualización.
+| Familia | €/preforma de referencia | €/año | €/pieza buena |
+|---|---:|---:|---:|
+| Culata | 141,17 | 42.838.994,69 | 142,80 |
+| Tapa | 44,51 | 13.508.221,98 | 45,03 |
+| Cigüeñal | 118,71 | 36.022.543,93 | 120,08 |
+
+**Criterio de referencia.** Para la fundición se presupone suministro del sur de Europa por la ubicación de la planta en Tarancón. PFA incluye esa región en el grupo de coste bajo. No se ha seleccionado proveedor. Se toma el punto medio de cada banda de precio del metal, distancia, escoria, tratamiento y tiempo de END. En forja se aplica el rendimiento convencional de [IPH, cigüeñal bicilíndrico, 2014](https://www.iph-hannover.de/en/press/press-releases/?we_objectID=1421), 7 kg útiles por 10,8 kg de acero (64,81 %). Se traslada la proporción a una pieza de 30,413 kg, con otra geometría. La cuota de metal del 45 % y la vida de 22.500 piezas por matriz son hipótesis intermedias. Las cifras sirven para presupuestar y carecen de precisión contractual.
+
+**Sensibilidad.** Una vez estimada la transformación con el metal de referencia, se mantiene su coste en euros al variar precio y rendimiento. Así una subida de la materia prima no encarece por sí sola el molde, la prensa o la mano de obra. Las dos primeras columnas aíslan únicamente el metal y su aprovechamiento. Las dos siguientes muestran por separado qué ocurre al cambiar la estructura de costes del proveedor o los servicios. La última combina las tres variaciones y conserva el riesgo de que coincidan. Los intervalos son escenarios, sin probabilidades asignadas.
+
+| Familia | Solo metal y rendimiento (€/preforma) | Solo metal y rendimiento (€/buena) | Solo conversión y utillaje (€/preforma) | Solo tratamiento y END (€/preforma) | Extremos conjuntos (€/preforma) |
+|---|---:|---:|---:|---:|---:|
+| Culata | 138,67–143,77 | 140,27–145,43 | 141,17–181,44 | 139,44–142,89 | 136,95–185,77 |
+| Tapa | 43,71–45,35 | 44,22–45,87 | 44,51–52,45 | 44,51 | 43,71–53,28 |
+| Cigüeñal | 110,02–122,81 | 111,29–124,23 | 109,10–130,72 | 111,19–126,22 | 92,89–142,34 |
+
+La estructura de conversión explica la mayor variación en las tres familias. Si el proveedor de fundición pertenece al grupo de coste alto, la culata sube a 181,44 €/preforma y la tapa a 52,45 €/preforma manteniendo los demás datos. En el cigüeñal el segundo factor es el coste conjunto de bonificado y END. El resultado `/familias/<familia>/preforma_conformada` publica `base`, `sensibilidad` y los extremos conjuntos `min` y `max`, con las tres unidades económicas. Fuentes consultadas el 12-12-2026 salvo las referencias de metal y el cambio en `/fuentes` (BCE, 04-12-2026, 1,0801 USD/EUR). Se usan precios nominales sin actualización.
 
 **Aluminio.** Para aproximar EXW se descuenta de los dos índices entregados de abajo el coste de un recorrido supuesto de 1.500 km en el extremo bajo y 500 km en el alto. El [Observatorio de Transportes, enero de 2026, §2.2](https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/actividades-servicios/observatorios-costes-transporte-mercancias/2026/Observatorio%20Costes%20Mercanc%C3%ADas_2026-01%20Enero.pdf) da 1,6824 €/km en carga y 25.000 kg útiles. Es una corrección de escenario, sin ruta conocida ni separación de CBAM o del cobre de la culata. Se divide la masa por 0,97–0,93 suponiendo retorno íntegro de canales y mazarotas y pérdida definitiva del 3–7 % comprado por escorias, según el [DOE, plantas de fundición, p. 63](https://www.energy.gov/sites/prod/files/2013/11/f4/energyuseinselectedmetalcasting_5_28_04.pdf#page=71). No se abona recuperación posterior.
 
@@ -179,7 +191,7 @@ Los extremos combinan hipótesis favorables y desfavorables. Se escala antes de 
 | GDC | 38 / 4 / 9 / 9 | 31 / 0 / 8 / 6 |
 | HPDC | 32 / 3 / 8 / 13 | 28 / 0 / 8 / 11 |
 
-Cada punto vale el metal cargado por pieza dividido por su cuota. Se retiran logística y subcontratación para estimar aparte los servicios de origen. Se atribuye por hipótesis media amortización a reposición de coquillas, cajas de machos o matrices. El resto hasta 100, descontados también metal y utillaje, es conversión con margen, incluidos los machos de GDC. El reparto interno no cambia el precio. Se supone que la subcontratación retirada se sustituye por completo y que el molde trabaja en serie. La estructura sectorial no identifica las operaciones de cada proveedor.
+Cada punto vale el metal cargado de referencia por pieza dividido por su cuota. Se retira la logística en ambos procesos. En la culata se sustituye la subcontratación por los servicios de origen valorados aparte. En la tapa se conserva dentro de la conversión porque se recibe en F y no se añade tratamiento ni control específico. Retirar también esos ocho puntos dejaría sin valorar 3,67 €/tapa en la referencia. Se atribuye por hipótesis media amortización a reposición de coquillas, cajas de machos o matrices. El resto hasta 100, descontados también metal y utillaje, es conversión con margen, incluidos los machos de GDC. El reparto interno no cambia el precio. La estructura sectorial no identifica las operaciones de cada proveedor. En particular, el coste real de los servicios externalizados en culata puede diferir de la cuota retirada.
 
 **Forja.** Se aproxima el redondo negro con [EUROMETAL, Italia, abril de 2026](https://eurometal.net/italian-merchant-bar-producers-push-up-prices/), barra comercial EXW con suplementos dimensionales de 750–775 €/t en total, más [HERSTA, abril de 2026, fila 42CrMo4](https://backend.hersta.de/wp-content/uploads/2026/03/Zuschlaege-Deutsch-04.2026.pdf), 159 €/t de aleación. La calidad de barra para forja y el diámetro pueden encarecer esos 909–934 €/t. [REFORCH, CORDIS](https://cordis.europa.eu/project/id/315106/reporting) sitúa el aprovechamiento en 60–80 % y el material hasta en el 50 % del coste. Se supone que representa el 50–40 % del precio antes de tratamiento y control, con diez puntos de sensibilidad por complejidad. Del saldo de conversión se separan 45.000 USD por juego de matrices cada 30.000–15.000 piezas, tomando el [ejemplo DFMA, pasos 2 y 5](https://www.dfma.com/resources/forging-cost-estimating.asp) y reduciendo a la mitad la vida como sensibilidad a la geometría. El juego de ejemplo es más pequeño y solo orienta el reparto.
 

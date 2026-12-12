@@ -24,71 +24,62 @@ def escalar(eur_preforma: float, entradas: int, buenas: int) -> dict[str, float]
     }
 
 
-def calcular_extremos(
-    masa_bruta_kg: float,
-    entradas: int,
-    buenas: int,
-    escenarios: dict[str, dict[str, float]],
-) -> dict[str, dict]:
-    """Calcula el desglose y los costes escalados de cada extremo de una familia.
+def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
+    """Separa el coste de transformar una pieza del precio del metal consumido."""
+    acero = familia == "ciguenal"
+    culata = familia == "culata"
+    if acero:
+        precios_exw = [(p + 159) / 1000 for p in (750, 775)]
+        rendimientos = (0.80, 7 / 10.8, 0.60)
+        cuotas = (0.50, 0.45, 0.40)
+        tratamientos = (0.20, 0.30, 0.40)
+        minutos = (2, 3, 4)
+    else:
+        precios_exw = [p - km * 1.6824 / 25000 for p, km in zip(precios, (1500, 500))]
+        rendimientos = (0.97, 0.95, 0.93)
+        tratamientos = (0.15, 0.225, 0.30) if culata else (0, 0, 0)
+        minutos = (1, 1.5, 2) if culata else (0, 0, 0)
 
-    Cada escenario contiene rendimiento_neto, metal_eur_kg,
-    conversion_eur_kg_bruto, utillaje_eur_pieza, tratamiento_eur_kg_bruto,
-    certificado_eur_lote, lotes y end_eur_pieza.
-    """
-    extremos = {}
-    for extremo in ("min", "max"):
-        s = escenarios[extremo]
+    precios_exw.insert(1, sum(precios_exw) / 2)
+    metal_base = masa * precios_exw[1] / rendimientos[1]
+
+    def valorar(metal, proceso, servicios):
+        # Índices 0, 1 y 2 para favorable, referencia y desfavorable.
+        if acero:
+            util = 45000 / cambio / (30000, 22500, 15000)[proceso]
+            conversion = metal_base * (1 / cuotas[proceso] - 1) - util
+        else:
+            # Cuotas sobre ventas. En la tapa no se sustituyen servicios externos.
+            alto = proceso == 2
+            if culata:
+                materia, logistica, subcontrata, amort = (31, 0, 8, 6) if alto else (38, 4, 9, 9)
+            else:
+                materia, logistica, subcontrata, amort = (28, 0, 0, 11) if alto else (32, 3, 0, 13)
+            punto = metal_base / materia
+            util = punto * amort / 2
+            conversion = punto * (100 - materia - logistica - subcontrata) - util
+
         componentes = {
-            "metal_exw": masa_bruta_kg / s["rendimiento_neto"] * s["metal_eur_kg"],
-            "conversion": masa_bruta_kg * s["conversion_eur_kg_bruto"],
-            "utillaje": s["utillaje_eur_pieza"],
-            "tratamiento": masa_bruta_kg * s["tratamiento_eur_kg_bruto"],
-            "certificado": s["certificado_eur_lote"] * s["lotes"] / entradas,
-            "end": s["end_eur_pieza"],
+            "metal_exw": masa * precios_exw[metal] / rendimientos[metal],
+            "conversion": conversion,
+            "utillaje": util,
+            "tratamiento": masa * tratamientos[servicios] / cambio / (0.45359237 if acero else 1),
+            "certificado": 60 * lotes / entradas if acero or culata else 0,
+            "end": minutos[servicios] / 60 * 85 / cambio,
         }
-        extremos[extremo] = {
-            "hipotesis": s,
+        return {
+            "metal_eur_kg": precios_exw[metal],
+            "rendimiento_neto": rendimientos[metal],
             "desglose_eur_preforma": {k: round(v, 2) for k, v in componentes.items()},
             **escalar(sum(componentes.values()), entradas, buenas),
         }
-    return extremos
 
-
-def escenarios(familia, masa, precios, usd_eur, lotes):
-    resultado = {}
-    for i, extremo in enumerate(("min", "max")):
-        acero = familia == "ciguenal"
-        culata = familia == "culata"
-        if acero:
-            precio = ((750, 775)[i] + 159) / 1000
-            rendimiento = (0.80, 0.60)[i]
-            util = 45000 / usd_eur / (30000, 15000)[i]
-            # La cuota de transformación incluye las matrices, que se separan aquí.
-            cuota_metal = (0.50, 0.40)[i]
-            conversion = precio / rendimiento * (1 / cuota_metal - 1) - util / masa
-            tratamiento = (0.20, 0.40)[i] / 0.45359237 / usd_eur
-            minutos_end = (2, 4)[i]
-        else:
-            precio = precios[i] - (1500, 500)[i] * 1.6824 / 25000
-            rendimiento = (0.97, 0.93)[i]
-            # Porcentajes sobre ventas. Se retiran logística y subcontratación.
-            if culata:
-                metal, logistica, amort = ((38, 4, 9), (31, 0, 6))[i]
-            else:
-                metal, logistica, amort = ((32, 3, 13), (28, 0, 11))[i]
-            punto = precio / rendimiento / metal
-            util = masa * punto * amort / 2
-            conversion = punto * (100 - metal - logistica - (9 if culata and not i else 8) - amort / 2)
-            tratamiento = (0.15, 0.30)[i] / usd_eur if culata else 0
-            minutos_end = (1, 2)[i] if culata else 0
-        resultado[extremo] = {
-            "metal_eur_kg": precio, "rendimiento_neto": rendimiento,
-            "conversion_eur_kg_bruto": conversion, "utillaje_eur_pieza": util,
-            "tratamiento_eur_kg_bruto": tratamiento,
-            "certificado_eur_lote": 60 if acero or culata else 0,
-            "lotes": lotes if acero or culata else 0,
-            "end_eur_pieza": minutos_end / 60 * 85 / usd_eur,
+    resultado = {nombre: valorar(i, i, i) for i, nombre in enumerate(("min", "base", "max"))}
+    resultado["sensibilidad"] = {}
+    for j, grupo in enumerate(("metal_y_rendimiento", "conversion", "tratamiento_y_end")):
+        resultado["sensibilidad"][grupo] = {
+            nombre: valorar(i if j == 0 else 1, i if j == 1 else 1, i if j == 2 else 1)
+            for nombre, i in (("min", 0), ("max", 2))
         }
     return resultado
 
@@ -157,15 +148,13 @@ def main() -> None:
         },
     }
 
+    precios = {"culata": cul_kg, "tapa_culata": tapa_kg, "ciguenal": None}
     for nombre, ficha in payload["familias"].items():
-        masa = ficha["masa_bruta_kg"]
-        parametros = escenarios(
-            nombre, masa, cul_kg if nombre == "culata" else tapa_kg, cambio,
-            payload["programa"]["muestras_destructivas_ciguenal_incluidas"],
-        )
         ficha["preforma_conformada"] = {
             "estado": "estimacion_nivel_3",
-            **calcular_extremos(masa, entradas, buenas, parametros),
+            **estimar(nombre, ficha["masa_bruta_kg"], precios[nombre], cambio,
+                      payload["programa"]["muestras_destructivas_ciguenal_incluidas"],
+                      entradas, buenas),
         }
     datos.save(DESTINO, payload, ensure_ascii=False, indent=2)
     print(f"Guardado {DESTINO.relative_to(ROOT).as_posix()}")
