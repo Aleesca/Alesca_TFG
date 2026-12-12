@@ -52,8 +52,9 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
             "end": minutos[i] / 60 * 85 / cambio,
         }
 
-    def valorar(metal, proceso, servicios):
+    def valorar(metal, proceso, servicios, rendimiento=None):
         # Índices 0, 1 y 2 para favorable, referencia y desfavorable.
+        rendimiento = metal if rendimiento is None else rendimiento
         if acero:
             util = 45000 / cambio / (30000, 22500, 15000)[proceso]
             conversion = metal_base * (1 / cuotas[proceso] - 1) - util
@@ -71,14 +72,14 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
             conversion = total - metal_base - sum(servicios_origen(1).values()) - util
 
         componentes = {
-            "metal_exw": masa * precios_exw[metal] / rendimientos[metal],
+            "metal_exw": masa * precios_exw[metal] / rendimientos[rendimiento],
             "conversion": conversion,
             "utillaje": util,
             **servicios_origen(servicios),
         }
         return {
             "metal_eur_kg": precios_exw[metal],
-            "rendimiento_neto": rendimientos[metal],
+            "rendimiento_neto": rendimientos[rendimiento],
             "desglose_eur_preforma": {k: round(v, 2) for k, v in componentes.items()},
             **escalar(sum(componentes.values()), entradas, buenas),
         }
@@ -90,6 +91,14 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
             nombre: valorar(i if j == 0 else 1, i if j == 1 else 1, i if j == 2 else 1)
             for nombre, i in (("min", 0), ("max", 2))
         }
+    resultado["sensibilidad"]["precio_metal"] = {
+        nombre: valorar(i, 1, 1, rendimiento=1)
+        for nombre, i in (("min", 0), ("max", 2))
+    }
+    resultado["sensibilidad"]["rendimiento"] = {
+        nombre: valorar(1, 1, 1, rendimiento=i)
+        for nombre, i in (("min", 0), ("max", 2))
+    }
     return resultado
 
 

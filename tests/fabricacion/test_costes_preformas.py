@@ -21,3 +21,15 @@ def test_precio_de_fundicion_ya_incluye_metal_y_servicios():
     # Para el volumen publicado, el importe debe recuperar la venta neta del INE.
     coste = preformas.estimar("culata", 12, [3.65, 3.75], 1.08, 22, 22000, 21700)
     assert coste["base"]["eur_ano"] == 2_592_000
+
+
+@pytest.mark.parametrize("familia", ["culata", "tapa_culata", "ciguenal"])
+def test_sensibilidades_separan_precio_y_rendimiento(familia):
+    coste = preformas.estimar(familia, 10, [3.65, 3.75], 1, 1, 1000, 990)
+    base = coste["base"]
+    for extremo in coste["sensibilidad"]["precio_metal"].values():
+        assert extremo["rendimiento_neto"] == base["rendimiento_neto"]
+    for extremo in coste["sensibilidad"]["rendimiento"].values():
+        assert extremo["metal_eur_kg"] == base["metal_eur_kg"]
+    assert coste["sensibilidad"]["rendimiento"]["min"]["eur_ano"] < base["eur_ano"]
+    assert coste["sensibilidad"]["rendimiento"]["max"]["eur_ano"] > base["eur_ano"]

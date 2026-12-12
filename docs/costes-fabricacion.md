@@ -164,6 +164,8 @@ Identidades de escala: `€/año = €/preforma × 303.461` y `€/pieza buena =
 
 Para el estudio se adopta una referencia de Nivel 3 por familia. Se calcula cada componente antes de redondear. La columna anual incorpora las 303.461 entradas y la última columna reparte ese importe entre las 300.000 piezas buenas.
 
+La referencia sigue pendiente de contraste con una barra 42CrMo4 sin bonificar apta para forja y con conversiones de fundición y servicios de origen comparables a la escala y controles del programa. La estadística de barra no identifica su estado de tratamiento: se añade el +QT por separado como hipótesis, pero no puede descartarse solapamiento con el precio agregado. Los importes son orientativos hasta disponer de ese desglose.
+
 | Familia | €/preforma de referencia | €/año | €/pieza buena |
 |---|---:|---:|---:|
 | Culata | 151,43 | 45.953.319,93 | 153,18 |
@@ -181,15 +183,15 @@ Para el estudio se adopta una referencia de Nivel 3 por familia. Se calcula cada
 
 La culata se aproxima por la clase de piezas de motor. Las 264 t declaradas son muy inferiores a las cerca de 4.680 t anuales de culata del estudio. El dato reúne geometrías y aleaciones distintas y no demuestra un descuento por gran serie. En la tapa se conserva la referencia específica de HPDC del sur de Europa por tratarse de una cubierta en estado F. Su importe cae entre las dos referencias españolas, que no distinguen HPDC de GDC. Se usan puntos medios para el aluminio, la distancia, las escorias, los tratamientos y los tiempos de END. En forja se aplica el rendimiento convencional de [IPH, cigüeñal bicilíndrico, 2014](https://www.iph-hannover.de/en/press/press-releases/?we_objectID=1421), 7 kg útiles por 10,8 kg de acero (64,81 %). Se traslada la proporción a una pieza de 30,413 kg, con otra geometría. La cuota de metal del 45 % y la vida de 22.500 piezas por matriz son hipótesis intermedias. Las cifras sirven para presupuestar y carecen de precisión contractual.
 
-**Sensibilidad.** Una vez estimada la transformación con el metal de referencia, se mantiene su coste en euros al variar precio y rendimiento. Así una subida de la materia prima no encarece por sí sola el molde, la prensa o la mano de obra. Las dos primeras columnas aíslan únicamente el metal y su aprovechamiento. Las dos siguientes muestran por separado qué ocurre al cambiar la estructura de costes del proveedor o los servicios. La última combina las tres variaciones y conserva el riesgo de que coincidan. Los intervalos son escenarios, sin probabilidades asignadas.
+**Sensibilidad.** Una vez estimada la transformación con el metal de referencia, se mantiene su coste en euros al variar por separado precio y rendimiento. Así una subida de la materia prima no encarece por sí sola el molde, la prensa o la mano de obra. La conversión incluye utillaje; los servicios incluyen tratamiento, certificado y END. El certificado permanece fijo por falta de una banda justificada. La última columna combina las variaciones. Los intervalos son escenarios, sin probabilidades asignadas; el resultado reproducible ofrece también €/año y €/pieza buena para cada escenario.
 
-| Familia | Solo metal y rendimiento (€/preforma) | Solo metal y rendimiento (€/buena) | Solo conversión y utillaje (€/preforma) | Solo tratamiento y END (€/preforma) | Extremos conjuntos (€/preforma) |
+| Familia | Solo precio del metal (€/preforma) | Solo rendimiento (€/preforma) | Solo conversión y utillaje (€/preforma) | Solo servicios de origen (€/preforma) | Extremos conjuntos (€/preforma) |
 |---|---:|---:|---:|---:|---:|
-| Culata | 148,94–154,03 | 150,65–155,81 | 138,25–181,44 | 149,70–153,16 | 134,02–185,77 |
-| Tapa | 43,71–45,35 | 44,22–45,87 | 39,23–56,77 | 44,51 | 38,43–57,61 |
-| Cigüeñal | 117,13–135,57 | 118,48–137,13 | 120,73–145,26 | 124,11–139,15 | 98,71–156,71 |
+| Culata | 150,13–152,73 | 150,21–152,71 | 138,25–181,44 | 149,70–153,16 | 134,02–185,77 |
+| Tapa | 44,00–45,02 | 44,21–44,83 | 39,23–56,77 | 44,51 | 38,43–57,61 |
+| Cigüeñal | 125,23–131,63 | 122,32–135,57 | 120,73–145,26 | 124,11–139,15 | 98,71–156,71 |
 
-La mayor variación corresponde a la referencia de conversión en las tres familias. En forja le sigue el metal con su rendimiento. Los contrastes de fundición incluyen cambios de año o de mezcla de producto y no miden una variación pura de productividad. El resultado `/familias/<familia>/preforma_conformada` publica `base`, `sensibilidad` y los extremos conjuntos `min` y `max`, con las tres unidades económicas. Fuentes consultadas el 12-12-2026 salvo las referencias de metal y el cambio en `/fuentes` (BCE, 04-12-2026, 1,0801 USD/EUR). Se usan precios nominales sin actualización.
+La mayor variación corresponde a la referencia de conversión en las tres familias. En forja también pesa el rendimiento. Los contrastes de fundición incluyen cambios de año o de mezcla de producto y no miden una variación pura de productividad. El resultado `/familias/<familia>/preforma_conformada` publica `base`, `sensibilidad` y los extremos conjuntos `min` y `max`, con las tres unidades económicas. Fuentes consultadas el 12-12-2026 salvo las referencias de metal y el cambio en `/fuentes` (BCE, 04-12-2026, 1,0801 USD/EUR). Se usan precios nominales sin actualización.
 
 **Aluminio.** Para aproximar EXW se descuenta de los dos índices entregados de abajo el coste de un recorrido supuesto de 1.500 km en el extremo bajo y 500 km en el alto. El [Observatorio de Transportes, enero de 2026, §2.2](https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/actividades-servicios/observatorios-costes-transporte-mercancias/2026/Observatorio%20Costes%20Mercanc%C3%ADas_2026-01%20Enero.pdf) da 1,6824 €/km en carga y 25.000 kg útiles. Es una corrección de escenario, sin ruta conocida ni separación de CBAM o del cobre de la culata. Se divide la masa por 0,97–0,93 suponiendo retorno íntegro de canales y mazarotas y pérdida definitiva del 3–7 % comprado por escorias, según el [DOE, plantas de fundición, p. 63](https://www.energy.gov/sites/prod/files/2013/11/f4/energyuseinselectedmetalcasting_5_28_04.pdf#page=71). No se abona recuperación posterior.
 
@@ -426,7 +428,7 @@ priorizando los bloques con mayor peso económico y trazabilidad pública direct
 y cerrando las partidas sin tarifa publicada mediante estimaciones orientativas
 documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
 
-1. **Bloque 1 — Preformas:** estimación de Nivel 3 completada para las tres familias a salida de fábrica, sin flete externo.
+1. **Bloque 1 — Preformas:** estimación de Nivel 3 para las tres familias a salida de fábrica, sin flete externo; pendientes comparables de materia prima, conversión y servicios de origen.
 2. **Bloque 4.1 — Fábrica: emplazamiento y nave (`V300000`):** **completado**
    (`2026-12-06`) con carácter orientativo para la parcela `I-12` de Tarancón y
    la nave `U-45` comercial, actualizada a `4` muelles según el DES de la jornada punta.
