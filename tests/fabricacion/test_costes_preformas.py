@@ -5,7 +5,8 @@ import calcular_costes_preformas as preformas
 
 @pytest.mark.parametrize("familia", ["culata", "tapa_culata", "ciguenal"])
 def test_sensibilidad_del_metal_no_revaloriza_la_transformacion(familia):
-    coste = preformas.estimar(familia, 10, [2, 3], 1, 1, 1000, 990)
+    precios = [3.65, 3.75] if familia == "culata" else [2.4, 2.5]
+    coste = preformas.estimar(familia, 10, precios, 1, 1, 1000, 990)
     base = coste["base"]
     banda = coste["sensibilidad"]["metal_y_rendimiento"]
     assert coste["min"]["eur_ano"] <= banda["min"]["eur_ano"] < base["eur_ano"]
@@ -14,3 +15,9 @@ def test_sensibilidad_del_metal_no_revaloriza_la_transformacion(familia):
         for concepto, valor in base["desglose_eur_preforma"].items():
             if concepto != "metal_exw":
                 assert extremo["desglose_eur_preforma"][concepto] == valor
+
+
+def test_precio_de_fundicion_ya_incluye_metal_y_servicios():
+    # Para el volumen publicado, el importe debe recuperar la venta neta del INE.
+    coste = preformas.estimar("culata", 12, [3.65, 3.75], 1.08, 22, 22000, 21700)
+    assert coste["base"]["eur_ano"] == 2_592_000

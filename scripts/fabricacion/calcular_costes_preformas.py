@@ -29,19 +29,28 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
     acero = familia == "ciguenal"
     culata = familia == "culata"
     if acero:
-        precios_exw = [(p + 159) / 1000 for p in (750, 775)]
+        barra_aleada = 493112 / 471678
+        precios_exw = [(750 + 159) / 1000, barra_aleada, barra_aleada]
         rendimientos = (0.80, 7 / 10.8, 0.60)
         cuotas = (0.50, 0.45, 0.40)
         tratamientos = (0.20, 0.30, 0.40)
         minutos = (2, 3, 4)
     else:
         precios_exw = [p - km * 1.6824 / 25000 for p, km in zip(precios, (1500, 500))]
+        precios_exw.insert(1, sum(precios_exw) / 2)
         rendimientos = (0.97, 0.95, 0.93)
         tratamientos = (0.15, 0.225, 0.30) if culata else (0, 0, 0)
         minutos = (1, 1.5, 2) if culata else (0, 0, 0)
 
-    precios_exw.insert(1, sum(precios_exw) / 2)
     metal_base = masa * precios_exw[1] / rendimientos[1]
+    certificado = 60 * lotes / entradas if acero or culata else 0
+
+    def servicios_origen(i):
+        return {
+            "tratamiento": masa * tratamientos[i] / cambio / (0.45359237 if acero else 1),
+            "certificado": certificado,
+            "end": minutos[i] / 60 * 85 / cambio,
+        }
 
     def valorar(metal, proceso, servicios):
         # Índices 0, 1 y 2 para favorable, referencia y desfavorable.
@@ -49,23 +58,23 @@ def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
             util = 45000 / cambio / (30000, 22500, 15000)[proceso]
             conversion = metal_base * (1 / cuotas[proceso] - 1) - util
         else:
-            # Cuotas sobre ventas. En la tapa no se sustituyen servicios externos.
-            alto = proceso == 2
+            # Los valores unitarios de producción propia incluyen el metal y los servicios.
+            motores = masa * 2592 / 264
             if culata:
-                materia, logistica, subcontrata, amort = (31, 0, 8, 6) if alto else (38, 4, 9, 9)
+                total = (masa * 2689 / 300, motores, metal_base * (100 - 8) / 31
+                         + sum(servicios_origen(1).values()))[proceso]
+                amort = 6 if proceso == 2 else 9
             else:
-                materia, logistica, subcontrata, amort = (28, 0, 0, 11) if alto else (32, 3, 0, 13)
-            punto = metal_base / materia
-            util = punto * amort / 2
-            conversion = punto * (100 - materia - logistica - subcontrata) - util
+                total = (masa * 823906 / 121440, metal_base * (100 - 3) / 32, motores)[proceso]
+                amort = 13
+            util = total * amort / 200
+            conversion = total - metal_base - sum(servicios_origen(1).values()) - util
 
         componentes = {
             "metal_exw": masa * precios_exw[metal] / rendimientos[metal],
             "conversion": conversion,
             "utillaje": util,
-            "tratamiento": masa * tratamientos[servicios] / cambio / (0.45359237 if acero else 1),
-            "certificado": 60 * lotes / entradas if acero or culata else 0,
-            "end": minutos[servicios] / 60 * 85 / cambio,
+            **servicios_origen(servicios),
         }
         return {
             "metal_eur_kg": precios_exw[metal],
