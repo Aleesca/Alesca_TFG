@@ -207,7 +207,7 @@ La cobertura excluida del consumo cuantificado comprende:
 - **Recarga de manutención:** los `23` vehículos físicos, incluida la célula sin valoración, carecen de demanda eléctrica o base de energía.
 - **Servicios de `U-45` y `SUP-08`:** alumbrado, climatización, fuerza general y compresor carecen de potencia utilizable. El límite de `20 kW` del office es un tope de incendio, no una carga.
 
-Las `5.640 h/año` son apertura del programa, no horas que puedan aplicarse a las potencias disponibles. La utilización de `OP-20-1` es un contraste de amortización, no un factor de carga eléctrico. Consulta: `buscar_contexto.py --leer results/costes/costes-energia-v300000.json`.
+Las `5.640 h/año` son apertura del programa, no horas que puedan aplicarse a las potencias disponibles. La utilización de `OP-20-1` es un contraste de amortización, no un factor de carga eléctrico. `potencia_conectada_planta_kw` sigue en `null` desde la decisión del `2026-10-25`. La referencia no adoptada EcoCwave (`56 kW` y `75 kW`) no es consumo medio ni potencia de planta. Consulta: `buscar_contexto.py --leer results/costes/costes-energia-v300000.json`.
 
 ## Bloque 4.1: Fábrica — Emplazamiento y nave (`V300000`)
 
@@ -332,10 +332,10 @@ documentadas (Nivel 3) sin recurrir a solicitudes de presupuesto externas:
    eléctrico para el Bloque 3.
 5. **Bloque 4.3 — Estanterías y manutención interna:** **cerrado** (`2026-12-10`) como base parcial de Nivel 3. Lo que no tiene tarifa pública queda fuera del total y no sigue abierto. El parque tripulado físico no está dimensionado en el dato dueño, así que no se resta ni se deja pendiente. El saldo parcial no acredita la rentabilidad de la automatización.
 6. **Bloque 4.2b — Maquinaria especial y auxiliares:** cerrado como base parcial (`2026-12-11`). Lo que no tiene tarifa nueva de la clase no entra en este total; si esa partida entra en el coste consolidado, la estima el Nivel 3, y este bloque no le asigna un precio nuevo.
-7. **Bloque 3 — Energía:** cobertura revisada, sin kWh cuantificados. Eurostat
-   `nrg_pc_205` banda IC `2026-S1` (`0,1604 €/kWh`, `I_TAX`) queda registrada y
-   no aplicada: no hay consumo con el que comprobar la banda, y el precio incluye
-   impuestos. El `€/año` sigue en `null`.
+7. **Bloque 3 — Energía:** cerrado como cobertura sin consumo (`2026-12-12`).
+   Ninguna carga publicada entra en kWh. Eurostat `nrg_pc_205` banda IC
+   `2026-S1` (`0,1604 €/kWh`, `I_TAX`) queda registrada y no aplicada. El
+   `€/año` permanece en `null`.
 8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** valoración
    *bottom-up* sin ratios `% CAPEX`, incorporando las `4.844,0 h/año` de
    preventivo fuera de turno (sábados, parada de agosto y campañas OEM/`FEM 4.004`)
