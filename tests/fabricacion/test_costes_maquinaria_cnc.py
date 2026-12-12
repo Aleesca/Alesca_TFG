@@ -7,11 +7,10 @@ def test_capex_cnc_base():
     assert modelo["totales_base"]["total_bloque_4_2a"]["capex_eur"] == pytest.approx(7304745.0)
 
 
-def test_complementos_no_valoran_atc_ni_reserva():
+def test_complementos_no_valoran_reserva():
     entradas = mod._leer_entradas()
     complementos = mod.calcular_modelo(entradas)["complementos_4_2a"]
     partidas = complementos["partidas"]
-    assert partidas["compatibilidad_atc_tap"]["capex_eur"] is None
     assert partidas["entrega_instalacion"]["unidades"] == 51
     assert partidas["op20"]["unidades"] == 1
     for extremo in ("min", "max"):
@@ -39,12 +38,9 @@ def test_giro_culata_con_hrt450_es_un_cribado_no_una_validacion():
     assert puente["capex_eur"]["min"] == 439470.78  # Descuenta los 37 contrapuntos.
 
 
-def test_atc_solo_acredita_masa_parcial():
+def test_fresa_de_tapa_cabe_en_el_atc_de_serie():
     atc = mod.calcular_modelo(mod._leer_entradas())["complementos_4_2a"]["cribado_atc_tap_01"]
-    assert atc["masa_parcial_sin_tornillos_kg"] == pytest.approx(8.78944)
-    assert atc["masa_conjunto_montado_kg"] is None
-    assert atc["longitud_conjunto_montado_mm"] is None
-    inferior, superior = atc["diametro_barrido_cad_mm"]
-    assert atc["diametro_catalogo_dcx_mm"] < inferior <= superior
-    assert {m for m, v in atc["margenes_diametrales_mm"].items()
-            if v["margen_con_cilindro"] >= 0} == {"VF-6/50"}
+    for margen in ("margen_diametral_posiciones_alternas_mm", "margen_longitud_mm",
+                   "margen_masa_sin_plaquitas_kg"):
+        assert atc[margen] > 0
+    assert atc["rpm_planeado"] < atc["rpm_maxima_fresa"]

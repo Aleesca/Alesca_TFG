@@ -533,13 +533,14 @@ del estudio de proceso.
 2. **Planeado de la junta sobre las 9 caras coplanarias (sobreespesor $1,5\text{ mm}$):**
    - El área **de preforma** a mecanizar sobre las 9 caras suma $47.050,75\text{ mm}^2$ (frente a los $46.689,2\text{ mm}^2$ de la junta de **entrega** en `cobertura-caras-tapa.json#/area_junta_entrega_mm2`), lo que representa un volumen de corte efectivo de:
      $$V = 47.050,75\text{ mm}^2 \times 1,5\text{ mm} = 70.576,1\text{ mm}^3 = 70,576\text{ cm}^3$$
-   - Con la tasa de arranque de viruta $Q = 1.270\text{ cm}^3\text{/min}$ ($21,167\text{ cm}^3\text{/s}$) obtenida en ToolGuide para la fresa **CoroMill® 245 `R245-160Q40-12H`** con 16 plaquitas **`R245-12 T3 E-AL H10`** ($v_c = 830\text{ m/min}$, $v_f = 6.260\text{ mm/min}$, centro de mecanizado universal 28 kW, 18000 1/min), la **residencia de corte del metal es $3,33\text{ s}$** ($70,576 / 21,167 = 3,334\text{ s}$). Los $9,344\text{ s}$ corresponden al hueco del rectángulo envolvente ($566,9 \times 270\text{ mm}$) recorrido a avance de trabajo ($6.260\text{ mm/min}$), no al aire entre caras. *(Segunda recomendación de contraste: CoroMill® 200 `RA200-114R38-13M` con 10 plaquitas `RCKT 13 04 00-WM H10F`).*
+   - ToolGuide recomendó primero la CoroMill® 245 `R245-160Q40-12H` (Ø160 mm, 16 plaquitas, $Q = 1.270\text{ cm}^3\text{/min}$, $v_c = 830\text{ m/min}$, $v_f = 6.260\text{ mm/min}$, $h_{ex} = 0,171\text{ mm}$, $15,2\text{ kW}$). Su envolvente de 173 mm no cabe en el ATC de la L2000, que admite Ø150 mm con posiciones alternas. Para evitar un cambiador sobredimensionado se adopta la segunda recomendación, CoroMill® 200 `RA200-114R38-13M` con 10 plaquitas redondas `RCKT 13 04 00-WM H10F`. Según el [catálogo Sandvik de 2020, p. I136](https://s33.sussextool.com/c/uploads/2022/07/Sandvik-Rotating-2020-compressed.pdf#page=140), tiene DC 114,3 mm en el centro de la plaquita, DCX 127 mm, alojamiento de 38,1 mm, longitud funcional 63 mm, 2,95 kg y un máximo de 14.000 min⁻¹.
+   - No se han encontrado valores de inicio de Sandvik para esta plaquita en ISO N. Como estimación de Nivel 3 se conservan la $v_c$ y el $h_{ex}$ de la pantalla de ToolGuide. La [ficha de RCKT 13 04 00](https://www.sandvik.coromant.com/es-es/product-details?c=RCKT+13+04+00-PM++++1130) da para otra calidad un $h_{ex}$ de partida de 0,17 mm (0,07–0,20 mm). Con la [relación de Sandvik para plaquitas redondas, p. 72](https://cdn.sandvik.coromant.cn/files/sitecollectiondocuments/downloads/global/technical%20guides/en-gb/c-2920-034.pdf#page=74), $h_{ex} = f_z\sqrt{4a_p/iC - (2a_p/iC)^2}$ con $iC = 12,7\text{ mm}$, resultan $f_z = 0,265\text{ mm}$, $D_{cap} = 122,5\text{ mm}$, $n = 2.116\text{ min}^{-1}$ y $v_f = 5.606\text{ mm/min}$. Con la misma relación $a_e/D$ y energía específica que ToolGuide se estiman $10,4\text{ kW}$, $46,9\text{ N·m}$ y $766\text{ N}$ tangenciales, por debajo de los $18,5\text{ kW}$ S1 de la L2000 y de la fuerza de la R245. Los valores están en `balance-tapa.json#/mecanizado_preliminar/corte_planeado`.
    - La pasada es única, de $1,5\text{ mm}$. El disco del apriete de $7.500\text{ N}$ mide $\varnothing 12\text{ mm}$ ($113\text{ mm}^2$). A la misma tasa, esa huella son $0,008\text{ s}$ y el resto de las nueve caras, $3,326\text{ s}$. El traslado de ese apriete ocupa $30\text{ s}$. Cada manipulación manual de amarre de esta ruta usa ese mismo tiempo de estudio.
 
 ### Alcance de tiempos de corte y condiciones de `TAP-01`
 
 El dimensionado vigente de `TAP-01` utiliza el escenario activo **`E1` con ATC**
-(`310,072 s` de ciclo / `311,272 s` de ocupación / `144 s` manuales;
+(`312,858 s` de ciclo / `314,058 s` de ocupación / `144 s` manuales;
 [resumen de escenarios](#resumen-reproducible-de-recursos-residencia-sensibilidad-y-escenarios-de-tap-01)).
 El subtotal histórico de `228,85 s` (`V/Q` y seis manipulaciones manuales) y el
 escenario preliminar sin ATC (`E0`) quedan superados. La profundidad de corte de
@@ -565,18 +566,18 @@ no valida alcance sin colisiones, refrigeración ni el acoplamiento al husillo.
 Hace falta orientar la pieza o el husillo para mecanizar según esos ejes;
 no basta prescribir un centro vertical sin esa orientación.
 
-Los parámetros de planeado se consolidan para el avance de `6.260 mm/min` (Ø160 mm, 16 plaquitas,
-$n = 1.620\text{ min}^{-1}$): velocidad de corte $v_c = 814,6\text{ m/min}$ y avance por diente
-$f_z = 0,2415\text{ mm/diente}$ (frente a los nominales de pantalla $830\text{ m/min}$ y
-$0,242\text{ mm}$). El tiempo de planeado se calcula por la longitud real de trayectorias a avance
-de trabajo, incluidos tramos en aire, entradas, retiradas y enlaces (`3.282,578 mm` = `31,462 s`),
-no mediante `V/Q` (`3,33 s`) ni por el hueco de caja (`9,344 s`, menor que dos tramos rectos de
-`566,9 mm`, `10,867 s`). Para un disco de corte Ø160 y un apriete idealizado Ø12, sus centros
-requieren al menos `86 mm` de separación en proyección si sus alturas interfieren, antes de añadir
-holgura y considerar el cuerpo real del apriete y el portaherramientas; la exclusión revisada
-`R100` resuelve el contorno alrededor de `JI1` y el traslado entre `JI1/JI2` conserva las
-referencias A/B/C en equilibrio unilateral. El cálculo presupuesta el ciclo sin constituir un
-programa NC liberado ni validar colisiones continuas en CAM.
+El tiempo de planeado se calcula por la longitud real de trayectorias a avance de trabajo,
+incluidos tramos en aire, entradas, retiradas y enlaces: `3.155,427 mm` a `5.606 mm/min` son
+`33,774 s`, no `V/Q` ni el hueco de caja. Tres pasadas en `Y = −50`, `0` y `115 mm` y un arco
+de `73,5 mm` alrededor de `JI1` (`63,5 mm` de DCX, zapata R6 y margen de `4 mm`) cubren el
+`98,36 %` de la junta antes del traslado. El segmento posterior completa el `100 %` con
+`4,69 mm` de margen sobre el radio DC/2 de `57,15 mm` (`cobertura-caras-tapa.json#/cobertura_malla_1mm`).
+Se mantienen las abscisas de entrada fuera del material de la trayectoria anterior.
+Los cinco centros admiten hasta `19,144 s` más de ciclo, lo que equivale a un avance mínimo de
+unos `3.580 mm/min` con esta trayectoria. Las campañas estocásticas largas que validan los cinco centros se ejecutaron con los `310,072 s` de la fresa Ø160 y no se han repetido con los `2,786 s` adicionales. El traslado entre `JI1/JI2` conserva las referencias
+A/B/C en equilibrio unilateral. El cálculo presupuesta el ciclo sin constituir un programa NC
+liberado. Sin modelo 3D de la fresa no se han comprobado el cuerpo, el portafresa ni el barrido
+continuo en CAM.
 
 ### Ciclo repetitivo preliminar de la tapa
 
@@ -588,9 +589,9 @@ comparados están en
 [escenarios de TAP-01](#resumen-reproducible-de-recursos-residencia-sensibilidad-y-escenarios-de-tap-01).
 
 El útil gira la pieza 8° en X para alinear los taladros con Z. El planeado
-usa la trayectoria `R100` alrededor de `JI1` y barre el residual tras
-trasladar el apriete a `JI2`. La envolvente real debe quedar dentro de
-R90 a la altura del apriete para conservar 4 mm de margen. Se revisa
+usa el arco de `73,5 mm` alrededor de `JI1` y barre el residual tras
+trasladar el apriete a `JI2`. La envolvente real de la fresa debe quedar
+dentro de los `63,5 mm` del DCX para conservar 4 mm de margen. Se revisa
 `JA2` a `(160; −55) mm` en el plano de junta con 2.500 N. La prueba de
 contacto y precarga es nominal. La [auditoría mecánica](diseno-fabricacion-estudio.md#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada)
 calcula las fuerzas de corte y revisa las interferencias del amarre estabilizado.
@@ -609,7 +610,7 @@ La validación geométrica de las herramientas exportadas de CoroPlus ([`tapa-ma
 No se han realizado ensayos físicos de corte, lavado, extracción, secado, rigidez o cronometraje. El presupuesto temporal posterior (`scripts/fabricacion/calcular_balance_tapa.py`, campaña `1.000` tapas, lote `4` tapas en lavado) se registra en `results/fabricacion/balance-tapa.json#/operaciones_finales_hipotesis` y `#/residencia_fisica_serie_s`:
 
 - **`TAP-R` (Recepción común, `90,6 s` eq.):** verificación de lote, material y reserva `s_min − U ≥ 1,10 mm` (`PC-TAP-1`).
-- **`TAP-01` (Escenario activo `E1` ATC):** **`310,072 s` ciclo / `311,272 s` ocupación** (`144 s` manuales; `4` conjuntos preajustados, cuna `8°`, `PC-TAP-2`). Antecedente `E0`: `442,072 s` ciclo / `443,272 s` ocupación.
+- **`TAP-01` (Escenario activo `E1` ATC):** **`312,858 s` ciclo / `314,058 s` ocupación** (`144 s` manuales; `4` conjuntos preajustados, cuna `8°`, `PC-TAP-2`). Antecedente `E0`: `444,858 s` ciclo / `446,058 s` ocupación.
 - **`TAP-02` (Desbarbado, `192,295 s` eq.):** rascado de `14` bocas y `4.399,730 mm` de contorno exterior (`87,995 s` a `50 mm/s`), aristas `ISO 13715 [−0,20; 0,0] mm` (`PC-TAP-3`).
 - **`TAP-03` (Lavado acuoso en cesta de `4`, `53,1 s/pz` ocupación / `397,363 s` residencia primera tapa):** `210 s/lote` (`80` carga/descarga + `35` lavado + `20` aclarado + `15` drenaje + `60` secado) más `186,763 s` de espera de lote en `E1`; cámara `800×800×600 mm` (ref. `NOYEN Compact 800`, sin validar ciclo ni chorros), `PC-TAP-4` (`ISO 16232 ≤ 3,0 mg/tapa`).
 - **`TAP-04` (Control final y protección, `135,6 s/pz` eq.):** `90 s` de inspección (`100 %` visual, `Ø10 H11` P/NP, planitud `≤ 0,05 mm`, `Ra ≤ 1,6/3,2 µm`) + `45 s` de identificación/protección incluidos (no sumar de nuevo), `PC-TAP-5`.
@@ -621,7 +622,7 @@ Los detalles de frecuencias compartidas (`1.517,3 h/año` de laboratorio) y crit
 ```mermaid
 flowchart TD
     IN[Preforma AC-46000 HPDC] --> PC1{"PC-TAP-1: Recepción TAP-R\nReserva s_min−U≥1,10 mm, Ø7≤7,50"}
-    PC1 -- Conforme --> OP1[TAP-01: Mandrinado Ø7→Ø10 H11 + Planeado R245]
+    PC1 -- Conforme --> OP1[TAP-01: Mandrinado Ø7→Ø10 H11 + Planeado RA200 Ø114]
     PC1 -- No conforme --> QT1[Q-TAP-1: Retención lote recepción]
     OP1 --> PC2{"PC-TAP-2: Primera pieza / ajuste\nPlanitud ≤0,05, N·x=82,141±0,10, P/NP Ø10 H11"}
     PC2 -- Desviado --> AJ[Reajuste / parada amarre]
@@ -642,7 +643,7 @@ flowchart TD
 
 #### Resumen reproducible de recursos, residencia, sensibilidad y escenarios de `TAP-01`
 
-Para `300.000` buenas/año (`303.461` entradas con `η = 0,9906`, `5.640 h/año`, `takt = 66,908104 s/entrada`, **VDI 3423 `A_T = 99,6 %`** en máquina CNC y **`f = 0,85`** en puestos manuales; `results/fabricacion/balance-tapa.json` y `results/fabricacion/recuento-puestos.json`), el escenario activo **`E1` con ATC** (`4` conjuntos preajustados; `310,072 s` ciclo / `311,272 s` ocupación / `144,0 s` manuales) arroja para la familia tapa **`782,867 s/pz`** de ocupación equivalente, **`1.127,130 s/pz`** de residencia física en serie, **`580,995 s/pz`** de operario y **`15` puestos vigentes** (`2` `TAP-R` + **`5` `TAP-01` (`320,0 m²`)** + `4` `TAP-02` + `1` `TAP-03` + `3` `TAP-04`, más `1.517,3 h/año` de laboratorio). `E0` sin ATC (`443,272 s`, `7` CNCs VDI / `8` hist.) queda como antecedente, y los escenarios `2` (`261,272 s`, `4` CNCs con actuadores solapados) y `3` (`249,272 s`, `4` CNCs con sonda y `CP1/CP2`) quedan cuantificados sin activar (`#/comparativa_escenarios_TAP_01`).
+Para `300.000` buenas/año (`303.461` entradas con `η = 0,9906`, `5.640 h/año`, `takt = 66,908104 s/entrada`, **VDI 3423 `A_T = 99,6 %`** en máquina CNC y **`f = 0,85`** en puestos manuales; `results/fabricacion/balance-tapa.json` y `results/fabricacion/recuento-puestos.json`), el escenario activo **`E1` con ATC** (`4` conjuntos preajustados; `312,858 s` ciclo / `314,058 s` ocupación / `144,0 s` manuales) arroja para la familia tapa **`785,653 s/pz`** de ocupación equivalente, **`1.131,588 s/pz`** de residencia física en serie, **`580,995 s/pz`** de operario y **`15` puestos vigentes** (`2` `TAP-R` + **`5` `TAP-01` (`320,0 m²`)** + `4` `TAP-02` + `1` `TAP-03` + `3` `TAP-04`, más `1.517,3 h/año` de laboratorio). `E0` sin ATC (`446,058 s`, `7` CNCs VDI / `8` hist.) queda como antecedente, y los escenarios `2` (`264,058 s`, `4` CNCs con actuadores solapados) y `3` (`252,058 s`, `4` CNCs con sonda y `CP1/CP2`) quedan cuantificados sin activar (`#/comparativa_escenarios_TAP_01`).
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/fabricacion/balance-tapa.json --pointer /resumen_operario_y_ocupacion

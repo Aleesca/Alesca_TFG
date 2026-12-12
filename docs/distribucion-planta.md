@@ -248,7 +248,7 @@ lotes `20 / 1.000 / 200-1.000`; reglaje culata `150 s` sobre `2.534,874 s`):
 | Banco de desbarbado de culata | CUL-02 | 310,000 | 5 | 6 |
 | Lavado de culata | CUL-03 | 230,000 | 4 | 4 |
 | Control final de culata | CUL-04 | 675,000 | 10 | 12 |
-| Centro de tapa | TAP-01 (E1 ATC validado DES) | 311,272 | 5 | 5 |
+| Centro de tapa | TAP-01 (E1 ATC validado DES) | 314,058 | 5 | 5 |
 | Banco de desbarbado de tapa | TAP-02 | 192,295 | 3 | 4 |
 | Lavado de tapa (lote de cuatro) | TAP-03 | 53,100 | 1 | 1 |
 | Control y protección de tapa | TAP-04 | 135,600 | 3 | 3 |
@@ -259,7 +259,7 @@ lotes `20 / 1.000 / 200-1.000`; reglaje culata `150 s` sobre `2.534,874 s`):
 Sobre **300.000 buenas/año** (`303.461` entradas con `η = 0,9906` y reserva
 `613` en [rendimiento](rendimiento-produccion.md), `5.640 h/año`, averías VDI
 3423 en DES y `f = 0,85` solo en manuales), rige **`TAP-01 E1` (ATC `4`
-conjuntos)**: `310,072 s` ciclo / `311,272 s` ocupación / `144,0 s` manuales,
+conjuntos)**: `312,858 s` ciclo / `314,058 s` ocupación / `144,0 s` manuales,
 **`5` centros y `320 m²`**, con `revision_estabilizada` (`CP1/CP2`, `B1/B2`)
 antes de CAM; operaciones finales en `116,5 m²` (`4` `TAP-02`, `1` `TAP-03` a
 `53,1 s/pz`, `3` `TAP-04`). Ver `buscar_contexto.py --leer data/fabricacion/resultados/balance-tapa.json --pointer /comparativa_escenarios_TAP_01`

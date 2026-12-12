@@ -177,7 +177,6 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         "configuracion_vmc": intervalo(n_vmc, {
             "husillo_12000": usd(12000 * 0.85, 12000),
         }, "Recorrido Z excluido sin comparable. Sinfín de serie en la base."),
-        "compatibilidad_atc_tap": intervalo(r["tap_01"], {}, "Compatibilidad ATC excluida por falta de comparable público."),
         "op20": intervalo(r["op_20_1_activa"], {
             "srp2": usd(7495, 7495),
             "luneta_hidraulica": usd(17588.28, 17588.28),
@@ -191,14 +190,12 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     }
     complementos = {k: round(sum(p["capex_eur"][k] for p in partidas.values() if p["capex_eur"] is not None), 2) for k in ("min", "max")}
     capex_base = base["total_bloque_4_2a"]["capex_eur"]
-    masa_fresa, masa_portafresa, masa_plaquita = 4.1, 4.6, 0.00559
-    numero_plaquitas, limite_masa_atc = 16, 13.6
-    masa_parcial = masa_fresa + masa_portafresa + numero_plaquitas * masa_plaquita
-    fresa_tapa = datos.load(ROOT / "data/fabricacion/resultados/validacion-tapa.json")["fresa_R245"]
-    diametro_cad = 2 * fresa_tapa["envolvente_radial"]["radio_cilindro_mm"]
-    diametro_min = 2 * fresa_tapa["radio_maximo_vertices_plaquitas_mm"]
-    longitud_cad = fresa_tapa["maximo_axial_nativo_z_mm"] - fresa_tapa["extremo_axial_plaquitas_nativo_z_mm"]
-    vuelo_portafresa = 50.0
+    corte_tapa = datos.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")["mecanizado_preliminar"]["corte_planeado"]
+    # Catálogo Sandvik 2020 de la fresa y portafresa Showa BT40-SMB38.1-060.
+    masa_fresa, longitud_fresa, rpm_max_fresa = 2.95, 63.0, 14000
+    masa_portafresa, vuelo_portafresa = 2.6, 60.0
+    # Ficha Lagun L2000: ATC con posiciones alternas.
+    limite_masa, limite_longitud, limite_diametro = 8.0, 300.0, 150.0
     puente_usd = 14800
     longitud_max, ancho_puente = 48 * 25.4, 12 * 25.4
     radio_montado = hypot(ancho / 2, z_max - z_min)
@@ -229,31 +226,17 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         "fecha_consulta": "2026-12-12",
         "cribado_geometrico_cul_01_3": geometria,
         "cribado_atc_tap_01": {
-            "fresa": "Sandvik R245-160Q40-12H",
-            "diametro_nominal_mm": 160.0,
-            "diametro_catalogo_dcx_mm": 172.5,
-            "diametro_barrido_cad_mm": [round(diametro_min, 6), diametro_cad],
-            "longitud_cad_mm": round(longitud_cad, 6),
-            "vuelo_portafresa_mm": vuelo_portafresa,
-            "longitud_nominal_caras_en_contacto_mm": round(vuelo_portafresa + longitud_cad, 6),
-            "masa_cuerpo_sandvik_kg": masa_fresa,
-            "rpm_maxima_fresa": 8900,
-            "portafresa_comparador": "BT50-FMC40-50",
-            "masa_portafresa_kg": masa_portafresa,
-            "numero_plaquitas": numero_plaquitas,
-            "masa_plaquita_kg": masa_plaquita,
-            "masa_parcial_sin_tornillos_kg": round(masa_parcial, 5),
-            "margen_masa_parcial_kg": round(limite_masa_atc - masa_parcial, 5),
-            "margenes_diametrales_mm": {
-                modelo: {"limite": limite, "margen_con_cilindro": limite - diametro_cad}
-                for modelo, limite in (("L2000", 150), ("VF-6/40", 152), ("VF-6/50", 254))
-            },
-            "rpm_vf6_50": {"serie": 7500, "opcion": 10000},
-            "limite_masa_atc_haas_vf6_50_kg": limite_masa_atc,
-            "limite_longitud_atc_haas_vf6_50_mm": 406.0,
-            "longitud_conjunto_montado_mm": None,
-            "masa_conjunto_montado_kg": None,
-            "estado": "diámetro y masa parcial bajo límites de VF-6/50 con huecos vacíos y husillo BT50; acoplamiento, masa completa, longitud y compatibilidad del conjunto y del cambio pendientes; BT50 no acredita compatibilidad con BBT40 de Lagun",
+            "fresa": "Sandvik RA200-114R38-13M",
+            "portafresa": "Showa BT40-SMB38.1-060",
+            "diametro_dcx_mm": corte_tapa["dcx_mm"],
+            "margen_diametral_posiciones_alternas_mm": limite_diametro - corte_tapa["dcx_mm"],
+            "longitud_mm": vuelo_portafresa + longitud_fresa,
+            "margen_longitud_mm": limite_longitud - vuelo_portafresa - longitud_fresa,
+            "masa_sin_plaquitas_kg": masa_fresa + masa_portafresa,
+            "margen_masa_sin_plaquitas_kg": round(limite_masa - masa_fresa - masa_portafresa, 2),
+            "rpm_planeado": round(corte_tapa["n_rpm"], 1),
+            "rpm_maxima_fresa": rpm_max_fresa,
+            "estado": "cabe en el ATC de serie de L2000 con posiciones alternas; portafresa BT40 sin acreditar en el husillo BBT40",
         },
         "sensibilidad_puente_no_incluido": puente,
         "partidas": partidas,
