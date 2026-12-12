@@ -472,6 +472,19 @@ Se supone una posición ocupada por cada alojamiento del almacén o torreta. Se 
 
 **Sensibilidad independiente.** Sobre el extremo mínimo, cambiando solo una hipótesis y manteniendo precios y las demás cantidades, acortar de cinco a tres años la vida de los cuerpos de filtro aumenta el coste en 3.435,77 €/año; para portaherramientas, en 10.728,39 €/año. Acortar de diez a cinco años el intervalo de reconstrucción de husillos añade 22.089,28 €/año. Elevar la concentración de taladrina del 5 al 10 % aumenta el coste en 16.599,48 €/año; elevar por separado de dos a tres los volúmenes anuales equivalentes añade 8.299,74 €/año. En lavado, pasar del 2 al 6 % añade 5.808,94 €/año y pasar de cuatro a doce renovaciones añade por separado la misma cantidad. Son variaciones aisladas sobre importes redondeados, no sumandos del extremo máximo, que combina hipótesis y precios. Los intervalos de vida y renovación son hipótesis para sensibilidad: requieren historial de desgaste, análisis de baños y condiciones reales de producción.
 
+### Membranas de SUP-03 y carga de los blancos
+
+Se ensaya una recogida independiente de galerías y otra del resto del cigüeñal. La primera permite contrastar los 1,5 mg de galerías y la suma se compara con los 5 mg de pieza completa. Se requiere comprobar que no haya arrastre entre fracciones. Para Al se emplea un único filtro por pieza. Al redondear al alza el muestreo anual de tapa se obtienen 1.012 tapas y 1.015 culatas, **2.027 filtros de Al**. Las 1.012 muestras de Fe consumirían **2.024 filtros**. El 10 % de blanco equivale a 0,30 mg para tapa y 0,50 mg para culata. En Fe el blanco de galerías debe respetar 0,15 mg y el conjunto de ambas fracciones 0,50 mg.
+
+Como sensibilidad se presupuesta un blanco de Al y dos de Fe cada día productivo o en cada turno. Se compran cajas completas de 100 por circuito y se supone consumo estable sin descontar la primera dotación. La [ficha de la DJ-CC767](https://www.drjscientific.com/Component-ISO-16232-VDA-19-Cleanliness-Testing-Solution-pd42249302.html) admite membranas de 47 mm y 5 µm. Para esa geometría, [CleanControlling, art. 61000](https://www.cleancontrolling.com/fileadmin/user_upload/6002077_DE_CC_2018-04_Produktkatalog-Druckversion.pdf#page=80) identifica PET para análisis. A falta de precio de ese material se contrastan [acetato de celulosa](https://www.neolab.de/en/membranrundfilter-sartorius-ca-membrane-5-m-47mm-100pc-celluloseacetat-membranfilter-typ-12342-st-3050) a 270 € netos y [PVDF](https://www.sigmaaldrich.com/US/en/product/mm/svlp04700) a 303 USD por caja, al cambio del bloque. Consulta del 12-12-2026. La compatibilidad con el líquido, el fondo óptico y la estabilidad de la pesada siguen sin validar. Los importes de `/membranas_fuera_total` quedan fuera de 4.4.
+
+| Frecuencia supuesta | Cajas Al + Fe | Acetato (€/año) | PVDF (€/año) | Atención adicional (h/año) |
+|---|---:|---:|---:|---:|
+| 235 días | 23 + 25 | 12.960,00 | 13.386,10 | 331,65 |
+| 705 turnos | 28 + 35 | 17.010,00 | 17.569,26 | 590,15 |
+
+Se carga conservadoramente un ciclo completo por blanco y por segunda fracción de Fe. Con los tiempos de SUP-03, las 843,97 h/año de los circuitos aumentan en 552,75 o 983,58 h. Aun sumadas, caben en las 4.794 h efectivas de un equipo compartido. Sobre las 2.432,96 h de atención periódica se dispone de 364,94 h para eventos. La opción diaria deja 33,29 h para arranques y calibraciones. La opción por turno excede esa reserva en 225,21 h, aunque la carga anual sigue por debajo de la capacidad de un técnico por turno. Este contraste no modifica la plantilla ni las horas de preventivo externo.
+
 ## Orden de desarrollo posterior
 
 Los bloques cuantitativos se abren en entregables independientes y pequeños,

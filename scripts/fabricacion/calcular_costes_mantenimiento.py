@@ -1,5 +1,6 @@
 """Costes anuales de preventivo externo, repuestos y consumibles de V300000."""
 
+from math import ceil
 from pathlib import Path
 
 import almacen_datos as datos
@@ -13,6 +14,36 @@ CONCENTRACION_TALADRINA = (0.05, 0.10)
 VOLUMENES_TALADRINA_ANO = (2, 3)
 CONCENTRACION_LAVADO = (0.02, 0.06)
 CAMBIOS_LAVADO_ANO = (4, 12)
+
+
+def sensibilidad_membranas(lab):
+    auditorias = {a["familia"]: a for a in lab["auditorias"]
+                  if a["equipo"].startswith("extraccion_")}
+    muestras = {k: ceil(a["muestras_anuales"]) for k, a in auditorias.items()}
+    # Dos fracciones en acero para separar galerías y resto de la pieza.
+    filtros = {"Al": muestras["CUL"] + muestras["TAP"], "Fe": 2 * muestras["CIG"]}
+    calendario = lab["calendario"]
+    escenarios = {}
+    for nombre, intervalo in (("diario", 24), ("por_turno", 8)):
+        series = ceil(calendario["horas_nominales_anuales"] / intervalo)
+        blancos = {"Al": series, "Fe": 2 * series}
+        paquetes = {k: ceil((filtros[k] + blancos[k]) / 100) for k in filtros}
+        horas = {}
+        for campo in ("ocupacion_equipo_s_muestra", "atencion_humana_s_muestra"):
+            al = max(auditorias[k][campo] for k in ("CUL", "TAP"))
+            fe = auditorias["CIG"][campo]
+            horas[campo] = round((blancos["Al"] * al + (blancos["Fe"] + muestras["CIG"]) * fe) / 3600, 2)
+        humano = lab["carga_humana_total"]
+        escenarios[nombre] = {
+            "blancos": blancos, "paquetes_100": paquetes,
+            "eur_ano_ca": sum(paquetes.values()) * 270,
+            "eur_ano_pvdf": round(sum(paquetes.values()) * 303 / BCE_EUR_USD["2026-12-07"], 2),
+            "horas_equipo_adicionales": horas["ocupacion_equipo_s_muestra"],
+            "horas_tecnico_adicionales": horas["atencion_humana_s_muestra"],
+            "saldo_margen_eventos_h": round(humano["total_h_anuales"] - humano["periodica_h_anuales"]
+                                           - horas["atencion_humana_s_muestra"], 2),
+        }
+    return {"muestras": muestras, "filtros_sin_blancos": filtros, "escenarios": escenarios}
 
 
 def calcular() -> dict:
@@ -112,6 +143,8 @@ def calcular() -> dict:
         },
         "escenarios": escenarios,
         "sensibilidades_independientes": sensibilidades,
+        "membranas_fuera_total": sensibilidad_membranas(datos.load(
+            CARPETA.parents[1] / "fabricacion/resultados/metodo-humano-sup03.json")["laboratorio_sup03"]),
     }
 
 

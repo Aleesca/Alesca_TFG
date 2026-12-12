@@ -22,3 +22,12 @@ def test_sensibilidades_separan_concentracion_y_renovacion():
     assert concentracion["base_eur_ano"] == volumen["base_eur_ano"]
     assert concentracion["delta_eur_ano"] > volumen["delta_eur_ano"] > 0
     assert sensibilidad["vida_filtro_5_a_3_anos"]["base_eur_ano"] < modelo["escenarios"]["min"]["partidas"]["repuestos"]["eur_ano"]
+
+
+def test_membranas_segregadas_y_margen_para_blancos():
+    modelo = mantenimiento.calcular()
+    filtros = modelo["membranas_fuera_total"]
+    assert filtros["filtros_sin_blancos"] == {"Al": 2027, "Fe": 2024}
+    diario, turno = (filtros["escenarios"][k] for k in ("diario", "por_turno"))
+    assert diario["paquetes_100"] == {"Al": 23, "Fe": 25}
+    assert diario["saldo_margen_eventos_h"] > 0 > turno["saldo_margen_eventos_h"]
