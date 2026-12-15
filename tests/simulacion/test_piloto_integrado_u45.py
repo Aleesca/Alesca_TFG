@@ -374,3 +374,23 @@ def test_preventivo_sigue_tras_las_admisiones_hasta_las_horas_fijadas():
     motor.correr([det.Llegadas("CUL", 1, 0)], comprobar=True)
     # Un bloque en el primer turno y otro tras la pausa; ninguno durante ella.
     assert motor.preventivo_ejecutado_s == 2 * 3600.0
+
+
+def test_las_bajas_de_produccion_y_mantenimiento_aplazan_el_trabajo_hasta_el_relevo():
+    rutas = {"CUL": (paso("a"), paso("b"))}
+    motor = MotorPiloto(
+        rutas, {"a": 1, "b": 1},
+        Politica(fallos=(FalloExplicito("a", 0, 5, 4),)),
+        dotacion={"a": 1, "b": 1}, fases=fases_reserva(rutas),
+        cadenas={}, flota={}, plazas={}, desplazamientos={"tiempo_desplazamiento_mantenedor_ida_vuelta_s": 0}, auditorias={},
+        ventana=(0, 3 * TURNO_S),
+        cobertura_mantenimiento={"especialidades": {"mec": 1, "elec": 1, "poli": 0},
+                                 "reparto_mec": 1.0},
+        bajas_turnos=[
+            {"bajas_con_polivalencia": bajas, "relevo_lavado_con_polivalencia": False}
+            for bajas in ({"mant_mecanico": 1}, {"b": 1}, {})
+        ],
+    )
+    resultado = motor.correr([det.Llegadas("CUL", 1, 0)], comprobar=True)
+    assert motor.fin_reparaciones == [TURNO_S + 4]
+    assert resultado.salidas_piezas["CUL"][0][2] == 2 * TURNO_S + 10

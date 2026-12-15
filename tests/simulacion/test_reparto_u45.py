@@ -20,3 +20,14 @@ def test_cuadrante_y_motor_comparten_los_puestos_y_las_zonas():
     assert {p.recurso for p in rutas["CIG"]} == set(reparto.ZONA_POR_RECURSO)
     assert opciones["relevo_lavado"]
     assert set(opciones["grupo_por_recurso"].values()) == set(reparto.DOTACION)
+
+
+def test_un_bastidor_parcial_tambien_necesita_un_hueco_fuera_de_transferencias():
+    from validar_plazo_reparto_u45 import comprobar_espacio, espacio
+
+    capacidad = espacio()
+    limite = capacidad["neto_piezas"]
+    assert comprobar_espacio(limite, capacidad)["cabe_alm_ent"]
+    pico = comprobar_espacio(limite + 1, capacidad)
+    assert not pico["cabe_alm_ent"]
+    assert pico["max_otros_bastidores"] == 1250

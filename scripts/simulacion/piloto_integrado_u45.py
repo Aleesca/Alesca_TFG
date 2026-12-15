@@ -129,11 +129,15 @@ class MotorPiloto(MotorManutencion):
         rng_lab=None,
         cobertura_mantenimiento=None,
         relevo_lavado=False,
+        bajas_turnos=(),
         **kwargs,
     ):
         """Prepara el calendario, el estado del laboratorio, retenciones y calidad."""
         super().__init__(*args, registrar_traza=False, **kwargs)
         self.relevo_lavado = relevo_lavado
+        self.bajas_turnos = bajas_turnos
+        self.bajas = {}
+        self.presentes = self.dotacion
         self.nodos_culata = {"CUL-01-BRUTO:entrada", "CUL-01-CIERRES:salida", "CUL-02:salida"}
         self.ocupacion_culata = Counter()
         self.pico_nodos_culata = Counter()
@@ -355,7 +359,10 @@ class MotorPiloto(MotorManutencion):
         objetivo = (nombre, indice)
         mejor_v = math.inf
         mejor_p = -1
+        presentes = self.presentes[grupo]
         for persona in self.libres[grupo]:
+            if persona >= presentes:
+                continue
             anterior = ubic_g[persona]
             viaje_s = (
                 0.0
@@ -606,6 +613,29 @@ class MotorPiloto(MotorManutencion):
             fin += self.pausa_calendario[1] - self.pausa_calendario[0]
         return fin
 
+    def _aplicar_bajas(self, comienzo):
+        """Conserva el trabajo en curso y limita las nuevas asignaciones del turno."""
+        reloj = comienzo
+        if self.pausa_calendario:
+            inicio, fin = self.pausa_calendario
+            if inicio <= comienzo < fin:
+                return  # La última dotación termina el vaciado.
+            if comienzo >= fin:
+                reloj -= fin - inicio
+        i = int(reloj // TURNO_S)
+        if i >= len(self.bajas_turnos):
+            return  # Fuera de plazo solo se termina de vaciar con el último turno.
+        fila = self.bajas_turnos[i]
+        bajas = fila["bajas_con_polivalencia"]
+        self.relevo_lavado = fila["relevo_lavado_con_polivalencia"]
+        self.presentes = {g: n - bajas.get(g, 0) for g, n in self.dotacion.items()}
+        for esp, rol in (("mec", "mant_mecanico"), ("elec", "mant_electrico_cnc"),
+                         ("poli", "mant_polivalente")):
+            # Un saldo negativo impide otra asignación hasta terminar la intervención.
+            self._mant_libres[esp] += self.bajas.get(rol, 0) - bajas.get(rol, 0)
+        self.bajas = bajas
+        self._despachar_mantenedores()
+
     def _programar_turno(self, comienzo):
         """Programa el fin de cada oleada de pausas y los dos hitos del relevo."""
         fin_preventivo = self._fin_preventivo_s()
@@ -615,6 +645,8 @@ class MotorPiloto(MotorManutencion):
             and (self.fin_vaciado_s is not None or not self.eventos)
         ):
             return
+        if self.bajas_turnos:
+            self._aplicar_bajas(comienzo)
         if comienzo:
             self._relevar()
         if self.cobertura_mantenimiento is not None:

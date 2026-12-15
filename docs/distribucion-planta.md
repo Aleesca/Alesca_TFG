@@ -443,6 +443,26 @@ ocupa `216` posiciones en `ALM-ENT` (`108+108`); una entrega de `21–22`
 bastidores (`25,2–26,4 m²`) rebasa los `24 m²` de `Q-REC-AL` y exige comprobar
 lotes pendientes o retener en origen.
 
+**Reposición condicionada a la capacidad.** El [contraste anual](../scripts/simulacion/validar_plazo_reparto_u45.py)
+da un pico de 26 bastidores en espera con bajas
+(`plazo-reparto-u45.json#/casos/c54.5_cov4_r100_s20261131_bajas`).
+Después de reservar cuatro huecos de transferencia quedan 1.276 posiciones.
+Si los 26 bastidores se añaden a los 1.251 previstos falta una posición.
+La cola incluye preformas de culata que pueden estar ya en el inventario
+de ciclo. Cada bastidor se cuenta una sola vez, por su identificador.
+
+Se propone reponer al retirar bastidores, siguiendo el
+[sistema de arrastre del Lean Enterprise Institute](https://www.lean.org/lexicon-terms/pull-production/).
+Antes de autorizar la expedición se comprueban las posiciones libres,
+descontando también las recepciones comprometidas, como en el ejemplo de
+[límites por ubicación de Microsoft](https://learn.microsoft.com/es-es/dynamics365/supply-chain/warehousing/location-stocking-limits).
+Para garantizar sitio incluso en el pico se reservan 26 posiciones de espera
+y se limitan a 1.250 los demás bastidores presentes o comprometidos.
+Si no cabe la entrega completa, se difiere en origen la parte que exceda
+ese límite sin reducir la reserva de protección ni ocupar las transferencias.
+El límite es del proyecto. Falta contrastar los horarios de reposición y la
+disponibilidad de material con el proveedor.
+
 ### Jornada punta del frente oeste U-45-COM
 
 El [DES de muelles](../scripts/simulacion/dimensionar_muelles_des_u45.py)

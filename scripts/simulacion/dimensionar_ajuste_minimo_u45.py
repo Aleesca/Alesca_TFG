@@ -214,6 +214,13 @@ def simular_anual(especificacion, cola_max_extra=None, plazas_extra=None, relevo
 
     cupos = criterio_riesgo()["cupos_liberadas"]
     pausa_s = cierre._calendario_anual_u45()["pausa_calendario_s"]
+    return correr_calendario(especificacion, (rutas, parque, takt, opciones), politica, cupos, pausa_s)
+
+
+def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
+    """Ejecuta y resume el calendario con las entradas del reparto ensayado."""
+    cadencia, mantenimiento, reparto, semilla = especificacion
+    rutas, parque, takt, opciones = entradas
     resultado, fines, _ = piloto._correr(
         (rutas, parque, takt, opciones),
         cupos,

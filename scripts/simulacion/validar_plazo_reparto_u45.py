@@ -1,0 +1,130 @@
+"""Contrasta plazo y espacio del reparto U-45 con y sin bajas de turno."""
+
+import argparse
+import math
+from concurrent.futures import ProcessPoolExecutor
+
+import almacen_datos as datos
+import cuadrante_anual_u45 as cuadrante
+import dimensionar_ajuste_minimo_u45 as ajuste
+import dimensionar_intralogistica_u45 as logistica
+import ensayar_capacidad_reparto_u45 as ensayo
+import medir_cola_ocupacion_u45 as cola
+import programacion_turnos_u45 as prog
+import reparto_u45 as diseno
+
+DESTINO = "data/fabricacion/resultados/plazo-reparto-u45.json"
+ESCENARIO = cuadrante.escenario_cov4(cuadrante.ESCENARIOS_AUSENCIA[-1])
+
+
+def espacio():
+    ent = datos.load(
+        logistica.DESTINO, pointer="/desglose_cargas_y_flujos_u45/almacenes_5n/alm_ent"
+    )
+    piezas = datos.load(
+        logistica.ALMACENAMIENTO_PRELIM,
+        pointer="/politica_entrada_y_retornables/piezas_por_bastidor_preformas",
+    )
+    return {
+        "piezas_por_bastidor": piezas,
+        "huecos_netos": ent["huecos_netos_tras_pd_nivel1"],
+        "bruto_piezas": ent["margen_huecos_sobre_minimo"] * piezas,
+        "neto_piezas": (
+            ent["huecos_netos_tras_pd_nivel1"] - ent["huecos_minimos_requeridos"]
+        )
+        * piezas,
+    }
+
+
+def bajas_turnos(semilla):
+    cal = prog.construir_calendario_anual_2025()
+    cuad = cuadrante.construir_cuadrante_escenario(ESCENARIO, cal)
+    tasa = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{ESCENARIO}/ausencia")
+    return list(prog.generar_bajas_por_turno(cuad, cal, tasa, semilla=semilla))
+
+
+def comprobar_espacio(pico, capacidad):
+    """Cota simultánea para todos los demás bastidores, incluidas recepciones comprometidas."""
+    piezas = capacidad["piezas_por_bastidor"]
+    cola_bastidores = math.ceil(pico / piezas)
+    return {
+        "cabe_alm_ent": pico <= capacidad["neto_piezas"],
+        "espera_bastidores": cola_bastidores,
+        "max_otros_bastidores": capacidad["huecos_netos"] - cola_bastidores,
+    }
+
+
+def simular(tarea):
+    reparto, semilla, bajas, nivel0 = tarea
+    especificacion = (diseno.CADENCIA, "cov4", reparto, semilla)
+    rutas, parque, _, opciones = ensayo.configurar_entradas(
+        diseno.DOTACION,
+        diseno.ZONA_POR_RECURSO,
+        semilla=semilla,
+        relevo_lavado=diseno.RELEVO_LAVADO,
+    )
+    opciones["cobertura_mantenimiento"] = ajuste._cobertura("cov4", reparto, semilla)
+    if bajas:
+        opciones["bajas_turnos"] = bajas_turnos(semilla)
+    cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
+    pausa = ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"]
+    if nivel0:
+        cupos = dict.fromkeys(cupos, 1800)
+        pausa = (8 * 3600, 80 * 3600)
+        opciones["cobertura_mantenimiento"]["preventivo_hasta_h"] = 40
+    trayectoria = ajuste.correr_calendario(
+        especificacion,
+        (rutas, parque, 3600 / diseno.CADENCIA, opciones),
+        ensayo._preparar_politica(parque),
+        cupos,
+        pausa,
+    )
+    clave = ajuste.clave_de(especificacion) + ("_bajas" if bajas else "")
+    fila = cola.resumir(trayectoria, diseno.RELEVO_LAVADO)
+    fila["preventivo_ejecutado_h"] = trayectoria["preventivo_ejecutado_h"]
+    fila["espera_mantenimiento_h"] = trayectoria["espera_mantenimiento_h"]
+    fila["con_bajas"] = bajas
+    if bajas:
+        # Las horas nominales de ocupación no descuentan las bajas.
+        del fila["ocupacion"]
+        filas = opciones["bajas_turnos"]
+        fila["turnos_con_bajas_mantenimiento"] = sum(
+            any(g.startswith("mant_") for g in t["bajas_con_polivalencia"])
+            for t in filas
+        )
+    print(clave, round(fila["margen_h"], 2), fila["espera_alm_ent_max"], flush=True)
+    return clave, fila
+
+
+def ejecutar(nivel0=False):
+    tareas = [
+        (r, s, False, nivel0) for r in ajuste.REPARTOS_MEC for s in ajuste.SEMILLAS
+    ]
+    tareas.extend(
+        (r, s, True, nivel0) for r, s in zip(ajuste.REPARTOS_MEC, ajuste.SEMILLAS, strict=False)
+    )
+    if nivel0:
+        tareas = [tareas[0], tareas[-1]]
+    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
+        casos = dict(pool.map(simular, tareas))
+    capacidad = espacio()
+    for caso in casos.values():
+        caso.update(comprobar_espacio(caso["espera_alm_ent_max"], capacidad))
+    resultado = {
+        "cadencia_pz_h": diseno.CADENCIA,
+        "dotacion": diseno.DOTACION,
+        "escenario_bajas": ESCENARIO,
+        "alm_ent": capacidad,
+        "casos": casos,
+    }
+    destino = DESTINO if not nivel0 else DESTINO.replace(".json", "-nivel0.json")
+    datos.save(destino, resultado, ensure_ascii=False, indent=2)
+    if nivel0:
+        assert datos.load(destino) == resultado
+        datos.unlink(destino)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--nivel0", action="store_true")
+    ejecutar(parser.parse_args().nivel0)
