@@ -8,6 +8,7 @@ from calcular_costes_laboral import J_2026
 from calcular_costes_maquinaria_cnc import LIS_COEF_MAX, _amort
 from calcular_costes_maquinaria_especial import INR_EUR
 from calcular_costes_preformas import estimar as estimar_preforma
+from reparto_u45 import DOTACION, REC_POR_ROL
 
 ROOT = Path(__file__).resolve().parents[2]
 CARPETA_COSTES = ROOT / "data/costes/resultados"
@@ -196,47 +197,50 @@ def _consolidar_bloque_1(e: dict, escenario: str, buenas: int) -> dict:
 def _consolidar_bloque_2(e: dict, escenario: str, claves: dict, buenas: int) -> dict:
     """Consolida Bloque 2 sustituyendo 4+4 en REC-AL por el reparto 255,0 / 90,6 s."""
     lab = e["costes"]["laboral"]
-    ap = float(lab["parametros_internos_nivel_1"]["apertura_h_anuales"])
-    puestos_cob = e["op"]["cobertura"]["simulaciones_directos"][
-        lab["parametros_internos_nivel_1"]["perfil_operativo"]
-    ]["dotacion_por_grupo"]
-    n_rec = int(puestos_cob["recepcion_comun"])
-    n_cul = int(puestos_cob["CUL"])
-    n_tap = int(puestos_cob["TAP"])
-    n_cig = int(puestos_cob["CIG"])
-
-    p_rec = math.ceil(n_rec * ap / J_2026)
-    p_cul = math.ceil(n_cul * ap / J_2026)
-    p_tap = math.ceil(n_tap * ap / J_2026)
-    p_cig = math.ceil(n_cig * ap / J_2026)
-
     datos_esc = lab["totales_base_a0"][escenario]
-    grupo_dir = datos_esc["directo_por_familia"]["culata"]["grupo"]
-    unitario = float(lab["coste_unitario_por_grupo_2026"][grupo_dir]["coste_empresa_anual"])
-
-    coste_rec = _r2(p_rec * unitario)
-    rec_cl = claves["rec_al"]
-    reparto_rec, residuo = _repartir_exacto(coste_rec, {
-        "culata": coste_rec * rec_cl["cul_r_s"] / rec_cl["total_s"],
-        "tapa": coste_rec * rec_cl["tap_r_s"] / rec_cl["total_s"],
-    })
-    cul_eur = _r2(p_cul * unitario + reparto_rec["culata"])
-    tap_eur = _r2(p_tap * unitario + reparto_rec["tapa"])
-    cig_eur = _r2(p_cig * unitario)
-    com_eur = float(datos_esc["indirecto_bolsa_planta"]["subtotal_indirecto_planta"]["coste_anual_eur"])
-
-    orig_dir = float(datos_esc["subtotal_directo_planta"]["coste_anual_eur"])
-    if abs(_r2(cul_eur + tap_eur + cig_eur) - orig_dir) > 1e-9:
-        raise ValueError("El reparto por uso de REC-AL rompe la invarianza del laboral directo")
-
-    imp = {"culata": cul_eur, "tapa": tap_eur, "ciguenal": cig_eur, "comun_planta": com_eur,
-           "total_planta": float(datos_esc["total_planta"]["coste_anual_eur"])}
+    imp, detalle = _repartir_laboral_por_uso(lab, datos_esc, claves["rec_al"])
     return _construir_fila(
-        "bloque_2_laboral", "2. Laboral de fabricación", imp, buenas,
-        detalle={"rec_al_puestos_turno": n_rec, "rec_al_p_nom": p_rec, "rec_al_eur_ano": coste_rec,
-                 "rec_al_reparto_eur": reparto_rec, "residuo_redondeo_eur": residuo,
-                 "indirecto_p_nom": datos_esc["indirecto_bolsa_planta"]["subtotal_indirecto_planta"]["p_nomina"]},
+        "bloque_2_laboral", "2. Laboral de fabricación", imp, buenas, detalle=detalle,
     )
+
+
+def _repartir_laboral_por_uso(lab: dict, datos_esc: dict, rec_al: dict) -> tuple[dict, dict]:
+    """Separa REC-AL por mayor resto en la nómina de aluminio y lo imputa por uso."""
+    directos = datos_esc["directo_por_familia"]
+    indirectos = datos_esc["indirecto_bolsa_planta"]["subtotal_indirecto_planta"]
+    puestos = {f: directos[f]["puestos_turno"] - REC_POR_ROL for f in ("culata", "tapa")}
+    puestos["rec_al"] = DOTACION["recepcion_comun"]
+    nomina_al = sum(directos[f]["p_nomina"] for f in ("culata", "tapa"))
+    cuotas = {f: nomina_al * n / sum(puestos.values()) for f, n in puestos.items()}
+    nomina = {f: math.floor(n) for f, n in cuotas.items()}
+    faltan = nomina_al - sum(nomina.values())
+    restos = sorted(cuotas, key=lambda f: (cuotas[f] - nomina[f], f), reverse=True)
+    for f in restos[:faltan]:
+        nomina[f] += 1
+
+    grupo = directos["culata"]["grupo"]
+    unitario = lab["coste_unitario_por_grupo_2026"][grupo]["coste_empresa_anual"]
+    coste_rec = _r2(nomina["rec_al"] * unitario)
+    reparto_rec, residuo = _repartir_exacto(coste_rec, {
+        "culata": coste_rec * rec_al["cul_r_s"] / rec_al["total_s"],
+        "tapa": coste_rec * rec_al["tap_r_s"] / rec_al["total_s"],
+    })
+    imp = {
+        **{f: _r2(nomina[f] * unitario + reparto_rec[f]) for f in ("culata", "tapa")},
+        "ciguenal": directos["ciguenal"]["coste_anual_eur"],
+        "comun_planta": indirectos["coste_anual_eur"],
+        "total_planta": datos_esc["total_planta"]["coste_anual_eur"],
+    }
+    if _r2(sum(imp[f] for f in FAMILIAS)) != datos_esc["subtotal_directo_planta"]["coste_anual_eur"]:
+        raise ValueError("El reparto por uso de REC-AL rompe la invarianza del laboral directo")
+    return imp, {
+        "rec_al_puestos_turno": puestos["rec_al"],
+        "rec_al_p_nom": nomina["rec_al"],
+        "rec_al_eur_ano": coste_rec,
+        "rec_al_reparto_eur": reparto_rec,
+        "residuo_redondeo_eur": residuo,
+        "indirecto_p_nom": indirectos["p_nomina"],
+    }
 
 
 def _consolidar_bloque_3(e: dict, buenas: int) -> dict:
@@ -731,7 +735,7 @@ def _subactividad_maquinaria(e: dict, base_42a: dict, comp_min_42a: dict, comp_m
 
 
 def _subactividad_laboral(e: dict, b2_central: dict) -> dict:
-    """Cuantifica el redondeo a nómina entera, carga neta manual vs contrato/puesto y contraste DES."""
+    """Cuantifica el redondeo a nómina entera y la carga neta manual frente al contrato y al puesto abierto."""
     lab = e["costes"]["laboral"]
     bc = lab["totales_base_a0"]["central"]
     fte = lab["sensibilidades"]["5_fte_continuo_sin_redondeo"]["resultados"]["central"]
@@ -767,13 +771,6 @@ def _subactividad_laboral(e: dict, b2_central: dict) -> dict:
     rechazo_dir_eur["total_directo"] = _r2(sum(rechazo_dir_eur.values()))
 
     reglas_t = e["op"]["cobertura"]["reglas_turno"]
-    cob_p79 = e["op"]["cobertura"]["simulaciones_directos"][
-        lab["parametros_internos_nivel_1"]["perfil_operativo"]
-    ]
-    util_des = cob_p79["utilizacion_humana_pct_por_grupo"]
-    dot_des = cob_p79["dotacion_por_grupo"]
-    util_media_des = round(sum(util_des[g] * dot_des[g] for g in util_des) / sum(dot_des.values()), 2)
-
     # Valoración económica de la brecha entre horas de puesto abierto y carga neta manual con preparaciones.
     hueco_h = _r2(h_puesto_abierto_dir - h_neta_con_prep)
     hueco_eur = _r2(dir_eur * (hueco_h / h_puesto_abierto_dir))
@@ -786,7 +783,6 @@ def _subactividad_laboral(e: dict, b2_central: dict) -> dict:
     pausas_eur = _r2(dir_eur * pausa_frac)
     relevo_eur = _r2(dir_eur * relevo_frac)
     resto_espera_sinc_eur = _r2(hueco_eur - pausas_eur)
-    ent_sim = int(reglas_t["entradas_simuladas_por_familia"])
     muestras_dest = int(e["op"]["cierre_capacidad"]["balance_anual"]["por_familia"]["CIG"]["muestras_destructivas"])
 
     return {
@@ -831,15 +827,6 @@ def _subactividad_laboral(e: dict, b2_central: dict) -> dict:
             "pct": round(frac_rech * 100, 4),
             "coste_directo_asociado_eur_ano": rechazo_dir_eur,
             "nota": f"Imputación proporcional sobre {dir_eur:.2f} €/año directos (no aditiva al redondeo de nómina); incluye {muestras_dest} muestras destructivas en cigüeñal.",
-        },
-        "contraste_des_cobertura_turno": {
-            "entradas_simuladas_por_familia": ent_sim,
-            "corte_llegadas_s": cob_p79["corte_llegadas_s"],
-            "makespan_s": cob_p79["makespan_s"],
-            "utilizacion_pct_por_grupo": util_des,
-            "utilizacion_media_ponderada_pct": util_media_des,
-            "desplazamiento_total_h_persona": cob_p79["desplazamiento_total_h_persona"],
-            "advertencia": f"La simulación DES de cobertura-turno-u45 mide una ventana finita de {ent_sim} entradas por familia con vaciado completo de cola; incluye transitorio de arranque y vaciado y no equivale al régimen estacionario anual.",
         },
     }
 

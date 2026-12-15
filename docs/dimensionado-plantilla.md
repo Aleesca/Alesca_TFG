@@ -1,19 +1,12 @@
 # Dimensionado de la plantilla de la simulación
 
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
-y **plantilla total en nómina**. Para `U-45` se adopta una
-[dotación operativa simulada](#cobertura-real-por-turno-sobre-u-45-comercial)
-de **88 personas por turno (79 directos y 9 indirectos)** tras la
-[automatización intralogística con AGV/AMR](intralogistica-automatizada.md)
-(frente al antecedente tripulado de `102` personas/turno con `16` conductores). El
-[cuadrante anual por rol](#cuadrante-anual-por-rol) da **289 personas en nómina
-sin ausencias adicionales** y `303–309` con ellas, verificado día a día
-(`persona × fecha × turno`) sobre los `235` días productivos de Tarancón `2025`
-(`705` turnos, `0` incumplimientos de jornada ni descanso).
-
-Sobre esa base se adopta el [refuerzo `cov4`](#refuerzo-adoptado-para-el-plazo-cov4)
-para entregar en plazo: **89 personas por turno y 292 en nómina** sin ausencias
-adicionales.
+y **plantilla total en nómina**. Para `U-45` se adoptan
+**89 personas por turno**, con [79 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
+y diez indirectos tras la [automatización intralogística](intralogistica-automatizada.md)
+y el [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4).
+El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina
+día a día sobre los 235 días productivos de Tarancón en 2025.
 
 Para avanzar con el modelo existe además una **cobertura conservadora
 ejecutable H-RES-01**: reserva personas durante todo el ciclo y la preparación,
@@ -115,7 +108,7 @@ dedicados (`dedicado_86`) y `73` en polivalencia intrafamilia**
 ### Atención en centros dedicados de CUL-01 (`U-45-COM`)
 
 Los `45` centros `CUL-01` (`8 + 19 + 18` en `CUL-BRUTO`, `CUL-A` y `CUL-CIERRES`)
-adoptan la cobertura calculada abajo (`39` directos de producción + `2`
+adoptan la cobertura calculada abajo (`41` directos de producción + `2`
 dedicados a `CUL-03`), con los [traspasos en cuna](distribucion-planta.md#traspasos-entre-amarres-de-cul-01)
 en la dotación de manutención. Los antecedentes `47–50` centros (`A = 0,85`)
 quedan fuera del estudio vigente.
@@ -131,67 +124,50 @@ campos de nómina anual** (`personas`, `jornada_anual_individual_h`,
 
 ### Cobertura real por turno sobre `U-45` comercial
 
-El [ensayo DES de turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
-(`buscar_contexto.py --leer data/fabricacion/resultados/cobertura-turno-u45.json --pointer /simulaciones_directos`
-y `--pointer /resumen_plantilla_turno`) ensaya `540` entradas/familia con
-desplazamientos a `1,2 m/s` en `U-45-COM` y `8` oleadas de pausa de `20 min/turno`:
+El [ensayo inicial por turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
+se conserva en `cobertura-turno-u45.json#/simulaciones_directos`.
+La dotación adoptada se contrasta en [saturación y calendario completo](criterio-modelado-evaluacion.md#cómo-se-contrasta-el-reparto).
 
-- **`polivalente_73_turno_real` (`73` dir. + `9` ind. = `82`):** incumple
-  caudal objetivo (`53,805 pz/h`) en culata (`51,57 / 55,31 / 58,40 pz/h`;
-  espera `175,9 s/pz`).
-- **`polivalente_79_con_relevo_pausas` (`79` dir. + `9` ind. = `88 <= 108`
-  `SUP-08`, adoptado):** cumple en las tres familias (`54,19 / 55,32 / 58,38
-  pz/h`, espera `78,1 s/pz`, `27,50 h-p` desplazamiento). En el [piloto
-  integrado](criterio-modelado-evaluacion.md#ajuste-de-operación-de-cul-03)
-  (`8+19+18` dedicado y manutención finita), `2` de las `41` personas de `CUL`
-  pasan dedicadas a `CUL-03` (`39+2`). En esta ventana corta, ese reparto exige
-  [relevar sus pausas](#ausencias-y-sustituciones-por-competencia).
-- **`dedicado_86_turno_real` (`86` + `9` = `95`) y sensibilidad `91` (`100`):**
-  mantienen caudales `53,34 / 53,22 / 56,73` y `53,56 / 53,19 / 56,65 pz/h` con
-  mayor dotación directa frente al grupo polivalente `79`.
+El [reparto por turno](../scripts/plantilla/reparto_u45.py) mantiene `79` puestos
+directos. Asigna `41` a producción de culata, `2` a lavado, `8` a recepción
+común de aluminio, `13` a tapa y `15` a cinco zonas de cigüeñal. La recepción
+se imputa por mitades a culata y tapa para calcular la nómina.
+En cigüeñal se asignan dos personas a `OP-20`, siete a `OP-10/120/130/140`
+y dos a cada una de las otras tres zonas, `OP-30–50/100`, `OP-60/110`
+y `OP-70/80/90`. La dotación
+indirecta está en `cobertura-turno-u45.json#/resumen_plantilla_turno` y la
+conciliación de conductores en `#/intralogistica_conciliada`.
 
-Desglose operativo por turno (`88` personas; antecedente tripulado `102`,
-detalle en `cobertura-turno-u45.json#/resumen_plantilla_turno` e
-`#/intralogistica_conciliada`):
-
-| Función de flujo | Frontera y regla | Dotación/turno |
-| --- | --- | ---: |
-| Culata (`produccion_culata`) | `39` polivalentes `CUL` + `2` `CUL-03` + `4` `REC-AL` | **`45`** |
-| Tapa (`produccion_tapa`) | `13` polivalentes `TAP` + `4` `REC-AL` | **`17`** |
-| Cigüeñal (`produccion_ciguenal`) | `17` polivalentes `CIG` (`OP-10..OP-140`) | **`17`** |
-| Metrología y calidad | `1` laboratorio `SUP-03` (`58,36 %`) + `1` verificador planta | **`2`** |
-| Mantenimiento (`mantenedores`) | `1` mecánico + `1` eléctrico/CNC + `1` polivalente | **`3`** |
-| Manutención (`manutencion`) | **`2` conductores residuales** (muelles `IN/OUT`, residuos `Al/Fe/CBN`, consumibles e incidencias, sensibilidad `3`). El caso de estudio asigna los flujos `5N` y de línea a **`23` AGV/AMR físicos** (`18 + 5` en reserva). | **`2`** |
-| Utillaje `SUP-04` y coordinación | `1` preajuste herramientas + `1` coordinador de turno | **`2`** |
-| **Total taller por turno** | **`79` directos + `9` indirectos (`+20` holgura `SUP-08`; antecedente `102`)** | **`88`** |
-
-`REC-AL` es agrupación de máquina, no polivalencia automática de tareas;
-`1.517,3 h/año` de tapa en `SUP-03` son carga de laboratorio, no horas humanas
-acreditadas; ingeniería, administración (`P2/P3`), visitas y limpieza quedan
-fuera de este informe.
+El estudio cubre producción, calidad, mantenimiento, manutención, utillaje
+y coordinación de turno. Ingeniería, administración (`P2/P3`), visitas y
+limpieza quedan fuera de la nómina de taller.
 
 #### Ausencias y sustituciones por competencia
 
-El mismo ensayo (`--pointer /ausencias_y_sustituciones`) retira una persona de
-cada grupo, con `2` fijas en `CUL-03`. Competencias de estudio: la recepción
-común de Al se cubre desde `CUL` o `TAP`; `CUL` y `TAP`, desde recepción;
-lavado, desde `CUL`; la célula Fe solo desde Fe. La tabla da la holgura de la
-familia más lenta frente a `53,805 pz/h`, en porcentaje:
+El [ensayo saturado de ausencias](../scripts/simulacion/ensayar_ausencias_u45.py)
+mide la capacidad con averías, buffers finitos y relevo de lavado activado
+(`data/fabricacion/resultados/ensayo-ausencias-u45.json`, claves
+`/tolerancia_individual_bajas` y `/casos`). Retira personal de cada grupo y
+combina pérdidas en aluminio y en las zonas de cigüeñal. Una dotación efectiva
+sostiene la admisión si todas las semillas y familias alcanzan `54,5 pz/h`.
+La reserva del `1 %` sobre la media se registra aparte.
 
-| Directos y pausa de lavado | Completa | Falta recepción | Falta `CUL` | Falta `TAP` | Falta `CIG` | Falta lavado |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `79`, sin relevo | `−0,37` | `−0,44` | `−0,51` | `−0,37` | `−0,37` | `−35,70` |
-| `79`, relevada desde `CUL` | **`+0,65`** | `+0,71` | `+0,57` | `+0,65` | `+0,65` | `−32,85` |
-| `73`, sin relevo | `−3,85` | `−3,56` | `−7,84` | `−3,85` | `−3,85` | `−35,70` |
-| `73`, relevada desde `CUL` | `−3,69` | `−2,87` | `−7,44` | `−3,69` | `−3,69` | `−32,85` |
+Sin sustitución entre grupos, `CUL` y recepción admiten hasta dos bajas
+cada uno. La combinación de ambas pérdidas conserva la admisión sin alcanzar
+la reserva (`/casos/CUL=2,recepcion_comun=2`). Tapa y lavado necesitan cubrir
+la primera baja, al igual que las cuatro zonas de cigüeñal distintas de
+`OP-20`. Una sustitución aislada desde `OP-20` deja la misma dotación efectiva
+que una baja en ese puesto (`/casos/CIG_OP20=1`).
 
-- Con `79` hay que **relevar las pausas de `CUL-03`** (`40 min` por turno de una
-  persona de `CUL`, sin contratar) y **cubrir siempre una ausencia de lavado**
-  desde `CUL`. Con ambas reglas, cualquier ausencia aislada cumple.
-- `73` directos no cumplen en ningún caso.
-- El margen de culata es inferior al `1 %`. Las diferencias de décimas entre
-  columnas dependen de la secuencia de la ventana y no indican que una ausencia
-  mejore el caudal.
+El cuadrante aplica primero las reservas del rol con la competencia del
+puesto. Después puede pasar personal habilitado de `CUL` a lavado y reasignar
+en ambos sentidos entre `CUL` y `REC-AL` o entre `REC-AL` y `TAP`. Mantiene un operario de `CUL`
+habilitado para el relevo de pausas de `CUL-03`. En cigüeñal la segunda persona
+presente de `OP-20` puede sustituir una baja en otra zona. Cada sustitución
+reduce en uno la dotación del puesto que cede a la persona. Las coberturas
+que dan la misma dotación efectiva consultan el mismo resultado del ensayo.
+Se comprueba el conjunto de pérdidas en aluminio y, por separado, el de
+cigüeñal. Una combinación sin un contraste favorable se cuenta como riesgo.
 
 #### Recorridos y salida al aseo
 
@@ -331,25 +307,14 @@ pendientes los fallos reales por especialidad y los plazos de apoyo OEM.
 
 #### Refuerzo adoptado para el plazo (`cov4`)
 
-El [corte anual](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado)
-decide por entrega en plazo y no por sostener el `98 %` bajo `A980_ZF`: adopta
-un polivalente más por turno (**4 mantenedores propios por turno**: `1`
-mecánico, `1` eléctrico y `2` polivalentes), con el preventivo dentro del turno,
-que opera al `97,2–97,5 %` de disponibilidad efectiva y cumple los seis casos
-simulados.
-La comparación de nómina, taquillas y aparcamiento sale de
-[`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
-(`results/costes/comparativa-refuerzo-mantenimiento-v300000.json`):
-
-| Ausencias | `0 %` | `5,72 %` | `6,39 %` | `7,71 %` |
-| --- | ---: | ---: | ---: | ---: |
-| Nómina con `cov4` | `292` | `306` | `307` | `312` |
-| Taquillas libres de `373` | `81` | `67` | `66` | `61` |
-
-Con `89` puestos de taller por turno, el aparcamiento pide `207` plazas
-operativas y `240` en la sensibilidad conservadora, dentro de las `274`
-trazadas. El [cuadrante nominativo](#cuadrante-anual-por-rol) verifica día a día
-las cuatro nóminas de la tabla.
+El [corte anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
+mantiene cuatro técnicos por turno, un mecánico, un eléctrico y dos
+polivalentes, con el preventivo dentro del turno.
+La nómina y las taquillas se concilian con el
+[cuadrante nominativo](#cuadrante-anual-por-rol) en las claves `/escenarios/cov4`
+y `/escenarios/cov4_<ausencia>`. La demanda de
+[aparcamiento operativo](../scripts/distribucion_planta/calcular_aparcamiento_operativo.py)
+está en `data/distribucion-planta/resultados/aparcamiento-operativo-u45.json`.
 
 #### Manutención
 
@@ -377,8 +342,9 @@ celda da `2 / 3` conductores:
 
 - **Dos conductores sostienen los muelles:** el p95 de espera de camión es
   equivalente y ningún camión se desvía fuera.
-- El tercero reduce la **respuesta de los servicios a demanda**. Añade `3`
-  personas (`292` sobre la base de `289`) y **`87.992,10 €/año`**.
+- El tercero reduce el **tiempo de respuesta de los servicios a demanda**.
+  Añade `3` personas y **`87.992,10 €/año`** en el contraste
+  `conductores-residuales-u45.json#/criterio_decision`.
 - Las cuarentenas no tienen frecuencia conocida. Con `360 min/jornada` de carga
   extra en el estrés combinado, dos conductores llegan al `85,0 %` de uso y un
   p95 auxiliar de `64,4 min`, frente a `58,1 %` y `8,5 min` con tres.
@@ -415,33 +381,16 @@ resultado en `cuadrante-anual-u45.json`) toman el calendario `2025` de Tarancón
 jornada (`1.774 h`), las ausencias de [coste laboral](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
 y el [relevo escalonado de `SUP-08`](distribucion-planta.md#relevo-escalonado):
 entrega presencial de `10 min` solo en `7` puestos. Las vacaciones (`14` días no
-festivos en agosto más un bloque continuo de `10` días fuera de agosto, `>= 28`
-días laborables `>= 22`) quedan fuera de la jornada efectiva y la pausa dentro de
-la presencia de `8 h`. Sin ausencias adicionales (`289` personas):
-
-| Rol | Puestos/turno | Nómina | Relevo presencial (h/año) | Noches por persona |
-| --- | ---: | ---: | ---: | ---: |
-| Culata (incluye `2` de lavado y `4` de recepción) | `45` | `144` | `235` | `73` |
-| Tapa | `17` | `55` | `0` | `73` |
-| Cigüeñal | `17` | `55` | `117,5` | `73` |
-| Conductores | `2` | `7` | `0` | `67` |
-| Mecánico, polivalente y utillaje (cada uno) | `1` | `4` | `0` | `59` |
-| Eléctrico/CNC, laboratorio, verificador y coordinador (cada uno) | `1` | `4` | `117,5` | `59` |
-
-El balance anual es **`512.686 h` contratadas − `496.320 h` de puesto abierto −
-`822,5 h` de relevo = `15.543,5 h`** de margen (`4.683,5` en directos y `10.860`
-en indirectos, casi todo por redondeo de personas). El solape íntegro anterior
-de `79` puestos habría exigido `9.282,5 h`.
+festivos en agosto y días libres fuera de agosto) quedan fuera de la jornada
+efectiva y la pausa está dentro de la presencia de `8 h`. La nómina por rol
+incluye el relevo presencial antes de redondear a personas enteras. `SUP-08`
+usa esa misma regla para dimensionar taquillas.
 
 **Verificación día a día (`persona × fecha × turno`, `#/verificacion_nominativa_por_escenario`).**
-La asignación completa (`62.040` registros persona-fecha-turno en `88` puestos/turno
-y `62.745` en `89`) cumple con **`0` incumplimientos legales ni de cobertura** en la
-base (`289` y `309` personas), con tres conductores (`292` y `313`) y en la dotación
-adoptada `cov4` (`292`, `306`, `307` y `312`, claves `cov4` y `cov4_<ausencia>`):
-
-- `4.935 / 4.935` relevos presenciales verificados por competencia (`822,5 h/año` exactas).
-- `705 / 705` turnos con relevo de pausas en `CUL-03` y pareja completa en las pausas de los `9` indirectos (`2.115,0 h/año`; con `cov4`, `10` y `2.350,0 h/año`).
-- Jornada máxima individual `<= 1.768,0 h` (`<= 1.774 h`) en `289`/`292` y `<= 1.648,0 h` en `309`/`313`; descanso mínimo entre jornadas `15,83 h` (`>= 12 h`) y descanso semanal mínimo `47,83 h` (`>= 36 h`).
+La asignación cubre los `705` turnos con **`0` incumplimientos** en la base,
+con tres conductores y en `cov4`. La verificación comprueba competencia en los
+relevos, cobertura de pausas, jornada máxima de `1.774 h`, vacaciones y
+descansos diario y semanal de al menos `12 h` y `36 h`.
 
 Las pausas de los `9` indirectos de la base (`/pausa_indirectos`) se cubren dentro de la
 presencia, por parejas y sin salir las dos a la vez: conductores entre sí;
@@ -450,44 +399,26 @@ con coordinador. En `cov4` cada uno de los cuatro mantenedores sale en su propia
 oleada. La cobertura del laboratorio exige formar al verificador.
 
 **Absentismo del `7,71 %` y matriz mínima de polivalencia (`#/absentismo_y_polivalencia`).**
-Se simulan `100` años (`70.500` turnos) sobre el cuadrante nominativo: cada titular
-y cada reserva faltan con la tasa del `7,71 %`, y las reservas presentes cubren las
-bajas de su rol. Cada persona es reserva solo en las jornadas que le quedan hasta
-`1.774 h`, fuera de su bloque libre más largo y con `12 h` de descanso.
+Las `100` réplicas del cuadrante sortean la ausencia de cada titular y reserva
+por día y puesto. Las reservas cubren un turno compatible por día, hasta
+`1.774 h` por persona y fuera de su bloque libre más largo. El modelo supone
+bajas diarias independientes. Quedan fuera las ausencias largas y las de
+causa común.
 
-- **Sin polivalencia entre grupos**, ampliar la plantilla reduce mucho el riesgo en
-  directos, pero apenas cambia el bloqueo de los indirectos singulares, que ronda
-  uno de cada cuatro turnos: con un puesto por turno no hay reserva todos los días.
-- **Con la matriz mínima** (`CUL -> LAV` `>= 4`/turno; `REC-AL -> CUL` `>= 4`/turno;
-  `TAP -> REC-AL` `>= 3`/turno; `OP-70/80` `>= 4`/cohorte en `CIG`; parejas cruzadas
-  en calidad, mantenimiento, utillaje/coordinación y respaldo `REC-AL` en
-  carretilla) ambos riesgos bajan mucho, aunque no desaparecen.
+El riesgo directo mide turnos cuya dotación efectiva carece de respaldo
+en el ensayo de capacidad. El bloqueo indirecto mide falta de competencias.
+En `cov4`, dos mantenedores presentes pueden cubrir mecánica y eléctrica
+con ayuda de los polivalentes. El generador conserva las bajas por especialidad
+para simular la capacidad de reparación de cada turno y su efecto en el plazo.
 
-Con `cov4` (`/absentismo_y_polivalencia/cov4_292_vs_312`), `312` personas y la
-misma matriz, queda en riesgo el `0,148 %` de los turnos en directos y el `0,743 %`
-en indirectos, unos `1` y `5` turnos al año. La ampliación hace falta por los
-directos; en indirectos no mejora el resultado de las `292`. Las bajas se suponen
-independientes cada día: no se representan bajas largas ni con causa común.
-El riesgo en directos está **subestimado y pendiente de recalcular**: admite hasta
-`4` ausentes en `CIG` y `3` en `TAP`, umbrales de un ensayo corto sin averías que
-los ensayos posteriores con averías no confirman.
-El bloqueo de indirectos mide si falta una **competencia**: con cuatro
-mantenedores, dos ausencias dejan todavía una mecánica y otra eléctrica. No mide
-el plazo, que se ha simulado con los cuatro presentes y no se cumple siempre con
-tres. Las horas contratadas bastan para reponerlos con el `7,71 %` (`180,5 h/año` de
-margen en polivalentes, el rol más justo), pero el cuadrante no deja reserva de
-mantenimiento todos los días: esas bajas exigen mover jornadas, y la sustitución
-no se ha simulado en el DES.
-
-| Escenario | Nómina | Taquillas libres de `373` |
-| --- | ---: | ---: |
-| Sin ausencias adicionales | `289` | `84` |
-| Ausencias `5,72 %` / `6,39 %` / `7,71 %` | `303` / `304` / `309` | `70` / `69` / `64` |
-| Tres conductores | `292` | `81` |
-| Tres conductores y `7,71 %` | `313` | `60` |
-
-Las de `cov4` están en el
-[refuerzo adoptado](#refuerzo-adoptado-para-el-plazo-cov4).
+Con `312` personas en `cov4`, la cobertura entre grupos reduce del `52,013 %`
+al `11,325 %` la proporción de turnos en riesgo directo tras aplicar reservas,
+con `0,733 %` de bloqueo indirecto
+(`/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`). Con la
+misma cobertura, el `23,746 %` de los turnos queda por debajo de la referencia
+del `1 %`. El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
+mide cómo influyen la secuencia de pérdidas y la recuperación entre turnos en
+el plazo.
 
 ## Integración especificada y ensayo controlado
 
@@ -559,8 +490,9 @@ y el [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
 
 ## Reproducción
 
-El cuadrante necesita antes el coste laboral y `validar_sup08.py`, que parten de
-la cobertura por turno. Desde la raíz, regenerar el catálogo antes de los contrastes de fases y
+El cuadrante necesita el coste laboral, la validación de `SUP-08` y las
+dotaciones del [ensayo de bajas](../scripts/simulacion/ensayar_ausencias_u45.py).
+Este último se repite al cambiar la capacidad o el reparto. Desde la raíz, regenerar el catálogo antes de los contrastes de fases y
 ejecutar el contraste determinista antes del estocástico (`python -m
 simulacion_estocastica.campana` y `python -m simulacion_estocastica` para la
 campaña base y la demo sintética):

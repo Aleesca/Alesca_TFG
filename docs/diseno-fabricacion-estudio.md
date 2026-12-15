@@ -335,11 +335,23 @@ con el proveedor, sin atribuir mínimos T6 a T5. No se adopta un catálogo de de
 
 ### Entregas y reserva de PF-CUL-J
 
-El programa exige **303.461 preformas admitidas/año** ([rendimiento de fabricación](rendimiento-produccion.md)) en `235` jornadas de `24 h` (`5.640 h`): consumo de **`1.291,3` preformas/jornada** (`430,4` por turno; `cadencia-objetivo.json#/cadencias`), debiendo el suministro reponer aparte rechazos de recepción y muestras. La política de almacenamiento (`almacenamiento-preliminar.json#/politica_entrada_y_retornables`) fija `12` preformas por bastidor (`1,20 × 1,00 × ≤ 1,50 m`, `≤ 1 t` bruta, `185,082 kg` netos de `PF-CUL-J` a `15,4235 kg` [nominal](definicion-tecnica-piezas.md#ficha-de-culata); tara y centro de gravedad por confirmar).
+El [cupo de entrega en plazo](rendimiento-produccion.md#reparto-del-riesgo-entre-rechazo-y-plazo)
+exige **303.471 preformas admitidas al año** en 235 jornadas de 24 h.
+Se reponen aparte los rechazos de recepción y las muestras. La política de almacenamiento (`almacenamiento-preliminar.json#/politica_entrada_y_retornables`) fija `12` preformas por bastidor (`1,20 × 1,00 × ≤ 1,50 m`, `≤ 1 t` bruta, `185,082 kg` netos de `PF-CUL-J` a `15,4235 kg` [nominal](definicion-tecnica-piezas.md#ficha-de-culata); tara y centro de gravedad por confirmar).
 
-El **plan de suministro** prevé `5` entregas/jornada de **`21–22` bastidores (`252–264` preformas)** (`107–108` bastidores/día dentro de las ventanas de muelle, en vehículos con hasta `26` plazas en una capa = `4,81 t` netas; concentrarlo en `4` cargas completas + `1` de ajuste implicaría mínimo `973` viajes/año y `25.289` bastidores antes de mermas; [Schmitz Cargobull](https://www.cargobull.com/en/products/curtainsider/curtainsider-semi-trailer/s-cs-universal) · [Nolan Transport](https://www.nolantransport.com/transport-warehousing-customs-supplychain-systems/transport/fleet-equipment/)).
+El **plan de suministro** prevé cinco entregas por jornada de 21 o 22
+bastidores según las retiradas. Los vehículos admiten hasta 26 plazas en una
+capa, con 4,81 t netas a plena carga ([Schmitz Cargobull](https://www.cargobull.com/en/products/curtainsider/curtainsider-semi-trailer/s-cs-universal) · [Nolan Transport](https://www.nolantransport.com/transport-warehousing-customs-supplychain-systems/transport/fleet-equipment/)).
 
-El plan de coberturas (`303.461 / 235` redondeado por bastidor de `12` plazas) requiere **`1.292` preformas (`108` bastidores, `1.296` plazas)** para `1` jornada, **`2.583` (`216` bastidores, `2.592` plazas)** para `2` jornadas y **`3.874` (`323` bastidores, `3.876` plazas)** para `3` jornadas. Se reservan **108 bastidores liberados** de protección (ante `24 h` sin reposición) más `108` de ciclo (**`216` bastidores objetivo**, subiendo a `323` con `2` jornadas de protección; [reserva espacial](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)).
+**Protección durante 24 h.** A `54,5 pz/h` se consumen 109 bastidores en
+una jornada completa de admisión. Pueden reponerse con cuatro entregas de 22
+y una de 21, ajustadas a las retiradas. Se reservan 109 bastidores liberados
+y se limita a 106 el inventario de ciclo, incluidos los envíos comprometidos,
+para dejar sitio al [pico de espera](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+sin contar con la cola para proteger el suministro. El
+[balance de posiciones](../scripts/simulacion/validar_plazo_reparto_u45.py)
+se consulta en `plazo-reparto-u45.json#/reserva_culata`. El reparto exige
+coordinar las entregas y la liberación de calidad.
 
 ### Recepción, liberación y retorno de los bastidores de culata
 

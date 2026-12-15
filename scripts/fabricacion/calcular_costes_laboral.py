@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 
 import almacen_datos as datos
+from reparto_u45 import PUESTOS_DIRECTOS
 
 ROOT = Path(__file__).resolve().parents[2]
 COBERTURA = ROOT / "data/fabricacion/resultados/cobertura-turno-u45.json"
@@ -113,7 +114,11 @@ def _bloque(tuplas: list[tuple[int, float, float, float]], continuo: bool) -> di
     }
 
 
-def _evaluar(e: dict, jornada_h: float, ausencia: float, tgss_tipo: float, continuo: bool = False, detallado: bool = False) -> dict:
+def _evaluar(
+    e: dict, jornada_h: float, ausencia: float, tgss_tipo: float,
+    continuo: bool = False, detallado: bool = False, *,
+    nomina_por_rol: dict[str, int] | None = None,
+) -> dict:
     unitarios = {g: float(_coste_grupo(g, jornada_h, tgss_tipo)["coste_empresa_anual"]) for g in TABLA_CUENCA_2026}
     factor = e["apertura_h_anuales"] / (jornada_h * (1.0 - ausencia))
     puestos = e["puestos_turno"]
@@ -123,7 +128,10 @@ def _evaluar(e: dict, jornada_h: float, ausencia: float, tgss_tipo: float, conti
         def _calc(rol: str, n: int, esc_idx: int = idx) -> tuple[tuple[int, float, float, float], dict]:
             g = ENCUADRE[rol][esc_idx]
             p_eq = n * factor
-            p_nom = p_eq if continuo else math.ceil(p_eq)
+            if nomina_por_rol is None:
+                p_nom = p_eq if continuo else math.ceil(p_eq)
+            else:
+                p_nom = nomina_por_rol[rol]
             coste = round(p_nom * unitarios[g], 2)
             return (n, p_eq, p_nom, coste), {
                 "puestos_turno": n,
@@ -173,8 +181,6 @@ def _leer_entradas() -> dict:
     rend = datos.load(RENDIMIENTO)["modelo_estadistico"]
 
     perfil = cob["resumen_plantilla_turno"]["perfil_operativo_recomendado"]
-    g = cob["simulaciones_directos"][perfil["id"]]["dotacion_por_grupo"]
-    rec_mitad = int(g["recepcion_comun"]) // 2
     mant_esp = cob["mantenimiento"]["especialidades_por_turno"]
     mant_plan = cob["mantenimiento"]["plan_preventivo_estimado"]
     cal = cob["calidad_y_utillaje"]["calidad_por_turno"]
@@ -187,7 +193,7 @@ def _leer_entradas() -> dict:
         "buenas_totales": int(rend["buenas_por_familia"]) * int(rend["familias"]),
         "entradas_planificadas_por_familia": int(rend["entradas_planificadas_por_familia"]),
         "puestos_turno": {
-            "directos": {"culata": int(g["CUL"]) + rec_mitad, "tapa": int(g["TAP"]) + rec_mitad, "ciguenal": int(g["CIG"])},
+            "directos": PUESTOS_DIRECTOS,
             "indirectos": {
                 "manutencion": int(cob["intralogistica_conciliada"]["total_conductores_turno_base"]),
                 "mant_mecanico": int(mant_esp["mecanico_hidraulico_neumatico"]),

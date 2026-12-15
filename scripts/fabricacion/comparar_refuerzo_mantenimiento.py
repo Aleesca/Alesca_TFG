@@ -14,13 +14,25 @@ import calcular_aparcamiento_operativo as parking
 import calcular_costes_laboral as laboral
 import cuadrante_anual_u45 as cuadrante
 import dimensionar_ajuste_minimo_u45 as ajuste
+import validar_plazo_reparto_u45 as plazo
 
 DESTINO = "results/costes/comparativa-refuerzo-mantenimiento-v300000.json"
+CADENCIA_ANTECEDENTE = 54.1
+
+
+def casos_sin_bajas(validacion):
+    """Selecciona las trayectorias anuales nominales del reparto adoptado."""
+    filas = [r for r in validacion["casos"].values() if not r["con_bajas"]]
+    requeridos = {(r, s) for r in ajuste.REPARTOS_MEC for s in ajuste.SEMILLAS}
+    if len(filas) != len(requeridos) or {(r["reparto_mec"], r["semilla"]) for r in filas} != requeridos:
+        raise ValueError("Trayectorias nominales ausentes o duplicadas")
+    return filas
 
 
 def calcular():
     """Compara las alternativas de mantenimiento con la plantilla cov4 del cuadrante anual."""
-    sim = datos.load("data/fabricacion/resultados/ajuste-minimo-u45.json")
+    antecedente = datos.load(ajuste.DESTINO)
+    validacion = datos.load(plazo.DESTINO)
     lab = datos.load("results/costes/costes-laboral-v300000.json")
     mant = datos.load("results/costes/costes-mantenimiento-v300000.json")
     cuad = datos.load(cuadrante.DESTINO)
@@ -28,18 +40,20 @@ def calcular():
     sup = datos.load(cuadrante.VALIDACION_SUP08)
     entradas = lab["parametros_internos_nivel_1"]
     horas = entradas["mantenimiento_preventivo_h"]
-    criterio_riesgo = sim["criterio_riesgo"]
+    criterio_riesgo = ajuste.criterio_riesgo()
     cuotas = criterio_riesgo["cupos_liberadas"]
-    limite = sim["horas_anuales"]
 
     casos = {}
-    for nombre in ("cov3", "cov3_vent", "cov4"):
-        filas = [r for r in sim["des_anual"].values() if r["cadencia_pz_h"] == 54.1 and r["mantenimiento"] == nombre]
+    for nombre in ("cov3", "cov3_vent"):
+        filas = [
+            r for r in antecedente["des_anual"].values()
+            if r["cadencia_pz_h"] == CADENCIA_ANTECEDENTE and r["mantenimiento"] == nombre
+        ]
         if not filas or len({(r["semilla"], r["reparto_mec"]) for r in filas}) != len(filas):
             raise ValueError(f"Simulaciones ausentes o duplicadas para {nombre}")
         resultados = []
         for r in sorted(filas, key=lambda x: (x["reparto_mec"], x["semilla"])):
-            ev = ajuste.evaluar(r, criterio_riesgo)
+            ev = ajuste.evaluar(r, antecedente["criterio_riesgo"])
             faltan = {k: int(ev["por_familia"][k]["deficit_liberadas"]) for k in cuotas}
             resultados.append(
                 {
@@ -51,11 +65,34 @@ def calcular():
                 }
             )
         casos[nombre] = {
+            "cadencia_pz_h": CADENCIA_ANTECEDENTE,
+            "origen": datos.logical_name(ajuste.DESTINO),
+            "antecedente": True,
             "simulaciones": resultados,
             "cumplen": sum(r["cumple"] for r in resultados),
             "total_casos": len(resultados),
             "peor_margen_h": min(r["margen_h"] for r in resultados),
         }
+
+    filas = casos_sin_bajas(validacion)
+    casos["cov4"] = {
+        "cadencia_pz_h": validacion["cadencia_pz_h"],
+        "origen": datos.logical_name(plazo.DESTINO),
+        "antecedente": False,
+        "simulaciones": [
+            {
+                "semilla": r["semilla"],
+                "reparto_mecanico": r["reparto_mec"],
+                "margen_h": r["margen_h"],
+                "piezas_sin_liberar": r["deficit_liberadas"],
+                "cumple": r["cumple"],
+            }
+            for r in filas
+        ],
+        "cumplen": sum(r["cumple"] for r in filas),
+        "total_casos": len(filas),
+        "peor_margen_h": min(r["margen_h"] for r in filas),
+    }
 
     escenarios = ("base_sin_ausencias", *cuadrante.ESCENARIOS_AUSENCIA)
     plantilla = {}
@@ -111,7 +148,11 @@ def calcular():
         for alpha in (parking.ALPHA_OPERATIVO, parking.ALPHA_CONSERVADOR)
     }
     return {
-        "criterio": {"cadencia_pz_h": 54.1, "horas_limite": limite, "cupos_liberadas": cuotas},
+        "criterio": {
+            "cadencia_pz_h": validacion["cadencia_pz_h"],
+            "horas_limite": ajuste.HORAS,
+            "cupos_liberadas": cuotas,
+        },
         "alternativas": casos,
         "plantilla_y_coste_incremental_cov4": plantilla,
         "preventivo_externo": {

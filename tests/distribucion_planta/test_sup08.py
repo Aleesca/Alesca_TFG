@@ -43,27 +43,28 @@ def test_accesibles_siguen_al_total_de_inodoros_y_a_cada_recinto():
 def test_dictamen_sigue_a_las_rutas_y_a_la_nomina(monkeypatch):
     original = datos.load
 
-    def con_datos(ida_s: float, nomina: int):
+    def con_datos(ida_s: float, ausencia: float | None = None):
         def load(ruta, *args, **kwargs):
             valor = original(ruta, *args, **kwargs)
             if kwargs.get("pointer") == "/aseos_taller":
                 for r in valor["rutas"]:
                     r["despues"]["ida_s"] = ida_s
-            elif ruta == sup08.COSTES_LABORAL:
-                valor["totales_base_a0"]["central"]["total_planta"]["p_nomina"] = nomina
+            elif ruta == sup08.COSTES_LABORAL and ausencia is not None:
+                caso = valor["sensibilidades"]["3_ausencias_ampliadas_neta_7_71pct"]
+                caso["parametros"]["ausencia_a"] = ausencia
             return valor
 
         monkeypatch.setattr(sup08.datos, "load", load)
         return sup08.calcular()
 
-    cerca = con_datos(60.0, 289)
+    cerca = con_datos(60.0)
     assert cerca["estado"] == "validado"
     assert cerca["incumplimientos"] == []
     assert cerca["contraste_plantilla_turno"]["adoptada_cov4_por_turno"] == 89
     taquillas = cerca["aforos_y_recintos_pb"]["taquillas"]
-    assert taquillas["nomina_cov4_por_escenario"]["base_sin_ausencias"] == 292
+    assert taquillas["nomina_cov4_por_escenario"]["base_sin_ausencias"] == 291
     assert taquillas["nomina_maxima_cov4"] == 312
-    lejos = con_datos(120.0, 400)
+    lejos = con_datos(120.0, 0.4)
     assert lejos["estado"] == "con_incumplimientos"
     assert set(lejos["incumplimientos"]) == {
         "taquillas_diseno",

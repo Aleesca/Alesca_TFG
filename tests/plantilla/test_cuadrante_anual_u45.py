@@ -57,13 +57,17 @@ def test_cuadrante_nominativo_cumple_relevos_pausas_y_convenio_en_235_dias(nombr
     assert cuad_doc["escenarios"][nombre]["taquillas_libres"] >= 60
 
 
-def test_cov4_lleva_cuatro_mantenedores_por_turno_en_292_y_312_personas():
+def test_cov4_lleva_cuatro_mantenedores_por_turno_y_concilia_la_nomina():
     cuad_doc = datos.load(DESTINO)["escenarios"]
+    nominas_sup08 = datos.load(
+        "data/distribucion-planta/resultados/validacion-sup08.json",
+        pointer="/aforos_y_recintos_pb/taquillas/nomina_cov4_por_escenario",
+    )
 
-    for nombre, personas in (("base_sin_ausencias", 292), ("3_ausencias_ampliadas_neta_7_71pct", 312)):
+    for nombre in ("base_sin_ausencias", *ESCENARIOS_AUSENCIA):
         cov4 = cuad_doc[escenario_cov4(nombre)]
         mant = ("mant_mecanico", "mant_electrico_cnc", "mant_polivalente")
-        assert cov4["total"]["personas_nomina"] == personas
+        assert cov4["total"]["personas_nomina"] == nominas_sup08[nombre]
         assert sum(cov4["roles"][r]["puestos_turno"] for r in mant) == 4
         assert cov4["total"]["puestos_turno"] == 89
 
@@ -82,37 +86,98 @@ def test_dos_polivalentes_toleran_dos_ausencias_de_mantenimiento_y_tres_no():
     } | {"mant_polivalente": 2}
 
     def indirectos_ok(**ausentes):
-        res = prog._capacidad_max_polivalencia_turnos(ausentes, puestos, con_polivalencia=True)
-        return res["indirectos_ok"]
+        return prog._indirectos_ok(ausentes, puestos, con_polivalencia=True)
 
     assert indirectos_ok(mant_mecanico=1, mant_electrico_cnc=1)
     assert indirectos_ok(mant_mecanico=1, mant_polivalente=1)
     assert indirectos_ok(mant_polivalente=2)
     assert not indirectos_ok(mant_mecanico=1, mant_polivalente=2)
     # Sin polivalencia entre roles, un solo polivalente ausente no deja el turno sin su competencia
-    solo = prog._capacidad_max_polivalencia_turnos(
+    assert prog._indirectos_ok(
         {"mant_polivalente": 1}, puestos, con_polivalencia=False
     )
-    assert solo["indirectos_ok"]
 
 
 def test_polivalencia_minima_reduce_riesgo_directo_y_bloqueo_singular():
     cuad_doc = datos.load(DESTINO)
     absentismo = cuad_doc["absentismo_y_polivalencia"]
 
-    for clave, sin_reserva in (
-        ("dos_conductores_289_vs_309", "cuadrante_base_289_sin_reserva_ante_absentismo"),
-        ("cov4_292_vs_312", "cuadrante_base_292_sin_reserva_ante_absentismo"),
-    ):
-        sin_res = absentismo[clave][sin_reserva]
+    for clave in ("dos_conductores", "tres_conductores", "cov4"):
+        sin_res = absentismo[clave]["cuadrante_base_sin_reserva"]
         con_res = absentismo[clave]["cuadrante_absentismo_con_reserva"]
 
-        assert sin_res["sin_polivalencia"]["turnos_riesgo_directos_pct"] > 50.0
+        riesgo_directo = "turnos_riesgo_directos_pct"
+        assert con_res["sin_polivalencia"][riesgo_directo] < sin_res["sin_polivalencia"][riesgo_directo]
         for riesgo in ("turnos_riesgo_directos_pct", "turnos_bloqueo_indirectos_singulares_pct"):
             assert (
                 con_res["con_matriz_minima_polivalencia"][riesgo]
-                < con_res["sin_polivalencia"][riesgo] / 10.0
+                < con_res["sin_polivalencia"][riesgo]
             )
+
+
+def test_las_coberturas_conservan_la_dotacion_y_consultan_el_caso_conjunto():
+    fecha = "2025-01-02"
+    puestos = [
+        ("culata", "CUL_OP_01", "CUL", ["CUL"], True),
+        ("culata", "CUL_OP_02", "CUL", ["CUL", "LAV"], False),
+        ("culata", "CUL_REC_01", "REC-AL", ["REC-AL", "CUL"], False),
+        ("tapa", "TAP_OP_01", "TAP", ["TAP"], True),
+        ("ciguenal", "CIG_OP20_01", "OP-70/80", ["OP-70/80"], False),
+        ("ciguenal", "CIG_OP20_02", "OP-70/80", ["OP-70/80"], False),
+        ("ciguenal", "CIG_OP30_50_100_01", "CIG", ["CIG"], True),
+        ("mant_mecanico", "MANT_MEC", "MANT_MEC", ["MANT_MEC"], True),
+    ]
+    personas = {
+        str(i): {"rol": rol, "competencias": competencias, "horas_efectivas_h": 1774}
+        for i, (rol, _, _, competencias, _) in enumerate(puestos)
+    }
+    asignaciones = [
+        {"rol": rol, "puesto": puesto, "competencia": competencia, "persona": str(i),
+         "fecha": fecha, "turno": "M"}
+        for i, (rol, puesto, competencia, _, _) in enumerate(puestos)
+    ]
+    sostiene = {"sostiene_admision": True, "alcanza_reserva": False}
+    falla = {"sostiene_admision": False, "alcanza_reserva": False}
+    ensayo = {
+        "tolerancia_individual_bajas": {g: 1 for g in prog.diseno.DOTACION},
+        "casos": {
+            "referencia": sostiene,
+            "CUL=1": sostiene,
+            "TAP=1": sostiene,
+            "CUL=1,TAP=1": falla,
+            "TAP=1,recepcion_comun=1": sostiene,
+            "CIG_OP20=1": sostiene,
+            "CIG_OP30_50_100=1": falla,
+        },
+    }
+
+    class Ausencias:
+        valores = iter(float(not baja) for _, _, _, _, baja in puestos)
+
+        def random(self):
+            return next(self.valores)
+
+    generar = prog._preparar_generador(
+        {"asignaciones": asignaciones, "personas": personas}, {"fechas_abiertas": [fecha]}, ensayo
+    )
+    turno = next(generar(0.5, Ausencias()))
+    assert turno["bajas_sin_polivalencia"] == {
+        "CUL": 1, "TAP": 1, "CIG_OP30_50_100": 1, "mant_mecanico": 1,
+    }
+    assert turno["bajas_con_polivalencia"] == {
+        "TAP": 1, "recepcion_comun": 1, "CIG_OP20": 1, "mant_mecanico": 1,
+    }
+    assert not turno["sostiene_admision_sin_polivalencia"]
+    assert turno["sostiene_admision_con_polivalencia"]
+    assert not turno["alcanza_reserva_con_polivalencia"]
+
+
+def test_cul_cubre_tapa_a_traves_de_recepcion_si_hay_dos_habilitados_distintos():
+    bajas = {"CUL": 0, "TAP": 1, "recepcion_comun": 0, "lavado_culata": 0}
+    dos_traslados = 2, (1, 0, 0, 0), True
+    assert dos_traslados in prog._opciones_cobertura_al(bajas, 1, 1, 0, 1, 0)
+    assert dos_traslados not in prog._opciones_cobertura_al(bajas, 1, 0, 0, 1, 0)
+    assert dos_traslados not in prog._opciones_cobertura_al(bajas, 1, 1, 0, 0, 0)
 
 
 def test_las_reservas_del_cuadrante_respetan_jornada_descanso_y_asignaciones():

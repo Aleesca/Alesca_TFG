@@ -347,21 +347,6 @@ def superficie_aseos_pb(dotacion: dict) -> float:
     )
 
 
-def nomina_con_refuerzo(
-    nomina: int, ausencia: float, jornada_h: float, apertura_h: float, puestos_rol: int
-) -> int:
-    """Nómina con el refuerzo cov4 en su rol de mantenimiento.
-
-    Ese rol no tiene relevo presencial, así que su nómina solo depende de puestos,
-    horas abiertas, jornada y ausencias: basta la función de rol del cuadrante.
-    """
-    antes = cuadrante.nomina_rol(puestos_rol, 0.0, apertura_h, jornada_h, ausencia)
-    despues = cuadrante.nomina_rol(
-        puestos_rol + cuadrante.REFUERZO_COV4_PUESTOS, 0.0, apertura_h, jornada_h, ausencia
-    )
-    return nomina + despues["personas_nomina"] - antes["personas_nomina"]
-
-
 def cumple_tornos(punta: dict) -> bool:
     """Tornos de acceso: la punta de entradas o de salidas por minuto cabe en su capacidad."""
     capacidad = TORNOS_POR_SENTIDO * PERSONAS_POR_TORNO_MIN
@@ -487,35 +472,36 @@ def calcular() -> dict:
     punta_env = relevo_env["punta_simultanea"]
     punta_cov4 = relevo_cov4["punta_simultanea"]
 
-    base = laboral["totales_base_a0"]["central"]
     parametros = laboral["parametros_internos_nivel_1"]
     jornada_h = laboral["sensibilidades"]["4_atep_cnae_div25_34_50pct"]["parametros"][
         "jornada_h"
     ]
     apertura_h = parametros["apertura_h_anuales"]
-    puestos_mantenimiento = parametros["puestos_turno"]["indirectos"]["mant_polivalente"]
-
-    # Nómina de cada escenario de la base y de las sensibilidades (sin FTE continuo),
-    # con su ausencia y su jornada, y con el refuerzo cov4
-    casos = {"base_sin_ausencias": (base["total_planta"]["p_nomina"], 0.0, jornada_h)} | {
+    directos = parametros["puestos_turno"]["directos"]
+    puestos_cov4 = directos | parametros["puestos_turno"]["indirectos"]
+    puestos_cov4["mant_polivalente"] += cuadrante.REFUERZO_COV4_PUESTOS
+    presencial = cuadrante.presencial_por_rol(ENTREGA_PRESENCIAL)
+    cuadrante_base = cuadrante.cuadrante(puestos_cov4, presencial, apertura_h, solape / 60.0, jornada_h)
+    # Las taquillas dimensionan personas físicas e incluyen el relevo de cada rol.
+    nominas_cov4 = {"base_sin_ausencias": cuadrante_base["total"]["personas_nomina"]} | {
         nombre: (
-            caso["resultados"]["central"]["p_nomina"],
-            caso["parametros"]["ausencia_a"],
-            caso["parametros"]["jornada_h"],
+            cuadrante.cuadrante(
+                puestos_cov4 | {
+                    "manutencion": caso["parametros"]["manutencion_puestos_turno"] or puestos_cov4["manutencion"],
+                },
+                presencial, apertura_h, solape / 60.0,
+                caso["parametros"]["jornada_h"], caso["parametros"]["ausencia_a"],
+            )["total"]["personas_nomina"]
         )
         for nombre, caso in laboral["sensibilidades"].items()
         if nombre != "5_fte_continuo_sin_redondeo"
-    }
-    nominas_cov4 = {
-        nombre: nomina_con_refuerzo(nomina, ausencia, jornada, apertura_h, puestos_mantenimiento)
-        for nombre, (nomina, ausencia, jornada) in casos.items()
     }
     horas = conciliar_horas(
         cobertura,
         {"total": n_cov4, "directos": n_directos},
         {
             "total": nominas_cov4["base_sin_ausencias"],
-            "directos": base["subtotal_directo_planta"]["p_nomina"],
+            "directos": sum(cuadrante_base["roles"][r]["personas_nomina"] for r in directos),
         },
         jornada_h,
         apertura_h,

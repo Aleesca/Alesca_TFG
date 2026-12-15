@@ -281,9 +281,10 @@ tener al menos `1,20 m`. En proyecto quedan los cruces sin escalón, las
 pendientes y los giros de `Ø 1,50 m` en aseos y vestíbulos.
 
 **Taquillas.** La [nómina](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
-va de `292` a `312` personas según las ausencias, con el
+va de `291` a `312` personas según las ausencias, con el
 [refuerzo `cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4).
-Las `373` de diseño cubren el máximo con `61` libres. El comedor de `180,00 m²`
+Las `373` de diseño cubren el máximo con `61` libres
+(`validacion-sup08.json#/aforos_y_recintos_pb/taquillas`). El comedor de `180,00 m²`
 (`168` servicios) cubre a los `131` comensales de un turno de `89` con los `42`
 diurnos y el máximo de `150`.
 
@@ -439,9 +440,32 @@ bastidores WIP en `SUP-02`. En `U-45-COM` (`5N/5N · 3,60 m`), `ALM-PT` ofrece
 ### Efecto del abastecimiento de culata en planta
 
 El [plan de entregas de PF-CUL-J](diseno-fabricacion-estudio.md#entregas-y-reserva-de-pf-cul-j)
-ocupa `216` posiciones en `ALM-ENT` (`108+108`); una entrega de `21–22`
+reserva 109 posiciones de protección y hasta 106 de ciclo en `ALM-ENT`. Una entrega de `21–22`
 bastidores (`25,2–26,4 m²`) rebasa los `24 m²` de `Q-REC-AL` y exige comprobar
 lotes pendientes o retener en origen.
+
+**Reposición condicionada a la capacidad.** El [contraste anual](../scripts/simulacion/validar_plazo_reparto_u45.py)
+da un pico de 26 bastidores en espera con bajas
+(`plazo-reparto-u45.json#/casos/c54.5_cov4_r100_s20261131_bajas`).
+Después de reservar cuatro huecos de transferencia quedan 1.276 posiciones.
+Si los 26 bastidores se añaden a los 1.251 previstos falta una posición.
+La cola incluye preformas de culata que pueden estar ya en el inventario
+de ciclo. Cada bastidor se cuenta una sola vez, por su identificador.
+
+Se propone reponer al retirar bastidores, siguiendo el
+[sistema de arrastre del Lean Enterprise Institute](https://www.lean.org/lexicon-terms/pull-production/).
+Antes de autorizar la expedición se comprueban las posiciones libres,
+descontando también las recepciones comprometidas, como en el ejemplo de
+[límites por ubicación de Microsoft](https://learn.microsoft.com/es-es/dynamics365/supply-chain/warehousing/location-stocking-limits).
+Para garantizar sitio incluso en el pico se reservan 26 posiciones de espera
+y se limitan a 1.250 los demás bastidores presentes o comprometidos.
+Las otras cinco corrientes ocupan hasta 1.035 posiciones según
+`validacion-tapa.json#/entrada_y_vacios_con_rechazo_hipotetico/escenarios/hipotesis_adoptada/corrientes`.
+Quedan 215 para las preformas de culata fuera de la cola.
+Si no cabe la entrega completa, se difiere en origen la parte que exceda
+ese límite sin reducir la reserva de protección ni ocupar las transferencias.
+El límite es del proyecto. Falta contrastar los horarios de reposición y la
+disponibilidad de material con el proveedor.
 
 ### Jornada punta del frente oeste U-45-COM
 

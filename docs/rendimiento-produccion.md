@@ -197,11 +197,12 @@ lo reparte así:
 Con 0,5 % por familia los cupos pasan a **303.471 culatas, 303.471 tapas y
 303.779 cigüeñales**, este último con 304 muestras: 10, 10 y 11 piezas más. El
 riesgo de rechazo en esos cupos es del 0,49 %, 0,49 % y 0,48 %, y la suma de las
-tres partes queda en el 4,97 %. Por tanto, la probabilidad de entregar 300.000
-buenas de las tres familias a tiempo es al menos del 95,03 % bajo las hipótesis
-declaradas. La base de partida presupuesta `303.461` entradas por familia y
+tres partes queda en el 4,97 %. El 95,03 % es el objetivo conjunto condicionado a que el riesgo
+anual de plazo no supere su presupuesto. Las tres semillas del
+[contraste anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
+no acreditan esa frecuencia. La base de partida presupuesta `303.461` entradas por familia y
 la valoración económica de entrega en plazo
-([`costes-cierre-plazo-v300000.json`](costes-fabricacion.md#coste-de-entrega-en-plazo-541-pzh-cov4-v300000))
+([`costes-cierre-plazo-v300000.json`](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000))
 ya incorpora estas entradas adicionales (`303.471 / 303.471 / 303.779`).
 
 ## Sensibilidad exploratoria a retornos y cuarentena

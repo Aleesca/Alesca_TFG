@@ -309,7 +309,7 @@ caudal sostenido y de la recuperación tras avería.
 
 - **Producción y personal.** Rutas comerciales con `TAP-01` E1, culata
   `8+19+18` y [79 directos](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)
-  (`8` en recepción de aluminio, `41` en culata, `13` en tapa y `17` en
+  (en el piloto inicial, `8` en recepción de aluminio, `41` en culata, `13` en tapa y `17` en
   cigüeñal, incluida su recepción). En cada turno de `8 h` se programan
   ocho oleadas de pausa de `20 min`. La persona debe poder llegar y concluir
   la fase manual antes de su pausa. En el solape de relevo de `10 min` se
@@ -344,7 +344,43 @@ caudal sostenido y de la recuperación tras avería.
 
 El ensayo inicial sin personal dedicado a lavado y con colas sin acotar
 (ya no reproducible tras aplicar `COLA_MAX_ABIERTAS`) mostró deriva en `CUL-03`
-y motivó el paso a la dotación vigente `39+2` en culata.
+y motivó el paso a la separación de los dos puestos de lavado.
+
+### Cómo se contrasta el reparto
+
+Antes de simular, las pruebas rápidas y un caso mínimo con escritura comprueban
+el circuito completo (nivel 0). Los cambios de personal, zonas, admisión y
+buffers se comparan juntos en saturación (nivel 1). Con el diseño elegido se
+simula el calendario completo (nivel 2), también si cambian cupos, calendario
+o plazo. Recalcular costes o el cuadrante con las mismas entradas del DES no
+requiere repetir el año.
+
+Los cupos del [cierre](../scripts/simulacion/dimensionar_ajuste_minimo_u45.py)
+divididos por las horas abiertas dan un mínimo teórico por familia. No incluyen
+el tiempo de vaciado. El objetivo es aumentar las horas disponibles tras
+entregar los cupos y reservar el retraso de flujo. Las 48 h son una referencia
+de mejora de seis turnos. El límite de espera depende de los huecos libres
+en [ALM-ENT](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-por-la-tapa)
+y de las piezas por bastidor.
+
+El [ensayo de capacidad](../scripts/simulacion/ensayar_capacidad_reparto_u45.py)
+alimenta `36.000` piezas por familia a `62 pz/h` con los buffers finitos y
+el mantenimiento `cov4` del cierre. Mide las salidas entre las horas 16 y 576
+con tres semillas comunes. El mínimo por familia muestra si se sostiene la
+admisión. El 1 % adicional sobre la cadencia se contrasta con la media y
+sirve para comparar la reserva, sin determinar por sí solo la entrega.
+
+En `data/fabricacion/resultados/ensayo-capacidad-reparto-u45.json#/casos`,
+el reparto anterior (`actual`) sostiene `54,1 pz/h` aunque culata queda
+por debajo de la reserva. El adoptado (`propuesto`) sostiene `54,5 pz/h`
+y alcanza la reserva en las tres familias. Tapa es la más ajustada, con
+una media de `55,119 pz/h` y un mínimo de `54,786 pz/h`.
+
+El motor libera a la persona al acabar cada fase y atiende antes la cola del
+grupo. Al unir las fases manuales contiguas de cada suboperación, sin variar
+su duración total (`#/casos/continuidad` del mismo ensayo), culata gana
+`0,35 pz/h` de media. Tapa sigue limitando el reparto y ambas variantes
+sostienen la admisión. Se conserva la regla del motor.
 
 ### Ajuste de operación de CUL-03
 
@@ -518,15 +554,14 @@ Para reproducir el rearranque, ejecutar
 
 ### Cierre de capacidad de `U-45-COM` para `V300000`
 
-**En las 5.640 h del calendario, sin horas añadidas, la única combinación
-simulada que cumple el criterio de entrega en todos sus casos es 54,1 piezas/h
-con un técnico polivalente más por turno (`cov4`), y es el
-[refuerzo adoptado](#refuerzo-de-mantenimiento-adoptado).** El
-[cierre](../scripts/simulacion/cerrar_capacidad_u45.py) calcula el balance
-nominal y la cota estática, y el
-[ajuste mínimo](../scripts/simulacion/dimensionar_ajuste_minimo_u45.py) simula
-el año completo. Los resultados están en `cierre-capacidad-u45.json` y
-`ajuste-minimo-u45.json`, dentro de `data/fabricacion/resultados/`.
+El [contraste anual](../scripts/simulacion/validar_plazo_reparto_u45.py)
+usa el [reparto por zonas](../scripts/plantilla/reparto_u45.py), `cov4`,
+relevo de lavado y buffers finitos. El resultado se consulta en
+`data/fabricacion/resultados/plazo-reparto-u45.json#/casos`. El
+[balance nominal](../scripts/simulacion/cerrar_capacidad_u45.py) y el
+[ajuste de mantenimiento](../scripts/simulacion/dimensionar_ajuste_minimo_u45.py)
+se conservan en `cierre-capacidad-u45.json` y `ajuste-minimo-u45.json`
+como antecedentes del diseño.
 
 #### Margen anual por familia
 
@@ -565,8 +600,15 @@ descuentan `A_T`, los puestos manuales `f = 0,85` y el personal su pausa de
 El grupo de personal más cargado es el de culata (`63,32 pz/h`), la flota de
 manutención más exigida es la de `Fe` (`64,57 pz/h`, `+20,0 %`) y el
 laboratorio queda en `85,71 pz/h` por el equipo CMM y `108,51 pz/h` por el
-técnico. La cota de `CUL-04` depende de reservar `f = 0,85`: el DES no aplica
-esa reserva a los puestos.
+técnico. En `CUL-04`, los doce puestos y los
+`630 s` de proceso más `900 s` de preparación cada veinte piezas dan
+`64 pz/h` antes de pérdidas (véase la [ruta](rutas-fabricacion.md) y
+`cierre-capacidad-u45.json#/capacidad_estatica`). Los `54,40 pz/h` resultan
+de reservar el 15 % del tiempo, una sensibilidad para culata. A `54,5 pz/h`
+la carga teórica es del 85,16 %. El DES cobra los tiempos de operación y
+preparación y simula pausas, desplazamientos y espera de personal. No
+descuenta además un 15 % fijo. Si la planta exigiera esa reserva íntegra,
+la cadencia propuesta excedería la cota en `0,10 pz/h`.
 
 #### Corte anual con cupos exactos
 
@@ -582,72 +624,29 @@ resto del cierre no.
 El criterio exige liberar los cupos antes de las 5.640 h y que, tras la última
 entrada de cada familia, quede al menos el retraso de flujo que solo supera el
 0,33 % de las piezas del año. El margen es lo que sobra de las 5.640 h con esa
-reserva. Todas las trayectorias usan `A_T = 98 %` y combinan la cadencia de
-admisión con tres coberturas de mantenimiento:
+reserva. Se mantienen `A_T = 98 %`, las tres semillas comunes
+y los dos repartos de averías (70 % y 100 % mecánicas).
 
-- `cov3`: la cobertura actual, tres técnicos por turno con el preventivo dentro
-  del turno.
-- `cov3_vent`: la misma, con las 4.148,5 h de preventivo de turno trasladadas a
-  los días sin producción. Las cubre un servicio externo, equivalente a 2,9
-  mantenedores simultáneos en las 3.120 h de esos días.
-- `cov4`: un polivalente más por turno, tres personas más en nómina.
-
-La criba usa la semilla 20261130 con el 70 % y el 100 % de averías mecánicas.
-La opción que cumple se repite con tres semillas y los dos repartos, y la que no
-añade plantilla, con tres semillas al 70 %.
-
-| Cadencia (pz/h) | Mantenimiento | Casos | Cumplen | Margen mínimo (h) |
-|---:|---|---:|---:|---:|
-| 54,1 | `cov3` | 2 | 0 | −65,7 |
-| 54,2 | `cov3` | 1 | 0 | −71,6 |
-| 54,0 | `cov3_vent` | 2 | 0 | −39,3 |
-| 54,1 | `cov3_vent` | 4 | 3 | −51,7 |
-| 54,0 | `cov4` | 1 | 0 | −1,9 |
-| **54,1** | **`cov4`** | **6** | **6** | **8,9** |
-
-- **Cobertura actual.** Con averías 100 % mecánicas no da abasto: quedan unas
-  6.500 piezas por liberar al corte y el vaciado previo a agosto llega a
-  30–37 h. Con el reparto 70/30, a 54,1 piezas/h, libera todo pero se queda
-  3,8 h corta de la reserva de plazo.
-- **Preventivo trasladado.** A 54,1 piezas/h cumple en las tres semillas con el
-  reparto 70/30 (margen de 6,7 a 10,4 h). Con el 100 % mecánico faltan 51,7 h y
-  quedan 611 culatas, 1.951 tapas y 2.507 cigüeñales sin liberar.
-- **Un polivalente más.** A 54,1 piezas/h el margen va de 8,9 a 12,5 h, la
-  disponibilidad efectiva del 97,2 al 97,5 % y el vaciado previo a agosto de 3,9
-  a 6,1 h. Se liberan los cupos completos, con 300.617 culatas, 300.617 tapas y
-  300.618 cigüeñales buenos esperados una vez descontadas las 304 muestras, y la
-  probabilidad conjunta objetivo es del 95,03 %. El mayor retraso observado
-  también cabe, con al menos 7,6 h de holgura. A 54,0 piezas/h la misma
-  cobertura libera todo, pero la reserva de plazo se queda corta en 1,9 h.
-
-54,1 piezas/h deja un 0,55 % de holgura sobre la cota estática de `CUL-04`
-(54,40 piezas/h). El día 236 del calendario, el 31 de diciembre, queda retirado
-como ajuste de empresa en el
-[cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol).
+**Decisión.** Se adopta el reparto de `54,5 pz/h` con `cov4`. Las seis
+trayectorias sin bajas liberan los cupos y conservan al menos `50,03 h`
+de margen. En las dos con bajas se entrega con `38,77` y `41,72 h` de margen.
+Cumplen el plazo y quedan por debajo de la referencia de seis turnos.
+Véanse `margen_h` y `deficit_liberadas` en cada caso de
+`plazo-reparto-u45.json#/casos`. Las semillas no permiten atribuir
+una probabilidad anual al cumplimiento.
 
 #### Refuerzo de mantenimiento adoptado
 
-Se adopta **54,1 piezas/h con `cov4`**: tres personas más en nómina y
-`+90.844,98 €/año` en el escenario central. Se descarta `cov3_vent`, cuyo
-traslado del preventivo cuesta `+207.425,00–311.137,50 €/año` y que incumple con
-el 100 % de averías mecánicas. La comparación con idéntico criterio de entrega
-está en
-[`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
-y su coste, en
-[costes](costes-fabricacion.md#coste-de-entrega-en-plazo-541-pzh-cov4-v300000).
+Se mantiene `cov4` con un mecánico, un especialista eléctrico/CNC y dos
+polivalentes por turno. El [contraste de mantenimiento](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
+justificó el refuerzo en el reparto anterior, donde trasladar el preventivo
+a días sin producción no aseguró el plazo con averías solo mecánicas.
+El nuevo año se ensaya con la cobertura elegida.
 
 #### Cola de `CUL-02` y ocupación del personal directo
 
-[`medir_cola_ocupacion_u45.py`](../scripts/simulacion/medir_cola_ocupacion_u45.py)
-repite las seis trayectorias de `cov4` en tres variantes y guarda cada una en
-`data/fabricacion/resultados/cola-ocupacion-u45.json`, clave
-`/casos/c54.1_cov4_r<reparto>_s<semilla>_<variante>`:
-
-- **`sin_cota`**: los buffers de culata que faltaban por acotar, abiertos. La cola
-  previa a `CUL-02` llega a `167` piezas, que no tienen sitio en planta.
-- **`finitos`** (adoptada): todos los buffers entre `CUL-01` y `CUL-03` tienen límite.
-- **`finitos_relevo`**: además, una persona de `CUL` cubre las pausas de las dos
-  de `CUL-03`, como prevé el [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol).
+Se mantienen los límites físicos del [ensayo de colas](../scripts/simulacion/medir_cola_ocupacion_u45.py)
+y se cubren desde `CUL` las dos pausas de `CUL-03`.
 
 | Buffer acotado | Plazas (pz) | Espacio |
 |---|---:|---|
@@ -661,28 +660,18 @@ cunas nuevas y las seis de `WIP-CUL-1` (`24` piezas) ocupan `10,8 m²` netos de 
 `48 m²` del bloque, contiguo a `CUL-02`, a razón de `1,2 m²` por
 [cuna](distribucion-planta.md#circuito-de-portapiezas-de-cul-01).
 
-**Resultado.** Con buffers finitos la entrega **cumple 6/6** (margen mínimo
-`8,5 h`), sin ampliar superficie ni obra, así que no hacen falta ni un pulmón
-interior ni una quinta cámara. La contrapresión sí existe: `CUL-01-CIERRES`
-pasa bloqueado hasta `453 h` de máquina al año entre sus `18` centros y las
-preformas esperan en `ALM-ENT`, `60` piezas como máximo (`5` bastidores), que
-caben en los [`29` huecos de margen](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-por-la-tapa)
-del almacén.
+La espera de preformas se compara con el espacio que queda en `ALM-ENT`.
+De los 29 huecos por encima del mínimo, cuatro corresponden a recogida y
+depósito según [intralogística](intralogistica-automatizada.md). A doce piezas
+por bastidor quedan 300 piezas netas (`plazo-reparto-u45.json#/alm_ent`).
 
-**Causa.** El pico nace en `CUL-03`, no en falta de cámara, y tiene dos orígenes:
-las averías de las lavadoras, más frecuentes mientras la cola crece que en el
-conjunto del año, y la espera de personal, que las pausas agravan. Al relevar las
-pausas, el bloqueo de los bancos de `CUL-02` cae de `1.860–2.256` a `657–831 h` de
-banco al año y la espera de personal en las lavadoras, de unas `1.550` a `1.000 h`.
-Las horas de avería casi no cambian, así que el relevo reduce el problema, pero no
-lo elimina.
+Sin bajas el máximo es de cuatro bastidores. Con bajas y averías solo
+mecánicas se llega a 26 (`#/casos/c54.5_cov4_r100_s20261131_bajas`).
+El pico cabe con la [condición de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
+No se ha simulado la coincidencia entre entregas e inventario.
 
-**Relevo de pausas.** También cumple 6/6 (margen mínimo `8,7 h`) y reduce el
-bloqueo de `CUL-01-CIERRES` a un máximo de `59,3 h`. No mejora el margen en todas las
-trayectorias y la espera en `ALM-ENT` llega a `96` piezas (`8` bastidores). Se
-recomienda para la operación, pero el plazo no depende de él.
-
-La ocupación de los `79` puestos directos está en `/ocupacion` de cada caso.
+Las seis trayectorias de referencia registran la ocupación de los 79
+puestos directos en `/ocupacion` de cada caso.
 Con relevo en `CUL-03`, sus `470 h` de pausa se imputan a `CUL`, que cede a la
 persona que cubre; el total de directos no cambia.
 `Manual` incluye de forma conservadora `~4.717 h/año` de reglaje automático en
@@ -705,16 +694,22 @@ disponible incluye esperas de sincronización y no equivale a personal retirable
   corte. El sesgo es ligeramente favorable y pequeño frente al margen.
 - `η = 0,9906` común a las tres familias, sin tasas de retrabajo ni rechazo por
   puerta. Las preformas están siempre disponibles.
-- `79` directos con dos personas de culata dedicadas al lavado, la flota del
-  caso comercial y las colas de `CUL-03`, `TAP-02` y `OP-60/110` acotadas a `12`
-  piezas. El barrido de cadencia y mantenimiento no acota los demás buffers de
-  culata; la opción adoptada se comprueba aparte con
-  [todos finitos](#cola-de-cul-02-y-ocupación-del-personal-directo).
+- Dos trayectorias adicionales usan las bajas netas de cada turno del
+  [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol) con reservas
+  para el 7,71 % de absentismo. Se descuentan las bajas de producción por
+  grupo o zona y las de mantenimiento por especialidad. Las intervenciones
+  iniciadas se terminan y la siguiente asignación depende de los presentes.
+  El vaciado previo a agosto conserva el último equipo y el calendario de bajas
+  se reanuda al abrir. Las bajas de calidad, manutención y coordinación
+  se valoran en el cuadrante, fuera del caudal simulado.
 - Los retornos, el laboratorio con incidencias y las interrupciones de
   suministro se mantienen como sensibilidades.
 
-Para reproducir el cierre y el ajuste, ejecutar
-`scripts/uv.ps1 run --locked python` con cada uno de los dos scripts.
+Para comprobar el circuito completo se ejecuta
+`scripts/uv.ps1 run --locked python scripts/simulacion/validar_plazo_reparto_u45.py --nivel0`.
+Se omite `--nivel0` solo para recalcular el año. El balance de posiciones
+de `/reserva_culata` se obtiene de los picos guardados y de la cadencia,
+sin volver a simular.
 
 ## Comprobaciones exploratorias del piloto ampliado
 

@@ -126,18 +126,19 @@ def cuadrante(
     return {"ausencia": ausencia, "roles": roles, "total": total}
 
 
-def calcular() -> dict:
-    """Construye el cuadrante base, las ausencias y el tercer conductor."""
-    laboral = datos.load(COSTES_LABORAL)
-    sup08 = datos.load(VALIDACION_SUP08)
+def presencial_por_rol(entrega_presencial: dict[str, int]) -> dict[str, int]:
+    presencial: dict[str, int] = {}
+    for puesto, n in entrega_presencial.items():
+        rol = ROL_RELEVO[puesto]
+        presencial[rol] = presencial.get(rol, 0) + n
+    return presencial
+
+
+def _calcular_escenarios(laboral: dict, sup08: dict) -> tuple[dict, dict]:
     entradas = laboral["parametros_internos_nivel_1"]
     puestos = {**entradas["puestos_turno"]["directos"], **entradas["puestos_turno"]["indirectos"]}
     relevo = sup08["conciliacion_relevo"]
-    presencial: dict[str, int] = {}
-    for puesto, n in relevo["organizacion"]["entrega_presencial"].items():
-        rol = ROL_RELEVO[puesto]
-        presencial[rol] = presencial.get(rol, 0) + n
-
+    presencial = presencial_por_rol(relevo["organizacion"]["entrega_presencial"])
     apertura = entradas["apertura_h_anuales"]
     solape_h = relevo["horas"]["relevo"]["solape_en_puesto_min"] / 60.0
     sensibilidades = laboral["sensibilidades"]
@@ -166,10 +167,36 @@ def calcular() -> dict:
         caso = cuadrante(dotacion, presencial, apertura, solape_h, jornada, ausencia)
         caso["taquillas_libres"] = taquillas - caso["total"]["personas_nomina"]
         escenarios[nombre] = caso
+    return escenarios, presencial
 
+
+def _nominativo(caso: dict, calendario: dict) -> dict:
+    puestos = {r: v["puestos_turno"] for r, v in caso["roles"].items()}
+    nomina = {r: v["personas_nomina"] for r, v in caso["roles"].items()}
+    return prog.construir_y_verificar_cuadrante(puestos, nomina, pausa_indirectos(puestos), calendario)
+
+
+def construir_cuadrante_escenario(nombre: str, calendario: dict) -> dict:
+    """Genera asignaciones y competencias de un solo escenario del cuadrante."""
+    escenarios, _ = _calcular_escenarios(datos.load(COSTES_LABORAL), datos.load(VALIDACION_SUP08))
+    return _nominativo(escenarios[nombre], calendario)
+
+
+def calcular() -> dict:
+    """Construye el cuadrante base, las ausencias y el tercer conductor."""
+    laboral = datos.load(COSTES_LABORAL)
+    sup08 = datos.load(VALIDACION_SUP08)
+    entradas = laboral["parametros_internos_nivel_1"]
+    relevo = sup08["conciliacion_relevo"]["horas"]
+    apertura = entradas["apertura_h_anuales"]
+    solape_h = relevo["relevo"]["solape_en_puesto_min"] / 60.0
+    escenarios, presencial = _calcular_escenarios(laboral, sup08)
+    jornada = laboral["sensibilidades"][ESCENARIOS_AUSENCIA[0]]["parametros"]["jornada_h"]
+    peor = escenarios[ESCENARIOS_AUSENCIA[-1]]["ausencia"]
+    taquillas = sup08["aforos_y_recintos_pb"]["taquillas"]["diseno"]
     turnos = apertura / TURNO_H
     indirectos = sum(entradas["puestos_turno"]["indirectos"].values())
-    pausa_min = relevo["horas"]["pausa"]["operativa_piloto_min"]
+    pausa_min = relevo["pausa"]["operativa_piloto_min"]
 
     calendario_2025 = prog.construir_calendario_anual_2025()
     if calendario_2025["turnos_anuales"] != turnos:
@@ -177,7 +204,7 @@ def calcular() -> dict:
 
     # La nómina cov4 de la validación de SUP-08 y la del cuadrante salen de la misma regla
     nomina_sup08 = sup08["aforos_y_recintos_pb"]["taquillas"]["nomina_cov4_por_escenario"]
-    for nombre in ausencias:
+    for nombre in ("base_sin_ausencias", *ESCENARIOS_AUSENCIA):
         if nomina_sup08[nombre] != escenarios[escenario_cov4(nombre)]["total"]["personas_nomina"]:
             raise ValueError(f"La nómina cov4 de SUP-08 no concilia con el cuadrante en {nombre}")
 
@@ -187,14 +214,9 @@ def calcular() -> dict:
         "3_ausencias_ampliadas_neta_7_71pct",
         "tres_conductores",
         "tres_conductores_con_ausencias_ampliadas",
-        *(escenario_cov4(nombre) for nombre in ausencias),
+        *(escenario_cov4(nombre) for nombre in ("base_sin_ausencias", *ESCENARIOS_AUSENCIA)),
     ):
-        roles_esc = escenarios[nombre_esc]["roles"]
-        puestos_esc = {r: v["puestos_turno"] for r, v in roles_esc.items()}
-        nomina_esc = {r: v["personas_nomina"] for r, v in roles_esc.items()}
-        cuad_nom = prog.construir_y_verificar_cuadrante(
-            puestos_esc, nomina_esc, pausa_indirectos(puestos_esc), calendario_2025
-        )
+        cuad_nom = _nominativo(escenarios[nombre_esc], calendario_2025)
         verificacion_nominativa[nombre_esc] = {
             "personas_nomina": escenarios[nombre_esc]["total"]["personas_nomina"],
             "taquillas_libres": escenarios[nombre_esc]["taquillas_libres"],
@@ -203,23 +225,23 @@ def calcular() -> dict:
         }
 
     puestos_base = {r: v["puestos_turno"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()}
-    nom_base_289 = {r: v["personas_nomina"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()}
-    nom_abs_309 = {
+    nom_base = {r: v["personas_nomina"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()}
+    nom_abs = {
         r: v["personas_nomina"]
         for r, v in escenarios["3_ausencias_ampliadas_neta_7_71pct"]["roles"].items()
     }
     absentismo_2_cond = prog.simular_absentismo_y_polivalencia(
-        puestos_base, nom_base_289, nom_abs_309, peor, pausa_indirectos(puestos_base), calendario_2025
+        puestos_base, nom_base, nom_abs, peor, pausa_indirectos(puestos_base), calendario_2025
     )
 
     puestos_3c = {r: v["puestos_turno"] for r, v in escenarios["tres_conductores"]["roles"].items()}
-    nom_3c_292 = {r: v["personas_nomina"] for r, v in escenarios["tres_conductores"]["roles"].items()}
-    nom_3c_313 = {
+    nom_3c = {r: v["personas_nomina"] for r, v in escenarios["tres_conductores"]["roles"].items()}
+    nom_3c_abs = {
         r: v["personas_nomina"]
         for r, v in escenarios["tres_conductores_con_ausencias_ampliadas"]["roles"].items()
     }
     absentismo_3_cond = prog.simular_absentismo_y_polivalencia(
-        puestos_3c, nom_3c_292, nom_3c_313, peor, pausa_indirectos(puestos_3c), calendario_2025
+        puestos_3c, nom_3c, nom_3c_abs, peor, pausa_indirectos(puestos_3c), calendario_2025
     )
 
     cov4 = escenarios[escenario_cov4("base_sin_ausencias")]
@@ -269,21 +291,9 @@ def calcular() -> dict:
         "escenarios": escenarios,
         "verificacion_nominativa_por_escenario": verificacion_nominativa,
         "absentismo_y_polivalencia": {
-            "dos_conductores_289_vs_309": absentismo_2_cond,
-            "tres_conductores_292_vs_313": {
-                "cuadrante_base_292_sin_reserva_ante_absentismo": absentismo_3_cond[
-                    "cuadrante_base_289_sin_reserva_ante_absentismo"
-                ],
-                "cuadrante_absentismo_con_reserva": absentismo_3_cond[
-                    "cuadrante_absentismo_con_reserva"
-                ],
-            },
-            "cov4_292_vs_312": {
-                "cuadrante_base_292_sin_reserva_ante_absentismo": absentismo_cov4[
-                    "cuadrante_base_289_sin_reserva_ante_absentismo"
-                ],
-                "cuadrante_absentismo_con_reserva": absentismo_cov4["cuadrante_absentismo_con_reserva"],
-            },
+            "dos_conductores": absentismo_2_cond,
+            "tres_conductores": absentismo_3_cond,
+            "cov4": absentismo_cov4,
             "matriz_minima_polivalencia": absentismo_2_cond["matriz_minima_polivalencia"],
         },
         "alcance": (
@@ -298,11 +308,7 @@ def calcular() -> dict:
 
 def exportar_asignaciones_csv(escenario: str, destino: Path) -> int:
     """Genera en disco el detalle persona × fecha × turno del escenario indicado."""
-    res = calcular()
-    roles_esc = res["escenarios"][escenario]["roles"]
-    puestos_esc = {r: v["puestos_turno"] for r, v in roles_esc.items()}
-    nomina_esc = {r: v["personas_nomina"] for r, v in roles_esc.items()}
-    cuad = prog.construir_y_verificar_cuadrante(puestos_esc, nomina_esc, pausa_indirectos(puestos_esc))
+    cuad = construir_cuadrante_escenario(escenario, prog.construir_calendario_anual_2025())
     destino.parent.mkdir(parents=True, exist_ok=True)
     with destino.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(

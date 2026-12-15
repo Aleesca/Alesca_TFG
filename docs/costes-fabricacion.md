@@ -34,7 +34,7 @@ y no las reabre:
   manteniendo fijos los `304` certificados por lote) queda cuantificado como
   sensibilidad en la
   [consolidación final](#incertidumbres-críticas-que-pueden-cambiar-la-lectura-del-coste).
-  El [coste de entrega en plazo](#coste-de-entrega-en-plazo-541-pzh-cov4-v300000)
+  El [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000)
   añade los cupos del corte anual. **No queda ningún otro escenario de volumen
   pendiente.**
 - **Piezas, preformas, rutas y equipos:** culata (`AlSi7MgCu0.5 T5`), tapa de
@@ -242,19 +242,21 @@ Cálculo reproducible en [`calcular_costes_laboral.py`](../scripts/fabricacion/c
 
 ### Parámetros internos de partida y base salarial/TGSS (Nivel 1 y Nivel 2)
 
-Según [dimensionado de plantilla](dimensionado-plantilla.md) y `data/fabricacion/resultados/cobertura-turno-u45.json`: **`88` puestos/turno** en `5.640 h/año` (`3` turnos × `8 h`, sin multiplicar por `3`; fuera `SUP-08` `P2/P3` y recepción). **Directos (`79`/turno):** `45` culata (`41 + 4` `REC-AL`), `17` tapa (`13 + 4` `REC-AL`), `17` cigüeñal (`OP-10..140`) sobre `300.000` buenas/año por familia (`303.461` entradas y `304` destructivas absorbidas). **Indirectos en bolsa planta (`9`/turno, sin reparto):** `2` conductores de manutención residual según el [dimensionado AGV/AMR](intralogistica-automatizada.md), `3` mantenedores propios (`1+1+1`), `2` calidad/metrología (`SUP-03` + verificador) y `2` utillaje/coordinación (`SUP-04` + coordinador). Las **`4.844,0 h/año`** de preventivo fuera de turno (sábados, agosto, `FEM 4.004`) quedan en **Bloque 4.4** para respetar `80 h/año` de extras (`ET art. 35.2`). Equivalencia en nómina: `P_eq = n × H / (J × (1 − a))` y `P_nom = techo(P_eq)` por rol no intercambiable, con **`a = 0 %`** en base (`+6` correturnos en `U-45`).
+La base de comparación `cov3` valora `88` puestos por turno en `5.640 h/año` de apertura. Los `79` directos del [reparto adoptado](../scripts/plantilla/reparto_u45.py) se imputan a culata, tapa y cigüeñal como `47/17/15`, con cuatro puestos de `REC-AL` asignados inicialmente a cada familia de aluminio (`/parametros_internos_nivel_1/puestos_turno`). La consolidación redistribuye el coste de esa recepción según su carga. La bolsa de planta recoge manutención residual, mantenimiento de turno, calidad, utillaje y coordinación. El cuarto mantenedor de `cov4` se valora en el [cierre de entrega](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000). Las `4.844 h/año` de preventivo externo quedan en el [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000).
+
+La equivalencia de nómina parte de `P_eq = n × H / (J × (1 − a))` y redondea hacia arriba por rol. La base toma `a = 0 %`. El [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol) comprueba además la cobertura de los relevos presenciales y las reservas.
 
 Se aplica el **Convenio del Metal de Cuenca (`2025–2028`)** (BOP Cuenca n.º 27, `2026-03-04`, `J = 1.774 h/año` en `2026`, `22` días vacaciones, `3` pagas extras, plus grupo `243,75 d/año`, turnicidad `10 % SB`, nocturnidad `25 %` sobre `(núcleo + PG)/J` en `650,0 h/año`) y **TGSS `2026`** de **`33,45 %`** (`30,65 %` ordinaria incl. MEI `0,75 %` + `2,80 %` AT/EP Div. 29 `29.32`; todos los grupos entre bases mínima y máxima, solidaridad `0,00 €`). Los unitarios de empresa van de **`27.466,77 €/año`** (`6 II`) a **`32.365,58 €/año`** (`3`; peón `7`: `26.933,81 €/año`) en `#/coste_unitario_por_grupo_2026`.
 
 ### Coste laboral estimado, sensibilidades y límites (`results/costes/costes-laboral-v300000.json`)
 
-En base (`a = 0 %`, `J = 1.774 h`, TGSS `33,45 %`, `#/totales_base_a0/central`):
-
-- **Laboral directo (`79` puestos/turno, `251,16` `P_eq`, `254` `P_nom`, grupo central `6 I`):** **`7.229.012,72 €/año`** (`mín. 6.976.559,58` – `máx. 7.449.997,80`): **Culata `4.098.337,92 €/año`** (`13,66 €/pz`), **Tapa `1.565.337,40 €/año`** (`5,22 €/pz`) y **Cigüeñal `1.565.337,40 €/año`** (`5,22 €/pz`). La imputación `4+4` de `REC-AL` es provisional en este bloque y queda repartida por uso (`73,78 %` / `26,22 %`) en la [consolidación](#claves-de-reparto-por-uso-aplicadas-en-la-consolidación).
-- **Laboral indirecto en bolsa planta (`9` puestos/turno, `28,61` `P_eq`, `35` `P_nom`, sin reparto):** **`1.062.382,42 €/año`** (`mín. 1.033.910,36` – `máx. 1.088.469,54`; manutención `205.314,90 €`, mantenimiento `363.379,92 €`, calidad `243.098,64 €`, utillaje/coord. `250.588,96 €`).
-- **Total Bloque 2 — Planta:** **`8.291.395,14 €/año`** (`mín. 8.010.469,94` – `máx. 8.538.467,34`; `289` `P_nom`, `279,77` `P_eq`; ref. informativa agregada `9,21 €/pieza buena` sobre `900.000`, sin asignar la bolsa indirecta).
-
-Las siete sensibilidades (`#/sensibilidades`) recorren desde **`8.015.927,90 €/año`** (FTE continuo `279,77`, `−275.467,24 €`) hasta **`8.860.608,74 €/año`** (ausencias ampliadas `a = 7,71 %`, `+569.213,60 €`, `309` pers.), pasando por IT neta `6,39 %` (`8.718.305,34 €/año`, `304` pers.), AT/EP Div. 25 `34,50 %` (`+65.237,05 €`) y jornada `2028` `1.770 h` (`−1.007,83 €`, `289` pers.) y tres conductores residuales en vez de dos (`+87.992,10 €/año`, `292` pers.). En contraste regional no adoptado (`#/contraste_etcl_no_adoptado`), INE ETCL `6061` CLM marca `38.734,83 €/año` (`4T 2025`, `71–84 %` en unitarios sin antigüedad ni complementos). Límites: no diseña cuadrante ni rotación, `U-45` ya absorbe pausas de `20 min` (`+6` correturnos), AT/EP depende del CNAE-2025 comunicado a TGSS y `SUP-08`/`4.4`/reparto quedan fuera. Consulta: `buscar_contexto.py --leer results/costes/costes-laboral-v300000.json --pointer /totales_base_a0/central` (y `/sensibilidades`, `/coste_unitario_por_grupo_2026`, `/fuentes`).
+La base central de comparación suma **`8.262.934,46 €/año`** para `288`
+personas (`/totales_base_a0/central/total_planta`). Los desgloses por familia,
+la bolsa indirecta y los extremos salariales están en `/totales_base_a0`.
+Las sensibilidades por ausencias, AT/EP, jornada, redondeo y tercer conductor se
+consultan en `/sensibilidades`. La tasa de AT/EP depende del CNAE-2025 comunicado
+a TGSS. El contraste regional usa INE ETCL `6061` para Castilla-La Mancha
+(`4T 2025`, `/contraste_etcl_no_adoptado`).
 
 Con la misma base salarial y jornada, el paso de `16` a `2` puestos por turno
 en manutención reduce en `44` las personas en nómina y en `1.290.550,80 €/año`
@@ -540,11 +542,10 @@ prorratear `comun_planta` ni dividirlo entre `900.000` piezas.
 
 ### Claves de reparto por uso aplicadas en la consolidación
 
-- **`REC-AL` (Bloque 2):** los `8` puestos/turno comunes de recepción (`26` `P_nom`)
-  se reparten por carga cronometrada de `CUL-R` (`255,0 s`) y `TAP-R` (`90,6 s`)
-  sobre `345,6 s/juego` (`73,7847 %` culata / `26,2153 %` tapa), sustituyendo el
-  `4+4` provisional de Bloque 2 sin alterar el total directo (`7.229.012,72 €/año`
-  en base). Los `9` puestos/turno indirectos (`35` `P_nom`) permanecen en común.
+- **`REC-AL` (Bloque 2).** Se separa la nómina de recepción por mayor resto en
+  el conjunto de aluminio y se imputa según la carga cronometrada de `CUL-R`
+  (`255,0 s`) y `TAP-R` (`90,6 s`). La imputación conserva el total directo.
+  Los puestos indirectos permanecen en común. Véase `/claves_reparto_uso/rec_al`.
 - **Bloque 3 (Energía):** `CUL-03` secado (`132,511 MWh/año`) se imputa a culata
   (`21.612,59 €/año`) y `OP-80` calefacción (`1.011,600 MWh/año`) a cigüeñal
   (`164.991,96 €/año`).
@@ -575,30 +576,14 @@ prorratear `comun_planta` ni dividirlo entre `900.000` piezas.
 
 ### Estimación consolidada (`base_valorada` e intervalo `[mín., máx.]`)
 
-La **`base_valorada`** combina el escenario central/base/lectura de los bloques con
-la cota mínima de las partidas publicadas solo como intervalo (`4.2a` complementos,
-`4.2b` integración y `4.4`). La variante **`base_estricto_equipos`** (sin
-complementos `4.2a` ni `SUP-03`/integración `4.2b`) arroja `11.678.145,29 €/año`
-de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüeñal;
-`1.771.638,25 €/año` común) y `111.084.107,60 €/año` de fabricación en planta.
-
-| Bloque / capa (`base_valorada`, con cota mín. en bloques de intervalo) | Culata (€/año) | Tapa (€/año) | Cigüeñal (€/año) | Común planta (€/año) | Total planta (€/año) | Culata (€/pz) | Tapa (€/pz) | Cigüeñal (€/pz) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **1. Preformas / pieza bruta** | **45.953.319,93** | **13.508.221,98** | **39.944.420,40** | **0,00** | **99.405.962,31** | **153,18** | **45,03** | **133,15** |
-| 2. Laboral de fabricación | 4.274.339,56 | 1.389.335,76 | 1.565.337,40 | 1.062.382,42 | 8.291.395,14 | 14,25 | 4,63 | 5,22 |
-| 3. Energía (ref. parcial) | 21.612,59 | 0,00 | 164.991,96 | 0,00 | 186.604,55 | 0,07 | 0,00 | 0,55 |
-| 4.1. Suelo y nave | 0,00 | 0,00 | 0,00 | 549.610,45 | 549.610,45 | 0,00 | 0,00 | 0,00 |
-| 4.2a. Maquinaria CNC general | 969.281,81 | 93.265,77 | 16.201,77 | 0,00 | 1.078.749,35 | 3,23 | 0,31 | 0,05 |
-| 4.2b. Maquinaria especial y aux. | 84.658,07 | 21.164,52 | 1.098.097,35 | 17.266,74 | 1.221.186,68 | 0,28 | 0,07 | 3,66 |
-| 4.3. Estanterías y manutención | 32.840,22 | 0,00 | 95.452,72 | 141.711,47 | 270.004,41 | 0,11 | 0,00 | 0,32 |
-| 4.4. Mantenimiento ext. y consum. | 194.438,35 | 21.677,17 | 82.921,89 | 15.281,43 | 314.318,84 | 0,65 | 0,07 | 0,28 |
-| **Transformación en planta** | **5.577.170,60** | **1.525.443,22** | **3.023.003,09** | **1.786.252,51** | **11.911.869,42** | **18,59** | **5,08** | **10,08** |
-| **Fabricación en planta** | **51.530.490,53** | **15.033.665,20** | **42.967.423,49** | **1.786.252,51** | **111.317.831,73** | **171,77** | **50,11** | **143,22** |
-
-| Escenario conjunto | Culata (€/año) | Tapa (€/año) | Cigüeñal (€/año) | Común planta (€/año) | Total planta (€/año) | Culata (€/pz) | Tapa (€/pz) | Cigüeñal (€/pz) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Transformación `[mín., máx.]` | 5.427.901,19–5.892.089,35 | 1.476.924,54–1.589.138,42 | 2.968.338,04–3.129.710,84 | 1.649.362,76–1.978.747,44 | 11.522.526,53–12.589.686,05 | 18,09–19,64 | 4,92–5,30 | 9,89–10,43 |
-| Fabricación `[mín., máx.]` | 46.198.353,65–61.867.387,60 | 13.138.247,72–19.070.486,29 | 32.923.168,96–50.685.618,39 | 1.649.362,76–1.978.747,44 | 93.909.133,09–133.602.239,72 | 153,99–206,22 | 43,79–63,57 | 109,74–168,95 |
+La referencia de partida del coste de entrega es la `base_valorada`, con
+**`111.289.371,05 €/año`** de fabricación en planta
+(`/consolidacion/base_valorada/fabricacion_en_planta_total`). Combina los
+escenarios centrales con el mínimo de las partidas valoradas por intervalo
+(`4.2a` complementos, `4.2b` integración y `4.4`). El desglose está en
+`/consolidacion/base_valorada`, la variante sin complementos ni integración
+en `/consolidacion/base_estricto_equipos` y los extremos conjuntos en
+`/consolidacion/intervalo_min_max`.
 
 ### Subactividad operativa (Eje operativo — Proceso)
 
@@ -627,26 +612,13 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
   la flota `AGV/AMR` (`4.3`), `11,2411` equivalentes trabajan sobre `18` activos
   base (`62,45 %`) y `23` físicos (`48,87 %`); los `5` standby `N+1` suponen
   `50.485,10 €/año` (`35.527,80 €` amortización + `14.957,30 €` licencia `AMS`).
-- **Laboral directo (`79` puestos/turno, `254` `P_nom`, `251,1612` `P_eq`):**
-  el redondeo a nómina entera cuesta **`80.793,68 €/año`** directos (`275.467,24 €/año`
-  sobre los `289` `P_nom` totales). La
-  [medición en las condiciones del cierre](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
-  (`54,1 pz/h`, `cov4`, buffers finitos) reparte la nómina directa entre manual,
-  marchas, pausas y resto disponible en
-  `results/costes/costes-cierre-plazo-v300000.json`, clave
-  `/ocupacion_laboral_medida_fase_1/cov4_buffers_finitos`.
-  `Manual` incluye de forma conservadora `~4.717 h/año` (`1,06 %`, `~76.526 €/año`)
-  de reglaje automático en máquina modelado como manual en el DES. El resto
-  disponible no equivale a tiempo libre de una persona concreta ni autoriza a
-  reducir nómina. Según el
-  [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol), dos puestos de
-  culata y uno de cigüeñal se solapan diez minutos por turno. Consumen `352,5 h`
-  de las `5.036 h` contratadas por encima del puesto abierto y dejan `4.683,5 h`
-  de margen antes de ausencias. Su valor proporcional de `5.655,24 €/año` ya está
-  incluido en la nómina directa. Sobre la base de `303.461` entradas, la
-  imputación proporcional de rechazos y destructivas (`3.461 / 303.461 = 1,1405 %`)
-  sobre la nómina completa asciende a `82.447,54 €/año` (no aditiva al redondeo
-  ni al reparto anterior).
+- **Laboral directo.** El redondeo a nómina entera pasa de `251,16` equivalentes
+  a `253` personas (`/subactividad/laboral_directo`). Los relevos presenciales
+  directos consumen `352,5 h` y dejan `2.909,5 h` de margen contratado antes
+  de ausencias (`/subactividad/laboral_directo/relevo_fuera_de_puesto_abierto`).
+  Estas horas ya están incluidas en la nómina. La imputación por rechazos y
+  muestras destructivas es proporcional a las entradas y se consulta en
+  `/subactividad/laboral_directo/fraccion_rechazos_y_destructivas`.
 
 ### Incertidumbres críticas que pueden cambiar la lectura del coste
 
@@ -685,9 +657,9 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
   escalar los `304` certificados fijos por lote) añade **`+40.391,80 €/año`**
   en base (`30.285,71–48.092,06 €/año` en `[mín., máx.]`, `+0,13 €/pieza buena`,
   sin incluir el coste variable de transformación de esas `307` entradas).
-  La base valorada con esa compra asciende a **`111.358.223,53 €/año`**, sin
-  refuerzo ni transformación adicional; ambos entran en el
-  [coste de entrega en plazo](#coste-de-entrega-en-plazo-541-pzh-cov4-v300000).
+  La compra se incorpora al
+  [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000)
+  en `/puente_desde_base_307/pasos_puente/1_hito1_307_preformas`.
 - **Opciones condicionadas, fiscales y exclusiones sin coste cero:**
   el puente `4.2a` (`37` uds) añade `52.736,49 €/año` sin placa (`64.996,04–66.732,81 €/año`
   con placa); `OP-95` condicional añadiría `88.586,89 €` CAPEX / `10.630,43 €/año`
@@ -695,13 +667,13 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
   equipos base `4.2a + 4.2b` (`2.066.211,90 €/año` al `12 %`), pasar a `18` años
   LIS reduce en `1.109.632,31 €/año` (`956.579,59 €/año`) y el multi-turno
   `RD 634/2015` (`56/225`) elevaría `+2.219.264,65 €/año` (`4.285.476,55 €/año`,
-  sujeto a uso habitual > 1 turno y exclusión de uso continuado); en Bloque 2,
-  el absentismo del `5,72–7,71 %` suma `+398.449,52` a `+569.213,60 €/año` (`+14–20`
-  personas). Siguen excluidos sin asumir coste cero los portes externos,
+  sujeto a uso habitual > 1 turno y exclusión de uso continuado). Para el
+  coste de las reservas se usa el escenario `cov4` del cierre. Siguen
+  excluidos los portes externos,
   comercialización, AJD/PCI/acometidas/honorarios de `4.1`, `MODUS` (`12.475,61–13.414,63 €`
   de desembolso inicial), montaje/P&D/FMS de `4.3` y los `10` auxiliares sin plan de `4.4`.
 
-### Coste de entrega en plazo (`54,1 pz/h`, `cov4`, `V300000`)
+### Coste de entrega en plazo (`54,5 pz/h`, `cov4`, `V300000`)
 
 [`calcular_costes_cierre_plazo.py`](../scripts/fabricacion/calcular_costes_cierre_plazo.py)
 publica `results/costes/costes-cierre-plazo-v300000.json` para los cupos del
@@ -732,10 +704,11 @@ siguientes son del registro de cierre salvo que se indique otro.
 
 El intervalo de `cierre_cov4_base` está en
 `/puente_desde_base_307/cierre_cov4_intervalo` (extremos de escenario sin
-cobertura estadística ni probabilidad asignada). La
+cobertura estadística ni probabilidad asignada). En las seis trayectorias sin
+bajas el plazo se cumple con al menos `50,03 h` de margen y la
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
-se resuelve sin obra; sus soportes y cunas no tienen tarifa y quedan excluidos,
-no a coste cero
+cabe con los buffers finitos previstos. Los soportes y cunas quedan pendientes
+de valoración por falta de tarifa
 (`/modificaciones_y_condicionadas/atribuible_a_cov4_en_base/buffers_culata`).
 
 **€ por pieza buena liberada en plazo.** `comun_planta` está incluido en el total
@@ -746,18 +719,27 @@ esperadas con `η` (`eur_pieza_buena/informativo_esperadas_eta`, con las
 cantidades en `/criterio_entrega/buenas_esperadas_eta_por_familia`). Importes
 anuales y unitarios por caso:
 
-- `cierre_cov4_base`: `/tabla_comparativa_eur_pieza_buena/0`; extremos en
-  `/tabla_comparativa_eur_pieza_buena/0/intervalo_min_max`.
+- `cierre_cov4_base` estima **`111.424.191,41 €/año`** con `291` personas en
+  nómina (`/tabla_comparativa_eur_pieza_buena/0`). El refuerzo de mantenimiento
+  añade `90.844,98 €/año` respecto a la base de comparación
+  (`/puente_desde_base_307/pasos_puente/4_refuerzo_mantenimiento_cov4`).
 - Ausencias del `5,72 %`, `6,39 %` y `7,71 %`, sumadas a `cov4`:
   `/tabla_comparativa_eur_pieza_buena/2`,
   `/tabla_comparativa_eur_pieza_buena/3` y
   `/tabla_comparativa_eur_pieza_buena/4`; nómina en
-  `/sustituciones_ausencias_cov4`. Mantienen el reparto discreto por mayor resto
-  sobre la nómina directa de aluminio. El
-  [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol) de
-  `cov4` cumple en los tres casos; el plazo exige además sustituir cada baja de
-  mantenimiento para conservar los cuatro por turno.
-- Contraste `cov3_vent` (mezcla `70/30` y `100 %` de averías mecánicas):
+  `/sustituciones_ausencias_cov4`. Los importes valoran la nómina por rol del
+  [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol). La
+  reserva del escenario ampliado eleva la nómina a `312` personas y añade
+  **`597.674,28 €/año`** al cierre base. En sus dos trayectorias con bajas,
+  incluidas las de mantenimiento, se entregan los cupos en plazo con
+  menos de `48 h` de margen. El pico de espera de `312` piezas supera las
+  `300` piezas de margen neto de `ALM-ENT`. Para encajar ese pico,
+  la [reposición de culata](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
+  se condiciona a los bastidores que coincidan en el almacén
+  (`/criterio_entrega/contraste_con_bajas`).
+- El traslado de preventivo de `cov3_vent` a `50 €/h` cuesta
+  **`116.580,02 €/año`** más que el refuerzo interno `cov4`, sobre la nómina
+  del reparto actual.
   `/tabla_comparativa_eur_pieza_buena/1`, con sus extremos en
   `/tabla_comparativa_eur_pieza_buena/1/intervalo_min_max`. La tarifa alta del
   preventivo externo aplicada solo a las horas trasladadas está en
@@ -767,11 +749,11 @@ anuales y unitarios por caso:
   En el registro de la comparación, las simulaciones y las horas están en
   `/alternativas/cov3_vent`, `/alternativas/cov4` y `/preventivo_externo`.
 
-`cov3_vent` **no es una alternativa de entrega**: con el `100 %` de averías
-mecánicas deja piezas sin liberar
-(`/tabla_comparativa_eur_pieza_buena/1/deficit_100pct_mecanico_piezas`). Sus
-unitarios por familia coinciden con los de `cov4` porque el traslado del
-preventivo va a `comun_planta`.
+La evidencia de plazo de `cov3_vent` procede del reparto anterior a
+`54,1 pz/h`. Una trayectoria con el `100 %` de averías mecánicas dejó piezas
+sin liberar (`/tabla_comparativa_eur_pieza_buena/1/deficit_100pct_mecanico_piezas`).
+El coste del traslado se imputa a `comun_planta`. En el reparto adoptado,
+`cov3_vent` solo se compara económicamente.
 
 **Conciliaciones y límites.**
 
@@ -801,7 +783,12 @@ preventivo va a `comun_planta`.
   inicial de `MODUS` y curso (`software_y_curso_modus_sup03`) y patio oeste con
   vial según CAD (`patio_oeste_y_vial_pci_cad_orientativo`), que no se añade sin
   recalcular la unión con la urbanización de `4.1`.
-- **Ocupación directa medida:** `/ocupacion_laboral_medida_fase_1`.
+- **Ocupación directa medida.** `/ocupacion_laboral_medida` reparte la nómina
+  directa entre trabajo manual, marchas, pausas y disponibilidad con los seis
+  casos sin bajas de `cov4`, relevo de `CUL-03`, cinco zonas de cigüeñal y
+  buffers finitos. El tiempo manual incluye el reglaje automático cuando el
+  DES lo modela como manual. La disponibilidad incluye espera de
+  sincronización y variabilidad, por lo que su valoración no es un ahorro.
 
 ## Orden de desarrollo posterior
 
@@ -815,8 +802,8 @@ fuentes públicas sin solicitar presupuestos.
 3. **Bloque 2 — Laboral de fabricación (`V300000`):** **completado**
    (`2026-12-06`) con coste empresa anual `2026` del Convenio del Metal de
    Cuenca (`2025–2028`) y cotización TGSS `2026` para la dotación operativa
-   adoptada (`88` puestos/turno en `5.640 h/año`, `79` directos trazados por
-   familia y `9` indirectos en bolsa de planta sin reparto), cerrando el corte
+   de comparación (`88` puestos/turno en `5.640 h/año`, `79` directos trazados
+   por familia y `9` indirectos en bolsa de planta), cerrando el corte
    de mantenimiento propio frente a las `4.844,0 h/año` fuera de turno
    (valoradas en `4.4`).
 4. **Bloque 4.2a — Maquinaria CNC general:** base de 51 máquinas y complementos de Nivel 3 conciliados. El puente queda fuera del total parcial.
@@ -830,21 +817,17 @@ fuentes públicas sin solicitar presupuestos.
 8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** estimación anual de Nivel 3 para los 104 activos del plan preventivo, una cesta parcial de reposición y la calibración del rugosímetro. No se imputan horas de preventivo a los diez auxiliares sin tiempos asignados.
 9. **Eje operativo — Proceso y consolidación (`V300000`):** **completado**
    en [`calcular_costes_consolidados.py`](../scripts/fabricacion/calcular_costes_consolidados.py)
-   (`results/costes/costes-consolidados-v300000.json`). Consolida transformación
-   (`11.911.869,42 €/año` en `base_valorada`; `11.522.526,53–12.589.686,05 €/año`)
-   y fabricación en planta (`111.317.831,73 €/año`; `93.909.133,09–133.602.239,72 €/año`)
-   manteniendo visible `comun_planta` (`1.786.252,51 €/año`) sin prorratear,
-   cuantifica la subactividad aditiva de las `79` máquinas (`20,25 %` base) y
-   las `254` `P_nom` directas, y documenta las incertidumbres críticas (energía,
-   solapamientos de preformas, `+307` preformas del Hito 1 y opciones/fiscales).
-10. **Cierre de entrega en plazo (`54,1 pz/h`, `cov4`, `V300000`):** **completado**
+   (`results/costes/costes-consolidados-v300000.json`). Los totales por bloque
+   y la bolsa de planta figuran en `/consolidacion`, y la subactividad de
+   equipos y personal en `/subactividad`.
+10. **Cierre de entrega en plazo (`54,5 pz/h`, `cov4`, `V300000`):** **completado**
     en [`calcular_costes_cierre_plazo.py`](../scripts/fabricacion/calcular_costes_cierre_plazo.py)
     (`results/costes/costes-cierre-plazo-v300000.json`) y
     [`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
     (`results/costes/comparativa-refuerzo-mantenimiento-v300000.json`).
     Cuantifica el puente desde `base_valorada` hasta `cierre_cov4_base`
-    (`comun_planta` incluido y sin repartir en `€/pz`), compara `cov4` frente a
-    `cov3_vent`, integra la ocupación directa medida y concilia energía,
+    (`comun_planta` incluido y sin repartir en `€/pz`), compara el coste de
+    `cov4` con el traslado de preventivo, integra la ocupación directa medida y concilia energía,
     consumibles, alcance de proveedor y partidas condicionadas (con los
     portapiezas de culata excluidos por falta de tarifa). Las claves de cada resultado están
-    en el [coste de entrega en plazo](#coste-de-entrega-en-plazo-541-pzh-cov4-v300000).
+    en el [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000).
