@@ -214,10 +214,11 @@ cómputo como tiempo efectivo depende de convenio o contrato.
 El solape íntegro de `79` puestos × `10 min` × `705` turnos serían
 `9.282,5 h/año`, por encima de las `5.036 h` de exceso contratado en directos.
 El selectivo requiere `352,5 h` directas y `470 h` indirectas, frente a excesos
-de `5.036` y `11.330 h`. Es una comparación anual agregada, pendiente del
-cuadrante por función. El piloto DES y el desglose de
-[costes](costes-fabricacion.md#subactividad-operativa-eje-operativo--proceso)
-siguen calculados con `10 min` en todos los puestos.
+de `5.036` y `11.330 h`, ya verificadas en el
+[cuadrante por rol](dimensionado-plantilla.md#cuadrante-anual-por-rol) y
+recogidas en [costes](costes-fabricacion.md#subactividad-operativa-eje-operativo--proceso)
+(`352,5 h` y `5.655,24 €/año` en nómina directa). El piloto DES sigue simulando
+el solape de `10 min` en todos los puestos.
 
 ##### Dotación sanitaria, vestuarios y taquillas
 
