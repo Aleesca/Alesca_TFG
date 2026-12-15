@@ -809,11 +809,15 @@ las `23` esperas finitas respetan su tope (`13` lo alcanzan: `WIP-CUL-1` `8/24`,
 tres colas acotadas a `12` pz (`CUL-03` `12/12`, `TAP-02` `4/12` nom. / `12/12`
 av., `OP-60/110` `12/12`, salida de `OP-60/110` abierta) con vaciado completo.
 
+En el corte anual se añaden los
+[cuatro límites de culata](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo):
+soportes en la banda frontal de `CUL-01` y tres cunas más en el bloque de `WIP-CUL-1`.
+
 ## Decisiones y datos pendientes
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
-| Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; verificar la retirada de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías); asignar espacio para la [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo) (refuerzo de mantenimiento cerrado en [`cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4)) | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
+| Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; verificar la retirada de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías) | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
 | Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
 | Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
 | Detalle `SUP-08`, aseos y aparcamiento | Oficinas, saneamiento, ventilación y franja peatonal de los [núcleos de taller](#núcleos-de-aseos-de-taller), `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+19` plazas de holgura en turno en `SUP-08` con `cov4`, sin revalidar duchas, aseos ni comedor para `89` puestos) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `207`/`240` con el refuerzo `cov4`) | Distribución interior y plazas |

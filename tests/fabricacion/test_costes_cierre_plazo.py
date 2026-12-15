@@ -31,7 +31,7 @@ def test_puente_y_denominadores_propios(entradas, modelo):
         entradas["costes"]["comparativa_mant"]["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["costes"]["central"]["incremento_eur"]
     )
     assert pasos["5_modificaciones_equipos_obra_cov4"]["detalle"]["aparcamiento_y_vestuarios_eur"] == 0.0
-    assert pasos["5_modificaciones_equipos_obra_cov4"]["detalle"]["cola_cul02_fase_1_riesgo_09"]["capex_eur"] is None
+    assert pasos["5_modificaciones_equipos_obra_cov4"]["detalle"]["buffers_culata"]["capex_eur"] is None
 
     capas = puente["capas_cierre_cov4_base"]
     for col in mod.COLUMNAS:

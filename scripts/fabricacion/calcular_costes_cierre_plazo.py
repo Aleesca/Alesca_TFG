@@ -353,15 +353,11 @@ def _calcular_sustituciones_cov4(e: dict, claves: dict) -> dict:
 
 
 def _modificaciones_y_partidas_condicionadas(e: dict) -> dict:
-    """Recoge modificaciones de cov4 (0 € aparcamiento/vestuarios, CUL-02 sin cifra) y partidas condicionadas aparte."""
+    """Recoge modificaciones de cov4 (0 € aparcamiento/vestuarios, portapiezas de CUL-02 sin tarifa) y partidas condicionadas aparte."""
     comp = e["costes"]["comparativa_mant"]
     inc = e["consolidado"]["incertidumbres_criticas"]["opciones_condicionadas_y_fiscales"]
     esp = e["costes"]["especial"]
-    cola_sin_cota = [v for k, v in e["op"]["cola_ocupacion"]["casos"].items() if k.endswith("_sin_cota")]
-    cola_con_cota = [v for k, v in e["op"]["cola_ocupacion"]["casos"].items() if k.endswith("_cul02_4")]
-    min_sc = min(c["cola_cul02_max"] for c in cola_sin_cota)
-    max_sc = max(c["cola_cul02_max"] for c in cola_sin_cota)
-    max_cc_sal = max(c["salida_cul01_cierres_max"] for c in cola_con_cota)
+    finitos = [v for k, v in e["op"]["cola_ocupacion"]["casos"].items() if k.endswith("_finitos")]
     area_patio = PATIO_VIAL_CAD_M2["union_total_m2"]
     patio_capex = {}
     for esc, pem_m2 in emp_mod.URB_PEM_M2.items():
@@ -385,15 +381,14 @@ def _modificaciones_y_partidas_condicionadas(e: dict) -> dict:
                 "libres_cov4_a0": int(comp["plantilla_y_coste_incremental_cov4"]["base_sin_ausencias"]["taquillas_libres_cov4"]),
                 "libres_cov4_7_71pct": int(comp["plantilla_y_coste_incremental_cov4"]["3_ausencias_ampliadas_neta_7_71pct"]["taquillas_libres_cov4"]),
             },
-            "cola_cul02_fase_1_riesgo_09": {
-                "estado": "modificacion_espacial_o_obra_pendiente_sin_cifra",
+            "buffers_culata": {
+                "sin_ampliar_superficie_ni_obra": all(c["cumple"] for c in finitos),
                 "capex_eur": None,
                 "eur_ano": None,
-                "cola_max_sin_cota_piezas": [min_sc, max_sc],
-                "salida_cul01_cierres_max_cota_4_piezas": max_cc_sal,
+                "casos_que_cumplen": [sum(c["cumple"] for c in finitos), len(finitos)],
                 "nota": (
-                    f"Sin huella de cuna definida para los picos observados ({min_sc}-{max_sc} piezas sin cota; "
-                    f"hasta {max_cc_sal} en salida de CUL-01-CIERRES con cota 4); no se inventa CAPEX ni se asume coste cero."
+                    "Los soportes y cunas añadidos son portapiezas sin tarifa publicada: "
+                    "quedan excluidos del total, no a coste cero."
                 ),
             },
         },
@@ -533,8 +528,8 @@ def _conciliaciones(
 def _ocupacion_laboral_medida(e: dict) -> dict:
     """Integra la ocupación manual y marchas de Fase 1 sobre la nómina directa."""
     casos = e["op"]["cola_ocupacion"]["casos"]
-    sin_cota = [v for k, v in casos.items() if k.endswith("_sin_cota")]
-    con_cota = [v for k, v in casos.items() if k.endswith("_cul02_4")]
+    finitos = [v for k, v in casos.items() if k.endswith("_finitos")]
+    con_relevo = [v for k, v in casos.items() if k.endswith("_finitos_relevo")]
     nomina_dir = float(e["costes"]["laboral"]["totales_base_a0"]["central"]["subtotal_directo_planta"]["coste_anual_eur"])
 
     def resumir_bloque(lista: list[dict]) -> dict:
@@ -592,8 +587,8 @@ def _ocupacion_laboral_medida(e: dict) -> dict:
     return {
         "referencia_nomina_directa_eur_ano": nomina_dir,
         "anterior_estatico_consolidado": e["consolidado"]["subactividad"]["laboral_directo"]["valoracion_brecha_laboral_directa"],
-        "medido_fase_1_cov4_sin_cota_cul02": resumir_bloque(sin_cota),
-        "contraste_fase_1_cov4_cul02_cota_4": resumir_bloque(con_cota),
+        "cov4_buffers_finitos": resumir_bloque(finitos),
+        "cov4_buffers_finitos_y_relevo_cul03": resumir_bloque(con_relevo),
         "nota_metodologica": (
             "manual_h del DES incluye de forma conservadora el reglaje automático en máquina modelado como manual "
             "(~4.717 h/año, ~1,06 % del puesto abierto); el denominador de puesto abierto cubre el calendario anual "
@@ -631,7 +626,7 @@ def verificar_invarianzas(resultado: dict) -> None:
             if fila["eur_pieza_buena"][den]["comun_planta"] is not None or fila["eur_pieza_buena"][den]["total_planta"] is not None:
                 raise ValueError(f"Prorrateo indebido de común/total en {fila['id']}/{den}")
 
-    val_lab = resultado["ocupacion_laboral_medida_fase_1"]["medido_fase_1_cov4_sin_cota_cul02"]["valoracion_nomina_directa_eur_ano"]
+    val_lab = resultado["ocupacion_laboral_medida_fase_1"]["cov4_buffers_finitos"]["valoracion_nomina_directa_eur_ano"]
     if val_lab["total"] != resultado["ocupacion_laboral_medida_fase_1"]["referencia_nomina_directa_eur_ano"]:
         raise ValueError("La valoración de ocupación DES no cuadra con la nómina directa")
 

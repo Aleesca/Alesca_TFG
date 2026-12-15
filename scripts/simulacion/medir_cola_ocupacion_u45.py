@@ -1,7 +1,7 @@
 """Cola de CUL-02 y ocupación del personal directo en las condiciones del cierre.
 
 Repite las trayectorias anuales de 54,1 pz/h con ``cov4`` (tres semillas, dos
-repartos) sin cota en la cola de CUL-02 y con las cotas de ``COTAS_CUL02``.
+repartos) con buffers de culata abiertos, finitos y finitos con relevo.
 Unos 10 minutos por trayectoria, hasta ocho en paralelo.
 
 Ejecutar con:
@@ -19,12 +19,13 @@ from simular_cobertura_turno_u45 import PAUSA_S, TURNO_S
 
 DESTINO = "data/fabricacion/resultados/cola-ocupacion-u45.json"
 CADENCIA, MANTENIMIENTO = 54.1, "cov4"
-# Cotas de la cola previa a CUL-02, en piezas. ``None`` es sin cota; 4 piezas
-# equivale al lote mínimo de transporte (una cuna de 4 piezas).
-COTAS_CUL02 = (None, 4)
+# sin_cota: buffers de culata abiertos. finitos: una cuna ante CUL-02, dos soportes por
+# máquina en la entrada de BRUTO y la salida de CIERRES, y dos cunas tras CUL-02.
+# finitos_relevo: además, una persona de CUL cubre las pausas de CUL-03.
+VARIANTES = ("sin_cota", "finitos", "finitos_relevo")
 
 
-def ocupacion(por_grupo, horas):
+def ocupacion(por_grupo, horas, relevo=False):
     """Reparte las horas de puesto en manual, marcha, pausa y resto disponible."""
     grupos = {
         g: {
@@ -36,6 +37,10 @@ def ocupacion(por_grupo, horas):
         }
         for g, x in por_grupo.items()
     }
+    if relevo:
+        relevo_h = 2 * horas * PAUSA_S / TURNO_S
+        grupos["CUL"]["pausa_h"] += relevo_h
+        grupos["lavado_culata"]["pausa_h"] -= relevo_h
     grupos["total_directos"] = {
         k: math.fsum(x[k] for x in grupos.values())
         for k in next(iter(grupos.values()))
@@ -49,7 +54,7 @@ def ocupacion(por_grupo, horas):
     return grupos
 
 
-def resumir(trayectoria):
+def resumir(trayectoria, relevo=False):
     """Entrega, cola de CUL-02 y ocupación de una trayectoria."""
     evaluacion = ajuste.evaluar(trayectoria, ajuste.criterio_riesgo())
     return {
@@ -62,6 +67,13 @@ def resumir(trayectoria):
                 "wip_cul_1_max",
                 "salida_cul01_cierres_max",
                 "bloqueo_cul01_cierres_h",
+                "bloqueo_cul01_a_h",
+                "bloqueo_cul01_bruto_h",
+                "espera_alm_ent_max",
+                "picos_plazas",
+                "picos_nodos_culata",
+                "estado_pico_cul02",
+                "detalle_culata_h",
                 "vaciado_agosto_h",
             )
         },
@@ -71,15 +83,22 @@ def resumir(trayectoria):
         "deficit_liberadas": {
             f: x["deficit_liberadas"] for f, x in evaluacion["por_familia"].items()
         },
-        "ocupacion": ocupacion(trayectoria["personal_por_grupo"], ajuste.HORAS),
+        "ocupacion": ocupacion(trayectoria["personal_por_grupo"], ajuste.HORAS, relevo),
     }
 
 
 def main():
     """Simula todos los casos y publica el resultado completo en SQLite."""
+    _, parque, _, opciones = ajuste.piloto._entradas(enlaces_cul01_completos=True)
+    plazas = {
+        "CUL-01-CIERRES:salida": ajuste.piloto.SOPORTES_LOCALES_CUL01 * parque["CUL-01-CIERRES"],
+        "CUL-01-BRUTO:entrada": ajuste.piloto.SOPORTES_LOCALES_CUL01 * parque["CUL-01-BRUTO"],
+        "CUL-02:salida": opciones["plazas"]["CUL-03:salida"],
+    }
+    cota = ajuste.piloto.PIEZAS_CUNA
     casos = [
-        (cota, (CADENCIA, MANTENIMIENTO, reparto, semilla))
-        for cota in COTAS_CUL02
+        (variante, (CADENCIA, MANTENIMIENTO, reparto, semilla))
+        for variante in VARIANTES
         for reparto in ajuste.REPARTOS_MEC
         for semilla in ajuste.SEMILLAS
     ]
@@ -89,14 +108,17 @@ def main():
             ejecutor.submit(
                 ajuste.simular_anual,
                 especificacion,
-                None if cota is None else {"banco_culata": cota},
-            ): (cota, especificacion)
-            for cota, especificacion in casos
+                None if variante == "sin_cota" else {"banco_culata": cota},
+                None if variante == "sin_cota" else plazas,
+                variante == "finitos_relevo",
+            ): (variante, especificacion)
+            for variante, especificacion in casos
         }
         for tarea in as_completed(tareas):
-            cota, especificacion = tareas[tarea]
-            clave = f"{ajuste.clave_de(especificacion)}_cul02_{cota or 'sin_cota'}"
-            filas[clave] = {"cota_cul02_piezas": cota, **resumir(tarea.result())}
+            variante, especificacion = tareas[tarea]
+            clave = f"{ajuste.clave_de(especificacion)}_{variante}"
+            filas[clave] = {"cota_cul02_piezas": None if variante == "sin_cota" else cota,
+                            **resumir(tarea.result(), variante == "finitos_relevo")}
             fila = filas[clave]
             print(
                 f"{clave}: cola {fila['cola_cul02_max']}, "
