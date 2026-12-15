@@ -230,7 +230,7 @@ y cargadores en implantación; y (5) tasas empíricas de correctivo AGV.
 
 ## Verificación DES de seis enlaces con soportes y tráfico en 8 cruces (CRN)
 
-Con semillas idénticas entre escenarios (`common random numbers`, `semillas_identicas = true`), el modelo DES verifica tanto la saturación por soportes en `CUL-01` como la asignación completa de cruces y el acoplamiento entre demoras de despacho y paro de máquina por hambre de buffer (riesgos `18` y `19`):
+Con semillas idénticas entre escenarios (`common random numbers`, `semillas_identicas = true`), el modelo DES verifica tanto la saturación por soportes en `CUL-01` como la asignación completa de cruces y el acoplamiento entre demoras de despacho y paro de máquina por hambre de buffer:
 
 1. **Seis enlaces de `CUL-01` (`720 h`, 3 semillas CRN, `58.104` misiones/tramo):**
    el despacho limita la admisión y propaga bloqueo a `CUL-01-BRUTO` por existencias finitas de soportes `2 pz` (`CUL-01-BRUTO: 8`, `CUL-01-A: 19`, `CUL-01-CIERRES: 18`) y `3` cunas por estación `ESP-*` (`16` cunas cerradas).

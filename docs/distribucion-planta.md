@@ -104,6 +104,9 @@ Requieren una franja peatonal señalizada en los troncales. `OP-60/110`, `OP-70`
 `OP-80` siguen `TRUNK-CIG-M` hasta `PED-E` y pasan ante la embocadura de
 `BR-CIG-E2`, que necesita paso señalizado.
 
+No se ha calculado cuántas personas usan cada núcleo a la vez: `ASEO-T3` también
+es el más próximo para `OP-30/50`, `OP-90`, `CUL-02` y `CUL-03`.
+
 | Origen | Recta a `SUP-08` (m) | Solo `SUP-08`, ida (m / s) | Con los núcleos, ida (m / s) | Ida y vuelta (s) | Destino |
 | --- | ---: | ---: | ---: | ---: | --- |
 | `OP-10` | `112,65` | `190,30 / 159` | `58,00 / 48` | `97` | `ASEO-T2` |
@@ -191,6 +194,11 @@ Organización de estudio para no juntar los dos turnos completos:
 | Recinto, con ese trayecto | `154` | `189` | `216` |
 | Paso por tornos en un minuto y sentido (capacidad `60`) | `22` | `27` | `108` |
 
+Como precedentes, el [convenio de la FNMT de 2010](https://www.boe.es/boe/dias/2010/02/02/pdfs/BOE-A-2010-1643.pdf#page=10)
+prevé entrega en el puesto con un solape de `15 min`, y el
+[convenio de Repsol Lubricantes y Especialidades de 2023](https://www.boe.es/buscar/doc.php?id=BOE-A-2023-12191)
+compensa aparte el tiempo de relevo. Ninguno fija el régimen de esta planta.
+
 Los puestos quedan cubiertos en todo momento. El
 [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) conserva
 el relevo completo como reserva.
@@ -212,6 +220,11 @@ cuadrante por función. El piloto DES y el desglose de
 siguen calculados con `10 min` en todos los puestos.
 
 ##### Dotación sanitaria, vestuarios y taquillas
+
+El [RD 486/1997, anexo V-A.2, apartados 6 a 10](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669#anv)
+exige retretes con lavabo próximos a los puestos, acceso fácil, suficiencia según
+el uso simultáneo y separación por sexos o utilización separada. No fija una
+distancia máxima ni un número de inodoros.
 
 La dotación fija toma por sexo el máximo de los repartos `70H/30M` y `50H/50M`,
 según los ratios del
