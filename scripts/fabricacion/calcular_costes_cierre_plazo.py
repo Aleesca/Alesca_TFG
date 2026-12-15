@@ -370,7 +370,7 @@ def _modificaciones_y_partidas_condicionadas(e: dict) -> dict:
     return {
         "atribuible_a_cov4_en_base": {
             "aparcamiento_y_vestuarios_eur": 0.0,
-            "alcance_vestuarios": "Plazas de aparcamiento y taquillas verificadas; duchas, aseos y comedor no se revalidan para 89 personas/turno.",
+            "alcance_vestuarios": "Plazas de aparcamiento, taquillas y SUP-08 (vestuarios, duchas, aseos, comedor y accesos) validados para 89 personas/turno (nómina 292–312).",
             "aparcamiento_detalle": {
                 "plazas_trazadas": int(comp["aparcamiento"]["plazas_trazadas"]),
                 "cov4_alpha_085": comp["aparcamiento"]["escenarios"]["0.85"]["cov4"]["plazas_totales_requeridas"],
