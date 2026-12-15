@@ -110,10 +110,106 @@ se expresa en coordenadas de pieza: entrar en Y desde X=−70, Z=37,2 mm,
 cortar hacia X=−533,5 y retirar en Y. La reserva nominal es 2,0 mm;
 2,4 mm es el máximo presupuestado al sumar la variación de suministro de
 0,4 mm, no el espesor medido en el sólido. Se hacen dos capas por lado,
-de hasta 1,2 mm. Antes del indexado, retirar el frente a 500 mm del eje.
-La caja reservada al útil conceptual, 700×360 mm y Z=−60…100 mm,
-da radio de giro acotado de 205,9 mm y margen de parque de 294,1 mm.
-Son cotas de planificación, sin diseño constructivo ni estudio dinámico.
+de hasta 1,2 mm. Antes del indexado, retirar el frente a 300 mm del eje.
+El [montaje de estudio en Fusion](../data/cad/estudio/cul-01-3-indexado.f3d)
+apoya la caja de 700 × 360 mm y Z = −60…100 mm sobre la superficie del
+puente en el eje A (Y = 0, Z = −60 mm de pieza). Para una altura de centro
+de 292,10 mm, la cota sobre mesa es 292,10 + Y sen A + (Z + 60) cos A.
+La caja barre un radio de 240,83 mm y deja 59,17 mm hasta el frente
+retirado. Los 205,91 mm de radio del registro inicial corresponden a
+situar A en Z = 0. No se trasladan al puente con la superficie en el eje.
+
+El modelo muestra la salida de corte en X = −533,5 mm sobre CUL-E-02.
+Para ver la otra posición, ocultar los 21 cuerpos A+90 y mostrar los
+21 A−90. El plano transparente de 700 × 304,8 mm representa la cara
+de montaje. Los tres apoyos Ø12 × 20 mm conservan las coordenadas de
+CUL-A. Los tres cilindros transparentes «Limite base» representan el espacio
+disponible entre el plano del puente y los apoyos, de Z = −60 a −20 mm.
+Los topes no están modelados.
+
+Para bases circulares coaxiales e iguales, el ancho de placa limita el radio
+a 152,4 − 80 = 72,4 mm. Con Ø144,8 mm se agota el margen lateral y quedan
+27,6 mm hasta el extremo más próximo en X. Al medir en Fusion a ±90° quedan
+111,325 mm entre las envolventes 1 y 3 y 20 mm entre cada una y CUL-E-02.
+En la pasada recta, el plato, el cuello y el porta quedan por encima de
+Z = −20 mm en coordenadas de pieza. El husillo empieza en |Y| = 260 mm,
+fuera de los 152,4 mm que alcanzan las bases. El límite geométrico no
+reserva espacio para el anclaje ni fija el diámetro de fabricación.
+
+Los apoyos están en Y = ±80 mm y quedan a 66,4 mm de los bordes de la
+placa. PF-CUL-J ocupa Y = −125…145 mm y deja 27,4 y 7,4 mm hasta esos
+bordes. Solo la caja conceptual vuela 27,6 mm por lado y ningún apoyo
+queda bajo ese voladizo. El radio máximo respecto del eje es 204,05 mm en
+PF-CUL-J y 201,95 mm en CUL-E-02, dentro de los 240,83 mm de la caja.
+Los apoyos y las bridas permanecen dentro de la caja. Para alojarlos
+no hace falta subplaca ni se consume el margen de 101,90 mm de la VF-6/40.
+La fijación y la resistencia
+de las bases quedan fuera del diseño geométrico de estudio.
+
+**Bridas superiores durante las pasadas laterales.** Desde los cierres
+acabados en Z = 80,559 mm quedan 19,441 mm hasta el techo de la caja.
+Para comprobar el acceso se representan tres contactos Ø12 × 6 mm sobre
+los apoyos A y dos travesaños desmontables de 20 mm de ancho y 13,441 mm
+de alto en Y = ±80 mm. Cada uno descansa en dos pilares de 20 × 20 mm
+centrados en X = −635 y 20 mm. La separación mínima en X entre pilares
+y envolventes de base es 2,6 mm. Estas dimensiones delimitan una hipótesis
+de espacio para CUL-01.3, sin dimensionar el mecanismo ni su rigidez.
+
+En Fusion, a ±90°, cada sonda Ø12 penetra 0,1 mm en el cierre de CUL-E-02
+y ocupa 11,309734 mm³, correspondientes al disco completo. Los travesaños
+dejan 6 mm hasta la pieza y 3 mm hasta PF-CUL-J. Los contactos requieren
+los cierres ya mecanizados. Las cajas de los nueve cuerpos de apriete de
+cada posición quedan fuera de las cajas barridas en X por los cuatro
+elementos de herramienta. El plato llega a Z = 68,7 mm, 11,859 mm por
+debajo del contacto. Los pilares quedan fuera del tramo barrido por el
+plato en X y el husillo fuera de los pilares en Y. Esta comprobación
+no cubre el cambio de apriete entre operaciones ni las trayectorias de CUL-01.4.
+
+**Extremos del puente.** En Fusion se midieron las proyecciones en X
+respecto de los planos X = −650 y +50 mm. Las bridas dejan 5 y 20 mm,
+respectivamente, y las bases límite 27,6 y 57,6 mm. Durante la pasada
+completa, el husillo Ø120 abarca X = −593,5…−10 mm y deja 56,5 y 60 mm.
+El giro alrededor de X conserva las proyecciones del montaje.
+
+**Divisor a la derecha.** Se usa la orientación del [Stallion 12-48](https://www.trunniontable.com/_files/ugd/d314d4_77c3c39e2e4346f59244d3d5f833bd13.pdf).
+La placa de unión de 2 pulgadas entre el extremo X = 50 mm y el plato
+sitúa su cara en X = 100,8 mm. En las vistas superior y lateral de la
+[HRT450, revisión A de 2016, p. 1](https://www.haas.co.uk/wp-content/uploads/2019/10/HRT450_Dimensions.pdf#page=1)
+la carcasa queda detrás de esa cara. Se toma la profundidad total de
+286 mm y la altura de 568 mm. Para cubrir cualquier posición transversal
+del eje dentro de los 725 mm de ancho, se reservan 725 mm a cada lado.
+La caja de comprobación ocupa X = 100,8…386,8 mm, Y = ±725 mm y
+Z = 0…568 mm sobre mesa. En Fusion se puede mostrar «HRT450 | Limite
+conservador de carcasa y plato» junto al plano frontal Ø450 mm.
+
+En las dos posiciones, la caja deja 70,8 mm hasta las bridas y 145,319 mm
+hasta CUL-E-02. El husillo en X = −70 mm es el elemento más próximo
+de la herramienta y deja 110,8 mm. La separación axial se conserva
+durante la retirada en Y y el indexado con la herramienta aparcada
+dentro del intervalo de X. El resultado depende de esa revisión y
+orientación, sin accesorios salientes ni comprobación de la tornillería.
+
+**Apoyo exterior a la izquierda.** En el alzado del Stallion el apoyo
+y la placa de extremo quedan fuera del vano. En Fusion se ocupó todo el
+paso a la izquierda de X = −650 mm en la zona del montaje. A ±90° quedan
+5 mm hasta pilares y travesaños, 27,6 mm hasta las bases límite, 38,581 mm
+hasta CUL-E-02 y 56,5 mm hasta el husillo en la salida. Los 5 mm son
+la reserva axial si se conserva la disposición del alzado. La cota de
+2,5 pulgadas corresponde al soporte y no se suma a esa reserva. Si el
+apoyo adaptado a 292,10 mm de altura o sus anclajes entran 5 mm o más
+en el vano, la separación por X deja de bastar para descartar el choque.
+
+En Fusion 2706.1.17 se reimportaron PF-CUL-J y CUL-E-02. El intervalo de
+altura de ambas piezas es 167,10–437,10 mm a +90° y 147,10–417,10 mm a
+−90°. En la pieza terminada, las sondas Ø12 con penetración de 0,1 mm
+dan 11,309734 mm³ de intersección por punto y las zapatas exteriores
+no invaden el sólido. En cada lateral se barrió el plato, el cuello,
+el porta y el husillo de `interfaces-laterales-culata.json#/fresado`
+entre los dos extremos de X. Para cada cilindro se unieron las dos
+posiciones extremas y el prisma tangente entre centros. Ninguno de
+los ocho barridos intersectó el volumen final. Esta prueba se limita
+a las pasadas rectas y a la herramienta funcional, sin simular el
+arranque de material ni el movimiento de los órganos de la máquina.
 
 **Tiempo nominal.** Se eligen 3.000 rpm y fz=0,10 mm con cinco filos:
 vf=1.500 mm/min. Las cuatro pasadas de 463,5 mm suman **74,16 s de corte**.
@@ -180,7 +276,7 @@ La secuencia nominal de culata conserva las precedencias, los amarres conceptual
 
 - **`CUL-R` (Recepción, `MAN-CUL`, `120 s` proceso / `210 s` residencia):** sin amarre de corte; identifica y libera la preforma (durómetro y control documental/lote) antes de abastecer.
 - **`1 · CUL-01.1` (Plano inferior `CUL-1`, `CUL-BRUTO`, `178,7 s` / `410,7 s`):** sujeción sobre zonas exteriores de fundición en bruto (superior y laterales) dejando libre el plano inferior; fresado con `CoroMill Dura Ø25 H10F` (`Weldon Ø25`) y transferencia al plano inferior obtenido como datum `A`. **Parada:** continuidad de apoyos, planitud `0,05 mm` (`0,02/100 mm`) y `Ra ≤ 0,8 µm` antes de invertir.
-- **`2 · CUL-01.2` (Cierres superiores `CUL-1`, `CUL-A`, `32,7 s` / `276,7 s`):** apoyo sobre plano inferior terminado `A`, tope longitudinal y orientación lateral; planeado (`CoroMill 245 Ø125` y `Ø76`, fresa `Ø10` de despeje) dejando terminadas las huellas `Ø12 mm` para el apoyo posterior. **Parada:** planitud `0,03 mm`, perfil respecto de `A` `0,05 mm` y repetibilidad de amarre.
+- **`2 · CUL-01.2` (Cierres superiores `CUL-1`, `CUL-A`, `34,9 s` / `278,9 s`):** apoyo sobre plano inferior terminado `A`, tope longitudinal y orientación lateral; planeado (`CoroMill 245 Ø125` y `Ø76`, fresa `Ø10` de despeje) dejando terminadas las huellas `Ø12 mm` para el apoyo posterior. El avance del desbaste `Ø125` se reduce al par continuo de `61 Nm` del husillo de serie de la VF-6/40 (la [ficha](https://www.haas.co.uk/machines/vf-6-40/) da `122 Nm` a `2.000 rpm` y la [curva](https://haascnc.com/content/dam/haascnc/productivity/spindles/torque-chart-jpg/torque-chart-machine-pdp-binder-/VF-40T%20Series%20Binder.pdf#page=1) está al `200 %` de carga). **Parada:** planitud `0,03 mm`, perfil respecto de `A` `0,05 mm` y repetibilidad de amarre.
 - **`3 · CUL-01.3` (Huellas escape/admisión y referencias `B`, `CUL-A`, `74,2 s` / `226,2 s`):** mismo amarre sobre `A` con tope lateral opuesto y extremo; plato funcional `Ø63` con indexador `A = +90°/−90°` en dos capas por lado, terminando ambos discos de referencia `B` (el primer lateral controlado antes del segundo). **Parada:** planitud `0,05 mm`, posición `±0,10 mm` y `Ra ≤ 1,6 µm` antes de transferir.
 - **`4 · CUL-01.4` (Catorce caras parciales `CUL-4`, `CUL-A`, `395,8 s` / `587,8 s`):** en el mismo amarre `CUL-A`, interpolación con fresa esférica funcional `Ø5`; después invertir sobre las zonas de cierre superior terminadas y transferir la referencia. **Parada:** perfil total `0,03 mm`; no aceptar un alojamiento cerrado desde superficies parciales sin sus cierres.
 - **`5 · CUL-01.5G` y `5 · CUL-01.5C` (Ocho guías antes de sus cajas, `CUL-CIERRES`, `114,1 s` / `560,1 s` y `117,4 s` / `473,4 s`):** apoyo en cierres superiores terminados con localización lateral/longitudinal en caras ya usadas, acceso inferior y reorientación para cada familia a `8°`, manteniendo la localización entre guía (`broca Ø5,8` + `escariador Ø6,005`) y caja (`apertura Ø20` + perfiladores propios `UT-CUL-P31/P35`) del mismo eje. **Parada:** `Ø6,000–6,010`, `Ø31,000–31,020` / `Ø35,000–35,020 mm`, coaxialidad diametral `0,030 mm`, fondo `±0,03 mm`, `Ra ≤ 0,8 µm` y conservación del exterior `Ø12`.
@@ -500,13 +596,14 @@ del estudio de proceso.
 2. **Planeado de la junta sobre las 9 caras coplanarias (sobreespesor $1,5\text{ mm}$):**
    - El área **de preforma** a mecanizar sobre las 9 caras suma $47.050,75\text{ mm}^2$ (frente a los $46.689,2\text{ mm}^2$ de la junta de **entrega** en `cobertura-caras-tapa.json#/area_junta_entrega_mm2`), lo que representa un volumen de corte efectivo de:
      $$V = 47.050,75\text{ mm}^2 \times 1,5\text{ mm} = 70.576,1\text{ mm}^3 = 70,576\text{ cm}^3$$
-   - Con la tasa de arranque de viruta $Q = 1.270\text{ cm}^3\text{/min}$ ($21,167\text{ cm}^3\text{/s}$) obtenida en ToolGuide para la fresa **CoroMill® 245 `R245-160Q40-12H`** con 16 plaquitas **`R245-12 T3 E-AL H10`** ($v_c = 830\text{ m/min}$, $v_f = 6.260\text{ mm/min}$, centro de mecanizado universal 28 kW, 18000 1/min), la **residencia de corte del metal es $3,33\text{ s}$** ($70,576 / 21,167 = 3,334\text{ s}$). Los $9,344\text{ s}$ corresponden al hueco del rectángulo envolvente ($566,9 \times 270\text{ mm}$) recorrido a avance de trabajo ($6.260\text{ mm/min}$), no al aire entre caras. *(Segunda recomendación de contraste: CoroMill® 200 `RA200-114R38-13M` con 10 plaquitas `RCKT 13 04 00-WM H10F`).*
+   - ToolGuide recomendó primero la CoroMill® 245 `R245-160Q40-12H` (Ø160 mm, 16 plaquitas, $Q = 1.270\text{ cm}^3\text{/min}$, $v_c = 830\text{ m/min}$, $v_f = 6.260\text{ mm/min}$, $h_{ex} = 0,171\text{ mm}$, $15,2\text{ kW}$). Su envolvente de 173 mm no cabe en el ATC de la L2000, que admite Ø150 mm con posiciones alternas. Para evitar un cambiador sobredimensionado se adopta la segunda recomendación, CoroMill® 200 `RA200-114R38-13M` con 10 plaquitas redondas `RCKT 13 04 00-WM H10F`. Según el [catálogo Sandvik de 2020, p. I136](https://s33.sussextool.com/c/uploads/2022/07/Sandvik-Rotating-2020-compressed.pdf#page=140), tiene DC 114,3 mm en el centro de la plaquita, DCX 127 mm, alojamiento de 38,1 mm, longitud funcional 63 mm, 2,95 kg y un máximo de 14.000 min⁻¹.
+   - No se han encontrado valores de inicio de Sandvik para esta plaquita en ISO N. Como estimación de Nivel 3 se conservan la $v_c$ y el $h_{ex}$ de la pantalla de ToolGuide. La [ficha de RCKT 13 04 00](https://www.sandvik.coromant.com/es-es/product-details?c=RCKT+13+04+00-PM++++1130) da para otra calidad un $h_{ex}$ de partida de 0,17 mm (0,07–0,20 mm). Con la [relación de Sandvik para plaquitas redondas, p. 72](https://cdn.sandvik.coromant.cn/files/sitecollectiondocuments/downloads/global/technical%20guides/en-gb/c-2920-034.pdf#page=74), $h_{ex} = f_z\sqrt{4a_p/iC - (2a_p/iC)^2}$ con $iC = 12,7\text{ mm}$, resultan $f_z = 0,265\text{ mm}$, $D_{cap} = 122,5\text{ mm}$, $n = 2.116\text{ min}^{-1}$ y $v_f = 5.606\text{ mm/min}$. Con la misma relación $a_e/D$ y energía específica que ToolGuide se estiman $10,4\text{ kW}$, $46,9\text{ N·m}$ y $766\text{ N}$ tangenciales, por debajo de los $18,5\text{ kW}$ S1 de la L2000 y de la fuerza de la R245. Los valores están en `balance-tapa.json#/mecanizado_preliminar/corte_planeado`.
    - La pasada es única, de $1,5\text{ mm}$. El disco del apriete de $7.500\text{ N}$ mide $\varnothing 12\text{ mm}$ ($113\text{ mm}^2$). A la misma tasa, esa huella son $0,008\text{ s}$ y el resto de las nueve caras, $3,326\text{ s}$. El traslado de ese apriete ocupa $30\text{ s}$. Cada manipulación manual de amarre de esta ruta usa ese mismo tiempo de estudio.
 
 ### Alcance de tiempos de corte y condiciones de `TAP-01`
 
 El dimensionado vigente de `TAP-01` utiliza el escenario activo **`E1` con ATC**
-(`310,072 s` de ciclo / `311,272 s` de ocupación / `144 s` manuales;
+(`312,858 s` de ciclo / `314,058 s` de ocupación / `144 s` manuales;
 [resumen de escenarios](#resumen-reproducible-de-recursos-residencia-sensibilidad-y-escenarios-de-tap-01)).
 El subtotal histórico de `228,85 s` (`V/Q` y seis manipulaciones manuales) y el
 escenario preliminar sin ATC (`E0`) quedan superados. La profundidad de corte de
@@ -532,18 +629,18 @@ no valida alcance sin colisiones, refrigeración ni el acoplamiento al husillo.
 Hace falta orientar la pieza o el husillo para mecanizar según esos ejes;
 no basta prescribir un centro vertical sin esa orientación.
 
-Los parámetros de planeado se consolidan para el avance de `6.260 mm/min` (Ø160 mm, 16 plaquitas,
-$n = 1.620\text{ min}^{-1}$): velocidad de corte $v_c = 814,6\text{ m/min}$ y avance por diente
-$f_z = 0,2415\text{ mm/diente}$ (frente a los nominales de pantalla $830\text{ m/min}$ y
-$0,242\text{ mm}$). El tiempo de planeado se calcula por la longitud real de trayectorias a avance
-de trabajo, incluidos tramos en aire, entradas, retiradas y enlaces (`3.282,578 mm` = `31,462 s`),
-no mediante `V/Q` (`3,33 s`) ni por el hueco de caja (`9,344 s`, menor que dos tramos rectos de
-`566,9 mm`, `10,867 s`). Para un disco de corte Ø160 y un apriete idealizado Ø12, sus centros
-requieren al menos `86 mm` de separación en proyección si sus alturas interfieren, antes de añadir
-holgura y considerar el cuerpo real del apriete y el portaherramientas; la exclusión revisada
-`R100` resuelve el contorno alrededor de `JI1` y el traslado entre `JI1/JI2` conserva las
-referencias A/B/C en equilibrio unilateral. El cálculo presupuesta el ciclo sin constituir un
-programa NC liberado ni validar colisiones continuas en CAM.
+El tiempo de planeado se calcula por la longitud real de trayectorias a avance de trabajo,
+incluidos tramos en aire, entradas, retiradas y enlaces: `3.155,427 mm` a `5.606 mm/min` son
+`33,774 s`, no `V/Q` ni el hueco de caja. Tres pasadas en `Y = −50`, `0` y `115 mm` y un arco
+de `73,5 mm` alrededor de `JI1` (`63,5 mm` de DCX, zapata R6 y margen de `4 mm`) cubren el
+`98,36 %` de la junta antes del traslado. El segmento posterior completa el `100 %` con
+`4,69 mm` de margen sobre el radio DC/2 de `57,15 mm` (`cobertura-caras-tapa.json#/cobertura_malla_1mm`).
+Se mantienen las abscisas de entrada fuera del material de la trayectoria anterior.
+Los cinco centros admiten hasta `19,144 s` más de ciclo, lo que equivale a un avance mínimo de
+unos `3.580 mm/min` con esta trayectoria. Las campañas estocásticas largas que validan los cinco centros usan ya el ciclo de `312,858 s`. El traslado entre `JI1/JI2` conserva las referencias
+A/B/C en equilibrio unilateral. El cálculo presupuesta el ciclo sin constituir un programa NC
+liberado. Sin modelo 3D de la fresa no se han comprobado el cuerpo, el portafresa ni el barrido
+continuo en CAM.
 
 ### Ciclo repetitivo preliminar de la tapa
 
@@ -555,9 +652,9 @@ comparados están en
 [escenarios de TAP-01](#resumen-reproducible-de-recursos-residencia-sensibilidad-y-escenarios-de-tap-01).
 
 El útil gira la pieza 8° en X para alinear los taladros con Z. El planeado
-usa la trayectoria `R100` alrededor de `JI1` y barre el residual tras
-trasladar el apriete a `JI2`. La envolvente real debe quedar dentro de
-R90 a la altura del apriete para conservar 4 mm de margen. Se revisa
+usa el arco de `73,5 mm` alrededor de `JI1` y barre el residual tras
+trasladar el apriete a `JI2`. La envolvente real de la fresa debe quedar
+dentro de los `63,5 mm` del DCX para conservar 4 mm de margen. Se revisa
 `JA2` a `(160; −55) mm` en el plano de junta con 2.500 N. La prueba de
 contacto y precarga es nominal. La [auditoría mecánica](diseno-fabricacion-estudio.md#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada)
 calcula las fuerzas de corte y revisa las interferencias del amarre estabilizado.
@@ -576,7 +673,7 @@ La validación geométrica de las herramientas exportadas de CoroPlus ([`tapa-ma
 No se han realizado ensayos físicos de corte, lavado, extracción, secado, rigidez o cronometraje. El presupuesto temporal posterior (`scripts/fabricacion/calcular_balance_tapa.py`, campaña `1.000` tapas, lote `4` tapas en lavado) se registra en `results/fabricacion/balance-tapa.json#/operaciones_finales_hipotesis` y `#/residencia_fisica_serie_s`:
 
 - **`TAP-R` (Recepción común, `90,6 s` eq.):** verificación de lote, material y reserva `s_min − U ≥ 1,10 mm` (`PC-TAP-1`).
-- **`TAP-01` (Escenario activo `E1` ATC):** **`310,072 s` ciclo / `311,272 s` ocupación** (`144 s` manuales; `4` conjuntos preajustados, cuna `8°`, `PC-TAP-2`). Antecedente `E0`: `442,072 s` ciclo / `443,272 s` ocupación.
+- **`TAP-01` (Escenario activo `E1` ATC):** **`312,858 s` ciclo / `314,058 s` ocupación** (`144 s` manuales; `4` conjuntos preajustados, cuna `8°`, `PC-TAP-2`). Antecedente `E0`: `444,858 s` ciclo / `446,058 s` ocupación.
 - **`TAP-02` (Desbarbado, `192,295 s` eq.):** rascado de `14` bocas y `4.399,730 mm` de contorno exterior (`87,995 s` a `50 mm/s`), aristas `ISO 13715 [−0,20; 0,0] mm` (`PC-TAP-3`).
 - **`TAP-03` (Lavado acuoso en cesta de `4`, `53,1 s/pz` ocupación / `397,363 s` residencia primera tapa):** `210 s/lote` (`80` carga/descarga + `35` lavado + `20` aclarado + `15` drenaje + `60` secado) más `186,763 s` de espera de lote en `E1`; cámara `800×800×600 mm` (ref. `NOYEN Compact 800`, sin validar ciclo ni chorros), `PC-TAP-4` (`ISO 16232 ≤ 3,0 mg/tapa`).
 - **`TAP-04` (Control final y protección, `135,6 s/pz` eq.):** `90 s` de inspección (`100 %` visual, `Ø10 H11` P/NP, planitud `≤ 0,05 mm`, `Ra ≤ 1,6/3,2 µm`) + `45 s` de identificación/protección incluidos (no sumar de nuevo), `PC-TAP-5`.
@@ -588,7 +685,7 @@ Los detalles de frecuencias compartidas (`1.517,3 h/año` de laboratorio) y crit
 ```mermaid
 flowchart TD
     IN[Preforma AC-46000 HPDC] --> PC1{"PC-TAP-1: Recepción TAP-R\nReserva s_min−U≥1,10 mm, Ø7≤7,50"}
-    PC1 -- Conforme --> OP1[TAP-01: Mandrinado Ø7→Ø10 H11 + Planeado R245]
+    PC1 -- Conforme --> OP1[TAP-01: Mandrinado Ø7→Ø10 H11 + Planeado RA200 Ø114]
     PC1 -- No conforme --> QT1[Q-TAP-1: Retención lote recepción]
     OP1 --> PC2{"PC-TAP-2: Primera pieza / ajuste\nPlanitud ≤0,05, N·x=82,141±0,10, P/NP Ø10 H11"}
     PC2 -- Desviado --> AJ[Reajuste / parada amarre]
@@ -609,7 +706,7 @@ flowchart TD
 
 #### Resumen reproducible de recursos, residencia, sensibilidad y escenarios de `TAP-01`
 
-Para `300.000` buenas/año (`303.461` entradas con `η = 0,9906`, `5.640 h/año`, `takt = 66,908104 s/entrada`, **VDI 3423 `A_T = 99,6 %`** en máquina CNC y **`f = 0,85`** en puestos manuales; `results/fabricacion/balance-tapa.json` y `results/fabricacion/recuento-puestos.json`), el escenario activo **`E1` con ATC** (`4` conjuntos preajustados; `310,072 s` ciclo / `311,272 s` ocupación / `144,0 s` manuales) arroja para la familia tapa **`782,867 s/pz`** de ocupación equivalente, **`1.127,130 s/pz`** de residencia física en serie, **`580,995 s/pz`** de operario y **`15` puestos vigentes** (`2` `TAP-R` + **`5` `TAP-01` (`320,0 m²`)** + `4` `TAP-02` + `1` `TAP-03` + `3` `TAP-04`, más `1.517,3 h/año` de laboratorio). `E0` sin ATC (`443,272 s`, `7` CNCs VDI / `8` hist.) queda como antecedente, y los escenarios `2` (`261,272 s`, `4` CNCs con actuadores solapados) y `3` (`249,272 s`, `4` CNCs con sonda y `CP1/CP2`) quedan cuantificados sin activar (`#/comparativa_escenarios_TAP_01`).
+Para `300.000` buenas/año (`303.461` entradas con `η = 0,9906`, `5.640 h/año`, `takt = 66,908104 s/entrada`, **VDI 3423 `A_T = 99,6 %`** en máquina CNC y **`f = 0,85`** en puestos manuales; `results/fabricacion/balance-tapa.json` y `results/fabricacion/recuento-puestos.json`), el escenario activo **`E1` con ATC** (`4` conjuntos preajustados; `312,858 s` ciclo / `314,058 s` ocupación / `144,0 s` manuales) arroja para la familia tapa **`785,653 s/pz`** de ocupación equivalente, **`1.131,588 s/pz`** de residencia física en serie, **`580,995 s/pz`** de operario y **`15` puestos vigentes** (`2` `TAP-R` + **`5` `TAP-01` (`320,0 m²`)** + `4` `TAP-02` + `1` `TAP-03` + `3` `TAP-04`, más `1.517,3 h/año` de laboratorio). `E0` sin ATC (`446,058 s`, `7` CNCs VDI / `8` hist.) queda como antecedente, y los escenarios `2` (`264,058 s`, `4` CNCs con actuadores solapados) y `3` (`252,058 s`, `4` CNCs con sonda y `CP1/CP2`) quedan cuantificados sin activar (`#/comparativa_escenarios_TAP_01`).
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/fabricacion/balance-tapa.json --pointer /resumen_operario_y_ocupacion

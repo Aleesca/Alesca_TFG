@@ -3,14 +3,53 @@
 import math
 from itertools import pairwise
 
+import almacen_datos as datos
+from _comun import ROOT
+
+TOOLGUIDE = ROOT / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json"
+# CoroMill 200 RA200-114R38-13M con 10 plaquitas redondas RCKT 13 04 00-WM H10F.
+DC_MM, DCX_MM, PLAQUITAS = 114.3, 127.0, 10
+AP_MM = 1.5
+# Zapata Ø12 de JI1 y margen radial de 4 mm entre envolvente y zapata.
+RADIO_ZAPATA_MM, MARGEN_ZAPATA_MM = 6.0, 4.0
+# Ordenadas de las pasadas elegidas para cubrir la junta con el radio DC/2.
+PASADAS_Y_MM = (-50.0, 0.0, 115.0)
+
 
 def distancia(a, b):
     """Mide la longitud recta entre dos puntos de trayectoria."""
     return math.dist(a, b)
 
 
+def corte_planeado():
+    """Condiciones de la fresa Ø114 con el espesor de viruta y la vc de ToolGuide para la R245."""
+    toolguide = datos.load(TOOLGUIDE)["operaciones"][1]
+    r245 = toolguide["primera_recomendacion"]
+    tg = r245["condiciones_corte"]
+    vc = math.pi * r245["diametro_corte_dc_mm"] * tg["n_rpm"] / 1000
+    ic = DCX_MM - DC_MM
+    dcap = DC_MM + math.sqrt(ic**2 - (ic - 2 * AP_MM) ** 2)
+    adelgazamiento = math.sqrt(4 * AP_MM / ic - (2 * AP_MM / ic) ** 2)
+    fz = tg["espesor_viruta_hex_mm"] / adelgazamiento
+    n = vc * 1000 / (math.pi * dcap)
+    vf = fz * PLAQUITAS * n
+    # Misma relación ae/D y energía específica que la pantalla de ToolGuide.
+    ae = tg["ae_mm"] / r245["diametro_corte_dc_mm"] * dcap
+    q = ae * AP_MM * vf / 1000
+    potencia = tg["potencia_corte_pc_kW"] * q / tg["tasa_arranque_Q_cm3_min"]
+    par = potencia * 1000 / (2 * math.pi * n / 60)
+    return {
+        "fresa": "RA200-114R38-13M", "dc_mm": DC_MM, "dcx_mm": DCX_MM, "ic_mm": ic,
+        "plaquitas": PLAQUITAS, "ap_mm": AP_MM, "dcap_mm": dcap,
+        "vc_m_min": vc, "hex_mm": tg["espesor_viruta_hex_mm"], "fz_mm": fz,
+        "n_rpm": n, "vf_mm_min": vf, "ae_mm": ae, "q_cm3_min": q,
+        "potencia_kw": potencia, "par_nm": par, "fuerza_tangencial_n": par / (dcap / 2000),
+    }
+
+
 def calcular():
     """Presupuesta el ciclo de tapa a partir de trayectorias y maniobras supuestas."""
+    corte = corte_planeado()
     # Coordenadas de ejes medidas en Fusion, proyectadas en el plano de junta.
     ejes = [
         (179.375391, -80.375874),
@@ -23,15 +62,17 @@ def calcular():
     ]
     j1 = (-114.1, -50.969634)
     j2 = (-9.7, -45.314900)
-    radio_fresa, radio_exclusion = 80.0, 100.0
-    y_inferior = -59.605783
-    dx = math.sqrt(radio_exclusion**2 - (y_inferior - j1[1]) ** 2)
-    lineas = [
-        ((-455.024609, 115.611699), (271.875391, 115.611699)),
-        ((271.875391, y_inferior), (j1[0] + dx, y_inferior)),
-        ((-435.024609, y_inferior), (j1[0] - dx, y_inferior)),
-        ((-435.024609, j1[1] + radio_exclusion), (271.875391, j1[1] + radio_exclusion)),
-    ]
+    radio_cobertura = DC_MM / 2
+    radio_exclusion = DCX_MM / 2 + RADIO_ZAPATA_MM + MARGEN_ZAPATA_MM
+    # Entradas y salidas fuera del material, con las abscisas de la trayectoria anterior.
+    x_inicio, x_fin = -455.024609, 271.875391
+    lineas = []
+    for y in PASADAS_Y_MM:
+        if abs(y - j1[1]) < radio_exclusion:
+            dx = math.sqrt(radio_exclusion**2 - (y - j1[1]) ** 2)
+            lineas += [((x_inicio, y), (j1[0] - dx, y)), ((j1[0] + dx, y), (x_fin, y))]
+        else:
+            lineas.append(((x_inicio, y), (x_fin, y)))
     entrada_arco = (j1[0], -187.375874)
     sur_arco = (j1[0], j1[1] - radio_exclusion)
     separacion = distancia(j1, j2)
@@ -72,7 +113,7 @@ def calcular():
         "mandrinado": sum(
             7 * 12.5 / ((200000 / (math.pi * d)) * 0.05) * 60 for d in (8, 9.6, 10)
         ),
-        "avance_planeado": largo_avance / 6260 * 60,
+        "avance_planeado": largo_avance / corte["vf_mm_min"] * 60,
         "rapidos_incluido_punto_acceso": (rapido_taladros + rapido_fresa) / 40000 * 60,
         "reserva_aceleracion_y_husillo": 25.0,
     }
@@ -94,6 +135,8 @@ def calcular():
         ),
         "ejes_xy_mm": ejes,
         "longitud_ruta_abierta_mm": largo_taladros,
+        "corte_planeado": corte,
+        "radio_cobertura_mm": radio_cobertura,
         "lineas_planeado_xy_mm": lineas,
         "centro_arco_xy_mm": j1,
         "radio_arco_mm": radio_exclusion,
@@ -101,12 +144,12 @@ def calcular():
         "segmento_tras_traslado_xy_mm": huella,
         "longitud_avance_planeado_mm": largo_avance,
         "longitud_rapida_mm": rapido_taladros + rapido_fresa,
-        "holgura_ideal_fresa_zapata_mm": radio_exclusion - radio_fresa - 6,
+        "holgura_ideal_fresa_zapata_mm": radio_exclusion - DCX_MM / 2 - RADIO_ZAPATA_MM,
         "separacion_JI1_JI2_mm": separacion,
         "condiciones": [
-            "Corte nominal Ø160 y zapata Ø12; exclusión revisada R100 tras detectar interferencia del modelo real en R90. El residual geométrico conservador es disco R20, no solo la huella R6.",
+            "Fresa RA200-114R38-13M de catálogo: cobertura a DC/2 y exclusión de JI1 con DCX/2, zapata R6 y margen 4 mm. El residual geométrico es el disco interior al arco y se barre tras el traslado.",
             "Tras traslado, segmento perpendicular a JI1-JI2; distancia mínima a JI2=104.553 mm. Entradas desde fuera de la caja material; no se propone penetración axial en metal.",
-            "R100 admite envolvente R90 más zapata R6 y margen4; el modelo de fresa no intersecta la zapata en 12 posiciones ensayadas. No valida barrido continuo ni portafresa.",
+            "vc y espesor de viruta de la recomendación ToolGuide para la R245, sin valores Sandvik de inicio para RCKT 13 04 en ISO N. Sin modelo 3D de la fresa: no se han comprobado cuerpo, portafresa ni barrido continuo.",
             "JA2 se revisa a (160,-55) en el plano de junta para no exigir el estrecho frontal Ø18.6 del contacto anterior. Envolvente del cabezal supuesta Ø40, pendiente de contrastar con modelo real.",
             "Rápido 40 m/min, intervenciones de 30 s, verificación manual 24 s y reserva dinámica/husillo 25 s son hipótesis, no datos medidos.",
             "Punto de acceso/cambio hipotético P=(0,0,0); plano rápido z55.641; z de avance taladros 80.141 a92.641. Palpado manual incluido, no sonda en husillo sin presupuestar cambio.",

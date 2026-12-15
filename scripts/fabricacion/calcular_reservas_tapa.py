@@ -142,7 +142,7 @@ def main():
                 acabado=0.15,
             ),
             "nota": (
-                "Pasada única ap=1,5 mm en R245 (el saneado y acabado se consumen dentro de la propia pasada "
+                "Pasada única ap=1,5 mm con la fresa RA200 Ø114 (el saneado y acabado se consumen dentro de la propia pasada "
                 "frente a planitud global <= 0,05 mm). Requiere contrapunto central en F139/F140 para limitar "
                 "la flecha bajo JI1/JI2 (< 0,02 mm) dentro de la partida de alabeo/flexión controlada (0,25 mm)."
             ),

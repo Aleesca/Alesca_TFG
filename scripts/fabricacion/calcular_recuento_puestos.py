@@ -226,7 +226,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
             "Nominales como límites inferiores (300.000 buenas); dotación validada U-45-COM sobre 303.461 entradas (η=0,9906) con disponibilidad técnica VDI 3423 A_T=0,996 en máquinas (+ margen DES N-1 en bahías dedicadas CUL-01) y fracción utilizable f=0,85 únicamente en los 5 puestos manuales de culata/tapa.",
             "El histórico 0,85 como disponibilidad de máquina queda retirado y se conserva únicamente en unidades_historico_085 como antecedente trazable.",
             "CUL-01.3 usa las huellas funcionales completas de escape y admision, la preforma de juntas y cuatro pasadas de estudio con plato funcional de 63 mm; no consume los 12 s del desahogo antiguo ni el tiempo rectangular de ToolGuide.",
-            "Tapa: TAP-01 adopta E1 (ATC 4 conjuntos, 310,072 s ciclo) validado por DES; lavado de 210 s por lote de cuatro. Recepción común suma CUL-R y TAP-R antes del techo.",
+            "Tapa: TAP-01 adopta E1 (ATC 4 conjuntos) validado por DES; lavado de 210 s por lote de cuatro. Recepción común suma CUL-R y TAP-R antes del techo.",
             "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje.",
         ],
     }

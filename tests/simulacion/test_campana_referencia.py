@@ -47,8 +47,8 @@ def test_el_fallo_sale_de_la_residencia_y_de_la_carga():
     assert fallo.unidad == 0
     assert fallo.inicio_s == pytest.approx(residencia_serie_culata(caso))
     assert fallo.reparacion_s == pytest.approx(caso["carga_modelo_s"]["centro_culata"])
-    assert fallo.inicio_s == pytest.approx(3854.874)
-    assert fallo.reparacion_s == pytest.approx(2684.874)
+    assert fallo.inicio_s == pytest.approx(3857.067)
+    assert fallo.reparacion_s == pytest.approx(2687.067)
 
 
 def test_la_regla_de_replicas_respeta_el_piloto_y_el_tope():

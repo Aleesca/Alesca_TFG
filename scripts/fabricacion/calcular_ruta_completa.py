@@ -49,16 +49,21 @@ def main():
         elif model == "cierres":
             # Las dos consultas de cierres ya están identificadas por huella.
             # Retirada local: 6 recorridos supuestos de 20 mm a 600 mm/min.
-            t = (
-                sum(
-                    guide_time(x["operacion"])
-                    for x in guide
-                    if "huella" in x["operacion"].lower()
-                    and "cierre" in x["operacion"].lower()
-                )
-                + 12
+            # El avance de cada consulta se reduce en proporción si su par
+            # supera el par continuo del husillo.
+            par_continuo = base["par_continuo_husillo_Nm"]
+            cierres = [
+                x
+                for x in guide
+                if "huella" in x["operacion"].lower()
+                and "cierre" in x["operacion"].lower()
+            ]
+            assert cierres, "No se localizaron consultas de cierres"
+            t = 12 + sum(
+                guide_time(x["operacion"])
+                * max(1, x["resultado_primero"]["desbaste"]["par_Nm"] / par_continuo)
+                for x in cierres
             )
-            assert t > 12, "No se localizaron consultas de cierres"
         elif model == "fresado_laterales":
             lateral_toolguide = read(inputs["fuentes"]["toolguide_lateral_ra"])
             # Planeado de bocas (25,369 s * 2) + desahogo local extremo con fresa Ø25 (6 s * 2 = 12 s)

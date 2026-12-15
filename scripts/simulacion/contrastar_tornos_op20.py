@@ -35,10 +35,8 @@ def calcular():
     """Repite el fallo de una unidad y publica el déficit de uno y de dos tornos."""
     caso = det.construir_referencia()
     rutas, parque, grupos, dotacion, fases = continuidad._configuracion(caso)
-    if parque["torno_pistas_OP20"] != 1 or parque["lavadora_culata"] != 5:
-        raise ValueError("El parque de partida ya no es un torno y cinco lavadoras")
-    if parque["centro_tapa"] != 8:
-        raise ValueError("TAP-01 de esta sensibilidad ya no es E0")
+    if parque["torno_pistas_OP20"] != 1:
+        raise ValueError("El parque de partida ya no tiene un torno en OP-20")
     intervalo = TAKT_NOMINAL_ENTRADAS_S
     piezas = det.ENTRADAS_CONTRASTE
     cortes = list(range(continuidad.INICIO_MEDIDA, piezas + 1, continuidad.BLOQUE))
@@ -84,7 +82,7 @@ def calcular():
             "Reloj nominal de entradas (66,9081 s/entrada, sin descuento 0,85 de "
             "disponibilidad en máquina). Mismo parque de partida, traslado nulo y perfil "
             "de atención del contraste de continuidad; cambia solo el número de tornos "
-            "de OP-20. TAP-01 permanece en E0. No incluye recorridos ni flota."
+            "de OP-20. No incluye recorridos ni flota."
         ),
         "condiciones": {
             "tornos": [1, 2],

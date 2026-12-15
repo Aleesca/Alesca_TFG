@@ -204,7 +204,7 @@ comprobaciones separadas. El amarre base requiere la
 [revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada)
 antes de liberar el proceso.
 
-La comprobación geométrica de planeado (`data/cad/herramientas/tapa-planeado.stp`) sitúa el vértice axial de las plaquitas `H10` en `z = 82,141 mm` y el frente metálico del cuerpo en `z = 80,057 mm` (`0,584 mm` fuera de la preforma bruta `z = 80,641179 mm`), invalida el arco `R90` alrededor de `JI1` por colisión (`0,0723 cm³`) y valida **`R100`** (`7,556 mm > 4 mm` de holgura; detalles en `data/fabricacion/resultados/validacion-tapa.json`). En mandrinado (`tapa-mandrinado.stp` a `Ø6 mm`, `CXS-06-06 030TC05`), la envolvente `Ø32 mm` (`Ø40 mm` supuesta) guarda `7,072 mm` (`3,072 mm` vs `Ø40`) respecto a `JA1–JA3` (`63` poses discretas sin choque en la primera barra; quedan pendientes el barrido continuo CAM, la segunda barra y el portafresa real). Durante el traslado `JI1→JI2`, los apoyos `A1–A3`, `B` y `C` permanecen cargados bajo precarga unilateral (`1.125 N` mín. en `A1`, `≤ 66,31 MPa < 80 MPa`), pero el antecedente base (`amarres-tapa-culata-2026-11-07.json`) exigía la [revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada) detallada abajo.
+El planeado adoptado usa la fresa `RA200-114R38-13M` de las [rutas](rutas-fabricacion.md#ciclo-repetitivo-preliminar-de-la-tapa), sin modelo 3D exportado. La exclusión de `73,5 mm` alrededor de `JI1` toma como envolvente el DCX de catálogo (`63,5 mm` de radio), con la zapata R6 y `4 mm` de margen (`validacion-tapa.json#/fresa_planeado`). Quedan pendientes la retirada de material bajo el cuerpo, el portafresa, el husillo y la simulación CAM del barrido continuo. Las comprobaciones de la fresa Ø160 en Fusion quedan superadas con el cambio de herramienta. En mandrinado (`tapa-mandrinado.stp` a `Ø6 mm`, `CXS-06-06 030TC05`), la envolvente `Ø32 mm` (`Ø40 mm` supuesta) guarda `7,072 mm` (`3,072 mm` vs `Ø40`) respecto a `JA1–JA3` (`63` poses discretas sin choque en la primera barra; quedan pendientes el barrido continuo CAM, la segunda barra y el portafresa real). Durante el traslado `JI1→JI2`, los apoyos `A1–A3`, `B` y `C` permanecen cargados bajo precarga unilateral (`1.125 N` mín. en `A1`, `≤ 66,31 MPa < 80 MPa`), pero el antecedente base (`amarres-tapa-culata-2026-11-07.json`) exigía la [revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada) detallada abajo.
 
 ### Presupuesto de reservas y tolerancias HPDC de la tapa
 
@@ -237,7 +237,9 @@ transversales OCCT** (`X = −349..173 mm`, `A = 2.719,1..9.306,0 mm²`,
 `I_min = 1.155.828,7 mm⁴`, `I_media = 1.418.344,9 mm⁴`, `L = 522,0 mm`, `E = 70.000 MPa` supuesto):
 
 1. **Fuerzas de corte y rigidez de barra (`ISO N1.3.C.AG`, sin medida en taller):** usando la lectura
-   ToolGuide de `R245` (`15,2 kW`, `89,3 N·m` → `Fc_tang = 1.116,25 N` a `R = 80 mm`) y una banda
+   ToolGuide de `R245` (`15,2 kW`, `89,3 N·m` → `Fc_tang = 1.116,25 N` a `R = 80 mm`; la fresa Ø114
+   adoptada se estima en `766 N` y su envolvente es menor, de modo que el equilibrio siguiente queda
+   del lado conservador) y una banda
    Kienzle explícita de estudio (`mc = 0,25`, `kc1 = 700..800 N/mm²`), se obtienen `394,46..450,81 N/diente`
    en planeado (`hm = 0,1708 mm`) y `37,01..42,29 N` (`P1`), `59,21..67,67 N` (`P2`), `14,80..16,92 N`
    (`P3`) en mandrinado. En voladizo `D6 × L30 mm` de carburo (`580 GPa`) bajo `Fp = 0,5·Fc`, la flecha

@@ -140,6 +140,7 @@ def _medir_ligamentos_y_cobertura(entrega):
         )
     segs_fase1.append((ciclo["entrada_arco_xy_mm"], (cx, cy - rc)))
     segs_totales = list(segs_fase1) + [ciclo["segmento_tras_traslado_xy_mm"]]
+    radio = ciclo["radio_cobertura_mm"]
 
     total_pts = 0
     cub_f1 = 0
@@ -171,9 +172,9 @@ def _medir_ligamentos_y_cobertura(entrega):
                     )
                     max_d_f1 = max(max_d_f1, d1)
                     max_d_tot = max(max_d_tot, d2)
-                    if d1 <= 80.0:
+                    if d1 <= radio:
                         cub_f1 += 1
-                    if d2 <= 80.0:
+                    if d2 <= radio:
                         cub_tot += 1
 
     return {
@@ -185,8 +186,8 @@ def _medir_ligamentos_y_cobertura(entrega):
             "distancia_maxima_previa_mm": round(max_d_f1, 3),
             "cobertura_total_con_JI2_pct": round(100.0 * cub_tot / total_pts, 3),
             "distancia_maxima_total_mm": round(max_d_tot, 3),
-            "radio_nominal_fresa_mm": 80.0,
-            "margen_radial_residual_mm": round(80.0 - max_d_tot, 3),
+            "radio_cobertura_fresa_mm": radio,
+            "margen_radial_residual_mm": round(radio - max_d_tot, 3),
         },
     }
 
@@ -262,7 +263,7 @@ def main():
             "TAP-1",
             "Plano de junta con culata (2 largueros F005/F142 + 7 puentes coplanarios N·x=82,141 mm)",
             "Plane",
-            "Mecanizada (TAP-01 planeado R245, -1,5 mm)",
+            "Mecanizada (TAP-01 planeado RA200 Ø114, -1,5 mm)",
             junta_9,
         ),
         (

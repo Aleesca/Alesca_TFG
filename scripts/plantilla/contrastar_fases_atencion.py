@@ -20,6 +20,24 @@ from simulacion_estocastica.personal_planta import (
 DESTINO = "data/fabricacion/resultados/contraste-fases-atencion.json"
 ENTRADAS_VENTANA = 540
 
+PREFIJO_POLIVALENTE = "polivalente_"
+
+
+def nombre_polivalente(puestos: int) -> str:
+    """Nombre del perfil polivalente, derivado de su dotacion."""
+    return f"{PREFIJO_POLIVALENTE}{puestos}"
+
+
+def nombre_polivalente_con_relevo(puestos: int) -> str:
+    """Nombre del perfil polivalente con relevo y pausas, derivado de su dotacion."""
+    return f"{nombre_polivalente(puestos)}_con_relevo_pausas"
+
+
+def clave_polivalente(nombres) -> str:
+    """Localiza el unico nombre de perfil polivalente sin fijar su dotacion."""
+    (clave,) = [n for n in nombres if n.startswith(PREFIJO_POLIVALENTE)]
+    return clave
+
 
 def adaptar_fases(catalogo, rutas):
     """Concilia el catálogo activo con las suboperaciones del motor determinista."""

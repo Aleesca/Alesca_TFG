@@ -1,6 +1,8 @@
 """Estima el CAPEX y amortización lineal (LIS) de maquinaria CNC general (Bloque 4.2a) y el censo eléctrico inicial (Bloque 3) para V300000."""
 
 from fractions import Fraction
+from itertools import combinations
+from math import hypot
 from pathlib import Path
 
 import almacen_datos as datos
@@ -17,10 +19,8 @@ DIAS_LABORABLES_ANO, TURNOS_DIA, HORAS_TURNO = 235, 3, 8.0
 
 # Tarifas EUR vivas (HTTP 200, 2026-12-07), adoptadas como base neta B2B sin IVA por hipótesis de trabajo
 PRECIO_HAAS_VF6_40_EUR = 143995.0
+MODELO_VMC = "Haas VF-6/40 (comparable Nivel 3; ref. geom. Lagun L2000)"
 PRECIO_HAAS_ST30L_EUR = 104995.0
-PRECIO_CORMAK_MILL1470_DE_EUR = 71192.44
-PRECIO_CORMAK_MILL1470_NL_EUR = 71192.56
-PRECIO_CORMAK_MILL1780_DE_EUR = 88692.44
 PRECIO_HAAS_ST30L_USD_MTI = 119995.0
 BCE_EUR_USD = {"2026-12-07": 1.0865, "2026-12-04": 1.0801}
 
@@ -86,11 +86,73 @@ def _amort(capex: float, coef: Fraction) -> float:
     return round(float(Fraction(str(capex)) * coef), 2)
 
 
+def _vmc_con_husillo_12000(r: dict) -> int:
+    return r["cul_01_bruto"] + r["tap_01"]
+
+
 def _calcular_complementos(e: dict, base: dict) -> dict:
     r = e["recuento_u45"]
     cambio = BCE_EUR_USD["2026-12-07"]
     n_ejes = r["cul_01_a"] + r["cul_01_cierres"]
     n_vmc = r["cul_01_total"] + r["tap_01"]
+    n_husillo_12000 = _vmc_con_husillo_12000(r)
+
+    # Caja y trayectoria de planificación de CUL-01.3, en coordenadas de pieza.
+    lateral = datos.load(ROOT / "data/fabricacion/interfaces-laterales-culata.json")
+    amarre, fresa = lateral["amarre_nominal"], lateral["fresado"]
+    (x0, y0, z_min), (x1, y1, z_max) = amarre["envolvente_reservada_mm"]
+    largo, ancho = x1 - x0, y1 - y0
+    recorrido_x, recorrido_yz = 2000.0, 820.0
+    x_salida, x_entrada = fresa["centros_x_mm"]
+    altura, retirada = 292.10, amarre["parque_herramienta_distancia_eje_mm"]
+    radio = hypot(ancho / 2, max(abs(z_min), abs(z_max)))
+    # En el plano final, el cuello comienza justo detrás del cuerpo del plato.
+    cara = fresa["cuello_y_abs_mm"][0] - fresa["cuerpo_longitud_mm"]
+    vuelo = fresa["husillo_y_abs_mm"][0] - cara
+    nariz_corte = altura + cara + vuelo
+    nariz_retirada = altura + retirada + vuelo
+    limites = {}
+    for maquina, inferior, superior in (("L2000", 200, 1020), ("VF-6/40", 102, 864), ("VF-6/50", 127, 889)):
+        limites[maquina] = {
+            "nariz_mesa_mm": [inferior, superior], "carrera_z_mm": superior - inferior,
+            "margen_inferior_corte_mm": round(nariz_corte - inferior, 2),
+            "margen_superior_retirada_mm": round(superior - nariz_retirada, 2),
+            "vuelo_maximo_sin_suplemento_mm": round(superior - altura - retirada, 2),
+        }
+    geometria = {
+        "caja_util_pieza_mm": {"largo": largo, "ancho": ancho, "z_min": z_min, "z_max": z_max},
+        "altura_eje_hrt450_mm": altura,
+        "hipotesis_a_centrado_en_ancho_z_cero": {
+            "radio_mm": round(radio, 2), "margen_mesa_mm": round(altura - radio, 2),
+            "retirada_mm": retirada, "margen_frente_mm": round(retirada - radio, 2),
+            "altura_frente_retirado_sobre_mesa_mm": altura + retirada,
+        },
+        "posicion_eje_a_en_pieza_mm": None,
+        "radio_barrido_mm": None,
+        "margen_mesa_sin_subplaca_mm": None,
+        "trayectoria_corte_cul_01_3": {
+            "x_entrada_pieza_mm": x_entrada,
+            "x_salida_pieza_mm": x_salida,
+            "longitud_corte_x_mm": abs(x_salida - x_entrada),
+            "z_pieza_mm": fresa["centro_z_mm"],
+            "indexado_grados": [90, -90],
+        },
+        "montaje_indexado": {
+            "eje_yz_pieza_mm": [0, z_min],
+            "separacion_y_entre_pasadas_mm": round(2 * (fresa["centro_z_mm"] - z_min), 2),
+            "frente_corte_sobre_mesa_mm": altura + cara,
+            "vuelo_funcional_mm": vuelo,
+            "nariz_corte_sobre_mesa_mm": nariz_corte,
+            "nariz_retirada_sobre_mesa_mm": nariz_retirada,
+            "recorrido_z_utilizado_mm": round(nariz_retirada - nariz_corte, 2),
+            "limites": limites,
+        },
+        "recorrido_y_lagun_mm": recorrido_yz,
+        "recorrido_z_lagun_mm": recorrido_yz,
+        "recorrido_x_lagun_mm": recorrido_x,
+        "diferencia_x_caja_mm": recorrido_x - largo,
+        "estado": "Montaje de estudio con la caja apoyada sobre A. Faltan cotas de fijaciones, divisor, herramienta comercial y maniobras de máquina.",
+    }
 
     def intervalo(unidades: int, componentes: dict, excluido: str) -> dict:
         if not componentes:
@@ -109,31 +171,139 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     def usd(minimo: float, maximo: float) -> dict:
         return {"eur_unidad_min": minimo / cambio, "eur_unidad_max": maximo / cambio}
 
+    contrapunto_usd = 1895
     partidas = {
         "cuarto_eje": intervalo(n_ejes, {
             "accionamiento": usd(3195, 3195),
-            "mesa_hrt450": usd(31795, 36895),
-            "contrapunto": usd(1895, 1895),
-        }, "Puente excluido por falta de comparable público."),
-        "configuracion_vmc": intervalo(n_vmc, {
+            "mesa_hrt450": usd(36895, 36895),
+            "contrapunto": usd(contrapunto_usd, contrapunto_usd),
+        }, "Puente excluido sin verificar montaje, barrido y apoyo exterior."),
+        "configuracion_vmc": intervalo(n_husillo_12000, {
             "husillo_12000": usd(12000 * 0.85, 12000),
-        }, "Recorrido Z excluido sin comparable. Sinfín de serie en la base."),
-        "compatibilidad_atc_tap": intervalo(r["tap_01"], {}, "Compatibilidad ATC excluida por falta de comparable público."),
+        }, "La opción se aplica solo a CUL-01-BRUTO y TAP-01. Sin suplemento de Z: la VF-6/40 cubre la retirada de CUL-01.3 con el parque de 300 mm. Sinfín de serie en la base."),
         "op20": intervalo(r["op_20_1_activa"], {
             "srp2": usd(7495, 7495),
             "luneta_hidraulica": usd(17588.28, 17588.28),
             "extractor": usd(5295, 6295),
         }, "Contrapunto de serie no se suma de nuevo."),
-        "entrega_instalacion": intervalo(r["total_maquinas_activas_4_2a"], {
-            "transporte": {"eur_unidad_min": 500 * 1.6824, "eur_unidad_max": 1500 * 1.6824},
+        "instalacion": intervalo(r["total_maquinas_activas_4_2a"], {
             "montaje": {"eur_unidad_min": 1330, "eur_unidad_max": 2 * 1330},
             "puesta_en_marcha": {"eur_unidad_min": 0.5 * 1460, "eur_unidad_max": 1460},
-        }, "Sin grúa específica ni transporte especial, sujetos a los accesos."),
+        }, "Sin transporte externo ni grúa de descarga."),
     }
     complementos = {k: round(sum(p["capex_eur"][k] for p in partidas.values() if p["capex_eur"] is not None), 2) for k in ("min", "max")}
     capex_base = base["total_bloque_4_2a"]["capex_eur"]
+    tapa = datos.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")["mecanizado_preliminar"]
+    corte_tapa = tapa["corte_planeado"]
+    masa_fresa, longitud_fresa, rpm_max_fresa = 2.95, 63.0, 14000
+    masa_portafresa, vuelo_portafresa, d1 = 2.3, 60.0, 85.0
+    masa_plaquitas = corte_tapa["plaquitas"] * 6.2 / 1000
+    masa_con_plaquitas = masa_fresa + masa_portafresa + masa_plaquitas
+    # En el arco se conserva la holgura de la fresa más la diferencia de radios.
+    # Tras el traslado, la pasada por JI1 es perpendicular a JI1–JI2.
+    holgura_ji1 = tapa["holgura_ideal_fresa_zapata_mm"] + (corte_tapa["dcx_mm"] - d1) / 2
+    holgura_ji2 = holgura_ji1 + tapa["separacion_JI1_JI2_mm"] - tapa["radio_arco_mm"]
+    # Ficha Lagun L2000: ATC con posiciones alternas.
+    limite_masa, limite_longitud, limite_diametro = 8.0, 300.0, 150.0
+    puente_usd = 14800
+    longitud_max, ancho_puente = 48 * 25.4, 12 * 25.4
+    casos = datos.load(ROOT / "data/fabricacion/casos-comprobacion-amarres.json")["casos"]
+    apoyo = next(c for c in casos if c["identificador"] == "CUL-APOYO-INFERIOR")
+    puntos = [p["punto_mm"] for p in apoyo["comprobacion_geometrica"]["puntos"]]
+    separacion = min(hypot(x - u, y - v) for (x, y, _), (u, v, _) in combinations(puntos, 2))
+    borde_x = min(min(x - x0, x1 - x) for x, _, _ in puntos)
+    borde_y = ancho_puente / 2 - max(abs(y) for _, y, _ in puntos)
+    radio_base = min(borde_x, borde_y, separacion / 2)
+    alto_apoyo = 20.0
+    mediciones = datos.load(ROOT / "data/fabricacion/mediciones-cad-operaciones-fusion.json")
+    cierres = mediciones["comprobacion_cierres_culata_2026_10_28"]["contactos"]
+    superiores = [c["punto_mm"] for c in cierres]
+    if sorted(p[:2] for p in superiores) != sorted(p[:2] for p in puntos):
+        raise ValueError("Las bridas de CUL-A deben quedar sobre los tres apoyos")
+    z_cierre = max(p[2] for p in superiores)
+    alto_contacto, lado_pilar = 6.0, 20.0
+    pilares_x = (-635.0, 20.0)
+    radio_herramienta = max(fresa[k] for k in (
+        "diametro_mm", "cuello_diametro_mm", "porta_diametro_mm", "husillo_diametro_mm")) / 2
+    axial = {
+        "extremos_puente": [x0, x1],
+        "bridas": [min(pilares_x) - lado_pilar / 2 - x0, x1 - max(pilares_x) - lado_pilar / 2],
+        "herramienta_en_pasada": [x_salida - radio_herramienta - x0, x1 - x_entrada - radio_herramienta],
+        "alcance": "Distancias a los planos extremos del puente, sin incluir las placas de unión.",
+    }
+    geometria["montaje_indexado"]["margenes_axiales_x_mm"] = axial
+    espesor_union = 2 * 25.4
+    geometria["montaje_indexado"]["divisor_derecho"] = {
+        "espesor_union_mm": espesor_union,
+        "x_frente_plato_mm": x1 + espesor_union,
+        "separacion_bridas_mm": axial["bridas"][1] + espesor_union,
+        "separacion_herramienta_mm": axial["herramienta_en_pasada"][1] + espesor_union,
+        "alcance": "HRT450 a la derecha, con cuerpo tras el frente del plato. No cubre el apoyo izquierdo ni accesorios.",
+    }
+    geometria["montaje_indexado"]["bridas_de_estudio"] = {
+        "contactos_mm": superiores,
+        "altura_contacto_mm": alto_contacto,
+        "margen_con_zapata_de_20_mm": round(z_max - z_cierre - alto_apoyo, 3),
+        "altura_travesano_mm": round(z_max - z_cierre - alto_contacto, 3),
+        "lado_pilar_mm": lado_pilar,
+        "centros_pilares_x_mm": list(pilares_x),
+        "separacion_x_pilar_base_mm": round(min(abs(x - u) for x, _, _ in puntos for u in pilares_x)
+                                            - lado_pilar / 2 - radio_base, 3),
+        "alcance": "Envolventes para las pasadas laterales tras acabar los cierres, sin cálculo de apriete.",
+    }
+    geometria["montaje_indexado"]["limite_bases_coaxiales"] = {
+        "altura_mm": min(z for _, _, z in puntos) - alto_apoyo - z_min,
+        "diametro_sin_margen_mm": round(2 * radio_base, 3),
+        "margen_extremo_x_mm": round(borde_x - radio_base, 3),
+        "margen_lateral_y_mm": round(borde_y - radio_base, 3),
+        "separacion_libre_minima_mm": round(separacion - 2 * radio_base, 3),
+        "alcance": "Envolventes iguales sobre el plano del puente, sin seleccionar bases ni fijaciones.",
+    }
+    radio_montado = hypot(ancho / 2, z_max - z_min)
+    neto = puente_usd - contrapunto_usd
+    puente = intervalo(n_ejes, {
+        "puente_neto": usd(neto, neto),
+    }, "Fuera de la base. Se supone que el apoyo exterior del plano sustituye al contrapunto.")
+    placa = intervalo(n_ejes, {"base": usd(3000, 3425)}, "Una opción por montaje si se requiere.")
+    puente.update({
+        "precio_usd_unidad": puente_usd,
+        "longitud_maxima_mm": round(longitud_max, 1),
+        "ancho_mm": round(ancho_puente, 1),
+        "voladizo_lateral_caja_centrada_mm": round((ancho - ancho_puente) / 2, 1),
+        "radio_caja_apoyada_en_eje_mm": round(radio_montado, 2),
+        "diametro_libre_caja_mm": round(2 * radio_montado, 2),
+        "margen_mesa_hrt310_mm": round(228.60 - radio_montado, 2),
+        "margen_mesa_sin_placa_mm": round(altura - radio_montado, 2),
+        "margen_frente_retirado_mm": round(retirada - radio_montado, 2),
+        "placa_opcional": placa,
+        "capex_conciliado_si_aplicable_eur": {
+            k: round(capex_base + complementos[k] + puente["capex_eur"][k]
+                     + (placa["capex_eur"][k] if k == "max" else 0), 2)
+            for k in ("min", "max")},
+    })
+    puente["amortizacion_conciliada_si_aplicable_eur_ano"] = {
+        k: _amort(v, LIS_COEF_MAX) for k, v in puente["capex_conciliado_si_aplicable_eur"].items()}
     return {
         "fecha_consulta": "2026-12-12",
+        "cribado_geometrico_cul_01_3": geometria,
+        "cribado_atc_tap_01": {
+            "fresa": "Sandvik " + corte_tapa["fresa"],
+            "portafresa": "BIG-PLUS BBT40-FMB38.1-60",
+            "diametro_d1_portafresa_mm": d1,
+            "holgura_xy_d1_zapata_mm": {"JI1": holgura_ji1, "JI2": round(holgura_ji2, 3)},
+            "diametro_dcx_mm": corte_tapa["dcx_mm"],
+            "margen_diametral_posiciones_alternas_mm": limite_diametro - max(corte_tapa["dcx_mm"], d1),
+            "longitud_mm": vuelo_portafresa + longitud_fresa,
+            "margen_longitud_mm": limite_longitud - vuelo_portafresa - longitud_fresa,
+            "masa_sin_plaquitas_kg": masa_fresa + masa_portafresa,
+            "masa_plaquitas_kg": masa_plaquitas,
+            "masa_con_plaquitas_kg": round(masa_con_plaquitas, 3),
+            "margen_masa_con_plaquitas_kg": round(limite_masa - masa_con_plaquitas, 3),
+            "rpm_planeado": round(corte_tapa["n_rpm"], 1),
+            "rpm_maxima_fresa": rpm_max_fresa,
+            "estado": "Cribado con BBT40 y plaquitas en posiciones alternas. Pendientes perno de retención, fijación de la fresa, zona del brazo y barrido CAM.",
+        },
+        "sensibilidad_puente_no_incluido": puente,
         "partidas": partidas,
         "complementos_capex_eur": complementos,
         "complementos_amortizacion_anual_eur": {k: _amort(v, LIS_COEF_MAX) for k, v in complementos.items()},
@@ -147,14 +317,8 @@ def _evaluar_flota(
     coef: Fraction,
     *,
     op20_res_activa: bool = False,
-    tap_eur: float | None = None,
-    vmc_eur: float = PRECIO_HAAS_VF6_40_EUR,
-    modelo_vmc: str = "Haas VF-6/40 (comparable Nivel 3; ref. geom. Lagun L2000)",
-    modelo_tap: str | None = None,
 ) -> dict:
     r, buenas = e["recuento_u45"], e["programa"]["buenas_por_familia"]
-    u_tap = vmc_eur if tap_eur is None else tap_eur
-    m_tap = modelo_vmc if modelo_tap is None else modelo_tap
     n_op20 = r["op_20_1_activa"] + (r["op_20_res_reserva"] if op20_res_activa else 0)
 
     def _linea(nombre: str, modelo: str, uds: int, unit: float) -> dict:
@@ -183,11 +347,11 @@ def _evaluar_flota(
 
     fams = {
         "culata": _familia("culata", [
-            _linea("CUL-01-BRUTO", modelo_vmc, r["cul_01_bruto"], vmc_eur),
-            _linea("CUL-01-A", modelo_vmc, r["cul_01_a"], vmc_eur),
-            _linea("CUL-01-CIERRES", modelo_vmc, r["cul_01_cierres"], vmc_eur),
+            _linea("CUL-01-BRUTO", MODELO_VMC, r["cul_01_bruto"], PRECIO_HAAS_VF6_40_EUR),
+            _linea("CUL-01-A", MODELO_VMC, r["cul_01_a"], PRECIO_HAAS_VF6_40_EUR),
+            _linea("CUL-01-CIERRES", MODELO_VMC, r["cul_01_cierres"], PRECIO_HAAS_VF6_40_EUR),
         ]),
-        "tapa": _familia("tapa", [_linea("TAP-01", m_tap, r["tap_01"], u_tap)]),
+        "tapa": _familia("tapa", [_linea("TAP-01", MODELO_VMC, r["tap_01"], PRECIO_HAAS_VF6_40_EUR)]),
         "ciguenal": _familia("ciguenal", [_linea("OP-20", "Haas ST-30L", n_op20, PRECIO_HAAS_ST30L_EUR)], parcial=True),
     }
 
@@ -212,16 +376,6 @@ def calcular_modelo(e: dict) -> dict:
         "1_periodo_maximo_lis_18_anos": {"coef": LIS_COEF_MIN},
         "2_multiturno_rd_634_2015_art_4_2": {"coef": COEF_MULTITURNO},
         "3_activacion_op20_res": {"coef": LIS_COEF_MAX, "op20_res_activa": True},
-        "4a_dos_tallas_tap01_cormak_mill1470": {
-            "coef": LIS_COEF_MAX,
-            "tap_eur": PRECIO_CORMAK_MILL1470_DE_EUR,
-            "modelo_tap": "CORMAK MILL1470 (Siemens)",
-        },
-        "4b_contraste_vmc_economico_cormak_mill1780": {
-            "coef": LIS_COEF_MAX,
-            "vmc_eur": PRECIO_CORMAK_MILL1780_DE_EUR,
-            "modelo_vmc": "CORMAK MILL 1780 (Siemens, contraste económico)",
-        },
     }
     sensibilidades = {}
     for nombre, kwargs in espec_sens.items():
@@ -244,7 +398,6 @@ def calcular_modelo(e: dict) -> dict:
             "precio_usd": PRECIO_HAAS_ST30L_USD_MTI,
             "eur_a_tipo_bce_2026_12_07": round(PRECIO_HAAS_ST30L_USD_MTI / BCE_EUR_USD["2026-12-07"], 2),
             "eur_a_tipo_bce_2026_12_04": round(PRECIO_HAAS_ST30L_USD_MTI / BCE_EUR_USD["2026-12-04"], 2),
-            "cormak_mill1470_nl_vs_de_eur_ud": round(PRECIO_CORMAK_MILL1470_NL_EUR - PRECIO_CORMAK_MILL1470_DE_EUR, 2),
         },
     }
 
@@ -320,7 +473,7 @@ def calcular_censo_electrico(e: dict) -> dict:
             "perifericos_pendientes_kw": {
                 "tornos_op20_1": r["op_20_1_activa"],
                 "transportadores_viruta_vmc": n_vmc,
-                "opciones_husillo_12000_rpm": n_vmc,
+                "opciones_husillo_12000_rpm": _vmc_con_husillo_12000(r),
                 "accionamientos_4_eje": r["cul_01_a"] + r["cul_01_cierres"],
             },
             "aire_comprimido_conocido_l_min": round(sum(eq["unidades_base"] * eq["aire_comprimido"]["caudal_l_min"] for eq in activos if eq["aire_comprimido"] is not None), 2),
