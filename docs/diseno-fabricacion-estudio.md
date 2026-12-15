@@ -204,7 +204,7 @@ comprobaciones separadas. El amarre base requiere la
 [revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada)
 antes de liberar el proceso.
 
-El planeado adoptado usa la fresa `RA200-114R38-13M` de las [rutas](rutas-fabricacion.md#ciclo-repetitivo-preliminar-de-la-tapa), sin modelo 3D exportado. La exclusión de `73,5 mm` alrededor de `JI1` toma como envolvente el DCX de catálogo (`63,5 mm` de radio), con la zapata R6 y `4 mm` de margen (`validacion-tapa.json#/fresa_planeado`). Quedan pendientes la retirada de material bajo el cuerpo, el portafresa, el husillo y la simulación CAM del barrido continuo. Las comprobaciones de la fresa Ø160 en Fusion quedan superadas con el cambio de herramienta. En mandrinado (`tapa-mandrinado.stp` a `Ø6 mm`, `CXS-06-06 030TC05`), la envolvente `Ø32 mm` (`Ø40 mm` supuesta) guarda `7,072 mm` (`3,072 mm` vs `Ø40`) respecto a `JA1–JA3` (`63` poses discretas sin choque en la primera barra; quedan pendientes el barrido continuo CAM, la segunda barra y el portafresa real). Durante el traslado `JI1→JI2`, los apoyos `A1–A3`, `B` y `C` permanecen cargados bajo precarga unilateral (`1.125 N` mín. en `A1`, `≤ 66,31 MPa < 80 MPa`), pero el antecedente base (`amarres-tapa-culata-2026-11-07.json`) exigía la [revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada) detallada abajo.
+El planeado adoptado usa la fresa `RA200-114R38-13M` de las [rutas](rutas-fabricacion.md#ciclo-repetitivo-preliminar-de-la-tapa), sin modelo 3D exportado. La exclusión de `73,5 mm` alrededor de `JI1` toma como envolvente el DCX de catálogo (`63,5 mm` de radio), con la zapata R6 y `4 mm` de margen (`validacion-tapa.json#/fresa_planeado`). El [útil de estudio](#cierre-de-compatibilidad-de-fabricación) se comprueba en 3D contra el barrido continuo de la fresa y su árbol; quedan pendientes la retirada de material y la simulación CAM. En mandrinado (`tapa-mandrinado.stp` a `Ø6 mm`, `CXS-06-06 030TC05`), la envolvente `Ø32 mm` (`Ø40 mm` supuesta) guarda `7,072 mm` (`3,072 mm` vs `Ø40`) respecto a `JA1–JA3` (`63` poses discretas sin choque en la primera barra; quedan pendientes el barrido continuo CAM, la segunda barra y el portafresa real). Durante el traslado `JI1→JI2`, los apoyos `A1–A3`, `B` y `C` permanecen cargados bajo precarga unilateral (`1.125 N` mín. en `A1`, `≤ 66,31 MPa < 80 MPa`), pero el antecedente base (`amarres-tapa-culata-2026-11-07.json`) exigía la [revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada) detallada abajo.
 
 ### Presupuesto de reservas y tolerancias HPDC de la tapa
 
@@ -475,6 +475,27 @@ a la comprobación física:
 - **Geometría y reservas (`UNE-EN 10243-1` como marco de forja en estampa):** comprobación por muestreo/escaneado o plantilla en recepción de las reservas mínimas de presupuesto frente a variaciones de entrada (`±0,30 mm` radiales/normales y `±0,10 mm` axiales como hipótesis exigida en apoyos, muñequillas, hombros, cono `F067` y acuerdos `R1,5`), ausencia de desplazamiento de matriz que invada los collares `Ø71 mm` o los planos de brazo, y verificación de masa nominal de lote.
 - **Integridad superficial e interna:** inspección visual `100 %` y ensayo no destructivo por partículas magnéticas (MT) superficial e ultrasonidos (UT) volumétrico en zonas críticas (`CIG-1`, `CIG-2`, `CIG-3`, `CIG-4`), con rechazo automático ante grietas, pliegues de forja o discontinuidades internas que intercepten las superficies finales o el corredor de galerías `CIG-5`. Toda desviación en banda de guarda (`L + U ≤ y ≤ H − U`) retiene el lote en cuarentena sin liberación por promedio.
 
+**Probeta de `OP-10`: trazabilidad y sensibilidad.** Supuesto adoptado: el
+forjador aporta el cupón testigo de colada y carga `+QT` bajo el certificado `3.1`.
+El certificado presupuestado por colada o carga no incluye el precio del cupón,
+pendiente de oferta. Si en su lugar se sacrificase una preforma propia por colada
+o carga (`suministro-preformas.json#/probeta_OP10_ciguenal`):
+
+| Coladas o cargas al año | Preformas compradas si se reponen | Preformas añadidas, €/año: base (mín.–máx.) | Horas de `OP-10` | Margen de buenas si no se reponen | Probabilidad de cumplir con el rechazo puntual, sin reponer |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| `0` (adoptado) | `303.768` | `0` | `0` | `+50` | `83,34 %` |
+| `1` | `303.769` | `131,63` (`98,71–156,71`) | `0,03` | `+49` | `82,87 %` |
+| `152` | `303.920` | `20.007,76` (`15.003,92–23.819,92`) | `4,64` | `−100` | `3,05 %` |
+| `304` | `304.072` | `40.015,52` (`30.007,84–47.639,84`) | `9,29` | `−251` | `< 0,001 %` |
+| `608` | `304.376` | `80.031,04` (`60.015,68–95.279,68`) | `18,58` | `−552` | `≈ 0 %` |
+
+Con reposición no cambia la carga de mecanizado: solo la compra y el tiempo de
+`OP-10`. Sin reposición cada probeta ocupa una de las `303.206` entradas que caben
+al takt (cota desfavorable) y desde `152` coladas deja de alcanzarse el objetivo;
+con el límite superior de rechazo la probabilidad es prácticamente nula en todas
+las filas. Las `304` coladas son la hipótesis de un lote por certificado: con
+ellas la alternativa solo es admisible con reposición en compra.
+
 ## Estado de las comprobaciones de rigidez
 
 Las entradas de rigidez (`data/fabricacion/rigidez-amarres.json`), el
@@ -512,7 +533,7 @@ y márgenes; no sustituyen CAM, útiles constructivos ni ensayos.
 .\scripts\uv.ps1 run --locked --group geometria python scripts/fabricacion/comprobar_compatibilidad_fabricacion.py
 ```
 
-**A. Tiempo de `TAP-01` (`#/A_ciclo_TAP_01` y `balance-tapa.json#/analisis_riesgos_04_05`).** El escenario activo `E1` con DES vigente (`312,858 s` ciclo / `314,058 s` ocupación / `144,0 s` manuales) admite `19,144 s` más antes del sexto centro a la cadencia de referencia (`303.461` entradas, `53,805 pz/h`, techo `333,202 s`) y `18,808 s` a la cadencia de cierre (`303.768` entradas, `53,860 pz/h` netos / `53,905 pz/h` brutos, techo `332,866 s`), con `26,616 s` / `26,443 s` de holgura manual antes del cuarto operario local. La variante de arco abierto superior (`R = 80,0 mm`, `302,242 s` ciclo / `303,442 s` ocupación) amplía la holgura de máquina a `29,760 s` (`29,424 s` en cierre). En ambas variantes, el traslado `JI1 → JI2` (`30 s` de cierre de `JI2` seguidos de `30 s` para soltar y retirar `JI1 ≥ 83,5 mm`) queda cubierto dentro de los **`60 s` manuales** presupuestados (`60` carga/descarga + `60` traslado/retirada `JI1/JI2` + `24` palpado = `144,0 s`). Si `CP1/CP2` se integran en carga (`0 s`) o usan actuador solapado (`+10 s` automáticos), se mantienen **`5` centros (`320 m²`)**, **`3` operarios locales** y `11` equivalentes manuales totales en tapa (`580,995 s/pz`). Una intervención manual separada de **`30 s`** para `CP1/CP2` eleva `TAP-01` a **`6` centros (`384 m²`)** y **`4` operarios locales** (`174,0 s` manuales en `TAP-01`, `610,995 s/pz`, bolsa agregada todavía de `11` equivalentes redondeados) tanto en referencia como en cierre (`+60 s` pasa además a `12` equivalentes).
+**A. Tiempo de `TAP-01` (`#/A_ciclo_TAP_01` y `balance-tapa.json#/analisis_riesgos_04_05`).** La solución verificada combina el arco abierto superior `R = 80,0 mm` con `CP1/CP2` como apoyos hidráulicos en la secuencia de carga (`+10 s` automáticos): `312,242 s` de ciclo, `313,442 s` de ocupación y `144,0 s` manuales, con **`5` centros (`320 m²`)**, **`3` operarios locales** y `11` equivalentes manuales en tapa (`580,995 s/pz`). A la cadencia de referencia (`303.461` entradas, `53,805 pz/h`, techo `333,202 s`) quedan `19,760 s` de ocupación antes del sexto centro y `26,616 s` manuales antes del cuarto operario local; a la de cierre (`303.768` entradas, `53,905 pz/h` brutos, techo `332,866 s`), `19,424 s` y `26,443 s`. La ocupación queda `0,616 s` bajo los `314,058 s` del DES vigente, que se conserva como cota superior. Las `144,0 s` manuales son `60` de carga y descarga, `30` de relevo `JA→JI1`, `30` de relevo `JI1→JI2` y `24` de palpado; en cada relevo el apriete entrante cierra antes de soltar y retirar el saliente. La solución exige que `CP1/CP2` no requieran intervención manual: una maniobra separada de `30 s` eleva `TAP-01` a **`6` centros (`384 m²`)** y **`4` operarios locales** (`174,0 s` manuales, `610,995 s/pz`), y `60 s` pasan además a `12` equivalentes.
 
 **B. Envolventes de tapa (`#/B_tapa_envolventes`).** En mandrinado, la holgura
 mínima es `2,12 mm` entre la barra `Ø10` y las zapatas `CP1/CP2`, cuyos ejes
@@ -523,9 +544,29 @@ quedan a `13,12 mm` del taladro; el cabezal `Ø32` medido en el STEP guarda
 `35 mm`. La envolvente del árbol `BBT40-FMB38.1-60` (`R = 42,5 mm < 63,5 mm`)
 se acota por inclusión y cota axial, no por sólido 3D completo.
 
-El arco completo adoptado alrededor de `JI1` (`R = 73,5 mm`) no deja salida lateral para un brazo que sostenga ese apriete; con un arco abierto superior (`0°..180°`) a `R = 73,5 mm`, la salida por `−Y` de `12,0 mm` teóricos limita el brazo a `11,9 × 20,0 mm`, que alcanza un factor de seguridad límite (`SF = 1,01`, `σ_VM = 643,36 MPa` frente a `Rp0,2 = 650 MPa`) bajo `7.500 N`. La variante estabilizada de **arco abierto superior a `R = 80,0 mm`** (con extensión de `10,0 mm` tras `JI1`, `mecanica-tapa.json#/brazo_lateral_JI1` y `balance-tapa.json#/mecanizado_arco_abierto_R80`) cubre igualmente el **`100 %`** de la junta (`largo avance 2.243,717 mm`, ciclo `302,242 s` en `E1`), habilita un corredor libre por `−Y` de `25,0 mm` y valida un brazo en voladizo de acero **`24,0 × 20,0 mm`**: bajo `7.500 N` y voladizo `L = 67,5–77,5 mm`, presenta `σ_VM = 319,00–365,54 MPa`, flecha `0,229–0,346 mm`, **`SF = 1,78–2,04`**, holgura axial de `5,0 mm` respecto al plano rápido `55,641 mm` y alojamiento del cuerpo detrás de `y ≤ −118,5..−128,5 mm` (`16,094–26,094 mm` libres al borde de preforma, `25,0 mm` libre en `JI1` y `74 mm` hacia `+X` en `JI2`). Quedan **cerrados digitalmente** envolvente, cobertura `100 %`, resistencia estática del brazo y plano rápido; siguen como **hipótesis constructivas de útil** el actuador lineal de retirada `≥ 73,5–83,5 mm`, el enclavamiento secuencial `JI2` antes de `JI1`, la rótula `Ø12`, la fatiga del brazo y la simulación CAM continua con portafresa real.
+El arco completo alrededor de `JI1` (`R = 73,5 mm`) no deja salida lateral para un brazo que sostenga ese apriete, y con arco abierto al mismo radio el brazo queda limitado a `11,9 × 20,0 mm` (`SF = 1,01`). El **arco abierto superior a `R = 80,0 mm`** (`10,0 mm` de extensión tras `JI1`, `balance-tapa.json#/mecanizado_arco_abierto_R80`) cubre el `100 %` de la junta (`2.243,717 mm` de avance) y deja sitio a los brazos del útil.
 
-**C. `CUL-01.4` y alcance del puente de `37` centros (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las `14` caras `CUL-4` a `A = 0°` con al menos `28,2 mm` hasta travesaños, pilares y contactos, sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. No obstante, el cribado del montaje común con puente y divisor `HRT450` en `37` centros (`439.470,78 €` CAPEX / `52.736,49 €/año` netos sin placa tras descontar `37` contrapuntos, o `541.633,69–556.106,77 €` CAPEX / `64.996,04–66.732,81 €/año` con placa opcional, excluidos en el bloque `4.2a` base) deja fuera del cierre digital la ingeniería completa del puente: apoyo izquierdo y accesorios, masa e inercia de plato + puente + dos culatas, par de indexado, placas de unión y fijaciones reales (`z = 80,559 mm`, margen `−0,559 mm` frente a zapata teórica `20 mm` en `CUL-01.3`), elección entre `Lagun L2000` y `Haas VF-6/40` (`ATC` / carrera `Z`), y maniobra continua completa de herramienta comercial.
+**Útil de estudio de `TAP-01` (`util-tap01-fusion.json` y `mecanica-tapa.json#/brazos_util_3d`).** La comprobación en Fusion sobre el STEP de la preforma girada `8°` monta los cinco brazos retráctiles (`JA1–JA3`, `JI1`, `JI2`), sus guías, los contrapuntos y los apoyos, y los enfrenta a la envolvente continua de la herramienta en los tres estados. No hay solape; la holgura mínima es `2,12 mm` en mandrinado (barra frente a `CP2`), `4,0 mm` en el planeado con `JI1` (guía de `JA1`) y `4,05 mm` en la pasada tras el traslado (guía de `JI1`). Las retiradas lineales, con `2 mm` de despegue y `85 mm` de carrera común, tampoco solapan (`2,0 mm` mínimos; `0,5 mm` en `JI2` sobre la junta bruta). El útil queda `2,36 mm` detrás del plano de rápidos `55,641 mm` y la preforma, `25 mm`. Los brazos de acero quedan así:
+
+| Brazo | Sección, mm | Fuerza, N | Voladizo, mm | Von Mises, MPa | `SF` sobre `Rp0,2 = 650 MPa` | Flecha, mm |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `JA1` | `16 × 16` | `2.500` | `70,23` | `258,4` | `2,52` | `0,252` |
+| `JA2` | `16 × 16` | `2.500` | `63,50` | `233,9` | `2,78` | `0,186` |
+| `JA3` | `16 × 16` | `2.500` | `23,75` | `90,6` | `7,17` | `0,010` |
+| `JI1` | `24 × 20` | `7.500` | `77,53` | `365,7` | `1,78` | `0,347` |
+| `JI2` | `24 × 20` | `7.500` | `73,19` | `345,5` | `1,88` | `0,292` |
+
+Las condiciones que debe cumplir el útil, como hipótesis del estudio sin modelo de proveedor, son:
+
+- Caras de guía en `y = +182,5` (`JA1`), `−128,5` (`JI1`) y `−118,5 mm` (`JA2`, `JA3`, `JI2`), con retirada lineal de `85 mm` tras `2 mm` de despegue.
+- `JI2` apoya sobre la junta ya planeada, `1,5 mm` por detrás del resto: la zapata necesita esa carrera.
+- `CP1/CP2` como apoyos hidráulicos de émbolo `Ø12` (`≥ 20 mm` hasta el cuerpo) que sostengan `≥ 7.418 N`, bloqueados después de `JA1–JA3`.
+- Secuencia: localizar en `A/B/C`, cerrar aprietes laterales y `JA`, bloquear `CP1/CP2` y mandrinar; cerrar `JI1` y retirar `JA`; planear; cerrar `JI2` y retirar `JI1`; pasada final y descarga.
+- Enclavamiento: el husillo solo avanza con el brazo saliente retirado y presión confirmada en el entrante.
+
+Quedan para oferta e implantación las bridas y apoyos hidráulicos concretos, la fatiga de los brazos y la simulación CAM con la fresa y el portafresa reales.
+
+**C. `CUL-01.4` y alcance del puente de `37` centros (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las `14` caras `CUL-4` a `A = 0°` con al menos `28,2 mm` hasta travesaños, pilares y contactos, sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan a `≤ 201,95 mm` del eje `A`, dentro de la [envolvente del puente](costes-fabricacion.md) de `240,83 mm`; con `VF-6/40` quedan `59,17 mm` en el origen de `Z` con la herramienta admisible más larga, y el apilado de fijación dispone de `19,44 mm` desde `z = 80,559 mm`, suficiente para `19,441 mm` de la solución estudiada y no para una zapata de `20 mm`. El cribado del puente con divisor `HRT450` en `37` centros (`439.470,78 €` CAPEX / `52.736,49 €/año` netos sin placa tras descontar `37` contrapuntos, o `541.633,69–556.106,77 €` CAPEX / `64.996,04–66.732,81 €/año` con placa opcional, excluidos en el bloque `4.2a` base) deja para oferta e implantación el perfil del apoyo izquierdo y sus accesorios, la masa e inercia de plato, puente y dos culatas, el par de indexado, las placas de unión y fijaciones reales y la elección de máquina por el proveedor.
 
 **D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de
 ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, las galerías `CIG-5` permiten al
@@ -585,7 +626,7 @@ separado (`211,92 s/pz`); vida de herramienta y coste específico de la broca
 | Cualificación de preformas, metalurgia y pared lateral de `OP-130` (`Ø12` vs `Ø10/Ø8`) | Sobremedidas, masas, desequilibrio inicial, capacidad de equilibrado en 2 planos sin rotura lateral, rendimiento `0,9906` y precio de preforma. |
 | Inducción, revenido, rectificado `CBN` y `OP-95` | Dureza, alabeo, `Ra` del cigüeñal y uso real de `OP-95`. |
 | Validación funcional del motor y de `CIG-5` (caudal y fatiga) | Concesión de cuatro taladros rectos sin tapones. |
-| Ingeniería de útiles, puente (`37` uds.), apoyo exterior y brazos `CP`/`JI` (`JI1 ≥ 83,5 mm` + `CP1/CP2`) | Amarres supuestos, `5` vs `6` centros `TAP-01`, `3` vs `4` operarios locales y `45` `CUL-01`. |
+| Oferta e ingeniería de útiles: bridas y apoyos hidráulicos de `TAP-01`, fatiga de brazos, puente (`37` uds.) y apoyo exterior | Amarres supuestos, `5` centros y `3` operarios locales de `TAP-01` y `45` `CUL-01`. |
 | Homologación de lavado y limpieza `ISO 16232` | Ciclos y número de lavadoras, carga de `SUP-03` y aceptación por residuo. |
 | Ofertas OEM e instalaciones | Envolventes de máquina y cabina, superficie, inversión y acometidas. |
 
@@ -595,6 +636,10 @@ Los nominales y controles permiten estudiar el mecanizado; no resuelven
 servicio del motor, retención de insertos, sellado, hidráulica o fatiga.
 Planos de proveedor, capacidad de herramienta y cualificación física no se
 presentan como obtenidos. La recepción exige demostrar sus métodos y su U.
+
+El útil de `TAP-01` se reconstruye en Fusion con
+`scripts/definicion_piezas/fusion/evaluar_util_tap01_fusion.py` y su salida se
+registra con `registrar_util_tap01.py`.
 
 Los diseños guardados están identificados en la [base CAD](../data/cad/README.md).
 El código histórico que los construyó se conserva en Git. El cálculo siguiente

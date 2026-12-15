@@ -255,7 +255,7 @@ def comprobar_ciclo():
         "holgura_E2_cuatro_centros_s": 4 * cap_maquina - e2["ocupacion_s"],
         "holgura_E2_cinco_centros_s": 5 * cap_maquina - e2["ocupacion_s"],
         "modos": modos,
-        "condicion": "JI1+JI2 solapados dentro de los 60 s manuales de apriete ya presupuestados y CP1/CP2 sin intervención separada.",
+        "condicion": "Relevos JA-JI1 y JI1-JI2 en dos maniobras de 30 s ya presupuestadas y CP1/CP2 en la secuencia hidráulica de la carga.",
     }
 
 

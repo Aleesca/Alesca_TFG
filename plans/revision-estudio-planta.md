@@ -7,14 +7,12 @@ permiten admitir los cupos sobre el papel. Ninguna acredita aún su entrega.
 El [registro de riesgos](../docs/riesgos-estudio-planta.md) detalla las
 condiciones de cada comprobación.
 
-## Qué queda de los siete objetivos
+## Qué queda de los objetivos
+
+Los objetivos 1 (turnos y relevos) y 4 (plantilla, polivalencia, conciliación de mantenimiento y opción parametrizada de conductores) quedan cerrados en [dimensionado de plantilla](../docs/dimensionado-plantilla.md#cuadrante-anual-por-rol) y en [riesgos](../docs/riesgos-estudio-planta.md) (`07`, `13`, `14`, `15`, `20`). Quedan pendientes los objetivos siguientes:
 
 | Objetivo | Punto de partida | Trabajo pendiente |
 |---|---|---|
-| 1. Turnos y relevos | Relevo escalonado con entrega presencial en siete puestos. El saldo anual cubre las 822,5 h de solape. | Comprobar día a día la continuidad por competencia, incluidas las pausas de lavado y los nueve indirectos. |
-| 2. Aseos y vestuarios | [SUP-08 y segundo núcleo](../docs/distribucion-planta.md#segundo-núcleo-de-aseos-de-taller) dimensionados. | Resolver la ida superior al criterio de proyecto de 90 s desde OP-60/110, OP-70, OP-80 y SUP-04. Verificar accesibilidad, simultaneidad y sustituciones en los recorridos resultantes. |
-| 3. Fabricación y distribución | Broca de OP-60 corregida, arco abierto JI1 comprobado estáticamente y seis bastidores en Q-TAP. | Verificar en [TAP-01](../docs/diseno-fabricacion-estudio.md) retirada, secuencia, accesos y solape de aprietes. Recalcular ciclo, personal y espacio si cambia la configuración. Confirmar el supuesto de probeta externa en OP-10 o valorar su consumo interno. |
-| 4. Plantilla | [79 directos y 9 indirectos por turno](../docs/dimensionado-plantilla.md#cuadrante-anual-por-rol). Las 289 personas de base presuponen ausencia adicional nula. | Construir el cuadrante por persona y fecha para el calendario elegido. Contrastar ausencias, polivalencia, preventivo, apoyo externo y demanda de los dos conductores. |
 | 5. Simulación | Se han ensayado retenciones, laboratorio, paradas, suministro, retornos y [transporte](../docs/intralogistica-automatizada.md). | Integrar las restricciones que afectan al corte. Comprobar la cola física de CUL-02, la disponibilidad de soportes, la asignación del cruce 08 y el efecto de las demoras sobre la alimentación. Mantener como sensibilidades las frecuencias sin evidencia. |
 | 6. Capacidad anual | A mantiene 53,906 piezas/h durante 5.640 h. B mantiene el ritmo nominal durante 5.650,6 h. | Ejecutar el cierre descrito abajo y cuantificar el ajuste mínimo que supere el criterio en las tres familias. |
 | 7. Costes | La [base con 307 preformas más](../docs/costes-fabricacion.md) asciende a 111.358.223,53 €/año. | Valorar la transformación adicional, el calendario, las sustituciones, el mantenimiento y las modificaciones de equipos y obra. Conciliar energía, consumibles y alcance de proveedor. Separar costes comunes y calcular €/pieza buena liberada en plazo. |
@@ -48,10 +46,13 @@ condiciones de cada comprobación.
    del necesario en los cuatro casos. Las 12 réplicas por caso miden la
    dispersión entre trayectorias. La fase de los lotes también cambia la
    media y no se corrige solo aumentando las réplicas.
-5. **La disponibilidad del piloto sigue sin respaldo del cálculo de mantenimiento.**
+5. **La disponibilidad del piloto bajo `A980_ZF` exige refuerzo si el cierre lo requiere.**
    El [preventivo compartido](../docs/dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno)
-   da 95,41–96,79 % y con apoyo externo en una hora, 96,88–97,16 %.
-   Falta conciliar esos tiempos con el calendario y las averías simuladas.
+   da `95,41–96,79 %` (`96,88–97,16 %` con apoyo externo en una hora). Su
+   conciliación y los refuerzos para `>= 98 %` (`+2` polivalentes con traslado de
+   preventivo o `+3` con preventivo interno, bajo `MTTR = 45 min` total) ya están
+   cuantificados en `cobertura-turno-u45.json`; falta enlazar esa pérdida o su
+   refuerzo con el paso de simulación de capacidad y costes.
 
 ## Orden de comprobación y criterio de cierre
 

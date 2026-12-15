@@ -80,40 +80,51 @@ apoyos en [apoyos compartidos](#apoyos-compartidos-y-efectos-de-las-rutas));
 separación peatón–vehículo apoyada preventivamente en
 [HSE](https://www.hse.gov.uk/workplacetransport/) sin rango normativo español.
 
-## Segundo núcleo de aseos de taller
+## Núcleos de aseos de taller
 
-`U-45` reserva un núcleo de **`6,0 × 4,0 m`** (`x = 60,6–66,6`, `y = 67,4–71,4`),
-junto a la playa de expedición, con puerta a `TRUNK-DIV-W`. Contiene `2` cabinas
-y `1` accesible, cada una con lavabo y cierre propio, y vestíbulo de `10 m²`.
-Así la ocupación o limpieza de una cabina no bloquea el núcleo. Se prevé
-extracción mecánica a cubierta; al ser un recinto interior, faltan el trazado de
+`U-45` refuerza la planta baja de `SUP-08` con dos núcleos de `6,0 × 4,0 m`. No
+son vestuarios ni reparten `SUP-08`.
+
+| Núcleo | Ubicación | Puerta | Cabinas | Superficie requerida / disponible |
+| --- | --- | --- | --- | ---: |
+| `ASEO-T2` | Junto a expedición (`x = 60,6–66,6`, `y = 67,4–71,4`) | A `TRUNK-DIV-W` | `2` y `1` accesible | `24 / 24 m²` |
+| `ASEO-T3` | Extremo noreste (`x = 185,5–191,5`, `y = 115,2–119,2`) | A `PED-E` | `1` y `1` accesible | `20 / 24 m²` |
+
+Cada cabina tiene lavabo y cierre propio, con uso separado, para que una cabina
+ocupada o en limpieza no bloquee el núcleo. Las puertas son correderas y no
+invaden el pasillo. Se prevé extracción mecánica a cubierta. Faltan el trazado de
 saneamiento, su pendiente o bombeo y el caudal de ventilación.
 
-Las rutas se calculan a `1,2 m/s` por troncales y corredores peatonales, usando
-un ramal de máquinas solo para salir del puesto contiguo y los cruces
-`CR-U-COM-05..08` para llegar a `SUP-08`. Requieren franja peatonal señalizada en
-los troncales y no incluyen el recorrido interior de `SUP-08`
+Las rutas se calculan a `1,2 m/s` por troncales y por los corredores
+`PED-PROD-W`, `PED-SUP-N` y `PED-E`, unidos en `CR-U-COM-05..08`, usando un ramal
+de máquinas solo para salir del puesto contiguo. No incluyen el recorrido
+interior de los aseos
 (`buscar_contexto.py --leer data/distribucion-planta/resultados/encaje-comercial.json --pointer /aseos_taller`).
+Requieren una franja peatonal señalizada en los troncales. `OP-60/110`, `OP-70` y
+`OP-80` siguen `TRUNK-CIG-M` hasta `PED-E` y pasan ante la embocadura de
+`BR-CIG-E2`, que necesita paso señalizado.
 
-| Origen | Recta a `SUP-08` (m) | Ruta a `SUP-08`, ida (m / s) | Con el núcleo, ida (m / s) | Ida y vuelta con núcleo (s) |
-| --- | ---: | ---: | ---: | ---: |
-| `OP-10` | `112,65` | `190,30 / 159` | `58,00 / 48` | `97` |
-| `OP-140` | `110,80` | `162,10 / 135` | `39,80 / 33` | `66` |
-| `REC-AL-1` | `97,83` | `146,50 / 122` | `14,20 / 12` | `24` |
-| `TAP-04` (peor de tapa) | `55,24` | `107,40 / 90` | `95,10 / 79` | `158` |
-| `TAP-02` | `52,70` | `84,30 / 70` | `72,00 / 60` | `120` |
-
-Se comparan tres huecos libres por la ida máxima desde esos orígenes y la tapa
-(entre paréntesis, la máxima de todos los puestos): junto a expedición `95,1 m`
-(`168,6`), junto a tapa `102,9 m` (`176,8`) y esquina noroeste `112,9 m`
-(`136,0`). Se adopta el primero. La esquina noroeste es perimetral y acorta el
-peor puesto, pero deja la tapa más lejos.
+| Origen | Recta a `SUP-08` (m) | Solo `SUP-08`, ida (m / s) | Con los núcleos, ida (m / s) | Ida y vuelta (s) | Destino |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `OP-10` | `112,65` | `190,30 / 159` | `58,00 / 48` | `97` | `ASEO-T2` |
+| `OP-140` | `110,80` | `162,10 / 135` | `39,80 / 33` | `66` | `ASEO-T2` |
+| `REC-AL-1` | `97,83` | `146,50 / 122` | `14,20 / 12` | `24` | `ASEO-T2` |
+| `TAP-04` (peor de tapa) | `55,24` | `107,40 / 90` | `95,10 / 79` | `158` | `ASEO-T2` |
+| `OP-60/110` | `66,88` | `183,00 / 153` | `86,70 / 72` | `145` | `ASEO-T3` |
+| `OP-70` | `65,50` | `160,30 / 134` | `64,00 / 53` | `107` | `ASEO-T3` |
+| `OP-80` | `65,50` | `135,90 / 113` | `39,60 / 33` | `66` | `ASEO-T3` |
+| `SUP-04` | `79,20` | `173,70 / 145` | `49,00 / 41` | `82` | `ASEO-T3` |
+| `OP-30/50` (ida máxima) | `72,77` | `211,80 / 177` | `100,80 / 84` | `168` | `ASEO-T3` |
 
 Como criterio de proyecto, sin valor legal, se pide una ida de `90 s` como
-máximo. La cumplen los orígenes de la tabla. **No la cumplen `OP-60/110`
-(`131,9 m`), `OP-70` (`154,6 m`), `OP-80` (`136,0 m`) ni `SUP-04` (`168,6 m`)**,
-en el extremo noreste. Cubrirlos requiere otra solución junto a ese extremo, sin
-estudiar.
+máximo. **La cumplen todos los puestos**, con un máximo de `84 s`.
+
+`ASEO-T2` se elige entre tres huecos por la ida máxima desde `OP-10`, `OP-140`,
+recepción y tapa: junto a expedición `95,1 m`, junto a tapa `102,9 m` y esquina
+noroeste `112,9 m`. `ASEO-T3` se elige por los cuatro puestos que quedaban fuera
+del criterio, `OP-60/110`, `OP-70`, `OP-80` y `SUP-04`: junto a `TRUNK-N` su ida
+máxima es `86,7 m`, contra la fachada norte `92,7 m` y en el hueco de `4 m` entre
+`SUP-05-06` y `SUP-04` `131,9 m`, que no cumple.
 
 ## Criterio de autor del bloque social y de la fachada de muelles
 
@@ -142,9 +153,8 @@ PB + `720,00 m²` `P2` + `720,00 m²` `P3` = `2.400,00 m²` construidos** como
   Administración** `"ADI" = 4`, finanzas, apoyo, archivo, PMR, reprografía; `42`
   totales con PB). Desglose en `encaje-espacial-iu.json#/programa_espacial/apoyos`.
 
-La zona de producción lejana tiene su propio
-[núcleo de aseos](#segundo-núcleo-de-aseos-de-taller), que no es un segundo
-vestuario ni reparte `SUP-08`.
+La producción lejana tiene además dos
+[núcleos de aseos](#núcleos-de-aseos-de-taller).
 
 #### Validación de aforos, aparatos y relevo de `SUP-08`
 
@@ -152,9 +162,8 @@ La [validación de `SUP-08`](../scripts/distribucion_planta/validar_sup08.py)
 (`buscar_contexto.py --leer data/distribucion-planta/resultados/validacion-sup08.json --pointer /comprobaciones`,
 `--pointer /conciliacion_relevo` y `--pointer /aforos_y_recintos_pb`) deriva el
 dictamen de la cobertura de `88` personas/turno (`79` directos + `9` indirectos),
-la nómina y las rutas del encaje. Todo lo comprobado en `SUP-08` cumple. El
-dictamen global queda **con incumplimientos** por la
-[distancia a los aseos](#segundo-núcleo-de-aseos-de-taller) de cuatro puestos.
+la nómina y las rutas del encaje. El dictamen queda **validado**, incluidos los
+[núcleos de taller](#núcleos-de-aseos-de-taller) y la accesibilidad del edificio.
 
 ##### Relevo escalonado
 
@@ -204,22 +213,50 @@ siguen calculados con `10 min` en todos los puestos.
 
 ##### Dotación sanitaria, vestuarios y taquillas
 
-La dotación fija de diseño toma por sexo el máximo de los repartos `70H/30M` y
-`50H/50M` con `108` personas, según los ratios del
+La dotación fija toma por sexo el máximo de los repartos `70H/30M` y `50H/50M`,
+según los ratios del
 [INSST](https://www.insst.es/materias/riesgos/seguridad-en-el-trabajo/lugares-trabajo/faq)
 (lavabos por diez como supuesto) y la proporción accesible del
-[DB-SUA 9, §1.2.6](https://www.codigotecnico.org/pdf/Documentos/SUA/DccSUA.pdf#page=57):
+[DB-SUA 9, §1.2.6](https://www.codigotecnico.org/pdf/Documentos/SUA/DccSUA.pdf#page=57).
+Se adopta la de diseño, con `108` personas. La planta baja de `SUP-08` la cubre
+sin contar los núcleos de taller, que se añaden por proximidad.
 
-| Recinto de `PB` | Dotación fija | Superficie requerida / disponible |
-| --- | --- | ---: |
-| Aseos | `10` inodoros (`4` H + `4` M + `2` accesibles; exigido `1`), `4` urinarios, `14` lavabos (`8` + `6`) | `70,8 / 80 m²` |
-| Duchas | `16` (`8` H + `6` M + `2` accesibles, una por vestuario) | `72,0 / 80 m²` |
-| Vestuarios | `38` plazas H y `27` M simultáneas, cabina accesible en cada uno | `130 / 230 m²` |
+| Recinto de `PB` | `88` operativas | `108` de diseño (adoptada) | Superficie disponible |
+| --- | --- | --- | ---: |
+| Aseos de taller | `8` inodoros (`3` H, `3` M, `2` accesibles), `3` urinarios, `12` lavabos; `61,6 m²` | `10` inodoros (`4` H, `4` M, `2` accesibles), `4` urinarios, `14` lavabos; `70,8 m²` | `80 m²`, `76,8` con la cabina de visitas |
+| Duchas | `14` (`2` accesibles); `63,0 m²` | `16` (`8` H, `6` M, `2` accesibles); `72,0 m²` | `80 m²` |
+| Vestuarios | — | `38` plazas H y `27` M simultáneas; `130 m²` | `230 m²` |
+
+Como alternativa a la separación fija, bastan cabinas completas de uso separado y
+lavabos comunes: `8` cabinas (`1` accesible, `53,0 m²`) para `88` personas y `11`
+(`2` accesibles, `65,5 m²`) para `108`. Falta confirmar que los ratios se apliquen
+así.
 
 Sin escalonar, los vestuarios pedirían `260 m²` y no cabrían. Las `16` duchas
-cubren incluso la salida simultánea de todo el turno. Como alternativa, `11`
-cabinas completas de uso separado (`2` accesibles) y `1` lavabo común ocupan
-`65,5 m²`; falta confirmar que los ratios se apliquen así.
+cubren incluso la salida simultánea de todo el turno.
+
+**Inodoros del edificio y accesibilidad.** El DB-SUA 9 exige un aseo accesible
+por cada `10` inodoros instalados o fracción, contados sin distinguir sexos.
+Oficinas y visitas no tenían aparatos definidos. Se supone una cabina accesible
+para visitas en `PB` y, por planta de oficinas, los ratios anteriores más una
+accesible, con las `20` visitas en `P2`.
+
+| Recinto | Uso | Inodoros | Accesibles |
+| --- | --- | ---: | ---: |
+| `SUP-08` `PB`, vestuarios | Taller | `10` | `2` |
+| `ASEO-T2` | Taller | `3` | `1` |
+| `ASEO-T3` | Taller | `2` | `1` |
+| `SUP-08` `PB`, visitas | Visitas | `1` | `1` |
+| `SUP-08` `P2` (`42` personas; `41,9 / 50 m²`) | Oficinas y visitas | `5` | `1` |
+| `SUP-08` `P3` (`19` personas; `31,2 / 45 m²`) | Oficinas | `3` | `1` |
+| **Total** (exigidos `3` accesibles) | `15` taller y `9` resto | `24` | `7` |
+
+Cada vestuario dispone de una cabina de vestuario, un aseo y una ducha
+accesibles. El itinerario accesible va de los vestuarios a `ASEO-T3` por
+`PED-PROD-W`, `PED-SUP-N` y `PED-E`, de `1,5 m` (mínimo `1,20 m`), y sube a `P2`
+y `P3` por el ascensor. Hasta `ASEO-T2` usa la franja de los troncales, que debe
+tener al menos `1,20 m`. En proyecto quedan los cruces sin escalón, las
+pendientes y los giros de `Ø 1,50 m` en aseos y vestíbulos.
 
 **Taquillas.** La [nómina](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
 va de `289` a `309` personas según las ausencias. Las `304` taquillas calculadas
@@ -761,7 +798,7 @@ av., `OP-60/110` `12/12`, salida de `OP-60/110` abierta) con vaciado completo.
 | Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; verificar la retirada de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías); reforzar [mantenimiento](dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno) si rige `A980_ZF` | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
 | Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
 | Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
-| Detalle `SUP-08`, aseos y aparcamiento | Oficinas, saneamiento y franja peatonal del [núcleo de taller](#segundo-núcleo-de-aseos-de-taller), puestos a más de `90 s`, `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+20` plazas de holgura en turno en `SUP-08`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `206`/`238` operativas) | Distribución interior, plazas y posible tercer punto de aseos |
+| Detalle `SUP-08`, aseos y aparcamiento | Oficinas, saneamiento, ventilación y franja peatonal de los [núcleos de taller](#núcleos-de-aseos-de-taller), `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+20` plazas de holgura en turno en `SUP-08`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `206`/`238` operativas) | Distribución interior y plazas |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.

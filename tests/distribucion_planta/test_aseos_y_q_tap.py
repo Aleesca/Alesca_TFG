@@ -1,4 +1,4 @@
-"""Rutas al segundo núcleo de aseos y retirada de bastidores en Q-TAP (U-45)."""
+"""Rutas a los núcleos de aseos de taller y retirada de bastidores en Q-TAP (U-45)."""
 
 from itertools import pairwise
 
@@ -29,18 +29,22 @@ def _cruza(p, q, bloque) -> bool:
     )
 
 
-def test_rutas_no_atraviesan_bloques_y_el_nucleo_acorta_la_zona_lejana(layout_u45):
+def test_todos_los_puestos_llegan_en_90_s_sin_atravesar_bloques(layout_u45):
     aseos = comercial.evaluar_aseos_taller(layout_u45)
-    bloques = [e for e in layout_u45["elementos"] if e["categoria"] != "aisle"]
+    nucleos = [
+        comercial.bloque_aseo_taller(n["id"], n)
+        | {"ancho_m": n["ancho_m"], "alto_m": n["alto_m"]}
+        for n in aseos["nucleos"]
+    ]
+    bloques = [
+        e for e in [*layout_u45["elementos"], *nucleos] if e["categoria"] != "aisle"
+    ]
     for ruta in aseos["rutas"]:
         assert ruta["despues"]["metros"] <= ruta["antes"]["metros"]
+        assert ruta["despues"]["ida_s"] <= comercial.OBJETIVO_IDA_ASEO_S, ruta["origen"]
         for camino in (ruta["antes"], ruta["despues"]):
             for p, q in pairwise(camino["trazado_m"]):
                 assert not [b["id"] for b in bloques if _cruza(p, q, b)], ruta["origen"]
-    criticas = [r for r in aseos["rutas"] if r["grupo_critico"]]
-    assert max(r["despues"]["metros"] for r in criticas) < max(
-        r["antes"]["metros"] for r in criticas
-    )
 
 
 def test_q_tap_retira_seis_bastidores_y_detecta_un_frente_tapado(layout_u45):

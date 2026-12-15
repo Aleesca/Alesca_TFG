@@ -7,7 +7,9 @@ de **88 personas por turno (79 directos y 9 indirectos)** tras la
 [automatización intralogística con AGV/AMR](intralogistica-automatizada.md)
 (frente al antecedente tripulado de `102` personas/turno con `16` conductores). El
 [cuadrante anual por rol](#cuadrante-anual-por-rol) da **289 personas en nómina
-sin ausencias adicionales** y `303–309` con ellas.
+sin ausencias adicionales** y `303–309` con ellas, verificado día a día
+(`persona × fecha × turno`) sobre los `235` días productivos de Tarancón `2025`
+(`705` turnos, `0` incumplimientos de jornada ni descanso).
 
 Para avanzar con el modelo existe además una **cobertura conservadora
 ejecutable H-RES-01**: reserva personas durante todo el ciclo y la preparación,
@@ -54,7 +56,7 @@ sustituyen estos atributos físicos.
 | Orden y frecuencia de intervenciones | Comprobar colisiones y acoplamiento | Cronogramas de estudio con hipótesis documentadas |
 | Preparaciones por grupo y atención | Imputar una vez cada reglaje | [Desglose de estudio](rutas-fabricacion.md#desglose-del-método-humano-controles-de-culata-reglajes-y-op-20) |
 | Desplazamientos, habilitaciones y reparto | Dimensionar grupos compartidos | Hipótesis del [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial) |
-| Calendarios, descansos y relevos | Convertir carga en cobertura por turno | Pausas simuladas y [cuadrante anual por rol](#cuadrante-anual-por-rol); sin fechas ni nombres |
+| Calendarios, descansos y relevos | Convertir carga en cobertura por turno | Pausas simuladas y [cuadrante nominativo día a día](#cuadrante-anual-por-rol) (`235` días Tarancón `2025`, `0` incumplimientos) |
 | Fallos y reparación por especialidad | Dimensionar mantenedores y esperas | Sin parámetros de planta trazables |
 | Viajes, cargas y recorridos | Dimensionar medios y conductores | [Contraste de manutención](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales) y conciliación por turno |
 
@@ -192,7 +194,7 @@ familia más lenta frente a `53,805 pz/h`, en porcentaje:
 El ensayo supone que cada persona polivalente recorre la mitad de la distancia
 entre centroides de recursos. Con la distancia Manhattan entera, y con un
 trayecto al aseo por persona y turno según las
-[rutas del encaje](distribucion-planta.md#segundo-núcleo-de-aseos-de-taller)
+[rutas del encaje](distribucion-planta.md#núcleos-de-aseos-de-taller)
 (sin tiempo de uso, supuesto de estudio), quedan estas holguras con la pausa de
 lavado relevada (`--pointer /recorridos`):
 
@@ -201,14 +203,26 @@ lavado relevada (`--pointer /recorridos`):
 | Base | `+0,65 %` | `−3,69 %` |
 | Recorrido entero entre puestos | **`−0,08 %`** | `−11,90 %` |
 | Aseo solo en `SUP-08` | `+0,69 %` | `−3,88 %` |
-| Con el segundo núcleo `ASEO-T2` | `+0,63 %` | `−3,77 %` |
-| Trayecto anual de directos, solo `SUP-08` → con `ASEO-T2` | `2.735,4` → `1.606,7 h` | `2.527,1` → `1.492,9 h` |
+| Con `ASEO-T2` y `ASEO-T3` | `+0,66 %` | `−4,01 %` |
+| Trayecto anual de directos, solo `SUP-08` → con los núcleos | `2.735,4` → `1.463,1 h` | `2.527,1` → `1.357,6 h` |
 
 El cumplimiento de `79` **depende de que la polivalencia se organice en
-subzonas**: con recorridos enteros culata queda un `0,08 %` por debajo. El
-segundo núcleo ahorra trayecto, pero su efecto sobre el caudal no se distingue
-en esta ventana. Siguen a más de `90 s` de ida `OP-60/110`, `OP-70`, `OP-80` y
-`SUP-04` (`219,8–281,0 s` de ida y vuelta).
+subzonas**: con recorridos enteros culata queda un `0,08 %` por debajo. Los
+núcleos ahorran trayecto, pero su efecto sobre el caudal no se distingue en esta
+ventana.
+
+Si la salida exige relevo, un desplazamiento por turno (`705` turnos/año, sin el
+tiempo de uso, que no está medido) ocupa al sustituto lo siguiente en cada puesto
+(`buscar_contexto.py --leer data/distribucion-planta/resultados/validacion-sup08.json --pointer /cobertura_salidas_aseo`):
+
+| Puesto | Destino | Ida y vuelta, solo `SUP-08` → con núcleos (s) | Relevo anual (h) |
+| --- | --- | ---: | ---: |
+| `CUL-03`, lavado continuo | `ASEO-T3` | `102,7` → `92,8` | `18,2` |
+| `OP-70`, tratamiento térmico | `ASEO-T3` | `267,2` → `106,7` | `20,9` |
+| `OP-80`, tratamiento térmico | `ASEO-T3` | `226,6` → `66,1` | `12,9` |
+| `SUP-03`, laboratorio | `ASEO-T2` | `330,2` → `109,7` | `21,5` |
+| `OP-60/110` | `ASEO-T3` | `305,0` → `144,5` | `28,3` |
+| `SUP-04`, utillaje | `ASEO-T3` | `289,5` → `81,7` | `16,0` |
 
 ### Mantenedores y manutención
 
@@ -278,10 +292,38 @@ se suma como parada. En `A996_base` (entrada `99,6 %`) las tres políticas
 cumplen el preventivo y quedan en `99,49–99,53 %`.
 
 Los tres mantenedores se sostienen para `A996_base` (con preventivo mayor fuera
-de turno). Con `A980_ZF`, **ni el apoyo externo a `1 h` recupera el `98 %`** que
-usa la producción: falta llevar esa pérdida al modelo de capacidad. Siguen
-pendientes los fallos reales por especialidad y los plazos de apoyo OEM. Las
-`4.844,0 h/año` fuera de turno no entran en esta cola.
+de turno). Las `4.844,0 h/año` fuera de turno no entran en esta cola y se ejecutan
+en sábados, festivos y cierre de agosto vía Bloque 4.4 para no rebasar las
+`80 h/año` de horas extra por trabajador (`ET art. 35.2`).
+
+**Conciliación de calendario y refuerzo para `>= 98 %` (`#/mantenimiento/conciliacion_y_refuerzo_disponibilidad`).**
+En `705` turnos (`5.640 h` productivas y `3.120 h` no productivas al año), los
+`3` técnicos internos suman `16.920,0 h` brutas y **`16.215,0 h` netas** tras
+descontar `705,0 h` de pausas. Con `4.148,5 h` de preventivo interno L–V,
+`A996_base` consume `5.779,6 h` (`35,64 %` neto, `160,3 h` de desplazamiento) y
+`A980_ZF` consume `12.255,4 h` (`75,58 %` neto; `7.561,6 h` de reparación activa
+más `545,3 h` de desplazamiento). En `A980_ZF`:
+
+- **Límite matemático del supuesto de desplazamiento:** si los `3,21 min` de ida
+  y vuelta se suman sobre los `45,0 min` de `MTTR` contractual, el techo con
+  espera nula es **`97,86 %`** (`97,882 %` muestral); ningún refuerzo alcanza
+  `98,00 %` sin incluir ese trayecto en el `MTTR` de entrada o mejorar `MTTF`/`MTTR`.
+- **Bajo `MTTR = 45 min` total (homogéneo con `MotorEstocastico`, techo `98,00 %`):**
+  las opciones mínimas que alcanzan `~98,0 %` en todos los repartos (`50/50`, `70/30` y `100/0`) son:
+
+| Opción de refuerzo en `A980_ZF` | Prev. L–V interno (h) | Ext. corr. máx. (h) | Disp. con desp. extra (%) | Disp. con `MTTR = 45 min` total (%) |
+| --- | ---: | ---: | ---: | ---: |
+| Base `3` téc. (`1+1+1`) | `4.148,5` | `0` | `95,41–96,79` | `96,00–97,06` |
+| Base `3` téc. + ext. `1 h` | `4.148,5` | `1.126,2` | `96,88–97,16` | `97,08–97,37` |
+| Base `3` téc. + traslado prev. a Bloque 4.4 | `0` | `0` | `95,88–97,37` | `96,47–97,59` |
+| `4` téc. (`1+1+2`) + traslado prev. a Bloque 4.4 | `0` | `0` | `97,61–97,80` | `97,81–97,96` |
+| **`5` téc. (`1+1+3`) + traslado prev. a Bloque 4.4** | **`0`** | **`0`** | `97,83–97,87` | **`97,99–98,01`** |
+| **`6` téc. (`1+1+4`) con prev. interno** | **`4.148,5`** | **`0`** | `97,86–97,87` | **`98,00–98,02`** |
+
+Si el cierre de simulación exige sostener `98 %` bajo `A980_ZF`, el refuerzo mínimo
+acreditable es **`+2` polivalentes/turno trasladando las `4.148,5 h` de preventivo
+al Bloque 4.4**, o **`+3` polivalentes/turno manteniendo el preventivo interno**. Siguen
+pendientes los fallos reales por especialidad y los plazos de apoyo OEM.
 
 #### Manutención
 
@@ -315,9 +357,14 @@ celda da `2 / 3` conductores:
   extra en el estrés combinado, dos conductores llegan al `85,0 %` de uso y un
   p95 auxiliar de `64,4 min`, frente a `58,1 %` y `8,5 min` con tres.
 
-Se mantienen `2` como base. Hará falta el tercero si cuarentenas o incidencias
-exigen un plazo de respuesta que dos no cumplen; ese plazo no está definido. El
-modelo no incluye recorridos, cruces ni compatibilidad de equipos.
+Se mantienen `2` como base (`manutencion_puestos_turno = 2`; `0 %` de camiones
+desviados y espera p95 equivalente de `16,45` frente a `16,31 min` en `S4`). La
+opción queda parametrizada (`conductores-residuales-u45.json#/criterio_decision`)
+para activar `manutencion_puestos_turno = 3` (`+87.992,10 €/año`, `+3` personas en
+base / `+4` con absentismo del `7,71 %`) solo si el cierre de simulación o las
+cuarentenas exigen una respuesta auxiliar `p95 < 10 min` o elevan la ocupación
+por encima del `80 %`. El modelo no incluye recorridos, cruces ni compatibilidad
+de equipos.
 
 ## Equivalencia en nómina
 
@@ -334,13 +381,17 @@ cuadrante de relevos factible.
 
 ### Cuadrante anual por rol
 
-El [cuadrante](../scripts/plantilla/cuadrante_anual_u45.py)
-(`cuadrante-anual-u45.json`) toma la jornada (`1.774 h`) y las ausencias del
-[coste laboral](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000) y
-el [relevo escalonado de `SUP-08`](distribucion-planta.md#relevo-escalonado):
-entrega presencial de `10 min` solo en `7` puestos. Las vacaciones están fuera
-de la jornada efectiva y la pausa dentro de la presencia de `8 h`, de modo que
-ninguna se descuenta otra vez. Sin ausencias adicionales:
+El [cuadrante](../scripts/plantilla/cuadrante_anual_u45.py) y su programación
+nominativa ([`programacion_turnos_u45.py`](../scripts/plantilla/programacion_turnos_u45.py),
+resultado en `cuadrante-anual-u45.json`) toman el calendario `2025` de Tarancón
+(`ESP-CLM-01 BASE`, `236` días ajustados a **`235` días productivos / `705` turnos /
+`5.640 h`** retirando el `2025-12-31` para preservar las `504 h` de agosto), la
+jornada (`1.774 h`), las ausencias de [coste laboral](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
+y el [relevo escalonado de `SUP-08`](distribucion-planta.md#relevo-escalonado):
+entrega presencial de `10 min` solo en `7` puestos. Las vacaciones (`14` días no
+festivos en agosto más un bloque continuo de `10` días fuera de agosto, `>= 28`
+días laborables `>= 22`) quedan fuera de la jornada efectiva y la pausa dentro de
+la presencia de `8 h`. Sin ausencias adicionales (`289` personas):
 
 | Rol | Puestos/turno | Nómina | Relevo presencial (h/año) | Noches por persona |
 | --- | ---: | ---: | ---: | ---: |
@@ -354,14 +405,36 @@ ninguna se descuenta otra vez. Sin ausencias adicionales:
 El balance anual es **`512.686 h` contratadas − `496.320 h` de puesto abierto −
 `822,5 h` de relevo = `15.543,5 h`** de margen (`4.683,5` en directos y `10.860`
 en indirectos, casi todo por redondeo de personas). El solape íntegro anterior
-de `79` puestos habría exigido `9.282,5 h`. Noches y jornadas son medias de una
-rotación semanal mañana–tarde–noche supuesta; el cuadrante no asigna fechas ni
-nombres.
+de `79` puestos habría exigido `9.282,5 h`.
+
+**Verificación día a día (`persona × fecha × turno`, `#/verificacion_nominativa_por_escenario`).**
+La asignación completa (`62.040` registros persona-fecha-turno en `88` puestos/turno
+y `62.745` en `89`) cumple en los cuatro escenarios (`289`, `309`, `292` y `313`
+personas) con **`0` incumplimientos legales ni de cobertura**:
+
+- `4.935 / 4.935` relevos presenciales verificados por competencia (`822,5 h/año` exactas).
+- `705 / 705` turnos con relevo de pausas en `CUL-03` y pareja completa en las pausas de los `9` indirectos (`2.115,0 h/año`).
+- Jornada máxima individual `<= 1.768,0 h` (`<= 1.774 h`) en `289`/`292` y `<= 1.648,0 h` en `309`/`313`; descanso mínimo entre jornadas `15,83 h` (`>= 12 h`) y descanso semanal mínimo `47,83 h` (`>= 36 h`).
 
 Las pausas de los `9` indirectos (`2.115 h/año`) se cubren dentro de la
 presencia, por parejas y sin salir las dos a la vez: conductores entre sí;
 mecánico y eléctrico con el polivalente; laboratorio con verificador; utillaje
 con coordinador. La cobertura del laboratorio exige formar al verificador.
+
+**Absentismo del `7,71 %` y matriz mínima de polivalencia (`#/absentismo_y_polivalencia`).**
+Simulando `100` años (`70.500` turnos) con la tasa de referencia del `7,71 %`:
+el cuadrante base de `289` personas (sin reserva de IT) sufre déficit de
+directos en el **`81,43 %`** de los turnos (`15,33 %` con riesgo en `CUL-03`) y
+bloqueo de indirectos singulares en el **`10,16 %`**. Con la plantilla ampliada a
+**`309` personas** (`313` con tres conductores) sin polivalencia entre grupos, el
+riesgo cae al `1,13 %` en directos (`1,56 %` en `CUL-03`), pero persiste un
+**`10,21 %`** de bloqueo en puestos indirectos singulares. Aplicando la **matriz
+mínima de polivalencia** (`CUL -> LAV` `>= 4`/turno; `REC-AL -> CUL` `>= 4`/turno;
+`TAP -> REC-AL` `>= 3`/turno; `OP-70/80` `>= 4`/cohorte en `CIG`; parejas cruzadas en
+calidad, mantenimiento, utillaje/coordinación y respaldo `REC-AL` en carretilla):
+
+- El riesgo en directos sobre el margen del `0,65–0,66 %` de culata baja al **`0,000 %`**.
+- El bloqueo de indirectos singulares baja del `10,21 %` al **`0,186 %`** (residual solo ante dobles bajas simultáneas en una misma pareja).
 
 | Escenario | Nómina | Taquillas libres de `373` |
 | --- | ---: | ---: |
