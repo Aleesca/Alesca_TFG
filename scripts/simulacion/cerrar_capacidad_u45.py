@@ -417,6 +417,15 @@ def _resumir_regimen_39_2(corridas):
     }
 
 
+def _margen_ventana(entradas, takt, brutas_posibles, cupo):
+    """Cuantifica el adelanto de la parada al descartar la última carga parcial."""
+    intervalos = PIEZAS_CIERRE - entradas
+    return {
+        "margen_simulado_h": round(intervalos * takt / 3600, 3),
+        "piezas_omitidas_por_redondeo": intervalos - max(0, brutas_posibles - cupo),
+    }
+
+
 def _evaluar_alternativa_anual(
     nombre,
     cadencia_pz_h,
@@ -491,6 +500,7 @@ def _evaluar_alternativa_anual(
             "margen_calendario_antes_corte_h": round(margen_corte_h, 3),
             "cierre_corte_nominal_r0": {
                 "entradas_sim_18000": r0["entradas_por_familia"][f],
+                **_margen_ventana(r0["entradas_por_familia"][f], takt_alt, brutas_posibles, cupo),
                 "salidas_liberadas_al_corte": r0["salidas_al_corte"][f],
                 "wip_al_corte_piezas": wip_corte_r0,
                 "cumple_vaciado_antes_de_corte": wip_corte_r0 == 0,
@@ -529,7 +539,7 @@ def _evaluar_alternativa_anual(
 
 
 def _cupos_ventana(cadenas, cupos, horas, takt, perdidas):
-    """Conserva el margen anual de entradas y evita dejar transportes incompletos."""
+    """Redondea a cargas completas, lo que puede ampliar el tiempo de vaciado."""
     cantidades = {}
     for f in det.FAMILIAS:
         carga = math.lcm(

@@ -574,8 +574,14 @@ ni las 5.640 horas completas.
 
 Sin averías se liberan todas las culatas y tapas admitidas en A (17.520 y
 17.448) y B (17.508 y 17.460). De 17.964 cigüeñales se liberan 17.750 en A
-y 17.780 en B. Los **214 y 184 pendientes** corresponden al ensayo reducido.
-El vaciado posterior al corte no cuenta como entrega en fecha.
+y 17.780 en B. Al agrupar de 36 en 36 se dejan de admitir 31 cigüeñales
+en A y 28 en B respecto de los objetivos reducidos de 17.995 y 17.992.
+Así quedan 0,668 y 0,669 h para vaciar la línea, aunque el balance anual
+solo concede 0,100 y 0,155 h. Con la misma secuencia de salidas, los **214 y
+184 pendientes son cotas inferiores** para un corte con menos tiempo de
+vaciado. La extrapolación que resta esos saldos del cupo anual da probabilidades
+optimistas del 10,08 % y el 22,48 % con la cota de rechazo. No son probabilidades
+observadas de entrega anual. El vaciado posterior al corte queda fuera del cómputo.
 
 Cada fila resume 12 réplicas de cigüeñal. El caudal se mide entre las horas
 16 y 320. La última columna compara las horas 184–320 frente a 16–152.

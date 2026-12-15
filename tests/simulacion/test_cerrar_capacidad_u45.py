@@ -7,6 +7,7 @@ import piloto_integrado_u45 as piloto
 from cerrar_capacidad_u45 import (
     BUENAS,
     _cupos_ventana,
+    _margen_ventana,
     balance_anual,
     capacidad_estatica,
     entradas_requeridas,
@@ -14,6 +15,12 @@ from cerrar_capacidad_u45 import (
 from motor_manutencion import Tramo
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.personal_planta import FaseAtencion
+
+
+def test_redondear_el_ciguenal_a_cargas_completas_amplia_el_vaciado():
+    margen = _margen_ventana(17964, 3600 / 53.906, 303773, 303768)
+    assert margen["piezas_omitidas_por_redondeo"] == 31
+    assert margen["margen_simulado_h"] == 0.668
 
 
 def test_cupos_reducidos_permiten_vaciar_los_transportes_sin_alterar_la_compra():
