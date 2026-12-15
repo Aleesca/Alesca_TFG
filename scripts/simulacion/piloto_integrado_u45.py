@@ -563,10 +563,27 @@ class MotorPiloto(MotorManutencion):
         self._entrante_grupo = {}
         self._despertar_grupos()
 
+    def _fin_preventivo_s(self):
+        """Reloj hasta el que se programa preventivo.
+
+        Por defecto termina con las admisiones. Con ``preventivo_hasta_h``
+        sigue hasta completar esas horas productivas, sin contar la pausa.
+        """
+        horas = (self.cobertura_mantenimiento or {}).get("preventivo_hasta_h")
+        if horas is None:
+            return self.ventana[1]
+        fin = horas * 3600.0
+        if self.pausa_calendario is not None and fin > self.pausa_calendario[0]:
+            fin += self.pausa_calendario[1] - self.pausa_calendario[0]
+        return fin
+
     def _programar_turno(self, comienzo):
         """Programa el fin de cada oleada de pausas y los dos hitos del relevo."""
-        if comienzo >= self.ventana[1] and (
-            self.fin_vaciado_s is not None or not self.eventos
+        fin_preventivo = self._fin_preventivo_s()
+        if (
+            comienzo >= self.ventana[1]
+            and comienzo >= fin_preventivo
+            and (self.fin_vaciado_s is not None or not self.eventos)
         ):
             return
         if comienzo:
@@ -578,7 +595,7 @@ class MotorPiloto(MotorManutencion):
             if (
                 prev_lv_h > 0.0
                 and bloques > 0
-                and comienzo < self.ventana[1]
+                and comienzo < fin_preventivo
                 and not (
                     self.pausa_calendario is not None
                     and self.pausa_calendario[0] <= comienzo < self.pausa_calendario[1]
@@ -587,7 +604,7 @@ class MotorPiloto(MotorManutencion):
                     dur_b = prev_lv_h * 3600.0 / ((horas_an / 8.0) * bloques)
                     for j in range(bloques):
                         t_prev = comienzo + (j + 0.5) * (TURNO_S / bloques)
-                        if t_prev < self.ventana[1]:
+                        if t_prev < fin_preventivo:
                             self.programar(
                                 t_prev,
                                 det.CIERRE,
@@ -628,7 +645,7 @@ class MotorPiloto(MotorManutencion):
 
     def _encolar_preventivo(self, duracion_s):
         """Encola un bloque preventivo en turno L-V sin desplazar correctivos urgentes."""
-        if self.ahora >= self.ventana[1]:
+        if self.ahora >= self._fin_preventivo_s():
             return
         self._mant_cola_preventivo.append(duracion_s)
         self._despachar_mantenedores()

@@ -339,3 +339,33 @@ def test_cobertura_mantenimiento_especialidades_y_preventivo_se_contabilizan():
     assert motor.espera_mant_por_especialidad_s["mec"] == 10.0
     assert motor.preventivo_ejecutado_s == 3600.0
     assert res.base.terminadas["CUL"] == 2
+
+
+def test_preventivo_sigue_tras_las_admisiones_hasta_las_horas_fijadas():
+    """Salta la pausa y termina al completar las horas productivas pedidas."""
+    rutas = {"CUL": (paso("m"),)}
+    motor = MotorPiloto(
+        rutas,
+        {"m": 1},
+        Politica(),
+        dotacion={"m": 1},
+        fases=fases_reserva(rutas),
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, TURNO_S),
+        pausa_calendario=(TURNO_S, 2 * TURNO_S),
+        desplazamientos={"tiempo_desplazamiento_mantenedor_ida_vuelta_s": 0},
+        auditorias={},
+        cobertura_mantenimiento={
+            "especialidades": {"mec": 1, "elec": 0, "poli": 0},
+            "reparto_mec": 1.0,
+            "preventivo_lv_h": 1.0,
+            "horas_anuales": 8.0,
+            "bloques_turno": 1,
+            "preventivo_hasta_h": 2 * TURNO_S / 3600,
+        },
+    )
+    motor.correr([det.Llegadas("CUL", 1, 0)], comprobar=True)
+    # Un bloque en el primer turno y otro tras la pausa; ninguno durante ella.
+    assert motor.preventivo_ejecutado_s == 2 * 3600.0
