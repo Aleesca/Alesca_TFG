@@ -1,4 +1,4 @@
-"""Contraste simétrico de continuidad y manutención en I-45 y U-45 comerciales."""
+"""Contraste de continuidad y manutención en U-45 comercial."""
 
 from __future__ import annotations
 
@@ -346,7 +346,7 @@ def _capacidad_wip(wip: dict[str, tuple[int, int]]) -> dict[str, int]:
 
 
 def _ensayos_comerciales(demanda: dict[str, float]) -> dict[str, tuple]:
-    """Construye la batería simétrica de seis ensayos por alternativa comercial."""
+    """Construye la batería de seis ensayos del layout comercial."""
     minimo = {grupo: math.ceil(carga) for grupo, carga in demanda.items()}
     base = {grupo: math.ceil(carga / COBERTURA) for grupo, carga in demanda.items()}
     abierto = dict.fromkeys(base)
@@ -547,67 +547,6 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
     }
 
 
-def _resumir_comparativa_iu(layouts_out: dict) -> dict:
-    """Construye una síntesis comparativa simétrica entre I-45 y U-45 comerciales."""
-    resumen = {}
-    for key, datos_l in layouts_out.items():
-        base = datos_l["ensayos"]["base"]
-        nom_man = base["nominal"]["manutencion"]
-        averias_res = {}
-        for clave_f, datos_f in base["averias"].items():
-            fam = datos_f["familia_estimulo"]
-            rec = datos_f["recuperacion"][fam]
-            man_f = datos_f["manutencion"]
-            averias_res[clave_f] = {
-                "familia": fam,
-                "recurso": datos_f["fallo"]["recurso"],
-                "caudal_piezas_h": round(datos_f["familias"][fam]["caudal_piezas_h"], 3),
-                "deficit_maximo_piezas": rec["deficit_maximo_piezas"],
-                "saldo_cierre_piezas": rec["saldo_piezas_pendientes_al_cierre"],
-                "retorno_ritmo_h": None
-                if rec["retorno_ritmo_desde_reparacion_s"] is None
-                else round(rec["retorno_ritmo_desde_reparacion_s"] / 3600.0, 2),
-                "absorcion_estricta_h": None
-                if rec["absorcion_desde_reparacion_s"] is None
-                else round(rec["absorcion_desde_reparacion_s"] / 3600.0, 2),
-                "absorcion_banda_4_h": None
-                if rec["absorcion_banda_4_piezas_s"] is None
-                else round(rec["absorcion_banda_4_piezas_s"] / 3600.0, 2),
-                "bloqueo_total_h": round(sum(man_f["bloqueo_s"].values()) / 3600.0, 2),
-                "flota_utilizacion_pct": {
-                    g: round(100.0 * u, 2) if u is not None else None
-                    for g, u in man_f["flota_utilizacion"].items()
-                },
-            }
-        resumen[key] = {
-            "flota_minima": datos_l["flota_minima"],
-            "flota_base_85": datos_l["flota_base_85"],
-            "flota_total_con_cul01_local": datos_l["flota_total_con_cul01_local"],
-            "base_nominal_caudal_piezas_h": {
-                f: round(base["nominal"]["familias"][f]["caudal_piezas_h"], 3)
-                for f in det.FAMILIAS
-            },
-            "base_nominal_utilizacion_pct": {
-                g: round(100.0 * u, 2)
-                for g, u in nom_man["flota_utilizacion"].items()
-            },
-            "base_nominal_bloqueo_total_h": round(
-                sum(nom_man["bloqueo_s"].values()) / 3600.0, 2
-            ),
-            "base_nominal_sin_medio_G02_h": round(
-                nom_man["tramos"]["CIG/1/G-02"]["sin_medio_s"] / 3600.0, 2
-            ),
-            "base_nominal_sin_destino_G02_h": round(
-                nom_man["tramos"]["CIG/1/G-02"]["sin_destino_s"] / 3600.0, 2
-            ),
-            "base_nominal_sin_destino_G07_h": round(
-                nom_man["tramos"]["CIG/6/G-07"]["sin_destino_s"] / 3600.0, 2
-            ),
-            "averias_base": averias_res,
-        }
-    return resumen
-
-
 def calcular(
     *,
     comprobar: bool = False,
@@ -616,7 +555,7 @@ def calcular(
     procesos: int = 1,
     piezas: int = det.ENTRADAS_CONTRASTE,
 ) -> dict:
-    """Ejecuta el contraste simétrico de manutención y continuidad en I-45 y U-45 comerciales."""
+    """Ejecuta el contraste de manutención y continuidad en U-45 comercial."""
     caso = det.construir_referencia()
     produccion = _configuracion_comercial(caso)
     enc_com = datos.load(ROOT / ENCAJE_COMERCIAL)
@@ -626,7 +565,7 @@ def calcular(
     intervalo = caso["intervalo_s"]
     cortes = _cortes_medida(piezas)
 
-    layouts_objetivo = tuple(layouts) or ("I-45", "U-45")
+    layouts_objetivo = tuple(layouts) or ("U-45",)
     configs_por_layout = {}
     tareas = []
     for lkey in layouts_objetivo:
@@ -698,17 +637,11 @@ def calcular(
             "ensayos": {nom: pares_res[(lkey, nom)] for nom in cfg["seleccion"]},
         }
 
-    comparativa = (
-        _resumir_comparativa_iu(layouts_out)
-        if not layouts and not ensayos
-        else None
-    )
-
     return {
         "estado": "contraste_manutencion_comercial_iu_5n_5n",
         "alcance": (
-            "Contraste simétrico con MotorManutencion desde recepción hasta control final sobre "
-            "I-45-COM y U-45-COM (116+OP-95, TAP-01 E1, 1 OP-20, 4 CUL-03, 4 GPM320, 3 OP-60/110, "
+            "Contraste con MotorManutencion desde recepción hasta control final sobre "
+            "U-45-COM (116+OP-95, TAP-01 E1, 1 OP-20, 4 CUL-03, 4 GPM320, 3 OP-60/110, "
             "almacenes 5N/5N a 3,60 m, enfriamiento forzado de 60 min / 3.600 s, 4 plazas = 48 piezas en "
             "WIP-CIG-1, 3 plazas = 108 piezas en WIP-CIG-2B, dotación directa derivada por DES del parque "
             "comercial y traslados internos fijos de CUL-01). Sin posición dinámica de flota, "
@@ -734,7 +667,6 @@ def calcular(
             "tolerancia_banda_piezas": TOLERANCIA_BANDA_PIEZAS,
         },
         "layouts": layouts_out,
-        "comparativa_resumen_iu": comparativa,
     }
 
 
@@ -749,7 +681,7 @@ def main() -> None:
     parser.add_argument(
         "--layout",
         action="append",
-        choices=("I-45", "U-45"),
+        choices=("U-45",),
         default=[],
         help="limita la ejecución a un layout, sin publicar en SQLite",
     )

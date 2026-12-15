@@ -240,8 +240,9 @@ Queda por comprobar el enfriamiento y el acceso con la cesta ofertada.
 
 ## Contraste simétrico de continuidad y manutención en `I-45` y `U-45` comerciales
 
-El [contraste](../scripts/simulacion/contrastar_manutencion_comercial_iu.py) compara ambos
-grafos con el mismo parque, takt nominal, perfil `dedicado_86` y unidades de
+El [contraste](../scripts/simulacion/contrastar_manutencion_comercial_iu.py) vigente
+cubre solo `U-45`. La comparación con `I-45` es un registro cerrado. Ambos grafos
+usaron el mismo parque, takt nominal, perfil `dedicado_86` y unidades de
 transferencia de 4, 12 o 36 piezas. Cada misión toma 15 s de recogida y otros
 15 s de depósito, con ida cargada y retorno a `1,5 m/s`. El destino se reserva
 antes de ocupar el medio.
@@ -255,8 +256,9 @@ antes de ocupar el medio.
   dinámico entre vehículos, el circuito de portapiezas y la integración de
   relevos y auxiliares.
 
-Flotas, cargas, buffers y paradas por alternativa en
-`data/fabricacion/resultados/contraste-manutencion-comercial-iu.json#/layouts`.
+Flotas, cargas, buffers y paradas de ambas alternativas en
+`data/fabricacion/resultados/contraste-manutencion-comercial-iu.json#/layouts`,
+según la copia del almacén del commit `e183a78`.
 La [decisión espacial](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)
 combina ese resultado con distancias, frentes y superficie exterior.
 
@@ -278,8 +280,8 @@ Con los resultados de geometría comercial y manutención queda consolidada
 `OP-20-RES`)** como
 [configuración interior de referencia](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)
 para la fase siguiente de detalle conforme a `VDI 5200 Blatt 1`. Tanto
-`U-45-COM` como el antecedente comparado `I-45-COM` (`204,6 × 116,2 m`) quedan
-recalculados sobre el mismo parque y reloj nominal (`66,908104 s/entrada`).
+`U-45-COM` como el antecedente comparado `I-45-COM` (`204,6 × 116,2 m`) se
+calcularon sobre el mismo parque y reloj nominal (`66,908104 s/entrada`).
 El contraste de layouts empleó `13` pares de manutención en base. El parque
 y la plantilla operativos se desarrollan en el [dimensionado de intralogística
 automatizada](intralogistica-automatizada.md).
