@@ -23,12 +23,14 @@ y no las reabre:
   [dimensionado de plantilla](dimensionado-plantilla.md). El análisis de costes
   no bloquea las relaciones funcionales ni el encaje de `U-45`.
 - **Escenario único de producción:** `V300000` (`300.000` piezas buenas/año por
-  familia; `303.461` entradas por familia con la hipótesis `η = 0,9906` y
-  reserva binomial; `5.640 h/año` de apertura productiva; `304` muestras
-  destructivas anuales en cigüeñal descontadas de las entregables sin alterar
-  `η` ni `303.461`), fijado en
-  [rendimiento de producción](rendimiento-produccion.md) y
-  [criterio de modelado y evaluación](criterio-modelado-evaluacion.md#vaciado-y-rearranque-con-lavado-dedicado).
+  familia; `303.461` entradas presupuestadas por familia con la hipótesis
+  `η = 0,9906` y reserva binomial; `5.640 h/año` de apertura productiva; `304`
+  muestras destructivas anuales en cigüeñal descontadas de las entregables sin
+  alterar el programa presupuestado de `303.461`). El
+  [cierre de capacidad](criterio-modelado-evaluacion.md#cierre-de-capacidad-de-u-45-com-para-v300000)
+  muestra que sostener el criterio de riesgo binomial en cigüeñal con esas `304`
+  muestras exigiría `303.768` entradas (`+307` preformas, `≈ +0,1 %` en esa
+  familia); su efecto económico queda pendiente de la consolidación final.
   **No queda ningún otro escenario de volumen pendiente.**
 - **Piezas, preformas, rutas y equipos:** culata (`AlSi7MgCu0.5 T5`), tapa de
   culata (`EN 1706 AC-46000-D-F`) y cigüeñal (`42CrMo4 +QT`) según la
@@ -86,10 +88,13 @@ El coste de fabricación en planta se organiza en **cuatro bloques de recurso** 
   repuestos, herramientas, taladrina y consumibles de lavado se imputan
   exclusivamente en **Fábrica**. No se aplican ratios globales sobre inversión
   que incluyan mano de obra propia ya contabilizada.
-- **Rechazos y muestras destructivas:** las `303.461` entradas y las `304`
-  muestras destructivas anuales de cigüeñal (ya contenidas en esas entradas) se
-  absorben en el coste anual de la familia al referirlo a la pieza buena, sin
-  crear un recargo separado de no calidad ni duplicar preformas.
+- **Rechazos y muestras destructivas:** las `303.461` entradas presupuestadas
+  por familia absorben los rechazos y las `304` muestras destructivas anuales
+  del cigüeñal al referir el coste anual a las `300.000` buenas, sin crear un
+  recargo separado de no calidad ni duplicar preformas. Como indica el
+  [cierre de capacidad](criterio-modelado-evaluacion.md#cierre-de-capacidad-de-u-45-com-para-v300000),
+  cubrir además la reserva binomial en cigüeñal requeriría `307` entradas
+  adicionales (`303.768`), pendiente de valorar en la consolidación.
 - **Viruta y chatarra recuperable:** se tratan como **crédito no modelado**
   (valor residual nulo por criterio conservador) y no se descuentan del coste de
   transformación.
