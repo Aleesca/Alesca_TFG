@@ -543,10 +543,11 @@ fuentes públicas sin solicitar presupuestos.
    `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas sigue fuera y
    su incorporación puede cambiar la banda.
 8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** estimación anual de Nivel 3 para los 104 activos del plan preventivo, una cesta parcial de reposición y la calibración del rugosímetro. No se imputan horas de preventivo a los diez auxiliares sin tiempos asignados.
-9. **Eje operativo — Proceso y consolidación (`V300000`):** cierre único final
-   con reparto por uso de los bloques compartidos a las tres familias (`€/año` y
-   `€/pieza buena` sobre `300.000`), cuantificación de subactividad, **Coste de
-   Transformación en Planta** y **Coste de Fabricación en Planta** cerrados de
-   forma autosuficiente (incorporando la estimación Nivel 3 de preformas del
-   Bloque 1 y los complementos Nivel 3 de `4.2a`), con trazabilidad de fuentes,
-   intervalos y sensibilidades.
+9. **Eje operativo — Proceso y consolidación (`V300000`):** estimación
+   reproducible del **coste de transformación en planta** y del **coste de
+   fabricación en planta** con los importes valorados. El cierre concilia
+   las cifras por familia (`€/año` y `€/pieza buena` sobre `300.000`) con el
+   total de planta, en el que se mantienen los costes comunes sin base de
+   reparto por uso. Cuantifica la subactividad con su referencia operativa y
+   explicita la cobertura, los intervalos y los supuestos que puedan cambiar
+   la interpretación de las cifras.

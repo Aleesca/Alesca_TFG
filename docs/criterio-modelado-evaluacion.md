@@ -72,9 +72,8 @@ para `I-45` y `U-45` comerciales en este mismo documento
 ([contraste simétrico `I-45` y `U-45`](#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)).
 El [piloto por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
 integra la manutención de `U-45` en el modelo estocástico. Queda pendiente el
-diseño de detalle de contenedores y tráfico en pasillo. Las alternativas de layout se compararán
-con métricas comunes una vez comprobada su viabilidad física. La optimización
-global y la elección de una metaheurística quedan abiertas.
+diseño de detalle de contenedores y tráfico en pasillo. El usuario ha fijado
+`U-45` comercial como configuración de referencia para cerrar el estudio.
 
 ### Modelos CAD de culata, cigüeñal y tapa de culata
 
@@ -195,11 +194,10 @@ absorción del atraso o vuelta de la ocupación a una banda de referencia.
 
 ## Comparación y evidencia
 
-Las alternativas se filtrarán primero por cumplimiento de demanda, continuidad,
-atención de mantenimiento y viabilidad física. Entre las alternativas que
-cumplan se harán explícitos los compromisos entre coste, superficie, trabajo en
-curso y robustez antes de elegir una configuración. Los umbrales y la regla de
-decisión industrial siguen pendientes.
+El [contraste de configuraciones](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)
+recoge los criterios de la decisión adoptada. Las demás configuraciones quedan
+descartadas. La evaluación pendiente se centra en el cumplimiento de la demanda,
+la continuidad y los costes de `U-45` comercial bajo las hipótesis del estudio.
 
 Antes de usar réplicas estocásticas para decidir, el modelo deberá superar casos
 deterministas y extremos que comprueben balance de materiales, precedencias,
@@ -294,8 +292,8 @@ entradas como antecedente identificado), dejando explícitas las cotas de
 precisión en `A996_base` y `A980_ZF` y la deriva de horizonte finito de `A950_estres` con `3`
 mantenedores (cuya sensibilidad con más mantenedores queda reservada para otro
 contraste). El montaje y ensayo del motor, la validación industrial y la
-calibración en taller quedan fuera del estudio. Siguen abiertos los umbrales de
-decisión industrial y la función económica.
+calibración en taller quedan fuera del estudio. La [evaluación económica](costes-fabricacion.md)
+se refiere a `U-45` comercial.
 
 ### Piloto integrado por ventanas y capacidad anual
 
