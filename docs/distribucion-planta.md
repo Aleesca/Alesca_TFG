@@ -272,8 +272,10 @@ tener al menos `1,20 m`. En proyecto quedan los cruces sin escalón, las
 pendientes y los giros de `Ø 1,50 m` en aseos y vestíbulos.
 
 **Taquillas.** La [nómina](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
-va de `289` a `309` personas según las ausencias. Las `304` taquillas calculadas
-para la dotación operativa dejan `5` sin cubrir en el caso de `309`; se adoptan
+va de `292` a `312` personas según las ausencias, con el
+[refuerzo `cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4).
+Las `304` taquillas calculadas para la dotación operativa dejan `8` sin cubrir en
+el caso de `312`; se adoptan
 las `373` de diseño. El comedor de `180,00 m²` (`168` servicios) cubre `104`
 comensales estimados y el máximo de `150`.
 
@@ -813,7 +815,7 @@ av., `OP-60/110` `12/12`, salida de `OP-60/110` abierta) con vaciado completo.
 | Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; verificar la retirada de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías); reforzar [mantenimiento](dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno) si rige `A980_ZF` | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
 | Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
 | Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
-| Detalle `SUP-08`, aseos y aparcamiento | Oficinas, saneamiento, ventilación y franja peatonal de los [núcleos de taller](#núcleos-de-aseos-de-taller), `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+20` plazas de holgura en turno en `SUP-08`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `206`/`238` operativas) | Distribución interior y plazas |
+| Detalle `SUP-08`, aseos y aparcamiento | Oficinas, saneamiento, ventilación y franja peatonal de los [núcleos de taller](#núcleos-de-aseos-de-taller), `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+20` plazas de holgura en turno en `SUP-08`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `207`/`240` con el refuerzo `cov4`) | Distribución interior y plazas |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.

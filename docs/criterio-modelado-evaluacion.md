@@ -520,8 +520,8 @@ Para reproducir el rearranque, ejecutar
 
 **En las 5.640 h del calendario, sin horas añadidas, la única combinación
 simulada que cumple el criterio de entrega en todos sus casos es 54,1 piezas/h
-con un técnico polivalente más por turno (`cov4`). Elegir entre esta opción y
-las demás está pendiente de decisión.** El
+con un técnico polivalente más por turno (`cov4`), y es el
+[refuerzo adoptado](#refuerzo-de-mantenimiento-adoptado).** El
 [cierre](../scripts/simulacion/cerrar_capacidad_u45.py) calcula el balance
 nominal y la cota estática, y el
 [ajuste mínimo](../scripts/simulacion/dimensionar_ajuste_minimo_u45.py) simula
@@ -622,6 +622,49 @@ añade plantilla, con tres semillas al 70 %.
 como ajuste de empresa en el
 [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol).
 
+#### Refuerzo de mantenimiento adoptado
+
+Se adopta **54,1 piezas/h con `cov4`**: tres personas más en nómina y
+`+90.844,98 €/año` en el escenario central. Se descarta `cov3_vent`, cuyo
+traslado del preventivo cuesta `+207.425,00–311.137,50 €/año` y que incumple con
+el 100 % de averías mecánicas. La comparación con idéntico criterio de entrega
+está en
+[`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
+y su coste, en
+[costes](costes-fabricacion.md#coste-de-entrega-en-plazo-541-pzh-cov4-v300000).
+
+#### Cola de `CUL-02` y ocupación del personal directo
+
+[`medir_cola_ocupacion_u45.py`](../scripts/simulacion/medir_cola_ocupacion_u45.py)
+repite las seis trayectorias de `cov4` sin cota en la cola previa a `CUL-02` y
+con una cota de 4 piezas (`data/fabricacion/resultados/cola-ocupacion-u45.json`).
+El bloque `CUL-02` (`8 × 9 m = 72 m²`) no tiene superficie de cola asignada y
+`WIP-CUL-1` admite `24` piezas.
+
+| Cola previa a `CUL-02` | Pico de la cola | Pico en `WIP-CUL-1` | Pico a la salida de `CUL-01-CIERRES` | Entrega |
+|---|---:|---:|---:|---|
+| Sin cota | 106–167 | 8–12 | 8–10 | Cumple 6/6 |
+| 4 piezas | 4 | 24 (saturado) | 98–187 | Cumple 6/6, margen `8,7–12,4 h` |
+
+La cota no elimina el inventario: lo desplaza a la salida de
+`CUL-01-CIERRES`, que tampoco tiene espacio asignado. **El espacio para unas 200
+piezas sigue pendiente.**
+
+Ocupación directa en el cierre sin cota: `79` puestos y `445.560 h` de puesto
+abierto, media de las seis trayectorias.
+
+| Grupo | Manual (%) | Marchas (%) | Pausas (%) | Disponible (%) |
+|---|---:|---:|---:|---:|
+| `CUL` | 81,4 | 5,0 | 4,2 | 9,4 |
+| Lavado de culata | 67,3 | 4,5 | 4,2 | 24,0 |
+| Recepción | 64,6 | 0,0 | 4,2 | 31,2 |
+| `TAP` | 56,8 | 0,6 | 4,2 | 38,4 |
+| `CIG` | 39,6 | 6,1 | 4,2 | 50,1 |
+| **Total** | **66,31** (`295.460 h`) | **4,00** (`17.815 h`) | **4,17** (`18.565 h`) | **25,52** (`113.720 h`) |
+
+Las pausas se computan a `20 min` por turno. El tiempo disponible incluye esperas
+de sincronización y no equivale a personal retirable.
+
 #### Hipótesis y alcance de la evidencia
 
 - Tres semillas y dos repartos son una sensibilidad, no una acreditación. El 1 %
@@ -639,7 +682,9 @@ como ajuste de empresa en el
   puerta. Las preformas están siempre disponibles.
 - `79` directos con dos personas de culata dedicadas al lavado, la flota del
   caso comercial y las colas de `CUL-03`, `TAP-02` y `OP-60/110` acotadas a `12`
-  piezas. El espacio de la cola de `CUL-02` sigue sin verificar.
+  piezas. El cierre no acota la cola de `CUL-02`; su
+  [espacio](#cola-de-cul-02-y-ocupación-del-personal-directo) es insuficiente y
+  sigue pendiente.
 - Los retornos, el laboratorio con incidencias y las interrupciones de
   suministro se mantienen como sensibilidades.
 
