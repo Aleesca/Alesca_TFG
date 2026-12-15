@@ -161,17 +161,24 @@ class MotorPiloto(MotorManutencion):
             if pausa_calendario is not None
             else None
         )
+        self._pausa_ventana = self.pausa_calendario
         self._total_pre_pausa = {}
         self.fin_vaciado_pausa_s = None
         self.rng_lab = rng_lab or np.random.default_rng(SEMILLA + 77)
 
-        self.ubicacion = {}
-        self.caminando = {}
+        self._ubic_grupo = (
+            {g: [None] * n for g, n in self.dotacion.items()}
+            if self.dotacion is not None
+            else {}
+        )
+        self._entrante_grupo = {}
+        for rec in self.recursos.values():
+            for u in rec.parque:
+                u._caminando_desde = 0.0
         self.caminata_s = 0.0
         self.relevos = 0
         self.fin_vaciado_s = None
         self.solape_activo = False
-        self.entrante = {}
         self.equipos_lab = set()
         self.tecnico_ocupado = False
         self.cola_lab = []
@@ -201,6 +208,10 @@ class MotorPiloto(MotorManutencion):
         self.trabajo_tecnico_lab_s = 0.0
 
         self.conteo_calidad_puerta = Counter()
+        self._conteo_salidas_calidad = Counter()
+        self._cmm_calibraciones_pendientes = 0
+        self._cmm_averia_pendiente = 0.0
+        self.lotes_repetidos_set = set()
         self.en_cuarentena = set()
         self.cola_retrabajo = defaultdict(deque)
         self.retrabajo_hecho = set()
@@ -249,13 +260,16 @@ class MotorPiloto(MotorManutencion):
         self._espacial_de = espacial
         dists = desplazamientos.get("distancias_entre_recursos_m", {})
         intra = desplazamientos.get("tiempos_intra_celda_s", {})
-        self._viaje_recursos = {
-            (r1, r2): (
-                intra.get(espacial[r2], 0.0)
-                if r1 == r2
-                else dists.get(espacial[r1], {}).get(espacial[r2], 0.0) / VELOCIDAD_PEATON_M_S
-            )
-            for r1 in self.recursos
+        self._viaje_hacia = {
+            r2: {
+                r1: (
+                    intra.get(espacial[r2], 0.0)
+                    if r1 == r2
+                    else dists.get(espacial[r1], {}).get(espacial[r2], 0.0)
+                    / VELOCIDAD_PEATON_M_S
+                )
+                for r1 in self.recursos
+            }
             for r2 in self.recursos
         }
 
@@ -311,39 +325,48 @@ class MotorPiloto(MotorManutencion):
 
     def _seleccionar_persona(self, grupo, nombre, indice, duracion_s):
         """Elige la persona con menor viaje que puede acabar antes de su pausa."""
-        turno = int(self.ahora // TURNO_S)
-        ubicacion = self.ubicacion
-        viaje_map = self._viaje_recursos
         ahora = self.ahora
-        limite_pausa = turno * TURNO_S + 2 * 3600
+        limite_pausa = int(ahora // TURNO_S) * TURNO_S + 7200
         fin_sin_viaje = ahora + duracion_s
-        mejor = None
+        en_oleadas = ahora < limite_pausa + OLEADAS_PAUSA * PAUSA_S
+        ubic_g = self._ubic_grupo[grupo]
+        viaje_hacia = self._viaje_hacia[nombre]
+        objetivo = (nombre, indice)
+        mejor_v = math.inf
+        mejor_p = -1
         for persona in self.libres[grupo]:
-            anterior = ubicacion.get((grupo, persona))
-            if anterior is None or anterior == (nombre, indice):
-                viaje_s = 0.0
-            else:
-                viaje_s = viaje_map[anterior[0], nombre]
-            pausa = limite_pausa + (persona % OLEADAS_PAUSA) * PAUSA_S
-            if ahora >= pausa + PAUSA_S or fin_sin_viaje + viaje_s <= pausa:
-                cand = (viaje_s, persona)
-                if mejor is None or cand < mejor:
-                    mejor = cand
-        if mejor is None:
+            anterior = ubic_g[persona]
+            viaje_s = (
+                0.0
+                if anterior is None or anterior == objetivo
+                else viaje_hacia[anterior[0]]
+            )
+            if en_oleadas:
+                pausa = limite_pausa + (persona % OLEADAS_PAUSA) * PAUSA_S
+                if ahora < pausa + PAUSA_S and fin_sin_viaje + viaje_s > pausa:
+                    continue
+            if viaje_s < mejor_v or (viaje_s == mejor_v and persona < mejor_p):
+                mejor_v = viaje_s
+                mejor_p = persona
+        if mejor_p < 0:
             return None
-        viaje_s, persona = mejor
-        self.caminando[nombre, indice] = ahora
+        self.recursos[nombre].parque[indice]._caminando_desde = ahora
         if self.solape_activo:
-            self.entrante[grupo, persona] = (nombre, indice)
-        return persona, viaje_s
+            self._entrante_grupo[grupo][mejor_p] = objetivo
+        return mejor_p, mejor_v
 
     def _despachar_personal(self, grupo):
         """Reserva la persona y programa el fin de fase sin bloqueo de cabeza de cola antes de pausas."""
+        libres_g = self.libres[grupo]
         cola = self.peticiones[grupo]
-        omitidas = deque()
-        while self.libres[grupo] and cola:
+        if not libres_g or not cola:
+            return
+        omitidas = None
+        recursos = self.recursos
+        ahora = self.ahora
+        while libres_g and cola:
             solicitud, nombre, indice, token = cola[0]
-            unidad = self.recursos[nombre].parque[indice]
+            unidad = recursos[nombre].parque[indice]
             if (
                 unidad.token != token
                 or unidad.estado != det.OCUPADA
@@ -354,18 +377,18 @@ class MotorPiloto(MotorManutencion):
             duracion = unidad.segmento_actual.duracion_s
             asignacion = self._seleccionar_persona(grupo, nombre, indice, duracion)
             if asignacion is None:
+                if omitidas is None:
+                    omitidas = deque()
                 omitidas.append(cola.popleft())
                 continue
             persona, traslado_s = asignacion
             cola.popleft()
-            self.libres[grupo].remove(persona)
+            libres_g.remove(persona)
             familia, paso, piezas, _ = unidad.trabajo
-            self._imputar_espera_personal(
-                nombre, familia, piezas, self.ahora - solicitud
-            )
+            self._imputar_espera_personal(nombre, familia, piezas, ahora - solicitud)
             unidad.fase_estado = EJECUTANDO_MANUAL
             unidad.persona_actual = persona
-            unidad.fase_inicio = self.ahora + traslado_s
+            unidad.fase_inicio = ahora + traslado_s
             unidad.fase_fin = unidad.fase_inicio + duracion
             unidad.token += 1
             self.programar(
@@ -374,9 +397,8 @@ class MotorPiloto(MotorManutencion):
                 familia,
                 piezas[0][0],
                 paso,
-                lambda n=nombre, i=indice, token=unidad.token: self._fin_segmento_si(
-                    n, i, token
-                ),
+                self._fin_segmento_si,
+                (nombre, indice, unidad.token),
             )
         if omitidas:
             omitidas.extend(cola)
@@ -406,11 +428,6 @@ class MotorPiloto(MotorManutencion):
         self._pausar_reloj_operativo(nombre, indice)
         unidad = self.recursos[nombre].parque[indice]
         familia, paso, piezas, _ = unidad.trabajo
-        if not hasattr(self, "_conteo_salidas_calidad"):
-            self._conteo_salidas_calidad = Counter()
-            self._cmm_calibraciones_pendientes = 0
-            self._cmm_averia_pendiente = 0.0
-            self.lotes_repetidos_set = set()
         for ret in self.retornos_calidad.get((familia, paso + 1), ()):
             if not ret.por_lote:
                 continue
@@ -505,11 +522,14 @@ class MotorPiloto(MotorManutencion):
         """Cierra el viaje y conserva la posición si la persona llegó al equipo."""
         if liberar_persona:
             unidad = self.recursos[nombre].parque[indice]
-            salida = self.caminando.pop((nombre, indice))
-            self.caminata_s += min(self.ahora, unidad.fase_inicio) - salida
-            posicion = (self.grupo_por_recurso[nombre], unidad.persona_actual)
-            self.ubicacion[posicion] = (
-                (nombre, indice) if self.ahora >= unidad.fase_inicio else None
+            ahora = self.ahora
+            fase_inicio = unidad.fase_inicio
+            self.caminata_s += (
+                ahora if ahora < fase_inicio else fase_inicio
+            ) - unidad._caminando_desde
+            grupo = self.grupo_por_recurso[nombre]
+            self._ubic_grupo[grupo][unidad.persona_actual] = (
+                (nombre, indice) if ahora >= fase_inicio else None
             )
         return super()._imputar_segmento(
             nombre,
@@ -528,20 +548,19 @@ class MotorPiloto(MotorManutencion):
     def _iniciar_solape(self):
         """Transfiere la posición de cada puesto de trabajo al personal entrante."""
         self.solape_activo = True
-        self.entrante = dict(self.ubicacion)
+        self._entrante_grupo = {g: list(u) for g, u in self._ubic_grupo.items()}
         for nombre, recurso in self.recursos.items():
+            entrante_g = self._entrante_grupo[self.grupo_por_recurso[nombre]]
             for indice, unidad in enumerate(recurso.parque):
                 if unidad.persona_actual is not None:
-                    self.entrante[
-                        self.grupo_por_recurso[nombre], unidad.persona_actual
-                    ] = (nombre, indice)
+                    entrante_g[unidad.persona_actual] = (nombre, indice)
 
     def _relevar(self):
         """Intercambia las dotaciones sin asignar dos operadores a un puesto."""
         self.relevos += 1
         self.solape_activo = False
-        self.ubicacion = self.entrante
-        self.entrante = {}
+        self._ubic_grupo = self._entrante_grupo
+        self._entrante_grupo = {}
         self._despertar_grupos()
 
     def _programar_turno(self, comienzo):
@@ -747,24 +766,25 @@ class MotorPiloto(MotorManutencion):
         if not self.cola_retrabajo:
             return
         for (familia, paso_dest), cola in list(self.cola_retrabajo.items()):
-            rec_dest = self.recursos[self.rutas[familia][paso_dest].recurso]
+            recurso_dest = self.rutas[familia][paso_dest].recurso
+            rec_dest = self.recursos[recurso_dest]
             while cola and rec_dest.cabe(self.ahora):
                 identificador = cola.popleft()
+                if recurso_dest in self.cola_max_recurso or self._familias_completas:
+                    self._contar()
+                    self._contar_dirty = True
                 self.en_cuarentena.remove((familia, identificador))
                 self.entradas_etapa[familia, paso_dest] += 1
                 MotorEstocastico._entrar(
                     self, familia, identificador, paso_dest, self.ahora
                 )
-                self._actualizar_pico_recurso(self.rutas[familia][paso_dest].recurso)
+                self._actualizar_pico_recurso(recurso_dest)
+            if not cola:
+                self.cola_retrabajo.pop((familia, paso_dest), None)
 
     def _entrar(self, familia, identificador, paso, lista_desde):
         """Solicita auditorías en origen, desvía retornos de calidad y retiene salidas."""
         pieza = (familia, identificador)
-        if not hasattr(self, "_conteo_salidas_calidad"):
-            self._conteo_salidas_calidad = Counter()
-            self._cmm_calibraciones_pendientes = 0
-            self._cmm_averia_pendiente = 0.0
-            self.lotes_repetidos_set = set()
         for ret in self.retornos_calidad.get((familia, paso), ()):
             if ret.por_lote:
                 continue
@@ -952,15 +972,19 @@ class MotorPiloto(MotorManutencion):
 
     def _activar(self):
         """Actualiza manutención, laboratorio y cierre de vaciado después de cada evento."""
-        super()._activar()
+        pausa = self.pausa_calendario
+        if pausa is not None and (pausa[0] <= self.ahora < pausa[1]) != self._en_pausa:
+            self._sincronizar_pausa()
+        if (self._manut_dirty or self._contar_dirty) and not self._despachando:
+            super()._activar()
         if self.cola_retrabajo:
             self._despachar_retrabajos()
         if self.bolsa_traslado_lab and (
             self.ahora >= self.ventana[1]
             or self._bloqueos_retencion
             or (
-                self.pausa_calendario is not None
-                and self.pausa_calendario[0] <= self.ahora < self.pausa_calendario[1]
+                pausa is not None
+                and pausa[0] <= self.ahora < pausa[1]
                 and self.creadas_por_familia
                 and all(
                     self.creadas_por_familia.get(f, 0) >= self._total_pre_pausa.get(f, 0)
@@ -971,14 +995,14 @@ class MotorPiloto(MotorManutencion):
             self._despachar_traslado_lab(forzar=True)
         if not self.tecnico_ocupado and (
             self.cola_lab
-            or getattr(self, "_cmm_averia_pendiente", 0.0) > 0.0
-            or getattr(self, "_cmm_calibraciones_pendientes", 0) > 0
+            or self._cmm_averia_pendiente > 0.0
+            or self._cmm_calibraciones_pendientes > 0
         ):
             self._despachar_lab()
         if (
-            self.pausa_calendario is not None
+            pausa is not None
             and self.fin_vaciado_pausa_s is None
-            and self.pausa_calendario[0] <= self.ahora < self.pausa_calendario[1]
+            and pausa[0] <= self.ahora < pausa[1]
             and self.creadas == sum(self.terminadas.values())
             and not any(self.medios.values())
         ):
@@ -1140,11 +1164,15 @@ class MotorPiloto(MotorManutencion):
         if self.horizonte_s is not None and instante >= self.horizonte_s:
             return
 
-        def llegar(llegada=llegada, ordinal=ordinal, instante=instante):
-            self._crear(llegada.familia, ordinal, instante)
-            self._programar_llegada(llegada, ordinal + 1)
-
-        self.programar(instante, det.LLEGADA, llegada.familia, ordinal, 0, llegar)
+        self.programar(
+            instante,
+            det.LLEGADA,
+            llegada.familia,
+            ordinal,
+            0,
+            self._ejecutar_llegada,
+            (llegada, ordinal, instante),
+        )
 
     def correr(self, llegadas, *args, **kwargs):
         """Inicia calendario, incidencias CMM y bucle de eventos."""
