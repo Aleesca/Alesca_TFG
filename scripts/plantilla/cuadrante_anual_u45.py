@@ -23,6 +23,8 @@ VALIDACION_SUP08 = "data/distribucion-planta/resultados/validacion-sup08.json"
 
 TURNO_H = 8.0
 TURNOS_DIA = 3
+# Dotación adoptada cov4: un mantenimiento polivalente más, sin entrega presencial
+REFUERZO_COV4_PUESTOS = 1
 
 # Rol de nómina en el que cae cada puesto con entrega presencial
 ROL_RELEVO = {
@@ -34,7 +36,8 @@ ROL_RELEVO = {
     "mant_electrico_cnc": "mant_electrico_cnc",
 }
 # Cobertura de la pausa de los indirectos (hipótesis): quién cubre y en qué oleada
-# de 20 min sale cada uno, sin coincidir las dos personas de una pareja.
+# de 20 min sale cada uno, sin coincidir las dos personas de una pareja. Cada
+# mantenedor sale en su propia oleada; el segundo polivalente de cov4 sale en la 4.
 PAUSA_INDIRECTOS = (
     ("conductor muelle IN", "conductor muelle OUT", 1),
     ("conductor muelle OUT", "conductor muelle IN", 2),
@@ -46,11 +49,22 @@ PAUSA_INDIRECTOS = (
     ("utillaje_sup04", "coordinador_turno", 1),
     ("coordinador_turno", "utillaje_sup04", 2),
 )
+PAUSA_POLIVALENTE_ADICIONAL = ("mant_polivalente", "mant_electrico_cnc", 4)
 ESCENARIOS_AUSENCIA = (
     "1_absentismo_it_pactadas_5_72pct",
     "2_absentismo_it_neta_6_39pct",
     "3_ausencias_ampliadas_neta_7_71pct",
 )
+
+
+def pausa_indirectos(puestos: dict[str, int]) -> tuple[tuple[str, str, int], ...]:
+    """Cuadro de pausas con una fila más por cada polivalente a partir del segundo."""
+    return PAUSA_INDIRECTOS + (PAUSA_POLIVALENTE_ADICIONAL,) * (puestos["mant_polivalente"] - 1)
+
+
+def escenario_cov4(base: str) -> str:
+    """Nombre del escenario con el refuerzo cov4 que corresponde a uno de la base."""
+    return "cov4" if base == "base_sin_ausencias" else f"cov4_{base}"
 
 
 def nomina_rol(
@@ -132,13 +146,19 @@ def calcular() -> dict:
     con_tercero = {**puestos, "manutencion": tercero["parametros"]["manutencion_puestos_turno"]}
     peor = sensibilidades[ESCENARIOS_AUSENCIA[-1]]["parametros"]["ausencia_a"]
 
-    definiciones = {"base_sin_ausencias": (puestos, 0.0)}
-    definiciones |= {
-        nombre: (puestos, sensibilidades[nombre]["parametros"]["ausencia_a"])
-        for nombre in ESCENARIOS_AUSENCIA
+    ausencias = {"base_sin_ausencias": 0.0} | {
+        nombre: sensibilidades[nombre]["parametros"]["ausencia_a"] for nombre in ESCENARIOS_AUSENCIA
     }
+    definiciones = {nombre: (puestos, ausencia) for nombre, ausencia in ausencias.items()}
     definiciones["tres_conductores"] = (con_tercero, 0.0)
     definiciones["tres_conductores_con_ausencias_ampliadas"] = (con_tercero, peor)
+    con_refuerzo = {
+        **puestos,
+        "mant_polivalente": puestos["mant_polivalente"] + REFUERZO_COV4_PUESTOS,
+    }
+    definiciones |= {
+        escenario_cov4(nombre): (con_refuerzo, ausencia) for nombre, ausencia in ausencias.items()
+    }
 
     taquillas = sup08["aforos_y_recintos_pb"]["taquillas"]["diseno"]
     escenarios = {}
@@ -155,18 +175,25 @@ def calcular() -> dict:
     if calendario_2025["turnos_anuales"] != turnos:
         raise ValueError("El calendario operativo no concilia con los turnos anuales")
 
+    # La nómina cov4 de la validación de SUP-08 y la del cuadrante salen de la misma regla
+    nomina_sup08 = sup08["aforos_y_recintos_pb"]["taquillas"]["nomina_cov4_por_escenario"]
+    for nombre in ausencias:
+        if nomina_sup08[nombre] != escenarios[escenario_cov4(nombre)]["total"]["personas_nomina"]:
+            raise ValueError(f"La nómina cov4 de SUP-08 no concilia con el cuadrante en {nombre}")
+
     verificacion_nominativa = {}
     for nombre_esc in (
         "base_sin_ausencias",
         "3_ausencias_ampliadas_neta_7_71pct",
         "tres_conductores",
         "tres_conductores_con_ausencias_ampliadas",
+        *(escenario_cov4(nombre) for nombre in ausencias),
     ):
         roles_esc = escenarios[nombre_esc]["roles"]
         puestos_esc = {r: v["puestos_turno"] for r, v in roles_esc.items()}
         nomina_esc = {r: v["personas_nomina"] for r, v in roles_esc.items()}
         cuad_nom = prog.construir_y_verificar_cuadrante(
-            puestos_esc, nomina_esc, PAUSA_INDIRECTOS, calendario_2025
+            puestos_esc, nomina_esc, pausa_indirectos(puestos_esc), calendario_2025
         )
         verificacion_nominativa[nombre_esc] = {
             "personas_nomina": escenarios[nombre_esc]["total"]["personas_nomina"],
@@ -182,7 +209,7 @@ def calcular() -> dict:
         for r, v in escenarios["3_ausencias_ampliadas_neta_7_71pct"]["roles"].items()
     }
     absentismo_2_cond = prog.simular_absentismo_y_polivalencia(
-        puestos_base, nom_base_289, nom_abs_309, peor, PAUSA_INDIRECTOS, calendario_2025
+        puestos_base, nom_base_289, nom_abs_309, peor, pausa_indirectos(puestos_base), calendario_2025
     )
 
     puestos_3c = {r: v["puestos_turno"] for r, v in escenarios["tres_conductores"]["roles"].items()}
@@ -192,7 +219,19 @@ def calcular() -> dict:
         for r, v in escenarios["tres_conductores_con_ausencias_ampliadas"]["roles"].items()
     }
     absentismo_3_cond = prog.simular_absentismo_y_polivalencia(
-        puestos_3c, nom_3c_292, nom_3c_313, peor, PAUSA_INDIRECTOS, calendario_2025
+        puestos_3c, nom_3c_292, nom_3c_313, peor, pausa_indirectos(puestos_3c), calendario_2025
+    )
+
+    cov4 = escenarios[escenario_cov4("base_sin_ausencias")]
+    cov4_peor = escenarios[escenario_cov4(ESCENARIOS_AUSENCIA[-1])]
+    puestos_cov4 = {r: v["puestos_turno"] for r, v in cov4["roles"].items()}
+    absentismo_cov4 = prog.simular_absentismo_y_polivalencia(
+        puestos_cov4,
+        {r: v["personas_nomina"] for r, v in cov4["roles"].items()},
+        {r: v["personas_nomina"] for r, v in cov4_peor["roles"].items()},
+        peor,
+        pausa_indirectos(puestos_cov4),
+        calendario_2025,
     )
 
     cal_export = {k: v for k, v in calendario_2025.items() if not k.startswith("_")}
@@ -239,13 +278,20 @@ def calcular() -> dict:
                     "cuadrante_absentismo_con_reserva"
                 ],
             },
+            "cov4_292_vs_312": {
+                "cuadrante_base_292_sin_reserva_ante_absentismo": absentismo_cov4[
+                    "cuadrante_base_289_sin_reserva_ante_absentismo"
+                ],
+                "cuadrante_absentismo_con_reserva": absentismo_cov4["cuadrante_absentismo_con_reserva"],
+            },
             "matriz_minima_polivalencia": absentismo_2_cond["matriz_minima_polivalencia"],
         },
         "alcance": (
             "Cuadrante anual por rol y asignación nominativa persona × fecha × turno sobre los 235 "
             "días productivos de Tarancón 2025 (705 turnos), verificando 1.774 h/año, descansos de "
             "12 h / 36 h, vacaciones, los 7 relevos presenciales (822,5 h) y la polivalencia mínima "
-            "ante el 7,71 % de absentismo."
+            "ante el 7,71 % de absentismo, también para la dotación adoptada cov4 (4 mantenedores "
+            "por turno)."
         ),
     }
 
@@ -256,7 +302,7 @@ def exportar_asignaciones_csv(escenario: str, destino: Path) -> int:
     roles_esc = res["escenarios"][escenario]["roles"]
     puestos_esc = {r: v["puestos_turno"] for r, v in roles_esc.items()}
     nomina_esc = {r: v["personas_nomina"] for r, v in roles_esc.items()}
-    cuad = prog.construir_y_verificar_cuadrante(puestos_esc, nomina_esc, PAUSA_INDIRECTOS)
+    cuad = prog.construir_y_verificar_cuadrante(puestos_esc, nomina_esc, pausa_indirectos(puestos_esc))
     destino.parent.mkdir(parents=True, exist_ok=True)
     with destino.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(

@@ -1,4 +1,4 @@
-﻿"""Compara refuerzo interno y traslado del preventivo para el corte anual.
+"""Compara refuerzo interno y traslado del preventivo para el corte anual.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/fabricacion/comparar_refuerzo_mantenimiento.py
@@ -19,6 +19,7 @@ DESTINO = "results/costes/comparativa-refuerzo-mantenimiento-v300000.json"
 
 
 def calcular():
+    """Compara las alternativas de mantenimiento con la plantilla cov4 del cuadrante anual."""
     sim = datos.load("data/fabricacion/resultados/ajuste-minimo-u45.json")
     lab = datos.load("results/costes/costes-laboral-v300000.json")
     mant = datos.load("results/costes/costes-mantenimiento-v300000.json")
@@ -60,16 +61,10 @@ def calcular():
     plantilla = {}
     for nombre in escenarios:
         base = cuad["escenarios"][nombre]
+        reforzado = cuad["escenarios"][cuadrante.escenario_cov4(nombre)]
         tasa = base["ausencia"]
-        rol = base["roles"]["mant_polivalente"]
-        reforzado = cuadrante.nomina_rol(
-            rol["puestos_turno"] + 1,
-            rol["horas_relevo_presencial"],
-            entradas["apertura_h_anuales"],
-            laboral.J_2026,
-            tasa,
-        )
-        incremento = reforzado["personas_nomina"] - rol["personas_nomina"]
+        total = int(base["total"]["personas_nomina"])
+        incremento = int(reforzado["total"]["personas_nomina"]) - total
         costes = {}
         for i, esc in enumerate(laboral.ESCENARIOS):
             grupo = laboral.ENCUADRE["mant_polivalente"][i]
@@ -79,7 +74,6 @@ def calcular():
                 "coste_persona_eur": unitario,
                 "incremento_eur": round(incremento * unitario, 2),
             }
-        total = int(base["total"]["personas_nomina"])
         plantilla[nombre] = {
             "ausencia": tasa,
             "personas_base": total,
@@ -87,7 +81,7 @@ def calcular():
             "incremento_personas": incremento,
             "costes": costes,
             "taquillas_libres_base": base["taquillas_libres"],
-            "taquillas_libres_cov4": base["taquillas_libres"] - incremento,
+            "taquillas_libres_cov4": reforzado["taquillas_libres"],
         }
 
     horas_base = float(horas["fuera_turno_bloque_4_4"])
@@ -132,11 +126,12 @@ def calcular():
             "plazas_trazadas": aparc["geometria_en_plano_banda_sur_u45"]["plazas_totales_trazadas"],
         },
         "taquillas_totales": sup["aforos_y_recintos_pb"]["taquillas"]["diseno"],
-        "limites": "El cálculo de nómina por rol no verifica un cuadrante nominativo para cov4; los costes excluyen otras partidas comunes.",
+        "limites": "La plantilla cov4 sale del cuadrante nominativo anual (`cuadrante-anual-u45.json`, escenarios `cov4*`); los costes excluyen otras partidas comunes.",
     }
 
 
 def main():
+    """Publica la comparativa de refuerzo de mantenimiento en SQLite."""
     resultado = calcular()
     datos.save(DESTINO, resultado, ensure_ascii=False, indent=2)
     print(f"Guardado {DESTINO}")

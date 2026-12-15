@@ -63,6 +63,44 @@ def test_lavado_dedicado_reparte_dos_personas_sin_cambiar_parque_ni_plazas():
     assert takt_ajustado == takt_base
     assert ajustado["dotacion"]["CUL"] == base["dotacion"]["CUL"] - 2
     assert ajustado["dotacion"]["lavado_culata"] == 2
+    assert not base["relevo_lavado"]
+
+
+def test_plaza_finita_bloquea_salida_de_cierres():
+    from motor_manutencion import Tramo
+
+    rutas = {"CUL": (paso("CUL-01-CIERRES"), paso("b"))}
+    motor = MotorPiloto(
+        rutas, {"CUL-01-CIERRES": 1, "b": 1}, Politica(),
+        dotacion={"CUL-01-CIERRES": 1, "b": 1}, fases=fases_reserva(rutas),
+        cadenas={("CUL", 1): (Tramo("CUL-01-CIERRES:salida", "entrada", "g", 1, 0, 100, 0, 0),)},
+        flota={"g": 1}, plazas={"CUL-01-CIERRES:salida": 1},
+        ventana=(0, 1000), desplazamientos={}, auditorias={},
+    )
+    resultado = motor.correr([det.Llegadas("CUL", 5, 0)], comprobar=True)
+    assert resultado.base.terminadas["CUL"] == 5
+    assert motor.pico_nodos_culata["CUL-01-CIERRES:salida"] == 1
+    assert motor.recursos["CUL-01-CIERRES"].bloqueo_s > 0
+
+
+def test_relevo_mantiene_lavado_y_ausenta_tercera_persona_cul():
+    rutas = {"CUL": (paso("lavadora_culata"), paso("a"))}
+    motor = MotorPiloto(
+        rutas, {"lavadora_culata": 1, "a": 1}, Politica(),
+        dotacion={"lavado_culata": 2, "CUL": 3},
+        grupo_por_recurso={"lavadora_culata": "lavado_culata", "a": "CUL"},
+        fases=fases_reserva(rutas), cadenas={}, flota={}, plazas={},
+        ventana=(0, TURNO_S), desplazamientos={}, auditorias={}, relevo_lavado=True,
+    )
+    motor.ahora = 2 * 3600 + 1
+    assert motor._seleccionar_persona("lavado_culata", "lavadora_culata", 0, 10)[0] == 0
+    motor.relevo_lavado = False
+    assert motor._seleccionar_persona("lavado_culata", "lavadora_culata", 0, 10)[0] == 1
+    motor.relevo_lavado = True
+    motor.libres["CUL"] = {2}
+    assert motor._seleccionar_persona("CUL", "a", 0, 10) is None
+    motor.ahora = 2 * 3600 + 3 * PAUSA_S
+    assert motor._seleccionar_persona("CUL", "a", 0, 10)[0] == 2
 
 
 def test_averia_en_desplazamiento_reanuda_la_fase_manual_entera():

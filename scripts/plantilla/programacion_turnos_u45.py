@@ -32,7 +32,8 @@ VACACIONES_MIN_DIAS = 22
 # elegido el último laborable del año para preservar intactas las 504 h de cierre de agosto.
 DIA_AJUSTE_EMPRESA = "2025-12-31"
 
-# Puestos internos por rol en cada turno (88 en base; 89 con tercer conductor)
+# Puestos internos por rol en cada turno (88 en base; 89 con tercer conductor o con el
+# segundo polivalente de cov4)
 DESGLOSE_PUESTOS_ROL = {
     "culata": (
         ("CUL_LAV", 2, True, "LAV"),
@@ -150,6 +151,9 @@ def _subpuestos_rol(rol: str, n_puestos: int) -> list[tuple[str, bool, str]]:
     """Lista de (id_puesto, relevo_presencial, competencia) para un rol en un turno."""
     if rol == "manutencion" and n_puestos == 3:
         espec = DESGLOSE_PUESTOS_ROL["manutencion"] + (("MAN_AUX", 1, False, "MAN_MUELLE"),)
+    elif rol == "mant_polivalente":
+        # Todos los polivalentes tienen la misma competencia: cov4 lleva 2 por turno
+        espec = (("MANT_POLI", n_puestos, False, "MANT_POLI"),)
     else:
         espec = DESGLOSE_PUESTOS_ROL[rol]
     if sum(n for _, n, _, _ in espec) != n_puestos:
@@ -494,6 +498,7 @@ def _programar_rol(
 
 
 def _max_bloque_consecutivo(indices: set[int]) -> int:
+    """Longitud del mayor tramo de índices consecutivos."""
     if not indices:
         return 0
     s = sorted(indices)
@@ -539,6 +544,11 @@ def construir_y_verificar_cuadrante(
 ) -> dict:
     """Genera el cuadrante persona × fecha × turno completo y verifica todas las reglas."""
     cal = calendario or construir_calendario_anual_2025()
+    # Los mantenedores salen a pausa de uno en uno, cada uno en su oleada
+    pausas_mant = [oleada for sale, _, oleada in pausa_indirectos_cuadro if sale.startswith("mant_")]
+    n_mant = sum(n for rol, n in puestos.items() if rol.startswith("mant_"))
+    if len(pausas_mant) != n_mant or len(set(pausas_mant)) != n_mant:
+        raise ValueError("Cada mantenedor del turno necesita su propia oleada de pausa")
     todas_asignaciones: list[dict] = []
     todas_personas: dict[str, dict] = {}
     resumen_roles: dict[str, dict] = {}
@@ -606,16 +616,13 @@ def construir_y_verificar_cuadrante(
         filas = por_fecha_turno[ft]
         if len(filas) != esperado_puestos_turno:
             turnos_incompletos += 1
-        roles_presentes = {f["rol"] for f in filas}
         # Pausas de lavado: al menos un operario CUL en el turno para cubrir los 40 min de CUL-03
         n_cul_op = sum(1 for f in filas if f["puesto"].startswith("CUL_OP"))
         n_lav = sum(1 for f in filas if f["puesto"].startswith("CUL_LAV"))
         if n_lav == 2 and n_cul_op >= 1:
             pausas_lavado_cubiertas += 1
-        # Pausas de indirectos: los 8 roles indirectos presentes (9 personas con 2 en manutención)
-        if roles_indirectos_pausa.issubset(roles_presentes) and sum(
-            1 for f in filas if f["rol"] == "manutencion"
-        ) == puestos["manutencion"]:
+        # Pausas de indirectos: cada rol indirecto presente con todos sus puestos del turno
+        if all(sum(1 for f in filas if f["rol"] == r) == puestos[r] for r in roles_indirectos_pausa):
             pausas_indirectos_cubiertas += 1
         presenciales_por_turno[ft] = {
             f["puesto"]: f for f in filas if f["relevo_presencial"]
@@ -702,6 +709,7 @@ def construir_y_verificar_cuadrante(
 
 def _capacidad_max_polivalencia_turnos(
     ausentes_por_rol: dict[str, int],
+    puestos: dict[str, int],
     *,
     con_polivalencia: bool,
 ) -> dict[str, bool]:
@@ -727,7 +735,8 @@ def _capacidad_max_polivalencia_turnos(
         al_ok = (def_cul + def_tap) <= 7
         cig_ok = def_cig <= UMBRAL_DEFICIT_DIRECTO_SIN_SUST["CIG"]
 
-    # Indirectos: 8 roles, donde cada rol de 1/turno bloquea si le falta 1 persona en el turno.
+    # Indirectos: cada rol bloquea si el turno se queda sin nadie con su competencia
+    # (un rol de 1/turno, con que falte 1; los 2 polivalentes de cov4, con que falten los 2).
     ind_roles_singulares = (
         "mant_mecanico",
         "mant_electrico_cnc",
@@ -739,11 +748,15 @@ def _capacidad_max_polivalencia_turnos(
     )
     def_man = ausentes_por_rol.get("manutencion", 0)
     if not con_polivalencia:
-        ind_ok = def_man == 0 and all(ausentes_por_rol.get(r, 0) == 0 for r in ind_roles_singulares)
+        ind_ok = def_man == 0 and all(
+            ausentes_por_rol.get(r, 0) < puestos[r] for r in ind_roles_singulares
+        )
     else:
         # Con polivalencia mínima de indirectos:
-        # - Mantenimiento (3/turno): polivalente + mecánico + eléctrico cubren hasta 1 ausencia combinada
-        #   con apoyo de nivel 1 o traslado de preventivo (toleran 1 hueco en la terna sin parar líneas).
+        # - Mantenimiento: el turno necesita una competencia mecánica y otra eléctrica/CNC, y el
+        #   polivalente cubre cualquiera de las dos. Bastan 2 presentes de cualquier tipo, así que se
+        #   toleran n - 2 ausencias combinadas (3/turno: 1; cov4, 4/turno: 2) con apoyo de nivel 1
+        #   o traslado de preventivo; con 3 ausentes en cov4 queda 1 persona y falta una competencia.
         # - Calidad (2/turno): verificador <-> laboratorio SUP-03 (toleran 1 ausencia en el par).
         # - Utillaje/Coordinación (2/turno): coordinador <-> utillaje SUP-04 + líder de célula (toleran 1).
         # - Manutención (2 o 3/turno): IN <-> OUT + respaldo de carretillero REC-AL (toleran 1).
@@ -757,9 +770,54 @@ def _capacidad_max_polivalencia_turnos(
         def_uti = ausentes_por_rol.get("utillaje_sup04", 0) + ausentes_por_rol.get(
             "coordinador_turno", 0
         )
-        ind_ok = def_mant <= 1 and def_cal <= 1 and def_uti <= 1 and def_man <= 1
+        n_mant = sum(puestos[r] for r in ("mant_mecanico", "mant_electrico_cnc", "mant_polivalente"))
+        ind_ok = def_mant <= n_mant - 2 and def_cal <= 1 and def_uti <= 1 and def_man <= 1
 
     return {"directos_ok": al_ok and cig_ok, "indirectos_ok": ind_ok}
+
+
+def _reservas_por_rol_dia(
+    cuad: dict, calendario: dict
+) -> dict[tuple[str, str], list[tuple[str, int, int]]]:
+    """Reservas (persona, primer y último turno posibles) de cada rol y fecha del cuadrante.
+
+    Cada persona aporta solo las jornadas que le quedan hasta 1.774 h, en sus días libres con
+    menos reserva del rol y sin tocar su bloque libre más largo. En días naturales seguidos no
+    puede pasar a un turno anterior, porque el descanso bajaría de 12 h.
+    """
+    fechas = calendario["fechas_abiertas"]
+    ordinales = [date.fromisoformat(f).toordinal() for f in fechas]
+    turno_de: dict[str, dict[int, int]] = defaultdict(dict)
+    for a in cuad["asignaciones"]:
+        dia = date.fromisoformat(a["fecha"]).toordinal()
+        turno_de[a["persona"]][dia] = TURNOS.index(a["turno"])
+
+    reservas: dict[tuple[str, str], list[tuple[str, int, int]]] = defaultdict(list)
+    cobertura: dict[tuple[str, int, int], float] = defaultdict(float)  # (rol, día, turno)
+    for persona, meta in cuad["personas"].items():
+        rol = meta["rol"]
+        asignado = turno_de[persona]
+        bloques: list[list[int]] = [[]]
+        for i, dia in enumerate(ordinales):
+            if dia in asignado:
+                bloques.append([])
+            else:
+                bloques[-1].append(i)
+        bloques.remove(max(bloques, key=len))
+        opciones = []
+        for i in (i for bloque in bloques for i in bloque):
+            primero = asignado.get(ordinales[i] - 1, 0)
+            ultimo = asignado.get(ordinales[i] + 1, len(TURNOS) - 1)
+            turnos = range(primero, ultimo + 1)
+            if turnos:
+                opciones.append((min(cobertura[rol, i, t] for t in turnos), i, turnos))
+        # Se cuenta el solape de relevo en todas las jornadas, aunque no todos los puestos lo exigen
+        n_reserva = int((JORNADA_MAX_H - meta["horas_efectivas_h"]) // (TURNO_H + SOLAPE_H))
+        for _, i, turnos in sorted(opciones, key=lambda o: o[:2])[:n_reserva]:
+            reservas[rol, fechas[i]].append((persona, turnos[0], turnos[-1]))
+            for t in turnos:
+                cobertura[rol, i, t] += 1 / len(turnos)
+    return reservas
 
 
 def simular_absentismo_y_polivalencia(
@@ -773,7 +831,7 @@ def simular_absentismo_y_polivalencia(
     replicas: int = 100,
     semilla: int = 202604,
 ) -> dict:
-    """Contrasta 289 sin reserva vs 309/313 con absentismo (7,71 %) con y sin polivalencia."""
+    """Contrasta la nómina sin reserva con la del absentismo (7,71 %), con y sin polivalencia."""
     turnos_anuales = calendario["turnos_anuales"]
     cuad_base = construir_y_verificar_cuadrante(
         puestos, personas_base, pausa_indirectos_cuadro, calendario
@@ -782,22 +840,12 @@ def simular_absentismo_y_polivalencia(
         puestos, personas_absentismo, pausa_indirectos_cuadro, calendario
     )
 
-    # Índice rápido por (rol, fecha, turno) -> lista de personas asignadas en ese rol/turno
-    # y cuántas reservas tiene ese rol disponibles en esa fecha (no en vacaciones y no en turno opuesto).
-    # En un día dado, para un rol con P personas y n puestos/turno (3*n asignados en M, T, N),
-    # las reservas disponibles en el día son los R = P - 3*n que no están de vacaciones.
     rng = random.Random(semilla)
 
-    def evaluar_escenario(cuad: dict, p_nom_rol: dict[str, int]) -> dict:
-        # Prepara para cada rol y día cuántos titulares están asignados por turno y cuántos correturnos libres hay
-        # En la práctica diaria, cada trabajador programado en un turno puede sufrir ausencia no prevista con prob p = ausencia_tasa.
-        # Si un rol tiene R_disp correturnos disponibles ese día (personas del rol no programadas y no en vacaciones),
-        # los correturnos cubren las bajas del día hasta agotar R_disp.
-        asig_por_rol_ft: dict[str, dict[tuple[str, str], int]] = defaultdict(lambda: defaultdict(int))
-        asig_por_rol_fecha: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
-        for a in cuad["asignaciones"]:
-            asig_por_rol_ft[a["rol"]][(a["fecha"], a["turno"])] += 1
-            asig_por_rol_fecha[a["rol"]][a["fecha"]] += 1
+    def evaluar_escenario(cuad: dict) -> dict:
+        # Cada titular asignado y cada reserva faltan con probabilidad `ausencia_tasa`; las
+        # reservas presentes del mismo rol cubren las bajas del día en un turno compatible.
+        reservas = _reservas_por_rol_dia(cuad, calendario)
 
         turnos_def_dir_sin = 0
         turnos_def_ind_sin = 0
@@ -806,31 +854,28 @@ def simular_absentismo_y_polivalencia(
         turnos_lav_en_riesgo_sin = 0
         turnos_tot = replicas * turnos_anuales
 
-        fechas = calendario["fechas_abiertas"]
         for _rep in range(replicas):
-            for fecha in fechas:
-                # Bajas diarias por rol sobre los 3*n titulares programados + reservas
-                # (La tasa 7,71 % actúa sobre toda la plantilla activa del día, quedando P_presentes ~ Binomial(P_disp, 1 - a))
+            # Último día y turno cubierto por cada reserva en esta réplica
+            ultima_cobertura: dict[str, tuple[int, int]] = {}
+            for fecha in calendario["fechas_abiertas"]:
+                dia = date.fromisoformat(fecha).toordinal()
                 ausentes_turno_rol: dict[str, dict[str, int]] = {t: {} for t in TURNOS}
                 for rol, n_p in puestos.items():
-                    p_tot = p_nom_rol[rol]
-                    # Media de reservas de vacaciones en el día: p_tot - 3*n_p se reparte entre vacaciones y correturnos.
-                    # Solo quienes no están en vacaciones fuera de agosto están activos; los demás (3*n_p + correturnos)
-                    # pueden sufrir IT/permiso con probabilidad `ausencia_tasa`.
-                    # En concreto, sobre los 3*n_p asignados + correturnos (en base 289 casi 0 reservas libres;
-                    # en 309 hay reservas suficientes para cubrir el 7,71 % en media):
-                    # Usamos Binomial sobre los activos no-vacacionales del día.
-                    # Cada persona toma ~14 días laborables de vacaciones/ajuste fuera de agosto
-                    # (14 en agosto + 14 en abiertos = 28 días >= 22; 221 jornadas <= 1.774 h).
-                    # Los activos disponibles hoy son p_tot * (221 / 235) redondeado.
-                    disponibles_hoy = round(p_tot * (221.0 / len(fechas)))
-                    bajas_hoy = sum(1 for _ in range(disponibles_hoy) if rng.random() < ausencia_tasa)
-                    presentes_hoy = disponibles_hoy - bajas_hoy
-                    deficit_dia = max(0, 3 * n_p - presentes_hoy)
-                    # Reparte el déficit diario entre M, T, N (proporcionalmente a las bajas de cada turno)
-                    for idx_t, t in enumerate(TURNOS):
-                        # Asignación secuencial del déficit diario a turnos
-                        d_t = deficit_dia // 3 + (1 if idx_t < (deficit_dia % 3) else 0)
+                    bajas = [
+                        sum(1 for _ in range(n_p) if rng.random() < ausencia_tasa) for _ in TURNOS
+                    ]
+                    for persona, primero, ultimo in reservas[rol, fecha]:
+                        if rng.random() < ausencia_tasa:
+                            continue
+                        dia_ant, turno_ant = ultima_cobertura.get(persona, (0, 0))
+                        if dia_ant == dia - 1:
+                            primero = max(primero, turno_ant)
+                        posibles = [i for i in range(primero, ultimo + 1) if bajas[i] > 0]
+                        if posibles:
+                            i = max(posibles, key=lambda i: (bajas[i], rng.random()))
+                            bajas[i] -= 1
+                            ultima_cobertura[persona] = (dia, i)
+                    for t, d_t in zip(TURNOS, bajas, strict=True):
                         ausentes_turno_rol[t][rol] = d_t
 
                 for t in TURNOS:
@@ -838,8 +883,8 @@ def simular_absentismo_y_polivalencia(
                     # Sin polivalencia: si falta 1 en culata, prob 2/45 de caer en CUL-03 (LAV)
                     if aus_t.get("culata", 0) > 0 and rng.random() < (2.0 / 45.0) * aus_t["culata"]:
                         turnos_lav_en_riesgo_sin += 1
-                    res_sin = _capacidad_max_polivalencia_turnos(aus_t, con_polivalencia=False)
-                    res_con = _capacidad_max_polivalencia_turnos(aus_t, con_polivalencia=True)
+                    res_sin = _capacidad_max_polivalencia_turnos(aus_t, puestos, con_polivalencia=False)
+                    res_con = _capacidad_max_polivalencia_turnos(aus_t, puestos, con_polivalencia=True)
                     if not res_sin["directos_ok"]:
                         turnos_def_dir_sin += 1
                     if not res_sin["indirectos_ok"]:
@@ -903,7 +948,11 @@ def simular_absentismo_y_polivalencia(
             },
             {
                 "pareja_o_grupo": "mant_mecanico <-> mant_polivalente <-> mant_electrico_cnc",
-                "regla": "Polivalente habilitado en primer nivel mecánico y eléctrico/CNC; ambos especialistas con apoyo mutuo en diagnóstico.",
+                "regla": (
+                    "Polivalente habilitado en primer nivel mecánico y eléctrico/CNC; ambos especialistas con apoyo mutuo "
+                    "en diagnóstico. Bastan 2 presentes por turno, uno por competencia: la terna de 3 tolera 1 ausencia "
+                    "combinada y cov4 (2 polivalentes, 4/turno) tolera 2."
+                ),
             },
             {
                 "pareja_o_grupo": "utillaje_sup04 <-> coordinador_turno (+ líder célula)",
@@ -918,7 +967,7 @@ def simular_absentismo_y_polivalencia(
 
     return {
         "tasa_absentismo_referencia_pct": round(ausencia_tasa * 100.0, 2),
-        "cuadrante_base_289_sin_reserva_ante_absentismo": evaluar_escenario(cuad_base, personas_base),
-        "cuadrante_absentismo_con_reserva": evaluar_escenario(cuad_abs, personas_absentismo),
+        "cuadrante_base_289_sin_reserva_ante_absentismo": evaluar_escenario(cuad_base),
+        "cuadrante_absentismo_con_reserva": evaluar_escenario(cuad_abs),
         "matriz_minima_polivalencia": matriz_minima,
     }

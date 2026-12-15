@@ -639,41 +639,56 @@ y su coste, en
 #### Cola de `CUL-02` y ocupación del personal directo
 
 [`medir_cola_ocupacion_u45.py`](../scripts/simulacion/medir_cola_ocupacion_u45.py)
-repite las seis trayectorias de `cov4` sin cota en la cola previa a `CUL-02` y
-con una cota de 4 piezas (`data/fabricacion/resultados/cola-ocupacion-u45.json`).
-El bloque `CUL-02` (`8 × 9 m = 72 m²`) no tiene superficie de cola asignada y
-`WIP-CUL-1` admite `24` piezas.
+repite las seis trayectorias de `cov4` en tres variantes y guarda cada una en
+`data/fabricacion/resultados/cola-ocupacion-u45.json`, clave
+`/casos/c54.1_cov4_r<reparto>_s<semilla>_<variante>`:
 
-| Cola previa a `CUL-02` | Pico de la cola | Pico reservado en `WIP-CUL-1` | Pico a la salida de `CUL-01-CIERRES` | Entrega |
-|---|---:|---:|---:|---|
-| Sin cota | 106–167 | 8–12 | 8–10 | Cumple 6/6 |
-| 4 piezas | 4 | 24 (saturado) | 98–187 | Cumple 6/6 (`8,7–12,4 h`) solo porque la salida de `CUL-01-CIERRES` no tiene límite |
+- **`sin_cota`**: los buffers de culata que faltaban por acotar, abiertos. La cola
+  previa a `CUL-02` llega a `167` piezas, que no tienen sitio en planta.
+- **`finitos`** (adoptada): todos los buffers entre `CUL-01` y `CUL-03` tienen límite.
+- **`finitos_relevo`**: además, una persona de `CUL` cubre las pausas de las dos
+  de `CUL-03`, como prevé el [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol).
 
-La cota no elimina el inventario: lo desplaza a la salida de
-`CUL-01-CIERRES`, que en el modelo carece de límite de plazas (de ahí que su
-bloqueo sea `0,0 h` por construcción) y en planta tampoco tiene espacio
-asignado. **Queda pendiente asignar espacio para el colchón observado (hasta
-`167` piezas sin cota o `4 + 24 + 187` repartidas con cota de `4`, del orden de
-`200` piezas) o comprobar el bloqueo limitando también esa salida.**
+| Buffer acotado | Plazas (pz) | Espacio |
+|---|---:|---|
+| Entrada de `CUL-01-BRUTO` | `16` | Un soporte de dos piezas por máquina, en su banda frontal |
+| Salida de `CUL-01-CIERRES` | `36` | Un soporte de dos piezas por máquina, en su banda frontal |
+| Cola de `CUL-02` | `4` | Una cuna en el bloque de `WIP-CUL-1` |
+| Salida de `CUL-02` | `8` | Dos cunas en el bloque de `WIP-CUL-1` |
 
-Ocupación directa en el cierre sin cota: `79` puestos y `445.560 h` de puesto
-abierto, media de las seis trayectorias.
+Son los mismos soportes que ya usan los demás extremos de `CUL-01`. Las tres
+cunas nuevas y las seis de `WIP-CUL-1` (`24` piezas) ocupan `10,8 m²` netos de los
+`48 m²` del bloque, contiguo a `CUL-02`, a razón de `1,2 m²` por
+[cuna](distribucion-planta.md#circuito-de-portapiezas-de-cul-01).
 
-| Grupo | Manual (%) | Marchas (%) | Pausas (%) | Disponible (%) |
-|---|---:|---:|---:|---:|
-| `CUL` | 81,4 | 5,0 | 4,2 | 9,4 |
-| Lavado de culata | 67,3 | 4,5 | 4,2 | 24,0 |
-| Recepción | 64,6 | 0,0 | 4,2 | 31,2 |
-| `TAP` | 56,8 | 0,6 | 4,2 | 38,4 |
-| `CIG` | 39,6 | 6,1 | 4,2 | 50,1 |
-| **Total** | **66,31** (`295.460 h`) | **4,00** (`17.815 h`) | **4,17** (`18.565 h`) | **25,52** (`113.720 h`) |
+**Resultado.** Con buffers finitos la entrega **cumple 6/6** (margen mínimo
+`8,5 h`), sin ampliar superficie ni obra, así que no hacen falta ni un pulmón
+interior ni una quinta cámara. La contrapresión sí existe: `CUL-01-CIERRES`
+pasa bloqueado hasta `453 h` de máquina al año entre sus `18` centros y las
+preformas esperan en `ALM-ENT`, `60` piezas como máximo (`5` bastidores), que
+caben en los [`29` huecos de margen](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-por-la-tapa)
+del almacén.
 
-`Manual` incluye de forma conservadora `~4.717 h/año` (`1,06 %`) de reglaje
-automático en máquina modelado como manual en el DES (`~290.742 h` / `65,25 %`
-puramente humano). Las pausas se computan a `20 min` por turno, y el denominador
-de `5.640 h` incluye las `~13–17 h` finales tras la liberación del cupo. El
-tiempo disponible incluye esperas de sincronización y no equivale a personal
-retirable.
+**Causa.** El pico nace en `CUL-03`, no en falta de cámara, y tiene dos orígenes:
+las averías de las lavadoras, más frecuentes mientras la cola crece que en el
+conjunto del año, y la espera de personal, que las pausas agravan. Al relevar las
+pausas, el bloqueo de los bancos de `CUL-02` cae de `1.860–2.256` a `657–831 h` de
+banco al año y la espera de personal en las lavadoras, de unas `1.550` a `1.000 h`.
+Las horas de avería casi no cambian, así que el relevo reduce el problema, pero no
+lo elimina.
+
+**Relevo de pausas.** También cumple 6/6 (margen mínimo `8,7 h`) y reduce el
+bloqueo de `CUL-01-CIERRES` a un máximo de `59,3 h`. No mejora el margen en todas las
+trayectorias y la espera en `ALM-ENT` llega a `96` piezas (`8` bastidores). Se
+recomienda para la operación, pero el plazo no depende de él.
+
+La ocupación de los `79` puestos directos está en `/ocupacion` de cada caso.
+Con relevo en `CUL-03`, sus `470 h` de pausa se imputan a `CUL`, que cede a la
+persona que cubre; el total de directos no cambia.
+`Manual` incluye de forma conservadora `~4.717 h/año` de reglaje automático en
+máquina modelado como manual. Las pausas se computan a `20 min` por turno y el
+puesto abierto incluye las horas finales tras la liberación del cupo. El tiempo
+disponible incluye esperas de sincronización y no equivale a personal retirable.
 
 #### Hipótesis y alcance de la evidencia
 
@@ -692,9 +707,9 @@ retirable.
   puerta. Las preformas están siempre disponibles.
 - `79` directos con dos personas de culata dedicadas al lavado, la flota del
   caso comercial y las colas de `CUL-03`, `TAP-02` y `OP-60/110` acotadas a `12`
-  piezas. El cierre no acota la cola de `CUL-02`; esta carece de
-  [espacio asignado](#cola-de-cul-02-y-ocupación-del-personal-directo) y su
-  encaje sigue pendiente.
+  piezas. El barrido de cadencia y mantenimiento no acota los demás buffers de
+  culata; la opción adoptada se comprueba aparte con
+  [todos finitos](#cola-de-cul-02-y-ocupación-del-personal-directo).
 - Los retornos, el laboratorio con incidencias y las interrupciones de
   suministro se mantienen como sensibilidades.
 

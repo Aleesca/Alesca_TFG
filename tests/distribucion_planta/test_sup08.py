@@ -59,6 +59,10 @@ def test_dictamen_sigue_a_las_rutas_y_a_la_nomina(monkeypatch):
     cerca = con_datos(60.0, 289)
     assert cerca["estado"] == "validado"
     assert cerca["incumplimientos"] == []
+    assert cerca["contraste_plantilla_turno"]["adoptada_cov4_por_turno"] == 89
+    taquillas = cerca["aforos_y_recintos_pb"]["taquillas"]
+    assert taquillas["nomina_cov4_por_escenario"]["base_sin_ausencias"] == 292
+    assert taquillas["nomina_maxima_cov4"] == 312
     lejos = con_datos(120.0, 400)
     assert lejos["estado"] == "con_incumplimientos"
     assert set(lejos["incumplimientos"]) == {
@@ -66,3 +70,10 @@ def test_dictamen_sigue_a_las_rutas_y_a_la_nomina(monkeypatch):
         "proximidad_grupos_criticos",
         "proximidad_todos_los_puestos",
     }
+
+
+def test_dictamen_marca_el_redibujo_si_un_recinto_no_admite_la_plantilla_cov4(monkeypatch):
+    monkeypatch.setattr(sup08, "AREA_VESTUARIOS_M2", 10.0)
+    res = sup08.calcular()
+    assert "cov4_vestuarios" in res["incumplimientos"]
+    assert res["requiere_redibujo_sup08"]

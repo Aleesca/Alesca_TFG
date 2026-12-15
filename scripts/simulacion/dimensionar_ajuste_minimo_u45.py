@@ -183,7 +183,7 @@ def _cobertura(mantenimiento, reparto_mec, semilla):
     }
 
 
-def simular_anual(especificacion, cola_max_extra=None):
+def simular_anual(especificacion, cola_max_extra=None, plazas_extra=None, relevo_lavado=False):
     """Simula el año completo de una trayectoria con los cupos del criterio."""
     cadencia, mantenimiento, reparto, semilla = especificacion
     rutas, parque, _, opciones = piloto._entradas(
@@ -194,6 +194,8 @@ def simular_anual(especificacion, cola_max_extra=None):
         agrupacion_traslado_lab=4,
         permitir_ultima_carga_parcial=True,
         cola_max_extra=cola_max_extra,
+        plazas_extra=plazas_extra,
+        relevo_lavado=relevo_lavado,
     )
     takt = 3600.0 / cadencia
     # A_T = 98 % en las máquinas; las averías las atiende la cobertura de turno.
@@ -241,10 +243,21 @@ def simular_anual(especificacion, cola_max_extra=None):
             "banco_culata", 0
         ),
         "wip_cul_1_max": resultado["manutencion"]["pico_reservado"]["WIP-CUL-1"],
-        # La salida de CIERRES no tiene límite de plazas en el modelo.
         "salida_cul01_cierres_max": resultado["picos"]["cola_transporte_piezas"].get(
             "CUL/4/0", 0
         ),
+        "picos_plazas": resultado["manutencion"]["pico_reservado"],
+        "picos_nodos_culata": resultado["picos"]["nodos_culata_piezas"],
+        # Preformas que esperan en ALM-ENT, sin límite en el modelo, a que CUL-01-BRUTO admita.
+        "espera_alm_ent_max": resultado["picos"]["cola_transporte_piezas"].get("CUL/1/1", 0),
+        "detalle_culata_h": {
+            rec: {k: detalle[f"{k}_por_recurso_h"].get(rec, 0) for k in (
+                "bloqueo", "espera_personal", "reparacion", "espera_mant"
+            )}
+            for rec in ("banco_culata", "lavadora_culata")
+        },
+        "bloqueo_cul01_a_h": detalle["bloqueo_por_recurso_h"]["CUL-01-A"],
+        "bloqueo_cul01_bruto_h": detalle["bloqueo_por_recurso_h"]["CUL-01-BRUTO"],
         "bloqueo_cul01_cierres_h": detalle["bloqueo_por_recurso_h"]["CUL-01-CIERRES"],
         "familias": {
             f: resumir_familia(fines[f], takt, pausa_s, agosto, cupos[f])

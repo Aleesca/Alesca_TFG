@@ -631,13 +631,10 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
   el redondeo a nómina entera cuesta **`80.793,68 €/año`** directos (`275.467,24 €/año`
   sobre los `289` `P_nom` totales). La
   [medición en las condiciones del cierre](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
-  (`54,1 pz/h`, `cov4`, `445.560 h/año` de puesto abierto) reparte la nómina
-  directa de `7.229.012,72 €/año` así:
-
-| Manual | Marchas | Pausas | Resto disponible |
-|---:|---:|---:|---:|
-| 4.793.708,31 € (66,31 %) | 289.032,82 € (4,00 %) | 301.208,86 € (4,17 %) | 1.845.062,73 € (25,52 %) |
-
+  (`54,1 pz/h`, `cov4`, buffers finitos) reparte la nómina directa entre manual,
+  marchas, pausas y resto disponible en
+  `results/costes/costes-cierre-plazo-v300000.json`, clave
+  `/ocupacion_laboral_medida_fase_1/cov4_buffers_finitos`.
   `Manual` incluye de forma conservadora `~4.717 h/año` (`1,06 %`, `~76.526 €/año`)
   de reglaje automático en máquina modelado como manual en el DES. El resto
   disponible no equivale a tiempo libre de una persona concreta ni autoriza a
@@ -735,10 +732,11 @@ siguientes son del registro de cierre salvo que se indique otro.
 
 El intervalo de `cierre_cov4_base` está en
 `/puente_desde_base_307/cierre_cov4_intervalo` (extremos de escenario sin
-cobertura estadística ni probabilidad asignada). La ampliación de espacio para la
+cobertura estadística ni probabilidad asignada). La
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
-**no tiene cifra** y no se supone gratuita
-(`/modificaciones_y_condicionadas/atribuible_a_cov4_en_base/cola_cul02_fase_1_riesgo_09`).
+se resuelve sin obra; sus soportes y cunas no tienen tarifa y quedan excluidos,
+no a coste cero
+(`/modificaciones_y_condicionadas/atribuible_a_cov4_en_base/buffers_culata`).
 
 **€ por pieza buena liberada en plazo.** `comun_planta` está incluido en el total
 de planta y queda sin repartir únicamente en el coste por pieza (`€/pz`). El
@@ -755,8 +753,10 @@ anuales y unitarios por caso:
   `/tabla_comparativa_eur_pieza_buena/3` y
   `/tabla_comparativa_eur_pieza_buena/4`; nómina en
   `/sustituciones_ausencias_cov4`. Mantienen el reparto discreto por mayor resto
-  sobre la nómina directa de aluminio y su cumplimiento queda condicionado a
-  mantener la cobertura efectiva de `cov4` en un cuadrante nominativo.
+  sobre la nómina directa de aluminio. El
+  [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol) de
+  `cov4` cumple en los tres casos; el plazo exige además sustituir cada baja de
+  mantenimiento para conservar los cuatro por turno.
 - Contraste `cov3_vent` (mezcla `70/30` y `100 %` de averías mecánicas):
   `/tabla_comparativa_eur_pieza_buena/1`, con sus extremos en
   `/tabla_comparativa_eur_pieza_buena/1/intervalo_min_max`. La tarifa alta del
@@ -845,6 +845,6 @@ fuentes públicas sin solicitar presupuestos.
     Cuantifica el puente desde `base_valorada` hasta `cierre_cov4_base`
     (`comun_planta` incluido y sin repartir en `€/pz`), compara `cov4` frente a
     `cov3_vent`, integra la ocupación directa medida y concilia energía,
-    consumibles, alcance de proveedor y partidas condicionadas (manteniendo sin
-    cifra el espacio de la cola de `CUL-02`). Las claves de cada resultado están
+    consumibles, alcance de proveedor y partidas condicionadas (con los
+    portapiezas de culata excluidos por falta de tarifa). Las claves de cada resultado están
     en el [coste de entrega en plazo](#coste-de-entrega-en-plazo-541-pzh-cov4-v300000).
