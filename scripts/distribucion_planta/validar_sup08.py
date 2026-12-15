@@ -54,8 +54,6 @@ ACCESIBLES_POR_PLANTA_OFICINAS = 1
 # laboratorio y los situados en el extremo noreste
 PUESTOS_CON_COBERTURA = ("CUL-03", "OP-70", "OP-80", "SUP-03", "OP-60-110", "SUP-04")
 TAQUILLAS_ROTACION = 1.15
-# Dotación adoptada cov4: un mantenimiento polivalente más, sin entrega presencial
-REFUERZO_COV4_PUESTOS = 1
 TORNOS_POR_SENTIDO = 2
 PERSONAS_POR_TORNO_MIN = 30
 
@@ -359,7 +357,7 @@ def nomina_con_refuerzo(
     """
     antes = cuadrante.nomina_rol(puestos_rol, 0.0, apertura_h, jornada_h, ausencia)
     despues = cuadrante.nomina_rol(
-        puestos_rol + REFUERZO_COV4_PUESTOS, 0.0, apertura_h, jornada_h, ausencia
+        puestos_rol + cuadrante.REFUERZO_COV4_PUESTOS, 0.0, apertura_h, jornada_h, ausencia
     )
     return nomina + despues["personas_nomina"] - antes["personas_nomina"]
 
@@ -476,7 +474,7 @@ def calcular() -> dict:
     n_operativo = int(perfil["total_taller_por_turno"])
     n_directos = int(perfil["directos_por_turno"])
     n_indirectos = int(perfil["indirectos_por_turno"])
-    n_cov4 = n_operativo + REFUERZO_COV4_PUESTOS
+    n_cov4 = n_operativo + cuadrante.REFUERZO_COV4_PUESTOS
     solape = int(cobertura["reglas_turno"]["solape_relevo_min"])
     n_presencial = sum(ENTREGA_PRESENCIAL.values())
 
@@ -639,7 +637,7 @@ def calcular() -> dict:
             "operativo_u45_por_turno": n_operativo,
             "operativo_directos": n_directos,
             "operativo_indirectos": n_indirectos,
-            "refuerzo_cov4_puestos": REFUERZO_COV4_PUESTOS,
+            "refuerzo_cov4_puestos": cuadrante.REFUERZO_COV4_PUESTOS,
             "adoptada_cov4_por_turno": n_cov4,
             "holgura_plazas_por_turno": SUP08_ENVOLVENTE_TURNO - n_cov4,
             "diurnos_oficina": SUP08_DIURNOS,

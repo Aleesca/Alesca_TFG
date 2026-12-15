@@ -60,7 +60,7 @@ sustituyen estos atributos físicos.
 | Orden y frecuencia de intervenciones | Comprobar colisiones y acoplamiento | Cronogramas de estudio con hipótesis documentadas |
 | Preparaciones por grupo y atención | Imputar una vez cada reglaje | [Desglose de estudio](rutas-fabricacion.md#desglose-del-método-humano-controles-de-culata-reglajes-y-op-20) |
 | Desplazamientos, habilitaciones y reparto | Dimensionar grupos compartidos | Hipótesis del [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial) |
-| Calendarios, descansos y relevos | Convertir carga en cobertura por turno | Pausas simuladas y [cuadrante nominativo día a día](#cuadrante-anual-por-rol) (`235` días Tarancón `2025`, `0` incumplimientos) |
+| Calendarios, descansos y relevos | Convertir carga en cobertura por turno | Pausas simuladas y [cuadrante nominativo día a día](#cuadrante-anual-por-rol), también para `cov4` (`235` días Tarancón `2025`, `0` incumplimientos) |
 | Fallos y reparación por especialidad | Dimensionar mantenedores y esperas | Sin parámetros de planta trazables |
 | Viajes, cargas y recorridos | Dimensionar medios y conductores | [Contraste de manutención](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales) y conciliación por turno |
 
@@ -348,8 +348,8 @@ La comparación de nómina, taquillas y aparcamiento sale de
 
 Con `89` puestos de taller por turno, el aparcamiento pide `207` plazas
 operativas y `240` en la sensibilidad conservadora, dentro de las `274`
-trazadas. La nómina se calcula por rol: **el cuadrante nominativo de `cov4` no se
-ha generado**, así que la verificación día a día no lo cubre.
+trazadas. El [cuadrante nominativo](#cuadrante-anual-por-rol) verifica día a día
+las cuatro nóminas de la tabla.
 
 #### Manutención
 
@@ -435,17 +435,19 @@ de `79` puestos habría exigido `9.282,5 h`.
 
 **Verificación día a día (`persona × fecha × turno`, `#/verificacion_nominativa_por_escenario`).**
 La asignación completa (`62.040` registros persona-fecha-turno en `88` puestos/turno
-y `62.745` en `89`) cumple en los cuatro escenarios (`289`, `309`, `292` y `313`
-personas) con **`0` incumplimientos legales ni de cobertura**:
+y `62.745` en `89`) cumple con **`0` incumplimientos legales ni de cobertura** en la
+base (`289` y `309` personas), con tres conductores (`292` y `313`) y en la dotación
+adoptada `cov4` (`292`, `306`, `307` y `312`, claves `cov4` y `cov4_<ausencia>`):
 
 - `4.935 / 4.935` relevos presenciales verificados por competencia (`822,5 h/año` exactas).
-- `705 / 705` turnos con relevo de pausas en `CUL-03` y pareja completa en las pausas de los `9` indirectos (`2.115,0 h/año`).
+- `705 / 705` turnos con relevo de pausas en `CUL-03` y pareja completa en las pausas de los `9` indirectos (`2.115,0 h/año`; `10` con `cov4`).
 - Jornada máxima individual `<= 1.768,0 h` (`<= 1.774 h`) en `289`/`292` y `<= 1.648,0 h` en `309`/`313`; descanso mínimo entre jornadas `15,83 h` (`>= 12 h`) y descanso semanal mínimo `47,83 h` (`>= 36 h`).
 
 Las pausas de los `9` indirectos (`2.115 h/año`) se cubren dentro de la
 presencia, por parejas y sin salir las dos a la vez: conductores entre sí;
 mecánico y eléctrico con el polivalente; laboratorio con verificador; utillaje
-con coordinador. La cobertura del laboratorio exige formar al verificador.
+con coordinador. En `cov4` cada uno de los cuatro mantenedores sale en su propia
+oleada. La cobertura del laboratorio exige formar al verificador.
 
 **Absentismo del `7,71 %` y matriz mínima de polivalencia (`#/absentismo_y_polivalencia`).**
 Simulando `100` años (`70.500` turnos) con la tasa de referencia del `7,71 %`:
@@ -462,12 +464,25 @@ calidad, mantenimiento, utillaje/coordinación y respaldo `REC-AL` en carretilla
 - El riesgo en directos sobre el margen del `0,65–0,66 %` de culata baja al **`0,000 %`**.
 - El bloqueo de indirectos singulares baja del `10,21 %` al **`0,186 %`** (residual solo ante dobles bajas simultáneas en una misma pareja).
 
+Con `cov4` (`/absentismo_y_polivalencia/cov4_292_vs_312`), `312` personas y la
+misma matriz, el riesgo en directos también es nulo y el bloqueo de indirectos
+queda en el `0,084 %`. Sin reserva (`292`) queda un `1,49 %` de turnos con riesgo
+en directos. Ese bloqueo mide si falta una **competencia**: con cuatro
+mantenedores, dos ausencias dejan todavía una mecánica y otra eléctrica. No mide
+el plazo, que se ha simulado con los cuatro presentes y no se cumple siempre con
+tres. Las horas contratadas bastan para reponerlos con el `7,71 %` (`180,5 h/año` de
+margen en polivalentes, el rol más justo), pero cada baja debe sustituirse y esa
+sustitución no se ha simulado en el DES.
+
 | Escenario | Nómina | Taquillas libres de `373` |
 | --- | ---: | ---: |
 | Sin ausencias adicionales | `289` | `84` |
 | Ausencias `5,72 %` / `6,39 %` / `7,71 %` | `303` / `304` / `309` | `70` / `69` / `64` |
 | Tres conductores | `292` | `81` |
 | Tres conductores y `7,71 %` | `313` | `60` |
+
+Las de `cov4` están en el
+[refuerzo adoptado](#refuerzo-adoptado-para-el-plazo-cov4).
 
 ## Integración especificada y ensayo controlado
 

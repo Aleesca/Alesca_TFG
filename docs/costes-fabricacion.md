@@ -753,8 +753,10 @@ anuales y unitarios por caso:
   `/tabla_comparativa_eur_pieza_buena/3` y
   `/tabla_comparativa_eur_pieza_buena/4`; nómina en
   `/sustituciones_ausencias_cov4`. Mantienen el reparto discreto por mayor resto
-  sobre la nómina directa de aluminio y su cumplimiento queda condicionado a
-  mantener la cobertura efectiva de `cov4` en un cuadrante nominativo.
+  sobre la nómina directa de aluminio. El
+  [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol) de
+  `cov4` cumple en los tres casos; el plazo exige además sustituir cada baja de
+  mantenimiento para conservar los cuatro por turno.
 - Contraste `cov3_vent` (mezcla `70/30` y `100 %` de averías mecánicas):
   `/tabla_comparativa_eur_pieza_buena/1`, con sus extremos en
   `/tabla_comparativa_eur_pieza_buena/1/intervalo_min_max`. La tarifa alta del
