@@ -1,4 +1,4 @@
-"""Registra las referencias de metal base y el estado pendiente de estimación Nivel 3 de preformas (V300000)."""
+"""Estima las preformas conformadas a salida del proveedor (V300000)."""
 
 from pathlib import Path
 
@@ -11,8 +11,7 @@ TAPA = ROOT / "data/fabricacion/resultados/presupuesto-reservas-tapa.json"
 CIGUENAL = ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
 DESTINO = ROOT / "data/costes/resultados/costes-preformas-v300000.json"
 
-FECHA_CONSULTA = "2026-12-06"
-EUR_USD_BCE = 1.0801
+REFERENCIAS = ROOT / "data/costes/fuentes/referencias-preformas.json"
 
 
 
@@ -25,6 +24,75 @@ def escalar(eur_preforma: float, entradas: int, buenas: int) -> dict[str, float]
     }
 
 
+def estimar(familia, masa, precios, cambio, lotes, entradas, buenas):
+    """Separa el coste de transformar una pieza del precio del metal consumido."""
+    acero = familia == "ciguenal"
+    culata = familia == "culata"
+    if acero:
+        barra_aleada = 493112 / 471678
+        precios_exw = [(750 + 159) / 1000, barra_aleada, barra_aleada]
+        rendimientos = (0.80, 7 / 10.8, 0.60)
+        cuotas = (0.50, 0.45, 0.40)
+        tratamientos = (0.20, 0.30, 0.40)
+        minutos = (2, 3, 4)
+    else:
+        precios_exw = [p - km * 1.6824 / 25000 for p, km in zip(precios, (1500, 500))]
+        precios_exw.insert(1, sum(precios_exw) / 2)
+        rendimientos = (0.97, 0.95, 0.93)
+        tratamientos = (0.15, 0.225, 0.30) if culata else (0, 0, 0)
+        minutos = (1, 1.5, 2) if culata else (0, 0, 0)
+
+    metal_base = masa * precios_exw[1] / rendimientos[1]
+    certificado = 60 * lotes / entradas if acero or culata else 0
+
+    def servicios_origen(i):
+        return {
+            "tratamiento": masa * tratamientos[i] / cambio / (0.45359237 if acero else 1),
+            "certificado": certificado,
+            "end": minutos[i] / 60 * 85 / cambio,
+        }
+
+    def valorar(metal, proceso, servicios):
+        # Índices 0, 1 y 2 para favorable, referencia y desfavorable.
+        if acero:
+            util = 45000 / cambio / (30000, 22500, 15000)[proceso]
+            conversion = metal_base * (1 / cuotas[proceso] - 1) - util
+        else:
+            # Los valores unitarios de producción propia incluyen el metal y los servicios.
+            motores = masa * 2592 / 264
+            if culata:
+                total = (masa * 2689 / 300, motores, metal_base * (100 - 8) / 31
+                         + sum(servicios_origen(1).values()))[proceso]
+                amort = 6 if proceso == 2 else 9
+            else:
+                total = (masa * 823906 / 121440, metal_base * (100 - 3) / 32, motores)[proceso]
+                amort = 13
+            util = total * amort / 200
+            conversion = total - metal_base - sum(servicios_origen(1).values()) - util
+
+        componentes = {
+            "metal_exw": masa * precios_exw[metal] / rendimientos[metal],
+            "conversion": conversion,
+            "utillaje": util,
+            **servicios_origen(servicios),
+        }
+        return {
+            "metal_eur_kg": precios_exw[metal],
+            "rendimiento_neto": rendimientos[metal],
+            "desglose_eur_preforma": {k: round(v, 2) for k, v in componentes.items()},
+            **escalar(sum(componentes.values()), entradas, buenas),
+        }
+
+    resultado = {nombre: valorar(i, i, i) for i, nombre in enumerate(("min", "base", "max"))}
+    resultado["sensibilidad"] = {}
+    for j, grupo in enumerate(("metal_y_rendimiento", "conversion", "tratamiento_y_end")):
+        resultado["sensibilidad"][grupo] = {
+            nombre: valorar(i if j == 0 else 1, i if j == 1 else 1, i if j == 2 else 1)
+            for nombre, i in (("min", 0), ("max", 2))
+        }
+    return resultado
+
+
 def main() -> None:
     rend = datos.load(RENDIMIENTO)["modelo_estadistico"]
     entradas = int(rend["entradas_planificadas_por_familia"])
@@ -34,12 +102,16 @@ def main() -> None:
     m_tapa = float(datos.load(TAPA)["propiedades_fisicas_AC46000"]["preforma_entrada"]["masa_kg"])
     m_ciguenal = round(float(datos.load(CIGUENAL)["candidate_mass_kg_at_7800"]), 3)
 
-    cul_kg = [(2997.50 + p) / EUR_USD_BCE / 1000.0 for p in (975.0, 1075.0)]
-    tapa_kg = [2.43, 2.53]
+    fuentes = datos.load(REFERENCIAS)
+    valores = {f["id"]: f["valor"] for f in fuentes}
+    cambio = valores["BCE-FX"]
+    cul_kg = [(valores["LME-AL-CASH"] + p) / cambio / 1000 for p in valores["FM-MB-AL-0339"]]
+    tapa_kg = [p / 1000 for p in valores["FM-MB-AL-0005"]]
 
     payload = {
-        "alcance": "Bloque 1 (preformas/pieza bruta, V300000). Referencias aritméticas de metal base; coste de preforma conformada pendiente de estimación orientativa documentada (Nivel 3) sin recurrir a solicitudes de presupuesto externas.",
-        "fecha_consulta": FECHA_CONSULTA,
+        "alcance": "Bloque 1, V300000. Preformas conformadas EXW, Nivel 3, sin transporte externo.",
+        "fecha_consulta": "2026-12-12",
+        "fuentes": fuentes,
         "programa": {
             "escenario": "V300000",
             "entradas_anuales_por_familia": entradas,
@@ -60,7 +132,6 @@ def main() -> None:
                     "max": escalar(m_culata * cul_kg[1], entradas, buenas),
                     "limite": "Suma asíncrona (LME dic-2026 + prima PFA Si7 may-2026 DDP Alemania con CBAM, sin 0,5 % Cu).",
                 },
-                "preforma_conformada": {"estado": "pendiente_estimacion_nivel_3", "eur_preforma": None, "eur_ano": None, "eur_pieza_buena": None},
             },
             "tapa_culata": {
                 "masa_bruta_kg": m_tapa,
@@ -72,7 +143,6 @@ def main() -> None:
                     "max": escalar(m_tapa * tapa_kg[1], entradas, buenas),
                     "limite": "Lingote DIN 226/A380 DAP Europa (flete no separable); sin rendimiento HPDC, conversión ni molde.",
                 },
-                "preforma_conformada": {"estado": "pendiente_estimacion_nivel_3", "eur_preforma": None, "eur_ano": None, "eur_pieza_buena": None},
             },
             "ciguenal": {
                 "masa_bruta_kg": m_ciguenal,
@@ -83,11 +153,18 @@ def main() -> None:
                     "ref_minorista": escalar(m_ciguenal * 2.10, entradas, buenas),
                     "limite": "Barra minorista Ø100 mm +QT sin IVA ni fecha/flete; Ovako y Sidenor solo publican recargos sin precio base SBQ. Comforsa (8.000 t) limita longitud a 600 mm < 732,7 mm.",
                 },
-                "preforma_conformada": {"estado": "pendiente_estimacion_nivel_3", "eur_preforma": None, "eur_ano": None, "eur_pieza_buena": None},
             },
         },
     }
 
+    precios = {"culata": cul_kg, "tapa_culata": tapa_kg, "ciguenal": None}
+    for nombre, ficha in payload["familias"].items():
+        ficha["preforma_conformada"] = {
+            "estado": "estimacion_nivel_3",
+            **estimar(nombre, ficha["masa_bruta_kg"], precios[nombre], cambio,
+                      payload["programa"]["muestras_destructivas_ciguenal_incluidas"],
+                      entradas, buenas),
+        }
     datos.save(DESTINO, payload, ensure_ascii=False, indent=2)
     print(f"Guardado {DESTINO.relative_to(ROOT).as_posix()}")
 
