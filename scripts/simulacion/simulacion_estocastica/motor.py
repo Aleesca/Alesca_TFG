@@ -84,7 +84,7 @@ def validar_personal(
     return mapa_grupos, dotacion_copia, fases_copia
 
 
-@dataclass
+@dataclass(slots=True)
 class _Segmento:
     """Tramo elemental de preparación o fase de atención dentro de un paso."""
 
@@ -208,6 +208,7 @@ class MotorEstocastico(determinista.Motor):
         )
         self.horizonte_s = horizonte_s
         self.conservar_intervalos = bool(conservar_intervalos)
+        self._conservar_intervalos = self.conservar_intervalos
         if cortes_s is None:
             self.cortes_s: tuple[float, ...] = ()
         else:
@@ -285,6 +286,7 @@ class MotorEstocastico(determinista.Motor):
                 unidad.espera_desde = None
                 unidad.cuenta_fallos = 0
                 unidad.op_fallo_desde = None
+                unidad.op_fallo_programado_en = None
                 unidad.ttf_operativo_restante = None
                 unidad.reparacion_siguiente = 0.0
                 unidad.op_fallo_token = 0
@@ -499,6 +501,7 @@ class MotorEstocastico(determinista.Motor):
         ley = self._ley_de(nombre)
         unidad = self.recursos[nombre].parque[indice]
         unidad.op_fallo_desde = None
+        unidad.op_fallo_programado_en = None
         unidad.op_fallo_token += 1
         if ley is None:
             unidad.ttf_operativo_restante = None
@@ -519,35 +522,42 @@ class MotorEstocastico(determinista.Motor):
             rng_f, ley.media_reparacion_s
         )
 
-    def _activar_reloj_operativo(
-        self, nombre, indice, limite_s: float | None = None
-    ):
-        """Reanuda el descuento de TTF operativo mientras la unidad está ``OCUPADA``.
-
-        Si ``limite_s`` es conocido y ``ttf_operativo_restante > limite_s``, el
-        fallo no puede ocurrir durante este tramo: basta registrar ``op_fallo_desde``
-        para descontar la exposición al pausar, evitando eventos obsoletos en cola.
-        """
-        unidad = self.recursos[nombre].parque[indice]
-        if unidad.ttf_operativo_restante is None or unidad.op_fallo_desde is not None:
-            return
-        unidad.op_fallo_desde = self.ahora
-        unidad.op_fallo_token += 1
-        if limite_s is not None and unidad.ttf_operativo_restante > limite_s:
-            return
-        token_op = unidad.op_fallo_token
-        instante = self.ahora + unidad.ttf_operativo_restante
+    def _programar_sonda_operativa(self, nombre, indice, instante):
+        """Programa una única sonda de fallo operativo pendiente para la unidad."""
         if self.horizonte_s is not None and instante >= self.horizonte_s:
             return
+        unidad = self.recursos[nombre].parque[indice]
+        unidad.op_fallo_token += 1
+        unidad.op_fallo_programado_en = instante
         self.programar(
             instante,
             determinista.CIERRE,
             "",
             -1,
             indice,
-            lambda nombre=nombre, indice=indice, token_op=token_op: (
-                self._fallar_operativo_si(nombre, indice, token_op)
-            ),
+            self._fallar_operativo_si,
+            (nombre, indice, unidad.op_fallo_token),
+        )
+
+    def _activar_reloj_operativo(
+        self, nombre, indice, limite_s: float | None = None
+    ):
+        """Reanuda el descuento de TTF operativo mientras la unidad está ``OCUPADA``.
+
+        Mantiene a lo sumo una sonda pendiente por unidad en la cola de eventos:
+        como la exposición solo avanza estando ocupada, la fecha del fallo no
+        puede adelantarse a la sonda ya programada.
+        """
+        unidad = self.recursos[nombre].parque[indice]
+        if unidad.ttf_operativo_restante is None or unidad.op_fallo_desde is not None:
+            return
+        unidad.op_fallo_desde = self.ahora
+        if limite_s is not None and unidad.ttf_operativo_restante > limite_s:
+            return
+        if unidad.op_fallo_programado_en is not None and unidad.ttf_operativo_restante > 0.0:
+            return
+        self._programar_sonda_operativa(
+            nombre, indice, self.ahora + unidad.ttf_operativo_restante
         )
 
     def _pausar_reloj_operativo(self, nombre, indice):
@@ -561,16 +571,26 @@ class MotorEstocastico(determinista.Motor):
                 0.0, unidad.ttf_operativo_restante - consumido
             )
         unidad.op_fallo_desde = None
-        unidad.op_fallo_token += 1
 
     def _fallar_operativo_si(self, nombre, indice, token_op):
-        """Ejecuta el fallo operativo si el token sigue vigente y la unidad ocupada."""
+        """Ejecuta el fallo operativo si agotó su TTF o reprograma la sonda única."""
         unidad = self.recursos[nombre].parque[indice]
+        if unidad.op_fallo_token != token_op:
+            return determinista._EVENTO_OBSOLETO
+        unidad.op_fallo_programado_en = None
         if (
-            unidad.op_fallo_token != token_op
+            unidad.ttf_operativo_restante is None
             or unidad.op_fallo_desde is None
             or unidad.estado != determinista.OCUPADA
         ):
+            return determinista._EVENTO_OBSOLETO
+        consumido = max(0.0, self.ahora - unidad.op_fallo_desde)
+        restante = unidad.ttf_operativo_restante - consumido
+        instante = self.ahora + restante
+        if instante > self.ahora:
+            unidad.ttf_operativo_restante = restante
+            unidad.op_fallo_desde = self.ahora
+            self._programar_sonda_operativa(nombre, indice, instante)
             return determinista._EVENTO_OBSOLETO
         unidad.op_fallo_desde = None
         unidad.ttf_operativo_restante = None
@@ -580,13 +600,7 @@ class MotorEstocastico(determinista.Motor):
     def _terminar(self, nombre, indice):
         """Congela el reloj operativo al concluir el paso y delega el cierre."""
         self._pausar_reloj_operativo(nombre, indice)
-        unidad = self.recursos[nombre].parque[indice]
-        familia, _paso, piezas, _tramos = unidad.trabajo
-        salida = super()._terminar(nombre, indice)
-        if not self.conservar_intervalos:
-            for identificador, _desde in piezas:
-                self.piezas[(familia, identificador)]["ops"].clear()
-        return salida
+        return super()._terminar(nombre, indice)
 
     def _crear(self, familia, identificador, instante):
         """Registra una pieza nueva por familia y delega la entrada."""
@@ -638,13 +652,16 @@ class MotorEstocastico(determinista.Motor):
 
     def _imputar_espera_personal(self, nombre, familia, piezas, espera: float) -> None:
         """Registra la espera de personal por petición y por pieza sobre la máquina."""
+        if espera <= 0.0:
+            return
         self.espera_personal_s[nombre] += espera
-        if espera > 0:
-            self.peticiones_demoradas[nombre] += 1
+        self.peticiones_demoradas[nombre] += 1
+        espera_pieza = self.espera_personal_pieza_s
+        piezas_map = self.piezas
         for identificador, _desde in piezas:
             clave = (familia, identificador)
-            self.espera_personal_pieza_s[clave] += espera
-            self.piezas[clave]["sobre_recurso"] += espera
+            espera_pieza[clave] += espera
+            piezas_map[clave]["sobre_recurso"] += espera
 
     def _imputar_segmento(
         self,
@@ -790,38 +807,39 @@ class MotorEstocastico(determinista.Motor):
         unidad.sub_inicio_s = self.ahora
         unidad.sub_anotada = False
         unidad.segmento_actual = None
-        unidad.segmentos_sub = deque()
-        unidad.subops_pendientes = deque()
+        unidad.subops_pendientes.clear()
         unidad.persona_actual = None
         unidad.solicitud_personal_desde = 0.0
         unidad.fase_inicio = 0.0
         unidad.fase_fin = 0.0
         unidad.traza_activa = None
 
+        n_piezas = len(piezas)
+        fases_map = self.fases
+        subops_pend = unidad.subops_pendientes
         for sub in definicion.suboperaciones:
             cobro, proceso_unitario = self._muestrear_suboperacion(
-                recurso, sub, len(piezas), familia, nombre
+                recurso, sub, n_piezas, familia, nombre
             )
+            sub_id = sub.id
             segmentos: deque[_Segmento] = deque()
             if cobro > 0:
                 segmentos.append(
-                    _Segmento(
-                        sub.id, f"{sub.id}:prep", cobro, manual=True, es_prep=True
-                    )
+                    _Segmento(sub_id, f"{sub_id}:prep", cobro, True, True)
                 )
             # Factor único por suboperación: conserva la distribución lognormal y el CRN.
             escala = (proceso_unitario / sub.proceso_s) if sub.proceso_s > 0 else 1.0
-            for fase in self.fases[sub.id]:
+            for fase in fases_map[sub_id]:
                 segmentos.append(
                     _Segmento(
-                        sub.id,
-                        sub.id,
+                        sub_id,
+                        sub_id,
                         fase.duracion_s * escala,
-                        manual=fase.manual,
-                        es_prep=False,
+                        fase.manual,
+                        False,
                     )
                 )
-            unidad.subops_pendientes.append((sub.id, segmentos))
+            subops_pend.append((sub_id, segmentos))
         self._activar_reloj_operativo(nombre, indice)
         self._suboperacion(nombre, indice)
 
@@ -870,16 +888,14 @@ class MotorEstocastico(determinista.Motor):
         unidad.fase_inicio = self.ahora
         unidad.fase_fin = self.ahora + seg.duracion_s
         unidad.token += 1
-        token = unidad.token
         self.programar(
             unidad.fase_fin,
             determinista.FIN,
             familia,
             piezas[0][0],
             paso,
-            lambda nombre=nombre, indice=indice, token=token: self._fin_segmento_si(
-                nombre, indice, token
-            ),
+            self._fin_segmento_si,
+            (nombre, indice, unidad.token),
         )
 
     def _solicitar(self, nombre, indice):
@@ -940,9 +956,8 @@ class MotorEstocastico(determinista.Motor):
                 familia,
                 piezas[0][0],
                 paso,
-                lambda nombre=nombre, indice=indice, token=nuevo_token: (
-                    self._fin_segmento_si(nombre, indice, token)
-                ),
+                self._fin_segmento_si,
+                (nombre, indice, nuevo_token),
             )
 
     def _fin_segmento_si(self, nombre, indice, token):
@@ -956,16 +971,17 @@ class MotorEstocastico(determinista.Motor):
         ):
             return determinista._EVENTO_OBSOLETO
         era_manual = unidad.fase_estado == EJECUTANDO_MANUAL
+        seg = unidad.segmento_actual
         grupo = self._imputar_segmento(
             nombre,
             indice,
-            unidad.segmento_actual,
-            unidad.segmento_actual.duracion_s,
+            seg,
+            seg.duracion_s,
             liberar_persona=era_manual,
         )
         unidad.segmento_actual = None
         unidad.fase_estado = None
-        if grupo is not None:
+        if grupo is not None and self.peticiones[grupo]:
             self._despachar_personal(grupo)
         self._fases(nombre, indice)
 
@@ -1035,8 +1051,10 @@ class MotorEstocastico(determinista.Motor):
         ):
             return super()._entrar(familia, identificador, paso, lista_desde)
         destino = ruta[paso].recurso
-        reserva = self.recursos[destino].formando.setdefault((_VUELO, familia), [])
+        rec_destino = self.recursos[destino]
+        reserva = rec_destino.formando.setdefault((_VUELO, familia), [])
         reserva.append((identificador, lista_desde))
+        rec_destino._esperando += 1
         self._pedir_medio(familia, identificador, paso, destino)
 
     def _pedir_medio(self, familia, identificador, paso, destino):
@@ -1065,10 +1083,11 @@ class MotorEstocastico(determinista.Motor):
         """Libera el medio al llegar e ingresa la pieza en el recurso destino."""
         if self.politica.medios is not None:
             self.medios_ocupados -= 1
-        reserva = self.recursos[destino].formando.get((_VUELO, familia), [])
-        self.recursos[destino].formando[(_VUELO, familia)] = [
-            item for item in reserva if item[0] != identificador
-        ]
+        rec_destino = self.recursos[destino]
+        reserva = rec_destino.formando.get((_VUELO, familia), [])
+        nueva = [item for item in reserva if item[0] != identificador]
+        rec_destino.formando[(_VUELO, familia)] = nueva
+        rec_destino._esperando -= len(reserva) - len(nueva)
         self._despachar_medios()
         if self.recursos[destino].cabe(self.ahora):
             super()._entrar(familia, identificador, paso, self.ahora)
@@ -1092,6 +1111,7 @@ class MotorEstocastico(determinista.Motor):
         clave = (familia, paso)
         grupo = recurso.formando.setdefault(clave, [])
         grupo.append((identificador, self.ahora))
+        recurso._esperando += 1
         if len(grupo) < definicion.piezas_ciclo and not self._debe_cerrar_lote_parcial(
             familia, paso
         ):
@@ -1102,6 +1122,8 @@ class MotorEstocastico(determinista.Motor):
                 self.ahora - desde
             )
         recurso.cola.append((familia, paso, piezas))
+        if len(recurso.cola) == 1:
+            recurso._sync_inactivo()
         self._arrancar(definicion.recurso)
 
     def _fallar(self, nombre, indice, reparacion):
@@ -1642,8 +1664,6 @@ class MotorEstocastico(determinista.Motor):
             salidas_por_fam.setdefault(familia, []).append(
                 (identificador, ficha["llegada"], ficha["fin"])
             )
-            if not self.conservar_intervalos:
-                ficha["ops"].clear()
         for lista in salidas_por_fam.values():
             lista.sort(key=lambda item: item[0])
         self._salidas_piezas = {f: tuple(lista) for f, lista in salidas_por_fam.items()}

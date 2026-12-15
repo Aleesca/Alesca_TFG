@@ -740,7 +740,9 @@ Retráctil `7,2 m` cribada con `BT Reflex RRE200H` en
 
 Integrando `encaje-comercial.json` ([plano HTML](../data/distribucion-planta/resultados/encaje-comercial.html))
 con [`contraste-manutencion-comercial-iu.json`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)
-(`buscar_contexto.py --leer data/fabricacion/resultados/contraste-manutencion-comercial-iu.json --pointer /comparativa_resumen_iu`):
+(`buscar_contexto.py --leer data/fabricacion/resultados/contraste-manutencion-comercial-iu.json --pointer /comparativa_resumen_iu`).
+La comparación con `I-45` y con el parque `U-50` es un registro cerrado: queda
+en la copia del almacén del commit `e183a78` y el contraste vigente cubre solo `U-45`.
 
 | Criterio (`5N/5N · 3,60 m · E1 · 1 OP-20 + res.`) | `I-45` comercial (antecedente) | `U-45` comercial (referencia) | Lectura comparativa |
 | --- | --- | --- | --- |

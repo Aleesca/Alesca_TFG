@@ -25,6 +25,7 @@ CIG = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
 
 FAMILIAS = ("CUL", "TAP", "CIG")
+_RANGO_FAMILIA = {f: i for i, f in enumerate(FAMILIAS)}
 ENTRADAS_CONTRASTE = 9000
 CIERRE, FIN, APERTURA, LLEGADA = 0, 1, 2, 3
 LIBRE, OCUPADA, CERRADA, BLOQUEADA = 0, 1, 2, 3
@@ -94,7 +95,7 @@ class Resultado:
 class _Unidad:
     """Conserva el estado y el trabajo de una unidad individual del parque."""
 
-    estado: int = LIBRE
+    _estado: int = LIBRE
     inicio: float = 0.0
     fin_trabajo: float = 0.0
     preparacion: float = 0.0
@@ -103,6 +104,28 @@ class _Unidad:
     cerrar_hasta: float | None = None
     trabajo: tuple | None = None
     retenida: tuple | None = None
+    _recurso: _Recurso | None = field(default=None, repr=False, compare=False)
+
+    @property
+    def estado(self) -> int:
+        """Devuelve el estado actual de la unidad."""
+        return self._estado
+
+    @estado.setter
+    def estado(self, valor: int) -> None:
+        """Actualiza el estado y mantiene sincronizado el contador de libres."""
+        anterior = self._estado
+        if valor == anterior:
+            return
+        self._estado = valor
+        recurso = self._recurso
+        if recurso is not None:
+            if anterior == LIBRE:
+                recurso.libres -= 1
+                recurso._sync_inactivo()
+            elif valor == LIBRE:
+                recurso.libres += 1
+                recurso._sync_inactivo()
 
 
 @dataclass
@@ -111,6 +134,7 @@ class _Recurso:
 
     unidades: int
     cola_max: int | None
+    nombre: str = ""
     cola: list = field(default_factory=list)
     formando: dict = field(default_factory=dict)
     contadores: dict = field(default_factory=dict)
@@ -119,16 +143,27 @@ class _Recurso:
     proceso_s: float = 0.0
     preparacion_s: float = 0.0
     bloqueo_s: float = 0.0
+    libres: int = 0
+    _esperando: int = 0
+    _inact_libres: int = 0
+    _inact_desde: float = 0.0
+    _on_inact: object = field(default=None, repr=False, compare=False)
 
     def __post_init__(self):
         """Crea una instancia de estado por cada unidad del recurso."""
-        self.parque = [_Unidad() for _ in range(self.unidades)]
+        self.parque = [_Unidad(_recurso=self) for _ in range(self.unidades)]
+        self.libres = self.unidades
+
+    def _sync_inactivo(self) -> None:
+        """Notifica al motor si cambia el número de unidades libres sin cola."""
+        if self._on_inact is not None:
+            nuevo = self.libres if not self.cola and self.libres else 0
+            if nuevo != self._inact_libres:
+                self._on_inact(self, nuevo)
 
     def esperando(self) -> int:
         """Cuenta piezas en cola o en formación de lote."""
-        en_cola = sum(len(trabajo[2]) for trabajo in self.cola)
-        en_formacion = sum(len(piezas) for piezas in self.formando.values())
-        return en_cola + en_formacion
+        return self._esperando
 
     def hay_libre(self, ahora: float) -> bool:
         """Comprueba si una unidad libre puede admitir trabajo en ese instante."""
@@ -173,7 +208,7 @@ class Motor:
         self.rutas = rutas
         self.recursos = {
             nombre: _Recurso(
-                unidades, None if cola_max is None else cola_max.get(nombre)
+                unidades, None if cola_max is None else cola_max.get(nombre), nombre
             )
             for nombre, unidades in parque.items()
         }
@@ -186,14 +221,24 @@ class Motor:
         self.eventos_procesados = 0
         self._comprobar = False
         self._total_llegadas = {}
+        self._envolver_eventos = False
+        self._conservar_intervalos = True
 
-    def programar(self, instante, clase, familia, identificador, paso, accion):
-        """Encola una acción con sus claves de prioridad y desempate."""
+    def programar(self, instante, clase, familia, identificador, paso, accion, args=None):
+        """Encola una acción con sus claves de prioridad, desempate y argumentos opcionales."""
         self.secuencia += 1
-        rango = FAMILIAS.index(familia) if familia in FAMILIAS else -1
         heappush(
             self.eventos,
-            (instante, clase, rango, identificador, paso, self.secuencia, accion),
+            (
+                instante,
+                clase,
+                _RANGO_FAMILIA.get(familia, -1),
+                identificador,
+                paso,
+                self.secuencia,
+                accion,
+                args,
+            ),
         )
 
     def correr(
@@ -206,33 +251,54 @@ class Motor:
             self._programar_llegada(llegada, 0)
         for parada in paradas:
             self._programar_parada(parada)
+        eventos_heap = self.eventos
+        pop = heappop
+        obsoleto = _EVENTO_OBSOLETO
+        envolver = self._envolver_eventos
+        activar = self._activar if envolver else None
         eventos = 0
-        while self.eventos:
+        while eventos_heap:
             eventos += 1
             if eventos > limite_eventos:
                 raise RuntimeError("La corrida superó el límite de eventos")
-            instante, *_resto, accion = heappop(self.eventos)
-            ahora_previa = self.ahora
-            self.ahora = instante
-            if accion() is _EVENTO_OBSOLETO:
-                self.ahora = ahora_previa
+            ev = pop(eventos_heap)
+            if envolver and len(ev) == 8:
+                self.ahora = ev[0]
+                args = ev[7]
+                ev[6](*args) if args is not None else ev[6]()
+                activar()
+            else:
+                ahora_previa = self.ahora
+                self.ahora = ev[0]
+                args = ev[7] if len(ev) == 8 else None
+                res = ev[6](*args) if args is not None else ev[6]()
+                if res is obsoleto:
+                    self.ahora = ahora_previa
             if comprobar:
                 self._conservacion()
         self.eventos_procesados = eventos
         en_curso = self.creadas - sum(self.terminadas.values())
         return self._resultado(en_curso)
 
+    def _ejecutar_llegada(self, llegada, ordinal, instante):
+        """Crea la pieza y programa la siguiente llegada de la serie."""
+        self._crear(llegada.familia, ordinal, instante)
+        self._programar_llegada(llegada, ordinal + 1)
+
     def _programar_llegada(self, llegada, ordinal):
         """Programa la siguiente entrada de la serie si quedan piezas."""
         if ordinal >= llegada.piezas:
             return
         instante = llegada.inicio_s + ordinal * llegada.intervalo_s
-
-        def llegar(llegada=llegada, ordinal=ordinal, instante=instante):
-            self._crear(llegada.familia, ordinal, instante)
-            self._programar_llegada(llegada, ordinal + 1)
-
-        self.programar(instante, LLEGADA, llegada.familia, ordinal, 0, llegar)
+        self.programar(
+            instante,
+            LLEGADA,
+            llegada.familia,
+            ordinal,
+            0,
+            self._ejecutar_llegada,
+            (llegada, ordinal, instante),
+        )
 
     def _programar_parada(self, parada):
         """Programa el cierre de la unidad indicada o de todo el recurso."""
@@ -258,7 +324,7 @@ class Motor:
             "fin": None,
             "sobre_recurso": 0.0,
             "formacion": 0.0,
-            "ops": [],
+            "ops": [] if self._conservar_intervalos else (),
         }
         self._entrar(familia, identificador, 0, instante)
 
@@ -278,6 +344,7 @@ class Motor:
         clave = (familia, paso)
         grupo = recurso.formando.setdefault(clave, [])
         grupo.append((identificador, lista_desde))
+        recurso._esperando += 1
         if len(grupo) < ruta[paso].piezas_ciclo and not self._debe_cerrar_lote_parcial(
             familia, paso
         ):
@@ -288,6 +355,8 @@ class Motor:
                 self.ahora - desde
             )
         recurso.cola.append((familia, paso, piezas))
+        if len(recurso.cola) == 1:
+            recurso._sync_inactivo()
         self._arrancar(ruta[paso].recurso)
 
     def _debe_cerrar_lote_parcial(self, familia, paso):
@@ -299,6 +368,9 @@ class Motor:
         recurso = self.recursos[nombre]
         while recurso.cola and (indice := recurso.tomar_libre()) is not None:
             familia, paso, piezas = recurso.cola.pop(0)
+            recurso._esperando -= len(piezas)
+            if not recurso.cola:
+                recurso._sync_inactivo()
             self._ocupar(nombre, indice, familia, paso, piezas)
             self._soltar_bloqueos(nombre)
 
@@ -348,18 +420,25 @@ class Motor:
         recurso.preparacion_s += unidad.preparacion
         recurso.proceso_s += unidad.proceso
         duracion = unidad.preparacion + unidad.proceso
-        for identificador, _desde in piezas:
-            ficha = self.piezas[(familia, identificador)]
-            ficha["sobre_recurso"] += duracion
-            for identificador_op, inicio, _fin_prep, fin in tramos:
-                ficha["ops"].append(
-                    (
-                        identificador_op,
-                        unidad.inicio + inicio,
-                        unidad.inicio + fin,
-                        indice,
-                    )
-                )
+        conservar = self._conservar_intervalos and tramos
+        piezas_map = self.piezas
+        if duracion != 0.0 or conservar:
+            for identificador, _desde in piezas:
+                ficha = piezas_map[(familia, identificador)]
+                if duracion != 0.0:
+                    ficha["sobre_recurso"] += duracion
+                if conservar:
+                    ops = ficha["ops"]
+                    inicio_u = unidad.inicio
+                    for identificador_op, inicio, _fin_prep, fin in tramos:
+                        ops.append(
+                            (
+                                identificador_op,
+                                inicio_u + inicio,
+                                inicio_u + fin,
+                                indice,
+                            )
+                        )
         unidad.trabajo = None
         destino = (
             self.rutas[familia][paso + 1].recurso
@@ -470,13 +549,15 @@ class Motor:
         formacion = dict.fromkeys(FAMILIAS, 0.0)
         cuentas = dict.fromkeys(FAMILIAS, 0)
         intervalos = {}
+        conservar = self._conservar_intervalos
         for (familia, identificador), ficha in self.piezas.items():
             if ficha["fin"] is None:
                 continue
             cuentas[familia] += 1
             espera[familia] += ficha["fin"] - ficha["llegada"] - ficha["sobre_recurso"]
             formacion[familia] += ficha["formacion"]
-            intervalos[(familia, identificador)] = tuple(ficha["ops"])
+            if conservar:
+                intervalos[(familia, identificador)] = tuple(ficha["ops"])
         return Resultado(
             terminadas=dict(self.terminadas),
             en_curso=en_curso,

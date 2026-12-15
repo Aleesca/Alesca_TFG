@@ -220,8 +220,7 @@ Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_est
 | [`dimensionar_ajuste_minimo_u45.py`](simulacion/dimensionar_ajuste_minimo_u45.py) | Corte anual DES con cupos exactos, riesgo conjunto de rechazo y plazo y ajuste mínimo por cadencia, horas y mantenimiento. |
 | [`contrastar_disponibilidad_estocastica.py`](simulacion/contrastar_disponibilidad_estocastica.py) | Contraste Monte Carlo sobre reloj nominal (66,908 s/entrada) con LeyFallo operativa. |
 | [`contrastar_flujo_culata.py`](simulacion/contrastar_flujo_culata.py) | Contraste determinista de cunas finitas entre los tres amarres de CUL-01. |
-| [`contrastar_manutencion_comercial_iu.py`](simulacion/contrastar_manutencion_comercial_iu.py) | Contraste simétrico de continuidad y manutención en I-45 y U-45 comerciales. |
-| [`contrastar_manutencion_fabricacion.py`](simulacion/contrastar_manutencion_fabricacion.py) | Contrasta flota y plazas de manutención para las tres rutas en I-50. |
+| [`contrastar_manutencion_comercial_iu.py`](simulacion/contrastar_manutencion_comercial_iu.py) | Contraste de continuidad y manutención en U-45 comercial. |
 | [`dimensionar_muelles_des_u45.py`](simulacion/dimensionar_muelles_des_u45.py) | Compara dotaciones de muelles, espera y resiliencia en la playa oeste de U-45. |
 | [`contrastar_parada_cul_a.py`](simulacion/contrastar_parada_cul_a.py) | Compara los parques de CUL-01 ante una misma parada puntual de CUL-A. |
 | [`contrastar_tornos_op20.py`](simulacion/contrastar_tornos_op20.py) | Compara uno y dos tornos de OP-20 con el mismo parque y traslado nulo. |

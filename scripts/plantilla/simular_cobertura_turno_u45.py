@@ -1213,7 +1213,7 @@ def calcular() -> dict:
     recorridos = _ensayar_recorridos(caso, fases, centroides, encaje_comercial, bases)
 
     # Conciliación expresa de intralogística automatizada (AGV/AMR + residual tripulado vs 16 tripulados previos)
-    manut_u45 = contraste_manut["comparativa_resumen_iu"]["U-45"]
+    manut_u45 = contraste_manut["layouts"]["U-45"]
     resumen_auto = intra_auto["resumen_parque_unico_3_turnos"]
     residual_auto = intra_auto["operacion_tripulada_residual"]
     conductores_residuales = int(residual_auto["dotacion_residual_base_por_turno"])

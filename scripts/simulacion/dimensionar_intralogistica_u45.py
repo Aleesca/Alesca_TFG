@@ -2070,7 +2070,7 @@ def calcular() -> dict:
     contraste_nucleo = _verificar_motor_manutencion_u45(encaje_com, matriz_od)
     reconciliacion_calidad = _reconciliar_calidad_sup03(encaje_com, sup03, apertura_h)
     flota_linea_ant = int(
-        contraste_manut["comparativa_resumen_iu"]["U-45"]["flota_total_con_cul01_local"]["flota_base_total"]
+        contraste_manut["layouts"]["U-45"]["flota_total_con_cul01_local"]["flota_base_total"]
     )
     residual = _evaluar_residual_tripulado(
         flujos_medidos, reconciliacion_calidad, apertura_h, dias_laborables, flota_linea_ant

@@ -164,7 +164,7 @@ def rutas_comerciales_dedicadas(caso: dict) -> dict[str, tuple]:
 
 
 def parques_comerciales_dedicados(caso: dict) -> dict[str, dict[str, int]]:
-    """Define la matriz de parques dedicados: U-50 histórico, U-45-COM y sensibilidades."""
+    """Define la matriz de parques dedicados: U-45-COM y sensibilidades."""
     base_comun = {
         k: v for k, v in caso["parque"].items() if k != "centro_culata"
     }
@@ -187,19 +187,6 @@ def parques_comerciales_dedicados(caso: dict) -> dict[str, dict[str, int]]:
         "equilibradora_OP130": 2,
     }
     return {
-        "U50_historico": _construir(
-            **{
-                "CUL-01-BRUTO": 9,
-                "CUL-01-A": 21,
-                "CUL-01-CIERRES": 20,
-                "lavadora_culata": 5,
-                "centro_tapa": 6,
-                "torno_pistas_OP20": 2,
-                "centro_taladrado_OP60_110": 4,
-                "rectificadora_cbn_OP90": 4,
-                "equilibradora_OP130": 2,
-            }
-        ),
         "U45_COM": _construir(**u45_base),
         "U45_COM_OP20_2": _construir(**{**u45_base, "torno_pistas_OP20": 2}),
         "U45_COM_TAP01_6": _construir(**{**u45_base, "centro_tapa": 6}),
@@ -639,7 +626,7 @@ def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
             "Retirar 0,85 como disponibilidad de máquina, simular sobre reloj nominal de "
             "entradas (66,9081 s/entrada) con LeyFallo en reloj operativo (busy-time, "
             "VDI 3423) y validar la línea base comercial dedicada U-45-COM (116 puestos, "
-            "con CUL-04 manual=12 y TAP-01 E1) frente a U-50 histórico y sensibilidades."
+            "con CUL-04 manual=12 y TAP-01 E1) frente a sus sensibilidades."
         ),
         "parametros_comunes": {
             "horas_anuales": HORAS_ANUALES,
