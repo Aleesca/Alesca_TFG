@@ -501,6 +501,101 @@ precargas y reparto de corte supuesto. No hay repetibilidad ni medida de mesa,
 uniones, rugosidad o módulo real. Una estación no representa todas las demás.
 Estos antecedentes no encargan reanudar FEM ni condicionan el cierre nominal de culata.
 
+## Cierre de compatibilidad de fabricación
+
+Comprobaciones de `V300000` en `U-45` comercial sobre los sólidos del estudio
+([script](../scripts/fabricacion/comprobar_compatibilidad_fabricacion.py),
+`results/fabricacion/cierre-compatibilidad-fabricacion.json`). Son envolventes
+y márgenes; no sustituyen CAM, útiles constructivos ni ensayos.
+
+```powershell
+.\scripts\uv.ps1 run --locked --group geometria python scripts/fabricacion/comprobar_compatibilidad_fabricacion.py
+```
+
+**A. Tiempo de `TAP-01` (`#/A_ciclo_TAP_01`).** La ocupación `E1` de
+`314,058 s` admite `19,144 s` más antes del sexto centro (techo `333,202 s`) y
+`26,6 s` manuales más antes del cuarto operario. `CP1/CP2` integrados en la
+carga, o movidos por actuador solapado con `10 s` supuestos, mantienen `5`
+centros. Una intervención manual separada de `30 s` lleva a `6` centros y `4`
+operarios. Los `5` centros exigen además que `JI1+JI2` quepan en los `60 s`
+manuales de apriete ya presupuestados.
+
+**B. Envolventes de tapa (`#/B_tapa_envolventes`).** En mandrinado, la holgura
+mínima es `2,12 mm` entre la barra `Ø10` y las zapatas `CP1/CP2`, cuyos ejes
+quedan a `13,12 mm` del taladro; el cabezal `Ø32` medido en el STEP guarda
+`7,07 mm` con `JA3` (`3,07 mm` si se usara la envolvente supuesta `Ø40`) y
+`19 mm` con la preforma. En planeado con `RA200-114`, los apoyos quedan al menos
+`5,5 mm` por detrás del plano de corte, `JI1` guarda `3,99 mm` radiales y `JI2`,
+`35 mm`. La envolvente del árbol `BBT40-FMB38.1-60` (`R = 42,5 mm < 63,5 mm`)
+se acota por inclusión y cota axial, no por sólido 3D completo.
+
+El arco completo adoptado alrededor de `JI1` no deja ninguna dirección libre
+para un brazo lateral que sostenga ese apriete: la arquitectura física de `JI1`
+queda como incompatibilidad abierta de implantación salvo que se adopte una
+variante de trayectoria. Se ha comprobado sin adoptarla una variante que recorre
+solo la semicircunferencia superior, sin la entrada por `−Y`: cubre el `100 %`
+de la junta (`52,456 mm`) y deja salida hacia `−Y` con un brazo de ancho máximo
+`11,9 mm` en `JI1` (y `74 mm` hacia `+X` en `JI2`, conservando `4 mm` de
+margen). Quedan pendientes de implantación la ingeniería de un brazo de `11,9 mm`
+para `7.500 N`, la retirada lateral completa de `JI1` fuera del pasillo de
+`Ø127 + margen` antes del tramo residual (`≈ 273°`), y el recálculo de enlaces y
+rápidos antes de acreditar ahorro sobre el ciclo vigente (`312,858 s`).
+
+**C. `CUL-01.4` (`#/C_culata_CUL_01_4`).** La fresa esférica `Ø5`, la pinza
+`Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las `14` caras `CUL-4` a
+`A = 0°` con al menos `28,2 mm` hasta travesaños, pilares y contactos, sin
+solape de pinza, porta o husillo con `CUL-E-02`. Comparte el amarre de
+`CUL-01.3` sin desmontar travesaños ni añadir tiempo.
+
+**D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de
+ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, las galerías `CIG-5` permiten al
+menos `64 mm` de profundidad desde el centro de cada arco. Exigiendo `8 mm` al
+resto de caras excepto las dos laterales del contrapeso (`15,50 mm` de espesor
+en bruto de forja), un taladro `Ø12 × 34,5 mm` comprobado a `0°`, `±15°` y
+`±30°` aporta una cota superior geométrica individual de `1,91 kg·mm` (cilindro
+de fondo plano, `~5 %` por encima de una punta de `118°`). En suma vectorial
+estática sobre la ventana `±30°`, el mínimo garantizado a la fase más
+desfavorable (`±30°/±150°`) es `1,65 kg·mm`, y dado que los contrapesos
+superiores e inferiores ocupan planos axiales `X` distintos, el equilibrado en
+dos planos requiere descomposición vectorial entre planos. Además, `Ø12` deja
+solo **`1,75 mm` nominales de pared lateral** por lado sobre superficies
+conservadas de forja (`L/t ≈ 20`), cota geométrica límite no validada frente a
+tolerancia de forja, desvío de broca ni fatiga; como referencias conservadoras
+ya calculadas en el registro, `Ø10` deja `2,75 mm` de pared (`1,34 kg·mm`) y
+`Ø8` deja `3,75 mm` (`0,87 kg·mm`). El desequilibrio inicial de la forja no está
+medido.
+
+**E. Cabina de `SUP-03` (`#/E_cabina_SUP_03`).** Sobre el sólido real (refinando
+la cota de caja envolvente de `36,50` y `16,693 mm` en
+[costes de fabricación](costes-fabricacion.md#metrología-y-limpieza-de-sup-03)),
+el cigüeñal cabe en `700 × 600 × 700 mm` inclinado `45°` en XZ con `60,5 mm` por
+cara, o girado `38,5°` en planta (con giro axial de `39°` sobre su eje) con
+`37,0 mm`. La `DJ-CC767` queda condicionada a que cuna, apoyos y boquillas
+quepan en esa holgura; en caso contrario se requiere una cámara de mayor
+dimensión útil.
+
+**F. Muela y broca (`#/F_muela_y_broca`).** El barrido anular de muela `Ø500`
+con acuerdo `R1,5` queda libre en los nueve muñones (valida la banda abrasiva y
+acuerdos sin modelar brida ni buje). En `OP-60`, tomando la longitud en
+semiacabado (`128,77 mm`) y la salida vigente de la ruta (`3 mm`), un vuelo de
+ensayo supuesto de `135 mm` útiles (e incluso `136–137 mm`) provoca solape del
+porta `Ø16 × 60 mm` con el semiacabado en `CIG-5-1` (`33,96°`), cuyo umbral
+geométrico estricto es `137,6 mm`: `OP-60` requiere por tanto una broca de al
+menos **`138 mm` útiles** (`~28·D` en `Ø5`, escalón comercial sujeto a
+confirmación de catálogo en implantación).
+
+### Condiciones que solo cierra la implantación
+
+| Condición pendiente | Resultado académico que depende de ella |
+| --- | --- |
+| Ensayos de corte (`TCEX 1125`, `RCKT`, `CoroDrill 865` `≥ 138 mm`, `UT-CUL-P31/P35`) | Tiempos de ciclo, vida de herramienta, parques de mecanizado y consumibles. |
+| Cualificación de preformas, metalurgia y pared lateral de `OP-130` (`Ø12` vs `Ø10/Ø8`) | Sobremedidas, masas, desequilibrio inicial, capacidad de equilibrado en 2 planos sin rotura lateral, rendimiento `0,9906` y precio de preforma. |
+| Inducción, revenido, rectificado `CBN` y `OP-95` | Dureza, alabeo, `Ra` del cigüeñal y uso real de `OP-95`. |
+| Validación funcional del motor y de `CIG-5` (caudal y fatiga) | Concesión de cuatro taladros rectos sin tapones. |
+| Ingeniería de útiles, puente, apoyo exterior y brazos `CP`/`JI` (incl. salida y retirada de `JI1`) | Amarres supuestos, `5` centros `TAP-01` y `45` `CUL-01`. |
+| Homologación de lavado y limpieza `ISO 16232` | Ciclos y número de lavadoras, carga de `SUP-03` y aceptación por residuo. |
+| Ofertas OEM e instalaciones | Envolventes de máquina y cabina, superficie, inversión y acometidas. |
+
 ## Alcance del cierre y reproducción
 
 Los nominales y controles permiten estudiar el mecanizado; no resuelven

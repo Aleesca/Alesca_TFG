@@ -48,7 +48,7 @@ NORMAL_C = np.array(
 )
 
 
-def _dist_seg(p, a, b):
+def distancia_segmento_2d(p, a, b):
     """Distancia euclídea en 2D entre punto p y segmento a-b."""
     px, py = p
     ax, ay = a
@@ -59,6 +59,23 @@ def _dist_seg(p, a, b):
         return math.hypot(px - ax, py - ay)
     t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / denom))
     return math.hypot(px - (ax + t * vx), py - (ay + t * vy))
+
+
+def _caras_junta(forma_maquina):
+    """Caras planas de junta en N·x = 82,141 mm, marco máquina."""
+    exp = TopExp_Explorer(forma_maquina, TopAbs_FACE)
+    idx = 0
+    while exp.More():
+        f = TopoDS.Face(exp.Current())
+        surf = BRepAdaptor_Surface(f)
+        if surf.GetType() == GeomAbs_Plane:
+            d = surf.Plane().Axis().Direction()
+            nz = -d.Z() if f.Orientation() == TopAbs_REVERSED else d.Z()
+            z = surf.Plane().Location().Z()
+            if abs(nz + 1.0) < 1e-4 and abs(z - 82.141179) < 0.05:
+                yield idx, f
+        idx += 1
+        exp.Next()
 
 
 def _medir_ligamentos_y_cobertura(entrega):
@@ -76,21 +93,19 @@ def _medir_ligamentos_y_cobertura(entrega):
         caras.append(TopoDS.Face(exp.Current()))
         exp.Next()
 
-    junta_caras = []
     taladro_caras = []
     bordes_exteriores = []
+    junta = {idx for idx, _ in _caras_junta(forma_m)}
     for idx, f in enumerate(caras):
+        if idx in junta:
+            continue
         surf = BRepAdaptor_Surface(f)
         if surf.GetType() == GeomAbs_Plane:
             d = surf.Plane().Axis().Direction()
             n = np.array([d.X(), d.Y(), d.Z()])
             if f.Orientation() == TopAbs_REVERSED:
                 n = -n
-            loc = surf.Plane().Location()
-            nd = float(np.dot([0.0, 0.0, 1.0], [loc.X(), loc.Y(), loc.Z()]))
-            if abs(n[2] + 1.0) < 1e-4 and abs(nd - 82.141179) < 0.05:
-                junta_caras.append((idx, f))
-            elif abs(abs(n[0]) - 1.0) < 1e-3 or abs(abs(n[1]) - 1.0) < 1e-3:
+            if abs(abs(n[0]) - 1.0) < 1e-3 or abs(abs(n[1]) - 1.0) < 1e-3:
                 bordes_exteriores.append(f)
         elif surf.GetType() == GeomAbs_Cylinder:
             cyl = surf.Cylinder()
@@ -139,15 +154,30 @@ def _medir_ligamentos_y_cobertura(entrega):
             )
         )
     segs_fase1.append((ciclo["entrada_arco_xy_mm"], (cx, cy - rc)))
-    segs_totales = list(segs_fase1) + [ciclo["segmento_tras_traslado_xy_mm"]]
-    radio = ciclo["radio_cobertura_mm"]
+    return {
+        "ligamentos_taladros": ligamentos,
+        "separacion_minima_entre_taladros_mm": round(min(dist_entre_ejes), 3),
+        "cobertura_malla_1mm": cobertura_junta(
+            forma_m,
+            segs_fase1,
+            ciclo["segmento_tras_traslado_xy_mm"],
+            ciclo["radio_cobertura_mm"],
+        ),
+    }
 
+
+def cobertura_junta(entrega_maquina, segs_fase1, residual, radio):
+    """Muestrea a 1 mm las 9 caras de junta y mide su cobertura por la fresa.
+
+    ``entrega_maquina`` es la entrega ya girada +8° sobre X.
+    """
+    junta_caras = [f for _, f in _caras_junta(entrega_maquina)]
     total_pts = 0
     cub_f1 = 0
     cub_tot = 0
     max_d_f1 = 0.0
     max_d_tot = 0.0
-    for _, f_j in junta_caras:
+    for f_j in junta_caras:
         box = Bnd_Box()
         BRepBndLib.Add_s(f_j, box)
         mn, mx = box.CornerMin(), box.CornerMax()
@@ -160,14 +190,13 @@ def _medir_ligamentos_y_cobertura(entrega):
                 ).State() in (TopAbs_IN, TopAbs_ON):
                     total_pts += 1
                     d1 = min(
-                        _dist_seg((float(x), float(y)), s[0], s[1]) for s in segs_fase1
+                        distancia_segmento_2d((float(x), float(y)), s[0], s[1])
+                        for s in segs_fase1
                     )
                     d2 = min(
                         d1,
-                        _dist_seg(
-                            (float(x), float(y)),
-                            segs_totales[-1][0],
-                            segs_totales[-1][1],
+                        distancia_segmento_2d(
+                            (float(x), float(y)), residual[0], residual[1]
                         ),
                     )
                     max_d_f1 = max(max_d_f1, d1)
@@ -178,17 +207,13 @@ def _medir_ligamentos_y_cobertura(entrega):
                         cub_tot += 1
 
     return {
-        "ligamentos_taladros": ligamentos,
-        "separacion_minima_entre_taladros_mm": round(min(dist_entre_ejes), 3),
-        "cobertura_malla_1mm": {
-            "puntos_muestreados_9_caras": total_pts,
-            "cobertura_previa_a_traslado_JI2_pct": round(100.0 * cub_f1 / total_pts, 3),
-            "distancia_maxima_previa_mm": round(max_d_f1, 3),
-            "cobertura_total_con_JI2_pct": round(100.0 * cub_tot / total_pts, 3),
-            "distancia_maxima_total_mm": round(max_d_tot, 3),
-            "radio_cobertura_fresa_mm": radio,
-            "margen_radial_residual_mm": round(radio - max_d_tot, 3),
-        },
+        "puntos_muestreados_9_caras": total_pts,
+        "cobertura_previa_a_traslado_JI2_pct": round(100.0 * cub_f1 / total_pts, 3),
+        "distancia_maxima_previa_mm": round(max_d_f1, 3),
+        "cobertura_total_con_JI2_pct": round(100.0 * cub_tot / total_pts, 3),
+        "distancia_maxima_total_mm": round(max_d_tot, 3),
+        "radio_cobertura_fresa_mm": radio,
+        "margen_radial_residual_mm": round(radio - max_d_tot, 3),
     }
 
 

@@ -82,6 +82,7 @@ Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, 
 | Test | Descripción |
 | --- | --- |
 | [`test_asignacion_cpsat.py`](fabricacion/test_asignacion_cpsat.py) | Pruebas de integracion CP-SAT con datos sinteticos identificados como tales. |
+| [`test_compatibilidad_fabricacion.py`](fabricacion/test_compatibilidad_fabricacion.py) | Salida de un brazo entre trayectorias de fresa y encaje girado en un recinto. |
 | [`test_costes_emplazamiento_nave.py`](fabricacion/test_costes_emplazamiento_nave.py) | Comprueba las bases y los límites de la estimación de suelo y nave. |
 | [`test_costes_estanterias_manutencion.py`](fabricacion/test_costes_estanterias_manutencion.py) | Verifica las cantidades, tarifas y el censo eléctrico de la estimación de manutención. |
 | [`test_costes_laboral.py`](fabricacion/test_costes_laboral.py) | Comprueba la composición del coste laboral y su aplicación a la dotación. |

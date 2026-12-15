@@ -143,6 +143,7 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`calcular_ruta_completa.py`](fabricacion/calcular_ruta_completa.py) | Escenario de ruta: corte, auxiliares, residencia y ocupación separados. |
 | [`calcular_taladrado_brida_ciguenal.py`](fabricacion/calcular_taladrado_brida_ciguenal.py) | Calcula el tiempo axial básico de los diez taladros de la brida. |
 | [`calcular_tiempos_cajas.py`](fabricacion/calcular_tiempos_cajas.py) | Estima solo el corte helicoidal y perfilado de las ocho cajas de culata. |
+| [`comprobar_compatibilidad_fabricacion.py`](fabricacion/comprobar_compatibilidad_fabricacion.py) | Márgenes de `TAP-01` y envolventes de tapa, culata, cigüeñal y cabina para cerrar la compatibilidad de fabricación. |
 | [`derivar_preformas_fabricabilidad.py`](fabricacion/derivar_preformas_fabricabilidad.py) | Resume la revisión de preformas; no genera sólidos ni valores de stock. |
 | [`fijar_programa_produccion.py`](fabricacion/fijar_programa_produccion.py) | Programa de 300000 buenas y rendimiento de diseño extrapolado de Toyota. |
 | [`modelo_rechazo_produccion.py`](fabricacion/modelo_rechazo_produccion.py) | Extrapolación binomial del recuento Toyota; sin dependencias estadísticas. |
