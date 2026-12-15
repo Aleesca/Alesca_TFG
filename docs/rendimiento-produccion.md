@@ -172,6 +172,11 @@ a ocupar la operación cuando ocurren. Al no constar frecuencias en el registro,
 no se suman a las 303.461 entradas ni añaden una tasa o un bucle de rechazo
 a la simulación.
 
+La reserva tampoco incluye las `304` muestras destructivas de metalografía del
+cigüeñal ni la pérdida de rearranque. El
+[cierre de capacidad](criterio-modelado-evaluacion.md#cierre-de-capacidad-de-u-45-com-para-v300000)
+contrasta ambas con el calendario.
+
 El nivel de riesgo es una decisión de proyecto. El modelo no cubre cambios
 sistemáticos entre materiales, familias, lotes, herramientas o épocas,
 ni defectos agrupados por averías; requerirían datos propios y otro modelo.

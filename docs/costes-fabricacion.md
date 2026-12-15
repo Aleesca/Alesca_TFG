@@ -23,12 +23,17 @@ y no las reabre:
   [dimensionado de plantilla](dimensionado-plantilla.md). El análisis de costes
   no bloquea las relaciones funcionales ni el encaje de `U-45`.
 - **Escenario único de producción:** `V300000` (`300.000` piezas buenas/año por
-  familia; `303.461` entradas por familia con la hipótesis `η = 0,9906` y
-  reserva binomial; `5.640 h/año` de apertura productiva; `304` muestras
-  destructivas anuales en cigüeñal descontadas de las entregables sin alterar
-  `η` ni `303.461`), fijado en
-  [rendimiento de producción](rendimiento-produccion.md) y
-  [criterio de modelado y evaluación](criterio-modelado-evaluacion.md#vaciado-y-rearranque-con-lavado-dedicado).
+  familia; `303.461` entradas presupuestadas por familia con la hipótesis
+  `η = 0,9906` y reserva binomial; `5.640 h/año` de apertura productiva; `304`
+  muestras destructivas anuales en cigüeñal descontadas de las entregables sin
+  alterar el programa presupuestado de `303.461`). El
+  [cierre de capacidad](criterio-modelado-evaluacion.md#cierre-de-capacidad-de-u-45-com-para-v300000)
+  muestra que sostener el criterio de riesgo binomial en cigüeñal con esas `304`
+  muestras exigiría `303.768` entradas (`+307` preformas, `≈ +0,1 %` en esa
+  familia); su efecto económico (`+40.391,80 €/año` en base, `+0,13 €/pieza buena`,
+  manteniendo fijos los `304` certificados por lote) queda cuantificado como
+  sensibilidad en la
+  [consolidación final](#incertidumbres-críticas-que-pueden-cambiar-la-lectura-del-coste).
   **No queda ningún otro escenario de volumen pendiente.**
 - **Piezas, preformas, rutas y equipos:** culata (`AlSi7MgCu0.5 T5`), tapa de
   culata (`EN 1706 AC-46000-D-F`) y cigüeñal (`42CrMo4 +QT`) según la
@@ -86,10 +91,15 @@ El coste de fabricación en planta se organiza en **cuatro bloques de recurso** 
   repuestos, herramientas, taladrina y consumibles de lavado se imputan
   exclusivamente en **Fábrica**. No se aplican ratios globales sobre inversión
   que incluyan mano de obra propia ya contabilizada.
-- **Rechazos y muestras destructivas:** las `303.461` entradas y las `304`
-  muestras destructivas anuales de cigüeñal (ya contenidas en esas entradas) se
-  absorben en el coste anual de la familia al referirlo a la pieza buena, sin
-  crear un recargo separado de no calidad ni duplicar preformas.
+- **Rechazos y muestras destructivas:** las `303.461` entradas presupuestadas
+  por familia absorben los rechazos y las `304` muestras destructivas anuales
+  del cigüeñal al referir el coste anual a las `300.000` buenas, sin crear un
+  recargo separado de no calidad ni duplicar preformas. Como indica el
+  [cierre de capacidad](criterio-modelado-evaluacion.md#cierre-de-capacidad-de-u-45-com-para-v300000),
+  cubrir además la reserva binomial en cigüeñal requeriría `307` entradas
+  adicionales (`303.768`), valoradas aparte en la
+  [consolidación](#incertidumbres-críticas-que-pueden-cambiar-la-lectura-del-coste)
+  (`+40.391,80 €/año` en base, `30.285,71–48.092,06 €/año` en el intervalo).
 - **Viruta y chatarra recuperable:** se tratan como **crédito no modelado**
   (valor residual nulo por criterio conservador) y no se descuentan del coste de
   transformación.
@@ -105,9 +115,7 @@ estructura comercial y corporativa ajena al coste de fabricación en planta:
 - Precio de venta, margen comercial y gastos generales corporativos ajenos a
   fabricación.
 
-Quedan además fuera de este documento las claves detalladas de imputación de
-los bloques de Fábrica y Transformación interna y cualquier edición en
-`TFG_Memoria/`.
+Queda fuera de este documento cualquier edición en `TFG_Memoria/`.
 
 ## Trazabilidad de datos y estimaciones orientativas
 
@@ -240,7 +248,7 @@ Se aplica el **Convenio del Metal de Cuenca (`2025–2028`)** (BOP Cuenca n.º 2
 
 En base (`a = 0 %`, `J = 1.774 h`, TGSS `33,45 %`, `#/totales_base_a0/central`):
 
-- **Laboral directo (`79` puestos/turno, `251,16` `P_eq`, `254` `P_nom`, grupo central `6 I`):** **`7.229.012,72 €/año`** (`mín. 6.976.559,58` – `máx. 7.449.997,80`): **Culata `4.098.337,92 €/año`** (`13,66 €/pz`), **Tapa `1.565.337,40 €/año`** (`5,22 €/pz`) y **Cigüeñal `1.565.337,40 €/año`** (`5,22 €/pz`). La imputación `4+4` de `REC-AL` es provisional y se repartirá por uso en el eje de Proceso.
+- **Laboral directo (`79` puestos/turno, `251,16` `P_eq`, `254` `P_nom`, grupo central `6 I`):** **`7.229.012,72 €/año`** (`mín. 6.976.559,58` – `máx. 7.449.997,80`): **Culata `4.098.337,92 €/año`** (`13,66 €/pz`), **Tapa `1.565.337,40 €/año`** (`5,22 €/pz`) y **Cigüeñal `1.565.337,40 €/año`** (`5,22 €/pz`). La imputación `4+4` de `REC-AL` es provisional en este bloque y queda repartida por uso (`73,78 %` / `26,22 %`) en la [consolidación](#claves-de-reparto-por-uso-aplicadas-en-la-consolidación).
 - **Laboral indirecto en bolsa planta (`9` puestos/turno, `28,61` `P_eq`, `35` `P_nom`, sin reparto):** **`1.062.382,42 €/año`** (`mín. 1.033.910,36` – `máx. 1.088.469,54`; manutención `205.314,90 €`, mantenimiento `363.379,92 €`, calidad `243.098,64 €`, utillaje/coord. `250.588,96 €`).
 - **Total Bloque 2 — Planta:** **`8.291.395,14 €/año`** (`mín. 8.010.469,94` – `máx. 8.538.467,34`; `289` `P_nom`, `279,77` `P_eq`; ref. informativa agregada `9,21 €/pieza buena` sobre `900.000`, sin asignar la bolsa indirecta).
 
@@ -434,7 +442,7 @@ Se orienta el lado largo según Y. A las [cajas de culata y cigüeñal](definici
 
 Cada circuito conserva su depósito, boquillas, mangueras, filtración y material de recogida. Se ensaya una pieza por 300, con arranques de las cuatro cámaras de culata según el modelo de laboratorio y lotes de cigüeñal de 300 piezas sobre la producción conjunta. El blanco recorre enjuague sin pieza, filtración, secado, pesada y lectura. Debe quedar dentro del 10 % del límite correspondiente antes de aceptar la serie. Se comprueban recuperación y decaimiento por receta. Los tiempos de 900 s en Al y 1.200 s en Fe incluyen lectura y secado. Incluso cargando a cada medio compartido la duración completa de ambos ensayos, basta una unidad por medio para el muestreo regular. Blancos extraordinarios y repeticiones consumen margen.
 
-La [DJ-CC767](https://m.madeinchina.com/mall/show-Vda19-1-ISO16232-Component-Cleanliness-Cabinet-for-Car-Parts-Cleanliness-Testing_1212678.html) de 20.000 USD incluye filtración de circulación y vacío para la membrana. Su recinto de 700 × 600 × 700 mm admite la caja de aluminio sin acreditar la maniobra. En recto faltan 26,7 mm para el cigüeñal. Si se inclina 45° en el plano de 700 × 700 mm, su caja de 726,7 × 152 × 160 mm proyecta 626,99 × 152 × 626,99 mm. Centrada, deja 36,50 mm por cara en el plano de giro. Para una entrada frontal recta según Y, la pieza inclinada requiere una abertura de al menos 626,99 × 626,99 mm. Otra posibilidad es girarla en planta 37,9325° antes de entrar, igualando el espacio sobrante en ancho y fondo. Su proyección frontal es entonces 666,614 × 160 mm y ocupa 566,614 mm de fondo. Centrada, deja 16,693 mm por lado en planta. Son dimensiones nominales de la pieza sola, sin margen de maniobra en la puerta. Falta contrastar la abertura útil, los apoyos y el acceso de boquillas y conexiones a galerías. Se excluye el coste de los adaptadores y, si estos agotan el espacio, el suplemento de cámara mayor. Ambas necesitan electricidad, fluido limpio compatible, extracción de vapores y gestión separada del residuo. Se excluyen acometidas, ventilación, consumibles distintos de las membranas valoradas en 4.4 y cualificación del método.
+La [DJ-CC767](https://m.madeinchina.com/mall/show-Vda19-1-ISO16232-Component-Cleanliness-Cabinet-for-Car-Parts-Cleanliness-Testing_1212678.html) de 20.000 USD incluye filtración de circulación y vacío para la membrana. Su recinto de 700 × 600 × 700 mm admite la caja de aluminio sin acreditar la maniobra. En recto faltan 26,7 mm para el cigüeñal. Si se inclina 45° en el plano de 700 × 700 mm, su caja de 726,7 × 152 × 160 mm proyecta 626,99 × 152 × 626,99 mm. Centrada, deja 36,50 mm por cara en el plano de giro. Para una entrada frontal recta según Y, la pieza inclinada requiere una abertura de al menos 626,99 × 626,99 mm. Otra posibilidad es girarla en planta 37,9325° antes de entrar, igualando el espacio sobrante en ancho y fondo. Su proyección frontal es entonces 666,614 × 160 mm y ocupa 566,614 mm de fondo. Centrada, deja 16,693 mm por lado en planta. Son dimensiones nominales de la pieza sola, sin margen de maniobra en la puerta (el refinamiento sobre el sólido real `Ciguenal.step` amplía esas holguras a `60,5` y `37,0 mm` en el [cierre de compatibilidad](diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación)). Falta contrastar la abertura útil, los apoyos y el acceso de boquillas y conexiones a galerías. Se excluye el coste de los adaptadores y, si estos agotan el espacio, el suplemento de cámara mayor. Ambas necesitan electricidad, fluido limpio compatible, extracción de vapores y gestión separada del residuo. Se excluyen acometidas, ventilación, consumibles distintos de las membranas valoradas en 4.4 y cualificación del método.
 
 Los filtros identificados se procesan por separado en una [Binder FD56](https://labman.be/laboratory-ovens/) de 60 L a 1.778,22 € en promoción sin IVA, previa comprobación de compatibilidad del fluido y secado a masa constante. Se consideran una [Aczet CY 205A](https://5.imimg.com/data5/SELLER/Doc/2024/1/377643794/HL/RV/AO/17461423/aczet-cg-602l-precision-balance.pdf#page=5) de resolución 0,01 mg, 435.000 INR antes de GST en 2021–22, y un [DJ-CA100](https://www.made-in-china.com/video-channel/jinyiboyiqi_uOXfvTaEvAWY_Technical-Cleanliness-Analysis-System-as-Per-ISO-16232.html) a 25.000 USD FOB para contar y clasificar partículas. La lectura óptica no acredita por sí sola el carácter ferromagnético. La [guía ZVEI de limpieza técnica, p. 10](https://www.zvei.org/fileadmin/user_upload/Presse_und_Medien/Publikationen/2021/Juli/Leitfaden_Technische_Sauberkeit/ZVEI_BR_Technical_Cleanliness_engl.pdf#page=10) advierte que el brillo metálico no distingue con fiabilidad y remite a EDX, Raman o LIBS para un resultado concluyente, con mayor coste. Para atribuir una partícula al acero haría falta ese análisis de material, que no se dota ni se valora. Como referencia de servicio externo, la [Unidad de Técnicas Geológicas de la UCM](https://cai.ucm.es/ciencias-tierra-arqueometria/servicios/analisis-mediante-microscopia-electronica-de-barrido-sem/144) cobra a empresas 90 €/h por el SEM-EDX con técnico y 50 €/h por el informe, sin indicar el IVA. No se convierte en coste anual porque no está fijado cuántas partículas exigirían análisis. La [ISO 16232:2018, muestra p. 2](https://www.normsplash.com/Samples/BSI/178997721/BS-ISO-16232-2018-en-2.pdf#page=2) descarta agitadores magnéticos porque retienen las partículas ferromagnéticas y falsean el resultado. Se conservan aparte la metalografía y el rugosímetro originales.
 
@@ -519,6 +527,177 @@ La pauta presupuestaria mantiene el orden de llegada de las muestras. La frecuen
 
 La segunda fracción de Fe consume por sí sola 337,33 h de equipo y 202,40 h de técnico al año si se le asigna un ciclo completo. La última columna incluye esa atención y la de los blancos, que añaden 30,25, 129,25 o 387,75 h respectivamente. Las 843,97 h/año de los circuitos aumentan en 387,75, 552,75 o 983,58 h. Aun sumadas, caben en las 4.794 h efectivas de un equipo compartido. Sobre las 2.432,96 h de atención periódica se dispone de 364,94 h para eventos. Por rearranque quedan 132,29 h y por día 33,29 h para arranques y calibraciones. La opción por turno excede esa reserva en 225,21 h, aunque la carga anual sigue por debajo de la capacidad de un técnico por turno. Este contraste no modifica la plantilla ni las horas de preventivo externo.
 
+## Consolidación de planta, subactividad e incertidumbres críticas (`V300000`)
+
+El [cálculo reproducible](../scripts/fabricacion/calcular_costes_consolidados.py)
+consolida en SQLite (`results/costes/costes-consolidados-v300000.json`) los ocho
+bloques de coste y los registros operativos de `U-45` comercial para
+`300.000` piezas buenas/año por familia (`303.461` entradas y `5.640 h/año`),
+con invarianza exacta al céntimo en todas las filas y sumas de bloque y sin
+prorratear `comun_planta` ni dividirlo entre `900.000` piezas.
+
+### Claves de reparto por uso aplicadas en la consolidación
+
+- **`REC-AL` (Bloque 2):** los `8` puestos/turno comunes de recepción (`26` `P_nom`)
+  se reparten por carga cronometrada de `CUL-R` (`255,0 s`) y `TAP-R` (`90,6 s`)
+  sobre `345,6 s/juego` (`73,7847 %` culata / `26,2153 %` tapa), sustituyendo el
+  `4+4` provisional de Bloque 2 sin alterar el total directo (`7.229.012,72 €/año`
+  en base). Los `9` puestos/turno indirectos (`35` `P_nom`) permanecen en común.
+- **Bloque 3 (Energía):** `CUL-03` secado (`132,511 MWh/año`) se imputa a culata
+  (`21.612,59 €/año`) y `OP-80` calefacción (`1.011,600 MWh/año`) a cigüeñal
+  (`164.991,96 €/año`).
+- **Bloque 4.1 (Emplazamiento y nave):** íntegro en `comun_planta`.
+- **Bloque 4.2a (CNC general):** base por máquina; en complementos, cuarto eje a
+  culata (`37`), `12.000 rpm` `8/13` culata y `5/13` tapa, `OP-20` a cigüeñal y
+  montaje/arranque `45/5/1` sobre `51` máquinas.
+- **Bloque 4.2b (Maquinaria especial y auxiliares):** integración por puesto a su
+  familia; los `4` auxiliares iniciales (`2.652,48 €/año`) y `SUP-03`
+  (`14.614,26 €/año`) permanecen en `comun_planta`. Sensibilidad paramétrica de
+  `SUP-03` por horas de laboratorio (`CMM` `3.540,52 h`, `EXT-AL` `506,63 h`,
+  `EXT-FE` `337,33 h`): `4.547,61 €/año` culata, `4.540,05 €/año` tapa y
+  `5.526,60 €/año` cigüeñal (y en auxiliares: rugosímetro `299,92` culata /
+  `179,96` cigüeñal, metalografía `882,84` cigüeñal y presetter `1.289,76` común).
+- **Bloque 4.3 (Estanterías y manutención):** `CUL01_CELDA` (`7` uds) a culata y
+  `TALLER_FE_HORIZ + TERMICO_OP80` (`7` uds) a cigüeñal con su licencia `AMS 2.0`
+  (`2.991,46 €/veh`); estanterías, residual, `ALM_5N_RETRACTIL` y `TALLER_AL_HORIZ`
+  permanecen en `comun_planta`.
+- **Bloque 4.4 (Mantenimiento externo y consumibles):** preventivo repartido por
+  horas censadas (`2.820 h` culata, `320 h` tapa, `1.484 h` cigüeñal y `220 h` en
+  `comun_planta`: `ALM_5N_RETRACTIL`, `TALLER_AL_HORIZ` y residuales); filtros,
+  husillos, taladrina, portaherramientas y lavado por parque censado; membranas
+  `Fe` a cigüeñal; ruedas residuales, membranas `Al` y calibración de rugosímetro
+  en `comun_planta`, con ajuste explícito por resto mayor al céntimo (`−0,01 €`
+  frente al redondeo ingenuo en `min`). El corte anti-doble conteo mantiene las
+  `4.148,5 h/año` de mantenimiento propio en turno exclusivamente en Bloque 2
+  y las `4.844,0 h/año` fuera de turno y consumibles exclusivamente en Bloque 4.4.
+
+### Estimación consolidada (`base_valorada` e intervalo `[mín., máx.]`)
+
+La **`base_valorada`** combina el escenario central/base/lectura de los bloques con
+la cota mínima de las partidas publicadas solo como intervalo (`4.2a` complementos,
+`4.2b` integración y `4.4`). La variante **`base_estricto_equipos`** (sin
+complementos `4.2a` ni `SUP-03`/integración `4.2b`) arroja `11.678.145,29 €/año`
+de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüeñal;
+`1.771.638,25 €/año` común) y `111.084.107,60 €/año` de fabricación en planta.
+
+| Bloque / capa (`base_valorada`, con cota mín. en bloques de intervalo) | Culata (€/año) | Tapa (€/año) | Cigüeñal (€/año) | Común planta (€/año) | Total planta (€/año) | Culata (€/pz) | Tapa (€/pz) | Cigüeñal (€/pz) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **1. Preformas / pieza bruta** | **45.953.319,93** | **13.508.221,98** | **39.944.420,40** | **0,00** | **99.405.962,31** | **153,18** | **45,03** | **133,15** |
+| 2. Laboral de fabricación | 4.274.339,56 | 1.389.335,76 | 1.565.337,40 | 1.062.382,42 | 8.291.395,14 | 14,25 | 4,63 | 5,22 |
+| 3. Energía (ref. parcial) | 21.612,59 | 0,00 | 164.991,96 | 0,00 | 186.604,55 | 0,07 | 0,00 | 0,55 |
+| 4.1. Suelo y nave | 0,00 | 0,00 | 0,00 | 549.610,45 | 549.610,45 | 0,00 | 0,00 | 0,00 |
+| 4.2a. Maquinaria CNC general | 969.281,81 | 93.265,77 | 16.201,77 | 0,00 | 1.078.749,35 | 3,23 | 0,31 | 0,05 |
+| 4.2b. Maquinaria especial y aux. | 84.658,07 | 21.164,52 | 1.098.097,35 | 17.266,74 | 1.221.186,68 | 0,28 | 0,07 | 3,66 |
+| 4.3. Estanterías y manutención | 32.840,22 | 0,00 | 95.452,72 | 141.711,47 | 270.004,41 | 0,11 | 0,00 | 0,32 |
+| 4.4. Mantenimiento ext. y consum. | 194.438,35 | 21.677,17 | 82.921,89 | 15.281,43 | 314.318,84 | 0,65 | 0,07 | 0,28 |
+| **Transformación en planta** | **5.577.170,60** | **1.525.443,22** | **3.023.003,09** | **1.786.252,51** | **11.911.869,42** | **18,59** | **5,08** | **10,08** |
+| **Fabricación en planta** | **51.530.490,53** | **15.033.665,20** | **42.967.423,49** | **1.786.252,51** | **111.317.831,73** | **171,77** | **50,11** | **143,22** |
+
+| Escenario conjunto | Culata (€/año) | Tapa (€/año) | Cigüeñal (€/año) | Común planta (€/año) | Total planta (€/año) | Culata (€/pz) | Tapa (€/pz) | Cigüeñal (€/pz) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Transformación `[mín., máx.]` | 5.427.901,19–5.892.089,35 | 1.476.924,54–1.589.138,42 | 2.968.338,04–3.129.710,84 | 1.649.362,76–1.978.747,44 | 11.522.526,53–12.589.686,05 | 18,09–19,64 | 4,92–5,30 | 9,89–10,43 |
+| Fabricación `[mín., máx.]` | 46.198.353,65–61.867.387,60 | 13.138.247,72–19.070.486,29 | 32.923.168,96–50.685.618,39 | 1.649.362,76–1.978.747,44 | 93.909.133,09–133.602.239,72 | 153,99–206,22 | 43,79–63,57 | 109,74–168,95 |
+
+### Subactividad operativa (Eje operativo — Proceso)
+
+- **Maquinaria productiva (`79` máquinas: `51` de `4.2a` + `28` de `4.2b` proceso; `73` VDI + `6` reserva `N−1`):**
+  descomposición aditiva exacta sin solapes por puesto sobre `2.063.559,42 €/año`
+  base (`2.282.669,29–2.309.360,58 €/año` con complementos/integración).
+
+| Capa / disponibilidad | Útil buenas (€/año) | C1. Rechazos y destr. (€/año) | C2. Averías `1−A_T` (€/año) | C3. Unidades > techo VDI (€/año) | C4. Holgura y redondeo (€/año) | Subactividad total (€/año) | % ocioso |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Base estricto · VDI (`0,996`) | 1.645.784,17 | 18.986,88 | 7.247,73 | 251.628,26 | 139.912,38 | 417.775,25 | 20,25 % |
+| Base estricto · ZF (`0,980`) | 1.645.784,17 | 18.986,88 | 36.238,62 | 251.628,26 | 110.921,49 | 417.775,25 | 20,25 % |
+| Con compl./integr. mín. · VDI | 1.835.341,70 | 21.173,73 | 8.052,26 | 269.601,44 | 148.500,16 | 447.327,59 | 19,60 % |
+| Con compl./integr. máx. · VDI | 1.857.204,60 | 21.425,95 | 8.150,79 | 271.664,01 | 150.915,23 | 452.155,98 | 19,58 % |
+
+  Las unidades sobre el techo VDI agregado (`C3`, `6` máquinas: `4` VMC en
+  `CUL-01` por redondeo por etapa `8+19+18` y reserva, `1` en `OP-90` y `1` en
+  `OP-130` como reserva `N−1`) explican el `60,23 %` de la subactividad base
+  (`176.436,11 €/año` en `OP-90`, `69.117,60` en `CUL-01` y `6.074,55` en
+  `OP-130`; en los escenarios con complementos, `CUL-01` valora sus `4` unidades
+  al coste medio ponderado de las `45` VMC). En el contraste DES largo
+  (`contraste-disponibilidad-estocastica-largo.json`, ventana `9.000–18.000`),
+  `A980_ZF` pasa de `87,08` a `301,75` fallos y de `0,05` a `24,16 h` de espera
+  de mantenimiento (`10.197` fallos/año y `72,43 %` de ocupación del equipo propio
+  en la cola anual frente al `34,16 %` de `A996_base`), absorbiendo holgura `C4` sin
+  añadir máquinas y manteniendo exactamente invariantes `Útil`, `C1` y `C3`. En
+  la flota `AGV/AMR` (`4.3`), `11,2411` equivalentes trabajan sobre `18` activos
+  base (`62,45 %`) y `23` físicos (`48,87 %`); los `5` standby `N+1` suponen
+  `50.485,10 €/año` (`35.527,80 €` amortización + `14.957,30 €` licencia `AMS`).
+- **Laboral directo (`79` puestos/turno, `254` `P_nom`, `251,1612` `P_eq`):**
+  el redondeo a nómina entera cuesta **`80.793,68 €/año`** directos (`275.467,24 €/año`
+  sobre los `289` `P_nom` totales). Frente a `450.596,00 h/año` contratadas y
+  `445.560,00 h/año` de puesto abierto (`79 × 5.640 h`), la carga neta manual de
+  `dimensionado-plantilla.json` suma `268.478,24 h/año` sin preparaciones (`60,26 %`
+  del puesto abierto: `182.919,55 h` culata, `48.974,78 h` tapa, `36.583,91 h`
+  cigüeñal) y **`290.694,11 h/año`** añadiendo las `22.215,87 h/año` de
+  preparaciones humanas (`amortizado_humano_s_pieza`, `65,24 %` del puesto
+  abierto y `64,51 %` del contrato, excluyendo las `4.716,29 h/año` automáticas
+  de reglaje en máquina). La brecha restante de **`154.865,89 h/año` (`34,76 %`)**
+  equivale a **`2.512.630,15 €/año`** sobre la nómina directa (`7.229.012,72 €`),
+  de los cuales `301.208,86 €/año` (`4,17 %`) corresponden a pausas reglamentarias
+  (`20 min/turno`), `150.604,43 €/año` (`2,08 %`) al solape de relevo (`10 min/turno`)
+  y **`2.060.816,86 €/año`** a espera, sincronización y desplazamientos sin
+  desglosar (con `27,5 h`-persona de desplazamientos en la ventana DES y mayor
+  holgura en cigüeñal). La imputación proporcional de rechazos y destructivas
+  (`3.461 / 303.461 = 1,1405 %`) sobre la nómina completa asciende a
+  `82.447,54 €/año` (no aditiva al redondeo de nómina ni a la brecha anterior).
+  En el contraste DES (`cobertura-turno-u45.json`, `polivalente_79`), la
+  utilización es `52,81 %` recepción, `69,59 %` `CUL`, `46,84 %` `TAP` y
+  `37,10 %` `CIG` (`57,16 %` media ponderada); **se advierte expresamente que
+  mide una ventana finita de `540` entradas por familia con vaciado** (`makespan
+  44.249,53 s`), por lo que no equivale a régimen estacionario.
+
+### Incertidumbres críticas que pueden cambiar la lectura del coste
+
+- **Cobertura eléctrica (Bloque 3):** los `186.604,55 €/año` (`1.144,111 MWh/año`,
+  banda `IC` a `0,1631 €/kWh`) solo pesan **`1,57 %`** sobre transformación (`0,17 %`
+  sobre fabricación) porque excluyen `1.800,0 kW` de acometida VMC, husillos
+  (`925/1.300 kW` VMC, `22,4 kW` `OP-20-1`, `44,8 kW` `OP-100`, `22,5 kW` `OP-60/110`),
+  baños `CUL-03` (`288 kW`), `TAP-03` (`8 kW`), `OP-70` (`120–1.500 kW`), `OP-30-50`,
+  `OP-90`, `OP-120`, `OP-130`, `SUP-03`, recarga de `23` AGV (`138 kW` puntos, no
+  demanda) y servicios de `U-45`/`SUP-08` (los `288 kW` de calefacción de `OP-80`
+  ya están incluidos en la base cuantificada). A `1.144,111 MWh/año` le faltan
+  `855,889 MWh/año` para cruzar el umbral de banda de `IC` (`0,1631`) a `ID`
+  (`2.000 MWh/año`, `0,1336 €/kWh`, `−18,09 %`) y luego a `IE` (`20.000 MWh/año`,
+  `0,1177 €/kWh`, `−27,84 %`). *Sensibilidad ilustrativa (sin alterar la base):*
+  los umbrales reales de `2.000` (`ID`) y `20.000 MWh/año` (`IE`) implican
+  `267.200` y `2.354.000 €/año` (con puntos intermedios ilustrativos de `5.000`
+  y `10.000 MWh/año` en `668.000` y `1.336.000 €/año`). Aplicar factores
+  ilustrativos de `15 %`, `30 %` y `50 %` en `5.640 h/año` sobre `2.326,7 kW`
+  censados excluidos (suma heterogénea de capacidades de acometida, potencias
+  mecánicas en eje y puntos de recarga sin `OP-70`, `OP-30-50`, `OP-90`, `OP-120`,
+  `OP-130`, `SUP-03` ni nave, usada solo como orden de magnitud) daría
+  `3.112–7.705 MWh/año` en banda `ID` (`415.829,87–1.029.442,11 €/año`,
+  `+229.225` a `+842.838 €/año`).
+- **Solapamientos en preformas (Bloque 1) y efecto del Hito 1 (`+307` preformas):**
+  la capa de preformas supone el **`89,30 %`** del total consolidado de planta. En
+  cigüeñal, a partir del desglose conciliado de `calcular_costes_preformas.py`,
+  el `+QT` presupuestado aparte representa **`5.650.443,82 €/año`**
+  (`18,83 €/pieza buena`) y los servicios totales de origen (`+QT + 3.1 + MT/UT`)
+  suman `6.861.253,21 €/año` (`22,87 €/pieza`, `17,18 %` de la preforma base),
+  con riesgo de solapamiento si la barra aleada ya reflejara estado bonificado o
+  parte del control; en culata, `T5/3.1/LP` e inspección interna suman
+  `1.289.709,25 €/año` (`4,30 €/pieza`, `2,81 %`). Además, el cierre binomial
+  con `304` muestras destructivas en cigüeñal (`303.768` entradas, `+307`
+  preformas según `cierre-capacidad-u45.json`, recalculado con `estimar()` sin
+  escalar los `304` certificados fijos por lote) añade **`+40.391,80 €/año`**
+  en base (`30.285,71–48.092,06 €/año` en `[mín., máx.]`, `+0,13 €/pieza buena`,
+  sin incluir el coste variable de transformación de esas `307` entradas, `< 0,1 %`).
+- **Opciones condicionadas, fiscales y exclusiones sin coste cero:**
+  el puente `4.2a` (`37` uds) añade `52.736,49 €/año` sin placa (`64.996,04–66.732,81 €/año`
+  con placa); `OP-95` condicional añadiría `88.586,89 €` CAPEX / `10.630,43 €/año`
+  (`8,07 M INR`); activar `OP-20-RES` suma `12.599,40 €/año`; en fiscalidad de
+  equipos base `4.2a + 4.2b` (`2.066.211,90 €/año` al `12 %`), pasar a `18` años
+  LIS reduce en `1.109.632,31 €/año` (`956.579,59 €/año`) y el multi-turno
+  `RD 634/2015` (`56/225`) elevaría `+2.219.264,65 €/año` (`4.285.476,55 €/año`,
+  sujeto a uso habitual > 1 turno y exclusión de uso continuado); en Bloque 2,
+  el absentismo del `5,72–7,71 %` suma `+398.449,52` a `+569.213,60 €/año` (`+14–20`
+  personas). Siguen excluidos sin asumir coste cero los portes externos,
+  comercialización, AJD/PCI/acometidas/honorarios de `4.1`, `MODUS` (`12.475,61–13.414,63 €`
+  de desembolso inicial), montaje/P&D/FMS de `4.3` y los `10` auxiliares sin plan de `4.4`.
+
 ## Orden de desarrollo posterior
 
 Cada bloque indica qué cubre su estimación y qué queda fuera. Se emplean
@@ -543,10 +722,12 @@ fuentes públicas sin solicitar presupuestos.
    `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas sigue fuera y
    su incorporación puede cambiar la banda.
 8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** estimación anual de Nivel 3 para los 104 activos del plan preventivo, una cesta parcial de reposición y la calibración del rugosímetro. No se imputan horas de preventivo a los diez auxiliares sin tiempos asignados.
-9. **Eje operativo — Proceso y consolidación (`V300000`):** cierre único final
-   con reparto por uso de los bloques compartidos a las tres familias (`€/año` y
-   `€/pieza buena` sobre `300.000`), cuantificación de subactividad, **Coste de
-   Transformación en Planta** y **Coste de Fabricación en Planta** cerrados de
-   forma autosuficiente (incorporando la estimación Nivel 3 de preformas del
-   Bloque 1 y los complementos Nivel 3 de `4.2a`), con trazabilidad de fuentes,
-   intervalos y sensibilidades.
+9. **Eje operativo — Proceso y consolidación (`V300000`):** **completado**
+   en [`calcular_costes_consolidados.py`](../scripts/fabricacion/calcular_costes_consolidados.py)
+   (`results/costes/costes-consolidados-v300000.json`). Consolida transformación
+   (`11.911.869,42 €/año` en `base_valorada`; `11.522.526,53–12.589.686,05 €/año`)
+   y fabricación en planta (`111.317.831,73 €/año`; `93.909.133,09–133.602.239,72 €/año`)
+   manteniendo visible `comun_planta` (`1.786.252,51 €/año`) sin prorratear,
+   cuantifica la subactividad aditiva de las `79` máquinas (`20,25 %` base) y
+   las `254` `P_nom` directas, y documenta las incertidumbres críticas (energía,
+   solapamientos de preformas, `+307` preformas del Hito 1 y opciones/fiscales).

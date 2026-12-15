@@ -349,7 +349,7 @@ def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
     muestras_cul_ext = math.ceil(entradas / 300) + (lavadoras_cul03 - 1)
     muestras_cig_cmm = math.ceil(entradas / 20)
     muestras_cig_rug = math.ceil(entradas / 50)
-    muestras_cig_ext = math.ceil(entradas / 300)  # 1 lavadora OP-120
+    muestras_cig_ext = math.ceil(entradas / 300)  # por lote, no por lavadora OP-120
     muestras_cig_met = math.ceil(entradas / 1000)
 
     aud_tap_cmm = lab["auditorias"][0]
@@ -458,7 +458,7 @@ def _calcular_sup03(catalogo_fases: dict, recuento: dict) -> dict:
             "familia": "CIG",
             "operacion_origen": "OP-120",
             "equipo": "extraccion_ISO_16232_Fe",
-            "frecuencia": "PC-CIG-7: 1 por lote de 300 piezas (1 lavadora OP-120, cabina segregada Fe)",
+            "frecuencia": "PC-CIG-7: 1 por lote de 300 piezas entre las lavadoras OP-120 (cabina segregada Fe)",
             "muestras_anuales": muestras_cig_ext,
             "ocupacion_equipo_s_muestra": 1200.0,
             "atencion_humana_s_muestra": 720.0,

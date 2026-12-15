@@ -82,6 +82,8 @@ Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, 
 | Test | Descripción |
 | --- | --- |
 | [`test_asignacion_cpsat.py`](fabricacion/test_asignacion_cpsat.py) | Pruebas de integracion CP-SAT con datos sinteticos identificados como tales. |
+| [`test_compatibilidad_fabricacion.py`](fabricacion/test_compatibilidad_fabricacion.py) | Salida de un brazo entre trayectorias de fresa y encaje girado en un recinto. |
+| [`test_costes_consolidados.py`](fabricacion/test_costes_consolidados.py) | Invarianza de REC-AL, cuadre al céntimo, subactividad aditiva sin solapes y ausencia de prorrateo común. |
 | [`test_costes_emplazamiento_nave.py`](fabricacion/test_costes_emplazamiento_nave.py) | Comprueba las bases y los límites de la estimación de suelo y nave. |
 | [`test_costes_estanterias_manutencion.py`](fabricacion/test_costes_estanterias_manutencion.py) | Verifica las cantidades, tarifas y el censo eléctrico de la estimación de manutención. |
 | [`test_costes_laboral.py`](fabricacion/test_costes_laboral.py) | Comprueba la composición del coste laboral y su aplicación a la dotación. |
@@ -127,6 +129,7 @@ Motores determinista y estocástico, campañas Monte Carlo, manutención, repart
 | --- | --- |
 | [`test_campana_larga_monte_carlo.py`](simulacion/test_campana_larga_monte_carlo.py) | Pruebas unitarias de cortes por tiempo, ventanas y telemetría de campaña larga. |
 | [`test_campana_referencia.py`](simulacion/test_campana_referencia.py) | Ventana de 540 entradas por familia del caso de referencia. |
+| [`test_cerrar_capacidad_u45.py`](simulacion/test_cerrar_capacidad_u45.py) | Reserva del cigüeñal con muestras destructivas y cota estática por recurso. |
 | [`test_contrastar_continuidad_fabricacion.py`](simulacion/test_contrastar_continuidad_fabricacion.py) | Comprobación del contraste con producción agrupada y horizonte finito. |
 | [`test_contrastar_disponibilidad_estocastica.py`](simulacion/test_contrastar_disponibilidad_estocastica.py) | Pruebas del contraste estocástico de disponibilidad en reloj nominal. |
 | [`test_contrastar_flujo_culata.py`](simulacion/test_contrastar_flujo_culata.py) | — |

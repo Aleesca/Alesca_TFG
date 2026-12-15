@@ -67,6 +67,7 @@ BLOQUE = 180
 CICLO_H = 21 * 8
 CIERRE_AGOSTO_H = 21 * 24
 HORAS_RETORNO = 24
+MUESTRA_DESTRUCTIVA_CIG_CADA = 1000
 LOTE_LIBERACION = {"CUL": 20, "TAP": 4, "CIG": 20}
 COLA_MAX_ABIERTAS = {
     "lavadora_culata": 12,
@@ -890,6 +891,25 @@ def _parada_puntual(
     return puntual
 
 
+def muestras_destructivas(familia, entradas):
+    """Piezas que consume la metalografía del cigüeñal para un número de entradas."""
+    if familia != "CIG":
+        return 0
+    return math.ceil(entradas / MUESTRA_DESTRUCTIVA_CIG_CADA)
+
+
+def _perdida_transicion(nominal, reinicio, takt):
+    """Piezas que faltan frente al takt al vaciar y reabrir 24 h, por familia."""
+    return {
+        f: (nominal["arranque_y_vaciado"][f]["vaciado_desde_corte_h"] + HORAS_RETORNO)
+        * 3600
+        / takt
+        - nominal["arranque_y_vaciado"][f]["salidas_vaciado"]
+        - reinicio["arranque_y_vaciado"][f]["salidas_24h"]
+        for f in det.FAMILIAS
+    }
+
+
 def _replica(argumentos):
     """Ejecuta una réplica con su propio par de flujos aleatorios."""
     nombre, politica, entradas, piezas, rng = argumentos
@@ -1002,15 +1022,16 @@ def calcular(
     eta = calidad["calidad_estimada"]
     p_u = calidad["rechazo_limite_superior"]
     entradas_reserva = calidad["entradas_planificadas_por_familia"]
+    perdidas = _perdida_transicion(nominal, reinicio, takt)
     por_familia_rearranque = {}
     for f in det.FAMILIAS:
         vaciado_f = nominal["arranque_y_vaciado"][f]["vaciado_desde_corte_h"]
         salidas_vac = nominal["arranque_y_vaciado"][f]["salidas_vaciado"]
         salidas_24 = reinicio["arranque_y_vaciado"][f]["salidas_24h"]
-        deficit_f = (vaciado_f + HORAS_RETORNO) * 3600 / takt - salidas_vac - salidas_24
+        deficit_f = perdidas[f]
         brutas_nom = math.floor(HORAS_ANUALES * 3600 / takt - deficit_f)
         buenas_eta = math.floor(brutas_nom * eta)
-        muestras_dest = math.ceil(entradas_reserva / 1000) if f == "CIG" else 0
+        muestras_dest = muestras_destructivas(f, brutas_nom)
         por_familia_rearranque[f] = {
             "vaciado_desde_corte_h": vaciado_f,
             "salidas_en_vaciado": salidas_vac,
@@ -1036,8 +1057,8 @@ def calcular(
             "p_U_cota_superior": p_u,
             "rendimiento_cota_1_menos_p_U": 1 - p_u,
             "entradas_reserva_anual_por_familia": entradas_reserva,
-            "muestras_destructivas_metalografia_cig": math.ceil(
-                entradas_reserva / 1000
+            "muestras_destructivas_metalografia_cig": muestras_destructivas(
+                "CIG", entradas_reserva
             ),
         },
         "por_familia": por_familia_rearranque,

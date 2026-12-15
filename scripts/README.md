@@ -125,6 +125,7 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`calcular_balance_tapa.py`](fabricacion/calcular_balance_tapa.py) | Límites de capacidad de la tapa; no sustituye el ciclo pendiente de CAM. |
 | [`calcular_cadencia_objetivo.py`](fabricacion/calcular_cadencia_objetivo.py) | Deriva la cadencia de referencia desde volumen y calendario declarados. |
 | [`calcular_ciclo_tapa.py`](fabricacion/calcular_ciclo_tapa.py) | Trayectoria funcional de estudio; no programa NC ni simulación de conjunto. |
+| [`calcular_costes_consolidados.py`](fabricacion/calcular_costes_consolidados.py) | Consolida los costes anuales de fabricación (V300000, U-45 comercial), la subactividad y las incertidumbres críticas. |
 | [`calcular_costes_preformas.py`](fabricacion/calcular_costes_preformas.py) | Registra las referencias de metal base y el estado pendiente de estimación Nivel 3 de preformas (V300000). |
 | [`calcular_costes_emplazamiento_nave.py`](fabricacion/calcular_costes_emplazamiento_nave.py) | Estima el coste del suelo y la nave. |
 | [`calcular_costes_estanterias_manutencion.py`](fabricacion/calcular_costes_estanterias_manutencion.py) | Estima el coste de las estanterías y los equipos de manutención. |
@@ -143,6 +144,7 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`calcular_ruta_completa.py`](fabricacion/calcular_ruta_completa.py) | Escenario de ruta: corte, auxiliares, residencia y ocupación separados. |
 | [`calcular_taladrado_brida_ciguenal.py`](fabricacion/calcular_taladrado_brida_ciguenal.py) | Calcula el tiempo axial básico de los diez taladros de la brida. |
 | [`calcular_tiempos_cajas.py`](fabricacion/calcular_tiempos_cajas.py) | Estima solo el corte helicoidal y perfilado de las ocho cajas de culata. |
+| [`comprobar_compatibilidad_fabricacion.py`](fabricacion/comprobar_compatibilidad_fabricacion.py) | Márgenes de `TAP-01` y envolventes de tapa, culata, cigüeñal y cabina para cerrar la compatibilidad de fabricación. |
 | [`derivar_preformas_fabricabilidad.py`](fabricacion/derivar_preformas_fabricabilidad.py) | Resume la revisión de preformas; no genera sólidos ni valores de stock. |
 | [`fijar_programa_produccion.py`](fabricacion/fijar_programa_produccion.py) | Programa de 300000 buenas y rendimiento de diseño extrapolado de Toyota. |
 | [`modelo_rechazo_produccion.py`](fabricacion/modelo_rechazo_produccion.py) | Extrapolación binomial del recuento Toyota; sin dependencias estadísticas. |
@@ -210,6 +212,7 @@ Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_est
 
 | Script | Descripción |
 | --- | --- |
+| [`cerrar_capacidad_u45.py`](simulacion/cerrar_capacidad_u45.py) | Cierre de capacidad de U-45-COM: balance anual, cota estática y barrido DES de cadencia. |
 | [`contrastar_continuidad_fabricacion.py`](simulacion/contrastar_continuidad_fabricacion.py) | Compara caudal, inventario y recuperación de las tres rutas en I-45. |
 | [`contrastar_disponibilidad_estocastica.py`](simulacion/contrastar_disponibilidad_estocastica.py) | Contraste Monte Carlo sobre reloj nominal (66,908 s/entrada) con LeyFallo operativa. |
 | [`contrastar_flujo_culata.py`](simulacion/contrastar_flujo_culata.py) | Contraste determinista de cunas finitas entre los tres amarres de CUL-01. |

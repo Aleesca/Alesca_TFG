@@ -518,6 +518,10 @@ y `EXT-FE` (`VDA 19.1 / ISO 16232`, blanco `<= 10 %`): **`1` CMM compartida**
 `EXT-FE` (`337,3 h`) y `1` metalografía (`304,0 h`), cubiertos por **`1`
 técnico/turno (`2.797,9 h/año`, `58,36 %`)**.
 
+En `EXT-FE`, `PC-CIG-7` toma una pieza por lote de 300 entre las tres
+lavadoras `OP-120`. Muestrear además cada lavadora, como en `CUL-03`, podría
+añadir hasta dos muestras al año sobre la misma cabina y el mismo técnico por turno.
+
 #### Retención de auditorías
 
 Correspondencia de recintos (`Q-CUL` ↔ `CUL-04`; `Q-TAP` ↔ `Q-TAP-2/3`,

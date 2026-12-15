@@ -69,6 +69,12 @@ Respecto al antecedente histórico de `0,85` (`125` puestos), pasan a línea bas
 Las cantidades de accesorios, estanterías y carretillas dependen del encaje y
 de los recorridos.
 
+Los modelos de esta tabla son comparadores funcionales o geométricos.
+[Costes](costes-fabricacion.md) presupuesta en varios puestos un comparable
+económico de Nivel 3 distinto, como `UMC-1250` para `OP-60/110`, `PMT Prime
+1086` para la CMM y `DJ-CC767` para la extracción de limpieza. Ese comparable
+no sustituye la selección funcional ni acredita su aptitud.
+
 | Puesto | Uds. | Datos disponibles | Dato que gobierna la implantación o el proceso |
 | --- | ---: | --- | --- |
 | `REC-AL`, `CUL-02/04`, `TAP-02/04`, `OP-10/140` | 7 / 6 / 12 / 4 / 3 / 3 / 2 | Bancos con dotación según ruta (`f = 0,85` manual). | Modelo de ayuda mecánica, masas con útiles, extracción, alcances y gálibo de carga. |
