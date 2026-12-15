@@ -1,7 +1,7 @@
-"""Ajuste mínimo de capacidad de U-45-COM: corte anual DES y palancas separadas.
+"""Configuración de menor refuerzo de U-45-COM que entrega dentro de las 5.640 h.
 
 Sin argumentos rehace el análisis sobre las trayectorias anuales guardadas y simula
-solo las que falten (unos 25 minutos por trayectoria, hasta cuatro en paralelo).
+solo las que falten (unos 10 minutos por trayectoria, hasta ocho en paralelo).
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/dimensionar_ajuste_minimo_u45.py
@@ -17,14 +17,15 @@ from dataclasses import replace
 
 import almacen_datos as datos
 import cerrar_capacidad_u45 as cierre
+import cuadrante_anual_u45 as cuadrante
 import modelo_rechazo_produccion as rechazo
 import piloto_integrado_u45 as piloto
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import MAX_FALLOS_POR_UNIDAD, Politica
+from simulacion_estocastica.escenarios import MAX_FALLOS_POR_UNIDAD
 from simulacion_estocastica.muestreo import flujos
 
 DESTINO = "data/fabricacion/resultados/ajuste-minimo-u45.json"
-PROCESOS_MAX = 4
+PROCESOS_MAX = 8
 
 # Reparto del 5 %: el 2,5 % de estimar p_U no cambia; el otro 2,5 % se divide
 # entre rechazo (tres familias) y plazo (conjunto).
@@ -33,31 +34,39 @@ ALPHA_PLAZO = 0.010
 # Retraso de flujo que solo supera esa fracción de las piezas, por familia.
 CUANTIL_PLAZO = 1 - ALPHA_PLAZO / len(det.FAMILIAS)
 
-# A y B son las alternativas del cierre. C adelanta el último lote subiendo la
-# cadencia de admisión sin añadir horas ni equipos.
-CADENCIAS = {"A": cierre.CADENCIA_CIERRE_ALT_A, "B": None, "C": 54.0}
-HORAS_ALTERNATIVA = {
-    "A": float(piloto.HORAS_ANUALES),
-    "B": piloto.HORAS_ANUALES + cierre.HORAS_ADICIONALES_ALT_B,
-    "C": float(piloto.HORAS_ANUALES),
+# El año productivo termina aquí: no hay horas añadidas.
+HORAS = float(piloto.HORAS_ANUALES)
+# Sensibilidad común a todas las alternativas: semillas y reparto de averías
+# mecánicas (el resto, eléctricas).
+SEMILLAS = tuple(piloto.SEMILLA + i for i in range(3))
+REPARTOS_MEC = (0.70, 1.00)
+
+# Refuerzo de mantenimiento: polivalentes añadidos por turno y si el preventivo
+# de turno se traslada a los días sin producción.
+MANTENIMIENTOS = {
+    "cov3": {"tecnicos_adicionales": 0, "preventivo_trasladado": False},
+    "cov3_vent": {"tecnicos_adicionales": 0, "preventivo_trasladado": True},
+    "cov4": {"tecnicos_adicionales": 1, "preventivo_trasladado": False},
 }
-HORAS_DIA = 24.0
-HORAS_TURNO = 8.0
-# 5.664 h es el día 236 del calendario de Tarancón, retirado como ajuste de empresa.
-HORAS_DIA_236 = piloto.HORAS_ANUALES + HORAS_DIA
 
-# Orden de lanzamiento: primero el mantenimiento actual y el reforzado.
-MANTENIMIENTOS = ("A980_cov3", "A980_cov5", "A980_ZF", "A996_base")
-ESPECIFICACIONES = tuple(
-    (alt, mant) for mant in MANTENIMIENTOS for alt in ("B", "C", "A")
-) + (("A", "R0"), ("B", "R0"))
+# Trayectorias anuales del barrido: cadencia, mantenimiento, reparto y semilla.
+CRIBADO = tuple(
+    (cadencia, mant, reparto, SEMILLAS[0])
+    for cadencia, mant in ((54.1, "cov3"), (54.0, "cov3_vent"), (54.1, "cov3_vent"))
+    for reparto in REPARTOS_MEC
+) + ((54.2, "cov3", 1.00, SEMILLAS[0]), (54.0, "cov4", 1.00, SEMILLAS[0]))
+# Réplicas de la candidata con refuerzo y, con averías 70/30, de la opción que no
+# añade plantilla.
+REPLICAS = tuple(
+    (54.1, "cov4", reparto, semilla) for reparto in REPARTOS_MEC for semilla in SEMILLAS
+) + tuple((54.1, "cov3_vent", REPARTOS_MEC[0], semilla) for semilla in SEMILLAS[1:])
+ESPECIFICACIONES = CRIBADO + REPLICAS
 
-# Mantenimiento actual (tres técnicos) y reforzado (+2 por turno).
-MANTENIMIENTO_ACTUAL, MANTENIMIENTO_REFORZADO = "A980_cov3", "A980_cov5"
 
-HORAS_REJILLA = tuple(
-    sorted({*(5620.0 + i for i in range(81)), 5640.0, 5650.6, 5664.0, 5688.0})
-)
+def clave_de(especificacion):
+    """Identificador de una trayectoria: alternativa, reparto y semilla."""
+    cadencia, mantenimiento, reparto, semilla = especificacion
+    return f"c{cadencia:.1f}_{mantenimiento}_r{round(100 * reparto)}_s{semilla}"
 
 
 def probabilidad_insuficiente(familia, liberadas, p, buenas=cierre.BUENAS):
@@ -102,7 +111,7 @@ def criterio_riesgo():
         },
         "riesgo_rechazo_en_cupo": q,
         "riesgo_conjunto_acotado": total,
-        "probabilidad_conjunta_minima": 1 - total,
+        "probabilidad_conjunta_objetivo": 1 - total,
     }
 
 
@@ -133,8 +142,8 @@ def resumir_familia(liberaciones_s, takt, pausa_s, vaciado_agosto_h, cupo):
         "entradas_admitidas": n,
         "h_ultima_entrada": entradas[cupo - 1],
         "h_liberacion_cupo": salidas[cupo - 1],
-        "entradas_hasta_h": [bisect.bisect_right(entradas, h) for h in HORAS_REJILLA],
-        "liberadas_hasta_h": [bisect.bisect_right(salidas, h) for h in HORAS_REJILLA],
+        "entradas_hasta_corte": bisect.bisect_right(entradas, HORAS),
+        "liberadas_hasta_corte": bisect.bisect_right(salidas, HORAS),
         "retraso_flujo_h": {
             "p50": retrasos[n // 2],
             "p99": retrasos[int(0.99 * (n - 1))],
@@ -156,10 +165,28 @@ def _disponibilidad_anual(rutas, cupos, maquinas, mantenimiento):
     return 100.0 * trabajo / (trabajo + parada)
 
 
+def _cobertura(mantenimiento, reparto_mec, semilla):
+    """Cobertura de turno del barrido a partir de las entradas de la plantilla."""
+    base = cierre._coberturas_mantenimiento()
+    opcion = MANTENIMIENTOS[mantenimiento]
+    especialidades = dict(base["cov3_prev_interno"]["especialidades"])
+    especialidades["poli"] += opcion["tecnicos_adicionales"]
+    return {
+        **base["cov3_prev_interno"],
+        "especialidades": especialidades,
+        "reparto_mec": reparto_mec,
+        "preventivo_lv_h": (
+            0.0 if opcion["preventivo_trasladado"] else base["prev_lv_h"]
+        ),
+        "preventivo_hasta_h": HORAS,
+        "semilla_mant": semilla + 91,
+    }
+
+
 def simular_anual(especificacion):
-    """Simula el año completo de una alternativa con los cupos del criterio."""
-    alternativa, mantenimiento = especificacion
-    rutas, parque, takt_nominal, opciones = piloto._entradas(
+    """Simula el año completo de una trayectoria con los cupos del criterio."""
+    cadencia, mantenimiento, reparto, semilla = especificacion
+    rutas, parque, _, opciones = piloto._entradas(
         lavado_dedicado=True,
         enlaces_cul01_completos=True,
         flota_cul01_pool=True,
@@ -167,27 +194,20 @@ def simular_anual(especificacion):
         agrupacion_traslado_lab=4,
         permitir_ultima_carga_parcial=True,
     )
-    cadencia = CADENCIAS[alternativa]
-    takt = takt_nominal if cadencia is None else 3600.0 / cadencia
-    politica, rng = Politica(), None
-    if mantenimiento != "R0":
-        caso = piloto.CASOS_ALEATORIOS[0 if mantenimiento == "A996_base" else 1]
-        politica = piloto._politica_u45_disponibilidad(parque, caso)
-        politica = replace(
-            politica,
-            leyes_por_recurso={
-                r: replace(ley, max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD)
-                for r, ley in politica.leyes_por_recurso.items()
-            },
-        )
-        rng = next(flujos(piloto.SEMILLA, 1))
-    coberturas = cierre._coberturas_mantenimiento()
-    cobertura = {
-        "A980_cov3": coberturas["cov3_prev_interno"],
-        "A980_cov5": coberturas["cov5_prev_fuera_turno"],
-    }.get(mantenimiento)
-    if cobertura is not None:
-        opciones = {**opciones, "cobertura_mantenimiento": cobertura}
+    takt = 3600.0 / cadencia
+    # A_T = 98 % en las máquinas; las averías las atiende la cobertura de turno.
+    politica = piloto._politica_u45_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
+    politica = replace(
+        politica,
+        leyes_por_recurso={
+            r: replace(ley, max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD)
+            for r, ley in politica.leyes_por_recurso.items()
+        },
+    )
+    opciones = {
+        **opciones,
+        "cobertura_mantenimiento": _cobertura(mantenimiento, reparto, semilla),
+    }
 
     cupos = criterio_riesgo()["cupos_liberadas"]
     pausa_s = cierre._calendario_anual_u45()["pausa_calendario_s"]
@@ -195,28 +215,23 @@ def simular_anual(especificacion):
         (rutas, parque, takt, opciones),
         cupos,
         politica,
-        rng,
+        next(flujos(semilla, 1)),
         pausa_calendario=pausa_s,
     )
     agosto = resultado["transicion_agosto"]["duracion_vaciado_agosto_h"]
     if agosto is None:
         raise RuntimeError("La línea no vació antes de terminar el cierre de agosto")
+    detalle = resultado["mantenimiento_detalle"]
     return {
-        "alternativa": alternativa,
+        "cadencia_pz_h": cadencia,
         "mantenimiento": mantenimiento,
-        "takt_s": takt,
-        "cadencia_pz_h": 3600.0 / takt,
+        "reparto_mec": reparto,
+        "semilla": semilla,
         "vaciado_agosto_h": agosto,
-        "disponibilidad_efectiva_pct": (
-            None
-            if mantenimiento == "R0"
-            else _disponibilidad_anual(
-                rutas,
-                cupos,
-                politica.leyes_por_recurso,
-                resultado["mantenimiento_detalle"],
-            )
+        "disponibilidad_efectiva_pct": _disponibilidad_anual(
+            rutas, cupos, politica.leyes_por_recurso, detalle
         ),
+        "preventivo_ejecutado_h": detalle["preventivo_ejecutado_h"],
         "fallos": resultado["fallos_antes_corte"],
         "espera_mantenimiento_h": resultado["espera_mantenimiento_total_h"],
         "wip_maximo": resultado["picos"]["wip_familia_piezas"],
@@ -227,57 +242,53 @@ def simular_anual(especificacion):
     }
 
 
-def _en_hora(fila, horas, clave):
-    """Valor de una serie de la rejilla en una hora concreta."""
-    return fila[clave][HORAS_REJILLA.index(horas)]
-
-
-def evaluar(trayectoria, horas, criterio):
-    """Entregas en plazo, existencias y riesgo de una trayectoria a ``horas``."""
+def evaluar(trayectoria, criterio):
+    """Entregas en plazo, existencias y riesgo de una trayectoria a 5.640 h."""
     p_u = criterio["p_U"]
+    estimado = rechazo.calcular()["rechazo_estimado"]
     familias = {}
     for f, fila in trayectoria["familias"].items():
         cupo = criterio["cupos_liberadas"][f]
-        entradas = _en_hora(fila, horas, "entradas_hasta_h")
-        liberadas = _en_hora(fila, horas, "liberadas_hasta_h")
+        entradas = fila["entradas_hasta_corte"]
+        liberadas = fila["liberadas_hasta_corte"]
         muestras = piloto.muestras_destructivas(f, liberadas)
+        en_curso = entradas - liberadas
+        deficit = max(0, cupo - liberadas)
         familias[f] = {
             "existencias_iniciales": 0,
             "entradas": entradas,
             "liberadas_en_plazo": liberadas,
-            "en_curso_al_corte": entradas - liberadas,
+            "en_curso_al_corte": en_curso,
             "preformas_sin_admitir": fila["entradas_admitidas"] - entradas,
             "muestras_destructivas": muestras,
-            "conformes_esperadas": math.floor(
-                liberadas * (1 - rechazo.calcular()["rechazo_estimado"])
-            )
-            - muestras,
-            "deficit_liberadas": max(0, cupo - liberadas),
+            "conformes_esperadas": math.floor(liberadas * (1 - estimado)) - muestras,
+            "deficit_liberadas": deficit,
+            # Con existencias finales iguales a las iniciales cuentan las entradas.
+            "deficit_con_existencias_repuestas": max(0, cupo - entradas),
             "riesgo_rechazo": probabilidad_insuficiente(f, liberadas, p_u),
-            "margen_plazo_h": horas - fila["h_liberacion_cupo"],
+            "margen_plazo_h": HORAS - fila["h_liberacion_cupo"],
         }
     completa = all(x["deficit_liberadas"] == 0 for x in familias.values())
     # Horas que sobran si el retraso tras la última entrada es el del cuantil.
     holgura = {
         clave: min(
-            horas - x["h_ultima_entrada"] - x["retraso_flujo_h"][clave]
+            HORAS - x["h_ultima_entrada"] - x["retraso_flujo_h"][clave]
             for x in trayectoria["familias"].values()
         )
         for clave in ("plazo", "max")
     }
     rechazo_total = math.fsum(x["riesgo_rechazo"] for x in familias.values())
+    cumple = completa and holgura["plazo"] >= 0
     return {
-        "horas": horas,
         "cupo_completo": completa,
-        "holgura_sobre_retraso_plazo_h": holgura["plazo"],
+        "cumple": cumple,
+        "margen_criterio_h": HORAS - horas_con_reserva(trayectoria),
         "holgura_sobre_retraso_maximo_h": holgura["max"],
         "probabilidad_conjunta_condicionada_a_terminar": max(
             0.0, 1 - criterio["alpha_estimacion_p_U"] - rechazo_total
         ),
-        "probabilidad_conjunta_minima": (
-            criterio["probabilidad_conjunta_minima"]
-            if completa and holgura["plazo"] >= 0
-            else None
+        "probabilidad_conjunta_objetivo": (
+            criterio["probabilidad_conjunta_objetivo"] if cumple else None
         ),
         "por_familia": familias,
     }
@@ -299,118 +310,140 @@ def horas_con_reserva(trayectoria):
     )
 
 
-def palancas(trayectoria, criterio):
-    """Separa el adelanto del último lote, las horas y lo que quedaría pendiente."""
-    horas = HORAS_ALTERNATIVA[trayectoria["alternativa"]]
-    base = evaluar(trayectoria, horas, criterio)
-    cupos = criterio["cupos_liberadas"]
-    vaciado = {
-        f: {
-            # Con existencias finales iguales a las iniciales cuentan las entradas.
-            "resuelve_en_curso_pz": min(x["deficit_liberadas"], x["en_curso_al_corte"]),
-            "deficit_residual_pz": max(0, cupos[f] - x["entradas"]),
-            "existencias_a_reponer_pz": x["en_curso_al_corte"],
-        }
-        for f, x in base["por_familia"].items()
-    }
-    reserva = horas_con_reserva(trayectoria)
-    adicionales = max(0.0, reserva - piloto.HORAS_ANUALES)
-    return {
-        "alternativa": trayectoria["alternativa"],
-        "mantenimiento": trayectoria["mantenimiento"],
-        "sin_palanca": base,
-        "palanca_1_vaciado_ciclico": vaciado,
-        "palanca_2_horas": {
-            "horas_hasta_liberar_cupo": horas_necesarias(trayectoria),
-            "horas_con_reserva_de_plazo": reserva,
-            "horas_adicionales_sobre_5640": adicionales,
-            "turnos_adicionales": math.ceil(adicionales / HORAS_TURNO),
-        },
-    }
-
-
 def seleccionar(trayectorias, criterio):
-    """Evalúa todas las combinaciones, ordenadas de menor a mayor cambio.
+    """Ordena las alternativas de menor a mayor refuerzo y elige la que cumple.
 
-    Primero sin técnicos adicionales, después con menos horas y por último con
-    menor cadencia; la primera que cumple es la mínima.
+    Refuerzo: primero técnicos añadidos, después preventivo trasladado y por
+    último cadencia. Solo es elegible la que cumple en las tres semillas y los
+    dos repartos.
     """
-    combinaciones = sorted(
-        (
-            (mantenimiento, horas, alternativa)
-            for alternativa in CADENCIAS
-            for horas in {HORAS_ALTERNATIVA[alternativa], HORAS_DIA_236}
-            for mantenimiento in (MANTENIMIENTO_ACTUAL, MANTENIMIENTO_REFORZADO)
-        ),
-        key=lambda c: (
-            c[0] == MANTENIMIENTO_REFORZADO,
-            c[1],
-            trayectorias[f"{c[2]}_{c[0]}"]["cadencia_pz_h"],
-        ),
-    )
+    grupos = {}
+    for t in trayectorias.values():
+        grupos.setdefault((t["cadencia_pz_h"], t["mantenimiento"]), []).append(t)
+    exigidas = {(r, s) for r in REPARTOS_MEC for s in SEMILLAS}
     filas = []
-    for mantenimiento, horas, alternativa in combinaciones:
-        t = trayectorias[f"{alternativa}_{mantenimiento}"]
-        e = evaluar(t, horas, criterio)
+    for (cadencia, mantenimiento), casos in grupos.items():
+        evaluados = []
+        for t in sorted(casos, key=lambda t: (t["reparto_mec"], t["semilla"])):
+            e = evaluar(t, criterio)
+            evaluados.append(
+                {
+                    "reparto_mec": t["reparto_mec"],
+                    "semilla": t["semilla"],
+                    "margen_h": e["margen_criterio_h"],
+                    "deficit_liberadas": {
+                        f: x["deficit_liberadas"] for f, x in e["por_familia"].items()
+                    },
+                    "cumple": e["cumple"],
+                }
+            )
         filas.append(
             {
-                "alternativa": alternativa,
-                "cadencia_pz_h": t["cadencia_pz_h"],
-                "horas": horas,
+                "cadencia_pz_h": cadencia,
                 "mantenimiento": mantenimiento,
-                "deficit_liberadas": {
-                    f: x["deficit_liberadas"] for f, x in e["por_familia"].items()
-                },
-                "holgura_sobre_retraso_plazo_h": e["holgura_sobre_retraso_plazo_h"],
-                "holgura_sobre_retraso_maximo_h": e["holgura_sobre_retraso_maximo_h"],
-                "probabilidad_conjunta_minima": e["probabilidad_conjunta_minima"],
-                "cumple": e["probabilidad_conjunta_minima"] is not None,
+                **MANTENIMIENTOS[mantenimiento],
+                "casos": evaluados,
+                "margen_minimo_h": min(x["margen_h"] for x in evaluados),
+                "completa": exigidas
+                <= {(x["reparto_mec"], x["semilla"]) for x in evaluados},
+                "cumple": all(x["cumple"] for x in evaluados),
             }
         )
-    minima = next((f for f in filas if f["cumple"]), None)
-    conservadora = minima and next(
-        (
-            f
-            for f in filas
-            if f["cumple"]
-            and f["mantenimiento"] == MANTENIMIENTO_REFORZADO
-            and (f["alternativa"], f["horas"])
-            == (minima["alternativa"], minima["horas"])
-        ),
-        None,
+    filas.sort(
+        key=lambda f: (
+            f["tecnicos_adicionales"],
+            f["preventivo_trasladado"],
+            f["cadencia_pz_h"],
+        )
     )
-    return {"candidatas": filas, "minima": minima, "conservadora": conservadora}
+    return {
+        "alternativas": filas,
+        "equilibrada": next((f for f in filas if f["cumple"] and f["completa"]), None),
+    }
+
+
+def ventanas_sin_produccion():
+    """Días sin producción como sitio para el preventivo que sale del turno."""
+    mant = datos.load(piloto.COBERTURA_TURNO, pointer="/mantenimiento")
+    conciliacion = mant["conciliacion_y_refuerzo_disponibilidad"][
+        "conciliacion_calendario_y_cargas"
+    ]
+    horas = conciliacion["horas_calendario_no_productivas_h"]
+    previsto = conciliacion["preventivo_fuera_turno_bloque_4_4_h"]
+    trasladado = conciliacion["preventivo_interno_lv_h"]
+    return {
+        "horas_calendario": horas,
+        "preventivo_ya_previsto_h": previsto,
+        "preventivo_trasladable_h": trasladado,
+        "mantenedores_simultaneos_equivalentes": (previsto + trasladado) / horas,
+        # El cuadrante interno no tiene margen para estas horas.
+        "cobertura": "Servicio externo de mantenimiento (Bloque 4.4).",
+    }
+
+
+def personas_adicionales():
+    """Personas de cuadrante que añade cada refuerzo al puesto de polivalente."""
+    calendario = datos.load(cuadrante.DESTINO, pointer="/calendario")
+
+    def nomina(puestos):
+        return cuadrante.nomina_rol(
+            puestos,
+            0.0,
+            calendario["apertura_h_anuales"],
+            calendario["jornada_efectiva_h"],
+        )["personas_nomina"]
+
+    return {
+        nombre: nomina(1 + opcion["tecnicos_adicionales"]) - nomina(1)
+        for nombre, opcion in MANTENIMIENTOS.items()
+    }
 
 
 def analizar(trayectorias):
     """Construye el resultado completo a partir de las trayectorias anuales."""
     criterio = criterio_riesgo()
-    completas = all(f"{a}_{m}" in trayectorias for a, m in ESPECIFICACIONES)
+    estatica = datos.load(cierre.DESTINO, pointer="/capacidad_estatica")
+    cul04 = next(
+        r for r in estatica["restricciones"] if r["nombre"] == "metrologia_culata"
+    )["capacidad_pz_h"]["A980_ZF"]
     salida = {
         "criterio_riesgo": criterio,
-        "horas_rejilla": list(HORAS_REJILLA),
+        "horas_anuales": HORAS,
+        "ventanas_sin_produccion": ventanas_sin_produccion(),
+        "personas_adicionales": personas_adicionales(),
+        "cota_cul04": {
+            "capacidad_pz_h": cul04,
+            "holgura_pct": {
+                f"{c:.1f}": 100.0 * (cul04 / c - 1)
+                for c in sorted({e[0] for e in ESPECIFICACIONES})
+            },
+        },
         "des_anual": trayectorias,
+        "evaluacion": {
+            k: evaluar(t, criterio) for k, t in sorted(trayectorias.items())
+        },
     }
-    if completas:
-        salida["palancas"] = {
-            f"{a}_{m}": palancas(trayectorias[f"{a}_{m}"], criterio)
-            for a, m in ESPECIFICACIONES
-        }
+    if trayectorias:
         salida["seleccion"] = seleccionar(trayectorias, criterio)
         salida["limites"] = [
             (
-                "Una trayectoria anual por caso, con semilla común: el riesgo de "
-                "plazo del 1 % es un presupuesto contrastado con el cuantil del "
-                "retraso de flujo del año, no una probabilidad entre réplicas."
+                "Tres semillas y dos repartos son una sensibilidad, no una "
+                "acreditación: el 1 % de riesgo de plazo es un presupuesto "
+                "contrastado con el cuantil del retraso dentro de cada año."
             ),
             (
-                "Arranque en vacío el primer día. La palanca de vaciado cíclico "
-                "exige existencias iniciales iguales a las finales y su reposición."
+                "Arranque en vacío el primer día y vaciado previo a agosto "
+                "contado como hora de presencia."
             ),
-            "El vaciado previo a agosto se cuenta como hora de presencia.",
             (
-                "El mantenimiento actual se simula con reparto mecánico/eléctrico "
-                "70/30; el extremo 100/0 de la cobertura de turno queda sin simular."
+                "El preventivo ocupa técnicos pero no para máquinas; trasladarlo "
+                "solo libera técnicos."
+            ),
+            (
+                "El preventivo se programa hasta 5.640 h sin contar la pausa de "
+                "agosto, pero el vaciado previo cuenta como presencia: la parte "
+                "que corresponde a esas horas cae después del corte. El sesgo es "
+                "ligeramente favorable y pequeño frente al margen."
             ),
             (
                 "Las frecuencias de fallo y reparación son hipótesis del piloto; "
@@ -429,15 +462,17 @@ def main():
     if not 1 <= a.procesos <= PROCESOS_MAX:
         p.error(f"--procesos admite de 1 a {PROCESOS_MAX}")
 
+    claves = {clave_de(e) for e in ESPECIFICACIONES}
     trayectorias = {}
     if not a.rehacer_des and datos.exists(DESTINO):
-        trayectorias = datos.load(DESTINO, pointer="/des_anual")
-    pendientes = [e for e in ESPECIFICACIONES if f"{e[0]}_{e[1]}" not in trayectorias]
+        guardadas = datos.load(DESTINO, pointer="/des_anual")
+        trayectorias = {k: t for k, t in guardadas.items() if k in claves}
+    pendientes = [e for e in ESPECIFICACIONES if clave_de(e) not in trayectorias]
     if pendientes:
         with ProcessPoolExecutor(max_workers=a.procesos) as ejecutor:
             tareas = {ejecutor.submit(simular_anual, e): e for e in pendientes}
             for tarea in as_completed(tareas):
-                clave = "_".join(tareas[tarea])
+                clave = clave_de(tareas[tarea])
                 trayectorias[clave] = tarea.result()
                 datos.save(DESTINO, analizar(trayectorias), ensure_ascii=False)
                 print(
