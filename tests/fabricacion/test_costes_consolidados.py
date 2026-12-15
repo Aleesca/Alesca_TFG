@@ -15,6 +15,18 @@ def modelo(entradas):
     return mod.calcular_modelo(entradas)
 
 
+def test_relevo_se_cubre_con_horas_contratadas_fuera_de_la_brecha(modelo):
+    laboral = modelo["subactividad"]["laboral_directo"]
+    relevo = laboral["relevo_fuera_de_puesto_abierto"]
+    assert relevo["horas_directas"] == 352.5
+    assert relevo["margen_contratado_restante_h"] > 0
+    brecha = laboral["valoracion_brecha_laboral_directa"]
+    assert brecha["brecha_total_eur_ano"] == pytest.approx(
+        brecha["pausas_reglamentarias_eur_ano"]
+        + brecha["espera_sincronizacion_y_desplazamientos_eur_ano"]
+    )
+
+
 def test_reparto_uso_rec_al_invariante_al_centimo(entradas, modelo):
     lab_orig = entradas["costes"]["laboral"]["totales_base_a0"]["central"]
     b2 = next(

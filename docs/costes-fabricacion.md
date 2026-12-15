@@ -637,10 +637,13 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
   de reglaje en máquina). La brecha restante de **`154.865,89 h/año` (`34,76 %`)**
   equivale a **`2.512.630,15 €/año`** sobre la nómina directa (`7.229.012,72 €`),
   de los cuales `301.208,86 €/año` (`4,17 %`) corresponden a pausas reglamentarias
-  (`20 min/turno`), `150.604,43 €/año` (`2,08 %`) al solape de relevo (`10 min/turno`)
-  y **`2.060.816,86 €/año`** a espera, sincronización y desplazamientos sin
+  (`20 min/turno`) y **`2.211.421,29 €/año`** a espera, sincronización y desplazamientos sin
   desglosar (con `27,5 h`-persona de desplazamientos en la ventana DES y mayor
-  holgura en cigüeñal). La imputación proporcional de rechazos y destructivas
+  holgura en cigüeñal). Según el [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol),
+  dos puestos de culata y uno de cigüeñal se solapan diez minutos por turno.
+  Consumen `352,5 h` de las `5.036 h` contratadas por encima del puesto abierto
+  y dejan `4.683,5 h` de margen antes de ausencias. Su valor proporcional de
+  `5.655,24 €/año` ya está incluido en la nómina directa. La imputación proporcional de rechazos y destructivas
   (`3.461 / 303.461 = 1,1405 %`) sobre la nómina completa asciende a
   `82.447,54 €/año` (no aditiva al redondeo de nómina ni a la brecha anterior).
   En el contraste DES (`cobertura-turno-u45.json`, `polivalente_79`), la
@@ -684,7 +687,11 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
   preformas según `cierre-capacidad-u45.json`, recalculado con `estimar()` sin
   escalar los `304` certificados fijos por lote) añade **`+40.391,80 €/año`**
   en base (`30.285,71–48.092,06 €/año` en `[mín., máx.]`, `+0,13 €/pieza buena`,
-  sin incluir el coste variable de transformación de esas `307` entradas, `< 0,1 %`).
+  sin incluir el coste variable de transformación de esas `307` entradas).
+  La base valorada con esa compra asciende a **`111.358.223,53 €/año`**.
+  Quedan fuera el eventual refuerzo de personal, la ampliación efectiva de
+  calendario y la transformación adicional. Esta suma parcial no acredita
+  el coste de entregar las tres familias en fecha.
 - **Opciones condicionadas, fiscales y exclusiones sin coste cero:**
   el puente `4.2a` (`37` uds) añade `52.736,49 €/año` sin placa (`64.996,04–66.732,81 €/año`
   con placa); `OP-95` condicional añadiría `88.586,89 €` CAPEX / `10.630,43 €/año`

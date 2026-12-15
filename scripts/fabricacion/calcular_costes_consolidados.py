@@ -100,6 +100,7 @@ def leer_entradas() -> dict:
     }
     operativos_nombres = {
         "cobertura": CARPETA_FAB / "cobertura-turno-u45.json",
+        "cuadrante": CARPETA_FAB / "cuadrante-anual-u45.json",
         "recuento": CARPETA_FAB / "recuento-puestos.json",
         "balance_tapa": CARPETA_FAB / "balance-tapa.json",
         "ruta_ciguenal": CARPETA_FAB / "ruta-tiempos-ciguenal.json",
@@ -778,10 +779,13 @@ def _subactividad_laboral(e: dict, b2_central: dict) -> dict:
     hueco_eur = _r2(dir_eur * (hueco_h / h_puesto_abierto_dir))
     turno_min = float(reglas_t["duracion_turno_h"]) * 60.0
     pausa_frac = float(reglas_t["pausa_reglamentaria_min"]) / turno_min
-    relevo_frac = float(reglas_t["solape_relevo_min"]) / turno_min
+    roles = e["op"]["cuadrante"]["escenarios"]["base_sin_ausencias"]["roles"]
+    directos = lab["parametros_internos_nivel_1"]["puestos_turno"]["directos"]
+    relevo_h = sum(roles[rol]["horas_relevo_presencial"] for rol in directos)
+    relevo_frac = relevo_h / h_contrato_dir
     pausas_eur = _r2(dir_eur * pausa_frac)
     relevo_eur = _r2(dir_eur * relevo_frac)
-    resto_espera_sinc_eur = _r2(hueco_eur - pausas_eur - relevo_eur)
+    resto_espera_sinc_eur = _r2(hueco_eur - pausas_eur)
     ent_sim = int(reglas_t["entradas_simuladas_por_familia"])
     muestras_dest = int(e["op"]["cierre_capacidad"]["balance_anual"]["por_familia"]["CIG"]["muestras_destructivas"])
 
@@ -812,10 +816,15 @@ def _subactividad_laboral(e: dict, b2_central: dict) -> dict:
             "brecha_total_eur_ano": hueco_eur,
             "pausas_reglamentarias_eur_ano": pausas_eur,
             "pausas_pct": round(pausa_frac * 100, 2),
-            "solape_relevo_eur_ano": relevo_eur,
-            "solape_relevo_pct": round(relevo_frac * 100, 2),
             "espera_sincronizacion_y_desplazamientos_eur_ano": resto_espera_sinc_eur,
             "nota": "Valoración proporcional sobre la nómina directa anual; no se suma al redondeo de nómina ni a la imputación proporcional de rechazos.",
+        },
+        "relevo_fuera_de_puesto_abierto": {
+            "horas_directas": relevo_h,
+            "margen_contratado_restante_h": h_contrato_dir - h_puesto_abierto_dir - relevo_h,
+            "porcentaje_contrato": round(relevo_frac * 100, 3),
+            "valor_proporcional_eur_ano": relevo_eur,
+            "nota": "Incluido en nómina. No se descuenta de la brecha de puesto abierto.",
         },
         "fraccion_rechazos_y_destructivas": {
             "ratio": round(frac_rech, 6),
