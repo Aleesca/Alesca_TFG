@@ -440,8 +440,8 @@ bastidores WIP en `SUP-02`. En `U-45-COM` (`5N/5N · 3,60 m`), `ALM-PT` ofrece
 ### Efecto del abastecimiento de culata en planta
 
 El [plan de entregas de PF-CUL-J](diseno-fabricacion-estudio.md#entregas-y-reserva-de-pf-cul-j)
-reserva 109 posiciones de protección y hasta 106 de ciclo en `ALM-ENT`. Una entrega de `21–22`
-bastidores (`25,2–26,4 m²`) rebasa los `24 m²` de `Q-REC-AL` y exige comprobar
+reserva 109 posiciones de protección y hasta 106 de ciclo en `ALM-ENT`. Una entrega completa
+de `26` bastidores (`31,2 m²`) rebasa los `24 m²` de `Q-REC-AL` y exige comprobar
 lotes pendientes o retener en origen.
 
 **La reposición cabe en el almacén.** El [balance de reposición](../scripts/simulacion/comprobar_reposicion_u45.py)
@@ -460,7 +460,7 @@ inventario completo. Mientras una pieza espera, su bastidor sigue lleno y
 queda un vacío menos por guardar. Si cada camión devuelve tantos vacíos como
 llenos trae, llenos y vacíos solo superan el nivel de reposición cuando la
 cola excede lo pendiente de recibir. Con 8 h de aviso el máximo conjunto es
-de 658 posiciones, 15 menos que las disponibles (`#/plan`). Se usan las 24
+de 660 posiciones, 13 menos que las disponibles (`#/plan`). Se usan las 24
 réplicas del DES de muelles.
 
 **Regla para autorizar o diferir una carga.** La unidad de cuenta es el
@@ -472,7 +472,7 @@ bastidor identificado, y cada uno se cuenta una vez.
    posición de inventario de una política de nivel objetivo (Silver, Pyke y Thomas,
    *Inventory and Production Management in Supply Chains*, 4.ª ed., 2017, cap. 6).
 2. Se autoriza lo que falte hasta 215 en culata y 216 en tapa y cigüeñal,
-   con un máximo de 22 bastidores por entrega. El resto queda en origen.
+   con un máximo de 26 bastidores por entrega. El resto queda en origen.
 3. La autorización se da entre 6 y 8 h productivas antes de la cita. Con 4 h
    o menos, una entrega puede coincidir con el pico y faltar sitio
    (`#/ocupacion_por_aviso_h`). El límite superior deja 1 h de holgura sobre
@@ -481,9 +481,9 @@ bastidor identificado, y cada uno se cuenta una vez.
    huecos libres más los vacíos que se llevará. Si no caben, se difiere el
    exceso. Los cuatro huecos de transferencia no se usan.
 
-El horario de cinco citas y el tamaño de 21 o 22 bastidores no necesitan
-cambios. El hueco nocturno de 6 h entre la última cita de una familia y la
-primera del día siguiente ya está incluido.
+El horario de cinco citas no cambia. En marcha normal, la entrega que cubre el
+hueco nocturno de 6 h va completa y las otras cuatro llevan de 20 a 22
+bastidores. Los viajes y el total diario son los mismos que con 22 por camión.
 
 **Plazo y retraso admisibles.** El aviso más la liberación, sin contar la
 estancia en muelle, no debe pasar de 13 h para conservar 109 bastidores de
@@ -500,20 +500,43 @@ citas.
 que la primera descarga tras el corte es a los 60 min. Si las tres familias
 compiten por las dos puertas de entrada, la tercera descarga espera una visita,
 que en `S4` ocupa 83,25 min: la autonomía baja a 23 h y a 24 h se agotan culata
-y cigüeñal (`#/por_carga_camion/22/puertas_compartidas`). Dos cortes de 24 h
+y cigüeñal (`#/por_carga_camion/26/puertas_compartidas`). Dos cortes de 24 h
 con camiones retenidos dan el mismo mínimo que uno si se separan 24 h o más; con
-12 h entre ambos se agota la reserva (`#/por_carga_camion/22/dos_cortes_24h_retenidos_liberados_min`).
+12 h entre ambos se agota la reserva (`#/por_carga_camion/26/dos_cortes_24h_retenidos_liberados_min`).
 Si el proveedor cancela las entregas, no hay camiones retenidos y la reserva se
-repone con las citas normales, 22 bastidores por entrega: un corte de 12 h tarda
-hasta 64 jornadas en recuperarse y uno de 24 h, 108. Dos cortes de 24 h con
-inicios separados 10, 30 y 90 jornadas hacen perder hasta 19,6, 15,2 y 2,0 h de
-admisión (`#/por_carga_camion/22/entregas_canceladas`). Con 26 bastidores por
-camión, que no está adoptado, la recuperación tarda 3–6 jornadas, ningún caso
-pierde admisión y el máximo conjunto es de 660 posiciones, frente a las 673
-disponibles (`#/por_carga_camion/26`). El balance alarga la descarga de más de
-22 bastidores en proporción a los 39 min de `MANIP_IN_MIN`, sin simular de
-nuevo la congestión de muelles. La carga máxima por camión queda pendiente
-de decidir.
+repone con las citas normales. Tras cancelar 12 o 24 h de entregas se recupera
+en 3–6 jornadas, y dos cancelaciones de 24 h con inicios separados 10, 30 o 90
+jornadas no hacen perder admisión (`#/por_carga_camion/26/entregas_canceladas`).
+
+**Carga de hasta 26 bastidores.** Se adopta para poder recuperar la reserva.
+Con 22 por camión, las cinco citas traen 110 bastidores diarios para un consumo
+de 109: la recuperación tarda hasta 108 jornadas y la segunda cancelación llega
+a costar 19,6 h de admisión (`#/por_carga_camion/22/entregas_canceladas`).
+[Ivanov (2019, §5.2)](https://doi.org/10.1016/j.cie.2018.10.043) describe el
+mismo efecto en otra red: sin capacidad de sobra no se recupera lo atrasado.
+Un [estudio en SEAT Martorell](https://hdl.handle.net/2117/100571) propone
+completar camiones a medio llenar con material del día siguiente, aunque
+excluye las urgencias.
+
+- *Espacio.* Los 26 bastidores ocupan 13,00 × 2,40 m de los 13,62 × 2,48 m
+  interiores de un [semirremolque estándar](https://www.lkw-walter.com/uk/en/products-and-services/combined-transport/equipment).
+- *Peso.* El cigüeñal es el caso más pesado, con 365 kg netos por bastidor. Con
+  una tara de 205 kg, la mayor de los bastidores metálicos de un
+  [catálogo de Tenneco](https://tspinfo.tenneco.com/SupplierManual/Packaging%20manual_EU_July_2014_Final.pdf#page=47),
+  más grandes que estos, son unas 14,8 t, por debajo de las 23,4 t admitidas en el estudio de SEAT.
+- *Sujeción.* Con 0,8 g de frenada y rozamiento 0,45 (UNE-EN 12195-1:2011),
+  esas 14,8 t empujan con 50,8 kN, algo más que los 50 kN que resiste como
+  máximo el frontal de una carrocería `L` (UNE-EN 12642:2017). Se exigen
+  alfombrillas antideslizantes de goma (rozamiento 0,6, 29,0 kN) o carrocería
+  `XL`. Quedan unos 62 cm detrás de la carga, que hay que calzar o amarrar:
+  el [RD 563/2017](https://www.boe.es/buscar/act.php?id=BOE-A-2017-6512)
+  considera deficiencia una separación de más de 15 cm a la pared que sujeta.
+- *Descarga.* El balance alarga los 39 min de `MANIP_IN_MIN` en proporción a los
+  bastidores que pasan de 22, hasta 46 min. No se ha vuelto a simular la
+  congestión de los muelles.
+
+Si el transportista no acepta los 26, la alternativa es un viaje urgente
+adicional tras cada cancelación, que no está ensayado.
 
 **Compromisos que habría que acordar.** El cálculo los supone y no los
 demuestra:
@@ -523,12 +546,15 @@ demuestra:
   [unos 3 días laborables](https://besgroup.com/services/testing/destructive-testing/mechanical-testing/tensile-testing/)
   para ese ensayo, más que la reserva completa.
 - Con Calidad, terminar los demás controles de recepción en 4 h. Retener una
-  entrega de 22 bastidores equivale a perder 4,8 h de cobertura. Las 4 h
+  entrega de 26 bastidores equivale a perder 5,7 h de cobertura. Las 4 h
   cubren el control documental y la aceptación del lote. La comprobación
   unitaria de `CUL-R` se hace después, al ritmo de la línea, y ya está en el
   DES. Los bastidores esperan en su posición mientras tanto.
 - Con el transportista, respetar la cita y avisar del retraso. Los retrasos
-  ensayados llegan a 90 min, más la espera en playa y muelle.
+  ensayados llegan a 90 min, más la espera en playa y muelle. Confirmar
+  también el reparto de la carga entre ejes con 26 bastidores, para el que no
+  se ha encontrado diagrama, la carrocería certificada, los puntos de amarre y
+  la tara real del bastidor. Es una limitación del estudio.
 
 **Retirada de vacíos.** Se adopta como operación normal que el camión que
 entrega se lleve los vacíos, en una ruta dedicada con cinco viajes diarios por
@@ -537,7 +563,7 @@ describe viajes de vuelta con bastidores vacíos. El
 [manual logístico de Faurecia](https://www.forvia.com/sites/default/files/2024-02/Supplier%20Logistics%20Manual%20for%20%20the%20United%20States.pdf#page=14)
 asigna la devolución a quien tenga a su cargo el transporte, así que se
 incluye en ese contrato. El balance no ensaya viajes sin retirada. En el pico,
-22 vacíos sin recoger superarían el espacio (658 + 22 frente a 673).
+26 vacíos sin recoger superarían el espacio (660 + 26 frente a 673).
 
 ### Jornada punta del frente oeste U-45-COM
 

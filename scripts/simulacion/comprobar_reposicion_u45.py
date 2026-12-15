@@ -28,8 +28,8 @@ COLAS = {"culata": ("CUL", 1, 1), "tapa": ("TAP", 1, 1), "cigüeñal": ("CIG", 1
 MIN_DIA = muelles.JORNADA_MIN
 REPLICAS = muelles.REPLICAS_BASE
 PIEZAS = plazo.espacio()["piezas_por_bastidor"]
-CARGA_MAX = 22
-PLAZAS_CAMION = 26
+# Una capa completa del semirremolque, también para los vacíos que se lleva.
+CARGA_MAX = 26
 # Bastidores por camión a los que corresponde MANIP_IN_MIN en el DES de muelles.
 CARGA_DES = 22
 # Plazo supuesto entre autorizar un envío y su cita, y entre descargarlo y liberarlo.
@@ -364,7 +364,7 @@ def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None):
     for i in orden:
         debidos += cantidades[i]
         listos = vaciados[int(descargas[i])] if descargas[i] < n else 0
-        retirados.append(max(0, min(PLAZAS_CAMION, debidos - devueltos, int(listos) - devueltos)))
+        retirados.append(max(0, min(CARGA_MAX, debidos - devueltos, int(listos) - devueltos)))
         devueltos += retirados[-1]
     llenos = inicial + acumular(descargas, cantidades) - admitidos + espera
     return {
@@ -617,7 +617,7 @@ def analizar(trayectorias):
         "liberados_min_por_corte_h": cortes,
         "por_carga_camion": {
             str(carga): reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto)
-            for carga in (CARGA_MAX, PLAZAS_CAMION)
+            for carga in (CARGA_DES, CARGA_MAX)
         },
         "margen_por_corte": resumir_cortes(trayectorias.get("desabastecimiento", {})),
         "rearranque_con_proteccion": rearranque,
