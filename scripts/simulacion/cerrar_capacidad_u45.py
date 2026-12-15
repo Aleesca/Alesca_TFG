@@ -12,6 +12,7 @@ import math
 import os
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import asdict
 
 import almacen_datos as datos
 import modelo_rechazo_produccion as rechazo
@@ -20,12 +21,18 @@ from contrastar_disponibilidad_estocastica import RECURSOS_MANUALES
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import Politica
 from simulacion_estocastica.muestreo import flujos
+from simulacion_estocastica.resultados import estimar
 
 DESTINO = "data/fabricacion/resultados/cierre-capacidad-u45.json"
 BUENAS = rechazo.calcular()["buenas_por_familia"]
 PIEZAS = 9000
+PIEZAS_CIERRE = 18000
 PIEZAS_REINICIO = 1800
 REPLICAS = 12
+REPLICAS_CIERRE = 12
+CADENCIA_CIERRE_ALT_A = 53.906
+HORAS_ADICIONALES_ALT_B = 10.6
+HORAS_CIVILES_ANUALES = 8760.0
 MARGENES_NOMINAL = (1.0, 1.02, 1.04, 1.06)
 MARGENES_AVERIAS = (1.0, 1.02, 1.04)
 
@@ -149,16 +156,23 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
             continue
         unidades = unidades_por_tipo[tipo](nombre)
         capacidad = {}
+        capacidad_sin_reserva = {}
         for escenario, disponibilidad in disponibilidades.items():
             if tipo == "puesto":
                 factor = (
                     fraccion_manual if nombre in RECURSOS_MANUALES else disponibilidad
                 )
+                factor_sin_res = (
+                    1.0 if nombre in RECURSOS_MANUALES else disponibilidad
+                )
             elif tipo == "personal":
                 factor = 1 - piloto.PAUSA_S / piloto.TURNO_S
+                factor_sin_res = 1.0
             else:
                 factor = 1.0
+                factor_sin_res = 1.0
             capacidad[escenario] = unidades * 3600 * factor / total
+            capacidad_sin_reserva[escenario] = unidades * 3600 * factor_sin_res / total
         restricciones.append(
             {
                 "tipo": tipo,
@@ -166,6 +180,7 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
                 "unidades": unidades,
                 "carga_s_por_entrada": dict(por_familia),
                 "capacidad_pz_h": capacidad,
+                "capacidad_sin_reserva_manual_pz_h": capacidad_sin_reserva,
                 "holgura_pct": {
                     e: 100 * (c / objetivo - 1) for e, c in capacidad.items()
                 },
@@ -185,16 +200,80 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
     return {"cuello_por_familia": cuellos, "restricciones": restricciones}
 
 
+def _metricas_ventana(cortes_por_hora, ini_h, med_h, fin_h):
+    """Calcula caudal, mitades, balance de WIP y pendiente OLS en [ini_h, fin_h]."""
+    ini, med, fin = cortes_por_hora[ini_h], cortes_por_hora[med_h], cortes_por_hora[fin_h]
+    cortes_v = [
+        cortes_por_hora[h]
+        for h in sorted(cortes_por_hora)
+        if ini_h <= h <= fin_h
+    ]
+    horas = [s["hora"] for s in cortes_v]
+    n = len(horas)
+    sh = math.fsum(horas)
+    sh2 = math.fsum(h * h for h in horas)
+    denom = n * sh2 - sh * sh
+    salida = {}
+    for f in det.FAMILIAS:
+        w = [s["wip"][f] for s in cortes_v]
+        sw = math.fsum(w)
+        shw = math.fsum(h * wi for h, wi in zip(horas, w, strict=True))
+        pendiente = (n * shw - sh * sw) / denom if (n >= 2 and denom) else 0.0
+        salida[f] = {
+            "tramos": [
+                {
+                    "inicio_h": a["hora"],
+                    "fin_h": b["hora"],
+                    "caudal_pz_h": (b["salidas"][f] - a["salidas"][f])
+                    / (b["hora"] - a["hora"]),
+                    "wip_inicio": a["wip"][f],
+                    "wip_fin": b["wip"][f],
+                }
+                for a, b in ((ini, med), (med, fin))
+            ],
+            "caudal_pz_h": (fin["salidas"][f] - ini["salidas"][f])
+            / (fin["hora"] - ini["hora"]),
+            "wip_inicio": ini["wip"][f],
+            "wip_fin": fin["wip"][f],
+            "delta_wip": fin["wip"][f] - ini["wip"][f],
+            "pendiente_wip_pz_h": pendiente,
+        }
+    return salida
+
+
 def _correr_caso(argumentos):
     """Ejecuta una trayectoria y devuelve solo lo que usa el cierre."""
-    clave, politica, entradas, piezas, rng, con_estabilidad = argumentos
-    resultado, _, _ = piloto._correr(entradas, piezas, politica, rng)
+    clave, politica, entradas, piezas, rng, con_estabilidad, corte_eval_s = argumentos
+    resultado, _, _ = piloto._correr(
+        entradas, piezas, politica, rng, corte_eval_s=corte_eval_s
+    )
     salida = {
         "arranque_y_vaciado": resultado["arranque_y_vaciado"],
         "picos": resultado["picos"],
+        "horas_llegadas": resultado["horas_llegadas"],
+        "hora_corte_evaluacion": resultado["hora_corte_evaluacion"],
+        "entradas_por_familia": resultado["entradas_por_familia"],
+        "salidas_al_corte": resultado["salidas_al_corte"],
+        "wip_al_corte": resultado["wip_al_corte"],
+        "retenidas_al_corte": resultado["retenidas_al_corte"],
+        "horas_hasta_ultima_salida": resultado["horas_hasta_ultima_salida"],
+        "horas_hasta_vaciado_operativo": resultado["horas_hasta_vaciado_operativo"],
+        "regimen_39_2": resultado["regimen_39_2"],
+        "laboratorio": resultado["laboratorio"],
     }
     if con_estabilidad:
-        salida["estabilidad"] = piloto._tramos(resultado)
+        cortes_turno = [s for s in resultado["cortes"] if (s["hora"] / 8).is_integer()]
+        por_hora = {round(s["hora"]): s for s in cortes_turno}
+        if 16 in por_hora and 88 in por_hora and 160 in por_hora:
+            salida["estabilidad"] = _metricas_ventana(por_hora, 16, 88, 160)
+        else:
+            salida["estabilidad"] = piloto._tramos(resultado)
+        if 16 in por_hora and 152 in por_hora and 184 in por_hora and 320 in por_hora:
+            salida["ventanas_largas"] = {
+                "ciclo_1_16_152h": _metricas_ventana(por_hora, 16, 80, 152),
+                "ciclo_2_184_320h": _metricas_ventana(por_hora, 184, 248, 320),
+                "combinada_16_320h": _metricas_ventana(por_hora, 16, 168, 320),
+            }
     return clave, salida
 
 
@@ -246,14 +325,241 @@ def _resumir_averias(corridas):
     }
 
 
-def calcular(*, replicas=REPLICAS, procesos=1):
-    """Reúne el balance anual, las cotas estáticas y el barrido de cadencia."""
-    entradas = piloto._entradas(lavado_dedicado=True)
-    rutas, parque, takt, opciones = entradas
-    dimensionado = datos.load(det.RECUENTO)
+def _resumir_resolucion_y_sesgo(corridas_por_alt, cupos_info):
+    """Separa incertidumbre estadística (IC95) vs sesgo de ventana en las corridas largas (334 h)."""
+    margen_critico = cupos_info["margen_cig_pz_h"]
+    resumen = {}
+    for alt_id, por_esc in corridas_por_alt.items():
+        res_alt = {}
+        for esc_id in ("A996_base", "A980_ZF"):
+            corridas = por_esc[esc_id]
+            por_fam = {}
+            for f in det.FAMILIAS:
+                w1 = [c["ventanas_largas"]["ciclo_1_16_152h"][f]["caudal_pz_h"] for c in corridas]
+                w2 = [c["ventanas_largas"]["ciclo_2_184_320h"][f]["caudal_pz_h"] for c in corridas]
+                comb = [c["ventanas_largas"]["combinada_16_320h"][f]["caudal_pz_h"] for c in corridas]
+                pend = [c["ventanas_largas"]["combinada_16_320h"][f]["pendiente_wip_pz_h"] for c in corridas]
+                dwip = [c["ventanas_largas"]["combinada_16_320h"][f]["delta_wip"] for c in corridas]
+                est_w1 = estimar(w1)
+                est_w2 = estimar(w2)
+                est_comb = estimar(comb)
+                est_pend = estimar(pend)
+                semi_comb = (
+                    (est_comb.ic95_sup - est_comb.ic95_inf) / 2.0
+                    if est_comb.ic95_inf is not None
+                    else 0.0
+                )
+                n_req = (
+                    math.ceil((1.96 * est_comb.desviacion / margen_critico) ** 2)
+                    if margen_critico > 0
+                    else None
+                )
+                sesgo_ventana = est_w2.media - est_w1.media
+                por_fam[f] = {
+                    "ciclo_1_16_152h": asdict(est_w1),
+                    "ciclo_2_184_320h": asdict(est_w2),
+                    "combinada_16_320h": asdict(est_comb),
+                    "sesgo_entre_ventanas_w2_menos_w1_pz_h": round(sesgo_ventana, 4),
+                    "incertidumbre_estadistica_semi_ic95_pz_h": round(semi_comb, 4),
+                    "pendiente_wip_304h_pz_h": asdict(est_pend),
+                    "delta_wip_304h_medio_pz": round(sum(dwip) / len(dwip), 2),
+                    "pendiente_positiva_significativa": (
+                        est_pend.ic95_inf is not None and est_pend.ic95_inf > 0
+                    ),
+                    "replicas_necesarias_para_resolver_margen": n_req,
+                }
+            res_alt[esc_id] = por_fam
+        resumen[alt_id] = res_alt
+    return resumen
 
-    def a_cadencia(margen):
-        return rutas, parque, takt / margen, opciones
+
+def _resumir_regimen_39_2(corridas):
+    """Promedia las métricas de horas y utilización en régimen de 39+2 para Costes."""
+    regs = [c["regimen_39_2"] for c in corridas if c.get("regimen_39_2")]
+    if not regs:
+        return None
+    n = len(regs)
+    grupos = list(regs[0]["personal"]["por_grupo"])
+    flotas = list(regs[0].get("manutencion_flota_utilizacion_pct", {}))
+    return {
+        "ventana_h": f"{regs[0]['ventana_inicio_h']:.0f}-{regs[0]['ventana_fin_h']:.0f}",
+        "duracion_ventana_h": regs[0]["duracion_h"],
+        "maquinas": {
+            "proceso_total_h": round(sum(r["maquinas"]["proceso_total_h"] for r in regs) / n, 2),
+            "preparacion_total_h": round(sum(r["maquinas"]["preparacion_total_h"] for r in regs) / n, 2),
+            "bloqueo_total_h": round(sum(r["maquinas"]["bloqueo_total_h"] for r in regs) / n, 2),
+            "reparacion_total_h": round(sum(r["maquinas"]["reparacion_total_h"] for r in regs) / n, 2),
+            "espera_mantenimiento_total_h": round(sum(r["maquinas"]["espera_mantenimiento_total_h"] for r in regs) / n, 2),
+        },
+        "personal_39_2": {
+            "directos_por_turno": regs[0]["personal"]["directos_por_turno"],
+            "horas_reserva_manual_h_persona": round(sum(r["personal"]["horas_reserva_manual_h_persona"] for r in regs) / n, 2),
+            "horas_espera_h_persona": round(sum(r["personal"]["horas_espera_h_persona"] for r in regs) / n, 2),
+            "horas_desplazamiento_est_h_persona": round(sum(r["personal"]["horas_desplazamiento_est_h_persona"] for r in regs) / n, 2),
+            "utilizacion_manual_directos_pct": round(sum(r["personal"]["utilizacion_manual_directos_pct"] for r in regs) / n, 2),
+            "utilizacion_con_desplazamiento_pct": round(sum(r["personal"]["utilizacion_con_desplazamiento_pct"] for r in regs) / n, 2),
+            "por_grupo": {
+                g: {
+                    "dotacion": regs[0]["personal"]["por_grupo"][g]["dotacion"],
+                    "utilizacion_manual_sobre_turno_pct": round(
+                        sum(r["personal"]["por_grupo"][g]["utilizacion_manual_sobre_turno_pct"] for r in regs) / n,
+                        2,
+                    ),
+                }
+                for g in grupos
+            },
+        },
+        "manutencion_flota_utilizacion_pct": {
+            g: round(sum(r["manutencion_flota_utilizacion_pct"][g] for r in regs) / n, 2)
+            for g in flotas
+            if regs[0]["manutencion_flota_utilizacion_pct"][g] is not None
+        },
+    }
+
+
+def _evaluar_alternativa_anual(
+    nombre,
+    cadencia_pz_h,
+    horas_productivas,
+    takt_alt,
+    perdidas,
+    cupos,
+    corridas_por_esc,
+    calidad,
+):
+    """Evalúa una alternativa con parada de entradas por cupo y vaciado hasta fecha de corte."""
+    eta = calidad["calidad_estimada"]
+    p_eta = calidad["rechazo_estimado"]
+    p_u = calidad["rechazo_limite_superior"]
+    exigida = 1 - calidad["alpha_produccion_por_familia"]
+
+    por_familia = {}
+    for f in det.FAMILIAS:
+        cupo = cupos[f]
+        muestras = muestras_destructivas(f, cupo)
+        brutas_posibles = math.floor(horas_productivas * 3600.0 / takt_alt - perdidas[f])
+        t_ult_ent_h = (cupo + perdidas[f]) * takt_alt / 3600.0
+        margen_corte_h = horas_productivas - t_ult_ent_h
+
+        r0 = corridas_por_esc["R0_nominal"][0]
+        wip_corte_r0 = r0["wip_al_corte"][f]
+        # En escenario de vaciado completo sin WIP inicial, el WIP retenido al corte falta al cierre.
+        entregables_sin_wip_r0 = max(0, cupo - wip_corte_r0)
+        muestras_sin_wip = muestras_destructivas(f, entregables_sin_wip_r0)
+
+        des_eval = {}
+        for esc_id in ("A996_base", "A980_ZF"):
+            cs = corridas_por_esc[esc_id]
+            caudales = [c["ventanas_largas"]["combinada_16_320h"][f]["caudal_pz_h"] for c in cs]
+            est_c = estimar(caudales)
+            cap_des_media = min(cupo, math.floor(est_c.media * horas_productivas - perdidas[f]))
+            ic_inf = est_c.media if est_c.ic95_inf is None else est_c.ic95_inf
+            cap_des_ic_inf = min(cupo, math.floor(ic_inf * horas_productivas - perdidas[f]))
+            mu_m = muestras_destructivas(f, cap_des_media)
+            mu_inf = muestras_destructivas(f, cap_des_ic_inf)
+            p_pu_media = rechazo.binomial_cdf(cap_des_media - BUENAS - mu_m, cap_des_media, p_u)
+            p_pu_inf = rechazo.binomial_cdf(cap_des_ic_inf - BUENAS - mu_inf, cap_des_ic_inf, p_u)
+            sal_corte_media = sum(c["salidas_al_corte"][f] for c in cs) / len(cs)
+            wip_corte_media = sum(c["wip_al_corte"][f] for c in cs) / len(cs)
+            des_eval[esc_id] = {
+                "caudal_des_304h_media_pz_h": round(est_c.media, 4),
+                "caudal_des_304h_ic95_inf_pz_h": round(ic_inf, 4),
+                "salidas_al_corte_sim_18000_media": round(sal_corte_media, 2),
+                "wip_al_corte_sim_media_pz": round(wip_corte_media, 2),
+                "capacidad_anual_efectiva_media_brutas": cap_des_media,
+                "capacidad_anual_efectiva_ic95_inf_brutas": cap_des_ic_inf,
+                "deficit_vs_cupo_des_media_pz": max(0, cupo - cap_des_media),
+                "probabilidad_p_U_des_media": p_pu_media,
+                "probabilidad_p_U_des_ic95_inf": p_pu_inf,
+                "cumple_09917_des_media": p_pu_media >= exigida,
+                "cumple_09917_des_ic95_inf": p_pu_inf >= exigida,
+            }
+
+        prob_ciclico_pu = rechazo.binomial_cdf(cupo - BUENAS - muestras, cupo, p_u)
+        prob_sin_wip_pu = rechazo.binomial_cdf(
+            entregables_sin_wip_r0 - BUENAS - muestras_sin_wip,
+            entregables_sin_wip_r0,
+            p_u,
+        )
+        por_familia[f] = {
+            "perdida_transicion_piezas": round(perdidas[f], 3),
+            "brutas_calendario_menos_transicion_floor": brutas_posibles,
+            "cupo_entradas_parada": cupo,
+            "muestras_destructivas": muestras,
+            "entregables_esperadas_eta": math.floor(cupo * eta) - muestras,
+            "hora_ultima_entrada_h": round(t_ult_ent_h, 3),
+            "margen_calendario_antes_corte_h": round(margen_corte_h, 3),
+            "cierre_corte_nominal_r0": {
+                "entradas_sim_18000": r0["entradas_por_familia"][f],
+                "salidas_liberadas_al_corte": r0["salidas_al_corte"][f],
+                "wip_al_corte_piezas": wip_corte_r0,
+                "cumple_vaciado_antes_de_corte": wip_corte_r0 == 0,
+            },
+            "criterio_entrega_p_U": {
+                "probabilidad_exigida": exigida,
+                "balance_ciclico_nominal": {
+                    "probabilidad_eta": rechazo.binomial_cdf(
+                        cupo - BUENAS - muestras, cupo, p_eta
+                    ),
+                    "probabilidad_p_U": prob_ciclico_pu,
+                    "cumple_09917": prob_ciclico_pu >= exigida,
+                },
+                "cierre_sin_wip_inicial_al_corte": {
+                    "salidas_sin_wip_inicial": entregables_sin_wip_r0,
+                    "probabilidad_p_U": prob_sin_wip_pu,
+                    "cumple_09917": prob_sin_wip_pu >= exigida,
+                },
+                "des_integrado": des_eval,
+            },
+        }
+
+    return {
+        "nombre": nombre,
+        "cadencia_pz_h": round(cadencia_pz_h, 6),
+        "takt_s": round(takt_alt, 6),
+        "horas_productivas_anuales": horas_productivas,
+        "horas_civiles_anuales": HORAS_CIVILES_ANUALES,
+        "por_familia": por_familia,
+        "regimen_39_2": {
+            "R0_nominal": corridas_por_esc["R0_nominal"][0]["regimen_39_2"],
+            "A996_base": _resumir_regimen_39_2(corridas_por_esc["A996_base"]),
+            "A980_ZF": _resumir_regimen_39_2(corridas_por_esc["A980_ZF"]),
+        },
+    }
+
+
+def _cupos_ventana(cadenas, cupos, horas, takt, perdidas):
+    """Conserva el margen anual de entradas y evita dejar transportes incompletos."""
+    cantidades = {}
+    for f in det.FAMILIAS:
+        carga = math.lcm(
+            *(t.carga for (fam, _), tramos in cadenas.items() if fam == f for t in tramos)
+        )
+        disponibles = math.floor(horas * 3600 / takt - perdidas[f])
+        objetivo = PIEZAS_CIERRE - max(0, disponibles - cupos[f])
+        cantidades[f] = objetivo // carga * carga
+    return cantidades, PIEZAS_CIERRE * takt
+
+
+def calcular(*, replicas=REPLICAS, replicas_cierre=REPLICAS_CIERRE, procesos=1):
+    """Reúne balance anual, alternativas A vs B con cupo, resolución DES y barrido."""
+    entradas = piloto._entradas(
+        lavado_dedicado=True,
+        enlaces_cul01_completos=True,
+        flota_cul01_pool=True,
+        con_retencion_max=True,
+        agrupacion_traslado_lab=4,
+    )
+    rutas, parque, takt_nom, opciones = entradas
+    dimensionado = datos.load(det.RECUENTO)
+    calidad = rechazo.calcular()
+
+    def a_takt(takt_val):
+        return rutas, parque, takt_val, opciones
+
+    takt_alt_a = 3600.0 / CADENCIA_CIERRE_ALT_A
+    takt_alt_b = takt_nom
+    margen_alt_a = takt_nom / takt_alt_a
 
     with ProcessPoolExecutor(max_workers=procesos) as executor:
         corridas = defaultdict(list)
@@ -262,61 +568,172 @@ def calcular(*, replicas=REPLICAS, procesos=1):
             for clave, corrida in executor.map(_correr_caso, tareas):
                 corridas[clave].append(corrida)
 
+        # 1. Transiciones nominales para Alternativa B (takt nominal) y Alternativa A (53,906 pz/h)
         correr(
             [
-                (("reinicio", 1.0), Politica(), entradas, PIEZAS_REINICIO, None, False),
-                (("R0_nominal", 1.0), Politica(), entradas, PIEZAS, None, True),
+                (("reinicio_B", 1.0), Politica(), entradas, PIEZAS_REINICIO, None, False, None),
+                (("R0_nominal", 1.0), Politica(), entradas, PIEZAS, None, True, None),
+                (("reinicio_A", margen_alt_a), Politica(), a_takt(takt_alt_a), PIEZAS_REINICIO, None, False, None),
+                (("R0_nominal", margen_alt_a), Politica(), a_takt(takt_alt_a), PIEZAS, None, True, None),
             ]
         )
-        perdidas = piloto._perdida_transicion(
-            corridas["R0_nominal", 1.0][0], corridas["reinicio", 1.0][0], takt
+        perdidas_b = piloto._perdida_transicion(
+            corridas["R0_nominal", 1.0][0], corridas["reinicio_B", 1.0][0], takt_alt_b
         )
-        balance = balance_anual(perdidas, takt)
-        # La familia más exigente fija la cadencia común que cubre la reserva.
+        perdidas_a = piloto._perdida_transicion(
+            corridas["R0_nominal", margen_alt_a][0],
+            corridas["reinicio_A", margen_alt_a][0],
+            takt_alt_a,
+        )
+        balance = balance_anual(perdidas_b, takt_nom)
+        cupos = {
+            f: balance["por_familia"][f]["requerido"]["p_U"]["entradas"]
+            for f in det.FAMILIAS
+        }
         requerida = max(
             familia["requerido"]["p_U"]["cadencia_necesaria_pz_h"]
             for familia in balance["por_familia"].values()
         )
-        margen_requerido = requerida * takt / 3600
-        margenes_nominal = sorted({*MARGENES_NOMINAL, margen_requerido})
-        margenes_averias = sorted({*MARGENES_AVERIAS, margen_requerido})
-        correr(
-            [
-                *(
-                    (("R0_nominal", m), Politica(), a_cadencia(m), PIEZAS, None, True)
-                    for m in margenes_nominal
-                    if m != 1.0
-                ),
-                *(
-                    (
-                        (escenario["id"], m),
-                        piloto._politica_u45_disponibilidad(parque, escenario),
-                        a_cadencia(m),
-                        PIEZAS,
-                        rng,
-                        True,
-                    )
-                    for escenario in piloto.CASOS_ALEATORIOS
-                    for m in margenes_averias
-                    for rng in flujos(piloto.SEMILLA, replicas)
-                ),
-            ]
+        margenes_nominal = sorted({*MARGENES_NOMINAL, margen_alt_a})
+        margenes_averias = sorted({*MARGENES_AVERIAS, margen_alt_a})
+
+        cupos_sim_a, corte_sim_a_s = _cupos_ventana(
+            opciones["cadenas"], cupos, piloto.HORAS_ANUALES, takt_alt_a, perdidas_a
         )
+        cupos_sim_b, corte_sim_b_s = _cupos_ventana(
+            opciones["cadenas"], cupos, piloto.HORAS_ANUALES + HORAS_ADICIONALES_ALT_B,
+            takt_alt_b, perdidas_b,
+        )
+
+        # 2. Barrido en 9.000 para los márgenes altos (+2%, +4%, +6% nominal) y largos (18.000) para Alt A y Alt B
+        tareas = [
+            *(
+                (("R0_nominal", m), Politica(), a_takt(takt_nom / m), PIEZAS, None, True, None)
+                for m in margenes_nominal
+                if m not in (1.0, margen_alt_a)
+            ),
+            (("alt_A", "R0_nominal"), Politica(), a_takt(takt_alt_a), cupos_sim_a, None, True, corte_sim_a_s),
+            (("alt_B", "R0_nominal"), Politica(), a_takt(takt_alt_b), cupos_sim_b, None, True, corte_sim_b_s),
+            *(
+                (
+                    (esc["id"], m),
+                    piloto._politica_u45_disponibilidad(parque, esc),
+                    a_takt(takt_nom / m),
+                    PIEZAS,
+                    rng,
+                    True,
+                    None,
+                )
+                for esc in piloto.CASOS_ALEATORIOS
+                for m in margenes_averias
+                if m not in (1.0, margen_alt_a)
+                for rng in flujos(piloto.SEMILLA, replicas)
+            ),
+            *(
+                (
+                    ("alt_A", esc["id"]),
+                    piloto._politica_u45_disponibilidad(parque, esc),
+                    a_takt(takt_alt_a),
+                    cupos_sim_a,
+                    rng,
+                    True,
+                    corte_sim_a_s,
+                )
+                for esc in piloto.CASOS_ALEATORIOS
+                for rng in flujos(piloto.SEMILLA, replicas_cierre)
+            ),
+            *(
+                (
+                    ("alt_B", esc["id"]),
+                    piloto._politica_u45_disponibilidad(parque, esc),
+                    a_takt(takt_alt_b),
+                    cupos_sim_b,
+                    rng,
+                    True,
+                    corte_sim_b_s,
+                )
+                for esc in piloto.CASOS_ALEATORIOS
+                for rng in flujos(piloto.SEMILLA, replicas_cierre)
+            ),
+        ]
+        correr(tareas)
+
+    # Reutilizamos las réplicas de 18.000 (ventana ciclo 1 [16, 160 h]) en barrido_cadencia para 1.0 y Alt A
+    corridas_por_alt = {
+        "alternativa_A": {
+            "R0_nominal": corridas["alt_A", "R0_nominal"],
+            "A996_base": corridas["alt_A", "A996_base"],
+            "A980_ZF": corridas["alt_A", "A980_ZF"],
+        },
+        "alternativa_B": {
+            "R0_nominal": corridas["alt_B", "R0_nominal"],
+            "A996_base": corridas["alt_B", "A996_base"],
+            "A980_ZF": corridas["alt_B", "A980_ZF"],
+        },
+    }
+    for esc in piloto.CASOS_ALEATORIOS:
+        corridas[esc["id"], 1.0] = corridas_por_alt["alternativa_B"][esc["id"]]
+        corridas[esc["id"], margen_alt_a] = corridas_por_alt["alternativa_A"][esc["id"]]
+
+    alt_a_res = _evaluar_alternativa_anual(
+        "Alternativa_A_cadencia_cierre",
+        CADENCIA_CIERRE_ALT_A,
+        piloto.HORAS_ANUALES,
+        takt_alt_a,
+        perdidas_a,
+        cupos,
+        corridas_por_alt["alternativa_A"],
+        calidad,
+    )
+    alt_b_res = _evaluar_alternativa_anual(
+        "Alternativa_B_ampliacion_calendario",
+        3600.0 / takt_alt_b,
+        piloto.HORAS_ANUALES + HORAS_ADICIONALES_ALT_B,
+        takt_alt_b,
+        perdidas_b,
+        cupos,
+        corridas_por_alt["alternativa_B"],
+        calidad,
+    )
+    resolucion_ventana = _resumir_resolucion_y_sesgo(
+        corridas_por_alt,
+        {"margen_cig_pz_h": abs(balance["por_familia"]["CIG"]["margen_entregables"]) / piloto.HORAS_ANUALES},
+    )
 
     return {
         "configuracion": {
             "layout": "U-45-COM",
+            "modelo_piloto": "integrado_39_2_6_enlaces_qtap_6_bast_lab_lote4",
             "dotacion": opciones["dotacion"],
-            "takt_s": takt,
-            "cadencia_nominal_pz_h": 3600 / takt,
+            "takt_s": takt_nom,
+            "cadencia_nominal_pz_h": 3600 / takt_nom,
             "horas_anuales": piloto.HORAS_ANUALES,
+            "horas_civiles_anuales": HORAS_CIVILES_ANUALES,
             "buenas_objetivo_por_familia": BUENAS,
+            "cupos_entradas_p_U": cupos,
             "cadencia_requerida_reserva_pz_h": requerida,
+            "cadencia_cierre_alt_a_pz_h": CADENCIA_CIERRE_ALT_A,
+            "horas_adicionales_alt_b": HORAS_ADICIONALES_ALT_B,
+            "horas_exactas_alt_b": balance["por_familia"]["CIG"]["requerido"]["p_U"][
+                "horas_necesarias_al_takt"
+            ],
             "semilla": piloto.SEMILLA,
             "replicas": replicas,
-            "entradas_por_familia_y_trayectoria": PIEZAS,
+            "replicas_cierre_largo": replicas_cierre,
+            "entradas_barrido_9k": PIEZAS,
+            "entradas_cierre_largo_18k": PIEZAS_CIERRE,
         },
         "balance_anual": balance,
+        "comparativa_alternativas_balance_anual": {
+            "criterio_entrega": (
+                f"{BUENAS} buenas por familia con probabilidad mínima "
+                f"{balance['probabilidad_exigida_por_familia']:.8f} "
+                f"bajo p_U = {balance['rechazo_cota_superior_p_U']:.6f}"
+            ),
+            "alternativa_A_cadencia_cierre": alt_a_res,
+            "alternativa_B_ampliacion_calendario": alt_b_res,
+        },
+        "resolucion_estadistica_y_sesgo_ventana": resolucion_ventana,
         "capacidad_estatica": capacidad_estatica(
             entradas,
             {
@@ -329,7 +746,7 @@ def calcular(*, replicas=REPLICAS, procesos=1):
             "R0_nominal": [
                 {
                     "margen_cadencia": m,
-                    "cadencia_pz_h": 3600 * m / takt,
+                    "cadencia_pz_h": 3600 * m / takt_nom,
                     "familias": _resumir_nominal(corridas["R0_nominal", m][0]),
                     "colas_recurso_maximas": _colas_mayores(corridas["R0_nominal", m]),
                 }
@@ -339,7 +756,7 @@ def calcular(*, replicas=REPLICAS, procesos=1):
                 escenario["id"]: [
                     {
                         "margen_cadencia": m,
-                        "cadencia_pz_h": 3600 * m / takt,
+                        "cadencia_pz_h": 3600 * m / takt_nom,
                         **_resumir_averias(corridas[escenario["id"], m]),
                     }
                     for m in margenes_averias
@@ -349,13 +766,13 @@ def calcular(*, replicas=REPLICAS, procesos=1):
         },
         "limites": [
             (
-                f"Cada trayectoria cubre {PIEZAS:,} entradas por familia "
-                f"(unas {round(PIEZAS * takt / 3600)} h al takt); "
-                f"no simula las {piloto.HORAS_ANUALES:,} h."
+                f"El barrido corto cubre {PIEZAS:,} entradas y el largo hasta {PIEZAS_CIERRE:,} "
+                f"por familia. La simulación reduce los cupos a cargas completas y mide el saldo al corte. "
+                f"El balance anual usa cupos exactos y no simula las {piloto.HORAS_ANUALES:,} h enteras."
             ).replace(",", "."),
-            "La pérdida de transición procede del único cierre de agosto y del nominal; otras paradas de planta no se modelan.",
-            "La capacidad estática es una cota por recurso sin colas, lotes, caminatas del personal ni acoplamiento entre recursos.",
-            "Sin datos empíricos de planta o proveedor; preventivo fuera del piloto; sin conflictos dinámicos de tráfico, no conformidades ni retornos de calidad.",
+            "La pérdida de transición procede del único cierre de agosto y del nominal; otras paradas de planta e interrupciones de suministro se contrastan aparte en el piloto P2.",
+            "La capacidad estática es una cota por recurso sin colas, lotes, caminatas del personal ni acoplamiento; distingue f=0,85 (reserva de diseño) de f=1,0 (tiempos directos en el DES).",
+            "Sin datos empíricos de planta o proveedor; preventivo fuera del piloto; la sensibilidad de retornos de calidad y tráfico en los 8 cruces se evalúa aparte sin duplicar la reserva.",
         ],
     }
 
@@ -364,11 +781,14 @@ def main():
     """Ejecuta el cierre, lo publica en SQLite y lo emite en la salida estándar."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--replicas", default=REPLICAS, type=int)
-    p.add_argument("--procesos", default=min(16, os.cpu_count() or 1), type=int)
+    p.add_argument("--replicas-cierre", default=REPLICAS_CIERRE, type=int)
+    p.add_argument("--procesos", default=min(24, os.cpu_count() or 1), type=int)
     a = p.parse_args()
-    if a.replicas < 2 or a.procesos < 1:
+    if a.replicas < 2 or a.replicas_cierre < 2 or a.procesos < 1:
         p.error("se requieren al menos dos réplicas y un proceso")
-    informe = calcular(replicas=a.replicas, procesos=a.procesos)
+    informe = calcular(
+        replicas=a.replicas, replicas_cierre=a.replicas_cierre, procesos=a.procesos
+    )
     datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
     print(json.dumps(informe, ensure_ascii=False, indent=2))
 
