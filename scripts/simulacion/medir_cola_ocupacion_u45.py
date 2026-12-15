@@ -19,8 +19,8 @@ from simular_cobertura_turno_u45 import PAUSA_S, TURNO_S
 
 DESTINO = "data/fabricacion/resultados/cola-ocupacion-u45.json"
 CADENCIA, MANTENIMIENTO = 54.1, "cov4"
-# Cotas de la cola previa a CUL-02, en piezas. ``None`` es sin cota; una cuna es
-# la cota más estricta que admite la entrega.
+# Cotas de la cola previa a CUL-02, en piezas. ``None`` es sin cota; 4 piezas
+# equivale al lote mínimo de transporte (una cuna de 4 piezas).
 COTAS_CUL02 = (None, 4)
 
 
@@ -76,7 +76,7 @@ def resumir(trayectoria):
 
 
 def main():
-    """Simula todos los casos y publica el resultado en SQLite."""
+    """Simula todos los casos y publica el resultado completo en SQLite."""
     casos = [
         (cota, (CADENCIA, MANTENIMIENTO, reparto, semilla))
         for cota in COTAS_CUL02
@@ -97,13 +97,15 @@ def main():
             cota, especificacion = tareas[tarea]
             clave = f"{ajuste.clave_de(especificacion)}_cul02_{cota or 'sin_cota'}"
             filas[clave] = {"cota_cul02_piezas": cota, **resumir(tarea.result())}
-            datos.save(DESTINO, {"casos": dict(sorted(filas.items()))}, ensure_ascii=False)
             fila = filas[clave]
             print(
                 f"{clave}: cola {fila['cola_cul02_max']}, "
                 f"margen {fila['margen_h']:.2f} h",
                 flush=True,
             )
+    if len(filas) != len(casos):
+        raise RuntimeError(f"Se esperaban {len(casos)} trayectorias, obtenidas {len(filas)}")
+    datos.save(DESTINO, {"casos": dict(sorted(filas.items()))}, ensure_ascii=False)
 
 
 if __name__ == "__main__":

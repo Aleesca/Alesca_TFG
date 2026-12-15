@@ -638,15 +638,18 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
 |---:|---:|---:|---:|
 | 4.793.708,31 € (66,31 %) | 289.032,82 € (4,00 %) | 301.208,86 € (4,17 %) | 1.845.062,73 € (25,52 %) |
 
-  El resto disponible no equivale a tiempo libre de una persona concreta ni
-  autoriza a reducir nómina. Según el
+  `Manual` incluye de forma conservadora `~4.717 h/año` (`1,06 %`, `~76.526 €/año`)
+  de reglaje automático en máquina modelado como manual en el DES. El resto
+  disponible no equivale a tiempo libre de una persona concreta ni autoriza a
+  reducir nómina. Según el
   [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol), dos puestos de
   culata y uno de cigüeñal se solapan diez minutos por turno. Consumen `352,5 h`
   de las `5.036 h` contratadas por encima del puesto abierto y dejan `4.683,5 h`
   de margen antes de ausencias. Su valor proporcional de `5.655,24 €/año` ya está
-  incluido en la nómina directa. La imputación proporcional de rechazos y
-  destructivas (`3.461 / 303.461 = 1,1405 %`) sobre la nómina completa asciende a
-  `82.447,54 €/año` (no aditiva al redondeo ni al reparto anterior).
+  incluido en la nómina directa. Sobre la base de `303.461` entradas, la
+  imputación proporcional de rechazos y destructivas (`3.461 / 303.461 = 1,1405 %`)
+  sobre la nómina completa asciende a `82.447,54 €/año` (no aditiva al redondeo
+  ni al reparto anterior).
 
 ### Incertidumbres críticas que pueden cambiar la lectura del coste
 
@@ -734,15 +737,20 @@ por ausencias se suman a `cov4`.
 | **`cierre_cov4_base`** (`292` pers.) | **111.452.652,09** | 1.877.097,49 | 171,77 (171,42) | 50,11 (50,01) | 143,36 (143,07) |
 | Mínimo | 94.030.400,72 | 1.737.354,86 | 154,00 (153,68) | 43,80 (43,71) | 109,85 (109,62) |
 | Máximo | 133.748.983,71 | 2.073.079,32 | 206,23 (205,81) | 63,57 (63,44) | 169,12 (168,77) |
-| `cierre_cov3_vent_contraste`, `50 €/h` | 111.569.232,11 | 1.993.677,51 | 171,77 (171,42) | 50,11 (50,01) | 143,36 (143,07) |
+| `cierre_cov3_vent_contraste`, `50 €/h` (solo `70/30`; falla `100 %` mec.) | 111.569.232,11 | 1.993.677,51 | 171,77 (171,42) | 50,11 (50,01) | 143,36 (143,07) |
 | Ausencias `5,72 %` (`306` pers.) | 111.851.101,61 | 1.877.097,49 | 172,60 (172,25) | 50,33 (50,23) | 143,65 (143,35) |
-| Ausencias `6,39 %` (`307` pers.) | 111.879.562,29 | 1.877.097,49 | 172,67 (172,31) | 50,36 (50,25) | 143,65 (143,35) |
+| Ausencias `6,39 %` (`307` pers.) | 111.879.562,29 | 1.877.097,49 | 172,70 (172,34) | 50,33 (50,23) | 143,65 (143,35) |
 | Ausencias `7,71 %` (`312` pers.) | 112.021.865,69 | 1.877.097,49 | 172,96 (172,60) | 50,45 (50,34) | 143,74 (143,45) |
 
-El contraste `cov3_vent` llega a `111.672.944,61 €/año` a `75 €/h` y **no es una
-alternativa de entrega**: con el 100 % de averías mecánicas deja `5.069` piezas
-sin liberar. Sus unitarios por familia coinciden porque el traslado del
-preventivo va a `comun_planta`.
+El contraste `cov3_vent` llega a `111.672.944,61 €/año` si se aplica `75 €/h`
+solo a las `4.148,5 h` trasladadas sobre `base_valorada` (y a
+`111.794.044,61 €/año` si las `8.992,5 h` externas completas se valoran a
+`75 €/h`) y **no es una alternativa de entrega**: con el 100 % de averías
+mecánicas deja `5.069` piezas sin liberar. Sus unitarios por familia coinciden
+porque el traslado del preventivo va a `comun_planta`. Las tres filas de
+ausencias mantienen el reparto discreto por mayor resto sobre la nómina directa
+de aluminio y su cumplimiento queda condicionado a mantener la cobertura
+efectiva de `cov4` en un cuadrante nominativo.
 
 **Conciliaciones y límites.**
 
@@ -796,3 +804,12 @@ fuentes públicas sin solicitar presupuestos.
    cuantifica la subactividad aditiva de las `79` máquinas (`20,25 %` base) y
    las `254` `P_nom` directas, y documenta las incertidumbres críticas (energía,
    solapamientos de preformas, `+307` preformas del Hito 1 y opciones/fiscales).
+10. **Cierre de entrega en plazo (`54,1 pz/h`, `cov4`, `V300000`):** **completado**
+    en [`calcular_costes_cierre_plazo.py`](../scripts/fabricacion/calcular_costes_cierre_plazo.py)
+    (`results/costes/costes-cierre-plazo-v300000.json`) y
+    [`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py).
+    Cuantifica el puente desde `base_valorada` (`111.317.831,73 €/año`) hasta
+    `cierre_cov4_base` (`111.452.652,09 €/año`; `comun_planta` `1.877.097,49 €/año`
+    aparte), compara `cov4` frente a `cov3_vent`, integra la ocupación directa
+    medida y concilia energía, consumibles, alcance de proveedor y partidas
+    condicionadas (manteniendo sin cifra el espacio de la cola de `CUL-02`).

@@ -332,8 +332,11 @@ pendientes los fallos reales por especialidad y los plazos de apoyo OEM.
 #### Refuerzo adoptado para el plazo (`cov4`)
 
 El [corte anual](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado)
-adopta un polivalente más por turno: **4 mantenedores propios por turno** (`1`
-mecánico, `1` eléctrico y `2` polivalentes), con el preventivo dentro del turno.
+decide por entrega en plazo y no por sostener el `98 %` bajo `A980_ZF`: adopta
+un polivalente más por turno (**4 mantenedores propios por turno**: `1`
+mecánico, `1` eléctrico y `2` polivalentes), con el preventivo dentro del turno,
+que opera al `97,2–97,5 %` de disponibilidad efectiva y cumple los seis casos
+simulados.
 La comparación de nómina, taquillas y aparcamiento sale de
 [`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
 (`results/costes/comparativa-refuerzo-mantenimiento-v300000.json`):

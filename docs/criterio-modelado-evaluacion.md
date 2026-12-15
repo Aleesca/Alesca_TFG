@@ -641,14 +641,17 @@ con una cota de 4 piezas (`data/fabricacion/resultados/cola-ocupacion-u45.json`)
 El bloque `CUL-02` (`8 × 9 m = 72 m²`) no tiene superficie de cola asignada y
 `WIP-CUL-1` admite `24` piezas.
 
-| Cola previa a `CUL-02` | Pico de la cola | Pico en `WIP-CUL-1` | Pico a la salida de `CUL-01-CIERRES` | Entrega |
+| Cola previa a `CUL-02` | Pico de la cola | Pico reservado en `WIP-CUL-1` | Pico a la salida de `CUL-01-CIERRES` | Entrega |
 |---|---:|---:|---:|---|
 | Sin cota | 106–167 | 8–12 | 8–10 | Cumple 6/6 |
-| 4 piezas | 4 | 24 (saturado) | 98–187 | Cumple 6/6, margen `8,7–12,4 h` |
+| 4 piezas | 4 | 24 (saturado) | 98–187 | Cumple 6/6 (`8,7–12,4 h`) solo porque la salida de `CUL-01-CIERRES` no tiene límite |
 
 La cota no elimina el inventario: lo desplaza a la salida de
-`CUL-01-CIERRES`, que tampoco tiene espacio asignado. **El espacio para unas 200
-piezas sigue pendiente.**
+`CUL-01-CIERRES`, que en el modelo carece de límite de plazas (de ahí que su
+bloqueo sea `0,0 h` por construcción) y en planta tampoco tiene espacio
+asignado. **Queda pendiente asignar espacio para el colchón observado (hasta
+`167` piezas sin cota o `4 + 24 + 187` repartidas con cota de `4`, del orden de
+`200` piezas) o comprobar el bloqueo limitando también esa salida.**
 
 Ocupación directa en el cierre sin cota: `79` puestos y `445.560 h` de puesto
 abierto, media de las seis trayectorias.
@@ -662,8 +665,12 @@ abierto, media de las seis trayectorias.
 | `CIG` | 39,6 | 6,1 | 4,2 | 50,1 |
 | **Total** | **66,31** (`295.460 h`) | **4,00** (`17.815 h`) | **4,17** (`18.565 h`) | **25,52** (`113.720 h`) |
 
-Las pausas se computan a `20 min` por turno. El tiempo disponible incluye esperas
-de sincronización y no equivale a personal retirable.
+`Manual` incluye de forma conservadora `~4.717 h/año` (`1,06 %`) de reglaje
+automático en máquina modelado como manual en el DES (`~290.742 h` / `65,25 %`
+puramente humano). Las pausas se computan a `20 min` por turno, y el denominador
+de `5.640 h` incluye las `~13–17 h` finales tras la liberación del cupo. El
+tiempo disponible incluye esperas de sincronización y no equivale a personal
+retirable.
 
 #### Hipótesis y alcance de la evidencia
 
@@ -682,9 +689,9 @@ de sincronización y no equivale a personal retirable.
   puerta. Las preformas están siempre disponibles.
 - `79` directos con dos personas de culata dedicadas al lavado, la flota del
   caso comercial y las colas de `CUL-03`, `TAP-02` y `OP-60/110` acotadas a `12`
-  piezas. El cierre no acota la cola de `CUL-02`; su
-  [espacio](#cola-de-cul-02-y-ocupación-del-personal-directo) es insuficiente y
-  sigue pendiente.
+  piezas. El cierre no acota la cola de `CUL-02`; esta carece de
+  [espacio asignado](#cola-de-cul-02-y-ocupación-del-personal-directo) y su
+  encaje sigue pendiente.
 - Los retornos, el laboratorio con incidencias y las interrupciones de
   suministro se mantienen como sensibilidades.
 
