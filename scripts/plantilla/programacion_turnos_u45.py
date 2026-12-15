@@ -776,6 +776,49 @@ def _capacidad_max_polivalencia_turnos(
     return {"directos_ok": al_ok and cig_ok, "indirectos_ok": ind_ok}
 
 
+def _reservas_por_rol_dia(
+    cuad: dict, calendario: dict
+) -> dict[tuple[str, str], list[tuple[str, int, int]]]:
+    """Reservas (persona, primer y último turno posibles) de cada rol y fecha del cuadrante.
+
+    Cada persona aporta solo las jornadas que le quedan hasta 1.774 h, en sus días libres con
+    menos reserva del rol y sin tocar su bloque libre más largo. En días naturales seguidos no
+    puede pasar a un turno anterior, porque el descanso bajaría de 12 h.
+    """
+    fechas = calendario["fechas_abiertas"]
+    ordinales = [date.fromisoformat(f).toordinal() for f in fechas]
+    turno_de: dict[str, dict[int, int]] = defaultdict(dict)
+    for a in cuad["asignaciones"]:
+        dia = date.fromisoformat(a["fecha"]).toordinal()
+        turno_de[a["persona"]][dia] = TURNOS.index(a["turno"])
+
+    reservas: dict[tuple[str, str], list[tuple[str, int, int]]] = defaultdict(list)
+    cobertura: dict[tuple[str, int, int], float] = defaultdict(float)  # (rol, día, turno)
+    for persona, meta in cuad["personas"].items():
+        rol = meta["rol"]
+        asignado = turno_de[persona]
+        bloques: list[list[int]] = [[]]
+        for i, dia in enumerate(ordinales):
+            if dia in asignado:
+                bloques.append([])
+            else:
+                bloques[-1].append(i)
+        bloques.remove(max(bloques, key=len))
+        opciones = []
+        for i in (i for bloque in bloques for i in bloque):
+            primero = asignado.get(ordinales[i] - 1, 0)
+            ultimo = asignado.get(ordinales[i] + 1, len(TURNOS) - 1)
+            turnos = range(primero, ultimo + 1)
+            if turnos:
+                opciones.append((min(cobertura[rol, i, t] for t in turnos), i, turnos))
+        n_reserva = int((JORNADA_MAX_H - meta["horas_efectivas_h"]) // TURNO_H)
+        for _, i, turnos in sorted(opciones, key=lambda o: o[:2])[:n_reserva]:
+            reservas[rol, fechas[i]].append((persona, turnos[0], turnos[-1]))
+            for t in turnos:
+                cobertura[rol, i, t] += 1 / len(turnos)
+    return reservas
+
+
 def simular_absentismo_y_polivalencia(
     puestos: dict[str, int],
     personas_base: dict[str, int],
@@ -796,22 +839,12 @@ def simular_absentismo_y_polivalencia(
         puestos, personas_absentismo, pausa_indirectos_cuadro, calendario
     )
 
-    # Índice rápido por (rol, fecha, turno) -> lista de personas asignadas en ese rol/turno
-    # y cuántas reservas tiene ese rol disponibles en esa fecha (no en vacaciones y no en turno opuesto).
-    # En un día dado, para un rol con P personas y n puestos/turno (3*n asignados en M, T, N),
-    # las reservas disponibles en el día son los R = P - 3*n que no están de vacaciones.
     rng = random.Random(semilla)
 
-    def evaluar_escenario(cuad: dict, p_nom_rol: dict[str, int]) -> dict:
-        # Prepara para cada rol y día cuántos titulares están asignados por turno y cuántos correturnos libres hay
-        # En la práctica diaria, cada trabajador programado en un turno puede sufrir ausencia no prevista con prob p = ausencia_tasa.
-        # Si un rol tiene R_disp correturnos disponibles ese día (personas del rol no programadas y no en vacaciones),
-        # los correturnos cubren las bajas del día hasta agotar R_disp.
-        asig_por_rol_ft: dict[str, dict[tuple[str, str], int]] = defaultdict(lambda: defaultdict(int))
-        asig_por_rol_fecha: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
-        for a in cuad["asignaciones"]:
-            asig_por_rol_ft[a["rol"]][(a["fecha"], a["turno"])] += 1
-            asig_por_rol_fecha[a["rol"]][a["fecha"]] += 1
+    def evaluar_escenario(cuad: dict) -> dict:
+        # Cada titular asignado y cada reserva faltan con probabilidad `ausencia_tasa`; las
+        # reservas presentes del mismo rol cubren las bajas del día en un turno compatible.
+        reservas = _reservas_por_rol_dia(cuad, calendario)
 
         turnos_def_dir_sin = 0
         turnos_def_ind_sin = 0
@@ -820,31 +853,28 @@ def simular_absentismo_y_polivalencia(
         turnos_lav_en_riesgo_sin = 0
         turnos_tot = replicas * turnos_anuales
 
-        fechas = calendario["fechas_abiertas"]
         for _rep in range(replicas):
-            for fecha in fechas:
-                # Bajas diarias por rol sobre los 3*n titulares programados + reservas
-                # (La tasa 7,71 % actúa sobre toda la plantilla activa del día, quedando P_presentes ~ Binomial(P_disp, 1 - a))
+            # Último día y turno cubierto por cada reserva en esta réplica
+            ultima_cobertura: dict[str, tuple[int, int]] = {}
+            for fecha in calendario["fechas_abiertas"]:
+                dia = date.fromisoformat(fecha).toordinal()
                 ausentes_turno_rol: dict[str, dict[str, int]] = {t: {} for t in TURNOS}
                 for rol, n_p in puestos.items():
-                    p_tot = p_nom_rol[rol]
-                    # Media de reservas de vacaciones en el día: p_tot - 3*n_p se reparte entre vacaciones y correturnos.
-                    # Solo quienes no están en vacaciones fuera de agosto están activos; los demás (3*n_p + correturnos)
-                    # pueden sufrir IT/permiso con probabilidad `ausencia_tasa`.
-                    # En concreto, sobre los 3*n_p asignados + correturnos (en base 289 casi 0 reservas libres;
-                    # en 309 hay reservas suficientes para cubrir el 7,71 % en media):
-                    # Usamos Binomial sobre los activos no-vacacionales del día.
-                    # Cada persona toma ~14 días laborables de vacaciones/ajuste fuera de agosto
-                    # (14 en agosto + 14 en abiertos = 28 días >= 22; 221 jornadas <= 1.774 h).
-                    # Los activos disponibles hoy son p_tot * (221 / 235) redondeado.
-                    disponibles_hoy = round(p_tot * (221.0 / len(fechas)))
-                    bajas_hoy = sum(1 for _ in range(disponibles_hoy) if rng.random() < ausencia_tasa)
-                    presentes_hoy = disponibles_hoy - bajas_hoy
-                    deficit_dia = max(0, 3 * n_p - presentes_hoy)
-                    # Reparte el déficit diario entre M, T, N (proporcionalmente a las bajas de cada turno)
-                    for idx_t, t in enumerate(TURNOS):
-                        # Asignación secuencial del déficit diario a turnos
-                        d_t = deficit_dia // 3 + (1 if idx_t < (deficit_dia % 3) else 0)
+                    bajas = [
+                        sum(1 for _ in range(n_p) if rng.random() < ausencia_tasa) for _ in TURNOS
+                    ]
+                    for persona, primero, ultimo in reservas[rol, fecha]:
+                        if rng.random() < ausencia_tasa:
+                            continue
+                        dia_ant, turno_ant = ultima_cobertura.get(persona, (0, 0))
+                        if dia_ant == dia - 1:
+                            primero = max(primero, turno_ant)
+                        posibles = [i for i in range(primero, ultimo + 1) if bajas[i] > 0]
+                        if posibles:
+                            i = max(posibles, key=lambda i: (bajas[i], rng.random()))
+                            bajas[i] -= 1
+                            ultima_cobertura[persona] = (dia, i)
+                    for t, d_t in zip(TURNOS, bajas, strict=True):
                         ausentes_turno_rol[t][rol] = d_t
 
                 for t in TURNOS:
@@ -936,7 +966,7 @@ def simular_absentismo_y_polivalencia(
 
     return {
         "tasa_absentismo_referencia_pct": round(ausencia_tasa * 100.0, 2),
-        "cuadrante_base_289_sin_reserva_ante_absentismo": evaluar_escenario(cuad_base, personas_base),
-        "cuadrante_absentismo_con_reserva": evaluar_escenario(cuad_abs, personas_absentismo),
+        "cuadrante_base_289_sin_reserva_ante_absentismo": evaluar_escenario(cuad_base),
+        "cuadrante_absentismo_con_reserva": evaluar_escenario(cuad_abs),
         "matriz_minima_polivalencia": matriz_minima,
     }

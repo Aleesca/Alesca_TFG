@@ -675,7 +675,7 @@ relevar sus pausas, el bloqueo de los bancos de `CUL-02` cae de `1.860–2.256` 
 unas `1.550` a `1.000 h`, mientras que las averías de lavado casi no cambian.
 
 **Relevo de pausas.** También cumple 6/6 (margen mínimo `8,7 h`) y reduce el
-bloqueo de `CUL-01-CIERRES` a `59 h` o menos. No mejora el margen en todas las
+bloqueo de `CUL-01-CIERRES` a un máximo de `59,3 h`. No mejora el margen en todas las
 trayectorias y la espera en `ALM-ENT` llega a `96` piezas (`8` bastidores). Se
 recomienda para la operación, pero el plazo no depende de él.
 

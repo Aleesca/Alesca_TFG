@@ -1,3 +1,6 @@
+from collections import Counter
+from datetime import date, timedelta
+
 import pytest
 
 import almacen_datos as datos
@@ -8,6 +11,7 @@ from cuadrante_anual_u45 import (
     PAUSA_INDIRECTOS,
     cuadrante,
     escenario_cov4,
+    pausa_indirectos,
 )
 
 ESCENARIOS_NOMINATIVOS = (
@@ -92,7 +96,7 @@ def test_dos_polivalentes_toleran_dos_ausencias_de_mantenimiento_y_tres_no():
     assert solo["indirectos_ok"]
 
 
-def test_polivalencia_minima_elimina_riesgo_directo_y_reduce_bloqueo_singular():
+def test_polivalencia_minima_reduce_riesgo_directo_y_bloqueo_singular():
     cuad_doc = datos.load(DESTINO)
     absentismo = cuad_doc["absentismo_y_polivalencia"]
 
@@ -104,11 +108,39 @@ def test_polivalencia_minima_elimina_riesgo_directo_y_reduce_bloqueo_singular():
         con_res = absentismo[clave]["cuadrante_absentismo_con_reserva"]
 
         assert sin_res["sin_polivalencia"]["turnos_riesgo_directos_pct"] > 50.0
-        assert con_res["con_matriz_minima_polivalencia"]["turnos_riesgo_directos_pct"] == 0.0
-        assert (
-            con_res["con_matriz_minima_polivalencia"]["turnos_bloqueo_indirectos_singulares_pct"]
-            < con_res["sin_polivalencia"]["turnos_bloqueo_indirectos_singulares_pct"] / 10.0
-        )
+        for riesgo in ("turnos_riesgo_directos_pct", "turnos_bloqueo_indirectos_singulares_pct"):
+            assert (
+                con_res["con_matriz_minima_polivalencia"][riesgo]
+                < con_res["sin_polivalencia"][riesgo] / 10.0
+            )
+
+
+def test_las_reservas_del_cuadrante_respetan_jornada_descanso_y_asignaciones():
+    calendario = prog.construir_calendario_anual_2025()
+    roles = datos.load(DESTINO)["escenarios"]["cov4_3_ausencias_ampliadas_neta_7_71pct"]["roles"]
+    puestos = {rol: v["puestos_turno"] for rol, v in roles.items()}
+    cuad = prog.construir_y_verificar_cuadrante(
+        puestos,
+        {rol: v["personas_nomina"] for rol, v in roles.items()},
+        pausa_indirectos(puestos),
+        calendario,
+    )
+    turno = {
+        (a["persona"], date.fromisoformat(a["fecha"])): prog.TURNOS.index(a["turno"])
+        for a in cuad["asignaciones"]
+    }
+    jornadas = Counter()
+    for (rol, fecha), reservas in prog._reservas_por_rol_dia(cuad, calendario).items():
+        dia = date.fromisoformat(fecha)
+        for persona, primero, ultimo in reservas:
+            assert cuad["personas"][persona]["rol"] == rol
+            assert (persona, dia) not in turno
+            assert turno.get((persona, dia - timedelta(days=1)), 0) <= primero
+            assert ultimo <= turno.get((persona, dia + timedelta(days=1)), 2)
+            jornadas[persona] += 1
+    assert jornadas
+    for persona, n in jornadas.items():
+        assert cuad["personas"][persona]["horas_efectivas_h"] + n * prog.TURNO_H <= prog.JORNADA_MAX_H
 
 
 def test_cada_mantenedor_de_cov4_necesita_su_oleada_de_pausa():

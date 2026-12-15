@@ -450,29 +450,31 @@ con coordinador. En `cov4` cada uno de los cuatro mantenedores sale en su propia
 oleada. La cobertura del laboratorio exige formar al verificador.
 
 **Absentismo del `7,71 %` y matriz mínima de polivalencia (`#/absentismo_y_polivalencia`).**
-Simulando `100` años (`70.500` turnos) con la tasa de referencia del `7,71 %`:
-el cuadrante base de `289` personas (sin reserva de IT) sufre déficit de
-directos en el **`81,43 %`** de los turnos (`15,33 %` con riesgo en `CUL-03`) y
-bloqueo de indirectos singulares en el **`10,16 %`**. Con la plantilla ampliada a
-**`309` personas** (`313` con tres conductores) sin polivalencia entre grupos, el
-riesgo cae al `1,13 %` en directos (`1,56 %` en `CUL-03`), pero persiste un
-**`10,21 %`** de bloqueo en puestos indirectos singulares. Aplicando la **matriz
-mínima de polivalencia** (`CUL -> LAV` `>= 4`/turno; `REC-AL -> CUL` `>= 4`/turno;
-`TAP -> REC-AL` `>= 3`/turno; `OP-70/80` `>= 4`/cohorte en `CIG`; parejas cruzadas en
-calidad, mantenimiento, utillaje/coordinación y respaldo `REC-AL` en carretilla):
+Se simulan `100` años (`70.500` turnos) sobre el cuadrante nominativo: cada titular
+y cada reserva faltan con la tasa del `7,71 %`, y las reservas presentes cubren las
+bajas de su rol. Cada persona es reserva solo en las jornadas que le quedan hasta
+`1.774 h`, fuera de su bloque libre más largo y con `12 h` de descanso.
 
-- El riesgo en directos sobre el margen del `0,65–0,66 %` de culata baja al **`0,000 %`**.
-- El bloqueo de indirectos singulares baja del `10,21 %` al **`0,186 %`** (residual solo ante dobles bajas simultáneas en una misma pareja).
+- **Sin polivalencia entre grupos**, ampliar la plantilla reduce mucho el riesgo en
+  directos, pero apenas cambia el bloqueo de los indirectos singulares, que ronda
+  uno de cada cuatro turnos: con un puesto por turno no hay reserva todos los días.
+- **Con la matriz mínima** (`CUL -> LAV` `>= 4`/turno; `REC-AL -> CUL` `>= 4`/turno;
+  `TAP -> REC-AL` `>= 3`/turno; `OP-70/80` `>= 4`/cohorte en `CIG`; parejas cruzadas
+  en calidad, mantenimiento, utillaje/coordinación y respaldo `REC-AL` en
+  carretilla) ambos riesgos bajan mucho, aunque no desaparecen.
 
 Con `cov4` (`/absentismo_y_polivalencia/cov4_292_vs_312`), `312` personas y la
-misma matriz, el riesgo en directos también es nulo y el bloqueo de indirectos
-queda en el `0,084 %`. Sin reserva (`292`) queda un `1,49 %` de turnos con riesgo
-en directos. Ese bloqueo mide si falta una **competencia**: con cuatro
+misma matriz, queda en riesgo el `0,169 %` de los turnos en directos y el `0,699 %`
+en indirectos, unos `1` y `5` turnos al año. La ampliación hace falta por los
+directos; en indirectos no mejora el resultado de las `292`. Las bajas se suponen
+independientes cada día: no se representan bajas largas ni con causa común.
+El bloqueo de indirectos mide si falta una **competencia**: con cuatro
 mantenedores, dos ausencias dejan todavía una mecánica y otra eléctrica. No mide
 el plazo, que se ha simulado con los cuatro presentes y no se cumple siempre con
 tres. Las horas contratadas bastan para reponerlos con el `7,71 %` (`180,5 h/año` de
-margen en polivalentes, el rol más justo), pero cada baja debe sustituirse y esa
-sustitución no se ha simulado en el DES.
+margen en polivalentes, el rol más justo), pero el cuadrante no deja reserva de
+mantenimiento todos los días: esas bajas exigen mover jornadas, y la sustitución
+no se ha simulado en el DES.
 
 | Escenario | Nómina | Taquillas libres de `373` |
 | --- | ---: | ---: |
