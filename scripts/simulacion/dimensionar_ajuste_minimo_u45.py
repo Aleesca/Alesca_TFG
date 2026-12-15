@@ -183,7 +183,7 @@ def _cobertura(mantenimiento, reparto_mec, semilla):
     }
 
 
-def simular_anual(especificacion):
+def simular_anual(especificacion, cola_max_extra=None):
     """Simula el año completo de una trayectoria con los cupos del criterio."""
     cadencia, mantenimiento, reparto, semilla = especificacion
     rutas, parque, _, opciones = piloto._entradas(
@@ -193,6 +193,7 @@ def simular_anual(especificacion):
         con_retencion_max=True,
         agrupacion_traslado_lab=4,
         permitir_ultima_carga_parcial=True,
+        cola_max_extra=cola_max_extra,
     )
     takt = 3600.0 / cadencia
     # A_T = 98 % en las máquinas; las averías las atiende la cobertura de turno.
@@ -235,6 +236,16 @@ def simular_anual(especificacion):
         "fallos": resultado["fallos_antes_corte"],
         "espera_mantenimiento_h": resultado["espera_mantenimiento_total_h"],
         "wip_maximo": resultado["picos"]["wip_familia_piezas"],
+        "personal_por_grupo": resultado["personal_por_grupo"],
+        "cola_cul02_max": resultado["picos"]["cola_recurso_piezas"].get(
+            "banco_culata", 0
+        ),
+        "wip_cul_1_max": resultado["manutencion"]["pico_reservado"]["WIP-CUL-1"],
+        # La salida de CIERRES no tiene límite de plazas en el modelo.
+        "salida_cul01_cierres_max": resultado["picos"]["cola_transporte_piezas"].get(
+            "CUL/4/0", 0
+        ),
+        "bloqueo_cul01_cierres_h": detalle["bloqueo_por_recurso_h"]["CUL-01-CIERRES"],
         "familias": {
             f: resumir_familia(fines[f], takt, pausa_s, agosto, cupos[f])
             for f in det.FAMILIAS

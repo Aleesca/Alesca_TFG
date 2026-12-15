@@ -176,6 +176,7 @@ class MotorPiloto(MotorManutencion):
             for u in rec.parque:
                 u._caminando_desde = 0.0
         self.caminata_s = 0.0
+        self.caminata_por_grupo = Counter()
         self.relevos = 0
         self.fin_vaciado_s = None
         self.solape_activo = False
@@ -524,10 +525,12 @@ class MotorPiloto(MotorManutencion):
             unidad = self.recursos[nombre].parque[indice]
             ahora = self.ahora
             fase_inicio = unidad.fase_inicio
-            self.caminata_s += (
+            viaje_s = (
                 ahora if ahora < fase_inicio else fase_inicio
             ) - unidad._caminando_desde
             grupo = self.grupo_por_recurso[nombre]
+            self.caminata_s += viaje_s
+            self.caminata_por_grupo[grupo] += viaje_s
             self._ubic_grupo[grupo][unidad.persona_actual] = (
                 (nombre, indice) if ahora >= fase_inicio else None
             )
@@ -1940,6 +1943,20 @@ def _correr(
         "espera_mantenimiento_total_h": res.espera_mantenimiento_s / 3600,
         "espera_personal_h": sum(res.espera_personal_s.values()) / 3600,
         "desplazamientos_personal_h": motor.caminata_s / 3600,
+        # Trayectoria completa, vaciado incluido.
+        "personal_por_grupo": {
+            g: {
+                "dotacion": n,
+                "manual_h": sum(
+                    t
+                    for r, t in res.reserva_personal_s.items()
+                    if opciones["grupo_por_recurso"][r] == g
+                )
+                / 3600,
+                "marcha_h": motor.caminata_por_grupo[g] / 3600,
+            }
+            for g, n in opciones["dotacion"].items()
+        },
         "manutencion": manutencion,
         "recarga_flota": {
             "recargas": dict(motor.recargas_flota),
