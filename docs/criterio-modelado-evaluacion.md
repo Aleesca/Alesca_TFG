@@ -635,6 +635,48 @@ Véanse `margen_h` y `deficit_liberadas` en cada caso de
 `plazo-reparto-u45.json#/casos`. Las semillas no permiten atribuir
 una probabilidad anual al cumplimiento.
 
+#### Decisión sobre una campaña de fiabilidad
+
+**No se amplía la campaña.** El diseño se defiende con los casos ensayados,
+sus márgenes y sus límites, sin asignarle una probabilidad anual.
+
+- **Lo que hay no mide una frecuencia.** Cada escenario sin bajas tiene tres
+  años independientes. Con el
+  [límite binomial exacto](https://itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm)
+  del 95 % de confianza y sin fallos solo respaldan una fiabilidad del 37 %.
+  Cada escenario con bajas tiene un año. Los dos repartos de averías y los
+  años con bajas reutilizan las semillas para comparar casos y no cuentan como
+  réplicas nuevas.
+- **Más semillas no cambiarían el diseño.** El menor margen es de `38,77 h` y
+  no hay otra alternativa pendiente de elegir. Una campaña estrecharía el
+  error estadístico y dejaría iguales las leyes de avería, el absentismo y el
+  suministro, que son hipótesis. Su resultado solo valdría dentro del modelo.
+- **El suministro sí podía cambiar la conclusión**, porque el modelo supone
+  preformas siempre disponibles. Se ha contrastado con el
+  [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+  y con años que pierden horas de admisión en las tres familias
+  (`reposicion-u45.json#/trayectorias/desabastecimiento`). Las horas se
+  pierden desde la jornada 200. El margen hasta el cierre, sin la reserva del
+  criterio, pasa de al menos 41,6 h a 18,9 h con 24 h perdidas y a 5,65 h con
+  36 h, en las dos trayectorias con bajas. Los 38,77 h citados antes sí
+  descuentan la reserva del criterio. Un corte de suministro solo hace perder
+  admisión cuando ya ha agotado la reserva de preformas.
+
+**Coste si se quisiera retomar.** Un año tarda unos 10 min con ocho procesos
+en paralelo. Para un escenario fijado de antemano:
+
+| Fiabilidad que se quiere respaldar | Años sin fallos | Años con un fallo admitido | Cálculo sin fallos |
+|---|---:|---:|---:|
+| 95 % | 59 | 93 | 1,5 h |
+| 99 %, el presupuesto de plazo | 299 | 473 | 7 h |
+
+El tiempo se multiplica por cada escenario añadido. Solo compensaría con
+datos de planta para las averías y las bajas, o si la memoria tuviera que
+afirmar una probabilidad. En ese caso se congelaría antes el diseño y se
+fijarían el escenario con bajas, el tamaño de muestra, semillas nuevas y los
+fallos admitidos. Cada año incumplido contaría como fallo, sin sustituirlo
+ni ampliar la muestra después de ver el resultado.
+
 #### Refuerzo de mantenimiento adoptado
 
 Se mantiene `cov4` con un mecánico, un especialista eléctrico/CNC y dos
@@ -665,10 +707,12 @@ De los 29 huecos por encima del mínimo, cuatro corresponden a recogida y
 depósito según [intralogística](intralogistica-automatizada.md). A doce piezas
 por bastidor quedan 300 piezas netas (`plazo-reparto-u45.json#/alm_ent`).
 
-Sin bajas el máximo es de cuatro bastidores. Con bajas y averías solo
-mecánicas se llega a 26 (`#/casos/c54.5_cov4_r100_s20261131_bajas`).
-El pico cabe con la [condición de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
-No se ha simulado la coincidencia entre entregas e inventario.
+Sin bajas el máximo de culata es de cuatro bastidores. Con bajas y averías
+solo mecánicas se llega a 26 (`#/casos/c54.5_cov4_r100_s20261131_bajas`).
+El cigüeñal también espera en `ALM-ENT`: llega a 29 bastidores sin bajas y a
+54 con bajas (`reposicion-u45.json#/cola_max_bastidores`). El
+[balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+cruza ambas colas con las entregas y comprueba que caben.
 
 Las seis trayectorias de referencia registran la ocupación de los 79
 puestos directos en `/ocupacion` de cada caso.
@@ -681,9 +725,8 @@ disponible incluye esperas de sincronización y no equivale a personal retirable
 
 #### Hipótesis y alcance de la evidencia
 
-- Tres semillas y dos repartos son una sensibilidad, no una acreditación. El 1 %
-  de riesgo de plazo es un presupuesto contrastado con la distribución del
-  retraso dentro del año, no una frecuencia entre réplicas.
+- Tres semillas y dos repartos son una sensibilidad, no una acreditación
+  (véase la [decisión sobre la campaña](#decisión-sobre-una-campaña-de-fiabilidad)).
 - Las leyes de avería y `CV = 0,05` son hipótesis. No se ha simulado el `95,0 %`
   en el que la
   [campaña larga](#campaña-larga-continua-de-18000-entradas-por-familia-en-u-45-com)
@@ -693,7 +736,8 @@ disponible incluye esperas de sincronización y no equivale a personal retirable
   presencia, así que la parte que corresponde a esas horas cae después del
   corte. El sesgo es ligeramente favorable y pequeño frente al margen.
 - `η = 0,9906` común a las tres familias, sin tasas de retrabajo ni rechazo por
-  puerta. Las preformas están siempre disponibles.
+  puerta. Las preformas están siempre disponibles, lo que exige cumplir las
+  [condiciones de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
 - Dos trayectorias adicionales usan las bajas netas de cada turno del
   [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol) con reservas
   para el 7,71 % de absentismo. Se descuentan las bajas de producción por
