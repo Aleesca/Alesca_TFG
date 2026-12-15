@@ -1,7 +1,8 @@
-"""Valida la envolvente de SUP-08 (2.400 m², 108 plazas/turno) frente a la cobertura
-real por turno en U-45 según RD 486/1997, INSST y CTE DB-SUA 9.
+"""Valida SUP-08 (2.400 m², 108 plazas/turno) y los aseos de taller de U-45 frente al
+relevo escalonado, la nómina y las rutas peatonales del encaje comercial.
 
-Publica `data/distribucion-planta/resultados/validacion-sup08.json` en SQLite.
+Requiere `encaje-comercial.json` (rutas a los aseos) y publica
+`data/distribucion-planta/resultados/validacion-sup08.json` en SQLite.
 """
 
 from __future__ import annotations
@@ -12,7 +13,8 @@ import almacen_datos as datos
 
 DESTINO = "data/distribucion-planta/resultados/validacion-sup08.json"
 COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno-u45.json"
-ENCAJE_ESPACIAL = "data/distribucion-planta/resultados/encaje-espacial-iu.json"
+ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
+COSTES_LABORAL = "results/costes/costes-laboral-v300000.json"
 
 SUP08_ENVOLVENTE_TURNO = 108
 SUP08_DIURNOS = 42
@@ -26,106 +28,436 @@ COMEDOR_PLAZAS_SENTADA = 84
 COMEDOR_SENTADAS = 2
 COMEDOR_SERVICIOS_MAX = COMEDOR_PLAZAS_SENTADA * COMEDOR_SENTADAS
 
+# Recintos de SUP-08 PB y superficies de estudio por aparato (m²)
+AREA_VESTUARIOS_M2 = 230.0
+AREA_DUCHAS_M2 = 80.0
+AREA_ASEOS_M2 = 80.0
+M2_VESTUARIO_PERSONA = 2.0
+M2_DUCHA = 4.5
+M2_INODORO = 2.5
+M2_ACCESIBLE = 4.5
+M2_URINARIO = 1.2
+M2_LAVABO = 1.5
+M2_CIRCULACION_ASEOS = 16.0
+FRACCIONES_HOMBRES = {"70H_30M_industrial": 0.70, "50H_50M_paritario": 0.50}
+ACCESIBLES_POR_APARATO = 2  # uno por sexo en inodoros y en duchas
+TAQUILLAS_ROTACION = 1.15
+TORNOS_POR_SENTIDO = 2
+PERSONAS_POR_TORNO_MIN = 30
 
-def _comprobar_aparatos(n_turno: int, fraccion_h: float, etiqueta: str) -> dict:
-    """Calcula aparatos higiénico-sanitarios según RD 486/1997 y Guía Técnica INSST."""
+# Relevo: hipótesis de organización del estudio
+PAUSA_LEGAL_MIN = 15  # jornada continuada de más de 6 h
+ENTREGA_PRESENCIAL = {
+    "lavado_continuo_cul03": 2,
+    "tratamiento_termico_op70_op80": 1,
+    "calidad_lab_sup03": 1,
+    "calidad_verificador": 1,
+    "coordinador_turno": 1,
+    "mant_electrico_cnc": 1,
+}
+ENTREGA_PRESENCIAL_DIRECTOS = ("lavado_continuo_cul03", "tratamiento_termico_op70_op80")
+DESFASES_RELEVO_MIN = (-30, -10, 10, 30)
+FASES_MIN = {
+    "aparcamiento_a_vestuario": 5,
+    "vestuario_entrada": 10,
+    "marcha_vestuario_puesto": 4,
+    "vestuario_antes_ducha": 5,
+    "ducha": 8,
+    "vestuario_despues_ducha": 7,
+    "vestuario_a_aparcamiento": 5,
+}
+RECINTOS = ("aparcamiento", "vestuario", "ducha", "marcha", "puesto")
+
+# Criterio de proyecto, sin valor de umbral legal
+OBJETIVO_IDA_ASEO_S = 90.0
+
+
+def aparatos_por_reparto(n_turno: int, fraccion_h: float) -> dict:
+    """Aparatos mínimos por sexo (INSST; lavabos y duchas por grupos de diez)."""
     hombres = math.ceil(n_turno * fraccion_h)
     mujeres = n_turno - hombres
-    duchas_h = math.ceil(hombres / 10)
-    duchas_m = math.ceil(mujeres / 10)
-    duchas_pmr = 2
-    lavabos_h = math.ceil(hombres / 10)
-    lavabos_m = math.ceil(mujeres / 10)
-    inodoros_h = math.ceil(hombres / 25)
-    urinarios_h = inodoros_h
-    inodoros_m = math.ceil(mujeres / 15)
-    inodoros_pmr = 2
-    espejos = math.ceil(n_turno / 25)
-
-    area_duchas_req = (duchas_h + duchas_m + duchas_pmr) * 4.5
-    area_aseos_req = (
-        (inodoros_h + inodoros_m) * 2.5
-        + inodoros_pmr * 4.5
-        + urinarios_h * 1.2
-        + (lavabos_h + lavabos_m) * 1.5
-        + 16.0  # circulación y vestíbulo previo
-    )
     return {
-        "escenario_sexo": etiqueta,
-        "base_turno": n_turno,
         "hombres": hombres,
         "mujeres": mujeres,
-        "duchas": {
-            "hombres": duchas_h,
-            "mujeres": duchas_m,
-            "pmr": duchas_pmr,
-            "total": duchas_h + duchas_m + duchas_pmr,
-            "superficie_requerida_m2": round(area_duchas_req, 1),
-            "superficie_disponible_m2": 80.0,
-            "cumple": area_duchas_req <= 80.0,
+        "inodoros_h": math.ceil(hombres / 25),
+        "urinarios_h": math.ceil(hombres / 25),
+        "inodoros_m": math.ceil(mujeres / 15),
+        "lavabos_h": math.ceil(hombres / 10),
+        "lavabos_m": math.ceil(mujeres / 10),
+        "duchas_h": math.ceil(hombres / 10),
+        "duchas_m": math.ceil(mujeres / 10),
+        "espejos_minimos": math.ceil(n_turno / 25),
+    }
+
+
+def dotacion_fija(n_turno: int) -> dict:
+    """Dotación separada por sexos válida a la vez para todos los repartos."""
+    repartos = {
+        nombre: aparatos_por_reparto(n_turno, fraccion)
+        for nombre, fraccion in FRACCIONES_HOMBRES.items()
+    }
+    maximos = {
+        clave: max(r[clave] for r in repartos.values())
+        for clave in (
+            "inodoros_h",
+            "urinarios_h",
+            "inodoros_m",
+            "lavabos_h",
+            "lavabos_m",
+            "duchas_h",
+            "duchas_m",
+        )
+    }
+    inodoros = maximos["inodoros_h"] + maximos["inodoros_m"] + ACCESIBLES_POR_APARATO
+    lavabos = maximos["lavabos_h"] + maximos["lavabos_m"]
+    duchas = maximos["duchas_h"] + maximos["duchas_m"] + ACCESIBLES_POR_APARATO
+    area_aseos = round(
+        (maximos["inodoros_h"] + maximos["inodoros_m"]) * M2_INODORO
+        + ACCESIBLES_POR_APARATO * M2_ACCESIBLE
+        + maximos["urinarios_h"] * M2_URINARIO
+        + lavabos * M2_LAVABO
+        + M2_CIRCULACION_ASEOS,
+        1,
+    )
+    area_duchas = round(duchas * M2_DUCHA, 1)
+    # DB-SUA 9: un accesible por cada diez instalados o fracción; en duchas, por vestuario
+    accesibles_inodoro_req = math.ceil(inodoros / 10)
+    accesibles_ducha_req = math.ceil(
+        (max(maximos["duchas_h"], maximos["duchas_m"]) + 1) / 10
+    )
+    return {
+        "base_turno": n_turno,
+        "repartos": repartos,
+        **maximos,
+        "inodoros_accesibles": ACCESIBLES_POR_APARATO,
+        "inodoros_accesibles_requeridos": accesibles_inodoro_req,
+        "inodoros_total": inodoros,
+        "urinarios_total": maximos["urinarios_h"],
+        "lavabos_total": lavabos,
+        "duchas_total": duchas,
+        "duchas_accesibles": ACCESIBLES_POR_APARATO,
+        "duchas_accesibles_requeridas_por_vestuario": accesibles_ducha_req,
+        "superficie_aseos_requerida_m2": area_aseos,
+        "superficie_aseos_disponible_m2": AREA_ASEOS_M2,
+        "superficie_duchas_requerida_m2": area_duchas,
+        "superficie_duchas_disponible_m2": AREA_DUCHAS_M2,
+        "cumple_aseos": area_aseos <= AREA_ASEOS_M2,
+        "cumple_duchas": area_duchas <= AREA_DUCHAS_M2,
+        "cumple_accesibles": ACCESIBLES_POR_APARATO >= accesibles_inodoro_req
+        and ACCESIBLES_POR_APARATO / 2 >= accesibles_ducha_req,
+    }
+
+
+def cabinas_individuales(n_turno: int) -> dict:
+    """Alternativa de cabinas completas de uso separado, con un urinario por cabina."""
+    repartos = [aparatos_por_reparto(n_turno, f) for f in FRACCIONES_HOMBRES.values()]
+    cabinas = max(
+        r["inodoros_h"] + r["urinarios_h"] + r["inodoros_m"] for r in repartos
+    )
+    lavabos = max(r["lavabos_h"] + r["lavabos_m"] for r in repartos)
+    accesibles = math.ceil(cabinas / 10)
+    lavabos_comunes = max(0, lavabos - cabinas)
+    area = round(
+        (cabinas - accesibles) * (M2_INODORO + M2_LAVABO)
+        + accesibles * (M2_ACCESIBLE + M2_LAVABO)
+        + lavabos_comunes * M2_LAVABO
+        + M2_CIRCULACION_ASEOS,
+        1,
+    )
+    return {
+        "cabinas_total": cabinas,
+        "cabinas_accesibles": accesibles,
+        "lavabos_comunes": lavabos_comunes,
+        "superficie_requerida_m2": area,
+        "cumple_superficie": area <= AREA_ASEOS_M2,
+        "condicion": "Pendiente confirmar la aplicación de los ratios INSST a cabinas compartidas por uso separado.",
+    }
+
+
+def simular_relevo(
+    n_turno: int,
+    n_presencial: int,
+    solape_min: int,
+    desfases: tuple[int, ...] = DESFASES_RELEVO_MIN,
+) -> dict:
+    """Ocupación por recinto, minuto a minuto, de un cambio de turno (minuto 0)."""
+    desde, hasta = -90, 90
+    ocupacion = {r: dict.fromkeys(range(desde, hasta), 0) for r in RECINTOS}
+    entradas = dict.fromkeys(range(desde, hasta), 0)
+    salidas = dict.fromkeys(range(desde, hasta), 0)
+    f = FASES_MIN
+
+    def tramo(recinto: str, inicio: int, fin: int) -> None:
+        for minuto in range(max(inicio, desde), min(fin, hasta)):
+            ocupacion[recinto][minuto] += 1
+
+    for persona in range(n_turno):
+        desfase = desfases[persona % len(desfases)]
+
+        # Entrante: solo la entrega presencial llega al puesto antes del saliente.
+        puesto = desfase - (solape_min if persona < n_presencial else 0)
+        marcha = puesto - f["marcha_vestuario_puesto"]
+        vestuario = marcha - f["vestuario_entrada"]
+        llegada = vestuario - f["aparcamiento_a_vestuario"]
+        tramo("aparcamiento", llegada, vestuario)
+        tramo("vestuario", vestuario, marcha)
+        tramo("marcha", marcha, puesto)
+        tramo("puesto", puesto, hasta)
+        entradas[vestuario] += 1
+
+        # Saliente: deja el puesto a la hora de su grupo.
+        t = desfase
+        tramo("puesto", desde, t)
+        for recinto, fase in (
+            ("marcha", "marcha_vestuario_puesto"),
+            ("vestuario", "vestuario_antes_ducha"),
+            ("ducha", "ducha"),
+            ("vestuario", "vestuario_despues_ducha"),
+        ):
+            tramo(recinto, t, t + f[fase])
+            t += f[fase]
+        salidas[t] += 1
+        tramo("aparcamiento", t, t + f["vestuario_a_aparcamiento"])
+
+    minutos = range(desde, hasta)
+    punta = {r: max(ocupacion[r].values()) for r in RECINTOS}
+    punta["en_taller"] = max(
+        ocupacion["puesto"][t] + ocupacion["marcha"][t] for t in minutos
+    )
+    punta["en_edificio"] = max(
+        sum(ocupacion[r][t] for r in RECINTOS if r != "aparcamiento") for t in minutos
+    )
+    punta["en_recinto_con_aparcamiento"] = max(
+        sum(ocupacion[r][t] for r in RECINTOS) for t in minutos
+    )
+    punta["entradas_por_minuto"] = max(entradas.values())
+    punta["salidas_por_minuto"] = max(salidas.values())
+    return {
+        "personas_por_turno": n_turno,
+        "personas_entrega_presencial": n_presencial,
+        "desfases_min": list(desfases),
+        "punta_simultanea": punta,
+        "franjas_5_min": [
+            {"minuto": t, **{r: ocupacion[r][t] for r in RECINTOS}}
+            for t in range(-60, 61, 5)
+        ],
+    }
+
+
+def requisitos_vestuario(punta: int) -> dict:
+    """Superficie de dos vestuarios fijos que admite a la vez ambos repartos."""
+    plazas = [math.ceil(punta * f) for f in FRACCIONES_HOMBRES.values()]
+    hombres = max(plazas)
+    mujeres = max(punta - math.floor(punta * f) for f in FRACCIONES_HOMBRES.values())
+    area = round((hombres + mujeres) * M2_VESTUARIO_PERSONA, 1)
+    return {
+        "punta_simultanea": punta,
+        "plazas_vestuario_h": hombres,
+        "plazas_vestuario_m": mujeres,
+        "superficie_requerida_m2": area,
+        "superficie_disponible_m2": AREA_VESTUARIOS_M2,
+        "cumple": area <= AREA_VESTUARIOS_M2,
+    }
+
+
+def conciliar_horas(
+    cobertura: dict, puestos: dict, p_nom: dict, jornada_h: float, apertura_h: float
+) -> dict:
+    """Contrasta la pausa y compara solape íntegro y selectivo sin descontar dos veces."""
+    reglas = cobertura["reglas_turno"]
+    turnos_anuales = apertura_h / reglas["duracion_turno_h"]
+    solape_h = reglas["solape_relevo_min"] / 60.0
+    directos = puestos["directos"]
+    indirectos = puestos["total"] - directos
+    n_dir_presencial = sum(ENTREGA_PRESENCIAL[r] for r in ENTREGA_PRESENCIAL_DIRECTOS)
+    n_ind_presencial = sum(ENTREGA_PRESENCIAL.values()) - n_dir_presencial
+    exceso_dir = p_nom["directos"] * jornada_h - directos * apertura_h
+    exceso_ind = (p_nom["total"] - p_nom["directos"]) * jornada_h - (
+        indirectos * apertura_h
+    )
+    return {
+        "turnos_anuales": turnos_anuales,
+        "pausa": {
+            "minimo_legal_min": PAUSA_LEGAL_MIN,
+            "operativa_piloto_min": reglas["pausa_reglamentaria_min"],
+            "diferencia_min": reglas["pausa_reglamentaria_min"] - PAUSA_LEGAL_MIN,
+            "diferencia_anual_h_por_puesto_abierto": round(
+                (reglas["pausa_reglamentaria_min"] - PAUSA_LEGAL_MIN)
+                / 60.0
+                * turnos_anuales,
+                1,
+            ),
+            "criterio": (
+                "La pausa queda dentro de la presencia de 8 h y la cubre la dotación "
+                "ensayada con oleadas. No se descuenta otra vez de la jornada anual ni "
+                "se añade como horas. Su cómputo como tiempo efectivo depende de "
+                "convenio o contrato."
+            ),
         },
-        "aseos_y_lavabos": {
-            "inodoros_h": inodoros_h,
-            "urinarios_h": urinarios_h,
-            "inodoros_m": inodoros_m,
-            "inodoros_pmr": inodoros_pmr,
-            "inodoros_total": inodoros_h + inodoros_m + inodoros_pmr,
-            "lavabos_total": lavabos_h + lavabos_m,
-            "espejos_minimos": espejos,
-            "superficie_requerida_m2": round(area_aseos_req, 1),
-            "superficie_disponible_m2": 80.0,
-            "cumple": area_aseos_req <= 80.0,
+        "relevo": {
+            "solape_en_puesto_min": reglas["solape_relevo_min"],
+            "solape_integro_directos_h_anuales": round(
+                directos * solape_h * turnos_anuales, 1
+            ),
+            "solape_selectivo_directos_h_anuales": round(
+                n_dir_presencial * solape_h * turnos_anuales, 1
+            ),
+            "solape_selectivo_indirectos_h_anuales": round(
+                n_ind_presencial * solape_h * turnos_anuales, 1
+            ),
+            "exceso_contrato_directos_h_anuales": round(exceso_dir, 1),
+            "exceso_contrato_indirectos_h_anuales": round(exceso_ind, 1),
+            "cabe_en_exceso_agregado": n_dir_presencial * solape_h * turnos_anuales
+            <= exceso_dir
+            and n_ind_presencial * solape_h * turnos_anuales <= exceso_ind,
+            "alcance": (
+                "Comparación anual agregada; no sustituye el cuadrante por función."
+            ),
         },
     }
 
 
+def _proximidad(aseos: dict) -> dict:
+    """Resume las rutas del encaje antes y después del segundo núcleo."""
+    rutas = aseos["rutas"]
+    criticos = [r for r in rutas if r["grupo_critico"]]
+    fuera = [r["origen"] for r in rutas if r["despues"]["ida_s"] > OBJETIVO_IDA_ASEO_S]
+    return {
+        "criterio_proyecto_ida_max_s": OBJETIVO_IDA_ASEO_S,
+        "criterio_legal": "El RD 486/1997 exige proximidad sin fijar distancia.",
+        "nucleo": aseos["nucleo"],
+        "grupos_criticos_ida_max_antes_s": max(r["antes"]["ida_s"] for r in criticos),
+        "grupos_criticos_ida_max_despues_s": max(
+            r["despues"]["ida_s"] for r in criticos
+        ),
+        "todos_ida_max_antes_s": max(r["antes"]["ida_s"] for r in rutas),
+        "todos_ida_max_despues_s": max(r["despues"]["ida_s"] for r in rutas),
+        "puestos_fuera_de_criterio": fuera,
+        "cumple_grupos_criticos": not any(r["origen"] in fuera for r in criticos),
+        "cumple_todos_los_puestos": not fuera,
+    }
+
+
 def calcular() -> dict:
-    """Contrasta la cobertura real de U-45 con el programa de SUP-08."""
+    """Contrasta turnos, aseos, vestuarios, taquillas y accesos de U-45."""
     cobertura = datos.load(COBERTURA_TURNO)
+    aseos = datos.load(ENCAJE_COMERCIAL, pointer="/aseos_taller")
+    laboral = datos.load(COSTES_LABORAL)
     perfil = cobertura["resumen_plantilla_turno"]["perfil_operativo_recomendado"]
-    pol_continuo, pol_turno_real = (
-        sum(sim["dotacion_por_grupo"].values())
-        for nombre, sim in cobertura["simulaciones_directos"].items()
-        if nombre.startswith("polivalente_")
-    )
     n_operativo = int(perfil["total_taller_por_turno"])
     n_directos = int(perfil["directos_por_turno"])
     n_indirectos = int(perfil["indirectos_por_turno"])
+    solape = int(cobertura["reglas_turno"]["solape_relevo_min"])
+    n_presencial = sum(ENTREGA_PRESENCIAL.values())
 
-    # Conciliación relevo completo vs punta de diseño (~180-210)
-    relevo_operativo_completo = 2 * n_operativo
-    relevo_operativo_punta = round(relevo_operativo_completo * 0.90)
-    relevo_envolvente_completo = 2 * SUP08_ENVOLVENTE_TURNO
-    relevo_envolvente_punta_min = round(relevo_envolvente_completo * 0.88)
-    relevo_envolvente_punta_max = round(relevo_envolvente_completo * 0.95)
+    # Relevo: escalonado y selectivo frente a entrega presencial de todos a la vez
+    relevo_op = simular_relevo(n_operativo, n_presencial, solape)
+    relevo_env = simular_relevo(SUP08_ENVOLVENTE_TURNO, n_presencial, solape)
+    completo_env = simular_relevo(
+        SUP08_ENVOLVENTE_TURNO, SUP08_ENVOLVENTE_TURNO, solape, (0,)
+    )
+    punta_env = relevo_env["punta_simultanea"]
 
-    # Vestuarios (230 m²): 3 turnos x n + 15 % rotación -> taquillas dobles
-    taquillas_operativas = math.ceil(3 * n_operativo * 1.15)
-    taquillas_envolvente = math.ceil(3 * SUP08_ENVOLVENTE_TURNO * 1.15)
-    # Ocupación simultánea en vestuario durante relevo: ~1 turno de la envolvente SUP-08 (108; operativo vigente 87) en ventana de 20 min
-    area_vestuario_req_m2 = round(SUP08_ENVOLVENTE_TURNO * 2.0, 1)
+    base = laboral["totales_base_a0"]["central"]
+    parametros = laboral["parametros_internos_nivel_1"]
+    jornada_h = laboral["sensibilidades"]["4_atep_cnae_div25_34_50pct"]["parametros"][
+        "jornada_h"
+    ]
+    horas = conciliar_horas(
+        cobertura,
+        {"total": n_operativo, "directos": n_directos},
+        {
+            "total": base["total_planta"]["p_nomina"],
+            "directos": base["subtotal_directo_planta"]["p_nomina"],
+        },
+        jornada_h,
+        parametros["apertura_h_anuales"],
+    )
 
-    # Comedor (180 m², 84 plazas, 168 servicios en 2 sentadas)
-    comensales_max_operativo_100 = n_operativo + SUP08_DIURNOS
-    comensales_max_envolvente_100 = SUP08_ENVOLVENTE_TURNO + SUP08_DIURNOS
-    comensales_esperados_80 = math.ceil(comensales_max_operativo_100 * 0.80)
+    dotacion = dotacion_fija(SUP08_ENVOLVENTE_TURNO)
+    vestuarios = requisitos_vestuario(punta_env["vestuario"])
+    vestuarios_completo = requisitos_vestuario(
+        completo_env["punta_simultanea"]["vestuario"]
+    )
+    duchas_flujo = [
+        sum(
+            math.ceil(math.ceil(punta_env["ducha"] * f) / 10)
+            for f in (fraccion, 1.0 - fraccion)
+        )
+        for fraccion in FRACCIONES_HOMBRES.values()
+    ]
 
-    aparatos_70_30 = _comprobar_aparatos(SUP08_ENVOLVENTE_TURNO, 0.70, "70H_30M_industrial")
-    aparatos_50_50 = _comprobar_aparatos(SUP08_ENVOLVENTE_TURNO, 0.50, "50H_50M_paritario")
+    taquillas_operativas = math.ceil(3 * n_operativo * TAQUILLAS_ROTACION)
+    taquillas_diseno = math.ceil(3 * SUP08_ENVOLVENTE_TURNO * TAQUILLAS_ROTACION)
+    nominas = {"base_sin_ausencias": base["total_planta"]["p_nomina"]} | {
+        nombre: caso["resultados"]["central"]["p_nomina"]
+        for nombre, caso in laboral["sensibilidades"].items()
+        if nombre != "5_fte_continuo_sin_redondeo"
+    }
+    nomina_max = max(nominas.values())
+    taquillas = {
+        "operativas": taquillas_operativas,
+        "diseno": taquillas_diseno,
+        "nomina_por_escenario": nominas,
+        "nomina_maxima": nomina_max,
+        "sin_cubrir_con_operativas": max(0, nomina_max - taquillas_operativas),
+        "sin_cubrir_con_diseno": max(0, nomina_max - taquillas_diseno),
+        "cumple_operativas": nomina_max <= taquillas_operativas,
+        "cumple_diseno": nomina_max <= taquillas_diseno,
+    }
 
-    requiere_redibujo = not (
-        n_operativo <= SUP08_ENVOLVENTE_TURNO
-        and area_vestuario_req_m2 <= 230.0
-        and aparatos_70_30["duchas"]["cumple"]
-        and aparatos_70_30["aseos_y_lavabos"]["cumple"]
-        and aparatos_50_50["duchas"]["cumple"]
-        and aparatos_50_50["aseos_y_lavabos"]["cumple"]
-        and comensales_max_envolvente_100 <= COMEDOR_SERVICIOS_MAX
+    comensales_operativo = n_operativo + SUP08_DIURNOS
+    comensales_diseno = SUP08_ENVOLVENTE_TURNO + SUP08_DIURNOS
+
+    capacidad_tornos = TORNOS_POR_SENTIDO * PERSONAS_POR_TORNO_MIN
+    accesos = {
+        "tornos_bidireccionales_por_sentido": TORNOS_POR_SENTIDO,
+        "capacidad_personas_min_por_sentido": capacidad_tornos,
+        "punta_entradas_por_minuto": punta_env["entradas_por_minuto"],
+        "punta_salidas_por_minuto": punta_env["salidas_por_minuto"],
+        "cumple": max(
+            punta_env["entradas_por_minuto"], punta_env["salidas_por_minuto"]
+        )
+        <= capacidad_tornos,
+    }
+
+    proximidad = _proximidad(aseos)
+    marcha_max_s = max(r["antes"]["ida_s"] for r in aseos["rutas"])
+    cabinas_nucleo = aseos["nucleo"]["cabinas"]
+    comprobaciones = {
+        "plantilla_dentro_de_envolvente": n_operativo <= SUP08_ENVOLVENTE_TURNO,
+        "vestuarios": vestuarios["cumple"],
+        "duchas": dotacion["cumple_duchas"]
+        and dotacion["duchas_total"] >= max(duchas_flujo),
+        "aseos_sup08": dotacion["cumple_aseos"],
+        "aseos_accesibles": dotacion["cumple_accesibles"],
+        "comedor": comensales_diseno <= COMEDOR_SERVICIOS_MAX,
+        "accesos": accesos["cumple"],
+        "taquillas_diseno": taquillas["cumple_diseno"],
+        "nucleo_sin_bloqueo": cabinas_nucleo["estandar"] >= 2
+        and cabinas_nucleo["accesibles"] >= 1
+        and aseos["nucleo"]["superficie_requerida_m2"]
+        <= aseos["nucleo"]["superficie_m2"],
+        "marcha_vestuario_puesto": marcha_max_s
+        <= FASES_MIN["marcha_vestuario_puesto"] * 60,
+        "proximidad_grupos_criticos": proximidad["cumple_grupos_criticos"],
+        "proximidad_todos_los_puestos": proximidad["cumple_todos_los_puestos"],
+    }
+    incumplimientos = [k for k, v in comprobaciones.items() if not v]
+    recintos_sup08 = (
+        "plantilla_dentro_de_envolvente",
+        "vestuarios",
+        "duchas",
+        "aseos_sup08",
+        "aseos_accesibles",
+        "comedor",
     )
 
     return {
-        "estado": "sup08_validado_sin_ampliacion",
-        "requiere_redibujo_sup08_o_u45": requiere_redibujo,
+        "estado": "validado" if not incumplimientos else "con_incumplimientos",
+        "comprobaciones": comprobaciones,
+        "incumplimientos": incumplimientos,
+        "requiere_redibujo_sup08": any(k in incumplimientos for k in recintos_sup08),
         "superficie_sup08_m2": {
             "PB": SUP08_PB_M2,
             "P2": SUP08_P2_M2,
@@ -140,35 +472,37 @@ def calcular() -> dict:
             "holgura_plazas_por_turno": SUP08_ENVOLVENTE_TURNO - n_operativo,
             "diurnos_oficina": SUP08_DIURNOS,
             "externos_visitas": [SUP08_EXTERNOS_MIN, SUP08_EXTERNOS_MAX],
-            "nota_etiquetas_historicas": (
-                "Las sensibilidades previas 89 y 124 de encaje-espacial-iu.json quedan "
-                f"superadas por {pol_continuo} (polivalente continuo), {pol_turno_real} (polivalente turno real), "
-                f"{n_operativo} (total operativo) y 116 (H-RES-01 instalado)."
-            ),
         },
         "conciliacion_relevo": {
-            "solape_en_puesto_min": 10,
-            "ventana_llegada_salida_min": 25,
-            "operativo_relevo_completo": relevo_operativo_completo,
-            "operativo_punta_simultanea_90pct": relevo_operativo_punta,
-            "envolvente_relevo_completo": relevo_envolvente_completo,
-            "envolvente_punta_simultanea_banda": [
-                relevo_envolvente_punta_min,
-                relevo_envolvente_punta_max,
-            ],
-            "concilia_banda_programa_180_210": True,
+            "organizacion": {
+                "entrega_presencial": ENTREGA_PRESENCIAL,
+                "resto": "Parte de turno escrito en el puesto y traspaso de incidencias por el coordinador.",
+                "grupos_desfase_min": list(DESFASES_RELEVO_MIN),
+                "fases_min": FASES_MIN,
+                "condicion": "El cambio de ropa se considera fuera de la jornada efectiva.",
+            },
+            "horas": horas,
+            "operativo": relevo_op,
+            "diseno": relevo_env,
+            "diseno_presencial_total_sin_escalonar": completo_env,
         },
         "aforos_y_recintos_pb": {
             "vestuarios": {
-                "superficie_disponible_m2": 230.0,
-                "taquillas_dobles_operativo": taquillas_operativas,
-                "taquillas_dobles_envolvente": taquillas_envolvente,
-                "superficie_requerida_punta_m2": area_vestuario_req_m2,
-                "cumple": area_vestuario_req_m2 <= 230.0,
-                "normativa": "RD 486/1997 Anexo V (taquilla doble ropa calle/trabajo, asientos, separación por sexos)",
+                **vestuarios,
+                "sin_escalonar": vestuarios_completo,
+                "normativa": "RD 486/1997 Anexo V (taquilla doble, asientos, separación por sexos); DB-SUA 9 (cabina, aseo y ducha accesibles por vestuario).",
+                "cabina_accesible_por_vestuario": 1,
             },
-            "aparatos_70H_30M": aparatos_70_30,
-            "aparatos_50H_50M": aparatos_50_50,
+            "taquillas": taquillas,
+            "duchas_por_punta_del_relevo": max(duchas_flujo),
+            "dotacion_fija_diseno": dotacion,
+            "dotacion_operativa_por_reparto": {
+                nombre: aparatos_por_reparto(n_operativo, fraccion)
+                for nombre, fraccion in FRACCIONES_HOMBRES.items()
+            },
+            "alternativa_cabinas_individuales": cabinas_individuales(
+                SUP08_ENVOLVENTE_TURNO
+            ),
             "comedor_y_office": {
                 "superficie_comedor_m2": 180.0,
                 "superficie_office_m2": 60.0,
@@ -176,10 +510,10 @@ def calcular() -> dict:
                 "sentadas": COMEDOR_SENTADAS,
                 "servicios_maximos": COMEDOR_SERVICIOS_MAX,
                 "ratio_m2_por_plaza": round(180.0 / COMEDOR_PLAZAS_SENTADA, 2),
-                "demanda_punta_mediodia_80pct": comensales_esperados_80,
-                "demanda_punta_mediodia_100pct_operativo": comensales_max_operativo_100,
-                "demanda_punta_mediodia_100pct_envolvente": comensales_max_envolvente_100,
-                "cumple": comensales_max_envolvente_100 <= COMEDOR_SERVICIOS_MAX,
+                "demanda_punta_mediodia_80pct": math.ceil(comensales_operativo * 0.80),
+                "demanda_punta_mediodia_100pct_operativo": comensales_operativo,
+                "demanda_punta_mediodia_100pct_envolvente": comensales_diseno,
+                "cumple": comensales_diseno <= COMEDOR_SERVICIOS_MAX,
                 "potencia_office_max_kw": 20.0,
             },
             "accesos_y_nucleo": {
@@ -187,29 +521,20 @@ def calcular() -> dict:
                 "distribuidor_m2": 200.0,
                 "nucleo_vertical_m2": 50.0,
                 "botiquin_m2": 20.0,
-                "tornos_bidireccionales_por_sentido": 2,
-                "tiempo_paso_108_personas_min": round(108.0 / (2 * 30.0), 2),
-                "cumple": True,
+                **accesos,
             },
         },
-        "restriccion_aseo_satelite_nave": {
-            "ubicacion": "Extremo de nave opuesto a SUP-08",
-            "dotacion": "1 retrete con lavabo",
-            "condicion": (
-                "Se mantiene como restricción cerrada de proximidad. No es un segundo vestuario, "
-                "no reparte SUP-08 por producción y no fija un ratio nuevo; vestuarios, duchas y comedor siguen en SUP-08."
-            ),
-        },
+        "proximidad_aseos_taller": proximidad,
     }
 
 
 def main() -> None:
-    """Valida la capacidad de SUP-08 para U-45 y guarda el dictamen en SQLite."""
+    """Valida SUP-08 y los aseos de taller y guarda el dictamen en SQLite."""
     res = calcular()
     datos.save(DESTINO, res, ensure_ascii=False, indent=2)
     print(
         f"Guardado {DESTINO} | Operativo: {res['contraste_plantilla_turno']['operativo_u45_por_turno']}/108 | "
-        f"Requiere redibujo: {res['requiere_redibujo_sup08_o_u45']}"
+        f"Estado: {res['estado']} | Incumplimientos: {', '.join(res['incumplimientos']) or 'ninguno'}"
     )
 
 

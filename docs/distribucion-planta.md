@@ -80,6 +80,41 @@ apoyos en [apoyos compartidos](#apoyos-compartidos-y-efectos-de-las-rutas));
 separación peatón–vehículo apoyada preventivamente en
 [HSE](https://www.hse.gov.uk/workplacetransport/) sin rango normativo español.
 
+## Segundo núcleo de aseos de taller
+
+`U-45` reserva un núcleo de **`6,0 × 4,0 m`** (`x = 60,6–66,6`, `y = 67,4–71,4`),
+junto a la playa de expedición, con puerta a `TRUNK-DIV-W`. Contiene `2` cabinas
+y `1` accesible, cada una con lavabo y cierre propio, y vestíbulo de `10 m²`.
+Así la ocupación o limpieza de una cabina no bloquea el núcleo. Se prevé
+extracción mecánica a cubierta; al ser un recinto interior, faltan el trazado de
+saneamiento, su pendiente o bombeo y el caudal de ventilación.
+
+Las rutas se calculan a `1,2 m/s` por troncales y corredores peatonales, usando
+un ramal de máquinas solo para salir del puesto contiguo y los cruces
+`CR-U-COM-05..08` para llegar a `SUP-08`. Requieren franja peatonal señalizada en
+los troncales y no incluyen el recorrido interior de `SUP-08`
+(`buscar_contexto.py --leer data/distribucion-planta/resultados/encaje-comercial.json --pointer /aseos_taller`).
+
+| Origen | Recta a `SUP-08` (m) | Ruta a `SUP-08`, ida (m / s) | Con el núcleo, ida (m / s) | Ida y vuelta con núcleo (s) |
+| --- | ---: | ---: | ---: | ---: |
+| `OP-10` | `112,65` | `190,30 / 159` | `58,00 / 48` | `97` |
+| `OP-140` | `110,80` | `162,10 / 135` | `39,80 / 33` | `66` |
+| `REC-AL-1` | `97,83` | `146,50 / 122` | `14,20 / 12` | `24` |
+| `TAP-04` (peor de tapa) | `55,24` | `107,40 / 90` | `95,10 / 79` | `158` |
+| `TAP-02` | `52,70` | `84,30 / 70` | `72,00 / 60` | `120` |
+
+Se comparan tres huecos libres por la ida máxima desde esos orígenes y la tapa
+(entre paréntesis, la máxima de todos los puestos): junto a expedición `95,1 m`
+(`168,6`), junto a tapa `102,9 m` (`176,8`) y esquina noroeste `112,9 m`
+(`136,0`). Se adopta el primero. La esquina noroeste es perimetral y acorta el
+peor puesto, pero deja la tapa más lejos.
+
+Como criterio de proyecto, sin valor legal, se pide una ida de `90 s` como
+máximo. La cumplen los orígenes de la tabla. **No la cumplen `OP-60/110`
+(`131,9 m`), `OP-70` (`154,6 m`), `OP-80` (`136,0 m`) ni `SUP-04` (`168,6 m`)**,
+en el extremo noreste. Cubrirlos requiere otra solución junto a ese extremo, sin
+estudiar.
+
 ## Criterio de autor del bloque social y de la fachada de muelles
 
 El autor fija el bloque de personas/oficinas en tres plantas y exige `ALM-ENT`
@@ -107,23 +142,90 @@ PB + `720,00 m²` `P2` + `720,00 m²` `P3` = `2.400,00 m²` construidos** como
   Administración** `"ADI" = 4`, finanzas, apoyo, archivo, PMR, reprografía; `42`
   totales con PB). Desglose en `encaje-espacial-iu.json#/programa_espacial/apoyos`.
 
-El extremo opuesto lleva un retrete con lavabo (no es segundo vestuario ni
-reparte `SUP-08`).
+La zona de producción lejana tiene su propio
+[núcleo de aseos](#segundo-núcleo-de-aseos-de-taller), que no es un segundo
+vestuario ni reparte `SUP-08`.
 
 #### Validación de aforos, aparatos y relevo de `SUP-08`
 
 La [validación de `SUP-08`](../scripts/distribucion_planta/validar_sup08.py)
-(`buscar_contexto.py --leer data/distribucion-planta/resultados/validacion-sup08.json --pointer /aforos_y_recintos_pb`
-y `--pointer /conciliacion_relevo`) verifica los `88` operarios/turno de `U-45`
-(`79` directos + `9` indirectos `<= 108`, `+20` de holgura). El relevo punta
-operativo se estima en `158` personas (`90 %`) y el de diseño en `190–205`
-(`88–95 %`). Los vestuarios requieren `216,0 <= 230,00 m²` según la envolvente
-(`304`/`373` taquillas para el operativo y el de diseño), y las `14` cabinas
-de ducha ocupan `63,0 <= 80,00 m²`. Los aseos cuentan con `12` lavabos y
-`9` inodoros. Requieren `65,3 m²` con `4` urinarios en `70H/30M` y `64,1 m²`
-con `3` urinarios en `50H/50M` (ambos `<= 80,00 m²`). El comedor de
-`180,00 m²` cubre la punta estimada de `104` comensales y el máximo
-de diseño de `150`, con `2` tornos por sentido en el acceso (`1,8 min`).
+(`buscar_contexto.py --leer data/distribucion-planta/resultados/validacion-sup08.json --pointer /comprobaciones`,
+`--pointer /conciliacion_relevo` y `--pointer /aforos_y_recintos_pb`) deriva el
+dictamen de la cobertura de `88` personas/turno (`79` directos + `9` indirectos),
+la nómina y las rutas del encaje. Todo lo comprobado en `SUP-08` cumple. El
+dictamen global queda **con incumplimientos** por la
+[distancia a los aseos](#segundo-núcleo-de-aseos-de-taller) de cuatro puestos.
+
+##### Relevo escalonado
+
+Organización de estudio para no juntar los dos turnos completos:
+
+- **Entrega presencial de `10 min`** en `7` puestos por turno: `2` de lavado
+  continuo `CUL-03`, `1` de tratamiento térmico `OP-70/80`, laboratorio,
+  verificador, coordinador y mantenedor eléctrico/CNC.
+- **Resto de puestos:** parte de turno escrito en el puesto, incidencias
+  trasladadas por el coordinador y entrante en su puesto a la hora del relevo.
+- **Cuatro grupos** de igual tamaño con relevo a `−30`, `−10`, `+10` y `+30 min`
+  de la hora de referencia. Cada persona mantiene turno de `8 h`. La asignación
+  de funciones a grupos queda para el cuadrante.
+- **Entrada:** `5 min` desde el aparcamiento, `10` de vestuario y `4` de marcha.
+  **Salida:** `4` de marcha, `5` de vestuario, `8` de ducha, `7` de vestuario y
+  `5` hasta el aparcamiento. La ruta más larga desde `SUP-08` son `185 s`.
+  Cambio de ropa y marcha se suponen fuera del tiempo efectivo.
+
+| Punta simultánea (personas) | Operativo `88` | Diseño `108` | `108` sin escalonar, todos con entrega |
+| --- | ---: | ---: | ---: |
+| Vestuario | `43` | `53` | `108` |
+| Ducha | `22` | `27` | `108` |
+| Puesto o marcha | `110` | `135` | `216` |
+| Edificio, sin el trayecto al aparcamiento | `134` | `164` | `216` |
+| Recinto, con ese trayecto | `154` | `189` | `216` |
+| Paso por tornos en un minuto y sentido (capacidad `60`) | `22` | `27` | `108` |
+
+Los puestos quedan cubiertos en todo momento. El
+[aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) conserva
+el relevo completo como reserva.
+
+**Pausa y horas.** El mínimo para jornada continuada de más de seis horas son
+`15 min` ([Convenio del Metal de Cuenca, art. 26](https://www.asprometal.es/convenios_colectivos/16/582-ConvenioCuenca2025-2028.pdf#page=7);
+[ET art. 34.4](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34)). El
+piloto usa `20 min` en ocho oleadas, `5 min` más como hipótesis operativa. La
+pausa queda dentro de la presencia de `8 h` y la absorbe la dotación ensayada,
+por lo que no se descuenta otra vez de la jornada ni se suma como horas. Su
+cómputo como tiempo efectivo depende de convenio o contrato.
+
+El solape íntegro de `79` puestos × `10 min` × `705` turnos serían
+`9.282,5 h/año`, por encima de las `5.036 h` de exceso contratado en directos.
+El selectivo requiere `352,5 h` directas y `470 h` indirectas, frente a excesos
+de `5.036` y `11.330 h`. Es una comparación anual agregada, pendiente del
+cuadrante por función. El piloto DES y el desglose de
+[costes](costes-fabricacion.md#subactividad-operativa-eje-operativo--proceso)
+siguen calculados con `10 min` en todos los puestos.
+
+##### Dotación sanitaria, vestuarios y taquillas
+
+La dotación fija de diseño toma por sexo el máximo de los repartos `70H/30M` y
+`50H/50M` con `108` personas, según los ratios del
+[INSST](https://www.insst.es/materias/riesgos/seguridad-en-el-trabajo/lugares-trabajo/faq)
+(lavabos por diez como supuesto) y la proporción accesible del
+[DB-SUA 9, §1.2.6](https://www.codigotecnico.org/pdf/Documentos/SUA/DccSUA.pdf#page=57):
+
+| Recinto de `PB` | Dotación fija | Superficie requerida / disponible |
+| --- | --- | ---: |
+| Aseos | `10` inodoros (`4` H + `4` M + `2` accesibles; exigido `1`), `4` urinarios, `14` lavabos (`8` + `6`) | `70,8 / 80 m²` |
+| Duchas | `16` (`8` H + `6` M + `2` accesibles, una por vestuario) | `72,0 / 80 m²` |
+| Vestuarios | `38` plazas H y `27` M simultáneas, cabina accesible en cada uno | `130 / 230 m²` |
+
+Sin escalonar, los vestuarios pedirían `260 m²` y no cabrían. Las `16` duchas
+cubren incluso la salida simultánea de todo el turno. Como alternativa, `11`
+cabinas completas de uso separado (`2` accesibles) y `1` lavabo común ocupan
+`65,5 m²`; falta confirmar que los ratios se apliquen así.
+
+**Taquillas.** La [nómina](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
+va de `289` a `309` personas según las ausencias. Las `304` taquillas calculadas
+para la dotación operativa dejan `5` sin cubrir en el caso de `309`; se adoptan
+las `373` de diseño. El comedor de `180,00 m²` (`168` servicios) cubre `104`
+comensales estimados y el máximo de `150`.
 
 ### Fachada de muelles resuelta sin troncal interpuesto (`U-45-COM` frente a `I-45-COM`)
 
@@ -481,7 +583,7 @@ registros SQLite:
 - **Revalidación sobre `U-45-COM` compactado (`buscar_contexto.py --leer data/distribucion-planta/resultados/encaje-comercial.json --pointer /layouts/U-45/revalidacion_local_cul01`):**
   con distancias del redibujo y `comprobar=True` (`6` pares `(1,1,1,1)`),
   registra **`6.999/7.000` salidas (`deficit = 1`, `variacion_wip = 1`, `WIP
-  52–58`)**, **`0` bloqueos**, util. máx. `84,19 %` y vaciado `9.000/9.000`.
+  52–58`)**, **`0` bloqueos**, util. máx. `84,22 %` y vaciado `9.000/9.000`.
 
 #### Circuito de portapiezas de CUL-01
 
@@ -528,12 +630,19 @@ Correspondencia de recintos (`Q-CUL` ↔ `CUL-04`; `Q-TAP` ↔ `Q-TAP-2/3`,
 `Q-TAP-1` en `Q-REC-AL`, `REJ-TAP` junto a `TAP-02`; `Q-CIG-FIN` ↔ `Q3/PC-CIG-8`,
 `Q1` en `Q-REC-FE`, `PC-CIG-6/7` en `Q-CIG-90/120`; [piloto](criterio-modelado-evaluacion.md#averías-con-lavado-dedicado)
 con `13` muestras en cola total / `9` en CMM): con bastidores de `12` pz (`1,20 ×
-1,00 m`), `Q-CUL` (`4 × 7,5 m`, `7` huecos) cubre `63` pz (`6` bast.) y
-`Q-CIG-FIN` (ampliada a `4 × 7,5 m = 30,0 m²`, `5,50 m` Al/Fe) cubre `62` pz
-(`6` bast.), mientras `Q-TAP` (`4 × 5 m`, `5` huecos en fila) alcanza `72` pz en
-`A996_base` (`67` en `A980_ZF`, `6` bastidores) y exige doble fila o ajuste en
-detalle; muestrear `OP-120` por unidad exigiría segregar en `Q-CIG-120`. Sin
-hueco para el lote, Calidad bloquea la liberación.
+1,00 m`) y `0,10 m` de holgura entre ellos, `Q-CUL` (`4 × 7,5 m`, `6` huecos)
+cubre `63` pz (`6` bast.) y `Q-CIG-FIN` (`4 × 7,5 m = 30,0 m²`, `5,50 m` Al/Fe)
+cubre `62` pz (`6` bast.). Muestrear `OP-120` por unidad exigiría segregar en
+`Q-CIG-120`. Sin hueco para el lote, Calidad bloquea la liberación.
+
+`Q-TAP` (`4 × 5 m`) alcanza `72` pz en `A996_base` y `67` en `A980_ZF`, `6`
+bastidores en ambos casos. Una fila solo admite `4` con esa holgura. El
+[encaje](../scripts/distribucion_planta/calcular_encaje_comercial.py) sitúa los
+`6` (`72` pz) dentro del recinto: `4` con retirada frontal desde `BR-AL2S`
+(al este, `x = 98,6–99,8`, `y = 5,0–9,3`) y `2` desde `TRUNK-S-AL` (al sur,
+`x = 95,8–97,9`, `y = 5,0–6,2`). Cada uno sale sin mover otro ni atravesar otro
+recinto. Faltan la anchura de maniobra del equipo y la regla de parada en esos
+pasillos (`--pointer /retencion_q_tap`).
 
 ## Entradas de dimensionamiento para el cigüeñal
 
@@ -581,7 +690,7 @@ Resumen del redibujo compactado (`buscar_contexto.py --leer data/distribucion-pl
   `42,4 m` fondo de saco), `0` fondos de saco en `BR-*`, `43.144,57 km/año` ida,
   caja exterior `44.151,20 / 46.079,20 m²` (`P_S = 44/52 m`) y revalidación
   `CUL-01` (`comprobar=True`, `(1,1,1,1)`: `6.999/7.000`, `WIP 52–58`, bloq. `0`,
-  util. máx. `84,19 %`).
+  util. máx. `84,22 %`).
 - **`I-45-COM` (`204,6 × 116,2 m`, `23.774,52 m²` PB / `25.214,52 m²` constr.):**
   muelles desacoplados (`42,0 m` O / `12,0 m` E), `OP-70 ↔ OP-90 = 34,56 m`, `6`
   cruces, `TRUNK-E-INT` (`37,5 m` + bolsa `19,5×16,0 m`), `40.731,52 km/año` ida
@@ -610,8 +719,7 @@ antes de ampliar `Q-CIG-FIN`). La [ficha de parcela](../specs/especificacion-par
 fija la caja de cribado y [definición del emplazamiento](definicion-emplazamiento.md#cuatro-alternativas-de-implantación-u-45-com)
 las cuatro alternativas elegidas.
 
-**Aseos y condiciones `5N`/aéreo:** el extremo opuesto a `SUP-08` lleva retrete
-con lavabo (`RD 486/1997`, sin vestuario adicional); subir a `5N` exige holguras
+**Condiciones `5N`/aéreo:** subir a `5N` exige holguras
 `Y3` (`100/125 mm`, `UNE-EN 15620:2022`), segundo orden (`UNE-EN 15512:2021+A1:2024`),
 inspección `PRSES` `<= 12 meses` (`UNE-EN 15635:2010`), `Ast` y PCI (`RD
 164/2025`), y cualquier monorraíl/pórtico ([referencia](https://www.youtube.com/watch?v=ZkQfKeqALyE))
@@ -650,10 +758,10 @@ av., `OP-60/110` `12/12`, salida de `OP-60/110` abierta) con vaciado completo.
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
-| Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; detallar doble fila/soporte en [`Q-TAP`](#retención-de-auditorías) (picos `72/67` pz = `6` bastidores en `20 m²` vs `5` huecos en fila); reforzar [mantenimiento](dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno) si rige `A980_ZF` | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
+| Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; verificar la retirada de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías); reforzar [mantenimiento](dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno) si rige `A980_ZF` | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
 | Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
 | Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
-| Detalle `SUP-08` y aparcamiento | Oficinas, retrete opuesto, `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+20` plazas de holgura en turno en `SUP-08`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `206`/`238` operativas) | Distribución interior y plazas de aparcamiento |
+| Detalle `SUP-08`, aseos y aparcamiento | Oficinas, saneamiento y franja peatonal del [núcleo de taller](#segundo-núcleo-de-aseos-de-taller), puestos a más de `90 s`, `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+20` plazas de holgura en turno en `SUP-08`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `206`/`238` operativas) | Distribución interior, plazas y posible tercer punto de aseos |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.
