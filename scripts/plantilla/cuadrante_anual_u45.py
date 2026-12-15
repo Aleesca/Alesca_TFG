@@ -1,14 +1,21 @@
-"""Cuadrante anual por rol de U-45: nómina, relevo presencial, noches y taquillas.
+"""Cuadrante anual por rol y asignación nominativa día a día de U-45.
 
-Lee la dotación y las ausencias de `costes-laboral-v300000.json` y el relevo de
-`validacion-sup08.json`. Publica `data/fabricacion/resultados/cuadrante-anual-u45.json`.
+Lee la dotación y las ausencias de `costes-laboral-v300000.json`, el relevo de
+`validacion-sup08.json` y el calendario laboral de Tarancón 2025. Construye y
+verifica la asignación persona × fecha × turno, las sustituciones por competencia
+y la matriz mínima de polivalencia ante absentismo. Publica
+`data/fabricacion/resultados/cuadrante-anual-u45.json`.
 """
 
 from __future__ import annotations
 
+import argparse
+import csv
 import math
+from pathlib import Path
 
 import almacen_datos as datos
+import programacion_turnos_u45 as prog
 
 DESTINO = "data/fabricacion/resultados/cuadrante-anual-u45.json"
 COSTES_LABORAL = "results/costes/costes-laboral-v300000.json"
@@ -143,6 +150,52 @@ def calcular() -> dict:
     turnos = apertura / TURNO_H
     indirectos = sum(entradas["puestos_turno"]["indirectos"].values())
     pausa_min = relevo["horas"]["pausa"]["operativa_piloto_min"]
+
+    calendario_2025 = prog.construir_calendario_anual_2025()
+    if calendario_2025["turnos_anuales"] != turnos:
+        raise ValueError("El calendario operativo no concilia con los turnos anuales")
+
+    verificacion_nominativa = {}
+    for nombre_esc in (
+        "base_sin_ausencias",
+        "3_ausencias_ampliadas_neta_7_71pct",
+        "tres_conductores",
+        "tres_conductores_con_ausencias_ampliadas",
+    ):
+        roles_esc = escenarios[nombre_esc]["roles"]
+        puestos_esc = {r: v["puestos_turno"] for r, v in roles_esc.items()}
+        nomina_esc = {r: v["personas_nomina"] for r, v in roles_esc.items()}
+        cuad_nom = prog.construir_y_verificar_cuadrante(
+            puestos_esc, nomina_esc, PAUSA_INDIRECTOS, calendario_2025
+        )
+        verificacion_nominativa[nombre_esc] = {
+            "personas_nomina": escenarios[nombre_esc]["total"]["personas_nomina"],
+            "taquillas_libres": escenarios[nombre_esc]["taquillas_libres"],
+            "verificacion": cuad_nom["verificacion"],
+            "resumen_por_rol": cuad_nom["resumen_por_rol"],
+        }
+
+    puestos_base = {r: v["puestos_turno"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()}
+    nom_base_289 = {r: v["personas_nomina"] for r, v in escenarios["base_sin_ausencias"]["roles"].items()}
+    nom_abs_309 = {
+        r: v["personas_nomina"]
+        for r, v in escenarios["3_ausencias_ampliadas_neta_7_71pct"]["roles"].items()
+    }
+    absentismo_2_cond = prog.simular_absentismo_y_polivalencia(
+        puestos_base, nom_base_289, nom_abs_309, peor, PAUSA_INDIRECTOS, calendario_2025
+    )
+
+    puestos_3c = {r: v["puestos_turno"] for r, v in escenarios["tres_conductores"]["roles"].items()}
+    nom_3c_292 = {r: v["personas_nomina"] for r, v in escenarios["tres_conductores"]["roles"].items()}
+    nom_3c_313 = {
+        r: v["personas_nomina"]
+        for r, v in escenarios["tres_conductores_con_ausencias_ampliadas"]["roles"].items()
+    }
+    absentismo_3_cond = prog.simular_absentismo_y_polivalencia(
+        puestos_3c, nom_3c_292, nom_3c_313, peor, PAUSA_INDIRECTOS, calendario_2025
+    )
+
+    cal_export = {k: v for k, v in calendario_2025.items() if not k.startswith("_")}
     return {
         "calendario": {
             "apertura_h_anuales": apertura,
@@ -152,9 +205,18 @@ def calcular() -> dict:
             "dias_abiertos": turnos / TURNOS_DIA,
             "turnos_anuales": turnos,
             "solape_relevo_min": solape_h * 60.0,
-            "rotacion_hipotesis": "Tres equipos rotan cada semana mañana, tarde y noche; los correturnos cubren vacaciones y ausencias.",
-            "vacaciones": "Fuera de la jornada efectiva: no se descuentan de nuevo.",
+            "rotacion_hipotesis": (
+                "Tres cohortes rotan semanalmente mañana -> tarde -> noche; los puestos de 1-3 por turno "
+                "aplican ciclo semanal fijo con semanas libres de correturno y los correturnos cubren "
+                "vacaciones y absentismo."
+            ),
+            "vacaciones": (
+                "14 días laborables no festivos en cierre 1-21 agosto + bloque continuo de 10 días "
+                "fuera de agosto (>= 24 días de vacaciones >= 22 legales) y días de ajuste para "
+                "respetar <= 1.774 h/año."
+            ),
         },
+        "calendario_operativo_2025": cal_export,
         "relevo_presencial_por_rol": presencial,
         "pausa_indirectos": {
             "duracion_min": pausa_min,
@@ -166,15 +228,63 @@ def calcular() -> dict:
         },
         "taquillas_adoptadas": taquillas,
         "escenarios": escenarios,
+        "verificacion_nominativa_por_escenario": verificacion_nominativa,
+        "absentismo_y_polivalencia": {
+            "dos_conductores_289_vs_309": absentismo_2_cond,
+            "tres_conductores_292_vs_313": {
+                "cuadrante_base_292_sin_reserva_ante_absentismo": absentismo_3_cond[
+                    "cuadrante_base_289_sin_reserva_ante_absentismo"
+                ],
+                "cuadrante_absentismo_con_reserva": absentismo_3_cond[
+                    "cuadrante_absentismo_con_reserva"
+                ],
+            },
+            "matriz_minima_polivalencia": absentismo_2_cond["matriz_minima_polivalencia"],
+        },
         "alcance": (
-            "Balance anual por rol. No asigna fechas ni nombres, ni reparte competencias entre "
-            "roles; las noches y jornadas son medias por persona en nómina."
+            "Cuadrante anual por rol y asignación nominativa persona × fecha × turno sobre los 235 "
+            "días productivos de Tarancón 2025 (705 turnos), verificando 1.774 h/año, descansos de "
+            "12 h / 36 h, vacaciones, los 7 relevos presenciales (822,5 h) y la polivalencia mínima "
+            "ante el 7,71 % de absentismo."
         ),
     }
 
 
+def exportar_asignaciones_csv(escenario: str, destino: Path) -> int:
+    """Genera en disco el detalle persona × fecha × turno del escenario indicado."""
+    res = calcular()
+    roles_esc = res["escenarios"][escenario]["roles"]
+    puestos_esc = {r: v["puestos_turno"] for r, v in roles_esc.items()}
+    nomina_esc = {r: v["personas_nomina"] for r, v in roles_esc.items()}
+    cuad = prog.construir_y_verificar_cuadrante(puestos_esc, nomina_esc, PAUSA_INDIRECTOS)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with destino.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(
+            fh,
+            fieldnames=[
+                "fecha",
+                "turno",
+                "rol",
+                "puesto",
+                "competencia",
+                "relevo_presencial",
+                "persona",
+                "horas_turno",
+                "horas_relevo",
+            ],
+        )
+        writer.writeheader()
+        writer.writerows(cuad["asignaciones"])
+    return len(cuad["asignaciones"])
+
+
 def main() -> None:
-    """Publica el cuadrante anual en SQLite."""
+    """Publica el cuadrante anual y su verificación nominativa en SQLite."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--exportar-csv", type=Path, default=None)
+    parser.add_argument("--escenario", default="3_ausencias_ampliadas_neta_7_71pct")
+    args = parser.parse_args()
+
     res = calcular()
     datos.save(DESTINO, res, ensure_ascii=False, indent=2)
     for nombre, caso in res["escenarios"].items():
@@ -183,6 +293,15 @@ def main() -> None:
             f"{nombre}: {t['personas_nomina']} personas | margen {t['margen_h']} h | "
             f"taquillas libres {caso['taquillas_libres']}"
         )
+    for nombre, ver in res["verificacion_nominativa_por_escenario"].items():
+        v = ver["verificacion"]
+        print(
+            f"Verificación {nombre}: {v['asignaciones_persona_fecha_turno']} asignaciones | "
+            f"max {v['max_horas_efectivas_persona_h']} h | incumplimientos={v['incumplimientos_legales_totales']}"
+        )
+    if args.exportar_csv is not None:
+        n_filas = exportar_asignaciones_csv(args.escenario, args.exportar_csv)
+        print(f"CSV exportado: {args.exportar_csv} ({n_filas} filas)")
 
 
 if __name__ == "__main__":

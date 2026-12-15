@@ -179,6 +179,46 @@ def calcular(
     tercero = datos.load(COSTES_LABORAL)["sensibilidades"][
         "7_intralogistica_residual_3_conductores"
     ]
+    s4_base = escenarios["S4_estres_combinado"]["con_bolsa_1500_h"]
+    s4_360 = escenarios["S4_estres_combinado"]["con_bolsa_y_360_min_extra"]
+    criterio_decision = {
+        "dotacion_base_adoptada_turno": 2,
+        "parametro_alternativo_sensibilidad_turno": 3,
+        "coste_adicional_central_eur_ano": tercero["delta_central_eur_ano"],
+        "delta_personas_nomina_base": tercero["delta_central_personas"],
+        "delta_personas_nomina_con_absentismo_7_71pct": 4,
+        "comparativa_s4_con_bolsa_1500_h": {
+            "2_conductores": {
+                "uso_pct": s4_base["2_conductores"]["utilizacion_operarios_con_pausas_pct"],
+                "camion_p95_min": s4_base["2_conductores"]["espera_elegible_p95_min"],
+                "desviados_externo_pct": s4_base["2_conductores"]["pct_camiones_desviados_externo"],
+                "auxiliar_p95_min": s4_base["2_conductores"]["espera_auxiliar_p95_min"],
+            },
+            "3_conductores": {
+                "uso_pct": s4_base["3_conductores"]["utilizacion_operarios_con_pausas_pct"],
+                "camion_p95_min": s4_base["3_conductores"]["espera_elegible_p95_min"],
+                "desviados_externo_pct": s4_base["3_conductores"]["pct_camiones_desviados_externo"],
+                "auxiliar_p95_min": s4_base["3_conductores"]["espera_auxiliar_p95_min"],
+            },
+        },
+        "comparativa_s4_con_360_min_cuarentena": {
+            "2_conductores": {
+                "uso_pct": s4_360["2_conductores"]["utilizacion_operarios_con_pausas_pct"],
+                "auxiliar_p95_min": s4_360["2_conductores"]["espera_auxiliar_p95_min"],
+            },
+            "3_conductores": {
+                "uso_pct": s4_360["3_conductores"]["utilizacion_operarios_con_pausas_pct"],
+                "auxiliar_p95_min": s4_360["3_conductores"]["espera_auxiliar_p95_min"],
+            },
+        },
+        "regla_parametrizada_cierre": (
+            "Mantener 2 conductores/turno mientras los muelles no desvíen camiones (0 %) y la "
+            "respuesta auxiliar en estrés (p95 = 42,97 min) sea admisible. Activar el parámetro "
+            "manutencion=3 (+87.992,10 €/año; 292 o 313 personas totales) si el cierre de simulación "
+            "o la frecuencia real de cuarentenas exige respuesta auxiliar p95 < 10 min o eleva la "
+            "ocupación por encima del 80 %."
+        ),
+    }
     return {
         "horizonte": {"replicas": replicas, "dias_warmup": dias_warmup, "dias_medicion": dias_medicion},
         "carga_auxiliar_min_dia": {k: round(v, 2) for k, v in cargas_auxiliares(carga).items()},
@@ -190,6 +230,7 @@ def calcular(
             "delta_personas_nomina": tercero["delta_central_personas"],
             "delta_eur_ano": tercero["delta_central_eur_ano"],
         },
+        "criterio_decision": criterio_decision,
         "alcance": (
             "Muelles 2 IN + 2 OUT, vacíos S-01/S-02, residuos y bolsa de consumibles e incidencias en "
             "24 lotes diarios, con pausas. Las cuarentenas no tienen frecuencia: la carga extra es una "
