@@ -217,6 +217,7 @@ Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_est
 | --- | --- |
 | [`cerrar_capacidad_u45.py`](simulacion/cerrar_capacidad_u45.py) | Cierre de capacidad de U-45-COM: balance anual, cota estática y barrido DES de cadencia. |
 | [`contrastar_continuidad_fabricacion.py`](simulacion/contrastar_continuidad_fabricacion.py) | Compara caudal, inventario y recuperación de las tres rutas en I-45. |
+| [`dimensionar_ajuste_minimo_u45.py`](simulacion/dimensionar_ajuste_minimo_u45.py) | Corte anual DES con cupos exactos, riesgo conjunto de rechazo y plazo y ajuste mínimo por cadencia, horas y mantenimiento. |
 | [`contrastar_disponibilidad_estocastica.py`](simulacion/contrastar_disponibilidad_estocastica.py) | Contraste Monte Carlo sobre reloj nominal (66,908 s/entrada) con LeyFallo operativa. |
 | [`contrastar_flujo_culata.py`](simulacion/contrastar_flujo_culata.py) | Contraste determinista de cunas finitas entre los tres amarres de CUL-01. |
 | [`contrastar_manutencion_comercial_iu.py`](simulacion/contrastar_manutencion_comercial_iu.py) | Contraste simétrico de continuidad y manutención en I-45 y U-45 comerciales. |

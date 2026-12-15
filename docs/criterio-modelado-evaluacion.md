@@ -517,12 +517,15 @@ Para reproducir el rearranque, ejecutar
 
 ### Cierre de capacidad de `U-45-COM` para `V300000`
 
-**Ninguna de las dos alternativas acredita 300.000 entregas buenas por
-familia en fecha.** El [cierre](../scripts/simulacion/cerrar_capacidad_u45.py)
-añade los seis enlaces de culata, seis bastidores en Q-TAP y traslados de
-hasta cuatro muestras al piloto anterior de lavado dedicado. Esta configuración
-cambia la pérdida de transición del apartado anterior. Los resultados vigentes
-están en `data/fabricacion/resultados/cierre-capacidad-u45.json`.
+**Ni la alternativa A (53,906 piezas/h en 5.640 h) ni la B (ritmo nominal en
+5.650,6 h) entregan a tiempo. La configuración mínima que cumple es A con el
+[día 236](#configuración-mínima-y-alternativa-conservadora) del calendario de
+Tarancón (5.664 h) y el mantenimiento actual.** El
+[cierre](../scripts/simulacion/cerrar_capacidad_u45.py) define A y B con el
+balance nominal y la cota estática, y el
+[ajuste mínimo](../scripts/simulacion/dimensionar_ajuste_minimo_u45.py) simula
+el año completo. Los resultados están en `cierre-capacidad-u45.json` y
+`ajuste-minimo-u45.json`, dentro de `data/fabricacion/resultados/`.
 
 #### Margen anual por familia
 
@@ -563,70 +566,105 @@ laboratorio queda en `85,71 pz/h` por el equipo CMM y `108,51 pz/h` por el
 técnico. La cota de `CUL-04` depende de reservar `f = 0,85`: el DES no aplica
 esa reserva a los puestos.
 
-#### Cadencia sostenida en el DES
+#### Corte anual con cupos exactos
 
-El ensayo largo empieza vacío y fija el corte en 18.000 intervalos de entrada.
-Para cada familia se resta de 18.000 el exceso de capacidad del calendario
-sobre el cupo y se redondea hacia abajo a cargas completas de transporte
-(12 en aluminio y 36 en cigüeñal). Así se evita dejar cargas parciales sin
-despachar, pero la parada se adelanta hasta 11 o 35 piezas. La compra anual
-conserva los cupos exactos. El ensayo no reproduce la última carga parcial
-ni las 5.640 horas completas.
+Cada trayectoria admite 303.471 culatas, 303.471 tapas y 303.779 cigüeñales, los
+cupos del [reparto del riesgo](rendimiento-produccion.md#reparto-del-riesgo-entre-rechazo-y-plazo).
+Incluye el cierre de agosto, las últimas cargas parciales, los seis enlaces de
+culata, seis bastidores en Q-TAP, el traslado de muestras de cuatro en cuatro y
+el lavado dedicado. Arranca en vacío, así que las existencias iniciales son cero
+y en cada corte las entradas equivalen a las piezas liberadas más el trabajo en
+curso. Las horas son de presencia: el vaciado previo a agosto, entre 3,7 y 6,3 h,
+se cuenta y el resto del cierre no.
 
-Sin averías se liberan todas las culatas y tapas admitidas en A (17.520 y
-17.448) y B (17.508 y 17.460). De 17.964 cigüeñales se liberan 17.750 en A
-y 17.780 en B. Al agrupar de 36 en 36 se dejan de admitir 31 cigüeñales
-en A y 28 en B respecto de los objetivos reducidos de 17.995 y 17.992.
-Así quedan 0,668 y 0,669 h para vaciar la línea, aunque el balance anual
-solo concede 0,100 y 0,155 h. Con la misma secuencia de salidas, los **214 y
-184 pendientes son cotas inferiores** para un corte con menos tiempo de
-vaciado. La extrapolación que resta esos saldos del cupo anual da probabilidades
-optimistas del 10,08 % y el 22,48 % con la cota de rechazo. No son probabilidades
-observadas de entrega anual. El vaciado posterior al corte queda fuera del cómputo.
+Se comparan tres cadencias (A, B y C, con 54,0 piezas/h) y cuatro estados del
+mantenimiento, más el caso sin averías en A y B. La disponibilidad efectiva
+resultante es del 99,5 % en `A996_base`, 97,5 % en `A980_ZF` (tres polivalentes
+con cola común), 96,5 % con la cobertura actual por especialidades y preventivo
+interno, y 97,8 % reforzada con dos polivalentes más por turno y el preventivo
+fuera de turno.
 
-Cada fila resume 12 réplicas de cigüeñal. El caudal se mide entre las horas
-16 y 320. La última columna compara las horas 184–320 frente a 16–152.
+La línea no acumula atraso en el año: todas las admitidas salen, también a 54,0
+piezas/h, y el trabajo en curso de cigüeñal no pasa de 903 piezas. Al corte, lo
+que falta es el trabajo que aún circula y, con el vaciado de agosto, unas pocas
+preformas sin admitir. Sin averías, A deja 179 cigüeñales fuera y necesita
+5.642,9 h; B necesita 5.653,6 h.
 
-| Alternativa | Disponibilidad | Caudal medio ± semiamplitud IC95 (pz/h) | En curso al corte, media | Diferencia de caudal (pz/h) |
-|---|---:|---:|---:|---:|
-| A | 99,6 % | 53,7895 ± 0,0451 | 202,33 | −0,0539 |
-| A | 98,0 % | 53,7884 ± 0,0951 | 224,17 | +0,0343 |
-| B | 99,6 % | 53,6732 ± 0,0224 | 199,00 | −0,2353 |
-| B | 98,0 % | 53,6905 ± 0,0559 | 212,33 | +0,0852 |
+#### Palancas por separado
 
-En B al 99,6 %, la diferencia entre ventanas supera diez veces la semiamplitud
-del intervalo. Aumentar las réplicas reduce la incertidumbre entre trayectorias
-pero no elimina el efecto de elegir una fase particular de los lotes.
-La pendiente del trabajo en curso de tapa es significativamente positiva en
-los cuatro casos. En cigüeñal lo es en B al 99,6 %. Un intervalo que incluye
-cero tampoco demuestra estabilidad.
+Las piezas que faltan son cigüeñales, salvo dos culatas en A con las dos
+coberturas por especialidad. La columna «con existencias repuestas» supone que
+el año empieza y termina con el mismo trabajo en curso. «Horas necesarias»
+incluye la [reserva de plazo](#configuración-mínima-y-alternativa-conservadora).
+
+| Alternativa | Mantenimiento | Faltan sin palanca | Faltan con existencias repuestas | Horas necesarias |
+|---|---|---:|---:|---:|
+| A | `A996_base` | 159 | 0 | 5.644,6 |
+| A | `A980_ZF` | 339 | 56 | 5.650,0 |
+| A | Actual | 559 | 59 | 5.656,6 |
+| A | Reforzado | 339 | 60 | 5.649,5 |
+| B | `A996_base` | 179 | 0 | 5.655,2 |
+| B | `A980_ZF` | 343 | 57 | 5.660,0 |
+| B | Actual | 399 | 61 | 5.666,5 |
+| B | Reforzado | 299 | 27 | 5.659,3 |
+
+- **Adelantar el último lote.** Reponer existencias cubre el trabajo en curso,
+  pero exige hasta 500 cigüeñales de existencias iniciales y no crea capacidad.
+  Subir la admisión a 54,0 piezas/h (C) cumple en 5.640 h con `A996_base` y, por
+  0,2 h, con `A980_ZF`. Con la cobertura actual faltan 7 cigüeñales. Con la
+  reforzada salen todos en 5.635,7 h, pero la reserva de plazo se queda corta en
+  0,4 h.
+- **Añadir horas.** A necesita 16,6 h más con la cobertura actual, algo más de
+  dos turnos. El día 236 las cubre. B necesita 26,5 h y no le basta ese día.
+- **Reforzar mantenimiento.** Ahorra unas 7 h en A y B, pero por sí solo no
+  permite cumplir en 5.640 h ni en 5.650,6 h.
+
+#### Configuración mínima y alternativa conservadora
+
+El criterio exige liberar los cupos antes del corte y que, tras la última
+entrada de cada familia, quede al menos el retraso de flujo que solo supera el
+0,33 % de las piezas del año.
+
+| Configuración | Cadencia (pz/h) | Horas | Técnicos adicionales | Margen sobre el criterio | Probabilidad conjunta mínima |
+|---|---:|---:|---:|---:|---:|
+| **Mínima** | 53,906 | 5.664 | 0 | 7,4 h | 95,03 % |
+| **Conservadora** | 53,906 | 5.664 | +2 por turno | 14,5 h | 95,03 % |
+
+En ambas se liberan los cupos completos, con 300.617 culatas, 300.617 tapas y
+300.618 cigüeñales buenos esperados una vez descontadas las muestras. Con el
+día 236, el ritmo nominal solo cumple con el refuerzo (4,7 h de margen). El
+mayor retraso observado en el año cabe también en las dos filas de la tabla.
+
+El día 236 es el 31 de diciembre, que el
+[cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol) retira como
+ajuste de empresa. Recuperarlo añade 8 h por persona: con 309 o 313 personas el
+máximo pasa de 1.648 a 1.656 h; con 289 o 292, de 1.768 a 1.776 h, por encima
+de las 1.774 h de convenio. Su coste, la pausa y relevos de ese día y las
+preformas adicionales quedan para la valoración económica.
 
 #### Hipótesis y alcance de la evidencia
 
-El resultado depende de estas hipótesis:
-
-- `5.640 h/año`, con un solo vaciado y rearranque en agosto y preformas siempre
-  disponibles.
-- `A_T = 99,6 %` como base y `98,0 %` como sensibilidad, con las leyes de
-  avería y `CV = 0,05` del piloto. A `95,0 %` la
+- Hay una trayectoria anual por caso, todas con la semilla 20261130. El 1 % de
+  riesgo de plazo es un presupuesto contrastado con la distribución del retraso
+  dentro del año, no una frecuencia entre réplicas.
+- Las leyes de avería, `CV = 0,05` y el reparto mecánico/eléctrico 70/30 de la
+  cobertura actual son hipótesis. El extremo 100/0 de la
+  [cobertura de turno](dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno)
+  no se ha simulado, ni el `95,0 %` en el que la
   [campaña larga](#campaña-larga-continua-de-18000-entradas-por-familia-en-u-45-com)
-  mostró deriva.
+  muestra deriva.
 - `η = 0,9906` común a las tres familias, sin tasas de retrabajo ni rechazo por
-  puerta.
-- `79` directos con dos personas de culata dedicadas al lavado, la flota de
-  manutención del caso comercial y las tres colas físicas acotadas a `12` piezas
-  (`CUL-03`, `TAP-02` y `OP-60/110`; el resto de colas, como `CUL-02`, no
-  tienen ese tope).
+  puerta. Las preformas están siempre disponibles.
+- `79` directos con dos personas de culata dedicadas al lavado, la flota del
+  caso comercial y las colas de `CUL-03`, `TAP-02` y `OP-60/110` acotadas a `12`
+  piezas. El espacio de la cola de `CUL-02` sigue sin verificar.
+- Los retornos, el laboratorio con incidencias y las interrupciones de
+  suministro se mantienen como sensibilidades.
 
-Las 50 piezas de margen esperado de cigüeñal equivalen a 0,0089 piezas/h,
-por debajo de las cuatro semiamplitudes. El cálculo anual por caudal extrapola
-la ventana y aplica una transición nominal. Para cuantificar la ampliación
-mínima falta modelar la última carga parcial y comprobar el corte anual
-con el trabajo inicial y final conciliado. La [cobertura de mantenimiento](dimensionado-plantilla.md)
-tampoco acredita el 98 % supuesto. Los retornos y el tráfico se ensayan aparte.
-
-Para reproducir el cierre, ejecutar
-`bash scripts/uv.sh run --locked python scripts/simulacion/cerrar_capacidad_u45.py`.
+El ensayo anterior por ventanas de 18.000 entradas, cuyo caudal medio se
+extrapolaba al año, se conserva en `cierre-capacidad-u45.json`. Para reproducir
+el cierre y el ajuste, ejecutar
+`scripts/uv.ps1 run --locked python` con cada uno de los dos scripts.
 
 ## Comprobaciones exploratorias del piloto ampliado
 
