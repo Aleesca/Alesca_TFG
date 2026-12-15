@@ -653,9 +653,10 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
 
 ### Incertidumbres críticas que pueden cambiar la lectura del coste
 
-- **Cobertura eléctrica (Bloque 3):** los `186.604,55 €/año` (`1.144,111 MWh/año`,
-  banda `IC` a `0,1631 €/kWh`) solo pesan **`1,57 %`** sobre transformación (`0,17 %`
-  sobre fabricación) porque excluyen `1.800,0 kW` de acometida VMC, husillos
+- **Cobertura eléctrica (Bloque 3):** sobre el programa base de `303.461`
+  entradas/familia, los `186.604,55 €/año` (`1.144,111 MWh/año`, banda `IC` a
+  `0,1631 €/kWh`) solo pesan **`1,57 %`** sobre transformación (`0,17 %` sobre
+  fabricación) porque excluyen `1.800,0 kW` de acometida VMC, husillos
   (`925/1.300 kW` VMC, `22,4 kW` `OP-20-1`, `44,8 kW` `OP-100`, `22,5 kW` `OP-60/110`),
   baños `CUL-03` (`288 kW`), `TAP-03` (`8 kW`), `OP-70` (`120–1.500 kW`), `OP-30-50`,
   `OP-90`, `OP-120`, `OP-130`, `SUP-03`, recarga de `23` AGV (`138 kW` puntos, no
@@ -721,13 +722,15 @@ publica `results/costes/costes-cierre-plazo-v300000.json` para los cupos del
 | Obra y equipos: aparcamiento y vestuarios | 0,00 | |
 | **`cierre_cov4_base`** | **+94.428,56 sobre la base `+307`** | **111.452.652,09** |
 
-El intervalo de `cierre_cov4_base` es `94.030.400,72–133.748.983,71 €/año`. La
+El intervalo de `cierre_cov4_base` es `94.030.400,72–133.748.983,71 €/año`
+(extremos de escenario sin cobertura estadística ni probabilidad asignada). La
 ampliación de espacio para la
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
 **no tiene cifra** y no se supone gratuita.
 
-**€ por pieza buena liberada en plazo.** `comun_planta` queda aparte y sin
-repartir: `1.877.097,49 €/año` en `cov4`. El denominador principal son `300.000`
+**€ por pieza buena liberada en plazo.** `comun_planta` (`1.877.097,49 €/año`
+en `cov4`) está incluido en el total de planta y queda sin repartir únicamente
+en el coste por pieza (`€/pz`). El denominador principal son `300.000`
 buenas por familia; entre paréntesis, las esperadas con `η`
 (`300.617 / 300.617 / 300.618`). En las tres últimas filas, las sustituciones
 por ausencias se suman a `cov4`.
@@ -754,14 +757,20 @@ efectiva de `cov4` en un cuadrante nominativo.
 
 **Conciliaciones y límites.**
 
-- **Energía:** `1.145,196 MWh/año` y `186.781,41 €/año`; faltan `854,804
-  MWh/año` para la banda `ID`. La acometida, las potencias mecánicas en eje, los
+- **Energía:** `1.145,196 MWh/año` y `186.781,41 €/año` a los cupos de cierre en
+  plazo (`303.471 / 303.471 / 303.779` entradas, `+1.084,37 kWh/año` sobre la base
+  de `1.144,111 MWh/año` para `303.461` entradas); faltan `854,804 MWh/año` para
+  la banda `ID`. La acometida, las potencias mecánicas en eje, los
   calentadores de baño y los puntos de recarga excluidos tienen distinta
   naturaleza física y no se convierten en consumo.
 - **Consumibles:** lo cubierto es el [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000).
   Filos y muelas, recambios específicos, gestión de baños y preventivo de
   auxiliares quedan excluidos sin coste cero.
-- **Alcance de proveedor:** las preformas pesan el `89,23 %` del total. Los
+- **Alcance de proveedor:** las preformas pesan el `89,23 %` del total. A cupos
+  de cierre en plazo (`costes-cierre-plazo-v300000.json`), los servicios de
+  origen suman `6.870.847,46 €/año` en cigüeñal (`5.657.291,52 €/año` de `+QT`,
+  frente a `6.861.253,21` y `5.650.443,82 €/año` en base `303.461`) y
+  `1.292.096,64 €/año` en culata (`1.289.709,25 €/año` en base). Los
   servicios de origen no son un ahorro demostrado. Siguen las exclusiones de los
   bloques `4.2a`, `4.2b` y `4.3`.
 - **Partidas condicionadas, no sumadas:** puente `4.2a` (`52.736,49 €/año` sin
@@ -790,7 +799,8 @@ fuentes públicas sin solicitar presupuestos.
 4. **Bloque 4.2a — Maquinaria CNC general:** base de 51 máquinas y complementos de Nivel 3 conciliados. El puente queda fuera del total parcial.
 5. **Bloque 4.3 — Estanterías y manutención interna:** **cerrado** (`2026-12-12`) como base parcial de Nivel 3. Lo que no tiene tarifa pública queda fuera del total y no sigue abierto. El parque tripulado físico no está dimensionado en el dato dueño, así que no se resta ni se deja pendiente. El saldo parcial no acredita la rentabilidad de la automatización.
 6. **Bloque 4.2b — Maquinaria especial y auxiliares:** valoración parcial de 28 equipos, cuatro auxiliares iniciales, seis medios de SUP-03 y servicios de integración. Las exclusiones y sensibilidades figuran en el bloque.
-7. **Bloque 3 — Energía:** referencia parcial cuantificada (`2026-12-12`):
+7. **Bloque 3 — Energía:** referencia parcial cuantificada (`2026-12-12`) sobre
+   el programa base de `303.461` entradas/familia:
    calefacción OP-80 y secado CUL-03 suman `1.144,111 MWh/año` y
    `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas sigue fuera y
    su incorporación puede cambiar la banda.
@@ -809,7 +819,7 @@ fuentes públicas sin solicitar presupuestos.
     (`results/costes/costes-cierre-plazo-v300000.json`) y
     [`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py).
     Cuantifica el puente desde `base_valorada` (`111.317.831,73 €/año`) hasta
-    `cierre_cov4_base` (`111.452.652,09 €/año`; `comun_planta` `1.877.097,49 €/año`
-    aparte), compara `cov4` frente a `cov3_vent`, integra la ocupación directa
+    `cierre_cov4_base` (`111.452.652,09 €/año`, incluidos `1.877.097,49 €/año`
+    de `comun_planta` sin repartir en `€/pz`), compara `cov4` frente a `cov3_vent`, integra la ocupación directa
     medida y concilia energía, consumibles, alcance de proveedor y partidas
     condicionadas (manteniendo sin cifra el espacio de la cola de `CUL-02`).
