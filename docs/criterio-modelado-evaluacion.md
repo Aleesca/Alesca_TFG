@@ -680,6 +680,8 @@ trayectorias y la espera en `ALM-ENT` llega a `96` piezas (`8` bastidores). Se
 recomienda para la operación, pero el plazo no depende de él.
 
 La ocupación de los `79` puestos directos está en `/ocupacion` de cada caso.
+Con relevo en `CUL-03`, sus `470 h` de pausa se imputan a `CUL`, que cede a la
+persona que cubre; el total de directos no cambia.
 `Manual` incluye de forma conservadora `~4.717 h/año` de reglaje automático en
 máquina modelado como manual. Las pausas se computan a `20 min` por turno y el
 puesto abierto incluye las horas finales tras la liberación del cupo. El tiempo

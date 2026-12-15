@@ -140,7 +140,8 @@ def test_las_reservas_del_cuadrante_respetan_jornada_descanso_y_asignaciones():
             jornadas[persona] += 1
     assert jornadas
     for persona, n in jornadas.items():
-        assert cuad["personas"][persona]["horas_efectivas_h"] + n * prog.TURNO_H <= prog.JORNADA_MAX_H
+        horas = cuad["personas"][persona]["horas_efectivas_h"]
+        assert horas + n * (prog.TURNO_H + prog.SOLAPE_H) <= prog.JORNADA_MAX_H
 
 
 def test_cada_mantenedor_de_cov4_necesita_su_oleada_de_pausa():

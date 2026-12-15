@@ -440,10 +440,10 @@ base (`289` y `309` personas), con tres conductores (`292` y `313`) y en la dota
 adoptada `cov4` (`292`, `306`, `307` y `312`, claves `cov4` y `cov4_<ausencia>`):
 
 - `4.935 / 4.935` relevos presenciales verificados por competencia (`822,5 h/año` exactas).
-- `705 / 705` turnos con relevo de pausas en `CUL-03` y pareja completa en las pausas de los `9` indirectos (`2.115,0 h/año`; `10` con `cov4`).
+- `705 / 705` turnos con relevo de pausas en `CUL-03` y pareja completa en las pausas de los `9` indirectos (`2.115,0 h/año`; con `cov4`, `10` y `2.350,0 h/año`).
 - Jornada máxima individual `<= 1.768,0 h` (`<= 1.774 h`) en `289`/`292` y `<= 1.648,0 h` en `309`/`313`; descanso mínimo entre jornadas `15,83 h` (`>= 12 h`) y descanso semanal mínimo `47,83 h` (`>= 36 h`).
 
-Las pausas de los `9` indirectos (`2.115 h/año`) se cubren dentro de la
+Las pausas de los `9` indirectos de la base (`/pausa_indirectos`) se cubren dentro de la
 presencia, por parejas y sin salir las dos a la vez: conductores entre sí;
 mecánico y eléctrico con el polivalente; laboratorio con verificador; utillaje
 con coordinador. En `cov4` cada uno de los cuatro mantenedores sale en su propia
@@ -464,7 +464,7 @@ bajas de su rol. Cada persona es reserva solo en las jornadas que le quedan hast
   carretilla) ambos riesgos bajan mucho, aunque no desaparecen.
 
 Con `cov4` (`/absentismo_y_polivalencia/cov4_292_vs_312`), `312` personas y la
-misma matriz, queda en riesgo el `0,169 %` de los turnos en directos y el `0,699 %`
+misma matriz, queda en riesgo el `0,148 %` de los turnos en directos y el `0,743 %`
 en indirectos, unos `1` y `5` turnos al año. La ampliación hace falta por los
 directos; en indirectos no mejora el resultado de las `292`. Las bajas se suponen
 independientes cada día: no se representan bajas largas ni con causa común.

@@ -811,7 +811,8 @@ def _reservas_por_rol_dia(
             turnos = range(primero, ultimo + 1)
             if turnos:
                 opciones.append((min(cobertura[rol, i, t] for t in turnos), i, turnos))
-        n_reserva = int((JORNADA_MAX_H - meta["horas_efectivas_h"]) // TURNO_H)
+        # Se cuenta el solape de relevo en todas las jornadas, aunque no todos los puestos lo exigen
+        n_reserva = int((JORNADA_MAX_H - meta["horas_efectivas_h"]) // (TURNO_H + SOLAPE_H))
         for _, i, turnos in sorted(opciones, key=lambda o: o[:2])[:n_reserva]:
             reservas[rol, fechas[i]].append((persona, turnos[0], turnos[-1]))
             for t in turnos:
