@@ -530,10 +530,13 @@ el año completo. Los resultados están en `cierre-capacidad-u45.json` y
 
 #### Margen anual por familia
 
-En 5.640 horas al ritmo nominal, descontado el rearranque y suponiendo que
-se completa todo lo admitido, se obtiene el siguiente balance. Las últimas dos
-columnas aplican la [cota de rechazo](rendimiento-produccion.md) y el objetivo
-del 99,17 % por familia. Se descuentan además 304 muestras de cigüeñal.
+En 5.640 horas al ritmo nominal, descontando la pérdida de transición del
+modelo integrado completo (`88,8` culatas, `40,9` tapas y `255,0` cigüeñales en
+`cierre-capacidad-u45.json`, frente a las `82,5 / 30,3 / 259,0` piezas del
+ensayo previo aislado con solo lavado dedicado) y suponiendo que se completa
+todo lo admitido, se obtiene el siguiente balance. Las últimas dos columnas
+aplican la [cota de rechazo](rendimiento-produccion.md) y el objetivo del
+99,17 % por familia. Se descuentan además 304 muestras de cigüeñal.
 
 | Familia | Brutas disponibles | Entregables esperadas | Probabilidad con la cota | Brutas exigidas |
 |---|---:|---:|---:|---:|
@@ -721,7 +724,13 @@ El traslado sale al reunir cuatro muestras o antes si se bloquea una descarga
 por retención o se alcanza el corte. La espera media de agrupación es 407,66 s
 y el tiempo medio de liberación, 1.272,96 s. Con las incidencias supuestas
 son 402,17 y 1.440,88 s. La trayectoria de averías próximas de OP-20 y CUL-03
-alcanza un déficit máximo de 20 culatas. Con una interrupción recuperable de
+(`proximas_op20_y_cul03` en `piloto-integrado-u45.json#/riesgos_p2/riesgo_10_paradas_multiples`)
+alcanza un déficit máximo transitorio de 20 culatas, 20 tapas y 52 cigüeñales,
+con saldo cero al corte de llegadas (solo la parada tardía de OP-20 a 8 h del
+corte deja 6 cigüeñales pendientes de liberar y 10 en proceso en la ventana de
+3.600 piezas; en el año completo, las 6/6 trayectorias del
+[corte anual](#corte-anual-con-cupos-exactos) liberan todos los cupos antes de
+las 5.640 h). Con una interrupción recuperable de
 suministro de cuatro horas quedan 240 culatas, 64 tapas y 304 cigüeñales en
 curso al corte. El vaciado posterior no cuenta como entrega en fecha.
 
