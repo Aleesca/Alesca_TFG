@@ -508,10 +508,17 @@ demuestra:
   cubren el control documental y la aceptación del lote. La comprobación
   unitaria de `CUL-R` se hace después, al ritmo de la línea, y ya está en el
   DES. Los bastidores esperan en su posición mientras tanto.
-- Con el transportista, respetar la cita, avisar del retraso y retirar los
-  vacíos en el mismo vehículo. Los retrasos ensayados llegan a 90 min, más
-  la espera en playa y muelle. Si un camión no retira sus 22 vacíos durante el
-  pico, se supera el espacio disponible (658 + 22 frente a 673).
+- Con el transportista, respetar la cita y avisar del retraso. Los retrasos
+  ensayados llegan a 90 min, más la espera en playa y muelle.
+
+**Retirada de vacíos.** Se adopta como operación normal que el camión que
+entrega se lleve los vacíos, en una ruta dedicada con cinco viajes diarios por
+familia. Un [conductor de automoción](https://www.thetruckersreport.com/truckingindustryforum/threads/false-information-about-accident-history.2495769/)
+describe viajes de vuelta con bastidores vacíos. El
+[manual logístico de Faurecia](https://www.forvia.com/sites/default/files/2024-02/Supplier%20Logistics%20Manual%20for%20%20the%20United%20States.pdf#page=14)
+asigna la devolución a quien tenga a su cargo el transporte, así que se
+incluye en ese contrato. El balance no ensaya viajes sin retirada. En el pico,
+22 vacíos sin recoger superarían el espacio (658 + 22 frente a 673).
 
 ### Jornada punta del frente oeste U-45-COM
 
