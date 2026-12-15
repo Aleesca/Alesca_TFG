@@ -1092,7 +1092,9 @@ class MotorEstocastico(determinista.Motor):
         clave = (familia, paso)
         grupo = recurso.formando.setdefault(clave, [])
         grupo.append((identificador, self.ahora))
-        if len(grupo) < definicion.piezas_ciclo:
+        if len(grupo) < definicion.piezas_ciclo and not self._debe_cerrar_lote_parcial(
+            familia, paso
+        ):
             return
         piezas = tuple(recurso.formando.pop(clave))
         for identificador_lote, desde in piezas:

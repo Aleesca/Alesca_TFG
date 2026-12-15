@@ -315,18 +315,19 @@ caudal sostenido y de la recuperación tras avería.
   conservan su atención hasta el fin de fase. Los `79` puestos se mantienen
   durante el relevo y los indirectos tienen cobertura continua.
 - **Manutención.** Flota comercial `3 Al + 3 Fe + 1 térmico`, lotes, retornos
-  y plazas finitas del contraste comercial. Los dos enlaces `ESP-CUL`
-  agregan una cuna de cuatro piezas por viaje, un par por enlace y tres
-  plazas en cada extremo. Usan los tiempos de ida y vuelta del reparto
-  local. Los cuatro servicios dentro de bahía, el stock de cunas vacías y
-  los conflictos dinámicos de tráfico precisan comprobación aparte.
+  y plazas finitas del contraste comercial. Los seis enlaces de `CUL-01`
+  operan en `pool` de seis vehículos con cunas `2 pz`/`4 pz`, tres plazas por
+  extremo `ESP-*` y existencias finitas de soportes (`8/19/18`) verificadas en
+  [intralogística automatizada](intralogistica-automatizada.md#verificación-des-de-seis-enlaces-con-soportes-y-tráfico-en-8-cruces-crn).
 - **Averías.** Parada puntual de `OP-20` a la hora `32`, con `45 min` de
   reparación más el desplazamiento de mantenimiento del caso comercial.
   Las sensibilidades `A996_base` y `A980_ZF` conservan las leyes de la
-  campaña larga, el `CV = 0,05` y tres mantenedores polivalentes con cola
-  común. La máquina reanuda la fase que se interrumpió. El desplazamiento
-  de ida y vuelta consume tiempo de correctivo. La capacidad específica
-  por especialidad y el preventivo quedan fuera del piloto.
+  campaña larga y `CV = 0,05`. El modelo del cierre anual distingue además la
+  cola común de tres polivalentes de la cobertura efectiva por especialidad
+  (`mec`, `elec`, `poli`, reparto `70/30`) y el preventivo interno L–V
+  (`4.148,5 h/año` en `cobertura-turno-u45.json`). La máquina reanuda la
+  fase que se interrumpió y el desplazamiento de ida y vuelta consume tiempo
+  de correctivo salvo en la lectura contractual equivalente.
 - **Laboratorio.** Un técnico y un equipo por tipo, con extracción Al y Fe
   separada, tiempos y frecuencias de
   [SUP-03](distribucion-planta.md#carga-de-laboratorio-para-el-estudio).

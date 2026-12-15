@@ -41,11 +41,13 @@ class MotorManutencion(MotorEstocastico):
         ventana,
         traslados=None,
         cola_max=None,
+        permitir_ultima_carga_parcial=False,
         **kwargs,
     ):
         """Inicializa el motor de manutención, valida cadenas y prepara contadores."""
         super().__init__(rutas, parque, None, politica, **kwargs)
         self.cola_max_recurso = dict(cola_max) if cola_max is not None else {}
+        self.permitir_ultima_carga_parcial = bool(permitir_ultima_carga_parcial)
         self.cadenas = {k: tuple(v) for k, v in cadenas.items()}
         self.flota, self.plazas = dict(flota), dict(plazas)
         self.ventana, self.traslados = ventana, dict(traslados or {})
@@ -112,9 +114,19 @@ class MotorManutencion(MotorEstocastico):
             for indice, tramo in enumerate(cadena)
         }
         self.colas = {clave: [] for clave in self.tramos}
+        self._colas_activas = set()
+        self._vuelo_tramo = dict.fromkeys(self.tramos, 0)
         self.puestos_destino = {
             clave: rutas[clave[0]][clave[1]].recurso for clave in self.tramos
         }
+        self._es_ultimo_mapa = {
+            clave: self._es_ultimo_tramo(clave) for clave in self.tramos
+        }
+        self._tramo_tiene_cola_max = {
+            clave: (self._es_ultimo_mapa[clave] and dest in self.cola_max_recurso)
+            for clave, dest in self.puestos_destino.items()
+        }
+        self._manut_dirty = True
         self.ocupacion = dict.fromkeys(plazas, 0)
         self.pico_reservado = dict.fromkeys(plazas, 0)
         self.entregado = dict.fromkeys(plazas, 0)
@@ -152,42 +164,60 @@ class MotorManutencion(MotorEstocastico):
             self._ultimo = self.ahora
             return
         dt = min(self.ahora, self.ventana[1]) - max(self._ultimo, self.ventana[0])
-        if dt > 0.0:
-            for g, n in self.medios.items():
-                if n:
-                    self._uso[g] += n * dt
-            for nombre, _ in self._bloqueos_salida:
-                self._bloqueo[nombre] += dt
-            esperando_medio = set()
-            for clave, cola in self.colas.items():
-                if not cola:
-                    continue
-                tramo = self.tramos[clave]
-                if len(cola) < tramo.carga:
-                    self._stats[clave]["espera_agrupacion_s"] += dt
+        if dt <= 0.0:
+            self._ultimo = self.ahora
+            return
+        for g, n in self.medios.items():
+            if n:
+                self._uso[g] += n * dt
+        for nombre, _ in self._bloqueos_salida:
+            self._bloqueo[nombre] += dt
+        esperando_medio = set()
+        if self._colas_activas:
+            allow_parcial = self.permitir_ultima_carga_parcial
+            colas = self.colas
+            tramos = self.tramos
+            flota = self.flota
+            medios = self.medios
+            cabe = self._cabe
+            stats = self._stats
+            dests = self.puestos_destino
+            cmax_map = self._tramo_tiene_cola_max
+            admite_rec = self._admite_recurso
+            for clave in self._colas_activas:
+                cola = colas[clave]
+                tramo = tramos[clave]
+                carga_req = (
+                    len(cola)
+                    if (allow_parcial and len(cola) < tramo.carga and self._es_ultima_carga_tramo(clave))
+                    else tramo.carga
+                )
+                if len(cola) < carga_req:
+                    stats[clave]["espera_agrupacion_s"] += dt
                 else:
-                    limite = self.flota[tramo.grupo]
-                    sin_medio = (
-                        limite is not None and self.medios[tramo.grupo] >= limite
+                    limite = flota[tramo.grupo]
+                    sin_medio = limite is not None and medios[tramo.grupo] >= limite
+                    sin_destino = not cabe(tramo.destino, carga_req) or (
+                        cmax_map[clave] and not admite_rec(dests[clave], carga_req)
                     )
-                    sin_destino = not self._cabe(
-                        tramo.destino, tramo.carga
-                    ) or not self._admite_ultimo_tramo(clave, tramo.carga)
                     if sin_medio and sin_destino:
-                        self._stats[clave]["sin_medio_ni_destino_s"] += dt
+                        stats[clave]["sin_medio_ni_destino_s"] += dt
                     elif sin_medio:
-                        self._stats[clave]["sin_medio_s"] += dt
-                        esperando_medio.add(self.puestos_destino[clave])
+                        stats[clave]["sin_medio_s"] += dt
+                        esperando_medio.add(dests[clave])
                     elif sin_destino:
-                        self._stats[clave]["sin_destino_s"] += dt
-            for nombre, recurso in self.recursos.items():
-                if not recurso.cola:
-                    libres = sum(u.estado == det.LIBRE for u in recurso.parque)
-                    if libres:
-                        t_lib = dt * libres
-                        self._inactividad[nombre] += t_lib
-                        if nombre in esperando_medio:
-                            self._hambre_con_carga_sin_medio[nombre] += t_lib
+                        stats[clave]["sin_destino_s"] += dt
+        for nombre, recurso in self.recursos.items():
+            if not recurso.cola:
+                libres = 0
+                for u in recurso.parque:
+                    if u.estado == det.LIBRE:
+                        libres += 1
+                if libres:
+                    t_lib = dt * libres
+                    self._inactividad[nombre] += t_lib
+                    if nombre in esperando_medio:
+                        self._hambre_con_carga_sin_medio[nombre] += t_lib
         self._ultimo = self.ahora
 
     def programar(self, instante, clase, familia, identificador, paso, accion):
@@ -227,6 +257,75 @@ class MotorManutencion(MotorEstocastico):
             return True
         return self._admite_recurso(self.puestos_destino[clave], cantidad)
 
+    def _encolar_tramo(self, clave, identificador, instante):
+        """Agrega una pieza a la cola del tramo manteniendo el conjunto activo."""
+        self.colas[clave].append((identificador, instante))
+        self._colas_activas.add(clave)
+        self._manut_dirty = True
+
+    def _objetivo_llegadas_actual(self, familia):
+        """Devuelve el total de entradas comprometidas en la etapa actual de calendario."""
+        return self._total_llegadas.get(familia, 0)
+
+    def _hay_piezas_antes(self, familia, paso, indice=None):
+        """Indica si aún quedan piezas de la familia aguas arriba del punto indicado."""
+        total = self._objetivo_llegadas_actual(familia)
+        if total <= 0 or self.creadas_por_familia.get(familia, 0) < total:
+            return True
+        if any(f == familia for f, _ in getattr(self, "en_cuarentena", ())):
+            return True
+        for (f, _), cola_ret in getattr(self, "cola_retrabajo", {}).items():
+            if f == familia and cola_ret:
+                return True
+        for clave_t in self._colas_activas:
+            f, p, idx = clave_t
+            if f != familia:
+                continue
+            if p < paso or (indice is None and p == paso) or (indice is not None and p == paso and idx < indice):
+                return True
+        for clave_t, n_vuelo in self._vuelo_tramo.items():
+            if not n_vuelo:
+                continue
+            f, p, idx = clave_t
+            if f != familia:
+                continue
+            if p < paso or (indice is None and p == paso) or (indice is not None and p == paso and idx < indice):
+                return True
+        ruta = self.rutas[familia]
+        recursos_prev = {ruta[p].recurso for p in range(paso)}
+        for nom in recursos_prev:
+            rec = self.recursos[nom]
+            for (f_form, p_form), pcs in rec.formando.items():
+                if not pcs:
+                    continue
+                if f_form == familia and isinstance(p_form, int) and p_form < paso:
+                    return True
+            for f_c, p_c, _ in rec.cola:
+                if f_c == familia and p_c < paso:
+                    return True
+            for u in rec.parque:
+                tr = u.trabajo if u.trabajo is not None else u.retenida
+                if tr is not None and tr[0] == familia and tr[1] < paso:
+                    return True
+        return False
+
+    def _es_ultima_carga_tramo(self, clave):
+        """Indica si una cola parcial de tramo agota la última fracción de su familia."""
+        if not self.permitir_ultima_carga_parcial:
+            return False
+        cola = self.colas[clave]
+        tramo = self.tramos[clave]
+        if not cola or len(cola) >= tramo.carga:
+            return False
+        familia, paso, indice = clave
+        return not self._hay_piezas_antes(familia, paso, indice)
+
+    def _debe_cerrar_lote_parcial(self, familia, paso):
+        """Cierra un lote de proceso incompleto únicamente en la cola final de la familia."""
+        if not self.permitir_ultima_carga_parcial:
+            return False
+        return not self._hay_piezas_antes(familia, paso, None)
+
     def _salida_bloqueada_por_cola_destino(self, clave):
         """Indica si un tramo directo retiene la máquina origen por cola llena en destino."""
         cadena = self.cadenas[clave]
@@ -236,9 +335,14 @@ class MotorManutencion(MotorEstocastico):
         tramo = cadena[0]
         if self.puestos_destino[clave_tramo] not in self.cola_max_recurso:
             return False
-        return len(self.colas[clave_tramo]) >= tramo.carga and not self._admite_recurso(
-            self.puestos_destino[clave_tramo], tramo.carga
-        )
+        cola = self.colas[clave_tramo]
+        if len(cola) >= tramo.carga:
+            cant = tramo.carga
+        elif self._es_ultima_carga_tramo(clave_tramo):
+            cant = len(cola)
+        else:
+            return False
+        return not self._admite_recurso(self.puestos_destino[clave_tramo], cant)
 
     def _reservar(self, nodo, cantidad):
         """Reserva plazas en un nodo físico y actualiza el pico de ocupación."""
@@ -261,9 +365,11 @@ class MotorManutencion(MotorEstocastico):
         if nodo in self.plazas:
             self.ocupacion[nodo] -= cantidad
             self.entregado[nodo] -= cantidad
+            self._manut_dirty = True
 
     def _terminar(self, nombre, indice):
         """Finaliza el paso en máquina y bloquea la descarga si el origen o destino está lleno."""
+        self._manut_dirty = True
         unidad = self.recursos[nombre].parque[indice]
         familia, paso, piezas, _ = unidad.trabajo
         clave = (familia, paso + 1)
@@ -303,12 +409,13 @@ class MotorManutencion(MotorEstocastico):
         if self._transfiriendo == clave:
             tramo = self.cadenas[clave][0]
             self.en_transito[(familia, identificador)] = tramo.origen
-            self.colas[(*clave, 0)].append((identificador, self.ahora))
+            self._encolar_tramo((*clave, 0), identificador, self.ahora)
             return
         super()._entrar(familia, identificador, paso, lista_desde)
 
     def _ocupar(self, nombre, indice, familia, paso, piezas):
         """Libera la plaza de entrada retenida por las piezas al comenzar su proceso."""
+        self._manut_dirty = True
         for identificador, _ in piezas:
             nodo = self.en_entrada.pop((familia, identificador), None)
             if nodo is not None:
@@ -317,10 +424,20 @@ class MotorManutencion(MotorEstocastico):
 
     def _activar(self):
         """Desbloquea máquinas en salida y despacha cargas completas elegibles por antigüedad."""
-        if self._despachando:
+        if self._despachando or not self._manut_dirty:
             return
         self._despachando = True
+        self._manut_dirty = False
         try:
+            allow_parcial = self.permitir_ultima_carga_parcial
+            colas = self.colas
+            tramos = self.tramos
+            flota = self.flota
+            medios = self.medios
+            cabe = self._cabe
+            cmax_map = self._tramo_tiene_cola_max
+            dests = self.puestos_destino
+            admite_rec = self._admite_recurso
             while True:
                 progreso = False
                 for nombre, indice in list(self._bloqueos_salida):
@@ -328,7 +445,7 @@ class MotorManutencion(MotorEstocastico):
                     familia, paso, piezas, _ = unidad.trabajo
                     clave_sal = (familia, paso + 1)
                     nodo = self.cadenas[clave_sal][0].origen
-                    if self._cabe(
+                    if cabe(
                         nodo, len(piezas)
                     ) and not self._salida_bloqueada_por_cola_destino(clave_sal):
                         self._bloqueos_salida.remove((nombre, indice))
@@ -342,24 +459,23 @@ class MotorManutencion(MotorEstocastico):
                         self._terminar(nombre, indice)
                         progreso = True
                 candidatos = []
-                for clave, cola in self.colas.items():
-                    if not cola:
+                for clave in self._colas_activas:
+                    cola = colas[clave]
+                    tramo = tramos[clave]
+                    if len(cola) >= tramo.carga:
+                        cant = tramo.carga
+                    elif allow_parcial and self._es_ultima_carga_tramo(clave):
+                        cant = len(cola)
+                    else:
                         continue
-                    tramo = self.tramos[clave]
-                    if (
-                        len(cola) < tramo.carga
-                        or not self._cabe(tramo.destino, tramo.carga)
-                        or not self._admite_ultimo_tramo(clave, tramo.carga)
+                    if not cabe(tramo.destino, cant) or (
+                        cmax_map[clave] and not admite_rec(dests[clave], cant)
                     ):
                         continue
-                    if (
-                        self.flota[tramo.grupo] is not None
-                        and self.medios[tramo.grupo] >= self.flota[tramo.grupo]
-                    ):
+                    g = tramo.grupo
+                    if flota[g] is not None and medios[g] >= flota[g]:
                         continue
-                    candidatos.append(
-                        (cola[tramo.carga - 1][1], clave, cola[: tramo.carga])
-                    )
+                    candidatos.append((cola[cant - 1][1], clave, cola[:cant]))
                 if candidatos:
                     _, clave, carga = min(candidatos)
                     self._despachar(clave, carga)
@@ -369,11 +485,25 @@ class MotorManutencion(MotorEstocastico):
         finally:
             self._despachando = False
 
+    def _soltar_unidad(self, nombre, indice):
+        """Marca estado sucio de manutención al liberar la máquina."""
+        self._manut_dirty = True
+        super()._soltar_unidad(nombre, indice)
+
+    def _abrir(self, nombre, indice):
+        """Marca estado sucio de manutención al reabrir la máquina tras parada."""
+        self._manut_dirty = True
+        super()._abrir(nombre, indice)
+
     def _despachar(self, clave, carga):
         """Reserva destino y medio, y programa recogida, entrega y retorno vacío del viaje."""
+        self._manut_dirty = True
         familia, paso, indice = clave
         tramo = self.tramos[clave]
         del self.colas[clave][: len(carga)]
+        if not self.colas[clave]:
+            self._colas_activas.discard(clave)
+        self._vuelo_tramo[clave] += len(carga)
         self._reservar(tramo.destino, len(carga))
         es_ultimo = self._es_ultimo_tramo(clave)
         recurso_destino = self.puestos_destino[clave]
@@ -385,6 +515,7 @@ class MotorManutencion(MotorEstocastico):
         ids = [x[0] for x in carga]
 
         def recoger():
+            self._manut_dirty = True
             self._liberar(tramo.origen, len(ids))
             for ident in ids:
                 self.en_transito[(familia, ident)] = None
@@ -395,14 +526,17 @@ class MotorManutencion(MotorEstocastico):
                 self.en_transito[(familia, ident)] = tramo.destino
 
             def listo():
+                self._manut_dirty = True
                 if indice + 1 < len(self.cadenas[(familia, paso)]):
-                    self.colas[(familia, paso, indice + 1)].extend(
-                        (ident, self.ahora) for ident in ids
-                    )
+                    self._vuelo_tramo[clave] -= len(ids)
+                    sig_clave = (familia, paso, indice + 1)
+                    for ident in ids:
+                        self._encolar_tramo(sig_clave, ident, self.ahora)
                 else:
                     self.en_vuelo_hacia[recurso_destino] -= len(ids)
                     for ident in ids:
                         del self.en_transito[(familia, ident)]
+                        self._vuelo_tramo[clave] -= 1
                         if tramo.destino in self.plazas:
                             self.en_entrada[(familia, ident)] = tramo.destino
                         # La capacidad reservada se libera al comenzar el proceso.
@@ -421,6 +555,7 @@ class MotorManutencion(MotorEstocastico):
                 listo()
 
         def retornar():
+            self._manut_dirty = True
             self.medios[tramo.grupo] -= 1
 
         extra_ret = self._tiempo_retornar_extra(tramo)

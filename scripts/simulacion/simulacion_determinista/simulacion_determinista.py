@@ -185,6 +185,7 @@ class Motor:
         self.terminadas = dict.fromkeys(FAMILIAS, 0)
         self.eventos_procesados = 0
         self._comprobar = False
+        self._total_llegadas = {}
 
     def programar(self, instante, clase, familia, identificador, paso, accion):
         """Encola una acción con sus claves de prioridad y desempate."""
@@ -200,6 +201,7 @@ class Motor:
     ):
         """Procesa los eventos y devuelve las métricas al detenerse el reloj."""
         self._comprobar = comprobar
+        self._total_llegadas = {llegada.familia: llegada.piezas for llegada in llegadas}
         for llegada in llegadas:
             self._programar_llegada(llegada, 0)
         for parada in paradas:
@@ -276,7 +278,9 @@ class Motor:
         clave = (familia, paso)
         grupo = recurso.formando.setdefault(clave, [])
         grupo.append((identificador, lista_desde))
-        if len(grupo) < ruta[paso].piezas_ciclo:
+        if len(grupo) < ruta[paso].piezas_ciclo and not self._debe_cerrar_lote_parcial(
+            familia, paso
+        ):
             return
         piezas = tuple(recurso.formando.pop(clave))
         for identificador_lote, desde in piezas:
@@ -285,6 +289,10 @@ class Motor:
             )
         recurso.cola.append((familia, paso, piezas))
         self._arrancar(ruta[paso].recurso)
+
+    def _debe_cerrar_lote_parcial(self, familia, paso):
+        """Indica si un lote incompleto en formación corresponde a la cola final."""
+        return False
 
     def _arrancar(self, nombre):
         """Asigna los trabajos pendientes a las unidades libres del recurso."""

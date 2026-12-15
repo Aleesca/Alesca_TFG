@@ -6,8 +6,13 @@ import modelo_rechazo_produccion as rechazo
 import piloto_integrado_u45 as piloto
 from cerrar_capacidad_u45 import (
     BUENAS,
+    _calendario_anual_u45,
+    _coberturas_mantenimiento,
+    _cupos_sin_descarte,
     _cupos_ventana,
     _margen_ventana,
+    _resumir_corte_anual_exacto,
+    _verificar_cul02_fisico,
     balance_anual,
     capacidad_estatica,
     entradas_requeridas,
@@ -138,3 +143,95 @@ def test_capacidad_estatica_suma_familias_y_separa_factores():
     assert cotas["manutencion", "flota"]["alta"] == pytest.approx(240)
     assert res["cuello_por_familia"]["CUL"] == {"alta": "recepcion", "baja": "recepcion"}
     assert res["cuello_por_familia"]["CIG"] == {"alta": "torno", "baja": "torno"}
+
+
+def test_calendario_y_cupos_sin_descarte_preservan_corte_anual():
+    cal = _calendario_anual_u45()
+    assert cal["dias_productivos_anuales"] == 235
+    assert cal["dias_pre_agosto"] == 145
+    assert cal["dias_cierre_agosto"] == 21
+    assert cal["dias_post_agosto"] == 90
+    assert cal["horas_pre_agosto"] == pytest.approx(3480.0)
+    assert cal["horas_cierre_agosto"] == pytest.approx(504.0)
+    assert cal["corte_civil_alt_a_h"] == pytest.approx(6144.0)
+    assert cal["corte_civil_alt_b_h"] == pytest.approx(6154.6)
+
+    cupos = {"CUL": 303461, "TAP": 303461, "CIG": 303768}
+    cupos_v, corte_s = _cupos_sin_descarte(cupos, 5640.0, 3600.0 / 53.906, {"CUL": 0.0, "TAP": 0.0, "CIG": 0.0})
+    assert cupos_v["CIG"] == 18000
+    assert cupos_v["CUL"] % 12 != 0
+    assert corte_s > 0
+
+
+def test_coberturas_mantenimiento_y_cul02_fisico_separan_reserva_estatica():
+    cov = _coberturas_mantenimiento()
+    assert cov["cov3_prev_interno"]["especialidades"] == {"mec": 1, "elec": 1, "poli": 1}
+    assert cov["cov5_prev_fuera_turno"]["preventivo_lv_h"] == 0.0
+    assert cov["cov6_prev_interno"]["especialidades"] == {"mec": 1, "elec": 1, "poli": 4}
+
+    entradas = piloto._entradas(
+        lavado_dedicado=True,
+        enlaces_cul01_completos=True,
+        flota_cul01_pool=True,
+        con_retencion_max=True,
+        agrupacion_traslado_lab=4,
+        permitir_ultima_carga_parcial=True,
+    )
+    cap_est = capacidad_estatica(entradas, {"A996_base": 0.996, "A980_ZF": 0.980}, 0.85)
+    fis = _verificar_cul02_fisico(None, cap_est)
+    assert fis["wip_cul1_capacidad_pz"] == 24
+    assert fis["wip_cul1_area_m2"] == 48.0
+    assert fis["cul02_capacidad_local_bancos_pz"] == 24
+    assert fis["cul02_area_m2"] == 72.0
+    assert (
+        fis["reserva_manual_diseno_vs_des"]["cul04_capacidad_des_f100_pz_h"]
+        > fis["reserva_manual_diseno_vs_des"]["cul04_capacidad_estatica_f085_pz_h"]
+    )
+
+
+def test_resumir_corte_anual_exacto_concilia_parciales_y_ciclo():
+    cal = _calendario_anual_u45()
+    cupos = {"CUL": 303461, "TAP": 303461, "CIG": 303768}
+
+    def corrida_falsa(sal_cig, wip_cig):
+        return {
+            "hora_corte_evaluacion": 6144.0,
+            "horas_llegadas": 5640.0,
+            "horas_hasta_vaciado_operativo": 5642.0,
+            "transicion_agosto": {"CUL": 0},
+            "fallos_antes_corte": 100,
+            "espera_mantenimiento_total_h": 12.5,
+            "espera_personal_h": 3.0,
+            "mantenimiento_detalle": {"bloqueo_por_recurso_h": {}},
+            "entradas_por_familia": cupos,
+            "salidas_al_corte": {"CUL": 303461, "TAP": 303461, "CIG": sal_cig},
+            "wip_al_corte": {"CUL": 0, "TAP": 0, "CIG": wip_cig},
+            "salidas_tras_vaciado": cupos,
+            "arranque_y_vaciado": {f: {"vaciado_desde_corte_h": 1.2} for f in ("CUL", "TAP", "CIG")},
+            "picos": {
+                "wip_familia_piezas": {"CUL": 40, "TAP": 50, "CIG": 250},
+                "retencion_auditoria_piezas": {"CUL": 60, "TAP": 65, "CIG": 40},
+                "retencion_auditoria_bastidores": {"CUL": 5, "TAP": 6, "CIG": 4},
+                "bloqueo_retencion_eventos": {},
+                "bloqueo_retencion_h": {},
+                "cola_recurso_piezas": {"banco_culata": 12},
+            },
+            "wip_etapas_al_corte": {
+                f: {"liberadas_directas": cupos[f] - 10, "liberadas_retencion": 10, "etapas": {}}
+                for f in ("CUL", "TAP", "CIG")
+            },
+        }
+
+    res = _resumir_corte_anual_exacto(
+        {("A", "R0_nominal"): corrida_falsa(303600, 168), ("B", "R0_nominal"): corrida_falsa(303768, 0)},
+        cal,
+        cupos,
+        rechazo.calcular(),
+    )
+    esc = res["escenarios"]["R0_nominal"]
+    assert esc["contraste_crn_B_menos_A"]["por_familia"]["CIG"]["salidas_corte_b_menos_a"] == 168
+    assert esc["alternativa_A"]["por_familia"]["CUL"]["ultima_carga_parcial_transporte_pz"] == 5
+    assert esc["alternativa_A"]["por_familia"]["TAP"]["ultimo_lote_tap03_pz"] == 1
+    assert esc["alternativa_A"]["por_familia"]["CIG"]["cargas_36_exactas_cig"] == 8438
+    assert not esc["alternativa_A"]["por_familia"]["CIG"]["cumple_p_U_sin_wip_ini"]
+    assert esc["alternativa_A"]["por_familia"]["CIG"]["cumple_p_U_ciclico"]
