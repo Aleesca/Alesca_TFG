@@ -654,7 +654,7 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
 
   En el [piloto con lavado dedicado](criterio-modelado-evaluacion.md#cadencia-sostenida-en-el-des),
   las horas 184 a 328 incluyen el cese de entradas de aluminio. Con 79 directos
-  y disponibilidad del 99,6 %, las 12 réplicas dan una reserva manual media de
+  y disponibilidad del 99,6 %, las 12 réplicas dan una ocupación manual media de
   7.454,05 h-persona en A (65,52 %) y 7.462,20 en B (65,59 %). Las marchas
   se estiman por prorrateo en 457,86 y 454,44 h-persona, respectivamente.
   La espera de máquina por operario no equivale a tiempo libre de la persona.
