@@ -709,76 +709,99 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
 [`calcular_costes_cierre_plazo.py`](../scripts/fabricacion/calcular_costes_cierre_plazo.py)
 publica `results/costes/costes-cierre-plazo-v300000.json` para los cupos del
 [corte anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
-(`303.471 / 303.471 / 303.779` entradas) y el
+(`303.471 / 303.471 / 303.779` entradas,
+`/criterio_entrega/cupos_entradas_corte_anual`) y el
 [refuerzo adoptado](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado).
+[`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
+publica `results/costes/comparativa-refuerzo-mantenimiento-v300000.json`, de donde
+el primero toma el coste incremental de `cov4` y el traslado de `cov3_vent`. Cada
+resultado se [lee en el almacén](busqueda-contexto.md) con su JSON pointer; los
+siguientes son del registro de cierre salvo que se indique otro.
 
-| Paso del puente | Variación (€/año) | Total planta (€/año) |
-|---|---:|---:|
-| `base_valorada` | — | 111.317.831,73 |
-| `+307` preformas de cigüeñal | +40.391,80 | 111.358.223,53 |
-| Preformas de la reserva de plazo | +3.406,72 | |
-| Energía marginal (`+1.084,37 kWh`; membranas `0,00 €`) | +176,86 | |
-| Refuerzo `cov4` (tres personas) | +90.844,98 | |
-| Obra y equipos: aparcamiento y vestuarios | 0,00 | |
-| **`cierre_cov4_base`** | **+94.428,56 sobre la base `+307`** | **111.452.652,09** |
+**Puente desde `base_valorada`** (`/puente_desde_base_307`):
 
-El intervalo de `cierre_cov4_base` es `94.030.400,72–133.748.983,71 €/año`
-(extremos de escenario sin cobertura estadística ni probabilidad asignada). La
-ampliación de espacio para la
+- Parte de `/puente_desde_base_307/base_valorada`.
+- `+307` preformas de cigüeñal:
+  `/puente_desde_base_307/pasos_puente/1_hito1_307_preformas`.
+- Preformas de la reserva de plazo:
+  `/puente_desde_base_307/pasos_puente/2_preformas_reserva_plazo`.
+- Energía marginal y comprobación de membranas:
+  `/puente_desde_base_307/pasos_puente/3_transformacion_adicional`.
+- Refuerzo `cov4`, tres personas:
+  `/puente_desde_base_307/pasos_puente/4_refuerzo_mantenimiento_cov4`.
+- Obra y equipos, sin importe por aparcamiento ni vestuarios:
+  `/puente_desde_base_307/pasos_puente/5_modificaciones_equipos_obra_cov4`.
+- Llega a `cierre_cov4_base`: `/puente_desde_base_307/cierre_cov4_base`.
+
+El intervalo de `cierre_cov4_base` está en
+`/puente_desde_base_307/cierre_cov4_intervalo` (extremos de escenario sin
+cobertura estadística ni probabilidad asignada). La ampliación de espacio para la
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
-**no tiene cifra** y no se supone gratuita.
+**no tiene cifra** y no se supone gratuita
+(`/modificaciones_y_condicionadas/atribuible_a_cov4_en_base/cola_cul02_fase_1_riesgo_09`).
 
-**€ por pieza buena liberada en plazo.** `comun_planta` (`1.877.097,49 €/año`
-en `cov4`) está incluido en el total de planta y queda sin repartir únicamente
-en el coste por pieza (`€/pz`). El denominador principal son `300.000`
-buenas por familia; entre paréntesis, las esperadas con `η`
-(`300.617 / 300.617 / 300.618`). En las tres últimas filas, las sustituciones
-por ausencias se suman a `cov4`.
+**€ por pieza buena liberada en plazo.** `comun_planta` está incluido en el total
+de planta y queda sin repartir únicamente en el coste por pieza (`€/pz`). El
+denominador principal son `300.000` buenas por familia
+(`eur_pieza_buena/principal_300000` dentro de cada caso); el informativo, las
+esperadas con `η` (`eur_pieza_buena/informativo_esperadas_eta`, con las
+cantidades en `/criterio_entrega/buenas_esperadas_eta_por_familia`). Importes
+anuales y unitarios por caso:
 
-| Caso | Total planta (€/año) | Común (€/año) | Culata (€/pz) | Tapa (€/pz) | Cigüeñal (€/pz) |
-|---|---:|---:|---:|---:|---:|
-| **`cierre_cov4_base`** (`292` pers.) | **111.452.652,09** | 1.877.097,49 | 171,77 (171,42) | 50,11 (50,01) | 143,36 (143,07) |
-| Mínimo | 94.030.400,72 | 1.737.354,86 | 154,00 (153,68) | 43,80 (43,71) | 109,85 (109,62) |
-| Máximo | 133.748.983,71 | 2.073.079,32 | 206,23 (205,81) | 63,57 (63,44) | 169,12 (168,77) |
-| `cierre_cov3_vent_contraste`, `50 €/h` (solo `70/30`; falla `100 %` mec.) | 111.569.232,11 | 1.993.677,51 | 171,77 (171,42) | 50,11 (50,01) | 143,36 (143,07) |
-| Ausencias `5,72 %` (`306` pers.) | 111.851.101,61 | 1.877.097,49 | 172,60 (172,25) | 50,33 (50,23) | 143,65 (143,35) |
-| Ausencias `6,39 %` (`307` pers.) | 111.879.562,29 | 1.877.097,49 | 172,70 (172,34) | 50,33 (50,23) | 143,65 (143,35) |
-| Ausencias `7,71 %` (`312` pers.) | 112.021.865,69 | 1.877.097,49 | 172,96 (172,60) | 50,45 (50,34) | 143,74 (143,45) |
+- `cierre_cov4_base`: `/tabla_comparativa_eur_pieza_buena/0`; extremos en
+  `/tabla_comparativa_eur_pieza_buena/0/intervalo_min_max`.
+- Ausencias del `5,72 %`, `6,39 %` y `7,71 %`, sumadas a `cov4`:
+  `/tabla_comparativa_eur_pieza_buena/2`,
+  `/tabla_comparativa_eur_pieza_buena/3` y
+  `/tabla_comparativa_eur_pieza_buena/4`; nómina en
+  `/sustituciones_ausencias_cov4`. Mantienen el reparto discreto por mayor resto
+  sobre la nómina directa de aluminio y su cumplimiento queda condicionado a
+  mantener la cobertura efectiva de `cov4` en un cuadrante nominativo.
+- Contraste `cov3_vent` (mezcla `70/30` y `100 %` de averías mecánicas):
+  `/tabla_comparativa_eur_pieza_buena/1`, con sus extremos en
+  `/tabla_comparativa_eur_pieza_buena/1/intervalo_min_max`. La tarifa alta del
+  preventivo externo aplicada solo a las horas trasladadas está en
+  `/tabla_comparativa_eur_pieza_buena/1/contraste_tarifa_75_eur_h_solo_traslado_sobre_base`,
+  y aplicada al bloque externo completo, en
+  `/tabla_comparativa_eur_pieza_buena/1/contraste_tarifa_75_eur_h_bloque_completo_sobre_base`.
+  En el registro de la comparación, las simulaciones y las horas están en
+  `/alternativas/cov3_vent`, `/alternativas/cov4` y `/preventivo_externo`.
 
-El contraste `cov3_vent` llega a `111.672.944,61 €/año` si se aplica `75 €/h`
-solo a las `4.148,5 h` trasladadas sobre `base_valorada` (y a
-`111.794.044,61 €/año` si las `8.992,5 h` externas completas se valoran a
-`75 €/h`) y **no es una alternativa de entrega**: con el 100 % de averías
-mecánicas deja `5.069` piezas sin liberar. Sus unitarios por familia coinciden
-porque el traslado del preventivo va a `comun_planta`. Las tres filas de
-ausencias mantienen el reparto discreto por mayor resto sobre la nómina directa
-de aluminio y su cumplimiento queda condicionado a mantener la cobertura
-efectiva de `cov4` en un cuadrante nominativo.
+`cov3_vent` **no es una alternativa de entrega**: con el `100 %` de averías
+mecánicas deja piezas sin liberar
+(`/tabla_comparativa_eur_pieza_buena/1/deficit_100pct_mecanico_piezas`). Sus
+unitarios por familia coinciden con los de `cov4` porque el traslado del
+preventivo va a `comun_planta`.
 
 **Conciliaciones y límites.**
 
-- **Energía:** `1.145,196 MWh/año` y `186.781,41 €/año` a los cupos de cierre en
-  plazo (`303.471 / 303.471 / 303.779` entradas, `+1.084,37 kWh/año` sobre la base
-  de `1.144,111 MWh/año` para `303.461` entradas); faltan `854,804 MWh/año` para
-  la banda `ID`. La acometida, las potencias mecánicas en eje, los
-  calentadores de baño y los puntos de recarga excluidos tienen distinta
-  naturaleza física y no se convierten en consumo.
-- **Consumibles:** lo cubierto es el [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000).
+- **Energía:** el recálculo a los cupos de cierre está en
+  `/conciliaciones/energia_riesgo_25/cuantificado_a_cupos_cierre`. La referencia
+  sigue siendo parcial e incorporar las cargas excluidas puede cambiar la banda
+  eléctrica. La acometida, las potencias mecánicas en eje, los calentadores de
+  baño y los puntos de recarga excluidos tienen distinta naturaleza física y no
+  se convierten en consumo
+  (`/conciliaciones/energia_riesgo_25/potencias_excluidas_por_naturaleza_fisica`).
+- **Consumibles:** lo cubierto es el
+  [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000)
+  (`/conciliaciones/consumibles_y_reposicion_riesgo_31/cubierto_en_bloque_4_4_eur_ano`).
   Filos y muelas, recambios específicos, gestión de baños y preventivo de
-  auxiliares quedan excluidos sin coste cero.
-- **Alcance de proveedor:** las preformas pesan el `89,23 %` del total. A cupos
-  de cierre en plazo (`costes-cierre-plazo-v300000.json`), los servicios de
-  origen suman `6.870.847,46 €/año` en cigüeñal (`5.657.291,52 €/año` de `+QT`,
-  frente a `6.861.253,21` y `5.650.443,82 €/año` en base `303.461`) y
-  `1.292.096,64 €/año` en culata (`1.289.709,25 €/año` en base). Los
-  servicios de origen no son un ahorro demostrado. Siguen las exclusiones de los
-  bloques `4.2a`, `4.2b` y `4.3`.
-- **Partidas condicionadas, no sumadas:** puente `4.2a` (`52.736,49 €/año` sin
-  placa; `64.996,04–66.732,81 €/año` con placa), `OP-95` (`10.630,43 €/año`),
-  `OP-20-RES` (`12.599,40 €/año`), `MODUS` y curso (`12.475,61–13.414,63 €`
-  iniciales) y patio oeste con vial según CAD (CAPEX
-  `819.231,71–2.048.079,26 €`), que no se añade sin recalcular la unión con la
-  urbanización de `4.1`.
+  auxiliares quedan excluidos sin coste cero
+  (`/conciliaciones/consumibles_y_reposicion_riesgo_31/excluido_sin_coste_cero`).
+- **Alcance de proveedor:** el peso de las preformas y los servicios de origen,
+  en la base y a los cupos de cierre, están en
+  `/conciliaciones/alcance_proveedor_riesgos_24_y_32/preformas_origen_vs_recepcion_interna_riesgo_24`.
+  Los servicios de origen no son un ahorro demostrado. Siguen las exclusiones de
+  los bloques `4.2a`, `4.2b` y `4.3`
+  (`/conciliaciones/alcance_proveedor_riesgos_24_y_32/equipamiento_4_2a_4_2b_4_3_riesgo_32`).
+- **Partidas condicionadas, no sumadas**
+  (`/modificaciones_y_condicionadas/partidas_condicionadas_aparte_no_sumadas`):
+  puente `4.2a` (`puente_4_2a_37_uds`), `OP-95`
+  (`op95_superacabado_condicional`), `OP-20-RES` (`op20_res_reserva`), desembolso
+  inicial de `MODUS` y curso (`software_y_curso_modus_sup03`) y patio oeste con
+  vial según CAD (`patio_oeste_y_vial_pci_cad_orientativo`), que no se añade sin
+  recalcular la unión con la urbanización de `4.1`.
+- **Ocupación directa medida:** `/ocupacion_laboral_medida_fase_1`.
 
 ## Orden de desarrollo posterior
 
@@ -817,9 +840,11 @@ fuentes públicas sin solicitar presupuestos.
 10. **Cierre de entrega en plazo (`54,1 pz/h`, `cov4`, `V300000`):** **completado**
     en [`calcular_costes_cierre_plazo.py`](../scripts/fabricacion/calcular_costes_cierre_plazo.py)
     (`results/costes/costes-cierre-plazo-v300000.json`) y
-    [`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py).
-    Cuantifica el puente desde `base_valorada` (`111.317.831,73 €/año`) hasta
-    `cierre_cov4_base` (`111.452.652,09 €/año`, incluidos `1.877.097,49 €/año`
-    de `comun_planta` sin repartir en `€/pz`), compara `cov4` frente a `cov3_vent`, integra la ocupación directa
-    medida y concilia energía, consumibles, alcance de proveedor y partidas
-    condicionadas (manteniendo sin cifra el espacio de la cola de `CUL-02`).
+    [`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
+    (`results/costes/comparativa-refuerzo-mantenimiento-v300000.json`).
+    Cuantifica el puente desde `base_valorada` hasta `cierre_cov4_base`
+    (`comun_planta` incluido y sin repartir en `€/pz`), compara `cov4` frente a
+    `cov3_vent`, integra la ocupación directa medida y concilia energía,
+    consumibles, alcance de proveedor y partidas condicionadas (manteniendo sin
+    cifra el espacio de la cola de `CUL-02`). Las claves de cada resultado están
+    en el [coste de entrega en plazo](#coste-de-entrega-en-plazo-541-pzh-cov4-v300000).
