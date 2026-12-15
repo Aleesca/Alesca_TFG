@@ -550,6 +550,18 @@ def main():
             }
         matriz_riesgo_05[nombre_cad] = por_trayectoria
 
+    # Solución del útil comprobada en 3D: arco abierto y contrapuntos en la secuencia hidráulica.
+    util = datos.load(
+        ROOT / "data/definicion-piezas/resultados/util-tap01-fusion.json"
+    )
+    solucion = {
+        nombre: matriz["E1_arco_abierto_R80"]["cp_actuador_solapado"]
+        for nombre, matriz in matriz_riesgo_05.items()
+    }
+    ocupacion_solucion = solucion["referencia_V300000"]["ocupacion_s"]
+    if ocupacion_solucion > ocupacion_e1:
+        raise ValueError("La solución supera la ocupación simulada de TAP-01")
+
     config_planta["programa_comun"]["ampliacion_tapa"] = {
         "estado": "presupuesto_preliminar_condicionado_sin_encaje_geometrico_de_parcela",
         "familias_del_programa_ampliado": ["culata", "cigüeñal", "tapa"],
@@ -579,13 +591,28 @@ def main():
                 "presupuestado_en_E1_manual_s": 60.0,
                 "desglose_manual_E1_s": {
                     "carga_descarga": 60.0,
-                    "traslado_solapado_JI1_JI2_y_retirada": 60.0,
+                    "relevo_JA_a_JI1": 30.0,
+                    "relevo_JI1_a_JI2": 30.0,
                     "palpado_manual": 24.0,
                     "total_manual_E1": manual_e1,
                 },
-                "nota": "JI2 (30 s) cierra antes de soltar y retirar JI1 >=83,5 mm (30 s), dentro de los 60 s ya incluidos en los 144 s manuales de E1.",
+                "nota": "Cada relevo es una maniobra de 30 s: el apriete entrante cierra antes de soltar y retirar el saliente. CP1/CP2 bloquean en la secuencia hidráulica de la carga, sin intervención manual.",
             },
             "matriz_cadencia_y_CP1_CP2": matriz_riesgo_05,
+            "solucion_verificada_3D": {
+                "geometria": "data/definicion-piezas/resultados/util-tap01-fusion.json",
+                "trayectoria": "E1_arco_abierto_R80",
+                "sujecion": "cp_actuador_solapado",
+                "carrera_retirada_mm": util["carrera_retirada_mm"],
+                "holgura_minima_herramienta_mm": min(
+                    e["holgura_minima_mm"] for e in util["estados"].values()
+                ),
+                "por_cadencia": solucion,
+                "ocupacion_simulada_s": round(ocupacion_e1, 3),
+                "margen_bajo_ocupacion_simulada_s": round(
+                    ocupacion_e1 - ocupacion_solucion, 3
+                ),
+            },
         },
         "residencia_fisica_serie_s": residencia_fisica_serie,
         "resumen_operario_y_ocupacion": resumen_puestos,

@@ -9,6 +9,8 @@ from calcular_balance_tapa import evaluar_capacidad_tap01
 from calcular_ciclo_tapa import calcular as calcular_ciclo_tapa
 from calcular_ciclo_tapa import calcular_arco_abierto
 from comprobar_compatibilidad_fabricacion import corredores_libres, encaje_en_recinto
+from util_tap01 import CARRERA_RETIRADA_MM, brazos
+from verificar_suministro_preformas import sensibilidad_probeta_op10
 
 
 def arco(desde, hasta, radio=73.5):
@@ -51,3 +53,30 @@ def test_tap01_cp_manual_salta_a_6_centros_y_4_operarios():
     assert cierre_cp["operarios_locales_tap01"] == 4
     # Un puesto local adicional no cambia la bolsa agregada de 11 equivalentes manuales de tapa.
     assert ref_ok["equivalentes_manuales_ruta_total"] == cierre_cp["equivalentes_manuales_ruta_total"] == 11
+
+
+def test_la_carrera_comun_retira_cada_apriete_tras_su_guia():
+    for nombre, brazo in brazos().items():
+        assert brazo["recorrido_minimo_mm"] <= CARRERA_RETIRADA_MM, nombre
+
+
+def test_probeta_propia_solo_resta_entregas_si_no_se_repone():
+    caso = {
+        "precio": {"base": 100.0},
+        "operario_s": 110.0,
+        "entradas_requeridas": 1010,
+        "brutas_que_caben": 1000,
+        "muestras": 2,
+        "buenas": 985,
+        "rechazo": 0.01,
+        "rechazo_superior": 0.012,
+    }
+    sin = sensibilidad_probeta_op10(0, **caso)
+    con = sensibilidad_probeta_op10(10, **caso)
+    assert con["con_reposicion"]["compra_total_preformas"] == 1020
+    assert con["con_reposicion"]["coste_adicional_eur_ano"]["base"] == 1000.0
+    assert (
+        con["sin_reposicion"]["margen_entregables_esperado"]
+        < sin["sin_reposicion"]["margen_entregables_esperado"]
+    )
+    assert con["sin_reposicion"]["probabilidad_p_U"] < sin["sin_reposicion"]["probabilidad_p_U"]

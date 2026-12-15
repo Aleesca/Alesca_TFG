@@ -7,13 +7,12 @@ permiten admitir los cupos sobre el papel. Ninguna acredita aún su entrega.
 El [registro de riesgos](../docs/riesgos-estudio-planta.md) detalla las
 condiciones de cada comprobación.
 
-## Qué queda de los siete objetivos
+## Qué queda de los objetivos
 
 | Objetivo | Punto de partida | Trabajo pendiente |
 |---|---|---|
 | 1. Turnos y relevos | Relevo escalonado con entrega presencial en siete puestos. El saldo anual cubre las 822,5 h de solape. | Comprobar día a día la continuidad por competencia, incluidas las pausas de lavado y los nueve indirectos. |
 | 2. Aseos y vestuarios | [SUP-08 y segundo núcleo](../docs/distribucion-planta.md#segundo-núcleo-de-aseos-de-taller) dimensionados. | Resolver la ida superior al criterio de proyecto de 90 s desde OP-60/110, OP-70, OP-80 y SUP-04. Verificar accesibilidad, simultaneidad y sustituciones en los recorridos resultantes. |
-| 3. Fabricación y distribución | Broca de OP-60 corregida, arco abierto JI1 comprobado estáticamente y seis bastidores en Q-TAP. | Verificar en [TAP-01](../docs/diseno-fabricacion-estudio.md) retirada, secuencia, accesos y solape de aprietes. Recalcular ciclo, personal y espacio si cambia la configuración. Confirmar el supuesto de probeta externa en OP-10 o valorar su consumo interno. |
 | 4. Plantilla | [79 directos y 9 indirectos por turno](../docs/dimensionado-plantilla.md#cuadrante-anual-por-rol). Las 289 personas de base presuponen ausencia adicional nula. | Construir el cuadrante por persona y fecha para el calendario elegido. Contrastar ausencias, polivalencia, preventivo, apoyo externo y demanda de los dos conductores. |
 | 5. Simulación | Se han ensayado retenciones, laboratorio, paradas, suministro, retornos y [transporte](../docs/intralogistica-automatizada.md). | Integrar las restricciones que afectan al corte. Comprobar la cola física de CUL-02, la disponibilidad de soportes, la asignación del cruce 08 y el efecto de las demoras sobre la alimentación. Mantener como sensibilidades las frecuencias sin evidencia. |
 | 6. Capacidad anual | A mantiene 53,906 piezas/h durante 5.640 h. B mantiene el ritmo nominal durante 5.650,6 h. | Ejecutar el cierre descrito abajo y cuantificar el ajuste mínimo que supere el criterio en las tres familias. |

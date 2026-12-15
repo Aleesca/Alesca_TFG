@@ -92,6 +92,7 @@ Derivación de fichas técnicas, registro de requisitos y capturas CAD, y diagra
 | [`registrar_rincon_nariz.py`](definicion_piezas/registrar_rincon_nariz.py) | Registra la captura de evaluar_rincon_nariz_fusion en el almacén. |
 | [`registrar_secuencia_pistas.py`](definicion_piezas/registrar_secuencia_pistas.py) | Registra la captura de evaluar_secuencia_pistas_fusion en el almacén. |
 | [`registrar_taladros_brida.py`](definicion_piezas/registrar_taladros_brida.py) | Registra la captura de evaluar_taladros_brida_fusion en el almacén. |
+| [`registrar_util_tap01.py`](definicion_piezas/registrar_util_tap01.py) | Comprueba y registra la captura de evaluar_util_tap01_fusion. |
 | [`registrar_zonas_dificiles_ciguenal.py`](definicion_piezas/registrar_zonas_dificiles_ciguenal.py) | Registra las comprobaciones Fusion de zonas difíciles y acuerdos R1,5 del cigüeñal. |
 | [`representar_caracteristicas_piezas.py`](definicion_piezas/representar_caracteristicas_piezas.py) | Compone diagramas SVG con vistas de Fusion y rótulos vectoriales. |
 | [`representar_radios_culata.py`](definicion_piezas/representar_radios_culata.py) | Sección radial acotada del nominal medido en Fusion; salida SVG vectorial. |
@@ -110,6 +111,7 @@ Scripts ejecutables dentro de Autodesk Fusion MCP (requieren acceso al documento
 | [`evaluar_rincon_nariz_fusion.py`](definicion_piezas/fusion/evaluar_rincon_nariz_fusion.py) | Intersección de una herramienta ideal estática en el rincón de la nariz. |
 | [`evaluar_secuencia_pistas_fusion.py`](definicion_piezas/fusion/evaluar_secuencia_pistas_fusion.py) | Comprueba tres pistas axiales y transferencias ideales en Fusion MCP. |
 | [`evaluar_taladros_brida_fusion.py`](definicion_piezas/fusion/evaluar_taladros_brida_fusion.py) | Compara diez cilindros ideales Ø10 con el acabado y la preforma en Fusion. |
+| [`evaluar_util_tap01_fusion.py`](definicion_piezas/fusion/evaluar_util_tap01_fusion.py) | Holguras del útil de estudio de TAP-01 frente al barrido continuo, retiradas y montaje en Fusion MCP. |
 | [`evaluar_zonas_dificiles_ciguenal_fusion.py`](definicion_piezas/fusion/evaluar_zonas_dificiles_ciguenal_fusion.py) | Comprueba en Fusion (readOnly=true) los puntos difíciles (Intención 3 y 5): |
 | [`inspeccionar_ciguenal_fusion.py`](definicion_piezas/fusion/inspeccionar_ciguenal_fusion.py) | Lectura en Fusion MCP: identidad de caras y geometría exterior relevante. |
 | [`medir_galerias_ciguenal_fusion.py`](definicion_piezas/fusion/medir_galerias_ciguenal_fusion.py) | Inspección de galerías en Fusion MCP, sin modificar el documento. |
@@ -170,6 +172,7 @@ Cálculos de amarres, mecánica estructural, rigidez y preparación/validación 
 | [`preparar_corte_util_cul_02.py`](fabricacion/amarres/preparar_corte_util_cul_02.py) | Resultantes de corte conservativas para dos repartos de estudio de UTIL-CUL-02. |
 | [`preparar_mallas_calculix.py`](fabricacion/amarres/preparar_mallas_calculix.py) | Audita las dos mallas Tet10 exportadas y prepara su geometría para CalculiX. |
 | [`resumir_deformacion_util_cul_02.py`](fabricacion/amarres/resumir_deformacion_util_cul_02.py) | Resume los intentos reales de CalculiX; no convierte una entrada en resultado. |
+| [`util_tap01.py`](fabricacion/amarres/util_tap01.py) | Cotas del útil de estudio de TAP-01 que comparten la comprobación en Fusion y el cálculo de los brazos. |
 | [`validar_precarga_util_cul_02.py`](fabricacion/amarres/validar_precarga_util_cul_02.py) | Valida desplazamientos, equilibrio y compresión de una precarga CalculiX. |
 
 ## Distribución en planta
