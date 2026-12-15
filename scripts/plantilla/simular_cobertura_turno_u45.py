@@ -13,7 +13,11 @@ from collections import defaultdict
 
 import almacen_datos as datos
 from catalogar_fases_atencion import leer_catalogo
-from contrastar_fases_atencion import adaptar_fases, clave_polivalente, nombre_polivalente_con_relevo
+from contrastar_fases_atencion import (
+    adaptar_fases,
+    clave_polivalente,
+    nombre_polivalente_con_relevo,
+)
 from simulacion_determinista import simulacion_determinista as det
 
 DESTINO = "data/fabricacion/resultados/cobertura-turno-u45.json"
@@ -32,6 +36,25 @@ ENTRADAS_TURNO_VENTANA = 540  # ~10,03 h (> 1 turno completo con todas las olead
 HORAS_ANUALES = 5640.0
 ENTRADAS_ANUALES = 303461
 CAUDAL_OBJETIVO_PZ_H = ENTRADAS_ANUALES / HORAS_ANUALES
+TURNOS_ANUALES = HORAS_ANUALES / 8.0
+
+# Sustitución por competencia (hipótesis): polivalencia intrafamilia y recepción
+# común de Al. La célula Fe no admite relevo desde Al ni a la inversa.
+SUSTITUTOS = {
+    "recepcion_comun": ("CUL", "TAP"),
+    "CUL": ("recepcion_comun",),
+    "LAV": ("CUL",),
+    "TAP": ("recepcion_comun",),
+    "CIG": (),
+}
+# Las rutas al aseo del centro de culata se nombran por zona del encaje
+ORIGENES_ASEO = {"centro_culata": ("CUL-A-", "CUL-BRUTO", "CUL-CIERRES")}
+LAVADO_DEDICADOS = 2  # CUL-03, igual que el reparto 39+2 del piloto integrado
+
+# Mantenimiento: respuestas del apoyo externo ensayadas sin valor adoptado
+RESPUESTAS_EXTERNAS_H = (1.0, 4.0)
+# Pausa de cada técnico, escalonada para que solo falte uno (inicio desde el turno, s)
+PAUSA_MANT_S = {"mec": 2.0 * 3600.0, "elec": 2.0 * 3600.0 + PAUSA_S, "poli": 2.0 * 3600.0 + 2 * PAUSA_S}
 
 # Mapeo recurso DES -> prefijos/ids de bloque en encaje-comercial U-45
 MAPEO_BLOQUE_U45 = {
@@ -105,6 +128,7 @@ def _extraer_centroides_u45(encaje_comercial: dict) -> dict[str, tuple[float, fl
 def _matriz_desplazamientos_s(
     centroides: dict[str, tuple[float, float]],
     parque: dict[str, int],
+    factor_subzona: float = 0.5,
 ) -> dict:
     """Calcula tiempos de desplazamiento peatonal (Manhattan / 1,2 m/s) en U-45."""
     # Distancia media entre máquinas adyacentes de una misma celda/recurso (m)
@@ -132,7 +156,7 @@ def _matriz_desplazamientos_s(
                 inter_m[r1][r2] = dist_intra_m.get(r1, 4.5)
             else:
                 # Factor 0,5 porque en polivalencia cada operario se asigna a subzona contigua
-                inter_m[r1][r2] = round(0.5 * (abs(x1 - x2) + abs(y1 - y2)), 2)
+                inter_m[r1][r2] = round(factor_subzona * (abs(x1 - x2) + abs(y1 - y2)), 2)
 
     # Distancia media de mantenimiento desde SUP-01 ponderada por las 79 máquinas electromecánicas
     x0, y0 = centroides["SUP-01"]
@@ -166,6 +190,8 @@ def _simular_turno_directo(
     *,
     con_pausas: bool = True,
     con_desplazamientos: bool = True,
+    salida_aseo_s: dict[str, float] | None = None,
+    relevo_lavado: bool = False,
 ) -> dict:
     """Simulación DES cronológica fase a fase con desplazamientos y pausas escalonadas."""
     rutas = caso["rutas"]
@@ -217,14 +243,26 @@ def _simular_turno_directo(
             return desplazamientos["tiempos_intra_celda_s"][recurso]
         return desplazamientos["distancias_entre_recursos_m"][op[1]][recurso] / VELOCIDAD_PEATON_M_S
 
-    def operario_en_pausa(op: list, t: float) -> float:
-        """Devuelve fin de pausa si el operario está en pausa en t; 0.0 si no."""
-        if not con_pausas:
-            return 0.0
+    def operario_en_pausa(op: list, grupo: str, t: float) -> float:
+        """Devuelve fin de la ausencia (pausa o aseo) activa en t; 0.0 si no hay."""
         turno_idx = int(t // TURNO_S)
-        p_ini, p_fin = ventana_pausa(op[3], turno_idx)
-        if p_ini <= t < p_fin:
-            return p_fin
+        if relevo_lavado:
+            # Los dos de CUL-03 no dejan el puesto: una persona de CUL cubre sus dos oleadas.
+            ini = turno_idx * TURNO_S + 2.0 * 3600.0
+            fin = ini + LAVADO_DEDICADOS * PAUSA_S
+            if grupo == "LAV":
+                return 0.0
+            if grupo == "CUL" and op[3] == LAVADO_DEDICADOS and ini <= t < fin:
+                return fin
+        if con_pausas:
+            p_ini, p_fin = ventana_pausa(op[3], turno_idx)
+            if p_ini <= t < p_fin:
+                return p_fin
+        if salida_aseo_s:
+            # Un trayecto por persona y turno, fuera de la pausa y escalonado cada 15 min.
+            ini = turno_idx * TURNO_S + 5.0 * 3600.0 + (op[3] % OLEADAS_PAUSA) * 900.0
+            if ini <= t < ini + salida_aseo_s[grupo]:
+                return ini + salida_aseo_s[grupo]
         return 0.0
 
     def intentar_asignar_operario(grupo: str, t_actual: float) -> None:
@@ -238,7 +276,7 @@ def _simular_turno_directo(
             prox_pausa_fin = math.inf
             for i, op in enumerate(operarios[grupo]):
                 if op[0] <= t_actual + 1e-9:
-                    p_fin = operario_en_pausa(op, t_actual)
+                    p_fin = operario_en_pausa(op, grupo, t_actual)
                     if p_fin > 0.0:
                         prox_pausa_fin = min(prox_pausa_fin, p_fin)
                     else:
@@ -464,14 +502,36 @@ def _construir_plan_preventivo(medios_agv: int, medios_tripulados: int) -> dict:
     }
 
 
+def _disponibilidad(mttf_op_h: float, esperas_s: list[float], reparaciones_s: list[float]) -> dict:
+    """Disponibilidad con espera y desplazamiento, sobre el mismo MTTF de entrada.
+
+    La reparación activa ya está en la disponibilidad que usa producción: solo la
+    espera y el desplazamiento añaden parada. El preventivo no se suma como parada.
+    """
+    if not reparaciones_s:
+        return {"parada_media_por_fallo_min": 0.0, "disponibilidad_resultante_pct": 100.0}
+    parada_h = (sum(esperas_s) + sum(reparaciones_s)) / len(reparaciones_s) / 3600.0
+    return {
+        "parada_media_por_fallo_min": round(parada_h * 60.0, 2),
+        "disponibilidad_resultante_pct": round(100.0 * mttf_op_h / (mttf_op_h + parada_h), 3),
+    }
+
+
 def _simular_misma_cola_especialidades(
     eventos_corr: list[tuple[float, float, float]],
     preventivo_lv_h: float,
     p_mec: float,
     politica: str,
     horizonte_s: float,
+    mttf_op_h: float,
+    respuesta_externa_s: float | None = None,
 ) -> dict:
-    """Simula 1 mecánico, 1 eléctrico/CNC y 1 polivalente compartiendo cola con preventivo L-V."""
+    """Simula 1 mecánico, 1 eléctrico/CNC y 1 polivalente compartiendo cola con preventivo L-V.
+
+    `preventivo_compartido` reparte el preventivo entre los tres cuando no tienen
+    correctivo de su especialidad y descuenta sus pausas. Con apoyo externo, el
+    correctivo que sigue en cola tras `respuesta_externa_s` pasa al proveedor.
+    """
     bloques_por_turno = 4
     n_turnos = round(HORAS_ANUALES / 8.0)
     n_bloques_prev = n_turnos * bloques_por_turno
@@ -479,7 +539,7 @@ def _simular_misma_cola_especialidades(
     dur_prev_s = (preventivo_lv_h * 3600.0) / n_bloques_prev
 
     # Cola de eventos: (t, tipo, seq, payload)
-    # tipo: 0=FIN_SERVICIO, 1=LLEGADA_CORR, 2=LLEGADA_PREV
+    # tipo: 0=FIN_SERVICIO, 1=LLEGADA_CORR, 2=LLEGADA_PREV, 3=AVISO_EXTERNO, 4=FIN_PAUSA
     ev: list[tuple[float, int, int, tuple]] = []
     seq = 0
     for t_lleg, dur_s, u_esp in eventos_corr:
@@ -489,6 +549,12 @@ def _simular_misma_cola_especialidades(
     for k in range(n_bloques_prev):
         seq += 1
         heapq.heappush(ev, (k * espaciado_prev_s, 2, seq, (dur_prev_s,)))
+    con_pausas = politica == "preventivo_compartido"
+    if con_pausas:
+        for turno in range(n_turnos):
+            for inicio in PAUSA_MANT_S.values():
+                seq += 1
+                heapq.heappush(ev, (turno * TURNO_S + inicio + PAUSA_S, 4, seq, ()))
 
     ocupado = {"mec": False, "elec": False, "poli": False}
     uso_s = {"mec": 0.0, "elec": 0.0, "poli_corr": 0.0, "poli_prev": 0.0}
@@ -498,6 +564,8 @@ def _simular_misma_cola_especialidades(
     esperas_corr: list[float] = []
     esperas_mec: list[float] = []
     esperas_elec: list[float] = []
+    reparaciones_s: list[float] = []
+    externas_s: list[float] = []
     prev_ejec_s = 0.0
 
     def asignar(servidor: str, t_now: float, tipo_trab: str, t_lleg: float, dur: float) -> None:
@@ -506,11 +574,12 @@ def _simular_misma_cola_especialidades(
         fin = t_now + dur
         efectivo = max(0.0, min(fin, horizonte_s) - t_now)
         if tipo_trab == "prev":
-            uso_s["poli_prev"] += efectivo
+            uso_s["poli_prev" if servidor == "poli" else servidor] += efectivo
             prev_ejec_s += efectivo
         else:
             esp_s = t_now - t_lleg
             esperas_corr.append(esp_s)
+            reparaciones_s.append(dur)
             if tipo_trab == "mec":
                 esperas_mec.append(esp_s)
             else:
@@ -523,29 +592,40 @@ def _simular_misma_cola_especialidades(
             seq += 1
             heapq.heappush(ev, (fin, 0, seq, (servidor,)))
 
+    def en_pausa(servidor: str, t_now: float) -> bool:
+        return con_pausas and 0.0 <= t_now % TURNO_S - PAUSA_MANT_S[servidor] < PAUSA_S
+
+    def libre(servidor: str, t_now: float) -> bool:
+        return not ocupado[servidor] and not en_pausa(servidor, t_now)
+
     def despachar(t_now: float) -> None:
-        if not ocupado["mec"] and cola_mec:
+        if libre("mec", t_now) and cola_mec:
             t_l, d = cola_mec.pop(0)
             asignar("mec", t_now, "mec", t_l, d)
-        if not ocupado["elec"] and cola_elec:
+        if libre("elec", t_now) and cola_elec:
             t_l, d = cola_elec.pop(0)
             asignar("elec", t_now, "elec", t_l, d)
-        if not ocupado["poli"]:
+        if libre("poli", t_now):
             if politica == "preventivo_protegido" and cola_prev:
                 t_l, d = cola_prev.pop(0)
                 asignar("poli", t_now, "prev", t_l, d)
-                return
-            cand_m = cola_mec[0][0] if cola_mec else math.inf
-            cand_e = cola_elec[0][0] if cola_elec else math.inf
-            if cand_m <= cand_e and cand_m < math.inf:
-                t_l, d = cola_mec.pop(0)
-                asignar("poli", t_now, "mec", t_l, d)
-            elif cand_e < math.inf:
-                t_l, d = cola_elec.pop(0)
-                asignar("poli", t_now, "elec", t_l, d)
-            elif cola_prev:
-                t_l, d = cola_prev.pop(0)
-                asignar("poli", t_now, "prev", t_l, d)
+            else:
+                cand_m = cola_mec[0][0] if cola_mec else math.inf
+                cand_e = cola_elec[0][0] if cola_elec else math.inf
+                if cand_m <= cand_e and cand_m < math.inf:
+                    t_l, d = cola_mec.pop(0)
+                    asignar("poli", t_now, "mec", t_l, d)
+                elif cand_e < math.inf:
+                    t_l, d = cola_elec.pop(0)
+                    asignar("poli", t_now, "elec", t_l, d)
+                elif cola_prev:
+                    t_l, d = cola_prev.pop(0)
+                    asignar("poli", t_now, "prev", t_l, d)
+        if politica == "preventivo_compartido":
+            for servidor in ("mec", "elec"):
+                if libre(servidor, t_now) and cola_prev:
+                    t_l, d = cola_prev.pop(0)
+                    asignar(servidor, t_now, "prev", t_l, d)
 
     while ev:
         t_now, tipo, _, payload = heapq.heappop(ev)
@@ -555,24 +635,37 @@ def _simular_misma_cola_especialidades(
             ocupado[payload[0]] = False
         elif tipo == 1:
             esp, dur = payload
-            if esp == "mec":
-                cola_mec.append((t_now, dur))
-            else:
-                cola_elec.append((t_now, dur))
-        else:
+            cola = cola_mec if esp == "mec" else cola_elec
+            trabajo = (t_now, dur)
+            cola.append(trabajo)
+            if respuesta_externa_s is not None:
+                seq += 1
+                heapq.heappush(ev, (t_now + respuesta_externa_s, 3, seq, (esp, trabajo)))
+        elif tipo == 2:
             cola_prev.append((t_now, payload[0]))
+        elif tipo == 3:
+            esp, trabajo = payload
+            cola = cola_mec if esp == "mec" else cola_elec
+            if trabajo in cola:
+                cola.remove(trabajo)
+                esperas_corr.append(respuesta_externa_s)
+                (esperas_mec if esp == "mec" else esperas_elec).append(respuesta_externa_s)
+                reparaciones_s.append(trabajo[1])
+                externas_s.append(trabajo[1])
         despachar(t_now)
 
     # Incluye en la espera de cierre los fallos aún en cola al terminar el horizonte
     pendientes = len(cola_mec) + len(cola_elec)
-    for t_l, _ in cola_mec:
+    for t_l, d in cola_mec:
         w = horizonte_s - t_l
         esperas_corr.append(w)
         esperas_mec.append(w)
-    for t_l, _ in cola_elec:
+        reparaciones_s.append(d)
+    for t_l, d in cola_elec:
         w = horizonte_s - t_l
         esperas_corr.append(w)
         esperas_elec.append(w)
+        reparaciones_s.append(d)
 
     def p95(vals: list[float]) -> float:
         if not vals:
@@ -588,6 +681,9 @@ def _simular_misma_cola_especialidades(
         "reparto_electrico_pct": round(100.0 * (1.0 - p_mec), 1),
         "fallos_atendidos": len(eventos_corr) - pendientes,
         "fallos_pendientes_cierre": pendientes,
+        "intervenciones_externas": len(externas_s),
+        "horas_externas": round(sum(externas_s) / 3600.0, 1),
+        **_disponibilidad(mttf_op_h, esperas_corr, reparaciones_s),
         "espera_media_correctivo_min": round(
             (sum(esperas_corr) / len(esperas_corr)) / 60.0, 2
         )
@@ -683,6 +779,10 @@ def _simular_mantenimiento_anual(
             if esperas_s
             else 0.0,
             "utilizacion_total_pct": round(uso_total_pct, 2),
+            "disponibilidad_entrada_pct": round(
+                100.0 * mttf_op_h / (mttf_op_h + mttr_activo_s / 3600.0), 3
+            ),
+            **_disponibilidad(mttf_op_h, esperas_s, [e[1] for e in eventos_crn]),
         }
         return resumen, eventos_crn
 
@@ -690,17 +790,28 @@ def _simular_mantenimiento_anual(
     base_a980, ev_a980 = correr_escenario("A980_ZF", 36.75, 2700.0, 3, 202602)
 
     repartos = (("50_50", 0.50), ("70_30", 0.70), ("100_0", 1.00))
-    politicas = ("correctivo_prioritario_np", "preventivo_protegido")
+    politicas = ("correctivo_prioritario_np", "preventivo_protegido", "preventivo_compartido")
     contraste_esc = {}
-    for esc_id, evs in (("A996_base", ev_a996), ("A980_ZF", ev_a980)):
+    apoyo_externo = {}
+    for esc_id, evs, mttf_h in (("A996_base", ev_a996, 124.5), ("A980_ZF", ev_a980, 36.75)):
         contraste_esc[esc_id] = {
             pol: {
                 etq: _simular_misma_cola_especialidades(
-                    evs, preventivo_lv_h, p_mec, pol, horizonte_s
+                    evs, preventivo_lv_h, p_mec, pol, horizonte_s, mttf_h
                 )
                 for etq, p_mec in repartos
             }
             for pol in politicas
+        }
+        apoyo_externo[esc_id] = {
+            f"respuesta_{respuesta_h:g}_h": {
+                etq: _simular_misma_cola_especialidades(
+                    evs, preventivo_lv_h, p_mec, "preventivo_compartido", horizonte_s,
+                    mttf_h, respuesta_h * 3600.0,
+                )
+                for etq, p_mec in repartos
+            }
+            for respuesta_h in RESPUESTAS_EXTERNAS_H
         }
 
     return {
@@ -733,6 +844,147 @@ def _simular_mantenimiento_anual(
             },
             "escenarios": contraste_esc,
         },
+        "apoyo_externo_correctivo": {
+            "criterio": (
+                "Sensibilidad sin proveedor adoptado: preventivo compartido y, si un fallo sigue "
+                "en cola al cumplirse la respuesta, lo repara un externo con la misma duración."
+            ),
+            "respuestas_h": list(RESPUESTAS_EXTERNAS_H),
+            "escenarios": apoyo_externo,
+        },
+    }
+
+
+def _con_lavado_dedicado(dotacion: dict[str, int], grupos: dict[str, str]) -> tuple[dict, dict]:
+    """Separa de CUL las dos personas fijas en CUL-03."""
+    dot = {**dotacion, "CUL": dotacion["CUL"] - LAVADO_DEDICADOS, "LAV": LAVADO_DEDICADOS}
+    return dot, {**grupos, "lavadora_culata": "LAV"}
+
+
+def _resumen_turno(sim: dict) -> dict:
+    """Reduce un ensayo a caudal, holgura frente al objetivo y espera."""
+    caudal = sim["caudal_realizado_pz_h"]
+    return {
+        "puestos_directos": sim["puestos_directos"],
+        "dotacion_por_grupo": sim["dotacion_por_grupo"],
+        "caudal_realizado_pz_h": caudal,
+        "margen_minimo_pct": round(100.0 * (min(caudal.values()) / CAUDAL_OBJETIVO_PZ_H - 1.0), 2),
+        "cumple": min(caudal.values()) >= CAUDAL_OBJETIVO_PZ_H,
+        "espera_personal_media_s_pieza": sim["espera_personal_media_s_pieza"],
+    }
+
+
+def _ensayar_ausencias(caso: dict, fases: dict, desplazamientos: dict, bases: dict) -> dict:
+    """Retira una persona de cada grupo y contrasta la mejor sustitución competente.
+
+    Cubrir la ausencia de un grupo desde otro equivale a dejar el hueco en el donante.
+    """
+    salida = {}
+    variantes = {
+        f"{nombre}{sufijo}": (dotacion, grupos, relevo)
+        for nombre, (dotacion, grupos) in bases.items()
+        for sufijo, relevo in (("", False), ("_con_relevo_lavado", True))
+    }
+    for nombre, (dotacion, grupos, relevo) in variantes.items():
+        def correr(dot: dict, grupos=grupos, relevo=relevo) -> dict:
+            return _resumen_turno(
+                _simular_turno_directo(
+                    caso, fases, dot, grupos, desplazamientos, relevo_lavado=relevo
+                )
+            )
+
+        sin_uno = {g: correr({**dotacion, g: dotacion[g] - 1}) for g in dotacion}
+        dobles = {
+            "recepcion_comun_y_LAV": correr(
+                {**dotacion, "recepcion_comun": dotacion["recepcion_comun"] - 1, "LAV": dotacion["LAV"] - 1}
+            )
+        }
+        mejores = {}
+        for grupo in dotacion:
+            opciones = (grupo, *SUSTITUTOS[grupo])
+            hueco = max(opciones, key=lambda g: sin_uno[g]["margen_minimo_pct"])
+            mejores[grupo] = {
+                "sustituto_desde": None if hueco == grupo else hueco,
+                "cumple": sin_uno[hueco]["cumple"],
+                "margen_minimo_pct": sin_uno[hueco]["margen_minimo_pct"],
+            }
+        salida[nombre] = {
+            "completa": correr(dotacion),
+            "una_ausencia_sin_sustituir": sin_uno,
+            "mejor_cobertura_por_competencia": mejores,
+            "dos_ausencias_sin_sustituir": dobles,
+        }
+    return salida
+
+
+def _trayectos_aseo(rutas_aseo: list[dict], parque: dict[str, int], grupos: dict[str, str], clave: str) -> dict:
+    """Ida y vuelta media al aseo por grupo, ponderada por el parque de cada recurso."""
+    suma: dict[str, float] = defaultdict(float)
+    peso: dict[str, int] = defaultdict(int)
+    for recurso, prefijos in MAPEO_BLOQUE_U45.items():
+        tiempos = [
+            r[clave]["ida_vuelta_s"]
+            for r in rutas_aseo
+            if any(r["origen"].startswith(p) for p in ORIGENES_ASEO.get(recurso, prefijos))
+        ]
+        if not tiempos:
+            raise ValueError(f"Sin ruta al aseo para {recurso}")
+        grupo = grupos[recurso]
+        suma[grupo] += sum(tiempos) / len(tiempos) * parque[recurso]
+        peso[grupo] += parque[recurso]
+    return {g: round(suma[g] / peso[g], 1) for g in suma}
+
+
+def _ensayar_recorridos(
+    caso: dict, fases: dict, centroides: dict, encaje: dict, bases: dict
+) -> dict:
+    """Contrasta la subzona supuesta y el trayecto al aseo antes y después de ASEO-T2."""
+    parque = caso["parque"]
+    enteros = _matriz_desplazamientos_s(centroides, parque, factor_subzona=1.0)
+    base = _matriz_desplazamientos_s(centroides, parque)
+    rutas = encaje["aseos_taller"]["rutas"]
+    casos = {}
+    for nombre, (dotacion, grupos) in bases.items():
+        def correr(
+            despl: dict, aseo: dict | None = None, dotacion=dotacion, grupos=grupos
+        ) -> dict:
+            return _resumen_turno(
+                _simular_turno_directo(
+                    caso, fases, dotacion, grupos, despl,
+                    salida_aseo_s=aseo, relevo_lavado=True,
+                )
+            )
+
+        antes = _trayectos_aseo(rutas, parque, grupos, "antes")
+        despues = _trayectos_aseo(rutas, parque, grupos, "despues")
+        casos[nombre] = {
+            "recorrido_entero_entre_puestos": correr(enteros),
+            "aseo": {
+                etiqueta: {
+                    "ida_vuelta_media_por_grupo_s": tiempos,
+                    "horas_anuales_trayecto_directos": round(
+                        sum(dotacion[g] * tiempos[g] for g in dotacion) * TURNOS_ANUALES / 3600.0, 1
+                    ),
+                    "ensayo": correr(base, tiempos),
+                }
+                for etiqueta, tiempos in (("solo_sup08", antes), ("con_aseo_t2", despues))
+            },
+        }
+    return {
+        "hipotesis": (
+            "Con relevo de pausa en lavado. Un trayecto de ida y vuelta por persona y turno, "
+            "fuera de la pausa y sin tiempo de uso. "
+            "El recorrido entero usa la distancia Manhattan completa entre centroides."
+        ),
+        "puestos_lejanos": [
+            {
+                "origen": r["origen"],
+                "ida_vuelta_s": r["despues"]["ida_vuelta_s"],
+            }
+            for r in rutas
+            if r["despues"]["ida_s"] > 90.0
+        ],
+        "casos": casos,
     }
 
 
@@ -789,6 +1041,13 @@ def calcular() -> dict:
     sim_pol_relevo = _simular_turno_directo(
         caso, fases, dot_pol_relevo, grupo_pol, desplazamientos, con_pausas=True, con_desplazamientos=True
     )
+
+    bases = {
+        "directos_79": _con_lavado_dedicado(dot_pol_relevo, grupo_pol),
+        "directos_73": _con_lavado_dedicado(dot_pol, grupo_pol),
+    }
+    ausencias = _ensayar_ausencias(caso, fases, desplazamientos, bases)
+    recorridos = _ensayar_recorridos(caso, fases, centroides, encaje_comercial, bases)
 
     # Conciliación expresa de intralogística automatizada (AGV/AMR + residual tripulado vs 16 tripulados previos)
     manut_u45 = contraste_manut["comparativa_resumen_iu"]["U-45"]
@@ -890,8 +1149,10 @@ def calcular() -> dict:
             ),
             "justificacion": (
                 "Cubre las 3 familias con polivalencia por familia, desplazamientos reales en U-45, "
-                "pausas escalonadas de 20 min, relevo de 10 min e indirectos conciliados (9/turno con "
-                "intralogística automatizada AGV/AMR y 2 conductores residuales) dentro de 108 plazas/turno de SUP-08."
+                "pausas escalonadas de 20 min e indirectos conciliados (9/turno con intralogística "
+                "automatizada AGV/AMR y 2 conductores residuales) dentro de 108 plazas/turno de SUP-08. "
+                "Con dos personas fijas en CUL-03, sus pausas necesitan relevo desde CUL "
+                "(ausencias_y_sustituciones)."
             ),
         },
         "sensibilidad_dedicado": {
@@ -935,6 +1196,11 @@ def calcular() -> dict:
             f"{clave_pol}_turno_real": sim_pol_continuo,
             id_pol_relevo: sim_pol_relevo,
         },
+        "ausencias_y_sustituciones": {
+            "competencias_hipotesis": {g: list(v) for g, v in SUSTITUTOS.items()},
+            "casos": ausencias,
+        },
+        "recorridos": recorridos,
         "intralogistica_conciliada": intralogistica,
         "mantenimiento": mantenimiento,
         "calidad_y_utillaje": calidad_y_utillaje,
