@@ -164,8 +164,10 @@ La producción lejana tiene además dos
 La [validación de `SUP-08`](../scripts/distribucion_planta/validar_sup08.py)
 (`buscar_contexto.py --leer data/distribucion-planta/resultados/validacion-sup08.json --pointer /comprobaciones`,
 `--pointer /conciliacion_relevo` y `--pointer /aforos_y_recintos_pb`) deriva el
-dictamen de la cobertura de `88` personas/turno (`79` directos + `9` indirectos),
-la nómina y las rutas del encaje. El dictamen queda **validado**, incluidos los
+dictamen de la dotación [`cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4)
+(`89` personas/turno: `79` directos y `10` indirectos), su nómina y las rutas del
+encaje. El dictamen queda **validado**, con comprobaciones `cov4_*` propias de
+vestuarios, duchas, aseos, comedor y accesos, e incluye los
 [núcleos de taller](#núcleos-de-aseos-de-taller) y la accesibilidad del edificio.
 
 ##### Relevo escalonado
@@ -185,14 +187,17 @@ Organización de estudio para no juntar los dos turnos completos:
   `5` hasta el aparcamiento. La ruta más larga desde `SUP-08` son `185 s`.
   Cambio de ropa y marcha se suponen fuera del tiempo efectivo.
 
-| Punta simultánea (personas) | Operativo `88` | Diseño `108` | `108` sin escalonar, todos con entrega |
-| --- | ---: | ---: | ---: |
-| Vestuario | `43` | `53` | `108` |
-| Ducha | `22` | `27` | `108` |
-| Puesto o marcha | `110` | `135` | `216` |
-| Edificio, sin el trayecto al aparcamiento | `134` | `164` | `216` |
-| Recinto, con ese trayecto | `154` | `189` | `216` |
-| Paso por tornos en un minuto y sentido (capacidad `60`) | `22` | `27` | `108` |
+| Punta simultánea (personas) | Diseño `108` | `108` sin escalonar, todos con entrega |
+| --- | ---: | ---: |
+| Vestuario | `53` | `108` |
+| Ducha | `27` | `108` |
+| Puesto o marcha | `135` | `216` |
+| Edificio, sin el trayecto al aparcamiento | `164` | `216` |
+| Recinto, con ese trayecto | `189` | `216` |
+| Paso por tornos en un minuto y sentido (capacidad `60`) | `27` | `108` |
+
+Las puntas con `89` personas, menores que las de diseño, están en
+`/conciliacion_relevo/cov4/punta_simultanea`.
 
 Como precedentes, el [convenio de la FNMT de 2010](https://www.boe.es/boe/dias/2010/02/02/pdfs/BOE-A-2010-1643.pdf#page=10)
 prevé entrega en el puesto con un solape de `15 min`, y el
@@ -214,7 +219,7 @@ cómputo como tiempo efectivo depende de convenio o contrato.
 El solape íntegro de `79` puestos × `10 min` × `705` turnos serían
 `9.282,5 h/año`, por encima de las `5.036 h` de exceso contratado en directos.
 El selectivo requiere `352,5 h` directas y `470 h` indirectas, frente a excesos
-de `5.036` y `11.330 h`, ya verificadas en el
+de `5.036` y `11.012 h`, ya verificadas en el
 [cuadrante por rol](dimensionado-plantilla.md#cuadrante-anual-por-rol) y
 recogidas en [costes](costes-fabricacion.md#subactividad-operativa-eje-operativo--proceso)
 (`352,5 h` y `5.655,24 €/año` en nómina directa). El piloto DES sigue simulando
@@ -235,14 +240,17 @@ según los ratios del
 Se adopta la de diseño, con `108` personas. La planta baja de `SUP-08` la cubre
 sin contar los núcleos de taller, que se añaden por proximidad.
 
-| Recinto de `PB` | `88` operativas | `108` de diseño (adoptada) | Superficie disponible |
-| --- | --- | --- | ---: |
-| Aseos de taller | `8` inodoros (`3` H, `3` M, `2` accesibles), `3` urinarios, `12` lavabos; `61,6 m²` | `10` inodoros (`4` H, `4` M, `2` accesibles), `4` urinarios, `14` lavabos; `70,8 m²` | `80 m²`, `76,8` con la cabina de visitas |
-| Duchas | `14` (`2` accesibles); `63,0 m²` | `16` (`8` H, `6` M, `2` accesibles); `72,0 m²` | `80 m²` |
-| Vestuarios | — | `38` plazas H y `27` M simultáneas; `130 m²` | `230 m²` |
+| Recinto de `PB` | `108` de diseño (adoptada) | Superficie disponible |
+| --- | --- | ---: |
+| Aseos de taller | `10` inodoros (`4` H, `4` M, `2` accesibles), `4` urinarios, `14` lavabos; `70,8 m²` | `80 m²`, `76,8` con la cabina de visitas |
+| Duchas | `16` (`8` H, `6` M, `2` accesibles); `72,0 m²` | `80 m²` |
+| Vestuarios | `38` plazas H y `27` M simultáneas; `130 m²` | `230 m²` |
+
+Lo que pide la dotación de `89` está en `/aforos_y_recintos_pb/dotacion_fija_cov4`
+y `/aforos_y_recintos_pb/vestuarios/cov4`.
 
 Como alternativa a la separación fija, bastan cabinas completas de uso separado y
-lavabos comunes: `8` cabinas (`1` accesible, `53,0 m²`) para `88` personas y `11`
+lavabos comunes: `8` cabinas (`1` accesible, `53,0 m²`) para `89` personas y `11`
 (`2` accesibles, `65,5 m²`) para `108`. Falta confirmar que los ratios se apliquen
 así.
 
@@ -275,10 +283,9 @@ pendientes y los giros de `Ø 1,50 m` en aseos y vestíbulos.
 **Taquillas.** La [nómina](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
 va de `292` a `312` personas según las ausencias, con el
 [refuerzo `cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4).
-Las `304` taquillas calculadas para la dotación operativa dejan `8` sin cubrir en
-el caso de `312`; se adoptan
-las `373` de diseño. El comedor de `180,00 m²` (`168` servicios) cubre `104`
-comensales estimados y el máximo de `150`.
+Las `373` de diseño cubren el máximo con `61` libres. El comedor de `180,00 m²`
+(`168` servicios) cubre a los `131` comensales de un turno de `89` con los `42`
+diurnos y el máximo de `150`.
 
 ### Fachada de muelles resuelta sin troncal interpuesto (`U-45-COM` frente a `I-45-COM`)
 
@@ -820,7 +827,7 @@ soportes en la banda frontal de `CUL-01` y tres cunas más en el bloque de `WIP-
 | Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; verificar la retirada de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías) | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
 | Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
 | Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
-| Detalle `SUP-08`, aseos y aparcamiento | Oficinas, saneamiento, ventilación y franja peatonal de los [núcleos de taller](#núcleos-de-aseos-de-taller), `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+19` plazas de holgura en turno en `SUP-08` con `cov4`, sin revalidar duchas, aseos ni comedor para `89` puestos) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `207`/`240` con el refuerzo `cov4`) | Distribución interior y plazas |
+| Detalle `SUP-08`, aseos y aparcamiento | Oficinas, saneamiento, ventilación y franja peatonal de los [núcleos de taller](#núcleos-de-aseos-de-taller), `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+19` plazas de holgura en turno en `SUP-08` con `cov4`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `207`/`240` con el refuerzo `cov4`) | Distribución interior y plazas |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.
