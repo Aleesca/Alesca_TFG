@@ -104,6 +104,9 @@ Requieren una franja peatonal señalizada en los troncales. `OP-60/110`, `OP-70`
 `OP-80` siguen `TRUNK-CIG-M` hasta `PED-E` y pasan ante la embocadura de
 `BR-CIG-E2`, que necesita paso señalizado.
 
+No se ha calculado cuántas personas usan cada núcleo a la vez: `ASEO-T3` también
+es el más próximo para `OP-30/50`, `OP-90`, `CUL-02` y `CUL-03`.
+
 | Origen | Recta a `SUP-08` (m) | Solo `SUP-08`, ida (m / s) | Con los núcleos, ida (m / s) | Ida y vuelta (s) | Destino |
 | --- | ---: | ---: | ---: | ---: | --- |
 | `OP-10` | `112,65` | `190,30 / 159` | `58,00 / 48` | `97` | `ASEO-T2` |
@@ -191,6 +194,11 @@ Organización de estudio para no juntar los dos turnos completos:
 | Recinto, con ese trayecto | `154` | `189` | `216` |
 | Paso por tornos en un minuto y sentido (capacidad `60`) | `22` | `27` | `108` |
 
+Como precedentes, el [convenio de la FNMT de 2010](https://www.boe.es/boe/dias/2010/02/02/pdfs/BOE-A-2010-1643.pdf#page=10)
+prevé entrega en el puesto con un solape de `15 min`, y el
+[convenio de Repsol Lubricantes y Especialidades de 2023](https://www.boe.es/buscar/doc.php?id=BOE-A-2023-12191)
+compensa aparte el tiempo de relevo. Ninguno fija el régimen de esta planta.
+
 Los puestos quedan cubiertos en todo momento. El
 [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) conserva
 el relevo completo como reserva.
@@ -212,6 +220,11 @@ cuadrante por función. El piloto DES y el desglose de
 siguen calculados con `10 min` en todos los puestos.
 
 ##### Dotación sanitaria, vestuarios y taquillas
+
+El [RD 486/1997, anexo V-A.2, apartados 6 a 10](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669#anv)
+exige retretes con lavabo próximos a los puestos, acceso fácil, suficiencia según
+el uso simultáneo y separación por sexos o utilización separada. No fija una
+distancia máxima ni un número de inodoros.
 
 La dotación fija toma por sexo el máximo de los repartos `70H/30M` y `50H/50M`,
 según los ratios del
@@ -259,8 +272,10 @@ tener al menos `1,20 m`. En proyecto quedan los cruces sin escalón, las
 pendientes y los giros de `Ø 1,50 m` en aseos y vestíbulos.
 
 **Taquillas.** La [nómina](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
-va de `289` a `309` personas según las ausencias. Las `304` taquillas calculadas
-para la dotación operativa dejan `5` sin cubrir en el caso de `309`; se adoptan
+va de `292` a `312` personas según las ausencias, con el
+[refuerzo `cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4).
+Las `304` taquillas calculadas para la dotación operativa dejan `8` sin cubrir en
+el caso de `312`; se adoptan
 las `373` de diseño. El comedor de `180,00 m²` (`168` servicios) cubre `104`
 comensales estimados y el máximo de `150`.
 
@@ -797,10 +812,10 @@ av., `OP-60/110` `12/12`, salida de `OP-60/110` abierta) con vaciado completo.
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
-| Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; verificar la retirada de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías); reforzar [mantenimiento](dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno) si rige `A980_ZF` | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
+| Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; verificar la retirada de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías); asignar espacio para la [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo) (refuerzo de mantenimiento cerrado en [`cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4)) | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
 | Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
 | Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
-| Detalle `SUP-08`, aseos y aparcamiento | Oficinas, saneamiento, ventilación y franja peatonal de los [núcleos de taller](#núcleos-de-aseos-de-taller), `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+20` plazas de holgura en turno en `SUP-08`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `206`/`238` operativas) | Distribución interior y plazas |
+| Detalle `SUP-08`, aseos y aparcamiento | Oficinas, saneamiento, ventilación y franja peatonal de los [núcleos de taller](#núcleos-de-aseos-de-taller), `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+19` plazas de holgura en turno en `SUP-08` con `cov4`, sin revalidar duchas, aseos ni comedor para `89` puestos) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `207`/`240` con el refuerzo `cov4`) | Distribución interior y plazas |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.

@@ -185,7 +185,7 @@ ni defectos agrupados por averías; requerirían datos propios y otro modelo.
 
 La probabilidad binomial anterior supone que se termina todo el cupo. Terminarlo
 a tiempo es otra incertidumbre, de averías y caudal. Para no consumir dos veces
-el 5 %, el [ajuste mínimo](criterio-modelado-evaluacion.md#configuración-mínima-y-alternativa-conservadora)
+el 5 %, el [ajuste mínimo](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 lo reparte así:
 
 | Parte del riesgo | Presupuesto |

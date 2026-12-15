@@ -11,6 +11,10 @@ sin ausencias adicionales** y `303–309` con ellas, verificado día a día
 (`persona × fecha × turno`) sobre los `235` días productivos de Tarancón `2025`
 (`705` turnos, `0` incumplimientos de jornada ni descanso).
 
+Sobre esa base se adopta el [refuerzo `cov4`](#refuerzo-adoptado-para-el-plazo-cov4)
+para entregar en plazo: **89 personas por turno y 292 en nómina** sin ausencias
+adicionales.
+
 Para avanzar con el modelo existe además una **cobertura conservadora
 ejecutable H-RES-01**: reserva personas durante todo el ciclo y la preparación,
 incluidos los tramos automáticos. No convierte esa presencia reservada en
@@ -325,6 +329,28 @@ acreditable es **`+2` polivalentes/turno trasladando las `4.148,5 h` de preventi
 al Bloque 4.4**, o **`+3` polivalentes/turno manteniendo el preventivo interno**. Siguen
 pendientes los fallos reales por especialidad y los plazos de apoyo OEM.
 
+#### Refuerzo adoptado para el plazo (`cov4`)
+
+El [corte anual](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado)
+decide por entrega en plazo y no por sostener el `98 %` bajo `A980_ZF`: adopta
+un polivalente más por turno (**4 mantenedores propios por turno**: `1`
+mecánico, `1` eléctrico y `2` polivalentes), con el preventivo dentro del turno,
+que opera al `97,2–97,5 %` de disponibilidad efectiva y cumple los seis casos
+simulados.
+La comparación de nómina, taquillas y aparcamiento sale de
+[`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
+(`results/costes/comparativa-refuerzo-mantenimiento-v300000.json`):
+
+| Ausencias | `0 %` | `5,72 %` | `6,39 %` | `7,71 %` |
+| --- | ---: | ---: | ---: | ---: |
+| Nómina con `cov4` | `292` | `306` | `307` | `312` |
+| Taquillas libres de `373` | `81` | `67` | `66` | `61` |
+
+Con `89` puestos de taller por turno, el aparcamiento pide `207` plazas
+operativas y `240` en la sensibilidad conservadora, dentro de las `274`
+trazadas. La nómina se calcula por rol: **el cuadrante nominativo de `cov4` no se
+ha generado**, así que la verificación día a día no lo cubre.
+
 #### Manutención
 
 La [intralogística automatizada](intralogistica-automatizada.md) asigna los
@@ -352,7 +378,7 @@ celda da `2 / 3` conductores:
 - **Dos conductores sostienen los muelles:** el p95 de espera de camión es
   equivalente y ningún camión se desvía fuera.
 - El tercero reduce la **respuesta de los servicios a demanda**. Añade `3`
-  personas (`292`) y **`87.992,10 €/año`**.
+  personas (`292` sobre la base de `289`) y **`87.992,10 €/año`**.
 - Las cuarentenas no tienen frecuencia conocida. Con `360 min/jornada` de carga
   extra en el estrés combinado, dos conductores llegan al `85,0 %` de uso y un
   p95 auxiliar de `64,4 min`, frente a `58,1 %` y `8,5 min` con tres.
