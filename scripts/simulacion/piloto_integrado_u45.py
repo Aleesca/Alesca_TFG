@@ -1219,6 +1219,18 @@ class MotorPiloto(MotorManutencion):
             return self._total_pre_pausa.get(familia, 0)
         return super()._objetivo_llegadas_actual(familia)
 
+    def _instante_con_corte(self, llegada, ordinal):
+        """Instante de llegada tras aplicar la interrupción de suministro, sin la pausa."""
+        instante = llegada.inicio_s + ordinal * llegada.intervalo_s
+        if self.interrupcion_suministro and llegada.familia in self.interrupcion_suministro:
+            t_ini, dur, desplazar = self.interrupcion_suministro[llegada.familia]
+            if desplazar:
+                if instante >= t_ini:
+                    instante += dur
+            elif t_ini <= instante < t_ini + dur:
+                instante = t_ini + dur
+        return instante
+
     def _programar_llegada(self, llegada, ordinal):
         """Aplica pausa estacional de agosto y eventual interrupción/desplazamiento."""
         tienepausa = self.pausa_calendario is not None
@@ -1227,14 +1239,7 @@ class MotorPiloto(MotorManutencion):
             return super()._programar_llegada(llegada, ordinal)
         if ordinal >= llegada.piezas:
             return
-        instante = llegada.inicio_s + ordinal * llegada.intervalo_s
-        if tieneint:
-            t_ini, dur, desplazar = self.interrupcion_suministro[llegada.familia]
-            if desplazar:
-                if instante >= t_ini:
-                    instante += dur
-            elif t_ini <= instante < t_ini + dur:
-                instante = t_ini + dur
+        instante = self._instante_con_corte(llegada, ordinal)
         if tienepausa:
             t_ci, t_re = self.pausa_calendario
             if instante >= t_ci:
@@ -1256,14 +1261,13 @@ class MotorPiloto(MotorManutencion):
         """Inicia calendario, incidencias CMM y bucle de eventos."""
         if self.pausa_calendario is not None:
             t_ci = self.pausa_calendario[0]
-            self._total_pre_pausa = {
-                l.familia: sum(
+            self._total_pre_pausa = Counter()
+            for l in llegadas:
+                self._total_pre_pausa[l.familia] += sum(
                     1
                     for k in range(l.piezas)
-                    if l.inicio_s + k * l.intervalo_s < t_ci
+                    if self._instante_con_corte(l, k) < t_ci
                 )
-                for l in llegadas
-            }
         self._conteo_salidas_calidad = Counter()
         self._cmm_calibraciones_pendientes = 0
         self._cmm_averia_pendiente = 0.0

@@ -394,3 +394,30 @@ def test_las_bajas_de_produccion_y_mantenimiento_aplazan_el_trabajo_hasta_el_rel
     resultado = motor.correr([det.Llegadas("CUL", 1, 0)], comprobar=True)
     assert motor.fin_reparaciones == [TURNO_S + 4]
     assert resultado.salidas_piezas["CUL"][0][2] == 2 * TURNO_S + 10
+
+
+def test_corte_previo_a_pausa_ajusta_meta_y_completa_vaciado():
+    """Un corte con desplazamiento antes de la pausa reduce las llegadas previas y permite vaciar."""
+    rutas = {"CUL": (paso("a"),)}
+    motor = MotorPiloto(
+        rutas,
+        {"a": 1},
+        Politica(),
+        dotacion={"a": 1},
+        fases=fases_reserva(rutas),
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, 400),
+        pausa_calendario=(60, 200),
+        interrupcion_suministro={"CUL": (20, 20, True)},
+        desplazamientos={},
+        auditorias={("CUL", 1): (Auditoria("CMM", 1, 5, 1),)},
+        agrupacion_traslado_lab=5,
+        tiempo_traslado_grupo_lab_s=5,
+    )
+    res = motor.correr([det.Llegadas("CUL", 10, 10, 0)], comprobar=True)
+    assert motor._total_pre_pausa["CUL"] == 4
+    assert motor.fin_vaciado_pausa_s is not None
+    assert 60 <= motor.fin_vaciado_pausa_s < 200
+    assert res.base.terminadas["CUL"] == 10

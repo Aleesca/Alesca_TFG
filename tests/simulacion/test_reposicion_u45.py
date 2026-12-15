@@ -51,3 +51,58 @@ def test_un_corte_resta_como_mucho_lo_que_se_consume_mientras_dura():
     consumo = 24 * reposicion.diseno.CADENCIA / reposicion.PIEZAS
     espera = (reposicion.PRIMERA_DESCARGA_MIN / 60 + 6) * reposicion.diseno.CADENCIA / reposicion.PIEZAS
     assert minimos[0] - minimos[2] <= consumo + espera
+
+
+def test_margen_criterio_con_corte_previo_a_pausa_aplica_corte_y_despues_pausa():
+    pausa = (2000.0, 10000.0)
+    corte = (1000.0, 500.0)
+    vaciado_h = 0.5
+    flujo_s = 100.0
+    # Piezas k=15..19 cruzan el inicio de la pausa al sumarse el corte y pasan al bloque posterior.
+    fines = []
+    for k in range(50):
+        t = k * TAKT + (corte[1] if k * TAKT >= corte[0] else 0.0)
+        if t >= pausa[0]:
+            t += pausa[1] - pausa[0]
+        fines.append(t + flujo_s)
+    esperado = reposicion.ajuste.HORAS - (49 * TAKT + corte[1] + flujo_s) / 3600.0 - vaciado_h
+    assert reposicion.margen_criterio({"culata": fines}, TAKT, pausa, vaciado_h, corte) == pytest.approx(esperado)
+
+
+def test_tareas_cortes_y_resumen_minimos_por_grupo():
+    tareas = reposicion._tareas_cortes()
+    assert len(tareas) == 42
+    assert sum(1 for t in tareas if t[2]) == 24
+    assert sum(1 for t in tareas if not t[2]) == 18
+
+    datos_prueba = {
+        "c54.5_cov4_r70_s20261130_bajas_j30_24h": {
+            "margen_criterio_h": 15.0,
+            "margen_sobre_cierre_h": 19.0,
+            "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
+        },
+        "c54.5_cov4_r100_s20261131_bajas_j140_24h": {
+            "margen_criterio_h": 14.0,
+            "margen_sobre_cierre_h": 18.0,
+            "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
+        },
+        "c54.5_cov4_r70_s20261130_j30_36h": {
+            "margen_criterio_h": 4.0,
+            "margen_sobre_cierre_h": 7.0,
+            "deficit_liberadas": {"CUL": 1, "TAP": 0, "CIG": 0},
+        },
+        "c54.5_cov4_r100_s20261131_j140_36h": {
+            "margen_criterio_h": 5.0,
+            "margen_sobre_cierre_h": 6.0,
+            "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
+        },
+    }
+    resumen = reposicion.resumir_cortes(datos_prueba)
+    assert list(resumen["24h"]) == ["con_bajas"]
+    assert resumen["24h"]["con_bajas"]["margen_criterio_min_h"] == 14.0
+    assert resumen["24h"]["con_bajas"]["caso_margen_criterio_min"] == "c54.5_cov4_r100_s20261131_bajas_j140_24h"
+    assert resumen["24h"]["con_bajas"]["todas_liberan_cupos"] is True
+    assert list(resumen["36h"]) == ["sin_bajas"]
+    assert resumen["36h"]["sin_bajas"]["caso_margen_criterio_min"] == "c54.5_cov4_r70_s20261130_j30_36h"
+    assert resumen["36h"]["sin_bajas"]["caso_margen_sobre_cierre_min"] == "c54.5_cov4_r100_s20261131_j140_36h"
+    assert resumen["36h"]["sin_bajas"]["todas_liberan_cupos"] is False

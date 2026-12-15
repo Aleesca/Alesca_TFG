@@ -654,13 +654,15 @@ sus márgenes y sus límites, sin asignarle una probabilidad anual.
 - **El suministro sí podía cambiar la conclusión**, porque el modelo supone
   preformas siempre disponibles. Se ha contrastado con el
   [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
-  y con años que pierden horas de admisión en las tres familias
-  (`reposicion-u45.json#/trayectorias/desabastecimiento`). Las horas se
-  pierden desde la jornada 200, en las dos trayectorias con bajas. El menor
-  margen con la reserva del criterio pasa de 38,77 h a 14,0 h con 24 h
-  perdidas y a 1,8 h con 36 h. Sin descontar esa reserva, entre la liberación
-  del último cupo y el cierre quedan 18,9 h y 5,65 h. Un corte de suministro solo hace perder
-  admisión cuando ya ha agotado la reserva de preformas.
+  y con años que pierden horas de admisión en las tres familias, con un solo
+  corte por año que empieza en distintas jornadas, antes y después de agosto
+  (`reposicion-u45.json#/margen_por_corte`). Todos liberan los cupos. Con
+  suministro continuo, el menor margen con la reserva del criterio es de
+  38,77 h. Con 24 h perdidas y bajas queda entre 12,1 y 18,5 h. Con 36 h queda
+  entre 13,1 y 17,1 h sin bajas y entre 0,4 y 8,8 h con bajas: ese corte casi
+  agota la reserva del criterio. Son los extremos de los casos probados, no
+  el peor caso posible. Un corte de suministro solo hace perder admisión
+  cuando ya ha agotado la reserva de preformas.
 
 **Coste si se quisiera retomar.** Un año tarda unos 10 min con ocho procesos
 en paralelo. Para un escenario fijado de antemano:
