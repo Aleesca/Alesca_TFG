@@ -1112,10 +1112,8 @@ class MotorPiloto(MotorManutencion):
 
     def _objetivo_llegadas_actual(self, familia):
         """Considera la meta pre-agosto durante el vaciado del cierre de agosto."""
-        if (
-            self.pausa_calendario is not None
-            and self.pausa_calendario[0] <= self.ahora < self.pausa_calendario[1]
-        ):
+        pausa = self.pausa_calendario
+        if pausa is not None and pausa[0] <= self.ahora < pausa[1]:
             return self._total_pre_pausa.get(familia, 0)
         return super()._objetivo_llegadas_actual(familia)
 

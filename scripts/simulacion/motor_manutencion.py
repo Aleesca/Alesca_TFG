@@ -184,15 +184,15 @@ class MotorManutencion(MotorEstocastico):
             dests = self.puestos_destino
             cmax_map = self._tramo_tiene_cola_max
             admite_rec = self._admite_recurso
+            es_ultima = self._es_ultima_carga_tramo
+            completas = self._familias_admitidas() if allow_parcial else ()
             for clave in self._colas_activas:
-                cola = colas[clave]
+                n_cola = len(colas[clave])
                 tramo = tramos[clave]
-                carga_req = (
-                    len(cola)
-                    if (allow_parcial and len(cola) < tramo.carga and self._es_ultima_carga_tramo(clave))
-                    else tramo.carga
-                )
-                if len(cola) < carga_req:
+                carga_req = tramo.carga
+                if n_cola < carga_req and clave[0] in completas and es_ultima(clave):
+                    carga_req = n_cola
+                if n_cola < carga_req:
                     stats[clave]["espera_agrupacion_s"] += dt
                 else:
                     limite = flota[tramo.grupo]
@@ -209,10 +209,7 @@ class MotorManutencion(MotorEstocastico):
                         stats[clave]["sin_destino_s"] += dt
         for nombre, recurso in self.recursos.items():
             if not recurso.cola:
-                libres = 0
-                for u in recurso.parque:
-                    if u.estado == det.LIBRE:
-                        libres += 1
+                libres = recurso.libres
                 if libres:
                     t_lib = dt * libres
                     self._inactividad[nombre] += t_lib
@@ -269,8 +266,7 @@ class MotorManutencion(MotorEstocastico):
 
     def _hay_piezas_antes(self, familia, paso, indice=None):
         """Indica si aún quedan piezas de la familia aguas arriba del punto indicado."""
-        total = self._objetivo_llegadas_actual(familia)
-        if total <= 0 or self.creadas_por_familia.get(familia, 0) < total:
+        if not self._admision_completa(familia):
             return True
         if any(f == familia for f, _ in getattr(self, "en_cuarentena", ())):
             return True
@@ -319,6 +315,19 @@ class MotorManutencion(MotorEstocastico):
             return False
         familia, paso, indice = clave
         return not self._hay_piezas_antes(familia, paso, indice)
+
+    def _admision_completa(self, familia):
+        """Indica si la familia ya admitió todas las piezas de la etapa de calendario.
+
+        Mientras no lo esté quedan piezas aguas arriba y ninguna carga parcial es la
+        última; comprobarlo antes evita recorrer el estado en cada evento.
+        """
+        total = self._objetivo_llegadas_actual(familia)
+        return total > 0 and self.creadas_por_familia.get(familia, 0) >= total
+
+    def _familias_admitidas(self):
+        """Familias con la admisión completa en el instante actual."""
+        return {f for f in self.rutas if self._admision_completa(f)}
 
     def _debe_cerrar_lote_parcial(self, familia, paso):
         """Cierra un lote de proceso incompleto únicamente en la cola final de la familia."""
@@ -459,12 +468,13 @@ class MotorManutencion(MotorEstocastico):
                         self._terminar(nombre, indice)
                         progreso = True
                 candidatos = []
+                completas = self._familias_admitidas() if allow_parcial else ()
                 for clave in self._colas_activas:
                     cola = colas[clave]
                     tramo = tramos[clave]
                     if len(cola) >= tramo.carga:
                         cant = tramo.carga
-                    elif allow_parcial and self._es_ultima_carga_tramo(clave):
+                    elif clave[0] in completas and self._es_ultima_carga_tramo(clave):
                         cant = len(cola)
                     else:
                         continue

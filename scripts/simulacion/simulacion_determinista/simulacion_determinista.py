@@ -94,7 +94,7 @@ class Resultado:
 class _Unidad:
     """Conserva el estado y el trabajo de una unidad individual del parque."""
 
-    estado: int = LIBRE
+    _estado: int = LIBRE
     inicio: float = 0.0
     fin_trabajo: float = 0.0
     preparacion: float = 0.0
@@ -103,6 +103,26 @@ class _Unidad:
     cerrar_hasta: float | None = None
     trabajo: tuple | None = None
     retenida: tuple | None = None
+    _recurso: _Recurso | None = field(default=None, repr=False, compare=False)
+
+    @property
+    def estado(self) -> int:
+        """Devuelve el estado actual de la unidad."""
+        return self._estado
+
+    @estado.setter
+    def estado(self, valor: int) -> None:
+        """Actualiza el estado y mantiene sincronizado el contador de libres."""
+        anterior = self._estado
+        if valor == anterior:
+            return
+        self._estado = valor
+        recurso = self._recurso
+        if recurso is not None:
+            if anterior == LIBRE:
+                recurso.libres -= 1
+            elif valor == LIBRE:
+                recurso.libres += 1
 
 
 @dataclass
@@ -119,16 +139,21 @@ class _Recurso:
     proceso_s: float = 0.0
     preparacion_s: float = 0.0
     bloqueo_s: float = 0.0
+    libres: int = 0
 
     def __post_init__(self):
         """Crea una instancia de estado por cada unidad del recurso."""
-        self.parque = [_Unidad() for _ in range(self.unidades)]
+        self.parque = [_Unidad(_recurso=self) for _ in range(self.unidades)]
+        self.libres = self.unidades
 
     def esperando(self) -> int:
         """Cuenta piezas en cola o en formación de lote."""
-        en_cola = sum(len(trabajo[2]) for trabajo in self.cola)
-        en_formacion = sum(len(piezas) for piezas in self.formando.values())
-        return en_cola + en_formacion
+        total = 0
+        for trabajo in self.cola:
+            total += len(trabajo[2])
+        for piezas in self.formando.values():
+            total += len(piezas)
+        return total
 
     def hay_libre(self, ahora: float) -> bool:
         """Comprueba si una unidad libre puede admitir trabajo en ese instante."""
