@@ -199,8 +199,10 @@ Con 0,5 % por familia los cupos pasan a **303.471 culatas, 303.471 tapas y
 riesgo de rechazo en esos cupos es del 0,49 %, 0,49 % y 0,48 %, y la suma de las
 tres partes queda en el 4,97 %. Por tanto, la probabilidad de entregar 300.000
 buenas de las tres familias a tiempo es al menos del 95,03 % bajo las hipótesis
-declaradas. El programa presupuestado sigue en 303.461 entradas hasta que la
-valoración económica incorpore las adicionales.
+declaradas. La base de partida presupuesta `303.461` entradas por familia y
+la valoración económica de entrega en plazo
+([`costes-cierre-plazo-v300000.json`](costes-fabricacion.md#coste-de-entrega-en-plazo-541-pzh-cov4-v300000))
+ya incorpora estas entradas adicionales (`303.471 / 303.471 / 303.779`).
 
 ## Sensibilidad exploratoria a retornos y cuarentena
 
