@@ -1,6 +1,7 @@
 from piloto_integrado_u45 import (
     PAUSA_S,
     TURNO_S,
+    Auditoria,
     MotorPiloto,
     _entradas,
 )
@@ -11,6 +12,47 @@ from simulacion_estocastica.personal_planta import fases_reserva
 
 def paso(nombre):
     return det.Paso(nombre, 1, (det.Suboperacion(nombre, 10, 0, 1, nombre),))
+
+
+def test_traslado_incompleto_se_libera_durante_el_vaciado():
+    rutas = {"CUL": (paso("a"),)}
+    motor = MotorPiloto(
+        rutas,
+        {"a": 1},
+        Politica(),
+        dotacion={"a": 1},
+        fases=fases_reserva(rutas),
+        cadenas={}, flota={}, plazas={},
+        ventana=(0, 100),
+        desplazamientos={},
+        auditorias={("CUL", 1): (Auditoria("CMM", 1, 5, 1),)},
+        agrupacion_traslado_lab=4,
+        tiempo_traslado_grupo_lab_s=10,
+    )
+    res = motor.correr([det.Llegadas("CUL", 3, 20)], comprobar=True)
+    assert res.base.terminadas["CUL"] == 3
+    assert motor.viajes_lab == 1
+    assert not motor.bolsa_traslado_lab
+    assert not motor.retenidas
+    assert max(fin for _, _, fin in res.salidas_piezas["CUL"]) < 130
+
+
+def test_auditoria_final_bloquea_descarga_y_separa_desechos_del_balance():
+    rutas = {"TAP": (paso("a"),)}
+    motor = MotorPiloto(
+        rutas, {"a": 1}, Politica(), dotacion={"a": 1},
+        fases=fases_reserva(rutas), cadenas={}, flota={}, plazas={},
+        ventana=(0, 100), desplazamientos={},
+        auditorias={("TAP", 1): (Auditoria("CMM", 1, 30, 1),)},
+        agrupacion_traslado_lab=4, retencion_max={"TAP": 1},
+        desecho_cada={"TAP": 2},
+    )
+    res = motor.correr([det.Llegadas("TAP", 4, 10)], comprobar=True)
+    assert motor.pico_retencion["TAP"] == 1
+    assert motor.bloqueo_retencion_s["TAP"] > 0
+    assert res.base.terminadas["TAP"] == 4
+    assert motor.desechadas_al_corte["TAP"] == 1
+    assert motor.desechadas_por_familia["TAP"] == 2
 
 
 def test_lavado_dedicado_reparte_dos_personas_sin_cambiar_parque_ni_plazas():

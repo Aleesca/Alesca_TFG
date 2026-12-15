@@ -469,6 +469,10 @@ Para reproducir las dos paradas de lavado, ejecutar
 
 #### Vaciado y rearranque con lavado dedicado
 
+Este ensayo previo sirve para aislar el efecto del lavado. El
+[balance vigente](#margen-anual-por-familia) incorpora también las retenciones,
+los seis enlaces de culata y la agrupación de muestras.
+
 El vaciado operativo de planta requiere `3,79 h` desde la última entrada
 programada, pero cada familia completa su propio vaciado en `1,68 h` (culata),
 `0,54 h` (tapa) y `3,79 h` (cigüeñal). Tras las `504 h` civiles de cierre, el
@@ -512,37 +516,31 @@ Para reproducir el rearranque, ejecutar
 
 ### Cierre de capacidad de `U-45-COM` para `V300000`
 
-El programa de `300.000` entregables por familia se sostiene **como valor
-esperado según el balance de entradas** al takt nominal y con `η` puntual
-(`P = 0,814` en cigüeñal), con un margen de solo `46` piezas en el cigüeñal.
-**No cumple el criterio de riesgo** de la reserva binomial con ese takt en
-ninguna familia. Cumplirlo en las tres tras aplicar `floor` exige una cadencia
-común mínima redondeada por exceso de `53,906 pz/h` (`53,905494 pz/h` exactos,
-`+0,19 %`), o `10,6 h` productivas anuales más al takt (`5.650,52 h/año`; con
-`53,905 pz/h` o `10,5 h` las brutas redondeadas a la baja quedan en `303.765`
-y `303.766`, por debajo de `303.768`). El
-[script de cierre](../scripts/simulacion/cerrar_capacidad_u45.py) publica las
-cifras en `data/fabricacion/resultados/cierre-capacidad-u45.json`.
+**Ninguna de las dos alternativas acredita 300.000 entregas buenas por
+familia en fecha.** El [cierre](../scripts/simulacion/cerrar_capacidad_u45.py)
+añade los seis enlaces de culata, seis bastidores en Q-TAP y traslados de
+hasta cuatro muestras al piloto anterior de lavado dedicado. Esta configuración
+cambia la pérdida de transición del apartado anterior. Los resultados vigentes
+están en `data/fabricacion/resultados/cierre-capacidad-u45.json`.
 
 #### Margen anual por familia
 
-Las brutas descuentan del calendario la pérdida de vaciado y rearranque. Las
-probabilidades son binomiales, con la tasa puntual `164/17.441` o con su cota
-`p_U = 0,01095`, descontando en cigüeñal las `304` muestras destructivas de las
-piezas buenas (criterio conservador sin solape con el rechazo). El criterio de la
-[reserva](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)
-exige `0,9917` por familia con `p_U`.
+En 5.640 horas al ritmo nominal, descontado el rearranque y suponiendo que
+se completa todo lo admitido, se obtiene el siguiente balance. Las últimas dos
+columnas aplican la [cota de rechazo](rendimiento-produccion.md) y el objetivo
+del 99,17 % por familia. Se descuentan además 304 muestras de cigüeñal.
 
-| Familia | Brutas al takt | Entregables esperadas (margen) | Prob. de `≥ 300.000` puntual / `p_U` | Entradas exigidas puntual / `p_U` | Cadencia mínima para `p_U` (pz/h) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Culata | 303.378 | 300.525 (+525) | > 0,999 / 0,839 | 302.848 / 303.461 | 53,820 |
-| Tapa | 303.430 | 300.576 (+576) | > 0,999 / 0,970 | 302.848 / 303.461 | 53,811 |
-| Cigüeñal | 303.202 | 300.046 (+46) | 0,814 / < 10⁻¹² | 303.155 / 303.768 | 53,906 |
+| Familia | Brutas disponibles | Entregables esperadas | Probabilidad con la cota | Brutas exigidas |
+|---|---:|---:|---:|---:|
+| Culata | 303.372 | 300.519 | 81,29 % | 303.461 |
+| Tapa | 303.420 | 300.566 | 95,64 % | 303.461 |
+| Cigüeñal | 303.206 | 300.050 | < 10⁻¹² | 303.768 |
 
-El cigüeñal descuenta además `304` muestras destructivas de metalografía. La
-reserva de `303.461` entradas no las incluye: con ellas esa familia necesita
-`303.768`, es decir, `566` brutas más que las que caben al takt. Culata
-necesita `83` y tapa `31`.
+Con la pérdida de transición nominal fija, el cigüeñal exige 53,904785
+piezas/h o 5.650,445 h al ritmo nominal. Las alternativas ensayadas mantienen
+53,906 piezas/h en 5.640 h (A) o 53,805142 piezas/h en 5.650,6 h (B).
+Con sus respectivas transiciones caben 303.773 y 303.776 entradas de cigüeñal.
+Quedan solo cinco y ocho entradas de margen sobre el cupo, respectivamente.
 
 #### Cota estática del parque
 
@@ -566,48 +564,41 @@ esa reserva a los puestos.
 
 #### Cadencia sostenida en el DES
 
-El barrido repite el [piloto](#piloto-integrado-por-ventanas-y-capacidad-anual)
-con lavado dedicado y eleva la cadencia de las tres familias a la vez (el punto
-`+0,19 %` usa la cadencia exacta del balance, `53,905494 pz/h`). Cada celda da
-el caudal (pz/h) y la pendiente OLS del WIP (pz/h), medias de doce réplicas. El
-asterisco indica que el IC95 de la pendiente excluye el cero.
+El ensayo largo empieza vacío y fija el corte en 18.000 intervalos de entrada.
+Para cada familia se resta de 18.000 el exceso de capacidad del calendario
+sobre el cupo y se redondea hacia abajo a cargas completas de transporte
+(12 en aluminio y 36 en cigüeñal). Así se evita dejar cargas parciales sin
+despachar, pero la parada se adelanta hasta 11 o 35 piezas. La compra anual
+conserva los cupos exactos. El ensayo no reproduce la última carga parcial
+ni las 5.640 horas completas.
 
-| Caso | Cadencia (pz/h) | Culata | Tapa | Cigüeñal |
-| --- | ---: | ---: | ---: | ---: |
-| `A996_base` | 53,805 | 53,859 / −0,014 | 53,815 / −0,001 | 53,773 / −0,011 |
-| `A996_base` | 53,905 | 53,895 / +0,024* | 53,896 / +0,029* | 53,800 / +0,027 |
-| `A996_base` | 54,881 | 54,883 / −0,041* | 54,888 / −0,052* | 54,885 / −0,041 |
-| `A996_base` | 55,957 | 55,085 / +0,813* | 55,892 / +0,015 | 55,890 / −0,016 |
-| `A980_ZF` | 53,805 | 53,797 / −0,023 | 53,786 / +0,014 | 53,586 / +0,192 |
-| `A980_ZF` | 53,905 | 53,878 / +0,009 | 53,879 / +0,029 | 53,666 / +0,205 |
-| `A980_ZF` | 54,881 | 54,406 / +0,450* | 54,728 / +0,131 | 54,557 / +0,241 |
-| `A980_ZF` | 55,957 | 54,421 / +1,487* | 55,188 / +0,808* | 55,247 / +0,598 |
+Sin averías se liberan todas las culatas y tapas admitidas en A (17.520 y
+17.448) y B (17.508 y 17.460). De 17.964 cigüeñales se liberan 17.750 en A
+y 17.780 en B. Al agrupar de 36 en 36 se dejan de admitir 31 cigüeñales
+en A y 28 en B respecto de los objetivos reducidos de 17.995 y 17.992.
+Así quedan 0,668 y 0,669 h para vaciar la línea, aunque el balance anual
+solo concede 0,100 y 0,155 h. Con la misma secuencia de salidas, los **214 y
+184 pendientes son cotas inferiores** para un corte con menos tiempo de
+vaciado. La extrapolación que resta esos saldos del cupo anual da probabilidades
+optimistas del 10,08 % y el 22,48 % con la cota de rechazo. No son probabilidades
+observadas de entrega anual. El vaciado posterior al corte queda fuera del cómputo.
 
-- Con `A_T = 99,6 %` el sistema acompaña `+2 %` (`54,881 pz/h`) sin saturar y
-  satura a `+4 %` (`55,957 pz/h`). Sin embargo, conviene distinguir la cadencia
-  exigida por el balance (`53,906 pz/h`) de su acreditación dinámica en la
-  ventana: a `53,905 pz/h` el cigüeñal promedia `53,800 pz/h` con IC95
-  `[53,723–53,878]`, por debajo de la entrada, de modo que la sostenibilidad
-  dinámica exacta en ese punto queda sin acreditar. En cuanto a las pequeñas
-  pendientes significativas de culata y tapa a `53,905 pz/h` (`+0,024*` y
-  `+0,029*`), su magnitud equivale a `135–162 pz/año` y cambian de signo a
-  valores negativos físicamente imposibles en régimen estable a `54,881 pz/h`
-  (`−0,041*` y `−0,052*`), lo que indica un efecto de fase y ventana de
-  `16–160 h` más que saturación sostenida.
-- Con `A_T = 98,0 %` ninguna pendiente resulta significativa a `53,905 pz/h`,
-  pero el cigüeñal promedia `53,666 pz/h` (`−0,24 pz/h` bajo la entrada, unas
-  `1.350 pz/año`) con pendiente `+0,205` `[−0,033 a +0,443]`. A `+2 %` la
-  culata ya acumula material.
-- Sin averías el caudal acompaña hasta `55,96 pz/h`, con una deriva leve en
-  culata (`+0,125 pz/h`). A `57,03 pz/h` culata y tapa quedan en `55,98` y
-  `56,56 pz/h`.
+Cada fila resume 12 réplicas de cigüeñal. El caudal se mide entre las horas
+16 y 320. La última columna compara las horas 184–320 frente a 16–152.
 
-La culata es la primera familia en saturar, antes que la cota estática sin
-reserva `f` (`CUL-01-CIERRES`, `59,03 pz/h`; el DES no aplica `f = 0,85` a
-`CUL-04`, `54,40 pz/h`). El material se acumula delante de `CUL-02`: el pico de
-esa cola en `A996_base` pasa de `28` piezas al takt a `132` a `55,957 pz/h`.
-El personal de culata ronda el `88 %` estático a `+4 %` sin contar caminatas,
-pero la causa exacta del acoplamiento no se ha aislado.
+| Alternativa | Disponibilidad | Caudal medio ± semiamplitud IC95 (pz/h) | En curso al corte, media | Diferencia de caudal (pz/h) |
+|---|---:|---:|---:|---:|
+| A | 99,6 % | 53,7895 ± 0,0451 | 202,33 | −0,0539 |
+| A | 98,0 % | 53,7884 ± 0,0951 | 224,17 | +0,0343 |
+| B | 99,6 % | 53,6732 ± 0,0224 | 199,00 | −0,2353 |
+| B | 98,0 % | 53,6905 ± 0,0559 | 212,33 | +0,0852 |
+
+En B al 99,6 %, la diferencia entre ventanas supera diez veces la semiamplitud
+del intervalo. Aumentar las réplicas reduce la incertidumbre entre trayectorias
+pero no elimina el efecto de elegir una fase particular de los lotes.
+La pendiente del trabajo en curso de tapa es significativamente positiva en
+los cuatro casos. En cigüeñal lo es en B al 99,6 %. Un intervalo que incluye
+cero tampoco demuestra estabilidad.
 
 #### Hipótesis y alcance de la evidencia
 
@@ -626,23 +617,43 @@ El resultado depende de estas hipótesis:
   (`CUL-03`, `TAP-02` y `OP-60/110`; el resto de colas, como `CUL-02`, no
   tienen ese tope).
 
-La evidencia llega hasta aquí:
-
-- El margen de `46` cigüeñales equivale a `0,008 pz/h`. La semiamplitud del
-  IC95 de su caudal es `0,05 pz/h` en `A996_base` y `0,31 pz/h` en `A980_ZF`
-  (resolver `0,008 pz/h` con la dispersión de `A996_base` exigiría del orden de
-  `500` réplicas), así que el DES no puede confirmarlo ni refutarlo. El margen
-  procede del balance de entradas, que supone que todo lo admitido sale.
-- Tanto en `A996_base` (`53,773 pz/h`, `−0,032 pz/h` frente al takt) como en
-  `A980_ZF` (`53,586 pz/h`), la media del cigüeñal queda por debajo de la
-  cadencia de entrada: el intervalo incluye el objetivo al takt, pero no
-  permite descartar un déficit superior al margen.
-- Cada trayectoria cubre unas `167 h` y no las `5.640 h`; las doce réplicas
-  permiten un contraste exploratorio con intervalos por punto, sin demostrar
-  estabilidad anual. La pérdida de transición se mide solo en nominal.
-- No hay datos de planta ni de proveedor. El preventivo queda fuera de turno y
-  no se modelan conflictos dinámicos de tráfico, no conformidades ni retornos
-  de calidad.
+Las 50 piezas de margen esperado de cigüeñal equivalen a 0,0089 piezas/h,
+por debajo de las cuatro semiamplitudes. El cálculo anual por caudal extrapola
+la ventana y aplica una transición nominal. Para cuantificar la ampliación
+mínima falta modelar la última carga parcial y comprobar el corte anual
+con el trabajo inicial y final conciliado. La [cobertura de mantenimiento](dimensionado-plantilla.md)
+tampoco acredita el 98 % supuesto. Los retornos y el tráfico se ensayan aparte.
 
 Para reproducir el cierre, ejecutar
 `bash scripts/uv.sh run --locked python scripts/simulacion/cerrar_capacidad_u45.py`.
+
+## Comprobaciones exploratorias del piloto ampliado
+
+El piloto actualizado contiene ensayos de cola de CUL-02, suministro,
+laboratorio y seis enlaces, con 3.600 entradas por familia en la batería P2.
+Son trayectorias exploratorias, no un cierre anual. En la sensibilidad al 104 %
+de cadencia, acotar la cola de CUL-02 a 32 piezas da un pico de 32, frente a
+59 sin límite, y 3.440 frente a 3.438 salidas de culata al corte en las dos
+trayectorias ensayadas. No se puede atribuir esa diferencia al límite con
+confianza estadística. La reserva manual estática del 15 % es una holgura de
+diseño; no debe añadirse como pérdida al DES, que ya representa tiempos
+manuales, desplazamientos y pausas.
+
+Con cinco bastidores, Q-TAP alcanza el límite de 60 piezas y bloquea la
+descarga siete veces en las cuatro réplicas de A996 y dos en las de A980.
+Con seis, los máximos son 72 y 62 piezas, respectivamente, sin bloqueo.
+En A996 se liberan de media 3.566 tapas con cinco y 3.566,5 con seis.
+En A980 se liberan 3.559 con ambas configuraciones. El sexto bastidor
+evita bloqueos en estos ensayos, pero la diferencia de entregas es pequeña.
+
+El traslado sale al reunir cuatro muestras o antes si se bloquea una descarga
+por retención o se alcanza el corte. La espera media de agrupación es 407,66 s
+y el tiempo medio de liberación, 1.272,96 s. Con las incidencias supuestas
+son 402,17 y 1.440,88 s. La trayectoria de averías próximas de OP-20 y CUL-03
+alcanza un déficit máximo de 20 culatas. Con una interrupción recuperable de
+suministro de cuatro horas quedan 240 culatas, 64 tapas y 304 cigüeñales en
+curso al corte. El vaciado posterior no cuenta como entrega en fecha.
+
+El piloto guarda estos resultados en `riesgos_p2` con `--incluir-p2`.
+Las horas de desplazamiento de la ventana de costes se estiman en proporción
+a la duración de la corrida completa.
