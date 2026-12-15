@@ -468,6 +468,9 @@ misma matriz, queda en riesgo el `0,148 %` de los turnos en directos y el `0,743
 en indirectos, unos `1` y `5` turnos al año. La ampliación hace falta por los
 directos; en indirectos no mejora el resultado de las `292`. Las bajas se suponen
 independientes cada día: no se representan bajas largas ni con causa común.
+El riesgo en directos está **subestimado y pendiente de recalcular**: admite hasta
+`4` ausentes en `CIG` y `3` en `TAP`, umbrales de un ensayo corto sin averías que
+los ensayos posteriores con averías no confirman.
 El bloqueo de indirectos mide si falta una **competencia**: con cuatro
 mantenedores, dos ausencias dejan todavía una mecánica y otra eléctrica. No mide
 el plazo, que se ha simulado con los cuatro presentes y no se cumple siempre con
