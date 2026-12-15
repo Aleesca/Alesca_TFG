@@ -45,12 +45,47 @@ def test_la_cola_no_se_suma_al_inventario_si_hay_envios_pendientes():
 def test_un_corte_resta_como_mucho_lo_que_se_consume_mientras_dura():
     cola = np.zeros(DIAS * 24, dtype=int)
     base = reposicion.balance(_entregas(), cola, 215, aviso_h=8)
-    minimos = [reposicion.liberados_con_corte(_entregas(), base, h) for h in (0, 12, 24)]
+    minimos = [reposicion.liberados_con_corte(base, h) for h in (0, 12, 24)]
     assert minimos[0] == base["liberados"].min()
     assert minimos[0] > minimos[1] > minimos[2]
     consumo = 24 * reposicion.diseno.CADENCIA / reposicion.PIEZAS
     espera = (reposicion.PRIMERA_DESCARGA_MIN / 60 + 6) * reposicion.diseno.CADENCIA / reposicion.PIEZAS
     assert minimos[0] - minimos[2] <= consumo + espera
+
+
+def test_un_segundo_corte_pegado_agota_mas_que_uno_lejano():
+    cola = np.zeros(DIAS * 24, dtype=int)
+    base = reposicion.balance(_entregas(), cola, 215, aviso_h=8)
+    solo = reposicion.liberados_con_corte(base, 24)
+    pegado = reposicion.liberados_con_corte(base, 24, tras=(6, 24))
+    lejano = reposicion.liberados_con_corte(base, 24, tras=(200, 24))
+    assert pegado < solo
+    assert lejano == solo
+
+
+def test_una_carga_mayor_alarga_la_descarga_en_proporcion():
+    cola = np.zeros(DIAS * 24, dtype=int)
+    entregas = _entregas()
+    for carga in (22, 26):
+        base = reposicion.balance(entregas, cola, 215, aviso_h=8, inicial=0, carga_max=carga)
+        assert base["cantidades"][0] == carga
+        extra = max(0, carga - reposicion.CARGA_DES) / reposicion.CARGA_DES * reposicion.muelles.MANIP_IN_MIN
+        assert base["descargas"][0] - entregas[0].sum() == pytest.approx(extra)
+
+
+def test_cancelar_entregas_quita_solo_las_citas_del_corte_y_la_reserva_se_recupera():
+    cola = np.zeros(DIAS * 24, dtype=int)
+    entregas = _entregas()
+    cancelada = reposicion.cancelar_entregas(entregas, [(5, 12)])
+    quitadas = len(entregas) - len(cancelada)
+    assert 0 < quitadas < len(entregas) // DIAS
+    assert all(not (5 * 1440 <= c < 5 * 1440 + 720) for c in cancelada[:, 0])
+    base = reposicion.balance(entregas, cola, 215, aviso_h=8)
+    con_corte = reposicion.balance(cancelada, cola, 215, aviso_h=8)
+    assert con_corte["liberados"].min() < base["liberados"].min()
+    fin = 5 * 1440 + 720
+    dias = reposicion._dias_hasta_recuperar(base, con_corte, fin)
+    assert dias > 0
 
 
 def test_margen_criterio_con_corte_previo_a_pausa_aplica_corte_y_despues_pausa():

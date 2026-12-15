@@ -491,10 +491,29 @@ culata liberados en los cuatro escenarios de muelle, incluidos los retrasos
 de `S4`. A partir de 38 h la línea se quedaría sin material en `S4`
 (`#/plazo_max_h`). Con 8 h de aviso y 4 h de liberación, la planta soporta
 24 h sin descargas en cualquiera de las tres familias, empezando a cualquier
-hora del año en `S4`. Queda un mínimo de 2 bastidores, y con 25 h se agotan
-culata y tapa (`#/liberados_min_por_corte_h`). El ensayo supone que al
+hora entera del año en `S4`. Queda un mínimo de 2 bastidores, y con 25 h se
+agotan culata y tapa (`#/liberados_min_por_corte_h`). El ensayo supone que al
 reanudar cada familia descarga un camión retenido cada 3 h, además de sus
 citas.
+
+**Cortes de camiones y entregas canceladas.** Las 24 h de autonomía suponen
+que la primera descarga tras el corte es a los 60 min. Si las tres familias
+compiten por las dos puertas de entrada, la tercera descarga espera una visita,
+que en `S4` ocupa 83,25 min: la autonomía baja a 23 h y a 24 h se agotan culata
+y cigüeñal (`#/por_carga_camion/22/puertas_compartidas`). Dos cortes de 24 h
+con camiones retenidos dan el mismo mínimo que uno si se separan 24 h o más; con
+12 h entre ambos se agota la reserva (`#/por_carga_camion/22/dos_cortes_24h_retenidos_liberados_min`).
+Si el proveedor cancela las entregas, no hay camiones retenidos y la reserva se
+repone con las citas normales, 22 bastidores por entrega: un corte de 12 h tarda
+hasta 64 jornadas en recuperarse y uno de 24 h, 108. Dos cortes de 24 h con
+inicios separados 10, 30 y 90 jornadas hacen perder hasta 19,6, 15,2 y 2,0 h de
+admisión (`#/por_carga_camion/22/entregas_canceladas`). Con 26 bastidores por
+camión, que no está adoptado, la recuperación tarda 3–6 jornadas, ningún caso
+pierde admisión y el máximo conjunto es de 660 posiciones, frente a las 673
+disponibles (`#/por_carga_camion/26`). El balance alarga la descarga de más de
+22 bastidores en proporción a los 39 min de `MANIP_IN_MIN`, sin simular de
+nuevo la congestión de muelles. La carga máxima por camión queda pendiente
+de decidir.
 
 **Compromisos que habría que acordar.** El cálculo los supone y no los
 demuestra:
