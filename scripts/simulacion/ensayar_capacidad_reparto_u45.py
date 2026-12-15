@@ -171,26 +171,71 @@ def correr_caso(
     relevo_lavado: bool | None = None,
 ):
     """Corre las réplicas emparejadas y devuelve solo el resultado de capacidad."""
+    return correr_casos(
+        {nombre: reparto},
+        piezas,
+        semillas,
+        cadencia_evaluacion=cadencia_evaluacion,
+        zonas=zonas,
+        relevo_lavado=relevo_lavado,
+        procesos=len(semillas),
+    )[nombre]
+
+
+def correr_casos(
+    casos: dict[str, dict[str, int]],
+    piezas: int,
+    semillas: tuple[int, ...],
+    *,
+    cadencia_evaluacion: float,
+    zonas: dict[str, str] | None = None,
+    relevo_lavado: bool | None = None,
+    procesos: int,
+):
+    """Reparte todos los pares caso y semilla en una sola cola de procesos."""
+    if not casos:
+        return {}
+    fin_h = min(576, int(piezas / CADENCIA_ENTRADA / 8) * 8)
+    if fin_h <= VENTANA_INICIO_H:
+        raise ValueError("El ensayo necesita llegadas hasta al menos la hora 24")
+    ventana_h = (VENTANA_INICIO_H, fin_h)
+    entradas = {
+        nombre: _opciones_caso(nombre, reparto, zonas, relevo_lavado)
+        for nombre, reparto in casos.items()
+    }
+    resultados = {nombre: {} for nombre in casos}
+    with ProcessPoolExecutor(max_workers=procesos) as executor:
+        futuros = {
+            executor.submit(
+                _correr_replica, (nombre, *opciones, piezas, semilla, ventana_h)
+            ): nombre
+            for nombre, opciones in entradas.items()
+            for semilla in semillas
+        }
+        for futuro in as_completed(futuros):
+            semilla, por_familia = futuro.result()
+            resultados[futuros[futuro]][semilla] = por_familia
+    return {
+        nombre: _resumir_caso(
+            nombre, *entradas[nombre], piezas, semillas, ventana_h,
+            resultados[nombre], cadencia_evaluacion,
+        )
+        for nombre in casos
+    }
+
+
+def _opciones_caso(nombre, reparto, zonas, relevo_lavado):
     if zonas is None and nombre in ("propuesto", "continuidad"):
         zonas = diseno.ZONA_POR_RECURSO
     if relevo_lavado is None:
         relevo_lavado = nombre != "actual" and diseno.RELEVO_LAVADO
-    fin_h = min(576, int(piezas / CADENCIA_ENTRADA / 8) * 8)
-    ventana_h = (VENTANA_INICIO_H, fin_h)
-    if fin_h <= VENTANA_INICIO_H:
-        raise ValueError("El ensayo necesita llegadas hasta al menos la hora 24")
-    tareas = [
-        (nombre, reparto, zonas, relevo_lavado, piezas, semilla, ventana_h)
-        for semilla in semillas
-    ]
-    resultados = {}
-    with ProcessPoolExecutor(max_workers=len(semillas)) as executor:
-        futuros = {
-            executor.submit(_correr_replica, tarea): tarea[-1] for tarea in tareas
-        }
-        for futuro in as_completed(futuros):
-            semilla, por_familia = futuro.result()
-            resultados[semilla] = por_familia
+    return reparto, zonas, relevo_lavado
+
+
+def _resumir_caso(
+    nombre, reparto, zonas, relevo_lavado, piezas, semillas, ventana_h,
+    resultados, cadencia_evaluacion,
+):
     replicas = [
         {"semilla": semilla, "por_familia": resultados[semilla]} for semilla in semillas
     ]

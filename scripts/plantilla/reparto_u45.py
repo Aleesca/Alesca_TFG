@@ -29,12 +29,29 @@ DOTACION = {
     "lavado_culata": 2,
     **{g: n for g, (n, _) in ZONAS_CIG.items()},
 }
+GRUPOS_AL = tuple(g for g in DOTACION if g not in ZONAS_CIG)
+GRUPOS_CIG = tuple(ZONAS_CIG)
 REC_POR_ROL = DOTACION["recepcion_comun"] // 2
 PUESTOS_DIRECTOS = {
     "culata": DOTACION["CUL"] + DOTACION["lavado_culata"] + REC_POR_ROL,
     "tapa": DOTACION["TAP"] + REC_POR_ROL,
     "ciguenal": sum(DOTACION[g] for g in ZONAS_CIG),
 }
+
+GRUPO_POR_SUBPUESTO = {
+    "CUL_LAV": "lavado_culata",
+    "CUL_REC": "recepcion_comun",
+    "TAP_REC": "recepcion_comun",
+    "CUL_OP": "CUL",
+    "TAP_OP": "TAP",
+    "CIG_TERM": "CIG_OP70_80_90",
+    **{g: g for g in ZONAS_CIG},
+}
+
+
+def clave_bajas(bajas):
+    """Identifica la dotación efectiva, incluso tras coberturas equivalentes."""
+    return ",".join(f"{g}={bajas[g]}" for g in DOTACION if bajas.get(g)) or "referencia"
 
 
 def subpuestos_directos():
@@ -52,7 +69,12 @@ def subpuestos_directos():
         "ciguenal": (
             ("CIG_TERM", 1, True, "OP-70/80"),
             *(
-                (g, n - int(g == "CIG_OP70_80_90"), False, "CIG")
+            (
+                g,
+                n - int(g == "CIG_OP70_80_90"),
+                False,
+                "OP-70/80" if g in ("CIG_OP20", "CIG_OP70_80_90") else "CIG",
+            )
                 for g, (n, _) in ZONAS_CIG.items()
             ),
         ),

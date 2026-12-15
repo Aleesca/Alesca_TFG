@@ -12,10 +12,12 @@ from __future__ import annotations
 
 import math
 import random
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, timedelta
+from functools import cache
 
 import almacen_datos as datos
+import reparto_u45 as diseno
 
 CALENDARIO_CANDIDATURAS = "data/emplazamiento/resultados/calendario-candidaturas-2025.json"
 CALENDARIO_2025 = "data/emplazamiento/calendario-2025.json"
@@ -35,19 +37,7 @@ DIA_AJUSTE_EMPRESA = "2025-12-31"
 # Puestos internos por rol en cada turno (88 en base; 89 con tercer conductor o con el
 # segundo polivalente de cov4)
 DESGLOSE_PUESTOS_ROL = {
-    "culata": (
-        ("CUL_LAV", 2, True, "LAV"),
-        ("CUL_REC", 4, False, "REC-AL"),
-        ("CUL_OP", 39, False, "CUL"),
-    ),
-    "tapa": (
-        ("TAP_REC", 4, False, "REC-AL"),
-        ("TAP_OP", 13, False, "TAP"),
-    ),
-    "ciguenal": (
-        ("CIG_TERM", 1, True, "OP-70/80"),
-        ("CIG_OP", 16, False, "CIG"),
-    ),
+    **diseno.subpuestos_directos(),
     "manutencion": (
         ("MAN_IN", 1, False, "MAN_MUELLE"),
         ("MAN_OUT", 1, False, "MAN_MUELLE"),
@@ -61,29 +51,8 @@ DESGLOSE_PUESTOS_ROL = {
     "coordinador_turno": (("COORD", 1, True, "COORD"),),
 }
 
-# Umbrales de cobertura directa en U-45 (de simular_cobertura_turno_u45.py):
-# nº máximo de ausencias no sustituidas toleradas por turno para mantener >= 53,805 pz/h
-UMBRAL_DEFICIT_DIRECTO_SIN_SUST = {
-    "LAV": 0,       # -1 cae a -32,85 %
-    "CUL": 2,       # -2 mantiene +0,11 %; -3 cae a -3,65 %
-    "REC-AL": 2,    # -2 mantiene +0,92 %; -3 cae a -12,63 %
-    "TAP": 3,       # -3 mantiene +0,65 % (54,655 pz/h); -4 cae a -4,97 %
-    "CIG": 4,       # -4 mantiene >58,4 pz/h; solo OP-70/80 es singular
-}
-
-# Puestos singulares de 1 por turno que bloquean la operación si quedan sin titular competente
-PUESTOS_SINGULARES = (
-    "CIG_TERM",
-    "MANT_MEC",
-    "MANT_ELEC",
-    "MANT_POLI",
-    "CAL_LAB",
-    "CAL_VER",
-    "UTI_SUP04",
-    "COORD",
-    "MAN_IN",
-    "MAN_OUT",
-)
+ENSAYO_AUSENCIAS = "data/fabricacion/resultados/ensayo-ausencias-u45.json"
+ROLES_MANTENIMIENTO = ("mant_mecanico", "mant_electrico_cnc", "mant_polivalente")
 
 
 def construir_calendario_anual_2025() -> dict:
@@ -169,11 +138,10 @@ def _subpuestos_rol(rol: str, n_puestos: int) -> list[tuple[str, bool, str]]:
 def _competencias_base_rol(rol: str, p_nomina: int) -> list[frozenset[str]]:
     """Asigna competencias base por persona dentro de cada rol (sin polivalencia inter-rol)."""
     if rol == "culata":
-        # Cada grupo de 48 (o 52) personas por cohorte tiene especialistas dedicados a LAV y REC-AL;
-        # al menos 4 por equipo en LAV (12+) y 7 por equipo en REC-AL (21+), con formación básica en CUL.
-        # En base 144 (3x48) garantizamos >= 9 LAV y >= 9 REC-AL por cohorte (27 y 27 total)
-        n_lav_eq = max(9, math.ceil(p_nomina * 2 / 45) + 6)
-        n_rec_eq = max(9, math.ceil(p_nomina * 4 / 45) + 4)
+        # Los especialistas de lavado y de recepción también pueden trabajar en CUL.
+        n_cul = diseno.PUESTOS_DIRECTOS[rol]
+        n_lav_eq = max(9, math.ceil(p_nomina * diseno.DOTACION["lavado_culata"] / n_cul) + 6)
+        n_rec_eq = max(9, math.ceil(p_nomina * diseno.REC_POR_ROL / n_cul) + 4)
         comps = []
         for idx in range(p_nomina):
             pos_coh = idx // 3
@@ -191,7 +159,8 @@ def _competencias_base_rol(rol: str, p_nomina: int) -> list[frozenset[str]]:
             for idx in range(p_nomina)
         ]
     if rol == "ciguenal":
-        n_term_eq = 5  # >= 5 OP-70/80 por equipo (15 total para 1 puesto/turno)
+        # La zona térmica y OP-20 comparten personal habilitado para el relevo.
+        n_term_eq = diseno.DOTACION["CIG_OP20"] + diseno.DOTACION["CIG_OP70_80_90"] + 1
         return [
             frozenset({"CIG", "OP-70/80"} if (idx // 3) < n_term_eq else {"CIG"})
             for idx in range(p_nomina)
@@ -309,7 +278,6 @@ def _programar_rol(
                 # Ciclo de 2 semanas por turno (M,M,T,T,N,N) para repartir el refuerzo entre los 3 equipos
                 turno_semanal[(w_idx, p_idx)] = TURNOS[(q + w_idx // 2) % 3]
         # Asigna un bloque continuo de 10 días (2 semanas) por persona respetando holgura por cohorte.
-        # En tapa/ciguenal (tam_equipo=18, n_puestos=17), cap_off=1 por cohorte -> 18*10 = 180 <= 235 días.
         for cohorte in range(3):
             miembros = [p for p in range(3 * tam_equipo) if p % 3 == cohorte]
             cap_off = tam_equipo - n_puestos
@@ -373,7 +341,7 @@ def _programar_rol(
                     }
                     descansan: set[int] = set()
 
-                    def exceso_proyectado(p: int) -> tuple[float, float, int]:
+                    def exceso_proyectado(p: int, d_idx: int = d_idx) -> tuple[float, float, int]:
                         rem_vac = sum(1 for v in vacaciones_ord[p] if v >= d_idx)
                         proy = len(dias_trabajados[p]) + (n_dias - d_idx) - rem_vac
                         return (proy - objetivo_trab[p], horas_totales[p], -p)
@@ -617,9 +585,12 @@ def construir_y_verificar_cuadrante(
         if len(filas) != esperado_puestos_turno:
             turnos_incompletos += 1
         # Pausas de lavado: al menos un operario CUL en el turno para cubrir los 40 min de CUL-03
-        n_cul_op = sum(1 for f in filas if f["puesto"].startswith("CUL_OP"))
+        relevo_lav = any(
+            f["puesto"].startswith("CUL_OP") and "LAV" in todas_personas[f["persona"]]["competencias"]
+            for f in filas
+        )
         n_lav = sum(1 for f in filas if f["puesto"].startswith("CUL_LAV"))
-        if n_lav == 2 and n_cul_op >= 1:
+        if n_lav == diseno.DOTACION["lavado_culata"] and relevo_lav:
             pausas_lavado_cubiertas += 1
         # Pausas de indirectos: cada rol indirecto presente con todos sus puestos del turno
         if all(sum(1 for f in filas if f["rol"] == r) == puestos[r] for r in roles_indirectos_pausa):
@@ -707,34 +678,13 @@ def construir_y_verificar_cuadrante(
     }
 
 
-def _capacidad_max_polivalencia_turnos(
+def _indirectos_ok(
     ausentes_por_rol: dict[str, int],
     puestos: dict[str, int],
     *,
     con_polivalencia: bool,
-) -> dict[str, bool]:
-    """Evalúa si en un turno concreto el bloque directo e indirecto cubre puestos sin bloquear."""
-    # Directos de Al (62 puestos/turno: 2 LAV + 39 CUL + 8 REC-AL + 13 TAP)
-    # y acero Fe (17 CIG: 1 OP-70/80 + 16 CIG)
-    def_cul = ausentes_por_rol.get("culata", 0)
-    def_tap = ausentes_por_rol.get("tapa", 0)
-    def_cig = ausentes_por_rol.get("ciguenal", 0)
-
-    if not con_polivalencia:
-        # Sin polivalencia inter-rol: culata solo tolera 2 ausencias si ninguna cae en LAV (y con 156 en nómina
-        # los ausentes se distribuyen aleatoriamente sobre LAV/REC/CUL); evaluamos la pérdida agregada:
-        al_ok = (
-            def_cul <= UMBRAL_DEFICIT_DIRECTO_SIN_SUST["CUL"]
-            and def_tap <= UMBRAL_DEFICIT_DIRECTO_SIN_SUST["TAP"]
-        )
-        cig_ok = def_cig <= UMBRAL_DEFICIT_DIRECTO_SIN_SUST["CIG"]
-    else:
-        # Con polivalencia Al (LAV <- CUL <-> REC-AL <-> TAP):
-        # El bloque de Aluminio tolera hasta 2 (CUL) + 2 (REC-AL) + 3 (TAP) = 7 ausencias en el turno
-        # manteniendo >= 53,805 pz/h, siempre que LAV quede cubierto desde CUL (capacidad <= 7 en Al).
-        al_ok = (def_cul + def_tap) <= 7
-        cig_ok = def_cig <= UMBRAL_DEFICIT_DIRECTO_SIN_SUST["CIG"]
-
+) -> bool:
+    """Evalúa la disponibilidad de competencias indirectas en un turno."""
     # Indirectos: cada rol bloquea si el turno se queda sin nadie con su competencia
     # (un rol de 1/turno, con que falte 1; los 2 polivalentes de cov4, con que falten los 2).
     ind_roles_singulares = (
@@ -748,32 +698,19 @@ def _capacidad_max_polivalencia_turnos(
     )
     def_man = ausentes_por_rol.get("manutencion", 0)
     if not con_polivalencia:
-        ind_ok = def_man == 0 and all(
+        return def_man == 0 and all(
             ausentes_por_rol.get(r, 0) < puestos[r] for r in ind_roles_singulares
         )
-    else:
-        # Con polivalencia mínima de indirectos:
-        # - Mantenimiento: el turno necesita una competencia mecánica y otra eléctrica/CNC, y el
-        #   polivalente cubre cualquiera de las dos. Bastan 2 presentes de cualquier tipo, así que se
-        #   toleran n - 2 ausencias combinadas (3/turno: 1; cov4, 4/turno: 2) con apoyo de nivel 1
-        #   o traslado de preventivo; con 3 ausentes en cov4 queda 1 persona y falta una competencia.
-        # - Calidad (2/turno): verificador <-> laboratorio SUP-03 (toleran 1 ausencia en el par).
-        # - Utillaje/Coordinación (2/turno): coordinador <-> utillaje SUP-04 + líder de célula (toleran 1).
-        # - Manutención (2 o 3/turno): IN <-> OUT + respaldo de carretillero REC-AL (toleran 1).
-        def_mant = sum(
-            ausentes_por_rol.get(r, 0)
-            for r in ("mant_mecanico", "mant_electrico_cnc", "mant_polivalente")
-        )
-        def_cal = ausentes_por_rol.get("calidad_lab_sup03", 0) + ausentes_por_rol.get(
-            "calidad_verificador", 0
-        )
-        def_uti = ausentes_por_rol.get("utillaje_sup04", 0) + ausentes_por_rol.get(
-            "coordinador_turno", 0
-        )
-        n_mant = sum(puestos[r] for r in ("mant_mecanico", "mant_electrico_cnc", "mant_polivalente"))
-        ind_ok = def_mant <= n_mant - 2 and def_cal <= 1 and def_uti <= 1 and def_man <= 1
-
-    return {"directos_ok": al_ok and cig_ok, "indirectos_ok": ind_ok}
+    # Un polivalente puede atender cualquiera de las dos especialidades. Las bajas
+    # conservan el rol de origen para que el simulador anual mantenga ese despacho.
+    presentes_mant = sum(puestos[r] - ausentes_por_rol.get(r, 0) for r in ROLES_MANTENIMIENTO)
+    def_cal = ausentes_por_rol.get("calidad_lab_sup03", 0) + ausentes_por_rol.get(
+        "calidad_verificador", 0
+    )
+    def_uti = ausentes_por_rol.get("utillaje_sup04", 0) + ausentes_por_rol.get(
+        "coordinador_turno", 0
+    )
+    return presentes_mant >= 2 and def_cal <= 1 and def_uti <= 1 and def_man <= 1
 
 
 def _reservas_por_rol_dia(
@@ -820,6 +757,186 @@ def _reservas_por_rol_dia(
     return reservas
 
 
+def _opciones_cobertura_al(bajas, cul_lav, cul_rec, rec_cul, rec_tap, tap_rec):
+    """Mueve personal habilitado a lavado y entre CUL, REC y TAP."""
+    for lav in range(min(bajas["lavado_culata"], cul_lav) + 1):
+        # Cada pareja intercambia personal en un solo sentido. El signo positivo
+        # indica un traslado desde TAP hacia REC o desde REC hacia CUL.
+        for hacia_cul in range(-min(cul_rec, bajas["recepcion_comun"] + bajas["TAP"]),
+                               min(rec_cul, bajas["CUL"] + lav) + 1):
+            falta_rec = bajas["recepcion_comun"] + hacia_cul
+            for hacia_rec in range(-min(rec_tap, bajas["TAP"]), min(tap_rec, falta_rec) + 1):
+                yield abs(hacia_cul) + abs(hacia_rec) + lav, (
+                    bajas["CUL"] + lav - hacia_cul,
+                    bajas["TAP"] + hacia_rec,
+                    falta_rec - hacia_rec,
+                    bajas["lavado_culata"] - lav,
+                ), cul_lav > lav
+
+
+def _opciones_cobertura_cig(bajas):
+    """Puede desplazarse la segunda persona de OP-20 si la pareja está presente."""
+    op20 = "CIG_OP20"
+    yield 0, tuple(bajas[g] for g in diseno.GRUPOS_CIG), True
+    if bajas[op20] == 0:
+        for destino in diseno.GRUPOS_CIG:
+            if destino != op20 and bajas[destino]:
+                yield 1, tuple(
+                    bajas[g] + int(g == op20) - int(g == destino) for g in diseno.GRUPOS_CIG
+                ), True
+
+
+def _grupo_baja(fila: dict) -> str:
+    if fila["rol"] not in diseno.PUESTOS_DIRECTOS:
+        return fila["rol"]
+    puesto = fila["puesto"]
+    if puesto not in diseno.GRUPO_POR_SUBPUESTO:
+        puesto = puesto.rsplit("_", 1)[0]
+    return diseno.GRUPO_POR_SUBPUESTO[puesto]
+
+
+def _preparar_generador(cuad, calendario, ensayo):
+    """Indexa el cuadrante y reutiliza coberturas para perfiles de bajas iguales."""
+    casos = ensayo["casos"]
+    reservas = _reservas_por_rol_dia(cuad, calendario)
+    competencias = {p: frozenset(m["competencias"]) for p, m in cuad["personas"].items()}
+    asignados = defaultdict(list)
+    for fila in cuad["asignaciones"]:
+        asignados[fila["fecha"], fila["turno"]].append(
+            (fila["rol"], _grupo_baja(fila), fila["competencia"], competencias[fila["persona"]])
+        )
+    dias = [
+        (fecha, date.fromisoformat(fecha).toordinal(), [asignados[fecha, t] for t in TURNOS])
+        for fecha in calendario["fechas_abiertas"]
+    ]
+
+    @cache
+    def capacidad(grupos, bajas):
+        clave = diseno.clave_bajas(dict(zip(grupos, bajas, strict=True)))
+        return casos.get(clave, {})
+
+    def elegir(grupos, opciones):
+        def prioridad(opcion):
+            cambios, vector, relevo = opcion
+            caso = capacidad(grupos, vector)
+            margen = caso.get("margen_minimo_sobre_admision_pz_h", -math.inf)
+            sostiene = relevo and caso.get("sostiene_admision", False)
+            excedentes = sum(
+                max(0, n - ensayo["tolerancia_individual_bajas"][g])
+                for g, n in zip(grupos, vector, strict=True)
+            )
+            # Ante un caso sin contraste conjunto, prioriza remediar los déficits
+            # individuales sin dar por demostrada la capacidad resultante.
+            return sostiene, relevo, -cambios if sostiene else -excedentes, margen, -cambios
+
+        return max(opciones, key=prioridad)
+
+    @cache
+    def cubrir_al(vector, habilitados):
+        opciones = _opciones_cobertura_al(
+            Counter(dict(zip(diseno.GRUPOS_AL, vector, strict=True))), *habilitados
+        )
+        return elegir(diseno.GRUPOS_AL, opciones)
+
+    @cache
+    def cubrir_cig(vector):
+        bajas = Counter(dict(zip(diseno.GRUPOS_CIG, vector, strict=True)))
+        return elegir(diseno.GRUPOS_CIG, _opciones_cobertura_cig(bajas))
+
+    def generar(ausencia_tasa, rng):
+        ultima_cobertura = {}
+        for fecha, dia, filas_por_turno in dias:
+            faltan = defaultdict(list)
+            presentes = defaultdict(list)
+            for i, filas in enumerate(filas_por_turno):
+                for rol, grupo, competencia, habilidades in filas:
+                    if rng.random() < ausencia_tasa:
+                        faltan[rol, i].append((grupo, competencia))
+                    else:
+                        presentes[i].append((grupo, habilidades))
+
+            for rol in DESGLOSE_PUESTOS_ROL:
+                for persona, primero, ultimo in reservas[rol, fecha]:
+                    if rng.random() < ausencia_tasa:
+                        continue
+                    dia_ant, turno_ant = ultima_cobertura.get(persona, (0, 0))
+                    if dia_ant == dia - 1:
+                        primero = max(primero, turno_ant)
+                    habilidades = competencias[persona]
+                    opciones = [
+                        (i, j, grupo)
+                        for i in range(primero, ultimo + 1)
+                        for j, (grupo, competencia) in enumerate(faltan[rol, i])
+                        if competencia in habilidades
+                    ]
+                    if opciones:
+                        i, j, grupo = max(opciones, key=lambda x: (len(faltan[rol, x[0]]), -x[1]))
+                        del faltan[rol, i][j]
+                        presentes[i].append((grupo, habilidades))
+                        ultima_cobertura[persona] = (dia, i)
+
+            for i, turno in enumerate(TURNOS):
+                bajas_sin = Counter(
+                    g for rol in DESGLOSE_PUESTOS_ROL for g, _ in faltan[rol, i]
+                )
+                habilitados = Counter()
+                for g, hab in presentes[i]:
+                    if g == "CUL":
+                        # Las personas habilitadas para lavado se reservan para
+                        # sus bajas y pausas, incluso si también saben recepción.
+                        if "LAV" in hab:
+                            habilitados[g, "LAV"] += 1
+                        elif "REC-AL" in hab:
+                            habilitados[g, "REC-AL"] += 1
+                    elif g == "recepcion_comun":
+                        # REC-AL recibe personas de dos roles, con habilitación
+                        # para la familia de origen de cada una.
+                        habilitados[g, "CUL"] += "CUL" in hab
+                        habilitados[g, "TAP"] += "TAP" in hab
+                    elif g == "TAP":
+                        habilitados[g, "REC-AL"] += "REC-AL" in hab
+                al_sin = tuple(bajas_sin[g] for g in diseno.GRUPOS_AL)
+                cig_sin = tuple(bajas_sin[g] for g in diseno.GRUPOS_CIG)
+                cul_lav = habilitados["CUL", "LAV"]
+                _, al_con, relevo_con = cubrir_al(
+                    al_sin, (
+                        cul_lav, habilitados["CUL", "REC-AL"],
+                        habilitados["recepcion_comun", "CUL"],
+                        habilitados["recepcion_comun", "TAP"], habilitados["TAP", "REC-AL"],
+                    )
+                )
+                _, cig_con, _ = cubrir_cig(cig_sin)
+                bajas_con = dict(bajas_sin)  # Los roles indirectos conservan su especialidad.
+                bajas_con.update(zip(diseno.GRUPOS_AL + diseno.GRUPOS_CIG, al_con + cig_con, strict=True))
+
+                fila = {"fecha": fecha, "turno": turno}
+                for sufijo, bajas, al, cig, relevo in (
+                    ("sin_polivalencia", bajas_sin, al_sin, cig_sin, bool(cul_lav)),
+                    ("con_polivalencia", bajas_con, al_con, cig_con, relevo_con),
+                ):
+                    contrastes = (
+                        capacidad(diseno.GRUPOS_AL, al),
+                        capacidad(diseno.GRUPOS_CIG, cig),
+                    )
+                    fila[f"bajas_{sufijo}"] = {g: n for g, n in bajas.items() if n}
+                    fila[f"sostiene_admision_{sufijo}"] = relevo and all(
+                        c.get("sostiene_admision", False) for c in contrastes
+                    )
+                    fila[f"alcanza_reserva_{sufijo}"] = relevo and all(
+                        c.get("alcanza_reserva", False) for c in contrastes
+                    )
+                    fila[f"relevo_lavado_{sufijo}"] = relevo
+                yield fila
+
+    return generar
+
+
+def generar_bajas_por_turno(cuad, calendario, ausencia_tasa, *, semilla=202604):
+    """Devuelve un turno por fecha y franja, con bajas netas por grupo y rol."""
+    generar = _preparar_generador(cuad, calendario, datos.load(ENSAYO_AUSENCIAS))
+    return generar(ausencia_tasa, random.Random(semilla))
+
+
 def simular_absentismo_y_polivalencia(
     puestos: dict[str, int],
     personas_base: dict[str, int],
@@ -840,105 +957,62 @@ def simular_absentismo_y_polivalencia(
         puestos, personas_absentismo, pausa_indirectos_cuadro, calendario
     )
 
-    rng = random.Random(semilla)
+    ensayo = datos.load(ENSAYO_AUSENCIAS)
 
     def evaluar_escenario(cuad: dict) -> dict:
-        # Cada titular asignado y cada reserva faltan con probabilidad `ausencia_tasa`; las
-        # reservas presentes del mismo rol cubren las bajas del día en un turno compatible.
-        reservas = _reservas_por_rol_dia(cuad, calendario)
-
-        turnos_def_dir_sin = 0
-        turnos_def_ind_sin = 0
-        turnos_def_dir_con = 0
-        turnos_def_ind_con = 0
-        turnos_lav_en_riesgo_sin = 0
+        generar = _preparar_generador(cuad, calendario, ensayo)
+        rng = random.Random(semilla)
+        modos = ("sin_polivalencia", "con_polivalencia")
+        contadores = {modo: Counter() for modo in modos}
         turnos_tot = replicas * turnos_anuales
-
         for _rep in range(replicas):
-            # Último día y turno cubierto por cada reserva en esta réplica
-            ultima_cobertura: dict[str, tuple[int, int]] = {}
-            for fecha in calendario["fechas_abiertas"]:
-                dia = date.fromisoformat(fecha).toordinal()
-                ausentes_turno_rol: dict[str, dict[str, int]] = {t: {} for t in TURNOS}
-                for rol, n_p in puestos.items():
-                    bajas = [
-                        sum(1 for _ in range(n_p) if rng.random() < ausencia_tasa) for _ in TURNOS
-                    ]
-                    for persona, primero, ultimo in reservas[rol, fecha]:
-                        if rng.random() < ausencia_tasa:
-                            continue
-                        dia_ant, turno_ant = ultima_cobertura.get(persona, (0, 0))
-                        if dia_ant == dia - 1:
-                            primero = max(primero, turno_ant)
-                        posibles = [i for i in range(primero, ultimo + 1) if bajas[i] > 0]
-                        if posibles:
-                            i = max(posibles, key=lambda i: (bajas[i], rng.random()))
-                            bajas[i] -= 1
-                            ultima_cobertura[persona] = (dia, i)
-                    for t, d_t in zip(TURNOS, bajas, strict=True):
-                        ausentes_turno_rol[t][rol] = d_t
-
-                for t in TURNOS:
-                    aus_t = ausentes_turno_rol[t]
-                    # Sin polivalencia: si falta 1 en culata, prob 2/45 de caer en CUL-03 (LAV)
-                    if aus_t.get("culata", 0) > 0 and rng.random() < (2.0 / 45.0) * aus_t["culata"]:
-                        turnos_lav_en_riesgo_sin += 1
-                    res_sin = _capacidad_max_polivalencia_turnos(aus_t, puestos, con_polivalencia=False)
-                    res_con = _capacidad_max_polivalencia_turnos(aus_t, puestos, con_polivalencia=True)
-                    if not res_sin["directos_ok"]:
-                        turnos_def_dir_sin += 1
-                    if not res_sin["indirectos_ok"]:
-                        turnos_def_ind_sin += 1
-                    if not res_con["directos_ok"]:
-                        turnos_def_dir_con += 1
-                    if not res_con["indirectos_ok"]:
-                        turnos_def_ind_con += 1
+            for fila in generar(ausencia_tasa, rng):
+                for modo, contador in contadores.items():
+                    bajas = fila[f"bajas_{modo}"]
+                    contador["turnos_riesgo_directos_pct"] += not fila[f"sostiene_admision_{modo}"]
+                    contador["turnos_fuera_reserva_comparacion_pct"] += not fila[f"alcanza_reserva_{modo}"]
+                    lavado = ensayo["casos"].get(
+                        diseno.clave_bajas({"lavado_culata": bajas.get("lavado_culata", 0)}), {}
+                    )
+                    contador["turnos_riesgo_lavado_cul03_pct"] += not (
+                        fila[f"relevo_lavado_{modo}"] and lavado.get("sostiene_admision", False)
+                    )
+                    contador["turnos_bloqueo_indirectos_singulares_pct"] += not _indirectos_ok(
+                        bajas, puestos, con_polivalencia=modo == "con_polivalencia"
+                    )
 
         return {
             "replicas": replicas,
             "turnos_simulados": turnos_tot,
-            "sin_polivalencia": {
-                "turnos_riesgo_directos_pct": round(100.0 * turnos_def_dir_sin / turnos_tot, 3),
-                "turnos_riesgo_lavado_cul03_pct": round(100.0 * turnos_lav_en_riesgo_sin / turnos_tot, 3),
-                "turnos_bloqueo_indirectos_singulares_pct": round(
-                    100.0 * turnos_def_ind_sin / turnos_tot, 3
-                ),
-            },
-            "con_matriz_minima_polivalencia": {
-                "turnos_riesgo_directos_pct": round(100.0 * turnos_def_dir_con / turnos_tot, 3),
-                "turnos_bloqueo_indirectos_singulares_pct": round(
-                    100.0 * turnos_def_ind_con / turnos_tot, 3
-                ),
+            **{
+                clave: {k: round(100.0 * n / turnos_tot, 3) for k, n in contadores[modo].items()}
+                for clave, modo in zip(("sin_polivalencia", "con_matriz_minima_polivalencia"), modos, strict=True)
             },
         }
 
     matriz_minima = {
         "directos_aluminio": [
             {
-                "origen": "CUL (39/turno)",
-                "destino": "LAV CUL-03 (2/turno)",
-                "minimo_habilitados_por_turno": 4,
-                "regla": "Relevo de pausas (40 min/turno) y cobertura de ausencias en CUL-03; evita caída del -32,85 % en culata.",
+                "origen": "CUL",
+                "destino": "LAV CUL-03",
+                "regla": "Cubre ausencias de lavado y conserva una persona habilitada en CUL para el relevo de pausas.",
             },
             {
-                "origen": "REC-AL (8/turno)",
-                "destino": "CUL (39/turno)",
-                "minimo_habilitados_por_turno": 4,
-                "regla": "REC-AL tolera hasta -2 sin perder caudal; cubre un tercer ausente en CUL antes de cruzar el umbral -3 (-3,65 %).",
+                "origen": "REC-AL",
+                "destino": "CUL",
+                "regla": "Pueden desplazarse los habilitados en ambos sentidos, conservando el relevo de lavado.",
             },
             {
-                "origen": "TAP (13/turno)",
-                "destino": "REC-AL (8/turno)",
-                "minimo_habilitados_por_turno": 3,
-                "regla": "TAP tolera hasta -3 (54,66 pz/h) y respalda REC-AL cuando REC-AL cede personal a CUL.",
+                "origen": "TAP",
+                "destino": "REC-AL",
+                "regla": "Pueden desplazarse los habilitados en ambos sentidos, incluido el traslado encadenado CUL a REC y REC a TAP.",
             },
         ],
         "directos_acero": [
             {
-                "origen": "CIG (16/turno)",
-                "destino": "OP-70/OP-80 (1/turno, entrega presencial)",
-                "minimo_habilitados_por_turno": 4,
-                "regla": "Al menos 4 operarios certificados por cohorte (12 en nómina) para garantizar relevo presencial sin rebasar 1.774 h.",
+                "origen": "OP-20",
+                "destino": "Una zona con bajas",
+                "regla": "Se desplaza solo una persona de OP-20 si ambas están presentes tras las reservas.",
             }
         ],
         "indirectos_singulares": [
@@ -967,7 +1041,7 @@ def simular_absentismo_y_polivalencia(
 
     return {
         "tasa_absentismo_referencia_pct": round(ausencia_tasa * 100.0, 2),
-        "cuadrante_base_289_sin_reserva_ante_absentismo": evaluar_escenario(cuad_base),
+        "cuadrante_base_sin_reserva": evaluar_escenario(cuad_base),
         "cuadrante_absentismo_con_reserva": evaluar_escenario(cuad_abs),
         "matriz_minima_polivalencia": matriz_minima,
     }
