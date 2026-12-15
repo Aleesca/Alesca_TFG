@@ -1,4 +1,4 @@
-﻿import ensayar_capacidad_reparto_u45 as ensayo
+import ensayar_capacidad_reparto_u45 as ensayo
 import reparto_u45 as reparto
 
 
@@ -12,10 +12,14 @@ def test_la_reserva_no_decide_si_se_sostiene_la_admision():
 
 def test_cuadrante_y_motor_comparten_los_puestos_y_las_zonas():
     roles = reparto.subpuestos_directos()
-    assert {r: sum(n for _, n, _, _ in filas) for r, filas in roles.items()} == reparto.PUESTOS_DIRECTOS
+    assert {
+        r: sum(n for _, n, _, _ in filas) for r, filas in roles.items()
+    } == reparto.PUESTOS_DIRECTOS
     assert sum(reparto.PUESTOS_DIRECTOS.values()) == 79
     rutas, _, _, opciones = ensayo.configurar_entradas(
-        reparto.DOTACION, semilla=ensayo.SEMILLAS[0], relevo_lavado=reparto.RELEVO_LAVADO
+        reparto.DOTACION,
+        semilla=ensayo.SEMILLAS[0],
+        relevo_lavado=reparto.RELEVO_LAVADO,
     )
     assert {p.recurso for p in rutas["CIG"]} == set(reparto.ZONA_POR_RECURSO)
     assert opciones["relevo_lavado"]
@@ -31,3 +35,19 @@ def test_un_bastidor_parcial_tambien_necesita_un_hueco_fuera_de_transferencias()
     pico = comprobar_espacio(limite + 1, capacidad)
     assert not pico["cabe_alm_ent"]
     assert pico["max_otros_bastidores"] == 1250
+
+
+def test_el_pico_de_espera_no_consume_la_proteccion_de_un_dia():
+    import validar_plazo_reparto_u45 as plazo
+
+    anual = plazo.datos.load(plazo.DESTINO)
+    casos = anual["casos"]
+    capacidad = anual["alm_ent"]
+    cadencia = anual["cadencia_pz_h"]
+    reserva = plazo.reserva_culata(casos, capacidad, cadencia)
+    n = reserva["proteccion_24h_bastidores"]
+    piezas = capacidad["piezas_por_bastidor"]
+    assert (n - 1) * piezas < cadencia * 24 <= n * piezas
+    assert reserva["ciclo_max_bastidores"] >= 22  # Mayor entrega prevista.
+    pico = max(c["espera_bastidores"] for c in casos.values())
+    assert sum(reserva.values()) + pico == capacidad["huecos_netos"]

@@ -54,6 +54,22 @@ def comprobar_espacio(pico, capacidad):
     }
 
 
+def reserva_culata(casos, capacidad, cadencia):
+    """Protege 24 h de admisión con la cola máxima y las otras corrientes completas."""
+    corrientes = datos.load(
+        "data/fabricacion/resultados/validacion-tapa.json",
+        pointer="/entrada_y_vacios_con_rechazo_hipotetico/escenarios/hipotesis_adoptada/corrientes",
+    )
+    otros = sum(c["bastidores"] for c in corrientes if c["id"] != "preformas_culata")
+    disponibles = min(c["max_otros_bastidores"] for c in casos.values()) - otros
+    proteccion = math.ceil(24 * cadencia / capacidad["piezas_por_bastidor"])
+    return {
+        "otras_corrientes_bastidores": otros,
+        "proteccion_24h_bastidores": proteccion,
+        "ciclo_max_bastidores": disponibles - proteccion,
+    }
+
+
 def simular(tarea):
     reparto, semilla, bajas, nivel0 = tarea
     especificacion = (diseno.CADENCIA, "cov4", reparto, semilla)
@@ -101,7 +117,8 @@ def ejecutar(nivel0=False):
         (r, s, False, nivel0) for r in ajuste.REPARTOS_MEC for s in ajuste.SEMILLAS
     ]
     tareas.extend(
-        (r, s, True, nivel0) for r, s in zip(ajuste.REPARTOS_MEC, ajuste.SEMILLAS, strict=False)
+        (r, s, True, nivel0)
+        for r, s in zip(ajuste.REPARTOS_MEC, ajuste.SEMILLAS, strict=False)
     )
     if nivel0:
         tareas = [tareas[0], tareas[-1]]
@@ -115,6 +132,7 @@ def ejecutar(nivel0=False):
         "dotacion": diseno.DOTACION,
         "escenario_bajas": ESCENARIO,
         "alm_ent": capacidad,
+        "reserva_culata": reserva_culata(casos, capacidad, diseno.CADENCIA),
         "casos": casos,
     }
     destino = DESTINO if not nivel0 else DESTINO.replace(".json", "-nivel0.json")

@@ -1,17 +1,12 @@
 # Dimensionado de la plantilla de la simulación
 
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
-y **plantilla total en nómina**. Para `U-45` se adopta una
-[dotación operativa simulada](#cobertura-real-por-turno-sobre-u-45-comercial)
-de **88 personas por turno (79 directos y 9 indirectos)** tras la
-[automatización intralogística con AGV/AMR](intralogistica-automatizada.md)
-(frente al antecedente tripulado de `102` personas/turno con `16` conductores). El
-[cuadrante anual por rol](#cuadrante-anual-por-rol) verifica la nómina día a día
-sobre los `235` días productivos de Tarancón `2025`.
-
-Sobre esa base se adopta el [refuerzo `cov4`](#refuerzo-adoptado-para-el-plazo-cov4)
-para entregar en plazo. La dotación con ese refuerzo es de **89 personas por
-turno**.
+y **plantilla total en nómina**. Para `U-45` se adoptan
+**89 personas por turno**, con [79 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
+y diez indirectos tras la [automatización intralogística](intralogistica-automatizada.md)
+y el [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4).
+El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina
+día a día sobre los 235 días productivos de Tarancón en 2025.
 
 Para avanzar con el modelo existe además una **cobertura conservadora
 ejecutable H-RES-01**: reserva personas durante todo el ciclo y la preparación,
@@ -129,26 +124,17 @@ campos de nómina anual** (`personas`, `jornada_anual_individual_h`,
 
 ### Cobertura real por turno sobre `U-45` comercial
 
-El [ensayo DES de turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
-(`buscar_contexto.py --leer data/fabricacion/resultados/cobertura-turno-u45.json --pointer /simulaciones_directos`
-y `--pointer /resumen_plantilla_turno`) ensaya `540` entradas/familia con
-desplazamientos a `1,2 m/s` en `U-45-COM` y `8` oleadas de pausa de `20 min/turno`:
-
-- **`polivalente_73_turno_real` (`73` dir. + `9` ind. = `82`):** incumple
-  caudal objetivo (`53,805 pz/h`) en culata (`51,57 / 55,31 / 58,40 pz/h`;
-  espera `175,9 s/pz`).
-- **`polivalente_79_con_relevo_pausas` (`79` directos):** el ensayo conserva el
-  contraste del reparto inicial con el turno dedicado y el de `73` directos.
-  La [evaluación actual de ausencias](#ausencias-y-sustituciones-por-competencia)
-  usa el reparto por zonas y el relevo de `CUL-03`.
-- **`dedicado_86_turno_real` (`86` + `9` = `95`) y sensibilidad `91` (`100`):**
-  mantienen caudales `53,34 / 53,22 / 56,73` y `53,56 / 53,19 / 56,65 pz/h` con
-  mayor dotación directa frente al grupo polivalente `79`.
+El [ensayo inicial por turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
+se conserva en `cobertura-turno-u45.json#/simulaciones_directos`.
+La dotación adoptada se contrasta en [saturación y calendario completo](criterio-modelado-evaluacion.md#cómo-se-contrasta-el-reparto).
 
 El [reparto por turno](../scripts/plantilla/reparto_u45.py) mantiene `79` puestos
 directos. Asigna `41` a producción de culata, `2` a lavado, `8` a recepción
 común de aluminio, `13` a tapa y `15` a cinco zonas de cigüeñal. La recepción
-se imputa por mitades a culata y tapa para calcular la nómina. La dotación
+se imputa por mitades a culata y tapa para calcular la nómina.
+En cigüeñal se asignan dos personas a `OP-20`, siete a `OP-10/120/130/140`
+y dos a cada una de las otras tres zonas, `OP-30–50/100`, `OP-60/110`
+y `OP-70/80/90`. La dotación
 indirecta está en `cobertura-turno-u45.json#/resumen_plantilla_turno` y la
 conciliación de conductores en `#/intralogistica_conciliada`.
 
@@ -321,12 +307,9 @@ pendientes los fallos reales por especialidad y los plazos de apoyo OEM.
 
 #### Refuerzo adoptado para el plazo (`cov4`)
 
-El [corte anual del reparto anterior](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado)
-adopta por entrega en plazo bajo `A980_ZF`
-un polivalente más por turno (**4 mantenedores propios por turno**: `1`
-mecánico, `1` eléctrico y `2` polivalentes), con el preventivo dentro del turno,
-que opera al `97,2–97,5 %` de disponibilidad efectiva y cumple los seis casos
-simulados.
+El [corte anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
+mantiene cuatro técnicos por turno, un mecánico, un eléctrico y dos
+polivalentes, con el preventivo dentro del turno.
 La nómina y las taquillas se concilian con el
 [cuadrante nominativo](#cuadrante-anual-por-rol) en las claves `/escenarios/cov4`
 y `/escenarios/cov4_<ausencia>`. La demanda de
@@ -433,9 +416,9 @@ al `11,325 %` la proporción de turnos en riesgo directo tras aplicar reservas,
 con `0,733 %` de bloqueo indirecto
 (`/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`). Con la
 misma cobertura, el `23,746 %` de los turnos queda por debajo de la referencia
-del `1 %`. Estas proporciones orientan la prueba del calendario con bajas por
-turno y se calculan con capacidad sostenida por dotación. El plazo depende de
-la secuencia de pérdidas y la recuperación entre turnos.
+del `1 %`. El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
+mide cómo influyen la secuencia de pérdidas y la recuperación entre turnos en
+el plazo.
 
 ## Integración especificada y ensayo controlado
 
@@ -507,8 +490,9 @@ y el [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
 
 ## Reproducción
 
-El cuadrante necesita antes el coste laboral y `validar_sup08.py`, que parten de
-la cobertura por turno. Desde la raíz, regenerar el catálogo antes de los contrastes de fases y
+El cuadrante necesita el coste laboral, la validación de `SUP-08` y las
+dotaciones del [ensayo de bajas](../scripts/simulacion/ensayar_ausencias_u45.py).
+Este último se repite al cambiar la capacidad o el reparto. Desde la raíz, regenerar el catálogo antes de los contrastes de fases y
 ejecutar el contraste determinista antes del estocástico (`python -m
 simulacion_estocastica.campana` y `python -m simulacion_estocastica` para la
 campaña base y la demo sintética):
