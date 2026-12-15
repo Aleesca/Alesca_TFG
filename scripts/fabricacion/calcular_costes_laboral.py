@@ -114,7 +114,11 @@ def _bloque(tuplas: list[tuple[int, float, float, float]], continuo: bool) -> di
     }
 
 
-def _evaluar(e: dict, jornada_h: float, ausencia: float, tgss_tipo: float, continuo: bool = False, detallado: bool = False) -> dict:
+def _evaluar(
+    e: dict, jornada_h: float, ausencia: float, tgss_tipo: float,
+    continuo: bool = False, detallado: bool = False, *,
+    nomina_por_rol: dict[str, int] | None = None,
+) -> dict:
     unitarios = {g: float(_coste_grupo(g, jornada_h, tgss_tipo)["coste_empresa_anual"]) for g in TABLA_CUENCA_2026}
     factor = e["apertura_h_anuales"] / (jornada_h * (1.0 - ausencia))
     puestos = e["puestos_turno"]
@@ -124,7 +128,10 @@ def _evaluar(e: dict, jornada_h: float, ausencia: float, tgss_tipo: float, conti
         def _calc(rol: str, n: int, esc_idx: int = idx) -> tuple[tuple[int, float, float, float], dict]:
             g = ENCUADRE[rol][esc_idx]
             p_eq = n * factor
-            p_nom = p_eq if continuo else math.ceil(p_eq)
+            if nomina_por_rol is None:
+                p_nom = p_eq if continuo else math.ceil(p_eq)
+            else:
+                p_nom = nomina_por_rol[rol]
             coste = round(p_nom * unitarios[g], 2)
             return (n, p_eq, p_nom, coste), {
                 "puestos_turno": n,
