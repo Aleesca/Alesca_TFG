@@ -8,9 +8,9 @@ Ejecutar con:
 """
 
 import argparse
+import math
 import time
 from concurrent.futures import ProcessPoolExecutor
-from functools import partial
 
 import numpy as np
 
@@ -109,20 +109,48 @@ def rehacer():
     }
 
 
+def margen_criterio(fines, takt, pausa_s, vaciado_h, corte_s):
+    """Margen del criterio con entradas desplazadas por el corte ``(inicio_s, duración_s)``.
+
+    Replica el desplazamiento del motor: primero el corte y después la pausa de agosto.
+    """
+    (inicio_corte, duracion), (inicio, fin) = corte_s, pausa_s
+    horas = []
+    for liberaciones in fines.values():
+        entradas = []
+        for k in range(len(liberaciones)):
+            t = k * takt + (duracion if k * takt >= inicio_corte else 0.0)
+            entradas.append(ajuste.horas_de_presencia(t + (fin - inicio if t >= inicio else 0.0), pausa_s, vaciado_h))
+        salidas = [ajuste.horas_de_presencia(t, pausa_s, vaciado_h) for t in liberaciones]
+        retrasos = sorted(s - e for s, e in zip(salidas, entradas, strict=True))
+        cuantil = retrasos[math.ceil(ajuste.CUANTIL_PLAZO * len(retrasos)) - 1]
+        horas.append(max(salidas[-1], entradas[-1] + cuantil))
+    return ajuste.HORAS - max(horas)
+
+
 def con_desabastecimiento(tarea):
     """Margen anual si las tres familias dejan de admitir preformas unas horas y no las recuperan."""
     reparto, semilla, horas = tarea
-    inicio_s = DIA_CORTE_PLAZO * 24 * 3600.0
-    correr = ajuste.piloto._correr
-    ajuste.piloto._correr = partial(
-        correr, interrupcion_suministro=dict.fromkeys(("CUL", "TAP", "CIG"), (inicio_s, horas * 3600.0, True))
-    )
+    corte = (DIA_CORTE_PLAZO * 24 * 3600.0, horas * 3600.0)
+    correr, capturado = ajuste.piloto._correr, {}
+
+    def espiar(entradas, *args, **kwargs):
+        resultado = correr(
+            entradas, *args, interrupcion_suministro=dict.fromkeys(("CUL", "TAP", "CIG"), (*corte, True)), **kwargs
+        )
+        capturado.update(fines=resultado[1], takt=entradas[2], pausa=kwargs["pausa_calendario"])
+        return resultado
+
+    ajuste.piloto._correr = espiar
     try:
         clave, fila = plazo.simular((reparto, semilla, True, False))
     finally:
         ajuste.piloto._correr = correr
     return f"{clave}_{horas}h", {
         "margen_sobre_cierre_h": ajuste.HORAS - fila["h_liberacion_cupo"],
+        "margen_criterio_h": margen_criterio(
+            capturado["fines"], capturado["takt"], capturado["pausa"], fila["vaciado_agosto_h"], corte
+        ),
         "deficit_liberadas": fila["deficit_liberadas"],
     }
 
@@ -302,6 +330,16 @@ def analizar(trayectorias):
                 int(np.flatnonzero(x < proteccion)[-1]) // MIN_DIA + 1 for x in series
             ),
         }
+    # Último minuto productivo antes del cierre de agosto, con la trayectoria crítica.
+    parada = int(ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"][0] / 3600) * 60 - 1
+    existencias_al_parar = {
+        f: min(
+            int(balance(descargas[esc.id, r, f], colas[critica][f], niveles[f], AVISO_H)["liberados"][parada])
+            for esc in muelles.ESCENARIOS
+            for r in range(REPLICAS)
+        )
+        for f in COLAS
+    }
     return {
         "hipotesis": {
             "aviso_h": AVISO_H,
@@ -329,6 +367,7 @@ def analizar(trayectorias):
         },
         "liberados_min_por_corte_h": cortes,
         "rearranque_con_proteccion": rearranque,
+        "existencias_al_parar_en_agosto": existencias_al_parar,
         "trayectorias": trayectorias,
     }
 

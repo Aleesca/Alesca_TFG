@@ -656,10 +656,10 @@ sus márgenes y sus límites, sin asignarle una probabilidad anual.
   [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
   y con años que pierden horas de admisión en las tres familias
   (`reposicion-u45.json#/trayectorias/desabastecimiento`). Las horas se
-  pierden desde la jornada 200. El margen hasta el cierre, sin la reserva del
-  criterio, pasa de al menos 41,6 h a 18,9 h con 24 h perdidas y a 5,65 h con
-  36 h, en las dos trayectorias con bajas. Los 38,77 h citados antes sí
-  descuentan la reserva del criterio. Un corte de suministro solo hace perder
+  pierden desde la jornada 200, en las dos trayectorias con bajas. El menor
+  margen con la reserva del criterio pasa de 38,77 h a 14,0 h con 24 h
+  perdidas y a 1,8 h con 36 h. Sin descontar esa reserva, entre la liberación
+  del último cupo y el cierre quedan 18,9 h y 5,65 h. Un corte de suministro solo hace perder
   admisión cuando ya ha agotado la reserva de preformas.
 
 **Coste si se quisiera retomar.** Un año tarda unos 10 min con ocho procesos
