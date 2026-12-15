@@ -156,3 +156,70 @@ def calcular():
             "Cálculo con un solo cabezal y reglajes por pieza; no adopta la variante de cuatro conjuntos preajustados.",
         ],
     }
+
+
+def calcular_arco_abierto(radio_exclusion_mm=80.0, extension_tras_ji1_mm=10.0, avance_residual_desde_y_mm=85.0):
+    """Recalcula el ciclo de tapa con semicircunferencia superior (0..180°) compatible con brazo lateral en JI1.
+
+    Elimina la entrada por -Y y acorta la pasada residual perpendicular para dejar el cuerpo de JI1 fuera de la fresa.
+    """
+    base = calcular()
+    corte = base["corte_planeado"]
+    ejes = base["ejes_xy_mm"]
+    j1 = tuple(base["centro_arco_xy_mm"])
+    j2 = (-9.7, -45.314900)
+    sep = distancia(j1, j2)
+    ux, uy = (j2[0] - j1[0]) / sep, (j2[1] - j1[1]) / sep
+    x_inicio, x_fin = -455.024609, 271.875391
+    lineas = []
+    for y in PASADAS_Y_MM:
+        if abs(y - j1[1]) < radio_exclusion_mm:
+            dx = math.sqrt(radio_exclusion_mm**2 - (y - j1[1]) ** 2)
+            lineas += [((x_inicio, y), (j1[0] - dx, y)), ((j1[0] + dx, y), (x_fin, y))]
+        else:
+            lineas.append(((x_inicio, y), (x_fin, y)))
+    huella = (
+        (j1[0] - avance_residual_desde_y_mm * uy, j1[1] + avance_residual_desde_y_mm * ux),
+        (j1[0] + extension_tras_ji1_mm * uy, j1[1] - extension_tras_ji1_mm * ux),
+    )
+    largo_avance = (
+        sum(distancia(a, b) for a, b in lineas)
+        + math.pi * radio_exclusion_mm
+        + distancia(*huella)
+    )
+    plano_rapido, plano_corte = 55.641, 82.141
+    p = (0, 0, 0)
+    largo_taladros = base["longitud_ruta_abierta_mm"]
+    rapido_taladros = 3 * largo_taladros + 21 * (24.5 + 37.0)
+    for inicio, fin in ((ejes[0], ejes[-1]), (ejes[-1], ejes[0]), (ejes[0], ejes[-1])):
+        rapido_taladros += distancia(p, (*inicio, plano_rapido)) + distancia((*fin, plano_rapido), p)
+    arco_ini = (j1[0] + radio_exclusion_mm, j1[1])
+    arco_fin = (j1[0] - radio_exclusion_mm, j1[1])
+    recorridos = lineas + [(arco_ini, arco_fin), huella]
+    rapido_fresa = sum(
+        distancia(p, (*a, plano_rapido))
+        + distancia((*b, plano_rapido), p)
+        + 2 * (plano_corte - plano_rapido)
+        for a, b in recorridos
+    )
+    bloques = dict(base["bloques_s"])
+    bloques["avance_planeado"] = largo_avance / corte["vf_mm_min"] * 60
+    bloques["rapidos_incluido_punto_acceso"] = (rapido_taladros + rapido_fresa) / 40000 * 60
+    ciclo_e0 = sum(bloques.values())
+    ciclo_e1 = round(ciclo_e0 - 180.0 + 48.0, 3)
+    manual_e1 = round(base["manual_s"] - 180.0, 3)
+    return {
+        "estado": "trayectoria_arco_abierto_compatible_brazo_JI1",
+        "radio_arco_mm": radio_exclusion_mm,
+        "angulo_arco_deg": [0, 180],
+        "extension_residual_tras_ji1_mm": extension_tras_ji1_mm,
+        "ancho_maximo_brazo_JI1_teorico_mm": round(2 * (radio_exclusion_mm - DCX_MM / 2 - MARGEN_ZAPATA_MM), 2),
+        "lineas_planeado_xy_mm": lineas,
+        "segmento_tras_traslado_xy_mm": huella,
+        "longitud_avance_planeado_mm": round(largo_avance, 3),
+        "longitud_rapida_mm": round(rapido_taladros + rapido_fresa, 3),
+        "bloques_s": bloques,
+        "ciclo_e0_s": round(ciclo_e0, 3),
+        "ciclo_e1_s": ciclo_e1,
+        "manual_e1_s": manual_e1,
+    }

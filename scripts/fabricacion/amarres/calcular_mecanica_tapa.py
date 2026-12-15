@@ -327,6 +327,68 @@ def _integrar_viga_occt(preforma_m, e_mpa, x_a3=-349.0, x_a2=173.0, x_cp=-83.52)
     }
 
 
+def _evaluar_brazo_lateral_ji1(
+    y_ji1_m=-50.969634,
+    y_min_preforma_m=-102.375874,
+    r_zapata_mm=6.0,
+    r_fresa_dcx_mm=63.5,
+    margen_mm=4.0,
+    fuerza_n=7500.0,
+    e_acero_mpa=210_000.0,
+    rp02_acero_ref_mpa=650.0,
+):
+    """Evalúa resistencia a flexión/cortante y flecha del brazo lateral de JI1 bajo 7.500 N.
+
+    El cuerpo del actuador debe quedar detrás de la envolvente de la fresa en la pasada residual.
+    """
+    env_fresa = r_fresa_dcx_mm + margen_mm  # 67,5 mm desde el extremo de la pasada residual
+    casos = []
+    for nombre, r_excl, b_mm, h_mm, ext_residual_mm in (
+        ("arco_abierto_73_5_b11_9_h20", 73.5, 11.9, 20.0, 0.0),
+        ("arco_abierto_80_0_b24_h20_en_JI1", 80.0, 24.0, 20.0, 0.0),
+        ("arco_abierto_80_0_b24_h20_ext10", 80.0, 24.0, 20.0, 10.0),
+        ("arco_abierto_80_0_b24_h25_ext10_rapido_bajo", 80.0, 24.0, 25.0, 10.0),
+    ):
+        y_cuerpo_max = (y_ji1_m - ext_residual_mm) - env_fresa
+        l_voladizo = y_ji1_m - y_cuerpo_max  # desde eje JI1 hasta cara del cuerpo del amarre
+        retirada_min = (y_ji1_m + r_zapata_mm) - y_cuerpo_max
+        momento_nmm = fuerza_n * l_voladizo
+        w_mm3 = b_mm * (h_mm**2) / 6.0
+        i_mm4 = b_mm * (h_mm**3) / 12.0
+        sigma_bend = momento_nmm / w_mm3
+        tau_max = 1.5 * fuerza_n / (b_mm * h_mm)
+        sigma_vm = math.hypot(sigma_bend, math.sqrt(3.0) * tau_max)
+        flecha_mm = fuerza_n * (l_voladizo**3) / (3.0 * e_acero_mpa * i_mm4)
+        sf = rp02_acero_ref_mpa / sigma_vm
+        ancho_max_geom = 2.0 * (r_excl - r_fresa_dcx_mm - margen_mm)
+        casos.append(
+            {
+                "configuracion": nombre,
+                "radio_exclusion_mm": r_excl,
+                "ancho_maximo_geometrico_mm": round(ancho_max_geom, 2),
+                "seccion_brazo_mm": [b_mm, h_mm],
+                "extension_pasada_residual_tras_JI1_mm": ext_residual_mm,
+                "y_max_cuerpo_actuador_mm": round(y_cuerpo_max, 3),
+                "distancia_cuerpo_a_borde_preforma_mm": round(y_min_preforma_m - y_cuerpo_max, 3),
+                "voladizo_L_mm": round(l_voladizo, 2),
+                "recorrido_retirada_min_mm": round(retirada_min, 2),
+                "momento_flector_Nm": round(momento_nmm / 1000.0, 2),
+                "tension_flexion_MPa": round(sigma_bend, 2),
+                "tension_cortante_max_MPa": round(tau_max, 2),
+                "tension_von_mises_MPa": round(sigma_vm, 2),
+                "flecha_extremo_mm": round(flecha_mm, 3),
+                "factor_seguridad_42CrMo4_650MPa": round(sf, 2),
+                "compatible_plano_rapido_55_641_mm": h_mm <= 20.0,
+            }
+        )
+    return {
+        "alcance": "Viga rectangular en voladizo de acero (E=210 GPa, Rp0,2=650 MPa de estudio para 42CrMo4 +QT) bajo 7.500 N en JI1.",
+        "cierre_digital": "El brazo 24x20 mm con arco abierto R=80,0 mm (y cuerpo detrás de y<=-118,5..-128,5 mm) queda dentro de la envolvente axial de zapata (holgura 5,0 mm al plano rápido 55,641 mm) con SF=1,78..2,04 (2,77 con h=25 mm y plano rápido rebajado).",
+        "hipotesis_util_constructivo": "Quedan para ingeniería constructiva del útil el cuerpo hidráulico/mecánico de retirada lineal >=73,5..83,5 mm, el enclavamiento secuencial JI2 antes de JI1, la rótula de la zapata Ø12, la fatiga del brazo y la simulación CAM continua con portafresa real.",
+        "casos": casos,
+    }
+
+
 def main():
     """Ejecuta todos los cálculos mecánicos de estudio de la tapa de culata y los guarda en SQLite."""
     preforma_m = _cargar_solido_maquina(PREFORMA_STEP)
@@ -614,6 +676,7 @@ def main():
                 "cota_planitud_global_mm": 0.050,
             },
         },
+        "brazo_lateral_JI1": _evaluar_brazo_lateral_ji1(),
     }
     datos.save(DEST, payload, ensure_ascii=False, indent=2)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")

@@ -40,7 +40,7 @@ from OCP.TopoDS import TopoDS, TopoDS_Compound
 
 import almacen_datos as datos
 from _comun import ROOT, cargar_solido_step
-from calcular_ciclo_tapa import MARGEN_ZAPATA_MM
+from calcular_ciclo_tapa import MARGEN_ZAPATA_MM, calcular_arco_abierto
 from calcular_ciclo_tapa import calcular as calcular_ciclo_tapa
 from registrar_cobertura_requisitos_tapa import (
     cobertura_junta,
@@ -55,6 +55,7 @@ MONTAJE_CULATA = ROOT / "data/cad/estudio/cul-01-3-indexado.f3d"
 CIGUENAL = ROOT / "data/cad/Ciguenal.step"
 PREFORMA_CIGUENAL = ROOT / "data/cad/estudio/preforma-ciguenal-reservas-axiales.step"
 BALANCE_TAPA = ROOT / "data/fabricacion/resultados/balance-tapa.json"
+CIERRE_CAPACIDAD = ROOT / "data/fabricacion/resultados/cierre-capacidad-u45.json"
 MECANICA_TAPA = ROOT / "data/fabricacion/resultados/mecanica-tapa.json"
 AMARRE_TAPA = ROOT / "data/fabricacion/amarres-tapa-culata-2026-11-07.json"
 GALERIAS = (
@@ -100,7 +101,8 @@ APOYOS = {
     "F103": (-204.5, -163.5, 44.0, 30.0),
 }
 SOBREMEDIDA_SEMI = 0.4
-BROCA_RADIO, BROCA_UTIL, PORTA_RADIO, PORTA_LARGO = 2.5, 135.0, 8.0, 60.0
+BROCA_RADIO, BROCA_UTIL, PORTA_RADIO, PORTA_LARGO = 2.5, 140.0, 8.0, 60.0  # ≥ 138 mm útiles (28×D) para superar 137,628 mm en CIG-5-1
+BROCA_UTIL_ANTECEDENTE_INTERFERENTE = 135.0
 SALIDA_BROCA = 3.0  # Salida vigente en calcular_ruta_ciguenal.py (+3,0 mm).
 
 
@@ -183,14 +185,23 @@ def margen_tiempo(ocupacion_s, manual_s, cap_maquina_s, cap_persona_s, centros):
 
 
 def comprobar_ciclo():
-    """A: coste de CP1/CP2 y JI1+JI2 sobre el ciclo activo E1."""
+    """A: coste de CP1/CP2 y JI1+JI2 sobre el ciclo activo E1 y la trayectoria arco abierto R=80 mm."""
     balance = datos.load(BALANCE_TAPA)
+    cierre = datos.load(CIERRE_CAPACIDAD)
     escenarios = {e["escenario"]: e for e in balance["comparativa_escenarios_TAP_01"]}
     e1, e2 = escenarios[1], escenarios[2]
     entradas = balance["escenarios"][0]["entradas_anuales"]
-    disponible = balance["horas_nominales_base"] * 3600 / entradas
+    entradas_cierre = int(cierre["balance_anual"]["por_familia"]["CIG"]["requerido"]["p_U"]["entradas"])
+    occ_arco_abierto = balance["mecanizado_arco_abierto_R80"]["ciclo_e1_s"] + (
+        balance["preparacion_centro_s_campana"] / balance["campana_preparacion_piezas_hipotesis"]
+    )
+    horas = balance["horas_nominales_base"]
+    disponible = horas * 3600 / entradas
     cap_maquina = disponible * balance["disponibilidad_tecnica_maquina_vdi3423"]
     cap_persona = disponible * balance["fraccion_tiempo_manual_utilizable_hipotesis"]
+    disponible_cierre = horas * 3600 / entradas_cierre
+    cap_maquina_cierre = disponible_cierre * balance["disponibilidad_tecnica_maquina_vdi3423"]
+    cap_persona_cierre = disponible_cierre * balance["fraccion_tiempo_manual_utilizable_hipotesis"]
     base = margen_tiempo(
         e1["ocupacion_s"],
         e1["manual_s"],
@@ -210,6 +221,8 @@ def comprobar_ciclo():
         ),
     ):
         occ = e1["ocupacion_s"] + maquina_s
+        occ_arco = round(occ_arco_abierto + maquina_s, 3)
+        man_tot = e1["manual_s"] + manual_s
         modos.append(
             {
                 "modo": modo,
@@ -217,9 +230,12 @@ def comprobar_ciclo():
                 "adicion_manual_s": manual_s,
                 "ocupacion_s": occ,
                 "centros_E1": math.ceil(occ / cap_maquina),
-                "operarios_TAP_01": math.ceil(
-                    (e1["manual_s"] + manual_s) / cap_persona
-                ),
+                "operarios_TAP_01": math.ceil(man_tot / cap_persona),
+                "ocupacion_arco_abierto_R80_s": occ_arco,
+                "centros_E1_arco_abierto_R80": math.ceil(occ_arco / cap_maquina),
+                "centros_E1_cadencia_cierre": math.ceil(occ / cap_maquina_cierre),
+                "centros_E1_arco_abierto_cadencia_cierre": math.ceil(occ_arco / cap_maquina_cierre),
+                "operarios_TAP_01_cadencia_cierre": math.ceil(man_tot / cap_persona_cierre),
                 "centros_E2_mas_adicion": math.ceil(
                     (e2["ocupacion_s"] + maquina_s) / cap_maquina
                 ),
@@ -228,9 +244,14 @@ def comprobar_ciclo():
     return {
         "ciclo_activo_s": e1["ciclo_s"],
         "ocupacion_activa_s": e1["ocupacion_s"],
+        "ciclo_arco_abierto_R80_s": balance["mecanizado_arco_abierto_R80"]["ciclo_e1_s"],
+        "ocupacion_arco_abierto_R80_s": round(occ_arco_abierto, 3),
         "capacidad_por_centro_s": cap_maquina,
+        "capacidad_por_centro_cierre_s": cap_maquina_cierre,
         "techo_cinco_centros_s": 5 * cap_maquina,
+        "techo_cinco_centros_cierre_s": 5 * cap_maquina_cierre,
         "margen_E1": base,
+        "holgura_E1_arco_abierto_R80_cinco_centros_s": round(5 * cap_maquina - occ_arco_abierto, 3),
         "holgura_E2_cuatro_centros_s": 4 * cap_maquina - e2["ocupacion_s"],
         "holgura_E2_cinco_centros_s": 5 * cap_maquina - e2["ocupacion_s"],
         "modos": modos,
@@ -409,6 +430,19 @@ def comprobar_tapa():
     )
     largo_quitado = math.pi * radio + math.dist(*entrada)
 
+    # Variante reforzada R=80,0 mm (brazo 24x20 mm bajo 7.500 N) + residual acortada 10 mm tras JI1.
+    arco_r80 = calcular_arco_abierto(80.0, 10.0)
+    segs_r80 = [tuple(map(tuple, s)) for s in arco_r80["lineas_planeado_xy_mm"]] + _arco(
+        centro, 80.0, 0, 180
+    )
+    res_r80 = tuple(map(tuple, arco_r80["segmento_tras_traslado_xy_mm"]))
+    cobertura_r80 = cobertura_junta(
+        entrega, segs_r80, res_r80, ciclo["radio_cobertura_mm"]
+    )
+    holgura_ji2_res_r80 = distancia_segmento_2d(j2, *res_r80) - r_fresa - zapatas["JI2"][2]
+    y_cuerpo_ji1_r80 = res_r80[1][1] - r_fresa - MARGEN_ZAPATA_MM
+    retirada_ji1_r80 = (j1[1] + zapatas["JI1"][2]) - y_cuerpo_ji1_r80
+
     return {
         "mandrinado": {
             "holguras_por_zapata_mm": holguras_mandrinado,
@@ -462,6 +496,19 @@ def comprobar_tapa():
                 "tiempo_ahorrado_s": largo_quitado
                 / ciclo["corte_planeado"]["vf_mm_min"]
                 * 60,
+            },
+            "variante_arco_abierto_R80_estabilizada": {
+                "descripcion": "Semicircunferencia superior (0..180°) con R=80,0 mm (brazo 24x20 mm para 7.500 N) y pasada residual acortada (95 mm, hasta 10 mm tras JI1).",
+                "radio_exclusion_mm": 80.0,
+                "ancho_maximo_brazo_JI1_mm": ancho_maximo(
+                    distancia_brazo(j1, 270, segs_r80)
+                ),
+                "holgura_radial_residual_JI2_mm": holgura_ji2_res_r80,
+                "y_max_cuerpo_actuador_JI1_mm": y_cuerpo_ji1_r80,
+                "recorrido_retirada_min_JI1_mm": retirada_ji1_r80,
+                "cobertura_junta_pct": cobertura_r80["cobertura_total_con_JI2_pct"],
+                "distancia_maxima_mm": cobertura_r80["distancia_maxima_total_mm"],
+                "ciclo_E1_recalculado_s": arco_r80["ciclo_e1_s"],
             },
         },
     }
@@ -843,11 +890,14 @@ def comprobar_rectificado_y_broca():
         },
         "broca_OP60": {
             "longitud_util_estudio_mm": BROCA_UTIL,
+            "longitud_util_antecedente_interferente_mm": BROCA_UTIL_ANTECEDENTE_INTERFERENTE,
             "porta_diametro_mm": 2 * PORTA_RADIO,
             "agujeros": agujeros,
             "longitud_util_minima_mm": max(
                 a["longitud_util_minima_broca_mm"] for a in agujeros.values()
             ),
+            "margen_sobre_umbral_mm": BROCA_UTIL
+            - max(a["longitud_util_minima_broca_mm"] for a in agujeros.values()),
             "sin_choque_adicional": all(
                 a["solape_porta_barrido_mm3"] < 1e-3 for a in agujeros.values()
             ),

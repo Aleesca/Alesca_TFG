@@ -24,6 +24,10 @@ DISPONIBILIDAD_MAQUINA_VDI3423 = 0.996
 DISPONIBILIDAD_MAQUINA_ZF = 0.980
 FRACCION_MANUAL_UTILIZABLE = 0.85
 CALIDAD_HIPOTESIS = 0.9905968694455594
+BROCA_OP60_DIAMETRO_MM = 5.0
+BROCA_OP60_UTIL_MM = 140.0  # >= 138 mm útiles (28xD) para superar el umbral 137,628 mm de CIG-5-1
+BROCA_OP60_SALIDA_MM = 3.0
+BROCA_OP60_ENTRADA_MM = 3.5
 RECURSOS_MANUALES_CIG = frozenset({"recepcion_ciguenal", "control_final_OP140"})
 # Reserva N-1 validada en DES (Fase 1) frente al techo estático 99,6 %.
 RESERVA_DES_N_MENOS_1 = {
@@ -51,10 +55,14 @@ def main():
     gal_nets = datos.load(CONCESION, pointer="/option_c_4straight_approved")
     brida = datos.load(BRIDA)
 
-    # OP-60: 4 taladros rectos pasantes Ø5 mm con CoroDrill 865 (vc=80 m/min, f=0,22 mm/rev)
-    vf_op60 = (1000.0 * 80.0 / (math.pi * 5.0)) * 0.22
+    # OP-60: 4 taladros rectos pasantes Ø5 mm con broca ≥ 138 mm útiles (140 mm, 28xD)
+    vc_op60 = 80.0
+    f_op60 = 0.22
+    n_op60 = 1000.0 * vc_op60 / (math.pi * BROCA_OP60_DIAMETRO_MM)
+    vf_op60 = n_op60 * f_op60
     recorrido_op60_mm = sum(
-        n["length_through_semi_mm"] + 6.5 for n in gal_nets
+        n["length_through_semi_mm"] + BROCA_OP60_ENTRADA_MM + BROCA_OP60_SALIDA_MM
+        for n in gal_nets
     )  # +3,5 entrada +3,0 salida
     t_taladro_op60 = 60.0 * recorrido_op60_mm / vf_op60
     t_fresado_asiento_op60 = (
@@ -89,7 +97,7 @@ def main():
             "operario_s": 110.0,
             "lote_prep": 200,
             "prep_lote_s": 900.0,
-            "base": "100 % visual, dureza HBW y plantillas/escaneado + amortización UT/MT y probeta sacrificable por lote.",
+            "base": "100 % visual, dureza HBW y plantillas/escaneado + amortización UT/MT y cupón/probeta testigo de colada suministrada aparte en certificado 3.1 (distinta de las 304 metalografías de proceso OP-70/80).",
         },
         {
             "op": "OP-20",
@@ -165,7 +173,20 @@ def main():
             "operario_s": 15.0,
             "lote_prep": 1000,
             "prep_lote_s": 900.0,
-            "base": f"4 recorridos medidos en Fusion ({recorrido_op60_mm:.2f} mm totales c/desahogo), CoroDrill 865 vc=80 m/min, f=0,22 mm/rev + 4 asientos de entrada.",
+            "herramienta_estudio": {
+                "referencia_tipo": "CoroDrill 865 / broca profunda Ø5 >= 138 mm útiles con refrigeración interior",
+                "diametro_mm": BROCA_OP60_DIAMETRO_MM,
+                "longitud_util_mm": BROCA_OP60_UTIL_MM,
+                "relacion_L_D": round(BROCA_OP60_UTIL_MM / BROCA_OP60_DIAMETRO_MM, 1),
+                "entrada_mm": BROCA_OP60_ENTRADA_MM,
+                "salida_mm": BROCA_OP60_SALIDA_MM,
+                "refrigeracion_interior_obligatoria": True,
+            },
+            "base": (
+                f"4 recorridos medidos en Fusion ({recorrido_op60_mm:.2f} mm totales c/desahogo), "
+                f"broca Ø{BROCA_OP60_DIAMETRO_MM:.0f} × {BROCA_OP60_UTIL_MM:.0f} mm útiles (~28×D, ≥ 138 mm por CIG-5-1) "
+                f"con refrigeración interior, vc={vc_op60:.0f} m/min, f={f_op60:.2f} mm/rev + 4 asientos de entrada."
+            ),
         },
         {
             "op": "OP-70",
@@ -366,6 +387,50 @@ def main():
         ),
     )
     takt_entradas_s = horas * 3600 / entradas_anuales
+    op60_110_grupo = next(
+        p for p in puestos if p["recurso"] == "centro_taladrado_OP60_110"
+    )
+    carga_op60_110 = op60_110_grupo["carga_equivalente_s_pieza"]
+    u_op60_110 = op60_110_grupo["unidades_condicionadas_eta_A"]
+    cap_3_centros_s = round(
+        u_op60_110 * horas * 3600 * DISPONIBILIDAD_MAQUINA_VDI3423 / entradas_anuales, 3
+    )
+    holgura_op60_110_s = round(cap_3_centros_s - carga_op60_110, 3)
+    t_taladro_max_s = round(t_taladro_op60 + holgura_op60_110_s, 2)
+    vf_min_s = round(60.0 * recorrido_op60_mm / t_taladro_max_s, 1)
+    f_min_vc80 = round(vf_min_s / n_op60, 3)
+    escenarios_28xd = []
+    for nombre_esc, vc_esc, f_esc, cambio_piloto_s in (
+        ("nominal_catalogo_ISOP_GGG80", 80.0, 0.22, 0.0),
+        ("conservador_42CrMo4_QT_f015", 60.0, 0.15, 0.0),
+        ("piloto_separado_mas_f015", 60.0, 0.15, 12.0),
+        ("reduccion_mitad_avance_f011", 80.0, 0.11, 0.0),
+    ):
+        vf_esc = (1000.0 * vc_esc / (math.pi * BROCA_OP60_DIAMETRO_MM)) * f_esc
+        t_tal_esc = 60.0 * recorrido_op60_mm / vf_esc
+        carga_op60_esc = round(
+            t_tal_esc
+            + t_fresado_asiento_op60
+            + t_aux_op60
+            + cambio_piloto_s
+            + 900.0 / 1000.0,
+            2,
+        )
+        carga_comp_esc = round(carga_op60_esc - (t_proceso_op60 + t_aux_op60 + 0.9) + carga_op60_110, 2)
+        u_esc = ceil_units(entradas_anuales, carga_comp_esc, horas, DISPONIBILIDAD_MAQUINA_VDI3423)
+        escenarios_28xd.append(
+            {
+                "escenario": nombre_esc,
+                "vc_m_min": vc_esc,
+                "f_mm_rev": f_esc,
+                "vf_mm_min": round(vf_esc, 1),
+                "cambio_piloto_adicional_s": cambio_piloto_s,
+                "tiempo_taladrado_op60_s": round(t_tal_esc, 2),
+                "carga_compartida_op60_110_s_pieza": carga_comp_esc,
+                "centros_vdi3423_996": u_esc,
+            }
+        )
+
     payload = {
         "alcance": "Balance nominal reproducible de ruta OP-10..OP-140 para el cigüeñal bajo disponibilidad técnica VDI 3423 (A_T=0,996 en máquinas, + reserva N-1 validada en DES para OP-90 y OP-130) y fracción manual utilizable f=0,85 en OP-10 y OP-140; tiempos de corte/inducción/CBN/desbarbado son hipótesis explícitas de estudio sujetas a validación.",
         "programa": {
@@ -399,6 +464,23 @@ def main():
         },
         "operaciones": operaciones,
         "puestos_funcionales": puestos,
+        "contraste_op60_28xd_y_compartido_op110": {
+            "diametro_mm": BROCA_OP60_DIAMETRO_MM,
+            "longitud_util_adoptada_mm": BROCA_OP60_UTIL_MM,
+            "umbral_geometrico_CIG_5_1_mm": 137.628,
+            "relacion_L_D_nominal": round(BROCA_OP60_UTIL_MM / BROCA_OP60_DIAMETRO_MM, 1),
+            "refrigeracion_interior_obligatoria": True,
+            "recorrido_total_cuatro_galerias_mm": round(recorrido_op60_mm, 2),
+            "carga_compartida_base_s_pieza": carga_op60_110,
+            "centros_base_vdi3423": u_op60_110,
+            "techo_3_centros_vdi3423_s_pieza": cap_3_centros_s,
+            "holgura_hasta_4_centro_s_pieza": holgura_op60_110_s,
+            "tiempo_taladrado_max_sin_4_centro_s": t_taladro_max_s,
+            "vf_min_sin_4_centro_mm_min": vf_min_s,
+            "f_min_a_vc80_sin_4_centro_mm_rev": f_min_vc80,
+            "escenarios_sensibilidad_42CrMo4_QT": escenarios_28xd,
+            "vida_util_y_coste_broca": "Sin medida física ni tarifa en Bloque 4.4 (filos/brocas especiales excluidos sin asumir coste cero); las condiciones de partida (80 m/min, 0,22 mm/rev) derivan de cita GGG80 y requieren cualificación en 42CrMo4 +QT junto con presión/filtración de taladrina.",
+        },
         "nota_superacabado_condicional": (
             "Si la rectificadora CBN (OP-90) no garantiza Ra <= 0,25 um de forma estable en las nueve pistas, "
             "se añade una estación dedicada de superacabado por piedra/cinta (OP-95 condicional, ~35–45 s/pieza, 1 unidad condicionada) "

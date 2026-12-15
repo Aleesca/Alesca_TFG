@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import heapq
 from copy import deepcopy
 from decimal import ROUND_HALF_UP, Decimal
 from html import escape
@@ -10,11 +11,17 @@ from math import ceil, hypot, isclose
 
 import almacen_datos as datos
 import calcular_encaje_espacial_iu as iu
+from _encaje_iu_grafo import (
+    _aisle_centerline,
+    _build_aisle_crossings,
+    _port_on_adjacent_aisle,
+)
 from calcular_almacenamiento_preliminar import disponer
 from calcular_aparcamiento_operativo import DESTINO as APARCAMIENTO_OPERATIVO
 from contrastar_continuidad_fabricacion import ENCAJE, TRAMOS
 from planos_bloque_social import ESTILOS_PLANOS_SOCIALES, render_planos_sociales
 from simulacion_determinista import simulacion_determinista as det
+from simular_cobertura_turno_u45 import VELOCIDAD_PEATON_M_S
 from simular_reparto_local_culata import (
     DESTINO as REPARTO_CULATA,
 )
@@ -24,6 +31,7 @@ from simular_reparto_local_culata import (
     simular_reparto_local,
 )
 from validar_sup08 import DESTINO as VALIDACION_SUP08
+from validar_sup08 import M2_ACCESIBLE, M2_INODORO, M2_LAVABO
 
 ROOT = iu.ROOT
 DESTINO = ROOT / "data/distribucion-planta/resultados/encaje-comercial.json"
@@ -54,6 +62,26 @@ FONDO_PATIO_BASE_M = 32.0
 BANDA_ESPERA_EXT_M = 4.0
 VIAL_PCI_M = 6.0
 PASO_PEATONAL_SUR_M = 2.0
+
+# Segundo núcleo de aseos de taller (U-45): ubicaciones libres comparadas
+ASEO_TALLER_ID = "ASEO-T2"
+CANDIDATOS_ASEO_TALLER = (
+    {"id": "junto_expedicion", "x_m": 60.6, "y_m": 67.4, "puerta_m": (63.6, 71.4), "pasillo": "TRUNK-DIV-W"},
+    {"id": "junto_tapa", "x_m": 71.6, "y_m": 33.5, "puerta_m": (74.6, 37.5), "pasillo": "TRUNK-AL-C"},
+    {"id": "esquina_noroeste", "x_m": 41.4, "y_m": 116.8, "puerta_m": (44.9, 116.8), "pasillo": "TRUNK-MID1"},
+)
+ASEO_TALLER_LADOS_M = (6.0, 4.0)
+ASEO_TALLER_CABINAS = {"estandar": 2, "accesibles": 1}
+ASEO_TALLER_VESTIBULO_M2 = 10.0
+PUERTA_SUP08_M = (150.5, 26.0)
+ORIGENES_CRITICOS = ("OP-10", "OP-140", "REC-AL-1", "TAP-")
+
+# Retención de tapas: bastidor de estudio y picos del piloto
+PIEZAS_BASTIDOR = 12
+BASTIDOR_FRENTE_M = 1.0
+BASTIDOR_FONDO_M = 1.2
+HOLGURA_BASTIDORES_M = 0.10
+PICOS_Q_TAP_PIEZAS = {"A996_base": 72, "A980_ZF": 67}
 
 
 def construir_programa_comercial(canonical: dict) -> dict:
@@ -114,7 +142,7 @@ def construir_programa_comercial(canonical: dict) -> dict:
         if item["id"] == "Q-CIG-FIN":
             nuevo["superficie_m2"] = 30.0
             nuevo["lados_m"] = [4.0, 7.5]
-            nuevo["nota"] = "Cuarentena final cigüeñales (4,0 × 7,5 m, 7 bastidores en 1 fila, cubre pico 62 pz)"
+            nuevo["nota"] = "Cuarentena final cigüeñales (4,0 × 7,5 m, 6 bastidores en 1 fila con holgura, cubre pico 62 pz)"
         cuarentenas_nuevas.append(nuevo)
 
     prog = deepcopy(prog45)
@@ -388,6 +416,301 @@ def build_layout_U45_com(base_i45: dict) -> dict:
         "superficie_construida_total_m2": round(bruta + 1440.0, 2),
         "relacion_aspecto": round(largo / ancho, 3),
         "elementos": items,
+    }
+
+
+def bloque_aseo_taller(candidato: dict) -> dict:
+    """Construye el recinto del núcleo de taller en la ubicación indicada."""
+    return iu._block(
+        ASEO_TALLER_ID,
+        "support",
+        candidato["x_m"],
+        candidato["y_m"],
+        *ASEO_TALLER_LADOS_M,
+        "ped_only",
+        "personas",
+        label="Aseos de taller",
+    )
+
+
+def _distancia_a_rect(punto: tuple[float, float], b: dict) -> float:
+    """Distancia ortogonal desde un punto de pasillo al borde de un bloque."""
+    return max(b["x_m"] - punto[0], 0.0, punto[0] - b["x_m"] - b["ancho_m"]) + max(
+        b["y_m"] - punto[1], 0.0, punto[1] - b["y_m"] - b["alto_m"]
+    )
+
+
+def trazar_ruta_peatonal(
+    layout: dict, origen_id: str, puerta: tuple[float, float], pasillo: str | None
+) -> dict:
+    """Ruta más corta desde un puesto a SUP-08 (pasillo=None) o a un núcleo.
+
+    Se camina por troncales y corredores peatonales; un ramal de máquinas solo
+    sirve para salir del puesto que linda con él. SUP-08 se une a la nave por
+    los cruces catalogados. La ruta acaba en la puerta, sin recorrido interior.
+    """
+    by_id = {e["id"]: e for e in layout["elementos"]}
+    origen = by_id[origen_id]
+    lineas, puertos = [], []
+    for a in layout["elementos"]:
+        if a["categoria"] != "aisle" or min(a["ancho_m"], a["alto_m"]) < 4.19:
+            continue
+        linea = (a["id"], _aisle_centerline(a), a)
+        puerto = _port_on_adjacent_aisle(origen, linea)
+        if a["id"].startswith("TRUNK-") or puerto is not None:
+            lineas.append(linea)
+        if puerto is not None:
+            puertos.append((a["id"], puerto))
+    puntos: dict[str, set] = {a[0]: set() for a in lineas}
+    aristas = [(u, v, w) for u, v, w in _build_aisle_crossings(lineas, puntos)]
+    for aid, puerto in puertos:
+        puntos[aid].add(puerto)
+
+    def _manhattan(u: tuple, v: tuple) -> float:
+        return abs(u[0] - v[0]) + abs(u[1] - v[1])
+
+    if pasillo is None:
+        # PED-PROD-W -> PED-SUP-N -> PED-E, con salida a troncales en cada cruce
+        cruces = {
+            c["id"]: tuple(c["ubicacion_m"])
+            for c in _catalogar_cruces_comerciales()["U-45"]["cruces"]
+        }
+        x_oeste = _aisle_centerline(by_id["PED-PROD-W"])[1]
+        y_norte = _aisle_centerline(by_id["PED-SUP-N"])[1]
+        x_este = _aisle_centerline(by_id["PED-E"])[1]
+        recorrido = [puerta, (x_oeste, puerta[1]), (x_oeste, y_norte)]
+        social = cruces["CR-U-COM-05"]
+        puntos["TRUNK-AL-C"].add(social)
+        anterior = (x_este, y_norte)
+        recorrido_este = [(x_oeste, y_norte), anterior]
+        aristas.append(((x_oeste, y_norte), social, _manhattan((x_oeste, y_norte), social)))
+        for cruce, troncal in (
+            ("CR-U-COM-06", "TRUNK-SEP-FE"),
+            ("CR-U-COM-07", "TRUNK-CIG-M"),
+            ("CR-U-COM-08", "TRUNK-N"),
+        ):
+            actual = cruces[cruce]
+            fin = (by_id[troncal]["x_m"] + by_id[troncal]["ancho_m"], actual[1])
+            puntos[troncal].add(fin)
+            aristas.append((actual, fin, _manhattan(actual, fin)))
+            recorrido_este.append(actual)
+            anterior = actual
+        for tramo in (recorrido, recorrido_este):
+            aristas += [(u, v, _manhattan(u, v)) for u, v in pairwise(tramo)]
+        destino = puerta
+    else:
+        orientacion, eje, _, _ = _aisle_centerline(by_id[pasillo])
+        sobre_eje = (puerta[0], eje) if orientacion == "H" else (eje, puerta[1])
+        puntos[pasillo].add(sobre_eje)
+        aristas.append((sobre_eje, puerta, _manhattan(sobre_eje, puerta)))
+        destino = puerta
+
+    for aid, (orientacion, _, _, _), _ in lineas:
+        k = 0 if orientacion == "H" else 1
+        ordenados = sorted(puntos[aid], key=lambda p, k=k: p[k])
+        aristas += [(u, v, _manhattan(u, v)) for u, v in pairwise(ordenados)]
+
+    grafo: dict[tuple, list] = {}
+    for u, v, w in aristas:
+        if u != v:
+            grafo.setdefault(u, []).append((v, w))
+            grafo.setdefault(v, []).append((u, w))
+
+    dist = {p: _distancia_a_rect(p, origen) for _, p in puertos}
+    previo: dict[tuple, tuple] = {}
+    cola = [(d, p) for p, d in dist.items()]
+    heapq.heapify(cola)
+    while cola:
+        d, u = heapq.heappop(cola)
+        if d > dist[u] + 1e-9:
+            continue
+        for v, w in grafo.get(u, []):
+            if d + w + 1e-9 < dist.get(v, float("inf")):
+                dist[v] = d + w
+                previo[v] = u
+                heapq.heappush(cola, (d + w, v))
+
+    camino = [destino]
+    while camino[-1] in previo:
+        camino.append(previo[camino[-1]])
+    metros = dist[destino]
+    return {
+        "metros": round(metros, 2),
+        "ida_s": round(metros / VELOCIDAD_PEATON_M_S, 1),
+        "ida_vuelta_s": round(2 * metros / VELOCIDAD_PEATON_M_S, 1),
+        "trazado_m": [[round(x, 2), round(y, 2)] for x, y in reversed(camino)],
+    }
+
+
+def evaluar_aseos_taller(layout: dict) -> dict:
+    """Compara ubicaciones del segundo núcleo y traza rutas antes y después."""
+    base = [e for e in layout["elementos"] if e["id"] != ASEO_TALLER_ID]
+    sup08 = next(e for e in base if e["id"] == "SUP-08-PB")
+    origenes = [
+        e["id"]
+        for e in base
+        if e["categoria"] == "prod" or e["id"] in {"SUP-03", "SUP-04"}
+    ]
+    antes = {
+        o: trazar_ruta_peatonal(layout, o, PUERTA_SUP08_M, None) for o in origenes
+    }
+
+    candidatos = []
+    for candidato in CANDIDATOS_ASEO_TALLER:
+        variante = dict(layout, elementos=[*base, bloque_aseo_taller(candidato)])
+        iu._check_envelope_and_overlaps(
+            variante["elementos"], layout["largo_m"], layout["ancho_m"], layout["id"]
+        )
+        rutas = []
+        for o in origenes:
+            nucleo = trazar_ruta_peatonal(
+                variante, o, candidato["puerta_m"], candidato["pasillo"]
+            )
+            usa_nucleo = nucleo["metros"] < antes[o]["metros"]
+            bloque = next(e for e in base if e["id"] == o)
+            rutas.append(
+                {
+                    "origen": o,
+                    "grupo_critico": o.startswith(ORIGENES_CRITICOS),
+                    "recta_a_sup08_m": round(
+                        hypot(
+                            max(0.0, sup08["x_m"] - bloque["x_m"] - bloque["ancho_m"], bloque["x_m"] - sup08["x_m"] - sup08["ancho_m"]),
+                            max(0.0, sup08["y_m"] - bloque["y_m"] - bloque["alto_m"], bloque["y_m"] - sup08["y_m"] - sup08["alto_m"]),
+                        ),
+                        2,
+                    ),
+                    "antes": antes[o],
+                    "a_nucleo": nucleo,
+                    "destino": ASEO_TALLER_ID if usa_nucleo else "SUP-08-PB",
+                    "despues": nucleo if usa_nucleo else antes[o],
+                }
+            )
+        candidatos.append(
+            {
+                "id": candidato["id"],
+                "candidato": candidato,
+                "criticos_max_m": max(r["despues"]["metros"] for r in rutas if r["grupo_critico"]),
+                "todos_max_m": max(r["despues"]["metros"] for r in rutas),
+                "rutas": rutas,
+            }
+        )
+
+    elegido = min(candidatos, key=lambda c: (c["criticos_max_m"], c["todos_max_m"]))
+    largo, alto = ASEO_TALLER_LADOS_M
+    requerida = round(
+        ASEO_TALLER_CABINAS["estandar"] * (M2_INODORO + M2_LAVABO)
+        + ASEO_TALLER_CABINAS["accesibles"] * (M2_ACCESIBLE + M2_LAVABO)
+        + ASEO_TALLER_VESTIBULO_M2,
+        1,
+    )
+    return {
+        "criterio_red": (
+            "Troncales y corredores peatonales; ramales solo para salir del puesto "
+            "contiguo; SUP-08 por los cruces CR-U-COM-05..08; sin recorrido interior."
+        ),
+        "velocidad_m_s": VELOCIDAD_PEATON_M_S,
+        "criterio_eleccion": "Menor ida máxima desde OP-10, OP-140, REC-AL-1 y tapa.",
+        "candidatos": [
+            {k: c[k] for k in ("id", "criticos_max_m", "todos_max_m")}
+            for c in candidatos
+        ],
+        "nucleo": {
+            "id": ASEO_TALLER_ID,
+            "ubicacion": elegido["id"],
+            "x_m": elegido["candidato"]["x_m"],
+            "y_m": elegido["candidato"]["y_m"],
+            "ancho_m": largo,
+            "alto_m": alto,
+            "superficie_m2": round(largo * alto, 2),
+            "superficie_requerida_m2": requerida,
+            "puerta_m": list(elegido["candidato"]["puerta_m"]),
+            "pasillo_de_acceso": elegido["candidato"]["pasillo"],
+            "cabinas": ASEO_TALLER_CABINAS,
+            "uso": "Cabinas completas con lavabo, cierre propio y uso separado.",
+            "ventilacion": "Prevista extracción mecánica propia a cubierta; caudal sin dimensionar.",
+            "saneamiento": "Recinto interior: trazado hasta la red, pendiente o bombeo sin definir.",
+        },
+        "rutas": elegido["rutas"],
+    }
+
+
+def ubicar_bastidores_q_tap(layout: dict) -> dict:
+    """Sitúa bastidores en Q-TAP con retirada frontal desde un pasillo, sin moverse otros."""
+    by_id = {e["id"]: e for e in layout["elementos"]}
+    q = by_id["Q-TAP"]
+    paso = BASTIDOR_FRENTE_M + HOLGURA_BASTIDORES_M
+
+    def _caben(longitud: float) -> int:
+        return int((longitud + HOLGURA_BASTIDORES_M + 1e-9) // paso)
+
+    posiciones = [
+        {
+            "frente": "BR-AL2S",
+            "x_m": round(q["x_m"] + q["ancho_m"] - BASTIDOR_FONDO_M, 2),
+            "y_m": round(q["y_m"] + i * paso, 2),
+            "ancho_m": BASTIDOR_FONDO_M,
+            "alto_m": BASTIDOR_FRENTE_M,
+        }
+        for i in range(_caben(q["alto_m"]))
+    ] + [
+        {
+            "frente": "TRUNK-S-AL",
+            "x_m": round(q["x_m"] + i * paso, 2),
+            "y_m": q["y_m"],
+            "ancho_m": BASTIDOR_FRENTE_M,
+            "alto_m": BASTIDOR_FONDO_M,
+        }
+        for i in range(_caben(q["ancho_m"] - BASTIDOR_FONDO_M))
+    ]
+
+    def _solapan(a: dict, b: dict) -> bool:
+        return (
+            min(a["x_m"] + a["ancho_m"], b["x_m"] + b["ancho_m"]) - max(a["x_m"], b["x_m"]) > 1e-6
+            and min(a["y_m"] + a["alto_m"], b["y_m"] + b["alto_m"]) - max(a["y_m"], b["y_m"]) > 1e-6
+        )
+
+    for i, pos in enumerate(posiciones):
+        pasillo = by_id[pos["frente"]]
+        if pos["frente"] == "BR-AL2S":
+            inicio = pos["x_m"] + pos["ancho_m"]
+            retirada = dict(pos, x_m=inicio, ancho_m=pasillo["x_m"] - inicio)
+            cubierto = (
+                pasillo["y_m"] <= pos["y_m"]
+                and pos["y_m"] + pos["alto_m"] <= pasillo["y_m"] + pasillo["alto_m"]
+            )
+        else:
+            fin = pasillo["y_m"] + pasillo["alto_m"]
+            retirada = dict(pos, y_m=fin, alto_m=pos["y_m"] - fin)
+            cubierto = (
+                pasillo["x_m"] <= pos["x_m"]
+                and pos["x_m"] + pos["ancho_m"] <= pasillo["x_m"] + pasillo["ancho_m"]
+            )
+        dentro = (
+            q["x_m"] <= pos["x_m"]
+            and pos["x_m"] + pos["ancho_m"] <= q["x_m"] + q["ancho_m"] + 1e-9
+            and q["y_m"] <= pos["y_m"]
+            and pos["y_m"] + pos["alto_m"] <= q["y_m"] + q["alto_m"] + 1e-9
+        )
+        otros = [p for j, p in enumerate(posiciones) if j != i]
+        bloques = [e for e in layout["elementos"] if e["id"] not in {"Q-TAP", pos["frente"]}]
+        if not dentro or not cubierto or any(_solapan(pos, p) for p in otros):
+            raise ValueError(f"Bastidor {i + 1} de Q-TAP mal situado")
+        if any(_solapan(retirada, b) for b in [*otros, *bloques]):
+            raise ValueError(f"Bastidor {i + 1} de Q-TAP sin retirada libre")
+
+    requeridos = {k: ceil(v / PIEZAS_BASTIDOR) for k, v in PICOS_Q_TAP_PIEZAS.items()}
+    return {
+        "bastidor_frente_fondo_m": [BASTIDOR_FRENTE_M, BASTIDOR_FONDO_M],
+        "piezas_por_bastidor": PIEZAS_BASTIDOR,
+        "holgura_entre_bastidores_m": HOLGURA_BASTIDORES_M,
+        "posiciones": posiciones,
+        "capacidad_bastidores": len(posiciones),
+        "capacidad_piezas": len(posiciones) * PIEZAS_BASTIDOR,
+        "fila_unica_con_holgura_bastidores": _caben(q["alto_m"]),
+        "picos_piezas": PICOS_Q_TAP_PIEZAS,
+        "bastidores_requeridos": requeridos,
+        "cumple": len(posiciones) >= max(requeridos.values()),
+        "condicion": "Falta verificar el pasillo de maniobra del equipo de retirada y la parada en el ramal.",
     }
 
 
@@ -899,6 +1222,23 @@ def calcular() -> dict:
         "U-45": build_layout_U45_com(base_i45),
     }
 
+    # El segundo núcleo de aseos de taller solo se implanta en la referencia U-45
+    aseos = evaluar_aseos_taller(layouts_raw["U-45"])
+    elegido = next(
+        c for c in CANDIDATOS_ASEO_TALLER if c["id"] == aseos["nucleo"]["ubicacion"]
+    )
+    layouts_raw["U-45"]["elementos"].append(bloque_aseo_taller(elegido))
+    programas = {
+        "I-45": programa,
+        "U-45": dict(
+            programa,
+            apoyos=[
+                *programa["apoyos"],
+                {"id": ASEO_TALLER_ID, "superficie_m2": aseos["nucleo"]["superficie_m2"]},
+            ],
+        ),
+    }
+
     nets = {}
     geoms = {}
     validaciones = {}
@@ -907,7 +1247,7 @@ def calcular() -> dict:
     cruces = _catalogar_cruces_comerciales()
 
     for key, layout in layouts_raw.items():
-        validaciones[key] = iu.validate_layout(layout, programa)
+        validaciones[key] = iu.validate_layout(layout, programas[key])
         separaciones[key] = _verificar_segregacion_y_cul01(layout)
         nets[key] = iu.build_aisle_graph_and_distances(layout)
         traspasos[key] = _recalcular_traspasos_cul01(layout, nets[key]["distancia_fn"])
@@ -1016,6 +1356,8 @@ def calcular() -> dict:
             "superficie_neta_construida_m2": programa["superficie_funcional_construida_total_m2"],
         },
         "layouts": layouts_salida,
+        "aseos_taller": aseos,
+        "retencion_q_tap": ubicar_bastidores_q_tap(layouts_raw["U-45"]),
         "intralogistica_y_distancias": {
             "resumen_recorridos_totales_cuantificados": resumen_od,
             "matriz_origen_destino": pares_od,
@@ -1069,6 +1411,25 @@ def _render_aparcamiento_u45() -> str:
     )
 
 
+def _nota_aseos_y_q_tap(resultado: dict) -> str:
+    """Resume en el plano el núcleo de taller y la retención de tapas."""
+    aseos = resultado["aseos_taller"]
+    nucleo = aseos["nucleo"]
+    q_tap = resultado["retencion_q_tap"]
+    antes = max(r["antes"]["ida_s"] for r in aseos["rutas"] if r["grupo_critico"])
+    despues = max(r["despues"]["ida_s"] for r in aseos["rutas"] if r["grupo_critico"])
+    todos = max(r["despues"]["ida_s"] for r in aseos["rutas"])
+    return (
+        f'<p><strong>Aseos de taller.</strong> Segundo núcleo de {nucleo["ancho_m"]:g} × '
+        f'{nucleo["alto_m"]:g} m junto a expedición. La ida máxima desde OP-10, OP-140, '
+        f"recepción y tapa pasa de {antes:.0f} a {despues:.0f} s; en el conjunto de "
+        f"puestos queda en {todos:.0f} s.</p>"
+        f'<p><strong>Q-TAP.</strong> {q_tap["capacidad_bastidores"]} bastidores '
+        f'({q_tap["capacidad_piezas"]} piezas) con retirada frontal desde BR-AL2S y '
+        "TRUNK-S-AL; falta verificar la maniobra del equipo.</p>"
+    )
+
+
 def render(resultado: dict) -> str:
     """Genera el plano comparativo HTML/SVG a escala para I-45-COM y U-45-COM."""
     apoyos = datos.load(ENCAJE, pointer="/programa_espacial/apoyos")
@@ -1107,11 +1468,7 @@ def render(resultado: dict) -> str:
                 '<p><strong>SUP-03.</strong> Cabinas de extracción segregadas EXT-AL (aluminio) '
                 'y EXT-FE (acero). <strong>OP-20.</strong> Torno con cargador pórtico integrado '
                 'de doble pinza.</p>'
-                '<p><strong>Q-TAP.</strong> El pico de retención es de 72 piezas en A996_base '
-                'y 67 en A980_ZF. El recinto de 4,0 × 5,0 m (20 m²) admite la huella de '
-                '7,2 m² de los seis bastidores de estudio. Queda por detallar la doble fila '
-                'o el soporte, con espacio de maniobra y lotes segregados. Con cinco huecos '
-                'en fila única se agotaría la retención y Calidad detendría el avance.</p>'
+                + _nota_aseos_y_q_tap(resultado)
             )
         secciones.append(
             f"<section><h2>{escape(key)} comercial ({escape(roles[key])}) · {plano['largo_m']:g} × {plano['ancho_m']:g} m "

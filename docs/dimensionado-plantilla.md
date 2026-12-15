@@ -6,8 +6,8 @@ y **plantilla total en nómina**. Para `U-45` se adopta una
 de **88 personas por turno (79 directos y 9 indirectos)** tras la
 [automatización intralogística con AGV/AMR](intralogistica-automatizada.md)
 (frente al antecedente tripulado de `102` personas/turno con `16` conductores). El
-[cálculo de nómina anual](#equivalencia-en-nómina) requiere la jornada
-aplicable, las ausencias y el cuadrante de relevos.
+[cuadrante anual por rol](#cuadrante-anual-por-rol) da **289 personas en nómina
+sin ausencias adicionales** y `303–309` con ellas.
 
 Para avanzar con el modelo existe además una **cobertura conservadora
 ejecutable H-RES-01**: reserva personas durante todo el ciclo y la preparación,
@@ -54,7 +54,7 @@ sustituyen estos atributos físicos.
 | Orden y frecuencia de intervenciones | Comprobar colisiones y acoplamiento | Cronogramas de estudio con hipótesis documentadas |
 | Preparaciones por grupo y atención | Imputar una vez cada reglaje | [Desglose de estudio](rutas-fabricacion.md#desglose-del-método-humano-controles-de-culata-reglajes-y-op-20) |
 | Desplazamientos, habilitaciones y reparto | Dimensionar grupos compartidos | Hipótesis del [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial) |
-| Calendarios, descansos y relevos | Convertir carga en cobertura por turno | Pausas y relevos simulados; cuadrante anual pendiente |
+| Calendarios, descansos y relevos | Convertir carga en cobertura por turno | Pausas simuladas y [cuadrante anual por rol](#cuadrante-anual-por-rol); sin fechas ni nombres |
 | Fallos y reparación por especialidad | Dimensionar mantenedores y esperas | Sin parámetros de planta trazables |
 | Viajes, cargas y recorridos | Dimensionar medios y conductores | [Contraste de manutención](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales) y conciliación por turno |
 
@@ -120,7 +120,8 @@ La salida `/plantilla_entrada` de `dimensionado-plantilla.json` fija
 **`lista_para_simular = true`** (`36` campos operativos completos a partir de
 `cobertura-turno-u45.json` y `metodo-humano-sup03.json`), dejando los **`3`
 campos de nómina anual** (`personas`, `jornada_anual_individual_h`,
-`ausencia_no_incluida_en_jornada`) en `null`.
+`ausencia_no_incluida_en_jornada`) en `null`: la nómina se calcula en el
+[cuadrante anual](#cuadrante-anual-por-rol).
 
 ### Cobertura real por turno sobre `U-45` comercial
 
@@ -137,7 +138,8 @@ desplazamientos a `1,2 m/s` en `U-45-COM` y `8` oleadas de pausa de `20 min/turn
   pz/h`, espera `78,1 s/pz`, `27,50 h-p` desplazamiento). En el [piloto
   integrado](criterio-modelado-evaluacion.md#ajuste-de-operación-de-cul-03)
   (`8+19+18` dedicado y manutención finita), `2` de las `41` personas de `CUL`
-  pasan dedicadas a `CUL-03` (`39+2`).
+  pasan dedicadas a `CUL-03` (`39+2`). En esta ventana corta, ese reparto exige
+  [relevar sus pausas](#ausencias-y-sustituciones-por-competencia).
 - **`dedicado_86_turno_real` (`86` + `9` = `95`) y sensibilidad `91` (`100`):**
   mantienen caudales `53,34 / 53,22 / 56,73` y `53,56 / 53,19 / 56,65 pz/h` con
   mayor dotación directa frente al grupo polivalente `79`.
@@ -161,6 +163,52 @@ detalle en `cobertura-turno-u45.json#/resumen_plantilla_turno` e
 `1.517,3 h/año` de tapa en `SUP-03` son carga de laboratorio, no horas humanas
 acreditadas; ingeniería, administración (`P2/P3`), visitas y limpieza quedan
 fuera de este informe.
+
+#### Ausencias y sustituciones por competencia
+
+El mismo ensayo (`--pointer /ausencias_y_sustituciones`) retira una persona de
+cada grupo, con `2` fijas en `CUL-03`. Competencias de estudio: la recepción
+común de Al se cubre desde `CUL` o `TAP`; `CUL` y `TAP`, desde recepción;
+lavado, desde `CUL`; la célula Fe solo desde Fe. La tabla da la holgura de la
+familia más lenta frente a `53,805 pz/h`, en porcentaje:
+
+| Directos y pausa de lavado | Completa | Falta recepción | Falta `CUL` | Falta `TAP` | Falta `CIG` | Falta lavado |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `79`, sin relevo | `−0,37` | `−0,44` | `−0,51` | `−0,37` | `−0,37` | `−35,70` |
+| `79`, relevada desde `CUL` | **`+0,65`** | `+0,71` | `+0,57` | `+0,65` | `+0,65` | `−32,85` |
+| `73`, sin relevo | `−3,85` | `−3,56` | `−7,84` | `−3,85` | `−3,85` | `−35,70` |
+| `73`, relevada desde `CUL` | `−3,69` | `−2,87` | `−7,44` | `−3,69` | `−3,69` | `−32,85` |
+
+- Con `79` hay que **relevar las pausas de `CUL-03`** (`40 min` por turno de una
+  persona de `CUL`, sin contratar) y **cubrir siempre una ausencia de lavado**
+  desde `CUL`. Con ambas reglas, cualquier ausencia aislada cumple.
+- `73` directos no cumplen en ningún caso.
+- El margen de culata es inferior al `1 %`. Las diferencias de décimas entre
+  columnas dependen de la secuencia de la ventana y no indican que una ausencia
+  mejore el caudal.
+
+#### Recorridos y salida al aseo
+
+El ensayo supone que cada persona polivalente recorre la mitad de la distancia
+entre centroides de recursos. Con la distancia Manhattan entera, y con un
+trayecto al aseo por persona y turno según las
+[rutas del encaje](distribucion-planta.md#segundo-núcleo-de-aseos-de-taller)
+(sin tiempo de uso, supuesto de estudio), quedan estas holguras con la pausa de
+lavado relevada (`--pointer /recorridos`):
+
+| Caso | `79` directos | `73` directos |
+| --- | ---: | ---: |
+| Base | `+0,65 %` | `−3,69 %` |
+| Recorrido entero entre puestos | **`−0,08 %`** | `−11,90 %` |
+| Aseo solo en `SUP-08` | `+0,69 %` | `−3,88 %` |
+| Con el segundo núcleo `ASEO-T2` | `+0,63 %` | `−3,77 %` |
+| Trayecto anual de directos, solo `SUP-08` → con `ASEO-T2` | `2.735,4` → `1.606,7 h` | `2.527,1` → `1.492,9 h` |
+
+El cumplimiento de `79` **depende de que la polivalencia se organice en
+subzonas**: con recorridos enteros culata queda un `0,08 %` por debajo. El
+segundo núcleo ahorra trayecto, pero su efecto sobre el caudal no se distingue
+en esta ventana. Siguen a más de `90 s` de ida `OP-60/110`, `OP-70`, `OP-80` y
+`SUP-04` (`219,8–281,0 s` de ida y vuelta).
 
 ### Mantenedores y manutención
 
@@ -210,9 +258,30 @@ de reparación de los vehículos y el apoyo del proveedor.
   (`22,33–65,41 min` de espera media) o divergencia (`1.223` fallos pendientes en `100/0`) bajo
   `preventivo_protegido`.
 
+**Preventivo compartido y apoyo externo.** Si mecánico y eléctrico también
+hacen preventivo cuando no tienen correctivo, con `20 min` de pausa escalonada
+por técnico, las `4.148,5 h` se ejecutan enteras. El apoyo externo se ensaya
+como sensibilidad: repara lo que sigue en cola a `1 h` o `4 h`. Resultados de
+`A980_ZF` para repartos mec./eléc. `50/50`, `70/30` y `100/0`:
+
+| Política | Preventivo diferido (h) | Espera media (min) | Horas externas | Disponibilidad resultante (%) |
+| --- | --- | --- | --- | --- |
+| Correctivo prioritario, solo polivalente | `431,8 / 723,1 / 1.829,4` | `22,33 / 28,27 / 65,41` | `0` | `96,92 / 96,67 / 95,12` |
+| Compartido | `0` | `25,54 / 30,47 / 58,46` | `0` | `96,79 / 96,58 / 95,41` |
+| Compartido y externo a `1 h` | `0` | `16,75 / 17,95 / 23,25` | `679,2 / 781,4 / 1.126,2` | `97,16 / 97,11 / 96,88` |
+| Compartido y externo a `4 h` | `0` | `25,36 / 30,06 / 52,82` | `5,5 / 7,8 / 77,0` | `96,79 / 96,59 / 95,64` |
+
+En estas filas no quedan averías pendientes al cierre. La disponibilidad
+resultante es `MTTF / (MTTF + espera + desplazamiento + reparación)`. La
+reparación activa ya está en el `98,0 %` de entrada y el preventivo en turno no
+se suma como parada. En `A996_base` (entrada `99,6 %`) las tres políticas
+cumplen el preventivo y quedan en `99,49–99,53 %`.
+
 Los tres mantenedores se sostienen para `A996_base` (con preventivo mayor fuera
-de turno); siguen pendientes los fallos reales por especialidad y los plazos de
-apoyo OEM.
+de turno). Con `A980_ZF`, **ni el apoyo externo a `1 h` recupera el `98 %`** que
+usa la producción: falta llevar esa pérdida al modelo de capacidad. Siguen
+pendientes los fallos reales por especialidad y los plazos de apoyo OEM. Las
+`4.844,0 h/año` fuera de turno no entran en esta cola.
 
 #### Manutención
 
@@ -220,8 +289,35 @@ La [intralogística automatizada](intralogistica-automatizada.md) asigna los
 flujos repetitivos de almacén `5N` y suministro a línea a `23` AGV/AMR físicos
 (`18` activos y `5` en reserva). La nómina de manutención recoge una bolsa
 polivalente de **`2` conductores residuales/turno** para los muelles, los
-retornables, los residuos, los consumibles y las incidencias. Se estudia un
-tercer conductor como sensibilidad. El antecedente tripulado tenía `16`.
+retornables, los residuos, los consumibles y las incidencias. El antecedente
+tripulado tenía `16`.
+
+##### Dos frente a tres conductores
+
+El [contraste](../scripts/plantilla/contrastar_conductores_residuales.py)
+(`conductores-residuales-u45.json`, `24` réplicas de `235` jornadas, mismos
+camiones para ambas dotaciones) usa el DES de muelles `2 IN + 2 OUT` con vacíos,
+residuos, la bolsa de `1.500 h/año` de consumibles e incidencias y pausas. Cada
+celda da `2 / 3` conductores:
+
+| Escenario de muelle | Uso con pausas (%) | Camión espera conductor, media (min) | Espera de camión p95 (min) | Servicio auxiliar p95 (min) | Servicio auxiliar máx. (min) |
+| --- | --- | --- | --- | --- | --- |
+| Normal | `65,6 / 45,1` | `1,13 / 0,06` | `5,85 / 5,93` | `14,8 / 0,0` | `73 / 24` |
+| Incidencias de tráfico | `67,0 / 46,1` | `2,21 / 0,26` | `9,26 / 9,33` | `31,4 / 1,6` | `139 / 61` |
+| Avería de muelle | `65,6 / 45,1` | `1,15 / 0,06` | `5,84 / 5,95` | `15,1 / 0,0` | `65 / 17` |
+| Estrés combinado | `72,5 / 49,8` | `2,93 / 0,36` | `16,45 / 16,31` | `43,0 / 4,5` | `153 / 65` |
+
+- **Dos conductores sostienen los muelles:** el p95 de espera de camión es
+  equivalente y ningún camión se desvía fuera.
+- El tercero reduce la **respuesta de los servicios a demanda**. Añade `3`
+  personas (`292`) y **`87.992,10 €/año`**.
+- Las cuarentenas no tienen frecuencia conocida. Con `360 min/jornada` de carga
+  extra en el estrés combinado, dos conductores llegan al `85,0 %` de uso y un
+  p95 auxiliar de `64,4 min`, frente a `58,1 %` y `8,5 min` con tres.
+
+Se mantienen `2` como base. Hará falta el tercero si cuarentenas o incidencias
+exigen un plazo de respuesta que dos no cumplen; ese plazo no está definido. El
+modelo no incluye recorridos, cruces ni compatibilidad de equipos.
 
 ## Equivalencia en nómina
 
@@ -235,6 +331,44 @@ sustituye a `J`, no se descuentan dos veces descansos o ausencias, el redondeo
 se aplica al final sobre el grupo y la conversión definitiva exige el convenio
 del [emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión) y un
 cuadrante de relevos factible.
+
+### Cuadrante anual por rol
+
+El [cuadrante](../scripts/plantilla/cuadrante_anual_u45.py)
+(`cuadrante-anual-u45.json`) toma la jornada (`1.774 h`) y las ausencias del
+[coste laboral](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000) y
+el [relevo escalonado de `SUP-08`](distribucion-planta.md#relevo-escalonado):
+entrega presencial de `10 min` solo en `7` puestos. Las vacaciones están fuera
+de la jornada efectiva y la pausa dentro de la presencia de `8 h`, de modo que
+ninguna se descuenta otra vez. Sin ausencias adicionales:
+
+| Rol | Puestos/turno | Nómina | Relevo presencial (h/año) | Noches por persona |
+| --- | ---: | ---: | ---: | ---: |
+| Culata (incluye `2` de lavado y `4` de recepción) | `45` | `144` | `235` | `73` |
+| Tapa | `17` | `55` | `0` | `73` |
+| Cigüeñal | `17` | `55` | `117,5` | `73` |
+| Conductores | `2` | `7` | `0` | `67` |
+| Mecánico, polivalente y utillaje (cada uno) | `1` | `4` | `0` | `59` |
+| Eléctrico/CNC, laboratorio, verificador y coordinador (cada uno) | `1` | `4` | `117,5` | `59` |
+
+El balance anual es **`512.686 h` contratadas − `496.320 h` de puesto abierto −
+`822,5 h` de relevo = `15.543,5 h`** de margen (`4.683,5` en directos y `10.860`
+en indirectos, casi todo por redondeo de personas). El solape íntegro anterior
+de `79` puestos habría exigido `9.282,5 h`. Noches y jornadas son medias de una
+rotación semanal mañana–tarde–noche supuesta; el cuadrante no asigna fechas ni
+nombres.
+
+Las pausas de los `9` indirectos (`2.115 h/año`) se cubren dentro de la
+presencia, por parejas y sin salir las dos a la vez: conductores entre sí;
+mecánico y eléctrico con el polivalente; laboratorio con verificador; utillaje
+con coordinador. La cobertura del laboratorio exige formar al verificador.
+
+| Escenario | Nómina | Taquillas libres de `373` |
+| --- | ---: | ---: |
+| Sin ausencias adicionales | `289` | `84` |
+| Ausencias `5,72 %` / `6,39 %` / `7,71 %` | `303` / `304` / `309` | `70` / `69` / `64` |
+| Tres conductores | `292` | `81` |
+| Tres conductores y `7,71 %` | `313` | `60` |
 
 ## Integración especificada y ensayo controlado
 
@@ -306,13 +440,17 @@ y el [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
 
 ## Reproducción
 
-Desde la raíz, regenerar el catálogo antes de los contrastes de fases y
+El cuadrante necesita antes el coste laboral y `validar_sup08.py`, que parten de
+la cobertura por turno. Desde la raíz, regenerar el catálogo antes de los contrastes de fases y
 ejecutar el contraste determinista antes del estocástico (`python -m
 simulacion_estocastica.campana` y `python -m simulacion_estocastica` para la
 campaña base y la demo sintética):
 
 ```powershell
+.\scripts\uv.ps1 run --locked python scripts/plantilla/simular_cobertura_turno_u45.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_plantilla.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/cuadrante_anual_u45.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_conductores_residuales.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_cobertura.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/catalogar_fases_atencion.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_fases_atencion.py
@@ -320,8 +458,6 @@ campaña base y la demo sintética):
 .\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /cargas/0
 .\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /plantilla_entrada
 .\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer data/fabricacion/resultados/contraste-personal-estocastico.json --pointer /diseno_s2
-.\scripts\uv.ps1 run --locked pytest -m "not slow" tests/plantilla/test_dimensionar_plantilla.py -q
-.\scripts\uv.ps1 run --locked pytest -m "not slow" tests/plantilla/test_dimensionar_cobertura.py tests/plantilla/test_personal.py tests/plantilla/test_personal_planta.py tests/plantilla/test_catalogar_fases_atencion.py -q
-.\scripts\uv.ps1 run --locked pytest -m "not slow" tests/plantilla/test_motor_estocastico_personal.py -q
+.\scripts\uv.ps1 run --locked pytest tests/plantilla -q
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
 ```

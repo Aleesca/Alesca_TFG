@@ -264,7 +264,8 @@ def calcular():
     calendario_operativo = (
         f"3 turnos x {reglas_turno['duracion_turno_h']:g} h/día (5.640 h/año nominales); "
         f"pausa {reglas_turno['pausa_reglamentaria_min']} min en {reglas_turno['oleadas_pausa']} oleadas; "
-        f"relevo {reglas_turno['solape_relevo_min']} min en puesto."
+        f"relevo de {reglas_turno['solape_relevo_min']} min solo en los puestos con entrega presencial de "
+        "validacion-sup08.json; parte escrito en el resto."
     )
 
     recursos = [
@@ -378,7 +379,7 @@ def calcular():
         "cargas": bloques,
         "exclusiones_de_carga": [
             "OP-95 condicional sin frecuencia (rama de contingencia fuera del ciclo nominal)",
-            "Nómina anual: requiere jornada aplicable, ausencias y cuadrante de relevos.",
+            "Nómina anual: se calcula en cuadrante-anual-u45.json a partir del coste laboral y el relevo.",
         ],
         "plantilla_entrada": {
             "lista_para_simular": True,
@@ -391,7 +392,7 @@ def calcular():
                 "personas": None,
                 "jornada_anual_individual_h": None,
                 "ausencia_no_incluida_en_jornada": None,
-                "estado": "no_calculada",
+                "estado": "calculada_en_data/fabricacion/resultados/cuadrante-anual-u45.json",
                 "regla": "ceil(sum(n_turno * horas_turno) / (jornada_h * (1-ausencia))). Para cobertura uniforme: ceil(n * 5640 / (jornada_h * (1-ausencia))). No multiplicar otra vez por tres turnos ni usar f_manual.",
             },
         },

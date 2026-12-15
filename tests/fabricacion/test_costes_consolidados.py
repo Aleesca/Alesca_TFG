@@ -1,3 +1,5 @@
+import copy
+
 import pytest
 
 import calcular_costes_consolidados as mod
@@ -157,3 +159,34 @@ def test_incertidumbres_y_subactividad_laboral_coherentes(entradas, modelo):
     assert round(sum(sup03["reparto_sup03_eur_ano"].values()), 2) == sup03["sup03_amortizacion_eur_ano"]
     rugo = sup03["auxiliares_iniciales_orientativos_eur_ano"]["rugosimetro_por_horas"]
     assert rugo["tapa"] == 0.0
+
+
+def test_certificados_lote_y_muestras_destructivas_desacoplados(entradas, modelo):
+    base_inc = modelo["incertidumbres_criticas"]["solapamientos_preformas_y_hito_1"]
+    base_cert = base_inc["ciguenal"]["certificado_3_1_eur_ano"]
+    base_h1 = base_inc["efecto_cierre_capacidad_hito_1_307_preformas"]["base"]
+
+    # 1. Variar lotes de suministro de cigüeñal altera certificados pero no el coste de muestras destructivas (H1).
+    e_lotes = copy.deepcopy(entradas)
+    e_lotes["costes"]["preformas"]["familias"]["ciguenal"]["preforma_conformada"][
+        "servicios_origen_frecuencias"
+    ]["lotes_anuales_referencia"] = 608
+    m_lotes = mod.calcular_modelo(e_lotes)
+    inc_lotes = m_lotes["incertidumbres_criticas"]["solapamientos_preformas_y_hito_1"]
+    assert inc_lotes["ciguenal"]["certificado_3_1_eur_ano"] == pytest.approx(base_cert * 2, abs=0.05)
+    assert inc_lotes["efecto_cierre_capacidad_hito_1_307_preformas"]["base"]["lotes_certificado"] == 608
+    assert inc_lotes["efecto_cierre_capacidad_hito_1_307_preformas"]["base"]["delta_eur_ano"] == pytest.approx(
+        base_h1["delta_eur_ano"], abs=0.05
+    )
+
+    # 2. Variar frecuencia de muestras destructivas (y entradas H1) no altera los certificados de lote.
+    e_muestras = copy.deepcopy(entradas)
+    cig_cap = e_muestras["op"]["cierre_capacidad"]["balance_anual"]["por_familia"]["CIG"]
+    cig_cap["muestras_destructivas"] = 608
+    cig_cap["requerido"]["p_U"]["muestras_destructivas"] = 608
+    cig_cap["requerido"]["p_U"]["entradas"] += 304
+    m_muestras = mod.calcular_modelo(e_muestras)
+    inc_muestras = m_muestras["incertidumbres_criticas"]["solapamientos_preformas_y_hito_1"]
+    assert inc_muestras["ciguenal"]["certificado_3_1_eur_ano"] == base_cert
+    assert inc_muestras["efecto_cierre_capacidad_hito_1_307_preformas"]["base"]["lotes_certificado"] == base_h1["lotes_certificado"]
+    assert inc_muestras["efecto_cierre_capacidad_hito_1_307_preformas"]["base"]["delta_eur_ano"] > base_h1["delta_eur_ano"]
