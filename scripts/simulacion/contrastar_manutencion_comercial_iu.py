@@ -24,15 +24,6 @@ from contrastar_continuidad_fabricacion import (
     _recuperacion,
 )
 from contrastar_fases_atencion import ENTRADAS_VENTANA, adaptar_fases
-from contrastar_manutencion_fabricacion import (
-    CARGAS,
-    COBERTURA,
-    MANIOBRA_S,
-    MASA_TERMICA,
-    PARES_OD,
-    PUESTOS,
-    WIP,
-)
 from motor_manutencion import MotorManutencion, Tramo
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import fallo_centro_culata
@@ -45,7 +36,57 @@ DESTINO = "data/fabricacion/resultados/contraste-manutencion-comercial-iu.json"
 ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 BALANCE_TAPA = "data/fabricacion/resultados/balance-tapa.json"
 CATALOGO = "data/fabricacion/resultados/fases-atencion.json"
-CONTRASTE_HISTORICO = "data/fabricacion/resultados/contraste-manutencion-fabricacion.json"
+
+MANIOBRA_S = 15.0
+COBERTURA = 0.85
+MASA_TERMICA = {"G-06B", "G-07", "G-08"}
+CARGAS = {"bastidor_12": 12, "bandeja_4": 4, "cuna_no_abrasiva_4": 4, "cesta_36": 36}
+PARES_OD = {
+    "CUL": (("L-02", "L-04"), (), (), ("C-01", "C-02"), ("C-03",), ("C-04",)),
+    "TAP": (("L-02", "L-05"), ("T-01",), ("T-02", "T-03"), ("T-04",)),
+    "CIG": (
+        ("L-03B", "L-06", "G-02"),
+        ("G-03",),
+        ("G-04",),
+        ("G-05",),
+        ("G-06A", "G-06B"),
+        ("G-07", "G-08"),
+        ("G-09",),
+        ("G-10",),
+        ("G-11", "G-12"),
+        ("G-13",),
+        ("G-14",),
+    ),
+}
+
+# Para los WIP, (plazas, piezas equivalentes por plaza). La matriz O–D
+# fija la carga por viaje, no la capacidad física de los recintos.
+WIP = {
+    "WIP-CUL-1": (6, 4),
+    "WIP-TAP-1": (6, 4),
+    "WIP-CIG-1": (3, 12),
+    "WIP-CIG-2A": (2, 36),
+    "WIP-CIG-2B": (2, 36),
+    "WIP-CIG-3": (6, 4),
+}
+
+# Pulmones inmediatos de estudio en las interfaces que propagan las tres
+# paradas y en la zona térmica. Los demás extremos son colas abiertas.
+PUESTOS = {
+    "CUL-03:salida": 8,
+    "CUL-04:entrada": 24,
+    "TAP-02:salida": 8,
+    "TAP-03:entrada": 8,
+    "TAP-03:salida": 8,
+    "TAP-04:entrada": 8,
+    "OP-20:entrada": 12,
+    "OP-20:salida": 8,
+    "OP-30-50:entrada": 8,
+    "OP-70:salida": 8,
+    "OP-80:entrada": 72,
+    "OP-80:salida": 72,
+    "OP-90:entrada": 72,
+}
 
 WIP_COM = {**WIP, "WIP-CIG-1": (4, 12), "WIP-CIG-2B": (3, 36)}
 ENFRIAMIENTO_BASE_S = 3600.0
