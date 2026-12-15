@@ -1,0 +1,313 @@
+"""Ensayo de capacidad de repartos alternativos en U-45 con semillas comunes.
+
+Ejecutar con:
+    .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_capacidad_reparto_u45.py --nivel0
+    .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_capacidad_reparto_u45.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import replace
+from pathlib import Path
+
+import almacen_datos as datos
+import dimensionar_ajuste_minimo_u45 as ajuste
+import piloto_integrado_u45 as piloto
+from simulacion_determinista import simulacion_determinista as det
+from simulacion_estocastica.escenarios import MAX_FALLOS_POR_UNIDAD
+from simulacion_estocastica.muestreo import flujos
+
+DESTINO = "data/fabricacion/resultados/ensayo-capacidad-reparto-u45.json"
+DESTINO_NIVEL0 = "data/fabricacion/resultados/ensayo-capacidad-reparto-u45-nivel0.json"
+DESTINO_PERSONALIZADO = "data/fabricacion/resultados/ensayo-capacidad-reparto-u45-personalizado.json"
+CADENCIA_ENTRADA = 62.0
+SEMILLAS = tuple(piloto.SEMILLA + i for i in range(3))
+VENTANA_INICIO_H = 16
+ZONAS_CIG = {
+    "CIG_OP20": (2, ("torno_pistas_OP20",)),
+    "CIG_OP10_120_130_140": (
+        7,
+        (
+            "recepcion_ciguenal",
+            "desbarbado_lavado_OP120",
+            "equilibradora_OP130",
+            "control_final_OP140",
+        ),
+    ),
+    "CIG_OP30_50_100": (2, ("turn_mill_OP30_40_50", "torno_extremos_OP100")),
+    "CIG_OP60_110": (2, ("centro_taladrado_OP60_110",)),
+    "CIG_OP70_80_90": (
+        2,
+        ("celda_induccion_OP70", "horno_revenido_OP80", "rectificadora_cbn_OP90"),
+    ),
+}
+REPARTOS = {
+    # CUL agrupa CUL y CUL-03 antes de separar las dos personas de lavado.
+    "actual": {"recepcion_comun": 8, "CUL": 41, "TAP": 13, "CIG": 17},
+    "propuesto": {
+        "recepcion_comun": 8,
+        "CUL": 43,
+        "TAP": 13,
+        **{nombre: personas for nombre, (personas, _) in ZONAS_CIG.items()},
+    },
+}
+
+
+def _plazas_y_colas():
+    """Devuelve las plazas finitas usadas en el contraste de ocupación."""
+    _, parque, _, opciones = ajuste.piloto._entradas(enlaces_cul01_completos=True)
+    plazas = {
+        "CUL-01-CIERRES:salida": ajuste.piloto.SOPORTES_LOCALES_CUL01
+        * parque["CUL-01-CIERRES"],
+        "CUL-01-BRUTO:entrada": ajuste.piloto.SOPORTES_LOCALES_CUL01
+        * parque["CUL-01-BRUTO"],
+        "CUL-02:salida": opciones["plazas"]["CUL-03:salida"],
+    }
+    return {"banco_culata": ajuste.piloto.PIEZAS_CUNA}, plazas, parque
+
+
+COLAS_CULATA, PLAZAS_CULATA, _ = _plazas_y_colas()
+
+
+def configurar_entradas(
+    reparto: dict[str, int],
+    zonas: dict[str, str] | None = None,
+    *,
+    semilla: int,
+    relevo_lavado: bool = False,
+):
+    """Aplica el reparto al caso anual cov4 y conserva sus entradas finitas."""
+    entradas = list(
+        piloto._entradas(
+            lavado_dedicado=True,
+            enlaces_cul01_completos=True,
+            flota_cul01_pool=True,
+            con_retencion_max=True,
+            agrupacion_traslado_lab=4,
+            permitir_ultima_carga_parcial=True,
+            cola_max_extra=COLAS_CULATA,
+            plazas_extra=PLAZAS_CULATA,
+            relevo_lavado=relevo_lavado,
+        )
+    )
+    _, _, _, opciones = entradas
+    dotacion = dict(reparto)
+    dotacion["CUL"] = dotacion.get("CUL", 0) - 2
+    dotacion["lavado_culata"] = 2
+    if dotacion["CUL"] < 0:
+        raise ValueError("La dotación CUL debe cubrir las dos personas de CUL-03")
+    grupos = dict(opciones["grupo_por_recurso"])
+    if zonas:
+        desconocidos = zonas.keys() - grupos.keys()
+        if desconocidos:
+            raise ValueError(f"Recursos desconocidos en zonas: {sorted(desconocidos)}")
+        grupos.update(zonas)
+    elif any(nombre.startswith("CIG_OP") for nombre in dotacion):
+        for nombre, (_, recursos) in ZONAS_CIG.items():
+            for recurso in recursos:
+                grupos[recurso] = nombre
+    if any(n < 0 for n in dotacion.values()):
+        raise ValueError("La dotación no puede ser negativa")
+    if set(grupos.values()) - dotacion.keys():
+        raise ValueError("Falta dotación para uno o más grupos de personal")
+    opciones["dotacion"] = dotacion
+    opciones["grupo_por_recurso"] = grupos
+    opciones["cobertura_mantenimiento"] = ajuste._cobertura("cov4", 0.70, semilla)
+    entradas[2] = 3600.0 / CADENCIA_ENTRADA
+    return tuple(entradas)
+
+
+def _preparar_politica(parque):
+    """Reutiliza la política de máquina A_T=98 % de las trayectorias cov4."""
+    politica = piloto._politica_u45_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
+    return replace(
+        politica,
+        leyes_por_recurso={
+            recurso: replace(ley, max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD)
+            for recurso, ley in politica.leyes_por_recurso.items()
+        },
+    )
+
+
+def _correr_replica(argumentos):
+    """Ejecuta una semilla común; se invoca en proceso independiente."""
+    _, reparto, zonas, relevo, piezas, semilla, ventana_h = argumentos
+    entradas = configurar_entradas(
+        reparto, zonas, semilla=semilla, relevo_lavado=relevo
+    )
+    resumen, _, _ = piloto._correr(
+        entradas,
+        piezas,
+        _preparar_politica(entradas[1]),
+        next(flujos(semilla, 1)),
+    )
+    cortes = {round(fila["hora"]): fila for fila in resumen["cortes"]}
+    inicio, fin = ventana_h
+    if inicio not in cortes or fin not in cortes:
+        raise RuntimeError(f"No se obtuvieron cortes completos en {inicio} y {fin} h")
+    por_familia = {
+        familia: {
+            "salidas_ventana": cortes[fin]["salidas"][familia]
+            - cortes[inicio]["salidas"][familia],
+            "caudal_pz_h": (
+                cortes[fin]["salidas"][familia]
+                - cortes[inicio]["salidas"][familia]
+            )
+            / (fin - inicio),
+        }
+        for familia in det.FAMILIAS
+    }
+    return semilla, por_familia
+
+
+def correr_caso(
+    nombre: str,
+    reparto: dict[str, int],
+    piezas: int,
+    semillas: tuple[int, ...],
+    *,
+    cadencia_evaluacion: float,
+    zonas: dict[str, str] | None = None,
+    relevo_lavado: bool | None = None,
+):
+    """Corre las réplicas emparejadas y devuelve solo el resultado de capacidad."""
+    if zonas is None and nombre == "propuesto":
+        zonas = {
+            recurso: grupo
+            for grupo, (_, recursos) in ZONAS_CIG.items()
+            for recurso in recursos
+        }
+    if relevo_lavado is None:
+        relevo_lavado = nombre == "propuesto"
+    fin_h = min(576, int(piezas / CADENCIA_ENTRADA / 8) * 8)
+    ventana_h = (VENTANA_INICIO_H, fin_h)
+    if fin_h <= VENTANA_INICIO_H:
+        raise ValueError("El ensayo necesita llegadas hasta al menos la hora 24")
+    tareas = [
+        (nombre, reparto, zonas, relevo_lavado, piezas, semilla, ventana_h)
+        for semilla in semillas
+    ]
+    resultados = {}
+    with ProcessPoolExecutor(max_workers=len(semillas)) as executor:
+        futuros = {executor.submit(_correr_replica, tarea): tarea[-1] for tarea in tareas}
+        for futuro in as_completed(futuros):
+            semilla, por_familia = futuro.result()
+            resultados[semilla] = por_familia
+    replicas = [
+        {"semilla": semilla, "por_familia": resultados[semilla]}
+        for semilla in semillas
+    ]
+    familias = sorted({f for replica in replicas for f in replica["por_familia"]})
+    resumen_familia = {
+        familia: {
+            "media_semillas_pz_h": sum(
+                replica["por_familia"][familia]["caudal_pz_h"] for replica in replicas
+            )
+            / len(replicas),
+            "minimo_semilla_pz_h": min(
+                replica["por_familia"][familia]["caudal_pz_h"] for replica in replicas
+            ),
+        }
+        for familia in familias
+    }
+    return {
+        "dotacion": reparto,
+        "dotacion_efectiva_motor": configurar_entradas(
+            reparto,
+            zonas,
+            semilla=semillas[0],
+            relevo_lavado=relevo_lavado,
+        )[3]["dotacion"],
+        "zonas": zonas or {},
+        "relevo_cul03": relevo_lavado,
+        "politica": "máquinas A_T=98 % del contraste anual cov4; preventivo cov4, reparto mecánico 70/30",
+        "colas_y_plazas_culata": {"colas": COLAS_CULATA, "plazas": PLAZAS_CULATA},
+        "cadencia_entrada_saturada_pz_h": CADENCIA_ENTRADA,
+        "cadencia_evaluacion_pz_h": cadencia_evaluacion,
+        "piezas_por_familia": piezas,
+        "ventana_evaluacion_h": list(ventana_h),
+        "replicas": replicas,
+        "resumen_por_familia": resumen_familia,
+        "criterio": "media de semillas por familia >= cadencia de evaluación * 1,01; mínimo entre semillas >= cadencia",
+        "cumple": all(
+            valores["media_semillas_pz_h"] >= cadencia_evaluacion * 1.01
+            and valores["minimo_semilla_pz_h"] >= cadencia_evaluacion
+            for valores in resumen_familia.values()
+        ),
+    }
+
+
+def ejecutar(
+    *,
+    piezas: int,
+    semillas: tuple[int, ...],
+    casos: tuple[str, ...],
+    destino=DESTINO,
+):
+    if piezas < 1800:
+        raise ValueError("Se necesitan al menos 1.800 entradas por familia")
+    if not semillas:
+        raise ValueError("Se necesita al menos una semilla")
+    informe = {
+        "metodo": "dimensionar_ajuste_minimo_u45.simular_anual: entradas cov4; piloto_integrado_u45._correr: motor",
+        "semillas_comunes": list(semillas),
+        "casos": {},
+    }
+    for nombre in casos:
+        informe["casos"][nombre] = correr_caso(
+            nombre,
+            REPARTOS[nombre],
+            piezas,
+            semillas,
+            cadencia_evaluacion=54.1 if nombre == "actual" else 54.5,
+        )
+    datos.save(destino, informe, ensure_ascii=False, indent=2)
+    return informe
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--nivel0", action="store_true", help="caso mínimo completo; usa clave temporal que se retira al terminar")
+    p.add_argument("--piezas", type=int, default=36_000, help="entradas por familia")
+    p.add_argument("--semillas", type=int, nargs="+", default=SEMILLAS)
+    p.add_argument("--casos", choices=tuple(REPARTOS), nargs="+", default=tuple(REPARTOS))
+    p.add_argument("--reparto-json", type=Path, help="reparto personalizado por grupo, útil para barrido de ausencias")
+    p.add_argument("--zonas-json", type=Path, help="objeto JSON recurso -> grupo para zonas personalizadas")
+    p.add_argument("--cadencia-evaluacion", type=float, default=54.1)
+    p.add_argument("--relevo-cul03", action="store_true")
+    a = p.parse_args()
+    if a.reparto_json:
+        reparto = json.loads(a.reparto_json.read_text(encoding="utf-8"))
+        zonas = json.loads(a.zonas_json.read_text(encoding="utf-8")) if a.zonas_json else None
+        semillas = (a.semillas[0],) if a.nivel0 else tuple(a.semillas)
+        piezas = 1800 if a.nivel0 else a.piezas
+        fila = correr_caso(
+            "personalizado",
+            reparto,
+            piezas,
+            semillas,
+            cadencia_evaluacion=a.cadencia_evaluacion,
+            zonas=zonas,
+            relevo_lavado=a.relevo_cul03,
+        )
+        informe = {"casos": {"personalizado": fila}, "semillas_comunes": list(semillas)}
+        destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO_PERSONALIZADO
+        datos.save(destino, informe, ensure_ascii=False, indent=2)
+    else:
+        destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO
+        informe = ejecutar(
+            piezas=1800 if a.nivel0 else a.piezas,
+            semillas=(a.semillas[0],) if a.nivel0 else tuple(a.semillas),
+            casos=("actual", "propuesto") if a.nivel0 else tuple(a.casos),
+            destino=destino,
+        )
+    print(json.dumps(informe, ensure_ascii=False, indent=2))
+    if a.nivel0:
+        datos.unlink(DESTINO_NIVEL0)
+
+
+if __name__ == "__main__":
+    main()

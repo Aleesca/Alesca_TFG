@@ -346,6 +346,28 @@ El ensayo inicial sin personal dedicado a lavado y con colas sin acotar
 (ya no reproducible tras aplicar `COLA_MAX_ABIERTAS`) mostró deriva en `CUL-03`
 y motivó el paso a la dotación vigente `39+2` en culata.
 
+### Cribado del rediseño de reparto (nivel 1)
+
+El [ensayo reutilizable](../scripts/simulacion/ensayar_capacidad_reparto_u45.py)
+compara los repartos con el motor, entradas y mantenimiento `cov4` del cierre
+anual, pero alimenta `36.000` piezas por familia a `62 pz/h`. Mide todas las
+horas-turno completas entre `16` y `576 h` y usa tres semillas comunes. Compara
+el caudal medio por familia con la cadencia del diseño (`54,1 pz/h` actual o
+`54,5 pz/h` propuesto): la media de semillas debe superar la cadencia en `1 %`
+y ninguna semilla puede quedar por debajo de ella. Conserva los buffers finitos
+del ensayo de ocupación (`4` piezas ante `CUL-02`, `16` en la entrada de
+`CUL-01-BRUTO`, `36` a la salida de `CUL-01-CIERRES` y `8` tras `CUL-02`). El
+propuesto suma cinco zonas de cigüeñal (`2/7/2/2/2`) y releva las pausas de
+`CUL-03` desde culata; el actual conserva el grupo único de cigüeñal.
+
+En el [resultado guardado](almacen-datos.md), clave
+`data/fabricacion/resultados/ensayo-capacidad-reparto-u45.json#/casos`, el
+reparto actual no alcanza el margen en culata: media `54,524 pz/h` frente a
+`54,641` requerida, con mínimo `54,464` en una semilla. El propuesto supera el
+criterio en las tres familias; la menor media es `55,119 pz/h` en tapa, sobre
+`55,045` requerido, y el mínimo de semilla es `54,786`. Este cribado de
+capacidad no valida un año completo.
+
 ### Ajuste de operación de CUL-03
 
 Cuatro cámaras a `200 + 30 s` por entrada admiten unas `62,6 pz/h`. El hueco
