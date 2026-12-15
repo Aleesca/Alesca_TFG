@@ -346,12 +346,12 @@ capa, con 4,81 t netas a plena carga ([Schmitz Cargobull](https://www.cargobull.
 **Protección durante 24 h.** A `54,5 pz/h` se consumen 109 bastidores en
 una jornada completa de admisión. Pueden reponerse con cuatro entregas de 22
 y una de 21, ajustadas a las retiradas. Se reservan 109 bastidores liberados
-y se limita a 106 el inventario de ciclo, incluidos los envíos comprometidos,
-para dejar sitio al [pico de espera](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
-sin contar con la cola para proteger el suministro. El
-[balance de posiciones](../scripts/simulacion/validar_plazo_reparto_u45.py)
-se consulta en `plazo-reparto-u45.json#/reserva_culata`. El reparto exige
-coordinar las entregas y la liberación de calidad.
+y se limita a 106 el inventario de ciclo, incluidos los envíos comprometidos
+(`plazo-reparto-u45.json#/reserva_culata`). La cola ante `CUL-01` no cuenta
+como protección. El [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+comprueba que la reserva se mantiene si el aviso al proveedor y la
+liberación de calidad suman como máximo 13 h. Por eso solo se expiden lotes
+cuya tracción ya esté aceptada.
 
 ### Recepción, liberación y retorno de los bastidores de culata
 

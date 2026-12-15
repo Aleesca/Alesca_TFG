@@ -732,11 +732,9 @@ anuales y unitarios por caso:
   reserva del escenario ampliado eleva la nómina a `312` personas y añade
   **`597.674,28 €/año`** al cierre base. En sus dos trayectorias con bajas,
   incluidas las de mantenimiento, se entregan los cupos en plazo con
-  menos de `48 h` de margen. El pico de espera de `312` piezas supera las
-  `300` piezas de margen neto de `ALM-ENT`. Para encajar ese pico,
-  la [reposición de culata](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
-  se condiciona a los bastidores que coincidan en el almacén
-  (`/criterio_entrega/contraste_con_bajas`).
+  menos de `48 h` de margen (`/criterio_entrega/contraste_con_bajas`). Los
+  picos de espera caben en `ALM-ENT` con la
+  [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
 - El traslado de preventivo de `cov3_vent` a `50 €/h` cuesta
   **`116.580,02 €/año`** más que el refuerzo interno `cov4`, sobre la nómina
   del reparto actual.

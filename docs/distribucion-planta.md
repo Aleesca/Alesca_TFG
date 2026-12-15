@@ -444,28 +444,74 @@ reserva 109 posiciones de protección y hasta 106 de ciclo en `ALM-ENT`. Una ent
 bastidores (`25,2–26,4 m²`) rebasa los `24 m²` de `Q-REC-AL` y exige comprobar
 lotes pendientes o retener en origen.
 
-**Reposición condicionada a la capacidad.** El [contraste anual](../scripts/simulacion/validar_plazo_reparto_u45.py)
-da un pico de 26 bastidores en espera con bajas
-(`plazo-reparto-u45.json#/casos/c54.5_cov4_r100_s20261131_bajas`).
-Después de reservar cuatro huecos de transferencia quedan 1.276 posiciones.
-Si los 26 bastidores se añaden a los 1.251 previstos falta una posición.
-La cola incluye preformas de culata que pueden estar ya en el inventario
-de ciclo. Cada bastidor se cuenta una sola vez, por su identificador.
+**La reposición cabe en el almacén.** El [balance de reposición](../scripts/simulacion/comprobar_reposicion_u45.py)
+sigue los bastidores minuto a minuto durante los ocho años del
+[contraste anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos).
+Cruza las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py),
+los servicios de muelle con `2 IN + 2 OUT` y la cola registrada cada hora.
+La resolución horaria toma el máximo de cada hora. Las tres preformas disponen
+de 673 posiciones: los 1.280 huecos menos cuatro de transferencia y
+los 603 vacíos de terminado.
 
-Se propone reponer al retirar bastidores, siguiendo el
-[sistema de arrastre del Lean Enterprise Institute](https://www.lean.org/lexicon-terms/pull-production/).
-Antes de autorizar la expedición se comprueban las posiciones libres,
-descontando también las recepciones comprometidas, como en el ejemplo de
-[límites por ubicación de Microsoft](https://learn.microsoft.com/es-es/dynamics365/supply-chain/warehousing/location-stocking-limits).
-Para garantizar sitio incluso en el pico se reservan 26 posiciones de espera
-y se limitan a 1.250 los demás bastidores presentes o comprometidos.
-Las otras cinco corrientes ocupan hasta 1.035 posiciones según
-`validacion-tapa.json#/entrada_y_vacios_con_rechazo_hipotetico/escenarios/hipotesis_adoptada/corrientes`.
-Quedan 215 para las preformas de culata fuera de la cola.
-Si no cabe la entrega completa, se difiere en origen la parte que exceda
-ese límite sin reducir la reserva de protección ni ocupar las transferencias.
-El límite es del proyecto. Falta contrastar los horarios de reposición y la
-disponibilidad de material con el proveedor.
+La cola no es solo de culata. Con bajas llega a 26 bastidores de culata y
+a 54 de cigüeñal, que esperan en `ALM-ENT` entre `OP-10` y `OP-20`
+(`reposicion-u45.json#/cola_max_bastidores`). Esos picos no se suman al
+inventario completo. Mientras una pieza espera, su bastidor sigue lleno y
+queda un vacío menos por guardar. Si cada camión devuelve tantos vacíos como
+llenos trae, llenos y vacíos solo superan el nivel de reposición cuando la
+cola excede lo pendiente de recibir. Con 8 h de aviso el máximo conjunto es
+de 658 posiciones, 15 menos que las disponibles (`#/plan`). Se usan las 24
+réplicas del DES de muelles.
+
+**Regla para autorizar o diferir una carga.** La unidad de cuenta es el
+bastidor identificado, y cada uno se cuenta una vez.
+
+1. Por familia se suman los bastidores que aún no han entrado en `CUL-R`,
+   `TAP-R` u `OP-10` (los retenidos por Calidad incluidos) y los envíos ya
+   autorizados. La cola posterior en `ALM-ENT` no se vuelve a sumar. Es la
+   posición de inventario de una política de nivel objetivo (Silver, Pyke y Thomas,
+   *Inventory and Production Management in Supply Chains*, 4.ª ed., 2017, cap. 6).
+2. Se autoriza lo que falte hasta 215 en culata y 216 en tapa y cigüeñal,
+   con un máximo de 22 bastidores por entrega. El resto queda en origen.
+3. La autorización se da entre 6 y 8 h productivas antes de la cita. Con 4 h
+   o menos, una entrega puede coincidir con el pico y faltar sitio
+   (`#/ocupacion_por_aviso_h`). El límite superior deja 1 h de holgura sobre
+   las 13 h si se libera en 4 h.
+4. Antes de que salga el camión se comprueba que sus bastidores caben en los
+   huecos libres más los vacíos que se llevará. Si no caben, se difiere el
+   exceso. Los cuatro huecos de transferencia no se usan.
+
+El horario de cinco citas y el tamaño de 21 o 22 bastidores no necesitan
+cambios. El hueco nocturno de 6 h entre la última cita de una familia y la
+primera del día siguiente ya está incluido.
+
+**Plazo y retraso admisibles.** El aviso más la liberación, sin contar la
+estancia en muelle, no debe pasar de 13 h para conservar 109 bastidores de
+culata liberados en los cuatro escenarios de muelle, incluidos los retrasos
+de `S4`. A partir de 38 h la línea se quedaría sin material en `S4`
+(`#/plazo_max_h`). Con 8 h de aviso y 4 h de liberación, la planta soporta
+24 h sin descargas en cualquiera de las tres familias, empezando a cualquier
+hora del año en `S4`. Queda un mínimo de 2 bastidores, y con 25 h se agotan
+culata y tapa (`#/liberados_min_por_corte_h`). El ensayo supone que al
+reanudar cada familia descarga un camión retenido cada 3 h, además de sus
+citas.
+
+**Compromisos que habría que acordar.** El cálculo los supone y no los
+demuestra:
+
+- Con el proveedor, responder a la autorización en 6–8 h y enviar solo lotes
+  con la tracción ya aceptada. Un laboratorio externo declara
+  [unos 3 días laborables](https://besgroup.com/services/testing/destructive-testing/mechanical-testing/tensile-testing/)
+  para ese ensayo, más que la reserva completa.
+- Con Calidad, terminar los demás controles de recepción en 4 h. Retener una
+  entrega de 22 bastidores equivale a perder 4,8 h de cobertura. Las 4 h
+  cubren el control documental y la aceptación del lote. La comprobación
+  unitaria de `CUL-R` se hace después, al ritmo de la línea, y ya está en el
+  DES. Los bastidores esperan en su posición mientras tanto.
+- Con el transportista, respetar la cita, avisar del retraso y retirar los
+  vacíos en el mismo vehículo. Los retrasos ensayados llegan a 90 min, más
+  la espera en playa y muelle. Si un camión no retira sus 22 vacíos durante el
+  pico, se supera el espacio disponible (658 + 22 frente a 673).
 
 ### Jornada punta del frente oeste U-45-COM
 

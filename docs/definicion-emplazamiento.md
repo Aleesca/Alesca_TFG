@@ -105,15 +105,15 @@ para los huecos.
 |---|---|
 | Terminado con expedición durante el cierre | En 249 jornadas de expedición, 14 coinciden con el cierre. Preparar 16.868 piezas por familia (1.406 bastidores) antes de parar. Con dos entregas de protección, el máximo conjunto es 1.607 bastidores por familia, frente a 1.620 huecos dibujados en `ALM-PT`. Quedan 13 huecos por familia. Sostener los turnos de expedición y coordinar la recogida de sus retornables aunque producción esté cerrada. |
 | Terminado con expedición suspendida | En 235 jornadas, el pico medio redondeado es 107 bastidores por familia en las citas ordinarias. El cierre no genera reserva de expedición. Mantener 213 bastidores por familia como protección de dos jornadas en la sensibilidad y confirmar la primera carga contra saldo liberado. |
-| Preformas | Suspender las entregas durante el cierre y terminar con una jornada liberada para el rearranque (108 bastidores de culata). Programar la siguiente liberación dentro de las primeras 24 h productivas y mantener el máximo de 216 de ciclo más reserva. Si en cambio llegan 108 bastidores diarios durante las 14 fechas de la sensibilidad, se acumulan 1.512 adicionales por familia sin consumo. Ya culata sola rebasa los 1.280 huecos de `ALM-ENT` antes de sumar el saldo inicial, otras familias o vacíos. Acordar pausa o retención en origen con el proveedor y reponer por consumo, sin concentrar las entregas omitidas al abrir. |
+| Preformas | Parar en agosto con el nivel normal de reposición liberado (215 bastidores de culata y 216 de tapa y de cigüeñal), que ya cabe en `ALM-ENT`, y autorizar las primeras cargas 8 h antes de reabrir. Si se para solo con una jornada (109), cinco entregas de 22 apenas superan el consumo diario y recuperar la reserva lleva de 31 a 46 días según la familia (`reposicion-u45.json#/rearranque_con_proteccion`). Si en cambio llegan 108 bastidores diarios durante las 14 fechas de la sensibilidad, se acumulan 1.512 adicionales por familia sin consumo. Ya culata sola rebasa los 1.280 huecos de `ALM-ENT` antes de sumar el saldo inicial, otras familias o vacíos. Acordar pausa o retención en origen con el proveedor y reponer por consumo, sin concentrar las entregas omitidas al abrir. |
 | Retornables | Coordinar la última recogida de vacíos de preforma antes del cierre y la primera al abrir. Los de terminado siguen el calendario de expedición. Si retornan 101 bastidores/día durante 14 días sin consumo ni retirada, se acumulan 1.414 por familia aun partiendo de cero, frente a los 201 huecos previstos. Con expedición durante el cierre, aplazar la devolución al cliente o pactar un circuito de recogida que sostenga el saldo. |
 
 Antes de parar, programar la última recogida de vacíos de entrada, vaciar
-la línea y comprobar una jornada de preformas liberadas para la apertura.
+la línea y comprobar el nivel normal de reposición de preformas liberado para la apertura.
 Durante el cierre, dejar en origen las entregas suspendidas y coordinar con
 el cliente el aplazamiento de retornables de terminado. Al reabrir, separar
-las citas de ambos flujos, confirmar la siguiente liberación de preformas
-dentro de las primeras 24 h productivas y autorizar cada salida contra
+las citas de ambos flujos, autorizar las primeras cargas de preformas 8 h
+antes de reabrir y autorizar cada salida contra
 producto liberado y hueco para los vacíos previstos. Reponer las citas al
 ritmo de consumo y expedición. Llevar saldos por familia y tipo de bastidor.
 
