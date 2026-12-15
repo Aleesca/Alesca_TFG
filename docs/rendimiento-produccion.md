@@ -180,3 +180,19 @@ contrasta ambas con el calendario.
 El nivel de riesgo es una decisión de proyecto. El modelo no cubre cambios
 sistemáticos entre materiales, familias, lotes, herramientas o épocas,
 ni defectos agrupados por averías; requerirían datos propios y otro modelo.
+
+## Sensibilidad exploratoria a retornos y cuarentena
+
+El piloto incorpora una sensibilidad con retornos de tapa y cigüeñal,
+cuarentena de 30 minutos y una segunda pasada por las operaciones indicadas en
+el modelo. Para 3.600 entradas por familia, la trayectoria nominal registra
+36 retornos individuales y 88 piezas retornadas por lote en tapa, 60 retornos
+individuales en cigüeñal y un máximo simultáneo de siete piezas en cuarentena.
+Las frecuencias son hipótesis, no tasas medidas de planta.
+
+El balance físico al corte registra 3.496 culatas, 3.568 tapas y 3.380
+cigüeñales terminados. Tras descontar los desechos registrados hasta ese
+instante quedan **3.464 culatas, 3.535 tapas y 3.349 cigüeñales conformes**.
+Las 33 piezas desechadas por familia al completar el vaciado incluyen las
+rechazadas después del corte. Este ensayo no descuenta muestras destructivas
+ni se acumula al rechazo de la reserva estadística de `p_U`.

@@ -227,3 +227,29 @@ carga distribuida fuera de `BASE-MAN-CUL`; (3) confirmación de rutas agrupadas
 multi-vehículo con bloqueo de cruces `CR-U-COM-01..08`, fondo de saco
 `TRUNK-DIV-W`, buffers físicos (`WIP-CIG-2B` etc.) y cargadores reales (para
 **Bloque 3** y **Bloque 4.3**); y (5) tasas empíricas de correctivo AGV.
+
+## Contrastes exploratorios de seis enlaces y tráfico
+
+El cálculo actualizado incluye dos ensayos adicionales independientes, no una
+validación conjunta de las líneas y la circulación. En el ensayo de seis enlaces
+de CUL-01 se agrupan seis servicios por cada lote, con ciclos supuestos de
+91,34 a 225,40 s, retornos de cunas y recargas. En 720 h y tres semillas, la
+espera media de despacho es 385,42 s con vehículos dedicados y 14,94 s con un
+pool de seis; las esperas máximas son 10.970,71 y 1.402,88 s, respectivamente.
+Con una baja de 24 h en el pool, el máximo es 2.769,17 s sin reserva y
+2.340,99 s con reserva. Las semillas entre modos no son idénticas. Los soportes
+de dos piezas se enumeran, pero su capacidad no limita los despachos en este
+ensayo: esos resultados no demuestran el encaje ni la ausencia de falta de
+material. El reparto supuesto concilia seis activos y una reserva de la celda
+con los 18 activos y cinco reservas de la planta, sin añadirlos al parque.
+
+El segundo ensayo representa 240 h, tres semillas, tráfico por cruces,
+recarga, relevo y baja de un vehículo durante 24 h. Para la subflota de aluminio,
+la espera media de despacho pasa de 182,88 s en nominal a 3.990,24 s con baja
+sin reserva y 177,04 s con reserva; son escenarios de semillas distintas. Las
+esperas superiores a 1.800 s son un indicador de demora, no una medición de
+máquinas sin material. El cruce 08 no recibe viajes en la asignación ensayada;
+las rutas de algunos flujos no tienen cruce asignado. Los cruces son reservas
+temporales simplificadas, no trayectorias continuas ni un modelo de peatones,
+cargadores, buffers y bloqueos acoplado a la producción. La recuperación de
+la línea y la suficiencia de las reservas quedan pendientes de comprobar.

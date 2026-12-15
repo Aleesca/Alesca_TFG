@@ -646,3 +646,34 @@ La evidencia llega hasta aquí:
 
 Para reproducir el cierre, ejecutar
 `bash scripts/uv.sh run --locked python scripts/simulacion/cerrar_capacidad_u45.py`.
+
+## Comprobaciones exploratorias del piloto ampliado
+
+El piloto actualizado contiene ensayos de cola de CUL-02, suministro,
+laboratorio y seis enlaces, con 3.600 entradas por familia en la batería P2.
+Son trayectorias exploratorias, no un cierre anual. En la sensibilidad al 104 %
+de cadencia, acotar la cola de CUL-02 a 32 piezas da un pico de 32, frente a
+59 sin límite, y 3.440 frente a 3.438 salidas de culata al corte en las dos
+trayectorias ensayadas. No se puede atribuir esa diferencia al límite con
+confianza estadística. La reserva manual estática del 15 % es una holgura de
+diseño; no debe añadirse como pérdida al DES, que ya representa tiempos
+manuales, desplazamientos y pausas.
+
+Con cinco bastidores, Q-TAP alcanza el límite de 60 piezas y bloquea la
+descarga siete veces en las cuatro réplicas de A996 y dos en las de A980.
+Con seis, los máximos son 72 y 62 piezas, respectivamente, sin bloqueo.
+En A996 se liberan de media 3.566 tapas con cinco y 3.566,5 con seis.
+En A980 se liberan 3.559 con ambas configuraciones. El sexto bastidor
+evita bloqueos en estos ensayos, pero la diferencia de entregas es pequeña.
+
+El traslado sale al reunir cuatro muestras o antes si se bloquea una descarga
+por retención o se alcanza el corte. La espera media de agrupación es 407,66 s
+y el tiempo medio de liberación, 1.272,96 s. Con las incidencias supuestas
+son 402,17 y 1.440,88 s. La trayectoria de averías próximas de OP-20 y CUL-03
+alcanza un déficit máximo de 20 culatas. Con una interrupción recuperable de
+suministro de cuatro horas quedan 240 culatas, 64 tapas y 304 cigüeñales en
+curso al corte. El vaciado posterior no cuenta como entrega en fecha.
+
+El piloto guarda estos resultados en `riesgos_p2` con `--incluir-p2`.
+Las horas de desplazamiento de la ventana de costes se estiman en proporción
+a la duración de la corrida completa.

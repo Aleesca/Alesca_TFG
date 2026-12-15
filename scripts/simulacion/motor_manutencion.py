@@ -148,12 +148,14 @@ class MotorManutencion(MotorEstocastico):
 
     def _contar(self):
         """Acumula tiempos de flota, bloqueos y esperas dentro de la ventana de medida."""
-        dt = max(
-            0.0, min(self.ahora, self.ventana[1]) - max(self._ultimo, self.ventana[0])
-        )
-        if dt:
+        if self.ahora <= self.ventana[0] or self._ultimo >= self.ventana[1]:
+            self._ultimo = self.ahora
+            return
+        dt = min(self.ahora, self.ventana[1]) - max(self._ultimo, self.ventana[0])
+        if dt > 0.0:
             for g, n in self.medios.items():
-                self._uso[g] += n * dt
+                if n:
+                    self._uso[g] += n * dt
             for nombre, _ in self._bloqueos_salida:
                 self._bloqueo[nombre] += dt
             esperando_medio = set()
@@ -180,10 +182,12 @@ class MotorManutencion(MotorEstocastico):
                         self._stats[clave]["sin_destino_s"] += dt
             for nombre, recurso in self.recursos.items():
                 if not recurso.cola:
-                    libres = dt * sum(u.estado == det.LIBRE for u in recurso.parque)
-                    self._inactividad[nombre] += libres
-                    if nombre in esperando_medio:
-                        self._hambre_con_carga_sin_medio[nombre] += libres
+                    libres = sum(u.estado == det.LIBRE for u in recurso.parque)
+                    if libres:
+                        t_lib = dt * libres
+                        self._inactividad[nombre] += t_lib
+                        if nombre in esperando_medio:
+                            self._hambre_con_carga_sin_medio[nombre] += t_lib
         self._ultimo = self.ahora
 
     def programar(self, instante, clase, familia, identificador, paso, accion):
@@ -419,14 +423,24 @@ class MotorManutencion(MotorEstocastico):
         def retornar():
             self.medios[tramo.grupo] -= 1
 
+        extra_ret = self._tiempo_retornar_extra(tramo)
         self.programar(
             self.ahora + tramo.recogida_s, det.FIN, familia, ids[0], paso, recoger
         )
         llegada = self.ahora + tramo.recogida_s + tramo.ida_s + tramo.deposito_s
         self.programar(llegada, det.FIN, familia, ids[0], paso, entregar)
         self.programar(
-            llegada + tramo.retorno_s, det.FIN, familia, ids[0], paso, retornar
+            llegada + tramo.retorno_s + extra_ret,
+            det.FIN,
+            familia,
+            ids[0],
+            paso,
+            retornar,
         )
+
+    def _tiempo_retornar_extra(self, tramo):
+        """Gancho para demoras adicionales en el retorno del medio (p. ej. recarga)."""
+        return 0.0
 
     def _conservacion(self):
         """Comprueba la conservación total de piezas y la coherencia de ocupación en nodos."""

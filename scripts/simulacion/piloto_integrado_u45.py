@@ -39,7 +39,11 @@ from simulacion_estocastica.escenarios import (
     FalloExplicito,
     Politica,
 )
-from simulacion_estocastica.motor import EJECUTANDO_MANUAL, ESPERANDO_PERSONAL
+from simulacion_estocastica.motor import (
+    EJECUTANDO_MANUAL,
+    ESPERANDO_PERSONAL,
+    MotorEstocastico,
+)
 from simulacion_estocastica.muestreo import flujos
 from simulacion_estocastica.resultados import estimar
 from simular_cobertura_turno_u45 import (
@@ -86,14 +90,72 @@ class Auditoria:
     tecnico_s: float
 
 
-class MotorPiloto(MotorManutencion):
-    """Extiende la manutención comercial con turnos y liberación de auditorías."""
+@dataclass(frozen=True)
+class RetornoCalidad:
+    """Regla de retorno y segunda pasada en ruta sin duplicar la reserva estadística."""
 
-    def __init__(self, *args, desplazamientos, auditorias, **kwargs):
-        """Prepara el calendario, el estado del laboratorio y los contadores."""
+    familia: str
+    paso_deteccion: int
+    paso_destino: int
+    cada: int
+    cuarentena_s: float
+    tiempo_extra_s: float = 0.0
+    por_lote: bool = False
+
+
+class MotorPiloto(MotorManutencion):
+    """Extiende la manutención comercial con turnos, manutención, calidad y auditorías."""
+
+    def __init__(
+        self,
+        *args,
+        desplazamientos,
+        auditorias,
+        retencion_max=None,
+        agrupacion_traslado_lab=1,
+        tiempo_traslado_grupo_lab_s=0.0,
+        atencion_cierre_lab_s=0.0,
+        calibracion_cmm_cada_s=None,
+        calibracion_cmm_duracion_s=0.0,
+        averia_cmm_inicio_s=None,
+        averia_cmm_duracion_s=0.0,
+        tasa_repeticion_lab=0.0,
+        retornos_calidad=(),
+        desecho_cada=None,
+        recarga_flota_pct=None,
+        duracion_recarga_s=600.0,
+        interrupcion_suministro=None,
+        rng_lab=None,
+        **kwargs,
+    ):
+        """Prepara el calendario, el estado del laboratorio, retenciones y calidad."""
         super().__init__(*args, registrar_traza=False, **kwargs)
         self.desplazamientos = desplazamientos
         self.auditorias = auditorias
+        self.retencion_max = dict(retencion_max) if retencion_max is not None else None
+        self.agrupacion_traslado_lab = max(1, int(agrupacion_traslado_lab))
+        self.tiempo_traslado_grupo_lab_s = float(tiempo_traslado_grupo_lab_s)
+        self.atencion_cierre_lab_s = float(atencion_cierre_lab_s)
+        self.calibracion_cmm_cada_s = calibracion_cmm_cada_s
+        self.calibracion_cmm_duracion_s = float(calibracion_cmm_duracion_s)
+        self.averia_cmm_inicio_s = averia_cmm_inicio_s
+        self.averia_cmm_duracion_s = float(averia_cmm_duracion_s)
+        self.tasa_repeticion_lab = float(tasa_repeticion_lab)
+        self.retornos_calidad = defaultdict(list)
+        for ret in retornos_calidad:
+            self.retornos_calidad[ret.familia, ret.paso_deteccion].append(ret)
+        self.desecho_cada = dict(desecho_cada) if desecho_cada is not None else {}
+        self.recarga_flota_pct = (
+            dict(recarga_flota_pct) if recarga_flota_pct is not None else {}
+        )
+        self.duracion_recarga_s = float(duracion_recarga_s)
+        self.interrupcion_suministro = (
+            dict(interrupcion_suministro)
+            if interrupcion_suministro is not None
+            else None
+        )
+        self.rng_lab = rng_lab or np.random.default_rng(SEMILLA + 77)
+
         self.ubicacion = {}
         self.caminando = {}
         self.caminata_s = 0.0
@@ -104,14 +166,43 @@ class MotorPiloto(MotorManutencion):
         self.equipos_lab = set()
         self.tecnico_ocupado = False
         self.cola_lab = []
+        self.bolsa_traslado_lab = []
+        self.traslados_lab_en_curso = 0
+        self.viajes_lab = 0
+        self.traslado_lab_s = 0.0
+        self.espera_agrupacion_lab_s = []
+        self.tiempo_liberacion_lote_s = []
+        self.lotes_inicio_s = {}
+        self.lotes_repetidos = 0
+        self.calibraciones_cmm = 0
         self.conteo_auditorias = Counter()
         self.auditorias_pendientes = defaultdict(set)
         self.lotes_en_ensayo = defaultdict(set)
         self.retenidas = set()
+        self._retenidas_por_familia = Counter()
+        self._bloqueos_retencion = []
+        self.bloqueos_retencion_eventos = Counter()
+        self.bloqueo_retencion_s = dict.fromkeys(det.FAMILIAS, 0.0)
         self.pico_retencion = dict.fromkeys(det.FAMILIAS, 0)
         self.pico_lab = 0
         self.pico_lab_por_equipo = Counter()
         self.espera_lab_s = []
+        self.ocupacion_equipo_lab_s = Counter()
+        self.trabajo_tecnico_lab_s = 0.0
+
+        self.conteo_calidad_puerta = Counter()
+        self.en_cuarentena = set()
+        self.cola_retrabajo = defaultdict(deque)
+        self.retrabajo_hecho = set()
+        self.retrabajos_por_puerta = Counter()
+        self.pico_cuarentena = 0
+        self.desechadas_por_familia = Counter()
+        self.desechadas_al_corte = Counter()
+
+        self._trabajo_desde_recarga = dict.fromkeys(self.flota, 0.0)
+        self.recargas_flota = Counter()
+        self.tiempo_recarga_flota_s = Counter()
+
         self.pico_cola_recurso = Counter()
         self.pico_cola_personal = Counter()
         self.pico_cola_transporte = Counter()
@@ -206,10 +297,118 @@ class MotorPiloto(MotorManutencion):
             cola.clear()
             cola.extend(omitidas)
 
+    def _tiempo_retornar_extra(self, tramo):
+        """Aplica recarga de oportunidad por umbral de trabajo sobre el grupo de flota."""
+        pct = self.recarga_flota_pct.get(tramo.grupo, 0.0)
+        if pct <= 0.0:
+            return 0.0
+        n_medios = self.flota.get(tramo.grupo) or 1
+        umbral = n_medios * self.duracion_recarga_s * (1.0 - pct) / pct
+        dur_mision = (
+            tramo.recogida_s + tramo.ida_s + tramo.deposito_s + tramo.retorno_s
+        )
+        self._trabajo_desde_recarga[tramo.grupo] += dur_mision
+        if self._trabajo_desde_recarga[tramo.grupo] >= umbral:
+            self._trabajo_desde_recarga[tramo.grupo] -= umbral
+            self.recargas_flota[tramo.grupo] += 1
+            self.tiempo_recarga_flota_s[tramo.grupo] += self.duracion_recarga_s
+            return self.duracion_recarga_s
+        return 0.0
+
     def _terminar(self, nombre, indice):
-        """Congela la exposición al acabar la fase, aunque quede bloqueada la salida."""
+        """Congela la exposición y verifica límite físico de retención post-línea."""
         self._pausar_reloj_operativo(nombre, indice)
+        unidad = self.recursos[nombre].parque[indice]
+        familia, paso, piezas, _ = unidad.trabajo
+        if not hasattr(self, "_conteo_salidas_calidad"):
+            self._conteo_salidas_calidad = Counter()
+            self._cmm_calibraciones_pendientes = 0
+            self._cmm_averia_pendiente = 0.0
+            self.lotes_repetidos_set = set()
+        for ret in self.retornos_calidad.get((familia, paso + 1), ()):
+            if not ret.por_lote:
+                continue
+            if any((familia, ident, paso + 1) in self.retrabajo_hecho for ident, _ in piezas):
+                continue
+            self.conteo_calidad_puerta[familia, paso + 1] += 1
+            if self.conteo_calidad_puerta[familia, paso + 1] % ret.cada == 0:
+                for ident, _ in piezas:
+                    self.retrabajo_hecho.add((familia, ident, paso + 1))
+                    self.en_cuarentena.add((familia, ident))
+                self.retrabajos_por_puerta[
+                    f"{familia}:{paso + 1}->{ret.paso_destino}(lote)"
+                ] += len(piezas)
+                self.pico_cuarentena = max(self.pico_cuarentena, len(self.en_cuarentena))
+                unidad.trabajo = None
+                self._soltar_unidad(nombre, indice)
+                self._arrancar(nombre)
+                self._soltar_bloqueos(nombre)
+                demora = ret.cuarentena_s + ret.tiempo_extra_s
+                ids_lote = [ident for ident, _ in piezas]
+                self.programar(
+                    self.ahora + demora,
+                    det.LLEGADA,
+                    familia,
+                    ids_lote[0],
+                    ret.paso_destino,
+                    lambda f=familia, ids=ids_lote, pd=ret.paso_destino: (
+                        self.cola_retrabajo[f, pd].extend(ids),
+                        self._despachar_retrabajos(),
+                    ),
+                )
+                return
+        if (
+            self.retencion_max is not None
+            and paso + 1 == len(self.rutas[familia])
+            and not self._cabe_retencion(familia, piezas)
+        ):
+            unidad.estado = det.BLOQUEADA
+            unidad.bloqueo_desde = self.ahora
+            self._bloqueos_retencion.append((nombre, indice, familia))
+            self.bloqueos_retencion_eventos[familia] += 1
+            return
         super()._terminar(nombre, indice)
+
+    def _cabe_retencion(self, familia, piezas):
+        """Incluye las auditorías que se crean al descargar la última máquina."""
+        limite = self.retencion_max.get(familia)
+        if limite is None:
+            return True
+        finales = self.auditorias.get((familia, len(self.rutas[familia])), ())
+        requeridas = 0
+        for i, (ident, _) in enumerate(piezas):
+            pendiente = (familia, ident) in self.auditorias_pendientes
+            for aud in finales:
+                contador = self.conteo_auditorias[familia, aud]
+                ordinal = (contador + i) // aud.cada
+                if ordinal * aud.cada >= contador or (familia, aud, ordinal) in self.lotes_en_ensayo:
+                    pendiente = True
+                    break
+            requeridas += pendiente
+        return self._retenidas_por_familia[familia] + requeridas <= limite
+
+    def _soltar_bloqueos_retencion(self, familia):
+        """Desbloquea puestos finales detenidos si se liberó espacio en retención."""
+        if not self._bloqueos_retencion:
+            return
+        pendientes = []
+        for nombre, indice, fam_bloq in self._bloqueos_retencion:
+            if fam_bloq != familia:
+                pendientes.append((nombre, indice, fam_bloq))
+                continue
+            unidad = self.recursos[nombre].parque[indice]
+            _, _, piezas, _ = unidad.trabajo
+            if not self._cabe_retencion(familia, piezas):
+                pendientes.append((nombre, indice, fam_bloq))
+                continue
+            espera = self.ahora - unidad.bloqueo_desde
+            self.recursos[nombre].bloqueo_s += espera
+            self.bloqueo_retencion_s[familia] += espera
+            for ident, _ in piezas:
+                self.piezas[(familia, ident)]["sobre_recurso"] += espera
+            unidad.estado = det.OCUPADA
+            self._terminar(nombre, indice)
+        self._bloqueos_retencion = pendientes
 
     def _imputar_segmento(
         self, nombre, indice, seg, hecho, *, liberar_persona=False, truncar_traza=False
@@ -299,17 +498,101 @@ class MotorPiloto(MotorManutencion):
         self.fin_reparaciones.append(self.ahora)
         super()._fin_reparacion(nombre, indice, duracion_rep)
 
+    def _despachar_traslado_lab(self, *, forzar=False):
+        """Agrupa muestras en bolsa de traslado y programa el viaje hacia SUP-03."""
+        tam = self.agrupacion_traslado_lab
+        while len(self.bolsa_traslado_lab) >= tam or (forzar and self.bolsa_traslado_lab):
+            n = min(tam, len(self.bolsa_traslado_lab))
+            grupo = self.bolsa_traslado_lab[:n]
+            del self.bolsa_traslado_lab[:n]
+            for t_gen, _ in grupo:
+                self.espera_agrupacion_lab_s.append(self.ahora - t_gen)
+            self.viajes_lab += 1
+            self.traslado_lab_s += self.tiempo_traslado_grupo_lab_s
+            self.traslados_lab_en_curso += 1
+
+            def entregar(grupo=grupo):
+                self.traslados_lab_en_curso -= 1
+                for _, lote in grupo:
+                    self.cola_lab.append((self.ahora, lote))
+
+            if self.tiempo_traslado_grupo_lab_s > 0.0:
+                self.programar(
+                    self.ahora + self.tiempo_traslado_grupo_lab_s,
+                    det.LLEGADA,
+                    "",
+                    -1,
+                    0,
+                    entregar,
+                )
+            else:
+                entregar()
+
+    def _despachar_retrabajos(self):
+        """Reintroduce piezas tras cuarentena cuando la estación destino admite carga."""
+        if not self.cola_retrabajo:
+            return
+        for (familia, paso_dest), cola in list(self.cola_retrabajo.items()):
+            rec_dest = self.recursos[self.rutas[familia][paso_dest].recurso]
+            while cola and rec_dest.cabe(self.ahora):
+                identificador = cola.popleft()
+                self.en_cuarentena.remove((familia, identificador))
+                MotorEstocastico._entrar(
+                    self, familia, identificador, paso_dest, self.ahora
+                )
+
     def _entrar(self, familia, identificador, paso, lista_desde):
-        """Solicita auditorías en su origen y retiene a la salida si faltan resultados."""
+        """Solicita auditorías en origen, desvía retornos de calidad y retiene salidas."""
         pieza = (familia, identificador)
+        if not hasattr(self, "_conteo_salidas_calidad"):
+            self._conteo_salidas_calidad = Counter()
+            self._cmm_calibraciones_pendientes = 0
+            self._cmm_averia_pendiente = 0.0
+            self.lotes_repetidos_set = set()
+        for ret in self.retornos_calidad.get((familia, paso), ()):
+            if ret.por_lote:
+                continue
+            clave_ret = (familia, identificador, paso)
+            if clave_ret in self.retrabajo_hecho:
+                continue
+            self.conteo_calidad_puerta[familia, paso] += 1
+            if self.conteo_calidad_puerta[familia, paso] % ret.cada == 0:
+                self.retrabajo_hecho.add(clave_ret)
+                self.retrabajos_por_puerta[f"{familia}:{paso}->{ret.paso_destino}"] += 1
+                if self._transfiriendo == (familia, paso):
+                    self._liberar(self.cadenas[familia, paso][0].origen, 1)
+                self.en_cuarentena.add(pieza)
+                self.pico_cuarentena = max(self.pico_cuarentena, len(self.en_cuarentena))
+                demora = ret.cuarentena_s + ret.tiempo_extra_s
+                self.programar(
+                    self.ahora + demora,
+                    det.LLEGADA,
+                    familia,
+                    identificador,
+                    ret.paso_destino,
+                    lambda f=familia, i=identificador, pd=ret.paso_destino: (
+                        self.cola_retrabajo[f, pd].append(i),
+                        self._despachar_retrabajos(),
+                    ),
+                )
+                return
         for auditoria in self.auditorias.get((familia, paso), ()):
             contador = self.conteo_auditorias[familia, auditoria]
             self.conteo_auditorias[familia, auditoria] += 1
             lote = (familia, auditoria, contador // auditoria.cada)
             # El primer miembro inicia la auditoría. El resto comparte su resultado.
             if contador % auditoria.cada == 0:
-                self.cola_lab.append((self.ahora, lote))
+                self.lotes_inicio_s[lote] = self.ahora
                 self.lotes_en_ensayo[lote] = set()
+                if (
+                    self.agrupacion_traslado_lab <= 1
+                    and self.tiempo_traslado_grupo_lab_s <= 0.0
+                ):
+                    self.cola_lab.append((self.ahora, lote))
+                else:
+                    self.bolsa_traslado_lab.append((self.ahora, lote))
+                    if len(self.bolsa_traslado_lab) >= self.agrupacion_traslado_lab:
+                        self._despachar_traslado_lab()
             if lote in self.lotes_en_ensayo:
                 self.lotes_en_ensayo[lote].add(pieza)
                 self.auditorias_pendientes[pieza].add(lote)
@@ -317,8 +600,19 @@ class MotorPiloto(MotorManutencion):
             self.fines_proceso[familia].append(self.ahora)
             if pieza in self.auditorias_pendientes:
                 self.retenidas.add(pieza)
+                self._retenidas_por_familia[familia] += 1
                 return
+            self._clasificar_salida(familia)
         super()._entrar(familia, identificador, paso, lista_desde)
+
+    def _clasificar_salida(self, familia):
+        """El balance físico incluye desechos, la entrega conforme los excluye."""
+        cada = self.desecho_cada.get(familia, 0)
+        self._conteo_salidas_calidad[familia] += 1
+        if cada and self._conteo_salidas_calidad[familia] % cada == 0:
+            self.desechadas_por_familia[familia] += 1
+            if self.ahora <= self.ventana[1]:
+                self.desechadas_al_corte[familia] += 1
 
     def _fin_atencion_lab(self):
         """Libera al técnico para que atienda a otro equipo."""
@@ -326,8 +620,23 @@ class MotorPiloto(MotorManutencion):
 
     def _fin_ensayo_lab(self, lote):
         """Libera el equipo y las piezas cuyo último ensayo acaba con conformidad."""
-        _, auditoria, _ = lote
+        familia_lote, auditoria, _ = lote
         self.equipos_lab.remove(auditoria.equipo)
+        self.ocupacion_equipo_lab_s[auditoria.equipo] += auditoria.equipo_s
+        if self.atencion_cierre_lab_s > 0.0:
+            self.trabajo_tecnico_lab_s += self.atencion_cierre_lab_s
+        if (
+            auditoria.equipo == "CMM"
+            and self.tasa_repeticion_lab > 0.0
+            and lote not in self.lotes_repetidos_set
+            and self.rng_lab.random() < self.tasa_repeticion_lab
+        ):
+            self.lotes_repetidos_set.add(lote)
+            self.lotes_repetidos += 1
+            self.cola_lab.append((self.ahora, lote))
+            return
+        t_ini = self.lotes_inicio_s.pop(lote, self.ahora)
+        self.tiempo_liberacion_lote_s.append(self.ahora - t_ini)
         for pieza in sorted(self.lotes_en_ensayo.pop(lote)):
             faltan = self.auditorias_pendientes[pieza]
             faltan.remove(lote)
@@ -336,14 +645,56 @@ class MotorPiloto(MotorManutencion):
                 if pieza in self.retenidas:
                     self.retenidas.remove(pieza)
                     familia, identificador = pieza
+                    self._retenidas_por_familia[familia] -= 1
+                    self._clasificar_salida(familia)
                     super()._entrar(
                         familia, identificador, len(self.rutas[familia]), self.ahora
                     )
+        self._soltar_bloqueos_retencion(familia_lote)
 
     def _despachar_lab(self):
-        """Asigna al técnico la petición más antigua con equipo disponible."""
+        """Asigna al técnico incidencias CMM o la petición más antigua con equipo libre."""
         if self.tecnico_ocupado:
             return
+        if "CMM" not in self.equipos_lab:
+            if getattr(self, "_cmm_averia_pendiente", 0.0) > 0.0:
+                dur = self._cmm_averia_pendiente
+                self._cmm_averia_pendiente = 0.0
+                self.tecnico_ocupado = True
+                self.equipos_lab.add("CMM")
+                self.ocupacion_equipo_lab_s["CMM"] += dur
+                self.programar(
+                    self.ahora + dur,
+                    det.FIN,
+                    "",
+                    -1,
+                    0,
+                    lambda: (
+                        self.equipos_lab.remove("CMM"),
+                        setattr(self, "tecnico_ocupado", False),
+                    ),
+                )
+                return
+            if getattr(self, "_cmm_calibraciones_pendientes", 0) > 0:
+                self._cmm_calibraciones_pendientes -= 1
+                self.calibraciones_cmm += 1
+                dur = self.calibracion_cmm_duracion_s
+                self.tecnico_ocupado = True
+                self.equipos_lab.add("CMM")
+                self.ocupacion_equipo_lab_s["CMM"] += dur
+                self.trabajo_tecnico_lab_s += dur
+                self.programar(
+                    self.ahora + dur,
+                    det.FIN,
+                    "",
+                    -1,
+                    0,
+                    lambda: (
+                        self.equipos_lab.remove("CMM"),
+                        setattr(self, "tecnico_ocupado", False),
+                    ),
+                )
+                return
         for i, (solicitud, lote) in enumerate(self.cola_lab):
             familia, auditoria, ordinal = lote
             if auditoria.equipo in self.equipos_lab:
@@ -352,8 +703,10 @@ class MotorPiloto(MotorManutencion):
             self.tecnico_ocupado = True
             self.equipos_lab.add(auditoria.equipo)
             self.espera_lab_s.append(self.ahora - solicitud)
+            t_tec = max(0.0, auditoria.tecnico_s - self.atencion_cierre_lab_s)
+            self.trabajo_tecnico_lab_s += t_tec
             self.programar(
-                self.ahora + auditoria.tecnico_s,
+                self.ahora + t_tec,
                 det.FIN,
                 familia,
                 ordinal,
@@ -361,7 +714,7 @@ class MotorPiloto(MotorManutencion):
                 self._fin_atencion_lab,
             )
             self.programar(
-                self.ahora + auditoria.equipo_s,
+                self.ahora + auditoria.equipo_s + self.atencion_cierre_lab_s,
                 det.FIN,
                 familia,
                 ordinal,
@@ -373,48 +726,53 @@ class MotorPiloto(MotorManutencion):
     def _activar(self):
         """Actualiza manutención, laboratorio y máximos después de cada evento."""
         super()._activar()
-        self._despachar_lab()
+        if self.cola_retrabajo:
+            self._despachar_retrabajos()
+        if self.bolsa_traslado_lab and (
+            self.ahora >= self.ventana[1] or self._bloqueos_retencion
+        ):
+            self._despachar_traslado_lab(forzar=True)
+        if not self.tecnico_ocupado and (
+            self.cola_lab
+            or getattr(self, "_cmm_averia_pendiente", 0.0) > 0.0
+            or getattr(self, "_cmm_calibraciones_pendientes", 0) > 0
+        ):
+            self._despachar_lab()
         if (
-            self.fin_vaciado_s is None
-            and self.ahora >= self.ventana[1]
+            self.ahora >= self.ventana[1]
+            and self.fin_vaciado_s is None
             and self.creadas == sum(self.terminadas.values())
             and not any(self.medios.values())
         ):
             self.fin_vaciado_s = self.ahora
         for nombre, recurso in self.recursos.items():
-            self.pico_cola_recurso[nombre] = max(
-                self.pico_cola_recurso[nombre], recurso.esperando()
-            )
+            if recurso.cola or recurso.formando:
+                esp = recurso.esperando()
+                self.pico_cola_recurso[nombre] = max(self.pico_cola_recurso[nombre], esp)
         for grupo, cola in self.peticiones.items():
-            self.pico_cola_personal[grupo] = max(
-                self.pico_cola_personal[grupo], len(cola)
-            )
+            self.pico_cola_personal[grupo] = max(self.pico_cola_personal[grupo], len(cola))
         for clave, cola in self.colas.items():
-            self.pico_cola_transporte[clave] = max(
-                self.pico_cola_transporte[clave], len(cola)
-            )
+            self.pico_cola_transporte[clave] = max(self.pico_cola_transporte[clave], len(cola))
         self.pico_lab = max(self.pico_lab, len(self.cola_lab))
-        for equipo, n in Counter(lote[1].equipo for _, lote in self.cola_lab).items():
-            self.pico_lab_por_equipo[equipo] = max(self.pico_lab_por_equipo[equipo], n)
-        self.pico_cola_mantenimiento = max(
-            self.pico_cola_mantenimiento, len(self.cola_mant)
-        )
-        retenidas = Counter(familia for familia, _ in self.retenidas)
+        if self.cola_lab:
+            for equipo, n in Counter(lote[1].equipo for _, lote in self.cola_lab).items():
+                self.pico_lab_por_equipo[equipo] = max(self.pico_lab_por_equipo[equipo], n)
+        self.pico_cola_mantenimiento = max(self.pico_cola_mantenimiento, len(self.cola_mant))
+        if self.retenidas:
+            for familia, n in self._retenidas_por_familia.items():
+                self.pico_retencion[familia] = max(self.pico_retencion[familia], n)
         for familia in self.pico_wip:
-            self.pico_wip[familia] = max(
-                self.pico_wip[familia],
-                self.creadas_por_familia[familia] - self.terminadas[familia],
-            )
-            self.pico_retencion[familia] = max(
-                self.pico_retencion[familia], retenidas[familia]
-            )
+            wip = self.creadas_por_familia[familia] - self.terminadas[familia]
+            self.pico_wip[familia] = max(self.pico_wip[familia], wip)
 
     def _conservacion(self):
-        """Concilia identidades físicas por familia, incluidas las retenidas por auditoría."""
+        """Concilia identidades físicas por familia, incluidas retenidas y cuarentena."""
         presentes = Counter(self.en_transito.keys())
         presentes.update(self.retenidas)
+        presentes.update(self.en_cuarentena)
         for recurso in self.recursos.values():
-            for (_, familia), piezas in recurso.formando.items():
+            for (k0, k1), piezas in recurso.formando.items():
+                familia = k1 if k0 == "_vuelo" else k0
                 presentes.update((familia, ident) for ident, _ in piezas)
             for familia, _, piezas in recurso.cola:
                 presentes.update((familia, ident) for ident, _ in piezas)
@@ -447,31 +805,130 @@ class MotorPiloto(MotorManutencion):
             "personal": {g: len(c) for g, c in self.peticiones.items()},
             "mantenimiento": len(self.cola_mant),
             "laboratorio": len(self.cola_lab),
-            "retenidas": dict(Counter(f for f, _ in self.retenidas)),
+            "retenidas": {
+                f: n for f, n in self._retenidas_por_familia.items() if n > 0
+            },
             "plazas_reservadas": dict(self.ocupacion),
             "relevos": self.relevos,
         }
 
+    def _programar_llegada(self, llegada, ordinal):
+        """Aplica eventual interrupción o desplazamiento de suministro en llegadas."""
+        if not self.interrupcion_suministro or llegada.familia not in self.interrupcion_suministro:
+            return super()._programar_llegada(llegada, ordinal)
+        if ordinal >= llegada.piezas:
+            return
+        instante = llegada.inicio_s + ordinal * llegada.intervalo_s
+        t_ini, dur, desplazar = self.interrupcion_suministro[llegada.familia]
+        if desplazar:
+            if instante >= t_ini:
+                instante += dur
+        elif t_ini <= instante < t_ini + dur:
+            instante = t_ini + dur
+        if self.horizonte_s is not None and instante >= self.horizonte_s:
+            return
+
+        def llegar(llegada=llegada, ordinal=ordinal, instante=instante):
+            self._crear(llegada.familia, ordinal, instante)
+            self._programar_llegada(llegada, ordinal + 1)
+
+        self.programar(instante, det.LLEGADA, llegada.familia, ordinal, 0, llegar)
+
+    def _correr_llegadas_inicio(self):
+        return None
+
     def correr(self, *args, **kwargs):
-        """Inicia el calendario y ejecuta el mismo bucle de eventos que manutención."""
+        """Inicia calendario, incidencias CMM y bucle de eventos."""
+        self._conteo_salidas_calidad = Counter()
+        self._cmm_calibraciones_pendientes = 0
+        self._cmm_averia_pendiente = 0.0
+        self.lotes_repetidos_set = set()
         self._programar_turno(0)
+        # Los cortes de instantánea no activan los despachos del laboratorio.
+        self.programar(self.ventana[1], det.CIERRE, "", -1, 0, lambda: None)
+        if self.calibracion_cmm_cada_s and self.calibracion_cmm_duracion_s > 0:
+            t_cal = self.calibracion_cmm_cada_s
+            while t_cal < self.ventana[1]:
+                self.programar(
+                    t_cal,
+                    det.CIERRE,
+                    "",
+                    -1,
+                    0,
+                    lambda: setattr(
+                        self,
+                        "_cmm_calibraciones_pendientes",
+                        self._cmm_calibraciones_pendientes + 1,
+                    ),
+                )
+                t_cal += self.calibracion_cmm_cada_s
+        if self.averia_cmm_inicio_s is not None and self.averia_cmm_duracion_s > 0:
+            self.programar(
+                self.averia_cmm_inicio_s,
+                det.CIERRE,
+                "",
+                -1,
+                0,
+                lambda: setattr(
+                    self,
+                    "_cmm_averia_pendiente",
+                    self._cmm_averia_pendiente + self.averia_cmm_duracion_s,
+                ),
+            )
         return super().correr(*args, **kwargs)
 
 
-def _entradas(*, lavado_dedicado=False):
-    """Carga las rutas, el personal, la flota y la calidad del caso comercial."""
+DESTINO_PILOTO = "data/fabricacion/resultados/piloto-integrado-u45.json"
+ENCAJE_INTRALOGISTICA = "data/fabricacion/resultados/intralogistica-automatizada-u45.json"
+RETENCION_MAX_BASE = {"CUL": 63, "TAP": 72, "CIG": 62}
+SOPORTES_LOCALES_CUL01 = 2
+
+
+def _entradas(
+    *,
+    lavado_dedicado=False,
+    enlaces_cul01_completos=False,
+    flota_cul01_pool=False,
+    con_retencion_max=False,
+    retencion_q_tap_bastidores=None,
+    cola_max_extra=None,
+    agrupacion_traslado_lab=1,
+    tiempo_traslado_grupo_lab_s=None,
+    atencion_cierre_lab_s=0.0,
+    calibracion_cmm_cada_s=None,
+    calibracion_cmm_duracion_s=0.0,
+    averia_cmm_inicio_s=None,
+    averia_cmm_duracion_s=0.0,
+    tasa_repeticion_lab=0.0,
+    retornos_calidad=(),
+    desecho_cada=None,
+    recarga_flota_pct=None,
+    duracion_recarga_s=600.0,
+    sin_desplazamientos=False,
+    parque_extra=None,
+    dotacion_extra=None,
+):
+    """Carga las rutas, el personal, la flota, la retención y la calidad del caso comercial."""
     caso = det.construir_referencia()
     rutas = rutas_comerciales_dedicadas(caso)
-    parque = parques_comerciales_dedicados(caso)["U45_COM"]
+    parque = dict(parques_comerciales_dedicados(caso)["U45_COM"])
+    if parque_extra:
+        for k, v in parque_extra.items():
+            parque[k] = parque.get(k, 0) + v
     fases = adaptar_fases(leer_catalogo(), rutas)
     id_perfil = datos.load(
         COBERTURA_TURNO,
         pointer="/resumen_plantilla_turno/perfil_operativo_recomendado/id",
     )
-    dotacion = datos.load(
-        COBERTURA_TURNO,
-        pointer=f"/simulaciones_directos/{id_perfil}/dotacion_por_grupo",
+    dotacion = dict(
+        datos.load(
+            COBERTURA_TURNO,
+            pointer=f"/simulaciones_directos/{id_perfil}/dotacion_por_grupo",
+        )
     )
+    if dotacion_extra:
+        for k, v in dotacion_extra.items():
+            dotacion[k] = dotacion.get(k, 0) + v
     grupos = {paso.recurso: f for f, ruta in rutas.items() for paso in ruta}
     grupos["recepcion"] = "recepcion_comun"
     manut = datos.load(CONTRASTE_MANUT, pointer="/layouts/U-45")
@@ -493,42 +950,137 @@ def _entradas(*, lavado_dedicado=False):
         replace(termico[0], espera_destino_s=ENFRIAMIENTO_BASE_S),
         *termico[1:],
     )
-    plazas = manut["ensayos"]["base"]["capacidad_piezas"]
-    flota = manut["flota_base_85"]
+    plazas = dict(manut["ensayos"]["base"]["capacidad_piezas"])
+    flota = dict(manut["flota_base_85"])
     if lavado_dedicado:
         # Dos personas de la misma dotación cubren el lavado. El parque y las plazas no cambian.
-        dotacion = dict(dotacion)
         dotacion["CUL"] -= 2
         dotacion["lavado_culata"] = 2
         grupos["lavadora_culata"] = "lavado_culata"
 
-    distancias = datos.load(
-        ENCAJE_COMERCIAL,
-        pointer="/layouts/U-45/geometria_local_cul01/distancias_traspaso",
-    )
+    encaje_u45 = datos.load(ENCAJE_COMERCIAL, pointer="/layouts/U-45")
+    distancias = encaje_u45["geometria_local_cul01"]["distancias_traspaso"]
     llenas, vacias = _tiempos_enlace_desde_distancias(distancias)
-    for enlace, paso, (recogida, entrega), retorno in zip(
-        (distancias[k] for k in ("L1_BRUTO_A", "L2_A_CIERRES")),
-        (2, 3),
-        llenas,
-        vacias,
-        strict=True,
-    ):
-        origen, destino = enlace["origen"], enlace["destino"]
-        cadenas["CUL", paso] = (
-            Tramo(
+    if not enlaces_cul01_completos:
+        for enlace, paso, (recogida, entrega), retorno in zip(
+            (distancias[k] for k in ("L1_BRUTO_A", "L2_A_CIERRES")),
+            (2, 3),
+            llenas,
+            vacias,
+            strict=True,
+        ):
+            origen, destino = enlace["origen"], enlace["destino"]
+            cadenas["CUL", paso] = (
+                Tramo(
+                    origen,
+                    destino,
+                    origen,
+                    PIEZAS_CUNA,
+                    entrega - recogida,
+                    math.fsum(retorno),
+                    recogida,
+                    0.0,
+                ),
+            )
+            plazas.update(
+                dict.fromkeys((origen, destino), PLAZAS_EXTREMO * PIEZAS_CUNA)
+            )
+            flota[origen] = 1
+    else:
+        util_loc = encaje_u45["revalidacion_local_cul01"][
+            "utilizacion_reparto_local_pct"
+        ]
+        grupo_pool = "CUL01_CELDA"
+        if flota_cul01_pool:
+            flota[grupo_pool] = 6
+
+        def _tramo_local(origen, destino, clave_util, *, recoge_maquina):
+            ciclo_4 = (util_loc[clave_util] / 100.0) * PIEZAS_CUNA * caso["intervalo_s"]
+            recogida = 60.0 if recoge_maquina else 15.0
+            deposito = 15.0 if recoge_maquina else 60.0
+            viaje = max(2.0, ciclo_4 - recogida - deposito)
+            grupo = grupo_pool if flota_cul01_pool else clave_util
+            if not flota_cul01_pool:
+                flota[grupo] = 1
+            return Tramo(
                 origen,
                 destino,
-                origen,
+                grupo,
                 PIEZAS_CUNA,
-                entrega - recogida,
-                math.fsum(retorno),
+                viaje / 2.0,
+                viaje / 2.0,
                 recogida,
+                deposito,
+            )
+
+        plazas.update(
+            {
+                "CUL-01-BRUTO:salida": SOPORTES_LOCALES_CUL01 * parque["CUL-01-BRUTO"],
+                "CUL-01-A:entrada": SOPORTES_LOCALES_CUL01 * parque["CUL-01-A"],
+                "CUL-01-A:salida": SOPORTES_LOCALES_CUL01 * parque["CUL-01-A"],
+                "CUL-01-CIERRES:entrada": SOPORTES_LOCALES_CUL01
+                * parque["CUL-01-CIERRES"],
+                "ESP-CUL-B-OUT": PLAZAS_EXTREMO * PIEZAS_CUNA,
+                "ESP-CUL-A-IN": PLAZAS_EXTREMO * PIEZAS_CUNA,
+                "ESP-CUL-A-OUT": PLAZAS_EXTREMO * PIEZAS_CUNA,
+                "ESP-CUL-C-IN": PLAZAS_EXTREMO * PIEZAS_CUNA,
+            }
+        )
+        l1 = distancias["L1_BRUTO_A"]
+        l2 = distancias["L2_A_CIERRES"]
+        g_l1 = grupo_pool if flota_cul01_pool else l1["origen"]
+        g_l2 = grupo_pool if flota_cul01_pool else l2["origen"]
+        if not flota_cul01_pool:
+            flota[g_l1] = 1
+            flota[g_l2] = 1
+        cadenas["CUL", 2] = (
+            _tramo_local(
+                "CUL-01-BRUTO:salida",
+                l1["origen"],
+                "CUL-BRUTO_a_ESP-CUL-B-OUT",
+                recoge_maquina=True,
+            ),
+            Tramo(
+                l1["origen"],
+                l1["destino"],
+                g_l1,
+                PIEZAS_CUNA,
+                llenas[0][1] - llenas[0][0],
+                math.fsum(vacias[0]),
+                llenas[0][0],
                 0.0,
             ),
+            _tramo_local(
+                l1["destino"],
+                "CUL-01-A:entrada",
+                "ESP-CUL-A-IN_a_CUL-A",
+                recoge_maquina=False,
+            ),
         )
-        plazas.update(dict.fromkeys((origen, destino), PLAZAS_EXTREMO * PIEZAS_CUNA))
-        flota[origen] = 1
+        cadenas["CUL", 3] = (
+            _tramo_local(
+                "CUL-01-A:salida",
+                l2["origen"],
+                "CUL-A_a_ESP-CUL-A-OUT",
+                recoge_maquina=True,
+            ),
+            Tramo(
+                l2["origen"],
+                l2["destino"],
+                g_l2,
+                PIEZAS_CUNA,
+                llenas[1][1] - llenas[1][0],
+                math.fsum(vacias[1]),
+                llenas[1][0],
+                0.0,
+            ),
+            _tramo_local(
+                l2["destino"],
+                "CUL-01-CIERRES:entrada",
+                "ESP-CUL-C-IN_a_CUL-CIERRES",
+                recoge_maquina=False,
+            ),
+        )
 
     laboratorio = datos.load(METODO_SUP03, pointer="/laboratorio_sup03")
     margen = (
@@ -557,6 +1109,49 @@ def _entradas(*, lavado_dedicado=False):
             )
         )
 
+    cola_max = dict(COLA_MAX_ABIERTAS)
+    if cola_max_extra:
+        cola_max.update(cola_max_extra)
+
+    desplazamientos = dict(datos.load(COBERTURA_TURNO, pointer="/desplazamientos_u45"))
+    if sin_desplazamientos:
+        desplazamientos = {
+            **desplazamientos,
+            "tiempos_intra_celda_s": dict.fromkeys(
+                desplazamientos["tiempos_intra_celda_s"], 0.0
+            ),
+            "distancias_entre_recursos_m": {
+                r: dict.fromkeys(d, 0.0)
+                for r, d in desplazamientos["distancias_entre_recursos_m"].items()
+            },
+        }
+
+    retencion_max = None
+    if con_retencion_max or retencion_q_tap_bastidores is not None:
+        q_tap = datos.load(ENCAJE_COMERCIAL, pointer="/retencion_q_tap")
+        pz_bast = int(q_tap["piezas_por_bastidor"])
+        bast = (
+            int(q_tap["capacidad_bastidores"])
+            if retencion_q_tap_bastidores is None
+            else int(retencion_q_tap_bastidores)
+        )
+        retencion_max = {**RETENCION_MAX_BASE, "TAP": bast * pz_bast}
+
+    t_grupo_lab = tiempo_traslado_grupo_lab_s
+    if t_grupo_lab is None:
+        if agrupacion_traslado_lab > 1:
+            reconc = datos.load(
+                ENCAJE_INTRALOGISTICA,
+                pointer="/operacion_tripulada_residual/reconciliacion_calidad_sup03",
+            )
+            total_muestras = sum(
+                f["muestras_anuales_sup03"] for f in reconc["detalle_flujos_qs"]
+            )
+            t_1_a_1 = reconc["horas_transporte_1_a_1_cota_superior"] * 3600.0 / total_muestras
+            t_grupo_lab = round(t_1_a_1, 3)
+        else:
+            t_grupo_lab = 0.0
+
     return (
         rutas,
         parque,
@@ -565,14 +1160,25 @@ def _entradas(*, lavado_dedicado=False):
             "dotacion": dotacion,
             "fases": fases,
             "grupo_por_recurso": grupos,
-            "desplazamientos": datos.load(
-                COBERTURA_TURNO, pointer="/desplazamientos_u45"
-            ),
+            "desplazamientos": desplazamientos,
             "cadenas": cadenas,
             "flota": flota,
             "plazas": plazas,
-            "cola_max": dict(COLA_MAX_ABIERTAS),
+            "cola_max": cola_max,
             "auditorias": dict(auditorias),
+            "retencion_max": retencion_max,
+            "agrupacion_traslado_lab": agrupacion_traslado_lab,
+            "tiempo_traslado_grupo_lab_s": t_grupo_lab,
+            "atencion_cierre_lab_s": atencion_cierre_lab_s,
+            "calibracion_cmm_cada_s": calibracion_cmm_cada_s,
+            "calibracion_cmm_duracion_s": calibracion_cmm_duracion_s,
+            "averia_cmm_inicio_s": averia_cmm_inicio_s,
+            "averia_cmm_duracion_s": averia_cmm_duracion_s,
+            "tasa_repeticion_lab": tasa_repeticion_lab,
+            "retornos_calidad": tuple(retornos_calidad),
+            "desecho_cada": desecho_cada,
+            "recarga_flota_pct": recarga_flota_pct,
+            "duracion_recarga_s": duracion_recarga_s,
         },
     )
 
@@ -607,15 +1213,156 @@ def _flujos_crn(rutas, parque, rng):
     return ciclos_por_clave, fallos_por_unidad
 
 
-def _correr(entradas, piezas, politica, rng=None, *, comprobar=False):
+def _resumen_regimen_ventana(instantaneas, horas_llegadas, parque, opciones, *, horas_caminata_tot=0.0):
+    """Resume horas y utilización reales en la ventana de régimen para alimentar costes (Bloque 7)."""
+    cortes_turno = [s for s in instantaneas if (s.instante_s / TURNO_S).is_integer() or math.isclose(s.instante_s / TURNO_S, round(s.instante_s / TURNO_S), abs_tol=1e-6)]
+    por_hora = {round(s.instante_s / 3600): s for s in cortes_turno}
+    if not por_hora:
+        return None
+    ultimo = max(h for h in por_hora if h <= horas_llegadas + 1e-9)
+    k = 0
+    while 160 + (k + 1) * CICLO_H <= ultimo + 1e-9:
+        k += 1
+    inicio_h, fin_h = 16 + k * CICLO_H, 160 + k * CICLO_H
+    if inicio_h in por_hora and fin_h in por_hora:
+        s_ini, s_fin = por_hora[inicio_h], por_hora[fin_h]
+    elif len(cortes_turno) >= 3:
+        n_turnos = max(2, ((len(cortes_turno) - 3) // 2) * 2)
+        s_ini, s_fin = cortes_turno[-(n_turnos + 1)], cortes_turno[-1]
+        inicio_h = s_ini.instante_s / 3600
+        fin_h = s_fin.instante_s / 3600
+    else:
+        s_ini, s_fin = instantaneas[0], instantaneas[-1]
+        inicio_h = s_ini.instante_s / 3600
+        fin_h = s_fin.instante_s / 3600
+    dur_s = s_fin.instante_s - s_ini.instante_s
+    dur_h = dur_s / 3600.0
+    if dur_h <= 0:
+        return None
+
+    grupos_rec = opciones["grupo_por_recurso"]
+    dotacion = opciones["dotacion"]
+    por_recurso = {}
+    res_grupos = {
+        g: {"dotacion": n, "horas_reserva_manual_h": 0.0, "horas_espera_h": 0.0}
+        for g, n in dotacion.items()
+    }
+    proc_tot = prep_tot = bloq_tot = rep_tot = esp_mant_tot = 0.0
+    fallos_tot = 0
+    for rec, uds in parque.items():
+        p_s = s_fin.proceso_s[rec] - s_ini.proceso_s[rec]
+        pr_s = s_fin.preparacion_s[rec] - s_ini.preparacion_s[rec]
+        b_s = s_fin.bloqueo_s[rec] - s_ini.bloqueo_s[rec]
+        r_s = s_fin.reparacion_por_recurso_s[rec] - s_ini.reparacion_por_recurso_s[rec]
+        em_s = s_fin.espera_mantenimiento_por_recurso_s[rec] - s_ini.espera_mantenimiento_por_recurso_s[rec]
+        f_n = s_fin.fallos_por_recurso[rec] - s_ini.fallos_por_recurso[rec]
+        res_man_s = s_fin.reserva_personal_s.get(rec, 0.0) - s_ini.reserva_personal_s.get(rec, 0.0)
+        esp_pers_s = s_fin.espera_personal_s.get(rec, 0.0) - s_ini.espera_personal_s.get(rec, 0.0)
+
+        t_op_s = p_s + pr_s
+        proc_tot += p_s
+        prep_tot += pr_s
+        bloq_tot += b_s
+        rep_tot += r_s
+        esp_mant_tot += em_s
+        fallos_tot += f_n
+        g = grupos_rec[rec]
+        res_grupos[g]["horas_reserva_manual_h"] += res_man_s / 3600.0
+        res_grupos[g]["horas_espera_h"] += esp_pers_s / 3600.0
+        t_av = r_s + em_s
+        por_recurso[rec] = {
+            "unidades": uds,
+            "horas_trabajo_h": round(t_op_s / 3600.0, 3),
+            "horas_bloqueo_h": round(b_s / 3600.0, 3),
+            "horas_reparacion_h": round(r_s / 3600.0, 3),
+            "horas_espera_mant_h": round(em_s / 3600.0, 3),
+            "utilizacion_reloj_pct": round(100.0 * t_op_s / (uds * dur_s), 2),
+            "disponibilidad_vdi3423_pct": round(
+                100.0 * t_op_s / (t_op_s + t_av), 3
+            )
+            if (t_op_s + t_av) > 0
+            else 100.0,
+        }
+
+    for d in res_grupos.values():
+        d["horas_reserva_manual_h"] = round(d["horas_reserva_manual_h"], 3)
+        d["horas_espera_h"] = round(d["horas_espera_h"], 3)
+        d["utilizacion_manual_sobre_turno_pct"] = round(
+            100.0 * d["horas_reserva_manual_h"] / (d["dotacion"] * dur_h), 2
+        )
+
+    tot_pers = sum(dotacion.values())
+    tot_man_h = sum(d["horas_reserva_manual_h"] for d in res_grupos.values())
+    tot_esp_h = sum(d["horas_espera_h"] for d in res_grupos.values())
+    cam_reg_h = horas_caminata_tot * (dur_h / max(1e-9, horas_llegadas))
+    return {
+        "ventana_inicio_h": round(inicio_h, 3),
+        "ventana_fin_h": round(fin_h, 3),
+        "duracion_h": round(dur_h, 3),
+        "salidas_ventana": {
+            f: s_fin.terminadas_por_familia[f] - s_ini.terminadas_por_familia[f]
+            for f in det.FAMILIAS
+        },
+        "maquinas": {
+            "proceso_total_h": round(proc_tot / 3600.0, 3),
+            "preparacion_total_h": round(prep_tot / 3600.0, 3),
+            "bloqueo_total_h": round(bloq_tot / 3600.0, 3),
+            "reparacion_total_h": round(rep_tot / 3600.0, 3),
+            "espera_mantenimiento_total_h": round(esp_mant_tot / 3600.0, 3),
+            "fallos_total": fallos_tot,
+            "por_recurso": por_recurso,
+        },
+        "personal": {
+            "directos_por_turno": tot_pers,
+            "horas_reserva_manual_h_persona": round(tot_man_h, 3),
+            "horas_espera_h_persona": round(tot_esp_h, 3),
+            "horas_desplazamiento_est_h_persona": round(cam_reg_h, 3),
+            "utilizacion_manual_directos_pct": round(
+                100.0 * tot_man_h / (tot_pers * dur_h), 2
+            ),
+            "utilizacion_con_desplazamiento_pct": round(
+                100.0 * (tot_man_h + cam_reg_h) / (tot_pers * dur_h), 2
+            ),
+            "por_grupo": res_grupos,
+        },
+    }
+
+
+def _correr(
+    entradas,
+    piezas,
+    politica,
+    rng=None,
+    *,
+    comprobar=False,
+    corte_eval_s=None,
+    interrupcion_suministro=None,
+):
     """Ejecuta una trayectoria, verifica su balance y resume las ventanas."""
     rutas, parque, takt, opciones = entradas
-    fin = piezas * takt
-    cortes = sorted({0, piezas, *range(BLOQUE, piezas, BLOQUE)})
+    if isinstance(piezas, dict):
+        piezas_fam = {f: int(piezas[f]) for f in det.FAMILIAS}
+        max_piezas = max(piezas_fam.values())
+        bloques_set = {0, *piezas_fam.values(), *range(BLOQUE, max_piezas, BLOQUE)}
+    else:
+        piezas_fam = dict.fromkeys(det.FAMILIAS, int(piezas))
+        max_piezas = int(piezas)
+        bloques_set = {0, max_piezas, *range(BLOQUE, max_piezas, BLOQUE)}
+    fin_llegadas = max(piezas_fam[f] * takt for f in det.FAMILIAS)
+    if interrupcion_suministro:
+        max_shift = max(
+            (dur for _t0, dur, desp in interrupcion_suministro.values() if desp),
+            default=0.0,
+        )
+        fin_llegadas += max_shift
+    fin = fin_llegadas if corte_eval_s is None else max(fin_llegadas, float(corte_eval_s))
+    corte_s = fin_llegadas if corte_eval_s is None else float(corte_eval_s)
     cortes_s = sorted(
         {
-            *(i * takt for i in cortes),
+            *(i * takt for i in bloques_set if i * takt <= fin + 1e-9),
             *(i * TURNO_S for i in range(1, math.floor(fin / TURNO_S) + 1)),
+            fin_llegadas,
+            corte_s,
         }
     )
     rng_ciclos_por_clave, rng_fallos_por_unidad = _flujos_crn(rutas, parque, rng)
@@ -623,17 +1370,18 @@ def _correr(entradas, piezas, politica, rng=None, *, comprobar=False):
         rutas,
         parque,
         politica,
-        ventana=(0, fin),
+        ventana=(0, corte_s),
         cortes_s=cortes_s,
         conservar_intervalos=False,
         rng_ciclos=None if rng is None else rng[0],
         rng_fallos=None if rng is None else rng[1],
         rng_ciclos_por_clave=rng_ciclos_por_clave,
         rng_fallos_por_unidad=rng_fallos_por_unidad,
+        interrupcion_suministro=interrupcion_suministro,
         **opciones,
     )
     res = motor.correr(
-        [det.Llegadas(f, piezas, takt) for f in det.FAMILIAS],
+        [det.Llegadas(f, piezas_fam[f], takt) for f in det.FAMILIAS],
         comprobar=comprobar,
         limite_eventos=MAX_EVENTOS,
     )
@@ -644,21 +1392,32 @@ def _correr(entradas, piezas, politica, rng=None, *, comprobar=False):
         or any(motor.medios.values())
         or motor.lotes_en_ensayo
         or motor.cola_lab
+        or motor.bolsa_traslado_lab
+        or motor.traslados_lab_en_curso
+        or motor.en_cuarentena
         or motor.cola_mant
         or res.tope_fallos_alcanzado
     ):
         raise RuntimeError(
             f"La corrida no vació el sistema o alcanzó un tope: {res.base.terminadas}. "
             f"Plazas: {motor.ocupacion}; colas: "
-            f"{ {r: rec.esperando() for r, rec in motor.recursos.items() if rec.esperando()} }."
+            f"{ {r: rec.esperando() for r, rec in motor.recursos.items() if rec.esperando()} }; "
+            f"retenidas={len(motor.retenidas)}, lotes_en_ensayo={len(motor.lotes_en_ensayo)}, "
+            f"cola_lab={len(motor.cola_lab)}, muestras_sin_agrupar={len(motor.bolsa_traslado_lab)}, "
+            f"traslados_lab={motor.traslados_lab_en_curso}, cuarentena={len(motor.en_cuarentena)}, "
+            f"cola_mantenimiento={len(motor.cola_mant)}, medios={motor.medios}, "
+            f"en_curso={res.base.en_curso}, tope_fallos={res.tope_fallos_alcanzado}; "
+            f"estados={ {r: Counter(u.estado for u in rec.parque) for r, rec in motor.recursos.items() if any(u.estado != det.LIBRE for u in rec.parque)} }."
         )
     fines = {
-        f: sorted(fin for _, _, fin in res.salidas_piezas[f]) for f in det.FAMILIAS
+        f: sorted(fin_p for _, _, fin_p in res.salidas_piezas[f]) for f in det.FAMILIAS
     }
-    if any(len(salidas) != piezas for salidas in fines.values()):
+    if any(len(salidas) != piezas_fam[f] for f, salidas in fines.items()):
         raise RuntimeError("El vaciado no liberó todos los identificadores por familia")
-    corte_fin = res.instantaneas_cortes[-1]
-    if corte_fin.entradas_por_familia != dict.fromkeys(det.FAMILIAS, piezas):
+    corte_fin = next(
+        s for s in reversed(res.instantaneas_cortes) if abs(s.instante_s - corte_s) <= 1e-6
+    )
+    if corte_s >= fin_llegadas - 1e-6 and corte_fin.entradas_por_familia != piezas_fam:
         raise RuntimeError("El último corte no contiene todas las entradas")
     series = [
         {
@@ -684,8 +1443,8 @@ def _correr(entradas, piezas, politica, rng=None, *, comprobar=False):
         f: {
             "primera_salida_h": fines[f][0] / 3600,
             "salidas_24h": sum(t < HORAS_RETORNO * 3600 for t in fines[f]),
-            "salidas_vaciado": piezas - corte_fin.terminadas_por_familia[f],
-            "vaciado_desde_corte_h": max(0.0, fines[f][-1] - fin) / 3600,
+            "salidas_vaciado": piezas_fam[f] - corte_fin.terminadas_por_familia[f],
+            "vaciado_desde_corte_h": max(0.0, fines[f][-1] - piezas_fam[f] * takt) / 3600,
         }
         for f in det.FAMILIAS
     }
@@ -693,14 +1452,38 @@ def _correr(entradas, piezas, politica, rng=None, *, comprobar=False):
     manutencion["tramos"] = {
         "/".join(map(str, k)): v for k, v in manutencion["tramos"].items()
     }
+    regimen = _resumen_regimen_ventana(
+        res.instantaneas_cortes,
+        fin_llegadas / 3600,
+        parque,
+        opciones,
+        horas_caminata_tot=motor.caminata_s / 3600,
+    )
+    if regimen is not None:
+        regimen["manutencion_flota_utilizacion_pct"] = {
+            g: (round(100.0 * u, 2) if u is not None else None)
+            for g, u in manutencion["flota_utilizacion"].items()
+        }
+    cola_eval = motor.cola_en_corte[corte_fin.instante_s]
     resumen = {
-        "horas_llegadas": fin / 3600,
+        "horas_llegadas": fin_llegadas / 3600,
+        "hora_corte_evaluacion": corte_s / 3600,
         "entradas_por_familia": corte_fin.entradas_por_familia,
         "salidas_al_corte": corte_fin.terminadas_por_familia,
+        "conformes_al_corte": {
+            f: n - motor.desechadas_al_corte[f]
+            for f, n in corte_fin.terminadas_por_familia.items()
+        },
+        "wip_al_corte": corte_fin.wip_por_familia,
+        "retenidas_al_corte": cola_eval["retenidas"],
         "salidas_tras_vaciado": res.base.terminadas,
-        "relevos_durante_llegadas": motor.cola_en_corte[fin]["relevos"],
+        "relevos_durante_llegadas": cola_eval["relevos"],
         "horas_hasta_ultima_salida": max(t[-1] for t in fines.values()) / 3600,
-        "horas_hasta_vaciado_operativo": motor.fin_vaciado_s / 3600,
+        "horas_hasta_vaciado_operativo": (
+            motor.fin_vaciado_s / 3600
+            if motor.fin_vaciado_s is not None
+            else max(t[-1] for t in fines.values()) / 3600
+        ),
         "arranque_y_vaciado": subida,
         "fallos_antes_corte": corte_fin.fallos,
         "fallos_incluido_vaciado": res.fallos,
@@ -709,6 +1492,12 @@ def _correr(entradas, piezas, politica, rng=None, *, comprobar=False):
         "espera_personal_h": sum(res.espera_personal_s.values()) / 3600,
         "desplazamientos_personal_h": motor.caminata_s / 3600,
         "manutencion": manutencion,
+        "recarga_flota": {
+            "recargas": dict(motor.recargas_flota),
+            "tiempo_total_h": {
+                g: round(t / 3600.0, 3) for g, t in motor.tiempo_recarga_flota_s.items()
+            },
+        },
         "picos": {
             "wip_familia_piezas": motor.pico_wip,
             "cola_recurso_piezas": dict(motor.pico_cola_recurso),
@@ -720,11 +1509,52 @@ def _correr(entradas, piezas, politica, rng=None, *, comprobar=False):
             "cola_lab_muestras": motor.pico_lab,
             "cola_laboratorio_por_equipo": dict(motor.pico_lab_por_equipo),
             "retencion_auditoria_piezas": motor.pico_retencion,
+            "retencion_auditoria_bastidores": {
+                f: math.ceil(n / 12) for f, n in motor.pico_retencion.items()
+            },
+            "bloqueo_retencion_eventos": dict(motor.bloqueos_retencion_eventos),
+            "bloqueo_retencion_h": {
+                f: round(t / 3600.0, 4) for f, t in motor.bloqueo_retencion_s.items()
+            },
         },
         "laboratorio": {
             "auditorias_completadas": len(motor.espera_lab_s),
+            "espera_cola_media_s": (
+                sum(motor.espera_lab_s) / len(motor.espera_lab_s)
+                if motor.espera_lab_s
+                else 0.0
+            ),
             "espera_maxima_s": max(motor.espera_lab_s, default=0),
+            "agrupacion_traslado": motor.agrupacion_traslado_lab,
+            "viajes_muestras": motor.viajes_lab,
+            "traslado_muestras_h": round(motor.traslado_lab_s / 3600.0, 4),
+            "espera_agrupacion_media_s": (
+                sum(motor.espera_agrupacion_lab_s) / len(motor.espera_agrupacion_lab_s)
+                if motor.espera_agrupacion_lab_s
+                else 0.0
+            ),
+            "espera_agrupacion_max_s": max(motor.espera_agrupacion_lab_s, default=0.0),
+            "tiempo_liberacion_lote_media_s": (
+                sum(motor.tiempo_liberacion_lote_s) / len(motor.tiempo_liberacion_lote_s)
+                if motor.tiempo_liberacion_lote_s
+                else 0.0
+            ),
+            "tiempo_liberacion_lote_max_s": max(
+                motor.tiempo_liberacion_lote_s, default=0.0
+            ),
+            "calibraciones_cmm": motor.calibraciones_cmm,
+            "lotes_repetidos": motor.lotes_repetidos,
+            "ocupacion_equipo_h": {
+                eq: round(t / 3600.0, 4) for eq, t in motor.ocupacion_equipo_lab_s.items()
+            },
+            "trabajo_tecnico_h": round(motor.trabajo_tecnico_lab_s / 3600.0, 4),
         },
+        "calidad": {
+            "retrabajos_por_puerta": dict(motor.retrabajos_por_puerta),
+            "cuarentena_max_piezas": motor.pico_cuarentena,
+            "desechadas_por_familia": dict(motor.desechadas_por_familia),
+        },
+        "regimen_39_2": regimen,
         "cortes": series,
     }
     fines_proceso = {f: sorted(motor.fines_proceso[f]) for f in det.FAMILIAS}
@@ -1088,8 +1918,444 @@ def calcular(
     }
 
 
+def _correr_tarea_p2(args):
+    """Ejecuta una corrida parametrizada para la batería de riesgos P2."""
+    clave, entradas, piezas, politica, rng, kw = args
+    resumen, fines, fines_proceso = _correr(entradas, piezas, politica, rng, **kw)
+    resumen["estabilidad"] = _tramos(resumen)
+    return clave, resumen, fines, fines_proceso
+
+
+def _medir_parada_compuesta(
+    entradas, piezas, fines_nominal, fines_proceso_nominal, fallos, etiqueta
+):
+    """Evalúa una o varias paradas (próximas, en relevo o tardías) frente al nominal."""
+    takt = entradas[2]
+    puntual, fines_paro, fines_proceso_paro = _correr(
+        entradas, piezas, Politica(fallos=tuple(fallos))
+    )
+    inicio_paro = min(f.inicio_s for f in fallos)
+    fin_reparacion = max(puntual["reparaciones_finalizadas_h"]) * 3600.0
+    cortes = [*range(0, piezas, round(15 * 60 / takt)), piezas]
+    cierre = piezas * takt
+    recuperacion = {}
+    for f in det.FAMILIAS:
+        r = _recuperacion(
+            fines_nominal[f],
+            fines_paro[f],
+            intervalo=takt,
+            cortes=cortes,
+            inicio_fallo=inicio_paro,
+            fin_reparacion=fin_reparacion,
+        )
+        abs_proc, saldo_proc = _absorcion_banda(
+            fines_proceso_nominal[f],
+            fines_proceso_paro[f],
+            inicio_paro,
+            fin_reparacion,
+            cierre,
+            takt,
+            lote=None,
+        )
+        abs_lib, saldo_lib = _absorcion_banda(
+            fines_nominal[f],
+            fines_paro[f],
+            inicio_paro,
+            fin_reparacion,
+            cierre,
+            takt,
+            lote=LOTE_LIBERACION[f],
+        )
+        r["absorcion_proceso_h"] = None if abs_proc is None else round(abs_proc / 3600, 3)
+        r["saldo_proceso_al_corte"] = saldo_proc
+        r["absorcion_liberada_h"] = None if abs_lib is None else round(abs_lib / 3600, 3)
+        r["saldo_liberado_al_corte"] = saldo_lib
+        r["vaciado_desde_corte_h"] = round(
+            puntual["arranque_y_vaciado"][f]["vaciado_desde_corte_h"], 3
+        )
+        recuperacion[f] = r
+    return {
+        "escenario": etiqueta,
+        "fallos": [asdict(f) for f in fallos],
+        "horas_hasta_vaciado_operativo": round(
+            puntual["horas_hasta_vaciado_operativo"], 3
+        ),
+        "recuperacion": recuperacion,
+    }
+
+
+def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
+    """Ejecuta los ensayos integrados de los riesgos P2 (06, 09, 10, 11, 12, 16, 17, 18)."""
+    if piezas < 1800 or piezas % BLOQUE:
+        raise ValueError("piezas debe ser >= 1800 y múltiplo de 180")
+    base_ent = _entradas(lavado_dedicado=True)
+    _, parque, takt, _ = base_ent
+    rng_est = next(flujos(SEMILLA, 1))
+    pol_996 = _politica_u45_disponibilidad(parque, CASOS_ALEATORIOS[0])
+    pol_980 = _politica_u45_disponibilidad(parque, CASOS_ALEATORIOS[1])
+
+    def _a_cad(ent, margen):
+        return ent[0], ent[1], ent[2] / margen, ent[3]
+
+    # 1. Riesgo 06: Q-TAP a 6 bastidores (72 pz) vs 5 bastidores (60 pz) en A996 y A980
+    tareas = []
+    for bast in (6, 5):
+        ent_qt = _entradas(lavado_dedicado=True, retencion_q_tap_bastidores=bast)
+        for esc, pol in (("A996_base", pol_996), ("A980_ZF", pol_980)):
+            for idx_r, rng in enumerate(flujos(SEMILLA, replicas_q_tap)):
+                tareas.append((("qtap", bast, esc, idx_r), ent_qt, piezas, pol, rng, {}))
+
+    # 2. Riesgo 09: CUL-02 a +4% variando cota de cola, dotación, desplazamientos y puestos
+    ent_cul_unb = base_ent
+    ent_cul_lim = _entradas(lavado_dedicado=True, cola_max_extra={"banco_culata": 32})
+    ent_cul_pers = _entradas(
+        lavado_dedicado=True,
+        cola_max_extra={"banco_culata": 32},
+        dotacion_extra={"CUL": 2},
+    )
+    ent_cul_sindesp = _entradas(
+        lavado_dedicado=True,
+        cola_max_extra={"banco_culata": 32},
+        sin_desplazamientos=True,
+    )
+    ent_cul_puesto = _entradas(
+        lavado_dedicado=True,
+        cola_max_extra={"banco_culata": 32},
+        parque_extra={"banco_culata": 1},
+    )
+    for etq, ent_c in (
+        ("abierta_mas4", ent_cul_unb),
+        ("acotada_32_mas4", ent_cul_lim),
+        ("acotada_32_mas2_op_cul", ent_cul_pers),
+        ("acotada_32_sin_desplaz", ent_cul_sindesp),
+        ("acotada_32_mas1_cul02", ent_cul_puesto),
+    ):
+        tareas.append((("cul02", etq), _a_cad(ent_c, 1.04), piezas, pol_996, rng_est, {}))
+
+    # 3. Riesgo 11: Interrupción de suministro (con recuperación y desplazando cola)
+    t_sumin = min(40 * 3600.0, 0.45 * piezas * takt)
+    tareas.append(
+        (
+            ("suministro", "bache_4h_recuperable"),
+            base_ent,
+            piezas,
+            Politica(),
+            None,
+            {"interrupcion_suministro": {"CUL": (t_sumin, 4 * 3600.0, False), "CIG": (t_sumin, 4 * 3600.0, False)}},
+        )
+    )
+    tareas.append(
+        (
+            ("suministro", "retraso_4h_no_recuperado"),
+            base_ent,
+            piezas,
+            Politica(),
+            None,
+            {"interrupcion_suministro": {"CUL": (t_sumin, 4 * 3600.0, True), "CIG": (t_sumin, 4 * 3600.0, True)}, "corte_eval_s": piezas * takt},
+        )
+    )
+
+    # 4. Riesgo 12: Retornos de calidad (segunda pasada + cuarentena + desecho sin duplicar reserva)
+    retornos_ej = (
+        RetornoCalidad("TAP", 3, 2, 100, 1800.0),
+        RetornoCalidad("TAP", 4, 3, 40, 1800.0, por_lote=True),
+        RetornoCalidad("CIG", 7, 6, 100, 1800.0, tiempo_extra_s=40.0),
+        RetornoCalidad("CIG", 10, 9, 150, 1800.0),
+    )
+    ent_cal = _entradas(
+        lavado_dedicado=True,
+        retornos_calidad=retornos_ej,
+        desecho_cada={"CUL": 106, "TAP": 106, "CIG": 106},
+    )
+    tareas.append((("calidad", "nominal_retornos"), ent_cal, piezas, Politica(), None, {}))
+    tareas.append((("calidad", "a996_retornos"), ent_cal, piezas, pol_996, rng_est, {}))
+
+    # 5. Riesgos 16 & 17: Laboratorio CMM + traslado agrupado de 4 + calibración/avería/repetición
+    ent_lab_4 = _entradas(
+        lavado_dedicado=True,
+        con_retencion_max=True,
+        agrupacion_traslado_lab=4,
+        atencion_cierre_lab_s=15.0,
+    )
+    ent_lab_inc = _entradas(
+        lavado_dedicado=True,
+        con_retencion_max=True,
+        agrupacion_traslado_lab=4,
+        atencion_cierre_lab_s=15.0,
+        calibracion_cmm_cada_s=TURNO_S,
+        calibracion_cmm_duracion_s=600.0,
+        averia_cmm_inicio_s=32 * 3600.0,
+        averia_cmm_duracion_s=2700.0,
+        tasa_repeticion_lab=0.02,
+    )
+    tareas.append((("lab", "base_inmediato"), base_ent, piezas, pol_996, rng_est, {}))
+    tareas.append((("lab", "agrupado_4"), ent_lab_4, piezas, pol_996, rng_est, {}))
+    tareas.append((("lab", "agrupado_4_incidencias"), ent_lab_inc, piezas, pol_996, rng_est, {}))
+
+    # 6. Riesgo 18: 6 enlaces de culata (dedicado vs pool 6) con recarga 10%
+    recarga_10 = {
+        "Al": 0.10,
+        "Fe": 0.10,
+        "termico": 0.10,
+        "CUL01_CELDA": 0.10,
+        "CUL-BRUTO_a_ESP-CUL-B-OUT": 0.10,
+        "ESP-CUL-B-OUT": 0.10,
+        "ESP-CUL-A-IN_a_CUL-A": 0.10,
+        "CUL-A_a_ESP-CUL-A-OUT": 0.10,
+        "ESP-CUL-A-OUT": 0.10,
+        "ESP-CUL-C-IN_a_CUL-CIERRES": 0.10,
+    }
+    ent_6_ded = _entradas(
+        lavado_dedicado=True,
+        enlaces_cul01_completos=True,
+        flota_cul01_pool=False,
+        recarga_flota_pct=recarga_10,
+    )
+    ent_6_pool = _entradas(
+        lavado_dedicado=True,
+        enlaces_cul01_completos=True,
+        flota_cul01_pool=True,
+        recarga_flota_pct=recarga_10,
+    )
+    tareas.append((("cul01_6", "2_enlaces_previo"), base_ent, piezas, pol_996, rng_est, {}))
+    tareas.append((("cul01_6", "6_enlaces_dedicados_recarga"), ent_6_ded, piezas, pol_996, rng_est, {}))
+    tareas.append((("cul01_6", "6_enlaces_pool6_recarga"), ent_6_pool, piezas, pol_996, rng_est, {}))
+
+    resultados = {}
+    if procesos == 1:
+        for clave, res_c, _, _ in map(_correr_tarea_p2, tareas):
+            resultados[clave] = res_c
+    else:
+        with ProcessPoolExecutor(max_workers=procesos) as ex:
+            for clave, res_c, _, _ in ex.map(_correr_tarea_p2, tareas):
+                resultados[clave] = res_c
+
+    # 7. Riesgo 10: Paradas múltiples/próximas, cambio de turno y lotes pendientes
+    specs_paradas = (
+        ("nominal", ()),
+        (
+            "proximas_op20_y_cul03",
+            (
+                FalloExplicito("torno_pistas_OP20", 0, 4 * TURNO_S, 45 * 60),
+                FalloExplicito("lavadora_culata", 0, 4 * TURNO_S + 2 * 3600, 45 * 60),
+            ),
+        ),
+        (
+            "cruce_relevo_cul03",
+            (FalloExplicito("lavadora_culata", 0, 4 * TURNO_S - 15 * 60, 45 * 60),),
+        ),
+        (
+            "tardia_lotes_pendientes_op20",
+            (
+                FalloExplicito(
+                    "torno_pistas_OP20", 0, max(1.0, (piezas * takt) - 8 * 3600), 45 * 60
+                ),
+            ),
+        ),
+    )
+    tareas_paradas = [
+        (etq, base_ent, piezas, Politica(fallos=fallos), None, {})
+        for etq, fallos in specs_paradas
+    ]
+    res_paradas = {}
+    if procesos == 1:
+        for etq, r_p, fines_p, fines_proc_p in map(_correr_tarea_p2, tareas_paradas):
+            res_paradas[etq] = (r_p, fines_p, fines_proc_p)
+    else:
+        with ProcessPoolExecutor(max_workers=min(procesos, len(tareas_paradas))) as ex:
+            for etq, r_p, fines_p, fines_proc_p in ex.map(_correr_tarea_p2, tareas_paradas):
+                res_paradas[etq] = (r_p, fines_p, fines_proc_p)
+    _, fines_nom_p2, fines_proc_nom_p2 = res_paradas["nominal"]
+    paradas_compuestas = []
+    for etq, fallos in specs_paradas[1:]:
+        puntual, fines_paro, fines_proceso_paro = res_paradas[etq]
+        inicio_paro = min(f.inicio_s for f in fallos)
+        fin_reparacion = max(puntual["reparaciones_finalizadas_h"]) * 3600.0
+        cortes = [*range(0, piezas, round(15 * 60 / takt)), piezas]
+        cierre = piezas * takt
+        recuperacion = {}
+        for f in det.FAMILIAS:
+            r = _recuperacion(
+                fines_nom_p2[f],
+                fines_paro[f],
+                intervalo=takt,
+                cortes=cortes,
+                inicio_fallo=inicio_paro,
+                fin_reparacion=fin_reparacion,
+            )
+            abs_proc, saldo_proc = _absorcion_banda(
+                fines_proc_nom_p2[f],
+                fines_proceso_paro[f],
+                inicio_paro,
+                fin_reparacion,
+                cierre,
+                takt,
+                lote=None,
+            )
+            abs_lib, saldo_lib = _absorcion_banda(
+                fines_nom_p2[f],
+                fines_paro[f],
+                inicio_paro,
+                fin_reparacion,
+                cierre,
+                takt,
+                lote=LOTE_LIBERACION[f],
+            )
+            r["absorcion_proceso_h"] = None if abs_proc is None else round(abs_proc / 3600, 3)
+            r["saldo_proceso_al_corte"] = saldo_proc
+            r["absorcion_liberada_h"] = None if abs_lib is None else round(abs_lib / 3600, 3)
+            r["saldo_liberado_al_corte"] = saldo_lib
+            r["vaciado_desde_corte_h"] = round(
+                puntual["arranque_y_vaciado"][f]["vaciado_desde_corte_h"], 3
+            )
+            recuperacion[f] = r
+        paradas_compuestas.append(
+            {
+                "escenario": etq,
+                "fallos": [asdict(f) for f in fallos],
+                "horas_hasta_vaciado_operativo": round(
+                    puntual["horas_hasta_vaciado_operativo"], 3
+                ),
+                "recuperacion": recuperacion,
+            }
+        )
+
+    # Resumir bloques
+    qtap_res = {}
+    for bast in (6, 5):
+        qtap_res[f"{bast}_bastidores_{bast * 12}_pz"] = {
+            esc: {
+                "pico_retencion_tap_pz": max(
+                    resultados["qtap", bast, esc, i]["picos"]["retencion_auditoria_piezas"]["TAP"]
+                    for i in range(replicas_q_tap)
+                ),
+                "bloqueos_retencion_tap_eventos": sum(
+                    resultados["qtap", bast, esc, i]["picos"]["bloqueo_retencion_eventos"].get("TAP", 0)
+                    for i in range(replicas_q_tap)
+                ),
+                "bloqueo_retencion_tap_h_media": round(
+                    sum(
+                        resultados["qtap", bast, esc, i]["picos"]["bloqueo_retencion_h"].get("TAP", 0.0)
+                        for i in range(replicas_q_tap)
+                    )
+                    / replicas_q_tap,
+                    4,
+                ),
+                "salidas_tap_al_corte_media": round(
+                    sum(
+                        resultados["qtap", bast, esc, i]["salidas_al_corte"]["TAP"]
+                        for i in range(replicas_q_tap)
+                    )
+                    / replicas_q_tap,
+                    2,
+                ),
+            }
+            for esc in ("A996_base", "A980_ZF")
+        }
+
+    cul02_res = {
+        etq: {
+            "caudal_cul_pz_h": round(
+                sum(t["caudal_pz_h"] for t in resultados["cul02", etq]["estabilidad"]["CUL"]["tramos"]) / 2,
+                3,
+            ),
+            "pico_cola_cul02_pz": resultados["cul02", etq]["picos"]["cola_recurso_piezas"].get("banco_culata", 0),
+            "pico_cola_cul01_cierres_pz": resultados["cul02", etq]["picos"]["cola_recurso_piezas"].get("CUL-01-CIERRES", 0),
+            "salidas_cul_al_corte": resultados["cul02", etq]["salidas_al_corte"]["CUL"],
+        }
+        for etq in (
+            "abierta_mas4",
+            "acotada_32_mas4",
+            "acotada_32_mas2_op_cul",
+            "acotada_32_sin_desplaz",
+            "acotada_32_mas1_cul02",
+        )
+    }
+
+    calidad_res = {
+        etq: {
+            "salidas_al_corte": resultados["calidad", etq]["salidas_al_corte"],
+            "conformes_al_corte": resultados["calidad", etq]["conformes_al_corte"],
+            "retrabajos_por_puerta": resultados["calidad", etq]["calidad"]["retrabajos_por_puerta"],
+            "cuarentena_max_piezas": resultados["calidad", etq]["calidad"]["cuarentena_max_piezas"],
+            "desechadas_en_ruta": resultados["calidad", etq]["calidad"]["desechadas_por_familia"],
+            "caudal_regimen_pz_h": {
+                f: round(
+                    sum(t["caudal_pz_h"] for t in resultados["calidad", etq]["estabilidad"][f]["tramos"]) / 2,
+                    3,
+                )
+                for f in det.FAMILIAS
+            },
+        }
+        for etq in ("nominal_retornos", "a996_retornos")
+    }
+
+    lab_res = {
+        etq: {
+            "laboratorio": resultados["lab", etq]["laboratorio"],
+            "pico_retencion_piezas": resultados["lab", etq]["picos"]["retencion_auditoria_piezas"],
+            "pico_retencion_bastidores": resultados["lab", etq]["picos"]["retencion_auditoria_bastidores"],
+            "salidas_al_corte": resultados["lab", etq]["salidas_al_corte"],
+        }
+        for etq in ("base_inmediato", "agrupado_4", "agrupado_4_incidencias")
+    }
+
+    cul01_res = {
+        etq: {
+            "caudal_cul_pz_h": round(
+                sum(t["caudal_pz_h"] for t in resultados["cul01_6", etq]["estabilidad"]["CUL"]["tramos"]) / 2,
+                3,
+            ),
+            "salidas_cul_al_corte": resultados["cul01_6", etq]["salidas_al_corte"]["CUL"],
+            "vaciado_cul_h": round(
+                resultados["cul01_6", etq]["arranque_y_vaciado"]["CUL"]["vaciado_desde_corte_h"], 3
+            ),
+            "flota_utilizacion_pct": {
+                g: round(100.0 * u, 2)
+                for g, u in resultados["cul01_6", etq]["manutencion"]["flota_utilizacion"].items()
+                if u is not None
+            },
+            "recargas_flota": resultados["cul01_6", etq]["recarga_flota"],
+            "bloqueo_maquinas_h": round(
+                sum(resultados["cul01_6", etq]["manutencion"]["bloqueo_s"].values()) / 3600.0, 3
+            ),
+        }
+        for etq in ("2_enlaces_previo", "6_enlaces_dedicados_recarga", "6_enlaces_pool6_recarga")
+    }
+
+    suministro_res = {
+        "horas_civiles_ano": 8760.0,
+        "horas_cierre_agosto_civiles": float(CIERRE_AGOSTO_H),
+        "horas_no_productivas_turnos_festivos": 8760.0 - CIERRE_AGOSTO_H - HORAS_ANUALES,
+        "horas_productivas_base": float(HORAS_ANUALES),
+        "estado_almacenes_inicial_final": "Ensayo arranca vacío con preformas disponibles; vaciado operativo completo al final.",
+        "escenarios": {
+            etq: {
+                "entradas_al_corte": resultados["suministro", etq]["entradas_por_familia"],
+                "salidas_al_corte": resultados["suministro", etq]["salidas_al_corte"],
+                "wip_al_corte": resultados["suministro", etq]["wip_al_corte"],
+                "horas_hasta_vaciado_operativo": round(
+                    resultados["suministro", etq]["horas_hasta_vaciado_operativo"], 3
+                ),
+            }
+            for etq in ("bache_4h_recuperable", "retraso_4h_no_recuperado")
+        },
+    }
+
+    return {
+        "piezas_ensayo": piezas,
+        "riesgo_06_qtap_retencion": qtap_res,
+        "riesgo_09_cul02_acotada": cul02_res,
+        "riesgo_10_paradas_multiples": paradas_compuestas,
+        "riesgo_11_calendario_y_suministro": suministro_res,
+        "riesgo_12_calidad_retornos": calidad_res,
+        "riesgos_16_17_laboratorio_agrupado": lab_res,
+        "riesgo_18_cul01_seis_enlaces": cul01_res,
+    }
+
+
 def main():
-    """Emite el informe en la salida estándar para su consulta reproducible."""
+    """Emite el informe en la salida estándar y opcionalmente publica en SQLite."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--piezas", default=9000, type=int)
     p.add_argument("--replicas", default=4, type=int)
@@ -1111,6 +2377,21 @@ def main():
         action="store_true",
         help="contrasta el nominal con paradas aisladas de CUL-03 y TAP-03",
     )
+    modo.add_argument(
+        "--riesgos-p2",
+        action="store_true",
+        help="ejecuta solo la batería integrada de riesgos P2",
+    )
+    p.add_argument(
+        "--incluir-p2",
+        action="store_true",
+        help="añade los ensayos P2 al informe completo y publica en SQLite",
+    )
+    p.add_argument(
+        "--publicar",
+        action="store_true",
+        help="guarda el resultado en SQLite (piloto-integrado-u45.json)",
+    )
     p.add_argument(
         "--comprobar",
         action="store_true",
@@ -1119,21 +2400,25 @@ def main():
     a = p.parse_args()
     if not 0 <= a.replicas <= MAX_REPLICAS or a.procesos < 1:
         p.error(f"se requieren de 0 a {MAX_REPLICAS} réplicas y al menos un proceso")
-    print(
-        json.dumps(
-            calcular(
-                piezas=a.piezas,
-                replicas=a.replicas,
-                procesos=a.procesos,
-                comprobar=a.comprobar,
-                lavado=a.lavado,
-                solo_nominal=a.nominal,
-                solo_paradas_lavado=a.solo_paradas_lavado,
-            ),
-            ensure_ascii=False,
-            indent=2,
+    if a.riesgos_p2:
+        informe = ensayar_riesgos_p2(piezas=a.piezas, procesos=a.procesos)
+    else:
+        informe = calcular(
+            piezas=a.piezas,
+            replicas=a.replicas,
+            procesos=a.procesos,
+            comprobar=a.comprobar,
+            lavado=a.lavado,
+            solo_nominal=a.nominal,
+            solo_paradas_lavado=a.solo_paradas_lavado,
         )
-    )
+        if a.incluir_p2 and not a.nominal and not a.solo_paradas_lavado:
+            informe["riesgos_p2"] = ensayar_riesgos_p2(
+                piezas=min(3600, a.piezas), procesos=a.procesos
+            )
+    if a.publicar or a.incluir_p2:
+        datos.save(DESTINO_PILOTO, informe, ensure_ascii=False, indent=2)
+    print(json.dumps(informe, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

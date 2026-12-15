@@ -265,6 +265,491 @@ def _trazar_ruta_corta(
         "y_min_m": min(ys),
         "y_max_m": max(ys),
         "pasillos": list(dict.fromkeys(pasillos)),
+        "nodos": [list(p) for p in path],
+    }
+
+
+def _simular_cul01_6_enlaces_des(
+    encaje_com: dict,
+    reval_cul01: dict,
+    apertura_h: float,
+    *,
+    horizonte_h: float = 720.0,
+    semillas: tuple[int, ...] = (20261209, 20261210, 20261211),
+) -> dict:
+    """Simula los 6 enlaces acoplados de CUL-01 (4 bahía + 2 inter-esperas, soportes 2 pz, 16 cunas, recarga)."""
+    caso = det.construir_referencia()
+    takt_s = float(caso["intervalo_s"])
+    util_loc = reval_cul01["utilizacion_reparto_local_pct"]
+    util_int = reval_cul01["utilizacion_inter_esperas_pct"]
+    ciclos_6 = {
+        "B1_BRUTO_OUT": round((util_loc["CUL-BRUTO_a_ESP-CUL-B-OUT"] / 100.0) * 4.0 * takt_s, 2),
+        "L1_BRUTO_A": round((util_int["L1_BRUTO_A"] / 100.0) * 4.0 * takt_s, 2),
+        "B2_A_IN": round((util_loc["ESP-CUL-A-IN_a_CUL-A"] / 100.0) * 4.0 * takt_s, 2),
+        "B3_A_OUT": round((util_loc["CUL-A_a_ESP-CUL-A-OUT"] / 100.0) * 4.0 * takt_s, 2),
+        "L2_A_CIERRES": round((util_int["L2_A_CIERRES"] / 100.0) * 4.0 * takt_s, 2),
+        "B4_CIERRES_IN": round((util_loc["ESP-CUL-C-IN_a_CUL-CIERRES"] / 100.0) * 4.0 * takt_s, 2),
+    }
+    orden_enlaces = tuple(ciclos_6)
+    horizonte_s = horizonte_h * 3600.0
+    dt_lote = 4.0 * takt_s
+    dur_carga_s = 600.0
+    ratio_recarga = OPORTUNIDAD_CARGA_BASE / (1.0 - OPORTUNIDAD_CARGA_BASE)
+    umbral_carga_s = dur_carga_s / ratio_recarga
+    mttr_micro_s = 1500.0
+    ciclo_medio = sum(ciclos_6.values()) / len(ciclos_6)
+    p_micro = (1.0 - DISPONIBILIDAD_TEC_BASE) * ciclo_medio / (DISPONIBILIDAD_TEC_BASE * mttr_micro_s)
+
+    def _correr_modo(modo: str, baja_h: float, con_standby: bool) -> dict:
+        def _replica(seed):
+            rng = random.Random(seed + (11 if modo == "pool" else 0))
+            n_veh = 7 if (modo == "pool" and con_standby) else 6
+            veh_ocup = [False] * n_veh
+            trabajo_rec = [0.0] * n_veh
+            baja_ini_s = 240.0 * 3600.0
+            baja_fin_s = baja_ini_s + baja_h * 3600.0
+            veh_en_baja = False
+            reserva_activa = False
+            cunas_orig = {"L1": 4, "L2": 4}
+            cunas_base = {"L1": 4, "L2": 4}
+            colas = {k: deque() for k in orden_enlaces}
+            ev: list[tuple[float, int, object]] = []
+            n_lotes = int(horizonte_s // dt_lote)
+            for idx_l in range(n_lotes):
+                t_l = max(0.0, idx_l * dt_lote + rng.gauss(0.0, 0.05 * dt_lote))
+                if t_l < horizonte_s:
+                    heapq.heappush(ev, (t_l, 1, ("B1_BRUTO_OUT", t_l)))
+            if baja_h > 0.0:
+                heapq.heappush(ev, (baja_ini_s, 3, None))
+                heapq.heappush(ev, (baja_fin_s, 2, None))
+            esperas_tot: list[float] = []
+            esperas_por_enlace = {k: [] for k in orden_enlaces}
+            backlog_max = 0
+            misiones = 0
+            retornos_base = 0
+            trabajo_tot = 0.0
+            carga_tot = 0.0
+
+            def _libre_para(enlace_idx: int) -> int | None:
+                if modo == "dedicado":
+                    return None if veh_ocup[enlace_idx] else enlace_idx
+                cands = [
+                    i
+                    for i in range(n_veh)
+                    if not veh_ocup[i] and (i < 6 or reserva_activa) and not (i == 0 and veh_en_baja)
+                ]
+                return min(cands, key=trabajo_rec.__getitem__) if cands else None
+
+            def _despachar(t_now: float) -> None:
+                nonlocal misiones, retornos_base, trabajo_tot, carga_tot
+                progreso = True
+                while progreso:
+                    progreso = False
+                    for ei, ek in enumerate(orden_enlaces):
+                        if not colas[ek]:
+                            continue
+                        if ek in ("B1_BRUTO_OUT", "B3_A_OUT"):
+                            lk = "L1" if ek == "B1_BRUTO_OUT" else "L2"
+                            if cunas_orig[lk] <= 0 and cunas_base[lk] <= 0:
+                                continue
+                        idx_v = _libre_para(ei)
+                        if idx_v is None:
+                            continue
+                        t_req = colas[ek].popleft()
+                        esp = max(0.0, t_now - t_req)
+                        esperas_tot.append(esp)
+                        esperas_por_enlace[ek].append(esp)
+                        dur = max(10.0, rng.gauss(ciclos_6[ek], 0.12 * ciclos_6[ek]))
+                        if ek in ("B1_BRUTO_OUT", "B3_A_OUT"):
+                            lk = "L1" if ek == "B1_BRUTO_OUT" else "L2"
+                            if cunas_orig[lk] > 0:
+                                cunas_orig[lk] -= 1
+                            else:
+                                cunas_base[lk] -= 1
+                                retornos_base += 1
+                                dur += 20.0
+                        trabajo_tot += dur
+                        trabajo_rec[idx_v] += dur
+                        t_ent = t_now + dur
+                        t_fin = t_ent
+                        if rng.random() < p_micro:
+                            t_fin += rng.expovariate(1.0 / mttr_micro_s)
+                        if trabajo_rec[idx_v] >= umbral_carga_s:
+                            t_fin += dur_carga_s
+                            carga_tot += dur_carga_s
+                            trabajo_rec[idx_v] = 0.0
+                        veh_ocup[idx_v] = True
+                        misiones += 1
+                        heapq.heappush(ev, (t_ent, 4, (ek, t_now)))
+                        heapq.heappush(ev, (t_fin, 0, idx_v))
+                        progreso = True
+
+            while ev:
+                t_now, tipo, val = heapq.heappop(ev)
+                if tipo == 1:
+                    ek, t_req = val
+                    colas[ek].append(t_req)
+                elif tipo == 0:
+                    veh_ocup[val] = False
+                elif tipo == 4:
+                    ek, _ = val
+                    idx_e = orden_enlaces.index(ek)
+                    if ek == "L1_BRUTO_A":
+                        cunas_orig["L1"] += 1
+                    elif ek == "L2_A_CIERRES":
+                        cunas_orig["L2"] += 1
+                    if idx_e + 1 < len(orden_enlaces):
+                        colas[orden_enlaces[idx_e + 1]].append(t_now)
+                elif tipo == 3:
+                    veh_en_baja = True
+                    if con_standby:
+                        reserva_activa = True
+                elif tipo == 2:
+                    veh_en_baja = False
+                    reserva_activa = False
+                _despachar(t_now)
+                backlog_max = max(backlog_max, sum(len(q) for q in colas.values()))
+
+            return (
+                {
+                    "misiones": misiones,
+                    "espera_media_s": sum(esperas_tot) / len(esperas_tot) if esperas_tot else 0.0,
+                    "espera_max_s": max(esperas_tot, default=0.0),
+                    "backlog_max_misiones": backlog_max,
+                    "retornos_cunas_desde_base": retornos_base,
+                    "utilizacion_efectiva_pct": 100.0 * (trabajo_tot + carga_tot) / (n_veh * horizonte_s),
+                    "espera_max_por_enlace_s": {
+                        k: round(max(v, default=0.0), 2) for k, v in esperas_por_enlace.items()
+                    },
+                }
+            )
+
+        reps = [_replica(seed) for seed in semillas]
+        n_r = len(reps)
+        return {
+            "modo": modo,
+            "vehiculos_activos": 6,
+            "vehiculos_fisicos": 7 if (modo == "pool" and con_standby) else 6,
+            "baja_24h": baja_h > 0.0,
+            "misiones_medias": round(sum(r["misiones"] for r in reps) / n_r, 1),
+            "espera_media_s": round(sum(r["espera_media_s"] for r in reps) / n_r, 2),
+            "espera_max_s": round(max(r["espera_max_s"] for r in reps), 2),
+            "backlog_max_misiones": max(r["backlog_max_misiones"] for r in reps),
+            "retornos_desde_base_medio": round(sum(r["retornos_cunas_desde_base"] for r in reps) / n_r, 1),
+            "utilizacion_efectiva_parque_pct": round(
+                sum(r["utilizacion_efectiva_pct"] for r in reps) / n_r, 2
+            ),
+            "espera_max_por_enlace_s": {
+                k: round(max(r["espera_max_por_enlace_s"][k] for r in reps), 2)
+                for k in orden_enlaces
+            },
+        }
+
+    return {
+        "ciclos_6_enlaces_s": ciclos_6,
+        "cunas_totales_cerradas": 16,
+        "soportes_2pz_por_bahia": {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18},
+        "conciliacion_flota_planta": {
+            "ALM_5N_RETRACTIL": {"activos": 4, "standby": 1, "fisicos": 5},
+            "TALLER_AL_HORIZ": {"activos": 3, "standby": 1, "fisicos": 4},
+            "TALLER_FE_HORIZ": {"activos": 4, "standby": 1, "fisicos": 5},
+            "TERMICO_OP80": {"activos": 1, "standby": 1, "fisicos": 2},
+            "CUL01_CELDA_6_enlaces": {"activos": 6, "standby": 1, "fisicos": 7},
+            "total_planta": {"activos": 18, "standby": 5, "fisicos": 23},
+        },
+        "escenarios": {
+            "dedicado_6_enlaces_sin_baja": _correr_modo("dedicado", 0.0, False),
+            "pool_6_activos_nominal": _correr_modo("pool", 0.0, False),
+            "pool_baja_24h_sin_standby": _correr_modo("pool", 24.0, False),
+            "pool_baja_24h_con_standby_n_mas_1": _correr_modo("pool", 24.0, True),
+        },
+    }
+
+
+def _mapear_cruces_por_flujo(encaje_com: dict, flujos_medidos: list[dict]) -> dict[str, tuple[str, ...]]:
+    """Asigna a cada flujo O-D los cruces CR-U-COM-01..08 y fondo de saco TRUNK-DIV-W que atraviesa."""
+    u45 = encaje_com["layouts"]["U-45"]
+    layout = u45["layout"]
+    cruces = u45["cruces_catalogados"]["cruces"]
+    graph, bay_ports, _, points_per_aisle, _, _ = _construir_grafo_detalle(layout)
+    mapa: dict[str, tuple[str, ...]] = {}
+    for fila in flujos_medidos:
+        fid = fila["id"]
+        if fid not in FLUJOS_AL_TALLER | FLUJOS_FE_TALLER | FLUJOS_TERMICO:
+            continue
+        tr = _trazar_ruta_corta(
+            graph,
+            bay_ports,
+            points_per_aisle,
+            _mapear_nodo_u45(fila["origen"], True, fid),
+            _mapear_nodo_u45(fila["destino"], False, fid),
+        )
+        tocados: list[str] = []
+        nodos = tr["nodos"]
+        for c in cruces:
+            cx, cy = c["ubicacion_m"]
+            for (x1, y1), (x2, y2) in pairwise(nodos):
+                if (
+                    min(x1, x2) - 3.0 <= cx <= max(x1, x2) + 3.0
+                    and min(y1, y2) - 3.0 <= cy <= max(y1, y2) + 3.0
+                ):
+                    tocados.append(c["id"])
+                    break
+        if "TRUNK-DIV-W" in tr["pasillos"]:
+            tocados.append("TRUNK-DIV-W")
+        # Interacciones en cabeceras Este frente a PED-E (CR-U-COM-06..08)
+        if any(x >= 165.0 for x, _ in nodos):
+            for pasillo, cruce in (("TRUNK-SEP-FE", "CR-U-COM-06"),
+                                   ("TRUNK-CIG-M", "CR-U-COM-07"),
+                                   ("TRUNK-N", "CR-U-COM-08")):
+                if pasillo in tr["pasillos"]:
+                    tocados.append(cruce)
+        mapa[fid] = tuple(dict.fromkeys(tocados))
+    return mapa
+
+
+def _simular_trafico_y_averias_des(
+    encaje_com: dict,
+    flujos_medidos: list[dict],
+    specs: list[SubflotaSpec],
+    apertura_h: float,
+    *,
+    horizonte_h: float = 240.0,
+    semillas: tuple[int, ...] = (20261209, 20261210, 20261211),
+) -> dict:
+    """Simula simultáneamente los 18+5 vehículos, 8 cruces, TRUNK-DIV-W, punta de relevo, recarga y avería."""
+    cruces_mapa = _mapear_cruces_por_flujo(encaje_com, flujos_medidos)
+    u45_cruces = [c["id"] for c in encaje_com["layouts"]["U-45"]["cruces_catalogados"]["cruces"]]
+    recursos_trafico = (*u45_cruces, "TRUNK-DIV-W")
+    cruces_peatonales = frozenset({"CR-U-COM-05", "CR-U-COM-06", "CR-U-COM-07", "CR-U-COM-08"})
+
+    flujos_por_subflota = {
+        "TALLER_AL_HORIZ": [f for f in flujos_medidos if f["id"] in FLUJOS_AL_TALLER],
+        "TALLER_FE_HORIZ": [f for f in flujos_medidos if f["id"] in FLUJOS_FE_TALLER],
+        "TERMICO_OP80": [f for f in flujos_medidos if f["id"] in FLUJOS_TERMICO],
+    }
+    specs_by_id = {s.id: s for s in specs}
+    horizonte_s = horizonte_h * 3600.0
+    turno_s = 8.0 * 3600.0
+    pico_relevo_dur_s = 900.0
+    dur_carga_s = 600.0
+    umbral_carga_s = dur_carga_s * (1.0 - OPORTUNIDAD_CARGA_BASE) / OPORTUNIDAD_CARGA_BASE
+    mttr_micro_s = 1500.0
+
+    def _correr_escenario_trafico(baja_subflota: str | None, con_standby: bool) -> dict:
+        def _replica(seed):
+            rng = random.Random(seed + (100 if con_standby else 0))
+            flotas_act = {s.id: s.activos for s in specs}
+            n_fis = {s.id: (s.activos + (s.standby if con_standby else 0)) for s in specs}
+            veh_ocup = {sid: [False] * n_fis[sid] for sid in n_fis}
+            trabajo_rec = {sid: [0.0] * n_fis[sid] for sid in n_fis}
+            colas_sub = {sid: deque() for sid in n_fis}
+            colas_cruce = {cid: deque() for cid in recursos_trafico}
+            cruce_libre_en = dict.fromkeys(recursos_trafico, 0.0)
+            cruce_pico_cola = dict.fromkeys(recursos_trafico, 0)
+            cruce_esperas = {cid: [] for cid in recursos_trafico}
+            esperas_relevo_peatonal: list[float] = []
+            hambre_eventos = dict.fromkeys(n_fis, 0)
+            esperas_sub = {sid: [] for sid in n_fis}
+
+            baja_ini_s = 96.0 * 3600.0
+            baja_fin_s = 120.0 * 3600.0
+            veh_en_baja = dict.fromkeys(n_fis, False)
+            reserva_activa = dict.fromkeys(n_fis, False)
+
+            ev: list[tuple[float, int, object]] = []
+            # Generar llegadas para las subflotas de nave (con cruces reales), 5N y CUL01
+            for sid, lista_f in flujos_por_subflota.items():
+                for f in lista_f:
+                    t_c = f["tiempo_ciclo_s"]
+                    dt_m = (apertura_h * 3600.0) / f["viajes_anuales"]
+                    t = rng.uniform(0.0, dt_m)
+                    cruces_f = cruces_mapa.get(f["id"], ())
+                    while t < horizonte_s:
+                        heapq.heappush(ev, (t, 1, (sid, f["id"], t_c, cruces_f, t)))
+                        t += max(1.0, rng.gauss(dt_m, 0.15 * dt_m))
+            for sid, cruces_f in (
+                ("ALM_5N_RETRACTIL", ("CR-U-COM-01", "CR-U-COM-02")),
+                ("CUL01_CELDA", ("CR-U-COM-05",)),
+            ):
+                sp = specs_by_id[sid]
+                dt_m = (apertura_h * 3600.0) / sp.viajes_anuales
+                t = rng.uniform(0.0, dt_m)
+                while t < horizonte_s:
+                    heapq.heappush(ev, (t, 1, (sid, sid, sp.ciclo_medio_s, cruces_f, t)))
+                    t += max(1.0, rng.gauss(dt_m, 0.15 * dt_m))
+
+            if baja_subflota is not None:
+                heapq.heappush(ev, (baja_ini_s, 3, baja_subflota))
+                if con_standby:
+                    ret = RETARDO_ACTIVACION_5N_110M_S if baja_subflota == "ALM_5N_RETRACTIL" else 0.0
+                    if ret > 0.0:
+                        heapq.heappush(ev, (baja_ini_s + ret, 4, baja_subflota))
+                heapq.heappush(ev, (baja_fin_s, 2, baja_subflota))
+
+            def _es_punta_relevo(t_val: float) -> bool:
+                mod = t_val % turno_s
+                return mod >= turno_s - pico_relevo_dur_s or mod <= 300.0
+
+            def _ocupar_cruces(t_start: float, cruces_f: tuple[str, ...]) -> float:
+                demora_trafico = 0.0
+                for cid in cruces_f:
+                    t_paso = 28.3 if cid == "TRUNK-DIV-W" else 3.0
+                    if cid in cruces_peatonales and _es_punta_relevo(t_start):
+                        t_paso += 8.0
+                    t_disp = max(t_start, cruce_libre_en[cid])
+                    esp_c = t_disp - t_start
+                    cruce_esperas[cid].append(esp_c)
+                    if cid in cruces_peatonales and _es_punta_relevo(t_start):
+                        esperas_relevo_peatonal.append(esp_c)
+                    if esp_c > 0.0:
+                        colas_cruce[cid].append(t_disp)
+                        while colas_cruce[cid] and colas_cruce[cid][0] <= t_start:
+                            colas_cruce[cid].popleft()
+                        cruce_pico_cola[cid] = max(cruce_pico_cola[cid], len(colas_cruce[cid]) + 1)
+                    else:
+                        cruce_pico_cola[cid] = max(cruce_pico_cola[cid], 1)
+                    cruce_libre_en[cid] = t_disp + t_paso
+                    demora_trafico += esp_c
+                return demora_trafico
+
+            def _despachar_sub(sid: str, t_now: float) -> None:
+                n_act = flotas_act[sid]
+                p_mic = (
+                    (1.0 - DISPONIBILIDAD_TEC_BASE)
+                    * specs_by_id[sid].ciclo_medio_s
+                    / (DISPONIBILIDAD_TEC_BASE * mttr_micro_s)
+                )
+                while colas_sub[sid]:
+                    cands = [
+                        i
+                        for i in range(n_fis[sid])
+                        if not veh_ocup[sid][i]
+                        and (i < n_act or reserva_activa[sid])
+                        and not (i == 0 and veh_en_baja[sid])
+                    ]
+                    if not cands:
+                        return
+                    _fid, t_c, cruces_f, t_req = colas_sub[sid].popleft()
+                    idx_v = min(cands, key=trabajo_rec[sid].__getitem__)
+                    esp_v = max(0.0, t_now - t_req)
+                    esperas_sub[sid].append(esp_v)
+                    if esp_v > 1800.0:
+                        hambre_eventos[sid] += 1
+                    dem_cruces = _ocupar_cruces(t_now, cruces_f)
+                    dur = max(5.0, rng.gauss(t_c, specs_by_id[sid].cv_ciclo * t_c)) + dem_cruces
+                    trabajo_rec[sid][idx_v] += dur
+                    t_fin = t_now + dur
+                    if rng.random() < p_mic:
+                        t_fin += rng.expovariate(1.0 / mttr_micro_s)
+                    if trabajo_rec[sid][idx_v] >= umbral_carga_s:
+                        t_fin += dur_carga_s
+                        trabajo_rec[sid][idx_v] = 0.0
+                    veh_ocup[sid][idx_v] = True
+                    heapq.heappush(ev, (t_fin, 0, (sid, idx_v)))
+
+            while ev:
+                t_now, tipo, val = heapq.heappop(ev)
+                if tipo == 1:
+                    sid, fid, t_c, cruces_f, t_req = val
+                    colas_sub[sid].append((fid, t_c, cruces_f, t_req))
+                    _despachar_sub(sid, t_now)
+                elif tipo == 0:
+                    sid, idx_v = val
+                    veh_ocup[sid][idx_v] = False
+                    _despachar_sub(sid, t_now)
+                elif tipo == 3:
+                    sid = val
+                    veh_en_baja[sid] = True
+                    if con_standby and sid != "ALM_5N_RETRACTIL":
+                        reserva_activa[sid] = True
+                    _despachar_sub(sid, t_now)
+                elif tipo == 4:
+                    sid = val
+                    reserva_activa[sid] = True
+                    _despachar_sub(sid, t_now)
+                else:
+                    sid = val
+                    veh_en_baja[sid] = False
+                    reserva_activa[sid] = False
+                    _despachar_sub(sid, t_now)
+
+            return (
+                {
+                    "cruces": {
+                        cid: {
+                            "cruces_totales": len(cruce_esperas[cid]),
+                            "cola_max_veh": cruce_pico_cola[cid],
+                            "espera_media_s": sum(cruce_esperas[cid]) / len(cruce_esperas[cid])
+                            if cruce_esperas[cid]
+                            else 0.0,
+                            "espera_max_s": max(cruce_esperas[cid], default=0.0),
+                        }
+                        for cid in recursos_trafico
+                    },
+                    "punta_relevo_espera_max_s": max(esperas_relevo_peatonal, default=0.0),
+                    "punta_relevo_espera_media_s": (
+                        sum(esperas_relevo_peatonal) / len(esperas_relevo_peatonal)
+                        if esperas_relevo_peatonal
+                        else 0.0
+                    ),
+                    "subflotas": {
+                        sid: {
+                            "espera_media_s": sum(esperas_sub[sid]) / len(esperas_sub[sid])
+                            if esperas_sub[sid]
+                            else 0.0,
+                            "espera_max_s": max(esperas_sub[sid], default=0.0),
+                            "eventos_demora_critica_gt_1800s": hambre_eventos[sid],
+                        }
+                        for sid in n_fis
+                    },
+                }
+            )
+
+        reps = [_replica(seed) for seed in semillas]
+        n_r = len(reps)
+        return {
+            "baja_subflota": baja_subflota,
+            "con_standby": con_standby,
+            "cruces": {
+                cid: {
+                    "cruces_medios": round(sum(r["cruces"][cid]["cruces_totales"] for r in reps) / n_r, 1),
+                    "cola_max_veh": max(r["cruces"][cid]["cola_max_veh"] for r in reps),
+                    "espera_media_s": round(sum(r["cruces"][cid]["espera_media_s"] for r in reps) / n_r, 2),
+                    "espera_max_s": round(max(r["cruces"][cid]["espera_max_s"] for r in reps), 2),
+                }
+                for cid in recursos_trafico
+            },
+            "punta_relevo_peatonal": {
+                "espera_media_s": round(sum(r["punta_relevo_espera_media_s"] for r in reps) / n_r, 2),
+                "espera_max_s": round(max(r["punta_relevo_espera_max_s"] for r in reps), 2),
+            },
+            "subflotas": {
+                sid: {
+                    "espera_media_s": round(sum(r["subflotas"][sid]["espera_media_s"] for r in reps) / n_r, 2),
+                    "espera_max_s": round(max(r["subflotas"][sid]["espera_max_s"] for r in reps), 2),
+                    "eventos_demora_critica_gt_1800s_medio": round(
+                        sum(r["subflotas"][sid]["eventos_demora_critica_gt_1800s"] for r in reps) / n_r,
+                        2,
+                    ),
+                }
+                for sid in reps[0]["subflotas"]
+            },
+        }
+
+    return {
+        "horizonte_h": horizonte_h,
+        "semillas": len(semillas),
+        "cruces_por_flujo_od": cruces_mapa,
+        "escenarios": {
+            "nominal_relevo_y_cruces": _correr_escenario_trafico(None, True),
+            "baja_al_24h_sin_standby": _correr_escenario_trafico("TALLER_AL_HORIZ", False),
+            "baja_al_24h_con_standby": _correr_escenario_trafico("TALLER_AL_HORIZ", True),
+            "baja_fe_24h_sin_standby": _correr_escenario_trafico("TALLER_FE_HORIZ", False),
+            "baja_fe_24h_con_standby": _correr_escenario_trafico("TALLER_FE_HORIZ", True),
+            "baja_5n_24h_con_standby_120s": _correr_escenario_trafico("ALM_5N_RETRACTIL", True),
+            "baja_cul01_24h_con_standby": _correr_escenario_trafico("CUL01_CELDA", True),
+        },
     }
 
 
@@ -1327,6 +1812,12 @@ def calcular() -> dict:
         )
         for s in specs
     }
+    verificacion_cul01_6_enlaces = _simular_cul01_6_enlaces_des(
+        encaje_com, reval_cul01, apertura_h
+    )
+    verificacion_trafico_y_averias = _simular_trafico_y_averias_des(
+        encaje_com, flujos_medidos, specs, apertura_h
+    )
     contraste_nucleo = _verificar_motor_manutencion_u45(encaje_com, matriz_od)
     reconciliacion_calidad = _reconciliar_calidad_sup03(encaje_com, sup03, apertura_h)
     flota_linea_ant = int(
@@ -1435,8 +1926,11 @@ def calcular() -> dict:
             "alcance_y_aproximaciones": {
                 "promesa_continuidad_retirada": True,
                 "buffers_fisicos_validados": False,
+                "incluye_cul01_6_enlaces_y_cruces": True,
             },
             "subflotas_3_turnos_720h": verificacion_des_subflotas,
+            "cul01_6_enlaces_acoplados": verificacion_cul01_6_enlaces,
+            "trafico_8_cruces_relevo_y_averias": verificacion_trafico_y_averias,
             "contraste_nucleo_motor_manutencion": contraste_nucleo,
         },
         "operacion_tripulada_residual": residual,
