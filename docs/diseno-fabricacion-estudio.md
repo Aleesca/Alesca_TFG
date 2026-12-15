@@ -471,7 +471,7 @@ carga de tratamiento térmico bajo certificado de inspección `3.1` (`UNE-EN 102
 e informes dimensionales, metalúrgicos y END trazables, sin que el certificado sustituya
 a la comprobación física:
 
-- **Material y tratamiento (`UNE-EN ISO 683-2:2019`):** verificación documental de colada y condición `+QT` del lote, más comprobación de dureza superficial al `100 %` en apoyos brutos tras limpieza de cascarilla (sin adoptar el `311/330 HB` de catálogo ToolGuide como límite contractual sin acuerdo con el forjador) y ensayo de tracción + metalografía sobre una pieza sacrificable por colada/carga térmica para comprobar homogeneidad de temple y revenido en núcleo y muñón.
+- **Material y tratamiento (`UNE-EN ISO 683-2:2019`):** verificación documental de colada y condición `+QT` del lote, comprobación de dureza superficial al `100 %` en apoyos brutos tras limpieza de cascarilla (sin adoptar el `311/330 HB` de catálogo ToolGuide como límite contractual sin acuerdo con el forjador) y ensayo de tracción + metalografía sobre **cupón/probeta testigo de colada y carga térmica `+QT` aportada por el forjador dentro del certificado `EN 10204 3.1`**, sin consumir preformas admitidas en el flujo de planta. Si la cualificación o recepción exigiera seccionar una preforma completa para verificar homogeneidad en núcleo y muñón, se acota al número real de coladas/cargas con reposición del forjador y carga exclusiva en `OP-10`, **sin duplicar por analogía las `304` metalografías internas destructivas** de `OP-70/80` (`cierre-capacidad-u45.json`; en culata aparte rige `1` pieza testigo por lote T5 en `CUL-R` repuesta fuera de las `303.461` entradas).
 - **Geometría y reservas (`UNE-EN 10243-1` como marco de forja en estampa):** comprobación por muestreo/escaneado o plantilla en recepción de las reservas mínimas de presupuesto frente a variaciones de entrada (`±0,30 mm` radiales/normales y `±0,10 mm` axiales como hipótesis exigida en apoyos, muñequillas, hombros, cono `F067` y acuerdos `R1,5`), ausencia de desplazamiento de matriz que invada los collares `Ø71 mm` o los planos de brazo, y verificación de masa nominal de lote.
 - **Integridad superficial e interna:** inspección visual `100 %` y ensayo no destructivo por partículas magnéticas (MT) superficial e ultrasonidos (UT) volumétrico en zonas críticas (`CIG-1`, `CIG-2`, `CIG-3`, `CIG-4`), con rechazo automático ante grietas, pliegues de forja o discontinuidades internas que intercepten las superficies finales o el corredor de galerías `CIG-5`. Toda desviación en banda de guarda (`L + U ≤ y ≤ H − U`) retiene el lote en cuarentena sin liberación por promedio.
 
@@ -512,13 +512,7 @@ y márgenes; no sustituyen CAM, útiles constructivos ni ensayos.
 .\scripts\uv.ps1 run --locked --group geometria python scripts/fabricacion/comprobar_compatibilidad_fabricacion.py
 ```
 
-**A. Tiempo de `TAP-01` (`#/A_ciclo_TAP_01`).** La ocupación `E1` de
-`314,058 s` admite `19,144 s` más antes del sexto centro (techo `333,202 s`) y
-`26,6 s` manuales más antes del cuarto operario. `CP1/CP2` integrados en la
-carga, o movidos por actuador solapado con `10 s` supuestos, mantienen `5`
-centros. Una intervención manual separada de `30 s` lleva a `6` centros y `4`
-operarios. Los `5` centros exigen además que `JI1+JI2` quepan en los `60 s`
-manuales de apriete ya presupuestados.
+**A. Tiempo de `TAP-01` (`#/A_ciclo_TAP_01` y `balance-tapa.json#/analisis_riesgos_04_05`).** El escenario activo `E1` con DES vigente (`312,858 s` ciclo / `314,058 s` ocupación / `144,0 s` manuales) admite `19,144 s` más antes del sexto centro a la cadencia de referencia (`303.461` entradas, `53,805 pz/h`, techo `333,202 s`) y `18,808 s` a la cadencia de cierre (`303.768` entradas, `53,860 pz/h` netos / `53,905 pz/h` brutos, techo `332,866 s`), con `26,616 s` / `26,443 s` de holgura manual antes del cuarto operario local. La variante de arco abierto superior (`R = 80,0 mm`, `302,242 s` ciclo / `303,442 s` ocupación) amplía la holgura de máquina a `29,760 s` (`29,424 s` en cierre). En ambas variantes, el traslado `JI1 → JI2` (`30 s` de cierre de `JI2` seguidos de `30 s` para soltar y retirar `JI1 ≥ 83,5 mm`) queda cubierto dentro de los **`60 s` manuales** presupuestados (`60` carga/descarga + `60` traslado/retirada `JI1/JI2` + `24` palpado = `144,0 s`). Si `CP1/CP2` se integran en carga (`0 s`) o usan actuador solapado (`+10 s` automáticos), se mantienen **`5` centros (`320 m²`)**, **`3` operarios locales** y `11` equivalentes manuales totales en tapa (`580,995 s/pz`). Una intervención manual separada de **`30 s`** para `CP1/CP2` eleva `TAP-01` a **`6` centros (`384 m²`)** y **`4` operarios locales** (`174,0 s` manuales en `TAP-01`, `610,995 s/pz`, bolsa agregada todavía de `11` equivalentes redondeados) tanto en referencia como en cierre (`+60 s` pasa además a `12` equivalentes).
 
 **B. Envolventes de tapa (`#/B_tapa_envolventes`).** En mandrinado, la holgura
 mínima es `2,12 mm` entre la barra `Ø10` y las zapatas `CP1/CP2`, cuyos ejes
@@ -529,23 +523,9 @@ quedan a `13,12 mm` del taladro; el cabezal `Ø32` medido en el STEP guarda
 `35 mm`. La envolvente del árbol `BBT40-FMB38.1-60` (`R = 42,5 mm < 63,5 mm`)
 se acota por inclusión y cota axial, no por sólido 3D completo.
 
-El arco completo adoptado alrededor de `JI1` no deja ninguna dirección libre
-para un brazo lateral que sostenga ese apriete: la arquitectura física de `JI1`
-queda como incompatibilidad abierta de implantación salvo que se adopte una
-variante de trayectoria. Se ha comprobado sin adoptarla una variante que recorre
-solo la semicircunferencia superior, sin la entrada por `−Y`: cubre el `100 %`
-de la junta (`52,456 mm`) y deja salida hacia `−Y` con un brazo de ancho máximo
-`11,9 mm` en `JI1` (y `74 mm` hacia `+X` en `JI2`, conservando `4 mm` de
-margen). Quedan pendientes de implantación la ingeniería de un brazo de `11,9 mm`
-para `7.500 N`, la retirada lateral completa de `JI1` fuera del pasillo de
-`Ø127 + margen` antes del tramo residual (`≈ 273°`), y el recálculo de enlaces y
-rápidos antes de acreditar ahorro sobre el ciclo vigente (`312,858 s`).
+El arco completo adoptado alrededor de `JI1` (`R = 73,5 mm`) no deja salida lateral para un brazo que sostenga ese apriete; con un arco abierto superior (`0°..180°`) a `R = 73,5 mm`, la salida por `−Y` de `12,0 mm` teóricos limita el brazo a `11,9 × 20,0 mm`, que alcanza un factor de seguridad límite (`SF = 1,01`, `σ_VM = 643,36 MPa` frente a `Rp0,2 = 650 MPa`) bajo `7.500 N`. La variante estabilizada de **arco abierto superior a `R = 80,0 mm`** (con extensión de `10,0 mm` tras `JI1`, `mecanica-tapa.json#/brazo_lateral_JI1` y `balance-tapa.json#/mecanizado_arco_abierto_R80`) cubre igualmente el **`100 %`** de la junta (`largo avance 2.243,717 mm`, ciclo `302,242 s` en `E1`), habilita un corredor libre por `−Y` de `25,0 mm` y valida un brazo en voladizo de acero **`24,0 × 20,0 mm`**: bajo `7.500 N` y voladizo `L = 67,5–77,5 mm`, presenta `σ_VM = 319,00–365,54 MPa`, flecha `0,229–0,346 mm`, **`SF = 1,78–2,04`**, holgura axial de `5,0 mm` respecto al plano rápido `55,641 mm` y alojamiento del cuerpo detrás de `y ≤ −118,5..−128,5 mm` (`16,094–26,094 mm` libres al borde de preforma, `25,0 mm` libre en `JI1` y `74 mm` hacia `+X` en `JI2`). Quedan **cerrados digitalmente** envolvente, cobertura `100 %`, resistencia estática del brazo y plano rápido; siguen como **hipótesis constructivas de útil** el actuador lineal de retirada `≥ 73,5–83,5 mm`, el enclavamiento secuencial `JI2` antes de `JI1`, la rótula `Ø12`, la fatiga del brazo y la simulación CAM continua con portafresa real.
 
-**C. `CUL-01.4` (`#/C_culata_CUL_01_4`).** La fresa esférica `Ø5`, la pinza
-`Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las `14` caras `CUL-4` a
-`A = 0°` con al menos `28,2 mm` hasta travesaños, pilares y contactos, sin
-solape de pinza, porta o husillo con `CUL-E-02`. Comparte el amarre de
-`CUL-01.3` sin desmontar travesaños ni añadir tiempo.
+**C. `CUL-01.4` y alcance del puente de `37` centros (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las `14` caras `CUL-4` a `A = 0°` con al menos `28,2 mm` hasta travesaños, pilares y contactos, sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. No obstante, el cribado del montaje común con puente y divisor `HRT450` en `37` centros (`439.470,78 €` CAPEX / `52.736,49 €/año` netos sin placa tras descontar `37` contrapuntos, o `541.633,69–556.106,77 €` CAPEX / `64.996,04–66.732,81 €/año` con placa opcional, excluidos en el bloque `4.2a` base) deja fuera del cierre digital la ingeniería completa del puente: apoyo izquierdo y accesorios, masa e inercia de plato + puente + dos culatas, par de indexado, placas de unión y fijaciones reales (`z = 80,559 mm`, margen `−0,559 mm` frente a zapata teórica `20 mm` en `CUL-01.3`), elección entre `Lagun L2000` y `Haas VF-6/40` (`ATC` / carrera `Z`), y maniobra continua completa de herramienta comercial.
 
 **D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de
 ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, las galerías `CIG-5` permiten al
@@ -576,23 +556,36 @@ dimensión útil.
 
 **F. Muela y broca (`#/F_muela_y_broca`).** El barrido anular de muela `Ø500`
 con acuerdo `R1,5` queda libre en los nueve muñones (valida la banda abrasiva y
-acuerdos sin modelar brida ni buje). En `OP-60`, tomando la longitud en
-semiacabado (`128,77 mm`) y la salida vigente de la ruta (`3 mm`), un vuelo de
-ensayo supuesto de `135 mm` útiles (e incluso `136–137 mm`) provoca solape del
-porta `Ø16 × 60 mm` con el semiacabado en `CIG-5-1` (`33,96°`), cuyo umbral
-geométrico estricto es `137,6 mm`: `OP-60` requiere por tanto una broca de al
-menos **`138 mm` útiles** (`~28·D` en `Ø5`, escalón comercial sujeto a
-confirmación de catálogo en implantación).
+acuerdos sin modelar brida ni buje). En `OP-60`, frente al antecedente de ensayo
+de `135 mm` útiles (que interfería bajo el umbral geométrico estricto de
+`137,628 mm` en `CIG-5-1`: `128,769 mm` en semiacabado + `3 mm` de salida +
+`5,859 mm` de separación mínima del porta `Ø16 × 60 mm` a `33,964°`), la ruta
+adopta **`140,0 mm` útiles** (`28,0×D` en `Ø5 mm`, `≥ 138 mm` requeridos),
+obteniendo **`0,0 mm³` de solape** (`2,372 mm` de margen sobre el umbral,
+`sin_choque_adicional: true`) en las cuatro galerías `CIG-5`. Con `518,55 mm` de
+recorrido total (`27,77 s` nominales a `80 m/min` y `0,22 mm/rev`), mantener los
+`3` centros compartidos `OP-60/110` (`173,39 s/pz` frente al techo VDI de
+`199,921 s/pz`, `26,531 s/pz` de holgura) exige refrigeración interior
+obligatoria y avance compatible con `t_taladrado ≤ 54,30 s` (`f ≥ 0,113 mm/rev`
+a `vc = 80 m/min`, o `vc = 60 m/min` con `f = 0,15 mm/rev` → `199,92 s/pz`),
+pasando a `4` centros si `f = 0,11 mm/rev` (`201,16 s/pz`) o con taladro piloto
+separado (`211,92 s/pz`); vida de herramienta y coste específico de la broca
+`28×D` quedan sin tarifa en el Bloque 4.4 (`ruta-tiempos-ciguenal.json#/contraste_op60_28xd_y_compartido_op110`).
+
+### Equipos condicionales y de reserva (`OP-95` y `OP-20-RES`)
+
+- **`OP-95` (Superacabado condicional, `costes-consolidados-v300000.json#/incertidumbres_criticas/opciones_condicionadas_y_fiscales/op95_superacabado_condicional`):** no se activa en la inversión base porque `OP-90` presupuesta `Ra ≤ 0,25 µm` en un solo reglaje; si `PC-CIG-6` detecta `Ra > 0,25 µm` con diámetros en cota, añade una estación por piedra/cinta (`88.586,89 €` CAPEX / `10.630,43 €/año` al `12 %` LIS) con **`~35–45 s/pieza`** (`1` unidad cubre hasta el `100 %` del flujo sin consumir los `0,30 mm` ni duplicar `OP-90`). En planta ya reserva una bahía de **`42,25 m²` (`6,5 × 6,5 m`)** entre `OP-90` y `OP-100`; su impacto humano (`~10–15 s/pz` de atención si se activa) supone `< 0,03` equivalentes con tasa de repaso `≤ 10 %` (absorbible por polivalencia `CIG`) y hasta `0,18–0,26` equivalentes si se aplicase al `100 %`.
+- **`OP-20-RES` (Torno de pistas en reserva fría `N − 1`):** excluido de la inversión base (`104.995,00 €` CAPEX base / **`12.599,40 €/año`**, más **`+27.959,76–28.880,15 €`** / `3.355,17–3.465,62 €/año` en `complementos_4_2a` si se equipa `SRP-2`, luneta hidráulica y extractor), cuenta con **`54,53 m²`** reservados (`ST-30L` en celda `RES-*`). En estado nominal pasivo no modifica el ciclo ni añade operarios (**`0 s/pz`** y **`0` personas**, manteniéndose el único torno activo de `OP-20` al `82,50 %`); ante indisponibilidad prolongada de `OP-20` (un fallo de `2.687,07 s` en `contraste-tornos-op20.json` acumula `43` piezas de déficit con `1` torno frente a `3` con `2`), absorbe la parada sin duplicar plantilla fija si opera por reasignación temporal de `OP-20-1`.
 
 ### Condiciones que solo cierra la implantación
 
 | Condición pendiente | Resultado académico que depende de ella |
 | --- | --- |
-| Ensayos de corte (`TCEX 1125`, `RCKT`, `CoroDrill 865` `≥ 138 mm`, `UT-CUL-P31/P35`) | Tiempos de ciclo, vida de herramienta, parques de mecanizado y consumibles. |
+| Ensayos de corte (`TCEX 1125`, `RCKT`, `CoroDrill 865` `140 mm (≥ 138 mm)` en `42CrMo4 +QT`, `UT-CUL-P31/P35`) | Tiempos de ciclo, vida de herramienta, parques de mecanizado (`3` vs `4` `OP-60/110`) y consumibles. |
 | Cualificación de preformas, metalurgia y pared lateral de `OP-130` (`Ø12` vs `Ø10/Ø8`) | Sobremedidas, masas, desequilibrio inicial, capacidad de equilibrado en 2 planos sin rotura lateral, rendimiento `0,9906` y precio de preforma. |
 | Inducción, revenido, rectificado `CBN` y `OP-95` | Dureza, alabeo, `Ra` del cigüeñal y uso real de `OP-95`. |
 | Validación funcional del motor y de `CIG-5` (caudal y fatiga) | Concesión de cuatro taladros rectos sin tapones. |
-| Ingeniería de útiles, puente, apoyo exterior y brazos `CP`/`JI` (incl. salida y retirada de `JI1`) | Amarres supuestos, `5` centros `TAP-01` y `45` `CUL-01`. |
+| Ingeniería de útiles, puente (`37` uds.), apoyo exterior y brazos `CP`/`JI` (`JI1 ≥ 83,5 mm` + `CP1/CP2`) | Amarres supuestos, `5` vs `6` centros `TAP-01`, `3` vs `4` operarios locales y `45` `CUL-01`. |
 | Homologación de lavado y limpieza `ISO 16232` | Ciclos y número de lavadoras, carga de `SUP-03` y aceptación por residuo. |
 | Ofertas OEM e instalaciones | Envolventes de máquina y cabina, superficie, inversión y acometidas. |
 

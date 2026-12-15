@@ -905,7 +905,7 @@ def _incertidumbres_criticas(e: dict, base_val: dict) -> dict:
 
     cig_fam = pref["familias"]["ciguenal"]
     cig_p = cig_fam["preforma_conformada"]
-    lotes_cig = int(cig_p["servicios_origen_frecuencias"]["certificados_anuales"])
+    lotes_cig = int(cig_p["servicios_origen_frecuencias"]["lotes_anuales_referencia"])
     masa_cig = float(cig_fam["masa_bruta_kg"])
     cig_est_base = estimar_preforma("ciguenal", masa_cig, None, fx_pref, lotes_cig, ent_base, buenas)
     desg_cig = cig_est_base["base"]["desglose_eur_preforma"]
@@ -923,7 +923,8 @@ def _incertidumbres_criticas(e: dict, base_val: dict) -> dict:
     cul_serv_tot = _r2(t5_eur + cert_cul_eur + end_cul_eur)
 
     ent_cig_h1 = int(e["op"]["cierre_capacidad"]["balance_anual"]["por_familia"]["CIG"]["requerido"]["p_U"]["entradas"])
-    lotes_cig_h1 = int(e["op"]["cierre_capacidad"]["balance_anual"]["por_familia"]["CIG"]["requerido"]["p_U"]["muestras_destructivas"])
+    # Riesgo 22: los certificados 3.1 dependen de los lotes de suministro, no de las muestras destructivas OP-70/80.
+    lotes_cig_h1 = lotes_cig
     delta_ent_cig = ent_cig_h1 - ent_base
     cig_est_h1 = estimar_preforma("ciguenal", masa_cig, None, fx_pref, lotes_cig_h1, ent_cig_h1, buenas)
     efecto_307 = {}
@@ -935,7 +936,7 @@ def _incertidumbres_criticas(e: dict, base_val: dict) -> dict:
             "delta_preformas": delta_ent_cig,
             "delta_eur_ano": delta_ano,
             "delta_eur_pieza_buena_ciguenal": round(delta_ano / buenas, 4),
-            "nota": "Recalculado con estimar() manteniendo fijos los certificados por lote; no incluye el coste variable de transformación de las 307 entradas (< 0,1 %).",
+            "nota": "Recalculado con estimar() manteniendo fijos los certificados derivados de los lotes de suministro (independientes de muestras_destructivas); no incluye el coste variable de transformación de las 307 entradas (< 0,1 %).",
         }
 
     # Opciones condicionadas y fiscales.

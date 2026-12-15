@@ -8,6 +8,7 @@ import numpy as np
 import almacen_datos as datos
 from calcular_almacenamiento_preliminar import disponer
 from calcular_ciclo_tapa import calcular as calcular_ciclo
+from calcular_ciclo_tapa import calcular_arco_abierto
 from calcular_envolvente_planta_preliminar import buscar_fila_almacen
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +21,42 @@ DISPONIBILIDAD_MAQUINA_VDI3423 = 0.996
 DISPONIBILIDAD_MAQUINA_ZF = 0.980
 FRACCION_MANUAL_UTILIZABLE = 0.85
 RECURSOS_MANUALES_TAPA = frozenset({"TAP-R", "TAP-02", "TAP-04"})
+
+
+def evaluar_capacidad_tap01(
+    entradas,
+    horas,
+    ciclo_s,
+    manual_s,
+    preparacion_s_pieza,
+    manual_resto_ruta_s,
+    disponibilidad_maquina=DISPONIBILIDAD_MAQUINA_VDI3423,
+    fraccion_manual=FRACCION_MANUAL_UTILIZABLE,
+):
+    """Evalúa centros, operarios locales TAP-01 y equivalentes manuales para una cadencia dada."""
+    ocupacion_s = round(ciclo_s + preparacion_s_pieza, 3)
+    cap_maquina_s = horas * 3600 * disponibilidad_maquina / entradas
+    cap_manual_s = horas * 3600 * fraccion_manual / entradas
+    centros = math.ceil(ocupacion_s / cap_maquina_s)
+    operarios_locales = math.ceil(manual_s / cap_manual_s)
+    manual_total_s = manual_resto_ruta_s + manual_s
+    equivalentes_ruta = math.ceil(manual_total_s / cap_manual_s)
+    return {
+        "entradas_equivalentes_anuales": entradas,
+        "cadencia_pz_h": round(entradas / horas, 6),
+        "capacidad_por_centro_s": round(cap_maquina_s, 6),
+        "capacidad_por_operario_s": round(cap_manual_s, 6),
+        "ciclo_s": round(ciclo_s, 3),
+        "ocupacion_s": ocupacion_s,
+        "manual_tap01_s": round(manual_s, 3),
+        "centros_vdi3423": centros,
+        "superficie_centros_m2": centros * 64,
+        "holgura_centro_s": round(centros * cap_maquina_s - ocupacion_s, 3),
+        "operarios_locales_tap01": operarios_locales,
+        "holgura_manual_tap01_s": round(operarios_locales * cap_manual_s - manual_s, 3),
+        "manual_total_ruta_tapa_s": round(manual_total_s, 3),
+        "equivalentes_manuales_ruta_total": equivalentes_ruta,
+    }
 
 
 def operaciones_finales():
@@ -153,6 +190,11 @@ def main():
         3 * bastidores_entrada_por_familia, 1, 2, 4.2, config_almacen["disposicion"]
     )
     mecanizado = calcular_ciclo()
+    mecanizado_arco_abierto = calcular_arco_abierto()
+    cierre_cap = datos.load(ROOT / "data/fabricacion/resultados/cierre-capacidad-u45.json")
+    entradas_cierre_comun = int(
+        cierre_cap["balance_anual"]["por_familia"]["CIG"]["requerido"]["p_U"]["entradas"]
+    )
     amarre = datos.load(ROOT / "data/fabricacion/amarres-tapa-culata-2026-11-07.json")
     apoyos = amarre["apoyos"]
     aprietes = amarre["aprietes_taladros"]
@@ -471,6 +513,43 @@ def main():
         ),
     ]
 
+    prep_s_pz = preparacion_centro_s_campana / LOTE_PREPARACION
+    manual_resto_ruta_s = (
+        finales[0]["manual_s_pieza"]
+        + finales[1]["manual_s_pieza"]
+        + finales[2]["manual_s_pieza"]
+        + finales[3]["manual_s_pieza"]
+    )
+    modos_cp = (
+        ("cp_autoblocantes_integrados_en_carga", 0.0, 0.0),
+        ("cp_actuador_solapado", 10.0, 0.0),
+        ("cp_una_intervencion_manual_30s", 30.0, 30.0),
+        ("cp_dos_intervenciones_manuales_60s", 60.0, 60.0),
+    )
+    cadencias_eval = (
+        ("referencia_V300000", entradas),
+        ("cierre_comun_pU_53_905_pz_h", entradas_cierre_comun),
+    )
+    matriz_riesgo_05 = {}
+    for nombre_cad, ent_eval in cadencias_eval:
+        por_trayectoria = {}
+        for nombre_tray, ciclo_base in (
+            ("E1_DES_vigente", ciclo_e1),
+            ("E1_arco_abierto_R80", mecanizado_arco_abierto["ciclo_e1_s"]),
+        ):
+            por_trayectoria[nombre_tray] = {
+                modo: evaluar_capacidad_tap01(
+                    ent_eval,
+                    horas,
+                    ciclo_base + add_maq,
+                    manual_e1 + add_man,
+                    prep_s_pz,
+                    manual_resto_ruta_s,
+                )
+                for modo, add_maq, add_man in modos_cp
+            }
+        matriz_riesgo_05[nombre_cad] = por_trayectoria
+
     config_planta["programa_comun"]["ampliacion_tapa"] = {
         "estado": "presupuesto_preliminar_condicionado_sin_encaje_geometrico_de_parcela",
         "familias_del_programa_ampliado": ["culata", "cigüeñal", "tapa"],
@@ -494,6 +573,20 @@ def main():
         "manual_activo_s": manual_e1,
         "ciclo_preliminar_s": mecanizado["ciclo_s"],
         "mecanizado_preliminar": mecanizado,
+        "mecanizado_arco_abierto_R80": mecanizado_arco_abierto,
+        "analisis_riesgos_04_05": {
+            "verificacion_JI1_JI2_solapado_s": {
+                "presupuestado_en_E1_manual_s": 60.0,
+                "desglose_manual_E1_s": {
+                    "carga_descarga": 60.0,
+                    "traslado_solapado_JI1_JI2_y_retirada": 60.0,
+                    "palpado_manual": 24.0,
+                    "total_manual_E1": manual_e1,
+                },
+                "nota": "JI2 (30 s) cierra antes de soltar y retirar JI1 >=83,5 mm (30 s), dentro de los 60 s ya incluidos en los 144 s manuales de E1.",
+            },
+            "matriz_cadencia_y_CP1_CP2": matriz_riesgo_05,
+        },
         "residencia_fisica_serie_s": residencia_fisica_serie,
         "resumen_operario_y_ocupacion": resumen_puestos,
         "comparativa_escenarios_TAP_01": comparativa_escenarios,
