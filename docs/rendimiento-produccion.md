@@ -181,6 +181,27 @@ El nivel de riesgo es una decisión de proyecto. El modelo no cubre cambios
 sistemáticos entre materiales, familias, lotes, herramientas o épocas,
 ni defectos agrupados por averías; requerirían datos propios y otro modelo.
 
+## Reparto del riesgo entre rechazo y plazo
+
+La probabilidad binomial anterior supone que se termina todo el cupo. Terminarlo
+a tiempo es otra incertidumbre, de averías y caudal. Para no consumir dos veces
+el 5 %, el [ajuste mínimo](criterio-modelado-evaluacion.md#configuración-mínima-y-alternativa-conservadora)
+lo reparte así:
+
+| Parte del riesgo | Presupuesto |
+|---|---:|
+| Estimación de `p_U` | 2,5 % |
+| Rechazo, 0,5 % por familia | 1,5 % |
+| Liberar los cupos a tiempo, las tres familias | 1,0 % |
+
+Con 0,5 % por familia los cupos pasan a **303.471 culatas, 303.471 tapas y
+303.779 cigüeñales**, este último con 304 muestras: 10, 10 y 11 piezas más. El
+riesgo de rechazo en esos cupos es del 0,49 %, 0,49 % y 0,48 %, y la suma de las
+tres partes queda en el 4,97 %. Por tanto, la probabilidad de entregar 300.000
+buenas de las tres familias a tiempo es al menos del 95,03 % bajo las hipótesis
+declaradas. El programa presupuestado sigue en 303.461 entradas hasta que la
+valoración económica incorpore las adicionales.
+
 ## Sensibilidad exploratoria a retornos y cuarentena
 
 El piloto incorpora una sensibilidad con retornos de tapa y cigüeñal,

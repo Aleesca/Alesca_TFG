@@ -652,7 +652,7 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
   mide una ventana finita de `540` entradas por familia con vaciado** (`makespan
   44.249,53 s`), por lo que no equivale a régimen estacionario.
 
-  En el [piloto con lavado dedicado](criterio-modelado-evaluacion.md#cadencia-sostenida-en-el-des),
+  En el [piloto con lavado dedicado](criterio-modelado-evaluacion.md#cierre-de-capacidad-de-u-45-com-para-v300000),
   las horas 184 a 328 incluyen el cese de entradas de aluminio. Con 79 directos
   y disponibilidad del 99,6 %, las 12 réplicas dan una ocupación manual media de
   7.454,05 h-persona en A (65,52 %) y 7.462,20 en B (65,59 %). Las marchas

@@ -213,3 +213,129 @@ def test_despachar_personal_evita_bloqueo_cabeza_de_cola_antes_de_pausa():
     )
     assert res.salidas_piezas["TAP"][0][2] == inicio_pausa - 4
     assert res.salidas_piezas["CUL"][0][2] == inicio_pausa + PAUSA_S + 100
+
+
+def test_pausa_calendario_vacia_y_rearranca_sin_perder_piezas():
+    from motor_manutencion import Tramo
+
+    rutas = {"CUL": (paso("a"), paso("b"))}
+    motor = MotorPiloto(
+        rutas,
+        {"a": 1, "b": 1},
+        Politica(),
+        dotacion={"a": 1, "b": 1},
+        fases=fases_reserva(rutas),
+        cadenas={("CUL", 1): (Tramo("a:sal", "b:ent", "g", 1, 1, 1, 12, 1),)},
+        flota={"g": 1},
+        plazas={"a:sal": 20, "b:ent": 20},
+        ventana=(0, 300),
+        pausa_calendario=(80, 140),
+        desplazamientos={},
+        auditorias={},
+    )
+    res = motor.correr(
+        [det.Llegadas("CUL", 7, 10, 0), det.Llegadas("CUL", 10, 10, 140)],
+        comprobar=True,
+    )
+    assert res.base.terminadas["CUL"] == 17
+    assert res.base.en_curso == 0
+    assert motor.entradas_etapa[("CUL", 0)] == 17
+    assert motor.salidas_etapa[("CUL", 1)] == 17
+
+
+def test_ultima_carga_parcial_vacia_lote_5_y_1_sin_descartar_piezas():
+    from motor_manutencion import Tramo
+
+    rutas = {"CUL": (paso("a"), paso("b")), "TAP": (paso("c"), paso("d"))}
+    cadenas = {
+        ("CUL", 1): (Tramo("a:sal", "b:ent", "g1", 1, 1, 1, 12, 1),),
+        ("TAP", 1): (Tramo("c:sal", "d:ent", "g2", 1, 1, 1, 4, 1),),
+    }
+    motor = MotorPiloto(
+        rutas,
+        {"a": 1, "b": 1, "c": 1, "d": 1},
+        Politica(),
+        dotacion={"a": 1, "b": 1, "c": 1, "d": 1},
+        fases=fases_reserva(rutas),
+        cadenas=cadenas,
+        flota={"g1": 1, "g2": 1},
+        plazas={"a:sal": 20, "b:ent": 20, "c:sal": 20, "d:ent": 20},
+        ventana=(0, 500),
+        desplazamientos={},
+        auditorias={},
+        permitir_ultima_carga_parcial=True,
+    )
+    res = motor.correr(
+        [det.Llegadas("CUL", 17, 5, 0), det.Llegadas("TAP", 13, 5, 0)],
+        comprobar=True,
+    )
+    assert res.base.terminadas == {"CUL": 17, "TAP": 13, "CIG": 0}
+    assert res.base.en_curso == 0
+
+
+def test_calendario_anual_y_cupos_sin_descarte():
+    from cerrar_capacidad_u45 import (
+        PIEZAS_CIERRE,
+        _calendario_anual_u45,
+        _coberturas_mantenimiento,
+        _cupos_sin_descarte,
+    )
+
+    cal = _calendario_anual_u45()
+    assert cal["dias_productivos_anuales"] == 235
+    assert cal["dias_pre_agosto"] == 145
+    assert cal["dias_cierre_agosto"] == 21
+    assert cal["dias_post_agosto"] == 90
+    assert cal["corte_civil_alt_a_h"] == 6144.0
+    assert cal["corte_civil_alt_b_h"] == 6154.6
+
+    cupos_v, ventana_s = _cupos_sin_descarte(
+        {"CUL": 303461, "TAP": 303461, "CIG": 303768},
+        5640.0,
+        3600.0 / 53.906,
+        {"CUL": 83, "TAP": 31, "CIG": 259},
+    )
+    assert cupos_v["CIG"] == PIEZAS_CIERRE
+    assert cupos_v["CUL"] % 12 != 0
+    assert ventana_s > 0
+
+    covs = _coberturas_mantenimiento()
+    assert covs["prev_lv_h"] == 4148.5
+    assert covs["cov5_prev_fuera_turno"]["preventivo_lv_h"] == 0.0
+    assert sum(covs["cov5_prev_fuera_turno"]["especialidades"].values()) == 5
+    assert sum(covs["cov6_prev_interno"]["especialidades"].values()) == 6
+
+
+def test_cobertura_mantenimiento_especialidades_y_preventivo_se_contabilizan():
+    rutas = {"CUL": (paso("m"),)}
+    motor = MotorPiloto(
+        rutas,
+        {"m": 2},
+        Politica(
+            fallos=(
+                FalloExplicito("m", 0, 2.0, 10.0),
+                FalloExplicito("m", 1, 2.0, 10.0),
+            )
+        ),
+        dotacion={"m": 2},
+        fases=fases_reserva(rutas),
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, TURNO_S),
+        desplazamientos={"tiempo_desplazamiento_mantenedor_ida_vuelta_s": 0},
+        auditorias={},
+        cobertura_mantenimiento={
+            "especialidades": {"mec": 1, "elec": 0, "poli": 0},
+            "reparto_mec": 1.0,
+            "preventivo_lv_h": 1.0,
+            "horas_anuales": 8.0,
+            "bloques_turno": 1,
+        },
+    )
+    res = motor.correr([det.Llegadas("CUL", 2, 0)], comprobar=True)
+    assert res.fallos == 2
+    assert motor.fallos_por_especialidad["mec"] == 2
+    assert motor.espera_mant_por_especialidad_s["mec"] == 10.0
+    assert motor.preventivo_ejecutado_s == 3600.0
+    assert res.base.terminadas["CUL"] == 2

@@ -217,39 +217,46 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
 
 ```powershell
 .\scripts\uv.ps1 run --locked ruff check scripts/simulacion/dimensionar_intralogistica_u45.py
+.\scripts\uv.ps1 run --locked pytest tests/simulacion/test_dimensionar_intralogistica_u45.py -q
 ```
 
-Permanecen abiertos para ingeniería de detalle: (1) placa residual de retráctil
-`5N`, cesta térmica (`<= 1.500 kg` brutos) y bastidor (`<= 1.000 kg`) al centro
-de carga real; (2) despacho de pool `CUL-01`, transferencia `4` vs `2` piezas y
-carga distribuida fuera de `BASE-MAN-CUL`; (3) confirmación de rutas agrupadas
-`Q-S-*`, frecuencias `QT-*`/`W-03B` y equipo residual genérico; (4) simulación
-multi-vehículo con bloqueo de cruces `CR-U-COM-01..08`, fondo de saco
-`TRUNK-DIV-W`, buffers físicos (`WIP-CIG-2B` etc.) y cargadores reales (para
-**Bloque 3** y **Bloque 4.3**); y (5) tasas empíricas de correctivo AGV.
+Permanecen abiertos para ingeniería de detalle (`P3`): (1) placa residual de
+retráctil `5N`, cesta térmica (`<= 1.500 kg` brutos) y bastidor (`<= 1.000 kg`)
+al centro de carga real; (2) transferencia motorizada `4` vs `2` piezas y
+carga distribuida de oportunidad fuera de `BASE-MAN-CUL`; (3) confirmación
+física de frecuencias `QT-*`/`W-03B` y equipo residual genérico; (4) simulación
+multi-vehículo continua con trayectorias reales de peatones, pasillo `4,2 m`
+y cargadores en implantación; y (5) tasas empíricas de correctivo AGV.
 
-## Contrastes exploratorios de seis enlaces y tráfico
+## Verificación DES de seis enlaces con soportes y tráfico en 8 cruces (CRN)
 
-El cálculo actualizado incluye dos ensayos adicionales independientes, no una
-validación conjunta de las líneas y la circulación. En el ensayo de seis enlaces
-de CUL-01 se agrupan seis servicios por cada lote, con ciclos supuestos de
-91,34 a 225,40 s, retornos de cunas y recargas. En 720 h y tres semillas, la
-espera media de despacho es 385,42 s con vehículos dedicados y 14,94 s con un
-pool de seis; las esperas máximas son 10.970,71 y 1.402,88 s, respectivamente.
-Con una baja de 24 h en el pool, el máximo es 2.769,17 s sin reserva y
-2.340,99 s con reserva. Las semillas entre modos no son idénticas. Los soportes
-de dos piezas se enumeran, pero su capacidad no limita los despachos en este
-ensayo: esos resultados no demuestran el encaje ni la ausencia de falta de
-material. El reparto supuesto concilia seis activos y una reserva de la celda
-con los 18 activos y cinco reservas de la planta, sin añadirlos al parque.
+Con semillas idénticas entre escenarios (`common random numbers`, `semillas_identicas = true`), el modelo DES verifica tanto la saturación por soportes en `CUL-01` como la asignación completa de cruces y el acoplamiento entre demoras de despacho y paro de máquina por hambre de buffer (riesgos `18` y `19`):
 
-El segundo ensayo representa 240 h, tres semillas, tráfico por cruces,
-recarga, relevo y baja de un vehículo durante 24 h. Para la subflota de aluminio,
-la espera media de despacho pasa de 182,88 s en nominal a 3.990,24 s con baja
-sin reserva y 177,04 s con reserva; son escenarios de semillas distintas. Las
-esperas superiores a 1.800 s son un indicador de demora, no una medición de
-máquinas sin material. El cruce 08 no recibe viajes en la asignación ensayada;
-las rutas de algunos flujos no tienen cruce asignado. Los cruces son reservas
-temporales simplificadas, no trayectorias continuas ni un modelo de peatones,
-cargadores, buffers y bloqueos acoplado a la producción. La recuperación de
-la línea y la suficiencia de las reservas quedan pendientes de comprobar.
+1. **Seis enlaces de `CUL-01` (`720 h`, 3 semillas CRN, `58.104` misiones/tramo):**
+   el despacho limita la admisión y propaga bloqueo a `CUL-01-BRUTO` por existencias finitas de soportes `2 pz` (`CUL-01-BRUTO: 8`, `CUL-01-A: 19`, `CUL-01-CIERRES: 18`) y `3` cunas por estación `ESP-*` (`16` cunas cerradas).
+
+   | Escenario (`CUL-01`, 6 activos base) | Espera media (s) | Espera máx. (s) | Backlog máx. | Ocup. máx. soportes (B / A / C) | Bloqueo `CUL-01-BRUTO` (ev. / s máx.) |
+   | --- | ---: | ---: | ---: | ---: | ---: |
+   | Dedicado (`6` sin baja) | 1.255,83 | 27.111,35 | 25 | 8 / 18 / 6 | `8.049` / `2.139.641,77 s` |
+   | Pool (`6` nominal) | 16,13 | 1.455,65 | 7 | 6 / 10 / 10 | `0` / `0,0 s` |
+   | Pool baja 24 h sin standby | 16,92 | 1.562,51 | 8 | 6 / 10 / 10 | `0` / `0,0 s` |
+   | Pool baja 24 h con standby `N+1` | 16,11 | 1.455,65 | 7 | 6 / 10 / 10 | `0` / `0,0 s` |
+
+   Bajo despacho dedicado el cuello `B1_BRUTO_OUT`/`L1_BRUTO_A` satura los `8` soportes de `CUL-01-BRUTO` y retiene hasta `7.375` despachos en `L1_BRUTO_A`, bloqueando el corte; pasar a despacho en `pool` sobre los mismos `6` activos anula los bloqueos de máquina con idénticas llegadas.
+
+2. **Tráfico en 8 cruces, `CR-U-COM-08` y paro por hambre acoplado a buffers (`240 h`, 3 semillas CRN):**
+   todos los flujos `O-D` trazados en grafo quedan asignados a sus cruces reales; `CR-U-COM-08` queda fuera de los flujos automáticos base (donde solo recibe tráfico el flujo tripulado ocasional `W-03B`: `['CR-U-COM-07', 'CR-U-COM-08']`). En la sensibilidad de cota máxima sobre `W-03B`, `CR-U-COM-08` registra `1.010,7` cruces medios (`cola_max = 1`, `espera = 0,0 s`) y eleva `CR-U-COM-07` de `716,7` a `1.727,3`, sin alterar los restantes cruces ni los tiempos de espera automáticos.
+
+   | Subflota / escenario | Espera media (s) | Eventos `> 1.800 s` | Paro hambre medio (h) | Eventos hambre medios |
+   | --- | ---: | ---: | ---: | ---: |
+   | `TALLER_AL_HORIZ` · nominal CRN | 187,41 | 40,67 | 33,943 | 1.037,0 |
+   | `TALLER_AL_HORIZ` · baja 24 h sin standby | 4.668,28 | — | 91,272 | 2.233,3 |
+   | `TALLER_AL_HORIZ` · baja 24 h con standby | 180,62 | — | 34,178 | 991,3 |
+   | `TALLER_FE_HORIZ` · nominal CRN | 75,12 | 0,0 | 37,625 | 950,0 |
+   | `TALLER_FE_HORIZ` · baja 24 h sin standby | 422,22 | — | 48,542 | 1.518,7 |
+   | `TALLER_FE_HORIZ` · baja 24 h con standby | 75,10 | 0,0 | 36,946 | 951,7 |
+   | `ALM_5N_RETRACTIL` · nominal / baja 120 s | 32,16 / 32,12 | 0,0 / 0,0 | 4,436 / 4,439 | 86,3 / 87,3 |
+   | `TERMICO_OP80` · nominal / baja | 9,20 / 9,20 | 1,33 / 1,33 | 3,377 / 3,377 | 42,7 / 42,7 |
+   | `CUL01_CELDA` · nominal / baja | 51,22 / 50,17 | 0,0 / 0,0 | 0,000 / 0,000 | 0,0 / 0,0 |
+
+   El acoplamiento tipo Lindley entre cola de despacho y capacidad de buffer muestra que la reserva física `N+1` absorbe las bajas de 24 h en `TALLER_AL_HORIZ` (`91,27 -> 34,18 h`), `TALLER_FE_HORIZ` (`48,54 -> 36,95 h`) y `ALM_5N` (`4,44 h`). Los valores nominales (`33,94 h` en Al y `37,63 h` en Fe sobre `240 h`) corresponden a microparos locales cuando una ráfaga de espera excede la holgura instantánea del buffer del puesto y miden la sensibilidad local del parque, mientras que las trayectorias continuas de planta completa corresponden a `P3`.
