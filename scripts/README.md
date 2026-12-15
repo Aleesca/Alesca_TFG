@@ -125,6 +125,7 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`calcular_balance_tapa.py`](fabricacion/calcular_balance_tapa.py) | Límites de capacidad de la tapa; no sustituye el ciclo pendiente de CAM. |
 | [`calcular_cadencia_objetivo.py`](fabricacion/calcular_cadencia_objetivo.py) | Deriva la cadencia de referencia desde volumen y calendario declarados. |
 | [`calcular_ciclo_tapa.py`](fabricacion/calcular_ciclo_tapa.py) | Trayectoria funcional de estudio; no programa NC ni simulación de conjunto. |
+| [`calcular_costes_consolidados.py`](fabricacion/calcular_costes_consolidados.py) | Consolida los costes anuales de fabricación (V300000, U-45 comercial), la subactividad y las incertidumbres críticas. |
 | [`calcular_costes_preformas.py`](fabricacion/calcular_costes_preformas.py) | Registra las referencias de metal base y el estado pendiente de estimación Nivel 3 de preformas (V300000). |
 | [`calcular_costes_emplazamiento_nave.py`](fabricacion/calcular_costes_emplazamiento_nave.py) | Estima el coste del suelo y la nave. |
 | [`calcular_costes_estanterias_manutencion.py`](fabricacion/calcular_costes_estanterias_manutencion.py) | Estima el coste de las estanterías y los equipos de manutención. |
