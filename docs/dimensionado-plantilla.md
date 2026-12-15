@@ -192,7 +192,7 @@ familia más lenta frente a `53,805 pz/h`, en porcentaje:
 El ensayo supone que cada persona polivalente recorre la mitad de la distancia
 entre centroides de recursos. Con la distancia Manhattan entera, y con un
 trayecto al aseo por persona y turno según las
-[rutas del encaje](distribucion-planta.md#segundo-núcleo-de-aseos-de-taller)
+[rutas del encaje](distribucion-planta.md#núcleos-de-aseos-de-taller)
 (sin tiempo de uso, supuesto de estudio), quedan estas holguras con la pausa de
 lavado relevada (`--pointer /recorridos`):
 
@@ -201,14 +201,26 @@ lavado relevada (`--pointer /recorridos`):
 | Base | `+0,65 %` | `−3,69 %` |
 | Recorrido entero entre puestos | **`−0,08 %`** | `−11,90 %` |
 | Aseo solo en `SUP-08` | `+0,69 %` | `−3,88 %` |
-| Con el segundo núcleo `ASEO-T2` | `+0,63 %` | `−3,77 %` |
-| Trayecto anual de directos, solo `SUP-08` → con `ASEO-T2` | `2.735,4` → `1.606,7 h` | `2.527,1` → `1.492,9 h` |
+| Con `ASEO-T2` y `ASEO-T3` | `+0,66 %` | `−4,01 %` |
+| Trayecto anual de directos, solo `SUP-08` → con los núcleos | `2.735,4` → `1.463,1 h` | `2.527,1` → `1.357,6 h` |
 
 El cumplimiento de `79` **depende de que la polivalencia se organice en
-subzonas**: con recorridos enteros culata queda un `0,08 %` por debajo. El
-segundo núcleo ahorra trayecto, pero su efecto sobre el caudal no se distingue
-en esta ventana. Siguen a más de `90 s` de ida `OP-60/110`, `OP-70`, `OP-80` y
-`SUP-04` (`219,8–281,0 s` de ida y vuelta).
+subzonas**: con recorridos enteros culata queda un `0,08 %` por debajo. Los
+núcleos ahorran trayecto, pero su efecto sobre el caudal no se distingue en esta
+ventana.
+
+Si la salida exige relevo, un desplazamiento por turno (`705` turnos/año, sin el
+tiempo de uso, que no está medido) ocupa al sustituto lo siguiente en cada puesto
+(`buscar_contexto.py --leer data/distribucion-planta/resultados/validacion-sup08.json --pointer /cobertura_salidas_aseo`):
+
+| Puesto | Destino | Ida y vuelta, solo `SUP-08` → con núcleos (s) | Relevo anual (h) |
+| --- | --- | ---: | ---: |
+| `CUL-03`, lavado continuo | `ASEO-T3` | `102,7` → `92,8` | `18,2` |
+| `OP-70`, tratamiento térmico | `ASEO-T3` | `267,2` → `106,7` | `20,9` |
+| `OP-80`, tratamiento térmico | `ASEO-T3` | `226,6` → `66,1` | `12,9` |
+| `SUP-03`, laboratorio | `ASEO-T2` | `330,2` → `109,7` | `21,5` |
+| `OP-60/110` | `ASEO-T3` | `305,0` → `144,5` | `28,3` |
+| `SUP-04`, utillaje | `ASEO-T3` | `289,5` → `81,7` | `16,0` |
 
 ### Mantenedores y manutención
 

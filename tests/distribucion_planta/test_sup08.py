@@ -30,6 +30,16 @@ def test_dotacion_fija_cubre_los_dos_repartos_de_diseno():
     assert dotacion["superficie_duchas_requerida_m2"] == 72.0
 
 
+def test_accesibles_siguen_al_total_de_inodoros_y_a_cada_recinto():
+    dotacion = sup08.dotacion_fija(108)
+    nucleo = {"id": "N", "cabinas": {"estandar": 1, "accesibles": 1}}
+    oficinas = sup08.aseos_oficinas({"P2": 22, "P3": 19})
+    inventario = sup08.inventario_inodoros(dotacion, [nucleo], oficinas)
+    assert inventario["cumple"]
+    sin_accesible = {"id": "N", "cabinas": {"estandar": 2, "accesibles": 0}}
+    assert not sup08.inventario_inodoros(dotacion, [sin_accesible], oficinas)["cumple"]
+
+
 def test_dictamen_sigue_a_las_rutas_y_a_la_nomina(monkeypatch):
     original = datos.load
 

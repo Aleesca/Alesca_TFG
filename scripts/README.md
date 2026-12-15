@@ -193,7 +193,7 @@ Almacenamiento preliminar, envolvente, encajes espaciales I/U y U-45 comercial, 
 | [`etiquetas_planos_planta.py`](distribucion_planta/etiquetas_planos_planta.py) | Nombres de uso para los planos de distribución de planta. |
 | [`medir_giros_pci.py`](distribucion_planta/medir_giros_pci.py) | Mide el vial PCI dibujado con las esperas ocupadas. |
 | [`planos_bloque_social.py`](distribucion_planta/planos_bloque_social.py) | Vistas por nivel del programa de oficinas y servicios al personal. |
-| [`validar_sup08.py`](distribucion_planta/validar_sup08.py) | Valida la envolvente de SUP-08 (2.400 m², 108 plazas/turno) frente a la cobertura |
+| [`validar_sup08.py`](distribucion_planta/validar_sup08.py) | Valida SUP-08 (2.400 m², 108 plazas/turno), los núcleos de taller y los aseos accesibles del edificio |
 
 ## Plantilla y atención humana
 

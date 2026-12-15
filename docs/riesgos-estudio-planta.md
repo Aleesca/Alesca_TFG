@@ -100,9 +100,9 @@ La [planta baja de SUP-08](distribucion-planta.md#validación-de-aforos-aparatos
 | 108 de diseño | 76 / 32 | 4 / 3 | 4 | 8 / 4 |
 | 108 de diseño | 54 / 54 | 3 / 4 | 3 | 6 / 6 |
 
-**Una instalación fija para ambos repartos.** Las dos comprobaciones de 108 suman nueve inodoros cada una con los dos accesibles adicionales, pero cambian de lado los aparatos. Si la separación es fija y se mantienen estos dos adicionales, tomar los máximos por lado da 4 + 4 + 2 = **10 inodoros**, 4 urinarios y 14 lavabos. Con las mismas asignaciones superficiales resultan 70,8 de 80 m². Si todo el turno saliente terminase a la vez, el mismo criterio para duchas daría 8 + 6 + 2 = 16, con 72 de 80 m². Es una alternativa conservadora para esos dos repartos, pendiente de comprobar en plano. Puede estudiarse otra distribución con cabinas individuales de uso separado. El recuento no determina cuántos núcleos necesita la nave.
+Los [dos núcleos de taller](distribucion-planta.md#núcleos-de-aseos-de-taller) dejan todos los puestos a 90 s de ida como máximo, el criterio de proyecto. El edificio suma 24 inodoros, con 7 accesibles frente a 3 exigidos, y la [dotación](distribucion-planta.md#validación-de-aforos-aparatos-y-relevo-de-sup-08) cubre 88 y 108 personas en ambos repartos sin contar los núcleos. La [cobertura de salidas](dimensionado-plantilla.md#recorridos-y-salida-al-aseo) cuantifica el trayecto, no el tiempo de uso.
 
-El [segundo núcleo de taller](distribucion-planta.md#segundo-núcleo-de-aseos-de-taller) acorta los recorridos desde recepción y expedición. OP-60/110, OP-70, OP-80 y SUP-04 aún superan el criterio de proyecto de 90 s de ida. Quedan pendientes la solución del noreste y la comprobación de accesibilidad y uso simultáneo.
+En implantación faltan la franja peatonal de los troncales, el paso ante BR-CIG-E2, el saneamiento y la ventilación de los núcleos y confirmar que los ratios INSST admitan cabinas de uso separado. Tampoco se ha calculado cuántas personas usan cada núcleo a la vez: ASEO-T3 también es el más próximo para OP-30/50, OP-90, CUL-02 y CUL-03.
 
 ### Qué debe representar el relevo
 

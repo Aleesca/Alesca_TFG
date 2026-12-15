@@ -4,6 +4,7 @@ from textwrap import wrap
 
 ZONAS = {
     "ASEO-T2": "Aseos de taller",
+    "ASEO-T3": "Aseos de taller",
     "ALM-ENT": "Almacén de entrada",
     "ALM-PT": "Almacén de producto terminado",
     "BASE-MAN-CUL": "Base de manutención de culatas",

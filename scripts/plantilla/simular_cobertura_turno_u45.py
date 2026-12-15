@@ -938,7 +938,7 @@ def _trayectos_aseo(rutas_aseo: list[dict], parque: dict[str, int], grupos: dict
 def _ensayar_recorridos(
     caso: dict, fases: dict, centroides: dict, encaje: dict, bases: dict
 ) -> dict:
-    """Contrasta la subzona supuesta y el trayecto al aseo antes y después de ASEO-T2."""
+    """Contrasta la subzona supuesta y el trayecto al aseo con y sin los núcleos de taller."""
     parque = caso["parque"]
     enteros = _matriz_desplazamientos_s(centroides, parque, factor_subzona=1.0)
     base = _matriz_desplazamientos_s(centroides, parque)
@@ -967,7 +967,7 @@ def _ensayar_recorridos(
                     ),
                     "ensayo": correr(base, tiempos),
                 }
-                for etiqueta, tiempos in (("solo_sup08", antes), ("con_aseo_t2", despues))
+                for etiqueta, tiempos in (("solo_sup08", antes), ("con_nucleos_taller", despues))
             },
         }
     return {
@@ -976,14 +976,6 @@ def _ensayar_recorridos(
             "fuera de la pausa y sin tiempo de uso. "
             "El recorrido entero usa la distancia Manhattan completa entre centroides."
         ),
-        "puestos_lejanos": [
-            {
-                "origen": r["origen"],
-                "ida_vuelta_s": r["despues"]["ida_vuelta_s"],
-            }
-            for r in rutas
-            if r["despues"]["ida_s"] > 90.0
-        ],
         "casos": casos,
     }
 
