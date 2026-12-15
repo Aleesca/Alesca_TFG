@@ -346,15 +346,31 @@ El ensayo inicial sin personal dedicado a lavado y con colas sin acotar
 (ya no reproducible tras aplicar `COLA_MAX_ABIERTAS`) mostró deriva en `CUL-03`
 y motivó el paso a la dotación vigente `39+2` en culata.
 
-### Cribado del rediseño de reparto (nivel 1)
+### Cómo se contrasta el reparto
+
+Antes de simular, las pruebas rápidas y un caso mínimo con escritura comprueban
+el circuito completo (nivel 0). Los cambios de personal, zonas, admisión y
+buffers se comparan juntos en saturación (nivel 1). Con el diseño elegido se
+simula el calendario completo (nivel 2), también si cambian cupos, calendario
+o plazo. Recalcular costes o el cuadrante con las mismas entradas del DES no
+requiere repetir el año.
+
+Los cupos del [cierre](../scripts/simulacion/dimensionar_ajuste_minimo_u45.py)
+divididos por las horas abiertas dan un mínimo teórico por familia. No incluyen
+el tiempo de vaciado. El objetivo es aumentar las horas disponibles tras
+entregar los cupos y reservar el retraso de flujo. Las 48 h son una referencia
+de mejora de seis turnos. El límite de espera depende de los huecos libres
+en [ALM-ENT](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-por-la-tapa)
+y de las piezas por bastidor.
 
 El [ensayo reutilizable](../scripts/simulacion/ensayar_capacidad_reparto_u45.py)
 compara los repartos con el motor, entradas y mantenimiento `cov4` del cierre
 anual, pero alimenta `36.000` piezas por familia a `62 pz/h`. Mide todas las
 horas-turno completas entre `16` y `576 h` y usa tres semillas comunes. Compara
 el caudal medio por familia con la cadencia del diseño (`54,1 pz/h` actual o
-`54,5 pz/h` propuesto): la media de semillas debe superar la cadencia en `1 %`
-y ninguna semilla puede quedar por debajo de ella. Conserva los buffers finitos
+`54,5 pz/h` propuesto): el mínimo entre semillas indica si se sostiene
+la admisión en los casos ensayados. El margen del `1 %` sobre la media sirve
+para comparar la reserva de capacidad. No condiciona la entrega. Conserva los buffers finitos
 del ensayo de ocupación (`4` piezas ante `CUL-02`, `16` en la entrada de
 `CUL-01-BRUTO`, `36` a la salida de `CUL-01-CIERRES` y `8` tras `CUL-02`). El
 propuesto suma cinco zonas de cigüeñal (`2/7/2/2/2`) y releva las pausas de
@@ -367,6 +383,12 @@ reparto actual no alcanza el margen en culata: media `54,524 pz/h` frente a
 criterio en las tres familias; la menor media es `55,119 pz/h` en tapa, sobre
 `55,045` requerido, y el mínimo de semilla es `54,786`. Este cribado de
 capacidad no valida un año completo.
+
+El motor libera a la persona al acabar cada fase y atiende antes la cola del
+grupo. Al unir las fases manuales contiguas de cada suboperación, sin variar
+su duración total (`#/casos/continuidad` del mismo ensayo), culata gana
+`0,35 pz/h` de media. Tapa sigue limitando el reparto y ambas variantes
+sostienen la admisión. Se conserva la regla del motor.
 
 ### Ajuste de operación de CUL-03
 

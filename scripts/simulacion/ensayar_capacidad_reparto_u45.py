@@ -16,44 +16,45 @@ from pathlib import Path
 import almacen_datos as datos
 import dimensionar_ajuste_minimo_u45 as ajuste
 import piloto_integrado_u45 as piloto
+import reparto_u45 as diseno
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import MAX_FALLOS_POR_UNIDAD
 from simulacion_estocastica.muestreo import flujos
 
 DESTINO = "data/fabricacion/resultados/ensayo-capacidad-reparto-u45.json"
 DESTINO_NIVEL0 = "data/fabricacion/resultados/ensayo-capacidad-reparto-u45-nivel0.json"
-DESTINO_PERSONALIZADO = "data/fabricacion/resultados/ensayo-capacidad-reparto-u45-personalizado.json"
+DESTINO_PERSONALIZADO = (
+    "data/fabricacion/resultados/ensayo-capacidad-reparto-u45-personalizado.json"
+)
 CADENCIA_ENTRADA = 62.0
-SEMILLAS = tuple(piloto.SEMILLA + i for i in range(3))
+SEMILLAS = ajuste.SEMILLAS
+RESERVA_COMPARACION = 0.01
 VENTANA_INICIO_H = 16
-ZONAS_CIG = {
-    "CIG_OP20": (2, ("torno_pistas_OP20",)),
-    "CIG_OP10_120_130_140": (
-        7,
-        (
-            "recepcion_ciguenal",
-            "desbarbado_lavado_OP120",
-            "equilibradora_OP130",
-            "control_final_OP140",
-        ),
-    ),
-    "CIG_OP30_50_100": (2, ("turn_mill_OP30_40_50", "torno_extremos_OP100")),
-    "CIG_OP60_110": (2, ("centro_taladrado_OP60_110",)),
-    "CIG_OP70_80_90": (
-        2,
-        ("celda_induccion_OP70", "horno_revenido_OP80", "rectificadora_cbn_OP90"),
-    ),
-}
 REPARTOS = {
-    # CUL agrupa CUL y CUL-03 antes de separar las dos personas de lavado.
-    "actual": {"recepcion_comun": 8, "CUL": 41, "TAP": 13, "CIG": 17},
-    "propuesto": {
+    "actual": {
         "recepcion_comun": 8,
-        "CUL": 43,
+        "CUL": 39,
+        "lavado_culata": 2,
         "TAP": 13,
-        **{nombre: personas for nombre, (personas, _) in ZONAS_CIG.items()},
+        "CIG": 17,
     },
+    "propuesto": diseno.DOTACION,
+    "continuidad": diseno.DOTACION,
 }
+
+
+def unir_manuales(fases):
+    """Mantiene la reserva en fases manuales contiguas de una suboperación."""
+    bloques = []
+    for fase in fases:
+        if fase.manual and bloques and bloques[-1].manual:
+            anterior = bloques[-1]
+            bloques[-1] = replace(
+                anterior, duracion_s=anterior.duracion_s + fase.duracion_s
+            )
+        else:
+            bloques.append(fase)
+    return tuple(bloques)
 
 
 def _plazas_y_colas():
@@ -95,10 +96,6 @@ def configurar_entradas(
     )
     _, _, _, opciones = entradas
     dotacion = dict(reparto)
-    dotacion["CUL"] = dotacion.get("CUL", 0) - 2
-    dotacion["lavado_culata"] = 2
-    if dotacion["CUL"] < 0:
-        raise ValueError("La dotación CUL debe cubrir las dos personas de CUL-03")
     grupos = dict(opciones["grupo_por_recurso"])
     if zonas:
         desconocidos = zonas.keys() - grupos.keys()
@@ -106,9 +103,7 @@ def configurar_entradas(
             raise ValueError(f"Recursos desconocidos en zonas: {sorted(desconocidos)}")
         grupos.update(zonas)
     elif any(nombre.startswith("CIG_OP") for nombre in dotacion):
-        for nombre, (_, recursos) in ZONAS_CIG.items():
-            for recurso in recursos:
-                grupos[recurso] = nombre
+        grupos.update(diseno.ZONA_POR_RECURSO)
     if any(n < 0 for n in dotacion.values()):
         raise ValueError("La dotación no puede ser negativa")
     if set(grupos.values()) - dotacion.keys():
@@ -134,10 +129,13 @@ def _preparar_politica(parque):
 
 def _correr_replica(argumentos):
     """Ejecuta una semilla común; se invoca en proceso independiente."""
-    _, reparto, zonas, relevo, piezas, semilla, ventana_h = argumentos
+    nombre, reparto, zonas, relevo, piezas, semilla, ventana_h = argumentos
     entradas = configurar_entradas(
         reparto, zonas, semilla=semilla, relevo_lavado=relevo
     )
+    if nombre == "continuidad":
+        opciones = entradas[3]
+        opciones["fases"] = {k: unir_manuales(v) for k, v in opciones["fases"].items()}
     resumen, _, _ = piloto._correr(
         entradas,
         piezas,
@@ -153,8 +151,7 @@ def _correr_replica(argumentos):
             "salidas_ventana": cortes[fin]["salidas"][familia]
             - cortes[inicio]["salidas"][familia],
             "caudal_pz_h": (
-                cortes[fin]["salidas"][familia]
-                - cortes[inicio]["salidas"][familia]
+                cortes[fin]["salidas"][familia] - cortes[inicio]["salidas"][familia]
             )
             / (fin - inicio),
         }
@@ -174,14 +171,10 @@ def correr_caso(
     relevo_lavado: bool | None = None,
 ):
     """Corre las réplicas emparejadas y devuelve solo el resultado de capacidad."""
-    if zonas is None and nombre == "propuesto":
-        zonas = {
-            recurso: grupo
-            for grupo, (_, recursos) in ZONAS_CIG.items()
-            for recurso in recursos
-        }
+    if zonas is None and nombre in ("propuesto", "continuidad"):
+        zonas = diseno.ZONA_POR_RECURSO
     if relevo_lavado is None:
-        relevo_lavado = nombre == "propuesto"
+        relevo_lavado = nombre != "actual" and diseno.RELEVO_LAVADO
     fin_h = min(576, int(piezas / CADENCIA_ENTRADA / 8) * 8)
     ventana_h = (VENTANA_INICIO_H, fin_h)
     if fin_h <= VENTANA_INICIO_H:
@@ -192,13 +185,14 @@ def correr_caso(
     ]
     resultados = {}
     with ProcessPoolExecutor(max_workers=len(semillas)) as executor:
-        futuros = {executor.submit(_correr_replica, tarea): tarea[-1] for tarea in tareas}
+        futuros = {
+            executor.submit(_correr_replica, tarea): tarea[-1] for tarea in tareas
+        }
         for futuro in as_completed(futuros):
             semilla, por_familia = futuro.result()
             resultados[semilla] = por_familia
     replicas = [
-        {"semilla": semilla, "por_familia": resultados[semilla]}
-        for semilla in semillas
+        {"semilla": semilla, "por_familia": resultados[semilla]} for semilla in semillas
     ]
     familias = sorted({f for replica in replicas for f in replica["por_familia"]})
     resumen_familia = {
@@ -214,7 +208,7 @@ def correr_caso(
         for familia in familias
     }
     return {
-        "dotacion": reparto,
+        "fases_manuales_unidas": nombre == "continuidad",
         "dotacion_efectiva_motor": configurar_entradas(
             reparto,
             zonas,
@@ -231,11 +225,23 @@ def correr_caso(
         "ventana_evaluacion_h": list(ventana_h),
         "replicas": replicas,
         "resumen_por_familia": resumen_familia,
-        "criterio": "media de semillas por familia >= cadencia de evaluación * 1,01; mínimo entre semillas >= cadencia",
-        "cumple": all(
-            valores["media_semillas_pz_h"] >= cadencia_evaluacion * 1.01
-            and valores["minimo_semilla_pz_h"] >= cadencia_evaluacion
-            for valores in resumen_familia.values()
+        **diagnostico(resumen_familia, cadencia_evaluacion),
+    }
+
+
+def diagnostico(resumen, cadencia, reserva=RESERVA_COMPARACION):
+    """La reserva compara alternativas. El plazo depende del calendario y de los cupos."""
+    cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
+    margen = min(v["minimo_semilla_pz_h"] for v in resumen.values()) - cadencia
+    return {
+        "minimo_teorico_pz_h": {f: n / ajuste.HORAS for f, n in cupos.items()},
+        "margen_minimo_sobre_admision_pz_h": margen,
+        "sostiene_admision": margen >= 0,
+        "reserva_comparacion": reserva,
+        "alcanza_reserva": margen >= 0
+        and all(
+            v["media_semillas_pz_h"] >= cadencia * (1 + reserva)
+            for v in resumen.values()
         ),
     }
 
@@ -262,26 +268,48 @@ def ejecutar(
             REPARTOS[nombre],
             piezas,
             semillas,
-            cadencia_evaluacion=54.1 if nombre == "actual" else 54.5,
+            cadencia_evaluacion=54.1 if nombre == "actual" else diseno.CADENCIA,
         )
+    if destino == DESTINO and (
+        piezas != 36000 or semillas != SEMILLAS or set(casos) != set(REPARTOS)
+    ):
+        destino = DESTINO_PERSONALIZADO
     datos.save(destino, informe, ensure_ascii=False, indent=2)
     return informe
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--nivel0", action="store_true", help="caso mínimo completo; usa clave temporal que se retira al terminar")
+    p.add_argument(
+        "--nivel0",
+        action="store_true",
+        help="caso mínimo completo; usa clave temporal que se retira al terminar",
+    )
     p.add_argument("--piezas", type=int, default=36_000, help="entradas por familia")
     p.add_argument("--semillas", type=int, nargs="+", default=SEMILLAS)
-    p.add_argument("--casos", choices=tuple(REPARTOS), nargs="+", default=tuple(REPARTOS))
-    p.add_argument("--reparto-json", type=Path, help="reparto personalizado por grupo, útil para barrido de ausencias")
-    p.add_argument("--zonas-json", type=Path, help="objeto JSON recurso -> grupo para zonas personalizadas")
+    p.add_argument(
+        "--casos", choices=tuple(REPARTOS), nargs="+", default=tuple(REPARTOS)
+    )
+    p.add_argument(
+        "--reparto-json",
+        type=Path,
+        help="reparto personalizado por grupo, útil para barrido de ausencias",
+    )
+    p.add_argument(
+        "--zonas-json",
+        type=Path,
+        help="objeto JSON recurso -> grupo para zonas personalizadas",
+    )
     p.add_argument("--cadencia-evaluacion", type=float, default=54.1)
     p.add_argument("--relevo-cul03", action="store_true")
     a = p.parse_args()
     if a.reparto_json:
         reparto = json.loads(a.reparto_json.read_text(encoding="utf-8"))
-        zonas = json.loads(a.zonas_json.read_text(encoding="utf-8")) if a.zonas_json else None
+        zonas = (
+            json.loads(a.zonas_json.read_text(encoding="utf-8"))
+            if a.zonas_json
+            else None
+        )
         semillas = (a.semillas[0],) if a.nivel0 else tuple(a.semillas)
         piezas = 1800 if a.nivel0 else a.piezas
         fila = correr_caso(
@@ -301,7 +329,7 @@ def main():
         informe = ejecutar(
             piezas=1800 if a.nivel0 else a.piezas,
             semillas=(a.semillas[0],) if a.nivel0 else tuple(a.semillas),
-            casos=("actual", "propuesto") if a.nivel0 else tuple(a.casos),
+            casos=tuple(a.casos),
             destino=destino,
         )
     print(json.dumps(informe, ensure_ascii=False, indent=2))
