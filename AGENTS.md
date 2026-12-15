@@ -1,37 +1,17 @@
 # Trabajo en el repositorio
 
-El user o usuario es el que está realizando el TFG, el alumno, el que dictamina lo que se quiere hacer.
+El usuario es el alumno del TFG y decide qué se hace; el entregable es la memoria en `TFG_Memoria/`.
 
-Las comprobaciones de este proyecto se realizan mediante documentación, cálculos y herramientas digitales. La validación física en el laboratorio o en la planta de motorización corresponde a una fase ajena al alcance del trabajo. 
-
-Haz el cambio mínimo necesario para resolver la petición, con las comprobaciones que correspondan, y evita ampliar el trabajo. Si encuentras una limitación cuya resolución requiera una cantidad considerable de trabajo adicional, no la abordes en ese turno: completa lo que puedas y explica la limitación y sus consecuencias al finalizar.
-
-Cuando un escenario queda superado y su registro es consultable, suele bastar con retirarlo de la documentación activa en el mismo cambio. Una referencia breve puede ayudar a comprender decisiones, interpretar resultados o continuar el trabajo. Si al retirar contenido duplicado o desactualizado se encuentra información que sigue siendo necesaria, conviene integrarla en el documento dueño.
-
-En código se prefiere la solución más sencilla que cubra los usos actuales, con una sola implementación cuando se aplica la misma regla. Si un caso límite poco probable añade complejidad, ayuda dejar claro qué requisito cubre o qué fallo concreto evita. Las pruebas unitarias aportan valor cuando verifican un comportamiento relevante o detectan una regresión concreta. Si una prueba repite una comprobación equivalente o fija un detalle de implementación sin valor propio, retírala al revisar ese código.
-
-En los scripts de cálculo no pongas bibliografía: las fuentes van en el documento dueño. Reutiliza las entradas que ya existen y define cada supuesto nuevo una sola vez. Si el script muestra una cifra, tómala de una entrada o del resultado correspondiente. Cuando añadas una prueba de cálculo, evite test espejo que repitan la fórmula.
-
-No inventes datos, fuentes ni resultados. Lo que se presenta es la memoria en `TFG_Memoria/`. El texto guardado que no sea la memoria tiene que seguir siendo cierto.
-
-Un plan, si hace falta, va en `plans/` y se retira cuando el trabajo ya está en el archivo. No dejes bitácoras de ejecución.
-
-Durante el trabajo, crea commits sin pedir confirmación al completar cada decisión o fase que constituya una unidad coherente y verificable. Sigue siempre la skill `crear-commits-pequenos`  y espera a que terminen las comprobaciones y operaciones que puedan afectar al contenido antes de crear el commit. Incluye solo los cambios correspondientes a esa unidad y respeta los cambios preexistentes o ajenos. No fuerces commits de trabajo incompleto. Haz `push` solo con autorización del usuario. Al finalizar, informa de los commits creados como indica la skill `crear-commits-pequenos`.
-
-Actúa con autonomía y resuelve los problemas por tu cuenta. No delegues trabajo que puedas resolver tú mismo. Pregunta únicamente cuando sea imprescindible para continuar.
-
-Python se lanza con `scripts/uv.ps1` en PowerShell o `scripts/uv.sh` en Unix, y con `--locked`.
-
-En el momento de realizar decisiones operativas, consulte al user si buscar fuentes que ratifiquen dichas decisiones.
-
-Cada encargo lleva solo los archivos y hechos necesarios, un resultado concreto y una respuesta breve con referencias. No delegues un paso solo por ser auxiliar de la tarea pedida.
-
-En las ejecuciones con subagentes, la búsqueda web que los subagentes principales indican con el plugin de Exa toma como agente web a Codex `gpt-6-luna` con razonamiento medium.
-
-No desarrolles la memoria como parte de otra tarea. No crees ni edites `.tex` de `TFG_Memoria/` salvo que el usuario lo pida en esa petición, o que el `.md` que se está ejecutando lo encargue de forma expresa. Una decisión, un cálculo o un dato nuevo no autorizan por sí solos a redactar el capítulo. 
-
-
-
-
-
-
+- Las comprobaciones son solo digitales (documentación, cálculos y herramientas); la validación física en laboratorio o planta queda fuera de alcance.
+- Haz el cambio mínimo necesario con sus comprobaciones. Si una limitación exige mucho trabajo adicional, no la abordes en ese turno: completa lo posible y explica la limitación y sus consecuencias.
+- No crees ni edites `.tex` en `TFG_Memoria/` salvo petición expresa en este turno o en el `.md` en ejecución; nuevos datos, cálculos o decisiones no autorizan a redactar el capítulo.
+- No inventes datos, fuentes ni resultados; el texto guardado fuera de la memoria debe seguir siendo cierto.
+- En `docs/` (solo en el archivo que toques), no copies resultados ni tablas del almacén SQLite: enlaza su script y clave, y deja solo entradas con fuente o cifras que sostengan una decisión (con su clave).
+- Cuando un escenario quede superado y su registro sea consultable, retíralo de la documentación activa afectada en el mismo cambio (con una referencia breve si ayuda) e integra en el documento dueño lo que siga siendo necesario.
+- Los planes van en `plans/` y se retiran al incorporar el trabajo a su archivo. No dejes bitácoras de ejecución.
+- Lanza Python con `scripts/uv.ps1` (PowerShell) o `scripts/uv.sh` (Unix), siempre con `--locked`.
+- Prefiere el código más sencillo para los usos actuales, con una sola implementación por regla, y justifica cualquier caso límite raro que añada complejidad. En scripts de cálculo no pongas bibliografía (va en el documento dueño), reutiliza entradas, define cada supuesto una vez y muestra solo cifras de entrada o resultado.
+- Las pruebas deben verificar comportamiento relevante o regresiones concretas; al revisar código, retira las duplicadas o de detalle interno, y en cálculo evita tests espejo.
+- Resuelve por tu cuenta y pregunta solo si es imprescindible; excepción: en decisiones operativas, pregunta al usuario si quiere buscar fuentes de respaldo.
+- No delegues lo que puedas resolver tú ni pasos solo auxiliares. Cada encargo lleva solo los archivos y hechos necesarios, un resultado concreto y una respuesta breve con referencias. Con subagentes, las búsquedas web con Exa que indiquen los subagentes principales las hace Codex `gpt-6-luna` (`medium`).
+- Sigue siempre `crear-commits-pequenos` (también al informar). Crea commit sin pedir confirmación por cada decisión o fase coherente y verificada tras acabar comprobaciones, incluyendo solo esa unidad, respetando cambios ajenos y sin commitear trabajo incompleto. Haz `push` solo con autorización del usuario.
