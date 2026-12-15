@@ -19,7 +19,7 @@ from simular_cobertura_turno_u45 import PAUSA_S, TURNO_S
 
 DESTINO = "data/fabricacion/resultados/cola-ocupacion-u45.json"
 CADENCIA, MANTENIMIENTO = 54.1, "cov4"
-# sin_cota: buffers de culata abiertos. finitos: una cuna ante CUL-02, dos soportes por
+# sin_cota: buffers de culata abiertos. finitos: una cuna ante CUL-02, un soporte de 2 pz por
 # máquina en la entrada de BRUTO y la salida de CIERRES, y dos cunas tras CUL-02.
 # finitos_relevo: además, una persona de CUL cubre las pausas de CUL-03.
 VARIANTES = ("sin_cota", "finitos", "finitos_relevo")
@@ -72,7 +72,6 @@ def resumir(trayectoria, relevo=False):
                 "espera_alm_ent_max",
                 "picos_plazas",
                 "picos_nodos_culata",
-                "estado_pico_cul02",
                 "detalle_culata_h",
                 "vaciado_agosto_h",
             )

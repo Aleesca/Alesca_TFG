@@ -651,8 +651,8 @@ repite las seis trayectorias de `cov4` en tres variantes y guarda cada una en
 
 | Buffer acotado | Plazas (pz) | Espacio |
 |---|---:|---|
-| Entrada de `CUL-01-BRUTO` | `16` | Dos soportes por máquina, en su banda frontal |
-| Salida de `CUL-01-CIERRES` | `36` | Dos soportes por máquina, en su banda frontal |
+| Entrada de `CUL-01-BRUTO` | `16` | Un soporte de dos piezas por máquina, en su banda frontal |
+| Salida de `CUL-01-CIERRES` | `36` | Un soporte de dos piezas por máquina, en su banda frontal |
 | Cola de `CUL-02` | `4` | Una cuna en el bloque de `WIP-CUL-1` |
 | Salida de `CUL-02` | `8` | Dos cunas en el bloque de `WIP-CUL-1` |
 
@@ -669,10 +669,13 @@ preformas esperan en `ALM-ENT`, `60` piezas como máximo (`5` bastidores), que
 caben en los [`29` huecos de margen](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-por-la-tapa)
 del almacén.
 
-**Causa.** El pico nace en la atención de `CUL-03`, no en falta de cámara. Al
-relevar sus pausas, el bloqueo de los bancos de `CUL-02` cae de `1.860–2.256` a
-`657–831 h` de banco al año y la espera de personal en las lavadoras, de
-unas `1.550` a `1.000 h`, mientras que las averías de lavado casi no cambian.
+**Causa.** El pico nace en `CUL-03`, no en falta de cámara, y tiene dos orígenes:
+las averías de las lavadoras, más frecuentes mientras la cola crece que en el
+conjunto del año, y la espera de personal, que las pausas agravan. Al relevar las
+pausas, el bloqueo de los bancos de `CUL-02` cae de `1.860–2.256` a `657–831 h` de
+banco al año y la espera de personal en las lavadoras, de unas `1.550` a `1.000 h`.
+Las horas de avería casi no cambian, así que el relevo reduce el problema, pero no
+lo elimina.
 
 **Relevo de pausas.** También cumple 6/6 (margen mínimo `8,7 h`) y reduce el
 bloqueo de `CUL-01-CIERRES` a un máximo de `59,3 h`. No mejora el margen en todas las

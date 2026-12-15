@@ -250,7 +250,6 @@ def simular_anual(especificacion, cola_max_extra=None, plazas_extra=None, relevo
         "picos_nodos_culata": resultado["picos"]["nodos_culata_piezas"],
         # Preformas que esperan en ALM-ENT, sin límite en el modelo, a que CUL-01-BRUTO admita.
         "espera_alm_ent_max": resultado["picos"]["cola_transporte_piezas"].get("CUL/1/1", 0),
-        "estado_pico_cul02": resultado["picos"]["estado_cola_cul02"],
         "detalle_culata_h": {
             rec: {k: detalle[f"{k}_por_recurso_h"].get(rec, 0) for k in (
                 "bloqueo", "espera_personal", "reparacion", "espera_mant"

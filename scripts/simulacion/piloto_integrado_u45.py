@@ -40,7 +40,6 @@ from simulacion_estocastica.escenarios import (
     Politica,
 )
 from simulacion_estocastica.motor import (
-    AVERIADA,
     EJECUTANDO_MANUAL,
     ESPERANDO_PERSONAL,
     MotorEstocastico,
@@ -135,7 +134,6 @@ class MotorPiloto(MotorManutencion):
         """Prepara el calendario, el estado del laboratorio, retenciones y calidad."""
         super().__init__(*args, registrar_traza=False, **kwargs)
         self.relevo_lavado = relevo_lavado
-        self.estado_pico_cul02 = None
         self.nodos_culata = {"CUL-01-BRUTO:entrada", "CUL-01-CIERRES:salida", "CUL-02:salida"}
         self.ocupacion_culata = Counter()
         self.pico_nodos_culata = Counter()
@@ -308,39 +306,9 @@ class MotorPiloto(MotorManutencion):
         """Actualiza el pico de cola/formación del recurso indicado tras una llegada."""
         recurso = self.recursos[nombre]
         if recurso.cola or recurso.formando:
-            anterior = self.pico_cola_recurso[nombre]
             self.pico_cola_recurso[nombre] = max(
                 self.pico_cola_recurso[nombre], recurso.esperando()
             )
-            if nombre == "banco_culata" and self.pico_cola_recurso[nombre] > anterior:
-                estados = {}
-                for rec in ("banco_culata", "lavadora_culata"):
-                    if rec not in self.recursos:
-                        continue
-                    conteo = Counter()
-                    for unidad in self.recursos[rec].parque:
-                        if unidad.estado == AVERIADA:
-                            estado = "averiadas"
-                        elif unidad.estado == det.BLOQUEADA:
-                            estado = "bloqueadas"
-                        elif unidad.estado == det.LIBRE:
-                            estado = "libres"
-                        elif unidad.fase_estado == ESPERANDO_PERSONAL:
-                            estado = "esperando_personal"
-                        else:
-                            estado = "trabajando"
-                        conteo[estado] += 1
-                    estados[rec] = {k: conteo[k] for k in (
-                        "averiadas", "esperando_personal", "bloqueadas", "trabajando", "libres"
-                    )}
-                inicio = int(self.ahora // TURNO_S) * TURNO_S + 7200
-                pausas = [
-                    not self.relevo_lavado and inicio + (i % OLEADAS_PAUSA) * PAUSA_S
-                    <= self.ahora < inicio + (i % OLEADAS_PAUSA + 1) * PAUSA_S
-                    for i in range(self.dotacion.get("lavado_culata", 0))
-                ]
-                self.estado_pico_cul02 = {"hora_h": self.ahora / 3600, "recursos": estados,
-                                          "lavado_en_pausa": pausas}
 
     def _reservar(self, nodo, cantidad):
         super()._reservar(nodo, cantidad)
@@ -2028,7 +1996,6 @@ def _correr(
             },
         },
         "picos": {
-            "estado_cola_cul02": motor.estado_pico_cul02,
             "nodos_culata_piezas": dict(motor.pico_nodos_culata),
             "wip_familia_piezas": motor.pico_wip,
             "cola_recurso_piezas": dict(motor.pico_cola_recurso),
