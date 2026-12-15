@@ -161,10 +161,13 @@ class MotorPiloto(MotorManutencion):
         )
         self.duracion_recarga_s = float(duracion_recarga_s)
         self.interrupcion_suministro = (
-            dict(interrupcion_suministro)
+            {f: tuple(map(tuple, cortes)) for f, cortes in interrupcion_suministro.items()}
             if interrupcion_suministro is not None
             else None
         )
+        for cortes in (self.interrupcion_suministro or {}).values():
+            if list(cortes) != sorted(cortes):
+                raise ValueError("Los cortes de suministro deben ir ordenados por inicio")
         self.pausa_calendario = (
             (float(pausa_calendario[0]), float(pausa_calendario[1]))
             if pausa_calendario is not None
@@ -1222,13 +1225,8 @@ class MotorPiloto(MotorManutencion):
     def _instante_con_corte(self, llegada, ordinal):
         """Instante de llegada tras aplicar la interrupción de suministro, sin la pausa."""
         instante = llegada.inicio_s + ordinal * llegada.intervalo_s
-        if self.interrupcion_suministro and llegada.familia in self.interrupcion_suministro:
-            t_ini, dur, desplazar = self.interrupcion_suministro[llegada.familia]
-            if desplazar:
-                if instante >= t_ini:
-                    instante += dur
-            elif t_ini <= instante < t_ini + dur:
-                instante = t_ini + dur
+        if self.interrupcion_suministro:
+            instante = instante_con_cortes(instante, self.interrupcion_suministro.get(llegada.familia, ()))
         return instante
 
     def _programar_llegada(self, llegada, ordinal):
@@ -1766,6 +1764,22 @@ def _resumen_regimen_ventana(instantaneas, horas_llegadas, parque, opciones, *, 
     }
 
 
+def instante_con_cortes(instante, cortes):
+    """Instante de una admisión tras los cortes ``(inicio_s, duración_s, desplaza)``, en reloj productivo.
+
+    Los cortes van ordenados y cada uno se aplica sobre el instante ya desplazado por los anteriores.
+    Con ``desplaza`` las admisiones posteriores se retrasan la duración del corte; sin él, las
+    que caen dentro se admiten al terminar.
+    """
+    for t_ini, dur, desplaza in cortes:
+        if desplaza:
+            if instante >= t_ini:
+                instante += dur
+        elif t_ini <= instante < t_ini + dur:
+            instante = t_ini + dur
+    return instante
+
+
 def _correr(
     entradas,
     piezas,
@@ -1791,7 +1805,7 @@ def _correr(
     fin_llegadas = max(piezas_fam[f] * takt for f in det.FAMILIAS)
     if interrupcion_suministro:
         max_shift = max(
-            (dur for _t0, dur, desp in interrupcion_suministro.values() if desp),
+            (sum(dur for _t0, dur, desp in cortes if desp) for cortes in interrupcion_suministro.values()),
             default=0.0,
         )
         fin_llegadas += max_shift
@@ -2575,7 +2589,7 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
             piezas,
             Politica(),
             None,
-            {"interrupcion_suministro": {"CUL": (t_sumin, 4 * 3600.0, False), "CIG": (t_sumin, 4 * 3600.0, False)}},
+            {"interrupcion_suministro": {"CUL": [(t_sumin, 4 * 3600.0, False)], "CIG": [(t_sumin, 4 * 3600.0, False)]}},
         )
     )
     tareas.append(
@@ -2585,7 +2599,7 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
             piezas,
             Politica(),
             None,
-            {"interrupcion_suministro": {"CUL": (t_sumin, 4 * 3600.0, True), "CIG": (t_sumin, 4 * 3600.0, True)}, "corte_eval_s": piezas * takt},
+            {"interrupcion_suministro": {"CUL": [(t_sumin, 4 * 3600.0, True)], "CIG": [(t_sumin, 4 * 3600.0, True)]}, "corte_eval_s": piezas * takt},
         )
     )
 

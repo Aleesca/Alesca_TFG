@@ -654,15 +654,33 @@ sus márgenes y sus límites, sin asignarle una probabilidad anual.
 - **El suministro sí podía cambiar la conclusión**, porque el modelo supone
   preformas siempre disponibles. Se ha contrastado con el
   [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
-  y con años que pierden horas de admisión en las tres familias, con un solo
-  corte por año que empieza en distintas jornadas, antes y después de agosto
-  (`reposicion-u45.json#/margen_por_corte`). Todos liberan los cupos. Con
-  suministro continuo, el menor margen con la reserva del criterio es de
-  38,77 h. Con 24 h perdidas y bajas queda entre 12,1 y 18,5 h. Con 36 h queda
-  entre 13,1 y 17,1 h sin bajas y entre 0,4 y 8,8 h con bajas: ese corte casi
-  agota la reserva del criterio. Son los extremos de los casos probados, no
-  el peor caso posible. Un corte de suministro solo hace perder admisión
-  cuando ya ha agotado la reserva de preformas.
+  y con años que pierden horas de admisión en las tres familias a la vez, sin
+  recuperarlas. Lo que importa al plazo es la suma de horas de admisión
+  perdidas en el año. Las horas sin camiones son otra cosa: con camiones
+  retenidos la reserva de preformas absorbe el corte y solo pierde admisión lo
+  que la rebasa; si el proveedor cancela entregas, la reserva se repone con las
+  citas normales y dos cortes cercanos la agotan.
+  - **Un corte por año**, desde distintas jornadas, antes y después de agosto
+    (`reposicion-u45.json#/margen_por_corte`). Todos liberan los cupos. Con
+    suministro continuo, el menor margen con la reserva del criterio es de
+    38,77 h. Con 24 h perdidas y bajas queda entre 12,1 y 18,5 h. Con 36 h
+    queda entre 13,1 y 17,1 h sin bajas y entre 0,4 y 8,8 h con bajas.
+  - **Varios cortes por año**, con las mismas horas repartidas y con bajas
+    (`#/trayectorias/desabastecimiento`, casos con `+` en la clave). Con 36 h
+    en dos o tres cortes el margen queda entre 0,8 y 3,0 h; el mismo año con
+    un solo corte de 36 h deja 0,4 h. Con 48 h en dos cortes los dos años con
+    bajas incumplen: el margen es de `-10,1` y `-9,1 h` y faltan 299 y 329
+    cigüeñales. Sin bajas, 48 h dejan 3,6 h. Solo limita el cigüeñal; con bajas
+    y 48 h, culata y tapa conservan entre 5,2 y 11,4 h.
+  - **Margen por pieza.** El margen del criterio empareja la entrada n-ésima
+    con la salida n-ésima ordenada. Calculado con el retraso real de cada
+    pieza (`margen_por_pieza_h`) cambia entre `-0,24` y `+0,08 h` en los 16 casos
+    con ese dato y no altera ninguna conclusión. El criterio adoptado sigue
+    siendo el emparejado.
+
+  Son los extremos de los casos probados, no el peor caso posible ni una
+  probabilidad. Con bajas, entre 36 y 48 h perdidas el plazo deja de
+  cumplirse.
 
 **Coste si se quisiera retomar.** Un año tarda unos 10 min con ocho procesos
 en paralelo. Para un escenario fijado de antemano:

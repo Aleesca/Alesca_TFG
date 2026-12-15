@@ -2,7 +2,8 @@
 
 Cruza las colas horarias de las trayectorias anuales con las entregas del DES de
 muelles y la liberación de calidad. Con ``--rehacer`` repite trayectorias y cortes;
-con ``--cortes``, solo los cortes de suministro.
+con ``--cortes``, solo los cortes de suministro; con ``--tanda N``, solo añade la tanda
+N de varios cortes por año a lo guardado.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_reposicion_u45.py
@@ -47,7 +48,26 @@ CORTES_PLAZO_BAJAS_H = (24, 36)
 JORNADAS_CORTE_SIN_BAJAS = (30, 140, 200)
 CORTES_PLAZO_SIN_BAJAS_H = (36,)
 CORTES_H = range(20, 29)
-
+# Varios cortes por año: (reparto, semilla, con bajas, ((jornada, horas), ...)).
+S0, S1, S2 = ajuste.SEMILLAS
+TANDAS_VARIOS_CORTES = {
+    1: (
+        (0.70, S0, True, ((30, 36),)),
+        (0.70, S0, True, ((30, 18), (200, 18))),
+        (0.70, S0, True, ((30, 12), (90, 12), (200, 12))),
+        (0.70, S0, True, ((30, 18), (33, 18))),
+        (0.70, S0, True, ((30, 24), (200, 24))),
+        (1.00, S1, True, ((30, 12), (90, 12), (200, 12))),
+        (1.00, S1, True, ((30, 24), (200, 24))),
+        (0.70, S2, False, ((30, 24), (200, 24))),
+    ),
+    2: (
+        (0.70, S0, True, ()),
+        (1.00, S1, True, ()),
+        *((0.70, S0, True, ((j, 36),)) for j in (90, 140, 160, 200)),
+        *((1.00, S1, True, ((j, 36),)) for j in (200, 90)),
+    ),
+}
 # Reserva de ALM-ENT: entregas canceladas por el proveedor y cortes de camiones repetidos.
 # Cada caso da las horas del primer corte y, si hay segundo, las jornadas entre inicios y sus horas.
 JORNADA_CANCELACION = 60
@@ -113,6 +133,7 @@ def _tareas_trayectorias():
 
 
 def _tareas_cortes(tareas=None):
+    """Un corte por año en jornadas repartidas: los 42 casos publicados."""
     inicio_pausa_h = ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"][0] / 3600.0
     cortes = []
     for r, s, bajas, _ in tareas or _tareas_trayectorias():
@@ -124,13 +145,23 @@ def _tareas_cortes(tareas=None):
                 assert not (inicio_h < inicio_pausa_h < inicio_h + horas), (
                     f"El corte j{jornada}_{horas}h cruza el inicio de la pausa de agosto"
                 )
-                cortes.append((r, s, bajas, jornada, horas))
+                cortes.append((r, s, bajas, ((jornada, horas),)))
     return cortes
 
 
-def rehacer(*, solo_cortes=False):
+def _tareas_varios_cortes(tandas=None):
+    return [t for n in tandas or TANDAS_VARIOS_CORTES for t in TANDAS_VARIOS_CORTES[n]]
+
+
+def rehacer(*, solo_cortes=False, tandas=None):
+    """Repite trayectorias y cortes; con ``tandas``, solo esas tandas de varios cortes, que se añaden."""
+    if tandas:
+        guardadas = datos.load(DESTINO, pointer="/trayectorias")
+        with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
+            nuevos = dict(pool.map(con_desabastecimiento, _tareas_varios_cortes(tandas)))
+        return {**guardadas, "desabastecimiento": {**guardadas["desabastecimiento"], **nuevos}}
     tareas = _tareas_trayectorias()
-    cortes = _tareas_cortes(tareas)
+    cortes = _tareas_cortes(tareas) + _tareas_varios_cortes()
     with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
         if solo_cortes:
             guardadas = datos.load(DESTINO, pointer="/trayectorias")
@@ -149,54 +180,89 @@ def rehacer(*, solo_cortes=False):
     }
 
 
-def margen_criterio(fines, takt, pausa_s, vaciado_h, corte_s):
-    """Margen del criterio con entradas desplazadas por el corte ``(inicio_s, duración_s)``.
+def _con_desplazamiento(cortes):
+    return tuple((inicio, duracion, True) for inicio, duracion in cortes)
 
-    Replica el desplazamiento del motor: primero el corte y después la pausa de agosto.
+
+def margen_criterio(fines, takt, pausa_s, vaciado_h, cortes):
+    """Margen del criterio con entradas desplazadas por los ``cortes`` ``(inicio_s, duración_s)``.
+
+    Replica el desplazamiento del motor: primero los cortes y después la pausa de agosto.
+    Empareja la entrada n-ésima con la salida n-ésima ordenada. Devuelve el margen por familia.
     """
-    (inicio_corte, duracion), (inicio, fin) = corte_s, pausa_s
-    horas = []
-    for liberaciones in fines.values():
+    cortes, (inicio, fin) = _con_desplazamiento(cortes), pausa_s
+    horas = {}
+    for familia, liberaciones in fines.items():
         entradas = []
         for k in range(len(liberaciones)):
-            t = k * takt + (duracion if k * takt >= inicio_corte else 0.0)
+            t = ajuste.piloto.instante_con_cortes(k * takt, cortes)
             entradas.append(ajuste.horas_de_presencia(t + (fin - inicio if t >= inicio else 0.0), pausa_s, vaciado_h))
         salidas = [ajuste.horas_de_presencia(t, pausa_s, vaciado_h) for t in liberaciones]
         retrasos = sorted(s - e for s, e in zip(salidas, entradas, strict=True))
         cuantil = retrasos[math.ceil(ajuste.CUANTIL_PLAZO * len(retrasos)) - 1]
-        horas.append(max(salidas[-1], entradas[-1] + cuantil))
-    return ajuste.HORAS - max(horas)
+        horas[familia] = ajuste.HORAS - max(salidas[-1], entradas[-1] + cuantil)
+    return horas
+
+
+def margen_por_pieza(piezas, pausa_s, vaciado_h):
+    """Margen del criterio con el retraso de flujo de cada pieza: su llegada y su fin reales.
+
+    ``piezas`` da ``(identificador, llegada_s, fin_s)`` por familia. Devuelve el margen por familia.
+    """
+    horas = {}
+    for familia, fichas in piezas.items():
+        llegadas = [ajuste.horas_de_presencia(a, pausa_s, vaciado_h) for _, a, _ in fichas]
+        salidas = [ajuste.horas_de_presencia(z, pausa_s, vaciado_h) for _, _, z in fichas]
+        retrasos = sorted(s - e for s, e in zip(salidas, llegadas, strict=True))
+        cuantil = retrasos[math.ceil(ajuste.CUANTIL_PLAZO * len(retrasos)) - 1]
+        horas[familia] = ajuste.HORAS - max(max(salidas), max(llegadas) + cuantil)
+    return horas
+
+
+def clave_cortes(cortes):
+    """Sufijo de un caso: ``_j30_36h`` por corte, unidos con ``+``; ``_sin_corte`` si no hay."""
+    return "_" + "+".join(f"j{j}_{h}h" for j, h in cortes) if cortes else "_sin_corte"
 
 
 def con_desabastecimiento(tarea):
-    """Margen anual si las tres familias dejan de admitir preformas unas horas y no las recuperan."""
-    reparto, semilla, bajas, jornada, horas = tarea
-    corte = (jornada * 24 * 3600.0, horas * 3600.0)
+    """Márgenes anuales si las tres familias dejan de admitir preformas en varios cortes sin recuperarlos."""
+    reparto, semilla, bajas, jornadas_horas = tarea
+    cortes = tuple((jornada * 24 * 3600.0, horas * 3600.0) for jornada, horas in jornadas_horas)
+    suministro = dict.fromkeys(("CUL", "TAP", "CIG"), _con_desplazamiento(cortes)) if cortes else None
     correr, capturado = ajuste.piloto._correr, {}
 
     def espiar(entradas, *args, **kwargs):
-        resultado = correr(
-            entradas, *args, interrupcion_suministro=dict.fromkeys(("CUL", "TAP", "CIG"), (*corte, True)), **kwargs
-        )
+        resultado = correr(entradas, *args, interrupcion_suministro=suministro, **kwargs)
         capturado.update(fines=resultado[1], takt=entradas[2], pausa=kwargs["pausa_calendario"])
         return resultado
 
-    ajuste.piloto._correr = espiar
+    motor = ajuste.piloto.MotorPiloto
+    ajuste.piloto._correr, ajuste.piloto.MotorPiloto = espiar, MotorConCola
     try:
         clave, fila = plazo.simular((reparto, semilla, bajas, False))
     finally:
-        ajuste.piloto._correr = correr
-    return f"{clave}_j{jornada}_{horas}h", {
+        ajuste.piloto._correr, ajuste.piloto.MotorPiloto = correr, motor
+    pausa, vaciado = capturado["pausa"], fila["vaciado_agosto_h"]
+    pareado = margen_criterio(capturado["fines"], capturado["takt"], pausa, vaciado, cortes)
+    por_pieza = margen_por_pieza(MotorConCola.ultimo._salidas_piezas, pausa, vaciado)
+    return f"{clave}{clave_cortes(jornadas_horas)}", {
+        "cortes": [list(c) for c in jornadas_horas],
+        "horas_perdidas_h": sum(h for _, h in jornadas_horas),
         "margen_sobre_cierre_h": ajuste.HORAS - fila["h_liberacion_cupo"],
-        "margen_criterio_h": margen_criterio(
-            capturado["fines"], capturado["takt"], capturado["pausa"], fila["vaciado_agosto_h"], corte
-        ),
+        "margen_criterio_h": min(pareado.values()),
+        "margen_criterio_por_familia_h": pareado,
+        "margen_por_pieza_h": min(por_pieza.values()),
+        "margen_por_pieza_por_familia_h": por_pieza,
         "deficit_liberadas": fila["deficit_liberadas"],
     }
 
 
 def resumir_cortes(desabastecimiento):
-    """Intervalo del margen y cumplimiento de cupos por duración de corte y presencia de bajas."""
+    """Intervalo del margen y cumplimiento de cupos por duración de corte y presencia de bajas.
+
+    Solo los casos con un corte; los de varios cortes y sin corte se leen por su clave.
+    """
+    desabastecimiento = {k: v for k, v in desabastecimiento.items() if len(v.get("cortes", [0])) == 1}
     resumen = {}
     for horas in sorted({*CORTES_PLAZO_BAJAS_H, *CORTES_PLAZO_SIN_BAJAS_H}):
         por_bajas = {}
@@ -565,9 +631,19 @@ if __name__ == "__main__":
     grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument("--rehacer", action="store_true")
     grupo.add_argument("--cortes", action="store_true")
+    grupo.add_argument(
+        "--tanda", type=int, choices=sorted(TANDAS_VARIOS_CORTES), help="solo añade esa tanda de varios cortes"
+    )
     args = parser.parse_args()
-    if args.rehacer or args.cortes:
-        trayectorias = rehacer(solo_cortes=args.cortes)
+    if args.tanda:
+        # Solo añade los casos: el resto del análisis se rehace sin flags.
+        guardado = datos.load(DESTINO)
+        guardado["trayectorias"] = rehacer(tandas=(args.tanda,))
+        guardado["margen_por_corte"] = resumir_cortes(guardado["trayectorias"]["desabastecimiento"])
+        datos.save(DESTINO, guardado, ensure_ascii=False)
     else:
-        trayectorias = datos.load(DESTINO, pointer="/trayectorias")
-    datos.save(DESTINO, analizar(trayectorias), ensure_ascii=False)
+        if args.rehacer or args.cortes:
+            trayectorias = rehacer(solo_cortes=args.cortes)
+        else:
+            trayectorias = datos.load(DESTINO, pointer="/trayectorias")
+        datos.save(DESTINO, analizar(trayectorias), ensure_ascii=False)
