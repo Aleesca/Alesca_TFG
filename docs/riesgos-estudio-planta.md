@@ -1,6 +1,6 @@
 # Riesgos del estudio de planta U-45 comercial
 
-Evaluación de `V300000` con referencia inicial `f17824b`. La cuestión es si la misma configuración permite entregar **300.000 piezas de cada familia**, atender los turnos y justificar el coste. El balance nominal alcanza el objetivo en esperanza. **Con el calendario nominal no se libera a tiempo la reserva estadística.** El [ajuste mínimo](criterio-modelado-evaluacion.md#configuración-mínima-y-alternativa-conservadora) simulado la cubre con 53,906 piezas/h, el día 236 (5.664 h) y el mantenimiento actual. El coste publicado corresponde al programa congelado y no lo incluye.
+Evaluación de `V300000` con referencia inicial `f17824b`. La cuestión es si la misma configuración permite entregar **300.000 piezas de cada familia**, atender los turnos y justificar el coste. El balance nominal alcanza el objetivo en esperanza. **Con el calendario nominal no se libera a tiempo la reserva estadística.** En las 5.640 h, sin horas añadidas, el [ajuste mínimo](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos) simulado solo la cubre en todos los casos con 54,1 piezas/h y un polivalente más por turno; la elección queda pendiente. El coste publicado corresponde al programa congelado y no lo incluye.
 
 La prioridad indica qué conclusión depende del riesgo. **P1** condiciona la afirmación de capacidad, la ruta o la cobertura de puestos. **P2** puede cambiar el dimensionado o el presupuesto. **P3** requiere datos de implantación para pasar del estudio digital a una solución industrial. Las comprobaciones son propuestas. No se asignan probabilidades a sucesos sin datos ni se suman sensibilidades incompatibles.
 
@@ -23,14 +23,14 @@ el margen esperado es de 50 entregables y la probabilidad de alcanzar 300.000
 es del 83,34 %.
 
 El corte anual simulado sustituye este balance como criterio de entrega: admite
-303.471, 303.471 y 303.779 preformas, y la configuración mínima las libera todas
-con una probabilidad conjunta de al menos el 95,03 %.
+303.471, 303.471 y 303.779 preformas, y con 54,1 piezas/h y un polivalente más
+por turno las libera todas con una probabilidad conjunta de al menos el 95,03 %.
 
 ### Otros bloqueos y comprobaciones
 
 | Nº | Evidencia y consecuencia | Qué comprobar antes de darlo por resuelto |
 |---|---|---|
-| 03 | **Acotado.** En el año completo la línea sigue la cadencia de admisión hasta 54,0 piezas/h sin acumular atraso. La extrapolación del caudal medio de ventanas cortas sobrestimaba el déficit. | Hay una trayectoria por caso. Si la decisión lo requiere, repetir la configuración mínima con otras semillas. |
+| 03 | **Acotado.** En el año completo, con 54,1 piezas/h y un polivalente más por turno, se liberan los cupos en las seis trayectorias simuladas, con tres semillas y dos repartos de averías. La extrapolación del caudal medio de ventanas cortas sobrestimaba el déficit. | Tres semillas son una sensibilidad. Si la decisión lo requiere, ampliar las réplicas de la opción elegida. |
 | 06 | [Q-TAP](distribucion-planta.md#retención-de-auditorías) admite seis bastidores de doce piezas. En cuatro réplicas A996, cinco bastidores causan siete bloqueos y seis eliminan los bloqueos observados. | Mantener seis. Los [ensayos](criterio-modelado-evaluacion.md#comprobaciones-exploratorias-del-piloto-ampliado) no garantizan la ausencia de bloqueo anual. |
 
 ## P2 · Simulación, personas y logística
@@ -49,10 +49,10 @@ con una probabilidad conjunta de al menos el 95,03 %.
 | Nº | Prioridad y riesgo | Corrección o comprobación propuesta |
 |---|---|---|
 | 22 | **Certificados y muestras.** El [consolidado](costes-fabricacion.md) mantiene los certificados por lote de suministro al variar las muestras destructivas. | Actualizar el coste si cambia el número de lotes contratados. |
-| 23 | **Coste del programa.** La [base con 307 preformas adicionales](costes-fabricacion.md) suma 111.358.223,53 €/año. | Faltan transformación marginal, el día 236, las preformas de la reserva de plazo y el refuerzo si se adopta la alternativa conservadora. No hay un coste acreditado de entrega en fecha. |
+| 23 | **Coste del programa.** La [base con 307 preformas adicionales](costes-fabricacion.md) suma 111.358.223,53 €/año. | Faltan transformación marginal, las preformas de la reserva de plazo y el refuerzo de mantenimiento que se adopte. No hay un coste acreditado de entrega en fecha. |
 | 24 | **P2 · Precio de origen.** Las preformas pesan el 89,30 % del total. En cigüeñal los servicios de origen suman 6,86 M€/año, incluidos 5,65 M€ de bonificado. En culata hay 1,29 M€ sujetos a revisión. | Conciliar el estado de suministro, tratamiento, certificados e inspección de proveedor con la recepción interna. Distinguir doble facturación de dos controles necesarios. Ninguna de esas cantidades es un ahorro demostrado. |
 | 25 | **P2 · Energía parcial.** Los 1.144,111 MWh/año valorados excluyen husillos, parte del lavado, inducción, recarga y servicios. Con 855,889 MWh más cambia la banda de precio del estudio. | Completar el balance por modo de trabajo y horas, descontar consumos ya incluidos y recalcular la banda sobre el conjunto. Separar potencia de acometida, potencia mecánica y consumo. |
-| 26 | **P2 · Mano de obra.** Los [2,51 M€/año de brecha](costes-fabricacion.md#subactividad-operativa-eje-operativo--proceso) incluyen pausas y un residuo sin medir. Con lavado dedicado, la ocupación manual entre las horas 184 y 328 alcanza el 65,52 % en A y el 65,59 % en B al 99,6 % de disponibilidad. | Medir las marchas en esa ventana en lugar de prorratearlas. La espera de máquina por operario no mide la disponibilidad de la persona. |
+| 26 | **P2 · Mano de obra.** Los [2,51 M€/año de brecha](costes-fabricacion.md#subactividad-operativa-eje-operativo--proceso) incluyen pausas y un residuo sin medir. En el piloto con lavado dedicado, las marchas se estiman por prorrateo. | Medir la ocupación manual y las marchas con la cadencia y la plantilla del cierre. La espera de máquina por operario no mide la disponibilidad de la persona. |
 | 27 | **P2 · Reserva de maquinaria.** Los 417.775 €/año de subactividad permanecen constantes al pasar de 99,6 a 98 % por construcción del reparto. A 98 % el cigüeñal promedia 53,586 piezas/h al ritmo nominal. | Condicionar la lectura económica a las entregas del DES. Probar pérdida de una unidad por etapa antes de retirar reservas. Las cuatro unidades sobre el techo agregado de CUL-01 incluyen redondeo por etapa. |
 | 28 | **P2 · Coste por entregable.** Los [111,32 M€/año](costes-fabricacion.md#consolidación-de-planta-subactividad-e-incertidumbres-críticas-v300000) incluyen 1,79 M€ comunes sin repartir. Los unitarios por familia usan 300.000 buenas. | Informar del denominador y de la bolsa común. Para cada alternativa recalcular €/entregable y déficit por familia. Presentar los extremos económicos como escenarios sin atribuirles cobertura estadística. |
 | 30 | **P2 · Equipos condicionales.** OP-95 depende de la rugosidad posterior al rectificado y OP-20-RES de la necesidad de reserva. | Relacionar la frecuencia de retorno con ciclo, personal y espacio. Separar inversión inicial de sus efectos anuales de 10.630 y 12.599 €, respectivamente, si se activan. |

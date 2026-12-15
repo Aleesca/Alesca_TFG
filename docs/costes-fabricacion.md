@@ -653,12 +653,10 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
   44.249,53 s`), por lo que no equivale a régimen estacionario.
 
   En el [piloto con lavado dedicado](criterio-modelado-evaluacion.md#cierre-de-capacidad-de-u-45-com-para-v300000),
-  las horas 184 a 328 incluyen el cese de entradas de aluminio. Con 79 directos
-  y disponibilidad del 99,6 %, las 12 réplicas dan una ocupación manual media de
-  7.454,05 h-persona en A (65,52 %) y 7.462,20 en B (65,59 %). Las marchas
-  se estiman por prorrateo en 457,86 y 454,44 h-persona, respectivamente.
-  La espera de máquina por operario no equivale a tiempo libre de la persona.
-  Estas cifras no justifican reducir nómina ni extrapolar ahorros anuales.
+  las marchas se estiman por prorrateo. La ocupación manual con la cadencia y
+  la plantilla del cierre no está medida. La espera de máquina por operario no
+  equivale a tiempo libre de la persona. Estas estimaciones no justifican
+  reducir nómina ni extrapolar ahorros anuales.
 
 ### Incertidumbres críticas que pueden cambiar la lectura del coste
 
@@ -697,8 +695,8 @@ de transformación (`17,95` culata, `5,06` tapa y `10,01 €/pieza buena` cigüe
   en base (`30.285,71–48.092,06 €/año` en `[mín., máx.]`, `+0,13 €/pieza buena`,
   sin incluir el coste variable de transformación de esas `307` entradas).
   La base valorada con esa compra asciende a **`111.358.223,53 €/año`**.
-  Quedan fuera el eventual refuerzo de personal, la ampliación efectiva de
-  calendario y la transformación adicional. Esta suma parcial no acredita
+  Quedan fuera el eventual refuerzo de personal y la transformación
+  adicional. Esta suma parcial no acredita
   el coste de entregar las tres familias en fecha.
 - **Opciones condicionadas, fiscales y exclusiones sin coste cero:**
   el puente `4.2a` (`37` uds) añade `52.736,49 €/año` sin placa (`64.996,04–66.732,81 €/año`
