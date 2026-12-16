@@ -483,7 +483,7 @@ El [cálculo anual](../scripts/fabricacion/calcular_costes_mantenimiento.py) pub
 | Calibración externa del rugosímetro | 334,62 | 334,62 |
 | **Total parcial 4.4** | **314.318,84** | **558.535,98** |
 
-**Conciliación con la inversión.** Los 104 activos del [plan de preventivo](dimensionado-plantilla.md) tienen una referencia de adquisición. Las 79 máquinas se reparten entre las 51 de 4.2a y las 28 de 4.2b. Los 25 vehículos incluyen 23 unidades del parque automatizado y dos contrapesadas residuales. El cálculo contrasta las ocho familias de `data/fabricacion/resultados/cobertura-turno-u45.json#/mantenimiento/plan_preventivo_estimado/familias` con las cantidades valoradas. Los cuatro auxiliares iniciales y los seis equipos adicionales de SUP-03 quedan identificados aparte en `/auxiliares_sin_horas_asignadas`. El plan carece de tiempos de mantenimiento y calibración para ellos. No se extrapolan horas de máquinas de producción. Para el rugosímetro SJ-310 se supone una calibración externa al año con la [tarifa de Hoffmann Group para ese modelo](https://www.hoffmann-group.com/ES/es/hoe/p/499207-SJ310), 334,62 € por pieza con patrones de rugosidad, sin envío ni acreditación declarada. La página indica a la vez «más IVA» e «incl. IVA», y un plazo de tres a cuatro semanas. Para la CMM, la balanza de 0,01 mg, el banco de preajuste y la estufa no se ha localizado una tarifa pública verificable para ese equipo. Las lunetas y demás accesorios se asocian a su máquina. La cobertura económica de las máquinas no implica que todos sus accesorios o repuestos estén valorados.
+**Conciliación con la inversión.** Los 104 activos del [plan de preventivo](dimensionado-plantilla.md) tienen una referencia de adquisición. Las 79 máquinas se reparten entre las 51 de 4.2a y las 28 de 4.2b. Los 25 vehículos incluyen 23 unidades del parque automatizado y dos contrapesadas residuales. El cálculo contrasta las ocho familias de `data/fabricacion/resultados/cobertura-turno-u45.json#/mantenimiento/plan_preventivo_estimado/familias` con las cantidades valoradas. Los cuatro auxiliares iniciales y los seis equipos adicionales de SUP-03 quedan identificados aparte en `/auxiliares_sin_horas_asignadas`. El plan carece de tiempos de mantenimiento y calibración para ellos. No se extrapolan horas de máquinas de producción. Para el rugosímetro SJ-310 se supone una calibración externa al año con la [tarifa de Hoffmann Group para ese modelo](https://www.hoffmann-group.com/ES/es/hoe/p/499207-SJ310), 334,62 € por pieza con patrones de rugosidad, sin envío ni acreditación declarada. La página indica a la vez «más IVA» e «incl. IVA», y un plazo de tres a cuatro semanas. La balanza y la estufa se valoran en los [costes complementarios](#costes-complementarios-del-cierre). Para la CMM y el banco de preajuste no se ha localizado una tarifa pública verificable. Las lunetas y demás accesorios se asocian a su máquina. La cobertura económica de las máquinas no implica que todos sus accesorios o repuestos estén valorados.
 
 **Preventivo.** Las 4.844 h/año del [plan de cobertura](dimensionado-plantilla.md) comprenden 4.344 h de proceso y 500 de manutención sobre 104 activos. Se conservan completas, incluidas las campañas OEM y FEM, aunque solo parte del parque tenga precio de compra. Las 4.148,5 h en turno y los tres mantenedores propios por turno permanecen en el Bloque 2. [Industrial Laborum, tarifa de asistencia](https://www.industriallaborum.com/es/manutencao/) publica 50 €/h ordinaria y 75 €/h de sábado. Se aplican como extremos para parada programada y trabajo extraordinario sin conocer su mezcla. Se presupone tarifa neta de técnico industrial ibérico, sin suplemento específico del fabricante.
 
@@ -846,12 +846,20 @@ conductores por turno.
   ([expediente 2024/000839-PCM](https://www.alicitar.es/licitacion/7488076/el-objeto-de-la-presente-contratacion-es-el-suministro-de-un-modulo-prefabricado),
   cuya ficha no da medidas ni equipamiento), más
   [`725 €`](https://www.elinstaladorelectricista.es/barreras-automaticas-para-control-de-parkings-e-instalaciones/2291-kit-barrera-berta-6-metros-uso-intensivo-con-cuadro-de-control.html)
-  por barrera, sin montaje. El máximo sale del
+  por barrera en tienda, sin montaje. El máximo sale del
   [presupuesto de `2018` de una nave logística de Correos en Barajas](https://contrataciondelestado.es/wps/wcm/connect/PLACE_es/Site/area/docAccCmpnt?DocumentIdParam=00f128bc-ea22-4bf1-bb2e-c7eedfa0a8c0&cmpntname=GetDocumentsById&source=library&srv=cmpnt#page=13):
   `10.180,18 €` por una caseta de `4 × 2,4 m` con climatización y `3.324,62 €` por
-  barrera, ambas instaladas (pp. 12 y 13 del PDF). Los precios de la ficha y de la tienda
-  no llevan IVA; el presupuesto no lo indica en la partida. No se actualizan a `2026`.
-  Se amortizan al mismo `10 %` anual que los muelles de `4.1`.
+  barrera, ambas instaladas (pp. 12 y 13 del PDF). Todo se valora sin IVA, porque el
+  soportado es deducible
+  ([art. 92 de la Ley 37/1992](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740)) y
+  no llega a ser coste. La adjudicación y la tienda ya lo excluyen. El total de Correos
+  (p. 407) es la mera suma de partidas, es decir, la ejecución material del
+  [art. 131 del RD 1098/2001](https://www.boe.es/buscar/act.php?id=BOE-A-2001-19995). Se
+  le añade el `19 %` de gastos generales y beneficio industrial ya usado en la nave. La caseta adjudicada y los precios de Correos se llevan a septiembre de
+  `2026` con el índice de costes de edificación del Ministerio de Transportes
+  ([Banco de España, serie BE_25_7.4](https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/be2507.csv)),
+  cuyos últimos meses son provisionales. Se amortizan al mismo `10 %` anual que los
+  muelles de `4.1`. No se ha encontrado un precio comprobable de garita con aseo.
 
 **Formación** (`/partidas/formacion`). El gasto anual toma los gastos en formación
 profesional por trabajador del CNAE 29 en la
@@ -894,6 +902,12 @@ precio de la emulsión agotada (LER `120109`) de un
 `113,34 €/t`. Ese contrato es de muy poca cantidad y cobra las rutas de recogida
 aparte. El volumen puede quedarse corto: el proveedor alemán que sirve de contraste en
 energía declara entre `364` y `500 t` anuales de residuo de taladrina (p. 11).
+
+**Calibración** (`/partidas/calibracion`). Una calibración anual por hipótesis de la
+balanza analítica, `71,45 €`, y de la estufa, `113,60 €`, según la
+[tarifa para empresas de la Universidad de Las Palmas, pp. 1 y 4](https://www.ulpgc.es/sites/default/files/ArchivosULPGC/boulpgc/2025/20250404/tarifas_servicios_cientificos.pdf).
+La tarifa de estufa cubre de `5` a `80 °C`. No declara acreditación ni IVA, y no
+incluye el envío. Para la CMM y el banco de preajuste no hay tarifa pública.
 
 **Energía** (`/partidas/energia`). Completa la referencia del bloque 3 con medidas
 de equipos comparables y recalcula la banda de precio con el consumo total:
@@ -967,5 +981,5 @@ fuentes públicas sin solicitar presupuestos.
     portapiezas de culata excluidos por falta de tarifa). Las claves de cada resultado están
     en el [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000).
 11. **Costes complementarios:** garita, formación, recambios, herramienta, retirada de
-    baños y energía restante, estimados en Nivel 3 y sumados aparte en los
+    baños, calibración y energía restante, estimados en Nivel 3 y sumados aparte en los
     [costes complementarios](#costes-complementarios-del-cierre).

@@ -1,4 +1,4 @@
-"""Estima garita, formación, recambios, herramienta y energía que el cierre en plazo no valora (V300000)."""
+"""Estima garita, formación, recambios, herramienta, calibración y energía que el cierre en plazo no valora (V300000)."""
 
 import math
 import sys
@@ -33,8 +33,10 @@ HORAS_DIA = {"diurna": 16, "nocturna": 8}
 JORNADA_VIGILANTE_H = 1782
 # El segundo tiempo supone otro registro igual a la salida, cargado todo a la llegada.
 REGISTRO_CAMION_MIN = {"solo_entrada": 10, "entrada_y_salida": 20}
-CASETA_EUR = (4395.36, 10180.18)
-BARRERA_EUR = (725, 3324.62)
+# Índice de costes de edificación: fechas de la adjudicación y del presupuesto, y último mes.
+INDICE_EDIFICACION = {"2018-06": 95.46, "2024-11": 118.14, "2026-09": 126.76}
+CASETA_ADJUDICADA_EUR, CASETA_PEM_EUR = 4395.36, 10180.18
+BARRERA_TIENDA_EUR, BARRERA_PEM_EUR = 725, 3324.62
 BARRERAS = 2
 
 # Formación: gasto anual por trabajador del CNAE 29 y habilitación inicial única.
@@ -50,6 +52,8 @@ MATERIALES_SOBRE_MANO_OBRA_MANTENIMIENTO = 30 / 70
 RECAMBIOS_MAX_SOBRE_COMPRA = 0.025
 HERRAMIENTA_SOBRE_TRANSFORMACION = (3 / 80, 5 / 78)
 RETIRADA_BANOS_EUR_T = 113.34
+# Una calibración anual de cada equipo por hipótesis, como el rugosímetro del bloque 4.4.
+CALIBRACION_EUR = {"balanza": 71.45, "estufa": 113.60}
 
 # Energía: CNC medido en producción y reposo, consumo medio anual alternativo y servicios.
 PUESTOS_CNC = ("CUL-01", "TAP-01", "OP-20", "OP-30-50", "OP-60/110", "OP-90", "OP-100")
@@ -96,7 +100,12 @@ def _calcular_acceso(calendario):
     dia = {tipo: sum(HORAS_DIA[f] * tarifa for f, tarifa in tarifas.items())
            for tipo, tarifas in TARIFA_VIGILANTE.items()}
     vigilancia = round(laborables * dia["laborable"] + (365 - laborables) * dia["festivo"], 2)
-    inversion = _tramo(*(c + BARRERAS * b for c, b in zip(CASETA_EUR, BARRERA_EUR)))
+    def actualizar(mes):
+        return INDICE_EDIFICACION["2026-09"] / INDICE_EDIFICACION[mes]
+    inversion = _tramo(
+        CASETA_ADJUDICADA_EUR * actualizar("2024-11") + BARRERAS * BARRERA_TIENDA_EUR,
+        (CASETA_PEM_EUR + BARRERAS * BARRERA_PEM_EUR) * emplazamiento.FACTOR_GG_BI * actualizar("2018-06"),
+    )
     coeficiente = emplazamiento.LIS["muelles"][0]
     horas = 365 * sum(HORAS_DIA.values())
     vigilantes = math.ceil(horas / JORNADA_VIGILANTE_H)
@@ -216,6 +225,7 @@ def calcular() -> dict:
         "recambios": _calcular_recambios(roles, coste_grupo, mant, compra_max),
         "herramienta_corte": {"eur_ano": _tramo(*(transformacion * r for r in HERRAMIENTA_SOBRE_TRANSFORMACION))},
         "retirada_banos": _calcular_banos(mant),
+        "calibracion": {"eur_ano": _tramo(*[sum(CALIBRACION_EUR.values())] * 2)},
         "energia": _calcular_energia(
             leer("consolidados")["subactividad"]["maquinaria_productiva"]["base_estricto"]["vdi_3423_a996"]["por_puesto"],
             cierre["criterio_entrega"]["cupos_entradas_corte_anual"], calendario["apertura_h_anuales"],
@@ -237,7 +247,7 @@ def calcular() -> dict:
         "excluido_sin_coste_cero": [
             "Formación de fabricante y horas reales de habilitación",
             "Temple por inducción OP-70", "Equilibradoras, SUP-03 y calefacción de nave",
-            "Calibración de CMM, balanza, estufa y presetter",
+            "Calibración de CMM y presetter",
         ],
     }
 
