@@ -382,6 +382,36 @@ su duración total (`#/casos/continuidad` del mismo ensayo), culata gana
 `0,40 pz/h` de media. Tapa sigue limitando el reparto y ambas variantes
 sostienen la admisión. Se conserva la regla del motor.
 
+#### Redistribución de un puesto entre los 79 directos
+
+El [contraste de reparto](../scripts/simulacion/contrastar_reparto_79_u45.py)
+repite el ensayo de saturación anterior para el diseño vigente y los 30
+traslados posibles de un puesto por turno entre culata, tapa y las cuatro
+zonas de cigüeñal. Mantiene los ocho puestos de recepción común, los dos de
+lavado, su relevo y las máquinas de cada zona. Se enumeran todas las opciones
+de este alcance porque el simulador puede medirlas directamente.
+
+El criterio de comparación es el menor caudal entre las tres familias y las
+tres semillas de cada reparto. Diez traslados sostienen la admisión y dos
+mejoran ese mínimo. Ambos refuerzan tapa
+(`data/fabricacion/resultados/reparto-79-u45.json#/resultados_ordenados`,
+campo `caso`, frente a `referencia`).
+
+- `CUL->TAP` pasa de 41 a 40 puestos en culata y de 13 a 14 en tapa.
+  Eleva el mínimo de 54,964 a 55,107 pz/h y desplaza el límite a culata.
+  Al comparar el mínimo de cada semilla con su referencia, empeora en
+  `20261130` y mejora en las otras dos.
+- `CIG_OP20_60_110->TAP` deja tres puestos en la zona unida. Su mínimo
+  es de 55,071 pz/h. Mejora en las tres semillas, pero la regla de
+  [sustitución en cigüeñal](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia)
+  exige cuatro personas presentes para ceder una a otra zona.
+
+Se mantiene el reparto vigente. La saturación con todos los puestos cubiertos
+no determina el margen anual. Para adoptar un traslado habría que revisar las
+habilitaciones, recalcular el cuadrante y la cobertura de bajas y repetir el
+contraste de plazo y de corte de suministro. Mantener 79 puestos por turno
+tampoco asegura la misma nómina por rol.
+
 ### Ajuste de operación de CUL-03
 
 Cuatro cámaras a `200 + 30 s` por entrada admiten unas `62,6 pz/h`. El hueco
