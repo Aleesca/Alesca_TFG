@@ -3,7 +3,7 @@
 CADENCIA = 54.5
 RELEVO_LAVADO = True
 ZONAS_CIG = {
-    "CIG_OP20": (2, ("torno_pistas_OP20",)),
+    "CIG_OP20_60_110": (4, ("torno_pistas_OP20", "centro_taladrado_OP60_110")),
     "CIG_OP10_120_130_140": (
         7,
         (
@@ -14,7 +14,6 @@ ZONAS_CIG = {
         ),
     ),
     "CIG_OP30_50_100": (2, ("turn_mill_OP30_40_50", "torno_extremos_OP100")),
-    "CIG_OP60_110": (2, ("centro_taladrado_OP60_110",)),
     "CIG_OP70_80_90": (
         2,
         ("celda_induccion_OP70", "horno_revenido_OP80", "rectificadora_cbn_OP90"),
@@ -73,7 +72,7 @@ def subpuestos_directos():
                 g,
                 n - int(g == "CIG_OP70_80_90"),
                 False,
-                "OP-70/80" if g in ("CIG_OP20", "CIG_OP70_80_90") else "CIG",
+                "OP-70/80" if g == "CIG_OP70_80_90" else "CIG",
             )
                 for g, (n, _) in ZONAS_CIG.items()
             ),

@@ -122,8 +122,8 @@ def test_las_coberturas_conservan_la_dotacion_y_consultan_el_caso_conjunto():
         ("culata", "CUL_OP_02", "CUL", ["CUL", "LAV"], False),
         ("culata", "CUL_REC_01", "REC-AL", ["REC-AL", "CUL"], False),
         ("tapa", "TAP_OP_01", "TAP", ["TAP"], True),
-        ("ciguenal", "CIG_OP20_01", "OP-70/80", ["OP-70/80"], False),
-        ("ciguenal", "CIG_OP20_02", "OP-70/80", ["OP-70/80"], False),
+        ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], False),
+        ("ciguenal", "CIG_OP20_60_110_02", "CIG", ["CIG"], False),
         ("ciguenal", "CIG_OP30_50_100_01", "CIG", ["CIG"], True),
         ("mant_mecanico", "MANT_MEC", "MANT_MEC", ["MANT_MEC"], True),
     ]
@@ -146,7 +146,7 @@ def test_las_coberturas_conservan_la_dotacion_y_consultan_el_caso_conjunto():
             "TAP=1": sostiene,
             "CUL=1,TAP=1": falla,
             "TAP=1,recepcion_comun=1": sostiene,
-            "CIG_OP20=1": sostiene,
+            "CIG_OP20_60_110=1": sostiene,
             "CIG_OP30_50_100=1": falla,
         },
     }
@@ -165,7 +165,7 @@ def test_las_coberturas_conservan_la_dotacion_y_consultan_el_caso_conjunto():
         "CUL": 1, "TAP": 1, "CIG_OP30_50_100": 1, "mant_mecanico": 1,
     }
     assert turno["bajas_con_polivalencia"] == {
-        "TAP": 1, "recepcion_comun": 1, "CIG_OP20": 1, "mant_mecanico": 1,
+        "TAP": 1, "recepcion_comun": 1, "CIG_OP20_60_110": 1, "mant_mecanico": 1,
     }
     assert not turno["sostiene_admision_sin_polivalencia"]
     assert turno["sostiene_admision_con_polivalencia"]
@@ -214,3 +214,95 @@ def test_cada_mantenedor_de_cov4_necesita_su_oleada_de_pausa():
         prog.construir_y_verificar_cuadrante(
             {"mant_mecanico": 1, "mant_electrico_cnc": 1, "mant_polivalente": 2}, {}, PAUSA_INDIRECTOS
         )
+
+
+def _evaluar_turno_sintetico(puestos, casos, tol=None):
+    fecha = "2025-01-02"
+    personas = {
+        str(i): {"rol": rol, "competencias": competencias, "horas_efectivas_h": 1774}
+        for i, (rol, _, _, competencias, _) in enumerate(puestos)
+    }
+    asignaciones = [
+        {"rol": rol, "puesto": puesto, "competencia": competencia, "persona": str(i),
+         "fecha": fecha, "turno": "M"}
+        for i, (rol, puesto, competencia, _, _) in enumerate(puestos)
+    ]
+    tolerancia = {g: 0 for g in prog.diseno.DOTACION} | {"CUL": 2, "recepcion_comun": 2, "CIG_OP20_60_110": 1}
+    if tol:
+        tolerancia.update(tol)
+    ensayo = {"tolerancia_individual_bajas": tolerancia, "casos": casos}
+
+    class Ausencias:
+        valores = iter(float(not baja) for _, _, _, _, baja in puestos)
+
+        def random(self):
+            return next(self.valores)
+
+    generar = prog._preparar_generador(
+        {"asignaciones": asignaciones, "personas": personas}, {"fechas_abiertas": [fecha]}, ensayo
+    )
+    return next(generar(0.5, Ausencias()))
+
+
+def test_cul_cubre_ciguenal_en_deficit_solo_si_aluminio_sostiene_y_sin_lav_ni_rec_al():
+    sostiene = {"sostiene_admision": True, "alcanza_reserva": False}
+    falla = {"sostiene_admision": False, "alcanza_reserva": False}
+    casos = {
+        "referencia": sostiene,
+        "CUL=1": sostiene,
+        "CUL=2": sostiene,
+        "CUL=3": falla,
+        "CIG_OP20_60_110=1": sostiene,
+        "CIG_OP30_50_100=1": falla,
+        "CIG_OP10_120_130_140=1": falla,
+        "CIG_OP70_80_90=1": falla,
+    }
+    # 1) Cubre una zona de cigüeñal en déficit cuando CUL+CIG está presente y aluminio sostiene.
+    turno = _evaluar_turno_sintetico([
+        ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV"], False),
+        ("culata", "CUL_OP_02", "CUL", ["CUL", "CIG"], False),
+        ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
+        ("ciguenal", "CIG_OP30_50_100_01", "CIG", ["CIG"], True),
+    ], casos)
+    assert turno["bajas_con_polivalencia"] == {"CUL": 1, "CIG_OP20_60_110": 1}
+    assert turno["sostiene_admision_con_polivalencia"]
+
+    # 2) No cede si aluminio dejaría de sostener la admisión (ni cuando falta caso en el ensayo).
+    turno_sin_margen = _evaluar_turno_sintetico([
+        ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV"], False),
+        ("culata", "CUL_OP_02", "CUL", ["CUL", "CIG"], False),
+        ("culata", "CUL_OP_03", "CUL", ["CUL"], True),
+        ("culata", "CUL_OP_04", "CUL", ["CUL"], True),
+        ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
+        ("ciguenal", "CIG_OP30_50_100_01", "CIG", ["CIG"], True),
+    ], casos)
+    assert turno_sin_margen["bajas_con_polivalencia"] == {
+        "CUL": 2, "CIG_OP20_60_110": 1, "CIG_OP30_50_100": 1,
+    }
+
+    # 3) No cede a quien tiene LAV o REC-AL, aunque también tuviera CIG.
+    turno_reservados = _evaluar_turno_sintetico([
+        ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV", "CIG"], False),
+        ("culata", "CUL_OP_02", "CUL", ["CUL", "REC-AL", "CIG"], False),
+        ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
+        ("ciguenal", "CIG_OP30_50_100_01", "CIG", ["CIG"], True),
+    ], casos)
+    assert turno_reservados["bajas_con_polivalencia"] == {"CIG_OP20_60_110": 1, "CIG_OP30_50_100": 1}
+
+    # 4) Nunca cede más de dos personas, incluso con 3 habilitados, 3 zonas en déficit y CUL=3 válido.
+    casos_con_3 = {**casos, "CUL=3": sostiene}
+    turno_tope = _evaluar_turno_sintetico([
+        ("culata", "CUL_OP_01", "CUL", ["CUL", "LAV"], False),
+        ("culata", "CUL_OP_02", "CUL", ["CUL", "CIG"], False),
+        ("culata", "CUL_OP_03", "CUL", ["CUL", "CIG"], False),
+        ("culata", "CUL_OP_04", "CUL", ["CUL", "CIG"], False),
+        ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
+        ("ciguenal", "CIG_OP30_50_100_01", "CIG", ["CIG"], True),
+        ("ciguenal", "CIG_OP10_120_130_140_01", "CIG", ["CIG"], True),
+        ("ciguenal", "CIG_OP70_80_90_01", "OP-70/80", ["OP-70/80"], True),
+    ], casos_con_3)
+    assert turno_tope["bajas_con_polivalencia"]["CUL"] == 2
+    assert sum(
+        turno_tope["bajas_con_polivalencia"].get(g, 0)
+        for g in ("CIG_OP30_50_100", "CIG_OP10_120_130_140", "CIG_OP70_80_90")
+    ) == 1

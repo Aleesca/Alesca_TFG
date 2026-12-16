@@ -339,19 +339,19 @@ El [cupo de entrega en plazo](rendimiento-produccion.md#reparto-del-riesgo-entre
 exige **303.471 preformas admitidas al año** en 235 jornadas de 24 h.
 Se reponen aparte los rechazos de recepción y las muestras. La política de almacenamiento (`almacenamiento-preliminar.json#/politica_entrada_y_retornables`) fija `12` preformas por bastidor (`1,20 × 1,00 × ≤ 1,50 m`, `≤ 1 t` bruta, `185,082 kg` netos de `PF-CUL-J` a `15,4235 kg` [nominal](definicion-tecnica-piezas.md#ficha-de-culata); tara y centro de gravedad por confirmar).
 
-El **plan de suministro** prevé cinco entregas por jornada de 21 o 22
-bastidores según las retiradas. Los vehículos admiten hasta 26 plazas en una
-capa, con 4,81 t netas a plena carga ([Schmitz Cargobull](https://www.cargobull.com/en/products/curtainsider/curtainsider-semi-trailer/s-cs-universal) · [Nolan Transport](https://www.nolantransport.com/transport-warehousing-customs-supplychain-systems/transport/fleet-equipment/)).
+El **plan de suministro** prevé cinco entregas por jornada, de hasta 26
+bastidores según las retiradas. Es una capa completa del vehículo, con 4,81 t
+netas a plena carga ([Schmitz Cargobull](https://www.cargobull.com/en/products/curtainsider/curtainsider-semi-trailer/s-cs-universal) · [Nolan Transport](https://www.nolantransport.com/transport-warehousing-customs-supplychain-systems/transport/fleet-equipment/)).
 
 **Protección durante 24 h.** A `54,5 pz/h` se consumen 109 bastidores en
-una jornada completa de admisión. Pueden reponerse con cuatro entregas de 22
-y una de 21, ajustadas a las retiradas. Se reservan 109 bastidores liberados
-y se limita a 106 el inventario de ciclo, incluidos los envíos comprometidos,
-para dejar sitio al [pico de espera](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
-sin contar con la cola para proteger el suministro. El
-[balance de posiciones](../scripts/simulacion/validar_plazo_reparto_u45.py)
-se consulta en `plazo-reparto-u45.json#/reserva_culata`. El reparto exige
-coordinar las entregas y la liberación de calidad.
+una jornada completa de admisión. Se reponen con una entrega completa
+y cuatro de 20 a 22, ajustadas a las retiradas. Se reservan 109 bastidores liberados
+y se limita a 124 el inventario de ciclo, incluidos los envíos comprometidos
+(`plazo-reparto-u45.json#/reserva_culata`). La cola ante `CUL-01` no cuenta
+como protección. El [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+comprueba que la reserva se mantiene si el aviso al proveedor y la
+liberación de calidad suman como máximo 17 h. Por eso solo se expiden lotes
+cuya tracción ya esté aceptada.
 
 ### Recepción, liberación y retorno de los bastidores de culata
 

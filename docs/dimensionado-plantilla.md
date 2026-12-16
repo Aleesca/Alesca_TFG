@@ -130,17 +130,40 @@ La dotación adoptada se contrasta en [saturación y calendario completo](criter
 
 El [reparto por turno](../scripts/plantilla/reparto_u45.py) mantiene `79` puestos
 directos. Asigna `41` a producción de culata, `2` a lavado, `8` a recepción
-común de aluminio, `13` a tapa y `15` a cinco zonas de cigüeñal. La recepción
+común de aluminio, `13` a tapa y `15` a cuatro zonas de cigüeñal. La recepción
 se imputa por mitades a culata y tapa para calcular la nómina.
-En cigüeñal se asignan dos personas a `OP-20`, siete a `OP-10/120/130/140`
-y dos a cada una de las otras tres zonas, `OP-30–50/100`, `OP-60/110`
-y `OP-70/80/90`. La dotación
+En cigüeñal se asignan cuatro personas a una zona que atiende el torno `OP-20` y
+los tres centros `OP-60/110`, siete a `OP-10/120/130/140` y dos a cada una de
+las otras dos, `OP-30–50/100` y `OP-70/80/90`. La dotación
 indirecta está en `cobertura-turno-u45.json#/resumen_plantilla_turno` y la
 conciliación de conductores en `#/intralogistica_conciliada`.
 
 El estudio cubre producción, calidad, mantenimiento, manutención, utillaje
 y coordinación de turno. Ingeniería, administración (`P2/P3`), visitas y
 limpieza quedan fuera de la nómina de taller.
+
+#### Zona unida de `OP-20` y `OP-60/110`
+
+El cigüeñal limita el plazo por personal, porque sus
+[máquinas admiten más](criterio-modelado-evaluacion.md#margen-anual-por-familia).
+Con dos personas en cada puesto, la segunda de `OP-20` (un solo torno) no añade
+capacidad y `OP-60/110` va justa. Juntas, las cuatro suben la media saturada de
+cigüeñal de `56,22` a `57,14 pz/h`, con un mínimo de `56,91`
+(`ensayo-capacidad-reparto-u45.json#/casos/propuesto`; la cifra anterior es del
+mismo ensayo con el reparto 2 + 2). No cambian los puestos ni la nómina. Las
+otras uniones ensayadas dieron menos y traer un puesto fijo de culata subía el
+riesgo con bajas.
+
+El criterio es aprovechar lo que limita antes de ampliar (Goldratt,
+[*The 5 Focusing Steps of the Theory of Constraints*](https://northriverpress.com/wp-content/uploads/2018/01/Free-download-5FS.pdf),
+North River Press, pp. 4–5). Birgersson y Eriksson (2022, Universidad de Skövde,
+[Volvo Penta](https://www.diva-portal.org/smash/get/diva2:1677187/FULLTEXT01.pdf),
+pp. 2 y 72) simulan un `+12 %` con los operarios existentes, sumando varias
+mejoras en un montaje manual, y el cuello cambia de sitio; Borikar e Inamdar
+(2013, [*IJIERD* 4(1)](https://iaeme.com/MasterAdmin/Journal_uploads/IJIERD/VOLUME_4_ISSUE_1/30420130401005.pdf),
+p. 39) quitan en una línea de cigüeñales un operario (de 7 a 6) sin bajar de
+`121` piezas por turno. No se ha encontrado un caso medido en planta igual a
+este.
 
 #### Ausencias y sustituciones por competencia
 
@@ -155,19 +178,58 @@ La reserva del `1 %` sobre la media se registra aparte.
 Sin sustitución entre grupos, `CUL` y recepción admiten hasta dos bajas
 cada uno. La combinación de ambas pérdidas conserva la admisión sin alcanzar
 la reserva (`/casos/CUL=2,recepcion_comun=2`). Tapa y lavado necesitan cubrir
-la primera baja, al igual que las cuatro zonas de cigüeñal distintas de
-`OP-20`. Una sustitución aislada desde `OP-20` deja la misma dotación efectiva
-que una baja en ese puesto (`/casos/CIG_OP20=1`).
+la primera baja, al igual que las tres zonas de cigüeñal distintas de la unida.
+La unida conserva la admisión y la reserva con una baja y las pierde con dos
+(`/casos/CIG_OP20_60_110=1` y `=2`). Una sustitución aislada desde ella deja la
+misma dotación efectiva que una baja en esa zona.
 
 El cuadrante aplica primero las reservas del rol con la competencia del
 puesto. Después puede pasar personal habilitado de `CUL` a lavado y reasignar
 en ambos sentidos entre `CUL` y `REC-AL` o entre `REC-AL` y `TAP`. Mantiene un operario de `CUL`
-habilitado para el relevo de pausas de `CUL-03`. En cigüeñal la segunda persona
-presente de `OP-20` puede sustituir una baja en otra zona. Cada sustitución
+habilitado para el relevo de pausas de `CUL-03`. En cigüeñal, si las cuatro
+personas de la zona unida están presentes, una puede sustituir una baja en otra
+zona. Todo el personal de cigüeñal se habilita en `OP-20` y `OP-60/110`; la zona
+térmica sigue restringida a cinco personas por equipo. En `OP-20` eso pasa de
+`15` a las `52` personas de cigüeñal de la nómina ampliada, `37` más
+(`cuadrante-anual-u45.json#/escenarios/cov4_3_ausencias_ampliadas_neta_7_71pct/roles/ciguenal`).
+Cada sustitución
 reduce en uno la dotación del puesto que cede a la persona. Las coberturas
 que dan la misma dotación efectiva consultan el mismo resultado del ensayo.
 Se comprueba el conjunto de pérdidas en aluminio y, por separado, el de
 cigüeñal. Una combinación sin un contraste favorable se cuenta como riesgo.
+
+Una zona de cigüeñal con más bajas que su tolerancia individual puede recibir
+a personal de `CUL`, con estas condiciones:
+
+- Se cede como máximo a dos personas por turno.
+- Cada cesión suma una baja en `CUL`. Solo se aplica si aluminio sigue
+  sosteniendo la admisión a `54,5 pz/h` en el ensayo de capacidad con esa baja.
+- No se cede a quien cubre lavado ni recepción, y se mantiene el relevo de
+  lavado.
+- Hacen falta 15 personas de culata habilitadas en cigüeñal, cinco por equipo
+  (`cuadrante-anual-u45.json#/absentismo_y_polivalencia/matriz_minima_polivalencia/directos_acero/1`).
+  Salen de la nómina de culata: no cambian la nómina ni la dotación.
+
+El modelo no limita esa cesión por zona: también cubre `OP-70/80/90`, que
+exigiría habilitarlas además en la térmica. Con seis o más por equipo solo se
+gana un turno de los `705` en una de las tres semillas, y con una sola cesión por
+turno quedan más turnos sin admisión, así que se mantienen cinco por equipo y
+dos cesiones.
+
+La formación en `OP-20` y en cigüeñal no se suma al coste anual. No hay horas
+publicadas para habilitar en esta línea; las fija la empresa. Las horas propias
+caben entre el máximo por persona del cuadrante con la nómina ampliada (`1.648 h`,
+`#/verificacion_nominativa_por_escenario/cov4_3_ausencias_ampliadas_neta_7_71pct`)
+y las `1.774 h` ya pagadas. Para un curso externo solo hay como referencia el
+módulo máximo bonificable de `13 €` por participante y hora (presencial, nivel
+superior) de la
+[Orden TAS/2307/2007, art. 12](https://www.boe.es/buscar/act.php?id=BOE-A-2007-14591),
+que no es un precio. Como precedente,
+Hopp, Tekin y Van Oyen (2004), «Benefits of Skill Chaining in Serial Production
+Lines with Cross-Trained Workers», *Management Science* 50(1), 83–98
+([doi:10.1287/mnsc.1030.0166](https://doi.org/10.1287/mnsc.1030.0166)),
+estudian modelos sencillos de líneas en serie con trabajo en curso limitado y
+ven potencial en formar por zonas solapadas. No tratan bajas ni esta planta.
 
 #### Recorridos y salida al aseo
 
@@ -187,7 +249,18 @@ lavado relevada (`--pointer /recorridos`):
 | Trayecto anual de directos, solo `SUP-08` → con los núcleos | `2.735,4` → `1.463,1 h` | `2.527,1` → `1.357,6 h` |
 
 El cumplimiento de `79` **depende de que la polivalencia se organice en
-subzonas**: con recorridos enteros culata queda un `0,08 %` por debajo. Los
+subzonas**: con recorridos enteros culata queda un `0,08 %` por debajo.
+
+La zona unida obliga a recorrer unos `31 m` entre el torno y los centros: es la
+mitad que usa el modelo, y la distancia real entre ambos es de `62 m`. El ensayo
+saturado de capacidad se ha repetido en memoria, con tres semillas y sin guardarlo
+en el almacén. Con los `62 m` solo entre esos puestos, cigüeñal da `57,05 pz/h`
+de media (`56,56` de mínimo) con la zona completa y `54,47` (`54,11`) con una
+baja en ella, por debajo de las `54,5` necesarias. **Con todos los recorridos de
+la planta a distancia entera no se llega a `54,5`** en ninguno de los dos
+repartos: `54,14` de media (`53,61` de mínimo) el anterior y `54,36` (`53,96`)
+la zona unida. Es un límite que el diseño ya tenía; se mantiene el supuesto de
+la mitad. Los
 núcleos ahorran trayecto, pero su efecto sobre el caudal no se distingue en esta
 ventana.
 
@@ -411,12 +484,14 @@ En `cov4`, dos mantenedores presentes pueden cubrir mecánica y eléctrica
 con ayuda de los polivalentes. El generador conserva las bajas por especialidad
 para simular la capacidad de reparación de cada turno y su efecto en el plazo.
 
-Con `312` personas en `cov4`, la cobertura entre grupos reduce del `52,013 %`
-al `11,325 %` la proporción de turnos en riesgo directo tras aplicar reservas,
-con `0,733 %` de bloqueo indirecto
+Con `312` personas en `cov4`, la cobertura entre grupos reduce del `52,360 %`
+al `4,634 %` la proporción de turnos en riesgo directo tras aplicar reservas,
+con `0,753 %` de bloqueo indirecto
 (`/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`). Con la
-misma cobertura, el `23,746 %` de los turnos queda por debajo de la referencia
-del `1 %`. El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
+misma cobertura, el `19,240 %` de los turnos queda por debajo de la referencia
+del `1 %`. La cesión de `CUL` a cigüeñal está incluida en esa cobertura
+(`.../con_matriz_minima_polivalencia/turnos_riesgo_directos_pct` y
+`.../turnos_fuera_reserva_comparacion_pct`). El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 mide cómo influyen la secuencia de pérdidas y la recuperación entre turnos en
 el plazo.
 

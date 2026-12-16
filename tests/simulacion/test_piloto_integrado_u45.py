@@ -1,9 +1,12 @@
+import pytest
+
 from piloto_integrado_u45 import (
     PAUSA_S,
     TURNO_S,
     Auditoria,
     MotorPiloto,
     _entradas,
+    instante_con_cortes,
 )
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import FalloExplicito, Politica
@@ -394,3 +397,47 @@ def test_las_bajas_de_produccion_y_mantenimiento_aplazan_el_trabajo_hasta_el_rel
     resultado = motor.correr([det.Llegadas("CUL", 1, 0)], comprobar=True)
     assert motor.fin_reparaciones == [TURNO_S + 4]
     assert resultado.salidas_piezas["CUL"][0][2] == 2 * TURNO_S + 10
+
+
+@pytest.mark.parametrize(
+    ("cortes", "previas"),
+    [
+        ([(20, 20, True)], 4),
+        ([(20, 10, True)], 5),
+        ([(20, 10, True), (35, 10, True)], 4),
+    ],
+)
+def test_corte_previo_a_pausa_ajusta_meta_y_completa_vaciado(cortes, previas):
+    """Los cortes con desplazamiento antes de la pausa reducen las llegadas previas y permiten vaciar."""
+    rutas = {"CUL": (paso("a"),)}
+    motor = MotorPiloto(
+        rutas,
+        {"a": 1},
+        Politica(),
+        dotacion={"a": 1},
+        fases=fases_reserva(rutas),
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, 400),
+        pausa_calendario=(60, 200),
+        interrupcion_suministro={"CUL": cortes},
+        desplazamientos={},
+        auditorias={("CUL", 1): (Auditoria("CMM", 1, 5, 1),)},
+        agrupacion_traslado_lab=5,
+        tiempo_traslado_grupo_lab_s=5,
+    )
+    res = motor.correr([det.Llegadas("CUL", 10, 10, 0)], comprobar=True)
+    assert motor._total_pre_pausa["CUL"] == previas
+    assert motor.fin_vaciado_pausa_s is not None
+    assert 60 <= motor.fin_vaciado_pausa_s < 200
+    assert res.base.terminadas["CUL"] == 10
+
+
+def test_cortes_de_suministro_se_encadenan_sobre_el_instante_ya_desplazado():
+    cortes = [(30.0, 18.0, True), (33.0, 18.0, True)]
+    assert instante_con_cortes(29.0, cortes) == 29.0
+    assert instante_con_cortes(30.0, cortes) == 66.0  # 48 cae tras el inicio del segundo corte
+    assert instante_con_cortes(50.0, [(30.0, 18.0, True), (90.0, 12.0, True)]) == 68.0
+    assert instante_con_cortes(40.0, [(30.0, 10.0, False)]) == 40.0
+    assert instante_con_cortes(35.0, [(30.0, 10.0, False)]) == 40.0

@@ -705,7 +705,7 @@ siguientes son del registro de cierre salvo que se indique otro.
 El intervalo de `cierre_cov4_base` está en
 `/puente_desde_base_307/cierre_cov4_intervalo` (extremos de escenario sin
 cobertura estadística ni probabilidad asignada). En las seis trayectorias sin
-bajas el plazo se cumple con al menos `50,03 h` de margen y la
+bajas el plazo se cumple con al menos `49,75 h` de margen y la
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
 cabe con los buffers finitos previstos. Los soportes y cunas quedan pendientes
 de valoración por falta de tarifa
@@ -730,13 +730,13 @@ anuales y unitarios por caso:
   `/sustituciones_ausencias_cov4`. Los importes valoran la nómina por rol del
   [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol). La
   reserva del escenario ampliado eleva la nómina a `312` personas y añade
-  **`597.674,28 €/año`** al cierre base. En sus dos trayectorias con bajas,
+  **`597.674,28 €/año`** al cierre base. En sus seis trayectorias con bajas,
   incluidas las de mantenimiento, se entregan los cupos en plazo con
-  menos de `48 h` de margen. El pico de espera de `312` piezas supera las
-  `300` piezas de margen neto de `ALM-ENT`. Para encajar ese pico,
-  la [reposición de culata](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
-  se condiciona a los bastidores que coincidan en el almacén
-  (`/criterio_entrega/contraste_con_bajas`).
+  entre `46,68` y `52,38 h` de margen (`/criterio_entrega/contraste_con_bajas` y
+  `plazo-reparto-u45.json#/casos`).
+  En las seis, los picos de espera de culata caben en `ALM-ENT` (`96` piezas como
+  máximo frente a `300`); la cola de cigüeñal se cubre con la
+  [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
 - El traslado de preventivo de `cov3_vent` a `50 €/h` cuesta
   **`116.580,02 €/año`** más que el refuerzo interno `cov4`, sobre la nómina
   del reparto actual.
@@ -785,7 +785,7 @@ El coste del traslado se imputa a `comun_planta`. En el reparto adoptado,
   recalcular la unión con la urbanización de `4.1`.
 - **Ocupación directa medida.** `/ocupacion_laboral_medida` reparte la nómina
   directa entre trabajo manual, marchas, pausas y disponibilidad con los seis
-  casos sin bajas de `cov4`, relevo de `CUL-03`, cinco zonas de cigüeñal y
+  casos sin bajas de `cov4`, relevo de `CUL-03`, cuatro zonas de cigüeñal y
   buffers finitos. El tiempo manual incluye el reglaje automático cuando el
   DES lo modela como manual. La disponibilidad incluye espera de
   sincronización y variabilidad, por lo que su valoración no es un ahorro.

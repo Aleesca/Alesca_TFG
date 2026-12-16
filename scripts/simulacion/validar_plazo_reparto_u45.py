@@ -70,6 +70,22 @@ def reserva_culata(casos, capacidad, cadencia):
     }
 
 
+def clave_caso(reparto, semilla, bajas):
+    return ajuste.clave_de((diseno.CADENCIA, "cov4", reparto, semilla)) + (
+        "_bajas" if bajas else ""
+    )
+
+
+def tareas(nivel0=False):
+    lista = [
+        (r, s, bajas, nivel0)
+        for bajas in (False, True)
+        for r in ajuste.REPARTOS_MEC
+        for s in ajuste.SEMILLAS
+    ]
+    return [lista[0], lista[-1]] if nivel0 else lista
+
+
 def simular(tarea):
     reparto, semilla, bajas, nivel0 = tarea
     especificacion = (diseno.CADENCIA, "cov4", reparto, semilla)
@@ -95,7 +111,7 @@ def simular(tarea):
         cupos,
         pausa,
     )
-    clave = ajuste.clave_de(especificacion) + ("_bajas" if bajas else "")
+    clave = clave_caso(reparto, semilla, bajas)
     fila = cola.resumir(trayectoria, diseno.RELEVO_LAVADO)
     fila["preventivo_ejecutado_h"] = trayectoria["preventivo_ejecutado_h"]
     fila["espera_mantenimiento_h"] = trayectoria["espera_mantenimiento_h"]
@@ -112,21 +128,11 @@ def simular(tarea):
     return clave, fila
 
 
-def ejecutar(nivel0=False):
-    tareas = [
-        (r, s, False, nivel0) for r in ajuste.REPARTOS_MEC for s in ajuste.SEMILLAS
-    ]
-    tareas.extend(
-        (r, s, True, nivel0)
-        for r, s in zip(ajuste.REPARTOS_MEC, ajuste.SEMILLAS, strict=False)
-    )
-    if nivel0:
-        tareas = [tareas[0], tareas[-1]]
-    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-        casos = dict(pool.map(simular, tareas))
+def guardar(casos, nuevos, *, nivel0=False):
     capacidad = espacio()
-    for caso in casos.values():
+    for caso in nuevos.values():
         caso.update(comprobar_espacio(caso["espera_alm_ent_max"], capacidad))
+    casos = {**casos, **nuevos}
     resultado = {
         "cadencia_pz_h": diseno.CADENCIA,
         "dotacion": diseno.DOTACION,
@@ -140,6 +146,13 @@ def ejecutar(nivel0=False):
     if nivel0:
         assert datos.load(destino) == resultado
         datos.unlink(destino)
+    return resultado
+
+
+def ejecutar(nivel0=False):
+    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
+        nuevos = dict(pool.map(simular, tareas(nivel0)))
+    guardar({}, nuevos, nivel0=nivel0)
 
 
 if __name__ == "__main__":

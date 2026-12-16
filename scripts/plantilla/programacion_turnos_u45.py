@@ -53,6 +53,11 @@ DESGLOSE_PUESTOS_ROL = {
 
 ENSAYO_AUSENCIAS = "data/fabricacion/resultados/ensayo-ausencias-u45.json"
 ROLES_MANTENIMIENTO = ("mant_mecanico", "mant_electrico_cnc", "mant_polivalente")
+MAX_TRASLADOS_CUL_A_CIG = 2
+# 5 operarios por equipo (15 en 3 equipos): habilitar todo solo-CUL solo gana un turno en una de 3 semillas.
+EQUIPOS_CUL_A_CIG = 5
+# Personas de cigüeñal por equipo habilitadas en la zona térmica OP-70/80.
+EQUIPOS_TERMICA = 5
 
 
 def construir_calendario_anual_2025() -> dict:
@@ -138,7 +143,7 @@ def _subpuestos_rol(rol: str, n_puestos: int) -> list[tuple[str, bool, str]]:
 def _competencias_base_rol(rol: str, p_nomina: int) -> list[frozenset[str]]:
     """Asigna competencias base por persona dentro de cada rol (sin polivalencia inter-rol)."""
     if rol == "culata":
-        # Los especialistas de lavado y de recepción también pueden trabajar en CUL.
+        # Los especialistas de lavado, recepción y respaldo de cigüeñal también pueden trabajar en CUL.
         n_cul = diseno.PUESTOS_DIRECTOS[rol]
         n_lav_eq = max(9, math.ceil(p_nomina * diseno.DOTACION["lavado_culata"] / n_cul) + 6)
         n_rec_eq = max(9, math.ceil(p_nomina * diseno.REC_POR_ROL / n_cul) + 4)
@@ -150,6 +155,8 @@ def _competencias_base_rol(rol: str, p_nomina: int) -> list[frozenset[str]]:
                 c.add("LAV")
             elif pos_coh < n_lav_eq + n_rec_eq:
                 c.add("REC-AL")
+            elif pos_coh < n_lav_eq + n_rec_eq + EQUIPOS_CUL_A_CIG:
+                c.add("CIG")
             comps.append(frozenset(c))
         return comps
     if rol == "tapa":
@@ -159,10 +166,9 @@ def _competencias_base_rol(rol: str, p_nomina: int) -> list[frozenset[str]]:
             for idx in range(p_nomina)
         ]
     if rol == "ciguenal":
-        # La zona térmica y OP-20 comparten personal habilitado para el relevo.
-        n_term_eq = diseno.DOTACION["CIG_OP20"] + diseno.DOTACION["CIG_OP70_80_90"] + 1
+        # «CIG» incluye OP-20 y OP-60/110; la zona térmica queda restringida.
         return [
-            frozenset({"CIG", "OP-70/80"} if (idx // 3) < n_term_eq else {"CIG"})
+            frozenset({"CIG", "OP-70/80"} if (idx // 3) < EQUIPOS_TERMICA else {"CIG"})
             for idx in range(p_nomina)
         ]
     comp_unica = DESGLOSE_PUESTOS_ROL[rol][0][3]
@@ -775,15 +781,33 @@ def _opciones_cobertura_al(bajas, cul_lav, cul_rec, rec_cul, rec_tap, tap_rec):
 
 
 def _opciones_cobertura_cig(bajas):
-    """Puede desplazarse la segunda persona de OP-20 si la pareja está presente."""
-    op20 = "CIG_OP20"
+    """Puede desplazarse una persona de OP-20/60/110 si sus cuatro están presentes."""
+    unida = "CIG_OP20_60_110"
     yield 0, tuple(bajas[g] for g in diseno.GRUPOS_CIG), True
-    if bajas[op20] == 0:
+    if bajas[unida] == 0:
         for destino in diseno.GRUPOS_CIG:
-            if destino != op20 and bajas[destino]:
+            if destino != unida and bajas[destino]:
                 yield 1, tuple(
-                    bajas[g] + int(g == op20) - int(g == destino) for g in diseno.GRUPOS_CIG
+                    bajas[g] + int(g == unida) - int(g == destino) for g in diseno.GRUPOS_CIG
                 ), True
+
+
+def _opciones_cobertura_cul_a_cig(cig, excedentes, max_k):
+    """Reduce hasta ``max_k`` bajas de cigüeñal en zonas por debajo de su tolerancia."""
+    yield 0, cig, True
+    if max_k >= 1:
+        for i, exc in enumerate(excedentes):
+            if exc > 0:
+                yield 1, tuple(n - int(k == i) for k, n in enumerate(cig)), True
+    if max_k >= 2:
+        for i, exc_i in enumerate(excedentes):
+            if exc_i <= 0:
+                continue
+            for j in range(i, len(excedentes)):
+                if excedentes[j] >= (2 if i == j else 1):
+                    yield 2, tuple(
+                        n - int(k == i) - int(k == j) for k, n in enumerate(cig)
+                    ), True
 
 
 def _grupo_baja(fila: dict) -> str:
@@ -843,6 +867,33 @@ def _preparar_generador(cuad, calendario, ensayo):
         bajas = Counter(dict(zip(diseno.GRUPOS_CIG, vector, strict=True)))
         return elegir(diseno.GRUPOS_CIG, _opciones_cobertura_cig(bajas))
 
+    idx_cul = diseno.GRUPOS_AL.index("CUL")
+
+    @cache
+    def cubrir_cig_desde_cul(al, cig, relevo, cul_cig):
+        if not relevo or not cul_cig:
+            return al, cig
+        excedentes = tuple(
+            max(0, n - ensayo["tolerancia_individual_bajas"][g])
+            for g, n in zip(diseno.GRUPOS_CIG, cig, strict=True)
+        )
+        if not any(excedentes):
+            return al, cig
+        max_k = 0
+        for k in range(1, min(MAX_TRASLADOS_CUL_A_CIG, cul_cig, sum(excedentes)) + 1):
+            al_k = tuple(n + (k if i == idx_cul else 0) for i, n in enumerate(al))
+            if capacidad(diseno.GRUPOS_AL, al_k).get("sostiene_admision", False):
+                max_k = k
+            else:
+                break
+        if not max_k:
+            return al, cig
+        traslados, cig_con, _ = elegir(
+            diseno.GRUPOS_CIG, _opciones_cobertura_cul_a_cig(cig, excedentes, max_k)
+        )
+        al_con = tuple(n + (traslados if i == idx_cul else 0) for i, n in enumerate(al))
+        return al_con, cig_con
+
     def generar(ausencia_tasa, rng):
         ultima_cobertura = {}
         for fecha, dia, filas_por_turno in dias:
@@ -883,11 +934,14 @@ def _preparar_generador(cuad, calendario, ensayo):
                 for g, hab in presentes[i]:
                     if g == "CUL":
                         # Las personas habilitadas para lavado se reservan para
-                        # sus bajas y pausas, incluso si también saben recepción.
+                        # sus bajas y pausas, incluso si también saben recepción;
+                        # ni LAV ni REC-AL se ceden a cigüeñal.
                         if "LAV" in hab:
                             habilitados[g, "LAV"] += 1
                         elif "REC-AL" in hab:
                             habilitados[g, "REC-AL"] += 1
+                        elif "CIG" in hab:
+                            habilitados[g, "CIG"] += 1
                     elif g == "recepcion_comun":
                         # REC-AL recibe personas de dos roles, con habilitación
                         # para la familia de origen de cada una.
@@ -906,6 +960,9 @@ def _preparar_generador(cuad, calendario, ensayo):
                     )
                 )
                 _, cig_con, _ = cubrir_cig(cig_sin)
+                al_con, cig_con = cubrir_cig_desde_cul(
+                    al_con, cig_con, relevo_con, habilitados["CUL", "CIG"]
+                )
                 bajas_con = dict(bajas_sin)  # Los roles indirectos conservan su especialidad.
                 bajas_con.update(zip(diseno.GRUPOS_AL + diseno.GRUPOS_CIG, al_con + cig_con, strict=True))
 
@@ -1010,10 +1067,20 @@ def simular_absentismo_y_polivalencia(
         ],
         "directos_acero": [
             {
-                "origen": "OP-20",
+                "origen": "OP-20 y OP-60/110",
                 "destino": "Una zona con bajas",
-                "regla": "Se desplaza solo una persona de OP-20 si ambas están presentes tras las reservas.",
-            }
+                "regla": "Se desplaza solo una persona de la zona si sus cuatro están presentes tras las reservas.",
+            },
+            {
+                "origen": "CUL",
+                "destino": "Zonas de cigüeñal en déficit",
+                "regla": (
+                    "Hasta 2 operarios presentes de CUL habilitados en CIG (sin LAV ni REC-AL; "
+                    f"{EQUIPOS_CUL_A_CIG} por equipo, {EQUIPOS_CUL_A_CIG * 3} en total) cubren "
+                    "zonas de cigüeñal por debajo de su tolerancia si la dotación resultante de "
+                    "aluminio sostiene la admisión y mantiene el relevo de lavado."
+                ),
+            },
         ],
         "indirectos_singulares": [
             {

@@ -197,13 +197,25 @@ lo reparte así:
 Con 0,5 % por familia los cupos pasan a **303.471 culatas, 303.471 tapas y
 303.779 cigüeñales**, este último con 304 muestras: 10, 10 y 11 piezas más. El
 riesgo de rechazo en esos cupos es del 0,49 %, 0,49 % y 0,48 %, y la suma de las
-tres partes queda en el 4,97 %. El 95,03 % es el objetivo conjunto condicionado a que el riesgo
-anual de plazo no supere su presupuesto. Las tres semillas del
-[contraste anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
-no acreditan esa frecuencia. La base de partida presupuesta `303.461` entradas por familia y
-la valoración económica de entrega en plazo
+tres partes queda en el 4,97 %.
+
+**Qué cubre cada parte.** Los cupos cubren el 3,97 %: la estimación de `p_U` y
+el rechazo, siempre que se liberen enteros. El 1 % restante es un límite
+asignado al plazo, no un riesgo medido. Por eso el 95,03 % es un objetivo de
+diseño y la memoria no debe presentarlo como probabilidad obtenida.
+
+**Año satisfactorio.** Es el que libera los tres cupos antes de las 5.640 h y
+del que salen al menos 300.000 piezas buenas de cada familia. El plazo se
+incumple una vez por año, para las tres familias a la vez. El criterio del
+[ajuste mínimo](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
+mide otra cosa: el retraso que supera el 0,33 % de las piezas dentro de un año.
+Sirve como margen de diseño y no da la frecuencia de años incumplidos.
+
+La [decisión sobre la campaña](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad)
+explica por qué no se calcula esa frecuencia. La base de partida presupuesta
+`303.461` entradas por familia y la valoración económica de entrega en plazo
 ([`costes-cierre-plazo-v300000.json`](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000))
-ya incorpora estas entradas adicionales (`303.471 / 303.471 / 303.779`).
+ya incorpora las entradas adicionales (`303.471 / 303.471 / 303.779`).
 
 ## Sensibilidad exploratoria a retornos y cuarentena
 
