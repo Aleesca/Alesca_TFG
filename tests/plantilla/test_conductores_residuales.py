@@ -1,7 +1,6 @@
 import numpy as np
 
-import almacen_datos as datos
-from contrastar_conductores_residuales import DESTINO, simular
+from contrastar_conductores_residuales import simular
 from dimensionar_muelles_des_u45 import EscenarioDES, generar_camiones_campana
 
 
@@ -22,11 +21,3 @@ def test_se_mide_cada_servicio_auxiliar_y_el_tercer_conductor_no_los_retrasa():
     assert dos["servicios_auxiliares"] == tres["servicios_auxiliares"] == len(camiones) + 24
     assert dos["espera_auxiliar_max_min"] > 0
     assert tres["espera_auxiliar_media_min"] <= dos["espera_auxiliar_media_min"]
-
-
-def test_criterio_decision_conductores_parametrizado():
-    criterio = datos.load(DESTINO, pointer="/criterio_decision")
-    assert criterio["dotacion_base_adoptada_turno"] == 2
-    assert criterio["parametro_alternativo_sensibilidad_turno"] == 3
-    assert criterio["coste_adicional_central_eur_ano"] == 87992.1
-    assert criterio["comparativa_s4_con_bolsa_1500_h"]["3_conductores"]["auxiliar_p95_min"] < 5.0

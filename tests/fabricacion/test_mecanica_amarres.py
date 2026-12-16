@@ -58,10 +58,3 @@ def test_disconnected_gauges_and_scaling():
     one = mechanics.torsion_section([left], 0.5)
     assert separate["componentes_raster"] == 2
     assert separate["J_mm4"] == pytest.approx(2 * one["J_mm4"], rel=1e-7)
-
-
-def test_unbalanced_disk_is_rejected():
-    with pytest.raises(ArithmeticError, match="Unbalanced"):
-        mechanics.balanced_disk(
-            30, 210000, 0.3, [(0, 100, 0.01)], n_theta=32, n_radial=4
-        )

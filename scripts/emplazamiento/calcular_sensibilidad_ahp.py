@@ -1,16 +1,13 @@
 """Sensibilidad de quince pesos y logística bajo el alcance declarado."""
 
-import hashlib
 import math
-from copy import deepcopy
 from pathlib import Path
 
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[2]
 BALANCE = "data/emplazamiento/resultados/balance-criterios.json"
-SALIDA = "data/emplazamiento/resultados/sensibilidad-ahp.json"
-SALIDA_DIRECTA = "data/emplazamiento/resultados/sensibilidad-ponderada.json"
+SALIDA = "data/emplazamiento/resultados/sensibilidad-ponderada.json"
 MATRIX = "data/emplazamiento/comparacion-criterios.json"
 ACADEMIC_MODE = "seleccion_academica_con_condiciones"
 STRICT_MODE = "admisibilidad_previa_estricta"
@@ -250,57 +247,6 @@ def calcular(balance, matrix=None):
     }
 
 
-def sensibilidad_juicios(config, notas):
-    """Cambia un juicio a cada vecino de la escala y vuelve a comprobar CR."""
-    from calcular_ahp_criterios import ponderar
-
-    escala = sorted({*range(1, 10), *(1 / i for i in range(2, 10))})
-    casos = []
-    matrices = [("grupos", config["juicios_grupos"])] + [
-        (g["id"], g["juicios"]) for g in config["grupos"]
-    ]
-    for nombre, juicios in matrices:
-        for i, juicio in enumerate(juicios):
-            index = min(
-                range(len(escala)), key=lambda j: abs(escala[j] - juicio["valor"])
-            )
-            for j in (index - 1, index + 1):
-                if not 0 <= j < len(escala):
-                    continue
-                changed = deepcopy(config)
-                target = (
-                    changed["juicios_grupos"]
-                    if nombre == "grupos"
-                    else next(
-                        g["juicios"] for g in changed["grupos"] if g["id"] == nombre
-                    )
-                )
-                target[i]["valor"] = escala[j]
-                case = {
-                    "matriz": nombre,
-                    "par": [juicio["izquierda"], juicio["derecha"]],
-                    "original": juicio["valor"],
-                    "variado": escala[j],
-                }
-                try:
-                    result = ponderar(changed)
-                except ValueError as exc:
-                    case.update(estado="rechazado_por_consistencia", motivo=str(exc))
-                else:
-                    intervals = {k: cotas(result["pesos"], n) for k, n in notas.items()}
-                    case.update(
-                        estado="calculado",
-                        pesos=result["pesos"],
-                        cotas=intervals,
-                        dominantes=dominantes(intervals),
-                    )
-                casos.append(case)
-    return {
-        "regla": "Un juicio por vez, vecino inmediato de la escala reciproca 1--9. Rechazar CR>0.10; no reparar matrices para obtener una candidatura.",
-        "casos": casos,
-    }
-
-
 def main():
     """Calcula y guarda la sensibilidad del balance."""
     balance = _datos_sqlite.load(ROOT / BALANCE)
@@ -308,16 +254,9 @@ def main():
         balance,
         _datos_sqlite.load(ROOT / MATRIX),
     )
-    direct = balance.get("ponderacion", {}).get("metodo") == "ponderacion_directa"
-    if not direct:
-        source = "data/emplazamiento/juicios-ahp.json"
-        _, notas = cargar_balance(balance)
-        resultado["sensibilidad_juicios"] = sensibilidad_juicios(
-            _datos_sqlite.load(ROOT / source), notas
-        )
     resultado["escenario_produccion"] = balance["escenario_produccion"]
     _datos_sqlite.save(
-        ROOT / (SALIDA_DIRECTA if direct else SALIDA),
+        ROOT / SALIDA,
         resultado,
         indent=2,
         ensure_ascii=False,

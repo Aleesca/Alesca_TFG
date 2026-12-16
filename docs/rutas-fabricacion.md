@@ -87,8 +87,8 @@ y la estimación inicial de planeado (`data/fabricacion/fuerzas-planeado-prelimi
 conservan sus entradas y límites. Catálogo no significa propiedad medida,
 equipo elegido ni fuerza completa del caso. Las operaciones y tiempos de la
 tapa están en su apartado; los subtotales preliminares (`data/fabricacion/subtotales-tiempos-preliminares.json`)
-son antecedentes y no se suman a la ruta vigente. Su cálculo se conserva en el
-historial Git.
+son antecedentes y no se suman a la ruta vigente. El cálculo de esos subtotales y
+de la estimación de planeado se conserva en el historial Git.
 
 ## Culata
 

@@ -1,7 +1,6 @@
 """Indicadores geograficos reproducibles del subconjunto con datos propios."""
 
 import math
-from datetime import date, timedelta
 from pathlib import Path
 
 import almacen_datos as _datos_sqlite
@@ -9,8 +8,6 @@ import almacen_datos as _datos_sqlite
 ROOT = Path(__file__).resolve().parents[2]
 REGISTER = "data/emplazamiento/identificacion-inmuebles.json"
 ROADS = "data/emplazamiento/red-logistica.json"
-WEATHER = "data/emplazamiento/humedad-era5-1991-2020.json.gz"
-HUMIDITY_SUMMARY = "data/emplazamiento/humedad-era5-1991-2020-resumen.json"
 
 
 def road_indicators(data, ids):
@@ -165,106 +162,6 @@ def road_indicators(data, ids):
     }
 
 
-def weather_events(daily):
-    """Cuenta la union diaria de calor, helada o lluvia sin duplicar episodios."""
-    keys = ("temperature_2m_max", "temperature_2m_min", "precipitation_sum")
-    dates = daily["time"]
-    if any(len(daily[k]) != len(dates) for k in keys):
-        raise ValueError("Variables climaticas de distinta longitud")
-    first, last = date(1991, 1, 1), date(2020, 12, 31)
-    expected = [
-        (first + timedelta(days=i)).isoformat() for i in range((last - first).days + 1)
-    ]
-    if dates != expected:
-        raise ValueError("Periodo climatico incompleto o desordenado")
-    counts = [0, 0, 0]
-    union = uncertain = 0
-    for values in zip(*(daily[k] for k in keys), strict=True):
-        if any(v is not None and not math.isfinite(v) for v in values):
-            raise ValueError("Valor climatico no finito")
-        flags = [
-            None if values[0] is None else values[0] >= 35,
-            None if values[1] is None else values[1] < 0,
-            None if values[2] is None else values[2] >= 50,
-        ]
-        for i, flag in enumerate(flags):
-            counts[i] += flag is True
-        if any(flag is True for flag in flags):
-            union += 1
-        elif any(flag is None for flag in flags):
-            uncertain += 1
-    return {
-        "dias_periodo": len(dates),
-        "dias_calor_35_o_mas": counts[0],
-        "dias_helada_menos_0": counts[1],
-        "dias_precipitacion_50_o_mas": counts[2],
-        "dias_union_confirmados": union,
-        "dias_evento_desconocido": uncertain,
-        "intervalo_dias_evento_por_ano": [union / 30, (union + uncertain) / 30],
-    }
-
-
-def climate_indicators(data, ids):
-    """Verifica un modelo y periodo comun antes de resumir las series propias."""
-    rows = data["series"]
-    if len(rows) != len(ids) or {r["espacio_id"] for r in rows} != set(ids):
-        raise ValueError("Series climaticas no corresponden al inventario")
-    if data["modelo"] != "ERA5" or data["periodo"] != ["1991-01-01", "2020-12-31"]:
-        raise ValueError("Modelo o periodo climatico distinto")
-    results = []
-    for row in rows:
-        response = row["respuesta"]
-        units = response["daily_units"]
-        if (
-            units["temperature_2m_max"] != "°C"
-            or units["temperature_2m_min"] != "°C"
-            or units["precipitation_sum"] != "mm"
-        ):
-            raise ValueError("Unidades climaticas incompatibles")
-        results.append(
-            {
-                "espacio_id": row["espacio_id"],
-                "punto_solicitado_lat_lon": row["punto_solicitado"],
-                "punto_devuelto_lat_lon": [response["latitude"], response["longitude"]],
-                **weather_events(response["daily"]),
-            }
-        )
-    return {
-        "parcelas": results,
-        "fuente": data["fuente"],
-        "modelo": data["modelo"],
-        "resolucion_grados": data["resolucion_grados"],
-        "periodo": data["periodo"],
-        "limite": data["limite"],
-    }
-
-
-def humidity_reading(humidity):
-    """Keep mean humidity and the series path.
-
-    Args:
-        humidity: Meteorology block with one row per active site.
-
-    Returns:
-        Means, period, and the gzip that stores each daily series.
-    """
-    return {
-        "variable": humidity["variable"],
-        "periodo": humidity["periodo"],
-        "resolucion_grados": humidity["resolucion_grados"],
-        "limite": humidity["limite"],
-        "parcelas": [
-            {
-                "espacio_id": row["espacio_id"],
-                "nombre": row["punto_solicitado"].get("name"),
-                "humedad_relativa_media_pct": row["humedad_relativa_media_pct"],
-                "archivo_serie_propia": row["archivo_serie_propia"],
-            }
-            for row in humidity["parcelas"]
-        ],
-    }
-
-
 def main():
     """Guarda medidas sin alterar notas, pesos ni declarar aptitud de la planta."""
     register = _datos_sqlite.load(ROOT / REGISTER)
@@ -302,14 +199,6 @@ def main():
     _datos_sqlite.save(
         ROOT / "data/emplazamiento/resultados/indicadores-emplazamiento.json",
         result,
-        ensure_ascii=False,
-        indent=2,
-        encoding="utf-8",
-        suffix="\n",
-    )
-    _datos_sqlite.save(
-        ROOT / HUMIDITY_SUMMARY,
-        humidity_reading(humidity),
         ensure_ascii=False,
         indent=2,
         encoding="utf-8",

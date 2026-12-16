@@ -8,19 +8,19 @@ La suite de pruebas se organiza en las mismas áreas temáticas que [`scripts/`]
 Verificación rápida durante el desarrollo (excluye simulaciones largas y reconstrucciones completas marcadas como `slow`):
 
 ```powershell
-.\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -m "not slow" -q
+.\scripts\uv.ps1 run --locked --group geometria pytest -m "not slow" -q
 ```
 
 Regresiones largas del ámbito afectado, por ejemplo `simulacion`.
 
 ```powershell
-.\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -m slow tests/simulacion -rs
+.\scripts\uv.ps1 run --locked --group geometria pytest -m slow tests/simulacion -rs
 ```
 
 Suite completa.
 
 ```powershell
-.\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -rs
+.\scripts\uv.ps1 run --locked --group geometria pytest -rs
 ```
 
 Comprobación rápida por ámbito.
@@ -36,7 +36,7 @@ Comprobación rápida por ámbito.
 | --- | --- |
 | [`infra/`](infra/) | Persistencia SQLite, consultas de contexto, piloto JSON, fuentes externas, PDF web, auditoría de docstrings y productores. |
 | [`emplazamiento/`](emplazamiento/) | AHP, ponderaciones, sensibilidad, precios provinciales, calendarios, indicadores, criba GML, encajes finalistas y maniobras. |
-| [`fabricacion/`](fabricacion/) | Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, puestos, mecánica de amarres, CP-SAT y vistas. |
+| [`fabricacion/`](fabricacion/) | Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, puestos, mecánica de amarres y vistas. |
 | [`distribucion_planta/`](distribucion_planta/) | Almacenamiento, envolvente, encaje I/U y maniobras U-45. |
 | [`plantilla/`](plantilla/) | Cobertura, personal en planta y el motor estocástico con personal. |
 | [`simulacion/`](simulacion/) | Motores determinista y estocástico, campañas Monte Carlo, manutención, reparto local y piloto integrado U-45. |
@@ -63,26 +63,22 @@ AHP, ponderaciones, sensibilidad, precios provinciales, calendarios, indicadores
 | --- | --- |
 | [`test_balance_criterios.py`](emplazamiento/test_balance_criterios.py) | El desconocimiento no debe generar notas bajas ni pesos redistribuidos. |
 | [`test_cribar_plantilla_gml.py`](emplazamiento/test_cribar_plantilla_gml.py) | La criba reproduce el encaje Tipo A de Tarancón y el rechazo Tipo A en Escúzar. |
-| [`test_distancia_geometrica.py`](emplazamiento/test_distancia_geometrica.py) | — |
 | [`test_encajes_finalistas.py`](emplazamiento/test_encajes_finalistas.py) | El concepto mantiene almacén, separación de usos y crecimiento identificable. |
-| [`test_indicadores_emplazamiento.py`](emplazamiento/test_indicadores_emplazamiento.py) | Comprobaciones de direccion vial, datos ausentes y union de episodios. |
+| [`test_indicadores_emplazamiento.py`](emplazamiento/test_indicadores_emplazamiento.py) | Comprobaciones de direccion vial y datos ausentes. |
 | [`test_indicadores_reunion.py`](emplazamiento/test_indicadores_reunion.py) | El cambio de indicador no hereda notas ni convierte ausencias en ventajas. |
 | [`test_maniobras_implantaciones.py`](emplazamiento/test_maniobras_implantaciones.py) | — |
-| [`test_maniobras_preliminares.py`](emplazamiento/test_maniobras_preliminares.py) | — |
 | [`test_ponderacion_ahp.py`](emplazamiento/test_ponderacion_ahp.py) | Pares, consistencia y proteccion de la propuesta frente a datos incompletos. |
-| [`test_ponderaciones_directas.py`](emplazamiento/test_ponderaciones_directas.py) | Conservación de la importancia recibida al cambiar de jerarquía. |
 | [`test_precios_provinciales.py`](emplazamiento/test_precios_provinciales.py) | Comprueba fecha, uso, ponderación y separación entre referencia y oferta. |
 | [`test_sensibilidad_ahp.py`](emplazamiento/test_sensibilidad_ahp.py) | La sensibilidad no fabrica aptitud ni preferencia por una identidad concreta. |
 
 ## Fabricación (`tests/fabricacion/`)
 
-Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, puestos, mecánica de amarres, CP-SAT y vistas.
+Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, puestos, mecánica de amarres y vistas.
 
 | Test | Descripción |
 | --- | --- |
-| [`test_asignacion_cpsat.py`](fabricacion/test_asignacion_cpsat.py) | Pruebas de integracion CP-SAT con datos sinteticos identificados como tales. |
 | [`test_compatibilidad_fabricacion.py`](fabricacion/test_compatibilidad_fabricacion.py) | Salida de un brazo entre trayectorias de fresa y encaje girado en un recinto. |
-| [`test_costes_consolidados.py`](fabricacion/test_costes_consolidados.py) | Invarianza de REC-AL, cuadre al céntimo, subactividad aditiva sin solapes y ausencia de prorrateo común. |
+| [`test_costes_consolidados.py`](fabricacion/test_costes_consolidados.py) | Invarianza de REC-AL, cuadre al céntimo y efecto de la disponibilidad. |
 | [`test_costes_emplazamiento_nave.py`](fabricacion/test_costes_emplazamiento_nave.py) | Comprueba las bases y los límites de la estimación de suelo y nave. |
 | [`test_costes_estanterias_manutencion.py`](fabricacion/test_costes_estanterias_manutencion.py) | Verifica las cantidades, tarifas y el censo eléctrico de la estimación de manutención. |
 | [`test_costes_laboral.py`](fabricacion/test_costes_laboral.py) | Comprueba la composición del coste laboral y su aplicación a la dotación. |
@@ -115,7 +111,6 @@ Cobertura, personal en planta y el motor estocástico con personal.
 | --- | --- |
 | [`test_catalogar_fases_atencion.py`](plantilla/test_catalogar_fases_atencion.py) | Comprueba la conciliación del catálogo con las rutas y los lotes físicos. |
 | [`test_dimensionar_cobertura.py`](plantilla/test_dimensionar_cobertura.py) | Contrasta cobertura y servicios sin convertir escenarios en plantilla. |
-| [`test_dimensionar_plantilla.py`](plantilla/test_dimensionar_plantilla.py) | Comprueba contabilidad humana, cobertura y contención entre máquinas. |
 | [`test_motor_estocastico_personal.py`](plantilla/test_motor_estocastico_personal.py) | Pruebas unitarias y de borde para el motor estocástico unificado con personal. |
 | [`test_personal.py`](plantilla/test_personal.py) | Verifica atención, calendarios y lotes físicos en el motor de servicios. |
 | [`test_personal_planta.py`](plantilla/test_personal_planta.py) | Verifica personal limitado sin alterar ciclos, lotes ni parque publicados. |

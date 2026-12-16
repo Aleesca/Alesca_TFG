@@ -312,17 +312,6 @@ def scalar_envelope(preload, responses, fn, ft, moment, normal):
     return np.abs(preload) + radius, radius
 
 
-def variation_envelope(metric, displacement, responses, fn, ft, moment, normal):
-    """Peak-to-valley upper envelope over one spatial point cloud."""
-    pre = metric @ displacement
-    transfer = metric @ responses
-    delta_pre = pre[:, None] - pre[None, :]
-    delta = transfer[:, None, :] - transfer[None, :, :]
-    values, load = scalar_envelope(delta_pre, delta, fn, ft, moment, normal)
-    index = np.unravel_index(int(np.argmax(values)), values.shape)
-    return float(values[index]), float(np.ptp(pre)), float(load[index])
-
-
 def relative_point(stations, point, reference):
     """Expresa el desplazamiento del punto respecto al movimiento rígido de referencia."""
     return point_matrix(stations, point) - rigid_point(point) @ reference

@@ -281,8 +281,7 @@ externo tendrá que comprobar el inserto real.
 
 PF-CUL-01 fue la definición por zonas de la culata, no el sólido de entrada
 vigente. Los códigos de zona y parámetros sin valor (`null`, no cero) están
-en preformas.json (`data/definicion-piezas/resultados/preformas.json`), derivado por
-[derivar_preformas_fabricabilidad.py](../scripts/fabricacion/derivar_preformas_fabricabilidad.py).
+en preformas.json (`data/definicion-piezas/resultados/preformas.json`).
 CUL-E-01 añadió alojamientos y cajas; CUL-E-02 incorpora sus radios y llano.
 Las caras Fxxx solo valen para la revisión medida.
 
@@ -532,7 +531,8 @@ El caso sólido (`data/fabricacion/deformacion-util-cul-02.json`) y su
 resultado (`data/definicion-piezas/resultados/deformacion-util-cul-02.json`) conservan
 precargas y reparto de corte supuesto. No hay repetibilidad ni medida de mesa,
 uniones, rugosidad o módulo real. Una estación no representa todas las demás.
-Estos antecedentes no encargan reanudar FEM ni condicionan el cierre nominal de culata.
+Estos antecedentes no encargan reanudar FEM ni condicionan el cierre nominal de culata;
+su código se conserva en el historial Git.
 
 ## Cierre de compatibilidad de fabricación
 

@@ -1,5 +1,5 @@
 from dataclasses import replace
-from simulacion_estocastica.personal import Fase, Operacion, Persona, Trabajo, buscar_dotacion, simular_personal
+from simulacion_estocastica.personal import Fase, Operacion, Persona, Trabajo, simular_personal
 
 def fase(nombre, segundos, manual=True):
     return Fase(nombre, segundos, "servicio" if manual else None, "ensayo sintetico")
@@ -38,16 +38,3 @@ def test_fase_con_dos_personas_exige_ventana_comun():
     )
     assert resultado["fin_s"] == 45
     assert resultado["trabajo_manual_s"] == 20
-
-def test_busqueda_reconoce_dotacion_incapaz_de_tarea_bipersonal():
-    op = Operacion("OP", "equipo", 10, (replace(fase("tarea", 10), personas=2),))
-    resultado = buscar_dotacion(
-        [Trabajo("a", ("OP",))],
-        {"OP": op},
-        {"equipo": 1},
-        {"servicio"},
-        maximo=3,
-        plazo_s=10,
-    )
-    assert resultado["dotacion"] == 2
-    assert resultado["casos"][0]["resultado"] is None

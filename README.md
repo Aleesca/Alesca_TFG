@@ -45,7 +45,7 @@ El marco de partida del estudio económico está en
 | `data/definicion-piezas/resultados/` | Mallas, vistas y salidas generadas para la definición y comprobación de las piezas. |
 | `data/distribucion-planta/` | Fuentes (`fuentes/`) y esquemas generados (`resultados/`) de distribución y organización espacial. |
 | [data/cad/](data/cad/README.md) | Modelos STEP y F3D, herramientas de estudio y límites de uso. |
-| [scripts/](scripts/README.md) y [src/](src/) | Cálculos del estudio, gestión del almacén SQLite y módulos de ponderación AHP y asignación CP-SAT. |
+| [scripts/](scripts/README.md) y [src/](src/) | Cálculos del estudio, gestión del almacén SQLite y módulo de ponderación AHP. |
 | [docker/contexto/](docker/contexto/README.md) | Receta opcional para consultar SQLite en un contenedor de solo lectura. |
 | [tests/](tests/README.md) | Pruebas del código, del almacén de datos y de reproducción, organizadas por ámbito. |
 | [docs/](docs/README.md) y [specs/](specs/ESPECIFICACION.md) | Alcance, decisiones técnicas, gobierno de datos y contratos de los cálculos. |
@@ -90,7 +90,6 @@ que ya no se necesitan y `uv cache clean` vacía la caché completa, por lo que
 otros proyectos podrían tener que descargar paquetes de nuevo.
 
 El grupo `geometria` incluye Shapely y Matplotlib para los encajes y sus pruebas.
-El grupo `optimizacion` aporta OR-Tools para las pruebas del solver CP-SAT.
 Para los scripts que importan OCP, añade `--extra cad` a `run --locked`.
 Los scripts de captura `*_fusion.py` se ejecutan dentro de Autodesk Fusion y
 requieren acceso al documento y a la revisión que mide cada captura.
@@ -124,7 +123,7 @@ las comprobaciones pendientes están en la
 ## Comprobar el código y los datos
 
 ```powershell
-.\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -m "not slow" -rs
+.\scripts\uv.ps1 run --locked --group geometria pytest -m "not slow" -rs
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
 .\scripts\uv.ps1 run --locked ruff check .
 .\scripts\uv.ps1 run --locked ruff format --check .

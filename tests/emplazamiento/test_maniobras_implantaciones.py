@@ -12,11 +12,6 @@ import calcular_maniobras_preliminares as motor
 import diagnosticar_maniobras_implantaciones as diagnosis
 
 
-@pytest.fixture(scope="module")
-def full_diagnosis():
-    return diagnosis.load(diagnosis.OUTPUT)
-
-
 def test_rk4_maneuver_reaches_target_dock_and_checks_outside_sweep():
     vehicles = diagnosis.load(diagnosis.VEHICLES)
     spec = vehicles["vehiculos_estudio"][0]

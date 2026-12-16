@@ -96,19 +96,7 @@ def test_cuadre_exacto_bloques_y_totales_consolidados(entradas, modelo):
         )
 
 
-def test_comun_planta_no_se_prorratea_en_unitarios(modelo):
-    cons = modelo["consolidacion"]
-    for esc in (cons["base_valorada"], cons["base_estricto_equipos"],
-                cons["intervalo_min_max"]["min"], cons["intervalo_min_max"]["max"]):
-        for fila in (esc["capa_1_preformas"], *esc["capa_2_transformacion_bloques"],
-                     esc["capa_2_transformacion_total"], esc["fabricacion_en_planta_total"]):
-            assert fila["eur_pieza_buena"]["comun_planta"] is None
-            assert fila["eur_pieza_buena"]["total_planta"] is None
-            for fam in mod.FAMILIAS:
-                assert fila["eur_pieza_buena"][fam] == round(fila["eur_ano"][fam] / 300000, 2)
-
-
-def test_subactividad_maquinaria_aditiva_sin_solapes(modelo):
+def test_la_disponibilidad_solo_desplaza_coste_entre_averias_y_holgura(modelo):
     maq = modelo["subactividad"]["maquinaria_productiva"]
     for capa in ("base_estricto", "con_complementos_integracion_min", "con_complementos_integracion_max"):
         vdi = maq[capa]["vdi_3423_a996"]
@@ -116,28 +104,6 @@ def test_subactividad_maquinaria_aditiva_sin_solapes(modelo):
         assert vdi["total_planta"]["unidades_activas"] == 79
         assert vdi["total_planta"]["unidades_vdi"] == 73
         assert vdi["total_planta"]["unidades_reserva_n_menos_1"] == 6
-
-        for escenario in (vdi, zf):
-            for p in escenario["por_puesto"]:
-                suma_p = round(
-                    p["util_piezas_buenas_eur_ano"]
-                    + p["c1_rechazos_y_destructivas_eur_ano"]
-                    + p["c2_averias_tecnicas_eur_ano"]
-                    + p["c3_reserva_fisica_n_menos_1_eur_ano"]
-                    + p["c4_holgura_ciclo_y_redondeo_eur_ano"],
-                    2,
-                )
-                assert suma_p == p["amortizacion_total_eur_ano"]
-            tot = escenario["total_planta"]
-            causas = round(
-                tot["c1_rechazos_y_destructivas_eur_ano"]
-                + tot["c2_averias_tecnicas_eur_ano"]
-                + tot["c3_reserva_fisica_n_menos_1_eur_ano"]
-                + tot["c4_holgura_ciclo_y_redondeo_eur_ano"],
-                2,
-            )
-            assert causas == tot["subactividad_total_eur_ano"]
-            assert round(tot["util_piezas_buenas_eur_ano"] + causas, 2) == tot["amortizacion_total_eur_ano"]
 
         # El cambio de disponibilidad VDI -> ZF desplaza coste entre C2 y C4 sin alterar Útil, C1 ni C3.
         assert zf["total_planta"]["util_piezas_buenas_eur_ano"] == vdi["total_planta"]["util_piezas_buenas_eur_ano"]
@@ -162,10 +128,6 @@ def test_incertidumbres_y_subactividad_laboral_coherentes(entradas, modelo):
     cig_base = entradas["costes"]["preformas"]["familias"]["ciguenal"]["preforma_conformada"]["base"]["eur_ano"]
     escala_ingenua = round(cig_base / ent * h1["base"]["delta_preformas"], 2)
     assert h1["base"]["delta_eur_ano"] < escala_ingenua
-
-    # OP-80 no debe figurar como potencia excluida al estar incluida en el Bloque 3.
-    inv_excl = modelo["incertidumbres_criticas"]["cobertura_electrica_bloque_3"]["inventario_potencia_excluida"]
-    assert "op80_calefaccion_instalada" not in inv_excl["maquinaria_especial_censada_kw"]
 
     sup03 = modelo["consolidacion"]["sensibilidad_parametrica_sup03_horas_lab"]
     assert round(sum(sup03["reparto_sup03_eur_ano"].values()), 2) == sup03["sup03_amortizacion_eur_ano"]

@@ -15,7 +15,7 @@ Los lanzadores `uv.ps1` / `uv.sh` configuran automáticamente `PYTHONPATH` para 
 | [`definicion_piezas/`](definicion_piezas/) | Derivación de fichas técnicas, cobertura de caras y requisitos de culata, tapa y cigüeñal, y registro del útil de `TAP-01`. |
 | [`definicion_piezas/fusion/`](definicion_piezas/fusion/) | Scripts ejecutables dentro de Autodesk Fusion MCP. |
 | [`fabricacion/`](fabricacion/) | Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vistas y validación de fabricación. |
-| [`fabricacion/amarres/`](fabricacion/amarres/) | Cálculos de amarres, mecánica estructural, rigidez y preparación/validación de mallas FEM en CalculiX. |
+| [`fabricacion/amarres/`](fabricacion/amarres/) | Cálculos de amarres, mecánica estructural y rigidez. |
 | [`distribucion_planta/`](distribucion_planta/) | Almacenamiento preliminar, envolvente, encajes espaciales I/U y U-45 comercial, aparcamiento, muelles, PCI, bloque social y validación SUP-08. |
 | [`plantilla/`](plantilla/) | Carga humana, método humano (SUP-03), catálogo de fases de atención, cobertura conservadora y contrastes de personal. |
 | [`simulacion/`](simulacion/) | Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_estocastica/`), manutención, piloto integrado U-45 y contrastes DES. |
@@ -56,12 +56,10 @@ Evaluación multicriterio (AHP y ponderación directa), precios, calendarios, in
 | --- | --- |
 | [`actualizar_indicadores_reunion.py`](emplazamiento/actualizar_indicadores_reunion.py) | Aplica las rubricas de humedad, seguridad provincial y apoyo a implantacion. |
 | [`actualizar_precios_emplazamiento.py`](emplazamiento/actualizar_precios_emplazamiento.py) | Incorpora precios de referencia documentados a las notas de suelo. |
-| [`calcular_ahp_criterios.py`](emplazamiento/calcular_ahp_criterios.py) | Recalcula los pesos AHP y sincroniza sus entradas activas. |
 | [`calcular_calendario_emplazamiento.py`](emplazamiento/calcular_calendario_emplazamiento.py) | Count nominal opening days for one year of site calendars. |
 | [`calcular_encajes_finalistas.py`](emplazamiento/calcular_encajes_finalistas.py) | Implantaciones activas; comprueba polígonos, no operación industrial. |
 | [`calcular_indicadores_emplazamiento.py`](emplazamiento/calcular_indicadores_emplazamiento.py) | Indicadores geograficos reproducibles del subconjunto con datos propios. |
-| [`calcular_maniobras_preliminares.py`](emplazamiento/calcular_maniobras_preliminares.py) | Barridos cinemáticos 2D para maniobras de acceso de estudio. |
-| [`calcular_ponderaciones_emplazamiento.py`](emplazamiento/calcular_ponderaciones_emplazamiento.py) | Trasladar las prioridades del autor a los indicadores, sin juicios AHP. |
+| [`calcular_maniobras_preliminares.py`](emplazamiento/calcular_maniobras_preliminares.py) | Motor cinemático 2D de vehículos articulados para las maniobras de estudio. |
 | [`calcular_sensibilidad_ahp.py`](emplazamiento/calcular_sensibilidad_ahp.py) | Sensibilidad de quince pesos y logística bajo el alcance declarado. |
 | [`cribar_plantilla_gml.py`](emplazamiento/cribar_plantilla_gml.py) | Criba un GML catastral contra las plantillas exteriores de U-45-COM. |
 | [`diagnosticar_maniobras_implantaciones.py`](emplazamiento/diagnosticar_maniobras_implantaciones.py) | Barridos completos hipotéticos para maniobras de carga en finalistas. |
@@ -94,7 +92,6 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 
 | Script | Descripción |
 | --- | --- |
-| [`acotar_distancia_geometrica.py`](fabricacion/acotar_distancia_geometrica.py) | Propaga cotas geométricas justificadas; no mide CAD ni estima U. |
 | [`calcular_balance_tapa.py`](fabricacion/calcular_balance_tapa.py) | Límites de capacidad de la tapa; no sustituye el ciclo pendiente de CAM. |
 | [`calcular_cadencia_objetivo.py`](fabricacion/calcular_cadencia_objetivo.py) | Deriva la cadencia de referencia desde volumen y calendario declarados. |
 | [`calcular_ciclo_tapa.py`](fabricacion/calcular_ciclo_tapa.py) | Trayectoria funcional de estudio; no programa NC ni simulación de conjunto. |
@@ -107,10 +104,8 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`calcular_costes_maquinaria_cnc.py`](fabricacion/calcular_costes_maquinaria_cnc.py) | Estima la inversión del parque CNC general. |
 | [`calcular_escenarios_produccion.py`](fabricacion/calcular_escenarios_produccion.py) | Separa volumen, recursos y superficie con las mismas hipotesis por alternativa. |
 | [`calcular_estudio_fabricacion.py`](fabricacion/calcular_estudio_fabricacion.py) | Cálculos de estudio, sin accionar Fusion ni atribuir ensayos a piezas. |
-| [`calcular_ocupacion_lavado.py`](fabricacion/calcular_ocupacion_lavado.py) | Distingue residencia y ocupación específica de los lavados propuestos. |
 | [`calcular_produccion_preliminar.py`](fabricacion/calcular_produccion_preliminar.py) | Balance inverso de capacidad y referencias espaciales por bloque de proceso. |
 | [`calcular_recuento_puestos.py`](fabricacion/calcular_recuento_puestos.py) | Recuento nominal por puesto, sin adoptar capacidad industrial ni superficies. |
-| [`calcular_referencia_fuerza_planeado.py`](fabricacion/calcular_referencia_fuerza_planeado.py) | Convierte el par medio de dos consultas ToolGuide en fuerza tangencial. |
 | [`calcular_reserva_cierre.py`](fabricacion/calcular_reserva_cierre.py) | Compare finished-product storage under explicit delivery-calendar assumptions. |
 | [`calcular_reservas_ciguenal.py`](fabricacion/calcular_reservas_ciguenal.py) | Presupuesta las reservas nominales completas de estudio del cigüeñal. |
 | [`calcular_reservas_tapa.py`](fabricacion/calcular_reservas_tapa.py) | Presupuesta las reservas nominales y el marco ISO 8062-3 de la tapa de culata. |
@@ -119,7 +114,6 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`calcular_taladrado_brida_ciguenal.py`](fabricacion/calcular_taladrado_brida_ciguenal.py) | Calcula el tiempo axial básico de los diez taladros de la brida. |
 | [`calcular_tiempos_cajas.py`](fabricacion/calcular_tiempos_cajas.py) | Estima solo el corte helicoidal y perfilado de las ocho cajas de culata. |
 | [`comprobar_compatibilidad_fabricacion.py`](fabricacion/comprobar_compatibilidad_fabricacion.py) | Márgenes de `TAP-01` y envolventes de tapa, culata, cigüeñal y cabina para cerrar la compatibilidad de fabricación. |
-| [`derivar_preformas_fabricabilidad.py`](fabricacion/derivar_preformas_fabricabilidad.py) | Resume la revisión de preformas; no genera sólidos ni valores de stock. |
 | [`fijar_programa_produccion.py`](fabricacion/fijar_programa_produccion.py) | Programa de 300000 buenas y rendimiento de diseño extrapolado de Toyota. |
 | [`modelo_rechazo_produccion.py`](fabricacion/modelo_rechazo_produccion.py) | Extrapolación binomial del recuento Toyota; sin dependencias estadísticas. |
 | [`validar_fabricacion_tapa.py`](fabricacion/validar_fabricacion_tapa.py) | Comprobaciones digitales y límites pendientes de la ruta de tapa. |
@@ -127,25 +121,20 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`vista_balance_fabricacion.py`](fabricacion/vista_balance_fabricacion.py) | Compara cargas existentes con el parque condicionado, sin crear otro registro. |
 | [`vista_entradas_fabricacion.py`](fabricacion/vista_entradas_fabricacion.py) | Vista de operaciones y preparaciones desde los resultados canónicos. |
 
-## Fabricación — Amarres, mecánica y CalculiX (`amarres/`)
+## Fabricación — Amarres y mecánica (`amarres/`)
 
-Cálculos de amarres, mecánica estructural, rigidez y preparación/validación de mallas FEM en CalculiX.
+Cálculos de amarres, mecánica estructural y rigidez.
 
 | Script | Descripción |
 | --- | --- |
 | [`calcular_amarres_estudio.py`](fabricacion/amarres/calcular_amarres_estudio.py) | Equilibrio unilateral de los seis contactos nominales comprobados en Fusion. |
 | [`calcular_amarres_tapa_culata.py`](fabricacion/amarres/calcular_amarres_tapa_culata.py) | Equilibrio de precarga y huellas de la tapa de culata. |
-| [`calcular_deformacion_util_cul_02.py`](fabricacion/amarres/calcular_deformacion_util_cul_02.py) | Prepara y resuelve la precarga de UTIL-CUL-02 con las mallas exportadas. |
 | [`calcular_mecanica_ciguenal.py`](fabricacion/amarres/calcular_mecanica_ciguenal.py) | Cálculos mecánicos conservadores de estudio (sin FEM) para el cigüeñal: |
 | [`calcular_mecanica_tapa.py`](fabricacion/amarres/calcular_mecanica_tapa.py) | Calcula fuerzas de corte, equilibrios, holguras B/XB, flecha OCCT y revisión estabilizada de la tapa. |
 | [`calcular_rigidez_amarres.py`](fabricacion/amarres/calcular_rigidez_amarres.py) | Stiffness of the study fixtures and the measured part sections. |
 | [`mecanica_conjunto_amarres.py`](fabricacion/amarres/mecanica_conjunto_amarres.py) | Coupled section-beam model and construction checks for the study fixtures. |
 | [`mecanica_secciones_amarres.py`](fabricacion/amarres/mecanica_secciones_amarres.py) | Section warping and small elastic contact models, N--mm--MPa. |
-| [`preparar_corte_util_cul_02.py`](fabricacion/amarres/preparar_corte_util_cul_02.py) | Resultantes de corte conservativas para dos repartos de estudio de UTIL-CUL-02. |
-| [`preparar_mallas_calculix.py`](fabricacion/amarres/preparar_mallas_calculix.py) | Audita las dos mallas Tet10 exportadas y prepara su geometría para CalculiX. |
-| [`resumir_deformacion_util_cul_02.py`](fabricacion/amarres/resumir_deformacion_util_cul_02.py) | Resume los intentos reales de CalculiX; no convierte una entrada en resultado. |
 | [`util_tap01.py`](fabricacion/amarres/util_tap01.py) | Cotas del útil de estudio de TAP-01 que comparten la comprobación en Fusion y el cálculo de los brazos. |
-| [`validar_precarga_util_cul_02.py`](fabricacion/amarres/validar_precarga_util_cul_02.py) | Valida desplazamientos, equilibrio y compresión de una precarga CalculiX. |
 
 ## Distribución en planta
 

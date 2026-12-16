@@ -1,10 +1,8 @@
-"""Comprobaciones de direccion vial, datos ausentes y union de episodios."""
+"""Comprobaciones de direccion vial y datos ausentes."""
 
 import importlib.util
-from datetime import date, timedelta
 from pathlib import Path
 
-import pytest
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -88,23 +86,3 @@ def test_formacion_no_usa_radio_de_proveedores_y_respeta_ambos_sentidos():
         ]
         is None
     )
-
-
-def test_union_climatica_no_duplica_y_acota_ausentes():
-    first = date(1991, 1, 1)
-    size = (date(2020, 12, 31) - first).days + 1
-    daily = {
-        "time": [(first + timedelta(days=i)).isoformat() for i in range(size)],
-        "temperature_2m_max": [20.0] * size,
-        "temperature_2m_min": [10.0] * size,
-        "precipitation_sum": [0.0] * size,
-    }
-    daily["temperature_2m_max"][0] = 35
-    daily["temperature_2m_min"][0] = -1
-    daily["precipitation_sum"][0] = 50
-    daily["temperature_2m_max"][1] = None
-    result = M.weather_events(daily)
-    assert result["dias_periodo"] == 10958
-    assert result["dias_union_confirmados"] == 1
-    assert result["dias_evento_desconocido"] == 1
-    assert result["intervalo_dias_evento_por_ano"] == pytest.approx([1 / 30, 2 / 30])

@@ -6,7 +6,6 @@ polar moment as torsion. Roundness is the radial residual after a circle fit.
 
 import argparse
 import hashlib
-import math
 from pathlib import Path
 
 import numpy as np
@@ -96,56 +95,6 @@ def slice_properties(cut):
         "tapas": cut["tapas"]["diferencia_relativa"],
         "no_prismatica": cut["tapas"]["no_prismatica"],
     }
-
-
-def reduced_modulus(modulus, poisson):
-    """Return E* for two identical isotropic bodies."""
-    return modulus / (2.0 * (1.0 - poisson**2))
-
-
-def hertz_line(force, radius, length, modulus, poisson):
-    """Return Hertz half-width, peak pressure and center approach."""
-    if force <= 0 or length <= 0 or radius <= 0:
-        return {"b_mm": 0.0, "p0_MPa": 0.0, "delta_mm": 0.0, "k_N_mm": 0.0}
-    equivalent = reduced_modulus(modulus, poisson)
-    half_width = math.sqrt(4.0 * force * radius / (math.pi * length * equivalent))
-    pressure = math.sqrt(force * equivalent / (math.pi * radius * length))
-    reference = force / (math.pi * equivalent * length)
-    approach = reference * (math.log(4.0 * radius / half_width) - 0.5)
-    return {
-        "b_mm": half_width,
-        "p0_MPa": pressure,
-        "delta_mm": approach,
-        "k_N_mm": force / approach,
-        "incertidumbre_referencia_mm": reference,
-    }
-
-
-def wrench(point, force, origin):
-    """Build a 6-component force and moment about origin."""
-    arm = np.asarray(point, dtype=float) - origin
-    return np.r_[np.asarray(force, dtype=float), np.cross(arm, force)]
-
-
-def rigid_reactions(contacts, clamps):
-    """Solve six unilateral reactions. Compression is positive."""
-    origin = np.mean([contact["punto_mm"] for contact in contacts], axis=0)
-    matrix = np.column_stack(
-        [
-            wrench(
-                contact["punto_mm"],
-                -np.asarray(contact["normal_exterior"], dtype=float),
-                origin,
-            )
-            for contact in contacts
-        ]
-    )
-    external = sum(
-        (wrench(point, force, origin) for point, force in clamps),
-        start=np.zeros(6),
-    )
-    reactions = -np.linalg.solve(matrix, external)
-    return reactions
 
 
 def sampling_contacts(setup):

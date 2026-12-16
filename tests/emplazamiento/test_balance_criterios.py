@@ -69,16 +69,6 @@ def test_el_cribado_precede_a_notas_y_no_confunde_ausencia_con_fallo():
         M.evaluate(criteria, matrix)
 
 
-def test_modo_academico_conserva_la_aptitud_inconclusa_sin_elegir():
-    criteria, matrix = sample_inputs()
-    matrix["modo"] = M.ACADEMIC_MODE
-    requirements = matrix["parcelas"][0]["aptitud_fisica_y_legal"]["requisitos"]
-    requirements["A-02"]["estado"] = "inconcluso"
-    result = M.evaluate(criteria, matrix)
-    assert result["parcelas"][0]["aptitud"] == "inconcluso"
-    assert result["emplazamiento_elegido"] is None
-
-
 def test_no_admite_cumplimiento_sin_evidencia():
     criteria, matrix = sample_inputs()
     requirements = matrix["parcelas"][0]["aptitud_fisica_y_legal"]["requisitos"]

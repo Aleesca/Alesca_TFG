@@ -14,7 +14,7 @@ from xml.etree import ElementTree
 
 from shapely import make_valid
 from shapely.affinity import translate
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Polygon
 from shapely.ops import polylabel, unary_union
 
 PASO_GRADOS = 0.1
@@ -218,17 +218,6 @@ def cribar_plantillas(poligono, paso_grados=PASO_GRADOS):
         nombre: buscar_encaje(poligono, lado_este, lado_norte, paso_grados)
         for nombre, lado_este, lado_norte in PLANTILLAS
     }
-
-
-def pose_dentro(parcela, lado_este_m, lado_norte_m, centro_x, centro_y, giro_grados):
-    """Comprueba una pose ya publicada, sin buscar otro giro."""
-    return _encaje_en(
-        parcela.poligono,
-        Point(centro_x, centro_y),
-        lado_este_m,
-        lado_norte_m,
-        giro_grados,
-    )
 
 
 def main():
