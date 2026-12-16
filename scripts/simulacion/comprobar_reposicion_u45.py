@@ -213,7 +213,7 @@ def clave_cortes(cortes):
     return "_" + "+".join(f"j{j}_{h}h" for j, h in cortes) if cortes else "_sin_corte"
 
 
-def con_desabastecimiento(tarea):
+def con_desabastecimiento(tarea, *diseno, **cambios):
     """Márgenes anuales si las tres familias dejan de admitir preformas en varios cortes sin recuperarlos."""
     reparto, semilla, bajas, jornadas_horas = tarea
     cortes = tuple((jornada * 24 * 3600.0, horas * 3600.0) for jornada, horas in jornadas_horas)
@@ -228,7 +228,7 @@ def con_desabastecimiento(tarea):
     motor = ajuste.piloto.MotorPiloto
     ajuste.piloto._correr, ajuste.piloto.MotorPiloto = espiar, MotorConCola
     try:
-        clave, fila = plazo.simular((reparto, semilla, bajas, False))
+        clave, fila = plazo.simular((reparto, semilla, bajas, False), *diseno, **cambios)
     finally:
         ajuste.piloto._correr, ajuste.piloto.MotorPiloto = correr, motor
     pausa, vaciado = capturado["pausa"], fila["vaciado_agosto_h"]

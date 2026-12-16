@@ -86,14 +86,23 @@ def tareas(nivel0=False):
     return [lista[0], lista[-1]] if nivel0 else lista
 
 
-def simular(tarea):
+def simular(
+    tarea,
+    dotacion=diseno.DOTACION,
+    zonas=diseno.ZONA_POR_RECURSO,
+    *,
+    paradas_h=None,
+    **cambios,
+):
+    """Simula un año; ``paradas_h`` son horas anuales de parada por máquina de un recurso."""
     reparto, semilla, bajas, nivel0 = tarea
     especificacion = (diseno.CADENCIA, "cov4", reparto, semilla)
     rutas, parque, _, opciones = ensayo.configurar_entradas(
-        diseno.DOTACION,
-        diseno.ZONA_POR_RECURSO,
+        dotacion,
+        zonas,
         semilla=semilla,
         relevo_lavado=diseno.RELEVO_LAVADO,
+        **cambios,
     )
     opciones["cobertura_mantenimiento"] = ajuste._cobertura("cov4", reparto, semilla)
     if bajas:
@@ -107,7 +116,7 @@ def simular(tarea):
     trayectoria = ajuste.correr_calendario(
         especificacion,
         (rutas, parque, 3600 / diseno.CADENCIA, opciones),
-        ensayo._preparar_politica(parque),
+        ensayo._preparar_politica(parque, paradas_h),
         cupos,
         pausa,
     )

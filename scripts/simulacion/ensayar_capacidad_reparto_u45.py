@@ -57,9 +57,11 @@ def unir_manuales(fases):
     return tuple(bloques)
 
 
-def _plazas_y_colas():
+def _plazas_y_colas(parque_extra=None):
     """Devuelve las plazas finitas usadas en el contraste de ocupación."""
-    _, parque, _, opciones = ajuste.piloto._entradas(enlaces_cul01_completos=True)
+    _, parque, _, opciones = ajuste.piloto._entradas(
+        enlaces_cul01_completos=True, parque_extra=parque_extra
+    )
     plazas = {
         "CUL-01-CIERRES:salida": ajuste.piloto.SOPORTES_LOCALES_CUL01
         * parque["CUL-01-CIERRES"],
@@ -79,8 +81,12 @@ def configurar_entradas(
     *,
     semilla: int,
     relevo_lavado: bool = False,
+    parque_extra: dict[str, int] | None = None,
+    marcha_anticipada: tuple[str, ...] = (),
 ):
     """Aplica el reparto al caso anual cov4 y conserva sus entradas finitas."""
+    # Los soportes van por máquina: al cambiar el parque cambian sus plazas.
+    plazas = _plazas_y_colas(parque_extra)[1] if parque_extra else PLAZAS_CULATA
     entradas = list(
         piloto._entradas(
             lavado_dedicado=True,
@@ -90,8 +96,9 @@ def configurar_entradas(
             agrupacion_traslado_lab=4,
             permitir_ultima_carga_parcial=True,
             cola_max_extra=COLAS_CULATA,
-            plazas_extra=PLAZAS_CULATA,
+            plazas_extra=plazas,
             relevo_lavado=relevo_lavado,
+            parque_extra=parque_extra,
         )
     )
     _, _, _, opciones = entradas
@@ -108,6 +115,16 @@ def configurar_entradas(
         raise ValueError("La dotación no puede ser negativa")
     if set(grupos.values()) - dotacion.keys():
         raise ValueError("Falta dotación para uno o más grupos de personal")
+    if marcha_anticipada:
+        # El operario cambia de máquina durante el ciclo automático y ya espera en ella.
+        marchas = opciones["desplazamientos"]
+        opciones["desplazamientos"] = {
+            **marchas,
+            "tiempos_intra_celda_s": {
+                **marchas["tiempos_intra_celda_s"],
+                **dict.fromkeys(marcha_anticipada, 0.0),
+            },
+        }
     opciones["dotacion"] = dotacion
     opciones["grupo_por_recurso"] = grupos
     opciones["cobertura_mantenimiento"] = ajuste._cobertura("cov4", 0.70, semilla)
@@ -115,23 +132,32 @@ def configurar_entradas(
     return tuple(entradas)
 
 
-def _preparar_politica(parque):
-    """Reutiliza la política de máquina A_T=98 % de las trayectorias cov4."""
+def _preparar_politica(parque, paradas_h=None):
+    """Política A_T=98 % de las trayectorias cov4, con ``paradas_h`` repartidas entre las averías."""
     politica = piloto._politica_u45_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
     return replace(
         politica,
         leyes_por_recurso={
-            recurso: replace(ley, max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD)
+            recurso: replace(
+                ley,
+                max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD,
+                media_reparacion_s=ley.media_reparacion_s
+                + ley.media_ttf_s * (paradas_h or {}).get(recurso, 0.0) / ajuste.HORAS,
+            )
             for recurso, ley in politica.leyes_por_recurso.items()
         },
     )
 
 
-def _correr_replica(argumentos):
+def _correr_replica(argumentos, **cambios):
     """Ejecuta una semilla común; se invoca en proceso independiente."""
     nombre, reparto, zonas, relevo, piezas, semilla, ventana_h = argumentos
     entradas = configurar_entradas(
-        reparto, zonas, semilla=semilla, relevo_lavado=relevo
+        reparto,
+        zonas,
+        semilla=semilla,
+        relevo_lavado=relevo,
+        **cambios,
     )
     if nombre == "continuidad":
         opciones = entradas[3]

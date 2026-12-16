@@ -26,6 +26,26 @@ def test_cuadrante_y_motor_comparten_los_puestos_y_las_zonas():
     assert set(opciones["grupo_por_recurso"].values()) == set(reparto.DOTACION)
 
 
+def test_retirar_una_maquina_retira_sus_soportes():
+    def entradas(parque_extra=None):
+        _, parque, _, opciones = ensayo.configurar_entradas(
+            reparto.DOTACION,
+            semilla=ensayo.SEMILLAS[0],
+            relevo_lavado=reparto.RELEVO_LAVADO,
+            parque_extra=parque_extra,
+        )
+        return parque, opciones["plazas"]
+
+    parque, plazas = entradas()
+    for etapa in ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES"):
+        menos, plazas_menos = entradas({etapa: -1})
+        assert menos == {**parque, etapa: parque[etapa] - 1}
+        assert plazas_menos == {
+            lugar: n - 2 if lugar.startswith(f"{etapa}:") else n
+            for lugar, n in plazas.items()
+        }
+
+
 def test_un_bastidor_parcial_tambien_necesita_un_hueco_fuera_de_transferencias():
     from validar_plazo_reparto_u45 import comprobar_espacio, espacio
 

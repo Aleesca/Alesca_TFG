@@ -610,6 +610,48 @@ preparación y simula pausas, desplazamientos y espera de personal. No
 descuenta además un 15 % fijo. Si la planta exigiera esa reserva íntegra,
 la cadencia propuesta excedería la cota en `0,10 pz/h`.
 
+#### Una máquina menos por etapa
+
+**Se conservan las 79 máquinas productivas.** El
+[ensayo](../scripts/simulacion/ensayar_parque_minimo_u45.py) retira una máquina
+de cada etapa y guarda el resultado en
+`data/fabricacion/resultados/ensayo-parque-minimo-u45.json`.
+
+- **Criba estática** (`#/criba`). Diez etapas quedan descartadas: con una
+  máquina menos no pasan de `51,2 pz/h`, por debajo de los `53,8 pz/h` que piden
+  los cupos. Se simulan los tres amarres de `CUL-01`, `OP-90` y `OP-130`.
+- **Con el personal actual** (`#/saturacion`, `atencion` vacía) ninguna de las
+  cinco sostiene los `54,5 pz/h`, y todas incumplen los dos años más ajustados
+  (`#/anual`). La cota no ve las esperas de personal ni las de los buffers.
+  Como el modelo vacía la línea antes de agosto, el atraso de una familia
+  también retrasa a las otras. El déficit anual sale mayor por ese motivo, pero
+  el caudal en saturación no depende de él.
+- **`CUL-01` y `OP-130` no compensan.** `CUL-01-A` es la más cercana. Para
+  sostener la admisión necesita más personas, y un solo puesto en los tres
+  turnos cuesta más que la máquina que se ahorra.
+- **`OP-90` es la única con interés económico.** La cuarta rectificadora cuesta
+  `1,47 M€`, `176.436 €/año`. Con tres hacen falta dos personas solo para el
+  rectificado, que esperen ya junto a la máquina al terminar el ciclo, y otra
+  para `OP-70/80`.
+  - **Sin ampliar la plantilla**, quitando esa persona de `OP-20/60/110`, el
+    año con bajas más ajustado deja piezas sin entregar.
+  - **Con un puesto más por turno** se cumplen los doce años, con al menos
+    `33,5 h` de margen frente a las `46,7 h` del parque actual. El ahorro neto
+    sería de unos `90.000 €/año` tras pagar tres nóminas.
+
+**La cuarta `OP-90` se mantiene por el suministro.** Con bajas y el
+[corte de `36 h`](#decisión-sobre-una-campaña-de-fiabilidad) que el parque
+actual supera en las seis combinaciones, la variante de tres incumple el
+criterio en tres y en una deja `205` cigüeñales sin liberar
+(`#/robustez_op90`). Si el preventivo en turno parase la rectificadora, también
+incumpliría dos de los seis años con bajas, aun sin corte. Con cuatro, el peor
+caso conserva su margen. Prescindir de ella solo tendría sentido si se acepta
+no cubrir ese corte.
+
+El ensayo retira una sola máquina cada vez, con la cadencia y el calendario
+vigentes, y no incluye averías de varios días. No demuestra que el parque sea el
+más barato posible con otra organización del trabajo.
+
 #### Corte anual con cupos exactos
 
 Cada trayectoria admite 303.471 culatas, 303.471 tapas y 303.779 cigüeñales, los
