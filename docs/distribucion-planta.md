@@ -445,7 +445,7 @@ de `26` bastidores (`31,2 m²`) rebasa los `24 m²` de `Q-REC-AL` y exige compro
 lotes pendientes o retener en origen.
 
 **La reposición cabe en el almacén.** El [balance de reposición](../scripts/simulacion/comprobar_reposicion_u45.py)
-sigue los bastidores minuto a minuto durante los ocho años del
+sigue los bastidores minuto a minuto durante los doce años del
 [contraste anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos).
 Cruza las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py),
 los servicios de muelle con `2 IN + 2 OUT` y la cola registrada cada hora.
@@ -454,14 +454,19 @@ de 673 posiciones: los 1.280 huecos menos cuatro de transferencia y
 los 603 vacíos de terminado.
 
 La cola no es solo de culata. Con bajas llega a 26 bastidores de culata y
-a 54 de cigüeñal, que esperan en `ALM-ENT` entre `OP-10` y `OP-20`
+a 73 de cigüeñal, que esperan en `ALM-ENT` entre `OP-10` y `OP-20`
 (`reposicion-u45.json#/cola_max_bastidores`). Esos picos no se suman al
 inventario completo. Mientras una pieza espera, su bastidor sigue lleno y
 queda un vacío menos por guardar. Si cada camión devuelve tantos vacíos como
 llenos trae, llenos y vacíos solo superan el nivel de reposición cuando la
 cola excede lo pendiente de recibir. Con 8 h de aviso el máximo conjunto es
-de 660 posiciones, 13 menos que las disponibles (`#/plan`). Se usan las 24
-réplicas del DES de muelles.
+de 681 posiciones en una de las seis combinaciones con bajas (reparto 100 %,
+semilla `20261130`), 8 más que las 673. En las otras once cabe, con un máximo
+de 670 (`#/plan`). Lo resuelve la regla 4: se difiere lo que no cabe antes de
+que salga el camión. Diferir 8 bastidores de cigüeñal equivale a 1,8 h de
+consumo (8 × 12 / 54,5). El balance no simula ese diferimiento y, mientras
+dure, la autonomía de cigüeñal baja en esa medida. Se usan las 24 réplicas del
+DES de muelles.
 
 **Regla para autorizar o diferir una carga.** La unidad de cuenta es el
 bastidor identificado, y cada uno se cuenta una vez.
@@ -473,10 +478,11 @@ bastidor identificado, y cada uno se cuenta una vez.
    *Inventory and Production Management in Supply Chains*, 4.ª ed., 2017, cap. 6).
 2. Se autoriza lo que falte hasta 215 en culata y 216 en tapa y cigüeñal,
    con un máximo de 26 bastidores por entrega. El resto queda en origen.
-3. La autorización se da entre 6 y 8 h productivas antes de la cita. Con 4 h
-   o menos, una entrega puede coincidir con el pico y faltar sitio
-   (`#/ocupacion_por_aviso_h`). El límite superior deja 1 h de holgura sobre
-   las 13 h si se libera en 4 h.
+3. La autorización se da entre 6 y 8 h productivas antes de la cita. Un
+   aviso más corto aumenta el máximo conjunto: 691 posiciones con 6 h y 700 con
+   4 h, frente a 681 con 8 h (`#/ocupacion_por_aviso_h`). En el año de las 681,
+   ningún aviso permitido (hasta 9 h) lo hace caber en 673; lo cubre la regla 4.
+   El límite superior deja 1 h de holgura sobre las 13 h si se libera en 4 h.
 4. Antes de que salga el camión se comprueba que sus bastidores caben en los
    huecos libres más los vacíos que se llevará. Si no caben, se difiere el
    exceso. Los cuatro huecos de transferencia no se usan.
@@ -575,7 +581,7 @@ describe viajes de vuelta con bastidores vacíos. El
 [manual logístico de Faurecia](https://www.forvia.com/sites/default/files/2024-02/Supplier%20Logistics%20Manual%20for%20%20the%20United%20States.pdf#page=14)
 asigna la devolución a quien tenga a su cargo el transporte, así que se
 incluye en ese contrato. El balance no ensaya viajes sin retirada. En el pico,
-26 vacíos sin recoger superarían el espacio (660 + 26 frente a 673).
+26 vacíos sin recoger superarían el espacio (681 + 26 frente a 673).
 
 ### Jornada punta del frente oeste U-45-COM
 

@@ -730,10 +730,12 @@ anuales y unitarios por caso:
   `/sustituciones_ausencias_cov4`. Los importes valoran la nómina por rol del
   [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol). La
   reserva del escenario ampliado eleva la nómina a `312` personas y añade
-  **`597.674,28 €/año`** al cierre base. En sus dos trayectorias con bajas,
+  **`597.674,28 €/año`** al cierre base. En sus seis trayectorias con bajas,
   incluidas las de mantenimiento, se entregan los cupos en plazo con
-  menos de `48 h` de margen (`/criterio_entrega/contraste_con_bajas`). Los
-  picos de espera caben en `ALM-ENT` con la
+  entre `40,50` y `48,38 h` de margen (`/criterio_entrega/contraste_con_bajas` y
+  `plazo-reparto-u45.json#/casos`).
+  En cinco, los picos de espera caben en `ALM-ENT`; el otro (`312` piezas
+  frente a `300`) y la cola de cigüeñal se cubren con la
   [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
 - El traslado de preventivo de `cov3_vent` a `50 €/h` cuesta
   **`116.580,02 €/año`** más que el refuerzo interno `cov4`, sobre la nómina

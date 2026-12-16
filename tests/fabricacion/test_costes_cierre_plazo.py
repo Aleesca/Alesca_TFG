@@ -96,8 +96,8 @@ def test_ocupacion_del_reparto_sin_bajas_y_limite_de_almacen_con_bajas(modelo):
     assert sum(g.startswith("CIG_") for g in ocupacion["por_grupo"]) == 5
     assert ocupacion["por_grupo"]["lavado_culata"]["horas_medias"]["pausa_h"] == 0
     bajas = modelo["criterio_entrega"]["contraste_con_bajas"]
-    assert bajas["cumplen_plazo"] == bajas["casos"] == 2
-    assert bajas["caben_alm_ent"] == 1
+    assert bajas["cumplen_plazo"] == bajas["casos"] == 6
+    assert bajas["caben_alm_ent"] == 5
     assert bajas["pico_espera_alm_ent_piezas"] > bajas["margen_neto_alm_ent_piezas"]
 
 

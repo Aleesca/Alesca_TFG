@@ -169,6 +169,25 @@ que dan la misma dotación efectiva consultan el mismo resultado del ensayo.
 Se comprueba el conjunto de pérdidas en aluminio y, por separado, el de
 cigüeñal. Una combinación sin un contraste favorable se cuenta como riesgo.
 
+Una zona de cigüeñal con más bajas que su tolerancia individual puede recibir
+a personal de `CUL`, con estas condiciones:
+
+- Se cede como máximo a dos personas por turno.
+- Cada cesión suma una baja en `CUL`. Solo se aplica si aluminio sigue
+  sosteniendo la admisión a `54,5 pz/h` en el ensayo de capacidad con esa baja.
+- No se cede a quien cubre lavado ni recepción, y se mantiene el relevo de
+  lavado.
+- Hacen falta 15 personas de culata habilitadas en cigüeñal, cinco por equipo
+  (`cuadrante-anual-u45.json#/absentismo_y_polivalencia/matriz_minima_polivalencia/directos_acero/1`).
+  Salen de la nómina de culata: no cambian la nómina ni la dotación.
+
+Formarlas es un coste no valorado: no hay precio con fuente. Como precedente,
+Hopp, Tekin y Van Oyen (2004), «Benefits of Skill Chaining in Serial Production
+Lines with Cross-Trained Workers», *Management Science* 50(1), 83–98
+([doi:10.1287/mnsc.1030.0166](https://doi.org/10.1287/mnsc.1030.0166)),
+estudian modelos sencillos de líneas en serie con trabajo en curso limitado y
+ven potencial en formar por zonas solapadas. No tratan bajas ni esta planta.
+
 #### Recorridos y salida al aseo
 
 El ensayo supone que cada persona polivalente recorre la mitad de la distancia
@@ -412,11 +431,13 @@ con ayuda de los polivalentes. El generador conserva las bajas por especialidad
 para simular la capacidad de reparación de cada turno y su efecto en el plazo.
 
 Con `312` personas en `cov4`, la cobertura entre grupos reduce del `52,013 %`
-al `11,325 %` la proporción de turnos en riesgo directo tras aplicar reservas,
+al `4,748 %` la proporción de turnos en riesgo directo tras aplicar reservas,
 con `0,733 %` de bloqueo indirecto
 (`/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`). Con la
-misma cobertura, el `23,746 %` de los turnos queda por debajo de la referencia
-del `1 %`. El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
+misma cobertura, el `19,579 %` de los turnos queda por debajo de la referencia
+del `1 %`. La cesión de `CUL` a cigüeñal está incluida en esa cobertura
+(`.../con_matriz_minima_polivalencia/turnos_riesgo_directos_pct` y
+`.../turnos_fuera_reserva_comparacion_pct`). El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 mide cómo influyen la secuencia de pérdidas y la recuperación entre turnos en
 el plazo.
 

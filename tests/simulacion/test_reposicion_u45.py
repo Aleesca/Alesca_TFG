@@ -124,21 +124,40 @@ def test_margen_criterio_con_corte_previo_a_pausa_aplica_corte_y_despues_pausa()
 
 
 def test_tareas_cortes_y_resumen_minimos_por_grupo():
+    assert reposicion._tareas_trayectorias() == reposicion.plazo.tareas()
     tareas = reposicion._tareas_cortes()
-    assert len(tareas) == 42
+    assert len(tareas) == 24
     assert reposicion.clave_cortes(((30, 36),)) == "_j30_36h"
     assert reposicion.clave_cortes(((30, 12), (90, 12))) == "_j30_12h+j90_12h"
-    assert len(reposicion._tareas_varios_cortes([1])) == len(reposicion._tareas_varios_cortes([2])) == 8
-    assert sum(1 for t in tareas if t[2]) == 24
+    assert len(reposicion.VARIOS_CORTES) == 1
+    assert sum(1 for t in tareas if t[2]) == 6
     assert sum(1 for t in tareas if not t[2]) == 18
+    guardadas_sin_bajas = {
+        "casos": {
+            reposicion.plazo.clave_caso(r, s, False)
+            for r in reposicion.ajuste.REPARTOS_MEC
+            for s in reposicion.ajuste.SEMILLAS
+        },
+        "desabastecimiento": {
+            f"{reposicion.plazo.clave_caso(r, s, False)}{reposicion.clave_cortes(c)}"
+            for r, s, b, c in (*tareas, *reposicion.VARIOS_CORTES)
+            if not b
+        },
+    }
+    faltan_tray, faltan_cortes = reposicion._tareas_faltantes(guardadas_sin_bajas)
+    assert len(faltan_tray) == 6
+    assert len(faltan_cortes) == 6
+    assert [(r, s, b) for r, s, b, _ in faltan_tray] == [(r, s, b) for r, s, b, _ in faltan_cortes]
+    assert all(b for _, _, b, _ in faltan_tray)
+    assert all(c == ((30, 36),) for *_, c in faltan_cortes)
 
     datos_prueba = {
-        "c54.5_cov4_r70_s20261130_bajas_j30_24h": {
+        "c54.5_cov4_r70_s20261130_bajas_j30_36h": {
             "margen_criterio_h": 15.0,
             "margen_sobre_cierre_h": 19.0,
             "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
         },
-        "c54.5_cov4_r100_s20261131_bajas_j140_24h": {
+        "c54.5_cov4_r100_s20261131_bajas_j140_36h": {
             "margen_criterio_h": 14.0,
             "margen_sobre_cierre_h": 18.0,
             "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
@@ -161,11 +180,11 @@ def test_tareas_cortes_y_resumen_minimos_por_grupo():
         "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 5},
     }
     resumen = reposicion.resumir_cortes(datos_prueba)
-    assert list(resumen["24h"]) == ["con_bajas"]
-    assert resumen["24h"]["con_bajas"]["margen_criterio_min_h"] == 14.0
-    assert resumen["24h"]["con_bajas"]["caso_margen_criterio_min"] == "c54.5_cov4_r100_s20261131_bajas_j140_24h"
-    assert resumen["24h"]["con_bajas"]["todas_liberan_cupos"] is True
-    assert list(resumen["36h"]) == ["sin_bajas"]
+    assert list(resumen) == ["36h"]
+    assert list(resumen["36h"]) == ["con_bajas", "sin_bajas"]
+    assert resumen["36h"]["con_bajas"]["margen_criterio_min_h"] == 14.0
+    assert resumen["36h"]["con_bajas"]["caso_margen_criterio_min"] == "c54.5_cov4_r100_s20261131_bajas_j140_36h"
+    assert resumen["36h"]["con_bajas"]["todas_liberan_cupos"] is True
     assert resumen["36h"]["sin_bajas"]["caso_margen_criterio_min"] == "c54.5_cov4_r70_s20261130_j30_36h"
     assert resumen["36h"]["sin_bajas"]["caso_margen_sobre_cierre_min"] == "c54.5_cov4_r100_s20261131_j140_36h"
     assert resumen["36h"]["sin_bajas"]["todas_liberan_cupos"] is False

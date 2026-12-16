@@ -629,9 +629,10 @@ y los dos repartos de averías (70 % y 100 % mecánicas).
 
 **Decisión.** Se adopta el reparto de `54,5 pz/h` con `cov4`. Las seis
 trayectorias sin bajas liberan los cupos y conservan al menos `50,03 h`
-de margen. En las dos con bajas se entrega con `38,77` y `41,72 h` de margen.
-Cumplen el plazo y quedan por debajo de la referencia de seis turnos.
-Véanse `margen_h` y `deficit_liberadas` en cada caso de
+de margen. Los seis años con bajas (tres semillas por reparto) también
+liberan los cupos, con un margen mínimo de `40,50 h` (reparto 100 %, semilla
+`20261130`). Cinco quedan por debajo de la referencia de seis turnos y uno,
+con `48,38 h`, la supera. Véanse `margen_h` y `deficit_liberadas` en cada caso de
 `plazo-reparto-u45.json#/casos`. Las semillas no permiten atribuir
 una probabilidad anual al cumplimiento.
 
@@ -644,10 +645,10 @@ sus márgenes y sus límites, sin asignarle una probabilidad anual.
   años independientes. Con el
   [límite binomial exacto](https://itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm)
   del 95 % de confianza y sin fallos solo respaldan una fiabilidad del 37 %.
-  Cada escenario con bajas tiene un año. Los dos repartos de averías y los
+  Con bajas, cada reparto tiene tres años. Los dos repartos de averías y los
   años con bajas reutilizan las semillas para comparar casos y no cuentan como
   réplicas nuevas.
-- **Más semillas no cambiarían el diseño.** El menor margen es de `38,77 h` y
+- **Más semillas no cambiarían el diseño.** El menor margen es de `40,50 h` y
   no hay otra alternativa pendiente de elegir. Una campaña estrecharía el
   error estadístico y dejaría iguales las leyes de avería, el absentismo y el
   suministro, que son hipótesis. Su resultado solo valdría dentro del modelo.
@@ -660,27 +661,28 @@ sus márgenes y sus límites, sin asignarle una probabilidad anual.
   retenidos la reserva de preformas absorbe el corte y solo pierde admisión lo
   que la rebasa; si el proveedor cancela entregas, la reserva se repone con las
   citas normales y dos cortes cercanos la agotan.
-  - **Un corte por año**, desde distintas jornadas, antes y después de agosto
-    (`reposicion-u45.json#/margen_por_corte`). Todos liberan los cupos. Con
-    suministro continuo, el menor margen con la reserva del criterio es de
-    38,77 h. Con 24 h perdidas y bajas queda entre 12,1 y 18,5 h. Con 36 h
-    queda entre 13,1 y 17,1 h sin bajas y entre 0,4 y 8,8 h con bajas.
-  - **Varios cortes por año**, con las mismas horas repartidas y con bajas
-    (`#/trayectorias/desabastecimiento`, casos con `+` en la clave). Con 36 h
-    en dos o tres cortes el margen queda entre 0,8 y 3,0 h; el mismo año con
-    un solo corte de 36 h deja 0,4 h. Con 48 h en dos cortes los dos años con
-    bajas incumplen: el margen es de `-10,1` y `-9,1 h` y faltan 299 y 329
-    cigüeñales. Sin bajas, 48 h dejan 3,6 h. Solo limita el cigüeñal; con bajas
-    y 48 h, culata y tapa conservan entre 5,2 y 11,4 h.
+  - **Un corte por año** (`reposicion-u45.json#/margen_por_corte`). Sin bajas,
+    18 casos de 36 h, desde tres jornadas antes y después de agosto, liberan
+    los cupos con entre 13,1 y 17,1 h de margen. Con bajas solo se ha probado
+    un corte de 36 h, en la jornada 30, en las seis combinaciones de reparto y
+    semilla. Todas liberan los cupos y el margen va de 3,1 a 10,8 h.
+  - **Varios cortes por año.** Hay un caso vigente, sin bajas: 48 h en dos
+    cortes de 24 h dejan 3,6 h y solo limita el cigüeñal
+    (`#/trayectorias/desabastecimiento`, clave con `+`). Con bajas no hay
+    ensayo vigente de varios cortes, de cortes de 24 h ni de 48 h.
   - **Margen por pieza.** El margen del criterio empareja la entrada n-ésima
     con la salida n-ésima ordenada. Calculado con el retraso real de cada
-    pieza (`margen_por_pieza_h`) cambia entre `-0,24` y `+0,08 h` en los 16 casos
+    pieza (`margen_por_pieza_h`) cambia entre `-0,12` y `-0,03 h` en los 7 casos
     con ese dato y no altera ninguna conclusión. El criterio adoptado sigue
     siendo el emparejado.
+  - **Efecto en otras familias.** Con el corte de 36 h y bajas, el caso más
+    ajustado de tapa queda en 6,2 h (reparto 100 %, semilla `20261130`,
+    `margen_criterio_por_familia_h`). La causa no se ha analizado. En los seis
+    casos limita el cigüeñal.
 
   Son los extremos de los casos probados, no el peor caso posible ni una
-  probabilidad. Con bajas, entre 36 y 48 h perdidas el plazo deja de
-  cumplirse.
+  probabilidad. Con bajas no se ha comprobado un corte de 36 h en otra
+  jornada, ni más horas perdidas, ni varios cortes.
 
 **Coste si se quisiera retomar.** Un año tarda unos 10 min con ocho procesos
 en paralelo. Para un escenario fijado de antemano:
@@ -730,7 +732,7 @@ por bastidor quedan 300 piezas netas (`plazo-reparto-u45.json#/alm_ent`).
 Sin bajas el máximo de culata es de cuatro bastidores. Con bajas y averías
 solo mecánicas se llega a 26 (`#/casos/c54.5_cov4_r100_s20261131_bajas`).
 El cigüeñal también espera en `ALM-ENT`: llega a 29 bastidores sin bajas y a
-54 con bajas (`reposicion-u45.json#/cola_max_bastidores`). El
+73 con bajas (`reposicion-u45.json#/cola_max_bastidores`). El
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
 cruza ambas colas con las entregas y comprueba que caben.
 
@@ -758,7 +760,7 @@ disponible incluye esperas de sincronización y no equivale a personal retirable
 - `η = 0,9906` común a las tres familias, sin tasas de retrabajo ni rechazo por
   puerta. Las preformas están siempre disponibles, lo que exige cumplir las
   [condiciones de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
-- Dos trayectorias adicionales usan las bajas netas de cada turno del
+- Seis trayectorias adicionales usan las bajas netas de cada turno del
   [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol) con reservas
   para el 7,71 % de absentismo. Se descuentan las bajas de producción por
   grupo o zona y las de mantenimiento por especialidad. Las intervenciones

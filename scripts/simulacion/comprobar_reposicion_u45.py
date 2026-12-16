@@ -2,8 +2,9 @@
 
 Cruza las colas horarias de las trayectorias anuales con las entregas del DES de
 muelles y la liberación de calidad. Con ``--rehacer`` repite trayectorias y cortes;
-con ``--cortes``, solo los cortes de suministro; con ``--tanda N``, solo añade la tanda
-N de varios cortes por año a lo guardado.
+con ``--cortes``, solo los cortes de suministro; con ``--completar``, simula solo
+las trayectorias y cortes ausentes en una misma tanda de procesos y actualiza
+``plazo-reparto-u45.json`` y ``reposicion-u45.json`` sin repetir años base.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_reposicion_u45.py
@@ -43,31 +44,13 @@ PRIMERA_DESCARGA_MIN = 60
 TOLERANCIA_RECUPERACION = 2
 # Cortes de admisión sin recuperar repartidos a lo largo del año para contrastar el margen de plazo.
 # La pausa de agosto empieza tras 145 jornadas productivas (145 * 24 h); ninguna ventana de corte la cruza.
-JORNADAS_CORTE_BAJAS = (30, 90, 140, 160, 200, 230)
-CORTES_PLAZO_BAJAS_H = (24, 36)
+JORNADAS_CORTE_BAJAS = (30,)
+CORTES_PLAZO_BAJAS_H = (36,)
 JORNADAS_CORTE_SIN_BAJAS = (30, 140, 200)
 CORTES_PLAZO_SIN_BAJAS_H = (36,)
 CORTES_H = range(20, 29)
 # Varios cortes por año: (reparto, semilla, con bajas, ((jornada, horas), ...)).
-S0, S1, S2 = ajuste.SEMILLAS
-TANDAS_VARIOS_CORTES = {
-    1: (
-        (0.70, S0, True, ((30, 36),)),
-        (0.70, S0, True, ((30, 18), (200, 18))),
-        (0.70, S0, True, ((30, 12), (90, 12), (200, 12))),
-        (0.70, S0, True, ((30, 18), (33, 18))),
-        (0.70, S0, True, ((30, 24), (200, 24))),
-        (1.00, S1, True, ((30, 12), (90, 12), (200, 12))),
-        (1.00, S1, True, ((30, 24), (200, 24))),
-        (0.70, S2, False, ((30, 24), (200, 24))),
-    ),
-    2: (
-        (0.70, S0, True, ()),
-        (1.00, S1, True, ()),
-        *((0.70, S0, True, ((j, 36),)) for j in (90, 140, 160, 200)),
-        *((1.00, S1, True, ((j, 36),)) for j in (200, 90)),
-    ),
-}
+VARIOS_CORTES = ((0.70, ajuste.SEMILLAS[2], False, ((30, 24), (200, 24))),)
 # Reserva de ALM-ENT: entregas canceladas por el proveedor y cortes de camiones repetidos.
 # Cada caso da las horas del primer corte y, si hay segundo, las jornadas entre inicios y sus horas.
 JORNADA_CANCELACION = 60
@@ -105,13 +88,14 @@ class MotorConCola(ajuste.piloto.MotorPiloto):
 
 
 def trayectoria(tarea):
-    """Repite una trayectoria y devuelve sus colas por hora productiva y su duración."""
+    """Simula una trayectoria una vez y devuelve su fila de plazo y su cola horaria."""
+    motor = ajuste.piloto.MotorPiloto
     ajuste.piloto.MotorPiloto = MotorConCola
     inicio = time.perf_counter()
-    clave, fila = plazo.simular(tarea)
-    publicado = datos.load(plazo.DESTINO, pointer=f"/casos/{clave}")
-    if any(publicado[k] != fila[k] for k in ("espera_alm_ent_max", "margen_h", "h_liberacion_cupo")):
-        raise RuntimeError(f"{clave} no reproduce el resultado publicado")
+    try:
+        clave, fila = plazo.simular(tarea)
+    finally:
+        ajuste.piloto.MotorPiloto = motor
     ci, re = (int(s / 3600) for s in ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"])
     colas = {}
     for familia, tramo in COLAS.items():
@@ -123,17 +107,15 @@ def trayectoria(tarea):
                 serie[h] = max(serie[h], piezas)
         # Texto único por serie: como lista ocuparía una fila del almacén por hora.
         colas[familia] = " ".join(map(str, serie))
-    return clave, {"duracion_s": time.perf_counter() - inicio, "cola_horaria_piezas": colas}
+    return clave, fila, {"duracion_s": time.perf_counter() - inicio, "cola_horaria_piezas": colas}
 
 
 def _tareas_trayectorias():
-    tareas = [(r, s, False, False) for r in ajuste.REPARTOS_MEC for s in ajuste.SEMILLAS]
-    tareas += [(r, s, True, False) for r, s in zip(ajuste.REPARTOS_MEC, ajuste.SEMILLAS, strict=False)]
-    return tareas
+    return plazo.tareas()
 
 
 def _tareas_cortes(tareas=None):
-    """Un corte por año en jornadas repartidas: los 42 casos publicados."""
+    """Un corte por año: 18 sin bajas en jornadas repartidas y 6 con bajas en j30."""
     inicio_pausa_h = ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"][0] / 3600.0
     cortes = []
     for r, s, bajas, _ in tareas or _tareas_trayectorias():
@@ -149,19 +131,39 @@ def _tareas_cortes(tareas=None):
     return cortes
 
 
-def _tareas_varios_cortes(tandas=None):
-    return [t for n in tandas or TANDAS_VARIOS_CORTES for t in TANDAS_VARIOS_CORTES[n]]
+def _tareas_faltantes(guardadas):
+    trayectorias = [
+        t for t in _tareas_trayectorias() if plazo.clave_caso(*t[:3]) not in guardadas["casos"]
+    ]
+    cortes = [
+        t
+        for t in _tareas_cortes() + list(VARIOS_CORTES)
+        if f"{plazo.clave_caso(*t[:3])}{clave_cortes(t[3])}" not in guardadas["desabastecimiento"]
+    ]
+    return trayectorias, cortes
 
 
-def rehacer(*, solo_cortes=False, tandas=None):
-    """Repite trayectorias y cortes; con ``tandas``, solo esas tandas de varios cortes, que se añaden."""
-    if tandas:
+def rehacer(*, solo_cortes=False, completar=False):
+    """Repite trayectorias y cortes; con ``completar``, solo añade lo pendiente."""
+    if completar:
         guardadas = datos.load(DESTINO, pointer="/trayectorias")
+        faltan_tray, faltan_cortes = _tareas_faltantes(guardadas)
         with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-            nuevos = dict(pool.map(con_desabastecimiento, _tareas_varios_cortes(tandas)))
-        return {**guardadas, "desabastecimiento": {**guardadas["desabastecimiento"], **nuevos}}
+            fut_tray = [pool.submit(trayectoria, t) for t in faltan_tray]
+            fut_cortes = [pool.submit(con_desabastecimiento, t) for t in faltan_cortes]
+            res_tray = [f.result() for f in fut_tray]
+            nuevos_cortes = dict(f.result() for f in fut_cortes)
+        nuevas_filas = {k: fila for k, fila, _ in res_tray}
+        nuevas_tray = {k: info for k, _, info in res_tray}
+        if nuevas_filas:
+            plazo.guardar(datos.load(plazo.DESTINO, pointer="/casos"), nuevas_filas)
+        return {
+            **guardadas,
+            "casos": {**guardadas["casos"], **nuevas_tray},
+            "desabastecimiento": {**guardadas["desabastecimiento"], **nuevos_cortes},
+        }
     tareas = _tareas_trayectorias()
-    cortes = _tareas_cortes(tareas) + _tareas_varios_cortes()
+    cortes = _tareas_cortes(tareas) + list(VARIOS_CORTES)
     with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
         if solo_cortes:
             guardadas = datos.load(DESTINO, pointer="/trayectorias")
@@ -169,8 +171,10 @@ def rehacer(*, solo_cortes=False, tandas=None):
             duracion = guardadas["duracion_total_s"]
         else:
             inicio = time.perf_counter()
-            casos = dict(pool.map(trayectoria, tareas))
+            res_tray = list(pool.map(trayectoria, tareas))
             duracion = time.perf_counter() - inicio
+            plazo.guardar({}, {k: fila for k, fila, _ in res_tray})
+            casos = {k: info for k, _, info in res_tray}
         desabastecidos = dict(pool.map(con_desabastecimiento, cortes))
     return {
         "procesos": ajuste.PROCESOS_MAX,
@@ -632,13 +636,15 @@ if __name__ == "__main__":
     grupo.add_argument("--rehacer", action="store_true")
     grupo.add_argument("--cortes", action="store_true")
     grupo.add_argument(
-        "--tanda", type=int, choices=sorted(TANDAS_VARIOS_CORTES), help="solo añade esa tanda de varios cortes"
+        "--completar",
+        action="store_true",
+        help="simula solo las trayectorias y cortes ausentes y actualiza plazo y reposición",
     )
     args = parser.parse_args()
-    if args.tanda:
+    if args.completar:
         # Solo añade los casos: el resto del análisis se rehace sin flags.
         guardado = datos.load(DESTINO)
-        guardado["trayectorias"] = rehacer(tandas=(args.tanda,))
+        guardado["trayectorias"] = rehacer(completar=True)
         guardado["margen_por_corte"] = resumir_cortes(guardado["trayectorias"]["desabastecimiento"])
         datos.save(DESTINO, guardado, ensure_ascii=False)
     else:
