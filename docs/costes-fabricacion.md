@@ -653,7 +653,7 @@ en `/consolidacion/base_estricto_equipos` y los extremos conjuntos en
   `0,1177 €/kWh`, `−27,84 %`). El consumo de esas cargas se estima aparte en los
   [costes complementarios](#costes-complementarios-del-cierre).
 - **Solapamientos en preformas (Bloque 1) y efecto del Hito 1 (`+307` preformas):**
-  la capa de preformas supone el **`89,30 %`** del total consolidado de planta. En
+  la capa de preformas supone el **`89,32 %`** del total consolidado de planta, el cociente de `capa_1_preformas` sobre `fabricacion_en_planta_total`. En
   cigüeñal, a partir del desglose conciliado de `calcular_costes_preformas.py`,
   el `+QT` presupuestado aparte representa **`5.650.443,82 €/año`**
   (`18,83 €/pieza buena`) y los servicios totales de origen (`+QT + 3.1 + MT/UT`)
