@@ -24,6 +24,12 @@ def test_el_complemento_no_repite_lo_ya_valorado_ni_anualiza_la_formacion_inicia
         cierre["cierre_cov4_base"]["eur_ano"]["total_planta"])
 
 
+def test_la_rotacion_cubre_los_tres_turnos_sin_superar_la_jornada(modelo):
+    acceso = modelo["partidas"]["acceso_y_seguridad"]
+    n, jornada = acceso["vigilantes_en_rotacion"], acceso["jornada_convenio_h"]
+    assert (n - 1) * jornada < acceso["horas_ano"] <= n * jornada
+
+
 def test_un_vigilante_cubre_el_peor_escenario_de_llegadas(modelo):
     peor = modelo["partidas"]["acceso_y_seguridad"]["peor_escenario"]
     # El escenario combinado supera las 30 citas y aun así el puesto no se satura.

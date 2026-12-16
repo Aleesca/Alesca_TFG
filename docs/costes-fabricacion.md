@@ -810,7 +810,16 @@ camiones y ordene su entrada. Se mantiene en los cierres porque entonces trabaja
 contratas del preventivo externo. La descarga y la carga siguen a cargo de los dos
 conductores por turno.
 
-- *Dotación.* Se adopta un solo vigilante, sin auxiliares propios. Se contrasta con el
+- *Rotación.* Es un puesto, no una persona. Hay un vigilante en cada uno de los tres
+  turnos de 8 h y lo cubren cinco en rotación
+  (`/partidas/acceso_y_seguridad/vigilantes_en_rotacion`), porque con cuatro se
+  superaría la jornada anual del convenio. Una secuencia posible es de dos mañanas, dos
+  tardes, dos noches y cuatro días libres. Durante unas vacaciones los otros cuatro
+  cubren el puesto. Para no pasar de las `176 h` mensuales del cuadrante anual
+  (art. 52), los 31 días de vacaciones se parten en dos. El cuadrante, las bajas y los
+  relevos corresponden a la empresa contratada. La tarifa se paga por hora de
+  servicio, así que el coste ya incluye a los cinco.
+- *Dotación por turno.* Basta un vigilante a la vez, sin auxiliares propios. Se contrasta con el
   escenario combinado del [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com),
   el peor de los ensayados, con retrasos y camiones sin cita
   (`/partidas/acceso_y_seguridad/peor_escenario`). Se toman `10 min` por registro, el

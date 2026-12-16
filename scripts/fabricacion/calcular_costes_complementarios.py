@@ -1,5 +1,6 @@
 """Estima garita, formación, recambios, herramienta y energía que el cierre en plazo no valora (V300000)."""
 
+import math
 import sys
 from pathlib import Path
 
@@ -97,10 +98,14 @@ def _calcular_acceso(calendario):
     vigilancia = round(laborables * dia["laborable"] + (365 - laborables) * dia["festivo"], 2)
     inversion = _tramo(*(c + BARRERAS * b for c, b in zip(CASETA_EUR, BARRERA_EUR)))
     coeficiente = emplazamiento.LIS["muelles"][0]
+    horas = 365 * sum(HORAS_DIA.values())
+    vigilantes = math.ceil(horas / JORNADA_VIGILANTE_H)
     return {
-        "puestos": 1,
-        "horas_ano": 365 * 24,
-        "vigilantes_equivalentes": round(365 * 24 / JORNADA_VIGILANTE_H, 2),
+        "vigilantes_por_turno": 1,
+        "vigilantes_en_rotacion": vigilantes,
+        "horas_ano": horas,
+        "horas_ano_por_vigilante": round(horas / vigilantes, 1),
+        "jornada_convenio_h": JORNADA_VIGILANTE_H,
         "peor_escenario": {caso: _ocupar_garita(t) for caso, t in REGISTRO_CAMION_MIN.items()},
         "vigilancia_eur_ano": vigilancia,
         "caseta_y_barreras_inversion_eur": inversion,
