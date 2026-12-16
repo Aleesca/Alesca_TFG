@@ -623,6 +623,8 @@ en `/consolidacion/base_estricto_equipos` y los extremos conjuntos en
   la flota `AGV/AMR` (`4.3`), `11,2411` equivalentes trabajan sobre `18` activos
   base (`62,45 %`) y `23` físicos (`48,87 %`); los `5` standby `N+1` suponen
   `50.485,10 €/año` (`35.527,80 €` amortización + `14.957,30 €` licencia `AMS`).
+  No se ha ensayado retirar una máquina en cada etapa, así que la inversión y la
+  subactividad pueden estar sobreestimadas.
 - **Laboral directo.** El redondeo a nómina entera pasa de `251,16` equivalentes
   a `253` personas (`/subactividad/laboral_directo`). Los relevos presenciales
   directos consumen `352,5 h` y dejan `2.909,5 h` de margen contratado antes

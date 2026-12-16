@@ -751,12 +751,16 @@ disponible incluye esperas de sincronización y no equivale a personal retirable
   en el que la
   [campaña larga](#campaña-larga-continua-de-18000-entradas-por-familia-en-u-45-com)
   muestra deriva.
+- El plazo no cubre una avería grave justo antes del cierre que consuma todo el
+  margen. El sesgo es ligeramente favorable.
 - El preventivo ocupa técnicos pero no para máquinas. Se programa hasta 5.640 h
   sin contar la pausa de agosto, mientras que el vaciado previo cuenta como
   presencia, así que la parte que corresponde a esas horas cae después del
   corte. El sesgo es ligeramente favorable y pequeño frente al margen.
 - `η = 0,9906` común a las tres familias, sin tasas de retrabajo ni rechazo por
-  puerta. Las preformas están siempre disponibles, lo que exige cumplir las
+  puerta. Si en planta hubiera retrabajos frecuentes, ocuparían capacidad que el
+  ensayo no descuenta, así que el sesgo es favorable al plazo. Las
+  preformas están siempre disponibles, lo que exige cumplir las
   [condiciones de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
 - Seis trayectorias adicionales usan las bajas netas de cada turno del
   [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol) con reservas

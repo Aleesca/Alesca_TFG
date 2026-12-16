@@ -844,7 +844,9 @@ bastidores en ambos casos. Una fila solo admite `4` con esa holgura. El
 (al este, `x = 98,6–99,8`, `y = 5,0–9,3`) y `2` desde `TRUNK-S-AL` (al sur,
 `x = 95,8–97,9`, `y = 5,0–6,2`). Cada uno sale sin mover otro ni atravesar otro
 recinto. Faltan la anchura de maniobra del equipo y la regla de parada en esos
-pasillos (`--pointer /retencion_q_tap`).
+pasillos (`--pointer /retencion_q_tap`). El piloto solo
+ensaya una avería de la CMM de `45 min`: una parada mucho más larga podría llenar
+los `6` bastidores y bloquear la descarga de tapa.
 
 ## Entradas de dimensionamiento para el cigüeñal
 
