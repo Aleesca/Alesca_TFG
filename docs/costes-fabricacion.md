@@ -116,6 +116,9 @@ estructura comercial y corporativa ajena al coste de fabricación en planta:
   manutención interna forma parte de la planta).
 - Precio de venta, margen comercial y gastos generales corporativos ajenos a
   fabricación.
+- Proyecto de obra y de instalaciones industriales: acometidas, protección contra
+  incendios, estudio geotécnico, tasas y honorarios técnicos de redacción y dirección.
+  La nave solo se valora de forma agregada en el bloque 4.1.
 
 Queda fuera de este documento cualquier edición en `TFG_Memoria/`.
 
@@ -271,7 +274,7 @@ El [cálculo reproducible](../scripts/fabricacion/calcular_costes_energia.py) pu
 - **OP-80, calefacción:** `96 kW` durante `4.500 s` térmicos por cesta de `36` cigüeñales. El techo de entradas entre 36 da `8.430` cestas, incluida la última parcial como ciclo completo: **`1.011.600 kWh/año`**. Los `540 s` auxiliares son carga y descarga; las tres unidades ya se reparten las cestas. La regulación durante la meseta está pendiente y la conexión puede superar los 96 kW publicados de calefacción.
 - **CUL-03, secado:** ventilador de `2,2 kW` y calentador de `24 kW` durante los `60 s/pieza` de secado de la [ruta de culata](rutas-fabricacion.md), con las potencias del censo de maquinaria especial: **`132.511,30 kWh/año`**. Se supone plena potencia durante la fase; no se aplican los `200 s` del ciclo ni los `230 s` de cámara, y no se multiplica por las cuatro cámaras.
 
-El total cuantificado es **`1.144.111,30 kWh/año` (`1.144,111 MWh/año`)**. Se aplica la banda IC (`500` a menos de `2.000 MWh/año`) de [Eurostat nrg_pc_205](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table?lang=en), España, `2026-S1`, columna `X_VAT`, sin IVA ni impuestos recuperables, consultada el `2026-12-12`: **`0,1631 €/kWh`** y **`186.604,55 €/año`** para estas dos cargas. Los precios `X_VAT` por banda son IA `0,1286`, IB `0,2417`, IC `0,1631`, ID `0,1336`, IE `0,1177`, IF `0,0917` e IG `0,0777 €/kWh`; límites superiores excluidos `20`, `500`, `2.000`, `20.000`, `70.000` y `150.000 MWh/año`, respectivamente. `0,1604 €/kWh` corresponde a `I_TAX` de ID y no se aplica. La banda se selecciona con el total parcial, no con el de la planta. Podría cambiar si entran baños, nave o recarga con una potencia eléctrica de fase. Los husillos no entran por esa vía.
+El total cuantificado es **`1.144.111,30 kWh/año` (`1.144,111 MWh/año`)**. Se aplica la banda IC (`500` a menos de `2.000 MWh/año`) de [Eurostat nrg_pc_205](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table?lang=en), España, `2026-S1`, columna `X_VAT`, sin IVA ni impuestos recuperables, consultada el `2026-12-12`: **`0,1631 €/kWh`** y **`186.604,55 €/año`** para estas dos cargas. Los precios `X_VAT` por banda son IA `0,1286`, IB `0,2417`, IC `0,1631`, ID `0,1336`, IE `0,1177`, IF `0,0917` e IG `0,0777 €/kWh`; límites superiores excluidos `20`, `500`, `2.000`, `20.000`, `70.000` y `150.000 MWh/año`, respectivamente. `0,1604 €/kWh` corresponde a `I_TAX` de ID y no se aplica. La banda se selecciona con el total parcial, no con el de la planta. La estimación del resto de cargas, con su propia banda, está en los [costes complementarios](#costes-complementarios-del-cierre).
 
 La **acometida parcial identificada** es `1.800 kW`, correspondientes a `50` VMC con `36 kW` de acometida base cada una. No representa la demanda ni la conexión total de la planta ni se convierte en consumo. Los `288 kW` de calefacción de los tres hornos son potencia instalada, no la potencia que multiplica cada cesta. La hipótesis de `6 kW` por punto para `23` vehículos físicos da `138 kW`; no es demanda y no se multiplica por las `5.640 h/año`. El cálculo de cargas, simultaneidad, potencia total de conexión y redes corresponde al proyecto de instalaciones.
 
@@ -293,7 +296,15 @@ Cálculo reproducible en [`calcular_costes_emplazamiento_nave.py`](../scripts/fa
 - **Nivel 1:** parcela **`I-12`** en Tarancón (`RC 2748501WK0224N`, `79.281 m²`, **`4.520.000,00 €`**, `57,01 €/m²` LoopNet `2026-10-21`); edificación **`U-45`** (`193,0 × 125,2 m`, huella PB `24.163,60 m²` = **`23.203,60 m²`** nave `10,0–10,5 m` libres + **`960,00 m²`** PB `SUP-08`, más `1.440,00 m²` en `P2+P3` → **`2.400,00 m²`** `SUP-08` y **`25.603,60 m²`** totales); implantación **Tipo A base** (`44.151,20 m²` → **`19.987,60 m²`** exterior urbanizado con `274` plazas y **`4` muelles** (`2 IN + 2 OUT` en frentes de `12 m`) y `2` plazas de espera de pesados; sensibilidad de aparcamiento con `21.915,60 m²` de exterior / `334` plazas de turismos; las `4` esperas de pesados se recomiendan para incidencias en el [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com); resto parcela `35.129,80 m²` incl. reserva `6.562 m²`); referencia agregada informativa `900.000` buenas/año sin reparto.
 - **CAPEX y anualización LIS (`Ley 27/2014` art. 12.1.a, `#/totales_planta_base/central`):** **CAPEX total planta = `20.710.817,55 €`** (`18.229.469,43–23.192.165,68 €`), con **`16.190.817,55 €`** amortizables (suelo `4.520.000,00 €` no amortizable; nave `U-45` COACM 2026 `11.332.081,35 €` al `3,0 %`; `SUP-08` `1.875.363,84 €` al `2,0 %`; urbanización Quostra 2026 `2.497.450,62 €` en `Pavimentos` `6,0 %`; `4` muelles `90.000,00 €` al `10,0 %`; ICIO Tarancón `3,00 %` = `395.921,74 €` capitalizado según NRV 2.ª PGC). **Amortización anual = `549.610,45 €/año`** (`442.072,96–657.147,95 €/año`; ref. informativa agregada `0,61 €/pieza`). El **AJD CLM (`1,50 %` = `67.800,00 €`)** queda fuera de CAPEX (`#/nota_ajd_clm_no_incluido_eur`).
 - **Sensibilidades y contraste (`#/sensibilidades`, `#/contraste_mercado_no_adoptado`):** `Tipo A` cerrada (`+246.976,80 €` / `+14.818,61 €/año`), `6` muelles parcial (`+291.976,80 €` / `+19.318,61 €/año`), COACM sin `C_gp = 0,90` (`+1.504.489,56 €` / `+42.998,42 €/año`), `SUP-08` al `3,0 %` (`+19.226,42 €/año`), urbanización `Obra civil` `2,0 %` (`−102.416,46 €/año`) y períodos máx. LIS (`−279.728,34 €/año`). Cinco naves de mercado local (`97,44–755,01 €/m²`) quedan como contexto no adoptado por falta de superficie/altura.
-- **Exclusiones:** acometidas exteriores, PCI/RSCIEI (`RD 164/2025`), geotécnico/cimentaciones, tasas `OF-02`/`OF-27` sin texto consolidado, honorarios técnicos (Ley `25/2009`), fiscalidad/notaría del suelo, suelo remanente y bloques `4.2`..`4.4`. Consulta: `buscar_contexto.py --leer results/costes/costes-emplazamiento-nave-v300000.json --pointer /totales_planta_base/central` (y `/sensibilidades`, `/trazabilidad_niveles`, `/fuentes`).
+- **Exclusiones:** acometidas exteriores, PCI/RSCIEI (`RD 164/2025`), geotécnico/cimentaciones, tasas `OF-02`/`OF-27` sin texto consolidado, honorarios técnicos (Ley `25/2009`), fiscalidad/notaría del suelo, suelo remanente y bloques `4.2`..`4.4`. Consulta: `buscar_contexto.py --leer results/costes/costes-emplazamiento-nave-v300000.json --pointer /totales_planta_base/central` (y `/sensibilidades`, `/trazabilidad_niveles`).
+- **Fuentes (consulta `2026-12-06`):**
+  - Nave: módulos [COACM 2026](https://www.coacm.es/files/documentacion/documentos/nvprem-2026.pdf), con contraste de [Quostra, naves](https://quostra.com/es-es/blog/coste-construccion-m2/coste-naves-industriales) y [EY, coste logístico 2026](https://www.ey.com/es_es/newsroom/2026/09/la-escasez-de-suelo-y-activos-modernos-marca-el-pulso-del-mercado-logistico-vasco).
+  - Oficinas, urbanización y muelles: [Quostra, oficinas](https://quostra.com/es-es/blog/coste-construccion-m2/coste-oficinas-m2) y [Quostra, plataformas logísticas](https://quostra.com/es-es/blog/coste-construccion-m2/coste-plataforma-logistica). Los muelles se contrastan con el [pliego](https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?DocumentIdParam=DjEymR3xYic6VHsypKuTeJHei%2BUXeNBEWc3d4WjSgDg47CaE2OlquJxJLsWgDQl60IarNAy6xwPP29YrmVtoawmjw8bCzvcAJWxxJP5L8SzVTD3T98KC0nSgQFM0q%2B5s&cifrado=QUC1GjXXSiLkydRHJBmbpw%3D%3D) y las [prescripciones técnicas](https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?DocumentIdParam=I8DgCAoIscPUdciFiIjWj8KVsLM5ZHAY3RBeTFuapwfC4B24CJ67Ep4Cey3QI6MgcoObGEfM5OvxwCTJIrulekxYlU73B50KeLVGIXeAl8dt/o8fNevwsujgRzaBbugn&cifrado=QUC1GjXXSiLkydRHJBmbpw%3D%3D) de TRAGSA TSA0080831 (solo suministro).
+  - Exteriores, precios de CYPE: [firme flexible](https://generadordeprecios.info/espacios_urbanos/Firmes_y_pavimentos_urbanos/Secciones_de_firme/Flexible/Firme_flexible.html), [rodadura](https://www.generadordeprecios.info/espacios_urbanos/Firmes_y_pavimentos_urbanos/Pavimentos_urbanos/Bituminosos/MPB010_Pavimento_de_mezcla_bituminosa_cont.html), [solera](https://generadordeprecios.info/obra_nueva/Revestimientos_y_trasdosados/Pavimentos/RSI_Sistemas_de_pavimentos_industr/RSI003_Solera_de_hormigon_de_alta_resisten.html) y vallado [simple](https://www.generadordeprecios.info/obra_nueva/Urbanizacion_interior_de_la_parcela/Cerramientos_exteriores/Mallas_metalicas/UVT010_Vallado_de_parcela__de_malla_de_sim.html) y [electrosoldado](https://www.generadordeprecios.info/obra_nueva/Urbanizacion_interior_de_la_parcela/Cerramientos_exteriores/Mallas_metalicas/UVT030_Vallado_de_parcela__de_malla_electr.html).
+  - Amortización y activación: [Ley 27/2014, art. 12.1.a](https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328); [RD 634/2015, art. 3.2](https://www.boe.es/buscar/act.php?id=BOE-A-2015-7771); [PGC, NRV 2.ª](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19884); [resolución del ICAC de 2013](https://www.boe.es/buscar/act.php?id=BOE-A-2013-2557).
+  - Contrata, ICIO, AJD e IVA: [RD 1098/2001, art. 131](https://www.boe.es/buscar/act.php?id=BOE-A-2001-19995); [ordenanza n.º 18 de Tarancón](https://nuevaweb.tarancon.es/wp-content/uploads/2022/08/7.pdf) y su [modificación provisional de 2026](https://oficius.es/informacion-oficial/cuenca/2026-11-20/aprobacion-inicial-ordenanza-fiscal-no-18-reguladora-impuesto-construcciones-instalaciones-obras-icio-5R378R), que no cambia el tipo; [RDL 2/2004, art. 102](https://www.boe.es/buscar/act.php?id=BOE-A-2004-4214); [Ley 8/2013 de Castilla-La Mancha, art. 21](https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368); [Ley 37/1992](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740).
+  - Exclusiones: [OF-02](https://www.tarancon.es/wp-content/uploads/2015/08/OF-02-TASA-LICENCIAS-URBANISTICAS.pdf), [OF-27](https://www.tarancon.es/wp-content/uploads/2015/08/OF-27-ORDENANZA-TASA-ACTUACIONES-URBANISTICAS.pdf) y [Ley 25/2009](https://www.boe.es/buscar/act.php?id=BOE-A-2009-20725).
+  - Naves de mercado no adoptadas: [San Juan, Tarancón, 649 m²](https://www.habitaclia.com/comprar/industrial/tarancon/9c8aea9d-0e49-44f4-9fc2-8fa8ea166b19/d), [Antonio Machado, Tarancón, 305 m²](https://www.fotocasa.es/de/kaufen/geschaftsraum/tarancon/tarancon/187199823/d), [La Mancha Alta, Tarancón, 6.144 m²](https://www.habitaclia.com/comprar/industrial/tarancon/ddc00c1a-8920-4b46-84e9-03116f527a74/d), [Villares del Saz, 771 m²](https://www.pisos.com/comprar/nave_industrial-villares_del_saz_centro_urbano-62530607410_100500/), [Villares del Saz, 2.771 m²](https://www.pisos.com/comprar/nave_industrial-villares_del_saz_centro_urbano-66758274717_106100/).
 
 ### Patio oeste y vial PCI de I-12
 
@@ -480,7 +491,7 @@ El [cálculo anual](../scripts/fabricacion/calcular_costes_mantenimiento.py) pub
 | Calibración externa del rugosímetro | 334,62 | 334,62 |
 | **Total parcial 4.4** | **314.318,84** | **558.535,98** |
 
-**Conciliación con la inversión.** Los 104 activos del [plan de preventivo](dimensionado-plantilla.md) tienen una referencia de adquisición. Las 79 máquinas se reparten entre las 51 de 4.2a y las 28 de 4.2b. Los 25 vehículos incluyen 23 unidades del parque automatizado y dos contrapesadas residuales. El cálculo contrasta las ocho familias de `data/fabricacion/resultados/cobertura-turno-u45.json#/mantenimiento/plan_preventivo_estimado/familias` con las cantidades valoradas. Los cuatro auxiliares iniciales y los seis equipos adicionales de SUP-03 quedan identificados aparte en `/auxiliares_sin_horas_asignadas`. El plan carece de tiempos de mantenimiento y calibración para ellos. No se extrapolan horas de máquinas de producción. Para el rugosímetro SJ-310 se supone una calibración externa al año con la [tarifa de Hoffmann Group para ese modelo](https://www.hoffmann-group.com/ES/es/hoe/p/499207-SJ310), 334,62 € por pieza con patrones de rugosidad, sin envío ni acreditación declarada. La página indica a la vez «más IVA» e «incl. IVA», y un plazo de tres a cuatro semanas. Para la CMM, la balanza de 0,01 mg, el banco de preajuste y la estufa no se ha localizado una tarifa pública verificable para ese equipo. Las lunetas y demás accesorios se asocian a su máquina. La cobertura económica de las máquinas no implica que todos sus accesorios o repuestos estén valorados.
+**Conciliación con la inversión.** Los 104 activos del [plan de preventivo](dimensionado-plantilla.md) tienen una referencia de adquisición. Las 79 máquinas se reparten entre las 51 de 4.2a y las 28 de 4.2b. Los 25 vehículos incluyen 23 unidades del parque automatizado y dos contrapesadas residuales. El cálculo contrasta las ocho familias de `data/fabricacion/resultados/cobertura-turno-u45.json#/mantenimiento/plan_preventivo_estimado/familias` con las cantidades valoradas. Los cuatro auxiliares iniciales y los seis equipos adicionales de SUP-03 quedan identificados aparte en `/auxiliares_sin_horas_asignadas`. El plan carece de tiempos de mantenimiento y calibración para ellos. No se extrapolan horas de máquinas de producción. Para el rugosímetro SJ-310 se supone una calibración externa al año con la [tarifa de Hoffmann Group para ese modelo](https://www.hoffmann-group.com/ES/es/hoe/p/499207-SJ310), 334,62 € por pieza con patrones de rugosidad, sin envío ni acreditación declarada. La página indica a la vez «más IVA» e «incl. IVA», y un plazo de tres a cuatro semanas. La balanza y la estufa se valoran en los [costes complementarios](#costes-complementarios-del-cierre). Para la CMM y el banco de preajuste no se ha localizado una tarifa pública verificable. Las lunetas y demás accesorios se asocian a su máquina. La cobertura económica de las máquinas no implica que todos sus accesorios o repuestos estén valorados.
 
 **Preventivo.** Las 4.844 h/año del [plan de cobertura](dimensionado-plantilla.md) comprenden 4.344 h de proceso y 500 de manutención sobre 104 activos. Se conservan completas, incluidas las campañas OEM y FEM, aunque solo parte del parque tenga precio de compra. Las 4.148,5 h en turno y los tres mantenedores propios por turno permanecen en el Bloque 2. [Industrial Laborum, tarifa de asistencia](https://www.industriallaborum.com/es/manutencao/) publica 50 €/h ordinaria y 75 €/h de sábado. Se aplican como extremos para parada programada y trabajo extraordinario sin conocer su mezcla. Se presupone tarifa neta de técnico industrial ibérico, sin suplemento específico del fabricante.
 
@@ -495,7 +506,7 @@ El [cálculo anual](../scripts/fabricacion/calcular_costes_mantenimiento.py) pub
 | Portaherramientas VMC y taladrado | 53 × 30 posiciones cada 5–3 años | [Unceta BT40 ER32](https://www.unceta.es/productos/portaherramientas-y-accesorios/portapinzas/portapinzas-er32-bt40-corto-zidC02001000032), oferta y lista de 43,00–55,88 €/ud |
 | Portaherramientas de torno | 3 × 12 posiciones cada 5–3 años | [Haas BOT10 04-0082](https://www.haastooling.com/p/04-0082), oferta y lista de 364,97–404,95 USD/ud |
 
-Se supone una posición ocupada por cada alojamiento del almacén o torreta. Se valora el cuerpo por un modelo representativo, sin duplicar posiciones por el cuarto eje ni contar filos, pinzas o la adaptación del ATC. Unceta declara G6,3 a 15.000 min⁻¹ para el portapinzas. Quedan sin acreditar el equilibrado del conjunto montado, la compatibilidad de cada mango y la medida de rueda. El [programa Haas VMC](https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/vmc-maintenance-schedule.html) distingue cambio bienal de aceite y limpieza semestral del depósito y filtro. La limpieza no implica sustituir el conjunto. La reconstrucción de husillos aporta 22.089,28–66.267,83 €/año: es una provisión de reparación contratada, no un repuesto comprado anualmente ni una vida garantizada. El precio orientativo para VF no acredita compatibilidad del husillo Lagun ni incluye instalación; no se añaden horas al preventivo programado y faltan desmontaje, montaje y paradas asociadas. La cesta sigue siendo parcial: faltan recambios específicos de lunetas, transportadores, centros combinados y rectificadoras, baterías de robots e instrumentación auxiliar. Tampoco se extrapolan los portaherramientas de VMC a los turn-mill de OP-30–50 ni la emulsión al aceite segregado de rectificado.
+Se supone una posición ocupada por cada alojamiento del almacén o torreta. Se valora el cuerpo por un modelo representativo, sin duplicar posiciones por el cuarto eje ni contar filos, pinzas o la adaptación del ATC. Unceta declara G6,3 a 15.000 min⁻¹ para el portapinzas. Quedan sin acreditar el equilibrado del conjunto montado, la compatibilidad de cada mango y la medida de rueda. El [programa Haas VMC](https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/vmc-maintenance-schedule.html) distingue cambio bienal de aceite y limpieza semestral del depósito y filtro. La limpieza no implica sustituir el conjunto. La reconstrucción de husillos aporta 22.089,28–66.267,83 €/año: es una provisión de reparación contratada, no un repuesto comprado anualmente ni una vida garantizada. El precio orientativo para VF no acredita compatibilidad del husillo Lagun ni incluye instalación; no se añaden horas al preventivo programado y faltan desmontaje, montaje y paradas asociadas. La cesta sigue siendo parcial y su diferencia con un gasto global de recambios se estima en los [costes complementarios](#costes-complementarios-del-cierre): faltan recambios específicos de lunetas, transportadores, centros combinados y rectificadoras, baterías de robots e instrumentación auxiliar. Tampoco se extrapolan los portaherramientas de VMC a los turn-mill de OP-30–50 ni la emulsión al aceite segregado de rectificado.
 
 **Recambios sin tarifa aplicable.** El [listado de MiR](https://www.rg-group.com/store/images/document/MIR/MiR_spare_parts_listing.pdf#page=18) identifica batería y ruedas del MiR1350, sin demostrar compatibilidad con los nueve MiR1200 de referencia. Los [rodillos para lunetas de cigüeñal](https://basilegmbh.com/product/rollers-for-steady-rests/) carecen de tarifa. La luneta completa de 4.2b y el transportador inicial de 4.2a no sirven como precio de los rodillos o de la cadena. Faltan la configuración de los dos husillos del centro combinado y la especificación del medio filtrante para el aceite CBN.
 
@@ -633,16 +644,8 @@ en `/consolidacion/base_estricto_equipos` y los extremos conjuntos en
   ya están incluidos en la base cuantificada). A `1.144,111 MWh/año` le faltan
   `855,889 MWh/año` para cruzar el umbral de banda de `IC` (`0,1631`) a `ID`
   (`2.000 MWh/año`, `0,1336 €/kWh`, `−18,09 %`) y luego a `IE` (`20.000 MWh/año`,
-  `0,1177 €/kWh`, `−27,84 %`). *Sensibilidad ilustrativa (sin alterar la base):*
-  los umbrales reales de `2.000` (`ID`) y `20.000 MWh/año` (`IE`) implican
-  `267.200` y `2.354.000 €/año` (con puntos intermedios ilustrativos de `5.000`
-  y `10.000 MWh/año` en `668.000` y `1.336.000 €/año`). Aplicar factores
-  ilustrativos de `15 %`, `30 %` y `50 %` en `5.640 h/año` sobre `2.326,7 kW`
-  censados excluidos (suma heterogénea de capacidades de acometida, potencias
-  mecánicas en eje y puntos de recarga sin `OP-70`, `OP-30-50`, `OP-90`, `OP-120`,
-  `OP-130`, `SUP-03` ni nave, usada solo como orden de magnitud) daría
-  `3.112–7.705 MWh/año` en banda `ID` (`415.829,87–1.029.442,11 €/año`,
-  `+229.225` a `+842.838 €/año`).
+  `0,1177 €/kWh`, `−27,84 %`). El consumo de esas cargas se estima aparte en los
+  [costes complementarios](#costes-complementarios-del-cierre).
 - **Solapamientos en preformas (Bloque 1) y efecto del Hito 1 (`+307` preformas):**
   la capa de preformas supone el **`89,30 %`** del total consolidado de planta. En
   cigüeñal, a partir del desglose conciliado de `calcular_costes_preformas.py`,
@@ -767,8 +770,9 @@ El coste del traslado se imputa a `comun_planta`. En el reparto adoptado,
 - **Consumibles:** lo cubierto es el
   [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000)
   (`/conciliaciones/consumibles_y_reposicion_riesgo_31/cubierto_en_bloque_4_4_eur_ano`).
-  Filos y muelas, recambios específicos, gestión de baños y preventivo de
-  auxiliares quedan excluidos sin coste cero
+  Filos y muelas, recambios específicos y retirada de baños se estiman en los
+  [costes complementarios](#costes-complementarios-del-cierre). El preventivo de
+  auxiliares queda excluido sin coste cero
   (`/conciliaciones/consumibles_y_reposicion_riesgo_31/excluido_sin_coste_cero`).
 - **Alcance de proveedor:** el peso de las preformas y los servicios de origen,
   en la base y a los cupos de cierre, están en
@@ -790,10 +794,164 @@ El coste del traslado se imputa a `comun_planta`. En el reparto adoptado,
   DES lo modela como manual. La disponibilidad incluye espera de
   sincronización y variabilidad, por lo que su valoración no es un ahorro.
 
+### Costes complementarios del cierre
+
+[`calcular_costes_complementarios.py`](../scripts/fabricacion/calcular_costes_complementarios.py)
+publica `results/costes/costes-complementarios-v300000.json`. Estima partidas que
+`cierre_cov4_base` no valora o solo cubre en parte y las suma aparte, sin modificar
+la base ni repartirlas por familia. Es una estimación de Nivel 3 con extremos de
+escenario. Cuando no hay una estimación central propia, la base es el punto medio.
+
+- Complemento: `/complemento_eur_ano`, y su peso en
+  `/complemento_sobre_transformacion_pct`.
+- Cierre ampliado: `/cierre_cov4_ampliado_eur_ano`. Se calcula a partir del cierre
+  publicado, así que hay que repetir el cálculo cuando ese cierre cambie.
+- Partidas: `/partidas`. Lo que sigue sin precio está en
+  `/excluido_sin_coste_cero`.
+
+Para el estudio se toma la base, como equilibrio entre ahorro y cobertura. El máximo
+solo mide la incertidumbre de las fuentes: no es un gasto previsto ni una opción.
+
+**Garita y recepción de camiones** (`/partidas/acceso_y_seguridad`). Se adopta un
+puesto de garita las 24 h de todo el año que controle el acceso, registre los
+camiones y ordene su entrada. Se mantiene en los cierres porque entonces trabajan las
+contratas del preventivo externo. La descarga y la carga siguen a cargo de los dos
+conductores por turno.
+
+- *Rotación.* Es un puesto, no una persona. Hay un vigilante en cada uno de los tres
+  turnos de 8 h y lo cubren cinco en rotación
+  (`/partidas/acceso_y_seguridad/vigilantes_en_rotacion`), porque con cuatro se
+  superaría la jornada anual del convenio. Una secuencia posible es de dos mañanas, dos
+  tardes, dos noches y cuatro días libres. Durante unas vacaciones los otros cuatro
+  cubren el puesto. Para no pasar de las `176 h` mensuales del cuadrante anual
+  (art. 52), los 31 días de vacaciones se parten en dos. El cuadrante, las bajas y los
+  relevos corresponden a la empresa contratada. La tarifa se paga por hora de
+  servicio, así que el coste ya incluye a los cinco.
+- *Dotación por turno.* Basta un vigilante a la vez, sin auxiliares propios. Se contrasta con el
+  escenario combinado del [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com),
+  el peor de los ensayados, con retrasos y camiones sin cita
+  (`/partidas/acceso_y_seguridad/peor_escenario`). Se toman `10 min` por registro, el
+  extremo alto de los `5–10 min` que da
+  [Opendock](https://blog.opendock.com/logistics-gate-management-systems) para el
+  control manual. Es un dato de un proveedor de software, no un estudio de tiempos.
+  Con otro registro igual a la salida el puesto sigue por debajo de media ocupación.
+- *Práctica.* La [guía sectorial de ASPAPEL, p. 18](https://www.aspapel.es/sites/default/files/publicaciones/doc_595_guia_sectorial_carga_y_descarga_camiones._revision_2019.pdf#page=19)
+  pide que el transportista se identifique y quede registrado antes de entrar. No se ha
+  localizado una norma ni una fuente que fije cuántas personas hacen falta.
+- *Reparto de funciones.* Según la [Ley 5/2014](https://www.boe.es/buscar/act.php?id=BOE-A-2014-3649),
+  un conserje o auxiliar puede informar y controlar accesos y tránsito (art. 6.2),
+  pero vigilar e impedir el paso corresponde a un vigilante habilitado (art. 32.1).
+  El mismo artículo 6.2 admite que el vigilante haga además las tareas de acceso con
+  carácter complementario.
+- *Precio.* Tarifas máximas de `2026` de vigilante sin arma del
+  [acuerdo marco de Aragón HAP_SCC_2024_20, pp. 2–3](https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?DocumentIdParam=IFXqQNa7jj2LG0l5Q12zNcQMnfJpDEWixhNTXemh9O95xrQCBLujxRHJP4gSPib725D5hg1XFnIQMOQIblAFCaSdu%2Bm9KUXcgGutprowh%2FbDdQD9RyhUmzT4jZ2In4zL&cifrado=QUC1GjXXSiLkydRHJBmbpw%3D%3D#page=2):
+  `21,93` y `25,02 €/h` en laborable, de día y de noche, y `24,35` y `26,82 €/h` en
+  festivo. Se aplican como comparable a Tarancón. La jornada de `1.782 h` es la del
+  [convenio estatal, art. 52](https://boe.es/diario_boe/txt.php?id=BOE-A-2026-8569).
+- *Caseta y barreras.* Se valoran una caseta y dos barreras de `6 m`, una de entrada y
+  otra de salida. El mínimo son `4.395,36 €` por la garita de control de vehículos
+  adjudicada por la Diputación de Sevilla en `2024`
+  ([expediente 2024/000839-PCM](https://www.alicitar.es/licitacion/7488076/el-objeto-de-la-presente-contratacion-es-el-suministro-de-un-modulo-prefabricado),
+  cuya ficha no da medidas ni equipamiento), más
+  [`725 €`](https://www.elinstaladorelectricista.es/barreras-automaticas-para-control-de-parkings-e-instalaciones/2291-kit-barrera-berta-6-metros-uso-intensivo-con-cuadro-de-control.html)
+  por barrera en tienda, sin montaje. El máximo sale del
+  [presupuesto de `2018` de una nave logística de Correos en Barajas](https://contrataciondelestado.es/wps/wcm/connect/PLACE_es/Site/area/docAccCmpnt?DocumentIdParam=00f128bc-ea22-4bf1-bb2e-c7eedfa0a8c0&cmpntname=GetDocumentsById&source=library&srv=cmpnt#page=13):
+  `10.180,18 €` por una caseta de `4 × 2,4 m` con climatización y `3.324,62 €` por
+  barrera, ambas instaladas (pp. 12 y 13 del PDF). Todo se valora sin IVA, porque el
+  soportado es deducible
+  ([art. 92 de la Ley 37/1992](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740)) y
+  no llega a ser coste. La adjudicación y la tienda ya lo excluyen. El total de Correos
+  (p. 407) es la mera suma de partidas, es decir, la ejecución material del
+  [art. 131 del RD 1098/2001](https://www.boe.es/buscar/act.php?id=BOE-A-2001-19995). Se
+  le añade el `19 %` de gastos generales y beneficio industrial ya usado en la nave. La caseta adjudicada y los precios de Correos se llevan a septiembre de
+  `2026` con el índice de costes de edificación del Ministerio de Transportes
+  ([Banco de España, serie BE_25_7.4](https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/be2507.csv)),
+  cuyos últimos meses son provisionales. Se amortizan al mismo `10 %` anual que los
+  muelles de `4.1`. No se ha encontrado un precio comprobable de garita con aseo.
+
+**Formación** (`/partidas/formacion`). El gasto anual toma los gastos en formación
+profesional por trabajador del CNAE 29 en la
+[EACL del INE](https://ine.es/dyngs/Prensa/EACL2025.htm) (tabla `49236`):
+`103,55 €` en `2025` y `189,18 €` en `2024`. La formación inicial se paga una vez y
+queda fuera del total anual (`/inicial_unica_fuera_del_total_anual`). Suma las
+`20 h` de prevención por oficio del
+[convenio estatal del metal, anexo II](https://boe.es/buscar/doc.php?id=BOE-A-2022-479)
+para toda la nómina y la habilitación en `OP-20` y en cigüeñal. No hay horas
+publicadas para esa habilitación. Se usa la media de `22,9 h` por trabajador formado
+de [FUNDAE, 2024](https://www.fundae.es/docs/default-source/publicaciones-y-evaluaciones/publicaciones-estad%C3%ADstica/formaci%C3%B3n-en-las-empresas-2024_-total-nacional.pdf),
+que no acredita el dominio del puesto. El precio va de `10,7 €/h` por participante
+(coste medio bonificado presencial, misma fuente) al módulo de `13 €/h` de la
+[Orden TAS/2307/2007](https://www.boe.es/buscar/act.php?id=BOE-A-2007-14591). Las
+horas de quien aprende ya están en la nómina.
+
+**Recambios** (`/partidas/recambios`). El mínimo aplica el reparto de la encuesta de
+la [AEM](https://www.aem.es/agenda/como-mejorar-la-productividad-en-mantenimiento-1-1-1),
+`30 %` de materiales y `70 %` de mano de obra propia y contratada, sobre el
+mantenimiento propio y el externo ya valorados. El máximo es el `2,5 %` anual del
+precio de compra que recogen
+[Hu et al., p. 1](https://pure.port.ac.uk/ws/portalfiles/portal/7631702/OR_in_Spare_Parts_Management_post_print1.pdf),
+aplicado a las máquinas de `4.2a` y `4.2b`. Ambos se refieren solo a materiales y no
+repiten mano de obra. Se descuentan los repuestos del bloque `4.4`.
+
+**Herramienta de corte** (`/partidas/herramienta_corte`). Sandvik sitúa la
+herramienta en el `3 %` del coste de una pieza, con un `17 %` de material
+([MMS](https://www.mmsonline.com/articles/cutting-costs-with-cutting-tools-instead-of-life-or-price-look-to-capability)),
+y en el `3–5 %` del coste total de producción
+([Machinery Market, 2026](https://www.machinery-market.co.uk/news/41556/Is-2026-the-time-to-rethink-tooling-costs)).
+Como aquí la preforma pesa mucho más, el porcentaje se refiere al coste sin material
+ni herramienta: `3/80` y `5/78` sobre la transformación del cierre. Cubre filos y
+muelas en conjunto, sin separar la muela CBN. Las fuentes no aclaran si incluyen
+portaherramientas, que ya están en `4.4` y no se descuentan.
+
+**Retirada de baños** (`/partidas/retirada_banos`). Los volúmenes salen de las
+renovaciones del bloque `4.4`, con densidad `1`. Se aplica a todos los baños el
+precio de la emulsión agotada (LER `120109`) de un
+[contrato de NILSA, OM 09/25](https://hacienda.navarra.es/sicpportal/mtoGeneraDocumento.aspx?DOA=250902080914F0918706&DOL=1),
+`113,34 €/t`. Ese contrato es de muy poca cantidad y cobra las rutas de recogida
+aparte. El volumen puede quedarse corto: el proveedor alemán que sirve de contraste en
+energía declara entre `364` y `500 t` anuales de residuo de taladrina (p. 11).
+
+**Calibración** (`/partidas/calibracion`). Una calibración anual por hipótesis de la
+balanza analítica, `71,45 €`, y de la estufa, `113,60 €`, según la
+[tarifa para empresas de la Universidad de Las Palmas, pp. 1 y 4](https://www.ulpgc.es/sites/default/files/ArchivosULPGC/boulpgc/2025/20250404/tarifas_servicios_cientificos.pdf).
+La tarifa de estufa cubre de `5` a `80 °C`. No declara acreditación ni IVA, y no
+incluye el envío. Para la CMM y el banco de preajuste no hay tarifa pública.
+
+**Energía** (`/partidas/energia`). Completa la referencia del bloque 3 con medidas
+de equipos comparables y recalcula la banda de precio con el consumo total:
+
+- *Centros y tornos.* La base aplica a las 64 máquinas la demanda media medida en un
+  [centro COMAU Urane 25 de una línea de automoción, UNAM 2024, p. 34 del PDF](https://tesiunamdocumentos.dgb.unam.mx/ptd2024/jul_sep/0860586/0860586.pdf#page=34):
+  `11,196 kW` durante la ocupación y `4,754 kW` en reposo el resto de la apertura. El
+  mínimo usa los `44.000 kWh/año` de un centro de cinco ejes según el
+  [PTW de Darmstadt](https://interempresas.net/MetalMecanica/Articulos/32784-Posibilidades-de-ahorro-de-energia-en-las-maquinas-herramienta.html),
+  y el máximo, la demanda en producción toda la apertura. Aplicarlo a tornos y
+  rectificadoras es una extrapolación.
+- *Lavadoras.* `5,5 kWh` por carga de 12 minutos,
+  [LPW](https://www.lpw-reinigungssysteme.de/teilereinigung-basics/betriebskosten/?setlang=en),
+  es decir `27,5 kW`. El mínimo es la mitad, por la reducción de hasta el `50 %` con
+  [control según demanda](https://industrieanzeiger.industrie.de/technik/fertigung/spritzige-ideen-sparen-strom/).
+  Se descuenta el secado de `CUL-03` ya valorado.
+- *AGV.* Batería y autonomía del
+  [MiR1200](https://www.konicaminolta.com.au/wp-content/uploads/2025/06/MiR1200-Pallet-Jack-Specifications-2.101.pdf#page=9)
+  para los 18 vehículos activos, sin pérdidas de carga.
+- *Servicios.* Refrigeración de proceso, aire comprimido, ventilación, climatización
+  y alumbrado como el `37–68 %` del consumo de las máquinas. Es la lectura de la
+  figura 11, con y sin medidas de ahorro, de
+  [Weeber et al., 2018](https://publica-rest.fraunhofer.de/server/api/core/bitstreams/8221e8e3-a962-4f36-b417-1398ed87b057/content#page=6).
+
+El consumo total está en `/partidas/energia/consumo_kwh_ano/total`. Como contraste,
+[Schabmüller Automobiltechnik](https://www.emas.de/fileadmin/user_upload/ue/reg/DE-155-00141_Schabmueller-Automobiltechnik.pdf#page=7),
+que mecaniza aluminio para motor a tres turnos, declara entre `6.914` y `9.951 MWh`
+anuales de `2020` a `2023`. Su programa y su parque son distintos, así que solo sirve
+para comprobar el orden de magnitud. El temple de `OP-70` sigue fuera por falta de un
+consumo fiable.
+
 ## Orden de desarrollo posterior
 
 Cada bloque indica qué cubre su estimación y qué queda fuera. Se emplean
-fuentes públicas sin solicitar presupuestos.
+fuentes públicas sin solicitar presupuestos. **El estudio de costes está cerrado**:
+lo que no tiene precio público figura como exclusión sin coste cero y no queda abierto.
 
 1. **Bloque 1 — Preformas:** estimación de Nivel 3 para las tres familias a salida de fábrica, sin flete externo. El desglose de materia prima, conversión y servicios de origen es orientativo.
 2. **Bloque 4.1 — Fábrica: emplazamiento y nave (`V300000`):** **completado**
@@ -812,8 +970,8 @@ fuentes públicas sin solicitar presupuestos.
 7. **Bloque 3 — Energía:** referencia parcial cuantificada (`2026-12-12`) sobre
    el programa base de `303.461` entradas/familia:
    calefacción OP-80 y secado CUL-03 suman `1.144,111 MWh/año` y
-   `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas sigue fuera y
-   su incorporación puede cambiar la banda.
+   `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas se estima en
+   los [costes complementarios](#costes-complementarios-del-cierre).
 8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** estimación anual de Nivel 3 para los 104 activos del plan preventivo, una cesta parcial de reposición y la calibración del rugosímetro. No se imputan horas de preventivo a los diez auxiliares sin tiempos asignados.
 9. **Eje operativo — Proceso y consolidación (`V300000`):** **completado**
    en [`calcular_costes_consolidados.py`](../scripts/fabricacion/calcular_costes_consolidados.py)
@@ -831,3 +989,6 @@ fuentes públicas sin solicitar presupuestos.
     consumibles, alcance de proveedor y partidas condicionadas (con los
     portapiezas de culata excluidos por falta de tarifa). Las claves de cada resultado están
     en el [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000).
+11. **Costes complementarios:** **completado** (`2026-12-16`). Garita, formación, recambios, herramienta, retirada de
+    baños, calibración y energía restante, estimados en Nivel 3 y sumados aparte en los
+    [costes complementarios](#costes-complementarios-del-cierre).

@@ -599,7 +599,8 @@ ensayan `2` y `4` posiciones físicas de `20 × 4 m`. Cuando están llenas,
 un camión sin acceso directo a puerta queda en retención externa y vuelve
 a solicitar entrada cada `10 min`. La espera conserva la hora original.
 La retención representa una política de portería y reprogramación que exige
-un punto habilitado o control en origen. El almacenamiento de preformas y
+un punto habilitado o control en origen. El puesto de garita que la aplicaría se
+valora en los [costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre). El almacenamiento de preformas y
 producto terminado conserva sus propias cotas de acopio y debe verificar
 la superficie útil de transferencia en el detalle.
 
