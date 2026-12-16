@@ -33,8 +33,8 @@ HORAS_DIA = {"diurna": 16, "nocturna": 8}
 JORNADA_VIGILANTE_H = 1782
 # El segundo tiempo supone otro registro igual a la salida, cargado todo a la llegada.
 REGISTRO_CAMION_MIN = {"solo_entrada": 10, "entrada_y_salida": 20}
-CASETA_EUR = (5000, 16059.01)
-BARRERA_EUR = (725, 1445)
+CASETA_EUR = (4395.36, 10180.18)
+BARRERA_EUR = (725, 3324.62)
 BARRERAS = 2
 
 # Formación: gasto anual por trabajador del CNAE 29 y habilitación inicial única.

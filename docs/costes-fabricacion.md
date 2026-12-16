@@ -840,15 +840,18 @@ conductores por turno.
   `21,93` y `25,02 €/h` en laborable, de día y de noche, y `24,35` y `26,82 €/h` en
   festivo. Se aplican como comparable a Tarancón. La jornada de `1.782 h` es la del
   [convenio estatal, art. 52](https://boe.es/diario_boe/txt.php?id=BOE-A-2026-8569).
-- *Caseta y barreras.* Una caseta, entre los `5.000 €` de partida de una
-  [garita prefabricada](https://rentandamiosycasetas.com/caseta-vigilancia/) (precio
-  mínimo declarado en los datos de la página) y los `16.059,01 €` adjudicados por una
-  [caseta de obra, expediente 14/22-B](https://www.euskadi.eus/anuncio_contratacion/suministro-caseta-obra/web01-tramite/es/).
-  Dos barreras de `6 m`, una de entrada y otra de salida, a
+- *Caseta y barreras.* Se valoran una caseta y dos barreras de `6 m`, una de entrada y
+  otra de salida. El mínimo son `4.395,36 €` por la garita de control de vehículos
+  adjudicada por la Diputación de Sevilla en `2024`
+  ([expediente 2024/000839-PCM](https://www.alicitar.es/licitacion/7488076/el-objeto-de-la-presente-contratacion-es-el-suministro-de-un-modulo-prefabricado),
+  cuya ficha no da medidas ni equipamiento), más
   [`725 €`](https://www.elinstaladorelectricista.es/barreras-automaticas-para-control-de-parkings-e-instalaciones/2291-kit-barrera-berta-6-metros-uso-intensivo-con-cuadro-de-control.html)
-  o [`1.445 €`](https://www.elinstaladorelectricista.es/barreras-automaticas-para-control-de-parkings-e-instalaciones/3436-kit-barrera-bionik-brushless-36v-mastil-de-6-metros-4000-ciclos.html)
-  cada una. Son precios sin IVA, consultados el `2026-12-16`. Se amortizan al mismo
-  `10 %` anual que los muelles de `4.1`. Transporte, montaje y obra no están incluidos.
+  por barrera, sin montaje. El máximo sale del
+  [presupuesto de `2018` de una nave logística de Correos en Barajas](https://contrataciondelestado.es/wps/wcm/connect/PLACE_es/Site/area/docAccCmpnt?DocumentIdParam=00f128bc-ea22-4bf1-bb2e-c7eedfa0a8c0&cmpntname=GetDocumentsById&source=library&srv=cmpnt#page=13):
+  `10.180,18 €` por una caseta de `4 × 2,4 m` con climatización y `3.324,62 €` por
+  barrera, ambas instaladas (pp. 12 y 13 del PDF). Los precios de la ficha y de la tienda
+  no llevan IVA; el presupuesto no lo indica en la partida. No se actualizan a `2026`.
+  Se amortizan al mismo `10 %` anual que los muelles de `4.1`.
 
 **Formación** (`/partidas/formacion`). El gasto anual toma los gastos en formación
 profesional por trabajador del CNAE 29 en la
