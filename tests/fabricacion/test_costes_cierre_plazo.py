@@ -45,7 +45,7 @@ def test_tabla_comparativa_y_servicios_origen(modelo):
     cov4 = tabla["cierre_cov4_base"]
     cov3 = tabla["cierre_cov3_vent_contraste"]
     assert cov4["casos_cumplen"] == "6/6"
-    assert cov4["peor_margen_h"] == 50.03
+    assert cov4["peor_margen_h"] == 49.75
     assert modelo["criterio_entrega"]["cadencia_pz_h"] == 54.5
     assert cov3["cadencia_antecedente_pz_h"] == 54.1
     assert cov3["cumple_plazo"] is None
@@ -89,16 +89,16 @@ def test_sustituciones_cov4_valoran_todas_las_personas_del_cuadrante(entradas, m
         prev_tot = fila["eur_ano"]["total_planta"]
 
 
-def test_ocupacion_del_reparto_sin_bajas_y_limite_de_almacen_con_bajas(modelo):
+def test_ocupacion_del_reparto_sin_bajas_y_espera_en_almacen_con_bajas(modelo):
     ocupacion = modelo["ocupacion_laboral_medida"]
     assert ocupacion["n_trayectorias_sin_bajas"] == 6
     assert sum(g["puestos_turno"] for g in ocupacion["por_grupo"].values()) == 79
-    assert sum(g.startswith("CIG_") for g in ocupacion["por_grupo"]) == 5
+    assert sum(g.startswith("CIG_") for g in ocupacion["por_grupo"]) == 4
     assert ocupacion["por_grupo"]["lavado_culata"]["horas_medias"]["pausa_h"] == 0
     bajas = modelo["criterio_entrega"]["contraste_con_bajas"]
     assert bajas["cumplen_plazo"] == bajas["casos"] == 6
-    assert bajas["caben_alm_ent"] == 5
-    assert bajas["pico_espera_alm_ent_piezas"] > bajas["margen_neto_alm_ent_piezas"]
+    assert bajas["caben_alm_ent"] == 6
+    assert bajas["pico_espera_alm_ent_piezas"] <= bajas["margen_neto_alm_ent_piezas"]
 
 
 def test_resultado_publicado_en_sqlite_coincide(modelo):

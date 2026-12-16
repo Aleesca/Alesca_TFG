@@ -705,7 +705,7 @@ siguientes son del registro de cierre salvo que se indique otro.
 El intervalo de `cierre_cov4_base` está en
 `/puente_desde_base_307/cierre_cov4_intervalo` (extremos de escenario sin
 cobertura estadística ni probabilidad asignada). En las seis trayectorias sin
-bajas el plazo se cumple con al menos `50,03 h` de margen y la
+bajas el plazo se cumple con al menos `49,75 h` de margen y la
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
 cabe con los buffers finitos previstos. Los soportes y cunas quedan pendientes
 de valoración por falta de tarifa
@@ -732,10 +732,10 @@ anuales y unitarios por caso:
   reserva del escenario ampliado eleva la nómina a `312` personas y añade
   **`597.674,28 €/año`** al cierre base. En sus seis trayectorias con bajas,
   incluidas las de mantenimiento, se entregan los cupos en plazo con
-  entre `40,50` y `48,38 h` de margen (`/criterio_entrega/contraste_con_bajas` y
+  entre `46,68` y `52,38 h` de margen (`/criterio_entrega/contraste_con_bajas` y
   `plazo-reparto-u45.json#/casos`).
-  En cinco, los picos de espera caben en `ALM-ENT`; el otro (`312` piezas
-  frente a `300`) y la cola de cigüeñal se cubren con la
+  En las seis, los picos de espera de culata caben en `ALM-ENT` (`96` piezas como
+  máximo frente a `300`); la cola de cigüeñal se cubre con la
   [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
 - El traslado de preventivo de `cov3_vent` a `50 €/h` cuesta
   **`116.580,02 €/año`** más que el refuerzo interno `cov4`, sobre la nómina
@@ -785,7 +785,7 @@ El coste del traslado se imputa a `comun_planta`. En el reparto adoptado,
   recalcular la unión con la urbanización de `4.1`.
 - **Ocupación directa medida.** `/ocupacion_laboral_medida` reparte la nómina
   directa entre trabajo manual, marchas, pausas y disponibilidad con los seis
-  casos sin bajas de `cov4`, relevo de `CUL-03`, cinco zonas de cigüeñal y
+  casos sin bajas de `cov4`, relevo de `CUL-03`, cuatro zonas de cigüeñal y
   buffers finitos. El tiempo manual incluye el reglaje automático cuando el
   DES lo modela como manual. La disponibilidad incluye espera de
   sincronización y variabilidad, por lo que su valoración no es un ahorro.

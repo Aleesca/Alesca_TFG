@@ -62,7 +62,7 @@ def ejecutar(*, nivel0, procesos):
             break
 
     if nivel0:
-        medir([{"CUL": 1, "TAP": 1}, {"CIG_OP20": 1, diseno.GRUPOS_CIG[-1]: 1}])
+        medir([{"CUL": 1, "TAP": 1}, {"CIG_OP20_60_110": 1, diseno.GRUPOS_CIG[-1]: 1}])
     else:
         print(f"Tolerancias individuales: {tolerancias}", flush=True)
         medir(

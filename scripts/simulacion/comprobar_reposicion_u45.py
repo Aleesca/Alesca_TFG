@@ -42,15 +42,14 @@ PASO_RETENIDOS_MIN = 180
 PRIMERA_DESCARGA_MIN = 60
 # Una recuperación termina cuando la diferencia con la trayectoria sin corte no supera estos bastidores.
 TOLERANCIA_RECUPERACION = 2
-# Cortes de admisión sin recuperar repartidos a lo largo del año para contrastar el margen de plazo.
-# La pausa de agosto empieza tras 145 jornadas productivas (145 * 24 h); ninguna ventana de corte la cruza.
-JORNADAS_CORTE_BAJAS = (30,)
-CORTES_PLAZO_BAJAS_H = (36,)
-JORNADAS_CORTE_SIN_BAJAS = (30, 140, 200)
-CORTES_PLAZO_SIN_BAJAS_H = (36,)
+# Cortes de admisión sin recuperar para contrastar el margen de plazo, siempre con bajas.
+# La pausa de agosto empieza tras 145 jornadas productivas; ningún corte la cruza.
+CORTE_PLAZO = ((30, 36),)
+# Solo en la combinación con menor margen: el mismo corte en j200 y dos de 25 h (48 h sin camiones cada uno).
+CORTES_PEOR = (((200, 36),), ((30, 25), (200, 25)))
 CORTES_H = range(20, 29)
-# Varios cortes por año: (reparto, semilla, con bajas, ((jornada, horas), ...)).
-VARIOS_CORTES = ((0.70, ajuste.SEMILLAS[2], False, ((30, 24), (200, 24))),)
+# Horas sin camiones cuya admisión perdida se publica con la trayectoria crítica en S4.
+SIN_CAMIONES_H = (36, 48, 60)
 # Reserva de ALM-ENT: entregas canceladas por el proveedor y cortes de camiones repetidos.
 # Cada caso da las horas del primer corte y, si hay segundo, las jornadas entre inicios y sus horas.
 JORNADA_CANCELACION = 60
@@ -114,73 +113,59 @@ def _tareas_trayectorias():
     return plazo.tareas()
 
 
-def _tareas_cortes(tareas=None):
-    """Un corte por año: 18 sin bajas en jornadas repartidas y 6 con bajas en j30."""
-    inicio_pausa_h = ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"][0] / 3600.0
-    cortes = []
-    for r, s, bajas, _ in tareas or _tareas_trayectorias():
-        jornadas = JORNADAS_CORTE_BAJAS if bajas else JORNADAS_CORTE_SIN_BAJAS
-        horas_corte = CORTES_PLAZO_BAJAS_H if bajas else CORTES_PLAZO_SIN_BAJAS_H
-        for jornada in jornadas:
-            for horas in horas_corte:
-                inicio_h = jornada * 24.0
-                assert not (inicio_h < inicio_pausa_h < inicio_h + horas), (
-                    f"El corte j{jornada}_{horas}h cruza el inicio de la pausa de agosto"
-                )
-                cortes.append((r, s, bajas, ((jornada, horas),)))
-    return cortes
+def clave_desabastecimiento(tarea):
+    """Clave guardada de un año con cortes ``(reparto, semilla, bajas, cortes)``."""
+    return f"{plazo.clave_caso(*tarea[:3])}{clave_cortes(tarea[3])}"
 
 
-def _tareas_faltantes(guardadas):
-    trayectorias = [
-        t for t in _tareas_trayectorias() if plazo.clave_caso(*t[:3]) not in guardadas["casos"]
-    ]
-    cortes = [
-        t
-        for t in _tareas_cortes() + list(VARIOS_CORTES)
-        if f"{plazo.clave_caso(*t[:3])}{clave_cortes(t[3])}" not in guardadas["desabastecimiento"]
-    ]
-    return trayectorias, cortes
+def _tareas_cortes():
+    """El corte de 36 h en j30 en las seis combinaciones con bajas."""
+    return [(r, s, bajas, CORTE_PLAZO) for r, s, bajas, _ in _tareas_trayectorias() if bajas]
+
+
+def _tareas_peor(desabastecimiento):
+    """Cortes adicionales de la combinación que menos margen deja con el corte de j30."""
+    peor = min(_tareas_cortes(), key=lambda t: desabastecimiento[clave_desabastecimiento(t)]["margen_criterio_h"])
+    return [(*peor[:3], cortes) for cortes in CORTES_PEOR]
+
+
+def _simular(pool, trayectorias, guardados):
+    """Simula las trayectorias pedidas y los cortes que no estén en ``guardados``."""
+    def lanzar(tareas, hechos):
+        return [pool.submit(con_desabastecimiento, t) for t in tareas if clave_desabastecimiento(t) not in hechos]
+
+    fut_j30 = lanzar(_tareas_cortes(), guardados)
+    fut_tray = [pool.submit(trayectoria, t) for t in trayectorias]
+    cortes = guardados | dict(f.result() for f in fut_j30)
+    cortes |= dict(f.result() for f in lanzar(_tareas_peor(cortes), cortes))
+    return [f.result() for f in fut_tray], cortes
 
 
 def rehacer(*, solo_cortes=False, completar=False):
     """Repite trayectorias y cortes; con ``completar``, solo añade lo pendiente."""
+    guardadas = datos.load(DESTINO, pointer="/trayectorias") if completar or solo_cortes else None
+    faltan = _tareas_trayectorias()
     if completar:
-        guardadas = datos.load(DESTINO, pointer="/trayectorias")
-        faltan_tray, faltan_cortes = _tareas_faltantes(guardadas)
-        with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-            fut_tray = [pool.submit(trayectoria, t) for t in faltan_tray]
-            fut_cortes = [pool.submit(con_desabastecimiento, t) for t in faltan_cortes]
-            res_tray = [f.result() for f in fut_tray]
-            nuevos_cortes = dict(f.result() for f in fut_cortes)
-        nuevas_filas = {k: fila for k, fila, _ in res_tray}
-        nuevas_tray = {k: info for k, _, info in res_tray}
+        faltan = [t for t in faltan if plazo.clave_caso(*t[:3]) not in guardadas["casos"]]
+    elif solo_cortes:
+        faltan = []
+    inicio = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
+        res_tray, cortes = _simular(pool, faltan, guardadas["desabastecimiento"] if completar else {})
+    nuevas_filas = {k: fila for k, fila, _ in res_tray}
+    nuevas_tray = {k: info for k, _, info in res_tray}
+    if completar:
         if nuevas_filas:
             plazo.guardar(datos.load(plazo.DESTINO, pointer="/casos"), nuevas_filas)
-        return {
-            **guardadas,
-            "casos": {**guardadas["casos"], **nuevas_tray},
-            "desabastecimiento": {**guardadas["desabastecimiento"], **nuevos_cortes},
-        }
-    tareas = _tareas_trayectorias()
-    cortes = _tareas_cortes(tareas) + list(VARIOS_CORTES)
-    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-        if solo_cortes:
-            guardadas = datos.load(DESTINO, pointer="/trayectorias")
-            casos = guardadas["casos"]
-            duracion = guardadas["duracion_total_s"]
-        else:
-            inicio = time.perf_counter()
-            res_tray = list(pool.map(trayectoria, tareas))
-            duracion = time.perf_counter() - inicio
-            plazo.guardar({}, {k: fila for k, fila, _ in res_tray})
-            casos = {k: info for k, _, info in res_tray}
-        desabastecidos = dict(pool.map(con_desabastecimiento, cortes))
+        return {**guardadas, "casos": {**guardadas["casos"], **nuevas_tray}, "desabastecimiento": cortes}
+    if solo_cortes:
+        return {**guardadas, "desabastecimiento": cortes}
+    plazo.guardar({}, nuevas_filas)
     return {
         "procesos": ajuste.PROCESOS_MAX,
-        "duracion_total_s": duracion,
-        "casos": casos,
-        "desabastecimiento": desabastecidos,
+        "duracion_total_s": time.perf_counter() - inicio,
+        "casos": nuevas_tray,
+        "desabastecimiento": cortes,
     }
 
 
@@ -262,38 +247,29 @@ def con_desabastecimiento(tarea):
 
 
 def resumir_cortes(desabastecimiento):
-    """Intervalo del margen y cumplimiento de cupos por duración de corte y presencia de bajas.
+    """Intervalo del margen y cumplimiento de cupos por duración de corte, en los casos con bajas.
 
-    Solo los casos con un corte; los de varios cortes y sin corte se leen por su clave.
+    Solo los casos con un corte; los de varios cortes se leen por su clave.
     """
-    desabastecimiento = {k: v for k, v in desabastecimiento.items() if len(v.get("cortes", [0])) == 1}
+    por_horas = {}
+    for clave, caso in desabastecimiento.items():
+        if len(caso["cortes"]) == 1:
+            por_horas.setdefault(caso["cortes"][0][1], {})[clave] = caso
     resumen = {}
-    for horas in sorted({*CORTES_PLAZO_BAJAS_H, *CORTES_PLAZO_SIN_BAJAS_H}):
-        por_bajas = {}
-        for grupo, con_bajas in (("con_bajas", True), ("sin_bajas", False)):
-            casos = {
-                k: v
-                for k, v in desabastecimiento.items()
-                if k.endswith(f"_{horas}h") and (("_bajas_" in k) == con_bajas)
-            }
-            if not casos:
-                continue
-            clave_crit, crit = min(casos.items(), key=lambda kv: kv[1]["margen_criterio_h"])
-            clave_cierre, cierre = min(casos.items(), key=lambda kv: kv[1]["margen_sobre_cierre_h"])
-            por_bajas[grupo] = {
-                "casos": len(casos),
-                "margen_criterio_min_h": crit["margen_criterio_h"],
-                "margen_criterio_max_h": max(v["margen_criterio_h"] for v in casos.values()),
-                "caso_margen_criterio_min": clave_crit,
-                "margen_sobre_cierre_min_h": cierre["margen_sobre_cierre_h"],
-                "caso_margen_sobre_cierre_min": clave_cierre,
-                "todas_liberan_cupos": all(
-                    all(v["deficit_liberadas"][f] == 0 for f in ("CUL", "TAP", "CIG"))
-                    for v in casos.values()
-                ),
-            }
-        if por_bajas:
-            resumen[f"{horas}h"] = por_bajas
+    for horas, casos in sorted(por_horas.items()):
+        clave_crit, crit = min(casos.items(), key=lambda kv: kv[1]["margen_criterio_h"])
+        clave_cierre, cierre = min(casos.items(), key=lambda kv: kv[1]["margen_sobre_cierre_h"])
+        resumen[f"{horas}h"] = {
+            "casos": len(casos),
+            "margen_criterio_min_h": crit["margen_criterio_h"],
+            "margen_criterio_max_h": max(v["margen_criterio_h"] for v in casos.values()),
+            "caso_margen_criterio_min": clave_crit,
+            "margen_sobre_cierre_min_h": cierre["margen_sobre_cierre_h"],
+            "caso_margen_sobre_cierre_min": clave_cierre,
+            "todas_liberan_cupos": all(
+                not any(v["deficit_liberadas"].values()) for v in casos.values()
+            ),
+        }
     return resumen
 
 
@@ -566,7 +542,9 @@ def analizar(trayectorias):
         for esc in muelles.ESCENARIOS
     }
     estres = muelles.ESCENARIOS[-1].id
-    cortes, rearranque = {}, {}
+    cortes, rearranque, sin_camiones = {}, {}, {str(h): {} for h in SIN_CAMIONES_H}
+    primera_min = PRIMERA_DESCARGA_MIN + visita_dos_puertas_min(muelles.ESCENARIOS[-1])
+    horas_por_bastidor = PIEZAS / diseno.CADENCIA
     for f in COLAS:
         entregas = [descargas[estres, r, f] for r in range(REPLICAS)]
         bases = [balance(e, colas[critica][f], niveles[f], AVISO_H) for e in entregas]
@@ -574,6 +552,17 @@ def analizar(trayectorias):
             str(h): min(liberados_con_corte(b, h) for b in bases)
             for h in CORTES_H
         }
+        for h in SIN_CAMIONES_H:
+            retenidos = min(liberados_con_corte(b, h, primera_min=primera_min) for b in bases)
+            canceladas = min(
+                int(balance(cancelar_entregas(e, [(j, h)]), colas[critica][f], niveles[f], AVISO_H)["liberados"].min())
+                for e in entregas
+                for j in (CORTE_PLAZO[0][0], JORNADA_CANCELACION, CORTES_PEOR[0][0][0])
+            )
+            sin_camiones[str(h)][f] = {
+                "retenidos_puertas_compartidas_h": max(0, -retenidos) * horas_por_bastidor,
+                "entregas_canceladas_h": max(0, -canceladas) * horas_por_bastidor,
+            }
         series = [
             balance(e, colas[critica][f], niveles[f], AVISO_H, inicial=proteccion)["liberados"] for e in entregas
         ]
@@ -619,6 +608,7 @@ def analizar(trayectorias):
             for esc, fila in barrido.items()
         },
         "liberados_min_por_corte_h": cortes,
+        "admision_perdida_sin_camiones_h": sin_camiones,
         "por_carga_camion": {
             str(carga): reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto)
             for carga in (CARGA_DES, CARGA_MAX)

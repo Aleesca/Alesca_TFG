@@ -440,7 +440,7 @@ bastidores WIP en `SUP-02`. En `U-45-COM` (`5N/5N · 3,60 m`), `ALM-PT` ofrece
 ### Efecto del abastecimiento de culata en planta
 
 El [plan de entregas de PF-CUL-J](diseno-fabricacion-estudio.md#entregas-y-reserva-de-pf-cul-j)
-reserva 109 posiciones de protección y hasta 106 de ciclo en `ALM-ENT`. Una entrega completa
+reserva 109 posiciones de protección y hasta 124 de ciclo en `ALM-ENT`. Una entrega completa
 de `26` bastidores (`31,2 m²`) rebasa los `24 m²` de `Q-REC-AL` y exige comprobar
 lotes pendientes o retener en origen.
 
@@ -453,20 +453,15 @@ La resolución horaria toma el máximo de cada hora. Las tres preformas disponen
 de 673 posiciones: los 1.280 huecos menos cuatro de transferencia y
 los 603 vacíos de terminado.
 
-La cola no es solo de culata. Con bajas llega a 26 bastidores de culata y
-a 73 de cigüeñal, que esperan en `ALM-ENT` entre `OP-10` y `OP-20`
+La cola no es solo de culata. Con bajas llega a 8 bastidores de culata y
+a 33 de cigüeñal, que esperan en `ALM-ENT` entre `OP-10` y `OP-20`
 (`reposicion-u45.json#/cola_max_bastidores`). Esos picos no se suman al
 inventario completo. Mientras una pieza espera, su bastidor sigue lleno y
 queda un vacío menos por guardar. Si cada camión devuelve tantos vacíos como
 llenos trae, llenos y vacíos solo superan el nivel de reposición cuando la
-cola excede lo pendiente de recibir. Con 8 h de aviso el máximo conjunto es
-de 681 posiciones en una de las seis combinaciones con bajas (reparto 100 %,
-semilla `20261130`), 8 más que las 673. En las otras once cabe, con un máximo
-de 670 (`#/plan`). Lo resuelve la regla 4: se difiere lo que no cabe antes de
-que salga el camión. Diferir 8 bastidores de cigüeñal equivale a 1,8 h de
-consumo (8 × 12 / 54,5). El balance no simula ese diferimiento y, mientras
-dure, la autonomía de cigüeñal baja en esa medida. Se usan las 24 réplicas del
-DES de muelles.
+cola excede lo pendiente de recibir, y en los doce años no ocurre: con 8 h de
+aviso el máximo conjunto es de 665 posiciones, la suma de los tres niveles, 8
+menos que las 673 (`#/plan`). Se usan las 24 réplicas del DES de muelles.
 
 **Regla para autorizar o diferir una carga.** La unidad de cuenta es el
 bastidor identificado, y cada uno se cuenta una vez.
@@ -476,13 +471,12 @@ bastidor identificado, y cada uno se cuenta una vez.
    autorizados. La cola posterior en `ALM-ENT` no se vuelve a sumar. Es la
    posición de inventario de una política de nivel objetivo (Silver, Pyke y Thomas,
    *Inventory and Production Management in Supply Chains*, 4.ª ed., 2017, cap. 6).
-2. Se autoriza lo que falte hasta 215 en culata y 216 en tapa y cigüeñal,
+2. Se autoriza lo que falte hasta 233 en culata y 216 en tapa y cigüeñal,
    con un máximo de 26 bastidores por entrega. El resto queda en origen.
 3. La autorización se da entre 6 y 8 h productivas antes de la cita. Un
-   aviso más corto aumenta el máximo conjunto: 691 posiciones con 6 h y 700 con
-   4 h, frente a 681 con 8 h (`#/ocupacion_por_aviso_h`). En el año de las 681,
-   ningún aviso permitido (hasta 9 h) lo hace caber en 673; lo cubre la regla 4.
-   El límite superior deja 1 h de holgura sobre las 13 h si se libera en 4 h.
+   aviso más corto aumenta el máximo conjunto: 669 posiciones con 6 h, que
+   todavía caben, y 678 con 4 h, que ya no (`#/ocupacion_por_aviso_h`). El
+   límite superior deja 5 h de holgura sobre las 17 h si se libera en 4 h.
 4. Antes de que salga el camión se comprueba que sus bastidores caben en los
    huecos libres más los vacíos que se llevará. Si no caben, se difiere el
    exceso. Los cuatro huecos de transferencia no se usan.
@@ -492,21 +486,21 @@ hueco nocturno de 6 h va completa y las otras cuatro llevan de 20 a 22
 bastidores. Los viajes y el total diario son los mismos que con 22 por camión.
 
 **Plazo y retraso admisibles.** El aviso más la liberación, sin contar la
-estancia en muelle, no debe pasar de 13 h para conservar 109 bastidores de
+estancia en muelle, no debe pasar de 17 h para conservar 109 bastidores de
 culata liberados en los cuatro escenarios de muelle, incluidos los retrasos
-de `S4`. A partir de 38 h la línea se quedaría sin material en `S4`
+de `S4`. A partir de 42 h la línea se quedaría sin material en `S4`
 (`#/plazo_max_h`). Con 8 h de aviso y 4 h de liberación, la planta soporta
-24 h sin descargas en cualquiera de las tres familias, empezando a cualquier
-hora entera del año en `S4`. Queda un mínimo de 2 bastidores, y con 25 h se
-agotan culata y tapa (`#/liberados_min_por_corte_h`). El ensayo supone que al
+25 h sin descargas en cualquiera de las tres familias, empezando a cualquier
+hora entera del año en `S4`. Queda un mínimo de 1 bastidor, y con 26 h se
+agotan tapa y cigüeñal (`#/liberados_min_por_corte_h`). El ensayo supone que al
 reanudar cada familia descarga un camión retenido cada 3 h, además de sus
 citas.
 
-**Cortes de camiones y entregas canceladas.** Las 24 h de autonomía suponen
+**Cortes de camiones y entregas canceladas.** Las 25 h de autonomía suponen
 que la primera descarga tras el corte es a los 60 min. Si las tres familias
 compiten por las dos puertas de entrada, la tercera descarga espera una visita,
-que en `S4` ocupa 83,25 min: la autonomía baja a 23 h y a 24 h se agotan culata
-y cigüeñal (`#/por_carga_camion/26/puertas_compartidas`). Dos cortes de 24 h
+que en `S4` ocupa 83,25 min: la autonomía baja a 23 h y a 24 h se agota el
+cigüeñal (`#/por_carga_camion/26/puertas_compartidas`). Dos cortes de 24 h
 con camiones retenidos dan el mismo mínimo que uno si se separan 24 h o más; con
 12 h entre ambos se agota la reserva (`#/por_carga_camion/26/dos_cortes_24h_retenidos_liberados_min`).
 Si el proveedor cancela las entregas, no hay camiones retenidos y la reserva se
@@ -514,10 +508,17 @@ repone con las citas normales. Tras cancelar 12 o 24 h de entregas se recupera
 en 3–6 jornadas, y dos cancelaciones de 24 h con inicios separados 10, 30 o 90
 jornadas no hacen perder admisión (`#/por_carga_camion/26/entregas_canceladas`).
 
+**Horas sin camiones y admisión perdida.** Con la reserva completa, 36, 48 y
+60 h sin camiones hacen perder como mucho `12,3`, `24,2` y `36,3 h` de admisión
+con camiones retenidos y puertas compartidas, y `11,0`, `21,4` y `34,8 h` si las
+entregas se cancelan, en `S4` con la trayectoria crítica
+(`#/admision_perdida_sin_camiones_h`). Cuánto de esa pérdida absorbe el plazo se
+ve en los [años con cortes](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).
+
 **Carga de hasta 26 bastidores.** Se adopta para poder recuperar la reserva.
 Con 22 por camión, las cinco citas traen 110 bastidores diarios para un consumo
 de 109: la recuperación tarda hasta 108 jornadas y la segunda cancelación llega
-a costar 19,6 h de admisión (`#/por_carga_camion/22/entregas_canceladas`).
+a costar 19,4 h de admisión (`#/por_carga_camion/22/entregas_canceladas`).
 [Ivanov (2019, §5.2)](https://doi.org/10.1016/j.cie.2018.10.043) describe el
 mismo efecto en otra red: sin capacidad de sobra no se recupera lo atrasado.
 Un [estudio en SEAT Martorell](https://hdl.handle.net/2117/100571) propone
@@ -581,7 +582,7 @@ describe viajes de vuelta con bastidores vacíos. El
 [manual logístico de Faurecia](https://www.forvia.com/sites/default/files/2024-02/Supplier%20Logistics%20Manual%20for%20%20the%20United%20States.pdf#page=14)
 asigna la devolución a quien tenga a su cargo el transporte, así que se
 incluye en ese contrato. El balance no ensaya viajes sin retirada. En el pico,
-26 vacíos sin recoger superarían el espacio (681 + 26 frente a 673).
+26 vacíos sin recoger superarían el espacio (665 + 26 frente a 673).
 
 ### Jornada punta del frente oeste U-45-COM
 

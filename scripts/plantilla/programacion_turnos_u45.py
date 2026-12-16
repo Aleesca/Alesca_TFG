@@ -54,8 +54,10 @@ DESGLOSE_PUESTOS_ROL = {
 ENSAYO_AUSENCIAS = "data/fabricacion/resultados/ensayo-ausencias-u45.json"
 ROLES_MANTENIMIENTO = ("mant_mecanico", "mant_electrico_cnc", "mant_polivalente")
 MAX_TRASLADOS_CUL_A_CIG = 2
-# 5 operarios por equipo (15 en 3 equipos): mínimo que iguala habilitar todo solo-CUL en las 3 semillas.
+# 5 operarios por equipo (15 en 3 equipos): habilitar todo solo-CUL solo gana un turno en una de 3 semillas.
 EQUIPOS_CUL_A_CIG = 5
+# Personas de cigüeñal por equipo habilitadas en la zona térmica OP-70/80.
+EQUIPOS_TERMICA = 5
 
 
 def construir_calendario_anual_2025() -> dict:
@@ -164,10 +166,9 @@ def _competencias_base_rol(rol: str, p_nomina: int) -> list[frozenset[str]]:
             for idx in range(p_nomina)
         ]
     if rol == "ciguenal":
-        # La zona térmica y OP-20 comparten personal habilitado para el relevo.
-        n_term_eq = diseno.DOTACION["CIG_OP20"] + diseno.DOTACION["CIG_OP70_80_90"] + 1
+        # «CIG» incluye OP-20 y OP-60/110; la zona térmica queda restringida.
         return [
-            frozenset({"CIG", "OP-70/80"} if (idx // 3) < n_term_eq else {"CIG"})
+            frozenset({"CIG", "OP-70/80"} if (idx // 3) < EQUIPOS_TERMICA else {"CIG"})
             for idx in range(p_nomina)
         ]
     comp_unica = DESGLOSE_PUESTOS_ROL[rol][0][3]
@@ -780,14 +781,14 @@ def _opciones_cobertura_al(bajas, cul_lav, cul_rec, rec_cul, rec_tap, tap_rec):
 
 
 def _opciones_cobertura_cig(bajas):
-    """Puede desplazarse la segunda persona de OP-20 si la pareja está presente."""
-    op20 = "CIG_OP20"
+    """Puede desplazarse una persona de OP-20/60/110 si sus cuatro están presentes."""
+    unida = "CIG_OP20_60_110"
     yield 0, tuple(bajas[g] for g in diseno.GRUPOS_CIG), True
-    if bajas[op20] == 0:
+    if bajas[unida] == 0:
         for destino in diseno.GRUPOS_CIG:
-            if destino != op20 and bajas[destino]:
+            if destino != unida and bajas[destino]:
                 yield 1, tuple(
-                    bajas[g] + int(g == op20) - int(g == destino) for g in diseno.GRUPOS_CIG
+                    bajas[g] + int(g == unida) - int(g == destino) for g in diseno.GRUPOS_CIG
                 ), True
 
 
@@ -1066,9 +1067,9 @@ def simular_absentismo_y_polivalencia(
         ],
         "directos_acero": [
             {
-                "origen": "OP-20",
+                "origen": "OP-20 y OP-60/110",
                 "destino": "Una zona con bajas",
-                "regla": "Se desplaza solo una persona de OP-20 si ambas están presentes tras las reservas.",
+                "regla": "Se desplaza solo una persona de la zona si sus cuatro están presentes tras las reservas.",
             },
             {
                 "origen": "CUL",
