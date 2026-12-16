@@ -141,7 +141,7 @@ conciliación de conductores en `#/intralogistica_conciliada`.
 El estudio cubre producción, calidad, mantenimiento, manutención, utillaje
 y coordinación de turno. Ingeniería, administración (`P2/P3`), visitas y
 limpieza quedan fuera de la nómina de taller. La garita y la recepción de
-camiones tampoco entran en esa nómina: se proponen como servicio contratado en los
+camiones tampoco entran en esa nómina: se contratan como servicio y se valoran en los
 [costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre).
 
 #### Zona unida de `OP-20` y `OP-60/110`

@@ -1,13 +1,23 @@
 """Estima garita, formación, recambios, herramienta y energía que el cierre en plazo no valora (V300000)."""
 
+import sys
 from pathlib import Path
 
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+for _sub in ("infra", "fabricacion", "plantilla", "distribucion_planta", "simulacion"):
+    _ruta = str(ROOT / "scripts" / _sub)
+    if _ruta not in sys.path:
+        sys.path.append(_ruta)
+
 import almacen_datos as datos
+import calcular_costes_emplazamiento_nave as emplazamiento
 import calcular_costes_energia as energia
 import calcular_costes_laboral as laboral
 import calcular_costes_mantenimiento as mantenimiento
+import dimensionar_muelles_des_u45 as muelles
 
-ROOT = Path(__file__).resolve().parents[2]
 COSTES = ROOT / "data/costes/resultados"
 CUADRANTE = ROOT / "data/fabricacion/resultados/cuadrante-anual-u45.json"
 DESTINO = COSTES / "costes-complementarios-v300000.json"
@@ -20,8 +30,11 @@ TARIFA_VIGILANTE = {
 }
 HORAS_DIA = {"diurna": 16, "nocturna": 8}
 JORNADA_VIGILANTE_H = 1782
-ALARMA_Y_ACUDA_EUR_MES = 15 + 100
-AUXILIAR_CAMIONES = {"personas": 4, "grupo": "6_II"}
+# El segundo tiempo supone otro registro igual a la salida, cargado todo a la llegada.
+REGISTRO_CAMION_MIN = {"solo_entrada": 10, "entrada_y_salida": 20}
+CASETA_EUR = (5000, 16059.01)
+BARRERA_EUR = (725, 1445)
+BARRERAS = 2
 
 # Formación: gasto anual por trabajador del CNAE 29 y habilitación inicial única.
 FORMACION_EUR_TRABAJADOR = (103.55, 189.18)
@@ -53,19 +66,45 @@ def _tramo(minimo, maximo, base=None):
     return dict(zip(ESCENARIOS, (round(v, 2) for v in (minimo, base, maximo))))
 
 
-def _calcular_acceso(calendario, coste_grupo):
+def _ocupar_garita(registro_min):
+    """Cola de un solo vigilante ante las llegadas del escenario combinado de los muelles."""
+    dias = muelles.DIAS_WARMUP + muelles.DIAS_MEDICION
+    esperas, camiones_dia_max = [], 0
+    for replica in np.random.SeedSequence(muelles.SEMILLA).spawn(muelles.REPLICAS_BASE):
+        camiones = muelles.generar_camiones_campana(
+            muelles.ESCENARIOS[-1], dias, *(np.random.default_rng(s) for s in replica.spawn(3)))
+        libre = 0.0
+        for camion in camiones:
+            inicio = max(libre, camion.llegada_min)
+            esperas.append(inicio - camion.llegada_min)
+            libre = inicio + registro_min
+        por_dia = np.bincount([int(c.llegada_min // muelles.JORNADA_MIN) for c in camiones])
+        camiones_dia_max = max(camiones_dia_max, int(por_dia.max()))
+    minutos = dias * muelles.REPLICAS_BASE * muelles.JORNADA_MIN
+    return {
+        "registro_min": registro_min,
+        "camiones_dia_max": camiones_dia_max,
+        "ocupacion_vigilante_pct": round(100 * len(esperas) * registro_min / minutos, 1),
+        "espera_p95_min": round(float(np.percentile(esperas, 95)), 1),
+        "espera_max_min": round(max(esperas), 1),
+    }
+
+
+def _calcular_acceso(calendario):
     laborables = calendario["dias_laborables_brutos"] - calendario["dias_festivos_en_laborables"]
     dia = {tipo: sum(HORAS_DIA[f] * tarifa for f, tarifa in tarifas.items())
            for tipo, tarifas in TARIFA_VIGILANTE.items()}
-    continua = laborables * dia["laborable"] + (365 - laborables) * dia["festivo"]
-    solo_apertura = calendario["dias_abiertos"] * dia["laborable"] + 12 * ALARMA_Y_ACUDA_EUR_MES
-    auxiliar = AUXILIAR_CAMIONES["personas"] * coste_grupo[AUXILIAR_CAMIONES["grupo"]]["coste_empresa_anual"]
-    horas = {"min": calendario["apertura_h_anuales"], "base": 365 * 24, "max": 365 * 24}
+    vigilancia = round(laborables * dia["laborable"] + (365 - laborables) * dia["festivo"], 2)
+    inversion = _tramo(*(c + BARRERAS * b for c, b in zip(CASETA_EUR, BARRERA_EUR)))
+    coeficiente = emplazamiento.LIS["muelles"][0]
     return {
-        "horas_garita_ano": horas,
-        "vigilantes_equivalentes": {k: round(h / JORNADA_VIGILANTE_H, 2) for k, h in horas.items()},
-        "auxiliares_camiones": {"min": 0, "base": 0, "max": AUXILIAR_CAMIONES["personas"]},
-        "eur_ano": _tramo(solo_apertura, continua + auxiliar, continua),
+        "puestos": 1,
+        "horas_ano": 365 * 24,
+        "vigilantes_equivalentes": round(365 * 24 / JORNADA_VIGILANTE_H, 2),
+        "peor_escenario": {caso: _ocupar_garita(t) for caso, t in REGISTRO_CAMION_MIN.items()},
+        "vigilancia_eur_ano": vigilancia,
+        "caseta_y_barreras_inversion_eur": inversion,
+        "eur_ano": {k: round(vigilancia + coeficiente * v, 2) for k, v in inversion.items()},
     }
 
 
@@ -167,7 +206,7 @@ def calcular() -> dict:
                   + leer("maquinaria-especial")["con_integracion"]["max"]["capex_eur"])
 
     partidas = {
-        "acceso_y_seguridad": _calcular_acceso(calendario, coste_grupo),
+        "acceso_y_seguridad": _calcular_acceso(calendario),
         "formacion": _calcular_formacion(roles),
         "recambios": _calcular_recambios(roles, coste_grupo, mant, compra_max),
         "herramienta_corte": {"eur_ano": _tramo(*(transformacion * r for r in HERRAMIENTA_SOBRE_TRANSFORMACION))},
@@ -191,9 +230,9 @@ def calcular() -> dict:
         "complemento_sobre_transformacion_pct": round(100 * complemento["base"] / transformacion, 2),
         "cierre_cov4_ampliado_eur_ano": {k: round(previo[k] + complemento[k], 2) for k in ESCENARIOS},
         "excluido_sin_coste_cero": [
-            "Caseta, barrera y control de accesos", "Formación de fabricante y horas reales de habilitación",
+            "Formación de fabricante y horas reales de habilitación",
             "Temple por inducción OP-70", "Equilibradoras, SUP-03 y calefacción de nave",
-            "Calibración de CMM, balanza, estufa y presetter", "Portes externos", "Acometidas y honorarios",
+            "Calibración de CMM, balanza, estufa y presetter",
         ],
     }
 

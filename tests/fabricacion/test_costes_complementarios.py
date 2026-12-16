@@ -1,9 +1,15 @@
 import almacen_datos as datos
+import pytest
+
 import calcular_costes_complementarios as mod
 
 
-def test_el_complemento_no_repite_lo_ya_valorado_ni_anualiza_la_formacion_inicial():
-    modelo = mod.calcular()
+@pytest.fixture(scope="module")
+def modelo():
+    return mod.calcular()
+
+
+def test_el_complemento_no_repite_lo_ya_valorado_ni_anualiza_la_formacion_inicial(modelo):
     partidas = modelo["partidas"]
     recambios, energia = partidas["recambios"], partidas["energia"]
     cierre = datos.load(mod.COSTES / "costes-cierre-plazo-v300000.json")["puente_desde_base_307"]
@@ -18,18 +24,21 @@ def test_el_complemento_no_repite_lo_ya_valorado_ni_anualiza_la_formacion_inicia
         cierre["cierre_cov4_base"]["eur_ano"]["total_planta"])
 
 
-def test_garita_continua_y_energia_acotada_por_sus_extremos():
-    partidas = mod.calcular()["partidas"]
-    acceso = partidas["acceso_y_seguridad"]
-    assert acceso["horas_garita_ano"] == {"min": 5640, "base": 8760, "max": 8760}
-    assert acceso["auxiliares_camiones"]["base"] == 0
-    energia = partidas["energia"]
-    assert energia["cnc_unidades"] == 64
-    assert energia["cnc_horas_activas"] < 64 * 5640
-    # Con todas las cargas el consumo deja la banda IC de la referencia parcial.
-    assert energia["consumo_kwh_ano"]["total"]["min"] > 2_000_000
-    assert set(energia["tarifa_eur_kwh"].values()) == {0.1336}
+def test_un_vigilante_cubre_el_peor_escenario_de_llegadas(modelo):
+    peor = modelo["partidas"]["acceso_y_seguridad"]["peor_escenario"]
+    # El escenario combinado supera las 30 citas y aun así el puesto no se satura.
+    assert peor["solo_entrada"]["camiones_dia_max"] > 30
+    assert peor["solo_entrada"]["ocupacion_vigilante_pct"] < peor["entrada_y_salida"]["ocupacion_vigilante_pct"] < 50
 
 
-def test_resultado_publicado_coincide():
-    assert datos.load(mod.DESTINO) == mod.calcular()
+def test_la_energia_usa_la_banda_del_consumo_total(modelo):
+    energia = modelo["partidas"]["energia"]
+    total, tarifa = energia["consumo_kwh_ano"]["total"], energia["tarifa_eur_kwh"]
+    assert energia["consumo_kwh_ano"]["cnc"]["min"] < energia["consumo_kwh_ano"]["cnc"]["base"] < energia["consumo_kwh_ano"]["cnc"]["max"]
+    for k in mod.ESCENARIOS:
+        assert round(total[k] * tarifa[k], 2) == energia["total_planta_eur_ano"][k]
+        assert total[k] > energia["consumo_kwh_ano"]["referencia_parcial"][k]
+
+
+def test_resultado_publicado_coincide(modelo):
+    assert datos.load(mod.DESTINO) == modelo

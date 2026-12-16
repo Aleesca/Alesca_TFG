@@ -116,6 +116,9 @@ estructura comercial y corporativa ajena al coste de fabricación en planta:
   manutención interna forma parte de la planta).
 - Precio de venta, margen comercial y gastos generales corporativos ajenos a
   fabricación.
+- Proyecto de obra y de instalaciones industriales: acometidas, protección contra
+  incendios, estudio geotécnico, tasas y honorarios técnicos de redacción y dirección.
+  La nave solo se valora de forma agregada en el bloque 4.1.
 
 Queda fuera de este documento cualquier edición en `TFG_Memoria/`.
 
@@ -791,39 +794,52 @@ publica `results/costes/costes-complementarios-v300000.json`. Estima partidas qu
 la base ni repartirlas por familia. Es una estimación de Nivel 3 con extremos de
 escenario. Cuando no hay una estimación central propia, la base es el punto medio.
 
-- Complemento: `/complemento_eur_ano`. En la base son **`2.052.013,67 €/año`**, el
-  `17,14 %` de la transformación (`/complemento_sobre_transformacion_pct`).
-- Cierre ampliado: `/cierre_cov4_ampliado_eur_ano`, con **`113.476.205,08 €/año`**
-  en la base.
+- Complemento: `/complemento_eur_ano`, y su peso en
+  `/complemento_sobre_transformacion_pct`.
+- Cierre ampliado: `/cierre_cov4_ampliado_eur_ano`. Se calcula a partir del cierre
+  publicado, así que hay que repetir el cálculo cuando ese cierre cambie.
 - Partidas: `/partidas`. Lo que sigue sin precio está en
   `/excluido_sin_coste_cero`.
 
-**Garita y recepción de camiones** (`/partidas/acceso_y_seguridad`). Se propone un
-puesto de garita que controle el acceso, registre los camiones y ordene su entrada.
-La descarga y la carga siguen a cargo de los dos conductores por turno. Las citas
-del [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
-son 30 al día, una cada 45 minutos y también de noche, así que una persona puede
-atenderlas.
+Para el estudio se toma la base, como equilibrio entre ahorro y cobertura. El máximo
+solo mide la incertidumbre de las fuentes: no es un gasto previsto ni una opción.
 
+**Garita y recepción de camiones** (`/partidas/acceso_y_seguridad`). Se adopta un
+puesto de garita las 24 h de todo el año que controle el acceso, registre los
+camiones y ordene su entrada. Se mantiene en los cierres porque entonces trabajan las
+contratas del preventivo externo. La descarga y la carga siguen a cargo de los dos
+conductores por turno.
+
+- *Dotación.* Se adopta un solo vigilante, sin auxiliares propios. Se contrasta con el
+  escenario combinado del [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com),
+  el peor de los ensayados, con retrasos y camiones sin cita
+  (`/partidas/acceso_y_seguridad/peor_escenario`). Se toman `10 min` por registro, el
+  extremo alto de los `5–10 min` que da
+  [Opendock](https://blog.opendock.com/logistics-gate-management-systems) para el
+  control manual. Es un dato de un proveedor de software, no un estudio de tiempos.
+  Con otro registro igual a la salida el puesto sigue por debajo de media ocupación.
 - *Práctica.* La [guía sectorial de ASPAPEL, p. 18](https://www.aspapel.es/sites/default/files/publicaciones/doc_595_guia_sectorial_carga_y_descarga_camiones._revision_2019.pdf#page=19)
   pide que el transportista se identifique y quede registrado antes de entrar. No se ha
-  localizado una norma ni una fuente que fije cuántas personas hacen falta: la
-  dotación es una deducción a partir de las citas y del calendario.
+  localizado una norma ni una fuente que fije cuántas personas hacen falta.
 - *Reparto de funciones.* Según la [Ley 5/2014](https://www.boe.es/buscar/act.php?id=BOE-A-2014-3649),
   un conserje o auxiliar puede informar y controlar accesos y tránsito (art. 6.2),
   pero vigilar e impedir el paso corresponde a un vigilante habilitado (art. 32.1).
   El mismo artículo 6.2 admite que el vigilante haga además las tareas de acceso con
   carácter complementario.
-- *Escenarios.* La base cubre las 24 h de todo el año, porque en los cierres entran
-  las contratas del preventivo externo. El mínimo cubre solo la apertura y añade
-  alarma y acuda el resto del tiempo. El máximo suma a la base cuatro auxiliares
-  propios del grupo `6 II`, uno por turno, dedicados a los camiones.
 - *Precio.* Tarifas máximas de `2026` de vigilante sin arma del
   [acuerdo marco de Aragón HAP_SCC_2024_20, pp. 2–3](https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?DocumentIdParam=IFXqQNa7jj2LG0l5Q12zNcQMnfJpDEWixhNTXemh9O95xrQCBLujxRHJP4gSPib725D5hg1XFnIQMOQIblAFCaSdu%2Bm9KUXcgGutprowh%2FbDdQD9RyhUmzT4jZ2In4zL&cifrado=QUC1GjXXSiLkydRHJBmbpw%3D%3D#page=2):
   `21,93` y `25,02 €/h` en laborable, de día y de noche, y `24,35` y `26,82 €/h` en
-  festivo, más `15 €/mes` de central receptora y `100 €/mes` de custodia de llaves
-  con acuda. Se aplican como comparable a Tarancón. La jornada de `1.782 h` es la del
+  festivo. Se aplican como comparable a Tarancón. La jornada de `1.782 h` es la del
   [convenio estatal, art. 52](https://boe.es/diario_boe/txt.php?id=BOE-A-2026-8569).
+- *Caseta y barreras.* Una caseta, entre los `5.000 €` de partida de una
+  [garita prefabricada](https://rentandamiosycasetas.com/caseta-vigilancia/) (precio
+  mínimo declarado en los datos de la página) y los `16.059,01 €` adjudicados por una
+  [caseta de obra, expediente 14/22-B](https://www.euskadi.eus/anuncio_contratacion/suministro-caseta-obra/web01-tramite/es/).
+  Dos barreras de `6 m`, una de entrada y otra de salida, a
+  [`725 €`](https://www.elinstaladorelectricista.es/barreras-automaticas-para-control-de-parkings-e-instalaciones/2291-kit-barrera-berta-6-metros-uso-intensivo-con-cuadro-de-control.html)
+  o [`1.445 €`](https://www.elinstaladorelectricista.es/barreras-automaticas-para-control-de-parkings-e-instalaciones/3436-kit-barrera-bionik-brushless-36v-mastil-de-6-metros-4000-ciclos.html)
+  cada una. Son precios sin IVA, consultados el `2026-12-16`. Se amortizan al mismo
+  `10 %` anual que los muelles de `4.1`. Transporte, montaje y obra no están incluidos.
 
 **Formación** (`/partidas/formacion`). El gasto anual toma los gastos en formación
 profesional por trabajador del CNAE 29 en la
@@ -890,11 +906,11 @@ de equipos comparables y recalcula la banda de precio con el consumo total:
   figura 11, con y sin medidas de ahorro, de
   [Weeber et al., 2018](https://publica-rest.fraunhofer.de/server/api/core/bitstreams/8221e8e3-a962-4f36-b417-1398ed87b057/content#page=6).
 
-La base da `7.537 MWh/año` (`/partidas/energia/consumo_kwh_ano/total`). Como contraste,
+El consumo total está en `/partidas/energia/consumo_kwh_ano/total`. Como contraste,
 [Schabmüller Automobiltechnik](https://www.emas.de/fileadmin/user_upload/ue/reg/DE-155-00141_Schabmueller-Automobiltechnik.pdf#page=7),
 que mecaniza aluminio para motor a tres turnos, declara entre `6.914` y `9.951 MWh`
-anuales de `2020` a `2023`. Su programa y su parque son distintos: el dato respalda el
-orden de magnitud, no la cifra. El temple de `OP-70` sigue fuera por falta de un
+anuales de `2020` a `2023`. Su programa y su parque son distintos, así que solo sirve
+para comprobar el orden de magnitud. El temple de `OP-70` sigue fuera por falta de un
 consumo fiable.
 
 ## Orden de desarrollo posterior
