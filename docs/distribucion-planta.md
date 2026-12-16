@@ -526,11 +526,20 @@ excluye las urgencias.
   más grandes que estos, son unas 14,8 t, por debajo de las 23,4 t admitidas en el estudio de SEAT.
 - *Sujeción.* Con 0,8 g de frenada y rozamiento 0,45 (UNE-EN 12195-1:2011),
   esas 14,8 t empujan con 50,8 kN, algo más que los 50 kN que resiste como
-  máximo el frontal de una carrocería `L` (UNE-EN 12642:2017). Se exigen
-  alfombrillas antideslizantes de goma (rozamiento 0,6, 29,0 kN) o carrocería
-  `XL`. Quedan unos 62 cm detrás de la carga, que hay que calzar o amarrar:
-  el [RD 563/2017](https://www.boe.es/buscar/act.php?id=BOE-A-2017-6512)
+  máximo el frontal de una carrocería `L` (UNE-EN 12642:2017). Se adoptan
+  alfombrillas antideslizantes de goma bajo los bastidores en todas las
+  entregas de preformas (cada día hay un camión completo por familia en marcha
+  normal); con rozamiento de cálculo 0,6, el empuje baja a 29,0 kN frente a
+  los 50 kN del frontal `L`. La carrocería `XL` certificada queda como
+  alternativa equivalente si el transportista no pone alfombrillas. El hueco
+  trasero de unos 62 cm se calza o se amarra siempre: el
+  [RD 563/2017](https://www.boe.es/buscar/act.php?id=BOE-A-2017-6512)
   considera deficiencia una separación de más de 15 cm a la pared que sujeta.
+  Las alfombrillas o la carrocería `XL` las aporta el transportista y la planta
+  lo comprueba antes de aceptar la carga; si falta, no se carga completo. Su
+  coste no está valorado porque los
+  [costes de fabricación](costes-fabricacion.md#frontera-capas-y-bloques) toman
+  la preforma a salida de fábrica, sin flete.
 - *Descarga.* El balance alarga los 39 min de `MANIP_IN_MIN` en proporción a los
   bastidores que pasan de 22, hasta 46 min. No se ha vuelto a simular la
   congestión de los muelles.
@@ -550,11 +559,14 @@ demuestra:
   cubren el control documental y la aceptación del lote. La comprobación
   unitaria de `CUL-R` se hace después, al ritmo de la línea, y ya está en el
   DES. Los bastidores esperan en su posición mientras tanto.
-- Con el transportista, respetar la cita y avisar del retraso. Los retrasos
-  ensayados llegan a 90 min, más la espera en playa y muelle. Confirmar
-  también el reparto de la carga entre ejes con 26 bastidores, para el que no
-  se ha encontrado diagrama, la carrocería certificada, los puntos de amarre y
-  la tara real del bastidor. Es una limitación del estudio.
+- Con el transportista, respetar la cita, avisar del retraso y aportar las
+  alfombrillas antideslizantes o una carrocería `XL` certificada, con el hueco
+  trasero calzado o amarrado; la planta lo comprueba antes de aceptar la carga
+  y, si falta, no se carga completo. Los retrasos ensayados llegan a 90 min,
+  más la espera en playa y muelle. Siguen por confirmar el reparto de la carga
+  entre ejes con 26 bastidores, para el que no se ha encontrado diagrama, la
+  carrocería certificada si sustituye a las alfombrillas, los puntos de amarre
+  y la tara real del bastidor. Es una limitación del estudio.
 
 **Retirada de vacíos.** Se adopta como operación normal que el camión que
 entrega se lleve los vacíos, en una ruta dedicada con cinco viajes diarios por

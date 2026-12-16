@@ -48,6 +48,6 @@ def test_el_pico_de_espera_no_consume_la_proteccion_de_un_dia():
     n = reserva["proteccion_24h_bastidores"]
     piezas = capacidad["piezas_por_bastidor"]
     assert (n - 1) * piezas < cadencia * 24 <= n * piezas
-    assert reserva["ciclo_max_bastidores"] >= 22  # Mayor entrega prevista.
+    assert reserva["ciclo_max_bastidores"] >= 26  # Mayor entrega prevista.
     pico = max(c["espera_bastidores"] for c in casos.values())
     assert sum(reserva.values()) + pico == capacidad["huecos_netos"]
