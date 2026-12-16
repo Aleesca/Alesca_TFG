@@ -140,7 +140,9 @@ conciliación de conductores en `#/intralogistica_conciliada`.
 
 El estudio cubre producción, calidad, mantenimiento, manutención, utillaje
 y coordinación de turno. Ingeniería, administración (`P2/P3`), visitas y
-limpieza quedan fuera de la nómina de taller.
+limpieza quedan fuera de la nómina de taller. La garita y la recepción de
+camiones tampoco entran en esa nómina: se proponen como servicio contratado en los
+[costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre).
 
 #### Zona unida de `OP-20` y `OP-60/110`
 
@@ -216,8 +218,10 @@ gana un turno de los `705` en una de las tres semillas, y con una sola cesión p
 turno quedan más turnos sin admisión, así que se mantienen cinco por equipo y
 dos cesiones.
 
-La formación en `OP-20` y en cigüeñal no se suma al coste anual. No hay horas
-publicadas para habilitar en esta línea; las fija la empresa. Las horas propias
+La formación en `OP-20` y en cigüeñal se estima como gasto inicial único en los
+[costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre), fuera
+del coste anual. No hay horas publicadas para habilitar en esta línea; las fija la
+empresa. Las horas propias
 caben entre el máximo por persona del cuadrante con la nómina ampliada (`1.648 h`,
 `#/verificacion_nominativa_por_escenario/cov4_3_ausencias_ampliadas_neta_7_71pct`)
 y las `1.774 h` ya pagadas. Para un curso externo solo hay como referencia el

@@ -271,7 +271,7 @@ El [cálculo reproducible](../scripts/fabricacion/calcular_costes_energia.py) pu
 - **OP-80, calefacción:** `96 kW` durante `4.500 s` térmicos por cesta de `36` cigüeñales. El techo de entradas entre 36 da `8.430` cestas, incluida la última parcial como ciclo completo: **`1.011.600 kWh/año`**. Los `540 s` auxiliares son carga y descarga; las tres unidades ya se reparten las cestas. La regulación durante la meseta está pendiente y la conexión puede superar los 96 kW publicados de calefacción.
 - **CUL-03, secado:** ventilador de `2,2 kW` y calentador de `24 kW` durante los `60 s/pieza` de secado de la [ruta de culata](rutas-fabricacion.md), con las potencias del censo de maquinaria especial: **`132.511,30 kWh/año`**. Se supone plena potencia durante la fase; no se aplican los `200 s` del ciclo ni los `230 s` de cámara, y no se multiplica por las cuatro cámaras.
 
-El total cuantificado es **`1.144.111,30 kWh/año` (`1.144,111 MWh/año`)**. Se aplica la banda IC (`500` a menos de `2.000 MWh/año`) de [Eurostat nrg_pc_205](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table?lang=en), España, `2026-S1`, columna `X_VAT`, sin IVA ni impuestos recuperables, consultada el `2026-12-12`: **`0,1631 €/kWh`** y **`186.604,55 €/año`** para estas dos cargas. Los precios `X_VAT` por banda son IA `0,1286`, IB `0,2417`, IC `0,1631`, ID `0,1336`, IE `0,1177`, IF `0,0917` e IG `0,0777 €/kWh`; límites superiores excluidos `20`, `500`, `2.000`, `20.000`, `70.000` y `150.000 MWh/año`, respectivamente. `0,1604 €/kWh` corresponde a `I_TAX` de ID y no se aplica. La banda se selecciona con el total parcial, no con el de la planta. Podría cambiar si entran baños, nave o recarga con una potencia eléctrica de fase. Los husillos no entran por esa vía.
+El total cuantificado es **`1.144.111,30 kWh/año` (`1.144,111 MWh/año`)**. Se aplica la banda IC (`500` a menos de `2.000 MWh/año`) de [Eurostat nrg_pc_205](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table?lang=en), España, `2026-S1`, columna `X_VAT`, sin IVA ni impuestos recuperables, consultada el `2026-12-12`: **`0,1631 €/kWh`** y **`186.604,55 €/año`** para estas dos cargas. Los precios `X_VAT` por banda son IA `0,1286`, IB `0,2417`, IC `0,1631`, ID `0,1336`, IE `0,1177`, IF `0,0917` e IG `0,0777 €/kWh`; límites superiores excluidos `20`, `500`, `2.000`, `20.000`, `70.000` y `150.000 MWh/año`, respectivamente. `0,1604 €/kWh` corresponde a `I_TAX` de ID y no se aplica. La banda se selecciona con el total parcial, no con el de la planta. La estimación del resto de cargas, con su propia banda, está en los [costes complementarios](#costes-complementarios-del-cierre).
 
 La **acometida parcial identificada** es `1.800 kW`, correspondientes a `50` VMC con `36 kW` de acometida base cada una. No representa la demanda ni la conexión total de la planta ni se convierte en consumo. Los `288 kW` de calefacción de los tres hornos son potencia instalada, no la potencia que multiplica cada cesta. La hipótesis de `6 kW` por punto para `23` vehículos físicos da `138 kW`; no es demanda y no se multiplica por las `5.640 h/año`. El cálculo de cargas, simultaneidad, potencia total de conexión y redes corresponde al proyecto de instalaciones.
 
@@ -495,7 +495,7 @@ El [cálculo anual](../scripts/fabricacion/calcular_costes_mantenimiento.py) pub
 | Portaherramientas VMC y taladrado | 53 × 30 posiciones cada 5–3 años | [Unceta BT40 ER32](https://www.unceta.es/productos/portaherramientas-y-accesorios/portapinzas/portapinzas-er32-bt40-corto-zidC02001000032), oferta y lista de 43,00–55,88 €/ud |
 | Portaherramientas de torno | 3 × 12 posiciones cada 5–3 años | [Haas BOT10 04-0082](https://www.haastooling.com/p/04-0082), oferta y lista de 364,97–404,95 USD/ud |
 
-Se supone una posición ocupada por cada alojamiento del almacén o torreta. Se valora el cuerpo por un modelo representativo, sin duplicar posiciones por el cuarto eje ni contar filos, pinzas o la adaptación del ATC. Unceta declara G6,3 a 15.000 min⁻¹ para el portapinzas. Quedan sin acreditar el equilibrado del conjunto montado, la compatibilidad de cada mango y la medida de rueda. El [programa Haas VMC](https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/vmc-maintenance-schedule.html) distingue cambio bienal de aceite y limpieza semestral del depósito y filtro. La limpieza no implica sustituir el conjunto. La reconstrucción de husillos aporta 22.089,28–66.267,83 €/año: es una provisión de reparación contratada, no un repuesto comprado anualmente ni una vida garantizada. El precio orientativo para VF no acredita compatibilidad del husillo Lagun ni incluye instalación; no se añaden horas al preventivo programado y faltan desmontaje, montaje y paradas asociadas. La cesta sigue siendo parcial: faltan recambios específicos de lunetas, transportadores, centros combinados y rectificadoras, baterías de robots e instrumentación auxiliar. Tampoco se extrapolan los portaherramientas de VMC a los turn-mill de OP-30–50 ni la emulsión al aceite segregado de rectificado.
+Se supone una posición ocupada por cada alojamiento del almacén o torreta. Se valora el cuerpo por un modelo representativo, sin duplicar posiciones por el cuarto eje ni contar filos, pinzas o la adaptación del ATC. Unceta declara G6,3 a 15.000 min⁻¹ para el portapinzas. Quedan sin acreditar el equilibrado del conjunto montado, la compatibilidad de cada mango y la medida de rueda. El [programa Haas VMC](https://www.haascnc.com/service/troubleshooting-and-how-to/reference-documents/vmc-maintenance-schedule.html) distingue cambio bienal de aceite y limpieza semestral del depósito y filtro. La limpieza no implica sustituir el conjunto. La reconstrucción de husillos aporta 22.089,28–66.267,83 €/año: es una provisión de reparación contratada, no un repuesto comprado anualmente ni una vida garantizada. El precio orientativo para VF no acredita compatibilidad del husillo Lagun ni incluye instalación; no se añaden horas al preventivo programado y faltan desmontaje, montaje y paradas asociadas. La cesta sigue siendo parcial y su diferencia con un gasto global de recambios se estima en los [costes complementarios](#costes-complementarios-del-cierre): faltan recambios específicos de lunetas, transportadores, centros combinados y rectificadoras, baterías de robots e instrumentación auxiliar. Tampoco se extrapolan los portaherramientas de VMC a los turn-mill de OP-30–50 ni la emulsión al aceite segregado de rectificado.
 
 **Recambios sin tarifa aplicable.** El [listado de MiR](https://www.rg-group.com/store/images/document/MIR/MiR_spare_parts_listing.pdf#page=18) identifica batería y ruedas del MiR1350, sin demostrar compatibilidad con los nueve MiR1200 de referencia. Los [rodillos para lunetas de cigüeñal](https://basilegmbh.com/product/rollers-for-steady-rests/) carecen de tarifa. La luneta completa de 4.2b y el transportador inicial de 4.2a no sirven como precio de los rodillos o de la cadena. Faltan la configuración de los dos husillos del centro combinado y la especificación del medio filtrante para el aceite CBN.
 
@@ -633,16 +633,8 @@ en `/consolidacion/base_estricto_equipos` y los extremos conjuntos en
   ya están incluidos en la base cuantificada). A `1.144,111 MWh/año` le faltan
   `855,889 MWh/año` para cruzar el umbral de banda de `IC` (`0,1631`) a `ID`
   (`2.000 MWh/año`, `0,1336 €/kWh`, `−18,09 %`) y luego a `IE` (`20.000 MWh/año`,
-  `0,1177 €/kWh`, `−27,84 %`). *Sensibilidad ilustrativa (sin alterar la base):*
-  los umbrales reales de `2.000` (`ID`) y `20.000 MWh/año` (`IE`) implican
-  `267.200` y `2.354.000 €/año` (con puntos intermedios ilustrativos de `5.000`
-  y `10.000 MWh/año` en `668.000` y `1.336.000 €/año`). Aplicar factores
-  ilustrativos de `15 %`, `30 %` y `50 %` en `5.640 h/año` sobre `2.326,7 kW`
-  censados excluidos (suma heterogénea de capacidades de acometida, potencias
-  mecánicas en eje y puntos de recarga sin `OP-70`, `OP-30-50`, `OP-90`, `OP-120`,
-  `OP-130`, `SUP-03` ni nave, usada solo como orden de magnitud) daría
-  `3.112–7.705 MWh/año` en banda `ID` (`415.829,87–1.029.442,11 €/año`,
-  `+229.225` a `+842.838 €/año`).
+  `0,1177 €/kWh`, `−27,84 %`). El consumo de esas cargas se estima aparte en los
+  [costes complementarios](#costes-complementarios-del-cierre).
 - **Solapamientos en preformas (Bloque 1) y efecto del Hito 1 (`+307` preformas):**
   la capa de preformas supone el **`89,30 %`** del total consolidado de planta. En
   cigüeñal, a partir del desglose conciliado de `calcular_costes_preformas.py`,
@@ -767,8 +759,9 @@ El coste del traslado se imputa a `comun_planta`. En el reparto adoptado,
 - **Consumibles:** lo cubierto es el
   [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000)
   (`/conciliaciones/consumibles_y_reposicion_riesgo_31/cubierto_en_bloque_4_4_eur_ano`).
-  Filos y muelas, recambios específicos, gestión de baños y preventivo de
-  auxiliares quedan excluidos sin coste cero
+  Filos y muelas, recambios específicos y retirada de baños se estiman en los
+  [costes complementarios](#costes-complementarios-del-cierre). El preventivo de
+  auxiliares queda excluido sin coste cero
   (`/conciliaciones/consumibles_y_reposicion_riesgo_31/excluido_sin_coste_cero`).
 - **Alcance de proveedor:** el peso de las preformas y los servicios de origen,
   en la base y a los cupos de cierre, están en
@@ -789,6 +782,120 @@ El coste del traslado se imputa a `comun_planta`. En el reparto adoptado,
   buffers finitos. El tiempo manual incluye el reglaje automático cuando el
   DES lo modela como manual. La disponibilidad incluye espera de
   sincronización y variabilidad, por lo que su valoración no es un ahorro.
+
+### Costes complementarios del cierre
+
+[`calcular_costes_complementarios.py`](../scripts/fabricacion/calcular_costes_complementarios.py)
+publica `results/costes/costes-complementarios-v300000.json`. Estima partidas que
+`cierre_cov4_base` no valora o solo cubre en parte y las suma aparte, sin modificar
+la base ni repartirlas por familia. Es una estimación de Nivel 3 con extremos de
+escenario. Cuando no hay una estimación central propia, la base es el punto medio.
+
+- Complemento: `/complemento_eur_ano`. En la base son **`2.052.013,67 €/año`**, el
+  `17,14 %` de la transformación (`/complemento_sobre_transformacion_pct`).
+- Cierre ampliado: `/cierre_cov4_ampliado_eur_ano`, con **`113.476.205,08 €/año`**
+  en la base.
+- Partidas: `/partidas`. Lo que sigue sin precio está en
+  `/excluido_sin_coste_cero`.
+
+**Garita y recepción de camiones** (`/partidas/acceso_y_seguridad`). Se propone un
+puesto de garita que controle el acceso, registre los camiones y ordene su entrada.
+La descarga y la carga siguen a cargo de los dos conductores por turno. Las citas
+del [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
+son 30 al día, una cada 45 minutos y también de noche, así que una persona puede
+atenderlas.
+
+- *Práctica.* La [guía sectorial de ASPAPEL, p. 18](https://www.aspapel.es/sites/default/files/publicaciones/doc_595_guia_sectorial_carga_y_descarga_camiones._revision_2019.pdf#page=19)
+  pide que el transportista se identifique y quede registrado antes de entrar. No se ha
+  localizado una norma ni una fuente que fije cuántas personas hacen falta: la
+  dotación es una deducción a partir de las citas y del calendario.
+- *Reparto de funciones.* Según la [Ley 5/2014](https://www.boe.es/buscar/act.php?id=BOE-A-2014-3649),
+  un conserje o auxiliar puede informar y controlar accesos y tránsito (art. 6.2),
+  pero vigilar e impedir el paso corresponde a un vigilante habilitado (art. 32.1).
+  El mismo artículo 6.2 admite que el vigilante haga además las tareas de acceso con
+  carácter complementario.
+- *Escenarios.* La base cubre las 24 h de todo el año, porque en los cierres entran
+  las contratas del preventivo externo. El mínimo cubre solo la apertura y añade
+  alarma y acuda el resto del tiempo. El máximo suma a la base cuatro auxiliares
+  propios del grupo `6 II`, uno por turno, dedicados a los camiones.
+- *Precio.* Tarifas máximas de `2026` de vigilante sin arma del
+  [acuerdo marco de Aragón HAP_SCC_2024_20, pp. 2–3](https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?DocumentIdParam=IFXqQNa7jj2LG0l5Q12zNcQMnfJpDEWixhNTXemh9O95xrQCBLujxRHJP4gSPib725D5hg1XFnIQMOQIblAFCaSdu%2Bm9KUXcgGutprowh%2FbDdQD9RyhUmzT4jZ2In4zL&cifrado=QUC1GjXXSiLkydRHJBmbpw%3D%3D#page=2):
+  `21,93` y `25,02 €/h` en laborable, de día y de noche, y `24,35` y `26,82 €/h` en
+  festivo, más `15 €/mes` de central receptora y `100 €/mes` de custodia de llaves
+  con acuda. Se aplican como comparable a Tarancón. La jornada de `1.782 h` es la del
+  [convenio estatal, art. 52](https://boe.es/diario_boe/txt.php?id=BOE-A-2026-8569).
+
+**Formación** (`/partidas/formacion`). El gasto anual toma los gastos en formación
+profesional por trabajador del CNAE 29 en la
+[EACL del INE](https://ine.es/dyngs/Prensa/EACL2025.htm) (tabla `49236`):
+`103,55 €` en `2025` y `189,18 €` en `2024`. La formación inicial se paga una vez y
+queda fuera del total anual (`/inicial_unica_fuera_del_total_anual`). Suma las
+`20 h` de prevención por oficio del
+[convenio estatal del metal, anexo II](https://boe.es/buscar/doc.php?id=BOE-A-2022-479)
+para toda la nómina y la habilitación en `OP-20` y en cigüeñal. No hay horas
+publicadas para esa habilitación. Se usa la media de `22,9 h` por trabajador formado
+de [FUNDAE, 2024](https://www.fundae.es/docs/default-source/publicaciones-y-evaluaciones/publicaciones-estad%C3%ADstica/formaci%C3%B3n-en-las-empresas-2024_-total-nacional.pdf),
+que no acredita el dominio del puesto. El precio va de `10,7 €/h` por participante
+(coste medio bonificado presencial, misma fuente) al módulo de `13 €/h` de la
+[Orden TAS/2307/2007](https://www.boe.es/buscar/act.php?id=BOE-A-2007-14591). Las
+horas de quien aprende ya están en la nómina.
+
+**Recambios** (`/partidas/recambios`). El mínimo aplica el reparto de la encuesta de
+la [AEM](https://www.aem.es/agenda/como-mejorar-la-productividad-en-mantenimiento-1-1-1),
+`30 %` de materiales y `70 %` de mano de obra propia y contratada, sobre el
+mantenimiento propio y el externo ya valorados. El máximo es el `2,5 %` anual del
+precio de compra que recogen
+[Hu et al., p. 1](https://pure.port.ac.uk/ws/portalfiles/portal/7631702/OR_in_Spare_Parts_Management_post_print1.pdf),
+aplicado a las máquinas de `4.2a` y `4.2b`. Ambos se refieren solo a materiales y no
+repiten mano de obra. Se descuentan los repuestos del bloque `4.4`.
+
+**Herramienta de corte** (`/partidas/herramienta_corte`). Sandvik sitúa la
+herramienta en el `3 %` del coste de una pieza, con un `17 %` de material
+([MMS](https://www.mmsonline.com/articles/cutting-costs-with-cutting-tools-instead-of-life-or-price-look-to-capability)),
+y en el `3–5 %` del coste total de producción
+([Machinery Market, 2026](https://www.machinery-market.co.uk/news/41556/Is-2026-the-time-to-rethink-tooling-costs)).
+Como aquí la preforma pesa mucho más, el porcentaje se refiere al coste sin material
+ni herramienta: `3/80` y `5/78` sobre la transformación del cierre. Cubre filos y
+muelas en conjunto, sin separar la muela CBN. Las fuentes no aclaran si incluyen
+portaherramientas, que ya están en `4.4` y no se descuentan.
+
+**Retirada de baños** (`/partidas/retirada_banos`). Los volúmenes salen de las
+renovaciones del bloque `4.4`, con densidad `1`. Se aplica a todos los baños el
+precio de la emulsión agotada (LER `120109`) de un
+[contrato de NILSA, OM 09/25](https://hacienda.navarra.es/sicpportal/mtoGeneraDocumento.aspx?DOA=250902080914F0918706&DOL=1),
+`113,34 €/t`. Ese contrato es de muy poca cantidad y cobra las rutas de recogida
+aparte. El volumen puede quedarse corto: el proveedor alemán que sirve de contraste en
+energía declara entre `364` y `500 t` anuales de residuo de taladrina (p. 11).
+
+**Energía** (`/partidas/energia`). Completa la referencia del bloque 3 con medidas
+de equipos comparables y recalcula la banda de precio con el consumo total:
+
+- *Centros y tornos.* La base aplica a las 64 máquinas la demanda media medida en un
+  [centro COMAU Urane 25 de una línea de automoción, UNAM 2024, p. 34 del PDF](https://tesiunamdocumentos.dgb.unam.mx/ptd2024/jul_sep/0860586/0860586.pdf#page=34):
+  `11,196 kW` durante la ocupación y `4,754 kW` en reposo el resto de la apertura. El
+  mínimo usa los `44.000 kWh/año` de un centro de cinco ejes según el
+  [PTW de Darmstadt](https://interempresas.net/MetalMecanica/Articulos/32784-Posibilidades-de-ahorro-de-energia-en-las-maquinas-herramienta.html),
+  y el máximo, la demanda en producción toda la apertura. Aplicarlo a tornos y
+  rectificadoras es una extrapolación.
+- *Lavadoras.* `5,5 kWh` por carga de 12 minutos,
+  [LPW](https://www.lpw-reinigungssysteme.de/teilereinigung-basics/betriebskosten/?setlang=en),
+  es decir `27,5 kW`. El mínimo es la mitad, por la reducción de hasta el `50 %` con
+  [control según demanda](https://industrieanzeiger.industrie.de/technik/fertigung/spritzige-ideen-sparen-strom/).
+  Se descuenta el secado de `CUL-03` ya valorado.
+- *AGV.* Batería y autonomía del
+  [MiR1200](https://www.konicaminolta.com.au/wp-content/uploads/2025/06/MiR1200-Pallet-Jack-Specifications-2.101.pdf#page=9)
+  para los 18 vehículos activos, sin pérdidas de carga.
+- *Servicios.* Refrigeración de proceso, aire comprimido, ventilación, climatización
+  y alumbrado como el `37–68 %` del consumo de las máquinas. Es la lectura de la
+  figura 11, con y sin medidas de ahorro, de
+  [Weeber et al., 2018](https://publica-rest.fraunhofer.de/server/api/core/bitstreams/8221e8e3-a962-4f36-b417-1398ed87b057/content#page=6).
+
+La base da `7.537 MWh/año` (`/partidas/energia/consumo_kwh_ano/total`). Como contraste,
+[Schabmüller Automobiltechnik](https://www.emas.de/fileadmin/user_upload/ue/reg/DE-155-00141_Schabmueller-Automobiltechnik.pdf#page=7),
+que mecaniza aluminio para motor a tres turnos, declara entre `6.914` y `9.951 MWh`
+anuales de `2020` a `2023`. Su programa y su parque son distintos: el dato respalda el
+orden de magnitud, no la cifra. El temple de `OP-70` sigue fuera por falta de un
+consumo fiable.
 
 ## Orden de desarrollo posterior
 
@@ -812,8 +919,8 @@ fuentes públicas sin solicitar presupuestos.
 7. **Bloque 3 — Energía:** referencia parcial cuantificada (`2026-12-12`) sobre
    el programa base de `303.461` entradas/familia:
    calefacción OP-80 y secado CUL-03 suman `1.144,111 MWh/año` y
-   `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas sigue fuera y
-   su incorporación puede cambiar la banda.
+   `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas se estima en
+   los [costes complementarios](#costes-complementarios-del-cierre).
 8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** estimación anual de Nivel 3 para los 104 activos del plan preventivo, una cesta parcial de reposición y la calibración del rugosímetro. No se imputan horas de preventivo a los diez auxiliares sin tiempos asignados.
 9. **Eje operativo — Proceso y consolidación (`V300000`):** **completado**
    en [`calcular_costes_consolidados.py`](../scripts/fabricacion/calcular_costes_consolidados.py)
@@ -831,3 +938,6 @@ fuentes públicas sin solicitar presupuestos.
     consumibles, alcance de proveedor y partidas condicionadas (con los
     portapiezas de culata excluidos por falta de tarifa). Las claves de cada resultado están
     en el [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000).
+11. **Costes complementarios:** garita, formación, recambios, herramienta, retirada de
+    baños y energía restante, estimados en Nivel 3 y sumados aparte en los
+    [costes complementarios](#costes-complementarios-del-cierre).
