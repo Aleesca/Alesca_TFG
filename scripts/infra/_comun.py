@@ -1,7 +1,6 @@
-"""Utilidades compartidas de rutas, huellas, serialización y lectura STEP/Fusion."""
+"""Utilidades compartidas de rutas, huellas, serialización y lectura STEP."""
 
 import hashlib
-import json
 from pathlib import Path
 
 import almacen_datos as datos
@@ -24,17 +23,6 @@ def save_json(path, data, *, suffix=""):
         encoding="utf-8",
         suffix=suffix,
     )
-
-
-def unwrap_fusion_output(raw_text):
-    """Extrae el JSON de la captura directa o de la respuesta del conector de Fusion."""
-    obj = json.loads(raw_text)
-    if "result" in obj and "content" in obj["result"]:
-        inner = json.loads(obj["result"]["content"][0]["text"])
-        if not inner.get("success", True):
-            raise RuntimeError(f"Fusion devolvió error: {inner}")
-        return json.loads(inner["message"])
-    return obj
 
 
 def cargar_solido_step(ruta):

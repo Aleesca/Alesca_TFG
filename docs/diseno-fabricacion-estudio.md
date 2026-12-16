@@ -654,7 +654,9 @@ El útil de `TAP-01` se reconstruye en Fusion con
 registra con `registrar_util_tap01.py`.
 
 Los diseños guardados están identificados en la [base CAD](../data/cad/README.md).
-El código histórico que los construyó se conserva en Git. El cálculo siguiente
+El código histórico que los construyó se conserva en Git, igual que el de las
+mediciones del cigüeñal: el `script_sha256` de cada registro identifica la
+versión que lo generó. El cálculo siguiente
 usa las mediciones guardadas y publica `estudio-fabricacion-calculos.json` en
 SQLite. Su comprobación de huellas conserva como históricos los scripts de
 Fusion retirados.
@@ -665,14 +667,14 @@ Fusion retirados.
 
 `--fusion-sha256` permite indicar la huella esperada de la medición. Por
 omisión se calcula la huella del registro actual. Las capturas `*_fusion.py`
-requieren una sesión de Autodesk Fusion con acceso a sus documentos.
+requieren una sesión de Autodesk Fusion.
 Si el repositorio está en otra ubicación, define `TFG_ROOT` con la ruta
 absoluta de su raíz en el entorno del proceso que ejecuta la captura.
 
 Las mediciones de CUL-E-02 se conservan en
-`data/definicion-piezas/resultados/radios-culata-fusion.json`. Los scripts
-`representar_radios_culata.py` y `verificar_suministro_preformas.py` usan
-los resultados guardados; no realizan una nueva medición en Fusion.
+`data/definicion-piezas/resultados/radios-culata-fusion.json`.
+`verificar_suministro_preformas.py` usa los resultados guardados; no realiza
+una nueva medición en Fusion.
 
 El registro de fuentes (`data/fabricacion/fuentes/estudio-fabricacion/fuentes.json`)
 conserva páginas y pasajes. [Enerpac](https://www.enerpac.com/en-US/resources/education/the-321-locating-principle)

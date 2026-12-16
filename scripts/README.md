@@ -12,8 +12,8 @@ Los lanzadores `uv.ps1` / `uv.sh` configuran automáticamente `PYTHONPATH` para 
 | --- | --- |
 | [`infra/`](infra/) | Persistencia canónica, utilidades compartidas, consultas, gestión de fuentes PDF y auditoría de docstrings. |
 | [`emplazamiento/`](emplazamiento/) | Evaluación multicriterio (AHP y ponderación directa), precios, calendarios, indicadores, encajes finalistas y maniobras de parcela. |
-| [`definicion_piezas/`](definicion_piezas/) | Derivación de fichas técnicas, registro de requisitos y capturas CAD, y diagramas vectoriales de culata, tapa y cigüeñal. |
-| [`definicion_piezas/fusion/`](definicion_piezas/fusion/) | Scripts ejecutables dentro de Autodesk Fusion MCP (requieren acceso al documento CAD correspondiente). |
+| [`definicion_piezas/`](definicion_piezas/) | Derivación de fichas técnicas, cobertura de caras y requisitos de culata, tapa y cigüeñal, y registro del útil de `TAP-01`. |
+| [`definicion_piezas/fusion/`](definicion_piezas/fusion/) | Scripts ejecutables dentro de Autodesk Fusion MCP. |
 | [`fabricacion/`](fabricacion/) | Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vistas y validación de fabricación. |
 | [`fabricacion/amarres/`](fabricacion/amarres/) | Cálculos de amarres, mecánica estructural, rigidez y preparación/validación de mallas FEM en CalculiX. |
 | [`distribucion_planta/`](distribucion_planta/) | Almacenamiento preliminar, envolvente, encajes espaciales I/U y U-45 comercial, aparcamiento, muelles, PCI, bloque social y validación SUP-08. |
@@ -39,7 +39,7 @@ Persistencia canónica, utilidades compartidas, consultas, gestión de fuentes P
 
 | Script | Descripción |
 | --- | --- |
-| [`_comun.py`](infra/_comun.py) | Utilidades compartidas de rutas, huellas, serialización y lectura STEP/Fusion. |
+| [`_comun.py`](infra/_comun.py) | Utilidades compartidas de rutas, huellas, serialización y lectura STEP. |
 | [`almacen_datos.py`](infra/almacen_datos.py) | Persistencia canónica tipada; las rutas .json son identificadores lógicos. |
 | [`auditar_documentacion.py`](infra/auditar_documentacion.py) | Print Python docstrings under src and scripts and fail if any are empty. |
 | [`buscar_contexto.py`](infra/buscar_contexto.py) | Consultas acotadas sobre el almacén SQLite canónico de data/results. |
@@ -70,52 +70,23 @@ Evaluación multicriterio (AHP y ponderación directa), precios, calendarios, in
 
 ## Definición de piezas
 
-Derivación de fichas técnicas, registro de requisitos y capturas CAD, y diagramas vectoriales de culata, tapa y cigüeñal.
+Derivación de fichas técnicas, cobertura de caras y requisitos de culata, tapa y cigüeñal, y registro del útil de `TAP-01`.
 
 | Script | Descripción |
 | --- | --- |
 | [`derivar_definicion_piezas.py`](definicion_piezas/derivar_definicion_piezas.py) | Deriva las magnitudes de las fichas a partir de la inspección MCP de Fusion. |
-| [`registrar_apoyo_central.py`](definicion_piezas/registrar_apoyo_central.py) | Registra la captura de evaluar_apoyo_central_fusion en el almacén. |
-| [`registrar_apoyos_ciguenal.py`](definicion_piezas/registrar_apoyos_ciguenal.py) | Registra la captura de evaluar_apoyos_ciguenal_fusion en el almacén. |
-| [`registrar_broca_brida.py`](definicion_piezas/registrar_broca_brida.py) | Registra la captura de evaluar_broca_brida_fusion en el almacén. |
 | [`registrar_cobertura_requisitos_ciguenal.py`](definicion_piezas/registrar_cobertura_requisitos_ciguenal.py) | Verifica la cobertura de las 176 caras y registra los requisitos nominales de estudio del cigüeñal. |
 | [`registrar_cobertura_requisitos_cylinder_head.py`](definicion_piezas/registrar_cobertura_requisitos_cylinder_head.py) | Verifica cobertura 817/817 de caras, reservas PF-CUL-J, ligamentos, aristas y acceso CAD de la culata. |
 | [`registrar_cobertura_requisitos_tapa.py`](definicion_piezas/registrar_cobertura_requisitos_tapa.py) | Verifica cobertura 143/143 de caras, ligamentos, barrido 2D de junta y requisitos completos de la tapa. |
-| [`registrar_concesion_galerias_ciguenal.py`](definicion_piezas/registrar_concesion_galerias_ciguenal.py) | Registra la verificación Fusion de la concesión de galerías CIG-5 en el almacén canónico. |
-| [`registrar_galerias_ciguenal.py`](definicion_piezas/registrar_galerias_ciguenal.py) | Registra en el almacén una captura de medir_galerias_ciguenal_fusion. |
-| [`registrar_induccion_ciguenal.py`](definicion_piezas/registrar_induccion_ciguenal.py) | Registra la especificación nominal de estudio de inducción del cigüeñal. |
-| [`registrar_inspeccion_ciguenal.py`](definicion_piezas/registrar_inspeccion_ciguenal.py) | Registra la salida JSON temporal de inspeccionar_ciguenal_fusion en SQLite. |
-| [`registrar_requisitos_brida_ciguenal.py`](definicion_piezas/registrar_requisitos_brida_ciguenal.py) | Registra requisitos geométricos de estudio de los agujeros de brida. |
-| [`registrar_requisitos_ciguenal.py`](definicion_piezas/registrar_requisitos_ciguenal.py) | Registra hipótesis de estudio para el acabado de apoyos y muñequillas. |
-| [`registrar_reserva_nariz.py`](definicion_piezas/registrar_reserva_nariz.py) | Registra en el almacén la captura de medir_reserva_nariz_fusion. |
-| [`registrar_reservas_hombros.py`](definicion_piezas/registrar_reservas_hombros.py) | Registra la captura de evaluar_reservas_hombros_fusion en el almacén. |
-| [`registrar_rincon_nariz.py`](definicion_piezas/registrar_rincon_nariz.py) | Registra la captura de evaluar_rincon_nariz_fusion en el almacén. |
-| [`registrar_secuencia_pistas.py`](definicion_piezas/registrar_secuencia_pistas.py) | Registra la captura de evaluar_secuencia_pistas_fusion en el almacén. |
-| [`registrar_taladros_brida.py`](definicion_piezas/registrar_taladros_brida.py) | Registra la captura de evaluar_taladros_brida_fusion en el almacén. |
 | [`registrar_util_tap01.py`](definicion_piezas/registrar_util_tap01.py) | Comprueba y registra la captura de evaluar_util_tap01_fusion. |
-| [`registrar_zonas_dificiles_ciguenal.py`](definicion_piezas/registrar_zonas_dificiles_ciguenal.py) | Registra las comprobaciones Fusion de zonas difíciles y acuerdos R1,5 del cigüeñal. |
-| [`representar_caracteristicas_piezas.py`](definicion_piezas/representar_caracteristicas_piezas.py) | Compone diagramas SVG con vistas de Fusion y rótulos vectoriales. |
-| [`representar_radios_culata.py`](definicion_piezas/representar_radios_culata.py) | Sección radial acotada del nominal medido en Fusion; salida SVG vectorial. |
 
 ## Definición de piezas — Capturas en Autodesk Fusion (`fusion/`)
 
-Scripts ejecutables dentro de Autodesk Fusion MCP (requieren acceso al documento CAD correspondiente).
+Scripts ejecutables dentro de Autodesk Fusion MCP.
 
 | Script | Descripción |
 | --- | --- |
-| [`evaluar_apoyo_central_fusion.py`](definicion_piezas/fusion/evaluar_apoyo_central_fusion.py) | Apoyo ideal F139 antes y después de un desbaste geométrico en Fusion MCP. |
-| [`evaluar_apoyos_ciguenal_fusion.py`](definicion_piezas/fusion/evaluar_apoyos_ciguenal_fusion.py) | Mide dos envolventes anulares ideales frente a la preforma en Fusion MCP. |
-| [`evaluar_broca_brida_fusion.py`](definicion_piezas/fusion/evaluar_broca_brida_fusion.py) | Comprueba una broca y un portabroca supuesto en diez ejes de brida. |
-| [`evaluar_concesion_galerias_ciguenal_fusion.py`](definicion_piezas/fusion/evaluar_concesion_galerias_ciguenal_fusion.py) | Evalúa en Fusion (readOnly=true) la frontera geométrica de galerías CIG-5: |
-| [`evaluar_reservas_hombros_fusion.py`](definicion_piezas/fusion/evaluar_reservas_hombros_fusion.py) | Compara una preforma nominal con adiciones anulares temporales en Fusion. |
-| [`evaluar_rincon_nariz_fusion.py`](definicion_piezas/fusion/evaluar_rincon_nariz_fusion.py) | Intersección de una herramienta ideal estática en el rincón de la nariz. |
-| [`evaluar_secuencia_pistas_fusion.py`](definicion_piezas/fusion/evaluar_secuencia_pistas_fusion.py) | Comprueba tres pistas axiales y transferencias ideales en Fusion MCP. |
-| [`evaluar_taladros_brida_fusion.py`](definicion_piezas/fusion/evaluar_taladros_brida_fusion.py) | Compara diez cilindros ideales Ø10 con el acabado y la preforma en Fusion. |
 | [`evaluar_util_tap01_fusion.py`](definicion_piezas/fusion/evaluar_util_tap01_fusion.py) | Holguras del útil de estudio de TAP-01 frente al barrido continuo, retiradas y montaje en Fusion MCP. |
-| [`evaluar_zonas_dificiles_ciguenal_fusion.py`](definicion_piezas/fusion/evaluar_zonas_dificiles_ciguenal_fusion.py) | Comprueba en Fusion (readOnly=true) los puntos difíciles (Intención 3 y 5): |
-| [`inspeccionar_ciguenal_fusion.py`](definicion_piezas/fusion/inspeccionar_ciguenal_fusion.py) | Lectura en Fusion MCP: identidad de caras y geometría exterior relevante. |
-| [`medir_galerias_ciguenal_fusion.py`](definicion_piezas/fusion/medir_galerias_ciguenal_fusion.py) | Inspección de galerías en Fusion MCP, sin modificar el documento. |
-| [`medir_reserva_nariz_fusion.py`](definicion_piezas/fusion/medir_reserva_nariz_fusion.py) | Muestrea reservas normales de cono y hombro en Fusion MCP. |
 
 ## Fabricación y producción
 

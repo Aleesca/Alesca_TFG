@@ -430,9 +430,8 @@ debe presupuestar la retirada y distorsión del acabado.
 La dureza superficial y la ausencia de fisuras se controlan por pieza; el
 perfil de microdureza se mide en sección de una pieza o probeta representativa
 tras el acabado. Se mide la deformación antes de rectificar. La especificación
-no acredita por sí sola fatiga o desgaste de servicio. Sus datos se registran
-en `data/fabricacion/resultados/especificacion-induccion-ciguenal.json` mediante
-`scripts/definicion_piezas/registrar_induccion_ciguenal.py`.
+no acredita por sí sola fatiga o desgaste de servicio. Sus datos están
+en `data/fabricacion/resultados/especificacion-induccion-ciguenal.json`.
 
 Para los diez agujeros de brida se adopta taladrar después de refrentar las dos
 caras hasta F002 y F170: la entrada se realiza sobre una cara mecanizada y se
@@ -547,7 +546,7 @@ Como cribado previo se había comparado en Fusion una red de tres cilindros rect
 por cada comunicación, con dos entradas por las bocas originales y una entrada
 diagonal adicional (`data/definicion-piezas/resultados/candidata-taladros-ciguenal-fusion.json`). El código del ensayo se conserva en el historial Git. Ese ensayo prolongaba `200 mm` la diagonal hasta abrir salidas no admisibles sobre muñequillas acabadas y sobre el cilindro `Ø72 mm` de contrapeso `F014`, y su suma de `5.804,000 mm³` no descontaba el relleno de los codos originales.
 
-Sobre el estado realmente taladrado (semiacabado `Ø64,8 / Ø60,8 mm` derivado de `preforma-ciguenal-reservas-axiales.step`), la comprobación BRep en Fusion (`scripts/definicion_piezas/fusion/evaluar_concesion_galerias_ciguenal_fusion.py` y `scripts/definicion_piezas/registrar_concesion_galerias_ciguenal.py`, registro `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`) cierra `OP-60` en dos pasos:
+Sobre el estado realmente taladrado (semiacabado `Ø64,8 / Ø60,8 mm` derivado de `preforma-ciguenal-reservas-axiales.step`), la comprobación BRep en Fusion (registro `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`) cierra `OP-60` en dos pasos:
 
 1. **Rechazo geométrico de taladros ciegos y diagonales:** entrar por las bocas originales con vástago `Ø5 mm` y porta `Ø16 × 60 mm` colisiona con los brazos y contrapesos (`44,0–690,6 mm³` de interferencia del vástago y `1.359,8–8.401,5 mm³` del porta, especialmente en `F125/F147` frente al contrapeso `R80`); la variante diagonal con salida por cara de brazo tampoco aloja el porta `Ø16 × 60 mm` en el vano de `45 mm` y añade un tapón ausente en el objetivo.
 2. **Concesión geométrica aprobada para `OP-60` (`4` taladros rectos pasantes `Ø5 mm`, `0` tapones):** cada red pasa en línea recta desde la muñequilla hasta la generatriz opuesta del apoyo principal (`y = 0`, reubicando `180°` cuatro bocas), deja exactamente dos cuerpos exteriores en el booleano contra preforma y semiacabado, conserva ligamentos positivos sin solape entre redes y presenta **`0,0 mm³` de interferencia** con el porta `Ø16 × 60 mm` a `8` y `10 mm` de vuelo fuera de `Ø60,8 mm`. Las coordenadas, longitudes, márgenes, ligamentos detallados y el balance volumétrico completo figuran en la [concesión geométrica aprobada para fabricación (`CIG-5`)](definicion-tecnica-piezas.md#concesión-geométrica-aprobada-para-fabricación-cig-5) y en `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json` (`#/option_c_4straight_approved` y `#/option_c_totals`).

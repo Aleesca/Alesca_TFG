@@ -54,7 +54,6 @@ Persistencia SQLite, consultas de contexto, piloto JSON, fuentes externas, PDF w
 | [`test_consultar_pdf_web.py`](infra/test_consultar_pdf_web.py) | — |
 | [`test_contexto_sqlite.py`](infra/test_contexto_sqlite.py) | El contrato acota la salida completa de búsquedas y lecturas. |
 | [`test_gestionar_fuentes.py`](infra/test_gestionar_fuentes.py) | Comprueba recepción, revisiones, envíos ambiguos y el índice real de Git. |
-| [`test_rutas_figuras.py`](infra/test_rutas_figuras.py) | Los productores de figuras pueden ejecutarse en una copia limpia. |
 
 ## Emplazamiento (`tests/emplazamiento/`)
 
