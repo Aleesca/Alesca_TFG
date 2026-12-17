@@ -120,13 +120,9 @@ class _Unidad:
             return
         self._estado = valor
         recurso = self._recurso
-        if recurso is not None:
-            if anterior == LIBRE:
-                recurso.libres -= 1
-                recurso._sync_inactivo()
-            elif valor == LIBRE:
-                recurso.libres += 1
-                recurso._sync_inactivo()
+        if recurso is not None and (anterior == LIBRE or valor == LIBRE):
+            recurso.libres += 1 if valor == LIBRE else -1
+            recurso._sync_inactivo()
 
 
 @dataclass
@@ -176,11 +172,11 @@ class _Recurso:
 
     def cabe(self, ahora: float) -> bool:
         """Comprueba el espacio de espera o el acceso directo con cola nula."""
-        if self.cola_max is None:
-            return True
-        if self.esperando() < self.cola_max:
-            return True
-        return self.cola_max == 0 and self.esperando() == 0 and self.hay_libre(ahora)
+        return (
+            self.cola_max is None
+            or self.esperando() < self.cola_max
+            or (self.cola_max == 0 and self.esperando() == 0 and self.hay_libre(ahora))
+        )
 
     def tomar_libre(self) -> int | None:
         """Devuelve el índice de la primera unidad libre o None."""
@@ -435,37 +431,25 @@ class Motor:
         recurso.preparacion_s += unidad.preparacion
         recurso.proceso_s += unidad.proceso
         duracion = unidad.preparacion + unidad.proceso
-        conservar = self._conservar_intervalos and tramos
-        piezas_map = self.piezas
-        if duracion != 0.0 or conservar:
+        if duracion or self._conservar_intervalos:
+            origen = unidad.inicio
             for identificador, _desde in piezas:
-                ficha = piezas_map[(familia, identificador)]
-                if duracion != 0.0:
-                    ficha["sobre_recurso"] += duracion
-                if conservar:
+                ficha = self.piezas[(familia, identificador)]
+                ficha["sobre_recurso"] += duracion
+                if self._conservar_intervalos:
                     ops = ficha["ops"]
-                    inicio_u = unidad.inicio
-                    for identificador_op, inicio, _fin_prep, fin in tramos:
-                        ops.append(
-                            (
-                                identificador_op,
-                                inicio_u + inicio,
-                                inicio_u + fin,
-                                indice,
-                            )
-                        )
+                    for op, inicio, _fin_prep, fin in tramos:
+                        ops.append((op, origen + inicio, origen + fin, indice))
         unidad.trabajo = None
-        destino = (
-            self.rutas[familia][paso + 1].recurso
-            if paso + 1 < len(self.rutas[familia])
-            else None
-        )
-        if destino is not None and not self.recursos[destino].cabe(self.ahora):
-            unidad.estado = BLOQUEADA
-            unidad.bloqueo_desde = self.ahora
-            unidad.retenida = (familia, paso, piezas)
-            self.recursos[destino].bloqueados.append((nombre, indice))
-            return
+        ruta = self.rutas[familia]
+        if paso + 1 < len(ruta):
+            destino = self.recursos[ruta[paso + 1].recurso]
+            if not destino.cabe(self.ahora):
+                unidad.estado = BLOQUEADA
+                unidad.bloqueo_desde = self.ahora
+                unidad.retenida = (familia, paso, piezas)
+                destino.bloqueados.append((nombre, indice))
+                return
         self._transferir(nombre, indice, familia, paso, piezas)
 
     def _transferir(self, nombre, indice, familia, paso, piezas):
@@ -509,13 +493,11 @@ class Motor:
             raise ValueError(f"Paradas solapadas en {nombre} unidad {indice}")
         if unidad.estado == LIBRE:
             unidad.estado = CERRADA
-            unidad.cerrar_hasta = fin
-        elif unidad.estado in (OCUPADA, BLOQUEADA):
-            unidad.cerrar_hasta = fin
-        else:
+        elif unidad.estado not in (OCUPADA, BLOQUEADA):
             raise ValueError(
                 f"No se puede cerrar {nombre} unidad {indice} en estado {unidad.estado}"
             )
+        unidad.cerrar_hasta = fin
         self.programar(
             fin,
             APERTURA,
@@ -577,34 +559,26 @@ class Motor:
             formacion[familia] += ficha["formacion"]
             if conservar:
                 intervalos[(familia, identificador)] = tuple(ficha["ops"])
+        recursos = self.recursos.items()
         return Resultado(
             terminadas=dict(self.terminadas),
             en_curso=en_curso,
             makespan_s=self.ahora,
-            proceso_s={
-                nombre: recurso.proceso_s for nombre, recurso in self.recursos.items()
-            },
-            preparacion_s={
-                nombre: recurso.preparacion_s
-                for nombre, recurso in self.recursos.items()
-            },
-            bloqueo_s={
-                nombre: recurso.bloqueo_s for nombre, recurso in self.recursos.items()
-            },
-            espera_media_s={
-                familia: (
-                    espera[familia] / cuentas[familia] if cuentas[familia] else 0.0
-                )
-                for familia in FAMILIAS
-            },
-            formacion_media_s={
-                familia: (
-                    formacion[familia] / cuentas[familia] if cuentas[familia] else 0.0
-                )
-                for familia in FAMILIAS
-            },
+            proceso_s={nombre: r.proceso_s for nombre, r in recursos},
+            preparacion_s={nombre: r.preparacion_s for nombre, r in recursos},
+            bloqueo_s={nombre: r.bloqueo_s for nombre, r in recursos},
+            espera_media_s=_medias(espera, cuentas),
+            formacion_media_s=_medias(formacion, cuentas),
             intervalos=intervalos,
         )
+
+
+def _medias(totales, cuentas):
+    """Divide cada total por su cuenta de piezas, con cero si no hay ninguna."""
+    return {
+        clave: total / cuentas[clave] if cuentas[clave] else 0.0
+        for clave, total in totales.items()
+    }
 
 
 def simular(rutas, parque, llegadas, paradas=(), cola_max=None, *, comprobar=False):
@@ -702,7 +676,7 @@ def construir_referencia(raiz: Path | None = None):
     for puesto in ciguenal["puestos_funcionales"]:
         parque[puesto["recurso"]] = puesto["unidades_condicionadas_eta_A"]
     rutas = {
-        "CUL": [
+        "CUL": (
             culata_paso(["CUL-R"], "recepcion"),
             culata_paso(["CUL-01.1"], "centro_culata"),
             culata_paso(["CUL-01.2", "CUL-01.3", "CUL-01.4"], "centro_culata"),
@@ -710,34 +684,24 @@ def construir_referencia(raiz: Path | None = None):
             culata_paso(["CUL-02"], "banco_culata"),
             culata_paso(["CUL-03"], "lavadora_culata"),
             culata_paso(["CUL-04"], "metrologia_culata"),
-        ],
-        "TAP": [
+        ),
+        "TAP": tuple(
             tapa_paso(op) for op in ("TAP-R", "TAP-01", "TAP-02", "TAP-03", "TAP-04")
-        ],
-        "CIG": [
+        ),
+        "CIG": (
             cig_paso("OP-10"),
             cig_paso("OP-20"),
             cig_paso("OP-30", "OP-40", "OP-50"),
-            cig_paso("OP-60"),
-            cig_paso("OP-70"),
-            cig_paso("OP-80"),
-            cig_paso("OP-90"),
-            cig_paso("OP-100"),
-            cig_paso("OP-110"),
-            cig_paso("OP-120"),
-            cig_paso("OP-130"),
-            cig_paso("OP-140"),
-        ],
+            *(cig_paso(f"OP-{n}") for n in range(60, 141, 10)),
+        ),
     }
-    cargas = _cargas_modelo(rutas)
-    publicadas = _cargas_publicadas(recuento, ciguenal)
     return {
         "intervalo_s": intervalo,
         "entradas_anuales": programa["entradas_anuales_hipotesis"],
-        "rutas": {familia: tuple(pasos) for familia, pasos in rutas.items()},
+        "rutas": rutas,
         "parque": parque,
-        "carga_modelo_s": cargas,
-        "carga_publicada_s": publicadas,
+        "carga_modelo_s": _cargas_modelo(rutas),
+        "carga_publicada_s": _cargas_publicadas(recuento, ciguenal),
         "espera_tapa_publicada_s": tapa["residencia_fisica_serie_s"][
             "TAP_03_espera_formacion_lote_3_intervalos_s"
         ],

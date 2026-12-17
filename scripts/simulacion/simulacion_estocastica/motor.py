@@ -398,7 +398,7 @@ class MotorEstocastico(determinista.Motor):
 
     def _sobre_recurso_medio(self) -> dict[str, float]:
         """Calcula la media por pieza terminada de preparación, proceso y bloqueo."""
-        familias = tuple(dict.fromkeys((*determinista.FAMILIAS, *self.rutas)))
+        familias = self._familias_conocidas
         acumulado = dict.fromkeys(familias, 0.0)
         cuentas = dict.fromkeys(familias, 0)
         for (familia, identificador), ficha in self.piezas.items():
@@ -411,12 +411,7 @@ class MotorEstocastico(determinista.Motor):
                 - self.espera_personal_pieza_s.get(clave, 0.0)
                 - self.averia_pieza_s.get(clave, 0.0)
             )
-        return {
-            familia: (
-                acumulado[familia] / cuentas[familia] if cuentas[familia] else 0.0
-            )
-            for familia in familias
-        }
+        return determinista._medias(acumulado, cuentas)
 
     def _cortar(self):
         """Detiene la cola de eventos al alcanzar el horizonte configurado."""
@@ -450,9 +445,8 @@ class MotorEstocastico(determinista.Motor):
                 "",
                 -1,
                 fallo.unidad,
-                lambda fallo=fallo: self._fallar(
-                    fallo.recurso, fallo.unidad, fallo.reparacion_s
-                ),
+                self._fallar,
+                (fallo.recurso, fallo.unidad, fallo.reparacion_s),
             )
         if self.politica.ley is None and not self.politica.leyes_por_recurso:
             return
@@ -491,9 +485,8 @@ class MotorEstocastico(determinista.Motor):
             "",
             -1,
             indice,
-            lambda nombre=nombre, indice=indice, reparacion=reparacion: self._fallar(
-                nombre, indice, reparacion
-            ),
+            self._fallar,
+            (nombre, indice, reparacion),
         )
 
     def _preparar_fallo_operativo(self, nombre, indice):
@@ -611,14 +604,11 @@ class MotorEstocastico(determinista.Motor):
 
     def _programar_llegada(self, llegada, ordinal):
         """Programa la llegada siguiente si cae antes del horizonte."""
-        if self.horizonte_s is None:
-            return super()._programar_llegada(llegada, ordinal)
-        if ordinal >= llegada.piezas:
-            return
-        instante = llegada.inicio_s + ordinal * llegada.intervalo_s
-        if instante >= self.horizonte_s:
-            return
-        super()._programar_llegada(llegada, ordinal)
+        if (
+            self.horizonte_s is None
+            or llegada.inicio_s + ordinal * llegada.intervalo_s < self.horizonte_s
+        ):
+            super()._programar_llegada(llegada, ordinal)
 
     def _muestrear_suboperacion(
         self,
@@ -644,6 +634,24 @@ class MotorEstocastico(determinista.Motor):
         )
         cobro = recurso.iniciar_lotes(sub, num_piezas) * preparacion_unitaria
         return cobro, proceso_unitario
+
+    def _programar_paso(self, nombre, indice):
+        """Encola un fin que la avería puede invalidar y activa el reloj operativo."""
+        unidad = self.recursos[nombre].parque[indice]
+        familia, paso, piezas, _tramos = unidad.trabajo
+        unidad.token += 1
+        self.programar(
+            unidad.fin_trabajo,
+            determinista.FIN,
+            familia,
+            piezas[0][0],
+            paso,
+            self._terminar_si,
+            (nombre, indice, unidad.token),
+        )
+        self._activar_reloj_operativo(
+            nombre, indice, limite_s=unidad.fin_trabajo - self.ahora
+        )
 
     def _imputar_espera_personal(self, nombre, familia, piezas, espera: float) -> None:
         """Registra la espera de personal por petición y por pieza sobre la máquina."""
@@ -772,21 +780,7 @@ class MotorEstocastico(determinista.Motor):
             unidad.trabajo = (familia, paso, piezas, tramos)
             unidad.interrumpida = False
             unidad.interrupcion_inicio = None
-            unidad.token += 1
-            token = unidad.token
-            self.programar(
-                unidad.fin_trabajo,
-                determinista.FIN,
-                familia,
-                piezas[0][0],
-                paso,
-                lambda nombre=nombre, indice=indice, token=token: self._terminar_si(
-                    nombre, indice, token
-                ),
-            )
-            self._activar_reloj_operativo(
-                nombre, indice, limite_s=unidad.fin_trabajo - self.ahora
-            )
+            self._programar_paso(nombre, indice)
             return
 
         self._sumar_libre(unidad)
@@ -1140,12 +1134,9 @@ class MotorEstocastico(determinista.Motor):
             familia, paso, piezas, tramos = unidad.trabajo
             elapsed = self.ahora - unidad.inicio
             nuevos = []
-            hecho_prep = 0.0
-            hecho_proc = 0.0
+            hecho_prep, hecho_proc = _parcial_tramos_sin_personal(tramos, elapsed)
             for identificador_op, inicio, fin_prep, fin in tramos:
                 if fin <= elapsed:
-                    hecho_prep += fin_prep - inicio
-                    hecho_proc += fin - fin_prep
                     self._anotar_op(
                         piezas,
                         familia,
@@ -1165,11 +1156,6 @@ class MotorEstocastico(determinista.Motor):
                         )
                     )
                     continue
-                if fin_prep > elapsed:
-                    hecho_prep += elapsed - inicio
-                else:
-                    hecho_prep += fin_prep - inicio
-                    hecho_proc += elapsed - fin_prep
                 self._anotar_op(
                     piezas,
                     familia,
@@ -1389,33 +1375,14 @@ class MotorEstocastico(determinista.Motor):
     def _reanudar(self, nombre, indice):
         """Reanuda el trabajo interrumpido tras concluir la reparación."""
         unidad = self.recursos[nombre].parque[indice]
-        if not self._con_personal:
-            unidad.estado = determinista.OCUPADA
-            unidad.interrumpida = False
-            unidad.inicio = self.ahora
-            unidad.fin_trabajo = self.ahora + unidad.preparacion + unidad.proceso
-            unidad.token += 1
-            token = unidad.token
-            familia = unidad.trabajo[0]
-            paso = unidad.trabajo[1]
-            piezas = unidad.trabajo[2]
-            self.programar(
-                unidad.fin_trabajo,
-                determinista.FIN,
-                familia,
-                piezas[0][0],
-                paso,
-                lambda nombre=nombre, indice=indice, token=token: self._terminar_si(
-                    nombre, indice, token
-                ),
-            )
-            self._activar_reloj_operativo(
-                nombre, indice, limite_s=unidad.fin_trabajo - self.ahora
-            )
-            return
-
         unidad.estado = determinista.OCUPADA
         unidad.interrumpida = False
+        if not self._con_personal:
+            unidad.inicio = self.ahora
+            unidad.fin_trabajo = self.ahora + unidad.preparacion + unidad.proceso
+            self._programar_paso(nombre, indice)
+            return
+
         unidad.sub_inicio_s = self.ahora
         self._activar_reloj_operativo(nombre, indice)
         if unidad.segmento_actual is not None:
