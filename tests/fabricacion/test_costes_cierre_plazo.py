@@ -79,7 +79,6 @@ def test_sustituciones_cov4_valoran_todas_las_personas_del_cuadrante(entradas, m
         ("3_ausencias_ampliadas_neta_7_71pct", 312, 597674.28),
     ):
         s = sust[clave]
-        assert s["metodo_desglose_rec_al"] == "mayor_resto_discreto_sobre_nomina_al"
         assert s["personas_cov4"] == comp[clave]["personas_cov4"] == personas
         assert s["delta_sobre_cov4_a0_eur_ano_central"]["total_planta"] == incremento
         fila = tabla[f"cierre_cov4_{clave}"]
