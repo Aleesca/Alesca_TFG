@@ -224,7 +224,9 @@ class Motor:
         self._envolver_eventos = False
         self._conservar_intervalos = True
 
-    def programar(self, instante, clase, familia, identificador, paso, accion, args=None):
+    def programar(
+        self, instante, clase, familia, identificador, paso, accion, args=None
+    ):
         """Encola una acción con sus claves de prioridad, desempate y argumentos opcionales."""
         self.secuencia += 1
         heappush(
@@ -599,16 +601,6 @@ def simular(rutas, parque, llegadas, paradas=(), cola_max=None, *, comprobar=Fal
     return motor.correr(llegadas, paradas, comprobar=comprobar)
 
 
-def _sub(identificador, proceso, preparacion, lote, grupo):
-    """Construye una suboperación con su preparación y el grupo que la comparte."""
-    return Suboperacion(identificador, proceso, preparacion, lote, grupo)
-
-
-def _paso(recurso, piezas, suboperaciones):
-    """Construye un paso preservando el orden de sus suboperaciones."""
-    return Paso(recurso, piezas, tuple(suboperaciones))
-
-
 def construir_referencia(raiz: Path | None = None):
     """Lee el parque condicionado y separa los amarres que el registro agrupa."""
     raiz = ROOT if raiz is None else raiz
@@ -632,57 +624,60 @@ def construir_referencia(raiz: Path | None = None):
         grupo = next(item for item in grupos if item["operaciones"] == ids)
         if grupo["recurso"] != recurso:
             raise ValueError(recurso)
-        return _paso(
-            recurso,
-            1,
-            [
-                _sub(
-                    "+".join(ids),
-                    sum(op["ocupacion_s_ciclo"] for op in ops),
-                    grupo["preparacion_s_lote"],
-                    grupo["piezas_lote_preparacion"],
-                    f"{recurso}:{grupo['caso']}",
-                )
-            ],
+        sub = Suboperacion(
+            "+".join(ids),
+            sum(op["ocupacion_s_ciclo"] for op in ops),
+            grupo["preparacion_s_lote"],
+            grupo["piezas_lote_preparacion"],
+            f"{recurso}:{grupo['caso']}",
         )
+        return Paso(recurso, 1, (sub,))
 
     escenario = next(
-        item
-        for item in tapa["comparativa_escenarios_TAP_01"]
-        if item["escenario"] == 1
+        item for item in tapa["comparativa_escenarios_TAP_01"] if item["escenario"] == 1
     )
     if escenario["estado"] != "escenario_activo_validado_des":
         raise ValueError("TAP-01 E1 no figura como escenario activo validado")
     lote_tapa = tapa["campana_preparacion_piezas_hipotesis"]
     finales = {op["id"]: op for op in tapa["operaciones_finales_hipotesis"]}
 
-    def tapa_paso(identificador, proceso, preparacion, piezas):
-        return _paso(
-            finales[identificador]["recurso"]
-            if identificador != "TAP-01"
-            else "centro_tapa",
-            piezas,
-            [
-                _sub(
-                    identificador,
-                    proceso,
-                    preparacion,
-                    lote_tapa,
-                    f"tapa:{identificador}",
-                )
-            ],
+    def tapa_paso(identificador):
+        if identificador == "TAP-01":
+            recurso, piezas = "centro_tapa", 1
+            proceso = escenario["ciclo_s"]
+            preparacion = tapa["preparacion_centro_s_campana"]
+        else:
+            op = finales[identificador]
+            recurso, piezas = op["recurso"], op["piezas_ciclo"]
+            proceso = op["ciclo_s"]
+            preparacion = op["preparacion_s_campana"]
+        sub = Suboperacion(
+            identificador, proceso, preparacion, lote_tapa, f"tapa:{identificador}"
         )
-
-    def cig_sub(op):
-        return _sub(
-            op["op"],
-            op["ciclo_estacion_s"],
-            op["prep_lote_s"],
-            op["lote_prep"],
-            f"{op['recurso']}:{op['op']}",
-        )
+        return Paso(recurso, piezas, (sub,))
 
     operaciones = {op["op"]: op for op in ciguenal["operaciones"]}
+
+    def cig_paso(*ids):
+        ops = [operaciones[identificador] for identificador in ids]
+        recurso = ops[0]["recurso"]
+        piezas = ops[0]["piezas_simultaneas"]
+        if any(
+            op["recurso"] != recurso or op["piezas_simultaneas"] != piezas for op in ops
+        ):
+            raise ValueError(f"Operaciones incompatibles en un mismo paso: {ids}")
+        subs = tuple(
+            Suboperacion(
+                op["op"],
+                op["ciclo_estacion_s"],
+                op["prep_lote_s"],
+                op["lote_prep"],
+                f"{recurso}:{op['op']}",
+            )
+            for op in ops
+        )
+        return Paso(recurso, piezas, subs)
+
     parque = {
         puesto["recurso"]: puesto["unidades_con_calidad_y_disponibilidad_hipotesis"]
         for puesto in recuento["puestos"]
@@ -700,51 +695,21 @@ def construir_referencia(raiz: Path | None = None):
             culata_paso(["CUL-04"], "metrologia_culata"),
         ],
         "TAP": [
-            tapa_paso(
-                "TAP-R",
-                finales["TAP-R"]["ciclo_s"],
-                finales["TAP-R"]["preparacion_s_campana"],
-                1,
-            ),
-            tapa_paso(
-                "TAP-01", escenario["ciclo_s"], tapa["preparacion_centro_s_campana"], 1
-            ),
-            tapa_paso(
-                "TAP-02",
-                finales["TAP-02"]["ciclo_s"],
-                finales["TAP-02"]["preparacion_s_campana"],
-                1,
-            ),
-            tapa_paso(
-                "TAP-03",
-                finales["TAP-03"]["ciclo_s"],
-                finales["TAP-03"]["preparacion_s_campana"],
-                4,
-            ),
-            tapa_paso(
-                "TAP-04",
-                finales["TAP-04"]["ciclo_s"],
-                finales["TAP-04"]["preparacion_s_campana"],
-                1,
-            ),
+            tapa_paso(op) for op in ("TAP-R", "TAP-01", "TAP-02", "TAP-03", "TAP-04")
         ],
         "CIG": [
-            _paso("recepcion_ciguenal", 1, [cig_sub(operaciones["OP-10"])]),
-            _paso("torno_pistas_OP20", 1, [cig_sub(operaciones["OP-20"])]),
-            _paso(
-                "turn_mill_OP30_40_50",
-                1,
-                [cig_sub(operaciones[op]) for op in ("OP-30", "OP-40", "OP-50")],
-            ),
-            _paso("centro_taladrado_OP60_110", 1, [cig_sub(operaciones["OP-60"])]),
-            _paso("celda_induccion_OP70", 1, [cig_sub(operaciones["OP-70"])]),
-            _paso("horno_revenido_OP80", 36, [cig_sub(operaciones["OP-80"])]),
-            _paso("rectificadora_cbn_OP90", 1, [cig_sub(operaciones["OP-90"])]),
-            _paso("torno_extremos_OP100", 1, [cig_sub(operaciones["OP-100"])]),
-            _paso("centro_taladrado_OP60_110", 1, [cig_sub(operaciones["OP-110"])]),
-            _paso("desbarbado_lavado_OP120", 1, [cig_sub(operaciones["OP-120"])]),
-            _paso("equilibradora_OP130", 1, [cig_sub(operaciones["OP-130"])]),
-            _paso("control_final_OP140", 1, [cig_sub(operaciones["OP-140"])]),
+            cig_paso("OP-10"),
+            cig_paso("OP-20"),
+            cig_paso("OP-30", "OP-40", "OP-50"),
+            cig_paso("OP-60"),
+            cig_paso("OP-70"),
+            cig_paso("OP-80"),
+            cig_paso("OP-90"),
+            cig_paso("OP-100"),
+            cig_paso("OP-110"),
+            cig_paso("OP-120"),
+            cig_paso("OP-130"),
+            cig_paso("OP-140"),
         ],
     }
     cargas = _cargas_modelo(rutas)
@@ -791,7 +756,7 @@ def ejecutar_referencia(piezas: int = ENTRADAS_CONTRASTE, *, comprobar=False):
     """Lanza ``piezas`` por familia, espaciadas con el takt efectivo, y vacía la planta."""
     if piezas % ENTRADAS_CONTRASTE:
         raise ValueError(
-            "El contraste pide un múltiplo de 9000 para cerrar todos los lotes"
+            f"El contraste pide un múltiplo de {ENTRADAS_CONTRASTE} para cerrar todos los lotes"
         )
     caso = construir_referencia()
     llegadas = [Llegadas(familia, piezas, caso["intervalo_s"]) for familia in FAMILIAS]
