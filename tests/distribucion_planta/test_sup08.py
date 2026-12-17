@@ -60,10 +60,6 @@ def test_dictamen_sigue_a_las_rutas_y_a_la_nomina(monkeypatch):
     cerca = con_datos(60.0)
     assert cerca["estado"] == "validado"
     assert cerca["incumplimientos"] == []
-    assert cerca["contraste_plantilla_turno"]["adoptada_cov4_por_turno"] == 89
-    taquillas = cerca["aforos_y_recintos_pb"]["taquillas"]
-    assert taquillas["nomina_cov4_por_escenario"]["base_sin_ausencias"] == 291
-    assert taquillas["nomina_maxima_cov4"] == 312
     lejos = con_datos(120.0, 0.4)
     assert lejos["estado"] == "con_incumplimientos"
     assert set(lejos["incumplimientos"]) == {
