@@ -113,7 +113,7 @@ def _connect(path):
 
 
 def _schema(db):
-    """Crea las tablas de documentos y nodos con su índice de hijos."""
+    """Crea las tablas de documentos y nodos, indexadas solo por su clave primaria."""
     db.executescript("""
         CREATE TABLE documents (
           name TEXT PRIMARY KEY, sha256 TEXT NOT NULL,
@@ -123,8 +123,7 @@ def _schema(db):
           document TEXT NOT NULL REFERENCES documents(name) ON DELETE CASCADE,
           pointer TEXT NOT NULL, parent TEXT, key TEXT, ordinal INTEGER NOT NULL,
           kind TEXT NOT NULL CHECK(kind IN ('dict','list','str','int','float','bool','null')),
-          value TEXT, PRIMARY KEY(document, pointer));
-        CREATE INDEX children ON nodes(document, parent, ordinal);
+          value TEXT, PRIMARY KEY(document, pointer)) WITHOUT ROWID;
         PRAGMA user_version = 3;
     """)
 

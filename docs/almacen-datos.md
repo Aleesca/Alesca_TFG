@@ -45,7 +45,8 @@ no sustituye una política de copias externas de seguridad a largo plazo.
 - `documents`: identificador lógico, SHA-256 y metadatos de representación.
 - `nodes`: documento, puntero, padre, clave, orden, tipo y valor escalar.
   Las colecciones se representan con relaciones; las lecturas recuperan estas
-  filas y no deserializan un BLOB completo.
+  filas y no deserializan un BLOB completo. La tabla es `WITHOUT ROWID`: se
+  guarda ordenada por documento y puntero, sin índices adicionales.
 - `documents.original`: bytes importados conservados como evidencia para
   mantener las huellas históricas exactas. No es la fuente para leer valores.
   Una escritura nueva reemplaza esos bytes por valores tipados y metadatos de
