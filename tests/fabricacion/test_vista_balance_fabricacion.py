@@ -1,11 +1,7 @@
 """Comprueba el margen sobre recursos y la base de producción compartida."""
 
-import sys
-from pathlib import Path
-
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import almacen_datos as datos
 import vista_balance_fabricacion as balance
 

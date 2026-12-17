@@ -1,23 +1,14 @@
 """Check annual balance, overlapping holidays and aggregate container rounding."""
 
-import importlib.util
-from pathlib import Path
-
 import pytest
 
 import almacen_datos as _datos_sqlite
-
-ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location(
-    "reserva_cierre", ROOT / "scripts/fabricacion/calcular_reserva_cierre.py"
-)
-MODULE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(MODULE)
+import calcular_reserva_cierre as MODULE
 
 
 def entradas():
-    config = _datos_sqlite.load(ROOT / "data/emplazamiento/entregas-cliente-2025.json")
-    calendario = _datos_sqlite.load(ROOT / config["calendario_productivo"])
+    config = _datos_sqlite.load(MODULE.ROOT / "data/emplazamiento/entregas-cliente-2025.json")
+    calendario = _datos_sqlite.load(MODULE.ROOT / config["calendario_productivo"])
     return config, calendario
 
 

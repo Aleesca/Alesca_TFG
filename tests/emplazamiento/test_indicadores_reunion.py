@@ -1,19 +1,12 @@
 """El cambio de indicador no hereda notas ni convierte ausencias en ventajas."""
 
 import gzip
-import importlib.util
 import json
 from copy import deepcopy
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location(
-    "reunion", ROOT / "scripts/emplazamiento/actualizar_indicadores_reunion.py"
-)
-M = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(M)
+import actualizar_indicadores_reunion as M
 
 
 def test_servicio_desconocido_no_es_ausente_ni_confirmado():
@@ -26,7 +19,7 @@ def test_servicio_desconocido_no_es_ausente_ni_confirmado():
 
 
 def test_humedad_exige_periodo_completo_y_no_imputa_huecos():
-    with gzip.open(ROOT / M.HUMIDITY, "rt", encoding="utf-8") as stream:
+    with gzip.open(M.ROOT / M.HUMIDITY, "rt", encoding="utf-8") as stream:
         response = json.load(stream)["responses"][0]
     assert 0 < M.humedad_media(response) < 100
     for value in (None, float("nan"), 101, True):

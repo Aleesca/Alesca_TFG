@@ -1,27 +1,18 @@
 ﻿"""Comprueba redondeos y capacidad de la política de almacenamiento."""
 
-from pathlib import Path
 
 import almacen_datos as datos
 from calcular_almacenamiento_preliminar import calcular_politica_entrada, disponer
 
-ROOT = Path(__file__).resolve().parents[2]
-
-
-def config():
-    return datos.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")[
-        "disposicion"
-    ]
-
 
 def test_cero_reserva_no_crea_almacen_ficticio():
-    assert disponer(0, 2, 1, 3.8, config())["superficie_m2"] == 0
+    assert disponer(0, 2, 1, 3.8, {})["superficie_m2"] == 0
 
 
 def test_cobertura_redondea_cargas_y_comparte_pasillos():
-    cfg = datos.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
-    reserva = datos.load(ROOT / cfg["reserva"])
-    cadencia = datos.load(ROOT / cfg["cadencia"])
+    cfg = datos.load(datos.ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
+    reserva = datos.load(datos.ROOT / cfg["reserva"])
+    cadencia = datos.load(datos.ROOT / cfg["cadencia"])
     filas = [
         r for r in calcular_politica_entrada(cfg, reserva, cadencia)["sensibilidades"]
         if r["entregas"] == "ENTREGAS_CONTINUADAS"
