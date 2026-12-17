@@ -1,24 +1,21 @@
-"""Comprueba estaciones calculables y el contraste con el balance estático."""
-
+"""Comprueba lotes, paradas, bloqueos y preparaciones compartidas."""
 
 from simulacion_determinista import simulacion_determinista as sim
 
 
-def _paso(recurso, proceso, piezas=1, preparacion=0, lote=1, grupo="g"):
+def _paso(recurso, proceso, piezas=1, preparacion=0, lote=1):
     return sim.Paso(
         recurso,
         piezas,
-        (sim.Suboperacion("op", proceso, preparacion, lote, f"{recurso}:{grupo}"),),
+        (sim.Suboperacion("op", proceso, preparacion, lote, f"{recurso}:g"),),
     )
 
 
-def _fines(resultado, familia="CUL"):
-    fines = []
-    pid = 0
-    while (familia, pid) in resultado.intervalos:
-        fines.append(resultado.intervalos[(familia, pid)][-1][2])
-        pid += 1
-    return fines
+def _fines(resultado):
+    return [
+        resultado.intervalos["CUL", i][-1][2]
+        for i in range(resultado.terminadas["CUL"])
+    ]
 
 
 def test_lote_de_cuatro_no_ocupa_hasta_cerrarlo():
@@ -89,3 +86,14 @@ def test_preparacion_global_conserva_los_segundos_con_dos_unidades():
     assert resultado.preparacion_s["m"] == 200
     assert resultado.proceso_s["m"] == 400
     assert resultado.segundos_por_pieza("m", 40) == 15
+
+
+def test_una_cesta_puede_abrir_varios_lotes_de_preparacion():
+    resultado = sim.simular(
+        {"CUL": (_paso("m", 10, piezas=5, preparacion=3, lote=2),)},
+        {"m": 1},
+        [sim.Llegadas("CUL", 10, 0)],
+        comprobar=True,
+    )
+    # La primera cesta abre tres lotes y la segunda continúa el tercero.
+    assert _fines(resultado) == [19] * 5 + [35] * 5

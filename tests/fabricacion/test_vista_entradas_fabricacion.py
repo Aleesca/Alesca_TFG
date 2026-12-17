@@ -1,11 +1,7 @@
 """La vista conserva el significado de las cifras de origen."""
 
-import sys
-from pathlib import Path
-
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import almacen_datos as datos
 import vista_entradas_fabricacion as vista
 

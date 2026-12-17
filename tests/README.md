@@ -1,7 +1,7 @@
 # Pruebas del proyecto
 
 La suite de pruebas se organiza en las mismas áreas temáticas que [`scripts/`](../scripts/README.md).
-`conftest.py` permanece en la raíz de `tests/` y aporta las fixtures compartidas a todas las subcarpetas.
+Las pruebas de persistencia y consulta usan un almacén SQLite temporal definido en [infra/conftest.py](infra/conftest.py).
 
 ## Cómo ejecutar
 
@@ -50,9 +50,8 @@ Persistencia SQLite, consultas de contexto, piloto JSON, fuentes externas, PDF w
 | [`test_almacen_datos.py`](infra/test_almacen_datos.py) | Contrato de persistencia, equivalencia y recuperación del almacén. |
 | [`test_auditar_documentacion.py`](infra/test_auditar_documentacion.py) | Comprueba la auditoría de docstrings sin ejecutar el código medido. |
 | [`test_buscar_contexto.py`](infra/test_buscar_contexto.py) | Consulta de campos tipados, límites reales y acceso sin JSON físicos. |
-| [`test_consultar_json.py`](infra/test_consultar_json.py) | Comprueba fidelidad, fallos explícitos y regeneración del piloto JSON. |
+| [`test_consultar_json.py`](infra/test_consultar_json.py) | Comprueba evidencias incompletas, fundamentos ausentes y el límite de la vista breve. |
 | [`test_consultar_pdf_web.py`](infra/test_consultar_pdf_web.py) | — |
-| [`test_contexto_sqlite.py`](infra/test_contexto_sqlite.py) | El contrato acota la salida completa de búsquedas y lecturas. |
 | [`test_gestionar_fuentes.py`](infra/test_gestionar_fuentes.py) | Comprueba recepción, revisiones, envíos ambiguos y el índice real de Git. |
 
 ## Emplazamiento (`tests/emplazamiento/`)
@@ -80,7 +79,7 @@ Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, 
 | [`test_compatibilidad_fabricacion.py`](fabricacion/test_compatibilidad_fabricacion.py) | Salida de un brazo entre trayectorias de fresa y encaje girado en un recinto. |
 | [`test_costes_consolidados.py`](fabricacion/test_costes_consolidados.py) | Invarianza de REC-AL, cuadre al céntimo y efecto de la disponibilidad. |
 | [`test_costes_emplazamiento_nave.py`](fabricacion/test_costes_emplazamiento_nave.py) | Comprueba las bases y los límites de la estimación de suelo y nave. |
-| [`test_costes_estanterias_manutencion.py`](fabricacion/test_costes_estanterias_manutencion.py) | Verifica las cantidades, tarifas y el censo eléctrico de la estimación de manutención. |
+| [`test_costes_estanterias_manutencion.py`](fabricacion/test_costes_estanterias_manutencion.py) | Contrasta el resultado publicado de la estimación de manutención con su recálculo. |
 | [`test_costes_laboral.py`](fabricacion/test_costes_laboral.py) | Comprueba la composición del coste laboral y su aplicación a la dotación. |
 | [`test_costes_maquinaria_cnc.py`](fabricacion/test_costes_maquinaria_cnc.py) | Comprueba el perímetro y las hipótesis de inversión del parque CNC general. |
 | [`test_escenarios_produccion.py`](fabricacion/test_escenarios_produccion.py) | Demanda única y sensibilidades de recursos sin acreditar capacidad. |

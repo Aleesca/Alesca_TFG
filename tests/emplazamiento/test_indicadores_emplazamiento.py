@@ -1,16 +1,6 @@
 """Comprobaciones de direccion vial y datos ausentes."""
 
-import importlib.util
-from pathlib import Path
-
-
-
-ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location(
-    "indicadores", ROOT / "scripts/emplazamiento/calcular_indicadores_emplazamiento.py"
-)
-M = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(M)
+import calcular_indicadores_emplazamiento as M
 
 
 def sample_roads():

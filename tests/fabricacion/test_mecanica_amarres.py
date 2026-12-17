@@ -1,20 +1,11 @@
 """Independent mechanics checks; do not mirror fixture parameter values."""
 
-import importlib.util
 import math
-import sys
-from pathlib import Path
 
 import numpy as np
 import pytest
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
-sys.path.insert(0, str(SCRIPTS / "fabricacion/amarres"))
-spec = importlib.util.spec_from_file_location(
-    "fixture_mechanics", SCRIPTS / "fabricacion/amarres/mecanica_secciones_amarres.py"
-)
-mechanics = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(mechanics)
+import mecanica_secciones_amarres as mechanics
 
 
 def loop_circle(radius, center=(0, 0)):

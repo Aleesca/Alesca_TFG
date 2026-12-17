@@ -14,18 +14,15 @@ from simulacion_estocastica.experimentos import ejecutar
 from simulacion_estocastica.personal_planta import FaseAtencion
 
 
-def _paso(recurso: str, proceso: float, piezas: int = 1, prep: float = 0.0, lote: int = 1):
-    return det.Paso(
-        recurso,
-        piezas,
-        (det.Suboperacion(f"op_{recurso}", proceso, prep, lote, f"{recurso}:g"),),
-    )
+def _paso(recurso, proceso, prep=0.0):
+    sub = det.Suboperacion(f"op_{recurso}", proceso, prep, 1, recurso)
+    return det.Paso(recurso, 1, (sub,))
 
 
 def test_cortes_fraccionan_ciclo_reparacion_espera_bloqueo_y_personal():
     # Ciclo de 10 s con preparación de 4 s y proceso de 6 s.
     # Un corte en t=7 s debe capturar prep=4 s y proc=3 s (antes del fin en t=10).
-    rutas = {"CUL": (_paso("m", 6.0, prep=4.0, lote=1),)}
+    rutas = {"CUL": (_paso("m", 6.0, prep=4.0),)}
     res = ejecutar(
         rutas,
         {"m": 1},

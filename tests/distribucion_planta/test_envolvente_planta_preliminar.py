@@ -1,24 +1,14 @@
 """La suma conceptual no acredita encaje ni convierte datos ausentes en ceros."""
 
-import copy
-import importlib.util
-from pathlib import Path
-
 import pytest
 
 import almacen_datos as _datos_sqlite
-
-ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location(
-    "envolvente", ROOT / "scripts/distribucion_planta/calcular_envolvente_planta_preliminar.py"
-)
-M = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(M)
+import calcular_envolvente_planta_preliminar as M
 
 
 def entradas():
     return [
-        _datos_sqlite.load(ROOT / p)
+        _datos_sqlite.load(M.ROOT / p)
         for p in (
             "data/emplazamiento/envolvente-planta-preliminar.json",
             "data/emplazamiento/resultados/almacenamiento-preliminar.json",
@@ -28,7 +18,6 @@ def entradas():
 
 def test_techo_desconocido_no_se_sustituye_por_toda_la_parcela():
     cfg, almacen = entradas()
-    cfg = copy.deepcopy(cfg)
     cfg["techos_parcelas_para_contraste"][0]["techo_ocupacion_planta_baja_m2"] = None
     row = M.calcular(cfg, almacen)["escenario_referencia_entregas_continuadas"][
         "contraste_parcelas"

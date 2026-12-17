@@ -1,27 +1,18 @@
 import pytest
+
 from dimensionar_cobertura import comprobar_traza
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import FalloExplicito, Politica
 from simulacion_estocastica.motor import MotorEstocastico
 from simulacion_estocastica.personal_planta import FaseAtencion
 
-def _paso(
-    recurso: str = "m",
-    proceso: float = 30.0,
-    piezas: int = 1,
-    preparacion: float = 0.0,
-    lote: int = 1,
-    op_id: str = "op",
-):
-    return det.Paso(
-        recurso,
-        piezas,
-        (det.Suboperacion(op_id, proceso, preparacion, lote, f"{recurso}:g"),),
-    )
+
+def _paso(proceso):
+    return det.Paso("m", 1, (det.Suboperacion("op", proceso, 0, 1, "m"),))
 
 
 def test_fallo_mientras_maquina_espera_personal():
-    rutas = {"CUL": (_paso("m", 10.0),)}
+    rutas = {"CUL": (_paso(10.0),)}
     fases = {"op": (FaseAtencion(10.0, True, "manual"),)}
     # 2 máquinas, 1 persona: pieza 0 toma la persona [0, 10), pieza 1 espera [0, ...).
     # La máquina 1 falla en t=3 durante 12 s -> repara [3, 15).
@@ -43,8 +34,9 @@ def test_fallo_mientras_maquina_espera_personal():
         ("op", 15.0, 25.0, 1),
     )
 
+
 def test_fallo_durante_fase_manual_de_proceso():
-    rutas = {"CUL": (_paso("m", 10.0),)}
+    rutas = {"CUL": (_paso(10.0),)}
     fases = {
         "op": (
             FaseAtencion(6.0, True, "manual"),
@@ -67,7 +59,7 @@ def test_fallo_durante_fase_manual_de_proceso():
 
 
 def test_fallo_durante_fase_automatica():
-    rutas = {"CUL": (_paso("m", 10.0),)}
+    rutas = {"CUL": (_paso(10.0),)}
     fases = {
         "op": (
             FaseAtencion(2.0, True, "carga"),
@@ -92,7 +84,7 @@ def test_fallo_durante_fase_automatica():
 
 
 def test_horizonte_liquida_cola_de_mantenimiento_y_deja_pool_integro():
-    rutas = {"CUL": (_paso("m", 20.0),)}
+    rutas = {"CUL": (_paso(20.0),)}
     fases = {"op": (FaseAtencion(20.0, True, "manual"),)}
     motor = MotorEstocastico(
         rutas,

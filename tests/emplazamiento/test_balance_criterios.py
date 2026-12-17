@@ -1,17 +1,8 @@
 """El desconocimiento no debe generar notas bajas ni pesos redistribuidos."""
 
-import importlib.util
-from pathlib import Path
-
 import pytest
 
-
-ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location(
-    "balance", ROOT / "scripts/emplazamiento/evaluar_comparacion_emplazamientos.py"
-)
-M = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(M)
+import evaluar_comparacion_emplazamientos as M
 
 
 def sample_inputs():

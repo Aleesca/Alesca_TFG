@@ -1,29 +1,17 @@
 """Comprueba la integridad y sincronización de la biblioteca de fuentes."""
 
 import copy
-import importlib.util
-import sys
 import uuid
-from pathlib import Path
 
 import pytest
 
-import almacen_datos as _datos_sqlite
-
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-
-SPEC = importlib.util.spec_from_file_location(
-    "gestionar_fuentes", ROOT / "scripts/infra/gestionar_fuentes.py"
-)
-M = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(M)
+import gestionar_fuentes as M
 
 
 @pytest.fixture
 def library(tmp_path):
     repo = tmp_path / "repo"
-    catalog = M.read_json(ROOT / M.CATALOG)
+    catalog = M.read_json(M.ROOT / M.CATALOG)
     catalog["fuentes"] = []
     M.write_json(repo / M.CATALOG, catalog)
     result = M.Library(repo)
@@ -31,15 +19,15 @@ def library(tmp_path):
     return result
 
 
-def pdf(tmp_path, name="manual.pdf", content=b"primera revision"):
-    path = tmp_path / name
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b"%PDF-1.4\n" + content + b"\n%%EOF\n")
+@pytest.fixture
+def original(tmp_path):
+    path = tmp_path / "manual.pdf"
+    path.write_bytes(b"%PDF-1.4\nprimera revision\n%%EOF\n")
     return path
 
 
-def add(library, path, **kwargs):
-    return library.add(path, "C7", "Manual de mecanizado", "Fabricante", **kwargs)
+def add(library, path):
+    return library.add(path, "C7", "Manual de mecanizado", "Fabricante")
 
 
 class FakeNlm:
@@ -64,24 +52,20 @@ class FakeNlm:
         return {"source_id": source["id"]}
 
 
-def test_copy_outside_repo_and_deduplicate_changed_name(library, tmp_path):
-    original = pdf(tmp_path)
+def test_copy_outside_repo_and_deduplicate_changed_name(library, original):
     result = add(library, original)
     copied = library.archived(library.find(result["id"]))
-    assert _datos_sqlite.read_bytes(copied) == _datos_sqlite.read_bytes(original)
+    assert copied.read_bytes() == original.read_bytes()
     assert not copied.is_relative_to(library.root)
-    other = tmp_path / "otro-nombre.pdf"
-    other.write_bytes(_datos_sqlite.read_bytes(original))
+    other = original.with_name("otro-nombre.pdf")
+    other.write_bytes(original.read_bytes())
     assert add(library, other)["resultado"] == "duplicada"
     assert len(library.catalog["fuentes"]) == 1
-    assert _datos_sqlite.exists(original)
-    assert str(tmp_path) not in _datos_sqlite.read_text(
-        library.catalog_path, encoding="utf-8"
-    )
+    assert original.exists()
+    assert str(original.parent) not in library.catalog_path.read_text(encoding="utf-8")
 
 
-def test_file_changed_during_copy_is_not_registered(library, tmp_path, monkeypatch):
-    original = pdf(tmp_path)
+def test_file_changed_during_copy_is_not_registered(library, original, monkeypatch):
     real_copy = M.shutil.copyfileobj
 
     def changed(source, target):
@@ -96,8 +80,8 @@ def test_file_changed_during_copy_is_not_registered(library, tmp_path, monkeypat
 
 
 @pytest.mark.parametrize("fail", ["before", "after"])
-def test_timeout_reconciles_without_resending(library, tmp_path, fail):
-    result = add(library, pdf(tmp_path))
+def test_timeout_reconciles_without_resending(library, original, fail):
+    result = add(library, original)
     client = FakeNlm()
     client.fail = fail
     with pytest.raises(TimeoutError):

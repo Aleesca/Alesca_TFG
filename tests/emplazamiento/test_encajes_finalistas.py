@@ -1,24 +1,13 @@
 """El concepto mantiene almacén, separación de usos y crecimiento identificable."""
 
-import importlib
-from pathlib import Path
-
 import pytest
-
-import almacen_datos as _datos_sqlite
 
 pytest.importorskip("shapely", reason="requiere uv run --group geometria")  # noqa: TID251
 pytest.importorskip(  # noqa: TID251
     "matplotlib", reason="requiere uv run --group geometria"
 )
 
-ROOT = Path(__file__).resolve().parents[2]
-
-
-@pytest.fixture
-def model(monkeypatch):
-    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    return importlib.import_module("calcular_encajes_finalistas")
+import calcular_encajes_finalistas as model
 
 
 def _synthetic_case(eid, name, patio_x0=15.0):
@@ -58,8 +47,8 @@ def _synthetic_case(eid, name, patio_x0=15.0):
 
 
 @pytest.fixture
-def config(model, monkeypatch):
-    live = _datos_sqlite.load(ROOT / "data/emplazamiento/encajes-finalistas.json")
+def config(monkeypatch):
+    live = model.read_json(model.CONFIG)
     live["programa_modelo"] = "antecedente"
     live["programa"] = "data/emplazamiento/envolvente-planta-preliminar.json"
     live["casos"] = [
@@ -77,7 +66,7 @@ def config(model, monkeypatch):
     return live
 
 
-def test_aparcamiento_redondea_hacia_arriba_y_no_presume_reducciones(model):
+def test_aparcamiento_redondea_hacia_arriba_y_no_presume_reducciones():
     case = {"aparcamiento_norma": {"m2_construidos_por_plaza": 200}}
     result = model.contraste_aparcamiento(
         case, {"plazas_estudio": 32}, 10831.46, 15387.75
@@ -89,13 +78,13 @@ def test_aparcamiento_redondea_hacia_arriba_y_no_presume_reducciones(model):
     assert result["cumplimiento_integral_acreditado"] is False
 
 
-def test_no_presenta_un_patio_superpuesto_a_la_nave_como_encaje(model, config):
+def test_no_presenta_un_patio_superpuesto_a_la_nave_como_encaje(config):
     config["casos"][0]["patio_caja_m"] = [40, 40, 75, 98.6]
     with pytest.raises(ValueError, match="sin_solapes_nave_exteriores.*False"):
         model.calculate(config)
 
 
-def test_rechaza_bloque_aislado_de_circulacion_comun(model, config):
+def test_rechaza_bloque_aislado_de_circulacion_comun(config):
     case = config["casos"][0]
     prog = model.read_json(config["programa"])
     programme = prog.get("programa_antecedente_distribuido", prog)
@@ -109,32 +98,32 @@ def test_rechaza_bloque_aislado_de_circulacion_comun(model, config):
         model.calculate(config)
 
 
-def test_el_crecimiento_no_cubre_carencias_del_programa_inicial(model, config):
+def test_el_crecimiento_no_cubre_carencias_del_programa_inicial(config):
     config["casos"][0]["nave_caja_m"] = [15, 27.5, 100, 107.5]
     config["casos"][0].pop("distribucion_interior", None)
     with pytest.raises(ValueError, match="escenario_holgado_inicial_cubierto.*False"):
         model.calculate(config)
 
 
-def test_no_reduce_almacen_para_hacer_caber_la_nave(model, config):
+def test_no_reduce_almacen_para_hacer_caber_la_nave(config):
     config["almacen_dimensiones_m"] = [50, 50]
     with pytest.raises(ValueError, match="Almacén desfasado"):
         model.calculate(config)
 
 
-def test_una_ampliacion_que_invade_el_patio_no_es_reserva_util(model, config):
+def test_una_ampliacion_que_invade_el_patio_no_es_reserva_util(config):
     config["casos"][0]["ampliaciones_cajas_m"] = [[15, 40, 50, 98.6]]
     with pytest.raises(ValueError, match="ampliacion_identificada.*False"):
         model.calculate(config)
 
 
-def test_no_recorta_el_patio_con_el_lindero_para_aparentar_cabida(model, config):
+def test_no_recorta_el_patio_con_el_lindero_para_aparentar_cabida(config):
     config["casos"][1]["patio_caja_m"] = [-5, 40, 50, 98.6]
     with pytest.raises(ValueError, match="patio_rectangular_dentro_parcela.*False"):
         model.calculate(config)
 
 
-def test_rechaza_compresion_de_nave_sobre_bloques_funcionales(model, config):
+def test_rechaza_compresion_de_nave_sobre_bloques_funcionales(config):
     config["casos"][0]["nave_caja_m"] = [50, 40, 155, 138.2]
     with pytest.raises(ValueError, match="Bloque funcional fuera"):
         model.calculate(config)
