@@ -70,7 +70,7 @@ comprobación geométrica no valida estanqueidad en servicio.
 La [especificación de suministro](diseno-fabricacion-estudio.md#definición-lateral-adoptada-para-la-culata)
 es dueña de la reserva PF-CUL-J y de sus controles de recepción.
 La [ruta CUL-01.3](rutas-fabricacion.md#culata) define herramienta, amarre
-conceptual, secuencia y tiempos. El cierre nominal excluye cargas, rigidez y FEM.
+conceptual, secuencia y tiempos. El cierre nominal excluye cargas y rigidez.
 
 ### Requisitos propuestos y pendientes
 

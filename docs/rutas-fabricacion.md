@@ -231,7 +231,7 @@ simulación de eventos discretos y el dimensionamiento. Se conservan las
 operaciones, herramientas, secuencias y controles ya definidos de inferior,
 cierres, distribución, guías/cajas, desbarbado, lavado y control final;
 CUL-01.3 sustituye el escenario incompatible. No se ejecutan ni se exigen
-para este cierre análisis de cargas, rigidez o FEM, diseño constructivo del
+para este cierre análisis de cargas o rigidez, diseño constructivo del
 útil, homologación de fundición ni cualificación industrial. Los resultados
 mecánicos anteriores conservan su propio alcance y no son una lista de
 tareas que reabrir.
@@ -726,7 +726,7 @@ Los casos de amarre (`data/fabricacion/casos-comprobacion-amarres.json#/definici
 son dueños de estados, contactos, cargas, posiciones y condiciones de contorno.
 Los límites de rigidez permanecen en los registros dueños y en
 [rigidez de amarres](diseno-fabricacion-estudio.md#estado-de-las-comprobaciones-de-rigidez).
-El cierre nominal de culata excluye cargas, rigidez y FEM según el
+El cierre nominal de culata excluye cargas y rigidez según el
 [alcance de la fase](diseno-fabricacion-estudio.md#alcance-del-cierre-nominal-de-culata).
 
 Los totales de ruta (`data/fabricacion/tiempos-ruta-estudio.json#/totales`)

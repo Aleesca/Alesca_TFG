@@ -1,4 +1,4 @@
-"""Cálculos mecánicos conservadores de estudio (sin FEM) para el cigüeñal:
+"""Cálculos mecánicos conservadores de estudio para el cigüeñal:
 1) Par de corte frente a fricción de amarre (μ N R) usando Sandvik P2.5.Z.HT (kc1=2000, mc=0,25) como hipótesis.
 2) Flecha elástica en viga biapoyada Ø64,8 mm (E = 210 GPa típico, no medido en el forjado) en vanos 247, 245 y 492 mm.
 3) Envolventes de giro obtenidas del sólido de revolución de la preforma (Ø160 y Ø248 mm).
@@ -98,7 +98,7 @@ def main():
     }
 
     payload = {
-        "alcance": "Modelos mecánicos conservadores sin FEM; las cifras de dureza/kc1, mu y E son hipótesis explícitas de estudio.",
+        "alcance": "Modelos mecánicos conservadores; las cifras de dureza/kc1, mu y E son hipótesis explícitas de estudio.",
         "fuente_zonas_dificiles": ZONAS.relative_to(ROOT).as_posix(),
         "fuente_zonas_dificiles_sha256": datos.digest(ZONAS),
         "hipotesis_fuerza_corte": {

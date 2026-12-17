@@ -4,7 +4,7 @@ Los materiales se agrupan por ámbito:
 
 - [Emplazamiento](emplazamiento/README.md): alternativas, geometría, fuentes y resultados de ubicación.
 - [Fabricación](fabricacion/README.md): procesos, piezas, útiles y sus fuentes.
-- `definicion-piezas/resultados/`: mallas y otros archivos generados para las piezas.
+- `definicion-piezas/resultados/`: archivos generados para las piezas.
 - `distribucion-planta/`: fuentes y esquemas de la organización espacial.
 - [CAD](cad/README.md): modelos compartidos de las piezas y útiles.
 - `almacen/`: copia portable de los datos consultables mediante SQLite.

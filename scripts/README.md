@@ -129,7 +129,7 @@ Cálculos de amarres, mecánica estructural y rigidez.
 | --- | --- |
 | [`calcular_amarres_estudio.py`](fabricacion/amarres/calcular_amarres_estudio.py) | Equilibrio unilateral de los seis contactos nominales comprobados en Fusion. |
 | [`calcular_amarres_tapa_culata.py`](fabricacion/amarres/calcular_amarres_tapa_culata.py) | Equilibrio de precarga y huellas de la tapa de culata. |
-| [`calcular_mecanica_ciguenal.py`](fabricacion/amarres/calcular_mecanica_ciguenal.py) | Cálculos mecánicos conservadores de estudio (sin FEM) para el cigüeñal: |
+| [`calcular_mecanica_ciguenal.py`](fabricacion/amarres/calcular_mecanica_ciguenal.py) | Cálculos mecánicos conservadores de estudio para el cigüeñal: |
 | [`calcular_mecanica_tapa.py`](fabricacion/amarres/calcular_mecanica_tapa.py) | Calcula fuerzas de corte, equilibrios, holguras B/XB, flecha OCCT y revisión estabilizada de la tapa. |
 | [`calcular_rigidez_amarres.py`](fabricacion/amarres/calcular_rigidez_amarres.py) | Stiffness of the study fixtures and the measured part sections. |
 | [`mecanica_conjunto_amarres.py`](fabricacion/amarres/mecanica_conjunto_amarres.py) | Coupled section-beam model and construction checks for the study fixtures. |

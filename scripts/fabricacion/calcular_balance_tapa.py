@@ -691,7 +691,7 @@ def main():
             "Disponibilidad técnica VDI 3423 en máquinas (A_T=0,996, sensibilidad ZF 0,980) y fracción utilizable f=0,85 en puestos manuales son hipótesis independientes. Calidad 0,9906 es una hipótesis propia extrapolada y autorizada, no una media industrial ni OEE.",
             "Operaciones finales son presupuestos de proyecto. La carga de auditoria de laboratorio (1.264,4 h/año CMM + 252,9 h/año extraccion) no se supone absorbida por capacidad libre sin acreditar.",
             "Se adoptan prescripciones funcionales de estudio para taladros (Ø10 H11 +0,090/0,000 mm, pos 0.20), junta (planitud 0.05, Ra 1.6), aristas (-0.2 a 0 mm) y limpieza (<=3 mg); los tiempos de control son presupuestos sujetos a cualificacion y cronometraje de taller.",
-            "Trayectoria funcional calculada con envolventes ideales; la auditoría mecánica sin FEM reside en mecanica-tapa.json. Las condiciones de envolvente y contrapunto pueden cambiar utillaje y dotacion.",
+            "Trayectoria funcional calculada con envolventes ideales; la auditoría mecánica reside en mecanica-tapa.json. Las condiciones de envolvente y contrapunto pueden cambiar utillaje y dotacion.",
             "Superficies de proyecto y ampliacion de almacenes calculadas sin declarar capacidad libre en servicios comunes ni aptitud de parcelas.",
         ],
     }

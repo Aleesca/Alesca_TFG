@@ -670,7 +670,7 @@ def main():
     presion_cp_2_apoyos = round((r_cp_max / 2.0) / AREA_D12_MM2, 2)
 
     payload = {
-        "alcance": "Estudio mecánico sin FEM ni medición experimental de la tapa de culata: fuerzas de corte (N1.3.C.AG/ToolGuide), equilibrio 6-GDL con y sin fricción, holguras reales de zapatas B/XB y flexión elástica OCCT con rediseño estabilizado.",
+        "alcance": "Estudio mecánico sin medición experimental de la tapa de culata: fuerzas de corte (N1.3.C.AG/ToolGuide), equilibrio 6-GDL con y sin fricción, holguras reales de zapatas B/XB y flexión elástica OCCT con rediseño estabilizado.",
         "corte_y_barra": corte,
         "equilibrio_base_auditado": {
             "precarga_mandrinado_min_N": round(

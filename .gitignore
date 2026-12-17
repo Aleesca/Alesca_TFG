@@ -19,23 +19,6 @@ dist/
 /data/emplazamiento/resultados/diagnostico-maniobras-implantaciones.json
 
 
-# Geometrías y matrices de CalculiX regenerables desde los CSV.gz exportados
-/data/definicion-piezas/resultados/mallas/export-calculix/*-geometria.inp
-/data/definicion-piezas/resultados/mallas/export-calculix/*-calculix.npz
-/data/definicion-piezas/resultados/deformacion-util-cul-02/*/geometria*.inp
-/data/definicion-piezas/resultados/deformacion-util-cul-02/*/*.dat
-/data/definicion-piezas/resultados/deformacion-util-cul-02/*/*.frd
-/data/definicion-piezas/resultados/deformacion-util-cul-02/*/*.12d
-/data/definicion-piezas/resultados/deformacion-util-cul-02/*/*.sta
-/data/definicion-piezas/resultados/deformacion-util-cul-02/*/*.cvg
-/data/definicion-piezas/resultados/deformacion-util-cul-02/*/precarga*.inp
-/data/definicion-piezas/resultados/deformacion-util-cul-02/*/corte/*.npz
-
-# Se conserva el archivo fuente oficial y los pasajes usados, no su árbol extraído
-/data/fabricacion/fuentes/definicion-piezas/calculix-2.22/CalculiX/
-# Extracción local anterior, fuera del conjunto de fuentes versionadas
-/data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/CalculiX/
-
 # Registros de traducción y exportación CAD
 *.log
 /data/emplazamiento/resultados/tarancon-autoturn-piloto.bak

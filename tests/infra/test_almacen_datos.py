@@ -9,27 +9,15 @@ import almacen_datos as A
 import gestionar_datos as G
 
 
-def test_exportador_conflicto_e_importacion(store):
+def test_json_fisico_distinto_del_almacen(store):
     repo, _ = store
-    folder = repo / "data/definicion-piezas/resultados/mallas/export-calculix"
-    folder.mkdir(parents=True)
-    path = folder / "malla4-caras-estaciones.json"
+    path = repo / "data/fabricacion/borrador.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     A.save(path, {"revision": "anterior"})
     path.write_text('{"revision":"nueva"}', encoding="utf-8")
     for read in (A.load, A.digest, A.exists, A.read_bytes):
         with pytest.raises(ValueError, match="JSON físico distinto"):
             read(path)
-    with pytest.raises(ValueError, match="Exportación incompleta"):
-        G.import_export()
-    (folder / "malla6-caras-estaciones.json").write_text("{}")
-    (folder / "_raw_ironpython_report.json").write_text('{"ok":false}')
-    (folder / "informe-exportacion.json").write_text('{"ok":true}')
-    with pytest.raises(ValueError, match="no completada"):
-        G.import_export()
-    (folder / "_raw_ironpython_report.json").write_text('{"ok":true}')
-    assert G.import_export() == {"salidas_importadas": 4}
-    assert not path.exists()
-    assert A.load(path) == {"revision": "nueva"}
 
 
 def test_escritura_directa_y_restauracion(store):

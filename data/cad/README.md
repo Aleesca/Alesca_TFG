@@ -64,12 +64,6 @@ revisión anterior de culata CUL-E-01
 [culata-entrega.f3d](entrega/culata-entrega.f3d)), cuyo F3D sirvió de base para
 construir los diseños de estudio de culata.
 
-Las mallas de culata existentes se generaron sobre
-`entrega/culata-entrega.step`, correspondiente a CUL-E-01. No acreditan por
-sí mismas un resultado sobre CUL-E-02. Cambiar el archivo de referencia no
-traslada las comprobaciones, identificadores de caras ni resultados entre
-revisiones.
-
 ## Herramientas de estudio
 
 En [herramientas/](herramientas/) se conservan los perfiladores propios de las

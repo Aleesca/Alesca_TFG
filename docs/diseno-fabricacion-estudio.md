@@ -29,11 +29,10 @@ requisitos de entrada y controles de lote en la
 
 Definir primero la operación: superficie y requisito, estado y material,
 referencias, amarre, máquina funcional, herramienta, condiciones y procedencia.
-Después comprobar acceso, estabilidad, contacto y deformación relevante;
+Después comprobar acceso, estabilidad y contacto;
 solo entonces adoptar condiciones y tiempos en el modelo de planta. Si una
 comprobación esencial falla, revisar proceso/amarre; si depende de un dato
-inaccesible, reformular o limitar la conclusión. No cerrar un FEM antes de
-conocer las operaciones que originan sus cargas ni reducir cargas/cuotas para cumplir.
+inaccesible, reformular o limitar la conclusión. No reducir cargas ni cuotas para cumplir.
 
 ## Preforma nominal de cigüeñal
 
@@ -73,7 +72,7 @@ se interpretan con la revisión registrada. La contención BRep, incluso tras
 reimportar el STEP adoptado, acredita el nominal y deja por verificar el
 suministro, el mínimo de reserva y las trayectorias reales.
 
-#### Comprobación geométrica de zonas difíciles y modelos mecánicos sin FEM
+#### Comprobación geométrica de zonas difíciles y modelos mecánicos
 
 - El corredor de muela CBN Ø500 queda libre en el estado semiacabado
   `Ø64,8 / Ø60,8 mm`. Se requiere perfilar las esquinas a **R1,5** para
@@ -96,8 +95,8 @@ estudio. Sigue pendiente la comprobación con herramienta y útil reales.
 ### Alcance del cierre nominal de culata
 
 El usuario limita ese cierre a geometría, operaciones, amarre conceptual,
-controles y tiempos para dimensionado y simulación. No exige cargas, rigidez,
-estructuras ni FEM. Los resultados mecánicos anteriores conservan su alcance:
+controles y tiempos para dimensionado y simulación. No exige cargas, rigidez
+ni estructuras. Los resultados mecánicos anteriores conservan su alcance:
 no reabren este encargo ni prueban imposibilidad de fabricación. La cualificación
 física, repetibilidad y capacidad estadística industrial no se prometen como
 etapa posterior del TFG. Montecarlo no convierte supuestos en medidas.
@@ -115,14 +114,7 @@ su disponibilidad por una consulta histórica (`data/fabricacion/fuentes/preform
 
 Para estudios mecánicos justificados, usar el modelo más sencillo que permita
 decidir: localización, equilibrio, contacto, esfuerzos y presiones en todos
-los amarres. FEM se justifica donde ese modelo no resuelve la deformación
-relevante. Representar pieza completa y estado realmente mecanizado, refinando
-en superficies medidas y contactos; justificar simplificaciones. Antes de
-mallar fijar material, cargas, contactos, salidas, error y aceptación. Exigir
-solución terminada, equilibrio, contacto coherente, independencia de malla
-y sensibilidad a entradas inciertas. Convergencia del solver no basta.
-Comprobar licencia, memoria y funciones; no presuponer GPU ni software/datos de pago.
-Las acciones de resultados históricos no son órdenes de reanudar un solver.
+los amarres.
 
 ## Preformas nominales
 
@@ -518,21 +510,12 @@ sin atribuirlo a propiedades medidas T5.
 La cuota es el 20 % de T−U, o del semiancho bilateral tras U: elección del
 estudio, no exigencia universal. Equilibrio y reacciones positivas no prueban rigidez.
 
-Las cuotas de rigidez (`results/definicion-piezas/rigidez-amarres.json#/cuotas`) fijan `0,009 mm` en planitud global del inferior, `0,0052 mm` en planitud de cierres y `0,009 mm` en planitud de laterales. El dictamen conserva la no adopción de `UTIL-CUL-02` (el incremento de corte supera las cuotas de forma y abre contactos en cierres, laterales y guías; tampoco se adopta la hipótesis coaxial de `1.000 N`) y mantiene las mallas auditadas de elasticidad sólida de culata sin solución de corte acreditada ni comparación de deformaciones convergidas, lo que no declara capacidad ni prueba imposibilidad de fabricación.
+Las cuotas de rigidez (`results/definicion-piezas/rigidez-amarres.json#/cuotas`) fijan `0,009 mm` en planitud global del inferior, `0,0052 mm` en planitud de cierres y `0,009 mm` en planitud de laterales. El dictamen conserva la no adopción de `UTIL-CUL-02` (el incremento de corte supera las cuotas de forma y abre contactos en cierres, laterales y guías; tampoco se adopta la hipótesis coaxial de `1.000 N`), lo que no declara capacidad ni prueba imposibilidad de fabricación.
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/definicion-piezas/rigidez-amarres.json --pointer /cuotas
 .\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/definicion-piezas/longitudes-cule02.json --pointer /ejes
 ```
-
-La auditoría de mallas (`data/definicion-piezas/resultados/mallas/export-calculix/auditoria-mallas-calculix.json`)
-comprueba conectividades/jacobianos, no elasticidad ni independencia de malla.
-El caso sólido (`data/fabricacion/deformacion-util-cul-02.json`) y su
-resultado (`data/definicion-piezas/resultados/deformacion-util-cul-02.json`) conservan
-precargas y reparto de corte supuesto. No hay repetibilidad ni medida de mesa,
-uniones, rugosidad o módulo real. Una estación no representa todas las demás.
-Estos antecedentes no encargan reanudar FEM ni condicionan el cierre nominal de culata;
-su código se conserva en el historial Git.
 
 ## Cierre de compatibilidad de fabricación
 
