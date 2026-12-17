@@ -98,12 +98,7 @@ class MotorPersonal(base.Motor):
         unidad.trabajo = (familia, paso, piezas, [])
         pendientes = deque()
         for sub in definicion.suboperaciones:
-            contador = recurso.contadores.get(sub.grupo, 0)
-            cobro = (
-                base._inicios_de_lote(contador, len(piezas), sub.lote_preparacion)
-                * sub.preparacion_s
-            )
-            recurso.contadores[sub.grupo] = contador + len(piezas)
+            cobro = recurso.iniciar_lotes(sub, len(piezas)) * sub.preparacion_s
             unidad.preparacion += cobro
             unidad.proceso += sub.proceso_s
             pendientes.append((sub.id, cobro, self.fases[sub.id]))

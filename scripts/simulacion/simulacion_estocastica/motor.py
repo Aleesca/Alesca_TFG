@@ -629,7 +629,6 @@ class MotorEstocastico(determinista.Motor):
         nombre: str | None = None,
     ) -> tuple[float, float]:
         """Extrae cobro de preparación y duración de proceso y avanza el contador de lote."""
-        contador = recurso.contadores.get(sub.grupo, 0)
         rng_c = (
             self.rng_ciclos_por_clave[(familia, nombre)]
             if self.rng_ciclos_por_clave is not None
@@ -643,11 +642,7 @@ class MotorEstocastico(determinista.Motor):
         proceso_unitario = duracion(
             rng_c, sub.proceso_s, self.politica.cv_proceso
         )
-        cobro = (
-            determinista._inicios_de_lote(contador, num_piezas, sub.lote_preparacion)
-            * preparacion_unitaria
-        )
-        recurso.contadores[sub.grupo] = contador + num_piezas
+        cobro = recurso.iniciar_lotes(sub, num_piezas) * preparacion_unitaria
         return cobro, proceso_unitario
 
     def _imputar_espera_personal(self, nombre, familia, piezas, espera: float) -> None:
@@ -1107,24 +1102,7 @@ class MotorEstocastico(determinista.Motor):
     def _entrar_reservado(self, familia, identificador, paso):
         """La pieza ya tenía plaza: espera aunque el destino se pare en el vuelo."""
         definicion = self.rutas[familia][paso]
-        recurso = self.recursos[definicion.recurso]
-        clave = (familia, paso)
-        grupo = recurso.formando.setdefault(clave, [])
-        grupo.append((identificador, self.ahora))
-        recurso._esperando += 1
-        if len(grupo) < definicion.piezas_ciclo and not self._debe_cerrar_lote_parcial(
-            familia, paso
-        ):
-            return
-        piezas = tuple(recurso.formando.pop(clave))
-        for identificador_lote, desde in piezas:
-            self.piezas[(familia, identificador_lote)]["formacion"] += (
-                self.ahora - desde
-            )
-        recurso.cola.append((familia, paso, piezas))
-        if len(recurso.cola) == 1:
-            recurso._sync_inactivo()
-        self._arrancar(definicion.recurso)
+        self._encolar(definicion, familia, identificador, paso, self.ahora)
 
     def _fallar(self, nombre, indice, reparacion):
         """Aplica un fallo sobre la unidad según su estado actual."""

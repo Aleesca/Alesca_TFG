@@ -188,16 +188,16 @@ class _Recurso:
                 return indice
         return None
 
-
-def _inicios_de_lote(contador: int, piezas: int, lote: int) -> int:
-    """Cuenta índices ``[contador, contador + piezas)`` que abren lote."""
-    if lote <= 0 or piezas <= 0:
-        return 0
-    resto = contador % lote
-    primero = contador if resto == 0 else contador + (lote - resto)
-    if primero >= contador + piezas:
-        return 0
-    return 1 + (contador + piezas - 1 - primero) // lote
+    def iniciar_lotes(self, sub: Suboperacion, piezas: int) -> int:
+        """Avanza el contador del grupo y cuenta los lotes que abre este ciclo."""
+        inicio = self.contadores.get(sub.grupo, 0)
+        fin = inicio + piezas
+        self.contadores[sub.grupo] = fin
+        lote = sub.lote_preparacion
+        if lote <= 0 or piezas <= 0:
+            return 0
+        # Cada múltiplo del tamaño de lote en [inicio, fin) abre una preparación.
+        return (fin - 1) // lote - (inicio - 1) // lote
 
 
 class Motor:
@@ -338,28 +338,39 @@ class Motor:
             ficha["fin"] = self.ahora
             self.terminadas[familia] += 1
             return
-        recurso = self.recursos[ruta[paso].recurso]
+        definicion = ruta[paso]
+        recurso = self.recursos[definicion.recurso]
         if not recurso.cabe(self.ahora):
             raise RuntimeError(
                 "Entrada sin hueco: el bloqueo tiene que retener la unidad"
             )
-        clave = (familia, paso)
-        grupo = recurso.formando.setdefault(clave, [])
-        grupo.append((identificador, lista_desde))
+        self._encolar(definicion, familia, identificador, paso, lista_desde)
+
+    def _encolar(self, definicion, familia, identificador, paso, lista_desde):
+        """Forma un lote con piezas admitidas o con plaza reservada en transporte."""
+        recurso = self.recursos[definicion.recurso]
         recurso._esperando += 1
-        if len(grupo) < ruta[paso].piezas_ciclo and not self._debe_cerrar_lote_parcial(
-            familia, paso
-        ):
-            return
-        piezas = tuple(recurso.formando.pop(clave))
+        if definicion.piezas_ciclo == 1:
+            piezas = ((identificador, lista_desde),)
+        else:
+            clave = (familia, paso)
+            grupo = recurso.formando.setdefault(clave, [])
+            grupo.append((identificador, lista_desde))
+            if (
+                len(grupo) < definicion.piezas_ciclo
+                and not self._debe_cerrar_lote_parcial(familia, paso)
+            ):
+                return
+            piezas = tuple(recurso.formando.pop(clave))
         for identificador_lote, desde in piezas:
-            self.piezas[(familia, identificador_lote)]["formacion"] += (
-                self.ahora - desde
-            )
+            if desde != self.ahora:
+                self.piezas[(familia, identificador_lote)]["formacion"] += (
+                    self.ahora - desde
+                )
         recurso.cola.append((familia, paso, piezas))
         if len(recurso.cola) == 1:
             recurso._sync_inactivo()
-        self._arrancar(ruta[paso].recurso)
+        self._arrancar(definicion.recurso)
 
     def _debe_cerrar_lote_parcial(self, familia, paso):
         """Indica si un lote incompleto en formación corresponde a la cola final."""
@@ -385,12 +396,7 @@ class Motor:
         cursor = 0.0
         tramos = []
         for sub in definicion.suboperaciones:
-            contador = recurso.contadores.get(sub.grupo, 0)
-            cobro = (
-                _inicios_de_lote(contador, len(piezas), sub.lote_preparacion)
-                * sub.preparacion_s
-            )
-            recurso.contadores[sub.grupo] = contador + len(piezas)
+            cobro = recurso.iniciar_lotes(sub, len(piezas)) * sub.preparacion_s
             inicio = cursor
             cursor += cobro
             fin_prep = cursor

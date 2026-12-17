@@ -1,6 +1,5 @@
 """Comprueba estaciones calculables y el contraste con el balance estático."""
 
-
 from simulacion_determinista import simulacion_determinista as sim
 
 
@@ -89,3 +88,14 @@ def test_preparacion_global_conserva_los_segundos_con_dos_unidades():
     assert resultado.preparacion_s["m"] == 200
     assert resultado.proceso_s["m"] == 400
     assert resultado.segundos_por_pieza("m", 40) == 15
+
+
+def test_una_cesta_puede_abrir_varios_lotes_de_preparacion():
+    resultado = sim.simular(
+        {"CUL": (_paso("m", 10, piezas=5, preparacion=3, lote=2),)},
+        {"m": 1},
+        [sim.Llegadas("CUL", 10, 0)],
+        comprobar=True,
+    )
+    # La primera cesta abre tres lotes y la segunda continúa el tercero.
+    assert _fines(resultado) == [19] * 5 + [35] * 5
