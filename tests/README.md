@@ -79,7 +79,7 @@ Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, 
 | [`test_compatibilidad_fabricacion.py`](fabricacion/test_compatibilidad_fabricacion.py) | Salida de un brazo entre trayectorias de fresa y encaje girado en un recinto. |
 | [`test_costes_consolidados.py`](fabricacion/test_costes_consolidados.py) | Invarianza de REC-AL, cuadre al céntimo y efecto de la disponibilidad. |
 | [`test_costes_emplazamiento_nave.py`](fabricacion/test_costes_emplazamiento_nave.py) | Comprueba las bases y los límites de la estimación de suelo y nave. |
-| [`test_costes_estanterias_manutencion.py`](fabricacion/test_costes_estanterias_manutencion.py) | Verifica las cantidades, tarifas y el censo eléctrico de la estimación de manutención. |
+| [`test_costes_estanterias_manutencion.py`](fabricacion/test_costes_estanterias_manutencion.py) | Contrasta el resultado publicado de la estimación de manutención con su recálculo. |
 | [`test_costes_laboral.py`](fabricacion/test_costes_laboral.py) | Comprueba la composición del coste laboral y su aplicación a la dotación. |
 | [`test_costes_maquinaria_cnc.py`](fabricacion/test_costes_maquinaria_cnc.py) | Comprueba el perímetro y las hipótesis de inversión del parque CNC general. |
 | [`test_escenarios_produccion.py`](fabricacion/test_escenarios_produccion.py) | Demanda única y sensibilidades de recursos sin acreditar capacidad. |

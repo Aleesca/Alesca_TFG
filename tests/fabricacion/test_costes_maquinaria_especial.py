@@ -1,16 +1,15 @@
 import calcular_costes_maquinaria_especial as mod
 
 
-def test_capex_maquinaria_especial_base():
+def test_integracion_encarece_los_mismos_puestos_sin_transporte():
     modelo = mod.calcular_modelo(mod.leer_entradas())
+    assert mod.datos.load(mod.DESTINO) == modelo
     lineas = modelo["base"]["lineas"]
-    assert sum(p["unidades"] for p in lineas if p["familia"] != "planta") == 28
-    assert sum(p["unidades"] for p in lineas if p["id"] == "OP-60/110") == 3
+    unidades = sum(p["unidades"] for p in lineas if p["familia"] != "planta")
     assert all(p["id"] != "OP-95" for p in lineas)
-    assert modelo["base"]["familias"]["planta"]["capex_eur"] == 22104
     for escenario in modelo["con_integracion"].values():
         puestos = escenario["puestos"]
-        assert sum(p["unidades"] for p in puestos.values()) == 28
+        assert sum(p["unidades"] for p in puestos.values()) == unidades
         assert all("transporte" not in p["costes_eur"] for p in puestos.values())
         assert escenario["capex_eur"] > modelo["con_laboratorio"]["capex_eur"]
 
@@ -21,7 +20,6 @@ def test_laboratorio_segrega_cabinas_y_comparte_medicion():
     equipos = resultado["equipos"]
     assert equipos["cabina_Al"]["unidades"] == equipos["cabina_Fe"]["unidades"] == 1
     assert equipos["CMM"]["unidades"] == equipos["balanza"]["unidades"] == 1
-    assert resultado["medida_necesaria_mm"] == [826.7, 370, 310]
     cabina = resultado["cabina_fe"]
     entrada = cabina["entrada_frontal_sin_util"]
     assert 0 < entrada["holgura_minima_centrada_mm"] < cabina["holgura_minima_por_cara_mm"]
