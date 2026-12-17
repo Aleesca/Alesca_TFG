@@ -1102,7 +1102,14 @@ class MotorEstocastico(determinista.Motor):
     def _entrar_reservado(self, familia, identificador, paso):
         """La pieza ya tenía plaza: espera aunque el destino se pare en el vuelo."""
         definicion = self.rutas[familia][paso]
-        self._encolar(definicion, familia, identificador, paso, self.ahora)
+        self._encolar(
+            self.recursos[definicion.recurso],
+            definicion.piezas_ciclo,
+            familia,
+            identificador,
+            paso,
+            self.ahora,
+        )
 
     def _fallar(self, nombre, indice, reparacion):
         """Aplica un fallo sobre la unidad según su estado actual."""

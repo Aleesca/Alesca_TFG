@@ -12,6 +12,7 @@ unidades por lote, y un contador por máquina cambiaría los segundos por pieza.
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass, field
 from heapq import heappop, heappush
 from pathlib import Path
@@ -135,11 +136,11 @@ class _Recurso:
     unidades: int
     cola_max: int | None
     nombre: str = ""
-    cola: list = field(default_factory=list)
+    cola: deque = field(default_factory=deque)
     formando: dict = field(default_factory=dict)
     contadores: dict = field(default_factory=dict)
     parque: list = field(default_factory=list)
-    bloqueados: list = field(default_factory=list)
+    bloqueados: deque = field(default_factory=deque)
     proceso_s: float = 0.0
     preparacion_s: float = 0.0
     bloqueo_s: float = 0.0
@@ -167,7 +168,7 @@ class _Recurso:
 
     def hay_libre(self, ahora: float) -> bool:
         """Comprueba si una unidad libre puede admitir trabajo en ese instante."""
-        return any(
+        return self.libres > 0 and any(
             unidad.estado == LIBRE
             and (unidad.cerrar_hasta is None or unidad.cerrar_hasta <= ahora)
             for unidad in self.parque
@@ -183,6 +184,8 @@ class _Recurso:
 
     def tomar_libre(self) -> int | None:
         """Devuelve el índice de la primera unidad libre o None."""
+        if not self.libres:
+            return None
         for indice, unidad in enumerate(self.parque):
             if unidad.estado == LIBRE:
                 return indice
@@ -219,7 +222,6 @@ class Motor:
         self.creadas = 0
         self.terminadas = dict.fromkeys(FAMILIAS, 0)
         self.eventos_procesados = 0
-        self._comprobar = False
         self._total_llegadas = {}
         self._envolver_eventos = False
         self._conservar_intervalos = True
@@ -247,7 +249,6 @@ class Motor:
         self, llegadas, paradas=(), *, comprobar=False, limite_eventos=2_000_000
     ):
         """Procesa los eventos y devuelve las métricas al detenerse el reloj."""
-        self._comprobar = comprobar
         self._total_llegadas = {llegada.familia: llegada.piezas for llegada in llegadas}
         for llegada in llegadas:
             self._programar_llegada(llegada, 0)
@@ -264,18 +265,15 @@ class Motor:
             if eventos > limite_eventos:
                 raise RuntimeError("La corrida superó el límite de eventos")
             ev = pop(eventos_heap)
-            if envolver and len(ev) == 8:
-                self.ahora = ev[0]
-                args = ev[7]
-                ev[6](*args) if args is not None else ev[6]()
+            ahora_previa = self.ahora
+            self.ahora = ev[0]
+            ordinario = len(ev) == 8
+            args = ev[7] if ordinario else None
+            res = ev[6](*args) if args is not None else ev[6]()
+            if envolver and ordinario:
                 activar()
-            else:
-                ahora_previa = self.ahora
-                self.ahora = ev[0]
-                args = ev[7] if len(ev) == 8 else None
-                res = ev[6](*args) if args is not None else ev[6]()
-                if res is obsoleto:
-                    self.ahora = ahora_previa
+            elif res is obsoleto:
+                self.ahora = ahora_previa
             if comprobar:
                 self._conservacion()
         self.eventos_procesados = eventos
@@ -312,11 +310,15 @@ class Motor:
             else (parada.unidad,)
         )
         for indice in indices:
-
-            def cerrar(parada=parada, indice=indice):
-                self._cerrar(parada.recurso, indice, parada.fin_s)
-
-            self.programar(parada.inicio_s, CIERRE, "", -1, indice, cerrar)
+            self.programar(
+                parada.inicio_s,
+                CIERRE,
+                "",
+                -1,
+                indice,
+                self._cerrar,
+                (parada.recurso, indice, parada.fin_s),
+            )
 
     def _crear(self, familia, identificador, instante):
         """Registra una pieza nueva y la envía al primer paso de su ruta."""
@@ -344,21 +346,23 @@ class Motor:
             raise RuntimeError(
                 "Entrada sin hueco: el bloqueo tiene que retener la unidad"
             )
-        self._encolar(definicion, familia, identificador, paso, lista_desde)
+        self._encolar(
+            recurso, definicion.piezas_ciclo, familia, identificador, paso, lista_desde
+        )
 
-    def _encolar(self, definicion, familia, identificador, paso, lista_desde):
+    def _encolar(
+        self, recurso, piezas_ciclo, familia, identificador, paso, lista_desde
+    ):
         """Forma un lote con piezas admitidas o con plaza reservada en transporte."""
-        recurso = self.recursos[definicion.recurso]
         recurso._esperando += 1
-        if definicion.piezas_ciclo == 1:
+        if piezas_ciclo == 1:
             piezas = ((identificador, lista_desde),)
         else:
             clave = (familia, paso)
             grupo = recurso.formando.setdefault(clave, [])
             grupo.append((identificador, lista_desde))
-            if (
-                len(grupo) < definicion.piezas_ciclo
-                and not self._debe_cerrar_lote_parcial(familia, paso)
+            if len(grupo) < piezas_ciclo and not self._debe_cerrar_lote_parcial(
+                familia, paso
             ):
                 return
             piezas = tuple(recurso.formando.pop(clave))
@@ -370,7 +374,8 @@ class Motor:
         recurso.cola.append((familia, paso, piezas))
         if len(recurso.cola) == 1:
             recurso._sync_inactivo()
-        self._arrancar(definicion.recurso)
+        if recurso.libres:
+            self._arrancar(recurso.nombre)
 
     def _debe_cerrar_lote_parcial(self, familia, paso):
         """Indica si un lote incompleto en formación corresponde a la cola final."""
@@ -380,12 +385,13 @@ class Motor:
         """Asigna los trabajos pendientes a las unidades libres del recurso."""
         recurso = self.recursos[nombre]
         while recurso.cola and (indice := recurso.tomar_libre()) is not None:
-            familia, paso, piezas = recurso.cola.pop(0)
+            familia, paso, piezas = recurso.cola.popleft()
             recurso._esperando -= len(piezas)
             if not recurso.cola:
                 recurso._sync_inactivo()
             self._ocupar(nombre, indice, familia, paso, piezas)
-            self._soltar_bloqueos(nombre)
+            if recurso.bloqueados:
+                self._soltar_bloqueos(nombre)
 
     def _ocupar(self, nombre, indice, familia, paso, piezas):
         """Reserva una unidad y programa el fin de su preparación y proceso."""
@@ -417,7 +423,8 @@ class Motor:
             familia,
             piezas[0][0],
             paso,
-            lambda nombre=nombre, indice=indice: self._terminar(nombre, indice),
+            self._terminar,
+            (nombre, indice),
         )
 
     def _terminar(self, nombre, indice):
@@ -459,11 +466,18 @@ class Motor:
             unidad.retenida = (familia, paso, piezas)
             self.recursos[destino].bloqueados.append((nombre, indice))
             return
+        self._transferir(nombre, indice, familia, paso, piezas)
+
+    def _transferir(self, nombre, indice, familia, paso, piezas):
+        """Libera el origen antes de transferir el lote y despacha su cola pendiente."""
         self._soltar_unidad(nombre, indice)
         for identificador, _desde in piezas:
             self._entrar(familia, identificador, paso + 1, self.ahora)
-        self._arrancar(nombre)
-        self._soltar_bloqueos(nombre)
+        recurso = self.recursos[nombre]
+        if recurso.cola:
+            self._arrancar(nombre)
+        if recurso.bloqueados:
+            self._soltar_bloqueos(nombre)
 
     def _soltar_unidad(self, nombre, indice):
         """Libera la unidad o la mantiene cerrada si sigue en parada."""
@@ -478,7 +492,7 @@ class Motor:
         """Desbloquea los lotes retenidos cuando el destino vuelve a admitirlos."""
         recurso = self.recursos[nombre]
         while recurso.bloqueados and recurso.cabe(self.ahora):
-            origen, indice = recurso.bloqueados.pop(0)
+            origen, indice = recurso.bloqueados.popleft()
             unidad = self.recursos[origen].parque[indice]
             familia, paso, piezas = unidad.retenida
             espera = self.ahora - unidad.bloqueo_desde
@@ -486,11 +500,7 @@ class Motor:
             for identificador, _desde in piezas:
                 self.piezas[(familia, identificador)]["sobre_recurso"] += espera
             unidad.retenida = None
-            self._soltar_unidad(origen, indice)
-            for identificador, _desde in piezas:
-                self._entrar(familia, identificador, paso + 1, self.ahora)
-            self._arrancar(origen)
-            self._soltar_bloqueos(origen)
+            self._transferir(origen, indice, familia, paso, piezas)
 
     def _cerrar(self, nombre, indice, fin):
         """Activa una parada y programa la reapertura sin cortar el ciclo en curso."""
@@ -512,7 +522,8 @@ class Motor:
             "",
             -1,
             indice,
-            lambda nombre=nombre, indice=indice: self._abrir(nombre, indice),
+            self._abrir,
+            (nombre, indice),
         )
 
     def _abrir(self, nombre, indice):
@@ -531,25 +542,25 @@ class Motor:
 
     def _conservacion(self):
         """Verifica el recuento de piezas y que la ocupación respete el parque."""
-        en_cola = sum(recurso.esperando() for recurso in self.recursos.values())
-        en_maquina = 0
+        total = sum(self.terminadas.values())
         for recurso in self.recursos.values():
+            total += recurso.esperando()
+            libres = 0
             for unidad in recurso.parque:
+                if unidad.estado == LIBRE:
+                    libres += 1
                 if unidad.trabajo is not None:
-                    en_maquina += len(unidad.trabajo[2])
+                    total += len(unidad.trabajo[2])
                 elif unidad.retenida is not None:
-                    en_maquina += len(unidad.retenida[2])
-        total = sum(self.terminadas.values()) + en_cola + en_maquina
+                    total += len(unidad.retenida[2])
+            if len(recurso.parque) != recurso.unidades or libres != recurso.libres:
+                raise RuntimeError(
+                    f"Recuento de unidades incoherente en {recurso.nombre}"
+                )
         if total != self.creadas:
             raise RuntimeError(
                 f"No se conservan las piezas: {self.creadas} creadas y {total} contadas"
             )
-        for recurso in self.recursos.values():
-            ocupadas = sum(
-                unidad.estado in (OCUPADA, BLOQUEADA) for unidad in recurso.parque
-            )
-            if ocupadas > recurso.unidades:
-                raise RuntimeError("Hay más unidades ocupadas que el parque")
 
     def _resultado(self, en_curso):
         """Construye el resumen de tiempos y la traza de las piezas terminadas."""
