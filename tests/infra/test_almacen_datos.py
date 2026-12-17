@@ -11,7 +11,6 @@ import gestionar_datos as G
 
 def test_exportador_conflicto_e_importacion(store):
     repo, _ = store
-    A.import_repository()
     folder = repo / "data/definicion-piezas/resultados/mallas/export-calculix"
     folder.mkdir(parents=True)
     path = folder / "malla4-caras-estaciones.json"
@@ -35,7 +34,6 @@ def test_exportador_conflicto_e_importacion(store):
 
 def test_escritura_directa_y_restauracion(store):
     repo, database = store
-    A.import_repository()
     path = repo / "data/resultados/nuevo.json"
     value = {"longer": [3, 1], "x": "á", "b": False}
     A.save(path, value, ensure_ascii=False, indent=2, newline="\n")
@@ -54,7 +52,6 @@ def test_escritura_directa_y_restauracion(store):
 
 def test_fallo_de_publicacion_recupera_copia_anterior(store, monkeypatch):
     repo, _ = store
-    A.import_repository()
     path = repo / "data/a.json"
     A.save(path, {"a": 1})
 
@@ -65,5 +62,3 @@ def test_fallo_de_publicacion_recupera_copia_anterior(store, monkeypatch):
     with pytest.raises(OSError, match="Disco lleno"):
         A.save(path, {"a": 2})
     assert A.load(path) == {"a": 1}
-
-

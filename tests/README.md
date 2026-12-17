@@ -1,7 +1,7 @@
 # Pruebas del proyecto
 
 La suite de pruebas se organiza en las mismas áreas temáticas que [`scripts/`](../scripts/README.md).
-`conftest.py` permanece en la raíz de `tests/` y aporta las fixtures compartidas a todas las subcarpetas.
+Las pruebas de persistencia y consulta usan un almacén SQLite temporal definido en [infra/conftest.py](infra/conftest.py).
 
 ## Cómo ejecutar
 
@@ -50,9 +50,8 @@ Persistencia SQLite, consultas de contexto, piloto JSON, fuentes externas, PDF w
 | [`test_almacen_datos.py`](infra/test_almacen_datos.py) | Contrato de persistencia, equivalencia y recuperación del almacén. |
 | [`test_auditar_documentacion.py`](infra/test_auditar_documentacion.py) | Comprueba la auditoría de docstrings sin ejecutar el código medido. |
 | [`test_buscar_contexto.py`](infra/test_buscar_contexto.py) | Consulta de campos tipados, límites reales y acceso sin JSON físicos. |
-| [`test_consultar_json.py`](infra/test_consultar_json.py) | Comprueba fidelidad, fallos explícitos y regeneración del piloto JSON. |
+| [`test_consultar_json.py`](infra/test_consultar_json.py) | Comprueba evidencias incompletas, fundamentos ausentes y el límite de la vista breve. |
 | [`test_consultar_pdf_web.py`](infra/test_consultar_pdf_web.py) | — |
-| [`test_contexto_sqlite.py`](infra/test_contexto_sqlite.py) | El contrato acota la salida completa de búsquedas y lecturas. |
 | [`test_gestionar_fuentes.py`](infra/test_gestionar_fuentes.py) | Comprueba recepción, revisiones, envíos ambiguos y el índice real de Git. |
 
 ## Emplazamiento (`tests/emplazamiento/`)
