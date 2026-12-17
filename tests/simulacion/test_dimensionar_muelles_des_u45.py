@@ -5,28 +5,17 @@ import pytest
 import dimensionar_muelles_des_u45 as mod
 
 
-def _camion_prueba(
-    vid: int,
-    flujo: str,
-    llegada: float,
-    *,
-    cita: float | None = None,
-    elegible: float | None = None,
-    setup: float = 2.0,
-    manip: float = 10.0,
-    cierre: float = 2.0,
-    man: float = 5.0,
-) -> mod.Camion:
+def _camion_prueba(vid, flujo, llegada, *, cita=None, manip=10.0, cierre=2.0, man=5.0):
     return mod.Camion(
         vid=vid,
         flujo=flujo,
         familia="culata",
         cita_min=llegada if cita is None else cita,
         llegada_min=llegada,
-        elegible_min=llegada if elegible is None else elegible,
+        elegible_min=llegada,
         bastidores=22,
         es_sin_cita=False,
-        t_setup=setup,
+        t_setup=2.0,
         t_manip=manip,
         t_cierre=cierre,
         t_man_in=man,
@@ -35,7 +24,7 @@ def _camion_prueba(
 
 
 def test_retencion_y_reintento_externo_conserva_espera_original():
-    cams = [_camion_prueba(i, "IN", 0.0, manip=10.0, man=5.0) for i in range(4)]
+    cams = [_camion_prueba(i, "IN", 0.0) for i in range(4)]
     res = mod.simular_muelles(
         cams, n_in=1, n_out=1, n_operarios=2, plazas_espera=2,
         reintento_externo_min=10.0, dias_warmup=0, dias_medicion=1, incluir_pausas=False,
@@ -52,9 +41,9 @@ def test_retencion_y_reintento_externo_conserva_espera_original():
 
 
 def test_prioridad_salida_ante_empate_exacto_y_averia_diferida():
-    c0 = _camion_prueba(0, "IN", 0.0, manip=10.0, cierre=5.0, man=5.0)
+    c0 = _camion_prueba(0, "IN", 0.0, cierre=5.0)
     c_blk = _camion_prueba(1, "OUT", 18.0, manip=20.0, man=4.0)
-    c1 = _camion_prueba(2, "IN", 22.0, manip=10.0, man=5.0)
+    c1 = _camion_prueba(2, "IN", 22.0)
 
     res = mod.simular_muelles(
         [c0, c_blk, c1], n_in=1, n_out=1, n_operarios=2, plazas_espera=2,
@@ -72,9 +61,9 @@ def test_prioridad_salida_ante_empate_exacto_y_averia_diferida():
 
 
 def test_visitas_cita_sin_salir_y_cola_elegible_0000():
-    c0 = _camion_prueba(0, "IN", 1450.0, cita=1430.0, elegible=1450.0, manip=10.0, man=5.0)
-    c1 = _camion_prueba(1, "OUT", 1420.0, cita=1420.0, elegible=1420.0, manip=30.0, man=5.0)
-    c2 = _camion_prueba(2, "OUT", 1435.0, cita=1435.0, elegible=1435.0, manip=10.0, man=5.0)
+    c0 = _camion_prueba(0, "IN", 1450.0, cita=1430.0)
+    c1 = _camion_prueba(1, "OUT", 1420.0, manip=30.0)
+    c2 = _camion_prueba(2, "OUT", 1435.0)
 
     res = mod.simular_muelles(
         [c0, c1, c2], n_in=1, n_out=1, n_operarios=2, plazas_espera=2,

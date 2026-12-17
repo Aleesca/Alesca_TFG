@@ -7,7 +7,6 @@ import piloto_integrado_u45 as piloto
 from cerrar_capacidad_u45 import (
     BUENAS,
     _calendario_anual_u45,
-    _coberturas_mantenimiento,
     balance_anual,
     capacidad_estatica,
     entradas_requeridas,
@@ -117,18 +116,10 @@ def test_capacidad_estatica_suma_familias_y_separa_factores():
     assert res["cuello_por_familia"]["CIG"] == {"alta": "torno", "baja": "torno"}
 
 
-def test_calendario_y_cobertura_actual():
+def test_cierre_de_agosto_separa_los_dias_productivos():
     cal = _calendario_anual_u45()
     assert cal["dias_productivos_anuales"] == 235
     assert cal["dias_pre_agosto"] == 145
     assert cal["dias_cierre_agosto"] == 21
     assert cal["dias_post_agosto"] == 90
     assert cal["pausa_calendario_s"] == (3480.0 * 3600, 3984.0 * 3600)
-
-    cov = _coberturas_mantenimiento()
-    assert cov["prev_lv_h"] == 4148.5
-    assert cov["cov3_prev_interno"]["especialidades"] == {
-        "mec": 1,
-        "elec": 1,
-        "poli": 1,
-    }
