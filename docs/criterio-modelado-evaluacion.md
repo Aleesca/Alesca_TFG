@@ -382,6 +382,15 @@ su duración total (`#/casos/continuidad` del mismo ensayo), culata gana
 `0,40 pz/h` de media. Tapa sigue limitando el reparto y ambas variantes
 sostienen la admisión. Se conserva la regla del motor.
 
+Se descartan los dos traslados de un puesto por turno a tapa. En el
+contraste con bajas, cinco minutos adicionales de pausa personal y averías
+mecánicas (semillas 20261251 a 20261253), ceder el puesto desde culata
+superó la reserva de [ALM-ENT](#cola-de-cul-02-y-ocupación-del-personal-directo)
+incluso sin corte de suministro. Cederlo desde OP-20/60/110 impidió prestar
+apoyo a otras zonas, aumentó la nómina y dejó cigüeñales pendientes en uno
+de los tres casos con corte de 36 h. La pausa adicional solo se aplicó en
+este contraste.
+
 ### Ajuste de operación de CUL-03
 
 Cuatro cámaras a `200 + 30 s` por entrada admiten unas `62,6 pz/h`. El hueco
