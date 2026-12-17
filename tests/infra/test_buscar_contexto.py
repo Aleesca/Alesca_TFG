@@ -8,7 +8,6 @@ import buscar_contexto as M
 
 def test_busqueda_y_punteros_sin_originales(store):
     repo, _ = store
-    A.import_repository()
     path = repo / "data/operaciones.json"
     A.save(
         path,
@@ -34,8 +33,19 @@ def test_busqueda_y_punteros_sin_originales(store):
 
 def test_busqueda_escapa_comodines(store):
     repo, _ = store
-    A.import_repository()
     A.save(repo / "data/a.json", {"uno": "a_b", "dos": "axb", "tres": "100%"})
     with A.connection() as db:
         assert len(M.search(db, "a_b")) == 1
         assert len(M.search(db, "100%")) == 1
+
+
+@pytest.mark.parametrize("accion", [("--leer", "data/a.json"), ("€", "--limite", "13")])
+def test_cli_limita_la_salida_utf8_completa(store, monkeypatch, capsys, accion):
+    repo, _ = store
+    # Los valores caben por separado. La respuesta con metadatos supera el límite.
+    A.save(repo / "data/a.json", ["€" * 600] * 13 + ["€" * 350])
+    monkeypatch.setattr("sys.argv", ["buscar_contexto.py", *accion])
+    assert M.main() == 1
+    salida = capsys.readouterr()
+    assert salida.out == ""
+    assert "24576" in salida.err

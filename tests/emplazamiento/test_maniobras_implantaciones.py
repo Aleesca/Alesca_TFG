@@ -1,12 +1,6 @@
 import math
-import sys
-from pathlib import Path
 
 import pytest
-
-
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
 
 import calcular_maniobras_preliminares as motor
 import diagnosticar_maniobras_implantaciones as diagnosis

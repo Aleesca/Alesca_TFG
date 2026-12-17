@@ -5,51 +5,32 @@ from __future__ import annotations
 from collections import deque
 from heapq import heappop
 
-import pytest
-
 import almacen_datos as ad
 import simular_reparto_local_culata as srl
 from simulacion_determinista import simulacion_determinista as det
 
 
-@pytest.fixture(scope="module")
-def contexto_base():
-    """Carga una sola vez el encaje espacial, la referencia de ruta y fases de CUL-01."""
+def _crear_simulador_base(piezas=20, cap_soporte_local=2):
     encaje = ad.load(srl.ROOT / srl.ENCAJE_PATH)
-    referencia = det.construir_referencia()
-    fases = srl._cargar_fases_cul01(referencia)
-    return encaje, referencia, fases
-
-
-def _crear_simulador_base(
-    contexto_base,
-    *,
-    layout_id: str = "I-45",
-    piezas: int = 20,
-    ventana: tuple[int, int] = (0, 20),
-    cap_soporte_local: int = 2,
-    comprobar: bool = True,
-) -> srl._SimuladorRepartoLocal:
-    """Construye un motor DES minimalista reutilizable para pruebas unitarias."""
-    encaje, ref, fases = contexto_base
-    geom = srl.extraer_geometria_local(layout_id, parque_49=False, encaje=encaje)
+    ref = det.construir_referencia()
+    geom = srl.extraer_geometria_local("I-45", parque_49=False, encaje=encaje)
     return srl._SimuladorRepartoLocal(
         geom,
         ref,
-        fases,
+        srl._cargar_fases_cul01(ref),
         piezas=piezas,
-        ventana=ventana,
+        ventana=(0, piezas),
         cap_soporte_local=cap_soporte_local,
         n_medios_local=(1, 1, 1, 1),
         n_operarios=26,
         velocidad_m_s=1.5,
         t_pieza_local_s=15.0,
-        comprobar=comprobar,
+        comprobar=True,
     )
 
 
-def test_parada_cul_a_reanuda_el_trabajo_sin_duplicar_la_fase(contexto_base):
-    sim = _crear_simulador_base(contexto_base)
+def test_parada_cul_a_reanuda_el_trabajo_sin_duplicar_la_fase():
+    sim = _crear_simulador_base()
     maquina = sim.cncs[1][0]
     maquina.fases_pend.extend(((120.0, False, False), (90.0, False, False)))
     sim._avanzar_fase(1, maquina.idx)
@@ -76,11 +57,9 @@ def test_parada_cul_a_reanuda_el_trabajo_sin_duplicar_la_fase(contexto_base):
     assert not sim.eventos
 
 
-def test_vaciado_parcial_con_cnc_bloqueada_no_encalla(contexto_base):
+def test_vaciado_parcial_con_cnc_bloqueada_no_encalla():
     """Con todas las piezas admitidas procesadas y una CNC BLOQUEADA, despacha el remanente."""
-    sim = _crear_simulador_base(
-        contexto_base, piezas=2, ventana=(0, 2), cap_soporte_local=1, comprobar=True
-    )
+    sim = _crear_simulador_base(piezas=2, cap_soporte_local=1)
     sim.admitidas = 2
     sim.procesadas[0] = 2
     m0 = sim.cncs[0][0]
@@ -95,9 +74,9 @@ def test_vaciado_parcial_con_cnc_bloqueada_no_encalla(contexto_base):
     assert len(sim.eventos) > 0
 
 
-def test_retorno_independiente_estricto_y_rescate_bloqueo(contexto_base):
+def test_retorno_independiente_estricto_y_rescate_bloqueo():
     """No hay retorno independiente si orig_vacias > 0, salvo rescate con ESP-IN lleno."""
-    sim = _crear_simulador_base(contexto_base, piezas=20, ventana=(0, 20), comprobar=True)
+    sim = _crear_simulador_base()
     lk = sim.enlaces[0]
     lk.orig_vacias = 2
     lk.dest_vacias = 1

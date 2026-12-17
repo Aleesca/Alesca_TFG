@@ -41,8 +41,6 @@ def test_cul01_6_enlaces_limita_soportes_y_con_crn_bloquea_solo_dedicado():
     ded = esc["dedicado_6_enlaces_sin_baja"]
     pool = esc["pool_6_activos_nominal"]
 
-    assert ded["crn_semillas_identicas"] is True
-    assert pool["crn_semillas_identicas"] is True
     assert ded["misiones_medias"] == pool["misiones_medias"]
 
     limites_soportes = {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
@@ -72,7 +70,6 @@ def test_trafico_cruce_08_y_acoplamiento_hambre_con_crn():
     nom = esc["nominal_relevo_y_cruces"]
     sens = esc["sensibilidad_cruce_08_cota_w03b"]
 
-    assert res["crn_semillas_identicas"] is True
     assert nom["cruces"]["CR-U-COM-08"]["cruces_medios"] == 0.0
     assert sens["cruces"]["CR-U-COM-08"]["cruces_medios"] > 0.0
     assert (

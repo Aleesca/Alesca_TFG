@@ -1,18 +1,13 @@
 """Comprueba la auditoría de docstrings sin ejecutar el código medido."""
 
-import importlib.util
 import os
 import subprocess
 import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[2]
-RUTA = RAIZ / "scripts" / "infra" / "auditar_documentacion.py"
-ESPECIFICACION = importlib.util.spec_from_file_location("auditar_documentacion", RUTA)
-if ESPECIFICACION is None or ESPECIFICACION.loader is None:
-    raise RuntimeError(f"No se pudo cargar {RUTA}")
-auditoria = importlib.util.module_from_spec(ESPECIFICACION)
-ESPECIFICACION.loader.exec_module(auditoria)
+import auditar_documentacion as auditoria
+
+RUTA = Path(auditoria.__file__)
 
 FRAGMENTO = '''\
 """Summarize a fragment.

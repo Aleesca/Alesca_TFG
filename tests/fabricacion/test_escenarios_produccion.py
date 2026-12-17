@@ -1,19 +1,13 @@
 """Demanda única y sensibilidades de recursos sin acreditar capacidad."""
 
-import importlib
-from pathlib import Path
-
 import pytest
 
 import almacen_datos as datos
+import calcular_escenarios_produccion as module
 
-ROOT = Path(__file__).resolve().parents[2]
 
-
-def test_demanda_unica_y_rendimiento_de_diseno(monkeypatch):
-    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    module = importlib.import_module("calcular_escenarios_produccion")
-    config = datos.load(ROOT / module.CONFIG)
+def test_demanda_unica_y_rendimiento_de_diseno():
+    config = datos.load(module.ROOT / module.CONFIG)
     rows = module.calcular(config)["escenarios"]
     assert len(rows) == 1
     base = rows[0]

@@ -85,11 +85,8 @@ def test_corte_con_trabajo_en_curso_no_acredita_la_entrega(criterio):
     assert cig["deficit_liberadas"] == 230
     assert not res["cupo_completo"]
     assert res["probabilidad_conjunta_objetivo"] is None
-
-
-def test_vaciado_ciclico_resuelve_solo_el_trabajo_en_curso(criterio):
-    res = evaluar(_trayectoria(criterio, en_curso=200, sin_admitir=30), criterio)
-    assert res["por_familia"]["CIG"]["deficit_con_existencias_repuestas"] == 30
+    # Reponer las existencias resuelve las 200 en curso, no las 30 sin admitir.
+    assert cig["deficit_con_existencias_repuestas"] == 30
 
 
 def test_se_elige_el_menor_refuerzo_que_cumple_en_todas_las_replicas(criterio):

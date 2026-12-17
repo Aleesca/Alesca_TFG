@@ -1,26 +1,16 @@
 """Comprueba fecha, uso, ponderación y separación entre referencia y oferta."""
 
-import importlib.util
-import sys
 from copy import deepcopy
-from pathlib import Path
 
 import pytest
 
+import actualizar_precios_emplazamiento as M
 import almacen_datos as _datos_sqlite
-
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-SPEC = importlib.util.spec_from_file_location(
-    "precios", ROOT / "scripts/emplazamiento/actualizar_precios_emplazamiento.py"
-)
-M = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(M)
 
 
 def sample():
     """Lee las ofertas primarias conservadas para el cálculo provincial."""
-    return _datos_sqlite.load(ROOT / M.SAMPLE)
+    return _datos_sqlite.load(M.ROOT / M.SAMPLE)
 
 
 def test_no_duplica_parcelas_ni_usa_un_unico_municipio():

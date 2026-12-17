@@ -1,5 +1,7 @@
 import pytest
+
 from dimensionar_cobertura import calcular_cobertura, comprobar_traza
+
 
 def test_comprobacion_detecta_persona_duplicada():
     with pytest.raises(AssertionError, match="simultanea"):
@@ -10,7 +12,8 @@ def test_comprobacion_detecta_persona_duplicada():
             ]
         )
 
-@pytest.mark.parametrize("piezas", [None, True, 0, 179, 180, 181, 9000, 9001])
-def test_rechaza_ventanas_que_no_cierran_lotes(piezas):
+
+@pytest.mark.parametrize("piezas", [180, 540.0])
+def test_ventana_exige_exactamente_540_piezas_enteras(piezas):
     with pytest.raises(ValueError, match="ventana"):
         calcular_cobertura(piezas)

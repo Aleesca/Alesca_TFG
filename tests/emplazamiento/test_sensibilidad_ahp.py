@@ -1,16 +1,8 @@
 """La sensibilidad no fabrica aptitud ni preferencia por una identidad concreta."""
 
-import importlib.util
-from pathlib import Path
-
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location(
-    "sensibilidad", ROOT / "scripts/emplazamiento/calcular_sensibilidad_ahp.py"
-)
-M = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(M)
+import calcular_sensibilidad_ahp as M
 
 
 def test_perturbacion_comun_sin_preferencia_arbitraria():

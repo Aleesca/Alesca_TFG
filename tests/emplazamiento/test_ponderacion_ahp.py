@@ -1,12 +1,8 @@
 """Pares, consistencia y proteccion de la propuesta frente a datos incompletos."""
 
-from pathlib import Path
-
 import pytest
 
 from ponderacion_ahp import resolver_matriz
-
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def pares(valores):

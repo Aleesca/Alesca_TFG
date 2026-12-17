@@ -1,30 +1,19 @@
 """Balances analiticos y proteccion de las hipotesis del predimensionado."""
 
-import importlib.util
-import sys
-from pathlib import Path
-
 import pytest
 
 import almacen_datos as _datos_sqlite
-
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-SPEC = importlib.util.spec_from_file_location(
-    "produccion_preliminar", ROOT / "scripts/fabricacion/calcular_produccion_preliminar.py"
-)
-M = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(M)
+import calcular_produccion_preliminar as M
 
 
 def config():
     """Carga las entradas funcionales sin modificarlas."""
-    return _datos_sqlite.load(ROOT / M.CONFIG)
+    return _datos_sqlite.load(M.ROOT / M.CONFIG)
 
 
 def test_cadencia_no_puede_perder_un_inmueble():
     cfg = config()
-    cadence = _datos_sqlite.load(ROOT / cfg["fuentes_entrada"]["cadencia"])
+    cadence = _datos_sqlite.load(M.ROOT / cfg["fuentes_entrada"]["cadencia"])
     ids = [r["espacio_id"] for r in cadence["cadencias"]]
     cadence["cadencias"].pop()
     with pytest.raises(ValueError, match="inmuebles vigentes"):
