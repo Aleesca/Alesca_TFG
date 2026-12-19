@@ -181,6 +181,55 @@ competencias y repetir la formación afectada tras cambios. Véanse
 y [RD 486/1997, anexo I, vías de circulación](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669).
 
 
+### Encaje de la manutención en U-45
+
+El [contraste de recorridos](../scripts/distribucion_planta/comprobar_trafico_p07.py)
+reconstruye los caminos de la matriz origen-destino y los compara con los
+[pasos del plano](distribucion-planta.md#esquema-de-bloques-y-recorridos).
+Puede reproducirse con `scripts/uv.ps1 run --locked python scripts/distribucion_planta/comprobar_trafico_p07.py`.
+Las claves `tramos` y `cruces_y_flujos` expresan coincidencia espacial.
+Para comprobar simultaneidad hacen falta tiempos y prioridades de paso.
+
+- MID1/2 y los cruces 02/03 reciben también las recogidas manuales de viruta.
+  W-02 entra en DIV-W junto a L-01 y L-03A. La exclusión en el fondo de saco
+  debe cubrir al conductor aunque el gestor de flota no le asigne misiones.
+- En SEP-FE, W-01 coincide con Al, Fe y el transporte térmico. En CIG-M se
+  suma la posible retirada W-03B. Hay que bloquear el paso durante la recogida
+  si no se acredita separación. El cruce 05 afecta a Al y los pasos 06/07 al
+  eje térmico. En 07/08 se debe prever también W-03B, de frecuencia desconocida.
+  Las rutas incompletas de muelle, cuarentenas y célula se rigen por la
+  [asignación de traslados](#responsabilidad-de-cada-traslado).
+- Reservar una franja peatonal de 1,20 m en un troncal de 5 m deja margen
+  nulo para dos MiR a plena velocidad y 0,90 m a velocidad reducida según
+  `tramos`. No autorizar el cruce en paralelo por esa sola diferencia.
+  Probar primero paso alterno, con espera en origen. Si se reduce velocidad
+  o cambia el tiempo de bloqueo, repetir el cálculo de servicio antes de
+  atribuir al recorrido la capacidad anterior.
+
+Las dimensiones de contraste proceden de [Multitech para el MiR1200](https://www.multitech.ro/en/product/mir1200-pallet-jack/),
+[BeeWaTec para el MP2000](https://www.beewatec.com/en/amr/pudu-mp2000)
+y [PUDU para el T300](https://www.pudurobotics.com/en/products/pudut300).
+La extracción a 90° de un palé con el MP2000 no reproduce el barrido de la
+cesta. En célula manda la envolvente del soporte montado. En almacén exigir
+al ofertante el Ast configurado y la maniobra en P&D, incluso si conduce una
+persona. El margen de huecos después de reservar P&D solo acredita inventario.
+
+En `subflotas` cada reserva necesita su propia posición. Si se tripula ENT/PT,
+la reserva de almacén pasa a retráctil manual. Aparte quedan las contrapesadas
+de muelle, incluida la tercera si se adopta. El área frontal de referencia
+de un cargador MiR (`cargador_mir`) es 18,4 m². No se asigna a un pasillo
+en uso ni se multiplica por toda la flota. La simultaneidad de carga depende
+de las baterías y de la programación. Faltan polígonos libres comprobados
+para los apartaderos de P06, las estaciones y el rescate. Por ello no hay
+margen acreditado de estacionamiento ni de recarga.
+
+Se conservan los ejes y distancias del modelo. Mantener el relevo de almacén
+por separado en ENT y PT hasta disponer de camino protegido cronometrado
+entre puestos. Si un apartadero desplaza una entrega o modifica un paso,
+actualizar el grafo, la [secuencia de relevos](costes-manutencion.md) y el
+[servicio](servicio-manutencion.md) antes de cerrar superficies y obra en P08.
+
+
 ## Criterio de dimensionado, márgenes sin apilar y reserva física
 
 1. **Cota inferior por ciclos.** La suma $\sum (V_k \cdot T_{\text{ciclo},k}) / H_{\text{anual}}$
