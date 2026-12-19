@@ -751,10 +751,10 @@ anuales y unitarios por caso:
   bajas queda entre `49,32` y `52,80 h`
   (`plazo-cobertura-continua-u45.json#/casos`).
   Los picos de espera de culata caben en `ALM-ENT` (`144` piezas como
-  máximo frente a `300` con cobertura continua). La cola de cigüeñal de
-  las oleadas se cubría con la
-  [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta);
-  ese cruce no se ha repetido con el calendario nuevo.
+  máximo frente a `300` con cobertura continua). La cola de cigüeñal se
+  cubre con la
+  [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta),
+  repetida con cobertura continua.
 - El traslado de preventivo de `cov3_vent` a `50 €/h` cuesta
   **`116.580,02 €/año`** más que el refuerzo interno `cov4`, sobre la nómina
   del reparto actual.

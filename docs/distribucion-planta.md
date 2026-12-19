@@ -584,27 +584,29 @@ bastidores WIP en `SUP-02`. En `U-45-COM` (`5N/5N · 3,60 m`), `ALM-PT` ofrece
 ### Efecto del abastecimiento de culata en planta
 
 El [plan de entregas de PF-CUL-J](diseno-fabricacion-estudio.md#entregas-y-reserva-de-pf-cul-j)
-reserva 109 posiciones de protección y hasta 124 de ciclo en `ALM-ENT`. Una entrega completa
+reserva 109 posiciones de protección y hasta 120 de ciclo en `ALM-ENT`. Una entrega completa
 de `26` bastidores (`31,2 m²`) rebasa los `24 m²` de `Q-REC-AL` y exige comprobar
 lotes pendientes o retener en origen.
 
 **La reposición cabe en el almacén.** El [balance de reposición](../scripts/simulacion/comprobar_reposicion_u45.py)
 sigue los bastidores minuto a minuto durante los doce años del
-[contraste anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos).
+[contraste anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
+con cobertura continua (`--continua`; el registro de oleadas
+`reposicion-u45.json` queda como antecedente).
 Cruza las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py),
 los servicios de muelle con `2 IN + 2 OUT` y la cola registrada cada hora.
 La resolución horaria toma el máximo de cada hora. Las tres preformas disponen
 de 673 posiciones: los 1.280 huecos menos cuatro de transferencia y
 los 603 vacíos de terminado.
 
-La cola no es solo de culata. Con bajas llega a 8 bastidores de culata y
-a 33 de cigüeñal, que esperan en `ALM-ENT` entre `OP-10` y `OP-20`
-(`reposicion-u45.json#/cola_max_bastidores`). Esos picos no se suman al
+La cola no es solo de culata. Con bajas llega a 12 bastidores de culata y
+a 28 de cigüeñal, que esperan en `ALM-ENT` entre `OP-10` y `OP-20`
+(`reposicion-cobertura-continua-u45.json#/cola_max_bastidores`). Esos picos no se suman al
 inventario completo. Mientras una pieza espera, su bastidor sigue lleno y
 queda un vacío menos por guardar. Si cada camión devuelve tantos vacíos como
 llenos trae, llenos y vacíos solo superan el nivel de reposición cuando la
 cola excede lo pendiente de recibir, y en los doce años no ocurre: con 8 h de
-aviso el máximo conjunto es de 665 posiciones, la suma de los tres niveles, 8
+aviso el máximo conjunto es de 661 posiciones, la suma de los tres niveles, 12
 menos que las 673 (`#/plan`). Se usan las 24 réplicas del DES de muelles.
 
 **Regla para autorizar o diferir una carga.** La unidad de cuenta es el
@@ -615,12 +617,12 @@ bastidor identificado, y cada uno se cuenta una vez.
    autorizados. La cola posterior en `ALM-ENT` no se vuelve a sumar. Es la
    posición de inventario de una política de nivel objetivo (Silver, Pyke y Thomas,
    *Inventory and Production Management in Supply Chains*, 4.ª ed., 2017, cap. 6).
-2. Se autoriza lo que falte hasta 233 en culata y 216 en tapa y cigüeñal,
+2. Se autoriza lo que falte hasta 229 en culata y 216 en tapa y cigüeñal,
    con un máximo de 26 bastidores por entrega. El resto queda en origen.
 3. La autorización se da entre 6 y 8 h productivas antes de la cita. Un
-   aviso más corto aumenta el máximo conjunto: 669 posiciones con 6 h, que
-   todavía caben, y 678 con 4 h, que ya no (`#/ocupacion_por_aviso_h`). El
-   límite superior deja 5 h de holgura sobre las 17 h si se libera en 4 h.
+   aviso más corto aumenta el máximo conjunto: 666 posiciones con 4 h, que
+   todavía caben, y 675 con 2 h, que ya no (`#/ocupacion_por_aviso_h`). El
+   límite superior deja 4 h de holgura sobre las 16 h si se libera en 4 h.
 4. Antes de que salga el camión se comprueba que sus bastidores caben en los
    huecos libres más los vacíos que se llevará. Si no caben, se difiere el
    exceso. Los cuatro huecos de transferencia no se usan.
@@ -630,9 +632,9 @@ hueco nocturno de 6 h va completa y las otras cuatro llevan de 20 a 22
 bastidores. Los viajes y el total diario son los mismos que con 22 por camión.
 
 **Plazo y retraso admisibles.** El aviso más la liberación, sin contar la
-estancia en muelle, no debe pasar de 17 h para conservar 109 bastidores de
+estancia en muelle, no debe pasar de 16 h para conservar 109 bastidores de
 culata liberados en los cuatro escenarios de muelle, incluidos los retrasos
-de `S4`. A partir de 42 h la línea se quedaría sin material en `S4`
+de `S4`. A partir de 41 h la línea se quedaría sin material en `S4`
 (`#/plazo_max_h`). Con 8 h de aviso y 4 h de liberación, la planta soporta
 25 h sin descargas en cualquiera de las tres familias, empezando a cualquier
 hora entera del año en `S4`. Queda un mínimo de 1 bastidor, y con 26 h se
@@ -726,7 +728,7 @@ describe viajes de vuelta con bastidores vacíos. El
 [manual logístico de Faurecia](https://www.forvia.com/sites/default/files/2024-02/Supplier%20Logistics%20Manual%20for%20%20the%20United%20States.pdf#page=14)
 asigna la devolución a quien tenga a su cargo el transporte, así que se
 incluye en ese contrato. El balance no ensaya viajes sin retirada. En el pico,
-26 vacíos sin recoger superarían el espacio (665 + 26 frente a 673).
+26 vacíos sin recoger superarían el espacio (661 + 26 frente a 673).
 
 ### Jornada punta del frente oeste U-45-COM
 

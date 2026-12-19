@@ -407,10 +407,12 @@ independiente a la campaña de fiabilidad.
 
 Los resultados de saturación, colas y plazo citados más abajo, salvo estas
 claves nuevas, corresponden al calendario anterior de ocho oleadas. Los
-cortes de suministro de `reposicion-u45.json` tampoco se han repetido con
-cobertura continua. El ensayo anual sigue suponiendo preformas disponibles
-y no acredita por sí solo el servicio de almacén ni las entregas
-intermedias al cliente.
+cortes de suministro y el balance de reposición se repiten con cobertura
+continua en `reposicion-cobertura-continua-u45.json`
+([`--continua`](../scripts/simulacion/comprobar_reposicion_u45.py)); el
+registro de oleadas `reposicion-u45.json` queda como antecedente. El ensayo
+anual sin cortes sigue suponiendo preformas disponibles y no acredita por sí
+solo el servicio de almacén ni las entregas intermedias al cliente.
 
 ### Cómo se contrasta el reparto
 
@@ -784,18 +786,17 @@ distingue entre horas sin camiones y horas de admisión perdidas. Las
 existencias de preformas absorben parte del retraso y las citas normales
 permiten reponer entregas canceladas.
 
-En el calendario anterior con bajas, los siete años con un corte de admisión
+Con cobertura continua y bajas, los siete años con un corte de admisión
 de 36 h cumplen el criterio y limita el cigüeñal
-(`reposicion-u45.json#/margen_por_corte`). Con dos cortes de 25 h en las
-jornadas 30 y 200 se entregan los cupos, pero faltan 0,8 h para cubrir la
-reserva de flujo (`/trayectorias/desabastecimiento`, clave con `+`). Este
-último caso solo se ensayó con el reparto mecánico del 100 % y la semilla
-`20261131`. Usar el retraso real por pieza en vez de emparejar entradas y
-salidas ordenadas no cambia las conclusiones de esos ocho casos.
-
-No se puede descontar el tiempo de corte del nuevo margen sin simular
-la recuperación con cobertura continua. El ensayo anual tampoco comprueba
-que las existencias de terminado cubran las entregas intermedias al cliente.
+(`reposicion-cobertura-continua-u45.json#/margen_por_corte`). Con dos cortes
+de 25 h en las jornadas 30 y 200 se entregan los cupos y queda cubierta la
+reserva de flujo, con un margen de criterio de `0,58 h`
+(`/trayectorias/desabastecimiento`, clave con `+`); con oleadas faltaban
+`0,8 h`. Ese caso se ensaya solo en la combinación con menor margen tras el
+corte de j30 (reparto mecánico del 100 %, semilla `20261132`). Usar el
+retraso real por pieza en vez de emparejar entradas y salidas ordenadas no
+cambia las conclusiones de esos ocho casos. El ensayo anual no comprueba que
+las existencias de terminado cubran las entregas intermedias al cliente.
 
 #### Refuerzo de mantenimiento adoptado
 
@@ -834,12 +835,10 @@ bastidores. Con bajas se llega a doce
 (`#/casos/c54.5_cov4_r100_s20261131_bajas`). En las doce trayectorias la
 cola de `CUL-02` permanece en cuatro piezas. El inventario de ciclo de
 culata queda en `120` bastidores (`/reserva_culata`).
-El cigüeñal también espera en `ALM-ENT`. Las colas de
-`reposicion-u45.json#/cola_max_bastidores` corresponden a las oleadas:
-22 bastidores sin bajas y 33 con bajas. El
+El cigüeñal también espera en `ALM-ENT`, hasta 28 bastidores con y sin
+bajas (`reposicion-cobertura-continua-u45.json#/cola_max_bastidores`). El
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
-cruzó esas colas con las entregas; no se ha repetido con el calendario
-nuevo.
+cruza esas colas con las entregas.
 
 La ocupación de cada caso sin bajas figura en `/ocupacion`. Con cobertura
 continua la pausa no detrae horas de puesto. `Manual` sigue incluyendo los

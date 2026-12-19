@@ -342,7 +342,7 @@ y se limita a 120 el inventario de ciclo, incluidos los envíos comprometidos
 máximo era 124 (`plazo-reparto-u45.json#/reserva_culata`). La cola ante `CUL-01` no cuenta
 como protección. El [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
 comprueba que la reserva se mantiene si el aviso al proveedor y la
-liberación de calidad suman como máximo 17 h. Por eso solo se expiden lotes
+liberación de calidad suman como máximo 16 h. Por eso solo se expiden lotes
 cuya tracción ya esté aceptada.
 
 ### Recepción, liberación y retorno de los bastidores de culata
