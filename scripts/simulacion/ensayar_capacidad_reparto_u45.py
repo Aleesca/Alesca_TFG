@@ -81,6 +81,7 @@ def configurar_entradas(
     *,
     semilla: int,
     relevo_lavado: bool = False,
+    cobertura_continua: bool = True,
     parque_extra: dict[str, int] | None = None,
     marcha_anticipada: tuple[str, ...] = (),
 ):
@@ -98,6 +99,7 @@ def configurar_entradas(
             cola_max_extra=COLAS_CULATA,
             plazas_extra=plazas,
             relevo_lavado=relevo_lavado,
+            cobertura_continua=cobertura_continua,
             parque_extra=parque_extra,
         )
     )
@@ -195,6 +197,7 @@ def correr_caso(
     cadencia_evaluacion: float,
     zonas: dict[str, str] | None = None,
     relevo_lavado: bool | None = None,
+    cobertura_continua: bool = True,
 ):
     """Corre las réplicas emparejadas y devuelve solo el resultado de capacidad."""
     return correr_casos(
@@ -204,6 +207,7 @@ def correr_caso(
         cadencia_evaluacion=cadencia_evaluacion,
         zonas=zonas,
         relevo_lavado=relevo_lavado,
+        cobertura_continua=cobertura_continua,
         procesos=len(semillas),
     )[nombre]
 
@@ -216,6 +220,7 @@ def correr_casos(
     cadencia_evaluacion: float,
     zonas: dict[str, str] | None = None,
     relevo_lavado: bool | None = None,
+    cobertura_continua: bool = True,
     procesos: int,
 ):
     """Reparte todos los pares caso y semilla en una sola cola de procesos."""
@@ -233,7 +238,8 @@ def correr_casos(
     with ProcessPoolExecutor(max_workers=procesos) as executor:
         futuros = {
             executor.submit(
-                _correr_replica, (nombre, *opciones, piezas, semilla, ventana_h)
+                _correr_replica, (nombre, *opciones, piezas, semilla, ventana_h),
+                cobertura_continua=cobertura_continua,
             ): nombre
             for nombre, opciones in entradas.items()
             for semilla in semillas
@@ -244,7 +250,7 @@ def correr_casos(
     return {
         nombre: _resumir_caso(
             nombre, *entradas[nombre], piezas, semillas, ventana_h,
-            resultados[nombre], cadencia_evaluacion,
+            resultados[nombre], cadencia_evaluacion, cobertura_continua,
         )
         for nombre in casos
     }
@@ -260,7 +266,7 @@ def _opciones_caso(nombre, reparto, zonas, relevo_lavado):
 
 def _resumir_caso(
     nombre, reparto, zonas, relevo_lavado, piezas, semillas, ventana_h,
-    resultados, cadencia_evaluacion,
+    resultados, cadencia_evaluacion, cobertura_continua,
 ):
     replicas = [
         {"semilla": semilla, "por_familia": resultados[semilla]} for semilla in semillas
@@ -287,7 +293,8 @@ def _resumir_caso(
             relevo_lavado=relevo_lavado,
         )[3]["dotacion"],
         "zonas": zonas or {},
-        "relevo_cul03": relevo_lavado,
+        "regimen_pausas": "cobertura_continua" if cobertura_continua else "oleadas_sin_cobertura",
+        "relevo_cul03": relevo_lavado and not cobertura_continua,
         "politica": "máquinas A_T=98 % del contraste anual cov4; preventivo cov4, reparto mecánico 70/30",
         "colas_y_plazas_culata": {"colas": COLAS_CULATA, "plazas": PLAZAS_CULATA},
         "cadencia_entrada_saturada_pz_h": CADENCIA_ENTRADA,
@@ -372,7 +379,8 @@ def main():
         help="objeto JSON recurso -> grupo para zonas personalizadas",
     )
     p.add_argument("--cadencia-evaluacion", type=float, default=54.1)
-    p.add_argument("--relevo-cul03", action="store_true")
+    p.add_argument("--relevo-cul03", action="store_true",
+                   help="reparto personalizado histórico con oleadas y cesión desde CUL")
     a = p.parse_args()
     if a.reparto_json:
         reparto = json.loads(a.reparto_json.read_text(encoding="utf-8"))
@@ -391,6 +399,7 @@ def main():
             cadencia_evaluacion=a.cadencia_evaluacion,
             zonas=zonas,
             relevo_lavado=a.relevo_cul03,
+            cobertura_continua=not a.relevo_cul03,
         )
         informe = {"casos": {"personalizado": fila}, "semillas_comunes": list(semillas)}
         destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO_PERSONALIZADO

@@ -89,6 +89,7 @@ def test_capacidad_estatica_suma_familias_y_separa_factores():
                     ),
                 },
                 "flota": {"flota": 1},
+                "cobertura_continua": False,
             },
         ),
         {"alta": 0.9, "baja": 0.45},
@@ -123,3 +124,26 @@ def test_cierre_de_agosto_separa_los_dias_productivos():
     assert cal["dias_cierre_agosto"] == 21
     assert cal["dias_post_agosto"] == 90
     assert cal["pausa_calendario_s"] == (3480.0 * 3600, 3984.0 * 3600)
+
+
+def test_cobertura_continua_elimina_descuento_de_pausa_en_personal():
+    entradas = piloto._entradas()
+    continuo = capacidad_estatica(entradas, {"base": 1}, 1)
+    entradas[3]["cobertura_continua"] = False
+    historico = capacidad_estatica(entradas, {"base": 1}, 1)
+    def personal(resultado):
+        return {r["nombre"]: r["capacidad_pz_h"]["base"] for r in resultado["restricciones"] if r["tipo"] == "personal"}
+    for nombre, cota in personal(continuo).items():
+        assert personal(historico)[nombre] == pytest.approx(cota * (1 - piloto.PAUSA_S / piloto.TURNO_S))
+
+
+def test_ocupacion_del_puesto_con_y_sin_cobertura():
+    from medir_cola_ocupacion_u45 import ocupacion
+    grupos = {"CUL": {"dotacion": 2, "manual_h": 4, "marcha_h": 2},
+              "lavado_culata": {"dotacion": 2, "manual_h": 3, "marcha_h": 1}}
+    continuo = ocupacion(grupos, 8, relevo=True)
+    historico = ocupacion(grupos, 8, relevo=True, cobertura_continua=False)
+    assert continuo["CUL"]["pausa_h"] == 0
+    assert continuo["CUL"]["disponible_h"] == 10
+    assert historico["CUL"]["pausa_h"] == pytest.approx(4 / 3)
+    assert historico["lavado_culata"]["pausa_h"] == pytest.approx(0)

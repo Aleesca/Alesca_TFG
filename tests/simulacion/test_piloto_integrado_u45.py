@@ -94,6 +94,7 @@ def test_relevo_mantiene_lavado_y_ausenta_tercera_persona_cul():
         grupo_por_recurso={"lavadora_culata": "lavado_culata", "a": "CUL"},
         fases=fases_reserva(rutas), cadenas={}, flota={}, plazas={},
         ventana=(0, TURNO_S), desplazamientos={}, auditorias={}, relevo_lavado=True,
+        cobertura_continua=False,
     )
     motor.ahora = 2 * 3600 + 1
     assert motor._seleccionar_persona("lavado_culata", "lavadora_culata", 0, 10)[0] == 0
@@ -104,6 +105,41 @@ def test_relevo_mantiene_lavado_y_ausenta_tercera_persona_cul():
     assert motor._seleccionar_persona("CUL", "a", 0, 10) is None
     motor.ahora = 2 * 3600 + 3 * PAUSA_S
     assert motor._seleccionar_persona("CUL", "a", 0, 10)[0] == 2
+
+
+def test_cobertura_permite_intervencion_cruzar_pausa_y_averia_la_interrumpe():
+    rutas = {"CUL": (paso("a"),)}
+    def correr(cobertura, fallo=()):
+        motor = MotorPiloto(
+            rutas, {"a": 1}, Politica(fallos=fallo),
+            dotacion={"a": 1}, fases=fases_reserva(rutas), cadenas={},
+            flota={}, plazas={}, ventana=(0, 7300),
+            desplazamientos={"tiempo_desplazamiento_mantenedor_ida_vuelta_s": 0},
+            auditorias={}, cobertura_continua=cobertura,
+        )
+        resultado = motor.correr([det.Llegadas("CUL", 1, 0, inicio_s=7195)], comprobar=True)
+        return resultado.salidas_piezas["CUL"][0][2]
+
+    assert correr(True) == 7205
+    assert correr(False) == 7200 + PAUSA_S + 10
+    assert correr(True, (FalloExplicito("a", 0, 7200, 20),)) > 7205
+
+
+def test_cobertura_no_suple_baja_ni_resta_relevo_de_lavado_a_cul():
+    rutas = {"CUL": (paso("lavadora_culata"), paso("a"))}
+    motor = MotorPiloto(
+        rutas, {"lavadora_culata": 1, "a": 1}, Politica(),
+        dotacion={"lavado_culata": 2, "CUL": 3},
+        grupo_por_recurso={"lavadora_culata": "lavado_culata", "a": "CUL"},
+        fases=fases_reserva(rutas), cadenas={}, flota={}, plazas={},
+        ventana=(0, TURNO_S), desplazamientos={}, auditorias={},
+        relevo_lavado=True, cobertura_continua=True,
+    )
+    motor.ahora = 7201
+    motor.libres["CUL"] = {2}
+    assert motor._seleccionar_persona("CUL", "a", 0, 10)[0] == 2
+    motor.presentes = {"lavado_culata": 2, "CUL": 2}
+    assert motor._seleccionar_persona("CUL", "a", 0, 10) is None
 
 
 def test_averia_en_desplazamiento_reanuda_la_fase_manual_entera():
@@ -240,6 +276,7 @@ def test_despachar_personal_evita_bloqueo_cabeza_de_cola_antes_de_pausa():
         flota={},
         plazas={},
         ventana=(0, inicio_pausa + PAUSA_S + 200),
+        cobertura_continua=False,
         desplazamientos={
             "distancias_entre_recursos_m": {"larga": {"corta": 0}, "corta": {"larga": 0}}
         },

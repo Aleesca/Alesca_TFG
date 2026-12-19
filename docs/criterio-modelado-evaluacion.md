@@ -307,15 +307,12 @@ balance por familia en cada corte y concilia el vaciado, incluidos los
 medios y las plazas de manutención. El vaciado queda fuera de la medida de
 caudal sostenido y de la recuperación tras avería.
 
-- **Producción y personal.** Rutas comerciales con `TAP-01` E1, culata
-  `8+19+18` y [79 directos](dimensionado-plantilla.md#cobertura-real-por-turno-sobre-u-45-comercial)
-  (en el piloto inicial, `8` en recepción de aluminio, `41` en culata, `13` en tapa y `17` en
-  cigüeñal, incluida su recepción). En cada turno de `8 h` se programan
-  ocho oleadas de pausa de `20 min`. La persona debe poder llegar y concluir
-  la fase manual antes de su pausa. En el solape de relevo de `10 min` se
-  transfiere la posición de trabajo al equipo entrante. Las fases iniciadas
-  conservan su atención hasta el fin de fase. Los `79` puestos se mantienen
-  durante el relevo y los indirectos tienen cobertura continua.
+- **Producción y personal.** El piloto mantiene la posición y la tarea del
+  puesto cuando cambia la persona. El sustituto habilitado debe llegar y
+  recibir la tarea antes de la salida. Una intervención puede cruzar la
+  pausa sin liberar antes el recurso ni repetir el viaje. Siguen contando
+  carga, descarga, preparación, control y desplazamientos. Los dos puestos
+  de lavado conservan su dotación sin retirar a nadie de producción de culata.
 - **Manutención.** Flota comercial `3 Al + 3 Fe + 1 térmico`, lotes, retornos
   y plazas finitas del contraste comercial. Los seis enlaces de `CUL-01`
   operan en `pool` de seis vehículos con cunas `2 pz`/`4 pz`, tres plazas por
@@ -345,6 +342,52 @@ caudal sostenido y de la recuperación tras avería.
 El ensayo inicial sin personal dedicado a lavado y con colas sin acotar
 (ya no reproducible tras aplicar `COLA_MAX_ABIERTAS`) mostró deriva en `CUL-03`
 y motivó el paso a la separación de los dos puestos de lavado.
+
+### Cobertura continua y alcance de la comparación
+
+Durante las ocho horas deben coincidir los 79 puestos del
+[reparto](../scripts/plantilla/reparto_u45.py) (`DOTACION`). Son 41 en culata,
+dos en lavado, ocho en recepción común de aluminio y trece en tapa. En cigüeñal
+se necesitan cuatro en OP-20/60/110, siete en OP-10/120/130/140, dos en
+OP-30–50/100 y dos en OP-70/80/90, incluido el puesto térmico. La cobertura
+debe mantener también el laboratorio, la manutención y la capacidad de
+intervención de un mecánico, un eléctrico y dos polivalentes de `cov4`.
+El [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol) debe justificar
+las competencias y las coincidencias, también en las entregas entre turnos.
+Los relevistas cuentan en nómina sin añadir máquinas ni puestos productivos.
+
+La ocupación se mide sobre horas de puesto abierto. La pausa personal cubierta
+no reduce esas horas. La espera de una máquina por una persona ocupada,
+la falta de alimentación y el bloqueo por falta de espacio son pérdidas de
+flujo. Se distinguen del tiempo de reparación, de la espera de mantenimiento
+y del cierre de calendario. Una baja sin sustitución reduce la dotación
+efectiva del turno. Para atribuirle pérdida de producción se compara con el
+mismo turno sin baja, sin sumar tiempos simultáneos de distintas máquinas.
+
+La [comparación de pausas](../scripts/simulacion/comparar_cobertura_continua_u45.py)
+empareja las réplicas de `anterior` y `continua` en
+`data/fabricacion/resultados/comparacion-cobertura-continua-u45.json#/casos`.
+Se comparan las salidas por familia al mismo corte (`salidas_al_corte`) y,
+en `mantenimiento_detalle`, la espera de personal y el bloqueo por recurso
+con la reparación y la espera de técnico. En `manutencion`,
+`inactividad_sin_lote_s` incluye el arranque y
+`inactividad_con_carga_sin_medio_s` identifica la falta de transporte
+cuando ya hay carga. Para aislar la falta de material,
+el [contraste de reposición](../scripts/simulacion/comprobar_reposicion_u45.py)
+introduce cortes de suministro (`con_desabastecimiento`). El retraso de una
+entrega puede absorberse con existencias. Ni ese retraso ni el tiempo
+bloqueado se convierten directamente en piezas perdidas.
+
+Los resultados de saturación, colas, ocupación, plazo y fiabilidad citados
+a continuación corresponden al calendario anterior de ocho oleadas. Los casos
+`actual` y `propuesto` de saturación comparaban repartos de personal. Para
+validar la cobertura hay que repetir el nivel 1 con el reparto y los buffers
+elegidos, las bajas por competencia y las mismas semillas. Después se repite
+el nivel 2 con y sin bajas, comprobando cupos, vaciado de agosto, colas en
+CUL-02 y ALM-ENT, ocupación, preventivo y margen final. Si cambia el riesgo
+de incumplimiento, hay que revisar la
+[campaña de fiabilidad](../scripts/simulacion/ensayar_fiabilidad_plazo_u45.py).
+Hasta entonces el margen anual anterior no acredita el nuevo cuadrante.
 
 ### Cómo se contrasta el reparto
 
@@ -596,9 +639,9 @@ admite horas añadidas, la cadencia de admisión tiene que subir.
 
 Cada cota reparte las horas de un recurso entre su carga por entrada, con la
 misma cadencia en las tres familias, sin colas, lotes ni caminatas del personal
-(la manutención sí incluye ida, retorno, recogida y depósito). Las máquinas
-descuentan `A_T`, los puestos manuales `f = 0,85` y el personal su pausa de
-`20 min` por turno. La holgura es sobre `53,805 pz/h`.
+(la manutención sí incluye ida, retorno, recogida y depósito). En la cota histórica se aplicaron
+`A_T` a las máquinas, `f = 0,85` a los puestos manuales y una pausa de
+`20 min` por turno al personal. La cota cubierta elimina este último descuento. La holgura es sobre `53,805 pz/h`.
 
 | Familia | Recurso más estrecho | `A_T = 99,6 %` (pz/h) | `A_T = 98,0 %` (pz/h) | Siguiente recurso en `99,6 %` |
 | --- | --- | ---: | ---: | --- |
@@ -759,7 +802,7 @@ El nuevo año se ensaya con la cobertura elegida.
 #### Cola de `CUL-02` y ocupación del personal directo
 
 Se mantienen los límites físicos del [ensayo de colas](../scripts/simulacion/medir_cola_ocupacion_u45.py)
-y se cubren desde `CUL` las dos pausas de `CUL-03`.
+sin detraer de `CUL` la cobertura de `CUL-03`.
 
 | Buffer acotado | Plazas (pz) | Espacio |
 |---|---:|---|
@@ -785,14 +828,11 @@ El cigüeñal también espera en `ALM-ENT`: llega a 22 bastidores sin bajas y a
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
 cruza ambas colas con las entregas y comprueba que caben.
 
-Las seis trayectorias de referencia registran la ocupación de los 79
-puestos directos en `/ocupacion` de cada caso.
-Con relevo en `CUL-03`, sus `470 h` de pausa se imputan a `CUL`, que cede a la
-persona que cubre; el total de directos no cambia.
-`Manual` incluye de forma conservadora `~4.717 h/año` de reglaje automático en
-máquina modelado como manual. Las pausas se computan a `20 min` por turno y el
-puesto abierto incluye las horas finales tras la liberación del cupo. El tiempo
-disponible incluye esperas de sincronización y no equivale a personal retirable.
+La ocupación histórica de cada caso sin bajas figura en `/ocupacion` y
+cargaba a `CUL` las pausas de lavado. Al repetir el ensayo, `Manual` sigue
+incluyendo los reglajes automáticos modelados como manuales. El puesto
+abierto incluye las horas finales tras liberar el cupo. Las esperas de
+sincronización no equivalen a personal retirable.
 
 #### Hipótesis y alcance de la evidencia
 

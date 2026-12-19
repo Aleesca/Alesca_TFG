@@ -97,7 +97,7 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
     """Cota de cadencia común por familia de cada recurso, sin colas ni acoplamiento.
 
     Las máquinas descuentan la disponibilidad de cada escenario y los puestos
-    manuales la fracción utilizable. El personal descuenta su pausa de turno.
+    manuales la fracción utilizable. La pausa se descuenta solo sin cobertura continua.
     """
     rutas, parque, takt, opciones = entradas
     grupos = opciones["grupo_por_recurso"]
@@ -148,7 +148,7 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
                 )
                 factor_sin_res = 1.0 if nombre in RECURSOS_MANUALES else disponibilidad
             elif tipo == "personal":
-                factor = 1 - piloto.PAUSA_S / piloto.TURNO_S
+                factor = 1.0 if opciones["cobertura_continua"] else 1 - piloto.PAUSA_S / piloto.TURNO_S
                 factor_sin_res = 1.0
             else:
                 factor = 1.0

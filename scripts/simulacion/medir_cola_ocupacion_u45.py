@@ -25,7 +25,7 @@ CADENCIA, MANTENIMIENTO = 54.1, "cov4"
 VARIANTES = ("sin_cota", "finitos", "finitos_relevo")
 
 
-def ocupacion(por_grupo, horas, relevo=False):
+def ocupacion(por_grupo, horas, relevo=False, cobertura_continua=True):
     """Reparte las horas de puesto en manual, marcha, pausa y resto disponible."""
     grupos = {
         g: {
@@ -33,11 +33,11 @@ def ocupacion(por_grupo, horas, relevo=False):
             "puesto_abierto_h": x["dotacion"] * horas,
             "manual_h": x["manual_h"],
             "marcha_h": x["marcha_h"],
-            "pausa_h": x["dotacion"] * horas * PAUSA_S / TURNO_S,
+            "pausa_h": 0.0 if cobertura_continua else x["dotacion"] * horas * PAUSA_S / TURNO_S,
         }
         for g, x in por_grupo.items()
     }
-    if relevo:
+    if relevo and not cobertura_continua:
         relevo_h = 2 * horas * PAUSA_S / TURNO_S
         grupos["CUL"]["pausa_h"] += relevo_h
         grupos["lavado_culata"]["pausa_h"] -= relevo_h
@@ -62,6 +62,7 @@ def resumir(trayectoria, relevo=False):
             k: trayectoria[k]
             for k in (
                 "reparto_mec",
+                "regimen_pausas",
                 "semilla",
                 "cola_cul02_max",
                 "wip_cul_1_max",
@@ -82,7 +83,8 @@ def resumir(trayectoria, relevo=False):
         "deficit_liberadas": {
             f: x["deficit_liberadas"] for f, x in evaluacion["por_familia"].items()
         },
-        "ocupacion": ocupacion(trayectoria["personal_por_grupo"], ajuste.HORAS, relevo),
+        "ocupacion": ocupacion(trayectoria["personal_por_grupo"], ajuste.HORAS, relevo,
+                              trayectoria["regimen_pausas"] == "cobertura_continua"),
     }
 
 
@@ -110,6 +112,7 @@ def main():
                 None if variante == "sin_cota" else {"banco_culata": cota},
                 None if variante == "sin_cota" else plazas,
                 variante == "finitos_relevo",
+                cobertura_continua=False,
             ): (variante, especificacion)
             for variante, especificacion in casos
         }

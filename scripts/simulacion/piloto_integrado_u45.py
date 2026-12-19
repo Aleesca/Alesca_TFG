@@ -129,12 +129,14 @@ class MotorPiloto(MotorManutencion):
         rng_lab=None,
         cobertura_mantenimiento=None,
         relevo_lavado=False,
+        cobertura_continua=True,
         bajas_turnos=(),
         **kwargs,
     ):
         """Prepara el calendario, el estado del laboratorio, retenciones y calidad."""
         super().__init__(*args, registrar_traza=False, **kwargs)
         self.relevo_lavado = relevo_lavado
+        self.cobertura_continua = cobertura_continua
         self.bajas_turnos = bajas_turnos
         self.bajas = {}
         self.presentes = self.dotacion
@@ -352,7 +354,7 @@ class MotorPiloto(MotorManutencion):
         return "centro_culata" if nombre.startswith("CUL-01-") else nombre
 
     def _seleccionar_persona(self, grupo, nombre, indice, duracion_s):
-        """Elige la persona con menor viaje que puede acabar antes de su pausa."""
+        """Minimiza el viaje y respeta las oleadas solo en el régimen histórico."""
         ahora = self.ahora
         limite_pausa = int(ahora // TURNO_S) * TURNO_S + 7200
         fin_sin_viaje = ahora + duracion_s
@@ -372,7 +374,7 @@ class MotorPiloto(MotorManutencion):
                 if anterior is None or anterior == objetivo
                 else viaje_hacia[anterior[0]]
             )
-            if en_oleadas:
+            if en_oleadas and not self.cobertura_continua:
                 pausa = limite_pausa + (persona % OLEADAS_PAUSA) * PAUSA_S
                 fin_pausa = pausa + PAUSA_S
                 if self.relevo_lavado and grupo == "lavado_culata":
@@ -1321,6 +1323,7 @@ def _entradas(
     cola_max_extra=None,
     plazas_extra=None,
     relevo_lavado=False,
+    cobertura_continua=True,
     agrupacion_traslado_lab=1,
     tiempo_traslado_grupo_lab_s=None,
     atencion_cierre_lab_s=0.0,
@@ -1599,6 +1602,7 @@ def _entradas(
             "plazas": plazas,
             "cola_max": cola_max,
             "relevo_lavado": relevo_lavado,
+            "cobertura_continua": cobertura_continua,
             "auditorias": dict(auditorias),
             "retencion_max": retencion_max,
             "agrupacion_traslado_lab": agrupacion_traslado_lab,
@@ -1996,6 +2000,7 @@ def _correr(
         },
     }
     resumen = {
+        "regimen_pausas": "cobertura_continua" if motor.cobertura_continua else "oleadas_sin_cobertura",
         "horas_llegadas": fin_llegadas / 3600,
         "hora_corte_evaluacion": corte_s / 3600,
         "entradas_por_familia": corte_fin.entradas_por_familia,
