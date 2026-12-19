@@ -12,6 +12,10 @@ import estructura_ingenieria_u45 as ingenieria  # noqa: E402
 import estructura_servicios_u45 as servicios  # noqa: E402
 
 
+def coste_prevencion(personas):
+    return round(personas * (3.28 + 4.59 + 2.53) * 12, 2)
+
+
 def calcular():
     p02 = datos.load(rel.DESTINO)["zonas_separadas"]
     s, i, m = servicios.calcular(), ingenieria.calcular(), mandos.calcular()
@@ -30,7 +34,7 @@ def calcular():
                     + ing["personas"]
                     + servicio["nomina_total"]
                 )
-                prevencion = round(propia * (3.28 + 4.59 + 2.53) * 12, 2)
+                prevencion = coste_prevencion(propia)
                 partidas = {
                     "servicios": servicio["coste_anual_parcial_eur"],
                     "ingenieria": ing["coste_laboral_eur"],

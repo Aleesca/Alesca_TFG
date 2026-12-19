@@ -1076,6 +1076,74 @@ dos conductores cabe por superficie sin ese traslado. Ambas dependen del
 relevo en ocho grupos y del reparto interior. Se mantiene la envolvente
 sin presupuestar una ampliación ni dar por resueltas las maniobras de almacén.
 
+### Cierre conjunto de U-45 para V300000
+
+El [cálculo de P08](../scripts/fabricacion/calcular_costes_cierre_p08.py)
+publica `results/costes/costes-cierre-p08-v300000.json`. Para comparar
+alternativas se mantienen los cupos de entrega, `cov4`, la ingeniería base
+y diez mandos por turno. Cada clave de `/casos` combina una de las cuatro
+dotaciones de manutención con limpieza propia o externa.
+
+**Referencia para presupuestar.** Con retráctiles tripuladas, relevos
+separados en entrada y terminado y limpieza externa, la estimación parcial
+es de **118.954.492,88 €/año** para **468 personas propias**
+(`/casos/tripulado_relevos_almacenes_separados_externa`, claves
+`total_eur_ano` y `plantilla_propia`). Es la opción que permite valorar las
+cinco retráctiles sin suponer que un único relevista alcanza ambos almacenes.
+La limpieza externa tiene menor coste central en las cuatro comparaciones.
+El escaso margen frente a la propia depende de la tarifa y del alcance de
+la contrata. El [ensayo de plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
+evalúa el taller con suministro disponible. El [servicio de almacén](servicio-manutencion.md)
+se ensaya aparte, por lo que elegir esta referencia de coste no acredita
+la entrega anual de toda la planta.
+
+**Cómo reconstruir el total.** A `/base_cierre_eur_ano/total_planta` se
+suman una vez las partidas de `pasos_eur_ano` del caso.
+
+1. Se aplica la reserva de ausencias a la nómina de partida. Se sustituye
+   el coste de sus conductores por el de los titulares y relevistas de P05.
+   Los demás relevistas de P02 se incorporan por zonas. El coordinador,
+   los cuatro técnicos de mantenimiento y las entregas entre turnos ya
+   figuran en la base con sus ajustes de plantilla.
+2. Se añaden mandos, ingeniería y servicios. `servicios_desglose_eur_ano`
+   separa la nómina y la factura de limpieza dentro de esa partida.
+   La garita sigue en complementos. La prevención especializada se muestra
+   aparte en `prevencion_externa_sensibilidad_eur_ano`.
+3. La flota tripulada conserva la amortización de las cinco retráctiles y
+   retira sus licencias AMS. La automática conserva las licencias y elimina
+   la amortización calculada con precio tripulado. La tercera contrapesada
+   solo entra en la variante que la utiliza. La inversión de referencia
+   de P05, incluidas las partidas comunes de estanterías y manutención,
+   se consulta en `capex_flota_referencia_eur`. **Falta el precio de las cinco
+   autónomas**. La diferencia entre totales parciales es el máximo coste anual
+   adicional que admite la opción de menor importe antes de igualar a la otra,
+   sumando amortización y diferencias recurrentes. El [umbral de P05](costes-manutencion.md)
+   compara con relevo compartido y tiene otra base de cálculo.
+4. Se suman los complementos y se ajusta la formación anual a la nómina propia.
+   `sensibilidad_complementos_total_eur_ano` varía esas partidas manteniendo
+   fijo el resto. La energía y los recambios conservan la referencia anterior.
+   Faltan consumos por ciclo y recarga, mantenimiento diferencial, renovaciones
+   y licencias de integración. El soporte incluido por el proveedor se
+   descontaría antes de añadir otro contrato.
+
+**Coste por pieza buena.** `familias_eur_ano_referencia` incorpora a cada
+familia sus sustituciones y los relevistas exclusivos. Se divide entre
+300.000 en `familias_eur_pieza_buena_sin_comunes`. Recepción compartida,
+estructura y diferenciales sin reparto quedan junto con los comunes de
+partida en `comun_y_diferenciales_no_asignados_eur_ano`. La media de planta
+(`total_eur_pieza_buena_media`) divide el total entre 900.000 piezas buenas
+de tres tipos distintos. No es el coste de una familia ni de un juego.
+
+**Inversión y arranque.** `dotacion_p07_inversion_eur` recoge el equipamiento
+adicional sin amortizar hasta definir el alcance de obra y mobiliario.
+`/formacion_inicial_eur` conserva la referencia inicial de taller y
+`/ingenieria_arranque` separa la carga temporal. Las horas cubiertas en
+jornada no generan otra nómina. Quedan fuera el refuerzo que se contrate,
+la capacitación específica adicional y las pruebas de aceptación. Las
+[interfaces y obras de P06](#implantación-y-soporte-de-agvamr-p06) pueden
+cambiar la elección. Sin medirlas ni homogeneizar las ofertas, la comparación
+no permite declarar una flota ganadora.
+
 ## Orden de desarrollo posterior
 
 Cada bloque indica qué cubre su estimación y qué queda fuera. Se emplean
