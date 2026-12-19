@@ -7,14 +7,16 @@ qué quiero poder decidir con sus resultados.
 
 | Fase | Paquete | Pregunta que quiero resolver |
 | --- | --- | --- |
-| III · Implantación | [P07 · Distribución](intenciones-p07-distribucion.md) | ¿Dónde cabe la nueva dotación y qué habría que redistribuir? |
 | IV · Cierre | [P08 · Capacidad y costes](intenciones-p08-cierre.md) | ¿Se cumple el programa y cuánto cuesta la configuración elegida? |
 
 Partir del [criterio de cobertura](../docs/criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 y del [organigrama por turno](../docs/mandos-turno.md), además de los [relevistas de pausa](../docs/dimensionado-plantilla.md#relevistas-de-pausa).
-Para P07 consultar la [estructura conjunta](../docs/dimensionado-plantilla.md) y sus aforos.
-Contrastar el [servicio de P05](../docs/servicio-manutencion.md) y sus [costes](../docs/costes-manutencion.md) con P06 antes de fijar la flota y los relevos
-de manutención. Comprobar el encaje en P07 antes de consolidar en P08.
+Conciliar la [estructura conjunta](../docs/dimensionado-plantilla.md) con el
+[encaje de P07](../docs/distribucion-planta.md#encaje-de-la-plantilla-ampliada).
+Contrastar el [servicio de P05](../docs/servicio-manutencion.md) y sus
+[costes](../docs/costes-manutencion.md) con la
+[implantación de P06](../docs/intralogistica-automatizada.md#implantación-y-aceptación-de-las-alternativas-de-p05)
+antes de fijar la flota y los relevos de manutención.
 
 El alcance es digital y no incluye contactar con proveedores ni editar la
 memoria. Al incorporar cada decisión a su documento y cálculos, retirar su

@@ -166,9 +166,11 @@ La [validación de `SUP-08`](../scripts/distribucion_planta/validar_sup08.py)
 `--pointer /conciliacion_relevo` y `--pointer /aforos_y_recintos_pb`) deriva el
 dictamen de la dotación [`cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4)
 (`89` personas/turno: `79` directos y `10` indirectos), su nómina y las rutas del
-encaje. El dictamen queda **validado**, con comprobaciones `cov4_*` propias de
-vestuarios, duchas, aseos, comedor y accesos, e incluye los
-[núcleos de taller](#núcleos-de-aseos-de-taller) y la accesibilidad del edificio.
+encaje. Es una comprobación de la dotación inicial y de los
+[núcleos de taller](#núcleos-de-aseos-de-taller). El indicador de duchas de
+`validar_sup08.py` aplica una ratio de aparatos por grupo. Para comprobar
+tiempos y colas y evaluar la nueva plantilla se utiliza el
+[contraste de P07](#encaje-de-la-plantilla-ampliada).
 
 ##### Relevo escalonado
 
@@ -204,9 +206,10 @@ prevé entrega en el puesto con un solape de `15 min`, y el
 [convenio de Repsol Lubricantes y Especialidades de 2023](https://www.boe.es/buscar/doc.php?id=BOE-A-2023-12191)
 compensa aparte el tiempo de relevo. Ninguno fija el régimen de esta planta.
 
-Los puestos quedan cubiertos en todo momento. El
-[aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) conserva
-el relevo completo como reserva.
+El modelo supone cobertura continua. La asignación efectiva de grupos y
+competencias se debe conciliar con el cuadrante. Para el
+[aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) se
+contrasta también la coincidencia completa.
 
 **Pausa y horas.** El mínimo para jornada continuada de más de seis horas son
 `15 min` ([Convenio del Metal de Cuenca, art. 26](https://www.asprometal.es/convenios_colectivos/16/582-ConvenioCuenca2025-2028.pdf#page=7);
@@ -255,7 +258,8 @@ lavabos comunes: `8` cabinas (`1` accesible, `53,0 m²`) para `89` personas y `1
 así.
 
 Sin escalonar, los vestuarios pedirían `260 m²` y no cabrían. Las `16` duchas
-cubren incluso la salida simultánea de todo el turno.
+obligan a esperar incluso en la punta escalonada de diseño si todas las
+personas que llegan se duchan.
 
 **Inodoros del edificio y accesibilidad.** El DB-SUA 9 exige un aseo accesible
 por cada `10` inodoros instalados o fracción, contados sin distinguir sexos.
@@ -280,21 +284,151 @@ y `P3` por el ascensor. Hasta `ASEO-T2` usa la franja de los troncales, que debe
 tener al menos `1,20 m`. En proyecto quedan los cruces sin escalón, las
 pendientes y los giros de `Ø 1,50 m` en aseos y vestíbulos.
 
-**Taquillas.** La [nómina de partida](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
-va de `291` a `312` personas según las ausencias, con el
-[refuerzo `cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4).
-Las `373` de diseño cubren el máximo con `61` libres
-(`validacion-sup08.json#/aforos_y_recintos_pb/taquillas`). El comedor de `180,00 m²`
-(`168` servicios) cubre a los `131` comensales de un turno de `89` con los `42`
-diurnos y el máximo de `150` del diseño inicial. Antes de aceptar el encaje
-de los [relevistas de pausa](dimensionado-plantilla.md#relevistas-de-pausa)
-hay que revisar taquillas por persona, aforo y puntas de cambio de turno
-con la nueva plantilla y los servicios que se incorporen. Con una taquilla
-por persona faltan diez en la propuesta por zonas y una con polivalencia
-ampliada (`relevistas-pausa-u45.json`, `totales/personas_nomina_total_reserva`
-de cada alternativa). Con los mismos 42 diurnos y un turno completo se
-prevén respectivamente 150 y 148 servicios. El número de servicios no
-demuestra que quepan todos a la vez.
+#### Encaje de la plantilla ampliada
+
+Se mantiene la envolvente de estudio y se reasignan los puestos del
+[programa de superficies](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py)
+(`programa_espacial/apoyos`). Se compara la [ingeniería ordinaria y de
+arranque](ingenieria-planta.md) con los [servicios diurnos](servicios-planta.md).
+
+| Planta | Reparto propuesto sin alterar el núcleo vertical |
+| --- | --- |
+| PB | Un puesto de recepción en los 60 m² de recepción y espera. La segunda persona alterna con la primera desde el apoyo administrativo de P3. Admitir un grupo cada vez al mostrador. |
+| P2 | Ingeniería en los 260 m² de oficina abierta y RR. HH. en su sala de 55 m². Conservar 95 m² de reuniones para las visitas y 45 m² de entrevistas. Derivar el exceso de ingeniería a P3 antes de ocupar salas o pasillos. |
+| P3 | Dirección en despacho. Control, administración, compras, planificación y prevención en la zona económica y de administración. Apoyo a recepción en la sala de apoyo y refuerzos de ingeniería en los despachos técnicos. |
+
+El anfitrión sale de la plantilla presente. Al reunir grupos en P2 hay que
+incluir también a los anfitriones procedentes de otras plantas. Para conservar
+el límite de ocupación de P2, escalonar la subida o asignar anfitriones de
+esa planta. Reservar sala y recorrido antes de confirmar la visita. El número
+de puestos de trabajo no acredita aforo de reunión ni evacuación.
+
+##### Presencia y servicios comunes
+
+Ejecutar desde la raíz con `scripts/uv.ps1 run --locked python` seguido de
+[contrastar_presencia_p07.py](../scripts/distribucion_planta/contrastar_presencia_p07.py)
+o [redistribuir_sup08_p07.py](../scripts/distribucion_planta/redistribuir_sup08_p07.py)
+con su ruta. En el primero, elegir en `casos/<mandos>/alternativas` la flota de
+[P05](costes-manutencion.md). El segundo usa `casos/<mandos>/<flota>`.
+Ambos mantienen los relevistas por zonas de P02. Se sustituye el grupo de
+conductores completo, incluidos sus relevistas, y se añaden los mandos de P03.
+El tercer conductor se ensaya en la variante automática. El caso tripulado
+con relevos independientes sirve de límite de espacio hasta comprobar el
+desplazamiento entre almacenes.
+
+Con diez mandos, la referencia automática de dos conductores alcanza
+169, 148 y 120 personas en el recinto por la mañana, tarde y noche. El
+tripulado con relevos independientes alcanza 175, 154 y 126
+(`presencia_por_turno`). Son máximos fuera del relevo. Incluyen vigilancia
+en garita y limpieza aunque se externalicen. Se cuentan oficinas de 08 a 16 h
+y hasta 20 visitantes de 09 a 13 h. No se han reservado plazas adicionales
+para contratas puntuales. Antes de citarlas descontar su presencia del margen
+de la franja, incluidos sus vehículos y servicios higiénicos.
+
+La reserva y el tamaño de grupo son decisiones operativas. Por ejemplo,
+[SEAT Martorell](https://seatfactoryvisit.com/es/) programa grupos de 10 a
+15 personas con transporte propio. En U-45 se mantiene el ensayo de cuatro
+grupos de cinco de [servicios de planta](servicios-planta.md#visitantes-y-garita).
+La coincidencia de los cuatro grupos queda condicionada a la disponibilidad
+de acompañantes y de sala. Se aplica el criterio de uso simultáneo del
+[RD 486/1997, anexo V](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669#anv).
+
+En `oficinas_por_planta`, los puestos de PB/P2/P3 pasan de 1/17/10 a
+1/22/17 si coinciden los doce refuerzos de arranque. PB y P2 agotan sus
+puestos en arranque. Los aseos de P2 admiten el escenario con visitas
+(41,9 m² de 50) y P3 requiere 31,2 m² de 45. La cabina accesible de visitas
+de PB se incluye en el balance sanitario inferior.
+
+En `comedor` se contrastan dos servicios de 84 plazas con una comida por
+persona de taller, limpieza y oficinas. En el caso más exigente son 166
+servicios en arranque. Reservar las comidas de visitas por separado y
+organizar el descanso del vigilante con sustitución. Para servir al resto
+se necesitan tandas compatibles con las pausas de P02 y con el tiempo de
+ida y vuelta de cada puesto. La capacidad diaria no garantiza esa secuencia.
+
+##### Vestuarios, espera y superficie
+
+El escalonamiento industrial tiene precedentes. En mayo de 2020 se
+documentaron entradas en dos grupos y salidas por tandas hacia vestuarios
+([La Tribuna de Automoción, PDF pp. 13 y 15](https://www.feneval.com/wp-content/uploads/2020/05/Tribuna-de-la-automocion.pdf#page=13)).
+Eran medidas excepcionales. Aquí se comparan la entrega simultánea, los
+cuatro grupos iniciales y ocho cada diez minutos de −35 a +35. Estos grupos
+son de cambio de turno y no sustituyen a los relevistas de pausa.
+
+Las 373 taquillas previstas resultan insuficientes incluso escalonando.
+Con diez mandos y limpieza propia faltan 50 en la referencia automática y
+72 en el tripulado con relevos independientes (`taquillas/margen`). Se cuenta
+una por persona de la nómina de taller con reserva, mandos y limpieza.
+Si se externaliza la limpieza, añadir a `contrata/demanda_sin_limpieza` la
+plantilla efectiva de la contrata que requiera cambio de ropa. No se asigna
+una taquilla permanente a cada visita ni a todo el personal de oficina.
+
+La [taquilla de referencia con separación de ropa](https://tustaquillas.com/taquillas-metalicas/taquilla-de-ropa-limpia-y-ropa-sucia)
+mide 0,40 × 0,50 m en planta y 1,90 m de alto. En `relevo` se contrasta
+añadir solo las nuevas si el módulo de vestuario ya incluye las de diseño
+o reservar la huella de todas si no las incluye. La segunda lectura puede
+duplicar parte del área. Ambas requieren replantear bancos, puertas,
+circulación y accesibilidad antes de contratar obra.
+
+
+**Cambio mínimo propuesto.** Conservar la envolvente y ensayar ocho grupos
+antes de ampliar. En el caso de diez mandos y relevos de almacén separados,
+la coincidencia completa exigiría 91,7 m² adicionales incluso contando solo
+las taquillas nuevas. Con cuatro grupos sobran 28,3 m² en esa lectura, pero
+faltan 46,3 m² al reservar todas las huellas. Con ocho grupos y huella
+completa quedan **25,7 m²** en el conjunto de los tres recintos
+(`relevo/ocho_grupos/variantes/completa`). El balance local requiere obra.
+
+| Recinto en ese caso | Disponible | Requerido | Margen |
+| --- | ---: | ---: | ---: |
+| Vestuarios con taquillas | 230 m² | 201 m² | +29 m² |
+| Duchas | 80 m² | 81 m² | −1 m² |
+| Aseos con cabina de visitas | 80 m² | 82,3 m² | −2,3 m² |
+
+Se propone trasladar 3,3 m² de vestuarios a los dos recintos húmedos y
+prever 18 duchas, 11 inodoros de taller, cuatro urinarios y 16 lavabos,
+además de la cabina de visitas (`dotacion_taller/requerida`). Con almacén
+automático y dos conductores, los mismos diez mandos y ocho grupos dejan
+40,6 m² de margen total y no exigen mover tabiques por superficie. Sí se
+deben completar los aparatos y las taquillas. En P08 valorar cada alternativa
+por separado, con fontanería, ventilación, divisiones y mobiliario. Si la
+altura, los pasos accesibles o el cuadrante impiden esa distribución, volver
+a medir el déficit antes de ampliar.
+
+Para dimensionar cada vestuario se toma su mayor ocupación entre 70/30 y
+50/50. Se reparte la entrega presencial proporcionalmente y se supone que
+todos se duchan, que esperan dentro del vestuario y que cada ducha accesible
+puede entrar en servicio. En el caso tripulado anterior, la espera máxima
+con reparto 70/30 baja de 16 a 8 minutos al pasar de cuatro a ocho grupos
+(`repartos`). Las entradas de la simulación agregada de ocho grupos dejan
+44 pasos/min de margen frente a 60 por sentido. La coincidencia completa
+rebasa esa capacidad de entrada. Es necesario asignar personas y competencias
+a los grupos y comprobar las llegadas reales a tornos.
+
+##### Aparcamiento y continuidad de recorridos
+
+El relevo de las 14 h incluye oficinas y se separa de las visitas. Se usa
+la dotación de limpieza de la mañana en ambos lados del relevo como cota
+conservadora. Con ocho grupos, un coche por persona y sumando las puntas
+por sexo aunque no coincidan, se necesitan como máximo 239 plazas en
+operación y 251 en arranque. Quedan **22 plazas** en arranque aun si la
+acera reduce la oferta a 273 (`repartos/*/parking_cota_superior`).
+No se justifica ampliar por ese escenario.
+
+Si se exige reservar plazas para dos turnos completos más visitas, el caso
+tripulado de diez mandos y relevos independientes llega en arranque a 270
+plazas con el reparto modal de 0,85 y a 313 con un coche por persona
+(`parking_arranque_12_temporales`). Para cubrir las 313 plazas habría
+que recurrir a la banda de 334 entre las dos bandas estudiadas.
+La [especificación de parcela](../specs/especificacion-parcela.md#implantación-exterior)
+separa el itinerario de visitas del registro de camiones. Se conservan las
+[cuatro esperas de I-12](#jornada-punta-del-frente-oeste-u-45-com).
+
+El [contraste de manutención](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)
+mantiene los recorridos. El balance social no libera suelo de taller para
+aparcar vehículos o montar cargadores. La verificación de esas reservas,
+los barridos y las puertas sigue pendiente antes de fijar la obra de P08.
+
 
 ### Fachada de muelles resuelta sin troncal interpuesto (`U-45-COM` frente a `I-45-COM`)
 
@@ -721,8 +855,8 @@ enlace este de `2,50 m` hasta la fachada sur de `SUP-08-PB` (`11407`).
 Ese enlace deja `14,50 m` al área de catering y llega a fachada sin
 presuponer un hueco de acceso. La acera requiere coordinar el despiece de
 las plazas y el hueco de entrada. Si ocupa un módulo adicional de la
-primera fila, la banda conserva `273` plazas y `9` PMR, con márgenes
-operativos de `67` y `35` plazas. Para conservar las `274` del cribado
+primera fila, la banda conserva `273` plazas y `9` PMR. Los márgenes dependen
+del [turno y la flota](#encaje-de-la-plantilla-ampliada). Para conservar las `274` del cribado
 puede recuperarse un módulo en el margen longitudinal de las filas
 restantes, sujeto al replanteo de los pasos protegidos.
 
@@ -979,7 +1113,7 @@ soportes en la banda frontal de `CUL-01` y tres cunas más en el bloque de `WIP-
 | Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; verificar la retirada de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías) | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
 | Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
 | Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
-| Detalle `SUP-08`, aseos y aparcamiento | Oficinas, saneamiento, ventilación y franja peatonal de los [núcleos de taller](#núcleos-de-aseos-de-taller), `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`; `+19` plazas de holgura en turno en `SUP-08` con `cov4`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) (`274` plazas trazadas frente a `207`/`240` con el refuerzo `cov4`) | Distribución interior y plazas |
+| Detalle `SUP-08`, aseos y aparcamiento | [Capacidad por turno y relevo](#encaje-de-la-plantilla-ampliada), ventilación, franja peatonal de los [núcleos de taller](#núcleos-de-aseos-de-taller), `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) | Distribución interior y plazas |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.
