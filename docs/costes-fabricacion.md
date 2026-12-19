@@ -738,7 +738,9 @@ anuales y unitarios por caso:
   `/tabla_comparativa_eur_pieza_buena/4`; nómina en
   `/sustituciones_ausencias_cov4`. Los importes valoran la nómina por rol del
   [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol). La
-  reserva del escenario ampliado eleva la nómina a `312` personas y añade
+  reserva del escenario ampliado, previa a los
+  [relevistas de pausa](dimensionado-plantilla.md#relevistas-de-pausa),
+  eleva la nómina a `312` personas y añade
   **`597.674,28 €/año`** al cierre base. En sus seis trayectorias con bajas,
   incluidas las de mantenimiento, se entregan los cupos en plazo con
   entre `46,68` y `52,38 h` de margen (`/criterio_entrega/contraste_con_bajas` y

@@ -16,6 +16,12 @@ Comparar tres alternativas con la misma demanda y nivel de servicio.
   Calcular los conductores necesarios para esta combinación según los viajes
   y su simultaneidad.
 
+Con los puestos tripulados de cada alternativa, repetir el
+[dimensionado de relevistas](../scripts/plantilla/dimensionar_relevistas_u45.py)
+y actualizar la [cobertura de manutención](../docs/dimensionado-plantilla.md#relevistas-de-pausa)
+por competencia y turno. Separar conductores titulares, sustitutos de pausa
+y reserva por ausencias.
+
 Para cada flujo quiero identificar origen, destino, carga, vehículo, quién
 conduce y quién realiza la transferencia. Incluir muelles, entrada y expedición,
 abastecimiento, retornables, residuos, consumibles, cuarentenas e incidencias.

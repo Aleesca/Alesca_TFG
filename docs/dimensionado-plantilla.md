@@ -1,11 +1,13 @@
 # Dimensionado de la plantilla de la simulación
 
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
-y **plantilla total en nómina**. Para `U-45` se adoptan
-**89 personas por turno**, con [79 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
+y **plantilla total en nómina**. Para `U-45` se requieren
+**89 puestos simultáneos**, con [79 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
 y diez indirectos tras la [automatización intralogística](intralogistica-automatizada.md)
 y el [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4).
-El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina
+La [cobertura de pausas](#relevistas-de-pausa) añade 19 personas por turno
+en la propuesta por zonas.
+El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina de partida
 día a día sobre los 235 días productivos de Tarancón en 2025.
 
 Para avanzar con el modelo existe además una **cobertura conservadora
@@ -73,8 +75,88 @@ factible ni acumulable entre familias sin polivalencia interfamilia. Las
 para `300.000` buenas ([rendimiento](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)).
 Las averías se modelan por VDI 3423 en simulación y no entran en el denominador
 humano. La fracción manual `f = 0,85` (adoptada en tapa y solo sensibilidad en
-cigüeñal y culata) se aplica una sola vez y habrá de conciliarse con los
-descansos en calendario definitivo.
+cigüeñal y culata) se conserva como reserva en la cota de carga. En el
+[piloto cubierto](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
+se imputan las fases y desplazamientos reales del modelo. No se aplica otro
+15 % al turno ni se descuentan los 20 minutos del puesto atendido.
+
+## Descanso y rotación dentro del turno
+
+Para el taller de mecanizado de Tarancón se toma el
+[Convenio del Metal de Cuenca 2025–2028, art. 26](https://www.asprometal.es/convenios_colectivos/16/582-ConvenioCuenca2025-2028.pdf#page=7).
+En jornada continuada de más de seis horas establece 15 minutos de descanso
+para adultos. El máximo anual de trabajo efectivo es de 1.774 horas hasta
+2027 y de 1.770 en 2028. El [Estatuto de los Trabajadores, arts. 34.4 y 36.5](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34)
+remite el cómputo efectivo al convenio o contrato y exige adaptar el ritmo
+de trabajo, en particular al organizar los descansos. El art. 26 no declara
+efectiva la pausa. El estudio presupone pactar 20 minutos computables
+dentro de las ocho horas y carga el turno completo al límite anual.
+El solape presencial se contabiliza aparte para quienes lo realizan.
+
+En automoción hay acuerdos distintos. El [XX Convenio de SEAT, art. 106](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-15862)
+prevé acordar relevos para mantener instalaciones en marcha y desplazar
+el descanso de quien cubre. El [convenio de Renault España 2026–2028](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-17751)
+distingue presencia y trabajo real en su art. 11 y prevé varias pausas
+remuneradas en determinados turnos adicionales de montaje. Esos acuerdos
+ilustran cómo organizar la continuidad. Sus minutos y dotaciones no se
+trasladan a Tarancón.
+
+La [Ley de Prevención, arts. 15 y 16](https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a15)
+obliga a evaluar el riesgo y a reducir la monotonía y la repetición.
+El [RD 487/1997, art. 3 y anexo](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8670#a3)
+prioriza evitar la manipulación manual de cargas. El peso de la pieza
+no permite deducir la fuerza que soporta quien guía una cuna asistida.
+El [INSST](https://www.insst.es/materias/riesgos/riesgos-ergonomicos/carga-fisica/trabajos-repetitivos)
+orienta la evaluación de la repetición. Para cada mano faltan las acciones
+por minuto, fuerza de agarre y empuje, ángulos y tiempo en postura,
+duración acumulada y recuperación efectiva durante el turno.
+
+Como referencias técnicas, el catálogo AENORmas identifica como vigentes
+[UNE-EN 1005-5:2007](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/?title=1005-5&activeTab=tabs.standards&searchMode=catalog)
+para la manipulación repetitiva de alta frecuencia en máquinas e
+[ISO 11228-3:2026](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/?title=11228-3&activeTab=tabs.standards&searchMode=catalog)
+para movimientos y esfuerzos repetitivos de las extremidades superiores.
+La consulta de catálogo confirma edición y objeto. Queda pendiente aplicar
+el método de evaluación con datos de exposición.
+
+### Exposición por operación
+
+La tabla identifica qué observar en las [rutas de fabricación](rutas-fabricacion.md).
+Las cargas son hipótesis para el diseño del puesto. La duración del ciclo
+automático solo permite recuperar si la persona no atiende otra máquina
+ni mantiene una postura forzada.
+
+| Operación | Ritmo, esfuerzo y postura que deben comprobarse | Recuperación o cambio que se debe contrastar |
+|---|---|---|
+| CUL-R, TAP-R y OP-10 | Lotes de recepción, alcance al bastidor, empuje de cuna y agarre de calibres en los controles | Separar manipulación y registro, medir la concentración de llegadas |
+| CUL-01, bruto, A y cierres | Cambios de amarre e inversión, alcance de hombro y flexión de tronco al posicionar, llamadas de varias máquinas | Comprobar la asistencia al giro y las llamadas durante el ciclo |
+| CUL-02 | Desbarbado por pieza, presión de herramienta, desviación de muñeca y cuello inclinado | Alternar con inspección asistida si permite soltar la herramienta y apoyar el antebrazo |
+| CUL-03 | Carga y descarga sucesivas de cuatro cámaras, empuje, alcance y giro hacia la cuna | Comprobar coincidencias entre cámaras y conservar ambos puestos |
+| CUL-04 | Inspección por pieza, pinza fina, atención visual y cuello fijo | Alternar postura y distancia visual, comprobar el apoyo de la pieza |
+| TAP-01 | Posicionamiento en útil y comprobación de cada amarre, alcance repetido entre centros | Distinguir cambio automático de herramienta y tiempo realmente libre |
+| TAP-02 | Rascado del contorno y bocas, presión y repetición de mano y antebrazo | Priorizar útil de sujeción y alternar con registro sin agarre sostenido |
+| TAP-03 | Cesta de cuatro, esfuerzo al empujar y alcance al fondo, trabajo por ráfagas | Verificar masa de la cesta cargada y ayuda de transferencia |
+| TAP-04 | Calibrado, identificación y protección por pieza, pinza y flexión cervical | El paso desde desbarbado puede mantener la carga de muñeca |
+| OP-20, OP-60 y OP-110 | Cambios de garras, referencias y controles en centros compartidos, fuerza de fijación y giro de tronco | Cambiar de programa de taladrado mantiene el mismo gesto |
+| OP-30/40/50 y OP-100 | Amarre continuo en el primer centro y nuevo apoyo en extremos, alcance sobre luneta y pinzas | Medir las intervenciones por amarre, sin contar tres cargas por el ciclo continuo |
+| OP-70 y OP-80 | Útil de inducción y cestas de horno, empuje, calor y vigilancia por lote | Exigir relevo térmico habilitado y evaluar calor y recuperación fuera de la zona |
+| OP-90/95 | Colocación, verificación de acabado y eventual repaso, precisión de manos y cuello | Registrar frecuencia de repaso y posibilidad de apoyo durante la medición |
+| OP-120 | Desbarbado, lavado e inspección con boroscopio, agarre y fijación visual repetidos | Separar manejo de herramienta y observación con apoyo |
+| OP-130 | Posicionamiento en rodillos y correcciones variables, empuje y alcance | Comprobar asistencia y frecuencia de corrección |
+| OP-140 | Control, marcaje y protección por pieza, repetición de mano y postura de pie | Alternar con trazabilidad si cambia la postura y libera la mano |
+| Laboratorio y verificación | Muestreo e inspección, precisión, pinza y visión próxima | No encadenar dos controles equivalentes como recuperación |
+| Mantenimiento y utillaje | Averías y cambios, pares de apriete, cargas y acceso en posturas restringidas | Distinguir intervención segura, disponibilidad de guardia y pausa libre |
+| Conducción y coordinación | Vibración y giro cervical en maniobras, marcha y atención a avisos en coordinación | Descargar la responsabilidad antes de abandonar el servicio |
+
+Se propone ensayar bloques de 40–50 minutos solo entre personas habilitadas.
+Por ejemplo, en culata se contrastaría el paso de desbarbado a inspección
+apoyada y en tapa el de rascado a registro. La tarea receptora debe tener
+trabajo disponible y descargar el grupo muscular expuesto. En cigüeñal se
+mantiene la competencia térmica y no se cambia a mitad de una maniobra.
+Una rotación exige entregar ambos puestos antes del intercambio. Si exige
+un tercero ya ocupado en una pausa, se aplaza. El cuadrante no acredita
+esas rotaciones adicionales ni las cuenta como descanso. Sin la exposición
+acumulada del titular y de quien lo sustituye no se fija una frecuencia preventiva.
 
 ## Cálculos ejecutados y suficiencia por familia
 
@@ -185,7 +267,7 @@ La unida conserva la admisión y la reserva con una baja y las pierde con dos
 (`/casos/CIG_OP20_60_110=1` y `=2`). Una sustitución aislada desde ella deja la
 misma dotación efectiva que una baja en esa zona.
 
-El cuadrante aplica primero las reservas del rol con la competencia del
+El cuadrante de partida aplica primero las reservas del rol con la competencia del
 puesto. Después puede pasar personal habilitado de `CUL` a lavado y reasignar
 en ambos sentidos entre `CUL` y `REC-AL` o entre `REC-AL` y `TAP`. Mantiene un operario de `CUL`
 habilitado para el relevo de pausas de `CUL-03`. En cigüeñal, si las cuatro
@@ -469,11 +551,9 @@ con tres conductores y en `cov4`. La verificación comprueba competencia en los
 relevos, cobertura de pausas, jornada máxima de `1.774 h`, vacaciones y
 descansos diario y semanal de al menos `12 h` y `36 h`.
 
-Las pausas de los `9` indirectos de la base (`/pausa_indirectos`) se cubren dentro de la
-presencia, por parejas y sin salir las dos a la vez: conductores entre sí;
-mecánico y eléctrico con el polivalente; laboratorio con verificador; utillaje
-con coordinador. En `cov4` cada uno de los cuatro mantenedores sale en su propia
-oleada. La cobertura del laboratorio exige formar al verificador.
+La sustitución entre titulares de `/pausa_indirectos` permite mantener una
+competencia disponible, pero reduce los puestos simultáneos. En el escenario
+de cobertura continua se sustituye por relevistas adicionales.
 
 **Absentismo del `7,71 %` y matriz mínima de polivalencia (`#/absentismo_y_polivalencia`).**
 Las `100` réplicas del cuadrante sortean la ausencia de cada titular y reserva
@@ -498,6 +578,85 @@ del `1 %`. La cesión de `CUL` a cigüeñal está incluida en esa cobertura
 `.../turnos_fuera_reserva_comparacion_pct`). El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 mide cómo influyen la secuencia de pérdidas y la recuperación entre turnos en
 el plazo.
+
+### Relevistas de pausa
+
+Para estudiar el encaje de la planta se propone mantener las zonas de
+cigüeñal y la recepción de aluminio separadas. Así se evitan desplazamientos
+entre zonas sin tiempo de recorrido comprobado. El
+[cálculo de relevistas](../scripts/plantilla/dimensionar_relevistas_u45.py)
+guarda los dos escenarios en
+`data/fabricacion/resultados/relevistas-pausa-u45.json`. La referencia
+`#/zonas_separadas/totales` requiere **19 relevistas por turno** además de los
+89 titulares. Con la reserva del 7,71 % se añaden **71 personas en nómina**
+a las 312 de partida. Es una dotación suficiente bajo los supuestos
+siguientes, sin demostrar que sea la mínima posible.
+
+El reparto se consulta en `#/zonas_separadas/grupos/<grupo>`. Cada grupo
+indica los relevistas simultáneos en `relevistas_por_turno` y la contratación
+adicional en `nomina_reserva_ausencias/personas_nomina`.
+
+- **Aluminio.** Dos relevistas en recepción, siete en culata y lavado y dos
+  en tapa. Requieren respectivamente 7, 25 y 7 personas contratadas.
+  Los dos lavados se asignan a relevistas distintos habilitados para las
+  cámaras. No se toma a un titular de culata para cubrirlos.
+- **Cigüeñal.** Un relevista y cuatro personas contratadas por cada una de
+  las cuatro zonas del reparto. El de OP-70/80/90 debe poder asumir la
+  inducción y el horno, incluida la gestión de alarmas y de cestas.
+- **Servicios.** Un relevista y cuatro personas contratadas por cada grupo
+  de conductores, mantenimiento, calidad y utillaje con coordinación.
+  Se exige autorización para los vehículos, competencia mecánica y eléctrica
+  en mantenimiento, habilitación de laboratorio y verificación en calidad
+  y capacidad delegada para coordinar el turno en la última pareja.
+  Los dos conductores titulares son provisionales hasta decidir la flota
+  de almacén y línea. Si cambian, se recalcula el grupo de manutención.
+
+**Secuencia.** Cada fila de `secuencia_min_desde_inicio` identifica puesto,
+relevista y minutos desde el inicio del turno. Los números de puesto dentro
+del grupo son ordinales, independientes de los códigos de operación de la ruta.
+Se reservan dos minutos para
+llegar desde la zona, dos de entrega previa, cuatro para que el titular
+llegue a SUP-08, veinte libres, cuatro de vuelta, dos para devolver el puesto
+y dos de retorno del sustituto. La marcha del titular se toma del
+[relevo escalonado](distribucion-planta.md#relevo-escalonado). El recorrido
+local y ambas entregas son hipótesis. Se comprueba lote, estado de ciclo,
+alarmas y retenciones antes de autorizar la salida. Si una maniobra no se
+puede transferir, el titular sigue hasta dejarla en condición segura.
+
+Cada relevista atiende como máximo siete puestos sucesivos. Dos salidas
+simultáneas necesitan dos personas habilitadas. Si solo hay una, la segunda
+salida se retrasa. Los bloques consecutivos de 36 minutos no tienen holgura
+para absorber un retraso. Tampoco se ha reservado capacidad para salidas
+imprevistas al aseo o para una segunda pausa preventiva. Los bloques empiezan
+en el minuto 90 y terminan como máximo en el 342. En el primero, el titular
+sale en el minuto 94, descansa del 98 al 118 y regresa al puesto en el 122.
+El relevista queda libre tras el retorno, va a SUP-08 del 342 al 346,
+descansa hasta el 366 y vuelve en el 370. El resto del turno queda disponible
+para apoyo compatible sin asignarle otro puesto fijo.
+
+**Cuadrante y límites.** Se usa el mismo calendario por competencia que para
+los titulares. Los siete solapes de diez minutos entre turnos permanecen
+en la nómina de partida. Los relevistas no tienen un puesto en entrega
+al cambio de turno. Las vacaciones se comprueban en el calendario y no se
+descuentan otra vez de la jornada. La reserva se aplica una vez a los
+puestos adicionales, sin utilizar para pausas a las reservas existentes.
+En `cuadrante_adicional` se verifican turnos completos, jornada, descansos
+y días libres suficientes para vacaciones por grupo. Falta asignar las fechas
+de disfrute individuales. La programación nominal no deja intervalos sin
+cubrir. Si falta un relevista sin sustitución, quedan sin respaldo los
+intervalos entre la salida y el regreso de cada titular de su secuencia.
+La tasa media de ausencia no garantiza su sustitución en un turno concreto.
+
+En `#/polivalencia_ampliada/totales` bastan **17 relevistas por turno y 374
+personas en nómina** si recepción comparte cobertura con culata y lavado y
+los relevistas de cigüeñal pueden trabajar en todas sus zonas. Antes de
+adoptarlo hay que justificar esas competencias y los recorridos. En ambos
+casos queda pendiente el encaje en SUP-08 y repetir los
+[ensayos de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
+con las ausencias de la plantilla ampliada. El coste adicional de cada
+opción figura en `totales/incremento_coste_anual_reserva_eur`, con el
+[encuadre central de 2026](../scripts/fabricacion/calcular_costes_laboral.py).
+Se incorporará una sola vez al cierre tras decidir la flota y los servicios.
 
 ## Integración especificada y ensayo controlado
 
@@ -580,6 +739,7 @@ campaña base y la demo sintética):
 .\scripts\uv.ps1 run --locked python scripts/plantilla/simular_cobertura_turno_u45.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_plantilla.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/cuadrante_anual_u45.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_relevistas_u45.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_conductores_residuales.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_cobertura.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/catalogar_fases_atencion.py

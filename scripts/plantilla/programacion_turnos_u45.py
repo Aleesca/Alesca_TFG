@@ -238,13 +238,14 @@ def _programar_rol(
     n_puestos: int,
     p_nomina: int,
     calendario: dict,
+    *, subpuestos=None, competencias=None,
 ) -> tuple[list[dict], dict[str, dict]]:
     """Asigna persona × fecha × turno para un rol cumpliendo 1.774 h, descansos y competencias."""
     fechas = calendario["fechas_abiertas"]
     n_dias = len(fechas)
     semanas = calendario["_semanas_indices"]
-    subpuestos = _subpuestos_rol(rol, n_puestos)
-    comps = _competencias_base_rol(rol, p_nomina)
+    subpuestos = _subpuestos_rol(rol, n_puestos) if subpuestos is None else subpuestos
+    comps = _competencias_base_rol(rol, p_nomina) if competencias is None else competencias
     ids = [f"{rol}_{i + 1:03d}" for i in range(p_nomina)]
 
     # Estado acumulado por persona

@@ -211,10 +211,10 @@ el relevo completo como reserva.
 **Pausa y horas.** El mínimo para jornada continuada de más de seis horas son
 `15 min` ([Convenio del Metal de Cuenca, art. 26](https://www.asprometal.es/convenios_colectivos/16/582-ConvenioCuenca2025-2028.pdf#page=7);
 [ET art. 34.4](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34)). El
-piloto usa `20 min` en ocho oleadas, `5 min` más como hipótesis operativa. La
-pausa queda dentro de la presencia de `8 h` y la absorbe la dotación ensayada,
-por lo que no se descuenta otra vez de la jornada ni se suma como horas. Su
-cómputo como tiempo efectivo depende de convenio o contrato.
+[dimensionado de relevistas](dimensionado-plantilla.md#relevistas-de-pausa)
+reserva `20 min` de descanso dentro de la presencia de `8 h`, con entrega
+previa y marcha por separado. Su cómputo efectivo se supone pactado.
+Las ocho oleadas del ensayo inicial ya no reducen los puestos disponibles.
 
 El solape íntegro de `79` puestos × `10 min` × `705` turnos serían
 `9.282,5 h/año`, por encima de las `5.036 h` de exceso contratado en directos.
@@ -280,13 +280,21 @@ y `P3` por el ascensor. Hasta `ASEO-T2` usa la franja de los troncales, que debe
 tener al menos `1,20 m`. En proyecto quedan los cruces sin escalón, las
 pendientes y los giros de `Ø 1,50 m` en aseos y vestíbulos.
 
-**Taquillas.** La [nómina](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
+**Taquillas.** La [nómina de partida](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
 va de `291` a `312` personas según las ausencias, con el
 [refuerzo `cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4).
 Las `373` de diseño cubren el máximo con `61` libres
 (`validacion-sup08.json#/aforos_y_recintos_pb/taquillas`). El comedor de `180,00 m²`
 (`168` servicios) cubre a los `131` comensales de un turno de `89` con los `42`
-diurnos y el máximo de `150`.
+diurnos y el máximo de `150` del diseño inicial. Antes de aceptar el encaje
+de los [relevistas de pausa](dimensionado-plantilla.md#relevistas-de-pausa)
+hay que revisar taquillas por persona, aforo y puntas de cambio de turno
+con la nueva plantilla y los servicios que se incorporen. Con una taquilla
+por persona faltan diez en la propuesta por zonas y una con polivalencia
+ampliada (`relevistas-pausa-u45.json`, `totales/personas_nomina_total_reserva`
+de cada alternativa). Con los mismos 42 diurnos y un turno completo se
+prevén respectivamente 150 y 148 servicios. El número de servicios no
+demuestra que quepan todos a la vez.
 
 ### Fachada de muelles resuelta sin troncal interpuesto (`U-45-COM` frente a `I-45-COM`)
 
