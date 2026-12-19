@@ -690,9 +690,8 @@ Calidad conserva la decisión sobre la liberación del lote.
 
 ### Relevistas de pausa
 
-Para estudiar el encaje de la planta se propone mantener las zonas de
-cigüeñal y la recepción de aluminio separadas. Así se evitan desplazamientos
-entre zonas sin tiempo de recorrido comprobado. El
+Se mantienen separadas las zonas de cigüeñal y la recepción de aluminio
+(véase la [polivalencia ampliada](#polivalencia-ampliada-descartada)). El
 [cálculo de relevistas](../scripts/plantilla/dimensionar_relevistas_u45.py)
 guarda los dos escenarios en
 `data/fabricacion/resultados/relevistas-pausa-u45.json`. La referencia
@@ -756,7 +755,11 @@ llegar desde la zona, dos de entrega previa, cuatro para que el titular
 llegue a SUP-08, la pausa, cuatro de vuelta, dos para devolver el puesto
 y dos de retorno del sustituto. La marcha del titular se toma del
 [relevo escalonado](distribucion-planta.md#relevo-escalonado). El recorrido
-local y ambas entregas son hipótesis. Se comprueba lote, estado de ciclo,
+local y ambas entregas son hipótesis. En `grupos/<grupo>/recorridos` se
+compara el mayor trayecto entre dos titulares de un mismo relevista con los
+cuatro minutos de viaje y su holgura. Se usa la distancia completa entre
+centroides de las zonas del modelo, sin el factor de subzona contigua, y en
+ningún grupo supera lo reservado. Se comprueba lote, estado de ciclo,
 alarmas y retenciones antes de autorizar la salida. Si una maniobra no se
 puede transferir, el titular sigue hasta dejarla en condición segura.
 
@@ -801,21 +804,14 @@ turnos con huecos en las réplicas (`bajas_relevistas/grupos/<grupo>/con_reserva
 las reservas de titulares casi se agotan con las bajas de titulares. Más de
 una cuarta parte de los turnos de culata y lavado tienen algún hueco. En
 esos turnos hay que retrasar pausas, y se incumple el criterio de cobertura
-continua, hasta que se defina quién más puede cubrir. La polivalencia
-ampliada no mejora culata, lavado y recepción, porque ninguna reserva tiene
-las tres habilitaciones.
+continua, hasta que se defina quién más puede cubrir.
 
-En `#/polivalencia_ampliada/totales` bastan **32 relevistas por turno y 426
-personas en nómina** si recepción comparte cobertura con culata y lavado y
-los relevistas de cigüeñal pueden trabajar en todas sus zonas. Antes de
-adoptarlo hay que justificar esas competencias y los recorridos. El
-[contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
+El [contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 cubre el taller con las bajas de producción y mantenimiento. Siguen fuera
-del caudal las ausencias de calidad, manutención y coordinación, y el
-encaje de la polivalencia ampliada en SUP-08. El coste adicional de cada
-opción figura en `totales/incremento_coste_anual_reserva_eur`, con el
-[encuadre central de 2026](../scripts/fabricacion/calcular_costes_laboral.py).
-Se incorporará una sola vez al cierre tras decidir la flota y los servicios.
+del caudal las ausencias de calidad, manutención y coordinación. El coste
+adicional figura en `totales/incremento_coste_anual_reserva_eur`, con el
+[encuadre central de 2026](../scripts/fabricacion/calcular_costes_laboral.py),
+y se incorpora una sola vez al [cierre P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
 Como contraste, `alternativa_2x20` recoge dos pausas de 20 minutos: caben
 cuatro titulares por relevista, con 26 relevistas por turno y 406 personas
 en nómina por zonas, pero hasta 160 minutos entre pausas.
@@ -825,6 +821,26 @@ El parámetro de 20 minutos de pausa de la
 no se ha actualizado. Solo alimenta descripciones del cuadrante y de SUP-08
 y el reparto informativo del coste directo entre pausas y esperas de
 sincronización. No cambia la nómina ni los totales.
+
+#### Polivalencia ampliada descartada
+
+En `#/polivalencia_ampliada/totales` bastarían **32 relevistas por turno y
+426 personas en nómina**. Para eso un mismo relevista tendría que cubrir
+recepción, culata y lavado, y otro las cuatro zonas de cigüeñal. Ahorra unos
+0,34 M€/año (`totales/incremento_coste_anual_reserva_eur`), y los recorridos
+cabrían en lo reservado (`grupos/<grupo>/recorridos`). No se adopta porque
+empeora la cobertura:
+
+- Ningún titular del cuadrante tiene a la vez CUL, LAV y REC-AL. La reserva
+  de titulares no puede cubrir a ese relevista, y su grupo queda con más
+  turnos con hueco que culata y lavado por separado
+  (`bajas_relevistas/grupos/culata_lavado_recepcion`).
+- En cigüeñal solo 15 titulares llevan además la competencia térmica de
+  OP-70/80. El grupo único tiene más turnos con hueco que cualquiera de las
+  cuatro zonas por separado (`bajas_relevistas/grupos/cig_todas_zonas`).
+- Exigiría 72 habilitaciones más. Con las horas medias por habilitación de los
+  [costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre)
+  serían 17.600–21.400 € únicos. Esa media no acredita el dominio del puesto.
 
 ## Integración especificada y ensayo controlado
 

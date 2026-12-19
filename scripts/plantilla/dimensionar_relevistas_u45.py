@@ -4,12 +4,14 @@ import math
 import random
 from collections import Counter
 from datetime import date
+from functools import cache
 
 import almacen_datos as datos
 import calcular_costes_laboral as costes
 import cuadrante_anual_u45 as cuad
 import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
+import simular_cobertura_turno_u45 as sim
 import validar_sup08 as sup
 
 DESTINO = "data/fabricacion/resultados/relevistas-pausa-u45.json"
@@ -71,6 +73,52 @@ def holgura(pausas, n=None, indice=None):
     n = capacidad(pausas) if n is None else n
     return holgura_por_bloque(libre(indice), duracion(n, pausas), n * len(pausas))
 
+
+RECURSOS_ZONA = {
+    "CUL": ("centro_culata", "banco_culata", "metrologia_culata"),
+    "LAV": ("lavadora_culata",),
+    "REC": ("recepcion",),
+    "RECEPCION_AL": ("recepcion",),
+    "TAPA": ("centro_tapa", "banco_tapa", "lavadora_tapa", "control_tapa"),
+    "TERMICO_OP70_80": ("celda_induccion_OP70", "horno_revenido_OP80"),
+    **{z: r for z, (_, r) in diseno.ZONAS_CIG.items()},
+}
+
+
+@cache
+def distancias_m():
+    """Manhattan completa entre centroides de U-45 (sin factor de subzona contigua)."""
+    centroides = sim._extraer_centroides_u45(datos.load(sim.ENCAJE_COMERCIAL))
+    return sim._matriz_desplazamientos_s(
+        centroides, dict.fromkeys(sim.MAPEO_BLOQUE_U45, 1), factor_subzona=1.0
+    )["distancias_entre_recursos_m"]
+
+
+def recorridos(titulares, holguras):
+    """Mayor trayecto entre titulares consecutivos de cada relevista (cíclico) frente a lo reservado.
+
+    Peor caso: mayor distancia entre cualquier recurso de la zona de un puesto y de la siguiente.
+    """
+    d = distancias_m()
+    zonas = {}
+    for f in titulares:
+        z = RECURSOS_ZONA.get(f["puesto"].rsplit("-", 1)[0].upper())
+        if z is None:
+            return None
+        zonas.setdefault(f["relevista"], []).append(z)
+    recorrido = [
+        round(max((d[a][b] for x, y in zip(z, z[1:] + z[:1]) for a in x for b in y), default=0)
+              / sim.VELOCIDAD_PEATON_M_S, 1) if len(z) > 1 else 0.0
+        for z in zonas.values()
+    ]
+    reservado = [60 * (2 * VIAJE + h) for h in holguras]
+    return {
+        "recorrido_max_s": max(recorrido),
+        "reservado_min_s": min(reservado),
+        "recorrido_relevista_s": recorrido,
+        "reservado_relevista_s": reservado,
+        "cabe": all(a <= b for a, b in zip(recorrido, reservado)),
+    }
 
 
 def grupos_base(roles):
@@ -281,16 +329,18 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
             }
         cat = categoria[rol]
         unit = unitarios[cat]["coste_empresa_anual"]
+        holguras = [
+            holgura(pausas, sum(f["relevista"] == r + 1 for f in sec["titulares"]), primero + r)
+            for r in range(puestos)
+        ]
         grupos[grupo] = {
             "titulares_por_turno": n,
             "rol_reserva": rol,
             "relevistas_por_turno": puestos,
             "secuencia_min_desde_inicio": sec["titulares"],
             "pausas_relevista": sec["relevistas"],
-            "holgura_por_bloque_relevista_min": [
-                holgura(pausas, sum(f["relevista"] == r + 1 for f in sec["titulares"]), primero + r)
-                for r in range(puestos)
-            ],
+            "holgura_por_bloque_relevista_min": holguras,
+            "recorridos": recorridos(sec["titulares"], holguras),
             "intervalo_max_entre_pausas_min": max(
                 intervalos_titular(f)[0] for f in sec["titulares"]
             ),
