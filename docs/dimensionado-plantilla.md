@@ -770,10 +770,11 @@ La tasa media de ausencia no garantiza su sustitución en un turno concreto.
 En `#/polivalencia_ampliada/totales` bastan **17 relevistas por turno y 374
 personas en nómina** si recepción comparte cobertura con culata y lavado y
 los relevistas de cigüeñal pueden trabajar en todas sus zonas. Antes de
-adoptarlo hay que justificar esas competencias y los recorridos. En ambos
-casos queda pendiente el encaje en SUP-08 y repetir los
-[ensayos de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
-con las ausencias de la plantilla ampliada. El coste adicional de cada
+adoptarlo hay que justificar esas competencias y los recorridos. El
+[contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
+cubre el taller con las bajas de producción y mantenimiento. Siguen fuera
+del caudal las ausencias de calidad, manutención y coordinación, y el
+encaje de la polivalencia ampliada en SUP-08. El coste adicional de cada
 opción figura en `totales/incremento_coste_anual_reserva_eur`, con el
 [encuadre central de 2026](../scripts/fabricacion/calcular_costes_laboral.py).
 Se incorporará una sola vez al cierre tras decidir la flota y los servicios.

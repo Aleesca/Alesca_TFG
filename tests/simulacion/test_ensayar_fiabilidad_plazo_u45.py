@@ -3,6 +3,7 @@
 import pytest
 
 import dimensionar_ajuste_minimo_u45 as ajuste
+import ensayar_fiabilidad_plazo_u45 as campana
 from ensayar_fiabilidad_plazo_u45 import (
     N_SEMILLAS,
     REPARTO,
@@ -34,3 +35,12 @@ def test_un_solo_hilo_por_nucleo_de_rendimiento():
 def test_rechaza_si_no_hay_bastantes_nucleos_de_rendimiento():
     with pytest.raises(RuntimeError):
         elegir_nucleos_rendimiento([(0, 0, 1), (1, 1, 0)], 6)
+
+
+def test_no_sobrescribe_la_campana_historica_con_relevo_continuo():
+    casos = {
+        campana.plazo.clave_caso(REPARTO, s, True): {"regimen_pausas": "cobertura_continua"}
+        for s in SEMILLAS
+    }
+    with pytest.raises(ValueError, match="oleadas"):
+        campana.registrar(casos, 0, ())

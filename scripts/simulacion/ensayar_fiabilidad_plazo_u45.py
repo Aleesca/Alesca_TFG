@@ -1,4 +1,4 @@
-"""Campaña de 299 años del plazo de U-45 con bajas, en núcleos de rendimiento.
+"""Campaña histórica de 299 años de U-45 con bajas y pausas en oleadas.
 
 Escenario fijado antes de ver el resultado: 54,5 pz/h, ``cov4``, averías
 mecánicas al 100 % y las bajas del contraste de plazo. Cada año que no cumple
@@ -186,7 +186,8 @@ def simular_fijado(tarea):
     try:
         _fijar_proceso(cpu)
         print(f"nucleo {cpu}", flush=True)
-        caso = plazo.simular(tarea)
+        # La campaña publicada precede al cambio de calendario de P01.
+        caso = plazo.simular(tarea, cobertura_continua=False)
         print(f"terminado semilla {tarea[1]}", flush=True)
         return caso
     finally:
@@ -204,6 +205,8 @@ def registrar(casos, duracion_s, nucleos):
     esperadas = {plazo.clave_caso(REPARTO, semilla, True) for semilla in SEMILLAS}
     if set(casos) != esperadas:
         raise RuntimeError("las claves no coinciden con la muestra fijada")
+    if any(c["regimen_pausas"] != "oleadas_sin_cobertura" for c in casos.values()):
+        raise ValueError("la campaña histórica solo admite pausas en oleadas")
     capacidad = plazo.espacio()
     for caso in casos.values():
         caso.update(plazo.comprobar_espacio(caso["espera_alm_ent_max"], capacidad))

@@ -26,6 +26,9 @@ DESTINO_NIVEL0 = "data/fabricacion/resultados/ensayo-capacidad-reparto-u45-nivel
 DESTINO_PERSONALIZADO = (
     "data/fabricacion/resultados/ensayo-capacidad-reparto-u45-personalizado.json"
 )
+DESTINO_CONTINUA = (
+    "data/fabricacion/resultados/capacidad-cobertura-continua-p08.json"
+)
 CADENCIA_ENTRADA = 62.0
 SEMILLAS = ajuste.SEMILLAS
 RESERVA_COMPARACION = 0.01
@@ -330,6 +333,7 @@ def ejecutar(
     semillas: tuple[int, ...],
     casos: tuple[str, ...],
     destino=DESTINO,
+    cobertura_continua=False,
 ):
     if piezas < 1800:
         raise ValueError("Se necesitan al menos 1.800 entradas por familia")
@@ -347,7 +351,15 @@ def ejecutar(
             piezas,
             semillas,
             cadencia_evaluacion=54.1 if nombre == "actual" else diseno.CADENCIA,
+            cobertura_continua=cobertura_continua,
         )
+    if destino == DESTINO and cobertura_continua:
+        raise ValueError("ensayo-capacidad-reparto-u45.json solo admite pausas en oleadas")
+    if destino == DESTINO and any(
+        caso["regimen_pausas"] != "oleadas_sin_cobertura"
+        for caso in informe["casos"].values()
+    ):
+        raise ValueError("ensayo-capacidad-reparto-u45.json solo admite pausas en oleadas")
     if destino == DESTINO and (
         piezas != 36000 or semillas != SEMILLAS or set(casos) != set(REPARTOS)
     ):
@@ -381,6 +393,11 @@ def main():
     p.add_argument("--cadencia-evaluacion", type=float, default=54.1)
     p.add_argument("--relevo-cul03", action="store_true",
                    help="reparto personalizado histórico con oleadas y cesión desde CUL")
+    p.add_argument(
+        "--continua",
+        action="store_true",
+        help="reparto adoptado con cobertura continua; no pisa el registro de oleadas",
+    )
     a = p.parse_args()
     if a.reparto_json:
         reparto = json.loads(a.reparto_json.read_text(encoding="utf-8"))
@@ -405,13 +422,26 @@ def main():
         destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO_PERSONALIZADO
         datos.save(destino, informe, ensure_ascii=False, indent=2)
     else:
-        destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO
-        informe = ejecutar(
-            piezas=1800 if a.nivel0 else a.piezas,
-            semillas=(a.semillas[0],) if a.nivel0 else tuple(a.semillas),
-            casos=tuple(a.casos),
-            destino=destino,
-        )
+        if a.continua:
+            destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO_CONTINUA
+            informe = ejecutar(
+                piezas=1800 if a.nivel0 else a.piezas,
+                semillas=(a.semillas[0],) if a.nivel0 else tuple(a.semillas),
+                casos=("propuesto",),
+                destino=destino,
+                cobertura_continua=True,
+            )
+            if not a.nivel0:
+                informe = informe["casos"]["propuesto"]
+                datos.save(destino, informe, ensure_ascii=False, indent=2)
+        else:
+            destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO
+            informe = ejecutar(
+                piezas=1800 if a.nivel0 else a.piezas,
+                semillas=(a.semillas[0],) if a.nivel0 else tuple(a.semillas),
+                casos=tuple(a.casos),
+                destino=destino,
+            )
     print(json.dumps(informe, ensure_ascii=False, indent=2))
     if a.nivel0:
         datos.unlink(DESTINO_NIVEL0)

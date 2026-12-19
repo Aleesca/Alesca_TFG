@@ -59,7 +59,9 @@ def test_un_bastidor_parcial_tambien_necesita_un_hueco_fuera_de_transferencias()
 def test_el_pico_de_espera_no_consume_la_proteccion_de_un_dia():
     import validar_plazo_reparto_u45 as plazo
 
-    anual = plazo.datos.load(plazo.DESTINO)
+    anual = plazo.datos.load(
+        "data/fabricacion/resultados/plazo-cobertura-continua-u45.json"
+    )
     casos = anual["casos"]
     capacidad = anual["alm_ent"]
     cadencia = anual["cadencia_pz_h"]

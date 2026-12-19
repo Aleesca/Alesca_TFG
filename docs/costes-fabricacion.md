@@ -714,7 +714,10 @@ siguientes son del registro de cierre salvo que se indique otro.
 El intervalo de `cierre_cov4_base` está en
 `/puente_desde_base_307/cierre_cov4_intervalo` (extremos de escenario sin
 cobertura estadística ni probabilidad asignada). En las seis trayectorias sin
-bajas el plazo se cumple con al menos `49,75 h` de margen y la
+bajas del calendario de ocho oleadas el plazo se cumplía con al menos
+`49,75 h` de margen. El
+[contraste vigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
+con cobertura continua deja al menos `51,58 h`. La
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
 cabe con los buffers finitos previstos. Los soportes y cunas quedan pendientes
 de valoración por falta de tarifa
@@ -741,13 +744,17 @@ anuales y unitarios por caso:
   reserva del escenario ampliado, previa a los
   [relevistas de pausa](dimensionado-plantilla.md#relevistas-de-pausa),
   eleva la nómina a `312` personas y añade
-  **`597.674,28 €/año`** al cierre base. En sus seis trayectorias con bajas,
-  incluidas las de mantenimiento, se entregan los cupos en plazo con
-  entre `46,68` y `52,38 h` de margen (`/criterio_entrega/contraste_con_bajas` y
-  `plazo-reparto-u45.json#/casos`).
-  En las seis, los picos de espera de culata caben en `ALM-ENT` (`96` piezas como
-  máximo frente a `300`); la cola de cigüeñal se cubre con la
-  [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
+  **`597.674,28 €/año`** al cierre base. En las seis trayectorias con bajas
+  del calendario de oleadas se entregaban los cupos con entre `46,68` y
+  `52,38 h` de margen (`/criterio_entrega/contraste_con_bajas` y
+  `plazo-reparto-u45.json#/casos`). Con cobertura continua el margen con
+  bajas queda entre `49,32` y `52,80 h`
+  (`plazo-cobertura-continua-u45.json#/casos`).
+  Los picos de espera de culata caben en `ALM-ENT` (`144` piezas como
+  máximo frente a `300` con cobertura continua). La cola de cigüeñal de
+  las oleadas se cubría con la
+  [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta);
+  ese cruce no se ha repetido con el calendario nuevo.
 - El traslado de preventivo de `cov3_vent` a `50 €/h` cuesta
   **`116.580,02 €/año`** más que el refuerzo interno `cov4`, sobre la nómina
   del reparto actual.
@@ -1093,7 +1100,8 @@ cinco retráctiles sin suponer que un único relevista alcanza ambos almacenes.
 La limpieza externa tiene menor coste central en las cuatro comparaciones.
 El escaso margen frente a la propia depende de la tarifa y del alcance de
 la contrata. El [ensayo de plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
-evalúa el taller con suministro disponible. El [servicio de almacén](servicio-manutencion.md)
+evalúa el taller con suministro disponible: las doce trayectorias con
+cobertura continua liberan los cupos. El [servicio de almacén](servicio-manutencion.md)
 se ensaya aparte, por lo que elegir esta referencia de coste no acredita
 la entrega anual de toda la planta.
 

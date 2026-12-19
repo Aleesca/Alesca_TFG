@@ -97,6 +97,8 @@ def simular(
     """Simula un año; ``paradas_h`` son horas anuales de parada por máquina de un recurso."""
     reparto, semilla, bajas, nivel0 = tarea
     especificacion = (diseno.CADENCIA, "cov4", reparto, semilla)
+    # El registro publicado corresponde a las ocho oleadas previas a P01.
+    cambios.setdefault("cobertura_continua", False)
     rutas, parque, _, opciones = ensayo.configurar_entradas(
         dotacion,
         zonas,
@@ -137,11 +139,17 @@ def simular(
     return clave, fila
 
 
-def guardar(casos, nuevos, *, nivel0=False):
+def guardar(casos, nuevos, *, nivel0=False, destino=None):
     capacidad = espacio()
     for caso in nuevos.values():
         caso.update(comprobar_espacio(caso["espera_alm_ent_max"], capacidad))
     casos = {**casos, **nuevos}
+    if destino is None:
+        destino = DESTINO if not nivel0 else DESTINO.replace(".json", "-nivel0.json")
+    if destino == DESTINO and any(
+        caso.get("regimen_pausas") == "cobertura_continua" for caso in casos.values()
+    ):
+        raise ValueError("plazo-reparto-u45.json solo admite pausas en oleadas")
     resultado = {
         "cadencia_pz_h": diseno.CADENCIA,
         "dotacion": diseno.DOTACION,
@@ -150,7 +158,6 @@ def guardar(casos, nuevos, *, nivel0=False):
         "reserva_culata": reserva_culata(casos, capacidad, diseno.CADENCIA),
         "casos": casos,
     }
-    destino = DESTINO if not nivel0 else DESTINO.replace(".json", "-nivel0.json")
     datos.save(destino, resultado, ensure_ascii=False, indent=2)
     if nivel0:
         assert datos.load(destino) == resultado

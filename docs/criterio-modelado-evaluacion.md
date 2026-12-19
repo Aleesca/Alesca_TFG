@@ -378,16 +378,39 @@ introduce cortes de suministro (`con_desabastecimiento`). El retraso de una
 entrega puede absorberse con existencias. Ni ese retraso ni el tiempo
 bloqueado se convierten directamente en piezas perdidas.
 
-Los resultados de saturación, colas, ocupación, plazo y fiabilidad citados
-a continuación corresponden al calendario anterior de ocho oleadas. Los casos
-`actual` y `propuesto` de saturación comparaban repartos de personal. Para
-validar la cobertura hay que repetir el nivel 1 con el reparto y los buffers
-elegidos, las bajas por competencia y las mismas semillas. Después se repite
-el nivel 2 con y sin bajas, comprobando cupos, vaciado de agosto, colas en
-CUL-02 y ALM-ENT, ocupación, preventivo y margen final. Si cambia el riesgo
-de incumplimiento, hay que revisar la
-[campaña de fiabilidad](../scripts/simulacion/ensayar_fiabilidad_plazo_u45.py).
-Hasta entonces el margen anual anterior no acredita el nuevo cuadrante.
+El [nivel 1 con cobertura continua](../scripts/simulacion/ensayar_capacidad_reparto_u45.py)
+(`--continua`) queda en `data/fabricacion/resultados/capacidad-cobertura-continua-p08.json`.
+Las bajas del mismo ensayo se publican con
+[`ensayar_capacidad_cobertura_bajas_u45.py`](../scripts/simulacion/ensayar_capacidad_cobertura_bajas_u45.py).
+Sostiene `54,5 pz/h` y alcanza la reserva en las tres familias. Tapa sigue
+siendo la más ajustada, con media `55,798 pz/h` y mínimo `55,429 pz/h`
+(`/resumen_por_familia`). El mismo ensayo con las bajas del escenario de
+plazo (`capacidad-cobertura-continua-bajas-u45.json`) también sostiene la
+admisión y la reserva; el mínimo de tapa baja a `55,286 pz/h`.
+
+El [contraste anual vigente](../scripts/simulacion/validar_plazo_cobertura_continua_u45.py)
+repite las doce trayectorias de referencia con cobertura continua
+(`plazo-cobertura-continua-u45.json#/casos`). Las seis sin bajas liberan los
+cupos con al menos `51,58 h` de margen. Las seis con bajas también cumplen,
+con un mínimo de `49,32 h` (reparto 70 %, semilla `20261132`). En las doce
+la cola de `CUL-02` no pasa de cuatro piezas y la espera de `ALM-ENT` cabe
+en las 300 piezas netas. El máximo con bajas es `144` piezas
+(`#/casos/c54.5_cov4_r100_s20261131_bajas`). El preventivo `cov4` ejecuta
+`4.148,5 h`. En un caso sin bajas la ocupación directa deja la pausa en
+cero y el disponible en `31,3 %` (`/ocupacion/total_directos`).
+
+La [comparación emparejada](../scripts/simulacion/comparar_cobertura_plazo_u45.py)
+usa la semilla `20263001` y el reparto mecánico del 100 %. Con cobertura
+continua el margen sube de `50,77 h` a `53,03 h` sin bajas y de `47,50 h` a
+`50,83 h` con bajas. Esa semilla compara calendarios; no añade un año
+independiente a la campaña de fiabilidad.
+
+Los resultados de saturación, colas y plazo citados más abajo, salvo estas
+claves nuevas, corresponden al calendario anterior de ocho oleadas. Los
+cortes de suministro de `reposicion-u45.json` tampoco se han repetido con
+cobertura continua. El ensayo anual sigue suponiendo preformas disponibles
+y no acredita por sí solo el servicio de almacén ni las entregas
+intermedias al cliente.
 
 ### Cómo se contrasta el reparto
 
@@ -414,10 +437,12 @@ admisión. El 1 % adicional sobre la cadencia se contrasta con la media y
 sirve para comparar la reserva, sin determinar por sí solo la entrega.
 
 En `data/fabricacion/resultados/ensayo-capacidad-reparto-u45.json#/casos`,
-el reparto anterior (`actual`) sostiene `54,1 pz/h` aunque culata queda
-por debajo de la reserva. El adoptado (`propuesto`) sostiene `54,5 pz/h`
-y alcanza la reserva en las tres familias. Tapa es la más ajustada, con
-una media de `55,190 pz/h` y un mínimo de `54,964 pz/h`.
+el contraste con ocho oleadas eligió el reparto: `actual` sostiene
+`54,1 pz/h` aunque culata queda por debajo de la reserva, y `propuesto`
+sostiene `54,5 pz/h` con tapa como familia más ajustada (`55,190 pz/h` de
+media y `54,964 pz/h` de mínimo). La capacidad vigente con cobertura
+continua se consulta en
+[el apartado anterior](#cobertura-continua-y-alcance-de-la-comparación).
 
 El motor libera a la persona al acabar cada fase y atiende antes la cola del
 grupo. Al unir las fases manuales contiguas de cada suboperación, sin variar
@@ -606,11 +631,12 @@ Para reproducir el rearranque, ejecutar
 
 ### Cierre de capacidad de `U-45-COM` para `V300000`
 
-El [contraste anual](../scripts/simulacion/validar_plazo_reparto_u45.py)
+El [contraste anual vigente](../scripts/simulacion/validar_plazo_cobertura_continua_u45.py)
 usa el [reparto por zonas](../scripts/plantilla/reparto_u45.py), `cov4`,
-relevo de lavado y buffers finitos. El resultado se consulta en
-`data/fabricacion/resultados/plazo-reparto-u45.json#/casos`. El
-[balance nominal](../scripts/simulacion/cerrar_capacidad_u45.py) y el
+cobertura continua y buffers finitos. El resultado se consulta en
+`data/fabricacion/resultados/plazo-cobertura-continua-u45.json#/casos`.
+El registro `plazo-reparto-u45.json` conserva el mismo contraste con ocho
+oleadas. El [balance nominal](../scripts/simulacion/cerrar_capacidad_u45.py) y el
 [ajuste de mantenimiento](../scripts/simulacion/dimensionar_ajuste_minimo_u45.py)
 se conservan en `cierre-capacidad-u45.json` y `ajuste-minimo-u45.json`
 como antecedentes del diseño.
@@ -721,75 +747,55 @@ entrada de cada familia, quede al menos el retraso de flujo que solo supera el
 reserva. Se mantienen `A_T = 98 %`, las tres semillas comunes
 y los dos repartos de averías (70 % y 100 % mecánicas).
 
-**Decisión.** Se adopta el reparto de `54,5 pz/h` con `cov4`. Las seis
-trayectorias sin bajas liberan los cupos y conservan al menos `49,75 h`
-de margen. Los seis años con bajas (tres semillas por reparto) también
-liberan los cupos, con un margen mínimo de `46,68 h` (reparto 100 %, semilla
-`20261131`). Dos quedan por debajo de la referencia de seis turnos y cuatro la
-superan. Véanse `margen_h` y `deficit_liberadas` en cada caso de
-`plazo-reparto-u45.json#/casos`. Las semillas no permiten atribuir
-una probabilidad anual al cumplimiento.
+**Decisión.** Se adopta el reparto de `54,5 pz/h` con `cov4` y cobertura
+continua. Las seis trayectorias sin bajas liberan los cupos y conservan al
+menos `51,58 h` de margen. Los seis años con bajas también liberan los
+cupos, con un margen mínimo de `49,32 h` (reparto 70 %, semilla `20261132`).
+Las doce superan la referencia de seis turnos. Véanse `margen_h` y
+`deficit_liberadas` en cada caso de
+`plazo-cobertura-continua-u45.json#/casos`. Con ocho oleadas el mínimo sin
+bajas era `49,75 h` y con bajas `46,68 h` (`plazo-reparto-u45.json#/casos`).
+Las semillas no permiten atribuir una probabilidad anual al cumplimiento.
 
 #### Decisión sobre una campaña de fiabilidad
 
-**No se amplía la campaña.** El diseño se defiende con los casos ensayados,
-sus márgenes y sus límites, sin asignarle una probabilidad anual.
+La [campaña de fiabilidad](../scripts/simulacion/ensayar_fiabilidad_plazo_u45.py)
+se ejecutó con el calendario de ocho oleadas, `cov4`, averías mecánicas al
+100 % y bajas del escenario `cov4_3_ausencias_ampliadas_neta_7_71pct`.
+En los 299 años de la muestra prefijada no hubo incumplimientos del criterio
+de plazo. El registro
+se consulta en `data/fabricacion/resultados/fiabilidad-plazo-u45.json`
+(`/n_semillas`, `/anos_incumplidos`, `/margen_minimo_h` y `/casos`).
 
-- **Lo que hay no mide una frecuencia.** Cada escenario sin bajas tiene tres
-  años independientes. Con el
-  [límite binomial exacto](https://itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm)
-  del 95 % de confianza y sin fallos solo respaldan una fiabilidad del 37 %.
-  Con bajas, cada reparto tiene tres años. Los dos repartos de averías y los
-  años con bajas reutilizan las semillas para comparar casos y no cuentan como
-  réplicas nuevas.
-- **Más semillas no cambiarían el diseño.** El menor margen es de `46,68 h` y
-  no hay otra alternativa pendiente de elegir. Una campaña estrecharía el
-  error estadístico y dejaría iguales las leyes de avería, el absentismo y el
-  suministro, que son hipótesis. Su resultado solo valdría dentro del modelo.
-- **El suministro sí podía cambiar la conclusión**, porque el modelo supone
-  preformas siempre disponibles. Se ha contrastado con el
-  [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
-  y con años con bajas que pierden horas de admisión en las tres familias a la
-  vez, sin recuperarlas. Lo que importa al plazo es la suma de horas de admisión
-  perdidas en el año, que no son las
-  [horas sin camiones](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta):
-  con camiones retenidos la reserva de preformas absorbe parte del corte y, si
-  el proveedor cancela entregas, se repone con las citas normales.
-  - **Un corte de 36 h** (`reposicion-u45.json#/margen_por_corte`). En la
-    jornada 30, en las seis combinaciones de reparto y semilla, y además en la
-    jornada 200 en la de menor margen. Los siete años liberan los cupos con entre
-    `12,8` y `15,5 h` de margen y en todos limita el cigüeñal.
-  - **Dos cortes de 25 h** (jornadas 30 y 200, unas 48 h sin camiones cada uno),
-    solo en esa misma combinación (reparto 100 %, semilla `20261131`). Se liberan
-    los cupos `2,1 h` antes del cierre, pero **el margen del criterio queda en
-    `−0,8 h`**: no cubre por completo el retraso de flujo del cigüeñal
-    (`#/trayectorias/desabastecimiento`, clave con `+`).
-  - **Margen por pieza.** El margen del criterio empareja la entrada n-ésima
-    con la salida n-ésima ordenada. Calculado con el retraso real de cada
-    pieza (`margen_por_pieza_h`) cambia entre `-0,38` y `+0,01 h` en los ocho
-    casos y no altera ninguna conclusión. El criterio adoptado sigue siendo el
-    emparejado.
+**Ese resultado solo caracteriza el calendario anterior.** La cobertura
+continua cambia los instantes en que los operarios pueden atender las máquinas
+y, con ello, las colas y el margen. El
+[contraste de doce años](#cobertura-continua-y-alcance-de-la-comparación)
+cumple el criterio con más margen que las oleadas, pero tres semillas no
+sustituyen la campaña. Repetir una semilla de la campaña permite comparar
+calendarios y no añade un año independiente. No se relanza la muestra de
+299 años: haría falta fijar de nuevo la aceptación, modelar las bajas de
+los relevistas y comprobar el suministro. Ninguna de las dos simulaciones
+mide el rechazo real.
 
-  Son tres semillas y los casos probados, no el peor caso posible ni una
-  probabilidad. La combinación de los cortes adicionales es la de menor margen
-  con el corte de la jornada 30; las otras cinco no se han probado con ellos. El
-  plazo se juzga en el año: el retraso con el cliente hasta recuperar un corte
-  se supone cubierto por la existencia de terminado, sin simularlo.
+**El suministro puede cambiar la conclusión.** El
+[balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+distingue entre horas sin camiones y horas de admisión perdidas. Las
+existencias de preformas absorben parte del retraso y las citas normales
+permiten reponer entregas canceladas.
 
-**Coste si se quisiera retomar.** Un año tarda unos 10 min con ocho procesos
-en paralelo. Para un escenario fijado de antemano:
+En el calendario anterior con bajas, los siete años con un corte de admisión
+de 36 h cumplen el criterio y limita el cigüeñal
+(`reposicion-u45.json#/margen_por_corte`). Con dos cortes de 25 h en las
+jornadas 30 y 200 se entregan los cupos, pero faltan 0,8 h para cubrir la
+reserva de flujo (`/trayectorias/desabastecimiento`, clave con `+`). Este
+último caso solo se ensayó con el reparto mecánico del 100 % y la semilla
+`20261131`. Usar el retraso real por pieza en vez de emparejar entradas y
+salidas ordenadas no cambia las conclusiones de esos ocho casos.
 
-| Fiabilidad que se quiere respaldar | Años sin fallos | Años con un fallo admitido | Cálculo sin fallos |
-|---|---:|---:|---:|
-| 95 % | 59 | 93 | 1,5 h |
-| 99 %, el presupuesto de plazo | 299 | 473 | 7 h |
-
-El tiempo se multiplica por cada escenario añadido. Solo compensaría con
-datos de planta para las averías y las bajas, o si la memoria tuviera que
-afirmar una probabilidad. En ese caso se congelaría antes el diseño y se
-fijarían el escenario con bajas, el tamaño de muestra, semillas nuevas y los
-fallos admitidos. Cada año incumplido contaría como fallo, sin sustituirlo
-ni ampliar la muestra después de ver el resultado.
+No se puede descontar el tiempo de corte del nuevo margen sin simular
+la recuperación con cobertura continua. El ensayo anual tampoco comprueba
+que las existencias de terminado cubran las entregas intermedias al cliente.
 
 #### Refuerzo de mantenimiento adoptado
 
@@ -797,7 +803,8 @@ Se mantiene `cov4` con un mecánico, un especialista eléctrico/CNC y dos
 polivalentes por turno. El [contraste de mantenimiento](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
 justificó el refuerzo en el reparto anterior, donde trasladar el preventivo
 a días sin producción no aseguró el plazo con averías solo mecánicas.
-El nuevo año se ensaya con la cobertura elegida.
+El [año con cobertura continua](#corte-anual-con-cupos-exactos) mantiene
+`cov4` y ejecuta el preventivo previsto.
 
 #### Cola de `CUL-02` y ocupación del personal directo
 
@@ -819,20 +826,26 @@ cunas nuevas y las seis de `WIP-CUL-1` (`24` piezas) ocupan `10,8 m²` netos de 
 La espera de preformas se compara con el espacio que queda en `ALM-ENT`.
 De los 29 huecos por encima del mínimo, cuatro corresponden a recogida y
 depósito según [intralogística](intralogistica-automatizada.md). A doce piezas
-por bastidor quedan 300 piezas netas (`plazo-reparto-u45.json#/alm_ent`).
+por bastidor quedan 300 piezas netas
+(`plazo-cobertura-continua-u45.json#/alm_ent`).
 
-Sin bajas el máximo de culata es de cuatro bastidores. Con bajas se llega a
-ocho (`#/casos/c54.5_cov4_r70_s20261130_bajas`).
-El cigüeñal también espera en `ALM-ENT`: llega a 22 bastidores sin bajas y a
-33 con bajas (`reposicion-u45.json#/cola_max_bastidores`). El
+Con cobertura continua, sin bajas el máximo de espera es de cuatro
+bastidores. Con bajas se llega a doce
+(`#/casos/c54.5_cov4_r100_s20261131_bajas`). En las doce trayectorias la
+cola de `CUL-02` permanece en cuatro piezas. El inventario de ciclo de
+culata queda en `120` bastidores (`/reserva_culata`).
+El cigüeñal también espera en `ALM-ENT`. Las colas de
+`reposicion-u45.json#/cola_max_bastidores` corresponden a las oleadas:
+22 bastidores sin bajas y 33 con bajas. El
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
-cruza ambas colas con las entregas y comprueba que caben.
+cruzó esas colas con las entregas; no se ha repetido con el calendario
+nuevo.
 
-La ocupación histórica de cada caso sin bajas figura en `/ocupacion` y
-cargaba a `CUL` las pausas de lavado. Al repetir el ensayo, `Manual` sigue
-incluyendo los reglajes automáticos modelados como manuales. El puesto
-abierto incluye las horas finales tras liberar el cupo. Las esperas de
-sincronización no equivalen a personal retirable.
+La ocupación de cada caso sin bajas figura en `/ocupacion`. Con cobertura
+continua la pausa no detrae horas de puesto. `Manual` sigue incluyendo los
+reglajes automáticos modelados como manuales. El puesto abierto incluye las
+horas finales tras liberar el cupo. Las esperas de sincronización no
+equivalen a personal retirable.
 
 #### Hipótesis y alcance de la evidencia
 
@@ -865,8 +878,9 @@ sincronización no equivalen a personal retirable.
   suministro se mantienen como sensibilidades.
 
 Para comprobar el circuito completo se ejecuta
-`scripts/uv.ps1 run --locked python scripts/simulacion/validar_plazo_reparto_u45.py --nivel0`.
-Se omite `--nivel0` solo para recalcular el año. El balance de posiciones
+`scripts/uv.ps1 run --locked python scripts/simulacion/validar_plazo_cobertura_continua_u45.py --nivel0`.
+Se omite `--nivel0` solo para recalcular el año. El registro de oleadas se
+recalcula con `validar_plazo_reparto_u45.py`. El balance de posiciones
 de `/reserva_culata` se obtiene de los picos guardados y de la cadencia,
 sin volver a simular.
 
