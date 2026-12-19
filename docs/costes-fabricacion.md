@@ -955,6 +955,38 @@ anuales de `2020` a `2023`. Su programa y su parque son distintos, así que solo
 para comprobar el orden de magnitud. El temple de `OP-70` sigue fuera por falta de un
 consumo fiable.
 
+### Estructura de planta y alcance de los proveedores
+
+El cierre publicado sirve de referencia para comparar los
+[mandos de sección](mandos-turno.md), la [ingeniería de proceso](ingenieria-planta.md)
+y los [servicios generales](servicios-planta.md). Sus incrementos se mantienen
+separados hasta comprobar el encaje en planta y consolidar la plantilla.
+El coordinador de turno sigue en la nómina de taller. La garita y el registro
+de camiones permanecen juntos en `/partidas/acceso_y_seguridad`. Recibir a
+una visita concertada en oficinas es una actividad distinta.
+
+Como referencia del reparto de tareas, [USA Group](https://usagroup.es/jobs/process-engineers-mserrano/)
+asigna a ingeniería de proceso la definición de herramientas y utillajes para
+nuevas referencias. [CMZ](https://www.cmz.com/es/ingenieria/) ofrece apoyo en
+procesos, programación CAD/CAM, automatización y formación. La disponibilidad
+comercial de ese apoyo no demuestra que esté incluido en cada máquina.
+En la [integración de las 28 máquinas](#integración-y-útiles-de-las-28-máquinas)
+ya se presupuesta asistencia del proveedor para ajustar interfaces y probar
+programas con pieza. La carga interna de arranque se limita al trabajo propio
+de definición, coordinación y aceptación. Si el mismo personal lo ejecuta
+dentro de su jornada, esas horas reducen su capacidad para mejoras y no
+generan una segunda nómina.
+
+Para estimar la prevención externa se toma como referencia histórica el
+[pliego del Ayuntamiento de Fraga, p. 5](https://contrataciondelestado.es/wps/wcm/connect/PLACE_es/Site/area/docAccCmpnt?DocumentIdParam=22f521eb-8a1d-4207-8ba5-731466a91d7d&cmpntname=GetDocumentsById&source=library&srv=cmpnt#page=5).
+El máximo mensual sin IVA por trabajador comprende 3,28 € de gestión y
+servicio ajeno, 4,59 € de reconocimiento y 2,53 € de vigilancia colectiva.
+Se aplica como sensibilidad a la plantilla propia, excluyendo contratas y
+visitas. La persona interna organiza el acceso, coordina con los mandos y
+sigue las acciones. La estimación externa corresponde al servicio
+especializado. El pliego municipal de 2022–2024 no determina la modalidad
+preventiva ni el precio de las evaluaciones específicas del taller.
+
 ## Orden de desarrollo posterior
 
 Cada bloque indica qué cubre su estimación y qué queda fuera. Se emplean
