@@ -579,6 +579,59 @@ del `1 %`. La cesión de `CUL` a cigüeñal está incluida en esa cobertura
 mide cómo influyen la secuencia de pérdidas y la recuperación entre turnos en
 el plazo.
 
+### Mando durante el turno
+
+El [encargado de producción de Ford en Valencia](https://www.careers.ford.com/en/job/valencia/process-coach-encargado-de-produccion/48560/101993475888)
+coordina arranques, cambios de turno e incidencias con los servicios técnicos.
+En la [planta de motores de Windsor](https://www.careers.ford.com/en/job/windsor/team-manager-production/48560/102948735248)
+Ford atribuye al responsable de producción el seguimiento de estándares y el
+desarrollo del equipo. Ninguna de las dos descripciones fija un tamaño de grupo.
+El [Lean Enterprise Institute](https://www.lean.org/lexicon-terms/team-leader/)
+describe en Toyota un líder de apoyo por cada cinco a ocho trabajadores,
+sin puesto productivo fijo, que puede sustituir a operarios y atender paradas.
+Su función carece de autoridad disciplinaria. Por tanto, el reparto de U-45
+por cada diez personas es una hipótesis para comparar con la división física.
+
+El [XX Convenio de SEAT, arts. 94 y 106](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-15862)
+distingue entre operarios, portavoz y supervisor. Ajusta el tamaño del equipo
+a las tareas y contabiliza el tiempo que dedica el portavoz a su función.
+Los [relevos para mantener la instalación en marcha](#descanso-y-rotación-dentro-del-turno)
+se acuerdan por separado. Asignar esa cobertura al supervisor de U-45
+exigiría identificar quién atiende los avisos mientras ocupa la máquina.
+
+Los convenios españoles que sí acotan el tamaño del grupo describen otra
+función. En el [XVIII Convenio de Ford España, art. 37](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-16164)
+el jefe de equipo mantiene su puesto y controla de 3 a 15 operarios bajo
+un supervisor. En [Renault España, art. 52.K](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-17751)
+realiza trabajo manual y dirige de 3 a 8 personas. El
+[XV Convenio de Stellantis Zaragoza, art. 45, p. 41 del PDF](https://www.stellantis.com/content/dam/stellantis-corporate/public-disclosures/es/saragoza/15_Convenio_Colectivo_2023-2027_VDEF_NUEVO_ART_45.pdf)
+prevé que la pausa la cubra el pausero o quien releva dentro del equipo.
+En U-45 se mantiene el relevo específico mientras se compara la supervisión
+dedicada. Aplicar una jefatura productiva exigiría medir qué parte del ciclo
+queda libre para dirigir al equipo.
+
+El coordinador de la plantilla de partida ejerce la jefatura general en
+mañana, tarde y noche. El [organigrama por secciones](mandos-turno.md)
+compara los puestos adicionales. En el cambio de turno, quien entrega la
+jefatura comunica las paradas, los lotes retenidos, las sustituciones en
+curso y las maniobras pendientes. Quien recibe confirma qué responsable
+atiende cada aviso abierto.
+
+Durante la pausa del coordinador, el relevista de utillaje y coordinación
+asume esa autoridad tras la entrega. La sustitución recíproca del
+[cuadrante de partida](../scripts/plantilla/cuadrante_anual_u45.py)
+y el líder de célula previsto en la
+[matriz de polivalencia](../scripts/plantilla/programacion_turnos_u45.py)
+no aportan dos reservas adicionales. Si falta el titular y su sustituto ya
+dirige el turno, hace falta otra persona habilitada y libre para relevarlo.
+
+Ante dos avisos simultáneos, cada sección asegura su puesto y comunica el
+alcance a jefatura. Si ambas precisan al mismo especialista, jefatura da
+prioridad al riesgo para las personas, después a la contención del producto
+afectado y por último al plazo. La segunda intervención espera con la
+operación afectada detenida si no puede continuar en condiciones seguras.
+Calidad conserva la decisión sobre la liberación del lote.
+
 ### Relevistas de pausa
 
 Para estudiar el encaje de la planta se propone mantener las zonas de
