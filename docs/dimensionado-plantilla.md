@@ -1,7 +1,7 @@
 # Dimensionado de la plantilla de la simulación
 
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
-y **plantilla total en nómina**. Para `U-45` se requieren
+y **plantilla total en nómina**. La referencia automática de `U-45` requiere
 **89 puestos simultáneos**, con [79 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
 y diez indirectos tras la [automatización intralogística](intralogistica-automatizada.md)
 y el [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4).
@@ -15,7 +15,8 @@ Para estudiar el encaje de la plantilla ampliada, el
 combina los [mandos](mandos-turno.md), la [ingeniería](ingenieria-planta.md)
 y los [servicios generales](servicios-planta.md). En su salida, cada clave de
 `/casos` indica la carga de ingeniería, los mandos por turno y la modalidad
-de limpieza. Para P07 se propone contrastar `base_10_externa` y
+de limpieza. El [contraste de presencia](../scripts/distribucion_planta/conciliar_dotacion_p07.py)
+parte de `base_10_externa` y
 `base_10_propia` con los mismos espacios de trabajo y descanso.
 Los escenarios de seis mandos permiten comprobar cuánto depende la
 ocupación de la supervisión elegida.
@@ -23,8 +24,34 @@ ocupación de la supervisión elegida.
 Las puntas se calculan por separado. De 09:00 a 13:00 pueden coincidir
 oficinas, visitas y taller. De 14:00 a 16:00 sigue el personal de oficina
 con el turno de tarde. Por la noche se mantienen limpieza y vigilancia.
-P07 debe comprobar además el intercambio de turnos, el refuerzo temporal
-de arranque y las contratas que acudan a intervenciones concretas.
+El [encaje en planta](distribucion-planta.md#encaje-de-la-plantilla-ampliada)
+estudia por separado el intercambio y el refuerzo temporal de arranque.
+Las contratas de intervención puntual requieren comprobar su coincidencia.
+
+**Conciliación por turno.** En la salida del contraste, bajo
+`casos/<flota>/<limpieza>`, se retiran los titulares y relevistas de
+conducción de P02 y se incorpora cada grupo de P05 una sola vez. Las claves
+`competencias_p02_sin_conductores` y `competencias_manutencion` identifican
+quién puede dar el relevo. Los diez mandos se añaden al taller. El coordinador
+ya está incluido. Se contrasta la nómina con la demanda de taquillas de P07
+sumando oficinas y excluyendo la limpieza contratada. Vigilancia, visitas y
+personal de la contrata cuentan para presencia, fuera de la nómina propia.
+
+Para presupuestar las retráctiles tripuladas se toman relevos separados
+hasta demostrar el recorrido entre almacenes. Con limpieza externa se
+requieren 93 titulares de taller y 21 relevistas por turno, más diez mandos,
+y 468 personas en nómina incluida la oficina
+(`tripulado_relevos_almacenes_separados/externa`). Los aforos de mañana,
+tarde y noche de `aforo_por_turno` coinciden con P07 en ambas modalidades
+de limpieza. La contrata presta el servicio previsto con dos personas por
+la mañana y una por la tarde y por la noche. Su plantilla real se desconoce.
+
+El cuadrante de titulares y los calendarios de relevistas y mandos comprueban
+por separado turnos, descansos y disponibilidad de días para vacaciones.
+El encaje numérico no asigna las fechas de disfrute ni prueba que haya un
+sustituto habilitado ante cada baja. Tampoco asigna las entregas de cada
+competencia a los ocho grupos de acceso. Una ausencia de relevista puede
+afectar sucesivamente a todos los puestos de su secuencia.
 
 Para avanzar con el modelo existe además una **cobertura conservadora
 ejecutable H-RES-01**: reserva personas durante todo el ciclo y la preparación,

@@ -390,8 +390,10 @@ prever 18 duchas, 11 inodoros de taller, cuatro urinarios y 16 lavabos,
 además de la cabina de visitas (`dotacion_taller/requerida`). Con almacén
 automático y dos conductores, los mismos diez mandos y ocho grupos dejan
 40,6 m² de margen total y no exigen mover tabiques por superficie. Sí se
-deben completar los aparatos y las taquillas. En P08 valorar cada alternativa
-por separado, con fontanería, ventilación, divisiones y mobiliario. Si la
+deben completar los aparatos y las taquillas. El
+[coste de equipamiento](costes-fabricacion.md#equipamiento-adicional-de-sup-08)
+separa ambas alternativas. Quedan por medir las redes, la ventilación,
+las divisiones y el mobiliario auxiliar. Si la
 altura, los pasos accesibles o el cuadrante impiden esa distribución, volver
 a medir el déficit antes de ampliar.
 

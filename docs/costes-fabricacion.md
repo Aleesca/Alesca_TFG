@@ -959,8 +959,9 @@ consumo fiable.
 
 El cierre publicado sirve de referencia para comparar los
 [mandos de sección](mandos-turno.md), la [ingeniería de proceso](ingenieria-planta.md)
-y los [servicios generales](servicios-planta.md). Sus incrementos se mantienen
-separados hasta comprobar el encaje en planta y consolidar la plantilla.
+y los [servicios generales](servicios-planta.md). La
+[conciliación de plantilla](dimensionado-plantilla.md) distingue entre
+la presencia en planta y la nómina de cada modalidad de limpieza.
 El coordinador de turno sigue en la nómina de taller. La garita y el registro
 de camiones permanecen juntos en `/partidas/acceso_y_seguridad`. Recibir a
 una visita concertada en oficinas es una actividad distinta.
@@ -1027,7 +1028,7 @@ No se debe volver a cargar el primer año de SLA ni la formación general ya
 presupuestada; habría que cotizar las renovaciones posteriores si se eligiese
 esta familia.
 
-Para P08, conservar los precios de KNAPP y SAFELOG como
+El cierre conserva los precios de KNAPP y SAFELOG como
 referencias públicas de producto, sin extrapolarlos a los vehículos concretos
 ni sumarlos al coste de implantación. Para U-45 quedan sin precio público y
 dependen de oferta a medida el levantamiento y mapa, ingeniería de rutas y
@@ -1047,6 +1048,33 @@ total de implantación ni un coste anual comparativo. AGVE confirma que Wi-Fi,
 servidor/controlador, MES/PLC, puertas y pavimento afectan al coste y recomienda
 dos preventivos al año, pero tampoco publica precios
 ([AGVE Italia](https://www.agve.it/costo-di-un-carrello-agv/)).
+
+### Equipamiento adicional de SUP-08
+
+El [cálculo de dotación](../scripts/distribucion_planta/valorar_dotacion_p07.py)
+aplica `TARIFAS` al exceso de cada elemento sobre la dotación de diseño de
+[P07](distribucion-planta.md#encaje-de-la-plantilla-ampliada). Se supone que
+la partida original de nave cubre esa dotación. Una oferta que ya incluyera
+el incremento obligaría a retirarlo. En limpieza externa se reserva el mismo
+número de taquillas que con personal propio hasta conocer la rotación real.
+
+Precios unitarios de referencia sin IVA, consultados el 19 de diciembre de 2026.
+
+| Elemento | €/ud | Alcance |
+|---|---:|---|
+| [Taquilla de ropa limpia y sucia](https://tustaquillas.com/taquillas-metalicas/taquilla-de-ropa-limpia-y-ropa-sucia) | 165,00 | Una puerta y división interior, 40 × 50 cm en planta. Transporte aparte. |
+| [Plato de ducha](https://carm.generadordeprecios.info/rehabilitacion/Senalizacion_y_equipamiento/Aparatos_sanitarios/Duchas/Plato_de_ducha_de_porcelana_sanitaria_0_0_0_0_0_1_0_0_0.html) | 192,50 | Porcelana de 80 × 80 cm, desagüe, sifón, sellado y colocación. Referencia de rehabilitación en Murcia, sin grifería ni cabina. |
+| [Inodoro](https://generadordeprecios.info/obra_nueva/Senalizacion_y_equipamiento/Aparatos_sanitarios/Inodoros/SAI005_Inodoro_con_tanque_bajo__de_porcela_0_0_0_1_0_0_0.html) | 438,42 | Tanque bajo, asiento, mecanismo y colocación. |
+| [Urinario](https://generadordeprecios.info/obra_nueva/Senalizacion_y_equipamiento/Aparatos_sanitarios/Urinarios/Urinario_de_porcelana_sanitariac26_0.html) | 266,66 | Grifería temporizada, sifón y colocación. |
+| [Lavabo](https://generadordeprecios.info/obra_nueva/Senalizacion_y_equipamiento/Aparatos_sanitarios/Lavabos/SAL045_Lavabo_con_pedestal__de_porcelana_sc17_0.html) | 155,86 | Pedestal, sifón, sellado y colocación. |
+
+Las partidas de CYPE estiman costes directos. Quedan fuera las redes de
+fontanería y ventilación, las divisiones, los acabados y las adaptaciones
+accesibles. El caso tripulado con relevos separados requiere trasladar
+3,3 m² de vestuario a los recintos húmedos. La alternativa automática con
+dos conductores cabe por superficie sin ese traslado. Ambas dependen del
+relevo en ocho grupos y del reparto interior. Se mantiene la envolvente
+sin presupuestar una ampliación ni dar por resueltas las maniobras de almacén.
 
 ## Orden de desarrollo posterior
 
