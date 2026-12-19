@@ -134,6 +134,10 @@ def calcular():
             + mandos
         )
         n = turno_sin_limpieza + limpieza["presencia_por_turno"][0]
+        relevistas = rel.desfases_turno(
+            [g["relevistas_por_turno"] for k, g in p02["grupos"].items() if k != "conductores"]
+            + [g["relevistas_por_turno"] for g in grupos]
+        )
         escenarios = {}
         for nombre, desfases, entrega in [
             (
@@ -148,12 +152,14 @@ def calcular():
             ),
             ("coincidencia", (0,), n),
         ]:
-            punta = sup.simular_relevo(n, entrega, 10, desfases)["punta_simultanea"]
+            personas = sup.desfases_personas(n, desfases, relevistas)
+            punta = sup.simular_relevo(n, entrega, 10, personas)["punta_simultanea"]
             vest = sup.requisitos_vestuario(punta["vestuario"])
-            cola = cola_duchas(n, desfases, entrega)
+            cola = cola_duchas(n, personas, entrega)
             capacidad_tornos = sup.TORNOS_POR_SENTIDO * sup.PERSONAS_POR_TORNO_MIN
             escenarios[nombre] = {
                 "desfases_min": list(desfases),
+                "desfases_relevistas_min": relevistas,
                 "punta_sin_cola_ducha": punta,
                 "vestuario_m2": vest,
                 "deficit_duchas_simultaneas": max(

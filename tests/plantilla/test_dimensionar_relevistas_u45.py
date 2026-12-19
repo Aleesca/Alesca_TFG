@@ -2,25 +2,43 @@ from collections import defaultdict
 from itertools import pairwise
 
 import dimensionar_relevistas_u45 as rel
+import pytest
 
 
-def test_secuencia_cubre_titulares_sin_duplicar_relevista_ni_recortar_pausa():
-    filas = rel.secuencia(43)
-    por_relevista = defaultdict(list)
-    for fila in filas:
-        fases = [fila[nombre] for nombre, _ in rel.FASES]
-        assert all(a[1] == b[0] for a, b in pairwise(fases))
-        assert fila["pausa_titular"][1] - fila["pausa_titular"][0] == 20
-        por_relevista[fila["relevista"]].append((fases[0][0], fases[-1][1]))
-    assert len(por_relevista) == 7
-    assert all(
-        a[1] <= b[0]
-        for intervalos in por_relevista.values()
-        for a, b in pairwise(intervalos)
-    )
-    fin = rel.VENTANA_INICIO + rel.CAPACIDAD * rel.SLOT
-    assert max(f["viaje_retorno"][1] for f in filas) <= fin
-    assert fin + 2 * rel.VIAJE_TITULAR + rel.PAUSA <= 8 * 60
+def test_capacidad_de_cada_esquema_con_el_desfase_de_relevistas():
+    assert rel.capacidad(rel.PAUSAS) == 3
+    assert rel.capacidad(rel.ALTERNATIVA) == 4
+    assert rel.duracion(4, rel.PAUSAS) > rel.libre()
+
+
+@pytest.mark.parametrize("pausas", [rel.PAUSAS, rel.ALTERNATIVA])
+def test_secuencia_sin_solapes_con_pausas_integras_dentro_de_las_franjas(pausas):
+    sec = rel.secuencia(43, pausas)
+    ocupado = defaultdict(list)
+    for fila in sec["titulares"]:
+        assert [r["pausa_titular"][1] - r["pausa_titular"][0] for r in fila["rondas"]] == list(pausas)
+        for ronda in fila["rondas"]:
+            fases = list(ronda.values())
+            assert all(a[1] == b[0] for a, b in pairwise(fases))
+            ocupado[fila["relevista"]].append((fases[0][0], fases[-1][1]))
+            assert rel.FRANJA_SIN_PAUSA <= ronda["pausa_titular"][0]
+            assert ronda["pausa_titular"][1] <= rel.TURNO - rel.FRANJA_SIN_PAUSA
+    for numero, propias in enumerate(sec["relevistas"], 1):
+        assert [p["pausa"][1] - p["pausa"][0] for p in propias] == list(pausas)
+        ocupado[numero] += [(p["ida"][0], p["vuelta"][1]) for p in propias]
+    assert len(ocupado) == -(-43 // rel.capacidad(pausas))
+    for numero, intervalos in ocupado.items():
+        intervalos.sort()
+        assert all(a[1] <= b[0] for a, b in pairwise(intervalos))
+        # Franja propia del relevista (40 min libres de pausa en sus extremos) y reparto de la holgura.
+        inicio, fin = rel.ventana(numero - 1)
+        assert intervalos[0][0] == inicio
+        assert fin - len(pausas) * len(sec["titulares"]) <= intervalos[-1][1] <= fin
+
+
+def test_el_relevista_con_menos_titulares_reparte_sus_rondas_por_toda_la_franja():
+    ultimo = rel.secuencia(43)["titulares"][-1]
+    assert rel.intervalos_titular(ultimo)[1] <= 190
 
 
 def test_separacion_y_polivalencia_conservan_todos_los_puestos():
@@ -37,3 +55,13 @@ def test_separacion_y_polivalencia_conservan_todos_los_puestos():
                 g["cuadrante_adicional"]["reserva_ausencias"]["personas_fuera_limites"]
                 == 0
             )
+
+
+def test_la_reserva_de_titulares_solo_reduce_los_huecos_de_relevista():
+    bajas = rel.bajas_relevistas(rel.calcular())["grupos"]
+    for g in bajas.values():
+        assert (
+            g["con_reserva_titulares"]["turnos_con_hueco_pct"]
+            <= g["solo_grupo"]["turnos_con_hueco_pct"]
+        )
+    assert sum(g["cubiertos_por_reserva_titulares_ano_media"] for g in bajas.values()) > 0

@@ -48,11 +48,11 @@ incorpora la tercera contrapesada. La inversión de integración se presupuesta
 aparte. Las licencias de las cinco unidades solo se mantienen en automático.
 
 Con los [relevos por competencia](dimensionado-plantilla.md#relevistas-de-pausa),
-la anualidad parcial tripulada es de 1.105.637,41 € si se comparte el relevo
+la anualidad parcial tripulada es de 1.193.629,51 € si se comparte el relevo
 y de 1.222.960,21 € con relevos independientes
 (`economia/tripulado_*/anualidad_parcial_referencia_eur`). Frente al primer
 caso, el límite de sobrecoste inicial conjunto de las cinco autónomas es
-5.129.953 € con dos conductores residuales y 3.936.325 € con tres. Los
+6.009.874 € con dos conductores residuales y 4.816.246 € con tres. Los
 límites suponen que la automatización no introduce otros gastos diferenciales.
 P06 debe descontar de ese margen las adaptaciones e integración específicas
 y considerar por separado las diferencias anuales de soporte, energía,

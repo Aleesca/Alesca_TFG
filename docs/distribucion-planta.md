@@ -317,8 +317,8 @@ con relevos independientes sirve de límite de espacio hasta comprobar el
 desplazamiento entre almacenes.
 
 Con diez mandos, la referencia automática de dos conductores alcanza
-169, 148 y 120 personas en el recinto por la mañana, tarde y noche. El
-tripulado con relevos independientes alcanza 175, 154 y 126
+185, 164 y 136 personas en el recinto por la mañana, tarde y noche. El
+tripulado con relevos independientes alcanza 191, 170 y 142
 (`presencia_por_turno`). Son máximos fuera del relevo. Incluyen vigilancia
 en garita y limpieza aunque se externalicen. Se cuentan oficinas de 08 a 16 h
 y hasta 20 visitantes de 09 a 13 h. No se han reservado plazas adicionales
@@ -340,8 +340,11 @@ puestos en arranque. Los aseos de P2 admiten el escenario con visitas
 de PB se incluye en el balance sanitario inferior.
 
 En `comedor` se contrastan dos servicios de 84 plazas con una comida por
-persona de taller, limpieza y oficinas. En el caso más exigente son 166
-servicios en arranque. Reservar las comidas de visitas por separado y
+persona de taller, limpieza y oficinas. En el caso más exigente son 182
+servicios en arranque y 170 en operación: faltan 14 y 2 (`margen_arranque`
+y `margen_operacion` de `tripulado_relevos_almacenes_separados`). La
+referencia automática de dos conductores cabe en operación (+4) y le faltan
+8 en arranque. Reservar las comidas de visitas por separado y
 organizar el descanso del vigilante con sustitución. Para servir al resto
 se necesitan tandas compatibles con las pausas de P02 y con el tiempo de
 ida y vuelta de cada puesto. La capacidad diaria no garantiza esa secuencia.
@@ -353,11 +356,15 @@ documentaron entradas en dos grupos y salidas por tandas hacia vestuarios
 ([La Tribuna de Automoción, PDF pp. 13 y 15](https://www.feneval.com/wp-content/uploads/2020/05/Tribuna-de-la-automocion.pdf#page=13)).
 Eran medidas excepcionales. Aquí se comparan la entrega simultánea, los
 cuatro grupos iniciales y ocho cada diez minutos de −35 a +35. Estos grupos
-son de cambio de turno y no sustituyen a los relevistas de pausa.
+son de cambio de turno y no sustituyen a los relevistas de pausa. Los
+relevistas entran desfasados de −56 a +56 min
+(`relevistas-pausa-u45.json#/zonas_separadas/hipotesis/desfases_relevistas_min`).
+Eso reduce las puntas del cambio de turno, pero no resuelve duchas ni
+taquillas.
 
 Las 373 taquillas previstas resultan insuficientes incluso escalonando.
-Con diez mandos y limpieza propia faltan 50 en la referencia automática y
-72 en el tripulado con relevos independientes (`taquillas/margen`). Se cuenta
+Con diez mandos y limpieza propia faltan 105 en la referencia automática y
+127 en el tripulado con relevos independientes (`taquillas/margen`). Se cuenta
 una por persona de la nómina de taller con reserva, mandos y limpieza.
 Si se externaliza la limpieza, añadir a `contrata/demanda_sin_limpieza` la
 plantilla efectiva de la contrata que requiera cambio de ropa. No se asigna
@@ -373,24 +380,28 @@ circulación y accesibilidad antes de contratar obra.
 
 **Cambio mínimo propuesto.** Conservar la envolvente y ensayar ocho grupos
 antes de ampliar. En el caso de diez mandos y relevos de almacén separados,
-la coincidencia completa exigiría 91,7 m² adicionales incluso contando solo
-las taquillas nuevas. Con cuatro grupos sobran 28,3 m² en esa lectura, pero
-faltan 46,3 m² al reservar todas las huellas. Con ocho grupos y huella
-completa quedan **25,7 m²** en el conjunto de los tres recintos
+la coincidencia completa exigiría 76,7 m² adicionales incluso contando solo
+las taquillas nuevas. Con cuatro grupos sobran 41,3 m² en esa lectura, pero
+faltan 33,3 m² al reservar todas las huellas. Con ocho grupos y huella
+completa quedan **8,7 m²** en el conjunto de los tres recintos
 (`relevo/ocho_grupos/variantes/completa`). El balance local requiere obra.
 
 | Recinto en ese caso | Disponible | Requerido | Margen |
 | --- | ---: | ---: | ---: |
-| Vestuarios con taquillas | 230 m² | 201 m² | +29 m² |
-| Duchas | 80 m² | 81 m² | −1 m² |
-| Aseos con cabina de visitas | 80 m² | 82,3 m² | −2,3 m² |
+| Vestuarios con taquillas | 230 m² | 206 m² | +24 m² |
+| Duchas | 80 m² | 90 m² | −10 m² |
+| Aseos con cabina de visitas | 80 m² | 85,3 m² | −5,3 m² |
 
-Se propone trasladar 3,3 m² de vestuarios a los dos recintos húmedos y
-prever 18 duchas, 11 inodoros de taller, cuatro urinarios y 16 lavabos,
-además de la cabina de visitas (`dotacion_taller/requerida`). Con almacén
-automático y dos conductores, los mismos diez mandos y ocho grupos dejan
-40,6 m² de margen total y no exigen mover tabiques por superficie. Sí se
-deben completar los aparatos y las taquillas. El
+Duchas y aseos no caben en su recinto. Se propone trasladar 15,3 m² de
+vestuarios a los dos recintos húmedos (`reasignacion_minima_m2`) y prever 20
+duchas, 11 inodoros de taller, cuatro urinarios y 18 lavabos, además de la
+cabina de visitas (`dotacion_taller/requerida`). Con ocho grupos, la punta
+simultánea supera en cuatro las 16 duchas existentes
+(`relevo/ocho_grupos/deficit_duchas_simultaneas`). Con almacén automático y
+dos conductores, los mismos diez mandos y ocho grupos dejan 25,1 m² de margen
+total, pero duchas (−5,5 m²) y aseos (−3,8 m²) también quedan en déficit
+local y exigen reasignar 9,3 m² de vestuarios. Hay que completar los aparatos
+y las taquillas. El
 [coste de equipamiento](costes-fabricacion.md#equipamiento-adicional-de-sup-08)
 separa ambas alternativas. Quedan por medir las redes, la ventilación,
 las divisiones y el mobiliario auxiliar. Si la
@@ -401,9 +412,9 @@ Para dimensionar cada vestuario se toma su mayor ocupación entre 70/30 y
 50/50. Se reparte la entrega presencial proporcionalmente y se supone que
 todos se duchan, que esperan dentro del vestuario y que cada ducha accesible
 puede entrar en servicio. En el caso tripulado anterior, la espera máxima
-con reparto 70/30 baja de 16 a 8 minutos al pasar de cuatro a ocho grupos
+con reparto 70/30 baja de 8 a 3 minutos al pasar de cuatro a ocho grupos
 (`repartos`). Las entradas de la simulación agregada de ocho grupos dejan
-44 pasos/min de margen frente a 60 por sentido. La coincidencia completa
+46 pasos/min de margen frente a 60 por sentido. La coincidencia completa
 rebasa esa capacidad de entrada. Es necesario asignar personas y competencias
 a los grupos y comprobar las llegadas reales a tornos.
 
@@ -412,16 +423,17 @@ a los grupos y comprobar las llegadas reales a tornos.
 El relevo de las 14 h incluye oficinas y se separa de las visitas. Se usa
 la dotación de limpieza de la mañana en ambos lados del relevo como cota
 conservadora. Con ocho grupos, un coche por persona y sumando las puntas
-por sexo aunque no coincidan, se necesitan como máximo 239 plazas en
-operación y 251 en arranque. Quedan **22 plazas** en arranque aun si la
+por sexo aunque no coincidan, se necesitan como máximo 246 plazas en
+operación y 258 en arranque. Quedan **15 plazas** en arranque aun si la
 acera reduce la oferta a 273 (`repartos/*/parking_cota_superior`).
 No se justifica ampliar por ese escenario.
 
 Si se exige reservar plazas para dos turnos completos más visitas, el caso
-tripulado de diez mandos y relevos independientes llega en arranque a 270
-plazas con el reparto modal de 0,85 y a 313 con un coche por persona
-(`parking_arranque_12_temporales`). Para cubrir las 313 plazas habría
-que recurrir a la banda de 334 entre las dos bandas estudiadas.
+tripulado de diez mandos y relevos independientes no cabe en 273 plazas.
+Llega en arranque a 297 plazas con el reparto modal de 0,85 y a 345 con un
+coche por persona (`parking_arranque_12_temporales`). Faltan 24 y 72 plazas.
+En operación faltan 14 y 60 (`parking/<alfa>/margen_273`). La banda de 334
+absorbe las 297 plazas, pero no las 345: faltan 11.
 La [especificación de parcela](../specs/especificacion-parcela.md#implantación-exterior)
 separa el itinerario de visitas del registro de camiones. Se conservan las
 [cuatro esperas de I-12](#jornada-punta-del-frente-oeste-u-45-com).

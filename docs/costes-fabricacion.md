@@ -1078,8 +1078,8 @@ Precios unitarios de referencia sin IVA, consultados el 19 de diciembre de 2026.
 Las partidas de CYPE estiman costes directos. Quedan fuera las redes de
 fontanería y ventilación, las divisiones, los acabados y las adaptaciones
 accesibles. El caso tripulado con relevos separados requiere trasladar
-3,3 m² de vestuario a los recintos húmedos. La alternativa automática con
-dos conductores cabe por superficie sin ese traslado. Ambas dependen del
+15,3 m² de vestuario a los recintos húmedos y la alternativa automática con
+dos conductores, 9,3 m². Ambas dependen del
 relevo en ocho grupos y del reparto interior. Se mantiene la envolvente
 sin presupuestar una ampliación ni dar por resueltas las maniobras de almacén.
 
@@ -1093,7 +1093,7 @@ dotaciones de manutención con limpieza propia o externa.
 
 **Referencia para presupuestar.** Con retráctiles tripuladas, relevos
 separados en entrada y terminado y limpieza externa, la estimación parcial
-es de **118.954.492,88 €/año** para **468 personas propias**
+es de **120.533.343,29 €/año** para **523 personas propias**
 (`/casos/tripulado_relevos_almacenes_separados_externa`, claves
 `total_eur_ano` y `plantilla_propia`). Es la opción que permite valorar las
 cinco retráctiles sin suponer que un único relevista alcanza ambos almacenes.

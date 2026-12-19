@@ -12,18 +12,19 @@ una exigencia normativa ni una capacidad demostrada.
 ## Recuento y alternativas
 
 Se cuentan personas simultáneas bajo supervisión, no puestos ocupados: los
-79 titulares directos y 15 relevistas de producción, incluidos aunque estén
-cubriendo una pausa. Se excluyen del reparto los cuatro relevistas de servicios,
-los diez titulares indirectos (incluido el coordinador) y los propios mandos; su mando
-funcional se trata aparte. Los 94 subordinados se distribuyen sin duplicaciones:
-50 en culata y lavado (43 titulares y 7 relevistas), 10 en recepción común,
-15 en tapa y 19 en cigüeñal. La división interna de cada grupo de culata es
+79 titulares directos y 30 relevistas de producción, incluidos aunque estén
+cubriendo una pausa. Se excluyen del reparto los cinco relevistas de servicios
+(mantenimiento 2, conductores 1, calidad 1, utillaje y coordinación 1), los diez
+titulares indirectos (incluido el coordinador) y los propios mandos; su mando
+funcional se trata aparte. Los 109 subordinados se distribuyen sin duplicaciones:
+58 en culata y lavado (43 titulares y 15 relevistas), 11 en recepción común,
+18 en tapa y 22 en cigüeñal. La división interna de cada grupo de culata es
 provisional: el reparto existente no asigna sus 41 titulares a bahías concretas.
 
 | Opción | Culata y lavado | Recepción común | Tapa | Cigüeñal | Mandos nuevos |
 | --- | --- | --- | --- | --- | --- |
-| Por personas | 5 grupos de 10 | 1 grupo de 10 | 2 grupos de 7 y 8 | 2 grupos de 8 y 11 | 10 |
-| Por zonas | 3 grupos de 16, 17 y 17 | 1 grupo de 10 | 1 grupo de 15 | 1 grupo de 19 | 6 |
+| Por personas | 5 grupos de 11 y 12 | 1 grupo de 11 | 2 grupos de 9 | 2 grupos de 10 y 12 | 10 |
+| Por zonas | 3 grupos de 19, 19 y 20 | 1 grupo de 11 | 1 grupo de 18 | 1 grupo de 22 | 6 |
 
 En el [plano U-45](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py)
 se propone distribuir los avisos de culata por orden de proceso. Con cinco
@@ -72,18 +73,20 @@ de titulares según su propia secuencia, sin reservarlos además para mando.
 Los mandos se numeran de izquierda a derecha en la tabla y por orden de
 grupo dentro de cada columna. En la opción de diez, M9 atiende OP-10/120/130/140
 y M10 las zonas OP-20/60/110, OP-30/50/100 y OP-70/80/90. En la de seis, M6
-recibe los avisos de las cuatro. A jefatura reportan los mandos y las 13
-personas de servicios, incluidos sus relevistas, por lo que tiene 23 o 19
+recibe los avisos de las cuatro. A jefatura reportan los mandos y las 14
+personas de servicios, incluidos sus relevistas, por lo que tiene 24 o 20
 personas a cargo, respectivamente. El desglose se consulta en la salida del
 [cálculo](../scripts/plantilla/comprobar_mandos_u45.py),
 `/opciones/{10,6}/organigrama`.
 
 Las parejas M1–M2, M3–M4 y M5–M6 se amplían con M7–M8 y M9–M10 en la
-opción de diez. El primero de cada pareja sale en el bloque 90–126 y el
-segundo en el 126–162, en minutos desde el comienzo del turno, con los
+opción de diez. Cada pareja toma tres rondas de pausa (10, 20 y 10 min)
+repartidas en la franja 40–440, en minutos desde el comienzo del turno, con los
 tiempos de entrega, marcha y descanso de [P02](dimensionado-plantilla.md#relevistas-de-pausa).
-El compañero asume ambos grupos. Con seis mandos, M5–M6 reúne hasta 34
-personas entre tapa y cigüeñal. Con diez, el máximo baja a 20. Si hay una
+M1 sale en 40–66, 166–202 y 312–338. M2 sale en 103–129, 239–275 y 375–401.
+El máximo entre pausas de un mando es de 110 min. El compañero asume ambos
+grupos. Con seis mandos, M5–M6 reúne hasta 40
+personas entre tapa y cigüeñal. Con diez, el máximo baja a 24. Si hay una
 incidencia abierta se retrasa el relevo hasta confirmar la entrega. Una baja
 requiere activar la reserva habilitada antes de aplicar estas parejas.
 Sin sustituto disponible no se garantiza la pausa ni la atención simultánea.

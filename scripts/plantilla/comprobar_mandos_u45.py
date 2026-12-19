@@ -1,5 +1,6 @@
 """Contraste anual orientativo de mandos sobre el calendario de referencia U-45."""
 
+import itertools
 import json
 import math
 from collections import Counter
@@ -13,7 +14,7 @@ import reparto_u45 as reparto
 
 def organigrama(puestos, roles):
     definiciones = rel.grupos_base(roles)
-    relevistas = {k: math.ceil(n / rel.CAPACIDAD) for k, (n, _) in definiciones.items()}
+    relevistas = {k: math.ceil(n / rel.capacidad(rel.PAUSAS)) for k, (n, _) in definiciones.items()}
     cig = {g: reparto.DOTACION[g] + relevistas[g.lower()] for g in reparto.ZONAS_CIG}
     cul = (
         reparto.DOTACION["CUL"]
@@ -43,29 +44,29 @@ def organigrama(puestos, roles):
         for i, (nombre, n) in enumerate(grupos)
     ]
     parejas = []
-    inicio = rel.VENTANA_INICIO
-    cambio = inicio + rel.SLOT
     for i in range(0, puestos, 2):
         a, b = mandos[i : i + 2]
-        parejas.append(
-            {
-                "mandos": [a["mando"], b["mando"]],
-                "pausas": [
-                    {
-                        "mando": a["mando"],
-                        "suplente": b["mando"],
-                        "intervalo_min": [inicio, cambio],
-                        "a_cargo": a["subordinados"] + b["subordinados"],
-                    },
-                    {
-                        "mando": b["mando"],
-                        "suplente": a["mando"],
-                        "intervalo_min": [cambio, cambio + rel.SLOT],
-                        "a_cargo": a["subordinados"] + b["subordinados"],
-                    },
-                ],
-            }
+        pausas, t = [], rel.FRANJA_SIN_PAUSA
+        h = rel.holgura_por_bloque(
+            rel.TURNO - 2 * rel.FRANJA_SIN_PAUSA,
+            2 * sum(rel.FIJO + p for p in rel.PAUSAS),
+            2 * len(rel.PAUSAS),
         )
+        for ronda, p in enumerate(rel.PAUSAS):
+            for mando, suplente in ((a, b), (b, a)):
+                bloque = rel.FIJO + p
+                pausas.append(
+                    {
+                        "ronda": ronda + 1,
+                        "mando": mando["mando"],
+                        "suplente": suplente["mando"],
+                        "intervalo_min": [t, t + bloque],
+                        "pausa_min": p,
+                        "a_cargo": a["subordinados"] + b["subordinados"],
+                    }
+                )
+                t += bloque + h
+        parejas.append({"mandos": [a["mando"], b["mando"]], "pausas": pausas})
     produccion = sum(reparto.DOTACION.values()) + sum(
         relevistas[k]
         for k in relevistas
@@ -97,11 +98,11 @@ def organigrama(puestos, roles):
         if k in ("recepcion_al", "culata_lavado", "tapa") or k.startswith("cig_")
     )
     for pareja in parejas:
-        p, q = pareja["pausas"]
-        assert p["mando"] == q["suplente"] and q["mando"] == p["suplente"]
-        assert p["intervalo_min"][1] <= q["intervalo_min"][0]
+        assert rel.FRANJA_SIN_PAUSA <= pareja["pausas"][0]["intervalo_min"][0]
+        assert pareja["pausas"][-1]["intervalo_min"][1] <= rel.TURNO - rel.FRANJA_SIN_PAUSA
         assert all(
-            x["intervalo_min"][1] - x["intervalo_min"][0] == rel.SLOT for x in (p, q)
+            p["mando"] == q["suplente"] and p["intervalo_min"][1] <= q["intervalo_min"][0]
+            for p, q in itertools.batched(pareja["pausas"], 2)
         )
     return {
         "mandos": mandos,
@@ -111,6 +112,14 @@ def organigrama(puestos, roles):
         "servicios_con_relevistas_sin_coordinador": servicios,
         "subordinados_coordinador": servicios + puestos,
         "parejas_suplentes": parejas,
+        "intervalo_max_entre_pausas_min": max(
+            b["intervalo_min"][0] - a["intervalo_min"][1]
+            for pareja in parejas
+            for mando in {x["mando"] for x in pareja["pausas"]}
+            for a, b in itertools.pairwise(
+                [x for x in pareja["pausas"] if x["mando"] == mando]
+            )
+        ),
         "maximo_a_cargo_suplente": max(p["pausas"][0]["a_cargo"] for p in parejas),
         "nota": "Grupos y pausas propuestos; minutos desde inicio del turno, sin acreditar capacidad ni cobertura ante incidencias.",
     }

@@ -186,6 +186,13 @@ def cabinas_individuales(n_turno: int) -> dict:
     }
 
 
+def desfases_personas(n: int, desfases: tuple[int, ...], relevistas=()) -> list[int]:
+    """Desfase de cada persona del turno; los relevistas ocupan los últimos puestos."""
+    return [desfases[i % len(desfases)] for i in range(n - len(relevistas))] + list(
+        relevistas
+    )
+
+
 def simular_relevo(
     n_turno: int,
     n_presencial: int,

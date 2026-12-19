@@ -6,7 +6,7 @@ import math
 import almacen_datos as datos
 import cuadrante_anual_u45 as cuad
 import estructura_ingenieria_u45 as ingenieria
-from dimensionar_relevistas_u45 import PAUSA
+from dimensionar_relevistas_u45 import PAUSA_TOTAL
 
 
 def calcular():
@@ -54,7 +54,7 @@ def calcular():
     personas = (2, 1, 1)
     comunes_turno = (zonas["comunes_sup08"]["horas_dia"], 0, 0)
     libres = [
-        n * (8 - PAUSA / 60) - humedos_turno - comun
+        n * (8 - PAUSA_TOTAL / 60) - humedos_turno - comun
         for n, comun in zip(personas, comunes_turno, strict=True)
     ]
     assert all(libre >= 0 for libre in libres)
@@ -70,7 +70,7 @@ def calcular():
         strict=True,
     ):
         carga_turno = round(humedos_turno + comun + taller_turno, 3)
-        margen = round(n * (8 - PAUSA / 60) - carga_turno, 3)
+        margen = round(n * (8 - PAUSA_TOTAL / 60) - carga_turno, 3)
         assert margen >= 0
         reparto[nombre] = {
             "humedos": humedos_turno,

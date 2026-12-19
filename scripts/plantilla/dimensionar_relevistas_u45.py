@@ -1,31 +1,76 @@
 """Secuencia de relevos de pausa y cuadrante adicional por competencia U-45."""
 
 import math
+import random
 from collections import Counter
+from datetime import date
 
 import almacen_datos as datos
 import calcular_costes_laboral as costes
 import cuadrante_anual_u45 as cuad
 import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
+import validar_sup08 as sup
 
 DESTINO = "data/fabricacion/resultados/relevistas-pausa-u45.json"
-PAUSA = 20
+PAUSAS = (10, 20, 10)
+ALTERNATIVA = (20, 20)
+PAUSA_TOTAL = sum(PAUSAS)
+TURNO = 480
+FRANJA_SIN_PAUSA = 40
 VIAJE = 2
 VIAJE_TITULAR = 4
 ENTREGA = 2
-CAPACIDAD = 7
-VENTANA_INICIO = 90
-FASES = (
-    ("viaje_ida", VIAJE),
-    ("entrega_entrada", ENTREGA),
-    ("ida_titular", VIAJE_TITULAR),
-    ("pausa_titular", PAUSA),
-    ("vuelta_titular", VIAJE_TITULAR),
-    ("entrega_salida", ENTREGA),
-    ("viaje_retorno", VIAJE),
-)
-SLOT = sum(duracion for _, duracion in FASES)
+FIJO = 2 * (VIAJE + ENTREGA + VIAJE_TITULAR)
+DESFASES_RELEVISTAS = (-56, -48, -40, 40, 48, 56)
+REPLICAS = 100
+SEMILLA = 202604
+
+
+def desfase(indice):
+    """Entrada del relevista respecto del cambio de turno de los titulares."""
+    return DESFASES_RELEVISTAS[indice % len(DESFASES_RELEVISTAS)] if DESFASES_RELEVISTAS else 0
+
+
+def desfases_turno(cantidades):
+    """Desfases de los relevistas del turno, repartidos cíclicamente entre todos los grupos."""
+    return [desfase(i) for i in range(sum(cantidades))] if DESFASES_RELEVISTAS else []
+
+
+def ventana(indice=None):
+    """Franja de rondas: sin pausas en los 40 min extremos de titulares ni del propio relevista."""
+    d = desfase(indice) if indice is not None else max(map(abs, DESFASES_RELEVISTAS), default=0)
+    return FRANJA_SIN_PAUSA + max(0, d), TURNO - FRANJA_SIN_PAUSA + min(0, d)
+
+
+def libre(indice=None):
+    inicio, fin = ventana(indice)
+    return fin - inicio
+
+
+def duracion(n, pausas):
+    """Minutos de un relevista con n titulares: sus bloques más su propia pausa por ronda."""
+    return sum(n * (FIJO + p) + 2 * VIAJE_TITULAR + p for p in pausas)
+
+
+def capacidad(pausas):
+    """Mayor número de titulares por relevista que cabe en la franja con pausas íntegras."""
+    n = 1
+    while duracion(n + 1, pausas) <= libre():
+        n += 1
+    return n
+
+
+def holgura_por_bloque(disponible, ocupado, bloques):
+    """Minutos enteros de holgura por bloque; el resto queda al final de la franja."""
+    return (disponible - ocupado) // bloques
+
+
+def holgura(pausas, n=None, indice=None):
+    """Holgura por bloque de un relevista con n titulares."""
+    n = capacidad(pausas) if n is None else n
+    return holgura_por_bloque(libre(indice), duracion(n, pausas), n * len(pausas))
+
 
 
 def grupos_base(roles):
@@ -56,20 +101,70 @@ def grupos_base(roles):
     }
 
 
-def secuencia(n):
-    """Cada bloque incluye viaje, entrega previa, descanso, entrega y retorno."""
-    filas = []
-    for i in range(n):
-        fila = {"titular": i + 1, "relevista": i // CAPACIDAD + 1}
-        instante = VENTANA_INICIO + i % CAPACIDAD * SLOT
-        for fase, duracion in FASES:
-            fila[fase] = [instante, instante + duracion]
-            instante += duracion
-        filas.append(fila)
-    return filas
+def secuencia(n, pausas=PAUSAS, primero=0):
+    """Rondas por pausa: cada relevista releva a sus titulares y luego toma la suya."""
+    cap = capacidad(pausas)
+    titulares = [{"titular": i + 1, "relevista": i // cap + 1, "rondas": []} for i in range(n)]
+    relevistas = []
+    for i, ini in enumerate(range(0, n, cap)):
+        indice = primero + i
+        t, propias = ventana(indice)[0], []
+        resto = holgura(pausas, len(titulares[ini : ini + cap]), indice)
+        for p in pausas:
+            for fila in titulares[ini : ini + cap]:
+                ronda = {}
+                for fase, d in (
+                    ("viaje_ida", VIAJE),
+                    ("entrega_entrada", ENTREGA),
+                    ("ida_titular", VIAJE_TITULAR),
+                    ("pausa_titular", p),
+                    ("vuelta_titular", VIAJE_TITULAR),
+                    ("entrega_salida", ENTREGA),
+                    ("viaje_retorno", VIAJE),
+                    ("holgura", resto),
+                ):
+                    ronda[fase] = [t, t + d]
+                    t += d
+                fila["rondas"].append(ronda)
+            propia = {}
+            for fase, d in (("ida", VIAJE_TITULAR), ("pausa", p), ("vuelta", VIAJE_TITULAR)):
+                propia[fase] = [t, t + d]
+                t += d
+            propias.append(propia)
+        relevistas.append(propias)
+    return {"titulares": titulares, "relevistas": relevistas}
 
 
-def calcular(definiciones=None, *, compartir=False):
+def intervalos_titular(fila):
+    """Mayor intervalo entre pausas consecutivas y, aparte, contando inicio y fin del turno."""
+    pausas = [r["pausa_titular"] for r in fila["rondas"]]
+    entre = [b[0] - a[1] for a, b in zip(pausas, pausas[1:])]
+    return max(entre), max(entre + [pausas[0][0], TURNO - pausas[-1][1]])
+
+
+def punta_pausas(grupos, pausas=PAUSAS):
+    """Máximo de personas en pausa a la vez (titulares y relevistas) y solo en la pausa larga."""
+    en_pausa, en_larga = [0] * TURNO, [0] * TURNO
+    for g in grupos.values():
+        intervalos = [
+            r["pausa_titular"] for f in g["secuencia_min_desde_inicio"] for r in f["rondas"]
+        ]
+        intervalos += [p["pausa"] for rel in g["pausas_relevista"] for p in rel]
+        for ini, fin in intervalos:
+            for t in range(ini, fin):
+                en_pausa[t] += 1
+                en_larga[t] += fin - ini == max(pausas)
+    return {
+        "personas": max(en_pausa),
+        "minuto_desde_inicio": en_pausa.index(max(en_pausa)),
+        "personas_pausa_larga": max(en_larga),
+        "aforo_comparado": sup.COMEDOR_PLAZAS_SENTADA,
+        "clave_aforo": f"{sup.DESTINO}#/aforos_y_recintos_pb/comedor/plazas_por_sentada",
+        "cabe": max(en_pausa) <= sup.COMEDOR_PLAZAS_SENTADA,
+    }
+
+
+def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
     laboral = datos.load(cuad.COSTES_LABORAL)
     sup08 = datos.load(cuad.VALIDACION_SUP08)
     escenarios, _ = cuad._calcular_escenarios(laboral, sup08)
@@ -100,11 +195,11 @@ def calcular(definiciones=None, *, compartir=False):
     unitarios = laboral["coste_unitario_por_grupo_2026"]
     # Encuadre central empleado en el cálculo laboral existente.
     categoria = {rol: grupos[1] for rol, grupos in costes.ENCUADRE.items()}
-    grupos = {}
+    grupos, primero = {}, 0
     for grupo, (n, rol) in definiciones.items():
-        puestos = math.ceil(n / CAPACIDAD)
-        sec = secuencia(n)
-        for fila in sec:
+        puestos = math.ceil(n / capacidad(pausas))
+        sec = secuencia(n, pausas, primero)
+        for fila in sec["titulares"]:
             i = fila["titular"]
             if grupo.startswith("culata_lavado"):
                 cul, lav = diseno.DOTACION["CUL"], diseno.DOTACION["lavado_culata"]
@@ -188,20 +283,20 @@ def calcular(definiciones=None, *, compartir=False):
         unit = unitarios[cat]["coste_empresa_anual"]
         grupos[grupo] = {
             "titulares_por_turno": n,
+            "rol_reserva": rol,
             "relevistas_por_turno": puestos,
-            "secuencia_min_desde_inicio": sec,
-            "ida_relevista_descanso": [
-                VENTANA_INICIO + CAPACIDAD * SLOT,
-                VENTANA_INICIO + CAPACIDAD * SLOT + VIAJE_TITULAR,
+            "secuencia_min_desde_inicio": sec["titulares"],
+            "pausas_relevista": sec["relevistas"],
+            "holgura_por_bloque_relevista_min": [
+                holgura(pausas, sum(f["relevista"] == r + 1 for f in sec["titulares"]), primero + r)
+                for r in range(puestos)
             ],
-            "pausa_relevista": [
-                VENTANA_INICIO + CAPACIDAD * SLOT + VIAJE_TITULAR,
-                VENTANA_INICIO + CAPACIDAD * SLOT + VIAJE_TITULAR + PAUSA,
-            ],
-            "vuelta_relevista_descanso": [
-                VENTANA_INICIO + CAPACIDAD * SLOT + VIAJE_TITULAR + PAUSA,
-                VENTANA_INICIO + CAPACIDAD * SLOT + 2 * VIAJE_TITULAR + PAUSA,
-            ],
+            "intervalo_max_entre_pausas_min": max(
+                intervalos_titular(f)[0] for f in sec["titulares"]
+            ),
+            "intervalo_max_con_extremos_min": max(
+                intervalos_titular(f)[1] for f in sec["titulares"]
+            ),
             "nomina_sin_ausencias": nominal,
             "nomina_reserva_ausencias": reserva,
             "cuadrante_adicional": verificaciones,
@@ -211,6 +306,7 @@ def calcular(definiciones=None, *, compartir=False):
                 unit * reserva["personas_nomina"], 2
             ),
         }
+        primero += puestos
     coste_base = round(
         sum(
             v["personas_nomina"] * unitarios[categoria[k]]["coste_empresa_anual"]
@@ -230,18 +326,26 @@ def calcular(definiciones=None, *, compartir=False):
                 if k not in diseno.PUESTOS_DIRECTOS
             ),
             "conductores_provisionales": base["roles"]["manutencion"]["puestos_turno"],
-            "pausa_min": PAUSA,
-            "ventana_relevos_min": [VENTANA_INICIO, VENTANA_INICIO + CAPACIDAD * SLOT],
+            "pausas_min": list(pausas),
+            "turno_min": TURNO,
+            "franja_pausas_titulares_min": [FRANJA_SIN_PAUSA, TURNO - FRANJA_SIN_PAUSA],
+            "franja_relevista_peor_caso_min": libre(),
+            "desfases_relevistas_min": list(DESFASES_RELEVISTAS),
+            "capacidad_titulares_por_relevista": capacidad(pausas),
+            "holgura_por_bloque_min": holgura(pausas),
+            "holgura_final_min": libre()
+            - duracion(capacidad(pausas), pausas)
+            - holgura(pausas) * capacidad(pausas) * len(pausas),
             "viaje_por_sentido_min": VIAJE,
             "viaje_titular_por_sentido_min": VIAJE_TITULAR,
             "entrega_por_sentido_min": ENTREGA,
-            "slot_min": SLOT,
             "ausencia_tasa_reserva": ausencia,
             "jornada_anual_h": jornada,
             "horas_turno_incluida_pausa": 8,
             "limite": "Competencias cruzadas, clasificación profesional y tiempos de viaje supuestos; P05 pendiente. Reserva estadística no garantiza cobertura de bajas simultáneas. El cuadrante previo conserva sus reservas y relevos de cambio de turno; no se usan como sustitutos de pausa. El programador computa días no trabajados como disponibles para vacaciones: no prueba la concesión nominativa real.",
         },
         "grupos": grupos,
+        "punta_sup08": punta_pausas(grupos, pausas),
         "base_nomina": {
             "clave": f"{cuad.DESTINO}#/escenarios/{cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1])}",
             "personas": base["total"]["personas_nomina"],
@@ -263,8 +367,176 @@ def calcular(definiciones=None, *, compartir=False):
                 g["nomina_reserva_ausencias"]["personas_nomina"]
                 for g in grupos.values()
             ),
+            "intervalo_max_entre_pausas_min": max(
+                g["intervalo_max_entre_pausas_min"] for g in grupos.values()
+            ),
+            "intervalo_max_con_extremos_min": max(
+                g["intervalo_max_con_extremos_min"] for g in grupos.values()
+            ),
             "incremento_coste_anual_reserva_eur": coste_extra,
             "coste_total_anual_central_eur": round(coste_base + coste_extra, 2),
+        },
+    }
+
+
+# Puestos titulares directos que sirve cada grupo de relevistas; el resto sirve su propio rol.
+SERVIDOS = {
+    "recepcion_al": {"recepcion_comun"},
+    "tapa": {"TAP"},
+    "culata_lavado": {"CUL", "lavado_culata"},
+    "culata_lavado_recepcion": {"CUL", "lavado_culata", "recepcion_comun"},
+    "cig_todas_zonas": set(diseno.ZONAS_CIG),
+}
+
+
+def bajas_relevistas(caso):
+    """Huecos de relevista tras cubrirlos el grupo y, después, la reserva de titulares.
+
+    Sorteo conjunto de titulares y relevistas con una sola semilla: la reserva de titulares
+    cubre antes las bajas de titulares y solo la que sobra puede cubrir a un relevista.
+    """
+    cal = prog.construir_calendario_anual_2025()
+    ausencia = caso["hipotesis"]["ausencia_tasa_reserva"]
+    cap = caso["hipotesis"]["capacidad_titulares_por_relevista"]
+    tit = cuad.construir_cuadrante_escenario(cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1]), cal)
+    reservas_tit = prog._reservas_por_rol_dia(tit, cal)
+    habilidades = {p: frozenset(m["competencias"]) for p, m in tit["personas"].items()}
+    puestos_dia = {}
+    competencias = {}
+    for f in tit["asignaciones"]:
+        puestos_dia.setdefault((f["fecha"], prog.TURNOS.index(f["turno"])), []).append(
+            (f["rol"], f["competencia"])
+        )
+        competencias.setdefault((f["rol"], prog._grupo_baja(f)), set()).add(f["competencia"])
+
+    grupos = {}
+    for nombre, g in caso["grupos"].items():
+        rol, puestos = g["rol_reserva"], g["relevistas_por_turno"]
+        n = g["titulares_por_turno"]
+        etiqueta = "rel_" + nombre
+        nomina = g["nomina_reserva_ausencias"]["personas_nomina"]
+        filas, personas = prog._programar_rol(
+            etiqueta,
+            puestos,
+            nomina,
+            cal,
+            subpuestos=[(f"{etiqueta}_{i}", False, etiqueta) for i in range(puestos)],
+            competencias=[frozenset({etiqueta})] * nomina,
+        )
+        servidos = SERVIDOS.get(nombre, {nombre.upper()})
+        requeridas = set().union(
+            *(c for (r, gb), c in competencias.items() if r == rol and (gb in servidos or rol not in diseno.PUESTOS_DIRECTOS))
+        )
+        grupos[nombre] = {
+            "rol": rol,
+            "puestos": puestos,
+            "tamanos": sorted((min(cap, n - cap * i) for i in range(puestos)), reverse=True),
+            "requeridas": requeridas,
+            "propias": prog._reservas_por_rol_dia({"asignaciones": filas, "personas": personas}, cal),
+            "etiqueta": etiqueta,
+            "habilitadas": sum(
+                1 for p, m in tit["personas"].items() if m["rol"] == rol and requeridas <= habilidades[p]
+            ),
+        }
+
+    rng = random.Random(SEMILLA)
+    cuenta = {
+        (n, v): [0, []] for n in grupos for v in ("solo_grupo", "con_reserva_titulares")
+    }
+    huecos = Counter()
+    cubiertos = Counter()
+    for _ in range(REPLICAS):
+        pausas = {k: 0 for k in cuenta}
+        ultima = {}
+        for fecha in cal["fechas_abiertas"]:
+            dia = date.fromisoformat(fecha).toordinal()
+            faltan = {}
+            for i in range(len(prog.TURNOS)):
+                for rol, comp in puestos_dia[fecha, i]:
+                    if rng.random() < ausencia:
+                        faltan.setdefault((rol, i), []).append(comp)
+            falta_rel = {
+                n: [sum(rng.random() < ausencia for _ in range(g["puestos"])) for _ in prog.TURNOS]
+                for n, g in grupos.items()
+            }
+            for n, k in falta_rel.items():
+                huecos[n] += sum(k)
+
+            def cubrir(persona, primero, ultimo, huecos_turno):
+                dia_ant, turno_ant = ultima.get(persona, (0, 0))
+                if dia_ant == dia - 1:
+                    primero = max(primero, turno_ant)
+                posibles = [i for i in range(primero, ultimo + 1) if huecos_turno(i)]
+                if not posibles:
+                    return False
+                i = max(posibles, key=lambda i: huecos_turno(i))
+                ultima[persona] = (dia, i)
+                return i
+
+            libres = []
+            for rol in prog.DESGLOSE_PUESTOS_ROL:
+                for persona, primero, ultimo in reservas_tit[rol, fecha]:
+                    if rng.random() < ausencia:
+                        continue
+                    i = cubrir(
+                        persona, primero, ultimo,
+                        lambda i: sum(c in habilidades[persona] for c in faltan.get((rol, i), ())),
+                    )
+                    if i is False:
+                        libres.append((rol, persona, primero, ultimo))
+                    else:
+                        faltan[rol, i].remove(next(c for c in faltan[rol, i] if c in habilidades[persona]))
+            for n, g in grupos.items():
+                for persona, primero, ultimo in g["propias"][g["etiqueta"], fecha]:
+                    if rng.random() < ausencia:
+                        continue
+                    i = cubrir(persona, primero, ultimo, lambda i: falta_rel[n][i])
+                    if i is not False:
+                        falta_rel[n][i] -= 1
+            for n, g in grupos.items():
+                cuenta[n, "solo_grupo"][0] += sum(k > 0 for k in falta_rel[n])
+                pausas[n, "solo_grupo"] += sum(sum(g["tamanos"][:k]) for k in falta_rel[n]) * len(PAUSAS)
+            for n, g in grupos.items():
+                for rol, persona, primero, ultimo in libres:
+                    if rol == g["rol"] and g["requeridas"] <= habilidades[persona]:
+                        i = cubrir(persona, primero, ultimo, lambda i: falta_rel[n][i])
+                        if i is not False:
+                            falta_rel[n][i] -= 1
+                            cubiertos[n] += 1
+                            libres.remove((rol, persona, primero, ultimo))
+                            break
+            for n, g in grupos.items():
+                cuenta[n, "con_reserva_titulares"][0] += sum(k > 0 for k in falta_rel[n])
+                pausas[n, "con_reserva_titulares"] += sum(sum(g["tamanos"][:k]) for k in falta_rel[n]) * len(PAUSAS)
+        for k, v in pausas.items():
+            cuenta[k][1].append(v)
+    turnos = REPLICAS * cal["turnos_anuales"]
+    resultado = {}
+    for n, g in grupos.items():
+        resumen = {
+            v: {
+                "turnos_con_hueco_pct": round(100 * cuenta[n, v][0] / turnos, 3),
+                "pausas_titular_afectadas_ano_media": round(sum(cuenta[n, v][1]) / REPLICAS, 2),
+                "pausas_titular_afectadas_ano_max": max(cuenta[n, v][1]),
+                "replicas_con_hueco": sum(x > 0 for x in cuenta[n, v][1]),
+            }
+            for v in ("solo_grupo", "con_reserva_titulares")
+        }
+        resultado[n] = {
+            "huecos_relevista_ano_media": round(huecos[n] / REPLICAS, 2),
+            "cubiertos_por_reserva_titulares_ano_media": round(cubiertos[n] / REPLICAS, 2),
+            "reserva_titulares_habilitadas": g["habilitadas"],
+            "competencias_exigidas": sorted(g["requeridas"]),
+            **resumen,
+        }
+    return {
+        "replicas": REPLICAS,
+        "semilla": SEMILLA,
+        "grupos": resultado,
+        "totales": {
+            "grupos_con_residuo": sum(
+                r["con_reserva_titulares"]["replicas_con_hueco"] > 0 for r in resultado.values()
+            ),
         },
     }
 
@@ -272,9 +544,25 @@ def calcular(definiciones=None, *, compartir=False):
 if __name__ == "__main__":
     import json
 
-    resultado = {
-        "zonas_separadas": calcular(),
-        "polivalencia_ampliada": calcular(compartir=True),
-    }
+    resultado = {}
+    for nombre, compartir in (("zonas_separadas", False), ("polivalencia_ampliada", True)):
+        caso = calcular(compartir=compartir)
+        caso["bajas_relevistas"] = bajas_relevistas(caso)
+        resultado[nombre] = caso
+    resultado["alternativa_2x20"] = {}
+    for nombre, compartir in (("zonas_separadas", False), ("polivalencia_ampliada", True)):
+        alt = calcular(compartir=compartir, pausas=ALTERNATIVA)
+        resultado["alternativa_2x20"][nombre] = {
+            "hipotesis": {
+                k: alt["hipotesis"][k]
+                for k in (
+                    "pausas_min",
+                    "capacidad_titulares_por_relevista",
+                    "holgura_por_bloque_min",
+                )
+            },
+            "totales": alt["totales"],
+            "punta_sup08": alt["punta_sup08"],
+        }
     datos.save(DESTINO, resultado, ensure_ascii=False)
-    print(json.dumps(resultado, ensure_ascii=False))
+    print(json.dumps(resultado["alternativa_2x20"], ensure_ascii=False))

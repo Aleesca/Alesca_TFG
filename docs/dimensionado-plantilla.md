@@ -5,7 +5,7 @@ y **plantilla total en nómina**. La referencia automática de `U-45` requiere
 **89 puestos simultáneos**, con [79 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
 y diez indirectos tras la [automatización intralogística](intralogistica-automatizada.md)
 y el [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4).
-La [cobertura de pausas](#relevistas-de-pausa) añade 19 personas por turno
+La [cobertura de pausas](#relevistas-de-pausa) añade 35 personas por turno
 en la propuesta por zonas.
 El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina de partida
 día a día sobre los 235 días productivos de Tarancón en 2025.
@@ -39,8 +39,8 @@ personal de la contrata cuentan para presencia, fuera de la nómina propia.
 
 Para presupuestar las retráctiles tripuladas se toman relevos separados
 hasta demostrar el recorrido entre almacenes. Con limpieza externa se
-requieren 93 titulares de taller y 21 relevistas por turno, más diez mandos,
-y 468 personas en nómina incluida la oficina
+requieren 93 titulares de taller y 37 relevistas por turno, más diez mandos,
+y 523 personas en nómina incluida la oficina
 (`tripulado_relevos_almacenes_separados/externa`). Los aforos de mañana,
 tarde y noche de `aforo_por_turno` coinciden con P07 en ambas modalidades
 de limpieza. La contrata presta el servicio previsto con dos personas por
@@ -132,17 +132,30 @@ para adultos. El máximo anual de trabajo efectivo es de 1.774 horas hasta
 2027 y de 1.770 en 2028. El [Estatuto de los Trabajadores, arts. 34.4 y 36.5](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34)
 remite el cómputo efectivo al convenio o contrato y exige adaptar el ritmo
 de trabajo, en particular al organizar los descansos. El art. 26 no declara
-efectiva la pausa. El estudio presupone pactar 20 minutos computables
-dentro de las ocho horas y carga el turno completo al límite anual.
-El solape presencial se contabiliza aparte para quienes lo realizan.
+efectiva la pausa. El estudio presupone pactar **40 minutos computables**
+dentro de las ocho horas, en tres pausas de **10 + 20 + 10 minutos**, y
+carga el turno completo al límite anual. Ninguna pausa cae en los primeros
+ni en los últimos 40 minutos del turno. Es una decisión de estudio por
+ergonomía. El solape presencial se contabiliza aparte para quienes lo realizan.
 
-En automoción hay acuerdos distintos. El [XX Convenio de SEAT, art. 106](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-15862)
-prevé acordar relevos para mantener instalaciones en marcha y desplazar
-el descanso de quien cubre. El [convenio de Renault España 2026–2028](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-17751)
-distingue presencia y trabajo real en su art. 11 y prevé varias pausas
-remuneradas en determinados turnos adicionales de montaje. Esos acuerdos
-ilustran cómo organizar la continuidad. Sus minutos y dotaciones no se
-trasladan a Tarancón.
+El reparto sigue la práctica de automoción. El [XX Convenio de SEAT, arts. 104 y 106](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-15862)
+fija 40 minutos por jornada de ocho horas en dos periodos de 10 y uno de 20.
+Los excluye de los primeros y últimos 40 minutos de presencia y, con relevo,
+admite excepcionalmente dos de 20. El [IX Convenio de Volkswagen Navarra, arts. 99 y 103](https://volkswagen.industria.ccoo.es/a2d687a4aef1845df935977b1c53d432000060.pdf)
+usa el mismo 10 + 10 + 20 y limita a 6 + 1 personas el grupo de rotación. En el
+[convenio de Stellantis Zaragoza, art. 45](https://www.stellantis.com/content/dam/stellantis-corporate/public-disclosures/es/saragoza/15_Convenio_Colectivo_2023-2027_VDEF_NUEVO_ART_45.pdf)
+un «pausero» cubre cuatro pausas que suman 35 minutos. El [convenio de Renault España 2026–2028](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-17751)
+distingue presencia y trabajo real en su art. 11. Esos acuerdos ilustran
+cómo organizar la continuidad. No obligan en Tarancón.
+
+La [NTP 916 del INSST, apdo. 3](https://www.insst.es/documents/94886/7823945/916w.pdf/f558c864-1df9-4e42-ad11-7db78b6a7a35?version=1.1&t=1727337282106&download=true)
+recomienda no acumular los descansos al principio ni al final de la jornada.
+Con repetitividad prefiere pausas cortas y frecuentes, como la UNE-EN ISO
+10075-2 que cita. La [evaluación de tareas repetitivas del INSST](https://www.insst.es/documents/94886/509319/Tareas+repetitivas+2_evaluacion.pdf/5a8f09f0-6ebf-406d-be55-36ca53c4e18d)
+con OCRA considera aceptables 10 minutos de recuperación por hora. Tres
+pausas cubren más horas que una sola, pero no todas. Para acreditar la
+recuperación hace falta la exposición de cada puesto. Se desconoce si el
+ciclo automático la aporta.
 
 La [Ley de Prevención, arts. 15 y 16](https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a15)
 obliga a evaluar el riesgo y a reducir la monotonía y la repetición.
@@ -683,24 +696,28 @@ entre zonas sin tiempo de recorrido comprobado. El
 [cálculo de relevistas](../scripts/plantilla/dimensionar_relevistas_u45.py)
 guarda los dos escenarios en
 `data/fabricacion/resultados/relevistas-pausa-u45.json`. La referencia
-`#/zonas_separadas/totales` requiere **19 relevistas por turno** además de los
-89 titulares. Con la reserva del 7,71 % se añaden **71 personas en nómina**
-a las 312 de partida. Es una dotación suficiente bajo los supuestos
-siguientes, sin demostrar que sea la mínima posible.
+`#/zonas_separadas/totales` requiere **35 relevistas por turno** además de los
+89 titulares, con las tres pausas de la
+[sección anterior](#descanso-y-rotación-dentro-del-turno). Con la reserva del
+7,71 % se añaden **126 personas en nómina** a las 312 de partida. Es una
+dotación suficiente bajo los supuestos siguientes, sin demostrar que sea la
+mínima posible.
 
 El reparto se consulta en `#/zonas_separadas/grupos/<grupo>`. Cada grupo
 indica los relevistas simultáneos en `relevistas_por_turno` y la contratación
 adicional en `nomina_reserva_ausencias/personas_nomina`.
 
-- **Aluminio.** Dos relevistas en recepción, siete en culata y lavado y dos
-  en tapa. Requieren respectivamente 7, 25 y 7 personas contratadas.
+- **Aluminio.** Tres relevistas en recepción, quince en culata y lavado y
+  cinco en tapa. Requieren respectivamente 11, 52 y 18 personas contratadas.
   Los dos lavados se asignan a relevistas distintos habilitados para las
   cámaras. No se toma a un titular de culata para cubrirlos.
-- **Cigüeñal.** Un relevista y cuatro personas contratadas por cada una de
-  las cuatro zonas del reparto. El de OP-70/80/90 debe poder asumir la
-  inducción y el horno, incluida la gestión de alarmas y de cestas.
-- **Servicios.** Un relevista y cuatro personas contratadas por cada grupo
-  de conductores, mantenimiento, calidad y utillaje con coordinación.
+- **Cigüeñal.** Dos relevistas en OP-20/60/110, tres en OP-10/120/130/140
+  y uno en cada una de las otras dos zonas, con 7, 11, 4 y 4 personas
+  contratadas. El de OP-70/80/90 debe poder asumir la inducción y el horno,
+  incluida la gestión de alarmas y de cestas.
+- **Servicios.** Dos relevistas y siete personas contratadas en
+  mantenimiento. Un relevista y cuatro personas en conductores, en calidad
+  y en utillaje con coordinación.
   Se exige autorización para los vehículos, competencia mecánica y eléctrica
   en mantenimiento, habilitación de laboratorio y verificación en calidad
   y capacidad delegada para coordinar el turno en la última pareja.
@@ -718,7 +735,7 @@ sin ausencias y con la reserva del 7,71 % incluida, respectivamente.
 |---|---:|---:|---:|---:|
 | Muelles y auxiliares, referencia | 2 | 1 | 7 → 7 | 4 → 4 |
 | Muelles y auxiliares, refuerzo | 3 | 1 | 10 → 11 | 4 → 4 |
-| Retráctiles de entrada y terminado, equipo compartido | 4 | 1 | 13 → 14 | 4 → 4 |
+| Retráctiles de entrada y terminado, equipo compartido | 4 | 2 | 13 → 14 | 7 → 7 |
 | Retráctiles, por almacén con equipo independiente | 2 | 1 | 7 → 7 | 4 → 4 |
 
 Se elige una de las dos primeras filas. Solo si se tripulan las retráctiles
@@ -734,25 +751,34 @@ conductores de almacén y debe revisarse si cambia esa referencia.
 **Secuencia.** Cada fila de `secuencia_min_desde_inicio` identifica puesto,
 relevista y minutos desde el inicio del turno. Los números de puesto dentro
 del grupo son ordinales, independientes de los códigos de operación de la ruta.
-Se reservan dos minutos para
+Cada salida reserva dos minutos para
 llegar desde la zona, dos de entrega previa, cuatro para que el titular
-llegue a SUP-08, veinte libres, cuatro de vuelta, dos para devolver el puesto
+llegue a SUP-08, la pausa, cuatro de vuelta, dos para devolver el puesto
 y dos de retorno del sustituto. La marcha del titular se toma del
 [relevo escalonado](distribucion-planta.md#relevo-escalonado). El recorrido
 local y ambas entregas son hipótesis. Se comprueba lote, estado de ciclo,
 alarmas y retenciones antes de autorizar la salida. Si una maniobra no se
 puede transferir, el titular sigue hasta dejarla en condición segura.
 
-Cada relevista atiende como máximo siete puestos sucesivos. Dos salidas
-simultáneas necesitan dos personas habilitadas. Si solo hay una, la segunda
-salida se retrasa. Los bloques consecutivos de 36 minutos no tienen holgura
-para absorber un retraso. Tampoco se ha reservado capacidad para salidas
-imprevistas al aseo o para una segunda pausa preventiva. Los bloques empiezan
-en el minuto 90 y terminan como máximo en el 342. En el primero, el titular
-sale en el minuto 94, descansa del 98 al 118 y regresa al puesto en el 122.
-El relevista queda libre tras el retorno, va a SUP-08 del 342 al 346,
-descansa hasta el 366 y vuelve en el 370. El resto del turno queda disponible
-para apoyo compatible sin asignarle otro puesto fijo.
+Cada relevista hace una ronda por pausa: releva sucesivamente a sus
+titulares y después toma su propia pausa, sin que nadie lo cubra. Con 16
+minutos fijos por salida, en la franja de las pausas caben **tres titulares
+por relevista** (`hipotesis/capacidad_titulares_por_relevista`). El tiempo
+que sobra a cada relevista se reparte como holgura al final de cada bloque
+(`grupos/<grupo>/holgura_por_bloque_relevista_min`). Así sus rondas ocupan
+toda la franja. Esa holgura absorbe un retraso en la entrega o una salida
+imprevista breve. En las ternas completas es de uno a tres minutos.
+
+Los relevistas entran desfasados respecto del cambio de turno de los
+titulares (`hipotesis/desfases_relevistas_min`), de forma cíclica entre
+todos los grupos. Así no coinciden con ellos en vestuarios, duchas, tornos
+y aparcamiento. Sus rondas quedan dentro de la franja de los titulares a
+los que sirven y fuera de los 40 minutos extremos de su propio turno. Entre
+dos pausas de un mismo titular pasan como mucho 125 minutos
+(`totales/intervalo_max_entre_pausas_min`). En `punta_sup08` se publica
+cuántas personas coinciden en pausa como máximo, comparadas con las plazas
+por sentada del comedor. Dos salidas simultáneas necesitan dos personas
+habilitadas. Si solo hay una, la segunda salida se retrasa.
 
 **Cuadrante y límites.** Se usa el mismo calendario por competencia que para
 los titulares. Los siete solapes de diez minutos entre turnos permanecen
@@ -763,11 +789,23 @@ puestos adicionales, sin utilizar para pausas a las reservas existentes.
 En `cuadrante_adicional` se verifican turnos completos, jornada, descansos
 y días libres suficientes para vacaciones por grupo. Falta asignar las fechas
 de disfrute individuales. La programación nominal no deja intervalos sin
-cubrir. Si falta un relevista sin sustitución, quedan sin respaldo los
-intervalos entre la salida y el regreso de cada titular de su secuencia.
-La tasa media de ausencia no garantiza su sustitución en un turno concreto.
+cubrir.
 
-En `#/polivalencia_ampliada/totales` bastan **17 relevistas por turno y 374
+**Baja de un relevista.** El titular no sale hasta que el sustituto está en
+el puesto. Si falta un relevista, lo cubre primero una persona de su grupo
+en día libre. Si no hay, lo cubre una reserva de titulares de la misma
+sección habilitada para todos los puestos del grupo, siempre que ese día no
+cubra ya a un titular. El sorteo es conjunto para titulares y relevistas,
+con la tasa del 7,71 % (`bajas_relevistas`). Aun así, todos los grupos tienen
+turnos con huecos en las réplicas (`bajas_relevistas/grupos/<grupo>/con_reserva_titulares`):
+las reservas de titulares casi se agotan con las bajas de titulares. Más de
+una cuarta parte de los turnos de culata y lavado tienen algún hueco. En
+esos turnos hay que retrasar pausas, y se incumple el criterio de cobertura
+continua, hasta que se defina quién más puede cubrir. La polivalencia
+ampliada no mejora culata, lavado y recepción, porque ninguna reserva tiene
+las tres habilitaciones.
+
+En `#/polivalencia_ampliada/totales` bastan **32 relevistas por turno y 426
 personas en nómina** si recepción comparte cobertura con culata y lavado y
 los relevistas de cigüeñal pueden trabajar en todas sus zonas. Antes de
 adoptarlo hay que justificar esas competencias y los recorridos. El
@@ -778,6 +816,15 @@ encaje de la polivalencia ampliada en SUP-08. El coste adicional de cada
 opción figura en `totales/incremento_coste_anual_reserva_eur`, con el
 [encuadre central de 2026](../scripts/fabricacion/calcular_costes_laboral.py).
 Se incorporará una sola vez al cierre tras decidir la flota y los servicios.
+Como contraste, `alternativa_2x20` recoge dos pausas de 20 minutos: caben
+cuatro titulares por relevista, con 26 relevistas por turno y 406 personas
+en nómina por zonas, pero hasta 160 minutos entre pausas.
+
+El parámetro de 20 minutos de pausa de la
+[simulación de cobertura por turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
+no se ha actualizado. Solo alimenta descripciones del cuadrante y de SUP-08
+y el reparto informativo del coste directo entre pausas y esperas de
+sincronización. No cambia la nómina ni los totales.
 
 ## Integración especificada y ensayo controlado
 

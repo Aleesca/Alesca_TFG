@@ -40,15 +40,21 @@ def calcular():
                     hombres = math.ceil(n * fraccion)
                     mujeres = n - hombres
                     entrega_h = round(entrega * hombres / n)
+                    relevistas = resultado["desfases_relevistas_min"]
+                    relevistas_h = round(len(relevistas) * hombres / n)
                     h = presencia.cola_duchas(
                         hombres,
-                        resultado["desfases_min"],
+                        sup.desfases_personas(
+                            hombres, resultado["desfases_min"], relevistas[:relevistas_h]
+                        ),
                         entrega_h,
                         dotacion["duchas_h"] + 1,
                     )
                     m = presencia.cola_duchas(
                         mujeres,
-                        resultado["desfases_min"],
+                        sup.desfases_personas(
+                            mujeres, resultado["desfases_min"], relevistas[relevistas_h:]
+                        ),
                         entrega - entrega_h,
                         dotacion["duchas_m"] + 1,
                     )
