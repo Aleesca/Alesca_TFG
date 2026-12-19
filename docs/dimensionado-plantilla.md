@@ -10,6 +10,22 @@ en la propuesta por zonas.
 El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina de partida
 día a día sobre los 235 días productivos de Tarancón en 2025.
 
+Para estudiar el encaje de la plantilla ampliada, el
+[cálculo conjunto](../scripts/plantilla/conciliar_estructura_u45.py)
+combina los [mandos](mandos-turno.md), la [ingeniería](ingenieria-planta.md)
+y los [servicios generales](servicios-planta.md). En su salida, cada clave de
+`/casos` indica la carga de ingeniería, los mandos por turno y la modalidad
+de limpieza. Para P07 se propone contrastar `base_10_externa` y
+`base_10_propia` con los mismos espacios de trabajo y descanso.
+Los escenarios de seis mandos permiten comprobar cuánto depende la
+ocupación de la supervisión elegida.
+
+Las puntas se calculan por separado. De 09:00 a 13:00 pueden coincidir
+oficinas, visitas y taller. De 14:00 a 16:00 sigue el personal de oficina
+con el turno de tarde. Por la noche se mantienen limpieza y vigilancia.
+P07 debe comprobar además el intercambio de turnos, el refuerzo temporal
+de arranque y las contratas que acudan a intervenciones concretas.
+
 Para avanzar con el modelo existe además una **cobertura conservadora
 ejecutable H-RES-01**: reserva personas durante todo el ciclo y la preparación,
 incluidos los tramos automáticos. No convierte esa presencia reservada en
