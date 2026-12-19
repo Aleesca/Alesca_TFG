@@ -7,7 +7,6 @@ qué quiero poder decidir con sus resultados.
 
 | Fase | Paquete | Pregunta que quiero resolver |
 | --- | --- | --- |
-| III · Implantación | [P06 · AGV y AMR](intenciones-p06-implantacion-agv.md) | ¿Qué hay que adaptar, contratar y presupuestar para automatizar? |
 | III · Implantación | [P07 · Distribución](intenciones-p07-distribucion.md) | ¿Dónde cabe la nueva dotación y qué habría que redistribuir? |
 | IV · Cierre | [P08 · Capacidad y costes](intenciones-p08-cierre.md) | ¿Se cumple el programa y cuánto cuesta la configuración elegida? |
 

@@ -987,6 +987,67 @@ sigue las acciones. La estimación externa corresponde al servicio
 especializado. El pliego municipal de 2022–2024 no determina la modalidad
 preventiva ni el precio de las evaluaciones específicas del taller.
 
+### Implantación y soporte de AGV/AMR (P06)
+
+Para comparar ofertas de [implantación](intralogistica-automatizada.md#implantación-y-aceptación-de-las-alternativas-de-p05)
+se separan las siguientes referencias. Ninguna se suma al presupuesto de U-45.
+
+| Concepto | Tarifa y límite de comparación |
+| --- | --- |
+| Ingeniería y arranque, una vez | [The Mobile Robot Company, J1600, tarifa 2026](https://info.mobilerobot.com/es-es/applications/planning/deployment-scope-examples/) ofrece por 10.000 € la preparación y cinco días de implantación. Incluye viabilidad, riesgos, hasta 25 puntos de depósito, validación, formación grupal y práctica individual hasta seis operadores, asistencia y aceptación. Integrar máquinas o software y configurar la flota son extras. |
+| Equipamiento y software | El mismo catálogo ofrece Advanced por 14.500 € y Fleet Manager por 6.500 €/robot. No se presupone periodicidad ni equivalencia con AMS. El [cargador J1600](https://info.mobilerobot.com/documentation/installation/charger-installation/) cuesta 3.600 € manual u 8.400 € automático, aparte del vehículo. |
+| Red y soporte | [IBITIC](https://ibitic.com/redes-corporativas-pymes/) anuncia red de nave desde 950 € y soporte básico de red desde 79 €/mes, más IVA. Falta medir cobertura, equipos, cableado e itinerancia industrial. El soporte de red no cubre la flota. |
+| Formación específica | [J+K](https://jk.de/MiR-User-Training-bei-J-K/42090001) anuncia por 1.500 € sin IVA dos días de prácticas con MiR250, mapas, misiones, fallos y mantenimiento básico. No acredita formación de todos los turnos ni del MiR1200. |
+
+Como contraste de lo que puede venir incluido, el precio inicial es de
+`45.000 €` por Open Shuttle de KNAPP, con software incluido; no incluye una
+desagregación pública de ingeniería, adaptación del edificio, integración,
+formación o pruebas. KNAPP identifica esos conceptos como costes adicionales
+del proyecto y describe los gastos recurrentes de mantenimiento, servicio,
+actualizaciones, licencias, energía y desgaste, pero no publica tarifas para
+ellos ([KNAPP](https://www.knapp.com/en/open-shuttle-autonomous-mobile-robot-amr/)).
+Es un precio de partida de producto, no una cotización comparable para U-45.
+
+SAFELOG publica un precio desde `20.000 €` para la versión básica S3; batería
+auxiliar y navegación avanzada pueden elevarlo. Su gestor de flota IntelliAgent
+está incluido. La empresa enumera implantación, integración, planificación y
+servicios como componentes del coste de proyecto, pero declara que las
+necesidades del caso impiden fijar un precio universal. Ofrece tres niveles de
+mantenimiento (Basic, Standard y Premium), sin tarifas públicas. El dato sirve
+solo como referencia de hardware ([SAFELOG](https://www.safelog.de/en/mobile-transport-robots-costs/)).
+
+Para soporte, MiR indica que el primer año de SLA Standard está incluido en el
+precio de cada robot nuevo: soporte por portal, respuesta a tickets en ocho
+horas, prioridad para respuesta presencial, descuento del 10 % en repuestos,
+horas de soporte y cursos, y lista de mantenimiento preventivo. Sus servicios
+anuales adicionales y productos sueltos (inspección, evaluación Wi-Fi,
+formación técnica y soporte de actualización) no tienen precio publicado
+([catálogo MiR Service](https://www.cobots.ch/wp-content/uploads/2025/12/MiR-Main-Brochure-EN-web.pdf#page=13)).
+No se debe volver a cargar el primer año de SLA ni la formación general ya
+presupuestada; habría que cotizar las renovaciones posteriores si se eligiese
+esta familia.
+
+Para P08, conservar los precios de KNAPP y SAFELOG como
+referencias públicas de producto, sin extrapolarlos a los vehículos concretos
+ni sumarlos al coste de implantación. Para U-45 quedan sin precio público y
+dependen de oferta a medida el levantamiento y mapa, ingeniería de rutas y
+tráfico, interfaces con máquinas/puertas/almacén, adecuación física y
+señalización, infraestructura Wi-Fi si procede, puesta en marcha y aceptación,
+formación específica, mantenimiento anual, repuestos y licencias renovables.
+Separar inversión en obra, estaciones e integración de los gastos únicos de
+arranque y del soporte anual. En ambas opciones descontar lo ya cubierto por
+formación general, cargadores incluidos y licencia AMS de los equipos comunes.
+Para ENT y PT comparar por separado las interfaces y recarga automáticas con
+la adaptación para conductores y el local de plomo si procede. Sustituir la
+licencia presupuestada si cambia el gestor. El [umbral de P05](costes-manutencion.md)
+solo sigue siendo aplicable sin ajustes si los gastos omitidos se compensan.
+El número de vehículos del escenario no define por sí solo el alcance de
+integración ni las interfaces; sin ofertas homogéneas no es defendible un
+total de implantación ni un coste anual comparativo. AGVE confirma que Wi-Fi,
+servidor/controlador, MES/PLC, puertas y pavimento afectan al coste y recomienda
+dos preventivos al año, pero tampoco publica precios
+([AGVE Italia](https://www.agve.it/costo-di-un-carrello-agv/)).
+
 ## Orden de desarrollo posterior
 
 Cada bloque indica qué cubre su estimación y qué queda fuera. Se emplean

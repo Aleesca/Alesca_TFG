@@ -91,6 +91,96 @@ Este accesible de `SUP-01-07-OP-IN`** (`x = 42,0..42,4 m`, eje `TRUNK-MID1` en
   transferencia motorizada `4` vs `2` piezas y la distribución de carga de
   oportunidad fuera de `BASE-MAN-CUL` (`24 m²`).
 
+## Implantación y aceptación de las alternativas de P05
+
+La [comparación de servicio](servicio-manutencion.md) cambia la conducción en
+ENT y PT. En ambas opciones el integrador debe coordinar el taller, la célula
+y el horno con las contrapesadas de muelle y los traslados de cuarentena y
+viruta. Se propone el siguiente alcance para comprobar el encaje y pedir
+[ofertas comparables](costes-fabricacion.md#implantación-y-soporte-de-agvamr-p06).
+
+### Navegación y adaptaciones sobre el plano
+
+| Zona | Obra y equipos que debe prever el integrador |
+| --- | --- |
+| ENT y PT automáticos | Levantar los pasillos con estantes llenos y vacíos. Comparar contornos estables con reflectores en posiciones protegidas y visibles durante el giro y la elevación. Reservar en cabecera, fuera de la maniobra, espera y autocarga. Probar centrado, detección de hueco y placa residual en el último nivel. [Toyota](https://toyota-forklifts.eu/automated-solutions/step-by-step-automation/) describe ambas navegaciones y la conexión al almacén. |
+| ENT y PT tripulados | Mantener P&D de muelle y taller con indicación de lado habilitado, identificación del soporte y confirmación del conductor. Impedir acceso simultáneo por ambas caras. Prever acceso peatonal protegido al puesto, aparcamiento de la reserva común y carga según batería. Para la referencia de plomo, estudiar local ventilado y protegido junto a almacenes. Se suprimen mapa y autocarga de las retráctiles. |
+| Taller Al y Fe | Probar localización por contornos fijos, excluyendo del mapa bastidores móviles. Instalar referencias de aproximación donde la precisión de las mesas lo exija. Estudiar apartaderos de espera y carga en los extremos de las ramas de cada familia, fuera de los troncales. [STILL](https://www.still.de/en-DE/intralogistics-systems/automation-intralogistics/automated-guided-vehicle.html) describe el guiado por láser y contornos. |
+| OP-80 | En el eje de cestas, exigir centrado mecánico, señal de puerta abierta, inmovilización durante intercambio y protección frente a la carga caliente. Situar espera y recarga del lado frío, fuera de WIP-CIG-2A/2B. La [referencia comercial MP2000](https://brimerx.com/products/mp2000-al-native-pallet-handling-robot) requiere demostrar compatibilidad térmica y de transferencia. |
+| CUL-01 | Ensayar SLAM visual y láser del [T300](https://www.pudurobotics.com/en/products/pudut300) con las bahías ocupadas. Distribuir acoplamientos junto a las esperas, sin consumir cunas ni banda de intercambio. Dejar la reserva fuera de BASE-MAN-CUL hasta acreditar el hueco. |
+
+En un circuito estable como el de célula cabe estudiar una banda magnética
+con lector o una línea óptica con sensor si el vehículo las admite. La primera
+requiere conservar la continuidad de la banda y la segunda, el contraste y la
+limpieza. Ambas obligan a modificar el suelo al cambiar el trazado
+([comparación de STILL para trenes de arrastre](https://www.still.de/en-DE/trucks/new-trucks/tugger-trains/it-pulls-automatically/operation-and-controlling-of-automated-tugger-trains.html)).
+En todos los casos se mantienen las marcas de circulación, pasos, barreras
+y líneas de detención, independientes de la guía.
+
+Aplicar las [prioridades del plano](distribucion-planta.md) antes de despachar.
+En 01 espera la entrada si hay salida lista. En 02/03 retener en origen hasta
+liberar MID1/2 y destino. Bloquear DIV-W hasta la salida del ocupante. En 04
+excluir maniobras incompatibles y reservar la recepción. En 05 (vestuarios)
+y 06/07/08 (PED-E con SEP-FE, CIG-M y N) detenerse antes del paso y dar
+prioridad peatonal. En un tramo compartido sin detección confirmada de
+carretillas, separar las ventanas de paso y bloquear el acceso automático
+hasta liberación local. El tercer conductor exige otra posición para su equipo.
+
+Las ubicaciones son candidatas. Comprobar juntas, pendientes, adherencia,
+planitud y carga por rueda frente a los límites del ofertante. Superponer al
+plano el barrido cargado, campo de protección y distancia de parada, altura
+de mástil, puertas e instalaciones. Acotar defensas, alimentación y acceso de
+mantenimiento con equipo aislado, incluida la extracción de una avería sin
+ocupar evacuación. No computar dos veces plaza de reserva y cargador salvo
+que el vehículo pueda permanecer allí y quede servicio de carga suficiente.
+
+### Del plano al servicio
+
+1. El integrador replanteará U-45-COM en coordenadas de planta, levantará el
+   mapa con el vehículo y contrastará puntos fijos, sentidos, velocidades,
+   paradas, zonas prohibidas, cruces y estaciones con el grafo. Entregará mapa
+   editable, versiones de software, copia recuperable y plano final. Tras mover
+   estantes, máquinas o puertas, bloquear la zona, repetir el levantamiento y
+   las pruebas afectadas y aprobar la versión antes de distribuirla a la flota.
+2. El almacén identifica misión, carga y destino. El gestor reserva itinerario
+   y hueco. El autómata confirma permiso de puerta o máquina y posición segura.
+   Solo tras confirmar entrega y retirada se libera el tramo y se actualiza
+   inventario. Ante discrepancia, bloquear el soporte y reconciliar por número
+   de misión. Exigir un único árbitro de cruces incluso con gestores distintos.
+3. Medir cobertura y pérdida de paquetes a altura de antena con estantes llenos,
+   puertas cerradas y tráfico simultáneo, también en carga y P&D. Acordar por
+   modelo umbrales de señal, latencia, interrupción y tiempo sin comunicación.
+   Ensayar cambio de punto de acceso en ambos sentidos sin perder sesión.
+   La [guía MiR](https://jk.de/media/a2/cc/90/1739201876/MiR_Network_Wi-Fi_Guide.pdf#page=35)
+   distingue versiones de software y advierte del cambio de IP. Verificar SSID,
+   VLAN y direccionamiento con cada fabricante.
+4. Si se pierde el enlace, impedir nuevas autorizaciones, mantener reservado
+   el tramo y ejecutar la parada local definida por la evaluación de riesgos.
+   Las protecciones locales deben actuar incluso sin wifi. Para reanudar,
+   verificar posición, carga, estado de puertas y misión pendiente sin duplicarla.
+
+### Aceptación y formación
+
+El TFG contrasta recorridos, conflictos y escenarios de servicio. El integrador
+debe entregar antes del montaje la matriz de señales y ensayos simulados de
+bloqueo, pérdida de enlace y recuperación. En planta, registrar por modelo y
+turno los ensayos en vacío y con carga límite, frenado y detección con útiles
+de prueba, parada de emergencia, giros, transferencias, cambio de antena,
+fallo de puerta, batería baja, sustitución y reinicio. Exigir ausencia de
+entradas incompatibles y de misiones perdidas o repetidas, y contrastar ciclos,
+colas y autonomía con el servicio elegido. Repetir cada fallo corregido antes
+de firmar la aceptación. Ninguna de estas pruebas físicas se da por realizada.
+
+Antes del acceso, explicar a personal propio, contratas y visitas los pasos,
+avisos, zonas vedadas y comunicación de incidencias. Evaluar en práctica a
+conductores y operadores por turno en entrega, bloqueo y recuperación
+autorizada. Mantenimiento debe demostrar aislamiento de energías, rescate
+según fabricante, inspección de sensores y restauración del mapa. Registrar
+competencias y repetir la formación afectada tras cambios. Véanse
+[RD 1215/1997, arts. 4 y 5 y anexo II](https://www.boe.es/buscar/act.php?id=BOE-A-1997-17824)
+y [RD 486/1997, anexo I, vías de circulación](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669).
+
+
 ## Criterio de dimensionado, márgenes sin apilar y reserva física
 
 1. **Cota inferior por ciclos.** La suma $\sum (V_k \cdot T_{\text{ciclo},k}) / H_{\text{anual}}$
