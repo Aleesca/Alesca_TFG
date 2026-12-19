@@ -56,6 +56,18 @@ Este accesible de `SUP-01-07-OP-IN`** (`x = 42,0..42,4 m`, eje `TRUNK-MID1` en
 
 ### Condición de candidato en `ALM 5N` y límites en `OP-80` y `CUL-01`
 
+- **Retráctil tripulada.** El [manual de KPC FBR20-8, pp. 6–7](https://ribeenergy.es/uploads/_kpcwarehouse/380/docs/CARRETILLA%20RETR%C3%81CTIL%20FBR20-8_ES_FR.pdf#page=6)
+  especifica centro de carga de 600 mm y, para el mástil de 8 m, capacidad
+  extendido de 1.500 kg y altura extendida de 8,94 m. El bastidor de diseño
+  de hasta 1.000 kg y el apoyo a 7,20 m son compatibles en primera lectura
+  con esa variante y los [10 m libres de nave](../specs/especificacion-parcela.md#altura-libre-y-ampliación).
+  Deben confirmarse la sobrelevación necesaria, las instalaciones bajo
+  cercha y la placa con el desplazador, tara y centro de gravedad reales.
+  Los 2.849 mm de Ast cumplen el límite de 3.400 mm para palé transversal
+  de 1.000 × 1.200 mm. No se extrapola el giro a otra orientación de toma.
+  P07 debe verificar entradas de pasillo, visibilidad y necesidad de guías
+  en cruces según el manual (p. 27). La ficha no identifica por sí sola la
+  configuración ofertada al precio de referencia.
 - **Comparables `5N` (candidato condicionado):** el retráctil autónomo `5N`
   requiere acreditar conjuntamente `1.000 kg @ 600 mm`, elevación `7,20 m` más
   sobrelevantamiento y `Ast <= 3,40 m` para `1.200 × 1.000 mm`. El Toyota
@@ -168,7 +180,40 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
 | Opción cabecera Este `OP-IN` | `-0,0866` eq. `Al`, `-0,0538` eq. `Fe` | Saca `L-01` y `L-03A` de `TRUNK-DIV-W` sin modificar `encaje-comercial.json` |
 | Retorno interior vacío sin O-D (`CUL-01->04`, `TAP-01->04`, `WIP-CIG-1->OP-140`) | `+0,2775` eq. `Al`, `+0,0507` eq. `Fe` | Si no lo absorbe la vuelta de `L-04/05/06`, `Al` pasa a `4` activos (`2,6773 eq.`) |
 | Standby pesado compartido `Fe` / `OP-80` | `22` fís. (`-1`) | Válido solo si reserva `Fe` admite cesta `<= 1.500 kg` (`1.094,87 kg` netos + tara) al centro real |
-| Operación tripulada residual `3` puestos/turno | `+1` puesto/turno | Desacopla `100 %` residuos/incidencias de las citas de muelle |
+| Operación tripulada residual `3` puestos/turno | `+1` puesto/turno | Aumenta la capacidad compartida de muelles y tareas auxiliares. |
+
+## Responsabilidad de cada traslado
+
+Se comparan dos o tres conductores residuales con almacén automático y
+dos residuales con retráctiles tripuladas. El transporte horizontal sigue
+automatizado. La [matriz de recorridos](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py)
+fija los extremos de los flujos codificados. El reparto de las entregas es
+una propuesta para comprobar con el integrador. En cada estación de entrega
+y recogida (P&D), el vehículo de origen deposita la carga y confirma que
+ha liberado la posición antes de que el de destino la retire.
+
+| Flujo y trayecto | Carga y conducción | Transferencia propuesta |
+|---|---|---|
+| Camión de entrada → OP-IN | Bastidores de preformas, contrapesada con conductor IN | IN descarga y deja el bastidor en la posición de recepción. Garita registra el camión. |
+| L-01/02 y L-03A/B, OP-IN → REC-AL u OP-10 → ALM-ENT | Bastidor, vehículo automático de aluminio o hierro | El vehículo toma y deposita en las mesas. Recepción comprueba el lote y autoriza la entrada. |
+| Interfaz de ALM-ENT o ALM-PT ↔ hueco asignado | Bastidor lleno o vacío, retráctil del almacén correspondiente | En automático, las horquillas ejecutan la orden del sistema. En tripulado, el conductor de retráctil toma, eleva y confirma la ubicación. No se asigna esta maniobra a IN ni OUT. |
+| L-04/05/06, ALM-ENT → CUL-01, TAP-01 o WIP-CIG-1 | Bastidor, vehículo horizontal automático | La retráctil deja en P&D y el vehículo lleva a la entrada de línea. El puesto receptor identifica la referencia antes de abrir el lote. |
+| Entre operaciones de culata, tapa y cigüeñal | Bandeja, soporte de célula, cuna o cesta térmica según la subflota | Mesas y cargadores intercambian con el vehículo. El titular de la operación atiende alarmas. La cesta de horno requiere su interfaz específica. |
+| C-05, T-05 y G-15, CUL-04, TAP-04 u OP-140 → ALM-PT | Producto liberado, vehículo automático por familia | El puesto final entrega el producto protegido. La retráctil recoge en P&D. |
+| S-01, ALM-PT → OP-OUT → camión | Bastidor terminado, contrapesada OUT | La retráctil prepara en P&D. OUT retira y carga. El tiempo de cita incluye este trayecto. |
+| S-02, OP-IN → ALM-ENT | Retornables vacíos, contrapesada IN | IN deja en P&D dentro de la cita y la retráctil ubica. El retorno interno de vacíos entre inicio y final de línea sigue como sensibilidad del transporte horizontal. |
+| W-01/02/03A, CUL-01, TAP-01 u OP-30–50 → SUP-05-06 | Contenedor de viruta de 500 kg, conductor residual | El puesto prepara y separa el recipiente. El conductor intercambia lleno por vacío. Para W-03B desde OP-90 se exige recipiente compatible con lodos y se desconoce la frecuencia. |
+| Q-S, puestos de control → SUP-03 | Muestras agrupadas, ruta a cargo de verificación | Calidad recoge, identifica y entrega al laboratorio. No se reserva una carretilla de muelle para la ruta rutinaria. |
+| QT-01/02, REC-AL y OP-10 → Q-REC-AL y Q-REC-FE. QT-03/04, finales de aluminio → Q-CUL y Q-TAP. QT-05A/B/C, OP-90/120/140 → Q-CIG-90/120/FIN | Bastidor, bandeja o cuna retenida, conductor residual con equipo compatible | Calidad bloquea y señala el destino. El conductor traslada y confirma la segregación. Solo Calidad autoriza la salida. |
+| Consumibles y avisos sin frecuencia medida | Desde el punto de suministro acordado al puesto solicitante, o desde el punto de incidencia a una posición segura, por conductor residual habilitado | El solicitante identifica carga y destino. Mantenimiento decide si hace falta otro medio. No se presupone que una contrapesada pueda remolcar un vehículo averiado. |
+
+IN y OUT son funciones. El [simulador de muelles](../scripts/simulacion/dimensionar_muelles_des_u45.py)
+asigna al primer conductor libre un camión pendiente, después una pausa
+y finalmente una tarea auxiliar. También con tres conductores comparte
+la cola. El relevista sustituye a quien descansa y la reserva física solo
+reemplaza un vehículo indisponible. Ninguno aporta otra misión simultánea.
+Si se necesita manipulación manual adicional en una interfaz automática,
+hay que medirla y asignarla antes de aceptar la dotación.
 
 ## Operación tripulada residual, calidad `SUP-03`, `S-02` y mantenimiento
 

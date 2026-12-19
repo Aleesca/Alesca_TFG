@@ -1,0 +1,69 @@
+# Demanda y servicio de manutención U-45
+
+El contraste de servicio mantiene como referencia dos conductores residuales por
+turno con almacén automático y contempla un tercero si la respuesta auxiliar
+exigida lo requiere. Para almacén con retráctiles tripuladas se toman
+provisionalmente dos conductores en entrada y dos en producto terminado, además
+de los dos residuales: seis titulares activos por turno. Se mantienen cuatro
+retráctiles activas y una reserva física común; esta reserva no es una persona
+adicional ni cubre pausas o ausencias. El transporte horizontal automático es
+común. La comparación no decide todavía la alternativa ni su coste.
+
+El cálculo reproducible es [servicio_manutencion_u45.py](../scripts/plantilla/servicio_manutencion_u45.py).
+Lee las claves `desglose_cargas_y_flujos_u45/almacenes_5n` y
+`parametros_base` del resultado de
+[dimensionar_intralogistica_u45.py](../scripts/simulacion/dimensionar_intralogistica_u45.py)
+y `escenarios/S4_estres_combinado` de
+[contrastar_conductores_residuales.py](../scripts/plantilla/contrastar_conductores_residuales.py).
+Los datos originales incluyen ciclos de entrada, salida y retornables; no se
+vuelven a sumar los recorridos horizontales ni S-01/S-02 a esos ciclos.
+
+Con los tiempos de ciclo existentes, el cociente entre horas anuales y apertura
+da 1,25 puestos equivalentes en entrada y 0,88 en producto terminado. Dos
+personas en total no cubren ni la carga media agregada. Tres compartidas tendrían
+una ocupación media teórica del 71 %, pero esa media no demuestra respuesta
+simultánea en ambas zonas. Con dos en entrada y una en producto terminado, esta
+última alcanza el 87,7 % antes de pausas; supera el umbral orientativo de
+planificación del 85 % empleado en el cálculo. Dos por zona respetan ese umbral
+con los tiempos de referencia. La comparación de colas por zona mantiene cuatro
+como dotación provisional y no demuestra que sea el mínimo.
+
+Los ciclos proceden del modelo automático, no de mediciones humanas. El script
+repite la carga con factores 1,25 y 1,50 sobre el ciclo completo para explorar
+tiempos humanos mayores; no son velocidades ni tiempos medidos. Con factor 1,50
+entrada supera el umbral incluso con dos conductores. Pausas, variación de
+maniobras, transferencia y desplazamiento entre zonas precisan medición y un
+modelo de turnos antes de validar el servicio. El umbral es una hipótesis de
+planificación, no una disponibilidad humana observada.
+
+El DES residual, con pausas y bolsa de consumibles e incidencias, contrasta dos
+y tres conductores sobre los mismos escenarios de muelle. En el estrés combinado,
+dos presentan ocupación del 72,54 %, espera elegible de camión p95 de 16,45 min
+y auxiliar p95 de 42,97 min; con tres son 49,75 %, 16,31 min y 4,53 min,
+respectivamente (`escenarios/S4_estres_combinado/con_bolsa_1500_h`); ambos
+mantienen cero desviaciones externas en ese ensayo. El tercer conductor reduce
+la espera. Se conserva el [criterio de respuesta de taller](dimensionado-plantilla.md#dos-frente-a-tres-conductores) si se exige un p95 auxiliar inferior a diez minutos o se supera el 80 % de utilización.
+Las cargas extra de cuarentena son sensibilidades, no frecuencias observadas.
+El DES residual comparte conductores entre muelles y auxiliares y descuenta
+pausas, a diferencia del cálculo de relevo P02. No representa recorridos, cruces ni medios físicos; sus resultados son
+aplicables a la parte residual común, no certifican el servicio del almacén
+tripulado añadido.
+
+El contraste `colas_tripuladas` reutiliza el DES con las mismas llegadas por
+zona y semilla: tres réplicas de 720 h, ciclos variables y sin pausas, averías
+ni recarga. Compara 2+1 y 2+2 con factores humanos hipotéticos 1, 1,25 y 1,50;
+las zonas son colas independientes, sin transferencia de conductores. Con 2+1,
+la espera p95 en producto terminado es 61,58 s para factor 1; con 1,25 y 1,50
+la demanda supera la capacidad y la cola crece durante el horizonte. Las cifras
+superiores al 100 % del script representan trabajo demandado dividido por
+capacidad, no ocupación física. Con 2+2, la espera p95 en entrada es 0, 12,09 y
+85,87 s, respectivamente. La espera indica riesgo de demora de las misiones,
+sin probar rotura de stock: no se modelan inventario ni plazos de reposición.
+
+La `referencia_automatica` usa las mismas llegadas y ciclos con 2+2 y añade
+recarga y microparadas técnicas; su espera p95 es 458,12 s en entrada y 199,67 s
+en producto terminado. Las diferencias de disponibilidad impiden atribuir el
+contraste solo al tiempo humano. La reserva no interviene en nominal. Quedan
+pendientes pausas y relevos, averías, prioridades y buffers, además del alcance
+y capacidad con carga y maniobra. Véanse [costes de manutención](costes-manutencion.md)
+e [intralogística automatizada](intralogistica-automatizada.md).

@@ -677,8 +677,32 @@ adicional en `nomina_reserva_ausencias/personas_nomina`.
   Se exige autorización para los vehículos, competencia mecánica y eléctrica
   en mantenimiento, habilitación de laboratorio y verificación en calidad
   y capacidad delegada para coordinar el turno en la última pareja.
-  Los dos conductores titulares son provisionales hasta decidir la flota
-  de almacén y línea. Si cambian, se recalcula el grupo de manutención.
+  Los dos conductores titulares corresponden a la referencia automática.
+  El [contraste de manutención](costes-manutencion.md) sustituye únicamente
+  ese grupo según la flota elegida.
+
+**Cobertura de manutención en los tres turnos.** En la salida del
+[cálculo por alternativa](../scripts/plantilla/costes_manutencion_u45.py),
+`casos/<alternativa>/grupos` identifica la secuencia de pausas y los
+cuadrantes de relevistas. Los recuentos anuales siguientes indican nómina
+sin ausencias y con la reserva del 7,71 % incluida, respectivamente.
+
+| Competencia | Titulares por turno | Relevistas por turno | Nómina titulares | Nómina relevistas |
+|---|---:|---:|---:|---:|
+| Muelles y auxiliares, referencia | 2 | 1 | 7 → 7 | 4 → 4 |
+| Muelles y auxiliares, refuerzo | 3 | 1 | 10 → 11 | 4 → 4 |
+| Retráctiles de entrada y terminado, equipo compartido | 4 | 1 | 13 → 14 | 4 → 4 |
+| Retráctiles, por almacén con equipo independiente | 2 | 1 | 7 → 7 | 4 → 4 |
+
+Se elige una de las dos primeras filas. Solo si se tripulan las retráctiles
+se añade la tercera fila o se aplica la última en cada almacén. Para P07
+se prevén relevos independientes mientras no se compruebe el recorrido
+entre ENT y PT. El relevo de muelles exige habilitación para contrapesada
+y el de almacén para retráctil en altura. En el caso compartido, los puestos
+1 y 2 corresponden a ENT y los puestos 3 y 4 a PT. El redondeo puede absorber
+la reserva sin aumentar la nómina. No supone presencia de otro conductor
+durante una baja. El aforo de P04 corresponde a la primera fila sin
+conductores de almacén y debe revisarse si cambia esa referencia.
 
 **Secuencia.** Cada fila de `secuencia_min_desde_inicio` identifica puesto,
 relevista y minutos desde el inicio del turno. Los números de puesto dentro

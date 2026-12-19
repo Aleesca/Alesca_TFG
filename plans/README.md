@@ -7,7 +7,6 @@ qué quiero poder decidir con sus resultados.
 
 | Fase | Paquete | Pregunta que quiero resolver |
 | --- | --- | --- |
-| II · Organización | [P05 · Manutención](intenciones-p05-manutencion.md) | ¿Qué vehículos son tripulados y cuántos conductores requieren? |
 | III · Implantación | [P06 · AGV y AMR](intenciones-p06-implantacion-agv.md) | ¿Qué hay que adaptar, contratar y presupuestar para automatizar? |
 | III · Implantación | [P07 · Distribución](intenciones-p07-distribucion.md) | ¿Dónde cabe la nueva dotación y qué habría que redistribuir? |
 | IV · Cierre | [P08 · Capacidad y costes](intenciones-p08-cierre.md) | ¿Se cumple el programa y cuánto cuesta la configuración elegida? |
@@ -15,7 +14,7 @@ qué quiero poder decidir con sus resultados.
 Partir del [criterio de cobertura](../docs/criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 y del [organigrama por turno](../docs/mandos-turno.md), además de los [relevistas de pausa](../docs/dimensionado-plantilla.md#relevistas-de-pausa).
 Para P07 consultar la [estructura conjunta](../docs/dimensionado-plantilla.md) y sus aforos.
-Comparar P05 y P06 en conjunto antes de fijar la flota y completar los relevos
+Contrastar el [servicio de P05](../docs/servicio-manutencion.md) y sus [costes](../docs/costes-manutencion.md) con P06 antes de fijar la flota y los relevos
 de manutención. Comprobar el encaje en P07 antes de consolidar en P08.
 
 El alcance es digital y no incluye contactar con proveedores ni editar la
