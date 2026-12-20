@@ -339,15 +339,18 @@ puestos en arranque. Los aseos de P2 admiten el escenario con visitas
 (41,9 m² de 50) y P3 requiere 31,2 m² de 45. La cabina accesible de visitas
 de PB se incluye en el balance sanitario inferior.
 
-En `comedor` se contrastan dos servicios de 84 plazas con una comida por
-persona de taller, limpieza y oficinas. En el caso más exigente son 182
-servicios en arranque y 170 en operación: faltan 14 y 2 (`margen_arranque`
-y `margen_operacion` de `tripulado_2_residuales_4_almacen`). La
-referencia automática de dos conductores cabe en operación (+4) y le faltan
-8 en arranque. Reservar las comidas de visitas por separado y
-organizar el descanso del vigilante con sustitución. Para servir al resto
-se necesitan tandas compatibles con las pausas de P02 y con el tiempo de
-ida y vuelta de cada puesto. La capacidad diaria no garantiza esa secuencia.
+En `comedor` se contrastan dos servicios de 84 plazas (168) con una comida por
+persona de taller, limpieza y oficinas: en el caso tripulado faltaban 2 servicios
+en operación (170) y 14 en arranque (182). La [resolución del Bloque D](../scripts/distribucion_planta/resolver_bloque_d_u45.py)
+(`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/comedor`)
+construye las tandas desde la secuencia de pausas `10+20+10` de P02, P05 y diez
+mandos y resuelve **sin obra** en `SUP-08-COM`: durante la jornada de mañana
+la punta simultánea es de **33 plazas** (`29` en la pausa larga, `51–55` libres
+sobre `84`); y un **tercer servicio** (`3 × 84 = 252`) absorbe operación (`+82`),
+arranque (`+70`) y las `20` visitas aparte (`+50`). La ida máxima desde taller
+(`185 s`) queda dentro de los `240 s` reservados al titular. Reservar al
+vigilante con sustitución en garita, ubicar las pausas de limpieza fuera de
+pico (`11:30–14:00`) y confirmar el horario de catering/office (`P <= 20 kW`).
 
 ##### Vestuarios, espera y superficie
 
@@ -359,16 +362,32 @@ cuatro grupos iniciales y ocho cada diez minutos de −35 a +35. Estos grupos
 son de cambio de turno y no sustituyen a los relevistas de pausa. Los
 relevistas entran desfasados de −56 a +56 min
 (`relevistas-pausa-u45.json#/zonas_separadas/hipotesis/desfases_relevistas_min`).
-Eso reduce las puntas del cambio de turno, pero no resuelve duchas ni
-taquillas.
+En el paso inicial de diez minutos (`−35` a `+35`), el primer y el último grupo
+titular chocaban `3 min` con los relevistas de `±40` y elevaban la punta de
+duchas a `20` (`+4` sobre `16`). Al **reespaciar los ocho grupos a `−28..+28`
+(paso `8 min`)** con las competencias y entregas presenciales repartidas
+(`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/duchas_y_taquillas`),
+se evita el solape con los relevistas y la punta baja a **`14` duchas unisex
+(déficit `0` sobre `16`; `13` en automático)** y `40` plazas de vestuario sin
+cola. Con reparto `70H/30M` queda una espera máxima de `8 min` en un solo
+hombre por grupo (`10 H` frente a `9` cabinas); solo un reparto de **diez
+grupos** (`−65, −31..+32, +65`) elimina también esa espera en ambos sexos
+(`8 H / 4 M` y `6 H / 6 M`, `0 min` en `70/30` y `50/50`).
 
-Las 373 taquillas previstas resultan insuficientes incluso escalonando.
-Con diez mandos y limpieza propia faltan 105 en la referencia automática y
-126 en el tripulado con relevo compartido (`taquillas/margen`). Se cuenta
-una por persona de la nómina de taller con reserva, mandos y limpieza.
-Si se externaliza la limpieza, añadir a `contrata/demanda_sin_limpieza` la
-plantilla efectiva de la contrata que requiera cambio de ropa. No se asigna
-una taquilla permanente a cada visita ni a todo el personal de oficina.
+Las 373 taquillas previstas siguen siendo insuficientes en nómina física:
+faltan `105` en la referencia automática (`478`) y `126` en el tripulado con
+relevo compartido (`499`, `taquillas/margen`). Conforme al
+[RD 486/1997, anexo V-A.2](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669#anv),
+oficinas (`28/40`), visitas (`20`) y vigilancia (`5`) **ya están excluidas**
+(solo precisan colgadores o armarios), pero toda la nómina física restante
+requiere taquilla individual con llave (`#/duchas_y_taquillas/taquillas_auditoria_rd486`).
+La alternativa de taquilla simple en dos alturas para los `51` puestos de mando,
+calidad y coordinación ahorra `5,0 m²` de huella (`94,8` frente a `99,8 m²`),
+pero no elimina el déficit de plazas (`448` dobles siguen superando `373`). Es
+un **déficit de mobiliario, no de envolvente**: con ocho grupos sin solape,
+las `499` taquillas dobles (`99,8 m²`) más el vestuario con cola (`82 m²`)
+caben en los **`230 m²`** actuales (**`+48,2 m²` de margen**, hasta `+53,2 m²`
+con taquilla mixta).
 
 La [taquilla de referencia con separación de ropa](https://tustaquillas.com/taquillas-metalicas/taquilla-de-ropa-limpia-y-ropa-sucia)
 mide 0,40 × 0,50 m en planta y 1,90 m de alto. En `relevo` se contrasta
@@ -392,31 +411,27 @@ completa quedan **8,9 m²** en el conjunto de los tres recintos
 | Duchas | 80 m² | 90 m² | −10 m² |
 | Aseos con cabina de visitas | 80 m² | 85,3 m² | −5,3 m² |
 
-Duchas y aseos no caben en su recinto. Se propone trasladar 15,3 m² de
-vestuarios a los dos recintos húmedos (`reasignacion_minima_m2`) y prever 20
-duchas, 11 inodoros de taller, cuatro urinarios y 18 lavabos, además de la
-cabina de visitas (`dotacion_taller/requerida`). Con ocho grupos, la punta
-simultánea supera en cuatro las 16 duchas existentes
-(`relevo/ocho_grupos/deficit_duchas_simultaneas`). Con almacén automático y
-dos conductores, los mismos diez mandos y ocho grupos dejan 25,1 m² de margen
-total, pero duchas (−5,5 m²) y aseos (−3,8 m²) también quedan en déficit
-local y exigen reasignar 9,3 m² de vestuarios. Hay que completar los aparatos
-y las taquillas. El
+Duchas y aseos no caben en su recinto **solo si se aplica el ratio estático
+INSST sobre la plantilla completa (`n = 142`: `20` duchas, `11` inodoros,
+`4` urinarios y `18` lavabos)** en lugar de la punta simultánea (`14 <= 16`
+duchas con ocho grupos sin solape en `−28..+28`). En la lectura estática se
+propone trasladar `15,3 m²` de vestuarios a los dos recintos húmedos
+(`reasignacion_minima_m2`, margen conjunto `+8,9 m²` en paso `10` y mayor con
+paso `8`) y completar aparatos y taquillas (`9,3 m²` en automático de dos
+conductores). El
 [coste de equipamiento](costes-fabricacion.md#equipamiento-adicional-de-sup-08)
-separa ambas alternativas. Quedan por medir las redes, la ventilación,
-las divisiones y el mobiliario auxiliar. Si la
-altura, los pasos accesibles o el cuadrante impiden esa distribución, volver
-a medir el déficit antes de ampliar.
+separa ambas alternativas. Quedan por confirmar con el organismo/propiedad el
+criterio INSST (punta frente a total de turno), las redes, la ventilación, las
+divisiones y la accesibilidad.
 
-Para dimensionar cada vestuario se toma su mayor ocupación entre 70/30 y
-50/50. Se reparte la entrega presencial proporcionalmente y se supone que
-todos se duchan, que esperan dentro del vestuario y que cada ducha accesible
-puede entrar en servicio. En el caso tripulado anterior, la espera máxima
-con reparto 70/30 baja de 8 a 3 minutos al pasar de cuatro a ocho grupos
-(`repartos`). Las entradas de la simulación agregada de ocho grupos dejan
-46 pasos/min de margen frente a 60 por sentido. La coincidencia completa
-rebasa esa capacidad de entrada. Es necesario asignar personas y competencias
-a los grupos y comprobar las llegadas reales a tornos.
+Para dimensionar cada vestuario se toma su mayor ocupación entre `70/30` y
+`50/50`, con espera dentro del vestuario y todas las duchas accesibles en
+servicio. La asignación explícita de los `105` titulares y `37` relevistas a
+los ocho grupos (`#/duchas_y_taquillas/asignacion_referencia_tripulado_8g`)
+reparte las `7` entregas presenciales (una por grupo) y alterna las cinco
+parejas de mandos; las entradas de ocho grupos sin solape dejan `47`
+pasos/min de margen en tornos frente a `60` por sentido. Falta confirmar las
+llegadas reales a tornos y el encaje de los pasos accesibles de `1,20 m`.
 
 ##### Aparcamiento y continuidad de recorridos
 
@@ -428,12 +443,21 @@ operación y 258 en arranque. Quedan **15 plazas** en arranque aun si la
 acera reduce la oferta a 273 (`repartos/*/parking_cota_superior`).
 No se justifica ampliar por ese escenario.
 
-Si se exige reservar plazas para dos turnos completos más visitas, el caso
-tripulado de diez mandos y relevo compartido no cabe en 273 plazas.
-Llega en arranque a 297 plazas con el reparto modal de 0,85 y a 345 con un
-coche por persona (`parking_arranque_12_temporales`). Faltan 24 y 72 plazas.
-En operación faltan 14 y 60 (`parking/<alfa>/margen_273`). La banda de 334
-absorbe las 297 plazas, pero no las 345: faltan 11.
+**Decisión.** Se sustituye la regla estática de dos turnos completos más
+visitas simultáneas como requisito de obra por la **comprobación minuto a
+minuto con ocho grupos de cambio de turno, relevistas desfasados y visitas
+separadas de la franja `13:30–14:30`**
+(`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/aparcamiento`).
+La regla estática (`287` en operación / `297` en arranque a `α = 0,85`,
+déficit `−14` y `−24` sobre `273`; `345` en arranque a `α = 1,00`) solo se
+activa como contingencia si la parcela o el planeamiento la exigen
+urbanísticamente o si se pierde el control de citas de visitas. Con el modelo
+dinámico caben las `273` plazas actuales en operación y en arranque —incluidos
+retrasos uniformes de salida de hasta **`+45 min` a `α = 0,85`** (margen `+12`
+en arranque con `ocho_sin_solape_paso8`) y sin retraso a `α = 1,00` (`+10` con
+paso `8`; `+17` con paso `10`, admisible hasta `+10 min`)—. Ante retrasos
+colectivos `>= 10 min` (paso `8`) con `α = 1,00` o contratas puntuales, debe
+aplicarse control previo de acceso y descontar sus vehículos del margen.
 La [especificación de parcela](../specs/especificacion-parcela.md#implantación-exterior)
 separa el itinerario de visitas del registro de camiones. Se conservan las
 [cuatro esperas de I-12](#jornada-punta-del-frente-oeste-u-45-com).
