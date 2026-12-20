@@ -31,57 +31,13 @@ from .escenarios import (
     validar_politica,
 )
 from .muestreo import duracion, exige_ciclo, exige_fallo, exponencial
+from .personal_planta import validar_personal
 
 AVERIADA = 4
 ESPERANDO_PERSONAL = 1
 EJECUTANDO_MANUAL = 2
 EJECUTANDO_AUTOMATICO = 3
 _VUELO = "_vuelo"
-
-
-def validar_personal(
-    rutas, parque, dotacion, fases, grupo_por_recurso=None
-) -> tuple[dict[str, str], dict[str, int], dict[str, tuple]]:
-    """Valida dotación, mapa de grupos y fases de atención devolviendo copias defensivas."""
-    mapa_grupos = (
-        {recurso: recurso for recurso in parque}
-        if grupo_por_recurso is None
-        else dict(grupo_por_recurso)
-    )
-    if set(mapa_grupos) != set(parque) or set(dotacion) != set(mapa_grupos.values()):
-        raise ValueError("dotacion incompleta")
-    dotacion_copia = dict(dotacion)
-    for n in dotacion_copia.values():
-        if isinstance(n, bool) or not isinstance(n, int) or n < 1:
-            raise ValueError("dotacion entera positiva obligatoria")
-    fases_copia: dict[str, tuple] = {}
-    for ruta in rutas.values():
-        for paso in ruta:
-            for sub in paso.suboperaciones:
-                lista = fases.get(sub.id)
-                if not lista:
-                    raise ValueError(f"faltan fases: {sub.id}")
-                tramos = tuple(lista)
-                for fase in tramos:
-                    if (
-                        isinstance(fase.duracion_s, bool)
-                        or not isinstance(fase.duracion_s, int | float)
-                        or not math.isfinite(fase.duracion_s)
-                        or fase.duracion_s < 0
-                        or not isinstance(fase.manual, bool)
-                        or not isinstance(fase.fundamento, str)
-                        or not fase.fundamento.strip()
-                    ):
-                        raise ValueError("fase incompleta")
-                if not math.isclose(
-                    sum(f.duracion_s for f in tramos),
-                    sub.proceso_s,
-                    rel_tol=1e-9,
-                    abs_tol=1e-6,
-                ):
-                    raise ValueError(f"fases no concilian ciclo: {sub.id}")
-                fases_copia[sub.id] = tramos
-    return mapa_grupos, dotacion_copia, fases_copia
 
 
 @dataclass(slots=True)
