@@ -101,13 +101,10 @@ def simular(
     """
     reparto, semilla, bajas, nivel0 = tarea
     especificacion = (diseno.CADENCIA, "cov4", reparto, semilla)
-    # El registro publicado corresponde a las ocho oleadas previas a P01.
-    cambios.setdefault("cobertura_continua", False)
     rutas, parque, _, opciones = ensayo.configurar_entradas(
         dotacion,
         zonas,
         semilla=semilla,
-        relevo_lavado=diseno.RELEVO_LAVADO,
         **cambios,
     )
     opciones["cobertura_mantenimiento"] = ajuste._cobertura("cov4", reparto, semilla)
@@ -127,7 +124,7 @@ def simular(
         pausa,
     )
     clave = clave_caso(reparto, semilla, bajas)
-    fila = cola.resumir(trayectoria, diseno.RELEVO_LAVADO)
+    fila = cola.resumir(trayectoria)
     fila["preventivo_ejecutado_h"] = trayectoria["preventivo_ejecutado_h"]
     fila["espera_mantenimiento_h"] = trayectoria["espera_mantenimiento_h"]
     fila["con_bajas"] = bajas
@@ -150,10 +147,6 @@ def guardar(casos, nuevos, *, nivel0=False, destino=None):
     casos = {**casos, **nuevos}
     if destino is None:
         destino = DESTINO if not nivel0 else DESTINO.replace(".json", "-nivel0.json")
-    if destino == DESTINO and any(
-        caso.get("regimen_pausas") == "cobertura_continua" for caso in casos.values()
-    ):
-        raise ValueError("plazo-reparto-u45.json solo admite pausas en oleadas")
     resultado = {
         "cadencia_pz_h": diseno.CADENCIA,
         "dotacion": diseno.DOTACION,

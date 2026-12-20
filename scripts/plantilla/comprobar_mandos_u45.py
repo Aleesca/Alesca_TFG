@@ -280,7 +280,6 @@ def _tasas_avisos():
     """Fallos por hora de cada recurso con ley de fallo, con todas las unidades ocupadas (cota alta)."""
     _, parque, _, _ = ens.configurar_entradas(
         reparto.DOTACION, reparto.ZONA_POR_RECURSO, semilla=20261130,
-        relevo_lavado=reparto.RELEVO_LAVADO, cobertura_continua=True,
     )
     leyes = ens._preparar_politica(parque).leyes_por_recurso
     return {r: parque[r] * 3600 / ley.media_ttf_s for r, ley in leyes.items()}, {

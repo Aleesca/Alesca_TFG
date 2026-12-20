@@ -557,9 +557,12 @@ tripulado tenía `16`.
 
 El [contraste](../scripts/plantilla/contrastar_conductores_residuales.py)
 (`conductores-residuales-u45.json`, `24` réplicas de `235` jornadas, mismos
-camiones para ambas dotaciones) usa el DES de muelles `2 IN + 2 OUT` con vacíos,
-residuos, la bolsa de `1.500 h/año` de consumibles e incidencias y pausas. Cada
-celda da `2 / 3` conductores:
+camiones para ambas dotaciones) usa el DES aislado de muelles `2 IN + 2 OUT`
+([`dimensionar_muelles_des_u45.py`](../scripts/simulacion/dimensionar_muelles_des_u45.py)),
+que modela una pausa propia escalonada de `20 min` por conductor (independiente
+del régimen de cobertura continua del taller y de las retráctiles de almacén en
+[`colas_almacen_u45.py`](../scripts/plantilla/colas_almacen_u45.py), que sí
+aplican `10+20+10 min` con relevo compartido). Cada celda da `2 / 3` conductores:
 
 | Escenario de muelle | Uso con pausas (%) | Camión espera conductor, media (min) | Espera de camión p95 (min) | Servicio auxiliar p95 (min) | Servicio auxiliar máx. (min) |
 | --- | --- | --- | --- | --- | --- |
@@ -884,9 +887,10 @@ usa el régimen `10+20+10` (`40 min/turno`) y cobertura continua en
 `/reglas_turno` a `validacion-sup08.json`, `dimensionado-plantilla.json` y al
 reparto informativo de `costes-consolidados-v300000.json`. `/simulaciones_directos`,
 `/ausencias_y_sustituciones` y `/recorridos` del mismo JSON conservan el ensayo
-histórico de ocho oleadas (`PAUSA_S`, `20 min`), como el calendario importado
-por `piloto_integrado_u45.py` y `medir_cola_ocupacion_u45.py`; el campo
-`/reglas_turno/regimen_pausas` lo distingue por sección. No cambia la nómina
+histórico de ocho oleadas (`PAUSA_S`, `20 min`); el motor productivo vigente
+(`piloto_integrado_u45.py` y `medir_cola_ocupacion_u45.py`) ejecuta únicamente
+cobertura continua sin oleadas de pausa de operarios, y el campo
+`/reglas_turno/regimen_pausas` distingue ambos alcances por sección. No cambia la nómina
 ni los totales, porque el refuerzo adoptado procede del corte anual.
 
 #### Ausencias fuera del sorteo independiente

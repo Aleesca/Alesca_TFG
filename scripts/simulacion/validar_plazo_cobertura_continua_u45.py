@@ -17,7 +17,7 @@ DESTINO = "data/fabricacion/resultados/plazo-cobertura-continua-u45.json"
 
 
 def simular(tarea):
-    return plazo.simular(tarea, cobertura_continua=True)
+    return plazo.simular(tarea)
 
 
 def ejecutar(nivel0=False):

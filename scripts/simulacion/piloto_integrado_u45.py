@@ -50,8 +50,6 @@ from simular_cobertura_turno_u45 import (
     CONTRASTE_MANUT,
     ENCAJE_COMERCIAL,
     METODO_SUP03,
-    OLEADAS_PAUSA,
-    PAUSA_S,
     SOLAPE_RELEVO_S,
     TURNO_S,
     VELOCIDAD_PEATON_M_S,
@@ -128,15 +126,11 @@ class MotorPiloto(MotorManutencion):
         pausa_calendario=None,
         rng_lab=None,
         cobertura_mantenimiento=None,
-        relevo_lavado=False,
-        cobertura_continua=True,
         bajas_turnos=(),
         **kwargs,
     ):
         """Prepara el calendario, el estado del laboratorio, retenciones y calidad."""
         super().__init__(*args, registrar_traza=False, **kwargs)
-        self.relevo_lavado = relevo_lavado
-        self.cobertura_continua = cobertura_continua
         self.bajas_turnos = bajas_turnos
         self.bajas = {}
         self.presentes = self.dotacion
@@ -354,11 +348,8 @@ class MotorPiloto(MotorManutencion):
         return "centro_culata" if nombre.startswith("CUL-01-") else nombre
 
     def _seleccionar_persona(self, grupo, nombre, indice, duracion_s):
-        """Minimiza el viaje y respeta las oleadas solo en el régimen histórico."""
+        """Minimiza el viaje respetando la dotación presente en el turno."""
         ahora = self.ahora
-        limite_pausa = int(ahora // TURNO_S) * TURNO_S + 7200
-        fin_sin_viaje = ahora + duracion_s
-        en_oleadas = ahora < limite_pausa + OLEADAS_PAUSA * PAUSA_S
         ubic_g = self._ubic_grupo[grupo]
         viaje_hacia = self._viaje_hacia[nombre]
         objetivo = (nombre, indice)
@@ -374,16 +365,6 @@ class MotorPiloto(MotorManutencion):
                 if anterior is None or anterior == objetivo
                 else viaje_hacia[anterior[0]]
             )
-            if en_oleadas and not self.cobertura_continua:
-                pausa = limite_pausa + (persona % OLEADAS_PAUSA) * PAUSA_S
-                fin_pausa = pausa + PAUSA_S
-                if self.relevo_lavado and grupo == "lavado_culata":
-                    pausa = fin_pausa = 0
-                elif self.relevo_lavado and grupo == "CUL" and persona == 2:
-                    pausa = limite_pausa
-                    fin_pausa = limite_pausa + 3 * PAUSA_S
-                if ahora < fin_pausa and fin_sin_viaje + viaje_s > pausa:
-                    continue
             if viaje_s < mejor_v or (viaje_s == mejor_v and persona < mejor_p):
                 mejor_v = viaje_s
                 mejor_p = persona
@@ -632,7 +613,6 @@ class MotorPiloto(MotorManutencion):
             return  # Fuera de plazo solo se termina de vaciar con el último turno.
         fila = self.bajas_turnos[i]
         bajas = fila["bajas_con_polivalencia"]
-        self.relevo_lavado = fila["relevo_lavado_con_polivalencia"]
         self.presentes = {g: n - bajas.get(g, 0) for g, n in self.dotacion.items()}
         for esp, rol in (("mec", "mant_mecanico"), ("elec", "mant_electrico_cnc"),
                          ("poli", "mant_polivalente")):
@@ -642,7 +622,7 @@ class MotorPiloto(MotorManutencion):
         self._despachar_mantenedores()
 
     def _programar_turno(self, comienzo):
-        """Programa el fin de cada oleada de pausas y los dos hitos del relevo."""
+        """Programa los hitos del relevo y el mantenimiento preventivo del turno."""
         fin_preventivo = self._fin_preventivo_s()
         if (
             comienzo >= self.ventana[1]
@@ -680,15 +660,6 @@ class MotorPiloto(MotorManutencion):
                                 lambda d=dur_b: self._encolar_preventivo(d),
                             )
         cambio = comienzo + TURNO_S
-        for i in range(1, OLEADAS_PAUSA + 1):
-            self.programar(
-                comienzo + 2 * 3600 + i * PAUSA_S,
-                det.APERTURA,
-                "",
-                -1,
-                i,
-                self._despertar_grupos,
-            )
         self.programar(
             cambio - SOLAPE_RELEVO_S, det.CIERRE, "", -1, 0, self._iniciar_solape
         )
@@ -1322,8 +1293,6 @@ def _entradas(
     retencion_q_tap_bastidores=None,
     cola_max_extra=None,
     plazas_extra=None,
-    relevo_lavado=False,
-    cobertura_continua=True,
     agrupacion_traslado_lab=1,
     tiempo_traslado_grupo_lab_s=None,
     atencion_cierre_lab_s=0.0,
@@ -1601,8 +1570,6 @@ def _entradas(
             "flota": flota,
             "plazas": plazas,
             "cola_max": cola_max,
-            "relevo_lavado": relevo_lavado,
-            "cobertura_continua": cobertura_continua,
             "auditorias": dict(auditorias),
             "retencion_max": retencion_max,
             "agrupacion_traslado_lab": agrupacion_traslado_lab,
@@ -2000,7 +1967,7 @@ def _correr(
         },
     }
     resumen = {
-        "regimen_pausas": "cobertura_continua" if motor.cobertura_continua else "oleadas_sin_cobertura",
+        "regimen_pausas": "cobertura_continua",
         "horas_llegadas": fin_llegadas / 3600,
         "hora_corte_evaluacion": corte_s / 3600,
         "entradas_por_familia": corte_fin.entradas_por_familia,

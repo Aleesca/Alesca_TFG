@@ -1,7 +1,7 @@
 """Cola de CUL-02 y ocupación del personal directo en las condiciones del cierre.
 
 Repite las trayectorias anuales de 54,1 pz/h con ``cov4`` (tres semillas, dos
-repartos) con buffers de culata abiertos, finitos y finitos con relevo.
+repartos) con buffers de culata abiertos y finitos bajo cobertura continua.
 Unos 10 minutos por trayectoria, hasta ocho en paralelo.
 
 Ejecutar con:
@@ -15,32 +15,26 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import almacen_datos as datos
 import dimensionar_ajuste_minimo_u45 as ajuste
-from simular_cobertura_turno_u45 import PAUSA_S, TURNO_S
 
 DESTINO = "data/fabricacion/resultados/cola-ocupacion-u45.json"
 CADENCIA, MANTENIMIENTO = 54.1, "cov4"
 # sin_cota: buffers de culata abiertos. finitos: una cuna ante CUL-02, un soporte de 2 pz por
 # máquina en la entrada de BRUTO y la salida de CIERRES, y dos cunas tras CUL-02.
-# finitos_relevo: además, una persona de CUL cubre las pausas de CUL-03.
-VARIANTES = ("sin_cota", "finitos", "finitos_relevo")
+VARIANTES = ("sin_cota", "finitos")
 
 
-def ocupacion(por_grupo, horas, relevo=False, cobertura_continua=True):
-    """Reparte las horas de puesto en manual, marcha, pausa y resto disponible."""
+def ocupacion(por_grupo, horas):
+    """Reparte las horas de puesto en manual, marcha y resto disponible bajo cobertura continua."""
     grupos = {
         g: {
             "puestos_por_turno": x["dotacion"],
             "puesto_abierto_h": x["dotacion"] * horas,
             "manual_h": x["manual_h"],
             "marcha_h": x["marcha_h"],
-            "pausa_h": 0.0 if cobertura_continua else x["dotacion"] * horas * PAUSA_S / TURNO_S,
+            "pausa_h": 0.0,
         }
         for g, x in por_grupo.items()
     }
-    if relevo and not cobertura_continua:
-        relevo_h = 2 * horas * PAUSA_S / TURNO_S
-        grupos["CUL"]["pausa_h"] += relevo_h
-        grupos["lavado_culata"]["pausa_h"] -= relevo_h
     grupos["total_directos"] = {
         k: math.fsum(x[k] for x in grupos.values())
         for k in next(iter(grupos.values()))
@@ -54,7 +48,7 @@ def ocupacion(por_grupo, horas, relevo=False, cobertura_continua=True):
     return grupos
 
 
-def resumir(trayectoria, relevo=False):
+def resumir(trayectoria):
     """Entrega, cola de CUL-02 y ocupación de una trayectoria."""
     evaluacion = ajuste.evaluar(trayectoria, ajuste.criterio_riesgo())
     return {
@@ -83,8 +77,7 @@ def resumir(trayectoria, relevo=False):
         "deficit_liberadas": {
             f: x["deficit_liberadas"] for f, x in evaluacion["por_familia"].items()
         },
-        "ocupacion": ocupacion(trayectoria["personal_por_grupo"], ajuste.HORAS, relevo,
-                              trayectoria["regimen_pausas"] == "cobertura_continua"),
+        "ocupacion": ocupacion(trayectoria["personal_por_grupo"], ajuste.HORAS),
     }
 
 
@@ -111,8 +104,6 @@ def main():
                 especificacion,
                 None if variante == "sin_cota" else {"banco_culata": cota},
                 None if variante == "sin_cota" else plazas,
-                variante == "finitos_relevo",
-                cobertura_continua=False,
             ): (variante, especificacion)
             for variante, especificacion in casos
         }
@@ -120,7 +111,7 @@ def main():
             variante, especificacion = tareas[tarea]
             clave = f"{ajuste.clave_de(especificacion)}_{variante}"
             filas[clave] = {"cota_cul02_piezas": None if variante == "sin_cota" else cota,
-                            **resumir(tarea.result(), variante == "finitos_relevo")}
+                            **resumir(tarea.result())}
             fila = filas[clave]
             print(
                 f"{clave}: cola {fila['cola_cul02_max']}, "

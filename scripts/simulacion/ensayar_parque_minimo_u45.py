@@ -103,7 +103,7 @@ def _saturar(tarea):
     retirada, atencion, semilla = tarea
     dotacion, zonas, cambios = _entradas(retirada, atencion)
     _, familias = ensayo._correr_replica(
-        ("parque", dotacion, zonas, diseno.RELEVO_LAVADO, PIEZAS, semilla, VENTANA_H),
+        ("parque", dotacion, zonas, PIEZAS, semilla, VENTANA_H),
         **cambios,
     )
     return {f: x["caudal_pz_h"] for f, x in familias.items()}

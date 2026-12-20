@@ -27,7 +27,7 @@ def _escenario(nombre):
 def simular(tarea):
     nombre, semilla = tarea
     clave, fila = plazo.simular(
-        (REPARTO, semilla, True, False), cobertura_continua=True, bajas_escenario=_escenario(nombre)
+        (REPARTO, semilla, True, False), bajas_escenario=_escenario(nombre)
     )
     referencia = datos.load(continua.DESTINO, pointer=f"/casos/{clave}")
     fila["margen_referencia_h"] = referencia["margen_h"]

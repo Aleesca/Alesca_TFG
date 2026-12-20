@@ -1,7 +1,6 @@
 import pytest
 
 from piloto_integrado_u45 import (
-    PAUSA_S,
     TURNO_S,
     Auditoria,
     MotorPiloto,
@@ -66,7 +65,6 @@ def test_lavado_dedicado_reparte_dos_personas_sin_cambiar_parque_ni_plazas():
     assert takt_ajustado == takt_base
     assert ajustado["dotacion"]["CUL"] == base["dotacion"]["CUL"] - 2
     assert ajustado["dotacion"]["lavado_culata"] == 2
-    assert not base["relevo_lavado"]
 
 
 def test_plaza_finita_bloquea_salida_de_cierres():
@@ -86,46 +84,25 @@ def test_plaza_finita_bloquea_salida_de_cierres():
     assert motor.recursos["CUL-01-CIERRES"].bloqueo_s > 0
 
 
-def test_relevo_mantiene_lavado_y_ausenta_tercera_persona_cul():
-    rutas = {"CUL": (paso("lavadora_culata"), paso("a"))}
-    motor = MotorPiloto(
-        rutas, {"lavadora_culata": 1, "a": 1}, Politica(),
-        dotacion={"lavado_culata": 2, "CUL": 3},
-        grupo_por_recurso={"lavadora_culata": "lavado_culata", "a": "CUL"},
-        fases=fases_reserva(rutas), cadenas={}, flota={}, plazas={},
-        ventana=(0, TURNO_S), desplazamientos={}, auditorias={}, relevo_lavado=True,
-        cobertura_continua=False,
-    )
-    motor.ahora = 2 * 3600 + 1
-    assert motor._seleccionar_persona("lavado_culata", "lavadora_culata", 0, 10)[0] == 0
-    motor.relevo_lavado = False
-    assert motor._seleccionar_persona("lavado_culata", "lavadora_culata", 0, 10)[0] == 1
-    motor.relevo_lavado = True
-    motor.libres["CUL"] = {2}
-    assert motor._seleccionar_persona("CUL", "a", 0, 10) is None
-    motor.ahora = 2 * 3600 + 3 * PAUSA_S
-    assert motor._seleccionar_persona("CUL", "a", 0, 10)[0] == 2
-
-
-def test_cobertura_permite_intervencion_cruzar_pausa_y_averia_la_interrumpe():
+def test_cobertura_permite_intervencion_cruzar_ventana_sin_pausa_y_averia_la_interrumpe():
     rutas = {"CUL": (paso("a"),)}
-    def correr(cobertura, fallo=()):
+
+    def correr(fallo=()):
         motor = MotorPiloto(
             rutas, {"a": 1}, Politica(fallos=fallo),
             dotacion={"a": 1}, fases=fases_reserva(rutas), cadenas={},
             flota={}, plazas={}, ventana=(0, 7300),
             desplazamientos={"tiempo_desplazamiento_mantenedor_ida_vuelta_s": 0},
-            auditorias={}, cobertura_continua=cobertura,
+            auditorias={},
         )
         resultado = motor.correr([det.Llegadas("CUL", 1, 0, inicio_s=7195)], comprobar=True)
         return resultado.salidas_piezas["CUL"][0][2]
 
-    assert correr(True) == 7205
-    assert correr(False) == 7200 + PAUSA_S + 10
-    assert correr(True, (FalloExplicito("a", 0, 7200, 20),)) > 7205
+    assert correr() == 7205
+    assert correr((FalloExplicito("a", 0, 7200, 20),)) > 7205
 
 
-def test_cobertura_no_suple_baja_ni_resta_relevo_de_lavado_a_cul():
+def test_cobertura_no_suple_baja_en_turno():
     rutas = {"CUL": (paso("lavadora_culata"), paso("a"))}
     motor = MotorPiloto(
         rutas, {"lavadora_culata": 1, "a": 1}, Politica(),
@@ -133,7 +110,6 @@ def test_cobertura_no_suple_baja_ni_resta_relevo_de_lavado_a_cul():
         grupo_por_recurso={"lavadora_culata": "lavado_culata", "a": "CUL"},
         fases=fases_reserva(rutas), cadenas={}, flota={}, plazas={},
         ventana=(0, TURNO_S), desplazamientos={}, auditorias={},
-        relevo_lavado=True, cobertura_continua=True,
     )
     motor.ahora = 7201
     motor.libres["CUL"] = {2}
@@ -255,42 +231,6 @@ def test_cola_finita_propaga_bloqueo_sin_rebasar_limite():
     assert res.base.terminadas["CUL"] == 5
     assert motor.pico_cola_recurso["b"] <= 1
     assert motor.recursos["a"].bloqueo_s > 0
-
-
-def test_despachar_personal_evita_bloqueo_cabeza_de_cola_antes_de_pausa():
-    rutas_prueba = {
-        "CUL": (det.Paso("larga", 1, (det.Suboperacion("larga", 100, 0, 1, "larga"),)),),
-        "TAP": (det.Paso("corta", 1, (det.Suboperacion("corta", 5, 0, 1, "corta"),)),),
-    }
-    inicio_pausa = 2 * 3600
-    # Dos recursos comparten 1 operario; llega primero la fase larga (no cabe en 10 s antes de pausa)
-    # y 1 s después la corta (5 s, sí cabe antes de la pausa).
-    motor = MotorPiloto(
-        rutas_prueba,
-        {"larga": 1, "corta": 1},
-        Politica(),
-        dotacion={"G": 1},
-        grupo_por_recurso={"larga": "G", "corta": "G"},
-        fases=fases_reserva(rutas_prueba),
-        cadenas={},
-        flota={},
-        plazas={},
-        ventana=(0, inicio_pausa + PAUSA_S + 200),
-        cobertura_continua=False,
-        desplazamientos={
-            "distancias_entre_recursos_m": {"larga": {"corta": 0}, "corta": {"larga": 0}}
-        },
-        auditorias={},
-    )
-    res = motor.correr(
-        [
-            det.Llegadas("CUL", 1, 0, inicio_pausa - 10),
-            det.Llegadas("TAP", 1, 0, inicio_pausa - 9),
-        ],
-        comprobar=True,
-    )
-    assert res.salidas_piezas["TAP"][0][2] == inicio_pausa - 4
-    assert res.salidas_piezas["CUL"][0][2] == inicio_pausa + PAUSA_S + 100
 
 
 def test_pausa_calendario_vacia_y_rearranca_sin_perder_piezas():

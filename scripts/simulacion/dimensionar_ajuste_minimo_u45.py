@@ -184,8 +184,7 @@ def _cobertura(mantenimiento, reparto_mec, semilla):
 
 
 def simular_anual(
-    especificacion, cola_max_extra=None, plazas_extra=None, relevo_lavado=False,
-    *, cobertura_continua=True,
+    especificacion, cola_max_extra=None, plazas_extra=None,
 ):
     """Simula el año completo de una trayectoria con los cupos del criterio."""
     cadencia, mantenimiento, reparto, semilla = especificacion
@@ -198,8 +197,6 @@ def simular_anual(
         permitir_ultima_carga_parcial=True,
         cola_max_extra=cola_max_extra,
         plazas_extra=plazas_extra,
-        relevo_lavado=relevo_lavado,
-        cobertura_continua=cobertura_continua,
     )
     takt = 3600.0 / cadencia
     # A_T = 98 % en las máquinas; las averías las atiende la cobertura de turno.
@@ -506,9 +503,8 @@ def main():
     pendientes = [e for e in ESPECIFICACIONES if clave_de(e) not in trayectorias]
     if pendientes:
         with ProcessPoolExecutor(max_workers=a.procesos) as ejecutor:
-            # Completar la serie histórica sin mezclarla con el diseño cubierto.
             tareas = {
-                ejecutor.submit(simular_anual, e, cobertura_continua=False): e
+                ejecutor.submit(simular_anual, e): e
                 for e in pendientes
             }
             for tarea in as_completed(tareas):

@@ -89,7 +89,6 @@ def test_capacidad_estatica_suma_familias_y_separa_factores():
                     ),
                 },
                 "flota": {"flota": 1},
-                "cobertura_continua": False,
             },
         ),
         {"alta": 0.9, "baja": 0.45},
@@ -104,7 +103,7 @@ def test_capacidad_estatica_suma_familias_y_separa_factores():
     assert cotas["puesto", "torno"]["alta"] == pytest.approx(45)
     assert cotas["puesto", "torno"]["baja"] == pytest.approx(22.5)
     # La persona del torno atiende carga y preparación (10 s), no el corte.
-    assert cotas["personal", "t"]["alta"] == pytest.approx(345)
+    assert cotas["personal", "t"]["alta"] == pytest.approx(360)
     # Laboratorio: 100 s cada 10 entradas en CMM (360 pz/h) y 50 s en técnico (720 pz/h).
     assert cotas["laboratorio", "cmm"]["alta"] == pytest.approx(360)
     assert cotas["laboratorio", "tecnico"]["alta"] == pytest.approx(720)
@@ -126,24 +125,11 @@ def test_cierre_de_agosto_separa_los_dias_productivos():
     assert cal["pausa_calendario_s"] == (3480.0 * 3600, 3984.0 * 3600)
 
 
-def test_cobertura_continua_elimina_descuento_de_pausa_en_personal():
-    entradas = piloto._entradas()
-    continuo = capacidad_estatica(entradas, {"base": 1}, 1)
-    entradas[3]["cobertura_continua"] = False
-    historico = capacidad_estatica(entradas, {"base": 1}, 1)
-    def personal(resultado):
-        return {r["nombre"]: r["capacidad_pz_h"]["base"] for r in resultado["restricciones"] if r["tipo"] == "personal"}
-    for nombre, cota in personal(continuo).items():
-        assert personal(historico)[nombre] == pytest.approx(cota * (1 - piloto.PAUSA_S / piloto.TURNO_S))
-
-
-def test_ocupacion_del_puesto_con_y_sin_cobertura():
+def test_ocupacion_del_puesto_en_cobertura_continua():
     from medir_cola_ocupacion_u45 import ocupacion
     grupos = {"CUL": {"dotacion": 2, "manual_h": 4, "marcha_h": 2},
               "lavado_culata": {"dotacion": 2, "manual_h": 3, "marcha_h": 1}}
-    continuo = ocupacion(grupos, 8, relevo=True)
-    historico = ocupacion(grupos, 8, relevo=True, cobertura_continua=False)
+    continuo = ocupacion(grupos, 8)
     assert continuo["CUL"]["pausa_h"] == 0
     assert continuo["CUL"]["disponible_h"] == 10
-    assert historico["CUL"]["pausa_h"] == pytest.approx(4 / 3)
-    assert historico["lavado_culata"]["pausa_h"] == pytest.approx(0)
+    assert continuo["lavado_culata"]["pausa_h"] == 0

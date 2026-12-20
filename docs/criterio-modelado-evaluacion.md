@@ -364,15 +364,9 @@ y del cierre de calendario. Una baja sin sustitución reduce la dotación
 efectiva del turno. Para atribuirle pérdida de producción se compara con el
 mismo turno sin baja, sin sumar tiempos simultáneos de distintas máquinas.
 
-La [comparación de pausas](../scripts/simulacion/comparar_cobertura_continua_u45.py)
-empareja las réplicas de `anterior` y `continua` en
-`data/fabricacion/resultados/comparacion-cobertura-continua-u45.json#/casos`.
-Se comparan las salidas por familia al mismo corte (`salidas_al_corte`) y,
-en `mantenimiento_detalle`, la espera de personal y el bloqueo por recurso
-con la reparación y la espera de técnico. En `manutencion`,
-`inactividad_sin_lote_s` incluye el arranque y
-`inactividad_con_carga_sin_medio_s` identifica la falta de transporte
-cuando ya hay carga. Para aislar la falta de material,
+El contraste histórico de pausas (`comparacion-cobertura-continua-u45.json#/casos`,
+script retirado) queda como registro de trazabilidad frente a la cobertura
+continua vigente. Para aislar la falta de material,
 el [contraste de reposición](../scripts/simulacion/comprobar_reposicion_u45.py)
 introduce cortes de suministro (`con_desabastecimiento`). El retraso de una
 entrega puede absorberse con existencias. Ni ese retraso ni el tiempo
@@ -399,11 +393,11 @@ en las 300 piezas netas. El máximo con bajas es `144` piezas
 `4.148,5 h`. En un caso sin bajas la ocupación directa deja la pausa en
 cero y el disponible en `31,3 %` (`/ocupacion/total_directos`).
 
-La [comparación emparejada](../scripts/simulacion/comparar_cobertura_plazo_u45.py)
-usa la semilla `20263001` y el reparto mecánico del 100 %. Con cobertura
-continua el margen sube de `50,77 h` a `53,03 h` sin bajas y de `47,50 h` a
-`50,83 h` con bajas. Esa semilla compara calendarios; no añade un año
-independiente a la campaña de fiabilidad.
+La comparación emparejada histórica (`comparacion-cobertura-plazo-u45.json`,
+script retirado) se ejecutó con la semilla `20263001` y reparto mecánico del
+100 %: con cobertura continua el margen subió de `50,77 h` a `53,03 h` sin bajas
+y de `47,50 h` a `50,83 h` con bajas. Esa semilla solo sirve de trazabilidad
+entre calendarios; el motor vigente ejecuta únicamente cobertura continua.
 
 Con cobertura continua quedan vigentes: la comparativa de repartos en saturación
 ([`--continua-comparativa`](../scripts/simulacion/ensayar_capacidad_reparto_u45.py),
@@ -791,13 +785,11 @@ y aun así incumplir por el retraso de flujo tras la última entrada
 
 #### Decisión sobre una campaña de fiabilidad
 
-La [campaña de fiabilidad](../scripts/simulacion/ensayar_fiabilidad_plazo_u45.py)
-se ejecutó con el calendario de ocho oleadas, `cov4`, averías mecánicas al
-100 % y bajas del escenario `cov4_3_ausencias_ampliadas_neta_7_71pct`.
+La campaña histórica de fiabilidad (`fiabilidad-plazo-u45.json`, script
+retirado) se ejecutó con el calendario antiguo de ocho oleadas, `cov4`, averías
+mecánicas al 100 % y bajas del escenario `cov4_3_ausencias_ampliadas_neta_7_71pct`.
 En los 299 años de la muestra prefijada no hubo incumplimientos del criterio
-de plazo. El registro
-se consulta en `data/fabricacion/resultados/fiabilidad-plazo-u45.json`
-(`/n_semillas`, `/anos_incumplidos`, `/margen_minimo_h` y `/casos`).
+de plazo (`/n_semillas`, `/anos_incumplidos`, `/margen_minimo_h` y `/casos`).
 
 **Ese resultado solo caracteriza el calendario anterior.** La cobertura
 continua cambia los instantes en que los operarios pueden atender las máquinas
@@ -912,8 +904,9 @@ equivalen a personal retirable.
 
 Para comprobar el circuito completo se ejecuta
 `scripts/uv.ps1 run --locked python scripts/simulacion/validar_plazo_cobertura_continua_u45.py --nivel0`.
-Se omite `--nivel0` solo para recalcular el año. El registro de oleadas se
-recalcula con `validar_plazo_reparto_u45.py`. El balance de posiciones
+Se omite `--nivel0` solo para recalcular el año en cobertura continua; el
+registro histórico de ocho oleadas (`plazo-reparto-u45.json`) se conserva solo
+como archivo de trazabilidad. El balance de posiciones
 de `/reserva_culata` se obtiene de los picos guardados y de la cadencia,
 sin volver a simular.
 

@@ -18,10 +18,8 @@ def test_cuadrante_y_motor_comparten_los_puestos_y_las_zonas():
     rutas, _, _, opciones = ensayo.configurar_entradas(
         reparto.DOTACION,
         semilla=ensayo.SEMILLAS[0],
-        relevo_lavado=reparto.RELEVO_LAVADO,
     )
     assert {p.recurso for p in rutas["CIG"]} == set(reparto.ZONA_POR_RECURSO)
-    assert opciones["relevo_lavado"]
     assert set(opciones["grupo_por_recurso"].values()) == set(reparto.DOTACION)
 
 
@@ -30,7 +28,6 @@ def test_retirar_una_maquina_retira_sus_soportes():
         _, parque, _, opciones = ensayo.configurar_entradas(
             reparto.DOTACION,
             semilla=ensayo.SEMILLAS[0],
-            relevo_lavado=reparto.RELEVO_LAVADO,
             parque_extra=parque_extra,
         )
         return parque, opciones["plazas"]
@@ -75,17 +72,7 @@ def test_el_pico_de_espera_no_consume_la_proteccion_de_un_dia():
 
 
 def test_comparativa_reparto_continua_no_pisa_registro_de_oleadas():
-    import pytest
-
     assert ensayo.DESTINO_REPARTO_CONTINUA != ensayo.DESTINO
-    with pytest.raises(ValueError, match="oleadas"):
-        ensayo.ejecutar(
-            piezas=1800,
-            semillas=(ensayo.SEMILLAS[0],),
-            casos=("propuesto",),
-            destino=ensayo.DESTINO,
-            cobertura_continua=True,
-        )
 
 
 def test_un_ensayo_parcial_de_la_comparativa_continua_no_pisa_su_registro_canonico(monkeypatch):
@@ -93,9 +80,9 @@ def test_un_ensayo_parcial_de_la_comparativa_continua_no_pisa_su_registro_canoni
     monkeypatch.setattr(ensayo, "correr_caso", lambda *a, **k: {"regimen_pausas": "cobertura_continua"})
     monkeypatch.setattr(ensayo.datos, "save", lambda destino, *a, **k: guardados.append(destino))
     parcial = dict(piezas=1800, semillas=(ensayo.SEMILLAS[0],), casos=("propuesto",))
-    ensayo.ejecutar(**parcial, destino=ensayo.DESTINO_REPARTO_CONTINUA, cobertura_continua=True)
+    ensayo.ejecutar(**parcial, destino=ensayo.DESTINO_REPARTO_CONTINUA)
     ensayo.ejecutar(
         piezas=36000, semillas=ensayo.SEMILLAS, casos=tuple(ensayo.REPARTOS),
-        destino=ensayo.DESTINO_REPARTO_CONTINUA, cobertura_continua=True,
+        destino=ensayo.DESTINO_REPARTO_CONTINUA,
     )
     assert guardados == [ensayo.DESTINO_PERSONALIZADO, ensayo.DESTINO_REPARTO_CONTINUA]

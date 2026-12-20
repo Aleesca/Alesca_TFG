@@ -159,7 +159,7 @@ def _comprobar_continua(filas):
             raise ValueError(f"{clave} no coincide con {continua.DESTINO}")
 
 
-def rehacer(*, solo_cortes=False, completar=False, cobertura_continua=False):
+def rehacer(*, solo_cortes=False, completar=False):
     """Repite trayectorias y cortes; con ``completar``, solo añade lo pendiente."""
     guardadas = datos.load(DESTINO, pointer="/trayectorias") if completar or solo_cortes else None
     faltan = _tareas_trayectorias()
@@ -170,7 +170,7 @@ def rehacer(*, solo_cortes=False, completar=False, cobertura_continua=False):
     inicio = time.perf_counter()
     with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
         res_tray, cortes = _simular(
-            pool, faltan, guardadas["desabastecimiento"] if completar else {}, cobertura_continua=cobertura_continua
+            pool, faltan, guardadas["desabastecimiento"] if completar else {}
         )
     nuevas_filas = {k: fila for k, fila, _ in res_tray}
     nuevas_tray = {k: info for k, _, info in res_tray}
@@ -180,10 +180,7 @@ def rehacer(*, solo_cortes=False, completar=False, cobertura_continua=False):
         return {**guardadas, "casos": {**guardadas["casos"], **nuevas_tray}, "desabastecimiento": cortes}
     if solo_cortes:
         return {**guardadas, "desabastecimiento": cortes}
-    if cobertura_continua:
-        _comprobar_continua(nuevas_filas)
-    else:
-        plazo.guardar({}, nuevas_filas)
+    _comprobar_continua(nuevas_filas)
     return {
         "procesos": ajuste.PROCESOS_MAX,
         "duracion_total_s": time.perf_counter() - inicio,
@@ -658,7 +655,7 @@ if __name__ == "__main__":
     if args.continua:
         if args.cortes or args.completar:
             parser.error("--continua rehace trayectorias y cortes: no se combina con --cortes ni --completar")
-        trayectorias = rehacer(cobertura_continua=True)
+        trayectorias = rehacer()
         datos.save(DESTINO_CONTINUA, analizar(trayectorias, continua.DESTINO), ensure_ascii=False)
     elif args.completar:
         # Solo añade los casos: el resto del análisis se rehace sin flags.

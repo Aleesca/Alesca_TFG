@@ -29,8 +29,6 @@ def correr_replica(semilla):
             diseno.DOTACION,
             diseno.ZONA_POR_RECURSO,
             semilla=semilla,
-            relevo_lavado=diseno.RELEVO_LAVADO,
-            cobertura_continua=True,
         )
     )
     entradas[3]["bajas_turnos"] = plazo.bajas_turnos(semilla)
@@ -69,13 +67,11 @@ def main():
         "propuesto",
         diseno.DOTACION,
         diseno.ZONA_POR_RECURSO,
-        diseno.RELEVO_LAVADO,
         PIEZAS,
         SEMILLAS,
         (ensayo.VENTANA_INICIO_H, min(576, int(PIEZAS / ensayo.CADENCIA_ENTRADA / 8) * 8)),
         resultados,
         diseno.CADENCIA,
-        True,
     )
     informe["con_bajas"] = True
     informe["escenario_bajas"] = plazo.ESCENARIO

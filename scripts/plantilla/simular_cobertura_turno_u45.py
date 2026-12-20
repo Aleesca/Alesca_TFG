@@ -29,7 +29,7 @@ INTRALOGISTICA_AUTO = "data/fabricacion/resultados/intralogistica-automatizada-u
 
 VELOCIDAD_PEATON_M_S = 1.2
 TURNO_S = 8 * 3600.0
-# Antecedente de ocho oleadas (importado por piloto_integrado_u45 y medir_cola_ocupacion_u45).
+# Antecedente de ocho oleadas para el bloque histórico de directos en cobertura-turno-u45.json.
 PAUSA_S = 20 * 60.0  # por persona y turno en el calendario de oleadas
 SOLAPE_RELEVO_S = 10 * 60.0  # relevo en puesto
 OLEADAS_PAUSA = 8
