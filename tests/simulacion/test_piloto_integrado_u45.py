@@ -4,6 +4,7 @@ from piloto_integrado_u45 import (
     TURNO_S,
     Auditoria,
     MotorPiloto,
+    _absorcion_banda,
     _entradas,
     instante_con_cortes,
 )
@@ -14,6 +15,13 @@ from simulacion_estocastica.personal_planta import fases_reserva
 
 def paso(nombre):
     return det.Paso(nombre, 1, (det.Suboperacion(nombre, 10, 0, 1, nombre),))
+
+
+def test_absorcion_descarta_recaida_en_el_limite_y_exige_dos_salidas():
+    nominal = [0, 10, 20, 30, 40, 50, 60]
+    paro = [6, 14, 23, 35, 44, 54, 63]
+    assert _absorcion_banda(nominal, paro, 0, 5, 70, 1, ventana_permanencia_s=20) == (35, 0)
+    assert _absorcion_banda(nominal, paro, 0, 55, 70, 1, ventana_permanencia_s=20) == (None, 0)
 
 
 def test_traslado_incompleto_se_libera_durante_el_vaciado():

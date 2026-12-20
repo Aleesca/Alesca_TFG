@@ -2084,25 +2084,24 @@ def _absorcion_banda(
     ]
     if len(puntos) < 2:
         return None, saldo_corte
-    excursiones = [
-        (i, lag) for i, (_, lag) in enumerate(puntos) if lag > TOLERANCIA_BANDA_PIEZAS
-    ]
-    if not excursiones:
+    idx_pico = max(range(len(puntos)), key=lambda i: puntos[i][1])
+    if puntos[idx_pico][1] <= TOLERANCIA_BANDA_PIEZAS:
         return 0.0, saldo_corte
-    idx_pico = max(excursiones, key=lambda x: x[1])[0]
-    for idx in range(idx_pico + 1, len(puntos)):
+    # Al recorrer hacia atrás basta conocer la primera salida de banda posterior.
+    # Cada ventana válida sustituye a la anterior hasta hallar la más temprana.
+    siguiente_exceso = math.inf
+    candidato = None
+    for idx in range(len(puntos) - 1, idx_pico, -1):
         t_ini, lag = puntos[idx]
-        if t_ini < reparacion or lag > TOLERANCIA_BANDA_PIEZAS:
+        if t_ini < reparacion:
+            break
+        if lag > TOLERANCIA_BANDA_PIEZAS:
+            siguiente_exceso = t_ini
             continue
-        t_fin = min(cierre, t_ini + ventana_permanencia_s)
-        en_ventana = [
-            l for tt, l in puntos[idx:] if tt <= t_fin + 1e-9
-        ]
-        if len(en_ventana) >= 2 and all(
-            l <= TOLERANCIA_BANDA_PIEZAS for l in en_ventana
-        ):
-            return max(0.0, t_ini - reparacion), saldo_corte
-    return None, saldo_corte
+        t_fin = min(cierre, t_ini + ventana_permanencia_s) + 1e-9
+        if idx + 1 < len(puntos) and puntos[idx + 1][0] <= t_fin < siguiente_exceso:
+            candidato = t_ini - reparacion
+    return candidato, saldo_corte
 
 
 def _parada_puntual(
