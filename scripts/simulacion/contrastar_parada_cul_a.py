@@ -1,11 +1,12 @@
 """Compara los parques de CUL-01 ante una misma parada puntual de CUL-A."""
 
-from bisect import bisect_left, bisect_right
+from bisect import bisect_left
 from itertools import pairwise
 
 import almacen_datos as datos
 import simular_reparto_local_culata as local
 from simulacion_estocastica.campana import fallo_centro_culata
+from simulacion_estocastica.resultados import deficit_maximo
 
 DESTINO = "data/distribucion-planta/resultados/parada-cul-a.json"
 INICIO = 1_800
@@ -20,11 +21,7 @@ def _recuperacion(nominal, parada, *, intervalo, inicio_s, reparacion_s):
     n_nominal = [bisect_left(nominal, corte * intervalo) for corte in cortes]
     n_parada = [bisect_left(parada, corte * intervalo) for corte in cortes]
     saldo = [a - b for a, b in zip(n_nominal, n_parada, strict=True)]
-    instantes = {t for t in (*nominal, *parada) if inicio_s <= t < cierre * intervalo}
-    maximo = max(
-        (bisect_right(nominal, t) - bisect_right(parada, t) for t in instantes),
-        default=0,
-    )
+    maximo = deficit_maximo(nominal, parada, inicio_s, cierre * intervalo)
     # Dos bloques consecutivos con, al menos, las salidas del nominal en cada bloque.
     ritmo = next(
         (
@@ -74,7 +71,7 @@ def calcular():
             for parque in (44, 45)
         }
 
-        def simular(parque, parada):
+        def simular(parque, parada, geoms=geoms, medios=medios):
             return local.simular_reparto_local(
                 geoms[parque],
                 ref,
