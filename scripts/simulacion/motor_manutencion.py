@@ -8,7 +8,7 @@ import math
 from dataclasses import dataclass
 
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.motor import MotorEstocastico
+from simulacion_estocastica.motor import _VUELO, MotorEstocastico
 
 
 @dataclass(frozen=True)
@@ -161,6 +161,11 @@ class MotorManutencion(MotorEstocastico):
         self._colas_contar: list[tuple[dict, str]] = []
         self._esperando_medio: set[str] = set()
         self._familias_completas: set[str] = set()
+        self._pasos_por_lote = {
+            (f, p): self.recursos[paso.recurso]
+            for f, ruta in self.rutas.items()
+            for p, paso in enumerate(ruta) if paso.piezas_ciclo > 1
+        }
         self._pausa_ventana: tuple[float, float] | None = None
         self._en_pausa = False
         for rec in self.recursos.values():
@@ -408,7 +413,9 @@ class MotorManutencion(MotorEstocastico):
         for nom in recursos_prev:
             rec = self.recursos[nom]
             for (f_form, p_form), pcs in rec.formando.items():
-                if pcs and f_form == familia and isinstance(p_form, int) and p_form < paso:
+                if f_form == _VUELO:
+                    f_form, p_form = p_form
+                if pcs and f_form == familia and p_form < paso:
                     return True
             for f_c, p_c, _ in rec.cola:
                 if f_c == familia and p_c < paso:
@@ -443,11 +450,13 @@ class MotorManutencion(MotorEstocastico):
         """Familias con la admisión completa en el instante actual."""
         return {f for f in self.rutas if self._admision_completa(f)}
 
-    def _debe_cerrar_lote_parcial(self, familia, paso):
-        """Cierra un lote de proceso incompleto únicamente en la cola final de la familia."""
-        if not self.permitir_ultima_carga_parcial:
-            return False
-        return not self._hay_piezas_antes(familia, paso, None)
+    def _cerrar_lotes_parciales(self):
+        """Espera al final del evento para no dividir una transferencia de varias piezas."""
+        for clave, recurso in self._pasos_por_lote.items():
+            if clave not in recurso.formando or recurso.formando.get((_VUELO, clave)):
+                continue
+            if not self._hay_piezas_antes(*clave):
+                self._encolar_lote(recurso, *clave, tuple(recurso.formando.pop(clave)))
 
     def _salida_bloqueada_por_cola_destino(self, clave):
         """Indica si un tramo directo retiene la máquina origen por cola llena en destino."""
@@ -555,6 +564,8 @@ class MotorManutencion(MotorEstocastico):
 
     def _aterrizar(self, familia, identificador, paso, destino):
         """Invalida la clasificación de colas al aterrizar un traslado auxiliar."""
+        if familia in self._familias_completas:
+            self._manut_dirty = True
         if destino in self.cola_max_recurso and (
             self._colas_listas or self._familias_completas
         ):
@@ -617,6 +628,8 @@ class MotorManutencion(MotorEstocastico):
             admite_rec = self._admite_recurso
             while True:
                 progreso = False
+                if self._familias_completas:
+                    self._cerrar_lotes_parciales()
                 for nombre, indice in list(self._bloqueos_salida):
                     unidad = self.recursos[nombre].parque[indice]
                     familia, paso, piezas, _ = unidad.trabajo

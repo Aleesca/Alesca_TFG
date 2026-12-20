@@ -39,7 +39,7 @@ from simulacion_estocastica.escenarios import (
     FalloExplicito,
     Politica,
 )
-from simulacion_estocastica.motor import MotorEstocastico
+from simulacion_estocastica.motor import _VUELO, MotorEstocastico
 from simulacion_estocastica.muestreo import flujos
 from simulacion_estocastica.resultados import estimar
 from simular_cobertura_turno_u45 import (
@@ -758,6 +758,8 @@ class MotorPiloto(MotorManutencion):
                     self._contar()
                     self._contar_dirty = True
                 self.en_cuarentena.remove((familia, identificador))
+                if familia in self._familias_completas:
+                    self._manut_dirty = True
                 self.entradas_etapa[familia, paso_dest] += 1
                 MotorEstocastico._entrar(
                     self, familia, identificador, paso_dest, self.ahora
@@ -1006,7 +1008,7 @@ class MotorPiloto(MotorManutencion):
         presentes.update(self.en_cuarentena)
         for recurso in self.recursos.values():
             for (k0, k1), piezas in recurso.formando.items():
-                familia = k1 if k0 == "_vuelo" else k0
+                familia = k1[0] if k0 == _VUELO else k0
                 presentes.update((familia, ident) for ident, _ in piezas)
             for familia, _, piezas in recurso.cola:
                 presentes.update((familia, ident) for ident, _ in piezas)
@@ -1047,30 +1049,25 @@ class MotorPiloto(MotorManutencion):
                     "cola_transporte": 0,
                     "en_vuelo": 0,
                 }
-        vistas = set()
-        for ruta in self.rutas.values():
-            for paso_def in ruta:
-                rec_nom = paso_def.recurso
-                if rec_nom in vistas:
+        for rec in self.recursos.values():
+            for (k0, k1), pcs in rec.formando.items():
+                if k0 == _VUELO:
+                    por_etapa[k1]["en_vuelo"] += len(pcs)
+                elif pcs:
+                    por_etapa[k0, k1]["formando"] += len(pcs)
+            for f_c, p_c, pcs in rec.cola:
+                por_etapa[f_c, p_c]["cola_recurso"] += len(pcs)
+            for u in rec.parque:
+                tr = u.trabajo if u.trabajo is not None else u.retenida
+                if tr is None:
                     continue
-                vistas.add(rec_nom)
-                rec = self.recursos[rec_nom]
-                for (k0, k1), pcs in rec.formando.items():
-                    if k0 != "_vuelo" and pcs:
-                        por_etapa[k0, k1]["formando"] += len(pcs)
-                for f_c, p_c, pcs in rec.cola:
-                    por_etapa[f_c, p_c]["cola_recurso"] += len(pcs)
-                for u in rec.parque:
-                    tr = u.trabajo if u.trabajo is not None else u.retenida
-                    if tr is None:
-                        continue
-                    f_u, p_u, pcs, *_ = tr
-                    if u.estado == det.BLOQUEADA:
-                        por_etapa[f_u, p_u]["en_maquina_bloqueada"] += len(pcs)
-                    elif u.estado == 4:
-                        por_etapa[f_u, p_u]["en_maquina_averiada"] += len(pcs)
-                    else:
-                        por_etapa[f_u, p_u]["en_maquina_ocupada"] += len(pcs)
+                f_u, p_u, pcs, *_ = tr
+                if u.estado == det.BLOQUEADA:
+                    por_etapa[f_u, p_u]["en_maquina_bloqueada"] += len(pcs)
+                elif u.estado == 4:
+                    por_etapa[f_u, p_u]["en_maquina_averiada"] += len(pcs)
+                else:
+                    por_etapa[f_u, p_u]["en_maquina_ocupada"] += len(pcs)
         for (fam, paso_idx, _idx), cola in self.colas.items():
             if cola:
                 por_etapa[fam, paso_idx]["cola_transporte"] += len(cola)

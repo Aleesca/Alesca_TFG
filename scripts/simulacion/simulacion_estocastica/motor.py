@@ -1010,7 +1010,7 @@ class MotorEstocastico(determinista.Motor):
             return super()._entrar(familia, identificador, paso, lista_desde)
         destino = ruta[paso].recurso
         rec_destino = self.recursos[destino]
-        reserva = rec_destino.formando.setdefault((_VUELO, familia), [])
+        reserva = rec_destino.formando.setdefault((_VUELO, (familia, paso)), [])
         reserva.append((identificador, lista_desde))
         rec_destino._esperando += 1
         self._pedir_medio(familia, identificador, paso, destino)
@@ -1042,9 +1042,10 @@ class MotorEstocastico(determinista.Motor):
         if self.politica.medios is not None:
             self.medios_ocupados -= 1
         rec_destino = self.recursos[destino]
-        reserva = rec_destino.formando.get((_VUELO, familia), [])
+        clave = (_VUELO, (familia, paso))
+        reserva = rec_destino.formando[clave]
         nueva = [item for item in reserva if item[0] != identificador]
-        rec_destino.formando[(_VUELO, familia)] = nueva
+        rec_destino.formando[clave] = nueva
         rec_destino._esperando -= len(reserva) - len(nueva)
         self._despachar_medios()
         if self.recursos[destino].cabe(self.ahora):
