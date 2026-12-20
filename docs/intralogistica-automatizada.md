@@ -187,8 +187,10 @@ El [contraste de recorridos](../scripts/distribucion_planta/comprobar_trafico_p0
 reconstruye los caminos de la matriz origen-destino y los compara con los
 [pasos del plano](distribucion-planta.md#esquema-de-bloques-y-recorridos).
 Puede reproducirse con `scripts/uv.ps1 run --locked python scripts/distribucion_planta/comprobar_trafico_p07.py`.
-Las claves `tramos` y `cruces_y_flujos` expresan coincidencia espacial.
-Para comprobar simultaneidad hacen falta tiempos y prioridades de paso.
+Las claves `tramos` y `cruces_y_flujos` expresan coincidencia espacial. La
+[simulación de tráfico](../scripts/distribucion_planta/simular_trafico_u45.py)
+(`data/distribucion-planta/resultados/trafico-dinamico-u45.json`) añade tiempos,
+prioridades y conflicto dinámico entre vehículos; se resume más abajo.
 
 - MID1/2 y los cruces 02/03 reciben también las recogidas manuales de viruta.
   W-02 entra en DIV-W junto a L-01 y L-03A. La exclusión en el fondo de saco
@@ -202,9 +204,36 @@ Para comprobar simultaneidad hacen falta tiempos y prioridades de paso.
 - Reservar una franja peatonal de 1,20 m en un troncal de 5 m deja margen
   nulo para dos MiR a plena velocidad y 0,90 m a velocidad reducida según
   `tramos`. No autorizar el cruce en paralelo por esa sola diferencia.
-  Probar primero paso alterno, con espera en origen. Si se reduce velocidad
-  o cambia el tiempo de bloqueo, repetir el cálculo de servicio antes de
-  atribuir al recorrido la capacidad anterior.
+  Si se reduce velocidad o cambia el tiempo de bloqueo, repetir el cálculo
+  de servicio antes de atribuir al recorrido la capacidad anterior.
+
+**Simultaneidad de tráfico.** El modelo reserva por ventanas de tiempo la ruta
+completa de cada misión (cola FCFS con prioridad por subflota: manuales,
+térmico, Al/Fe y portapiezas, con espera en origen), con 72 h y tres
+semillas. Solo `TRUNK-CIG-M` (6 m) admite dos vehículos en paralelo con la
+banda de 1,2 m; el resto de los pasillos tiene margen nulo o negativo, por lo
+que pasan por turnos. Los cruces peatonales bloquean el paso en `CR-05` con
+91 personas por turno y 546 paseos de pausa, concentrados en la ventana de ±35
+min del cambio de turno. Resultados (`escenarios/*`):
+
+- **Paso alterno en los troncales de 5 m.** Frente al paso exclusivo, el
+  alterno rebaja la retención en origen en el p95 de `TALLER_AL_HORIZ` de 8,4 s
+  a 5,9 s y apenas cambia la de `TALLER_FE_HORIZ` (5,0 s → 4,8 s). El paralelo
+  ideal da 3,4 s y 4,0 s. Es una solución viable, con la salvedad de que
+  la espera en origen es pesimista y las llegadas son casi regulares.
+- **Portapiezas vacíos y cota W-03B.** Con ellos, `TRUNK-SEP-FE` pasa de una
+  presencia de vehículos del 32,9 % al 47,4 % del horizonte. `TALLER_AL_HORIZ`
+  pasa del 77,1 % con 3 activos al **86,8 %** (supera el tope del 85 %) y
+  vuelve al 65,2 % con 4. Con portapiezas, Al requiere 4 activos.
+- **Retención dominante.** Los mayores retrasos son la prioridad peatonal en
+  `CR-05` (`C-05`, p95 68,1 s, máx. 308 s) y en `L-05` y `G-15` (p95 ≈ 67–69
+  s), no el cruce entre vehículos. Quitar las prioridades de la cola apenas
+  cambia el p95.
+- **No modelado.** Los peatones en `CR-06..08`, el desplazamiento en vacío, la
+  integración de relevos y auxiliares como tráfico dinámico; `CUL01_CELDA` y
+  `ALM 5N` no están en el grafo. La ocupación de pasillo es tiempo
+  de presencia de vehículos sobre el horizonte; en `TRUNK-CIG-M`, que admite dos
+  a la vez, no indica saturación.
 
 Las dimensiones de contraste proceden de [Multitech para el MiR1200](https://www.multitech.ro/en/product/mir1200-pallet-jack/),
 [BeeWaTec para el MP2000](https://www.beewatec.com/en/amr/pudu-mp2000)
@@ -219,13 +248,23 @@ la reserva de almacén pasa a retráctil manual. Aparte quedan las contrapesadas
 de muelle, incluida la tercera si se adopta. El área frontal de referencia
 de un cargador MiR (`cargador_mir`) es 18,4 m². No se asigna a un pasillo
 en uso ni se multiplica por toda la flota. La simultaneidad de carga depende
-de las baterías y de la programación. Faltan polígonos libres comprobados
-para los apartaderos de P06, las estaciones y el rescate. Por ello no hay
-margen acreditado de estacionamiento ni de recarga.
+de las baterías y de la programación. La
+[comprobación geométrica](../scripts/distribucion_planta/comprobar_reservas_u45.py)
+(`data/distribucion-planta/resultados/reservas-u45.json`) toma los 3.283 m²
+de suelo libre en 26 polígonos; 15 admiten el módulo de 4,0 × 4,6 m con frente
+a un pasillo vehicular y a 3 m de corredores y cruces peatonales, con 50
+módulos en total. Cubren las 11 necesidades (una reserva y un cargador por
+subflota más el rescate de P06), sin ninguna sin sitio. El módulo es el
+área frontal del cargador MiR; faltan largo, anchura con campo de protección
+y radio de giro de cada vehículo, así que el barrido no está certificado.
+El margen de giro a 90° sobre la banda libre es de 1,1 m (MiR) y 1,0 m
+(MP2000) en los ramales (1,4 y 1,3 m en `BR-U-E`) y de 1,9 y 1,8 m en los troncales. Las puertas
+de transferencia de 2,0 m solo dejan 0,1 y 0,0 m, sin holgura para
+desviaciones.
 
-Se conservan los ejes y distancias del modelo. Mantener el relevo de almacén
-por separado en ENT y PT hasta disponer de camino protegido cronometrado
-entre puestos. Si un apartadero desplaza una entrega o modifica un paso,
+Se conservan los ejes y distancias del modelo. El relevo de almacén se
+comparte entre ENT y PT: el recorrido mide 85 m entre centroides (71 s) y
+cabe en el tiempo reservado. Si un apartadero desplaza una entrega o modifica un paso,
 actualizar el grafo, la [secuencia de relevos](costes-manutencion.md) y el
 [servicio](servicio-manutencion.md) antes de cerrar superficies y obra en P08.
 

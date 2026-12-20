@@ -74,7 +74,10 @@ def holgura(pausas, n=None, indice=None):
     return holgura_por_bloque(libre(indice), duracion(n, pausas), n * len(pausas))
 
 
+ZONAS_ALMACEN = {"almacen_ent": ("ENT",), "almacen_pt": ("PT",), "almacen_ent_pt": ("ENT", "PT")}
 RECURSOS_ZONA = {
+    "ALM_ENT": ("almacen_ent",),
+    "ALM_PT": ("almacen_pt",),
     "CUL": ("centro_culata", "banco_culata", "metrologia_culata"),
     "LAV": ("lavadora_culata",),
     "REC": ("recepcion",),
@@ -85,13 +88,49 @@ RECURSOS_ZONA = {
 }
 
 
+def puesto_almacen(grupo, i, n):
+    """Puesto i de n titulares de un grupo de almacén: reparte ENT y PT en orden."""
+    zonas = ZONAS_ALMACEN[grupo]
+    return f"ALM_{zonas[(i - 1) * len(zonas) // n]}-{i:02d}"
+
+
+def _centro(e):
+    return e["x_m"] + e["ancho_m"] / 2, e["y_m"] + e["alto_m"] / 2
+
+
+def _almacenes_y_sup08():
+    """Bloques ALM-ENT y ALM-PT y centroide medio de los bloques de SUP-08 en U-45."""
+    elementos = datos.load(sim.ENCAJE_COMERCIAL)["layouts"]["U-45"]["layout"]["elementos"]
+    por_id = {e["id"]: e for e in elementos}
+    sup08 = [_centro(e) for e in elementos if e["id"].startswith("SUP-08")]
+    return (
+        {"almacen_ent": por_id["ALM-ENT"], "almacen_pt": por_id["ALM-PT"]},
+        tuple(sum(c) / len(sup08) for c in zip(*sup08, strict=True)),
+    )
+
+
 @cache
 def distancias_m():
-    """Manhattan completa entre centroides de U-45 (sin factor de subzona contigua)."""
+    """Manhattan completa entre centroides de U-45 (sin factor de subzona contigua).
+
+    Incluye los almacenes: entre centroides y, dentro de uno, su diagonal Manhattan.
+    """
     centroides = sim._extraer_centroides_u45(datos.load(sim.ENCAJE_COMERCIAL))
-    return sim._matriz_desplazamientos_s(
+    d = sim._matriz_desplazamientos_s(
         centroides, dict.fromkeys(sim.MAPEO_BLOQUE_U45, 1), factor_subzona=1.0
     )["distancias_entre_recursos_m"]
+    almacenes, _ = _almacenes_y_sup08()
+    centros = {k: c for k, c in centroides.items() if k in d} | {
+        k: _centro(e) for k, e in almacenes.items()
+    }
+    for a, (xa, ya) in centros.items():
+        d.setdefault(a, {})
+        for b, (xb, yb) in centros.items():
+            if a in almacenes or b in almacenes:
+                d[a][b] = round(abs(xa - xb) + abs(ya - yb), 2)
+        if a in almacenes:
+            d[a][a] = round(almacenes[a]["ancho_m"] + almacenes[a]["alto_m"], 2)
+    return d
 
 
 def recorridos(titulares, holguras):
@@ -259,6 +298,8 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
                     )
                 )
                 fila["puesto"] = f"{prefijo}-{indice:02d}"
+            elif grupo in ZONAS_ALMACEN:
+                fila["puesto"] = puesto_almacen(grupo, i, n)
             elif grupo == "mantenimiento_multiespecialidad":
                 fila["puesto"] = (
                     "mecanico",
@@ -426,6 +467,71 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
             "incremento_coste_anual_reserva_eur": coste_extra,
             "coste_total_anual_central_eur": round(coste_base + coste_extra, 2),
         },
+    }
+
+
+def relevo_almacenes():
+    """Relevo de las retráctiles de ENT y PT: pool de 4 titulares frente a un grupo por almacén."""
+    almacenes, sup08 = _almacenes_y_sup08()
+    d = distancias_m()
+    velocidad = sim.VELOCIDAD_PEATON_M_S
+    esquinas = lambda e: [
+        (x, y)
+        for x in (e["x_m"], e["x_m"] + e["ancho_m"])
+        for y in (e["y_m"], e["y_m"] + e["alto_m"])
+    ]
+    peor_esquinas_m = max(
+        abs(xa - xb) + abs(ya - yb)
+        for (xa, ya) in esquinas(almacenes["almacen_ent"])
+        for (xb, yb) in esquinas(almacenes["almacen_pt"])
+    )
+    casos = {
+        "compartido": {"almacen_ent_pt": (4, "manutencion")},
+        "independientes": {
+            "almacen_ent": (2, "manutencion"),
+            "almacen_pt": (2, "manutencion"),
+        },
+    }
+    resultado = {}
+    for nombre, definiciones in casos.items():
+        grupos = calcular(definiciones)["grupos"]
+        resultado[nombre] = {
+            g: {
+                "relevistas_por_turno": v["relevistas_por_turno"],
+                "nomina_relevistas": v["nomina_reserva_ausencias"]["personas_nomina"],
+                "holgura_por_bloque_relevista_min": v["holgura_por_bloque_relevista_min"],
+                "recorridos": v["recorridos"],
+                "intervalo_max_entre_pausas_min": v["intervalo_max_entre_pausas_min"],
+            }
+            for g, v in grupos.items()
+        }
+        resultado[nombre]["nomina_relevistas_total"] = sum(
+            g["nomina_relevistas"] for g in resultado[nombre].values()
+        )
+    return {
+        "relevista_unico_para_cuatro": {
+            "duracion_min": duracion(4, PAUSAS),
+            "franja_min": libre(),
+            "cabe": duracion(4, PAUSAS) <= libre(),
+            "capacidad_titulares_por_relevista": capacidad(PAUSAS),
+        },
+        "trayecto_ent_pt": {
+            "centroides_m": d["almacen_ent"]["almacen_pt"],
+            "centroides_s": round(d["almacen_ent"]["almacen_pt"] / velocidad, 1),
+            "esquinas_peor_caso_m": peor_esquinas_m,
+            "esquinas_peor_caso_s": round(peor_esquinas_m / velocidad, 1),
+            "diagonal_dentro_ent_m": d["almacen_ent"]["almacen_ent"],
+            "diagonal_dentro_pt_m": d["almacen_pt"]["almacen_pt"],
+            "reservado_minimo_s": 60 * 2 * VIAJE,
+        },
+        "marcha_titular_a_sup08_s": {
+            z: round(
+                (abs(_centro(e)[0] - sup08[0]) + abs(_centro(e)[1] - sup08[1])) / velocidad, 1
+            )
+            for z, e in almacenes.items()
+        }
+        | {"reservada_s": 60 * VIAJE_TITULAR},
+        **resultado,
     }
 
 
@@ -673,6 +779,7 @@ if __name__ == "__main__":
         caso = calcular(compartir=compartir)
         caso["bajas_relevistas"] = bajas_relevistas(caso)
         resultado[nombre] = caso
+    resultado["relevo_almacenes"] = relevo_almacenes()
     resultado["alternativa_2x20"] = {}
     for nombre, compartir in (("zonas_separadas", False), ("polivalencia_ampliada", True)):
         alt = calcular(compartir=compartir, pausas=ALTERNATIVA)

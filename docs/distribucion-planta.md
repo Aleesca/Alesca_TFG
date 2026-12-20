@@ -313,12 +313,12 @@ con su ruta. En el primero, elegir en `casos/<mandos>/alternativas` la flota de
 Ambos mantienen los relevistas por zonas de P02. Se sustituye el grupo de
 conductores completo, incluidos sus relevistas, y se añaden los mandos de P03.
 El tercer conductor se ensaya en la variante automática. El caso tripulado
-con relevos independientes sirve de límite de espacio hasta comprobar el
-desplazamiento entre almacenes.
+comparte un relevo de almacén entre ENT y PT, cuyo
+[recorrido cabe](costes-manutencion.md) en el tiempo reservado.
 
 Con diez mandos, la referencia automática de dos conductores alcanza
 185, 164 y 136 personas en el recinto por la mañana, tarde y noche. El
-tripulado con relevos independientes alcanza 191, 170 y 142
+tripulado con relevo compartido de almacén alcanza 191, 170 y 142
 (`presencia_por_turno`). Son máximos fuera del relevo. Incluyen vigilancia
 en garita y limpieza aunque se externalicen. Se cuentan oficinas de 08 a 16 h
 y hasta 20 visitantes de 09 a 13 h. No se han reservado plazas adicionales
@@ -342,7 +342,7 @@ de PB se incluye en el balance sanitario inferior.
 En `comedor` se contrastan dos servicios de 84 plazas con una comida por
 persona de taller, limpieza y oficinas. En el caso más exigente son 182
 servicios en arranque y 170 en operación: faltan 14 y 2 (`margen_arranque`
-y `margen_operacion` de `tripulado_relevos_almacenes_separados`). La
+y `margen_operacion` de `tripulado_2_residuales_4_almacen`). La
 referencia automática de dos conductores cabe en operación (+4) y le faltan
 8 en arranque. Reservar las comidas de visitas por separado y
 organizar el descanso del vigilante con sustitución. Para servir al resto
@@ -364,7 +364,7 @@ taquillas.
 
 Las 373 taquillas previstas resultan insuficientes incluso escalonando.
 Con diez mandos y limpieza propia faltan 105 en la referencia automática y
-127 en el tripulado con relevos independientes (`taquillas/margen`). Se cuenta
+126 en el tripulado con relevo compartido (`taquillas/margen`). Se cuenta
 una por persona de la nómina de taller con reserva, mandos y limpieza.
 Si se externaliza la limpieza, añadir a `contrata/demanda_sin_limpieza` la
 plantilla efectiva de la contrata que requiera cambio de ropa. No se asigna
@@ -379,11 +379,11 @@ circulación y accesibilidad antes de contratar obra.
 
 
 **Cambio mínimo propuesto.** Conservar la envolvente y ensayar ocho grupos
-antes de ampliar. En el caso de diez mandos y relevos de almacén separados,
-la coincidencia completa exigiría 76,7 m² adicionales incluso contando solo
-las taquillas nuevas. Con cuatro grupos sobran 41,3 m² en esa lectura, pero
-faltan 33,3 m² al reservar todas las huellas. Con ocho grupos y huella
-completa quedan **8,7 m²** en el conjunto de los tres recintos
+antes de ampliar. En el caso de diez mandos y relevo compartido de almacén,
+la coincidencia completa exigiría 76,5 m² adicionales incluso contando solo
+las taquillas nuevas. Con cuatro grupos sobran 41,5 m² en esa lectura, pero
+faltan 33,1 m² al reservar todas las huellas. Con ocho grupos y huella
+completa quedan **8,9 m²** en el conjunto de los tres recintos
 (`relevo/ocho_grupos/variantes/completa`). El balance local requiere obra.
 
 | Recinto en ese caso | Disponible | Requerido | Margen |
@@ -429,7 +429,7 @@ acera reduce la oferta a 273 (`repartos/*/parking_cota_superior`).
 No se justifica ampliar por ese escenario.
 
 Si se exige reservar plazas para dos turnos completos más visitas, el caso
-tripulado de diez mandos y relevos independientes no cabe en 273 plazas.
+tripulado de diez mandos y relevo compartido no cabe en 273 plazas.
 Llega en arranque a 297 plazas con el reparto modal de 0,85 y a 345 con un
 coche por persona (`parking_arranque_12_temporales`). Faltan 24 y 72 plazas.
 En operación faltan 14 y 60 (`parking/<alfa>/margen_273`). La banda de 334
@@ -440,8 +440,21 @@ separa el itinerario de visitas del registro de camiones. Se conservan las
 
 El [contraste de manutención](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)
 mantiene los recorridos. El balance social no libera suelo de taller para
-aparcar vehículos o montar cargadores. La verificación de esas reservas,
-los barridos y las puertas sigue pendiente antes de fijar la obra de P08.
+aparcar vehículos o montar cargadores.
+
+**Reservas de manutención.** La [comprobación geométrica](../scripts/distribucion_planta/comprobar_reservas_u45.py)
+(`data/distribucion-planta/resultados/reservas-u45.json`) sobre el suelo libre
+de U-45 (3.283 m² en 26 polígonos) encuentra 50 módulos de 4,0 × 4,6 m con
+frente a un pasillo vehicular y a 3 m de corredores y cruces peatonales,
+repartidos en 15 polígonos. Cubren las 11 necesidades (reserva y cargador de
+cada una de las cinco subflotas, más el rescate de P06) sin dejar ninguna sin
+sitio; los accesos por subflota y la asignación están en
+`cobertura_de_necesidades`. Los márgenes de giro a 90° con la banda
+peatonal de 1,2 m son de 1,1 m (MiR) y 1,0 m (MP2000) en los ramales y de
+1,9 y 1,8 m en los troncales; las puertas de transferencia de 2,0 m dejan
+0,1 y 0,0 m. El módulo es el área frontal del cargador; falta la envolvente
+y el radio de giro de cada vehículo, así que el barrido queda por
+certificar con el ofertante. Tampoco se comprueban las salidas de evacuación.
 
 
 ### Fachada de muelles resuelta sin troncal interpuesto (`U-45-COM` frente a `I-45-COM`)

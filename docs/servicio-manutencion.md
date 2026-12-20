@@ -25,8 +25,8 @@ una ocupación media teórica del 71 %, pero esa media no demuestra respuesta
 simultánea en ambas zonas. Con dos en entrada y una en producto terminado, esta
 última alcanza el 87,7 % antes de pausas; supera el umbral orientativo de
 planificación del 85 % empleado en el cálculo. Dos por zona respetan ese umbral
-con los tiempos de referencia. La comparación de colas por zona mantiene cuatro
-como dotación provisional y no demuestra que sea el mínimo.
+con los tiempos de referencia; el DES de colas tripuladas, más abajo, acredita
+que 2+2 es el mínimo con pausas, averías y relevos.
 
 Los ciclos proceden del modelo automático, no de mediciones humanas. El script
 repite la carga con factores 1,25 y 1,50 sobre el ciclo completo para explorar
@@ -49,21 +49,43 @@ pausas, a diferencia del cálculo de relevo P02. No representa recorridos, cruce
 aplicables a la parte residual común, no certifican el servicio del almacén
 tripulado añadido.
 
-El contraste `colas_tripuladas` reutiliza el DES con las mismas llegadas por
-zona y semilla: tres réplicas de 720 h, ciclos variables y sin pausas, averías
-ni recarga. Compara 2+1 y 2+2 con factores humanos hipotéticos 1, 1,25 y 1,50;
-las zonas son colas independientes, sin transferencia de conductores. Con 2+1,
-la espera p95 en producto terminado es 61,58 s para factor 1; con 1,25 y 1,50
-la demanda supera la capacidad y la cola crece durante el horizonte. Las cifras
-superiores al 100 % del script representan trabajo demandado dividido por
-capacidad, no ocupación física. Con 2+2, la espera p95 en entrada es 0, 12,09 y
-85,87 s, respectivamente. La espera indica riesgo de demora de las misiones,
-sin probar rotura de stock: no se modelan inventario ni plazos de reposición.
+El [DES de colas tripuladas](../scripts/plantilla/colas_almacen_u45.py)
+(`data/fabricacion/resultados/colas-manutencion-u45.json`) reutiliza las
+llegadas por zona y semilla con 720 h y tres réplicas, y añade lo que antes
+faltaba: pausas 10+20+10 con el relevo compartido de
+[costes de manutención](costes-manutencion.md) (ventanas de la secuencia de
+[relevistas](dimensionado-plantilla.md#relevistas-de-pausa), sin inicio de
+misión durante la entrega), averías de las retráctiles (disponibilidad 98 %,
+reparación media 1.500 s, una reserva física común con 120 s de activación),
+prioridad de retirada a taller en entrada y de expedición S-01 en producto
+terminado, y un buffer de 4 posiciones P&D por almacén que desborda a una
+cola exterior. El criterio es la ocupación sobre la capacidad restante, con
+ventanas de pausa y bloqueos por avería descontados, no superior al 85 % por
+zona (`busqueda/<factor>/minima_que_cumple`).
+
+- **Dotación mínima.** Con tiempos de referencia (factor 1) y con factor 1,25 es
+  **2+2**: 2+1 deja producto terminado en el 90,05 %. Con factor 1,50 hacen
+  falta **3+2** (entrada pasa del 96,6 % con dos). Un pool de tres conductores
+  entre zonas, con 120 s de traslado, no cumple (99 %); con cuatro cumple (83,5 %), por
+  el coste de los traslados.
+- **Efecto de pausas y averías.** Con 2+2 y factor 1, la ocupación pasa de
+  62,55 % y 43,75 % (entrada y producto terminado) sin pausas ni averías a
+  64,31 % y 44,99 %, con una capacidad perdida del 2,74 % y unas 90 averías en
+  720 h, 78 de ellas cubiertas por la reserva física. Sin relevistas la
+  capacidad perdida sube al 13,58 % y la espera p95 de entrada, a 299 s.
+- **Reserva y buffer.** Sin reserva física, la espera máxima de entrada llega
+  a 6.363 s con cola de 64 misiones, frente a 2.643 s y 30 en el caso completo;
+  el 0,28 % de las misiones de entrada desborda el buffer P&D. Con prioridad o
+  sin ella, el p95 es el mismo.
+
+El resultado no valida buffers físicos ni rotura de stock: no hay inventario ni
+plazos de reposición, y el factor humano sigue siendo hipotético. Las bajas
+por ausencia no se simulan aquí (las cubre la reserva del cuadrante). Los ciclos proceden del modelo
+automático y no de mediciones.
 
 La `referencia_automatica` usa las mismas llegadas y ciclos con 2+2 y añade
 recarga y microparadas técnicas; su espera p95 es 458,12 s en entrada y 199,67 s
 en producto terminado. Las diferencias de disponibilidad impiden atribuir el
 contraste solo al tiempo humano. La reserva no interviene en nominal. Quedan
-pendientes pausas y relevos, averías, prioridades y buffers, además del alcance
-y capacidad con carga y maniobra. Véanse [costes de manutención](costes-manutencion.md)
+pendientes el alcance y la capacidad con carga y maniobra. Véanse [costes de manutención](costes-manutencion.md)
 e [intralogística automatizada](intralogistica-automatizada.md).

@@ -4,30 +4,9 @@ Tras cerrar P01–P08 y adoptar la cobertura continua con pausas de 10+20+10
 minutos, quedan cálculos o simulaciones que los documentos dan por no
 comprobados.
 
-Orden propuesto: C y D antes de fijar obra; E solo si se decide buscar
+Orden propuesto: D antes de fijar obra; E solo si se decide buscar
 tarifas. Al incorporar cada bloque a su documento, retirarlo de aquí. Retirar
 el archivo al vaciarlo.
-
-## C · Manutención y recorridos
-
-6. **Relevista compartido entre almacenes.** Se presupuestan relevos
-   independientes en ENT y PT hasta comprobar el recorrido
-   ([costes de manutención](../docs/costes-manutencion.md)). Medir ese
-   trayecto con la matriz de centroides que ya usa
-   [dimensionar_relevistas_u45.py](../scripts/plantilla/dimensionar_relevistas_u45.py)
-   y, si cabe, actualizar nómina, presencia en SUP-08 y cierre P08.
-7. **Colas tripuladas.** El contraste 2+1 / 2+2 no incluye pausas, relevos,
-   averías, prioridades ni buffers, y cuatro conductores son una dotación
-   provisional ([servicio de manutención](../docs/servicio-manutencion.md)).
-   Añadirlos al DES y buscar la dotación mínima que cumpla el umbral.
-8. **Simultaneidad de tráfico.** Faltan tiempos y prioridades de paso en los
-   cruces, el conflicto dinámico entre vehículos, el circuito de portapiezas
-   y la integración de relevos y auxiliares
-   ([encaje de la manutención](../docs/intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)).
-   Ensayar primero el paso alterno en el troncal de 5 m.
-9. **Reservas en planta.** Dibujar polígonos libres para apartaderos,
-   estaciones de carga y rescate de P06, y comprobar barridos y puertas
-   ([aparcamiento y recorridos](../docs/distribucion-planta.md#aparcamiento-y-continuidad-de-recorridos)).
 
 ## D · SUP-08 y aparcamiento sin ampliar
 
@@ -39,7 +18,7 @@ Quiero agotar los ajustes organizativos antes de proponer obra.
 10. **Comedor.** Faltan 2 servicios en operación y 14 en arranque. Construir
     las tandas a partir de la secuencia de pausas y de `punta_sup08`, y ver
     si un reparto de pausas o un tercer servicio lo absorbe.
-11. **Duchas y taquillas.** En la punta faltan 4 duchas sobre 16 y 127
+11. **Duchas y taquillas.** En la punta faltan 4 duchas sobre 16 y 126
     taquillas (72 ya faltaban). Asignar personas y competencias a los ocho
     grupos de cambio de turno y comprobar si un reparto distinto reduce la
     punta de duchas. Revisar qué personas necesitan taquilla propia.

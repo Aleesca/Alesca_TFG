@@ -47,31 +47,6 @@ def calcular() -> dict:
             "ocupacion_pool_3_pct": 100 * sum(cargas.values()) / 3,
         }
     residual = datos.load(RESIDUAL)
-    colas = {}
-    for factor in (1.0, 1.25, 1.5):
-        for dotacion in ("2+1", "2+2"):
-            colas[f"{dotacion}_factor_{factor}"] = {}
-            for zona, activos in zip(
-                ("ent", "pt"), (2, 1 if dotacion == "2+1" else 2), strict=True
-            ):
-                fila = alm[f"alm_{zona}"]
-                spec = des.SubflotaSpec(
-                    id=zona,
-                    activos=activos,
-                    standby=0,
-                    carga_ciclo_eq=fila["carga_equivalente_pares"] * factor,
-                    viajes_anuales=fila["ciclos_efectivos_ano"],
-                    ciclo_medio_s=fila["ciclo_ponderado_s"] * factor,
-                    cv_ciclo=0.18,
-                )
-                colas[f"{dotacion}_factor_{factor}"][zona] = des._simular_subflota_des(
-                    spec,
-                    con_standby=False,
-                    carga_oportunidad_pct=0.0,
-                    disp_tecnica=1.0,
-                    baja_prolongada_h=0.0,
-                    apertura_h=horas,
-                )
     referencia = des._simular_5n_dos_zonas_des(alm, horas)[
         "nominal_con_carga_y_disponibilidad"
     ]
@@ -80,7 +55,6 @@ def calcular() -> dict:
         "umbral_planificacion": umbral,
         "zonas": zonas,
         "sensibilidad_tiempos": sensibilidad,
-        "colas_tripuladas": colas,
         "referencia_automatica": referencia,
         "residual_s4": residual["escenarios"]["S4_estres_combinado"],
         "horizonte_residual": residual["horizonte"],

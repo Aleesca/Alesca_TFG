@@ -1,0 +1,315 @@
+"""DES de las retráctiles tripuladas de ENT y PT con pausas, relevos, averías, prioridades y buffer P&D."""
+
+import heapq
+import json
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra"))
+import almacen_datos as datos  # noqa: E402
+import dimensionar_intralogistica_u45 as des  # noqa: E402
+import dimensionar_relevistas_u45 as rel  # noqa: E402
+import servicio_manutencion_u45 as servicio  # noqa: E402
+
+DESTINO = "data/fabricacion/resultados/colas-manutencion-u45.json"
+TURNO_S = rel.TURNO * 60
+HORIZONTE_H = 720.0
+SEMILLAS = (20261209, 20261210, 20261211)
+FACTORES = (1.0, 1.25, 1.5)
+CV_CICLO = 0.18
+CV_LLEGADA = 0.15
+MTTR_S = 1500.0
+# Primer relevista del grupo de almacén en el cuadrante de P05: el de muelles ocupa el índice 0.
+PRIMER_RELEVISTA = 1
+ZONAS = ("ent", "pt")
+
+
+def _mezcla(alm):
+    """Fracción y ciclo de la misión prioritaria de cada zona; el resto conserva el ciclo ponderado.
+
+    Prioridad: retirada hacia taller en ENT y expedición S-01 en PT, como la salida lista de CR-U-COM-01.
+    """
+    ent, pt = alm["alm_ent"], alm["alm_pt"]
+    alta = {
+        "ent": (ent["ciclos_preformas_ano"] / 2 / ent["ciclos_efectivos_ano"], ent["ciclo_simple_este_taller_s"]),
+        "pt": (0.5, pt["ciclo_simple_muelle_s"]),
+    }
+    mezcla = {}
+    for zona, (p, ciclo_alta) in alta.items():
+        ponderado = alm[f"alm_{zona}"]["ciclo_ponderado_s"]
+        mezcla[zona] = {
+            "ciclo_s": ponderado,
+            "p_alta": p,
+            "ciclo_alta_s": ciclo_alta,
+            "ciclo_baja_s": (ponderado - p * ciclo_alta) / (1 - p),
+        }
+    return mezcla
+
+
+def entradas():
+    intra = datos.load(servicio.INTRA)
+    alm = intra["desglose_cargas_y_flujos_u45"]["almacenes_5n"]
+    parametros = intra["parametros_base"]
+    return {
+        "apertura_h": parametros["apertura_h_anuales"],
+        "umbral": parametros["tope_utilizacion_operativa_pct"] / 100,
+        "disponibilidad": des.DISPONIBILIDAD_TEC_BASE,
+        "viajes": {z: alm[f"alm_{z}"]["ciclos_efectivos_ano"] for z in ZONAS},
+        "mezcla": _mezcla(alm),
+        "pd_huecos": {z: alm[f"alm_{z}"]["huecos_nivel_1_pd_propuestos"] for z in ZONAS},
+        "traslado_entre_zonas_s": des.RETARDO_ACTIVACION_5N_110M_S,
+        "activacion_reserva_s": des.RETARDO_ACTIVACION_5N_110M_S,
+    }
+
+
+def misiones(e, semilla):
+    """Llegadas, clase, ciclo y avería por misión; se reutilizan en todas las configuraciones."""
+    horizonte_s = HORIZONTE_H * 3600
+    resultado = []
+    for k, z in enumerate(ZONAS):
+        # Mismas llegadas por zona y semilla que el contraste anterior de servicio.
+        rng = random.Random(semilla)
+        rng_clase = random.Random(semilla + 2_000_000 + k)
+        rng_ciclo = random.Random(semilla + 1_000_000 + k)
+        dt = e["apertura_h"] * 3600 / e["viajes"][z]
+        m = e["mezcla"][z]
+        t = 0.0
+        while True:
+            t += max(1.0, rng.gauss(dt, CV_LLEGADA * dt))
+            if t >= horizonte_s:
+                break
+            alta = rng_clase.random() < m["p_alta"]
+            base = m["ciclo_alta_s"] if alta else m["ciclo_baja_s"]
+            resultado.append(
+                (t, z, 0 if alta else 1, base, max(0.05, rng_ciclo.gauss(1, CV_CICLO)),
+                 rng_ciclo.random(), rng_ciclo.expovariate(1 / MTTR_S))
+            )
+    resultado.sort()
+    return resultado
+
+
+def ventanas(n, relevo, pausas=rel.PAUSAS):
+    """Intervalos (s desde inicio de turno) sin inicio de misión por puesto, según haya o no relevista."""
+    filas = rel.secuencia(n, pausas, PRIMER_RELEVISTA)["titulares"]
+    por_puesto = []
+    for fila in filas:
+        v = []
+        for r in fila["rondas"]:
+            if relevo:
+                v += [r["entrega_entrada"], r["entrega_salida"]]
+            else:
+                v.append([r["ida_titular"][0], r["vuelta_titular"][1]])
+        por_puesto.append(sorted((a * 60, b * 60) for a, b in v))
+    return por_puesto
+
+
+def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, averias=True,
+            prioridad=True, reserva=True, pd=True):
+    """Una réplica: ``ent`` + ``pt`` puestos con su retráctil; ``pool`` permite servir ambas zonas."""
+    n = ent + pt
+    zona_de = ["ent"] * ent + ["pt"] * pt
+    win = ventanas(n, relevo) if pausas else [[] for _ in range(n)]
+    p_fallo = {
+        z: (1 - e["disponibilidad"]) * e["mezcla"][z]["ciclo_s"] * factor
+        / (e["disponibilidad"] * MTTR_S)
+        for z in ZONAS
+    }
+    horizonte_s = HORIZONTE_H * 3600
+    ev = [(m[0], 1, i) for i, m in enumerate(tabla)]
+    if pausas:
+        for k in range(int(horizonte_s // TURNO_S) + 3):
+            ev += [(k * TURNO_S + b, 2, p) for p, v in enumerate(win) for _, b in v]
+    heapq.heapify(ev)
+    libre_en = [0.0] * n
+    posicion = list(zona_de)
+    reserva_libre_en = 0.0
+    espera = {z: [] for z in ZONAS}
+    fuera = {z: [] for z in ZONAS}
+    capacidad = {z: e["pd_huecos"][z] if pd else 10**9 for z in ZONAS}
+    ocupado = {z: 0.0 for z in ZONAS}
+    perdido = 0.0
+    registro = {z: {0: [], 1: []} for z in ZONAS}
+    bloqueadas = {z: [] for z in ZONAS}
+    cola_max = {z: 0 for z in ZONAS}
+    reserva_usada = averias_n = 0
+
+    def en_ventana(p, t):
+        tm = t % TURNO_S
+        return any(a <= tm < b for a, b in win[p])
+
+    def admitir(z, t):
+        while fuera[z] and len(espera[z]) < capacidad[z]:
+            _, ta, i = heapq.heappop(fuera[z])
+            heapq.heappush(espera[z], (tabla[i][2] if prioridad else 0, ta, i))
+            bloqueadas[z].append(t - ta)
+
+    def despachar(t):
+        nonlocal reserva_libre_en, reserva_usada, averias_n, perdido
+        for p in range(n):
+            if libre_en[p] > t or en_ventana(p, t):
+                continue
+            candidatas = [zona_de[p]] + ([z for z in ZONAS if z != zona_de[p]] if pool else [])
+            z = next((z for z in candidatas if espera[z]), None)
+            if z is None:
+                continue
+            _, ta, i = heapq.heappop(espera[z])
+            admitir(z, t)
+            _, _, clase, base, ruido, u_fallo, reparacion = tabla[i]
+            traslado = e["traslado_entre_zonas_s"] if posicion[p] != z else 0.0
+            posicion[p] = z
+            dur = max(5.0, base * factor * ruido)
+            fin = t + traslado + dur
+            bloqueo = 0.0
+            if averias and u_fallo < p_fallo[z]:
+                averias_n += 1
+                if reserva and reserva_libre_en <= fin and e["activacion_reserva_s"] < reparacion:
+                    bloqueo = e["activacion_reserva_s"]
+                    reserva_libre_en = fin + reparacion
+                    reserva_usada += 1
+                else:
+                    bloqueo = reparacion
+            ocupado[z] += traslado + dur
+            perdido += bloqueo
+            registro[z][clase].append(t - ta)
+            libre_en[p] = fin + bloqueo
+            heapq.heappush(ev, (libre_en[p], 0, p))
+
+    while ev:
+        t, tipo, v = heapq.heappop(ev)
+        if tipo == 1:
+            z = tabla[v][1]
+            clase = tabla[v][2] if prioridad else 0
+            destino = espera if len(espera[z]) < capacidad[z] else fuera
+            heapq.heappush(destino[z], (clase, t, v))
+            cola_max[z] = max(cola_max[z], len(espera[z]) + len(fuera[z]))
+        despachar(t)
+    perdido_ventanas = (
+        sum(b - a for v in win for a, b in v) * (horizonte_s / TURNO_S) if pausas else 0.0
+    )
+    return {
+        "registro": registro,
+        "ocupado": ocupado,
+        "capacidad_perdida_s": perdido + perdido_ventanas,
+        "puestos": n,
+        "bloqueadas": bloqueadas,
+        "cola_max": cola_max,
+        "averias": averias_n,
+        "reserva_usada": reserva_usada,
+    }
+
+
+def _p95(x):
+    x = sorted(x)
+    return x[min(len(x) - 1, int(0.95 * (len(x) - 1)))] if x else 0.0
+
+
+def resumir(e, replicas, ent, pt, pool):
+    horizonte_s = HORIZONTE_H * 3600
+    n = replicas[0]["puestos"]
+    salida = {"puestos": {"ent": ent, "pt": pt}, "pool": pool}
+    zonas = {}
+    for z in ZONAS:
+        todas = [x for r in replicas for c in (0, 1) for x in r["registro"][z][c]]
+        alta = [x for r in replicas for x in r["registro"][z][0]]
+        baja = [x for r in replicas for x in r["registro"][z][1]]
+        zonas[z] = {
+            "espera_media_s": round(sum(todas) / len(todas), 2),
+            "espera_p95_s": round(_p95(todas), 2),
+            "espera_p95_alta_s": round(_p95(alta), 2),
+            "espera_p95_baja_s": round(_p95(baja), 2),
+            "espera_max_s": round(max(todas), 2),
+            "cola_max_misiones": max(r["cola_max"][z] for r in replicas),
+            "misiones_fuera_de_pd_pct": round(
+                100 * sum(len(r["bloqueadas"][z]) for r in replicas) / len(todas), 3
+            ),
+            "espera_fuera_de_pd_max_s": round(
+                max((x for r in replicas for x in r["bloqueadas"][z]), default=0.0), 2
+            ),
+            "trabajo_s": sum(r["ocupado"][z] for r in replicas) / len(replicas),
+        }
+    perdida = sum(r["capacidad_perdida_s"] for r in replicas) / len(replicas)
+    trabajo = sum(z["trabajo_s"] for z in zonas.values())
+    if pool:
+        ocupacion = {"conjunto": trabajo / (n * horizonte_s - perdida)}
+    else:
+        ocupacion = {}
+        for z, k in (("ent", ent), ("pt", pt)):
+            if k:
+                # Pérdida repartida entre puestos: las ventanas y averías son por puesto.
+                ocupacion[z] = zonas[z]["trabajo_s"] / (k * horizonte_s - perdida * k / n)
+    for z in zonas:
+        zonas[z].pop("trabajo_s")
+    salida["zonas"] = zonas
+    salida["ocupacion_sobre_capacidad_pct"] = {k: round(100 * v, 2) for k, v in ocupacion.items()}
+    salida["capacidad_perdida_pct"] = round(100 * perdida / (n * horizonte_s), 2)
+    salida["cumple_umbral"] = all(v <= e["umbral"] for v in ocupacion.values())
+    salida["averias_medias_720h"] = round(sum(r["averias"] for r in replicas) / len(replicas), 1)
+    salida["reserva_usada_media_720h"] = round(
+        sum(r["reserva_usada"] for r in replicas) / len(replicas), 1
+    )
+    return salida
+
+
+def ejecutar(e, tablas, factor, ent, pt, **opciones):
+    replicas = [simular(e, t, factor, ent, pt, **opciones) for t in tablas]
+    return resumir(e, replicas, ent, pt, opciones.get("pool", False))
+
+
+def calcular():
+    e = entradas()
+    tablas = [misiones(e, s) for s in SEMILLAS]
+    busqueda = {}
+    for f in FACTORES:
+        filas = {}
+        for ent in (1, 2, 3):
+            for pt in (1, 2, 3):
+                filas[f"{ent}+{pt}"] = ejecutar(e, tablas, f, ent, pt)
+        for total in (3, 4):
+            filas[f"pool_{total}"] = ejecutar(e, tablas, f, total - total // 2, total // 2, pool=True)
+        minima = min(
+            (k for k, r in filas.items() if r["cumple_umbral"]),
+            key=lambda k: (sum(filas[k]["puestos"].values()), k),
+            default=None,
+        )
+        busqueda[str(f)] = {"dotaciones": filas, "minima_que_cumple": minima}
+    ablacion = {
+        nombre: ejecutar(e, tablas, 1.0, 2, 2, **o)
+        for nombre, o in {
+            "completo": {},
+            "sin_pausas_ni_averias": {"pausas": False, "averias": False},
+            "sin_relevistas": {"relevo": False},
+            "sin_averias": {"averias": False},
+            "sin_reserva_fisica": {"reserva": False},
+            "sin_prioridad": {"prioridad": False},
+            "sin_limite_pd": {"pd": False},
+        }.items()
+    }
+    ablacion_pt1 = {
+        nombre: ejecutar(e, tablas, 1.0, 2, 1, **o)
+        for nombre, o in {"completo": {}, "sin_relevistas": {"relevo": False}}.items()
+    }
+    return {
+        "hipotesis": {
+            "horizonte_h": HORIZONTE_H,
+            "semillas": list(SEMILLAS),
+            "umbral_ocupacion": e["umbral"],
+            "disponibilidad_tecnica": e["disponibilidad"],
+            "mttr_s": MTTR_S,
+            "pd_huecos": e["pd_huecos"],
+            "traslado_entre_zonas_s": e["traslado_entre_zonas_s"],
+            "mezcla_por_prioridad": e["mezcla"],
+            "pausas_min": list(rel.PAUSAS),
+            "entrega_relevo_min": rel.ENTREGA,
+            "factores_tiempo_humano": list(FACTORES),
+        },
+        "busqueda": busqueda,
+        "ablacion_2_2_factor_1": ablacion,
+        "ablacion_2_1_factor_1": ablacion_pt1,
+    }
+
+
+if __name__ == "__main__":
+    resultado = calcular()
+    datos.save(DESTINO, resultado, ensure_ascii=False)
+    print(json.dumps({f: b["minima_que_cumple"] for f, b in resultado["busqueda"].items()}))

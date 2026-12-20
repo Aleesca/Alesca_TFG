@@ -12,9 +12,13 @@ contraste tripulado hay cuatro puestos simultáneos de almacén: dos en ENT y
 dos en PT, con una quinta retráctil física de reserva. Son una hipótesis basada
 en el parque activo de la [intralogística](intralogistica-automatizada.md), no
 una simulación de conductores tripulados. El relevista de almacén no cubre
-muelles; la variante con un relevista por almacén permite valorar el caso en
-que el recorrido impida compartirlo. La secuencia incluye desplazamientos y
-entregas supuestos; no demuestra que pueda recorrerse entre ambos almacenes.
+muelles. Se comparte entre ENT y PT: el trayecto entre centroides es de 85,0 m
+(70,8 s; 152,8 s con esquinas en el peor caso) y cabe en los 300 s reservados
+por cambio. Un único relevista para los cuatro titulares no cabe (416 min frente
+a 344 min de franja, con capacidad de tres titulares); hacen falta dos por turno
+con o sin compartir, y la nómina pasa de 8 a 7. Medición en
+`data/fabricacion/resultados/relevistas-pausa-u45.json#/relevo_almacenes`. No se
+simula el tráfico real de conductores ni la colisión con otros recorridos.
 
 En `casos`, cada grupo contiene titulares, relevistas, secuencias, nóminas con
 y sin reserva y comprobación del cuadrante adicional. La reserva de ausencias
@@ -48,10 +52,8 @@ incorpora la tercera contrapesada. La inversión de integración se presupuesta
 aparte. Las licencias de las cinco unidades solo se mantienen en automático.
 
 Con los [relevos por competencia](dimensionado-plantilla.md#relevistas-de-pausa),
-la anualidad parcial tripulada es de 1.193.629,51 € si se comparte el relevo
-y de 1.222.960,21 € con relevos independientes
-(`economia/tripulado_*/anualidad_parcial_referencia_eur`). Frente al primer
-caso, el límite de sobrecoste inicial conjunto de las cinco autónomas es
+la anualidad parcial tripulada es de 1.193.629,51 € con el relevo compartido
+(`economia/tripulado_*/anualidad_parcial_referencia_eur`). Frente a ella, el límite de sobrecoste inicial conjunto de las cinco autónomas es
 6.009.874 € con dos conductores residuales y 4.816.246 € con tres. Los
 límites suponen que la automatización no introduce otros gastos diferenciales.
 P06 debe descontar de ese margen las adaptaciones e integración específicas

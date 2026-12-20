@@ -31,11 +31,6 @@ def calcular():
             "muelles_auxiliares": (2, "manutencion"),
             "almacen_ent_pt": (4, "manutencion"),
         },
-        "tripulado_relevos_almacenes_separados": {
-            "muelles_auxiliares": (2, "manutencion"),
-            "almacen_ent": (2, "manutencion"),
-            "almacen_pt": (2, "manutencion"),
-        },
     }.items():
         resultado = relevos.calcular(grupos)["grupos"]
         for grupo, (n, _) in grupos.items():
@@ -76,7 +71,6 @@ def calcular():
         ("automatico_2_residuales", 0, 5),
         ("automatico_3_residuales", equipos.RESIDUAL, 5),
         ("tripulado_2_residuales_4_almacen", 0, 0),
-        ("tripulado_relevos_almacenes_separados", 0, 0),
     ):
         nomina = casos[nombre]["nomina_eur_ano"]
         economia[nombre] = {

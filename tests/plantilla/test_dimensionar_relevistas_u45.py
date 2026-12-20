@@ -65,3 +65,15 @@ def test_la_reserva_de_titulares_solo_reduce_los_huecos_de_relevista():
             <= g["solo_grupo"]["turnos_con_hueco_pct"]
         )
     assert sum(g["cubiertos_por_reserva_titulares_ano_media"] for g in bajas.values()) > 0
+
+
+def test_el_relevo_de_almacen_se_comparte_con_dos_relevistas_y_no_con_uno():
+    r = rel.relevo_almacenes()
+    assert not r["relevista_unico_para_cuatro"]["cabe"]
+    compartido = r["compartido"]["almacen_ent_pt"]
+    assert compartido["recorridos"]["cabe"]
+    assert compartido["recorridos"]["recorrido_max_s"] < compartido["recorridos"]["reservado_min_s"]
+    assert compartido["relevistas_por_turno"] == sum(
+        z["relevistas_por_turno"] for k, z in r["independientes"].items() if k != "nomina_relevistas_total"
+    )
+    assert r["compartido"]["nomina_relevistas_total"] < r["independientes"]["nomina_relevistas_total"]

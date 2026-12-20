@@ -37,11 +37,11 @@ ya está incluido. Se contrasta la nómina con la demanda de taquillas de P07
 sumando oficinas y excluyendo la limpieza contratada. Vigilancia, visitas y
 personal de la contrata cuentan para presencia, fuera de la nómina propia.
 
-Para presupuestar las retráctiles tripuladas se toman relevos separados
-hasta demostrar el recorrido entre almacenes. Con limpieza externa se
+Para presupuestar las retráctiles tripuladas se comparte el relevo entre ENT y
+PT, cuyo [recorrido cabe](costes-manutencion.md). Con limpieza externa se
 requieren 93 titulares de taller y 37 relevistas por turno, más diez mandos,
-y 523 personas en nómina incluida la oficina
-(`tripulado_relevos_almacenes_separados/externa`). Los aforos de mañana,
+y 522 personas en nómina incluida la oficina
+(`tripulado_2_residuales_4_almacen/externa`). Los aforos de mañana,
 tarde y noche de `aforo_por_turno` coinciden con P07 en ambas modalidades
 de limpieza. La contrata presta el servicio previsto con dos personas por
 la mañana y una por la tarde y por la noche. Su plantilla real se desconoce.
@@ -751,13 +751,14 @@ sin ausencias y con la reserva del 7,71 % incluida, respectivamente.
 | Muelles y auxiliares, referencia | 2 | 1 | 7 → 7 | 4 → 4 |
 | Muelles y auxiliares, refuerzo | 3 | 1 | 10 → 11 | 4 → 4 |
 | Retráctiles de entrada y terminado, equipo compartido | 4 | 2 | 13 → 14 | 7 → 7 |
-| Retráctiles, por almacén con equipo independiente | 2 | 1 | 7 → 7 | 4 → 4 |
 
 Se elige una de las dos primeras filas. Solo si se tripulan las retráctiles
-se añade la tercera fila o se aplica la última en cada almacén. Para P07
-se prevén relevos independientes mientras no se compruebe el recorrido
-entre ENT y PT. El relevo de muelles exige habilitación para contrapesada
-y el de almacén para retráctil en altura. En el caso compartido, los puestos
+se añade la tercera. Un relevista puede cubrir como máximo tres titulares
+y la franja de 344 min no admite cuatro (416 min), por lo que el relevo de
+almacén exige dos relevistas por turno; el recorrido entre ENT y PT se mide en
+`relevistas-pausa-u45.json#/relevo_almacenes` y cabe en el tiempo reservado,
+de modo que se comparte. El relevo de muelles exige habilitación para contrapesada
+y el de almacén para retráctil en altura. Los puestos
 1 y 2 corresponden a ENT y los puestos 3 y 4 a PT. El redondeo puede absorber
 la reserva sin aumentar la nómina. No supone presencia de otro conductor
 durante una baja. El aforo de P04 corresponde a la primera fila sin

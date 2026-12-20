@@ -12,12 +12,11 @@ import valorar_dotacion_p07 as valoracion
 
 def test_conciliacion_p05_y_limpieza():
     casos = conciliacion.calcular()["casos"]
-    assert len(casos) == 4
+    assert len(casos) == 3
     assert [v["externa"]["nomina_propia_incluida_oficina"] for v in casos.values()] == [
         501,
         505,
         522,
-        523,
     ]
     for caso in casos.values():
         externa, propia = caso["externa"], caso["propia"]
@@ -36,4 +35,4 @@ def test_conciliacion_p05_y_limpieza():
 
 def test_valoracion_unitaria():
     casos = valoracion.calcular(dict.fromkeys(valoracion.ELEMENTOS, 1))
-    assert [v["total_eur"] for v in casos.values()] == [112, 116, 135, 136]
+    assert [v["total_eur"] for v in casos.values()] == [112, 116, 135]

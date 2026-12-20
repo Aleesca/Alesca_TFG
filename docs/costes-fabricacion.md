@@ -1077,7 +1077,7 @@ Precios unitarios de referencia sin IVA, consultados el 19 de diciembre de 2026.
 
 Las partidas de CYPE estiman costes directos. Quedan fuera las redes de
 fontanería y ventilación, las divisiones, los acabados y las adaptaciones
-accesibles. El caso tripulado con relevos separados requiere trasladar
+accesibles. El caso tripulado con relevo compartido de almacén requiere trasladar
 15,3 m² de vestuario a los recintos húmedos y la alternativa automática con
 dos conductores, 9,3 m². Ambas dependen del
 relevo en ocho grupos y del reparto interior. Se mantiene la envolvente
@@ -1088,16 +1088,16 @@ sin presupuestar una ampliación ni dar por resueltas las maniobras de almacén.
 El [cálculo de P08](../scripts/fabricacion/calcular_costes_cierre_p08.py)
 publica `results/costes/costes-cierre-p08-v300000.json`. Para comparar
 alternativas se mantienen los cupos de entrega, `cov4`, la ingeniería base
-y diez mandos por turno. Cada clave de `/casos` combina una de las cuatro
+y diez mandos por turno. Cada clave de `/casos` combina una de las tres
 dotaciones de manutención con limpieza propia o externa.
 
-**Referencia para presupuestar.** Con retráctiles tripuladas, relevos
-separados en entrada y terminado y limpieza externa, la estimación parcial
-es de **120.533.343,29 €/año** para **523 personas propias**
-(`/casos/tripulado_relevos_almacenes_separados_externa`, claves
+**Referencia para presupuestar.** Con retráctiles tripuladas, relevo
+compartido entre entrada y terminado y limpieza externa, la estimación parcial
+es de **120.503.866,23 €/año** para **522 personas propias**
+(`/casos/tripulado_2_residuales_4_almacen_externa`, claves
 `total_eur_ano` y `plantilla_propia`). Es la opción que permite valorar las
-cinco retráctiles sin suponer que un único relevista alcanza ambos almacenes.
-La limpieza externa tiene menor coste central en las cuatro comparaciones.
+cinco retráctiles; el recorrido entre almacenes cabe en el relevo, aunque
+un único relevista no cubre los cuatro titulares. La limpieza externa tiene menor coste central en las tres comparaciones.
 El escaso margen frente a la propia depende de la tarifa y del alcance de
 la contrata. El [ensayo de plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 evalúa el taller con suministro disponible: las doce trayectorias con
