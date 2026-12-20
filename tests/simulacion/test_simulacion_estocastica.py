@@ -9,6 +9,7 @@ from simulacion_estocastica.escenarios import (
     Politica,
 )
 from simulacion_estocastica.experimentos import ejecutar
+from simulacion_estocastica.personal_planta import fases_reserva
 from simulacion_estocastica.resultados import deficit_maximo, recuperacion
 
 
@@ -38,6 +39,21 @@ def test_variacion_nula_repite_el_determinista():
     (obtenido,) = ejecutar(rutas, parque, llegadas, paradas=paradas, comprobar=True)
     assert obtenido.base == esperado
     assert obtenido.fallos == 0
+
+
+def test_reanudar_una_fase_no_acorta_el_ciclo_de_la_siguiente_pieza():
+    rutas = {"CUL": (_paso("m", 10),)}
+    (resultado,) = ejecutar(
+        rutas,
+        {"m": 1},
+        [det.Llegadas("CUL", 2, 0)],
+        dotacion={"m": 1},
+        fases=fases_reserva(rutas),
+        politica=Politica(fallos=(FalloExplicito("m", 0, 3, 5),)),
+        comprobar=True,
+    )
+    assert [fin for _, _, fin in resultado.salidas_piezas["CUL"]] == [15, 25]
+    assert resultado.reserva_personal_s["m"] == 20
 
 
 def test_el_fallo_en_el_instante_de_fin_no_toma_otra_pieza():

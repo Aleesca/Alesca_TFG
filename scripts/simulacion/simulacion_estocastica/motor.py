@@ -19,6 +19,7 @@ from collections import defaultdict, deque
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from heapq import heappush
+from typing import NamedTuple
 
 from simulacion_determinista import simulacion_determinista as determinista
 
@@ -40,15 +41,13 @@ EJECUTANDO_AUTOMATICO = 3
 _VUELO = "_vuelo"
 
 
-@dataclass(slots=True)
-class _Segmento:
+class _Segmento(NamedTuple):
     """Tramo elemental de preparación o fase de atención dentro de un paso."""
 
-    sub_id: str
     operacion: str
     duracion_s: float
     manual: bool
-    es_prep: bool
+    es_prep: bool = False
 
 
 @dataclass(frozen=True)
@@ -220,6 +219,11 @@ class MotorEstocastico(determinista.Motor):
             self.grupo_por_recurso, self.dotacion, self.fases = validar_personal(
                 rutas, parque, dotacion, fases, grupo_por_recurso
             )
+            # Las colas pertenecen a cada unidad. Los tiempos nominales son comunes.
+            self._segmentos_nominales = {
+                op: tuple(_Segmento(op, float(f.duracion_s), f.manual) for f in tramos)
+                for op, tramos in self.fases.items()
+            }
             self._con_personal = True
             self.registrar_traza = bool(registrar_traza)
             self.libres = {g: list(range(n)) for g, n in self.dotacion.items()}
@@ -754,30 +758,25 @@ class MotorEstocastico(determinista.Motor):
         unidad.traza_activa = None
 
         n_piezas = len(piezas)
-        fases_map = self.fases
         subops_pend = unidad.subops_pendientes
         for sub in definicion.suboperaciones:
             cobro, proceso_unitario = self._muestrear_suboperacion(
                 recurso, sub, n_piezas, familia, nombre
             )
             sub_id = sub.id
-            segmentos: deque[_Segmento] = deque()
-            if cobro > 0:
-                segmentos.append(
-                    _Segmento(sub_id, f"{sub_id}:prep", cobro, True, True)
-                )
-            # Factor único por suboperación: conserva la distribución lognormal y el CRN.
-            escala = (proceso_unitario / sub.proceso_s) if sub.proceso_s > 0 else 1.0
-            for fase in fases_map[sub_id]:
-                segmentos.append(
-                    _Segmento(
-                        sub_id,
-                        sub_id,
-                        fase.duracion_s * escala,
-                        fase.manual,
-                        False,
+            nominales = self._segmentos_nominales[sub_id]
+            if proceso_unitario == sub.proceso_s or sub.proceso_s == 0:
+                segmentos = deque(nominales)
+            else:
+                # Un solo factor aleatorio para todas las fases de la suboperación.
+                escala = proceso_unitario / sub.proceso_s
+                segmentos = deque()
+                for fase in nominales:
+                    segmentos.append(
+                        _Segmento(sub_id, fase.duracion_s * escala, fase.manual)
                     )
-                )
+            if cobro > 0:
+                segmentos.appendleft(_Segmento(f"{sub_id}:prep", cobro, True, True))
             subops_pend.append((sub_id, segmentos))
         self._activar_reloj_operativo(nombre, indice)
         self._suboperacion(nombre, indice)
@@ -1177,7 +1176,7 @@ class MotorEstocastico(determinista.Motor):
 
         if restante > 0:
             grupo = self._imputar_segmento(nombre, indice, unidad, elapsed)
-            seg.duracion_s = restante
+            unidad.segmento_actual = seg._replace(duracion_s=restante)
             self._cerrar_subop_actual(unidad, indice, corte_parcial=True)
             unidad.fase_estado = None
             unidad.estado = AVERIADA
