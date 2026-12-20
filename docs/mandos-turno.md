@@ -98,21 +98,23 @@ estas comprobaciones en `mandos-bajas-u45.json`. Los mandos entran en el mismo
 sorteo del 7,71 % que los relevistas de P02 y las cesiones entre grupos de
 titulares de [ausencias por competencia](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia),
 con la nómina de 21 o 35 personas y las 100 réplicas de 705 turnos. La reserva
-cubre primero a la pareja con ambos mandos caídos.
+cubre primero un puesto de cada pareja con ambos mandos caídos, para no dejar
+parejas enteras sin mando mientras se pueda, y después completa las parejas con uno solo.
 
-- **Cuadrante con bajas** (`#/bajas/{6,10}`). Con esa nómina, el 19,4 % (seis)
-  y el 22,4 % (diez) de los turnos tienen algún mando sin cubrir. En esos
-  turnos su compañero asume ambos grupos y queda sin suplente en sus tres
-  pausas. Una pareja completa sin mando ocurre en el 0,65 % y el 0,54 %. Con
+- **Cuadrante con bajas** (`#/bajas/{6,10}`). Con esa nómina (21 y 35 personas),
+  el 19,4 % de los turnos con seis mandos y el 22,6 % con diez tienen algún mando
+  sin cubrir. En esos turnos su compañero asume ambos grupos y queda sin
+  suplente en sus tres pausas. Una pareja completa sin mando ocurre en el
+  0,64 % (seis) y el 0,55 % (diez). Con
   el tope del 5 % de turnos con hueco, el mismo de
   [los relevistas](dimensionado-plantilla.md#relevistas-de-pausa), hacen
   falta 3 personas más con seis mandos (97.097 €/año) y 4 con diez (129.462 €/año).
-  Con ellas las pausas de mando sin suplente bajan de 454 a 106 al año (seis)
-  y de 581 a 95 (diez). La nómina de 21 y 35 personas no cumple ese tope por sí sola.
+  Con ellas las pausas de mando sin suplente bajan de 453 a 104 al año (seis)
+  y de 586 a 96 (diez). La nómina de 21 y 35 personas no cumple ese tope por sí sola.
 - **Cesiones con los relevistas.** En el 52 % de los turnos hay alguna cesión
-  entre grupos de titulares y el 4,7 % no sostiene la admisión, igual que sin
+  entre grupos de titulares y el 4,8 % no sostiene la admisión, igual que sin
   mandos. Los mandos no cambian los huecos de relevista (culata y lavado,
-  26,1 % de los turnos con la nómina actual). Una cesión no sube el número de
+  26,0 % de los turnos con la nómina actual). Una cesión no sube el número de
   personas de un grupo por encima de su dotación nominal: el máximo a cargo
   de un mando con su pareja caída sigue siendo 40 con seis y 24 con diez.
 - **Atención entre zonas** (`#/atencion`). Solo hay frecuencia para las
@@ -125,8 +127,10 @@ cubre primero a la pareja con ambos mandos caídos.
   duración de la atención es una hipótesis. No hay frecuencia para avisos de
   calidad, suministro o seguridad.
 - **Coordinación común** (`#/atencion/coordinacion`). Las mismas averías abren
-  de media 1,6 intervenciones a la vez (cota alta): en el 48 % del tiempo hay
-  dos o más y en el 2,4 % cinco o más. Que haya que priorizar entre dos
+  de media 1,6 intervenciones a la vez: en el 48 % del tiempo hay dos o más y
+  en el 2,4 % cinco o más. Es una cota alta que supone todas las máquinas
+  ocupadas y cada avería atendida sin cola de mantenimiento; con cola, las
+  intervenciones abiertas serían más. Que haya que priorizar entre dos
   intervenciones es lo habitual, no una coincidencia rara; si el coordinador
   puede hacerlo sin demora depende de un tiempo de decisión que no se conoce.
   Las bajas de calidad, manutención y coordinación se cuantifican en

@@ -186,13 +186,18 @@ def a_cargo(puestos, fila, huecos, relevistas):
 
 
 def parejas_con_baja(caidos, huecos):
-    """Mandos que siguen caídos en cada pareja; la reserva cubre primero a las parejas completas caídas."""
+    """Mandos que siguen caídos en cada pareja tras la reserva.
+
+    La reserva cubre primero un puesto de cada pareja caída entera, para no dejar parejas vacías mientras
+    se pueda, y luego completa las parejas con un solo mando caído.
+    """
     abajo = Counter(int(p.rsplit("_", 1)[1]) // 2 for p in caidos)
     cubiertos = len(caidos) - huecos
-    for pareja in sorted(abajo, key=lambda q: -abajo[q]):
-        quitar = min(abajo[pareja], cubiertos)
-        abajo[pareja] -= quitar
-        cubiertos -= quitar
+    for minimo in (2, 1):
+        for pareja in sorted(abajo):
+            if abajo[pareja] >= minimo and cubiertos:
+                abajo[pareja] -= 1
+                cubiertos -= 1
     return abajo
 
 

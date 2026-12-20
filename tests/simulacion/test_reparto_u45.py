@@ -86,3 +86,16 @@ def test_comparativa_reparto_continua_no_pisa_registro_de_oleadas():
             destino=ensayo.DESTINO,
             cobertura_continua=True,
         )
+
+
+def test_un_ensayo_parcial_de_la_comparativa_continua_no_pisa_su_registro_canonico(monkeypatch):
+    guardados = []
+    monkeypatch.setattr(ensayo, "correr_caso", lambda *a, **k: {"regimen_pausas": "cobertura_continua"})
+    monkeypatch.setattr(ensayo.datos, "save", lambda destino, *a, **k: guardados.append(destino))
+    parcial = dict(piezas=1800, semillas=(ensayo.SEMILLAS[0],), casos=("propuesto",))
+    ensayo.ejecutar(**parcial, destino=ensayo.DESTINO_REPARTO_CONTINUA, cobertura_continua=True)
+    ensayo.ejecutar(
+        piezas=36000, semillas=ensayo.SEMILLAS, casos=tuple(ensayo.REPARTOS),
+        destino=ensayo.DESTINO_REPARTO_CONTINUA, cobertura_continua=True,
+    )
+    assert guardados == [ensayo.DESTINO_PERSONALIZADO, ensayo.DESTINO_REPARTO_CONTINUA]

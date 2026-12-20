@@ -77,3 +77,17 @@ def test_el_relevo_de_almacen_se_comparte_con_dos_relevistas_y_no_con_uno():
         z["relevistas_por_turno"] for k, z in r["independientes"].items() if k != "nomina_relevistas_total"
     )
     assert r["compartido"]["nomina_relevistas_total"] < r["independientes"]["nomina_relevistas_total"]
+
+
+def test_varias_reservas_libres_de_titulares_cubren_varias_bajas_de_relevista_el_mismo_dia():
+    falta = [1, 1, 0]
+    libres = [("rol", "p1", 0, 2), ("rol", "p2", 0, 2), ("otro", "p3", 0, 2)]
+    grupo = {"rol": "rol", "requeridas": frozenset()}
+
+    def cubrir(persona, primero, ultimo, huecos):
+        posibles = [i for i in range(primero, ultimo + 1) if huecos(i)]
+        return max(posibles, key=huecos) if posibles else False
+
+    habilidades = {p: frozenset() for p in ("p1", "p2", "p3")}
+    assert rel.cubrir_con_libres(libres, grupo, falta, cubrir, habilidades) == 2
+    assert falta == [0, 0, 0] and libres == [("otro", "p3", 0, 2)]

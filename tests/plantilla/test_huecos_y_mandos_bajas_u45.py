@@ -43,8 +43,18 @@ def test_el_ensayo_conjunto_observa_cada_turno_y_reporta_las_cesiones(caso, poca
     assert set(vistos.values()) == {rel.REPLICAS}
     assert len(vistos) == 705
     t = r["totales"]
-    assert t["cesion_con_hueco_en_grupo_cedente_pct"] <= t["turnos_con_cesion_pct"]
+    assert t["cesion_con_hueco_en_grupo_implicado_pct"] <= t["turnos_con_cesion_pct"]
     assert t["sin_admision_o_hueco_pct"] >= max(t["sin_admision_pct"], t["turnos_con_hueco_algun_grupo_pct"])
+
+
+def test_las_habilitaciones_efectivas_no_superan_la_nomina_del_grupo_de_origen(caso):
+    grupos = caso["grupos"]
+    nomina = {n: g["nomina_reserva_ausencias"]["personas_nomina"] for n, g in grupos.items()}
+    grande = huecos.habilitaciones_efectivas(10**6, {})
+    assert grande == sum(nomina[o] for a, b in huecos.PARES for o in (a, b))
+    assert huecos.habilitaciones_efectivas(8, {}) < 2 * len(huecos.PARES) * 8
+    assert huecos.habilitaciones_efectivas(0, {}) == 0
+    assert huecos.habilitaciones_efectivas(10**6, {"tapa": 2}) == grande + 2
 
 
 def test_las_habilitaciones_se_cuentan_por_sentido_y_par():
@@ -53,9 +63,11 @@ def test_las_habilitaciones_se_cuentan_por_sentido_y_par():
     assert huecos.cruces(0) == {}
 
 
-def test_la_reserva_de_mandos_cubre_primero_a_la_pareja_caida_entera():
+def test_la_reserva_de_mandos_cubre_primero_un_puesto_de_cada_pareja_caida_entera():
     abajo = mandos.parejas_con_baja(["rel_m_0", "rel_m_1", "rel_m_2"], huecos=1)
     assert abajo[0] == 0 and abajo[1] == 1
+    # Dos parejas caídas enteras y dos reservas: ninguna pareja queda sin mandos.
+    assert mandos.parejas_con_baja([f"rel_m_{i}" for i in range(4)], huecos=2) == {0: 1, 1: 1}
     assert mandos.parejas_con_baja(["rel_m_0", "rel_m_1"], huecos=2) == {0: 2}
 
 

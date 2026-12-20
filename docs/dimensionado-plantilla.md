@@ -121,7 +121,7 @@ humano. La fracción manual `f = 0,85` (adoptada en tapa y solo sensibilidad en
 cigüeñal y culata) se conserva como reserva en la cota de carga. En el
 [piloto cubierto](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 se imputan las fases y desplazamientos reales del modelo. No se aplica otro
-15 % al turno ni se descuentan los 20 minutos del puesto atendido.
+15 % al turno ni se descuentan los 40 minutos (`10+20+10`) de pausa del puesto atendido.
 
 ## Descanso y rotación dentro del turno
 
@@ -287,12 +287,10 @@ camiones tampoco entran en esa nómina: se contratan como servicio y se valoran 
 El cigüeñal limita el plazo por personal, porque sus
 [máquinas admiten más](criterio-modelado-evaluacion.md#margen-anual-por-familia).
 Con dos personas en cada puesto, la segunda de `OP-20` (un solo torno) no añade
-capacidad y `OP-60/110` va justa. Juntas, las cuatro suben la media saturada de cigüeñal de `56,22` a
-`57,14 pz/h` (mínimo `56,91`) en el contraste de ocho oleadas
-(`ensayo-capacidad-reparto-u45.json#/casos/propuesto`; la cifra `56,22` es del
-mismo ensayo con reparto 2 + 2). Con cobertura continua el reparto vigente
-alcanza `57,99 pz/h` de media y `57,36` de mínimo
-(`ensayo-capacidad-reparto-continua-u45.json#/casos/propuesto`). No cambian
+capacidad y `OP-60/110` va justa. Juntas, las cuatro suben la media saturada de cigüeñal de `56,33` a
+`57,99 pz/h` (mínimo de `56,05` a `57,36`) con cobertura continua, del reparto
+de partida al vigente
+(`ensayo-capacidad-reparto-continua-u45.json#/casos/{actual,propuesto}`). No cambian
 los puestos ni la nómina. Las
 otras uniones ensayadas dieron menos y traer un puesto fijo de culata subía el
 riesgo con bajas.
@@ -478,14 +476,17 @@ apoyo externo se ensaya como sensibilidad: repara lo que sigue en cola a `1 h` o
 `4 h`. Resultados de `A980_ZF` para repartos mec./eléc. `50/50`, `70/30` y
 `100/0`:
 
-| Política | Preventivo diferido (h) | Espera media (min) | Horas externas | Disponibilidad resultante (%) |
-| --- | --- | --- | --- | --- |
-| Correctivo prioritario, solo polivalente | `431,8 / 723,1 / 1.829,4` | `22,33 / 28,27 / 65,41` | `0` | `96,92 / 96,67 / 95,12` |
-| Compartido | `0` | `24,73 / 30,00 / 57,01` | `0` | `96,82 / 96,60 / 95,47` |
-| Compartido y externo a `1 h` | `0` | `16,19 / 17,62 / 23,24` | `651,4 / 788,2 / 1.109,8` | `97,18 / 97,12 / 96,88` |
-| Compartido y externo a `4 h` | `0` | `24,57 / 29,56 / 51,91` | `4,1 / 10,2 / 70,7` | `96,83 / 96,62 / 95,68` |
+Con el preventivo compartido las `4.148,5 h` se ejecutan enteras (`0 h`
+diferidas) y la espera media de `A980_ZF` es de `24,73 / 30,00 / 57,01 min`
+(`96,82 / 96,60 / 95,47 %` de disponibilidad), frente a `22,33 / 28,27 /
+65,41 min` si solo el polivalente absorbe el correctivo (que difiere hasta
+`1.829,4 h` de preventivo). El apoyo externo a `1 h` baja la espera a
+`16,19 / 17,62 / 23,24 min` con hasta `1.109,8 h` externas; a `4 h` apenas
+cambia (`70,7 h` como máximo). Claves:
+`#/mantenimiento/contraste_misma_cola_especialidades_preventivo/escenarios/A980_ZF/<política>/<reparto>`
+y `#/mantenimiento/apoyo_externo_correctivo/escenarios/A980_ZF/respuesta_<1|4>_h/<reparto>`.
 
-En estas filas no quedan averías pendientes al cierre. La disponibilidad
+No quedan averías pendientes al cierre. La disponibilidad
 resultante es `MTTF / (MTTF + espera + desplazamiento + reparación)`. La
 reparación activa ya está en el `98,0 %` de entrada y el preventivo en turno no
 se suma como parada. En `A996_base` (entrada `99,6 %`) las tres políticas
@@ -509,25 +510,22 @@ reparación activa más `545,3 h` de desplazamiento). En `A980_ZF`:
   espera nula es **`97,86 %`** (`97,882 %` muestral); ningún refuerzo alcanza
   `98,00 %` sin incluir ese trayecto en el `MTTR` de entrada o mejorar `MTTF`/`MTTR`.
 - **Bajo `MTTR = 45 min` total (homogéneo con `MotorEstocastico`, techo `98,00 %`):**
-  las opciones mínimas que alcanzan `~98,0 %` en todos los repartos (`50/50`, `70/30` y `100/0`) son:
-
-| Opción de refuerzo en `A980_ZF` | Prev. L–V interno (h) | Ext. corr. máx. (h) | Disp. con desp. extra (%) | Disp. con `MTTR = 45 min` total (%) |
-| --- | ---: | ---: | ---: | ---: |
-| Base `3` téc. (`1+1+1`) | `4.148,5` | `0` | `95,47–96,82` | `96,04–97,09` |
-| Base `3` téc. + ext. `1 h` | `4.148,5` | `1.109,8` | `96,88–97,18` | `97,08–97,39` |
-| Base `3` téc. + traslado prev. a Bloque 4.4 | `0` | `0` | `95,95–97,39` | `96,53–97,61` |
-| `4` téc. (`1+1+2`) + traslado prev. a Bloque 4.4 | `0` | `0` | `97,62–97,80` | `97,81–97,96` |
-| **`5` téc. (`1+1+3`) + traslado prev. a Bloque 4.4** | **`0`** | **`0`** | `97,84–97,87` | **`97,99–98,01`** |
-| **`6` téc. (`1+1+4`) con prev. interno** | **`4.148,5`** | **`0`** | `97,86–97,87` | **`98,00–98,02`** |
+  solo alcanzan `~98,0 %` en todos los repartos (`50/50`, `70/30` y `100/0`)
+  `5` técnicos (`1+1+3`) con el preventivo L–V trasladado al Bloque 4.4
+  (`97,99–98,01 %`) y `6` técnicos (`1+1+4`) con preventivo interno
+  (`98,00–98,02 %`). Con `4` técnicos (`1+1+2`) y traslado se queda en
+  `97,81–97,96 %`, y con `3` técnicos y externo a `1 h` en `97,08–97,39 %`
+  (`#/mantenimiento/conciliacion_y_refuerzo_disponibilidad/refuerzo_para_98pct/<opción>/con_mttr_45m_incluye_desp_pct`).
 
 **Sensibilidad del régimen de pausas (`#/mantenimiento/comparativa_regimen_pausas_a980`).**
 Sin relevistas y con las tres pausas `10+20+10` (`40 min/turno`, `1.410,0 h/año`
 descontadas para `3` técnicos; capacidad neta `15.510,0 h`, ocupación `37,26 %`
-en `A996_base` y `79,02 %` en `A980_ZF`), el preventivo compartido sigue en `0 h`
-diferidas y `A980_ZF` baja a `96,76 / 96,55 / 95,36 %` (`26,04 / 30,99 / 59,64 min`
+en `A996_base` y `79,02 %` en `A980_ZF`), una pausa que llega durante una
+reparación se aplaza hasta acabarla y se disfruta entera. El preventivo compartido sigue en `0 h`
+diferidas y `A980_ZF` baja a `96,39 / 96,12 / 94,24 %` (`34,81 / 41,35 / 87,06 min`
 de espera media). Tampoco cambian las opciones mínimas hacia `~98,0 %`: `1+1+3`
-con preventivo trasladado (`97,98–98,01 %`) y `1+1+4` con preventivo interno
-(`98,00–98,01 %`). El antecedente de una pausa de `20 min` queda en la misma
+con preventivo trasladado (`97,97–98,00 %`) y `1+1+4` con preventivo interno
+(`97,98–98,01 %`). El antecedente de una pausa de `20 min` queda en la misma
 clave (`antecedente_sin_relevistas_20min`).
 
 Si el cierre de simulación exige sostener `98 %` bajo `A980_ZF`, el refuerzo mínimo
@@ -816,11 +814,13 @@ el puesto. Si falta un relevista, lo cubre primero una persona de su grupo
 en día libre. Si no hay, lo cubre una reserva de titulares de la misma
 sección habilitada para todos los puestos del grupo, siempre que ese día no
 cubra ya a un titular. El sorteo es conjunto para titulares y relevistas,
-con la tasa del 7,71 % (`bajas_relevistas`). Con la nómina de partida todos
+con la tasa del 7,71 % (`bajas_relevistas`), pero cada población (titulares y
+cada grupo de relevistas) tiene su generador con semilla fija, de modo que añadir
+personas a un grupo no cambia las bajas de los demás. Con la nómina de partida todos
 los grupos tienen turnos con hueco en las réplicas
-(`bajas_relevistas/grupos/<grupo>/con_reserva_titulares`): del 2,0 % al
-26,2 % de los turnos según el grupo, con más de una cuarta parte en culata y
-lavado, y el 51,9 % de los turnos de la planta con algún hueco
+(`bajas_relevistas/grupos/<grupo>/con_reserva_titulares`): del 2,1 % al
+26,0 % de los turnos según el grupo, con más de una cuarta parte en culata y
+lavado, y el 51,1 % de los turnos de la planta con algún hueco
 (`bajas_relevistas/totales`). Las reservas de titulares casi se agotan con sus
 propias bajas. En esos turnos hay que retrasar pausas y no se cumple la
 cobertura continua.
@@ -835,34 +835,39 @@ Se contrastan también el 10 % y el 1 %. Con las mismas réplicas se compara:
 - **Habilitaciones cruzadas sin personal** (`#/solo_cruces`). Entre grupos
   contiguos (REC-AL con culata y con tapa; zonas consecutivas de cigüeñal,
   sin la térmica), 8 personas habilitadas por sentido bajan culata y lavado del
-  26,2 % al 20,9 %. No bastan: reparten una reserva que ya está casi agotada.
+  26,0 % al 20,7 %. No bastan: reparten una reserva que ya está casi agotada.
 - **Reserva propia** (`#/objetivos/5.0/reserva_propia`). Para el 5 % hacen
-  falta 11 personas más: 1 en recepción, 5 en culata y lavado, 2 en tapa, 1
-  en OP-20/60/110, 1 en OP-10/120/130/140 y 1 en mantenimiento, con
-  314.888 €/año.
+  falta 10 personas más: 1 en recepción, 5 en culata y lavado, 2 en tapa, 1
+  en OP-20/60/110 y 1 en mantenimiento, con 286.428 €/año.
 - **Mixta** (`#/objetivos/5.0/mixta_8_por_sentido`). Con 8 habilitadas por
   sentido y personas adicionales solo donde no basta el cruce, bastan 7
   (1 en recepción, 4 en culata y lavado, 1 en tapa y 1 en mantenimiento):
-  201.046 €/año. Las 64 habilitaciones cuestan 15.682–19.053 € una sola vez
+  201.046 €/año. Las 58 habilitaciones efectivas (8 por sentido, o la nómina
+  del grupo de origen si es menor) cuestan 14.212–17.267 € una sola vez
   (22,9 h por persona a 10,7–13 €/h de los
   [costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre);
   no acredita el dominio del puesto). Con 4 por sentido serían 9 personas
   (257.967 €/año).
 
-Se propone la mixta, que cuesta 113.843 €/año menos que la reserva propia.
-Con ella ningún grupo pasa del 4,4 % de turnos con hueco, pero el 26,4 % de los
+Se propone la mixta, que cuesta 85.382 €/año menos que la reserva propia.
+Con ella ningún grupo pasa del 4,2 % de turnos con hueco, pero el 25,9 % de los
 turnos de la planta conserva algún hueco, porque once grupos suman sus
 probabilidades. Para el 10 % bastan 2 personas (56.921 €/año) y para el 1 %
-hacen falta 30 (868.863 €/año; `#/objetivos/{10.0,1.0}`). La propuesta **no está
+hacen falta 28 (811.941 €/año; `#/objetivos/{10.0,1.0}`). Son resultados de una
+búsqueda heurística (parte de la menor reserva común y de la adoptada, reajusta
+con la simulación conjunta y retira de una en una), no un mínimo global
+demostrado. La propuesta **no está
 incorporada** a las 126 personas de reserva ni al cierre P08: son 7 más, un
 5,5 % sobre `totales/incremento_coste_anual_reserva_eur`, y su adopción queda
 por decidir.
 
-En el ensayo conjunto con las cesiones entre grupos de titulares, el 51,7 % de
-los turnos tiene alguna cesión y el 4,64 % no sostiene la admisión, igual que
-el cuadrante de titulares. La cesión coincide con un hueco de relevista en un
-grupo que cede o recibe en el 13,8 % de los turnos con la nómina de partida y
-en el 5,6 % con la propuesta (`#/base/totales`, `#/ausencias_fuera_del_modelo/referencia`).
+En el ensayo conjunto con las cesiones entre grupos de titulares, el 52,1 % de
+los turnos tiene alguna cesión y el 4,79 % no sostiene la admisión (el cuadrante
+de titulares, que sortea sin los relevistas, da el 4,63 %). Hay un hueco de
+relevista en un grupo cuyas bajas cambian con la cesión (porque cede o recibe)
+en el 14,0 % de los turnos con la nómina de partida y en el 5,6 % con la propuesta
+(`cesion_con_hueco_en_grupo_implicado_pct` en `#/base/totales` y
+`#/ausencias_fuera_del_modelo/referencia`).
 
 El [contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 cubre el taller con las bajas de producción y mantenimiento. El coste
@@ -874,14 +879,15 @@ cuatro titulares por relevista, con 26 relevistas por turno y 406 personas
 en nómina por zonas, pero hasta 160 minutos entre pausas.
 
 La [simulación de cobertura por turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
-usa ya el régimen `10+20+10` (`40 min/turno`) y cobertura continua de
-mantenimiento (con los `2` relevistas de P02), y propaga esas reglas a
-`validacion-sup08.json`, `dimensionado-plantilla.json` y al reparto
-informativo de `costes-consolidados-v300000.json`. La constante histórica
-`PAUSA_S` (`20 min`) se conserva solo para el calendario de ocho oleadas
-importado por `piloto_integrado_u45.py` y `medir_cola_ocupacion_u45.py`. No
-cambia la nómina ni los totales, porque el refuerzo adoptado procede del corte
-anual.
+usa el régimen `10+20+10` (`40 min/turno`) y cobertura continua en
+`/mantenimiento` (con los `2` relevistas de P02), y propaga las reglas de
+`/reglas_turno` a `validacion-sup08.json`, `dimensionado-plantilla.json` y al
+reparto informativo de `costes-consolidados-v300000.json`. `/simulaciones_directos`,
+`/ausencias_y_sustituciones` y `/recorridos` del mismo JSON conservan el ensayo
+histórico de ocho oleadas (`PAUSA_S`, `20 min`), como el calendario importado
+por `piloto_integrado_u45.py` y `medir_cola_ocupacion_u45.py`; el campo
+`/reglas_turno/regimen_pausas` lo distingue por sección. No cambia la nómina
+ni los totales, porque el refuerzo adoptado procede del corte anual.
 
 #### Ausencias fuera del sorteo independiente
 
@@ -893,43 +899,53 @@ mixta propuesta (`huecos-relevistas-u45.json#/ausencias_fuera_del_modelo`):
 - **Bajas largas.** La IT es el 82,9 % de las horas de ausencia ampliada del
   ETCL (113,4 de 136,8 h por persona;
   `costes-laboral-v300000.json#/contraste_etcl_no_adoptado/tabla_6044_industria_espana_2025/sumas_anuales_h`).
-  Como cota, esa parte se concentra en bajas de 30 o de 90 días abiertos, sin
-  cambiar la media de ausencia sobre los días trabajados. Los turnos en riesgo
-  directo de titulares suben del 4,6 % al 7,6 % y al 6,7 %. Para volver al
-  4,6 % hacen falta 2 titulares más en cada rol directo (6 personas,
-  170.764 €/año; `#/largas_*/titulares_necesarios`). En los relevistas el
-  mayor porcentaje de turnos con hueco sube del 4,4 % al 6,0–6,3 % y la
-  reserva necesaria pasa de 7 a 9 o 10 personas.
+  Como cota, esa parte se concentra en bajas de 30 o de 90 días abiertos, y
+  la tasa marginal del 7,71 % por persona y día (también sobre los días
+  trabajados) se conserva exacta. Con 30 días los turnos en riesgo directo de
+  titulares suben del 4,63 % al 4,75 %, y hace falta 1 titular más por rol
+  directo para volver al objetivo (3 personas, 85.382 €/año); con 90 días bajan
+  al 4,12 %, porque las bajas se concentran, y no hace falta ninguno
+  (`#/largas_*/titulares_necesarios`). En los relevistas el mayor porcentaje de
+  turnos con hueco pasa del 4,2 % al 4,2–4,9 % y la reserva necesaria sigue
+  en 7 personas.
 - **Causa común.** Un episodio al año de cinco días abiertos (15 turnos, el
   2,1 % del año) con un 10 % o un 25 % de ausencia añadida. Los turnos en
   riesgo directo suben al 6,2 % y al 6,5 %, y hacen falta 1 o 2 titulares más
-  por rol directo (85.382 o 170.764 €/año). Los relevistas necesitan 8 o 10
+  por rol directo (85.382 o 170.764 €/año). Los relevistas necesitan 7 u 8
   personas.
 - **Calidad, manutención y coordinación.** El caudal no las recoge. Con la
-  reserva propuesta, algún puesto queda sin cubrir en el 6,5 %, el 8,8 % y el
-  6,1 % de los turnos y la pareja entera falta en el 0,21 %, el 0,28 % y el
-  0,19 % (`#/referencia/servicios_bloqueados_pct`). Si cada turno bloqueado
+  reserva propuesta, algún puesto queda sin cubrir en el 6,4 %, el 8,7 % y el
+  6,1 % de los turnos (en el 1,9 % hay dos o más servicios a la vez) y la
+  pareja entera falta en el 0,22 %, el 0,30 % y el 0,19 %
+  (`#/referencia/servicios_bloqueados_pct`). Si cada turno bloqueado
   parase la producción las 8 h, cota superior sin dato del efecto real, se
-  perderían 38,9 h al año, por debajo del margen mínimo de 49,32 h; con bajas
-  largas o con el episodio del 10 % serían 39–42 h, y 57,0 h con el del 25 %,
+  perderían 39,8 h al año, por debajo del margen mínimo de 49,32 h; con bajas
+  largas o con el episodio del 10 % serían 31–43 h, y 59,9 h con el del 25 %,
   por encima. Se queda en una cota: acoplar estos roles al caudal exige
   modelar su efecto.
 
 Plazo (`plazo-ausencias-u45.json#/casos`, [script](../scripts/simulacion/ensayar_plazo_ausencias_u45.py)):
 las mismas tres semillas y el 70 % mecánico del
 [corte anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos),
-con bajas distintas. Con bajas de 30 días el margen es de 50,4–52,2 h, como con
-bajas independientes. Con 90 días dos semillas conservan 51,4–51,6 h y la
-tercera no libera los cupos (`largas_90_dias_s20261130`, −42,9 h). Un episodio
-del 10 % deja 46,9–50,4 h, con 336 piezas en `ALM-ENT` en una semilla; uno del
-25 % deja 6,2–30,2 h con la espera de `ALM-ENT` entre 1.020 y 1.632 piezas,
-frente a las 300 netas. Tres semillas no dan una probabilidad. El efecto de
-los titulares adicionales no se ha repetido en el simulador anual.
+con bajas distintas. Las doce trayectorias liberan todos los cupos
+(`deficit_liberadas == 0`) y cumplen el criterio (`cumple`); lo que varía es el
+margen. Con bajas de 30 días es de 51,1–53,2 h, como con bajas independientes.
+Con 90 días dos semillas conservan 50,4–52,9 h y la tercera baja a 16,7 h
+(`largas_90_dias_s20261130`, frente a 52,8 h con bajas independientes) por el
+retraso de flujo, sin dejar cupos sin liberar. Un episodio del 10 % deja
+46,9–50,4 h, con 336 piezas en `ALM-ENT` en una semilla; uno del 25 % deja
+6,2–30,2 h con la espera de `ALM-ENT` entre 1.020 y 1.632 piezas, frente a las
+300 netas. Tres semillas no dan una probabilidad. El efecto de los titulares
+adicionales no se ha repetido en el simulador anual.
 
-La reserva propuesta absorbe el sorteo independiente. Con bajas de 30 días
-conserva el plazo, pero no el 5 % de huecos ni el riesgo directo; las de 90
-días y un episodio del 25 % superan además lo que absorbe y exigirían refuerzo
-o un plan de contingencia.
+La reserva propuesta absorbe el sorteo independiente y las bajas largas: los
+relevistas quedan por debajo del 5 % de turnos con hueco (hasta el 4,9 % con 90
+días) y el riesgo directo solo supera el objetivo con 30 días (4,75 % frente al
+4,63 %). Con un episodio del 10 % los huecos de relevista siguen en el 5,0 %
+como máximo, pero el riesgo directo sube al 6,2 % y `ALM-ENT` no cabe en una
+semilla; con el del 25 % se superan el 5 % de huecos (6,0 % en culata y
+lavado), el riesgo directo (6,5 %) y lo que absorbe `ALM-ENT`, y el margen baja
+a 6,2 h, lo que exigiría refuerzo o un plan de contingencia.
 
 #### Polivalencia ampliada descartada
 

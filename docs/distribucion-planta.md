@@ -215,7 +215,7 @@ contrasta también la coincidencia completa.
 `15 min` ([Convenio del Metal de Cuenca, art. 26](https://www.asprometal.es/convenios_colectivos/16/582-ConvenioCuenca2025-2028.pdf#page=7);
 [ET art. 34.4](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34)). El
 [dimensionado de relevistas](dimensionado-plantilla.md#relevistas-de-pausa)
-reserva `20 min` de descanso dentro de la presencia de `8 h`, con entrega
+reserva `40 min` (`10+20+10`) de descanso dentro de la presencia de `8 h`, con entrega
 previa y marcha por separado. Su cómputo efectivo se supone pactado.
 Las ocho oleadas del ensayo inicial ya no reducen los puestos disponibles.
 

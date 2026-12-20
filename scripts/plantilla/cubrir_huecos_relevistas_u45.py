@@ -85,9 +85,13 @@ def barrido(pool, m, escenario):
     return list(pool.map(_ejecutar, [_tarea(m, dict.fromkeys(grupos, k), escenario) for k in range(K_MAX + 1)]))
 
 
-def ajustar(pool, m, tabla, objetivo, escenario):
-    """Menos personas por grupo que cumplen el objetivo; se reajusta con la simulación conjunta."""
-    extra = {n: next((k for k, f in enumerate(tabla) if f["grupos"][n] <= objetivo), K_MAX + 1) for n in tabla[0]["grupos"]}
+def _cumple(r, objetivo):
+    return all(p <= objetivo for p in r["grupos"].values())
+
+
+def _completar(m, extra, escenario, objetivo):
+    """Sube de uno en uno la reserva de los grupos que fallan hasta que todos cumplen."""
+    extra = dict(extra)
     while True:
         r = _ejecutar(_tarea(m, extra, escenario))
         fallan = [n for n, p in r["grupos"].items() if p > objetivo]
@@ -97,9 +101,37 @@ def ajustar(pool, m, tabla, objetivo, escenario):
             extra[n] += 1
 
 
+def ajustar(pool, m, tabla, objetivo, escenario, referencia=None):
+    """Reserva por grupo que cumple el objetivo, por heurística (no se prueba que sea el mínimo global).
+
+    Parte de la menor reserva igual para todos que cumple por grupo en ``tabla`` y de ``referencia`` (la
+    reserva adoptada, si se da), reajusta cada una con la simulación conjunta y se queda con la de menos
+    personas; después retira de una en una a quien sobre mientras se siga cumpliendo.
+    """
+    inicial = {n: next((k for k, f in enumerate(tabla) if f["grupos"][n] <= objetivo), K_MAX + 1) for n in tabla[0]["grupos"]}
+    candidatas = [_completar(m, e, escenario, objetivo) for e in ([inicial] + ([referencia] if referencia else []))]
+    cumplen = [c for c in candidatas if _cumple(c[1], objetivo)] or candidatas
+    extra, r = min(cumplen, key=lambda c: sum(c[0].values()))
+    while _cumple(r, objetivo):
+        pruebas = [{**extra, n: k - 1} for n, k in extra.items() if k]
+        resultados = pool.map(_ejecutar, [_tarea(m, e, escenario) for e in pruebas])
+        validas = [(e, x) for e, x in zip(pruebas, resultados) if _cumple(x, objetivo)]
+        if not validas:
+            break
+        extra, r = validas[0]
+    return extra, r
+
+
+def habilitaciones_efectivas(m, extra):
+    """Habilitaciones cruzadas por sentido y par: ``m`` como máximo, o la nómina del grupo de origen si es menor."""
+    grupos = _caso()["grupos"]
+    nomina = lambda n: grupos[n]["nomina_reserva_ausencias"]["personas_nomina"] + extra.get(n, 0)
+    return sum(min(m, nomina(o)) for a, b in PARES for o in (a, b))
+
+
 def opcion(m, extra, r, objetivo):
     grupos = _caso()["grupos"]
-    habilitaciones = 2 * len(PARES) * m
+    habilitaciones = habilitaciones_efectivas(m, extra)
     eur_h = formacion.FORMACION_EUR_H
     return {
         "habilitados_por_sentido": m,
@@ -110,7 +142,7 @@ def opcion(m, extra, r, objetivo):
         "coste_habilitacion_unico_eur": [round(habilitaciones * formacion.HABILITACION_H * e, 2) for e in eur_h],
         "turnos_con_hueco_pct": r["grupos"],
         "turnos_con_hueco_algun_grupo_pct": r["totales"]["turnos_con_hueco_algun_grupo_pct"],
-        "cumple": all(p <= objetivo for p in r["grupos"].values()),
+        "cumple": _cumple(r, objetivo),
     }
 
 
@@ -170,7 +202,7 @@ def calcular():
             escenario = {k: parte_it() if v is None else v for k, v in escenario.items()}
             r = _ejecutar(_tarea(m, extra, escenario))
             tabla = barrido(pool, m, escenario)
-            necesaria, ra = ajustar(pool, m, tabla, OBJETIVO_PCT, escenario)
+            necesaria, ra = ajustar(pool, m, tabla, OBJETIVO_PCT, escenario, extra)
             fuera[nombre] = {
                 "escenario": {k: list(v) if isinstance(v, tuple) else v for k, v in escenario.items()},
                 **(
@@ -182,7 +214,7 @@ def calcular():
                 "extra_necesaria_por_grupo": {n: k for n, k in necesaria.items() if k},
                 "personas_extra_necesarias": sum(necesaria.values()),
                 "personas_extra_mas_que_adoptada": sum(necesaria.values()) - sum(extra.values()),
-                "cumple_con_extra_necesaria": all(p <= OBJETIVO_PCT for p in ra["grupos"].values()),
+                "cumple_con_extra_necesaria": _cumple(ra, OBJETIVO_PCT),
                 "titulares_necesarios": titulares_necesarios(pool, escenario, objetivo_titulares),
             }
     return {
@@ -221,7 +253,7 @@ def _titulares_de(r):
         ),
         "turnos_con_hueco_algun_grupo_pct": t["turnos_con_hueco_algun_grupo_pct"],
         "turnos_con_cesion_pct": t["turnos_con_cesion_pct"],
-        "cesion_con_hueco_en_grupo_cedente_pct": t["cesion_con_hueco_en_grupo_cedente_pct"],
+        "cesion_con_hueco_en_grupo_implicado_pct": t["cesion_con_hueco_en_grupo_implicado_pct"],
         "sin_admision_o_hueco_pct": t["sin_admision_o_hueco_pct"],
     }
 

@@ -781,9 +781,13 @@ Las semillas no permiten atribuir una probabilidad anual al cumplimiento.
 Las [bajas largas y los episodios de causa común](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente)
 se ejecutan también con cobertura continua, las mismas semillas y el 70 %
 mecánico (`plazo-ausencias-u45.json#/casos`). Son sensibilidades sin dato y no
-cambian esta decisión, que parte de bajas diarias independientes: con 90 días
-una semilla no libera los cupos y con un episodio del 25 % el margen baja a
-6,2–30,2 h y `ALM-ENT` no cabe.
+cambian esta decisión, que parte de bajas diarias independientes: las doce
+trayectorias liberan todos los cupos (`deficit_liberadas == 0`) y cumplen el
+criterio (`cumple`), pero con 90 días el margen baja a 16,7 h en una semilla y
+con un episodio del 25 % a 6,2–30,2 h, y `ALM-ENT` no cabe. Liberar los cupos y
+cumplir el margen son comprobaciones distintas: un caso puede liberarlos todos
+y aun así incumplir por el retraso de flujo tras la última entrada
+(`margen_h < 0`, `cumple == false`).
 
 #### Decisión sobre una campaña de fiabilidad
 

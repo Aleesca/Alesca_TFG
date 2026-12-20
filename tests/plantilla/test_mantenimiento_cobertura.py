@@ -57,3 +57,22 @@ def test_cobertura_continua_atiende_en_franja_de_pausa_y_no_descuenta_horas():
     assert continua["espera_media_correctivo_min"] == 0.0
     assert pausa_sin_rel["fallos_atendidos"] == 2
     assert continua["fallos_atendidos"] == 2
+
+
+def _utilizacion_media(modo):
+    # Cola siempre llena (3 llegadas/h de 2 h con 3 técnicos): solo las pausas dejan libre a un técnico.
+    dias = 30
+    fallos = [(k * 1200.0, 7200.0, 0.1 if k % 2 else 0.9) for k in range(dias * 72)]
+    r = _simular_misma_cola_especialidades(
+        fallos, 0.0, 0.5, "preventivo_compartido", dias * 86400.0, 100.0, modo_pausas=modo
+    )
+    return (
+        r["utilizacion_mecanico_pct"] + r["utilizacion_electrico_pct"] + r["utilizacion_polivalente_pct"]
+    ) / 3
+
+
+def test_una_averia_que_cubre_la_franja_de_pausa_no_absorbe_el_descanso():
+    # Sin relevistas cada técnico pierde sus 40 min por turno (91,7 % de 480 min) aunque la pausa
+    # llegue en plena reparación; si se absorbiera, la utilización saturada se acercaría al 100 %.
+    assert _utilizacion_media("continua") > 99.0
+    assert _utilizacion_media("10_20_10") == pytest.approx(100 * (480 - 40) / 480, abs=0.4)

@@ -37,11 +37,13 @@ def _seguidas(**escenario):
     return manana / hoy
 
 
-def test_las_bajas_largas_conservan_la_media_y_hacen_que_las_ausencias_se_repitan():
+def test_las_bajas_largas_conservan_la_tasa_sobre_los_dias_trabajados_y_hacen_que_las_ausencias_se_repitan():
     cuentas = _diarias(parte_larga=0.83, duracion_larga=90)
-    # Las bajas largas solo cuentan los días trabajados (195 de 235): sobre ellos la media se conserva.
-    esperado = TASA * (0.17 + 0.83 * DIAS / 195)
-    assert abs(sum(map(sum, cuentas)) / (len(cuentas) * DIAS * len(PERSONAS)) - esperado) < 0.005
+    # Horario parcial: cada persona trabaja 195 de los 235 días (bloques de 5 trabajados y 1 libre).
+    trabajados = [d for d in range(DIAS) if d % 6 != 5][:195]
+    ausencias = sum(sum(c[d] for d in trabajados) for c in cuentas)
+    medida = ausencias / (len(cuentas) * len(trabajados) * len(PERSONAS))
+    assert abs(medida - TASA) < 0.004
     assert _seguidas() < 0.15
     assert _seguidas(parte_larga=0.83, duracion_larga=90) > 0.8
 

@@ -823,31 +823,31 @@ def _grupo_baja(fila: dict) -> str:
 class Ausencias:
     """Sorteo de bajas por persona y día: independiente, con bajas largas y con causa común.
 
-    ``parte_larga`` de la tasa media se concentra en bajas de ``duracion_larga`` días abiertos
-    (la media sobre los días trabajados se conserva, con las bajas en curso al empezar el año); ``evento = (n, duracion, fraccion)`` añade n episodios al año en
-    los que cada persona falta además con esa probabilidad. Sin ambos, el orden de sorteos es
-    el de un sorteo independiente por persona y día.
+    La tasa marginal ``tasa`` de ausencia por persona y día se conserva exactamente: una fracción
+    ``parte_larga`` de ella viene de bajas de ``duracion_larga`` días abiertos (con las bajas en curso
+    al empezar el año) y el resto de bajas cortas independientes. Al ser el sorteo independiente del
+    cuadrante, la tasa sobre los días trabajados es la misma. ``evento = (n, duracion, fraccion)`` añade
+    n episodios al año en los que cada persona falta además con esa probabilidad. Sin ambos, el orden de
+    sorteos es el de un sorteo independiente por persona y día. ``rng_evento`` (por defecto ``rng``) sortea
+    los días de evento: con la misma semilla en varias poblaciones, comparten los mismos días de causa común.
     """
 
-    def __init__(self, tasa, rng, *, parte_larga=0.0, duracion_larga=0, evento=None):
-        self.rng, self.tasa, self.evento = rng, tasa * (1 - parte_larga), evento
-        self.inicio_larga = tasa * parte_larga / duracion_larga if parte_larga else 0.0
+    def __init__(self, tasa, rng, *, parte_larga=0.0, duracion_larga=0, evento=None, rng_evento=None):
+        self.rng, self.evento, self.rng_evento = rng, evento, rng_evento or rng
+        self.tasa = tasa * (1 - parte_larga)
+        p_larga = (tasa - self.tasa) / (1 - self.tasa)
+        self.inicio_larga = 1 - (1 - p_larga) ** (1 / duracion_larga) if parte_larga else 0.0
         self.duracion_larga = duracion_larga
         self.largas, self.tasa_dia = set(), []
 
     def replica(self, personas, n_dias):
-        """Sortea las bajas largas y los días de evento de una réplica anual.
-
-        ``personas`` es el cuadrante (persona -> metadatos): una baja larga solo supone ausencia los
-        días que la persona trabaja, así que su frecuencia se divide por la fracción de días trabajados.
-        """
+        """Sortea las bajas largas y los días de evento de una réplica anual."""
         self.largas = set()
         if self.inicio_larga:
-            presencia = sum(m["jornadas_trabajadas"] for m in personas.values()) / (len(personas) * n_dias)
             for persona in personas:
                 # Las bajas que empiezan antes del año y siguen en curso entran en la réplica.
                 for i in range(1 - self.duracion_larga, n_dias):
-                    if self.rng.random() < self.inicio_larga / presencia:
+                    if self.rng.random() < self.inicio_larga:
                         self.largas.update(
                             (persona, d) for d in range(max(0, i), min(n_dias, i + self.duracion_larga))
                         )
@@ -855,7 +855,7 @@ class Ausencias:
         if self.evento:
             n, duracion, fraccion = self.evento
             for _ in range(n):
-                ini = self.rng.randrange(n_dias - duracion + 1)
+                ini = self.rng_evento.randrange(n_dias - duracion + 1)
                 for d in range(ini, ini + duracion):
                     self.tasa_dia[d] = 1 - (1 - self.tasa) * (1 - fraccion)
 

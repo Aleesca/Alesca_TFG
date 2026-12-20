@@ -545,11 +545,27 @@ SERVIDOS = {
 }
 
 
+def cubrir_con_libres(libres, grupo, falta, cubrir, habilidades):
+    """Las reservas de titulares sin baja que cubrir cubren huecos del grupo mientras queden; devuelve cuántos."""
+    cubiertos = 0
+    for libre_tit in list(libres):
+        rol, persona, primero, ultimo = libre_tit
+        if rol == grupo["rol"] and grupo["requeridas"] <= habilidades[persona]:
+            i = cubrir(persona, primero, ultimo, lambda i: falta[i])
+            if i is not False:
+                falta[i] -= 1
+                libres.remove(libre_tit)
+                cubiertos += 1
+    return cubiertos
+
+
 def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, **escenario):
     """Huecos de relevista tras cubrirlos el grupo, la reserva de titulares y las habilitaciones cruzadas.
 
-    Sorteo conjunto de titulares y relevistas con una sola semilla: la reserva de titulares
-    cubre antes las bajas de titulares y solo la que sobra puede cubrir a un relevista.
+    Sorteo conjunto de titulares y relevistas: la reserva de titulares cubre antes las bajas de titulares
+    y solo la que sobra puede cubrir a un relevista. Cada población (titulares y cada grupo de relevistas)
+    tiene su propio generador con semilla fija, de modo que ``extra`` o ``cruces`` no desplazan el sorteo
+    de las demás (números aleatorios comunes); los días de causa común son los mismos en todas.
     ``extra`` suma personas a la nómina de cada grupo; ``cruces`` ``{(origen, destino): n}`` habilita
     a ``n`` personas de la nómina del origen para cubrir huecos del destino con su día libre
     sobrante; ``escenario`` pasa bajas largas o de causa común a ``programacion_turnos_u45.Ausencias``.
@@ -607,11 +623,15 @@ def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, **escena
                 1 for p, m in tit["personas"].items() if m["rol"] == rol and requeridas <= habilidades[p]
             ),
         }
-    todas = {**tit["personas"], **{p: m for g in grupos.values() for p, m in g["personas"].items()}}
 
     etapas = ("solo_grupo", "con_reserva_titulares", *(("con_cruces",) if cruces else ()))
-    rng = random.Random(SEMILLA)
-    ausentes = prog.Ausencias(ausencia, rng, **escenario)
+    poblaciones = {"titulares": tit["personas"], **{n: g["personas"] for n, g in grupos.items()}}
+    generadores = {
+        k: prog.Ausencias(
+            ausencia, random.Random(f"{SEMILLA}:{k}"), rng_evento=random.Random(f"{SEMILLA}:evento"), **escenario
+        )
+        for k in poblaciones
+    }
     cuenta = {(n, v): [0, []] for n in grupos for v in etapas}
     huecos = Counter()
     cubiertos = Counter()
@@ -622,7 +642,9 @@ def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, **escena
     for _ in range(REPLICAS):
         pausas = {k: 0 for k in cuenta}
         ultima = {}
-        ausentes.replica(todas, len(cal["fechas_abiertas"]))
+        for k, g in generadores.items():
+            g.replica(poblaciones[k], len(cal["fechas_abiertas"]))
+        ausentes = generadores["titulares"]
         for i_dia, fecha in enumerate(cal["fechas_abiertas"]):
             dia = date.fromisoformat(fecha).toordinal()
             faltan = {}
@@ -634,7 +656,7 @@ def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, **escena
                     else:
                         presentes[i].append((grupo, habilidades[persona]))
             caidos = {
-                n: [[puesto for puesto, p in personas_rel[n, fecha, i] if ausentes(p, i_dia)] for i in range(len(prog.TURNOS))]
+                n: [[puesto for puesto, p in personas_rel[n, fecha, i] if generadores[n](p, i_dia)] for i in range(len(prog.TURNOS))]
                 for n in grupos
             }
             falta_rel = {n: [len(k) for k in caidos[n]] for n in grupos}
@@ -670,7 +692,7 @@ def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, **escena
             sobrantes = []
             for n, g in grupos.items():
                 for persona, primero, ultimo in g["propias"][g["etiqueta"], fecha]:
-                    if ausentes(persona, i_dia):
+                    if generadores[n](persona, i_dia):
                         continue
                     i = cubrir(persona, primero, ultimo, lambda i: falta_rel[n][i])
                     if i is not False:
@@ -681,14 +703,7 @@ def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, **escena
                 cuenta[n, "solo_grupo"][0] += sum(k > 0 for k in falta_rel[n])
                 pausas[n, "solo_grupo"] += sum(sum(g["tamanos"][:k]) for k in falta_rel[n]) * len(PAUSAS)
             for n, g in grupos.items():
-                for rol, persona, primero, ultimo in libres:
-                    if rol == g["rol"] and g["requeridas"] <= habilidades[persona]:
-                        i = cubrir(persona, primero, ultimo, lambda i: falta_rel[n][i])
-                        if i is not False:
-                            falta_rel[n][i] -= 1
-                            cubiertos[n] += 1
-                            libres.remove((rol, persona, primero, ultimo))
-                            break
+                cubiertos[n] += cubrir_con_libres(libres, g, falta_rel[n], cubrir, habilidades)
             for n, g in grupos.items():
                 cuenta[n, "con_reserva_titulares"][0] += sum(k > 0 for k in falta_rel[n])
                 pausas[n, "con_reserva_titulares"] += sum(sum(g["tamanos"][:k]) for k in falta_rel[n]) * len(PAUSAS)
@@ -709,27 +724,28 @@ def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, **escena
                 hueco = any(falta_rel[n][i] for n in grupos)
                 sin = Counter(g for rol in prog.DESGLOSE_PUESTOS_ROL for g, _ in faltan.get((rol, i), ()))
                 fila = cesiones(presentes[i], sin)
-                cedentes = {g for g in sin.keys() | fila["bajas_con_polivalencia"].keys()
-                            if sin[g] != fila["bajas_con_polivalencia"].get(g, 0)}
-                afectados = any(falta_rel[n][i] and SERVIDOS.get(n, {n.upper()}) & cedentes for n in grupos)
+                # Grupos cuyo número de bajas cambia al aplicar las cesiones (ceden o reciben personas).
+                implicados = {g for g in sin.keys() | fila["bajas_con_polivalencia"].keys()
+                              if sin[g] != fila["bajas_con_polivalencia"].get(g, 0)}
+                afectados = any(falta_rel[n][i] and SERVIDOS.get(n, {n.upper()}) & implicados for n in grupos)
                 sostiene = fila["sostiene_admision_con_polivalencia"]
                 turnos_planta += hueco
-                cesion["turnos_con_cesion"] += bool(cedentes)
-                cesion["cesion_con_hueco_en_grupo_cedente"] += afectados
+                cesion["turnos_con_cesion"] += bool(implicados)
+                cesion["cesion_con_hueco_en_grupo_implicado"] += afectados
                 cesion["sin_admision"] += not sostiene
                 cesion["sin_admision_o_hueco"] += hueco or not sostiene
                 bajas = fila["bajas_con_polivalencia"]
                 calidad = bajas.get("calidad_lab_sup03", 0) + bajas.get("calidad_verificador", 0)
                 man = bajas.get("manutencion", 0)
-                mant = sum(bajas.get(r, 0) for r in prog.ROLES_MANTENIMIENTO)
-                coord = bajas.get("coordinador_turno", 0)
+                coord = bajas.get("coordinador_turno", 0) + bajas.get("utillaje_sup04", 0)
                 cesion["servicio_calidad_sin_cubrir"] += calidad > 0
                 cesion["servicio_manutencion_sin_cubrir"] += man > 0
-                cesion["servicio_coordinacion_sin_cubrir"] += coord + bajas.get("utillaje_sup04", 0) > 0
-                cesion["servicios_dos_o_mas_sin_cubrir"] += (calidad > 0) + (man > 0) + (mant > 0) + (coord > 0) >= 2
+                cesion["servicio_coordinacion_sin_cubrir"] += coord > 0
+                # Mismos tres servicios que los contadores individuales (mantenimiento va en bloqueo_indirectos).
+                cesion["servicios_dos_o_mas_sin_cubrir"] += (calidad > 0) + (man > 0) + (coord > 0) >= 2
                 cesion["bloqueo_calidad"] += calidad > 1
                 cesion["bloqueo_manutencion"] += man > 1
-                cesion["bloqueo_coordinacion"] += coord + bajas.get("utillaje_sup04", 0) > 1
+                cesion["bloqueo_coordinacion"] += coord > 1
                 cesion["bloqueo_indirectos"] += not prog._indirectos_ok(bajas, puestos_rol, con_polivalencia=True)
                 if observador:
                     observador(

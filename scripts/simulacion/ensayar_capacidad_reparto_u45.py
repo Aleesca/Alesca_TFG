@@ -363,7 +363,7 @@ def ejecutar(
         for caso in informe["casos"].values()
     ):
         raise ValueError("ensayo-capacidad-reparto-u45.json solo admite pausas en oleadas")
-    if destino == DESTINO and (
+    if destino in (DESTINO, DESTINO_REPARTO_CONTINUA) and (
         piezas != 36000 or semillas != SEMILLAS or set(casos) != set(REPARTOS)
     ):
         destino = DESTINO_PERSONALIZADO

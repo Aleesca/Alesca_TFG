@@ -588,7 +588,8 @@ def _simular_misma_cola_especialidades(
     ventanas_pausa = _ventanas_pausa_mantenimiento(servs_todos, modo_pausas)
 
     # Cola de eventos: (t, tipo, seq, payload)
-    # tipo: 0=FIN_SERVICIO, 1=LLEGADA_CORR, 2=LLEGADA_PREV, 3=AVISO_EXTERNO, 4=FIN_PAUSA
+    # tipo: -1=INICIO_PAUSA, 0=FIN_SERVICIO, 1=LLEGADA_CORR, 2=LLEGADA_PREV, 3=AVISO_EXTERNO, 4=FIN_PAUSA
+    # Una pausa que llega con el técnico ocupado espera a que acabe y se disfruta entera (no se absorbe).
     ev: list[tuple[float, int, int, tuple]] = []
     seq = 0
     for t_lleg, dur_s, u_esp in eventos_corr:
@@ -602,12 +603,14 @@ def _simular_misma_cola_especialidades(
     con_pausas = politica == "preventivo_compartido" and modo_pausas != "continua"
     if con_pausas:
         for turno in range(n_turnos):
-            for ventanas in ventanas_pausa.values():
-                for _, fin in ventanas:
+            for sv, ventanas in ventanas_pausa.items():
+                for ini, fin in ventanas:
                     seq += 1
-                    heapq.heappush(ev, (turno * TURNO_S + fin, 4, seq, ()))
+                    heapq.heappush(ev, (turno * TURNO_S + ini, -1, seq, (sv, fin - ini)))
 
     ocupado: dict[tuple[str, int], bool] = {sv: False for sv in servs_todos}
+    pausando: dict[tuple[str, int], bool] = {sv: False for sv in servs_todos}
+    pausas_pendientes: dict[tuple[str, int], list[float]] = {sv: [] for sv in servs_todos}
     uso_s = {"mec": 0.0, "elec": 0.0, "poli_corr": 0.0, "poli_prev": 0.0}
     cola_mec: list[tuple[float, float]] = []
     cola_elec: list[tuple[float, float]] = []
@@ -644,14 +647,16 @@ def _simular_misma_cola_especialidades(
             seq += 1
             heapq.heappush(ev, (fin, 0, seq, (servidor,)))
 
-    def en_pausa(servidor: tuple[str, int], t_now: float) -> bool:
-        if not con_pausas:
-            return False
-        tr = t_now % TURNO_S
-        return any(ini <= tr < fin for ini, fin in ventanas_pausa[servidor])
+    def reanudar_pausa(servidor: tuple[str, int], t_now: float) -> None:
+        """Si el técnico queda libre con una pausa pendiente, la empieza ya y entera."""
+        nonlocal seq
+        if pausas_pendientes[servidor] and not ocupado[servidor] and not pausando[servidor]:
+            pausando[servidor] = True
+            seq += 1
+            heapq.heappush(ev, (t_now + pausas_pendientes[servidor].pop(0), 4, seq, (servidor,)))
 
     def libre(servidor: tuple[str, int], t_now: float) -> bool:
-        return not ocupado[servidor] and not en_pausa(servidor, t_now)
+        return not ocupado[servidor] and not pausando[servidor]
 
     def despachar(t_now: float) -> None:
         for sv in servs_mec:
@@ -689,8 +694,15 @@ def _simular_misma_cola_especialidades(
         t_now, tipo, _, payload = heapq.heappop(ev)
         if t_now >= horizonte_s:
             break
-        if tipo == 0:
+        if tipo == -1:
+            pausas_pendientes[payload[0]].append(payload[1])
+            reanudar_pausa(payload[0], t_now)
+        elif tipo == 0:
             ocupado[payload[0]] = False
+            reanudar_pausa(payload[0], t_now)
+        elif tipo == 4:
+            pausando[payload[0]] = False
+            reanudar_pausa(payload[0], t_now)
         elif tipo == 1:
             esp, dur = payload
             cola = cola_mec if esp == "mec" else cola_elec
@@ -1458,7 +1470,16 @@ def calcular() -> dict:
         "reglas_turno": {
             "duracion_turno_h": 8.0,
             "turnos_dia": 3,
-            "regimen_pausas": "cobertura_continua_10_20_10",
+            "regimen_pausas": {
+                "/mantenimiento": (
+                    "cobertura continua con relevistas (régimen vigente); sensibilidad sin relevistas "
+                    "10+20+10 min (40 min/turno, la pausa se aplaza hasta acabar la reparación en curso)"
+                ),
+                "/simulaciones_directos, /ausencias_y_sustituciones, /recorridos": (
+                    f"ensayo histórico de {OLEADAS_PAUSA} oleadas de {int(PAUSA_S // 60)} min (PAUSA_S), "
+                    "no recalculado con 10+20+10"
+                ),
+            },
             "pausas_turno_min": list(PAUSAS_TURNO_MIN),
             "pausa_reglamentaria_min": sum(PAUSAS_TURNO_MIN),
             "oleadas_pausa_antecedente": OLEADAS_PAUSA,
