@@ -1176,7 +1176,7 @@ class MotorPiloto(MotorManutencion):
         # Las instantáneas no activan despachos. Entre relevos la pausa necesita
         # su propio evento, incluso si no quedan llegadas ni máquinas en marcha.
         for hito in self.pausa_calendario or ():
-            if hito < self.ventana[1] and hito % TURNO_S:
+            if self.horizonte_s is None or hito < self.horizonte_s:
                 self.programar(hito, det.CIERRE, "", -1, 0, lambda: None)
         self.programar(self.ventana[1], det.CIERRE, "", -1, 0, lambda: None)
         if self.calibracion_cmm_cada_s and self.calibracion_cmm_duracion_s > 0:
