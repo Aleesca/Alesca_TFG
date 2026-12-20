@@ -360,7 +360,12 @@ máxima en comedor es de `13 min` y la última comida termina a las `16:05`.
 La ida máxima desde taller (`185 s`) queda dentro de los `240 s` reservados al
 titular. Reservar al vigilante con sustitución en garita, ubicar las pausas de
 limpieza fuera de pico (`<= 2` plazas extra en `13:00–13:45`) y confirmar el
-horario de catering/office (`P <= 20 kW`) de `08:30` a `16:15`.
+horario de catering/office (`P <= 20 kW`) de `08:30` a `16:15`. Para el
+replanteo interior, `UNE-EN 17210:2021` y `CEN/TR 17621:2021` (§11.3.10 y
+§17.8.2–§17.8.3, consultados en AENORmás) fijan recorridos accesibles libres
+`>= 1,20 m`, separación entre mesas/sillas adyacentes de `1,00–1,20 m`, mesas a
+`740–800 mm` de altura (hueco libre inferior `>= 700 × 600 × 900 mm`) y
+mostradores a doble altura (`950–1.100 mm` y `740–800 mm`).
 
 ##### Vestuarios, espera y superficie
 
@@ -447,6 +452,15 @@ reparte las `7` entregas presenciales (una por grupo) y alterna las cinco
 parejas de mandos; las entradas de ocho grupos sin solape dejan `47`
 pasos/min de margen en tornos frente a `60` por sentido. Falta confirmar las
 llegadas reales a tornos y el encaje de los pasos accesibles de `1,20 m`.
+Consultadas en AENORmás `UNE-EN 17210:2021` y `CEN/TR 17621:2021` (§11.4.2,
+§12.2.2, §12.4.3 y §18.8.2; sustituyen a las anuladas `UNE 41523:2001` y
+`UNE-ISO 21542:2012`), se verifica que las normas europeas de edificios
+industriales no fijan ratios de duchas ni taquillas por trabajador (siguen
+regidos en España por el RD 486/1997 y la Guía Técnica del INSST), pero sí
+exigen para el replanteo interior taquillas accesibles entre `500` y `1.100 mm`
+de altura, círculo de maniobra libre de `1,50 m` frente a puertas, inodoros y
+lavabos, y duchas accesibles con asiento abatible `>= 450 × 450 mm`
+(`450–500 mm` de alto) y mezclador termostático.
 
 ##### Aparcamiento y continuidad de recorridos
 
@@ -465,7 +479,15 @@ duchas (`70/30`, `8 min` para hombres) y visitas separadas de la franja
 La regla estática (`287` en operación / `297` en arranque a `α = 0,85`,
 déficit `−14` y `−24` sobre `273`; `345` en arranque a `α = 1,00`) solo se
 activa como contingencia si la parcela o el planeamiento la exigen
-urbanísticamente o si se pierde el control de citas de visitas. Con el modelo
+urbanísticamente o si se pierde el control de citas de visitas. La consulta en
+AENORmás de `UNE-EN 17210:2021` y `CEN/TR 17621:2021` (§8.3–§8.5) confirma que
+la normativa europea fija criterios de accesibilidad y geometría —distancia a
+la entrada `<= 50 m`, recomendación de `16 + 4` plazas accesibles por cada
+`100` adicionales por encima de `200` (`20` plazas accesibles sobre `273`,
+además del mínimo legal CTE DB-SUA 9, y `5 %` o al menos `1` en recarga
+eléctrica), con plaza de `3,90 × 5,40 m` o `6,30 m` para dos plazas con zona de
+transferencia compartida de `1,50 m`—, pero no fija una regla de dotación total
+de plazas por turno. Con el modelo
 dinámico caben las `273` plazas actuales en operación y en arranque —incluidos
 retrasos uniformes de salida de hasta **`+45 min` a `α = 0,85`** (margen `+12`
 en arranque) y sin retraso a `α = 1,00` (**`+10`** con `ocho_sin_solape_paso8`

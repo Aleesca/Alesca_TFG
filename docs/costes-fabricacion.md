@@ -1157,6 +1157,62 @@ la capacitación específica adicional y las pruebas de aceptación. Las
 cambiar la elección. Sin medirlas ni homogeneizar las ofertas, la comparación
 no permite declarar una flota ganadora.
 
+### Verificación de tarifas públicas (Bloque E)
+
+Comprobación exhaustiva en fuentes públicas europeas y españolas (consulta:
+20 de diciembre de 2026) sobre las seis partidas excluidas del cierre P08.
+Solo se incorporan a presupuesto tarifas públicas comparables; las partidas sin
+tarifa de mercado comparable permanecen fuera del total (sin coste cero):
+
+- **Consumos energéticos por ciclo y recarga (referencia pública verificable):**
+  las fichas oficiales VDI 2198 de retráctiles eléctricas tripuladas publican
+  `3,3 kWh/h` ([Jungheinrich ETV 216i, 09/2024](https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/1693880/eacd2d4fba8da556cb7387de2e8220ff/etv-216i-2021-specsheet-en-2024-09-pdf-data.pdf)),
+  `3,7–4,3 kWh/h` ([Linde R16/R20, 12/2024](https://www.linde-mh.com/media/Datasheets/EN_ds_r14_r25_hd_w_n_1120_en_d_1224_view.pdf)),
+  `3,56–3,59 kWh/h` ([STILL FM-X 17/20](https://data.still.de/assets/products/Vehicles/Reach_Trucks/FM-X/pdfs/FM-X_EN_TD.pdf))
+  y `3,7–4,7 kWh/h` ([Toyota RRE160H/200H, 03/2025](https://media.toyota-forklifts.eu/published/21844_Original%20document_toyota%20mh.pdf));
+  la versión autónoma [Linde R-MATIC (06/2023)](https://www.linde-mh.se/media/Datasheets/EN_ds_r_matic_1120_en_b_0623_view.pdf)
+  publica `1,59 kWh/h` a `15 ciclos/h` (`≈ 0,106 kWh/ciclo`). Los cargadores
+  publican rendimientos del `92,4–95 %` ([SLH 700i Li-ion](https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/1966684/6399fc6d4e9dd732a4647fe71da9692e/technische-fiche-slh-700i-data.pdf)
+  hasta `94 %`; [SLH 700 plomo](https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/1966682/bb6c53d828f643eefc1dc40d9f4f68b0/technische-fiche-slh-700-data.pdf)
+  hasta `95 %`; [ELH 24/35](https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/1486738/311bb6071511a04a36640ac3183dadfa/elh-24-35-specsheet-en-elh-24-35-pdf-data.pdf)
+  `92,6 %` Li-ion / `92,4 %` plomo). Con la tarifa industrial de España
+  [Eurostat `nrg_pc_205` (`2026-S1`, `X_VAT`)](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table?lang=en)
+  (`0,1336 €/kWh` banda IC, `0,1177` ID, `0,1048` IE; `0,1604` IC / `0,1413` ID
+  en `I_TAX`), el coste energético directo de red resulta de orden `~0,23–0,28 €/h`
+  en autónoma (`15 ciclos/h`) frente a `~0,47–0,74 €/h` en tripulada (`X_VAT`
+  banda IC). Queda como acotación informativa sin modificar el bloque de energía
+  de P08 hasta fijar el perfil real de ciclos por turno.
+- **Catering de visitas (tarifa pública española verificable):**
+  [Madrid Catering Coffee Breaks 2025](https://eventosmadridcatering.com/wp-content/uploads/2025/03/MC-Coffee-Breaks-2025.pdf#page=2)
+  publica `5,00 €/persona` (básico dulce) y `7,50 €/persona` (combinado/fruta,
+  sin IVA, pedido mínimo `100 €`, transporte aparte); en contratación pública,
+  [CNMC (2026)](https://www.cnmc.es/sites/default/files/6933924.pdf#page=1)
+  fija `13,50 €/coffee break` y `48,00 €/brunch`. Para los `500` visitantes/año
+  de hipótesis en [servicios de planta](servicios-planta.md#visitantes-y-garita),
+  respalda la sensibilidad de `5–10 €/visitante` (`2.500–3.750 €/año` a tarifa
+  unitaria, o `10.000 €/año` aplicando el pedido mínimo por grupo), sin sumar
+  al total P08 hasta fijar frecuencia y logística.
+- **Partidas confirmadas solo bajo oferta (sin tarifa pública comparable,
+  excluidas del total):**
+  1. *Cinco retráctiles autónomas (`ALM_5N_RETRACTIL`)*: Linde R-MATIC, Toyota
+     RAE160 y STILL FM-X iGo no publican PVP; las referencias editoriales
+     secundarias ([AGV Network](https://www.agvnetwork.com/agv-reach-truck),
+     `~115.000–130.000 €/vehículo`) no son tarifas vinculantes ni comparables
+     en capacidad e integración.
+  2. *Soportes y cunas específicas de culata*: los útiles de powertrain se
+     cotizan a medida ([Schneider Logistics](https://schneider-logistics.de/produkt/sonderladungstraeger-fuer-powertrain),
+     sin precio); los contenedores genéricos con separador (`139,90–404,90 €/ud`
+     en catálogos europeos) no acreditan protección ni geometría de culata.
+  3. *Mantenimiento diferencial AGV frente a tripulada*: sin contratos públicos
+     homogéneos de retráctiles autónomas; las licitaciones de AGV hospitalarios
+     (`~18.144 €/AGV·año` en contratos integrales con operación y control) no
+     son comparables 1:1 con contratos base de tripuladas (`250 €/ud·año` sin
+     repuestos, VEIASA).
+  4. *Renovaciones y licencias de integración WMS/MES*: las licencias AMS 2.0
+     (`2.991,46 €/veh·año`) ya están incluidas en el Bloque 4.3 y `VDA 5050` es
+     un estándar abierto sin licencia; las tarifas de integración WMS/MES y
+     renovaciones del gestor de retráctiles autónomas requieren oferta.
+
 ## Orden de desarrollo posterior
 
 Cada bloque indica qué cubre su estimación y qué queda fuera. Se emplean
