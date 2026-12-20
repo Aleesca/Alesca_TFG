@@ -640,7 +640,10 @@ class MotorEstocastico(determinista.Motor):
             return None
         self.reserva_personal_s[nombre] += hecho
         if unidad.traza_activa is not None:
-            unidad.traza_activa["fin_s"] = self.ahora
+            if self.ahora <= unidad.traza_activa["inicio_s"]:
+                self.traza_personal.remove(unidad.traza_activa)
+            else:
+                unidad.traza_activa["fin_s"] = self.ahora
         grupo = self.grupo_por_recurso[nombre]
         self._liberar_persona(grupo, nombre, indice, unidad)
         unidad.persona_actual = None
