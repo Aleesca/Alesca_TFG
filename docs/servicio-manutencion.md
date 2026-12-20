@@ -6,8 +6,12 @@ exigida lo requiere. Para almacén con retráctiles tripuladas se toman
 provisionalmente dos conductores en entrada y dos en producto terminado, además
 de los dos residuales: seis titulares activos por turno. Se mantienen cuatro
 retráctiles activas y una reserva física común; esta reserva no es una persona
-adicional ni cubre pausas o ausencias. El transporte horizontal automático es
-común. La comparación no decide todavía la alternativa ni su coste.
+adicional ni cubre pausas o ausencias. El transporte horizontal automático (`18` AGV/AMR) es común. En el **cierre
+presupuestario de P08**, la referencia adoptada son las retráctiles de almacén
+tripuladas (`2` ENT + `2` PT + `1` reserva física, relevo compartido) junto a
+los dos conductores residuales por turno (`6` titulares activos por turno). Las
+cinco retráctiles autónomas quedan como alternativa sin cotización por no
+haberse consultado a fabricantes.
 
 El cálculo reproducible es [servicio_manutencion_u45.py](../scripts/plantilla/servicio_manutencion_u45.py).
 Lee las claves `desglose_cargas_y_flujos_u45/almacenes_5n` y
@@ -102,6 +106,8 @@ automático y no de mediciones.
 La `referencia_automatica` usa las mismas llegadas y ciclos con 2+2 y añade
 recarga y microparadas técnicas; su espera p95 es 458,12 s en entrada y 199,67 s
 en producto terminado. Las diferencias de disponibilidad impiden atribuir el
-contraste solo al tiempo humano. La reserva no interviene en nominal. Quedan
-pendientes el alcance y la capacidad con carga y maniobra. Véanse [costes de manutención](costes-manutencion.md)
-e [intralogística automatizada](intralogistica-automatizada.md).
+contraste solo al tiempo humano. La reserva no interviene en nominal. La
+medición física de ciclos humanos, maniobras y capacidad real con carga queda
+fuera del alcance digital del TFG (al no existir planta ni consulta a
+proveedores). Véanse [costes de manutención](costes-manutencion.md) e
+[intralogística automatizada](intralogistica-automatizada.md).

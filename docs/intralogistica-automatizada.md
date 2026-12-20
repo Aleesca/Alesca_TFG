@@ -277,7 +277,9 @@ Se conservan los ejes y distancias del modelo. El relevo de almacén se
 comparte entre ENT y PT: el recorrido mide 85 m entre centroides (71 s) y
 cabe en el tiempo reservado. Si un apartadero desplaza una entrega o modifica un paso,
 actualizar el grafo, la [secuencia de relevos](costes-manutencion.md) y el
-[servicio](servicio-manutencion.md) antes de cerrar superficies y obra en P08.
+[servicio](servicio-manutencion.md). En el cierre P08 se adoptan las
+retráctiles tripuladas con relevo compartido como referencia presupuestaria
+(`120.503.866,23 €/año`).
 
 
 ## Criterio de dimensionado, márgenes sin apilar y reserva física
@@ -447,20 +449,22 @@ hay que medirla y asignarla antes de aceptar la dotación.
   `dimensionado-plantilla.json`, [`dimensionado de plantilla`](dimensionado-plantilla.md)
   y [`costes de fabricación`](costes-fabricacion.md).
 
-## Reproducción (solo lectura) y cuestiones pendientes
+## Reproducción (solo lectura) y límites fuera del alcance digital
 
 ```powershell
 .\scripts\uv.ps1 run --locked ruff check scripts/simulacion/dimensionar_intralogistica_u45.py
 .\scripts\uv.ps1 run --locked pytest tests/simulacion/test_dimensionar_intralogistica_u45.py -q
 ```
 
-Permanecen abiertos para ingeniería de detalle (`P3`): (1) placa residual de
-retráctil `5N`, cesta térmica (`<= 1.500 kg` brutos) y bastidor (`<= 1.000 kg`)
-al centro de carga real; (2) transferencia motorizada `4` vs `2` piezas y
-carga distribuida de oportunidad fuera de `BASE-MAN-CUL`; (3) confirmación
-física de frecuencias `QT-*`/`W-03B` y equipo residual genérico; (4) simulación
-multi-vehículo continua con trayectorias reales de peatones, pasillo `4,2 m`
-y cargadores en implantación; y (5) tasas empíricas de correctivo AGV.
+Quedan fuera del alcance digital del TFG (sin consulta a fabricantes ni pruebas
+físicas en nave): (1) placa residual real de retráctil `5N`, cesta térmica
+(`<= 1.500 kg` brutos) y bastidor (`<= 1.000 kg`) al centro de carga efectivo;
+(2) selección definitiva de transferencia motorizada `4` vs `2` piezas y carga
+distribuida de oportunidad fuera de `BASE-MAN-CUL`; (3) frecuencias físicas
+`QT-*`/`W-03B` y equipo residual genérico; (4) pruebas FAT/SAT en nave,
+simulación continua multi-vehículo con peatones reales, pasillo `4,2 m` y
+cargadores en implantación; y (5) tasas empíricas de correctivo AGV y ofertas
+de las cinco retráctiles autónomas.
 
 ## Verificación DES de seis enlaces con soportes y tráfico en 8 cruces (CRN)
 

@@ -136,11 +136,12 @@ parejas enteras sin mando mientras se pueda, y después completa las parejas con
   Las bajas de calidad, manutención y coordinación se cuantifican en
   [ausencias fuera del sorteo independiente](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente).
 
-Se propone llevar diez mandos como hipótesis de cobertura a P04 y P07 por
-su menor carga de sustitución y la separación de avisos de cigüeñal. Se
-conservan seis como alternativa económica: su mando soporta hasta un 50 % más
-de avisos que con diez cuando falta el compañero, y la atención solo cabe si
-cada aviso lo ocupa pocos minutos. Ninguna opción libera un puesto de P02.
+En el cierre de P08 se adopta **diez mandos por turno** como referencia de
+cobertura (con seis como alternativa económica: hasta un 50 % más de avisos por
+mando cuando falta el compañero). Las `+4` personas de reserva de mandos
+(`129.462 €/año`) para bajar los huecos por debajo del `5 %` quedan
+documentadas como opción de refuerzo/sensibilidad fuera de la nómina base
+cerrada (`501/522` personas). Ninguna opción libera un puesto de P02.
 
 Las cesiones entre grupos por bajas siguen el
 [ensayo de ausencias](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia):
@@ -174,7 +175,8 @@ se ensaya [aparte](#bajas-cesiones-y-atención-entre-zonas). Emplea costes
 de 2026 con un calendario de otro año y no acredita el calendario vigente. Las
 fuentes se recogen en [mando durante el turno](dimensionado-plantilla.md#mando-durante-el-turno).
 
-Antes de adoptar una opción hay que asignar personas y límites por bahía,
-medir el tiempo que ocupa un aviso, decidir si se añade la reserva que cumple
-el tope de huecos y confirmar coste y responsabilidades. La propuesta no
-asegura respuesta simultánea ni continuidad de producción.
+**Cierre de alcance.** Los tiempos reales de atención de avisos, la asignación
+nominal de personas a bahías y la validación del calendario laboral vigente
+quedan fuera del alcance digital del TFG al no existir planta operativa ni
+medición física. La propuesta no asegura respuesta simultánea ni continuidad
+de producción.

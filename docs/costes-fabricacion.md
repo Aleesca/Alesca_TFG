@@ -35,8 +35,8 @@ y no las reabre:
   sensibilidad en la
   [consolidación final](#incertidumbres-críticas-que-pueden-cambiar-la-lectura-del-coste).
   El [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000)
-  añade los cupos del corte anual. **No queda ningún otro escenario de volumen
-  pendiente.**
+  añade los cupos del corte anual. **El escenario de volumen queda cerrado en
+  `V300000`.**
 - **Piezas, preformas, rutas y equipos:** culata (`AlSi7MgCu0.5 T5`), tapa de
   culata (`EN 1706 AC-46000-D-F`) y cigüeñal (`42CrMo4 +QT`) según la
   [definición técnica de piezas](definicion-tecnica-piezas.md), el
@@ -719,8 +719,9 @@ bajas del calendario de ocho oleadas el plazo se cumplía con al menos
 [contraste vigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 con cobertura continua deja al menos `51,58 h`. La
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
-cabe con los buffers finitos previstos. Los soportes y cunas quedan pendientes
-de valoración por falta de tarifa
+cabe con los buffers finitos previstos. Los soportes y cunas específicos de
+culata quedan explícitamente excluidos sin coste cero por exigir cotización a
+medida no consultada a proveedores
 (`/modificaciones_y_condicionadas/atribuible_a_cov4_en_base/buffers_culata`).
 
 **€ por pieza buena liberada en plazo.** `comun_planta` está incluido en el total
@@ -1096,19 +1097,24 @@ alternativas se mantienen los cupos de entrega, `cov4`, la ingeniería base
 y diez mandos por turno. Cada clave de `/casos` combina una de las tres
 dotaciones de manutención con limpieza propia o externa.
 
-**Referencia para presupuestar.** Con retráctiles tripuladas, relevo
-compartido entre entrada y terminado y limpieza externa, la estimación parcial
-es de **120.503.866,23 €/año** para **522 personas propias**
+**Referencia presupuestaria cerrada.** Con transporte horizontal automatizado
+común (`18` AGV/AMR), retráctiles de almacén tripuladas (`2` ENT + `2` PT + `1`
+reserva física, relevo compartido) y limpieza externa, la estimación parcial
+cerrada en P08 es de **120.503.866,23 €/año** para **522 personas propias**
 (`/casos/tripulado_2_residuales_4_almacen_externa`, claves
-`total_eur_ano` y `plantilla_propia`). Es la opción que permite valorar las
-cinco retráctiles; el recorrido entre almacenes cabe en el relevo, aunque
-un único relevista no cubre los cuatro titulares. La limpieza externa tiene menor coste central en las tres comparaciones.
-El escaso margen frente a la propia depende de la tarifa y del alcance de
-la contrata. El [ensayo de plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
+`total_eur_ano` y `plantilla_propia`). Las cinco retráctiles autónomas
+(`ALM_5N_RETRACTIL`) quedan como alternativa sin cotización por no haberse
+consultado a fabricantes; los umbrales de sobrecoste de P05 (`6.009.874 €` con
+dos conductores residuales / `4.816.246 €` con tres) se conservan como
+criterio de viabilidad futura. En el caso tripulado el recorrido entre
+almacenes cabe en el relevo, aunque un único relevista no cubre los cuatro
+titulares. La limpieza externa presenta menor coste central en las tres
+comparaciones, condicionado al alcance contractual real de la contrata (no
+consultado a proveedores). El [ensayo de plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 evalúa el taller con suministro disponible: las doce trayectorias con
 cobertura continua liberan los cupos. El [servicio de almacén](servicio-manutencion.md)
-se ensaya aparte, por lo que elegir esta referencia de coste no acredita
-la entrega anual de toda la planta.
+se ensaya aparte, por lo que esta referencia presupuestaria no sustituye la
+comprobación integrada de toda la planta.
 
 **Cómo reconstruir el total.** A `/base_cierre_eur_ano/total_planta` se
 suman una vez las partidas de `pasos_eur_ano` del caso.
@@ -1147,15 +1153,39 @@ partida en `comun_y_diferenciales_no_asignados_eur_ano`. La media de planta
 (`total_eur_pieza_buena_media`) divide el total entre 900.000 piezas buenas
 de tres tipos distintos. No es el coste de una familia ni de un juego.
 
+**Alcance explícito de costes (qué entra, qué es informativo y qué queda fuera sin coste cero).**
+
+- *Incluido en el total P08 (`120.503.866,23 €/año`, `522` personas propias):*
+  preformas con cupos de cierre, laboral de taller (`cov4`), relevistas de
+  pausa, `10` mandos/turno, ingeniería base (`16`), servicios diurnos (`12`) y
+  limpieza externa, energía parcial, fábrica/maquinaria/estanterías/flota
+  común + `5` retráctiles tripuladas, mantenimiento externo/consumibles y
+  complementos (garita 24 h, formación anual ajustada, recambios, herramienta,
+  retirada de baños, calibración y energía restante estimada).
+- *Referencias públicas informativas (no sumadas al total):* energía por ciclo
+  VDI 2198/Eurostat (`~0,23–0,28 €/h` autónoma frente a `~0,47–0,74 €/h`
+  tripulada), catering de visitas (`5,00–7,50 €/persona`), equipamiento
+  adicional de `SUP-08`/P07 sin amortizar (`22.621,86 €` en tripulado),
+  formación inicial única y carga temporal de arranque de ingeniería.
+- *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
+  digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
+  y cunas específicas de culata, implantación/obra/integración específica P06,
+  mantenimiento diferencial AGV frente a tripulada, renovaciones e integración
+  WMS/MES, salarios de mercado de ingeniería y dirección, alcance contractual
+  real de la contrata de limpieza y prevención especializada.
+- *Reservas de refuerzo fuera de nómina base:* las `+7` personas de reserva
+  mixta de relevistas (`201.046 €/año`) y las `+4` personas de reserva de
+  mandos (`129.462 €/año`) para bajar los huecos por debajo del `5 %` quedan
+  documentadas como opciones de refuerzo/sensibilidad fuera de la nómina base
+  cerrada (`501/522` personas).
+
 **Inversión y arranque.** `dotacion_p07_inversion_eur` recoge el equipamiento
-adicional sin amortizar hasta definir el alcance de obra y mobiliario.
-`/formacion_inicial_eur` conserva la referencia inicial de taller y
-`/ingenieria_arranque` separa la carga temporal. Las horas cubiertas en
-jornada no generan otra nómina. Quedan fuera el refuerzo que se contrate,
-la capacitación específica adicional y las pruebas de aceptación. Las
-[interfaces y obras de P06](#implantación-y-soporte-de-agvamr-p06) pueden
-cambiar la elección. Sin medirlas ni homogeneizar las ofertas, la comparación
-no permite declarar una flota ganadora.
+adicional sin amortizar; `/formacion_inicial_eur` conserva la referencia
+inicial de taller y `/ingenieria_arranque` separa la carga temporal. Las horas
+cubiertas en jornada no generan otra nómina. Quedan fuera del total el refuerzo
+externo, la capacitación específica adicional, las pruebas de aceptación y las
+[interfaces y obras de P06](#implantación-y-soporte-de-agvamr-p06), no
+consultadas a proveedores.
 
 ### Verificación de tarifas públicas (Bloque E)
 

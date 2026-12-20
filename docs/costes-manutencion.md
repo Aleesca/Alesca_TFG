@@ -24,9 +24,9 @@ simula el tráfico real de conductores ni la colisión con otros recorridos.
 
 En `casos`, cada grupo contiene titulares, relevistas, secuencias, nóminas con
 y sin reserva y comprobación del cuadrante adicional. La reserva de ausencias
-es estadística y no garantiza bajas simultáneas. Las competencias, los tiempos
-de recorrido y la concesión nominativa de vacaciones siguen pendientes de
-acreditación. El contraste de [muelles y auxiliares](../scripts/plantilla/contrastar_conductores_residuales.py)
+es estadística y no garantiza bajas simultáneas. La acreditación de
+competencias, los tiempos reales de recorrido y la concesión nominativa de
+vacaciones quedan fuera del alcance digital del TFG. El contraste de [muelles y auxiliares](../scripts/plantilla/contrastar_conductores_residuales.py)
 no simula recorridos, equipos ni almacén tripulado; no demuestra igual servicio
 entre alternativas.
 
@@ -44,25 +44,31 @@ partidas; no es una cotización ni incorpora diferencias de mantenimiento,
 implantación, disponibilidad o vida útil. Una cifra negativa indicaría que ni
 siquiera la referencia tripulada alcanzaría el equilibrio bajo esos supuestos.
 
-## Qué importe debe contrastarse en P06
+## Alcance cerrado y umbral para futura cotización
 
 La inversión común es de 1.840.868,33 € en `economia/*/capex_comun_eur`.
 Incluye dos contrapesadas. La opción tripulada añade 171.140 € por las
-cinco retráctiles. Para las opciones automáticas se sustituye ese importe
-por el precio conjunto de las cinco autónomas y se añaden 20.400 € si se
-incorpora la tercera contrapesada. La inversión de integración se presupuesta
-aparte. Las licencias de las cinco unidades solo se mantienen en automático.
+cinco retráctiles y constituye la **referencia presupuestaria cerrada en P08**
+(`120.503.866,23 €/año` con limpieza externa y `522` personas propias en
+[costes de fabricación](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)).
+Las cinco retráctiles autónomas (`ALM_5N_RETRACTIL`) quedan como alternativa
+sin cotización por no haberse consultado a fabricantes; en una futura petición
+de oferta se sustituiría el importe tripulado por el precio conjunto de las
+cinco autónomas y se añadirían 20.400 € si se incorporase la tercera
+contrapesada, presupuestando la integración aparte. Las licencias de las cinco
+unidades solo se mantienen en automático.
 
 Con los [relevos por competencia](dimensionado-plantilla.md#relevistas-de-pausa),
 la anualidad parcial tripulada es de 1.193.629,51 € con el relevo compartido
-(`economia/tripulado_*/anualidad_parcial_referencia_eur`). Frente a ella, el límite de sobrecoste inicial conjunto de las cinco autónomas es
-6.009.874 € con dos conductores residuales y 4.816.246 € con tres. Los
-límites suponen que la automatización no introduce otros gastos diferenciales.
-P06 debe descontar de ese margen las adaptaciones e integración específicas
-y considerar por separado las diferencias anuales de soporte, energía,
-mantenimiento y licencias. No procede aplicar la amortización de vehículos
-a todo el contrato.
+(`economia/tripulado_*/anualidad_parcial_referencia_eur`). Frente a ella, el
+límite de sobrecoste inicial conjunto de las cinco autónomas es
+**6.009.874 €** con dos conductores residuales y **4.816.246 €** con tres. Ese
+umbral se conserva como criterio de viabilidad futura: en caso de solicitarse
+ofertas reales a fabricantes, habría que descontar las adaptaciones e
+integración específicas y evaluar aparte mantenimiento, energía, soporte y
+licencias diferenciales.
 
-Antes de elegir, P06 debe verificar las [interfaces y maniobras](intralogistica-automatizada.md#responsabilidad-de-cada-traslado)
-y acreditar que se mantiene el [servicio](servicio-manutencion.md). El precio
-de la retráctil tripulada no acredita el ahorro de automatizar.
+Las [interfaces y maniobras](intralogistica-automatizada.md#responsabilidad-de-cada-traslado)
+y la validación física del [servicio](servicio-manutencion.md) quedan fuera del
+alcance digital del TFG. El precio de la retráctil tripulada no acredita el
+ahorro de automatizar.

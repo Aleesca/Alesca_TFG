@@ -1205,14 +1205,19 @@ En el corte anual se añaden los
 [cuatro límites de culata](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo):
 soportes en la banda frontal de `CUL-01` y tres cunas más en el bloque de `WIP-CUL-1`.
 
-## Decisiones y datos pendientes
+## Límites fuera del alcance digital y sin consulta externa
 
-| Pendiente | Qué debe resolver | Qué puede cambiar |
+El Bloque D cerró en digital el comedor, duchas, taquillas, aparcamiento minuto
+a minuto y cuadrante de recepción y anfitriones (`bloque-d-sup08-u45.json`).
+Permanecen explícitamente fuera del alcance digital del TFG (al requerir
+ensayo físico, consulta a proveedores/fabricantes, texto normativo de pago o
+confirmación municipal):
+
+| Ámbito | Límite fuera del alcance digital / sin consulta externa | Efecto acotado |
 | --- | --- | --- |
-| Encaje operativo `U-45-COM` | Contrastar maniobras y concurrencia peatón–equipo en cruces interiores; verificar la retirada de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías) | Reservas interiores (`OP-20-RES` y `RES-*`) antes de ampliar envolvente |
-| Central fluidos, `SUP-03`, `CUL-03` e `ISO 16232` | Selección de central; dotación CMM, lotes de auditoría e `ISO 16232:2018` íntegra; oferta OEM `CUL-03` (`566,9 mm`) y adjudicación de marcas | Superficie/entorno de `SUP-03` y marcas (se conserva separación Al/Fe) |
-| Detalle de nave, `5N` y PCI/RSCIEI | Holguras y losa `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), placa residual real (`RRE200H` cribada), sectorización `RD 164/2025` y recálculo si `TRUNK-DIV-W` pasa a bolsa | Retícula de pilares y cubierta (`10,0–10,5 m`) |
-| Detalle `SUP-08`, aseos y aparcamiento | [Capacidad por turno y relevo](#encaje-de-la-plantilla-ampliada), ventilación, franja peatonal de los [núcleos de taller](#núcleos-de-aseos-de-taller), `SI 3-4`, cabina `UNE-EN 81-70`, office (`P <= 20 kW`) y [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior) | Distribución interior y plazas |
+| Encaje operativo y pruebas físicas | Maniobras y concurrencia física peatón–equipo en cruces, verificación real de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías) y pruebas FAT/SAT en nave | Reservas interiores (`OP-20-RES` y `RES-*`) mantenidas como envolvente |
+| Proveedores y normas de acceso no íntegro | Central de fluidos, cotización OEM `CUL-03` (`566,9 mm`), compatibilidad térmica real de útiles y texto íntegro de **`ISO 16232:2018`** | Separación preventiva Al/Fe conservada en `SUP-03` |
+| Nave, `5N` y confirmación municipal/PCI | Placa residual real (`RRE200H` cribada), losa y holguras `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), carga de fuego y sectorización `RD 164/2025`, cálculo `SI 3-4`, cabina **`UNE-EN 81-70`** y confirmación municipal | Hipótesis de retícula, cubierta (`10,0–10,5 m`) y sector `SUP-08` cerradas a nivel conceptual |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.

@@ -211,8 +211,11 @@ trabajo disponible y descargar el grupo muscular expuesto. En cigüeñal se
 mantiene la competencia térmica y no se cambia a mitad de una maniobra.
 Una rotación exige entregar ambos puestos antes del intercambio. Si exige
 un tercero ya ocupado en una pausa, se aplaza. El cuadrante no acredita
-esas rotaciones adicionales ni las cuenta como descanso. Sin la exposición
-acumulada del titular y de quien lo sustituye no se fija una frecuencia preventiva.
+esas rotaciones adicionales ni las cuenta como descanso. **Alcance cerrado:**
+el TFG fija el régimen `10+20+10` (`40 min/turno`) y esta propuesta de bloques
+de `40–50 min`; la evaluación cuantitativa según `UNE-EN 1005-5`,
+`ISO 11228-3` u `OCRA` exige medición física en puesto y queda explícitamente
+fuera del alcance digital.
 
 ## Cálculos ejecutados y suficiencia por familia
 
@@ -852,8 +855,12 @@ Se contrastan también el 10 % y el 1 %. Con las mismas réplicas se compara:
   no acredita el dominio del puesto). Con 4 por sentido serían 9 personas
   (257.967 €/año).
 
-Se propone la mixta, que cuesta 85.382 €/año menos que la reserva propia.
-Con ella ningún grupo pasa del 4,2 % de turnos con hueco, pero el 25,9 % de los
+**Posición en el cierre P08.** La reserva mixta (`+7` personas,
+`201.046 €/año`, al igual que las `+4` personas de reserva de mandos,
+`129.462 €/año`, en [mandos de turno](mandos-turno.md#bajas-cesiones-y-atención-entre-zonas))
+queda documentada como **opción de refuerzo/sensibilidad fuera de la nómina
+base cerrada (`501/522` personas)**, sin contradecir el total de P08. Con ella
+ningún grupo pasa del `4,2 %` de turnos con hueco, pero el `25,9 %` de los
 turnos de la planta conserva algún hueco, porque once grupos suman sus
 probabilidades. Para el 10 % bastan 2 personas (56.921 €/año) y para el 1 %
 hacen falta 28 (811.941 €/año; `#/objetivos/{10.0,1.0}`). Son resultados de una
