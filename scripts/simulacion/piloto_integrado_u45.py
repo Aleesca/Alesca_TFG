@@ -39,9 +39,7 @@ from simulacion_estocastica.escenarios import (
     FalloExplicito,
     Politica,
 )
-from simulacion_estocastica.motor import (
-    MotorEstocastico,
-)
+from simulacion_estocastica.motor import MotorEstocastico
 from simulacion_estocastica.muestreo import flujos
 from simulacion_estocastica.resultados import estimar
 from simular_cobertura_turno_u45 import (
@@ -484,31 +482,15 @@ class MotorPiloto(MotorManutencion):
             self._terminar(nombre, indice)
         self._bloqueos_retencion = pendientes
 
-    def _imputar_segmento(
-        self, nombre, indice, seg, hecho, *, liberar_persona=False, truncar_traza=False
-    ):
+    def _liberar_persona(self, grupo, nombre, indice, unidad):
         """Cierra el viaje y conserva la posición si la persona llegó al equipo."""
-        if liberar_persona:
-            unidad = self.recursos[nombre].parque[indice]
-            ahora = self.ahora
-            fase_inicio = unidad.fase_inicio
-            viaje_s = (
-                ahora if ahora < fase_inicio else fase_inicio
-            ) - unidad._caminando_desde
-            grupo = self.grupo_por_recurso[nombre]
-            self.caminata_s += viaje_s
-            self.caminata_por_grupo[grupo] += viaje_s
-            self._ubic_grupo[grupo][unidad.persona_actual] = (
-                (nombre, indice) if ahora >= fase_inicio else None
-            )
-        return super()._imputar_segmento(
-            nombre,
-            indice,
-            seg,
-            hecho,
-            liberar_persona=liberar_persona,
-            truncar_traza=truncar_traza,
+        viaje_s = min(self.ahora, unidad.fase_inicio) - unidad._caminando_desde
+        self.caminata_s += viaje_s
+        self.caminata_por_grupo[grupo] += viaje_s
+        self._ubic_grupo[grupo][unidad.persona_actual] = (
+            (nombre, indice) if self.ahora >= unidad.fase_inicio else None
         )
+        super()._liberar_persona(grupo, nombre, indice, unidad)
 
     def _despertar_grupos(self):
         """Revisa las peticiones pendientes al cambiar la disponibilidad de personal."""
