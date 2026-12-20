@@ -505,44 +505,61 @@ def agregar_replicas_ventanas(
         raise ValueError("sin resumenes para agregar")
     n = len(resumenes)
     familias = det.FAMILIAS
-    estaciones_keys = tuple(resumenes[0]["segundo_ciclo_9000_18000"]["estaciones"])
+    completas = [r["ventana_completa_0_18000"] for r in resumenes]
+    ciclos = [r["segundo_ciclo_9000_18000"] for r in resumenes]
+    estaciones_keys = tuple(ciclos[0]["estaciones"])
     tiene_oee = (
-        "oee_diagnostico_calidad_diseno"
-        in resumenes[0]["segundo_ciclo_9000_18000"]["estaciones"][estaciones_keys[0]]
+        "oee_diagnostico_calidad_diseno" in ciclos[0]["estaciones"][estaciones_keys[0]]
     )
 
     def _est(valores: list[float]) -> dict:
         return _dict_estimacion(estimar(valores))
 
     def _agregar_campos(registros: list[dict], campos: tuple[str, ...]) -> dict:
-        return {campo: _est([registro[campo] for registro in registros]) for campo in campos}
+        return {
+            campo: _est([registro[campo] for registro in registros]) for campo in campos
+        }
 
     v0_fam = {
         fam: _agregar_campos(
-            [r["ventana_completa_0_18000"]["por_familia"][fam] for r in resumenes],
+            [r["por_familia"][fam] for r in completas],
             ("salidas", "caudal_medio_pzh", "deficit_frente_nominal", "wip_al_corte"),
         )
         for fam in familias
     }
     c2_fam = {
         fam: _agregar_campos(
-            [r["segundo_ciclo_9000_18000"]["por_familia"][fam] for r in resumenes],
-            ("salidas", "caudal_medio_pzh", "wip_inicio", "wip_fin", "delta_wip",
-             "estancia_cohorte_media_s", "estancia_cohorte_p95_s"),
+            [r["por_familia"][fam] for r in ciclos],
+            (
+                "salidas",
+                "caudal_medio_pzh",
+                "wip_inicio",
+                "wip_fin",
+                "delta_wip",
+                "estancia_cohorte_media_s",
+                "estancia_cohorte_p95_s",
+            ),
         )
         for fam in familias
     }
 
     campos_estacion = (
-        "utilizacion_reloj", "bloqueo_s", "reparacion_s", "espera_mantenimiento_s",
-        "disponibilidad_realizada_vdi3423", "eficiencia_tecnica_iso22400", "fallos",
-        "espera_personal_s", "reserva_personal_h_persona", "peticiones_demoradas",
+        "utilizacion_reloj",
+        "bloqueo_s",
+        "reparacion_s",
+        "espera_mantenimiento_s",
+        "disponibilidad_realizada_vdi3423",
+        "eficiencia_tecnica_iso22400",
+        "fallos",
+        "espera_personal_s",
+        "reserva_personal_h_persona",
+        "peticiones_demoradas",
     )
     if tiene_oee:
         campos_estacion += ("oee_diagnostico_calidad_diseno",)
     estaciones_agg = {}
     for rec in estaciones_keys:
-        registros = [r["segundo_ciclo_9000_18000"]["estaciones"][rec] for r in resumenes]
+        registros = [r["estaciones"][rec] for r in ciclos]
         estaciones_agg[rec] = {
             "unidades": registros[0]["unidades"],
             "es_maquina": registros[0]["es_maquina"],
@@ -554,141 +571,43 @@ def agregar_replicas_ventanas(
     )
 
     # Serie media por bloques de 180 intervalos
-    num_bloques = len(resumenes[0]["ventana_completa_0_18000"]["serie_bloques"])
     serie_bloques_media = []
-    for b_idx in range(num_bloques):
-        b0 = resumenes[0]["ventana_completa_0_18000"]["serie_bloques"][b_idx]
-        serie_bloques_media.append(
-            {
-                "desde_intervalo": b0["desde_intervalo"],
-                "hasta_intervalo": b0["hasta_intervalo"],
-                "salidas_por_familia_media": {
-                    fam: statistics.fmean(
-                        [
-                            r["ventana_completa_0_18000"]["serie_bloques"][b_idx][
-                                "salidas_por_familia"
-                            ][fam]
-                            for r in resumenes
-                        ]
-                    )
-                    for fam in familias
-                },
-                "caudal_por_familia_pzh_media": {
-                    fam: statistics.fmean(
-                        [
-                            r["ventana_completa_0_18000"]["serie_bloques"][b_idx][
-                                "caudal_por_familia_pzh"
-                            ][fam]
-                            for r in resumenes
-                        ]
-                    )
-                    for fam in familias
-                },
-                "wip_fin_por_familia_media": {
-                    fam: statistics.fmean(
-                        [
-                            r["ventana_completa_0_18000"]["serie_bloques"][b_idx][
-                                "wip_fin_por_familia"
-                            ][fam]
-                            for r in resumenes
-                        ]
-                    )
-                    for fam in familias
-                },
-                "fallos_bloque_media": statistics.fmean(
-                    [
-                        r["ventana_completa_0_18000"]["serie_bloques"][b_idx][
-                            "fallos_bloque"
-                        ]
-                        for r in resumenes
-                    ]
-                ),
-                "reparacion_bloque_s_media": statistics.fmean(
-                    [
-                        r["ventana_completa_0_18000"]["serie_bloques"][b_idx][
-                            "reparacion_bloque_s"
-                        ]
-                        for r in resumenes
-                    ]
-                ),
-                "espera_mantenimiento_bloque_s_media": statistics.fmean(
-                    [
-                        r["ventana_completa_0_18000"]["serie_bloques"][b_idx][
-                            "espera_mantenimiento_bloque_s"
-                        ]
-                        for r in resumenes
-                    ]
-                ),
-                "en_reparacion_fin_media": statistics.fmean(
-                    [
-                        r["ventana_completa_0_18000"]["serie_bloques"][b_idx][
-                            "en_reparacion_fin"
-                        ]
-                        for r in resumenes
-                    ]
-                ),
-                "en_espera_mantenimiento_fin_media": statistics.fmean(
-                    [
-                        r["ventana_completa_0_18000"]["serie_bloques"][b_idx][
-                            "en_espera_mantenimiento_fin"
-                        ]
-                        for r in resumenes
-                    ]
-                ),
-                "espera_personal_bloque_s_media": statistics.fmean(
-                    [
-                        r["ventana_completa_0_18000"]["serie_bloques"][b_idx][
-                            "espera_personal_bloque_s"
-                        ]
-                        for r in resumenes
-                    ]
-                ),
+    for bloque in zip(*(r["serie_bloques"] for r in completas), strict=True):
+        medias = {
+            "desde_intervalo": bloque[0]["desde_intervalo"],
+            "hasta_intervalo": bloque[0]["hasta_intervalo"],
+        }
+        for campo in (
+            "salidas_por_familia",
+            "caudal_por_familia_pzh",
+            "wip_fin_por_familia",
+        ):
+            medias[f"{campo}_media"] = {
+                fam: statistics.fmean(b[campo][fam] for b in bloque) for fam in familias
             }
-        )
+        for campo in (
+            "fallos_bloque",
+            "reparacion_bloque_s",
+            "espera_mantenimiento_bloque_s",
+            "en_reparacion_fin",
+            "en_espera_mantenimiento_fin",
+            "espera_personal_bloque_s",
+        ):
+            medias[f"{campo}_media"] = statistics.fmean(b[campo] for b in bloque)
+        serie_bloques_media.append(medias)
 
-    # Estabilidad del segundo ciclo (primera mitad vs segunda mitad)
-    con_mitades = [
-        r for r in resumenes if r["segundo_ciclo_9000_18000"]["mitades_estabilidad"] is not None
-    ]
-    if len(con_mitades) == n:
-        m1_esp_h = statistics.fmean(
-            [
-                r["segundo_ciclo_9000_18000"]["mitades_estabilidad"]["primera_mitad"][
-                    "espera_mantenimiento_h"
-                ]
-                for r in con_mitades
-            ]
-        )
-        m2_esp_h = statistics.fmean(
-            [
-                r["segundo_ciclo_9000_18000"]["mitades_estabilidad"]["segunda_mitad"][
-                    "espera_mantenimiento_h"
-                ]
-                for r in con_mitades
-            ]
-        )
-        m1_caudal = {
-            fam: statistics.fmean(
-                [
-                    r["segundo_ciclo_9000_18000"]["mitades_estabilidad"][
-                        "primera_mitad"
-                    ]["caudal_pzh"][fam]
-                    for r in con_mitades
-                ]
-            )
-            for fam in familias
-        }
-        m2_caudal = {
-            fam: statistics.fmean(
-                [
-                    r["segundo_ciclo_9000_18000"]["mitades_estabilidad"][
-                        "segunda_mitad"
-                    ]["caudal_pzh"][fam]
-                    for r in con_mitades
-                ]
-            )
-            for fam in familias
-        }
+    mitades = [r["mitades_estabilidad"] for r in ciclos]
+    if all(m is not None for m in mitades):
+
+        def medias_mitad(nombre):
+            datos = [m[nombre] for m in mitades]
+            return statistics.fmean(m["espera_mantenimiento_h"] for m in datos), {
+                fam: statistics.fmean(m["caudal_pzh"][fam] for m in datos)
+                for fam in familias
+            }
+
+        m1_esp_h, m1_caudal = medias_mitad("primera_mitad")
+        m2_esp_h, m2_caudal = medias_mitad("segunda_mitad")
         caida_caudal = any(
             m1_caudal[fam] > 0
             and (m1_caudal[fam] - m2_caudal[fam]) / m1_caudal[fam] > 0.01
@@ -696,18 +615,8 @@ def agregar_replicas_ventanas(
         )
         crece_wip = any(c2_fam[fam]["delta_wip"]["media"] > 5.0 for fam in familias)
         crece_espera_mant = m2_esp_h > max(1.0, 1.5 * m1_esp_h) and (
-            statistics.fmean(
-                [
-                    r["segundo_ciclo_9000_18000"]["en_espera_mantenimiento_fin"]
-                    for r in resumenes
-                ]
-            )
-            > statistics.fmean(
-                [
-                    r["segundo_ciclo_9000_18000"]["en_espera_mantenimiento_inicio"]
-                    for r in resumenes
-                ]
-            )
+            statistics.fmean(r["en_espera_mantenimiento_fin"] for r in ciclos)
+            > statistics.fmean(r["en_espera_mantenimiento_inicio"] for r in ciclos)
             + 0.5
         )
         deriva = bool(caida_caudal or crece_wip or crece_espera_mant)
@@ -718,9 +627,7 @@ def agregar_replicas_ventanas(
             "mitad2_espera_mantenimiento_h_media": m2_esp_h,
             "deriva_detectada": deriva,
             "clasificacion_regimen": (
-                "estres_horizonte_finito_con_deriva"
-                if deriva
-                else "regimen_estable"
+                "estres_horizonte_finito_con_deriva" if deriva else "regimen_estable"
             ),
         }
     else:
@@ -733,44 +640,31 @@ def agregar_replicas_ventanas(
             "clasificacion_regimen": "sin_corte_intermedio",
         }
 
-    # Precisión objetivo del 5 % en medias principales (caudales, estancias, campaña)
-    def _evaluar_precision(sub_res: list[dict]) -> dict:
-        if len(sub_res) < 2:
-            return {"n": len(sub_res), "aplicable": False}
+    duracion_campana = _est(
+        [r["vaciado"]["duracion_total_campana_s"] for r in resumenes]
+    )
+
+    def _evaluar_precision(cantidad: int) -> dict:
+        if cantidad < 2:
+            return {"n": cantidad, "aplicable": False}
         medias_principales = {}
         for fam in familias:
-            medias_principales[f"ciclo2_caudal_{fam}"] = _dict_estimacion(
-                estimar(
-                    [
-                        r["segundo_ciclo_9000_18000"]["por_familia"][fam][
-                            "caudal_medio_pzh"
-                        ]
-                        for r in sub_res
-                    ]
+            for indicador, campo in (
+                ("caudal", "caudal_medio_pzh"),
+                ("estancia_media", "estancia_cohorte_media_s"),
+                ("estancia_p95", "estancia_cohorte_p95_s"),
+            ):
+                medias_principales[f"ciclo2_{indicador}_{fam}"] = (
+                    c2_fam[fam][campo]
+                    if cantidad == n
+                    else _est([r["por_familia"][fam][campo] for r in ciclos[:cantidad]])
                 )
+        medias_principales["duracion_total_campana_s"] = (
+            duracion_campana
+            if cantidad == n
+            else _est(
+                [r["vaciado"]["duracion_total_campana_s"] for r in resumenes[:cantidad]]
             )
-            medias_principales[f"ciclo2_estancia_media_{fam}"] = _dict_estimacion(
-                estimar(
-                    [
-                        r["segundo_ciclo_9000_18000"]["por_familia"][fam][
-                            "estancia_cohorte_media_s"
-                        ]
-                        for r in sub_res
-                    ]
-                )
-            )
-            medias_principales[f"ciclo2_estancia_p95_{fam}"] = _dict_estimacion(
-                estimar(
-                    [
-                        r["segundo_ciclo_9000_18000"]["por_familia"][fam][
-                            "estancia_cohorte_p95_s"
-                        ]
-                        for r in sub_res
-                    ]
-                )
-            )
-        medias_principales["duracion_total_campana_s"] = _dict_estimacion(
-            estimar([r["vaciado"]["duracion_total_campana_s"] for r in sub_res])
         )
         rels = {
             k: v["semiamplitud_relativa"]
@@ -779,7 +673,7 @@ def agregar_replicas_ventanas(
         }
         max_clave = max(rels, key=rels.get)
         return {
-            "n": len(sub_res),
+            "n": cantidad,
             "aplicable": True,
             "objetivo_semiamplitud_relativa": fraccion_precision,
             "precision_5pct_alcanzada": rels[max_clave] <= fraccion_precision,
@@ -788,179 +682,67 @@ def agregar_replicas_ventanas(
             "semiamplitudes_relativas": rels,
         }
 
-    precision_piloto = (
-        _evaluar_precision(resumenes[:piloto_n]) if n >= piloto_n else None
-    )
-    precision_final = _evaluar_precision(resumenes)
+    precision_final = _evaluar_precision(n)
+    precision_piloto = _evaluar_precision(piloto_n) if n >= piloto_n else None
 
-    # Corte 1080 agregado si existe
     corte_1080_agg = None
-    if resumenes[0]["ventana_completa_0_18000"]["corte_1080"] is not None:
+    if completas[0]["corte_1080"] is not None:
+        cortes = [r["corte_1080"] for r in completas]
         corte_1080_agg = {
             "intervalo_corte": CORTE_CONTINUIDAD,
             "por_familia": {
-                fam: {
-                    "salidas": _est(
-                        [
-                            r["ventana_completa_0_18000"]["corte_1080"]["por_familia"][
-                                fam
-                            ]["salidas"]
-                            for r in resumenes
-                        ]
-                    ),
-                    "wip_en_1080": _est(
-                        [
-                            r["ventana_completa_0_18000"]["corte_1080"]["por_familia"][
-                                fam
-                            ]["wip_en_1080"]
-                            for r in resumenes
-                        ]
-                    ),
-                    "caudal_llenado_pzh": _est(
-                        [
-                            r["ventana_completa_0_18000"]["corte_1080"]["por_familia"][
-                                fam
-                            ]["caudal_llenado_pzh"]
-                            for r in resumenes
-                        ]
-                    ),
-                }
+                fam: _agregar_campos(
+                    [c["por_familia"][fam] for c in cortes],
+                    ("salidas", "wip_en_1080", "caudal_llenado_pzh"),
+                )
                 for fam in familias
             },
         }
-        if "tramo_1080_a_inicio_ciclo2" in resumenes[0]["ventana_completa_0_18000"]["corte_1080"]:
-            corte_1080_agg["tramo_1080_a_inicio_ciclo2"] = {
-                fam: {
-                    "salidas": _est(
-                        [
-                            r["ventana_completa_0_18000"]["corte_1080"][
-                                "tramo_1080_a_inicio_ciclo2"
-                            ][fam]["salidas"]
-                            for r in resumenes
-                        ]
-                    ),
-                    "delta_wip": _est(
-                        [
-                            r["ventana_completa_0_18000"]["corte_1080"][
-                                "tramo_1080_a_inicio_ciclo2"
-                            ][fam]["delta_wip"]
-                            for r in resumenes
-                        ]
-                    ),
-                    "caudal_pzh": _est(
-                        [
-                            r["ventana_completa_0_18000"]["corte_1080"][
-                                "tramo_1080_a_inicio_ciclo2"
-                            ][fam]["caudal_pzh"]
-                            for r in resumenes
-                        ]
-                    ),
-                }
+        tramo = "tramo_1080_a_inicio_ciclo2"
+        if tramo in cortes[0]:
+            corte_1080_agg[tramo] = {
+                fam: _agregar_campos(
+                    [c[tramo][fam] for c in cortes],
+                    ("salidas", "delta_wip", "caudal_pzh"),
+                )
                 for fam in familias
             }
 
+    averias = ("fallos", "reparacion_h", "espera_mantenimiento_h")
+    personal = ("espera_personal_total_s", "reserva_personal_total_h_persona")
     return {
         "replicas": n,
         "ventana_completa_0_18000": {
-            "duracion_s": resumenes[0]["ventana_completa_0_18000"]["duracion_s"],
+            "duracion_s": completas[0]["duracion_s"],
             "por_familia": v0_fam,
-            "fallos": _est(
-                [r["ventana_completa_0_18000"]["fallos"] for r in resumenes]
-            ),
-            "reparacion_h": _est(
-                [r["ventana_completa_0_18000"]["reparacion_h"] for r in resumenes]
-            ),
-            "espera_mantenimiento_h": _est(
-                [
-                    r["ventana_completa_0_18000"]["espera_mantenimiento_h"]
-                    for r in resumenes
-                ]
-            ),
-            "en_reparacion_al_corte": _est(
-                [
-                    r["ventana_completa_0_18000"]["en_reparacion_al_corte"]
-                    for r in resumenes
-                ]
-            ),
-            "en_espera_mantenimiento_al_corte": _est(
-                [
-                    r["ventana_completa_0_18000"]["en_espera_mantenimiento_al_corte"]
-                    for r in resumenes
-                ]
-            ),
-            "espera_personal_total_s": _est(
-                [
-                    r["ventana_completa_0_18000"]["espera_personal_total_s"]
-                    for r in resumenes
-                ]
-            ),
-            "reserva_personal_total_h_persona": _est(
-                [
-                    r["ventana_completa_0_18000"]["reserva_personal_total_h_persona"]
-                    for r in resumenes
-                ]
+            **_agregar_campos(
+                completas,
+                (
+                    *averias,
+                    "en_reparacion_al_corte",
+                    "en_espera_mantenimiento_al_corte",
+                    *personal,
+                ),
             ),
             "corte_1080": corte_1080_agg,
             "serie_bloques_media": serie_bloques_media,
         },
         "segundo_ciclo_9000_18000": {
-            "corte_inicio": resumenes[0]["segundo_ciclo_9000_18000"]["corte_inicio"],
-            "corte_fin": resumenes[0]["segundo_ciclo_9000_18000"]["corte_fin"],
-            "duracion_s": resumenes[0]["segundo_ciclo_9000_18000"]["duracion_s"],
+            "corte_inicio": ciclos[0]["corte_inicio"],
+            "corte_fin": ciclos[0]["corte_fin"],
+            "duracion_s": ciclos[0]["duracion_s"],
             "por_familia": c2_fam,
-            "fallos": _est(
-                [r["segundo_ciclo_9000_18000"]["fallos"] for r in resumenes]
-            ),
-            "reparacion_h": _est(
-                [r["segundo_ciclo_9000_18000"]["reparacion_h"] for r in resumenes]
-            ),
-            "espera_mantenimiento_h": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["espera_mantenimiento_h"]
-                    for r in resumenes
-                ]
-            ),
-            "en_reparacion_inicio": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["en_reparacion_inicio"]
-                    for r in resumenes
-                ]
-            ),
-            "en_reparacion_fin": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["en_reparacion_fin"]
-                    for r in resumenes
-                ]
-            ),
-            "en_espera_mantenimiento_inicio": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["en_espera_mantenimiento_inicio"]
-                    for r in resumenes
-                ]
-            ),
-            "en_espera_mantenimiento_fin": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["en_espera_mantenimiento_fin"]
-                    for r in resumenes
-                ]
-            ),
-            "espera_personal_total_s": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["espera_personal_total_s"]
-                    for r in resumenes
-                ]
-            ),
-            "reserva_personal_total_h_persona": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["reserva_personal_total_h_persona"]
-                    for r in resumenes
-                ]
-            ),
-            "peticiones_demoradas_total": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["peticiones_demoradas_total"]
-                    for r in resumenes
-                ]
+            **_agregar_campos(
+                ciclos,
+                (
+                    *averias,
+                    "en_reparacion_inicio",
+                    "en_reparacion_fin",
+                    "en_espera_mantenimiento_inicio",
+                    "en_espera_mantenimiento_fin",
+                    *personal,
+                    "peticiones_demoradas_total",
+                ),
             ),
             "cuello_botella_reloj": {
                 "recurso": cuello[0],
@@ -974,9 +756,7 @@ def agregar_replicas_ventanas(
             "tiempo_vaciado_s": _est(
                 [r["vaciado"]["tiempo_vaciado_s"] for r in resumenes]
             ),
-            "duracion_total_campana_s": _est(
-                [r["vaciado"]["duracion_total_campana_s"] for r in resumenes]
-            ),
+            "duracion_total_campana_s": duracion_campana,
             "wip_al_corte": {
                 fam: _est([r["vaciado"]["wip_al_corte"][fam] for r in resumenes])
                 for fam in familias

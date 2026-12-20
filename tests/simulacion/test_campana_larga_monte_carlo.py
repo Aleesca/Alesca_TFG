@@ -12,11 +12,46 @@ from simulacion_estocastica.escenarios import (
 )
 from simulacion_estocastica.experimentos import ejecutar
 from simulacion_estocastica.personal_planta import FaseAtencion
+from simulacion_estocastica.ventanas import (
+    agregar_replicas_ventanas,
+    resumir_replica_ventanas,
+)
 
 
 def _paso(recurso, proceso, prep=0.0):
     sub = det.Suboperacion(f"op_{recurso}", proceso, prep, 1, recurso)
     return det.Paso(recurso, 1, (sub,))
+
+
+def test_precision_del_piloto_no_incorpora_las_replicas_posteriores():
+    parque = dict.fromkeys(det.FAMILIAS, 1)
+    resumenes = []
+    for ciclo in (2, 2, 5):
+        (resultado,) = ejecutar(
+            {f: (_paso(f, ciclo),) for f in parque},
+            parque,
+            [det.Llegadas(f, 4, 10) for f in parque],
+            cortes_s=[10, 20, 30, 40],
+        )
+        resumenes.append(
+            resumir_replica_ventanas(
+                resultado,
+                parque,
+                intervalo_s=10,
+                piezas_por_familia=4,
+                bloque=1,
+                corte_ciclo2=2,
+                calidad_eta=0.95,
+            )
+        )
+    informe = agregar_replicas_ventanas(resumenes, piloto_n=2)
+    assert informe["precision"]["piloto"]["semiamplitud_relativa_max"] == 0
+    assert not informe["precision"]["final"]["precision_5pct_alcanzada"]
+    segundo = informe["segundo_ciclo_9000_18000"]
+    assert segundo["por_familia"]["CUL"]["estancia_cohorte_media_s"]["media"] == 3
+    assert segundo["estaciones"]["CUL"]["oee_diagnostico_calidad_diseno"][
+        "media"
+    ] == pytest.approx(0.95)
 
 
 def test_cortes_fraccionan_ciclo_reparacion_espera_bloqueo_y_personal():
