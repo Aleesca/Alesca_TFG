@@ -405,14 +405,25 @@ continua el margen sube de `50,77 h` a `53,03 h` sin bajas y de `47,50 h` a
 `50,83 h` con bajas. Esa semilla compara calendarios; no añade un año
 independiente a la campaña de fiabilidad.
 
-Los resultados de saturación, colas y plazo citados más abajo, salvo estas
-claves nuevas, corresponden al calendario anterior de ocho oleadas. Los
-cortes de suministro y el balance de reposición se repiten con cobertura
-continua en `reposicion-cobertura-continua-u45.json`
-([`--continua`](../scripts/simulacion/comprobar_reposicion_u45.py)); el
-registro de oleadas `reposicion-u45.json` queda como antecedente. El ensayo
-anual sin cortes sigue suponiendo preformas disponibles y no acredita por sí
-solo el servicio de almacén ni las entregas intermedias al cliente.
+Con cobertura continua quedan vigentes: la comparativa de repartos en saturación
+([`--continua-comparativa`](../scripts/simulacion/ensayar_capacidad_reparto_u45.py),
+`ensayo-capacidad-reparto-continua-u45.json`), el nivel 1 del reparto adoptado
+sin y con bajas (`capacidad-cobertura-continua-p08.json` y
+`capacidad-cobertura-continua-bajas-u45.json`), el corte anual
+(`plazo-cobertura-continua-u45.json`), las ausencias largas y de causa común
+(`plazo-ausencias-u45.json`, que también corre con cobertura continua y toma
+referencia de `plazo-cobertura-continua-u45.json`) y los cortes de suministro
+y balance de reposición (`reposicion-cobertura-continua-u45.json`).
+
+Quedan únicamente como antecedentes históricos de ocho oleadas o previos al
+cierre continuo: `ensayo-capacidad-reparto-u45.json`, `plazo-reparto-u45.json`,
+`reposicion-u45.json` y `cola-ocupacion-u45.json` (`54,1 pz/h`), los balances
+de diseño `ajuste-minimo-u45.json` y `cierre-capacidad-u45.json`, los ensayos
+exploratorios de `piloto_integrado_u45.py`, el estudio de una máquina menos
+(`ensayo-parque-minimo-u45.json`, no repetido por coste de cómputo) y la
+campaña de `299` años (`fiabilidad-plazo-u45.json`, aplazada). El ensayo anual
+sin cortes sigue suponiendo preformas disponibles y no acredita por sí solo el
+servicio de almacén ni las entregas intermedias al cliente.
 
 ### Cómo se contrasta el reparto
 
@@ -438,19 +449,23 @@ con tres semillas comunes. El mínimo por familia muestra si se sostiene la
 admisión. El 1 % adicional sobre la cadencia se contrasta con la media y
 sirve para comparar la reserva, sin determinar por sí solo la entrega.
 
-En `data/fabricacion/resultados/ensayo-capacidad-reparto-u45.json#/casos`,
-el contraste con ocho oleadas eligió el reparto: `actual` sostiene
-`54,1 pz/h` aunque culata queda por debajo de la reserva, y `propuesto`
-sostiene `54,5 pz/h` con tapa como familia más ajustada (`55,190 pz/h` de
-media y `54,964 pz/h` de mínimo). La capacidad vigente con cobertura
-continua se consulta en
-[el apartado anterior](#cobertura-continua-y-alcance-de-la-comparación).
+En `data/fabricacion/resultados/ensayo-capacidad-reparto-continua-u45.json#/casos`
+(cobertura continua, tres semillas comunes), `actual` (`39` en culata y `17` en
+cigüeñal) sostiene `54,1 pz/h` y `propuesto` (`41` en culata y `15` en cuatro
+zonas de cigüeñal) sostiene `54,5 pz/h` cumpliendo la reserva del `1 %` en las
+tres familias. `propuesto` eleva cigüeñal de `56,333` a `57,988 pz/h` de media
+(mínimo de `56,054` a `57,357`) y culata de `56,442` a `56,879` (`56,179` a
+`56,573`), con tapa como familia más ajustada (`55,798 pz/h` de media y
+`55,429` de mínimo, idéntico a `capacidad-cobertura-continua-p08.json`). El
+registro superado de ocho oleadas permanece en
+`ensayo-capacidad-reparto-u45.json`.
 
 El motor libera a la persona al acabar cada fase y atiende antes la cola del
 grupo. Al unir las fases manuales contiguas de cada suboperación, sin variar
-su duración total (`#/casos/continuidad` del mismo ensayo), culata gana
-`0,40 pz/h` de media. Tapa sigue limitando el reparto y ambas variantes
-sostienen la admisión. Se conserva la regla del motor.
+su duración total (`#/casos/continuidad` del mismo ensayo continuo), culata
+apenas gana `+0,05 pz/h` de media (`56,929` frente a `56,879`), tapa no varía
+(`55,798`) y cigüeñal pasa de `57,988` a `57,917 pz/h`. Se conserva la regla
+del motor.
 
 Se descartan los dos traslados de un puesto por turno a tapa. En el
 contraste con bajas, cinco minutos adicionales de pausa personal y averías
@@ -730,7 +745,11 @@ no cubrir ese corte.
 
 El ensayo retira una sola máquina cada vez, con la cadencia y el calendario
 vigentes, y no incluye averías de varios días. No demuestra que el parque sea el
-más barato posible con otra organización del trabajo.
+más barato posible con otra organización del trabajo. **Límite de vigencia:**
+las corridas dinámicas de saturación, plazo y robustez de
+`ensayo-parque-minimo-u45.json` corresponden al calendario anterior de ocho
+oleadas (de ahí el margen de `46,7 h` citado arriba frente a `49,32 h` en
+cobertura continua) y no se han relanzado (~`50 min` con `14` procesos).
 
 #### Corte anual con cupos exactos
 
@@ -760,10 +779,10 @@ bajas era `49,75 h` y con bajas `46,68 h` (`plazo-reparto-u45.json#/casos`).
 Las semillas no permiten atribuir una probabilidad anual al cumplimiento.
 
 Las [bajas largas y los episodios de causa común](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente)
-se repiten con las mismas semillas y el 70 % mecánico
-(`plazo-ausencias-u45.json#/casos`). Son sensibilidades sin dato y no cambian
-esta decisión, que parte de bajas diarias independientes: con 90 días una
-semilla no libera los cupos y con un episodio del 25 % el margen baja a
+se ejecutan también con cobertura continua, las mismas semillas y el 70 %
+mecánico (`plazo-ausencias-u45.json#/casos`). Son sensibilidades sin dato y no
+cambian esta decisión, que parte de bajas diarias independientes: con 90 días
+una semilla no libera los cupos y con un episodio del 25 % el margen baja a
 6,2–30,2 h y `ALM-ENT` no cabe.
 
 #### Decisión sobre una campaña de fiabilidad
@@ -816,8 +835,12 @@ El [año con cobertura continua](#corte-anual-con-cupos-exactos) mantiene
 
 #### Cola de `CUL-02` y ocupación del personal directo
 
-Se mantienen los límites físicos del [ensayo de colas](../scripts/simulacion/medir_cola_ocupacion_u45.py)
-sin detraer de `CUL` la cobertura de `CUL-03`.
+Se mantienen los límites físicos fijados en el estudio previo de colas
+(`cola-ocupacion-u45.json`, antecedente de ocho oleadas a `54,1 pz/h` de
+[`medir_cola_ocupacion_u45.py`](../scripts/simulacion/medir_cola_ocupacion_u45.py)),
+sin detraer de `CUL` la cobertura de `CUL-03`. Los valores vigentes de colas,
+`ALM-ENT`, `reserva_culata` y ocupación que siguen proceden de
+`plazo-cobertura-continua-u45.json` y `reposicion-cobertura-continua-u45.json`.
 
 | Buffer acotado | Plazas (pz) | Espacio |
 |---|---:|---|

@@ -4,28 +4,9 @@ Tras cerrar P01–P08 y adoptar la cobertura continua con pausas de 10+20+10
 minutos, quedan cálculos o simulaciones que los documentos dan por no
 comprobados.
 
-Orden propuesto: primero B, para que las cifras de base no arrastren el
-calendario de oleadas; C y D antes de fijar obra; E solo si se decide buscar
+Orden propuesto: C y D antes de fijar obra; E solo si se decide buscar
 tarifas. Al incorporar cada bloque a su documento, retirarlo de aquí. Retirar
 el archivo al vaciarlo.
-
-## B · Parámetros heredados del calendario de oleadas
-
-4. **Pausa de 20 minutos.** Sigue en `PAUSA_S` de
-   [simular_cobertura_turno_u45.py](../scripts/plantilla/simular_cobertura_turno_u45.py).
-   Además de descripciones y un reparto informativo, descuenta 705 h de
-   pausas a los técnicos y ensaya el preventivo compartido con 20 minutos
-   por técnico ([cobertura de mantenimiento](../docs/dimensionado-plantilla.md#cobertura-de-mantenimiento-por-turno)).
-   Quiero pasar a 10+20+10, o a la cobertura de sus relevistas, y comprobar
-   si cambian la disponibilidad y las opciones de refuerzo de mantenimiento.
-5. **Resultados con oleadas.** Salvo las claves nuevas, los resultados de
-   saturación, colas y plazo del
-   [criterio de evaluación](../docs/criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
-   corresponden a las ocho oleadas. Decidir cuáles se rehacen con cobertura
-   continua y retirar los superados. La
-   [campaña de 299 años](../docs/criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad)
-   queda aplazada por decisión del usuario; si se retoma, fijar antes la
-   aceptación e incluir las bajas de relevistas y el suministro.
 
 ## C · Manutención y recorridos
 

@@ -261,9 +261,11 @@ def calcular():
         cobertura_turno["resumen_plantilla_turno"]["perfil_operativo_recomendado"]["id"]
     ]["dotacion_por_grupo"]
     reglas_turno = cobertura_turno["reglas_turno"]
+    pausas_txt = "+".join(str(p) for p in reglas_turno["pausas_turno_min"])
     calendario_operativo = (
         f"3 turnos x {reglas_turno['duracion_turno_h']:g} h/día (5.640 h/año nominales); "
-        f"pausa {reglas_turno['pausa_reglamentaria_min']} min en {reglas_turno['oleadas_pausa']} oleadas; "
+        f"pausa {reglas_turno['pausa_reglamentaria_min']} min ({pausas_txt}) con cobertura continua "
+        f"(antecedente: {reglas_turno['oleadas_pausa_antecedente']} oleadas de {reglas_turno['pausa_oleada_antecedente_min']} min); "
         f"relevo de {reglas_turno['solape_relevo_min']} min solo en los puestos con entrega presencial de "
         "validacion-sup08.json; parte escrito en el resto."
     )

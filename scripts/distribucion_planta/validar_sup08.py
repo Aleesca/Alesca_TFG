@@ -388,10 +388,10 @@ def conciliar_horas(
                 1,
             ),
             "criterio": (
-                "La pausa queda dentro de la presencia de 8 h y la cubre la dotación "
-                "ensayada con oleadas. No se descuenta otra vez de la jornada anual ni "
-                "se añade como horas. Su cómputo como tiempo efectivo depende de "
-                "convenio o contrato."
+                "La pausa queda dentro de la presencia de 8 h y la cubren los relevistas "
+                "de cobertura continua (antecedente: ocho oleadas). No se descuenta otra "
+                "vez de la jornada anual ni se añade como horas. Su cómputo como tiempo "
+                "efectivo depende de convenio o contrato."
             ),
         },
         "relevo": {

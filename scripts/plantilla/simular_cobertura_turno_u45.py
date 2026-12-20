@@ -29,9 +29,15 @@ INTRALOGISTICA_AUTO = "data/fabricacion/resultados/intralogistica-automatizada-u
 
 VELOCIDAD_PEATON_M_S = 1.2
 TURNO_S = 8 * 3600.0
-PAUSA_S = 20 * 60.0  # por persona y turno
+# Antecedente de ocho oleadas (importado por piloto_integrado_u45 y medir_cola_ocupacion_u45).
+PAUSA_S = 20 * 60.0  # por persona y turno en el calendario de oleadas
 SOLAPE_RELEVO_S = 10 * 60.0  # relevo en puesto
 OLEADAS_PAUSA = 8
+# Régimen vigente: 40 min/turno en tres pausas (10+20+10) fuera de los 40 min extremos.
+PAUSAS_TURNO_MIN = (10, 20, 10)
+PAUSA_TOTAL_S = sum(PAUSAS_TURNO_MIN) * 60.0
+INICIOS_PAUSAS_10_20_10_S = (2.0 * 3600.0, 3.5 * 3600.0, 6.0 * 3600.0)
+REGIMEN_PAUSAS_MANT_VIGENTE = "continua"
 ENTRADAS_TURNO_VENTANA = 540  # ~10,03 h (> 1 turno completo con todas las oleadas)
 HORAS_ANUALES = 5640.0
 ENTRADAS_ANUALES = 303461
@@ -517,6 +523,35 @@ def _disponibilidad(mttf_op_h: float, esperas_s: list[float], reparaciones_s: li
     }
 
 
+def _ventanas_pausa_mantenimiento(
+    servs_todos: list[tuple[str, int]], modo_pausas: str
+) -> dict[tuple[str, int], tuple[tuple[float, float], ...]]:
+    """Ventanas de pausa dentro del turno (s) según régimen de mantenimiento."""
+    if modo_pausas == "continua":
+        return {sv: () for sv in servs_todos}
+    if modo_pausas == "10_20_10":
+        return {
+            sv: tuple(
+                (ini + idx * (dur_min * 60.0), ini + (idx + 1) * (dur_min * 60.0))
+                for ini, dur_min in zip(INICIOS_PAUSAS_10_20_10_S, PAUSAS_TURNO_MIN, strict=True)
+            )
+            for idx, sv in enumerate(servs_todos)
+        }
+    if modo_pausas == "20min":
+        pausa_srv: dict[tuple[str, int], float] = {
+            ("mec", 0): PAUSA_MANT_S["mec"],
+            ("elec", 0): PAUSA_MANT_S["elec"],
+            ("poli", 0): PAUSA_MANT_S["poli"],
+        }
+        extra_idx = 0
+        for sv in servs_todos:
+            if sv not in pausa_srv:
+                pausa_srv[sv] = 2.0 * 3600.0 + ((3 + extra_idx) % OLEADAS_PAUSA) * PAUSA_S
+                extra_idx += 1
+        return {sv: ((ini, ini + PAUSA_S),) for sv, ini in pausa_srv.items()}
+    raise ValueError(f"modo_pausas desconocido: {modo_pausas}")
+
+
 def _simular_misma_cola_especialidades(
     eventos_corr: list[tuple[float, float, float]],
     preventivo_lv_h: float,
@@ -529,12 +564,16 @@ def _simular_misma_cola_especialidades(
     n_mec: int = 1,
     n_elec: int = 1,
     n_poli: int = 1,
+    modo_pausas: str = REGIMEN_PAUSAS_MANT_VIGENTE,
 ) -> dict:
     """Simula n_mec mecánicos, n_elec eléctricos/CNC y n_poli polivalentes en cola con preventivo L-V.
 
     `preventivo_compartido` reparte el preventivo entre todos cuando no tienen
-    correctivo de su especialidad y descuenta sus pausas. Con apoyo externo, el
-    correctivo que sigue en cola tras `respuesta_externa_s` pasa al proveedor.
+    correctivo de su especialidad y aplica `modo_pausas` (`continua`: cobertura
+    de los 2 relevistas de P02 sin descontar pausas; `10_20_10`: 40 min/turno
+    en tres pausas escalonadas sin relevistas; `20min`: antecedente de una
+    pausa de 20 min). Con apoyo externo, el correctivo que sigue en cola tras
+    `respuesta_externa_s` pasa al proveedor.
     """
     bloques_por_turno = 4
     n_turnos = round(HORAS_ANUALES / 8.0)
@@ -546,16 +585,7 @@ def _simular_misma_cola_especialidades(
     servs_elec = [("elec", i) for i in range(n_elec)]
     servs_poli = [("poli", i) for i in range(n_poli)]
     servs_todos = servs_mec + servs_elec + servs_poli
-    pausa_srv: dict[tuple[str, int], float] = {
-        ("mec", 0): PAUSA_MANT_S["mec"],
-        ("elec", 0): PAUSA_MANT_S["elec"],
-        ("poli", 0): PAUSA_MANT_S["poli"],
-    }
-    extra_idx = 0
-    for sv in servs_todos:
-        if sv not in pausa_srv:
-            pausa_srv[sv] = 2.0 * 3600.0 + ((3 + extra_idx) % OLEADAS_PAUSA) * PAUSA_S
-            extra_idx += 1
+    ventanas_pausa = _ventanas_pausa_mantenimiento(servs_todos, modo_pausas)
 
     # Cola de eventos: (t, tipo, seq, payload)
     # tipo: 0=FIN_SERVICIO, 1=LLEGADA_CORR, 2=LLEGADA_PREV, 3=AVISO_EXTERNO, 4=FIN_PAUSA
@@ -569,12 +599,13 @@ def _simular_misma_cola_especialidades(
         for k in range(n_bloques_prev):
             seq += 1
             heapq.heappush(ev, (k * espaciado_prev_s, 2, seq, (dur_prev_s,)))
-    con_pausas = politica == "preventivo_compartido"
+    con_pausas = politica == "preventivo_compartido" and modo_pausas != "continua"
     if con_pausas:
         for turno in range(n_turnos):
-            for inicio in pausa_srv.values():
-                seq += 1
-                heapq.heappush(ev, (turno * TURNO_S + inicio + PAUSA_S, 4, seq, ()))
+            for ventanas in ventanas_pausa.values():
+                for _, fin in ventanas:
+                    seq += 1
+                    heapq.heappush(ev, (turno * TURNO_S + fin, 4, seq, ()))
 
     ocupado: dict[tuple[str, int], bool] = {sv: False for sv in servs_todos}
     uso_s = {"mec": 0.0, "elec": 0.0, "poli_corr": 0.0, "poli_prev": 0.0}
@@ -614,7 +645,10 @@ def _simular_misma_cola_especialidades(
             heapq.heappush(ev, (fin, 0, seq, (servidor,)))
 
     def en_pausa(servidor: tuple[str, int], t_now: float) -> bool:
-        return con_pausas and 0.0 <= t_now % TURNO_S - pausa_srv[servidor] < PAUSA_S
+        if not con_pausas:
+            return False
+        tr = t_now % TURNO_S
+        return any(ini <= tr < fin for ini, fin in ventanas_pausa[servidor])
 
     def libre(servidor: tuple[str, int], t_now: float) -> bool:
         return not ocupado[servidor] and not en_pausa(servidor, t_now)
@@ -742,6 +776,17 @@ def _simular_misma_cola_especialidades(
     }
 
 
+def _pausas_anuales_3_tecnicos_h(turnos_ano: int, modo_pausas: str) -> float:
+    """Horas anuales descontadas por pausas en una dotación de 3 técnicos/turno."""
+    if modo_pausas == "continua":
+        return 0.0
+    if modo_pausas == "10_20_10":
+        return 3.0 * turnos_ano * (PAUSA_TOTAL_S / 3600.0)
+    if modo_pausas == "20min":
+        return 3.0 * turnos_ano * (PAUSA_S / 3600.0)
+    raise ValueError(f"modo_pausas desconocido: {modo_pausas}")
+
+
 def _conciliacion_y_refuerzo_mantenimiento(
     ev_a996: list[tuple[float, float, float]],
     ev_a980: list[tuple[float, float, float]],
@@ -751,12 +796,14 @@ def _conciliacion_y_refuerzo_mantenimiento(
     plan_prev: dict,
     horizonte_s: float,
     repartos: tuple[tuple[str, float], ...],
+    *,
+    modo_pausas: str = REGIMEN_PAUSAS_MANT_VIGENTE,
 ) -> dict:
     """Concilia calendario, preventivo y correctivo, y cuantifica refuerzos hacia >= 98 %."""
     turnos_ano = round(HORAS_ANUALES / 8.0)
     dias_ano = turnos_ano // 3
     cap_bruta_h = 3.0 * HORAS_ANUALES
-    pausas_h = 3.0 * turnos_ano * (PAUSA_S / 3600.0)
+    pausas_h = _pausas_anuales_3_tecnicos_h(turnos_ano, modo_pausas)
     cap_neta_h = cap_bruta_h - pausas_h
     prev_lv_h = plan_prev["horas_lv_anuales"]
     prev_fuera_h = plan_prev["horas_fuera_turno_anuales"]
@@ -764,6 +811,7 @@ def _conciliacion_y_refuerzo_mantenimiento(
     desp_a980_h = len(ev_a980) * tiempo_desp_s / 3600.0
 
     conciliacion_calendario = {
+        "regimen_pausas_mantenimiento": modo_pausas,
         "dias_productivos_anuales": dias_ano,
         "turnos_anuales": turnos_ano,
         "horas_productivas_lv_h": HORAS_ANUALES,
@@ -788,6 +836,10 @@ def _conciliacion_y_refuerzo_mantenimiento(
         "carga_total_lv_a980_h": round(base_a980["carga_correctiva_h_anuales"] + prev_lv_h, 1),
         "ocupacion_neta_a980_pct": round(
             100.0 * (base_a980["carga_correctiva_h_anuales"] + prev_lv_h) / cap_neta_h, 2
+        ),
+        "nota_pausas": (
+            "Con cobertura continua (2 relevistas de mantenimiento de P02, capaces de cubrir "
+            "hasta 6 titulares en 10+20+10), las pausas no detraen horas de los puestos abiertos."
         ),
         "nota_fuera_turno": (
             "Las 4.844,0 h fuera de turno se ejecutan en fines de semana, festivos y cierre "
@@ -820,14 +872,14 @@ def _conciliacion_y_refuerzo_mantenimiento(
         con_desp = {
             etq: _simular_misma_cola_especialidades(
                 ev_a980, ph, p_mec, "preventivo_compartido", horizonte_s, mttf_a980, resp_s,
-                n_mec=nm, n_elec=ne, n_poli=np_,
+                n_mec=nm, n_elec=ne, n_poli=np_, modo_pausas=modo_pausas,
             )
             for etq, p_mec in repartos
         }
         sin_desp = {
             etq: _simular_misma_cola_especialidades(
                 ev_a980_sin_desp_extra, ph, p_mec, "preventivo_compartido", horizonte_s, mttf_a980, resp_s,
-                n_mec=nm, n_elec=ne, n_poli=np_,
+                n_mec=nm, n_elec=ne, n_poli=np_, modo_pausas=modo_pausas,
             )
             for etq, p_mec in repartos
         }
@@ -981,8 +1033,67 @@ def _simular_mantenimiento_anual(
         }
 
     conciliacion_refuerzo = _conciliacion_y_refuerzo_mantenimiento(
-        ev_a996, ev_a980, base_a996, base_a980, tiempo_desp_s, plan_prev, horizonte_s, repartos
+        ev_a996, ev_a980, base_a996, base_a980, tiempo_desp_s, plan_prev, horizonte_s, repartos,
+        modo_pausas=REGIMEN_PAUSAS_MANT_VIGENTE,
     )
+
+    ev_a980_sin_desp_extra = [(t, d - tiempo_desp_s, u) for t, d, u in ev_a980]
+    turnos_ano = round(HORAS_ANUALES / 8.0)
+    cap_bruta_3 = 3.0 * HORAS_ANUALES
+    carga_a996 = base_a996["carga_correctiva_h_anuales"] + preventivo_lv_h
+    carga_a980 = base_a980["carga_correctiva_h_anuales"] + preventivo_lv_h
+    casos_ref = (
+        ("actual_3_tecnicos_prev_interno", 1, 1, 1, preventivo_lv_h),
+        ("refuerzo_4_tecnicos_1_1_2_prev_interno", 1, 1, 2, preventivo_lv_h),
+        ("refuerzo_4_tecnicos_1_1_2_prev_fuera_turno", 1, 1, 2, 0.0),
+        ("refuerzo_5_tecnicos_1_1_3_prev_fuera_turno", 1, 1, 3, 0.0),
+        ("refuerzo_6_tecnicos_1_1_4_prev_interno", 1, 1, 4, preventivo_lv_h),
+    )
+    comparativa_regimen = {}
+    for etq_modo, modo in (
+        ("cobertura_continua_2_relevistas", "continua"),
+        ("sin_relevistas_10_20_10", "10_20_10"),
+        ("antecedente_sin_relevistas_20min", "20min"),
+    ):
+        pausas_h = _pausas_anuales_3_tecnicos_h(turnos_ano, modo)
+        cap_neta_h = cap_bruta_3 - pausas_h
+        prev_comp = {
+            etq: {
+                k: v
+                for k, v in _simular_misma_cola_especialidades(
+                    ev_a980, preventivo_lv_h, p_mec, "preventivo_compartido",
+                    horizonte_s, 36.75, modo_pausas=modo,
+                ).items()
+                if k in (
+                    "disponibilidad_resultante_pct",
+                    "espera_media_correctivo_min",
+                    "preventivo_diferido_h",
+                )
+            }
+            for etq, p_mec in repartos
+        }
+        ref_sd = {}
+        for nom_ref, nm, ne, np_, ph in casos_ref:
+            disps = [
+                _simular_misma_cola_especialidades(
+                    ev_a980_sin_desp_extra, ph, p_mec, "preventivo_compartido",
+                    horizonte_s, 36.75, n_mec=nm, n_elec=ne, n_poli=np_, modo_pausas=modo,
+                )["disponibilidad_resultante_pct"]
+                for _, p_mec in repartos
+            ]
+            ref_sd[nom_ref] = {
+                "min_pct": min(disps),
+                "max_pct": max(disps),
+                "alcanza_98pct_en_todos_repartos": min(disps) >= 97.95,
+            }
+        comparativa_regimen[etq_modo] = {
+            "pausas_3_tecnicos_h": pausas_h,
+            "capacidad_neta_3_tecnicos_h": cap_neta_h,
+            "ocupacion_neta_a996_pct": round(100.0 * carga_a996 / cap_neta_h, 2),
+            "ocupacion_neta_a980_pct": round(100.0 * carga_a980 / cap_neta_h, 2),
+            "preventivo_compartido_3_tecnicos": prev_comp,
+            "opciones_refuerzo_mttr_45m_total": ref_sd,
+        }
 
     return {
         "especialidades_por_turno": {
@@ -1023,6 +1134,7 @@ def _simular_mantenimiento_anual(
             "escenarios": apoyo_externo,
         },
         "conciliacion_y_refuerzo_disponibilidad": conciliacion_refuerzo,
+        "comparativa_regimen_pausas_a980": comparativa_regimen,
     }
 
 
@@ -1312,10 +1424,10 @@ def calcular() -> dict:
             ),
             "justificacion": (
                 "Cubre las 3 familias con polivalencia por familia, desplazamientos reales en U-45, "
-                "pausas escalonadas de 20 min e indirectos conciliados (9/turno con intralogística "
-                "automatizada AGV/AMR y 2 conductores residuales) dentro de 108 plazas/turno de SUP-08. "
-                "Con dos personas fijas en CUL-03, sus pausas necesitan relevo desde CUL "
-                "(ausencias_y_sustituciones)."
+                "pausas 10+20+10 min (cobertura continua en la referencia vigente) e indirectos conciliados "
+                "(9/turno con intralogística automatizada AGV/AMR y 2 conductores residuales) dentro de "
+                "108 plazas/turno de SUP-08. Con cobertura continua los relevistas absorben las pausas "
+                "de CUL-03; en el antecedente de ocho oleadas se cubrían desde CUL (ausencias_y_sustituciones)."
             ),
         },
         "sensibilidad_dedicado": {
@@ -1346,8 +1458,11 @@ def calcular() -> dict:
         "reglas_turno": {
             "duracion_turno_h": 8.0,
             "turnos_dia": 3,
-            "pausa_reglamentaria_min": 20,
-            "oleadas_pausa": OLEADAS_PAUSA,
+            "regimen_pausas": "cobertura_continua_10_20_10",
+            "pausas_turno_min": list(PAUSAS_TURNO_MIN),
+            "pausa_reglamentaria_min": sum(PAUSAS_TURNO_MIN),
+            "oleadas_pausa_antecedente": OLEADAS_PAUSA,
+            "pausa_oleada_antecedente_min": int(PAUSA_S // 60),
             "solape_relevo_min": 10,
             "velocidad_peaton_m_s": VELOCIDAD_PEATON_M_S,
             "entradas_simuladas_por_familia": ENTRADAS_TURNO_VENTANA,

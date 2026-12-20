@@ -287,10 +287,13 @@ camiones tampoco entran en esa nómina: se contratan como servicio y se valoran 
 El cigüeñal limita el plazo por personal, porque sus
 [máquinas admiten más](criterio-modelado-evaluacion.md#margen-anual-por-familia).
 Con dos personas en cada puesto, la segunda de `OP-20` (un solo torno) no añade
-capacidad y `OP-60/110` va justa. Juntas, las cuatro suben la media saturada de
-cigüeñal de `56,22` a `57,14 pz/h`, con un mínimo de `56,91`
-(`ensayo-capacidad-reparto-u45.json#/casos/propuesto`; la cifra anterior es del
-mismo ensayo con el reparto 2 + 2). No cambian los puestos ni la nómina. Las
+capacidad y `OP-60/110` va justa. Juntas, las cuatro suben la media saturada de cigüeñal de `56,22` a
+`57,14 pz/h` (mínimo `56,91`) en el contraste de ocho oleadas
+(`ensayo-capacidad-reparto-u45.json#/casos/propuesto`; la cifra `56,22` es del
+mismo ensayo con reparto 2 + 2). Con cobertura continua el reparto vigente
+alcanza `57,99 pz/h` de media y `57,36` de mínimo
+(`ensayo-capacidad-reparto-continua-u45.json#/casos/propuesto`). No cambian
+los puestos ni la nómina. Las
 otras uniones ensayadas dieron menos y traer un puesto fijo de culata subía el
 riesgo con bajas.
 
@@ -468,17 +471,19 @@ de reparación de los vehículos y el apoyo del proveedor.
   `preventivo_protegido`.
 
 **Preventivo compartido y apoyo externo.** Si mecánico y eléctrico también
-hacen preventivo cuando no tienen correctivo, con `20 min` de pausa escalonada
-por técnico, las `4.148,5 h` se ejecutan enteras. El apoyo externo se ensaya
-como sensibilidad: repara lo que sigue en cola a `1 h` o `4 h`. Resultados de
-`A980_ZF` para repartos mec./eléc. `50/50`, `70/30` y `100/0`:
+hacen preventivo cuando no tienen correctivo, con cobertura continua de las
+pausas `10+20+10` mediante los `2` relevistas de mantenimiento de P02 (capaces
+de cubrir hasta `6` titulares/turno), las `4.148,5 h` se ejecutan enteras. El
+apoyo externo se ensaya como sensibilidad: repara lo que sigue en cola a `1 h` o
+`4 h`. Resultados de `A980_ZF` para repartos mec./eléc. `50/50`, `70/30` y
+`100/0`:
 
 | Política | Preventivo diferido (h) | Espera media (min) | Horas externas | Disponibilidad resultante (%) |
 | --- | --- | --- | --- | --- |
 | Correctivo prioritario, solo polivalente | `431,8 / 723,1 / 1.829,4` | `22,33 / 28,27 / 65,41` | `0` | `96,92 / 96,67 / 95,12` |
-| Compartido | `0` | `25,54 / 30,47 / 58,46` | `0` | `96,79 / 96,58 / 95,41` |
-| Compartido y externo a `1 h` | `0` | `16,75 / 17,95 / 23,25` | `679,2 / 781,4 / 1.126,2` | `97,16 / 97,11 / 96,88` |
-| Compartido y externo a `4 h` | `0` | `25,36 / 30,06 / 52,82` | `5,5 / 7,8 / 77,0` | `96,79 / 96,59 / 95,64` |
+| Compartido | `0` | `24,73 / 30,00 / 57,01` | `0` | `96,82 / 96,60 / 95,47` |
+| Compartido y externo a `1 h` | `0` | `16,19 / 17,62 / 23,24` | `651,4 / 788,2 / 1.109,8` | `97,18 / 97,12 / 96,88` |
+| Compartido y externo a `4 h` | `0` | `24,57 / 29,56 / 51,91` | `4,1 / 10,2 / 70,7` | `96,83 / 96,62 / 95,68` |
 
 En estas filas no quedan averías pendientes al cierre. La disponibilidad
 resultante es `MTTF / (MTTF + espera + desplazamiento + reparación)`. La
@@ -492,12 +497,12 @@ en sábados, festivos y cierre de agosto vía Bloque 4.4 para no rebasar las
 `80 h/año` de horas extra por trabajador (`ET art. 35.2`).
 
 **Conciliación de calendario y refuerzo para `>= 98 %` (`#/mantenimiento/conciliacion_y_refuerzo_disponibilidad`).**
-En `705` turnos (`5.640 h` productivas y `3.120 h` no productivas al año), los
-`3` técnicos internos suman `16.920,0 h` brutas y **`16.215,0 h` netas** tras
-descontar `705,0 h` de pausas. Con `4.148,5 h` de preventivo interno L–V,
-`A996_base` consume `5.779,6 h` (`35,64 %` neto, `160,3 h` de desplazamiento) y
-`A980_ZF` consume `12.255,4 h` (`75,58 %` neto; `7.561,6 h` de reparación activa
-más `545,3 h` de desplazamiento). En `A980_ZF`:
+En `705` turnos (`5.640 h` productivas y `3.120 h` no productivas al año), con
+cobertura continua los `3` técnicos internos suman **`16.920,0 h` brutas y
+netas** (`0,0 h` descontadas por pausas). Con `4.148,5 h` de preventivo
+interno L–V, `A996_base` consume `5.779,6 h` (`34,16 %`, `160,3 h` de
+desplazamiento) y `A980_ZF` consume `12.255,4 h` (`72,43 %`; `7.561,6 h` de
+reparación activa más `545,3 h` de desplazamiento). En `A980_ZF`:
 
 - **Límite matemático del supuesto de desplazamiento:** si los `3,21 min` de ida
   y vuelta se suman sobre los `45,0 min` de `MTTR` contractual, el techo con
@@ -508,12 +513,22 @@ más `545,3 h` de desplazamiento). En `A980_ZF`:
 
 | Opción de refuerzo en `A980_ZF` | Prev. L–V interno (h) | Ext. corr. máx. (h) | Disp. con desp. extra (%) | Disp. con `MTTR = 45 min` total (%) |
 | --- | ---: | ---: | ---: | ---: |
-| Base `3` téc. (`1+1+1`) | `4.148,5` | `0` | `95,41–96,79` | `96,00–97,06` |
-| Base `3` téc. + ext. `1 h` | `4.148,5` | `1.126,2` | `96,88–97,16` | `97,08–97,37` |
-| Base `3` téc. + traslado prev. a Bloque 4.4 | `0` | `0` | `95,88–97,37` | `96,47–97,59` |
-| `4` téc. (`1+1+2`) + traslado prev. a Bloque 4.4 | `0` | `0` | `97,61–97,80` | `97,81–97,96` |
-| **`5` téc. (`1+1+3`) + traslado prev. a Bloque 4.4** | **`0`** | **`0`** | `97,83–97,87` | **`97,99–98,01`** |
+| Base `3` téc. (`1+1+1`) | `4.148,5` | `0` | `95,47–96,82` | `96,04–97,09` |
+| Base `3` téc. + ext. `1 h` | `4.148,5` | `1.109,8` | `96,88–97,18` | `97,08–97,39` |
+| Base `3` téc. + traslado prev. a Bloque 4.4 | `0` | `0` | `95,95–97,39` | `96,53–97,61` |
+| `4` téc. (`1+1+2`) + traslado prev. a Bloque 4.4 | `0` | `0` | `97,62–97,80` | `97,81–97,96` |
+| **`5` téc. (`1+1+3`) + traslado prev. a Bloque 4.4** | **`0`** | **`0`** | `97,84–97,87` | **`97,99–98,01`** |
 | **`6` téc. (`1+1+4`) con prev. interno** | **`4.148,5`** | **`0`** | `97,86–97,87` | **`98,00–98,02`** |
+
+**Sensibilidad del régimen de pausas (`#/mantenimiento/comparativa_regimen_pausas_a980`).**
+Sin relevistas y con las tres pausas `10+20+10` (`40 min/turno`, `1.410,0 h/año`
+descontadas para `3` técnicos; capacidad neta `15.510,0 h`, ocupación `37,26 %`
+en `A996_base` y `79,02 %` en `A980_ZF`), el preventivo compartido sigue en `0 h`
+diferidas y `A980_ZF` baja a `96,76 / 96,55 / 95,36 %` (`26,04 / 30,99 / 59,64 min`
+de espera media). Tampoco cambian las opciones mínimas hacia `~98,0 %`: `1+1+3`
+con preventivo trasladado (`97,98–98,01 %`) y `1+1+4` con preventivo interno
+(`98,00–98,01 %`). El antecedente de una pausa de `20 min` queda en la misma
+clave (`antecedente_sin_relevistas_20min`).
 
 Si el cierre de simulación exige sostener `98 %` bajo `A980_ZF`, el refuerzo mínimo
 acreditable es **`+2` polivalentes/turno trasladando las `4.148,5 h` de preventivo
@@ -857,14 +872,15 @@ Como contraste, `alternativa_2x20` recoge dos pausas de 20 minutos: caben
 cuatro titulares por relevista, con 26 relevistas por turno y 406 personas
 en nómina por zonas, pero hasta 160 minutos entre pausas.
 
-El parámetro de 20 minutos de pausa de la
-[simulación de cobertura por turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
-no se ha actualizado. Alimenta descripciones del cuadrante y de SUP-08,
-el reparto informativo del coste directo entre pausas y esperas de
-sincronización y el descuento de pausas de la
-[conciliación de mantenimiento](#cobertura-de-mantenimiento-por-turno).
-No cambia la nómina ni los totales, porque el refuerzo adoptado procede
-del corte anual.
+La [simulación de cobertura por turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
+usa ya el régimen `10+20+10` (`40 min/turno`) y cobertura continua de
+mantenimiento (con los `2` relevistas de P02), y propaga esas reglas a
+`validacion-sup08.json`, `dimensionado-plantilla.json` y al reparto
+informativo de `costes-consolidados-v300000.json`. La constante histórica
+`PAUSA_S` (`20 min`) se conserva solo para el calendario de ocho oleadas
+importado por `piloto_integrado_u45.py` y `medir_cola_ocupacion_u45.py`. No
+cambia la nómina ni los totales, porque el refuerzo adoptado procede del corte
+anual.
 
 #### Ausencias fuera del sorteo independiente
 

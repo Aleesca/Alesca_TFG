@@ -72,3 +72,17 @@ def test_el_pico_de_espera_no_consume_la_proteccion_de_un_dia():
     assert reserva["ciclo_max_bastidores"] >= 26  # Mayor entrega prevista.
     pico = max(c["espera_bastidores"] for c in casos.values())
     assert sum(reserva.values()) + pico == capacidad["huecos_netos"]
+
+
+def test_comparativa_reparto_continua_no_pisa_registro_de_oleadas():
+    import pytest
+
+    assert ensayo.DESTINO_REPARTO_CONTINUA != ensayo.DESTINO
+    with pytest.raises(ValueError, match="oleadas"):
+        ensayo.ejecutar(
+            piezas=1800,
+            semillas=(ensayo.SEMILLAS[0],),
+            casos=("propuesto",),
+            destino=ensayo.DESTINO,
+            cobertura_continua=True,
+        )

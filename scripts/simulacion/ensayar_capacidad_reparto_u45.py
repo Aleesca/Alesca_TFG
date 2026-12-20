@@ -29,6 +29,9 @@ DESTINO_PERSONALIZADO = (
 DESTINO_CONTINUA = (
     "data/fabricacion/resultados/capacidad-cobertura-continua-p08.json"
 )
+DESTINO_REPARTO_CONTINUA = (
+    "data/fabricacion/resultados/ensayo-capacidad-reparto-continua-u45.json"
+)
 CADENCIA_ENTRADA = 62.0
 SEMILLAS = ajuste.SEMILLAS
 RESERVA_COMPARACION = 0.01
@@ -398,6 +401,11 @@ def main():
         action="store_true",
         help="reparto adoptado con cobertura continua; no pisa el registro de oleadas",
     )
+    p.add_argument(
+        "--continua-comparativa",
+        action="store_true",
+        help="compara actual, propuesto y continuidad con cobertura continua en destino propio",
+    )
     a = p.parse_args()
     if a.reparto_json:
         reparto = json.loads(a.reparto_json.read_text(encoding="utf-8"))
@@ -422,7 +430,16 @@ def main():
         destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO_PERSONALIZADO
         datos.save(destino, informe, ensure_ascii=False, indent=2)
     else:
-        if a.continua:
+        if a.continua_comparativa:
+            destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO_REPARTO_CONTINUA
+            informe = ejecutar(
+                piezas=1800 if a.nivel0 else a.piezas,
+                semillas=(a.semillas[0],) if a.nivel0 else tuple(a.semillas),
+                casos=tuple(a.casos),
+                destino=destino,
+                cobertura_continua=True,
+            )
+        elif a.continua:
             destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO_CONTINUA
             informe = ejecutar(
                 piezas=1800 if a.nivel0 else a.piezas,
