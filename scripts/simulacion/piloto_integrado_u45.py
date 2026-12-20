@@ -1047,8 +1047,8 @@ class MotorPiloto(MotorManutencion):
                     "cola_transporte": 0,
                     "en_vuelo": 0,
                 }
+        vistas = set()
         for ruta in self.rutas.values():
-            vistas = set()
             for paso_def in ruta:
                 rec_nom = paso_def.recurso
                 if rec_nom in vistas:
