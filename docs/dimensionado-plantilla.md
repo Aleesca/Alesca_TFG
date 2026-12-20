@@ -818,9 +818,12 @@ en nómina por zonas, pero hasta 160 minutos entre pausas.
 
 El parámetro de 20 minutos de pausa de la
 [simulación de cobertura por turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
-no se ha actualizado. Solo alimenta descripciones del cuadrante y de SUP-08
-y el reparto informativo del coste directo entre pausas y esperas de
-sincronización. No cambia la nómina ni los totales.
+no se ha actualizado. Alimenta descripciones del cuadrante y de SUP-08,
+el reparto informativo del coste directo entre pausas y esperas de
+sincronización y el descuento de pausas de la
+[conciliación de mantenimiento](#cobertura-de-mantenimiento-por-turno).
+No cambia la nómina ni los totales, porque el refuerzo adoptado procede
+del corte anual.
 
 #### Polivalencia ampliada descartada
 
