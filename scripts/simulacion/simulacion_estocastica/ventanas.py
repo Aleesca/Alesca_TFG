@@ -514,174 +514,40 @@ def agregar_replicas_ventanas(
     def _est(valores: list[float]) -> dict:
         return _dict_estimacion(estimar(valores))
 
-    # [0, 18.000)
+    def _agregar_campos(registros: list[dict], campos: tuple[str, ...]) -> dict:
+        return {campo: _est([registro[campo] for registro in registros]) for campo in campos}
+
     v0_fam = {
-        fam: {
-            "salidas": _est(
-                [r["ventana_completa_0_18000"]["por_familia"][fam]["salidas"] for r in resumenes]
-            ),
-            "caudal_medio_pzh": _est(
-                [
-                    r["ventana_completa_0_18000"]["por_familia"][fam]["caudal_medio_pzh"]
-                    for r in resumenes
-                ]
-            ),
-            "deficit_frente_nominal": _est(
-                [
-                    r["ventana_completa_0_18000"]["por_familia"][fam][
-                        "deficit_frente_nominal"
-                    ]
-                    for r in resumenes
-                ]
-            ),
-            "wip_al_corte": _est(
-                [
-                    r["ventana_completa_0_18000"]["por_familia"][fam]["wip_al_corte"]
-                    for r in resumenes
-                ]
-            ),
-        }
+        fam: _agregar_campos(
+            [r["ventana_completa_0_18000"]["por_familia"][fam] for r in resumenes],
+            ("salidas", "caudal_medio_pzh", "deficit_frente_nominal", "wip_al_corte"),
+        )
         for fam in familias
     }
-
-    # [9.000, 18.000)
     c2_fam = {
-        fam: {
-            "salidas": _est(
-                [r["segundo_ciclo_9000_18000"]["por_familia"][fam]["salidas"] for r in resumenes]
-            ),
-            "caudal_medio_pzh": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["por_familia"][fam]["caudal_medio_pzh"]
-                    for r in resumenes
-                ]
-            ),
-            "wip_inicio": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["por_familia"][fam]["wip_inicio"]
-                    for r in resumenes
-                ]
-            ),
-            "wip_fin": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["por_familia"][fam]["wip_fin"]
-                    for r in resumenes
-                ]
-            ),
-            "delta_wip": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["por_familia"][fam]["delta_wip"]
-                    for r in resumenes
-                ]
-            ),
-            "estancia_cohorte_media_s": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["por_familia"][fam][
-                        "estancia_cohorte_media_s"
-                    ]
-                    for r in resumenes
-                ]
-            ),
-            "estancia_cohorte_p95_s": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["por_familia"][fam][
-                        "estancia_cohorte_p95_s"
-                    ]
-                    for r in resumenes
-                ]
-            ),
-        }
+        fam: _agregar_campos(
+            [r["segundo_ciclo_9000_18000"]["por_familia"][fam] for r in resumenes],
+            ("salidas", "caudal_medio_pzh", "wip_inicio", "wip_fin", "delta_wip",
+             "estancia_cohorte_media_s", "estancia_cohorte_p95_s"),
+        )
         for fam in familias
     }
 
+    campos_estacion = (
+        "utilizacion_reloj", "bloqueo_s", "reparacion_s", "espera_mantenimiento_s",
+        "disponibilidad_realizada_vdi3423", "eficiencia_tecnica_iso22400", "fallos",
+        "espera_personal_s", "reserva_personal_h_persona", "peticiones_demoradas",
+    )
+    if tiene_oee:
+        campos_estacion += ("oee_diagnostico_calidad_diseno",)
     estaciones_agg = {}
     for rec in estaciones_keys:
-        base_rec = resumenes[0]["segundo_ciclo_9000_18000"]["estaciones"][rec]
-        entry = {
-            "unidades": base_rec["unidades"],
-            "es_maquina": base_rec["es_maquina"],
-            "utilizacion_reloj": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["estaciones"][rec]["utilizacion_reloj"]
-                    for r in resumenes
-                ]
-            ),
-            "bloqueo_s": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["estaciones"][rec]["bloqueo_s"]
-                    for r in resumenes
-                ]
-            ),
-            "reparacion_s": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["estaciones"][rec]["reparacion_s"]
-                    for r in resumenes
-                ]
-            ),
-            "espera_mantenimiento_s": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["estaciones"][rec][
-                        "espera_mantenimiento_s"
-                    ]
-                    for r in resumenes
-                ]
-            ),
-            "disponibilidad_realizada_vdi3423": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["estaciones"][rec][
-                        "disponibilidad_realizada_vdi3423"
-                    ]
-                    for r in resumenes
-                ]
-            ),
-            "eficiencia_tecnica_iso22400": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["estaciones"][rec][
-                        "eficiencia_tecnica_iso22400"
-                    ]
-                    for r in resumenes
-                ]
-            ),
-            "fallos": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["estaciones"][rec]["fallos"]
-                    for r in resumenes
-                ]
-            ),
-            "espera_personal_s": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["estaciones"][rec]["espera_personal_s"]
-                    for r in resumenes
-                ]
-            ),
-            "reserva_personal_h_persona": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["estaciones"][rec][
-                        "reserva_personal_h_persona"
-                    ]
-                    for r in resumenes
-                ]
-            ),
-            "peticiones_demoradas": _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["estaciones"][rec][
-                        "peticiones_demoradas"
-                    ]
-                    for r in resumenes
-                ]
-            ),
+        registros = [r["segundo_ciclo_9000_18000"]["estaciones"][rec] for r in resumenes]
+        estaciones_agg[rec] = {
+            "unidades": registros[0]["unidades"],
+            "es_maquina": registros[0]["es_maquina"],
+            **_agregar_campos(registros, campos_estacion),
         }
-        if tiene_oee:
-            entry["oee_diagnostico_calidad_diseno"] = _est(
-                [
-                    r["segundo_ciclo_9000_18000"]["estaciones"][rec][
-                        "oee_diagnostico_calidad_diseno"
-                    ]
-                    for r in resumenes
-                ]
-            )
-        estaciones_agg[rec] = entry
-
     cuello = max(
         estaciones_agg.items(),
         key=lambda kv: kv[1]["utilizacion_reloj"]["media"],
