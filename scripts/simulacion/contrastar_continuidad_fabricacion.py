@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 import math
-from bisect import bisect_left, bisect_right
+from bisect import bisect_left
 from dataclasses import asdict, replace
 from itertools import pairwise
 from pathlib import Path
@@ -18,7 +18,7 @@ from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import fallo_centro_culata
 from simulacion_estocastica.escenarios import FalloExplicito, Politica
 from simulacion_estocastica.motor import MotorEstocastico
-from simulacion_estocastica.resultados import fines_de
+from simulacion_estocastica.resultados import deficit_maximo, fines_de
 from simular_reparto_local_culata import DESTINO as REPARTO_CULATA
 from simular_reparto_local_culata import VELOCIDAD_REF_M_S
 
@@ -154,15 +154,10 @@ def _recuperacion(
 ):
     """Mide el atraso contra el nominal sin admitir el vaciado como recuperación."""
     t_fin = cortes[-1] * intervalo
-    instantes = {t for t in (*fines_base, *fines) if inicio_fallo <= t < t_fin}
-    # Incluir salidas simultáneas en ambos casos antes de leer el déficit.
     acumuladas_base = [bisect_left(fines_base, t * intervalo) for t in cortes]
     acumuladas = [bisect_left(fines, t * intervalo) for t in cortes]
     deficit = [a - b for a, b in zip(acumuladas_base, acumuladas, strict=True)]
-    maximo = max(
-        (bisect_right(fines_base, t) - bisect_right(fines, t) for t in instantes),
-        default=0,
-    )
+    maximo = deficit_maximo(fines_base, fines, inicio_fallo, t_fin)
     ultimo_deficit = max((i for i, d in enumerate(deficit) if d > 0), default=-1)
     ritmo = absorcion = None
     if ultimo_deficit >= 0:

@@ -6,7 +6,7 @@ import argparse
 import json
 import math
 import re
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict, deque
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
@@ -39,11 +39,7 @@ from simulacion_estocastica.escenarios import (
     FalloExplicito,
     Politica,
 )
-from simulacion_estocastica.motor import (
-    EJECUTANDO_MANUAL,
-    ESPERANDO_PERSONAL,
-    MotorEstocastico,
-)
+from simulacion_estocastica.motor import _VUELO, MotorEstocastico
 from simulacion_estocastica.muestreo import flujos
 from simulacion_estocastica.resultados import estimar
 from simular_cobertura_turno_u45 import (
@@ -375,56 +371,6 @@ class MotorPiloto(MotorManutencion):
             self._entrante_grupo[grupo][mejor_p] = objetivo
         return mejor_p, mejor_v
 
-    def _despachar_personal(self, grupo):
-        """Reserva la persona más cercana y programa el fin de la fase manual."""
-        libres_g = self.libres[grupo]
-        cola = self.peticiones[grupo]
-        if not libres_g or not cola:
-            return
-        omitidas = None
-        recursos = self.recursos
-        ahora = self.ahora
-        while libres_g and cola:
-            solicitud, nombre, indice, token = cola[0]
-            unidad = recursos[nombre].parque[indice]
-            if (
-                unidad.token != token
-                or unidad.estado != det.OCUPADA
-                or unidad.fase_estado != ESPERANDO_PERSONAL
-            ):
-                cola.popleft()
-                continue
-            duracion = unidad.segmento_actual.duracion_s
-            asignacion = self._seleccionar_persona(grupo, nombre, indice)
-            if asignacion is None:
-                if omitidas is None:
-                    omitidas = deque()
-                omitidas.append(cola.popleft())
-                continue
-            persona, traslado_s = asignacion
-            cola.popleft()
-            libres_g.remove(persona)
-            familia, paso, piezas, _ = unidad.trabajo
-            self._imputar_espera_personal(nombre, familia, piezas, ahora - solicitud)
-            unidad.fase_estado = EJECUTANDO_MANUAL
-            unidad.persona_actual = persona
-            unidad.fase_inicio = ahora + traslado_s
-            unidad.fase_fin = unidad.fase_inicio + duracion
-            unidad.token += 1
-            self.programar(
-                unidad.fase_fin,
-                det.FIN,
-                familia,
-                piezas[0][0],
-                paso,
-                self._fin_segmento_si,
-                (nombre, indice, unidad.token),
-            )
-        if omitidas:
-            omitidas.extend(cola)
-            cola.clear()
-            cola.extend(omitidas)
-
     def _tiempo_retornar_extra(self, tramo):
         """Aplica recarga de oportunidad por umbral de trabajo sobre el grupo de flota."""
         pct = self.recarga_flota_pct.get(tramo.grupo, 0.0)
@@ -536,31 +482,15 @@ class MotorPiloto(MotorManutencion):
             self._terminar(nombre, indice)
         self._bloqueos_retencion = pendientes
 
-    def _imputar_segmento(
-        self, nombre, indice, seg, hecho, *, liberar_persona=False, truncar_traza=False
-    ):
+    def _liberar_persona(self, grupo, nombre, indice, unidad):
         """Cierra el viaje y conserva la posición si la persona llegó al equipo."""
-        if liberar_persona:
-            unidad = self.recursos[nombre].parque[indice]
-            ahora = self.ahora
-            fase_inicio = unidad.fase_inicio
-            viaje_s = (
-                ahora if ahora < fase_inicio else fase_inicio
-            ) - unidad._caminando_desde
-            grupo = self.grupo_por_recurso[nombre]
-            self.caminata_s += viaje_s
-            self.caminata_por_grupo[grupo] += viaje_s
-            self._ubic_grupo[grupo][unidad.persona_actual] = (
-                (nombre, indice) if ahora >= fase_inicio else None
-            )
-        return super()._imputar_segmento(
-            nombre,
-            indice,
-            seg,
-            hecho,
-            liberar_persona=liberar_persona,
-            truncar_traza=truncar_traza,
+        viaje_s = min(self.ahora, unidad.fase_inicio) - unidad._caminando_desde
+        self.caminata_s += viaje_s
+        self.caminata_por_grupo[grupo] += viaje_s
+        self._ubic_grupo[grupo][unidad.persona_actual] = (
+            (nombre, indice) if self.ahora >= unidad.fase_inicio else None
         )
+        super()._liberar_persona(grupo, nombre, indice, unidad)
 
     def _despertar_grupos(self):
         """Revisa las peticiones pendientes al cambiar la disponibilidad de personal."""
@@ -828,6 +758,8 @@ class MotorPiloto(MotorManutencion):
                     self._contar()
                     self._contar_dirty = True
                 self.en_cuarentena.remove((familia, identificador))
+                if familia in self._familias_completas:
+                    self._manut_dirty = True
                 self.entradas_etapa[familia, paso_dest] += 1
                 MotorEstocastico._entrar(
                     self, familia, identificador, paso_dest, self.ahora
@@ -1076,7 +1008,7 @@ class MotorPiloto(MotorManutencion):
         presentes.update(self.en_cuarentena)
         for recurso in self.recursos.values():
             for (k0, k1), piezas in recurso.formando.items():
-                familia = k1 if k0 == "_vuelo" else k0
+                familia = k1[0] if k0 == _VUELO else k0
                 presentes.update((familia, ident) for ident, _ in piezas)
             for familia, _, piezas in recurso.cola:
                 presentes.update((familia, ident) for ident, _ in piezas)
@@ -1117,30 +1049,25 @@ class MotorPiloto(MotorManutencion):
                     "cola_transporte": 0,
                     "en_vuelo": 0,
                 }
-        for ruta in self.rutas.values():
-            vistas = set()
-            for paso_def in ruta:
-                rec_nom = paso_def.recurso
-                if rec_nom in vistas:
+        for rec in self.recursos.values():
+            for (k0, k1), pcs in rec.formando.items():
+                if k0 == _VUELO:
+                    por_etapa[k1]["en_vuelo"] += len(pcs)
+                elif pcs:
+                    por_etapa[k0, k1]["formando"] += len(pcs)
+            for f_c, p_c, pcs in rec.cola:
+                por_etapa[f_c, p_c]["cola_recurso"] += len(pcs)
+            for u in rec.parque:
+                tr = u.trabajo if u.trabajo is not None else u.retenida
+                if tr is None:
                     continue
-                vistas.add(rec_nom)
-                rec = self.recursos[rec_nom]
-                for (k0, k1), pcs in rec.formando.items():
-                    if k0 != "_vuelo" and pcs:
-                        por_etapa[k0, k1]["formando"] += len(pcs)
-                for f_c, p_c, pcs in rec.cola:
-                    por_etapa[f_c, p_c]["cola_recurso"] += len(pcs)
-                for u in rec.parque:
-                    tr = u.trabajo if u.trabajo is not None else u.retenida
-                    if tr is None:
-                        continue
-                    f_u, p_u, pcs, *_ = tr
-                    if u.estado == det.BLOQUEADA:
-                        por_etapa[f_u, p_u]["en_maquina_bloqueada"] += len(pcs)
-                    elif u.estado == 4:
-                        por_etapa[f_u, p_u]["en_maquina_averiada"] += len(pcs)
-                    else:
-                        por_etapa[f_u, p_u]["en_maquina_ocupada"] += len(pcs)
+                f_u, p_u, pcs, *_ = tr
+                if u.estado == det.BLOQUEADA:
+                    por_etapa[f_u, p_u]["en_maquina_bloqueada"] += len(pcs)
+                elif u.estado == 4:
+                    por_etapa[f_u, p_u]["en_maquina_averiada"] += len(pcs)
+                else:
+                    por_etapa[f_u, p_u]["en_maquina_ocupada"] += len(pcs)
         for (fam, paso_idx, _idx), cola in self.colas.items():
             if cola:
                 por_etapa[fam, paso_idx]["cola_transporte"] += len(cola)
@@ -1210,11 +1137,9 @@ class MotorPiloto(MotorManutencion):
             return super()._programar_llegada(llegada, ordinal)
         if ordinal >= llegada.piezas:
             return
-        instante = self._instante_con_corte(llegada, ordinal)
-        if tienepausa:
-            t_ci, t_re = self.pausa_calendario
-            if instante >= t_ci:
-                instante += t_re - t_ci
+        instante = _aplicar_pausa(
+            self._instante_con_corte(llegada, ordinal), self.pausa_calendario
+        )
         if self.horizonte_s is not None and instante >= self.horizonte_s:
             return
 
@@ -1233,18 +1158,25 @@ class MotorPiloto(MotorManutencion):
         if self.pausa_calendario is not None:
             t_ci = self.pausa_calendario[0]
             self._total_pre_pausa = Counter()
-            for l in llegadas:
-                self._total_pre_pausa[l.familia] += sum(
-                    1
-                    for k in range(l.piezas)
-                    if self._instante_con_corte(l, k) < t_ci
+            # Los cortes pueden agrupar llegadas, pero conservan su orden.
+            for llegada in llegadas:
+                self._total_pre_pausa[llegada.familia] += bisect_left(
+                    range(llegada.piezas),
+                    t_ci,
+                    key=lambda k, serie=llegada: self._instante_con_corte(serie, k),
                 )
         self._conteo_salidas_calidad = Counter()
         self._cmm_calibraciones_pendientes = 0
         self._cmm_averia_pendiente = 0.0
         self.lotes_repetidos_set = set()
         self._programar_turno(0)
-        # Los cortes de instantánea no activan los despachos del laboratorio.
+        # Dentro de la ventana cada relevo activa los despachos. Tras el cierre
+        # ya no se garantiza que se programe el turno de reapertura.
+        for hito in self.pausa_calendario or ():
+            if hito == self.ventana[1] or (0 < hito < self.ventana[1] and hito % TURNO_S == 0):
+                continue
+            if self.horizonte_s is None or hito < self.horizonte_s:
+                self.programar(hito, det.CIERRE, "", -1, 0, lambda: None)
         self.programar(self.ventana[1], det.CIERRE, "", -1, 0, lambda: None)
         if self.calibracion_cmm_cada_s and self.calibracion_cmm_duracion_s > 0:
             t_cal = self.calibracion_cmm_cada_s
@@ -1751,6 +1683,13 @@ def instante_con_cortes(instante, cortes):
     return instante
 
 
+def _aplicar_pausa(instante, pausa):
+    """Traslada al calendario el tiempo productivo desde el inicio de la pausa."""
+    if pausa is not None and instante >= pausa[0]:
+        return instante + (pausa[1] - pausa[0])
+    return instante
+
+
 def _correr(
     entradas,
     piezas,
@@ -1767,40 +1706,25 @@ def _correr(
     rutas, parque, takt, opciones = entradas
     if isinstance(piezas, dict):
         piezas_fam = {f: int(piezas[f]) for f in det.FAMILIAS}
-        max_piezas = max(piezas_fam.values())
-        bloques_set = {0, *piezas_fam.values(), *range(BLOQUE, max_piezas, BLOQUE)}
     else:
         piezas_fam = dict.fromkeys(det.FAMILIAS, int(piezas))
-        max_piezas = int(piezas)
-        bloques_set = {0, max_piezas, *range(BLOQUE, max_piezas, BLOQUE)}
-    fin_llegadas = max(piezas_fam[f] * takt for f in det.FAMILIAS)
+    max_piezas = max(piezas_fam.values())
+    fin_llegadas = max_piezas * takt
     if interrupcion_suministro:
         max_shift = max(
             (sum(dur for _t0, dur, desp in cortes if desp) for cortes in interrupcion_suministro.values()),
             default=0.0,
         )
         fin_llegadas += max_shift
-    if pausa_calendario is not None and fin_llegadas >= pausa_calendario[0]:
-        fin_llegadas += pausa_calendario[1] - pausa_calendario[0]
+    fin_llegadas = _aplicar_pausa(fin_llegadas, pausa_calendario)
     fin = fin_llegadas if corte_eval_s is None else max(fin_llegadas, float(corte_eval_s))
     corte_s = fin_llegadas if corte_eval_s is None else float(corte_eval_s)
     cortes_extra = set(pausa_calendario) if pausa_calendario is not None else set()
-    paso_bloque = BLOQUE if max_piezas <= 36_000 else max(BLOQUE, (max_piezas // 400 // BLOQUE) * BLOQUE)
-    bloques_set = (
-        {0, *piezas_fam.values(), *range(paso_bloque, max_piezas, paso_bloque)}
-        if isinstance(piezas, dict)
-        else {0, max_piezas, *range(paso_bloque, max_piezas, paso_bloque)}
-    )
+    paso_bloque = max(1, max_piezas // 400 // BLOQUE) * BLOQUE
+    bloques = {0, *piezas_fam.values(), *range(paso_bloque, max_piezas, paso_bloque)}
     cortes_s = sorted(
         {
-            *(
-                (
-                    i * takt + (pausa_calendario[1] - pausa_calendario[0])
-                    if (pausa_calendario is not None and i * takt >= pausa_calendario[0])
-                    else i * takt
-                )
-                for i in bloques_set
-            ),
+            *(_aplicar_pausa(i * takt, pausa_calendario) for i in bloques),
             *(i * TURNO_S for i in range(1, math.floor(fin / TURNO_S) + 1)),
             *cortes_extra,
             fin_llegadas,
@@ -1895,15 +1819,7 @@ def _correr(
             "salidas_vaciado": piezas_fam[f] - corte_fin.terminadas_por_familia[f],
             "vaciado_desde_corte_h": max(
                 0.0,
-                fines[f][-1]
-                - (
-                    piezas_fam[f] * takt
-                    + (
-                        (pausa_calendario[1] - pausa_calendario[0])
-                        if (pausa_calendario is not None and piezas_fam[f] * takt >= pausa_calendario[0])
-                        else 0.0
-                    )
-                ),
+                fines[f][-1] - _aplicar_pausa(piezas_fam[f] * takt, pausa_calendario),
             )
             / 3600,
         }
@@ -2168,25 +2084,24 @@ def _absorcion_banda(
     ]
     if len(puntos) < 2:
         return None, saldo_corte
-    excursiones = [
-        (i, lag) for i, (_, lag) in enumerate(puntos) if lag > TOLERANCIA_BANDA_PIEZAS
-    ]
-    if not excursiones:
+    idx_pico = max(range(len(puntos)), key=lambda i: puntos[i][1])
+    if puntos[idx_pico][1] <= TOLERANCIA_BANDA_PIEZAS:
         return 0.0, saldo_corte
-    idx_pico = max(excursiones, key=lambda x: x[1])[0]
-    for idx in range(idx_pico + 1, len(puntos)):
+    # Al recorrer hacia atrás basta conocer la primera salida de banda posterior.
+    # Cada ventana válida sustituye a la anterior hasta hallar la más temprana.
+    siguiente_exceso = math.inf
+    candidato = None
+    for idx in range(len(puntos) - 1, idx_pico, -1):
         t_ini, lag = puntos[idx]
-        if t_ini < reparacion or lag > TOLERANCIA_BANDA_PIEZAS:
+        if t_ini < reparacion:
+            break
+        if lag > TOLERANCIA_BANDA_PIEZAS:
+            siguiente_exceso = t_ini
             continue
-        t_fin = min(cierre, t_ini + ventana_permanencia_s)
-        en_ventana = [
-            l for tt, l in puntos[idx:] if tt <= t_fin + 1e-9
-        ]
-        if len(en_ventana) >= 2 and all(
-            l <= TOLERANCIA_BANDA_PIEZAS for l in en_ventana
-        ):
-            return max(0.0, t_ini - reparacion), saldo_corte
-    return None, saldo_corte
+        t_fin = min(cierre, t_ini + ventana_permanencia_s) + 1e-9
+        if idx + 1 < len(puntos) and puntos[idx + 1][0] <= t_fin < siguiente_exceso:
+            candidato = t_ini - reparacion
+    return candidato, saldo_corte
 
 
 def _parada_puntual(

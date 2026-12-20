@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 import statistics
+from collections import Counter
 from dataclasses import dataclass
 from itertools import pairwise
 
@@ -115,6 +116,28 @@ def fines_de(intervalos, familia: str) -> list[float]:
     return fines
 
 
+def _deficits(fines_referencia, fines_fallo):
+    """Acumula el saldo tras todas las salidas simultáneas, incluidos los empates."""
+    cambios = Counter(fines_referencia)
+    cambios.subtract(fines_fallo)
+    saldo = 0
+    for instante in sorted(cambios):
+        saldo += cambios[instante]
+        yield instante, saldo
+
+
+def deficit_maximo(fines_referencia, fines_fallo, inicio_s, fin_s=math.inf) -> int:
+    """Máximo saldo observado en instantes de salida dentro de [inicio_s, fin_s)."""
+    return max(
+        (
+            saldo
+            for t, saldo in _deficits(fines_referencia, fines_fallo)
+            if inicio_s <= t < fin_s
+        ),
+        default=0,
+    )
+
+
 def recuperacion(
     fines_referencia: list[float],
     fines_fallo: list[float],
@@ -128,24 +151,14 @@ def recuperacion(
     """
     if intervalo_s <= 0 or sostener < 1:
         raise ValueError("recuperacion")
-    instantes = sorted(set(fines_referencia) | set(fines_fallo))
-
-    def deficit_en(instante: float) -> int:
-        hechas_ref = sum(salida <= instante for salida in fines_referencia)
-        hechas = sum(salida <= instante for salida in fines_fallo)
-        return hechas_ref - hechas
-
     absorcion = None
-    for instante in instantes:
+    for instante, saldo in _deficits(fines_referencia, fines_fallo):
         if instante < t_reparacion:
             continue
-        if all(
-            deficit_en(posterior) <= 0
-            for posterior in instantes
-            if posterior >= instante
-        ):
+        if saldo > 0:
+            absorcion = None
+        elif absorcion is None:
             absorcion = instante
-            break
     deficit = len(fines_referencia) - len(fines_fallo)
     ritmo = _ritmo(fines_fallo, t_reparacion, intervalo_s, sostener)
     return Recuperacion(absorcion, ritmo, deficit)

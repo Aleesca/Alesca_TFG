@@ -4,6 +4,7 @@ from piloto_integrado_u45 import (
     TURNO_S,
     Auditoria,
     MotorPiloto,
+    _absorcion_banda,
     _entradas,
     instante_con_cortes,
 )
@@ -14,6 +15,13 @@ from simulacion_estocastica.personal_planta import fases_reserva
 
 def paso(nombre):
     return det.Paso(nombre, 1, (det.Suboperacion(nombre, 10, 0, 1, nombre),))
+
+
+def test_absorcion_descarta_recaida_en_el_limite_y_exige_dos_salidas():
+    nominal = [0, 10, 20, 30, 40, 50, 60]
+    paro = [6, 14, 23, 35, 44, 54, 63]
+    assert _absorcion_banda(nominal, paro, 0, 5, 70, 1, ventana_permanencia_s=20) == (35, 0)
+    assert _absorcion_banda(nominal, paro, 0, 55, 70, 1, ventana_permanencia_s=20) == (None, 0)
 
 
 def test_traslado_incompleto_se_libera_durante_el_vaciado():
@@ -382,10 +390,11 @@ def test_las_bajas_de_produccion_y_mantenimiento_aplazan_el_trabajo_hasta_el_rel
         ([(20, 20, True)], 4),
         ([(20, 10, True)], 5),
         ([(20, 10, True), (35, 10, True)], 4),
+        ([(30, 30, False)], 3),
     ],
 )
 def test_corte_previo_a_pausa_ajusta_meta_y_completa_vaciado(cortes, previas):
-    """Los cortes con desplazamiento antes de la pausa reducen las llegadas previas y permiten vaciar."""
+    """Las llegadas desplazadas o agrupadas justo al cierre esperan a la reapertura."""
     rutas = {"CUL": (paso("a"),)}
     motor = MotorPiloto(
         rutas,
@@ -418,3 +427,36 @@ def test_cortes_de_suministro_se_encadenan_sobre_el_instante_ya_desplazado():
     assert instante_con_cortes(50.0, [(30.0, 18.0, True), (90.0, 12.0, True)]) == 68.0
     assert instante_con_cortes(40.0, [(30.0, 10.0, False)]) == 40.0
     assert instante_con_cortes(35.0, [(30.0, 10.0, False)]) == 40.0
+
+
+def test_wip_recurso_compartido_cuenta_cada_familia_una_vez():
+    rutas = {"CUL": (paso("recepcion"),), "TAP": (paso("recepcion"),)}
+    motor = MotorPiloto(
+        rutas, {"recepcion": 1}, Politica(), dotacion={"recepcion": 1},
+        fases=fases_reserva(rutas), cadenas={}, flota={}, plazas={},
+        ventana=(0, 1), cortes_s=(1,), desplazamientos={}, auditorias={},
+    )
+    motor.correr([det.Llegadas("CUL", 1, 0), det.Llegadas("TAP", 1, 0)], comprobar=True)
+    wip = motor.cola_en_corte[1]["wip_etapas"]
+    assert wip["CUL"]["etapas"][0]["wip_total"] == 1
+    assert wip["TAP"]["etapas"][0]["wip_total"] == 1
+    assert sum(wip[f]["etapas"][0]["en_maquina_ocupada"] for f in rutas) == 1
+    assert sum(wip[f]["etapas"][0]["cola_recurso"] for f in rutas) == 1
+
+
+@pytest.mark.parametrize("reapertura", [200, 2 * TURNO_S])
+def test_pausa_reabre_fuera_de_la_ventana_y_completa_llegadas(reapertura):
+    ruta = det.Paso("a", 2, (det.Suboperacion("a", 2, 0, 1, "a"),))
+    rutas = {"CUL": (ruta,)}
+    motor = MotorPiloto(
+        rutas, {"a": 1}, Politica(), dotacion={"a": 1},
+        fases=fases_reserva(rutas), cadenas={}, flota={}, plazas={},
+        ventana=(0, 100), horizonte_s=reapertura + 100,
+        pausa_calendario=(60, reapertura), permitir_ultima_carga_parcial=True,
+        desplazamientos={}, auditorias={},
+    )
+    resultado = motor.correr([det.Llegadas("CUL", 4, 30)], comprobar=True)
+    assert resultado.base.terminadas["CUL"] == 4
+    assert sorted(fin for _, _, fin in resultado.salidas_piezas["CUL"]) == [
+        32, 32, reapertura + 32, reapertura + 32,
+    ]

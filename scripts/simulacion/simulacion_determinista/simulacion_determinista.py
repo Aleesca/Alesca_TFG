@@ -357,11 +357,13 @@ class Motor:
             clave = (familia, paso)
             grupo = recurso.formando.setdefault(clave, [])
             grupo.append((identificador, lista_desde))
-            if len(grupo) < piezas_ciclo and not self._debe_cerrar_lote_parcial(
-                familia, paso
-            ):
+            if len(grupo) < piezas_ciclo:
                 return
             piezas = tuple(recurso.formando.pop(clave))
+        self._encolar_lote(recurso, familia, paso, piezas)
+
+    def _encolar_lote(self, recurso, familia, paso, piezas):
+        """Pasa las piezas ya admitidas a la cola de proceso sin reservarlas de nuevo."""
         for identificador_lote, desde in piezas:
             if desde != self.ahora:
                 self.piezas[(familia, identificador_lote)]["formacion"] += (
@@ -372,10 +374,6 @@ class Motor:
             recurso._sync_inactivo()
         if recurso.libres:
             self._arrancar(recurso.nombre)
-
-    def _debe_cerrar_lote_parcial(self, familia, paso):
-        """Indica si un lote incompleto en formación corresponde a la cola final."""
-        return False
 
     def _arrancar(self, nombre):
         """Asigna los trabajos pendientes a las unidades libres del recurso."""

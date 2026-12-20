@@ -19,7 +19,6 @@ import math
 import statistics
 import time
 import tracemalloc
-from bisect import bisect_right
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from decimal import ROUND_CEILING, Decimal
@@ -39,7 +38,7 @@ from simulacion_estocastica.escenarios import (
 from simulacion_estocastica.experimentos import ejecutar
 from simulacion_estocastica.motor import MotorEstocastico
 from simulacion_estocastica.muestreo import flujos_rango
-from simulacion_estocastica.resultados import estimar, fines_de
+from simulacion_estocastica.resultados import deficit_maximo, estimar, fines_de
 from simulacion_estocastica.ventanas import (
     BLOQUE_INTERVALOS,
     CICLO_PREPARACION,
@@ -474,17 +473,6 @@ def _evaluar_matriz_parques(
     return salida
 
 
-def _deficit_maximo_fines(
-    fines_nom: list[float], fines_fallo: list[float], inicio_s: float
-) -> int:
-    """Calcula el déficit máximo instantáneo de salidas desde ``inicio_s``."""
-    instantes = {t for t in (*fines_nom, *fines_fallo) if t >= inicio_s}
-    return max(
-        (bisect_right(fines_nom, t) - bisect_right(fines_fallo, t) for t in instantes),
-        default=0,
-    )
-
-
 def _ensayos_parada_puntual(
     caso: dict,
     rutas_com: dict,
@@ -534,7 +522,7 @@ def _ensayos_parada_puntual(
             "makespan_parada_s": round(res_f.base.makespan_s, 3),
             "delta_makespan_s": round(delta_s, 3),
             "delta_makespan_pct": round(100.0 * delta_s / ref_r.base.makespan_s, 3),
-            "deficit_maximo_cul_piezas": _deficit_maximo_fines(
+            "deficit_maximo_cul_piezas": deficit_maximo(
                 fines_de(ref_r.base.intervalos, "CUL"),
                 fines_de(res_f.base.intervalos, "CUL"),
                 inicio_s,
@@ -577,7 +565,7 @@ def _ensayos_parada_puntual(
                 "makespan_parada_s": round(res_f.base.makespan_s, 3),
                 "delta_makespan_s": round(delta_s, 3),
                 "delta_makespan_pct": round(100.0 * delta_s / ref_r.base.makespan_s, 3),
-                "deficit_maximo_cig_piezas": _deficit_maximo_fines(
+                "deficit_maximo_cig_piezas": deficit_maximo(
                     fines_de(ref_r.base.intervalos, "CIG"),
                     fines_de(res_f.base.intervalos, "CIG"),
                     inicio_s,

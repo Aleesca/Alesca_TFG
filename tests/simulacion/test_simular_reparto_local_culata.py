@@ -29,6 +29,18 @@ def _crear_simulador_base(piezas=20, cap_soporte_local=2):
     )
 
 
+def test_reparto_con_remanente_mide_las_cunas_hasta_la_recogida_y_vacia():
+    resultado = _crear_simulador_base(piezas=103, cap_soporte_local=1).correr()
+    balance = resultado["balance_vaciado"]
+    assert balance["piezas_terminadas"] == 103
+    assert balance["limites_plazas_respetados"]
+    esperas = resultado["ocupacion_esperas_y_soportes"]["esperas"]
+    for nombre in ("ESP-CUL-A-IN", "ESP-CUL-C-IN"):
+        destino = esperas[nombre]
+        media = destino["media_llenas_fisicas_ventana"]
+        assert 0 < media <= destino["pico_llenas_fisicas_ventana"]
+
+
 def test_parada_cul_a_reanuda_el_trabajo_sin_duplicar_la_fase():
     sim = _crear_simulador_base()
     maquina = sim.cncs[1][0]
@@ -88,6 +100,7 @@ def test_retorno_independiente_estricto_y_rescate_bloqueo():
     assert lk.viajes_vacia_indep_serie == 0
 
     lk.dest_cunas.extend(([4, 11.0], [4, 12.0]))
+    lk.dest_llenas = 2
     lk.base_vacias = 2
     sim._despachar_inter()
     assert lk.inter_ocupado is True

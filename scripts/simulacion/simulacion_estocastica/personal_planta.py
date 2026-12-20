@@ -22,6 +22,51 @@ class FaseAtencion:
     fundamento: str
 
 
+def validar_personal(
+    rutas, parque, dotacion, fases, grupo_por_recurso=None
+) -> tuple[dict[str, str], dict[str, int], dict[str, tuple]]:
+    """Valida dotación, mapa de grupos y fases de atención devolviendo copias defensivas."""
+    mapa_grupos = (
+        {recurso: recurso for recurso in parque}
+        if grupo_por_recurso is None
+        else dict(grupo_por_recurso)
+    )
+    if set(mapa_grupos) != set(parque) or set(dotacion) != set(mapa_grupos.values()):
+        raise ValueError("dotacion incompleta")
+    dotacion_copia = dict(dotacion)
+    for n in dotacion_copia.values():
+        if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+            raise ValueError("dotacion entera positiva obligatoria")
+    fases_copia: dict[str, tuple] = {}
+    for ruta in rutas.values():
+        for paso in ruta:
+            for sub in paso.suboperaciones:
+                lista = fases.get(sub.id)
+                if not lista:
+                    raise ValueError(f"faltan fases: {sub.id}")
+                tramos = tuple(lista)
+                for fase in tramos:
+                    if (
+                        isinstance(fase.duracion_s, bool)
+                        or not isinstance(fase.duracion_s, int | float)
+                        or not math.isfinite(fase.duracion_s)
+                        or fase.duracion_s < 0
+                        or not isinstance(fase.manual, bool)
+                        or not isinstance(fase.fundamento, str)
+                        or not fase.fundamento.strip()
+                    ):
+                        raise ValueError("fase incompleta")
+                if not math.isclose(
+                    sum(f.duracion_s for f in tramos),
+                    sub.proceso_s,
+                    rel_tol=1e-9,
+                    abs_tol=1e-6,
+                ):
+                    raise ValueError(f"fases no concilian ciclo: {sub.id}")
+                fases_copia[sub.id] = tramos
+    return mapa_grupos, dotacion_copia, fases_copia
+
+
 class MotorPersonal(base.Motor):
     """Grupos FCFS de atención, dedicados por defecto; la máquina espera ocupada.
 
@@ -34,43 +79,9 @@ class MotorPersonal(base.Motor):
     ):
         """Configura grupos, dotaciones y fases de atención para cada recurso."""
         super().__init__(rutas, parque, cola_max)
-        self.grupo_por_recurso = (
-            {recurso: recurso for recurso in parque}
-            if grupo_por_recurso is None
-            else dict(grupo_por_recurso)
+        self.grupo_por_recurso, dotacion, self.fases = validar_personal(
+            rutas, parque, dotacion, fases, grupo_por_recurso
         )
-        if set(self.grupo_por_recurso) != set(parque) or set(dotacion) != set(
-            self.grupo_por_recurso.values()
-        ):
-            raise ValueError("dotacion incompleta")
-        for n in dotacion.values():
-            if isinstance(n, bool) or not isinstance(n, int) or n < 1:
-                raise ValueError("dotacion entera positiva obligatoria")
-        for ruta in rutas.values():
-            for paso in ruta:
-                for sub in paso.suboperaciones:
-                    lista = fases.get(sub.id)
-                    if not lista:
-                        raise ValueError(f"faltan fases: {sub.id}")
-                    for fase in lista:
-                        if (
-                            isinstance(fase.duracion_s, bool)
-                            or not isinstance(fase.duracion_s, int | float)
-                            or not math.isfinite(fase.duracion_s)
-                            or fase.duracion_s < 0
-                            or not isinstance(fase.manual, bool)
-                            or not isinstance(fase.fundamento, str)
-                            or not fase.fundamento.strip()
-                        ):
-                            raise ValueError("fase incompleta")
-                    if not math.isclose(
-                        sum(f.duracion_s for f in lista),
-                        sub.proceso_s,
-                        rel_tol=1e-9,
-                        abs_tol=1e-6,
-                    ):
-                        raise ValueError(f"fases no concilian ciclo: {sub.id}")
-        self.fases = fases
         self.libres = {r: list(range(n)) for r, n in dotacion.items()}
         self.peticiones = {grupo: deque() for grupo in dotacion}
         self.traza_personal = []

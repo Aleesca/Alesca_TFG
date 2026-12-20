@@ -9,6 +9,20 @@ from simulacion_estocastica.escenarios import (
     Politica,
 )
 from simulacion_estocastica.experimentos import ejecutar
+from simulacion_estocastica.personal_planta import fases_reserva
+from simulacion_estocastica.resultados import deficit_maximo, recuperacion
+
+
+def test_la_absorcion_descarta_empates_transitorios_y_agrupa_salidas_simultaneas():
+    nominal = [1, 2, 4, 4, 6]
+    parada = [2, 2, 5, 5, 6]
+    assert deficit_maximo(nominal, parada, 2, 4) == 0
+    assert deficit_maximo(nominal, parada, 2) == 2
+    assert recuperacion(nominal, parada, t_reparacion=2, intervalo_s=1).absorcion_s == 5
+    assert (
+        recuperacion(nominal, parada[:-1], t_reparacion=2, intervalo_s=1).absorcion_s
+        is None
+    )
 
 
 def _paso(recurso, proceso, piezas=1):
@@ -25,6 +39,21 @@ def test_variacion_nula_repite_el_determinista():
     (obtenido,) = ejecutar(rutas, parque, llegadas, paradas=paradas, comprobar=True)
     assert obtenido.base == esperado
     assert obtenido.fallos == 0
+
+
+def test_reanudar_una_fase_no_acorta_el_ciclo_de_la_siguiente_pieza():
+    rutas = {"CUL": (_paso("m", 10),)}
+    (resultado,) = ejecutar(
+        rutas,
+        {"m": 1},
+        [det.Llegadas("CUL", 2, 0)],
+        dotacion={"m": 1},
+        fases=fases_reserva(rutas),
+        politica=Politica(fallos=(FalloExplicito("m", 0, 3, 5),)),
+        comprobar=True,
+    )
+    assert [fin for _, _, fin in resultado.salidas_piezas["CUL"]] == [15, 25]
+    assert resultado.reserva_personal_s["m"] == 20
 
 
 def test_el_fallo_en_el_instante_de_fin_no_toma_otra_pieza():
@@ -121,3 +150,25 @@ def test_reloj_operativo_congela_en_libre_y_separa_recursos():
         tramo[2] for ops in res_op.base.intervalos.values() for tramo in ops
     )
     assert res_op.base.makespan_s == pytest.approx(ultimo_fin)
+
+
+@pytest.mark.parametrize("fallo", [False, True])
+@pytest.mark.parametrize("instante", [5, 10])
+def test_interrupcion_antes_o_al_inicio_del_trabajo_manual(fallo, instante):
+    from simulacion_estocastica.motor import MotorEstocastico
+
+    class MotorConTraslado(MotorEstocastico):
+        def _seleccionar_persona(self, grupo, nombre, indice):
+            return min(self.libres[grupo]), 10.0
+
+    rutas = {"CUL": (_paso("m", 8),)}
+    fallos = (FalloExplicito("m", 0, instante, 10),) if fallo else ()
+    motor = MotorConTraslado(
+        rutas, {"m": 1}, None, Politica(fallos=fallos),
+        horizonte_s=instante + int(fallo), dotacion={"m": 1}, fases=fases_reserva(rutas),
+    )
+    resultado = motor.correr([det.Llegadas("CUL", 1, 0)], comprobar=True)
+    intervalos = [(t["inicio_s"], t["fin_s"]) for t in resultado.traza_personal]
+    assert intervalos == ([(10, 10)] if instante == 10 else [])
+    assert resultado.reserva_personal_s["m"] == 0
+    assert resultado.base.proceso_s["m"] == 0

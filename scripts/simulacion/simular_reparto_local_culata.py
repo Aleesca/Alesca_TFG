@@ -704,6 +704,8 @@ class _EnlaceEstado:
     viaje_cargada: int = 0
     viaje_piezas: int = 0
     dest_cunas: deque = field(default_factory=deque)
+    dest_llenas: int = 0  # Incluye las reservadas hasta su retirada física.
+    estado_picos: tuple | None = None
     res_dest: int = 0
     res_dest_cero: int = 0
     dest_vacias: int = 0
@@ -1136,6 +1138,8 @@ class _SimuladorRepartoLocal:
             )
 
         for g in (1, 2):
+            if not self.enlaces[g - 1].sop_in_total or not self.estado_cnt[g][_ST_HAMB]:
+                continue
             for m in self.cncs[g]:
                 if m.estado == "LIBRE" and m.in_buf > 0:
                     m.in_buf -= 1
@@ -1310,6 +1314,9 @@ class _SimuladorRepartoLocal:
             lk = self.enlaces[li]
             fin_serie = self.procesadas[li] == self.piezas
             while True:
+                if lk.sop_out_total < (1 if fin_serie else PIEZAS_CUNA):
+                    lk._flag_dif_acopio = None
+                    break
                 piezas_disp = self._disponibles_acopio(li)
                 motivo = self._motivo_bloqueo_acopio(lk, len(piezas_disp), fin_serie)
                 if motivo == "sin_lote":
@@ -1367,6 +1374,7 @@ class _SimuladorRepartoLocal:
         lk.viaje_cargada -= 1
         lk.viaje_piezas = 0
         lk.dest_cunas.append([cantidad, self.ahora])
+        lk.dest_llenas += 1
         t_pick_v, t_haul_v, t_drop_v, t_ret_o, t_ret_d = self.tiempos_vacia[li]
         if lk.dest_vacias > 0:
             lk.dest_vacias -= 1
@@ -1446,7 +1454,9 @@ class _SimuladorRepartoLocal:
         self, li: int, lk: _EnlaceEstado, dest_ll: int
     ) -> None:
         """Programa retorno independiente de cuna vacía si el origen lo requiere."""
-        hay_cero = any(pcs == 0 for pcs, _ in lk.dest_cunas)
+        if not lk.dest_vacias:
+            return
+        hay_cero = len(lk.dest_cunas) > lk.dest_llenas
         vaciado_final = (
             self.procesadas[li] == self.piezas
             and not lk.orig_cunas
@@ -1456,7 +1466,7 @@ class _SimuladorRepartoLocal:
         necesita_retorno = (lk.orig_vacias == 0) or (
             hay_cero and (dest_ll >= PLAZAS_EXTREMO or vaciado_final)
         )
-        if lk.dest_vacias > 0 and necesita_retorno:
+        if necesita_retorno:
             lk._flag_dif_inter = None
             lk.inter_ocupado = True
             lk.inter_misiones_serie += 1
@@ -1508,6 +1518,7 @@ class _SimuladorRepartoLocal:
         lk = self.enlaces[li]
         idx = next(k for k, (pcs, _) in enumerate(lk.dest_cunas) if pcs == -qty)
         del lk.dest_cunas[idx]
+        lk.dest_llenas -= 1
         lk.en_reparto_cunas += 1
         lk.en_reparto_pcs += qty
 
@@ -1583,11 +1594,10 @@ class _SimuladorRepartoLocal:
             lk.dest_vacias += 1
         else:
             lk.res_dest_cero -= 1
-            ceros_antes = sum(1 for pcs, _ in lk.dest_cunas if pcs == 0)
+            n_antes = len(lk.dest_cunas)
             lk.dest_cunas.append([0, self.ahora])
             self._promover_vacias_dest(lk)
-            ceros_despues = sum(1 for pcs, _ in lk.dest_cunas if pcs == 0)
-            if ceros_despues > ceros_antes:
+            if len(lk.dest_cunas) > n_antes:
                 lk.retenciones_cero_dest_efectivas_serie += 1
                 if self._en_punto_ventana(self.ahora):
                     lk.retenciones_cero_dest_efectivas_ventana += 1
@@ -1713,6 +1723,9 @@ class _SimuladorRepartoLocal:
         for li in range(2):
             lk = self.enlaces[li]
             g_dst = li + 1
+            if not lk.dest_llenas:
+                lk._flag_dif_reparto = None
+                continue
             while True:
                 idx = next(
                     (k for k, (pcs, _) in enumerate(lk.dest_cunas) if pcs > 0), None
@@ -1721,33 +1734,43 @@ class _SimuladorRepartoLocal:
                     lk._flag_dif_reparto = None
                     break
                 qty, t_arr = lk.dest_cunas[idx]
+                if lk.reparto_libres == 0:
+                    self._registrar_diferido_reparto(lk, "vehiculo")
+                    break
                 cands = self._candidatos_reparto(g_dst)
-                motivo = (
-                    "vehiculo"
-                    if lk.reparto_libres == 0
-                    else ("sin_hueco" if sum(x[2] for x in cands) < qty else None)
-                )
-                if motivo is not None:
-                    self._registrar_diferido_reparto(lk, motivo)
+                if sum(x[2] for x in cands) < qty:
+                    self._registrar_diferido_reparto(lk, "sin_hueco")
                     break
                 lk._flag_dif_reparto = None
                 self._programar_mision_reparto(li, lk, idx, qty, t_arr, cands)
 
-    def _registrar_picos_ventana(self) -> None:
-        """Actualiza los picos observados dentro de la ventana de medida."""
-        ocup = self.pers_total - self.pers_libres
-        self.pers_pico_ventana = max(self.pers_pico_ventana, ocup)
-        self.cola_entrada_pico_ventana = max(
-            self.cola_entrada_pico_ventana, self.cola_entrada
+    def _actualizar_picos_enlace(
+        self, li: int, lk: _EnlaceEstado, en_ventana: bool
+    ) -> None:
+        """Actualiza picos de serie y comprueba cotas físicas del enlace ``li``."""
+        orig_ll_fis = len(lk.orig_cunas)
+        orig_ll_res = orig_ll_fis + lk.res_orig_full
+        orig_tot = orig_ll_res + lk.orig_vacias
+        dest_ll_fis = lk.dest_llenas
+        dest_ll_res = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
+        dest_vac_res = lk.dest_vacias + lk.res_dest_vacia
+        dest_tot = dest_ll_res + dest_vac_res
+        if self.comprobar:
+            if dest_ll_fis != sum(1 for pcs, _ in lk.dest_cunas if pcs != 0):
+                raise AssertionError(f"Descuadre de cunas llenas en enlace {li}")
+            if lk.total_cunas() != CUNAS_POR_ENLACE:
+                raise AssertionError(
+                    f"No se conservan las cunas físicas en enlace {li}: {lk.total_cunas()}"
+                )
+        # El primer instante de la ventana cuenta aunque la ocupación no cambie.
+        estado = (
+            en_ventana, orig_ll_fis, orig_ll_res, orig_tot, dest_ll_fis, dest_ll_res,
+            dest_vac_res, lk.base_vacias, lk.sop_out_total, lk.sop_in_total,
         )
-        for lk in self.enlaces:
-            orig_ll_fis = len(lk.orig_cunas)
-            orig_ll_res = orig_ll_fis + lk.res_orig_full
-            orig_tot = orig_ll_res + lk.orig_vacias
-            dest_ll_fis = sum(1 for pcs, _ in lk.dest_cunas if pcs != 0)
-            dest_ll_res = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
-            dest_vac_res = lk.dest_vacias + lk.res_dest_vacia
-            dest_tot = dest_ll_res + dest_vac_res
+        if estado == lk.estado_picos:
+            return
+        lk.estado_picos = estado
+        if en_ventana:
             lk.pico_orig_llenas_fisicas_ventana = max(
                 lk.pico_orig_llenas_fisicas_ventana, orig_ll_fis
             )
@@ -1767,15 +1790,6 @@ class _SimuladorRepartoLocal:
                 lk.pico_sop_in_total_ventana, lk.sop_in_total
             )
 
-    def _actualizar_picos_enlace(self, li: int, lk: _EnlaceEstado) -> None:
-        """Actualiza picos de serie y comprueba cotas físicas del enlace ``li``."""
-        orig_ll_fis = len(lk.orig_cunas)
-        orig_ll_res = orig_ll_fis + lk.res_orig_full
-        orig_tot = orig_ll_res + lk.orig_vacias
-        dest_ll_fis = sum(1 for pcs, _ in lk.dest_cunas if pcs != 0)
-        dest_ll_res = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
-        dest_vac_res = lk.dest_vacias + lk.res_dest_vacia
-        dest_tot = dest_ll_res + dest_vac_res
         lk.pico_orig_llenas_fisicas_serie = max(
             lk.pico_orig_llenas_fisicas_serie, orig_ll_fis
         )
@@ -1794,10 +1808,6 @@ class _SimuladorRepartoLocal:
         lk.pico_sop_in_total = max(lk.pico_sop_in_total, lk.sop_in_total)
         if not self.comprobar:
             return
-        sop_out = sum(m.out_buf for m in self.cncs[li])
-        sop_in = sum(m.in_buf for m in self.cncs[li + 1])
-        if sop_out != lk.sop_out_total or sop_in != lk.sop_in_total:
-            raise AssertionError(f"Descuadre de contadores de soporte en enlace {li}")
         if orig_ll_res > PLAZAS_EXTREMO or orig_tot > self.cap_extremo:
             raise AssertionError(
                 f"Rebasado ESP-OUT en enlace {li}: {orig_ll_res}/{orig_tot}"
@@ -1810,38 +1820,47 @@ class _SimuladorRepartoLocal:
             raise AssertionError(
                 f"Rebasado ESP-IN en enlace {li}: {dest_ll_res}+{dest_vac_res}={dest_tot}"
             )
-        if lk.total_cunas() != CUNAS_POR_ENLACE:
-            raise AssertionError(
-                f"No se conservan las cunas físicas en enlace {li}: {lk.total_cunas()}"
-            )
 
     def _comprobar_invariantes_globales(self) -> None:
         """Verifica límites locales, estados de máquinas y conservación de piezas."""
-        for g in range(3):
+        en_cnc = 0
+        for g, maquinas in enumerate(self.cncs):
             cnts = [0] * len(self.estado_cnt[g])
-            for m in self.cncs[g]:
+            sop_out = sop_in = 0
+            for m in maquinas:
+                sop_out += m.out_buf
+                sop_in += m.in_buf
                 if m.in_buf + m.in_res > self.cap_local or m.out_buf > self.cap_local:
                     raise AssertionError(f"Rebasado soporte local en {m.slot_id}")
                 cnts[m.estado_bucket] += 1
+            if g < len(self.enlaces) and sop_out != self.enlaces[g].sop_out_total:
+                raise AssertionError(f"Descuadre de contadores de soporte en enlace {g}")
+            if g > 0 and sop_in != self.enlaces[g - 1].sop_in_total:
+                raise AssertionError(
+                    f"Descuadre de contadores de soporte en enlace {g - 1}"
+                )
             if cnts != self.estado_cnt[g]:
                 raise AssertionError(f"Descuadre de contadores de estado en grupo {g}")
-        en_cnc = sum(sum(self.estado_cnt[g][1:]) for g in range(3))
-        en_sop = sum(lk.sop_out_total + lk.sop_in_total for lk in self.enlaces)
-        en_enlaces = sum(lk.total_piezas() for lk in self.enlaces)
-        total_pcs = (
-            self.procesadas[2] + self.cola_entrada + en_cnc + en_sop + en_enlaces
-        )
+            en_cnc += len(maquinas) - cnts[_ST_HAMB]
+        total_pcs = self.procesadas[2] + self.cola_entrada + en_cnc
+        for lk in self.enlaces:
+            total_pcs += lk.sop_out_total + lk.sop_in_total + lk.total_piezas()
         if total_pcs != self.admitidas:
             raise AssertionError(
                 f"No se conservan las piezas: {total_pcs} != {self.admitidas}"
             )
 
-    def _actualizar_picos_y_comprobar(self) -> None:
+    def _actualizar_picos_y_comprobar(self, en_ventana: bool) -> None:
         """Actualiza picos de ocupación y verifica invariantes físicos."""
-        if self._en_punto_ventana(self.ahora):
-            self._registrar_picos_ventana()
+        if en_ventana:
+            self.pers_pico_ventana = max(
+                self.pers_pico_ventana, self.pers_total - self.pers_libres
+            )
+            self.cola_entrada_pico_ventana = max(
+                self.cola_entrada_pico_ventana, self.cola_entrada
+            )
         for li, lk in enumerate(self.enlaces):
-            self._actualizar_picos_enlace(li, lk)
+            self._actualizar_picos_enlace(li, lk, en_ventana)
         if self.comprobar:
             self._comprobar_invariantes_globales()
 
@@ -1855,7 +1874,8 @@ class _SimuladorRepartoLocal:
             self.wip_cortes[k] = self.admitidas - self.procesadas[2]
             self.cola_cortes[k] = self.cola_entrada
             if k == self.ventana[0]:
-                self._registrar_picos_ventana()
+                # El estado anterior al primer evento de la ventana también cuenta.
+                self._actualizar_picos_y_comprobar(en_ventana=True)
             self.idx_corte += 1
 
         dt = self._en_ventana(self.ahora, t_next)
@@ -1882,13 +1902,12 @@ class _SimuladorRepartoLocal:
         for lk in self.enlaces:
             orig_ll_fis = len(lk.orig_cunas)
             orig_ll = orig_ll_fis + lk.res_orig_full
-            dest_ll_fis = sum(1 for pcs, _ in lk.dest_cunas if pcs != 0)
             dest_ll = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
             dest_tot = dest_ll + lk.dest_vacias + lk.res_dest_vacia
             lk.area_orig_llenas_fisicas += orig_ll_fis * dt
             lk.area_orig_llenas += orig_ll * dt
             lk.area_orig_total += (orig_ll + lk.orig_vacias) * dt
-            lk.area_dest_llenas_fisicas += dest_ll_fis * dt
+            lk.area_dest_llenas_fisicas += lk.dest_llenas * dt
             lk.area_dest_llenas += dest_ll * dt
             lk.area_dest_total += dest_tot * dt
             lk.area_base_vacias += lk.base_vacias * dt
@@ -1951,7 +1970,7 @@ class _SimuladorRepartoLocal:
             self._despachar_acopio()
             self._despachar_inter()
             self._despachar_reparto()
-            self._actualizar_picos_y_comprobar()
+            self._actualizar_picos_y_comprobar(self._en_punto_ventana(self.ahora))
 
         while self.idx_corte < len(self.cortes_k):
             k = self.cortes_k[self.idx_corte]
