@@ -26,6 +26,12 @@ DESTINO_NIVEL0 = "data/fabricacion/resultados/ensayo-capacidad-reparto-u45-nivel
 DESTINO_PERSONALIZADO = (
     "data/fabricacion/resultados/ensayo-capacidad-reparto-u45-personalizado.json"
 )
+DESTINO_CONTINUA = (
+    "data/fabricacion/resultados/capacidad-cobertura-continua-p08.json"
+)
+DESTINO_REPARTO_CONTINUA = (
+    "data/fabricacion/resultados/ensayo-capacidad-reparto-continua-u45.json"
+)
 CADENCIA_ENTRADA = 62.0
 SEMILLAS = ajuste.SEMILLAS
 RESERVA_COMPARACION = 0.01
@@ -80,7 +86,6 @@ def configurar_entradas(
     zonas: dict[str, str] | None = None,
     *,
     semilla: int,
-    relevo_lavado: bool = False,
     parque_extra: dict[str, int] | None = None,
     marcha_anticipada: tuple[str, ...] = (),
 ):
@@ -97,7 +102,6 @@ def configurar_entradas(
             permitir_ultima_carga_parcial=True,
             cola_max_extra=COLAS_CULATA,
             plazas_extra=plazas,
-            relevo_lavado=relevo_lavado,
             parque_extra=parque_extra,
         )
     )
@@ -151,12 +155,11 @@ def _preparar_politica(parque, paradas_h=None):
 
 def _correr_replica(argumentos, **cambios):
     """Ejecuta una semilla común; se invoca en proceso independiente."""
-    nombre, reparto, zonas, relevo, piezas, semilla, ventana_h = argumentos
+    nombre, reparto, zonas, piezas, semilla, ventana_h = argumentos
     entradas = configurar_entradas(
         reparto,
         zonas,
         semilla=semilla,
-        relevo_lavado=relevo,
         **cambios,
     )
     if nombre == "continuidad":
@@ -194,7 +197,6 @@ def correr_caso(
     *,
     cadencia_evaluacion: float,
     zonas: dict[str, str] | None = None,
-    relevo_lavado: bool | None = None,
 ):
     """Corre las réplicas emparejadas y devuelve solo el resultado de capacidad."""
     return correr_casos(
@@ -203,7 +205,6 @@ def correr_caso(
         semillas,
         cadencia_evaluacion=cadencia_evaluacion,
         zonas=zonas,
-        relevo_lavado=relevo_lavado,
         procesos=len(semillas),
     )[nombre]
 
@@ -215,7 +216,6 @@ def correr_casos(
     *,
     cadencia_evaluacion: float,
     zonas: dict[str, str] | None = None,
-    relevo_lavado: bool | None = None,
     procesos: int,
 ):
     """Reparte todos los pares caso y semilla en una sola cola de procesos."""
@@ -226,14 +226,14 @@ def correr_casos(
         raise ValueError("El ensayo necesita llegadas hasta al menos la hora 24")
     ventana_h = (VENTANA_INICIO_H, fin_h)
     entradas = {
-        nombre: _opciones_caso(nombre, reparto, zonas, relevo_lavado)
+        nombre: _opciones_caso(nombre, reparto, zonas)
         for nombre, reparto in casos.items()
     }
     resultados = {nombre: {} for nombre in casos}
     with ProcessPoolExecutor(max_workers=procesos) as executor:
         futuros = {
             executor.submit(
-                _correr_replica, (nombre, *opciones, piezas, semilla, ventana_h)
+                _correr_replica, (nombre, *opciones, piezas, semilla, ventana_h),
             ): nombre
             for nombre, opciones in entradas.items()
             for semilla in semillas
@@ -250,16 +250,14 @@ def correr_casos(
     }
 
 
-def _opciones_caso(nombre, reparto, zonas, relevo_lavado):
+def _opciones_caso(nombre, reparto, zonas):
     if zonas is None and nombre in ("propuesto", "continuidad"):
         zonas = diseno.ZONA_POR_RECURSO
-    if relevo_lavado is None:
-        relevo_lavado = nombre != "actual" and diseno.RELEVO_LAVADO
-    return reparto, zonas, relevo_lavado
+    return reparto, zonas
 
 
 def _resumir_caso(
-    nombre, reparto, zonas, relevo_lavado, piezas, semillas, ventana_h,
+    nombre, reparto, zonas, piezas, semillas, ventana_h,
     resultados, cadencia_evaluacion,
 ):
     replicas = [
@@ -284,10 +282,9 @@ def _resumir_caso(
             reparto,
             zonas,
             semilla=semillas[0],
-            relevo_lavado=relevo_lavado,
         )[3]["dotacion"],
         "zonas": zonas or {},
-        "relevo_cul03": relevo_lavado,
+        "regimen_pausas": "cobertura_continua",
         "politica": "máquinas A_T=98 % del contraste anual cov4; preventivo cov4, reparto mecánico 70/30",
         "colas_y_plazas_culata": {"colas": COLAS_CULATA, "plazas": PLAZAS_CULATA},
         "cadencia_entrada_saturada_pz_h": CADENCIA_ENTRADA,
@@ -322,7 +319,7 @@ def ejecutar(
     piezas: int,
     semillas: tuple[int, ...],
     casos: tuple[str, ...],
-    destino=DESTINO,
+    destino=DESTINO_REPARTO_CONTINUA,
 ):
     if piezas < 1800:
         raise ValueError("Se necesitan al menos 1.800 entradas por familia")
@@ -341,7 +338,11 @@ def ejecutar(
             semillas,
             cadencia_evaluacion=54.1 if nombre == "actual" else diseno.CADENCIA,
         )
-    if destino == DESTINO and (
+    if destino == DESTINO:
+        raise ValueError(
+            f"{DESTINO} es un registro histórico de ocho oleadas y no admite escritura con cobertura continua"
+        )
+    if destino == DESTINO_REPARTO_CONTINUA and (
         piezas != 36000 or semillas != SEMILLAS or set(casos) != set(REPARTOS)
     ):
         destino = DESTINO_PERSONALIZADO
@@ -372,7 +373,11 @@ def main():
         help="objeto JSON recurso -> grupo para zonas personalizadas",
     )
     p.add_argument("--cadencia-evaluacion", type=float, default=54.1)
-    p.add_argument("--relevo-cul03", action="store_true")
+    p.add_argument(
+        "--continua",
+        action="store_true",
+        help="reparto adoptado con cobertura continua; guarda en capacidad-cobertura-continua-p08.json",
+    )
     a = p.parse_args()
     if a.reparto_json:
         reparto = json.loads(a.reparto_json.read_text(encoding="utf-8"))
@@ -390,13 +395,23 @@ def main():
             semillas,
             cadencia_evaluacion=a.cadencia_evaluacion,
             zonas=zonas,
-            relevo_lavado=a.relevo_cul03,
         )
         informe = {"casos": {"personalizado": fila}, "semillas_comunes": list(semillas)}
         destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO_PERSONALIZADO
         datos.save(destino, informe, ensure_ascii=False, indent=2)
+    elif a.continua:
+        destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO_CONTINUA
+        informe = ejecutar(
+            piezas=1800 if a.nivel0 else a.piezas,
+            semillas=(a.semillas[0],) if a.nivel0 else tuple(a.semillas),
+            casos=("propuesto",),
+            destino=destino,
+        )
+        if not a.nivel0:
+            informe = informe["casos"]["propuesto"]
+            datos.save(destino, informe, ensure_ascii=False, indent=2)
     else:
-        destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO
+        destino = DESTINO_NIVEL0 if a.nivel0 else DESTINO_REPARTO_CONTINUA
         informe = ejecutar(
             piezas=1800 if a.nivel0 else a.piezas,
             semillas=(a.semillas[0],) if a.nivel0 else tuple(a.semillas),

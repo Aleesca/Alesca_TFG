@@ -183,7 +183,9 @@ def _cobertura(mantenimiento, reparto_mec, semilla):
     }
 
 
-def simular_anual(especificacion, cola_max_extra=None, plazas_extra=None, relevo_lavado=False):
+def simular_anual(
+    especificacion, cola_max_extra=None, plazas_extra=None,
+):
     """Simula el año completo de una trayectoria con los cupos del criterio."""
     cadencia, mantenimiento, reparto, semilla = especificacion
     rutas, parque, _, opciones = piloto._entradas(
@@ -195,7 +197,6 @@ def simular_anual(especificacion, cola_max_extra=None, plazas_extra=None, relevo
         permitir_ultima_carga_parcial=True,
         cola_max_extra=cola_max_extra,
         plazas_extra=plazas_extra,
-        relevo_lavado=relevo_lavado,
     )
     takt = 3600.0 / cadencia
     # A_T = 98 % en las máquinas; las averías las atiende la cobertura de turno.
@@ -233,6 +234,7 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         raise RuntimeError("La línea no vació antes de terminar el cierre de agosto")
     detalle = resultado["mantenimiento_detalle"]
     return {
+        "regimen_pausas": resultado["regimen_pausas"],
         "cadencia_pz_h": cadencia,
         "mantenimiento": mantenimiento,
         "reparto_mec": reparto,
@@ -485,33 +487,41 @@ def analizar(trayectorias):
 
 
 def main():
-    """Simula las trayectorias que falten, analiza y publica en SQLite."""
+    """Simula las trayectorias que falten en cobertura continua sin sobrescribir el registro histórico."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--procesos", default=PROCESOS_MAX, type=int)
     p.add_argument("--rehacer-des", action="store_true")
+    p.add_argument("--destino", required=True, help="clave SQLite distinta del registro histórico")
     a = p.parse_args()
     if not 1 <= a.procesos <= PROCESOS_MAX:
         p.error(f"--procesos admite de 1 a {PROCESOS_MAX}")
+    if a.destino == DESTINO:
+        raise ValueError(
+            f"{DESTINO} es un registro histórico de ocho oleadas y no admite sobrescritura con cobertura continua"
+        )
 
     claves = {clave_de(e) for e in ESPECIFICACIONES}
     trayectorias = {}
-    if not a.rehacer_des and datos.exists(DESTINO):
-        guardadas = datos.load(DESTINO, pointer="/des_anual")
+    if not a.rehacer_des and datos.exists(a.destino):
+        guardadas = datos.load(a.destino, pointer="/des_anual")
         trayectorias = {k: t for k, t in guardadas.items() if k in claves}
     pendientes = [e for e in ESPECIFICACIONES if clave_de(e) not in trayectorias]
     if pendientes:
         with ProcessPoolExecutor(max_workers=a.procesos) as ejecutor:
-            tareas = {ejecutor.submit(simular_anual, e): e for e in pendientes}
+            tareas = {
+                ejecutor.submit(simular_anual, e): e
+                for e in pendientes
+            }
             for tarea in as_completed(tareas):
                 clave = clave_de(tareas[tarea])
                 trayectorias[clave] = tarea.result()
-                datos.save(DESTINO, analizar(trayectorias), ensure_ascii=False)
+                datos.save(a.destino, analizar(trayectorias), ensure_ascii=False)
                 print(
                     f"{clave}: {horas_necesarias(trayectorias[clave]):.2f} h",
                     flush=True,
                 )
     informe = analizar(trayectorias)
-    datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
+    datos.save(a.destino, informe, ensure_ascii=False, indent=2)
     print(informe.get("seleccion"))
 
 

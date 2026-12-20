@@ -1,10 +1,11 @@
 """Balance de bastidores de preforma en ALM-ENT con citas, muelles y cola real.
 
-Cruza las colas horarias de las trayectorias anuales con las entregas del DES de
-muelles y la liberación de calidad. Con ``--rehacer`` repite trayectorias y cortes;
-con ``--cortes``, solo los cortes de suministro; con ``--completar``, simula solo
-las trayectorias y cortes ausentes en una misma tanda de procesos y actualiza
-``plazo-reparto-u45.json`` y ``reposicion-u45.json`` sin repetir años base.
+Cruza las colas horarias de las trayectorias anuales en cobertura continua con las
+entregas del DES de muelles y la liberación de calidad, comprobando cada año contra
+``plazo-cobertura-continua-u45.json`` y publicando en
+``reposicion-cobertura-continua-u45.json``. Con ``--rehacer`` repite trayectorias y
+cortes; con ``--cortes``, solo los cortes de suministro. El registro histórico de
+oleadas ``reposicion-u45.json`` permanece congelado y no admite escritura.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_reposicion_u45.py
@@ -14,6 +15,7 @@ import argparse
 import math
 import time
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 
 import numpy as np
 
@@ -21,9 +23,11 @@ import almacen_datos as datos
 import dimensionar_ajuste_minimo_u45 as ajuste
 import dimensionar_muelles_des_u45 as muelles
 import reparto_u45 as diseno
+import validar_plazo_cobertura_continua_u45 as continua
 import validar_plazo_reparto_u45 as plazo
 
 DESTINO = "data/fabricacion/resultados/reposicion-u45.json"
+DESTINO_CONTINUA = "data/fabricacion/resultados/reposicion-cobertura-continua-u45.json"
 # Tramo ALM-ENT -> primera máquina de cada familia en el piloto.
 COLAS = {"culata": ("CUL", 1, 1), "tapa": ("TAP", 1, 1), "cigüeñal": ("CIG", 1, 1)}
 MIN_DIA = muelles.JORNADA_MIN
@@ -86,13 +90,13 @@ class MotorConCola(ajuste.piloto.MotorPiloto):
         self._anotar(clave, antes)
 
 
-def trayectoria(tarea):
+def trayectoria(tarea, **cambios):
     """Simula una trayectoria una vez y devuelve su fila de plazo y su cola horaria."""
     motor = ajuste.piloto.MotorPiloto
     ajuste.piloto.MotorPiloto = MotorConCola
     inicio = time.perf_counter()
     try:
-        clave, fila = plazo.simular(tarea)
+        clave, fila = plazo.simular(tarea, **cambios)
     finally:
         ajuste.piloto.MotorPiloto = motor
     ci, re = (int(s / 3600) for s in ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"])
@@ -129,38 +133,42 @@ def _tareas_peor(desabastecimiento):
     return [(*peor[:3], cortes) for cortes in CORTES_PEOR]
 
 
-def _simular(pool, trayectorias, guardados):
+def _simular(pool, trayectorias, guardados, **cambios):
     """Simula las trayectorias pedidas y los cortes que no estén en ``guardados``."""
     def lanzar(tareas, hechos):
-        return [pool.submit(con_desabastecimiento, t) for t in tareas if clave_desabastecimiento(t) not in hechos]
+        return [
+            pool.submit(partial(con_desabastecimiento, **cambios), t)
+            for t in tareas
+            if clave_desabastecimiento(t) not in hechos
+        ]
 
     fut_j30 = lanzar(_tareas_cortes(), guardados)
-    fut_tray = [pool.submit(trayectoria, t) for t in trayectorias]
+    fut_tray = [pool.submit(partial(trayectoria, **cambios), t) for t in trayectorias]
     cortes = guardados | dict(f.result() for f in fut_j30)
     cortes |= dict(f.result() for f in lanzar(_tareas_peor(cortes), cortes))
     return [f.result() for f in fut_tray], cortes
 
 
-def rehacer(*, solo_cortes=False, completar=False):
-    """Repite trayectorias y cortes; con ``completar``, solo añade lo pendiente."""
-    guardadas = datos.load(DESTINO, pointer="/trayectorias") if completar or solo_cortes else None
-    faltan = _tareas_trayectorias()
-    if completar:
-        faltan = [t for t in faltan if plazo.clave_caso(*t[:3]) not in guardadas["casos"]]
-    elif solo_cortes:
-        faltan = []
+def _comprobar_continua(filas):
+    """Las trayectorias con cola horaria deben dar el margen y los déficits del registro de cobertura continua."""
+    referencia = datos.load(continua.DESTINO, pointer="/casos")
+    for clave, fila in filas.items():
+        if any(fila[c] != referencia[clave][c] for c in ("margen_h", "deficit_liberadas")):
+            raise ValueError(f"{clave} no coincide con {continua.DESTINO}")
+
+
+def rehacer(*, solo_cortes=False):
+    """Repite trayectorias y cortes en cobertura continua sobre ``DESTINO_CONTINUA``."""
+    guardadas = datos.load(DESTINO_CONTINUA, pointer="/trayectorias") if solo_cortes else None
+    faltan = [] if solo_cortes else _tareas_trayectorias()
     inicio = time.perf_counter()
     with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-        res_tray, cortes = _simular(pool, faltan, guardadas["desabastecimiento"] if completar else {})
-    nuevas_filas = {k: fila for k, fila, _ in res_tray}
-    nuevas_tray = {k: info for k, _, info in res_tray}
-    if completar:
-        if nuevas_filas:
-            plazo.guardar(datos.load(plazo.DESTINO, pointer="/casos"), nuevas_filas)
-        return {**guardadas, "casos": {**guardadas["casos"], **nuevas_tray}, "desabastecimiento": cortes}
+        res_tray, cortes = _simular(pool, faltan, {})
     if solo_cortes:
         return {**guardadas, "desabastecimiento": cortes}
-    plazo.guardar({}, nuevas_filas)
+    nuevas_filas = {k: fila for k, fila, _ in res_tray}
+    nuevas_tray = {k: info for k, _, info in res_tray}
+    _comprobar_continua(nuevas_filas)
     return {
         "procesos": ajuste.PROCESOS_MAX,
         "duracion_total_s": time.perf_counter() - inicio,
@@ -484,9 +492,9 @@ def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
     }
 
 
-def analizar(trayectorias):
+def analizar(trayectorias, origen=plazo.DESTINO):
     """Cruza las colas anuales con los muelles y barre el plazo de reposición."""
-    reserva = datos.load(plazo.DESTINO, pointer="/reserva_culata")
+    reserva = datos.load(origen, pointer="/reserva_culata")
     corrientes = {
         c["id"]: c["bastidores"]
         for c in datos.load(
@@ -500,7 +508,7 @@ def analizar(trayectorias):
         "tapa": corrientes["preformas_tapa"],
         "cigüeñal": corrientes["preformas_ciguenal"],
     }
-    huecos = datos.load(plazo.DESTINO, pointer="/alm_ent/huecos_netos") - sum(
+    huecos = datos.load(origen, pointer="/alm_ent/huecos_netos") - sum(
         n for c, n in corrientes.items() if c.startswith("vacios_terminado")
     )
     descargas = retrasos_descarga()
@@ -625,21 +633,14 @@ if __name__ == "__main__":
     grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument("--rehacer", action="store_true")
     grupo.add_argument("--cortes", action="store_true")
-    grupo.add_argument(
-        "--completar",
+    parser.add_argument(
+        "--continua",
         action="store_true",
-        help="simula solo las trayectorias y cortes ausentes y actualiza plazo y reposición",
+        help="alias compatible; el régimen vigente opera siempre en cobertura continua",
     )
     args = parser.parse_args()
-    if args.completar:
-        # Solo añade los casos: el resto del análisis se rehace sin flags.
-        guardado = datos.load(DESTINO)
-        guardado["trayectorias"] = rehacer(completar=True)
-        guardado["margen_por_corte"] = resumir_cortes(guardado["trayectorias"]["desabastecimiento"])
-        datos.save(DESTINO, guardado, ensure_ascii=False)
+    if args.rehacer or args.cortes or args.continua:
+        trayectorias = rehacer(solo_cortes=args.cortes and not args.continua)
     else:
-        if args.rehacer or args.cortes:
-            trayectorias = rehacer(solo_cortes=args.cortes)
-        else:
-            trayectorias = datos.load(DESTINO, pointer="/trayectorias")
-        datos.save(DESTINO, analizar(trayectorias), ensure_ascii=False)
+        trayectorias = datos.load(DESTINO_CONTINUA, pointer="/trayectorias")
+    datos.save(DESTINO_CONTINUA, analizar(trayectorias, continua.DESTINO), ensure_ascii=False)

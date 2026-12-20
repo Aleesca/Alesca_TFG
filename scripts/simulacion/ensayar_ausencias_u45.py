@@ -29,7 +29,7 @@ def ejecutar(*, nivel0, procesos):
             print(f"{len(pendientes)} dotaciones × {len(semillas)} semillas", flush=True)
             casos.update(ensayo.correr_casos(
                 pendientes, piezas, semillas, cadencia_evaluacion=diseno.CADENCIA,
-                zonas=diseno.ZONA_POR_RECURSO, relevo_lavado=diseno.RELEVO_LAVADO,
+                zonas=diseno.ZONA_POR_RECURSO,
                 procesos=procesos,
             ))
 

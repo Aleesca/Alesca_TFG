@@ -103,7 +103,7 @@ def _saturar(tarea):
     retirada, atencion, semilla = tarea
     dotacion, zonas, cambios = _entradas(retirada, atencion)
     _, familias = ensayo._correr_replica(
-        ("parque", dotacion, zonas, diseno.RELEVO_LAVADO, PIEZAS, semilla, VENTANA_H),
+        ("parque", dotacion, zonas, PIEZAS, semilla, VENTANA_H),
         **cambios,
     )
     return {f: x["caudal_pz_h"] for f, x in familias.items()}
@@ -203,7 +203,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--procesos", type=int, default=14)
     parser.add_argument("--solo-robustez", action="store_true")
+    parser.add_argument("--destino", required=True, help="clave SQLite distinta del registro histórico")
     args = parser.parse_args()
-    informe = datos.load(DESTINO) if args.solo_robustez else ejecutar(args.procesos)
+    if args.destino == DESTINO:
+        raise ValueError(
+            f"{DESTINO} es un registro histórico de ocho oleadas y no admite sobrescritura con cobertura continua"
+        )
+    informe = datos.load(args.destino) if args.solo_robustez else ejecutar(args.procesos)
     informe["robustez_op90"] = robustez(args.procesos)
-    datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
+    datos.save(args.destino, informe, ensure_ascii=False, indent=2)

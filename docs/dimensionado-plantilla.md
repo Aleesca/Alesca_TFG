@@ -1,12 +1,57 @@
 # Dimensionado de la plantilla de la simulación
 
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
-y **plantilla total en nómina**. Para `U-45` se adoptan
-**89 personas por turno**, con [79 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
+y **plantilla total en nómina**. La referencia automática de `U-45` requiere
+**89 puestos simultáneos**, con [79 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
 y diez indirectos tras la [automatización intralogística](intralogistica-automatizada.md)
 y el [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4).
-El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina
+La [cobertura de pausas](#relevistas-de-pausa) añade 35 personas por turno
+en la propuesta por zonas.
+El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina de partida
 día a día sobre los 235 días productivos de Tarancón en 2025.
+
+Para estudiar el encaje de la plantilla ampliada, el
+[cálculo conjunto](../scripts/plantilla/conciliar_estructura_u45.py)
+combina los [mandos](mandos-turno.md), la [ingeniería](ingenieria-planta.md)
+y los [servicios generales](servicios-planta.md). En su salida, cada clave de
+`/casos` indica la carga de ingeniería, los mandos por turno y la modalidad
+de limpieza. El [contraste de presencia](../scripts/distribucion_planta/conciliar_dotacion_p07.py)
+parte de `base_10_externa` y
+`base_10_propia` con los mismos espacios de trabajo y descanso.
+Los escenarios de seis mandos permiten comprobar cuánto depende la
+ocupación de la supervisión elegida.
+
+Las puntas se calculan por separado. De 09:00 a 13:00 pueden coincidir
+oficinas, visitas y taller. De 14:00 a 16:00 sigue el personal de oficina
+con el turno de tarde. Por la noche se mantienen limpieza y vigilancia.
+El [encaje en planta](distribucion-planta.md#encaje-de-la-plantilla-ampliada)
+estudia por separado el intercambio y el refuerzo temporal de arranque.
+Las contratas de intervención puntual requieren comprobar su coincidencia.
+
+**Conciliación por turno.** En la salida del contraste, bajo
+`casos/<flota>/<limpieza>`, se retiran los titulares y relevistas de
+conducción de P02 y se incorpora cada grupo de P05 una sola vez. Las claves
+`competencias_p02_sin_conductores` y `competencias_manutencion` identifican
+quién puede dar el relevo. Los diez mandos se añaden al taller. El coordinador
+ya está incluido. Se contrasta la nómina con la demanda de taquillas de P07
+sumando oficinas y excluyendo la limpieza contratada. Vigilancia, visitas y
+personal de la contrata cuentan para presencia, fuera de la nómina propia.
+
+Para presupuestar las retráctiles tripuladas se comparte el relevo entre ENT y
+PT, cuyo [recorrido cabe](costes-manutencion.md). Con limpieza externa se
+requieren 93 titulares de taller y 37 relevistas por turno, más diez mandos,
+y 522 personas en nómina incluida la oficina
+(`tripulado_2_residuales_4_almacen/externa`). Los aforos de mañana,
+tarde y noche de `aforo_por_turno` coinciden con P07 en ambas modalidades
+de limpieza. La contrata presta el servicio previsto con dos personas por
+la mañana y una por la tarde y por la noche. Su plantilla real se desconoce.
+
+El cuadrante de titulares y los calendarios de relevistas y mandos comprueban
+por separado turnos, descansos y disponibilidad de días para vacaciones.
+El encaje numérico no asigna las fechas de disfrute ni prueba que haya un
+sustituto habilitado ante cada baja. Tampoco asigna las entregas de cada
+competencia a los ocho grupos de acceso. Una ausencia de relevista puede
+afectar sucesivamente a todos los puestos de su secuencia.
 
 Para avanzar con el modelo existe además una **cobertura conservadora
 ejecutable H-RES-01**: reserva personas durante todo el ciclo y la preparación,
@@ -73,8 +118,105 @@ factible ni acumulable entre familias sin polivalencia interfamilia. Las
 para `300.000` buenas ([rendimiento](rendimiento-produccion.md#extrapolación-estadística-al-programa-de-900000-buenas)).
 Las averías se modelan por VDI 3423 en simulación y no entran en el denominador
 humano. La fracción manual `f = 0,85` (adoptada en tapa y solo sensibilidad en
-cigüeñal y culata) se aplica una sola vez y habrá de conciliarse con los
-descansos en calendario definitivo.
+cigüeñal y culata) se conserva como reserva en la cota de carga. En el
+[piloto cubierto](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
+se imputan las fases y desplazamientos reales del modelo. No se aplica otro
+15 % al turno ni se descuentan los 40 minutos (`10+20+10`) de pausa del puesto atendido.
+
+## Descanso y rotación dentro del turno
+
+Para el taller de mecanizado de Tarancón se toma el
+[Convenio del Metal de Cuenca 2025–2028, art. 26](https://www.asprometal.es/convenios_colectivos/16/582-ConvenioCuenca2025-2028.pdf#page=7).
+En jornada continuada de más de seis horas establece 15 minutos de descanso
+para adultos. El máximo anual de trabajo efectivo es de 1.774 horas hasta
+2027 y de 1.770 en 2028. El [Estatuto de los Trabajadores, arts. 34.4 y 36.5](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34)
+remite el cómputo efectivo al convenio o contrato y exige adaptar el ritmo
+de trabajo, en particular al organizar los descansos. El art. 26 no declara
+efectiva la pausa. El estudio presupone pactar **40 minutos computables**
+dentro de las ocho horas, en tres pausas de **10 + 20 + 10 minutos**, y
+carga el turno completo al límite anual. Ninguna pausa cae en los primeros
+ni en los últimos 40 minutos del turno. Es una decisión de estudio por
+ergonomía. El solape presencial se contabiliza aparte para quienes lo realizan.
+
+El reparto sigue la práctica de automoción. El [XX Convenio de SEAT, arts. 104 y 106](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-15862)
+fija 40 minutos por jornada de ocho horas en dos periodos de 10 y uno de 20.
+Los excluye de los primeros y últimos 40 minutos de presencia y, con relevo,
+admite excepcionalmente dos de 20. El [IX Convenio de Volkswagen Navarra, arts. 99 y 103](https://volkswagen.industria.ccoo.es/a2d687a4aef1845df935977b1c53d432000060.pdf)
+usa el mismo 10 + 10 + 20 y limita a 6 + 1 personas el grupo de rotación. En el
+[convenio de Stellantis Zaragoza, art. 45](https://www.stellantis.com/content/dam/stellantis-corporate/public-disclosures/es/saragoza/15_Convenio_Colectivo_2023-2027_VDEF_NUEVO_ART_45.pdf)
+un «pausero» cubre cuatro pausas que suman 35 minutos. El [convenio de Renault España 2026–2028](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-17751)
+distingue presencia y trabajo real en su art. 11. Esos acuerdos ilustran
+cómo organizar la continuidad. No obligan en Tarancón.
+
+La [NTP 916 del INSST, apdo. 3](https://www.insst.es/documents/94886/7823945/916w.pdf/f558c864-1df9-4e42-ad11-7db78b6a7a35?version=1.1&t=1727337282106&download=true)
+recomienda no acumular los descansos al principio ni al final de la jornada.
+Con repetitividad prefiere pausas cortas y frecuentes, como la UNE-EN ISO
+10075-2 que cita. La [evaluación de tareas repetitivas del INSST](https://www.insst.es/documents/94886/509319/Tareas+repetitivas+2_evaluacion.pdf/5a8f09f0-6ebf-406d-be55-36ca53c4e18d)
+con OCRA considera aceptables 10 minutos de recuperación por hora. Tres
+pausas cubren más horas que una sola, pero no todas. Para acreditar la
+recuperación hace falta la exposición de cada puesto. Se desconoce si el
+ciclo automático la aporta.
+
+La [Ley de Prevención, arts. 15 y 16](https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292#a15)
+obliga a evaluar el riesgo y a reducir la monotonía y la repetición.
+El [RD 487/1997, art. 3 y anexo](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8670#a3)
+prioriza evitar la manipulación manual de cargas. El peso de la pieza
+no permite deducir la fuerza que soporta quien guía una cuna asistida.
+El [INSST](https://www.insst.es/materias/riesgos/riesgos-ergonomicos/carga-fisica/trabajos-repetitivos)
+orienta la evaluación de la repetición. Para cada mano faltan las acciones
+por minuto, fuerza de agarre y empuje, ángulos y tiempo en postura,
+duración acumulada y recuperación efectiva durante el turno.
+
+Como referencias técnicas, el catálogo AENORmas identifica como vigentes
+[UNE-EN 1005-5:2007](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/?title=1005-5&activeTab=tabs.standards&searchMode=catalog)
+para la manipulación repetitiva de alta frecuencia en máquinas e
+[ISO 11228-3:2026](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/?title=11228-3&activeTab=tabs.standards&searchMode=catalog)
+para movimientos y esfuerzos repetitivos de las extremidades superiores.
+La consulta de catálogo confirma edición y objeto; la aplicación cuantitativa
+del método con datos medidos de exposición queda fuera del alcance digital del
+TFG (véase el alcance cerrado al final de [Exposición por operación](#exposición-por-operación)).
+
+### Exposición por operación
+
+La tabla identifica qué observar en las [rutas de fabricación](rutas-fabricacion.md).
+Las cargas son hipótesis para el diseño del puesto. La duración del ciclo
+automático solo permite recuperar si la persona no atiende otra máquina
+ni mantiene una postura forzada.
+
+| Operación | Ritmo, esfuerzo y postura que deben comprobarse | Recuperación o cambio que se debe contrastar |
+|---|---|---|
+| CUL-R, TAP-R y OP-10 | Lotes de recepción, alcance al bastidor, empuje de cuna y agarre de calibres en los controles | Separar manipulación y registro, medir la concentración de llegadas |
+| CUL-01, bruto, A y cierres | Cambios de amarre e inversión, alcance de hombro y flexión de tronco al posicionar, llamadas de varias máquinas | Comprobar la asistencia al giro y las llamadas durante el ciclo |
+| CUL-02 | Desbarbado por pieza, presión de herramienta, desviación de muñeca y cuello inclinado | Alternar con inspección asistida si permite soltar la herramienta y apoyar el antebrazo |
+| CUL-03 | Carga y descarga sucesivas de cuatro cámaras, empuje, alcance y giro hacia la cuna | Comprobar coincidencias entre cámaras y conservar ambos puestos |
+| CUL-04 | Inspección por pieza, pinza fina, atención visual y cuello fijo | Alternar postura y distancia visual, comprobar el apoyo de la pieza |
+| TAP-01 | Posicionamiento en útil y comprobación de cada amarre, alcance repetido entre centros | Distinguir cambio automático de herramienta y tiempo realmente libre |
+| TAP-02 | Rascado del contorno y bocas, presión y repetición de mano y antebrazo | Priorizar útil de sujeción y alternar con registro sin agarre sostenido |
+| TAP-03 | Cesta de cuatro, esfuerzo al empujar y alcance al fondo, trabajo por ráfagas | Verificar masa de la cesta cargada y ayuda de transferencia |
+| TAP-04 | Calibrado, identificación y protección por pieza, pinza y flexión cervical | El paso desde desbarbado puede mantener la carga de muñeca |
+| OP-20, OP-60 y OP-110 | Cambios de garras, referencias y controles en centros compartidos, fuerza de fijación y giro de tronco | Cambiar de programa de taladrado mantiene el mismo gesto |
+| OP-30/40/50 y OP-100 | Amarre continuo en el primer centro y nuevo apoyo en extremos, alcance sobre luneta y pinzas | Medir las intervenciones por amarre, sin contar tres cargas por el ciclo continuo |
+| OP-70 y OP-80 | Útil de inducción y cestas de horno, empuje, calor y vigilancia por lote | Exigir relevo térmico habilitado y evaluar calor y recuperación fuera de la zona |
+| OP-90/95 | Colocación, verificación de acabado y eventual repaso, precisión de manos y cuello | Registrar frecuencia de repaso y posibilidad de apoyo durante la medición |
+| OP-120 | Desbarbado, lavado e inspección con boroscopio, agarre y fijación visual repetidos | Separar manejo de herramienta y observación con apoyo |
+| OP-130 | Posicionamiento en rodillos y correcciones variables, empuje y alcance | Comprobar asistencia y frecuencia de corrección |
+| OP-140 | Control, marcaje y protección por pieza, repetición de mano y postura de pie | Alternar con trazabilidad si cambia la postura y libera la mano |
+| Laboratorio y verificación | Muestreo e inspección, precisión, pinza y visión próxima | No encadenar dos controles equivalentes como recuperación |
+| Mantenimiento y utillaje | Averías y cambios, pares de apriete, cargas y acceso en posturas restringidas | Distinguir intervención segura, disponibilidad de guardia y pausa libre |
+| Conducción y coordinación | Vibración y giro cervical en maniobras, marcha y atención a avisos en coordinación | Descargar la responsabilidad antes de abandonar el servicio |
+
+Se propone ensayar bloques de 40–50 minutos solo entre personas habilitadas.
+Por ejemplo, en culata se contrastaría el paso de desbarbado a inspección
+apoyada y en tapa el de rascado a registro. La tarea receptora debe tener
+trabajo disponible y descargar el grupo muscular expuesto. En cigüeñal se
+mantiene la competencia térmica y no se cambia a mitad de una maniobra.
+Una rotación exige entregar ambos puestos antes del intercambio. Si exige
+un tercero ya ocupado en una pausa, se aplaza. El cuadrante no acredita
+esas rotaciones adicionales ni las cuenta como descanso. **Alcance cerrado:**
+el TFG fija el régimen `10+20+10` (`40 min/turno`) y esta propuesta de bloques
+de `40–50 min`; la evaluación cuantitativa según `UNE-EN 1005-5`,
+`ISO 11228-3` u `OCRA` exige medición física en puesto y queda explícitamente
+fuera del alcance digital.
 
 ## Cálculos ejecutados y suficiencia por familia
 
@@ -149,10 +291,11 @@ camiones tampoco entran en esa nómina: se contratan como servicio y se valoran 
 El cigüeñal limita el plazo por personal, porque sus
 [máquinas admiten más](criterio-modelado-evaluacion.md#margen-anual-por-familia).
 Con dos personas en cada puesto, la segunda de `OP-20` (un solo torno) no añade
-capacidad y `OP-60/110` va justa. Juntas, las cuatro suben la media saturada de
-cigüeñal de `56,22` a `57,14 pz/h`, con un mínimo de `56,91`
-(`ensayo-capacidad-reparto-u45.json#/casos/propuesto`; la cifra anterior es del
-mismo ensayo con el reparto 2 + 2). No cambian los puestos ni la nómina. Las
+capacidad y `OP-60/110` va justa. Juntas, las cuatro suben la media saturada de cigüeñal de `56,33` a
+`57,99 pz/h` (mínimo de `56,05` a `57,36`) con cobertura continua, del reparto
+de partida al vigente
+(`ensayo-capacidad-reparto-continua-u45.json#/casos/{actual,propuesto}`). No cambian
+los puestos ni la nómina. Las
 otras uniones ensayadas dieron menos y traer un puesto fijo de culata subía el
 riesgo con bajas.
 
@@ -185,10 +328,11 @@ La unida conserva la admisión y la reserva con una baja y las pierde con dos
 (`/casos/CIG_OP20_60_110=1` y `=2`). Una sustitución aislada desde ella deja la
 misma dotación efectiva que una baja en esa zona.
 
-El cuadrante aplica primero las reservas del rol con la competencia del
+El cuadrante de partida aplica primero las reservas del rol con la competencia del
 puesto. Después puede pasar personal habilitado de `CUL` a lavado y reasignar
-en ambos sentidos entre `CUL` y `REC-AL` o entre `REC-AL` y `TAP`. Mantiene un operario de `CUL`
-habilitado para el relevo de pausas de `CUL-03`. En cigüeñal, si las cuatro
+en ambos sentidos entre `CUL` y `REC-AL` o entre `REC-AL` y `TAP`; en cobertura
+continua, las pausas de `CUL-03` las cubren relevistas dedicados y `CUL` solo
+respalda las ausencias de lavado. En cigüeñal, si las cuatro
 personas de la zona unida están presentes, una puede sustituir una baja en otra
 zona. Todo el personal de cigüeñal se habilita en `OP-20` y `OP-60/110`; la zona
 térmica sigue restringida a cinco personas por equipo. En `OP-20` eso pasa de
@@ -315,8 +459,9 @@ ponderados) y estima el preventivo sobre **`104` activos** (`79` máquinas,
 preventivo autónomo de nivel 1 y TUS/CFD). Resultan **`4.148,5 h/año`** en
 turno L–V y **`4.844,0 h/año`** fuera de turno, `8.992,5 h/año` en total.
 Los tiempos por vehículo son una hipótesis de cobertura. El correctivo de
-la simulación se limita a las máquinas y queda pendiente cerrar las tareas
-de reparación de los vehículos y el apoyo del proveedor.
+la simulación se limita a las máquinas; las tareas reales de reparación de los
+vehículos y el alcance de apoyo del proveedor no se han consultado a
+fabricantes y quedan fuera del alcance digital del TFG.
 
 - **Cola común (`3` intercambiables + preventivo L–V *ex post*):** `A996_base`
   (`1.631,1 h/año` corr., `34,16 %` uso, `0,09 min` espera) y `A980_ZF`
@@ -330,19 +475,24 @@ de reparación de los vehículos y el apoyo del proveedor.
   `preventivo_protegido`.
 
 **Preventivo compartido y apoyo externo.** Si mecánico y eléctrico también
-hacen preventivo cuando no tienen correctivo, con `20 min` de pausa escalonada
-por técnico, las `4.148,5 h` se ejecutan enteras. El apoyo externo se ensaya
-como sensibilidad: repara lo que sigue en cola a `1 h` o `4 h`. Resultados de
-`A980_ZF` para repartos mec./eléc. `50/50`, `70/30` y `100/0`:
+hacen preventivo cuando no tienen correctivo, con cobertura continua de las
+pausas `10+20+10` mediante los `2` relevistas de mantenimiento de P02 (capaces
+de cubrir hasta `6` titulares/turno), las `4.148,5 h` se ejecutan enteras. El
+apoyo externo se ensaya como sensibilidad: repara lo que sigue en cola a `1 h` o
+`4 h`. Resultados de `A980_ZF` para repartos mec./eléc. `50/50`, `70/30` y
+`100/0`:
 
-| Política | Preventivo diferido (h) | Espera media (min) | Horas externas | Disponibilidad resultante (%) |
-| --- | --- | --- | --- | --- |
-| Correctivo prioritario, solo polivalente | `431,8 / 723,1 / 1.829,4` | `22,33 / 28,27 / 65,41` | `0` | `96,92 / 96,67 / 95,12` |
-| Compartido | `0` | `25,54 / 30,47 / 58,46` | `0` | `96,79 / 96,58 / 95,41` |
-| Compartido y externo a `1 h` | `0` | `16,75 / 17,95 / 23,25` | `679,2 / 781,4 / 1.126,2` | `97,16 / 97,11 / 96,88` |
-| Compartido y externo a `4 h` | `0` | `25,36 / 30,06 / 52,82` | `5,5 / 7,8 / 77,0` | `96,79 / 96,59 / 95,64` |
+Con el preventivo compartido las `4.148,5 h` se ejecutan enteras (`0 h`
+diferidas) y la espera media de `A980_ZF` es de `24,73 / 30,00 / 57,01 min`
+(`96,82 / 96,60 / 95,47 %` de disponibilidad), frente a `22,33 / 28,27 /
+65,41 min` si solo el polivalente absorbe el correctivo (que difiere hasta
+`1.829,4 h` de preventivo). El apoyo externo a `1 h` baja la espera a
+`16,19 / 17,62 / 23,24 min` con hasta `1.109,8 h` externas; a `4 h` apenas
+cambia (`70,7 h` como máximo). Claves:
+`#/mantenimiento/contraste_misma_cola_especialidades_preventivo/escenarios/A980_ZF/<política>/<reparto>`
+y `#/mantenimiento/apoyo_externo_correctivo/escenarios/A980_ZF/respuesta_<1|4>_h/<reparto>`.
 
-En estas filas no quedan averías pendientes al cierre. La disponibilidad
+No quedan averías pendientes al cierre. La disponibilidad
 resultante es `MTTF / (MTTF + espera + desplazamiento + reparación)`. La
 reparación activa ya está en el `98,0 %` de entrada y el preventivo en turno no
 se suma como parada. En `A996_base` (entrada `99,6 %`) las tres políticas
@@ -354,33 +504,41 @@ en sábados, festivos y cierre de agosto vía Bloque 4.4 para no rebasar las
 `80 h/año` de horas extra por trabajador (`ET art. 35.2`).
 
 **Conciliación de calendario y refuerzo para `>= 98 %` (`#/mantenimiento/conciliacion_y_refuerzo_disponibilidad`).**
-En `705` turnos (`5.640 h` productivas y `3.120 h` no productivas al año), los
-`3` técnicos internos suman `16.920,0 h` brutas y **`16.215,0 h` netas** tras
-descontar `705,0 h` de pausas. Con `4.148,5 h` de preventivo interno L–V,
-`A996_base` consume `5.779,6 h` (`35,64 %` neto, `160,3 h` de desplazamiento) y
-`A980_ZF` consume `12.255,4 h` (`75,58 %` neto; `7.561,6 h` de reparación activa
-más `545,3 h` de desplazamiento). En `A980_ZF`:
+En `705` turnos (`5.640 h` productivas y `3.120 h` no productivas al año), con
+cobertura continua los `3` técnicos internos suman **`16.920,0 h` brutas y
+netas** (`0,0 h` descontadas por pausas). Con `4.148,5 h` de preventivo
+interno L–V, `A996_base` consume `5.779,6 h` (`34,16 %`, `160,3 h` de
+desplazamiento) y `A980_ZF` consume `12.255,4 h` (`72,43 %`; `7.561,6 h` de
+reparación activa más `545,3 h` de desplazamiento). En `A980_ZF`:
 
 - **Límite matemático del supuesto de desplazamiento:** si los `3,21 min` de ida
   y vuelta se suman sobre los `45,0 min` de `MTTR` contractual, el techo con
   espera nula es **`97,86 %`** (`97,882 %` muestral); ningún refuerzo alcanza
   `98,00 %` sin incluir ese trayecto en el `MTTR` de entrada o mejorar `MTTF`/`MTTR`.
 - **Bajo `MTTR = 45 min` total (homogéneo con `MotorEstocastico`, techo `98,00 %`):**
-  las opciones mínimas que alcanzan `~98,0 %` en todos los repartos (`50/50`, `70/30` y `100/0`) son:
+  solo alcanzan `~98,0 %` en todos los repartos (`50/50`, `70/30` y `100/0`)
+  `5` técnicos (`1+1+3`) con el preventivo L–V trasladado al Bloque 4.4
+  (`97,99–98,01 %`) y `6` técnicos (`1+1+4`) con preventivo interno
+  (`98,00–98,02 %`). Con `4` técnicos (`1+1+2`) y traslado se queda en
+  `97,81–97,96 %`, y con `3` técnicos y externo a `1 h` en `97,08–97,39 %`
+  (`#/mantenimiento/conciliacion_y_refuerzo_disponibilidad/refuerzo_para_98pct/<opción>/con_mttr_45m_incluye_desp_pct`).
 
-| Opción de refuerzo en `A980_ZF` | Prev. L–V interno (h) | Ext. corr. máx. (h) | Disp. con desp. extra (%) | Disp. con `MTTR = 45 min` total (%) |
-| --- | ---: | ---: | ---: | ---: |
-| Base `3` téc. (`1+1+1`) | `4.148,5` | `0` | `95,41–96,79` | `96,00–97,06` |
-| Base `3` téc. + ext. `1 h` | `4.148,5` | `1.126,2` | `96,88–97,16` | `97,08–97,37` |
-| Base `3` téc. + traslado prev. a Bloque 4.4 | `0` | `0` | `95,88–97,37` | `96,47–97,59` |
-| `4` téc. (`1+1+2`) + traslado prev. a Bloque 4.4 | `0` | `0` | `97,61–97,80` | `97,81–97,96` |
-| **`5` téc. (`1+1+3`) + traslado prev. a Bloque 4.4** | **`0`** | **`0`** | `97,83–97,87` | **`97,99–98,01`** |
-| **`6` téc. (`1+1+4`) con prev. interno** | **`4.148,5`** | **`0`** | `97,86–97,87` | **`98,00–98,02`** |
+**Sensibilidad del régimen de pausas (`#/mantenimiento/comparativa_regimen_pausas_a980`).**
+Sin relevistas y con las tres pausas `10+20+10` (`40 min/turno`, `1.410,0 h/año`
+descontadas para `3` técnicos; capacidad neta `15.510,0 h`, ocupación `37,26 %`
+en `A996_base` y `79,02 %` en `A980_ZF`), una pausa que llega durante una
+reparación se aplaza hasta acabarla y se disfruta entera. El preventivo compartido sigue en `0 h`
+diferidas y `A980_ZF` baja a `96,39 / 96,12 / 94,24 %` (`34,81 / 41,35 / 87,06 min`
+de espera media). Tampoco cambian las opciones mínimas hacia `~98,0 %`: `1+1+3`
+con preventivo trasladado (`97,97–98,00 %`) y `1+1+4` con preventivo interno
+(`97,98–98,01 %`). El antecedente de una pausa de `20 min` queda en la misma
+clave (`antecedente_sin_relevistas_20min`).
 
 Si el cierre de simulación exige sostener `98 %` bajo `A980_ZF`, el refuerzo mínimo
 acreditable es **`+2` polivalentes/turno trasladando las `4.148,5 h` de preventivo
-al Bloque 4.4**, o **`+3` polivalentes/turno manteniendo el preventivo interno**. Siguen
-pendientes los fallos reales por especialidad y los plazos de apoyo OEM.
+al Bloque 4.4**, o **`+3` polivalentes/turno manteniendo el preventivo interno**. Las
+tasas empíricas de fallos por especialidad y los plazos contractuales de apoyo
+OEM no se han consultado a proveedores y quedan fuera del alcance digital del TFG.
 
 #### Refuerzo adoptado para el plazo (`cov4`)
 
@@ -406,9 +564,12 @@ tripulado tenía `16`.
 
 El [contraste](../scripts/plantilla/contrastar_conductores_residuales.py)
 (`conductores-residuales-u45.json`, `24` réplicas de `235` jornadas, mismos
-camiones para ambas dotaciones) usa el DES de muelles `2 IN + 2 OUT` con vacíos,
-residuos, la bolsa de `1.500 h/año` de consumibles e incidencias y pausas. Cada
-celda da `2 / 3` conductores:
+camiones para ambas dotaciones) usa el DES aislado de muelles `2 IN + 2 OUT`
+([`dimensionar_muelles_des_u45.py`](../scripts/simulacion/dimensionar_muelles_des_u45.py)),
+que modela una pausa propia escalonada de `20 min` por conductor (independiente
+del régimen de cobertura continua del taller y de las retráctiles de almacén en
+[`colas_almacen_u45.py`](../scripts/plantilla/colas_almacen_u45.py), que sí
+aplican `10+20+10 min` con relevo compartido). Cada celda da `2 / 3` conductores:
 
 | Escenario de muelle | Uso con pausas (%) | Camión espera conductor, media (min) | Espera de camión p95 (min) | Servicio auxiliar p95 (min) | Servicio auxiliar máx. (min) |
 | --- | --- | --- | --- | --- | --- |
@@ -469,18 +630,17 @@ con tres conductores y en `cov4`. La verificación comprueba competencia en los
 relevos, cobertura de pausas, jornada máxima de `1.774 h`, vacaciones y
 descansos diario y semanal de al menos `12 h` y `36 h`.
 
-Las pausas de los `9` indirectos de la base (`/pausa_indirectos`) se cubren dentro de la
-presencia, por parejas y sin salir las dos a la vez: conductores entre sí;
-mecánico y eléctrico con el polivalente; laboratorio con verificador; utillaje
-con coordinador. En `cov4` cada uno de los cuatro mantenedores sale en su propia
-oleada. La cobertura del laboratorio exige formar al verificador.
+La sustitución entre titulares de `/pausa_indirectos` permite mantener una
+competencia disponible, pero reduce los puestos simultáneos. En el escenario
+de cobertura continua se sustituye por relevistas adicionales.
 
 **Absentismo del `7,71 %` y matriz mínima de polivalencia (`#/absentismo_y_polivalencia`).**
 Las `100` réplicas del cuadrante sortean la ausencia de cada titular y reserva
 por día y puesto. Las reservas cubren un turno compatible por día, hasta
 `1.774 h` por persona y fuera de su bloque libre más largo. El modelo supone
-bajas diarias independientes. Quedan fuera las ausencias largas y las de
-causa común.
+bajas diarias independientes; las
+[largas y las de causa común](#ausencias-fuera-del-sorteo-independiente) se
+ensayan aparte.
 
 El riesgo directo mide turnos cuya dotación efectiva carece de respaldo
 en el ensayo de capacidad. El bloqueo indirecto mide falta de competencias.
@@ -498,6 +658,330 @@ del `1 %`. La cesión de `CUL` a cigüeñal está incluida en esa cobertura
 `.../turnos_fuera_reserva_comparacion_pct`). El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 mide cómo influyen la secuencia de pérdidas y la recuperación entre turnos en
 el plazo.
+
+### Mando durante el turno
+
+El [encargado de producción de Ford en Valencia](https://www.careers.ford.com/en/job/valencia/process-coach-encargado-de-produccion/48560/101993475888)
+coordina arranques, cambios de turno e incidencias con los servicios técnicos.
+En la [planta de motores de Windsor](https://www.careers.ford.com/en/job/windsor/team-manager-production/48560/102948735248)
+Ford atribuye al responsable de producción el seguimiento de estándares y el
+desarrollo del equipo. Ninguna de las dos descripciones fija un tamaño de grupo.
+El [Lean Enterprise Institute](https://www.lean.org/lexicon-terms/team-leader/)
+describe en Toyota un líder de apoyo por cada cinco a ocho trabajadores,
+sin puesto productivo fijo, que puede sustituir a operarios y atender paradas.
+Su función carece de autoridad disciplinaria. Por tanto, el reparto de U-45
+por cada diez personas es una hipótesis para comparar con la división física.
+
+El [XX Convenio de SEAT, arts. 94 y 106](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-15862)
+distingue entre operarios, portavoz y supervisor. Ajusta el tamaño del equipo
+a las tareas y contabiliza el tiempo que dedica el portavoz a su función.
+Los [relevos para mantener la instalación en marcha](#descanso-y-rotación-dentro-del-turno)
+se acuerdan por separado. Asignar esa cobertura al supervisor de U-45
+exigiría identificar quién atiende los avisos mientras ocupa la máquina.
+
+Los convenios españoles que sí acotan el tamaño del grupo describen otra
+función. En el [XVIII Convenio de Ford España, art. 37](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-16164)
+el jefe de equipo mantiene su puesto y controla de 3 a 15 operarios bajo
+un supervisor. En [Renault España, art. 52.K](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-17751)
+realiza trabajo manual y dirige de 3 a 8 personas. El
+[XV Convenio de Stellantis Zaragoza, art. 45, p. 41 del PDF](https://www.stellantis.com/content/dam/stellantis-corporate/public-disclosures/es/saragoza/15_Convenio_Colectivo_2023-2027_VDEF_NUEVO_ART_45.pdf)
+prevé que la pausa la cubra el pausero o quien releva dentro del equipo.
+En U-45 se mantiene el relevo específico mientras se compara la supervisión
+dedicada. Aplicar una jefatura productiva exigiría medir qué parte del ciclo
+queda libre para dirigir al equipo.
+
+El coordinador de la plantilla de partida ejerce la jefatura general en
+mañana, tarde y noche. El [organigrama por secciones](mandos-turno.md)
+compara los puestos adicionales. En el cambio de turno, quien entrega la
+jefatura comunica las paradas, los lotes retenidos, las sustituciones en
+curso y las maniobras pendientes. Quien recibe confirma qué responsable
+atiende cada aviso abierto.
+
+Durante la pausa del coordinador, el relevista de utillaje y coordinación
+asume esa autoridad tras la entrega. La sustitución recíproca del
+[cuadrante de partida](../scripts/plantilla/cuadrante_anual_u45.py)
+y el líder de célula previsto en la
+[matriz de polivalencia](../scripts/plantilla/programacion_turnos_u45.py)
+no aportan dos reservas adicionales. Si falta el titular y su sustituto ya
+dirige el turno, hace falta otra persona habilitada y libre para relevarlo.
+
+Ante dos avisos simultáneos, cada sección asegura su puesto y comunica el
+alcance a jefatura. Si ambas precisan al mismo especialista, jefatura da
+prioridad al riesgo para las personas, después a la contención del producto
+afectado y por último al plazo. La segunda intervención espera con la
+operación afectada detenida si no puede continuar en condiciones seguras.
+Calidad conserva la decisión sobre la liberación del lote.
+
+### Relevistas de pausa
+
+Se mantienen separadas las zonas de cigüeñal y la recepción de aluminio
+(véase la [polivalencia ampliada](#polivalencia-ampliada-descartada)). El
+[cálculo de relevistas](../scripts/plantilla/dimensionar_relevistas_u45.py)
+guarda los dos escenarios en
+`data/fabricacion/resultados/relevistas-pausa-u45.json`. La referencia
+`#/zonas_separadas/totales` requiere **35 relevistas por turno** además de los
+89 titulares, con las tres pausas de la
+[sección anterior](#descanso-y-rotación-dentro-del-turno). Con la reserva del
+7,71 % se añaden **126 personas en nómina** a las 312 de partida. Es una
+dotación suficiente bajo los supuestos siguientes, sin demostrar que sea la
+mínima posible.
+
+El reparto se consulta en `#/zonas_separadas/grupos/<grupo>`. Cada grupo
+indica los relevistas simultáneos en `relevistas_por_turno` y la contratación
+adicional en `nomina_reserva_ausencias/personas_nomina`.
+
+- **Aluminio.** Tres relevistas en recepción, quince en culata y lavado y
+  cinco en tapa. Requieren respectivamente 11, 52 y 18 personas contratadas.
+  Los dos lavados se asignan a relevistas distintos habilitados para las
+  cámaras. No se toma a un titular de culata para cubrirlos.
+- **Cigüeñal.** Dos relevistas en OP-20/60/110, tres en OP-10/120/130/140
+  y uno en cada una de las otras dos zonas, con 7, 11, 4 y 4 personas
+  contratadas. El de OP-70/80/90 debe poder asumir la inducción y el horno,
+  incluida la gestión de alarmas y de cestas.
+- **Servicios.** Dos relevistas y siete personas contratadas en
+  mantenimiento. Un relevista y cuatro personas en conductores, en calidad
+  y en utillaje con coordinación.
+  Se exige autorización para los vehículos, competencia mecánica y eléctrica
+  en mantenimiento, habilitación de laboratorio y verificación en calidad
+  y capacidad delegada para coordinar el turno en la última pareja.
+  Los dos conductores titulares corresponden a la referencia automática.
+  El [contraste de manutención](costes-manutencion.md) sustituye únicamente
+  ese grupo según la flota elegida.
+
+**Cobertura de manutención en los tres turnos.** En la salida del
+[cálculo por alternativa](../scripts/plantilla/costes_manutencion_u45.py),
+`casos/<alternativa>/grupos` identifica la secuencia de pausas y los
+cuadrantes de relevistas. Los recuentos anuales siguientes indican nómina
+sin ausencias y con la reserva del 7,71 % incluida, respectivamente.
+
+| Competencia | Titulares por turno | Relevistas por turno | Nómina titulares | Nómina relevistas |
+|---|---:|---:|---:|---:|
+| Muelles y auxiliares, referencia | 2 | 1 | 7 → 7 | 4 → 4 |
+| Muelles y auxiliares, refuerzo | 3 | 1 | 10 → 11 | 4 → 4 |
+| Retráctiles de entrada y terminado, equipo compartido | 4 | 2 | 13 → 14 | 7 → 7 |
+
+Se elige una de las dos primeras filas. Solo si se tripulan las retráctiles
+se añade la tercera. Un relevista puede cubrir como máximo tres titulares
+y la franja de 344 min no admite cuatro (416 min), por lo que el relevo de
+almacén exige dos relevistas por turno; el recorrido entre ENT y PT se mide en
+`relevistas-pausa-u45.json#/relevo_almacenes` y cabe en el tiempo reservado,
+de modo que se comparte. El relevo de muelles exige habilitación para contrapesada
+y el de almacén para retráctil en altura. Los puestos
+1 y 2 corresponden a ENT y los puestos 3 y 4 a PT. El redondeo puede absorber
+la reserva sin aumentar la nómina. No supone presencia de otro conductor
+durante una baja. El aforo de P04 corresponde a la primera fila sin
+conductores de almacén y debe revisarse si cambia esa referencia.
+
+**Secuencia.** Cada fila de `secuencia_min_desde_inicio` identifica puesto,
+relevista y minutos desde el inicio del turno. Los números de puesto dentro
+del grupo son ordinales, independientes de los códigos de operación de la ruta.
+Cada salida reserva dos minutos para
+llegar desde la zona, dos de entrega previa, cuatro para que el titular
+llegue a SUP-08, la pausa, cuatro de vuelta, dos para devolver el puesto
+y dos de retorno del sustituto. La marcha del titular se toma del
+[relevo escalonado](distribucion-planta.md#relevo-escalonado). El recorrido
+local y ambas entregas son hipótesis. En `grupos/<grupo>/recorridos` se
+compara el mayor trayecto entre dos titulares de un mismo relevista con los
+cuatro minutos de viaje y su holgura. Se usa la distancia completa entre
+centroides de las zonas del modelo, sin el factor de subzona contigua, y en
+ningún grupo supera lo reservado. Se comprueba lote, estado de ciclo,
+alarmas y retenciones antes de autorizar la salida. Si una maniobra no se
+puede transferir, el titular sigue hasta dejarla en condición segura.
+
+Cada relevista hace una ronda por pausa: releva sucesivamente a sus
+titulares y después toma su propia pausa, sin que nadie lo cubra. Con 16
+minutos fijos por salida, en la franja de las pausas caben **tres titulares
+por relevista** (`hipotesis/capacidad_titulares_por_relevista`). El tiempo
+que sobra a cada relevista se reparte como holgura al final de cada bloque
+(`grupos/<grupo>/holgura_por_bloque_relevista_min`). Así sus rondas ocupan
+toda la franja. Esa holgura absorbe un retraso en la entrega o una salida
+imprevista breve. En las ternas completas es de uno a tres minutos.
+
+Los relevistas entran desfasados respecto del cambio de turno de los
+titulares (`hipotesis/desfases_relevistas_min`), de forma cíclica entre
+todos los grupos. Así no coinciden con ellos en vestuarios, duchas, tornos
+y aparcamiento. Sus rondas quedan dentro de la franja de los titulares a
+los que sirven y fuera de los 40 minutos extremos de su propio turno. Entre
+dos pausas de un mismo titular pasan como mucho 125 minutos
+(`totales/intervalo_max_entre_pausas_min`). En `punta_sup08` se publica
+cuántas personas coinciden en pausa como máximo, comparadas con las plazas
+por sentada del comedor. Dos salidas simultáneas necesitan dos personas
+habilitadas. Si solo hay una, la segunda salida se retrasa.
+
+**Cuadrante y límites.** Se usa el mismo calendario por competencia que para
+los titulares. Los siete solapes de diez minutos entre turnos permanecen
+en la nómina de partida. Los relevistas no tienen un puesto en entrega
+al cambio de turno. Las vacaciones se comprueban en el calendario y no se
+descuentan otra vez de la jornada. La reserva se aplica una vez a los
+puestos adicionales, sin utilizar para pausas a las reservas existentes.
+En `cuadrante_adicional` se verifican turnos completos, jornada, descansos
+y días libres suficientes para vacaciones por grupo. Falta asignar las fechas
+de disfrute individuales. La programación nominal no deja intervalos sin
+cubrir.
+
+**Baja de un relevista.** El titular no sale hasta que el sustituto está en
+el puesto. Si falta un relevista, lo cubre primero una persona de su grupo
+en día libre. Si no hay, lo cubre una reserva de titulares de la misma
+sección habilitada para todos los puestos del grupo, siempre que ese día no
+cubra ya a un titular. El sorteo es conjunto para titulares y relevistas,
+con la tasa del 7,71 % (`bajas_relevistas`), pero cada población (titulares y
+cada grupo de relevistas) tiene su generador con semilla fija, de modo que añadir
+personas a un grupo no cambia las bajas de los demás. Con la nómina de partida todos
+los grupos tienen turnos con hueco en las réplicas
+(`bajas_relevistas/grupos/<grupo>/con_reserva_titulares`): del 2,1 % al
+26,0 % de los turnos según el grupo, con más de una cuarta parte en culata y
+lavado, y el 51,1 % de los turnos de la planta con algún hueco
+(`bajas_relevistas/totales`). Las reservas de titulares casi se agotan con sus
+propias bajas. En esos turnos hay que retrasar pausas y no se cumple la
+cobertura continua.
+
+**Quién más puede cubrir.** El [ensayo de huecos](../scripts/plantilla/cubrir_huecos_relevistas_u45.py)
+(`huecos-relevistas-u45.json`) fija como objetivo, hipótesis de estudio, que
+ningún grupo tenga hueco en más del 5 % de los turnos. Es comparable al
+4,634 % de turnos en riesgo directo que el cuadrante de titulares ya asume con
+su reserva (`cuadrante-anual-u45.json#/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`).
+Se contrastan también el 10 % y el 1 %. Con las mismas réplicas se compara:
+
+- **Habilitaciones cruzadas sin personal** (`#/solo_cruces`). Entre grupos
+  contiguos (REC-AL con culata y con tapa; zonas consecutivas de cigüeñal,
+  sin la térmica), 8 personas habilitadas por sentido bajan culata y lavado del
+  26,0 % al 20,7 %. No bastan: reparten una reserva que ya está casi agotada.
+- **Reserva propia** (`#/objetivos/5.0/reserva_propia`). Para el 5 % hacen
+  falta 10 personas más: 1 en recepción, 5 en culata y lavado, 2 en tapa, 1
+  en OP-20/60/110 y 1 en mantenimiento, con 286.428 €/año.
+- **Mixta** (`#/objetivos/5.0/mixta_8_por_sentido`). Con 8 habilitadas por
+  sentido y personas adicionales solo donde no basta el cruce, bastan 7
+  (1 en recepción, 4 en culata y lavado, 1 en tapa y 1 en mantenimiento):
+  201.046 €/año. Las 58 habilitaciones efectivas (8 por sentido, o la nómina
+  del grupo de origen si es menor) cuestan 14.212–17.267 € una sola vez
+  (22,9 h por persona a 10,7–13 €/h de los
+  [costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre);
+  no acredita el dominio del puesto). Con 4 por sentido serían 9 personas
+  (257.967 €/año).
+
+**Posición en el cierre P08.** La reserva mixta (`+7` personas,
+`201.046 €/año`, al igual que las `+4` personas de reserva de mandos,
+`129.462 €/año`, en [mandos de turno](mandos-turno.md#bajas-cesiones-y-atención-entre-zonas))
+queda documentada como **opción de refuerzo/sensibilidad fuera de la nómina
+base cerrada de P08 (`522` personas propias; `501` en la alternativa automática
+no adoptada)**, sin contradecir el total de P08. Con ella
+ningún grupo pasa del `4,2 %` de turnos con hueco, pero el `25,9 %` de los
+turnos de la planta conserva algún hueco, porque once grupos suman sus
+probabilidades. Para el 10 % bastan 2 personas (56.921 €/año) y para el 1 %
+hacen falta 28 (811.941 €/año; `#/objetivos/{10.0,1.0}`). Son resultados de una
+búsqueda heurística (parte de la menor reserva común y de la adoptada, reajusta
+con la simulación conjunta y retira de una en una), no un mínimo global
+demostrado. La propuesta **no está
+incorporada** a las 126 personas de reserva ni al cierre P08: supone 7 personas
+más (un `5,5 %` sobre `totales/incremento_coste_anual_reserva_eur`) y permanece
+como sensibilidad documentada fuera de la base presupuestada.
+
+En el ensayo conjunto con las cesiones entre grupos de titulares, el 52,1 % de
+los turnos tiene alguna cesión y el 4,79 % no sostiene la admisión (el cuadrante
+de titulares, que sortea sin los relevistas, da el 4,63 %). Hay un hueco de
+relevista en un grupo cuyas bajas cambian con la cesión (porque cede o recibe)
+en el 14,0 % de los turnos con la nómina de partida y en el 5,6 % con la propuesta
+(`cesion_con_hueco_en_grupo_implicado_pct` en `#/base/totales` y
+`#/ausencias_fuera_del_modelo/referencia`).
+
+El [contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
+cubre el taller con las bajas de producción y mantenimiento. El coste
+adicional figura en `totales/incremento_coste_anual_reserva_eur`, con el
+[encuadre central de 2026](../scripts/fabricacion/calcular_costes_laboral.py),
+y se incorpora una sola vez al [cierre P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
+Como contraste, `alternativa_2x20` recoge dos pausas de 20 minutos: caben
+cuatro titulares por relevista, con 26 relevistas por turno y 406 personas
+en nómina por zonas, pero hasta 160 minutos entre pausas.
+
+La [simulación de cobertura por turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
+usa el régimen `10+20+10` (`40 min/turno`) y cobertura continua en
+`/mantenimiento` (con los `2` relevistas de P02), y propaga las reglas de
+`/reglas_turno` a `validacion-sup08.json`, `dimensionado-plantilla.json` y al
+reparto informativo de `costes-consolidados-v300000.json`. `/simulaciones_directos`,
+`/ausencias_y_sustituciones` y `/recorridos` del mismo JSON conservan el ensayo
+histórico de ocho oleadas (`PAUSA_S`, `20 min`); el motor productivo vigente
+(`piloto_integrado_u45.py` y `medir_cola_ocupacion_u45.py`) ejecuta únicamente
+cobertura continua sin oleadas de pausa de operarios, y el campo
+`/reglas_turno/regimen_pausas` distingue ambos alcances por sección. No cambia la nómina
+ni los totales, porque el refuerzo adoptado procede del corte anual.
+
+#### Ausencias fuera del sorteo independiente
+
+El sorteo (`programacion_turnos_u45.Ausencias`) admite bajas largas y un
+episodio de causa común. No hay datos de duración ni de magnitud, así que
+son sensibilidades de estudio sobre las mismas 100 réplicas, con la reserva
+mixta propuesta (`huecos-relevistas-u45.json#/ausencias_fuera_del_modelo`):
+
+- **Bajas largas.** La IT es el 82,9 % de las horas de ausencia ampliada del
+  ETCL (113,4 de 136,8 h por persona;
+  `costes-laboral-v300000.json#/contraste_etcl_no_adoptado/tabla_6044_industria_espana_2025/sumas_anuales_h`).
+  Como cota, esa parte se concentra en bajas de 30 o de 90 días abiertos, y
+  la tasa marginal del 7,71 % por persona y día (también sobre los días
+  trabajados) se conserva exacta. Con 30 días los turnos en riesgo directo de
+  titulares suben del 4,63 % al 4,75 %, y hace falta 1 titular más por rol
+  directo para volver al objetivo (3 personas, 85.382 €/año); con 90 días bajan
+  al 4,12 %, porque las bajas se concentran, y no hace falta ninguno
+  (`#/largas_*/titulares_necesarios`). En los relevistas el mayor porcentaje de
+  turnos con hueco pasa del 4,2 % al 4,2–4,9 % y la reserva necesaria sigue
+  en 7 personas.
+- **Causa común.** Un episodio al año de cinco días abiertos (15 turnos, el
+  2,1 % del año) con un 10 % o un 25 % de ausencia añadida. Los turnos en
+  riesgo directo suben al 6,2 % y al 6,5 %, y hacen falta 1 o 2 titulares más
+  por rol directo (85.382 o 170.764 €/año). Los relevistas necesitan 7 u 8
+  personas.
+- **Calidad, manutención y coordinación.** El caudal no las recoge. Con la
+  reserva propuesta, algún puesto queda sin cubrir en el 6,4 %, el 8,7 % y el
+  6,1 % de los turnos (en el 1,9 % hay dos o más servicios a la vez) y la
+  pareja entera falta en el 0,22 %, el 0,30 % y el 0,19 %
+  (`#/referencia/servicios_bloqueados_pct`). Si cada turno bloqueado
+  parase la producción las 8 h, cota superior sin dato del efecto real, se
+  perderían 39,8 h al año, por debajo del margen mínimo de 49,32 h; con bajas
+  largas o con el episodio del 10 % serían 31–43 h, y 59,9 h con el del 25 %,
+  por encima. Se queda en una cota: acoplar estos roles al caudal exige
+  modelar su efecto.
+
+Plazo (`plazo-ausencias-u45.json#/casos`, [script](../scripts/simulacion/ensayar_plazo_ausencias_u45.py)):
+las mismas tres semillas y el 70 % mecánico del
+[corte anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos),
+con bajas distintas. Las doce trayectorias liberan todos los cupos
+(`deficit_liberadas == 0`) y cumplen el criterio (`cumple`); lo que varía es el
+margen. Con bajas de 30 días es de 51,1–53,2 h, como con bajas independientes.
+Con 90 días dos semillas conservan 50,4–52,9 h y la tercera baja a 16,7 h
+(`largas_90_dias_s20261130`, frente a 52,8 h con bajas independientes) por el
+retraso de flujo, sin dejar cupos sin liberar. Un episodio del 10 % deja
+46,9–50,4 h, con 336 piezas en `ALM-ENT` en una semilla; uno del 25 % deja
+6,2–30,2 h con la espera de `ALM-ENT` entre 1.020 y 1.632 piezas, frente a las
+300 netas. Tres semillas no dan una probabilidad. El efecto de los titulares
+adicionales no se ha repetido en el simulador anual.
+
+La reserva propuesta absorbe el sorteo independiente y las bajas largas: los
+relevistas quedan por debajo del 5 % de turnos con hueco (hasta el 4,9 % con 90
+días) y el riesgo directo solo supera el objetivo con 30 días (4,75 % frente al
+4,63 %). Con un episodio del 10 % los huecos de relevista siguen en el 5,0 %
+como máximo, pero el riesgo directo sube al 6,2 % y `ALM-ENT` no cabe en una
+semilla; con el del 25 % se superan el 5 % de huecos (6,0 % en culata y
+lavado), el riesgo directo (6,5 %) y lo que absorbe `ALM-ENT`, y el margen baja
+a 6,2 h, lo que exigiría refuerzo o un plan de contingencia.
+
+#### Polivalencia ampliada descartada
+
+En `#/polivalencia_ampliada/totales` bastarían **32 relevistas por turno y
+426 personas en nómina**. Para eso un mismo relevista tendría que cubrir
+recepción, culata y lavado, y otro las cuatro zonas de cigüeñal. Ahorra unos
+0,34 M€/año (`totales/incremento_coste_anual_reserva_eur`), y los recorridos
+cabrían en lo reservado (`grupos/<grupo>/recorridos`). No se adopta porque
+empeora la cobertura:
+
+- Ningún titular del cuadrante tiene a la vez CUL, LAV y REC-AL. La reserva
+  de titulares no puede cubrir a ese relevista, y su grupo queda con más
+  turnos con hueco que culata y lavado por separado
+  (`bajas_relevistas/grupos/culata_lavado_recepcion`).
+- En cigüeñal solo 15 titulares llevan además la competencia térmica de
+  OP-70/80. El grupo único tiene más turnos con hueco que cualquiera de las
+  cuatro zonas por separado (`bajas_relevistas/grupos/cig_todas_zonas`).
+- Exigiría 72 habilitaciones más. Con las horas medias por habilitación de los
+  [costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre)
+  serían 17.600–21.400 € únicos. Esa media no acredita el dominio del puesto.
 
 ## Integración especificada y ensayo controlado
 
@@ -580,6 +1064,7 @@ campaña base y la demo sintética):
 .\scripts\uv.ps1 run --locked python scripts/plantilla/simular_cobertura_turno_u45.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_plantilla.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/cuadrante_anual_u45.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_relevistas_u45.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_conductores_residuales.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_cobertura.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/catalogar_fases_atencion.py

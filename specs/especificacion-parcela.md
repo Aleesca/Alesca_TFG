@@ -35,11 +35,40 @@ Si un vehículo descarga retornables y carga producto en la misma visita, compro
 
 En el informe de barridos, registrar por separado la distancia entre la trasera del vehículo y la cara del muelle al acabar el retroceso, las salidas de la zona de vehículos pesados y los conflictos entre trayectorias. Conservar una holgura de seguridad respecto de obstáculos y de otros vehículos. Si se reproduce el diagnóstico previo, identificar su tolerancia de atraque de 0,10 m como parámetro del cálculo. La ocupación de la cola de espera se calcula a partir de llegadas y servicio. Los movimientos medios de bastidores corresponden a logística interna y a calendarios distintos. Para traducirlos a camiones hacen falta la carga útil por viaje y el perfil horario de llegadas y salidas.
 
-Reservar acceso de turismos y un itinerario peatonal protegido hasta la entrada a `SUP-08`, separados del tráfico pesado y del servicio de catering. El [cálculo operativo de aparcamiento](../scripts/distribucion_planta/calcular_aparcamiento_operativo.py) (`data/distribucion-planta/resultados/aparcamiento-operativo-u45.json`) fija la demanda sobre la plantilla operativa de `U-45` con reparto modal periurbano **`α = 0,85`** en **`206` plazas operativas** (**`238` plazas** en sensibilidad conservadora `α = 1,00`); con el [refuerzo `cov4` adoptado](../docs/dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4) son **`207` y `240`** ([`comparar_refuerzo_mantenimiento.py`](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py), `results/costes/comparativa-refuerzo-mantenimiento-v300000.json`). Se adopta el máximo entre esta demanda operativa y la dotación urbanística local aplicable al emplazamiento definitivo. [Validación de `SUP-08`](../docs/distribucion-planta.md#validación-de-aforos-aparatos-y-relevo-de-sup-08) y [dimensionado de plantilla](../docs/dimensionado-plantilla.md).
+Reservar acceso de turismos y un itinerario peatonal protegido hasta la entrada a
+SUP-08. En I-12, conservar el enlace este de 2,50 m del [plano del patio y
+accesos](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
+Desde la banda sur, dirigir al visitante a recepción en PB y desde allí al
+núcleo vertical y las salas de P2. El anfitrión autoriza y acompaña cualquier
+entrada al taller por los pasos protegidos. No hacer pasar al grupo por la
+garita de mercancías, catering ni la playa. El enlace llega a fachada. Quedan
+por situar puerta accesible, pasos entre filas y resguardos.
+
+Mantener en el acceso pesado un puesto de registro y vigilancia por turno,
+con visión de las dos barreras. Comprobar como reserva de estudio la
+[caseta de 4 × 2,4 m](../docs/costes-fabricacion.md#costes-complementarios-del-cierre)
+fuera del barrido y del vial de bomberos. Falta acotar su posición, el acceso
+a aseo, el relevo del vigilante y la longitud de cola antes de la barrera.
+Las cuatro esperas del patio no acreditan capacidad de registro. Hasta medir
+ese tiempo, autorizar la llegada desde origen solo con destino libre y sin
+espera en calle París. Dar prioridad a bomberos en los cruces del vial y
+mantener la ventana exclusiva para conjuntos largos.
+
+Aplicar el máximo entre exigencia urbanística y demanda operativa. Para la
+plantilla ampliada consultar el [contraste de presencia](../scripts/distribucion_planta/contrastar_presencia_p07.py)
+y el [dictamen por escenario](../docs/distribucion-planta.md#encaje-de-la-plantilla-ampliada).
+El [cálculo inicial](../scripts/distribucion_planta/calcular_aparcamiento_operativo.py)
+aporta la geometría y los factores de 0,85 y 1 coche por persona.
 
 Como criterio conservador de proyecto se adopta una plaza accesible cada `33` plazas o fracción. El CTE recoge ese cociente para uso comercial, pública concurrencia y aparcamiento de uso público. Para los demás usos prevé una plaza por cada `50` o fracción hasta `200` y una por cada `100` adicionales o fracción. La dotación definitiva se comprobará con el uso y la normativa aplicables al emplazamiento. [CTE DB-SUA 9, apartado 1.2.3](https://www.codigotecnico.org/pdf/Documentos/SUA/DBSUA.pdf#page=32).
 
-La comprobación geométrica de la banda Sur de `U-45` (`193,0 × 44,0 m`) admite **`274` plazas** (`9` PMR por el criterio `1/33` y `265` estándar), cubriendo la demanda operativa y conservando las cajas de cribado de `44.151,20 m²` en base y `46.079,20 m²` (`334` plazas) en sensibilidad (`aparcamiento-operativo-u45.json`).
+La banda sur de U-45 (193 × 44 m) admite 274 plazas, nueve de ellas accesibles.
+Contrastar también 273 si el paso protegido consume un módulo. No descontar
+ninguna plaza accesible. Recuperar primero el módulo en otra fila si el
+replanteo lo permite. Si persiste un déficit, comparar el escalonamiento con
+la banda de 334 plazas, incluido el nuevo trazado de plazas accesibles y la
+comprobación de interferencias con el vial de bomberos. La plantilla ampliada
+de aparcamiento es una sensibilidad geométrica, sin obra aprobada.
 
 Reservar un itinerario perimetral para bomberos y los espacios de intervención exigibles por fachada. Mantenerlos utilizables con los muelles y la espera ocupados. El retranqueo se mide por lindero con el planeamiento y las afecciones aplicables. Solo computar una banda de retranqueo para un uso exterior cuando ese uso esté permitido y su geometría y disponibilidad queden comprobadas. Dibujar las superficies exteriores como polígonos y medir su unión para contar una sola vez los usos compatibles.
 

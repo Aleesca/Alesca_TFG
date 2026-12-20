@@ -1,8 +1,6 @@
-"""Contrasta plazo y espacio del reparto U-45 con y sin bajas de turno."""
+"""Funciones auxiliares para contrastar plazo y espacio del reparto U-45."""
 
-import argparse
 import math
-from concurrent.futures import ProcessPoolExecutor
 
 import almacen_datos as datos
 import cuadrante_anual_u45 as cuadrante
@@ -36,11 +34,11 @@ def espacio():
     }
 
 
-def bajas_turnos(semilla):
+def bajas_turnos(semilla, **escenario):
     cal = prog.construir_calendario_anual_2025()
     cuad = cuadrante.construir_cuadrante_escenario(ESCENARIO, cal)
     tasa = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{ESCENARIO}/ausencia")
-    return list(prog.generar_bajas_por_turno(cuad, cal, tasa, semilla=semilla))
+    return list(prog.generar_bajas_por_turno(cuad, cal, tasa, semilla=semilla, **escenario))
 
 
 def comprobar_espacio(pico, capacidad):
@@ -92,21 +90,24 @@ def simular(
     zonas=diseno.ZONA_POR_RECURSO,
     *,
     paradas_h=None,
+    bajas_escenario=None,
     **cambios,
 ):
-    """Simula un año; ``paradas_h`` son horas anuales de parada por máquina de un recurso."""
+    """Simula un año; ``paradas_h`` son horas anuales de parada por máquina de un recurso.
+
+    ``bajas_escenario`` pasa bajas largas o de causa común a ``programacion_turnos_u45.Ausencias``.
+    """
     reparto, semilla, bajas, nivel0 = tarea
     especificacion = (diseno.CADENCIA, "cov4", reparto, semilla)
     rutas, parque, _, opciones = ensayo.configurar_entradas(
         dotacion,
         zonas,
         semilla=semilla,
-        relevo_lavado=diseno.RELEVO_LAVADO,
         **cambios,
     )
     opciones["cobertura_mantenimiento"] = ajuste._cobertura("cov4", reparto, semilla)
     if bajas:
-        opciones["bajas_turnos"] = bajas_turnos(semilla)
+        opciones["bajas_turnos"] = bajas_turnos(semilla, **(bajas_escenario or {}))
     cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
     pausa = ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"]
     if nivel0:
@@ -121,7 +122,7 @@ def simular(
         pausa,
     )
     clave = clave_caso(reparto, semilla, bajas)
-    fila = cola.resumir(trayectoria, diseno.RELEVO_LAVADO)
+    fila = cola.resumir(trayectoria)
     fila["preventivo_ejecutado_h"] = trayectoria["preventivo_ejecutado_h"]
     fila["espera_mantenimiento_h"] = trayectoria["espera_mantenimiento_h"]
     fila["con_bajas"] = bajas
@@ -137,7 +138,11 @@ def simular(
     return clave, fila
 
 
-def guardar(casos, nuevos, *, nivel0=False):
+def guardar(casos, nuevos, *, nivel0=False, destino=None):
+    if destino is None or destino == DESTINO:
+        raise ValueError(
+            f"{DESTINO} es un registro histórico de ocho oleadas y no admite escritura con cobertura continua"
+        )
     capacidad = espacio()
     for caso in nuevos.values():
         caso.update(comprobar_espacio(caso["espera_alm_ent_max"], capacidad))
@@ -150,21 +155,8 @@ def guardar(casos, nuevos, *, nivel0=False):
         "reserva_culata": reserva_culata(casos, capacidad, diseno.CADENCIA),
         "casos": casos,
     }
-    destino = DESTINO if not nivel0 else DESTINO.replace(".json", "-nivel0.json")
     datos.save(destino, resultado, ensure_ascii=False, indent=2)
     if nivel0:
         assert datos.load(destino) == resultado
         datos.unlink(destino)
     return resultado
-
-
-def ejecutar(nivel0=False):
-    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-        nuevos = dict(pool.map(simular, tareas(nivel0)))
-    guardar({}, nuevos, nivel0=nivel0)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--nivel0", action="store_true")
-    ejecutar(parser.parse_args().nivel0)

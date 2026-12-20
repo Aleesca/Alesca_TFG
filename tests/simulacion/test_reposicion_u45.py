@@ -151,3 +151,11 @@ def test_el_resumen_toma_el_minimo_de_los_anios_con_un_corte():
     assert resumen["36h"]["margen_criterio_min_h"] == 14.0
     assert resumen["36h"]["caso_margen_criterio_min"] == "b_j30_36h"
     assert resumen["36h"]["todas_liberan_cupos"] is True
+
+
+def test_la_comprobacion_continua_rechaza_una_trayectoria_distinta_del_registro(monkeypatch):
+    fila = {"margen_h": 10.0, "deficit_liberadas": {"CUL": 0}}
+    monkeypatch.setattr(reposicion.datos, "load", lambda *a, **k: {"c": fila})
+    reposicion._comprobar_continua({"c": dict(fila)})
+    with pytest.raises(ValueError):
+        reposicion._comprobar_continua({"c": {**fila, "margen_h": 9.0}})

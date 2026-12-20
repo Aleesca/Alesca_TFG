@@ -1,3 +1,5 @@
+import pytest
+
 import ensayar_capacidad_reparto_u45 as ensayo
 import reparto_u45 as reparto
 
@@ -18,10 +20,8 @@ def test_cuadrante_y_motor_comparten_los_puestos_y_las_zonas():
     rutas, _, _, opciones = ensayo.configurar_entradas(
         reparto.DOTACION,
         semilla=ensayo.SEMILLAS[0],
-        relevo_lavado=reparto.RELEVO_LAVADO,
     )
     assert {p.recurso for p in rutas["CIG"]} == set(reparto.ZONA_POR_RECURSO)
-    assert opciones["relevo_lavado"]
     assert set(opciones["grupo_por_recurso"].values()) == set(reparto.DOTACION)
 
 
@@ -30,7 +30,6 @@ def test_retirar_una_maquina_retira_sus_soportes():
         _, parque, _, opciones = ensayo.configurar_entradas(
             reparto.DOTACION,
             semilla=ensayo.SEMILLAS[0],
-            relevo_lavado=reparto.RELEVO_LAVADO,
             parque_extra=parque_extra,
         )
         return parque, opciones["plazas"]
@@ -59,7 +58,9 @@ def test_un_bastidor_parcial_tambien_necesita_un_hueco_fuera_de_transferencias()
 def test_el_pico_de_espera_no_consume_la_proteccion_de_un_dia():
     import validar_plazo_reparto_u45 as plazo
 
-    anual = plazo.datos.load(plazo.DESTINO)
+    anual = plazo.datos.load(
+        "data/fabricacion/resultados/plazo-cobertura-continua-u45.json"
+    )
     casos = anual["casos"]
     capacidad = anual["alm_ent"]
     cadencia = anual["cadencia_pz_h"]
@@ -70,3 +71,27 @@ def test_el_pico_de_espera_no_consume_la_proteccion_de_un_dia():
     assert reserva["ciclo_max_bastidores"] >= 26  # Mayor entrega prevista.
     pico = max(c["espera_bastidores"] for c in casos.values())
     assert sum(reserva.values()) + pico == capacidad["huecos_netos"]
+
+
+def test_comparativa_reparto_continua_rechaza_registro_de_oleadas(monkeypatch):
+    monkeypatch.setattr(ensayo, "correr_caso", lambda *a, **k: {"regimen_pausas": "cobertura_continua"})
+    with pytest.raises(ValueError, match="registro histórico"):
+        ensayo.ejecutar(
+            piezas=1800,
+            semillas=(ensayo.SEMILLAS[0],),
+            casos=("propuesto",),
+            destino=ensayo.DESTINO,
+        )
+
+
+def test_un_ensayo_parcial_de_la_comparativa_continua_no_pisa_su_registro_canonico(monkeypatch):
+    guardados = []
+    monkeypatch.setattr(ensayo, "correr_caso", lambda *a, **k: {"regimen_pausas": "cobertura_continua"})
+    monkeypatch.setattr(ensayo.datos, "save", lambda destino, *a, **k: guardados.append(destino))
+    parcial = {"piezas": 1800, "semillas": (ensayo.SEMILLAS[0],), "casos": ("propuesto",)}
+    ensayo.ejecutar(**parcial, destino=ensayo.DESTINO_REPARTO_CONTINUA)
+    ensayo.ejecutar(
+        piezas=36000, semillas=ensayo.SEMILLAS, casos=tuple(ensayo.REPARTOS),
+        destino=ensayo.DESTINO_REPARTO_CONTINUA,
+    )
+    assert guardados == [ensayo.DESTINO_PERSONALIZADO, ensayo.DESTINO_REPARTO_CONTINUA]

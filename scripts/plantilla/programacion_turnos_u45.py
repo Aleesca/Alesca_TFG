@@ -238,13 +238,14 @@ def _programar_rol(
     n_puestos: int,
     p_nomina: int,
     calendario: dict,
+    *, subpuestos=None, competencias=None,
 ) -> tuple[list[dict], dict[str, dict]]:
     """Asigna persona × fecha × turno para un rol cumpliendo 1.774 h, descansos y competencias."""
     fechas = calendario["fechas_abiertas"]
     n_dias = len(fechas)
     semanas = calendario["_semanas_indices"]
-    subpuestos = _subpuestos_rol(rol, n_puestos)
-    comps = _competencias_base_rol(rol, p_nomina)
+    subpuestos = _subpuestos_rol(rol, n_puestos) if subpuestos is None else subpuestos
+    comps = _competencias_base_rol(rol, p_nomina) if competencias is None else competencias
     ids = [f"{rol}_{i + 1:03d}" for i in range(p_nomina)]
 
     # Estado acumulado por persona
@@ -777,7 +778,7 @@ def _opciones_cobertura_al(bajas, cul_lav, cul_rec, rec_cul, rec_tap, tap_rec):
                     bajas["TAP"] + hacia_rec,
                     falta_rec - hacia_rec,
                     bajas["lavado_culata"] - lav,
-                ), cul_lav > lav
+                ), True
 
 
 def _opciones_cobertura_cig(bajas):
@@ -819,20 +820,57 @@ def _grupo_baja(fila: dict) -> str:
     return diseno.GRUPO_POR_SUBPUESTO[puesto]
 
 
-def _preparar_generador(cuad, calendario, ensayo):
-    """Indexa el cuadrante y reutiliza coberturas para perfiles de bajas iguales."""
+class Ausencias:
+    """Sorteo de bajas por persona y día: independiente, con bajas largas y con causa común.
+
+    La tasa marginal ``tasa`` de ausencia por persona y día se conserva exactamente: una fracción
+    ``parte_larga`` de ella viene de bajas de ``duracion_larga`` días abiertos (con las bajas en curso
+    al empezar el año) y el resto de bajas cortas independientes. Al ser el sorteo independiente del
+    cuadrante, la tasa sobre los días trabajados es la misma. ``evento = (n, duracion, fraccion)`` añade
+    n episodios al año en los que cada persona falta además con esa probabilidad. Sin ambos, el orden de
+    sorteos es el de un sorteo independiente por persona y día. ``rng_evento`` (por defecto ``rng``) sortea
+    los días de evento: con la misma semilla en varias poblaciones, comparten los mismos días de causa común.
+    """
+
+    def __init__(self, tasa, rng, *, parte_larga=0.0, duracion_larga=0, evento=None, rng_evento=None):
+        self.rng, self.evento, self.rng_evento = rng, evento, rng_evento or rng
+        self.tasa = tasa * (1 - parte_larga)
+        p_larga = (tasa - self.tasa) / (1 - self.tasa)
+        self.inicio_larga = 1 - (1 - p_larga) ** (1 / duracion_larga) if parte_larga else 0.0
+        self.duracion_larga = duracion_larga
+        self.largas, self.tasa_dia = set(), []
+
+    def replica(self, personas, n_dias):
+        """Sortea las bajas largas y los días de evento de una réplica anual."""
+        self.largas = set()
+        if self.inicio_larga:
+            for persona in personas:
+                # Las bajas que empiezan antes del año y siguen en curso entran en la réplica.
+                for i in range(1 - self.duracion_larga, n_dias):
+                    if self.rng.random() < self.inicio_larga:
+                        self.largas.update(
+                            (persona, d) for d in range(max(0, i), min(n_dias, i + self.duracion_larga))
+                        )
+        self.tasa_dia = [self.tasa] * n_dias
+        if self.evento:
+            n, duracion, fraccion = self.evento
+            for _ in range(n):
+                ini = self.rng_evento.randrange(n_dias - duracion + 1)
+                for d in range(ini, ini + duracion):
+                    self.tasa_dia[d] = 1 - (1 - self.tasa) * (1 - fraccion)
+
+    def __call__(self, persona, dia):
+        sorteo = self.rng.random()
+        return (persona, dia) in self.largas or sorteo < self.tasa_dia[dia]
+
+
+def preparar_cesiones(ensayo):
+    """Devuelve ``cesiones(presentes, bajas_sin)``: cesiones entre grupos de un turno y su capacidad.
+
+    ``presentes`` lista ``(grupo, habilidades)`` de quienes ocupan puesto y ``bajas_sin`` cuenta las
+    bajas por grupo tras aplicar las reservas. Reutiliza coberturas para perfiles de bajas iguales.
+    """
     casos = ensayo["casos"]
-    reservas = _reservas_por_rol_dia(cuad, calendario)
-    competencias = {p: frozenset(m["competencias"]) for p, m in cuad["personas"].items()}
-    asignados = defaultdict(list)
-    for fila in cuad["asignaciones"]:
-        asignados[fila["fecha"], fila["turno"]].append(
-            (fila["rol"], _grupo_baja(fila), fila["competencia"], competencias[fila["persona"]])
-        )
-    dias = [
-        (fecha, date.fromisoformat(fecha).toordinal(), [asignados[fecha, t] for t in TURNOS])
-        for fecha in calendario["fechas_abiertas"]
-    ]
 
     @cache
     def capacidad(grupos, bajas):
@@ -894,21 +932,91 @@ def _preparar_generador(cuad, calendario, ensayo):
         al_con = tuple(n + (traslados if i == idx_cul else 0) for i, n in enumerate(al))
         return al_con, cig_con
 
-    def generar(ausencia_tasa, rng):
+    def cesiones(presentes, bajas_sin):
+        habilitados = Counter()
+        for g, hab in presentes:
+            if g == "CUL":
+                # Las personas habilitadas para lavado se reservan para cubrir
+                # ausencias de CUL-03, incluso si también saben recepción;
+                # ni LAV ni REC-AL se ceden a cigüeñal.
+                if "LAV" in hab:
+                    habilitados[g, "LAV"] += 1
+                elif "REC-AL" in hab:
+                    habilitados[g, "REC-AL"] += 1
+                elif "CIG" in hab:
+                    habilitados[g, "CIG"] += 1
+            elif g == "recepcion_comun":
+                # REC-AL recibe personas de dos roles, con habilitación
+                # para la familia de origen de cada una.
+                habilitados[g, "CUL"] += "CUL" in hab
+                habilitados[g, "TAP"] += "TAP" in hab
+            elif g == "TAP":
+                habilitados[g, "REC-AL"] += "REC-AL" in hab
+        al_sin = tuple(bajas_sin[g] for g in diseno.GRUPOS_AL)
+        cig_sin = tuple(bajas_sin[g] for g in diseno.GRUPOS_CIG)
+        cul_lav = habilitados["CUL", "LAV"]
+        _, al_con, relevo_con = cubrir_al(
+            al_sin, (
+                cul_lav, habilitados["CUL", "REC-AL"],
+                habilitados["recepcion_comun", "CUL"],
+                habilitados["recepcion_comun", "TAP"], habilitados["TAP", "REC-AL"],
+            )
+        )
+        _, cig_con, _ = cubrir_cig(cig_sin)
+        al_con, cig_con = cubrir_cig_desde_cul(al_con, cig_con, relevo_con, habilitados["CUL", "CIG"])
+        bajas_con = dict(bajas_sin)  # Los roles indirectos conservan su especialidad.
+        bajas_con.update(zip(diseno.GRUPOS_AL + diseno.GRUPOS_CIG, al_con + cig_con, strict=True))
+        fila = {}
+        for sufijo, bajas, al, cig, relevo in (
+            ("sin_polivalencia", bajas_sin, al_sin, cig_sin, True),
+            ("con_polivalencia", bajas_con, al_con, cig_con, relevo_con),
+        ):
+            contrastes = (capacidad(diseno.GRUPOS_AL, al), capacidad(diseno.GRUPOS_CIG, cig))
+            fila[f"bajas_{sufijo}"] = {g: n for g, n in bajas.items() if n}
+            fila[f"sostiene_admision_{sufijo}"] = relevo and all(
+                c.get("sostiene_admision", False) for c in contrastes
+            )
+            fila[f"alcanza_reserva_{sufijo}"] = relevo and all(
+                c.get("alcanza_reserva", False) for c in contrastes
+            )
+            fila[f"relevo_lavado_{sufijo}"] = relevo
+        return fila
+
+    return cesiones
+
+
+def _preparar_generador(cuad, calendario, ensayo):
+    """Indexa el cuadrante y reutiliza coberturas para perfiles de bajas iguales."""
+    reservas = _reservas_por_rol_dia(cuad, calendario)
+    competencias = {p: frozenset(m["competencias"]) for p, m in cuad["personas"].items()}
+    asignados = defaultdict(list)
+    for fila in cuad["asignaciones"]:
+        asignados[fila["fecha"], fila["turno"]].append(
+            (fila["rol"], _grupo_baja(fila), fila["competencia"], competencias[fila["persona"]], fila["persona"])
+        )
+    dias = [
+        (fecha, date.fromisoformat(fecha).toordinal(), [asignados[fecha, t] for t in TURNOS])
+        for fecha in calendario["fechas_abiertas"]
+    ]
+    cesiones = preparar_cesiones(ensayo)
+
+    def generar(ausencia_tasa, rng, **escenario):
+        ausentes = Ausencias(ausencia_tasa, rng, **escenario)
+        ausentes.replica(cuad["personas"], len(dias))
         ultima_cobertura = {}
-        for fecha, dia, filas_por_turno in dias:
+        for i_dia, (fecha, dia, filas_por_turno) in enumerate(dias):
             faltan = defaultdict(list)
             presentes = defaultdict(list)
             for i, filas in enumerate(filas_por_turno):
-                for rol, grupo, competencia, habilidades in filas:
-                    if rng.random() < ausencia_tasa:
+                for rol, grupo, competencia, habilidades, titular in filas:
+                    if ausentes(titular, i_dia):
                         faltan[rol, i].append((grupo, competencia))
                     else:
                         presentes[i].append((grupo, habilidades))
 
             for rol in DESGLOSE_PUESTOS_ROL:
                 for persona, primero, ultimo in reservas[rol, fecha]:
-                    if rng.random() < ausencia_tasa:
+                    if ausentes(persona, i_dia):
                         continue
                     dia_ant, turno_ant = ultima_cobertura.get(persona, (0, 0))
                     if dia_ant == dia - 1:
@@ -930,68 +1038,15 @@ def _preparar_generador(cuad, calendario, ensayo):
                 bajas_sin = Counter(
                     g for rol in DESGLOSE_PUESTOS_ROL for g, _ in faltan[rol, i]
                 )
-                habilitados = Counter()
-                for g, hab in presentes[i]:
-                    if g == "CUL":
-                        # Las personas habilitadas para lavado se reservan para
-                        # sus bajas y pausas, incluso si también saben recepción;
-                        # ni LAV ni REC-AL se ceden a cigüeñal.
-                        if "LAV" in hab:
-                            habilitados[g, "LAV"] += 1
-                        elif "REC-AL" in hab:
-                            habilitados[g, "REC-AL"] += 1
-                        elif "CIG" in hab:
-                            habilitados[g, "CIG"] += 1
-                    elif g == "recepcion_comun":
-                        # REC-AL recibe personas de dos roles, con habilitación
-                        # para la familia de origen de cada una.
-                        habilitados[g, "CUL"] += "CUL" in hab
-                        habilitados[g, "TAP"] += "TAP" in hab
-                    elif g == "TAP":
-                        habilitados[g, "REC-AL"] += "REC-AL" in hab
-                al_sin = tuple(bajas_sin[g] for g in diseno.GRUPOS_AL)
-                cig_sin = tuple(bajas_sin[g] for g in diseno.GRUPOS_CIG)
-                cul_lav = habilitados["CUL", "LAV"]
-                _, al_con, relevo_con = cubrir_al(
-                    al_sin, (
-                        cul_lav, habilitados["CUL", "REC-AL"],
-                        habilitados["recepcion_comun", "CUL"],
-                        habilitados["recepcion_comun", "TAP"], habilitados["TAP", "REC-AL"],
-                    )
-                )
-                _, cig_con, _ = cubrir_cig(cig_sin)
-                al_con, cig_con = cubrir_cig_desde_cul(
-                    al_con, cig_con, relevo_con, habilitados["CUL", "CIG"]
-                )
-                bajas_con = dict(bajas_sin)  # Los roles indirectos conservan su especialidad.
-                bajas_con.update(zip(diseno.GRUPOS_AL + diseno.GRUPOS_CIG, al_con + cig_con, strict=True))
-
-                fila = {"fecha": fecha, "turno": turno}
-                for sufijo, bajas, al, cig, relevo in (
-                    ("sin_polivalencia", bajas_sin, al_sin, cig_sin, bool(cul_lav)),
-                    ("con_polivalencia", bajas_con, al_con, cig_con, relevo_con),
-                ):
-                    contrastes = (
-                        capacidad(diseno.GRUPOS_AL, al),
-                        capacidad(diseno.GRUPOS_CIG, cig),
-                    )
-                    fila[f"bajas_{sufijo}"] = {g: n for g, n in bajas.items() if n}
-                    fila[f"sostiene_admision_{sufijo}"] = relevo and all(
-                        c.get("sostiene_admision", False) for c in contrastes
-                    )
-                    fila[f"alcanza_reserva_{sufijo}"] = relevo and all(
-                        c.get("alcanza_reserva", False) for c in contrastes
-                    )
-                    fila[f"relevo_lavado_{sufijo}"] = relevo
-                yield fila
+                yield {"fecha": fecha, "turno": turno, **cesiones(presentes[i], bajas_sin)}
 
     return generar
 
 
-def generar_bajas_por_turno(cuad, calendario, ausencia_tasa, *, semilla=202604):
+def generar_bajas_por_turno(cuad, calendario, ausencia_tasa, *, semilla=202604, **escenario):
     """Devuelve un turno por fecha y franja, con bajas netas por grupo y rol."""
     generar = _preparar_generador(cuad, calendario, datos.load(ENSAYO_AUSENCIAS))
-    return generar(ausencia_tasa, random.Random(semilla))
+    return generar(ausencia_tasa, random.Random(semilla), **escenario)
 
 
 def simular_absentismo_y_polivalencia(
@@ -1052,12 +1107,12 @@ def simular_absentismo_y_polivalencia(
             {
                 "origen": "CUL",
                 "destino": "LAV CUL-03",
-                "regla": "Cubre ausencias de lavado y conserva una persona habilitada en CUL para el relevo de pausas.",
+                "regla": "Cubre ausencias de lavado en cobertura continua (las pausas las cubren relevistas dedicados).",
             },
             {
                 "origen": "REC-AL",
                 "destino": "CUL",
-                "regla": "Pueden desplazarse los habilitados en ambos sentidos, conservando el relevo de lavado.",
+                "regla": "Pueden desplazarse los habilitados en ambos sentidos manteniendo la cobertura de bajas de lavado.",
             },
             {
                 "origen": "TAP",
