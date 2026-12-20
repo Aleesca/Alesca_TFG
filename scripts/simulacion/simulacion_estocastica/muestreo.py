@@ -8,6 +8,7 @@ fallo y transporte, de modo que un fenómeno no desplace al otro.
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 
 import numpy as np
 
@@ -55,9 +56,16 @@ def duracion(rng, media: float, cv: float) -> float:
         raise ValueError("duracion")
     if media == 0 or cv == 0:
         return media
+    centro, sigma = _parametros_lognormales(media, cv)
+    return float(rng.lognormal(centro, sigma))
+
+
+@lru_cache(maxsize=256)
+def _parametros_lognormales(media: float, cv: float) -> tuple[float, float]:
+    """Comparte los parámetros de operaciones repetidas, nunca el valor sorteado."""
     varianza = math.log1p(cv * cv)
     centro = math.log(media) - 0.5 * varianza
-    return float(rng.lognormal(centro, math.sqrt(varianza)))
+    return centro, math.sqrt(varianza)
 
 
 def exponencial(rng, media: float) -> float:

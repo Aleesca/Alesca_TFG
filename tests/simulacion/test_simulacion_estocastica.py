@@ -151,8 +151,10 @@ def test_reloj_operativo_congela_en_libre_y_separa_recursos():
     )
     assert res_op.base.makespan_s == pytest.approx(ultimo_fin)
 
+
 @pytest.mark.parametrize("fallo", [False, True])
-def test_interrupcion_durante_traslado_no_crea_trabajo_ni_traza(fallo):
+@pytest.mark.parametrize("instante", [5, 10])
+def test_interrupcion_antes_o_al_inicio_del_trabajo_manual(fallo, instante):
     from simulacion_estocastica.motor import MotorEstocastico
 
     class MotorConTraslado(MotorEstocastico):
@@ -160,10 +162,13 @@ def test_interrupcion_durante_traslado_no_crea_trabajo_ni_traza(fallo):
             return min(self.libres[grupo]), 10.0
 
     rutas = {"CUL": (_paso("m", 8),)}
-    politica = Politica(fallos=(FalloExplicito("m", 0, 5, 10),)) if fallo else Politica()
-    motor = MotorConTraslado(rutas, {"m": 1}, None, politica,
-                              horizonte_s=5, dotacion={"m": 1}, fases=fases_reserva(rutas))
+    fallos = (FalloExplicito("m", 0, instante, 10),) if fallo else ()
+    motor = MotorConTraslado(
+        rutas, {"m": 1}, None, Politica(fallos=fallos),
+        horizonte_s=instante + int(fallo), dotacion={"m": 1}, fases=fases_reserva(rutas),
+    )
     resultado = motor.correr([det.Llegadas("CUL", 1, 0)], comprobar=True)
-    assert resultado.traza_personal == ()
+    intervalos = [(t["inicio_s"], t["fin_s"]) for t in resultado.traza_personal]
+    assert intervalos == ([(10, 10)] if instante == 10 else [])
     assert resultado.reserva_personal_s["m"] == 0
     assert resultado.base.proceso_s["m"] == 0

@@ -640,7 +640,7 @@ class MotorEstocastico(determinista.Motor):
             return None
         self.reserva_personal_s[nombre] += hecho
         if unidad.traza_activa is not None:
-            if self.ahora <= unidad.traza_activa["inicio_s"]:
+            if self.ahora < unidad.traza_activa["inicio_s"]:
                 self.traza_personal.remove(unidad.traza_activa)
             else:
                 unidad.traza_activa["fin_s"] = self.ahora
@@ -699,12 +699,11 @@ class MotorEstocastico(determinista.Motor):
 
     def _tiene_trabajo_restante_personal(self, unidad) -> bool:
         """Indica si queda algún segmento con duración positiva en la unidad."""
-        if any(seg.duracion_s > 0.0 for seg in unidad.segmentos_sub):
+        if any(seg.duracion_s * unidad.escala > 0 for seg in unidad.segmentos_sub):
             return True
         return any(
-            seg.duracion_s > 0.0
-            for _sub_id, segs in unidad.subops_pendientes
-            for seg in segs
+            cobro > 0 or any(seg.duracion_s * escala > 0 for seg in self._segmentos_nominales[op])
+            for op, escala, cobro in unidad.subops_pendientes
         )
 
     def _ocupar(self, nombre, indice, familia, paso, piezas):
@@ -766,21 +765,9 @@ class MotorEstocastico(determinista.Motor):
             cobro, proceso_unitario = self._muestrear_suboperacion(
                 recurso, sub, n_piezas, familia, nombre
             )
-            sub_id = sub.id
-            nominales = self._segmentos_nominales[sub_id]
-            if proceso_unitario == sub.proceso_s or sub.proceso_s == 0:
-                segmentos = deque(nominales)
-            else:
-                # Un solo factor aleatorio para todas las fases de la suboperación.
-                escala = proceso_unitario / sub.proceso_s
-                segmentos = deque()
-                for fase in nominales:
-                    segmentos.append(
-                        _Segmento(sub_id, fase.duracion_s * escala, fase.manual)
-                    )
-            if cobro > 0:
-                segmentos.appendleft(_Segmento(f"{sub_id}:prep", cobro, True, True))
-            subops_pend.append((sub_id, segmentos))
+            # El sorteo se hace al ocupar la unidad, aunque la fase empiece más tarde.
+            escala = proceso_unitario / sub.proceso_s if sub.proceso_s else 1.0
+            subops_pend.append((sub.id, escala, cobro))
         self._activar_reloj_operativo(nombre, indice)
         self._suboperacion(nombre, indice)
 
@@ -798,11 +785,13 @@ class MotorEstocastico(determinista.Motor):
             unidad.segmento_actual = None
             self._terminar(nombre, indice)
             return
-        sub_id, segmentos = unidad.subops_pendientes.popleft()
+        sub_id, unidad.escala, cobro = unidad.subops_pendientes.popleft()
         unidad.sub_actual_id = sub_id
         unidad.sub_inicio_s = self.ahora
         unidad.sub_anotada = False
-        unidad.segmentos_sub = segmentos
+        unidad.segmentos_sub.extend(self._segmentos_nominales[sub_id])
+        if cobro > 0:
+            unidad.segmentos_sub.appendleft(_Segmento(f"{sub_id}:prep", cobro, True, True))
         self._fases(nombre, indice)
 
     def _fases(self, nombre, indice):
@@ -812,14 +801,16 @@ class MotorEstocastico(determinista.Motor):
             self._cerrar_subop_actual(unidad, indice)
             self._suboperacion(nombre, indice)
             return
-        unidad.segmento_actual = unidad.segmentos_sub.popleft()
+        seg = unidad.segmento_actual = unidad.segmentos_sub.popleft()
+        # Las fases nominales se comparten. Solo la unidad conserva el tiempo restante.
+        unidad.duracion_segmento_s = seg.duracion_s if seg.es_prep else seg.duracion_s * unidad.escala
         self._iniciar_segmento_actual(nombre, indice)
 
     def _iniciar_segmento_actual(self, nombre, indice):
         """Arranca el segmento activo solicitando persona o programando fin automático."""
         unidad = self.recursos[nombre].parque[indice]
         seg = unidad.segmento_actual
-        if seg.manual and seg.duracion_s > 0:
+        if seg.manual and unidad.duracion_segmento_s > 0:
             self._solicitar(nombre, indice)
             return
         familia, paso, piezas, _tramos = unidad.trabajo
@@ -827,7 +818,7 @@ class MotorEstocastico(determinista.Motor):
         unidad.persona_actual = None
         unidad.traza_activa = None
         unidad.fase_inicio = self.ahora
-        unidad.fase_fin = self.ahora + seg.duracion_s
+        unidad.fase_fin = self.ahora + unidad.duracion_segmento_s
         unidad.token += 1
         self.programar(
             unidad.fase_fin,
@@ -889,7 +880,6 @@ class MotorEstocastico(determinista.Motor):
         libres = self.libres[grupo]
         persona, traslado_s = asignacion
         libres.remove(persona)
-        seg = unidad.segmento_actual
         familia, paso, piezas, _tramos = unidad.trabajo
         self._imputar_espera_personal(
             nombre, familia, piezas, self.ahora - solicitud
@@ -897,14 +887,14 @@ class MotorEstocastico(determinista.Motor):
         unidad.fase_estado = EJECUTANDO_MANUAL
         unidad.persona_actual = persona
         unidad.fase_inicio = self.ahora + traslado_s
-        unidad.fase_fin = unidad.fase_inicio + seg.duracion_s
+        unidad.fase_fin = unidad.fase_inicio + unidad.duracion_segmento_s
         if self.registrar_traza:
             fila = {
                 "recurso": nombre,
                 "grupo": grupo,
                 "persona": persona,
                 "unidad": indice,
-                "operacion": seg.operacion,
+                "operacion": unidad.segmento_actual.operacion,
                 "solicitud_s": solicitud,
                 "inicio_s": unidad.fase_inicio,
                 "fin_s": unidad.fase_fin,
@@ -935,8 +925,7 @@ class MotorEstocastico(determinista.Motor):
             or unidad.segmento_actual is None
         ):
             return determinista._EVENTO_OBSOLETO
-        seg = unidad.segmento_actual
-        grupo = self._imputar_segmento(nombre, indice, unidad, seg.duracion_s)
+        grupo = self._imputar_segmento(nombre, indice, unidad, unidad.duracion_segmento_s)
         unidad.segmento_actual = None
         unidad.fase_estado = None
         if grupo is not None and self.peticiones[grupo]:
@@ -1171,7 +1160,6 @@ class MotorEstocastico(determinista.Motor):
             return
 
         familia, paso, piezas, _tramos = unidad.trabajo
-        seg = unidad.segmento_actual
         if unidad.fase_estado == ESPERANDO_PERSONAL:
             unidad.token += 1
             grupo = self.grupo_por_recurso[nombre]
@@ -1187,13 +1175,13 @@ class MotorEstocastico(determinista.Motor):
             self._pedir_mantenimiento(nombre, indice)
             return
 
-        elapsed = max(0.0, min(seg.duracion_s, self.ahora - unidad.fase_inicio))
-        restante = 0.0 if self.ahora >= unidad.fase_fin else seg.duracion_s - elapsed
+        elapsed = max(0.0, min(unidad.duracion_segmento_s, self.ahora - unidad.fase_inicio))
+        restante = 0.0 if self.ahora >= unidad.fase_fin else unidad.duracion_segmento_s - elapsed
         unidad.token += 1
 
         if restante > 0:
             grupo = self._imputar_segmento(nombre, indice, unidad, elapsed)
-            unidad.segmento_actual = seg._replace(duracion_s=restante)
+            unidad.duracion_segmento_s = restante
             self._cerrar_subop_actual(unidad, indice, corte_parcial=True)
             unidad.fase_estado = None
             unidad.estado = AVERIADA
@@ -1205,7 +1193,7 @@ class MotorEstocastico(determinista.Motor):
             return
 
         # Fallo en el instante exacto de fin del segmento (CIERRE < FIN, restante <= 0).
-        grupo = self._imputar_segmento(nombre, indice, unidad, seg.duracion_s)
+        grupo = self._imputar_segmento(nombre, indice, unidad, unidad.duracion_segmento_s)
         unidad.segmento_actual = None
         unidad.fase_estado = None
 
@@ -1495,7 +1483,7 @@ class MotorEstocastico(determinista.Motor):
                     ):
                         seg = unidad.segmento_actual
                         hecho = max(
-                            0.0, min(seg.duracion_s, self.ahora - unidad.fase_inicio)
+                            0.0, min(unidad.duracion_segmento_s, self.ahora - unidad.fase_inicio)
                         )
                         if seg.es_prep:
                             preparacion_s[nombre] += hecho
@@ -1600,7 +1588,6 @@ class MotorEstocastico(determinista.Motor):
             unidad.liquidada = True
             return
         familia, _paso, piezas, _tramos = unidad.trabajo
-        seg = unidad.segmento_actual
         if unidad.fase_estado == ESPERANDO_PERSONAL:
             grupo = self.grupo_por_recurso[nombre]
             self._cancelar_peticion(grupo, nombre, indice)
@@ -1608,7 +1595,7 @@ class MotorEstocastico(determinista.Motor):
             self._imputar_espera_personal(nombre, familia, piezas, espera)
             unidad.fase_estado = None
         elif unidad.fase_estado in (EJECUTANDO_MANUAL, EJECUTANDO_AUTOMATICO):
-            hecho = max(0.0, min(seg.duracion_s, self.ahora - unidad.fase_inicio))
+            hecho = max(0.0, min(unidad.duracion_segmento_s, self.ahora - unidad.fase_inicio))
             self._imputar_segmento(nombre, indice, unidad, hecho)
             unidad.fase_estado = None
         unidad.liquidada = True
