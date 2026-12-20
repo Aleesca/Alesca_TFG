@@ -61,13 +61,13 @@ Este accesible de `SUP-01-07-OP-IN`** (`x = 42,0..42,4 m`, eje `TRUNK-MID1` en
   extendido de 1.500 kg y altura extendida de 8,94 m. El bastidor de diseño
   de hasta 1.000 kg y el apoyo a 7,20 m son compatibles en primera lectura
   con esa variante y los [10 m libres de nave](../specs/especificacion-parcela.md#altura-libre-y-ampliación).
-  Deben confirmarse la sobrelevación necesaria, las instalaciones bajo
-  cercha y la placa con el desplazador, tara y centro de gravedad reales.
-  Los 2.849 mm de Ast cumplen el límite de 3.400 mm para palé transversal
+  La confirmación de la sobrelevación necesaria, las instalaciones bajo cercha,
+  la placa con desplazador/tara/centro de gravedad reales y la verificación en
+  nave de entradas de pasillo, visibilidad y guías (manual, p. 27) quedan fuera
+  del alcance digital del TFG al no haberse consultado a proveedores. Los
+  2.849 mm de Ast cumplen el límite de 3.400 mm para palé transversal
   de 1.000 × 1.200 mm. No se extrapola el giro a otra orientación de toma.
-  P07 debe verificar entradas de pasillo, visibilidad y necesidad de guías
-  en cruces según el manual (p. 27). La ficha no identifica por sí sola la
-  configuración ofertada al precio de referencia.
+  La ficha no identifica por sí sola la configuración ofertada al precio de referencia.
 - **Comparables `5N` (candidato condicionado):** el retráctil autónomo `5N`
   requiere acreditar conjuntamente `1.000 kg @ 600 mm`, elevación `7,20 m` más
   sobrelevantamiento y `Ast <= 3,40 m` para `1.200 × 1.000 mm`. El Toyota
@@ -86,10 +86,12 @@ Este accesible de `SUP-01-07-OP-IN`** (`x = 42,0..42,4 m`, eje `TRUNK-MID1` en
   verificación de los `15 s + 15 s` supuestos frente al cargador real (`1`
   activo sigue holgado incluso a `60 s + 60 s`: `0,1753` eq.).
 - **`CUL-01`:** la revalidación previa usó `6` pares dedicados `(1,1,1,1)+2`
-  con `15 s/pz` local y `15/10 s` en inter-esperas. Siguen **pendientes de
-  verificación** el despacho real en pool común con averías y tráfico `4,2 m`, la
-  transferencia motorizada `4` vs `2` piezas y la distribución de carga de
-  oportunidad fuera de `BASE-MAN-CUL` (`24 m²`).
+  con `15 s/pz` local y `15/10 s` en inter-esperas; el paso a pool de `6`
+  activos elimina los bloqueos en el DES de enlaces (véase al final). Quedan
+  fuera del alcance digital (sin consulta a integradores ni ensayo físico) la
+  selección de la transferencia motorizada `4` vs `2` piezas, la distribución
+  de carga de oportunidad fuera de `BASE-MAN-CUL` (`24 m²`) y la simulación
+  física en pasillo de `4,2 m`.
 
 ## Implantación y aceptación de las alternativas de P05
 
@@ -440,8 +442,10 @@ hay que medirla y asignarla antes de aceptar la dotación.
   existente de `simular_cobertura_turno_u45.py` (`15 h` L-V + `20 h` fuera de
   turno por medio) sobre **`25` medios** (`23` AGV/AMR + `2` tripulados):
   **`375,0 h/año` L-V + `500,0 h/año` fuera de turno = `875,0 h/año`**. El
-  correctivo AGV queda **por resolver** (las microparadas `2 %` / `MTTR 1.500 s`
-  son indisponibilidad de escenario y no acreditan horas-persona de reparación).
+  correctivo AGV queda fuera del alcance digital al no disponerse de tasas
+  empíricas ni ofertas de mantenimiento de fabricante (las microparadas `2 %` /
+  `MTTR 1.500 s` son indisponibilidad de escenario y no acreditan horas-persona
+  de reparación).
 - **Reconciliación aguas abajo cerrada:** la reducción de `24 -> 23` AGV físicos
   (`19 -> 18` activos; `-35,0 h/año` de preventivo, `-20,0 h/año` fuera de
   turno) ya está incorporada en `intralogistica-automatizada-u45.json`,

@@ -6,7 +6,8 @@ exigida lo requiere. Para almacén con retráctiles tripuladas se toman
 provisionalmente dos conductores en entrada y dos en producto terminado, además
 de los dos residuales: seis titulares activos por turno. Se mantienen cuatro
 retráctiles activas y una reserva física común; esta reserva no es una persona
-adicional ni cubre pausas o ausencias. El transporte horizontal automático (`18` AGV/AMR) es común. En el **cierre
+adicional ni cubre pausas o ausencias. El transporte horizontal automático (`18` AGV/AMR físicos: `14` activos + `4`
+en reserva física `N+1`) es común. En el **cierre
 presupuestario de P08**, la referencia adoptada son las retráctiles de almacén
 tripuladas (`2` ENT + `2` PT + `1` reserva física, relevo compartido) junto a
 los dos conductores residuales por turno (`6` titulares activos por turno). Las

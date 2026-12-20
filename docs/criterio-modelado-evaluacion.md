@@ -71,8 +71,10 @@ interno vinculado al layout ya está modelado y evaluado de forma determinista
 para `I-45` y `U-45` comerciales en este mismo documento
 ([contraste simétrico `I-45` y `U-45`](#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)).
 El [piloto por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
-integra la manutención de `U-45` en el modelo estocástico. Queda pendiente el
-diseño de detalle de contenedores y tráfico en pasillo. El usuario ha fijado
+integra la manutención de `U-45` en el modelo estocástico; el tráfico en
+pasillo se evalúa en [intralogística automatizada](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45),
+quedando fuera del alcance digital el diseño de detalle de contenedores y la
+certificación física en nave. El usuario ha fijado
 `U-45` comercial como configuración de referencia para cerrar el estudio.
 
 ### Modelos CAD de culata, cigüeñal y tapa de culata
@@ -236,7 +238,8 @@ rectificado, `c_p ≈ 470 J/(kg·K)`, área efectiva de unos 0,25 m² y
 aire en calma. Tres cestas dejan margen sobre la ocupación media de 1,79
 con un intervalo de 34,12 min. La comprobación espacial usa la envolvente
 del horno comparador `Nabertherm W 2200` (1,00 × 2,25 m por cesta).
-Queda por comprobar el enfriamiento y el acceso con la cesta ofertada.
+La validación térmica y de acceso con la cesta ofertada queda fuera del alcance
+digital al no haberse consultado a fabricantes.
 
 ## Contraste simétrico de continuidad y manutención en `I-45` y `U-45` comerciales
 
@@ -252,9 +255,11 @@ antes de ocupar el medio.
 - `U-45` usa `3+3+1` pares de línea en base. Las cuatro plazas de `WIP-CIG-1`
   acotan el atraso ante el paro de `OP-20`. Tres cestas en `WIP-CIG-2B`
   eliminan la espera por destino en `G-07` que aparece con dos.
-- Las cinco paradas se ensayan por separado. Siguen pendientes el conflicto
-  dinámico entre vehículos, el circuito de portapiezas y la integración de
-  relevos y auxiliares.
+- Las cinco paradas se ensayan por separado. El conflicto dinámico entre
+  vehículos y el circuito de portapiezas se contrastan aparte en
+  [intralogística automatizada](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45),
+  quedando la simulación multi-vehículo continua con relevos y auxiliares fuera
+  del alcance digital del TFG.
 
 Flotas, cargas, buffers y paradas de ambas alternativas en
 `data/fabricacion/resultados/contraste-manutencion-comercial-iu.json#/layouts`,
@@ -400,8 +405,8 @@ y de `47,50 h` a `50,83 h` con bajas. Esa semilla solo sirve de trazabilidad
 entre calendarios; el motor vigente ejecuta únicamente cobertura continua.
 
 Con cobertura continua quedan vigentes: la comparativa de repartos en saturación
-([`--continua-comparativa`](../scripts/simulacion/ensayar_capacidad_reparto_u45.py),
-`ensayo-capacidad-reparto-continua-u45.json`), el nivel 1 del reparto adoptado
+([`ensayar_capacidad_reparto_u45.py`](../scripts/simulacion/ensayar_capacidad_reparto_u45.py)
+sin opciones, `ensayo-capacidad-reparto-continua-u45.json`), el nivel 1 del reparto adoptado
 sin y con bajas (`capacidad-cobertura-continua-p08.json` y
 `capacidad-cobertura-continua-bajas-u45.json`), el corte anual
 (`plazo-cobertura-continua-u45.json`), las ausencias largas y de causa común
@@ -409,13 +414,16 @@ sin y con bajas (`capacidad-cobertura-continua-p08.json` y
 referencia de `plazo-cobertura-continua-u45.json`) y los cortes de suministro
 y balance de reposición (`reposicion-cobertura-continua-u45.json`).
 
-Quedan únicamente como antecedentes históricos de ocho oleadas o previos al
-cierre continuo: `ensayo-capacidad-reparto-u45.json`, `plazo-reparto-u45.json`,
+Quedan únicamente como antecedentes históricos congelados (solo lectura; el
+código actual opera exclusivamente en cobertura continua y protege esos
+registros frente a sobrescritura, sin capacidad de regenerar el régimen antiguo
+de ocho oleadas): `ensayo-capacidad-reparto-u45.json`, `plazo-reparto-u45.json`,
 `reposicion-u45.json` y `cola-ocupacion-u45.json` (`54,1 pz/h`), los balances
 de diseño `ajuste-minimo-u45.json` y `cierre-capacidad-u45.json`, los ensayos
 exploratorios de `piloto_integrado_u45.py`, el estudio de una máquina menos
 (`ensayo-parque-minimo-u45.json`, no repetido por coste de cómputo) y la
-campaña de `299` años (`fiabilidad-plazo-u45.json`, aplazada). El ensayo anual
+campaña de `299` años (`fiabilidad-plazo-u45.json`, no relanzada; fuera de
+alcance). El ensayo anual
 sin cortes sigue suponiendo preformas disponibles y no acredita por sí solo el
 servicio de almacén ni las entregas intermedias al cliente.
 

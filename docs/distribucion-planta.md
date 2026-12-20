@@ -440,9 +440,9 @@ propone trasladar `15,3 m²` de vestuarios a los dos recintos húmedos
 aparatos y taquillas (`9,3 m²` en automático de dos conductores). El
 [coste de equipamiento](costes-fabricacion.md#equipamiento-adicional-de-sup-08)
 recoge esa partida como escenario conservador condicionado al criterio
-estático INSST. Quedan por confirmar con el organismo/propiedad el
-criterio INSST (punta frente a total de turno), las redes, la ventilación, las
-divisiones y la accesibilidad.
+estático INSST. La confirmación con organismo/propiedad del criterio INSST
+(punta frente a total de turno), las redes, la ventilación, las divisiones y la
+accesibilidad constructiva quedan fuera del alcance digital del TFG.
 
 Para dimensionar cada vestuario se toma su mayor ocupación entre `70/30` y
 `50/50`, con espera dentro del vestuario y todas las duchas accesibles en
@@ -522,9 +522,10 @@ la banda peatonal de 1,2 m son de 1,1 m (MiR), 1,0 m (MP2000) y **−0,4 m
 (`ALM_5N`, `Ast <= 3,40 m`)** en los ramales de 4,2 m (1,4 / 1,3 / −0,1 m en
 `BR-U-E`) y de 1,9 / 1,8 / **+0,4 m** en los troncales de 5,0 m. Las puertas
 de transferencia de 2,0 m son de **paso recto** (`tipo_paso = paso_recto`, no
-giro a 90°). El módulo es el área frontal del cargador; falta la envolvente
-y el radio de giro de cada vehículo, así que el barrido queda por
-certificar con el ofertante. Tampoco se comprueban las salidas de evacuación.
+giro a 90°). El módulo es el área frontal del cargador; la envolvente y el
+radio de giro efectivos de cada vehículo (sin consulta a ofertantes) y la
+verificación constructiva de salidas de evacuación quedan fuera del alcance
+digital del TFG.
 
 
 ### Fachada de muelles resuelta sin troncal interpuesto (`U-45-COM` frente a `I-45-COM`)
@@ -860,8 +861,9 @@ el servicio de `55/45 min`. `S2` añade incidencias de tráfico (retraso de
 y un intervalo medio de `30` jornadas por puerta). `S4` combina incidencias
 con servicio un `15 %` más largo, maniobras de `10 min` y disponibilidad de
 puerta del `98 %`. Las distribuciones son hipótesis de estudio. Los
-precedentes justifican el método y quedan pendientes registros de portería,
-báscula y SGA para calibrarlo. [Gattuso y Cassone](https://doi.org/10.1016/j.sbspro.2012.09.773) · [Neagoe et al.](https://vbn.aau.dk/ws/portalfiles/portal/332159430/136036_Modelling_the_supply_chain_impact_of_a_digital_terminal_appointment_systems.pdf)
+precedentes justifican el método; los registros reales de portería, báscula y
+SGA para calibrarlo no existen en fase académica y quedan fuera del alcance
+digital del TFG. [Gattuso y Cassone](https://doi.org/10.1016/j.sbspro.2012.09.773) · [Neagoe et al.](https://vbn.aau.dk/ws/portalfiles/portal/332159430/136036_Modelling_the_supply_chain_impact_of_a_digital_terminal_appointment_systems.pdf)
 
 | Escenario | Muelles IN+OUT | Espera elegible media con 2 plazas (min) | Visitas desviadas con 2 / 4 plazas (%) | Jornadas con alguna visita citada sin salir a las 00:00 (2 plazas, %) |
 | --- | --- | ---: | ---: | ---: |
@@ -922,8 +924,8 @@ seis corredores de salida. En la maniobra junto al muelle, el
 dúo-tráiler y la banda oeste de PCI es `0,927 m`. El conjunto de
 maniobra y prolongación alcanza `41,610 m` para el EMS y `48,573 m`
 para el dúo-tráiler. Los seis corredores prolongados cruzan el tramo **sur**
-del vial PCI (`y = [-41,6; -35,6] m`), por lo que queda por comprobar su
-disponibilidad durante las salidas. Las llegadas de EMS y dúo-tráiler se
+del vial PCI (`y = [-41,6; -35,6] m`), cuya coordinación operativa en obra/uso
+real queda fuera del alcance digital del TFG. Las llegadas de EMS y dúo-tráiler se
 estudian en ventana exclusiva; los vehículos contiguos de los paneles de
 AutoTURN sirven de contraste geométrico.
 
@@ -1033,7 +1035,8 @@ registros SQLite:
 Cada enlace usa `8` cunas identificadas (`4` vacías en origen y `4` en
 `BASE-MAN-CUL`), priorizando retorno acoplado (`<= 4` vacías en base, `9,60 m²`
 netos `<= 24 m²`; `1.750` acoplados y `0` independientes en la revalidación de
-`encaje-comercial.json`), pendiente de acceso físico en base y tráfico con averías.
+`encaje-comercial.json`); la verificación física del acceso en base y del
+tráfico con averías en pasillo queda fuera del alcance digital del TFG.
 
 ### Parada puntual en CUL-A
 
@@ -1215,9 +1218,9 @@ confirmación municipal):
 
 | Ámbito | Límite fuera del alcance digital / sin consulta externa | Efecto acotado |
 | --- | --- | --- |
-| Encaje operativo y pruebas físicas | Maniobras y concurrencia física peatón–equipo en cruces, verificación real de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías) y pruebas FAT/SAT en nave | Reservas interiores (`OP-20-RES` y `RES-*`) mantenidas como envolvente |
-| Proveedores y normas de acceso no íntegro | Central de fluidos, cotización OEM `CUL-03` (`566,9 mm`), compatibilidad térmica real de útiles y texto íntegro de **`ISO 16232:2018`** | Separación preventiva Al/Fe conservada en `SUP-03` |
-| Nave, `5N` y confirmación municipal/PCI | Placa residual real (`RRE200H` cribada), losa y holguras `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), carga de fuego y sectorización `RD 164/2025`, cálculo `SI 3-4`, cabina **`UNE-EN 81-70`** y confirmación municipal | Hipótesis de retícula, cubierta (`10,0–10,5 m`) y sector `SUP-08` cerradas a nivel conceptual |
+| Encaje operativo y pruebas físicas | Maniobras y concurrencia física peatón–equipo en cruces, verificación real de los `6` bastidores de [`Q-TAP`](#retención-de-auditorías), eventual paso de `TRUNK-DIV-W` a bolsa y pruebas FAT/SAT en nave | Reservas interiores (`OP-20-RES` y `RES-*`) mantenidas como envolvente |
+| Proveedores y normas de acceso no íntegro | Central de fluidos, dotación definitiva de CMM y lotes de auditoría, adjudicación comercial de marcas, cotización OEM `CUL-03` (`566,9 mm`), compatibilidad térmica real de útiles y texto íntegro de **`ISO 16232:2018`** | Separación preventiva Al/Fe conservada en `SUP-03` |
+| Nave, `SUP-08`, `5N` y confirmación municipal/PCI | Placa residual real (`RRE200H` cribada), losa y holguras `5N/5N · 3,60 m` (`UNE-EN 15620/15512/15635`), redes, ventilación, divisiones, accesibilidad constructiva, carga de fuego y sectorización `RD 164/2025`, cálculo `SI 3-4`, cabina **`UNE-EN 81-70`** y confirmación municipal | Hipótesis de retícula, cubierta (`10,0–10,5 m`) y sector `SUP-08` cerradas a nivel conceptual |
 
 Las rutas detallan cada operación; la [definición del emplazamiento](definicion-emplazamiento.md#estado-de-la-decisión)
 recoge los límites del encaje.

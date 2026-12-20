@@ -172,8 +172,9 @@ Como referencias técnicas, el catálogo AENORmas identifica como vigentes
 para la manipulación repetitiva de alta frecuencia en máquinas e
 [ISO 11228-3:2026](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/?title=11228-3&activeTab=tabs.standards&searchMode=catalog)
 para movimientos y esfuerzos repetitivos de las extremidades superiores.
-La consulta de catálogo confirma edición y objeto. Queda pendiente aplicar
-el método de evaluación con datos de exposición.
+La consulta de catálogo confirma edición y objeto; la aplicación cuantitativa
+del método con datos medidos de exposición queda fuera del alcance digital del
+TFG (véase el alcance cerrado al final de [Exposición por operación](#exposición-por-operación)).
 
 ### Exposición por operación
 
@@ -329,8 +330,9 @@ misma dotación efectiva que una baja en esa zona.
 
 El cuadrante de partida aplica primero las reservas del rol con la competencia del
 puesto. Después puede pasar personal habilitado de `CUL` a lavado y reasignar
-en ambos sentidos entre `CUL` y `REC-AL` o entre `REC-AL` y `TAP`. Mantiene un operario de `CUL`
-habilitado para el relevo de pausas de `CUL-03`. En cigüeñal, si las cuatro
+en ambos sentidos entre `CUL` y `REC-AL` o entre `REC-AL` y `TAP`; en cobertura
+continua, las pausas de `CUL-03` las cubren relevistas dedicados y `CUL` solo
+respalda las ausencias de lavado. En cigüeñal, si las cuatro
 personas de la zona unida están presentes, una puede sustituir una baja en otra
 zona. Todo el personal de cigüeñal se habilita en `OP-20` y `OP-60/110`; la zona
 térmica sigue restringida a cinco personas por equipo. En `OP-20` eso pasa de
@@ -457,8 +459,9 @@ ponderados) y estima el preventivo sobre **`104` activos** (`79` máquinas,
 preventivo autónomo de nivel 1 y TUS/CFD). Resultan **`4.148,5 h/año`** en
 turno L–V y **`4.844,0 h/año`** fuera de turno, `8.992,5 h/año` en total.
 Los tiempos por vehículo son una hipótesis de cobertura. El correctivo de
-la simulación se limita a las máquinas y queda pendiente cerrar las tareas
-de reparación de los vehículos y el apoyo del proveedor.
+la simulación se limita a las máquinas; las tareas reales de reparación de los
+vehículos y el alcance de apoyo del proveedor no se han consultado a
+fabricantes y quedan fuera del alcance digital del TFG.
 
 - **Cola común (`3` intercambiables + preventivo L–V *ex post*):** `A996_base`
   (`1.631,1 h/año` corr., `34,16 %` uso, `0,09 min` espera) y `A980_ZF`
@@ -533,8 +536,9 @@ clave (`antecedente_sin_relevistas_20min`).
 
 Si el cierre de simulación exige sostener `98 %` bajo `A980_ZF`, el refuerzo mínimo
 acreditable es **`+2` polivalentes/turno trasladando las `4.148,5 h` de preventivo
-al Bloque 4.4**, o **`+3` polivalentes/turno manteniendo el preventivo interno**. Siguen
-pendientes los fallos reales por especialidad y los plazos de apoyo OEM.
+al Bloque 4.4**, o **`+3` polivalentes/turno manteniendo el preventivo interno**. Las
+tasas empíricas de fallos por especialidad y los plazos contractuales de apoyo
+OEM no se han consultado a proveedores y quedan fuera del alcance digital del TFG.
 
 #### Refuerzo adoptado para el plazo (`cov4`)
 
@@ -859,7 +863,8 @@ Se contrastan también el 10 % y el 1 %. Con las mismas réplicas se compara:
 `201.046 €/año`, al igual que las `+4` personas de reserva de mandos,
 `129.462 €/año`, en [mandos de turno](mandos-turno.md#bajas-cesiones-y-atención-entre-zonas))
 queda documentada como **opción de refuerzo/sensibilidad fuera de la nómina
-base cerrada (`501/522` personas)**, sin contradecir el total de P08. Con ella
+base cerrada de P08 (`522` personas propias; `501` en la alternativa automática
+no adoptada)**, sin contradecir el total de P08. Con ella
 ningún grupo pasa del `4,2 %` de turnos con hueco, pero el `25,9 %` de los
 turnos de la planta conserva algún hueco, porque once grupos suman sus
 probabilidades. Para el 10 % bastan 2 personas (56.921 €/año) y para el 1 %
@@ -867,9 +872,9 @@ hacen falta 28 (811.941 €/año; `#/objetivos/{10.0,1.0}`). Son resultados de u
 búsqueda heurística (parte de la menor reserva común y de la adoptada, reajusta
 con la simulación conjunta y retira de una en una), no un mínimo global
 demostrado. La propuesta **no está
-incorporada** a las 126 personas de reserva ni al cierre P08: son 7 más, un
-5,5 % sobre `totales/incremento_coste_anual_reserva_eur`, y su adopción queda
-por decidir.
+incorporada** a las 126 personas de reserva ni al cierre P08: supone 7 personas
+más (un `5,5 %` sobre `totales/incremento_coste_anual_reserva_eur`) y permanece
+como sensibilidad documentada fuera de la base presupuestada.
 
 En el ensayo conjunto con las cesiones entre grupos de titulares, el 52,1 % de
 los turnos tiene alguna cesión y el 4,79 % no sostiene la admisión (el cuadrante

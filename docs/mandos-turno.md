@@ -13,10 +13,13 @@ una exigencia normativa ni una capacidad demostrada.
 
 Se cuentan personas simultáneas bajo supervisión, no puestos ocupados: los
 79 titulares directos y 30 relevistas de producción, incluidos aunque estén
-cubriendo una pausa. Se excluyen del reparto los cinco relevistas de servicios
-(mantenimiento 2, conductores 1, calidad 1, utillaje y coordinación 1), los diez
-titulares indirectos (incluido el coordinador) y los propios mandos; su mando
-funcional se trata aparte. Los 109 subordinados se distribuyen sin duplicaciones:
+cubriendo una pausa. Se excluyen del reparto de producción el personal de
+servicios de taller (en la base automática de `comprobar_mandos_u45.py`:
+`10` titulares indirectos, incluido el coordinador, y `5` relevistas —
+mantenimiento `2`, conductores `1`, calidad `1`, utillaje y coordinación `1`—;
+en la referencia presupuestaria cerrada de P08 con retráctiles de almacén
+tripuladas se añaden `4` titulares y `2` relevistas de almacén) y los propios
+mandos; su mando funcional se trata aparte. Los 109 subordinados se distribuyen sin duplicaciones:
 58 en culata y lavado (43 titulares y 15 relevistas), 11 en recepción común,
 18 en tapa y 22 en cigüeñal. La división interna de cada grupo de culata es
 provisional: el reparto existente no asigna sus 41 titulares a bahías concretas.
@@ -73,9 +76,13 @@ de titulares según su propia secuencia, sin reservarlos además para mando.
 Los mandos se numeran de izquierda a derecha en la tabla y por orden de
 grupo dentro de cada columna. En la opción de diez, M9 atiende OP-10/120/130/140
 y M10 las zonas OP-20/60/110, OP-30/50/100 y OP-70/80/90. En la de seis, M6
-recibe los avisos de las cuatro. A jefatura reportan los mandos y las 14
-personas de servicios, incluidos sus relevistas, por lo que tiene 24 o 20
-personas a cargo, respectivamente. El desglose se consulta en la salida del
+recibe los avisos de las cuatro. A jefatura reportan los mandos y el personal de servicios de taller (incluidos
+sus relevistas): en la base automática del cálculo son `14` personas de
+servicios (`24` o `20` personas a cargo del coordinador con `10` o `6` mandos,
+respectivamente); en la referencia cerrada de P08 con retráctiles de almacén
+tripuladas se incorporan `4` titulares y `2` relevistas de almacén (`20`
+personas de servicios, `30` o `26` a cargo del coordinador). El desglose de la
+base automática se consulta en la salida del
 [cálculo](../scripts/plantilla/comprobar_mandos_u45.py),
 `/opciones/{10,6}/organigrama`.
 
@@ -141,7 +148,8 @@ cobertura (con seis como alternativa económica: hasta un 50 % más de avisos po
 mando cuando falta el compañero). Las `+4` personas de reserva de mandos
 (`129.462 €/año`) para bajar los huecos por debajo del `5 %` quedan
 documentadas como opción de refuerzo/sensibilidad fuera de la nómina base
-cerrada (`501/522` personas). Ninguna opción libera un puesto de P02.
+cerrada de P08 (`522` personas propias; `501` en la alternativa automática no
+adoptada). Ninguna opción libera un puesto de P02.
 
 Las cesiones entre grupos por bajas siguen el
 [ensayo de ausencias](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia):

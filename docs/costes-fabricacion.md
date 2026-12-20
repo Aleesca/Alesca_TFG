@@ -1098,7 +1098,7 @@ y diez mandos por turno. Cada clave de `/casos` combina una de las tres
 dotaciones de manutención con limpieza propia o externa.
 
 **Referencia presupuestaria cerrada.** Con transporte horizontal automatizado
-común (`18` AGV/AMR), retráctiles de almacén tripuladas (`2` ENT + `2` PT + `1`
+común (`18` AGV/AMR físicos: `14` activos + `4` en reserva física `N+1`), retráctiles de almacén tripuladas (`2` ENT + `2` PT + `1`
 reserva física, relevo compartido) y limpieza externa, la estimación parcial
 cerrada en P08 es de **120.503.866,23 €/año** para **522 personas propias**
 (`/casos/tripulado_2_residuales_4_almacen_externa`, claves
@@ -1141,9 +1141,11 @@ suman una vez las partidas de `pasos_eur_ano` del caso.
 4. Se suman los complementos y se ajusta la formación anual a la nómina propia.
    `sensibilidad_complementos_total_eur_ano` varía esas partidas manteniendo
    fijo el resto. La energía y los recambios conservan la referencia anterior.
-   Faltan consumos por ciclo y recarga, mantenimiento diferencial, renovaciones
-   y licencias de integración. El soporte incluido por el proveedor se
-   descontaría antes de añadir otro contrato.
+   Los consumos por ciclo y recarga disponen de acotación pública informativa
+   (Bloque E, no sumada al total), mientras que mantenimiento diferencial,
+   renovaciones y licencias de integración requieren oferta no consultada a
+   proveedores. El soporte incluido por el proveedor se descontaría antes de
+   añadir otro contrato.
 
 **Coste por pieza buena.** `familias_eur_ano_referencia` incorpora a cada
 familia sus sustituciones y los relevistas exclusivos. Se divide entre
@@ -1162,9 +1164,11 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   común + `5` retráctiles tripuladas, mantenimiento externo/consumibles y
   complementos (garita 24 h, formación anual ajustada, recambios, herramienta,
   retirada de baños, calibración y energía restante estimada).
-- *Referencias públicas informativas (no sumadas al total):* energía por ciclo
-  VDI 2198/Eurostat (`~0,23–0,28 €/h` autónoma frente a `~0,47–0,74 €/h`
-  tripulada), catering de visitas (`5,00–7,50 €/persona`), equipamiento
+- *Referencias públicas informativas y sensibilidades (no sumadas al total):*
+  energía por ciclo VDI 2198/Eurostat (`~0,22–0,23 €/h` autónoma frente a
+  `~0,46–0,68 €/h` tripulada en banda IC `X_VAT`), catering de visitas
+  (`5,00–7,50 €/persona`), prevención especializada
+  (`prevencion_externa_sensibilidad_eur_ano`, `65.145,60 €/año`), equipamiento
   adicional de `SUP-08`/P07 sin amortizar (`22.621,86 €` en tripulado),
   formación inicial única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
@@ -1172,12 +1176,14 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   y cunas específicas de culata, implantación/obra/integración específica P06,
   mantenimiento diferencial AGV frente a tripulada, renovaciones e integración
   WMS/MES, salarios de mercado de ingeniería y dirección, alcance contractual
-  real de la contrata de limpieza y prevención especializada.
+  real de la contrata de limpieza y evaluaciones/modalidad preventiva
+  definitiva del taller.
 - *Reservas de refuerzo fuera de nómina base:* las `+7` personas de reserva
   mixta de relevistas (`201.046 €/año`) y las `+4` personas de reserva de
   mandos (`129.462 €/año`) para bajar los huecos por debajo del `5 %` quedan
   documentadas como opciones de refuerzo/sensibilidad fuera de la nómina base
-  cerrada (`501/522` personas).
+  cerrada de P08 (`522` personas propias; `501` en la alternativa automática no
+  adoptada).
 
 **Inversión y arranque.** `dotacion_p07_inversion_eur` recoge el equipamiento
 adicional sin amortizar; `/formacion_inicial_eur` conserva la referencia
@@ -1208,10 +1214,12 @@ tarifa de mercado comparable permanecen fuera del total (sin coste cero):
   `92,6 %` Li-ion / `92,4 %` plomo). Con la tarifa industrial de España
   [Eurostat `nrg_pc_205` (`2026-S1`, `X_VAT`)](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table?lang=en)
   (`0,1336 €/kWh` banda IC, `0,1177` ID, `0,1048` IE; `0,1604` IC / `0,1413` ID
-  en `I_TAX`), el coste energético directo de red resulta de orden `~0,23–0,28 €/h`
-  en autónoma (`15 ciclos/h`) frente a `~0,47–0,74 €/h` en tripulada (`X_VAT`
-  banda IC). Queda como acotación informativa sin modificar el bloque de energía
-  de P08 hasta fijar el perfil real de ciclos por turno.
+  en `I_TAX`), el coste energético directo de red resulta de orden `~0,22–0,23 €/h`
+  en autónoma (`15 ciclos/h`, `~0,27–0,28 €/h` en `I_TAX`) frente a
+  `~0,46–0,68 €/h` en tripulada (`X_VAT` banda IC, `~0,56–0,82 €/h` en `I_TAX`,
+  con rendimiento de cargador del `92,4–95 %`). Queda como acotación informativa
+  sin modificar el bloque de energía de P08 al no haberse fijado un perfil
+  medido de ciclos por turno.
 - **Catering de visitas (tarifa pública española verificable):**
   [Madrid Catering Coffee Breaks 2025](https://eventosmadridcatering.com/wp-content/uploads/2025/03/MC-Coffee-Breaks-2025.pdf#page=2)
   publica `5,00 €/persona` (básico dulce) y `7,50 €/persona` (combinado/fruta,
