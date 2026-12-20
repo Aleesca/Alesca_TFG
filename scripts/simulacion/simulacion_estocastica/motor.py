@@ -849,7 +849,15 @@ class MotorEstocastico(determinista.Motor):
         unidad.solicitud_personal_desde = self.ahora
         unidad.token += 1
         token = unidad.token
-        self.peticiones[grupo].append((self.ahora, nombre, indice, token))
+        cola = self.peticiones[grupo]
+        if not cola and self.libres[grupo]:
+            asignacion = self._seleccionar_persona(grupo, nombre, indice)
+            if asignacion is not None:
+                self._asignar_persona(grupo, nombre, indice, self.ahora, asignacion)
+                return
+            cola.append((self.ahora, nombre, indice, token))
+            return
+        cola.append((self.ahora, nombre, indice, token))
         self._despachar_personal(grupo)
 
     def _seleccionar_persona(self, grupo, nombre, indice):
@@ -873,44 +881,49 @@ class MotorEstocastico(determinista.Motor):
             asignacion = self._seleccionar_persona(grupo, nombre, indice)
             if asignacion is None:
                 break
-            persona, traslado_s = asignacion
             cola.popleft()
-            libres.remove(persona)
-            seg = unidad.segmento_actual
-            familia, paso, piezas, _tramos = unidad.trabajo
-            self._imputar_espera_personal(
-                nombre, familia, piezas, self.ahora - solicitud
-            )
-            unidad.fase_estado = EJECUTANDO_MANUAL
-            unidad.persona_actual = persona
-            unidad.fase_inicio = self.ahora + traslado_s
-            unidad.fase_fin = unidad.fase_inicio + seg.duracion_s
-            if self.registrar_traza:
-                fila = {
-                    "recurso": nombre,
-                    "grupo": grupo,
-                    "persona": persona,
-                    "unidad": indice,
-                    "operacion": seg.operacion,
-                    "solicitud_s": solicitud,
-                    "inicio_s": unidad.fase_inicio,
-                    "fin_s": unidad.fase_fin,
-                }
-                self.traza_personal.append(fila)
-                unidad.traza_activa = fila
-            else:
-                unidad.traza_activa = None
-            unidad.token += 1
-            nuevo_token = unidad.token
-            self.programar(
-                unidad.fase_fin,
-                determinista.FIN,
-                familia,
-                piezas[0][0],
-                paso,
-                self._fin_segmento_si,
-                (nombre, indice, nuevo_token),
-            )
+            self._asignar_persona(grupo, nombre, indice, solicitud, asignacion)
+
+    def _asignar_persona(self, grupo, nombre, indice, solicitud, asignacion):
+        unidad = self.recursos[nombre].parque[indice]
+        libres = self.libres[grupo]
+        persona, traslado_s = asignacion
+        libres.remove(persona)
+        seg = unidad.segmento_actual
+        familia, paso, piezas, _tramos = unidad.trabajo
+        self._imputar_espera_personal(
+            nombre, familia, piezas, self.ahora - solicitud
+        )
+        unidad.fase_estado = EJECUTANDO_MANUAL
+        unidad.persona_actual = persona
+        unidad.fase_inicio = self.ahora + traslado_s
+        unidad.fase_fin = unidad.fase_inicio + seg.duracion_s
+        if self.registrar_traza:
+            fila = {
+                "recurso": nombre,
+                "grupo": grupo,
+                "persona": persona,
+                "unidad": indice,
+                "operacion": seg.operacion,
+                "solicitud_s": solicitud,
+                "inicio_s": unidad.fase_inicio,
+                "fin_s": unidad.fase_fin,
+            }
+            self.traza_personal.append(fila)
+            unidad.traza_activa = fila
+        else:
+            unidad.traza_activa = None
+        unidad.token += 1
+        nuevo_token = unidad.token
+        self.programar(
+            unidad.fase_fin,
+            determinista.FIN,
+            familia,
+            piezas[0][0],
+            paso,
+            self._fin_segmento_si,
+            (nombre, indice, nuevo_token),
+        )
 
     def _fin_segmento_si(self, nombre, indice, token):
         """Cierra un segmento si el token y el estado de la unidad siguen vigentes."""
