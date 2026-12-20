@@ -759,6 +759,13 @@ Las doce superan la referencia de seis turnos. Véanse `margen_h` y
 bajas era `49,75 h` y con bajas `46,68 h` (`plazo-reparto-u45.json#/casos`).
 Las semillas no permiten atribuir una probabilidad anual al cumplimiento.
 
+Las [bajas largas y los episodios de causa común](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente)
+se repiten con las mismas semillas y el 70 % mecánico
+(`plazo-ausencias-u45.json#/casos`). Son sensibilidades sin dato y no cambian
+esta decisión, que parte de bajas diarias independientes: con 90 días una
+semilla no libera los cupos y con un episodio del 25 % el margen baja a
+6,2–30,2 h y `ALM-ENT` no cabe.
+
 #### Decisión sobre una campaña de fiabilidad
 
 La [campaña de fiabilidad](../scripts/simulacion/ensayar_fiabilidad_plazo_u45.py)

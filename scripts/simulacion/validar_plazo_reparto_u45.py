@@ -36,11 +36,11 @@ def espacio():
     }
 
 
-def bajas_turnos(semilla):
+def bajas_turnos(semilla, **escenario):
     cal = prog.construir_calendario_anual_2025()
     cuad = cuadrante.construir_cuadrante_escenario(ESCENARIO, cal)
     tasa = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{ESCENARIO}/ausencia")
-    return list(prog.generar_bajas_por_turno(cuad, cal, tasa, semilla=semilla))
+    return list(prog.generar_bajas_por_turno(cuad, cal, tasa, semilla=semilla, **escenario))
 
 
 def comprobar_espacio(pico, capacidad):
@@ -92,9 +92,13 @@ def simular(
     zonas=diseno.ZONA_POR_RECURSO,
     *,
     paradas_h=None,
+    bajas_escenario=None,
     **cambios,
 ):
-    """Simula un año; ``paradas_h`` son horas anuales de parada por máquina de un recurso."""
+    """Simula un año; ``paradas_h`` son horas anuales de parada por máquina de un recurso.
+
+    ``bajas_escenario`` pasa bajas largas o de causa común a ``programacion_turnos_u45.Ausencias``.
+    """
     reparto, semilla, bajas, nivel0 = tarea
     especificacion = (diseno.CADENCIA, "cov4", reparto, semilla)
     # El registro publicado corresponde a las ocho oleadas previas a P01.
@@ -108,7 +112,7 @@ def simular(
     )
     opciones["cobertura_mantenimiento"] = ajuste._cobertura("cov4", reparto, semilla)
     if bajas:
-        opciones["bajas_turnos"] = bajas_turnos(semilla)
+        opciones["bajas_turnos"] = bajas_turnos(semilla, **(bajas_escenario or {}))
     cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
     pausa = ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"]
     if nivel0:

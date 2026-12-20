@@ -439,32 +439,40 @@ SERVIDOS = {
 }
 
 
-def bajas_relevistas(caso):
-    """Huecos de relevista tras cubrirlos el grupo y, después, la reserva de titulares.
+def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, **escenario):
+    """Huecos de relevista tras cubrirlos el grupo, la reserva de titulares y las habilitaciones cruzadas.
 
     Sorteo conjunto de titulares y relevistas con una sola semilla: la reserva de titulares
     cubre antes las bajas de titulares y solo la que sobra puede cubrir a un relevista.
+    ``extra`` suma personas a la nómina de cada grupo; ``cruces`` ``{(origen, destino): n}`` habilita
+    a ``n`` personas de la nómina del origen para cubrir huecos del destino con su día libre
+    sobrante; ``escenario`` pasa bajas largas o de causa común a ``programacion_turnos_u45.Ausencias``.
+    Cada turno se completa con las cesiones entre grupos de titulares de ``programacion_turnos_u45``.
+    ``observador(dia, turno, caidos, huecos, fila)`` recibe en cada turno los puestos caídos y los huecos
+    finales de cada grupo y el resultado de las cesiones.
     """
+    extra, cruces = extra or {}, cruces or {}
     cal = prog.construir_calendario_anual_2025()
     ausencia = caso["hipotesis"]["ausencia_tasa_reserva"]
     cap = caso["hipotesis"]["capacidad_titulares_por_relevista"]
     tit = cuad.construir_cuadrante_escenario(cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1]), cal)
     reservas_tit = prog._reservas_por_rol_dia(tit, cal)
     habilidades = {p: frozenset(m["competencias"]) for p, m in tit["personas"].items()}
+    cesiones = prog.preparar_cesiones(datos.load(prog.ENSAYO_AUSENCIAS))
     puestos_dia = {}
     competencias = {}
     for f in tit["asignaciones"]:
         puestos_dia.setdefault((f["fecha"], prog.TURNOS.index(f["turno"])), []).append(
-            (f["rol"], f["competencia"])
+            (f["rol"], prog._grupo_baja(f), f["competencia"], f["persona"])
         )
         competencias.setdefault((f["rol"], prog._grupo_baja(f)), set()).add(f["competencia"])
 
-    grupos = {}
+    grupos, personas_rel = {}, {}
     for nombre, g in caso["grupos"].items():
         rol, puestos = g["rol_reserva"], g["relevistas_por_turno"]
         n = g["titulares_por_turno"]
         etiqueta = "rel_" + nombre
-        nomina = g["nomina_reserva_ausencias"]["personas_nomina"]
+        nomina = g["nomina_reserva_ausencias"]["personas_nomina"] + extra.get(nombre, 0)
         filas, personas = prog._programar_rol(
             etiqueta,
             puestos,
@@ -473,6 +481,10 @@ def bajas_relevistas(caso):
             subpuestos=[(f"{etiqueta}_{i}", False, etiqueta) for i in range(puestos)],
             competencias=[frozenset({etiqueta})] * nomina,
         )
+        for f in filas:
+            personas_rel.setdefault((nombre, f["fecha"], prog.TURNOS.index(f["turno"])), []).append(
+                (f["puesto"], f["persona"])
+            )
         servidos = SERVIDOS.get(nombre, {nombre.upper()})
         requeridas = set().union(
             *(c for (r, gb), c in competencias.items() if r == rol and (gb in servidos or rol not in diseno.PUESTOS_DIRECTOS))
@@ -484,31 +496,42 @@ def bajas_relevistas(caso):
             "requeridas": requeridas,
             "propias": prog._reservas_por_rol_dia({"asignaciones": filas, "personas": personas}, cal),
             "etiqueta": etiqueta,
+            "personas": personas,
             "habilitadas": sum(
                 1 for p, m in tit["personas"].items() if m["rol"] == rol and requeridas <= habilidades[p]
             ),
         }
+    todas = {**tit["personas"], **{p: m for g in grupos.values() for p, m in g["personas"].items()}}
 
+    etapas = ("solo_grupo", "con_reserva_titulares", *(("con_cruces",) if cruces else ()))
     rng = random.Random(SEMILLA)
-    cuenta = {
-        (n, v): [0, []] for n in grupos for v in ("solo_grupo", "con_reserva_titulares")
-    }
+    ausentes = prog.Ausencias(ausencia, rng, **escenario)
+    cuenta = {(n, v): [0, []] for n in grupos for v in etapas}
     huecos = Counter()
     cubiertos = Counter()
+    cruzados = Counter()
+    turnos_planta = 0
+    cesion = Counter()
+    puestos_rol = Counter(rol for rol, *_ in puestos_dia[cal["fechas_abiertas"][0], 0])
     for _ in range(REPLICAS):
         pausas = {k: 0 for k in cuenta}
         ultima = {}
-        for fecha in cal["fechas_abiertas"]:
+        ausentes.replica(todas, len(cal["fechas_abiertas"]))
+        for i_dia, fecha in enumerate(cal["fechas_abiertas"]):
             dia = date.fromisoformat(fecha).toordinal()
             faltan = {}
+            presentes = [[] for _ in prog.TURNOS]
             for i in range(len(prog.TURNOS)):
-                for rol, comp in puestos_dia[fecha, i]:
-                    if rng.random() < ausencia:
-                        faltan.setdefault((rol, i), []).append(comp)
-            falta_rel = {
-                n: [sum(rng.random() < ausencia for _ in range(g["puestos"])) for _ in prog.TURNOS]
-                for n, g in grupos.items()
+                for rol, grupo, comp, persona in puestos_dia[fecha, i]:
+                    if ausentes(persona, i_dia):
+                        faltan.setdefault((rol, i), []).append((grupo, comp))
+                    else:
+                        presentes[i].append((grupo, habilidades[persona]))
+            caidos = {
+                n: [[puesto for puesto, p in personas_rel[n, fecha, i] if ausentes(p, i_dia)] for i in range(len(prog.TURNOS))]
+                for n in grupos
             }
+            falta_rel = {n: [len(k) for k in caidos[n]] for n in grupos}
             for n, k in falta_rel.items():
                 huecos[n] += sum(k)
 
@@ -526,23 +549,28 @@ def bajas_relevistas(caso):
             libres = []
             for rol in prog.DESGLOSE_PUESTOS_ROL:
                 for persona, primero, ultimo in reservas_tit[rol, fecha]:
-                    if rng.random() < ausencia:
+                    if ausentes(persona, i_dia):
                         continue
                     i = cubrir(
                         persona, primero, ultimo,
-                        lambda i: sum(c in habilidades[persona] for c in faltan.get((rol, i), ())),
+                        lambda i: sum(c in habilidades[persona] for _, c in faltan.get((rol, i), ())),
                     )
                     if i is False:
                         libres.append((rol, persona, primero, ultimo))
                     else:
-                        faltan[rol, i].remove(next(c for c in faltan[rol, i] if c in habilidades[persona]))
+                        cubierto = next(x for x in faltan[rol, i] if x[1] in habilidades[persona])
+                        faltan[rol, i].remove(cubierto)
+                        presentes[i].append((cubierto[0], habilidades[persona]))
+            sobrantes = []
             for n, g in grupos.items():
                 for persona, primero, ultimo in g["propias"][g["etiqueta"], fecha]:
-                    if rng.random() < ausencia:
+                    if ausentes(persona, i_dia):
                         continue
                     i = cubrir(persona, primero, ultimo, lambda i: falta_rel[n][i])
                     if i is not False:
                         falta_rel[n][i] -= 1
+                    else:
+                        sobrantes.append((n, persona, primero, ultimo))
             for n, g in grupos.items():
                 cuenta[n, "solo_grupo"][0] += sum(k > 0 for k in falta_rel[n])
                 pausas[n, "solo_grupo"] += sum(sum(g["tamanos"][:k]) for k in falta_rel[n]) * len(PAUSAS)
@@ -558,6 +586,49 @@ def bajas_relevistas(caso):
             for n, g in grupos.items():
                 cuenta[n, "con_reserva_titulares"][0] += sum(k > 0 for k in falta_rel[n])
                 pausas[n, "con_reserva_titulares"] += sum(sum(g["tamanos"][:k]) for k in falta_rel[n]) * len(PAUSAS)
+            if cruces:
+                for origen, persona, primero, ultimo in sobrantes:
+                    habilitada = int(persona.rsplit("_", 1)[1])
+                    for (o, destino), m in cruces.items():
+                        if o == origen and habilitada <= m:
+                            i = cubrir(persona, primero, ultimo, lambda i: falta_rel[destino][i])
+                            if i is not False:
+                                falta_rel[destino][i] -= 1
+                                cruzados[destino] += 1
+                                break
+                for n, g in grupos.items():
+                    cuenta[n, "con_cruces"][0] += sum(k > 0 for k in falta_rel[n])
+                    pausas[n, "con_cruces"] += sum(sum(g["tamanos"][:k]) for k in falta_rel[n]) * len(PAUSAS)
+            for i in range(len(prog.TURNOS)):
+                hueco = any(falta_rel[n][i] for n in grupos)
+                sin = Counter(g for rol in prog.DESGLOSE_PUESTOS_ROL for g, _ in faltan.get((rol, i), ()))
+                fila = cesiones(presentes[i], sin)
+                cedentes = {g for g in sin.keys() | fila["bajas_con_polivalencia"].keys()
+                            if sin[g] != fila["bajas_con_polivalencia"].get(g, 0)}
+                afectados = any(falta_rel[n][i] and SERVIDOS.get(n, {n.upper()}) & cedentes for n in grupos)
+                sostiene = fila["sostiene_admision_con_polivalencia"]
+                turnos_planta += hueco
+                cesion["turnos_con_cesion"] += bool(cedentes)
+                cesion["cesion_con_hueco_en_grupo_cedente"] += afectados
+                cesion["sin_admision"] += not sostiene
+                cesion["sin_admision_o_hueco"] += hueco or not sostiene
+                bajas = fila["bajas_con_polivalencia"]
+                calidad = bajas.get("calidad_lab_sup03", 0) + bajas.get("calidad_verificador", 0)
+                man = bajas.get("manutencion", 0)
+                mant = sum(bajas.get(r, 0) for r in prog.ROLES_MANTENIMIENTO)
+                coord = bajas.get("coordinador_turno", 0)
+                cesion["servicio_calidad_sin_cubrir"] += calidad > 0
+                cesion["servicio_manutencion_sin_cubrir"] += man > 0
+                cesion["servicio_coordinacion_sin_cubrir"] += coord + bajas.get("utillaje_sup04", 0) > 0
+                cesion["servicios_dos_o_mas_sin_cubrir"] += (calidad > 0) + (man > 0) + (mant > 0) + (coord > 0) >= 2
+                cesion["bloqueo_calidad"] += calidad > 1
+                cesion["bloqueo_manutencion"] += man > 1
+                cesion["bloqueo_coordinacion"] += coord + bajas.get("utillaje_sup04", 0) > 1
+                cesion["bloqueo_indirectos"] += not prog._indirectos_ok(bajas, puestos_rol, con_polivalencia=True)
+                if observador:
+                    observador(
+                        i_dia, i, {n: caidos[n][i] for n in grupos}, {n: falta_rel[n][i] for n in grupos}, fila
+                    )
         for k, v in pausas.items():
             cuenta[k][1].append(v)
     turnos = REPLICAS * cal["turnos_anuales"]
@@ -570,11 +641,12 @@ def bajas_relevistas(caso):
                 "pausas_titular_afectadas_ano_max": max(cuenta[n, v][1]),
                 "replicas_con_hueco": sum(x > 0 for x in cuenta[n, v][1]),
             }
-            for v in ("solo_grupo", "con_reserva_titulares")
+            for v in etapas
         }
         resultado[n] = {
             "huecos_relevista_ano_media": round(huecos[n] / REPLICAS, 2),
             "cubiertos_por_reserva_titulares_ano_media": round(cubiertos[n] / REPLICAS, 2),
+            **({"cubiertos_por_cruces_ano_media": round(cruzados[n] / REPLICAS, 2)} if cruces else {}),
             "reserva_titulares_habilitadas": g["habilitadas"],
             "competencias_exigidas": sorted(g["requeridas"]),
             **resumen,
@@ -585,8 +657,10 @@ def bajas_relevistas(caso):
         "grupos": resultado,
         "totales": {
             "grupos_con_residuo": sum(
-                r["con_reserva_titulares"]["replicas_con_hueco"] > 0 for r in resultado.values()
+                r[etapas[-1]]["replicas_con_hueco"] > 0 for r in resultado.values()
             ),
+            "turnos_con_hueco_algun_grupo_pct": round(100 * turnos_planta / turnos, 3),
+            **{f"{k}_pct": round(100 * v / turnos, 3) for k, v in cesion.items()},
         },
     }
 

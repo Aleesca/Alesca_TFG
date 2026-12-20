@@ -2,33 +2,12 @@
 
 Tras cerrar P01–P08 y adoptar la cobertura continua con pausas de 10+20+10
 minutos, quedan cálculos o simulaciones que los documentos dan por no
-comprobados. 
+comprobados.
 
-Orden propuesto: primero A, porque hoy incumple el criterio de cobertura;
-después B, para que las cifras de base no arrastren el calendario de oleadas;
-C y D antes de fijar obra; E solo si se decide buscar tarifas. Al incorporar
-cada bloque a su documento, retirarlo de aquí. Retirar el archivo al vaciarlo.
-
-## A · Cobertura de pausas con bajas
-
-1. **Huecos de relevista.** En todos los grupos hay turnos en los que falta
-   un relevista y nadie puede cubrirlo; en culata y lavado, más de la cuarta
-   parte ([baja de un relevista](../docs/dimensionado-plantilla.md#relevistas-de-pausa),
-   `bajas_relevistas` de [dimensionar_relevistas_u45.py](../scripts/plantilla/dimensionar_relevistas_u45.py)).
-   Quiero saber quién más puede cubrir sin retrasar pausas. Comparar una
-   reserva propia de relevistas por grupo, habilitaciones cruzadas limitadas
-   entre grupos contiguos y el coste de cada opción. Fijar el objetivo de
-   turnos sin hueco antes de dimensionar.
-2. **Ausencias fuera del modelo.** El sorteo supone bajas diarias
-   independientes y deja fuera las largas y las de causa común
-   ([ausencias](../docs/dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia)).
-   El caudal tampoco recoge las de calidad, manutención y coordinación.
-   Quiero ver si alguna de ellas cambia la reserva o el plazo.
-3. **Mandos con bajas.** Simular las cesiones entre grupos junto con los
-   relevistas de P02 y validar con bajas el cuadrante de mandos y sustitutos
-   ([mandos por turno](../docs/mandos-turno.md)). Comprobar la atención entre
-   zonas que condiciona la opción de seis mandos y si la coordinación común
-   de logística, mantenimiento y calidad responde cuando coinciden incidencias.
+Orden propuesto: primero B, para que las cifras de base no arrastren el
+calendario de oleadas; C y D antes de fijar obra; E solo si se decide buscar
+tarifas. Al incorporar cada bloque a su documento, retirarlo de aquí. Retirar
+el archivo al vaciarlo.
 
 ## B · Parámetros heredados del calendario de oleadas
 

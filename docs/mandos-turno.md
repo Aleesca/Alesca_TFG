@@ -24,7 +24,7 @@ provisional: el reparto existente no asigna sus 41 titulares a bahías concretas
 | Opción | Culata y lavado | Recepción común | Tapa | Cigüeñal | Mandos nuevos |
 | --- | --- | --- | --- | --- | --- |
 | Por personas | 5 grupos de 11 y 12 | 1 grupo de 11 | 2 grupos de 9 | 2 grupos de 10 y 12 | 10 |
-| Por zonas | 3 grupos de 19, 19 y 20 | 1 grupo de 11 | 1 grupo de 18 | 1 grupo de 22 | 6 |
+| Por zonas | 3 grupos de 20, 19 y 19 | 1 grupo de 11 | 1 grupo de 18 | 1 grupo de 22 | 6 |
 
 En el [plano U-45](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py)
 se propone distribuir los avisos de culata por orden de proceso. Con cinco
@@ -91,16 +91,58 @@ incidencia abierta se retrasa el relevo hasta confirmar la entrega. Una baja
 requiere activar la reserva habilitada antes de aplicar estas parejas.
 Sin sustituto disponible no se garantiza la pausa ni la atención simultánea.
 
+### Bajas, cesiones y atención entre zonas
+
+[`comprobar_mandos_u45.py`](../scripts/plantilla/comprobar_mandos_u45.py) guarda
+estas comprobaciones en `mandos-bajas-u45.json`. Los mandos entran en el mismo
+sorteo del 7,71 % que los relevistas de P02 y las cesiones entre grupos de
+titulares de [ausencias por competencia](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia),
+con la nómina de 21 o 35 personas y las 100 réplicas de 705 turnos. La reserva
+cubre primero a la pareja con ambos mandos caídos.
+
+- **Cuadrante con bajas** (`#/bajas/{6,10}`). Con esa nómina, el 19,4 % (seis)
+  y el 22,4 % (diez) de los turnos tienen algún mando sin cubrir. En esos
+  turnos su compañero asume ambos grupos y queda sin suplente en sus tres
+  pausas. Una pareja completa sin mando ocurre en el 0,65 % y el 0,54 %. Con
+  el tope del 5 % de turnos con hueco, el mismo de
+  [los relevistas](dimensionado-plantilla.md#relevistas-de-pausa), hacen
+  falta 3 personas más con seis mandos (97.097 €/año) y 4 con diez (129.462 €/año).
+  Con ellas las pausas de mando sin suplente bajan de 454 a 106 al año (seis)
+  y de 581 a 95 (diez). La nómina de 21 y 35 personas no cumple ese tope por sí sola.
+- **Cesiones con los relevistas.** En el 52 % de los turnos hay alguna cesión
+  entre grupos de titulares y el 4,7 % no sostiene la admisión, igual que sin
+  mandos. Los mandos no cambian los huecos de relevista (culata y lavado,
+  26,1 % de los turnos con la nómina actual). Una cesión no sube el número de
+  personas de un grupo por encima de su dotación nominal: el máximo a cargo
+  de un mando con su pareja caída sigue siendo 40 con seis y 24 con diez.
+- **Atención entre zonas** (`#/atencion`). Solo hay frecuencia para las
+  averías de las leyes de fallo del modelo, con todas las máquinas ocupadas
+  (cota alta). Un mando de seis recibe hasta 0,65 avisos por hora, y 0,98 si
+  cubre a su compañero; con diez, 0,52 y 0,65. Si cada aviso ocupa al mando 10,
+  20 o 30 minutos, la probabilidad de que otro llegue a su ámbito mientras lo
+  atiende es del 15, 28 y 39 % con seis, y del 10, 20 y 28 % con diez, cuando
+  falta el compañero. La división de bahías de culata es provisional y la
+  duración de la atención es una hipótesis. No hay frecuencia para avisos de
+  calidad, suministro o seguridad.
+- **Coordinación común** (`#/atencion/coordinacion`). Las mismas averías abren
+  de media 1,6 intervenciones a la vez (cota alta): en el 48 % del tiempo hay
+  dos o más y en el 2,4 % cinco o más. Que haya que priorizar entre dos
+  intervenciones es lo habitual, no una coincidencia rara; si el coordinador
+  puede hacerlo sin demora depende de un tiempo de decisión que no se conoce.
+  Las bajas de calidad, manutención y coordinación se cuantifican en
+  [ausencias fuera del sorteo independiente](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente).
+
 Se propone llevar diez mandos como hipótesis de cobertura a P04 y P07 por
 su menor carga de sustitución y la separación de avisos de cigüeñal. Se
-conservan seis como alternativa económica, condicionada a comprobar la atención
-entre zonas. Ninguna opción libera un puesto de P02.
+conservan seis como alternativa económica: su mando soporta hasta un 50 % más
+de avisos que con diez cuando falta el compañero, y la atención solo cabe si
+cada aviso lo ocupa pocos minutos. Ninguna opción libera un puesto de P02.
 
 Las cesiones entre grupos por bajas siguen el
 [ensayo de ausencias](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia):
 el mando receptor informa al de origen y verifica habilitación y dotación residual;
-el traslado no crea una persona adicional. La factibilidad conjunta con P02
-queda por simular.
+el traslado no crea una persona adicional. El ensayo conjunto con P02
+figura en [bajas, cesiones y atención](#bajas-cesiones-y-atención-entre-zonas).
 
 ## Coste incremental orientativo
 
@@ -122,12 +164,13 @@ reutiliza el calendario de referencia de Tarancón **2025**, las entradas
 laborales y el programador anual del proyecto. Para ambas opciones obtiene cero
 turnos incompletos y cero personas fuera de los límites comprobados en el
 cuadrante sin ausencias simuladas. El cómputo de vacaciones considera disponibles
-los días no trabajados y no acredita su concesión. El cálculo no comprueba
-solapes de relevo, habilitaciones ni cobertura efectiva ante bajas; emplea costes
+los días no trabajados y no acredita su concesión. El cuadrante anterior no
+comprueba solapes de relevo ni habilitaciones; la cobertura ante bajas
+se ensaya [aparte](#bajas-cesiones-y-atención-entre-zonas). Emplea costes
 de 2026 con un calendario de otro año y no acredita el calendario vigente. Las
 fuentes se recogen en [mando durante el turno](dimensionado-plantilla.md#mando-durante-el-turno).
 
 Antes de adoptar una opción hay que asignar personas y límites por bahía,
-comprobar distancias y coincidencias de incidencias, validar con bajas el cuadrante de
-mandos y sustitutos y confirmar coste y responsabilidades. La propuesta no
+medir el tiempo que ocupa un aviso, decidir si se añade la reserva que cumple
+el tope de huecos y confirmar coste y responsabilidades. La propuesta no
 asegura respuesta simultánea ni continuidad de producción.

@@ -615,8 +615,9 @@ de cobertura continua se sustituye por relevistas adicionales.
 Las `100` réplicas del cuadrante sortean la ausencia de cada titular y reserva
 por día y puesto. Las reservas cubren un turno compatible por día, hasta
 `1.774 h` por persona y fuera de su bloque libre más largo. El modelo supone
-bajas diarias independientes. Quedan fuera las ausencias largas y las de
-causa común.
+bajas diarias independientes; las
+[largas y las de causa común](#ausencias-fuera-del-sorteo-independiente) se
+ensayan aparte.
 
 El riesgo directo mide turnos cuya dotación efectiva carece de respaldo
 en el ensayo de capacidad. El bloqueo indirecto mide falta de competencias.
@@ -799,16 +800,56 @@ el puesto. Si falta un relevista, lo cubre primero una persona de su grupo
 en día libre. Si no hay, lo cubre una reserva de titulares de la misma
 sección habilitada para todos los puestos del grupo, siempre que ese día no
 cubra ya a un titular. El sorteo es conjunto para titulares y relevistas,
-con la tasa del 7,71 % (`bajas_relevistas`). Aun así, todos los grupos tienen
-turnos con huecos en las réplicas (`bajas_relevistas/grupos/<grupo>/con_reserva_titulares`):
-las reservas de titulares casi se agotan con las bajas de titulares. Más de
-una cuarta parte de los turnos de culata y lavado tienen algún hueco. En
-esos turnos hay que retrasar pausas, y se incumple el criterio de cobertura
-continua, hasta que se defina quién más puede cubrir.
+con la tasa del 7,71 % (`bajas_relevistas`). Con la nómina de partida todos
+los grupos tienen turnos con hueco en las réplicas
+(`bajas_relevistas/grupos/<grupo>/con_reserva_titulares`): del 2,0 % al
+26,2 % de los turnos según el grupo, con más de una cuarta parte en culata y
+lavado, y el 51,9 % de los turnos de la planta con algún hueco
+(`bajas_relevistas/totales`). Las reservas de titulares casi se agotan con sus
+propias bajas. En esos turnos hay que retrasar pausas y no se cumple la
+cobertura continua.
+
+**Quién más puede cubrir.** El [ensayo de huecos](../scripts/plantilla/cubrir_huecos_relevistas_u45.py)
+(`huecos-relevistas-u45.json`) fija como objetivo, hipótesis de estudio, que
+ningún grupo tenga hueco en más del 5 % de los turnos. Es comparable al
+4,634 % de turnos en riesgo directo que el cuadrante de titulares ya asume con
+su reserva (`cuadrante-anual-u45.json#/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`).
+Se contrastan también el 10 % y el 1 %. Con las mismas réplicas se compara:
+
+- **Habilitaciones cruzadas sin personal** (`#/solo_cruces`). Entre grupos
+  contiguos (REC-AL con culata y con tapa; zonas consecutivas de cigüeñal,
+  sin la térmica), 8 personas habilitadas por sentido bajan culata y lavado del
+  26,2 % al 20,9 %. No bastan: reparten una reserva que ya está casi agotada.
+- **Reserva propia** (`#/objetivos/5.0/reserva_propia`). Para el 5 % hacen
+  falta 11 personas más: 1 en recepción, 5 en culata y lavado, 2 en tapa, 1
+  en OP-20/60/110, 1 en OP-10/120/130/140 y 1 en mantenimiento, con
+  314.888 €/año.
+- **Mixta** (`#/objetivos/5.0/mixta_8_por_sentido`). Con 8 habilitadas por
+  sentido y personas adicionales solo donde no basta el cruce, bastan 7
+  (1 en recepción, 4 en culata y lavado, 1 en tapa y 1 en mantenimiento):
+  201.046 €/año. Las 64 habilitaciones cuestan 15.682–19.053 € una sola vez
+  (22,9 h por persona a 10,7–13 €/h de los
+  [costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre);
+  no acredita el dominio del puesto). Con 4 por sentido serían 9 personas
+  (257.967 €/año).
+
+Se propone la mixta, que cuesta 113.843 €/año menos que la reserva propia.
+Con ella ningún grupo pasa del 4,4 % de turnos con hueco, pero el 26,4 % de los
+turnos de la planta conserva algún hueco, porque once grupos suman sus
+probabilidades. Para el 10 % bastan 2 personas (56.921 €/año) y para el 1 %
+hacen falta 30 (868.863 €/año; `#/objetivos/{10.0,1.0}`). La propuesta **no está
+incorporada** a las 126 personas de reserva ni al cierre P08: son 7 más, un
+5,5 % sobre `totales/incremento_coste_anual_reserva_eur`, y su adopción queda
+por decidir.
+
+En el ensayo conjunto con las cesiones entre grupos de titulares, el 51,7 % de
+los turnos tiene alguna cesión y el 4,64 % no sostiene la admisión, igual que
+el cuadrante de titulares. La cesión coincide con un hueco de relevista en un
+grupo que cede o recibe en el 13,8 % de los turnos con la nómina de partida y
+en el 5,6 % con la propuesta (`#/base/totales`, `#/ausencias_fuera_del_modelo/referencia`).
 
 El [contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
-cubre el taller con las bajas de producción y mantenimiento. Siguen fuera
-del caudal las ausencias de calidad, manutención y coordinación. El coste
+cubre el taller con las bajas de producción y mantenimiento. El coste
 adicional figura en `totales/incremento_coste_anual_reserva_eur`, con el
 [encuadre central de 2026](../scripts/fabricacion/calcular_costes_laboral.py),
 y se incorpora una sola vez al [cierre P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
@@ -824,6 +865,54 @@ sincronización y el descuento de pausas de la
 [conciliación de mantenimiento](#cobertura-de-mantenimiento-por-turno).
 No cambia la nómina ni los totales, porque el refuerzo adoptado procede
 del corte anual.
+
+#### Ausencias fuera del sorteo independiente
+
+El sorteo (`programacion_turnos_u45.Ausencias`) admite bajas largas y un
+episodio de causa común. No hay datos de duración ni de magnitud, así que
+son sensibilidades de estudio sobre las mismas 100 réplicas, con la reserva
+mixta propuesta (`huecos-relevistas-u45.json#/ausencias_fuera_del_modelo`):
+
+- **Bajas largas.** La IT es el 82,9 % de las horas de ausencia ampliada del
+  ETCL (113,4 de 136,8 h por persona;
+  `costes-laboral-v300000.json#/contraste_etcl_no_adoptado/tabla_6044_industria_espana_2025/sumas_anuales_h`).
+  Como cota, esa parte se concentra en bajas de 30 o de 90 días abiertos, sin
+  cambiar la media de ausencia sobre los días trabajados. Los turnos en riesgo
+  directo de titulares suben del 4,6 % al 7,6 % y al 6,7 %. Para volver al
+  4,6 % hacen falta 2 titulares más en cada rol directo (6 personas,
+  170.764 €/año; `#/largas_*/titulares_necesarios`). En los relevistas el
+  mayor porcentaje de turnos con hueco sube del 4,4 % al 6,0–6,3 % y la
+  reserva necesaria pasa de 7 a 9 o 10 personas.
+- **Causa común.** Un episodio al año de cinco días abiertos (15 turnos, el
+  2,1 % del año) con un 10 % o un 25 % de ausencia añadida. Los turnos en
+  riesgo directo suben al 6,2 % y al 6,5 %, y hacen falta 1 o 2 titulares más
+  por rol directo (85.382 o 170.764 €/año). Los relevistas necesitan 8 o 10
+  personas.
+- **Calidad, manutención y coordinación.** El caudal no las recoge. Con la
+  reserva propuesta, algún puesto queda sin cubrir en el 6,5 %, el 8,8 % y el
+  6,1 % de los turnos y la pareja entera falta en el 0,21 %, el 0,28 % y el
+  0,19 % (`#/referencia/servicios_bloqueados_pct`). Si cada turno bloqueado
+  parase la producción las 8 h, cota superior sin dato del efecto real, se
+  perderían 38,9 h al año, por debajo del margen mínimo de 49,32 h; con bajas
+  largas o con el episodio del 10 % serían 39–42 h, y 57,0 h con el del 25 %,
+  por encima. Se queda en una cota: acoplar estos roles al caudal exige
+  modelar su efecto.
+
+Plazo (`plazo-ausencias-u45.json#/casos`, [script](../scripts/simulacion/ensayar_plazo_ausencias_u45.py)):
+las mismas tres semillas y el 70 % mecánico del
+[corte anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos),
+con bajas distintas. Con bajas de 30 días el margen es de 50,4–52,2 h, como con
+bajas independientes. Con 90 días dos semillas conservan 51,4–51,6 h y la
+tercera no libera los cupos (`largas_90_dias_s20261130`, −42,9 h). Un episodio
+del 10 % deja 46,9–50,4 h, con 336 piezas en `ALM-ENT` en una semilla; uno del
+25 % deja 6,2–30,2 h con la espera de `ALM-ENT` entre 1.020 y 1.632 piezas,
+frente a las 300 netas. Tres semillas no dan una probabilidad. El efecto de
+los titulares adicionales no se ha repetido en el simulador anual.
+
+La reserva propuesta absorbe el sorteo independiente. Con bajas de 30 días
+conserva el plazo, pero no el 5 % de huecos ni el riesgo directo; las de 90
+días y un episodio del 25 % superan además lo que absorbe y exigirían refuerzo
+o un plan de contingencia.
 
 #### Polivalencia ampliada descartada
 
