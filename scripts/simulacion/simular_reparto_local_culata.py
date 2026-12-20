@@ -1740,14 +1740,25 @@ class _SimuladorRepartoLocal:
         self.cola_entrada_pico_ventana = max(
             self.cola_entrada_pico_ventana, self.cola_entrada
         )
-        for lk in self.enlaces:
-            orig_ll_fis = len(lk.orig_cunas)
-            orig_ll_res = orig_ll_fis + lk.res_orig_full
-            orig_tot = orig_ll_res + lk.orig_vacias
-            dest_ll_fis = sum(1 for pcs, _ in lk.dest_cunas if pcs != 0)
-            dest_ll_res = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
-            dest_vac_res = lk.dest_vacias + lk.res_dest_vacia
-            dest_tot = dest_ll_res + dest_vac_res
+        for li, lk in enumerate(self.enlaces):
+            self._actualizar_picos_enlace(li, lk, solo_ventana=True)
+
+    def _actualizar_picos_enlace(
+        self,
+        li: int,
+        lk: _EnlaceEstado,
+        solo_ventana: bool = False,
+        en_ventana: bool = False,
+    ) -> None:
+        """Actualiza picos de serie y comprueba cotas físicas del enlace ``li``."""
+        orig_ll_fis = len(lk.orig_cunas)
+        orig_ll_res = orig_ll_fis + lk.res_orig_full
+        orig_tot = orig_ll_res + lk.orig_vacias
+        dest_ll_fis = sum(1 for pcs, _ in lk.dest_cunas if pcs != 0)
+        dest_ll_res = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
+        dest_vac_res = lk.dest_vacias + lk.res_dest_vacia
+        dest_tot = dest_ll_res + dest_vac_res
+        if solo_ventana or en_ventana:
             lk.pico_orig_llenas_fisicas_ventana = max(
                 lk.pico_orig_llenas_fisicas_ventana, orig_ll_fis
             )
@@ -1767,15 +1778,8 @@ class _SimuladorRepartoLocal:
                 lk.pico_sop_in_total_ventana, lk.sop_in_total
             )
 
-    def _actualizar_picos_enlace(self, li: int, lk: _EnlaceEstado) -> None:
-        """Actualiza picos de serie y comprueba cotas físicas del enlace ``li``."""
-        orig_ll_fis = len(lk.orig_cunas)
-        orig_ll_res = orig_ll_fis + lk.res_orig_full
-        orig_tot = orig_ll_res + lk.orig_vacias
-        dest_ll_fis = sum(1 for pcs, _ in lk.dest_cunas if pcs != 0)
-        dest_ll_res = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
-        dest_vac_res = lk.dest_vacias + lk.res_dest_vacia
-        dest_tot = dest_ll_res + dest_vac_res
+        if solo_ventana:
+            return
         lk.pico_orig_llenas_fisicas_serie = max(
             lk.pico_orig_llenas_fisicas_serie, orig_ll_fis
         )
@@ -1794,10 +1798,6 @@ class _SimuladorRepartoLocal:
         lk.pico_sop_in_total = max(lk.pico_sop_in_total, lk.sop_in_total)
         if not self.comprobar:
             return
-        sop_out = sum(m.out_buf for m in self.cncs[li])
-        sop_in = sum(m.in_buf for m in self.cncs[li + 1])
-        if sop_out != lk.sop_out_total or sop_in != lk.sop_in_total:
-            raise AssertionError(f"Descuadre de contadores de soporte en enlace {li}")
         if orig_ll_res > PLAZAS_EXTREMO or orig_tot > self.cap_extremo:
             raise AssertionError(
                 f"Rebasado ESP-OUT en enlace {li}: {orig_ll_res}/{orig_tot}"
@@ -1819,10 +1819,19 @@ class _SimuladorRepartoLocal:
         """Verifica límites locales, estados de máquinas y conservación de piezas."""
         for g in range(3):
             cnts = [0] * len(self.estado_cnt[g])
+            sop_out = sop_in = 0
             for m in self.cncs[g]:
+                sop_out += m.out_buf
+                sop_in += m.in_buf
                 if m.in_buf + m.in_res > self.cap_local or m.out_buf > self.cap_local:
                     raise AssertionError(f"Rebasado soporte local en {m.slot_id}")
                 cnts[m.estado_bucket] += 1
+            if g < len(self.enlaces) and sop_out != self.enlaces[g].sop_out_total:
+                raise AssertionError(f"Descuadre de contadores de soporte en enlace {g}")
+            if g > 0 and sop_in != self.enlaces[g - 1].sop_in_total:
+                raise AssertionError(
+                    f"Descuadre de contadores de soporte en enlace {g - 1}"
+                )
             if cnts != self.estado_cnt[g]:
                 raise AssertionError(f"Descuadre de contadores de estado en grupo {g}")
         en_cnc = sum(sum(self.estado_cnt[g][1:]) for g in range(3))
@@ -1838,10 +1847,16 @@ class _SimuladorRepartoLocal:
 
     def _actualizar_picos_y_comprobar(self) -> None:
         """Actualiza picos de ocupación y verifica invariantes físicos."""
-        if self._en_punto_ventana(self.ahora):
-            self._registrar_picos_ventana()
+        en_ventana = self._en_punto_ventana(self.ahora)
+        if en_ventana:
+            self.pers_pico_ventana = max(
+                self.pers_pico_ventana, self.pers_total - self.pers_libres
+            )
+            self.cola_entrada_pico_ventana = max(
+                self.cola_entrada_pico_ventana, self.cola_entrada
+            )
         for li, lk in enumerate(self.enlaces):
-            self._actualizar_picos_enlace(li, lk)
+            self._actualizar_picos_enlace(li, lk, en_ventana=en_ventana)
         if self.comprobar:
             self._comprobar_invariantes_globales()
 
