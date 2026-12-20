@@ -1136,6 +1136,8 @@ class _SimuladorRepartoLocal:
             )
 
         for g in (1, 2):
+            if not self.enlaces[g - 1].sop_in_total or not self.estado_cnt[g][_ST_HAMB]:
+                continue
             for m in self.cncs[g]:
                 if m.estado == "LIBRE" and m.in_buf > 0:
                     m.in_buf -= 1
@@ -1310,6 +1312,9 @@ class _SimuladorRepartoLocal:
             lk = self.enlaces[li]
             fin_serie = self.procesadas[li] == self.piezas
             while True:
+                if lk.sop_out_total < (1 if fin_serie else PIEZAS_CUNA):
+                    lk._flag_dif_acopio = None
+                    break
                 piezas_disp = self._disponibles_acopio(li)
                 motivo = self._motivo_bloqueo_acopio(lk, len(piezas_disp), fin_serie)
                 if motivo == "sin_lote":
@@ -1721,12 +1726,11 @@ class _SimuladorRepartoLocal:
                     lk._flag_dif_reparto = None
                     break
                 qty, t_arr = lk.dest_cunas[idx]
+                if lk.reparto_libres == 0:
+                    self._registrar_diferido_reparto(lk, "vehiculo")
+                    break
                 cands = self._candidatos_reparto(g_dst)
-                motivo = (
-                    "vehiculo"
-                    if lk.reparto_libres == 0
-                    else ("sin_hueco" if sum(x[2] for x in cands) < qty else None)
-                )
+                motivo = "sin_hueco" if sum(x[2] for x in cands) < qty else None
                 if motivo is not None:
                     self._registrar_diferido_reparto(lk, motivo)
                     break
