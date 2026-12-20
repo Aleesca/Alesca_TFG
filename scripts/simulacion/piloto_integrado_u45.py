@@ -40,8 +40,6 @@ from simulacion_estocastica.escenarios import (
     Politica,
 )
 from simulacion_estocastica.motor import (
-    EJECUTANDO_MANUAL,
-    ESPERANDO_PERSONAL,
     MotorEstocastico,
 )
 from simulacion_estocastica.muestreo import flujos
@@ -374,56 +372,6 @@ class MotorPiloto(MotorManutencion):
         if self.solape_activo:
             self._entrante_grupo[grupo][mejor_p] = objetivo
         return mejor_p, mejor_v
-
-    def _despachar_personal(self, grupo):
-        """Reserva la persona más cercana y programa el fin de la fase manual."""
-        libres_g = self.libres[grupo]
-        cola = self.peticiones[grupo]
-        if not libres_g or not cola:
-            return
-        omitidas = None
-        recursos = self.recursos
-        ahora = self.ahora
-        while libres_g and cola:
-            solicitud, nombre, indice, token = cola[0]
-            unidad = recursos[nombre].parque[indice]
-            if (
-                unidad.token != token
-                or unidad.estado != det.OCUPADA
-                or unidad.fase_estado != ESPERANDO_PERSONAL
-            ):
-                cola.popleft()
-                continue
-            duracion = unidad.segmento_actual.duracion_s
-            asignacion = self._seleccionar_persona(grupo, nombre, indice)
-            if asignacion is None:
-                if omitidas is None:
-                    omitidas = deque()
-                omitidas.append(cola.popleft())
-                continue
-            persona, traslado_s = asignacion
-            cola.popleft()
-            libres_g.remove(persona)
-            familia, paso, piezas, _ = unidad.trabajo
-            self._imputar_espera_personal(nombre, familia, piezas, ahora - solicitud)
-            unidad.fase_estado = EJECUTANDO_MANUAL
-            unidad.persona_actual = persona
-            unidad.fase_inicio = ahora + traslado_s
-            unidad.fase_fin = unidad.fase_inicio + duracion
-            unidad.token += 1
-            self.programar(
-                unidad.fase_fin,
-                det.FIN,
-                familia,
-                piezas[0][0],
-                paso,
-                self._fin_segmento_si,
-                (nombre, indice, unidad.token),
-            )
-        if omitidas:
-            omitidas.extend(cola)
-            cola.clear()
-            cola.extend(omitidas)
 
     def _tiempo_retornar_extra(self, tramo):
         """Aplica recarga de oportunidad por umbral de trabajo sobre el grupo de flota."""

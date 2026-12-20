@@ -900,18 +900,26 @@ class MotorEstocastico(determinista.Motor):
         self.peticiones[grupo].append((self.ahora, nombre, indice, token))
         self._despachar_personal(grupo)
 
+    def _seleccionar_persona(self, grupo, nombre, indice):
+        return min(self.libres[grupo]), 0.0
+
     def _despachar_personal(self, grupo):
         """Asigna FCFS personas libres del ``grupo`` a peticiones vigentes."""
         while self.libres[grupo] and self.peticiones[grupo]:
-            solicitud, nombre, indice, token = self.peticiones[grupo].popleft()
+            solicitud, nombre, indice, token = self.peticiones[grupo][0]
             unidad = self.recursos[nombre].parque[indice]
             if (
                 unidad.token != token
                 or unidad.estado != determinista.OCUPADA
                 or unidad.fase_estado != ESPERANDO_PERSONAL
             ):
+                self.peticiones[grupo].popleft()
                 continue
-            persona = min(self.libres[grupo])
+            asignacion = self._seleccionar_persona(grupo, nombre, indice)
+            if asignacion is None:
+                break
+            persona, traslado_s = asignacion
+            self.peticiones[grupo].popleft()
             self.libres[grupo].remove(persona)
             seg = unidad.segmento_actual
             familia, paso, piezas, _tramos = unidad.trabajo
@@ -920,8 +928,8 @@ class MotorEstocastico(determinista.Motor):
             )
             unidad.fase_estado = EJECUTANDO_MANUAL
             unidad.persona_actual = persona
-            unidad.fase_inicio = self.ahora
-            unidad.fase_fin = self.ahora + seg.duracion_s
+            unidad.fase_inicio = self.ahora + traslado_s
+            unidad.fase_fin = unidad.fase_inicio + seg.duracion_s
             if self.registrar_traza:
                 fila = {
                     "recurso": nombre,
@@ -930,7 +938,7 @@ class MotorEstocastico(determinista.Motor):
                     "unidad": indice,
                     "operacion": seg.operacion,
                     "solicitud_s": solicitud,
-                    "inicio_s": self.ahora,
+                    "inicio_s": unidad.fase_inicio,
                     "fin_s": unidad.fase_fin,
                 }
                 self.traza_personal.append(fila)
