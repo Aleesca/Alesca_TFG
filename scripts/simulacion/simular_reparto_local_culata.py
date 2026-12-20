@@ -1733,22 +1733,8 @@ class _SimuladorRepartoLocal:
                 lk._flag_dif_reparto = None
                 self._programar_mision_reparto(li, lk, idx, qty, t_arr, cands)
 
-    def _registrar_picos_ventana(self) -> None:
-        """Actualiza los picos observados dentro de la ventana de medida."""
-        ocup = self.pers_total - self.pers_libres
-        self.pers_pico_ventana = max(self.pers_pico_ventana, ocup)
-        self.cola_entrada_pico_ventana = max(
-            self.cola_entrada_pico_ventana, self.cola_entrada
-        )
-        for li, lk in enumerate(self.enlaces):
-            self._actualizar_picos_enlace(li, lk, solo_ventana=True)
-
     def _actualizar_picos_enlace(
-        self,
-        li: int,
-        lk: _EnlaceEstado,
-        solo_ventana: bool = False,
-        en_ventana: bool = False,
+        self, li: int, lk: _EnlaceEstado, en_ventana: bool
     ) -> None:
         """Actualiza picos de serie y comprueba cotas físicas del enlace ``li``."""
         orig_ll_fis = len(lk.orig_cunas)
@@ -1758,7 +1744,7 @@ class _SimuladorRepartoLocal:
         dest_ll_res = len(lk.dest_cunas) + lk.res_dest + lk.res_dest_cero
         dest_vac_res = lk.dest_vacias + lk.res_dest_vacia
         dest_tot = dest_ll_res + dest_vac_res
-        if solo_ventana or en_ventana:
+        if en_ventana:
             lk.pico_orig_llenas_fisicas_ventana = max(
                 lk.pico_orig_llenas_fisicas_ventana, orig_ll_fis
             )
@@ -1778,8 +1764,6 @@ class _SimuladorRepartoLocal:
                 lk.pico_sop_in_total_ventana, lk.sop_in_total
             )
 
-        if solo_ventana:
-            return
         lk.pico_orig_llenas_fisicas_serie = max(
             lk.pico_orig_llenas_fisicas_serie, orig_ll_fis
         )
@@ -1817,10 +1801,11 @@ class _SimuladorRepartoLocal:
 
     def _comprobar_invariantes_globales(self) -> None:
         """Verifica límites locales, estados de máquinas y conservación de piezas."""
-        for g in range(3):
+        en_cnc = 0
+        for g, maquinas in enumerate(self.cncs):
             cnts = [0] * len(self.estado_cnt[g])
             sop_out = sop_in = 0
-            for m in self.cncs[g]:
+            for m in maquinas:
                 sop_out += m.out_buf
                 sop_in += m.in_buf
                 if m.in_buf + m.in_res > self.cap_local or m.out_buf > self.cap_local:
@@ -1834,20 +1819,17 @@ class _SimuladorRepartoLocal:
                 )
             if cnts != self.estado_cnt[g]:
                 raise AssertionError(f"Descuadre de contadores de estado en grupo {g}")
-        en_cnc = sum(sum(self.estado_cnt[g][1:]) for g in range(3))
-        en_sop = sum(lk.sop_out_total + lk.sop_in_total for lk in self.enlaces)
-        en_enlaces = sum(lk.total_piezas() for lk in self.enlaces)
-        total_pcs = (
-            self.procesadas[2] + self.cola_entrada + en_cnc + en_sop + en_enlaces
-        )
+            en_cnc += len(maquinas) - cnts[_ST_HAMB]
+        total_pcs = self.procesadas[2] + self.cola_entrada + en_cnc
+        for lk in self.enlaces:
+            total_pcs += lk.sop_out_total + lk.sop_in_total + lk.total_piezas()
         if total_pcs != self.admitidas:
             raise AssertionError(
                 f"No se conservan las piezas: {total_pcs} != {self.admitidas}"
             )
 
-    def _actualizar_picos_y_comprobar(self) -> None:
+    def _actualizar_picos_y_comprobar(self, en_ventana: bool) -> None:
         """Actualiza picos de ocupación y verifica invariantes físicos."""
-        en_ventana = self._en_punto_ventana(self.ahora)
         if en_ventana:
             self.pers_pico_ventana = max(
                 self.pers_pico_ventana, self.pers_total - self.pers_libres
@@ -1856,7 +1838,7 @@ class _SimuladorRepartoLocal:
                 self.cola_entrada_pico_ventana, self.cola_entrada
             )
         for li, lk in enumerate(self.enlaces):
-            self._actualizar_picos_enlace(li, lk, en_ventana=en_ventana)
+            self._actualizar_picos_enlace(li, lk, en_ventana)
         if self.comprobar:
             self._comprobar_invariantes_globales()
 
@@ -1870,7 +1852,8 @@ class _SimuladorRepartoLocal:
             self.wip_cortes[k] = self.admitidas - self.procesadas[2]
             self.cola_cortes[k] = self.cola_entrada
             if k == self.ventana[0]:
-                self._registrar_picos_ventana()
+                # El estado anterior al primer evento de la ventana también cuenta.
+                self._actualizar_picos_y_comprobar(en_ventana=True)
             self.idx_corte += 1
 
         dt = self._en_ventana(self.ahora, t_next)
@@ -1966,7 +1949,7 @@ class _SimuladorRepartoLocal:
             self._despachar_acopio()
             self._despachar_inter()
             self._despachar_reparto()
-            self._actualizar_picos_y_comprobar()
+            self._actualizar_picos_y_comprobar(self._en_punto_ventana(self.ahora))
 
         while self.idx_corte < len(self.cortes_k):
             k = self.cortes_k[self.idx_corte]
