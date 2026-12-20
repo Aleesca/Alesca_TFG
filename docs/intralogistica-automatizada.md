@@ -221,14 +221,22 @@ min del cambio de turno. Resultados (`escenarios/*`):
   a 5,9 s y apenas cambia la de `TALLER_FE_HORIZ` (5,0 s → 4,8 s). El paralelo
   ideal da 3,4 s y 4,0 s. Es una solución viable, con la salvedad de que
   la espera en origen es pesimista y las llegadas son casi regulares.
-- **Portapiezas vacíos y cota W-03B.** Con ellos, `TRUNK-SEP-FE` pasa de una
-  presencia de vehículos del 32,9 % al 47,4 % del horizonte. `TALLER_AL_HORIZ`
-  pasa del 77,1 % con 3 activos al **86,8 %** (supera el tope del 85 %) y
-  vuelve al 65,2 % con 4. Con portapiezas, Al requiere 4 activos.
-- **Retención dominante.** Los mayores retrasos son la prioridad peatonal en
-  `CR-05` (`C-05`, p95 68,1 s, máx. 308 s) y en `L-05` y `G-15` (p95 ≈ 67–69
-  s), no el cruce entre vehículos. Quitar las prioridades de la cola apenas
-  cambia el p95.
+- **Portapiezas vacíos y cota W-03B (comparación homogénea en paso alterno).**
+  Con el mismo modo de circulación, `TALLER_AL_HORIZ` pasa de **`77,95 %`**
+  (`alterno_od`) a **`86,80 %`** con 3 activos (`alterno_portapiezas_al3`,
+  supera el tope del 85 %), y baja a **`65,18 %`** con 4 activos
+  (`alterno_portapiezas_al4`) y **`65,71 %`** en el escenario completo
+  (`alterno_completo_al4`), mientras `TRUNK-SEP-FE` pasa de una presencia de
+  vehículos del `32,91 %` al `47,36 %` del horizonte. El **4.º activo de
+  aluminio es condicional** a incorporar el circuito de retorno de portapiezas
+  vacíos; no modifica aún la flota base de 3 activos ni P08.
+- **Retención dominante y supuesto conservador en `CR-05`.** Entre las rutas
+  actuales, **solo `C-05` atraviesa `CR-05`** (`p95` `68,1 s`, máx. `308 s`),
+  bajo el supuesto conservador de que cada paso peatonal bloquea por completo
+  la arista vehicular en ±3 m durante `ancho / v_peaton` (`hipotesis/peatones_cruce_05`).
+  **`L-05` y `G-15` no cruzan `CR-05`**: su retención (`p95 ≈ 67–69 s` en
+  `alterno_od`, frente a `< 8 s` en `paralelo_od`) procede del **paso alterno
+  entre vehículos**. Quitar las prioridades de la cola apenas cambia el p95.
 - **No modelado.** Los peatones en `CR-06..08`, el desplazamiento en vacío, la
   integración de relevos y auxiliares como tráfico dinámico; `CUL01_CELDA` y
   `ALM 5N` no están en el grafo. La ocupación de pasillo es tiempo
@@ -254,13 +262,16 @@ de las baterías y de la programación. La
 de suelo libre en 26 polígonos; 15 admiten el módulo de 4,0 × 4,6 m con frente
 a un pasillo vehicular y a 3 m de corredores y cruces peatonales, con 50
 módulos en total. Cubren las 11 necesidades (una reserva y un cargador por
-subflota más el rescate de P06), sin ninguna sin sitio. El módulo es el
-área frontal del cargador MiR; faltan largo, anchura con campo de protección
-y radio de giro de cada vehículo, así que el barrido no está certificado.
-El margen de giro a 90° sobre la banda libre es de 1,1 m (MiR) y 1,0 m
-(MP2000) en los ramales (1,4 y 1,3 m en `BR-U-E`) y de 1,9 y 1,8 m en los troncales. Las puertas
-de transferencia de 2,0 m solo dejan 0,1 y 0,0 m, sin holgura para
-desviaciones.
+subflota más el rescate de P06), sin ninguna sin sitio y **sin asignar puestos
+fijos al fondo de saco `TRUNK-DIV-W`** (se reubican en `TRUNK-MID2` y
+`TRUNK-SEP-FE`). El módulo es el área frontal del cargador MiR; faltan largo,
+anchura con campo de protección y radio de giro de cada vehículo, así que el
+barrido no está certificado. El margen de giro a 90° sobre la banda libre es
+de 1,1 m (MiR), 1,0 m (MP2000) y **−0,4 m (`ALM_5N`, `Ast <= 3,40 m`)** en
+los ramales de 4,2 m (1,4 / 1,3 / −0,1 m en `BR-U-E`) y de 1,9 / 1,8 /
+**+0,4 m** en los troncales de 5,0 m. Las puertas de transferencia de 2,0 m son
+de **paso recto** (no giro a 90°) y no validan por sí solas el barrido con
+carga.
 
 Se conservan los ejes y distancias del modelo. El relevo de almacén se
 comparte entre ENT y PT: el recorrido mide 85 m entre centroides (71 s) y

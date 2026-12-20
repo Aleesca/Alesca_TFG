@@ -63,20 +63,23 @@ def entradas():
     }
 
 
-def misiones(e, semilla):
+def misiones(e, semilla, distribucion="gauss"):
     """Llegadas, clase, ciclo y avería por misión; se reutilizan en todas las configuraciones."""
     horizonte_s = HORIZONTE_H * 3600
     resultado = []
     for k, z in enumerate(ZONAS):
-        # Mismas llegadas por zona y semilla que el contraste anterior de servicio.
-        rng = random.Random(semilla)
+        # Semillas independientes por zona para evitar correlación artificial entre ENT y PT.
+        rng = random.Random(semilla + k)
         rng_clase = random.Random(semilla + 2_000_000 + k)
         rng_ciclo = random.Random(semilla + 1_000_000 + k)
         dt = e["apertura_h"] * 3600 / e["viajes"][z]
         m = e["mezcla"][z]
         t = 0.0
         while True:
-            t += max(1.0, rng.gauss(dt, CV_LLEGADA * dt))
+            if distribucion == "poisson":
+                t += rng.expovariate(1 / dt)
+            else:
+                t += max(1.0, rng.gauss(dt, CV_LLEGADA * dt))
             if t >= horizonte_s:
                 break
             alta = rng_clase.random() < m["p_alta"]
@@ -104,6 +107,25 @@ def ventanas(n, relevo, pausas=rel.PAUSAS):
     return por_puesto
 
 
+def _perdida_ventanas_por_puesto(win, horizonte_s):
+    """Suma exacta de los intervalos de ventana dentro de [0, horizonte_s] por puesto."""
+    n_turnos = int(horizonte_s // TURNO_S) + 1
+    totales = []
+    for v in win:
+        acc = 0.0
+        for k in range(n_turnos):
+            base = k * TURNO_S
+            if base >= horizonte_s:
+                break
+            for a, b in v:
+                ini = max(0.0, base + a)
+                fin = min(horizonte_s, base + b)
+                if fin > ini:
+                    acc += fin - ini
+        totales.append(acc)
+    return totales
+
+
 def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, averias=True,
             prioridad=True, reserva=True, pd=True):
     """Una réplica: ``ent`` + ``pt`` puestos con su retráctil; ``pool`` permite servir ambas zonas."""
@@ -116,19 +138,30 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
         for z in ZONAS
     }
     horizonte_s = HORIZONTE_H * 3600
+    # Tipos de evento: 0 liberación tras avería, 1 llegada, 2 fin de pausa, 3 fin de misión.
     ev = [(m[0], 1, i) for i, m in enumerate(tabla)]
     if pausas:
-        for k in range(int(horizonte_s // TURNO_S) + 3):
-            ev += [(k * TURNO_S + b, 2, p) for p, v in enumerate(win) for _, b in v]
+        for k in range(int(horizonte_s // TURNO_S) + 1):
+            base = k * TURNO_S
+            ev += [(base + b, 2, p) for p, v in enumerate(win) for _, b in v if base + b <= horizonte_s]
     heapq.heapify(ev)
     libre_en = [0.0] * n
+    ocupado_puesto = [False] * n
     posicion = list(zona_de)
     reserva_libre_en = 0.0
     espera = {z: [] for z in ZONAS}
     fuera = {z: [] for z in ZONAS}
     capacidad = {z: e["pd_huecos"][z] if pd else 10**9 for z in ZONAS}
     ocupado = {z: 0.0 for z in ZONAS}
-    perdido = 0.0
+    trabajo_ofrecido = {z: 0.0 for z in ZONAS}
+    trabajo_en_horizonte = {z: 0.0 for z in ZONAS}
+    llegadas = {z: 0 for z in ZONAS}
+    terminadas = {z: 0 for z in ZONAS}
+    perdido_averias = [0.0] * n
+    for m in tabla:
+        _, z, _, base, ruido, _, _ = m
+        llegadas[z] += 1
+        trabajo_ofrecido[z] += max(5.0, base * factor * ruido)
     registro = {z: {0: [], 1: []} for z in ZONAS}
     bloqueadas = {z: [] for z in ZONAS}
     cola_max = {z: 0 for z in ZONAS}
@@ -145,9 +178,8 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
             bloqueadas[z].append(t - ta)
 
     def despachar(t):
-        nonlocal reserva_libre_en, reserva_usada, averias_n, perdido
         for p in range(n):
-            if libre_en[p] > t or en_ventana(p, t):
+            if ocupado_puesto[p] or libre_en[p] > t or en_ventana(p, t):
                 continue
             candidatas = [zona_de[p]] + ([z for z in ZONAS if z != zona_de[p]] if pool else [])
             z = next((z for z in candidatas if espera[z]), None)
@@ -160,38 +192,65 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
             posicion[p] = z
             dur = max(5.0, base * factor * ruido)
             fin = t + traslado + dur
-            bloqueo = 0.0
-            if averias and u_fallo < p_fallo[z]:
-                averias_n += 1
-                if reserva and reserva_libre_en <= fin and e["activacion_reserva_s"] < reparacion:
-                    bloqueo = e["activacion_reserva_s"]
-                    reserva_libre_en = fin + reparacion
-                    reserva_usada += 1
-                else:
-                    bloqueo = reparacion
-            ocupado[z] += traslado + dur
-            perdido += bloqueo
+            ocupado[z] += max(0.0, min(fin, horizonte_s) - t)
+            # Trabajo de misión (sin traslado) completado dentro del horizonte para calcular pendiente exacto.
+            ini_mision = t + traslado
+            if ini_mision < horizonte_s:
+                trabajo_en_horizonte[z] += max(0.0, min(fin, horizonte_s) - ini_mision)
             registro[z][clase].append(t - ta)
-            libre_en[p] = fin + bloqueo
-            heapq.heappush(ev, (libre_en[p], 0, p))
+            ocupado_puesto[p] = True
+            falla = bool(averias and u_fallo < p_fallo[z])
+            heapq.heappush(ev, (fin, 3, (p, z, falla, reparacion)))
 
     while ev:
         t, tipo, v = heapq.heappop(ev)
+        if t > horizonte_s:
+            break
         if tipo == 1:
             z = tabla[v][1]
             clase = tabla[v][2] if prioridad else 0
             destino = espera if len(espera[z]) < capacidad[z] else fuera
             heapq.heappush(destino[z], (clase, t, v))
             cola_max[z] = max(cola_max[z], len(espera[z]) + len(fuera[z]))
+        elif tipo == 3:
+            p, z, falla, reparacion = v
+            terminadas[z] += 1
+            ocupado_puesto[p] = False
+            # La reserva física se asigna cronológicamente al ocurrir la avería (en fin = t).
+            if falla:
+                averias_n += 1
+                if reserva and reserva_libre_en <= t and e["activacion_reserva_s"] < reparacion:
+                    bloqueo = e["activacion_reserva_s"]
+                    reserva_libre_en = t + reparacion
+                    reserva_usada += 1
+                else:
+                    bloqueo = reparacion
+                perdido_averias[p] += max(0.0, min(t + bloqueo, horizonte_s) - t)
+                libre_en[p] = t + bloqueo
+                if libre_en[p] <= horizonte_s:
+                    heapq.heappush(ev, (libre_en[p], 0, p))
+            else:
+                libre_en[p] = t
         despachar(t)
-    perdido_ventanas = (
-        sum(b - a for v in win for a, b in v) * (horizonte_s / TURNO_S) if pausas else 0.0
-    )
+
+    perdido_ventanas = _perdida_ventanas_por_puesto(win, horizonte_s) if pausas else [0.0] * n
+    perdido_por_puesto = [a + b for a, b in zip(perdido_averias, perdido_ventanas)]
+    pendientes = {z: llegadas[z] - terminadas[z] for z in ZONAS}
+    trabajo_pendiente = {z: max(0.0, trabajo_ofrecido[z] - trabajo_en_horizonte[z]) for z in ZONAS}
+    cola_final = {z: len(espera[z]) + len(fuera[z]) for z in ZONAS}
     return {
         "registro": registro,
         "ocupado": ocupado,
-        "capacidad_perdida_s": perdido + perdido_ventanas,
+        "trabajo_ofrecido": trabajo_ofrecido,
+        "trabajo_pendiente": trabajo_pendiente,
+        "llegadas": llegadas,
+        "terminadas": terminadas,
+        "pendientes": pendientes,
+        "cola_final": cola_final,
+        "capacidad_perdida_por_puesto_s": perdido_por_puesto,
+        "capacidad_perdida_s": sum(perdido_por_puesto),
         "puestos": n,
+        "zona_de": zona_de,
         "bloqueadas": bloqueadas,
         "cola_max": cola_max,
         "averias": averias_n,
@@ -207,43 +266,69 @@ def _p95(x):
 def resumir(e, replicas, ent, pt, pool):
     horizonte_s = HORIZONTE_H * 3600
     n = replicas[0]["puestos"]
+    zona_de = replicas[0]["zona_de"]
     salida = {"puestos": {"ent": ent, "pt": pt}, "pool": pool}
     zonas = {}
     for z in ZONAS:
         todas = [x for r in replicas for c in (0, 1) for x in r["registro"][z][c]]
         alta = [x for r in replicas for x in r["registro"][z][0]]
         baja = [x for r in replicas for x in r["registro"][z][1]]
+        lleg = sum(r["llegadas"][z] for r in replicas) / len(replicas)
+        term = sum(r["terminadas"][z] for r in replicas) / len(replicas)
+        pend = sum(r["pendientes"][z] for r in replicas) / len(replicas)
+        trab_pend = sum(r["trabajo_pendiente"][z] for r in replicas) / len(replicas)
         zonas[z] = {
-            "espera_media_s": round(sum(todas) / len(todas), 2),
+            "espera_media_s": round(sum(todas) / len(todas), 2) if todas else 0.0,
             "espera_p95_s": round(_p95(todas), 2),
             "espera_p95_alta_s": round(_p95(alta), 2),
             "espera_p95_baja_s": round(_p95(baja), 2),
-            "espera_max_s": round(max(todas), 2),
+            "espera_max_s": round(max(todas), 2) if todas else 0.0,
             "cola_max_misiones": max(r["cola_max"][z] for r in replicas),
+            "cola_final_max_misiones": max(r["cola_final"][z] for r in replicas),
+            "llegadas_medias": round(lleg, 1),
+            "terminadas_medias": round(term, 1),
+            "pendientes_medias": round(pend, 1),
+            "trabajo_pendiente_h": round(trab_pend / 3600, 2),
             "misiones_fuera_de_pd_pct": round(
                 100 * sum(len(r["bloqueadas"][z]) for r in replicas) / len(todas), 3
-            ),
+            ) if todas else 0.0,
             "espera_fuera_de_pd_max_s": round(
                 max((x for r in replicas for x in r["bloqueadas"][z]), default=0.0), 2
             ),
             "trabajo_s": sum(r["ocupado"][z] for r in replicas) / len(replicas),
+            "ofrecido_s": sum(r["trabajo_ofrecido"][z] for r in replicas) / len(replicas),
         }
     perdida = sum(r["capacidad_perdida_s"] for r in replicas) / len(replicas)
+    perdida_por_puesto = [
+        sum(r["capacidad_perdida_por_puesto_s"][p] for r in replicas) / len(replicas)
+        for p in range(n)
+    ]
     trabajo = sum(z["trabajo_s"] for z in zonas.values())
+    ofrecido_total = sum(z["ofrecido_s"] for z in zonas.values())
     if pool:
-        ocupacion = {"conjunto": trabajo / (n * horizonte_s - perdida)}
+        cap_neta = n * horizonte_s - perdida
+        ocupacion = {"conjunto": trabajo / cap_neta}
+        ocupacion_ofrecida = {"conjunto": ofrecido_total / cap_neta}
     else:
         ocupacion = {}
-        for z, k in (("ent", ent), ("pt", pt)):
-            if k:
-                # Pérdida repartida entre puestos: las ventanas y averías son por puesto.
-                ocupacion[z] = zonas[z]["trabajo_s"] / (k * horizonte_s - perdida * k / n)
+        ocupacion_ofrecida = {}
+        for z in ZONAS:
+            idx = [p for p, zp in enumerate(zona_de) if zp == z]
+            if idx:
+                cap_z = len(idx) * horizonte_s - sum(perdida_por_puesto[p] for p in idx)
+                ocupacion[z] = zonas[z]["trabajo_s"] / cap_z
+                ocupacion_ofrecida[z] = zonas[z]["ofrecido_s"] / cap_z
     for z in zonas:
         zonas[z].pop("trabajo_s")
+        zonas[z].pop("ofrecido_s")
     salida["zonas"] = zonas
     salida["ocupacion_sobre_capacidad_pct"] = {k: round(100 * v, 2) for k, v in ocupacion.items()}
+    salida["ocupacion_ofrecida_pct"] = {k: round(100 * v, 2) for k, v in ocupacion_ofrecida.items()}
     salida["capacidad_perdida_pct"] = round(100 * perdida / (n * horizonte_s), 2)
-    salida["cumple_umbral"] = all(v <= e["umbral"] for v in ocupacion.values())
+    salida["cumple_umbral"] = (
+        all(v <= e["umbral"] for v in ocupacion.values())
+        and all(v <= e["umbral"] for v in ocupacion_ofrecida.values())
+    )
     salida["averias_medias_720h"] = round(sum(r["averias"] for r in replicas) / len(replicas), 1)
     salida["reserva_usada_media_720h"] = round(
         sum(r["reserva_usada"] for r in replicas) / len(replicas), 1
@@ -256,9 +341,7 @@ def ejecutar(e, tablas, factor, ent, pt, **opciones):
     return resumir(e, replicas, ent, pt, opciones.get("pool", False))
 
 
-def calcular():
-    e = entradas()
-    tablas = [misiones(e, s) for s in SEMILLAS]
+def _busqueda(e, tablas):
     busqueda = {}
     for f in FACTORES:
         filas = {}
@@ -273,6 +356,15 @@ def calcular():
             default=None,
         )
         busqueda[str(f)] = {"dotaciones": filas, "minima_que_cumple": minima}
+    return busqueda
+
+
+def calcular():
+    e = entradas()
+    tablas = [misiones(e, s, "gauss") for s in SEMILLAS]
+    tablas_poisson = [misiones(e, s, "poisson") for s in SEMILLAS]
+    busqueda = _busqueda(e, tablas)
+    sensibilidad_poisson = _busqueda(e, tablas_poisson)
     ablacion = {
         nombre: ejecutar(e, tablas, 1.0, 2, 2, **o)
         for nombre, o in {
@@ -293,6 +385,9 @@ def calcular():
         "hipotesis": {
             "horizonte_h": HORIZONTE_H,
             "semillas": list(SEMILLAS),
+            "semillas_por_zona": "semilla + k (independientes entre ENT y PT)",
+            "distribucion_llegadas_base": f"gaussiana truncada >= 1 s con CV = {CV_LLEGADA}",
+            "distribucion_llegadas_sensibilidad": "exponencial / Poisson",
             "umbral_ocupacion": e["umbral"],
             "disponibilidad_tecnica": e["disponibilidad"],
             "mttr_s": MTTR_S,
@@ -304,6 +399,7 @@ def calcular():
             "factores_tiempo_humano": list(FACTORES),
         },
         "busqueda": busqueda,
+        "sensibilidad_poisson": sensibilidad_poisson,
         "ablacion_2_2_factor_1": ablacion,
         "ablacion_2_1_factor_1": ablacion_pt1,
     }

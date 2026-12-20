@@ -1077,9 +1077,14 @@ Precios unitarios de referencia sin IVA, consultados el 19 de diciembre de 2026.
 
 Las partidas de CYPE estiman costes directos. Quedan fuera las redes de
 fontanería y ventilación, las divisiones, los acabados y las adaptaciones
-accesibles. El caso tripulado con relevo compartido de almacén requiere trasladar
-15,3 m² de vestuario a los recintos húmedos y la alternativa automática con
-dos conductores, 9,3 m². Ambas dependen del
+accesibles. El importe de **`22.621,86 €`** en el caso tripulado con relevo
+compartido de almacén (`126` taquillas `20.790,00 €` + aparatos sanitarios
+`1.831,86 €`) y la reasignación interna de `15,3 m²` (`9,3 m²` en automático
+de dos conductores) corresponden al **escenario conservador condicionado al
+criterio estático INSST** (`n = 142`: `20` duchas, `11` inodoros, `4` urinarios
+y `18` lavabos), coherente con [distribución en planta](distribucion-planta.md#vestuarios-espera-y-superficie);
+con la punta simultánea de ocho grupos sin solape (`14 <= 16` duchas) el
+déficit se limita a mobiliario (taquillas). Ambas lecturas dependen del
 relevo en ocho grupos y del reparto interior. Se mantiene la envolvente
 sin presupuestar una ampliación ni dar por resueltas las maniobras de almacén.
 

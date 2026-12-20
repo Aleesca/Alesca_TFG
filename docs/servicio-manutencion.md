@@ -50,33 +50,49 @@ aplicables a la parte residual común, no certifican el servicio del almacén
 tripulado añadido.
 
 El [DES de colas tripuladas](../scripts/plantilla/colas_almacen_u45.py)
-(`data/fabricacion/resultados/colas-manutencion-u45.json`) reutiliza las
-llegadas por zona y semilla con 720 h y tres réplicas, y añade lo que antes
-faltaba: pausas 10+20+10 con el relevo compartido de
+(`data/fabricacion/resultados/colas-manutencion-u45.json`) usa **semillas
+independientes por zona** (`semilla + k`) con 720 h y tres réplicas, y añade
+lo que antes faltaba: pausas 10+20+10 con el relevo compartido de
 [costes de manutención](costes-manutencion.md) (ventanas de la secuencia de
 [relevistas](dimensionado-plantilla.md#relevistas-de-pausa), sin inicio de
 misión durante la entrega), averías de las retráctiles (disponibilidad 98 %,
-reparación media 1.500 s, una reserva física común con 120 s de activación),
-prioridad de retirada a taller en entrada y de expedición S-01 en producto
-terminado, y un buffer de 4 posiciones P&D por almacén que desborda a una
-cola exterior. El criterio es la ocupación sobre la capacidad restante, con
-ventanas de pausa y bloqueos por avería descontados, no superior al 85 % por
-zona (`busqueda/<factor>/minima_que_cumple`).
+reparación media 1.500 s, una reserva física común con 120 s de activación,
+**asignada cronológicamente al ocurrir la avería**), prioridad de retirada a
+taller en entrada y de expedición S-01 en producto terminado, y un buffer de
+4 posiciones P&D por almacén que desborda a una cola exterior. El horizonte se
+trunca a las 720 h registrando `llegadas_medias`, `terminadas_medias`,
+`pendientes_medias` y `trabajo_pendiente_h`, y las pérdidas por ventana y
+avería se imputan **por puesto y zona**. El criterio exige ocupación efectiva
+y ofrecida sobre la capacidad restante no superior al 85 % por zona
+(`busqueda/<factor>/minima_que_cumple`).
 
-- **Dotación mínima.** Con tiempos de referencia (factor 1) y con factor 1,25 es
-  **2+2**: 2+1 deja producto terminado en el 90,05 %. Con factor 1,50 hacen
-  falta **3+2** (entrada pasa del 96,6 % con dos). Un pool de tres conductores
-  entre zonas, con 120 s de traslado, no cumple (99 %); con cuatro cumple (83,5 %), por
-  el coste de los traslados.
-- **Efecto de pausas y averías.** Con 2+2 y factor 1, la ocupación pasa de
-  62,55 % y 43,75 % (entrada y producto terminado) sin pausas ni averías a
-  64,31 % y 44,99 %, con una capacidad perdida del 2,74 % y unas 90 averías en
-  720 h, 78 de ellas cubiertas por la reserva física. Sin relevistas la
-  capacidad perdida sube al 13,58 % y la espera p95 de entrada, a 299 s.
+La base ensaya llegadas **gaussianas truncadas (`CV = 0,15`)** y la
+sensibilidad `sensibilidad_poisson` repite la búsqueda con llegadas
+**exponenciales/Poisson** (`hipotesis/distribucion_llegadas_*`).
+
+- **Dotación mínima.** Tanto con llegadas gaussianas como con Poisson, con
+  tiempos de referencia (factor 1) y con factor 1,25 es **2+2**: 2+1 deja
+  producto terminado en el 90,15 % (gaussiana) / 89,98 % (Poisson). Con factor
+  1,50 hacen falta **3+2** (entrada supera el 96 % con dos). Un pool de tres
+  conductores entre zonas, con 120 s de traslado, no cumple (99,0 % / 94,79 %);
+  con cuatro cumple (83,55 % / 80,34 %), por el coste de los traslados. En las
+  configuraciones saturadas la ocupación ofrecida supera el 100 % (p. ej., 1+1
+  con factor 1,5: 192,98 % en entrada y 135,03 % en producto terminado, con
+  18.463 y 4.671 misiones pendientes al cierre).
+- **Sensibilidad de espera.** Con 2+2 y factor 1, la espera p95 pasa de
+  0,0 s (entrada y producto terminado) con llegadas gaussianas a **149,86 s y
+  98,29 s** con llegadas Poisson; en 2+1, producto terminado sube de 104,44 s
+  a 2.383,20 s.
+- **Efecto de pausas y averías (gaussiana).** Con 2+2 y factor 1, la ocupación
+  pasa de 62,55 % y 43,78 % (entrada y producto terminado) sin pausas ni
+  averías a 64,35 % y 44,99 %, con una capacidad perdida del 2,75 % y unas
+  90 averías en 720 h, 77 de ellas cubiertas por la reserva física. Sin
+  relevistas la capacidad perdida sube al 13,58 % y la espera p95 de entrada,
+  a 299,62 s.
 - **Reserva y buffer.** Sin reserva física, la espera máxima de entrada llega
-  a 6.363 s con cola de 64 misiones, frente a 2.643 s y 30 en el caso completo;
-  el 0,28 % de las misiones de entrada desborda el buffer P&D. Con prioridad o
-  sin ella, el p95 es el mismo.
+  a 6.363,31 s con cola de 64 misiones, frente a 2.643,40 s y 30 en el caso
+  completo; el 0,299 % de las misiones de entrada desborda el buffer P&D. Con
+  prioridad o sin ella, el p95 es el mismo.
 
 El resultado no valida buffers físicos ni rotura de stock: no hay inventario ni
 plazos de reposición, y el factor humano sigue siendo hipotético. Las bajas

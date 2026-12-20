@@ -14,7 +14,9 @@ en el parque activo de la [intralogística](intralogistica-automatizada.md), no
 una simulación de conductores tripulados. El relevista de almacén no cubre
 muelles. Se comparte entre ENT y PT: el trayecto entre centroides es de 85,0 m
 (70,8 s; 152,8 s con esquinas en el peor caso) y cabe en los 300 s reservados
-por cambio. Un único relevista para los cuatro titulares no cabe (416 min frente
+en el contraste aislado (`relevistas-pausa-u45.json#/relevo_almacenes`, con
+`primero = 0`; frente a 360 s reservados en la secuencia efectiva de P05 con
+`primero = 1`). Un único relevista para los cuatro titulares no cabe (416 min frente
 a 344 min de franja, con capacidad de tres titulares); hacen falta dos por turno
 con o sin compartir, y la nómina pasa de 8 a 7. Medición en
 `data/fabricacion/resultados/relevistas-pausa-u45.json#/relevo_almacenes`. No se

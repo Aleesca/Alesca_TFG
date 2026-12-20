@@ -27,7 +27,20 @@ def test_cada_necesidad_de_reserva_tiene_un_sitio_distinto(resultado):
     assert len(set(cajas)) == len(cajas) == cobertura["necesarios"]
 
 
-def test_el_paso_de_las_puertas_deja_menos_margen_que_los_troncales(resultado):
+def test_ninguna_asignacion_usa_fondo_de_saco_habiendo_alternativa(resultado):
     r, _ = resultado
-    assert all(p["margen_sobre_giro_mp2000_m"] <= 0.1 for p in r["puertas_de_transferencia"])
+    accesos = [v["acceso"] for v in r["cobertura_de_necesidades"]["asignacion"].values()]
+    assert "TRUNK-DIV-W" not in accesos
+
+
+def test_margen_giro_incluye_retractil_y_puertas_no_mezclan_paso_recto_y_giro(resultado):
+    r, _ = resultado
     assert all(m["MiR"] >= 1.0 for m in r["margen_de_giro_90_m"].values())
+    assert all("ALM_5N" in m for m in r["margen_de_giro_90_m"].values())
+    assert r["margen_de_giro_90_m"]["TRUNK-MID2"]["ALM_5N"] >= 0.4
+    assert r["margen_de_giro_90_m"]["BR-AL1N"]["ALM_5N"] < 0
+    for p in r["puertas_de_transferencia"]:
+        assert p["tipo_paso"] == "paso_recto"
+        assert p["giro_90_en_puerta"] is False
+        assert "margen_sobre_giro_mir_m" not in p
+        assert "margen_sobre_giro_mp2000_m" not in p

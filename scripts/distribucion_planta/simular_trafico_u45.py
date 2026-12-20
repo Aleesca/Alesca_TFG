@@ -363,6 +363,11 @@ def calcular():
                 "personas_por_turno_que_cruzan": personas,
                 "paseos_de_pausa_por_turno": len(paseos),
                 "ventana_cambio_turno_min": VENTANA_CAMBIO_MIN,
+                "supuesto_conservador": (
+                    "Cada paso peatonal bloquea por completo la arista vehicular en ±3 m alrededor de CR-U-COM-05 "
+                    "durante ancho/v_peaton con llegadas uniformes en ±35 min del cambio de turno y en los paseos de pausa; "
+                    "entre las rutas actuales solo C-05 atraviesa esa arista."
+                ),
             },
             "prioridad_cola_vehiculo": PRIORIDAD,
             "vehiculos_activos": f["activos"],

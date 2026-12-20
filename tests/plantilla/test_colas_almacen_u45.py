@@ -34,3 +34,24 @@ def test_los_relevistas_y_la_reserva_fisica_reducen_la_perdida_y_la_cola(datos):
     sin_reserva = colas.ejecutar(e, tablas, 1.0, 2, 2, reserva=False)
     assert sin_relevo["capacidad_perdida_pct"] > completo["capacidad_perdida_pct"]
     assert sin_reserva["zonas"]["ent"]["cola_max_misiones"] > completo["zonas"]["ent"]["cola_max_misiones"]
+
+
+def test_configuracion_saturada_registra_pendientes_y_ocupacion_ofrecida(datos):
+    e, tablas = datos
+    sat = colas.ejecutar(e, tablas, 1.5, 1, 1)
+    assert not sat["cumple_umbral"]
+    for z in colas.ZONAS:
+        info = sat["zonas"][z]
+        assert info["llegadas_medias"] == pytest.approx(info["terminadas_medias"] + info["pendientes_medias"], abs=0.2)
+        assert info["pendientes_medias"] > 0
+        assert info["trabajo_pendiente_h"] > 0
+        assert sat["ocupacion_ofrecida_pct"][z] > 100.0
+
+
+def test_semillas_entre_zonas_son_independientes(datos):
+    e, tablas = datos
+    t0 = tablas[0]
+    ent = [m[0] for m in t0 if m[1] == "ent"]
+    pt = [m[0] for m in t0 if m[1] == "pt"]
+    ratios = [b / a for a, b in zip(ent[:50], pt[:50])]
+    assert max(ratios) - min(ratios) > 0.05

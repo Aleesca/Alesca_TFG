@@ -25,7 +25,9 @@ import simular_trafico_u45 as dinamico  # noqa: E402
 DESTINO = "data/distribucion-planta/resultados/reservas-u45.json"
 PASO_M = 0.5
 SEPARACION_PEATONAL_M = 3.0
-GIRO_90_M = {"MiR": 1.90, "MP2000": 2.0, "T300": 0.60}
+GIRO_90_M = {"MiR": 1.90, "MP2000": 2.0, "T300": 0.60, "ALM_5N": 3.40}
+# Pasillos en fondo de saco que se evitan para puestos fijos mientras haya alternativa.
+PASILLOS_EVITAR = {"TRUNK-DIV-W"}
 # Pasillos de servicio de las subflotas sin ruta en el grafo O-D.
 PASILLOS_CELDA_CUL01 = ("BR-AL1N", "BR-AL2N", "BR-AL3N", "BR-AL4")
 PASILLOS_ALMACEN = ("TRUNK-MID1", "TRUNK-MID2", "TRUNK-DIV-W")
@@ -127,20 +129,27 @@ def servicio(subflotas, por_pasillo, todos):
 
 
 def asignar(sitios_, requisitos, atiende):
-    """Máximo emparejamiento entre módulos y necesidades (reserva, cargador, rescate)."""
+    """Máximo emparejamiento entre módulos y necesidades, evitando fondos de saco si hay alternativa."""
+    def _emparejar(indices_req, indices_sit, asignado):
+        def intentar(r, visto):
+            for j in indices_sit:
+                if j in visto or sitios_[j]["acceso"] not in atiende[requisitos[r][0]]:
+                    continue
+                visto.add(j)
+                if j not in asignado or intentar(asignado[j], visto):
+                    asignado[j] = r
+                    return True
+            return False
+
+        return sum(intentar(r, set()) for r in indices_req)
+
+    preferidos = [j for j, s in enumerate(sitios_) if s["acceso"] not in PASILLOS_EVITAR]
+    respaldo = [j for j, s in enumerate(sitios_) if s["acceso"] in PASILLOS_EVITAR]
     asignado = {}
-
-    def intentar(r, visto):
-        for j, s in enumerate(sitios_):
-            if j in visto or s["acceso"] not in atiende[requisitos[r][0]]:
-                continue
-            visto.add(j)
-            if j not in asignado or intentar(asignado[j], visto):
-                asignado[j] = r
-                return True
-        return False
-
-    cubiertos = sum(intentar(r, set()) for r in range(len(requisitos)))
+    cubiertos = _emparejar(range(len(requisitos)), preferidos, asignado)
+    pendientes = [r for r in range(len(requisitos)) if r not in set(asignado.values())]
+    if pendientes and respaldo:
+        cubiertos += _emparejar(pendientes, respaldo, asignado)
     return cubiertos, {f"{requisitos[r][0]}:{requisitos[r][1]}": sitios_[j] for j, r in asignado.items()}
 
 
@@ -208,9 +217,11 @@ def calcular():
         "puertas_de_transferencia": [
             {
                 "almacen": p["almacen"],
+                "playa": p["playa"],
                 "paso_m": p["paso_m"],
-                "margen_sobre_giro_mir_m": round(p["paso_m"] - GIRO_90_M["MiR"], 2),
-                "margen_sobre_giro_mp2000_m": round(p["paso_m"] - GIRO_90_M["MP2000"], 2),
+                "tipo_paso": "paso_recto",
+                "giro_90_en_puerta": False,
+                "nota": "Paso recto entre almacén y playa; no equivale a un giro a 90° ni valida el barrido con carga.",
             }
             for p in g["puertas"]
         ],

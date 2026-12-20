@@ -343,14 +343,24 @@ En `comedor` se contrastan dos servicios de 84 plazas (168) con una comida por
 persona de taller, limpieza y oficinas: en el caso tripulado faltaban 2 servicios
 en operación (170) y 14 en arranque (182). La [resolución del Bloque D](../scripts/distribucion_planta/resolver_bloque_d_u45.py)
 (`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/comedor`)
-construye las tandas desde la secuencia de pausas `10+20+10` de P02, P05 y diez
-mandos y resuelve **sin obra** en `SUP-08-COM`: durante la jornada de mañana
-la punta simultánea es de **33 plazas** (`29` en la pausa larga, `51–55` libres
-sobre `84`); y un **tercer servicio** (`3 × 84 = 252`) absorbe operación (`+82`),
-arranque (`+70`) y las `20` visitas aparte (`+50`). La ida máxima desde taller
-(`185 s`) queda dentro de los `240 s` reservados al titular. Reservar al
-vigilante con sustitución en garita, ubicar las pausas de limpieza fuera de
-pico (`11:30–14:00`) y confirmar el horario de catering/office (`P <= 20 kW`).
+construye la **línea temporal continua minuto a minuto (`06:00–18:00`)**
+combinando las pausas `10+20+10` de los turnos de **mañana y tarde** (sin
+reiniciar el índice de relevistas de manutención) y las llegadas individuales
+al comedor tras fin de puesto, marcha, vestuario y cola de duchas (`13:28–15:20`
+en `tripulado_2_residuales_4_almacen`, `84` plazas máximas en todo minuto).
+Durante la mañana la punta simultánea de pausa es de **`34` plazas** (`30` en
+la pausa larga, `50–54` libres sobre `84`); por la tarde (`14:00–16:00`) los
+relevos de pausa alcanzan **`25` plazas**, lo que impide sentar a `70` salientes
+a la vez a las `14:30`. Para un menú de `45 min` sin superar nunca `84` plazas
+hacen falta **tres tandas salientes** además de oficinas (`13:00–13:45`, `40`
+en arranque, punta `59`): **`14:00–14:45` (`32`), `14:45–15:30` (`61`, punta
+`84`) y `15:30–16:15` (`49`, punta `74`)**, con las `20` visitas aparte en
+`12:00–12:45` (punta `43`). En admisión continua FIFO tras la ducha, la espera
+máxima en comedor es de `13 min` y la última comida termina a las `16:05`.
+La ida máxima desde taller (`185 s`) queda dentro de los `240 s` reservados al
+titular. Reservar al vigilante con sustitución en garita, ubicar las pausas de
+limpieza fuera de pico (`<= 2` plazas extra en `13:00–13:45`) y confirmar el
+horario de catering/office (`P <= 20 kW`) de `08:30` a `16:15`.
 
 ##### Vestuarios, espera y superficie
 
@@ -377,17 +387,18 @@ grupos** (`−65, −31..+32, +65`) elimina también esa espera en ambos sexos
 Las 373 taquillas previstas siguen siendo insuficientes en nómina física:
 faltan `105` en la referencia automática (`478`) y `126` en el tripulado con
 relevo compartido (`499`, `taquillas/margen`). Conforme al
-[RD 486/1997, anexo V-A.2](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669#anv),
+[RD 486/1997, anexo V-A.2.3.º](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669#anv),
 oficinas (`28/40`), visitas (`20`) y vigilancia (`5`) **ya están excluidas**
 (solo precisan colgadores o armarios), pero toda la nómina física restante
 requiere taquilla individual con llave (`#/duchas_y_taquillas/taquillas_auditoria_rd486`).
 La alternativa de taquilla simple en dos alturas para los `51` puestos de mando,
 calidad y coordinación ahorra `5,0 m²` de huella (`94,8` frente a `99,8 m²`),
 pero no elimina el déficit de plazas (`448` dobles siguen superando `373`). Es
-un **déficit de mobiliario, no de envolvente**: con ocho grupos sin solape,
-las `499` taquillas dobles (`99,8 m²`) más el vestuario con cola (`82 m²`)
-caben en los **`230 m²`** actuales (**`+48,2 m²` de margen**, hasta `+53,2 m²`
-con taquilla mixta).
+un **déficit de mobiliario, no de envolvente**: usando la envolvente por sexo
+separada `max(H_70, H_50) + max(M_70, M_50)` = **`29 + 20 = 49` plazas
+(`98,0 m²`)** en `paso 8`, las `499` taquillas dobles (`99,8 m²`) suman
+**`197,8 m²`** dentro de los **`230 m²`** actuales (**`+32,2 m²` de margen**,
+y **`+37,2 m²`** con taquilla mixta).
 
 La [taquilla de referencia con separación de ropa](https://tustaquillas.com/taquillas-metalicas/taquilla-de-ropa-limpia-y-ropa-sucia)
 mide 0,40 × 0,50 m en planta y 1,90 m de alto. En `relevo` se contrasta
@@ -402,25 +413,29 @@ antes de ampliar. En el caso de diez mandos y relevo compartido de almacén,
 la coincidencia completa exigiría 76,5 m² adicionales incluso contando solo
 las taquillas nuevas. Con cuatro grupos sobran 41,5 m² en esa lectura, pero
 faltan 33,1 m² al reservar todas las huellas. Con ocho grupos y huella
-completa quedan **8,9 m²** en el conjunto de los tres recintos
-(`relevo/ocho_grupos/variantes/completa`). El balance local requiere obra.
+completa en el paso previo de `10 min` (`−35..+35`) quedan **8,9 m²** en el
+conjunto de los tres recintos (`relevo/ocho_grupos/variantes/completa`),
+separado del paso `8 min` (`−28..+28`) que reduce la punta de duchas a `14`.
+El balance local de la lectura estática INSST (`paso 10`) requiere obra:
 
-| Recinto en ese caso | Disponible | Requerido | Margen |
+| Recinto en ese caso (lectura estática INSST, paso `10`) | Disponible | Requerido | Margen |
 | --- | ---: | ---: | ---: |
 | Vestuarios con taquillas | 230 m² | 206 m² | +24 m² |
 | Duchas | 80 m² | 90 m² | −10 m² |
 | Aseos con cabina de visitas | 80 m² | 85,3 m² | −5,3 m² |
 
-Duchas y aseos no caben en su recinto **solo si se aplica el ratio estático
-INSST sobre la plantilla completa (`n = 142`: `20` duchas, `11` inodoros,
-`4` urinarios y `18` lavabos)** en lugar de la punta simultánea (`14 <= 16`
-duchas con ocho grupos sin solape en `−28..+28`). En la lectura estática se
+En **duchas**, el paso `8 min` (`−28..+28`) reduce la punta simultánea a
+**`14 <= 16` existentes** (`0` déficit unisex); la falta de `10 m²` (`20`
+duchas) aparece solo si se aplica el ratio estático INSST sobre la plantilla
+completa (`n = 142`). En **aseos** (`11` inodoros, `4` urinarios y `18`
+lavabos), el déficit de **`−5,3 m²`** procede de ese ratio estático y **no se
+resuelve con el argumento de la punta de duchas**. En la lectura estática se
 propone trasladar `15,3 m²` de vestuarios a los dos recintos húmedos
-(`reasignacion_minima_m2`, margen conjunto `+8,9 m²` en paso `10` y mayor con
-paso `8`) y completar aparatos y taquillas (`9,3 m²` en automático de dos
-conductores). El
+(`reasignacion_minima_m2`, margen conjunto `+8,9 m²` en paso `10`) y completar
+aparatos y taquillas (`9,3 m²` en automático de dos conductores). El
 [coste de equipamiento](costes-fabricacion.md#equipamiento-adicional-de-sup-08)
-separa ambas alternativas. Quedan por confirmar con el organismo/propiedad el
+recoge esa partida como escenario conservador condicionado al criterio
+estático INSST. Quedan por confirmar con el organismo/propiedad el
 criterio INSST (punta frente a total de turno), las redes, la ventilación, las
 divisiones y la accesibilidad.
 
@@ -437,16 +452,15 @@ llegadas reales a tornos y el encaje de los pasos accesibles de `1,20 m`.
 
 El relevo de las 14 h incluye oficinas y se separa de las visitas. Se usa
 la dotación de limpieza de la mañana en ambos lados del relevo como cota
-conservadora. Con ocho grupos, un coche por persona y sumando las puntas
-por sexo aunque no coincidan, se necesitan como máximo 246 plazas en
-operación y 258 en arranque. Quedan **15 plazas** en arranque aun si la
-acera reduce la oferta a 273 (`repartos/*/parking_cota_superior`).
-No se justifica ampliar por ese escenario.
+conservadora. La cota estática superior de ocho grupos con un coche por
+persona y sumando puntas por sexo no simultáneas (en paso `10`, sin cola de
+duchas) daba `246` plazas en operación y `258` en arranque (`+15` sobre `273`).
 
 **Decisión.** Se sustituye la regla estática de dos turnos completos más
 visitas simultáneas como requisito de obra por la **comprobación minuto a
-minuto con ocho grupos de cambio de turno, relevistas desfasados y visitas
-separadas de la franja `13:30–14:30`**
+minuto con ocho grupos de cambio de turno, relevistas desfasados, cola real de
+duchas (`70/30`, `8 min` para hombres) y visitas separadas de la franja
+`13:30–14:30`**
 (`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/aparcamiento`).
 La regla estática (`287` en operación / `297` en arranque a `α = 0,85`,
 déficit `−14` y `−24` sobre `273`; `345` en arranque a `α = 1,00`) solo se
@@ -454,10 +468,17 @@ activa como contingencia si la parcela o el planeamiento la exigen
 urbanísticamente o si se pierde el control de citas de visitas. Con el modelo
 dinámico caben las `273` plazas actuales en operación y en arranque —incluidos
 retrasos uniformes de salida de hasta **`+45 min` a `α = 0,85`** (margen `+12`
-en arranque con `ocho_sin_solape_paso8`) y sin retraso a `α = 1,00` (`+10` con
-paso `8`; `+17` con paso `10`, admisible hasta `+10 min`)—. Ante retrasos
-colectivos `>= 10 min` (paso `8`) con `α = 1,00` o contratas puntuales, debe
-aplicarse control previo de acceso y descontar sus vehículos del margen.
+en arranque) y sin retraso a `α = 1,00` (**`+10`** con `ocho_sin_solape_paso8`
+y **`+17`** con `ocho_actual_paso10`)—. Con `α = 1,00` en arranque, el **primer
+minuto exacto de retraso uniforme que provoca déficit** sobre `273` es
+**`+1 min`** en `paso 8` (`276`, déficit `−3`) y **`+13 min`** en `paso 10`.
+Si todos los salientes se quedasen a comer `+45 min` en `SUP-08` antes de
+retirar el coche, la demanda en arranque alcanzaría `261` a `α = 0,85`
+(`+12`) pero **`307` a `α = 1,00` (`−34`)**: a plena ocupación de vehículos el
+menú post-turno exige que no retenga a todo el turno saliente en el
+aparcamiento durante el solape con entrantes. Ante retrasos colectivos o
+contratas puntuales a `α = 1,00`, debe aplicarse control previo de acceso y
+descontar sus vehículos del margen.
 La [especificación de parcela](../specs/especificacion-parcela.md#implantación-exterior)
 separa el itinerario de visitas del registro de camiones. Se conservan las
 [cuatro esperas de I-12](#jornada-punta-del-frente-oeste-u-45-com).
@@ -472,11 +493,14 @@ de U-45 (3.283 m² en 26 polígonos) encuentra 50 módulos de 4,0 × 4,6 m con
 frente a un pasillo vehicular y a 3 m de corredores y cruces peatonales,
 repartidos en 15 polígonos. Cubren las 11 necesidades (reserva y cargador de
 cada una de las cinco subflotas, más el rescate de P06) sin dejar ninguna sin
-sitio; los accesos por subflota y la asignación están en
-`cobertura_de_necesidades`. Los márgenes de giro a 90° con la banda
-peatonal de 1,2 m son de 1,1 m (MiR) y 1,0 m (MP2000) en los ramales y de
-1,9 y 1,8 m en los troncales; las puertas de transferencia de 2,0 m dejan
-0,1 y 0,0 m. El módulo es el área frontal del cargador; falta la envolvente
+sitio y **evitando asignar puestos fijos al fondo de saco `TRUNK-DIV-W`** (se
+ubican en `TRUNK-MID2` y `TRUNK-SEP-FE`); los accesos por subflota y la
+asignación están en `cobertura_de_necesidades`. Los márgenes de giro a 90° con
+la banda peatonal de 1,2 m son de 1,1 m (MiR), 1,0 m (MP2000) y **−0,4 m
+(`ALM_5N`, `Ast <= 3,40 m`)** en los ramales de 4,2 m (1,4 / 1,3 / −0,1 m en
+`BR-U-E`) y de 1,9 / 1,8 / **+0,4 m** en los troncales de 5,0 m. Las puertas
+de transferencia de 2,0 m son de **paso recto** (`tipo_paso = paso_recto`, no
+giro a 90°). El módulo es el área frontal del cargador; falta la envolvente
 y el radio de giro de cada vehículo, así que el barrido queda por
 certificar con el ofertante. Tampoco se comprueban las salidas de evacuación.
 
