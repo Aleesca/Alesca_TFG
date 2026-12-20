@@ -1170,9 +1170,11 @@ class MotorPiloto(MotorManutencion):
         self._cmm_averia_pendiente = 0.0
         self.lotes_repetidos_set = set()
         self._programar_turno(0)
-        # Las instantáneas no activan despachos. Entre relevos la pausa necesita
-        # su propio evento, incluso si no quedan llegadas ni máquinas en marcha.
+        # Dentro de la ventana cada relevo activa los despachos. Tras el cierre
+        # ya no se garantiza que se programe el turno de reapertura.
         for hito in self.pausa_calendario or ():
+            if hito == self.ventana[1] or (0 < hito < self.ventana[1] and hito % TURNO_S == 0):
+                continue
             if self.horizonte_s is None or hito < self.horizonte_s:
                 self.programar(hito, det.CIERRE, "", -1, 0, lambda: None)
         self.programar(self.ventana[1], det.CIERRE, "", -1, 0, lambda: None)

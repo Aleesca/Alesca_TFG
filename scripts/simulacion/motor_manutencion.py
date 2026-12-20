@@ -166,6 +166,21 @@ class MotorManutencion(MotorEstocastico):
             for f, ruta in self.rutas.items()
             for p, paso in enumerate(ruta) if paso.piezas_ciclo > 1
         }
+        # Cada punto de vaciado solo depende de los tramos anteriores de su familia.
+        puntos = [(f, p, None) for f, p in self._pasos_por_lote]
+        puntos.extend(k for k, tramo in self.tramos.items() if tramo.carga > 1)
+        self._tramos_previos = {
+            (f, p, i): tuple(
+                k for k in self.tramos if k[0] == f and (
+                    k[1] < p or (k[1] == p and (i is None or k[2] < i))
+                )
+            )
+            for f, p, i in puntos
+        }
+        self._recursos_ruta = {
+            f: tuple(self.recursos[paso.recurso] for paso in ruta)
+            for f, ruta in self.rutas.items()
+        }
         self._pausa_ventana: tuple[float, float] | None = None
         self._en_pausa = False
         for rec in self.recursos.values():
@@ -180,10 +195,9 @@ class MotorManutencion(MotorEstocastico):
     def _dt_ventana(self, desde, hasta):
         """Duración del intervalo ``[desde, hasta]`` dentro de la ventana de medida."""
         v0, v1 = self.ventana
-        if hasta <= v0 or desde >= v1:
+        if hasta <= desde or hasta <= v0 or desde >= v1:
             return 0.0
-        dt = (hasta if hasta < v1 else v1) - (desde if desde > v0 else v0)
-        return dt if dt > 0.0 else 0.0
+        return min(hasta, v1) - max(desde, v0)
 
     def _actualizar_inactividad(self, recurso, nuevo, hasta=None):
         """Devenga la inactividad (y hambre por falta de medio) solo cuando cambia el recurso."""
@@ -264,7 +278,7 @@ class MotorManutencion(MotorEstocastico):
                 self._actualizar_inactividad(rec, rec._inact_libres, inst)
             self._esperando_medio = esperando_medio
         self._colas_contar = colas_contar
-        self._contar_dirty = en_vaciado
+        self._contar_dirty = False
 
     def _sincronizar_pausa(self):
         """Divide los acumulados perezosos al cruzar el inicio o fin de pausa de calendario."""
@@ -389,29 +403,14 @@ class MotorManutencion(MotorEstocastico):
         """Indica si aún quedan piezas de la familia aguas arriba del punto indicado."""
         if familia not in self._familias_completas:
             return True
-        if any(f == familia for f, _ in getattr(self, "en_cuarentena", ())):
-            return True
-        for (f, _), cola_ret in getattr(self, "cola_retrabajo", {}).items():
-            if f == familia and cola_ret:
+        # Las piezas en cola de retrabajo siguen en cuarentena hasta su reentrada.
+        for f, _ in getattr(self, "en_cuarentena", ()):
+            if f == familia:
                 return True
-        for clave_t in self._colas_activas:
-            f, p, idx = clave_t
-            if f != familia:
-                continue
-            if p < paso or (indice is None and p == paso) or (indice is not None and p == paso and idx < indice):
+        for clave in self._tramos_previos[familia, paso, indice]:
+            if self.colas[clave] or self._vuelo_tramo[clave]:
                 return True
-        for clave_t, n_vuelo in self._vuelo_tramo.items():
-            if not n_vuelo:
-                continue
-            f, p, idx = clave_t
-            if f != familia:
-                continue
-            if p < paso or (indice is None and p == paso) or (indice is not None and p == paso and idx < indice):
-                return True
-        ruta = self.rutas[familia]
-        recursos_prev = {ruta[p].recurso for p in range(paso)}
-        for nom in recursos_prev:
-            rec = self.recursos[nom]
+        for rec in self._recursos_ruta[familia][:paso]:
             for (f_form, p_form), pcs in rec.formando.items():
                 if f_form == _VUELO:
                     f_form, p_form = p_form
@@ -651,29 +650,31 @@ class MotorManutencion(MotorEstocastico):
                         unidad.estado = det.OCUPADA
                         self._terminar(nombre, indice)
                         progreso = True
-                candidatos = []
+                candidato = None
                 completas = self._familias_completas
                 claves = self._colas_activas if completas else self._colas_listas
                 for clave in claves:
                     cola = colas[clave]
                     tramo = tramos[clave]
+                    g = tramo.grupo
+                    if flota[g] is not None and medios[g] >= flota[g]:
+                        continue
                     if len(cola) >= tramo.carga:
                         cant = tramo.carga
                     elif clave[0] in completas and self._es_ultima_carga_tramo(clave):
                         cant = len(cola)
                     else:
                         continue
-                    g = tramo.grupo
-                    if flota[g] is not None and medios[g] >= flota[g]:
-                        continue
                     if not cabe(tramo.destino, cant) or (
                         cmax_map[clave] and not admite_rec(dests[clave], cant)
                     ):
                         continue
-                    candidatos.append((cola[cant - 1][1], clave, cola[:cant]))
-                if candidatos:
-                    _, clave, carga = min(candidatos)
-                    self._despachar(clave, carga)
+                    opcion = (cola[cant - 1][1], clave, cant)
+                    if candidato is None or opcion < candidato:
+                        candidato = opcion
+                if candidato is not None:
+                    _, clave, cant = candidato
+                    self._despachar(clave, colas[clave][:cant])
                     progreso = True
                 if not progreso:
                     break
