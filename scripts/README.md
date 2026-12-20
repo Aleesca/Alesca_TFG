@@ -180,7 +180,6 @@ Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_est
 | [`ensayar_parque_minimo_u45.py`](simulacion/ensayar_parque_minimo_u45.py) | Ensaya U-45 con una máquina menos en cada etapa productiva: cota estática, saturación y año más ajustado. |
 | [`contrastar_continuidad_fabricacion.py`](simulacion/contrastar_continuidad_fabricacion.py) | Compara caudal, inventario y recuperación de las tres rutas en I-45. |
 | [`dimensionar_ajuste_minimo_u45.py`](simulacion/dimensionar_ajuste_minimo_u45.py) | Corte anual DES con cupos exactos, riesgo conjunto de rechazo y plazo y menor refuerzo de cadencia y mantenimiento que entrega en 5.640 h. |
-| [`ensayar_fiabilidad_plazo_u45.py`](simulacion/ensayar_fiabilidad_plazo_u45.py) | Campaña de 299 años del plazo de U-45 con bajas, en ocho núcleos de rendimiento; el registro se escribe al terminar. |
 | [`contrastar_disponibilidad_estocastica.py`](simulacion/contrastar_disponibilidad_estocastica.py) | Contraste Monte Carlo sobre reloj nominal (66,908 s/entrada) con LeyFallo operativa. |
 | [`contrastar_flujo_culata.py`](simulacion/contrastar_flujo_culata.py) | Contraste determinista de cunas finitas entre los tres amarres de CUL-01. |
 | [`contrastar_manutencion_comercial_iu.py`](simulacion/contrastar_manutencion_comercial_iu.py) | Contraste de continuidad y manutención en U-45 comercial. |

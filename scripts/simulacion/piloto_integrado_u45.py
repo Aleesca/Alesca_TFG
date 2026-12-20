@@ -347,7 +347,7 @@ class MotorPiloto(MotorManutencion):
         """Concilia las tres bahías con la matriz publicada para CUL-01."""
         return "centro_culata" if nombre.startswith("CUL-01-") else nombre
 
-    def _seleccionar_persona(self, grupo, nombre, indice, duracion_s):
+    def _seleccionar_persona(self, grupo, nombre, indice):
         """Minimiza el viaje respetando la dotación presente en el turno."""
         ahora = self.ahora
         ubic_g = self._ubic_grupo[grupo]
@@ -376,7 +376,7 @@ class MotorPiloto(MotorManutencion):
         return mejor_p, mejor_v
 
     def _despachar_personal(self, grupo):
-        """Reserva la persona y programa el fin de fase sin bloqueo de cabeza de cola antes de pausas."""
+        """Reserva la persona más cercana y programa el fin de la fase manual."""
         libres_g = self.libres[grupo]
         cola = self.peticiones[grupo]
         if not libres_g or not cola:
@@ -395,7 +395,7 @@ class MotorPiloto(MotorManutencion):
                 cola.popleft()
                 continue
             duracion = unidad.segmento_actual.duracion_s
-            asignacion = self._seleccionar_persona(grupo, nombre, indice, duracion)
+            asignacion = self._seleccionar_persona(grupo, nombre, indice)
             if asignacion is None:
                 if omitidas is None:
                     omitidas = deque()

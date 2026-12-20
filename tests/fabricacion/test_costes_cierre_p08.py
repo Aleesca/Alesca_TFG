@@ -9,7 +9,13 @@ import calcular_costes_cierre_p08 as p08
 
 def test_sustitucion_flota_y_conciliacion():
     casos = p08.calcular()["casos"]
-    assert len(casos) == 8
+    esperados = {
+        f"{nombre}_{limpieza}"
+        for nombre in p08.manutencion.calcular()["economia"]
+        for limpieza in ("externa", "propia")
+    }
+    assert set(casos) == esperados
+    assert len(casos) == 6
     for nombre, caso in casos.items():
         assert (
             abs(

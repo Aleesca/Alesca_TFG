@@ -81,8 +81,12 @@ def resumir(trayectoria):
     }
 
 
-def main():
-    """Simula todos los casos y publica el resultado completo en SQLite."""
+def main(destino=None):
+    """Simula todos los casos en cobertura continua; exige un destino distinto del registro histórico."""
+    if destino is None or destino == DESTINO:
+        raise ValueError(
+            f"{DESTINO} es un registro histórico de ocho oleadas y no admite sobrescritura con cobertura continua"
+        )
     _, parque, _, opciones = ajuste.piloto._entradas(enlaces_cul01_completos=True)
     plazas = {
         "CUL-01-CIERRES:salida": ajuste.piloto.SOPORTES_LOCALES_CUL01 * parque["CUL-01-CIERRES"],
@@ -120,8 +124,12 @@ def main():
             )
     if len(filas) != len(casos):
         raise RuntimeError(f"Se esperaban {len(casos)} trayectorias, obtenidas {len(filas)}")
-    datos.save(DESTINO, {"casos": dict(sorted(filas.items()))}, ensure_ascii=False)
+    datos.save(destino, {"casos": dict(sorted(filas.items()))}, ensure_ascii=False)
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--destino", required=True, help="clave SQLite distinta del registro histórico")
+    main(parser.parse_args().destino)

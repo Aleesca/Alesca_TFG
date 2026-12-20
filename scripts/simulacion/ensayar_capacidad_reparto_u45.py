@@ -338,7 +338,11 @@ def ejecutar(
             semillas,
             cadencia_evaluacion=54.1 if nombre == "actual" else diseno.CADENCIA,
         )
-    if destino in (DESTINO, DESTINO_REPARTO_CONTINUA) and (
+    if destino == DESTINO:
+        raise ValueError(
+            f"{DESTINO} es un registro histórico de ocho oleadas y no admite escritura con cobertura continua"
+        )
+    if destino == DESTINO_REPARTO_CONTINUA and (
         piezas != 36000 or semillas != SEMILLAS or set(casos) != set(REPARTOS)
     ):
         destino = DESTINO_PERSONALIZADO
@@ -373,11 +377,6 @@ def main():
         "--continua",
         action="store_true",
         help="reparto adoptado con cobertura continua; guarda en capacidad-cobertura-continua-p08.json",
-    )
-    p.add_argument(
-        "--continua-comparativa",
-        action="store_true",
-        help="compara actual, propuesto y continuidad con cobertura continua en destino propio",
     )
     a = p.parse_args()
     if a.reparto_json:

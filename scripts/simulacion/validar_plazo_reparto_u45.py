@@ -1,8 +1,6 @@
-"""Contrasta plazo y espacio del reparto U-45 con y sin bajas de turno."""
+"""Funciones auxiliares para contrastar plazo y espacio del reparto U-45."""
 
-import argparse
 import math
-from concurrent.futures import ProcessPoolExecutor
 
 import almacen_datos as datos
 import cuadrante_anual_u45 as cuadrante
@@ -141,12 +139,14 @@ def simular(
 
 
 def guardar(casos, nuevos, *, nivel0=False, destino=None):
+    if destino is None or destino == DESTINO:
+        raise ValueError(
+            f"{DESTINO} es un registro histórico de ocho oleadas y no admite escritura con cobertura continua"
+        )
     capacidad = espacio()
     for caso in nuevos.values():
         caso.update(comprobar_espacio(caso["espera_alm_ent_max"], capacidad))
     casos = {**casos, **nuevos}
-    if destino is None:
-        destino = DESTINO if not nivel0 else DESTINO.replace(".json", "-nivel0.json")
     resultado = {
         "cadencia_pz_h": diseno.CADENCIA,
         "dotacion": diseno.DOTACION,
@@ -160,15 +160,3 @@ def guardar(casos, nuevos, *, nivel0=False, destino=None):
         assert datos.load(destino) == resultado
         datos.unlink(destino)
     return resultado
-
-
-def ejecutar(nivel0=False):
-    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-        nuevos = dict(pool.map(simular, tareas(nivel0)))
-    guardar({}, nuevos, nivel0=nivel0)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--nivel0", action="store_true")
-    ejecutar(parser.parse_args().nivel0)

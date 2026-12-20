@@ -148,9 +148,6 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
                     fraccion_manual if nombre in RECURSOS_MANUALES else disponibilidad
                 )
                 factor_sin_res = 1.0 if nombre in RECURSOS_MANUALES else disponibilidad
-            elif tipo == "personal":
-                factor = 1.0
-                factor_sin_res = 1.0
             else:
                 factor = 1.0
                 factor_sin_res = 1.0
@@ -284,12 +281,20 @@ def calcular():
     }
 
 
-def main():
-    """Ejecuta el cierre, lo publica en SQLite y lo emite en la salida estándar."""
+def main(destino=None):
+    """Ejecuta el balance en cobertura continua; exige un destino distinto del registro histórico."""
+    if destino is None or destino == DESTINO:
+        raise ValueError(
+            f"{DESTINO} es un registro histórico de ocho oleadas y no admite sobrescritura con cobertura continua"
+        )
     informe = calcular()
-    datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
+    datos.save(destino, informe, ensure_ascii=False, indent=2)
     print(json.dumps(informe, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--destino", required=True, help="clave SQLite distinta del registro histórico")
+    main(parser.parse_args().destino)

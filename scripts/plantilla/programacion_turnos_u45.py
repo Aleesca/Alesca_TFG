@@ -778,7 +778,7 @@ def _opciones_cobertura_al(bajas, cul_lav, cul_rec, rec_cul, rec_tap, tap_rec):
                     bajas["TAP"] + hacia_rec,
                     falta_rec - hacia_rec,
                     bajas["lavado_culata"] - lav,
-                ), cul_lav > lav
+                ), True
 
 
 def _opciones_cobertura_cig(bajas):
@@ -936,8 +936,8 @@ def preparar_cesiones(ensayo):
         habilitados = Counter()
         for g, hab in presentes:
             if g == "CUL":
-                # Las personas habilitadas para lavado se reservan para
-                # sus bajas y pausas, incluso si también saben recepción;
+                # Las personas habilitadas para lavado se reservan para cubrir
+                # ausencias de CUL-03, incluso si también saben recepción;
                 # ni LAV ni REC-AL se ceden a cigüeñal.
                 if "LAV" in hab:
                     habilitados[g, "LAV"] += 1
@@ -968,7 +968,7 @@ def preparar_cesiones(ensayo):
         bajas_con.update(zip(diseno.GRUPOS_AL + diseno.GRUPOS_CIG, al_con + cig_con, strict=True))
         fila = {}
         for sufijo, bajas, al, cig, relevo in (
-            ("sin_polivalencia", bajas_sin, al_sin, cig_sin, bool(cul_lav)),
+            ("sin_polivalencia", bajas_sin, al_sin, cig_sin, True),
             ("con_polivalencia", bajas_con, al_con, cig_con, relevo_con),
         ):
             contrastes = (capacidad(diseno.GRUPOS_AL, al), capacidad(diseno.GRUPOS_CIG, cig))
@@ -1107,12 +1107,12 @@ def simular_absentismo_y_polivalencia(
             {
                 "origen": "CUL",
                 "destino": "LAV CUL-03",
-                "regla": "Cubre ausencias de lavado y conserva una persona habilitada en CUL para el relevo de pausas.",
+                "regla": "Cubre ausencias de lavado en cobertura continua (las pausas las cubren relevistas dedicados).",
             },
             {
                 "origen": "REC-AL",
                 "destino": "CUL",
-                "regla": "Pueden desplazarse los habilitados en ambos sentidos, conservando el relevo de lavado.",
+                "regla": "Pueden desplazarse los habilitados en ambos sentidos manteniendo la cobertura de bajas de lavado.",
             },
             {
                 "origen": "TAP",

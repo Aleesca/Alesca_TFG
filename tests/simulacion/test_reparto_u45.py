@@ -1,3 +1,5 @@
+import pytest
+
 import ensayar_capacidad_reparto_u45 as ensayo
 import reparto_u45 as reparto
 
@@ -71,15 +73,22 @@ def test_el_pico_de_espera_no_consume_la_proteccion_de_un_dia():
     assert sum(reserva.values()) + pico == capacidad["huecos_netos"]
 
 
-def test_comparativa_reparto_continua_no_pisa_registro_de_oleadas():
-    assert ensayo.DESTINO_REPARTO_CONTINUA != ensayo.DESTINO
+def test_comparativa_reparto_continua_rechaza_registro_de_oleadas(monkeypatch):
+    monkeypatch.setattr(ensayo, "correr_caso", lambda *a, **k: {"regimen_pausas": "cobertura_continua"})
+    with pytest.raises(ValueError, match="registro histórico"):
+        ensayo.ejecutar(
+            piezas=1800,
+            semillas=(ensayo.SEMILLAS[0],),
+            casos=("propuesto",),
+            destino=ensayo.DESTINO,
+        )
 
 
 def test_un_ensayo_parcial_de_la_comparativa_continua_no_pisa_su_registro_canonico(monkeypatch):
     guardados = []
     monkeypatch.setattr(ensayo, "correr_caso", lambda *a, **k: {"regimen_pausas": "cobertura_continua"})
     monkeypatch.setattr(ensayo.datos, "save", lambda destino, *a, **k: guardados.append(destino))
-    parcial = dict(piezas=1800, semillas=(ensayo.SEMILLAS[0],), casos=("propuesto",))
+    parcial = {"piezas": 1800, "semillas": (ensayo.SEMILLAS[0],), "casos": ("propuesto",)}
     ensayo.ejecutar(**parcial, destino=ensayo.DESTINO_REPARTO_CONTINUA)
     ensayo.ejecutar(
         piezas=36000, semillas=ensayo.SEMILLAS, casos=tuple(ensayo.REPARTOS),

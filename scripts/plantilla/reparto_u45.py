@@ -1,7 +1,6 @@
 """Puestos directos por turno del diseño U-45 con buffers finitos."""
 
 CADENCIA = 54.5
-RELEVO_LAVADO = True
 ZONAS_CIG = {
     "CIG_OP20_60_110": (4, ("torno_pistas_OP20", "centro_taladrado_OP60_110")),
     "CIG_OP10_120_130_140": (

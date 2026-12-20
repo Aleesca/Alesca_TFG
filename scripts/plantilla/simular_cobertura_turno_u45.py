@@ -29,8 +29,9 @@ INTRALOGISTICA_AUTO = "data/fabricacion/resultados/intralogistica-automatizada-u
 
 VELOCIDAD_PEATON_M_S = 1.2
 TURNO_S = 8 * 3600.0
-# Antecedente de ocho oleadas para el bloque histórico de directos en cobertura-turno-u45.json.
-PAUSA_S = 20 * 60.0  # por persona y turno en el calendario de oleadas
+# Antecedente de 20 min / ocho oleadas para el bloque histórico de directos y la sensibilidad
+# antecedente_sin_relevistas_20min de mantenimiento en cobertura-turno-u45.json.
+PAUSA_S = 20 * 60.0  # por persona y turno en el calendario de oleadas y sensibilidad 20 min
 SOLAPE_RELEVO_S = 10 * 60.0  # relevo en puesto
 OLEADAS_PAUSA = 8
 # Régimen vigente: 40 min/turno en tres pausas (10+20+10) fuera de los 40 min extremos.

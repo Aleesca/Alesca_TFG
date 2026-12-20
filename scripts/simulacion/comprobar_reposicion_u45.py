@@ -1,13 +1,11 @@
 """Balance de bastidores de preforma en ALM-ENT con citas, muelles y cola real.
 
-Cruza las colas horarias de las trayectorias anuales con las entregas del DES de
-muelles y la liberación de calidad. Con ``--rehacer`` repite trayectorias y cortes;
-con ``--cortes``, solo los cortes de suministro; con ``--completar``, simula solo
-las trayectorias y cortes ausentes en una misma tanda de procesos y actualiza
-``plazo-reparto-u45.json`` y ``reposicion-u45.json`` sin repetir años base.
-Con ``--continua`` rehace todo con cobertura continua de pausas, comprueba las
-trayectorias contra ``plazo-cobertura-continua-u45.json`` y escribe
-``reposicion-cobertura-continua-u45.json``; los registros de oleadas no se tocan.
+Cruza las colas horarias de las trayectorias anuales en cobertura continua con las
+entregas del DES de muelles y la liberación de calidad, comprobando cada año contra
+``plazo-cobertura-continua-u45.json`` y publicando en
+``reposicion-cobertura-continua-u45.json``. Con ``--rehacer`` repite trayectorias y
+cortes; con ``--cortes``, solo los cortes de suministro. El registro histórico de
+oleadas ``reposicion-u45.json`` permanece congelado y no admite escritura.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_reposicion_u45.py
@@ -16,8 +14,8 @@ Ejecutar con:
 import argparse
 import math
 import time
-from functools import partial
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 
 import numpy as np
 
@@ -159,27 +157,17 @@ def _comprobar_continua(filas):
             raise ValueError(f"{clave} no coincide con {continua.DESTINO}")
 
 
-def rehacer(*, solo_cortes=False, completar=False):
-    """Repite trayectorias y cortes; con ``completar``, solo añade lo pendiente."""
-    guardadas = datos.load(DESTINO, pointer="/trayectorias") if completar or solo_cortes else None
-    faltan = _tareas_trayectorias()
-    if completar:
-        faltan = [t for t in faltan if plazo.clave_caso(*t[:3]) not in guardadas["casos"]]
-    elif solo_cortes:
-        faltan = []
+def rehacer(*, solo_cortes=False):
+    """Repite trayectorias y cortes en cobertura continua sobre ``DESTINO_CONTINUA``."""
+    guardadas = datos.load(DESTINO_CONTINUA, pointer="/trayectorias") if solo_cortes else None
+    faltan = [] if solo_cortes else _tareas_trayectorias()
     inicio = time.perf_counter()
     with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-        res_tray, cortes = _simular(
-            pool, faltan, guardadas["desabastecimiento"] if completar else {}
-        )
-    nuevas_filas = {k: fila for k, fila, _ in res_tray}
-    nuevas_tray = {k: info for k, _, info in res_tray}
-    if completar:
-        if nuevas_filas:
-            plazo.guardar(datos.load(plazo.DESTINO, pointer="/casos"), nuevas_filas)
-        return {**guardadas, "casos": {**guardadas["casos"], **nuevas_tray}, "desabastecimiento": cortes}
+        res_tray, cortes = _simular(pool, faltan, {})
     if solo_cortes:
         return {**guardadas, "desabastecimiento": cortes}
+    nuevas_filas = {k: fila for k, fila, _ in res_tray}
+    nuevas_tray = {k: info for k, _, info in res_tray}
     _comprobar_continua(nuevas_filas)
     return {
         "procesos": ajuste.PROCESOS_MAX,
@@ -645,27 +633,14 @@ if __name__ == "__main__":
     grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument("--rehacer", action="store_true")
     grupo.add_argument("--cortes", action="store_true")
-    grupo.add_argument(
-        "--completar",
+    parser.add_argument(
+        "--continua",
         action="store_true",
-        help="simula solo las trayectorias y cortes ausentes y actualiza plazo y reposición",
+        help="alias compatible; el régimen vigente opera siempre en cobertura continua",
     )
-    parser.add_argument("--continua", action="store_true", help="rehace todo con cobertura continua de pausas")
     args = parser.parse_args()
-    if args.continua:
-        if args.cortes or args.completar:
-            parser.error("--continua rehace trayectorias y cortes: no se combina con --cortes ni --completar")
-        trayectorias = rehacer()
-        datos.save(DESTINO_CONTINUA, analizar(trayectorias, continua.DESTINO), ensure_ascii=False)
-    elif args.completar:
-        # Solo añade los casos: el resto del análisis se rehace sin flags.
-        guardado = datos.load(DESTINO)
-        guardado["trayectorias"] = rehacer(completar=True)
-        guardado["margen_por_corte"] = resumir_cortes(guardado["trayectorias"]["desabastecimiento"])
-        datos.save(DESTINO, guardado, ensure_ascii=False)
+    if args.rehacer or args.cortes or args.continua:
+        trayectorias = rehacer(solo_cortes=args.cortes and not args.continua)
     else:
-        if args.rehacer or args.cortes:
-            trayectorias = rehacer(solo_cortes=args.cortes)
-        else:
-            trayectorias = datos.load(DESTINO, pointer="/trayectorias")
-        datos.save(DESTINO, analizar(trayectorias), ensure_ascii=False)
+        trayectorias = datos.load(DESTINO_CONTINUA, pointer="/trayectorias")
+    datos.save(DESTINO_CONTINUA, analizar(trayectorias, continua.DESTINO), ensure_ascii=False)
