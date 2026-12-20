@@ -382,10 +382,11 @@ def test_las_bajas_de_produccion_y_mantenimiento_aplazan_el_trabajo_hasta_el_rel
         ([(20, 20, True)], 4),
         ([(20, 10, True)], 5),
         ([(20, 10, True), (35, 10, True)], 4),
+        ([(30, 30, False)], 3),
     ],
 )
 def test_corte_previo_a_pausa_ajusta_meta_y_completa_vaciado(cortes, previas):
-    """Los cortes con desplazamiento antes de la pausa reducen las llegadas previas y permiten vaciar."""
+    """Las llegadas desplazadas o agrupadas justo al cierre esperan a la reapertura."""
     rutas = {"CUL": (paso("a"),)}
     motor = MotorPiloto(
         rutas,

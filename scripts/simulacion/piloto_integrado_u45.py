@@ -6,7 +6,7 @@ import argparse
 import json
 import math
 import re
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict, deque
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
@@ -1140,11 +1140,9 @@ class MotorPiloto(MotorManutencion):
             return super()._programar_llegada(llegada, ordinal)
         if ordinal >= llegada.piezas:
             return
-        instante = self._instante_con_corte(llegada, ordinal)
-        if tienepausa:
-            t_ci, t_re = self.pausa_calendario
-            if instante >= t_ci:
-                instante += t_re - t_ci
+        instante = _aplicar_pausa(
+            self._instante_con_corte(llegada, ordinal), self.pausa_calendario
+        )
         if self.horizonte_s is not None and instante >= self.horizonte_s:
             return
 
@@ -1163,18 +1161,23 @@ class MotorPiloto(MotorManutencion):
         if self.pausa_calendario is not None:
             t_ci = self.pausa_calendario[0]
             self._total_pre_pausa = Counter()
-            for l in llegadas:
-                self._total_pre_pausa[l.familia] += sum(
-                    1
-                    for k in range(l.piezas)
-                    if self._instante_con_corte(l, k) < t_ci
+            # Los cortes pueden agrupar llegadas, pero conservan su orden.
+            for llegada in llegadas:
+                self._total_pre_pausa[llegada.familia] += bisect_left(
+                    range(llegada.piezas),
+                    t_ci,
+                    key=lambda k, serie=llegada: self._instante_con_corte(serie, k),
                 )
         self._conteo_salidas_calidad = Counter()
         self._cmm_calibraciones_pendientes = 0
         self._cmm_averia_pendiente = 0.0
         self.lotes_repetidos_set = set()
         self._programar_turno(0)
-        # Los cortes de instantánea no activan los despachos del laboratorio.
+        # Las instantáneas no activan despachos. Entre relevos la pausa necesita
+        # su propio evento, incluso si no quedan llegadas ni máquinas en marcha.
+        for hito in self.pausa_calendario or ():
+            if hito < self.ventana[1] and hito % TURNO_S:
+                self.programar(hito, det.CIERRE, "", -1, 0, lambda: None)
         self.programar(self.ventana[1], det.CIERRE, "", -1, 0, lambda: None)
         if self.calibracion_cmm_cada_s and self.calibracion_cmm_duracion_s > 0:
             t_cal = self.calibracion_cmm_cada_s
@@ -1681,6 +1684,13 @@ def instante_con_cortes(instante, cortes):
     return instante
 
 
+def _aplicar_pausa(instante, pausa):
+    """Traslada al calendario el tiempo productivo desde el inicio de la pausa."""
+    if pausa is not None and instante >= pausa[0]:
+        return instante + (pausa[1] - pausa[0])
+    return instante
+
+
 def _correr(
     entradas,
     piezas,
@@ -1697,40 +1707,25 @@ def _correr(
     rutas, parque, takt, opciones = entradas
     if isinstance(piezas, dict):
         piezas_fam = {f: int(piezas[f]) for f in det.FAMILIAS}
-        max_piezas = max(piezas_fam.values())
-        bloques_set = {0, *piezas_fam.values(), *range(BLOQUE, max_piezas, BLOQUE)}
     else:
         piezas_fam = dict.fromkeys(det.FAMILIAS, int(piezas))
-        max_piezas = int(piezas)
-        bloques_set = {0, max_piezas, *range(BLOQUE, max_piezas, BLOQUE)}
-    fin_llegadas = max(piezas_fam[f] * takt for f in det.FAMILIAS)
+    max_piezas = max(piezas_fam.values())
+    fin_llegadas = max_piezas * takt
     if interrupcion_suministro:
         max_shift = max(
             (sum(dur for _t0, dur, desp in cortes if desp) for cortes in interrupcion_suministro.values()),
             default=0.0,
         )
         fin_llegadas += max_shift
-    if pausa_calendario is not None and fin_llegadas >= pausa_calendario[0]:
-        fin_llegadas += pausa_calendario[1] - pausa_calendario[0]
+    fin_llegadas = _aplicar_pausa(fin_llegadas, pausa_calendario)
     fin = fin_llegadas if corte_eval_s is None else max(fin_llegadas, float(corte_eval_s))
     corte_s = fin_llegadas if corte_eval_s is None else float(corte_eval_s)
     cortes_extra = set(pausa_calendario) if pausa_calendario is not None else set()
-    paso_bloque = BLOQUE if max_piezas <= 36_000 else max(BLOQUE, (max_piezas // 400 // BLOQUE) * BLOQUE)
-    bloques_set = (
-        {0, *piezas_fam.values(), *range(paso_bloque, max_piezas, paso_bloque)}
-        if isinstance(piezas, dict)
-        else {0, max_piezas, *range(paso_bloque, max_piezas, paso_bloque)}
-    )
+    paso_bloque = max(1, max_piezas // 400 // BLOQUE) * BLOQUE
+    bloques = {0, *piezas_fam.values(), *range(paso_bloque, max_piezas, paso_bloque)}
     cortes_s = sorted(
         {
-            *(
-                (
-                    i * takt + (pausa_calendario[1] - pausa_calendario[0])
-                    if (pausa_calendario is not None and i * takt >= pausa_calendario[0])
-                    else i * takt
-                )
-                for i in bloques_set
-            ),
+            *(_aplicar_pausa(i * takt, pausa_calendario) for i in bloques),
             *(i * TURNO_S for i in range(1, math.floor(fin / TURNO_S) + 1)),
             *cortes_extra,
             fin_llegadas,
@@ -1825,15 +1820,7 @@ def _correr(
             "salidas_vaciado": piezas_fam[f] - corte_fin.terminadas_por_familia[f],
             "vaciado_desde_corte_h": max(
                 0.0,
-                fines[f][-1]
-                - (
-                    piezas_fam[f] * takt
-                    + (
-                        (pausa_calendario[1] - pausa_calendario[0])
-                        if (pausa_calendario is not None and piezas_fam[f] * takt >= pausa_calendario[0])
-                        else 0.0
-                    )
-                ),
+                fines[f][-1] - _aplicar_pausa(piezas_fam[f] * takt, pausa_calendario),
             )
             / 3600,
         }
