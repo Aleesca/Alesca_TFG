@@ -819,7 +819,11 @@ cupos exactos):
   `p05 = 41,92 h`). En `1/59` semilla (`20263036`) la espera de `ALM-ENT`
   alcanza `360` piezas (por encima de las `300` netas y `348` brutas; el
   modelo no bloquea la admisión por ese límite, análogo a los `18/299` años
-  del histórico).
+  del histórico). Las `59` trayectorias archivadas se simularon con un redondeo
+  de `4 ULP` en `media_ttf_s` (`132.299,99999999988 s` frente a `132.300,0 s`
+  de la política canónica ya restituida en el script, `ΔA_T ≈ 1,7 × 10⁻¹⁷`),
+  lo que explica la bifurcación discreta puntual de una semilla (`20263001`)
+  sin alterar la validez estadística de la muestra.
 - **Bloque B diagnóstico de cola (`/bloque_b_diagnostico_cola`, separado de
   las cotas de A):** las `8` peores trayectorias históricas fuera de A y el
   contraste con reparto mecánico `70 %` en las `5` peores semillas de A
