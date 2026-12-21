@@ -998,14 +998,17 @@ De los 29 huecos por encima del mínimo, cuatro corresponden a recogida y
 depósito según [intralogística](intralogistica-automatizada.md). A doce piezas
 por bastidor quedan 300 piezas netas
 (`plazo-cobertura-continua-u45.json#/alm_ent`).
+Esa comparación (`cabe_alm_ent`) solo mira la culata y no acredita que quepan las
+tres familias. El espacio conjunto lo comprueba el
+[balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
 
 Con cobertura continua, sin bajas el máximo de espera es de cuatro
 bastidores. Con bajas se llega a doce
 (`#/casos/c54.5_cov4_r100_s20261131_bajas`). En las doce trayectorias la
 cola de `CUL-02` permanece en cuatro piezas. El inventario de ciclo de
 culata queda en `120` bastidores (`/reserva_culata`).
-El cigüeñal también espera en `ALM-ENT`, hasta 28 bastidores con y sin
-bajas (`reposicion-cobertura-continua-u45.json#/cola_max_bastidores`). El
+El cigüeñal también espera en `ALM-ENT`, hasta 28 bastidores (336 piezas) con y
+sin bajas, más que las 300 netas (`reposicion-cobertura-continua-u45.json#/cola_max_bastidores`). El
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
 cruza esas colas con las entregas.
 
