@@ -49,7 +49,7 @@ siquiera la referencia tripulada alcanzaría el equilibrio bajo esos supuestos.
 La inversión común es de 1.840.868,33 € en `economia/*/capex_comun_eur`.
 Incluye dos contrapesadas. La opción tripulada añade 171.140 € por las
 cinco retráctiles y constituye la **referencia presupuestaria cerrada en P08**
-(`120.503.866,23 €/año` con limpieza externa y `522` personas propias en
+(`120.899.412,03 €/año` con limpieza externa y `522` personas propias en
 [costes de fabricación](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)).
 Las cinco retráctiles autónomas (`ALM_5N_RETRACTIL`) quedan como alternativa
 sin cotización por no haberse consultado a fabricantes; en una futura petición

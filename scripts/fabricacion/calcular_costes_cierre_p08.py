@@ -67,6 +67,9 @@ def calcular():
     base = c["puente_desde_base_307"]["cierre_cov4_base"]["eur_ano"]
     deltas = aus["delta_sobre_cov4_a0_eur_ano_central"]
     familias = ("culata", "tapa", "ciguenal")
+    plus = comp["partidas"]["plus_domingos_festivos"]
+    # Oficina e ingeniería trabajan de día, de lunes a viernes: sin plus.
+    diurnos = serv["p07"]["puestos_oficina_propios"] + ing["recomendacion"]["personas"]
     casos = {}
     for nombre, e in econ.items():
         automatico = nombre.startswith("automatico")
@@ -100,6 +103,9 @@ def calcular():
                 "flota_licencias": licencias,
                 "complementos": comp["complemento_eur_ano"]["base"],
                 "ajuste_formacion_plantilla": formacion,
+                "ajuste_plus_domingos_festivos": round(
+                    (personas - diurnos - plus["personas"]) * plus["eur_persona_ano"], 2
+                ),
             }
             total = round(base["total_planta"] + sum(pasos.values()), 2)
             propias = {

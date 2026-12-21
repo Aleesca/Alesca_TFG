@@ -16,6 +16,11 @@ def test_sustitucion_flota_y_conciliacion():
     }
     assert set(casos) == esperados
     assert len(casos) == 6
+    # El plus llega a la plantilla a turnos de cada variante, no solo a la de cov4; oficina e ingeniería, sin él.
+    plus = p08.datos.load(p08.complementos.DESTINO)["partidas"]["plus_domingos_festivos"]
+    caso = casos["tripulado_2_residuales_4_almacen_externa"]
+    total_plus = plus["eur_ano"]["base"] + caso["pasos_eur_ano"]["ajuste_plus_domingos_festivos"]
+    assert round(total_plus / plus["eur_persona_ano"]) == 494
     for nombre, caso in casos.items():
         assert (
             abs(

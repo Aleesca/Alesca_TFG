@@ -643,6 +643,8 @@ del festivo. El primer turno del año empieza el 1 de enero a las 22 h y el
 - *Alternativa descartada.* Reabrir a las 6 h del día siguiente quitaría 8 noches
   (`64 h`), más que el margen de cualquiera de los 59 años de la
   [campaña](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).
+- *Retribución.* El convenio aplicable obliga a un
+  [plus de domingos y festivos](costes-fabricacion.md#costes-complementarios-del-cierre).
 - *Muelles.* Las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py)
   se cuentan desde la apertura, así que su cálculo no cambia. Si no se quieren
   camiones en la noche del domingo o festivo, las entradas pueden esperar a las

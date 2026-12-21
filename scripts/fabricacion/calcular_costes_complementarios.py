@@ -1,4 +1,4 @@
-"""Estima garita, formación, recambios, herramienta, calibración y energía que el cierre en plazo no valora (V300000)."""
+"""Estima garita, formación, plus, recambios, herramienta, calibración y energía que el cierre en plazo no valora (V300000)."""
 
 import math
 import sys
@@ -46,6 +46,9 @@ PRL_OFICIO_H = 20
 HABILITACION_H = 22.9
 HABILITADOS_OP20_PREVIOS = 15
 CULATA_HABILITADA_EN_CIGUENAL = 15
+
+# Plus por persona a turnos con domingos o festivos en calendario (art. 13 del convenio), también en vacaciones.
+PLUS_DOMINGOS_FESTIVOS_EUR_MES = 50
 
 # Recambios y herramienta.
 MATERIALES_SOBRE_MANO_OBRA_MANTENIMIENTO = 30 / 70
@@ -138,6 +141,17 @@ def _calcular_formacion(roles):
     }
 
 
+def _calcular_plus_domingos_festivos(roles):
+    """Toda la nómina de los cuadrantes trabaja a turnos; lo cobra los 12 meses."""
+    personas = sum(r["personas_nomina"] for r in roles.values())
+    unitario = round(PLUS_DOMINGOS_FESTIVOS_EUR_MES * 12 * (1 + laboral.TGSS_DIV29), 2)
+    return {
+        "personas": personas,
+        "eur_persona_ano": unitario,
+        "eur_ano": _tramo(*[personas * unitario] * 2),
+    }
+
+
 def _calcular_recambios(roles, coste_grupo, mant, compra_max):
     propio = sum(
         r["personas_nomina"] * coste_grupo[laboral.ENCUADRE[rol][1]]["coste_empresa_anual"]
@@ -222,6 +236,7 @@ def calcular() -> dict:
     partidas = {
         "acceso_y_seguridad": _calcular_acceso(calendario),
         "formacion": _calcular_formacion(roles),
+        "plus_domingos_festivos": _calcular_plus_domingos_festivos(roles),
         "recambios": _calcular_recambios(roles, coste_grupo, mant, compra_max),
         "herramienta_corte": {"eur_ano": _tramo(*(transformacion * r for r in HERRAMIENTA_SOBRE_TRANSFORMACION))},
         "retirada_banos": _calcular_banos(mant),

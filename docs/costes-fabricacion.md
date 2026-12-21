@@ -885,6 +885,17 @@ conductores por turno.
   cuyos últimos meses son provisionales. Se amortizan al mismo `10 %` anual que los
   muelles de `4.1`. No se ha encontrado un precio comprobable de garita con aseo.
 
+**Plus de domingos y festivos** (`/partidas/plus_domingos_festivos`). La
+[semana de domingo a viernes](dimensionado-plantilla.md#cuadrante-anual-por-rol)
+trabaja 2 h dentro de cada domingo o festivo de apertura. El
+[convenio del metal de Cuenca, art. 13](https://www.asprometal.es/convenios_colectivos/16/582-ConvenioCuenca2025-2028.pdf)
+fija `50 €` al mes cuando el calendario a turnos incluye domingos o festivos. No
+aclara si basta con dos horas, así que se paga a toda la plantilla a turnos, los
+12 meses y con cotización. La nocturnidad de esas horas ya estaba en la nómina.
+Aquí se valora la nómina de `cov4`. El resto de la plantilla a turnos se añade en
+el cierre P08 (`ajuste_plus_domingos_festivos`). Las reservas opcionales de
+relevistas y mandos no lo incluyen.
+
 **Formación** (`/partidas/formacion`). El gasto anual toma los gastos en formación
 profesional por trabajador del CNAE 29 en la
 [EACL del INE](https://ine.es/dyngs/Prensa/EACL2025.htm) (tabla `49236`):
@@ -1100,7 +1111,7 @@ dotaciones de manutención con limpieza propia o externa.
 **Referencia presupuestaria cerrada.** Con transporte horizontal automatizado
 común (`18` AGV/AMR físicos: `14` activos + `4` en reserva física `N+1`), retráctiles de almacén tripuladas (`2` ENT + `2` PT + `1`
 reserva física, relevo compartido) y limpieza externa, la estimación parcial
-cerrada en P08 es de **120.503.866,23 €/año** para **522 personas propias**
+cerrada en P08 es de **120.899.412,03 €/año** para **522 personas propias**
 (`/casos/tripulado_2_residuales_4_almacen_externa`, claves
 `total_eur_ano` y `plantilla_propia`). Las cinco retráctiles autónomas
 (`ALM_5N_RETRACTIL`) quedan como alternativa sin cotización por no haberse
@@ -1138,7 +1149,8 @@ suman una vez las partidas de `pasos_eur_ano` del caso.
    adicional que admite la opción de menor importe antes de igualar a la otra,
    sumando amortización y diferencias recurrentes. El [umbral de P05](costes-manutencion.md)
    compara con relevo compartido y tiene otra base de cálculo.
-4. Se suman los complementos y se ajusta la formación anual a la nómina propia.
+4. Se suman los complementos y se ajustan la formación anual a la nómina propia y
+   el plus de domingos y festivos a la plantilla a turnos.
    `sensibilidad_complementos_total_eur_ano` varía esas partidas manteniendo
    fijo el resto. La energía y los recambios conservan la referencia anterior.
    Los consumos por ciclo y recarga disponen de acotación pública informativa
@@ -1157,12 +1169,12 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
 
 **Alcance explícito de costes (qué entra, qué es informativo y qué queda fuera sin coste cero).**
 
-- *Incluido en el total P08 (`120.503.866,23 €/año`, `522` personas propias):*
+- *Incluido en el total P08 (`120.899.412,03 €/año`, `522` personas propias):*
   preformas con cupos de cierre, laboral de taller (`cov4`), relevistas de
   pausa, `10` mandos/turno, ingeniería base (`16`), servicios diurnos (`12`) y
   limpieza externa, energía parcial, fábrica/maquinaria/estanterías/flota
   común + `5` retráctiles tripuladas, mantenimiento externo/consumibles y
-  complementos (garita 24 h, formación anual ajustada, recambios, herramienta,
+  complementos (garita 24 h, formación anual ajustada, plus de domingos y festivos, recambios, herramienta,
   retirada de baños, calibración y energía restante estimada).
 - *Referencias públicas informativas y sensibilidades (no sumadas al total):*
   energía por ciclo VDI 2198/Eurostat (`~0,22–0,23 €/h` autónoma frente a
