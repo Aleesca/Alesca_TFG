@@ -17,15 +17,16 @@ requisito de compra o de contrato, en vez de inventar un valor.
   (`fiabilidad-plazo-cobertura-continua-u45.json#/bloque_a_nominal_59`).
 - Se conservan las 79 máquinas, los buffers y la plantilla. Solo se propone un
   cambio si un ensayo incumple y el cambio mejora la entrega.
-- La planta cierra del viernes a las 22 h al domingo a las 22 h y todo el 31 de
-  diciembre. Es una decisión tomada que el cuadrante todavía no recoge (1.1).
+- La planta cierra del viernes a las 22 h al domingo a las 22 h, cada festivo
+  desde las 22 h de la víspera hasta las 22 h del festivo, y todo el 31 de
+  diciembre. Son decisiones tomadas que el cuadrante todavía no recoge (1.1).
 - No se edita `TFG_Memoria/` ni se sobrescriben los registros congelados.
 - Las simulaciones anuales se lanzan solo con mi visto bueno sobre la lista
   cerrada de casos.
 
 ## Fase 1. Cálculos sin simular el año
 
-### 1.1 Semana de domingo a viernes
+### 1.1 Semana de domingo a viernes y festivos
 
 Quiero que la semana empiece el domingo a las 22 h y acabe el viernes a las 22 h,
 con las noches de domingo a jueves. El
@@ -42,19 +43,31 @@ Es lo que fijan los convenios de automoción consultados:
 e [IAC](https://bop.dpz.es/BOPZ/obtenerContenidoEdicto.do?idEdicto=848702&numBop=265&fechaPub=s%E1bado%2016%20de%20noviembre%20de%202024).
 Son casos concretos, no una estadística del sector.
 
+En los festivos quiero el mismo corte: 24 h de cierre, de las 22 h de la víspera a
+las 22 h del festivo. La noche que empieza entonces es el primer turno del día
+siguiente y trabaja 2 h dentro del festivo. En el calendario de 2025 ocurre 8
+veces: 1, 6 y 28 de enero, 1 de mayo, 19 de junio, 8 de septiembre, y 8 y 25 de
+diciembre. La ley española no fija qué noche se para. Es el corte que usa el
+[convenio de Edscha Burgos](http://bopbur.diputaciondeburgos.es/sites/default/files/private/publicado/bopbur-2026-183/bopbur-2026-183-anuncio-202603980.pdf)
+para separar el festivo de su calendario habitual, y la ley alemana lo admite en
+fábricas con turno de noche
+([ArbZG, art. 9.2](https://www.gesetze-im-internet.de/arbzg/__9.html)).
+
+Descarto reabrir a las 6 h del día siguiente: se perderían 8 noches, `64 h`, más
+que el margen de cualquiera de los 59 años.
+
 Quiero:
 
 1. Pasar la noche al principio de cada día productivo, a las 22 h de la víspera,
-   sin cambiar los 235 días, los 705 turnos ni las `5.640 h`. El último turno del
-   año acaba el 30 de diciembre a las 22 h.
-2. Resolver el primer turno del año, que caería el 1 de enero a las 22 h, y las
-   reaperturas tras festivo, que caerían esa misma noche.
-3. Rehacer el cuadrante y comprobar descansos, jornada y ausencias.
-4. Ver si el convenio aplicable obliga a pagar aparte las dos horas del domingo o
+   sin cambiar los 235 días, los 705 turnos ni las `5.640 h`. El primer turno del
+   año empieza el 1 de enero a las 22 h y el último acaba el 30 de diciembre a la
+   misma hora.
+2. Rehacer el cuadrante y comprobar descansos, jornada y ausencias.
+3. Ver si el convenio aplicable obliga a pagar aparte las dos horas del domingo o
    festivo, como hacen Ford e Iveco con el domingo, y llevarlo al coste laboral.
-5. Comprobar si el nuevo orden de turnos cambia el plazo anual. Bastan las tres
+4. Comprobar si el nuevo orden de turnos cambia el plazo anual. Bastan las tres
    semillas de la fase 2, con el mismo visto bueno.
-6. Adaptar lo que dependa de la hora de apertura: muelles, recepción, vestuarios
+5. Adaptar lo que dependa de la hora de apertura: muelles, recepción, vestuarios
    y preventivo de sábado.
 
 ### 1.2 Parada de fin de semana y festivos
