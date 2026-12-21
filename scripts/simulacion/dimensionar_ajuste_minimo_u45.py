@@ -27,6 +27,10 @@ from simulacion_estocastica.muestreo import flujos
 DESTINO = "data/fabricacion/resultados/ajuste-minimo-u45.json"
 PROCESOS_MAX = 8
 
+
+class ColapsoCierreAgostoError(RuntimeError):
+    """La línea no vació antes de terminar el cierre de agosto."""
+
 # Reparto del 5 %: el 2,5 % de estimar p_U no cambia; el otro 2,5 % se divide
 # entre rechazo (tres familias) y plazo (conjunto).
 ALPHA_RECHAZO_FAMILIA = 0.005
@@ -231,7 +235,7 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
     )
     agosto = resultado["transicion_agosto"]["duracion_vaciado_agosto_h"]
     if agosto is None:
-        raise RuntimeError("La línea no vació antes de terminar el cierre de agosto")
+        raise ColapsoCierreAgostoError("La línea no vació antes de terminar el cierre de agosto")
     detalle = resultado["mantenimiento_detalle"]
     return {
         "regimen_pausas": resultado["regimen_pausas"],
