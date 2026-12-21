@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import functools
+import hashlib
 import itertools
 import json
 import math
@@ -77,6 +79,8 @@ ETA_NOMINAL = float(rechazo.calcular()["calidad_estimada"])
 BUENAS_OBJETIVO = int(ajuste.cierre.BUENAS)
 
 ECDF_UMBRALES_H = (0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 48, 50, 52, 54)
+# Los deltas pareados pueden ser negativos: rejilla con signo para no colapsarlos en <= 0.
+DELTA_ECDF_UMBRALES_H = (-20, -10, -5, 0, 2, 5, 10, 15, 20, 30)
 TOL_MARGEN_EQUILIBRIO_H = 0.5
 TOL_AT_EQUILIBRIO = 0.0005
 TOL_CV_EQUILIBRIO = 0.02
@@ -115,7 +119,9 @@ def limite_wilks_inferior(
     }
 
 
-def resumen_distribucion(valores: Sequence[float]) -> dict:
+def resumen_distribucion(
+    valores: Sequence[float], umbrales: Sequence[float] = ECDF_UMBRALES_H
+) -> dict:
     """Estadísticos empíricos y ECDF sin asumir normalidad."""
     arr = np.asarray(valores, dtype=float)
     if arr.size == 0:
@@ -125,7 +131,7 @@ def resumen_distribucion(valores: Sequence[float]) -> dict:
     m3 = float(np.mean((arr - media) ** 3))
     asimetria = 0.0 if m2 == 0.0 else m3 / (m2**1.5)
     std = float(np.std(arr, ddof=1)) if arr.size > 1 else 0.0
-    ecdf = {str(u): float(np.mean(arr <= u)) for u in ECDF_UMBRALES_H}
+    ecdf = {str(u): float(np.mean(arr <= u)) for u in umbrales}
     return {
         "n": int(arr.size),
         "min": float(np.min(arr)),
@@ -179,6 +185,21 @@ def correlaciones_pareadas(xs: Sequence[float], ys: Sequence[float]) -> dict:
         else float(np.corrcoef(rx, ry)[0, 1])
     )
     return {"pearson": pearson, "spearman": spearman}
+
+
+def ks_dos_muestras(a: Sequence[float], b: Sequence[float]) -> dict:
+    """Distancia KS exacta entre las ECDF de dos muestras y primer valor donde se alcanza."""
+    x = np.sort(np.asarray(a, dtype=float))
+    y = np.sort(np.asarray(b, dtype=float))
+    if x.size == 0 or y.size == 0:
+        raise ValueError("Se requieren dos muestras no vacías")
+    puntos = np.union1d(x, y)
+    cx = np.searchsorted(x, puntos, side="right").astype(np.int64)
+    cy = np.searchsorted(y, puntos, side="right").astype(np.int64)
+    # Comparación exacta en enteros para que el redondeo flotante no altere el primer máximo.
+    num = np.abs(cx * y.size - cy * x.size)
+    i = int(np.argmax(num))
+    return {"d_max": float(num[i] / (x.size * y.size)), "en_valor_h": float(puntos[i])}
 
 
 def evaluar_regla_decision(
@@ -296,6 +317,7 @@ def construir_resumen_bloque_a(
     hist_59 = [hist_casos[plazo.clave_caso(reparto, s, True)]["margen_h"] for s in semillas]
     hist_299 = [c["margen_h"] for c in hist_casos.values()]
     deltas = [m_c - m_h for m_c, m_h in zip(margenes, hist_59, strict=True)]
+    deltas_dist = resumen_distribucion(deltas, DELTA_ECDF_UMBRALES_H)
     dist_hist_59 = resumen_distribucion(hist_59)
     dist_hist_299 = resumen_distribucion(hist_299)
     ks_59 = max(
@@ -336,15 +358,17 @@ def construir_resumen_bloque_a(
             "espera_mantenimiento_max_h": max_espera_mant,
         },
         "contraste_pareado_vs_historico_59": {
-            "delta_margen_h": resumen_distribucion(deltas),
+            "delta_margen_h": deltas_dist,
             "fraccion_delta_positivo": float(np.mean(np.asarray(deltas) > 0.0)),
             "correlacion": correlaciones_pareadas(margenes, hist_59),
             "historico_59_distribucion_margen_h": dist_hist_59,
             "dif_max_ecdf_umbrales": ks_59,
+            "ks_exacto_vs_hist_59": ks_dos_muestras(margenes, hist_59),
         },
         "contraste_ecdf_vs_historico_299": {
             "historico_299_distribucion_margen_h": dist_hist_299,
             "dif_max_ecdf_umbrales": ks_299,
+            "ks_exacto_vs_hist_299": ks_dos_muestras(margenes, hist_299),
         },
         "casos": casos_a,
     }
@@ -363,6 +387,23 @@ def _bajas_de_semilla(gen, tasa, semilla: int) -> list[dict]:
     import random
 
     return list(gen(tasa, random.Random(semilla)))
+
+
+def contar_diferencias_bajas(a: list[dict], b: list[dict]) -> tuple[int, int, int]:
+    """Turnos con bajas distintas: sin polivalencia, con polivalencia y de mantenimiento."""
+    pares = list(zip(a, b, strict=True))
+    sin = sum(1 for x, y in pares if x["bajas_sin_polivalencia"] != y["bajas_sin_polivalencia"])
+    con = sum(1 for x, y in pares if x["bajas_con_polivalencia"] != y["bajas_con_polivalencia"])
+    mant = sum(
+        1
+        for x, y in pares
+        if any(
+            g.startswith("mant_")
+            and x["bajas_con_polivalencia"].get(g) != y["bajas_con_polivalencia"].get(g)
+            for g in set(x["bajas_con_polivalencia"]) | set(y["bajas_con_polivalencia"])
+        )
+    )
+    return sin, con, mant
 
 
 def verificar_plano_0(hist_casos: dict[str, dict]) -> dict:
@@ -392,17 +433,7 @@ def verificar_plano_0(hist_casos: dict[str, dict]) -> dict:
             bh = _bajas_de_semilla(gen_head, tasa, s)
             prog._opciones_cobertura_al = hist_op_al
             bo = _bajas_de_semilla(gen_hist, tasa, s)
-            ds = sum(1 for a, b in zip(bh, bo, strict=True) if a["bajas_sin_polivalencia"] != b["bajas_sin_polivalencia"])
-            dc = sum(1 for a, b in zip(bh, bo, strict=True) if a["bajas_con_polivalencia"] != b["bajas_con_polivalencia"])
-            dm = sum(
-                1
-                for a, b in zip(bh, bo, strict=True)
-                if any(
-                    g.startswith("mant_")
-                    and a["bajas_con_polivalencia"].get(g) != b["bajas_con_polivalencia"].get(g)
-                    for g in set(a["bajas_con_polivalencia"]) | set(b["bajas_con_polivalencia"])
-                )
-            )
+            ds, dc, dm = contar_diferencias_bajas(bh, bo)
             if ds:
                 diffs_sin[str(s)] = ds
             if dc:
@@ -577,28 +608,28 @@ def _simular_tarea_worker(tarea: dict) -> dict:
                 cupos,
                 pausa,
             )
-        except RuntimeError as exc:
-            if str(tarea["bloque"]).startswith("C_") and "cierre de agosto" in str(exc):
-                fila_colapso = {
-                    "cumple": False,
-                    "margen_h": None,
-                    "colapso_antes_agosto": True,
-                    "error": str(exc),
-                    "espera_alm_ent_max": None,
-                    "a_t": a_t,
-                    "cv_proceso": cv_proceso,
-                    "con_bajas": True,
-                    "duracion_s": time.perf_counter() - t0,
-                }
-                if eta is not None:
-                    fila_colapso["eta"] = float(eta)
-                    fila_colapso["cupos_liberadas"] = cupos
-                return {
-                    "bloque": tarea["bloque"],
-                    "clave": tarea["clave"],
-                    "fila": fila_colapso,
-                }
-            raise
+        except ajuste.ColapsoCierreAgostoError as exc:
+            if not str(tarea["bloque"]).startswith("C_"):
+                raise
+            fila_colapso = {
+                "cumple": False,
+                "margen_h": None,
+                "colapso_antes_agosto": True,
+                "error": str(exc),
+                "espera_alm_ent_max": None,
+                "a_t": a_t,
+                "cv_proceso": cv_proceso,
+                "con_bajas": True,
+                "duracion_s": time.perf_counter() - t0,
+            }
+            if eta is not None:
+                fila_colapso["eta"] = float(eta)
+                fila_colapso["cupos_liberadas"] = cupos
+            return {
+                "bloque": tarea["bloque"],
+                "clave": tarea["clave"],
+                "fila": fila_colapso,
+            }
         criterio_eval = {**criterio_base, "cupos_liberadas": cupos}
         ev = ajuste.evaluar(trayectoria, criterio_eval)
         fila = cola.resumir(trayectoria)
@@ -637,23 +668,56 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         _soltar_nucleo(cpu)
 
 
+@functools.cache
+def huella_configuracion() -> str:
+    """SHA-256 determinista de los parámetros nominales (no detecta cambios internos del motor)."""
+    tasa_bajas = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIO}/ausencia")
+    pausa_agosto_s = list(ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"])
+    mttf_canonico_s = float(piloto.CASOS_ALEATORIOS[1]["mttf_op_s"])
+    configuracion = {
+        "cadencia_pz_h": diseno.CADENCIA,
+        "mantenimiento": MANTENIMIENTO,
+        "reparto_mec": [REPARTO_NOMINAL, REPARTO_CONTRASTE],
+        "escenario_bajas": plazo.ESCENARIO,
+        "tasa_bajas": tasa_bajas,
+        "pausa_calendario_s": pausa_agosto_s,
+        "dotacion": diseno.DOTACION,
+        "cupos_liberadas": ajuste.criterio_riesgo()["cupos_liberadas"],
+        "a_t_nominal": A_T_NOMINAL,
+        "mttr_nominal_s": MTTR_NOMINAL_S,
+        "mttf_canonico_s": mttf_canonico_s,
+        "cv_nominal": CV_NOMINAL,
+        "eta_nominal": ETA_NOMINAL,
+        "buenas_objetivo": BUENAS_OBJETIVO,
+    }
+    texto = json.dumps(configuracion, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
 def _cargar_checkpoint(ruta: Path) -> dict[tuple[str, str], dict]:
     registros = {}
     if not ruta.is_file():
         return registros
+    esperada = huella_configuracion()
     for linea in ruta.read_text(encoding="utf-8").splitlines():
         linea = linea.strip()
         if not linea:
             continue
         item = json.loads(linea)
+        if item.get("huella_config") != esperada:
+            raise ValueError(
+                f"Checkpoint {ruta} con huella de configuración ausente o distinta "
+                f"({item.get('huella_config')!r} != {esperada!r}); bórrelo o use otro."
+            )
         registros[(item["bloque"], item["clave"])] = item["fila"]
     return registros
 
 
 def _anexar_checkpoint(ruta: Path, bloque: str, clave: str, fila: dict) -> None:
     ruta.parent.mkdir(parents=True, exist_ok=True)
+    registro = {"bloque": bloque, "clave": clave, "huella_config": huella_configuracion(), "fila": fila}
     with ruta.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps({"bloque": bloque, "clave": clave, "fila": fila}, ensure_ascii=False) + "\n")
+        fh.write(json.dumps(registro, ensure_ascii=False) + "\n")
         fh.flush()
 
 
@@ -753,7 +817,6 @@ def _resumen_estres_existente() -> dict:
             "deficit_todos_cero": all(not any(v["deficit_liberadas"].values()) for v in filas.values()),
             "espera_alm_ent_max_piezas": max(v["espera_alm_ent_max"] for v in filas.values()),
             "todas_caben_alm_ent": all(v["cabe_alm_ent"] for v in filas.values()),
-            "casos": filas,
         }
     return {
         "fuentes_sqlite": {
@@ -1031,6 +1094,7 @@ def ejecutar_campana(
     semillas_b1 = [s for _, s in peores_hist_10 if s not in SEMILLAS_BLOQUE_A]
 
     cache = _cargar_checkpoint(checkpoint) if checkpoint is not None else {}
+    reanudada = bool(cache)
     if cache:
         print(f"Checkpoint cargado con {len(cache)} trayectorias previas desde {checkpoint}", flush=True)
 
@@ -1173,7 +1237,7 @@ def ejecutar_campana(
     decision = evaluar_regla_decision(bloque_a, bloque_b)
     duracion_sesion_s = time.perf_counter() - t_inicio
     suma_duracion_s = sum(float(v.get("duracion_s", 0.0)) for v in cache.values())
-    n_alm_ent_excedido = bloque_a["verificacion_capacidad_interna"]["semillas_exceden_alm_ent"]
+    n_alm_ent_excedido = len(bloque_a["verificacion_capacidad_interna"]["semillas_fuera_alm_ent"])
     limitaciones = [
         "No modela las bajas de los relevistas de pausa.",
         "No modela rechazo diferenciado ni retrabajos por puerta.",
@@ -1206,7 +1270,7 @@ def ejecutar_campana(
             "duracion_ultima_sesion_s": duracion_sesion_s,
             "suma_duracion_simulaciones_s": suma_duracion_s,
             "total_trayectorias": len(cache),
-            "reanudada_desde_checkpoint": bool(checkpoint is not None),
+            "reanudada_desde_checkpoint": reanudada,
             "registro_historico_referencia": DESTINO_HISTORICO,
             "declaracion_alcance": (
                 "Fiabilidad del modelo bajo operación nominal e hipótesis declaradas; "
