@@ -935,9 +935,12 @@ mixta propuesta (`huecos-relevistas-u45.json#/ausencias_fuera_del_modelo`):
   pareja entera falta en el 0,22 %, el 0,30 % y el 0,19 %
   (`#/referencia/servicios_bloqueados_pct`). Si cada turno bloqueado
   parase la producción las 8 h, cota superior sin dato del efecto real, se
-  perderían 39,8 h al año, por debajo del margen mínimo de 49,32 h; con bajas
-  largas o con el episodio del 10 % serían 31–43 h, y 59,9 h con el del 25 %,
-  por encima. Se queda en una cota: acoplar estos roles al caudal exige
+  perderían 39,8 h al año: por debajo del mínimo de las tres semillas de
+  contraste (`49,32 h`) pero por encima del mínimo de la campaña de 59 años en
+  cobertura continua (`35,24 h`, con `2/59` semillas por debajo de `39,8 h` en
+  `fiabilidad-plazo-cobertura-continua-u45.json#/bloque_a_nominal_59`); con
+  bajas largas o con el episodio del 10 % serían 31–43 h, y 59,9 h con el del
+  25 %, por encima. Se queda en una cota: acoplar estos roles al caudal exige
   modelar su efecto.
 
 Plazo (`plazo-ausencias-u45.json#/casos`, [script](../scripts/simulacion/ensayar_plazo_ausencias_u45.py)):

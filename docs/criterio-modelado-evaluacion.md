@@ -794,21 +794,55 @@ y aun así incumplir por el retraso de flujo tras la última entrada
 #### Decisión sobre una campaña de fiabilidad
 
 La campaña histórica de fiabilidad (`fiabilidad-plazo-u45.json`, script
-retirado) se ejecutó con el calendario antiguo de ocho oleadas, `cov4`, averías
-mecánicas al 100 % y bajas del escenario `cov4_3_ausencias_ampliadas_neta_7_71pct`.
-En los 299 años de la muestra prefijada no hubo incumplimientos del criterio
-de plazo (`/n_semillas`, `/anos_incumplidos`, `/margen_minimo_h` y `/casos`).
+retirado) se ejecutó con el calendario antiguo de ocho oleadas (`299` años,
+`0` incumplimientos) y **solo caracteriza aquel régimen**. Para acreditar el
+calendario vigente de **cobertura continua** sin sobrescribir los registros
+congelados ni repetir `299` réplicas, la campaña
+[`ensayar_fiabilidad_plazo_cobertura_continua_u45.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua_u45.py)
+registra en `data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-u45.json`
+una validación estructurada en tres planos separados (`54,5 pz/h`, `cov4`,
+reparto mecánico `100 %`, bajas `cov4_3_ausencias_ampliadas_neta_7_71pct` y
+cupos exactos):
 
-**Ese resultado solo caracteriza el calendario anterior.** La cobertura
-continua cambia los instantes en que los operarios pueden atender las máquinas
-y, con ello, las colas y el margen. El
-[contraste de doce años](#cobertura-continua-y-alcance-de-la-comparación)
-cumple el criterio con más margen que las oleadas, pero tres semillas no
-sustituyen la campaña. Repetir una semilla de la campaña permite comparar
-calendarios y no añade un año independiente. No se relanza la muestra de
-299 años: haría falta fijar de nuevo la aceptación, modelar las bajas de
-los relevistas y comprobar el suministro. Ninguna de las dos simulaciones
-mide el rechazo real.
+- **Plano 0 (`/plano_0_emparejamiento_rng`):** los flujos de entrada de ciclos
+  y averías son comunes por clave y las bajas diarias coinciden en los
+  `41.595` turnos de las `59` semillas, pero el reloj operativo y el despacho
+  paralelo producen un acoplamiento de salida débil entre calendarios
+  (`Pearson = 0,23`, `Spearman = 0,29`), por lo que no se aplica reducción de
+  varianza.
+- **Bloque A nominal (`/bloque_a_nominal_59`):** en las `59` semillas
+  consecutivas predeclaradas (`20263001–20263059`) no hay incumplimientos
+  (`0/59`, `deficit_liberadas == 0`). Esto fija una cota inferior unilateral
+  exacta de Clopper-Pearson al `95 %` de **`95,05 %`** y un límite de
+  tolerancia inferior no paramétrico de Wilks `95/95` de **`35,24 h`** en la
+  semilla crítica `20263041` (`media = 48,27 h`, `mediana = 49,32 h`,
+  `p05 = 41,92 h`). En `1/59` semilla (`20263036`) la espera de `ALM-ENT`
+  alcanza `360` piezas (por encima de las `300` netas y `348` brutas; el
+  modelo no bloquea la admisión por ese límite, análogo a los `18/299` años
+  del histórico).
+- **Bloque B diagnóstico de cola (`/bloque_b_diagnostico_cola`, separado de
+  las cotas de A):** las `8` peores trayectorias históricas fuera de A y el
+  contraste con reparto mecánico `70 %` en las `5` peores semillas de A
+  cumplen todas el criterio (`13/13`, sin interpretar las diferencias frente
+  al extremo de selección como ganancia causal por regresión a la media).
+- **Bloque C robustez estructural y equilibrios epistémicos
+  (`/bloque_c_robustez_y_equilibrio`):** conserva aparte los escenarios de
+  estrés ya evaluados (`plazo-ausencias-u45.json#/casos` y
+  `reposicion-cobertura-continua-u45.json#/margen_por_corte`) y estima sobre
+  la semilla crítica `20263041` (no al nivel del `95 %`) las bandas de cruce
+  a margen cero de las hipótesis sin dato de planta: `A_T` cambia de signo
+  entre `97,44 %` y `97,47 %` con no monotonía local y caída brusca a
+  `−232,6 h` en `97,0 %` (`~0,5–0,6 pp` de holgura respecto a `98,0 %`),
+  `CV` cruza en `0,95–0,97` (frente a `0,05`) y el rendimiento equivalente de
+  cupo sin reserva estadística cruza en `η ≈ 0,9824` (frente a `0,9886`
+  equivalente al cupo adoptado, o `p_U ≈ 1,70 %` frente a `1,095 %`).
+- **Regla de decisión y alcance (`/decision_predeclarada` y `/meta`):**
+  cierra en **`cierre_directo`** (`0/59` en A, mínimo `35,24 h >= 5 h`, `0`
+  incumplimientos en B). Toda afirmación probabilística corresponde
+  exclusivamente a **fiabilidad del modelo bajo operación nominal e hipótesis
+  declaradas**, nunca a probabilidad física en planta; quedan fuera de alcance
+  las bajas de relevistas, el rechazo/retrabajo diferenciado por puerta, las
+  bajas de servicios indirectos en el caudal y la validación física.
 
 **El suministro puede cambiar la conclusión.** El
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
