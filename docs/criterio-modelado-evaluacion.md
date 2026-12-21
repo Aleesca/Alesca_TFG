@@ -874,6 +874,67 @@ retraso real por pieza en vez de emparejar entradas y salidas ordenadas no
 cambia las conclusiones de esos ocho casos. El ensayo anual no comprueba que
 las existencias de terminado cubran las entregas intermedias al cliente.
 
+#### Parada de fin de semana y festivos
+
+El año simulado une los 235 días productivos y solo para en agosto. Las otras
+53 paradas del calendario se valoran aparte con
+[`evaluar_parada_semanal_u45.py`](../scripts/simulacion/evaluar_parada_semanal_u45.py)
+(`parada-semanal-u45.json`). El margen de la semilla crítica, repartido entre
+ellas, admite perder `39,9 min` en cada una (`#/paradas`).
+
+Ninguna norma localizada obliga a vaciar la línea ni a dejarla llena, y no se ha
+encontrado una fuente que describa la práctica en líneas de culatas o
+cigüeñales. Vaciarla cada vez no es viable: el cigüeñal perdería unas `4,7 h` por
+parada (`cierre-capacidad-u45.json#/balance_anual/por_familia`). La regla
+evaluada es esta:
+
+| Zona | Al cerrar | Al abrir |
+| --- | --- | --- |
+| Mecanizado y buffers | Se acaba la operación en curso. Las piezas se quedan, identificadas y protegidas | Se sigue donde se dejó, con los husillos calientes |
+| `OP-70 → OP-80` | `OP-70` para `20,5 min` antes. La última cesta, aunque sea parcial, entra en el horno antes de las 22 h y el revenido termina solo | Se descarga la cesta, con los otros hornos ya calientes |
+| `OP-120` y resto de lavado | No queda acero mojado: se lava, se seca y se protege | Baños a temperatura |
+
+- *Motivo de parar antes `OP-70`.* [Inductotherm](https://inductothermgroup.com/wp-content/uploads/Troubleshooting-and-Prevention-of-Cracking-in-Induction-Hardening-of-Steels_-Lessons-Learned-Part-2_.pdf)
+  (2019, p. 36) pide revenir lo antes posible tras el temple por inducción,
+  porque una demora larga puede causar grietas. No da un máximo para 42CrMo4.
+- *Motivo de secar.* El [manual de Alconox](https://www.alconox.com/wp-content/uploads/2024/02/Aqueous-Cleaning-Handbook-5th-Edition-Online-Protected-20240223.pdf)
+  (cap. 3) recomienda retirar pronto el agua para reducir la corrosión.
+- *Antelación de `OP-70`* (`#/revenido/variantes`). Con uno de los tres hornos
+  parado sube a `60,1 min`. Si se exige descargar la cesta antes de cerrar, son
+  `100 min` y se dejan de templar 91 piezas, que no caben en las 76 plazas
+  declaradas antes de `OP-70`. Si esas plazas ya estaban llenas, se incumple el
+  límite. Por eso se prefiere que el horno termine solo.
+- *Recuperación.* Las 19 piezas que faltan se recuperan en unas `3 h`, al ritmo de
+  `OP-60/110`. En la simulación de dos paradas seguidas, el retraso vuelve a
+  menos de un lote en `4–5 h` (`#/des`). Es una trayectoria sin averías.
+- *Pérdida por familia* (`#/familias`). Acabar la operación en curso cuesta como
+  mucho un ciclo: `18,2 min` en culata, `5,2` en tapa y `3,2` en cigüeñal. En
+  cigüeñal se suman hasta `20,5 min` si las plazas previas a `OP-70` están llenas.
+  Las tres familias quedan por debajo del límite. Son cotas analíticas: suponen
+  que la pérdida no se acumula entre estaciones.
+- *Calentamiento.* Con esas cotas, tras abrir solo quedan `21,7 min` sin producir
+  en culata, `34,7` en tapa y `16,2` en cigüeñal, y usarlos agota el margen.
+  Hornos, baños y husillos deben estar calientes a las 22 h.
+
+**Quién calienta.** No hace falta añadir un puesto si los equipos arrancan solos.
+[Benedikt et al. (2020, §1)](https://arxiv.org/html/2005.06270v1) describen en Škoda
+Auto hornos de temple que se calientan al empezar la semana. El arranque
+diferido existe en [hornos pequeños](https://www.manualslib.com/manual/1461584/Gilson-Hm-378.html?page=6),
+pero no se ha comprobado en los equipos comparadores de la planta. Para los
+husillos, [CNC Cookbook](https://www.cnccookbook.com/warm-cnc-machine-maximum-performance-reliability)
+atribuye a Haas un programa de unos `200 s` por gama de velocidad, con seis gamas
+de ejemplo, tras cuatro días parados. Son unos `20 min`: no caben en el peor caso
+de cigüeñal. El calendario solo tiene una parada tan larga (`96 h`), pero no se
+sabe qué exigirían las máquinas elegidas.
+
+Quedan como requisitos de compra:
+
+1. Hornos y baños con encendido por calendario, listos a las 22 h.
+2. `OP-80` capaz de acabar el revenido y cortar el calor sin personal, sin que la
+   espera hasta la apertura altere la dureza.
+3. Calentamiento automático de husillos con la máquina cerrada. Si no se ofrece,
+   un técnico debe entrar antes de cada apertura.
+
 #### Refuerzo de mantenimiento adoptado
 
 Se mantiene `cov4` con un mecánico, un especialista eléctrico/CNC y dos
