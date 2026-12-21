@@ -17,17 +17,50 @@ requisito de compra o de contrato, en vez de inventar un valor.
   (`fiabilidad-plazo-cobertura-continua-u45.json#/bloque_a_nominal_59`).
 - Se conservan las 79 máquinas, los buffers y la plantilla. Solo se propone un
   cambio si un ensayo incumple y el cambio mejora la entrega.
-- La planta sigue sin producir en fin de semana ni el 31 de diciembre.
+- La planta cierra del viernes a las 22 h al domingo a las 22 h y todo el 31 de
+  diciembre. Es una decisión tomada que el cuadrante todavía no recoge (1.1).
 - No se edita `TFG_Memoria/` ni se sobrescriben los registros congelados.
 - Las simulaciones anuales se lanzan solo con mi visto bueno sobre la lista
   cerrada de casos.
 
 ## Fase 1. Cálculos sin simular el año
 
-### 1.1 Parada de fin de semana y festivos
+### 1.1 Semana de domingo a viernes
+
+Quiero que la semana empiece el domingo a las 22 h y acabe el viernes a las 22 h,
+con las noches de domingo a jueves. El
+[cuadrante](../scripts/plantilla/programacion_turnos_u45.py) va hoy del lunes a
+las 6 h al sábado a las 6 h. Va primero porque los demás cálculos de esta fase
+dependen de ese horario.
+
+Es lo que fijan los convenios de automoción consultados:
+[Ford España](https://www.boe.es/eli/es/res/2022/09/22/%281%29) (art. 18, años
+2022 a 2024),
+[Iveco Madrid](https://www.bandomovil.com/userFiles/5p/5paphConvenioColectivoIvecoEspaaS.L.CentrodetrabajodeMadrid20242025digital.pdf)
+(art. 22, con la noche del viernes solo como excepción en áreas de apoyo),
+[Gestamp Vigo](https://www.convenioscolectivos.net/wp-content/uploads/2023/01/gestampvigo.pdf)
+e [IAC](https://bop.dpz.es/BOPZ/obtenerContenidoEdicto.do?idEdicto=848702&numBop=265&fechaPub=s%E1bado%2016%20de%20noviembre%20de%202024).
+Son casos concretos, no una estadística del sector.
+
+Quiero:
+
+1. Pasar la noche al principio de cada día productivo, a las 22 h de la víspera,
+   sin cambiar los 235 días, los 705 turnos ni las `5.640 h`. El último turno del
+   año acaba el 30 de diciembre a las 22 h.
+2. Resolver el primer turno del año, que caería el 1 de enero a las 22 h, y las
+   reaperturas tras festivo, que caerían esa misma noche.
+3. Rehacer el cuadrante y comprobar descansos, jornada y ausencias.
+4. Ver si el convenio aplicable obliga a pagar aparte las dos horas del domingo o
+   festivo, como hacen Ford e Iveco con el domingo, y llevarlo al coste laboral.
+5. Comprobar si el nuevo orden de turnos cambia el plazo anual. Bastan las tres
+   semillas de la fase 2, con el mismo visto bueno.
+6. Adaptar lo que dependa de la hora de apertura: muelles, recepción, vestuarios
+   y preventivo de sábado.
+
+### 1.2 Parada de fin de semana y festivos
 
 El modelo une los 235 días productivos y solo para en agosto. Las otras 53
-paradas del calendario no existen: el lunes sigue donde quedó el viernes, con
+paradas del calendario no existen: cada semana sigue donde quedó la anterior, con
 las piezas dentro y sin pérdida de arranque. Es un supuesto que no estaba
 escrito, no una exigencia de ninguna norma ni de un plan anterior.
 
@@ -57,7 +90,7 @@ cigüeñales. Lo publicado apoya tratar aparte algunos procesos:
 
 **Regla que quiero evaluar** (propuesta, no decisión vigente):
 
-| Zona | El viernes | El lunes |
+| Zona | Al cerrar | Al abrir |
 | --- | --- | --- |
 | Mecanizado y buffers | Se acaba la operación en curso y las piezas se quedan, identificadas y protegidas | Se sigue donde se dejó, tras calentar husillos |
 | `OP-70 → OP-80` | `OP-70` para antes, de modo que ningún cigüeñal templado quede sin revenir | Horno ya caliente al abrir |
@@ -70,17 +103,15 @@ Quiero obtener:
 2. La pérdida por parada de cada familia frente al límite de `40 min`.
 3. Quién calienta hornos, baños y husillos antes de abrir, o si basta con un
    temporizador. El cuadrante no tiene hoy a nadie para eso.
-4. Dónde acaba la semana. El turno de noche del viernes termina el sábado a las
-   6 h, y el último del año, el 31 de diciembre a las 6 h.
 
-### 1.2 Entregas al cliente
+### 1.3 Entregas al cliente
 
 El ensayo anual comprueba el total, no si hay piezas para cada camión. Quiero el
 saldo de terminado por familia (liberadas buenas menos expediciones), el stock
 inicial mínimo, las citas que habría que aplazar y si todo cabe en `ALM-PT`. La
 expedición sigue suspendida en agosto.
 
-### 1.3 Recuperación tras un corte de suministro
+### 1.4 Recuperación tras un corte de suministro
 
 [`comprobar_reposicion_u45.py`](../scripts/simulacion/comprobar_reposicion_u45.py)
 supone 13 camiones de entrada cada 8 h tras un corte. Con los `83,25 min` por
@@ -88,7 +119,7 @@ visita del escenario `S4` necesitan `1.082 min` de puerta y hay `960`. Quiero
 rehacer la recuperación con dos puertas y dar las horas sin camiones que la
 planta tolera, como condición para acordar con el proveedor.
 
-### 1.4 Correcciones
+### 1.5 Correcciones
 
 - La comprobación de espera en `ALM-ENT` del corte anual solo mira culata. El
   cigüeñal llega a 28 bastidores (336 piezas), por encima de las 300 netas.
@@ -107,6 +138,7 @@ fallos, no para dar una probabilidad.
 
 | Ensayo | Casos | Años |
 | --- | --- | ---: |
+| Semana de domingo a viernes | Referencia de los demás ensayos. Tres semillas | 3 |
 | Recorridos enteros | `62 m` entre `OP-20` y `OP-60/110`; y toda la planta. Tres semillas | 6 |
 | Avería larga | `OP-20` y `TAP-03`, parada de 8, 24 y 48 h, a mitad de año y cerca del cierre. Semilla crítica | 12 |
 | Preventivo que para la máquina | Todas las horas de turno. Tres semillas | 3 |
@@ -120,13 +152,14 @@ fallos, no para dar una probabilidad.
   `OP-20` y `TAP-03` son únicas y una cuenta previa les da unas `35 h` de parada
   tolerable en el peor momento. El motor no admite hoy mezclar esa ley con una
   parada fijada, así que hará falta un cambio pequeño con su prueba.
-- **Coste.** Son 24 años. La última tanda de 12 tardó unos 17 min, así que
-  espero algo más de media hora de cálculo.
+- **Coste.** Son 27 años. La última tanda de 12 tardó unos 17 min, así que
+  espero unos 40 min de cálculo.
 
 ## Fase 3. Decidir solo si algo falla
 
 | Si ocurre | Entonces |
 | --- | --- |
+| La semana de domingo a viernes empeora el plazo | Revisar el reparto de bajas por turno antes de seguir con los demás ensayos |
 | La parada semanal cuesta más de lo que admite el margen | Ajustar la regla de parada o el arranque anticipado antes de tocar la cadencia |
 | Fallan los recorridos enteros | Revisar qué puestos comparte cada persona en la zona de `OP-20/60/110` |
 | `OP-20` no soporta una parada de 48 h | Comparar la reserva ya valorada `OP-20-RES` con un plazo máximo de reparación |
