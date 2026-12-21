@@ -123,10 +123,10 @@ sensibilidad con expedición continua, la reserva de 1.607 bastidores cubre
 el cierre más la protección prevista. Prepararla requiere
 programar el excedente de producción antes de agosto y vigilar el saldo en
 cada expedición. Con producción y expedición uniformes de 300.000 buenas,
-hasta el 31 de julio hay 144 de 235 días productivos en el calendario base de
+hasta el 31 de julio hay 145 de 235 días productivos en el calendario base de
 estudio y 145 de 249 días de expedición en el calendario hipotético del cliente. El saldo teórico por familia partiendo
-de cero es `300.000 × (144/235 − 145/249) ≈ 9.131` piezas. Faltan
-7.737 piezas para la reserva de cierre, o 10.147 con dos entregas de
+de cero es `300.000 × (145/235 − 145/249) ≈ 10.408` piezas. Faltan
+6.460 piezas para la reserva de cierre, o 8.870 con dos entregas de
 protección, redondeando la necesidad desde el cálculo sin redondeos
 intermedios. El saldo inicial o la secuencia de producción y expedición
 deben cerrar ese déficit antes de comprometer el calendario. La [simulación
