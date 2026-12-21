@@ -267,7 +267,8 @@ def calcular() -> dict:
             "turnos_anuales": turnos,
             "solape_relevo_min": solape_h * 60.0,
             "rotacion_hipotesis": (
-                "Tres cohortes rotan semanalmente mañana -> tarde -> noche; los puestos de 1-3 por turno "
+                "Semana de domingo 22 h a viernes 22 h: cada día productivo empieza con su noche (22-06) "
+                "la víspera. Tres cohortes rotan semanalmente mañana -> tarde -> noche; los puestos de 1-3 por turno "
                 "aplican ciclo semanal fijo con semanas libres de correturno y los correturnos cubren "
                 "vacaciones y absentismo."
             ),

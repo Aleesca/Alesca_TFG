@@ -500,7 +500,7 @@ cumplen el preventivo y quedan en `99,49–99,53 %`.
 
 Los tres mantenedores se sostienen para `A996_base` (con preventivo mayor fuera
 de turno). Las `4.844,0 h/año` fuera de turno no entran en esta cola y se ejecutan
-en sábados, festivos y cierre de agosto vía Bloque 4.4 para no rebasar las
+en fines de semana, festivos y cierre de agosto vía Bloque 4.4 para no rebasar las
 `80 h/año` de horas extra por trabajador (`ET art. 35.2`).
 
 **Conciliación de calendario y refuerzo para `>= 98 %` (`#/mantenimiento/conciliacion_y_refuerzo_disponibilidad`).**
@@ -623,6 +623,36 @@ festivos en agosto y días libres fuera de agosto) quedan fuera de la jornada
 efectiva y la pausa está dentro de la presencia de `8 h`. La nómina por rol
 incluye el relevo presencial antes de redondear a personas enteras. `SUP-08`
 usa esa misma regla para dimensionar taquillas.
+
+**Semana de domingo a viernes y festivos.** Cada día productivo empieza a las
+22 h de la víspera con su noche. La planta cierra del viernes a las 22 h al
+domingo a las 22 h y cada festivo desde las 22 h de la víspera hasta las 22 h
+del festivo. El primer turno del año empieza el 1 de enero a las 22 h y el
+último acaba el 30 de diciembre a la misma hora.
+
+- *Respaldo.* Es la semana de los convenios de automoción consultados:
+  [Ford España](https://www.boe.es/eli/es/res/2022/09/22/%281%29) (art. 18, años
+  2022 a 2024),
+  [Iveco Madrid](https://www.bandomovil.com/userFiles/5p/5paphConvenioColectivoIvecoEspaaS.L.CentrodetrabajodeMadrid20242025digital.pdf)
+  (art. 22),
+  [Gestamp Vigo](https://www.convenioscolectivos.net/wp-content/uploads/2023/01/gestampvigo.pdf)
+  e [IAC](https://bop.dpz.es/BOPZ/obtenerContenidoEdicto.do?idEdicto=848702&numBop=265&fechaPub=s%E1bado%2016%20de%20noviembre%20de%202024).
+  Son casos concretos, no una estadística del sector. El corte de los festivos
+  es el del [convenio de Edscha Burgos](http://bopbur.diputaciondeburgos.es/sites/default/files/private/publicado/bopbur-2026-183/bopbur-2026-183-anuncio-202603980.pdf).
+  La ley española no fija qué noche se para.
+- *Alternativa descartada.* Reabrir a las 6 h del día siguiente quitaría 8 noches
+  (`64 h`), más que el margen de cualquiera de los 59 años de la
+  [campaña](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).
+- *Muelles.* Las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py)
+  se cuentan desde la apertura, así que su cálculo no cambia. Si no se quieren
+  camiones en la noche del domingo o festivo, las entradas pueden esperar a las
+  6 h: esas 8 h caben en las 25 h de
+  [autonomía sin descargas](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
+- *Vestuarios, comedor y recepción.* Los relevos siguen a las 6, 14 y 22 h y los
+  servicios diurnos, de lunes a viernes. En la apertura no hay turno saliente ni
+  en el cierre entrante, de modo que no aparece una punta nueva.
+- *Preventivo externo.* El fin de semana sigue dando 48 h seguidas, con el sábado
+  completo. Debe acabar a tiempo para abrir el domingo a las 22 h.
 
 **Verificación día a día (`persona × fecha × turno`, `#/verificacion_nominativa_por_escenario`).**
 La asignación cubre los `705` turnos con **`0` incumplimientos** en la base,

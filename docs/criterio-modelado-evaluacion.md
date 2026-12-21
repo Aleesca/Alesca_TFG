@@ -780,6 +780,14 @@ Las doce superan la referencia de seis turnos. Véanse `margen_h` y
 bajas era `49,75 h` y con bajas `46,68 h` (`plazo-reparto-u45.json#/casos`).
 Las semillas no permiten atribuir una probabilidad anual al cumplimiento.
 
+Los años guardados son anteriores a la
+[semana de domingo a viernes](dimensionado-plantilla.md#cuadrante-anual-por-rol)
+y siguen valiendo. El cambio solo adelanta el reloj 8 h: cada equipo conserva su
+lugar en la secuencia, y las bajas de los 705 turnos salen idénticas en las tres
+semillas con menos margen (`20263041`, `20263019` y `20263021`). El modelo solo
+recibe ese orden, sin la hora ni el nombre del turno, así que el plazo no cambia
+y no hace falta repetir el año.
+
 Las [bajas largas y los episodios de causa común](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente)
 se ejecutan también con cobertura continua, las mismas semillas y el 70 %
 mecánico (`plazo-ausencias-u45.json#/casos`). Son sensibilidades sin dato y no

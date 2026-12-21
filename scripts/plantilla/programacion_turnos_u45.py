@@ -22,8 +22,10 @@ import reparto_u45 as diseno
 CALENDARIO_CANDIDATURAS = "data/emplazamiento/resultados/calendario-candidaturas-2025.json"
 CALENDARIO_2025 = "data/emplazamiento/calendario-2025.json"
 
-TURNOS = ("M", "T", "N")
-INICIO_TURNO_H = {"M": 6.0, "T": 14.0, "N": 22.0}
+# Cada día productivo empieza a las 22:00 de la víspera con su noche (semana de domingo 22 h a
+# viernes 22 h). TURNOS va en orden cronológico; las horas cuentan desde las 00:00 de la fecha.
+TURNOS = ("N", "M", "T")
+INICIO_TURNO_H = {"N": -2.0, "M": 6.0, "T": 14.0}
 TURNO_H = 8.0
 SOLAPE_H = 10.0 / 60.0
 JORNADA_MAX_H = 1774.0
@@ -324,7 +326,7 @@ def _programar_rol(
         for d_idx in dias_sem:
             fecha_iso = fechas[d_idx]
             dia_abs = (date.fromisoformat(fecha_iso) - epoch).days
-            por_turno: dict[str, list[int]] = {"M": [], "T": [], "N": []}
+            por_turno: dict[str, list[int]] = {t: [] for t in TURNOS}
             for p_idx in range(p_nomina):
                 t_sem = turno_semanal[(w_idx, p_idx)]
                 if t_sem is not None:
@@ -488,16 +490,15 @@ def _max_bloque_consecutivo(indices: set[int]) -> int:
 
 
 def _descanso_semanal_minimo_h(intervalos: list[tuple[float, float]]) -> float:
-    """Calcula el mínimo descanso semanal en ventanas naturales lunes-domingo (168 h).
+    """Calcula el mínimo descanso entre el último turno de una semana y el primero de la siguiente.
 
-    epoch=2025-01-01 fue miércoles (+48 h desde lunes 2024-12-30); desplazando +48 h
-    el límite semanal cae exactamente en lunes 00:00, capturando íntegro el fin de semana.
-    Además verifica el descanso entre el último turno de cada semana y el primero de la siguiente.
+    La semana cambia el domingo a las 00:00, dentro del cierre de viernes 22 h a domingo 22 h,
+    así que la noche del lunes (y su relevo de las 21:50 del domingo) abre la semana nueva.
     """
     if len(intervalos) < 2:
         return 168.0
-    # Lunes 2024-12-30 00:00 está 48 h antes de 2025-01-01 00:00
-    semana_de = lambda t: int((t + 48.0) // 168.0)
+    # El domingo 2024-12-29 00:00 está 72 h antes de 2025-01-01 00:00
+    semana_de = lambda t: int((t + 72.0) // 168.0)
     descansos_semanales: list[float] = []
     por_sem: dict[int, list[tuple[float, float]]] = defaultdict(list)
     for ini, fin in intervalos:
