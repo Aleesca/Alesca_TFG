@@ -871,8 +871,36 @@ reserva de flujo, con un margen de criterio de `0,58 h`
 `0,8 h`. Ese caso se ensaya solo en la combinación con menor margen tras el
 corte de j30 (reparto mecánico del 100 %, semilla `20261132`). Usar el
 retraso real por pieza en vez de emparejar entradas y salidas ordenadas no
-cambia las conclusiones de esos ocho casos. El ensayo anual no comprueba que
-las existencias de terminado cubran las entregas intermedias al cliente.
+cambia las conclusiones de esos ocho casos. Las
+[entregas al cliente](#entregas-al-cliente) se comprueban aparte.
+
+#### Entregas al cliente
+
+Producir el total del año no asegura que haya piezas para cada camión.
+[`comprobar_entregas_cliente_u45.py`](../scripts/simulacion/comprobar_entregas_cliente_u45.py)
+cruza las liberadas buenas con cinco salidas diarias por familia en los 235 días
+de fábrica, sin expedición en agosto (`entregas-cliente-u45.json`). Los años
+guardados no conservan la hora de cada liberación, así que el saldo se acota con el
+mayor retraso de flujo de la semilla `20263041`. Es una cota desfavorable, no un
+saldo medido.
+
+- *Margen diario.* Se expiden unas 1.277 piezas por familia y día y se
+  liberan unas 1.295 buenas. Con unas 19 de superávit, un atraso inicial tarda
+  semanas en recuperarse.
+- *Existencias iniciales.* Para no aplazar ninguna cita bastan 172 bastidores de
+  culata, 158 de tapa y 138 de cigüeñal
+  (`#/peor_cota_de_59_anos_fabrica_eta_puntual`). Los cubre la protección de dos
+  jornadas de [almacenamiento](definicion-emplazamiento.md#almacenamiento), 213
+  por familia.
+- *Sin existencias.* La cota obliga a aplazar de 464 a 536 de las 1.175 citas de
+  cada familia, con un retraso máximo de `38,25 h`
+  (`#/series/cota_inferior_semilla_critica`). La primera entrega no debe
+  comprometerse hasta reunir esa reserva.
+- *Espacio.* El pico no pasa de 545 bastidores por familia, frente a 1.620 huecos en
+  `ALM-PT` (`#/pico_alm_pt_cota_semilla_critica_bastidores`).
+- *Calendario del cliente.* Si recogiera según los festivos de Valladolid, la reserva
+  subiría a 252, 239 y 221 bastidores, por encima de los 213. Hay que acordar las
+  entregas sobre el calendario de la fábrica o ampliar la reserva.
 
 #### Parada de fin de semana y festivos
 
