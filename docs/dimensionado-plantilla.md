@@ -400,14 +400,45 @@ El cumplimiento de `79` **depende de que la polivalencia se organice en
 subzonas**: con recorridos enteros culata queda un `0,08 %` por debajo.
 
 La zona unida obliga a recorrer unos `31 m` entre el torno y los centros: es la
-mitad que usa el modelo, y la distancia real entre ambos es de `62 m`. El ensayo
-saturado de capacidad se ha repetido en memoria, con tres semillas y sin guardarlo
-en el almacén. Con los `62 m` solo entre esos puestos, cigüeñal da `57,05 pz/h`
-de media (`56,56` de mínimo) con la zona completa y `54,47` (`54,11`) con una
-baja en ella, por debajo de las `54,5` necesarias. **Con todos los recorridos de
-la planta a distancia entera no se llega a `54,5`** en ninguno de los dos
-repartos: `54,14` de media (`53,61` de mínimo) el anterior y `54,36` (`53,96`)
-la zona unida. Es un límite que el diseño ya tenía.
+mitad que usa el modelo, y la distancia real entre ambos es de `62 m`. Con
+cobertura continua, [`ensayar_personal_ciguenal_u45.py`](../scripts/simulacion/ensayar_personal_ciguenal_u45.py)
+(`personal-ciguenal-u45.json#/contraste_recorridos` y `#/caudales`) **corrige la
+afirmación anterior** de que con todos los recorridos a distancia entera no se
+llega a `54,5 pz/h`: los `54,36` de media (`53,96` de mínimo) correspondían al
+régimen anterior de ocho oleadas de pausa de `20 min` (commit `3407ea8e`). Con
+cobertura continua (`98 %`, recorridos enteros `"planta"`), el reparto vigente
+`4+2` alcanza `55,69` de media (`55,31` de mínimo), mientras que a media distancia
+reproduce los `57,99 pz/h` (`57,36` de mínimo).
+
+**Propuesta por confirmar en cigüeñal (`3+3` y tornos alternados).** Sobre ese
+mismo ensayo saturado con recorridos enteros (`personal-ciguenal-u45.json#/caudales/matriz`),
+se adopta como propuesta a confirmar en la prueba conjunta:
+
+- **Reparto `3+3` sin contratar** (`3` en `OP-20/60/110` y `3` en `OP-30–50/100`,
+  conservando las zonas actuales): con un torno produciendo sube el mínimo de
+  cigüeñal de `55,31` (`4+2`) a `56,57 pz/h` (`56,92` de media). Con dos tornos
+  a la vez baja a `48,50 pz/h` de mínimo (`48,94` de media), por lo que `3+3` no
+  es compatible con operar ambos tornos simultáneamente.
+- **Tornos `OP-20-1` y `OP-20-RES` alternados por semanas** (uno produciendo y
+  otro preparado, criterio `50:50` de [Plant](https://www.plant.ca/features/155631)
+  para equipos con reserva), manteniendo la entrada en servicio del torno de
+  reserva en menos de `8 h`.
+- **Bajas, cesiones, competencia y relevos (`personal-ciguenal-u45.json#/caudales/bajas` y `#/bajas_y_relevos`):**
+  con `3+3` y una baja en `OP-30–50/100` (`3+2`), cigüeñal conserva `54,79 pz/h`
+  de mínimo (`55,26` de media, margen ajustado); en cambio, una baja en
+  `OP-20/60/110` (`2+3`) cae a `37,68 pz/h`, por lo que `OP-20/60/110` requiere
+  siempre tres presentes y `OP-30–50/100` cede una persona habilitada cuando falta
+  un titular en `OP-20/60/110`. Se exige que **quien cambia de zona tenga la
+  competencia del puesto** (incluida la habilitación térmica en `OP-70/80/90`,
+  que la regla previa no filtraba). Sin contratar personal nuevo, el tercer
+  relevista de las zonas queda habilitado también en `OP-30–50/100`, reduciendo
+  el hueco de relevo en ambas zonas al `0,29 %` y los turnos sin admisión en
+  cigüeñal al `6,82 %` (frente al `7,51 %` de `4+2` bajo la misma exigencia de
+  competencia; el porcentaje global de planta es orientativo porque la capacidad
+  de aluminio con bajas procede de `ensayo-ausencias-u45.json`).
+- **Contratación condicional (`4+3`):** añadir una persona por turno (`+85.382 €/año`
+  por tres titulares más sus ausencias; mínimo `58,00 pz/h` con un torno) solo se
+  decide si lo exige la prueba conjunta anual.
 
 **Efecto en el año y reparto del trabajo.** El año completo con todos los recorridos a
 distancia entera sí cumple, con un margen mínimo de `12,94 h`

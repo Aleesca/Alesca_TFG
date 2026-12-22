@@ -559,7 +559,7 @@ def cubrir_con_libres(libres, grupo, falta, cubrir, habilidades):
     return cubiertos
 
 
-def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, **escenario):
+def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, cesiones=None, **escenario):
     """Huecos de relevista tras cubrirlos el grupo, la reserva de titulares y las habilitaciones cruzadas.
 
     Sorteo conjunto de titulares y relevistas: la reserva de titulares cubre antes las bajas de titulares
@@ -569,7 +569,8 @@ def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, **escena
     ``extra`` suma personas a la nómina de cada grupo; ``cruces`` ``{(origen, destino): n}`` habilita
     a ``n`` personas de la nómina del origen para cubrir huecos del destino con su día libre
     sobrante; ``escenario`` pasa bajas largas o de causa común a ``programacion_turnos_u45.Ausencias``.
-    Cada turno se completa con las cesiones entre grupos de titulares de ``programacion_turnos_u45``.
+    Cada turno se completa con las cesiones entre grupos de titulares de ``programacion_turnos_u45``
+    (``cesiones`` sustituye a las del reparto vigente).
     ``observador(dia, turno, caidos, huecos, fila)`` recibe en cada turno los puestos caídos y los huecos
     finales de cada grupo y el resultado de las cesiones.
     """
@@ -580,7 +581,7 @@ def bajas_relevistas(caso, *, extra=None, cruces=None, observador=None, **escena
     tit = cuad.construir_cuadrante_escenario(cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1]), cal)
     reservas_tit = prog._reservas_por_rol_dia(tit, cal)
     habilidades = {p: frozenset(m["competencias"]) for p, m in tit["personas"].items()}
-    cesiones = prog.preparar_cesiones(datos.load(prog.ENSAYO_AUSENCIAS))
+    cesiones = cesiones or prog.preparar_cesiones(datos.load(prog.ENSAYO_AUSENCIAS))
     puestos_dia = {}
     competencias = {}
     for f in tit["asignaciones"]:

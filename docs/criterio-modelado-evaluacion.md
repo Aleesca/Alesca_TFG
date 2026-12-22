@@ -1095,7 +1095,10 @@ Dos años con la semilla crítica confirman la decisión, con la avería junto a
 
 Por eso se exige que `OP-20-RES` produzca piezas buenas **antes de 8 h**. Tiene que estar
 instalado, equipado y con el programa y los útiles preparados, y debe hacer piezas de
-forma periódica. La
+forma periódica. Para repartir el desgaste y comprobar que ambos funcionan se propone
+**alternar los dos tornos por semanas** (uno produciendo y otro preparado, criterio `50:50`
+de [Plant](https://www.plant.ca/features/155631) para equipos con reserva), compatible con
+el reparto `3+3` de cigüeñal ([recorridos y personal](dimensionado-plantilla.md#recorridos-y-salida-al-aseo)). La
 [guía RCM de la NASA](https://nasa.gov/wp-content/uploads/2023/06/nasa-rcmguide.pdf)
 (§3.3.1.1) recoge esas pruebas para descubrir fallos ocultos en equipos que casi no
 trabajan. La frecuencia la fija el plan de mantenimiento.

@@ -58,6 +58,9 @@ ROLES_MANTENIMIENTO = ("mant_mecanico", "mant_electrico_cnc", "mant_polivalente"
 MAX_TRASLADOS_CUL_A_CIG = 2
 # 5 operarios por equipo (15 en 3 equipos): habilitar todo solo-CUL solo gana un turno en una de 3 semillas.
 EQUIPOS_CUL_A_CIG = 5
+# Zonas de cigüeñal que ceden una persona si están completas.
+CEDENTES_CIG = ("CIG_OP20_60_110",)
+ZONA_TERMICA = "CIG_OP70_80_90"
 # Personas de cigüeñal por equipo habilitadas en la zona térmica OP-70/80.
 EQUIPOS_TERMICA = 5
 
@@ -782,16 +785,23 @@ def _opciones_cobertura_al(bajas, cul_lav, cul_rec, rec_cul, rec_tap, tap_rec):
                 ), True
 
 
-def _opciones_cobertura_cig(bajas):
-    """Puede desplazarse una persona de OP-20/60/110 si sus cuatro están presentes."""
-    unida = "CIG_OP20_60_110"
+def _opciones_cobertura_cig(bajas, cedentes=CEDENTES_CIG, sin_termica=()):
+    """Puede desplazarse una persona de una zona cedente que esté completa.
+
+    Las zonas de ``sin_termica`` no tienen a nadie habilitado para ceder a OP-70/80/90.
+    """
     yield 0, tuple(bajas[g] for g in diseno.GRUPOS_CIG), True
-    if bajas[unida] == 0:
+    for cedente in cedentes:
+        if bajas[cedente]:
+            continue
         for destino in diseno.GRUPOS_CIG:
-            if destino != unida and bajas[destino]:
-                yield 1, tuple(
-                    bajas[g] + int(g == unida) - int(g == destino) for g in diseno.GRUPOS_CIG
-                ), True
+            if destino == cedente or not bajas[destino]:
+                continue
+            if destino == ZONA_TERMICA and cedente in sin_termica:
+                continue
+            yield 1, tuple(
+                bajas[g] + int(g == cedente) - int(g == destino) for g in diseno.GRUPOS_CIG
+            ), True
 
 
 def _opciones_cobertura_cul_a_cig(cig, excedentes, max_k):
@@ -865,11 +875,13 @@ class Ausencias:
         return (persona, dia) in self.largas or sorteo < self.tasa_dia[dia]
 
 
-def preparar_cesiones(ensayo):
+def preparar_cesiones(ensayo, *, cedentes=CEDENTES_CIG, exigir_termica=False):
     """Devuelve ``cesiones(presentes, bajas_sin)``: cesiones entre grupos de un turno y su capacidad.
 
     ``presentes`` lista ``(grupo, habilidades)`` de quienes ocupan puesto y ``bajas_sin`` cuenta las
     bajas por grupo tras aplicar las reservas. Reutiliza coberturas para perfiles de bajas iguales.
+    ``cedentes`` son las zonas de cigüeñal que ceden una persona; con ``exigir_termica`` solo llega a
+    OP-70/80/90 quien tiene esa competencia.
     """
     casos = ensayo["casos"]
 
@@ -902,9 +914,9 @@ def preparar_cesiones(ensayo):
         return elegir(diseno.GRUPOS_AL, opciones)
 
     @cache
-    def cubrir_cig(vector):
+    def cubrir_cig(vector, sin_termica):
         bajas = Counter(dict(zip(diseno.GRUPOS_CIG, vector, strict=True)))
-        return elegir(diseno.GRUPOS_CIG, _opciones_cobertura_cig(bajas))
+        return elegir(diseno.GRUPOS_CIG, _opciones_cobertura_cig(bajas, cedentes, sin_termica))
 
     idx_cul = diseno.GRUPOS_AL.index("CUL")
 
@@ -913,7 +925,9 @@ def preparar_cesiones(ensayo):
         if not relevo or not cul_cig:
             return al, cig
         excedentes = tuple(
-            max(0, n - ensayo["tolerancia_individual_bajas"][g])
+            # Los habilitados de CUL tienen «CIG», que no incluye la zona térmica.
+            0 if exigir_termica and g == ZONA_TERMICA
+            else max(0, n - ensayo["tolerancia_individual_bajas"][g])
             for g, n in zip(diseno.GRUPOS_CIG, cig, strict=True)
         )
         if not any(excedentes):
@@ -963,7 +977,12 @@ def preparar_cesiones(ensayo):
                 habilitados["recepcion_comun", "TAP"], habilitados["TAP", "REC-AL"],
             )
         )
-        _, cig_con, _ = cubrir_cig(cig_sin)
+        sin_termica = (
+            frozenset(cedentes) - {g for g, hab in presentes if "OP-70/80" in hab}
+            if exigir_termica
+            else frozenset()
+        )
+        _, cig_con, _ = cubrir_cig(cig_sin, sin_termica)
         al_con, cig_con = cubrir_cig_desde_cul(al_con, cig_con, relevo_con, habilitados["CUL", "CIG"])
         bajas_con = dict(bajas_sin)  # Los roles indirectos conservan su especialidad.
         bajas_con.update(zip(diseno.GRUPOS_AL + diseno.GRUPOS_CIG, al_con + cig_con, strict=True))
