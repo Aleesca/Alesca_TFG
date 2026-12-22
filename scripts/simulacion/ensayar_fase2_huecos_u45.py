@@ -1,7 +1,9 @@
 """Fase 2 de los huecos de la simulación de U-45: lista cerrada de 27 años simulados.
 
 Parte del diseño vigente (54,5 pz/h, cov4, reparto mecánico 100 % y bajas) y usa el
-margen de la campaña de fiabilidad. Sin opciones solo lista los casos.
+margen de la campaña de fiabilidad. Incluye ``referencia`` como base emparejada de
+las 3 semillas con la configuración actual (para contrastar el resto de ensayos y
+guardar series horarias y colas por familia). Sin opciones solo lista los casos.
 
     ... ensayar_fase2_huecos_u45.py            # lista los casos, no simula
     ... ensayar_fase2_huecos_u45.py --lanzar   # años completos; reanuda los que falten
@@ -21,6 +23,7 @@ import comprobar_entregas_cliente_u45 as entregas
 import dimensionar_ajuste_minimo_u45 as ajuste
 import ensayar_fiabilidad_plazo_cobertura_continua_u45 as fiab
 import piloto_integrado_u45 as piloto
+import simular_cobertura_turno_u45 as cobertura_turno
 import validar_plazo_reparto_u45 as plazo
 
 DESTINO = "data/fabricacion/resultados/fase2-huecos-u45.json"
@@ -29,15 +32,35 @@ CRITICA = SEMILLAS[0]
 
 OP20 = "torno_pistas_OP20"
 OP60_110 = "centro_taladrado_OP60_110"
+SUBZONAS_CUL01 = ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES")
 MAQUINAS_AVERIA = {"OP20": OP20, "TAP03": "lavadora_tapa"}
 DURACIONES_H = (8, 24, 48)
-# Instantes en horas productivas. «Cierre»: cinco días productivos antes del final del año.
-INSTANTES_H = {"mitad": ajuste.HORAS / 2, "cierre": ajuste.HORAS - 5 * 24}
+# Instantes en horas productivas (reloj previo a la pausa de agosto).
+# Con 54,5 pz/h, las entradas terminan en 5.568,28 h (CUL/TAP, 303.471 pz) y 5.573,93 h
+# (CIG, 303.779 pz). «Cierre» se fija un turno (8 h, menor avería ensayada) antes del
+# primer cierre de entradas (≈ 5.560,28 h) para que 8 h, 24 h y 48 h impacten de lleno
+# sobre máquinas aún alimentadas (8,28 h restantes en TAP y 13,93 h en CIG).
+FIN_LLEGADAS_MIN_H = (
+    min(ajuste.criterio_riesgo()["cupos_liberadas"].values()) / fiab.diseno.CADENCIA
+)
+INSTANTES_H = {
+    "mitad": ajuste.HORAS / 2,
+    "cierre": round(FIN_LLEGADAS_MIN_H - DURACIONES_H[0], 2),
+}
 RETRABAJOS = (0.005, 0.01, 0.02)
-# Una puerta por familia, como (detección, destino) en índices de su ruta. TAP y CIG son puertas
-# del ensayo de riesgos del piloto; CUL sigue la de TAP: tras CUL-02 se detecta y vuelve a él.
+# Una puerta por familia, como (detección, destino) en índices de su ruta, coherente con
+# ``ensayar_riesgos_p2`` del piloto y ``docs/rutas-fabricacion.md``:
+# - TAP (3 -> 2): PC-TAP-3 devuelve rebaba/defecto leve a TAP-02 (PC-TAP-2 sobre TAP-01 es
+#   solo primera pieza tras reajuste, no una tasa continua de 0,5-2 %, por lo que TAP-01 no
+#   se carga en este ensayo).
+# - CIG (7 -> 6): PC-CIG-6 devuelve tras OP-90 a una segunda pasada en OP-90.
+# - CUL (5 -> 4): sin lazo formal en ruta, sigue por analogía a TAP (tras CUL-02 vuelve a él).
 PUERTAS = {"CUL": (5, 4), "TAP": (3, 2), "CIG": (7, 6)}
 CUARENTENA_S = 1800.0
+# En ``MotorPiloto._entrar``, ``tiempo_extra_s`` solo prolonga la cuarentena antes del reingreso
+# (40 s = ciclo orientativo 35-45 s de OP-95 condicional fuera del parque base, igual que en
+# ``ensayar_riesgos_p2``); la carga de máquina y operario proviene de la segunda pasada completa
+# por ``paso_destino``.
 EXTRA_S = {"CIG": 40.0}
 # Familias del plan preventivo (en su orden) y recursos a los que corresponden sus 79 máquinas.
 RECURSOS_PREVENTIVO = (
@@ -52,7 +75,11 @@ BLOQUES_TURNO = 4
 
 
 def casos() -> list[dict]:
-    """Los 27 casos, en orden de ejecución."""
+    """Los 27 casos, en orden de ejecución.
+
+    ``referencia`` ejecuta la base emparejada de las 3 semillas con la configuración actual
+    para comparar el resto de ensayos y registrar series horarias y colas por familia.
+    """
     lista = [{"ensayo": "referencia", "clave": f"referencia_s{s}", "semilla": s} for s in SEMILLAS]
     lista += [
         {"ensayo": "recorridos", "clave": f"recorridos_{a}_s{s}", "semilla": s, "alcance": a}
@@ -80,18 +107,80 @@ def casos() -> list[dict]:
     return lista
 
 
+def _centroides_recorridos_planta() -> dict[str, tuple[float, float]]:
+    """Centroides reales en U-45 desagregando ``centro_culata`` en sus tres subzonas.
+
+    Para cada subzona ``CUL-01-*`` pondera los bloques por área (equivalente al centroide
+    exacto de las 8, 19 y 18 máquinas de 8x8 m en ``geometria_local_cul01.slots_meta``).
+    """
+    encaje = datos.load(piloto.ENCAJE_COMERCIAL)
+    centroides = cobertura_turno._extraer_centroides_u45(encaje)
+    elementos = encaje["layouts"]["U-45"]["layout"]["elementos"]
+    for subzona in SUBZONAS_CUL01:
+        bloques = [
+            e
+            for e in elementos
+            if e.get("canonical_id") == subzona and not e["id"].endswith("-RES")
+        ]
+        if not bloques:
+            raise ValueError(f"No se encontraron bloques en U-45 para {subzona}")
+        area = sum(e["ancho_m"] * e["alto_m"] for e in bloques)
+        centroides[subzona] = (
+            sum((e["x_m"] + e["ancho_m"] / 2.0) * e["ancho_m"] * e["alto_m"] for e in bloques)
+            / area,
+            sum((e["y_m"] + e["alto_m"] / 2.0) * e["ancho_m"] * e["alto_m"] for e in bloques)
+            / area,
+        )
+    return centroides
+
+
 def recorridos_enteros(desplazamientos: dict, alcance: str) -> dict:
-    """El modelo anda la mitad entre recursos: dobla un par de puestos o toda la planta."""
-    par = {OP20, OP60_110}
+    """El modelo anda la mitad entre recursos: dobla un par de puestos o toda la planta.
+
+    Con ``alcance == "planta"`` desagrega además ``centro_culata`` en ``CUL-01-BRUTO``,
+    ``CUL-01-A`` y ``CUL-01-CIERRES`` usando distancias Manhattan enteras (sin factor 0,5)
+    desde el encaje en SQLite, manteniendo la diagonal de 8 m dentro de cada subzona.
+    """
+    base_dists = desplazamientos["distancias_entre_recursos_m"]
+    if alcance != "planta":
+        par = {OP20, OP60_110}
+        return {
+            **desplazamientos,
+            "distancias_entre_recursos_m": {
+                a: {
+                    b: 2 * m if a != b and {a, b} == par else m
+                    for b, m in fila.items()
+                }
+                for a, fila in base_dists.items()
+            },
+        }
+    centroides = _centroides_recorridos_planta()
+    otros = [r for r in base_dists if r != "centro_culata"]
+    recursos = [*otros, *SUBZONAS_CUL01] if "centro_culata" in base_dists else list(base_dists)
+    diag_cul = base_dists.get("centro_culata", {}).get("centro_culata", 8.0)
+    dists: dict[str, dict[str, float]] = {}
+    for a in recursos:
+        fila_a: dict[str, float] = {}
+        for b in recursos:
+            if a in SUBZONAS_CUL01 or b in SUBZONAS_CUL01:
+                if a == b:
+                    fila_a[b] = diag_cul
+                else:
+                    xa, ya = centroides[a]
+                    xb, yb = centroides[b]
+                    fila_a[b] = round(abs(xa - xb) + abs(ya - yb), 2)
+            else:
+                m = base_dists[a][b]
+                fila_a[b] = m if a == b else 2 * m
+        dists[a] = fila_a
+    intra = dict(desplazamientos.get("tiempos_intra_celda_s", {}))
+    if "centro_culata" in intra:
+        for subzona in SUBZONAS_CUL01:
+            intra[subzona] = intra["centro_culata"]
     return {
         **desplazamientos,
-        "distancias_entre_recursos_m": {
-            a: {
-                b: 2 * m if a != b and (alcance == "planta" or {a, b} == par) else m
-                for b, m in fila.items()
-            }
-            for a, fila in desplazamientos["distancias_entre_recursos_m"].items()
-        },
+        "tiempos_intra_celda_s": intra,
+        "distancias_entre_recursos_m": dists,
     }
 
 
@@ -129,13 +218,16 @@ def paradas_preventivo(parque: dict, plan: dict):
 
 
 def opciones_caso(caso: dict, parque: dict) -> dict:
-    """Cambios sobre las opciones del motor; la referencia no tiene ninguno."""
+    """Cambios sobre las opciones del motor; ``referencia`` es la base emparejada sin cambios."""
     ensayo = caso["ensayo"]
     pausa = ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"]
 
-    def fijadas(paradas):
+    def fijadas(paradas, *, preventivo: bool = False):
         return tuple(
-            (r, u, piloto._aplicar_pausa(h * 3600.0, pausa), d * 3600.0) for r, u, h, d in paradas
+            (r, u, piloto._aplicar_pausa(h * 3600.0, pausa), d * 3600.0, True)
+            if preventivo
+            else (r, u, piloto._aplicar_pausa(h * 3600.0, pausa), d * 3600.0)
+            for r, u, h, d in paradas
         )
 
     if ensayo == "recorridos":
@@ -148,11 +240,12 @@ def opciones_caso(caso: dict, parque: dict) -> dict:
     if ensayo == "preventivo":
         plan = datos.load(piloto.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado")
         cobertura = ajuste._cobertura(fiab.MANTENIMIENTO, fiab.REPARTO_NOMINAL, caso["semilla"])
-        # Las horas de máquina pasan a ser paradas; las de vehículos solo ocupan técnico.
+        # Las horas de máquina pasan a ser paradas con prioridad inferior a averías correctivas;
+        # las de vehículos solo ocupan técnico.
         cobertura["preventivo_lv_h"] = plan["horas_lv_anuales"] - plan["horas_proceso_lv_anuales"]
         return {
             "cobertura_mantenimiento": cobertura,
-            "paradas_fijadas": fijadas(paradas_preventivo(parque, plan)),
+            "paradas_fijadas": fijadas(paradas_preventivo(parque, plan), preventivo=True),
         }
     if ensayo == "retrabajo":
         cada = round(1 / caso["tasa"])
@@ -176,13 +269,18 @@ def tiempo_parado_s(hechas) -> float:
 
 def huella_fase2() -> str:
     """SHA-256 de la campaña y de los parámetros propios de la Fase 2."""
+    desplazamientos_base = datos.load(piloto.COBERTURA_TURNO, pointer="/desplazamientos_u45")
     configuracion = {
         "campana": fiab.huella_configuracion(),
-        "desplazamientos": datos.load(piloto.COBERTURA_TURNO, pointer="/desplazamientos_u45"),
+        "desplazamientos": desplazamientos_base,
+        "recorridos_planta": recorridos_enteros(desplazamientos_base, "planta")[
+            "distancias_entre_recursos_m"
+        ],
         "plan_preventivo": datos.load(
             piloto.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado"
         ),
         "recursos_preventivo": RECURSOS_PREVENTIVO,
+        "preventivo_prioridad_baja": True,
         "bloques_turno": BLOQUES_TURNO,
         "maquinas_averia": MAQUINAS_AVERIA,
         "duraciones_h": DURACIONES_H,
@@ -290,15 +388,27 @@ def ejecutar() -> None:
             if caso["ensayo"] == "referencia":
                 guardado = guardados[plazo.clave_caso(fiab.REPARTO_NOMINAL, caso["semilla"], True)]
                 fila["margen_guardado_h"] = guardado["margen_h"]
+                fila["delta_margen_guardado_h"] = (
+                    None
+                    if fila["margen_h"] is None
+                    else fila["margen_h"] - guardado["margen_h"]
+                )
             registro["casos"][caso["clave"]] = fila
             datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
-            print(
-                f"{caso['clave']}: colapso en agosto"
-                if fila.get("colapso_agosto")
-                else f"{caso['clave']}: margen={fila['margen_h']:.2f} h "
-                f"sin_liberar={sum(fila['deficit_liberadas'].values())}",
-                flush=True,
-            )
+            if fila.get("colapso_agosto"):
+                print(f"{caso['clave']}: colapso en agosto", flush=True)
+            else:
+                h_lib = fila.get("h_liberacion_cupo")
+                lib_max_h = max(h_lib.values()) if isinstance(h_lib, dict) and h_lib else h_lib
+                partes = [f"margen={fila['margen_h']:.2f} h"]
+                if lib_max_h is not None:
+                    partes.append(f"lib_max={lib_max_h:.2f} h")
+                partes.append(f"sin_liberar={sum(fila['deficit_liberadas'].values())}")
+                if caso["ensayo"] == "referencia":
+                    partes.append(
+                        f"(base emparejada; delta_guardado={fila['delta_margen_guardado_h']:+.2f} h)"
+                    )
+                print(f"{caso['clave']}: {' '.join(partes)}", flush=True)
     if errores:
         raise SystemExit(f"{len(errores)} casos sin simular")
 

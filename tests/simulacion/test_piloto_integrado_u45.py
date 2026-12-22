@@ -612,3 +612,164 @@ def test_colapso_en_agosto_es_un_resultado_del_caso(monkeypatch):
     monkeypatch.setattr(fase2.fiab, "_simular_tarea_worker", colapsar)
     fila = fase2.simular_caso(fase2.casos()[0])
     assert fila["colapso_agosto"] and fila["margen_h"] is None
+
+
+def test_recorridos_planta_desagrega_cul01_y_grupo_espacial_lo_respeta():
+    import ensayar_fase2_huecos_u45 as fase2
+    import piloto_integrado_u45 as piloto
+
+    base = fase2.datos.load(piloto.COBERTURA_TURNO, pointer="/desplazamientos_u45")
+    planta = fase2.recorridos_enteros(base, "planta")
+    par = fase2.recorridos_enteros(base, "op20_op60")
+    dists_planta = planta["distancias_entre_recursos_m"]
+
+    assert "centro_culata" not in dists_planta
+    assert "centro_culata" in par["distancias_entre_recursos_m"]
+    for sz in fase2.SUBZONAS_CUL01:
+        assert dists_planta[sz][sz] == pytest.approx(8.0)
+        assert planta["tiempos_intra_celda_s"][sz] == base["tiempos_intra_celda_s"]["centro_culata"]
+    assert dists_planta["CUL-01-BRUTO"]["CUL-01-A"] == dists_planta["CUL-01-A"]["CUL-01-BRUTO"]
+    assert dists_planta["CUL-01-BRUTO"]["CUL-01-A"] > 40.0
+    assert dists_planta["CUL-01-A"]["CUL-01-CIERRES"] > 30.0
+    assert dists_planta[fase2.OP20][fase2.OP60_110] == pytest.approx(
+        2 * base["distancias_entre_recursos_m"][fase2.OP20][fase2.OP60_110]
+    )
+
+    rutas = {"CUL": (paso("CUL-01-BRUTO"), paso("CUL-01-A"), paso("CUL-01-CIERRES"))}
+    parque_cul = {"CUL-01-BRUTO": 1, "CUL-01-A": 1, "CUL-01-CIERRES": 1}
+    grupos = dict.fromkeys(parque_cul, "CUL")
+    motor_base = MotorPiloto(
+        rutas, parque_cul, Politica(), dotacion={"CUL": 1}, grupo_por_recurso=grupos,
+        fases=fases_reserva(rutas), cadenas={}, flota={}, plazas={},
+        ventana=(0, 100), desplazamientos=base, auditorias={},
+    )
+    motor_planta = MotorPiloto(
+        rutas, parque_cul, Politica(), dotacion={"CUL": 1}, grupo_por_recurso=grupos,
+        fases=fases_reserva(rutas), cadenas={}, flota={}, plazas={},
+        ventana=(0, 100), desplazamientos=planta, auditorias={},
+    )
+    assert motor_base._grupo_espacial("CUL-01-BRUTO") == "centro_culata"
+    assert motor_planta._grupo_espacial("CUL-01-BRUTO") == "CUL-01-BRUTO"
+    assert motor_planta._viaje_hacia["CUL-01-A"]["CUL-01-BRUTO"] == pytest.approx(
+        dists_planta["CUL-01-BRUTO"]["CUL-01-A"] / piloto.VELOCIDAD_PEATON_M_S
+    )
+    assert motor_planta._viaje_hacia["CUL-01-A"]["CUL-01-A"] == pytest.approx(
+        planta["tiempos_intra_celda_s"]["CUL-01-A"]
+    )
+
+
+def test_correctivo_tiene_prioridad_sobre_parada_fijada_preventiva():
+    import ensayar_fase2_huecos_u45 as fase2
+
+    rutas = {"CUL": (paso("a"), paso("b"), paso("c"))}
+    parque_3 = {"a": 1, "b": 1, "c": 1}
+    motor = MotorPiloto(
+        rutas,
+        parque_3,
+        Politica(
+            fallos=(
+                FalloExplicito("a", 0, 5.0, 50.0),
+                FalloExplicito("c", 0, 20.0, 10.0),
+            )
+        ),
+        dotacion=parque_3,
+        fases=fases_reserva(rutas),
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, 500),
+        desplazamientos={"tiempo_desplazamiento_mantenedor_ida_vuelta_s": 0.0},
+        auditorias={},
+        cobertura_mantenimiento={
+            "especialidades": {"mec": 1, "elec": 0, "poli": 0},
+            "reparto_mec": 1.0,
+        },
+        # Pedida en t=10 (antes que el correctivo de c en t=20), debe esperar a t=65.
+        paradas_fijadas=(("b", 0, 10.0, 20.0, True),),
+    )
+    motor.correr([det.Llegadas("CUL", 1, 0)], comprobar=True)
+    # Orden de finalización: a (55), c correctivo (65), b preventivo (85).
+    assert motor.fin_reparaciones == [55.0, 65.0, 85.0]
+    assert motor.paradas_hechas == [("b", 0, 10.0, 85.0, 20.0)]
+
+    # Si elec está libre y el correctivo en cola es mec, elec atiende el preventivo sin bloquear a mec.
+    motor_elec = MotorPiloto(
+        rutas,
+        parque_3,
+        Politica(
+            fallos=(
+                FalloExplicito("a", 0, 5.0, 50.0),
+                FalloExplicito("c", 0, 10.0, 10.0),
+            )
+        ),
+        dotacion=parque_3,
+        fases=fases_reserva(rutas),
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, 500),
+        desplazamientos={"tiempo_desplazamiento_mantenedor_ida_vuelta_s": 0.0},
+        auditorias={},
+        cobertura_mantenimiento={
+            "especialidades": {"mec": 1, "elec": 1, "poli": 0},
+            "reparto_mec": 1.0,
+        },
+        paradas_fijadas=(("b", 0, 15.0, 20.0, True),),
+    )
+    motor_elec.correr([det.Llegadas("CUL", 1, 0)], comprobar=True)
+    # b arranca enseguida con elec (15 -> 35); c espera a mec (55 -> 65).
+    assert motor_elec.paradas_hechas == [("b", 0, 15.0, 35.0, 20.0)]
+    assert motor_elec.fin_reparaciones == [35.0, 55.0, 65.0]
+
+    # El ensayo preventivo de Fase 2 marca todas sus paradas con preventivo=True.
+    caso_prev = next(c for c in fase2.casos() if c["ensayo"] == "preventivo")
+    paradas_prev = fase2.opciones_caso(caso_prev, _entradas()[1])["paradas_fijadas"]
+    assert paradas_prev and all(len(p) == 5 and p[4] is True for p in paradas_prev)
+
+
+def test_elegir_tecnico_libre_prioriza_elec_para_cualquiera():
+    rutas = {"CUL": (paso("a"),)}
+    motor = MotorPiloto(
+        rutas,
+        {"a": 1},
+        Politica(),
+        dotacion={"a": 1},
+        fases=fases_reserva(rutas),
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, 100),
+        desplazamientos={},
+        auditorias={},
+        cobertura_mantenimiento={
+            "especialidades": {"mec": 1, "elec": 1, "poli": 1},
+            "reparto_mec": 1.0,
+        },
+    )
+    assert motor._elegir_tecnico_libre("cualquiera") == "elec"
+    assert motor._elegir_tecnico_libre("mec") == "mec"
+    motor._mant_libres["elec"] = 0
+    assert motor._elegir_tecnico_libre("cualquiera") == "mec"
+    motor._mant_libres["mec"] = 0
+    assert motor._elegir_tecnico_libre("cualquiera") == "poli"
+    assert motor._elegir_tecnico_libre("mec") == "poli"
+    motor._mant_libres["poli"] = 0
+    assert motor._elegir_tecnico_libre("cualquiera") is None
+
+
+def test_instante_cierre_y_huella_fase2_reflejan_entradas_y_recorridos(monkeypatch):
+    import ensayar_fase2_huecos_u45 as fase2
+
+    assert len(fase2.casos()) == 27
+    cupos = fase2.ajuste.criterio_riesgo()["cupos_liberadas"]
+    fin_min_h = min(cupos.values()) / fase2.fiab.diseno.CADENCIA
+    fin_max_h = max(cupos.values()) / fase2.fiab.diseno.CADENCIA
+    cierre = fase2.INSTANTES_H["cierre"]
+    assert 5550.0 < cierre < fin_min_h < fin_max_h
+    assert cierre == pytest.approx(fin_min_h - fase2.DURACIONES_H[0], abs=0.01)
+
+    huella_base = fase2.huella_fase2()
+    centroides_mod = fase2._centroides_recorridos_planta()
+    centroides_mod["CUL-01-A"] = (centroides_mod["CUL-01-A"][0] + 5.0, centroides_mod["CUL-01-A"][1])
+    monkeypatch.setattr(fase2, "_centroides_recorridos_planta", lambda: centroides_mod)
+    assert fase2.huella_fase2() != huella_base
