@@ -938,12 +938,31 @@ de envíos firmes:
   [Daimler Truck, 2025](https://supplier.daimlertruck.com/fileadmin/user_upload/EN_Supplier_Load_Carrier_Guideline_LC_Management_Europe_11-2025.pdf))—
   y **se adopta un esquema híbrido en suelo**:
   1. *Flujo ordinario (`1:1` en `OP-IN`):* los bastidores vacíos generados tras
-     `L-04/05/06` (`CUL-01`, `TAP-01`, `WIP-CIG-1`) retornan por AGV hasta un
-     **carril de retorno cubierto en suelo en `OP-IN`** (`504 m²`; cabecera Este
-     sobre `TRUNK-MID1`, brecha `0,40 m`), se inspeccionan (con zona segregada de
-     dañados) y se cargan `1:1` al mismo camión de entrega con la contrapesada de
-     muelle, eliminando los `151.734` ciclos/año de retráctil sin ampliar la flota
-     AGV (`3` Al + `4` Fe).
+     `L-04/05/06` (`CUL-01`, `TAP-01`, `WIP-CIG-1`) vuelven en el mismo viaje de
+     AGV que trajo el lleno a un **carril de retorno cubierto en suelo en
+     `OP-IN`**, se inspeccionan y se cargan `1:1` en el camión de entrega con la
+     contrapesada de muelle, sin los `151.734` ciclos/año de retráctil. El
+     [replanteo](../scripts/distribucion_planta/replantear_op_in_u45.py)
+     (`replanteo-op-in-u45.json`) **cabe a `1` altura en los `504 m²`**: `56`
+     posiciones para los dos frentes de `26` llenos, `117` de vacíos (`39` por
+     familia, por encima de las `102` previstas con un camión `90 min` tarde),
+     `6` puestos de inspección y dañados y paso peatonal de `1,20 m` al norte. El
+     AGV llena cada calle de vacíos desde `TRUNK-MID1` y la contrapesada la vacía
+     por el oeste, sin coincidir en ella. El máximo por familia es de `28` vacíos
+     en hora y `35` con ese retraso; el carril admite `145 min` de retraso antes
+     de desbordar, así que el polígono `2` no hace falta en marcha normal. A
+     `2–3` alturas cabrían `234–351`, solo si se certifica el apilado.
+     Los anchos salen de la [NTP 434, 1998](https://www.cso.go.cr/legislacion/notas_tecnicas_preventivas_insht/NTP%20434%20-%20Superficies%20de%20trabajo%20seguras%20%28I%29.pdf)
+     (doble sentido, `2 × 1,2 + 1,40 = 3,8 m` en el pasillo central; peatones,
+     `1,20 m`) y de la separación lateral de `0,20 m` y de testero de `0,10 m` de
+     [AGILOX](https://www.agilox.net/media/agilox-ocf-datasheet-en.pdf). El
+     pasillo de vacíos se diseña con `3,5 m` y quedan `4,3 m` libres; la
+     contrapesada debe trabajar en `3,8 m` o menos con el bastidor de
+     `1,2 × 1,0 m` ([Linde E14–E20, 2025](https://www.linde-mh.com/media/Datasheets/EN_ds_e14_e20_1251_en_b_0825_view.pdf):
+     `3,42–3,54 m` con palé de `1,2 × 0,8 m` tomado a lo largo).
+     La flota sigue en `3` Al + `4` Fe **si al menos el `68,2 %` de los retornos
+     de aluminio se encadena con una recogida de `L-02`**
+     ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)).
   2. *Contingencia en cortes de `24–48 h`:* los `~327–654` vacíos acumulados sin
      recogida desbordan al **polígono `2`** cubierto libre al norte de `ALM-ENT`
      (`~380 m²` netos) y a los **huecos `5N` liberados por el consumo de `ALM-ENT`**

@@ -37,3 +37,25 @@ def test_los_portapiezas_obligan_a_cuatro_vehiculos_de_aluminio(red):
     cuatro = trafico.escenario(r, f, modo="alterno", portapiezas=True, al=4)["subflotas"]["TALLER_AL_HORIZ"]
     assert sin["ocupacion_vehiculos_pct"] < umbral < tres["ocupacion_vehiculos_pct"]
     assert cuatro["ocupacion_vehiculos_pct"] < umbral
+
+
+def test_el_vacio_vuelve_por_trunk_mid1_sin_usar_el_paso_de_carretilla(red):
+    r, f = red
+    # La puerta de 2 m entre OP-IN y ALM-ENT es el único punto de OP-IN fuera de TRUNK-DIV-W.
+    puerta = {p for puntos, _ in r.ports[trafico.op_in.OP_IN] for p in puntos} - r.points["TRUNK-DIV-W"]
+    rutas = trafico.rutas_de(r, f["base"], vacios=True)
+    assert len(puerta) == 1
+    for fid in trafico.CON_VACIO:
+        visitados = {n for nodos, _ in rutas[fid] for n in nodos}
+        assert r.acceso["vacios"] in visitados and not puerta & visitados
+
+
+def test_tres_vehiculos_de_aluminio_bastan_solo_si_se_encadena_el_vacio(red):
+    r, f = red
+    carga = trafico.carga_con_vacios(r, f)
+    al = "TALLER_AL_HORIZ"
+    assert carga["sin_encadenar"][al]["activos_necesarios"] == f["activos"][al] + 1
+    assert carga["encadenado"][al]["activos_necesarios"] == f["activos"][al]
+    assert 0 < carga["parte_minima_encadenada_al_pct"] < 100
+    uso = trafico.escenario(r, f, modo="alterno", vacios=True, encadenar=True)["subflotas"][al]
+    assert uso["ocupacion_vehiculos_pct"] < 85
