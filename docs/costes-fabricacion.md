@@ -1200,8 +1200,10 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   **adoptado** de `180` bastidores adicionales de culata / `188` de tapa / `130`
   de cigüeñal que cubre dos cortes de `48 h` en cualquier fecha con cero pérdida;
   como contraste, `105` bastidores/familia costaban `412.738,20 €` solo para
-  `j30`/`j200`, y el esquema de retráctiles queda sujeto a resolver quién mueve
-  los vacíos de preforma), formación inicial única y carga temporal de arranque de ingeniería.
+  `j30`/`j200`; con el carril de retorno en `OP-IN` y `1+3` retráctiles no se
+  añaden equipos ni nómina en base, quedando como contingencia el 3.º conductor
+  residual —`+20.400 €` contrapesada y `+117.322,80 €/año` en nómina con
+  absentismo— si el re-ensayo de muelles rebasa el `80 %`), formación inicial única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
   y cunas específicas de culata, implantación/obra/integración específica P06,

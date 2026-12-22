@@ -915,22 +915,52 @@ de envíos firmes:
   existencias, sin bastidores metálicos; como contraste, `105` bastidores/familia
   y `412.738,20 €` solo cubrían las fechas `j30`/`j200`; ninguno de estos niveles
   se ha re-simulado en años completos del DES).
-- *Carga de retráctiles (`#/retractiles`):* los `150.000` ciclos/año de
-  retornables de `ALM-ENT` son todos vacíos de terminado del cliente (los
-  `150.000` de `ALM-PT` son producto terminado lleno). Al moverlos a `ALM-PT`,
-  la carga pasa de `1,25 / 0,88` a `0,65 / 1,75` puestos equivalentes (ENT / PT):
-  **`2+2`** (`87,7 %` teórico, `90,3 %` en DES en `ALM-PT`) y **`pool 4`**
-  (`92,3 %` / `86,3 %`) incumplen el umbral del `85 %`. El traslado **solo es
-  viable sin añadir equipos ni conductores con reparto `1+3`** (`1` ENT + `3` PT;
-  `66,9 / 60,1 %` en factor `1,0` y `83,7 / 75,2 %` en factor `1,25`), manteniendo
-  relevo y reserva ([servicio de manutención](servicio-manutencion.md)). Queda
-  abierta la limitación de los `151.734` ciclos/año de **vacíos de preforma**
-  (no incluidos en el dimensionado de retráctiles): si los mueve la retráctil,
-  exigiría `2+3` (`+1` retráctil y `+1` conductor/turno).
+- *Carga de retráctiles y gestión consensuada de vacíos de preforma (`#/retractiles`):*
+  los `150.000` ciclos/año de retornables de `ALM-ENT` son todos vacíos de
+  terminado del cliente (los `150.000` de `ALM-PT` son producto terminado lleno).
+  Al moverlos a `ALM-PT`, la carga pasa de `1,25 / 0,88` a `0,65 / 1,75` puestos
+  equivalentes (ENT / PT): **`2+2`** (`87,7 %` teórico, `90,3 %` en DES en `ALM-PT`)
+  y **`pool 4`** (`92,3 %` / `86,3 %`) incumplen el umbral del `85 %`. El traslado
+  **se adopta con reparto `1+3`** (`1` ENT + `3` PT; `66,9 / 60,1 %` en factor `1,0`
+  y `83,7 / 75,2 %` en `1,25`), manteniendo relevo, reserva y una **regla de respaldo
+  cruzado** `ALM-PT → ALM-ENT` (`120 s` de traslado) únicamente ante doble avería
+  simultánea que deje parada la retráctil de `ALM-ENT`.
+  Respecto a los `~75.867` bastidores vacíos/año de preforma (`151.734` ciclos/año
+  no incluidos en el modelo de retráctiles), **se descarta subirlos a `ALM-ENT 5N`
+  (`2+3`)** —inviable por espacio con `180/188/130` (`39` huecos libres frente a
+  `66–90` vacíos en tránsito) y contrario a la práctica OEM/Tier-1
+  ([Bosch SLM 6.0, 2024](https://assets.bosch.com/media/global/bosch_group/purchasing_and_logistics/information_for_business_partners/downloads/logistics_docs/supplier-manual.pdf);
+  [VW, 2021](https://agr.auto/purchase/Verpackungs-_und_Behaelterregeln_von_Volkswagen.pdf);
+  [Mercedes-Benz, 2025](https://docmaster.supplier.mercedes-benz.com/DMPublic/en/doc/ALD00001049.2025-02.EN.pdf);
+  [Daimler Truck, 2025](https://supplier.daimlertruck.com/fileadmin/user_upload/EN_Supplier_Load_Carrier_Guideline_LC_Management_Europe_11-2025.pdf))—
+  y **se adopta un esquema híbrido en suelo**:
+  1. *Flujo ordinario (`1:1` en `OP-IN`):* los bastidores vacíos generados tras
+     `L-04/05/06` (`CUL-01`, `TAP-01`, `WIP-CIG-1`) retornan por AGV hasta un
+     **carril de retorno cubierto en suelo en `OP-IN`** (`504 m²`; cabecera Este
+     sobre `TRUNK-MID1`, brecha `0,40 m`), se inspeccionan (con zona segregada de
+     dañados) y se cargan `1:1` al mismo camión de entrega con la contrapesada de
+     muelle, eliminando los `151.734` ciclos/año de retráctil sin ampliar la flota
+     AGV (`3` Al + `4` Fe).
+  2. *Contingencia en cortes de `24–48 h`:* los `~327–654` vacíos acumulados sin
+     recogida desbordan al **polígono `2`** cubierto libre al norte de `ALM-ENT`
+     (`~380 m²` netos) y a los **huecos `5N` liberados por el consumo de `ALM-ENT`**
+     durante el corte (recuperación posterior sin simular con `1+3`).
+  3. *Conductores residuales y requisitos pendientes:* se mantienen **`2` conductores
+     residuales** de forma provisional, condicionados a re-simular los muelles con
+     el intercambio completo `1:1` en `IN` y `OUT` y a replantear el carril de
+     `81–102` posiciones en `OP-IN`; si el uso supera el `80 %` en `S4`, se activa
+     el **3.º conductor residual** (`+20.400 €` contrapesada y `+117.322,80 €/año`
+     en nómina, más económico y versátil que `2+3`). En compra y seguridad se exige
+     placa de carga y apilabilidad certificada (`1` altura en suelo hasta certificar;
+     `≤ 3` alturas según [NTP 1112](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/32-serie-ntp-numeros-1101-a-1135-ano-2018/ntp-1.112-seguridad-en-el-almacenamiento-de-materiales-mediante-paletizado-y-apilado-sobre-el-suelo);
+     prohibido mover pilas de `3–5` bastidores como bloque con horquilla salvo
+     diseño certificado según [HSE HSG246](https://www.hse.gov.uk/pubns/books/hsg246.htm)),
+     retirada contractual `1:1` e interfaz AGV–`OP-IN` segregada de peatones.
 - *Cruces y limpieza:* evita cruzar `TRUNK-DIV-W` con vacíos procedentes de
   `OP-OUT`, y exige segregar físicamente y señalizar la zona de vacíos
   (inspección y acondicionamiento) respecto al producto terminado limpio; el
-  efecto en los muelles de recibir vacíos por la zona de salida queda sin simular.
+  efecto en los muelles de recibir vacíos por la zona de salida queda pendiente
+  del citado re-ensayo de muelles.
 
 ### Jornada punta del frente oeste U-45-COM
 

@@ -124,10 +124,15 @@ retornables pasan de `ALM-ENT` a `ALM-PT` (`0,65 / 1,75` puestos equivalentes):
 - **`1+3`** (`1` en `ALM-ENT` + `3` en `ALM-PT`, conservando `4` retráctiles
   activas, `1` reserva y `4` conductores/turno) cumple `<= 85 %` en factor `1,0`
   (`66,9 / 60,1 %`) y `1,25` (`83,7 / 75,2 %`) tanto en gaussiana como en
-  Poisson, con relevo y reserva obligatorios; deja una sola retráctil en
-  `ALM-ENT` (espera máxima `2,8–3,1 h`, sin comprobar impacto en líneas).
-- **Limitación abierta (vacíos de preforma):** el dimensionado de retráctiles no
-  incluye los `151.734` ciclos/año de vacíos de preforma en `ALM-ENT`. Si
-  también los mueve la retráctil, `2+2` (sin traslado) subiría al `96,9 %` y
-  `1+3` (con traslado) se saturaría, exigiendo **`2+3`** (`+1` retráctil y `+1`
-  conductor/turno: `65,9 / 60,1 %` en `1,0` y `82,3 / 75,2 %` en `1,25`).
+  Poisson, con relevo, reserva y **respaldo cruzado excepcional**
+  `ALM-PT → ALM-ENT` (`120 s` de traslado) únicamente ante doble avería
+  simultánea para mitigar el punto único de fallo de `ALM-ENT` (espera máxima
+  `2,8–3,1 h`, sin comprobar impacto en líneas).
+- **Vacíos de preforma (`151.734` ciclos/año, solución adoptada):** se sacan de
+  `ALM-ENT 5N` a un **carril de retorno cubierto en suelo en `OP-IN`** (intercambio
+  `1:1` por contrapesada de muelle, retorno por AGV a cabecera Este de `OP-IN` y
+  desbordamiento excepcional a polígono `2` y huecos liberados de `ALM-ENT` en
+  cortes de `24–48 h`), descartando `2+3`. Se mantienen `2` conductores residuales
+  provisionalmente; si el re-ensayo de muelles con intercambio `1:1` completo en
+  `IN` y `OUT` supera el `80 %` en `S4`, se activa el **3.º conductor residual**
+  ([distribución en planta](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)).
