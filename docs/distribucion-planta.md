@@ -771,8 +771,13 @@ para proveedores europeos.
 usa el tránsito más 2 días y, ante una parada imprevista del cliente final, pide al
 proveedor guardar la mercancía salvo la que ya viaja. ZF tampoco cambia lo que está en
 tránsito. Con cualquiera de esos plazos, los envíos de las primeras 24–48 h ya son
-firmes, así que las 6–8 h de la regla son más exigentes que lo habitual en estos
-manuales. Las órdenes pueden transmitirse con el formato
+firmes, así que las 6–8 h de la regla anterior resultan más exigentes que lo habitual en
+estos manuales. **Revisión de contingencia:** el [plan único de emergencias](criterio-modelado-evaluacion.md#plan-único-de-emergencias-y-contingencias-iatf-16949-6123)
+funciona asumiendo como firmes las primeras `24–48 h` de envíos (recibiéndolos en
+`ALM-ENT` y las cuatro esperas de pesados del patio y reteniendo en origen los envíos
+posteriores a esa ventana); el aviso en `6–8 h` queda como objetivo de comunicación
+temprana, no como condición obligatoria de cancelación. Las órdenes pueden transmitirse
+con el formato
 [VDA 4984](https://www.vda.de/en/news/publications/publication/4984---data-transfer-of-delivery-instructions-v3.0-2022-03).
 
 El horario de cinco citas no cambia. En marcha normal, la entrega que cubre el
@@ -866,7 +871,9 @@ adicional tras cada cancelación, que no está ensayado.
 **Compromisos que habría que acordar.** El cálculo los supone y no los
 demuestra:
 
-- Con el proveedor, responder a la autorización en 6–8 h y enviar solo lotes
+- Con el proveedor, recibir avisos de incidencia en `6–8 h` como objetivo de
+  coordinación temprana —manteniendo la operatividad del plan de emergencias con
+  las primeras `24–48 h` de envíos ya firmes— y enviar solo lotes
   con la tracción ya aceptada. Un laboratorio externo declara
   [unos 3 días laborables](https://besgroup.com/services/testing/destructive-testing/mechanical-testing/tensile-testing/)
   para ese ensayo, más que la reserva completa.

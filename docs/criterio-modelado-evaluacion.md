@@ -1134,8 +1134,37 @@ trabajan. La frecuencia la fija el plan de mantenimiento.
 La norma IATF 16949 pide planes de contingencia para el fallo de equipos clave y
 probarlos periódicamente (§6.1.2.3, en las
 [interpretaciones de noviembre de 2025](https://www.iatfglobaloversight.org/wp/wp-content/uploads/2025/11/IATF-16949-SIs-Nov-2025.pdf)).
-No fija estas soluciones. El efecto de una avería en `ALM-ENT` está en la
+No fija estas soluciones. Para `TAP-03` se mantienen las tres medidas anteriores
+(repuestos críticos, lavado alternativo en `CUL-03` y lavado externo); una segunda
+lavadora de tapas solo se reconsidera si la cualificación física demuestra que
+`CUL-03` no puede dejar limpias las tapas (sin dato publicado para este uso,
+declarado como limitación). El efecto de una avería en `ALM-ENT` está en la
 [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
+
+#### Plan único de emergencias y contingencias (IATF 16949 §6.1.2.3)
+
+Se consolidan en un único marco las respuestas ante fallos de equipos clave,
+suministros comunes, falta de personal y cortes de preformas. Fuera del horario
+diurno (`08:00–16:00`), el **coordinador de turno** ejerce la primera autoridad
+de contención y activa el escalado a Dirección de planta, Mantenimiento,
+Calidad o Planificación/Compras según el alcance.
+
+| Incidencia | Quién decide y escala | Plazo de decisión / activación | Qué se protege primero y respuesta |
+| --- | --- | --- | --- |
+| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | Diagnóstico en `≤ 1 h`; `OP-20-RES` produciendo piezas buenas en **`< 8 h`** | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. |
+| Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad (+ Compras si `> 50 h`) | Repuestos propios para reparar en `≤ 24 h`; respaldo en `CUL-03` listo en **`< 8 h`**; aviso a lavado externo si reparación prevista `> 50 h` | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar hasta el `62 %` de tapa a `CUL-03` (cualificado) y activar lavado externo homologado si supera `50 h`. Segunda lavadora solo si `CUL-03` no cumple limpieza. |
+| Fallo de aire comprimido | Coordinador de turno + Mantenimiento | Conmutación automática/inmediata (`< 15 min`) al compresor de reserva | Proteger la continuidad conjunta de las tres familias y la `CMM` (`SUP-03`). Conmutar al compresor de reserva `N+1` ([aire comprimido](inventario-equipos-comerciales.md#aire-comprimido-y-reserva-de-compresores)); si cae la red completa, parada ordenada de CNC y `CMM` antes de bajar de `5,5 bar`. |
+| Corte eléctrico | Coordinador de turno + Mantenimiento + Calidad | Respaldo SAI inmediato (`0 s`); evaluación de lotes térmicos antes de reanudar | Proteger primero controles CNC/PLC/servidores/`SUP-03`, refrigeración y descarga segura de `OP-70`, control/registro térmico de `OP-80` y seguridad/PCI (`OP-90` CBN). Retener piezas templadas sin revenir y cestas interrumpidas; recuperar en el orden fijado en [protección eléctrica](inventario-equipos-comerciales.md#protección-ante-corte-eléctrico-y-orden-de-recuperación). |
+| Fallo de fluidos (`SUP-05-06`) | Coordinador de turno + Mantenimiento + Calidad | Aislamiento inmediato del circuito afectado (`≤ 30 min`) | Proteger las familias no afectadas gracias a los **tres circuitos separados** (taladrina Al, taladrina Fe, aceite CBN). Detener solo las máquinas del circuito averiado, contener fugas/contaminación y verificar calidad/limpieza al reanudar. |
+| Falta de personal (bajas puntuales o causa común) | Coordinador de turno + RR. HH. / Mandos | Reasignación al inicio del turno (`≤ 15 min`); escalado si persiste `> 1` turno | Proteger las estaciones cuello y seguridad térmica (`OP-20/60/110` nunca `< 3` en `3+3`; `OP-70/80/90` solo personal habilitado). Aplicar reservas del rol, cesiones con **competencia verificada** y relevistas habilitados ([plantilla](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia)); si no se cubre la admisión, priorizar la familia más atrasada frente al cupo y programar recuperación en turno o mantenimiento fuera de producción sin incumplir jornada. |
+| Falta de preformas / corte de proveedores | Planificación + Compras + Coordinador de turno | Aviso inmediato al detectar retraso; gestión asumiendo las primeras **`24–48 h` de envíos ya firmes** | Proteger el flujo continuo con la reserva de `ALM-ENT` y la reserva de cliente (`325` bastidores/familia en `ALM-PT`). El plan opera sin exigir cancelación en `6–8 h`: lo firme/en tránsito de `24–48 h` se absorbe en patio/esperas y `ALM-ENT`, reteniendo en origen los envíos posteriores ([regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)). |
+
+**Pruebas y revisión periódica (IATF 16949 §6.1.2.3):** el plan debe **probarse
+periódicamente** (conmutación semanal de `OP-20-RES`, pruebas del compresor de
+reserva y SAI, simulacro de desvío `TAP-03 → CUL-03` y verificación de matriz de
+competencias) y **revisarse al menos una vez al año** (y tras cada incidencia
+grave o cambio de equipo/proveedor) por Dirección de planta, Mantenimiento,
+Calidad y Planificación.
 
 #### Refuerzo de mantenimiento adoptado
 
