@@ -920,11 +920,11 @@ Valladolid, no los de la fábrica. Así funcionan los programas de entrega consu
   comprometerse hasta reunir esa reserva.
 - *Espacio.* Con 214 bastidores el pico simulado es de 700 por familia. Con 325 no
   pasaría de 811, la mitad de los 1.620 huecos de `ALM-PT`.
-- *Condición de agosto.* Todo lo anterior supone que el cliente no recoge del 1 al 21
-  de agosto. Si recogiera, los 1.406 bastidores del
-  [cierre](definicion-emplazamiento.md#almacenamiento) más 214 llenarían justo los
-  1.620 huecos, y con 325 no cabrían. Hay que confirmar ese cierre con el cliente,
-  porque las condiciones citadas no lo dan por supuesto.
+- *Condición de agosto.* Todo lo anterior supone la
+  [parada conjunta](definicion-emplazamiento.md#almacenamiento) del 1 al 21 de agosto,
+  que debe quedar firmada con el cliente porque las condiciones citadas no la dan por
+  supuesta. Si el cliente recoge esos días, la reserva de cierre va a un almacén
+  externo.
 
 #### Parada de fin de semana y festivos
 

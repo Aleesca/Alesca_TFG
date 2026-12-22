@@ -86,15 +86,27 @@ que contiene cajas exteriores, sensibilidades y requisitos simultáneos.
 
 ## Almacenamiento
 
-El cierre BASE del 1 al 21 de agosto del calendario de estudio afecta a
-producción, preformas y expedición de forma distinta. Se adopta para el
-estudio suspender recepción y expedición durante el cierre, sujeto a que
-proveedores y cliente acuerden ese calendario. La expedición continua se
-mantiene como sensibilidad; el dimensionado vigente de `ALM-PT` (`1.607`
-bastidores por familia, `1.620` huecos dibujados) y la caja de `44.151,20 m²`
-de `U-45` comercial responden a esa sensibilidad de expedición continua en
-agosto como reserva robusta de espacio, mientras la regla adoptada para el
-estudio sigue siendo suspender recepción y expedición. La
+**Agosto tiene un solo escenario: parada conjunta del 1 al 21.** La fábrica no
+produce, los proveedores no entregan y el cliente no recoge. El calendario de cierre
+se firma con el contrato y se comunica al empezar cada año. Es la base de los plazos,
+de la reserva de 325 bastidores por familia y de los costes.
+
+Si el cliente mantiene sus recogidas, esa reserva ya no cabe: 1.406 bastidores de
+cierre y 325 de protección suman 1.731 por familia, 111 más que los `1.620` huecos de
+`ALM-PT`. En ese caso se contrata un almacén externo (3PL) para la reserva de cierre,
+en un lugar abierto en agosto y aceptado por el cliente. Así lo piden manuales de
+proveedores como los de
+[Antolín](http://www.antolin.com/sites/default/files/slm-01_supplier_logistics_manual_0.pdf)
+(§3.5), que exige validarlo un mes antes y a cargo del proveedor, y
+[ETO](https://www.etogruppe.com/images/downloads/Lieferantendokumente/LP-060-Global_Logistics_Standards_GLS-V04-EN.pdf)
+(§5.10), que además rechaza las entregas anticipadas sin acuerdo. El coste del 3PL no
+está en la base. Como orden de magnitud, [3PL Spain](https://3plspain.com/es/tarifas/)
+publica 15 € por europalé y mes, con otros 15 € de manipulación; los bastidores de la
+planta no son europalés y exigen oferta.
+
+El tamaño de `ALM-PT` (`1.607` bastidores por familia) y la caja de `44.151,20 m²` de
+`U-45` comercial proceden de una sensibilidad anterior con expedición continua en
+agosto y dos entregas de protección. Se conservan como holgura de espacio. La
 [jornada punta](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
 dimensiona los viajes y los intercambios de vacíos. El balance de cierre usa
 `data/emplazamiento/resultados/reserva-cierre.json#/escenarios` para
@@ -103,8 +115,8 @@ para los huecos.
 
 | Corriente | Condición de acopio y rearranque |
 |---|---|
-| Terminado con expedición durante el cierre | En 249 jornadas de expedición, 14 coinciden con el cierre. Preparar 16.868 piezas por familia (1.406 bastidores) antes de parar. Con dos entregas de protección, el máximo conjunto es 1.607 bastidores por familia, frente a 1.620 huecos dibujados en `ALM-PT`. Quedan 13 huecos por familia. Sostener los turnos de expedición y coordinar la recogida de sus retornables aunque producción esté cerrada. |
-| Terminado con expedición suspendida | En 235 jornadas, el pico medio redondeado es 107 bastidores por familia en las citas ordinarias. El cierre no genera reserva de expedición. Con el calendario del cliente, reunir al menos 214 bastidores por familia antes de la primera entrega, con 325 como objetivo para cubrir una avería temprana de 24 h ([entregas](criterio-modelado-evaluacion.md#entregas-al-cliente)), y confirmar la primera carga contra saldo liberado. |
+| Terminado con expedición durante el cierre (sensibilidad) | En 249 jornadas de expedición, 14 coinciden con el cierre. Preparar 16.868 piezas por familia (1.406 bastidores) antes de parar. Con dos entregas de protección, el máximo conjunto es 1.607 bastidores por familia, frente a 1.620 huecos dibujados en `ALM-PT`. Quedan 13 huecos por familia. Sostener los turnos de expedición y coordinar la recogida de sus retornables aunque producción esté cerrada. |
+| Terminado con expedición suspendida (adoptado) | En 235 jornadas, el pico medio redondeado es 107 bastidores por familia en las citas ordinarias. El cierre no genera reserva de expedición. Con el calendario del cliente, reunir al menos 214 bastidores por familia antes de la primera entrega, con 325 como objetivo para cubrir una avería temprana de 24 h ([entregas](criterio-modelado-evaluacion.md#entregas-al-cliente)), y confirmar la primera carga contra saldo liberado. |
 | Preformas | Mantener el ciclo normal de reposición hasta el cierre. En el [balance](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta) quedan entonces al menos 145 bastidores liberados de culata, 146 de tapa y 139 de cigüeñal (`reposicion-consumo-real-u45.json#/existencias_al_parar_en_agosto`). Los envíos autorizados para las primeras citas tras el cierre esperan en origen y llegan al reabrir. No hace falta acopio adicional. Si se para solo con una jornada (109), la reserva se recupera en 2 días, con entregas de hasta 26 bastidores (`reposicion-consumo-real-u45.json#/rearranque_con_proteccion`). Si en cambio llegan 108 bastidores diarios durante las 14 fechas de la sensibilidad, se acumulan 1.512 adicionales por familia sin consumo. Ya culata sola rebasa los 1.280 huecos de `ALM-ENT` antes de sumar el saldo inicial, otras familias o vacíos. Acordar pausa o retención en origen con el proveedor y reponer por consumo, sin concentrar las entregas omitidas al abrir. |
 | Retornables | Coordinar la última recogida de vacíos de preforma antes del cierre y la primera al abrir. Los de terminado siguen el calendario de expedición. Si retornan 101 bastidores/día durante 14 días sin consumo ni retirada, se acumulan 1.414 por familia aun partiendo de cero, frente a los 201 huecos previstos. Con expedición durante el cierre, aplazar la devolución al cliente o pactar un circuito de recogida que sostenga el saldo. |
 
