@@ -889,42 +889,49 @@ asigna la devolución a quien tenga a su cargo el transporte, así que se
 incluye en ese contrato. El balance no ensaya viajes sin retirada. En el pico,
 26 vacíos sin recoger superarían el espacio (661 + 26 frente a 673).
 
-**Traslado de vacíos de terminado a `ALM-PT` (adoptado en principio tras la prueba conjunta, pendiente de balance y de carga de retráctiles).**
-Los `603` bastidores vacíos de producto terminado ocupaban `ALM-ENT` (donde solo
-quedaban `12` posiciones libres en la base previa), mientras `ALM-PT` emplea como
-máximo `811` de sus `1.620` huecos por familia (`2.427` huecos libres totales).
-Como la [prueba conjunta](criterio-modelado-evaluacion.md#prueba-conjunta-22-años-simulados)
-(`prueba-conjunta-u45.json#/casos/preformas_2x48h_4+3_s20263021`) **no cubre dos
-cortes de preformas de `48 h`** (`129` cigüeñales sin liberar, margen `−16,56 h`),
-se adopta en principio trasladar los `603` vacíos a una zona físicamente separada
-de `ALM-PT`, condicionado a confirmar dos puntos antes de su ejecución:
+**Traslado de vacíos de terminado a `ALM-PT` (recalculado tras la prueba conjunta).**
+[`evaluar_traslado_vacios_alm_pt_u45.py`](../scripts/simulacion/evaluar_traslado_vacios_alm_pt_u45.py)
+(`data/fabricacion/resultados/traslado-vacios-alm-pt-u45.json`, claves `/alm_pt`,
+`/reposicion` y `/retractiles`) evalúa trasladar los `603` bastidores vacíos de
+terminado desde `ALM-ENT` (donde solo quedaban `12` posiciones libres en la base
+previa) a una zona físicamente separada de `ALM-PT`, sobre las tres semillas de
+`4+3` al `98,0 %` en `#/contraste_crn` y `24` réplicas `S4` de muelles con `48 h`
+de envíos firmes:
 
-- *Espacio, existencias y balance de reposición:* trasladar los `603` vacíos deja
-  más de `1.800` huecos libres en `ALM-PT` y libera `603` posiciones en `ALM-ENT`.
-  La estimación inicial de `30–40` bastidores de preformas por familia (`360–480`
-  piezas; `118.000–157.000 €` a los [precios de referencia](costes-fabricacion.md#precio-de-la-preforma-conformada-a-salida-de-fábrica-nivel-3))
-  recupera por cálculo analítico `13,2–17,6 h` (`2 × 360..480 / 54,5`, suponiendo
-  reposición completa entre cortes) y deja el margen en `−3,4` a `+1,1 h`,
-  insuficiente para cubrir además la cota semanal de `20,9 h`. Para no perder
-  admisión en los dos cortes harían falta unos **`114` bastidores por familia**
-  bajo cortes de `25 h` (`25 × 54,5 / 12 ≈ 113,5`; orden de magnitud **`~448.000 €`**
-  a precios base) o **`~123` bastidores/familia** bajo las `27,1 h` del balance
-  `S4`. La cifra definitiva exige recalcular conjuntamente el balance de reposición
-  con cortes y envíos firmes (y cualquier año simulado adicional requiere aprobación).
-- *Carga de retráctiles (límite crítico a verificar):* en la base actual con `2+2`
-  retráctiles tripuladas (`colas-manutencion-u45.json`), `ALM-ENT` trabaja al
-  `64,35 %` y `ALM-PT` al `44,99 %` ([servicio de manutención](servicio-manutencion.md)).
-  Sin embargo, [`dimensionar_intralogistica_u45.py`](../scripts/simulacion/dimensionar_intralogistica_u45.py)
-  asigna `150.000` ciclos/año de retornables a `ALM-ENT` y otros `150.000` a
-  `ALM-PT`: trasladar esa carga adicional a `ALM-PT` elevaría la ocupación teórica
-  de sus dos retráctiles al **`87,17 %`** (por encima del umbral del `85 %` antes
-  de pausas y averías). Por ello, el traslado queda condicionado a recalcular las
-  misiones y comprobar una redistribución de las cuatro retráctiles, sus cruces y
-  relevos.
+- *Espacio (`#/alm_pt` y `#/reposicion`):* `ALM-PT` pasa a `3.036` de `4.860`
+  huecos (`62,5 %`, `1.820` libres tras `4` de transferencia), **condicionado a
+  la parada conjunta de agosto** (sin ella harían falta `5.424` y no cabría).
+  `ALM-ENT` pasa de `673` a `1.276` huecos disponibles netos de P&D.
+- *Existencias adicionales (`#/reposicion`):* la estimación inicial de `30–40`
+  bastidores/familia (`117.925–157.234 €`) **no cubre** dos cortes de `48 h`
+  (`20,3–32,8 h` perdidas en `j30`/`j200` y `63,4–69,6 h` en el peor momento).
+  Para **cero pérdida de admisión** en las fechas de la prueba conjunta (`j30` y
+  `j200`) hacen falta **`105` bastidores/familia** (`ALM-ENT` `976` / `1.054` con
+  envíos firmes `<= 1.276`, inmovilizado **`412.738,20 €`**; `91` bastidores/familia
+  deja `0–5,94 h`, dentro del resto de `6,18 h`). Para **cero pérdida en cualquier
+  fecha del año** (cortes separados al menos `15` jornadas), el reparto simétrico
+  de `188` desborda `ALM-ENT` con envíos firmes (`1.303 > 1.276`, tope `179`),
+  pero el reparto asimétrico **`180` culata / `188` tapa / `130` cigüeñal** logra
+  `0 h` perdidas, cabe en `ALM-ENT` (`1.159` / `1.237 <= 1.276`, y `1.224` ante
+  avería de `48 h` con respaldo) con un inmovilizado de **`632.846,16 €`** (valor
+  de existencias, sin bastidores metálicos; ninguno de estos niveles se ha
+  re-simulado en años completos del DES).
+- *Carga de retráctiles (`#/retractiles`):* los `150.000` ciclos/año de
+  retornables de `ALM-ENT` son todos vacíos de terminado del cliente (los
+  `150.000` de `ALM-PT` son producto terminado lleno). Al moverlos a `ALM-PT`,
+  la carga pasa de `1,25 / 0,88` a `0,65 / 1,75` puestos equivalentes (ENT / PT):
+  **`2+2`** (`87,7 %` teórico, `90,3 %` en DES en `ALM-PT`) y **`pool 4`**
+  (`92,3 %` / `86,3 %`) incumplen el umbral del `85 %`. El traslado **solo es
+  viable sin añadir equipos ni conductores con reparto `1+3`** (`1` ENT + `3` PT;
+  `66,9 / 60,1 %` en factor `1,0` y `83,7 / 75,2 %` en factor `1,25`), manteniendo
+  relevo y reserva ([servicio de manutención](servicio-manutencion.md)). Queda
+  abierta la limitación de los `151.734` ciclos/año de **vacíos de preforma**
+  (no incluidos en el dimensionado de retráctiles): si los mueve la retráctil,
+  exigiría `2+3` (`+1` retráctil y `+1` conductor/turno).
 - *Cruces y limpieza:* evita cruzar `TRUNK-DIV-W` con vacíos procedentes de
   `OP-OUT`, y exige segregar físicamente y señalizar la zona de vacíos
-  (inspección y acondicionamiento) respecto al producto terminado limpio para
-  impedir confusiones o contaminación.
+  (inspección y acondicionamiento) respecto al producto terminado limpio; el
+  efecto en los muelles de recibir vacíos por la zona de salida queda sin simular.
 
 ### Jornada punta del frente oeste U-45-COM
 
