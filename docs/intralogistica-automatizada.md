@@ -53,7 +53,10 @@ Este accesible de `SUP-01-07-OP-IN`** (`x = 42,0..42,4 m`, eje `TRUNK-MID1` en
 `(44,9; 82,4 m)`) valida sin hojas `BR-*` y reduce **`L-01`** de `29,23 m` a
 **`3,17 m`** (`3,57 m` contando la brecha de `0,40 m`, `-0,0866` eq. en `Al`) y
 **`L-03A`** de `58,20 m` a **`25,80 m`** (`26,20 m` con brecha, `-0,0538` eq. en
-`Fe`), sacando ambos flujos de `TRUNK-DIV-W` y del cruce `CR-U-COM-02`.
+`Fe`), sacando ambos flujos de `TRUNK-DIV-W` y del cruce `CR-U-COM-02`. **No se
+adopta**: esa cabecera la ocupa el
+[carril de retorno de vacíos de preforma](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta),
+y los llenos se siguen tomando desde `TRUNK-DIV-W`.
 
 ### Condición de candidato en `ALM 5N` y límites en `OP-80` y `CUL-01`
 
@@ -229,11 +232,24 @@ min del cambio de turno. Resultados (`escenarios/*`):
   Con el mismo modo de circulación, `TALLER_AL_HORIZ` pasa de **`77,95 %`**
   (`alterno_od`) a **`86,80 %`** con 3 activos (`alterno_portapiezas_al3`,
   supera el tope del 85 %), y baja a **`65,18 %`** con 4 activos
-  (`alterno_portapiezas_al4`) y **`65,71 %`** en el escenario completo
+  (`alterno_portapiezas_al4`) y **`65,70 %`** en el escenario completo
   (`alterno_completo_al4`), mientras `TRUNK-SEP-FE` pasa de una presencia de
   vehículos del `32,91 %` al `47,36 %` del horizonte. El **4.º activo de
   aluminio es condicional** a incorporar el circuito de retorno de portapiezas
   vacíos; no modifica aún la flota base de 3 activos ni P08.
+- **Retorno de vacíos de preforma a la cabecera Este de `OP-IN`
+  (`retorno_vacios_preforma`).** El vacío vuelve en el mismo viaje que repartió
+  el lleno, por `TRUNK-MID1` y sin usar el paso de carretilla de `2,0 m`. Si el
+  AGV vuelve después sin carga, la subflota Al sube a `2,546` equivalentes y
+  pediría un 4.º activo (límite con 3: `2,499`). Si encadena la entrega del vacío
+  con la siguiente recogida de `L-02`, baja a `2,477`: **bastan `3` Al y `4` Fe
+  encadenando al menos el `68,2 %` de los retornos de aluminio**, regla que debe
+  aplicar el gestor de flota. En simulación, Al trabaja al `83,07 %` sin encadenar
+  (`alterno_vacios_al3`) y al `80,19 %` encadenando
+  (`alterno_vacios_encadenados_al3`). `TRUNK-MID1` no se congestiona: su
+  presencia de vehículos pasa del `20,6 %` al `24,6 %` y al `17,7 %`,
+  respectivamente. Con los portapiezas vacíos sigue haciendo falta el 4.º activo
+  de aluminio (`67,42 %`, `alterno_vacios_encadenados_completo_al4`).
 - **Retención dominante y supuesto conservador en `CR-05`.** Entre las rutas
   actuales, **solo `C-05` atraviesa `CR-05`** (`p95` `68,1 s`, máx. `308 s`),
   bajo el supuesto conservador de que cada paso peatonal bloquea por completo
@@ -372,10 +388,10 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
 | `ALM 5N` como pool único sin partición (`retardo 120 s`) | `3` act. / `4` fís. (`-1` vs `2+2`) | DES `3` act.: `89,75 s` media, `46` cola sin medir traslados cruzados `~110 m`; baja a `2` act. con `30 %` doble ciclo (`1,4907` eq.) o sin vacíos en altura (`1,5287` eq.) |
 | Taller sin portacargas universal (`bastidor` ≠ `bandeja`) | `8` act. (`+1` vs `Al+Fe=7`) / `+3` fís. | `Al` sube a `4` activos (`2+2`) y exige reservas propias por tipo |
 | `CUL-01` fórmula pool (`5`), sensibilidad `2/4` pz (`+15/+30 %`) y `[1,2,2,1]` | `5` (teór.) / `6` (`+15 %`) / `7` (`+30 %`) / `8+1` | A `+30 %` (`223,56 s`), la fórmula pide `7` activos y con `6` la cola DES salta de `15` a `82` (`3.683,2 s` máx.) |
-| Opción cabecera Este `OP-IN` | `-0,0866` eq. `Al`, `-0,0538` eq. `Fe` | Saca `L-01` y `L-03A` de `TRUNK-DIV-W` sin modificar `encaje-comercial.json` |
+| Opción cabecera Este `OP-IN` | `-0,0866` eq. `Al`, `-0,0538` eq. `Fe` | No adoptada: esa cabecera la ocupa el carril de retorno de vacíos |
 | Retorno interior vacío sin O-D (`CUL-01->04`, `TAP-01->04`, `WIP-CIG-1->OP-140`) | `+0,2775` eq. `Al`, `+0,0507` eq. `Fe` | Si no lo absorbe la vuelta de `L-04/05/06`, `Al` pasa a `4` activos (`2,6773 eq.`) |
 | Standby pesado compartido `Fe` / `OP-80` | `22` fís. (`-1`) | Válido solo si reserva `Fe` admite cesta `<= 1.500 kg` (`1.094,87 kg` netos + tara) al centro real |
-| Operación tripulada residual `3` puestos/turno | `+1` puesto/turno | Aumenta la capacidad compartida de muelles y tareas auxiliares. |
+| Operación tripulada residual `3` puestos/turno | `+1` puesto/turno | Adoptada tras el ensayo de muelles; el resultado publicado conserva los `2` del cálculo inicial |
 
 ## Responsabilidad de cada traslado
 
@@ -430,7 +446,8 @@ hay que medirla y asignarla antes de aceptar la dotación.
   el destino previo `ALM-ENT`); la diferencia de `+867`
   bastidores/año frente a `3 × 25.289 = 75.867` entradas (`+1,16 %`) se calibra
   como margen explícito (`+0,0069` eq. `5N`), y el eventual retorno interior sin
-  arco `O-D` en matriz se cuantifica aparte (`+0,2775` eq. `Al`, `+0,0507` eq. `Fe`).
+  arco `O-D` en matriz se cuantifica aparte (`+0,2775` eq. `Al`, `+0,0507` eq. `Fe`); el retorno
+  adoptado a `OP-IN` se calcula en la simulación de tráfico.
 - **Flujos de calidad `Q-S-*` reconciliados con `SUP-03`:** usando las
   frecuencias de `metodo-humano-sup03.json`, el traslado `1 a 1` sin agrupar
   (`Q-S-TAP-CMM/EXT`, `Q-S-CUL/EXT`, `Q-S-CIG-120/140` y metalografía) sumaría
