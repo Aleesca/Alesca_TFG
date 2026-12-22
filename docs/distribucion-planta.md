@@ -902,20 +902,19 @@ de envíos firmes:
   huecos (`62,5 %`, `1.820` libres tras `4` de transferencia), **condicionado a
   la parada conjunta de agosto** (sin ella harían falta `5.424` y no cabría).
   `ALM-ENT` pasa de `673` a `1.276` huecos disponibles netos de P&D.
-- *Existencias adicionales (`#/reposicion`):* la estimación inicial de `30–40`
+- *Existencias adicionales adoptadas (`#/reposicion`):* la estimación inicial de `30–40`
   bastidores/familia (`117.925–157.234 €`) **no cubre** dos cortes de `48 h`
   (`20,3–32,8 h` perdidas en `j30`/`j200` y `63,4–69,6 h` en el peor momento).
-  Para **cero pérdida de admisión** en las fechas de la prueba conjunta (`j30` y
-  `j200`) hacen falta **`105` bastidores/familia** (`ALM-ENT` `976` / `1.054` con
-  envíos firmes `<= 1.276`, inmovilizado **`412.738,20 €`**; `91` bastidores/familia
-  deja `0–5,94 h`, dentro del resto de `6,18 h`). Para **cero pérdida en cualquier
-  fecha del año** (cortes separados al menos `15` jornadas), el reparto simétrico
-  de `188` desborda `ALM-ENT` con envíos firmes (`1.303 > 1.276`, tope `179`),
-  pero el reparto asimétrico **`180` culata / `188` tapa / `130` cigüeñal** logra
-  `0 h` perdidas, cabe en `ALM-ENT` (`1.159` / `1.237 <= 1.276`, y `1.224` ante
-  avería de `48 h` con respaldo) con un inmovilizado de **`632.846,16 €`** (valor
-  de existencias, sin bastidores metálicos; ninguno de estos niveles se ha
-  re-simulado en años completos del DES).
+  Para cubrir **dos cortes de `48 h` en cualquier fecha del año con cero pérdida
+  de admisión** (cortes separados al menos `15` jornadas), **se adopta el reparto
+  asimétrico de `180` bastidores adicionales de culata, `188` de tapa y `130` de
+  cigüeñal** (el reparto simétrico de `188` desbordaba `ALM-ENT` con envíos
+  firmes: `1.303 > 1.276`, tope `179`). Este reparto cabe en `ALM-ENT` (`1.159`
+  en consumo real / `1.237 <= 1.276` con envíos firmes, y `1.224` ante avería de
+  `48 h` con respaldo) con un inmovilizado de **`632.846,16 €`** (valor de
+  existencias, sin bastidores metálicos; como contraste, `105` bastidores/familia
+  y `412.738,20 €` solo cubrían las fechas `j30`/`j200`; ninguno de estos niveles
+  se ha re-simulado en años completos del DES).
 - *Carga de retráctiles (`#/retractiles`):* los `150.000` ciclos/año de
   retornables de `ALM-ENT` son todos vacíos de terminado del cliente (los
   `150.000` de `ALM-PT` son producto terminado lleno). Al moverlos a `ALM-PT`,

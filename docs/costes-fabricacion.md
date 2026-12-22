@@ -1196,12 +1196,12 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   y la confirmación del peso de la fresa por el fabricante), **existencias
   adicionales de preformas en `ALM-ENT`** tras el traslado de vacíos a `ALM-PT`
   (`traslado-vacios-alm-pt-u45.json#/reposicion`, valor de inmovilizado sin
-  bastidores metálicos ni gasto anual: **`412.738,20 €`** para `105` bastidores
-  adicionales/familia que cubren los cortes en `j30`/`j200` sin pérdida, o
-  **`632.846,16 €`** para el reparto `180` culata / `188` tapa / `130` cigüeñal
-  que cubre dos cortes de `48 h` en cualquier fecha; supera la estimación inicial
-  de `118.000–157.000 €` para `30–40` bastidores/familia y queda sujeto a
-  resolver quién mueve los vacíos de preforma), formación inicial única y carga temporal de arranque de ingeniería.
+  bastidores metálicos ni gasto anual: **`632.846,16 €`** para el reparto
+  **adoptado** de `180` bastidores adicionales de culata / `188` de tapa / `130`
+  de cigüeñal que cubre dos cortes de `48 h` en cualquier fecha con cero pérdida;
+  como contraste, `105` bastidores/familia costaban `412.738,20 €` solo para
+  `j30`/`j200`, y el esquema de retráctiles queda sujeto a resolver quién mueve
+  los vacíos de preforma), formación inicial única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
   y cunas específicas de culata, implantación/obra/integración específica P06,
