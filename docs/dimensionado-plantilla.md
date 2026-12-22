@@ -646,10 +646,9 @@ del festivo. El primer turno del año empieza el 1 de enero a las 22 h y el
 - *Retribución.* El convenio aplicable obliga a un
   [plus de domingos y festivos](costes-fabricacion.md#costes-complementarios-del-cierre).
 - *Muelles.* Las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py)
-  se cuentan desde la apertura, así que su cálculo no cambia. Si no se quieren
-  camiones en la noche del domingo o festivo, las entradas pueden esperar a las
-  6 h: esas 8 h caben en las 25 h de
-  [autonomía sin descargas](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
+  se cuentan desde la apertura, así que su cálculo no cambia. Los camiones
+  entran desde el domingo a las 22 h, según el
+  [horario adoptado](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
 - *Vestuarios, comedor y recepción.* Los relevos siguen a las 6, 14 y 22 h y los
   servicios diurnos, de lunes a viernes. En la apertura no hay turno saliente ni
   en el cierre entrante, de modo que no aparece una punta nueva.

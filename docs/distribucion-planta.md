@@ -724,7 +724,7 @@ bastidor identificado, y cada uno se cuenta una vez.
    exceso. Los cuatro huecos de transferencia no se usan.
 
 El horario de cinco citas no cambia. En marcha normal, la entrega que cubre el
-hueco nocturno de 6 h va completa y las otras cuatro llevan de 20 a 22
+hueco de 6 h entre jornadas va completa y las otras cuatro llevan de 20 a 22
 bastidores. Los viajes y el total diario son los mismos que con 22 por camión.
 
 **Plazo y retraso admisibles.** El aviso más la liberación, sin contar la
@@ -836,6 +836,29 @@ y las mismas llegadas y servicios entre variantes de dotación. El [cribado
 determinista](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py)
 es la referencia para verificar la jornada nominal de `1 IN + 1 OUT`.
 
+**Horario de camiones.** Los muelles siguen la semana de producción, de domingo
+a las 22 h a viernes a las 22 h, con las citas repartidas en las 24 h. El minuto
+0 de cada jornada son las 22 h, hora de la primera cita de entrada. La
+recepción nocturna y la del domingo tienen precedentes en el sector, pero no son
+lo más habitual en los horarios publicados que se han consultado:
+
+- *A favor.* [Škoda](https://www.dean-international.com/cs?Itemid=1000000000000&catid=39&format=&id=88&option=com_dropfiles&task=frontfile.download)
+  abre la recepción central de camiones de Mladá Boleslav y Vrchlabí de domingo
+  a las 22 h a viernes a las 22 h (reglas para transportistas, v. 1.5, 2024,
+  p. 9, en copia de un transportista). Cada punto de descarga puede tener su
+  propio horario. [Tenneco Kecskemét](https://tspinfo.tenneco.com/SupplierManual/20111214_Logistikrichtlinie_Tenneco_Englisch.pdf)
+  recibe piezas compradas desde el domingo a las 22 h y sin interrupción hasta
+  el sábado a las 6 h (2011, p. 35). [ZF Hannover](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=616)
+  abre 24 h de lunes a viernes.
+- *En contra.* La recepción de fundición de [ZF Passau](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=667)
+  abre de 6 a 22 h, y [HATZ](https://einkauf.hatz-diesel.de/images/Lieferantendokumente/Supply_Chain_Lastenheft_der_Motorenfabrik_Hatz_GmbH__CoKG.pdf),
+  fabricante de motores, solo de día.
+- *Condición.* Proveedores y transportistas deben aceptar las citas nocturnas.
+  No se ha encontrado el horario oficial de recepción de ninguna planta española.
+  [Alemania](https://www.gesetze-im-internet.de/stvo_2013/__30.html) restringe el
+  tráfico pesado los domingos hasta las 22 h, así que un camión que venga de
+  allí no llegaría a la primera cita de la semana.
+
 La playa permite una maniobra simultánea y da prioridad a las salidas. Se
 ensayan `2` y `4` posiciones físicas de `20 × 4 m`. Cuando están llenas,
 un camión sin acceso directo a puerta queda en retención externa y vuelve
@@ -865,7 +888,7 @@ precedentes justifican el método; los registros reales de portería, báscula y
 SGA para calibrarlo no existen en fase académica y quedan fuera del alcance
 digital del TFG. [Gattuso y Cassone](https://doi.org/10.1016/j.sbspro.2012.09.773) · [Neagoe et al.](https://vbn.aau.dk/ws/portalfiles/portal/332159430/136036_Modelling_the_supply_chain_impact_of_a_digital_terminal_appointment_systems.pdf)
 
-| Escenario | Muelles IN+OUT | Espera elegible media con 2 plazas (min) | Visitas desviadas con 2 / 4 plazas (%) | Jornadas con alguna visita citada sin salir a las 00:00 (2 plazas, %) |
+| Escenario | Muelles IN+OUT | Espera elegible media con 2 plazas (min) | Visitas desviadas con 2 / 4 plazas (%) | Jornadas con alguna visita citada sin salir al acabar la jornada, a las 22 h (2 plazas, %) |
 | --- | --- | ---: | ---: | ---: |
 | `S1` Normal | `2+2` | 0,73 | 0 / 0 | 0 |
 | `S2` Tráfico | `2+2` | 1,78 | 0,030 / 0 | 7,54 |
@@ -878,7 +901,7 @@ digital del TFG. [Gattuso y Cassone](https://doi.org/10.1016/j.sbspro.2012.09.77
 Se propone **`2 IN + 2 OUT`** para el estudio y su valoración en `4.1`.
 En `S4`, con dos plazas, queda demanda externa de hasta dos vehículos en
 las réplicas. Con cuatro plazas no se observaron desvíos de `2+2` en la
-campaña. El `14,54 %` de jornadas con citas aún sin salir a medianoche
+campaña. El `14,54 %` de jornadas con citas aún sin salir a las 22 h
 incluye tráileres en servicio o llegadas tardías. La cola elegible a esa hora
 aparece en el `0,89 %` de jornadas. La parada aislada de una puerta de
 `IN` o `OUT` durante `8 h` deja la otra del mismo flujo en servicio.
