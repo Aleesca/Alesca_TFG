@@ -981,13 +981,20 @@ de ejemplo, tras cuatro días parados. Son unos `20 min`: no caben en el peor ca
 de cigüeñal. El calendario solo tiene una parada tan larga (`96 h`), pero no se
 sabe qué exigirían las máquinas elegidas.
 
-Quedan como requisitos de compra:
+Quedan como requisitos de compra y condiciones de operación sin personal:
 
 1. Hornos y baños con encendido por calendario, listos a las 22 h.
 2. `OP-80` capaz de acabar el revenido y cortar el calor sin personal, sin que la
    espera hasta la apertura altere la dureza.
 3. Calentamiento automático de husillos con la máquina cerrada. Si no se ofrece,
    un técnico debe entrar antes de cada apertura.
+4. **Condiciones para la operación desatendida** (según las recomendaciones de
+   [AWT, 2020-12-01](https://www.awt-online.org/awt-wAssets/docs/Fachausschuesse/Personnel_free_times_in_heat_treat_operations_2020-12-01.pdf)
+   para tratamientos térmicos sin personal): evaluación de riesgos específica de
+   cada equipo en régimen desatendido, sistema independiente de vigilancia y
+   alarma con corte seguro ante desviación, y aviso automático a una persona
+   designada de guardia (o a la garita 24 h con escalado inmediato al técnico
+   de guardia).
 
 #### Recorridos, averías largas, preventivo y retrabajos
 

@@ -93,7 +93,7 @@ no sustituye la selección funcional ni acredita su aptitud.
 | `OP-120` | 3 | Lavado dirigido a alta presión de galerías y secado. LPW ofrece soluciones adaptadas. [Catálogo LPW](https://www.lpw-reinigungssysteme.de/data/uploads/downloads/LPW-More-than-Cleaning.en.pdf). | Equipo que acredite ≤1,5 mg en galerías, ciclo y consumos por receta. |
 | `OP-130` | 2 | CEMB ZBK200-TA, comparador de equilibrado automático. El catálogo distingue la ZBK200/G/TT (p. 3) y la AWS-K con taladrado radial (p. 5). Esta última acredita el método en la gama, sin demostrarlo para la ZBK200-TA. [Gama CEMB](https://www.cemb.com/en/industry/balancing-machines-for-special-purpose/crankshafts/) · [Catálogo](https://www.kmc.se/wp-content/uploads/2025/05/CEMB_Crankshafts.pdf). | Corrección radial y repetibilidad a 15 g·mm por plano con la pieza real, ciclo, aspiración seca y acometidas del modelo ofertado. |
 | `SUP-03` | Por dimensionar | ZEISS CONTURA para medición. Pall/Leica PCCL y PCCXL para extracción por enjuague a presión, con cuerpos de 2.095 × 911 × 2.304 y 2.495 × 1.215 × 2.662 mm, respectivamente. La cabina usa disolvente presurizado recirculado y requiere alimentación eléctrica y salida de extracción. [ZEISS](https://qualityforum.zeiss.com/migration/images/4521_1758ceda87d840003bcdc02d5524183a.pdf) · [Pall/Leica, p. 2](https://www.pall.com/content/dam/pall/industrial-manufacturing/literature-library/non-gated/PCC-LEICA%20datasheet%20(2).pdf). | Volumen de medida y apertura de extracción con útiles, control ambiental, rugosimetría, circuitos de extracción dedicados para Al y Fe con blanco verificado, filtrado, secado, balanza y análisis de partículas. |
-| `SUP-05-06` | Reserva conceptual | KNOLL CA 100, ejemplo de centrífuga de baño auxiliar, hasta 80 l/min de emulsión o 60 l/min de aceite. La ficha publica versión de 11 kW y 2.309 mm de alto o de 15 kW y 2.366 mm, planta de cuerpo de 817 × 790 mm y cotas L1/B1 ampliadas de 1.017 × 1.230 mm y capacidad por carga de lodo de 4,2 kg o 4 l. [Sistemas centrales](https://www.knoll-mb.de/fileadmin/Home/Zentralsysteme/KNOLL-Data-sheet-Central-systems-Overall-brochure-EN.pdf) · [CA 100, p. 4](https://www.knoll-mb.de/fileadmin/Home/Einzelanlagen/Filteranlagen/Fluessigkeitszentrifuge_CA_100/KNOLL-Data-sheet-Filter-system-Fluid-centrifuge-CA100-EN.pdf). | Red segregada Al/Fe, filtración dedicada de aceite CBN, depósitos y transporte de virutas y lodos. Los caudales de la centrífuga corresponden al tratamiento interno del baño. El cálculo de la instalación debe considerar el caudal simultáneo y el tiempo de regeneración de al menos cinco minutos. |
+| `SUP-05-06` | Reserva conceptual (3 circuitos) | KNOLL CA 100, ejemplo de centrífuga de baño auxiliar, hasta 80 l/min de emulsión o 60 l/min de aceite. La ficha publica versión de 11 kW y 2.309 mm de alto o de 15 kW y 2.366 mm, planta de cuerpo de 817 × 790 mm y cotas L1/B1 ampliadas de 1.017 × 1.230 mm y capacidad por carga de lodo de 4,2 kg o 4 l. [Sistemas centrales](https://www.knoll-mb.de/fileadmin/Home/Zentralsysteme/KNOLL-Data-sheet-Central-systems-Overall-brochure-EN.pdf) · [CA 100, p. 4](https://www.knoll-mb.de/fileadmin/Home/Einzelanlagen/Filteranlagen/Fluessigkeitszentrifuge_CA_100/KNOLL-Data-sheet-Filter-system-Fluid-centrifuge-CA100-EN.pdf). | **Separación obligatoria en tres circuitos independientes** para que una avería o contaminación no pare más de una familia: (1) taladrina de aluminio (`CUL-01`, `TAP-01`), (2) taladrina de acero (`OP-20`, `OP-30–50`, `OP-60/110`, `OP-100`) y (3) aceite de rectificado CBN (`OP-90`, y `OP-95` si se activa). Depósitos, filtración dedicada, transporte de virutas/lodos y tiempo de regeneración (≥ 5 min) corresponden al proyecto de instalaciones. |
 
 ## Estanterías y manutención
 
@@ -135,6 +135,47 @@ no sustituye la selección funcional ni acredita su aptitud.
 ciclo `5.040 s` de DES; análisis térmico/CFD fuera del TFG). La potencia total
 de conexión y simultaneidad corresponden al proyecto de instalaciones
 ([parcela](../specs/especificacion-parcela.md#suministros-y-servicios)).
+
+### Aire comprimido y reserva de compresores
+
+Un fallo del aire comprimido para las tres familias a la vez. En una encuesta del
+[DOE](https://www.energy.gov/sites/prod/files/2016/03/f30/Improving%20Compressed%20Air%20Sourcebook%20version%203.pdf),
+el `35 %` de las empresas tuvo una parada imprevista del aire en doce meses y en
+el `60 %` de esos casos duró dos días o más.
+
+- **Caudal publicado y lagunas declaradas (`results/costes/censo-electrico-v300000.json` y `censo-electrico-maquinaria-especial-v300000.json`):**
+  - `OP-20-1` (`Haas ST-30L`): **`113 l/min` a `6,9 bar`** (presión mínima `5,5 bar`). `OP-20-RES` tiene la misma ficha pero no produce simultáneamente.
+  - `CUL-01` (`45` uds) y `TAP-01` (`5` uds): el comparador geométrico `Lagun L2000` **no publica caudal de aire**. Su comparable económico `Haas VF-6/40` publica `113 l/min` a `6,9 bar` (`5.650 l/min` para `50` máquinas, solo referencia orientativa de plataforma, no dato adoptado del `Lagun L2000`).
+  - **Sin caudal publicado (declarado sin rellenar):** `OP-30–50`, `OP-60/110`, `OP-70`, `OP-80`, `OP-90`, `OP-100`, `OP-120`, `OP-130`, `CUL-03`, `TAP-03`, `CMM` de `SUP-03` (aire seco para cojinetes neumáticos), `SUP-04`, `SUP-05-06` y cabinas de limpieza.
+- **Requisito de reserva:** la sala de compresores debe incorporar **compresor de reserva** en esquema redundante (`2 × 100 %` o `3 × 50 %`, formas habituales descritas por [CAGI](https://www.cagi.org/assets/documents/pdfs/SizingTechnicalBrief.pdf)), con alternancia operativa y tratamiento (secado y filtración) acorde a la `CMM` y a los controles neumáticos. El caudal total, la potencia eléctrica y el coste quedan fuera de suma hasta recibir ofertas de los equipos.
+
+### Circuitos de fluidos de corte y rectificado
+
+Se adopta la **separación física en tres circuitos independientes** dentro de
+`SUP-05-06`: (1) taladrina de aluminio (`CUL-01`, `TAP-01`), (2) taladrina de
+acero (`OP-20`, `OP-30–50`, `OP-60/110`, `OP-100`) y (3) aceite de rectificado
+CBN (`OP-90`, más `OP-95` si se activa). Así una avería de bomba, filtración o
+contaminación del baño afecta como máximo a una familia y evita mezclar virutas
+de aluminio, acero y lodo CBN.
+
+### Protección ante corte eléctrico y orden de recuperación
+
+No hay datos publicados sobre qué suministro para más una planta de mecanizado
+de este tipo ni cuánto tarda en recuperarse; esta falta de dato se declara como
+limitación. Como criterio de diseño e implantación:
+
+- **Equipos protegidos con respaldo (SAI / parada segura):**
+  1. **Controles CNC, PLC, servidores, comunicaciones, gestor de flota AGV/AMR y `SUP-03`:** SAI para cierre ordenado sin pérdida de estado, programas ni trazabilidad y para retirar palpadores en seguro.
+  2. **`OP-70` (inducción):** respaldo de refrigeración de emergencia y descarga segura de bobina/generador; cualquier cigüeñal templado que no pueda entrar a revenido queda retenido para inspección.
+  3. **`OP-80` (revenido):** respaldo de control y registro térmico para documentar la interrupción del ciclo y decidir la disposición de la cesta en curso.
+  4. **Seguridad y contraincendios:** alumbrado de emergencia, detección/extinción (prioritaria en aceite CBN de `OP-90`) y cierre seguro de válvulas.
+- **Orden de recuperación tras el restablecimiento:**
+  1. Verificación de protecciones eléctricas y puesta en servicio de suministros comunes: aire comprimido a presión nominal, extracción/ventilación y los tres circuitos de fluidos.
+  2. Equipos térmicos y baños (`OP-80`, `OP-70`, `CUL-03`, `TAP-03`, `OP-120`): recuperación de temperatura, evaluación de lotes interrumpidos (en especial piezas templadas pendientes de revenido) y verificación de baño.
+  3. Laboratorio (`SUP-03`) y rearme seguro de la flota AGV/AMR en pasillos despejados.
+  4. Arranque escalonado de máquinas CNC (priorizando `OP-20`, `TAP-01` y `CUL-01` para evitar puntas de intensidad simultáneas), retirada de piezas interrumpidas en corte y liberación tras primera pieza buena.
+
+### Corrientes residuales
 
 La remoción parcial de sólidos suma **1.328,95 t/año** (`441,02 t/año`
 aluminio culata proxy, `61,15 t/año` aluminio tapa y `826,78 t/año` acero
