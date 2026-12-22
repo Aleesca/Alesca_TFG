@@ -900,6 +900,29 @@ asigna la devolución a quien tenga a su cargo el transporte, así que se
 incluye en ese contrato. El balance no ensaya viajes sin retirada. En el pico,
 26 vacíos sin recoger superarían el espacio (661 + 26 frente a 673).
 
+**Opción condicional para dos cortes de `48 h` (traslado de vacíos de terminado a `ALM-PT`).**
+Los `603` bastidores vacíos de producto terminado ocupan actualmente `ALM-ENT`,
+mientras `ALM-PT` emplea como máximo `811` de sus `1.620` huecos por familia
+(`2.427` huecos libres totales). Se estudia su traslado a una zona separada de
+`ALM-PT` **únicamente si la prueba conjunta no cubre dos cortes de preformas de `48 h`**:
+
+- *Espacio y existencias:* trasladar los `603` vacíos a `ALM-PT` deja más de
+  `1.800` huecos libres allí y libera espacio en `ALM-ENT` para añadir una
+  estimación de `30–40` bastidores de preformas por familia (`360–480` piezas,
+  pendiente de confirmar en el balance de reposición si se activa). A los
+  [precios de referencia](costes-fabricacion.md#precio-de-la-preforma-conformada-a-salida-de-fábrica-nivel-3),
+  ese aumento supone `118.000–157.000 €` de existencias adicionales.
+- *Carga de retráctiles:* con `2+2` retráctiles tripuladas (`colas-manutencion-u45.json`),
+  `ALM-ENT` trabaja al `64,35 %` y `ALM-PT` al `44,99 %` ([servicio de manutención](servicio-manutencion.md)).
+  Mover los vacíos de terminado a `ALM-PT` descarga el almacén más exigido y
+  desplaza esa carga a la zona con `~40 pp` de margen bajo el umbral del `85 %`.
+- *Cruces y limpieza:* evita cruzar `TRUNK-DIV-W` con vacíos procedentes de
+  `OP-OUT`, pero exige segregar físicamente y señalizar la zona de vacíos
+  (inspección y acondicionamiento) respecto al producto terminado limpio para
+  impedir confusiones o contaminación.
+- *Estado:* **no activada**; su adopción depende del resultado de los dos cortes
+  de `48 h` en la prueba conjunta.
+
 ### Jornada punta del frente oeste U-45-COM
 
 El [DES de muelles](../scripts/simulacion/dimensionar_muelles_des_u45.py)
