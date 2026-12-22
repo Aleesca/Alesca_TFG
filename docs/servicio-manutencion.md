@@ -123,8 +123,11 @@ retornables pasan de `ALM-ENT` a `ALM-PT` (`0,65 / 1,75` puestos equivalentes):
   (`66,9 / 60,1 %`) y `1,25` (`83,7 / 75,2 %`) tanto en gaussiana como en
   Poisson, con relevo, reserva y **respaldo cruzado excepcional**
   `ALM-PT → ALM-ENT` (`120 s` de traslado) únicamente ante doble avería
-  simultánea para mitigar el punto único de fallo de `ALM-ENT` (espera máxima
-  `2,8–3,1 h`, sin comprobar impacto en líneas).
+  simultánea. Con esa regla
+  ([`comprobar_salvaguardas_retractiles_u45.py`](../scripts/simulacion/comprobar_salvaguardas_retractiles_u45.py),
+  `salvaguardas-retractiles-u45.json`) la espera máxima en `ALM-ENT` baja de
+  `2,3–3,1 h` a `0,08–1,24 h`, con `2–3` cesiones por cada `720 h` y `ALM-PT` por
+  debajo del `76 %`. El efecto de esa espera en las líneas no se ha simulado.
 - **Vacíos de preforma (`151.734` ciclos/año, solución adoptada):** se sacan de
   `ALM-ENT 5N` a un **carril de retorno cubierto en suelo en `OP-IN`** (intercambio
   `1:1` por contrapesada de muelle, retorno por AGV a cabecera Este de `OP-IN` y

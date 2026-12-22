@@ -1207,7 +1207,9 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
   y cunas específicas de culata, implantación/obra/integración específica P06,
   mantenimiento diferencial AGV frente a tripulada, preventivo y ruedas de la
-  tercera contrapesada, renovaciones e integración
+  tercera contrapesada, señalización, defensas y acondicionamiento del carril de
+  vacíos de `OP-IN` y bastidores metálicos adicionales (sin tarifa pública
+  comparable), renovaciones e integración
   WMS/MES, salarios de mercado de ingeniería y dirección, alcance contractual
   real de la contrata de limpieza y evaluaciones/modalidad preventiva
   definitiva del taller.
