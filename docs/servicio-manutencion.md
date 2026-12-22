@@ -112,3 +112,22 @@ medición física de ciclos humanos, maniobras y capacidad real con carga queda
 fuera del alcance digital del TFG (al no existir planta ni consulta a
 proveedores). Véanse [costes de manutención](costes-manutencion.md) e
 [intralogística automatizada](intralogistica-automatizada.md).
+
+**Reasignación con traslado de vacíos de terminado a `ALM-PT`.** Si se ejecuta
+el [traslado de los `603` vacíos de terminado a `ALM-PT`](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+([`evaluar_traslado_vacios_alm_pt_u45.py`](../scripts/simulacion/evaluar_traslado_vacios_alm_pt_u45.py),
+`traslado-vacios-alm-pt-u45.json#/retractiles`), los `150.000` ciclos/año de
+retornables pasan de `ALM-ENT` a `ALM-PT` (`0,65 / 1,75` puestos equivalentes):
+- **`2+2`** supera el `85 %` en `ALM-PT` (`90,3 %` en factor `1,0`, saturado en
+  `1,25`) y **`pool 4`** queda descartado (`92,3 %` gaussiana / `86,3 %` Poisson
+  en `1,0`).
+- **`1+3`** (`1` en `ALM-ENT` + `3` en `ALM-PT`, conservando `4` retráctiles
+  activas, `1` reserva y `4` conductores/turno) cumple `<= 85 %` en factor `1,0`
+  (`66,9 / 60,1 %`) y `1,25` (`83,7 / 75,2 %`) tanto en gaussiana como en
+  Poisson, con relevo y reserva obligatorios; deja una sola retráctil en
+  `ALM-ENT` (espera máxima `2,8–3,1 h`, sin comprobar impacto en líneas).
+- **Limitación abierta (vacíos de preforma):** el dimensionado de retráctiles no
+  incluye los `151.734` ciclos/año de vacíos de preforma en `ALM-ENT`. Si
+  también los mueve la retráctil, `2+2` (sin traslado) subiría al `96,9 %` y
+  `1+3` (con traslado) se saturaría, exigiendo **`2+3`** (`+1` retráctil y `+1`
+  conductor/turno: `65,9 / 60,1 %` en `1,0` y `82,3 / 75,2 %` en `1,25`).

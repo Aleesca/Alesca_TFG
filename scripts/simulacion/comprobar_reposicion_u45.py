@@ -317,13 +317,18 @@ def resumir_cortes(desabastecimiento):
     return resumen
 
 
-def retrasos_descarga():
-    """Minutos entre la cita y el fin de descarga de cada entrega, del DES de muelles 2+2."""
+def retrasos_descarga(ids=None):
+    """Minutos entre la cita y el fin de descarga de cada entrega, del DES de muelles 2+2.
+
+    ``ids`` limita los escenarios que se simulan, sin cambiar las semillas de ninguno.
+    """
     carga = muelles.leer_entradas_repositorio()["carga_residual_agv"]
     dias = muelles.DIAS_WARMUP + muelles.DIAS_MEDICION
     hijos = np.random.SeedSequence(muelles.SEMILLA).spawn(len(muelles.ESCENARIOS))
     salida = {}
     for esc, hijo in zip(muelles.ESCENARIOS, hijos, strict=True):
+        if ids is not None and esc.id not in ids:
+            continue
         for replica, semilla in enumerate(hijo.spawn(REPLICAS)):
             lleg, serv, man, averia = semilla.spawn(4)
             camiones = muelles.generar_camiones_campana(
@@ -438,16 +443,16 @@ def visita_dos_puertas_min(escenario):
     return servicio * escenario.factor_servicio + 2 * escenario.maniobra_media_min
 
 
-def preparar_puertas(bases, niveles):
+def preparar_puertas(bases, niveles, escenario=ESTRES):
     """Camiones de las tres familias de una réplica en orden de llegada a las puertas de entrada.
 
     ``bases`` da el ``balance`` sin corte de cada familia, que arranca en su nivel. Cada camión
     llega a tiempo para terminar su descarga cuando la terminaba sin corte.
     """
-    hasta_descarga = ESTRES.maniobra_media_min + ESTRES.factor_servicio * (
+    hasta_descarga = escenario.maniobra_media_min + escenario.factor_servicio * (
         muelles.SETUP_MUELLE_MIN + muelles.MANIP_IN_MIN
     )
-    visita = visita_dos_puertas_min(ESTRES)
+    visita = visita_dos_puertas_min(escenario)
     camiones = []
     for f, b in enumerate(bases.values()):
         for cita, fin, cantidad in zip(b["citas"], b["descargas"], b["cantidades"], strict=True):
@@ -537,10 +542,11 @@ def retener(puertas, cortes):
     return {"liberados_min": minimo, "recuperacion_h": ultimo_retraso / 60}
 
 
-def cancelar(puertas, cortes):
+def cancelar(puertas, cortes, firme_h=0):
     """Mínimo liberado por familia si se anulan las citas de los ``cortes``.
 
-    Los pedidos siguientes reponen lo que falta y cada camión conserva su hora.
+    Los pedidos siguientes reponen lo que falta y cada camión conserva su hora. Los citados en las
+    ``firme_h`` horas posteriores a un corte ya eran firmes y traen lo previsto, sin reponer de más.
     """
     anuladas = set()
     for desde, hasta in cortes:
@@ -557,7 +563,10 @@ def cancelar(puertas, cortes):
         _, fin, base, f, _, _, cita = puertas["camiones"][k]
         aviso = cita - AVISO_H * 60
         posicion = puertas["nivel"][f] + pedido[f] - (puertas["consumidos"][f][int(aviso)] if aviso >= 0 else 0)
-        cantidad = _pedido(puertas["nivel"][f], posicion, CARGA_MAX)
+        if any(hasta <= cita < hasta + firme_h * 60 for _, hasta in cortes):
+            cantidad = base
+        else:
+            cantidad = _pedido(puertas["nivel"][f], posicion, CARGA_MAX)
         fin += _descarga_extra(cantidad) - _descarga_extra(base)
         minimo[f] = min(minimo[f], _liberados(puertas, f, pedido[f], fin))
         pedido[f] += cantidad

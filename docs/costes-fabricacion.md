@@ -1194,12 +1194,14 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   por una pluma Vetter de `250 kg` y brazo de `3,895 m`; faltan el sobrecoste
   por mayor altura de columna y alcance de `5,0 m`, el montaje/anclaje en solera
   y la confirmación del peso de la fresa por el fabricante), **existencias
-  adicionales de preformas en `ALM-ENT`** tras el traslado en principio de
-  vacíos a `ALM-PT` (`118.000–157.000 €` para la estimación inicial de `30–40`
-  bastidores/familia; cubrir ambos cortes de `48 h` sin pérdida requeriría
-  `~114` bastidores/familia, orden de magnitud **`~448.000 €`** a precios base,
-  o `~123` bajo `S4`, pendiente de recalcular el balance de reposición y la
-  carga de retráctiles), formación inicial única y carga temporal de arranque de ingeniería.
+  adicionales de preformas en `ALM-ENT`** tras el traslado de vacíos a `ALM-PT`
+  (`traslado-vacios-alm-pt-u45.json#/reposicion`, valor de inmovilizado sin
+  bastidores metálicos ni gasto anual: **`412.738,20 €`** para `105` bastidores
+  adicionales/familia que cubren los cortes en `j30`/`j200` sin pérdida, o
+  **`632.846,16 €`** para el reparto `180` culata / `188` tapa / `130` cigüeñal
+  que cubre dos cortes de `48 h` en cualquier fecha; supera la estimación inicial
+  de `118.000–157.000 €` para `30–40` bastidores/familia y queda sujeto a
+  resolver quién mueve los vacíos de preforma), formación inicial única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
   y cunas específicas de culata, implantación/obra/integración específica P06,
