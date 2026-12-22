@@ -462,10 +462,11 @@ def calcular() -> dict:
     cobertura = datos.load(COBERTURA_TURNO)
     aseos = datos.load(ENCAJE_COMERCIAL, pointer="/aseos_taller")
     laboral = datos.load(COSTES_LABORAL)
-    perfil = cobertura["resumen_plantilla_turno"]["perfil_operativo_recomendado"]
-    n_operativo = int(perfil["total_taller_por_turno"])
-    n_directos = int(perfil["directos_por_turno"])
-    n_indirectos = int(perfil["indirectos_por_turno"])
+    parametros = laboral["parametros_internos_nivel_1"]
+    directos = parametros["puestos_turno"]["directos"]
+    indirectos = parametros["puestos_turno"]["indirectos"]
+    n_directos, n_indirectos = sum(directos.values()), sum(indirectos.values())
+    n_operativo = n_directos + n_indirectos
     n_cov4 = n_operativo + cuadrante.REFUERZO_COV4_PUESTOS
     solape = int(cobertura["reglas_turno"]["solape_relevo_min"])
     n_presencial = sum(ENTREGA_PRESENCIAL.values())
@@ -479,13 +480,11 @@ def calcular() -> dict:
     punta_env = relevo_env["punta_simultanea"]
     punta_cov4 = relevo_cov4["punta_simultanea"]
 
-    parametros = laboral["parametros_internos_nivel_1"]
     jornada_h = laboral["sensibilidades"]["4_atep_cnae_div25_34_50pct"]["parametros"][
         "jornada_h"
     ]
     apertura_h = parametros["apertura_h_anuales"]
-    directos = parametros["puestos_turno"]["directos"]
-    puestos_cov4 = directos | parametros["puestos_turno"]["indirectos"]
+    puestos_cov4 = directos | indirectos
     puestos_cov4["mant_polivalente"] += cuadrante.REFUERZO_COV4_PUESTOS
     presencial = cuadrante.presencial_por_rol(ENTREGA_PRESENCIAL)
     cuadrante_base = cuadrante.cuadrante(puestos_cov4, presencial, apertura_h, solape / 60.0, jornada_h)

@@ -585,7 +585,7 @@ def bajas_relevistas(
     )
     reservas_tit = prog._reservas_por_rol_dia(tit, cal)
     habilidades = {p: frozenset(m["competencias"]) for p, m in tit["personas"].items()}
-    cesiones = cesiones or prog.preparar_cesiones(datos.load(prog.ENSAYO_AUSENCIAS))
+    cesiones = cesiones or prog.preparar_cesiones(prog.ensayo_ausencias())
     puestos_dia = {}
     competencias = {}
     for f in tit["asignaciones"]:

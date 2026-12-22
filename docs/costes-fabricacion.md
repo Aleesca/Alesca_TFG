@@ -245,15 +245,15 @@ Cálculo reproducible en [`calcular_costes_laboral.py`](../scripts/fabricacion/c
 
 ### Parámetros internos de partida y base salarial/TGSS (Nivel 1 y Nivel 2)
 
-La base de comparación `cov3` valora `88` puestos por turno en `5.640 h/año` de apertura. Los `79` directos del [reparto adoptado](../scripts/plantilla/reparto_u45.py) se imputan a culata, tapa y cigüeñal como `47/17/15`, con cuatro puestos de `REC-AL` asignados inicialmente a cada familia de aluminio (`/parametros_internos_nivel_1/puestos_turno`). La consolidación redistribuye el coste de esa recepción según su carga. La bolsa de planta recoge manutención residual, mantenimiento de turno, calidad, utillaje y coordinación. El cuarto mantenedor de `cov4` se valora en el [cierre de entrega](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000). Las `4.844 h/año` de preventivo externo quedan en el [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000).
+La base de comparación `cov3` valora `89` puestos por turno en `5.640 h/año` de apertura. Los `80` directos del [reparto adoptado](../scripts/plantilla/reparto_u45.py) se imputan a culata, tapa y cigüeñal como `47/17/16`, con cuatro puestos de `REC-AL` asignados inicialmente a cada familia de aluminio (`/parametros_internos_nivel_1/puestos_turno`). La consolidación redistribuye el coste de esa recepción según su carga. La bolsa de planta recoge manutención residual, mantenimiento de turno, calidad, utillaje y coordinación. El cuarto mantenedor de `cov4` se valora en el [cierre de entrega](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000). Las `4.844 h/año` de preventivo externo quedan en el [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000).
 
-La equivalencia de nómina parte de `P_eq = n × H / (J × (1 − a))` y redondea hacia arriba por rol. La base toma `a = 0 %`. El [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol) comprueba además la cobertura de los relevos presenciales y las reservas.
+La equivalencia de nómina parte de `P_eq = n × H / (J × (1 − a))`, exige turnos completos de `8 h` sin superar `1.774 h/año` por persona y redondea hacia arriba por rol. La base toma `a = 0 %`. El [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol) comprueba además la cobertura de los relevos presenciales y las reservas.
 
 Se aplica el **Convenio del Metal de Cuenca (`2025–2028`)** (BOP Cuenca n.º 27, `2026-03-04`, `J = 1.774 h/año` en `2026`, `22` días vacaciones, `3` pagas extras, plus grupo `243,75 d/año`, turnicidad `10 % SB`, nocturnidad `25 %` sobre `(núcleo + PG)/J` en `650,0 h/año`) y **TGSS `2026`** de **`33,45 %`** (`30,65 %` ordinaria incl. MEI `0,75 %` + `2,80 %` AT/EP Div. 29 `29.32`; todos los grupos entre bases mínima y máxima, solidaridad `0,00 €`). Los unitarios de empresa van de **`27.466,77 €/año`** (`6 II`) a **`32.365,58 €/año`** (`3`; peón `7`: `26.933,81 €/año`) en `#/coste_unitario_por_grupo_2026`.
 
 ### Coste laboral estimado, sensibilidades y límites (`results/costes/costes-laboral-v300000.json`)
 
-La base central de comparación suma **`8.262.934,46 €/año`** para `288`
+La base central de comparación suma **`8.376.777,18 €/año`** para `292`
 personas (`/totales_base_a0/central/total_planta`). Los desgloses por familia,
 la bolsa indirecta y los extremos salariales están en `/totales_base_a0`.
 Las sensibilidades por ausencias, AT/EP, jornada, redondeo y tercer conductor se
@@ -261,8 +261,8 @@ consultan en `/sensibilidades`. La tasa de AT/EP depende del CNAE-2025 comunicad
 a TGSS. El contraste regional usa INE ETCL `6061` para Castilla-La Mancha
 (`4T 2025`, `/contraste_etcl_no_adoptado`).
 
-En el antecedente histórico, con la misma base salarial y jornada, el paso de `16` a `2` puestos por turno
-en manutención reduce en `44` las personas en nómina y en `1.290.550,80 €/año`
+En el antecedente histórico, con la misma base salarial y jornada (turnos completos), el paso de `16` a `2` puestos por turno
+en manutención reduce en `45` las personas en nómina y en `1.319.881,50 €/año`
 el coste laboral central estimado. El contraste con la flota tripulada queda
 en `#/contraste_escenario_tripulado_anterior`. El importe corresponde al
 Bloque 2. Para decidir entre retráctiles se usa la [comparación con transporte horizontal común](costes-manutencion.md).
@@ -734,7 +734,7 @@ esperadas con `η` (`eur_pieza_buena/informativo_esperadas_eta`, con las
 cantidades en `/criterio_entrega/buenas_esperadas_eta_por_familia`). Importes
 anuales y unitarios por caso:
 
-- `cierre_cov4_base` estima **`111.440.393,18 €/año`** con `291` personas en
+- `cierre_cov4_base` estima **`111.554.235,90 €/año`** con `295` personas en
   nómina (`/tabla_comparativa_eur_pieza_buena/0`). El refuerzo de mantenimiento
   añade `90.844,98 €/año` respecto a la base de comparación
   (`/puente_desde_base_307/pasos_puente/4_refuerzo_mantenimiento_cov4`).
@@ -746,7 +746,7 @@ anuales y unitarios por caso:
   [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol). La
   reserva del escenario ampliado, previa a los
   [relevistas de pausa](dimensionado-plantilla.md#relevistas-de-pausa),
-  eleva la nómina a `312` personas y añade
+  eleva la nómina a `316` personas y añade
   **`597.674,28 €/año`** al cierre base. En las seis trayectorias con bajas
   del calendario de oleadas se entregaban los cupos con entre `46,68` y
   `52,38 h` de margen (`/criterio_entrega/contraste_con_bajas` y
@@ -806,7 +806,7 @@ El coste del traslado se imputa a `comun_planta`. En el reparto adoptado,
   vial según CAD (`patio_oeste_y_vial_pci_cad_orientativo`), que no se añade sin
   recalcular la unión con la urbanización de `4.1`.
 - **Ocupación directa medida.** `/ocupacion_laboral_medida` reparte la nómina
-  directa entre trabajo manual, marchas, pausas y disponibilidad con los seis
+  directa de la base `4+2` medida (`7.200.552,04 €`) entre trabajo manual, marchas, pausas y disponibilidad con los seis
   casos sin bajas de `cov4`, relevo de `CUL-03`, cuatro zonas de cigüeñal y
   buffers finitos. El tiempo manual incluye el reglaje automático cuando el
   DES lo modela como manual. La disponibilidad incluye espera de
@@ -1091,13 +1091,12 @@ Precios unitarios de referencia sin IVA, consultados el 19 de diciembre de 2026.
 
 Las partidas de CYPE estiman costes directos. Quedan fuera las redes de
 fontanería y ventilación, las divisiones, los acabados y las adaptaciones
-accesibles. El importe de **`22.621,86 €`** en el caso tripulado con relevo
-compartido de almacén (`126` taquillas `20.790,00 €` + aparatos sanitarios
-`1.831,86 €`) y la reasignación interna de `15,3 m²` (`9,3 m²` en automático
-de dos conductores) corresponden al **escenario conservador condicionado al
-criterio estático INSST** (`n = 142`: `20` duchas, `11` inodoros, `4` urinarios
-y `18` lavabos), coherente con [distribución en planta](distribucion-planta.md#vestuarios-espera-y-superficie);
-con la punta simultánea de ocho grupos sin solape (`14 <= 16` duchas) el
+accesibles. El importe de **`24.335,30 €`** en el caso tripulado con relevo
+compartido de almacén (`130` taquillas `21.450,00 €` + aparatos sanitarios
+`2.885,30 €`) corresponde al **escenario conservador condicionado al
+criterio estático INSST** (`n = 143`: `21` duchas, `12` inodoros, `5` urinarios
+y `19` lavabos), coherente con [distribución en planta](distribucion-planta.md#vestuarios-espera-y-superficie);
+con la punta simultánea de ocho grupos sin solape (`paso 8`, `14 <= 16` duchas) el
 déficit se limita a mobiliario (taquillas). Ambas lecturas dependen del
 relevo en ocho grupos y del reparto interior. Se mantiene la envolvente
 sin presupuestar una ampliación ni dar por resueltas las maniobras de almacén.
@@ -1112,10 +1111,13 @@ dotaciones de manutención con limpieza propia o externa.
 
 **Referencia presupuestaria cerrada.** Con transporte horizontal automatizado
 común (`18` AGV/AMR físicos: `14` activos + `4` en reserva física `N+1`), retráctiles de almacén tripuladas (`2` ENT + `2` PT + `1`
-reserva física, relevo compartido) y limpieza externa, la estimación parcial
-cerrada en P08 es de **120.918.161,81 €/año** para **522 personas propias**
+reserva física, relevo compartido), reparto `4+3` en cigüeñal (`80` directos/turno) y limpieza externa, la estimación parcial
+cerrada en P08 es de **121.041.576,14 €/año** para **526 personas propias**
 (`/casos/tripulado_2_residuales_4_almacen_externa`, claves
-`total_eur_ano` y `plantilla_propia`). Las cinco retráctiles autónomas
+`total_eur_ano` y `plantilla_propia`; `+123.414,33 €/año` y `+4` personas frente
+a la base previa `4+2` de `120.918.161,81 €/año` y `522` personas, incluyendo
+nómina de cigüeñal `52 → 56`, plus de domingos/festivos, formación y herramienta
+de corte). Las cinco retráctiles autónomas
 (`ALM_5N_RETRACTIL`) quedan como alternativa sin cotización por no haberse
 consultado a fabricantes; los umbrales de sobrecoste de P05 (`6.009.874 €` con
 dos conductores residuales / `4.816.246 €` con tres) se conservan como
@@ -1171,37 +1173,33 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
 
 **Alcance explícito de costes (qué entra, qué es informativo y qué queda fuera sin coste cero).**
 
-- *Incluido en el total P08 (`120.918.161,81 €/año`, `522` personas propias):*
-  preformas con cupos de cierre, laboral de taller (`cov4`), relevistas de
+- *Incluido en el total P08 (`121.041.576,14 €/año`, `526` personas propias):*
+  preformas con cupos de cierre, laboral de taller (`cov4`, con reparto `4+3` en
+  cigüeñal y `80` directos/turno), relevistas de
   pausa, `10` mandos/turno, ingeniería base (`16`), servicios diurnos (`12`) y
   limpieza externa, energía parcial, fábrica/maquinaria/estanterías/flota
   común + `5` retráctiles tripuladas, mantenimiento externo/consumibles y
   complementos (garita 24 h, formación anual ajustada, plus de domingos y festivos, recambios, herramienta,
-  retirada de baños, calibración y energía restante estimada).
+  retirada de baños, calibración y energía restante estimada; base de complementos `2.298.960,02 €/año`).
 - *Referencias públicas informativas y sensibilidades (no sumadas al total):*
   energía por ciclo VDI 2198/Eurostat (`~0,22–0,23 €/h` autónoma frente a
   `~0,46–0,68 €/h` tripulada en banda IC `X_VAT`), catering de visitas
   (`5,00–7,50 €/persona`), prevención especializada
-  (`prevencion_externa_sensibilidad_eur_ano`, `65.145,60 €/año`), equipamiento
-  adicional de `SUP-08`/P07 sin amortizar (`22.621,86 €` en tripulado),
+  (`prevencion_externa_sensibilidad_eur_ano`, `65.644,80 €/año`), equipamiento
+  adicional de `SUP-08`/P07 sin amortizar (`24.335,30 €` en tripulado),
   **dos plumas giratorias de columna de `250 kg` con polipasto eléctrico para
   `OP-30/40/50`** (orden de magnitud Nivel 3: **`17.734,00 €`** sin IVA de
   inversión base, **`2.128,08 €/año`** al `12 %` LIS, a partir de
   [`8.867 €` sin IVA](https://www.jungheinrich-profishop.es/p/grua-giratoria-vetter-incl-polipasto-de-cadena-electrico-liftket-version-de-columna-290275-233200)
   por una pluma Vetter de `250 kg` y brazo de `3,895 m`; faltan el sobrecoste
   por mayor altura de columna y alcance de `5,0 m`, el montaje/anclaje en solera
-  y la confirmación del peso de la fresa por el fabricante), **refuerzo de un
-  puesto por turno en cigüeñal (`4+3`)** seleccionado en la
-  [prueba conjunta](criterio-modelado-evaluacion.md#prueba-conjunta-22-años-simulados)
-  (`+85.382,04 €/año` por `3` titulares base en tarifa `6_I` de `28.460,68 €/año`,
-  y **`+113.842,72 €/año`** por las `+4` personas enteras en nómina al subir
-  cigüeñal de `52` a `56` personas con `7,71 %` de ausencias; no sumado al cierre
-  P08 previo de `522` personas), **existencias adicionales de preformas en `ALM-ENT`**
-  tras el traslado en principio de vacíos a `ALM-PT` (`118.000–157.000 €` para la
-  estimación inicial de `30–40` bastidores/familia; cubrir ambos cortes de `48 h`
-  sin pérdida requeriría `~114` bastidores/familia, orden de magnitud **`~448.000 €`**
-  a precios base, o `~123` bajo `S4`, pendiente de recalcular el balance de
-  reposición y la carga de retráctiles), formación inicial única y carga temporal de arranque de ingeniería.
+  y la confirmación del peso de la fresa por el fabricante), **existencias
+  adicionales de preformas en `ALM-ENT`** tras el traslado en principio de
+  vacíos a `ALM-PT` (`118.000–157.000 €` para la estimación inicial de `30–40`
+  bastidores/familia; cubrir ambos cortes de `48 h` sin pérdida requeriría
+  `~114` bastidores/familia, orden de magnitud **`~448.000 €`** a precios base,
+  o `~123` bajo `S4`, pendiente de recalcular el balance de reposición y la
+  carga de retráctiles), formación inicial única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
   y cunas específicas de culata, implantación/obra/integración específica P06,
@@ -1213,7 +1211,7 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   mixta de relevistas (`201.046 €/año`) y las `+4` personas de reserva de
   mandos (`129.462 €/año`) para bajar los huecos por debajo del `5 %` quedan
   documentadas como opciones de refuerzo/sensibilidad fuera de la nómina base
-  cerrada de P08 (`522` personas propias; `501` en la alternativa automática no
+  cerrada de P08 (`526` personas propias; `505` en la alternativa automática no
   adoptada).
 
 **Inversión y arranque.** `dotacion_p07_inversion_eur` recoge el equipamiento

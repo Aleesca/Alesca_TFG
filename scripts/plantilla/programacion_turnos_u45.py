@@ -36,7 +36,7 @@ VACACIONES_MIN_DIAS = 22
 # elegido el último laborable del año para preservar intactas las 504 h de cierre de agosto.
 DIA_AJUSTE_EMPRESA = "2025-12-31"
 
-# Puestos internos por rol en cada turno (88 en base; 89 con tercer conductor o con el
+# Puestos internos por rol en cada turno (89 en base; 90 con tercer conductor o con el
 # segundo polivalente de cov4)
 DESGLOSE_PUESTOS_ROL = {
     **diseno.subpuestos_directos(),
@@ -54,12 +54,13 @@ DESGLOSE_PUESTOS_ROL = {
 }
 
 ENSAYO_AUSENCIAS = "data/fabricacion/resultados/ensayo-ausencias-u45.json"
+PERSONAL_CIGUENAL = "data/fabricacion/resultados/personal-ciguenal-u45.json"
 ROLES_MANTENIMIENTO = ("mant_mecanico", "mant_electrico_cnc", "mant_polivalente")
 MAX_TRASLADOS_CUL_A_CIG = 2
 # 5 operarios por equipo (15 en 3 equipos): habilitar todo solo-CUL solo gana un turno en una de 3 semillas.
 EQUIPOS_CUL_A_CIG = 5
 # Zonas de cigüeñal que ceden una persona si están completas.
-CEDENTES_CIG = ("CIG_OP20_60_110",)
+CEDENTES_CIG = ("CIG_OP20_60_110", "CIG_OP30_50_100")
 ZONA_TERMICA = "CIG_OP70_80_90"
 # Personas de cigüeñal por equipo habilitadas en la zona térmica OP-70/80.
 EQUIPOS_TERMICA = 5
@@ -875,7 +876,61 @@ class Ausencias:
         return (persona, dia) in self.largas or sorteo < self.tasa_dia[dia]
 
 
-def preparar_cesiones(ensayo, *, cedentes=CEDENTES_CIG, exigir_termica=False):
+def bajas_ensayadas_cig():
+    """Una baja en cada zona de cigüeñal, dos en las que ceden con más de dos personas y una en cada cedente."""
+    return (
+        {},
+        *({g: 1} for g in diseno.GRUPOS_CIG),
+        *({g: 2} for g in CEDENTES_CIG if diseno.DOTACION[g] > 2),
+        dict.fromkeys(CEDENTES_CIG, 1),
+    )
+
+
+def ensayo_ausencias(caudales=None):
+    """Capacidad con bajas de la dotación de ``reparto_u45``.
+
+    El aluminio sale de ``ENSAYO_AUSENCIAS``, cuyos casos de cigüeñal son de otra dotación. En
+    cigüeñal cuentan las personas que quedan en cada zona, con los ``caudales`` de
+    ``PERSONAL_CIGUENAL``. Si esa dotación no se ha ensayado se usa el mayor caudal ensayado con
+    menos personas.
+    """
+    aluminio = datos.load(ENSAYO_AUSENCIAS)
+    caudales = caudales or datos.load(PERSONAL_CIGUENAL, pointer="/caudales")
+    ensayados = {
+        tuple(fila["caso"]["zonas"][g] for g in diseno.GRUPOS_CIG): fila["caudal_pz_h"]["CIG"]
+        for bloque in ("matriz", "bajas")
+        for fila in caudales[bloque].values()
+        if fila["caso"]["tornos"] == 1
+    }
+    casos_cig = {}
+    for b in bajas_ensayadas_cig():
+        quedan = tuple(diseno.DOTACION[g] - b.get(g, 0) for g in diseno.GRUPOS_CIG)
+        caudal = ensayados.get(quedan) or max(
+            (v for k, v in ensayados.items() if all(x <= y for x, y in zip(k, quedan, strict=True))),
+            key=lambda v: v["minimo"],
+        )
+        margen = caudal["minimo"] - diseno.CADENCIA
+        casos_cig[diseno.clave_bajas(b)] = {
+            "margen_minimo_sobre_admision_pz_h": margen,
+            "sostiene_admision": margen >= 0,
+            "alcanza_reserva": margen >= 0
+            and caudal["media"] >= diseno.CADENCIA * (1 + aluminio["casos"]["referencia"]["reserva_comparacion"]),
+        }
+    tolerancia = dict(aluminio["tolerancia_individual_bajas"])
+    for g in diseno.GRUPOS_CIG:
+        tolerancia[g] = 0
+        while casos_cig.get(f"{g}={tolerancia[g] + 1}", {}).get("sostiene_admision"):
+            tolerancia[g] += 1
+    return {
+        "tolerancia_individual_bajas": tolerancia,
+        "casos": {
+            **{k: v for k, v in aluminio["casos"].items() if "CIG_" not in k},
+            **casos_cig,
+        },
+    }
+
+
+def preparar_cesiones(ensayo, *, cedentes=CEDENTES_CIG, exigir_termica=True):
     """Devuelve ``cesiones(presentes, bajas_sin)``: cesiones entre grupos de un turno y su capacidad.
 
     ``presentes`` lista ``(grupo, habilidades)`` de quienes ocupan puesto y ``bajas_sin`` cuenta las
@@ -1080,7 +1135,7 @@ def _preparar_generador(cuad, calendario, ensayo, **reglas):
 
 def generar_bajas_por_turno(cuad, calendario, ausencia_tasa, *, semilla=202604, **escenario):
     """Devuelve un turno por fecha y franja, con bajas netas por grupo y rol."""
-    generar = _preparar_generador(cuad, calendario, datos.load(ENSAYO_AUSENCIAS))
+    generar = _preparar_generador(cuad, calendario, ensayo_ausencias())
     return generar(ausencia_tasa, random.Random(semilla), **escenario)
 
 
@@ -1104,7 +1159,7 @@ def simular_absentismo_y_polivalencia(
         puestos, personas_absentismo, pausa_indirectos_cuadro, calendario
     )
 
-    ensayo = datos.load(ENSAYO_AUSENCIAS)
+    ensayo = ensayo_ausencias()
 
     def evaluar_escenario(cuad: dict) -> dict:
         generar = _preparar_generador(cuad, calendario, ensayo)
@@ -1157,9 +1212,12 @@ def simular_absentismo_y_polivalencia(
         ],
         "directos_acero": [
             {
-                "origen": "OP-20 y OP-60/110",
+                "origen": "OP-20/60/110 y OP-30–50/100",
                 "destino": "Una zona con bajas",
-                "regla": "Se desplaza solo una persona de la zona si sus cuatro están presentes tras las reservas.",
+                "regla": (
+                    "Se desplaza una sola persona, de una zona completa tras las reservas. "
+                    "A OP-70/80/90 solo va quien tenga esa competencia."
+                ),
             },
             {
                 "origen": "CUL",

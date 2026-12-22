@@ -1,7 +1,7 @@
 """Personal de cigüeñal de U-45: recorridos enteros, repartos 4+2, 3+3 y 4+3, bajas y relevos.
 
-Los repartos se nombran como personas en ``OP-20/60/110`` + ``OP-30–50/100``. No cambia el
-reparto vigente de ``reparto_u45``: las alternativas solo existen dentro de este ensayo.
+Los repartos se nombran como personas en ``OP-20/60/110`` + ``OP-30–50/100``. El ensayo compara los
+tres con ``4+2`` de partida, sea cual sea el de ``reparto_u45``, y no lo cambia.
 
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_personal_ciguenal_u45.py
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_personal_ciguenal_u45.py --bajas
@@ -31,14 +31,14 @@ import validar_plazo_reparto_u45 as plazo
 from simulacion_estocastica.motor import ESPERANDO_PERSONAL
 from simular_cobertura_turno_u45 import OLEADAS_PAUSA, PAUSA_S, TURNO_S
 
-DESTINO = "data/fabricacion/resultados/personal-ciguenal-u45.json"
+DESTINO = prog.PERSONAL_CIGUENAL
 PIEZAS = 36_000
 VENTANA_H = (ensayo.VENTANA_INICIO_H, 576)
 ZONA_20, ZONA_30 = "CIG_OP20_60_110", "CIG_OP30_50_100"
 ZONAS = (ZONA_20, ZONA_30)
-VIGENTE = tuple(diseno.DOTACION[z] for z in ZONAS)
+PARTIDA = (4, 2)
 PROPUESTO = (3, 3)
-MATRIZ = (VIGENTE, PROPUESTO, (4, 3))
+MATRIZ = (PARTIDA, PROPUESTO, (4, 3))
 RESTO_CIG = tuple(g for g in diseno.GRUPOS_CIG if g not in ZONAS)
 INICIO_OLEADAS_S = 2 * 3600.0
 GRUPO_COMUN = "cig_op20_60_110_op30_50_100"
@@ -119,7 +119,7 @@ def recorridos(modo):
     }
 
 
-def _caso(zonas=VIGENTE, *, tornos=1, distancia="entera", oleadas=False, **resto):
+def _caso(zonas=PARTIDA, *, tornos=1, distancia="entera", oleadas=False, **resto):
     """Configuración de un caso; ``resto`` cambia la dotación de otras zonas."""
     return {
         "dotacion": {**diseno.DOTACION, **dict(zip(ZONAS, zonas, strict=True)), **resto},
@@ -138,13 +138,8 @@ def clave_baja(zonas, bajas):
 
 
 def bajas_ensayadas(zonas):
-    """Una baja en cada zona de cigüeñal, dos en las unidas y una en cada una de ellas."""
-    return (
-        {},
-        *({g: 1} for g in diseno.GRUPOS_CIG),
-        *({g: 2} for g, n in zip(ZONAS, zonas, strict=True) if n > 2),
-        dict.fromkeys(ZONAS, 1),
-    )
+    with reparto(zonas):
+        return prog.bajas_ensayadas_cig()
 
 
 def casos():
@@ -163,7 +158,7 @@ def casos():
                 tuple(n - b.get(g, 0) for g, n in zip(ZONAS, z, strict=True)),
                 **{g: diseno.DOTACION[g] - b.get(g, 0) for g in RESTO_CIG},
             )
-            for z in (VIGENTE, PROPUESTO)
+            for z in (PARTIDA, PROPUESTO)
             for b in bajas_ensayadas(z)
         },
     }
@@ -243,42 +238,9 @@ def contraste_recorridos(filas):
 
 
 def ensayo_ausencias(zonas, caudales):
-    """Capacidad con bajas: aluminio del registro vigente y cigüeñal de este ensayo.
-
-    En cigüeñal cuentan las personas que quedan en cada zona. Si esa dotación no se ha ensayado
-    se usa el mayor caudal ensayado con menos personas.
-    """
-    vigente = datos.load(prog.ENSAYO_AUSENCIAS)
-    ensayados = {
-        tuple(fila["caso"]["zonas"][g] for g in diseno.GRUPOS_CIG): fila["caudal_pz_h"]["CIG"]["minimo"]
-        for bloque in ("matriz", "bajas")
-        for fila in caudales[bloque].values()
-        if fila["caso"]["tornos"] == 1
-    }
-    dotacion = {**diseno.DOTACION, **dict(zip(ZONAS, zonas, strict=True))}
-    casos_cig = {}
-    for b in bajas_ensayadas(zonas):
-        quedan = tuple(dotacion[g] - b.get(g, 0) for g in diseno.GRUPOS_CIG)
-        minimo = ensayados.get(quedan) or max(
-            v for k, v in ensayados.items() if all(x <= y for x, y in zip(k, quedan, strict=True))
-        )
-        margen = minimo - diseno.CADENCIA
-        casos_cig[diseno.clave_bajas(b)] = {
-            "margen_minimo_sobre_admision_pz_h": margen,
-            "sostiene_admision": margen >= 0,
-        }
-    tolerancia = dict(vigente["tolerancia_individual_bajas"])
-    for g in diseno.GRUPOS_CIG:
-        tolerancia[g] = 0
-        while casos_cig.get(f"{g}={tolerancia[g] + 1}", {}).get("sostiene_admision"):
-            tolerancia[g] += 1
-    return {
-        "tolerancia_individual_bajas": tolerancia,
-        "casos": {
-            **{k: v for k, v in vigente["casos"].items() if "CIG_" not in k},
-            **casos_cig,
-        },
-    }
+    """Capacidad con bajas de un reparto con los caudales de este ensayo."""
+    with reparto(zonas):
+        return prog.ensayo_ausencias(caudales)
 
 
 @contextmanager
@@ -338,9 +300,9 @@ def _con_tercer_relevista(caso, habilitacion):
 
 ESCENARIOS = {
     # clave: (reparto, zonas que ceden, habilitación del tercer relevista, exige competencia térmica)
-    "4+2_sin_exigir_termica": (VIGENTE, prog.CEDENTES_CIG, None, False),
-    "4+2": (VIGENTE, prog.CEDENTES_CIG, None, True),
-    "3+3_sin_ceder_op30": (PROPUESTO, prog.CEDENTES_CIG, None, True),
+    "4+2_sin_exigir_termica": (PARTIDA, (ZONA_20,), None, False),
+    "4+2": (PARTIDA, (ZONA_20,), None, True),
+    "3+3_sin_ceder_op30": (PROPUESTO, (ZONA_20,), None, True),
     "3+3_dos_relevistas": (PROPUESTO, ZONAS, None, True),
     "3+3_tercero_solo_op20": (PROPUESTO, ZONAS, "op20", True),
     "3+3_tercero_ambas_zonas": (PROPUESTO, ZONAS, "ambas", True),

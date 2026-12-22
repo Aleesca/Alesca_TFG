@@ -350,10 +350,10 @@ y motivó el paso a la separación de los dos puestos de lavado.
 
 ### Cobertura continua y alcance de la comparación
 
-Durante las ocho horas deben coincidir los 79 puestos del
+Durante las ocho horas deben coincidir los 80 puestos del
 [reparto](../scripts/plantilla/reparto_u45.py) (`DOTACION`). Son 41 en culata,
 dos en lavado, ocho en recepción común de aluminio y trece en tapa. En cigüeñal
-se necesitan cuatro en OP-20/60/110, siete en OP-10/120/130/140, dos en
+se necesitan cuatro en OP-20/60/110, siete en OP-10/120/130/140, tres en
 OP-30–50/100 y dos en OP-70/80/90, incluido el puesto térmico. La cobertura
 debe mantener también el laboratorio, la manutención y la capacidad de
 intervención de un mecánico, un eléctrico y dos polivalentes de `cov4`.
@@ -1102,7 +1102,10 @@ superar las `20,9 h` de cota semanal.
     por parada de línea y *premium freight*
     ([Bosch, 2024](https://assets.bosch.com/media/global/bosch_group/purchasing_and_logistics/information_for_business_partners/downloads/logistics_docs/failure-catalogue.pdf);
     [ZF Hungária, 2020](https://www.zf.com/hungary/media/downloads/ZFH_Logistics_Guideline_EN_2020.pdf)),
-    el contraste emparejado confirma causalmente la consolidación de **`4+3`**.
+    el contraste emparejado confirma causalmente la consolidación de **`4+3`**
+    (ya incorporada a [`reparto_u45.py`](../scripts/plantilla/reparto_u45.py) y
+    al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000):
+    `121.041.576,14 €/año` y `526` personas propias).
 - **Límites del ensayo:** (1) en los 22 años iniciales sin `crn_por_rol`, los
   sorteos de otros roles no quedaban emparejados entre `3+3` y `4+3` (resuelto en
   `#/contraste_crn`, donde el peor resto de `4+3` sube de `1,11` a `6,18 h`); (2) en

@@ -67,6 +67,11 @@ def escenario_cov4(base: str) -> str:
     return "cov4" if base == "base_sin_ausencias" else f"cov4_{base}"
 
 
+def personas_por_turnos_enteros(puestos: int, apertura_h: float, jornada_h: float) -> int:
+    """Personas mínimas si cada una solo trabaja turnos completos dentro de su jornada anual."""
+    return math.ceil(puestos * (apertura_h / TURNO_H) / (jornada_h // TURNO_H))
+
+
 def nomina_rol(
     puestos: int,
     relevo_h: float,
@@ -80,7 +85,10 @@ def nomina_rol(
     """
     abiertas = puestos * apertura_h
     efectiva = jornada_h * (1.0 - ausencia)
-    personas = math.ceil((abiertas + relevo_h) / efectiva)
+    personas = max(
+        math.ceil((abiertas + relevo_h) / efectiva),
+        personas_por_turnos_enteros(puestos, apertura_h, jornada_h),
+    )
     noches = puestos * apertura_h / (TURNO_H * TURNOS_DIA) / personas
     return {
         "puestos_turno": puestos,

@@ -165,7 +165,7 @@ La [validación de `SUP-08`](../scripts/distribucion_planta/validar_sup08.py)
 (`buscar_contexto.py --leer data/distribucion-planta/resultados/validacion-sup08.json --pointer /comprobaciones`,
 `--pointer /conciliacion_relevo` y `--pointer /aforos_y_recintos_pb`) deriva el
 dictamen de la dotación [`cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4)
-(`89` personas/turno: `79` directos y `10` indirectos), su nómina y las rutas del
+(`90` personas/turno: `80` directos con `4+3` y `10` indirectos), su nómina y las rutas del
 encaje. Es una comprobación de la dotación inicial y de los
 [núcleos de taller](#núcleos-de-aseos-de-taller). El indicador de duchas de
 `validar_sup08.py` aplica una ratio de aparatos por grupo. Para comprobar
@@ -198,7 +198,7 @@ Organización de estudio para no juntar los dos turnos completos:
 | Recinto, con ese trayecto | `189` | `216` |
 | Paso por tornos en un minuto y sentido (capacidad `60`) | `27` | `108` |
 
-Las puntas con `89` personas, menores que las de diseño, están en
+Las puntas con `90` personas, menores que las de diseño, están en
 `/conciliacion_relevo/cov4/punta_simultanea`.
 
 Como precedentes, el [convenio de la FNMT de 2010](https://www.boe.es/boe/dias/2010/02/02/pdfs/BOE-A-2010-1643.pdf#page=10)
@@ -219,8 +219,8 @@ reserva `40 min` (`10+20+10`) de descanso dentro de la presencia de `8 h`, con e
 previa y marcha por separado. Su cómputo efectivo se supone pactado.
 Las ocho oleadas del ensayo inicial ya no reducen los puestos disponibles.
 
-El solape íntegro de `79` puestos × `10 min` × `705` turnos serían
-`9.282,5 h/año`, por encima de las `5.036 h` de exceso contratado en directos.
+El solape íntegro de `80` puestos × `10 min` × `705` turnos serían
+`9.400,0 h/año`, por encima del exceso contratado en directos.
 El selectivo requiere `352,5 h` directas y `470 h` indirectas, frente a excesos
 de `5.036` y `11.012 h`, ya verificadas en el
 [cuadrante por rol](dimensionado-plantilla.md#cuadrante-anual-por-rol) y
@@ -249,7 +249,7 @@ sin contar los núcleos de taller, que se añaden por proximidad.
 | Duchas | `16` (`8` H, `6` M, `2` accesibles); `72,0 m²` | `80 m²` |
 | Vestuarios | `38` plazas H y `27` M simultáneas; `130 m²` | `230 m²` |
 
-Lo que pide la dotación de `89` está en `/aforos_y_recintos_pb/dotacion_fija_cov4`
+Lo que pide la dotación de `90` está en `/aforos_y_recintos_pb/dotacion_fija_cov4`
 y `/aforos_y_recintos_pb/vestuarios/cov4`.
 
 Como alternativa a la separación fija, bastan cabinas completas de uso separado y
@@ -317,8 +317,8 @@ comparte un relevo de almacén entre ENT y PT, cuyo
 [recorrido cabe](costes-manutencion.md) en el tiempo reservado.
 
 Con diez mandos, la referencia automática de dos conductores alcanza
-185, 164 y 136 personas en el recinto por la mañana, tarde y noche. El
-tripulado con relevo compartido de almacén alcanza 191, 170 y 142
+186, 165 y 137 personas en el recinto por la mañana, tarde y noche. El
+tripulado con relevo compartido de almacén alcanza 192, 171 y 143
 (`presencia_por_turno`). Son máximos fuera del relevo. Incluyen vigilancia
 en garita y limpieza aunque se externalicen. Se cuentan oficinas de 08 a 16 h
 y hasta 20 visitantes de 09 a 13 h. No se han reservado plazas adicionales
@@ -390,20 +390,18 @@ grupos** (`−65, −31..+32, +65`) elimina también esa espera en ambos sexos
 (`8 H / 4 M` y `6 H / 6 M`, `0 min` en `70/30` y `50/50`).
 
 Las 373 taquillas previstas siguen siendo insuficientes en nómina física:
-faltan `105` en la referencia automática (`478`) y `126` en el tripulado con
-relevo compartido (`499`, `taquillas/margen`). Conforme al
+faltan `109` en la referencia automática (`482`) y `130` en el tripulado con
+relevo compartido (`503`, `taquillas/margen`). Conforme al
 [RD 486/1997, anexo V-A.2.3.º](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669#anv),
 oficinas (`28/40`), visitas (`20`) y vigilancia (`5`) **ya están excluidas**
 (solo precisan colgadores o armarios), pero toda la nómina física restante
 requiere taquilla individual con llave (`#/duchas_y_taquillas/taquillas_auditoria_rd486`).
 La alternativa de taquilla simple en dos alturas para los `51` puestos de mando,
-calidad y coordinación ahorra `5,0 m²` de huella (`94,8` frente a `99,8 m²`),
-pero no elimina el déficit de plazas (`448` dobles siguen superando `373`). Es
-un **déficit de mobiliario, no de envolvente**: usando la envolvente por sexo
-separada `max(H_70, H_50) + max(M_70, M_50)` = **`29 + 20 = 49` plazas
-(`98,0 m²`)** en `paso 8`, las `499` taquillas dobles (`99,8 m²`) suman
-**`197,8 m²`** dentro de los **`230 m²`** actuales (**`+32,2 m²` de margen**,
-y **`+37,2 m²`** con taquilla mixta).
+calidad y coordinación ahorra `5,0 m²` de huella,
+pero no elimina el déficit de plazas. Es
+un **déficit de mobiliario, no de envolvente** bajo `paso 8`: usando la envolvente por sexo
+separada en `paso 8`, las `503` taquillas dobles dejan **`+27,4 m²` de margen**
+en los **`230 m²`** actuales de vestuario (frente a `+32,2 m²` previos con `4+2`).
 
 La [taquilla de referencia con separación de ropa](https://tustaquillas.com/taquillas-metalicas/taquilla-de-ropa-limpia-y-ropa-sucia)
 mide 0,40 × 0,50 m en planta y 1,90 m de alto. En `relevo` se contrasta
@@ -418,35 +416,22 @@ antes de ampliar. En el caso de diez mandos y relevo compartido de almacén,
 la coincidencia completa exigiría 76,5 m² adicionales incluso contando solo
 las taquillas nuevas. Con cuatro grupos sobran 41,5 m² en esa lectura, pero
 faltan 33,1 m² al reservar todas las huellas. Con ocho grupos y huella
-completa en el paso previo de `10 min` (`−35..+35`) quedan **8,9 m²** en el
-conjunto de los tres recintos (`relevo/ocho_grupos/variantes/completa`),
-separado del paso `8 min` (`−28..+28`) que reduce la punta de duchas a `14`.
-El balance local de la lectura estática INSST (`paso 10`) requiere obra:
-
-| Recinto en ese caso (lectura estática INSST, paso `10`) | Disponible | Requerido | Margen |
-| --- | ---: | ---: | ---: |
-| Vestuarios con taquillas | 230 m² | 206 m² | +24 m² |
-| Duchas | 80 m² | 90 m² | −10 m² |
-| Aseos con cabina de visitas | 80 m² | 85,3 m² | −5,3 m² |
-
-En **duchas**, el paso `8 min` (`−28..+28`) reduce la punta simultánea a
-**`14 <= 16` existentes** (`0` déficit unisex); la falta de `10 m²` (`20`
-duchas) aparece solo si se aplica el ratio estático INSST sobre la plantilla
-completa (`n = 142`). En **aseos** (`11` inodoros, `4` urinarios y `18`
-lavabos), el déficit de **`−5,3 m²`** procede de ese ratio estático y **no se
-resuelve con el argumento de la punta de duchas**. En la lectura estática se
-propone trasladar `15,3 m²` de vestuarios a los dos recintos húmedos
-(`reasignacion_minima_m2`, margen conjunto `+8,9 m²` en paso `10`) y completar
-aparatos y taquillas (`9,3 m²` en automático de dos conductores). El
+completa en el paso previo de `10 min` (`−35..+35`) el margen conjunto pasa a
+**`−3,6 m²`** (`relevo/ocho_grupos/variantes/completa`, frente a `+8,9 m²`
+previos con `4+2`), por lo que la envolvente **solo cabe adoptando el paso `8 min`**
+(`−28..+28`), que reduce la punta de duchas a `14 <= 16` y conserva `+27,4 m²`
+en vestuario. El balance local de la lectura estática INSST (`n = 143`: `21`
+duchas, `12` inodoros, `5` urinarios y `19` lavabos) requiere obra si se aplica
+al total de turno en lugar de la punta escalonada; el
 [coste de equipamiento](costes-fabricacion.md#equipamiento-adicional-de-sup-08)
-recoge esa partida como escenario conservador condicionado al criterio
-estático INSST. La confirmación con organismo/propiedad del criterio INSST
-(punta frente a total de turno), las redes, la ventilación, las divisiones y la
-accesibilidad constructiva quedan fuera del alcance digital del TFG.
+recoge los `24.335,30 €` de taquillas y aparatos como escenario conservador
+condicionado al criterio estático INSST. La confirmación con organismo/propiedad
+del criterio INSST (punta frente a total de turno), las redes, la ventilación,
+las divisiones y la accesibilidad constructiva quedan fuera del alcance digital del TFG.
 
 Para dimensionar cada vestuario se toma su mayor ocupación entre `70/30` y
 `50/50`, con espera dentro del vestuario y todas las duchas accesibles en
-servicio. La asignación explícita de los `105` titulares y `37` relevistas a
+servicio. La asignación explícita de los `106` titulares y `37` relevistas a
 los ocho grupos (`#/duchas_y_taquillas/asignacion_referencia_tripulado_8g`)
 reparte las `7` entregas presenciales (una por grupo) y alterna las cinco
 parejas de mandos; las entradas de ocho grupos sin solape dejan `47`

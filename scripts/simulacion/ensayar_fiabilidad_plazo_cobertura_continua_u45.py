@@ -379,7 +379,7 @@ def _generador_bajas_proceso():
     cal = prog.construir_calendario_anual_2025()
     cuad = cuadrante.construir_cuadrante_escenario(plazo.ESCENARIO, cal)
     tasa = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIO}/ausencia")
-    ensayo_aus = datos.load(prog.ENSAYO_AUSENCIAS)
+    ensayo_aus = prog.ensayo_ausencias()
     return cal, cuad, tasa, prog._preparar_generador(cuad, cal, ensayo_aus)
 
 
@@ -425,7 +425,7 @@ def verificar_plano_0(hist_casos: dict[str, dict]) -> dict:
     diffs_mant = {}
     cal = prog.construir_calendario_anual_2025()
     cuad = cuadrante.construir_cuadrante_escenario(plazo.ESCENARIO, cal)
-    ensayo_aus = datos.load(prog.ENSAYO_AUSENCIAS)
+    ensayo_aus = prog.ensayo_ausencias()
     gen_hist = prog._preparar_generador(cuad, cal, ensayo_aus)
     try:
         for s in SEMILLAS_BLOQUE_A:

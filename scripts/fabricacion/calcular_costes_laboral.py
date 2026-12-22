@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 
 import almacen_datos as datos
+from cuadrante_anual_u45 import personas_por_turnos_enteros
 from reparto_u45 import PUESTOS_DIRECTOS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -129,7 +130,10 @@ def _evaluar(
             g = ENCUADRE[rol][esc_idx]
             p_eq = n * factor
             if nomina_por_rol is None:
-                p_nom = p_eq if continuo else math.ceil(p_eq)
+                p_nom = p_eq if continuo else max(
+                    math.ceil(p_eq),
+                    personas_por_turnos_enteros(n, e["apertura_h_anuales"], jornada_h),
+                )
             else:
                 p_nom = nomina_por_rol[rol]
             coste = round(p_nom * unitarios[g], 2)

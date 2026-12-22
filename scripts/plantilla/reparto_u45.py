@@ -12,7 +12,7 @@ ZONAS_CIG = {
             "control_final_OP140",
         ),
     ),
-    "CIG_OP30_50_100": (2, ("turn_mill_OP30_40_50", "torno_extremos_OP100")),
+    "CIG_OP30_50_100": (3, ("turn_mill_OP30_40_50", "torno_extremos_OP100")),
     "CIG_OP70_80_90": (
         2,
         ("celda_induccion_OP70", "horno_revenido_OP80", "rectificadora_cbn_OP90"),

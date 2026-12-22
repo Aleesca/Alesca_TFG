@@ -2,9 +2,10 @@
 
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
 y **plantilla total en nómina**. La referencia automática de `U-45` requiere
-**89 puestos simultáneos**, con [79 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
-y diez indirectos tras la [automatización intralogística](intralogistica-automatizada.md)
-y el [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4).
+**90 puestos simultáneos**, con [80 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
+y diez indirectos tras la [automatización intralogística](intralogistica-automatizada.md),
+el [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4) y el reparto
+`4+3` en cigüeñal.
 La [cobertura de pausas](#relevistas-de-pausa) añade 35 personas por turno
 en la propuesta por zonas.
 El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina de partida
@@ -39,8 +40,8 @@ personal de la contrata cuentan para presencia, fuera de la nómina propia.
 
 Para presupuestar las retráctiles tripuladas se comparte el relevo entre ENT y
 PT, cuyo [recorrido cabe](costes-manutencion.md). Con limpieza externa se
-requieren 93 titulares de taller y 37 relevistas por turno, más diez mandos,
-y 522 personas en nómina incluida la oficina
+requieren 94 titulares de taller y 37 relevistas por turno, más diez mandos,
+y 526 personas en nómina incluida la oficina
 (`tripulado_2_residuales_4_almacen/externa`). Los aforos de mañana,
 tarde y noche de `aforo_por_turno` coinciden con P07 en ambas modalidades
 de limpieza. La contrata presta el servicio previsto con dos personas por
@@ -270,13 +271,13 @@ El [ensayo inicial por turno](../scripts/plantilla/simular_cobertura_turno_u45.p
 se conserva en `cobertura-turno-u45.json#/simulaciones_directos`.
 La dotación adoptada se contrasta en [saturación y calendario completo](criterio-modelado-evaluacion.md#cómo-se-contrasta-el-reparto).
 
-El [reparto por turno](../scripts/plantilla/reparto_u45.py) mantiene `79` puestos
+El [reparto por turno](../scripts/plantilla/reparto_u45.py) mantiene `80` puestos
 directos. Asigna `41` a producción de culata, `2` a lavado, `8` a recepción
-común de aluminio, `13` a tapa y `15` a cuatro zonas de cigüeñal. La recepción
+común de aluminio, `13` a tapa y `16` a cuatro zonas de cigüeñal. La recepción
 se imputa por mitades a culata y tapa para calcular la nómina.
 En cigüeñal se asignan cuatro personas a una zona que atiende el torno `OP-20` y
-los tres centros `OP-60/110`, siete a `OP-10/120/130/140` y dos a cada una de
-las otras dos, `OP-30–50/100` y `OP-70/80/90`. La dotación
+los tres centros `OP-60/110`, siete a `OP-10/120/130/140`, tres a
+`OP-30–50/100` y dos a `OP-70/80/90`. La dotación
 indirecta está en `cobertura-turno-u45.json#/resumen_plantilla_turno` y la
 conciliación de conductores en `#/intralogistica_conciliada`.
 
@@ -427,8 +428,11 @@ evaluó `3+3` como propuesta sin contratar, y la
   del `98,0 %`. Contratar el puesto adicional eleva la nómina de cigüeñal de
   `52` a `56` personas con el `7,71 %` de ausencias (`+85.382,04 €/año` por `3`
   titulares base en tarifa `6_I` de `28.460,68 €/año`, y **`+113.842,72 €/año`**
-  por las `+4` personas enteras en nómina; el cierre P08 y `reparto_u45.py`
-  mantienen la base previa de `79` directos como registro congelado).
+  por las `+4` personas enteras en nómina), ya incorporado a [`reparto_u45.py`](../scripts/plantilla/reparto_u45.py)
+  y al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)
+  (`121.041.576,14 €/año` y `526` personas propias; el contraste emparejado CRN
+  en `prueba-conjunta-u45.json#/contraste_crn` confirma `+30,49 h` de ganancia
+  media al `98,0 %` y `+6,18 h` de resto mínimo sobre `20,9 h`).
 - **Tornos `OP-20-1` y `OP-20-RES` alternados por semanas** (uno produciendo y
   otro preparado, criterio `50:50` de [Plant](https://www.plant.ca/features/155631)
   para equipos con reserva), manteniendo la entrada en servicio del torno de
@@ -772,11 +776,12 @@ En `cov4`, dos mantenedores presentes pueden cubrir mecánica y eléctrica
 con ayuda de los polivalentes. El generador conserva las bajas por especialidad
 para simular la capacidad de reparación de cada turno y su efecto en el plazo.
 
-Con `312` personas en `cov4`, la cobertura entre grupos reduce del `52,360 %`
-al `4,634 %` la proporción de turnos en riesgo directo tras aplicar reservas,
-con `0,753 %` de bloqueo indirecto
+Con `316` personas en `cov4` (ya bajo `4+3`, recorridos enteros y exigencia de
+competencia térmica), la cobertura entre grupos reduce del `47,749 %`
+al `8,146 %` la proporción de turnos en riesgo directo tras aplicar reservas,
+con `0,708 %` de bloqueo indirecto
 (`/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`). Con la
-misma cobertura, el `19,240 %` de los turnos queda por debajo de la referencia
+misma cobertura, el `21,191 %` de los turnos queda por debajo de la referencia
 del `1 %`. La cesión de `CUL` a cigüeñal está incluida en esa cobertura
 (`.../con_matriz_minima_polivalencia/turnos_riesgo_directos_pct` y
 `.../turnos_fuera_reserva_comparacion_pct`). El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
@@ -847,9 +852,9 @@ Se mantienen separadas las zonas de cigüeñal y la recepción de aluminio
 guarda los dos escenarios en
 `data/fabricacion/resultados/relevistas-pausa-u45.json`. La referencia
 `#/zonas_separadas/totales` requiere **35 relevistas por turno** además de los
-89 titulares, con las tres pausas de la
+90 titulares, con las tres pausas de la
 [sección anterior](#descanso-y-rotación-dentro-del-turno). Con la reserva del
-7,71 % se añaden **126 personas en nómina** a las 312 de partida. Es una
+7,71 % se añaden **126 personas en nómina** a las 316 de partida. Es una
 dotación suficiente bajo los supuestos siguientes, sin demostrar que sea la
 mínima posible.
 
@@ -955,27 +960,26 @@ con la tasa del 7,71 % (`bajas_relevistas`), pero cada población (titulares y
 cada grupo de relevistas) tiene su generador con semilla fija, de modo que añadir
 personas a un grupo no cambia las bajas de los demás. Con la nómina de partida todos
 los grupos tienen turnos con hueco en las réplicas
-(`bajas_relevistas/grupos/<grupo>/con_reserva_titulares`): del 2,1 % al
-26,0 % de los turnos según el grupo, con más de una cuarta parte en culata y
-lavado, y el 51,1 % de los turnos de la planta con algún hueco
+(`bajas_relevistas/grupos/<grupo>/con_reserva_titulares`): del 1,9 % al
+25,9 % de los turnos según el grupo, con más de una cuarta parte en culata y
+lavado, y el 50,6 % de los turnos de la planta con algún hueco
 (`bajas_relevistas/totales`). Las reservas de titulares casi se agotan con sus
 propias bajas. En esos turnos hay que retrasar pausas y no se cumple la
 cobertura continua.
 
 **Quién más puede cubrir.** El [ensayo de huecos](../scripts/plantilla/cubrir_huecos_relevistas_u45.py)
 (`huecos-relevistas-u45.json`) fija como objetivo, hipótesis de estudio, que
-ningún grupo tenga hueco en más del 5 % de los turnos. Es comparable al
-4,634 % de turnos en riesgo directo que el cuadrante de titulares ya asume con
-su reserva (`cuadrante-anual-u45.json#/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`).
+ningún grupo tenga hueco en más del 5 % de los turnos (hipótesis mantenida tras
+subir el riesgo directo al `8,146 %` bajo recorridos enteros y competencia
+térmica en `cuadrante-anual-u45.json#/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`).
 Se contrastan también el 10 % y el 1 %. Con las mismas réplicas se compara:
 
 - **Habilitaciones cruzadas sin personal** (`#/solo_cruces`). Entre grupos
   contiguos (REC-AL con culata y con tapa; zonas consecutivas de cigüeñal,
   sin la térmica), 8 personas habilitadas por sentido bajan culata y lavado del
-  26,0 % al 20,7 %. No bastan: reparten una reserva que ya está casi agotada.
+  25,9 % al 20,7 %. No bastan: reparten una reserva que ya está casi agotada.
 - **Reserva propia** (`#/objetivos/5.0/reserva_propia`). Para el 5 % hacen
-  falta 10 personas más: 1 en recepción, 5 en culata y lavado, 2 en tapa, 1
-  en OP-20/60/110 y 1 en mantenimiento, con 286.428 €/año.
+  falta 9 personas más (257.967,10 €/año).
 - **Mixta** (`#/objetivos/5.0/mixta_8_por_sentido`). Con 8 habilitadas por
   sentido y personas adicionales solo donde no basta el cruce, bastan 7
   (1 en recepción, 4 en culata y lavado, 1 en tapa y 1 en mantenimiento):
@@ -990,12 +994,12 @@ Se contrastan también el 10 % y el 1 %. Con las mismas réplicas se compara:
 `201.046 €/año`, al igual que las `+4` personas de reserva de mandos,
 `129.462 €/año`, en [mandos de turno](mandos-turno.md#bajas-cesiones-y-atención-entre-zonas))
 queda documentada como **opción de refuerzo/sensibilidad fuera de la nómina
-base cerrada de P08 (`522` personas propias; `501` en la alternativa automática
+base cerrada de P08 (`526` personas propias; `505` en la alternativa automática
 no adoptada)**, sin contradecir el total de P08. Con ella
 ningún grupo pasa del `4,2 %` de turnos con hueco, pero el `25,9 %` de los
 turnos de la planta conserva algún hueco, porque once grupos suman sus
 probabilidades. Para el 10 % bastan 2 personas (56.921 €/año) y para el 1 %
-hacen falta 28 (811.941 €/año; `#/objetivos/{10.0,1.0}`). Son resultados de una
+hacen falta 27 (783.480,48 €/año; `#/objetivos/{10.0,1.0}`). Son resultados de una
 búsqueda heurística (parte de la menor reserva común y de la adoptada, reajusta
 con la simulación conjunta y retira de una en una), no un mínimo global
 demostrado. La propuesta **no está
@@ -1003,12 +1007,11 @@ incorporada** a las 126 personas de reserva ni al cierre P08: supone 7 personas
 más (un `5,5 %` sobre `totales/incremento_coste_anual_reserva_eur`) y permanece
 como sensibilidad documentada fuera de la base presupuestada.
 
-En el ensayo conjunto previo con cesiones sin filtro térmico en `OP-70/80/90`,
-el `52,1 %` de los turnos tenía alguna cesión y el `4,79 %` no sostenía la
-admisión (el cuadrante de titulares, que sortea sin relevistas, daba `4,63 %`).
-Esa regla queda superada al exigir competencia térmica por puesto
-(`personal-ciguenal-u45.json#/bajas_y_relevos`: `9,93 %` en `4+2` y `8,49 %` en
-`4+3`). Hay un hueco de relevista en un grupo cuyas bajas cambian con la cesión
+En el ensayo conjunto vigente (`4+3`, recorridos enteros y competencia térmica),
+el `44,5 %` de los turnos tiene alguna cesión y el `8,49 %` no sostiene la
+admisión (`personal-ciguenal-u45.json#/bajas_y_relevos/4+3`, frente al `9,93 %`
+de `4+2` bajo la misma regla; el `4,79 %` previo sin filtro térmico queda
+superado). Hay un hueco de relevista en un grupo cuyas bajas cambian con la cesión
 (porque cede o recibe) en el `14,0 %` de los turnos con la nómina de partida y
 en el `5,6 %` con la propuesta (`cesion_con_hueco_en_grupo_implicado_pct` en
 `#/base/totales` y `#/ausencias_fuera_del_modelo/referencia`).

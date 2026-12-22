@@ -12,22 +12,22 @@ una exigencia normativa ni una capacidad demostrada.
 ## Recuento y alternativas
 
 Se cuentan personas simultáneas bajo supervisión, no puestos ocupados: los
-79 titulares directos y 30 relevistas de producción, incluidos aunque estén
+80 titulares directos y 30 relevistas de producción, incluidos aunque estén
 cubriendo una pausa. Se excluyen del reparto de producción el personal de
 servicios de taller (en la base automática de `comprobar_mandos_u45.py`:
 `10` titulares indirectos, incluido el coordinador, y `5` relevistas —
 mantenimiento `2`, conductores `1`, calidad `1`, utillaje y coordinación `1`—;
 en la referencia presupuestaria cerrada de P08 con retráctiles de almacén
 tripuladas se añaden `4` titulares y `2` relevistas de almacén) y los propios
-mandos; su mando funcional se trata aparte. Los 109 subordinados se distribuyen sin duplicaciones:
+mandos; su mando funcional se trata aparte. Los 110 subordinados se distribuyen sin duplicaciones:
 58 en culata y lavado (43 titulares y 15 relevistas), 11 en recepción común,
-18 en tapa y 22 en cigüeñal. La división interna de cada grupo de culata es
+18 en tapa y 23 en cigüeñal. La división interna de cada grupo de culata es
 provisional: el reparto existente no asigna sus 41 titulares a bahías concretas.
 
 | Opción | Culata y lavado | Recepción común | Tapa | Cigüeñal | Mandos nuevos |
 | --- | --- | --- | --- | --- | --- |
-| Por personas | 5 grupos de 11 y 12 | 1 grupo de 11 | 2 grupos de 9 | 2 grupos de 10 y 12 | 10 |
-| Por zonas | 3 grupos de 20, 19 y 19 | 1 grupo de 11 | 1 grupo de 18 | 1 grupo de 22 | 6 |
+| Por personas | 5 grupos de 11 y 12 | 1 grupo de 11 | 2 grupos de 9 | 2 grupos de 10 y 13 | 10 |
+| Por zonas | 3 grupos de 20, 19 y 19 | 1 grupo de 11 | 1 grupo de 18 | 1 grupo de 23 | 6 |
 
 En el [plano U-45](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py)
 se propone distribuir los avisos de culata por orden de proceso. Con cinco
@@ -92,7 +92,7 @@ repartidas en la franja 40–440, en minutos desde el comienzo del turno, con lo
 tiempos de entrega, marcha y descanso de [P02](dimensionado-plantilla.md#relevistas-de-pausa).
 M1 sale en 40–66, 166–202 y 312–338. M2 sale en 103–129, 239–275 y 375–401.
 El máximo entre pausas de un mando es de 110 min. El compañero asume ambos
-grupos. Con seis mandos, M5–M6 reúne hasta 40
+grupos. Con seis mandos, M5–M6 reúne hasta 41
 personas entre tapa y cigüeñal. Con diez, el máximo baja a 24. Si hay una
 incidencia abierta se retrasa el relevo hasta confirmar la entrega. Una baja
 requiere activar la reserva habilitada antes de aplicar estas parejas.
@@ -118,12 +118,13 @@ parejas enteras sin mando mientras se pueda, y después completa las parejas con
   falta 3 personas más con seis mandos (97.097 €/año) y 4 con diez (129.462 €/año).
   Con ellas las pausas de mando sin suplente bajan de 453 a 104 al año (seis)
   y de 586 a 96 (diez). La nómina de 21 y 35 personas no cumple ese tope por sí sola.
-- **Cesiones con los relevistas.** En el 52 % de los turnos hay alguna cesión
-  entre grupos de titulares y el 4,8 % no sostiene la admisión, igual que sin
+- **Cesiones con los relevistas.** En el 44,5 % de los turnos hay alguna cesión
+  entre grupos de titulares y el 8,5 % no sostiene la admisión bajo recorridos
+  enteros y competencia térmica, igual que sin
   mandos. Los mandos no cambian los huecos de relevista (culata y lavado,
-  26,0 % de los turnos con la nómina actual). Una cesión no sube el número de
+  25,9 % de los turnos con la nómina actual). Una cesión no sube el número de
   personas de un grupo por encima de su dotación nominal: el máximo a cargo
-  de un mando con su pareja caída sigue siendo 40 con seis y 24 con diez.
+  de un mando con su pareja caída sigue siendo 41 con seis y 24 con diez.
 - **Atención entre zonas** (`#/atencion`). Solo hay frecuencia para las
   averías de las leyes de fallo del modelo, con todas las máquinas ocupadas
   (cota alta). Un mando de seis recibe hasta 0,65 avisos por hora, y 0,98 si
@@ -148,7 +149,7 @@ cobertura (con seis como alternativa económica: hasta un 50 % más de avisos po
 mando cuando falta el compañero). Las `+4` personas de reserva de mandos
 (`129.462 €/año`) para bajar los huecos por debajo del `5 %` quedan
 documentadas como opción de refuerzo/sensibilidad fuera de la nómina base
-cerrada de P08 (`522` personas propias; `501` en la alternativa automática no
+cerrada de P08 (`526` personas propias; `505` en la alternativa automática no
 adoptada). Ninguna opción libera un puesto de P02.
 
 Las cesiones entre grupos por bajas siguen el

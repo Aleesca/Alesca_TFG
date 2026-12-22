@@ -21,6 +21,7 @@ import calcular_costes_mantenimiento as mant_mod
 import calcular_costes_preformas as pref_mod
 import comparar_refuerzo_mantenimiento as comp_mod
 import cuadrante_anual_u45 as cuad_mod
+import reparto_u45 as diseno
 import validar_plazo_reparto_u45 as plazo_mod
 
 DESTINO = cons.CARPETA_COSTES / "costes-cierre-plazo-v300000.json"
@@ -485,8 +486,19 @@ def _conciliaciones(
 
 
 def _ocupacion_laboral_medida(e: dict, casos_sin_bajas: list[dict]) -> dict:
-    """Valora las horas medidas en el reparto adoptado sobre la nómina directa."""
-    nomina_dir = float(e["costes"]["laboral"]["totales_base_a0"]["central"]["subtotal_directo_planta"]["coste_anual_eur"])
+    """Valora las horas medidas con la nómina directa de la dotación que se simuló.
+
+    Las trayectorias no se repiten al cambiar ``reparto_u45``. De una dotación a otra solo cambian
+    las personas de cigüeñal.
+    """
+    central = e["costes"]["laboral"]["totales_base_a0"]["central"]
+    cig = central["directo_por_familia"]["ciguenal"]
+    puestos_cig = sum(e["op"]["plazo_reparto"]["dotacion"][g] for g in diseno.GRUPOS_CIG)
+    nomina_cig = math.ceil(puestos_cig * cig["p_equivalente"] / cig["puestos_turno"])
+    nomina_dir = _r2(
+        central["subtotal_directo_planta"]["coste_anual_eur"]
+        - (cig["p_nomina"] - nomina_cig) * cig["coste_anual_eur"] / cig["p_nomina"]
+    )
     mediciones = [c["ocupacion"] for c in casos_sin_bajas]
     grupos = e["op"]["plazo_reparto"]["dotacion"]
     horas_totales = mediciones[0]["total_directos"]["puesto_abierto_h"]

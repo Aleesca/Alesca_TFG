@@ -154,7 +154,7 @@ def _riesgo_directo(tarea):
     base = copy.deepcopy(escenarios[cuad.escenario_cov4(cuad.ESCENARIOS_AUSENCIA[-1])])
     for rol in ROLES_DIRECTOS:
         base["roles"][rol]["personas_nomina"] += k
-    generar = prog._preparar_generador(cuad._nominativo(base, cal), cal, datos.load(prog.ENSAYO_AUSENCIAS))
+    generar = prog._preparar_generador(cuad._nominativo(base, cal), cal, prog.ensayo_ausencias())
     rng, sin = random.Random(rel.SEMILLA), 0
     for _ in range(rel.REPLICAS):
         sin += sum(not f["sostiene_admision_con_polivalencia"] for f in generar(base["ausencia"], rng, **dict(escenario)))

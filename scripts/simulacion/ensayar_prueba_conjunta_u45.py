@@ -41,7 +41,7 @@ SEMILLAS = (20263019, 20263021, 20263041)
 DISPONIBILIDADES = (0.996, 0.98)
 EXIGENTE = min(DISPONIBILIDADES)
 # Zonas que ceden una persona en cada reparto, en el orden en que se prefieren los repartos.
-CEDENTES = {(3, 3): personal.ZONAS, (4, 2): prog.CEDENTES_CIG, (4, 3): personal.ZONAS}
+CEDENTES = {(3, 3): personal.ZONAS, (4, 2): (personal.ZONA_20,), (4, 3): personal.ZONAS}
 COMUNES = (
     {"ensayo": "recorridos", "alcance": "planta"},
     {"ensayo": "preventivo"},
@@ -293,9 +293,14 @@ def elegir(filas) -> dict:
 
 
 def huella() -> str:
-    """SHA-256 de la campaña y de los parámetros propios de la prueba conjunta."""
+    """SHA-256 de la campaña y de los parámetros propios de la prueba conjunta.
+
+    La campaña se firma con el reparto de partida: el de ``reparto_u45`` no interviene en estos años.
+    """
+    with personal.reparto(personal.PARTIDA):
+        campana = fase2.huella_fase2()
     configuracion = {
-        "fase2": fase2.huella_fase2(),
+        "fase2": campana,
         "personal": datos.load(personal.DESTINO, pointer="/caudales"),
         "cedentes": {personal.nombre(z): c for z, c in CEDENTES.items()},
         "comunes": COMUNES,

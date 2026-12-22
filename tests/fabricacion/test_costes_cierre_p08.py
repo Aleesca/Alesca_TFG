@@ -20,7 +20,7 @@ def test_sustitucion_flota_y_conciliacion():
     plus = p08.datos.load(p08.complementos.DESTINO)["partidas"]["plus_domingos_festivos"]
     caso = casos["tripulado_2_residuales_4_almacen_externa"]
     total_plus = plus["eur_ano"]["base"] + caso["pasos_eur_ano"]["ajuste_plus_domingos_festivos"]
-    assert round(total_plus / plus["eur_persona_ano"]) == 494
+    assert round(total_plus / plus["eur_persona_ano"]) == 498
     for nombre, caso in casos.items():
         assert (
             abs(

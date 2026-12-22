@@ -18,9 +18,11 @@ def test_escalonar_no_resuelve_la_falta_de_taquillas_ni_el_reparto_sanitario():
     assert caso["taquillas"]["margen"] < 0
     relevo = caso["relevo"]
     assert relevo["coincidencia"]["variantes"]["incremental"]["margen_total_m2"] < 0
-    ocho = relevo["ocho_grupos"]["variantes"]["completa"]
-    assert ocho["margen_total_m2"] > 0
-    assert ocho["reasignacion_minima_m2"] > 0
+    ocho = relevo["ocho_grupos"]["variantes"]
+    assert ocho["incremental"]["margen_total_m2"] > 0
+    assert ocho["incremental"]["reasignacion_minima_m2"] > 0
+    # Al contar toda la huella de taquillas, ocho grupos tampoco caben en la superficie actual.
+    assert ocho["completa"]["ampliacion_minima_m2"] > 0
 
 
 def test_la_retirada_manual_comparte_el_fondo_de_saco_con_las_dos_familias():
