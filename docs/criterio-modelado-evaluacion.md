@@ -1030,8 +1030,53 @@ liberan los cupos. Solo incumplen el margen las dos averías de 48 h a mitad de 
   `40 s` por el ciclo orientativo de `OP-95`, que alargan la espera sin ocupar máquina
   ni operario.
 
-Estos ensayos cambian un supuesto cada vez. No se ha simulado su combinación ni
-su suma con las [paradas semanales](#parada-de-fin-de-semana-y-festivos).
+Estos ensayos cambian un supuesto cada vez. Su combinación simultánea se
+evalúa en la [prueba conjunta](#prueba-conjunta-22-años-simulados).
+
+#### Prueba conjunta (22 años simulados)
+
+[`ensayar_prueba_conjunta_u45.py`](../scripts/simulacion/ensayar_prueba_conjunta_u45.py)
+registra en `data/fabricacion/resultados/prueba-conjunta-u45.json` (`#/casos`,
+`#/eleccion`, `#/cota_semanal_h`) 22 años completos que combinan simultáneamente
+recorridos enteros (`"planta"`), bajas del `7,71 %` con exigencia de competencia
+térmica, preventivo que para la máquina y retrabajo del `2 %` en las tres
+puertas, con un torno `OP-20` produciendo. El criterio de aceptación exige
+liberar los tres cupos, caber en `ALM-ENT` (balance vigente, `673` posiciones) y
+superar las `20,9 h` de cota semanal.
+
+- **Bloque base (18 años: `4+2`, `3+3` y `4+3` × `99,6 %` y `98,0 %` × semillas `20263019`, `20263021`, `20263041`):**
+  en los 18 años `ALM-ENT` alcanza como máximo `661/673` posiciones. Al `99,6 %`
+  los tres repartos cumplen (`35,22–47,91 h`, resto de `14,32–27,01 h` sobre
+  `20,9 h`). Al `98,0 %` (caso exigente), `4+2` incumple las tres semillas
+  (`−129,32` a `−80,87 h`, `4.021–6.941` piezas sin liberar) y `3+3` no alcanza
+  la cota semanal en ninguna semilla (`−13,68` a `4,09 h`, con `339` piezas sin
+  liberar en `20263021`), en ambos casos limitado por la atención en cigüeñal
+  (sobre todo `OP-30–50/100`). **`4+3` es el único reparto que cumple los seis
+  años (`#/eleccion`):** deja `39,85–47,91 h` al `99,6 %` (`18,95–27,01 h` de
+  resto para cambios de herramienta) y `22,01–42,43 h` al `98,0 %`
+  (`1,11–21,53 h` de resto sobre `20,9 h` en la semilla crítica `20263021`).
+- **Emergencias (4 años sobre `4+3`, semilla `20263021` al `98,0 %`, base `22,01 h`):**
+  - `OP-20` con cambio de torno en `8 h` (`OP20_cambio_8h_4+3_s20263021`): libera
+    los cupos con `22,02 h` (`+1,12 h` sobre `20,9 h`, `ALM-ENT` `661/673`).
+  - Corte eléctrico de `1 h` (`corte_electrico_1h_4+3_s20263021`, sin tiempo de
+    rearranque por falta de dato): libera los cupos con `17,65 h` (`−3,25 h`
+    frente a la cota semanal; caída de `4,4 h`, del orden de la variabilidad
+    entre ensayos).
+  - `TAP-03` parada `48 h` con apoyo de `CUL-03` (`TAP03_48h_con_CUL03_4+3_s20263021`,
+    modelada como `23,0 h` equivalentes con `62 %` de respaldo): libera los
+    cupos pero con `−15,11 h` (`ALM-ENT` `663/673`), porque al `98 %` tapa no
+    absorbe la cola antes de agosto y el vaciado previo sube de `19,7` a `42,5 h`.
+  - Dos cortes de preformas de `48 h` (`preformas_2x48h_4+3_s20263021`, `25 h`
+    sin admisión por corte): **no se cubren** (`129` cigüeñales sin liberar,
+    margen `−16,56 h`, `ALM-ENT` `661/673`).
+- **Límites del ensayo:** en `3+3` no se modela la ayuda del tercer relevista;
+  en `TAP-03` el `62 %` de respaldo en `CUL-03` corresponde al `99,6 %` (al
+  `98 %` sería `~54 %` y `26,2 h`); el corte eléctrico no añade tiempos de
+  rearranque; y en varios años al `98 %` se supera la cota antigua de `300`
+  culatas de `ALM-ENT` aunque el balance conjunto vigente (`673` posiciones)
+  cierra. El tiempo real admisible para cambios de herramienta gastada queda
+  acotado por el resto sobre `20,9 h` (`18,95–27,01 h/año` al `99,6 %`;
+  `1,11–21,53 h/año` al `98,0 %`).
 
 #### Averías largas en `OP-20` y `TAP-03`
 

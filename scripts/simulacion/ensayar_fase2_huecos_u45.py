@@ -406,10 +406,16 @@ def huella_fase2() -> str:
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
-def simular_caso(caso: dict) -> dict:
-    """Un año con la simulación y el margen de la campaña."""
-    parque = piloto._entradas()[1] if caso["ensayo"] == "preventivo" else None
-    opciones = opciones_caso(caso, parque)
+def simular_caso(caso: dict, opciones: dict | None = None, motor_caso=None, **tarea) -> dict:
+    """Un año con la simulación y el margen de la campaña.
+
+    ``opciones`` y ``motor_caso`` sustituyen a los del ensayo y ``tarea`` añade parámetros de la campaña.
+    """
+    if opciones is None:
+        parque = piloto._entradas()[1] if caso["ensayo"] == "preventivo" else None
+        opciones = opciones_caso(caso, parque)
+    if motor_caso is None:
+        motor_caso = MotorAsignacionFija if caso.get("asignacion_fija") else reposicion.MotorConCola
     captura = {}
     correr, motor = piloto._correr, piloto.MotorPiloto
 
@@ -419,7 +425,7 @@ def simular_caso(caso: dict) -> dict:
         return resultado
 
     piloto._correr = espiar
-    piloto.MotorPiloto = MotorAsignacionFija if caso.get("asignacion_fija") else reposicion.MotorConCola
+    piloto.MotorPiloto = motor_caso
     try:
         fila = fiab._simular_tarea_worker(
             {
@@ -429,6 +435,7 @@ def simular_caso(caso: dict) -> dict:
                 "semilla": caso["semilla"],
                 "opciones": opciones,
                 "parque_extra": {OP20: caso["tornos"] - 1} if "tornos" in caso else None,
+                **tarea,
             }
         )["fila"]
     except ajuste.ColapsoCierreAgostoError as exc:
@@ -459,14 +466,14 @@ def simular_caso(caso: dict) -> dict:
             # Incluye la espera de técnico o de una avería en curso.
             "parada_h": tiempo_parado_s(hechas) / 3600,
         }
-    if caso["ensayo"] == "retrabajo":
+    if "retornos_calidad" in opciones:
         fila["retrabajos_por_puerta"] = captura["resumen"]["calidad"]["retrabajos_por_puerta"]
     return fila
 
 
-def ejecutar(lista: list[dict], destino: str) -> None:
+def ejecutar(lista: list[dict], destino: str, simular=simular_caso, huella: str | None = None) -> None:
     """Simula los casos de ``lista`` que falten en ``destino`` y guarda cada uno al terminar."""
-    huella = huella_fase2()
+    huella = huella or huella_fase2()
     registro = datos.load(destino) if datos.exists(destino) else {"casos": {}}
     for clave, fila in registro["casos"].items():
         if fila["huella_config"] != huella:
@@ -490,7 +497,7 @@ def ejecutar(lista: list[dict], destino: str) -> None:
         initializer=fiab._init_worker,
         initargs=afinidad,
     ) as pool:
-        futuros = {pool.submit(simular_caso, c): c for c in pendientes}
+        futuros = {pool.submit(simular, c): c for c in pendientes}
         for futuro in as_completed(futuros):
             caso = futuros[futuro]
             try:

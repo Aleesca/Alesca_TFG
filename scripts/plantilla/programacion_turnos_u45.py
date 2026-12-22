@@ -1005,8 +1005,11 @@ def preparar_cesiones(ensayo, *, cedentes=CEDENTES_CIG, exigir_termica=False):
     return cesiones
 
 
-def _preparar_generador(cuad, calendario, ensayo):
-    """Indexa el cuadrante y reutiliza coberturas para perfiles de bajas iguales."""
+def _preparar_generador(cuad, calendario, ensayo, **reglas):
+    """Indexa el cuadrante y reutiliza coberturas para perfiles de bajas iguales.
+
+    ``reglas`` pasa a ``preparar_cesiones`` las zonas cedentes y la exigencia de competencia térmica.
+    """
     reservas = _reservas_por_rol_dia(cuad, calendario)
     competencias = {p: frozenset(m["competencias"]) for p, m in cuad["personas"].items()}
     asignados = defaultdict(list)
@@ -1018,7 +1021,7 @@ def _preparar_generador(cuad, calendario, ensayo):
         (fecha, date.fromisoformat(fecha).toordinal(), [asignados[fecha, t] for t in TURNOS])
         for fecha in calendario["fechas_abiertas"]
     ]
-    cesiones = preparar_cesiones(ensayo)
+    cesiones = preparar_cesiones(ensayo, **reglas)
 
     def generar(ausencia_tasa, rng, **escenario):
         ausentes = Ausencias(ausencia_tasa, rng, **escenario)

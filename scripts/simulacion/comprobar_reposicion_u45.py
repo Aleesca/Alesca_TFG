@@ -760,8 +760,8 @@ def averia_maquina_unica(descargas, niveles, huecos, respaldos=None):
     return salida
 
 
-def analizar(trayectorias, origen=plazo.DESTINO):
-    """Cruza las colas anuales con los muelles y barre el plazo de reposición."""
+def niveles_y_huecos(origen):
+    """Nivel de reposición por familia, posiciones de ALM-ENT para preformas y bastidores protegidos."""
     reserva = datos.load(origen, pointer="/reserva_culata")
     corrientes = {
         c["id"]: c["bastidores"]
@@ -779,31 +779,40 @@ def analizar(trayectorias, origen=plazo.DESTINO):
     huecos = datos.load(origen, pointer="/alm_ent/huecos_netos") - sum(
         n for c, n in corrientes.items() if c.startswith("vacios_terminado")
     )
-    descargas = retrasos_descarga()
-    colas = {
-        k: {f: [int(x) for x in serie.split()] for f, serie in c["cola_horaria_piezas"].items()}
-        for k, c in trayectorias["casos"].items()
-    }
+    return niveles, huecos, proteccion
 
-    def conjunto(cola, aviso_h, carga_max=None):
-        """Extremos de las tres familias a la vez en todas las réplicas de muelles."""
-        filas = []
-        for esc in muelles.ESCENARIOS:
-            for r in range(REPLICAS):
-                familias = {
-                    f: balance(descargas[esc.id, r, f], cola[f], niveles[f], aviso_h, carga_max=carga_max)
-                    for f in COLAS
+
+def leer_colas(caso):
+    """Colas horarias de un caso guardado, en piezas."""
+    return {f: [int(x) for x in serie.split()] for f, serie in caso["cola_horaria_piezas"].items()}
+
+
+def extremos_conjuntos(descargas, niveles, cola, aviso_h, carga_max=None):
+    """Extremos de las tres familias a la vez en todas las réplicas de muelles."""
+    filas = []
+    for esc in muelles.ESCENARIOS:
+        for r in range(REPLICAS):
+            familias = {
+                f: balance(descargas[esc.id, r, f], cola[f], niveles[f], aviso_h, carga_max=carga_max)
+                for f in COLAS
+            }
+            filas.append(
+                {f"liberados_min_{f}": int(b["liberados"].min()) for f, b in familias.items()}
+                | {f"ocupados_max_{f}": int(b["ocupados"].max()) for f, b in familias.items()}
+                | {
+                    "llenos_max_conjunto": int(sum(b["llenos"] for b in familias.values()).max()),
+                    "ocupados_max_conjunto": int(sum(b["ocupados"] for b in familias.values()).max()),
                 }
-                filas.append(
-                    {f"liberados_min_{f}": int(b["liberados"].min()) for f, b in familias.items()}
-                    | {f"ocupados_max_{f}": int(b["ocupados"].max()) for f, b in familias.items()}
-                    | {
-                        "llenos_max_conjunto": int(sum(b["llenos"] for b in familias.values()).max()),
-                        "ocupados_max_conjunto": int(sum(b["ocupados"] for b in familias.values()).max()),
-                    }
-                )
-        return {k: (min if "min" in k else max)(f[k] for f in filas) for k in filas[0]}
+            )
+    return {k: (min if "min" in k else max)(f[k] for f in filas) for k in filas[0]}
 
+
+def analizar(trayectorias, origen=plazo.DESTINO):
+    """Cruza las colas anuales con los muelles y barre el plazo de reposición."""
+    niveles, huecos, proteccion = niveles_y_huecos(origen)
+    descargas = retrasos_descarga()
+    conjunto = partial(extremos_conjuntos, descargas, niveles)
+    colas = {k: leer_colas(c) for k, c in trayectorias["casos"].items()}
     # Las mismas semillas con bajas contienen los picos de cola de culata y cigüeñal.
     critica = max(colas, key=lambda k: sum(max(serie) for serie in colas[k].values()))
     cola_culata, nivel = colas[critica]["culata"], niveles["culata"]
