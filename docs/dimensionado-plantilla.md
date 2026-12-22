@@ -410,35 +410,38 @@ cobertura continua (`98 %`, recorridos enteros `"planta"`), el reparto vigente
 `4+2` alcanza `55,69` de media (`55,31` de mínimo), mientras que a media distancia
 reproduce los `57,99 pz/h` (`57,36` de mínimo).
 
-**Propuesta por confirmar en cigüeñal (`3+3` y tornos alternados).** Sobre ese
-mismo ensayo saturado con recorridos enteros (`personal-ciguenal-u45.json#/caudales/matriz`),
-se adopta como propuesta a confirmar en la prueba conjunta:
+**Decisión en cigüeñal tras la prueba conjunta (`4+3` seleccionado; tornos alternados).**
+El ensayo saturado con recorridos enteros (`personal-ciguenal-u45.json#/caudales/matriz`)
+evaluó `3+3` como propuesta sin contratar, y la
+[prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta-22-años-simulados)
+(`prueba-conjunta-u45.json#/eleccion`) fijó la selección final:
 
-- **Reparto `3+3` sin contratar** (`3` en `OP-20/60/110` y `3` en `OP-30–50/100`,
-  conservando las zonas actuales): con un torno produciendo sube el mínimo de
-  cigüeñal de `55,31` (`4+2`) a `56,57 pz/h` (`56,92` de media). Con dos tornos
-  a la vez baja a `48,50 pz/h` de mínimo (`48,94` de media), por lo que `3+3` no
-  es compatible con operar ambos tornos simultáneamente.
+- **Reparto seleccionado (`4+3`, `+1` puesto/turno):** bajo las condiciones
+  conjuntas (recorridos enteros, bajas `7,71 %` con competencia térmica,
+  preventivo que para máquina y retrabajo `2 %`), tanto `4+2` como `3+3`
+  incumplen al `98,0 %` por falta de atención en cigüeñal (principalmente
+  `OP-30–50/100`), mientras que **`4+3`** (`4` en `OP-20/60/110` y `3` en
+  `OP-30–50/100`) cumple las seis trayectorias (`99,6 %` y `98,0 %`) por encima
+  de la cota semanal de `20,9 h`. Al `99,6 %` (disponibilidad normal), `3+3`
+  también cumple sin contratar (`35,22–47,41 h`), pero no cubre el caso exigente
+  del `98,0 %`. Contratar el puesto adicional eleva la nómina de cigüeñal de
+  `52` a `56` personas con el `7,71 %` de ausencias (`+85.382 €/año` por tres
+  titulares, más sus ausencias; el cierre P08 y `reparto_u45.py` mantienen la
+  base previa de `79` directos como registro congelado).
 - **Tornos `OP-20-1` y `OP-20-RES` alternados por semanas** (uno produciendo y
   otro preparado, criterio `50:50` de [Plant](https://www.plant.ca/features/155631)
   para equipos con reserva), manteniendo la entrada en servicio del torno de
-  reserva en menos de `8 h`.
+  reserva en menos de `8 h`. En `3+3` operar dos tornos a la vez caía a
+  `48,50 pz/h` de mínimo; con `4+3` un torno rinde `58,00 pz/h` de mínimo frente
+  a `57,21 pz/h` con dos.
 - **Bajas, cesiones, competencia y relevos (`personal-ciguenal-u45.json#/caudales/bajas` y `#/bajas_y_relevos`):**
-  con `3+3` y una baja en `OP-30–50/100` (`3+2`), cigüeñal conserva `54,79 pz/h`
-  de mínimo (`55,26` de media, margen ajustado); en cambio, una baja en
-  `OP-20/60/110` (`2+3`) cae a `37,68 pz/h`, por lo que `OP-20/60/110` requiere
-  siempre tres presentes y `OP-30–50/100` cede una persona habilitada cuando falta
-  un titular en `OP-20/60/110`. Se exige que **quien cambia de zona tenga la
-  competencia del puesto** (incluida la habilitación térmica en `OP-70/80/90`,
-  que la regla previa no filtraba). Sin contratar personal nuevo, el tercer
-  relevista de las zonas queda habilitado también en `OP-30–50/100`, reduciendo
-  el hueco de relevo en ambas zonas al `0,29 %` y los turnos sin admisión en
-  cigüeñal al `6,82 %` (frente al `7,51 %` de `4+2` bajo la misma exigencia de
-  competencia; el porcentaje global de planta es orientativo porque la capacidad
-  de aluminio con bajas procede de `ensayo-ausencias-u45.json`).
-- **Contratación condicional (`4+3`):** añadir una persona por turno (`+85.382 €/año`
-  por tres titulares más sus ausencias; mínimo `58,00 pz/h` con un torno) solo se
-  decide si lo exige la prueba conjunta anual.
+  se exige que **quien cambia de zona tenga la competencia del puesto** (incluida
+  la habilitación térmica en `OP-70/80/90`, que la regla previa no filtraba). En
+  el contraste de `3+3`, `OP-20/60/110` necesita siempre al menos `3` presentes
+  (con `2+3` cae a `37,68 pz/h`), y habilitar el tercer relevista también en
+  `OP-30–50/100` reduce el hueco de relevo en ambas zonas al `0,29 %`. Con `4+3`
+  esa holgura mejora al contar con cuatro titulares en `OP-20/60/110` y tres en
+  `OP-30–50/100`.
 
 **Efecto en el año y reparto del trabajo.** El año completo con todos los recorridos a
 distancia entera sí cumple, con un margen mínimo de `12,94 h`

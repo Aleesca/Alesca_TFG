@@ -1190,8 +1190,16 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   [`8.867 €` sin IVA](https://www.jungheinrich-profishop.es/p/grua-giratoria-vetter-incl-polipasto-de-cadena-electrico-liftket-version-de-columna-290275-233200)
   por una pluma Vetter de `250 kg` y brazo de `3,895 m`; faltan el sobrecoste
   por mayor altura de columna y alcance de `5,0 m`, el montaje/anclaje en solera
-  y la confirmación del peso de la fresa por el fabricante), formación inicial
-  única y carga temporal de arranque de ingeniería.
+  y la confirmación del peso de la fresa por el fabricante), **refuerzo de un
+  puesto por turno en cigüeñal (`4+3`)** seleccionado en la
+  [prueba conjunta](criterio-modelado-evaluacion.md#prueba-conjunta-22-años-simulados)
+  (`+85.382 €/año` por tres titulares más sus ausencias al `7,71 %`, pasando la
+  nómina de cigüeñal de `52` a `56` personas; no sumado al cierre P08 previo de
+  `522` personas), **existencias adicionales de preformas en `ALM-ENT`** tras el
+  traslado de vacíos a `ALM-PT` (`118.000–157.000 €` para la estimación inicial
+  de `30–40` bastidores/familia; cubrir ambos cortes de `48 h` sin pérdida
+  requeriría `~114` bastidores/familia, pendiente de recalcular el balance de
+  reposición), formación inicial única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
   y cunas específicas de culata, implantación/obra/integración específica P06,

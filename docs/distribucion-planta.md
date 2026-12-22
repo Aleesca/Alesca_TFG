@@ -900,28 +900,32 @@ asigna la devolución a quien tenga a su cargo el transporte, así que se
 incluye en ese contrato. El balance no ensaya viajes sin retirada. En el pico,
 26 vacíos sin recoger superarían el espacio (661 + 26 frente a 673).
 
-**Opción condicional para dos cortes de `48 h` (traslado de vacíos de terminado a `ALM-PT`).**
-Los `603` bastidores vacíos de producto terminado ocupan actualmente `ALM-ENT`,
-mientras `ALM-PT` emplea como máximo `811` de sus `1.620` huecos por familia
-(`2.427` huecos libres totales). Se estudia su traslado a una zona separada de
-`ALM-PT` **únicamente si la prueba conjunta no cubre dos cortes de preformas de `48 h`**:
+**Traslado de vacíos de terminado a `ALM-PT` (activado tras la prueba conjunta).**
+Los `603` bastidores vacíos de producto terminado ocupaban `ALM-ENT`, mientras
+`ALM-PT` emplea como máximo `811` de sus `1.620` huecos por familia (`2.427`
+huecos libres totales). Como la [prueba conjunta](criterio-modelado-evaluacion.md#prueba-conjunta-22-años-simulados)
+(`prueba-conjunta-u45.json#/casos/preformas_2x48h_4+3_s20263021`) **no cubre dos
+cortes de preformas de `48 h`** (`129` cigüeñales sin liberar, margen `−16,56 h`),
+**se activa el traslado** de los `603` vacíos a una zona físicamente separada de
+`ALM-PT`:
 
-- *Espacio y existencias:* trasladar los `603` vacíos a `ALM-PT` deja más de
-  `1.800` huecos libres allí y libera espacio en `ALM-ENT` para añadir una
-  estimación de `30–40` bastidores de preformas por familia (`360–480` piezas,
-  pendiente de confirmar en el balance de reposición si se activa). A los
-  [precios de referencia](costes-fabricacion.md#precio-de-la-preforma-conformada-a-salida-de-fábrica-nivel-3),
-  ese aumento supone `118.000–157.000 €` de existencias adicionales.
+- *Espacio y existencias:* trasladar los `603` vacíos deja más de `1.800` huecos
+  libres en `ALM-PT` y libera `603` posiciones en `ALM-ENT`. La estimación
+  inicial de añadir `30–40` bastidores de preformas por familia (`360–480`
+  piezas; `118.000–157.000 €` a los [precios de referencia](costes-fabricacion.md#precio-de-la-preforma-conformada-a-salida-de-fábrica-nivel-3))
+  recupera por cálculo analítico unas `17,6 h` y lleva el margen a `~+1 h`,
+  insuficiente para cubrir además la cota semanal de `20,9 h`. Para no perder
+  admisión en los dos cortes harían falta unos **`114` bastidores por familia**
+  (confirmación de balance de reposición y eventuales años simulados adicionales
+  sujetos a aprobación).
 - *Carga de retráctiles:* con `2+2` retráctiles tripuladas (`colas-manutencion-u45.json`),
   `ALM-ENT` trabaja al `64,35 %` y `ALM-PT` al `44,99 %` ([servicio de manutención](servicio-manutencion.md)).
   Mover los vacíos de terminado a `ALM-PT` descarga el almacén más exigido y
   desplaza esa carga a la zona con `~40 pp` de margen bajo el umbral del `85 %`.
 - *Cruces y limpieza:* evita cruzar `TRUNK-DIV-W` con vacíos procedentes de
-  `OP-OUT`, pero exige segregar físicamente y señalizar la zona de vacíos
+  `OP-OUT`, y exige segregar físicamente y señalizar la zona de vacíos
   (inspección y acondicionamiento) respecto al producto terminado limpio para
   impedir confusiones o contaminación.
-- *Estado:* **no activada**; su adopción depende del resultado de los dos cortes
-  de `48 h` en la prueba conjunta.
 
 ### Jornada punta del frente oeste U-45-COM
 
