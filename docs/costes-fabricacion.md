@@ -672,7 +672,9 @@ en `/consolidacion/base_estricto_equipos` y los extremos conjuntos en
 - **Opciones condicionadas, fiscales y exclusiones sin coste cero:**
   el puente `4.2a` (`37` uds) añade `52.736,49 €/año` sin placa (`64.996,04–66.732,81 €/año`
   con placa); `OP-95` condicional añadiría `88.586,89 €` CAPEX / `10.630,43 €/año`
-  (`8,07 M INR`); activar `OP-20-RES` suma `12.599,40 €/año`; en fiscalidad de
+  (`8,07 M INR`); `OP-20-RES`, ya
+  [adoptado](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03) pero
+  todavía sin sumar a la base, añade `12.599,40 €/año` sin su equipamiento; en fiscalidad de
   equipos base `4.2a + 4.2b` (`2.066.211,90 €/año` al `12 %`), pasar a `18` años
   LIS reduce en `1.109.632,31 €/año` (`956.579,59 €/año`) y el multi-turno
   `RD 634/2015` (`56/225`) elevaría `+2.219.264,65 €/año` (`4.285.476,55 €/año`,

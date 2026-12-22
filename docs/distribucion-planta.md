@@ -687,8 +687,10 @@ lotes pendientes o retener en origen.
 **La reposición cabe en el almacén.** El [balance de reposición](../scripts/simulacion/comprobar_reposicion_u45.py)
 sigue los bastidores minuto a minuto durante los doce años del
 [contraste anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
-con cobertura continua (`--continua`; el registro de oleadas
-`reposicion-u45.json` queda como antecedente).
+con cobertura continua. Repone el consumo real de la primera máquina
+(`reposicion-consumo-real-u45.json`). Los registros que pedían al ritmo de admisión,
+`reposicion-u45.json` y `reposicion-cobertura-continua-u45.json`, quedan como
+antecedentes.
 Cruza las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py),
 los servicios de muelle con `2 IN + 2 OUT` y la cola registrada cada hora.
 La resolución horaria toma el máximo de cada hora. Las tres preformas disponen
@@ -697,31 +699,67 @@ los 603 vacíos de terminado.
 
 La cola no es solo de culata. Con bajas llega a 12 bastidores de culata y
 a 28 de cigüeñal, que esperan en `ALM-ENT` entre `OP-10` y `OP-20`
-(`reposicion-cobertura-continua-u45.json#/cola_max_bastidores`). Esos picos no se suman al
-inventario completo. Mientras una pieza espera, su bastidor sigue lleno y
-queda un vacío menos por guardar. Si cada camión devuelve tantos vacíos como
-llenos trae, llenos y vacíos solo superan el nivel de reposición cuando la
-cola excede lo pendiente de recibir, y en los doce años no ocurre: con 8 h de
-aviso el máximo conjunto es de 661 posiciones, la suma de los tres niveles, 12
-menos que las 673 (`#/plan`). Se usan las 24 réplicas del DES de muelles.
+(`reposicion-consumo-real-u45.json#/cola_max_bastidores`). Mientras una pieza espera,
+su bastidor sigue lleno y ocupa su posición. Como esa cola cuenta como existencia, los
+pedidos bajan cuando crece y no se suma al nivel. En los doce años, con 8 h de aviso,
+el máximo conjunto es de 661 posiciones, la suma de los tres niveles, 12 menos que las
+673 (`#/plan`). Se usan las 24 réplicas del DES de muelles.
+
+Esos picos no son los mayores conocidos. En la semilla crítica `20263041` el cigüeñal
+llega a 94 bastidores (`fase2-huecos-u45.json#/casos/referencia_s20263041`). La cola de
+tapa de los doce años está además infravalorada: figura un bastidor porque solo se
+registró la espera de transporte y faltaba la que se forma ante `TAP-01`. Ya medida, en
+los tres años de `referencia_*` llega a 40. El script está corregido, pero los doce años
+no se han repetido.
 
 **Regla para autorizar o diferir una carga.** La unidad de cuenta es el
 bastidor identificado, y cada uno se cuenta una vez.
 
-1. Por familia se suman los bastidores que aún no han entrado en `CUL-R`,
-   `TAP-R` u `OP-10` (los retenidos por Calidad incluidos) y los envíos ya
-   autorizados. La cola posterior en `ALM-ENT` no se vuelve a sumar. Es la
+1. Por familia se suman los bastidores que aún no ha tomado la primera máquina y los
+   envíos ya autorizados. Se incluyen los retenidos por Calidad y los que esperan en
+   `ALM-ENT` después de `CUL-R`, `TAP-R` u `OP-10`. Es la
    posición de inventario de una política de nivel objetivo (Silver, Pyke y Thomas,
    *Inventory and Production Management in Supply Chains*, 4.ª ed., 2017, cap. 6).
+   Solo se repone lo consumido, como en un sistema
+   [*pull*](https://www.lean.org/lexicon-terms/pull-production/) con
+   [supermercado](https://www.lean.org/lexicon-terms/supermarket/).
 2. Se autoriza lo que falte hasta 229 en culata y 216 en tapa y cigüeñal,
    con un máximo de 26 bastidores por entrega. El resto queda en origen.
-3. La autorización se da entre 6 y 8 h productivas antes de la cita. Un
-   aviso más corto aumenta el máximo conjunto: 666 posiciones con 4 h, que
-   todavía caben, y 675 con 2 h, que ya no (`#/ocupacion_por_aviso_h`). El
+3. La autorización se da entre 6 y 8 h productivas antes de la cita. Un aviso más
+   corto también cabe: sin aviso el máximo es de 663 posiciones
+   (`#/ocupacion_por_aviso_h`). El
    límite superior deja 4 h de holgura sobre las 16 h si se libera en 4 h.
 4. Antes de que salga el camión se comprueba que sus bastidores caben en los
    huecos libres más los vacíos que se llevará. Si no caben, se difiere el
    exceso. Los cuatro huecos de transferencia no se usan.
+
+**Avería de 24 h o más en una máquina única.** Si se paran `OP-20` o `TAP-03`, la cola
+crece en `ALM-ENT` y hay dos casos (`#/averia_maquina_unica`, en `S4`):
+
+- *Los envíos aún se pueden cambiar.* La regla deja de pedir y el almacén no pasa de
+  664 posiciones, ni con 48 h de parada.
+- *Los envíos ya son firmes o están en camino.* Siguen llegando y faltan hasta 58
+  posiciones con 24 h de parada, unos 3 remolques, y 166 con 48 h, unos 7.
+
+Por eso la contingencia tiene dos partes. Lo que ya está en camino o es firme espera
+cargado en la campa o en un almacén externo. Los envíos posteriores se quedan en origen.
+El patio tiene dos esperas de pesados, cuatro en la
+[variante recomendada](definicion-emplazamiento.md#accesos-preliminares), que también
+sirven a las incidencias de muelle: 7 remolques no caben y hace falta el almacén
+externo. No se ha buscado ni valorado.
+
+El plazo firme se acuerda con el proveedor. Los manuales consultados van desde los
+2 días laborables de [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=549)
+hasta los 5–10 días de
+[Autoneum](https://autoneum.com/content/content-images/Documents/Guidelines-and-Policies/BG-EU/Archive/BGEU-Supplier-Logistics-Manual-SLM-October-2019-EN.pdf)
+para proveedores europeos.
+[RESRG](https://www.resrgautomotive.com/fileadmin/user_upload/docs/RESRG_EMEA_Logistics_guideline_purchased_parts_EN.pdf)
+usa el tránsito más 2 días y, ante una parada imprevista del cliente final, pide al
+proveedor guardar la mercancía salvo la que ya viaja. ZF tampoco cambia lo que está en
+tránsito. Con cualquiera de esos plazos, los envíos de las primeras 24–48 h ya son
+firmes, así que las 6–8 h de la regla son más exigentes que lo habitual en estos
+manuales. Las órdenes pueden transmitirse con el formato
+[VDA 4984](https://www.vda.de/en/news/publications/publication/4984---data-transfer-of-delivery-instructions-v3.0-2022-03).
 
 El horario de cinco citas no cambia. En marcha normal, la entrega que cubre el
 hueco de 6 h entre jornadas va completa y las otras cuatro llevan de 20 a 22
@@ -740,20 +778,26 @@ Entra primero la familia con menos bastidores. Cada visita ocupa la puerta enter
 trayectoria crítica (`#/recuperacion_dos_puertas/escenarios/S4_estres_combinado`).
 Son las condiciones que deben acordarse con el proveedor:
 
-- *Camiones retenidos que llegan al acabar el corte.* Se soportan 26 h sin que
-  pare ninguna línea. Tras 24 h, la cola de camiones se absorbe en unas 25 h.
-- *Entregas canceladas.* Se soportan 24 h, o 15 citas de entrada seguidas, que son
-  una jornada completa. Con 25 h ya se pierde admisión. La reserva se repone con las
+- *Camiones retenidos que llegan al acabar el corte.* Se soportan 23 h sin que
+  pare ninguna línea. Tras 24 h se pierden `0,9 h` y la cola de camiones se absorbe en
+  unas 25 h.
+- *Entregas canceladas.* Se soportan 18 h. Con una jornada completa, 15 citas de
+  entrada, se pierden `1,1 h`. La reserva se repone con las
   citas normales en 3–6 jornadas (`#/por_carga_camion/26/entregas_canceladas`).
-- *Dos cortes de 24 h con camiones retenidos.* Si se separan 24 h o más, dan el
-  mismo mínimo que uno. Con 12 h entre ambos se pierden `4,6 h` de admisión. Dos
-  cancelaciones de 24 h con inicios separados 10, 30 o 90 jornadas no hacen perder
-  admisión.
+- *Dos cortes de 24 h con camiones retenidos.* Con 12 h entre ambos se pierden `5,7 h`,
+  con 24 h, `0,9 h`, y con 48 h, nada.
 
-**Admisión perdida en cortes más largos.** En `S4`, 36, 48 y 60 h sin camiones hacen
-perder como mucho `10,1`, `22,0` y `34,1 h` de admisión con camiones retenidos, y
-`12,6`, `22,9` y `36,6 h` si las entregas se cancelan. La pérdida iguala el margen de
-la semilla crítica con 62 h sin camiones si quedan retenidos y con 58 h si se cancelan.
+Limita el cigüeñal. Pedir al ritmo de admisión soportaba 26 y 24 h, porque la cola se
+sumaba a la reserva. Con la nueva regla la reserva se mide ante la primera máquina y la
+cola forma parte de ella, así que un corte justo tras vaciarse una cola encuentra menos
+material. Se acepta esa pérdida, pequeña frente al margen del plazo, para que una avería
+no desborde el almacén. El cálculo usa la trayectoria con mayor cola de los doce años:
+con las colas mayores citadas arriba la autonomía podría ser menor.
+
+**Horas perdidas en cortes más largos.** En `S4`, 36, 48 y 60 h sin camiones hacen
+perder como mucho `12,8`, `25,1` y `37,0 h` con camiones retenidos, y
+`15,0`, `24,7` y `39,4 h` si las entregas se cancelan. La pérdida iguala el margen de
+la semilla crítica con 59 h sin camiones si quedan retenidos y con 58 h si se cancelan.
 Es una comparación de horas, no un año simulado con ese corte. Cuánto de la pérdida
 absorbe el plazo se ve en los
 [años con cortes](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).

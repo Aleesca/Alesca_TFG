@@ -412,7 +412,8 @@ sin y con bajas (`capacidad-cobertura-continua-p08.json` y
 (`plazo-cobertura-continua-u45.json`), las ausencias largas y de causa común
 (`plazo-ausencias-u45.json`, que también corre con cobertura continua y toma
 referencia de `plazo-cobertura-continua-u45.json`) y los cortes de suministro
-y balance de reposición (`reposicion-cobertura-continua-u45.json`).
+(`reposicion-cobertura-continua-u45.json#/margen_por_corte`) y el balance de
+reposición por consumo real (`reposicion-consumo-real-u45.json`).
 
 Quedan únicamente como antecedentes históricos congelados (solo lectura; el
 código actual opera exclusivamente en cobertura continua y protege esos
@@ -869,8 +870,10 @@ de 25 h en las jornadas 30 y 200 se entregan los cupos y queda cubierta la
 reserva de flujo, con un margen de criterio de `0,58 h`
 (`/trayectorias/desabastecimiento`, clave con `+`); con oleadas faltaban
 `0,8 h`. Los 36 h y 25 h de admisión equivalen a unas 60 y 48 h sin camiones. Con las
-puertas compartidas, el balance da hasta `36,6` y `22,9 h`: el exceso de `0,6 h` en el
-corte de 60 h cabe en su margen mínimo de `12,2 h`. El caso de dos cortes se
+puertas compartidas y la reposición por consumo real, el balance da hasta `39,4` y
+`25,1 h` (`reposicion-consumo-real-u45.json#/recuperacion_dos_puertas`). El exceso de
+`3,4 h` en el corte de 60 h cabe en su margen mínimo de `12,2 h`. El de `0,1 h` por
+corte en los dos de 48 h también cabría en `0,58 h`, pero casi sin holgura. El caso de dos cortes se
 ensaya solo en la combinación con menor margen tras el corte de j30 (reparto mecánico del 100 %, semilla `20261132`). Usar el
 retraso real por pieza en vez de emparejar entradas y salidas ordenadas no
 cambia las conclusiones de esos ocho casos. Las
@@ -884,25 +887,44 @@ cruza las liberadas buenas con cinco salidas diarias por familia en los 235 día
 de fábrica, sin expedición en agosto (`entregas-cliente-u45.json`). Los años
 guardados no conservan la hora de cada liberación, así que el saldo se acota con el
 mayor retraso de flujo de la semilla `20263041`. Es una cota desfavorable, no un
-saldo medido.
+saldo medido. Los 29 años de los
+[ensayos de sensibilidad](#recorridos-averías-largas-preventivo-y-retrabajos) sí
+guardan la serie horaria y fijan la reserva (`#/reserva_con_series_simuladas`).
+
+**Manda el calendario del cliente.** Las entregas siguen los días laborables de
+Valladolid, no los de la fábrica. Así funcionan los programas de entrega consultados:
+
+- [Mercedes-Benz](https://docmaster.supplier.mercedes-benz.com/DMPublic/en/doc/ALD00002454.2025-04.EN.pdf)
+  fija en su pedido las cantidades y los días de llegada, que el proveedor debe cumplir.
+- [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=549) (§3.2) y
+  [Autoneum](https://autoneum.com/content/content-images/Documents/Guidelines-and-Policies/BG-EU/Archive/BGEU-Supplier-Logistics-Manual-SLM-October-2019-EN.pdf)
+  (§4.4) exigen servir también mientras el proveedor está cerrado.
+- [Volkswagen](https://www.vwgroupsupply.com/one-kbp-pub/media/shared_media/documents_1/electronic_data_interchange/edi_guidelines/call_off/global_deljit___nlk_dispatch_call_off/12_GLOBAL_DELJIT_-_NLK_Dispatch_call-off_en.pdf)
+  envía una orden vinculante, aunque al prepararla tiene en cuenta el calendario del
+  proveedor.
 
 - *Margen diario.* Se expiden unas 1.277 piezas por familia y día y se
   liberan unas 1.295 buenas. Con unas 19 de superávit, un atraso inicial tarda
   semanas en recuperarse.
-- *Existencias iniciales.* Para no aplazar ninguna cita bastan 172 bastidores de
-  culata, 158 de tapa y 138 de cigüeñal
-  (`#/peor_cota_de_59_anos_fabrica_eta_puntual`). Los cubre la protección de dos
-  jornadas de [almacenamiento](definicion-emplazamiento.md#almacenamiento), 213
-  por familia.
+- *Reserva mínima.* Con el calendario del cliente, 214 bastidores por familia
+  evitan aplazar citas en los 29 años (`/cliente_valladolid_235/simulados`). La fija
+  el cigüeñal y supera en uno la protección anterior de dos jornadas, 213.
+- *Reserva con una avería temprana.* Si toda la producción del año saliera 24 h más
+  tarde, sin recuperar nada, harían falta 320
+  (`/cliente_valladolid_235/retraso_de_24h_desde_el_inicio`). Se toma como objetivo
+  325 por familia, que también cubre la cota desfavorable de la semilla crítica con
+  este calendario, 252 (`#/series/cota_inferior_semilla_critica`).
 - *Sin existencias.* La cota obliga a aplazar de 464 a 536 de las 1.175 citas de
   cada familia, con un retraso máximo de `38,25 h`
   (`#/series/cota_inferior_semilla_critica`). La primera entrega no debe
   comprometerse hasta reunir esa reserva.
-- *Espacio.* El pico no pasa de 545 bastidores por familia, frente a 1.620 huecos en
-  `ALM-PT` (`#/pico_alm_pt_cota_semilla_critica_bastidores`).
-- *Calendario del cliente.* Si recogiera según los festivos de Valladolid, la reserva
-  subiría a 252, 239 y 221 bastidores, por encima de los 213. Hay que acordar las
-  entregas sobre el calendario de la fábrica o ampliar la reserva.
+- *Espacio.* Con 214 bastidores el pico simulado es de 700 por familia. Con 325 no
+  pasaría de 811, la mitad de los 1.620 huecos de `ALM-PT`.
+- *Condición de agosto.* Todo lo anterior supone que el cliente no recoge del 1 al 21
+  de agosto. Si recogiera, los 1.406 bastidores del
+  [cierre](definicion-emplazamiento.md#almacenamiento) más 214 llenarían justo los
+  1.620 huecos, y con 325 no cabrían. Hay que confirmar ese cierre con el cliente,
+  porque las condiciones citadas no lo dan por supuesto.
 
 #### Parada de fin de semana y festivos
 
@@ -965,6 +987,109 @@ Quedan como requisitos de compra:
 3. Calentamiento automático de husillos con la máquina cerrada. Si no se ofrece,
    un técnico debe entrar antes de cada apertura.
 
+#### Recorridos, averías largas, preventivo y retrabajos
+
+[`ensayar_fase2_huecos_u45.py`](../scripts/simulacion/ensayar_fase2_huecos_u45.py)
+simula 27 años que cambian un supuesto cada vez (`fase2-huecos-u45.json#/casos`) y,
+con `--preagosto`, otros dos con una avería de 24 h junto al cierre de agosto
+(`averias-preagosto-u45.json#/casos`). Usa las tres semillas con menos margen de la
+campaña, así que sirve para buscar fallos y no da una probabilidad. Los 29 años
+liberan los cupos. Solo incumplen el margen las dos averías de 48 h a mitad de año.
+
+- *Base de comparación.* Los casos `referencia_*` repiten las tres semillas con el
+  código actual: `35,40`, `40,32` y `44,18 h`, frente a `35,24`, `35,74` y `41,87 h`
+  en la campaña. La campaña se simuló con el redondeo de 4 ULP descrito en la
+  [decisión](#decisión-sobre-una-campaña-de-fiabilidad). Ese cambio mínimo mueve el
+  margen de un año hasta `4,6 h`, así que diferencias de ese tamaño entre ensayos no
+  se atribuyen a una causa. La cota de `35,24 h` de los 59 años sigue siendo la de la
+  campaña.
+- *Recorridos enteros.* Con toda la planta a distancia entera el margen baja hasta
+  `12,94 h` (`recorridos_planta_s20263021`). Doblar solo el tramo entre `OP-20` y
+  `OP-60/110` no lo reduce. La medida adoptada está en la
+  [plantilla](dimensionado-plantilla.md#recorridos-y-salida-al-aseo).
+- *Preventivo que para la máquina.* Con todas las horas de turno como parada de
+  máquina quedan entre `31,20` y `39,60 h` (`preventivo_*`). No hace falta sacarlo del
+  turno. Ver [correctivo y preventivo](dimensionado-plantilla.md#correctivo-y-preventivo).
+- *Retrabajos.* Se cumple hasta el `2 %`, la mayor tasa ensayada, aplicada a la vez en
+  las tres puertas (`retrabajo_0.02_s20263041`). El margen no baja, por lo que `2 %`
+  es un valor comprobado y no el máximo admisible. Cada pieza espera 30 min y repite
+  una pasada completa en `CUL-02`, `TAP-02` u `OP-90`. En culata la ruta no define ese
+  lazo: se supone por analogía con tapa. `TAP-01` no recibe retrabajos porque
+  `PC-TAP-2` solo rechaza la primera pieza tras un reajuste. En cigüeñal se añaden
+  `40 s` por el ciclo orientativo de `OP-95`, que alargan la espera sin ocupar máquina
+  ni operario.
+
+Estos ensayos cambian un supuesto cada vez. No se ha simulado su combinación ni
+su suma con las [paradas semanales](#parada-de-fin-de-semana-y-festivos).
+
+#### Averías largas en `OP-20` y `TAP-03`
+
+Son las dos máquinas sin otra igual que siga produciendo. El ensayo para cada una
+8, 24 y 48 h con la semilla crítica. Las 24 h junto a agosto empiezan a la hora que
+menos margen dejaba al desplazar la respuesta medida a mitad de año. Es una
+estimación del peor momento, no una búsqueda.
+
+| Parada | `OP-20` | `TAP-03` |
+| --- | ---: | ---: |
+| 24 h junto a agosto | `12,10 h` | `15,85 h` |
+| 48 h a mitad de año | `−8,61 h` | `−18,97 h` |
+| Cota de las 53 paradas semanales | `20,9 h` | `4,6 h` |
+
+La última fila multiplica por 53 la pérdida máxima por parada de cada familia
+(`parada-semanal-u45.json#/familias` y `/revenido`). Es desfavorable: en cigüeñal
+supone llenas las plazas previas a `OP-70` en todas las paradas.
+
+**No se exige al fabricante reparar en 24 h.** Lo que publican los servicios
+consultados son plazos de respuesta, de envío o de disponibilidad del repuesto, no
+de reparación terminada:
+
+- [GROB](https://www.grobgroup.com/en/service-trainings/service-agreements/)
+  garantiza en su contrato tiempos de respuesta y de salida de husillos y repuestos,
+  y ofrece [reservar un husillo](https://www.grobgroup.com/en/service-trainings/motorized-spindle-service/).
+  [Heller](https://www.heller.biz/en/services/spindle-service) anuncia husillos
+  reparados de sustitución disponibles en `48 h`.
+- El taller [HST](https://hstspindles.com/spindle-repair-turnaround) da de 5 a 10 días
+  laborables para una reparación normal y de 2 a 4 para una urgente.
+  [BMS](https://bmsspindleservice.com/spindle-removal-and-installation/) cuenta un día
+  laborable solo para desmontar y montar.
+- [Ecoclean](https://ecoclean-group.net/fileadmin/pdf/ECOCLEAN/Spare_Parts/IT/1902_Flyer_Ersatzteile_IT_final.pdf)
+  envía en 24 h los repuestos que tiene en almacén. Su
+  [plan de mantenimiento](https://ecoclean-group.us/fileadmin/pdf/ECOCLEAN/SEUS_Service_Training/EN/SEUS_Flyer_Service_Maintenance_EN_2025-04.pdf)
+  exige tener el material en planta.
+
+Son ejemplos de otras marcas: no describen el servicio de los equipos comparadores
+de esta planta.
+
+**`OP-20`: se adopta `OP-20-RES`.** Una avería de 24 h cumple, pero sus `12,10 h` no
+cubren la cota de las paradas semanales. Y una rotura de husillo puede pasar de 48 h,
+que a mitad de año ya incumple.
+
+| Opción | Qué resuelve | Qué deja sin cubrir |
+| --- | --- | --- |
+| Segundo torno `OP-20-RES` | Cualquier avería del primero, sin depender de su plazo de reparación | Cuesta `104.995 €` más el equipamiento. Ya tiene reservados `54,53 m²` |
+| Husillo y repuestos críticos propios, con contrato de respuesta rápida | La espera del repuesto | Solo las averías previstas en el stock. El cambio de husillo consume cerca de un día |
+
+La segunda opción solo bastaría si toda reparación acabara con seguridad en 24 h y
+las paradas semanales costaran bastante menos que su cota. Nada de eso está
+demostrado. El torno de reserva debe estar instalado, equipado y probado con piezas:
+una plaza vacía no cubre la avería. El año con `OP-20-RES` no se ha simulado, y su
+coste sigue como [partida aparte](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000).
+
+**`TAP-03`: repuestos en planta y lavado alternativo.** Una avería de 24 h deja
+`15,85 h`, por encima de las `4,6 h` de las paradas semanales. Se adoptan dos medidas:
+
+1. Repuestos críticos propios (bomba, resistencias de calentamiento, válvulas,
+   sensores y módulos del PLC), para que mantenimiento los cambie en 24 h como máximo.
+2. Un lavado alternativo, interno o externo, preparado antes de necesitarlo y listo
+   para actuar si la parada va a pasar de 24 h. Debe cumplir la misma limpieza que
+   `TAP-03`. No se ha elegido el medio ni se ha valorado su coste.
+
+La norma IATF 16949 pide planes de contingencia para el fallo de equipos clave y
+probarlos periódicamente (§6.1.2.3, en las
+[interpretaciones de noviembre de 2025](https://www.iatfglobaloversight.org/wp/wp-content/uploads/2025/11/IATF-16949-SIs-Nov-2025.pdf)).
+No fija estas soluciones. El efecto de una avería en `ALM-ENT` está en la
+[regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
+
 #### Refuerzo de mantenimiento adoptado
 
 Se mantiene `cov4` con un mecánico, un especialista eléctrico/CNC y dos
@@ -981,7 +1106,7 @@ Se mantienen los límites físicos fijados en el estudio previo de colas
 [`medir_cola_ocupacion_u45.py`](../scripts/simulacion/medir_cola_ocupacion_u45.py)),
 sin detraer de `CUL` la cobertura de `CUL-03`. Los valores vigentes de colas,
 `ALM-ENT`, `reserva_culata` y ocupación que siguen proceden de
-`plazo-cobertura-continua-u45.json` y `reposicion-cobertura-continua-u45.json`.
+`plazo-cobertura-continua-u45.json` y `reposicion-consumo-real-u45.json`.
 
 | Buffer acotado | Plazas (pz) | Espacio |
 |---|---:|---|
@@ -1010,7 +1135,11 @@ bastidores. Con bajas se llega a doce
 cola de `CUL-02` permanece en cuatro piezas. El inventario de ciclo de
 culata queda en `120` bastidores (`/reserva_culata`).
 El cigüeñal también espera en `ALM-ENT`, hasta 28 bastidores (336 piezas) con y
-sin bajas, más que las 300 netas (`reposicion-cobertura-continua-u45.json#/cola_max_bastidores`). El
+sin bajas en esas doce trayectorias, más que las 300 netas
+(`reposicion-consumo-real-u45.json#/cola_max_bastidores`). En la semilla crítica
+`20263041` llega a 94 bastidores (`1.128` piezas,
+`fase2-huecos-u45.json#/casos/referencia_s20263041/espera_alm_ent_max_por_familia`).
+El
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
 cruza esas colas con las entregas.
 
@@ -1028,15 +1157,18 @@ equivalen a personal retirable.
   en el que la
   [campaña larga](#campaña-larga-continua-de-18000-entradas-por-familia-en-u-45-com)
   muestra deriva.
-- El plazo no cubre una avería grave justo antes del cierre que consuma todo el
-  margen. El sesgo es ligeramente favorable.
-- El preventivo ocupa técnicos pero no para máquinas. Se programa hasta 5.640 h
+- El año nominal no incluye averías de varias horas en una máquina única. Se
+  [ensayan aparte](#averías-largas-en-op-20-y-tap-03): 48 h cerca del cierre del año
+  cumplen, pero a mitad de año no.
+- En el año nominal el preventivo ocupa técnicos pero no para máquinas. El efecto de
+  pararlas se [ensaya aparte](#recorridos-averías-largas-preventivo-y-retrabajos). Se programa hasta 5.640 h
   sin contar la pausa de agosto, mientras que el vaciado previo cuenta como
   presencia, así que la parte que corresponde a esas horas cae después del
   corte. El sesgo es ligeramente favorable y pequeño frente al margen.
 - `η = 0,9906` común a las tres familias, sin tasas de retrabajo ni rechazo por
-  puerta. Si en planta hubiera retrabajos frecuentes, ocuparían capacidad que el
-  ensayo no descuenta, así que el sesgo es favorable al plazo. Las
+  puerta. Los retrabajos se
+  [ensayan aparte](#recorridos-averías-largas-preventivo-y-retrabajos) hasta el
+  `2 %`. Con una tasa mayor el sesgo sería favorable al plazo. Las
   preformas están siempre disponibles, lo que exige cumplir las
   [condiciones de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
 - Seis trayectorias adicionales usan las bajas netas de cada turno del

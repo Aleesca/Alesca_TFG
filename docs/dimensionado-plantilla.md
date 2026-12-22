@@ -407,8 +407,32 @@ de media (`56,56` de mínimo) con la zona completa y `54,47` (`54,11`) con una
 baja en ella, por debajo de las `54,5` necesarias. **Con todos los recorridos de
 la planta a distancia entera no se llega a `54,5`** en ninguno de los dos
 repartos: `54,14` de media (`53,61` de mínimo) el anterior y `54,36` (`53,96`)
-la zona unida. Es un límite que el diseño ya tenía; se mantiene el supuesto de
-la mitad. Los
+la zona unida. Es un límite que el diseño ya tenía.
+
+**Efecto en el año y asignación fija.** El año completo con todos los recorridos a
+distancia entera sí cumple, con un margen mínimo de `12,94 h`
+(`fase2-huecos-u45.json#/casos/recorridos_planta_s20263021`). El peor año coincide con
+la mayor cola de cigüeñal de las seis simulaciones de recorridos, mientras que
+doblar solo `OP-20` y `OP-60/110` no resta margen. Por eso la medida se dirige a
+`OP-30–50/100`, donde dos personas atienden puestos separados `25 m`, y no a
+`CUL-01`. El registro no guarda el margen por zona, así que es una interpretación.
+
+Se adopta una asignación fija con condición: una persona en `OP-30/40/50` y otra en
+`OP-100`. Cada una ayuda a la otra solo si su puesto no tiene trabajo pendiente o
+falta la compañera. No cambia la dotación. Se apoya en estos criterios:
+
+- El [trabajo estandarizado](https://www.lean.org/lexicon-terms/standardized-work/)
+  fija la secuencia de cada persona frente al takt, y el
+  [diagrama de equilibrado de operarios](https://www.lean.org/lexicon-terms/operator-balance-chart/)
+  reparte su carga.
+- Cuando una persona atiende varias máquinas, las tareas de una pueden hacer esperar
+  a otra
+  ([Modern Machine Shop](https://www.mmsonline.com/columns/multiple-machine-operationinterference)).
+
+El año con esa asignación no se ha simulado. Se mantiene el supuesto de la mitad
+para el año nominal y las `12,94 h` como resultado desfavorable.
+
+Los
 núcleos ahorran trayecto, pero su efecto sobre el caudal no se distingue en esta
 ventana.
 
@@ -446,6 +470,21 @@ en seguridad ni proceso. Apoyos de principio:
 (temas 1, 3 y 6),
 [EMAG](https://www.emag.com/products-services/after-sales-service/technical-services/maintenance/)
 y [Ecoclean](https://ecoclean-group.net/news/downloads/).
+
+**Preventivo dentro del turno.** Se mantiene aunque pare la máquina. Con todas sus
+horas de proceso como paradas, los tres años con menos margen conservan entre
+`31,20` y `39,60 h` (`fase2-huecos-u45.json#/casos`, claves `preventivo_*`). En el
+ensayo la avería tiene prioridad sobre el preventivo.
+
+Es un preventivo electromecánico, y lo hacen los técnicos de `cov4` con formación
+cruzada. El mecánico aprende a desconectar y conectar un motor, y el eléctrico, a
+desmontar acoplamientos, como describe
+[Reliable Plant](https://www.reliableplant.com/Read/13917/multi-skill-maintenance).
+Esa fuente avisa de que la habilidad se pierde si no se practica. Cada técnico
+necesita habilitación para las tareas eléctricas y para el bloqueo y etiquetado de
+energías (LOTO) antes de intervenir. Limpieza, engrase e inspección básica siguen en
+manos del operario, según el mantenimiento autónomo del
+[TPM](https://www.leanproduction.com/tpm/).
 
 #### Cobertura de mantenimiento por turno
 
