@@ -312,13 +312,13 @@ con su ruta. En el primero, elegir en `casos/<mandos>/alternativas` la flota de
 [P05](costes-manutencion.md). El segundo usa `casos/<mandos>/<flota>`.
 Ambos mantienen los relevistas por zonas de P02. Se sustituye el grupo de
 conductores completo, incluidos sus relevistas, y se añaden los mandos de P03.
-El tercer conductor se ensaya en la variante automática. El caso tripulado
+El caso adoptado tiene tres conductores residuales y
 comparte un relevo de almacén entre ENT y PT, cuyo
 [recorrido cabe](costes-manutencion.md) en el tiempo reservado.
 
 Con diez mandos, la referencia automática de dos conductores alcanza
 186, 165 y 137 personas en el recinto por la mañana, tarde y noche. El
-tripulado con relevo compartido de almacén alcanza 192, 171 y 143
+tripulado adoptado, con tres residuales, alcanza 193, 172 y 144
 (`presencia_por_turno`). Son máximos fuera del relevo. Incluyen vigilancia
 en garita y limpieza aunque se externalicen. Se cuentan oficinas de 08 a 16 h
 y hasta 20 visitantes de 09 a 13 h. No se han reservado plazas adicionales
@@ -340,22 +340,22 @@ puestos en arranque. Los aseos de P2 admiten el escenario con visitas
 de PB se incluye en el balance sanitario inferior.
 
 En `comedor` se contrastan dos servicios de 84 plazas (168) con una comida por
-persona de taller, limpieza y oficinas: en el caso tripulado faltaban 2 servicios
-en operación (170) y 14 en arranque (182). La [resolución del Bloque D](../scripts/distribucion_planta/resolver_bloque_d_u45.py)
+persona de taller, limpieza y oficinas: en el caso tripulado faltan 4 servicios
+en operación (172) y 16 en arranque (184). La [resolución del Bloque D](../scripts/distribucion_planta/resolver_bloque_d_u45.py)
 (`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/comedor`)
 construye la **línea temporal continua minuto a minuto (`06:00–18:00`)**
 combinando las pausas `10+20+10` de los turnos de **mañana y tarde** (sin
 reiniciar el índice de relevistas de manutención) y las llegadas individuales
 al comedor tras fin de puesto, marcha, vestuario y cola de duchas (`13:28–15:20`
-en `tripulado_2_residuales_4_almacen`, `84` plazas máximas en todo minuto).
+en `tripulado_3_residuales_4_almacen`, `84` plazas máximas en todo minuto).
 Durante la mañana la punta simultánea de pausa es de **`34` plazas** (`30` en
 la pausa larga, `50–54` libres sobre `84`); por la tarde (`14:00–16:00`) los
 relevos de pausa alcanzan **`25` plazas**, lo que impide sentar a `70` salientes
 a la vez a las `14:30`. Para un menú de `45 min` sin superar nunca `84` plazas
 hacen falta **tres tandas salientes** además de oficinas (`13:00–13:45`, `40`
 en arranque, punta `59`): **`14:00–14:45` (`32`), `14:45–15:30` (`61`, punta
-`84`) y `15:30–16:15` (`49`, punta `74`)**, con las `20` visitas aparte en
-`12:00–12:45` (punta `43`). En admisión continua FIFO tras la ducha, la espera
+`84`) y `15:30–16:15` (`51`, punta `76`)**, con las `20` visitas aparte en
+`12:00–12:45` (punta `45`). En admisión continua FIFO tras la ducha, la espera
 máxima en comedor es de `13 min` y la última comida termina a las `16:05`.
 La ida máxima desde taller (`185 s`) queda dentro de los `240 s` reservados al
 titular. Reservar al vigilante con sustitución en garita, ubicar las pausas de
@@ -383,15 +383,15 @@ duchas a `20` (`+4` sobre `16`). Al **reespaciar los ocho grupos a `−28..+28`
 (paso `8 min`)** con las competencias y entregas presenciales repartidas
 (`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/duchas_y_taquillas`),
 se evita el solape con los relevistas y la punta baja a **`14` duchas unisex
-(déficit `0` sobre `16`; `13` en automático)** y `40` plazas de vestuario sin
+(déficit `0` sobre `16`; `13` en automático)** y `41` plazas de vestuario sin
 cola. Con reparto `70H/30M` queda una espera máxima de `8 min` en un solo
 hombre por grupo (`10 H` frente a `9` cabinas); solo un reparto de **diez
 grupos** (`−65, −31..+32, +65`) elimina también esa espera en ambos sexos
 (`8 H / 4 M` y `6 H / 6 M`, `0 min` en `70/30` y `50/50`).
 
 Las 373 taquillas previstas siguen siendo insuficientes en nómina física:
-faltan `109` en la referencia automática (`482`) y `130` en el tripulado con
-relevo compartido (`503`, `taquillas/margen`). Conforme al
+faltan `109` en la referencia automática (`482`) y `134` en el tripulado con
+relevo compartido (`507`, `taquillas/margen`). Conforme al
 [RD 486/1997, anexo V-A.2.3.º](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669#anv),
 oficinas (`28/40`), visitas (`20`) y vigilancia (`5`) **ya están excluidas**
 (solo precisan colgadores o armarios), pero toda la nómina física restante
@@ -400,8 +400,8 @@ La alternativa de taquilla simple en dos alturas para los `51` puestos de mando,
 calidad y coordinación ahorra `5,0 m²` de huella,
 pero no elimina el déficit de plazas. Es
 un **déficit de mobiliario, no de envolvente** bajo `paso 8`: usando la envolvente por sexo
-separada en `paso 8`, las `503` taquillas dobles dejan **`+27,4 m²` de margen**
-en los **`230 m²`** actuales de vestuario (frente a `+32,2 m²` previos con `4+2`).
+separada en `paso 8`, las `507` taquillas dobles dejan **`+26,6 m²` de margen**
+en los **`230 m²`** actuales de vestuario.
 
 La [taquilla de referencia con separación de ropa](https://tustaquillas.com/taquillas-metalicas/taquilla-de-ropa-limpia-y-ropa-sucia)
 mide 0,40 × 0,50 m en planta y 1,90 m de alto. En `relevo` se contrasta
@@ -413,28 +413,27 @@ circulación y accesibilidad antes de contratar obra.
 
 **Cambio mínimo propuesto.** Conservar la envolvente y ensayar ocho grupos
 antes de ampliar. En el caso de diez mandos y relevo compartido de almacén,
-la coincidencia completa exigiría 76,5 m² adicionales incluso contando solo
-las taquillas nuevas. Con cuatro grupos sobran 41,5 m² en esa lectura, pero
-faltan 33,1 m² al reservar todas las huellas. Con ocho grupos y huella
+la coincidencia completa exigiría 91,8 m² adicionales incluso contando solo
+las taquillas nuevas. Con cuatro grupos sobran 30,2 m² en esa lectura, pero
+faltan 44,4 m² al reservar todas las huellas. Con ocho grupos y huella
 completa en el paso previo de `10 min` (`−35..+35`) el margen conjunto pasa a
-**`−3,6 m²`** (`relevo/ocho_grupos/variantes/completa`, frente a `+8,9 m²`
-previos con `4+2`), por lo que la envolvente **solo cabe adoptando el paso `8 min`**
-(`−28..+28`), que reduce la punta de duchas a `14 <= 16` y conserva `+27,4 m²`
-en vestuario. El balance local de la lectura estática INSST (`n = 143`: `21`
+**`−4,4 m²`** (`relevo/ocho_grupos/variantes/completa`), por lo que la envolvente **solo cabe adoptando el paso `8 min`**
+(`−28..+28`), que reduce la punta de duchas a `14 <= 16` y conserva `+26,6 m²`
+en vestuario. El balance local de la lectura estática INSST (`n = 144`: `21`
 duchas, `12` inodoros, `5` urinarios y `19` lavabos) requiere obra si se aplica
 al total de turno en lugar de la punta escalonada; el
 [coste de equipamiento](costes-fabricacion.md#equipamiento-adicional-de-sup-08)
-recoge los `24.335,30 €` de taquillas y aparatos como escenario conservador
+recoge los `24.995,30 €` de taquillas y aparatos como escenario conservador
 condicionado al criterio estático INSST. La confirmación con organismo/propiedad
 del criterio INSST (punta frente a total de turno), las redes, la ventilación,
 las divisiones y la accesibilidad constructiva quedan fuera del alcance digital del TFG.
 
 Para dimensionar cada vestuario se toma su mayor ocupación entre `70/30` y
 `50/50`, con espera dentro del vestuario y todas las duchas accesibles en
-servicio. La asignación explícita de los `106` titulares y `37` relevistas a
+servicio. La asignación explícita de los `107` titulares y `37` relevistas a
 los ocho grupos (`#/duchas_y_taquillas/asignacion_referencia_tripulado_8g`)
 reparte las `7` entregas presenciales (una por grupo) y alterna las cinco
-parejas de mandos; las entradas de ocho grupos sin solape dejan `47`
+parejas de mandos; las entradas de ocho grupos sin solape dejan `46`
 pasos/min de margen en tornos frente a `60` por sentido. Falta confirmar las
 llegadas reales a tornos y el encaje de los pasos accesibles de `1,20 m`.
 Consultadas en AENORmás `UNE-EN 17210:2021` y `CEN/TR 17621:2021` (§11.4.2,
@@ -453,7 +452,7 @@ El relevo de las 14 h incluye oficinas y se separa de las visitas. Se usa
 la dotación de limpieza de la mañana en ambos lados del relevo como cota
 conservadora. La cota estática superior de ocho grupos con un coche por
 persona y sumando puntas por sexo no simultáneas (en paso `10`, sin cola de
-duchas) daba `246` plazas en operación y `258` en arranque (`+15` sobre `273`).
+duchas) da `247` plazas en operación y `259` en arranque (`+14` sobre `273`).
 
 **Decisión.** Se sustituye la regla estática de dos turnos completos más
 visitas simultáneas como requisito de obra por la **comprobación minuto a
@@ -461,8 +460,8 @@ minuto con ocho grupos de cambio de turno, relevistas desfasados, cola real de
 duchas (`70/30`, `8 min` para hombres) y visitas separadas de la franja
 `13:30–14:30`**
 (`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/aparcamiento`).
-La regla estática (`287` en operación / `297` en arranque a `α = 0,85`,
-déficit `−14` y `−24` sobre `273`; `345` en arranque a `α = 1,00`) solo se
+La regla estática (`290` en operación / `300` en arranque a `α = 0,85`,
+déficit `−17` y `−27` sobre `273`; `349` en arranque a `α = 1,00`) solo se
 activa como contingencia si la parcela o el planeamiento la exigen
 urbanísticamente o si se pierde el control de citas de visitas. La consulta en
 AENORmás de `UNE-EN 17210:2021` y `CEN/TR 17621:2021` (§8.3–§8.5) confirma que
@@ -474,14 +473,14 @@ eléctrica), con plaza de `3,90 × 5,40 m` o `6,30 m` para dos plazas con zona d
 transferencia compartida de `1,50 m`—, pero no fija una regla de dotación total
 de plazas por turno. Con el modelo
 dinámico caben las `273` plazas actuales en operación y en arranque —incluidos
-retrasos uniformes de salida de hasta **`+45 min` a `α = 0,85`** (margen `+12`
-en arranque) y sin retraso a `α = 1,00` (**`+10`** con `ocho_sin_solape_paso8`
-y **`+17`** con `ocho_actual_paso10`)—. Con `α = 1,00` en arranque, el **primer
+retrasos uniformes de salida de hasta **`+45 min` a `α = 0,85`** (margen `+8`
+en arranque) y sin retraso a `α = 1,00` (**`+7`** con `ocho_sin_solape_paso8`
+y **`+14`** con `ocho_actual_paso10`)—. Con `α = 1,00` en arranque, el **primer
 minuto exacto de retraso uniforme que provoca déficit** sobre `273` es
-**`+1 min`** en `paso 8` (`276`, déficit `−3`) y **`+13 min`** en `paso 10`.
+**`+1 min`** en `paso 8` (`279`, déficit `−6`) y **`+13 min`** en `paso 10`.
 Si todos los salientes se quedasen a comer `+45 min` en `SUP-08` antes de
-retirar el coche, la demanda en arranque alcanzaría `261` a `α = 0,85`
-(`+12`) pero **`307` a `α = 1,00` (`−34`)**: a plena ocupación de vehículos el
+retirar el coche, la demanda en arranque alcanzaría `265` a `α = 0,85`
+(`+8`) pero **`311` a `α = 1,00` (`−38`)**: a plena ocupación de vehículos el
 menú post-turno exige que no retenga a todo el turno saliente en el
 aparcamiento durante el solape con entrantes. Ante retrasos colectivos o
 contratas puntuales a `α = 1,00`, debe aplicarse control previo de acceso y
@@ -695,8 +694,8 @@ infravalorada porque faltaba la espera ante `TAP-01`. Por eso el balance se repi
 cola completa, para las tres semillas de menos margen
 (`reposicion-colas-criticas-u45.json`). El cigüeñal llega a 94 bastidores y la tapa a 40
 (`#/cola_max_bastidores`), y **el máximo sigue en 661 posiciones** (`#/plan`). La tapa
-liberada baja hasta 107 bastidores, dos menos que la protección de una jornada, sin
-dejar la línea parada. No se repiten los doce años: estas colas son más desfavorables.
+liberada baja hasta 98 bastidores y el cigüeñal hasta 106 (103 en los doce años), por
+debajo de los 109 de protección de una jornada, sin dejar la línea parada. No se repiten los doce años: estas colas son más desfavorables.
 Las cifras de cortes y averías que siguen salen de este registro.
 
 **Regla para autorizar o diferir una carga.** La unidad de cuenta es el
@@ -714,7 +713,7 @@ bastidor identificado, y cada uno se cuenta una vez.
 2. Se autoriza lo que falte hasta 229 en culata y 216 en tapa y cigüeñal,
    con un máximo de 26 bastidores por entrega. El resto queda en origen.
 3. La autorización se da entre 6 y 8 h productivas antes de la cita. Un aviso más
-   corto también cabe: sin aviso el máximo es de 663 posiciones
+   corto también cabe: sin aviso el máximo es de 664 posiciones
    (`#/ocupacion_por_aviso_h`). El
    límite superior deja 4 h de holgura sobre las 16 h si se libera en 4 h.
 4. Antes de que salga el camión se comprueba que sus bastidores caben en los
@@ -726,8 +725,8 @@ crece en `ALM-ENT` y hay dos casos (`#/averia_maquina_unica`, en `S4`):
 
 - *Los envíos aún se pueden cambiar.* La regla deja de pedir y el almacén no pasa de
   664 posiciones, ni con 48 h de parada.
-- *Los envíos ya son firmes o están en camino.* Siguen llegando y faltan hasta 58
-  posiciones con 24 h de parada, unos 3 remolques, y 166 con 48 h, unos 7.
+- *Los envíos ya son firmes o están en camino.* Siguen llegando y faltan hasta 59
+  posiciones con 24 h de parada, unos 3 remolques, y 167 con 48 h, unos 7.
 
 Ese es el caso sin respaldo. Con las
 [medidas adoptadas](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03),
@@ -736,14 +735,14 @@ listas en 8 h, y todos los envíos firmes queda así (`#/averia_con_respaldo`):
 | Avería | Sin respaldo | Con respaldo |
 | --- | ---: | ---: |
 | `OP-20`, 24 y 48 h | 3 y 7 remolques | Ninguno, con `OP-20-RES` |
-| `TAP-03`, 24 h | 3 remolques | 13 posiciones, 1 remolque |
-| `TAP-03`, 48 h | 7 remolques | 53 posiciones, 3 remolques |
+| `TAP-03`, 24 h | 3 remolques | 14 posiciones, 1 remolque |
+| `TAP-03`, 48 h | 7 remolques | 54 posiciones, 3 remolques |
 
 **No hace falta un almacén externo de preformas, pero sí las cuatro esperas de pesados** de
 la [variante recomendada](definicion-emplazamiento.md#accesos-preliminares), que pasan a ser
 un requisito. Lo que está en camino o es firme espera cargado en ellas y los envíos
-posteriores se quedan en origen. El tercer remolque solo guarda un bastidor de más y
-sobra unas dos horas, pero en ese rato queda una plaza libre para las incidencias de
+posteriores se quedan en origen. El tercer remolque solo guarda dos bastidores de más,
+hasta unas 11 h, pero en ese rato queda una plaza libre para las incidencias de
 muelle, que en `S4` llegan a pedir dos. Ese solape no se ha simulado: si coincide, se
 aplaza una cita. Una avería de `TAP-03` de más de 48 h se cubre con el lavado externo.
 
@@ -782,18 +781,19 @@ de `S4`. A partir de 40 h la línea se quedaría sin material en `S4`
 **Horas sin camiones que se toleran.** Tras un corte, las tres familias comparten
 las dos puertas de entrada, abiertas las 24 h, junto con las citas normales.
 Entra primero la familia con menos bastidores. Cada visita ocupa la puerta entera,
-`83,25 min` en `S4`. El corte se prueba empezando a cualquier hora del año, con la
+`118,9 min` en `S4` con la descarga y la carga `1:1` de vacíos. El corte se prueba empezando a cualquier hora del año, con la
 trayectoria crítica (`#/recuperacion_dos_puertas/escenarios/S4_estres_combinado`).
 Son las condiciones que deben acordarse con el proveedor:
 
-- *Camiones retenidos que llegan al acabar el corte.* Se soportan 23 h sin que
-  pare ninguna línea. Tras 24 h se pierden `1,1 h` y la cola de camiones se absorbe en
-  unas 25 h.
+- *Camiones retenidos que llegan al acabar el corte.* Se soportan 22 h sin que
+  pare ninguna línea. Tras 24 h se pierden `1,3 h` y la cola de camiones se absorbe en
+  unas 48 h.
 - *Entregas canceladas.* Se soportan 18 h. Con una jornada completa, 15 citas de
-  entrada, se pierden `1,1 h`. La reserva se repone con las
+  entrada, se pierden `2,2 h`. La reserva se repone con las
   citas normales en 3–6 jornadas (`#/por_carga_camion/26/entregas_canceladas`).
-- *Dos cortes de 24 h con camiones retenidos.* Con 12 h entre ambos se pierden `6,6 h`,
-  y con 24 o 48 h, `1,1 h`.
+- *Dos cortes de 24 h con camiones retenidos.* Con 12 h entre ambos se pierden `17,4 h`,
+  con 24 h, `9,7 h`, y con 48 h, `1,3 h`, porque la cola del primero tarda dos días en
+  absorberse.
 
 Limita el cigüeñal. Pedir al ritmo de admisión soportaba 26 y 24 h, porque la cola se
 sumaba a la reserva. Con la nueva regla la reserva se mide ante la primera máquina y la
@@ -801,7 +801,7 @@ cola forma parte de ella, así que un corte justo tras vaciarse una cola encuent
 material. Se acepta esa pérdida, pequeña frente al margen del plazo, para que una avería
 no desborde el almacén.
 
-**Las 23 y 18 h se aceptan y pasan al contrato.** No se sube el nivel de `ALM-ENT`, que solo
+**Las 22 y 18 h se aceptan y pasan al contrato.** No se sube el nivel de `ALM-ENT`, que solo
 tiene 12 posiciones libres. Se pide al proveedor no estar más de 18 h seguidas sin entregar
 y guardar en su planta una reserva propia para enviarla si falla su producción. Es una
 exigencia habitual: [ZF Gotha](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=940)
@@ -811,9 +811,9 @@ de tres a cinco. Esa reserva no ayuda si se corta el transporte. En ese caso val
 las horas perdidas que siguen.
 
 **Horas perdidas en cortes más largos.** En `S4`, 36, 48 y 60 h sin camiones hacen
-perder como mucho `14,1`, `27,1` y `40,5 h` con camiones retenidos, y
-`17,0`, `26,9` y `42,7 h` si las entregas se cancelan. La pérdida iguala el margen de
-la semilla crítica con 56 h sin camiones si quedan retenidos y con 53 h si se cancelan.
+perder como mucho `14,3`, `27,7` y `41,2 h` con camiones retenidos, y
+`17,2`, `28,2` y `42,5 h` si las entregas se cancelan. La pérdida iguala el margen de
+la semilla crítica con 55 h sin camiones si quedan retenidos y con 53 h si se cancelan.
 Es una comparación de horas, no un año simulado con ese corte. Cuánto de la pérdida
 absorbe el plazo se ve en los
 [años con cortes](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).
@@ -850,9 +850,11 @@ excluye las urgencias.
   coste no está valorado porque los
   [costes de fabricación](costes-fabricacion.md#frontera-capas-y-bloques) toman
   la preforma a salida de fábrica, sin flete.
-- *Descarga.* El balance alarga los 39 min de `MANIP_IN_MIN` en proporción a los
-  bastidores que pasan de 22, hasta 46 min. No se ha vuelto a simular la
-  congestión de los muelles.
+- *Descarga.* El balance alarga los 70 min de cita (descarga de llenos y carga de
+  vacíos) en proporción a los bastidores que pasan de 22, hasta 83 min. Con ese
+  tiempo en todas las entradas, los tres conductores residuales llegan al `74 %`
+  de uso en `S4`
+  (`conductores-residuales-u45.json#/escenarios/S4_estres_combinado/recuperacion_26_bastidores`).
 
 Si el transportista no acepta los 26, la alternativa es un viaje urgente
 adicional tras cada cancelación, que no está ensayado.
@@ -904,14 +906,15 @@ de envíos firmes:
   `ALM-ENT` pasa de `673` a `1.276` huecos disponibles netos de P&D.
 - *Existencias adicionales adoptadas (`#/reposicion`):* la estimación inicial de `30–40`
   bastidores/familia (`117.925–157.234 €`) **no cubre** dos cortes de `48 h`
-  (`20,3–32,8 h` perdidas en `j30`/`j200` y `63,4–69,6 h` en el peor momento).
+  (`20,9–32,2 h` perdidas en `j30`/`j200` y `63,0–69,1 h` en el peor momento).
   Para cubrir **dos cortes de `48 h` en cualquier fecha del año con cero pérdida
   de admisión** (cortes separados al menos `15` jornadas), **se adopta el reparto
   asimétrico de `180` bastidores adicionales de culata, `188` de tapa y `130` de
-  cigüeñal** (el reparto simétrico de `188` desbordaba `ALM-ENT` con envíos
-  firmes: `1.303 > 1.276`, tope `179`). Este reparto cabe en `ALM-ENT` (`1.159`
-  en consumo real / `1.237 <= 1.276` con envíos firmes, y `1.224` ante avería de
-  `48 h` con respaldo) con un inmovilizado de **`632.846,16 €`** (valor de
+  cigüeñal** (el mínimo sin pérdida es `179/188/128`, `#/reposicion/ajuste_por_familia_S4`;
+  el reparto simétrico de `188` desbordaba `ALM-ENT` con envíos firmes, con tope de
+  `178`). Este reparto cabe en `ALM-ENT` (`1.159` en consumo real y
+  `1.238 <= 1.276` con envíos firmes; una avería de `TAP-03` de `48 h` con envíos
+  firmes y respaldo dejaría un remolque esperando en el patio) con un inmovilizado de **`632.846,16 €`** (valor de
   existencias, sin bastidores metálicos; como contraste, `105` bastidores/familia
   y `412.738,20 €` solo cubrían las fechas `j30`/`j200`; ninguno de estos niveles
   se ha re-simulado en años completos del DES).
@@ -945,12 +948,11 @@ de envíos firmes:
      recogida desbordan al **polígono `2`** cubierto libre al norte de `ALM-ENT`
      (`~380 m²` netos) y a los **huecos `5N` liberados por el consumo de `ALM-ENT`**
      durante el corte (recuperación posterior sin simular con `1+3`).
-  3. *Conductores residuales y requisitos pendientes:* se mantienen **`2` conductores
-     residuales** de forma provisional, condicionados a re-simular los muelles con
-     el intercambio completo `1:1` en `IN` y `OUT` y a replantear el carril de
-     `81–102` posiciones en `OP-IN`; si el uso supera el `80 %` en `S4`, se activa
-     el **3.º conductor residual** (`+20.400 €` contrapesada y `+117.322,80 €/año`
-     en nómina, más económico y versátil que `2+3`). En compra y seguridad se exige
+  3. *Conductores residuales y requisitos:* el intercambio completo `1:1` satura a
+     dos conductores en `S4`, por lo que se activa el
+     [**3.º conductor residual**](dimensionado-plantilla.md#dos-frente-a-tres-conductores)
+     (`+20.400 €` de contrapesada y `+117.322,80 €/año` en nómina, más económico y
+     versátil que `2+3`). En compra y seguridad se exige
      placa de carga y apilabilidad certificada (`1` altura en suelo hasta certificar;
      `≤ 3` alturas según [NTP 1112](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/32-serie-ntp-numeros-1101-a-1135-ano-2018/ntp-1.112-seguridad-en-el-almacenamiento-de-materiales-mediante-paletizado-y-apilado-sobre-el-suelo);
      prohibido mover pilas de `3–5` bastidores como bloque con horquilla salvo
@@ -958,9 +960,8 @@ de envíos firmes:
      retirada contractual `1:1` e interfaz AGV–`OP-IN` segregada de peatones.
 - *Cruces y limpieza:* evita cruzar `TRUNK-DIV-W` con vacíos procedentes de
   `OP-OUT`, y exige segregar físicamente y señalizar la zona de vacíos
-  (inspección y acondicionamiento) respecto al producto terminado limpio; el
-  efecto en los muelles de recibir vacíos por la zona de salida queda pendiente
-  del citado re-ensayo de muelles.
+  (inspección y acondicionamiento) respecto al producto terminado limpio. El DES
+  de muelles ya recibe por la salida los vacíos del cliente.
 
 ### Jornada punta del frente oeste U-45-COM
 
@@ -1005,16 +1006,19 @@ valora en los [costes complementarios](costes-fabricacion.md#costes-complementar
 producto terminado conserva sus propias cotas de acopio y debe verificar
 la superficie útil de transferencia en el detalle.
 
-La bolsa polivalente de dos operarios por turno cubre ambos frentes, con
+La bolsa polivalente de tres operarios por turno cubre ambos frentes, con
 pausas escalonadas de `20 min` y prioridad a la carga y descarga. La campaña
-añade `S-01/S-02` como cota conservadora de trabajo separado del tráiler y
+añade `S-01/S-02` tras cada camión de salida como trabajo separado del tráiler y
 aplica la carga de residuos y la bolsa de apoyo de la [intralogística
 automatizada](intralogistica-automatizada.md). La avería cierra la puerta a
 nuevas entradas. Si ya hay un camión atracado, la reparación empieza al
 completar su servicio y liberar la puerta.
 
-El caso normal `S1` usa desviación de cita de `12 min` y `CV = 0,15` en
-el servicio de `55/45 min`. `S2` añade incidencias de tráfico (retraso de
+Cada camión descarga y carga sus `22` bastidores: `70 min` en las entradas y
+`46 min` en las salidas, más preparación y cierre
+([origen de los tiempos](dimensionado-plantilla.md#dos-frente-a-tres-conductores)).
+El caso normal `S1` usa desviación de cita de `12 min` y `CV = 0,15` en ese
+servicio. `S2` añade incidencias de tráfico (retraso de
 `30–90 min` en el `25 %`, media de `1,5` camiones sin cita por jornada y
 `CV = 0,25`). `S3` ensaya averías prolongadas (`4 h` de reparación media
 y un intervalo medio de `30` jornadas por puerta). `S4` combina incidencias
@@ -1024,26 +1028,24 @@ precedentes justifican el método; los registros reales de portería, báscula y
 SGA para calibrarlo no existen en fase académica y quedan fuera del alcance
 digital del TFG. [Gattuso y Cassone](https://doi.org/10.1016/j.sbspro.2012.09.773) · [Neagoe et al.](https://vbn.aau.dk/ws/portalfiles/portal/332159430/136036_Modelling_the_supply_chain_impact_of_a_digital_terminal_appointment_systems.pdf)
 
-| Escenario | Muelles IN+OUT | Espera elegible media con 2 plazas (min) | Visitas desviadas con 2 / 4 plazas (%) | Jornadas con alguna visita citada sin salir al acabar la jornada, a las 22 h (2 plazas, %) |
-| --- | --- | ---: | ---: | ---: |
-| `S1` Normal | `2+2` | 0,73 | 0 / 0 | 0 |
-| `S2` Tráfico | `2+2` | 1,78 | 0,030 / 0 | 7,54 |
-| `S3` Avería | `2+2` | 0,74 | 0 / 0 | 0 |
-| `S4` Combinado | `1+1` | 78,84 | 31,700 / 7,331 | 80,35 |
-| `S4` Combinado | `2+1` | 22,20 | 3,690 / 0,280 | 43,33 |
-| `S4` Combinado | `2+2` | 3,46 | 0,127 / 0 | 14,54 |
-| `S4` Combinado | `3+3` | 2,29 | 0,036 / 0 | 14,04 |
+Se propone **`2 IN + 2 OUT`** para el estudio y su valoración en `4.1`
+(`data/distribucion-planta/resultados/dimensionado-muelles-des-u45.json`,
+`/escenarios_estocasticos` y `/escenarios_estocasticos_4_plazas`):
 
-Se propone **`2 IN + 2 OUT`** para el estudio y su valoración en `4.1`.
-En `S4`, con dos plazas, queda demanda externa de hasta dos vehículos en
-las réplicas. Con cuatro plazas no se observaron desvíos de `2+2` en la
-campaña. El `14,54 %` de jornadas con citas aún sin salir a las 22 h
-incluye tráileres en servicio o llegadas tardías. La cola elegible a esa hora
-aparece en el `0,89 %` de jornadas. La parada aislada de una puerta de
-`IN` o `OUT` durante `8 h` deja la otra del mismo flujo en servicio.
-Los intervalos por réplica y los ensayos de sensibilidad se consultan en
-`data/distribucion-planta/resultados/dimensionado-muelles-des-u45.json`,
-en `/escenarios_estocasticos` y `/escenarios_estocasticos_4_plazas`.
+- **Una sola puerta no basta.** En la entrada, las `15` visitas diarias ocuparían
+  más de una jornada completa
+  (`/entradas_repositorio/ocupacion_puerta_unica_pct`). Con una en la salida, el
+  72 % de las visitas de `S4` se desvía y la cola no se recupera.
+- **Con `2+2`** la espera media en `S4` es de `6,7 min`, con un p95 de `36,2 min`.
+  Se desvía el `0,44 %` de las visitas con dos plazas de espera y el `0,001 %`
+  con cuatro. En `S1` y `S3` la espera media no llega a `1 min`.
+- **`3+3`** baja la espera media a `2,8 min`, sin una necesidad que lo justifique.
+
+En `S4`, el `40 %` de las jornadas termina a las 22 h con alguna visita citada sin
+salir, porque la carga de vacíos alarga las entradas. Incluye tráileres en
+servicio o llegadas tardías: la cola elegible a esa hora aparece en el `2,7 %` de
+las jornadas. La parada aislada de una puerta de `IN` o `OUT` durante `8 h` deja la
+otra del mismo flujo en servicio.
 
 El cribado cinemático de salidas coloca dos ejes separados `6,0 m` en cada frente de
 `12,0 m`. Con tres vehículos atracados y dos esperas ocupadas, el giro hacia

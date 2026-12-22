@@ -31,8 +31,8 @@ no simula recorridos, equipos ni almacén tripulado; no demuestra igual servicio
 entre alternativas.
 
 En `economia` se separan el CAPEX común, las licencias y amortización comunes,
-los diferenciales y la nómina de los grupos comparados. El tercer conductor
-supone una tercera contrapesada física adicional, sin reserva física adicional.
+los diferenciales y la nómina de los grupos comparados. El tercer conductor,
+adoptado en P08, supone una tercera contrapesada física adicional, sin reserva física adicional.
 La referencia de cinco retráctiles usa el precio **tripulado** existente para
 ambas alternativas como base algebraica, no como precio de autónomas. La
 anualidad es parcial: amortización lineal al 10 %, licencias y nómina, sin
@@ -47,22 +47,22 @@ siquiera la referencia tripulada alcanzaría el equilibrio bajo esos supuestos.
 ## Alcance cerrado y umbral para futura cotización
 
 La inversión común es de 1.840.868,33 € en `economia/*/capex_comun_eur`.
-Incluye dos contrapesadas. La opción tripulada añade 171.140 € por las
-cinco retráctiles y constituye la **referencia presupuestaria cerrada en P08**
-(`121.041.576,14 €/año` con limpieza externa y `526` personas propias en
+Incluye dos contrapesadas. La opción adoptada añade 171.140 € por las
+cinco retráctiles tripuladas y 20.400 € por la tercera contrapesada, y constituye la **referencia presupuestaria cerrada en P08**
+(`121.164.727,20 €/año` con limpieza externa y `530` personas propias en
 [costes de fabricación](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)).
 Las cinco retráctiles autónomas (`ALM_5N_RETRACTIL`) quedan como alternativa
 sin cotización por no haberse consultado a fabricantes; en una futura petición
 de oferta se sustituiría el importe tripulado por el precio conjunto de las
-cinco autónomas y se añadirían 20.400 € si se incorporase la tercera
-contrapesada, presupuestando la integración aparte. Las licencias de las cinco
+cinco autónomas, presupuestando la integración aparte. Las licencias de las cinco
 unidades solo se mantienen en automático.
 
 Con los [relevos por competencia](dimensionado-plantilla.md#relevistas-de-pausa),
-la anualidad parcial tripulada es de 1.193.629,51 € con el relevo compartido
-(`economia/tripulado_*/anualidad_parcial_referencia_eur`). Frente a ella, el
+la anualidad parcial tripulada es de 1.312.992,31 € con el relevo compartido y tres
+conductores residuales
+(`economia/tripulado_3_residuales_4_almacen/anualidad_parcial_referencia_eur`). Frente a ella, el
 límite de sobrecoste inicial conjunto de las cinco autónomas es
-**6.009.874 €** con dos conductores residuales y **4.816.246 €** con tres. Ese
+**6.009.874 €**, comparando con los mismos conductores residuales. Ese
 umbral se conserva como criterio de viabilidad futura: en caso de solicitarse
 ofertas reales a fabricantes, habría que descontar las adaptaciones e
 integración específicas y evaluar aparte mantenimiento, energía, soporte y

@@ -42,8 +42,8 @@ REPLICAS = muelles.REPLICAS_BASE
 PIEZAS = plazo.espacio()["piezas_por_bastidor"]
 # Una capa completa del semirremolque, también para los vacíos que se lleva.
 CARGA_MAX = 26
-# Bastidores por camión a los que corresponde MANIP_IN_MIN en el DES de muelles.
-CARGA_DES = 22
+# Bastidores por camión a los que corresponden los tiempos de cita del DES de muelles.
+CARGA_DES = muelles.BASTIDORES_CITA
 # Plazo supuesto entre autorizar un envío y su cita, y entre descargarlo y liberarlo.
 AVISO_H = 8
 LIBERACION_H = 4
@@ -325,6 +325,8 @@ def retrasos_descarga(ids=None):
     carga = muelles.leer_entradas_repositorio()["carga_residual_agv"]
     dias = muelles.DIAS_WARMUP + muelles.DIAS_MEDICION
     hijos = np.random.SeedSequence(muelles.SEMILLA).spawn(len(muelles.ESCENARIOS))
+    # Los llenos salen primero; el resto de la cita es la carga de vacíos.
+    descarga = muelles.DESCARGA_IN_MIN / muelles.MANIP_MIN["IN"]
     salida = {}
     for esc, hijo in zip(muelles.ESCENARIOS, hijos, strict=True):
         if ids is not None and esc.id not in ids:
@@ -339,8 +341,7 @@ def retrasos_descarga(ids=None):
                 n_in=2,
                 n_out=2,
                 n_operarios=esc.n_operarios,
-                carga_s01_por_camion_min=carga["s01_min_por_lote_camion_out"],
-                carga_s02_por_camion_min=carga["s02_min_por_lote_camion_in"],
+                carga_out_por_camion_min=carga["s01_s02_min_por_lote_camion_out"],
                 carga_aux_planta_dia_min=carga["carga_auxiliar_planta_min_por_jornada"],
                 dias_warmup=muelles.DIAS_WARMUP,
                 dias_medicion=muelles.DIAS_MEDICION,
@@ -351,7 +352,7 @@ def retrasos_descarga(ids=None):
             )
             for familia in COLAS:
                 entregas = sorted(
-                    (c.cita_min - muelles.DIAS_WARMUP * MIN_DIA, c.inicio_manip_min + c.t_manip - c.cita_min)
+                    (c.cita_min - muelles.DIAS_WARMUP * MIN_DIA, c.inicio_manip_min + descarga * c.t_manip - c.cita_min)
                     for c in camiones
                     if c.flujo == "IN" and c.familia == familia and not c.es_sin_cita
                     and c.cita_min >= muelles.DIAS_WARMUP * MIN_DIA
@@ -365,9 +366,9 @@ def _pedido(nivel, posicion, carga_max):
     return int(max(0, min(nivel - posicion, carga_max)))
 
 
-def _descarga_extra(cantidad):
-    """Minutos de descarga añadidos por los bastidores que pasan de ``CARGA_DES``."""
-    return max(0, cantidad - CARGA_DES) / CARGA_DES * muelles.MANIP_IN_MIN
+def _descarga_extra(cantidad, minutos=muelles.DESCARGA_IN_MIN):
+    """Parte de ``minutos`` (por omisión, la descarga) que añaden los bastidores que pasan de ``CARGA_DES``."""
+    return max(0, cantidad - CARGA_DES) / CARGA_DES * minutos
 
 
 def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, contar_cola=True):
@@ -375,7 +376,7 @@ def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, c
 
     Cada envío repone, hasta ``carga_max`` (``CARGA_MAX`` por omisión), lo que falta para que
     las existencias sin admitir más lo comprometido lleguen a ``nivel``. Un envío de más de
-    ``CARGA_DES`` bastidores alarga su descarga en proporción a ``MANIP_IN_MIN``.
+    ``CARGA_DES`` bastidores alarga su descarga en proporción a ``DESCARGA_IN_MIN``.
 
     Se repone el consumo real: lo admitido que aún espera en ALM-ENT sigue contando como
     existencia. Sin ``contar_cola`` se pide al ritmo de admisión y una cola larga se suma a
@@ -438,8 +439,8 @@ def _dias_hasta_recuperar(base, cancelado, fin_min):
 
 
 def visita_dos_puertas_min(escenario):
-    """Minutos que una visita de camión ocupa un muelle de entrada: maniobras, preparación, descarga y cierre."""
-    servicio = muelles.SETUP_MUELLE_MIN + muelles.MANIP_IN_MIN + muelles.CIERRE_MUELLE_MIN
+    """Minutos que una visita de camión ocupa un muelle de entrada: maniobras, preparación, descarga, carga de vacíos y cierre."""
+    servicio = muelles.SETUP_MUELLE_MIN + muelles.MANIP_MIN["IN"] + muelles.CIERRE_MUELLE_MIN
     return servicio * escenario.factor_servicio + 2 * escenario.maniobra_media_min
 
 
@@ -450,7 +451,7 @@ def preparar_puertas(bases, niveles, escenario=ESTRES):
     llega a tiempo para terminar su descarga cuando la terminaba sin corte.
     """
     hasta_descarga = escenario.maniobra_media_min + escenario.factor_servicio * (
-        muelles.SETUP_MUELLE_MIN + muelles.MANIP_IN_MIN
+        muelles.SETUP_MUELLE_MIN + muelles.DESCARGA_IN_MIN
     )
     visita = visita_dos_puertas_min(escenario)
     camiones = []
@@ -459,7 +460,7 @@ def preparar_puertas(bases, niveles, escenario=ESTRES):
             extra = _descarga_extra(cantidad)
             camiones.append(
                 (float(fin) - hasta_descarga - extra, float(fin), int(cantidad), f, hasta_descarga + extra,
-                 visita + extra, float(cita))
+                 visita + _descarga_extra(cantidad, muelles.MANIP_MIN["IN"]), float(cita))
             )
     camiones.sort()
     # Bastidores descargados de cada familia antes de cada camión.
@@ -534,9 +535,14 @@ def visitas_retenidos(puertas, cortes):
 def retener(puertas, cortes):
     """Mínimo liberado por familia y horas tras el último corte hasta absorber la cola de camiones."""
     minimo, ultimo_retraso = list(puertas["minimo"]), 0.0
-    for _, entrada, camion, descargado, quedan in visitas_retenidos(puertas, cortes):
-        f, fin = camion[3], entrada + camion[4]
-        minimo[f] = min(minimo[f], _liberados(puertas, f, descargado, fin))
+    descargado, visitas = {}, []
+    for _, entrada, camion, antes, quedan in visitas_retenidos(puertas, cortes):
+        descargado.setdefault(camion[3], antes)
+        visitas.append((entrada + camion[4], camion[3], camion[2], quedan))
+    # Con dos puertas, un camión más cargado puede acabar después que otro que entró más tarde.
+    for fin, f, cantidad, quedan in sorted(visitas):
+        minimo[f] = min(minimo[f], _liberados(puertas, f, descargado[f], fin))
+        descargado[f] += cantidad
         if quedan:
             ultimo_retraso = max(ultimo_retraso, fin + LIBERACION_H * 60 - cortes[-1][1])
     return {"liberados_min": minimo, "recuperacion_h": ultimo_retraso / 60}

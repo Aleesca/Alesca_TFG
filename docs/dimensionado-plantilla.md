@@ -40,9 +40,9 @@ personal de la contrata cuentan para presencia, fuera de la nómina propia.
 
 Para presupuestar las retráctiles tripuladas se comparte el relevo entre ENT y
 PT, cuyo [recorrido cabe](costes-manutencion.md). Con limpieza externa se
-requieren 94 titulares de taller y 37 relevistas por turno, más diez mandos,
-y 526 personas en nómina incluida la oficina
-(`tripulado_2_residuales_4_almacen/externa`). Los aforos de mañana,
+requieren 95 titulares de taller y 37 relevistas por turno, más diez mandos,
+y 530 personas en nómina incluida la oficina
+(`tripulado_3_residuales_4_almacen/externa`). Los aforos de mañana,
 tarde y noche de `aforo_por_turno` coinciden con P07 en ambas modalidades
 de limpieza. La contrata presta el servicio previsto con dos personas por
 la mañana y una por la tarde y por la noche. Su plantilla real se desconoce.
@@ -430,7 +430,7 @@ evaluó `3+3` como propuesta sin contratar, y la
   titulares base en tarifa `6_I` de `28.460,68 €/año`, y **`+113.842,72 €/año`**
   por las `+4` personas enteras en nómina), ya incorporado a [`reparto_u45.py`](../scripts/plantilla/reparto_u45.py)
   y al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)
-  (`121.041.576,14 €/año` y `526` personas propias; el contraste emparejado CRN
+  (`121.164.727,20 €/año` y `530` personas propias; el contraste emparejado CRN
   en `prueba-conjunta-u45.json#/contraste_crn` confirma `+30,49 h` de ganancia
   media al `98,0 %` y `+6,18 h` de resto mínimo sobre `20,9 h`).
 - **Tornos `OP-20-1` y `OP-20-RES` alternados por semanas** (uno produciendo y
@@ -653,9 +653,11 @@ está en `data/distribucion-planta/resultados/aparcamiento-operativo-u45.json`.
 La [intralogística automatizada](intralogistica-automatizada.md) asigna los
 flujos repetitivos de almacén `5N` y suministro a línea a `23` AGV/AMR físicos
 (`18` activos y `5` en reserva). La nómina de manutención recoge una bolsa
-polivalente de **`2` conductores residuales/turno** para los muelles, los
+polivalente de **`3` conductores residuales/turno** para los muelles, los
 retornables, los residuos, los consumibles y las incidencias. El antecedente
-tripulado tenía `16`.
+tripulado tenía `16`. Las salidas base de `dimensionar_plantilla.py` y del
+cuadrante conservan dos; el [cierre P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)
+sustituye ese grupo completo por el adoptado.
 
 ##### Dos frente a tres conductores
 
@@ -666,32 +668,36 @@ camiones para ambas dotaciones) usa el DES aislado de muelles `2 IN + 2 OUT`
 que modela una pausa propia escalonada de `20 min` por conductor (independiente
 del régimen de cobertura continua del taller y de las retráctiles de almacén en
 [`colas_almacen_u45.py`](../scripts/plantilla/colas_almacen_u45.py), que sí
-aplican `10+20+10 min` con relevo compartido). Cada celda da `2 / 3` conductores:
+aplican `10+20+10 min` con relevo compartido).
 
-| Escenario de muelle | Uso con pausas (%) | Camión espera conductor, media (min) | Espera de camión p95 (min) | Servicio auxiliar p95 (min) | Servicio auxiliar máx. (min) |
-| --- | --- | --- | --- | --- | --- |
-| Normal | `65,6 / 45,1` | `1,13 / 0,06` | `5,85 / 5,93` | `14,8 / 0,0` | `73 / 24` |
-| Incidencias de tráfico | `67,0 / 46,1` | `2,21 / 0,26` | `9,26 / 9,33` | `31,4 / 1,6` | `139 / 61` |
-| Avería de muelle | `65,6 / 45,1` | `1,15 / 0,06` | `5,84 / 5,95` | `15,1 / 0,0` | `65 / 17` |
-| Estrés combinado | `72,5 / 49,8` | `2,93 / 0,36` | `16,45 / 16,31` | `43,0 / 4,5` | `153 / 65` |
+**Tiempo de cada cita.** Los `39/29 min` de manipulación usados hasta ahora eran
+un supuesto sin desglose. Se sustituyen por la descarga de `22` bastidores llenos
+y la carga de otros tantos vacíos, con los tiempos por palé medidos en
+[Burdzik, Cieśla y Sładkowski (2014)](https://doi.org/10.7307/ptt.v26i4.1356)
+para un semirremolque de `13,6 m` (`33` palés: `30,4 min` de descarga y
+`38,4 min` de carga) y el recorrido adicional hasta los acopios de `OP-IN` a
+`1,5 m/s`. Resultan `70` y `46 min` (`#/citas_manipulacion_min`). La fuente mide
+europalés de `181 kg`, no bastidores de hasta `1.000 kg`, por lo que el tiempo
+real puede ser mayor. `S-01` y `S-02` se atienden tras cada camión de salida.
 
-- **Dos conductores sostienen los muelles:** el p95 de espera de camión es
-  equivalente y ningún camión se desvía fuera.
-- El tercero reduce el **tiempo de respuesta de los servicios a demanda**.
-  Añade `3` personas y **`87.992,10 €/año`** en el contraste
-  `conductores-residuales-u45.json#/criterio_decision`.
-- Las cuarentenas no tienen frecuencia conocida. Con `360 min/jornada` de carga
-  extra en el estrés combinado, dos conductores llegan al `85,0 %` de uso y un
-  p95 auxiliar de `64,4 min`, frente a `58,1 %` y `8,5 min` con tres.
+**Se adoptan `3` conductores por turno** (`#/decision`). El criterio era no pasar
+del `80 %` de uso en el estrés combinado `S4`:
 
-Se mantienen `2` como base (`manutencion_puestos_turno = 2`; `0 %` de camiones
-desviados y espera p95 equivalente de `16,45` frente a `16,31 min` en `S4`). La
-opción queda parametrizada (`conductores-residuales-u45.json#/criterio_decision`)
-para activar `manutencion_puestos_turno = 3` (`+87.992,10 €/año`, `+3` personas en
-base / `+4` con absentismo del `7,71 %`) solo si el cierre de simulación o las
-cuarentenas exigen una respuesta auxiliar `p95 < 10 min` o elevan la ocupación
-por encima del `80 %`. El modelo no incluye recorridos, cruces ni compatibilidad
-de equipos.
+- Con dos, el uso llega al `100 %` y la cola de tareas auxiliares crece sin
+  límite. Con tres queda en el `68,9 %`, el p95 de espera de camión es de
+  `36,2 min` y no hay desvíos (`#/escenarios/S4_estres_combinado/intercambio_1a1`).
+- La decisión se mantiene con los acopios pegados a la rampa (`86,8 %` con dos),
+  sin la bolsa de `1.500 h` (`88,0 %`), con `15 s` de inspección por vacío y con
+  `26` bastidores por camión en una recuperación (`74,0 %` con tres). Solo con la
+  cita supuesta de `55/45 min` bastarían dos (`72,6 %`).
+- El tercero cuesta `+117.322,80 €/año` de nómina con ausencias (`+4` personas) y
+  una contrapesada de `20.400 €`.
+- Aun con tres, el p95 de las tareas auxiliares en `S4` es de `27,9 min`. No se
+  cumpliría una respuesta inferior a `10 min` si alguna cuarentena la exigiera.
+  Con `360 min/jornada` de carga extra el uso sube al `77,2 %`.
+
+La bolsa de `1.500 h/año` y las horas de `S-01/S-02` son hipótesis, igual que los
+`15 s` de inspección. El modelo no incluye cruces ni compatibilidad de equipos.
 
 ## Equivalencia en nómina
 
@@ -876,7 +882,7 @@ adicional en `nomina_reserva_ausencias/personas_nomina`.
   Se exige autorización para los vehículos, competencia mecánica y eléctrica
   en mantenimiento, habilitación de laboratorio y verificación en calidad
   y capacidad delegada para coordinar el turno en la última pareja.
-  Los dos conductores titulares corresponden a la referencia automática.
+  Los dos conductores titulares corresponden al antecedente automático.
   El [contraste de manutención](costes-manutencion.md) sustituye únicamente
   ese grupo según la flota elegida.
 
@@ -888,8 +894,8 @@ sin ausencias y con la reserva del 7,71 % incluida, respectivamente.
 
 | Competencia | Titulares por turno | Relevistas por turno | Nómina titulares | Nómina relevistas |
 |---|---:|---:|---:|---:|
-| Muelles y auxiliares, referencia | 2 | 1 | 7 → 7 | 4 → 4 |
-| Muelles y auxiliares, refuerzo | 3 | 1 | 10 → 11 | 4 → 4 |
+| Muelles y auxiliares, antecedente | 2 | 1 | 7 → 7 | 4 → 4 |
+| Muelles y auxiliares, adoptado | 3 | 1 | 10 → 11 | 4 → 4 |
 | Retráctiles de entrada y terminado, equipo compartido | 4 | 2 | 13 → 14 | 7 → 7 |
 
 Se elige una de las dos primeras filas. Solo si se tripulan las retráctiles
@@ -902,7 +908,7 @@ y el de almacén para retráctil en altura. Los puestos
 1 y 2 corresponden a ENT y los puestos 3 y 4 a PT. El redondeo puede absorber
 la reserva sin aumentar la nómina. No supone presencia de otro conductor
 durante una baja. El aforo de P04 corresponde a la primera fila sin
-conductores de almacén y debe revisarse si cambia esa referencia.
+conductores de almacén; P07 y P08 usan la segunda y la tercera.
 
 **Secuencia.** Cada fila de `secuencia_min_desde_inicio` identifica puesto,
 relevista y minutos desde el inicio del turno. Los números de puesto dentro
@@ -994,7 +1000,7 @@ Se contrastan también el 10 % y el 1 %. Con las mismas réplicas se compara:
 `201.046 €/año`, al igual que las `+4` personas de reserva de mandos,
 `129.462 €/año`, en [mandos de turno](mandos-turno.md#bajas-cesiones-y-atención-entre-zonas))
 queda documentada como **opción de refuerzo/sensibilidad fuera de la nómina
-base cerrada de P08 (`526` personas propias; `505` en la alternativa automática
+base cerrada de P08 (`530` personas propias; `505` en la alternativa automática
 no adoptada)**, sin contradecir el total de P08. Con ella
 ningún grupo pasa del `4,2 %` de turnos con hueco, pero el `25,9 %` de los
 turnos de la planta conserva algún hueco, porque once grupos suman sus

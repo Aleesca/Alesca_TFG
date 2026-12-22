@@ -1,16 +1,14 @@
 # Demanda y servicio de manutención U-45
 
-El contraste de servicio mantiene como referencia dos conductores residuales por
-turno con almacén automático y contempla un tercero si la respuesta auxiliar
-exigida lo requiere. Para almacén con retráctiles tripuladas se toman
-provisionalmente dos conductores en entrada y dos en producto terminado, además
-de los dos residuales: seis titulares activos por turno. Se mantienen cuatro
+El servicio se atiende con tres conductores residuales por turno y cuatro de
+retráctil, uno en entrada y tres en producto terminado: siete titulares activos
+por turno. Se mantienen cuatro
 retráctiles activas y una reserva física común; esta reserva no es una persona
 adicional ni cubre pausas o ausencias. El transporte horizontal automático (`18` AGV/AMR físicos: `14` activos + `4`
 en reserva física `N+1`) es común. En el **cierre
 presupuestario de P08**, la referencia adoptada son las retráctiles de almacén
-tripuladas (`2` ENT + `2` PT + `1` reserva física, relevo compartido) junto a
-los dos conductores residuales por turno (`6` titulares activos por turno). Las
+tripuladas (`4` activas + `1` reserva física, relevo compartido) junto a
+los tres conductores residuales por turno. Las
 cinco retráctiles autónomas quedan como alternativa sin cotización por no
 haberse consultado a fabricantes.
 
@@ -41,13 +39,12 @@ maniobras, transferencia y desplazamiento entre zonas precisan medición y un
 modelo de turnos antes de validar el servicio. El umbral es una hipótesis de
 planificación, no una disponibilidad humana observada.
 
-El DES residual, con pausas y bolsa de consumibles e incidencias, contrasta dos
-y tres conductores sobre los mismos escenarios de muelle. En el estrés combinado,
-dos presentan ocupación del 72,54 %, espera elegible de camión p95 de 16,45 min
-y auxiliar p95 de 42,97 min; con tres son 49,75 %, 16,31 min y 4,53 min,
-respectivamente (`escenarios/S4_estres_combinado/con_bolsa_1500_h`); ambos
-mantienen cero desviaciones externas en ese ensayo. El tercer conductor reduce
-la espera. Se conserva el [criterio de respuesta de taller](dimensionado-plantilla.md#dos-frente-a-tres-conductores) si se exige un p95 auxiliar inferior a diez minutos o se supera el 80 % de utilización.
+El DES residual, con pausas y bolsa de consumibles e incidencias, contrasta dos y
+tres conductores sobre los mismos escenarios de muelle. Con el intercambio `1:1`
+completo y `S-01/S-02` en la salida, dos se saturan en el estrés combinado y tres
+quedan en el `68,9 %` de uso, por debajo del `80 %` fijado como criterio. Por eso
+se [adoptan tres](dimensionado-plantilla.md#dos-frente-a-tres-conductores)
+(`conductores-residuales-u45.json#/decision`).
 Las cargas extra de cuarentena son sensibilidades, no frecuencias observadas.
 El DES residual comparte conductores entre muelles y auxiliares y descuenta
 pausas, a diferencia del cálculo de relevo P02. No representa recorridos, cruces ni medios físicos; sus resultados son
@@ -132,7 +129,6 @@ retornables pasan de `ALM-ENT` a `ALM-PT` (`0,65 / 1,75` puestos equivalentes):
   `ALM-ENT 5N` a un **carril de retorno cubierto en suelo en `OP-IN`** (intercambio
   `1:1` por contrapesada de muelle, retorno por AGV a cabecera Este de `OP-IN` y
   desbordamiento excepcional a polígono `2` y huecos liberados de `ALM-ENT` en
-  cortes de `24–48 h`), descartando `2+3`. Se mantienen `2` conductores residuales
-  provisionalmente; si el re-ensayo de muelles con intercambio `1:1` completo en
-  `IN` y `OUT` supera el `80 %` en `S4`, se activa el **3.º conductor residual**
+  cortes de `24–48 h`), descartando `2+3`. La carga `1:1` de vacíos en los
+  muelles la absorbe el **3.º conductor residual**
   ([distribución en planta](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)).
