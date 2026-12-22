@@ -1,7 +1,8 @@
 """Entregas de U-45-COM cita a cita: saldo de terminado, stock inicial y ocupación de ALM-PT.
 
-No simula: recorre una serie de liberadas por hora de presencia. Los años guardados no conservan
-esa serie, así que se acota con el mayor retraso de flujo deducido de sus registros.
+No simula: recorre una serie de liberadas por hora de presencia. Los años de la campaña no conservan
+esa serie, así que se acota con el mayor retraso de flujo deducido de sus registros. Los de la
+Fase 2 y las averías previas a agosto sí la guardan y fijan la reserva con el calendario del cliente.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_entregas_cliente_u45.py
@@ -25,6 +26,12 @@ from programacion_turnos_u45 import CALENDARIO_2025, construir_calendario_anual_
 
 DESTINO = "data/fabricacion/resultados/entregas-cliente-u45.json"
 FIABILIDAD = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-u45.json"
+ANOS_CON_SERIE = (
+    "data/fabricacion/resultados/fase2-huecos-u45.json",
+    "data/fabricacion/resultados/averias-preagosto-u45.json",
+)
+# Avería temprana: toda la producción del año sale este tiempo más tarde, sin recuperarlo.
+RETRASO_AVERIA_H = 24
 ENTREGAS_CLIENTE = "data/emplazamiento/entregas-cliente-2025.json"
 ENCAJE = "data/distribucion-planta/resultados/encaje-comercial.json"
 SEMILLA = 20263041
@@ -141,6 +148,29 @@ def citas_anuales(familia, dias_entrega, dias_fabrica, vaciado_h):
     return citas
 
 
+def reserva_series(anos, dias, fabrica, eta, retraso_h=0):
+    """Reserva por familia que evita aplazar citas en todos los ``anos`` y pico de ALM-PT con ella."""
+    familias = {}
+    for f in NOMBRES:
+        filas = []
+        for clave, ano in anos.items():
+            serie = [0] * retraso_h + [int(n) for n in ano["liberadas_por_hora_pz"][f].split()]
+            citas = citas_anuales(f, dias, fabrica, ano["vaciado_agosto_h"])
+            filas.append(comprobar_entregas(f, serie, citas, eta) | {"caso": clave})
+        familias[f] = filas
+    stock, pico = "stock_inicial_minimo_bastidores", "pico_alm_pt_con_stock_inicial_bastidores"
+    peor = {f: max(filas, key=lambda x: x[stock]) for f, filas in familias.items()}
+    comun = max(x[stock] for x in peor.values())
+    return {
+        "anos": len(anos),
+        "reserva_comun_bastidores": comun,
+        "por_familia": {f: {"reserva_bastidores": x[stock], "caso": x["caso"]} for f, x in peor.items()},
+        "pico_alm_pt_con_reserva_comun_bastidores": max(
+            x[pico] - x[stock] + comun for filas in familias.values() for x in filas
+        ),
+    }
+
+
 def calcular():
     """Cota de la semilla crítica en dos calendarios y peor cota de los 59 años."""
     casos = datos.load(FIABILIDAD, pointer="/bloque_a_nominal_59/casos")
@@ -174,6 +204,17 @@ def calcular():
             filas.append(comprobar(f, caso, retraso, fabrica) | {"caso": clave, "retraso_flujo_h": retraso})
         return max(filas, key=lambda x: x[stock])
 
+    anos = {k: ano for destino in ANOS_CON_SERIE for k, ano in datos.load(destino, pointer="/casos").items()}
+    con_serie = {
+        c: {
+            "simulados": reserva_series(anos, dias, fabrica, eta),
+            f"retraso_de_{RETRASO_AVERIA_H}h_desde_el_inicio": reserva_series(
+                anos, dias, fabrica, eta, RETRASO_AVERIA_H
+            ),
+        }
+        for c, dias in calendarios.items()
+    }
+
     dia = 24 * meta["cadencia_pz_h"]
     return {
         "demanda_diaria_pz": BUENAS / len(fabrica),
@@ -192,6 +233,7 @@ def calcular():
             }
         },
         "pico_alm_pt_cota_semilla_critica_bastidores": pico_cota,
+        "reserva_con_series_simuladas": con_serie,
         "peor_cota_de_59_anos_fabrica_eta_puntual": {f: peor_ano(f) for f in NOMBRES},
     }
 

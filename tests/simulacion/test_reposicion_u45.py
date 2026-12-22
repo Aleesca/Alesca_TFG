@@ -55,9 +55,9 @@ def test_la_cola_no_se_suma_al_inventario_si_hay_envios_pendientes():
     """Regresión: sumar cola e inventario completo contaba dos veces el mismo bastidor."""
     cola = np.zeros(DIAS * 24, dtype=int)
     cola[200:210] = 26 * reposicion.PIEZAS
-    con_aviso = reposicion.balance(_entregas(), cola, 215, aviso_h=8)
+    con_aviso = reposicion.balance(_entregas(), cola, 215, aviso_h=8, contar_cola=False)
     assert con_aviso["ocupados"].max() == 215
-    sin_aviso = reposicion.balance(_entregas(), cola, 215, aviso_h=0)
+    sin_aviso = reposicion.balance(_entregas(), cola, 215, aviso_h=0, contar_cola=False)
     assert 215 < sin_aviso["ocupados"].max() <= 215 + 26
 
 
@@ -67,13 +67,27 @@ def test_contar_la_cola_evita_que_una_averia_larga_desborde_el_nivel():
     cola = np.zeros(DIAS * 24)
     cola[100:148] = ritmo * np.arange(48)
     cola[148:348] = np.linspace(48 * ritmo, 0, 200)
-    vigente = reposicion.balance(_entregas(), cola.astype(int), 216, aviso_h=8)
-    contando = reposicion.balance(_entregas(), cola.astype(int), 216, aviso_h=8, contar_cola=True)
-    assert vigente["ocupados"].max() > 216 + 100
+    firme = reposicion.balance(_entregas(), cola.astype(int), 216, aviso_h=8, contar_cola=False)
+    contando = reposicion.balance(_entregas(), cola.astype(int), 216, aviso_h=8)
+    assert firme["ocupados"].max() > 216 + 100
     assert contando["ocupados"].max() <= 216 + 1  # la cola se da por horas enteras
     # Lo pedido de menos es justo lo que espera ante la máquina: no falta material.
-    espera = np.repeat(-(-cola.astype(int) // reposicion.PIEZAS), 60)
-    assert (contando["liberados"] + espera).min() > 0
+    assert contando["liberados"].min() > 0
+
+
+def test_cancelar_citas_da_lo_mismo_que_el_balance_minuto_a_minuto_con_cola():
+    """El barrido rápido y el balance deben reponer con la misma cuenta de consumo."""
+    cola = np.zeros(DIAS * 24, dtype=int)
+    cola[100:200] = 60 * reposicion.PIEZAS
+    entregas = {f: _entregas(f) for f in reposicion.COLAS}
+    niveles = dict.fromkeys(reposicion.COLAS, 216)
+    bases = {f: reposicion.balance(e, cola, 216, aviso_h=8) for f, e in entregas.items()}
+    rapido = reposicion.cancelar(reposicion.preparar_puertas(bases, niveles), [(5 * 1440, 6 * 1440)])
+    lento = [
+        int(reposicion.balance(reposicion.cancelar_entregas(e, [(5, 24)]), cola, 216, aviso_h=8)["liberados"].min())
+        for e in entregas.values()
+    ]
+    assert rapido["liberados_min"] == lento
 
 
 def test_la_cola_de_tapa_incluye_lo_que_espera_ante_la_maquina(monkeypatch):

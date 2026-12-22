@@ -23,3 +23,19 @@ def test_las_citas_reparten_el_ano_en_bastidores_y_no_avanzan_con_la_planta_cerr
     assert sum(n for _, n in citas) == entregas.BUENAS // entregas.PIEZAS_BASTIDOR
     assert citas[0][0] == 0.75
     assert {hora for hora, _ in citas[5:]} == {48}
+
+
+def test_la_reserva_comun_cubre_el_peor_ano_y_crece_con_un_retraso_inicial():
+    fabrica = [f"2025-01-{d:02d}" for d in range(1, 29)]
+    ritmo = entregas.BUENAS // len(fabrica) // 24 + 1
+
+    def ano(horas_paradas):
+        serie = " ".join(["0"] * horas_paradas + [str(ritmo)] * (24 * len(fabrica)))
+        return {"vaciado_agosto_h": 0.0, "liberadas_por_hora_pz": dict.fromkeys(entregas.NOMBRES, serie)}
+
+    anos = {"normal": ano(0), "tardio": ano(10)}
+    sin = entregas.reserva_series(anos, fabrica, fabrica, 1.0)
+    con = entregas.reserva_series(anos, fabrica, fabrica, 1.0, 24)
+    assert {x["caso"] for x in sin["por_familia"].values()} == {"tardio"}
+    extra = con["reserva_comun_bastidores"] - sin["reserva_comun_bastidores"]
+    assert abs(extra - 24 * ritmo / entregas.PIEZAS_BASTIDOR) <= 1
