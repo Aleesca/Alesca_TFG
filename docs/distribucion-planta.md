@@ -1210,6 +1210,8 @@ constr.), con `Komatsu GPM320`, **`5N/5N · 3,60 m`** (`ALM-PT` `3.956,04 m²`,
 `ALM-ENT` `1.204,16 m²`), `4` plazas (`48` pz) en `WIP-CIG-1` y `WIP-CIG-2B`
 (`60 min`, `3` cestas = `108` pz en `40 m²`).
 
+- **Elevación de fresa en `OP-30/40/50` (encaje en `U-45-COM`):** las cuatro `GPM320` ocupan el bloque `39,2 × 8,68 m` (`x = 79,6–118,8 m`, `y = 101,5–110,18 m`), lindando al sur con el troncal `TRUNK-CIG-M` (`6,0 m`). Se prevén **dos plumas giratorias de columna de `250 kg` con polipasto eléctrico**, una por cada par de máquinas (`19,6 m` por par). Al situar cada columna en el pasillo intermedio de `3,0 m` entre los dos cuerpos del par (`1,5 + 1,5 m` de bandas laterales) y en la línea media de profundidad, el alcance horizontal hasta el centro de cada máquina es de `4,90 m` (`≤ 5,0 m` del brazo consultado), sin invadir `TRUNK-CIG-M` (aparcando el brazo paralelo al bloque fuera de uso). Como la `GPM320` mide `3,05 m` de alto y el brazo del [modelo Vetter de 5,0 m](https://www.ttools-shop.de/produkt/vetter-krantechnik-250kg-50m-saeulenschwenkkran-ps-verbundanker-system-elektrokettenzug/) queda a `2,5 m`, se requiere columna más alta o acceso frontal a la puerta de cambio de fresa. El anclaje químico sin zapata exige hormigón `C20/25` de al menos `170 mm`, requisito trasladado al proyecto de solera (espesor aún no definido).
+
 ### Intralogística, unidades de transferencia y encaje comercial compactado
 
 Puertos en pasillos `>= 4,2 m` y pasos `2,00 m` almacén–playa (`S-01`, `S-02`).

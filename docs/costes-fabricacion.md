@@ -1184,7 +1184,14 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   (`5,00–7,50 €/persona`), prevención especializada
   (`prevencion_externa_sensibilidad_eur_ano`, `65.145,60 €/año`), equipamiento
   adicional de `SUP-08`/P07 sin amortizar (`22.621,86 €` en tripulado),
-  formación inicial única y carga temporal de arranque de ingeniería.
+  **dos plumas giratorias de columna de `250 kg` con polipasto eléctrico para
+  `OP-30/40/50`** (orden de magnitud Nivel 3: **`17.734,00 €`** sin IVA de
+  inversión base, **`2.128,08 €/año`** al `12 %` LIS, a partir de
+  [`8.867 €` sin IVA](https://www.jungheinrich-profishop.es/p/grua-giratoria-vetter-incl-polipasto-de-cadena-electrico-liftket-version-de-columna-290275-233200)
+  por una pluma Vetter de `250 kg` y brazo de `3,895 m`; faltan el sobrecoste
+  por mayor altura de columna y alcance de `5,0 m`, el montaje/anclaje en solera
+  y la confirmación del peso de la fresa por el fabricante), formación inicial
+  única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
   y cunas específicas de culata, implantación/obra/integración específica P06,

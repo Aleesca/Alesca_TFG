@@ -750,6 +750,48 @@ Para recalcular los tiempos desde las entradas guardadas y publicar
 .\scripts\uv.ps1 run --locked python scripts/fabricacion/calcular_ruta_completa.py
 ```
 
+### Reposición de herramienta gastada y cambio de fresa
+
+Los tiempos de ciclo incluyen el cambio automático de herramienta (ATC), pero no
+la reposición por desgaste. Como referencia prudente de vida en taladrado profundo
+de cigüeñal (`42CrMoS4`, 12 taladros de 5 mm), un caso publicado da
+[97 piezas por broca](https://www.machinery-market.co.uk/news/12246/Drilling-up-to-50x-diameter-in-steel),
+lo que a `54,5 pz/h` supone un cambio cada `1,8 h` en el conjunto de `OP-60/110`
+(referencia prudente porque nuestra pieza tiene cuatro galerías; no se extrapola
+a otras herramientas).
+
+- **Herramienta gemela en almacenes con sitio:** comprobadas las posiciones de
+  cada cargador:
+  - `CUL-01` (`45` `Lagun L2000`, ATC de `30` posiciones): `CUL-01-BRUTO` ocupa `1`
+    posición (`29` libres), `CUL-01-A` ocupa `7` posiciones equivalentes con la
+    fresa `Ø125` en posición alterna (`23` libres) y `CUL-01-CIERRES` ocupa `5`
+    (`25` libres). Todas admiten herramienta gemela.
+  - `TAP-01` (`5` `Lagun L2000`, ATC de `30` posiciones): los `4` conjuntos
+    preajustados ocupan `6` posiciones equivalentes con la fresa `Ø114` en alterna
+    (`24` libres). Admite herramienta gemela.
+  - `OP-20` (`Haas ST-30L`, torreta de `12` posiciones): admite herramienta gemela
+    para las tres pistas (confirmar con torreta definitiva).
+  - `OP-60/110` (`3` centros): si el equipo ofertado incorpora ATC, se dota de
+    broca gemela; en configuración monohusillo sin cargador (`Mollart DrillSprint`),
+    la reposición es manual con juegos preparados en `SUP-04`.
+  - `OP-30/40/50` (`4` `Komatsu GPM320`): sin almacén interno de fresas de repuesto;
+    cambio manual asistido por las dos plumas de columna de `250 kg` descritas en
+    [distribución en planta](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial).
+- **Preparación, escalonamiento y responsables:** el especialista de utillaje de
+  `SUP-04` (`1` persona/turno en `cobertura-turno-u45.json#/resumen_plantilla_turno/desglose_indirectos_base`)
+  monta y preajusta los juegos en el banco de preajuste y programa los relevos de
+  vida para **escalonar los cambios** y evitar que coincidan máquinas de la misma
+  etapa. La reposición en ATC la ejecuta el operario de zona o `SUP-04` durante
+  ciclo o parada breve; el cambio de fresa en `OP-30/40/50` con pluma lo realiza
+  el operario de `OP-30–50/100` con apoyo de `SUP-04` o mantenimiento, seguido de
+  verificación de primera pieza buena.
+- **Limitaciones declaradas:** no existen datos publicados para esta planta sobre
+  los minutos por cambio de herramienta gastada y hasta la primera pieza buena, la
+  vida de la fresa interior de `OP-30/40/50` o de la broca de `OP-60` en nuestras
+  condiciones, ni el peso de la fresa de la `GPM320` con su soporte (`250 kg` es
+  un supuesto pendiente de confirmación por el fabricante). El tiempo disponible
+  para estos cambios se acota a partir del margen residual de la prueba conjunta.
+
 ## Esperas, calidad y retornos comunes
 
 | Punto candidato | Motivo funcional | Regla |
