@@ -61,6 +61,34 @@ def test_la_cola_no_se_suma_al_inventario_si_hay_envios_pendientes():
     assert 215 < sin_aviso["ocupados"].max() <= 215 + 26
 
 
+def test_contar_la_cola_evita_que_una_averia_larga_desborde_el_nivel():
+    """Regresión: con 28 bastidores de cola cabía; con una parada de 48 h el pedido seguía al takt."""
+    ritmo = reposicion.diseno.CADENCIA
+    cola = np.zeros(DIAS * 24)
+    cola[100:148] = ritmo * np.arange(48)
+    cola[148:348] = np.linspace(48 * ritmo, 0, 200)
+    vigente = reposicion.balance(_entregas(), cola.astype(int), 216, aviso_h=8)
+    contando = reposicion.balance(_entregas(), cola.astype(int), 216, aviso_h=8, contar_cola=True)
+    assert vigente["ocupados"].max() > 216 + 100
+    assert contando["ocupados"].max() <= 216 + 1  # la cola se da por horas enteras
+    # Lo pedido de menos es justo lo que espera ante la máquina: no falta material.
+    espera = np.repeat(-(-cola.astype(int) // reposicion.PIEZAS), 60)
+    assert (contando["liberados"] + espera).min() > 0
+
+
+def test_la_cola_de_tapa_incluye_lo_que_espera_ante_la_maquina(monkeypatch):
+    """Regresión: solo se registraba el tramo de transporte y la tapa salía siempre en un bastidor."""
+    piloto = reposicion.ajuste.piloto
+    monkeypatch.setattr(piloto, "MotorPiloto", reposicion.MotorConCola)
+    entradas = list(piloto._entradas(permitir_ultima_carga_parcial=True))
+    entradas[2] /= 2
+    resumen, _, _ = piloto._correr(tuple(entradas), 180, piloto.Politica())
+    hora = reposicion.MotorConCola.ultimo.cola_hora[reposicion.COLAS["tapa"]]
+    ante_maquina = resumen["picos"]["cola_recurso_piezas"]["centro_tapa"]
+    assert ante_maquina > resumen["picos"]["cola_transporte_piezas"]["TAP/1/1"]
+    assert ante_maquina <= max(hora.values()) <= 180
+
+
 def _puertas():
     cola = np.zeros(DIAS * 24, dtype=int)
     niveles = {"culata": 229, "tapa": 216, "cigüeñal": 216}

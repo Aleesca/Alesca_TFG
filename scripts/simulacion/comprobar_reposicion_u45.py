@@ -31,6 +31,8 @@ DESTINO = "data/fabricacion/resultados/reposicion-u45.json"
 DESTINO_CONTINUA = "data/fabricacion/resultados/reposicion-cobertura-continua-u45.json"
 # Tramo ALM-ENT -> primera máquina de cada familia en el piloto.
 COLAS = {"culata": ("CUL", 1, 1), "tapa": ("TAP", 1, 1), "cigüeñal": ("CIG", 1, 1)}
+# La entrada de TAP-01 no tiene plazas en el modelo: lo que espera ante ella sigue en ALM-ENT.
+ESPERA_EN_MAQUINA = {("TAP", 1, 1): "centro_tapa"}
 MIN_DIA = muelles.JORNADA_MIN
 REPLICAS = muelles.REPLICAS_BASE
 PIEZAS = plazo.espacio()["piezas_por_bastidor"]
@@ -70,23 +72,42 @@ class MotorConCola(ajuste.piloto.MotorPiloto):
         self.cola_hora = {clave: {} for clave in COLAS.values()}
         MotorConCola.ultimo = self
 
+    def _en_espera(self, clave):
+        maquina = ESPERA_EN_MAQUINA.get(clave)
+        return len(self.colas[clave]) + (self.recursos[maquina].esperando() if maquina else 0)
+
     def _anotar(self, clave, antes):
         if clave in self.cola_hora:
             # El valor anterior cubre también las horas sin cambios desde el último registro.
             registro, hora = self.cola_hora[clave], int(self.ahora // 3600)
             for h in range(max(registro, default=hora) + 1, hora + 1):
                 registro[h] = antes
-            registro[hora] = max(registro.get(hora, 0), antes, len(self.colas[clave]))
+            registro[hora] = max(registro.get(hora, 0), antes, self._en_espera(clave))
 
     def _encolar_tramo(self, clave, identificador, instante):
-        antes = len(self.colas[clave])
+        antes = self._en_espera(clave)
         super()._encolar_tramo(clave, identificador, instante)
         self._anotar(clave, antes)
 
     def _despachar(self, clave, carga):
-        antes = len(self.colas[clave])
+        antes = self._en_espera(clave)
         super()._despachar(clave, carga)
         self._anotar(clave, antes)
+
+    def _encolar(self, recurso, piezas_ciclo, familia, identificador, paso, lista_desde):
+        clave = (familia, paso, 1)
+        anotar = ESPERA_EN_MAQUINA.get(clave) == recurso.nombre
+        antes = self._en_espera(clave) if anotar else 0
+        super()._encolar(recurso, piezas_ciclo, familia, identificador, paso, lista_desde)
+        if anotar:
+            self._anotar(clave, antes)
+
+    def _arrancar(self, nombre):
+        claves = [c for c, maquina in ESPERA_EN_MAQUINA.items() if maquina == nombre]
+        antes = [self._en_espera(c) for c in claves]
+        super()._arrancar(nombre)
+        for clave, n in zip(claves, antes, strict=True):
+            self._anotar(clave, n)
 
 
 def trayectoria(tarea, **cambios):
@@ -328,12 +349,15 @@ def _descarga_extra(cantidad):
     return max(0, cantidad - CARGA_DES) / CARGA_DES * muelles.MANIP_IN_MIN
 
 
-def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None):
+def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, contar_cola=False):
     """Sigue los bastidores de una familia minuto a minuto durante el año productivo.
 
     Cada envío repone, hasta ``carga_max`` (``CARGA_MAX`` por omisión), lo que falta para que
     las existencias sin admitir más lo comprometido lleguen a ``nivel``. Un envío de más de
     ``CARGA_DES`` bastidores alarga su descarga en proporción a ``MANIP_IN_MIN``.
+
+    Con ``contar_cola`` las existencias incluyen también lo admitido que espera en ALM-ENT: se
+    repone solo lo que consume la primera máquina, y una cola larga deja de sumarse a ``nivel``.
     """
     carga_max = CARGA_MAX if carga_max is None else carga_max
     n = len(cola_h) * 60
@@ -344,6 +368,8 @@ def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None):
     pedido, cantidades = 0, []
     for t in (citas - aviso_h * 60).astype(int):
         posicion = inicial + pedido - (admitidos[t] if t >= 0 else 0)
+        if contar_cola and t >= 0:
+            posicion += espera[t]
         cantidades.append(_pedido(nivel, posicion, carga_max))
         pedido += cantidades[-1]
     cantidades = np.array(cantidades)
