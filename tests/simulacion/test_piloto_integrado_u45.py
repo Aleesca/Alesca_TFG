@@ -1,15 +1,21 @@
+from dataclasses import replace
+
 import pytest
 
+from ensayar_capacidad_reparto_u45 import _preparar_politica, configurar_entradas
 from piloto_integrado_u45 import (
     TURNO_S,
     Auditoria,
     MotorPiloto,
     _absorcion_banda,
+    _correr,
     _entradas,
     instante_con_cortes,
 )
+from reparto_u45 import DOTACION, ZONA_POR_RECURSO
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import FalloExplicito, Politica
+from simulacion_estocastica.muestreo import flujos
 from simulacion_estocastica.personal_planta import fases_reserva
 
 
@@ -460,3 +466,36 @@ def test_pausa_reabre_fuera_de_la_ventana_y_completa_llegadas(reapertura):
     assert sorted(fin for _, _, fin in resultado.salidas_piezas["CUL"]) == [
         32, 32, reapertura + 32, reapertura + 32,
     ]
+
+
+def test_parada_fijada_se_suma_a_las_averias_sin_cambiar_sus_sorteos():
+    entradas = configurar_entradas(DOTACION, ZONA_POR_RECURSO, semilla=20263041)
+    maquina = "torno_pistas_OP20"
+    politica = _preparar_politica(entradas[1])
+    # Una sola unidad que falla a menudo: un sorteo de más o de menos se notaría.
+    leyes = {**politica.leyes_por_recurso}
+    leyes[maquina] = replace(leyes[maquina], media_ttf_s=3600.0)
+    politica = replace(politica, leyes_por_recurso=leyes)
+
+    def correr(paradas):
+        opciones = {**entradas[3], "paradas_fijadas": paradas}
+        return _correr(
+            (*entradas[:3], opciones),
+            600,
+            politica,
+            next(flujos(20263041, 1)),
+        )[0]
+
+    base = correr(())
+    # La segunda se pide con la máquina aún parada: espera a que acabe la primera.
+    parada = correr(((maquina, 0, 3600.0, 8 * 3600.0), (maquina, 0, 7200.0, 8 * 3600.0)))
+    antes, despues = base["mantenimiento_detalle"], parada["mantenimiento_detalle"]
+
+    primera, segunda = parada["paradas_fijadas_hechas"]
+    assert [primera[4], segunda[4]] == [8 * 3600.0] * 2
+    assert segunda[2] == primera[3]
+    assert antes["fallos_por_recurso"][maquina] > 3
+    assert despues["fallos_por_recurso"][maquina] == antes["fallos_por_recurso"][maquina]
+    assert despues["reparacion_por_recurso_h"][maquina] == pytest.approx(
+        antes["reparacion_por_recurso_h"][maquina] + 16.0, abs=0.002
+    )

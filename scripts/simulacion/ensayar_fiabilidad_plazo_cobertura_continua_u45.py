@@ -590,6 +590,7 @@ def _simular_tarea_worker(tarea: dict) -> dict:
             opciones["bajas_turnos"] = _bajas_de_semilla(gen, tasa, semilla)
         else:
             opciones["bajas_turnos"] = _bajas_de_semilla(_GEN_BAJAS, _TASA_BAJAS, semilla)
+        opciones.update(tarea.get("opciones", {}))
 
         criterio_base = ajuste.criterio_riesgo()
         cupos = cupos_para_eta(float(eta)) if eta is not None else criterio_base["cupos_liberadas"]

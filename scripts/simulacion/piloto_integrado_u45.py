@@ -39,7 +39,7 @@ from simulacion_estocastica.escenarios import (
     FalloExplicito,
     Politica,
 )
-from simulacion_estocastica.motor import _VUELO, MotorEstocastico
+from simulacion_estocastica.motor import _VUELO, AVERIADA, MotorEstocastico
 from simulacion_estocastica.muestreo import flujos
 from simulacion_estocastica.resultados import estimar
 from simular_cobertura_turno_u45 import (
@@ -123,11 +123,17 @@ class MotorPiloto(MotorManutencion):
         rng_lab=None,
         cobertura_mantenimiento=None,
         bajas_turnos=(),
+        paradas_fijadas=(),
         **kwargs,
     ):
         """Prepara el calendario, el estado del laboratorio, retenciones y calidad."""
         super().__init__(*args, registrar_traza=False, **kwargs)
         self.bajas_turnos = bajas_turnos
+        # ``(recurso, unidad, inicio_s, duracion_s)`` añadidas a las averías de la ley.
+        self.paradas_fijadas = tuple(paradas_fijadas)
+        self.paradas_hechas = []
+        self._parada_activa = {}
+        self._paradas_en_espera = defaultdict(deque)
         self.bajas = {}
         self.presentes = self.dotacion
         self.nodos_culata = {"CUL-01-BRUTO:entrada", "CUL-01-CIERRES:salida", "CUL-02:salida"}
@@ -608,6 +614,8 @@ class MotorPiloto(MotorManutencion):
             return especialidad
         if self._mant_libres.get("poli", 0) > 0:
             return "poli"
+        if especialidad == "cualquiera":
+            return next((t for t in ("mec", "elec") if self._mant_libres.get(t, 0) > 0), None)
         return None
 
     def _encolar_preventivo(self, duracion_s):
@@ -633,9 +641,12 @@ class MotorPiloto(MotorManutencion):
             return
         unidad = self.recursos[nombre].parque[indice]
         unidad.espera_desde = self.ahora
-        reparto_mec = float(self.cobertura_mantenimiento.get("reparto_mec", 0.70))
-        esp = "mec" if self._rng_mant.random() < reparto_mec else "elec"
-        self.fallos_por_especialidad[esp] += 1
+        if (nombre, indice) in self._parada_activa:
+            esp = "cualquiera"  # Sin sorteo: no desplaza los de las averías.
+        else:
+            reparto_mec = float(self.cobertura_mantenimiento.get("reparto_mec", 0.70))
+            esp = "mec" if self._rng_mant.random() < reparto_mec else "elec"
+            self.fallos_por_especialidad[esp] += 1
         unidad.mant_especialidad = esp
         tec = self._elegir_tecnico_libre(esp)
         if tec is not None:
@@ -694,7 +705,7 @@ class MotorPiloto(MotorManutencion):
                 self.espera_mant_por_especialidad_s[esp] += (
                     self.ahora - unidad.espera_desde
                 )
-        if not (
+        if (nombre, indice) not in self._parada_activa and not (
             self.cobertura_mantenimiento is not None
             and self.cobertura_mantenimiento.get("incluir_desp_en_mttr", False)
         ):
@@ -714,6 +725,40 @@ class MotorPiloto(MotorManutencion):
             unidad.mant_asignado = None
         self.fin_reparaciones.append(self.ahora)
         super()._fin_reparacion(nombre, indice, duracion_rep)
+        clave = (nombre, indice)
+        parada = self._parada_activa.pop(clave, None)
+        if parada is not None:
+            self.paradas_hechas.append((*clave, parada[0], self.ahora, duracion_rep))
+        if self._paradas_en_espera.get(clave):
+            self._parar(nombre, indice, self._paradas_en_espera[clave].popleft())
+
+    def _parar(self, nombre, indice, duracion_s):
+        """Para una unidad ``duracion_s`` desde que tiene técnico; si ya está averiada, después."""
+        clave = (nombre, indice)
+        unidad = self.recursos[nombre].parque[indice]
+        if clave in self._parada_activa or unidad.estado == AVERIADA or unidad.fallo_al_soltar:
+            self._paradas_en_espera[clave].append(duracion_s)
+            return
+        self._pausar_reloj_operativo(nombre, indice)
+        reloj = (unidad.ttf_operativo_restante, unidad.reparacion_siguiente)
+        self._parada_activa[clave] = (self.ahora, reloj)
+        self._fallar(nombre, indice, duracion_s)
+        # No es una avería de la ley: no cuenta como fallo ni consume su tope.
+        unidad.cuenta_fallos -= 1
+        self.fallos -= 1
+        self.fallos_por_recurso[nombre] -= 1
+
+    def _preparar_fallo_operativo(self, nombre, indice):
+        """Tras una parada fijada conserva la avería ya sorteada, sin extraer otra."""
+        parada = self._parada_activa.get((nombre, indice))
+        if parada is None:
+            super()._preparar_fallo_operativo(nombre, indice)
+            return
+        unidad = self.recursos[nombre].parque[indice]
+        unidad.ttf_operativo_restante, unidad.reparacion_siguiente = parada[1]
+        unidad.op_fallo_desde = None
+        unidad.op_fallo_programado_en = None
+        unidad.op_fallo_token += 1
 
     def _despachar_traslado_lab(self, *, forzar=False):
         """Agrupa muestras en bolsa de traslado y programa el viaje hacia SUP-03."""
@@ -1170,6 +1215,10 @@ class MotorPiloto(MotorManutencion):
         self._cmm_averia_pendiente = 0.0
         self.lotes_repetidos_set = set()
         self._programar_turno(0)
+        for nombre, indice, inicio_s, duracion_s in self.paradas_fijadas:
+            self.programar(
+                inicio_s, det.CIERRE, "", -1, indice, self._parar, (nombre, indice, duracion_s)
+            )
         # Dentro de la ventana cada relevo activa los despachos. Tras el cierre
         # ya no se garantiza que se programe el turno de reapertura.
         for hito in self.pausa_calendario or ():
@@ -1884,6 +1933,7 @@ def _correr(
     }
     resumen = {
         "regimen_pausas": "cobertura_continua",
+        "paradas_fijadas_hechas": motor.paradas_hechas,
         "horas_llegadas": fin_llegadas / 3600,
         "hora_corte_evaluacion": corte_s / 3600,
         "entradas_por_familia": corte_fin.entradas_por_familia,

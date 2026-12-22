@@ -263,6 +263,10 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         "picos_nodos_culata": resultado["picos"]["nodos_culata_piezas"],
         # Preformas que esperan en ALM-ENT, sin límite en el modelo, a que CUL-01-BRUTO admita.
         "espera_alm_ent_max": resultado["picos"]["cola_transporte_piezas"].get("CUL/1/1", 0),
+        "espera_alm_ent_max_por_familia": {
+            f: resultado["picos"]["cola_transporte_piezas"].get(f"{f}/1/1", 0)
+            for f in det.FAMILIAS
+        },
         "detalle_culata_h": {
             rec: {k: detalle[f"{k}_por_recurso_h"].get(rec, 0) for k in (
                 "bloqueo", "espera_personal", "reparacion", "espera_mant"
