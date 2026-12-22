@@ -424,7 +424,12 @@ falta la compañera. No cambia la dotación. Se apoya en estos criterios:
 - El [trabajo estandarizado](https://www.lean.org/lexicon-terms/standardized-work/)
   fija la secuencia de cada persona frente al takt, y el
   [diagrama de equilibrado de operarios](https://www.lean.org/lexicon-terms/operator-balance-chart/)
-  reparte su carga.
+  reparte su carga. El [curso de sistemas de fabricación del MIT](https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/c6e9d8ffd83375296f821a04e599e55b_MIT2_854F16_ToyotaProdSys.pdf)
+  (diap. 22) y [Sabadka et al. (2017)](https://doi.org/10.12913/22998624/80921) describen
+  lo mismo.
+- Dos puestos separados sin posibilidad de ayudarse son
+  [islas aisladas](https://www.lean.org/lexicon-terms/isolated-islands/). Por eso se
+  conserva la ayuda entre ambos.
 - Cuando una persona atiende varias máquinas, las tareas de una pueden hacer esperar
   a otra
   ([Modern Machine Shop](https://www.mmsonline.com/columns/multiple-machine-operationinterference)).
@@ -739,7 +744,10 @@ desarrollo del equipo. Ninguna de las dos descripciones fija un tamaño de grupo
 El [Lean Enterprise Institute](https://www.lean.org/lexicon-terms/team-leader/)
 describe en Toyota un líder de apoyo por cada cinco a ocho trabajadores,
 sin puesto productivo fijo, que puede sustituir a operarios y atender paradas.
-Su función carece de autoridad disciplinaria. Por tanto, el reparto de U-45
+Su función carece de autoridad disciplinaria. Es el primero en acudir a un aviso de
+parada ([The Systems Thinker](https://thesystemsthinker.com/wp-content/uploads/pdfs/210105pk.pdf)).
+Cuatro equipos, unas 20 personas, dependen de un
+[jefe de grupo](https://www.lean.org/lexicon-terms/group-leader/). Por tanto, el reparto de U-45
 por cada diez personas es una hipótesis para comparar con la división física.
 
 El [XX Convenio de SEAT, arts. 94 y 106](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-15862)

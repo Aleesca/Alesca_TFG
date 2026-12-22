@@ -722,7 +722,8 @@ bastidor identificado, y cada uno se cuenta una vez.
    *Inventory and Production Management in Supply Chains*, 4.ª ed., 2017, cap. 6).
    Solo se repone lo consumido, como en un sistema
    [*pull*](https://www.lean.org/lexicon-terms/pull-production/) con
-   [supermercado](https://www.lean.org/lexicon-terms/supermarket/).
+   [supermercado](https://www.lean.org/lexicon-terms/supermarket/), también en la recepción de
+   piezas compradas ([Harris, Harris y Wilson, *Making Materials Flow*](https://www.lean.org/wp-content/uploads/2021/01/making-materials-flow-part1.pdf)).
 2. Se autoriza lo que falte hasta 229 en culata y 216 en tapa y cigüeñal,
    con un máximo de 26 bastidores por entrega. El resto queda en origen.
 3. La autorización se da entre 6 y 8 h productivas antes de la cita. Un aviso más
