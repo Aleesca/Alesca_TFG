@@ -805,6 +805,17 @@ a otras herramientas).
 
 No se adopta un catálogo de defectos ni una ruta de reparación. La pieza no conforme se retiene. El [rendimiento de diseño](rendimiento-produccion.md) se aplica de forma agregada. Las puertas carecen de tasas de rechazo y tiempos de decisión asignados. El rechazo se segrega y recibe un destino autorizado; no se trata automáticamente como viruta de mecanizado.
 
+### Capacidad de proceso, primera pieza buena y contención
+
+No existe un estudio físico de capacidad de proceso en el TFG. Como requisito de compra, cualificación de máquinas y control en serie:
+
+- **Cotas críticas y requisito `Ppk > 1,33`:** se adopta **`Ppk > 1,33`** en producción en serie sobre las características críticas de cada familia —tomando como referencia los requisitos de cliente de [Ford (IATF CSR Nov. 2026 SCCAF)](https://www.iatfglobaloversight.org/wp/wp-content/uploads/2026/11/Ford-IATF-CSR_Nov-2026-SCCAF.pdf), como **requisito de aceptación y no como resultado acreditado de la planta**—:
+  - *Culata:* planitud y rugosidad del plano inferior datum `A` (`0,05 mm`, `Ra ≤ 0,8 µm`), planitud/perfil de cierres superiores (`0,03 / 0,05 mm`), diámetros de guías (`Ø6,000–6,010 mm`), cajas de asiento (`Ø31,000–31,020` / `Ø35,000–35,020 mm`), coaxialidad guía–caja (`0,030 mm`) y limpieza técnica (`CUL-03`).
+  - *Tapa de culata:* planitud y rugosidad del plano de junta, diámetros y posición/coaxialidad de mandrinados (`PC-TAP-2`) y limpieza técnica (`PC-TAP-4`).
+  - *Cigüeñal:* diámetros, excentricidad, fase y rugosidad (`Ra ≤ 0,25 µm`) de apoyos y muñequillas (`PC-CIG-6`), capa templada y dureza (`PC-CIG-4/5`), posición de taladros de brida (`OP-110`), limpieza en galerías (`≤ 1,5 mg`) y total (`≤ 5 mg`, `PC-CIG-7`), y desequilibrio residual (`≤ 15,0 g·mm/plano`, `OP-130`).
+- **Primera pieza buena y retención sospechosa:** se exige verificación y liberación de **primera pieza buena** tras cada apertura (fin de semana, festivo o agosto), tras cada cambio de herramienta gastada o reajuste y tras cada avería con intervención en husillo, ejes, amarre o receta. Ante cualquier no conformidad detectada en un control periódico o tras incidencia, se **retiene todo lo producido desde la última comprobación conforme** en los recintos de cuarentena (`Q-CUL`, `Q-TAP`, `Q-CIG-FIN` / `Q-CIG-90/120`) hasta inspección al 100 % o disposición autorizada. Los minutos hasta primera pieza buena tras cambio de herramienta quedan declarados como limitación sin dato publicado.
+- **Capacidad de `SUP-03` en apertura:** el contraste de carga de la CMM y el técnico en la apertura del domingo consta en [distribución en planta](distribucion-planta.md#carga-de-laboratorio-para-el-estudio).
+
 Cada espera `ESP-CUL-*` reserva tres plazas de cuna llena y una de intercambio de cunas vacías para el flujo conforme. La pieza retenida por calidad queda fuera de esas plazas. El DES de reparto local no añade por esa retención una parada de CNC. La espera de un resultado de auditoría ya previsto retiene la pieza o el lote y no reserva puesto, equipo ni persona. Los `210 s` de `CUL-R`, los `630 s` de `CUL-04` y los `96 s` de `OP-140` permanecen en su puesto. En `SUP-03`, las `1.517,3 h/año` de tapa se integran dentro de la carga humana total de laboratorio de las tres familias (`2.797,9 h/año` en [distribución de planta](distribucion-planta.md#carga-de-laboratorio-para-el-estudio)).
 
 | Puerta | Condición | Clase y destino |

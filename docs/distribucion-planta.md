@@ -1160,6 +1160,21 @@ En `EXT-FE`, `PC-CIG-7` toma una pieza por lote de 300 entre las tres
 lavadoras `OP-120`. Muestrear además cada lavadora, como en `CUL-03`, podría
 añadir hasta dos muestras al año sobre la misma cabina y el mismo técnico por turno.
 
+**Primera pieza buena en la apertura del domingo (`22:00`).** Sobre las `4.794 h/año`
+efectivas, la CMM conserva `1.253,5 h/año` libres (`26,15 %`) y el técnico dispone
+de `364,9 h/año` de reserva de eventos dentro del `15 %` ya computado (`41,64 %`
+libre total). En las `53` aperturas anuales, medir en CMM una primera pieza por
+familia (`300 + 300 + 240 s = 14 min` de CMM y `5,7 min` de técnico por apertura)
+consume solo `12,4 h/año` de CMM (`74,11 %` total) y `5,0 h/año` de técnico,
+completamente absorbible junto a los blancos diarios de `EXT-AL` y `EXT-FE`. En
+cambio, pasar por la única CMM la primera pieza simultánea de las `64` máquinas
+CNC al abrir requeriría `4,5–5,0 h` y bloquearía el arranque. Por ello, el
+arranque por máquina se libera con verificación en puesto (calibres/utillajes de
+`CUL-04`, `TAP-04`, `OP-140` y control en máquina), mientras `SUP-03` ejecuta las
+primeras piezas de apertura por familia/etapa crítica (`3–6` piezas, `14–28 min`
+de CMM) y atiende con prioridad las verificaciones tras cambio de herramienta o
+avería ([calidad del proceso](rutas-fabricacion.md#capacidad-de-proceso-primera-pieza-buena-y-contención)).
+
 #### Retención de auditorías
 
 Correspondencia de recintos (`Q-CUL` ↔ `CUL-04`; `Q-TAP` ↔ `Q-TAP-2/3`,
