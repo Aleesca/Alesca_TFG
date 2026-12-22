@@ -10,6 +10,8 @@ margen de la campaña de fiabilidad. Sin opciones solo lista los casos.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import math
 import multiprocessing
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -96,11 +98,15 @@ def recorridos_enteros(desplazamientos: dict, alcance: str) -> dict:
 def paradas_preventivo(parque: dict, plan: dict):
     """Todas las horas de turno de cada máquina en paradas repartidas por el año.
 
-    Cada bloque dura como los del modelo (horas de turno anuales / 4 por turno) y las
-    máquinas se desfasan. Devuelve ``(recurso, unidad, hora_productiva, duracion_h)``.
+    Cada bloque dura como los del modelo (horas de turno anuales / 4 por turno). Las
+    unidades de un recurso se desfasan entre sí por igual y ningún bloque pasa del fin
+    de año ni cruza la pausa de agosto. Devuelve
+    ``(recurso, unidad, hora_productiva, duracion_h)``.
     """
     bloque_h = plan["horas_lv_anuales"] / (ajuste.HORAS / 8 * BLOQUES_TURNO)
     familias = [f for f in plan["familias"] if f["bloque"] == "proceso"]
+    pausa_h = ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"][0] / 3600
+    recursos_plan = [r for grupo in RECURSOS_PREVENTIVO for r in grupo]
     maquinas = []
     for familia, recursos in zip(familias, RECURSOS_PREVENTIVO, strict=True):
         unidades = [(r, i) for r in recursos for i in range(parque[r])]
@@ -108,10 +114,17 @@ def paradas_preventivo(parque: dict, plan: dict):
             raise ValueError(f"El parque no coincide con el plan preventivo: {familia['familia']}")
         maquinas += [(r, i, familia["horas_lv_por_unidad_anuales"]) for r, i in unidades]
     paradas = []
-    for j, (recurso, unidad, horas) in enumerate(maquinas):
+    for recurso, unidad, horas in maquinas:
         n = round(horas / bloque_h)
-        fase = (j + 0.5) / len(maquinas)
-        paradas += [(recurso, unidad, (k + fase) / n * ajuste.HORAS, horas / n) for k in range(n)]
+        intervalo, duracion = ajuste.HORAS / n, horas / n
+        # Cada recurso empieza en un punto distinto para no apilar el parque.
+        desfase = (recursos_plan.index(recurso) + 0.5) / len(recursos_plan)
+        fase = (unidad + desfase) / parque[recurso]
+        for k in range(n):
+            inicio = k * intervalo + fase * (intervalo - duracion)
+            if inicio < pausa_h < inicio + duracion:
+                inicio = pausa_h - duracion
+            paradas.append((recurso, unidad, inicio, duracion))
     return paradas
 
 
@@ -152,9 +165,40 @@ def opciones_caso(caso: dict, parque: dict) -> dict:
     return {}
 
 
+def tiempo_parado_s(hechas) -> float:
+    """De cada petición al fin de la parada, sin contar dos veces las que se encadenan."""
+    tramos, fin_unidad = [], {}
+    for recurso, unidad, pedida, fin, _ in sorted(hechas, key=lambda p: p[2]):
+        tramos.append(fin - max(pedida, fin_unidad.get((recurso, unidad), pedida)))
+        fin_unidad[recurso, unidad] = fin
+    return math.fsum(tramos)
+
+
+def huella_fase2() -> str:
+    """SHA-256 de la campaña y de los parámetros propios de la Fase 2."""
+    configuracion = {
+        "campana": fiab.huella_configuracion(),
+        "desplazamientos": datos.load(piloto.COBERTURA_TURNO, pointer="/desplazamientos_u45"),
+        "plan_preventivo": datos.load(
+            piloto.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado"
+        ),
+        "recursos_preventivo": RECURSOS_PREVENTIVO,
+        "bloques_turno": BLOQUES_TURNO,
+        "maquinas_averia": MAQUINAS_AVERIA,
+        "duraciones_h": DURACIONES_H,
+        "instantes_h": INSTANTES_H,
+        "puertas": PUERTAS,
+        "cuarentena_s": CUARENTENA_S,
+        "extra_s": EXTRA_S,
+        "semillas": SEMILLAS,
+    }
+    texto = json.dumps(configuracion, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
 def simular_caso(caso: dict) -> dict:
     """Un año con la simulación y el margen de la campaña."""
-    parque = piloto._entradas()[1]
+    parque = piloto._entradas()[1] if caso["ensayo"] == "preventivo" else None
     opciones = opciones_caso(caso, parque)
     captura = {}
     correr = piloto._correr
@@ -175,6 +219,15 @@ def simular_caso(caso: dict) -> dict:
                 "opciones": opciones,
             }
         )["fila"]
+    except ajuste.ColapsoCierreAgostoError as exc:
+        # Es un resultado del caso, no un fallo del programa: se guarda y no se reintenta.
+        return {
+            "colapso_agosto": True,
+            "cumple": False,
+            "margen_h": None,
+            "deficit_liberadas": None,
+            "error": str(exc),
+        }
     finally:
         piloto._correr = correr
     # Texto único por serie: como lista ocuparía una fila del almacén por hora.
@@ -191,7 +244,7 @@ def simular_caso(caso: dict) -> dict:
             "numero": pedidas,
             "reparacion_h": math.fsum(p[4] for p in hechas) / 3600,
             # Incluye la espera de técnico o de una avería en curso.
-            "parada_h": math.fsum(p[3] - p[2] for p in hechas) / 3600,
+            "parada_h": tiempo_parado_s(hechas) / 3600,
         }
     if caso["ensayo"] == "retrabajo":
         fila["retrabajos_por_puerta"] = captura["resumen"]["calidad"]["retrabajos_por_puerta"]
@@ -200,7 +253,7 @@ def simular_caso(caso: dict) -> dict:
 
 def ejecutar() -> None:
     """Simula los casos que falten y guarda cada uno al terminar."""
-    huella = fiab.huella_configuracion()
+    huella = huella_fase2()
     registro = datos.load(DESTINO) if datos.exists(DESTINO) else {"casos": {}}
     for clave, fila in registro["casos"].items():
         if fila["huella_config"] != huella:
@@ -240,7 +293,9 @@ def ejecutar() -> None:
             registro["casos"][caso["clave"]] = fila
             datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
             print(
-                f"{caso['clave']}: margen={fila['margen_h']:.2f} h "
+                f"{caso['clave']}: colapso en agosto"
+                if fila.get("colapso_agosto")
+                else f"{caso['clave']}: margen={fila['margen_h']:.2f} h "
                 f"sin_liberar={sum(fila['deficit_liberadas'].values())}",
                 flush=True,
             )

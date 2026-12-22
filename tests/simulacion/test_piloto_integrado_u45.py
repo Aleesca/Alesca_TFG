@@ -493,9 +493,122 @@ def test_parada_fijada_se_suma_a_las_averias_sin_cambiar_sus_sorteos():
 
     primera, segunda = parada["paradas_fijadas_hechas"]
     assert [primera[4], segunda[4]] == [8 * 3600.0] * 2
-    assert segunda[2] == primera[3]
+    # Cada una conserva el instante en que se pidió, aunque la segunda espere.
+    assert [primera[2], segunda[2]] == [3600.0, 7200.0]
+    assert segunda[3] >= primera[3] + 8 * 3600.0
     assert antes["fallos_por_recurso"][maquina] > 3
     assert despues["fallos_por_recurso"][maquina] == antes["fallos_por_recurso"][maquina]
     assert despues["reparacion_por_recurso_h"][maquina] == pytest.approx(
         antes["reparacion_por_recurso_h"][maquina] + 16.0, abs=0.002
     )
+
+
+def test_retrabajos_respetan_la_cola_maxima_con_piezas_en_vuelo():
+    from motor_manutencion import Tramo
+    from piloto_integrado_u45 import RetornoCalidad
+
+    rutas = {
+        "CUL": (
+            det.Paso("a", 1, (det.Suboperacion("a", 5, 0, 1, "a"),)),
+            det.Paso("b", 1, (det.Suboperacion("b", 50, 0, 1, "b"),)),
+            det.Paso("c", 1, (det.Suboperacion("c", 1, 0, 1, "c"),)),
+        )
+    }
+
+    class MotorVigilado(MotorPiloto):
+        exceso = 0
+
+        def _activar(self):
+            super()._activar()
+            comprometidas = self.recursos["b"].esperando() + self.en_vuelo_hacia["b"]
+            self.exceso = max(self.exceso, comprometidas - 1)
+
+    motor = MotorVigilado(
+        rutas,
+        {"a": 1, "b": 1, "c": 1},
+        Politica(),
+        dotacion={"a": 1, "b": 1, "c": 1},
+        fases=fases_reserva(rutas),
+        cadenas={("CUL", 1): (Tramo("a:sal", "b:ent", "g", 1, 30, 1, 0, 0),)},
+        flota={"g": 1},
+        plazas={},
+        cola_max={"b": 1},
+        ventana=(0, 5000),
+        desplazamientos={},
+        auditorias={},
+        retornos_calidad=(RetornoCalidad("CUL", 2, 1, 2, 1.0, 0.0),),
+    )
+    res = motor.correr([det.Llegadas("CUL", 8, 0)], comprobar=True)
+    assert res.base.terminadas["CUL"] == 8
+    assert sum(motor.retrabajos_por_puerta.values()) == 4
+    assert motor.exceso == 0
+
+
+def test_paradas_encadenadas_cuentan_la_espera_sin_cargar_la_pieza_de_la_cola():
+    from ensayar_fase2_huecos_u45 import tiempo_parado_s
+
+    rutas = {"CUL": (det.Paso("a", 1, (det.Suboperacion("a", 100, 0, 1, "a"),)),)}
+    motor = MotorPiloto(
+        rutas,
+        {"a": 1},
+        Politica(fallos=(FalloExplicito("a", 0, 10, 40),)),
+        dotacion={"a": 1},
+        fases=fases_reserva(rutas),
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, 1000),
+        desplazamientos={"tiempo_desplazamiento_mantenedor_ida_vuelta_s": 0},
+        auditorias={},
+        # La primera se pide con la avería en curso; la segunda, mientras la primera espera.
+        paradas_fijadas=(("a", 0, 20, 30), ("a", 0, 25, 30)),
+    )
+    res = motor.correr([det.Llegadas("CUL", 2, 0)], comprobar=True)
+
+    assert [p[2:] for p in motor.paradas_hechas] == [(20, 80, 30), (25, 110, 30)]
+    assert tiempo_parado_s(motor.paradas_hechas) == 90
+    assert res.fallos == 1
+    # Solo la pieza interrumpida sufre la avería y las dos paradas; la que espera, no.
+    assert [t for t in res.averia_pieza_s.values() if t] == [100]
+    assert [fin for _, _, fin in res.salidas_piezas["CUL"]] == [200, 300]
+
+
+def test_paradas_preventivas_caben_en_el_ano_y_no_solapan_induccion():
+    import dimensionar_ajuste_minimo_u45 as ajuste
+    import ensayar_fase2_huecos_u45 as fase2
+    import piloto_integrado_u45 as piloto
+
+    plan = fase2.datos.load(
+        piloto.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado"
+    )
+    paradas = fase2.paradas_preventivo(_entradas()[1], plan)
+    pausa_h = ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"][0] / 3600
+
+    for _, _, inicio, duracion in paradas:
+        assert 0 <= inicio and inicio + duracion <= ajuste.HORAS
+        assert inicio >= pausa_h or inicio + duracion <= pausa_h + 1e-9
+    induccion = sorted(
+        (inicio, inicio + duracion)
+        for recurso, _, inicio, duracion in paradas
+        if recurso == "celda_induccion_OP70"
+    )
+    assert all(fin <= siguiente for (_, fin), (siguiente, _) in zip(induccion, induccion[1:]))
+
+
+def test_huella_fase2_cambia_con_sus_parametros(monkeypatch):
+    import ensayar_fase2_huecos_u45 as fase2
+
+    original = fase2.huella_fase2()
+    monkeypatch.setattr(fase2, "CUARENTENA_S", fase2.CUARENTENA_S + 1)
+    assert fase2.huella_fase2() != original
+
+
+def test_colapso_en_agosto_es_un_resultado_del_caso(monkeypatch):
+    import ensayar_fase2_huecos_u45 as fase2
+
+    def colapsar(tarea):
+        raise fase2.ajuste.ColapsoCierreAgostoError("sin vaciar")
+
+    monkeypatch.setattr(fase2.fiab, "_simular_tarea_worker", colapsar)
+    fila = fase2.simular_caso(fase2.casos()[0])
+    assert fila["colapso_agosto"] and fila["margen_h"] is None

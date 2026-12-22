@@ -36,6 +36,7 @@ from simulacion_estocastica.escenarios import (
     MAX_EVENTOS,
     MAX_PIEZAS,
     MAX_REPLICAS,
+    RELOJ_OPERATIVO,
     FalloExplicito,
     Politica,
 )
@@ -724,20 +725,47 @@ class MotorPiloto(MotorManutencion):
             self._mant_libres[unidad.mant_asignado] += 1
             unidad.mant_asignado = None
         self.fin_reparaciones.append(self.ahora)
-        super()._fin_reparacion(nombre, indice, duracion_rep)
         clave = (nombre, indice)
+        if self._paradas_en_espera.get(clave):
+            self._encadenar_parada(nombre, indice, duracion_rep)
+            return
+        super()._fin_reparacion(nombre, indice, duracion_rep)
+        self._anotar_parada(clave, duracion_rep)
+
+    def _anotar_parada(self, clave, duracion_rep):
+        """Cierra la parada fijada activa: ``(recurso, unidad, pedida_s, fin_s, duracion_s)``."""
         parada = self._parada_activa.pop(clave, None)
         if parada is not None:
             self.paradas_hechas.append((*clave, parada[0], self.ahora, duracion_rep))
-        if self._paradas_en_espera.get(clave):
-            self._parar(nombre, indice, self._paradas_en_espera[clave].popleft())
+
+    def _encadenar_parada(self, nombre, indice, duracion_rep):
+        """Pasa a la siguiente parada fijada sin reanudar ni cargar la máquina entre ambas."""
+        self.mantenedores_ocupados -= 1
+        self.reparacion_s += duracion_rep
+        self.reparacion_por_recurso_s[nombre] += duracion_rep
+        unidad = self.recursos[nombre].parque[indice]
+        unidad.reparacion_inicio = None
+        ley = self._ley_de(nombre)
+        if ley is not None and ley.reloj == RELOJ_OPERATIVO:
+            self._preparar_fallo_operativo(nombre, indice)
+        clave = (nombre, indice)
+        self._anotar_parada(clave, duracion_rep)
+        self._despachar_mantenedores()
+        # La unidad sigue averiada: conserva su pieza interrumpida y el reloj ya preparado.
+        pedida_s, duracion_s = self._paradas_en_espera[clave].popleft()
+        self._parada_activa[clave] = (
+            pedida_s,
+            (unidad.ttf_operativo_restante, unidad.reparacion_siguiente),
+        )
+        unidad.reparacion_prevista = duracion_s
+        self._pedir_mantenimiento(nombre, indice)
 
     def _parar(self, nombre, indice, duracion_s):
         """Para una unidad ``duracion_s`` desde que tiene técnico; si ya está averiada, después."""
         clave = (nombre, indice)
         unidad = self.recursos[nombre].parque[indice]
         if clave in self._parada_activa or unidad.estado == AVERIADA or unidad.fallo_al_soltar:
-            self._paradas_en_espera[clave].append(duracion_s)
+            self._paradas_en_espera[clave].append((self.ahora, duracion_s))
             return
         self._pausar_reloj_operativo(nombre, indice)
         reloj = (unidad.ttf_operativo_restante, unidad.reparacion_siguiente)
@@ -796,8 +824,7 @@ class MotorPiloto(MotorManutencion):
             return
         for (familia, paso_dest), cola in list(self.cola_retrabajo.items()):
             recurso_dest = self.rutas[familia][paso_dest].recurso
-            rec_dest = self.recursos[recurso_dest]
-            while cola and rec_dest.cabe(self.ahora):
+            while cola and self._admite_recurso(recurso_dest, 1):
                 identificador = cola.popleft()
                 if recurso_dest in self.cola_max_recurso or self._familias_completas:
                     self._contar()

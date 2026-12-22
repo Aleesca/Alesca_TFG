@@ -263,8 +263,14 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         "picos_nodos_culata": resultado["picos"]["nodos_culata_piezas"],
         # Preformas que esperan en ALM-ENT, sin límite en el modelo, a que CUL-01-BRUTO admita.
         "espera_alm_ent_max": resultado["picos"]["cola_transporte_piezas"].get("CUL/1/1", 0),
+        # La entrada de tapa no tiene plazas: su espera se acumula ante centro_tapa.
         "espera_alm_ent_max_por_familia": {
-            f: resultado["picos"]["cola_transporte_piezas"].get(f"{f}/1/1", 0)
+            f: max(
+                resultado["picos"]["cola_transporte_piezas"].get(f"{f}/1/1", 0),
+                resultado["picos"]["cola_recurso_piezas"].get("centro_tapa", 0)
+                if f == "TAP"
+                else 0,
+            )
             for f in det.FAMILIAS
         },
         "detalle_culata_h": {
