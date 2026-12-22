@@ -471,10 +471,21 @@ def simular_caso(caso: dict, opciones: dict | None = None, motor_caso=None, **ta
     return fila
 
 
-def ejecutar(lista: list[dict], destino: str, simular=simular_caso, huella: str | None = None) -> None:
-    """Simula los casos de ``lista`` que falten en ``destino`` y guarda cada uno al terminar."""
+def ejecutar(
+    lista: list[dict],
+    destino: str,
+    simular=simular_caso,
+    huella: str | None = None,
+    bloque: str | None = None,
+) -> None:
+    """Simula los casos de ``lista`` que falten en ``destino`` y guarda cada uno al terminar.
+
+    Con ``bloque`` los guarda en ``/<bloque>/casos``, sin tocar los demás del documento.
+    """
     huella = huella or huella_fase2()
-    registro = datos.load(destino) if datos.exists(destino) else {"casos": {}}
+    documento = datos.load(destino) if datos.exists(destino) else {}
+    registro = documento.setdefault(bloque, {}) if bloque else documento
+    registro.setdefault("casos", {})
     for clave, fila in registro["casos"].items():
         if fila["huella_config"] != huella:
             raise ValueError(f"{clave} se simuló con otra configuración; no se mezcla ni se sobrescribe")
@@ -516,7 +527,7 @@ def ejecutar(lista: list[dict], destino: str, simular=simular_caso, huella: str 
                     else fila["margen_h"] - guardado["margen_h"]
                 )
             registro["casos"][caso["clave"]] = fila
-            datos.save(destino, registro, ensure_ascii=False, indent=2)
+            datos.save(destino, documento, ensure_ascii=False, indent=2)
             if fila.get("colapso_agosto"):
                 print(f"{caso['clave']}: colapso en agosto", flush=True)
             else:

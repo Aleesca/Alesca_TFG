@@ -67,6 +67,43 @@ def test_4_3_admite_una_baja_en_cada_zona_unida_pero_no_dos_en_la_misma():
     assert {z: ausencias["tolerancia_individual_bajas"][z] for z in (op20, op30)} == {op20: 1, op30: 1}
 
 
+def test_con_un_generador_por_rol_solo_cambian_las_bajas_de_ciguenal():
+    a, b = (conjunta.bajas_turnos(z, 20263021, crn_por_rol=True) for z in conjunta.REPARTOS_CRN)
+
+    def bajas(turnos, clave, grupos):
+        return [{g: t[clave].get(g, 0) for g in grupos} for t in turnos]
+
+    diseno, mantenimiento = conjunta.diseno, conjunta.prog.ROLES_MANTENIMIENTO
+    assert len(a) == len(b) == 705
+    for grupos in (mantenimiento, diseno.GRUPOS_AL):
+        propias = bajas(a, "bajas_sin_polivalencia", grupos)
+        assert any(any(t.values()) for t in propias)
+        assert propias == bajas(b, "bajas_sin_polivalencia", grupos)
+    # El motor usa las bajas tras las cesiones: mantenimiento no cede ni recibe a nadie.
+    assert bajas(a, "bajas_con_polivalencia", mantenimiento) == bajas(b, "bajas_con_polivalencia", mantenimiento)
+    assert bajas(a, "bajas_sin_polivalencia", diseno.GRUPOS_CIG) != bajas(
+        b, "bajas_sin_polivalencia", diseno.GRUPOS_CIG
+    )
+
+
+def test_la_diferencia_emparejada_resta_cada_semilla_y_da_el_intervalo_t():
+    deltas = {20263019: 1.0, 20263021: 2.0, 20263041: 3.0}
+    casos = {
+        c["clave"]: {
+            "caso": c,
+            "margen_h": c["semilla"] % 100 + (deltas[c["semilla"]] if c["zonas"] == [4, 3] else 0.0),
+            "acepta_conjunta": c["zonas"] == [4, 3],
+        }
+        for c in conjunta.casos_crn()
+    }
+    assert len(casos) == 12
+    for fila in conjunta.comparar_crn(casos).values():
+        assert fila["media_h"] == pytest.approx(2.0)
+        # t(0,975; 2 gl) = 4,303 y desviación 1 h con n = 3.
+        assert fila["ic95_h"] == pytest.approx([2 - 4.303 / 3**0.5, 2 + 4.303 / 3**0.5])
+        assert fila["aceptados"] == {"3+3": 0, "4+3": 3}
+
+
 def test_con_menos_disponibilidad_cul03_respalda_menos_a_tap03():
     parque = conjunta.piloto._entradas()[1]
 

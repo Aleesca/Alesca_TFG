@@ -1078,20 +1078,45 @@ superar las `20,9 h` de cota semanal.
     sin admisión por corte): **no se cubren** (`129` cigüeñales sin liberar,
     margen `−16,56 h`; el `661/673` guardado en `alm_ent` evalúa entregas
     nominales sin los cortes, no el almacén durante el desabastecimiento).
-- **Límites del ensayo:** (1) al cambiar la nómina entre `3+3` y `4+3`, los sorteos
-  de ausencias de otros roles no quedan emparejados (`107` vs `89` turnos con
-  bajas de mantenimiento en `20263041` al `98 %`), por lo que la selección de
-  `4+3` sigue la regla del plan pero no aísla causalmente todo el efecto; (2) en
+- **Contraste emparejado CRN por rol (`prueba-conjunta-u45.json#/contraste_crn`, 12 años):**
+  para eliminar el desajuste de sorteos entre `3+3` y `4+3` al variar la nómina
+  de cigüeñal (`52 → 56`), se ejecutó `--contraste-crn` con flujos RNG
+  independientes por rol (`crn_por_rol=True`, conforme a
+  [Law, 2024](https://www.averill-law.com/simulation-book/) §11.2.3 y
+  [Selmair, ECMS 2022](https://scs-europe.net/dlib/2022/ecms2022acceptedpapers/0181_simo_ecms2022_0064.pdf)),
+  verificando bajas idénticas turno a turno en los `705` turnos para mantenimiento
+  (`110`, `105` y `108` turnos con bajas en `20263019`, `20263021` y `20263041`) y
+  el resto de roles ajenos a cigüeñal (`#/contraste_crn/emparejamiento`):
+  - Al `99,6 %` cumplen ambos repartos (`3+3`: `30,73–40,69 h`; `4+3`:
+    `42,27–47,50 h`), con ventaja emparejada `4+3 − 3+3` de **`+9,09 h`**
+    (IC 95 % *paired-t* `[3,20; 14,97]`).
+  - Al `98,0 %` **sigue cumpliendo solo `4+3`** (`3/3` aceptados: `27,08–36,54 h`,
+    resto **`+6,18` a `+15,64 h`** sobre `20,9 h`, ya superior a las `4,6 h` de
+    variación discreta; `ALM-ENT ≤ 661/673` y `liberados_min ≥ 31`), mientras
+    `3+3` incumple `3/3` (`−15,63` a `12,33 h`, déficit de `40` cigüeñales y
+    rotura `−20` en `20263021`), con ventaja emparejada de **`+30,49 h`**
+    (IC 95 % *paired-t* `[4,20; 56,78]`; `#/contraste_crn/diferencia_4+3_menos_3+3`).
+  - Aun suponiendo el tercer relevista de `3+3` siempre libre, solo resolvería
+    `8–11` de los `49–59` turnos problemáticos de cigüeñal. Frente al coste de
+    `+113.842,72 €/año` (`< 0,1 %` del coste de planta) y las penalizaciones OEM
+    por parada de línea y *premium freight*
+    ([Bosch, 2024](https://assets.bosch.com/media/global/bosch_group/purchasing_and_logistics/information_for_business_partners/downloads/logistics_docs/failure-catalogue.pdf);
+    [ZF Hungária, 2020](https://www.zf.com/hungary/media/downloads/ZFH_Logistics_Guideline_EN_2020.pdf)),
+    el contraste emparejado confirma causalmente la consolidación de **`4+3`**.
+- **Límites del ensayo:** (1) en los 22 años iniciales sin `crn_por_rol`, los
+  sorteos de otros roles no quedaban emparejados entre `3+3` y `4+3` (resuelto en
+  `#/contraste_crn`, donde el peor resto de `4+3` sube de `1,11` a `6,18 h`); (2) en
   `3+3` no se modela la ayuda del tercer relevista, en `4+3` las bajas usan una
   cota conservadora y no se simulan bajas de relevistas; (3) en `TAP-03` el `62 %`
   de respaldo en `CUL-03` corresponde al `99,6 %` (al `98 %` sería `54,49 %` y
   `26,20 h`, más exigente); (4) el corte eléctrico solo detiene las máquinas de
   proceso (sin `SUP-03`, AGV ni tiempos de rearranque); y (5) en varios años al
   `98 %` se supera la cota antigua de `300` culatas de `ALM-ENT` y la autonomía
-  de tapa baja hasta `34` bastidores (`~7,5 h`), aunque el balance conjunto de
-  posiciones (`673`) cierre en los seis años base de `4+3`. El tiempo real
-  admisible para cambios de herramienta gastada queda acotado por el resto sobre
-  `20,9 h` (`18,95–27,01 h/año` al `99,6 %`; `1,11–21,53 h/año` al `98,0 %`).
+  de tapa baja hasta `34` bastidores (`~7,5 h`, `31` en CRN), aunque el balance
+  conjunto de posiciones (`673`) cierre en todos los años base de `4+3`. El tiempo
+  real admisible para cambios de herramienta gastada queda acotado por el resto
+  sobre `20,9 h` (`21,37–26,60 h/año` al `99,6 %` y `6,18–15,64 h/año` al `98,0 %`
+  en `#/contraste_crn`).
 
 #### Averías largas en `OP-20` y `TAP-03`
 

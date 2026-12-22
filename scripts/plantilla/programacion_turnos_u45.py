@@ -1024,22 +1024,34 @@ def _preparar_generador(cuad, calendario, ensayo, **reglas):
     cesiones = preparar_cesiones(ensayo, **reglas)
 
     def generar(ausencia_tasa, rng, **escenario):
-        ausentes = Ausencias(ausencia_tasa, rng, **escenario)
-        ausentes.replica(cuad["personas"], len(dias))
+        """``rng`` es el generador de toda la plantilla o un diccionario con el de cada rol.
+
+        Con uno por rol, cambiar la nómina de un rol no desplaza el sorteo de los demás.
+        """
+        if isinstance(rng, dict):
+            if escenario:
+                raise ValueError("Las bajas largas o de causa común no admiten un generador por rol")
+            ausentes = {rol: Ausencias(ausencia_tasa, r) for rol, r in rng.items()}
+            for sorteo in ausentes.values():
+                sorteo.replica((), len(dias))
+        else:
+            comun = Ausencias(ausencia_tasa, rng, **escenario)
+            comun.replica(cuad["personas"], len(dias))
+            ausentes = dict.fromkeys(DESGLOSE_PUESTOS_ROL, comun)
         ultima_cobertura = {}
         for i_dia, (fecha, dia, filas_por_turno) in enumerate(dias):
             faltan = defaultdict(list)
             presentes = defaultdict(list)
             for i, filas in enumerate(filas_por_turno):
                 for rol, grupo, competencia, habilidades, titular in filas:
-                    if ausentes(titular, i_dia):
+                    if ausentes[rol](titular, i_dia):
                         faltan[rol, i].append((grupo, competencia))
                     else:
                         presentes[i].append((grupo, habilidades))
 
             for rol in DESGLOSE_PUESTOS_ROL:
                 for persona, primero, ultimo in reservas[rol, fecha]:
-                    if ausentes(persona, i_dia):
+                    if ausentes[rol](persona, i_dia):
                         continue
                     dia_ant, turno_ant = ultima_cobertura.get(persona, (0, 0))
                     if dia_ant == dia - 1:
