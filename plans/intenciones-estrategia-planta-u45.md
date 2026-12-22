@@ -16,8 +16,8 @@ búsqueda de práctica industrial y de un debate sobre el personal de cigüeñal
 - Una medida es **industrial** si existiría en la planta sin simulación. Si solo cambia el
   modelo o la forma de medir, es **programática**.
 - Las dudas de operación se buscan. Si no hay dato publicado, quedan como limitación.
-- No se edita `TFG_Memoria/`. Ninguna simulación anual se lanza sin visto bueno sobre su
-  lista cerrada de casos.
+- No se edita `TFG_Memoria/`. Las dos fases están aprobadas, incluidos los 22 años simulados
+  de la fase 2. Cualquier otro año simulado se consulta antes.
 
 ## Fase 1. Decisiones industriales
 
@@ -79,7 +79,11 @@ Quiero:
 
 Son una sola decisión. Un ensayo corto en memoria, de unas 576 h saturadas, tres semillas,
 máquinas al `98 %` y recorridos enteros, da este caudal mínimo de cigüeñal. Hacen falta
-`54,5 pz/h`. No está en el almacén de datos.
+`54,5 pz/h`. No está en el almacén de datos. Se repite con `_correr_replica` de
+[`ensayar_capacidad_reparto_u45.py`](../scripts/simulacion/ensayar_capacidad_reparto_u45.py)
+(36.000 piezas) y los desplazamientos de `recorridos_enteros(…, "planta")` de
+[`ensayar_fase2_huecos_u45.py`](../scripts/simulacion/ensayar_fase2_huecos_u45.py); para los dos
+tornos, `parque_extra` suma uno a `OP-20`.
 
 | Personas en `OP-20/60/110` + `OP-30–50/100` | Un torno produciendo | Los dos a la vez |
 | --- | ---: | ---: |
@@ -172,7 +176,7 @@ Quiero:
    [precios de referencia](../docs/costes-fabricacion.md).
 3. No hacerlo si la prueba conjunta ya cubre los dos cortes.
 
-## Fase 2. Prueba conjunta (requiere visto bueno)
+## Fase 2. Prueba conjunta
 
 Es programática: comprueba las decisiones, no las sustituye. Hasta ahora cada ensayo cambiaba un
 solo supuesto.
@@ -216,6 +220,6 @@ Se han buscado y no hay dato publicado para una planta como esta:
 ## Orden y retirada
 
 1. Fase 1 en los documentos dueños y en costes, una decisión por commit.
-2. Visto bueno a la lista de casos y fase 2.
+2. Fase 2 con los 22 años de su lista.
 3. Ajuste de 1.3 y 1.7 según el resultado.
 4. Este archivo se retira cuando todo esté en sus documentos.
