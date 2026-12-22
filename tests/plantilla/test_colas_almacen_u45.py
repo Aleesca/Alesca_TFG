@@ -55,3 +55,13 @@ def test_semillas_entre_zonas_son_independientes(datos):
     pt = [m[0] for m in t0 if m[1] == "pt"]
     ratios = [b / a for a, b in zip(ent[:50], pt[:50])]
     assert max(ratios) - min(ratios) > 0.05
+
+
+def test_el_respaldo_cruzado_acorta_la_espera_de_ent_solo_si_falta_la_reserva(datos):
+    e, tablas = datos
+    solo, con = (colas.ejecutar(e, tablas, 0.5, 1, 3, respaldo=r) for r in (False, True))
+    assert con["respaldos_media_720h"] > 0
+    assert con["zonas"]["ent"]["espera_max_s"] < solo["zonas"]["ent"]["espera_max_s"]
+    # Sin averías no hay cesión y el resultado es el mismo.
+    sin, igual = (colas.ejecutar(e, tablas, 0.5, 1, 3, averias=False, respaldo=r) for r in (False, True))
+    assert sin == igual

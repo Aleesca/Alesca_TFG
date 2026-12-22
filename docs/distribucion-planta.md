@@ -927,7 +927,8 @@ de envíos firmes:
   **se adopta con reparto `1+3`** (`1` ENT + `3` PT; `66,9 / 60,1 %` en factor `1,0`
   y `83,7 / 75,2 %` en `1,25`), manteniendo relevo, reserva y una **regla de respaldo
   cruzado** `ALM-PT → ALM-ENT` (`120 s` de traslado) únicamente ante doble avería
-  simultánea que deje parada la retráctil de `ALM-ENT`.
+  simultánea que deje parada la retráctil de `ALM-ENT`
+  ([efecto](servicio-manutencion.md)).
   Respecto a los `~75.867` bastidores vacíos/año de preforma (`151.734` ciclos/año
   no incluidos en el modelo de retráctiles), **se descarta subirlos a `ALM-ENT 5N`
   (`2+3`)** —inviable por espacio con `180/188/130` (`39` huecos libres frente a
@@ -963,10 +964,19 @@ de envíos firmes:
      La flota sigue en `3` Al + `4` Fe **si al menos el `68,2 %` de los retornos
      de aluminio se encadena con una recogida de `L-02`**
      ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)).
-  2. *Contingencia en cortes de `24–48 h`:* los `~327–654` vacíos acumulados sin
-     recogida desbordan al **polígono `2`** cubierto libre al norte de `ALM-ENT`
-     (`~380 m²` netos) y a los **huecos `5N` liberados por el consumo de `ALM-ENT`**
-     durante el corte (recuperación posterior sin simular con `1+3`).
+  2. *Contingencia en cortes de `24–48 h`:* los `323–646` vacíos sin recogida
+     llenan lo que queda libre del carril (`54`), `105` posiciones a `1` altura en
+     el **polígono `2`** cubierto al norte de `ALM-ENT` y `164–487` **huecos `5N`**
+     de los `322–645` que libera el consumo durante el corte
+     ([comprobación](../scripts/simulacion/comprobar_salvaguardas_retractiles_u45.py),
+     `salvaguardas-retractiles-u45.json`). En el corte la retráctil de `ALM-ENT`
+     no carga más, porque ubica un vacío en lugar de cada lleno que no llega. En la
+     recuperación trabaja al `80,3 %` con las `15` citas diarias a `26`
+     bastidores y repone el corte en `4,8–9,6` jornadas, dentro de las `15` que
+     separan dos cortes en la reserva. **Tras un corte no se admiten más de `15`
+     camiones completos al día**: al ritmo de las dos puertas (`21,9`) la retráctil
+     se satura. Con tiempos humanos un `25 %` mayores se satura incluso con `15`,
+     y haría falta una segunda retráctil con conductor en `ALM-ENT`.
   3. *Conductores residuales y requisitos:* el intercambio completo `1:1` satura a
      dos conductores en `S4`, por lo que se activa el
      [**3.º conductor residual**](dimensionado-plantilla.md#dos-frente-a-tres-conductores)
@@ -976,7 +986,9 @@ de envíos firmes:
      `≤ 3` alturas según [NTP 1112](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/32-serie-ntp-numeros-1101-a-1135-ano-2018/ntp-1.112-seguridad-en-el-almacenamiento-de-materiales-mediante-paletizado-y-apilado-sobre-el-suelo);
      prohibido mover pilas de `3–5` bastidores como bloque con horquilla salvo
      diseño certificado según [HSE HSG246](https://www.hse.gov.uk/pubns/books/hsg246.htm)),
-     retirada contractual `1:1` e interfaz AGV–`OP-IN` segregada de peatones.
+     retirada contractual `1:1` e interfaz AGV–`OP-IN` segregada de peatones. El
+     diseño, la tara y la placa del bastidor de preforma siguen pendientes del
+     fabricante.
 - *Cruces y limpieza:* evita cruzar `TRUNK-DIV-W` con vacíos procedentes de
   `OP-OUT`, y exige segregar físicamente y señalizar la zona de vacíos
   (inspección y acondicionamiento) respecto al producto terminado limpio. El DES

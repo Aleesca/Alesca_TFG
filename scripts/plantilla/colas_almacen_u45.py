@@ -127,8 +127,12 @@ def _perdida_ventanas_por_puesto(win, horizonte_s):
 
 
 def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, averias=True,
-            prioridad=True, reserva=True, pd=True):
-    """Una réplica: ``ent`` + ``pt`` puestos con su retráctil; ``pool`` permite servir ambas zonas."""
+            prioridad=True, reserva=True, pd=True, respaldo=False):
+    """Una réplica: ``ent`` + ``pt`` puestos con su retráctil; ``pool`` permite servir ambas zonas.
+
+    Con ``respaldo``, si ENT se queda sin retráctil y la reserva está ocupada, el primer puesto libre de
+    PT atiende ENT hasta que acaba la reparación.
+    """
     n = ent + pt
     zona_de = ["ent"] * ent + ["pt"] * pt
     win = ventanas(n, relevo) if pausas else [[] for _ in range(n)]
@@ -165,7 +169,8 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
     registro = {z: {0: [], 1: []} for z in ZONAS}
     bloqueadas = {z: [] for z in ZONAS}
     cola_max = {z: 0 for z in ZONAS}
-    reserva_usada = averias_n = 0
+    reserva_usada = averias_n = respaldos = 0
+    cesion_hasta, cedido, capacidad_cedida = 0.0, None, 0.0
 
     def en_ventana(p, t):
         tm = t % TURNO_S
@@ -178,10 +183,18 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
             bloqueadas[z].append(t - ta)
 
     def despachar(t):
+        nonlocal cedido, capacidad_cedida, respaldos
+        if t >= cesion_hasta:
+            cedido = None
         for p in range(n):
             if ocupado_puesto[p] or libre_en[p] > t or en_ventana(p, t):
                 continue
-            candidatas = [zona_de[p]] + ([z for z in ZONAS if z != zona_de[p]] if pool else [])
+            if t < cesion_hasta and cedido is None and zona_de[p] == "pt" and espera["ent"]:
+                cedido = p
+                capacidad_cedida += min(cesion_hasta, horizonte_s) - t
+                respaldos += 1
+            propia = "ent" if p == cedido else zona_de[p]
+            candidatas = [propia] + ([z for z in ZONAS if z != propia] if pool else [])
             z = next((z for z in candidatas if espera[z]), None)
             if z is None:
                 continue
@@ -229,6 +242,9 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
                 libre_en[p] = t + bloqueo
                 if libre_en[p] <= horizonte_s:
                     heapq.heappush(ev, (libre_en[p], 0, p))
+                sin_ent = all(libre_en[q] > t for q in range(ent))
+                if respaldo and p < ent and sin_ent and bloqueo > e["traslado_entre_zonas_s"]:
+                    cesion_hasta = min(libre_en[q] for q in range(ent))
             else:
                 libre_en[p] = t
         despachar(t)
@@ -255,6 +271,8 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
         "cola_max": cola_max,
         "averias": averias_n,
         "reserva_usada": reserva_usada,
+        "respaldos": respaldos,
+        "capacidad_cedida_s": capacidad_cedida,
     }
 
 
@@ -303,6 +321,7 @@ def resumir(e, replicas, ent, pt, pool):
         sum(r["capacidad_perdida_por_puesto_s"][p] for r in replicas) / len(replicas)
         for p in range(n)
     ]
+    cedida = sum(r["capacidad_cedida_s"] for r in replicas) / len(replicas)
     trabajo = sum(z["trabajo_s"] for z in zonas.values())
     ofrecido_total = sum(z["ofrecido_s"] for z in zonas.values())
     if pool:
@@ -316,6 +335,7 @@ def resumir(e, replicas, ent, pt, pool):
             idx = [p for p, zp in enumerate(zona_de) if zp == z]
             if idx:
                 cap_z = len(idx) * horizonte_s - sum(perdida_por_puesto[p] for p in idx)
+                cap_z += cedida if z == "ent" else -cedida
                 ocupacion[z] = zonas[z]["trabajo_s"] / cap_z
                 ocupacion_ofrecida[z] = zonas[z]["ofrecido_s"] / cap_z
     for z in zonas:
@@ -333,6 +353,7 @@ def resumir(e, replicas, ent, pt, pool):
     salida["reserva_usada_media_720h"] = round(
         sum(r["reserva_usada"] for r in replicas) / len(replicas), 1
     )
+    salida["respaldos_media_720h"] = round(sum(r["respaldos"] for r in replicas) / len(replicas), 1)
     return salida
 
 
