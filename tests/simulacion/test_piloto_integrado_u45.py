@@ -595,6 +595,17 @@ def test_paradas_preventivas_caben_en_el_ano_y_no_solapan_induccion():
     assert all(fin <= siguiente for (_, fin), (siguiente, _) in zip(induccion, induccion[1:]))
 
 
+def test_las_averias_preagosto_empiezan_antes_del_cierre_y_van_aparte():
+    import ensayar_fase2_huecos_u45 as fase2
+
+    cierre_s = fase2.ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"][0]
+    extra = fase2.casos_preagosto()
+    assert not {c["clave"] for c in extra} & {c["clave"] for c in fase2.casos()}
+    for caso in extra:
+        ((_, _, inicio_s, duracion_s),) = fase2.opciones_caso(caso, {})["paradas_fijadas"]
+        assert inicio_s < cierre_s < inicio_s + 2 * duracion_s
+
+
 def test_huella_fase2_cambia_con_sus_parametros(monkeypatch):
     import ensayar_fase2_huecos_u45 as fase2
 

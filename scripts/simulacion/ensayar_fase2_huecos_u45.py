@@ -7,6 +7,8 @@ guardar series horarias y colas por familia). Sin opciones solo lista los casos.
 
     ... ensayar_fase2_huecos_u45.py            # lista los casos, no simula
     ... ensayar_fase2_huecos_u45.py --lanzar   # años completos; reanuda los que falten
+
+Con ``--preagosto`` lista (o lanza) aparte los dos años de avería de 24 h junto al cierre de agosto.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ import simular_cobertura_turno_u45 as cobertura_turno
 import validar_plazo_reparto_u45 as plazo
 
 DESTINO = "data/fabricacion/resultados/fase2-huecos-u45.json"
+DESTINO_PREAGOSTO = "data/fabricacion/resultados/averias-preagosto-u45.json"
 SEMILLAS = (20263041, 20263019, 20263021)
 CRITICA = SEMILLAS[0]
 
@@ -47,6 +50,10 @@ INSTANTES_H = {
     "mitad": ajuste.HORAS / 2,
     "cierre": round(FIN_LLEGADAS_MIN_H - DURACIONES_H[0], 2),
 }
+# Inicio (h productivas) de la avería de 24 h que menos margen deja según la respuesta medida en
+# «mitad» desplazada a cada hora previa al cierre de agosto (3.480 h).
+INICIO_PREAGOSTO_H = {"OP20": 3440.0, "TAP03": 3479.0}
+DURACION_PREAGOSTO_H = 24
 RETRABAJOS = (0.005, 0.01, 0.02)
 # Una puerta por familia, como (detección, destino) en índices de su ruta, coherente con
 # ``ensayar_riesgos_p2`` del piloto y ``docs/rutas-fabricacion.md``:
@@ -105,6 +112,21 @@ def casos() -> list[dict]:
         for t in RETRABAJOS
     ]
     return lista
+
+
+def casos_preagosto() -> list[dict]:
+    """Los dos años de avería de 24 h junto al cierre de agosto, fuera de los 27 de la Fase 2."""
+    return [
+        {
+            "ensayo": "averia",
+            "clave": f"averia_{m}_{DURACION_PREAGOSTO_H}h_preagosto_s{CRITICA}",
+            "semilla": CRITICA,
+            "maquina": m,
+            "duracion_h": DURACION_PREAGOSTO_H,
+            "inicio_h": inicio,
+        }
+        for m, inicio in INICIO_PREAGOSTO_H.items()
+    ]
 
 
 def _centroides_recorridos_planta() -> dict[str, tuple[float, float]]:
@@ -234,7 +256,7 @@ def opciones_caso(caso: dict, parque: dict) -> dict:
         base = datos.load(piloto.COBERTURA_TURNO, pointer="/desplazamientos_u45")
         return {"desplazamientos": recorridos_enteros(base, caso["alcance"])}
     if ensayo == "averia":
-        horas = INSTANTES_H[caso["instante"]]
+        horas = caso["inicio_h"] if "inicio_h" in caso else INSTANTES_H[caso["instante"]]
         recurso = MAQUINAS_AVERIA[caso["maquina"]]
         return {"paradas_fijadas": fijadas([(recurso, 0, horas, caso["duracion_h"])])}
     if ensayo == "preventivo":
@@ -349,14 +371,14 @@ def simular_caso(caso: dict) -> dict:
     return fila
 
 
-def ejecutar() -> None:
-    """Simula los casos que falten y guarda cada uno al terminar."""
+def ejecutar(lista: list[dict], destino: str) -> None:
+    """Simula los casos de ``lista`` que falten en ``destino`` y guarda cada uno al terminar."""
     huella = huella_fase2()
-    registro = datos.load(DESTINO) if datos.exists(DESTINO) else {"casos": {}}
+    registro = datos.load(destino) if datos.exists(destino) else {"casos": {}}
     for clave, fila in registro["casos"].items():
         if fila["huella_config"] != huella:
             raise ValueError(f"{clave} se simuló con otra configuración; no se mezcla ni se sobrescribe")
-    pendientes = [c for c in casos() if c["clave"] not in registro["casos"]]
+    pendientes = [c for c in lista if c["clave"] not in registro["casos"]]
     print(f"Pendientes: {len(pendientes)}", flush=True)
     if not pendientes:
         return
@@ -394,7 +416,7 @@ def ejecutar() -> None:
                     else fila["margen_h"] - guardado["margen_h"]
                 )
             registro["casos"][caso["clave"]] = fila
-            datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
+            datos.save(destino, registro, ensure_ascii=False, indent=2)
             if fila.get("colapso_agosto"):
                 print(f"{caso['clave']}: colapso en agosto", flush=True)
             else:
@@ -418,13 +440,17 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--lanzar", action="store_true", help="simula los años completos")
+    parser.add_argument(
+        "--preagosto", action="store_true", help="solo las averías de 24 h junto al cierre de agosto"
+    )
     args = parser.parse_args()
+    lista, destino = (casos_preagosto(), DESTINO_PREAGOSTO) if args.preagosto else (casos(), DESTINO)
     if args.lanzar:
-        ejecutar()
+        ejecutar(lista, destino)
         return
-    for i, caso in enumerate(casos(), 1):
+    for i, caso in enumerate(lista, 1):
         print(f"{i:2d} {caso['clave']}")
-    print(f"{len(casos())} casos; no se ha simulado nada (--lanzar)")
+    print(f"{len(lista)} casos; no se ha simulado nada (--lanzar)")
 
 
 if __name__ == "__main__":
