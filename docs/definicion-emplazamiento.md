@@ -321,7 +321,11 @@ La configuración comercial de referencia `U-45-COM` reserva
 `4` muelles (`2 IN + 2 OUT`) en dos frentes de `12,0 m`. Usa `32 m` de
 playa y `2` esperas de pesados en el cribado base. El
 [dimensionado DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
-recomienda `4` esperas para las incidencias ensayadas.
+recomienda `4` esperas para las incidencias ensayadas, y la
+[contingencia de averías](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+las convierte en requisito. Su patio sigue como
+[partida condicionada](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000),
+sin sumar a la base.
 
 El [plano AutoTURN de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
 documenta la variante con patio de `49 m`, vial PCI oeste desplazado y cuatro

@@ -870,11 +870,13 @@ de 25 h en las jornadas 30 y 200 se entregan los cupos y queda cubierta la
 reserva de flujo, con un margen de criterio de `0,58 h`
 (`/trayectorias/desabastecimiento`, clave con `+`); con oleadas faltaban
 `0,8 h`. Los 36 h y 25 h de admisión equivalen a unas 60 y 48 h sin camiones. Con las
-puertas compartidas y la reposición por consumo real, el balance da hasta `39,4` y
-`25,1 h` (`reposicion-consumo-real-u45.json#/recuperacion_dos_puertas`). El exceso de
-`3,4 h` en el corte de 60 h cabe en su margen mínimo de `12,2 h`. El de `0,1 h` por
-corte en los dos de 48 h también cabría en `0,58 h`, pero casi sin holgura. El caso de dos cortes se
-ensaya solo en la combinación con menor margen tras el corte de j30 (reparto mecánico del 100 %, semilla `20261132`). Usar el
+puertas compartidas, la reposición por consumo real y las colas de la semilla crítica, el
+balance da hasta `42,7` y `27,1 h`
+(`reposicion-colas-criticas-u45.json#/recuperacion_dos_puertas`). El exceso de
+`6,7 h` en el corte de 60 h cabe en su margen mínimo de `12,2 h`. El de `2,1 h` por
+corte en los dos de 48 h **no cabe** en `0,58 h`, así que dos cortes de 48 h en el mismo año
+quedan sin cubrir. La cuenta suma la peor cola de una semilla y el menor margen de otra. El
+caso de dos cortes se ensaya solo en la combinación con menor margen tras el corte de j30 (reparto mecánico del 100 %, semilla `20261132`). Usar el
 retraso real por pieza en vez de emparejar entradas y salidas ordenadas no
 cambia las conclusiones de esos ocho casos. Las
 [entregas al cliente](#entregas-al-cliente) se comprueban aparte.
@@ -1005,8 +1007,8 @@ liberan los cupos. Solo incumplen el margen las dos averías de 48 h a mitad de 
   campaña.
 - *Recorridos enteros.* Con toda la planta a distancia entera el margen baja hasta
   `12,94 h` (`recorridos_planta_s20263021`). Doblar solo el tramo entre `OP-20` y
-  `OP-60/110` no lo reduce. La medida adoptada está en la
-  [plantilla](dimensionado-plantilla.md#recorridos-y-salida-al-aseo).
+  `OP-60/110` no lo reduce. La regla de trabajo, y la
+  alternativa descartada, están en la [plantilla](dimensionado-plantilla.md#recorridos-y-salida-al-aseo).
 - *Preventivo que para la máquina.* Con todas las horas de turno como parada de
   máquina quedan entre `31,20` y `39,60 h` (`preventivo_*`). No hace falta sacarlo del
   turno. Ver [correctivo y preventivo](dimensionado-plantilla.md#correctivo-y-preventivo).
@@ -1032,7 +1034,7 @@ estimación del peor momento, no una búsqueda.
 | Parada | `OP-20` | `TAP-03` |
 | --- | ---: | ---: |
 | 24 h junto a agosto | `12,10 h` | `15,85 h` |
-| 48 h a mitad de año | `−8,61 h` | `−18,97 h` |
+| 48 h a mitad de año, sin respaldo | `−8,61 h` | `−18,97 h` |
 | Cota de las 53 paradas semanales | `20,9 h` | `4,6 h` |
 
 La última fila multiplica por 53 la pérdida máxima por parada de cada familia
@@ -1071,19 +1073,51 @@ que a mitad de año ya incumple.
 
 La segunda opción solo bastaría si toda reparación acabara con seguridad en 24 h y
 las paradas semanales costaran bastante menos que su cota. Nada de eso está
-demostrado. El torno de reserva debe estar instalado, equipado y probado con piezas:
-una plaza vacía no cubre la avería. Su coste está en la
+demostrado. El coste del torno de reserva está en la
 [inversión de maquinaria](costes-fabricacion.md#complementos-de-las-52-máquinas-nivel-3-12-12-2026).
-El año con `OP-20-RES` no se ha simulado.
 
-**`TAP-03`: repuestos en planta y lavado alternativo.** Una avería de 24 h deja
-`15,85 h`, por encima de las `4,6 h` de las paradas semanales. Se adoptan dos medidas:
+Dos años con la semilla crítica confirman la decisión, con la avería junto a agosto
+(`cierre-limitaciones-u45.json#/casos`):
 
-1. Repuestos críticos propios (bomba, resistencias de calentamiento, válvulas,
-   sensores y módulos del PLC), para que mantenimiento los cambie en 24 h como máximo.
-2. Un lavado alternativo, interno o externo, preparado antes de necesitarlo y listo
-   para actuar si la parada va a pasar de 24 h. Debe cumplir la misma limpieza que
-   `TAP-03`. No se ha elegido el medio ni se ha valorado su coste.
+- *Los dos tornos en servicio.* Una avería de 48 h en uno deja `48,88 h`
+  (`averia_OP20_48h_con_reserva_preagosto_s20263041`). El caso usa la reserva todo el
+  año, así que es el resultado favorable.
+- *Reserva parada que tarda un turno en entrar.* Son 8 h sin ningún torno y quedan
+  `29,03 h` (`averia_OP20_cambio_8h_preagosto_s20263041`), por encima de las `20,9 h` de
+  la cota semanal. Es el resultado que se usa.
+
+Por eso se exige que `OP-20-RES` produzca piezas buenas **antes de 8 h**. Tiene que estar
+instalado, equipado y con el programa y los útiles preparados, y debe hacer piezas de
+forma periódica. La
+[guía RCM de la NASA](https://nasa.gov/wp-content/uploads/2023/06/nasa-rcmguide.pdf)
+(§3.3.1.1) recoge esas pruebas para descubrir fallos ocultos en equipos que casi no
+trabajan. La frecuencia la fija el plan de mantenimiento.
+
+**`TAP-03`: repuestos en planta, lavado en `CUL-03` y lavado externo.** Una avería de 24 h deja
+`15,85 h`, por encima de las `4,6 h` de las paradas semanales. Se adoptan tres medidas, por orden:
+
+1. **Repuestos críticos en planta**, para que mantenimiento los cambie en 24 h como
+   máximo: bomba de lavado con su juego de cierres, una resistencia de cada tipo,
+   válvulas, boquillas, filtros, un sensor de cada tipo y un módulo de cada tipo del PLC.
+   Son las familias que venden los fabricantes de estos equipos
+   ([Ecoclean](https://ecoclean-india.com/ecoclean-spare-parts-genuine-parts-for-industrial-cleaning/)).
+   La lista final sale del manual de la máquina comprada. Tenerlos importa:
+   [NOYEN](https://www.noyen.com/wp-content/uploads/2022/12/General-Service-Conditions_ENG.pdf)
+   (§13), comparador de `TAP-03`, repara en 5 días laborables si el cliente guarda el juego
+   de repuestos y en 14 si no lo guarda.
+2. **Lavado alternativo en `CUL-03`**, listo antes de 8 h. A las cuatro lavadoras de culata
+   les sobra capacidad para el 62 % de la tapa sin frenar la culata
+   (`reposicion-colas-criticas-u45.json#/averia_con_respaldo`). Una avería de 24 h pasa a
+   costar 14,0 h de producción, y una de 48 h, 23,0 h. Las cuatro preformas de un lote
+   caben por medidas en la cámara, pero hay que cualificar antes la cuna, el ciclo y la
+   limpieza con piezas.
+3. **Lavado externo**, si la reparación va a pasar de unas 50 h, cuando ni con `CUL-03`
+   se queda la pérdida en 24 h. El taller se homologa antes y debe medir la limpieza según
+   ISO 16232 o VDA 19. Existen servicios para paradas imprevistas
+   ([Silberhorn](https://www.maschinenbau-silberhorn.de/en/contract-cleaning)), con plazo
+   habitual de dos días ([vapic](https://vapic.de/lohnreinigung/)) y con laboratorio en España
+   ([Baster](https://baster.es/limpieza-de-particulas/)). No se ha encontrado una tarifa
+   pública, así que su coste queda sin valorar.
 
 La norma IATF 16949 pide planes de contingencia para el fallo de equipos clave y
 probarlos periódicamente (§6.1.2.3, en las
@@ -1139,7 +1173,7 @@ El cigüeñal también espera en `ALM-ENT`, hasta 28 bastidores (336 piezas) con
 sin bajas en esas doce trayectorias, más que las 300 netas
 (`reposicion-consumo-real-u45.json#/cola_max_bastidores`). En la semilla crítica
 `20263041` llega a 94 bastidores (`1.128` piezas,
-`fase2-huecos-u45.json#/casos/referencia_s20263041/espera_alm_ent_max_por_familia`).
+`reposicion-colas-criticas-u45.json#/cola_max_bastidores`).
 El
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
 cruza esas colas con las entregas.

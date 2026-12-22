@@ -705,12 +705,14 @@ pedidos bajan cuando crece y no se suma al nivel. En los doce años, con 8 h de 
 el máximo conjunto es de 661 posiciones, la suma de los tres niveles, 12 menos que las
 673 (`#/plan`). Se usan las 24 réplicas del DES de muelles.
 
-Esos picos no son los mayores conocidos. En la semilla crítica `20263041` el cigüeñal
-llega a 94 bastidores (`fase2-huecos-u45.json#/casos/referencia_s20263041`). La cola de
-tapa de los doce años está además infravalorada: figura un bastidor porque solo se
-registró la espera de transporte y faltaba la que se forma ante `TAP-01`. Ya medida, en
-los tres años de `referencia_*` llega a 40. El script está corregido, pero los doce años
-no se han repetido.
+Esos picos no son los mayores conocidos, y la cola de tapa de los doce años está
+infravalorada porque faltaba la espera ante `TAP-01`. Por eso el balance se repitió, con la
+cola completa, para las tres semillas de menos margen
+(`reposicion-colas-criticas-u45.json`). El cigüeñal llega a 94 bastidores y la tapa a 40
+(`#/cola_max_bastidores`), y **el máximo sigue en 661 posiciones** (`#/plan`). La tapa
+liberada baja hasta 107 bastidores, dos menos que la protección de una jornada, sin
+dejar la línea parada. No se repiten los doce años: estas colas son más desfavorables.
+Las cifras de cortes y averías que siguen salen de este registro.
 
 **Regla para autorizar o diferir una carga.** La unidad de cuenta es el
 bastidor identificado, y cada uno se cuenta una vez.
@@ -742,12 +744,23 @@ crece en `ALM-ENT` y hay dos casos (`#/averia_maquina_unica`, en `S4`):
 - *Los envíos ya son firmes o están en camino.* Siguen llegando y faltan hasta 58
   posiciones con 24 h de parada, unos 3 remolques, y 166 con 48 h, unos 7.
 
-Por eso la contingencia tiene dos partes. Lo que ya está en camino o es firme espera
-cargado en la campa o en un almacén externo. Los envíos posteriores se quedan en origen.
-El patio tiene dos esperas de pesados, cuatro en la
-[variante recomendada](definicion-emplazamiento.md#accesos-preliminares), que también
-sirven a las incidencias de muelle: 7 remolques no caben y hace falta el almacén
-externo. No se ha buscado ni valorado.
+Ese es el caso sin respaldo. Con las
+[medidas adoptadas](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03),
+listas en 8 h, y todos los envíos firmes queda así (`#/averia_con_respaldo`):
+
+| Avería | Sin respaldo | Con respaldo |
+| --- | ---: | ---: |
+| `OP-20`, 24 y 48 h | 3 y 7 remolques | Ninguno, con `OP-20-RES` |
+| `TAP-03`, 24 h | 3 remolques | 13 posiciones, 1 remolque |
+| `TAP-03`, 48 h | 7 remolques | 53 posiciones, 3 remolques |
+
+**No hace falta un almacén externo de preformas, pero sí las cuatro esperas de pesados** de
+la [variante recomendada](definicion-emplazamiento.md#accesos-preliminares), que pasan a ser
+un requisito. Lo que está en camino o es firme espera cargado en ellas y los envíos
+posteriores se quedan en origen. El tercer remolque solo guarda un bastidor de más y
+sobra unas dos horas, pero en ese rato queda una plaza libre para las incidencias de
+muelle, que en `S4` llegan a pedir dos. Ese solape no se ha simulado: si coincide, se
+aplaza una cita. Una avería de `TAP-03` de más de 48 h se cubre con el lavado externo.
 
 El plazo firme se acuerda con el proveedor. Los manuales consultados van desde los
 2 días laborables de [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=549)
@@ -769,7 +782,7 @@ bastidores. Los viajes y el total diario son los mismos que con 22 por camión.
 **Plazo y retraso admisibles.** El aviso más la liberación, sin contar la
 estancia en muelle, no debe pasar de 16 h para conservar 109 bastidores de
 culata liberados en los cuatro escenarios de muelle, incluidos los retrasos
-de `S4`. A partir de 41 h la línea se quedaría sin material en `S4`
+de `S4`. A partir de 40 h la línea se quedaría sin material en `S4`
 (`#/plazo_max_h`).
 
 **Horas sin camiones que se toleran.** Tras un corte, las tres familias comparten
@@ -780,33 +793,41 @@ trayectoria crítica (`#/recuperacion_dos_puertas/escenarios/S4_estres_combinado
 Son las condiciones que deben acordarse con el proveedor:
 
 - *Camiones retenidos que llegan al acabar el corte.* Se soportan 23 h sin que
-  pare ninguna línea. Tras 24 h se pierden `0,9 h` y la cola de camiones se absorbe en
+  pare ninguna línea. Tras 24 h se pierden `1,1 h` y la cola de camiones se absorbe en
   unas 25 h.
 - *Entregas canceladas.* Se soportan 18 h. Con una jornada completa, 15 citas de
   entrada, se pierden `1,1 h`. La reserva se repone con las
   citas normales en 3–6 jornadas (`#/por_carga_camion/26/entregas_canceladas`).
-- *Dos cortes de 24 h con camiones retenidos.* Con 12 h entre ambos se pierden `5,7 h`,
-  con 24 h, `0,9 h`, y con 48 h, nada.
+- *Dos cortes de 24 h con camiones retenidos.* Con 12 h entre ambos se pierden `6,6 h`,
+  y con 24 o 48 h, `1,1 h`.
 
 Limita el cigüeñal. Pedir al ritmo de admisión soportaba 26 y 24 h, porque la cola se
 sumaba a la reserva. Con la nueva regla la reserva se mide ante la primera máquina y la
 cola forma parte de ella, así que un corte justo tras vaciarse una cola encuentra menos
 material. Se acepta esa pérdida, pequeña frente al margen del plazo, para que una avería
-no desborde el almacén. El cálculo usa la trayectoria con mayor cola de los doce años:
-con las colas mayores citadas arriba la autonomía podría ser menor.
+no desborde el almacén.
+
+**Las 23 y 18 h se aceptan y pasan al contrato.** No se sube el nivel de `ALM-ENT`, que solo
+tiene 12 posiciones libres. Se pide al proveedor no estar más de 18 h seguidas sin entregar
+y guardar en su planta una reserva propia para enviarla si falla su producción. Es una
+exigencia habitual: [ZF Gotha](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=940)
+(§D.4) pide tres días laborables a cargo del proveedor y
+[Antolín](http://www.antolin.com/sites/default/files/slm-01_supplier_logistics_manual_0.pdf),
+de tres a cinco. Esa reserva no ayuda si se corta el transporte. En ese caso valen
+las horas perdidas que siguen.
 
 **Horas perdidas en cortes más largos.** En `S4`, 36, 48 y 60 h sin camiones hacen
-perder como mucho `12,8`, `25,1` y `37,0 h` con camiones retenidos, y
-`15,0`, `24,7` y `39,4 h` si las entregas se cancelan. La pérdida iguala el margen de
-la semilla crítica con 59 h sin camiones si quedan retenidos y con 58 h si se cancelan.
+perder como mucho `14,1`, `27,1` y `40,5 h` con camiones retenidos, y
+`17,0`, `26,9` y `42,7 h` si las entregas se cancelan. La pérdida iguala el margen de
+la semilla crítica con 56 h sin camiones si quedan retenidos y con 53 h si se cancelan.
 Es una comparación de horas, no un año simulado con ese corte. Cuánto de la pérdida
 absorbe el plazo se ve en los
 [años con cortes](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).
 
 **Carga de hasta 26 bastidores.** Se adopta para poder recuperar la reserva.
 Con 22 por camión, las cinco citas traen 110 bastidores diarios para un consumo
-de 109: la recuperación tarda hasta 108 jornadas y la segunda cancelación llega
-a costar 19,4 h de admisión (`#/por_carga_camion/22/entregas_canceladas`).
+de 109: la recuperación tarda hasta 164 jornadas y dos cancelaciones llegan
+a costar 30,4 h de admisión (`#/por_carga_camion/22/entregas_canceladas`).
 [Ivanov (2019, §5.2)](https://doi.org/10.1016/j.cie.2018.10.043) describe el
 mismo efecto en otra red: sin capacidad de sobra no se recupera lo atrasado.
 Un [estudio en SEAT Martorell](https://hdl.handle.net/2117/100571) propone

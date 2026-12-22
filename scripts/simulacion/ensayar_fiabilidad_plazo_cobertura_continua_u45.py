@@ -582,7 +582,7 @@ def _simular_tarea_worker(tarea: dict) -> dict:
 
         especificacion = (diseno.CADENCIA, MANTENIMIENTO, reparto, semilla)
         rutas, parque, _, opciones = ensayo.configurar_entradas(
-            diseno.DOTACION, diseno.ZONA_POR_RECURSO, semilla=semilla
+            diseno.DOTACION, diseno.ZONA_POR_RECURSO, semilla=semilla, parque_extra=tarea.get("parque_extra")
         )
         opciones["cobertura_mantenimiento"] = ajuste._cobertura(MANTENIMIENTO, reparto, semilla)
         if _GEN_BAJAS is None:

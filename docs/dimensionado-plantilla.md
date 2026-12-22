@@ -409,37 +409,44 @@ la planta a distancia entera no se llega a `54,5`** en ninguno de los dos
 repartos: `54,14` de media (`53,61` de mínimo) el anterior y `54,36` (`53,96`)
 la zona unida. Es un límite que el diseño ya tenía.
 
-**Efecto en el año y asignación fija.** El año completo con todos los recorridos a
+**Efecto en el año y reparto del trabajo.** El año completo con todos los recorridos a
 distancia entera sí cumple, con un margen mínimo de `12,94 h`
 (`fase2-huecos-u45.json#/casos/recorridos_planta_s20263021`). El peor año coincide con
 la mayor cola de cigüeñal de las seis simulaciones de recorridos, mientras que
-doblar solo `OP-20` y `OP-60/110` no resta margen. Por eso la medida se dirige a
-`OP-30–50/100`, donde dos personas atienden puestos separados `25 m`, y no a
-`CUL-01`. El registro no guarda el margen por zona, así que es una interpretación.
+doblar solo `OP-20` y `OP-60/110` no resta margen. El punto sensible es
+`OP-30–50/100`, donde dos personas atienden puestos separados `25 m`.
 
-Se adopta una asignación fija con condición: una persona en `OP-30/40/50` y otra en
-`OP-100`. Cada una ayuda a la otra solo si su puesto no tiene trabajo pendiente o
-falta la compañera. No cambia la dotación. Se apoya en estos criterios:
+**Acude la persona libre más cercana.** Es la regla del modelo: las peticiones se atienden
+por orden de llegada y cada persona se queda donde termina. Se probó la alternativa de
+fijar una persona en `OP-30/40/50` y otra en `OP-100`, con ayuda solo si el puesto propio
+no tiene peticiones o falta la compañera, y **se descarta**. Los tres años incumplen, con
+hasta `30,07 h` de retraso (`cierre-limitaciones-u45.json#/casos/asignacion_fija_s20263021`).
+Como cada persona vuelve a su puesto después de ayudar, anda más: un 7 % en una ventana de
+unas 630 h repetida en memoria con las tres semillas, sin guardarla en el almacén.
 
-- El [trabajo estandarizado](https://www.lean.org/lexicon-terms/standardized-work/)
-  fija la secuencia de cada persona frente al takt, y el
-  [diagrama de equilibrado de operarios](https://www.lean.org/lexicon-terms/operator-balance-chart/)
-  reparte su carga. El [curso de sistemas de fabricación del MIT](https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/c6e9d8ffd83375296f821a04e599e55b_MIT2_854F16_ToyotaProdSys.pdf)
-  (diap. 22) y [Sabadka et al. (2017)](https://doi.org/10.12913/22998624/80921) describen
-  lo mismo.
-- Dos puestos separados sin posibilidad de ayudarse son
-  [islas aisladas](https://www.lean.org/lexicon-terms/isolated-islands/). Por eso se
-  conserva la ayuda entre ambos.
-- Cuando una persona atiende varias máquinas, las tareas de una pueden hacer esperar
-  a otra
+La zona se organiza así, sin cambiar la dotación:
+
+- Las dos personas están habilitadas en los dos puestos y la regla consta en su
+  [trabajo estandarizado](https://www.lean.org/lexicon-terms/standardized-work/), junto al
+  takt ([MIT](https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/c6e9d8ffd83375296f821a04e599e55b_MIT2_854F16_ToyotaProdSys.pdf),
+  diap. 22). Separarlas crearía
+  [islas aisladas](https://www.lean.org/lexicon-terms/isolated-islands/), en las que nadie
+  puede ayudar a otro.
+- Una revisión de estos modelos
+  ([Stecke y Aronson, 1983](https://hdl.handle.net/2027.42/36162), §4.4.2) recoge que
+  atender la máquina más cercana es la regla que más máquinas mantiene en marcha y que dos
+  personas en común rinden más que cada una con las suyas. Advierte de que el trayecto
+  puede restar parte de la ventaja. El modelo es más prudente: envía a la persona más
+  cercana, pero respeta el orden de las peticiones.
+- Cada máquina avisa de su petición con una señal visible desde el otro puesto. Al atender
+  varias máquinas, las tareas de una hacen esperar a otra
   ([Modern Machine Shop](https://www.mmsonline.com/columns/multiple-machine-operationinterference)).
 
-El año con esa asignación no se ha simulado. Se mantiene el supuesto de la mitad
-para el año nominal y las `12,94 h` como resultado desfavorable.
+Se mantiene el supuesto de la mitad de la distancia para el año nominal y las `12,94 h`
+como resultado desfavorable.
 
-Los
-núcleos ahorran trayecto, pero su efecto sobre el caudal no se distingue en esta
-ventana.
+Los núcleos de aseo ahorran trayecto, pero su efecto sobre el caudal no se distingue en la
+ventana del ensayo de capacidad.
 
 Si la salida exige relevo, un desplazamiento por turno (`705` turnos/año, sin el
 tiempo de uso, que no está medido) ocupa al sustituto lo siguiente en cada puesto

@@ -9,6 +9,7 @@ guardar series horarias y colas por familia). Sin opciones solo lista los casos.
     ... ensayar_fase2_huecos_u45.py --lanzar   # años completos; reanuda los que falten
 
 Con ``--preagosto`` lista (o lanza) aparte los dos años de avería de 24 h junto al cierre de agosto.
+Con ``--cierre``, los ocho que confirman ``OP-20-RES``, la cola real en ALM-ENT y la asignación fija.
 """
 
 from __future__ import annotations
@@ -22,14 +23,18 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import almacen_datos as datos
 import comprobar_entregas_cliente_u45 as entregas
+import comprobar_reposicion_u45 as reposicion
 import dimensionar_ajuste_minimo_u45 as ajuste
 import ensayar_fiabilidad_plazo_cobertura_continua_u45 as fiab
 import piloto_integrado_u45 as piloto
+import reparto_u45 as diseno
 import simular_cobertura_turno_u45 as cobertura_turno
 import validar_plazo_reparto_u45 as plazo
+from simulacion_estocastica.motor import ESPERANDO_PERSONAL
 
 DESTINO = "data/fabricacion/resultados/fase2-huecos-u45.json"
 DESTINO_PREAGOSTO = "data/fabricacion/resultados/averias-preagosto-u45.json"
+DESTINO_CIERRE = "data/fabricacion/resultados/cierre-limitaciones-u45.json"
 SEMILLAS = (20263041, 20263019, 20263021)
 CRITICA = SEMILLAS[0]
 
@@ -54,6 +59,15 @@ INSTANTES_H = {
 # «mitad» desplazada a cada hora previa al cierre de agosto (3.480 h).
 INICIO_PREAGOSTO_H = {"OP20": 3440.0, "TAP03": 3479.0}
 DURACION_PREAGOSTO_H = 24
+# Con OP-20-RES: avería de 48 h que acaba al cerrar en agosto con los dos tornos en marcha, y parada
+# de un turno mientras la producción pasa a una reserva parada, con el mismo final que la de 24 h.
+CASOS_OP20_RES = (
+    {"nombre": "48h_con_reserva", "inicio_h": 3432.0, "duracion_h": 48, "tornos": 2},
+    {"nombre": "cambio_8h", "inicio_h": 3456.0, "duracion_h": 8},
+)
+ZONA_FIJA = "CIG_OP30_50_100"
+# Una persona por puesto, en el orden de la zona.
+TITULAR = {r: i for i, r in enumerate(diseno.ZONAS_CIG[ZONA_FIJA][1])}
 RETRABAJOS = (0.005, 0.01, 0.02)
 # Una puerta por familia, como (detección, destino) en índices de su ruta, coherente con
 # ``ensayar_riesgos_p2`` del piloto y ``docs/rutas-fabricacion.md``:
@@ -79,6 +93,55 @@ RECURSOS_PREVENTIVO = (
     ("equilibradora_OP130",),
 )
 BLOQUES_TURNO = 4
+
+
+class MotorAsignacionFija(reposicion.MotorConCola):
+    """Una persona en ``OP-30/40/50`` y otra en ``OP-100``.
+
+    Solo ayuda a la otra si su puesto no tiene peticiones o si la titular falta ese turno.
+    """
+
+    def _vigente(self, peticion):
+        _, nombre, indice, token = peticion
+        unidad = self.recursos[nombre].parque[indice]
+        return (
+            unidad.token == token
+            and unidad.estado == piloto.det.OCUPADA
+            and unidad.fase_estado == ESPERANDO_PERSONAL
+        )
+
+    def _seleccionar_persona(self, grupo, nombre, indice):
+        if grupo != ZONA_FIJA:
+            return super()._seleccionar_persona(grupo, nombre, indice)
+        libres, titular = self.libres[grupo], TITULAR[nombre]
+        elegida = titular
+        if titular not in libres or titular >= self.presentes[grupo]:
+            elegida = 1 - titular
+            if titular < self.presentes[grupo] and any(
+                TITULAR[p[1]] == elegida and self._vigente(p) for p in self.peticiones[grupo]
+            ):
+                return None
+        self.libres[grupo] = type(libres)(p for p in libres if p == elegida)
+        try:
+            return super()._seleccionar_persona(grupo, nombre, indice)
+        finally:
+            self.libres[grupo] = libres
+
+    def _despachar_personal(self, grupo):
+        if grupo != ZONA_FIJA:
+            super()._despachar_personal(grupo)
+            return
+        cola = self.peticiones[grupo]
+        for peticion in list(cola):
+            solicitud, nombre, indice, _ = peticion
+            if not self._vigente(peticion):
+                cola.remove(peticion)
+                continue
+            # Una petición sin persona no retiene a las del otro puesto.
+            asignacion = self._seleccionar_persona(grupo, nombre, indice)
+            if asignacion is not None:
+                cola.remove(peticion)
+                self._asignar_persona(grupo, nombre, indice, solicitud, asignacion)
 
 
 def casos() -> list[dict]:
@@ -126,6 +189,33 @@ def casos_preagosto() -> list[dict]:
             "inicio_h": inicio,
         }
         for m, inicio in INICIO_PREAGOSTO_H.items()
+    ]
+
+
+def casos_cierre() -> list[dict]:
+    """Ocho años: tres con la cola horaria de ALM-ENT, dos con ``OP-20-RES`` y tres con asignación fija."""
+    return [
+        *({"ensayo": "referencia", "clave": f"cola_alm_ent_s{s}", "semilla": s} for s in SEMILLAS),
+        *(
+            {
+                "ensayo": "averia",
+                "clave": f"averia_OP20_{c['nombre']}_preagosto_s{CRITICA}",
+                "semilla": CRITICA,
+                "maquina": "OP20",
+                **{k: v for k, v in c.items() if k != "nombre"},
+            }
+            for c in CASOS_OP20_RES
+        ),
+        *(
+            {
+                "ensayo": "recorridos",
+                "clave": f"asignacion_fija_s{s}",
+                "semilla": s,
+                "alcance": "planta",
+                "asignacion_fija": True,
+            }
+            for s in SEMILLAS
+        ),
     ]
 
 
@@ -321,7 +411,7 @@ def simular_caso(caso: dict) -> dict:
     parque = piloto._entradas()[1] if caso["ensayo"] == "preventivo" else None
     opciones = opciones_caso(caso, parque)
     captura = {}
-    correr = piloto._correr
+    correr, motor = piloto._correr, piloto.MotorPiloto
 
     def espiar(*args, **kwargs):
         resultado = correr(*args, **kwargs)
@@ -329,6 +419,7 @@ def simular_caso(caso: dict) -> dict:
         return resultado
 
     piloto._correr = espiar
+    piloto.MotorPiloto = MotorAsignacionFija if caso.get("asignacion_fija") else reposicion.MotorConCola
     try:
         fila = fiab._simular_tarea_worker(
             {
@@ -337,6 +428,7 @@ def simular_caso(caso: dict) -> dict:
                 "reparto": fiab.REPARTO_NOMINAL,
                 "semilla": caso["semilla"],
                 "opciones": opciones,
+                "parque_extra": {OP20: caso["tornos"] - 1} if "tornos" in caso else None,
             }
         )["fila"]
     except ajuste.ColapsoCierreAgostoError as exc:
@@ -349,7 +441,8 @@ def simular_caso(caso: dict) -> dict:
             "error": str(exc),
         }
     finally:
-        piloto._correr = correr
+        piloto._correr, piloto.MotorPiloto = correr, motor
+    fila["cola_horaria_piezas"] = reposicion.cola_horaria(reposicion.MotorConCola.ultimo)
     # Texto único por serie: como lista ocuparía una fila del almacén por hora.
     fila["liberadas_por_hora_pz"] = {
         f: " ".join(map(str, entregas.serie_desde_fines(fines, captura["pausa"], fila["vaciado_agosto_h"])))
@@ -443,8 +536,16 @@ def main() -> None:
     parser.add_argument(
         "--preagosto", action="store_true", help="solo las averías de 24 h junto al cierre de agosto"
     )
+    parser.add_argument(
+        "--cierre", action="store_true", help="solo OP-20-RES, la cola en ALM-ENT y la asignación fija"
+    )
     args = parser.parse_args()
-    lista, destino = (casos_preagosto(), DESTINO_PREAGOSTO) if args.preagosto else (casos(), DESTINO)
+    if args.cierre:
+        lista, destino = casos_cierre(), DESTINO_CIERRE
+    elif args.preagosto:
+        lista, destino = casos_preagosto(), DESTINO_PREAGOSTO
+    else:
+        lista, destino = casos(), DESTINO
     if args.lanzar:
         ejecutar(lista, destino)
         return

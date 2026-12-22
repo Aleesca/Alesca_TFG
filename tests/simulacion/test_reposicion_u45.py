@@ -225,3 +225,12 @@ def test_la_comprobacion_continua_rechaza_una_trayectoria_distinta_del_registro(
     reposicion._comprobar_continua({"c": dict(fila)})
     with pytest.raises(ValueError):
         reposicion._comprobar_continua({"c": {**fila, "margen_h": 9.0}})
+
+
+def test_el_respaldo_solo_deja_perder_el_cambio_y_lo_que_no_cubre():
+    cambio = reposicion.CAMBIO_RESPALDO_H
+    assert reposicion.horas_perdidas(cambio - 1, 1.0) == cambio - 1
+    assert reposicion.horas_perdidas(48, 1.0) == cambio
+    assert reposicion.horas_perdidas(48, 0.0) == 48
+    # Lavar la tapa en CUL-03 no basta por sí solo, pero reduce la pérdida.
+    assert 0 < reposicion.lavado_tapa_en_cul03() < 1

@@ -4,7 +4,9 @@ Cruza las colas horarias de las trayectorias anuales en cobertura continua con l
 entregas del DES de muelles y la liberación de calidad, comprobando cada año contra
 ``plazo-cobertura-continua-u45.json`` y publicando en
 ``reposicion-consumo-real-u45.json``. Con ``--rehacer`` repite trayectorias y
-cortes; con ``--cortes``, solo los cortes de suministro. Los registros anteriores
+cortes; con ``--cortes``, solo los cortes de suministro. ``--criticas`` repite el balance con las
+colas mayores de ``cierre-limitaciones-u45.json`` y con los respaldos de ``OP-20`` y ``TAP-03``,
+en ``reposicion-colas-criticas-u45.json``. Los registros anteriores
 ``reposicion-u45.json`` (oleadas) y ``reposicion-cobertura-continua-u45.json`` (pedido al
 takt, sin contar la cola) quedan congelados y no se escriben.
 
@@ -29,6 +31,8 @@ import validar_plazo_cobertura_continua_u45 as continua
 import validar_plazo_reparto_u45 as plazo
 
 DESTINO = "data/fabricacion/resultados/reposicion-consumo-real-u45.json"
+DESTINO_CRITICAS = "data/fabricacion/resultados/reposicion-colas-criticas-u45.json"
+CIERRE = "data/fabricacion/resultados/cierre-limitaciones-u45.json"
 # Tramo ALM-ENT -> primera máquina de cada familia en el piloto.
 COLAS = {"culata": ("CUL", 1, 1), "tapa": ("TAP", 1, 1), "cigüeñal": ("CIG", 1, 1)}
 # La entrada de TAP-01 no tiene plazas en el modelo: lo que espera ante ella sigue en ALM-ENT.
@@ -60,6 +64,8 @@ CANCELACIONES = ((12,), (24,), (24, 10, 24), (24, 30, 24), (24, 90, 24))
 SEPARACIONES_RETENIDOS_H = (12, 24, 48)
 # Paradas (h) de las máquinas únicas OP-20 y TAP-03 con las que se comprueba el espacio de ALM-ENT.
 AVERIAS_H = (24, 48)
+# Horas hasta que trabaja el respaldo: OP-20-RES o el lavado de tapa en CUL-03. Es un requisito.
+CAMBIO_RESPALDO_H = 8
 PLAZO_59 = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-u45.json"
 RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
 RUTA_CIG = "results/fabricacion/ruta-tiempos-ciguenal.json"
@@ -114,6 +120,22 @@ class MotorConCola(ajuste.piloto.MotorPiloto):
             self._anotar(clave, n)
 
 
+def cola_horaria(motor):
+    """Serie horaria productiva de piezas en espera en ALM-ENT por familia, como texto."""
+    ci, re = (int(s / 3600) for s in ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"])
+    colas = {}
+    for familia, tramo in COLAS.items():
+        serie = [0] * int(ajuste.HORAS)
+        for h, piezas in motor.cola_hora[tramo].items():
+            # El vaciado de agosto se suma a la última hora productiva previa.
+            h = h if h < ci else max(ci - 1, h - (re - ci))
+            if h < len(serie):
+                serie[h] = max(serie[h], piezas)
+        # Texto único por serie: como lista ocuparía una fila del almacén por hora.
+        colas[familia] = " ".join(map(str, serie))
+    return colas
+
+
 def trayectoria(tarea, **cambios):
     """Simula una trayectoria una vez y devuelve su fila de plazo y su cola horaria."""
     motor = ajuste.piloto.MotorPiloto
@@ -123,17 +145,7 @@ def trayectoria(tarea, **cambios):
         clave, fila = plazo.simular(tarea, **cambios)
     finally:
         ajuste.piloto.MotorPiloto = motor
-    ci, re = (int(s / 3600) for s in ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"])
-    colas = {}
-    for familia, tramo in COLAS.items():
-        serie = [0] * int(ajuste.HORAS)
-        for h, piezas in MotorConCola.ultimo.cola_hora[tramo].items():
-            # El vaciado de agosto se suma a la última hora productiva previa.
-            h = h if h < ci else max(ci - 1, h - (re - ci))
-            if h < len(serie):
-                serie[h] = max(serie[h], piezas)
-        # Texto único por serie: como lista ocuparía una fila del almacén por hora.
-        colas[familia] = " ".join(map(str, serie))
+    colas = cola_horaria(MotorConCola.ultimo)
     return clave, fila, {"duracion_s": time.perf_counter() - inicio, "cola_horaria_piezas": colas}
 
 
@@ -681,19 +693,39 @@ def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
     }
 
 
-def cola_averia(horas, residencia_s):
+def lavado_tapa_en_cul03():
+    """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata."""
+    recuento = datos.load(RECUENTO)
+    puestos = {p["recurso"]: p for p in recuento["puestos"]}
+    culata, tapa = puestos["lavadora_culata"], puestos["lavadora_tapa"]
+    ocupadas = diseno.CADENCIA * culata["residencia_equivalente_s_pieza"] / 3600
+    disponibles = culata["unidades_validadas_des"] * recuento["disponibilidad_tecnica_maquina_vdi3423"]
+    necesarias = diseno.CADENCIA * tapa["residencia_equivalente_s_pieza"] / 3600
+    return min(1.0, (disponibles - ocupadas) / necesarias)
+
+
+def horas_perdidas(horas, respaldo):
+    """Producción perdida, en horas, si el respaldo cubre esa parte del flujo tras el cambio."""
+    return min(horas, CAMBIO_RESPALDO_H) + max(0, horas - CAMBIO_RESPALDO_H) * (1 - respaldo)
+
+
+def cola_averia(horas, residencia_s, respaldo=None):
     """Cola horaria (pz) de una parada a mitad de año: crece al ritmo de admisión y se vacía con la capacidad sobrante."""
-    ritmo = diseno.CADENCIA
-    pico, inicio = horas * ritmo, int(ajuste.HORAS / 2)
+    ritmo, inicio = diseno.CADENCIA, int(ajuste.HORAS / 2)
+    subida = ritmo * np.array([h if respaldo is None else horas_perdidas(h, respaldo) for h in range(1, horas + 1)])
+    pico = subida[-1]
     baja = math.ceil(pico / (3600 / residencia_s - ritmo))
     cola = np.zeros(int(ajuste.HORAS), dtype=int)
-    cola[inicio : inicio + horas] = ritmo * np.arange(1, horas + 1)
+    cola[inicio : inicio + horas] = subida
     cola[inicio + horas : inicio + horas + baja] = np.linspace(pico, 0, baja)
     return cola
 
 
-def averia_maquina_unica(descargas, niveles, huecos):
-    """Posiciones de ALM-ENT en S4 con OP-20 o TAP-03 parados, según se reponga el consumo o ya sea firme."""
+def averia_maquina_unica(descargas, niveles, huecos, respaldos=None):
+    """Posiciones de ALM-ENT en S4 con OP-20 o TAP-03 parados, según se reponga el consumo o ya sea firme.
+
+    ``respaldos`` da, por familia, la parte del flujo que cubre la máquina de respaldo.
+    """
     puestos = {p["recurso"]: p for p in datos.load(RECUENTO, pointer="/puestos")}
     operaciones = datos.load(RUTA_CIG, pointer="/operaciones")
     residencias = {
@@ -706,7 +738,8 @@ def averia_maquina_unica(descargas, niveles, huecos):
     salida = {}
     for familia, residencia in residencias.items():
         for horas in AVERIAS_H:
-            colas = {f: cola_averia(horas, residencia) if f == familia else vacia for f in COLAS}
+            averia = cola_averia(horas, residencia, respaldos[familia] if respaldos else None)
+            colas = {f: averia if f == familia else vacia for f in COLAS}
             fila = {}
             for modo, contar in (("consumo_real", True), ("envios_firmes", False)):
                 filas = [
@@ -847,17 +880,45 @@ def analizar(trayectorias, origen=plazo.DESTINO):
     }
 
 
+def analizar_criticas():
+    """Balance con las tres semillas de menos margen y averías con los respaldos adoptados."""
+    casos = {
+        clave: {"cola_horaria_piezas": c["cola_horaria_piezas"]}
+        for clave, c in datos.load(CIERRE, pointer="/casos").items()
+        if c["caso"]["ensayo"] == "referencia"
+    }
+    resultado = analizar({"casos": casos}, continua.DESTINO)
+    del resultado["trayectorias"]  # Las colas ya están en CIERRE.
+    hipotesis = resultado["hipotesis"]
+    respaldos = {"cigüeñal": 1.0, "tapa": lavado_tapa_en_cul03()}
+    resultado["averia_con_respaldo"] = {
+        "cambio_h": CAMBIO_RESPALDO_H,
+        "parte_cubierta": respaldos,
+        "horas_perdidas": {
+            f: {f"{h}h": horas_perdidas(h, parte) for h in AVERIAS_H} for f, parte in respaldos.items()
+        },
+        "casos": averia_maquina_unica(
+            retrasos_descarga(), hipotesis["nivel_bastidores"], hipotesis["huecos_para_preformas"], respaldos
+        ),
+    }
+    return resultado
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument("--rehacer", action="store_true")
     grupo.add_argument("--cortes", action="store_true")
+    grupo.add_argument("--criticas", action="store_true")
     parser.add_argument(
         "--continua",
         action="store_true",
         help="alias compatible; el régimen vigente opera siempre en cobertura continua",
     )
     args = parser.parse_args()
+    if args.criticas:
+        datos.save(DESTINO_CRITICAS, analizar_criticas(), ensure_ascii=False)
+        raise SystemExit
     if args.rehacer or args.cortes or args.continua:
         trayectorias = rehacer(solo_cortes=args.cortes and not args.continua)
     else:

@@ -784,3 +784,44 @@ def test_instante_cierre_y_huella_fase2_reflejan_entradas_y_recorridos(monkeypat
     centroides_mod["CUL-01-A"] = (centroides_mod["CUL-01-A"][0] + 5.0, centroides_mod["CUL-01-A"][1])
     monkeypatch.setattr(fase2, "_centroides_recorridos_planta", lambda: centroides_mod)
     assert fase2.huella_fase2() != huella_base
+
+
+@pytest.mark.parametrize(
+    ("bajas", "fines"),
+    [
+        # La de OP-100 ayuda al principio, pero a los 10 s atiende su pieza y no la cuarta de OP-30/40/50,
+        # que llegó antes.
+        (0, {"CUL": [10, 10, 20, 30], "TAP": [20]}),
+        # Si falta, la otra atiende los dos puestos por orden de petición.
+        (1, {"CUL": [10, 20, 30, 40], "TAP": [50]}),
+    ],
+)
+def test_asignacion_fija_solo_ayuda_sin_trabajo_propio_o_si_falta_la_titular(bajas, fines):
+    import ensayar_fase2_huecos_u45 as fase2
+
+    op30, op100 = fase2.TITULAR
+    rutas = {
+        f: (det.Paso(r, 1, (det.Suboperacion(r, 10, 0, 1, r),)),)
+        for f, r in (("CUL", op30), ("TAP", op100))
+    }
+    motor = fase2.MotorAsignacionFija(
+        rutas,
+        {op30: 4, op100: 1},
+        Politica(),
+        dotacion={fase2.ZONA_FIJA: 2},
+        grupo_por_recurso=dict.fromkeys((op30, op100), fase2.ZONA_FIJA),
+        fases={
+            clave: tuple(replace(fase, manual=True) for fase in fases)
+            for clave, fases in fases_reserva(rutas).items()
+        },
+        cadenas={},
+        flota={},
+        plazas={},
+        ventana=(0, 1000),
+        desplazamientos={"tiempo_desplazamiento_mantenedor_ida_vuelta_s": 0},
+        auditorias={},
+        cobertura_mantenimiento={"especialidades": {"mec": 1, "elec": 1, "poli": 1}},
+        bajas_turnos=({"bajas_con_polivalencia": {fase2.ZONA_FIJA: bajas}},),
+    )
+    res = motor.correr([det.Llegadas("CUL", 4, 0), det.Llegadas("TAP", 1, 0)], comprobar=True)
+    assert {f: [fin for _, _, fin in res.salidas_piezas[f]] for f in rutas} == fines
