@@ -1193,13 +1193,15 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   y la confirmación del peso de la fresa por el fabricante), **refuerzo de un
   puesto por turno en cigüeñal (`4+3`)** seleccionado en la
   [prueba conjunta](criterio-modelado-evaluacion.md#prueba-conjunta-22-años-simulados)
-  (`+85.382 €/año` por tres titulares más sus ausencias al `7,71 %`, pasando la
-  nómina de cigüeñal de `52` a `56` personas; no sumado al cierre P08 previo de
-  `522` personas), **existencias adicionales de preformas en `ALM-ENT`** tras el
-  traslado de vacíos a `ALM-PT` (`118.000–157.000 €` para la estimación inicial
-  de `30–40` bastidores/familia; cubrir ambos cortes de `48 h` sin pérdida
-  requeriría `~114` bastidores/familia, pendiente de recalcular el balance de
-  reposición), formación inicial única y carga temporal de arranque de ingeniería.
+  (`+85.382,04 €/año` por `3` titulares base en tarifa `6_I` de `28.460,68 €/año`,
+  y **`+113.842,72 €/año`** por las `+4` personas enteras en nómina al subir
+  cigüeñal de `52` a `56` personas con `7,71 %` de ausencias; no sumado al cierre
+  P08 previo de `522` personas), **existencias adicionales de preformas en `ALM-ENT`**
+  tras el traslado en principio de vacíos a `ALM-PT` (`118.000–157.000 €` para la
+  estimación inicial de `30–40` bastidores/familia; cubrir ambos cortes de `48 h`
+  sin pérdida requeriría `~114` bastidores/familia, orden de magnitud **`~448.000 €`**
+  a precios base, o `~123` bajo `S4`, pendiente de recalcular el balance de
+  reposición y la carga de retráctiles), formación inicial única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
   y cunas específicas de culata, implantación/obra/integración específica P06,

@@ -693,13 +693,18 @@ def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
     }
 
 
-def lavado_tapa_en_cul03():
-    """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata."""
+def lavado_tapa_en_cul03(disponibilidad=None):
+    """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata.
+
+    Sin ``disponibilidad`` se usa la técnica de máquina del recuento de puestos.
+    """
     recuento = datos.load(RECUENTO)
     puestos = {p["recurso"]: p for p in recuento["puestos"]}
     culata, tapa = puestos["lavadora_culata"], puestos["lavadora_tapa"]
+    if disponibilidad is None:
+        disponibilidad = recuento["disponibilidad_tecnica_maquina_vdi3423"]
     ocupadas = diseno.CADENCIA * culata["residencia_equivalente_s_pieza"] / 3600
-    disponibles = culata["unidades_validadas_des"] * recuento["disponibilidad_tecnica_maquina_vdi3423"]
+    disponibles = culata["unidades_validadas_des"] * disponibilidad
     necesarias = diseno.CADENCIA * tapa["residencia_equivalente_s_pieza"] / 3600
     return min(1.0, (disponibles - ocupadas) / necesarias)
 

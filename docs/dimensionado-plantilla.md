@@ -425,9 +425,10 @@ evaluó `3+3` como propuesta sin contratar, y la
   de la cota semanal de `20,9 h`. Al `99,6 %` (disponibilidad normal), `3+3`
   también cumple sin contratar (`35,22–47,41 h`), pero no cubre el caso exigente
   del `98,0 %`. Contratar el puesto adicional eleva la nómina de cigüeñal de
-  `52` a `56` personas con el `7,71 %` de ausencias (`+85.382 €/año` por tres
-  titulares, más sus ausencias; el cierre P08 y `reparto_u45.py` mantienen la
-  base previa de `79` directos como registro congelado).
+  `52` a `56` personas con el `7,71 %` de ausencias (`+85.382,04 €/año` por `3`
+  titulares base en tarifa `6_I` de `28.460,68 €/año`, y **`+113.842,72 €/año`**
+  por las `+4` personas enteras en nómina; el cierre P08 y `reparto_u45.py`
+  mantienen la base previa de `79` directos como registro congelado).
 - **Tornos `OP-20-1` y `OP-20-RES` alternados por semanas** (uno produciendo y
   otro preparado, criterio `50:50` de [Plant](https://www.plant.ca/features/155631)
   para equipos con reserva), manteniendo la entrada en servicio del torno de
@@ -436,19 +437,26 @@ evaluó `3+3` como propuesta sin contratar, y la
   a `57,21 pz/h` con dos.
 - **Bajas, cesiones, competencia y relevos (`personal-ciguenal-u45.json#/caudales/bajas` y `#/bajas_y_relevos`):**
   se exige que **quien cambia de zona tenga la competencia del puesto** (incluida
-  la habilitación térmica en `OP-70/80/90`, que la regla previa no filtraba). En
-  el contraste de `3+3`, `OP-20/60/110` necesita siempre al menos `3` presentes
-  (con `2+3` cae a `37,68 pz/h`), y habilitar el tercer relevista también en
-  `OP-30–50/100` reduce el hueco de relevo en ambas zonas al `0,29 %`. Con `4+3`
-  esa holgura mejora al contar con cuatro titulares en `OP-20/60/110` y tres en
-  `OP-30–50/100`.
+  la habilitación térmica en `OP-70/80/90`, que la regla previa no filtraba; al
+  exigirla en `4+2`, los turnos sin admisión suben del `4,79 %` previo al
+  `9,93 %` en planta y del `2,28 %` al `7,51 %` en cigüeñal). En el contraste
+  de `3+3`, `OP-20/60/110` necesita siempre al menos `3` presentes (con `2+3`
+  cae a `37,68 pz/h`), y habilitar el tercer relevista también en `OP-30–50/100`
+  reduce el hueco de relevo en ambas zonas al `0,29 %` (`9,33 %` planta /
+  `6,82 %` cigüeñal sin admisión). Con **`4+3`** (`#/bajas_y_relevos/4+3`, con
+  cota conservadora en bajas) **mejora la admisión de titulares** (`8,49 %`
+  planta y `5,91 %` cigüeñal sin admisión; ambas zonas toleran una baja a la
+  vez), pero los `3` relevistas/turno (`11` en nómina, `35` en planta) quedan
+  ocupados sin relevista libre, dejando el **hueco de relevo en ambas zonas en
+  el `6,28 %`** (mejor que el `7,00 %` de `4+2`, pero por encima del `0,29 %`
+  de `3+3`).
 
-**Efecto en el año y reparto del trabajo.** El año completo con todos los recorridos a
+**Efecto en el año y reparto del trabajo (análisis sobre la base `4+2` congelada).** El año completo con todos los recorridos a
 distancia entera sí cumple, con un margen mínimo de `12,94 h`
 (`fase2-huecos-u45.json#/casos/recorridos_planta_s20263021`). El peor año coincide con
 la mayor cola de cigüeñal de las seis simulaciones de recorridos, mientras que
-doblar solo `OP-20` y `OP-60/110` no resta margen. El punto sensible es
-`OP-30–50/100`, donde dos personas atienden puestos separados `25 m`.
+doblar solo `OP-20` y `OP-60/110` no resta margen. El punto sensible en `4+2` es
+`OP-30–50/100`, donde dos personas atendían puestos separados `25 m`.
 
 **Acude la persona libre más cercana.** Es la regla del modelo: las peticiones se atienden
 por orden de llegada y cada persona se queda donde termina. Se probó la alternativa de
@@ -458,9 +466,9 @@ hasta `30,07 h` de retraso (`cierre-limitaciones-u45.json#/casos/asignacion_fija
 Como cada persona vuelve a su puesto después de ayudar, anda más: un 7 % en una ventana de
 unas 630 h repetida en memoria con las tres semillas, sin guardarla en el almacén.
 
-La zona se organiza así, sin cambiar la dotación:
+La zona se organiza con la misma regla tanto en la base `4+2` como con las `3` personas de `4+3`:
 
-- Las dos personas están habilitadas en los dos puestos y la regla consta en su
+- Todas las personas de la zona están habilitadas en los dos puestos y la regla consta en su
   [trabajo estandarizado](https://www.lean.org/lexicon-terms/standardized-work/), junto al
   takt ([MIT](https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/c6e9d8ffd83375296f821a04e599e55b_MIT2_854F16_ToyotaProdSys.pdf),
   diap. 22). Separarlas crearía
@@ -995,13 +1003,15 @@ incorporada** a las 126 personas de reserva ni al cierre P08: supone 7 personas
 más (un `5,5 %` sobre `totales/incremento_coste_anual_reserva_eur`) y permanece
 como sensibilidad documentada fuera de la base presupuestada.
 
-En el ensayo conjunto con las cesiones entre grupos de titulares, el 52,1 % de
-los turnos tiene alguna cesión y el 4,79 % no sostiene la admisión (el cuadrante
-de titulares, que sortea sin los relevistas, da el 4,63 %). Hay un hueco de
-relevista en un grupo cuyas bajas cambian con la cesión (porque cede o recibe)
-en el 14,0 % de los turnos con la nómina de partida y en el 5,6 % con la propuesta
-(`cesion_con_hueco_en_grupo_implicado_pct` en `#/base/totales` y
-`#/ausencias_fuera_del_modelo/referencia`).
+En el ensayo conjunto previo con cesiones sin filtro térmico en `OP-70/80/90`,
+el `52,1 %` de los turnos tenía alguna cesión y el `4,79 %` no sostenía la
+admisión (el cuadrante de titulares, que sortea sin relevistas, daba `4,63 %`).
+Esa regla queda superada al exigir competencia térmica por puesto
+(`personal-ciguenal-u45.json#/bajas_y_relevos`: `9,93 %` en `4+2` y `8,49 %` en
+`4+3`). Hay un hueco de relevista en un grupo cuyas bajas cambian con la cesión
+(porque cede o recibe) en el `14,0 %` de los turnos con la nómina de partida y
+en el `5,6 %` con la propuesta (`cesion_con_hueco_en_grupo_implicado_pct` en
+`#/base/totales` y `#/ausencias_fuera_del_modelo/referencia`).
 
 El [contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 cubre el taller con las bajas de producción y mantenimiento. El coste

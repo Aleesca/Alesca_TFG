@@ -20,23 +20,20 @@ from unittest.mock import patch
 
 import almacen_datos as datos
 import comprobar_reposicion_u45 as reposicion
-import cuadrante_anual_u45 as cuadrante
 import dimensionar_ajuste_minimo_u45 as ajuste
 import ensayar_fase2_huecos_u45 as fase2
 import ensayar_fiabilidad_plazo_cobertura_continua_u45 as fiab
 import ensayar_personal_ciguenal_u45 as personal
+import evaluar_parada_semanal_u45 as parada
 import piloto_integrado_u45 as piloto
 import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
 import validar_plazo_cobertura_continua_u45 as continua
-import validar_plazo_reparto_u45 as plazo
 
 DESTINO = "data/fabricacion/resultados/prueba-conjunta-u45.json"
 SEMILLAS = (20263019, 20263021, 20263041)
 DISPONIBILIDADES = (0.996, 0.98)
 EXIGENTE = min(DISPONIBILIDADES)
-# Cota anual de las paradas de fin de semana y festivos (``evaluar_parada_semanal_u45``).
-COTA_SEMANAL_H = 20.9
 # Zonas que ceden una persona en cada reparto, en el orden en que se prefieren los repartos.
 CEDENTES = {(3, 3): personal.ZONAS, (4, 2): prog.CEDENTES_CIG, (4, 3): personal.ZONAS}
 COMUNES = (
@@ -48,6 +45,18 @@ CORTES_PREFORMAS = reposicion.CORTES_PEOR[-1]  # Dos de 48 h sin camiones: 25 h 
 AVERIA_TAP03_H = 48
 CORTE_ELECTRICO_H = 1
 EMERGENCIAS = ("TAP03_48h_con_CUL03", "OP20_cambio_8h", "preformas_2x48h", "corte_electrico_1h")
+
+
+def cota_semanal_h() -> float:
+    """Pérdida anual máxima de una familia en las paradas de fin de semana y festivos, a la décima."""
+    registro = datos.load(parada.DESTINO)
+    limite = registro["paradas"]["limite_por_parada_min"]
+    # Lo que no admite el margen de cada parada es la pérdida que ya le supone cerrar.
+    perdida_min = max(limite - f["precalentamiento_admisible_min"] for f in registro["familias"].values())
+    return round(registro["paradas"]["numero_sin_agosto"] * perdida_min / 60, 1)
+
+
+COTA_SEMANAL_H = cota_semanal_h()
 
 
 class MotorCorteElectrico(reposicion.MotorConCola):
@@ -103,58 +112,35 @@ def casos_emergencia(zonas, semilla) -> list[dict]:
 
 
 def ensayo_ausencias(zonas) -> dict:
-    """Capacidad con bajas del reparto, según las personas que quedan en cada zona.
-
-    Si esa dotación no se ha ensayado se usa el mayor caudal ensayado con menos personas.
-    """
-    ensayados = {
-        tuple(fila["caso"]["zonas"][g] for g in diseno.GRUPOS_CIG): fila["caudal_pz_h"]["CIG"]["minimo"]
-        for bloque in ("matriz", "bajas")
-        for fila in datos.load(personal.DESTINO, pointer=f"/caudales/{bloque}").values()
-        if fila["caso"]["tornos"] == 1
-    }
-    dotacion = {**diseno.DOTACION, **dict(zip(personal.ZONAS, zonas, strict=True))}
-    bajas = {}
-    for b in personal.bajas_ensayadas(zonas):
-        quedan = tuple(dotacion[g] - b.get(g, 0) for g in diseno.GRUPOS_CIG)
-        minimo = ensayados.get(quedan) or max(
-            v for k, v in ensayados.items() if all(x <= y for x, y in zip(k, quedan, strict=True))
-        )
-        bajas[personal.clave_baja(zonas, b)] = {"caudal_pz_h": {"CIG": {"minimo": minimo}}}
-    return personal.ensayo_ausencias(zonas, bajas)
+    """Capacidad con bajas del reparto con los caudales guardados."""
+    return personal.ensayo_ausencias(zonas, datos.load(personal.DESTINO, pointer="/caudales"))
 
 
 def bajas_turnos(zonas, semilla) -> list[dict]:
     """Bajas por turno con el cuadrante, la nómina y las cesiones por competencia del reparto."""
-    calendario = prog.construir_calendario_anual_2025()
-    escenarios, _ = cuadrante._calcular_escenarios(
-        datos.load(cuadrante.COSTES_LABORAL), datos.load(cuadrante.VALIDACION_SUP08)
-    )
-    caso = escenarios[plazo.ESCENARIO]
-    rol = caso["roles"]["ciguenal"]
     with personal.reparto(zonas):
-        caso["roles"]["ciguenal"] = cuadrante.nomina_rol(
-            sum(diseno.DOTACION[g] for g in diseno.GRUPOS_CIG),
-            rol["horas_relevo_presencial"],
-            rol["horas_puesto_abierto"] / rol["puestos_turno"],
-            rol["horas_contratadas"] / rol["personas_nomina"],
-            caso["ausencia"],
-        )
+        titulares, ausencia = personal.cuadrante_titulares()
         generar = prog._preparar_generador(
-            cuadrante._nominativo(caso, calendario),
-            calendario,
+            titulares,
+            prog.construir_calendario_anual_2025(),
             ensayo_ausencias(zonas),
             cedentes=CEDENTES[zonas],
             exigir_termica=True,
         )
-        return list(generar(caso["ausencia"], random.Random(semilla)))
+        return list(generar(ausencia, random.Random(semilla)))
 
 
-def paradas_emergencia(emergencia, parque) -> dict:
-    """Paradas de máquina de una emergencia, en el formato de opciones del motor."""
+def paradas_emergencia(emergencia, parque, disponibilidad_cul03=None) -> dict:
+    """Paradas de máquina de una emergencia, en el formato de opciones del motor.
+
+    ``disponibilidad_cul03`` es la de las lavadoras que respaldan a ``TAP-03``. El año guardado usa
+    la del recuento de puestos, no la exigente del año, y no se vuelve a simular al cambiarla aquí.
+    """
     if emergencia == "TAP03_48h_con_CUL03":
         # Producción que se pierde con el lavado en CUL-03, como parada seguida de la lavadora.
-        perdidas = reposicion.horas_perdidas(AVERIA_TAP03_H, reposicion.lavado_tapa_en_cul03())
+        perdidas = reposicion.horas_perdidas(
+            AVERIA_TAP03_H, reposicion.lavado_tapa_en_cul03(disponibilidad_cul03)
+        )
         averia = {"maquina": "TAP03", "instante": "mitad", "duracion_h": perdidas}
     elif emergencia == "OP20_cambio_8h":
         cambio = next(c for c in fase2.CASOS_OP20_RES if c["nombre"] == "cambio_8h")
@@ -207,6 +193,7 @@ def simular(caso: dict, **tarea) -> dict:
     )
     fila["margen_por_familia_h"] = margenes
     fila["margen_h"] = min(margenes.values())
+    # Solo plazo y cupos; la aceptación conjunta la decide ``acepta`` al evaluar.
     fila["cumple"] = fila["margen_h"] >= 0 and not any(fila["deficit_liberadas"].values())
     esperas = captura["resumen"]["mantenimiento_detalle"]["espera_personal_por_recurso_h"]
     fila["espera_personal_ciguenal_h"] = {r: esperas.get(r, 0.0) for r in diseno.ZONA_POR_RECURSO}
@@ -214,11 +201,16 @@ def simular(caso: dict, **tarea) -> dict:
 
 
 def acepta(fila) -> bool:
-    """Cupos liberados, preformas dentro de ALM-ENT y margen por encima de las paradas semanales."""
+    """Aceptación conjunta: plazo por encima de las paradas semanales, cupos liberados y ALM-ENT.
+
+    En ALM-ENT las preformas deben caber y ninguna familia puede quedarse sin bastidores liberados.
+    ``cumple`` solo mira el plazo y los cupos, sin descontar las paradas semanales.
+    """
     return (
         fila["margen_h"] is not None
         and not any(fila["deficit_liberadas"].values())
         and fila["cabe_almacen"]
+        and min(n for k, n in fila["alm_ent"].items() if k.startswith("liberados_min_")) >= 0
         and fila["margen_h"] > COTA_SEMANAL_H
     )
 
@@ -259,7 +251,7 @@ def huella() -> str:
 
 
 def evaluar() -> dict:
-    """Añade a los casos guardados el espacio de ALM-ENT y el margen restante, y elige el reparto."""
+    """Añade a los casos guardados ALM-ENT, el margen restante y la aceptación, y elige el reparto."""
     registro = datos.load(DESTINO)
     niveles, huecos, _ = reposicion.niveles_y_huecos(continua.DESTINO)
     descargas = None
@@ -273,6 +265,8 @@ def evaluar() -> dict:
         fila["alm_ent"] = {"huecos_para_preformas": huecos, **extremos}
         fila["cabe_almacen"] = extremos["ocupados_max_conjunto"] <= huecos
         fila["margen_sobre_cota_semanal_h"] = fila["margen_h"] - COTA_SEMANAL_H
+    for fila in registro["casos"].values():
+        fila["acepta_conjunta"] = acepta(fila)
     registro["cota_semanal_h"] = COTA_SEMANAL_H
     registro["eleccion"] = elegir([registro["casos"][c["clave"]] for c in casos_base()])
     datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
@@ -288,7 +282,7 @@ def mostrar(registro) -> None:
             f"{clave}: margen {f['margen_h']:.2f} h, sobre la cota {f['margen_sobre_cota_semanal_h']:+.2f} h, "
             f"sin liberar {sum(f['deficit_liberadas'].values())}, cola {f['espera_alm_ent_max_por_familia']}, "
             f"ALM-ENT {f['alm_ent']['ocupados_max_conjunto']}/{f['alm_ent']['huecos_para_preformas']}, "
-            f"acepta {acepta(f)}"
+            f"cumple plazo {f['cumple']}, acepta_conjunta {f['acepta_conjunta']}"
         )
     print(registro["eleccion"])
 

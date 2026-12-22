@@ -761,7 +761,8 @@ lo que a `54,5 pz/h` supone un cambio cada `1,8 h` en el conjunto de `OP-60/110`
 a otras herramientas).
 
 - **Herramienta gemela en almacenes con sitio:** comprobadas las posiciones de
-  cada cargador:
+  cada cargador a partir del [inventario comercial](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares)
+  y las operaciones de cada ruta:
   - `CUL-01` (`45` `Lagun L2000`, ATC de `30` posiciones): `CUL-01-BRUTO` ocupa `1`
     posición (`29` libres), `CUL-01-A` ocupa `7` posiciones equivalentes con la
     fresa `Ø125` en posición alterna (`23` libres) y `CUL-01-CIERRES` ocupa `5`
@@ -778,7 +779,7 @@ a otras herramientas).
     cambio manual asistido por las dos plumas de columna de `250 kg` descritas en
     [distribución en planta](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial).
 - **Preparación, escalonamiento y responsables:** el especialista de utillaje de
-  `SUP-04` (`1` persona/turno en `cobertura-turno-u45.json#/resumen_plantilla_turno/desglose_indirectos_base`)
+  `SUP-04` (`1` persona/turno en `cobertura-turno-u45.json#/calidad_y_utillaje/utillaje_y_coordinacion_por_turno/tecnico_utillaje_preajuste_sup04`)
   monta y preajusta los juegos en el banco de preajuste y programa los relevos de
   vida para **escalonar los cambios** y evitar que coincidan máquinas de la misma
   etapa. La reposición en ATC la ejecuta el operario de zona o `SUP-04` durante
@@ -813,7 +814,7 @@ No existe un estudio físico de capacidad de proceso en el TFG. Como requisito d
   - *Culata:* planitud y rugosidad del plano inferior datum `A` (`0,05 mm`, `Ra ≤ 0,8 µm`), planitud/perfil de cierres superiores (`0,03 / 0,05 mm`), diámetros de guías (`Ø6,000–6,010 mm`), cajas de asiento (`Ø31,000–31,020` / `Ø35,000–35,020 mm`), coaxialidad guía–caja (`0,030 mm`) y limpieza técnica (`CUL-03`).
   - *Tapa de culata:* planitud y rugosidad del plano de junta, diámetros y posición/coaxialidad de mandrinados (`PC-TAP-2`) y limpieza técnica (`PC-TAP-4`).
   - *Cigüeñal:* diámetros, excentricidad, fase y rugosidad (`Ra ≤ 0,25 µm`) de apoyos y muñequillas (`PC-CIG-6`), capa templada y dureza (`PC-CIG-4/5`), posición de taladros de brida (`OP-110`), limpieza en galerías (`≤ 1,5 mg`) y total (`≤ 5 mg`, `PC-CIG-7`), y desequilibrio residual (`≤ 15,0 g·mm/plano`, `OP-130`).
-- **Primera pieza buena y retención sospechosa:** se exige verificación y liberación de **primera pieza buena** tras cada apertura (fin de semana, festivo o agosto), tras cada cambio de herramienta gastada o reajuste y tras cada avería con intervención en husillo, ejes, amarre o receta. Ante cualquier no conformidad detectada en un control periódico o tras incidencia, se **retiene todo lo producido desde la última comprobación conforme** en los recintos de cuarentena (`Q-CUL`, `Q-TAP`, `Q-CIG-FIN` / `Q-CIG-90/120`) hasta inspección al 100 % o disposición autorizada. Los minutos hasta primera pieza buena tras cambio de herramienta quedan declarados como limitación sin dato publicado.
+- **Primera pieza buena y retención sospechosa:** se exige verificación y liberación de **primera pieza buena** tras cada apertura (fin de semana, festivo o agosto), tras cada cambio de herramienta gastada o reajuste y tras cada avería (salvo averías puramente auxiliares sin impacto en geometría, receta ni amarre, documentadas por Calidad). Ante cualquier no conformidad detectada en un control periódico o tras incidencia, se **retiene todo lo producido desde la última comprobación conforme** en los recintos de cuarentena (`Q-CUL`, `Q-TAP`, `Q-CIG-FIN` / `Q-CIG-90/120`) hasta inspección al 100 % o disposición autorizada. Los minutos hasta primera pieza buena tras cambio de herramienta quedan declarados como limitación sin dato publicado.
 - **Capacidad de `SUP-03` en apertura:** el contraste de carga de la CMM y el técnico en la apertura del domingo consta en [distribución en planta](distribucion-planta.md#carga-de-laboratorio-para-el-estudio).
 
 Cada espera `ESP-CUL-*` reserva tres plazas de cuna llena y una de intercambio de cunas vacías para el flujo conforme. La pieza retenida por calidad queda fuera de esas plazas. El DES de reparto local no añade por esa retención una parada de CNC. La espera de un resultado de auditoría ya previsto retiene la pieza o el lote y no reserva puesto, equipo ni persona. Los `210 s` de `CUL-R`, los `630 s` de `CUL-04` y los `96 s` de `OP-140` permanecen en su puesto. En `SUP-03`, las `1.517,3 h/año` de tapa se integran dentro de la carga humana total de laboratorio de las tres familias (`2.797,9 h/año` en [distribución de planta](distribucion-planta.md#carga-de-laboratorio-para-el-estudio)).

@@ -18,6 +18,7 @@ from contextlib import contextmanager
 from unittest.mock import patch
 
 import almacen_datos as datos
+import cuadrante_anual_u45 as cuadrante
 import dimensionar_ajuste_minimo_u45 as ajuste
 import dimensionar_relevistas_u45 as rel
 import ensayar_capacidad_reparto_u45 as ensayo
@@ -26,6 +27,7 @@ import ensayar_fiabilidad_plazo_cobertura_continua_u45 as fiab
 import piloto_integrado_u45 as piloto
 import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
+import validar_plazo_reparto_u45 as plazo
 from simulacion_estocastica.motor import ESPERANDO_PERSONAL
 from simular_cobertura_turno_u45 import OLEADAS_PAUSA, PAUSA_S, TURNO_S
 
@@ -40,7 +42,6 @@ MATRIZ = (VIGENTE, PROPUESTO, (4, 3))
 RESTO_CIG = tuple(g for g in diseno.GRUPOS_CIG if g not in ZONAS)
 INICIO_OLEADAS_S = 2 * 3600.0
 GRUPO_COMUN = "cig_op20_60_110_op30_50_100"
-rel.SERVIDOS[GRUPO_COMUN] = set(ZONAS)
 
 
 class MotorOleadas(piloto.MotorPiloto):
@@ -241,12 +242,26 @@ def contraste_recorridos(filas):
     }
 
 
-def ensayo_ausencias(zonas, bajas):
-    """Capacidad con bajas: aluminio del registro vigente y cigüeñal de este ensayo."""
+def ensayo_ausencias(zonas, caudales):
+    """Capacidad con bajas: aluminio del registro vigente y cigüeñal de este ensayo.
+
+    En cigüeñal cuentan las personas que quedan en cada zona. Si esa dotación no se ha ensayado
+    se usa el mayor caudal ensayado con menos personas.
+    """
     vigente = datos.load(prog.ENSAYO_AUSENCIAS)
+    ensayados = {
+        tuple(fila["caso"]["zonas"][g] for g in diseno.GRUPOS_CIG): fila["caudal_pz_h"]["CIG"]["minimo"]
+        for bloque in ("matriz", "bajas")
+        for fila in caudales[bloque].values()
+        if fila["caso"]["tornos"] == 1
+    }
+    dotacion = {**diseno.DOTACION, **dict(zip(ZONAS, zonas, strict=True))}
     casos_cig = {}
     for b in bajas_ensayadas(zonas):
-        minimo = bajas[clave_baja(zonas, b)]["caudal_pz_h"]["CIG"]["minimo"]
+        quedan = tuple(dotacion[g] - b.get(g, 0) for g in diseno.GRUPOS_CIG)
+        minimo = ensayados.get(quedan) or max(
+            v for k, v in ensayados.items() if all(x <= y for x, y in zip(k, quedan, strict=True))
+        )
         margen = minimo - diseno.CADENCIA
         casos_cig[diseno.clave_bajas(b)] = {
             "margen_minimo_sobre_admision_pz_h": margen,
@@ -279,6 +294,26 @@ def reparto(zonas):
         yield
 
 
+def cuadrante_titulares():
+    """Cuadrante nominativo de titulares y su ausencia, con la nómina de los puestos de cigüeñal.
+
+    Dentro de ``reparto`` cuenta los puestos de ese reparto: 15 en ``4+2`` y ``3+3``, 16 en ``4+3``.
+    """
+    escenarios, _ = cuadrante._calcular_escenarios(
+        datos.load(cuadrante.COSTES_LABORAL), datos.load(cuadrante.VALIDACION_SUP08)
+    )
+    caso = escenarios[plazo.ESCENARIO]
+    rol = caso["roles"]["ciguenal"]
+    caso["roles"]["ciguenal"] = cuadrante.nomina_rol(
+        sum(diseno.DOTACION[g] for g in diseno.GRUPOS_CIG),
+        rol["horas_relevo_presencial"],
+        rol["horas_puesto_abierto"] / rol["puestos_turno"],
+        rol["horas_contratadas"] / rol["personas_nomina"],
+        caso["ausencia"],
+    )
+    return cuadrante._nominativo(caso, prog.construir_calendario_anual_2025()), caso["ausencia"]
+
+
 def _con_tercer_relevista(caso, habilitacion):
     """Conserva los tres relevistas por turno de las dos zonas y su nómina de partida.
 
@@ -309,6 +344,7 @@ ESCENARIOS = {
     "3+3_dos_relevistas": (PROPUESTO, ZONAS, None, True),
     "3+3_tercero_solo_op20": (PROPUESTO, ZONAS, "op20", True),
     "3+3_tercero_ambas_zonas": (PROPUESTO, ZONAS, "ambas", True),
+    "4+3": ((4, 3), ZONAS, None, True),
 }
 ZONAS_TERCERO = {None: (), "op20": (ZONA_20,), "ambas": ZONAS}
 GRUPO_TERCERO = {"op20": ZONA_20.lower(), "ambas": GRUPO_COMUN}
@@ -316,9 +352,9 @@ GRUPO_TERCERO = {"op20": ZONA_20.lower(), "ambas": GRUPO_COMUN}
 
 def bajas_y_relevos(tarea):
     """Bajas, cesiones y huecos de relevo de un escenario, con el sorteo de los relevistas vigentes."""
-    clave, bajas = tarea
+    clave, caudales = tarea
     zonas, cedentes, habilitacion, termica = ESCENARIOS[clave]
-    ausencias = ensayo_ausencias(zonas, bajas)
+    ausencias = ensayo_ausencias(zonas, caudales)
     cuenta = Counter()
 
     def sostiene(faltan, grupos):
@@ -354,12 +390,13 @@ def bajas_y_relevos(tarea):
             "hueco_de_relevo_en_algun_grupo": any(huecos.values()),
         })
 
-    with reparto(zonas):
+    with reparto(zonas), patch.dict(rel.SERVIDOS, {GRUPO_COMUN: set(ZONAS)}):
         caso = _con_tercer_relevista(rel.calcular(), habilitacion)
         resultado = rel.bajas_relevistas(
             caso,
             observador=observar,
             cesiones=prog.preparar_cesiones(ausencias, cedentes=cedentes, exigir_termica=termica),
+            titulares=cuadrante_titulares()[0],
         )
     turnos = resultado["replicas"] * prog.construir_calendario_anual_2025()["turnos_anuales"]
     grupos = {
@@ -407,7 +444,7 @@ def main():
             }
             datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
         informe["contraste_recorridos"] = contraste_recorridos(informe["caudales"]["recorridos"])
-        tareas = [(c, informe["caudales"]["bajas"]) for c in ESCENARIOS]
+        tareas = [(c, informe["caudales"]) for c in ESCENARIOS]
         informe["bajas_y_relevos"] = dict(pool.map(bajas_y_relevos, tareas))
     datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
     print(informe["contraste_recorridos"], flush=True)

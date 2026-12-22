@@ -772,12 +772,16 @@ usa el tránsito más 2 días y, ante una parada imprevista del cliente final, p
 proveedor guardar la mercancía salvo la que ya viaja. ZF tampoco cambia lo que está en
 tránsito. Con cualquiera de esos plazos, los envíos de las primeras 24–48 h ya son
 firmes, así que las 6–8 h de la regla anterior resultan más exigentes que lo habitual en
-estos manuales. **Revisión de contingencia:** el [plan único de emergencias](criterio-modelado-evaluacion.md#plan-único-de-emergencias-y-contingencias-iatf-16949-6123)
-funciona asumiendo como firmes las primeras `24–48 h` de envíos (recibiéndolos en
-`ALM-ENT` y las cuatro esperas de pesados del patio y reteniendo en origen los envíos
-posteriores a esa ventana); el aviso en `6–8 h` queda como objetivo de comunicación
-temprana, no como condición obligatoria de cancelación. Las órdenes pueden transmitirse
-con el formato
+estos manuales. **Revisión de contingencia:** en los casos calculados con respaldo
+(`OP-20` con `OP-20-RES` y `TAP-03` con `CUL-03`), el
+[plan único de emergencias](criterio-modelado-evaluacion.md#plan-único-de-emergencias-y-contingencias-iatf-16949-6123)
+absorbe los envíos firmes en tránsito (`24–48 h`) en `ALM-ENT` y las cuatro esperas
+de pesados del patio (hasta `3` remolques en `TAP-03` 48 h con respaldo, frente a `7`
+sin respaldo que exceden las `4` esperas), reteniendo en origen los envíos posteriores;
+el aviso en `6–8 h` queda como objetivo de comunicación temprana. Para el caso distinto
+de falta de preformas (corte de suministro), el `661/673` de la prueba conjunta conserva
+el perfil nominal de entregas y el traslado a `ALM-PT` queda pendiente de balance conjunto.
+Las órdenes pueden transmitirse con el formato
 [VDA 4984](https://www.vda.de/en/news/publications/publication/4984---data-transfer-of-delivery-instructions-v3.0-2022-03).
 
 El horario de cinco citas no cambia. En marcha normal, la entrega que cubre el
@@ -900,28 +904,38 @@ asigna la devolución a quien tenga a su cargo el transporte, así que se
 incluye en ese contrato. El balance no ensaya viajes sin retirada. En el pico,
 26 vacíos sin recoger superarían el espacio (661 + 26 frente a 673).
 
-**Traslado de vacíos de terminado a `ALM-PT` (activado tras la prueba conjunta).**
-Los `603` bastidores vacíos de producto terminado ocupaban `ALM-ENT`, mientras
-`ALM-PT` emplea como máximo `811` de sus `1.620` huecos por familia (`2.427`
-huecos libres totales). Como la [prueba conjunta](criterio-modelado-evaluacion.md#prueba-conjunta-22-años-simulados)
+**Traslado de vacíos de terminado a `ALM-PT` (adoptado en principio tras la prueba conjunta, pendiente de balance y de carga de retráctiles).**
+Los `603` bastidores vacíos de producto terminado ocupaban `ALM-ENT` (donde solo
+quedaban `12` posiciones libres en la base previa), mientras `ALM-PT` emplea como
+máximo `811` de sus `1.620` huecos por familia (`2.427` huecos libres totales).
+Como la [prueba conjunta](criterio-modelado-evaluacion.md#prueba-conjunta-22-años-simulados)
 (`prueba-conjunta-u45.json#/casos/preformas_2x48h_4+3_s20263021`) **no cubre dos
 cortes de preformas de `48 h`** (`129` cigüeñales sin liberar, margen `−16,56 h`),
-**se activa el traslado** de los `603` vacíos a una zona físicamente separada de
-`ALM-PT`:
+se adopta en principio trasladar los `603` vacíos a una zona físicamente separada
+de `ALM-PT`, condicionado a confirmar dos puntos antes de su ejecución:
 
-- *Espacio y existencias:* trasladar los `603` vacíos deja más de `1.800` huecos
-  libres en `ALM-PT` y libera `603` posiciones en `ALM-ENT`. La estimación
-  inicial de añadir `30–40` bastidores de preformas por familia (`360–480`
+- *Espacio, existencias y balance de reposición:* trasladar los `603` vacíos deja
+  más de `1.800` huecos libres en `ALM-PT` y libera `603` posiciones en `ALM-ENT`.
+  La estimación inicial de `30–40` bastidores de preformas por familia (`360–480`
   piezas; `118.000–157.000 €` a los [precios de referencia](costes-fabricacion.md#precio-de-la-preforma-conformada-a-salida-de-fábrica-nivel-3))
-  recupera por cálculo analítico unas `17,6 h` y lleva el margen a `~+1 h`,
+  recupera por cálculo analítico `13,2–17,6 h` (`2 × 360..480 / 54,5`, suponiendo
+  reposición completa entre cortes) y deja el margen en `−3,4` a `+1,1 h`,
   insuficiente para cubrir además la cota semanal de `20,9 h`. Para no perder
   admisión en los dos cortes harían falta unos **`114` bastidores por familia**
-  (confirmación de balance de reposición y eventuales años simulados adicionales
-  sujetos a aprobación).
-- *Carga de retráctiles:* con `2+2` retráctiles tripuladas (`colas-manutencion-u45.json`),
-  `ALM-ENT` trabaja al `64,35 %` y `ALM-PT` al `44,99 %` ([servicio de manutención](servicio-manutencion.md)).
-  Mover los vacíos de terminado a `ALM-PT` descarga el almacén más exigido y
-  desplaza esa carga a la zona con `~40 pp` de margen bajo el umbral del `85 %`.
+  bajo cortes de `25 h` (`25 × 54,5 / 12 ≈ 113,5`; orden de magnitud **`~448.000 €`**
+  a precios base) o **`~123` bastidores/familia** bajo las `27,1 h` del balance
+  `S4`. La cifra definitiva exige recalcular conjuntamente el balance de reposición
+  con cortes y envíos firmes (y cualquier año simulado adicional requiere aprobación).
+- *Carga de retráctiles (límite crítico a verificar):* en la base actual con `2+2`
+  retráctiles tripuladas (`colas-manutencion-u45.json`), `ALM-ENT` trabaja al
+  `64,35 %` y `ALM-PT` al `44,99 %` ([servicio de manutención](servicio-manutencion.md)).
+  Sin embargo, [`dimensionar_intralogistica_u45.py`](../scripts/simulacion/dimensionar_intralogistica_u45.py)
+  asigna `150.000` ciclos/año de retornables a `ALM-ENT` y otros `150.000` a
+  `ALM-PT`: trasladar esa carga adicional a `ALM-PT` elevaría la ocupación teórica
+  de sus dos retráctiles al **`87,17 %`** (por encima del umbral del `85 %` antes
+  de pausas y averías). Por ello, el traslado queda condicionado a recalcular las
+  misiones y comprobar una redistribución de las cuatro retráctiles, sus cruces y
+  relevos.
 - *Cruces y limpieza:* evita cruzar `TRUNK-DIV-W` con vacíos procedentes de
   `OP-OUT`, y exige segregar físicamente y señalizar la zona de vacíos
   (inspección y acondicionamiento) respecto al producto terminado limpio para
@@ -1196,11 +1210,11 @@ añadir hasta dos muestras al año sobre la misma cabina y el mismo técnico por
 
 **Primera pieza buena en la apertura del domingo (`22:00`).** Sobre las `4.794 h/año`
 efectivas, la CMM conserva `1.253,5 h/año` libres (`26,15 %`) y el técnico dispone
-de `364,9 h/año` de reserva de eventos dentro del `15 %` ya computado (`41,64 %`
-libre total). En las `53` aperturas anuales, medir en CMM una primera pieza por
+del `15 %` de reserva para blancos, arranques y calibraciones sobre las `2.432,96 h/año`
+periódicas (`364,9 h/año` en `metodo-humano-sup03.json#/laboratorio_sup03/carga_humana_total`,
+con `41,64 %` libre total). En las `53` aperturas anuales, medir en CMM una primera pieza por
 familia (`300 + 300 + 240 s = 14 min` de CMM y `5,7 min` de técnico por apertura)
-consume solo `12,4 h/año` de CMM (`74,11 %` total) y `5,0 h/año` de técnico,
-completamente absorbible junto a los blancos diarios de `EXT-AL` y `EXT-FE`. En
+consume solo `12,4 h/año` de CMM (`74,11 %` total) y `5,0 h/año` de técnico. En
 cambio, pasar por la única CMM la primera pieza simultánea de las `64` máquinas
 CNC al abrir requeriría `4,5–5,0 h` y bloquearía el arranque. Por ello, el
 arranque por máquina se libera con verificación en puesto (calibres/utillajes de
@@ -1208,6 +1222,8 @@ arranque por máquina se libera con verificación en puesto (calibres/utillajes 
 primeras piezas de apertura por familia/etapa crítica (`3–6` piezas, `14–28 min`
 de CMM) y atiende con prioridad las verificaciones tras cambio de herramienta o
 avería ([calidad del proceso](rutas-fabricacion.md#capacidad-de-proceso-primera-pieza-buena-y-contención)).
+La secuencia exacta minuto a minuto con los blancos diarios de `EXT-AL` y `EXT-FE`
+y la llegada de las primeras muestras queda pendiente de definir en el plan de control.
 
 #### Retención de auditorías
 
@@ -1259,7 +1275,7 @@ constr.), con `Komatsu GPM320`, **`5N/5N · 3,60 m`** (`ALM-PT` `3.956,04 m²`,
 `ALM-ENT` `1.204,16 m²`), `4` plazas (`48` pz) en `WIP-CIG-1` y `WIP-CIG-2B`
 (`60 min`, `3` cestas = `108` pz en `40 m²`).
 
-- **Elevación de fresa en `OP-30/40/50` (encaje en `U-45-COM`):** las cuatro `GPM320` ocupan el bloque `39,2 × 8,68 m` (`x = 79,6–118,8 m`, `y = 101,5–110,18 m`), lindando al sur con el troncal `TRUNK-CIG-M` (`6,0 m`). Se prevén **dos plumas giratorias de columna de `250 kg` con polipasto eléctrico**, una por cada par de máquinas (`19,6 m` por par). Al situar cada columna en el pasillo intermedio de `3,0 m` entre los dos cuerpos del par (`1,5 + 1,5 m` de bandas laterales) y en la línea media de profundidad, el alcance horizontal hasta el centro de cada máquina es de `4,90 m` (`≤ 5,0 m` del brazo consultado), sin invadir `TRUNK-CIG-M` (aparcando el brazo paralelo al bloque fuera de uso). Como la `GPM320` mide `3,05 m` de alto y el brazo del [modelo Vetter de 5,0 m](https://www.ttools-shop.de/produkt/vetter-krantechnik-250kg-50m-saeulenschwenkkran-ps-verbundanker-system-elektrokettenzug/) queda a `2,5 m`, se requiere columna más alta o acceso frontal a la puerta de cambio de fresa. El anclaje químico sin zapata exige hormigón `C20/25` de al menos `170 mm`, requisito trasladado al proyecto de solera (espesor aún no definido).
+- **Elevación de fresa en `OP-30/40/50` (encaje en `U-45-COM`):** las cuatro `GPM320` ocupan el bloque `39,2 × 8,68 m` (`x = 79,6–118,8 m`, `y = 101,5–110,18 m`), lindando al sur con el troncal `TRUNK-CIG-M` (`6,0 m`). Se prevén **dos plumas giratorias de columna de `250 kg` con polipasto eléctrico**, una por cada par de máquinas (`19,6 m` por par), con la columna en el pasillo intermedio de `3,0 m` entre cuerpos (`1,5 + 1,5 m`). Desde la línea media de profundidad (`y = 105,84 m`), el alcance horizontal hasta el **centro geométrico** de cada máquina es de `4,90 m` (`≤ 5,0 m` del brazo consultado), pero **no demuestra alcance hasta los dos husillos** de la `GPM320` (pendiente del plano de máquina del fabricante) y el brazo de `5,0 m` sobresaldría `0,66 m` sobre `TRUNK-CIG-M` (`4,34 m` al borde sur) al girar hacia el pasillo, por lo que se exige **tope mecánico de giro o retranqueo de columna `≥ 0,66 m` al norte** y comprobar la huella del pie de columna. Como la `GPM320` mide `3,05 m` de alto y el brazo del [modelo Vetter de 5,0 m](https://www.ttools-shop.de/produkt/vetter-krantechnik-250kg-50m-saeulenschwenkkran-ps-verbundanker-system-elektrokettenzug/) queda a `2,5 m`, se requiere columna más alta o acceso frontal a la puerta de cambio de fresa. El anclaje químico sin zapata exige hormigón `C20/25` de al menos `170 mm`, requisito trasladado al proyecto de solera (espesor aún no definido).
 
 ### Intralogística, unidades de transferencia y encaje comercial compactado
 

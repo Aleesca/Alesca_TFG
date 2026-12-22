@@ -93,7 +93,7 @@ no sustituye la selección funcional ni acredita su aptitud.
 | `OP-120` | 3 | Lavado dirigido a alta presión de galerías y secado. LPW ofrece soluciones adaptadas. [Catálogo LPW](https://www.lpw-reinigungssysteme.de/data/uploads/downloads/LPW-More-than-Cleaning.en.pdf). | Equipo que acredite ≤1,5 mg en galerías, ciclo y consumos por receta. |
 | `OP-130` | 2 | CEMB ZBK200-TA, comparador de equilibrado automático. El catálogo distingue la ZBK200/G/TT (p. 3) y la AWS-K con taladrado radial (p. 5). Esta última acredita el método en la gama, sin demostrarlo para la ZBK200-TA. [Gama CEMB](https://www.cemb.com/en/industry/balancing-machines-for-special-purpose/crankshafts/) · [Catálogo](https://www.kmc.se/wp-content/uploads/2025/05/CEMB_Crankshafts.pdf). | Corrección radial y repetibilidad a 15 g·mm por plano con la pieza real, ciclo, aspiración seca y acometidas del modelo ofertado. |
 | `SUP-03` | Por dimensionar | ZEISS CONTURA para medición. Pall/Leica PCCL y PCCXL para extracción por enjuague a presión, con cuerpos de 2.095 × 911 × 2.304 y 2.495 × 1.215 × 2.662 mm, respectivamente. La cabina usa disolvente presurizado recirculado y requiere alimentación eléctrica y salida de extracción. [ZEISS](https://qualityforum.zeiss.com/migration/images/4521_1758ceda87d840003bcdc02d5524183a.pdf) · [Pall/Leica, p. 2](https://www.pall.com/content/dam/pall/industrial-manufacturing/literature-library/non-gated/PCC-LEICA%20datasheet%20(2).pdf). | Volumen de medida y apertura de extracción con útiles, control ambiental, rugosimetría, circuitos de extracción dedicados para Al y Fe con blanco verificado, filtrado, secado, balanza y análisis de partículas. |
-| `SUP-05-06` | Reserva conceptual (3 circuitos) | KNOLL CA 100, ejemplo de centrífuga de baño auxiliar, hasta 80 l/min de emulsión o 60 l/min de aceite. La ficha publica versión de 11 kW y 2.309 mm de alto o de 15 kW y 2.366 mm, planta de cuerpo de 817 × 790 mm y cotas L1/B1 ampliadas de 1.017 × 1.230 mm y capacidad por carga de lodo de 4,2 kg o 4 l. [Sistemas centrales](https://www.knoll-mb.de/fileadmin/Home/Zentralsysteme/KNOLL-Data-sheet-Central-systems-Overall-brochure-EN.pdf) · [CA 100, p. 4](https://www.knoll-mb.de/fileadmin/Home/Einzelanlagen/Filteranlagen/Fluessigkeitszentrifuge_CA_100/KNOLL-Data-sheet-Filter-system-Fluid-centrifuge-CA100-EN.pdf). | **Separación obligatoria en tres circuitos independientes** para que una avería o contaminación no pare más de una familia: (1) taladrina de aluminio (`CUL-01`, `TAP-01`), (2) taladrina de acero (`OP-20`, `OP-30–50`, `OP-60/110`, `OP-100`) y (3) aceite de rectificado CBN (`OP-90`, y `OP-95` si se activa). Depósitos, filtración dedicada, transporte de virutas/lodos y tiempo de regeneración (≥ 5 min) corresponden al proyecto de instalaciones. |
+| `SUP-05-06` | Reserva conceptual (3 circuitos) | KNOLL CA 100, ejemplo de centrífuga de baño auxiliar, hasta 80 l/min de emulsión o 60 l/min de aceite. La ficha publica versión de 11 kW y 2.309 mm de alto o de 15 kW y 2.366 mm, planta de cuerpo de 817 × 790 mm y cotas L1/B1 ampliadas de 1.017 × 1.230 mm y capacidad por carga de lodo de 4,2 kg o 4 l. [Sistemas centrales](https://www.knoll-mb.de/fileadmin/Home/Zentralsysteme/KNOLL-Data-sheet-Central-systems-Overall-brochure-EN.pdf) · [CA 100, p. 4](https://www.knoll-mb.de/fileadmin/Home/Einzelanlagen/Filteranlagen/Fluessigkeitszentrifuge_CA_100/KNOLL-Data-sheet-Filter-system-Fluid-centrifuge-CA100-EN.pdf). | Separación por tipo de fluido y material según [circuitos de fluidos](#circuitos-de-fluidos-de-corte-y-rectificado). Depósitos, filtración dedicada, transporte de virutas/lodos y tiempo de regeneración (≥ 5 min) corresponden al proyecto de instalaciones. |
 
 ## Estanterías y manutención
 
@@ -154,9 +154,11 @@ el `60 %` de esos casos duró dos días o más.
 Se adopta la **separación física en tres circuitos independientes** dentro de
 `SUP-05-06`: (1) taladrina de aluminio (`CUL-01`, `TAP-01`), (2) taladrina de
 acero (`OP-20`, `OP-30–50`, `OP-60/110`, `OP-100`) y (3) aceite de rectificado
-CBN (`OP-90`, más `OP-95` si se activa). Así una avería de bomba, filtración o
-contaminación del baño afecta como máximo a una familia y evita mezclar virutas
-de aluminio, acero y lodo CBN.
+CBN (`OP-90`, más `OP-95` si se activa). Esta segregación evita mezclar virutas
+de aluminio, acero y lodo CBN y evita que un fallo pare toda la planta; como
+`CUL-01` y `TAP-01` comparten taladrina de aluminio, el proyecto de instalaciones
+debe dotar de ramales aislables y bombeo redundante a ese circuito si se exige
+que un fallo en aluminio no afecte a la vez a culata y tapa.
 
 ### Protección ante corte eléctrico y orden de recuperación
 

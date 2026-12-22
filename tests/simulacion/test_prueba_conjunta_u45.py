@@ -27,6 +27,56 @@ def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez(monkeypat
     assert min(p[3] for p in hechas) == pytest.approx(inicio + duracion)
 
 
+def _fila(**cambios):
+    """Año que cumple todas las condiciones de la aceptación conjunta, salvo ``cambios``."""
+    return {
+        "margen_h": conjunta.COTA_SEMANAL_H + 0.01,
+        "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
+        "cabe_almacen": True,
+        "alm_ent": {"liberados_min_culata": 0, "liberados_min_tapa": 5, "ocupados_max_conjunto": 661},
+        **cambios,
+    }
+
+
+def test_la_cota_semanal_sale_del_registro_de_paradas():
+    assert conjunta.COTA_SEMANAL_H == 20.9
+
+
+@pytest.mark.parametrize(
+    ("cambios", "esperado"),
+    [
+        ({}, True),
+        ({"margen_h": conjunta.COTA_SEMANAL_H}, False),
+        ({"margen_h": None}, False),
+        ({"deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 1}}, False),
+        ({"cabe_almacen": False}, False),
+        ({"alm_ent": {"liberados_min_culata": 40, "liberados_min_tapa": -1}}, False),
+    ],
+)
+def test_la_aceptacion_conjunta_exige_todas_las_condiciones(cambios, esperado):
+    assert conjunta.acepta(_fila(**cambios)) is esperado
+
+
+def test_4_3_admite_una_baja_en_cada_zona_unida_pero_no_dos_en_la_misma():
+    ausencias = conjunta.ensayo_ausencias((4, 3))
+    op20, op30 = conjunta.personal.ZONAS
+    sostiene = {k: c["sostiene_admision"] for k, c in ausencias["casos"].items()}
+    assert sostiene["referencia"]
+    assert sostiene[f"{op20}=1"] and sostiene[f"{op30}=1"] and sostiene[f"{op20}=1,{op30}=1"]
+    assert not sostiene[f"{op20}=2"] and not sostiene[f"{op30}=2"]
+    assert {z: ausencias["tolerancia_individual_bajas"][z] for z in (op20, op30)} == {op20: 1, op30: 1}
+
+
+def test_con_menos_disponibilidad_cul03_respalda_menos_a_tap03():
+    parque = conjunta.piloto._entradas()[1]
+
+    def parada_s(disponibilidad):
+        paradas = conjunta.paradas_emergencia("TAP03_48h_con_CUL03", parque, disponibilidad)
+        return sum(p[3] for p in paradas["paradas_fijadas"])
+
+    assert parada_s(None) < parada_s(conjunta.EXIGENTE) < conjunta.AVERIA_TAP03_H * 3600
+
+
 @pytest.mark.parametrize(
     ("margenes", "elegido", "usado"),
     [
@@ -39,15 +89,13 @@ def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez(monkeypat
 )
 def test_solo_se_pasa_al_reparto_siguiente_si_falla_el_anterior(margenes, elegido, usado):
     filas = [
-        {
-            "caso": caso,
-            "deficit_liberadas": {"CIG": 0},
-            "cabe_almacen": True,
+        _fila(
+            caso=caso,
             # Al 99,6 % todos cumplen: basta un año al 98 % para rechazar el reparto.
-            "margen_h": 50.0
+            margen_h=50.0
             if caso["a_t"] > conjunta.EXIGENTE
             else margenes[conjunta.personal.nombre(caso["zonas"])] + (caso["semilla"] != 20263021),
-        }
+        )
         for caso in conjunta.casos_base()
     ]
     eleccion = conjunta.elegir(filas)

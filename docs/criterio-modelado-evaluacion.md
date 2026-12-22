@@ -1045,38 +1045,53 @@ liberar los tres cupos, caber en `ALM-ENT` (balance vigente, `673` posiciones) y
 superar las `20,9 h` de cota semanal.
 
 - **Bloque base (18 años: `4+2`, `3+3` y `4+3` × `99,6 %` y `98,0 %` × semillas `20263019`, `20263021`, `20263041`):**
-  en los 18 años `ALM-ENT` alcanza como máximo `661/673` posiciones. Al `99,6 %`
-  los tres repartos cumplen (`35,22–47,91 h`, resto de `14,32–27,01 h` sobre
-  `20,9 h`). Al `98,0 %` (caso exigente), `4+2` incumple las tres semillas
-  (`−129,32` a `−80,87 h`, `4.021–6.941` piezas sin liberar) y `3+3` no alcanza
-  la cota semanal en ninguna semilla (`−13,68` a `4,09 h`, con `339` piezas sin
-  liberar en `20263021`), en ambos casos limitado por la atención en cigüeñal
-  (sobre todo `OP-30–50/100`). **`4+3` es el único reparto que cumple los seis
-  años (`#/eleccion`):** deja `39,85–47,91 h` al `99,6 %` (`18,95–27,01 h` de
-  resto para cambios de herramienta) y `22,01–42,43 h` al `98,0 %`
-  (`1,11–21,53 h` de resto sobre `20,9 h` en la semilla crítica `20263021`).
+  en los 18 años `ALM-ENT` alcanza como máximo `661/673` posiciones y en los seis
+  años de `4+3` todas las existencias liberadas mínimas son positivas (`≥ 34`
+  bastidores). Al `99,6 %` los tres repartos cumplen (`35,22–47,91 h`, resto de
+  `14,32–27,01 h` sobre `20,9 h`). Al `98,0 %` (caso exigente), `4+2` incumple
+  las tres semillas (`−129,32` a `−80,87 h`, `4.021–6.941` piezas sin liberar) y
+  `3+3` no alcanza la cota semanal en ninguna semilla (`−13,68` a `4,09 h`, con
+  `339` piezas sin liberar en `20263021`), en ambos casos limitado por la atención
+  en cigüeñal (sobre todo `OP-30–50/100`). **`4+3` es el único reparto que cumple
+  los seis años (`#/eleccion`):** deja `39,85–47,91 h` al `99,6 %` (`18,95–27,01 h`
+  de resto para cambios de herramienta) y `22,01–42,43 h` al `98,0 %` (`1,11–21,53 h`
+  de resto en las tres semillas, con solo **`1,11 h`** en la crítica `20263021`,
+  por debajo de los `4,6 h` de variación discreta documentados entre ensayos, por
+  lo que cumple la regla pero sin holgura distinguible del límite ni apenas margen
+  para cambios de herramienta al `98,0 %`).
 - **Emergencias (4 años sobre `4+3`, semilla `20263021` al `98,0 %`, base `22,01 h`):**
   - `OP-20` con cambio de torno en `8 h` (`OP20_cambio_8h_4+3_s20263021`): libera
-    los cupos con `22,02 h` (`+1,12 h` sobre `20,9 h`, `ALM-ENT` `661/673`).
-  - Corte eléctrico de `1 h` (`corte_electrico_1h_4+3_s20263021`, sin tiempo de
-    rearranque por falta de dato): libera los cupos con `17,65 h` (`−3,25 h`
-    frente a la cota semanal; caída de `4,4 h`, del orden de la variabilidad
-    entre ensayos).
+    los cupos con `22,02 h` (`+1,12 h` sobre `20,9 h`, indistinguible de la base
+    por variabilidad discreta; `ALM-ENT` `661/673`).
+  - Corte eléctrico de `1 h` (`corte_electrico_1h_4+3_s20263021`, solo parque de
+    proceso y sin tiempo de rearranque por falta de dato): libera los cupos pero
+    **no cubre la cota semanal** (`17,65 h`, `−3,25 h` frente a `20,9 h`; caída
+    de `4,4 h`, del orden de la variabilidad entre ensayos).
   - `TAP-03` parada `48 h` con apoyo de `CUL-03` (`TAP03_48h_con_CUL03_4+3_s20263021`,
     modelada como `23,0 h` equivalentes con `62 %` de respaldo): libera los
-    cupos pero con `−15,11 h` (`ALM-ENT` `663/673`), porque al `98 %` tapa no
-    absorbe la cola antes de agosto y el vaciado previo sube de `19,7` a `42,5 h`.
+    cupos pero **no cumple ni margen ni almacén** (`−15,11 h`, `ALM-ENT`
+    `663/673` con **rotura de `−73` bastidores de tapa** en `liberados_min_tapa`,
+    por lo que `−15,11 h` es optimista al suponer material disponible; al `98 %`
+    tapa no absorbe la cola antes de agosto y el vaciado previo sube de `19,7` a
+    `42,5 h`).
   - Dos cortes de preformas de `48 h` (`preformas_2x48h_4+3_s20263021`, `25 h`
     sin admisión por corte): **no se cubren** (`129` cigüeñales sin liberar,
-    margen `−16,56 h`, `ALM-ENT` `661/673`).
-- **Límites del ensayo:** en `3+3` no se modela la ayuda del tercer relevista;
-  en `TAP-03` el `62 %` de respaldo en `CUL-03` corresponde al `99,6 %` (al
-  `98 %` sería `~54 %` y `26,2 h`); el corte eléctrico no añade tiempos de
-  rearranque; y en varios años al `98 %` se supera la cota antigua de `300`
-  culatas de `ALM-ENT` aunque el balance conjunto vigente (`673` posiciones)
-  cierra. El tiempo real admisible para cambios de herramienta gastada queda
-  acotado por el resto sobre `20,9 h` (`18,95–27,01 h/año` al `99,6 %`;
-  `1,11–21,53 h/año` al `98,0 %`).
+    margen `−16,56 h`; el `661/673` guardado en `alm_ent` evalúa entregas
+    nominales sin los cortes, no el almacén durante el desabastecimiento).
+- **Límites del ensayo:** (1) al cambiar la nómina entre `3+3` y `4+3`, los sorteos
+  de ausencias de otros roles no quedan emparejados (`107` vs `89` turnos con
+  bajas de mantenimiento en `20263041` al `98 %`), por lo que la selección de
+  `4+3` sigue la regla del plan pero no aísla causalmente todo el efecto; (2) en
+  `3+3` no se modela la ayuda del tercer relevista, en `4+3` las bajas usan una
+  cota conservadora y no se simulan bajas de relevistas; (3) en `TAP-03` el `62 %`
+  de respaldo en `CUL-03` corresponde al `99,6 %` (al `98 %` sería `54,49 %` y
+  `26,20 h`, más exigente); (4) el corte eléctrico solo detiene las máquinas de
+  proceso (sin `SUP-03`, AGV ni tiempos de rearranque); y (5) en varios años al
+  `98 %` se supera la cota antigua de `300` culatas de `ALM-ENT` y la autonomía
+  de tapa baja hasta `34` bastidores (`~7,5 h`), aunque el balance conjunto de
+  posiciones (`673`) cierre en los seis años base de `4+3`. El tiempo real
+  admisible para cambios de herramienta gastada queda acotado por el resto sobre
+  `20,9 h` (`18,95–27,01 h/año` al `99,6 %`; `1,11–21,53 h/año` al `98,0 %`).
 
 #### Averías largas en `OP-20` y `TAP-03`
 
@@ -1145,7 +1160,7 @@ instalado, equipado y con el programa y los útiles preparados, y debe hacer pie
 forma periódica. Para repartir el desgaste y comprobar que ambos funcionan se propone
 **alternar los dos tornos por semanas** (uno produciendo y otro preparado, criterio `50:50`
 de [Plant](https://www.plant.ca/features/155631) para equipos con reserva), compatible con
-el reparto `3+3` de cigüeñal ([recorridos y personal](dimensionado-plantilla.md#recorridos-y-salida-al-aseo)). La
+el reparto `4+3` seleccionado en cigüeñal ([recorridos y personal](dimensionado-plantilla.md#recorridos-y-salida-al-aseo)). La
 [guía RCM de la NASA](https://nasa.gov/wp-content/uploads/2023/06/nasa-rcmguide.pdf)
 (§3.3.1.1) recoge esas pruebas para descubrir fallos ocultos en equipos que casi no
 trabajan. La frecuencia la fija el plan de mantenimiento.
@@ -1192,17 +1207,19 @@ Se consolidan en un único marco las respuestas ante fallos de equipos clave,
 suministros comunes, falta de personal y cortes de preformas. Fuera del horario
 diurno (`08:00–16:00`), el **coordinador de turno** ejerce la primera autoridad
 de contención y activa el escalado a Dirección de planta, Mantenimiento,
-Calidad o Planificación/Compras según el alcance.
+Calidad o Planificación/Compras según el alcance. Los plazos internos de
+diagnóstico y reacción (`≤ 15 min`, `≤ 30 min`, `≤ 1 h`) son objetivos
+operativos propios del plan, sin fuente externa publicada.
 
 | Incidencia | Quién decide y escala | Plazo de decisión / activación | Qué se protege primero y respuesta |
 | --- | --- | --- | --- |
 | Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | Diagnóstico en `≤ 1 h`; `OP-20-RES` produciendo piezas buenas en **`< 8 h`** | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. |
-| Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad (+ Compras si `> 50 h`) | Repuestos propios para reparar en `≤ 24 h`; respaldo en `CUL-03` listo en **`< 8 h`**; aviso a lavado externo si reparación prevista `> 50 h` | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar hasta el `62 %` de tapa a `CUL-03` (cualificado) y activar lavado externo homologado si supera `50 h`. Segunda lavadora solo si `CUL-03` no cumple limpieza. |
+| Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad (+ Compras si `> 24–50 h`) | Repuestos propios para reparar en `≤ 24 h`; respaldo en `CUL-03` listo en **`< 8 h`**; preaviso a lavado externo si supera `24 h` (y activación obligatoria si `> 50 h`) | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar tapa a `CUL-03` (cualificado) y activar lavado externo homologado. Al `98 %`, una parada de `48 h` solo con `CUL-03` no queda cubierta (`−15,11 h` y rotura en `ALM-ENT`). Segunda lavadora solo si `CUL-03` no cumple limpieza. |
 | Fallo de aire comprimido | Coordinador de turno + Mantenimiento | Conmutación automática/inmediata (`< 15 min`) al compresor de reserva | Proteger la continuidad conjunta de las tres familias y la `CMM` (`SUP-03`). Conmutar al compresor de reserva `N+1` ([aire comprimido](inventario-equipos-comerciales.md#aire-comprimido-y-reserva-de-compresores)); si cae la red completa, parada ordenada de CNC y `CMM` antes de bajar de `5,5 bar`. |
-| Corte eléctrico | Coordinador de turno + Mantenimiento + Calidad | Respaldo SAI inmediato (`0 s`); evaluación de lotes térmicos antes de reanudar | Proteger primero controles CNC/PLC/servidores/`SUP-03`, refrigeración y descarga segura de `OP-70`, control/registro térmico de `OP-80` y seguridad/PCI (`OP-90` CBN). Retener piezas templadas sin revenir y cestas interrumpidas; recuperar en el orden fijado en [protección eléctrica](inventario-equipos-comerciales.md#protección-ante-corte-eléctrico-y-orden-de-recuperación). |
-| Fallo de fluidos (`SUP-05-06`) | Coordinador de turno + Mantenimiento + Calidad | Aislamiento inmediato del circuito afectado (`≤ 30 min`) | Proteger las familias no afectadas gracias a los **tres circuitos separados** (taladrina Al, taladrina Fe, aceite CBN). Detener solo las máquinas del circuito averiado, contener fugas/contaminación y verificar calidad/limpieza al reanudar. |
-| Falta de personal (bajas puntuales o causa común) | Coordinador de turno + RR. HH. / Mandos | Reasignación al inicio del turno (`≤ 15 min`); escalado si persiste `> 1` turno | Proteger las estaciones cuello y seguridad térmica (`OP-20/60/110` nunca `< 3` en `3+3`; `OP-70/80/90` solo personal habilitado). Aplicar reservas del rol, cesiones con **competencia verificada** y relevistas habilitados ([plantilla](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia)); si no se cubre la admisión, priorizar la familia más atrasada frente al cupo y programar recuperación en turno o mantenimiento fuera de producción sin incumplir jornada. |
-| Falta de preformas / corte de proveedores | Planificación + Compras + Coordinador de turno | Aviso inmediato al detectar retraso; gestión asumiendo las primeras **`24–48 h` de envíos ya firmes** | Proteger el flujo continuo con la reserva de `ALM-ENT` y la reserva de cliente (`325` bastidores/familia en `ALM-PT`). El plan opera sin exigir cancelación en `6–8 h`: lo firme/en tránsito de `24–48 h` se absorbe en patio/esperas y `ALM-ENT`, reteniendo en origen los envíos posteriores ([regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)). |
+| Corte eléctrico | Coordinador de turno + Mantenimiento + Calidad | Respaldo SAI inmediato (`0 s`); evaluación de lotes térmicos antes de reanudar | Proteger primero controles CNC/PLC/servidores/`SUP-03`, refrigeración y descarga segura de `OP-70`, control/registro térmico de `OP-80` y seguridad/PCI (`OP-90` CBN). Retener piezas templadas sin revenir y cestas interrumpidas; recuperar en el orden fijado en [protección eléctrica](inventario-equipos-comerciales.md#protección-ante-corte-eléctrico-y-orden-de-recuperación). Al `98 %`, un corte de `1 h` libera cupos (`17,65 h`) pero no cubre además la cota semanal completa (`−3,25 h`). |
+| Fallo de fluidos (`SUP-05-06`) | Coordinador de turno + Mantenimiento + Calidad | Aislamiento inmediato del circuito afectado (`≤ 30 min`) | Proteger las líneas no afectadas mediante los **tres circuitos separados** (taladrina Al, taladrina Fe, aceite CBN; con aislamiento por ramal entre `CUL-01` y `TAP-01` si se exige independencia en aluminio). Detener solo el circuito averiado, contener fugas/contaminación y verificar calidad/limpieza al reanudar. |
+| Falta de personal (bajas puntuales o causa común) | Coordinador de turno + RR. HH. / Mandos | Reasignación al inicio del turno (`≤ 15 min`); escalado si persiste `> 1` turno | Proteger las estaciones cuello y seguridad térmica (`OP-20/60/110` nunca `< 3` presentes; `OP-70/80/90` solo personal habilitado). Aplicar reservas del rol, cesiones con **competencia verificada** y relevistas habilitados bajo el reparto `4+3` seleccionado ([plantilla](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia)); si no se cubre la admisión, priorizar la familia más atrasada frente al cupo sin incumplir jornada. |
+| Falta de preformas / corte de proveedores | Planificación + Compras + Coordinador de turno | Aviso inmediato al detectar retraso; distinguir avería propia con envíos firmes (`24–48 h`) de corte de suministro | Proteger el flujo continuo con `ALM-ENT` y la reserva de cliente (`325` bastidores/familia en `ALM-PT`). En averías propias cubiertas (`OP-20`, `TAP-03` con respaldo), lo firme de `24–48 h` se absorbe en patio/esperas y `ALM-ENT`. Ante dos cortes de suministro de `48 h`, la planta actual no los cubre y queda activado en principio el traslado de vacíos a `ALM-PT`, pendiente de balance conjunto ([regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)). |
 
 **Pruebas y revisión periódica (IATF 16949 §6.1.2.3):** el plan debe **probarse
 periódicamente** (conmutación semanal de `OP-20-RES`, pruebas del compresor de
