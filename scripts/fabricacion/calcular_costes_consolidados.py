@@ -136,7 +136,7 @@ def _claves_reparto_uso(e: dict) -> dict:
     cnc_r = e["costes"]["cnc"]["parametros_internos_nivel_1"]["recuento_u45"]
     n_4e = cnc_r["cul_01_a"] + cnc_r["cul_01_cierres"]
     n_12k = cnc_r["cul_01_bruto"] + cnc_r["tap_01"]
-    n_cnc = cnc_r["total_maquinas_activas_4_2a"]
+    n_cnc = cnc_r["total_maquinas_compradas_4_2a"]
 
     plan = e["op"]["cobertura"]["mantenimiento"]["plan_preventivo_estimado"]
     familias_plan = {f["familia"]: f for f in plan["familias"]}
@@ -173,7 +173,7 @@ def _claves_reparto_uso(e: dict) -> dict:
         "cnc_42a": {"cuarto_eje_cul": n_4e, "husillo_12000_cul": cnc_r["cul_01_bruto"],
                     "husillo_12000_tap": cnc_r["tap_01"], "husillo_12000_total": n_12k,
                     "montaje_cul": cnc_r["cul_01_total"], "montaje_tap": cnc_r["tap_01"],
-                    "montaje_cig": cnc_r["op_20_1_activa"], "montaje_total": n_cnc},
+                    "montaje_cig": cnc_r["op_20_1_activa"] + cnc_r["op_20_res_reserva"], "montaje_total": n_cnc},
         "mantenimiento_44": {"horas_preventivo_fuera_turno": h_prev,
                              "vmc_cul": cnc_r["cul_01_total"], "vmc_tap": cnc_r["tap_01"],
                              "tornos_cig": cnc_r["op_20_1_activa"] + esp_parque["OP-100"],
@@ -305,8 +305,10 @@ def _consolidar_bloque_4_2a(e: dict, modo: str, claves: dict, buenas: int) -> di
         "ciguenal": _amort(cap_cig, LIS_COEF_MAX),
         "comun_planta": 0.0,
     }
-    if abs(_r2(sum(amort.values())) - total_target) > 1e-9:
+    ajuste = _r2(total_target - sum(amort.values()))
+    if abs(ajuste) > 0.02:
         raise ValueError(f"4.2a {modo} no concilia con total_conciliado_amortizacion_anual_eur")
+    amort["culata"] = _r2(amort["culata"] + ajuste)  # céntimo de redondear por familia
     amort["total_planta"] = total_target
     return _construir_fila(
         "bloque_4_2a_cnc", "4.2a. Maquinaria CNC general", amort, buenas,
@@ -523,6 +525,7 @@ def _subactividad_maquinaria(e: dict, base_42a: dict, comp_min_42a: dict, comp_m
     a_zf = float(e["op"]["recuento"]["disponibilidad_tecnica_maquina_zf"])
 
     cnc_base = e["costes"]["cnc"]["totales_base"]["familias"]
+    n_op20_res = e["costes"]["cnc"]["parametros_internos_nivel_1"]["recuento_u45"]["op_20_res_reserva"]
     esp_base = {lin["id"]: float(lin["amortizacion_anual_eur"]) for lin in e["costes"]["especial"]["base"]["lineas"]}
 
     def costo_42b_puesto(puesto_id: str, amort_bloque: dict) -> float:
@@ -594,13 +597,15 @@ def _subactividad_maquinaria(e: dict, base_42a: dict, comp_min_42a: dict, comp_m
         for pid, fam, origen, n_act, n_vdi, t_s, fn_cost in estaciones_spec:
             bloque = blk_42a if origen == "4.2a" else blk_42b
             coste = _r2(fn_cost(bloque))
-            n_res = n_act - n_vdi
+            # OP-20-RES se compra pero no trabaja a la vez que OP-20-1.
+            n_fis = n_act + (n_op20_res if pid == "OP-20" else 0)
+            n_res = n_fis - n_vdi
             pesos = {
-                "util_piezas_buenas_eur_ano": coste * (buenas * t_s) / (n_act * h_ano_s),
-                "c1_rechazos_y_destructivas_eur_ano": coste * (rechazos * t_s) / (n_act * h_ano_s),
-                "c2_averias_tecnicas_eur_ano": coste * (n_vdi * (1.0 - disponib)) / n_act,
-                "c3_reserva_fisica_n_menos_1_eur_ano": coste * n_res / n_act,
-                "c4_holgura_ciclo_y_redondeo_eur_ano": coste * (n_vdi * disponib - (entradas * t_s) / h_ano_s) / n_act,
+                "util_piezas_buenas_eur_ano": coste * (buenas * t_s) / (n_fis * h_ano_s),
+                "c1_rechazos_y_destructivas_eur_ano": coste * (rechazos * t_s) / (n_fis * h_ano_s),
+                "c2_averias_tecnicas_eur_ano": coste * (n_vdi * (1.0 - disponib)) / n_fis,
+                "c3_reserva_fisica_n_menos_1_eur_ano": coste * n_res / n_fis,
+                "c4_holgura_ciclo_y_redondeo_eur_ano": coste * (n_vdi * disponib - (entradas * t_s) / h_ano_s) / n_fis,
             }
             if pesos["c4_holgura_ciclo_y_redondeo_eur_ano"] < -1e-9:
                 raise ValueError(f"Holgura negativa en {pid} con A_T={disponib}")
@@ -699,7 +704,7 @@ def _subactividad_maquinaria(e: dict, base_42a: dict, comp_min_42a: dict, comp_m
     reserva_lic = _r2(reserva_veh * lic_veh)
 
     return {
-        "alcance": f"79 máquinas productivas (51 de 4.2a + 28 de 4.2b proceso); base {round(cnc_base['culata']['amortizacion_anual_eur'] + cnc_base['tapa']['amortizacion_anual_eur'] + cnc_base['ciguenal']['amortizacion_anual_eur'] + sum(esp_base[p[0]] for p in estaciones_spec if p[2] == '4.2b'), 2):.2f} €/año.",
+        "alcance": f"80 máquinas (79 productivas y el torno de reserva OP-20-RES; 52 de 4.2a + 28 de 4.2b proceso); base {round(cnc_base['culata']['amortizacion_anual_eur'] + cnc_base['tapa']['amortizacion_anual_eur'] + cnc_base['ciguenal']['amortizacion_anual_eur'] + sum(esp_base[p[0]] for p in estaciones_spec if p[2] == '4.2b'), 2):.2f} €/año.",
         "base_estricto": {
             "vdi_3423_a996": evaluar_capa(base_42a, base_42b, a_vdi),
             "sensibilidad_zf_a980": evaluar_capa(base_42a, base_42b, a_zf),
@@ -1025,10 +1030,6 @@ def _incertidumbres_criticas(e: dict, base_val: dict) -> dict:
                 "capex_eur": op95_capex, "amortizacion_eur_ano": op95_amort,
                 "condicion": e["op"]["ruta_ciguenal"]["nota_superacabado_condicional"],
             },
-            "op20_res_reserva": {
-                "delta_capex_eur": cnc["sensibilidades"]["3_activacion_op20_res"]["delta_capex_eur"],
-                "delta_amort_eur_ano": cnc["sensibilidades"]["3_activacion_op20_res"]["delta_amort_eur_ano"],
-            },
             "amortizacion_fiscal_equipos_42a_42b_base": {
                 "base_12pct_eur_ano": _r2(amort_42a_base + amort_42b_base),
                 "lis_18_anos_eur_ano": _r2(
@@ -1083,7 +1084,7 @@ def _recoger_excluidos_sin_coste_cero(e: dict) -> dict:
             "2_laboral": ["Antigüedad y complementos variables", "SUP-08 P2/P3 (dirección/administración)", "Absentismo sobre a = 0 % (ver sensibilidad en incertidumbres_criticas)"],
             "3_energia": [f"Acometida VMC ({acometida_kw:.0f} kW) y husillos de 4.2a/4.2b", "Baños CUL-03, TAP-03, OP-70, OP-30-50, OP-90, OP-120, OP-130, SUP-03", f"Recarga de {n_veh} AGV/AMR ({recarga_kw:.0f} kW hipótesis)", "Alumbrado, climatización, compresores y fuerza general de U-45/SUP-08"],
             "4_1_emplazamiento_nave": [f"AJD CLM ({ajd_eur:.2f} €)", "Acometidas exteriores, PCI/RSCIEI (RD 164/2025), geotécnico/cimentaciones, tasas OF-02/OF-27, honorarios (Ley 25/2009), notaría/registro del suelo y suelo remanente"],
-            "4_2a_cnc": [f"Puente con apoyo exterior ({n_puentes} uds) y placas base", "Sondas WIPS y TSC", "4.º eje CUL-01-BRUTO si se requiere", "OP-20-RES y descarga/portes"],
+            "4_2a_cnc": [f"Puente con apoyo exterior ({n_puentes} uds) y placas base", "Sondas WIPS y TSC", "4.º eje CUL-01-BRUTO si se requiere", "Descarga y portes"],
             "4_2b_especial": ["OP-95 condicional", "SUP-05-06", f"Software MODUS y curso CMM ({modus_of:.2f}–{modus_li:.2f} €) y renovación anual", "Prensa/pulidora/reactivos metalografía y SEM-EDX", "Lunetas OP-90 (si ausentes), filtrado CBN, pinzas/cunas/inductores/cestas y descarga"],
             "4_3_manutencion": e["costes"]["manutencion"]["excluido_sin_valorar"],
             "4_4_mantenimiento": [

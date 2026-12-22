@@ -1072,8 +1072,9 @@ que a mitad de año ya incumple.
 La segunda opción solo bastaría si toda reparación acabara con seguridad en 24 h y
 las paradas semanales costaran bastante menos que su cota. Nada de eso está
 demostrado. El torno de reserva debe estar instalado, equipado y probado con piezas:
-una plaza vacía no cubre la avería. El año con `OP-20-RES` no se ha simulado, y su
-coste sigue como [partida aparte](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000).
+una plaza vacía no cubre la avería. Su coste está en la
+[inversión de maquinaria](costes-fabricacion.md#complementos-de-las-52-máquinas-nivel-3-12-12-2026).
+El año con `OP-20-RES` no se ha simulado.
 
 **`TAP-03`: repuestos en planta y lavado alternativo.** Una avería de 24 h deja
 `15,85 h`, por encima de las `4,6 h` de las paradas semanales. Se adoptan dos medidas:

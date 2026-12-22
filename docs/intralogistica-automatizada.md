@@ -281,7 +281,7 @@ cabe en el tiempo reservado. Si un apartadero desplaza una entrega o modifica un
 actualizar el grafo, la [secuencia de relevos](costes-manutencion.md) y el
 [servicio](servicio-manutencion.md). En el cierre P08 se adoptan las
 retráctiles tripuladas con relevo compartido como referencia presupuestaria
-(`120.899.412,03 €/año`).
+(`120.918.161,81 €/año`).
 
 
 ## Criterio de dimensionado, márgenes sin apilar y reserva física

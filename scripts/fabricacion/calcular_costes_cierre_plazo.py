@@ -355,7 +355,6 @@ def _modificaciones_y_partidas_condicionadas(e: dict, casos_sin_bajas: list[dict
         "partidas_condicionadas_aparte_no_sumadas": {
             "puente_4_2a_37_uds": inc["puente_4_2a_37_uds"],
             "op95_superacabado_condicional": inc["op95_superacabado_condicional"],
-            "op20_res_reserva": inc["op20_res_reserva"],
             "software_y_curso_modus_sup03": {
                 "desembolso_inicial_eur": [_r2(modus_of["licencias_eur"] + modus_of["formacion_eur"]),
                                            _r2(modus_li["licencias_eur"] + modus_li["formacion_eur"])],

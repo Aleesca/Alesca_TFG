@@ -10,7 +10,7 @@ def test_resultado_publicado_coincide():
     assert publicado == mod.calcular_modelo(mod._leer_entradas())
 
 
-def test_complementos_no_valoran_reserva():
+def test_complementos_amortizan_el_capex_conciliado():
     entradas = mod._leer_entradas()
     complementos = mod.calcular_modelo(entradas)["complementos_4_2a"]
     partidas = complementos["partidas"]

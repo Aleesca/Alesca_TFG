@@ -67,7 +67,7 @@ def _leer_entradas() -> dict:
             "tap_01": u_tap,
             "op_20_1_activa": u_op20,
             "op_20_res_reserva": u_op20_res,
-            "total_maquinas_activas_4_2a": u_vmc + u_op20,
+            "total_maquinas_compradas_4_2a": u_vmc + u_op20 + u_op20_res,
             "superficie_plaza_vmc_u45_m2": round((s_bruto + s_a + s_cierres + s_tap) / u_vmc, 2),
             "superficie_plaza_op20_u45_m2": round(s_op20, 2),
         },
@@ -181,12 +181,12 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
         "configuracion_vmc": intervalo(n_husillo_12000, {
             "husillo_12000": usd(12000 * 0.85, 12000),
         }, "La opción se aplica solo a CUL-01-BRUTO y TAP-01. Sin suplemento de Z: la VF-6/40 cubre la retirada de CUL-01.3 con el parque de 300 mm. Sinfín de serie en la base."),
-        "op20": intervalo(r["op_20_1_activa"], {
+        "op20": intervalo(r["op_20_1_activa"] + r["op_20_res_reserva"], {
             "srp2": usd(7495, 7495),
             "luneta_hidraulica": usd(17588.28, 17588.28),
             "extractor": usd(5295, 6295),
         }, "Contrapunto de serie no se suma de nuevo."),
-        "instalacion": intervalo(r["total_maquinas_activas_4_2a"], {
+        "instalacion": intervalo(r["total_maquinas_compradas_4_2a"], {
             "montaje": {"eur_unidad_min": 1330, "eur_unidad_max": 2 * 1330},
             "puesta_en_marcha": {"eur_unidad_min": 0.5 * 1460, "eur_unidad_max": 1460},
         }, "Sin transporte externo ni grúa de descarga."),
@@ -312,14 +312,9 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
     }
 
 
-def _evaluar_flota(
-    e: dict,
-    coef: Fraction,
-    *,
-    op20_res_activa: bool = False,
-) -> dict:
+def _evaluar_flota(e: dict, coef: Fraction) -> dict:
     r, buenas = e["recuento_u45"], e["programa"]["buenas_por_familia"]
-    n_op20 = r["op_20_1_activa"] + (r["op_20_res_reserva"] if op20_res_activa else 0)
+    n_op20 = r["op_20_1_activa"] + r["op_20_res_reserva"]
 
     def _linea(nombre: str, modelo: str, uds: int, unit: float) -> dict:
         cap = round(uds * unit, 2)
@@ -337,7 +332,7 @@ def _evaluar_flota(
         amort = _amort(cap, coef)
         return {
             "familia": nombre,
-            "unidades_activas": sum(x["unidades"] for x in lineas),
+            "unidades": sum(x["unidades"] for x in lineas),
             "capex_eur": cap,
             "amortizacion_anual_eur": amort,
             "coste_eur_pieza_buena": round(amort / buenas, 2),
@@ -361,7 +356,7 @@ def _evaluar_flota(
         "vida_util_equivalente_anos": round(1.0 / float(coef), 2),
         "familias": fams,
         "total_bloque_4_2a": {
-            "unidades_activas": sum(f["unidades_activas"] for f in fams.values()),
+            "unidades": sum(f["unidades"] for f in fams.values()),
             "capex_eur": round(sum(f["capex_eur"] for f in fams.values()), 2),
             "amortizacion_anual_eur": round(sum(f["amortizacion_anual_eur"] for f in fams.values()), 2),
             "referencia_900000_piezas": "no_aplicable_alcance_parcial_ciguenal",
@@ -375,7 +370,6 @@ def calcular_modelo(e: dict) -> dict:
     espec_sens = {
         "1_periodo_maximo_lis_18_anos": {"coef": LIS_COEF_MIN},
         "2_multiturno_rd_634_2015_art_4_2": {"coef": COEF_MULTITURNO},
-        "3_activacion_op20_res": {"coef": LIS_COEF_MAX, "op20_res_activa": True},
     }
     sensibilidades = {}
     for nombre, kwargs in espec_sens.items():
@@ -388,7 +382,7 @@ def calcular_modelo(e: dict) -> dict:
         }
 
     return {
-        "alcance": "Bloque 4.2a: Maquinaria CNC general (V300000). Base orientativa para 51 máquinas activas nuevas (0 % desc. flota), alcance parcial en cigüeñal (solo OP-20-1), tarifas EUR vivas adoptadas como base neta B2B sin IVA por hipótesis de trabajo; partidas de configuración sin tarifa pública registradas por separado para su estimación Nivel 3.",
+        "alcance": "Bloque 4.2a: Maquinaria CNC general (V300000). Base orientativa para 52 máquinas nuevas, 51 en servicio y el torno de reserva OP-20-RES (0 % desc. flota), alcance parcial en cigüeñal (solo OP-20), tarifas EUR vivas adoptadas como base neta B2B sin IVA por hipótesis de trabajo; partidas de configuración sin tarifa pública registradas por separado para su estimación Nivel 3.",
         "fecha_consulta": FECHA_CONSULTA,
         "parametros_internos_nivel_1": e,
         "totales_base": base,

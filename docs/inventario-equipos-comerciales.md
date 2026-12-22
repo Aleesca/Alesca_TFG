@@ -14,7 +14,7 @@ exacta. Dimensiones en ancho × fondo × alto salvo indicación contraria.
 
 **OP-20.** La línea base aprobada adopta **`1` torno en servicio (`OP-20-1`,
 `82,50 %` nominal sobre `66,908104 s/entrada`, `55,20 s` de ocupación)** + **`1`
-plaza interior de reserva (`OP-20-RES`)** + **`4` plazas (`48` pz) en
+torno de reserva instalado y equipado (`OP-20-RES`)** + **`4` plazas (`48` pz) en
 `WIP-CIG-1`** (`41` pz en parada de `45 min`, `+0,106 %` makespan; en fallo de
 `2.687,067 s` sin flota, déficit máx. `43` pz con `1` torno vs `3` con `2`,
 `saldo = 0`; `buscar_contexto.py --leer data/fabricacion/resultados/contraste-tornos-op20.json --pointer /recuperacion`).
@@ -62,7 +62,7 @@ Las fuentes externas completas constan en `data/fuentes/catalogo.json`.
 
 Las cantidades de esta tabla reflejan el parque comercial aprobado (`U-45-COM`,
 **VDI 3423 + DES**, reloj nominal `66,908104 s/entrada`): `116` puestos base
-más la reserva condicional `OP-95` y la plaza interior de reserva `OP-20-RES`.
+más la reserva condicional `OP-95` y el torno de reserva `OP-20-RES`.
 Respecto al antecedente histórico de `0,85` (`125` puestos), pasan a línea base
 `45` centros `CUL-01` (`8+19+18`), `4` lavadoras `CUL-03`, `5` centros `TAP-01 E1`,
 `1` torno `OP-20-1` en servicio (+ `OP-20-RES`), `3` `OP-60/110`, `4` `OP-90` y `2` `OP-130`.
@@ -82,7 +82,7 @@ no sustituye la selección funcional ni acredita su aptitud.
 | `CUL-03` | 4 | MecWash Maxi 600 / MWX600. | Cribado nominal de cámara en la ficha. Siguen sin oferta el ciclo con cuna, la masa del útil y el plano de instalación. |
 | `TAP-01` | 5 | Escenario 1 (`E1`), con cuatro conjuntos preajustados en ATC (validado DES). Comparador unificado de plataforma **Lagun L2000** (`2.000 × 820 × 820 mm` de serie, cubre `800 × 700 × 500 mm`, opción de husillo `12.000 rpm` para el primer mandrinado a `~9.095 rpm`, sin requerir `18.000 rpm`; `56,08 m² ≤ 64,00 m²`). | Centro compatible con barras, cuna de 8°, amarre estabilizado, cuatro cambios de 12 s y fresa de planeado `Ø114 mm` (`RA200-114R38-13M`, DCX `127 mm`) en posiciones alternas del ATC `BBT40` (`Ø150 mm`). |
 | `TAP-03` | 1 | Lavado acuoso por cestas de cuatro. | Equipo y cuna con receta de 210 s por cesta, consumos y medidas de instalación. |
-| `OP-20` | 1 + 1 res. | Haas ST-30L / CMZ TA Z1100 (`OP-20-1` en servicio + `OP-20-RES` interior). | Referencia de un torno en servicio al 82,50 % nominal + plaza contigua de reserva. Siguen sin cerrar el ciclo ofertado, las tres posiciones de amarre y el cargador. |
+| `OP-20` | 1 + 1 res. | Haas ST-30L / CMZ TA Z1100 (`OP-20-1` en servicio + `OP-20-RES` interior). | Referencia de un torno en servicio al 82,50 % nominal + torno de reserva en la plaza contigua. Siguen sin cerrar el ciclo ofertado, las tres posiciones de amarre y el cargador. |
 | `OP-30–50` | 4 | **Komatsu NTC GPM320** (escalón inmediato superior al GPM240, descartado por volteo de 240 < 248 mm): volteo máximo **Ø320 mm** (`+72 mm` sobre los 248 mm libres de preforma en eje excéntrico), longitud máx. 1.500 mm, 2 husillos, fresa interior Ø330 mm, cuerpo **6,800 × 4,680 × 3,050 m** (60.000 kg; **9,80 × 8,68 m = 85,06 m²** con bandas de estudio de 1,5/2,0 m frente al módulo histórico de 9,5 × 8,0 m). La [ficha de la serie](../data/fabricacion/fuentes/produccion/komatsu-ntc-gpm240-ficha.html) exceptúa a la GPM320 y la GPM240 del cambio de fresa sin grúa. Falta definir el medio de elevación para ese cambio en planta. Comparador europeo multitarea turn-mill: **WFL M35/M40 MILLTURN** (volteo **Ø520 mm**, distancia entre puntos 1.000–2.000 mm). [Komatsu GPM320](https://www.komatsu.com/en-us/products/equipment/machine-tools/crankshaft-processing-machines/gpm320) · [WFL M35](https://www.wfl.at/en/machines/millturn/m30-m30-g-m35-m35-g) · [WFL M40](https://www.wfl.at/en/machines/millturn/m40-m40-g-m40x-m40x-g). | Oferta de equipo que ejecute la secuencia turn-mill con amarre continuo, gálibo real con garras y plano de periféricos. |
 | `OP-60/110` | 3 compartidas | Mollart DrillSprint, 3,000 × 1,500 m para 750 mm de profundidad de taladro, motor de husillo de 7,5 kW y rango Ø2–22 mm con un husillo. Su opción de giro admite hasta Ø72 mm. Widma FLEX OH-900 publica longitudes de 500–900 mm y envolvente máxima Ø210 mm para taladrado de agujeros de aceite. [Mollart, p. 4](https://www.graffmachinetools.com/upload_area/78-baitygundrill/misc/mollart.pdf) · [Widma FLEX OH](https://www.widma.com/product/flex-series-machines/flex-oh-series-flex-machine-for-crankshaft-oil-hole-drilling/). | Cuna, alcance y ciclo de ambos programas. Verificar el acceso a galerías en OP-60, el amarre y los diez taladros de brida en OP-110, y la refrigeración con la configuración ofertada. |
 | `OP-70` | 2 | Inducción con enfriador, tanque de polímero y extracción. [Gama industrial EMA Indutec](https://www.ema-indutec.com/the-company/download/). | Generador, útiles, potencia absorbida, circuito de temple y envolvente de mantenimiento. |
