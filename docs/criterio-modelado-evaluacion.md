@@ -919,7 +919,9 @@ Valladolid, no los de la fábrica. Así funcionan los programas de entrega consu
 - *Sin existencias.* La cota obliga a aplazar de 464 a 536 de las 1.175 citas de
   cada familia, con un retraso máximo de `38,25 h`
   (`#/series/cota_inferior_semilla_critica`). La primera entrega no debe
-  comprometerse hasta reunir esa reserva.
+  comprometerse hasta reunir esa reserva (`3.900` piezas por familia, unas `72 h`
+  de producción) durante la [preserie inicial](rendimiento-produccion.md#preserie-inicial-y-separación-del-año-de-arranque),
+  separada del año estable que representan estos cálculos.
 - *Espacio.* Con 214 bastidores el pico simulado es de 700 por familia. Con 325 no
   pasaría de 811, la mitad de los 1.620 huecos de `ALM-PT`.
 - *Condición de agosto.* Todo lo anterior supone la

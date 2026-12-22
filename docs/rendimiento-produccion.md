@@ -225,6 +225,24 @@ ocho oleadas y no se trasladan a ella. La base de partida presupuesta
 ([`costes-cierre-plazo-v300000.json`](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000))
 ya incorpora las entradas adicionales (`303.471 / 303.471 / 303.779`).
 
+### Preserie inicial y separación del año de arranque
+
+Los cupos anuales (`303.471 / 303.471 / 303.779` entradas), el calendario de
+`5.640 h/año`, las simulaciones y los costes de `V300000` representan el **año
+en régimen estable**, separado del **año de arranque**.
+
+- **Preserie previa a la primera entrega:** la reserva de `325` bastidores por
+  familia exigida en [entregas al cliente](criterio-modelado-evaluacion.md#entregas-al-cliente)
+  (`3.900` piezas buenas por familia, equivalentes a unas `72 h` de producción a
+  cadencia nominal) no está incluida en los cupos anuales. Se fabrica en una
+  **preserie previa** antes de comprometer la primera expedición en serie, que
+  sirve a la vez para llenar el pulmón inicial de `ALM-PT` y para ejecutar la
+  aceptación de máquinas, útiles, programas y capacidad inicial de proceso
+  (`Ppk > 1,33` en [calidad del proceso](rutas-fabricacion.md#capacidad-de-proceso-primera-pieza-buena-y-contención)).
+- **Limitación declarada:** la curva de subida (*ramp-up*) del primer año y su
+  coste diferencial quedan declarados como limitación, porque no existe una curva
+  publicada transferible a una planta de estas características.
+
 ## Sensibilidad exploratoria a retornos y cuarentena
 
 El piloto incorpora una sensibilidad con retornos de tapa y cigüeñal,
