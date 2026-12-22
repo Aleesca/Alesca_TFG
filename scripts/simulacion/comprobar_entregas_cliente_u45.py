@@ -1,7 +1,7 @@
 """Entregas de U-45-COM cita a cita: saldo de terminado, stock inicial y ocupación de ALM-PT.
 
 No simula: recorre una serie de liberadas por hora de presencia. Los años guardados no conservan
-esa serie, así que se usan una serie nominal y dos cotas deducidas de sus registros.
+esa serie, así que se acota con el mayor retraso de flujo deducido de sus registros.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_entregas_cliente_u45.py
@@ -9,6 +9,7 @@ Ejecutar con:
 
 from __future__ import annotations
 
+import json
 import math
 from bisect import bisect_left
 from datetime import date, timedelta
@@ -25,7 +26,6 @@ from programacion_turnos_u45 import CALENDARIO_2025, construir_calendario_anual_
 DESTINO = "data/fabricacion/resultados/entregas-cliente-u45.json"
 FIABILIDAD = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-u45.json"
 ENTREGAS_CLIENTE = "data/emplazamiento/entregas-cliente-2025.json"
-PILOTO = "data/fabricacion/resultados/piloto-integrado-u45.json"
 ENCAJE = "data/distribucion-planta/resultados/encaje-comercial.json"
 SEMILLA = 20263041
 PIEZAS_BASTIDOR = 12
@@ -49,41 +49,26 @@ def comprobar_entregas(familia, liberadas_por_hora, citas, eta):
         return buenas[min(int(hora), fin)]
 
     pedido = [0, *accumulate(n * PIEZAS_BASTIDOR for _, n in citas)]
-    saldos = [(hasta(t) - pedido[i + 1], t) for i, (t, _) in enumerate(citas)]
-    saldo_min, instante = min(saldos)
+    saldo_min = min(hasta(t) - pedido[i + 1] for i, (t, _) in enumerate(citas))
     inicial = math.ceil(max(0, -saldo_min) / PIEZAS_BASTIDOR)
 
-    retrasos, pico_cero, sin_servir, ultima_aplazada, servidas = [], 0, 0, None, 0
+    retrasos, sin_servir = [], 0
     for i, (t, _) in enumerate(citas):
-        servicio = t
         if hasta(t) < pedido[i + 1]:
             hora = bisect_left(disponibles, pedido[i + 1])
             if hora > fin:
                 sin_servir += 1
-                continue
-            servicio = max(t, hora)
-            retrasos.append(servicio - t)
-            ultima_aplazada = t
-        pico_cero = max(pico_cero, hasta(servicio) - pedido[i])
-        servidas = i + 1
-    pico_cero = max(pico_cero, buenas[-1] - pedido[servidas])
-    pico_inicial = max(
-        inicial * PIEZAS_BASTIDOR + hasta(t) - pedido[i] for i, (t, _) in enumerate(citas)
+            else:
+                retrasos.append(max(t, hora) - t)
+    pico = inicial * PIEZAS_BASTIDOR + max(
+        buenas[-1] - pedido[-1], *(hasta(t) - pedido[i] for i, (t, _) in enumerate(citas))
     )
-    final = buenas[-1] - pedido[-1]
-    pico_inicial = max(pico_inicial, inicial * PIEZAS_BASTIDOR + final)
-
     return {
-        "saldo_minimo_pz": saldo_min,
-        "instante_saldo_minimo_h": instante,
         "stock_inicial_minimo_bastidores": inicial,
         "citas_aplazadas": len(retrasos) + sin_servir,
         "citas_sin_servir": sin_servir,
         "retraso_maximo_cita_h": max(retrasos, default=0.0),
-        "ultima_cita_aplazada_h": ultima_aplazada,
-        "pico_alm_pt_desde_cero_bastidores": math.ceil(pico_cero / PIEZAS_BASTIDOR),
-        "pico_alm_pt_con_stock_inicial_bastidores": math.ceil(pico_inicial / PIEZAS_BASTIDOR),
-        "saldo_final_desde_cero_pz": final,
+        "pico_alm_pt_con_stock_inicial_bastidores": math.ceil(pico / PIEZAS_BASTIDOR),
     }
 
 
@@ -157,138 +142,65 @@ def citas_anuales(familia, dias_entrega, dias_fabrica, vaciado_h):
 
 
 def calcular():
-    """Serie nominal y cotas de la semilla crítica y de los 59 años, en dos calendarios."""
+    """Cota de la semilla crítica en dos calendarios y peor cota de los 59 años."""
     casos = datos.load(FIABILIDAD, pointer="/bloque_a_nominal_59/casos")
     meta = datos.load(FIABILIDAD, pointer="/meta")
     cupos, takt = meta["cupos_liberadas_nominal"], 3600 / meta["cadencia_pz_h"]
-    critico = casos[f"c54.5_cov4_r100_s{SEMILLA}_bajas"]
-    piloto = datos.load(PILOTO)
-    nominal = piloto["nominal"]["arranque_y_vaciado"]
-    cadencia_medida = piloto["entradas_pz_h"]
-    retraso_nominal = {f: 24 - nominal[f]["salidas_24h"] / cadencia_medida for f in NOMBRES}
-    vaciado_nominal = max(x["vaciado_desde_corte_h"] for x in nominal.values())
     pausa_s = cierre._calendario_anual_u45()["pausa_calendario_s"]
     fabrica = construir_calendario_anual_2025()["fechas_abiertas"]
     calendarios = {"fabrica_235": fabrica, "cliente_valladolid_235": dias_cliente()}
-    calidad = rechazo.calcular()
-    etas = {
-        "eta_puntual": calidad["calidad_estimada"],
-        "p_U": 1 - calidad["rechazo_limite_superior"],
-    }
-    series = {
-        "nominal": (vaciado_nominal, retraso_nominal),
-        "cota_inferior_semilla_critica": (
-            critico["vaciado_agosto_h"],
-            {f: retraso_maximo_acotado(critico, cupos[f], takt, pausa_s) for f in NOMBRES},
-        ),
-        # Liberación sin retraso (una hora antes, por el agrupado horario): cota de ocupación.
-        "cota_superior_sin_retraso": (
-            critico["vaciado_agosto_h"],
-            dict.fromkeys(NOMBRES, -1.0),
-        ),
-    }
-    resultados = {}
-    for nombre, (vaciado, retrasos) in series.items():
-        por_familia = {
-            f: serie_retardada(cupos[f], takt, pausa_s, vaciado, retrasos[f]) for f in NOMBRES
-        }
-        resultados[nombre] = {
-            "vaciado_agosto_h": vaciado,
-            "retraso_flujo_h": retrasos,
-            **{
-                calendario: {
-                    criterio: {
-                        f: comprobar_entregas(
-                            f, por_familia[f], citas_anuales(f, dias, fabrica, vaciado), eta
-                        )
-                        for f in NOMBRES
-                    }
-                    for criterio, eta in etas.items()
-                }
-                for calendario, dias in calendarios.items()
-            },
-        }
+    eta = rechazo.calcular()["calidad_estimada"]
 
-    # Stock que exige la cota inferior de liberadas sobre las liberaciones de la superior.
-    inferior = resultados["cota_inferior_semilla_critica"]
-    superior = resultados["cota_superior_sin_retraso"]
+    def comprobar(f, caso, retraso_h, dias):
+        vaciado = caso["vaciado_agosto_h"]
+        serie = serie_retardada(cupos[f], takt, pausa_s, vaciado, retraso_h)
+        return comprobar_entregas(f, serie, citas_anuales(f, dias, fabrica, vaciado), eta)
+
+    critico = casos[f"c54.5_cov4_r100_s{SEMILLA}_bajas"]
+    retrasos = {f: retraso_maximo_acotado(critico, cupos[f], takt, pausa_s) for f in NOMBRES}
+    inferior = {c: {f: comprobar(f, critico, retrasos[f], dias) for f in NOMBRES} for c, dias in calendarios.items()}
+    # Stock que exige la cota inferior de liberadas sobre las liberaciones sin retraso, que acotan la
+    # ocupación (retraso de una hora negativa por el agrupado horario).
     stock, pico = "stock_inicial_minimo_bastidores", "pico_alm_pt_con_stock_inicial_bastidores"
-    pico_cota = {
-        calendario: {
-            criterio: {
-                f: superior[calendario][criterio][f][pico]
-                - superior[calendario][criterio][f][stock]
-                + inferior[calendario][criterio][f][stock]
-                for f in NOMBRES
-            }
-            for criterio in etas
-        }
-        for calendario in calendarios
-    }
+    pico_cota = {}
+    for c, dias in calendarios.items():
+        superior = {f: comprobar(f, critico, -1.0, dias) for f in NOMBRES}
+        pico_cota[c] = {f: superior[f][pico] - superior[f][stock] + inferior[c][f][stock] for f in NOMBRES}
 
-    peor = {f: {"stock_inicial_minimo_bastidores": 0, "citas_aplazadas": 0} for f in NOMBRES}
-    for clave, caso in casos.items():
-        for f in NOMBRES:
+    def peor_ano(f):
+        filas = []
+        for clave, caso in casos.items():
             retraso = retraso_maximo_acotado(caso, cupos[f], takt, pausa_s)
-            vaciado = caso["vaciado_agosto_h"]
-            fila = comprobar_entregas(
-                f,
-                serie_retardada(cupos[f], takt, pausa_s, vaciado, retraso),
-                citas_anuales(f, fabrica, fabrica, vaciado),
-                etas["eta_puntual"],
-            )
-            if fila["stock_inicial_minimo_bastidores"] > peor[f]["stock_inicial_minimo_bastidores"]:
-                peor[f] = {**fila, "caso": clave, "retraso_flujo_h": retraso}
+            filas.append(comprobar(f, caso, retraso, fabrica) | {"caso": clave, "retraso_flujo_h": retraso})
+        return max(filas, key=lambda x: x[stock])
 
     dia = 24 * meta["cadencia_pz_h"]
     return {
-        "serie_temporal_guardada": False,
-        "semilla_critica": SEMILLA,
-        "cupos_liberadas": cupos,
         "demanda_diaria_pz": BUENAS / len(fabrica),
         "buenas_disponibles_dia_pz": {
-            criterio: {
-                f: dia * eta - muestras_destructivas(f, cupos[f]) / cupos[f] * dia
-                for f in NOMBRES
-            }
-            for criterio, eta in etas.items()
-        },
-        "buenas_menos_demanda_al_cerrar_el_ano_pz": {
-            criterio: {
-                f: math.floor(cupos[f] * eta) - muestras_destructivas(f, cupos[f]) - BUENAS
-                for f in NOMBRES
-            }
-            for criterio, eta in etas.items()
+            f: dia * eta - muestras_destructivas(f, cupos[f]) / cupos[f] * dia for f in NOMBRES
         },
         "alm_pt_huecos_por_familia": datos.load(
             ENCAJE, pointer="/programa_comercial/alm_pt/capacidad_bastidores"
         )
         // len(NOMBRES),
-        "series": resultados,
+        "series": {
+            "cota_inferior_semilla_critica": {
+                "vaciado_agosto_h": critico["vaciado_agosto_h"],
+                "retraso_flujo_h": retrasos,
+                **inferior,
+            }
+        },
         "pico_alm_pt_cota_semilla_critica_bastidores": pico_cota,
-        "peor_cota_de_59_anos_fabrica_eta_puntual": peor,
+        "peor_cota_de_59_anos_fabrica_eta_puntual": {f: peor_ano(f) for f in NOMBRES},
     }
 
 
 def main():
-    """Publica el resultado y lo resume por consola."""
+    """Publica el resultado y lo muestra."""
     informe = calcular()
     datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
-    for clave in (
-        "demanda_diaria_pz",
-        "buenas_disponibles_dia_pz",
-        "buenas_menos_demanda_al_cerrar_el_ano_pz",
-        "alm_pt_huecos_por_familia",
-        "pico_alm_pt_cota_semilla_critica_bastidores",
-    ):
-        print(clave, informe[clave])
-    for nombre, serie in informe["series"].items():
-        print(nombre, serie["vaciado_agosto_h"], serie["retraso_flujo_h"])
-        for calendario in ("fabrica_235", "cliente_valladolid_235"):
-            for criterio, familias in serie[calendario].items():
-                for f, fila in familias.items():
-                    print(" ", calendario, criterio, f, fila)
-    print(informe["peor_cota_de_59_anos_fabrica_eta_puntual"])
+    print(json.dumps(informe, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

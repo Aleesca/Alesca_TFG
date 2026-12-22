@@ -15,7 +15,7 @@ import argparse
 import bisect
 import math
 import time
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
 import numpy as np
@@ -49,20 +49,15 @@ TOLERANCIA_RECUPERACION = 2
 CORTE_PLAZO = ((30, 36),)
 # Solo en la combinación con menor margen: el mismo corte en j200 y dos de 25 h (48 h sin camiones cada uno).
 CORTES_PEOR = (((200, 36),), ((30, 25), (200, 25)))
-# Horas sin camiones cuya admisión perdida se publica con la trayectoria crítica.
-SIN_CAMIONES_H = (24, 36, 48, 60)
-# Barridos para la autonomía y para las horas que consumen el margen de la semilla crítica.
-AUTONOMIA_H = range(8, 31)
-MARGEN_H = range(48, 73)
-# Citas IN seguidas canceladas y jornadas enteras sin camiones de entrada.
-CITAS_PERDIDAS = range(3, 22)
-JORNADAS_PERDIDAS = (1, 2, 3)
+# Horas sin camiones que se barren para la autonomía, la admisión perdida y el margen.
+HORAS_CORTE = range(20, 73)
 # Reserva de ALM-ENT: entregas canceladas por el proveedor y cortes de camiones repetidos.
 # Cada caso da las horas del primer corte y, si hay segundo, las jornadas entre inicios y sus horas.
 JORNADA_CANCELACION = 60
 CANCELACIONES = ((12,), (24,), (24, 10, 24), (24, 30, 24), (24, 90, 24))
 SEPARACIONES_RETENIDOS_H = (12, 24, 48)
 PLAZO_59 = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-u45.json"
+ESTRES = muelles.ESCENARIOS[-1]
 
 
 class MotorConCola(ajuste.piloto.MotorPiloto):
@@ -323,11 +318,6 @@ def retrasos_descarga():
     return salida
 
 
-def _retirada(debidos, devueltos, listos):
-    """Vacíos que se lleva un camión: los que trae llenos y los pendientes, si ya están vacíos."""
-    return max(0, min(CARGA_MAX, debidos - devueltos, int(listos) - devueltos))
-
-
 def _pedido(nivel, posicion, carga_max):
     """Bastidores que se autorizan: lo que falta hasta ``nivel``, sin pasar de un camión."""
     return int(max(0, min(nivel - posicion, carga_max)))
@@ -371,7 +361,7 @@ def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None):
     for i in orden:
         debidos += cantidades[i]
         listos = vaciados[int(descargas[i])] if descargas[i] < n else 0
-        retirados.append(_retirada(debidos, devueltos, listos))
+        retirados.append(max(0, min(CARGA_MAX, debidos - devueltos, int(listos) - devueltos)))
         devueltos += retirados[-1]
     llenos = inicial + acumular(descargas, cantidades) - admitidos + espera
     return {
@@ -381,12 +371,6 @@ def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None):
         "descargas": descargas,
         "ocupados": llenos + vaciados - acumular(descargas[orden], retirados),
         "citas": citas,
-        "vaciados": vaciados,
-        "retirados": np.array(retirados)[np.argsort(orden)],
-        "nivel": nivel,
-        "inicial": inicial,
-        "aviso_h": aviso_h,
-        "carga_max": carga_max,
     }
 
 
@@ -411,49 +395,37 @@ def visita_dos_puertas_min(escenario):
     return servicio * escenario.factor_servicio + 2 * escenario.maniobra_media_min
 
 
-def preparar_puertas(bases, escenario):
+def preparar_puertas(bases, niveles):
     """Camiones de las tres familias de una réplica en orden de llegada a las puertas de entrada.
 
-    ``bases`` da el ``balance`` sin corte de cada familia. Cada camión llega a tiempo para terminar
-    su descarga cuando la terminaba sin corte: maniobra, preparación y descarga antes de esa hora.
+    ``bases`` da el ``balance`` sin corte de cada familia, que arranca en su nivel. Cada camión
+    llega a tiempo para terminar su descarga cuando la terminaba sin corte.
     """
-    hasta_descarga = escenario.maniobra_media_min + escenario.factor_servicio * (
+    hasta_descarga = ESTRES.maniobra_media_min + ESTRES.factor_servicio * (
         muelles.SETUP_MUELLE_MIN + muelles.MANIP_IN_MIN
     )
-    visita = visita_dos_puertas_min(escenario)
+    visita = visita_dos_puertas_min(ESTRES)
     camiones = []
     for f, b in enumerate(bases.values()):
-        for cita, fin, cantidad, retirado in zip(
-            b["citas"], b["descargas"], b["cantidades"], b["retirados"], strict=True
-        ):
+        for cita, fin, cantidad in zip(b["citas"], b["descargas"], b["cantidades"], strict=True):
             extra = _descarga_extra(cantidad)
             camiones.append(
                 (float(fin) - hasta_descarga - extra, float(fin), int(cantidad), f, hasta_descarga + extra,
-                 visita + extra, float(cita), int(retirado))
+                 visita + extra, float(cita))
             )
     camiones.sort()
-    entregado, devuelto = [[0] * len(bases)], [[0] * len(bases)]
-    for *_, cantidad, f, _lag, _occ, _cita, retirado in camiones:
+    # Bastidores descargados de cada familia antes de cada camión.
+    entregado = [[0] * len(bases)]
+    for _, _, cantidad, f, *_ in camiones:
         entregado.append(list(entregado[-1]))
-        devuelto.append(list(devuelto[-1]))
         entregado[-1][f] += cantidad
-        devuelto[-1][f] += retirado
     return {
-        "citas": sorted((c[6], k) for k, c in enumerate(camiones)),
-        # Resultado de cada tramo de citas ya cancelado, que muchos inicios y duraciones repiten.
-        "canceladas": {},
-        "familias": list(bases),
         "camiones": camiones,
         "llegadas": [c[0] for c in camiones],
+        "citas": sorted((c[6], k) for k, c in enumerate(camiones)),
         "entregado": entregado,
-        "devuelto": devuelto,
-        "vaciados": [b["vaciados"] for b in bases.values()],
-        "inicial": [b["inicial"] for b in bases.values()],
-        "nivel": [b["nivel"] for b in bases.values()],
-        "aviso_min": next(iter(bases.values()))["aviso_h"] * 60,
-        "carga_max": next(iter(bases.values()))["carga_max"],
+        "nivel": [niveles[f] for f in bases],
         "minimo": [int(b["liberados"].min()) for b in bases.values()],
-        "ocupados": int(sum(b["ocupados"] for b in bases.values()).max()),
         "n": len(next(iter(bases.values()))["liberados"]),
     }
 
@@ -462,130 +434,111 @@ def _admitidos(t):
     return int(t / (60 * PIEZAS / diseno.CADENCIA)) + 1
 
 
-def recuperar(puertas, cortes, *, cancelar=False, visitas=None):
-    """Recuperación de las tres familias tras los ``cortes`` ``(inicio_min, fin_min)`` sin camiones.
+def _liberados(puertas, f, entregado, fin):
+    """Bastidores liberados de la familia justo antes de liberar una descarga que acaba en ``fin``."""
+    minuto = min(math.ceil(fin + LIBERACION_H * 60), puertas["n"]) - 1
+    return puertas["nivel"][f] + entregado - _admitidos(minuto)
 
-    Durante un corte no entra ningún camión en puerta, tampoco los que ya esperaban de otro corte.
-    Con camiones retenidos, los que iban a llegar en un corte llegan juntos a su fin y esperan con
-    las citas normales a una de las ``PUERTAS_IN`` puertas; cada visita la ocupa su duración entera
-    y entra primero la familia con menos bastidores descargados sin admitir.
-    Con ``cancelar`` se anulan las citas del corte y los pedidos siguientes reponen lo que
-    falta. ``visitas`` recoge ``(llegada, entrada, fin_de_puerta, familia)``.
+
+def visitas_retenidos(puertas, cortes):
+    """Visitas a las puertas de entrada con camiones retenidos por los ``cortes`` ``(inicio_min, fin_min)``.
+
+    Los que iban a llegar en un corte llegan juntos a su fin y esperan con las citas normales a una
+    de las ``PUERTAS_IN`` puertas; durante un corte no entra ninguno, cada visita ocupa la puerta su
+    duración entera y entra primero la familia con menos bastidores descargados sin admitir. Da
+    ``(llegada, entrada, camion, descargado_antes, quedan_esperando)`` hasta que no queda cola.
     """
-    camiones, n = puertas["camiones"], puertas["n"]
-    inicial, vaciados = puertas["inicial"], puertas["vaciados"]
-    total, fin_cortes = len(camiones), cortes[-1][1]
-    liberacion = LIBERACION_H * 60
-    minimo = list(puertas["minimo"])
-    ocupados_max, ultimo_retraso = puertas["ocupados"], 0.0
+    camiones, total = puertas["camiones"], len(puertas["camiones"])
 
-    def llegada(k):
-        t = camiones[k][0]
+    def sin_corte(t):
         for desde, hasta in cortes:
             if desde <= t < hasta:
                 t = hasta
         return t
 
-    def entregar(f, fin, cantidad):
-        nonlocal ocupados_max
-        antes = inicial[f] + entregado[f] - _admitidos(min(math.ceil(fin + liberacion), n) - 1)
-        minimo[f] = min(minimo[f], antes)
+    def llegada(k):
+        return sin_corte(camiones[k][0])
+
+    i = bisect.bisect_left(puertas["llegadas"], cortes[0][0])
+    entregado = list(puertas["entregado"][i])
+    previos = [c[0] + c[5] for c in camiones[max(0, i - PUERTAS_IN) : i]]
+    libres = sorted(previos + [0.0] * (PUERTAS_IN - len(previos)))
+    espera, j = [], i
+    while j < total or espera:
+        t = sin_corte(max(libres[0], llegada(espera[0] if espera else j)))
+        while j < total and llegada(j) <= t:
+            espera.append(j)
+            j += 1
+        elegido = 0
+        if len(espera) > 1:
+            # Lo admitido resta igual a las tres familias: basta comparar nivel más descargado.
+            existencias = [n + e for n, e in zip(puertas["nivel"], entregado, strict=True)]
+            elegido = min(range(len(espera)), key=[existencias[camiones[k][3]] for k in espera].__getitem__)
+        k = espera.pop(elegido)
+        _, _, cantidad, f, _, ocupa, _ = camiones[k]
+        libres[0] = t + ocupa
+        libres.sort()
+        yield llegada(k), t, camiones[k], entregado[f], bool(espera)
         entregado[f] += cantidad
-        listos = vaciados[f][min(int(fin), n - 1)]
-        devuelto[f] += _retirada(entregado[f], devuelto[f], listos)
-        ocupado[f] = inicial[f] + entregado[f] - devuelto[f]
-        ocupados_max = max(ocupados_max, sum(ocupado))
+        if j < total and not espera and llegada(j) >= max(libres[-1], cortes[-1][1]):
+            return
 
-    if cancelar:
-        anuladas = set()
-        for desde, hasta in cortes:
-            primero, ultimo = (bisect.bisect_left(puertas["citas"], (t,)) for t in (desde, hasta))
-            anuladas.update(k for _, k in puertas["citas"][primero:ultimo])
-        # Manda la cita: un camión retrasado sigue siendo de su corte aunque llegue después de otros.
-        i, ultima = min(anuladas, default=total), max(anuladas, default=-1)
-        entregado, devuelto = list(puertas["entregado"][i]), list(puertas["devuelto"][i])
-        ocupado = [inicial[f] + entregado[f] - devuelto[f] for f in range(len(inicial))]
-        pedido = list(entregado)
-        agotado = bool(anuladas)
-        for k in range(i, total):
-            _, fin, base, f, _, _, cita, _ = camiones[k]
-            if k in anuladas:
-                continue
-            aviso = cita - puertas["aviso_min"]
-            posicion = inicial[f] + pedido[f] - (_admitidos(int(aviso)) if aviso >= 0 else 0)
-            cantidad = _pedido(puertas["nivel"][f], posicion, puertas["carga_max"])
-            pedido[f] += cantidad
-            entregar(f, fin - _descarga_extra(base) + _descarga_extra(cantidad), cantidad)
-            # Cuando lo pedido alcanza al plan sin corte, el resto del año ya no cambia.
-            if k > ultima and pedido == puertas["entregado"][k + 1]:
-                agotado = False
-                break
-    else:
-        i = bisect.bisect_left(puertas["llegadas"], cortes[0][0])
-        entregado, devuelto = list(puertas["entregado"][i]), list(puertas["devuelto"][i])
-        ocupado = [inicial[f] + entregado[f] - devuelto[f] for f in range(len(inicial))]
-        previos = [c[0] + c[5] for c in camiones[max(0, i - PUERTAS_IN) : i]]
-        libres = sorted(previos + [0.0] * (PUERTAS_IN - len(previos)))
-        espera, j = [], i
-        while j < total or espera:
-            t = max(libres[0], llegada(espera[0] if espera else j))
-            for desde, hasta in cortes:
-                if desde <= t < hasta:
-                    t = hasta
-            while j < total and llegada(j) <= t:
-                espera.append(j)
-                j += 1
-            elegido = 0
-            if len(espera) > 1:
-                admitidos = _admitidos(t)
-                elegido = min(
-                    range(len(espera)),
-                    key=lambda p: (inicial[camiones[espera[p]][3]] + entregado[camiones[espera[p]][3]] - admitidos, p),
-                )
-            k = espera.pop(elegido)
-            _, _, cantidad, f, lag, ocupa, _, _ = camiones[k]
-            fin = t + lag
-            libres[0] = t + ocupa
-            libres.sort()
-            if visitas is not None:
-                visitas.append((llegada(k), t, t + ocupa, puertas["familias"][f]))
-            entregar(f, fin, cantidad)
-            if espera:
-                # Recuperación: mientras algún camión sigue esperando puerta.
-                ultimo_retraso = max(ultimo_retraso, fin + liberacion - fin_cortes)
-            if j < total and not espera and llegada(j) >= max(libres[-1], fin_cortes):
-                break
-        agotado = j >= total
+
+def retener(puertas, cortes):
+    """Mínimo liberado por familia y horas tras el último corte hasta absorber la cola de camiones."""
+    minimo, ultimo_retraso = list(puertas["minimo"]), 0.0
+    for _, entrada, camion, descargado, quedan in visitas_retenidos(puertas, cortes):
+        f, fin = camion[3], entrada + camion[4]
+        minimo[f] = min(minimo[f], _liberados(puertas, f, descargado, fin))
+        if quedan:
+            ultimo_retraso = max(ultimo_retraso, fin + LIBERACION_H * 60 - cortes[-1][1])
+    return {"liberados_min": minimo, "recuperacion_h": ultimo_retraso / 60}
+
+
+def cancelar(puertas, cortes):
+    """Mínimo liberado por familia si se anulan las citas de los ``cortes``.
+
+    Los pedidos siguientes reponen lo que falta y cada camión conserva su hora.
+    """
+    anuladas = set()
+    for desde, hasta in cortes:
+        primero, ultimo = (bisect.bisect_left(puertas["citas"], (t,)) for t in (desde, hasta))
+        anuladas.update(k for _, k in puertas["citas"][primero:ultimo])
+    minimo = list(puertas["minimo"])
+    if not anuladas:
+        return {"liberados_min": minimo}
+    i, ultima = min(anuladas), max(anuladas)
+    pedido = list(puertas["entregado"][i])
+    for k in range(i, len(puertas["camiones"])):
+        if k in anuladas:
+            continue
+        _, fin, base, f, _, _, cita = puertas["camiones"][k]
+        aviso = cita - AVISO_H * 60
+        posicion = puertas["nivel"][f] + pedido[f] - (_admitidos(int(aviso)) if aviso >= 0 else 0)
+        cantidad = _pedido(puertas["nivel"][f], posicion, CARGA_MAX)
+        fin += _descarga_extra(cantidad) - _descarga_extra(base)
+        minimo[f] = min(minimo[f], _liberados(puertas, f, pedido[f], fin))
+        pedido[f] += cantidad
+        # Cuando lo pedido alcanza al plan sin corte, el resto del año ya no cambia.
+        if k > ultima and pedido == puertas["entregado"][k + 1]:
+            return {"liberados_min": minimo}
     # Sin más entregas antes de acabar el año: cuenta lo que queda al cerrar.
-    if agotado:
-        for f in range(len(inicial)):
-            if entregado[f] < puertas["entregado"][-1][f]:
-                minimo[f] = min(minimo[f], inicial[f] + entregado[f] - _admitidos(n - 1))
-    return {
-        "liberados_min": minimo,
-        "ocupados_max": ocupados_max,
-        "recuperacion_h": ultimo_retraso / 60,
-    }
+    for f, total in enumerate(puertas["entregado"][-1]):
+        if pedido[f] < total:
+            minimo[f] = min(minimo[f], puertas["nivel"][f] + pedido[f] - _admitidos(puertas["n"] - 1))
+    return {"liberados_min": minimo}
 
 
-def barrer(puertas, ventanas, **opciones):
-    """Peor resultado de ``recuperar`` entre varias posiciones de los cortes."""
-    peor = None
-    for cortes in ventanas:
-        if opciones.get("cancelar"):
-            # Solo importa qué citas caen en cada corte.
-            clave = tuple(bisect.bisect_left(puertas["citas"], (t,)) for corte in cortes for t in corte)
-            if clave not in puertas["canceladas"]:
-                puertas["canceladas"][clave] = recuperar(puertas, cortes, **opciones)
-            r = puertas["canceladas"][clave]
-        else:
-            r = recuperar(puertas, cortes, **opciones)
-        peor = r if peor is None else _peor(peor, r)
+def _peor(resultados):
+    """Menor liberado de cada familia y, con camiones retenidos, mayor recuperación."""
+    peor = {"liberados_min": [min(x) for x in zip(*(r["liberados_min"] for r in resultados), strict=True)]}
+    if "recuperacion_h" in resultados[0]:
+        peor["recuperacion_h"] = max(r["recuperacion_h"] for r in resultados)
     return peor
 
 
-def barrer_cortes(puertas, horas, *, tras=None, **opciones):
-    """Cortes de ``horas`` empezando a cualquier hora entera del año.
+def barrer_cortes(puertas, horas, operacion=retener, *, tras=None):
+    """Peor resultado de ``operacion`` con cortes de ``horas`` empezando a cualquier hora entera del año.
 
     ``tras=(separacion_h, horas)`` añade un segundo corte tras el fin del primero.
     """
@@ -594,151 +547,69 @@ def barrer_cortes(puertas, horas, *, tras=None, **opciones):
         desde = (horas + tras[0]) * 60
         cortes.append((desde, desde + tras[1] * 60))
     inicios = range(0, puertas["n"] - cortes[-1][1] + 1, 60)
-    return barrer(puertas, ([(i + a, i + b) for a, b in cortes] for i in inicios), **opciones)
+    return _peor([operacion(puertas, [(i + a, i + b) for a, b in cortes]) for i in inicios])
 
 
-def barrer_citas(puertas, citas, **opciones):
-    """``citas`` citas IN seguidas sin camión, empezando en cualquier cita del año."""
-    horas = sorted(v.cita for v in muelles.citas_dia() if v.flujo == "IN")
-    plantilla = [d * MIN_DIA + h for d in range(puertas["n"] // MIN_DIA) for h in horas]
-    return barrer(
-        puertas,
-        ([(plantilla[i], plantilla[i + citas - 1] + 1)] for i in range(len(plantilla) - citas + 1)),
-        **opciones,
-    )
-
-
-def barrer_jornadas(puertas, jornadas, **opciones):
-    """``jornadas`` seguidas sin ningún camión de entrada, empezando cualquier día."""
-    largo = jornadas * MIN_DIA
-    inicios = range(0, puertas["n"] - largo + 1, MIN_DIA)
-    return barrer(puertas, ([(i, i + largo)] for i in inicios), **opciones)
-
-
-def _peor(a, b):
-    return {
-        "liberados_min": [min(x, y) for x, y in zip(a["liberados_min"], b["liberados_min"], strict=True)],
-        **{k: max(a[k], b[k]) for k in ("ocupados_max", "recuperacion_h")},
-    }
-
-
-def _barrido_replica(escenario, entregas, cola, niveles):
+def _barrido_replica(entregas, cola, niveles):
     """Todos los barridos de una réplica de muelles, para repartirlos entre procesos."""
-    puertas = preparar_puertas(
-        {f: balance(entregas[f], cola[f], niveles[f], AVISO_H) for f in COLAS}, escenario
-    )
-    salida = {}
-    for h in sorted(set(AUTONOMIA_H) | set(SIN_CAMIONES_H) | set(MARGEN_H)):
-        salida["retenidos", h] = barrer_cortes(puertas, h)
-        salida["canceladas", h] = barrer_cortes(puertas, h, cancelar=True)
-    for j in JORNADAS_PERDIDAS:
-        salida["jornadas_retenidos", j] = barrer_jornadas(puertas, j)
-        salida["jornadas_canceladas", j] = barrer_jornadas(puertas, j, cancelar=True)
-    for c in CITAS_PERDIDAS:
-        salida["citas_canceladas", c] = barrer_citas(puertas, c, cancelar=True)
-    if escenario.id == muelles.ESCENARIOS[-1].id:
-        for sep in SEPARACIONES_RETENIDOS_H:
-            salida["dos_cortes_24h", sep] = barrer_cortes(puertas, 24, tras=(sep, 24))
+    puertas = preparar_puertas({f: balance(entregas[f], cola[f], niveles[f], AVISO_H) for f in COLAS}, niveles)
+    salida = {
+        (modo, h): barrer_cortes(puertas, h, operacion)
+        for modo, operacion in (("retenidos", retener), ("canceladas", cancelar))
+        for h in HORAS_CORTE
+    }
+    for sep in SEPARACIONES_RETENIDOS_H:
+        salida["dos_cortes", sep] = barrer_cortes(puertas, 24, tras=(sep, 24))
     return salida
 
 
-def _tolerado(filas, valores):
-    """Mayor valor hasta el que ninguno de los barridos deja una familia sin material."""
-    ultimo = None
-    for v in valores:
-        if min(filas[v]["liberados_min"].values()) < 0:
-            break
-        ultimo = v
-    return ultimo
-
-
 def recuperacion_dos_puertas(descargas, cola, niveles, margen_h):
-    """Horas sin camiones toleradas y admisión perdida con la trayectoria crítica en cada escenario.
+    """Horas sin camiones toleradas y admisión perdida en S4 con la trayectoria crítica.
 
     La admisión perdida es el peor déficit de bastidores liberados de cualquier familia en horas de
     línea; ``horas_equivalentes_margen`` es el primer corte en que iguala ``margen_h``.
     """
     horas_por_bastidor = PIEZAS / diseno.CADENCIA
+    entregas = [{f: descargas[ESTRES.id, r, f] for f in COLAS} for r in range(REPLICAS)]
     with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-        futuros = {
-            esc: [
-                pool.submit(
-                    _barrido_replica, esc, {f: descargas[esc.id, r, f] for f in COLAS}, cola, niveles
-                )
-                for r in range(REPLICAS)
-            ]
-            for esc in muelles.ESCENARIOS
+        replicas = list(pool.map(partial(_barrido_replica, cola=cola, niveles=niveles), entregas))
+
+    def fila(clave):
+        r = _peor([replica[clave] for replica in replicas])
+        minimos = dict(zip(COLAS, r["liberados_min"], strict=True))
+        return r | {
+            "liberados_min": minimos,
+            "admision_perdida_h": max(0, -min(minimos.values())) * horas_por_bastidor,
         }
-        pendientes = {f: esc for esc, lista in futuros.items() for f in lista}
-        inicio = time.perf_counter()
-        for hechas, futuro in enumerate(as_completed(pendientes), 1):
-            futuro.result()
-            print(
-                f"réplica {hechas}/{len(pendientes)} ({pendientes[futuro].id}) a los "
-                f"{(time.perf_counter() - inicio) / 60:.1f} min",
-                flush=True,
-            )
-        salida = {}
-        for esc, lista in futuros.items():
-            replicas = [f.result() for f in lista]
-            peor = {}
-            for clave in replicas[0]:
-                valor = replicas[0][clave]
-                for otra in replicas[1:]:
-                    valor = _peor(valor, otra[clave])
-                peor[clave] = valor
 
-            def fila(clave, peor=peor):
-                r = peor[clave]
-                minimos = dict(zip(COLAS, r["liberados_min"], strict=True))
-                return {
-                    "liberados_min": minimos,
-                    "admision_perdida_h": max(0, -min(minimos.values())) * horas_por_bastidor,
-                    **{k: r[k] for k in ("ocupados_max", "recuperacion_h")},
-                }
-
-            modos = {}
-            for modo in ("retenidos", "canceladas"):
-                filas = {h: fila((modo, h)) for m, h in peor if m == modo}
-                modos[modo] = {
-                    "autonomia_h": _tolerado(filas, AUTONOMIA_H),
-                    "horas_equivalentes_margen": next(
-                        (h for h in sorted(filas) if filas[h]["admision_perdida_h"] >= margen_h), None
-                    ),
-                    "sin_camiones": {f"{h}h": filas[h] for h in SIN_CAMIONES_H},
-                    "barrido_liberados_min": {
-                        f"{h}h": min(filas[h]["liberados_min"].values()) for h in sorted(filas)
-                    },
-                    "jornadas_sin_camiones": {
-                        str(j): fila((f"jornadas_{modo}", j)) for j in JORNADAS_PERDIDAS
-                    },
-                }
-            citas = {c: fila(("citas_canceladas", c)) for c in CITAS_PERDIDAS}
-            modos["canceladas"]["citas_seguidas_toleradas"] = _tolerado(citas, CITAS_PERDIDAS)
-            modos["canceladas"]["citas_liberados_min"] = {
-                str(c): min(f["liberados_min"].values()) for c, f in citas.items()
-            }
-            visita = visita_dos_puertas_min(esc)
-            salida[esc.id] = {
-                "visita_muelle_min": visita,
-                "ocupacion_puertas_citas": len([v for v in muelles.citas_dia() if v.flujo == "IN"])
-                * visita / (PUERTAS_IN * MIN_DIA),
-                **modos,
-            }
-            if ("dos_cortes_24h", SEPARACIONES_RETENIDOS_H[0]) in peor:
-                salida[esc.id]["dos_cortes_24h_retenidos"] = {
-                    f"{sep}h": fila(("dos_cortes_24h", sep)) for sep in SEPARACIONES_RETENIDOS_H
-                }
-    return {"puertas_entrada": PUERTAS_IN, "margen_semilla_critica_h": margen_h, "escenarios": salida}
+    modos = {}
+    for modo in ("retenidos", "canceladas"):
+        filas = {h: fila((modo, h)) for h in HORAS_CORTE}
+        rotura = next((h for h in HORAS_CORTE if min(filas[h]["liberados_min"].values()) < 0), HORAS_CORTE.stop)
+        modos[modo] = {
+            "autonomia_h": rotura - 1,
+            "horas_equivalentes_margen": next(
+                (h for h in HORAS_CORTE if filas[h]["admision_perdida_h"] >= margen_h), None
+            ),
+            "sin_camiones": {f"{h}h": filas[h] for h in HORAS_CORTE},
+        }
+    visita = visita_dos_puertas_min(ESTRES)
+    escenario = {
+        "visita_muelle_min": visita,
+        "ocupacion_puertas_citas": sum(v.flujo == "IN" for v in muelles.citas_dia())
+        * visita / (PUERTAS_IN * MIN_DIA),
+        **modos,
+        "dos_cortes_24h_retenidos": {f"{sep}h": fila(("dos_cortes", sep)) for sep in SEPARACIONES_RETENIDOS_H},
+    }
+    return {"puertas_entrada": PUERTAS_IN, "margen_semilla_critica_h": margen_h, "escenarios": {ESTRES.id: escenario}}
 
 
 def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
     """Reserva de ALM-ENT con ``carga`` bastidores por camión ante entregas canceladas, en S4."""
-    estres = muelles.ESCENARIOS[-1]
     cola = colas[critica]
     bases = {
         f: [
-            balance(descargas[estres.id, r, f], cola[f], niveles[f], AVISO_H, carga_max=carga)
+            balance(descargas[ESTRES.id, r, f], cola[f], niveles[f], AVISO_H, carga_max=carga)
             for r in range(REPLICAS)
         ]
         for f in COLAS
@@ -754,7 +625,7 @@ def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
         for r in range(REPLICAS):
             familias = {}
             for f in COLAS:
-                c = balance(cancelar_entregas(descargas[estres.id, r, f], cortes), cola[f], niveles[f], AVISO_H, carga_max=carga)
+                c = balance(cancelar_entregas(descargas[ESTRES.id, r, f], cortes), cola[f], niveles[f], AVISO_H, carga_max=carga)
                 familias[f] = c
                 fin = int((cortes[-1][0] * MIN_DIA) + cortes[-1][1] * 60)
                 resultado[f]["liberados_min"].append(int(c["liberados"].min()))
@@ -772,7 +643,7 @@ def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
             for f, v in resultado.items()
         } | {"ocupados_max_conjunto": max(conjunta)}
     return {
-        "visita_muelle_min": visita_dos_puertas_min(estres),
+        "visita_muelle_min": visita_dos_puertas_min(ESTRES),
         "plan_ocupados_max_conjunto": max(
             conjunto(cola_k, AVISO_H, carga)["ocupados_max_conjunto"] for cola_k in colas.values()
         ),
