@@ -868,8 +868,10 @@ de 36 h cumplen el criterio y limita el cigüeñal
 de 25 h en las jornadas 30 y 200 se entregan los cupos y queda cubierta la
 reserva de flujo, con un margen de criterio de `0,58 h`
 (`/trayectorias/desabastecimiento`, clave con `+`); con oleadas faltaban
-`0,8 h`. Ese caso se ensaya solo en la combinación con menor margen tras el
-corte de j30 (reparto mecánico del 100 %, semilla `20261132`). Usar el
+`0,8 h`. Los 36 h y 25 h de admisión equivalen a unas 60 y 48 h sin camiones. Con las
+puertas compartidas, el balance da hasta `36,6` y `22,9 h`: el exceso de `0,6 h` en el
+corte de 60 h cabe en su margen mínimo de `12,2 h`. El caso de dos cortes se
+ensaya solo en la combinación con menor margen tras el corte de j30 (reparto mecánico del 100 %, semilla `20261132`). Usar el
 retraso real por pieza en vez de emparejar entradas y salidas ordenadas no
 cambia las conclusiones de esos ocho casos. Las
 [entregas al cliente](#entregas-al-cliente) se comprueban aparte.

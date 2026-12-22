@@ -731,31 +731,32 @@ bastidores. Los viajes y el total diario son los mismos que con 22 por camión.
 estancia en muelle, no debe pasar de 16 h para conservar 109 bastidores de
 culata liberados en los cuatro escenarios de muelle, incluidos los retrasos
 de `S4`. A partir de 41 h la línea se quedaría sin material en `S4`
-(`#/plazo_max_h`). Con 8 h de aviso y 4 h de liberación, la planta soporta
-25 h sin descargas en cualquiera de las tres familias, empezando a cualquier
-hora entera del año en `S4`. Queda un mínimo de 1 bastidor, y con 26 h se
-agotan tapa y cigüeñal (`#/liberados_min_por_corte_h`). El ensayo supone que al
-reanudar cada familia descarga un camión retenido cada 3 h, además de sus
-citas.
+(`#/plazo_max_h`).
 
-**Cortes de camiones y entregas canceladas.** Las 25 h de autonomía suponen
-que la primera descarga tras el corte es a los 60 min. Si las tres familias
-compiten por las dos puertas de entrada, la tercera descarga espera una visita,
-que en `S4` ocupa 83,25 min: la autonomía baja a 23 h y a 24 h se agota el
-cigüeñal (`#/por_carga_camion/26/puertas_compartidas`). Dos cortes de 24 h
-con camiones retenidos dan el mismo mínimo que uno si se separan 24 h o más; con
-12 h entre ambos se agota la reserva (`#/por_carga_camion/26/dos_cortes_24h_retenidos_liberados_min`).
-Si el proveedor cancela las entregas, no hay camiones retenidos y la reserva se
-repone con las citas normales. Tras cancelar 12 o 24 h de entregas se recupera
-en 3–6 jornadas, y dos cancelaciones de 24 h con inicios separados 10, 30 o 90
-jornadas no hacen perder admisión (`#/por_carga_camion/26/entregas_canceladas`).
+**Horas sin camiones que se toleran.** Tras un corte, las tres familias comparten
+las dos puertas de entrada, abiertas las 24 h, junto con las citas normales.
+Entra primero la familia con menos bastidores. Cada visita ocupa la puerta entera,
+`83,25 min` en `S4`. El corte se prueba empezando a cualquier hora del año, con la
+trayectoria crítica (`#/recuperacion_dos_puertas/escenarios/S4_estres_combinado`).
+Son las condiciones que deben acordarse con el proveedor:
 
-**Horas sin camiones y admisión perdida.** Con la reserva completa, 36, 48 y
-60 h sin camiones hacen perder como mucho `12,3`, `24,2` y `36,3 h` de admisión
-con camiones retenidos y puertas compartidas, y `11,0`, `21,4` y `34,8 h` si las
-entregas se cancelan, en `S4` con la trayectoria crítica
-(`#/admision_perdida_sin_camiones_h`). Cuánto de esa pérdida absorbe el plazo se
-ve en los [años con cortes](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).
+- *Camiones retenidos que llegan al acabar el corte.* Se soportan 26 h sin que
+  pare ninguna línea. Tras 24 h, la cola de camiones se absorbe en unas 25 h.
+- *Entregas canceladas.* Se soportan 24 h, o 15 citas de entrada seguidas, que son
+  una jornada completa. Con 25 h ya se pierde admisión. La reserva se repone con las
+  citas normales en 3–6 jornadas (`#/por_carga_camion/26/entregas_canceladas`).
+- *Dos cortes de 24 h con camiones retenidos.* Si se separan 24 h o más, dan el
+  mismo mínimo que uno. Con 12 h entre ambos se pierden `4,6 h` de admisión. Dos
+  cancelaciones de 24 h con inicios separados 10, 30 o 90 jornadas no hacen perder
+  admisión.
+
+**Admisión perdida en cortes más largos.** En `S4`, 36, 48 y 60 h sin camiones hacen
+perder como mucho `10,1`, `22,0` y `34,1 h` de admisión con camiones retenidos, y
+`12,6`, `22,9` y `36,6 h` si las entregas se cancelan. La pérdida iguala el margen de
+la semilla crítica con 62 h sin camiones si quedan retenidos y con 58 h si se cancelan.
+Es una comparación de horas, no un año simulado con ese corte. Cuánto de la pérdida
+absorbe el plazo se ve en los
+[años con cortes](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).
 
 **Carga de hasta 26 bastidores.** Se adopta para poder recuperar la reserva.
 Con 22 por camión, las cinco citas traen 110 bastidores diarios para un consumo

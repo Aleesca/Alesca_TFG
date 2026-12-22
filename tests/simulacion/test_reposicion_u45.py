@@ -8,9 +8,9 @@ TAKT = 100.0
 PAUSA = (1e9, 1e9 + 10.0)
 
 
-def _entregas():
+def _entregas(familia="culata"):
     citas = [d * 1440 + v.cita for d in range(DIAS) for v in reposicion.muelles.citas_dia()
-             if v.flujo == "IN" and v.familia == "culata"]
+             if v.flujo == "IN" and v.familia == familia]
     return np.array([(c, 55.0) for c in citas])
 
 
@@ -61,25 +61,55 @@ def test_la_cola_no_se_suma_al_inventario_si_hay_envios_pendientes():
     assert 215 < sin_aviso["ocupados"].max() <= 215 + 26
 
 
-def test_un_corte_resta_como_mucho_lo_que_se_consume_mientras_dura():
+ESTRES = reposicion.muelles.ESCENARIOS[-1]
+
+
+def _puertas():
     cola = np.zeros(DIAS * 24, dtype=int)
-    base = reposicion.balance(_entregas(), cola, 215, aviso_h=8)
-    minimos = [reposicion.liberados_con_corte(base, h) for h in (0, 12, 24)]
-    assert minimos[0] == base["liberados"].min()
+    niveles = {"culata": 229, "tapa": 216, "cigüeñal": 216}
+    return reposicion.preparar_puertas(
+        {f: reposicion.balance(_entregas(f), cola, niveles[f], aviso_h=8) for f in reposicion.COLAS}, ESTRES
+    )
+
+
+def test_tras_un_corte_no_hay_mas_visitas_simultaneas_que_puertas():
+    """Regresión: un camión retenido cada 3 h por familia no cabía en dos puertas."""
+    visitas = []
+    reposicion.recuperar(_puertas(), [(2 * 1440, 4 * 1440)], visitas=visitas)
+    assert len(visitas) > 40
+    assert all(entra >= llega for llega, entra, _, _ in visitas)
+    for _, entra, _, _ in visitas:
+        assert sum(a <= entra < z for _, a, z, _ in visitas) <= reposicion.PUERTAS_IN
+    # Con cola, el ritmo lo fija la visita: como mucho dos cada 83,25 min.
+    juntos = [v for v in visitas if v[0] == 4 * 1440]
+    visita = reposicion.visita_dos_puertas_min(ESTRES)
+    assert max(z for *_, z, _ in juntos) - 4 * 1440 >= len(juntos) // reposicion.PUERTAS_IN * visita
+
+
+def test_un_corte_resta_como_mucho_lo_que_se_consume_mientras_dura_y_la_espera():
+    puertas = _puertas()
+    minimos = [min(reposicion.barrer_cortes(puertas, h)["liberados_min"]) for h in (0, 24, 48)]
+    assert minimos[0] == min(puertas["minimo"])
     assert minimos[0] > minimos[1] > minimos[2]
-    consumo = 24 * reposicion.diseno.CADENCIA / reposicion.PIEZAS
-    espera = (reposicion.PRIMERA_DESCARGA_MIN / 60 + 6) * reposicion.diseno.CADENCIA / reposicion.PIEZAS
-    assert minimos[0] - minimos[2] <= consumo + espera
+    # Además del corte, como mucho 8 h hasta que las puertas reciben a la última familia.
+    assert minimos[0] - minimos[2] <= (48 + 8) * reposicion.diseno.CADENCIA / reposicion.PIEZAS
 
 
 def test_un_segundo_corte_pegado_agota_mas_que_uno_lejano():
-    cola = np.zeros(DIAS * 24, dtype=int)
-    base = reposicion.balance(_entregas(), cola, 215, aviso_h=8)
-    solo = reposicion.liberados_con_corte(base, 24)
-    pegado = reposicion.liberados_con_corte(base, 24, tras=(6, 24))
-    lejano = reposicion.liberados_con_corte(base, 24, tras=(200, 24))
-    assert pegado < solo
+    puertas = _puertas()
+    solo = reposicion.barrer_cortes(puertas, 24)["liberados_min"]
+    pegado = reposicion.barrer_cortes(puertas, 24, tras=(6, 24))["liberados_min"]
+    lejano = reposicion.barrer_cortes(puertas, 24, tras=(200, 24))["liberados_min"]
+    assert min(pegado) < min(solo)
     assert lejano == solo
+
+
+def test_cancelar_no_usa_puertas_de_mas_y_pierde_al_menos_lo_mismo_que_retener():
+    puertas = _puertas()
+    retenidos = reposicion.barrer_cortes(puertas, 24)
+    canceladas = reposicion.barrer_cortes(puertas, 24, cancelar=True)
+    assert min(canceladas["liberados_min"]) <= min(retenidos["liberados_min"])
+    assert canceladas["recuperacion_h"] == 0
 
 
 def test_una_carga_mayor_alarga_la_descarga_en_proporcion():
