@@ -33,11 +33,12 @@ import validar_sup08 as sup
 DESTINO = "data/distribucion-planta/resultados/bloque-d-sup08-u45.json"
 
 MANDOS_REF = 10
-ALT_REF = "tripulado_2_residuales_4_almacen"
+ALT_REF = "tripulado_3_residuales_4_almacen"
 ALT_LISTA = (
     "automatico_2_residuales",
     "automatico_3_residuales",
     "tripulado_2_residuales_4_almacen",
+    ALT_REF,
 )
 
 CONFIGS_GRUPOS = {

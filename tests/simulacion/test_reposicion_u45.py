@@ -154,7 +154,7 @@ def test_una_carga_mayor_alarga_la_descarga_en_proporcion():
     for carga in (22, 26):
         base = reposicion.balance(entregas, cola, 215, aviso_h=8, inicial=0, carga_max=carga)
         assert base["cantidades"][0] == carga
-        extra = max(0, carga - reposicion.CARGA_DES) / reposicion.CARGA_DES * reposicion.muelles.MANIP_IN_MIN
+        extra = max(0, carga - reposicion.CARGA_DES) / reposicion.CARGA_DES * reposicion.muelles.DESCARGA_IN_MIN
         assert base["descargas"][0] - entregas[0].sum() == pytest.approx(extra)
 
 

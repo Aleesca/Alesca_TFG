@@ -76,7 +76,7 @@ def calcular():
         # La base ya incluye cinco retráctiles a precio tripulado y sus licencias.
         flota = (
             equipos.RESIDUAL * equipos.COEF
-            if nombre == "automatico_3_residuales"
+            if "_3_residuales" in nombre
             else 0
         )
         licencias = 0 if automatico else -5 * equipos.LICENCIA
@@ -144,7 +144,7 @@ def calcular():
                 "total_eur_pieza_buena_media": round(total / 900000, 2),
                 "capex_flota_referencia_eur": e["capex_comun_eur"]
                 + (0 if automatico else 5 * equipos.RETRACTIL)
-                + (equipos.RESIDUAL if nombre == "automatico_3_residuales" else 0),
+                + (equipos.RESIDUAL if "_3_residuales" in nombre else 0),
                 "capex_cinco_autonomas_pendiente": automatico,
                 "sensibilidad_complementos_total_eur_ano": {
                     k: round(

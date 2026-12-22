@@ -149,7 +149,7 @@ cobertura (con seis como alternativa económica: hasta un 50 % más de avisos po
 mando cuando falta el compañero). Las `+4` personas de reserva de mandos
 (`129.462 €/año`) para bajar los huecos por debajo del `5 %` quedan
 documentadas como opción de refuerzo/sensibilidad fuera de la nómina base
-cerrada de P08 (`526` personas propias; `505` en la alternativa automática no
+cerrada de P08 (`530` personas propias; `505` en la alternativa automática no
 adoptada). Ninguna opción libera un puesto de P02.
 
 Las cesiones entre grupos por bajas siguen el

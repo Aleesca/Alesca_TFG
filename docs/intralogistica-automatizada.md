@@ -12,10 +12,11 @@ y [`costes de fabricación`](costes-fabricacion.md).
 
 > **Caso de dimensionado:** se propone un **parque único compartido a tres turnos**
 > de **`23` AGV/AMR físicos (`18` activos + `5` en reserva física `N+1`)**
-> distribuidos en **cinco subflotas no intercambiables**, junto con **`2`
-> puestos tripulados residuales por turno** justificados por simultaneidad de
-> muelles (reducción de **`14` puestos/turno** frente al antecedente tripulado
-> de `16`). La valoración económica del **Bloque 4.3** queda fuera de este
+> distribuidos en **cinco subflotas no intercambiables**, junto con **`3`
+> puestos tripulados residuales por turno** justificados por el
+> [ensayo de muelles](dimensionado-plantilla.md#dos-frente-a-tres-conductores)
+> (reducción de **`13` puestos/turno** frente al antecedente tripulado de `16`;
+> el resultado publicado conserva los `2` del cálculo inicial). La valoración económica del **Bloque 4.3** queda fuera de este
 > documento. La implantación queda condicionada a la compatibilidad de
 > vehículos, placas residuales al centro de carga real y detalle de interfaces.
 
@@ -126,7 +127,8 @@ excluir maniobras incompatibles y reservar la recepción. En 05 (vestuarios)
 y 06/07/08 (PED-E con SEP-FE, CIG-M y N) detenerse antes del paso y dar
 prioridad peatonal. En un tramo compartido sin detección confirmada de
 carretillas, separar las ventanas de paso y bloquear el acceso automático
-hasta liberación local. El tercer conductor exige otra posición para su equipo.
+hasta liberación local. Las tres contrapesadas residuales
+necesitan posición de estacionamiento, que no figura en la asignación de reservas.
 
 Las ubicaciones son candidatas. Comprobar juntas, pendientes, adherencia,
 planitud y carga por rueda frente a los límites del ofertante. Superponer al
@@ -281,7 +283,7 @@ cabe en el tiempo reservado. Si un apartadero desplaza una entrega o modifica un
 actualizar el grafo, la [secuencia de relevos](costes-manutencion.md) y el
 [servicio](servicio-manutencion.md). En el cierre P08 se adoptan las
 retráctiles tripuladas con relevo compartido como referencia presupuestaria
-(`121.041.576,14 €/año`).
+(`121.164.727,20 €/año`).
 
 
 ## Criterio de dimensionado, márgenes sin apilar y reserva física
@@ -377,8 +379,8 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
 
 ## Responsabilidad de cada traslado
 
-Se comparan dos o tres conductores residuales con almacén automático y
-dos residuales con retráctiles tripuladas. El transporte horizontal sigue
+Se comparan dos o tres conductores residuales con almacén automático y con
+retráctiles tripuladas. El transporte horizontal sigue
 automatizado. La [matriz de recorridos](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py)
 fija los extremos de los flujos codificados. El reparto de las entregas es
 una propuesta para comprobar con el integrador. En cada estación de entrega
@@ -393,8 +395,8 @@ ha liberado la posición antes de que el de destino la retire.
 | L-04/05/06, ALM-ENT → CUL-01, TAP-01 o WIP-CIG-1 | Bastidor, vehículo horizontal automático | La retráctil deja en P&D y el vehículo lleva a la entrada de línea. El puesto receptor identifica la referencia antes de abrir el lote. |
 | Entre operaciones de culata, tapa y cigüeñal | Bandeja, soporte de célula, cuna o cesta térmica según la subflota | Mesas y cargadores intercambian con el vehículo. El titular de la operación atiende alarmas. La cesta de horno requiere su interfaz específica. |
 | C-05, T-05 y G-15, CUL-04, TAP-04 u OP-140 → ALM-PT | Producto liberado, vehículo automático por familia | El puesto final entrega el producto protegido. La retráctil recoge en P&D. |
-| S-01, ALM-PT → OP-OUT → camión | Bastidor terminado, contrapesada OUT | La retráctil prepara en P&D. OUT retira y carga. El tiempo de cita incluye este trayecto. |
-| S-02, OP-IN → ALM-ENT | Retornables vacíos, contrapesada IN | IN deja en P&D dentro de la cita y la retráctil ubica. El retorno interno de vacíos entre inicio y final de línea sigue como sensibilidad del transporte horizontal. |
+| S-01, ALM-PT → OP-OUT → camión | Bastidor terminado, contrapesada OUT | La retráctil prepara en P&D. OUT lo acerca a la rampa antes de la cita y carga. |
+| S-02, camión → OP-OUT → ALM-PT | Retornables vacíos del cliente, contrapesada OUT | OUT descarga los vacíos antes de cargar el terminado y los deja en P&D tras la cita; la retráctil ubica. El retorno interno de vacíos entre inicio y final de línea sigue como sensibilidad del transporte horizontal. |
 | W-01/02/03A, CUL-01, TAP-01 u OP-30–50 → SUP-05-06 | Contenedor de viruta de 500 kg, conductor residual | El puesto prepara y separa el recipiente. El conductor intercambia lleno por vacío. Para W-03B desde OP-90 se exige recipiente compatible con lodos y se desconoce la frecuencia. |
 | Q-S, puestos de control → SUP-03 | Muestras agrupadas, ruta a cargo de verificación | Calidad recoge, identifica y entrega al laboratorio. No se reserva una carretilla de muelle para la ruta rutinaria. |
 | QT-01/02, REC-AL y OP-10 → Q-REC-AL y Q-REC-FE. QT-03/04, finales de aluminio → Q-CUL y Q-TAP. QT-05A/B/C, OP-90/120/140 → Q-CIG-90/120/FIN | Bastidor, bandeja o cuna retenida, conductor residual con equipo compatible | Calidad bloquea y señala el destino. El conductor traslada y confirma la segregación. Solo Calidad autoriza la salida. |
@@ -410,22 +412,22 @@ hay que medirla y asignarla antes de aceptar la dotación.
 
 ## Operación tripulada residual, calidad `SUP-03`, `S-02` y mantenimiento
 
-- **Justificación por simultaneidad y no doble conteo (`2` puestos/turno):** con
-  `15 IN (55 min) + 15 OUT (45 min)` = `25,0 h/día > 24 h` y dos articulados
-  atracados en paralelo, `1` conductor colapsa (`comprobar_jornada_muelles_u45.py`).
-  La carga base medida **sin doble conteo** de `S-01`/`S-02` (ya contenidos en
-  `55/45 min`) ni bolsa `1.500 h` es **`0,5729` eq. (`IN`)** y **`0,4814` eq.
-  (`OUT` + `W-01/02/03A` `71,10 h/año` / `2.660` viajes)**. La suma íntegra con
-  `S-01`/`S-02` (`680,56 h/año` cada uno) y la **bolsa máxima de sensibilidad de
-  `1.500 h/año`** (`W-03B` CBN, consumibles e incidencias, no carga medida) da
-  cotas superiores conservadoras (`0,6936` y `0,8680` eq., mantenidas
-  compatibles con `dimensionar_muelles_des_u45.py`).
-- **Equipo tripulado residual genérico:** `2` equipos genéricos definidos por
+- **Justificación por simultaneidad (`3` puestos/turno):** hay dos articulados
+  atracados en paralelo durante buena parte del día y `1` conductor colapsa
+  (`comprobar_jornada_muelles_u45.py`). Con la descarga de llenos y la carga de
+  vacíos en cada cita, `S-01`/`S-02` (`680,56 h/año` cada uno), los residuos
+  `W-01/02/03A` (`71,10 h/año`) y una bolsa supuesta de `1.500 h/año` (`W-03B`,
+  consumibles e incidencias), dos conductores también se saturan en `S4`
+  ([contraste](dimensionado-plantilla.md#dos-frente-a-tres-conductores)). La
+  carga equivalente publicada en `intralogistica-automatizada-u45.json` usa la
+  cita anterior de `55/45 min` y queda como antecedente.
+- **Equipo tripulado residual genérico:** `3` equipos genéricos definidos por
   carga e interfaz (`<= 1.000 kg` bastidor `1,20 × 1,00 m` sobre rampa `UNE-EN
   1398` y contenedor `500 kg` viruta/CBN en `SUP-05-06`, contrapesado/apilador/
   transpaleta por concretar en detalle sin preadjudicar transpaleta única).
 - **Vacíos `S-02` en consistencia `1:1`:** se contabilizan **una sola vez** en
-  `ALM-ENT` vía `S-02 = 75.000` (`1:1` con `S-01`); la diferencia de `+867`
+  `ALM-PT` vía `S-02 = 75.000` (`1:1` con `S-01`; el resultado publicado conserva
+  el destino previo `ALM-ENT`); la diferencia de `+867`
   bastidores/año frente a `3 × 25.289 = 75.867` entradas (`+1,16 %`) se calibra
   como margen explícito (`+0,0069` eq. `5N`), y el eventual retorno interior sin
   arco `O-D` en matriz se cuantifica aparte (`+0,2775` eq. `Al`, `+0,0507` eq. `Fe`).

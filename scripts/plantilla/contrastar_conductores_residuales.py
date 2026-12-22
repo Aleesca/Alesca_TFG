@@ -14,6 +14,7 @@ import numpy as np
 
 import almacen_datos as datos
 import dimensionar_muelles_des_u45 as muelles
+import ensayar_personal_ciguenal_u45 as personal
 
 DESTINO = "data/fabricacion/resultados/conductores-residuales-u45.json"
 COSTES_LABORAL = "results/costes/costes-laboral-v300000.json"
@@ -23,6 +24,14 @@ MUELLES_POR_FLUJO = 2
 # Carga a demanda por encima de la bolsa: cuarentenas e incidencias sin frecuencia
 # conocida. Sensibilidad en minutos por jornada, sin valor adoptado.
 EXTRA_MIN_DIA = (180.0, 360.0)
+
+ESTRES = muelles.ESCENARIOS[-1].id
+UMBRAL_USO_PCT = 80.0
+CARGA_BASE = "con_bolsa_1500_h"
+CITA_BASE = "intercambio_1a1"
+# Sensibilidades de la cita: inspección orientativa de cada vacío y camión lleno en una recuperación.
+INSPECCION_S_BASTIDOR = 15.0
+BASTIDORES_RECUPERACION = 26
 
 METRICAS_CAMION = (
     "espera_operario_media_min",
@@ -59,8 +68,34 @@ def cargas_auxiliares(carga: dict) -> dict[str, float]:
     con_bolsa = carga["carga_auxiliar_planta_min_por_jornada"]
     return {
         "medida_sin_bolsa": residuos,
-        "con_bolsa_1500_h": con_bolsa,
+        CARGA_BASE: con_bolsa,
     } | {f"con_bolsa_y_{extra:g}_min_extra": con_bolsa + extra for extra in EXTRA_MIN_DIA}
+
+
+def citas_min() -> dict[str, dict[str, float]]:
+    """Minutos de manipulación por cita, además de los adoptados en el DES de muelles."""
+    base = muelles.MANIP_MIN
+    en_rampa = (
+        muelles.BASTIDORES_CITA * (muelles.DESCARGA_S_BASTIDOR + muelles.CARGA_S_BASTIDOR) / 60.0
+    )
+    inspeccion = muelles.BASTIDORES_CITA * INSPECCION_S_BASTIDOR / 60.0
+    return {
+        CITA_BASE: base,
+        "supuesta_55_45_min": muelles.MANIP_CITA_SUPUESTA_MIN,
+        "acopio_en_la_rampa": dict.fromkeys(base, en_rampa),
+        "con_inspeccion": base | {"IN": base["IN"] + inspeccion},
+        "recuperacion_26_bastidores": base
+        | {"IN": base["IN"] * BASTIDORES_RECUPERACION / muelles.BASTIDORES_CITA},
+    }
+
+
+def variantes(carga: dict) -> dict[str, tuple[dict[str, float], float]]:
+    """Cita y minutos auxiliares de cada variante: cambia una de las dos cosas respecto a la base."""
+    auxiliares = cargas_auxiliares(carga)
+    citas = citas_min()
+    return {k: (v, auxiliares[CARGA_BASE]) for k, v in citas.items()} | {
+        k: (citas[CITA_BASE], v) for k, v in auxiliares.items() if k != CARGA_BASE
+    }
 
 
 def simular(
@@ -79,8 +114,7 @@ def simular(
         n_in=MUELLES_POR_FLUJO,
         n_out=MUELLES_POR_FLUJO,
         n_operarios=conductores,
-        carga_s01_por_camion_min=carga["s01_min_por_lote_camion_out"],
-        carga_s02_por_camion_min=carga["s02_min_por_lote_camion_in"],
+        carga_out_por_camion_min=carga["s01_s02_min_por_lote_camion_out"],
         carga_aux_planta_dia_min=aux_min_dia,
         lotes_aux_dia=carga["lotes_auxiliares_planta_por_jornada"],
         carga_almacen_min=0.0,
@@ -108,15 +142,16 @@ def _replica(tarea: tuple) -> tuple[str, dict]:
     """Ejecuta todas las variantes con los mismos camiones y averías."""
     esc, semilla, carga, dias_warmup, dias_medicion = tarea
     s_lleg, s_serv, s_man, s_av = semilla.spawn(4)
-    camiones = muelles.generar_camiones_campana(
-        esc,
-        dias_warmup + dias_medicion,
-        np.random.default_rng(s_lleg),
-        np.random.default_rng(s_serv),
-        np.random.default_rng(s_man),
-    )
     salida = {}
-    for variante, aux_min in cargas_auxiliares(carga).items():
+    for variante, (cita, aux_min) in variantes(carga).items():
+        camiones = muelles.generar_camiones_campana(
+            esc,
+            dias_warmup + dias_medicion,
+            np.random.default_rng(s_lleg),
+            np.random.default_rng(s_serv),
+            np.random.default_rng(s_man),
+            cita,
+        )
         for n in CONDUCTORES:
             salida[variante, n] = simular(
                 camiones,
@@ -152,7 +187,7 @@ def calcular(
     replicas: int = muelles.REPLICAS_BASE,
     dias_warmup: int = muelles.DIAS_WARMUP,
     dias_medicion: int = muelles.DIAS_MEDICION,
-    procesos: int = 4,
+    procesos: int = 8,
 ) -> dict:
     """Contrasta 2 y 3 conductores en los cuatro escenarios de muelle."""
     carga = muelles.leer_entradas_repositorio()["carga_residual_agv"]
@@ -173,51 +208,15 @@ def calcular(
                 f"{n}_conductores": _agregar([f[variante, n] for f in filas])
                 for n in CONDUCTORES
             }
-            for variante in cargas_auxiliares(carga)
+            for variante in variantes(carga)
         }
 
     tercero = datos.load(COSTES_LABORAL)["sensibilidades"][
         "7_intralogistica_residual_3_conductores"
     ]
-    s4_base = escenarios["S4_estres_combinado"]["con_bolsa_1500_h"]
-    s4_360 = escenarios["S4_estres_combinado"]["con_bolsa_y_360_min_extra"]
-    criterio_decision = {
-        "dotacion_base_adoptada_turno": 2,
-        "parametro_alternativo_sensibilidad_turno": 3,
-        "coste_adicional_central_eur_ano": tercero["delta_central_eur_ano"],
-        "delta_personas_nomina_base": tercero["delta_central_personas"],
-        "delta_personas_nomina_con_absentismo_7_71pct": 4,
-        "comparativa_s4_con_bolsa_1500_h": {
-            "2_conductores": {
-                "uso_pct": s4_base["2_conductores"]["utilizacion_operarios_con_pausas_pct"],
-                "camion_p95_min": s4_base["2_conductores"]["espera_elegible_p95_min"],
-                "desviados_externo_pct": s4_base["2_conductores"]["pct_camiones_desviados_externo"],
-                "auxiliar_p95_min": s4_base["2_conductores"]["espera_auxiliar_p95_min"],
-            },
-            "3_conductores": {
-                "uso_pct": s4_base["3_conductores"]["utilizacion_operarios_con_pausas_pct"],
-                "camion_p95_min": s4_base["3_conductores"]["espera_elegible_p95_min"],
-                "desviados_externo_pct": s4_base["3_conductores"]["pct_camiones_desviados_externo"],
-                "auxiliar_p95_min": s4_base["3_conductores"]["espera_auxiliar_p95_min"],
-            },
-        },
-        "comparativa_s4_con_360_min_cuarentena": {
-            "2_conductores": {
-                "uso_pct": s4_360["2_conductores"]["utilizacion_operarios_con_pausas_pct"],
-                "auxiliar_p95_min": s4_360["2_conductores"]["espera_auxiliar_p95_min"],
-            },
-            "3_conductores": {
-                "uso_pct": s4_360["3_conductores"]["utilizacion_operarios_con_pausas_pct"],
-                "auxiliar_p95_min": s4_360["3_conductores"]["espera_auxiliar_p95_min"],
-            },
-        },
-        "regla_parametrizada_cierre": (
-            "Mantener 2 conductores/turno mientras los muelles no desvíen camiones (0 %) y la "
-            "respuesta auxiliar en estrés (p95 = 42,97 min) sea admisible. Activar el parámetro "
-            "manutencion=3 (+87.992,10 €/año; 292 o 313 personas totales) si el cierre de simulación "
-            "o la frecuencia real de cuarentenas exige respuesta auxiliar p95 < 10 min o eleva la "
-            "ocupación por encima del 80 %."
-        ),
+    uso_s4 = {
+        cita: {n: escenarios[ESTRES][cita][n]["utilizacion_operarios_con_pausas_pct"] for n in escenarios[ESTRES][cita]}
+        for cita in citas_min()
     }
     return {
         "horizonte": {"replicas": replicas, "dias_warmup": dias_warmup, "dias_medicion": dias_medicion},
@@ -230,9 +229,16 @@ def calcular(
             "delta_personas_nomina": tercero["delta_central_personas"],
             "delta_eur_ano": tercero["delta_central_eur_ano"],
         },
-        "criterio_decision": criterio_decision,
+        "citas_manipulacion_min": {k: {f: round(m, 2) for f, m in v.items()} for k, v in citas_min().items()},
+        "decision": {
+            "umbral_uso_pct": UMBRAL_USO_PCT,
+            "uso_s4_pct": uso_s4,
+            "conductores_turno": next(
+                n for n in CONDUCTORES if uso_s4[CITA_BASE][f"{n}_conductores"] <= UMBRAL_USO_PCT
+            ),
+        },
         "alcance": (
-            "Muelles 2 IN + 2 OUT, vacíos S-01/S-02, residuos y bolsa de consumibles e incidencias en "
+            "Muelles 2 IN + 2 OUT con intercambio 1:1, S-01/S-02 en OUT, residuos y bolsa de consumibles e incidencias en "
             "24 lotes diarios, con pausas. Las cuarentenas no tienen frecuencia: la carga extra es una "
             "sensibilidad. No simula recorridos, cruces ni equipos."
         ),
@@ -241,13 +247,14 @@ def calcular(
 
 def main() -> None:
     """Publica la comparación en SQLite y resume el escenario combinado."""
+    personal._fijar_nucleos()
     res = calcular()
     datos.save(DESTINO, res, ensure_ascii=False, indent=2)
-    for variante, por_n in res["escenarios"]["S4_estres_combinado"].items():
+    for variante, por_n in res["escenarios"][ESTRES].items():
         for n, m in por_n.items():
             print(
                 f"S4 {variante} {n}: uso {m['utilizacion_operarios_con_pausas_pct']}% | "
-                f"camión espera operario {m['espera_operario_media_min']} min | "
+                f"camión p95 {m['espera_elegible_p95_min']} min, desvíos {m['pct_camiones_desviados_externo']} % | "
                 f"auxiliar p95 {m['espera_auxiliar_p95_min']} min"
             )
 

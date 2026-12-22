@@ -871,9 +871,9 @@ reserva de flujo, con un margen de criterio de `0,58 h`
 (`/trayectorias/desabastecimiento`, clave con `+`); con oleadas faltaban
 `0,8 h`. Los 36 h y 25 h de admisión equivalen a unas 60 y 48 h sin camiones. Con las
 puertas compartidas, la reposición por consumo real y las colas de la semilla crítica, el
-balance da hasta `42,7` y `27,1 h`
+balance da hasta `42,5` y `28,2 h`
 (`reposicion-colas-criticas-u45.json#/recuperacion_dos_puertas`). El exceso de
-`6,7 h` en el corte de 60 h cabe en su margen mínimo de `12,2 h`. El de `2,1 h` por
+`6,5 h` en el corte de 60 h cabe en su margen mínimo de `12,2 h`. El de `3,2 h` por
 corte en los dos de 48 h **no cabe** en `0,58 h`, así que dos cortes de 48 h en el mismo año
 quedan sin cubrir. La cuenta suma la peor cola de una semilla y el menor margen de otra. El
 caso de dos cortes se ensaya solo en la combinación con menor margen tras el corte de j30 (reparto mecánico del 100 %, semilla `20261132`). Usar el
@@ -1105,7 +1105,7 @@ superar las `20,9 h` de cota semanal.
     el contraste emparejado confirma causalmente la consolidación de **`4+3`**
     (ya incorporada a [`reparto_u45.py`](../scripts/plantilla/reparto_u45.py) y
     al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000):
-    `121.041.576,14 €/año` y `526` personas propias).
+    `121.164.727,20 €/año` y `530` personas propias).
 - **Límites del ensayo:** (1) en los 22 años iniciales sin `crn_por_rol`, los
   sorteos de otros roles no quedaban emparejados entre `3+3` y `4+3` (resuelto en
   `#/contraste_crn`, donde el peor resto de `4+3` sube de `1,11` a `6,18 h`); (2) en
