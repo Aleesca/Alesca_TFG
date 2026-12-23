@@ -165,7 +165,7 @@ def _claves_reparto_uso(e: dict) -> dict:
         ),
     }
     if sum(h_prev.values()) != plan["horas_fuera_turno_anuales"]:
-        raise ValueError("Suma de horas preventivas por familia difiere de 4.844 h")
+        raise ValueError("La suma de horas preventivas por familia difiere del plan fuera de turno")
 
     return {
         "rec_al": {"cul_r_s": cul_r, "tap_r_s": tap_r, "total_s": tot_r,

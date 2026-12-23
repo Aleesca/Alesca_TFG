@@ -987,8 +987,8 @@ de envíos firmes:
      luz. **Al comprar los AGV se exige almacenamiento en bloque con esas separaciones y
      bastidor de `1,2 × 1,0 m` y `1.000 kg`.** El AGILOX OCF 1200 lo declara en su ficha
      (`1,0 × 1,2 m`, `1.500 kg`), aunque no se ha encontrado su precio. Alcanza `1,4 m/s` como máximo. La
-     flota necesita `1,33 m/s` de media en marcha normal, y en una recuperación debe
-     trabajar también la reserva de aluminio ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)). El MiR1200 con el
+     subflota de Fe necesita `1,32 m/s` de media en marcha normal y `1,37 m/s` en una
+     recuperación, sin usar la reserva ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)). El MiR1200 con el
      que se valora la flota no lo cumple: pide `0,30 m` entre laterales y `0,25 m` entre
      testeros en una sola fila, y solo da datos con europalé
      ([ficha, p. 7](https://www.konicaminolta.com.au/wp-content/uploads/2025/06/MiR1200-Pallet-Jack-Specifications-2.101.pdf#page=7)).
@@ -999,8 +999,8 @@ de envíos firmes:
      mide `1,09–1,16 m` de ancho y necesita `3,31–3,54 m` de pasillo con palé de `1,2 × 0,8 m`
      tomado a lo largo, unos `3 cm` más con el bastidor de `1,0 m`, así que cabe en los `3,8 m`. Dentro de una
      calle le quedan `12–16 cm` por lado en `16,9 m` de fondo, y necesita horquillas de `1.200 mm`.
-     La flota sigue en `3` Al + `4` Fe **porque la subflota de Fe lleva también los
-     bastidores de aluminio de `OP-IN` a `REC-AL` (`L-01`)**
+     La flota de taller queda en `6` Al + `6` Fe, con la toma y el depósito de la ficha del
+     MiR1200 y el AGV de aluminio que devuelve los vacíos a `OP-IN`
      ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)).
   2. *Contingencia en cortes de `24–48 h`:* los `327–654` vacíos sin recogida
      llenan lo que quede libre del carril y, si está lleno, caben todos en los
@@ -1408,9 +1408,11 @@ Retráctil `7,2 m` cribada con `BT Reflex RRE200H` en
 
 Integrando `encaje-comercial.json` ([plano HTML](../data/distribucion-planta/resultados/encaje-comercial.html))
 con [`contraste-manutencion-comercial-iu.json`](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)
-(`buscar_contexto.py --leer data/fabricacion/resultados/contraste-manutencion-comercial-iu.json --pointer /comparativa_resumen_iu`).
-La comparación con `I-45` y con el parque `U-50` es un registro cerrado: queda
-en la copia del almacén del commit `e183a78` y el contraste vigente cubre solo `U-45`.
+(`--pointer /comparativa_resumen_iu` en la copia del almacén del commit `e183a78`).
+La comparación con `I-45` y con el parque `U-50` es un registro cerrado, calculado
+con `15 s` de recogida y de depósito; el contraste vigente cubre solo `U-45` y, con
+los tiempos de ficha de los AGV de taller, pide `4+5+1 + 6` = `16` pares
+(`#/layouts/U-45/flota_total_con_cul01_local`).
 
 | Criterio (`5N/5N · 3,60 m · E1 · 1 OP-20 + res.`) | `I-45` comercial (antecedente) | `U-45` comercial (referencia) | Lectura comparativa |
 | --- | --- | --- | --- |

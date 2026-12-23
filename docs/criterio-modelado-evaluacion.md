@@ -246,13 +246,18 @@ digital al no haberse consultado a fabricantes.
 El [contraste](../scripts/simulacion/contrastar_manutencion_comercial_iu.py) vigente
 cubre solo `U-45`. La comparación con `I-45` es un registro cerrado. Ambos grafos
 usaron el mismo parque, takt nominal, perfil `dedicado_86` y unidades de
-transferencia de 4, 12 o 36 piezas. Cada misión toma 15 s de recogida y otros
-15 s de depósito, con ida cargada y retorno a `1,5 m/s`. El destino se reserva
-antes de ocupar el medio.
+transferencia de 4, 12 o 36 piezas, con `15 s` de recogida y otros `15 s` de
+depósito por misión. El contraste vigente toma `40 s` y deposita en `30 s` con los
+AGV de taller, los máximos de la ficha del MiR1200
+([intralogística](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)),
+y conserva `15 s` en el eje térmico. La ida va cargada y el retorno a `1,5 m/s`.
+El destino se reserva antes de ocupar el medio.
 
-- Ambos layouts operan sin bloqueo nominal con 13 pares totales en base
-  o 12 en mínima, incluidos los seis locales de culata.
-- `U-45` usa `3+3+1` pares de línea en base. Las cuatro plazas de `WIP-CIG-1`
+- En el registro cerrado, ambos layouts operaban sin bloqueo nominal con 13 pares
+  totales en base o 12 en mínima, incluidos los seis locales de culata. Con los
+  tiempos de ficha, `U-45` necesita `16` en base y en mínima
+  (`#/layouts/U-45/flota_total_con_cul01_local`).
+- `U-45` usa `4+5+1` pares de línea en base (`#/layouts/U-45/flota_base_85`). Las cuatro plazas de `WIP-CIG-1`
   acotan el atraso ante el paro de `OP-20`. Tres cestas en `WIP-CIG-2B`
   eliminan la espera por destino en `G-07` que aparece con dos.
 - Las cinco paradas se ensayan por separado. El conflicto dinámico entre
@@ -318,7 +323,7 @@ caudal sostenido y de la recuperación tras avería.
   pausa sin liberar antes el recurso ni repetir el viaje. Siguen contando
   carga, descarga, preparación, control y desplazamientos. Los dos puestos
   de lavado conservan su dotación sin retirar a nadie de producción de culata.
-- **Manutención.** Flota comercial `3 Al + 3 Fe + 1 térmico`, lotes, retornos
+- **Manutención.** Flota comercial `4 Al + 5 Fe + 1 térmico`, lotes, retornos
   y plazas finitas del contraste comercial. Los seis enlaces de `CUL-01`
   operan en `pool` de seis vehículos con cunas `2 pz`/`4 pz`, tres plazas por
   extremo `ESP-*` y existencias finitas de soportes (`8/19/18`) verificadas en
@@ -329,7 +334,7 @@ caudal sostenido y de la recuperación tras avería.
   campaña larga y `CV = 0,05`. El modelo del cierre anual distingue además la
   cola común de tres polivalentes de la cobertura efectiva por especialidad
   (`mec`, `elec`, `poli`, reparto `70/30`) y el preventivo interno L–V
-  (`4.148,5 h/año` en `cobertura-turno-u45.json`). La máquina reanuda la
+  (`4.223,5 h/año` en `cobertura-turno-u45.json`). La máquina reanuda la
   fase que se interrumpió y el desplazamiento de ida y vuelta consume tiempo
   de correctivo salvo en la lectura contractual equivalente.
 - **Laboratorio.** Un técnico y un equipo por tipo, con extracción Al y Fe
@@ -1107,7 +1112,7 @@ superar las `20,9 h` de cota semanal.
     el contraste emparejado confirma causalmente la consolidación de **`4+3`**
     (ya incorporada a [`reparto_u45.py`](../scripts/plantilla/reparto_u45.py) y
     al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000):
-    `121.164.727,20 €/año` y `530` personas propias).
+    `121.261.167,81 €/año` y `530` personas propias).
 - **Límites del ensayo:** (1) en los 22 años iniciales sin `crn_por_rol`, los
   sorteos de otros roles no quedaban emparejados entre `3+3` y `4+3` (resuelto en
   `#/contraste_crn`, donde el peor resto de `4+3` sube de `1,11` a `6,18 h`); (2) en

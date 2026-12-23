@@ -431,7 +431,7 @@ def _conciliaciones(
                     "cortadora": inv_excl["maquinaria_especial_censada_kw"]["cortadora"],
                     "op80_ya_incluida_en_base_kw": ene_inc["potencia_instalada_en_cargas_incluidas_kw"]["op80_calefaccion_3_hornos"],
                 },
-                "puntos_recarga_agv_amr_23_uds_kw": inv_excl["hipotesis_puntos_recarga_kw"],
+                "puntos_recarga_agv_amr_kw": inv_excl["hipotesis_puntos_recarga_kw"],
                 "servicios_nave_sin_cuantificar": inv_excl["sin_potencia_en_censo"],
                 "nota": ene_inc["inventario_potencia_excluida"]["advertencia_homogeneidad"],
             },

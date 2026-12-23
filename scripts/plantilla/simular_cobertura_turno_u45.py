@@ -832,7 +832,7 @@ def _conciliacion_y_refuerzo_mantenimiento(
         "capacidad_interna_3_tecnicos_bruta_h": cap_bruta_h,
         "pausas_internas_h": pausas_h,
         "capacidad_interna_3_tecnicos_neta_h": cap_neta_h,
-        "preventivo_total_104_activos_h": plan_prev["horas_totales_anuales"],
+        "preventivo_total_activos_h": plan_prev["horas_totales_anuales"],
         "preventivo_interno_lv_h": prev_lv_h,
         "preventivo_fuera_turno_bloque_4_4_h": prev_fuera_h,
         "correctivo_a996_h": base_a996["carga_correctiva_h_anuales"],
@@ -855,7 +855,8 @@ def _conciliacion_y_refuerzo_mantenimiento(
             "hasta 6 titulares en 10+20+10), las pausas no detraen horas de los puestos abiertos."
         ),
         "nota_fuera_turno": (
-            "Las 4.844,0 h fuera de turno se ejecutan en fines de semana, festivos y cierre "
+            f"Las {prev_fuera_h:,.1f}".replace(",", " ").replace(".", ",").replace(" ", ".")
+            + " h fuera de turno se ejecutan en fines de semana, festivos y cierre "
             "de agosto vía Bloque 4.4 para no rebasar las 80 h/año de horas extra (ET art. 35.2)."
         ),
     }
