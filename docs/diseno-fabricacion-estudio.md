@@ -40,12 +40,20 @@ La entrada adoptada es
 [preforma-ciguenal-reservas-axiales.step](../data/cad/estudio/preforma-ciguenal-reservas-axiales.step),
 un forjado de estudio 42CrMo4 +QT con galerías y taladros de brida macizos.
 Mide **732,7 × 156 × 160 mm** y pesa nominalmente **30,413 kg** a
-`7.800 kg/m³`. El [sólido de referencia](../data/cad/Ciguenal.step) pesa
-27,69 kg bajo la misma hipótesis. La diferencia excluye rebaba y variación
-de forja. La [ruta](rutas-fabricacion.md#restricción-de-las-galerías) aplica
-la concesión de las galerías.
+`7.800 kg/m³`. La diferencia con el [sólido de referencia](../data/cad/Ciguenal.step)
+excluye rebaba y variación de forja. La [ruta](rutas-fabricacion.md#restricción-de-las-galerías)
+aplica la concesión de las galerías.
 
-El presupuesto de reservas (`results/fabricacion/presupuesto-reservas-ciguenal.json`) asigna `2,5 mm` radiales en los `5` apoyos (`Ø69 mm`) y `4` muñequillas (`Ø65 mm`, quedando `1,4 mm` de desbaste), `2 mm` radiales en brida (`Ø156 mm`) y nariz (`Ø36 mm`), `3 mm` axiales por extremo (`X = −659,7` y `+73 mm`, `2,75 mm` de desbaste), `0,5 mm` axiales en los `18` anillos de hombros/brida (`0,05 mm` de margen, agotado con `0,15 mm` de variación), `1,414 mm` normal en cono `F067`, `1 mm` axial en la zona muestreada de `F068` y `2,5515–4,7361 mm` normal muestreada en los `17` acuerdos `R1,5` (manteniendo sin reserva brazos, contrapesos y collares `Ø71 mm`). Resta variación de entrada, localización, distorsión, saneado y acabado (`buscar_contexto.py --leer results/fabricacion/presupuesto-reservas-ciguenal.json --pointer /`). Como marco de estudio se utiliza
+El presupuesto de reservas (`results/fabricacion/presupuesto-reservas-ciguenal.json`)
+asigna `2,5 mm` radiales en los `5` apoyos (`Ø69 mm`) y `4` muñequillas
+(`Ø65 mm`), `2 mm` radiales en brida (`Ø156 mm`) y nariz (`Ø36 mm`), `3 mm`
+axiales por extremo (`X = −659,7` y `+73 mm`), `0,5 mm` axiales en los anillos
+de hombros y brida, `1,414 mm` normal en el cono `F067` y `1 mm` axial en la
+zona muestreada de `F068`. Los acuerdos `R1,5` llevan la reserva normal medida
+sobre el sólido. Brazos, contrapesos y collares `Ø71 mm` quedan sin reserva.
+De cada reserva se restan la variación de entrada, la localización, la
+distorsión, el saneado y el acabado; la reserva axial de hombros es la más
+ajustada. Como marco de estudio se utiliza
 [UNE-EN 10243-1:2000](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0023246)
 para forja en estampa en caliente. La clasificación S3 es preliminar, por
 caja CAD alineada. El ejemplo de la norma corresponde a otra pieza y queda
@@ -58,9 +66,8 @@ vestigio. Se crean tres pistas **Ø64,8 × 20 mm**, en el orden **X = −355,
 −602 y −110 mm**, empezando sobre los apoyos brutos exteriores y trasladando
 el apoyo a las pistas mecanizadas. Los 0,4 mm radiales hasta Ø64 se reservan
 para distorsión (0,1 mm) y rectificado CBN (0,3 mm). La brida se refrenta
-antes de taladrar. El recorrido ideal de broca en ese estado es de 19,771 mm,
-con salida de 1 mm a diámetro completo. El barrido del soporte supuesto
-queda libre en las diez posiciones. Falta verificar el útil.
+antes de taladrar y la broca sale 1 mm a diámetro completo. El barrido del
+soporte supuesto no encontró interferencias. Falta verificar el útil.
 
 Las mediciones, revisiones y huellas se consultan en
 `data/definicion-piezas/resultados/`: `reservas-axiales-ciguenal-fusion.json`,
@@ -74,18 +81,17 @@ suministro, el mínimo de reserva y las trayectorias reales.
 
 #### Comprobación geométrica de zonas difíciles y modelos mecánicos
 
-- El corredor de muela CBN Ø500 queda libre en el estado semiacabado
+- El corredor de muela CBN Ø500 se comprobó sobre el estado semiacabado
   `Ø64,8 / Ø60,8 mm`. Se requiere perfilar las esquinas a **R1,5** para
   conservar los acuerdos.
 - El rincón F068–F069 requiere desbastar el anillo
   `X = [−76; −75] mm`, radios 18–30 mm, antes del acabado. El ensayo con
   radio de punta 0,20 mm es compatible con la arista de estudio
   ISO 13715 `[0,0; +0,20] mm`.
-- El volteo nominal es Ø160 mm en el eje principal y **Ø248 mm en el eje
-  de muñequilla**. A ambos hay que añadir el gálibo del amarre.
-- El par estimado en `OP-40` es 177,59 N·m. El útil requiere **arrastre
-  positivo o doble agarre sincronizado**. El contraste de flecha justifica
-  la **luneta sobre la pista central** en `OP-30` y `OP-90`.
+- Al volteo nominal de cada eje hay que añadir el gálibo del amarre.
+- Por el par estimado en `OP-40`, el útil requiere **arrastre positivo o
+  doble agarre sincronizado**. El contraste de flecha justificó la **luneta
+  sobre la pista central** en `OP-30` y `OP-90`.
 
 Consulta la geometría, las cargas y los supuestos en
 `data/definicion-piezas/resultados/zonas-dificiles-ciguenal-fusion.json` y
@@ -120,23 +126,20 @@ los amarres.
 
 La entrada nominal de culata es [PF-CUL-J](#definición-lateral-adoptada-para-la-culata). Deriva de `PF-CUL-02` y conserva sus reservas (`3 mm` normales en plano inferior `z = −3` y cierres `83,559146 mm`, prenúcleos coaxiales `Ø3 → Ø6 mm` en guías conservando exterior `Ø12`, `0,5 mm` radiales en cajas `Ø31/35`, `1 mm` radial en `14` superficies parciales `Ø9 → Ø11` de distribución, sustituyendo los `2 mm` laterales completos de `PF-CUL-02` por el pad y discos `B` de `PF-CUL-J`). Las superficies no mecanizadas conservan el nominal de referencia, sin escalar el cuerpo completo; llenado, fibra, integridad y variación de fundición requieren comprobaciones de suministro.
 
-Los balances siguientes de PF-CUL-02 conservan su alcance histórico.
-
 Fusion comprueba un sólido por preforma, contención completa de la entrega
 y diferencia booleana de material positivo. Los STEP se reimportan y se
 comparan en ambos sentidos. Los F3D y STEP están en
 [data/cad/estudio](../data/cad/estudio/).
 
-Los balances geométricos (`data/definicion-piezas/resultados/estudio-fabricacion-calculos.json`)
-usaron densidades hipotéticas y sólidos identificados, no masas máximas de lote.
-La culata se comparó contra CUL-E-01: ese balance no se atribuye a CUL-E-02 ni
-PF-CUL-J. No usar esas masas históricas para manutención.
+Los balances geométricos de masa (`data/definicion-piezas/resultados/estudio-fabricacion-calculos.json`)
+usaron densidades hipotéticas sobre `PF-CUL-02` y `CUL-E-01`: no son masas
+máximas de lote ni se usan para manutención.
 
 Para cada reserva se exige `s − variaciones − saneado − acabado ≥ 0`.
 Las partidas son distintas y se suman en peor caso. Por ejemplo, la caja
 dispone de 0,5 mm radiales: 0,10 de variación del prenúcleo, 0,10 de
 descentrado, 0,05 de localización, 0,10 de saneado y 0,05 de acabado dejan
-0,10 mm de margen. Son presupuestos impuestos al estudio, no capacidad
+margen positivo. Son presupuestos impuestos al estudio, no capacidad
 probada del suministro. La contención booleana acredita el nominal; no
 acredita automáticamente todos los brutos de una población variable.
 
@@ -196,15 +199,14 @@ comprobaciones separadas. El amarre base requiere la
 [revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada)
 antes de liberar el proceso.
 
-El planeado adoptado usa la fresa `RA200-114R38-13M` de las [rutas](rutas-fabricacion.md#ciclo-repetitivo-preliminar-de-la-tapa), sin modelo 3D exportado. La exclusión de `73,5 mm` alrededor de `JI1` toma como envolvente el DCX de catálogo (`63,5 mm` de radio), con la zapata R6 y `4 mm` de margen (`validacion-tapa.json#/fresa_planeado`). El [útil de estudio](#cierre-de-compatibilidad-de-fabricación) se comprueba en 3D contra el barrido continuo de la fresa y su árbol; quedan pendientes la retirada de material y la simulación CAM. En mandrinado (`tapa-mandrinado.stp` a `Ø6 mm`, `CXS-06-06 030TC05`), la envolvente `Ø32 mm` (`Ø40 mm` supuesta) guarda `7,072 mm` (`3,072 mm` vs `Ø40`) respecto a `JA1–JA3` (`63` poses discretas sin choque en la primera barra; quedan pendientes el barrido continuo CAM, la segunda barra y el portafresa real). Durante el traslado `JI1→JI2`, los apoyos `A1–A3`, `B` y `C` permanecen cargados bajo precarga unilateral (`1.125 N` mín. en `A1`, `≤ 66,31 MPa < 80 MPa`), pero el antecedente base (`amarres-tapa-culata-2026-11-07.json`) exigía la [revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada) detallada abajo.
+El planeado adoptado usa la fresa `RA200-114R38-13M` de las [rutas](rutas-fabricacion.md#ciclo-repetitivo-preliminar-de-la-tapa), sin modelo 3D exportado. La exclusión de `73,5 mm` alrededor de `JI1` toma como envolvente el DCX de catálogo (`63,5 mm` de radio), con la zapata R6 y `4 mm` de margen (`validacion-tapa.json#/fresa_planeado`). El [útil de estudio](#cierre-de-compatibilidad-de-fabricación) se comprobó en 3D contra el barrido continuo de la fresa y su árbol; quedan pendientes la retirada de material y la simulación CAM. En mandrinado (`tapa-mandrinado.stp` a `Ø6 mm`, `CXS-06-06 030TC05`), las poses discretas de la primera barra no chocaron con `JA1–JA3`; quedan pendientes el barrido continuo CAM, la segunda barra y el portafresa real. Durante el traslado `JI1→JI2`, los apoyos `A1–A3`, `B` y `C` permanecieron cargados dentro del límite de `80 MPa`, pero el amarre base (`amarres-tapa-culata-2026-11-07.json`) exige la [revisión estabilizada](#auditoría-mecánica-del-amarre-base-colisiones-y-revisión-estabilizada) detallada abajo.
 
 ### Presupuesto de reservas y tolerancias HPDC de la tapa
 
 El cálculo reproducible de propiedades másicas y reservas (`scripts/fabricacion/calcular_reservas_tapa.py`,
-`data/fabricacion/resultados/presupuesto-reservas-tapa.json`) mide sobre los STEP de estudio
-(`AC-46000`, densidad nominal `2,75 kg/dm³`) **`2.102,6329 cm³` (`5,7822 kg`, `56,704 N`)** para
-la preforma (`CG_CAD = (−82,576; 38,413; 105,939) mm`) y **`2.029,3344 cm³` (`5,5807 kg`)** para
-la entrega, con **`73,2985 cm³` (`0,2015 kg`, `3,486 %`)** de arranque nominal de viruta.
+`results/fabricacion/presupuesto-reservas-tapa.json#/propiedades_fisicas_AC46000`) mide
+masas, centro de gravedad y arranque de viruta sobre los STEP de estudio
+(`AC-46000`, densidad nominal `2,75 kg/dm³`).
 
 La consulta directa de **UNE-EN ISO 8062-3:2023 (`N0072273`)** para la mayor dimensión
 (`566,90 mm`, tramo `> 400..630 mm`) fija como referencia general de fundición a presión en
@@ -215,7 +217,7 @@ Para el espesor de pared (`11,50 mm` brutos en junta, tramo `> 10..16 mm`), el c
 incrementa la clase en +1 hasta `DCTG 10 = 2,2 mm`: con disposición simétrica (`±1,10 mm`),
 el extremo inferior (`10,40 mm`, reserva `0,40 mm`) no garantizaría el saneado completo tras
 localización y planitud, por lo que **conforme a §7.2 Nota 4 se especifica disposición
-asimétrica `+1,10 / −0,40 mm`** sobre los `11,50 mm` (`s_min = 1,10 mm` desde datum `A`). El desglose por partidas (`results/fabricacion/presupuesto-reservas-tapa.json#/presupuesto_zonas_mm`) fija para **`TAP-1` junta axial** (`1,50 mm` nominal, variación `0,40`, localización `0,25`, alabeo `0,25`, saneado `0,20`, acabado `0,15`) un margen de **`0,25 mm`** y reserva mínima en recepción de **`1,10 mm`**, y para **`TAP-2` 7 taladros** (`1,50 mm` nominal radial, variación `0,25`, localización `0,25`, alabeo `0,20`, saneado `0,20`, acabado `0,20`) un margen de **`0,40 mm`** y reserva mínima de **`1,25 mm`**.
+asimétrica `+1,10 / −0,40 mm`** sobre los `11,50 mm` (`s_min = 1,10 mm` desde datum `A`). El desglose por partidas (`results/fabricacion/presupuesto-reservas-tapa.json#/presupuesto_zonas_mm`) fija para **`TAP-1` junta axial** (`1,50 mm` nominal, variación `0,40`, localización `0,25`, alabeo `0,25`, saneado `0,20`, acabado `0,15`) una reserva mínima en recepción de **`1,10 mm`**, y para **`TAP-2` 7 taladros** (`1,50 mm` nominal radial, variación `0,25`, localización `0,25`, alabeo `0,20`, saneado `0,20`, acabado `0,20`) una reserva mínima de **`1,25 mm`**.
 
 En recepción (`PC-TAP-1`), se exige **`s_min_medido − U ≥ 1,10 mm`** (`≥ 1,15 mm` con `U ≤ 0,05 mm`)
 y prenúcleos `Ø7 ≤ 7,50 mm`, sin liberación por promedio de lote.
@@ -223,42 +225,29 @@ y prenúcleos `Ø7 ≤ 7,50 mm`, sin liberación por promedio de lote.
 ### Auditoría mecánica del amarre base, colisiones y revisión estabilizada
 
 El modelo mecánico reproducible (`scripts/fabricacion/amarres/calcular_mecanica_tapa.py`,
-`data/fabricacion/resultados/mecanica-tapa.json`) audita fuerzas de corte, equilibrio 6-DOF con
-rozamiento, geometría BRep de zapatas en OpenCASCADE y flexión continua sobre **53 secciones
-transversales OCCT** (`X = −349..173 mm`, `A = 2.719,1..9.306,0 mm²`,
-`I_min = 1.155.828,7 mm⁴`, `I_media = 1.418.344,9 mm⁴`, `L = 522,0 mm`, `E = 70.000 MPa` supuesto):
+`results/fabricacion/mecanica-tapa.json`) audita fuerzas de corte, equilibrio 6-DOF con
+rozamiento, geometría BRep de zapatas en OpenCASCADE y flexión continua sobre secciones
+transversales OCCT (`E = 70.000 MPa` supuesto):
 
-1. **Fuerzas de corte y rigidez de barra (`ISO N1.3.C.AG`, sin medida en taller):** usando la lectura
-   ToolGuide de `R245` (`15,2 kW`, `89,3 N·m` → `Fc_tang = 1.116,25 N` a `R = 80 mm`; la fresa Ø114
-   adoptada se estima en `766 N` y su envolvente es menor, de modo que el equilibrio siguiente queda
-   del lado conservador) y una banda
-   Kienzle explícita de estudio (`mc = 0,25`, `kc1 = 700..800 N/mm²`), se obtienen `394,46..450,81 N/diente`
-   en planeado (`hm = 0,1708 mm`) y `37,01..42,29 N` (`P1`), `59,21..67,67 N` (`P2`), `14,80..16,92 N`
-   (`P3`) en mandrinado. En voladizo `D6 × L30 mm` de carburo (`580 GPa`) bajo `Fp = 0,5·Fc`, la flecha
-   pasiva de barra es `5,16 µm` (`P1`), `8,25 µm` (`P2`) y **`2,06 µm` en acabado `P3`**
-   (`4,61 µm` resultante; `5,70 µm` si fuera vástago de acero a `210 GPa`).
-2. **Equilibrio 6-DOF y rozamiento (`μ`):** el mandrinado `P2` mantiene todas las reacciones positivas
-   (`mín. 1.932,33 N`). En planeado sin rozamiento (`μ = 0`), una fuerza tangencial `Fc = ±1.116,25 N`
-   aplicada en `±Y` a `x = −435 mm` **descarga `B1` o `B2` hasta `−610,93 N`**; además, soltar `JI1`
-   antes de cerrar `JI2` abre los apoyos `A` (`sin_apriete_de_junta`). Sobre los `15.000 N` del par axial `Z`,
-   la fricción de Coulomb ofrece **`SF = 2,02`** (`μ = 0,15`, `2.250 N`) a **`SF = 3,36`** (`μ = 0,25`, `3.750 N`),
-   exigiendo secuencia solapada (`JI1 + JI2` o pinza auxiliar) durante la transferencia.
-3. **Colisión axial de zapatas `B1/B2` en el amarre base:** sobre la preforma girada `+8°`, la zapata base
-   `B1_base_D20` (`zm = 88,878 mm`) invade **`−3,263 mm`** por debajo del plano nominal de corte
-   (`zm = 82,141 mm`) con **`1,001221 cm³` de colisión volumétrica** frente al cilindro envolvente de la
-   fresa (`R = 86,444 mm`), mientras `B2_base_D12` solo conserva `+0,500 mm` axiales (`−3,500 mm` en `D20`).
-4. **Flexión estructural OCCT y rediseño estabilizado (`revision_estabilizada`):** bajo `JI1 = 7.500 N`
-   (`x = −114,1 mm`) o `JI2 = 7.500 N` (`x = −9,7 mm`) sobre el vano `A3–A2` (`522,0 mm`), el apoyo base
-   sin contrapunto flexa **`269,22 µm`** (`I_min`) / **`243,00 µm`** (`EI(x)` variable) en `JI1` y
-   **`227,47 µm`** / **`205,99 µm`** en `JI2`, superando unas cinco veces la tolerancia global de planitud
-   (`50 µm`). El rediseño **`revision_estabilizada`** desplaza `B1/XB1` a `zm = 104,0 mm` (`ym = −28,648 mm`)
-   y `B2/XB2` a `ym = 80,0, zm = 102,0 mm` (`≥ 9,859 mm` libres hasta para `Ø20×30 mm`, `0,000 cm³` de choque)
-   e incorpora **dos contrapuntos autoblocantes `Ø12 mm` (`CP1` en cara trasera `F139` en `(−83,52; −67,25; 92,141) mm`
-   y `CP2` en `F140` en `(−83,52; 112,50; 92,141) mm` máquina; `+4,0 mm` de holgura axial y `0,000 cm³` de choque)**
-   antes de aplicar `JI1/JI2`: la flecha máxima en vano cae a **`6,22 µm` (`2,97 µm` en carga)** para `JI1` y
-   **`14,69 µm` (`12,52 µm` en carga)** para `JI2` (`< 20 µm`), con reacción máxima de contrapunto `7.417,9 N`
-   (`65,59 MPa` en 1 apoyo `Ø12` o `32,79 MPa` repartidos `< 80 MPa`). El utillaje base registrado queda
-   marcado como `requiere_revision_estabilizada` antes de fabricación o liberación CAM.
+1. **Fuerzas de corte y rigidez de barra** (`#/corte_y_barra`; `ISO N1.3.C.AG`, sin medida en
+   taller). Se usan la lectura ToolGuide de `R245` (`15,2 kW`, `89,3 N·m` a `R = 80 mm`, con una
+   fuerza mayor que la estimada para la fresa Ø114 adoptada, del lado conservador) y una banda
+   Kienzle explícita de estudio (`mc = 0,25`, `kc1 = 700..800 N/mm²`). La barra de mandrinar es
+   de carburo `D6 × L30 mm` (`580 GPa`) bajo `Fp = 0,5·Fc`.
+2. **Equilibrio 6-DOF y rozamiento** (`#/equilibrio_base_auditado`, `μ = 0,15..0,25`). El
+   mandrinado mantuvo las reacciones positivas. En planeado sin rozamiento, la fuerza tangencial
+   descargaba `B1` o `B2`, y soltar `JI1` antes de cerrar `JI2` abría los apoyos `A`. Por eso la
+   transferencia exige secuencia solapada (`JI1 + JI2` o pinza auxiliar).
+3. **Colisión axial de zapatas `B1/B2`** (amarre base, preforma girada `+8°`). La zapata base de
+   `B1` invadía el plano de corte de la fresa.
+4. **Flexión y rediseño estabilizado** (`#/flexion_y_rediseno_estabilizado`). Sin contrapunto, la
+   flecha bajo `JI1` o `JI2` superaba la tolerancia global de planitud (`50 µm`). La
+   **`revision_estabilizada`** desplaza `B1/XB1` a `zm = 104,0 mm` (`ym = −28,648 mm`) y `B2/XB2`
+   a `ym = 80,0, zm = 102,0 mm`, sin choque, e incorpora **dos contrapuntos autoblocantes
+   `Ø12 mm`** (`CP1` en cara trasera `F139` en `(−83,52; −67,25; 92,141) mm` y `CP2` en `F140` en
+   `(−83,52; 112,50; 92,141) mm` máquina) que se aplican antes de `JI1/JI2`. El utillaje base
+   registrado queda marcado como `requiere_revision_estabilizada` antes de fabricación o
+   liberación CAM.
 
 ## Acceso de herramientas en culata
 
@@ -283,9 +272,9 @@ conservan métodos, localizadores y límites, sin transferir resultados de probe
 
 ## Radios y llano de las cajas de culata
 
-**CUL-E-02, revisión 1 de estudio** ([`culata-radios-estudio.f3d`](../data/cad/estudio/culata-radios-estudio.f3d), [STEP](../data/cad/estudio/culata-radios-estudio.step), `817` caras; contenido en `PF-CUL-02` sin alterar `CUL-E-01`) conserva ejes, cajas `Ø31/35` y fondos de `CUL-E-01` añadiendo `R0,08 mm` exterior (`≤ 0,100 mm`, `0,020 mm` de reserva) y `R0,02 mm` interior (`≤ 0,050 mm`). Fusion comprueba en las ocho cajas (`results/definicion-piezas/radios-culata-fusion.json`) un **llano nominal continuo de `0,400 mm`** (`≥ 0,350 mm`; escape `Ø31`: `r = 15,020–15,420 mm`, `38,252 mm²`; admisión `Ø35`: `r = 17,020–17,420 mm`, `43,279 mm²`), coaxialidad y normales en `16` puntos, sin verificar aún el apoyo ni la retención del inserto conjugado. Las longitudes axiales (`results/definicion-piezas/longitudes-cule02.json`) coinciden `< 0,001 mm` por familia (`11,424 / 5,641 mm` en escape y `11,847 / 1,048 mm` en admisión, medidas de sólido).
+**CUL-E-02, revisión 1 de estudio** ([`culata-radios-estudio.f3d`](../data/cad/estudio/culata-radios-estudio.f3d), [STEP](../data/cad/estudio/culata-radios-estudio.step); contenido en `PF-CUL-02` sin alterar `CUL-E-01`) conserva ejes, cajas `Ø31/35` y fondos de `CUL-E-01` añadiendo `R0,08 mm` exterior (`≤ 0,100 mm`) y `R0,02 mm` interior (`≤ 0,050 mm`). Fusion comprobó en las ocho cajas (`results/definicion-piezas/radios-culata-fusion.json`) un llano nominal continuo que cumplió el mínimo de `0,350 mm`, además de coaxialidad y normales, sin verificar aún el apoyo ni la retención del inserto conjugado. Las longitudes axiales medidas sobre el sólido están en `results/definicion-piezas/longitudes-cule02.json#/ejes`.
 
-El acceso se repite en los ocho ejes (`vástago Ø5,8`, `portaherramientas Ø20`, cortador `R0,08` y discos `Ø12` libres frente a los diez localizadores/contrapuntos a `0,001 mm` numéricos, sin ser programa CAM ni holgura de proceso). Para recepción de interfaz (`data/fabricacion/radios-culata.json`), se exige `ancho medido − U ≥ 0,350 mm` (`U ≤ 0,010 mm`) y banda de guarda en perfiles de radio (AERA fundamenta fondo plano y pared recta, sin prescribir estas cotas ni demostrar capacidad real). La correspondencia con Culata v3 queda en `data/definicion-piezas/resultados/revision-entrega-fusion.json`.
+El acceso se repitió en los ocho ejes (`vástago Ø5,8`, `portaherramientas Ø20`, cortador `R0,08` y discos `Ø12`) sin interferir con los localizadores y contrapuntos; no es programa CAM ni holgura de proceso. Para recepción de interfaz (`data/fabricacion/radios-culata.json`), se exige `ancho medido − U ≥ 0,350 mm` (`U ≤ 0,010 mm`) y banda de guarda en perfiles de radio (AERA fundamenta fondo plano y pared recta, sin prescribir estas cotas ni demostrar capacidad real). La correspondencia con Culata v3 queda en `data/definicion-piezas/resultados/revision-entrega-fusion.json`.
 
 ## Objetivos de aceptación y controles
 
@@ -327,20 +316,18 @@ con el proveedor, sin atribuir mínimos T6 a T5. No se adopta un catálogo de de
 ### Entregas y reserva de PF-CUL-J
 
 El [cupo de entrega en plazo](rendimiento-produccion.md#reparto-del-riesgo-entre-rechazo-y-plazo)
-exige **303.471 preformas admitidas al año** en 235 jornadas de 24 h.
-Se reponen aparte los rechazos de recepción y las muestras. La política de almacenamiento (`almacenamiento-preliminar.json#/politica_entrada_y_retornables`) fija `12` preformas por bastidor (`1,20 × 1,00 × ≤ 1,50 m`, `≤ 1 t` bruta, `185,082 kg` netos de `PF-CUL-J` a `15,4235 kg` [nominal](definicion-tecnica-piezas.md#ficha-de-culata); tara y centro de gravedad por confirmar).
+fija las preformas admitidas al año, en jornadas de 24 h.
+Se reponen aparte los rechazos de recepción y las muestras. La política de almacenamiento (`almacenamiento-preliminar.json#/politica_entrada_y_retornables`) fija `12` preformas por bastidor (`1,20 × 1,00 × ≤ 1,50 m`, `≤ 1 t` bruta, con la masa [nominal](definicion-tecnica-piezas.md#ficha-de-culata) de `PF-CUL-J`; tara y centro de gravedad por confirmar).
 
 El **plan de suministro** prevé cinco entregas por jornada, de hasta 26
-bastidores según las retiradas. Es una capa completa del vehículo, con 4,81 t
-netas a plena carga ([Schmitz Cargobull](https://www.cargobull.com/en/products/curtainsider/curtainsider-semi-trailer/s-cs-universal) · [Nolan Transport](https://www.nolantransport.com/transport-warehousing-customs-supplychain-systems/transport/fleet-equipment/)).
+bastidores según las retiradas. Es una capa completa del vehículo ([Schmitz Cargobull](https://www.cargobull.com/en/products/curtainsider/curtainsider-semi-trailer/s-cs-universal) · [Nolan Transport](https://www.nolantransport.com/transport-warehousing-customs-supplychain-systems/transport/fleet-equipment/)).
 
-**Protección durante 24 h.** A `54,5 pz/h` se consumen 109 bastidores en
-una jornada completa de admisión. Se reponen con una entrega completa
-y cuatro de 20 a 22, ajustadas a las retiradas. Se reservan 109 bastidores liberados
-y se limita a 120 el inventario de ciclo, incluidos los envíos comprometidos
-(`plazo-cobertura-continua-u45.json#/reserva_culata`). Con ocho oleadas el
-máximo era 124 (`plazo-reparto-u45.json#/reserva_culata`). La cola ante `CUL-01` no cuenta
-como protección. El [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+**Protección durante 24 h.** Se reservan 109 bastidores liberados, el consumo de
+una jornada completa de admisión, y se limita a 120 el inventario de ciclo,
+incluidos los envíos comprometidos (`plazo-cobertura-continua-u45.json#/reserva_culata`).
+La jornada se repone con una entrega completa y cuatro de 20 a 22 bastidores,
+ajustadas a las retiradas. La cola ante `CUL-01` no cuenta como protección.
+El [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
 comprueba que la reserva se mantiene si el aviso al proveedor y la
 liberación de calidad suman como máximo 16 h. Por eso solo se expiden lotes
 cuya tracción ya esté aceptada.
@@ -412,8 +399,8 @@ siguientes. No son planos de coquilla o salidas.
 Son límites propios de entrada derivados del presupuesto ya elegido. Cada
 partida se verifica por separado; su suma no permite compensar un prenúcleo
 fuera de límite. Las cuotas de localización y transferencia quedan en el
-proceso, además del saneado y acabado. El margen mínimo tras todas esas
-partidas es 0,10 mm en cajas; no es una tolerancia adicional de suministro.
+proceso, además del saneado y acabado. El margen que queda tras todas esas
+partidas no es una tolerancia adicional de suministro.
 
 Para superficies conservadas se fija inicialmente una banda de perfil
 ±0,50 mm respecto al nominal, sin reducir la reserva de zonas mecanizadas
@@ -475,7 +462,7 @@ carga de tratamiento térmico bajo certificado de inspección `3.1` (`UNE-EN 102
 e informes dimensionales, metalúrgicos y END trazables, sin que el certificado sustituya
 a la comprobación física:
 
-- **Material y tratamiento (`UNE-EN ISO 683-2:2019`):** verificación documental de colada y condición `+QT` del lote, comprobación de dureza superficial al `100 %` en apoyos brutos tras limpieza de cascarilla (sin adoptar el `311/330 HB` de catálogo ToolGuide como límite contractual sin acuerdo con el forjador) y ensayo de tracción + metalografía sobre **cupón/probeta testigo de colada y carga térmica `+QT` aportada por el forjador dentro del certificado `EN 10204 3.1`**, sin consumir preformas admitidas en el flujo de planta. Si la cualificación o recepción exigiera seccionar una preforma completa para verificar homogeneidad en núcleo y muñón, se acota al número real de coladas/cargas con reposición del forjador y carga exclusiva en `OP-10`, **sin duplicar por analogía las `304` metalografías internas destructivas** de `OP-70/80` (`cierre-capacidad-u45.json`; en culata aparte rige `1` pieza testigo por lote T5 en `CUL-R` repuesta fuera de las `303.461` entradas).
+- **Material y tratamiento (`UNE-EN ISO 683-2:2019`):** verificación documental de colada y condición `+QT` del lote, comprobación de dureza superficial al `100 %` en apoyos brutos tras limpieza de cascarilla (sin adoptar el `311/330 HB` de catálogo ToolGuide como límite contractual sin acuerdo con el forjador) y ensayo de tracción + metalografía sobre **cupón/probeta testigo de colada y carga térmica `+QT` aportada por el forjador dentro del certificado `EN 10204 3.1`**, sin consumir preformas admitidas en el flujo de planta. Si la cualificación o recepción exigiera seccionar una preforma completa para verificar homogeneidad en núcleo y muñón, se acota al número real de coladas/cargas con reposición del forjador y carga exclusiva en `OP-10`, **sin duplicar por analogía las metalografías internas destructivas** de `OP-70/80` (`cierre-capacidad-u45.json`; en culata rige aparte `1` pieza testigo por lote T5 en `CUL-R`, repuesta fuera de las entradas de producción).
 - **Geometría y reservas (`UNE-EN 10243-1` como marco de forja en estampa):** comprobación por muestreo/escaneado o plantilla en recepción de las reservas mínimas de presupuesto frente a variaciones de entrada (`±0,30 mm` radiales/normales y `±0,10 mm` axiales como hipótesis exigida en apoyos, muñequillas, hombros, cono `F067` y acuerdos `R1,5`), ausencia de desplazamiento de matriz que invada los collares `Ø71 mm` o los planos de brazo, y verificación de masa nominal de lote.
 - **Integridad superficial e interna:** inspección visual `100 %` y ensayo no destructivo por partículas magnéticas (MT) superficial e ultrasonidos (UT) volumétrico en zonas críticas (`CIG-1`, `CIG-2`, `CIG-3`, `CIG-4`), con rechazo automático ante grietas, pliegues de forja o discontinuidades internas que intercepten las superficies finales o el corredor de galerías `CIG-5`. Toda desviación en banda de guarda (`L + U ≤ y ≤ H − U`) retiene el lote en cuarentena sin liberación por promedio.
 
@@ -483,22 +470,12 @@ a la comprobación física:
 forjador aporta el cupón testigo de colada y carga `+QT` bajo el certificado `3.1`.
 El certificado presupuestado por colada o carga no incluye el precio del cupón,
 pendiente de oferta. Si en su lugar se sacrificase una preforma propia por colada
-o carga (`suministro-preformas.json#/probeta_OP10_ciguenal`):
-
-| Coladas o cargas al año | Preformas compradas si se reponen | Preformas añadidas, €/año: base (mín.–máx.) | Horas de `OP-10` | Margen de buenas si no se reponen | Probabilidad de cumplir con el rechazo puntual, sin reponer |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| `0` (adoptado) | `303.768` | `0` | `0` | `+50` | `83,34 %` |
-| `1` | `303.769` | `131,63` (`98,71–156,71`) | `0,03` | `+49` | `82,87 %` |
-| `152` | `303.920` | `20.007,76` (`15.003,92–23.819,92`) | `4,64` | `−100` | `3,05 %` |
-| `304` | `304.072` | `40.015,52` (`30.007,84–47.639,84`) | `9,29` | `−251` | `< 0,001 %` |
-| `608` | `304.376` | `80.031,04` (`60.015,68–95.279,68`) | `18,58` | `−552` | `≈ 0 %` |
-
-Con reposición no cambia la carga de mecanizado: solo la compra y el tiempo de
-`OP-10`. Sin reposición cada probeta ocupa una de las `303.206` entradas que caben
-al takt (cota desfavorable) y desde `152` coladas deja de alcanzarse el objetivo;
-con el límite superior de rechazo la probabilidad es prácticamente nula en todas
-las filas. Las `304` coladas son la hipótesis de un lote por certificado: con
-ellas la alternativa solo es admisible con reposición en compra.
+o carga, la sensibilidad al número de coladas está en
+`suministro-preformas.json#/probeta_OP10_ciguenal`. Con reposición no cambia la
+carga de mecanizado, solo la compra y el tiempo de `OP-10`. Sin reposición, cada
+probeta ocupa una entrada de producción y con muchas coladas deja de alcanzarse
+el objetivo. Con la hipótesis de un lote por certificado, la alternativa solo es
+admisible con reposición en compra.
 
 ## Estado de las comprobaciones de rigidez
 
@@ -511,7 +488,7 @@ sin atribuirlo a propiedades medidas T5.
 La cuota es el 20 % de T−U, o del semiancho bilateral tras U: elección del
 estudio, no exigencia universal. Equilibrio y reacciones positivas no prueban rigidez.
 
-Las cuotas de rigidez (`results/definicion-piezas/rigidez-amarres.json#/cuotas`) fijan `0,009 mm` en planitud global del inferior, `0,0052 mm` en planitud de cierres y `0,009 mm` en planitud de laterales. El dictamen conserva la no adopción de `UTIL-CUL-02` (el incremento de corte supera las cuotas de forma y abre contactos en cierres, laterales y guías; tampoco se adopta la hipótesis coaxial de `1.000 N`), lo que no declara capacidad ni prueba imposibilidad de fabricación.
+Las cuotas de rigidez (`results/definicion-piezas/rigidez-amarres.json#/cuotas`) cubren la planitud del inferior, de los cierres y de los laterales. No se adoptó `UTIL-CUL-02` porque el incremento de corte superaba las cuotas de forma y abría contactos en cierres, laterales y guías; tampoco se adopta la hipótesis coaxial de `1.000 N`. Esto no declara capacidad ni prueba imposibilidad de fabricación.
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/infra/buscar_contexto.py --leer results/definicion-piezas/rigidez-amarres.json --pointer /cuotas
@@ -529,100 +506,51 @@ y márgenes; no sustituyen CAM, útiles constructivos ni ensayos.
 .\scripts\uv.ps1 run --locked --group geometria python scripts/fabricacion/comprobar_compatibilidad_fabricacion.py
 ```
 
-**A. Tiempo de `TAP-01` (`#/A_ciclo_TAP_01` y `balance-tapa.json#/analisis_riesgos_04_05`).** La solución verificada combina el arco abierto superior `R = 80,0 mm` con `CP1/CP2` como apoyos hidráulicos en la secuencia de carga (`+10 s` automáticos): `312,242 s` de ciclo, `313,442 s` de ocupación y `144,0 s` manuales, con **`5` centros (`320 m²`)**, **`3` operarios locales** y `11` equivalentes manuales en tapa (`580,995 s/pz`). A la cadencia de referencia (`303.461` entradas, `53,805 pz/h`, techo `333,202 s`) quedan `19,760 s` de ocupación antes del sexto centro y `26,616 s` manuales antes del cuarto operario local; a la de cierre (`303.768` entradas, `53,905 pz/h` brutos, techo `332,866 s`), `19,424 s` y `26,443 s`. La ocupación queda `0,616 s` bajo los `314,058 s` del DES vigente, que se conserva como cota superior. Las `144,0 s` manuales son `60` de carga y descarga, `30` de relevo `JA→JI1`, `30` de relevo `JI1→JI2` y `24` de palpado; en cada relevo el apriete entrante cierra antes de soltar y retirar el saliente. La solución exige que `CP1/CP2` no requieran intervención manual: una maniobra separada de `30 s` eleva `TAP-01` a **`6` centros (`384 m²`)** y **`4` operarios locales** (`174,0 s` manuales, `610,995 s/pz`), y `60 s` pasan además a `12` equivalentes.
+**A. Tiempo de `TAP-01` (`#/A_ciclo_TAP_01` y `balance-tapa.json#/analisis_riesgos_04_05`).** La solución adoptada combina el arco abierto superior `R = 80,0 mm` con `CP1/CP2` como apoyos hidráulicos en la secuencia de carga (`+10 s` automáticos). Las operaciones manuales son `60 s` de carga y descarga, `30 s` de relevo `JA→JI1`, `30 s` de relevo `JI1→JI2` y `24 s` de palpado; en cada relevo el apriete entrante cierra antes de soltar y retirar el saliente. Se eligió porque evita añadir un centro y un operario local. Esto exige que `CP1/CP2` no requieran intervención manual: una maniobra separada de `30 s` obligaba a añadir ambos.
 
-**B. Envolventes de tapa (`#/B_tapa_envolventes`).** En mandrinado, la holgura
-mínima es `2,12 mm` entre la barra `Ø10` y las zapatas `CP1/CP2`, cuyos ejes
-quedan a `13,12 mm` del taladro; el cabezal `Ø32` medido en el STEP guarda
-`7,07 mm` con `JA3` (`3,07 mm` si se usara la envolvente supuesta `Ø40`) y
-`19 mm` con la preforma. En planeado con `RA200-114`, los apoyos quedan al menos
-`5,5 mm` por detrás del plano de corte, `JI1` guarda `3,99 mm` radiales y `JI2`,
-`35 mm`. La envolvente del árbol `BBT40-FMB38.1-60` (`R = 42,5 mm < 63,5 mm`)
-se acota por inclusión y cota axial, no por sólido 3D completo.
+**B. Envolventes de tapa (`#/B_tapa_envolventes`).** En mandrinado y en planeado con `RA200-114` no se encontró solape de barra, cabezal ni árbol con zapatas, aprietes y preforma. La envolvente del árbol `BBT40-FMB38.1-60` (`R = 42,5 mm < 63,5 mm`) se acota por inclusión y cota axial, no por sólido 3D completo.
 
-El arco completo alrededor de `JI1` (`R = 73,5 mm`) no deja salida lateral para un brazo que sostenga ese apriete, y con arco abierto al mismo radio el brazo queda limitado a `11,9 × 20,0 mm` (`SF = 1,01`). El **arco abierto superior a `R = 80,0 mm`** (`10,0 mm` de extensión tras `JI1`, `balance-tapa.json#/mecanizado_arco_abierto_R80`) cubre el `100 %` de la junta (`2.243,717 mm` de avance) y deja sitio a los brazos del útil.
+El arco completo alrededor de `JI1` (`R = 73,5 mm`) no deja salida lateral para un brazo que sostenga ese apriete, y con arco abierto al mismo radio la sección del brazo quedaba sin margen de resistencia. Por eso se usa el **arco abierto superior a `R = 80,0 mm`** (`balance-tapa.json#/mecanizado_arco_abierto_R80`), que cubre la junta completa y deja sitio a los brazos del útil.
 
-**Útil de estudio de `TAP-01` (`util-tap01-fusion.json` y `mecanica-tapa.json#/brazos_util_3d`).** La comprobación en Fusion sobre el STEP de la preforma girada `8°` monta los cinco brazos retráctiles (`JA1–JA3`, `JI1`, `JI2`), sus guías, los contrapuntos y los apoyos, y los enfrenta a la envolvente continua de la herramienta en los tres estados. No hay solape; la holgura mínima es `2,12 mm` en mandrinado (barra frente a `CP2`), `4,0 mm` en el planeado con `JI1` (guía de `JA1`) y `4,05 mm` en la pasada tras el traslado (guía de `JI1`). Las retiradas lineales, con `2 mm` de despegue y `85 mm` de carrera común, tampoco solapan (`2,0 mm` mínimos; `0,5 mm` en `JI2` sobre la junta bruta). El útil queda `2,36 mm` detrás del plano de rápidos `55,641 mm` y la preforma, `25 mm`. Los brazos de acero quedan así:
+**Útil de estudio de `TAP-01` (`util-tap01-fusion.json` y `mecanica-tapa.json#/brazos_util_3d`).** La comprobación en Fusion sobre el STEP de la preforma girada `8°` monta los cinco brazos retráctiles (`JA1–JA3`, `JI1`, `JI2`), sus guías, los contrapuntos y los apoyos, y los enfrenta a la envolvente continua de la herramienta en los tres estados. No hubo solape, tampoco en las retiradas lineales con `2 mm` de despegue y `85 mm` de carrera común. Los brazos son de acero, con `Rp0,2 = 650 MPa` supuesto; tensiones y flechas están en el registro:
 
-| Brazo | Sección, mm | Fuerza, N | Voladizo, mm | Von Mises, MPa | `SF` sobre `Rp0,2 = 650 MPa` | Flecha, mm |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| `JA1` | `16 × 16` | `2.500` | `70,23` | `258,4` | `2,52` | `0,252` |
-| `JA2` | `16 × 16` | `2.500` | `63,50` | `233,9` | `2,78` | `0,186` |
-| `JA3` | `16 × 16` | `2.500` | `23,75` | `90,6` | `7,17` | `0,010` |
-| `JI1` | `24 × 20` | `7.500` | `77,53` | `365,7` | `1,78` | `0,347` |
-| `JI2` | `24 × 20` | `7.500` | `73,19` | `345,5` | `1,88` | `0,292` |
+| Brazo | Sección, mm | Fuerza, N |
+| --- | --- | ---: |
+| `JA1`, `JA2`, `JA3` | `16 × 16` | `2.500` |
+| `JI1`, `JI2` | `24 × 20` | `7.500` |
 
 Las condiciones que debe cumplir el útil, como hipótesis del estudio sin modelo de proveedor, son:
 
 - Caras de guía en `y = +182,5` (`JA1`), `−128,5` (`JI1`) y `−118,5 mm` (`JA2`, `JA3`, `JI2`), con retirada lineal de `85 mm` tras `2 mm` de despegue.
 - `JI2` apoya sobre la junta ya planeada, `1,5 mm` por detrás del resto: la zapata necesita esa carrera.
-- `CP1/CP2` como apoyos hidráulicos de émbolo `Ø12` (`≥ 20 mm` hasta el cuerpo) que sostengan `≥ 7.418 N`, bloqueados después de `JA1–JA3`.
+- `CP1/CP2` como apoyos hidráulicos de émbolo `Ø12` (`≥ 20 mm` hasta el cuerpo) que sostengan la reacción máxima de contrapunto calculada, bloqueados después de `JA1–JA3`.
 - Secuencia: localizar en `A/B/C`, cerrar aprietes laterales y `JA`, bloquear `CP1/CP2` y mandrinar; cerrar `JI1` y retirar `JA`; planear; cerrar `JI2` y retirar `JI1`; pasada final y descarga.
 - Enclavamiento: el husillo solo avanza con el brazo saliente retirado y presión confirmada en el entrante.
 
 Quedan para oferta e implantación las bridas y apoyos hidráulicos concretos, la fatiga de los brazos y la simulación CAM con la fresa y el portafresa reales.
 
-**C. `CUL-01.4` y alcance del puente de `37` centros (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las `14` caras `CUL-4` a `A = 0°` con al menos `28,2 mm` hasta travesaños, pilares y contactos, sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan a `≤ 201,95 mm` del eje `A`, dentro de la [envolvente del puente](costes-fabricacion.md) de `240,83 mm`; con `VF-6/40` quedan `59,17 mm` en el origen de `Z` con la herramienta admisible más larga, y el apilado de fijación dispone de `19,44 mm` desde `z = 80,559 mm`, suficiente para `19,441 mm` de la solución estudiada y no para una zapata de `20 mm`. El cribado del puente con divisor `HRT450` en `37` centros (`439.470,78 €` CAPEX / `52.736,49 €/año` netos sin placa tras descontar `37` contrapuntos, o `541.633,69–556.106,77 €` CAPEX / `64.996,04–66.732,81 €/año` con placa opcional, excluidos en el bloque `4.2a` base) deja para oferta e implantación el perfil del apoyo izquierdo y sus accesorios, la masa e inercia de plato, puente y dos culatas, el par de indexado, las placas de unión y fijaciones reales y la elección de máquina por el proveedor.
+**C. `CUL-01.4` y alcance del puente (`#/C_culata_CUL_01_4` y `costes-maquinaria-cnc-v300000.json#/complementos_4_2a`).** En lo verificado en OCCT, la fresa esférica `Ø5`, la pinza `Ø12`, el porta `Ø50` y el husillo `Ø120` recorren las caras `CUL-4` a `A = 0°` sin solape con `CUL-E-02` ni cambio de tiempo respecto a `CUL-01.3`. En el montaje de `CUL-01.3`, los cuerpos giratorios modelados quedan dentro de la [envolvente del puente](costes-fabricacion.md). El apilado de fijación admite la solución estudiada y no una zapata de `20 mm`. El puente con divisor `HRT450` queda como cribado excluido de la inversión base (`4.2a`). Para oferta e implantación quedan el perfil del apoyo izquierdo y sus accesorios, la masa e inercia de plato, puente y dos culatas, el par de indexado, las placas de unión y fijaciones reales y la elección de máquina por el proveedor.
 
-**D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de
-ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, las galerías `CIG-5` permiten al
-menos `64 mm` de profundidad desde el centro de cada arco. Exigiendo `8 mm` al
-resto de caras excepto las dos laterales del contrapeso (`15,50 mm` de espesor
-en bruto de forja), un taladro `Ø12 × 34,5 mm` comprobado a `0°`, `±15°` y
-`±30°` aporta una cota superior geométrica individual de `1,91 kg·mm` (cilindro
-de fondo plano, `~5 %` por encima de una punta de `118°`). En suma vectorial
-estática sobre la ventana `±30°`, el mínimo garantizado a la fase más
-desfavorable (`±30°/±150°`) es `1,65 kg·mm`, y dado que los contrapesos
-superiores e inferiores ocupan planos axiales `X` distintos, el equilibrado en
-dos planos requiere descomposición vectorial entre planos. Además, `Ø12` deja
-solo **`1,75 mm` nominales de pared lateral** por lado sobre superficies
-conservadas de forja (`L/t ≈ 20`), cota geométrica límite no validada frente a
-tolerancia de forja, desvío de broca ni fatiga; como referencias conservadoras
-ya calculadas en el registro, `Ø10` deja `2,75 mm` de pared (`1,34 kg·mm`) y
-`Ø8` deja `3,75 mm` (`0,87 kg·mm`). El desequilibrio inicial de la forja no está
-medido.
+**D. Equilibrado `OP-130` (`#/D_equilibrado_OP_130`).** Con el supuesto de ligamento `≥ 8 mm` y densidad `7,8 g/cm³`, se comprobó un taladro `Ø12 × 34,5 mm` en los contrapesos a `0°`, `±15°` y `±30°`. La corrección obtenida es una cota geométrica y el equilibrado en dos planos requiere descomposición vectorial, porque los contrapesos superiores e inferiores ocupan planos `X` distintos. `Ø12` deja una pared lateral muy fina sobre superficies conservadas de forja, no validada frente a tolerancia de forja, desvío de broca ni fatiga. `Ø10` y `Ø8` conservan más pared a cambio de menos corrección. El desequilibrio inicial de la forja no está medido.
 
-**E. Cabina de `SUP-03` (`#/E_cabina_SUP_03`).** Sobre el sólido real (refinando
-la cota de caja envolvente de `36,50` y `16,693 mm` en
-[costes de fabricación](costes-fabricacion.md#metrología-y-limpieza-de-sup-03)),
-el cigüeñal cabe en `700 × 600 × 700 mm` inclinado `45°` en XZ con `60,5 mm` por
-cara, o girado `38,5°` en planta (con giro axial de `39°` sobre su eje) con
-`37,0 mm`. La `DJ-CC767` queda condicionada a que cuna, apoyos y boquillas
-quepan en esa holgura; en caso contrario se requiere una cámara de mayor
-dimensión útil.
+**E. Cabina de `SUP-03` (`#/E_cabina_SUP_03`).** Sobre el sólido real, el cigüeñal cabe en una cámara de `700 × 600 × 700 mm` inclinado `45°` en XZ o girado `38,5°` en planta (con giro axial de `39°` sobre su eje). La `DJ-CC767` queda condicionada a que cuna, apoyos y boquillas quepan en la holgura restante; en caso contrario se requiere una cámara de mayor dimensión útil (ver [metrología y limpieza](costes-fabricacion.md#metrología-y-limpieza-de-sup-03)).
 
-**F. Muela y broca (`#/F_muela_y_broca`).** El barrido anular de muela `Ø500`
-con acuerdo `R1,5` queda libre en los nueve muñones (valida la banda abrasiva y
-acuerdos sin modelar brida ni buje). En `OP-60`, frente al antecedente de ensayo
-de `135 mm` útiles (que interfería bajo el umbral geométrico estricto de
-`137,628 mm` en `CIG-5-1`: `128,769 mm` en semiacabado + `3 mm` de salida +
-`5,859 mm` de separación mínima del porta `Ø16 × 60 mm` a `33,964°`), la ruta
-adopta **`140,0 mm` útiles** (`28,0×D` en `Ø5 mm`, `≥ 138 mm` requeridos),
-obteniendo **`0,0 mm³` de solape** (`2,372 mm` de margen sobre el umbral,
-`sin_choque_adicional: true`) en las cuatro galerías `CIG-5`. Con `518,55 mm` de
-recorrido total (`27,77 s` nominales a `80 m/min` y `0,22 mm/rev`), mantener los
-`3` centros compartidos `OP-60/110` (`173,39 s/pz` frente al techo VDI de
-`199,921 s/pz`, `26,531 s/pz` de holgura) exige refrigeración interior
-obligatoria y avance compatible con `t_taladrado ≤ 54,30 s` (`f ≥ 0,113 mm/rev`
-a `vc = 80 m/min`, o `vc = 60 m/min` con `f = 0,15 mm/rev` → `199,92 s/pz`),
-pasando a `4` centros si `f = 0,11 mm/rev` (`201,16 s/pz`) o con taladro piloto
-separado (`211,92 s/pz`); vida de herramienta y coste específico de la broca
-`28×D` quedan sin tarifa en el Bloque 4.4 (`ruta-tiempos-ciguenal.json#/contraste_op60_28xd_y_compartido_op110`).
+**F. Muela y broca (`#/F_muela_y_broca` y `ruta-tiempos-ciguenal.json#/contraste_op60_28xd_y_compartido_op110`).** El barrido anular de muela `Ø500` con acuerdo `R1,5` quedó libre en los nueve muñones (sin modelar brida ni buje). En `OP-60` se adoptan **`140,0 mm` útiles** (`28×D` en `Ø5 mm`) porque la broca de `135 mm` del ensayo anterior interfería en `CIG-5-1`. Mantener compartidos los centros `OP-60/110` exige refrigeración interior y el avance mínimo calculado en el registro; con un avance menor o con taladro piloto separado se necesita otro centro. La vida de la herramienta y el coste específico de la broca `28×D` quedan sin tarifa en el Bloque 4.4.
 
 ### Equipos condicionales y de reserva (`OP-95` y `OP-20-RES`)
 
-- **`OP-95` (Superacabado condicional, `costes-consolidados-v300000.json#/incertidumbres_criticas/opciones_condicionadas_y_fiscales/op95_superacabado_condicional`):** no se activa en la inversión base porque `OP-90` presupuesta `Ra ≤ 0,25 µm` en un solo reglaje; si `PC-CIG-6` detecta `Ra > 0,25 µm` con diámetros en cota, añade una estación por piedra/cinta (`88.586,89 €` CAPEX / `10.630,43 €/año` al `12 %` LIS) con **`~35–45 s/pieza`** (`1` unidad cubre hasta el `100 %` del flujo sin consumir los `0,30 mm` ni duplicar `OP-90`). En planta ya reserva una bahía de **`42,25 m²` (`6,5 × 6,5 m`)** entre `OP-90` y `OP-100`; su impacto humano (`~10–15 s/pz` de atención si se activa) supone `< 0,03` equivalentes con tasa de repaso `≤ 10 %` (absorbible por polivalencia `CIG`) y hasta `0,18–0,26` equivalentes si se aplicase al `100 %`.
-- **`OP-20-RES` (Torno de pistas en reserva fría `N − 1`):** [adoptado frente a averías largas de `OP-20`](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03) e incluido en la [inversión](costes-fabricacion.md#complementos-de-las-52-máquinas-nivel-3-12-12-2026) con el mismo equipamiento que `OP-20-1` (`SRP-2`, luneta hidráulica y extractor). Cuenta con **`54,53 m²`** reservados (`ST-30L` en celda `RES-*`). En estado nominal pasivo no modifica el ciclo ni añade operarios (**`0 s/pz`** y **`0` personas**, manteniéndose el único torno activo de `OP-20` al `82,50 %`); ante indisponibilidad prolongada de `OP-20` (un fallo de `2.687,07 s` en `contraste-tornos-op20.json` acumula `43` piezas de déficit con `1` torno frente a `3` con `2`), absorbe la parada sin duplicar plantilla fija si opera por reasignación temporal de `OP-20-1`.
+- **`OP-95` (superacabado condicional, `costes-consolidados-v300000.json#/incertidumbres_criticas/opciones_condicionadas_y_fiscales/op95_superacabado_condicional`):** no se activa en la inversión base porque `OP-90` presupuesta `Ra ≤ 0,25 µm` en un solo reglaje. Si `PC-CIG-6` detecta `Ra > 0,25 µm` con diámetros en cota, se añade una estación por piedra o cinta (supuesto de `35–45 s/pieza`) sin consumir los `0,30 mm` ni duplicar `OP-90`. La planta le reserva una bahía de `6,5 × 6,5 m` entre `OP-90` y `OP-100`; su atención se absorbe por polivalencia `CIG` salvo que el repaso se generalice.
+- **`OP-20-RES` (torno de pistas en reserva fría `N − 1`):** [adoptado frente a averías largas de `OP-20`](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03) e incluido en la [inversión](costes-fabricacion.md#complementos-de-la-maquinaria-cnc-nivel-3) con el mismo equipamiento que `OP-20-1` (`SRP-2`, luneta hidráulica y extractor), con bahía propia. En estado nominal no modifica el ciclo ni añade operarios; ante una indisponibilidad prolongada de `OP-20` absorbe la parada por reasignación temporal de `OP-20-1` (`contraste-tornos-op20.json`).
 
 ### Condiciones que solo cierra la implantación
 
 | Condición pendiente | Resultado académico que depende de ella |
 | --- | --- |
-| Ensayos de corte (`TCEX 1125`, `RCKT`, `CoroDrill 865` `140 mm (≥ 138 mm)` en `42CrMo4 +QT`, `UT-CUL-P31/P35`) | Tiempos de ciclo, vida de herramienta, parques de mecanizado (`3` vs `4` `OP-60/110`) y consumibles. |
-| Cualificación de preformas, metalurgia y pared lateral de `OP-130` (`Ø12` vs `Ø10/Ø8`) | Sobremedidas, masas, desequilibrio inicial, capacidad de equilibrado en 2 planos sin rotura lateral, rendimiento `0,9906` y precio de preforma. |
+| Ensayos de corte (`TCEX 1125`, `RCKT`, `CoroDrill 865` `140 mm (≥ 138 mm)` en `42CrMo4 +QT`, `UT-CUL-P31/P35`) | Tiempos de ciclo, vida de herramienta, parque de centros `OP-60/110` y consumibles. |
+| Cualificación de preformas, metalurgia y pared lateral de `OP-130` (`Ø12` vs `Ø10/Ø8`) | Sobremedidas, masas, desequilibrio inicial, capacidad de equilibrado en 2 planos sin rotura lateral, rendimiento del proceso y precio de preforma. |
 | Inducción, revenido, rectificado `CBN` y `OP-95` | Dureza, alabeo, `Ra` del cigüeñal y uso real de `OP-95`. |
 | Validación funcional del motor y de `CIG-5` (caudal y fatiga) | Concesión de cuatro taladros rectos sin tapones. |
-| Oferta e ingeniería de útiles: bridas y apoyos hidráulicos de `TAP-01`, fatiga de brazos, puente (`37` uds.) y apoyo exterior | Amarres supuestos, `5` centros y `3` operarios locales de `TAP-01` y `45` `CUL-01`. |
+| Oferta e ingeniería de útiles: bridas y apoyos hidráulicos de `TAP-01`, fatiga de brazos, puente y apoyo exterior | Amarres supuestos, centros y operarios de `TAP-01` y puestos de `CUL-01`. |
 | Homologación de lavado y limpieza `ISO 16232` | Ciclos y número de lavadoras, carga de `SUP-03` y aceptación por residuo. |
 | Ofertas OEM e instalaciones | Envolventes de máquina y cabina, superficie, inversión y acometidas. |
 
