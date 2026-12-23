@@ -414,7 +414,7 @@ reproduce los `57,99 pz/h` (`57,36` de mínimo).
 **Decisión en cigüeñal tras la prueba conjunta (`4+3` seleccionado; tornos alternados).**
 El ensayo saturado con recorridos enteros (`personal-ciguenal-u45.json#/caudales/matriz`)
 evaluó `3+3` como propuesta sin contratar, y la
-[prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta-22-años-simulados)
+[prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta)
 (`prueba-conjunta-u45.json#/eleccion`) fijó la selección final:
 
 - **Reparto seleccionado (`4+3`, `+1` puesto/turno):** bajo las condiciones
