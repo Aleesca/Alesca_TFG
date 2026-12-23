@@ -28,7 +28,8 @@ RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
 FAMILIAS = ("CUL", "TAP", "CIG")
 _RANGO_FAMILIA = {f: i for i, f in enumerate(FAMILIAS)}
 ENTRADAS_CONTRASTE = 9000
-CIERRE, FIN, APERTURA, LLEGADA = 0, 1, 2, 3
+# Orden de los eventos simultáneos. Corte y horizonte solo miden: no mueven la planta.
+CORTE, CIERRE, FIN, APERTURA, LLEGADA, HORIZONTE = range(-1, 5)
 LIBRE, OCUPADA, CERRADA, BLOQUEADA = 0, 1, 2, 3
 _EVENTO_OBSOLETO = object()
 
@@ -202,6 +203,9 @@ class _Recurso:
 class Motor:
     """Cola de eventos con desempate total. El cierre de calendario precede al fin."""
 
+    # Acción posterior a cada evento de planta, para las capas que despachan al final.
+    _activar = None
+
     def __init__(self, rutas, parque, cola_max=None):
         """Inicializa rutas, recursos, calendario de eventos y contabilidad de piezas."""
         self.rutas = rutas
@@ -219,13 +223,10 @@ class Motor:
         self.terminadas = dict.fromkeys(FAMILIAS, 0)
         self.eventos_procesados = 0
         self._total_llegadas = {}
-        self._envolver_eventos = False
         self._conservar_intervalos = True
 
-    def programar(
-        self, instante, clase, familia, identificador, paso, accion, args=None
-    ):
-        """Encola una acción con sus claves de prioridad, desempate y argumentos opcionales."""
+    def programar(self, instante, clase, familia, identificador, paso, accion, args=()):
+        """Encola una acción con sus claves de prioridad, desempate y argumentos."""
         self.secuencia += 1
         heappush(
             self.eventos,
@@ -241,6 +242,10 @@ class Motor:
             ),
         )
 
+    def programar_hito(self, instante, clase, accion, args=(), indice=0):
+        """Encola un evento de máquina o calendario, sin pieza asociada."""
+        self.programar(instante, clase, "", -1, indice, accion, args)
+
     def correr(
         self, llegadas, paradas=(), *, comprobar=False, limite_eventos=2_000_000
     ):
@@ -250,29 +255,21 @@ class Motor:
             self._programar_llegada(llegada, 0)
         for parada in paradas:
             self._programar_parada(parada)
-        eventos_heap = self.eventos
-        pop = heappop
-        obsoleto = _EVENTO_OBSOLETO
-        envolver = self._envolver_eventos
-        activar = self._activar if envolver else None
-        eventos = 0
-        while eventos_heap:
-            eventos += 1
-            if eventos > limite_eventos:
+        activar = self._activar
+        while self.eventos:
+            self.eventos_procesados += 1
+            if self.eventos_procesados > limite_eventos:
                 raise RuntimeError("La corrida superó el límite de eventos")
-            ev = pop(eventos_heap)
-            ahora_previa = self.ahora
-            self.ahora = ev[0]
-            ordinario = len(ev) == 8
-            args = ev[7] if ordinario else None
-            res = ev[6](*args) if args is not None else ev[6]()
-            if envolver and ordinario:
+            evento = heappop(self.eventos)
+            clase, accion, args = evento[1], evento[6], evento[7]
+            previa, self.ahora = self.ahora, evento[0]
+            resultado = accion(*args)
+            if activar is not None and CORTE < clase < HORIZONTE:
                 activar()
-            elif res is obsoleto:
-                self.ahora = ahora_previa
+            elif resultado is _EVENTO_OBSOLETO:
+                self.ahora = previa
             if comprobar:
                 self._conservacion()
-        self.eventos_procesados = eventos
         en_curso = self.creadas - sum(self.terminadas.values())
         return self._resultado(en_curso)
 
@@ -306,14 +303,12 @@ class Motor:
             else (parada.unidad,)
         )
         for indice in indices:
-            self.programar(
+            self.programar_hito(
                 parada.inicio_s,
                 CIERRE,
-                "",
-                -1,
-                indice,
                 self._cerrar,
                 (parada.recurso, indice, parada.fin_s),
+                indice,
             )
 
     def _crear(self, familia, identificador, instante):
@@ -496,15 +491,7 @@ class Motor:
                 f"No se puede cerrar {nombre} unidad {indice} en estado {unidad.estado}"
             )
         unidad.cerrar_hasta = fin
-        self.programar(
-            fin,
-            APERTURA,
-            "",
-            -1,
-            indice,
-            self._abrir,
-            (nombre, indice),
-        )
+        self.programar_hito(fin, APERTURA, self._abrir, (nombre, indice), indice)
 
     def _abrir(self, nombre, indice):
         """Restablece la disponibilidad y despacha la cola si la unidad queda libre."""
@@ -743,16 +730,6 @@ def ejecutar_referencia(piezas: int = ENTRADAS_CONTRASTE, *, comprobar=False):
     caso["resultado"] = resultado
     caso["piezas"] = piezas
     return caso
-
-
-def diferencias(caso) -> dict[str, float]:
-    """Resta la carga del puesto a los segundos ocupados por pieza completada."""
-    resultado = caso["resultado"]
-    piezas = caso["piezas"]
-    return {
-        recurso: resultado.segundos_por_pieza(recurso, piezas) - carga
-        for recurso, carga in caso["carga_publicada_s"].items()
-    }
 
 
 def main():

@@ -13,6 +13,7 @@ import simulacion_determinista.simulacion_determinista as det
 from contrastar_disponibilidad_estocastica import TAKT_NOMINAL_ENTRADAS_S
 from simulacion_estocastica.campana import fallo_centro_culata
 from simulacion_estocastica.escenarios import FalloExplicito, Politica
+from simulacion_estocastica.motor import MotorEstocastico
 
 ROOT = continuidad.ROOT
 DESTINO = "data/fabricacion/resultados/contraste-tornos-op20.json"
@@ -47,7 +48,7 @@ def calcular():
     def correr(tornos, fallo):
         parque_local = dict(parque)
         parque_local["torno_pistas_OP20"] = tornos
-        resultado = continuidad.MotorConRecorridos(
+        resultado = MotorEstocastico(
             rutas,
             parque_local,
             None,

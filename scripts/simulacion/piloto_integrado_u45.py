@@ -40,7 +40,7 @@ from simulacion_estocastica.escenarios import (
     FalloExplicito,
     Politica,
 )
-from simulacion_estocastica.motor import _VUELO, AVERIADA, MotorEstocastico
+from simulacion_estocastica.motor import AVERIADA, MotorEstocastico
 from simulacion_estocastica.muestreo import flujos
 from simulacion_estocastica.resultados import estimar
 from simular_cobertura_turno_u45 import (
@@ -317,7 +317,7 @@ class MotorPiloto(MotorManutencion):
     def _actualizar_pico_recurso(self, nombre):
         """Actualiza el pico de cola/formación del recurso indicado tras una llegada."""
         recurso = self.recursos[nombre]
-        if recurso.cola or recurso.formando:
+        if recurso.esperando():
             self.pico_cola_recurso[nombre] = max(
                 self.pico_cola_recurso[nombre], recurso.esperando()
             )
@@ -782,10 +782,8 @@ class MotorPiloto(MotorManutencion):
     def _encadenar_parada(self, nombre, indice, duracion_rep):
         """Pasa a la siguiente parada fijada sin reanudar ni cargar la máquina entre ambas."""
         self.mantenedores_ocupados -= 1
-        self.reparacion_s += duracion_rep
-        self.reparacion_por_recurso_s[nombre] += duracion_rep
         unidad = self.recursos[nombre].parque[indice]
-        unidad.reparacion_inicio = None
+        self._imputar_reparacion(nombre, unidad, duracion_rep)
         ley = self._ley_de(nombre)
         if ley is not None and ley.reloj == RELOJ_OPERATIVO:
             self._preparar_fallo_operativo(nombre, indice)
@@ -824,11 +822,7 @@ class MotorPiloto(MotorManutencion):
         if parada is None:
             super()._preparar_fallo_operativo(nombre, indice)
             return
-        unidad = self.recursos[nombre].parque[indice]
-        unidad.ttf_operativo_restante, unidad.reparacion_siguiente = parada[1]
-        unidad.op_fallo_desde = None
-        unidad.op_fallo_programado_en = None
-        unidad.op_fallo_token += 1
+        self._fijar_fallo_operativo(nombre, indice, *parada[1])
 
     def _despachar_traslado_lab(self, *, forzar=False):
         """Agrupa muestras en bolsa de traslado y programa el viaje hacia SUP-03."""
@@ -1120,9 +1114,10 @@ class MotorPiloto(MotorManutencion):
         presentes = Counter(self.en_transito.keys())
         presentes.update(self.retenidas)
         presentes.update(self.en_cuarentena)
+        for (familia, _), ids in self.en_vuelo.items():
+            presentes.update((familia, ident) for ident in ids)
         for recurso in self.recursos.values():
-            for (k0, k1), piezas in recurso.formando.items():
-                familia = k1[0] if k0 == _VUELO else k0
+            for (familia, _), piezas in recurso.formando.items():
                 presentes.update((familia, ident) for ident, _ in piezas)
             for familia, _, piezas in recurso.cola:
                 presentes.update((familia, ident) for ident, _ in piezas)
@@ -1163,12 +1158,11 @@ class MotorPiloto(MotorManutencion):
                     "cola_transporte": 0,
                     "en_vuelo": 0,
                 }
+        for clave, ids in self.en_vuelo.items():
+            por_etapa[clave]["en_vuelo"] += len(ids)
         for rec in self.recursos.values():
-            for (k0, k1), pcs in rec.formando.items():
-                if k0 == _VUELO:
-                    por_etapa[k1]["en_vuelo"] += len(pcs)
-                elif pcs:
-                    por_etapa[k0, k1]["formando"] += len(pcs)
+            for clave, pcs in rec.formando.items():
+                por_etapa[clave]["formando"] += len(pcs)
             for f_c, p_c, pcs in rec.cola:
                 por_etapa[f_c, p_c]["cola_recurso"] += len(pcs)
             for u in rec.parque:
@@ -1232,6 +1226,12 @@ class MotorPiloto(MotorManutencion):
             "relevos": self.relevos,
             "wip_etapas": self._resumen_wip_etapas(),
         }
+
+    def _hay_piezas_antes(self, familia, paso, indice=None):
+        """Las piezas en cola de retrabajo siguen en cuarentena hasta su reentrada."""
+        return super()._hay_piezas_antes(familia, paso, indice) or any(
+            f == familia for f, _ in self.en_cuarentena
+        )
 
     def _objetivo_llegadas_actual(self, familia):
         """Considera la meta pre-agosto durante el vaciado del cierre de agosto."""
