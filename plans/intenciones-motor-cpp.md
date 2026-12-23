@@ -99,9 +99,4 @@ no se conserva en el repositorio:
   sorteos. Solo se ha comprobado en Windows.
 - El motor estocástico sin azar da lo mismo que los dos motores deterministas.
 
-## Por decidir
-
-- Si se marcan ya como provisionales los resultados anuales que `docs/` presenta
-  como cierre, o se corrigen al repetir las campañas.
-
 Este plan se retira cuando el motor nuevo sustituya al de Python.
