@@ -48,14 +48,7 @@ METRICAS = (
 def simular(trayectoria):
     """Simula una réplica del horizonte indicado y devuelve sus métricas de régimen."""
     horizonte, replica = trayectoria
-    rutas, parque, _, opciones = piloto._entradas(
-        lavado_dedicado=True,
-        enlaces_cul01_completos=True,
-        flota_cul01_pool=True,
-        con_retencion_max=True,
-        agrupacion_traslado_lab=4,
-        permitir_ultima_carga_parcial=True,
-    )
+    rutas, parque, _, opciones = piloto._entradas(**piloto.CASO_U45)
     takt = 3600.0 / CADENCIA_PZ_H
     politica = piloto._politica_u45_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
     politica = replace(

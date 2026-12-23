@@ -95,12 +95,7 @@ def configurar_entradas(
     plazas = _plazas_y_colas(parque_extra)[1] if parque_extra else PLAZAS_CULATA
     entradas = list(
         piloto._entradas(
-            lavado_dedicado=True,
-            enlaces_cul01_completos=True,
-            flota_cul01_pool=True,
-            con_retencion_max=True,
-            agrupacion_traslado_lab=4,
-            permitir_ultima_carga_parcial=True,
+            **piloto.CASO_U45,
             cola_max_extra=COLAS_CULATA,
             plazas_extra=plazas,
             parque_extra=parque_extra,

@@ -193,12 +193,7 @@ def simular_anual(
     """Simula el año completo de una trayectoria con los cupos del criterio."""
     cadencia, mantenimiento, reparto, semilla = especificacion
     rutas, parque, _, opciones = piloto._entradas(
-        lavado_dedicado=True,
-        enlaces_cul01_completos=True,
-        flota_cul01_pool=True,
-        con_retencion_max=True,
-        agrupacion_traslado_lab=4,
-        permitir_ultima_carga_parcial=True,
+        **piloto.CASO_U45,
         cola_max_extra=cola_max_extra,
         plazas_extra=plazas_extra,
     )
