@@ -696,7 +696,7 @@ adoptada es esta:
   (cap. 3) recomienda retirar pronto el agua para reducir la corrosión.
 - *Motivo de que el horno termine solo.* Si se exige descargar la cesta antes de
   cerrar, las piezas que se dejan de templar no caben en las plazas previas a `OP-70`
-  y se incumple el límite (`#/revenido/variantes`).
+  y se incumplía el límite (`#/revenido/variantes`).
 - *Límite del cálculo.* Las pérdidas por familia (`#/familias`) son cotas analíticas:
   suponen que la pérdida no se acumula entre estaciones. La recuperación tras dos
   paradas seguidas (`#/des`) es una trayectoria sin averías.
@@ -829,7 +829,7 @@ de esta planta.
 
 | Opción | Qué resuelve | Qué deja sin cubrir |
 | --- | --- | --- |
-| Segundo torno `OP-20-RES` | Cualquier avería del primero, sin depender de su plazo de reparación | Cuesta el torno y su equipamiento ([inversión de maquinaria](costes-fabricacion.md#complementos-de-las-52-máquinas-nivel-3-12-12-2026)). Ya tiene espacio reservado |
+| Segundo torno `OP-20-RES` | Cualquier avería del primero, sin depender de su plazo de reparación | Cuesta el torno y su equipamiento ([inversión de maquinaria](costes-fabricacion.md#complementos-de-la-maquinaria-cnc-nivel-3)). Ya tiene espacio reservado |
 | Husillo y repuestos críticos propios, con contrato de respuesta rápida | La espera del repuesto | Solo las averías previstas en el stock. El cambio de husillo consume cerca de un día |
 
 La segunda opción solo bastaría si toda reparación acabara con seguridad en 24 h y

@@ -189,10 +189,9 @@ Organización de estudio para no juntar los dos turnos completos:
   verificador, coordinador y mantenedor eléctrico/CNC.
 - **Resto de puestos:** parte de turno escrito en el puesto, incidencias
   trasladadas por el coordinador y entrante en su puesto a la hora del relevo.
-- **Grupos** de igual tamaño con relevo escalonado. Esta comprobación inicial usa
-  cuatro, a `−30`, `−10`, `+10` y `+30 min` de la hora de referencia. Los
-  [ocho grupos](#vestuarios-espera-y-superficie) de `−28` a `+28 min` la sustituyen.
-  Cada persona mantiene turno de `8 h`.
+- **Grupos** de igual tamaño con relevo escalonado:
+  [ocho grupos](#vestuarios-espera-y-superficie) de `−28` a `+28 min`. Cada
+  persona mantiene turno de `8 h`.
 - **Entrada:** `5 min` desde el aparcamiento, `10` de vestuario y `4` de marcha.
   **Salida:** `4` de marcha, `5` de vestuario, `8` de ducha, `7` de vestuario y
   `5` hasta el aparcamiento. Cambio de ropa y marcha se suponen fuera del tiempo
@@ -427,7 +426,7 @@ visitas simultáneas como requisito de obra por la **comprobación minuto a
 minuto con ocho grupos de cambio de turno, relevistas desfasados, cola real de
 duchas (`70/30`) y visitas separadas de la franja `13:30–14:30`**
 (`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/aparcamiento`).
-La regla estática no cabe en las `273` plazas y solo se
+La regla estática no cabía en las `273` plazas y solo se
 activa como contingencia si la parcela o el planeamiento la exigen
 urbanísticamente o si se pierde el control de citas de visitas. La consulta en
 AENORmás de `UNE-EN 17210:2021` y `CEN/TR 17621:2021` (§8.3–§8.5) confirma que
@@ -437,7 +436,7 @@ la entrada `<= 50 m`, recomendación de `16 + 4` plazas accesibles por cada
 además del mínimo legal CTE DB-SUA 9, y `5 %` o al menos `1` en recarga
 eléctrica), con plaza de `3,90 × 5,40 m` o `6,30 m` para dos plazas con zona de
 transferencia compartida de `1,50 m`—, pero no fija una regla de dotación total
-de plazas por turno. Con el modelo dinámico caben las `273` plazas actuales en
+de plazas por turno. Con el modelo dinámico bastaron las `273` plazas actuales en
 operación y en arranque a `α = 0,85`, también con los retrasos uniformes de salida
 ensayados, y sin retraso a `α = 1,00`. Con `α = 1,00` en arranque casi no queda tolerancia al
 retraso. Si todos los salientes se quedasen a comer `45 min` en `SUP-08` antes de
@@ -849,7 +848,7 @@ de envíos firmes:
 - *Carga de retráctiles y gestión consensuada de vacíos de preforma (`#/retractiles`):*
   los retornables de `ALM-ENT` eran vacíos de terminado del cliente. Al moverlos a
   `ALM-PT` cambia la carga de puestos entre ambos almacenes, y **`2+2`** y
-  **`pool 4`** incumplen el umbral del `85 %`. El traslado
+  **`pool 4`** incumplían el umbral del `85 %`. El traslado
   **se adopta con reparto `1+3`** (`1` ENT + `3` PT), manteniendo relevo, reserva y una **regla de respaldo
   cruzado** `ALM-PT → ALM-ENT` (`120 s` de traslado) únicamente ante doble avería
   simultánea que deje parada la retráctil de `ALM-ENT`
@@ -1036,15 +1035,13 @@ parada aislada de una puerta de `IN` o `OUT` durante `8 h` deja la otra del mism
 flujo en servicio.
 
 El cribado cinemático de salidas coloca dos ejes separados `6,0 m` en cada frente de
-`12,0 m`. Con tres vehículos atracados y dos esperas ocupadas, el giro hacia
-el sur de las puertas al norte de cada pareja usa `3,0 m` de avance alineado,
-alcanza `31,59 m` de fondo en la playa de `32 m` y deja `2,27 m` al vehículo
-contiguo. El [plano AutoTURN de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+`12,0 m`. El [plano AutoTURN de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
 contiene el giro al sur desde los cuatro muelles y su prolongación hasta el
 interior del lindero de calle París. El tramo AutoTURN es el bloque de
 maniobra junto al muelle. La prolongación está dibujada como polilínea auxiliar.
-La tabla mide ambos en las coordenadas del escenario convencional, trasladando
-los paneles EMS y dúo-tráiler `390 m` y `780 m` al oeste respectivamente.
+La tabla recoge ambos, medidos a mano sobre el DWG en las coordenadas del
+escenario convencional, trasladando los paneles EMS y dúo-tráiler `390 m` y
+`780 m` al oeste respectivamente. El fondo se mide desde la fachada `x = -77 m`.
 
 | Salida | Fondo del bloque AutoTURN (m) | Fondo del corredor prolongado (m) | Distancia mínima del corredor a las cuatro esperas (m) | Distancia mínima del corredor al PCI oeste (m) |
 | --- | ---: | ---: | ---: | ---: |
@@ -1055,28 +1052,23 @@ los paneles EMS y dúo-tráiler `390 m` y `780 m` al oeste respectivamente.
 | `OUT-1` · Custom EMS Fliegl-Schmitz 390 (`C17F` / `10F13`) | 40,992 | 41,610 | 14,676 | 7,890 |
 | `OUT-1` · Custom Duo Krone Schmitz 390 (`D856` / `10F1F`) | 48,573 | 48,050 | 8,241 | 1,450 |
 
-El fondo se mide desde la fachada `x = -77 m`. Los convencionales
-(`16,50 m`) salen con las puertas contiguas ocupadas en el ensayo. En
-`OUT-2` e `IN-2` necesitan `3,0 m` de avance recto y rebasan la playa de
-`32 m` del cribado. Los cuatro giros caben en el patio de `49 m` de I-12.
+Los convencionales (`16,50 m`) salieron con las puertas contiguas ocupadas en el
+ensayo, aunque las puertas exteriores necesitan avance recto y rebasan la playa de
+`32 m` del cribado. Por eso se dibuja el patio de `49 m` en I-12, donde caben los
+cuatro giros.
 
 La variante dibujada de I-12 sitúa el patio de `49 m` en
 `x = [-126; -77] m`, la recta oeste del PCI en `x = [-132,5; -126,5] m`
 y las cuatro esperas en paralelo al lindero inclinado. El vial perimetral
 (`1135A` y `1135B` en el panel convencional) tiene `6,0 m` en recta
 y cuatro curvas de radios `5,3/12,5 m` con `7,2 m` libres. El anillo queda
-dentro de la parcela y sin invadir nave, ampliación ni esperas. Comparte
-`4,13 m²` de pavimento con el patio en la esquina suroeste, fuera de los
-seis corredores de salida. En la maniobra junto al muelle, el
-`EMS de 25,25 m` deja `8,008 m` al borde del patio y el `dúo-tráiler de
-32,10 m`, `0,427 m`. El margen mínimo en `x` entre el bloque del
-dúo-tráiler y la banda oeste de PCI es `0,927 m`. El conjunto de
-maniobra y prolongación alcanza `41,610 m` para el EMS y `48,573 m`
-para el dúo-tráiler. Los seis corredores prolongados cruzan el tramo **sur**
-del vial PCI (`y = [-41,6; -35,6] m`), cuya coordinación operativa en obra/uso
-real queda fuera del alcance digital del TFG. Las llegadas de EMS y dúo-tráiler se
-estudian en ventana exclusiva; los vehículos contiguos de los paneles de
-AutoTURN sirven de contraste geométrico.
+dentro de la parcela y sin invadir nave, ampliación ni esperas. En la maniobra
+junto al muelle, el `EMS de 25,25 m` deja `8,008 m` al borde del patio y el
+`dúo-tráiler de 32,10 m`, `0,427 m`. Los seis corredores prolongados cruzan el tramo **sur** del vial PCI
+(`y = [-41,6; -35,6] m`), cuya coordinación operativa en obra o uso real queda
+fuera del alcance digital del TFG. Las llegadas de EMS y dúo-tráiler se estudian
+en ventana exclusiva; los vehículos contiguos de los paneles de AutoTURN sirven
+de contraste geométrico.
 
 El DWG conserva el acceso interior convencional en AutoTURN
 (`U45_AT_ACCESO_CONV`) y el ensayo exploratorio de retroceso en `OUT-2`
@@ -1084,20 +1076,17 @@ El DWG conserva el acceso interior convencional en AutoTURN
 cinemáticos de apoyo con el articulado de `16,49 × 2,55 m`:
 
 - El acceso interior (`11368`) queda dentro de la parcela y cruza el
-  PCI sur en `15,49 m²`. La interfaz de `2,55 m` de ancho (`11416`)
+  PCI sur. La interfaz de `2,55 m` de ancho (`11416`)
   prolonga el extremo del barrido hasta el lindero. Para enlazar con
   calle París faltan bordillos, ancho, rasantes y geometría del entronque.
 - Los cuatro retrocesos (`11369`–`1136C`) llegan alineados desde una
-  pose prealineada. Ocupan hasta `32,58 m` de fondo, dejan al menos `2,59 m`
-  a los camiones atracados contiguos y quedan fuera del PCI. Falta enlazar
-  esa pose con la llegada desde el vial exterior.
+  pose prealineada, sin tocar los camiones atracados contiguos ni el PCI. Falta
+  enlazar esa pose con la llegada desde el vial exterior.
 - Las salidas (`1136D`–`11370`) y las entradas recalculadas
-  (`11401`–`11404`) libran las plazas vecinas ocupadas. En las entradas
-  la separación mínima a la caja de una plaza vecina es `6,355 m` en
-  `E1` y `0,616 m` en `E2`–`E4`. Las cuatro entradas cruzan el
-  PCI oeste (`20,74–27,83 m²`), al igual que las salidas de `E1`–`E3`.
-  Cada plaza puede ocuparse y liberarse con las otras tres ocupadas.
-  La capacidad geométrica de cuatro esperas del DES se conserva.
+  (`11401`–`11404`) libran las plazas vecinas ocupadas. Las cuatro entradas y
+  las salidas de `E1`–`E3` cruzan el PCI oeste. Cada plaza puede ocuparse y
+  liberarse con las otras tres ocupadas. La capacidad geométrica de cuatro
+  esperas del DES se conserva.
 
 El panel convencional dibuja la acera de salida de los muelles y su paso
 sobre el PCI sur (`11409`), las zonas de resguardo de ambos cruces y el
