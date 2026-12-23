@@ -8,6 +8,7 @@ Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/evaluar_traslado_vacios_alm_pt_u45.py
 """
 
+import math
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
@@ -39,6 +40,8 @@ ESCENARIOS = {e.id: e for e in (NOMINAL, repo.ESTRES)}
 # Minuto productivo en que empieza el cierre de agosto.
 CIERRE_MIN = int(repo.ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"][0] / 3600) * 60
 HORAS_BASTIDOR = repo.PIEZAS / repo.diseno.CADENCIA
+# La reserva adoptada añade al mínimo sin pérdida una hora de consumo de cada familia.
+MARGEN_BASTIDORES = math.ceil(1.0 / HORAS_BASTIDOR)
 # Bastidores adicionales por familia que ya figuraban como estimación.
 ESTIMACIONES = (30, 40, 114, 123)
 
@@ -312,12 +315,13 @@ def analizar_reposicion(pool, futuros_descargas):
 
     necesarios = {f: max(0, -min(fila[m][f][0] for fila in barridos[estres] for m in MODOS)) for f in repo.COLAS}
     necesarios, retenidos = ajustar_por_familia(pool, tareas, necesarios)
-    ajustado = ensayar_nivel(necesarios, [b | r for b, r in zip(barridos[estres], retenidos, strict=True)])
+    criticos = [b | r for b, r in zip(barridos[estres], retenidos, strict=True)]
+    ajustado = ensayar_nivel(necesarios, criticos)
+    adoptada = {f: n + MARGEN_BASTIDORES for f, n in necesarios.items()}
 
     descargas_estres = {k: v for k, v in descargas.items() if k[0] == estres}
-    nivel_sin_perdida = con_adicional(niveles, minimo["peor_instante"]["sin_perdida"])
     averias = {
-        nombre: pool.submit(repo.averia_maquina_unica, descargas_estres, nivel_sin_perdida, huecos, respaldos)
+        nombre: pool.submit(repo.averia_maquina_unica, descargas_estres, con_adicional(niveles, adoptada), huecos, respaldos)
         for nombre, respaldos in (
             ("sin_respaldo", None),
             ("con_respaldo", {"cigüeñal": 1.0, "tapa": repo.lavado_tapa_en_cul03()}),
@@ -346,7 +350,8 @@ def analizar_reposicion(pool, futuros_descargas):
         "ensayos_S4": ensayos,
         "ensayo_nominal_sin_adicional": nominal,
         "ajuste_por_familia_S4": ajustado,
-        "averias_con_adicional_sin_perdida": {k: v.result() for k, v in averias.items()},
+        "reserva_adoptada_S4": ensayar_nivel(adoptada, criticos),
+        "averias_con_reserva_adoptada": {k: v.result() for k, v in averias.items()},
     }
 
 
@@ -520,7 +525,7 @@ def mostrar(r):
     print("Mínimos S4", rep["minimos_S4"])
     print("Mínimos nominal", rep["minimos_nominal"])
     print("Máximo por espacio", rep["adicional_comun_max_por_espacio"])
-    for x in [*rep["ensayos_S4"].values(), rep["ajuste_por_familia_S4"]]:
+    for x in [*rep["ensayos_S4"].values(), rep["ajuste_por_familia_S4"], rep["reserva_adoptada_S4"]]:
         horas = {m: [round(c["total_h"], 2) for c in v.values()] for m, v in x["horas_admision_perdidas"].items()}
         print(x["adicional_por_familia"], horas, x["ocupados_max_conjunto"], x["inmovilizado"]["total_eur"])
     for s, x in r["retractiles"]["situaciones"].items():

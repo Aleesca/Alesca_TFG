@@ -616,7 +616,8 @@ class _SimuladorMuelles:
         elif tipo == "fin_manip":
             cam = data
             self.op_muelle -= 1
-            if cam.flujo == "OUT" and self.carga_out > 0.0:
+            # S-01/S-02 se reparten entre las citas: un camión sin cita no trae carga propia.
+            if cam.flujo == "OUT" and not cam.es_sin_cita and self.carga_out > 0.0:
                 self.cola_almacen.append(self.carga_out)
             if self.carga_almacen_min > 0.0:
                 self.cola_almacen.append(self.carga_almacen_min)

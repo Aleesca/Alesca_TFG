@@ -67,3 +67,12 @@ def test_repartir_l01_no_cambia_el_trabajo_total(red):
     carga = trafico.carga_con_vacios(*red)
     total = [sum(s["carga_eq"] for s in carga[c].values()) for c in ("encadenado", "reparto")]
     assert total[0] == pytest.approx(total[1], abs=2e-4)
+
+
+def test_ceder_l02_hace_sitio_a_los_portapiezas_en_marcha_normal(red):
+    r, f = red
+    carga = trafico.carga_con_vacios(r, f)
+    al = "TALLER_AL_HORIZ"
+    assert carga["portapiezas_sin_ceder_l02"][al]["activos_necesarios"] == f["activos"][al] + 1
+    for sub, x in carga["reparto_con_portapiezas"].items():
+        assert x["activos_necesarios"] == f["activos"][sub]

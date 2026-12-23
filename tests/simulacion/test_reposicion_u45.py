@@ -170,13 +170,14 @@ def test_cancelar_las_citas_pierde_al_menos_lo_mismo_que_retener_los_camiones():
     assert min(canceladas["liberados_min"]) <= min(retenidos["liberados_min"])
 
 
-def test_una_carga_mayor_alarga_la_descarga_en_proporcion():
+def test_una_carga_mayor_alarga_la_descarga_en_proporcion_al_ritmo_de_s4():
+    minutos_s4 = reposicion.muelles.DESCARGA_IN_MIN * reposicion.ESTRES.factor_servicio
     cola = np.zeros(DIAS * 24, dtype=int)
     entregas = _entregas()
     for carga in (22, 26):
         base = reposicion.balance(entregas, cola, 215, aviso_h=8, inicial=0, carga_max=carga)
         assert base["cantidades"][0] == carga
-        extra = max(0, carga - reposicion.CARGA_DES) / reposicion.CARGA_DES * reposicion.muelles.DESCARGA_IN_MIN
+        extra = max(0, carga - reposicion.CARGA_DES) / reposicion.CARGA_DES * minutos_s4
         assert base["descargas"][0] - entregas[0].sum() == pytest.approx(extra)
 
 

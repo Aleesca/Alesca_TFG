@@ -127,11 +127,12 @@ def _perdida_ventanas_por_puesto(win, horizonte_s):
 
 
 def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, averias=True,
-            prioridad=True, reserva=True, pd=True, respaldo=False):
+            prioridad=True, reserva=True, pd=True, respaldo=False, apoyo=()):
     """Una réplica: ``ent`` + ``pt`` puestos con su retráctil; ``pool`` permite servir ambas zonas.
 
     Con ``respaldo``, si ENT se queda sin retráctil y la reserva está ocupada, el primer puesto libre de
-    PT atiende ENT hasta que acaba la reparación.
+    PT atiende ENT hasta que acaba la reparación. ``apoyo`` da los tramos ``(desde, hasta)`` del turno, en
+    segundos, en que el último puesto de PT trabaja en ENT.
     """
     n = ent + pt
     zona_de = ["ent"] * ent + ["pt"] * pt
@@ -148,6 +149,8 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
         for k in range(int(horizonte_s // TURNO_S) + 1):
             base = k * TURNO_S
             ev += [(base + b, 2, p) for p, v in enumerate(win) for _, b in v if base + b <= horizonte_s]
+    for k in range(int(horizonte_s // TURNO_S) + 1):
+        ev += [(k * TURNO_S + x, 2, n - 1) for tramo in apoyo for x in tramo]
     heapq.heapify(ev)
     libre_en = [0.0] * n
     ocupado_puesto = [False] * n
@@ -170,11 +173,15 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
     bloqueadas = {z: [] for z in ZONAS}
     cola_max = {z: 0 for z in ZONAS}
     reserva_usada = averias_n = respaldos = 0
-    cesion_hasta, cedido, capacidad_cedida = 0.0, None, 0.0
+    cesion_hasta, cedido = 0.0, None
+    capacidad_cedida = _perdida_ventanas_por_puesto([apoyo], horizonte_s)[0]
 
     def en_ventana(p, t):
         tm = t % TURNO_S
         return any(a <= tm < b for a, b in win[p])
+
+    def en_apoyo(p, t):
+        return p == n - 1 and any(a <= t % TURNO_S < b for a, b in apoyo)
 
     def admitir(z, t):
         while fuera[z] and len(espera[z]) < capacidad[z]:
@@ -189,11 +196,11 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
         for p in range(n):
             if ocupado_puesto[p] or libre_en[p] > t or en_ventana(p, t):
                 continue
-            if t < cesion_hasta and cedido is None and zona_de[p] == "pt" and espera["ent"]:
+            if t < cesion_hasta and cedido is None and zona_de[p] == "pt" and espera["ent"] and not en_apoyo(p, t):
                 cedido = p
                 capacidad_cedida += min(cesion_hasta, horizonte_s) - t
                 respaldos += 1
-            propia = "ent" if p == cedido else zona_de[p]
+            propia = "ent" if p == cedido or en_apoyo(p, t) else zona_de[p]
             candidatas = [propia] + ([z for z in ZONAS if z != propia] if pool else [])
             z = next((z for z in candidatas if espera[z]), None)
             if z is None:
@@ -239,6 +246,10 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
                 else:
                     bloqueo = reparacion
                 perdido_averias[p] += max(0.0, min(t + bloqueo, horizonte_s) - t)
+                if p == cedido:
+                    # Otro puesto de PT puede tomar el relevo; el averiado deja de contar como cedido.
+                    capacidad_cedida -= max(0.0, min(cesion_hasta, horizonte_s) - t)
+                    cedido = None
                 libre_en[p] = t + bloqueo
                 if libre_en[p] <= horizonte_s:
                     heapq.heappush(ev, (libre_en[p], 0, p))

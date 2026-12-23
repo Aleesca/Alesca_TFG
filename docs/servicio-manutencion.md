@@ -42,7 +42,7 @@ planificación, no una disponibilidad humana observada.
 El DES residual, con pausas y bolsa de consumibles e incidencias, contrasta dos y
 tres conductores sobre los mismos escenarios de muelle. Con el intercambio `1:1`
 completo y `S-01/S-02` en la salida, dos se saturan en el estrés combinado y tres
-quedan en el `68,9 %` de uso, por debajo del `80 %` fijado como criterio. Por eso
+quedan en el `68,5 %` de uso, por debajo del `80 %` fijado como criterio. Por eso
 se [adoptan tres](dimensionado-plantilla.md#dos-frente-a-tres-conductores)
 (`conductores-residuales-u45.json#/decision`).
 Las cargas extra de cuarentena son sensibilidades, no frecuencias observadas.
@@ -128,6 +128,9 @@ retornables pasan de `ALM-ENT` a `ALM-PT` (`0,65 / 1,75` puestos equivalentes):
   `salvaguardas-retractiles-u45.json`) la espera máxima en `ALM-ENT` baja de
   `2,3–3,1 h` a `0,08–1,24 h`, con `2–3` cesiones por cada `720 h` y `ALM-PT` por
   debajo del `76 %`. El efecto de esa espera en las líneas no se ha simulado.
+  Tras un corte de suministro, con factor `1,25`, una retráctil de `ALM-PT` apoya a
+  `ALM-ENT` dos horas por turno
+  ([recuperación](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)).
 - **Vacíos de preforma (`151.734` ciclos/año, solución adoptada):** se sacan de
   `ALM-ENT 5N` a un **carril de retorno cubierto en suelo en `OP-IN`** (intercambio
   `1:1` por contrapesada de muelle, retorno por AGV a cabecera Este de `OP-IN` y

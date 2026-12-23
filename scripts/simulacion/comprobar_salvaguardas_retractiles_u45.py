@@ -27,8 +27,8 @@ import simular_trafico_u45 as trafico
 DESTINO = "data/fabricacion/resultados/salvaguardas-retractiles-u45.json"
 CORTES_H = (24, 48)
 CITAS_DIA = repo.RITMO_TRAS_CORTE_DIA // repo.CARGA_MAX
-# Bastidores de preforma añadidos a cada nivel de reposición.
-ADICIONAL_ADOPTADO = {"culata": 180, "tapa": 188, "cigüeñal": 130}
+# Horas del turno en que una retráctil de ALM-PT trabaja en ALM-ENT durante una recuperación, fuera de sus pausas.
+APOYO_H = ((1.25, 2.25), (5.5, 6.5))
 
 
 def ensayar_replica(entregas, cola, niveles):
@@ -49,7 +49,8 @@ def ensayar_replica(entregas, cola, niveles):
 def ensayar_reserva(pool):
     """Peor caso de S4 con las tres semillas críticas y los niveles adoptados."""
     base, *_ = repo.niveles_y_huecos(repo.continua.DESTINO)
-    niveles = {f: base[f] + ADICIONAL_ADOPTADO[f] for f in repo.COLAS}
+    adicional = datos.load(traslado.DESTINO, pointer="/reposicion/reserva_adoptada_S4/adicional_por_familia")
+    niveles = traslado.con_adicional(base, adicional)
     descargas = repo.retrasos_descarga(ids=(repo.ESTRES.id,))
     entregas = [{f: descargas[repo.ESTRES.id, r, f] for f in repo.COLAS} for r in range(repo.REPLICAS)]
     colas_ent = [repo.leer_colas(c) for c in traslado.trayectorias_crn().values()]
@@ -114,14 +115,14 @@ def flota_en_recuperacion(llenos, vacios_5n, horas):
     ida = red.camino(almacen, red.acceso["vacios"])
     parada = trafico.MANIOBRA_S + 2 * op_in.entrada_media_carril_m() / trafico.VELOCIDAD
     ciclo = trafico.ventanas_ruta(red, [(ida, parada), (ida[::-1], 0.0)], "alterno")[1]
-    return salida["reparto"] | {
+    return {k: salida[k] for k in ("reparto", "portapiezas_sin_ceder_l02")} | {
         "devolucion_vacios_al_eq": round(vacios_5n * ciclo / (horas * 3600), 4),
         "limite_eq": salida["limite_eq"],
     }
 
 
-def ensayar(e, factor, distribucion, configuracion, respaldo):
-    r = traslado.simular_colas(e, distribucion, factor, configuracion, respaldo=respaldo)
+def ensayar(e, factor, distribucion, configuracion, opciones):
+    r = traslado.simular_colas(e, distribucion, factor, configuracion, **opciones)
     return {
         "ocupacion_pct": r["ocupacion_sobre_capacidad_pct"],
         "espera_p95_s": {z: v["espera_p95_s"] for z, v in r["zonas"].items()},
@@ -146,6 +147,7 @@ def calcular():
     situaciones = {"marcha_normal": zonas["ent"]} | {
         f"recuperacion_{n}": flujos_recuperacion(alm, c * completo, por_jornada) for n, c in camiones.items()
     }
+    apoyo = tuple((a * 3600, b * 3600) for a, b in APOYO_H)
     entradas = {n: traslado.entradas_colas(base, zonas | {"ent": f}) for n, f in situaciones.items()}
     personal._fijar_nucleos()
     with ProcessPoolExecutor(max_workers=repo.ajuste.PROCESOS_MAX) as pool:
@@ -155,7 +157,10 @@ def calcular():
                     str(f): {
                         c: pool.submit(ensayar, e, f, d, conf, r)
                         for c, conf, r in (
-                            ("1+3", "1+3", False), ("1+3_con_respaldo", "1+3", True), ("2+2", "2+2", False)
+                            ("1+3", "1+3", {}),
+                            ("1+3_con_respaldo", "1+3", {"respaldo": True}),
+                            ("1+3_con_respaldo_y_apoyo", "1+3", {"respaldo": True, "apoyo": apoyo}),
+                            ("2+2", "2+2", {}),
                         )
                     }
                     for f in traslado.FACTORES

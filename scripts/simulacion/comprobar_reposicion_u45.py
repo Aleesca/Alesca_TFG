@@ -373,8 +373,11 @@ def _pedido(nivel, posicion, carga_max):
 
 
 def _descarga_extra(cantidad, minutos=muelles.DESCARGA_IN_MIN):
-    """Parte de ``minutos`` (por omisión, la descarga) que añaden los bastidores que pasan de ``CARGA_DES``."""
-    return max(0, cantidad - CARGA_DES) / CARGA_DES * minutos
+    """Parte de ``minutos`` (por omisión, la descarga) que añaden los bastidores que pasan de ``CARGA_DES``.
+
+    Se toma siempre el ritmo de servicio de ``ESTRES``, el más lento.
+    """
+    return max(0, cantidad - CARGA_DES) / CARGA_DES * minutos * ESTRES.factor_servicio
 
 
 def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, contar_cola=True, adelantar_vacios=False):
