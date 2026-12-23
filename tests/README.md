@@ -111,7 +111,6 @@ Cobertura, personal en planta y el motor estocástico con personal.
 | [`test_catalogar_fases_atencion.py`](plantilla/test_catalogar_fases_atencion.py) | Comprueba la conciliación del catálogo con las rutas y los lotes físicos. |
 | [`test_dimensionar_cobertura.py`](plantilla/test_dimensionar_cobertura.py) | Contrasta cobertura y servicios sin convertir escenarios en plantilla. |
 | [`test_motor_estocastico_personal.py`](plantilla/test_motor_estocastico_personal.py) | Pruebas unitarias y de borde para el motor estocástico unificado con personal. |
-| [`test_personal.py`](plantilla/test_personal.py) | Verifica atención, calendarios y lotes físicos en el motor de servicios. |
 | [`test_personal_planta.py`](plantilla/test_personal_planta.py) | Verifica personal limitado sin alterar ciclos, lotes ni parque publicados. |
 
 ## Simulación y manutención (`tests/simulacion/`)

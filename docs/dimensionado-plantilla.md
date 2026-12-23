@@ -1178,7 +1178,7 @@ evalúa aparte los `79` directos con pausas y desplazamientos.
 
 ### Ensayos de servicios y límites del cierre
 
-En el [motor de servicios](../scripts/simulacion/simulacion_estocastica/personal.py),
+En la [cobertura conservadora](../scripts/plantilla/dimensionar_cobertura.py),
 `H-MANT-01` (dos fallos solapados) requiere `2` mantenedores para cero espera, y
 `H-TRANS-01` (ráfagas de `4` piezas, demanda congelada) requiere `17`, `18` y `25`
 pares para servicios de `30`, `60` y `120 s`; son cotas aisladas que no se

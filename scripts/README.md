@@ -210,7 +210,6 @@ Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_est
 | [`experimentos.py`](simulacion/simulacion_estocastica/experimentos.py) | Réplicas con semilla común y una línea sintética de contraste. |
 | [`motor.py`](simulacion/simulacion_estocastica/motor.py) | Capa estocástica sobre el motor determinista. |
 | [`muestreo.py`](simulacion/simulacion_estocastica/muestreo.py) | Muestreo reproducible con ``numpy.random.Generator``. |
-| [`personal.py`](simulacion/simulacion_estocastica/personal.py) | Ensayo determinista de atención humana con fases y lotes físicos explícitos. |
 | [`personal_planta.py`](simulacion/simulacion_estocastica/personal_planta.py) | Atención limitada sobre las rutas y cestas del motor determinista. |
 | [`resultados.py`](simulacion/simulacion_estocastica/resultados.py) | Agregados entre réplicas y lectura de la recuperación. |
 | [`ventanas.py`](simulacion/simulacion_estocastica/ventanas.py) | Cortes por tiempo sobre el takt nominal y resúmenes por ventanas y bloques. |
