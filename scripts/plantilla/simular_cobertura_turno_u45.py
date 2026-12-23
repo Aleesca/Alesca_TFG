@@ -944,7 +944,8 @@ def _conciliacion_y_refuerzo_mantenimiento(
                 "sin incluir el desplazamiento en el MTTR contractual o mejorar MTTF/MTTR. Bajo el "
                 "criterio homogéneo del motor (MTTR=45 min total, techo 98,00 %), el mínimo para "
                 "acreditar ~98,0 % en todos los repartos es +2 polivalentes (5/turno) con traslado "
-                "de las 4.148,5 h de preventivo o +3 polivalentes (6/turno) manteniendo el preventivo interno."
+                "de las " + f"{prev_lv_h:,.1f}".replace(",", " ").replace(".", ",").replace(" ", ".")
+                + " h de preventivo o +3 polivalentes (6/turno) manteniendo el preventivo interno."
             ),
         },
         "refuerzo_para_98pct": escenarios_refuerzo,
@@ -1283,7 +1284,6 @@ def calcular() -> dict:
     caso = det.construir_referencia()
     fases = adaptar_fases(catalogo, caso["rutas"])
     encaje_comercial = datos.load(ENCAJE_COMERCIAL)
-    contraste_manut = datos.load(CONTRASTE_MANUT)
     contraste_pers = datos.load(CONTRASTE_PERS)
     metodo_sup03 = datos.load(METODO_SUP03)
     intra_auto = datos.load(INTRALOGISTICA_AUTO)
@@ -1338,8 +1338,7 @@ def calcular() -> dict:
     ausencias = _ensayar_ausencias(caso, fases, desplazamientos, bases)
     recorridos = _ensayar_recorridos(caso, fases, centroides, encaje_comercial, bases)
 
-    # Conciliación expresa de intralogística automatizada (AGV/AMR + residual tripulado vs 16 tripulados previos)
-    manut_u45 = contraste_manut["layouts"]["U-45"]
+    # Conciliación expresa de intralogística automatizada (AGV/AMR + residual tripulado vs tripulados previos)
     resumen_auto = intra_auto["resumen_parque_unico_3_turnos"]
     residual_auto = intra_auto["operacion_tripulada_residual"]
     conductores_residuales = int(residual_auto["dotacion_residual_base_por_turno"])
@@ -1370,11 +1369,9 @@ def calcular() -> dict:
             "conductores_residuales_sensibilidad": conductores_sens,
         },
         "antecedente_tripulado": {
-            "pares_linea_base": int(manut_u45["flota_total_con_cul01_local"]["flota_base_total"]),
-            "pares_linea_minima": int(manut_u45["flota_total_con_cul01_local"]["flota_minima_total"]),
+            "pares_linea_base": resumen_auto["antecedente_linea_tripulado_pares"],
             "conductores_muelles_almacen_residuos": 3,
             "total_conductores_turno_anterior": tripulado_anterior,
-            "total_conductores_turno_minima_anterior": 15,
             "reduccion_puestos_turno_vs_anterior": tripulado_anterior - conductores_residuales,
         },
         "criterio_conciliacion": (

@@ -41,7 +41,12 @@ MANIOBRA_S = 15.0
 # Toma y depósito de los AGV de taller (Al y Fe): máximos del fabricante con entrada frontal.
 RECOGIDA_AGV_S = 40.0
 DEPOSITO_AGV_S = 30.0
-COBERTURA = 0.85
+# Aceleración máxima del MiR1200 sin carga; la ficha no la da con carga.
+ACELERACION_AGV_M_S2 = 0.3
+# Criterio de flota: ocupación máxima por la disponibilidad técnica de los vehículos.
+TOPE_OCUPACION_BASE = 0.85
+DISPONIBILIDAD_TEC_BASE = 0.98
+COBERTURA = TOPE_OCUPACION_BASE * DISPONIBILIDAD_TEC_BASE
 MASA_TERMICA = {"G-06B", "G-07", "G-08"}
 CARGAS = {"bastidor_12": 12, "bandeja_4": 4, "cuna_no_abrasiva_4": 4, "cesta_36": 36}
 PARES_OD = {
@@ -292,9 +297,7 @@ def _parametros_layout(
                     )
                 dist_ida = distancia(origen, destino)
                 dist_ret = distancia(destino, origen)
-                ida = dist_ida / VELOCIDAD_REF_M_S
-                retorno = dist_ret / VELOCIDAD_REF_M_S
-                if not (ida > 0 and retorno > 0):
+                if not (dist_ida > 0 and dist_ret > 0):
                     raise ValueError(f"Recorrido sin distancia en {identificador}")
                 grupo = (
                     "Al"
@@ -304,9 +307,12 @@ def _parametros_layout(
                     else "Fe"
                 )
                 carga = CARGAS[fila["unidad_transferencia"]]
-                recogida, deposito = (
-                    (MANIOBRA_S, MANIOBRA_S) if grupo == "termico" else (RECOGIDA_AGV_S, DEPOSITO_AGV_S)
-                )
+                if grupo == "termico":
+                    ida, retorno = dist_ida / VELOCIDAD_REF_M_S, dist_ret / VELOCIDAD_REF_M_S
+                    recogida = deposito = MANIOBRA_S
+                else:
+                    ida, retorno = marcha_agv_s(dist_ida), marcha_agv_s(dist_ret)
+                    recogida, deposito = RECOGIDA_AGV_S, DEPOSITO_AGV_S
                 demanda[grupo] += (ida + retorno + recogida + deposito) / (carga * intervalo)
                 cadena.append(
                     {
@@ -329,6 +335,23 @@ def _parametros_layout(
         ("CUL", 3): distancias_cul01_m[2] / VELOCIDAD_REF_M_S,
     }
     return cadenas, demanda, traslados
+
+
+def recorrido_agv_s(s_m: float, longitud_m: float, velocidad: float = VELOCIDAD_REF_M_S) -> float:
+    """Segundos que tarda un AGV de taller en recorrer ``s_m`` de un trayecto que empieza y acaba parado."""
+    pico = min(velocidad, math.sqrt(ACELERACION_AGV_M_S2 * longitud_m))
+    arranque_m = pico**2 / (2 * ACELERACION_AGV_M_S2)
+    if s_m <= arranque_m:
+        return math.sqrt(2 * s_m / ACELERACION_AGV_M_S2)
+    total = 2 * pico / ACELERACION_AGV_M_S2 + (longitud_m - 2 * arranque_m) / pico
+    if s_m <= longitud_m - arranque_m:
+        return pico / ACELERACION_AGV_M_S2 + (s_m - arranque_m) / pico
+    return total - math.sqrt(2 * max(longitud_m - s_m, 0.0) / ACELERACION_AGV_M_S2)
+
+
+def marcha_agv_s(longitud_m: float, velocidad: float = VELOCIDAD_REF_M_S) -> float:
+    """Segundos de un trayecto completo de AGV de taller, con arranque y frenada."""
+    return recorrido_agv_s(longitud_m, longitud_m, velocidad)
 
 
 def _capacidad_wip(wip: dict[str, tuple[int, int]]) -> dict[str, int]:
@@ -650,6 +673,7 @@ def calcular(
             "ocupacion_estatica": produccion["ocupacion_estatica"],
             "velocidad_m_s": VELOCIDAD_REF_M_S,
             "maniobra_s": {"termico": MANIOBRA_S, "recogida_agv": RECOGIDA_AGV_S, "deposito_agv": DEPOSITO_AGV_S},
+            "aceleracion_agv_m_s2": ACELERACION_AGV_M_S2,
             "cobertura_para_dotar": COBERTURA,
             "enfriamiento_base_s": ENFRIAMIENTO_BASE_S,
             "wip_plazas_y_piezas_por_plaza": WIP_COM,
