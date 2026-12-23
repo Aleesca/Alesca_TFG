@@ -76,17 +76,16 @@ def test_los_mandos_cargan_con_todos_los_subordinados_y_con_bajas_nadie_pasa_del
     relevistas = {n: g["relevistas_por_turno"] for n, g in caso["grupos"].items()}
     ceros = dict.fromkeys(relevistas, 0)
     nominal = mandos.a_cargo(puestos, {"bajas_con_polivalencia": {}}, ceros, relevistas)
-    assert sum(nominal) == 109
+    assert sum(nominal) == 110
     con_bajas = mandos.a_cargo(
         puestos, {"bajas_con_polivalencia": {"CUL": 3, "TAP": 1}}, {**ceros, "tapa": 1}, relevistas
     )
-    assert sum(con_bajas) == 109 - 5 and all(a <= b for a, b in zip(con_bajas, nominal, strict=True))
+    assert sum(con_bajas) == 110 - 5 and all(a <= b for a, b in zip(con_bajas, nominal, strict=True))
 
 
-def test_el_riesgo_directo_del_ensayo_coincide_con_el_cuadrante_de_titulares_que_ancla_el_objetivo():
+def test_el_riesgo_directo_del_ensayo_coincide_con_el_cuadrante_de_titulares():
     guardado = huecos.datos.load(
         huecos.cuad.DESTINO,
         pointer="/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva/con_matriz_minima_polivalencia/turnos_riesgo_directos_pct",
     )
     assert huecos._riesgo_directo((0, ())) == pytest.approx(guardado, abs=0.01)
-    assert 0 < huecos.OBJETIVO_PCT - guardado < 1

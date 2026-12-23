@@ -46,5 +46,11 @@ def test_la_energia_usa_la_banda_del_consumo_total(modelo):
         assert total[k] > energia["consumo_kwh_ano"]["referencia_parcial"][k]
 
 
+def test_el_plus_de_domingos_no_saca_ninguna_base_de_topes():
+    grupos = datos.load(mod.COSTES / "costes-laboral-v300000.json")["coste_unitario_por_grupo_2026"]
+    assert max(g["bruto_mensual_prorrateado"] for g in grupos.values()) + mod.PLUS_DOMINGOS_FESTIVOS_EUR_MES <= (
+        mod.laboral.BASE_MAX_2026)
+
+
 def test_resultado_publicado_coincide(modelo):
     assert datos.load(mod.DESTINO) == modelo

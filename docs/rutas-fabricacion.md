@@ -750,6 +750,49 @@ Para recalcular los tiempos desde las entradas guardadas y publicar
 .\scripts\uv.ps1 run --locked python scripts/fabricacion/calcular_ruta_completa.py
 ```
 
+### Reposición de herramienta gastada y cambio de fresa
+
+Los tiempos de ciclo incluyen el cambio automático de herramienta (ATC), pero no
+la reposición por desgaste. Como referencia prudente de vida en taladrado profundo
+de cigüeñal (`42CrMoS4`, 12 taladros de 5 mm), un caso publicado da
+[97 piezas por broca](https://www.machinery-market.co.uk/news/12246/Drilling-up-to-50x-diameter-in-steel),
+lo que a `54,5 pz/h` supone un cambio cada `1,8 h` en el conjunto de `OP-60/110`
+(referencia prudente porque nuestra pieza tiene cuatro galerías; no se extrapola
+a otras herramientas).
+
+- **Herramienta gemela en almacenes con sitio:** comprobadas las posiciones de
+  cada cargador a partir del [inventario comercial](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares)
+  y las operaciones de cada ruta:
+  - `CUL-01` (`45` `Lagun L2000`, ATC de `30` posiciones): `CUL-01-BRUTO` ocupa `1`
+    posición (`29` libres), `CUL-01-A` ocupa `7` posiciones equivalentes con la
+    fresa `Ø125` en posición alterna (`23` libres) y `CUL-01-CIERRES` ocupa `5`
+    (`25` libres). Todas admiten herramienta gemela.
+  - `TAP-01` (`5` `Lagun L2000`, ATC de `30` posiciones): los `4` conjuntos
+    preajustados ocupan `6` posiciones equivalentes con la fresa `Ø114` en alterna
+    (`24` libres). Admite herramienta gemela.
+  - `OP-20` (`Haas ST-30L`, torreta de `12` posiciones): admite herramienta gemela
+    para las tres pistas (confirmar con torreta definitiva).
+  - `OP-60/110` (`3` centros): si el equipo ofertado incorpora ATC, se dota de
+    broca gemela; en configuración monohusillo sin cargador (`Mollart DrillSprint`),
+    la reposición es manual con juegos preparados en `SUP-04`.
+  - `OP-30/40/50` (`4` `Komatsu GPM320`): sin almacén interno de fresas de repuesto;
+    cambio manual asistido por las dos plumas de columna de `250 kg` descritas en
+    [distribución en planta](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial).
+- **Preparación, escalonamiento y responsables:** el especialista de utillaje de
+  `SUP-04` (`1` persona/turno en `cobertura-turno-u45.json#/calidad_y_utillaje/utillaje_y_coordinacion_por_turno/tecnico_utillaje_preajuste_sup04`)
+  monta y preajusta los juegos en el banco de preajuste y programa los relevos de
+  vida para **escalonar los cambios** y evitar que coincidan máquinas de la misma
+  etapa. La reposición en ATC la ejecuta el operario de zona o `SUP-04` durante
+  ciclo o parada breve; el cambio de fresa en `OP-30/40/50` con pluma lo realiza
+  el operario de `OP-30–50/100` con apoyo de `SUP-04` o mantenimiento, seguido de
+  verificación de primera pieza buena.
+- **Limitaciones declaradas:** no existen datos publicados para esta planta sobre
+  los minutos por cambio de herramienta gastada y hasta la primera pieza buena, la
+  vida de la fresa interior de `OP-30/40/50` o de la broca de `OP-60` en nuestras
+  condiciones, ni el peso de la fresa de la `GPM320` con su soporte (`250 kg` es
+  un supuesto pendiente de confirmación por el fabricante). El tiempo disponible
+  para estos cambios se acota a partir del margen residual de la prueba conjunta.
+
 ## Esperas, calidad y retornos comunes
 
 | Punto candidato | Motivo funcional | Regla |
@@ -762,6 +805,17 @@ Para recalcular los tiempos desde las entradas guardadas y publicar
 | Producto terminado | Pieza liberada pendiente de pedido o entrega | Conservar protección y estado; sin mezclar pendiente de control con disponible |
 
 No se adopta un catálogo de defectos ni una ruta de reparación. La pieza no conforme se retiene. El [rendimiento de diseño](rendimiento-produccion.md) se aplica de forma agregada. Las puertas carecen de tasas de rechazo y tiempos de decisión asignados. El rechazo se segrega y recibe un destino autorizado; no se trata automáticamente como viruta de mecanizado.
+
+### Capacidad de proceso, primera pieza buena y contención
+
+No existe un estudio físico de capacidad de proceso en el TFG. Como requisito de compra, cualificación de máquinas y control en serie:
+
+- **Cotas críticas y requisito `Ppk > 1,33`:** se adopta **`Ppk > 1,33`** en producción en serie sobre las características críticas de cada familia —tomando como referencia los requisitos de cliente de [Ford (IATF CSR Nov. 2026 SCCAF)](https://www.iatfglobaloversight.org/wp/wp-content/uploads/2026/11/Ford-IATF-CSR_Nov-2026-SCCAF.pdf), como **requisito de aceptación y no como resultado acreditado de la planta**—:
+  - *Culata:* planitud y rugosidad del plano inferior datum `A` (`0,05 mm`, `Ra ≤ 0,8 µm`), planitud/perfil de cierres superiores (`0,03 / 0,05 mm`), diámetros de guías (`Ø6,000–6,010 mm`), cajas de asiento (`Ø31,000–31,020` / `Ø35,000–35,020 mm`), coaxialidad guía–caja (`0,030 mm`) y limpieza técnica (`CUL-03`).
+  - *Tapa de culata:* planitud y rugosidad del plano de junta, diámetros y posición/coaxialidad de mandrinados (`PC-TAP-2`) y limpieza técnica (`PC-TAP-4`).
+  - *Cigüeñal:* diámetros, excentricidad, fase y rugosidad (`Ra ≤ 0,25 µm`) de apoyos y muñequillas (`PC-CIG-6`), capa templada y dureza (`PC-CIG-4/5`), posición de taladros de brida (`OP-110`), limpieza en galerías (`≤ 1,5 mg`) y total (`≤ 5 mg`, `PC-CIG-7`), y desequilibrio residual (`≤ 15,0 g·mm/plano`, `OP-130`).
+- **Primera pieza buena y retención sospechosa:** se exige verificación y liberación de **primera pieza buena** tras cada apertura (fin de semana, festivo o agosto), tras cada cambio de herramienta gastada o reajuste y tras cada avería (salvo averías puramente auxiliares sin impacto en geometría, receta ni amarre, documentadas por Calidad). Ante cualquier no conformidad detectada en un control periódico o tras incidencia, se **retiene todo lo producido desde la última comprobación conforme** en los recintos de cuarentena (`Q-CUL`, `Q-TAP`, `Q-CIG-FIN` / `Q-CIG-90/120`) hasta inspección al 100 % o disposición autorizada. Los minutos hasta primera pieza buena tras cambio de herramienta quedan declarados como limitación sin dato publicado.
+- **Capacidad de `SUP-03` en apertura:** el contraste de carga de la CMM y el técnico en la apertura del domingo consta en [distribución en planta](distribucion-planta.md#carga-de-laboratorio-para-el-estudio).
 
 Cada espera `ESP-CUL-*` reserva tres plazas de cuna llena y una de intercambio de cunas vacías para el flujo conforme. La pieza retenida por calidad queda fuera de esas plazas. El DES de reparto local no añade por esa retención una parada de CNC. La espera de un resultado de auditoría ya previsto retiene la pieza o el lote y no reserva puesto, equipo ni persona. Los `210 s` de `CUL-R`, los `630 s` de `CUL-04` y los `96 s` de `OP-140` permanecen en su puesto. En `SUP-03`, las `1.517,3 h/año` de tapa se integran dentro de la carga humana total de laboratorio de las tres familias (`2.797,9 h/año` en [distribución de planta](distribucion-planta.md#carga-de-laboratorio-para-el-estudio)).
 

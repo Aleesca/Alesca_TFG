@@ -132,7 +132,8 @@ def calcular() -> dict:
     ejes = cnc["cuarto_eje"]["unidades"]
     equipos = {p["id"]: p["unidades"] for p in especial["base"]["lineas"] if p["id"] in parque}
     rugosimetros = next(p["unidades"] for p in especial["base"]["lineas"] if p["id"] == "rugosimetro")
-    tornos = cnc["op20"]["unidades"] + equipos["OP-100"]
+    # OP-20-RES no trabaja a la vez que OP-20-1: el consumo sigue siendo el de un torno.
+    tornos = recuento["op_20_1_activa"] + equipos["OP-100"]
     taladros = equipos["OP-60/110"]
     manutencion = {p["id"]: p["cantidad"] for p in leer("estanterias-manutencion")["partidas"]}
     residuales = manutencion["tripulado_residual"]

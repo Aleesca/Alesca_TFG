@@ -8,9 +8,9 @@ TAKT = 100.0
 PAUSA = (1e9, 1e9 + 10.0)
 
 
-def _entregas():
+def _entregas(familia="culata"):
     citas = [d * 1440 + v.cita for d in range(DIAS) for v in reposicion.muelles.citas_dia()
-             if v.flujo == "IN" and v.familia == "culata"]
+             if v.flujo == "IN" and v.familia == familia]
     return np.array([(c, 55.0) for c in citas])
 
 
@@ -55,31 +55,97 @@ def test_la_cola_no_se_suma_al_inventario_si_hay_envios_pendientes():
     """Regresión: sumar cola e inventario completo contaba dos veces el mismo bastidor."""
     cola = np.zeros(DIAS * 24, dtype=int)
     cola[200:210] = 26 * reposicion.PIEZAS
-    con_aviso = reposicion.balance(_entregas(), cola, 215, aviso_h=8)
+    con_aviso = reposicion.balance(_entregas(), cola, 215, aviso_h=8, contar_cola=False)
     assert con_aviso["ocupados"].max() == 215
-    sin_aviso = reposicion.balance(_entregas(), cola, 215, aviso_h=0)
+    sin_aviso = reposicion.balance(_entregas(), cola, 215, aviso_h=0, contar_cola=False)
     assert 215 < sin_aviso["ocupados"].max() <= 215 + 26
 
 
-def test_un_corte_resta_como_mucho_lo_que_se_consume_mientras_dura():
+def test_contar_la_cola_evita_que_una_averia_larga_desborde_el_nivel():
+    """Regresión: con 28 bastidores de cola cabía; con una parada de 48 h el pedido seguía al takt."""
+    ritmo = reposicion.diseno.CADENCIA
+    cola = np.zeros(DIAS * 24)
+    cola[100:148] = ritmo * np.arange(48)
+    cola[148:348] = np.linspace(48 * ritmo, 0, 200)
+    firme = reposicion.balance(_entregas(), cola.astype(int), 216, aviso_h=8, contar_cola=False)
+    contando = reposicion.balance(_entregas(), cola.astype(int), 216, aviso_h=8)
+    assert firme["ocupados"].max() > 216 + 100
+    assert contando["ocupados"].max() <= 216 + 1  # la cola se da por horas enteras
+    # Lo pedido de menos es justo lo que espera ante la máquina: no falta material.
+    assert contando["liberados"].min() > 0
+
+
+def test_cancelar_citas_da_lo_mismo_que_el_balance_minuto_a_minuto_con_cola():
+    """El barrido rápido y el balance deben reponer con la misma cuenta de consumo."""
     cola = np.zeros(DIAS * 24, dtype=int)
-    base = reposicion.balance(_entregas(), cola, 215, aviso_h=8)
-    minimos = [reposicion.liberados_con_corte(base, h) for h in (0, 12, 24)]
-    assert minimos[0] == base["liberados"].min()
+    cola[100:200] = 60 * reposicion.PIEZAS
+    entregas = {f: _entregas(f) for f in reposicion.COLAS}
+    niveles = dict.fromkeys(reposicion.COLAS, 216)
+    bases = {f: reposicion.balance(e, cola, 216, aviso_h=8) for f, e in entregas.items()}
+    rapido = reposicion.cancelar(reposicion.preparar_puertas(bases, niveles), [(5 * 1440, 6 * 1440)])
+    lento = [
+        int(reposicion.balance(reposicion.cancelar_entregas(e, [(5, 24)]), cola, 216, aviso_h=8)["liberados"].min())
+        for e in entregas.values()
+    ]
+    assert rapido["liberados_min"] == lento
+
+
+def test_la_cola_de_tapa_incluye_lo_que_espera_ante_la_maquina(monkeypatch):
+    """Regresión: solo se registraba el tramo de transporte y la tapa salía siempre en un bastidor."""
+    piloto = reposicion.ajuste.piloto
+    monkeypatch.setattr(piloto, "MotorPiloto", reposicion.MotorConCola)
+    entradas = list(piloto._entradas(permitir_ultima_carga_parcial=True))
+    entradas[2] /= 2
+    resumen, _, _ = piloto._correr(tuple(entradas), 180, piloto.Politica())
+    hora = reposicion.MotorConCola.ultimo.cola_hora[reposicion.COLAS["tapa"]]
+    ante_maquina = resumen["picos"]["cola_recurso_piezas"]["centro_tapa"]
+    assert ante_maquina > resumen["picos"]["cola_transporte_piezas"]["TAP/1/1"]
+    assert ante_maquina <= max(hora.values()) <= 180
+
+
+def _puertas():
+    cola = np.zeros(DIAS * 24, dtype=int)
+    niveles = {"culata": 229, "tapa": 216, "cigüeñal": 216}
+    return reposicion.preparar_puertas(
+        {f: reposicion.balance(_entregas(f), cola, niveles[f], aviso_h=8) for f in reposicion.COLAS}, niveles
+    )
+
+
+def test_tras_un_corte_no_hay_mas_visitas_simultaneas_que_puertas():
+    """Regresión: un camión retenido cada 3 h por familia no cabía en dos puertas."""
+    visitas = [
+        (llega, entra, entra + camion[5])
+        for llega, entra, camion, *_ in reposicion.visitas_retenidos(_puertas(), [(2 * 1440, 4 * 1440)])
+    ]
+    assert len(visitas) > 40
+    assert all(entra >= llega for llega, entra, _ in visitas)
+    for _, entra, _ in visitas:
+        assert sum(a <= entra < z for _, a, z in visitas) <= reposicion.PUERTAS_IN
+
+
+def test_un_corte_resta_como_mucho_lo_que_se_consume_mientras_dura_y_la_espera():
+    puertas = _puertas()
+    minimos = [min(reposicion.barrer_cortes(puertas, h)["liberados_min"]) for h in (0, 24, 48)]
+    assert minimos[0] == min(puertas["minimo"])
     assert minimos[0] > minimos[1] > minimos[2]
-    consumo = 24 * reposicion.diseno.CADENCIA / reposicion.PIEZAS
-    espera = (reposicion.PRIMERA_DESCARGA_MIN / 60 + 6) * reposicion.diseno.CADENCIA / reposicion.PIEZAS
-    assert minimos[0] - minimos[2] <= consumo + espera
+    # Además del corte, como mucho 8 h hasta que las puertas reciben a la última familia.
+    assert minimos[0] - minimos[2] <= (48 + 8) * reposicion.diseno.CADENCIA / reposicion.PIEZAS
 
 
 def test_un_segundo_corte_pegado_agota_mas_que_uno_lejano():
-    cola = np.zeros(DIAS * 24, dtype=int)
-    base = reposicion.balance(_entregas(), cola, 215, aviso_h=8)
-    solo = reposicion.liberados_con_corte(base, 24)
-    pegado = reposicion.liberados_con_corte(base, 24, tras=(6, 24))
-    lejano = reposicion.liberados_con_corte(base, 24, tras=(200, 24))
-    assert pegado < solo
+    puertas = _puertas()
+    solo = reposicion.barrer_cortes(puertas, 24)["liberados_min"]
+    pegado = reposicion.barrer_cortes(puertas, 24, tras=(6, 24))["liberados_min"]
+    lejano = reposicion.barrer_cortes(puertas, 24, tras=(200, 24))["liberados_min"]
+    assert min(pegado) < min(solo)
     assert lejano == solo
+
+
+def test_cancelar_las_citas_pierde_al_menos_lo_mismo_que_retener_los_camiones():
+    puertas = _puertas()
+    retenidos = reposicion.barrer_cortes(puertas, 24)
+    canceladas = reposicion.barrer_cortes(puertas, 24, reposicion.cancelar)
+    assert min(canceladas["liberados_min"]) <= min(retenidos["liberados_min"])
 
 
 def test_una_carga_mayor_alarga_la_descarga_en_proporcion():
@@ -159,3 +225,12 @@ def test_la_comprobacion_continua_rechaza_una_trayectoria_distinta_del_registro(
     reposicion._comprobar_continua({"c": dict(fila)})
     with pytest.raises(ValueError):
         reposicion._comprobar_continua({"c": {**fila, "margen_h": 9.0}})
+
+
+def test_el_respaldo_solo_deja_perder_el_cambio_y_lo_que_no_cubre():
+    cambio = reposicion.CAMBIO_RESPALDO_H
+    assert reposicion.horas_perdidas(cambio - 1, 1.0) == cambio - 1
+    assert reposicion.horas_perdidas(48, 1.0) == cambio
+    assert reposicion.horas_perdidas(48, 0.0) == 48
+    # Lavar la tapa en CUL-03 no basta por sí solo, pero reduce la pérdida.
+    assert 0 < reposicion.lavado_tapa_en_cul03() < 1

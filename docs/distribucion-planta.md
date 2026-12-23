@@ -165,7 +165,7 @@ La [validación de `SUP-08`](../scripts/distribucion_planta/validar_sup08.py)
 (`buscar_contexto.py --leer data/distribucion-planta/resultados/validacion-sup08.json --pointer /comprobaciones`,
 `--pointer /conciliacion_relevo` y `--pointer /aforos_y_recintos_pb`) deriva el
 dictamen de la dotación [`cov4`](dimensionado-plantilla.md#refuerzo-adoptado-para-el-plazo-cov4)
-(`89` personas/turno: `79` directos y `10` indirectos), su nómina y las rutas del
+(`90` personas/turno: `80` directos con `4+3` y `10` indirectos), su nómina y las rutas del
 encaje. Es una comprobación de la dotación inicial y de los
 [núcleos de taller](#núcleos-de-aseos-de-taller). El indicador de duchas de
 `validar_sup08.py` aplica una ratio de aparatos por grupo. Para comprobar
@@ -198,7 +198,7 @@ Organización de estudio para no juntar los dos turnos completos:
 | Recinto, con ese trayecto | `189` | `216` |
 | Paso por tornos en un minuto y sentido (capacidad `60`) | `27` | `108` |
 
-Las puntas con `89` personas, menores que las de diseño, están en
+Las puntas con `90` personas, menores que las de diseño, están en
 `/conciliacion_relevo/cov4/punta_simultanea`.
 
 Como precedentes, el [convenio de la FNMT de 2010](https://www.boe.es/boe/dias/2010/02/02/pdfs/BOE-A-2010-1643.pdf#page=10)
@@ -219,8 +219,8 @@ reserva `40 min` (`10+20+10`) de descanso dentro de la presencia de `8 h`, con e
 previa y marcha por separado. Su cómputo efectivo se supone pactado.
 Las ocho oleadas del ensayo inicial ya no reducen los puestos disponibles.
 
-El solape íntegro de `79` puestos × `10 min` × `705` turnos serían
-`9.282,5 h/año`, por encima de las `5.036 h` de exceso contratado en directos.
+El solape íntegro de `80` puestos × `10 min` × `705` turnos serían
+`9.400,0 h/año`, por encima del exceso contratado en directos.
 El selectivo requiere `352,5 h` directas y `470 h` indirectas, frente a excesos
 de `5.036` y `11.012 h`, ya verificadas en el
 [cuadrante por rol](dimensionado-plantilla.md#cuadrante-anual-por-rol) y
@@ -249,7 +249,7 @@ sin contar los núcleos de taller, que se añaden por proximidad.
 | Duchas | `16` (`8` H, `6` M, `2` accesibles); `72,0 m²` | `80 m²` |
 | Vestuarios | `38` plazas H y `27` M simultáneas; `130 m²` | `230 m²` |
 
-Lo que pide la dotación de `89` está en `/aforos_y_recintos_pb/dotacion_fija_cov4`
+Lo que pide la dotación de `90` está en `/aforos_y_recintos_pb/dotacion_fija_cov4`
 y `/aforos_y_recintos_pb/vestuarios/cov4`.
 
 Como alternativa a la separación fija, bastan cabinas completas de uso separado y
@@ -317,8 +317,8 @@ comparte un relevo de almacén entre ENT y PT, cuyo
 [recorrido cabe](costes-manutencion.md) en el tiempo reservado.
 
 Con diez mandos, la referencia automática de dos conductores alcanza
-185, 164 y 136 personas en el recinto por la mañana, tarde y noche. El
-tripulado con relevo compartido de almacén alcanza 191, 170 y 142
+186, 165 y 137 personas en el recinto por la mañana, tarde y noche. El
+tripulado con relevo compartido de almacén alcanza 192, 171 y 143
 (`presencia_por_turno`). Son máximos fuera del relevo. Incluyen vigilancia
 en garita y limpieza aunque se externalicen. Se cuentan oficinas de 08 a 16 h
 y hasta 20 visitantes de 09 a 13 h. No se han reservado plazas adicionales
@@ -390,20 +390,18 @@ grupos** (`−65, −31..+32, +65`) elimina también esa espera en ambos sexos
 (`8 H / 4 M` y `6 H / 6 M`, `0 min` en `70/30` y `50/50`).
 
 Las 373 taquillas previstas siguen siendo insuficientes en nómina física:
-faltan `105` en la referencia automática (`478`) y `126` en el tripulado con
-relevo compartido (`499`, `taquillas/margen`). Conforme al
+faltan `109` en la referencia automática (`482`) y `130` en el tripulado con
+relevo compartido (`503`, `taquillas/margen`). Conforme al
 [RD 486/1997, anexo V-A.2.3.º](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669#anv),
 oficinas (`28/40`), visitas (`20`) y vigilancia (`5`) **ya están excluidas**
 (solo precisan colgadores o armarios), pero toda la nómina física restante
 requiere taquilla individual con llave (`#/duchas_y_taquillas/taquillas_auditoria_rd486`).
 La alternativa de taquilla simple en dos alturas para los `51` puestos de mando,
-calidad y coordinación ahorra `5,0 m²` de huella (`94,8` frente a `99,8 m²`),
-pero no elimina el déficit de plazas (`448` dobles siguen superando `373`). Es
-un **déficit de mobiliario, no de envolvente**: usando la envolvente por sexo
-separada `max(H_70, H_50) + max(M_70, M_50)` = **`29 + 20 = 49` plazas
-(`98,0 m²`)** en `paso 8`, las `499` taquillas dobles (`99,8 m²`) suman
-**`197,8 m²`** dentro de los **`230 m²`** actuales (**`+32,2 m²` de margen**,
-y **`+37,2 m²`** con taquilla mixta).
+calidad y coordinación ahorra `5,0 m²` de huella,
+pero no elimina el déficit de plazas. Es
+un **déficit de mobiliario, no de envolvente** bajo `paso 8`: usando la envolvente por sexo
+separada en `paso 8`, las `503` taquillas dobles dejan **`+27,4 m²` de margen**
+en los **`230 m²`** actuales de vestuario (frente a `+32,2 m²` previos con `4+2`).
 
 La [taquilla de referencia con separación de ropa](https://tustaquillas.com/taquillas-metalicas/taquilla-de-ropa-limpia-y-ropa-sucia)
 mide 0,40 × 0,50 m en planta y 1,90 m de alto. En `relevo` se contrasta
@@ -418,35 +416,22 @@ antes de ampliar. En el caso de diez mandos y relevo compartido de almacén,
 la coincidencia completa exigiría 76,5 m² adicionales incluso contando solo
 las taquillas nuevas. Con cuatro grupos sobran 41,5 m² en esa lectura, pero
 faltan 33,1 m² al reservar todas las huellas. Con ocho grupos y huella
-completa en el paso previo de `10 min` (`−35..+35`) quedan **8,9 m²** en el
-conjunto de los tres recintos (`relevo/ocho_grupos/variantes/completa`),
-separado del paso `8 min` (`−28..+28`) que reduce la punta de duchas a `14`.
-El balance local de la lectura estática INSST (`paso 10`) requiere obra:
-
-| Recinto en ese caso (lectura estática INSST, paso `10`) | Disponible | Requerido | Margen |
-| --- | ---: | ---: | ---: |
-| Vestuarios con taquillas | 230 m² | 206 m² | +24 m² |
-| Duchas | 80 m² | 90 m² | −10 m² |
-| Aseos con cabina de visitas | 80 m² | 85,3 m² | −5,3 m² |
-
-En **duchas**, el paso `8 min` (`−28..+28`) reduce la punta simultánea a
-**`14 <= 16` existentes** (`0` déficit unisex); la falta de `10 m²` (`20`
-duchas) aparece solo si se aplica el ratio estático INSST sobre la plantilla
-completa (`n = 142`). En **aseos** (`11` inodoros, `4` urinarios y `18`
-lavabos), el déficit de **`−5,3 m²`** procede de ese ratio estático y **no se
-resuelve con el argumento de la punta de duchas**. En la lectura estática se
-propone trasladar `15,3 m²` de vestuarios a los dos recintos húmedos
-(`reasignacion_minima_m2`, margen conjunto `+8,9 m²` en paso `10`) y completar
-aparatos y taquillas (`9,3 m²` en automático de dos conductores). El
+completa en el paso previo de `10 min` (`−35..+35`) el margen conjunto pasa a
+**`−3,6 m²`** (`relevo/ocho_grupos/variantes/completa`, frente a `+8,9 m²`
+previos con `4+2`), por lo que la envolvente **solo cabe adoptando el paso `8 min`**
+(`−28..+28`), que reduce la punta de duchas a `14 <= 16` y conserva `+27,4 m²`
+en vestuario. El balance local de la lectura estática INSST (`n = 143`: `21`
+duchas, `12` inodoros, `5` urinarios y `19` lavabos) requiere obra si se aplica
+al total de turno en lugar de la punta escalonada; el
 [coste de equipamiento](costes-fabricacion.md#equipamiento-adicional-de-sup-08)
-recoge esa partida como escenario conservador condicionado al criterio
-estático INSST. La confirmación con organismo/propiedad del criterio INSST
-(punta frente a total de turno), las redes, la ventilación, las divisiones y la
-accesibilidad constructiva quedan fuera del alcance digital del TFG.
+recoge los `24.335,30 €` de taquillas y aparatos como escenario conservador
+condicionado al criterio estático INSST. La confirmación con organismo/propiedad
+del criterio INSST (punta frente a total de turno), las redes, la ventilación,
+las divisiones y la accesibilidad constructiva quedan fuera del alcance digital del TFG.
 
 Para dimensionar cada vestuario se toma su mayor ocupación entre `70/30` y
 `50/50`, con espera dentro del vestuario y todas las duchas accesibles en
-servicio. La asignación explícita de los `105` titulares y `37` relevistas a
+servicio. La asignación explícita de los `106` titulares y `37` relevistas a
 los ocho grupos (`#/duchas_y_taquillas/asignacion_referencia_tripulado_8g`)
 reparte las `7` entregas presenciales (una por grupo) y alterna las cinco
 parejas de mandos; las entradas de ocho grupos sin solape dejan `47`
@@ -687,8 +672,10 @@ lotes pendientes o retener en origen.
 **La reposición cabe en el almacén.** El [balance de reposición](../scripts/simulacion/comprobar_reposicion_u45.py)
 sigue los bastidores minuto a minuto durante los doce años del
 [contraste anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
-con cobertura continua (`--continua`; el registro de oleadas
-`reposicion-u45.json` queda como antecedente).
+con cobertura continua. Repone el consumo real de la primera máquina
+(`reposicion-consumo-real-u45.json`). Los registros que pedían al ritmo de admisión,
+`reposicion-u45.json` y `reposicion-cobertura-continua-u45.json`, quedan como
+antecedentes.
 Cruza las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py),
 los servicios de muelle con `2 IN + 2 OUT` y la cola registrada cada hora.
 La resolución horaria toma el máximo de cada hora. Las tres preformas disponen
@@ -697,70 +684,144 @@ los 603 vacíos de terminado.
 
 La cola no es solo de culata. Con bajas llega a 12 bastidores de culata y
 a 28 de cigüeñal, que esperan en `ALM-ENT` entre `OP-10` y `OP-20`
-(`reposicion-cobertura-continua-u45.json#/cola_max_bastidores`). Esos picos no se suman al
-inventario completo. Mientras una pieza espera, su bastidor sigue lleno y
-queda un vacío menos por guardar. Si cada camión devuelve tantos vacíos como
-llenos trae, llenos y vacíos solo superan el nivel de reposición cuando la
-cola excede lo pendiente de recibir, y en los doce años no ocurre: con 8 h de
-aviso el máximo conjunto es de 661 posiciones, la suma de los tres niveles, 12
-menos que las 673 (`#/plan`). Se usan las 24 réplicas del DES de muelles.
+(`reposicion-consumo-real-u45.json#/cola_max_bastidores`). Mientras una pieza espera,
+su bastidor sigue lleno y ocupa su posición. Como esa cola cuenta como existencia, los
+pedidos bajan cuando crece y no se suma al nivel. En los doce años, con 8 h de aviso,
+el máximo conjunto es de 661 posiciones, la suma de los tres niveles, 12 menos que las
+673 (`#/plan`). Se usan las 24 réplicas del DES de muelles.
+
+Esos picos no son los mayores conocidos, y la cola de tapa de los doce años está
+infravalorada porque faltaba la espera ante `TAP-01`. Por eso el balance se repitió, con la
+cola completa, para las tres semillas de menos margen
+(`reposicion-colas-criticas-u45.json`). El cigüeñal llega a 94 bastidores y la tapa a 40
+(`#/cola_max_bastidores`), y **el máximo sigue en 661 posiciones** (`#/plan`). La tapa
+liberada baja hasta 107 bastidores, dos menos que la protección de una jornada, sin
+dejar la línea parada. No se repiten los doce años: estas colas son más desfavorables.
+Las cifras de cortes y averías que siguen salen de este registro.
 
 **Regla para autorizar o diferir una carga.** La unidad de cuenta es el
 bastidor identificado, y cada uno se cuenta una vez.
 
-1. Por familia se suman los bastidores que aún no han entrado en `CUL-R`,
-   `TAP-R` u `OP-10` (los retenidos por Calidad incluidos) y los envíos ya
-   autorizados. La cola posterior en `ALM-ENT` no se vuelve a sumar. Es la
+1. Por familia se suman los bastidores que aún no ha tomado la primera máquina y los
+   envíos ya autorizados. Se incluyen los retenidos por Calidad y los que esperan en
+   `ALM-ENT` después de `CUL-R`, `TAP-R` u `OP-10`. Es la
    posición de inventario de una política de nivel objetivo (Silver, Pyke y Thomas,
    *Inventory and Production Management in Supply Chains*, 4.ª ed., 2017, cap. 6).
+   Solo se repone lo consumido, como en un sistema
+   [*pull*](https://www.lean.org/lexicon-terms/pull-production/) con
+   [supermercado](https://www.lean.org/lexicon-terms/supermarket/), también en la recepción de
+   piezas compradas ([Harris, Harris y Wilson, *Making Materials Flow*](https://www.lean.org/wp-content/uploads/2021/01/making-materials-flow-part1.pdf)).
 2. Se autoriza lo que falte hasta 229 en culata y 216 en tapa y cigüeñal,
    con un máximo de 26 bastidores por entrega. El resto queda en origen.
-3. La autorización se da entre 6 y 8 h productivas antes de la cita. Un
-   aviso más corto aumenta el máximo conjunto: 666 posiciones con 4 h, que
-   todavía caben, y 675 con 2 h, que ya no (`#/ocupacion_por_aviso_h`). El
+3. La autorización se da entre 6 y 8 h productivas antes de la cita. Un aviso más
+   corto también cabe: sin aviso el máximo es de 663 posiciones
+   (`#/ocupacion_por_aviso_h`). El
    límite superior deja 4 h de holgura sobre las 16 h si se libera en 4 h.
 4. Antes de que salga el camión se comprueba que sus bastidores caben en los
    huecos libres más los vacíos que se llevará. Si no caben, se difiere el
    exceso. Los cuatro huecos de transferencia no se usan.
 
+**Avería de 24 h o más en una máquina única.** Si se paran `OP-20` o `TAP-03`, la cola
+crece en `ALM-ENT` y hay dos casos (`#/averia_maquina_unica`, en `S4`):
+
+- *Los envíos aún se pueden cambiar.* La regla deja de pedir y el almacén no pasa de
+  664 posiciones, ni con 48 h de parada.
+- *Los envíos ya son firmes o están en camino.* Siguen llegando y faltan hasta 58
+  posiciones con 24 h de parada, unos 3 remolques, y 166 con 48 h, unos 7.
+
+Ese es el caso sin respaldo. Con las
+[medidas adoptadas](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03),
+listas en 8 h, y todos los envíos firmes queda así (`#/averia_con_respaldo`):
+
+| Avería | Sin respaldo | Con respaldo |
+| --- | ---: | ---: |
+| `OP-20`, 24 y 48 h | 3 y 7 remolques | Ninguno, con `OP-20-RES` |
+| `TAP-03`, 24 h | 3 remolques | 13 posiciones, 1 remolque |
+| `TAP-03`, 48 h | 7 remolques | 53 posiciones, 3 remolques |
+
+**No hace falta un almacén externo de preformas, pero sí las cuatro esperas de pesados** de
+la [variante recomendada](definicion-emplazamiento.md#accesos-preliminares), que pasan a ser
+un requisito. Lo que está en camino o es firme espera cargado en ellas y los envíos
+posteriores se quedan en origen. El tercer remolque solo guarda un bastidor de más y
+sobra unas dos horas, pero en ese rato queda una plaza libre para las incidencias de
+muelle, que en `S4` llegan a pedir dos. Ese solape no se ha simulado: si coincide, se
+aplaza una cita. Una avería de `TAP-03` de más de 48 h se cubre con el lavado externo.
+
+El plazo firme se acuerda con el proveedor. Los manuales consultados van desde los
+2 días laborables de [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=549)
+hasta los 5–10 días de
+[Autoneum](https://autoneum.com/content/content-images/Documents/Guidelines-and-Policies/BG-EU/Archive/BGEU-Supplier-Logistics-Manual-SLM-October-2019-EN.pdf)
+para proveedores europeos.
+[RESRG](https://www.resrgautomotive.com/fileadmin/user_upload/docs/RESRG_EMEA_Logistics_guideline_purchased_parts_EN.pdf)
+usa el tránsito más 2 días y, ante una parada imprevista del cliente final, pide al
+proveedor guardar la mercancía salvo la que ya viaja. ZF tampoco cambia lo que está en
+tránsito. Con cualquiera de esos plazos, los envíos de las primeras 24–48 h ya son
+firmes, así que las 6–8 h de la regla anterior resultan más exigentes que lo habitual en
+estos manuales. **Revisión de contingencia:** en los casos calculados con respaldo
+(`OP-20` con `OP-20-RES` y `TAP-03` con `CUL-03`), el
+[plan único de emergencias](criterio-modelado-evaluacion.md#plan-único-de-emergencias-y-contingencias-iatf-16949-6123)
+absorbe los envíos firmes en tránsito (`24–48 h`) en `ALM-ENT` y las cuatro esperas
+de pesados del patio (hasta `3` remolques en `TAP-03` 48 h con respaldo, frente a `7`
+sin respaldo que exceden las `4` esperas), reteniendo en origen los envíos posteriores;
+el aviso en `6–8 h` queda como objetivo de comunicación temprana. Para el caso distinto
+de falta de preformas (corte de suministro), el `661/673` de la prueba conjunta conserva
+el perfil nominal de entregas y el traslado a `ALM-PT` queda pendiente de balance conjunto.
+Las órdenes pueden transmitirse con el formato
+[VDA 4984](https://www.vda.de/en/news/publications/publication/4984---data-transfer-of-delivery-instructions-v3.0-2022-03).
+
 El horario de cinco citas no cambia. En marcha normal, la entrega que cubre el
-hueco nocturno de 6 h va completa y las otras cuatro llevan de 20 a 22
+hueco de 6 h entre jornadas va completa y las otras cuatro llevan de 20 a 22
 bastidores. Los viajes y el total diario son los mismos que con 22 por camión.
 
 **Plazo y retraso admisibles.** El aviso más la liberación, sin contar la
 estancia en muelle, no debe pasar de 16 h para conservar 109 bastidores de
 culata liberados en los cuatro escenarios de muelle, incluidos los retrasos
-de `S4`. A partir de 41 h la línea se quedaría sin material en `S4`
-(`#/plazo_max_h`). Con 8 h de aviso y 4 h de liberación, la planta soporta
-25 h sin descargas en cualquiera de las tres familias, empezando a cualquier
-hora entera del año en `S4`. Queda un mínimo de 1 bastidor, y con 26 h se
-agotan tapa y cigüeñal (`#/liberados_min_por_corte_h`). El ensayo supone que al
-reanudar cada familia descarga un camión retenido cada 3 h, además de sus
-citas.
+de `S4`. A partir de 40 h la línea se quedaría sin material en `S4`
+(`#/plazo_max_h`).
 
-**Cortes de camiones y entregas canceladas.** Las 25 h de autonomía suponen
-que la primera descarga tras el corte es a los 60 min. Si las tres familias
-compiten por las dos puertas de entrada, la tercera descarga espera una visita,
-que en `S4` ocupa 83,25 min: la autonomía baja a 23 h y a 24 h se agota el
-cigüeñal (`#/por_carga_camion/26/puertas_compartidas`). Dos cortes de 24 h
-con camiones retenidos dan el mismo mínimo que uno si se separan 24 h o más; con
-12 h entre ambos se agota la reserva (`#/por_carga_camion/26/dos_cortes_24h_retenidos_liberados_min`).
-Si el proveedor cancela las entregas, no hay camiones retenidos y la reserva se
-repone con las citas normales. Tras cancelar 12 o 24 h de entregas se recupera
-en 3–6 jornadas, y dos cancelaciones de 24 h con inicios separados 10, 30 o 90
-jornadas no hacen perder admisión (`#/por_carga_camion/26/entregas_canceladas`).
+**Horas sin camiones que se toleran.** Tras un corte, las tres familias comparten
+las dos puertas de entrada, abiertas las 24 h, junto con las citas normales.
+Entra primero la familia con menos bastidores. Cada visita ocupa la puerta entera,
+`83,25 min` en `S4`. El corte se prueba empezando a cualquier hora del año, con la
+trayectoria crítica (`#/recuperacion_dos_puertas/escenarios/S4_estres_combinado`).
+Son las condiciones que deben acordarse con el proveedor:
 
-**Horas sin camiones y admisión perdida.** Con la reserva completa, 36, 48 y
-60 h sin camiones hacen perder como mucho `12,3`, `24,2` y `36,3 h` de admisión
-con camiones retenidos y puertas compartidas, y `11,0`, `21,4` y `34,8 h` si las
-entregas se cancelan, en `S4` con la trayectoria crítica
-(`#/admision_perdida_sin_camiones_h`). Cuánto de esa pérdida absorbe el plazo se
-ve en los [años con cortes](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).
+- *Camiones retenidos que llegan al acabar el corte.* Se soportan 23 h sin que
+  pare ninguna línea. Tras 24 h se pierden `1,1 h` y la cola de camiones se absorbe en
+  unas 25 h.
+- *Entregas canceladas.* Se soportan 18 h. Con una jornada completa, 15 citas de
+  entrada, se pierden `1,1 h`. La reserva se repone con las
+  citas normales en 3–6 jornadas (`#/por_carga_camion/26/entregas_canceladas`).
+- *Dos cortes de 24 h con camiones retenidos.* Con 12 h entre ambos se pierden `6,6 h`,
+  y con 24 o 48 h, `1,1 h`.
+
+Limita el cigüeñal. Pedir al ritmo de admisión soportaba 26 y 24 h, porque la cola se
+sumaba a la reserva. Con la nueva regla la reserva se mide ante la primera máquina y la
+cola forma parte de ella, así que un corte justo tras vaciarse una cola encuentra menos
+material. Se acepta esa pérdida, pequeña frente al margen del plazo, para que una avería
+no desborde el almacén.
+
+**Las 23 y 18 h se aceptan y pasan al contrato.** No se sube el nivel de `ALM-ENT`, que solo
+tiene 12 posiciones libres. Se pide al proveedor no estar más de 18 h seguidas sin entregar
+y guardar en su planta una reserva propia para enviarla si falla su producción. Es una
+exigencia habitual: [ZF Gotha](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=940)
+(§D.4) pide tres días laborables a cargo del proveedor y
+[Antolín](http://www.antolin.com/sites/default/files/slm-01_supplier_logistics_manual_0.pdf),
+de tres a cinco. Esa reserva no ayuda si se corta el transporte. En ese caso valen
+las horas perdidas que siguen.
+
+**Horas perdidas en cortes más largos.** En `S4`, 36, 48 y 60 h sin camiones hacen
+perder como mucho `14,1`, `27,1` y `40,5 h` con camiones retenidos, y
+`17,0`, `26,9` y `42,7 h` si las entregas se cancelan. La pérdida iguala el margen de
+la semilla crítica con 56 h sin camiones si quedan retenidos y con 53 h si se cancelan.
+Es una comparación de horas, no un año simulado con ese corte. Cuánto de la pérdida
+absorbe el plazo se ve en los
+[años con cortes](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).
 
 **Carga de hasta 26 bastidores.** Se adopta para poder recuperar la reserva.
 Con 22 por camión, las cinco citas traen 110 bastidores diarios para un consumo
-de 109: la recuperación tarda hasta 108 jornadas y la segunda cancelación llega
-a costar 19,4 h de admisión (`#/por_carga_camion/22/entregas_canceladas`).
+de 109: la recuperación tarda hasta 164 jornadas y dos cancelaciones llegan
+a costar 30,4 h de admisión (`#/por_carga_camion/22/entregas_canceladas`).
 [Ivanov (2019, §5.2)](https://doi.org/10.1016/j.cie.2018.10.043) describe el
 mismo efecto en otra red: sin capacidad de sobra no se recupera lo atrasado.
 Un [estudio en SEAT Martorell](https://hdl.handle.net/2117/100571) propone
@@ -799,7 +860,9 @@ adicional tras cada cancelación, que no está ensayado.
 **Compromisos que habría que acordar.** El cálculo los supone y no los
 demuestra:
 
-- Con el proveedor, responder a la autorización en 6–8 h y enviar solo lotes
+- Con el proveedor, recibir avisos de incidencia en `6–8 h` como objetivo de
+  coordinación temprana —manteniendo la operatividad del plan de emergencias con
+  las primeras `24–48 h` de envíos ya firmes— y enviar solo lotes
   con la tracción ya aceptada. Un laboratorio externo declara
   [unos 3 días laborables](https://besgroup.com/services/testing/destructive-testing/mechanical-testing/tensile-testing/)
   para ese ensayo, más que la reserva completa.
@@ -826,6 +889,43 @@ asigna la devolución a quien tenga a su cargo el transporte, así que se
 incluye en ese contrato. El balance no ensaya viajes sin retirada. En el pico,
 26 vacíos sin recoger superarían el espacio (661 + 26 frente a 673).
 
+**Traslado de vacíos de terminado a `ALM-PT` (adoptado en principio tras la prueba conjunta, pendiente de balance y de carga de retráctiles).**
+Los `603` bastidores vacíos de producto terminado ocupaban `ALM-ENT` (donde solo
+quedaban `12` posiciones libres en la base previa), mientras `ALM-PT` emplea como
+máximo `811` de sus `1.620` huecos por familia (`2.427` huecos libres totales).
+Como la [prueba conjunta](criterio-modelado-evaluacion.md#prueba-conjunta-22-años-simulados)
+(`prueba-conjunta-u45.json#/casos/preformas_2x48h_4+3_s20263021`) **no cubre dos
+cortes de preformas de `48 h`** (`129` cigüeñales sin liberar, margen `−16,56 h`),
+se adopta en principio trasladar los `603` vacíos a una zona físicamente separada
+de `ALM-PT`, condicionado a confirmar dos puntos antes de su ejecución:
+
+- *Espacio, existencias y balance de reposición:* trasladar los `603` vacíos deja
+  más de `1.800` huecos libres en `ALM-PT` y libera `603` posiciones en `ALM-ENT`.
+  La estimación inicial de `30–40` bastidores de preformas por familia (`360–480`
+  piezas; `118.000–157.000 €` a los [precios de referencia](costes-fabricacion.md#precio-de-la-preforma-conformada-a-salida-de-fábrica-nivel-3))
+  recupera por cálculo analítico `13,2–17,6 h` (`2 × 360..480 / 54,5`, suponiendo
+  reposición completa entre cortes) y deja el margen en `−3,4` a `+1,1 h`,
+  insuficiente para cubrir además la cota semanal de `20,9 h`. Para no perder
+  admisión en los dos cortes harían falta unos **`114` bastidores por familia**
+  bajo cortes de `25 h` (`25 × 54,5 / 12 ≈ 113,5`; orden de magnitud **`~448.000 €`**
+  a precios base) o **`~123` bastidores/familia** bajo las `27,1 h` del balance
+  `S4`. La cifra definitiva exige recalcular conjuntamente el balance de reposición
+  con cortes y envíos firmes (y cualquier año simulado adicional requiere aprobación).
+- *Carga de retráctiles (límite crítico a verificar):* en la base actual con `2+2`
+  retráctiles tripuladas (`colas-manutencion-u45.json`), `ALM-ENT` trabaja al
+  `64,35 %` y `ALM-PT` al `44,99 %` ([servicio de manutención](servicio-manutencion.md)).
+  Sin embargo, [`dimensionar_intralogistica_u45.py`](../scripts/simulacion/dimensionar_intralogistica_u45.py)
+  asigna `150.000` ciclos/año de retornables a `ALM-ENT` y otros `150.000` a
+  `ALM-PT`: trasladar esa carga adicional a `ALM-PT` elevaría la ocupación teórica
+  de sus dos retráctiles al **`87,17 %`** (por encima del umbral del `85 %` antes
+  de pausas y averías). Por ello, el traslado queda condicionado a recalcular las
+  misiones y comprobar una redistribución de las cuatro retráctiles, sus cruces y
+  relevos.
+- *Cruces y limpieza:* evita cruzar `TRUNK-DIV-W` con vacíos procedentes de
+  `OP-OUT`, y exige segregar físicamente y señalizar la zona de vacíos
+  (inspección y acondicionamiento) respecto al producto terminado limpio para
+  impedir confusiones o contaminación.
+
 ### Jornada punta del frente oeste U-45-COM
 
 El [DES de muelles](../scripts/simulacion/dimensionar_muelles_des_u45.py)
@@ -835,6 +935,29 @@ evalúa la recepción y la expedición bajo el programa `V300000` con
 y las mismas llegadas y servicios entre variantes de dotación. El [cribado
 determinista](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py)
 es la referencia para verificar la jornada nominal de `1 IN + 1 OUT`.
+
+**Horario de camiones.** Los muelles siguen la semana de producción, de domingo
+a las 22 h a viernes a las 22 h, con las citas repartidas en las 24 h. El minuto
+0 de cada jornada son las 22 h, hora de la primera cita de entrada. La
+recepción nocturna y la del domingo tienen precedentes en el sector, pero no son
+lo más habitual en los horarios publicados que se han consultado:
+
+- *A favor.* [Škoda](https://www.dean-international.com/cs?Itemid=1000000000000&catid=39&format=&id=88&option=com_dropfiles&task=frontfile.download)
+  abre la recepción central de camiones de Mladá Boleslav y Vrchlabí de domingo
+  a las 22 h a viernes a las 22 h (reglas para transportistas, v. 1.5, 2024,
+  p. 9, en copia de un transportista). Cada punto de descarga puede tener su
+  propio horario. [Tenneco Kecskemét](https://tspinfo.tenneco.com/SupplierManual/20111214_Logistikrichtlinie_Tenneco_Englisch.pdf)
+  recibe piezas compradas desde el domingo a las 22 h y sin interrupción hasta
+  el sábado a las 6 h (2011, p. 35). [ZF Hannover](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=616)
+  abre 24 h de lunes a viernes.
+- *En contra.* La recepción de fundición de [ZF Passau](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=667)
+  abre de 6 a 22 h, y [HATZ](https://einkauf.hatz-diesel.de/images/Lieferantendokumente/Supply_Chain_Lastenheft_der_Motorenfabrik_Hatz_GmbH__CoKG.pdf),
+  fabricante de motores, solo de día.
+- *Condición.* Proveedores y transportistas deben aceptar las citas nocturnas.
+  No se ha encontrado el horario oficial de recepción de ninguna planta española.
+  [Alemania](https://www.gesetze-im-internet.de/stvo_2013/__30.html) restringe el
+  tráfico pesado los domingos hasta las 22 h, así que un camión que venga de
+  allí no llegaría a la primera cita de la semana.
 
 La playa permite una maniobra simultánea y da prioridad a las salidas. Se
 ensayan `2` y `4` posiciones físicas de `20 × 4 m`. Cuando están llenas,
@@ -865,7 +988,7 @@ precedentes justifican el método; los registros reales de portería, báscula y
 SGA para calibrarlo no existen en fase académica y quedan fuera del alcance
 digital del TFG. [Gattuso y Cassone](https://doi.org/10.1016/j.sbspro.2012.09.773) · [Neagoe et al.](https://vbn.aau.dk/ws/portalfiles/portal/332159430/136036_Modelling_the_supply_chain_impact_of_a_digital_terminal_appointment_systems.pdf)
 
-| Escenario | Muelles IN+OUT | Espera elegible media con 2 plazas (min) | Visitas desviadas con 2 / 4 plazas (%) | Jornadas con alguna visita citada sin salir a las 00:00 (2 plazas, %) |
+| Escenario | Muelles IN+OUT | Espera elegible media con 2 plazas (min) | Visitas desviadas con 2 / 4 plazas (%) | Jornadas con alguna visita citada sin salir al acabar la jornada, a las 22 h (2 plazas, %) |
 | --- | --- | ---: | ---: | ---: |
 | `S1` Normal | `2+2` | 0,73 | 0 / 0 | 0 |
 | `S2` Tráfico | `2+2` | 1,78 | 0,030 / 0 | 7,54 |
@@ -878,7 +1001,7 @@ digital del TFG. [Gattuso y Cassone](https://doi.org/10.1016/j.sbspro.2012.09.77
 Se propone **`2 IN + 2 OUT`** para el estudio y su valoración en `4.1`.
 En `S4`, con dos plazas, queda demanda externa de hasta dos vehículos en
 las réplicas. Con cuatro plazas no se observaron desvíos de `2+2` en la
-campaña. El `14,54 %` de jornadas con citas aún sin salir a medianoche
+campaña. El `14,54 %` de jornadas con citas aún sin salir a las 22 h
 incluye tráileres en servicio o llegadas tardías. La cola elegible a esa hora
 aparece en el `0,89 %` de jornadas. La parada aislada de una puerta de
 `IN` o `OUT` durante `8 h` deja la otra del mismo flujo en servicio.
@@ -1070,6 +1193,23 @@ En `EXT-FE`, `PC-CIG-7` toma una pieza por lote de 300 entre las tres
 lavadoras `OP-120`. Muestrear además cada lavadora, como en `CUL-03`, podría
 añadir hasta dos muestras al año sobre la misma cabina y el mismo técnico por turno.
 
+**Primera pieza buena en la apertura del domingo (`22:00`).** Sobre las `4.794 h/año`
+efectivas, la CMM conserva `1.253,5 h/año` libres (`26,15 %`) y el técnico dispone
+del `15 %` de reserva para blancos, arranques y calibraciones sobre las `2.432,96 h/año`
+periódicas (`364,9 h/año` en `metodo-humano-sup03.json#/laboratorio_sup03/carga_humana_total`,
+con `41,64 %` libre total). En las `53` aperturas anuales, medir en CMM una primera pieza por
+familia (`300 + 300 + 240 s = 14 min` de CMM y `5,7 min` de técnico por apertura)
+consume solo `12,4 h/año` de CMM (`74,11 %` total) y `5,0 h/año` de técnico. En
+cambio, pasar por la única CMM la primera pieza simultánea de las `64` máquinas
+CNC al abrir requeriría `4,5–5,0 h` y bloquearía el arranque. Por ello, el
+arranque por máquina se libera con verificación en puesto (calibres/utillajes de
+`CUL-04`, `TAP-04`, `OP-140` y control en máquina), mientras `SUP-03` ejecuta las
+primeras piezas de apertura por familia/etapa crítica (`3–6` piezas, `14–28 min`
+de CMM) y atiende con prioridad las verificaciones tras cambio de herramienta o
+avería ([calidad del proceso](rutas-fabricacion.md#capacidad-de-proceso-primera-pieza-buena-y-contención)).
+La secuencia exacta minuto a minuto con los blancos diarios de `EXT-AL` y `EXT-FE`
+y la llegada de las primeras muestras queda pendiente de definir en el plan de control.
+
 #### Retención de auditorías
 
 Correspondencia de recintos (`Q-CUL` ↔ `CUL-04`; `Q-TAP` ↔ `Q-TAP-2/3`,
@@ -1119,6 +1259,8 @@ bandas `RES-*` `422,53 m²`; programa `14.323,72 m²` netos PB / `15.763,72 m²`
 constr.), con `Komatsu GPM320`, **`5N/5N · 3,60 m`** (`ALM-PT` `3.956,04 m²`,
 `ALM-ENT` `1.204,16 m²`), `4` plazas (`48` pz) en `WIP-CIG-1` y `WIP-CIG-2B`
 (`60 min`, `3` cestas = `108` pz en `40 m²`).
+
+- **Elevación de fresa en `OP-30/40/50` (encaje en `U-45-COM`):** las cuatro `GPM320` ocupan el bloque `39,2 × 8,68 m` (`x = 79,6–118,8 m`, `y = 101,5–110,18 m`), lindando al sur con el troncal `TRUNK-CIG-M` (`6,0 m`). Se prevén **dos plumas giratorias de columna de `250 kg` con polipasto eléctrico**, una por cada par de máquinas (`19,6 m` por par), con la columna en el pasillo intermedio de `3,0 m` entre cuerpos (`1,5 + 1,5 m`). Desde la línea media de profundidad (`y = 105,84 m`), el alcance horizontal hasta el **centro geométrico** de cada máquina es de `4,90 m` (`≤ 5,0 m` del brazo consultado), pero **no demuestra alcance hasta los dos husillos** de la `GPM320` (pendiente del plano de máquina del fabricante) y el brazo de `5,0 m` sobresaldría `0,66 m` sobre `TRUNK-CIG-M` (`4,34 m` al borde sur) al girar hacia el pasillo, por lo que se exige **tope mecánico de giro o retranqueo de columna `≥ 0,66 m` al norte** y comprobar la huella del pie de columna. Como la `GPM320` mide `3,05 m` de alto y el brazo del [modelo Vetter de 5,0 m](https://www.ttools-shop.de/produkt/vetter-krantechnik-250kg-50m-saeulenschwenkkran-ps-verbundanker-system-elektrokettenzug/) queda a `2,5 m`, se requiere columna más alta o acceso frontal a la puerta de cambio de fresa. El anclaje químico sin zapata exige hormigón `C20/25` de al menos `170 mm`, requisito trasladado al proyecto de solera (espesor aún no definido).
 
 ### Intralogística, unidades de transferencia y encaje comercial compactado
 

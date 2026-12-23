@@ -245,15 +245,15 @@ Cálculo reproducible en [`calcular_costes_laboral.py`](../scripts/fabricacion/c
 
 ### Parámetros internos de partida y base salarial/TGSS (Nivel 1 y Nivel 2)
 
-La base de comparación `cov3` valora `88` puestos por turno en `5.640 h/año` de apertura. Los `79` directos del [reparto adoptado](../scripts/plantilla/reparto_u45.py) se imputan a culata, tapa y cigüeñal como `47/17/15`, con cuatro puestos de `REC-AL` asignados inicialmente a cada familia de aluminio (`/parametros_internos_nivel_1/puestos_turno`). La consolidación redistribuye el coste de esa recepción según su carga. La bolsa de planta recoge manutención residual, mantenimiento de turno, calidad, utillaje y coordinación. El cuarto mantenedor de `cov4` se valora en el [cierre de entrega](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000). Las `4.844 h/año` de preventivo externo quedan en el [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000).
+La base de comparación `cov3` valora `89` puestos por turno en `5.640 h/año` de apertura. Los `80` directos del [reparto adoptado](../scripts/plantilla/reparto_u45.py) se imputan a culata, tapa y cigüeñal como `47/17/16`, con cuatro puestos de `REC-AL` asignados inicialmente a cada familia de aluminio (`/parametros_internos_nivel_1/puestos_turno`). La consolidación redistribuye el coste de esa recepción según su carga. La bolsa de planta recoge manutención residual, mantenimiento de turno, calidad, utillaje y coordinación. El cuarto mantenedor de `cov4` se valora en el [cierre de entrega](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000). Las `4.844 h/año` de preventivo externo quedan en el [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000).
 
-La equivalencia de nómina parte de `P_eq = n × H / (J × (1 − a))` y redondea hacia arriba por rol. La base toma `a = 0 %`. El [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol) comprueba además la cobertura de los relevos presenciales y las reservas.
+La equivalencia de nómina parte de `P_eq = n × H / (J × (1 − a))`, exige turnos completos de `8 h` sin superar `1.774 h/año` por persona y redondea hacia arriba por rol. La base toma `a = 0 %`. El [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol) comprueba además la cobertura de los relevos presenciales y las reservas.
 
 Se aplica el **Convenio del Metal de Cuenca (`2025–2028`)** (BOP Cuenca n.º 27, `2026-03-04`, `J = 1.774 h/año` en `2026`, `22` días vacaciones, `3` pagas extras, plus grupo `243,75 d/año`, turnicidad `10 % SB`, nocturnidad `25 %` sobre `(núcleo + PG)/J` en `650,0 h/año`) y **TGSS `2026`** de **`33,45 %`** (`30,65 %` ordinaria incl. MEI `0,75 %` + `2,80 %` AT/EP Div. 29 `29.32`; todos los grupos entre bases mínima y máxima, solidaridad `0,00 €`). Los unitarios de empresa van de **`27.466,77 €/año`** (`6 II`) a **`32.365,58 €/año`** (`3`; peón `7`: `26.933,81 €/año`) en `#/coste_unitario_por_grupo_2026`.
 
 ### Coste laboral estimado, sensibilidades y límites (`results/costes/costes-laboral-v300000.json`)
 
-La base central de comparación suma **`8.262.934,46 €/año`** para `288`
+La base central de comparación suma **`8.376.777,18 €/año`** para `292`
 personas (`/totales_base_a0/central/total_planta`). Los desgloses por familia,
 la bolsa indirecta y los extremos salariales están en `/totales_base_a0`.
 Las sensibilidades por ausencias, AT/EP, jornada, redondeo y tercer conductor se
@@ -261,8 +261,8 @@ consultan en `/sensibilidades`. La tasa de AT/EP depende del CNAE-2025 comunicad
 a TGSS. El contraste regional usa INE ETCL `6061` para Castilla-La Mancha
 (`4T 2025`, `/contraste_etcl_no_adoptado`).
 
-En el antecedente histórico, con la misma base salarial y jornada, el paso de `16` a `2` puestos por turno
-en manutención reduce en `44` las personas en nómina y en `1.290.550,80 €/año`
+En el antecedente histórico, con la misma base salarial y jornada (turnos completos), el paso de `16` a `2` puestos por turno
+en manutención reduce en `45` las personas en nómina y en `1.319.881,50 €/año`
 el coste laboral central estimado. El contraste con la flota tripulada queda
 en `#/contraste_escenario_tripulado_anterior`. El importe corresponde al
 Bloque 2. Para decidir entre retráctiles se usa la [comparación con transporte horizontal común](costes-manutencion.md).
@@ -280,10 +280,10 @@ La **acometida parcial identificada** es `1.800 kW`, correspondientes a `50` VMC
 
 La cobertura excluida del consumo cuantificado comprende:
 
-- **CNC:** las VMC y `OP-20-1`, extractores y transportadores de viruta, husillos opcionales de `12.000 rpm`, cuartos ejes y aire comprimido; `OP-20-RES` queda fuera de la base. El aire de `OP-20-1` (`113 l/min` a `6,9 bar`) y la corriente disponible a `220/440 V` no proporcionan potencia eléctrica utilizable a `400 V`. La consulta del `2026-12-12` en AENORmas de `UNE-EN 60034-1:2011`, apartados `5.5.3`, `4.2.1` y `4.2.6`, toma la potencia asignada del motor como potencia mecánica en el eje. `S1` y `S6` describen el régimen y no dan un factor para pasar de esa placa y del tiempo de corte a `kWh`. `ISO 14955-2:2018`, apartado `7.2`, exige integrar potencia medida; no está adoptada como UNE para este cálculo.
+- **CNC:** las VMC y `OP-20-1`, extractores y transportadores de viruta, husillos opcionales de `12.000 rpm`, cuartos ejes y aire comprimido. `OP-20-RES` no trabaja a la vez que `OP-20-1` y no suma consumo. El aire de `OP-20-1` (`113 l/min` a `6,9 bar`) y la corriente disponible a `220/440 V` no proporcionan potencia eléctrica utilizable a `400 V`. La consulta del `2026-12-12` en AENORmas de `UNE-EN 60034-1:2011`, apartados `5.5.3`, `4.2.1` y `4.2.6`, toma la potencia asignada del motor como potencia mecánica en el eje. `S1` y `S6` describen el régimen y no dan un factor para pasar de esa placa y del tiempo de corte a `kWh`. `ISO 14955-2:2018`, apartado `7.2`, exige integrar potencia medida; no está adoptada como UNE para este cálculo.
 - **Maquinaria especial y auxiliares:** salvo las dos fases anteriores, quedan fuera las bombas y calentadores de baño de `CUL-03`, `TAP-03` (`8 kW`), los husillos, incluidos los de `7,5 kW`, aunque existan segundos de corte y por la misma `UNE-EN 60034-1:2011`; `OP-70`, cortadora (`3 kW`), iluminación del microscopio, extracción (`2,6 kW`), rangos, opcionales y el resto de equipos sin base de energía.
 - **Recarga de manutención:** los `23` vehículos físicos, incluida la célula sin valoración, carecen de demanda eléctrica o base de energía.
-- **Servicios de `U-45` y `SUP-08`:** alumbrado, climatización, fuerza general y compresor carecen de potencia utilizable. El límite de `20 kW` del office es un tope de incendio, no una carga.
+- **Servicios de `U-45` y `SUP-08`:** alumbrado, climatización, fuerza general y compresor carecen de potencia utilizable. El límite de `20 kW` del office es un tope de incendio, no una carga. La sala de compresores con reserva redundante (`N+1`), la separación en tres circuitos de `SUP-05-06` y los SAI/protecciones de corte eléctrico ([suministros comunes](inventario-equipos-comerciales.md#acometidas-y-corrientes-residuales)) quedan excluidos sin coste cero hasta el proyecto de instalaciones y las ofertas de máquina (solo consta el consumo de aire de `OP-20-1` en el censo).
 
 Las `5.640 h/año` son apertura del programa, no horas que puedan aplicarse a las potencias disponibles. Los valores de `10` o `25 W/m²` del CTE DB-HE3 no se aplican al taller industrial. `cos φ` sigue en `null` y no escala los kW. El resultado es una cota para las fases modeladas, no para el consumo total de planta. Consulta: `buscar_contexto.py --leer results/costes/costes-energia-v300000.json`.
 
@@ -341,31 +341,33 @@ Cálculo reproducible en [`calcular_costes_maquinaria_cnc.py`](../scripts/fabric
 
 ### Parámetros internos, comparadores y aclaración en `TAP-01` (Nivel 1 / Nivel 3)
 
-- **Flota y programa (`U-45`):** **`51` máquinas activas** (`45 CUL-01` = `8` bruto + `19` A + `18` cierres; `5 TAP-01`; `1 OP-20-1`) más reserva `OP-20-RES` (`unidades_base = 0`, excluida de CAPEX y suma eléctrica); `300.000` buenas/año por familia en `5.640 h/año`; `CUL-01.5G` no exige `TSC`; `Haas VF-4SS` retirada previamente por envolvente (`Y = 508 < 650 mm`).
+- **Flota y programa (`U-45`):** **`52` máquinas compradas** (`45 CUL-01` = `8` bruto + `19` A + `18` cierres; `5 TAP-01`; `OP-20-1` y su reserva `OP-20-RES`), con `51` en marcha. La reserva entra en la inversión y no en la suma eléctrica; `300.000` buenas/año por familia en `5.640 h/año`; `CUL-01.5G` no exige `TSC`; `Haas VF-4SS` retirada previamente por envolvente (`Y = 508 < 650 mm`).
 - **Comparador geométrico VMC (`Lagun L2000`) vs comparable económico (`Haas VF-6/40`) y `TAP-01`:** `Lagun L2000` (`2.000 × 820 × 820 mm`, `BBT40`, `8.000 rpm` base / opción `12.000 rpm`, `18,5/26 kW` S1/S6, ATC `30`, `56,08 m² ≤ 64,00 m²` en `U-45`) es el comparador geométrico unificado de plataforma en [inventario de equipos comerciales](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares) para `CUL-01` y `TAP-01`. Al carecer de tarifa pública EUR viva (`HTTP 200`), se valora el **`Haas VF-6/40`** de Landré NL (**`desde 143.995,00 €`**, `1.626 × 813 × 762 mm`, `8.100 rpm` base, `22,4 kW` máx., ATC `30+1`, `113 l/min @ 6,9 bar`) exclusivamente como **comparable económico Nivel 3** (junto con `Haas HRT310` `228,60 mm` como comparador geométrico de 4.º eje `≥ Ø450 mm`). En **`TAP-01`**, el requisito de proceso (`~9.095 rpm` en primer mandrinado, sin requerir `18.000 rpm`) **exige la opción de husillo `12.000 rpm`** fijada en `inventario-equipos-comerciales.md`. El precio base solo cubre la configuración de partida.
-- **Torno `OP-20-1` (`Haas ST-30L`):** Landré NL (**`desde 104.995,00 €`**, plato `254 mm` y contrapunto hidráulico; `22,4 kW` máx., `Z = 1.587 mm`, `113 l/min @ 6,9 bar`), fuera de base `SRP-2`, luneta hidráulica y extractor.
+- **Tornos `OP-20-1` y `OP-20-RES` (`Haas ST-30L`):** Landré NL (**`desde 104.995,00 €`**, plato `254 mm` y contrapunto hidráulico; `22,4 kW` máx., `Z = 1.587 mm`, `113 l/min @ 6,9 bar`), fuera de base `SRP-2`, luneta hidráulica y extractor.
 
 ### Base valorada, LIS, sensibilidades y censo eléctrico (`results/costes/costes-maquinaria-cnc-v300000.json`)
 
-Con LIS `12,0 %` (`8,33` años) sobre `51` máquinas activas (`#/totales_base`): **Culata (`45`) = `6.479.775,00 €` CAPEX / `777.573,00 €/año` (`2,59 €/pz`)**; **Tapa (`5`) = `719.975,00 €` / `86.397,00 €/año` (`0,29 €/pz`)**; **Cigüeñal parcial (`1 OP-20-1`) = `104.995,00 €` / `12.599,40 €/año` (`0,04 €/pz`)** → **Total `4.2a` = `7.304.745,00 €` CAPEX y `876.569,40 €/año`** (sin cociente sobre `900.000` piezas por alcance parcial del cigüeñal). Quedan fuera de base `5` bloques de opcionales/instalación (`#/complementos_4_2a/partidas`), sondas `WIPS` y `TSC` excluidos, portaherramientas en **`4.4`** y utillajes/`SUP-05-06`/maquinaria especial en **`4.2b`** (contraste USD `ST-30L` `110.441,79 €` no adoptado).
+Con LIS `12,0 %` (`8,33` años) sobre `52` máquinas compradas (`#/totales_base`): **Culata (`45`) = `6.479.775,00 €` CAPEX / `777.573,00 €/año` (`2,59 €/pz`)**; **Tapa (`5`) = `719.975,00 €` / `86.397,00 €/año` (`0,29 €/pz`)**; **Cigüeñal parcial (`OP-20-1` y `OP-20-RES`) = `209.990,00 €` / `25.198,80 €/año` (`0,08 €/pz`)** → **Total `4.2a` = `7.409.740,00 €` CAPEX y `889.168,80 €/año`** (sin cociente sobre `900.000` piezas por alcance parcial del cigüeñal). Quedan fuera de base `5` bloques de opcionales/instalación (`#/complementos_4_2a/partidas`), sondas `WIPS` y `TSC` excluidos, portaherramientas en **`4.4`** y utillajes/`SUP-05-06`/maquinaria especial en **`4.2b`** (contraste USD `ST-30L` `110.441,79 €` no adoptado).
 
-### Complementos de las 51 máquinas (Nivel 3, 12-12-2026)
+### Complementos de las 52 máquinas (Nivel 3, 12-12-2026)
 
 | Partida | CAPEX adicional (€) | Amortización al 12 % (€/año) |
 |---|---:|---:|
 | 37 cuartos ejes, sin puente | 1.429.769,90 | 171.572,39 |
 | 13 VMC (CUL-01-BRUTO y TAP-01), husillo de 12.000 rpm | 122.043,26–143.580,30 | 14.645,19–17.229,64 |
-| OP-20-1, provisión, luneta y extractor | 27.959,76–28.880,15 | 3.355,17–3.465,62 |
-| Montaje y arranque de 51 máquinas | 105.060,00–210.120,00 | 12.607,20–25.214,40 |
-| **Complementos valorados (parcial)** | **1.684.832,92–1.812.350,35** | **202.179,95–217.482,04** |
-| **Base más complementos valorados (parcial)** | **8.989.577,92–9.117.095,35** | **1.078.749,35–1.094.051,44** |
+| OP-20-1 y OP-20-RES, provisión, luneta y extractor | 55.919,52–57.760,29 | 6.710,34–6.931,24 |
+| Montaje y arranque de 52 máquinas | 107.120,00–214.240,00 | 12.854,40–25.708,80 |
+| **Complementos valorados (parcial)** | **1.714.852,68–1.845.350,49** | **205.782,32–221.442,06** |
+| **Base más complementos valorados (parcial)** | **9.124.592,68–9.255.090,49** | **1.094.951,12–1.110.610,86** |
+
+La reserva se compra con el mismo equipamiento que `OP-20-1`. Sin luneta ni extractor no podría sustituirlo en una avería.
 
 Se mantienen las sensibilidades sobre la base. Se amortiza la suma del CAPEX de las filas, con posible diferencia de un céntimo frente a sumar cuotas redondeadas. Se usan precios de equipo nuevo antes de impuestos, sin actualización ni descuento de flota, al cambio del bloque de 1,0865 USD/EUR. Las referencias comerciales se consultaron el 12-12-2026. Los extremos expresan diferencias de fecha, modelo y alcance, sin acreditar compatibilidad ni oferta en España.
 
 - **Cuarto eje.** La altura de 228,6 mm de la HRT310 sirve de contraste. Para el plato se toma la [HRT450](https://www.haascnc.com/machines/rotaries-indexers/rotary-tables/models/hrt450.html) de 450 mm y centro a 292,10 mm; cumple ambas cotas mínimas y desplaza el eje 63,50 mm respecto a la HRT310. La caja conceptual de [CUL-01.3](rutas-fabricacion.md#culata) mide 700 × 360 mm y Z = −60…100 mm en coordenadas de pieza. El montaje de estudio apoya la caja sobre A en Z = −60 mm. Con A centrado en el ancho a Z = 0, el radio sería de 205,91 mm y quedarían 86,19 mm hasta la mesa sin subplaca. Retirar verticalmente el frente 300 mm respecto a A exige situarlo a 592,10 mm sobre la mesa antes de contar la herramienta. La geometría del puente y la posible subplaca siguen pendientes. Se suman [3.195 USD de accionamiento y cableado](https://sales.haascnc.com/sites/default/files/baq-files/baq_100125_64a82cf3efec6.pdf#page=2), 1.895 USD de contrapunto de una [oferta de julio de 2023, Canadá en USD](https://sales.haascnc.com/sites/default/files/baq-files/baq_100286_64aed0c42deb3.pdf#page=2) y un único precio de mesa de 36.895 USD del [configurador Haas](https://www.haascnc.com/build-and-price.html/), el vigente. La conversión usa el cambio de contado de 1,0865 USD/EUR, como exige la [NRV 11.ª, apartado 1.1, del PGC](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19884#a11) para las transacciones en moneda extranjera. La [guía VF-6/40](https://www.haascnc.com/pre-install-guide/vf-6-40) advierte de montaje alternativo. El puente y la posible subplaca se valoran aparte mientras no se confirme el montaje.
 - **Carreras.** En el [montaje de CUL-01.3](rutas-fabricacion.md#culata) se recorren 463,5 mm en X y se separan 194,4 mm en Y los centros de las dos pasadas. Tras indexar a ±90°, el plano terminado de Y = ±90 mm queda a 382,10 mm sobre mesa. Los 50 mm de cuerpo, 60 de cuello y 60 de porta sitúan la nariz a 552,10 mm en corte y a 762,10 mm con el frente aparcado a 300 mm del eje, 59,17 mm por encima de los 240,83 mm que barre la caja. El desplazamiento es de 210 mm. El [plano Lagun L2000, pp. 14–15](https://www.lagunmachinery.com/datos/subfamilia/documento3/centros_3_ejes_3_axes_centres.pdf#page=15) permite 200–1.020 mm y deja **257,90 mm** para aumentos combinados de altura del montaje y vuelo. La [VF-6/40](https://www.haas.co.uk/machines/vf-6-40/) admite aproximadamente 102–864 mm y la [VF-6/50](https://www.haascnc.com/machines/vertical-mills/vf-series/models/large/vf-6-50.html) 127–889 mm. A igualdad de montaje les quedan 101,90 y 126,90 mm. El requisito anterior de 800 mm procedía del aparcamiento a 500 mm; con 300 mm la VF-6/40 de la base cubre el lateral sin suplemento de Z. En CUL-CIERRES se supone la misma caja invertida sobre el eje e inclinada ±8°. Su punto más alto queda a 183,50 mm del eje, dentro de los 240,83 mm del lateral, y el corte cae siempre por encima del eje, así que el límite inferior no actúa. Con el parque a 300 mm, la VF-6/40 admite herramientas de hasta 271,90 mm desde la nariz (864 − 292,10 − 300). El [perfilador de cajas](rutas-fabricacion.md#acabado-de-las-ocho-cajas-con-perfilador-especial) termina su portapinzas a 100 mm de la punta (40 de salida y 60 de portapinzas), y deja 171,90 mm para la unión a máquina, que el diseño sitúa detrás. La broca Ø5,8, el escariador y la fresa Ø20 solo tienen definida la salida, y su portaherramientas tendrá que quedar dentro de esa cota.
 - **Puente con apoyo exterior.** El [plano del Stallion 12-48](https://www.trunniontable.com/_files/ugd/d314d4_77c3c39e2e4346f59244d3d5f833bd13.pdf) permite elegir longitud hasta 1.219,2 mm y sitúa la superficie de montaje sobre el eje de giro. El apoyo exterior se adapta a la altura de centro del divisor. Para 700 mm de longitud, los 304,8 mm de ancho dejan sobresalir 27,6 mm de caja por lado. Si la cara inferior del útil (Z = −60 mm) apoya en ese plano y el ancho se centra, la esquina extrema queda a 180 mm en horizontal y 160 mm en vertical del eje. El barrido de la caja alcanza 240,83 mm de radio, con 51,27 mm hasta la mesa sin subplaca y 59,17 mm hasta el frente retirado. Se requiere un diámetro libre de 481,66 mm para la caja. Con la HRT310 quedarían −12,23 mm respecto de la mesa. El diámetro del plato no determina el espacio libre. En el [montaje de estudio](rutas-fabricacion.md#culata), los apoyos y la preforma quedan dentro del ancho de la placa: el voladizo es solo de la caja conceptual y no requiere subplaca. Las bases disponen de 40 mm de altura y hasta Ø144,8 mm sin margen lateral. El [separador Würth 449858 40](https://eshop.wuerth.de/Steel-spacer-stud-STUD-SPCE-ST-I-E-WS13-A2K-M8X40-16-14/449858%2040.sku/en/US/EUR/) coincide en altura, pero el fabricante lo destina a fijaciones eléctricas y electrónicas. Se descarta para valorar el apoyo de mecanizado. El plano del puente tampoco especifica roscas en los tres centros. Con la HRT450 a la derecha, la envolvente del divisor deja 70,8 mm hasta las bridas y 110,8 mm hasta la herramienta. Faltan el perfil del apoyo exterior, las fijaciones, las masas y el par de indexado.
-- **Inversión condicionada al montaje.** [Martin](https://www.trunniontable.com/trunniontables/stallion-12-48) publica 14.800 USD por puente y 3.000–3.425 USD para placas base opcionales, consulta del 12-12-2026. Se conserva el precio sin descuento por acortar la mesa. Si el apoyo dibujado viene incluido y sustituye al contrapunto, se descuentan 1.895 USD por unidad. Los 37 puentes netos añaden **439.470,78 € y 52.736,49 €/año**. Una opción de placa por máquina añadiría otros 102.162,91–116.635,99 € y 12.259,55–13.996,32 €/año. El catálogo no detalla la composición del suministro ni el número de placas por opción. Desde el extremo bajo sin placa hasta el alto con placa, el escenario de 4.2a suma **9.429.048,70–9.673.202,12 € y 1.131.485,84–1.160.784,25 €/año**. Se publica aparte en `/complementos_4_2a/sensibilidad_puente_no_incluido`, sin añadirlo a la tabla ni atribuirle el suplemento de Z o ATC.
+- **Inversión condicionada al montaje.** [Martin](https://www.trunniontable.com/trunniontables/stallion-12-48) publica 14.800 USD por puente y 3.000–3.425 USD para placas base opcionales, consulta del 12-12-2026. Se conserva el precio sin descuento por acortar la mesa. Si el apoyo dibujado viene incluido y sustituye al contrapunto, se descuentan 1.895 USD por unidad. Los 37 puentes netos añaden **439.470,78 € y 52.736,49 €/año**. Una opción de placa por máquina añadiría otros 102.162,91–116.635,99 € y 12.259,55–13.996,32 €/año. El catálogo no detalla la composición del suministro ni el número de placas por opción. Desde el extremo bajo sin placa hasta el alto con placa, el escenario de 4.2a suma **9.564.063,46–9.811.197,26 € y 1.147.687,62–1.177.343,67 €/año**. Se publica aparte en `/complementos_4_2a/sensibilidad_puente_no_incluido`, sin añadirlo a la tabla ni atribuirle el suplemento de Z o ATC.
 - **VMC y ATC.** El configurador da 176.995 USD para VF-6SS frente a 164.995 para VF-6/40. Se traslada la diferencia de 12.000 USD, o 10.200 con la promoción del 15 % en ambos modelos. Incluye otras mejoras SS y puede sobrevalorar el husillo. El [sinfín figura de serie](https://sales.haascnc.com/sites/default/files/baq-files/baq_101605_64d24c7156708.pdf#page=1). La opción se imputa solo a CUL-01-BRUTO (CoroMill Dura a 12.000 rpm) y TAP-01 (~9.095 rpm); CUL-01-A llega a 6.366 rpm y CUL-01-CIERRES a 4.390, dentro de los 8.100 rpm de serie. Con el aparcamiento a 300 mm no hacen falta ni elevación de columna ni mayor carrera Z. La [ficha de la VF-6/40](https://www.haas.co.uk/machines/vf-6-40/) da 22,4 kW máximos y 122 Nm a 2.000 rpm. La [curva del husillo de serie](https://haascnc.com/content/dam/haascnc/productivity/spindles/torque-chart-jpg/torque-chart-machine-pdp-binder-/VF-40T%20Series%20Binder.pdf#page=1) da, al 200 % de carga, unos 121 Nm y 25 kW a 2.000 rpm; el valor continuo es la mitad (61 Nm). El desbaste Ø125 de CUL-01.2 pedía 76,5 Nm a 2.030 rpm y se redujo su avance para ajustarlo a ese par, de modo que el husillo de serie cubre CUL-01 sin una máquina mayor.
 - **Envolvente de cambio de TAP-01.** El [BIG-PLUS BBT40-FMB38.1-60, A123](https://cdn1.npcdn.net/userfiles/26173/attachment/5736021/20250804023022_5bccae35bff279fdba1fb8ed9b66f154/Vol.14_big_general_catalog_en.pdf#page=176) ofrece doble contacto BBT40 y un piloto de Ø38,1 mm, del mismo diámetro nominal que el alojamiento de la [RA200-114R38-13M](rutas-fabricacion.md#tapa-de-culata). Con 60 mm de vuelo y 2,3 kg de portafresa, más 63 mm y 2,95 kg de fresa, resultan 123 mm y 5,25 kg sin plaquitas. Las diez [RCKT 13 04 00-WM H10F, ref. 5740406](https://toolcentre.co.za/rckt-13-04-00-wm-h10f) pesan 6,2 g cada una. Con ellas se alcanzan 5,312 kg. Frente a los límites de la [L2000](https://www.lagunmachinery.com/en/l-2000/ficha-producto) quedan 177 mm de longitud, 2,688 kg para los elementos restantes y 23 mm de diámetro con posiciones alternas (DCX 127 mm). Las 2.116 min⁻¹ de planeado quedan por debajo de las 14.000 de la fresa y las 8.000 de serie. Se mantiene el ATC de serie como hipótesis. Falta cotejar la zona de interferencia del brazo (K = 45 mm), el perno de retención y la fijación de la fresa (piloto de 26 mm, chavetas de 15,9 × 9 mm, tornillo MBA-M20 incluido con cabeza Ø50 × 14 mm según A121 y brida mínima Ø71 mm).
 - **Paso junto al amarre.** En el [útil de estudio de TAP-01](diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación), la fresa y su árbol, como prisma del DCX sobre el arco abierto de 80 mm, no solapan con brazos, guías ni apoyos, con 4,0 mm de holgura mínima en planeado. Los rápidos en z = 55,641 mm pasan a 2,36 mm del útil. Queda pendiente el barrido CAM con el conjunto real.
@@ -373,7 +375,7 @@ Se mantienen las sensibilidades sobre la base. Se amortiza la suma del CAPEX de 
 - **Servicios.** Se imputa una jornada de posicionamiento y montaje, dos si se separan colocación y nivelación, y media jornada de arranque compartida entre dos equipos o una completa. [CEMTEC, tarifas europeas de 2024, §3.2](https://www.cemtec.at/wp-content/uploads/2024/08/General-Conditions-for-Technical-Services-CEMTEC_2024.pdf#page=4) cobra 1.330 y 1.460 €/día respectivamente. Es servicio industrial genérico. Quedan fuera los portes, la descarga, los permisos, el desplazamiento de técnicos y la obra civil. Las [condiciones generales de Landré, art. 3.1](https://landre.nl/wp-content/uploads/2021/11/FPT-VIMAG-algemene-verkoop-leverings-en-dienstverleningsvoorwaarden-2021.pdf) excluyen del precio embalaje, transporte, carga, descarga, seguro, colocación, instalación y montaje; no mencionan arranque ni formación. Se presupuestan montaje y arranque por separado mientras [HFO Spain](https://www.haascnc.com/HFO/HFO-Spain/about.html) no confirme su inclusión.
 
 
-Sensibilidades (`#/sensibilidades`): `18` años (`1/18` → `405.819,17 €/año`), multi-turno `RD 634/2015` art. 4.2 (`56/225` → `1.818.069,87 €/año`, cota superior `24 h/día` frente a utilización `82,50 %` en `OP-20-1`, excluye uso continuado y sujeta a `LIS art. 11.3`) y `OP-20-RES` (`+104.995 €`). Se retiraron las CORMAK MILL1470 y MILL 1780: no alcanzan las rpm de `CUL-01-BRUTO` y `TAP-01` ni la potencia de `CUL-01-A`. `TSC`, `4.º eje CUL-BRUTO` y descuento de flota quedan sin evaluar por falta de tarifa pública EUR viva (`Haas VR-8` `364.995 €` solo contexto sobredimensionado).
+Sensibilidades (`#/sensibilidades`): `18` años (`1/18` → `411.652,22 €/año`), multi-turno `RD 634/2015` art. 4.2 (`56/225` → `1.844.201,96 €/año`, cota superior `24 h/día` frente a utilización `82,50 %` en `OP-20-1`, excluye uso continuado y sujeta a `LIS art. 11.3`). Se retiraron las CORMAK MILL1470 y MILL 1780: no alcanzan las rpm de `CUL-01-BRUTO` y `TAP-01` ni la potencia de `CUL-01-A`. `TSC`, `4.º eje CUL-BRUTO` y descuento de flota quedan sin evaluar por falta de tarifa pública EUR viva (`Haas VR-8` `364.995 €` solo contexto sobredimensionado).
 
 El **censo eléctrico inicial** (`results/costes/censo-electrico-v300000.json#/resumen_parcial_bloque_4_2a`, excluyendo `OP-20-RES`) suma **`925,0 kW S1`** (`1.300,0 kW S6`) de husillo y **`1.800,0 kW`** de acometida base FANUC (`50` `Lagun L2000`), más **`22,4 kW máx.`** y **`113,0 l/min @ 6,9 bar`** en `OP-20-1`, con parámetros de Energía en `null` y periféricos pendientes (`50` extractores, `13` husillos `12.000 rpm`, `37` 4.º ejes, aire VMC y FLA `400 V` del torno). Consulta: `buscar_contexto.py --leer results/costes/costes-maquinaria-cnc-v300000.json --pointer /totales_base` (y `/sensibilidades`, `censo-electrico-v300000.json --pointer /resumen_parcial_bloque_4_2a`).
 
@@ -491,7 +493,7 @@ El [cálculo anual](../scripts/fabricacion/calcular_costes_mantenimiento.py) pub
 | Calibración externa del rugosímetro | 334,62 | 334,62 |
 | **Total parcial 4.4** | **314.318,84** | **558.535,98** |
 
-**Conciliación con la inversión.** Los 104 activos del [plan de preventivo](dimensionado-plantilla.md) tienen una referencia de adquisición. Las 79 máquinas se reparten entre las 51 de 4.2a y las 28 de 4.2b. Los 25 vehículos incluyen 23 unidades del parque automatizado y dos contrapesadas residuales. El cálculo contrasta las ocho familias de `data/fabricacion/resultados/cobertura-turno-u45.json#/mantenimiento/plan_preventivo_estimado/familias` con las cantidades valoradas. Los cuatro auxiliares iniciales y los seis equipos adicionales de SUP-03 quedan identificados aparte en `/auxiliares_sin_horas_asignadas`. El plan carece de tiempos de mantenimiento y calibración para ellos. No se extrapolan horas de máquinas de producción. Para el rugosímetro SJ-310 se supone una calibración externa al año con la [tarifa de Hoffmann Group para ese modelo](https://www.hoffmann-group.com/ES/es/hoe/p/499207-SJ310), 334,62 € por pieza con patrones de rugosidad, sin envío ni acreditación declarada. La página indica a la vez «más IVA» e «incl. IVA», y un plazo de tres a cuatro semanas. La balanza y la estufa se valoran en los [costes complementarios](#costes-complementarios-del-cierre). Para la CMM y el banco de preajuste no se ha localizado una tarifa pública verificable. Las lunetas y demás accesorios se asocian a su máquina. La cobertura económica de las máquinas no implica que todos sus accesorios o repuestos estén valorados.
+**Conciliación con la inversión.** Los 104 activos del [plan de preventivo](dimensionado-plantilla.md) tienen una referencia de adquisición. Las 79 máquinas productivas se reparten entre 51 de 4.2a y las 28 de 4.2b. La reserva `OP-20-RES` no añade horas al plan, que carece de una estimación propia para ella. Los 25 vehículos incluyen 23 unidades del parque automatizado y dos contrapesadas residuales. El cálculo contrasta las ocho familias de `data/fabricacion/resultados/cobertura-turno-u45.json#/mantenimiento/plan_preventivo_estimado/familias` con las cantidades valoradas. Los cuatro auxiliares iniciales y los seis equipos adicionales de SUP-03 quedan identificados aparte en `/auxiliares_sin_horas_asignadas`. El plan carece de tiempos de mantenimiento y calibración para ellos. No se extrapolan horas de máquinas de producción. Para el rugosímetro SJ-310 se supone una calibración externa al año con la [tarifa de Hoffmann Group para ese modelo](https://www.hoffmann-group.com/ES/es/hoe/p/499207-SJ310), 334,62 € por pieza con patrones de rugosidad, sin envío ni acreditación declarada. La página indica a la vez «más IVA» e «incl. IVA», y un plazo de tres a cuatro semanas. La balanza y la estufa se valoran en los [costes complementarios](#costes-complementarios-del-cierre). Para la CMM y el banco de preajuste no se ha localizado una tarifa pública verificable. Las lunetas y demás accesorios se asocian a su máquina. La cobertura económica de las máquinas no implica que todos sus accesorios o repuestos estén valorados.
 
 **Preventivo.** Las 4.844 h/año del [plan de cobertura](dimensionado-plantilla.md) comprenden 4.344 h de proceso y 500 de manutención sobre 104 activos. Se conservan completas, incluidas las campañas OEM y FEM, aunque solo parte del parque tenga precio de compra. Las 4.148,5 h en turno y los tres mantenedores propios por turno permanecen en el Bloque 2. [Industrial Laborum, tarifa de asistencia](https://www.industriallaborum.com/es/manutencao/) publica 50 €/h ordinaria y 75 €/h de sábado. Se aplican como extremos para parada programada y trabajo extraordinario sin conocer su mezcla. Se presupone tarifa neta de técnico industrial ibérico, sin suplemento específico del fabricante.
 
@@ -563,7 +565,7 @@ prorratear `comun_planta` ni dividirlo entre `900.000` piezas.
 - **Bloque 4.1 (Emplazamiento y nave):** íntegro en `comun_planta`.
 - **Bloque 4.2a (CNC general):** base por máquina; en complementos, cuarto eje a
   culata (`37`), `12.000 rpm` `8/13` culata y `5/13` tapa, `OP-20` a cigüeñal y
-  montaje/arranque `45/5/1` sobre `51` máquinas.
+  montaje/arranque `45/5/2` sobre `52` máquinas.
 - **Bloque 4.2b (Maquinaria especial y auxiliares):** integración por puesto a su
   familia; los `4` auxiliares iniciales (`2.652,48 €/año`) y `SUP-03`
   (`14.614,26 €/año`) permanecen en `comun_planta`. Sensibilidad paramétrica de
@@ -588,7 +590,7 @@ prorratear `comun_planta` ni dividirlo entre `900.000` piezas.
 ### Estimación consolidada (`base_valorada` e intervalo `[mín., máx.]`)
 
 La referencia de partida del coste de entrega es la `base_valorada`, con
-**`111.289.371,05 €/año`** de fabricación en planta
+**`111.305.572,82 €/año`** de fabricación en planta
 (`/consolidacion/base_valorada/fabricacion_en_planta_total`). Combina los
 escenarios centrales con el mínimo de las partidas valoradas por intervalo
 (`4.2a` complementos, `4.2b` integración y `4.4`). El desglose está en
@@ -598,22 +600,22 @@ en `/consolidacion/base_estricto_equipos` y los extremos conjuntos en
 
 ### Subactividad operativa (Eje operativo — Proceso)
 
-- **Maquinaria productiva (`79` máquinas: `51` de `4.2a` + `28` de `4.2b` proceso; `73` VDI + `6` reserva `N−1`):**
-  descomposición aditiva exacta sin solapes por puesto sobre `2.063.559,42 €/año`
-  base (`2.282.669,29–2.309.360,58 €/año` con complementos/integración).
+- **Maquinaria de proceso (`80` máquinas: `52` de `4.2a` + `28` de `4.2b`; `73` VDI + `7` de reserva `N−1`):**
+  descomposición aditiva exacta sin solapes por puesto sobre `2.076.158,82 €/año`
+  base (`2.298.871,06–2.325.920,00 €/año` con complementos/integración).
 
 | Capa / disponibilidad | Útil buenas (€/año) | C1. Rechazos y destr. (€/año) | C2. Averías `1−A_T` (€/año) | C3. Unidades > techo VDI (€/año) | C4. Holgura y redondeo (€/año) | Subactividad total (€/año) | % ocioso |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Base estricto · VDI (`0,996`) | 1.645.784,17 | 18.986,88 | 7.247,73 | 251.628,26 | 139.912,38 | 417.775,25 | 20,25 % |
-| Base estricto · ZF (`0,980`) | 1.645.784,17 | 18.986,88 | 36.238,62 | 251.628,26 | 110.921,49 | 417.775,25 | 20,25 % |
-| Con compl./integr. mín. · VDI | 1.835.341,70 | 21.173,73 | 8.052,26 | 269.601,44 | 148.500,16 | 447.327,59 | 19,60 % |
-| Con compl./integr. máx. · VDI | 1.857.204,60 | 21.425,95 | 8.150,79 | 271.664,01 | 150.915,23 | 452.155,98 | 19,58 % |
+| Base estricto · VDI (`0,996`) | 1.645.784,17 | 18.986,88 | 7.247,73 | 264.227,66 | 139.912,38 | 430.374,65 | 20,73 % |
+| Base estricto · ZF (`0,980`) | 1.645.784,17 | 18.986,88 | 36.238,62 | 264.227,66 | 110.921,49 | 430.374,65 | 20,73 % |
+| Con compl./integr. mín. · VDI | 1.835.341,70 | 21.173,73 | 8.052,26 | 285.803,21 | 148.500,16 | 463.529,36 | 20,16 % |
+| Con compl./integr. máx. · VDI | 1.857.204,61 | 21.425,95 | 8.150,79 | 288.223,44 | 150.915,21 | 468.715,39 | 20,15 % |
 
-  Las unidades sobre el techo VDI agregado (`C3`, `6` máquinas: `4` VMC en
-  `CUL-01` por redondeo por etapa `8+19+18` y reserva, `1` en `OP-90` y `1` en
-  `OP-130` como reserva `N−1`) explican el `60,23 %` de la subactividad base
-  (`176.436,11 €/año` en `OP-90`, `69.117,60` en `CUL-01` y `6.074,55` en
-  `OP-130`; en los escenarios con complementos, `CUL-01` valora sus `4` unidades
+  Las unidades sobre el techo VDI agregado (`C3`, `7` máquinas: `4` VMC en
+  `CUL-01` por redondeo por etapa `8+19+18` y reserva, `1` en `OP-20`,
+  `1` en `OP-90` y `1` en `OP-130` como reserva `N−1`) explican el `61,39 %` de la subactividad base
+  (`176.436,11 €/año` en `OP-90`, `69.117,60` en `CUL-01`, `12.599,40` en
+  `OP-20` y `6.074,55` en `OP-130`; en los escenarios con complementos, `CUL-01` valora sus `4` unidades
   al coste medio ponderado de las `45` VMC). En el contraste DES largo
   (`contraste-disponibilidad-estocastica-largo.json`, ventana `9.000–18.000`),
   `A980_ZF` pasa de `87,08` a `301,75` fallos y de `0,05` a `24,16 h` de espera
@@ -653,7 +655,7 @@ en `/consolidacion/base_estricto_equipos` y los extremos conjuntos en
   `0,1177 €/kWh`, `−27,84 %`). El consumo de esas cargas se estima aparte en los
   [costes complementarios](#costes-complementarios-del-cierre).
 - **Solapamientos en preformas (Bloque 1) y efecto del Hito 1 (`+307` preformas):**
-  la capa de preformas supone el **`89,32 %`** del total consolidado de planta, el cociente de `capa_1_preformas` sobre `fabricacion_en_planta_total`. En
+  la capa de preformas supone el **`89,31 %`** del total consolidado de planta, el cociente de `capa_1_preformas` sobre `fabricacion_en_planta_total`. En
   cigüeñal, a partir del desglose conciliado de `calcular_costes_preformas.py`,
   el `+QT` presupuestado aparte representa **`5.650.443,82 €/año`**
   (`18,83 €/pieza buena`) y los servicios totales de origen (`+QT + 3.1 + MT/UT`)
@@ -672,10 +674,10 @@ en `/consolidacion/base_estricto_equipos` y los extremos conjuntos en
 - **Opciones condicionadas, fiscales y exclusiones sin coste cero:**
   el puente `4.2a` (`37` uds) añade `52.736,49 €/año` sin placa (`64.996,04–66.732,81 €/año`
   con placa); `OP-95` condicional añadiría `88.586,89 €` CAPEX / `10.630,43 €/año`
-  (`8,07 M INR`); activar `OP-20-RES` suma `12.599,40 €/año`; en fiscalidad de
-  equipos base `4.2a + 4.2b` (`2.066.211,90 €/año` al `12 %`), pasar a `18` años
-  LIS reduce en `1.109.632,31 €/año` (`956.579,59 €/año`) y el multi-turno
-  `RD 634/2015` (`56/225`) elevaría `+2.219.264,65 €/año` (`4.285.476,55 €/año`,
+  (`8,07 M INR`); en fiscalidad de
+  equipos base `4.2a + 4.2b` (`2.078.811,30 €/año` al `12 %`), pasar a `18` años
+  LIS reduce en `1.116.398,66 €/año` (`962.412,64 €/año`) y el multi-turno
+  `RD 634/2015` (`56/225`) elevaría `+2.232.797,34 €/año` (`4.311.608,64 €/año`,
   sujeto a uso habitual > 1 turno y exclusión de uso continuado). Para el
   coste de las reservas se usa el escenario `cov4` del cierre. Siguen
   excluidos los portes externos,
@@ -732,7 +734,7 @@ esperadas con `η` (`eur_pieza_buena/informativo_esperadas_eta`, con las
 cantidades en `/criterio_entrega/buenas_esperadas_eta_por_familia`). Importes
 anuales y unitarios por caso:
 
-- `cierre_cov4_base` estima **`111.424.191,41 €/año`** con `291` personas en
+- `cierre_cov4_base` estima **`111.554.235,90 €/año`** con `295` personas en
   nómina (`/tabla_comparativa_eur_pieza_buena/0`). El refuerzo de mantenimiento
   añade `90.844,98 €/año` respecto a la base de comparación
   (`/puente_desde_base_307/pasos_puente/4_refuerzo_mantenimiento_cov4`).
@@ -744,7 +746,7 @@ anuales y unitarios por caso:
   [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol). La
   reserva del escenario ampliado, previa a los
   [relevistas de pausa](dimensionado-plantilla.md#relevistas-de-pausa),
-  eleva la nómina a `312` personas y añade
+  eleva la nómina a `316` personas y añade
   **`597.674,28 €/año`** al cierre base. En las seis trayectorias con bajas
   del calendario de oleadas se entregaban los cupos con entre `46,68` y
   `52,38 h` de margen (`/criterio_entrega/contraste_con_bajas` y
@@ -799,12 +801,12 @@ El coste del traslado se imputa a `comun_planta`. En el reparto adoptado,
 - **Partidas condicionadas, no sumadas**
   (`/modificaciones_y_condicionadas/partidas_condicionadas_aparte_no_sumadas`):
   puente `4.2a` (`puente_4_2a_37_uds`), `OP-95`
-  (`op95_superacabado_condicional`), `OP-20-RES` (`op20_res_reserva`), desembolso
+  (`op95_superacabado_condicional`), desembolso
   inicial de `MODUS` y curso (`software_y_curso_modus_sup03`) y patio oeste con
   vial según CAD (`patio_oeste_y_vial_pci_cad_orientativo`), que no se añade sin
   recalcular la unión con la urbanización de `4.1`.
 - **Ocupación directa medida.** `/ocupacion_laboral_medida` reparte la nómina
-  directa entre trabajo manual, marchas, pausas y disponibilidad con los seis
+  directa de la base `4+2` medida (`7.200.552,04 €`) entre trabajo manual, marchas, pausas y disponibilidad con los seis
   casos sin bajas de `cov4`, relevo de `CUL-03`, cuatro zonas de cigüeñal y
   buffers finitos. El tiempo manual incluye el reglaje automático cuando el
   DES lo modela como manual. La disponibilidad incluye espera de
@@ -884,6 +886,17 @@ conductores por turno.
   ([Banco de España, serie BE_25_7.4](https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/be2507.csv)),
   cuyos últimos meses son provisionales. Se amortizan al mismo `10 %` anual que los
   muelles de `4.1`. No se ha encontrado un precio comprobable de garita con aseo.
+
+**Plus de domingos y festivos** (`/partidas/plus_domingos_festivos`). La
+[semana de domingo a viernes](dimensionado-plantilla.md#cuadrante-anual-por-rol)
+trabaja 2 h dentro de cada domingo o festivo de apertura. El
+[convenio del metal de Cuenca, art. 13](https://www.asprometal.es/convenios_colectivos/16/582-ConvenioCuenca2025-2028.pdf)
+fija `50 €` al mes cuando el calendario a turnos incluye domingos o festivos. No
+aclara si basta con dos horas, así que se paga a toda la plantilla a turnos, los
+12 meses y con cotización. La nocturnidad de esas horas ya estaba en la nómina.
+Aquí se valora la nómina de `cov4`. El resto de la plantilla a turnos se añade en
+el cierre P08 (`ajuste_plus_domingos_festivos`). Las reservas opcionales de
+relevistas y mandos no lo incluyen.
 
 **Formación** (`/partidas/formacion`). El gasto anual toma los gastos en formación
 profesional por trabajador del CNAE 29 en la
@@ -1078,13 +1091,12 @@ Precios unitarios de referencia sin IVA, consultados el 19 de diciembre de 2026.
 
 Las partidas de CYPE estiman costes directos. Quedan fuera las redes de
 fontanería y ventilación, las divisiones, los acabados y las adaptaciones
-accesibles. El importe de **`22.621,86 €`** en el caso tripulado con relevo
-compartido de almacén (`126` taquillas `20.790,00 €` + aparatos sanitarios
-`1.831,86 €`) y la reasignación interna de `15,3 m²` (`9,3 m²` en automático
-de dos conductores) corresponden al **escenario conservador condicionado al
-criterio estático INSST** (`n = 142`: `20` duchas, `11` inodoros, `4` urinarios
-y `18` lavabos), coherente con [distribución en planta](distribucion-planta.md#vestuarios-espera-y-superficie);
-con la punta simultánea de ocho grupos sin solape (`14 <= 16` duchas) el
+accesibles. El importe de **`24.335,30 €`** en el caso tripulado con relevo
+compartido de almacén (`130` taquillas `21.450,00 €` + aparatos sanitarios
+`2.885,30 €`) corresponde al **escenario conservador condicionado al
+criterio estático INSST** (`n = 143`: `21` duchas, `12` inodoros, `5` urinarios
+y `19` lavabos), coherente con [distribución en planta](distribucion-planta.md#vestuarios-espera-y-superficie);
+con la punta simultánea de ocho grupos sin solape (`paso 8`, `14 <= 16` duchas) el
 déficit se limita a mobiliario (taquillas). Ambas lecturas dependen del
 relevo en ocho grupos y del reparto interior. Se mantiene la envolvente
 sin presupuestar una ampliación ni dar por resueltas las maniobras de almacén.
@@ -1099,10 +1111,13 @@ dotaciones de manutención con limpieza propia o externa.
 
 **Referencia presupuestaria cerrada.** Con transporte horizontal automatizado
 común (`18` AGV/AMR físicos: `14` activos + `4` en reserva física `N+1`), retráctiles de almacén tripuladas (`2` ENT + `2` PT + `1`
-reserva física, relevo compartido) y limpieza externa, la estimación parcial
-cerrada en P08 es de **120.503.866,23 €/año** para **522 personas propias**
+reserva física, relevo compartido), reparto `4+3` en cigüeñal (`80` directos/turno) y limpieza externa, la estimación parcial
+cerrada en P08 es de **121.041.576,14 €/año** para **526 personas propias**
 (`/casos/tripulado_2_residuales_4_almacen_externa`, claves
-`total_eur_ano` y `plantilla_propia`). Las cinco retráctiles autónomas
+`total_eur_ano` y `plantilla_propia`; `+123.414,33 €/año` y `+4` personas frente
+a la base previa `4+2` de `120.918.161,81 €/año` y `522` personas, incluyendo
+nómina de cigüeñal `52 → 56`, plus de domingos/festivos, formación y herramienta
+de corte). Las cinco retráctiles autónomas
 (`ALM_5N_RETRACTIL`) quedan como alternativa sin cotización por no haberse
 consultado a fabricantes; los umbrales de sobrecoste de P05 (`6.009.874 €` con
 dos conductores residuales / `4.816.246 €` con tres) se conservan como
@@ -1138,7 +1153,8 @@ suman una vez las partidas de `pasos_eur_ano` del caso.
    adicional que admite la opción de menor importe antes de igualar a la otra,
    sumando amortización y diferencias recurrentes. El [umbral de P05](costes-manutencion.md)
    compara con relevo compartido y tiene otra base de cálculo.
-4. Se suman los complementos y se ajusta la formación anual a la nómina propia.
+4. Se suman los complementos y se ajustan la formación anual a la nómina propia y
+   el plus de domingos y festivos a la plantilla a turnos.
    `sensibilidad_complementos_total_eur_ano` varía esas partidas manteniendo
    fijo el resto. La energía y los recambios conservan la referencia anterior.
    Los consumos por ciclo y recarga disponen de acotación pública informativa
@@ -1157,20 +1173,33 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
 
 **Alcance explícito de costes (qué entra, qué es informativo y qué queda fuera sin coste cero).**
 
-- *Incluido en el total P08 (`120.503.866,23 €/año`, `522` personas propias):*
-  preformas con cupos de cierre, laboral de taller (`cov4`), relevistas de
+- *Incluido en el total P08 (`121.041.576,14 €/año`, `526` personas propias):*
+  preformas con cupos de cierre, laboral de taller (`cov4`, con reparto `4+3` en
+  cigüeñal y `80` directos/turno), relevistas de
   pausa, `10` mandos/turno, ingeniería base (`16`), servicios diurnos (`12`) y
   limpieza externa, energía parcial, fábrica/maquinaria/estanterías/flota
   común + `5` retráctiles tripuladas, mantenimiento externo/consumibles y
-  complementos (garita 24 h, formación anual ajustada, recambios, herramienta,
-  retirada de baños, calibración y energía restante estimada).
+  complementos (garita 24 h, formación anual ajustada, plus de domingos y festivos, recambios, herramienta,
+  retirada de baños, calibración y energía restante estimada; base de complementos `2.298.960,02 €/año`).
 - *Referencias públicas informativas y sensibilidades (no sumadas al total):*
   energía por ciclo VDI 2198/Eurostat (`~0,22–0,23 €/h` autónoma frente a
   `~0,46–0,68 €/h` tripulada en banda IC `X_VAT`), catering de visitas
   (`5,00–7,50 €/persona`), prevención especializada
-  (`prevencion_externa_sensibilidad_eur_ano`, `65.145,60 €/año`), equipamiento
-  adicional de `SUP-08`/P07 sin amortizar (`22.621,86 €` en tripulado),
-  formación inicial única y carga temporal de arranque de ingeniería.
+  (`prevencion_externa_sensibilidad_eur_ano`, `65.644,80 €/año`), equipamiento
+  adicional de `SUP-08`/P07 sin amortizar (`24.335,30 €` en tripulado),
+  **dos plumas giratorias de columna de `250 kg` con polipasto eléctrico para
+  `OP-30/40/50`** (orden de magnitud Nivel 3: **`17.734,00 €`** sin IVA de
+  inversión base, **`2.128,08 €/año`** al `12 %` LIS, a partir de
+  [`8.867 €` sin IVA](https://www.jungheinrich-profishop.es/p/grua-giratoria-vetter-incl-polipasto-de-cadena-electrico-liftket-version-de-columna-290275-233200)
+  por una pluma Vetter de `250 kg` y brazo de `3,895 m`; faltan el sobrecoste
+  por mayor altura de columna y alcance de `5,0 m`, el montaje/anclaje en solera
+  y la confirmación del peso de la fresa por el fabricante), **existencias
+  adicionales de preformas en `ALM-ENT`** tras el traslado en principio de
+  vacíos a `ALM-PT` (`118.000–157.000 €` para la estimación inicial de `30–40`
+  bastidores/familia; cubrir ambos cortes de `48 h` sin pérdida requeriría
+  `~114` bastidores/familia, orden de magnitud **`~448.000 €`** a precios base,
+  o `~123` bajo `S4`, pendiente de recalcular el balance de reposición y la
+  carga de retráctiles), formación inicial única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
   y cunas específicas de culata, implantación/obra/integración específica P06,
@@ -1182,7 +1211,7 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   mixta de relevistas (`201.046 €/año`) y las `+4` personas de reserva de
   mandos (`129.462 €/año`) para bajar los huecos por debajo del `5 %` quedan
   documentadas como opciones de refuerzo/sensibilidad fuera de la nómina base
-  cerrada de P08 (`522` personas propias; `501` en la alternativa automática no
+  cerrada de P08 (`526` personas propias; `505` en la alternativa automática no
   adoptada).
 
 **Inversión y arranque.** `dotacion_p07_inversion_eur` recoge el equipamiento
@@ -1268,7 +1297,7 @@ lo que no tiene precio público figura como exclusión sin coste cero y no queda
    por familia y `9` indirectos en bolsa de planta), cerrando el corte
    de mantenimiento propio frente a las `4.844,0 h/año` fuera de turno
    (valoradas en `4.4`).
-4. **Bloque 4.2a — Maquinaria CNC general:** base de 51 máquinas y complementos de Nivel 3 conciliados. El puente queda fuera del total parcial.
+4. **Bloque 4.2a — Maquinaria CNC general:** base de 52 máquinas, con la reserva `OP-20-RES`, y complementos de Nivel 3 conciliados. El puente queda fuera del total parcial.
 5. **Bloque 4.3 — Estanterías y manutención interna:** **cerrado** (`2026-12-12`) como base parcial de Nivel 3. Lo que no tiene tarifa pública queda fuera del total y no sigue abierto. El parque tripulado físico no está dimensionado en el dato dueño, así que no se resta ni se deja pendiente. El saldo parcial no acredita la rentabilidad de la automatización.
 6. **Bloque 4.2b — Maquinaria especial y auxiliares:** valoración parcial de 28 equipos, cuatro auxiliares iniciales, seis medios de SUP-03 y servicios de integración. Las exclusiones y sensibilidades figuran en el bloque.
 7. **Bloque 3 — Energía:** referencia parcial cuantificada (`2026-12-12`) sobre

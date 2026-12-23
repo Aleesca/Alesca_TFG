@@ -65,6 +65,7 @@ def resumir(trayectoria):
                 "bloqueo_cul01_a_h",
                 "bloqueo_cul01_bruto_h",
                 "espera_alm_ent_max",
+                "espera_alm_ent_max_por_familia",
                 "picos_plazas",
                 "picos_nodos_culata",
                 "detalle_culata_h",

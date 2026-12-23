@@ -3,15 +3,19 @@
 Cruza las colas horarias de las trayectorias anuales en cobertura continua con las
 entregas del DES de muelles y la liberación de calidad, comprobando cada año contra
 ``plazo-cobertura-continua-u45.json`` y publicando en
-``reposicion-cobertura-continua-u45.json``. Con ``--rehacer`` repite trayectorias y
-cortes; con ``--cortes``, solo los cortes de suministro. El registro histórico de
-oleadas ``reposicion-u45.json`` permanece congelado y no admite escritura.
+``reposicion-consumo-real-u45.json``. Con ``--rehacer`` repite trayectorias y
+cortes; con ``--cortes``, solo los cortes de suministro. ``--criticas`` repite el balance con las
+colas mayores de ``cierre-limitaciones-u45.json`` y con los respaldos de ``OP-20`` y ``TAP-03``,
+en ``reposicion-colas-criticas-u45.json``. Los registros anteriores
+``reposicion-u45.json`` (oleadas) y ``reposicion-cobertura-continua-u45.json`` (pedido al
+takt, sin contar la cola) quedan congelados y no se escriben.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_reposicion_u45.py
 """
 
 import argparse
+import bisect
 import math
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -26,10 +30,13 @@ import reparto_u45 as diseno
 import validar_plazo_cobertura_continua_u45 as continua
 import validar_plazo_reparto_u45 as plazo
 
-DESTINO = "data/fabricacion/resultados/reposicion-u45.json"
-DESTINO_CONTINUA = "data/fabricacion/resultados/reposicion-cobertura-continua-u45.json"
+DESTINO = "data/fabricacion/resultados/reposicion-consumo-real-u45.json"
+DESTINO_CRITICAS = "data/fabricacion/resultados/reposicion-colas-criticas-u45.json"
+CIERRE = "data/fabricacion/resultados/cierre-limitaciones-u45.json"
 # Tramo ALM-ENT -> primera máquina de cada familia en el piloto.
 COLAS = {"culata": ("CUL", 1, 1), "tapa": ("TAP", 1, 1), "cigüeñal": ("CIG", 1, 1)}
+# La entrada de TAP-01 no tiene plazas en el modelo: lo que espera ante ella sigue en ALM-ENT.
+ESPERA_EN_MAQUINA = {("TAP", 1, 1): "centro_tapa"}
 MIN_DIA = muelles.JORNADA_MIN
 REPLICAS = muelles.REPLICAS_BASE
 PIEZAS = plazo.espacio()["piezas_por_bastidor"]
@@ -40,10 +47,7 @@ CARGA_DES = 22
 # Plazo supuesto entre autorizar un envío y su cita, y entre descargarlo y liberarlo.
 AVISO_H = 8
 LIBERACION_H = 4
-# Tras un corte, cada familia descarga un camión retenido cada 3 h además de sus citas:
-# 8 retenidos y 5 citados por cada 8 h caben en dos puertas con unos 70 min por visita.
-PASO_RETENIDOS_MIN = 180
-PRIMERA_DESCARGA_MIN = 60
+PUERTAS_IN = 2
 # Una recuperación termina cuando la diferencia con la trayectoria sin corte no supera estos bastidores.
 TOLERANCIA_RECUPERACION = 2
 # Cortes de admisión sin recuperar para contrastar el margen de plazo, siempre con bajas.
@@ -51,14 +55,21 @@ TOLERANCIA_RECUPERACION = 2
 CORTE_PLAZO = ((30, 36),)
 # Solo en la combinación con menor margen: el mismo corte en j200 y dos de 25 h (48 h sin camiones cada uno).
 CORTES_PEOR = (((200, 36),), ((30, 25), (200, 25)))
-CORTES_H = range(20, 29)
-# Horas sin camiones cuya admisión perdida se publica con la trayectoria crítica en S4.
-SIN_CAMIONES_H = (36, 48, 60)
+# Horas sin camiones que se barren; empieza por debajo de cualquier rotura para no recortar la autonomía.
+HORAS_CORTE = range(10, 73)
 # Reserva de ALM-ENT: entregas canceladas por el proveedor y cortes de camiones repetidos.
 # Cada caso da las horas del primer corte y, si hay segundo, las jornadas entre inicios y sus horas.
 JORNADA_CANCELACION = 60
 CANCELACIONES = ((12,), (24,), (24, 10, 24), (24, 30, 24), (24, 90, 24))
 SEPARACIONES_RETENIDOS_H = (12, 24, 48)
+# Paradas (h) de las máquinas únicas OP-20 y TAP-03 con las que se comprueba el espacio de ALM-ENT.
+AVERIAS_H = (24, 48)
+# Horas hasta que trabaja el respaldo: OP-20-RES o el lavado de tapa en CUL-03. Es un requisito.
+CAMBIO_RESPALDO_H = 8
+PLAZO_59 = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-u45.json"
+RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
+RUTA_CIG = "results/fabricacion/ruta-tiempos-ciguenal.json"
+ESTRES = muelles.ESCENARIOS[-1]
 
 
 class MotorConCola(ajuste.piloto.MotorPiloto):
@@ -71,23 +82,58 @@ class MotorConCola(ajuste.piloto.MotorPiloto):
         self.cola_hora = {clave: {} for clave in COLAS.values()}
         MotorConCola.ultimo = self
 
+    def _en_espera(self, clave):
+        maquina = ESPERA_EN_MAQUINA.get(clave)
+        return len(self.colas[clave]) + (self.recursos[maquina].esperando() if maquina else 0)
+
     def _anotar(self, clave, antes):
         if clave in self.cola_hora:
             # El valor anterior cubre también las horas sin cambios desde el último registro.
             registro, hora = self.cola_hora[clave], int(self.ahora // 3600)
             for h in range(max(registro, default=hora) + 1, hora + 1):
                 registro[h] = antes
-            registro[hora] = max(registro.get(hora, 0), antes, len(self.colas[clave]))
+            registro[hora] = max(registro.get(hora, 0), antes, self._en_espera(clave))
 
     def _encolar_tramo(self, clave, identificador, instante):
-        antes = len(self.colas[clave])
+        antes = self._en_espera(clave)
         super()._encolar_tramo(clave, identificador, instante)
         self._anotar(clave, antes)
 
     def _despachar(self, clave, carga):
-        antes = len(self.colas[clave])
+        antes = self._en_espera(clave)
         super()._despachar(clave, carga)
         self._anotar(clave, antes)
+
+    def _encolar(self, recurso, piezas_ciclo, familia, identificador, paso, lista_desde):
+        clave = (familia, paso, 1)
+        anotar = ESPERA_EN_MAQUINA.get(clave) == recurso.nombre
+        antes = self._en_espera(clave) if anotar else 0
+        super()._encolar(recurso, piezas_ciclo, familia, identificador, paso, lista_desde)
+        if anotar:
+            self._anotar(clave, antes)
+
+    def _arrancar(self, nombre):
+        claves = [c for c, maquina in ESPERA_EN_MAQUINA.items() if maquina == nombre]
+        antes = [self._en_espera(c) for c in claves]
+        super()._arrancar(nombre)
+        for clave, n in zip(claves, antes, strict=True):
+            self._anotar(clave, n)
+
+
+def cola_horaria(motor):
+    """Serie horaria productiva de piezas en espera en ALM-ENT por familia, como texto."""
+    ci, re = (int(s / 3600) for s in ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"])
+    colas = {}
+    for familia, tramo in COLAS.items():
+        serie = [0] * int(ajuste.HORAS)
+        for h, piezas in motor.cola_hora[tramo].items():
+            # El vaciado de agosto se suma a la última hora productiva previa.
+            h = h if h < ci else max(ci - 1, h - (re - ci))
+            if h < len(serie):
+                serie[h] = max(serie[h], piezas)
+        # Texto único por serie: como lista ocuparía una fila del almacén por hora.
+        colas[familia] = " ".join(map(str, serie))
+    return colas
 
 
 def trayectoria(tarea, **cambios):
@@ -99,17 +145,7 @@ def trayectoria(tarea, **cambios):
         clave, fila = plazo.simular(tarea, **cambios)
     finally:
         ajuste.piloto.MotorPiloto = motor
-    ci, re = (int(s / 3600) for s in ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"])
-    colas = {}
-    for familia, tramo in COLAS.items():
-        serie = [0] * int(ajuste.HORAS)
-        for h, piezas in MotorConCola.ultimo.cola_hora[tramo].items():
-            # El vaciado de agosto se suma a la última hora productiva previa.
-            h = h if h < ci else max(ci - 1, h - (re - ci))
-            if h < len(serie):
-                serie[h] = max(serie[h], piezas)
-        # Texto único por serie: como lista ocuparía una fila del almacén por hora.
-        colas[familia] = " ".join(map(str, serie))
+    colas = cola_horaria(MotorConCola.ultimo)
     return clave, fila, {"duracion_s": time.perf_counter() - inicio, "cola_horaria_piezas": colas}
 
 
@@ -158,8 +194,8 @@ def _comprobar_continua(filas):
 
 
 def rehacer(*, solo_cortes=False):
-    """Repite trayectorias y cortes en cobertura continua sobre ``DESTINO_CONTINUA``."""
-    guardadas = datos.load(DESTINO_CONTINUA, pointer="/trayectorias") if solo_cortes else None
+    """Repite trayectorias y cortes en cobertura continua sobre ``DESTINO``."""
+    guardadas = datos.load(DESTINO, pointer="/trayectorias") if solo_cortes else None
     faltan = [] if solo_cortes else _tareas_trayectorias()
     inicio = time.perf_counter()
     with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
@@ -319,33 +355,48 @@ def retrasos_descarga():
     return salida
 
 
-def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None):
+def _pedido(nivel, posicion, carga_max):
+    """Bastidores que se autorizan: lo que falta hasta ``nivel``, sin pasar de un camión."""
+    return int(max(0, min(nivel - posicion, carga_max)))
+
+
+def _descarga_extra(cantidad):
+    """Minutos de descarga añadidos por los bastidores que pasan de ``CARGA_DES``."""
+    return max(0, cantidad - CARGA_DES) / CARGA_DES * muelles.MANIP_IN_MIN
+
+
+def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, contar_cola=True):
     """Sigue los bastidores de una familia minuto a minuto durante el año productivo.
 
     Cada envío repone, hasta ``carga_max`` (``CARGA_MAX`` por omisión), lo que falta para que
     las existencias sin admitir más lo comprometido lleguen a ``nivel``. Un envío de más de
     ``CARGA_DES`` bastidores alarga su descarga en proporción a ``MANIP_IN_MIN``.
+
+    Se repone el consumo real: lo admitido que aún espera en ALM-ENT sigue contando como
+    existencia. Sin ``contar_cola`` se pide al ritmo de admisión y una cola larga se suma a
+    ``nivel``, como ocurre con los envíos que ya son firmes durante una avería.
     """
     carga_max = CARGA_MAX if carga_max is None else carga_max
     n = len(cola_h) * 60
     inicial = nivel if inicial is None else inicial
     admitidos = (np.arange(n) / (60 * PIEZAS / diseno.CADENCIA)).astype(int) + 1
     espera = np.repeat(-(-np.asarray(cola_h) // PIEZAS), 60)
+    vaciados = admitidos - espera
+    consumidos = vaciados if contar_cola else admitidos
     citas = entregas[:, 0]
     pedido, cantidades = 0, []
     for t in (citas - aviso_h * 60).astype(int):
-        posicion = inicial + pedido - (admitidos[t] if t >= 0 else 0)
-        cantidades.append(int(np.clip(nivel - posicion, 0, carga_max)))
+        posicion = inicial + pedido - (consumidos[t] if t >= 0 else 0)
+        cantidades.append(_pedido(nivel, posicion, carga_max))
         pedido += cantidades[-1]
     cantidades = np.array(cantidades)
-    descargas = entregas.sum(axis=1) + np.maximum(0, cantidades - CARGA_DES) / CARGA_DES * muelles.MANIP_IN_MIN
+    descargas = entregas.sum(axis=1) + np.array([_descarga_extra(c) for c in cantidades])
 
     def acumular(instantes, valores):
         serie = np.zeros(n + 1, dtype=int)
         np.add.at(serie, np.clip(np.ceil(instantes), 0, n).astype(int), valores)
         return np.cumsum(serie)[:n]
 
-    vaciados = admitidos - espera
     # Cada camión devuelve tantos vacíos como llenos trae y los que quedaron pendientes.
     devueltos, debidos, retirados = 0, 0, []
     orden = np.argsort(descargas, kind="stable")
@@ -354,50 +405,16 @@ def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None):
         listos = vaciados[int(descargas[i])] if descargas[i] < n else 0
         retirados.append(max(0, min(CARGA_MAX, debidos - devueltos, int(listos) - devueltos)))
         devueltos += retirados[-1]
-    llenos = inicial + acumular(descargas, cantidades) - admitidos + espera
+    llenos = inicial + acumular(descargas, cantidades) - vaciados
     return {
-        "liberados": inicial + acumular(descargas + LIBERACION_H * 60, cantidades) - admitidos,
+        "liberados": inicial + acumular(descargas + LIBERACION_H * 60, cantidades) - consumidos,
+        "consumidos": consumidos,
         "llenos": llenos,
         "cantidades": cantidades,
         "descargas": descargas,
         "ocupados": llenos + vaciados - acumular(descargas[orden], retirados),
+        "citas": citas,
     }
-
-
-def liberados_con_corte(base, horas, *, tras=None, primera_min=PRIMERA_DESCARGA_MIN):
-    """Mínimo liberado si las descargas se detienen ``horas``, empezando a cualquier hora entera del año.
-
-    ``tras=(separacion_h, horas)`` añade un segundo corte, ``separacion_h`` después del fin del primero.
-    Los envíos autorizados no cambian: solo se retrasa la liberación de los retenidos, que
-    descargan uno cada ``PASO_RETENIDOS_MIN``, el primero ``primera_min`` tras el corte. Los retenidos
-    por el primer corte que caen en el segundo se vuelven a retener.
-    """
-    cortes = [(0, horas)] if tras is None else [(0, horas), (horas + tras[0], tras[1])]
-    orden = np.argsort(base["descargas"])
-    descargas, cantidades = base["descargas"][orden], base["cantidades"][orden]
-    liberados = base["liberados"]
-    n, minimo = len(liberados), int(liberados.min())
-    largo = (cortes[-1][0] + cortes[-1][1]) * 60
-    for inicio in range(0, n - largo + 1, 60):
-        elegidos = slice(*np.searchsorted(descargas, (inicio, inicio + largo)))
-        antes, retirados = descargas[elegidos], cantidades[elegidos]
-        if not len(antes):
-            continue
-        despues = antes.copy()
-        for desde, duracion in cortes:
-            ini_c, fin_c = inicio + desde * 60, inicio + (desde + duracion) * 60
-            retenidos = np.flatnonzero((despues >= ini_c) & (despues < fin_c))
-            retenidos = retenidos[np.argsort(despues[retenidos], kind="stable")]
-            despues[retenidos] = fin_c + primera_min + PASO_RETENIDOS_MIN * np.arange(len(retenidos))
-        # Lo liberado solo baja entre reposiciones: basta mirar justo antes de cada una.
-        fin = int(np.ceil(despues.max() + LIBERACION_H * 60)) + 1
-        tramo = liberados[inicio : min(n, fin)].copy()
-        cambio = np.zeros(len(tramo) + 1, dtype=int)
-        for instantes, signo in ((antes, -1), (np.maximum(despues, antes), 1)):
-            posicion = np.clip(np.ceil(instantes + LIBERACION_H * 60).astype(int) - inicio, 0, len(tramo))
-            np.add.at(cambio, posicion, signo * retirados)
-        minimo = min(minimo, int((tramo + np.cumsum(cambio)[: len(tramo)]).min()))
-    return minimo
 
 
 def cancelar_entregas(entregas, cortes):
@@ -421,32 +438,224 @@ def visita_dos_puertas_min(escenario):
     return servicio * escenario.factor_servicio + 2 * escenario.maniobra_media_min
 
 
-def _autonomia(bases, **opciones):
-    """Mayor corte en horas sin rotura en ninguna familia y mínimo liberado de cada una hasta que se rompe."""
-    minimos, autonomia = {}, None
-    for horas in CORTES_H:
-        minimos[str(horas)] = {f: min(liberados_con_corte(b, horas, **opciones) for b in bases[f]) for f in bases}
-        if min(minimos[str(horas)].values()) < 0:
-            break
-        autonomia = horas
-    return {"autonomia_h": autonomia, "liberados_min": minimos}
+def preparar_puertas(bases, niveles):
+    """Camiones de las tres familias de una réplica en orden de llegada a las puertas de entrada.
+
+    ``bases`` da el ``balance`` sin corte de cada familia, que arranca en su nivel. Cada camión
+    llega a tiempo para terminar su descarga cuando la terminaba sin corte.
+    """
+    hasta_descarga = ESTRES.maniobra_media_min + ESTRES.factor_servicio * (
+        muelles.SETUP_MUELLE_MIN + muelles.MANIP_IN_MIN
+    )
+    visita = visita_dos_puertas_min(ESTRES)
+    camiones = []
+    for f, b in enumerate(bases.values()):
+        for cita, fin, cantidad in zip(b["citas"], b["descargas"], b["cantidades"], strict=True):
+            extra = _descarga_extra(cantidad)
+            camiones.append(
+                (float(fin) - hasta_descarga - extra, float(fin), int(cantidad), f, hasta_descarga + extra,
+                 visita + extra, float(cita))
+            )
+    camiones.sort()
+    # Bastidores descargados de cada familia antes de cada camión.
+    entregado = [[0] * len(bases)]
+    for _, _, cantidad, f, *_ in camiones:
+        entregado.append(list(entregado[-1]))
+        entregado[-1][f] += cantidad
+    return {
+        "camiones": camiones,
+        "llegadas": [c[0] for c in camiones],
+        "citas": sorted((c[6], k) for k, c in enumerate(camiones)),
+        "entregado": entregado,
+        "nivel": [niveles[f] for f in bases],
+        "minimo": [int(b["liberados"].min()) for b in bases.values()],
+        "consumidos": [b["consumidos"].tolist() for b in bases.values()],
+        "n": len(next(iter(bases.values()))["liberados"]),
+    }
+
+
+def _liberados(puertas, f, entregado, fin):
+    """Bastidores liberados de la familia justo antes de liberar una descarga que acaba en ``fin``."""
+    minuto = min(math.ceil(fin + LIBERACION_H * 60), puertas["n"]) - 1
+    return puertas["nivel"][f] + entregado - puertas["consumidos"][f][minuto]
+
+
+def visitas_retenidos(puertas, cortes):
+    """Visitas a las puertas de entrada con camiones retenidos por los ``cortes`` ``(inicio_min, fin_min)``.
+
+    Los que iban a llegar en un corte llegan juntos a su fin y esperan con las citas normales a una
+    de las ``PUERTAS_IN`` puertas; durante un corte no entra ninguno, cada visita ocupa la puerta su
+    duración entera y entra primero la familia con menos bastidores descargados sin consumir. Da
+    ``(llegada, entrada, camion, descargado_antes, quedan_esperando)`` hasta que no queda cola.
+    """
+    camiones, total = puertas["camiones"], len(puertas["camiones"])
+
+    def sin_corte(t):
+        for desde, hasta in cortes:
+            if desde <= t < hasta:
+                t = hasta
+        return t
+
+    def llegada(k):
+        return sin_corte(camiones[k][0])
+
+    i = bisect.bisect_left(puertas["llegadas"], cortes[0][0])
+    entregado = list(puertas["entregado"][i])
+    previos = [c[0] + c[5] for c in camiones[max(0, i - PUERTAS_IN) : i]]
+    libres = sorted(previos + [0.0] * (PUERTAS_IN - len(previos)))
+    espera, j = [], i
+    while j < total or espera:
+        t = sin_corte(max(libres[0], llegada(espera[0] if espera else j)))
+        while j < total and llegada(j) <= t:
+            espera.append(j)
+            j += 1
+        elegido = 0
+        if len(espera) > 1:
+            minuto = min(int(t), puertas["n"] - 1)
+            existencias = [
+                n + e - c[minuto] for n, e, c in zip(puertas["nivel"], entregado, puertas["consumidos"], strict=True)
+            ]
+            elegido = min(range(len(espera)), key=[existencias[camiones[k][3]] for k in espera].__getitem__)
+        k = espera.pop(elegido)
+        _, _, cantidad, f, _, ocupa, _ = camiones[k]
+        libres[0] = t + ocupa
+        libres.sort()
+        yield llegada(k), t, camiones[k], entregado[f], bool(espera)
+        entregado[f] += cantidad
+        if j < total and not espera and llegada(j) >= max(libres[-1], cortes[-1][1]):
+            return
+
+
+def retener(puertas, cortes):
+    """Mínimo liberado por familia y horas tras el último corte hasta absorber la cola de camiones."""
+    minimo, ultimo_retraso = list(puertas["minimo"]), 0.0
+    for _, entrada, camion, descargado, quedan in visitas_retenidos(puertas, cortes):
+        f, fin = camion[3], entrada + camion[4]
+        minimo[f] = min(minimo[f], _liberados(puertas, f, descargado, fin))
+        if quedan:
+            ultimo_retraso = max(ultimo_retraso, fin + LIBERACION_H * 60 - cortes[-1][1])
+    return {"liberados_min": minimo, "recuperacion_h": ultimo_retraso / 60}
+
+
+def cancelar(puertas, cortes):
+    """Mínimo liberado por familia si se anulan las citas de los ``cortes``.
+
+    Los pedidos siguientes reponen lo que falta y cada camión conserva su hora.
+    """
+    anuladas = set()
+    for desde, hasta in cortes:
+        primero, ultimo = (bisect.bisect_left(puertas["citas"], (t,)) for t in (desde, hasta))
+        anuladas.update(k for _, k in puertas["citas"][primero:ultimo])
+    minimo = list(puertas["minimo"])
+    if not anuladas:
+        return {"liberados_min": minimo}
+    i, ultima = min(anuladas), max(anuladas)
+    pedido = list(puertas["entregado"][i])
+    for k in range(i, len(puertas["camiones"])):
+        if k in anuladas:
+            continue
+        _, fin, base, f, _, _, cita = puertas["camiones"][k]
+        aviso = cita - AVISO_H * 60
+        posicion = puertas["nivel"][f] + pedido[f] - (puertas["consumidos"][f][int(aviso)] if aviso >= 0 else 0)
+        cantidad = _pedido(puertas["nivel"][f], posicion, CARGA_MAX)
+        fin += _descarga_extra(cantidad) - _descarga_extra(base)
+        minimo[f] = min(minimo[f], _liberados(puertas, f, pedido[f], fin))
+        pedido[f] += cantidad
+        # Cuando lo pedido alcanza al plan sin corte, el resto del año ya no cambia.
+        if k > ultima and pedido == puertas["entregado"][k + 1]:
+            return {"liberados_min": minimo}
+    # Sin más entregas antes de acabar el año: cuenta lo que queda al cerrar.
+    for f, total in enumerate(puertas["entregado"][-1]):
+        if pedido[f] < total:
+            minimo[f] = min(minimo[f], puertas["nivel"][f] + pedido[f] - puertas["consumidos"][f][-1])
+    return {"liberados_min": minimo}
+
+
+def _peor(resultados):
+    """Menor liberado de cada familia y, con camiones retenidos, mayor recuperación."""
+    peor = {"liberados_min": [min(x) for x in zip(*(r["liberados_min"] for r in resultados), strict=True)]}
+    if "recuperacion_h" in resultados[0]:
+        peor["recuperacion_h"] = max(r["recuperacion_h"] for r in resultados)
+    return peor
+
+
+def barrer_cortes(puertas, horas, operacion=retener, *, tras=None):
+    """Peor resultado de ``operacion`` con cortes de ``horas`` empezando a cualquier hora entera del año.
+
+    ``tras=(separacion_h, horas)`` añade un segundo corte tras el fin del primero.
+    """
+    cortes = [(0, horas * 60)]
+    if tras is not None:
+        desde = (horas + tras[0]) * 60
+        cortes.append((desde, desde + tras[1] * 60))
+    inicios = range(0, puertas["n"] - cortes[-1][1] + 1, 60)
+    return _peor([operacion(puertas, [(i + a, i + b) for a, b in cortes]) for i in inicios])
+
+
+def _barrido_replica(entregas, cola, niveles):
+    """Todos los barridos de una réplica de muelles, para repartirlos entre procesos."""
+    puertas = preparar_puertas({f: balance(entregas[f], cola[f], niveles[f], AVISO_H) for f in COLAS}, niveles)
+    salida = {
+        (modo, h): barrer_cortes(puertas, h, operacion)
+        for modo, operacion in (("retenidos", retener), ("canceladas", cancelar))
+        for h in HORAS_CORTE
+    }
+    for sep in SEPARACIONES_RETENIDOS_H:
+        salida["dos_cortes", sep] = barrer_cortes(puertas, 24, tras=(sep, 24))
+    return salida
+
+
+def recuperacion_dos_puertas(descargas, cola, niveles, margen_h):
+    """Horas sin camiones toleradas y admisión perdida en S4 con la trayectoria crítica.
+
+    La admisión perdida es el peor déficit de bastidores liberados de cualquier familia en horas de
+    línea; ``horas_equivalentes_margen`` es el primer corte en que iguala ``margen_h``.
+    """
+    horas_por_bastidor = PIEZAS / diseno.CADENCIA
+    entregas = [{f: descargas[ESTRES.id, r, f] for f in COLAS} for r in range(REPLICAS)]
+    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
+        replicas = list(pool.map(partial(_barrido_replica, cola=cola, niveles=niveles), entregas))
+
+    def fila(clave):
+        r = _peor([replica[clave] for replica in replicas])
+        minimos = dict(zip(COLAS, r["liberados_min"], strict=True))
+        return r | {
+            "liberados_min": minimos,
+            "admision_perdida_h": max(0, -min(minimos.values())) * horas_por_bastidor,
+        }
+
+    modos = {}
+    for modo in ("retenidos", "canceladas"):
+        filas = {h: fila((modo, h)) for h in HORAS_CORTE}
+        rotura = next((h for h in HORAS_CORTE if min(filas[h]["liberados_min"].values()) < 0), HORAS_CORTE.stop)
+        modos[modo] = {
+            "autonomia_h": rotura - 1,
+            "horas_equivalentes_margen": next(
+                (h for h in HORAS_CORTE if filas[h]["admision_perdida_h"] >= margen_h), None
+            ),
+            "sin_camiones": {f"{h}h": filas[h] for h in HORAS_CORTE},
+        }
+    visita = visita_dos_puertas_min(ESTRES)
+    escenario = {
+        "visita_muelle_min": visita,
+        "ocupacion_puertas_citas": sum(v.flujo == "IN" for v in muelles.citas_dia())
+        * visita / (PUERTAS_IN * MIN_DIA),
+        **modos,
+        "dos_cortes_24h_retenidos": {f"{sep}h": fila(("dos_cortes", sep)) for sep in SEPARACIONES_RETENIDOS_H},
+    }
+    return {"puertas_entrada": PUERTAS_IN, "margen_semilla_critica_h": margen_h, "escenarios": {ESTRES.id: escenario}}
 
 
 def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
-    """Reserva de ALM-ENT con ``carga`` bastidores por camión como máximo, con las 24 réplicas de S4.
-
-    Camiones retenidos (autonomía, dos cortes seguidos) y entregas canceladas por el proveedor.
-    """
-    estres = muelles.ESCENARIOS[-1]
+    """Reserva de ALM-ENT con ``carga`` bastidores por camión ante entregas canceladas, en S4."""
     cola = colas[critica]
     bases = {
         f: [
-            balance(descargas[estres.id, r, f], cola[f], niveles[f], AVISO_H, carga_max=carga)
+            balance(descargas[ESTRES.id, r, f], cola[f], niveles[f], AVISO_H, carga_max=carga)
             for r in range(REPLICAS)
         ]
         for f in COLAS
     }
-    visita = visita_dos_puertas_min(estres)
     horas_por_bastidor = PIEZAS / diseno.CADENCIA
     canceladas = {}
     for horas, *segundo in CANCELACIONES:
@@ -458,7 +667,7 @@ def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
         for r in range(REPLICAS):
             familias = {}
             for f in COLAS:
-                c = balance(cancelar_entregas(descargas[estres.id, r, f], cortes), cola[f], niveles[f], AVISO_H, carga_max=carga)
+                c = balance(cancelar_entregas(descargas[ESTRES.id, r, f], cortes), cola[f], niveles[f], AVISO_H, carga_max=carga)
                 familias[f] = c
                 fin = int((cortes[-1][0] * MIN_DIA) + cortes[-1][1] * 60)
                 resultado[f]["liberados_min"].append(int(c["liberados"].min()))
@@ -476,24 +685,88 @@ def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
             for f, v in resultado.items()
         } | {"ocupados_max_conjunto": max(conjunta)}
     return {
-        "visita_muelle_min": visita,
+        "visita_muelle_min": visita_dos_puertas_min(ESTRES),
         "plan_ocupados_max_conjunto": max(
             conjunto(cola_k, AVISO_H, carga)["ocupados_max_conjunto"] for cola_k in colas.values()
         ),
-        "puertas_libres": _autonomia(bases),
-        "puertas_compartidas": _autonomia(bases, primera_min=PRIMERA_DESCARGA_MIN + visita),
-        "dos_cortes_24h_retenidos_liberados_min": {
-            f"{sep}h": {
-                f: min(liberados_con_corte(b, 24, tras=(sep, 24)) for b in bases[f]) for f in COLAS
-            }
-            for sep in SEPARACIONES_RETENIDOS_H
-        },
         "entregas_canceladas": canceladas,
     }
 
 
-def analizar(trayectorias, origen=plazo.DESTINO):
-    """Cruza las colas anuales con los muelles y barre el plazo de reposición."""
+def lavado_tapa_en_cul03(disponibilidad=None):
+    """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata.
+
+    Sin ``disponibilidad`` se usa la técnica de máquina del recuento de puestos.
+    """
+    recuento = datos.load(RECUENTO)
+    puestos = {p["recurso"]: p for p in recuento["puestos"]}
+    culata, tapa = puestos["lavadora_culata"], puestos["lavadora_tapa"]
+    if disponibilidad is None:
+        disponibilidad = recuento["disponibilidad_tecnica_maquina_vdi3423"]
+    ocupadas = diseno.CADENCIA * culata["residencia_equivalente_s_pieza"] / 3600
+    disponibles = culata["unidades_validadas_des"] * disponibilidad
+    necesarias = diseno.CADENCIA * tapa["residencia_equivalente_s_pieza"] / 3600
+    return min(1.0, (disponibles - ocupadas) / necesarias)
+
+
+def horas_perdidas(horas, respaldo):
+    """Producción perdida, en horas, si el respaldo cubre esa parte del flujo tras el cambio."""
+    return min(horas, CAMBIO_RESPALDO_H) + max(0, horas - CAMBIO_RESPALDO_H) * (1 - respaldo)
+
+
+def cola_averia(horas, residencia_s, respaldo=None):
+    """Cola horaria (pz) de una parada a mitad de año: crece al ritmo de admisión y se vacía con la capacidad sobrante."""
+    ritmo, inicio = diseno.CADENCIA, int(ajuste.HORAS / 2)
+    subida = ritmo * np.array([h if respaldo is None else horas_perdidas(h, respaldo) for h in range(1, horas + 1)])
+    pico = subida[-1]
+    baja = math.ceil(pico / (3600 / residencia_s - ritmo))
+    cola = np.zeros(int(ajuste.HORAS), dtype=int)
+    cola[inicio : inicio + horas] = subida
+    cola[inicio + horas : inicio + horas + baja] = np.linspace(pico, 0, baja)
+    return cola
+
+
+def averia_maquina_unica(descargas, niveles, huecos, respaldos=None):
+    """Posiciones de ALM-ENT en S4 con OP-20 o TAP-03 parados, según se reponga el consumo o ya sea firme.
+
+    ``respaldos`` da, por familia, la parte del flujo que cubre la máquina de respaldo.
+    """
+    puestos = {p["recurso"]: p for p in datos.load(RECUENTO, pointer="/puestos")}
+    operaciones = datos.load(RUTA_CIG, pointer="/operaciones")
+    residencias = {
+        "cigüeñal": next(o["ocupacion_maquina_s_pieza"] for o in operaciones if o["op"] == "OP-20"),
+        # La cola de tapa se forma ante TAP-01, que es más lento que TAP-03.
+        "tapa": puestos["centro_tapa"]["residencia_equivalente_s_pieza"]
+        / puestos["centro_tapa"]["unidades_validadas_des"],
+    }
+    vacia = np.zeros(int(ajuste.HORAS), dtype=int)
+    salida = {}
+    for familia, residencia in residencias.items():
+        for horas in AVERIAS_H:
+            averia = cola_averia(horas, residencia, respaldos[familia] if respaldos else None)
+            colas = {f: averia if f == familia else vacia for f in COLAS}
+            fila = {}
+            for modo, contar in (("consumo_real", True), ("envios_firmes", False)):
+                filas = [
+                    [
+                        balance(descargas[ESTRES.id, r, f], colas[f], niveles[f], AVISO_H, contar_cola=contar)
+                        for f in COLAS
+                    ]
+                    for r in range(REPLICAS)
+                ]
+                ocupados = max(int(sum(b["ocupados"] for b in x).max()) for x in filas)
+                fila[modo] = {
+                    "ocupados_max_conjunto": ocupados,
+                    "bastidores_sin_hueco": max(0, ocupados - huecos),
+                    "remolques_sin_hueco": math.ceil(max(0, ocupados - huecos) / CARGA_MAX),
+                    "llenos_min_familia": min(int(x[list(COLAS).index(familia)]["llenos"].min()) for x in filas),
+                }
+            salida[f"{familia}_{horas}h"] = fila
+    return salida
+
+
+def niveles_y_huecos(origen):
+    """Nivel de reposición por familia, posiciones de ALM-ENT para preformas y bastidores protegidos."""
     reserva = datos.load(origen, pointer="/reserva_culata")
     corrientes = {
         c["id"]: c["bastidores"]
@@ -511,31 +784,40 @@ def analizar(trayectorias, origen=plazo.DESTINO):
     huecos = datos.load(origen, pointer="/alm_ent/huecos_netos") - sum(
         n for c, n in corrientes.items() if c.startswith("vacios_terminado")
     )
-    descargas = retrasos_descarga()
-    colas = {
-        k: {f: [int(x) for x in serie.split()] for f, serie in c["cola_horaria_piezas"].items()}
-        for k, c in trayectorias["casos"].items()
-    }
+    return niveles, huecos, proteccion
 
-    def conjunto(cola, aviso_h, carga_max=None):
-        """Extremos de las tres familias a la vez en todas las réplicas de muelles."""
-        filas = []
-        for esc in muelles.ESCENARIOS:
-            for r in range(REPLICAS):
-                familias = {
-                    f: balance(descargas[esc.id, r, f], cola[f], niveles[f], aviso_h, carga_max=carga_max)
-                    for f in COLAS
+
+def leer_colas(caso):
+    """Colas horarias de un caso guardado, en piezas."""
+    return {f: [int(x) for x in serie.split()] for f, serie in caso["cola_horaria_piezas"].items()}
+
+
+def extremos_conjuntos(descargas, niveles, cola, aviso_h, carga_max=None):
+    """Extremos de las tres familias a la vez en todas las réplicas de muelles."""
+    filas = []
+    for esc in muelles.ESCENARIOS:
+        for r in range(REPLICAS):
+            familias = {
+                f: balance(descargas[esc.id, r, f], cola[f], niveles[f], aviso_h, carga_max=carga_max)
+                for f in COLAS
+            }
+            filas.append(
+                {f"liberados_min_{f}": int(b["liberados"].min()) for f, b in familias.items()}
+                | {f"ocupados_max_{f}": int(b["ocupados"].max()) for f, b in familias.items()}
+                | {
+                    "llenos_max_conjunto": int(sum(b["llenos"] for b in familias.values()).max()),
+                    "ocupados_max_conjunto": int(sum(b["ocupados"] for b in familias.values()).max()),
                 }
-                filas.append(
-                    {f"liberados_min_{f}": int(b["liberados"].min()) for f, b in familias.items()}
-                    | {f"ocupados_max_{f}": int(b["ocupados"].max()) for f, b in familias.items()}
-                    | {
-                        "llenos_max_conjunto": int(sum(b["llenos"] for b in familias.values()).max()),
-                        "ocupados_max_conjunto": int(sum(b["ocupados"] for b in familias.values()).max()),
-                    }
-                )
-        return {k: (min if "min" in k else max)(f[k] for f in filas) for k in filas[0]}
+            )
+    return {k: (min if "min" in k else max)(f[k] for f in filas) for k in filas[0]}
 
+
+def analizar(trayectorias, origen=plazo.DESTINO):
+    """Cruza las colas anuales con los muelles y barre el plazo de reposición."""
+    niveles, huecos, proteccion = niveles_y_huecos(origen)
+    descargas = retrasos_descarga()
+    conjunto = partial(extremos_conjuntos, descargas, niveles)
+    colas = {k: leer_colas(c) for k, c in trayectorias["casos"].items()}
     # Las mismas semillas con bajas contienen los picos de cola de culata y cigüeñal.
     critica = max(colas, key=lambda k: sum(max(serie) for serie in colas[k].values()))
     cola_culata, nivel = colas[critica]["culata"], niveles["culata"]
@@ -550,27 +832,9 @@ def analizar(trayectorias, origen=plazo.DESTINO):
         for esc in muelles.ESCENARIOS
     }
     estres = muelles.ESCENARIOS[-1].id
-    cortes, rearranque, sin_camiones = {}, {}, {str(h): {} for h in SIN_CAMIONES_H}
-    primera_min = PRIMERA_DESCARGA_MIN + visita_dos_puertas_min(muelles.ESCENARIOS[-1])
-    horas_por_bastidor = PIEZAS / diseno.CADENCIA
+    rearranque = {}
     for f in COLAS:
         entregas = [descargas[estres, r, f] for r in range(REPLICAS)]
-        bases = [balance(e, colas[critica][f], niveles[f], AVISO_H) for e in entregas]
-        cortes[f] = {
-            str(h): min(liberados_con_corte(b, h) for b in bases)
-            for h in CORTES_H
-        }
-        for h in SIN_CAMIONES_H:
-            retenidos = min(liberados_con_corte(b, h, primera_min=primera_min) for b in bases)
-            canceladas = min(
-                int(balance(cancelar_entregas(e, [(j, h)]), colas[critica][f], niveles[f], AVISO_H)["liberados"].min())
-                for e in entregas
-                for j in (CORTE_PLAZO[0][0], JORNADA_CANCELACION, CORTES_PEOR[0][0][0])
-            )
-            sin_camiones[str(h)][f] = {
-                "retenidos_puertas_compartidas_h": max(0, -retenidos) * horas_por_bastidor,
-                "entregas_canceladas_h": max(0, -canceladas) * horas_por_bastidor,
-            }
         series = [
             balance(e, colas[critica][f], niveles[f], AVISO_H, inicial=proteccion)["liberados"] for e in entregas
         ]
@@ -615,8 +879,10 @@ def analizar(trayectorias, origen=plazo.DESTINO):
             }
             for esc, fila in barrido.items()
         },
-        "liberados_min_por_corte_h": cortes,
-        "admision_perdida_sin_camiones_h": sin_camiones,
+        "recuperacion_dos_puertas": recuperacion_dos_puertas(
+            descargas, colas[critica], niveles, datos.load(PLAZO_59, pointer="/bloque_a_nominal_59/margen_critico_h")
+        ),
+        "averia_maquina_unica": averia_maquina_unica(descargas, niveles, huecos),
         "por_carga_camion": {
             str(carga): reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto)
             for carga in (CARGA_DES, CARGA_MAX)
@@ -628,19 +894,47 @@ def analizar(trayectorias, origen=plazo.DESTINO):
     }
 
 
+def analizar_criticas():
+    """Balance con las tres semillas de menos margen y averías con los respaldos adoptados."""
+    casos = {
+        clave: {"cola_horaria_piezas": c["cola_horaria_piezas"]}
+        for clave, c in datos.load(CIERRE, pointer="/casos").items()
+        if c["caso"]["ensayo"] == "referencia"
+    }
+    resultado = analizar({"casos": casos}, continua.DESTINO)
+    del resultado["trayectorias"]  # Las colas ya están en CIERRE.
+    hipotesis = resultado["hipotesis"]
+    respaldos = {"cigüeñal": 1.0, "tapa": lavado_tapa_en_cul03()}
+    resultado["averia_con_respaldo"] = {
+        "cambio_h": CAMBIO_RESPALDO_H,
+        "parte_cubierta": respaldos,
+        "horas_perdidas": {
+            f: {f"{h}h": horas_perdidas(h, parte) for h in AVERIAS_H} for f, parte in respaldos.items()
+        },
+        "casos": averia_maquina_unica(
+            retrasos_descarga(), hipotesis["nivel_bastidores"], hipotesis["huecos_para_preformas"], respaldos
+        ),
+    }
+    return resultado
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument("--rehacer", action="store_true")
     grupo.add_argument("--cortes", action="store_true")
+    grupo.add_argument("--criticas", action="store_true")
     parser.add_argument(
         "--continua",
         action="store_true",
         help="alias compatible; el régimen vigente opera siempre en cobertura continua",
     )
     args = parser.parse_args()
+    if args.criticas:
+        datos.save(DESTINO_CRITICAS, analizar_criticas(), ensure_ascii=False)
+        raise SystemExit
     if args.rehacer or args.cortes or args.continua:
         trayectorias = rehacer(solo_cortes=args.cortes and not args.continua)
     else:
-        trayectorias = datos.load(DESTINO_CONTINUA, pointer="/trayectorias")
-    datos.save(DESTINO_CONTINUA, analizar(trayectorias, continua.DESTINO), ensure_ascii=False)
+        trayectorias = datos.load(DESTINO, pointer="/trayectorias")
+    datos.save(DESTINO, analizar(trayectorias, continua.DESTINO), ensure_ascii=False)

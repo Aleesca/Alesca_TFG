@@ -204,6 +204,13 @@ el rechazo, siempre que se liberen enteros. El 1 % restante es un límite
 asignado al plazo, no un riesgo medido. Por eso el 95,03 % es un objetivo de
 diseño y la memoria no debe presentarlo como probabilidad obtenida.
 
+**Objetivo y evidencia del plazo.** El objetivo es liberar los cupos a tiempo en
+el 99 % de los años. Lo acreditado es menos: con 59 años simulados sin
+incumplimientos, al menos el 95,05 % de los años cumple, con una confianza del
+95 % y solo dentro del modelo
+(`fiabilidad-plazo-cobertura-continua-u45.json#/bloque_a_nominal_59`). Los 59 años
+no contradicen el 99 %, pero tampoco lo demuestran.
+
 **Año satisfactorio.** Es el que libera los tres cupos antes de las 5.640 h y
 del que salen al menos 300.000 piezas buenas de cada familia. El plazo se
 incumple una vez por año, para las tres familias a la vez. El criterio del
@@ -212,11 +219,29 @@ mide otra cosa: el retraso que supera el 0,33 % de las piezas dentro de un año.
 Sirve como margen de diseño y no da la frecuencia de años incumplidos.
 
 La [decisión sobre la campaña](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad)
-delimita la frecuencia observada con ocho oleadas y explica por qué no se
-traslada a la cobertura continua. La base de partida presupuesta
+recoge la campaña vigente, con cobertura continua. Los 299 años anteriores usaban
+ocho oleadas y no se trasladan a ella. La base de partida presupuesta
 `303.461` entradas por familia y la valoración económica de entrega en plazo
 ([`costes-cierre-plazo-v300000.json`](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000))
 ya incorpora las entradas adicionales (`303.471 / 303.471 / 303.779`).
+
+### Preserie inicial y separación del año de arranque
+
+Los cupos anuales (`303.471 / 303.471 / 303.779` entradas), el calendario de
+`5.640 h/año`, las simulaciones y los costes de `V300000` representan el **año
+en régimen estable**, separado del **año de arranque**.
+
+- **Preserie previa a la primera entrega:** la reserva de `325` bastidores por
+  familia exigida en [entregas al cliente](criterio-modelado-evaluacion.md#entregas-al-cliente)
+  (`3.900` piezas buenas por familia, equivalentes a unas `72 h` de producción a
+  cadencia nominal) no está incluida en los cupos anuales. Se fabrica en una
+  **preserie previa** antes de comprometer la primera expedición en serie, que
+  sirve a la vez para llenar el pulmón inicial de `ALM-PT` y para ejecutar la
+  aceptación de máquinas, útiles, programas y capacidad inicial de proceso
+  (`Ppk > 1,33` en [calidad del proceso](rutas-fabricacion.md#capacidad-de-proceso-primera-pieza-buena-y-contención)).
+- **Limitación declarada:** la curva de subida (*ramp-up*) del primer año y su
+  coste diferencial quedan declarados como limitación, porque no existe una curva
+  publicada transferible a una planta de estas características.
 
 ## Sensibilidad exploratoria a retornos y cuarentena
 

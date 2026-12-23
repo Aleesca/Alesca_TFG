@@ -88,6 +88,7 @@ def configurar_entradas(
     semilla: int,
     parque_extra: dict[str, int] | None = None,
     marcha_anticipada: tuple[str, ...] = (),
+    desplazamientos: dict | None = None,
 ):
     """Aplica el reparto al caso anual cov4 y conserva sus entradas finitas."""
     # Los soportes van por máquina: al cambiar el parque cambian sus plazas.
@@ -119,6 +120,8 @@ def configurar_entradas(
         raise ValueError("La dotación no puede ser negativa")
     if set(grupos.values()) - dotacion.keys():
         raise ValueError("Falta dotación para uno o más grupos de personal")
+    if desplazamientos:
+        opciones["desplazamientos"] = desplazamientos
     if marcha_anticipada:
         # El operario cambia de máquina durante el ciclo automático y ya espera en ella.
         marchas = opciones["desplazamientos"]

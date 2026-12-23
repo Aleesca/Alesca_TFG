@@ -379,7 +379,7 @@ def _generador_bajas_proceso():
     cal = prog.construir_calendario_anual_2025()
     cuad = cuadrante.construir_cuadrante_escenario(plazo.ESCENARIO, cal)
     tasa = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIO}/ausencia")
-    ensayo_aus = datos.load(prog.ENSAYO_AUSENCIAS)
+    ensayo_aus = prog.ensayo_ausencias()
     return cal, cuad, tasa, prog._preparar_generador(cuad, cal, ensayo_aus)
 
 
@@ -425,7 +425,7 @@ def verificar_plano_0(hist_casos: dict[str, dict]) -> dict:
     diffs_mant = {}
     cal = prog.construir_calendario_anual_2025()
     cuad = cuadrante.construir_cuadrante_escenario(plazo.ESCENARIO, cal)
-    ensayo_aus = datos.load(prog.ENSAYO_AUSENCIAS)
+    ensayo_aus = prog.ensayo_ausencias()
     gen_hist = prog._preparar_generador(cuad, cal, ensayo_aus)
     try:
         for s in SEMILLAS_BLOQUE_A:
@@ -582,7 +582,7 @@ def _simular_tarea_worker(tarea: dict) -> dict:
 
         especificacion = (diseno.CADENCIA, MANTENIMIENTO, reparto, semilla)
         rutas, parque, _, opciones = ensayo.configurar_entradas(
-            diseno.DOTACION, diseno.ZONA_POR_RECURSO, semilla=semilla
+            diseno.DOTACION, diseno.ZONA_POR_RECURSO, semilla=semilla, parque_extra=tarea.get("parque_extra")
         )
         opciones["cobertura_mantenimiento"] = ajuste._cobertura(MANTENIMIENTO, reparto, semilla)
         if _GEN_BAJAS is None:
@@ -590,6 +590,7 @@ def _simular_tarea_worker(tarea: dict) -> dict:
             opciones["bajas_turnos"] = _bajas_de_semilla(gen, tasa, semilla)
         else:
             opciones["bajas_turnos"] = _bajas_de_semilla(_GEN_BAJAS, _TASA_BAJAS, semilla)
+        opciones.update(tarea.get("opciones", {}))
 
         criterio_base = ajuste.criterio_riesgo()
         cupos = cupos_para_eta(float(eta)) if eta is not None else criterio_base["cupos_liberadas"]

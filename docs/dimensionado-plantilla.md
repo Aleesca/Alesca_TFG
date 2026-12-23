@@ -2,9 +2,10 @@
 
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
 y **plantilla total en nómina**. La referencia automática de `U-45` requiere
-**89 puestos simultáneos**, con [79 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
-y diez indirectos tras la [automatización intralogística](intralogistica-automatizada.md)
-y el [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4).
+**90 puestos simultáneos**, con [80 puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial)
+y diez indirectos tras la [automatización intralogística](intralogistica-automatizada.md),
+el [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4) y el reparto
+`4+3` en cigüeñal.
 La [cobertura de pausas](#relevistas-de-pausa) añade 35 personas por turno
 en la propuesta por zonas.
 El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina de partida
@@ -39,8 +40,8 @@ personal de la contrata cuentan para presencia, fuera de la nómina propia.
 
 Para presupuestar las retráctiles tripuladas se comparte el relevo entre ENT y
 PT, cuyo [recorrido cabe](costes-manutencion.md). Con limpieza externa se
-requieren 93 titulares de taller y 37 relevistas por turno, más diez mandos,
-y 522 personas en nómina incluida la oficina
+requieren 94 titulares de taller y 37 relevistas por turno, más diez mandos,
+y 526 personas en nómina incluida la oficina
 (`tripulado_2_residuales_4_almacen/externa`). Los aforos de mañana,
 tarde y noche de `aforo_por_turno` coinciden con P07 en ambas modalidades
 de limpieza. La contrata presta el servicio previsto con dos personas por
@@ -270,13 +271,13 @@ El [ensayo inicial por turno](../scripts/plantilla/simular_cobertura_turno_u45.p
 se conserva en `cobertura-turno-u45.json#/simulaciones_directos`.
 La dotación adoptada se contrasta en [saturación y calendario completo](criterio-modelado-evaluacion.md#cómo-se-contrasta-el-reparto).
 
-El [reparto por turno](../scripts/plantilla/reparto_u45.py) mantiene `79` puestos
+El [reparto por turno](../scripts/plantilla/reparto_u45.py) mantiene `80` puestos
 directos. Asigna `41` a producción de culata, `2` a lavado, `8` a recepción
-común de aluminio, `13` a tapa y `15` a cuatro zonas de cigüeñal. La recepción
+común de aluminio, `13` a tapa y `16` a cuatro zonas de cigüeñal. La recepción
 se imputa por mitades a culata y tapa para calcular la nómina.
 En cigüeñal se asignan cuatro personas a una zona que atiende el torno `OP-20` y
-los tres centros `OP-60/110`, siete a `OP-10/120/130/140` y dos a cada una de
-las otras dos, `OP-30–50/100` y `OP-70/80/90`. La dotación
+los tres centros `OP-60/110`, siete a `OP-10/120/130/140`, tres a
+`OP-30–50/100` y dos a `OP-70/80/90`. La dotación
 indirecta está en `cobertura-turno-u45.json#/resumen_plantilla_turno` y la
 conciliación de conductores en `#/intralogistica_conciliada`.
 
@@ -400,17 +401,98 @@ El cumplimiento de `79` **depende de que la polivalencia se organice en
 subzonas**: con recorridos enteros culata queda un `0,08 %` por debajo.
 
 La zona unida obliga a recorrer unos `31 m` entre el torno y los centros: es la
-mitad que usa el modelo, y la distancia real entre ambos es de `62 m`. El ensayo
-saturado de capacidad se ha repetido en memoria, con tres semillas y sin guardarlo
-en el almacén. Con los `62 m` solo entre esos puestos, cigüeñal da `57,05 pz/h`
-de media (`56,56` de mínimo) con la zona completa y `54,47` (`54,11`) con una
-baja en ella, por debajo de las `54,5` necesarias. **Con todos los recorridos de
-la planta a distancia entera no se llega a `54,5`** en ninguno de los dos
-repartos: `54,14` de media (`53,61` de mínimo) el anterior y `54,36` (`53,96`)
-la zona unida. Es un límite que el diseño ya tenía; se mantiene el supuesto de
-la mitad. Los
-núcleos ahorran trayecto, pero su efecto sobre el caudal no se distingue en esta
-ventana.
+mitad que usa el modelo, y la distancia real entre ambos es de `62 m`. Con
+cobertura continua, [`ensayar_personal_ciguenal_u45.py`](../scripts/simulacion/ensayar_personal_ciguenal_u45.py)
+(`personal-ciguenal-u45.json#/contraste_recorridos` y `#/caudales`) **corrige la
+afirmación anterior** de que con todos los recorridos a distancia entera no se
+llega a `54,5 pz/h`: los `54,36` de media (`53,96` de mínimo) correspondían al
+régimen anterior de ocho oleadas de pausa de `20 min` (commit `3407ea8e`). Con
+cobertura continua (`98 %`, recorridos enteros `"planta"`), el reparto vigente
+`4+2` alcanza `55,69` de media (`55,31` de mínimo), mientras que a media distancia
+reproduce los `57,99 pz/h` (`57,36` de mínimo).
+
+**Decisión en cigüeñal tras la prueba conjunta (`4+3` seleccionado; tornos alternados).**
+El ensayo saturado con recorridos enteros (`personal-ciguenal-u45.json#/caudales/matriz`)
+evaluó `3+3` como propuesta sin contratar, y la
+[prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta-22-años-simulados)
+(`prueba-conjunta-u45.json#/eleccion`) fijó la selección final:
+
+- **Reparto seleccionado (`4+3`, `+1` puesto/turno):** bajo las condiciones
+  conjuntas (recorridos enteros, bajas `7,71 %` con competencia térmica,
+  preventivo que para máquina y retrabajo `2 %`), tanto `4+2` como `3+3`
+  incumplen al `98,0 %` por falta de atención en cigüeñal (principalmente
+  `OP-30–50/100`), mientras que **`4+3`** (`4` en `OP-20/60/110` y `3` en
+  `OP-30–50/100`) cumple las seis trayectorias (`99,6 %` y `98,0 %`) por encima
+  de la cota semanal de `20,9 h`. Al `99,6 %` (disponibilidad normal), `3+3`
+  también cumple sin contratar (`35,22–47,41 h`), pero no cubre el caso exigente
+  del `98,0 %`. Contratar el puesto adicional eleva la nómina de cigüeñal de
+  `52` a `56` personas con el `7,71 %` de ausencias (`+85.382,04 €/año` por `3`
+  titulares base en tarifa `6_I` de `28.460,68 €/año`, y **`+113.842,72 €/año`**
+  por las `+4` personas enteras en nómina), ya incorporado a [`reparto_u45.py`](../scripts/plantilla/reparto_u45.py)
+  y al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)
+  (`121.041.576,14 €/año` y `526` personas propias; el contraste emparejado CRN
+  en `prueba-conjunta-u45.json#/contraste_crn` confirma `+30,49 h` de ganancia
+  media al `98,0 %` y `+6,18 h` de resto mínimo sobre `20,9 h`).
+- **Tornos `OP-20-1` y `OP-20-RES` alternados por semanas** (uno produciendo y
+  otro preparado, criterio `50:50` de [Plant](https://www.plant.ca/features/155631)
+  para equipos con reserva), manteniendo la entrada en servicio del torno de
+  reserva en menos de `8 h`. En `3+3` operar dos tornos a la vez caía a
+  `48,50 pz/h` de mínimo; con `4+3` un torno rinde `58,00 pz/h` de mínimo frente
+  a `57,21 pz/h` con dos.
+- **Bajas, cesiones, competencia y relevos (`personal-ciguenal-u45.json#/caudales/bajas` y `#/bajas_y_relevos`):**
+  se exige que **quien cambia de zona tenga la competencia del puesto** (incluida
+  la habilitación térmica en `OP-70/80/90`, que la regla previa no filtraba; al
+  exigirla en `4+2`, los turnos sin admisión suben del `4,79 %` previo al
+  `9,93 %` en planta y del `2,28 %` al `7,51 %` en cigüeñal). En el contraste
+  de `3+3`, `OP-20/60/110` necesita siempre al menos `3` presentes (con `2+3`
+  cae a `37,68 pz/h`), y habilitar el tercer relevista también en `OP-30–50/100`
+  reduce el hueco de relevo en ambas zonas al `0,29 %` (`9,33 %` planta /
+  `6,82 %` cigüeñal sin admisión). Con **`4+3`** (`#/bajas_y_relevos/4+3`, con
+  cota conservadora en bajas) **mejora la admisión de titulares** (`8,49 %`
+  planta y `5,91 %` cigüeñal sin admisión; ambas zonas toleran una baja a la
+  vez), pero los `3` relevistas/turno (`11` en nómina, `35` en planta) quedan
+  ocupados sin relevista libre, dejando el **hueco de relevo en ambas zonas en
+  el `6,28 %`** (mejor que el `7,00 %` de `4+2`, pero por encima del `0,29 %`
+  de `3+3`).
+
+**Efecto en el año y reparto del trabajo (análisis sobre la base `4+2` congelada).** El año completo con todos los recorridos a
+distancia entera sí cumple, con un margen mínimo de `12,94 h`
+(`fase2-huecos-u45.json#/casos/recorridos_planta_s20263021`). El peor año coincide con
+la mayor cola de cigüeñal de las seis simulaciones de recorridos, mientras que
+doblar solo `OP-20` y `OP-60/110` no resta margen. El punto sensible en `4+2` es
+`OP-30–50/100`, donde dos personas atendían puestos separados `25 m`.
+
+**Acude la persona libre más cercana.** Es la regla del modelo: las peticiones se atienden
+por orden de llegada y cada persona se queda donde termina. Se probó la alternativa de
+fijar una persona en `OP-30/40/50` y otra en `OP-100`, con ayuda solo si el puesto propio
+no tiene peticiones o falta la compañera, y **se descarta**. Los tres años incumplen, con
+hasta `30,07 h` de retraso (`cierre-limitaciones-u45.json#/casos/asignacion_fija_s20263021`).
+Como cada persona vuelve a su puesto después de ayudar, anda más: un 7 % en una ventana de
+unas 630 h repetida en memoria con las tres semillas, sin guardarla en el almacén.
+
+La zona se organiza con la misma regla tanto en la base `4+2` como con las `3` personas de `4+3`:
+
+- Todas las personas de la zona están habilitadas en los dos puestos y la regla consta en su
+  [trabajo estandarizado](https://www.lean.org/lexicon-terms/standardized-work/), junto al
+  takt ([MIT](https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/c6e9d8ffd83375296f821a04e599e55b_MIT2_854F16_ToyotaProdSys.pdf),
+  diap. 22). Separarlas crearía
+  [islas aisladas](https://www.lean.org/lexicon-terms/isolated-islands/), en las que nadie
+  puede ayudar a otro.
+- Una revisión de estos modelos
+  ([Stecke y Aronson, 1983](https://hdl.handle.net/2027.42/36162), §4.4.2) recoge que
+  atender la máquina más cercana es la regla que más máquinas mantiene en marcha y que dos
+  personas en común rinden más que cada una con las suyas. Advierte de que el trayecto
+  puede restar parte de la ventaja. El modelo es más prudente: envía a la persona más
+  cercana, pero respeta el orden de las peticiones.
+- Cada máquina avisa de su petición con una señal visible desde el otro puesto. Al atender
+  varias máquinas, las tareas de una hacen esperar a otra
+  ([Modern Machine Shop](https://www.mmsonline.com/columns/multiple-machine-operationinterference)).
+
+Se mantiene el supuesto de la mitad de la distancia para el año nominal y las `12,94 h`
+como resultado desfavorable.
+
+Los núcleos de aseo ahorran trayecto, pero su efecto sobre el caudal no se distingue en la
+ventana del ensayo de capacidad.
 
 Si la salida exige relevo, un desplazamiento por turno (`705` turnos/año, sin el
 tiempo de uso, que no está medido) ocupa al sustituto lo siguiente en cada puesto
@@ -446,6 +528,21 @@ en seguridad ni proceso. Apoyos de principio:
 (temas 1, 3 y 6),
 [EMAG](https://www.emag.com/products-services/after-sales-service/technical-services/maintenance/)
 y [Ecoclean](https://ecoclean-group.net/news/downloads/).
+
+**Preventivo dentro del turno.** Se mantiene aunque pare la máquina. Con todas sus
+horas de proceso como paradas, los tres años con menos margen conservan entre
+`31,20` y `39,60 h` (`fase2-huecos-u45.json#/casos`, claves `preventivo_*`). En el
+ensayo la avería tiene prioridad sobre el preventivo.
+
+Es un preventivo electromecánico, y lo hacen los técnicos de `cov4` con formación
+cruzada. El mecánico aprende a desconectar y conectar un motor, y el eléctrico, a
+desmontar acoplamientos, como describe
+[Reliable Plant](https://www.reliableplant.com/Read/13917/multi-skill-maintenance).
+Esa fuente avisa de que la habilidad se pierde si no se practica. Cada técnico
+necesita habilitación para las tareas eléctricas y para el bloqueo y etiquetado de
+energías (LOTO) antes de intervenir. Limpieza, engrase e inspección básica siguen en
+manos del operario, según el mantenimiento autónomo del
+[TPM](https://www.leanproduction.com/tpm/).
 
 #### Cobertura de mantenimiento por turno
 
@@ -500,7 +597,7 @@ cumplen el preventivo y quedan en `99,49–99,53 %`.
 
 Los tres mantenedores se sostienen para `A996_base` (con preventivo mayor fuera
 de turno). Las `4.844,0 h/año` fuera de turno no entran en esta cola y se ejecutan
-en sábados, festivos y cierre de agosto vía Bloque 4.4 para no rebasar las
+en fines de semana, festivos y cierre de agosto vía Bloque 4.4 para no rebasar las
 `80 h/año` de horas extra por trabajador (`ET art. 35.2`).
 
 **Conciliación de calendario y refuerzo para `>= 98 %` (`#/mantenimiento/conciliacion_y_refuerzo_disponibilidad`).**
@@ -624,6 +721,37 @@ efectiva y la pausa está dentro de la presencia de `8 h`. La nómina por rol
 incluye el relevo presencial antes de redondear a personas enteras. `SUP-08`
 usa esa misma regla para dimensionar taquillas.
 
+**Semana de domingo a viernes y festivos.** Cada día productivo empieza a las
+22 h de la víspera con su noche. La planta cierra del viernes a las 22 h al
+domingo a las 22 h y cada festivo desde las 22 h de la víspera hasta las 22 h
+del festivo. El primer turno del año empieza el 1 de enero a las 22 h y el
+último acaba el 30 de diciembre a la misma hora.
+
+- *Respaldo.* Es la semana de los convenios de automoción consultados:
+  [Ford España](https://www.boe.es/eli/es/res/2022/09/22/%281%29) (art. 18, años
+  2022 a 2024),
+  [Iveco Madrid](https://www.bandomovil.com/userFiles/5p/5paphConvenioColectivoIvecoEspaaS.L.CentrodetrabajodeMadrid20242025digital.pdf)
+  (art. 22),
+  [Gestamp Vigo](https://www.convenioscolectivos.net/wp-content/uploads/2023/01/gestampvigo.pdf)
+  e [IAC](https://bop.dpz.es/BOPZ/obtenerContenidoEdicto.do?idEdicto=848702&numBop=265&fechaPub=s%E1bado%2016%20de%20noviembre%20de%202024).
+  Son casos concretos, no una estadística del sector. El corte de los festivos
+  es el del [convenio de Edscha Burgos](http://bopbur.diputaciondeburgos.es/sites/default/files/private/publicado/bopbur-2026-183/bopbur-2026-183-anuncio-202603980.pdf).
+  La ley española no fija qué noche se para.
+- *Alternativa descartada.* Reabrir a las 6 h del día siguiente quitaría 8 noches
+  (`64 h`), más que el margen de cualquiera de los 59 años de la
+  [campaña](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).
+- *Retribución.* El convenio aplicable obliga a un
+  [plus de domingos y festivos](costes-fabricacion.md#costes-complementarios-del-cierre).
+- *Muelles.* Las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py)
+  se cuentan desde la apertura, así que su cálculo no cambia. Los camiones
+  entran desde el domingo a las 22 h, según el
+  [horario adoptado](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
+- *Vestuarios, comedor y recepción.* Los relevos siguen a las 6, 14 y 22 h y los
+  servicios diurnos, de lunes a viernes. En la apertura no hay turno saliente ni
+  en el cierre entrante, de modo que no aparece una punta nueva.
+- *Preventivo externo.* El fin de semana sigue dando 48 h seguidas, con el sábado
+  completo. Debe acabar a tiempo para abrir el domingo a las 22 h.
+
 **Verificación día a día (`persona × fecha × turno`, `#/verificacion_nominativa_por_escenario`).**
 La asignación cubre los `705` turnos con **`0` incumplimientos** en la base,
 con tres conductores y en `cov4`. La verificación comprueba competencia en los
@@ -648,11 +776,12 @@ En `cov4`, dos mantenedores presentes pueden cubrir mecánica y eléctrica
 con ayuda de los polivalentes. El generador conserva las bajas por especialidad
 para simular la capacidad de reparación de cada turno y su efecto en el plazo.
 
-Con `312` personas en `cov4`, la cobertura entre grupos reduce del `52,360 %`
-al `4,634 %` la proporción de turnos en riesgo directo tras aplicar reservas,
-con `0,753 %` de bloqueo indirecto
+Con `316` personas en `cov4` (ya bajo `4+3`, recorridos enteros y exigencia de
+competencia térmica), la cobertura entre grupos reduce del `47,749 %`
+al `8,146 %` la proporción de turnos en riesgo directo tras aplicar reservas,
+con `0,708 %` de bloqueo indirecto
 (`/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`). Con la
-misma cobertura, el `19,240 %` de los turnos queda por debajo de la referencia
+misma cobertura, el `21,191 %` de los turnos queda por debajo de la referencia
 del `1 %`. La cesión de `CUL` a cigüeñal está incluida en esa cobertura
 (`.../con_matriz_minima_polivalencia/turnos_riesgo_directos_pct` y
 `.../turnos_fuera_reserva_comparacion_pct`). El [contraste anual con bajas](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
@@ -669,7 +798,10 @@ desarrollo del equipo. Ninguna de las dos descripciones fija un tamaño de grupo
 El [Lean Enterprise Institute](https://www.lean.org/lexicon-terms/team-leader/)
 describe en Toyota un líder de apoyo por cada cinco a ocho trabajadores,
 sin puesto productivo fijo, que puede sustituir a operarios y atender paradas.
-Su función carece de autoridad disciplinaria. Por tanto, el reparto de U-45
+Su función carece de autoridad disciplinaria. Es el primero en acudir a un aviso de
+parada ([The Systems Thinker](https://thesystemsthinker.com/wp-content/uploads/pdfs/210105pk.pdf)).
+Cuatro equipos, unas 20 personas, dependen de un
+[jefe de grupo](https://www.lean.org/lexicon-terms/group-leader/). Por tanto, el reparto de U-45
 por cada diez personas es una hipótesis para comparar con la división física.
 
 El [XX Convenio de SEAT, arts. 94 y 106](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-15862)
@@ -720,9 +852,9 @@ Se mantienen separadas las zonas de cigüeñal y la recepción de aluminio
 guarda los dos escenarios en
 `data/fabricacion/resultados/relevistas-pausa-u45.json`. La referencia
 `#/zonas_separadas/totales` requiere **35 relevistas por turno** además de los
-89 titulares, con las tres pausas de la
+90 titulares, con las tres pausas de la
 [sección anterior](#descanso-y-rotación-dentro-del-turno). Con la reserva del
-7,71 % se añaden **126 personas en nómina** a las 312 de partida. Es una
+7,71 % se añaden **126 personas en nómina** a las 316 de partida. Es una
 dotación suficiente bajo los supuestos siguientes, sin demostrar que sea la
 mínima posible.
 
@@ -828,27 +960,26 @@ con la tasa del 7,71 % (`bajas_relevistas`), pero cada población (titulares y
 cada grupo de relevistas) tiene su generador con semilla fija, de modo que añadir
 personas a un grupo no cambia las bajas de los demás. Con la nómina de partida todos
 los grupos tienen turnos con hueco en las réplicas
-(`bajas_relevistas/grupos/<grupo>/con_reserva_titulares`): del 2,1 % al
-26,0 % de los turnos según el grupo, con más de una cuarta parte en culata y
-lavado, y el 51,1 % de los turnos de la planta con algún hueco
+(`bajas_relevistas/grupos/<grupo>/con_reserva_titulares`): del 1,9 % al
+25,9 % de los turnos según el grupo, con más de una cuarta parte en culata y
+lavado, y el 50,6 % de los turnos de la planta con algún hueco
 (`bajas_relevistas/totales`). Las reservas de titulares casi se agotan con sus
 propias bajas. En esos turnos hay que retrasar pausas y no se cumple la
 cobertura continua.
 
 **Quién más puede cubrir.** El [ensayo de huecos](../scripts/plantilla/cubrir_huecos_relevistas_u45.py)
 (`huecos-relevistas-u45.json`) fija como objetivo, hipótesis de estudio, que
-ningún grupo tenga hueco en más del 5 % de los turnos. Es comparable al
-4,634 % de turnos en riesgo directo que el cuadrante de titulares ya asume con
-su reserva (`cuadrante-anual-u45.json#/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`).
+ningún grupo tenga hueco en más del 5 % de los turnos (hipótesis mantenida tras
+subir el riesgo directo al `8,146 %` bajo recorridos enteros y competencia
+térmica en `cuadrante-anual-u45.json#/absentismo_y_polivalencia/cov4/cuadrante_absentismo_con_reserva`).
 Se contrastan también el 10 % y el 1 %. Con las mismas réplicas se compara:
 
 - **Habilitaciones cruzadas sin personal** (`#/solo_cruces`). Entre grupos
   contiguos (REC-AL con culata y con tapa; zonas consecutivas de cigüeñal,
   sin la térmica), 8 personas habilitadas por sentido bajan culata y lavado del
-  26,0 % al 20,7 %. No bastan: reparten una reserva que ya está casi agotada.
+  25,9 % al 20,7 %. No bastan: reparten una reserva que ya está casi agotada.
 - **Reserva propia** (`#/objetivos/5.0/reserva_propia`). Para el 5 % hacen
-  falta 10 personas más: 1 en recepción, 5 en culata y lavado, 2 en tapa, 1
-  en OP-20/60/110 y 1 en mantenimiento, con 286.428 €/año.
+  falta 9 personas más (257.967,10 €/año).
 - **Mixta** (`#/objetivos/5.0/mixta_8_por_sentido`). Con 8 habilitadas por
   sentido y personas adicionales solo donde no basta el cruce, bastan 7
   (1 en recepción, 4 en culata y lavado, 1 en tapa y 1 en mantenimiento):
@@ -863,12 +994,12 @@ Se contrastan también el 10 % y el 1 %. Con las mismas réplicas se compara:
 `201.046 €/año`, al igual que las `+4` personas de reserva de mandos,
 `129.462 €/año`, en [mandos de turno](mandos-turno.md#bajas-cesiones-y-atención-entre-zonas))
 queda documentada como **opción de refuerzo/sensibilidad fuera de la nómina
-base cerrada de P08 (`522` personas propias; `501` en la alternativa automática
+base cerrada de P08 (`526` personas propias; `505` en la alternativa automática
 no adoptada)**, sin contradecir el total de P08. Con ella
 ningún grupo pasa del `4,2 %` de turnos con hueco, pero el `25,9 %` de los
 turnos de la planta conserva algún hueco, porque once grupos suman sus
 probabilidades. Para el 10 % bastan 2 personas (56.921 €/año) y para el 1 %
-hacen falta 28 (811.941 €/año; `#/objetivos/{10.0,1.0}`). Son resultados de una
+hacen falta 27 (783.480,48 €/año; `#/objetivos/{10.0,1.0}`). Son resultados de una
 búsqueda heurística (parte de la menor reserva común y de la adoptada, reajusta
 con la simulación conjunta y retira de una en una), no un mínimo global
 demostrado. La propuesta **no está
@@ -876,13 +1007,14 @@ incorporada** a las 126 personas de reserva ni al cierre P08: supone 7 personas
 más (un `5,5 %` sobre `totales/incremento_coste_anual_reserva_eur`) y permanece
 como sensibilidad documentada fuera de la base presupuestada.
 
-En el ensayo conjunto con las cesiones entre grupos de titulares, el 52,1 % de
-los turnos tiene alguna cesión y el 4,79 % no sostiene la admisión (el cuadrante
-de titulares, que sortea sin los relevistas, da el 4,63 %). Hay un hueco de
-relevista en un grupo cuyas bajas cambian con la cesión (porque cede o recibe)
-en el 14,0 % de los turnos con la nómina de partida y en el 5,6 % con la propuesta
-(`cesion_con_hueco_en_grupo_implicado_pct` en `#/base/totales` y
-`#/ausencias_fuera_del_modelo/referencia`).
+En el ensayo conjunto vigente (`4+3`, recorridos enteros y competencia térmica),
+el `44,5 %` de los turnos tiene alguna cesión y el `8,49 %` no sostiene la
+admisión (`personal-ciguenal-u45.json#/bajas_y_relevos/4+3`, frente al `9,93 %`
+de `4+2` bajo la misma regla; el `4,79 %` previo sin filtro térmico queda
+superado). Hay un hueco de relevista en un grupo cuyas bajas cambian con la cesión
+(porque cede o recibe) en el `14,0 %` de los turnos con la nómina de partida y
+en el `5,6 %` con la propuesta (`cesion_con_hueco_en_grupo_implicado_pct` en
+`#/base/totales` y `#/ausencias_fuera_del_modelo/referencia`).
 
 El [contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 cubre el taller con las bajas de producción y mantenimiento. El coste
