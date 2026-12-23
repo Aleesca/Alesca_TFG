@@ -42,12 +42,12 @@ de agosto toman como referencia el **año base de calendario 2025**
 caso, no un calendario laboral provincial ni de HORSE. La proximidad a una
 planta no basta para elegir.
 
-El contraste de `data/emplazamiento/resultados/calendario-candidaturas-2025.json` da 235 días de
-apertura nominal en Escúzar y Badajoz, y 236 en Tarancón y Albacete. Ningún
-festivo local coincide con el cierre del 1 al 21 de agosto. El 15 de agosto
-es festivo nacional dentro del cierre. Escúzar tiene un festivo local el
-viernes 22 y la reapertura nominal pasa al lunes 25. Las otras tres fincas
-reabren nominalmente el viernes 22. El [calendario de candidaturas](../data/emplazamiento/README.md#archivos-en-disco)
+El contraste de `data/emplazamiento/resultados/calendario-candidaturas-2025.json`
+da los días de apertura nominal de cada finca. Ningún festivo local coincide con
+el cierre del 1 al 21 de agosto. El 15 de agosto es festivo nacional dentro del
+cierre. Escúzar tiene un festivo local el viernes 22 y la reapertura nominal pasa
+al lunes 25. Las otras tres fincas reabren nominalmente el viernes 22. El
+[calendario de candidaturas](../data/emplazamiento/README.md#archivos-en-disco)
 remite a los boletines aplicados.
 
 ## Criterios con interpretación confirmada
@@ -91,11 +91,10 @@ produce, los proveedores no entregan y el cliente no recoge. El calendario de ci
 se firma con el contrato y se comunica al empezar cada año. Es la base de los plazos,
 de la reserva de 325 bastidores por familia y de los costes.
 
-Si el cliente mantiene sus recogidas, esa reserva ya no cabe: 1.406 bastidores de
-cierre y 325 de protección suman 1.731 por familia, 111 más que los `1.620` huecos de
-`ALM-PT`. En ese caso se contrata un almacén externo (3PL) para la reserva de cierre,
-en un lugar abierto en agosto y aceptado por el cliente. Así lo piden manuales de
-proveedores como los de
+Si el cliente mantiene sus recogidas, la reserva de cierre y la de protección
+no caben juntas en los huecos de `ALM-PT`. En ese caso se contrata un almacén
+externo (3PL) para la reserva de cierre, en un lugar abierto en agosto y aceptado
+por el cliente. Así lo piden manuales de proveedores como los de
 [Antolín](http://www.antolin.com/sites/default/files/slm-01_supplier_logistics_manual_0.pdf)
 (§3.5), que exige validarlo un mes antes y a cargo del proveedor, y
 [ETO](https://www.etogruppe.com/images/downloads/Lieferantendokumente/LP-060-Global_Logistics_Standards_GLS-V04-EN.pdf)
@@ -104,9 +103,9 @@ está en la base. Como orden de magnitud, [3PL Spain](https://3plspain.com/es/ta
 publica 15 € por europalé y mes, con otros 15 € de manipulación; los bastidores de la
 planta no son europalés y exigen oferta.
 
-El tamaño de `ALM-PT` (`1.607` bastidores por familia) y la caja de `44.151,20 m²` de
-`U-45` comercial proceden de una sensibilidad anterior con expedición continua en
-agosto y dos entregas de protección. Se conservan como holgura de espacio. La
+El tamaño de `ALM-PT` y la caja de `U-45` comercial proceden de una sensibilidad
+anterior con expedición continua en agosto y dos entregas de protección. Se
+conservan como holgura de espacio. La
 [jornada punta](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
 dimensiona los viajes y los intercambios de vacíos. El balance de cierre usa
 `data/emplazamiento/resultados/reserva-cierre.json#/escenarios` para
@@ -115,10 +114,10 @@ para los huecos.
 
 | Corriente | Condición de acopio y rearranque |
 |---|---|
-| Terminado con expedición durante el cierre (sensibilidad) | En 249 jornadas de expedición, 14 coinciden con el cierre. Preparar 16.868 piezas por familia (1.406 bastidores) antes de parar. Con dos entregas de protección, el máximo conjunto es 1.607 bastidores por familia, frente a 1.620 huecos dibujados en `ALM-PT`. Quedan 13 huecos por familia. Sostener los turnos de expedición y coordinar la recogida de sus retornables aunque producción esté cerrada. |
-| Terminado con expedición suspendida (adoptado) | En 235 jornadas, el pico medio redondeado es 107 bastidores por familia en las citas ordinarias. El cierre no genera reserva de expedición. Con el calendario del cliente, reunir al menos 214 bastidores por familia antes de la primera entrega, con 325 como objetivo para cubrir una avería temprana de 24 h ([entregas](criterio-modelado-evaluacion.md#entregas-al-cliente)), y confirmar la primera carga contra saldo liberado. |
-| Preformas | Mantener el ciclo normal de reposición hasta el cierre. En el [balance](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta) quedan entonces al menos 145 bastidores liberados de culata, 146 de tapa y 139 de cigüeñal (`reposicion-consumo-real-u45.json#/existencias_al_parar_en_agosto`). Los envíos autorizados para las primeras citas tras el cierre esperan en origen y llegan al reabrir. No hace falta acopio adicional. Si se para solo con una jornada (109), la reserva se recupera en 2 días, con entregas de hasta 26 bastidores (`reposicion-consumo-real-u45.json#/rearranque_con_proteccion`). Si en cambio llegan 108 bastidores diarios durante las 14 fechas de la sensibilidad, se acumulan 1.512 adicionales por familia sin consumo. Ya culata sola rebasa los 1.280 huecos de `ALM-ENT` antes de sumar el saldo inicial, otras familias o vacíos. Acordar pausa o retención en origen con el proveedor y reponer por consumo, sin concentrar las entregas omitidas al abrir. |
-| Retornables | Coordinar la última recogida de vacíos de preforma antes del cierre y la primera al abrir. Los de terminado siguen el calendario de expedición. Si retornan 101 bastidores/día durante 14 días sin consumo ni retirada, se acumulan 1.414 por familia aun partiendo de cero, frente a los 201 huecos previstos. Con expedición durante el cierre, aplazar la devolución al cliente o pactar un circuito de recogida que sostenga el saldo. |
+| Terminado con expedición durante el cierre (sensibilidad) | Preparar antes de parar la reserva que cubre las recogidas del cierre y la protección. Sostener los turnos de expedición y coordinar la recogida de sus retornables aunque producción esté cerrada. |
+| Terminado con expedición suspendida (adoptado) | El cierre no genera reserva de expedición. Con el calendario del cliente, reunir antes de la primera entrega 325 bastidores por familia como objetivo para cubrir una avería temprana de 24 h ([entregas](criterio-modelado-evaluacion.md#entregas-al-cliente)) y confirmar la primera carga contra saldo liberado. |
+| Preformas | Mantener el ciclo normal de reposición hasta el cierre. El [balance](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta) comprueba las existencias liberadas que quedan (`reposicion-consumo-real-u45.json#/existencias_al_parar_en_agosto`). Los envíos autorizados para las primeras citas tras el cierre esperan en origen y llegan al reabrir. No hace falta acopio adicional. El rearranque con solo la protección está en `reposicion-consumo-real-u45.json#/rearranque_con_proteccion`. Si el proveedor sigue entregando durante el cierre, se rebasan los huecos de `ALM-ENT`: acordar pausa o retención en origen y reponer por consumo, sin concentrar las entregas omitidas al abrir. |
+| Retornables | Coordinar la última recogida de vacíos de preforma antes del cierre y la primera al abrir. Los de terminado siguen el calendario de expedición. Si retornan sin consumo ni retirada, no caben en los huecos previstos: con expedición durante el cierre, aplazar la devolución al cliente o pactar un circuito de recogida que sostenga el saldo. |
 
 Antes de parar, programar la última recogida de vacíos de entrada, vaciar
 la línea y comprobar esas existencias de preformas liberadas para la apertura.
@@ -131,17 +130,11 @@ ritmo de consumo y expedición. Llevar saldos por familia y tipo de bastidor.
 
 El margen de terminado es geométrico y depende del embalaje, los huecos
 utilizables y la disponibilidad de producto liberado al parar. En la
-sensibilidad con expedición continua, la reserva de 1.607 bastidores cubre
-el cierre más la protección prevista. Prepararla requiere
-programar el excedente de producción antes de agosto y vigilar el saldo en
-cada expedición. Con producción y expedición uniformes de 300.000 buenas,
-hasta el 31 de julio hay 145 de 235 días productivos en el calendario base de
-estudio y 145 de 249 días de expedición en el calendario hipotético del cliente. El saldo teórico por familia partiendo
-de cero es `300.000 × (145/235 − 145/249) ≈ 10.408` piezas. Faltan
-6.460 piezas para la reserva de cierre, o 8.870 con dos entregas de
-protección, redondeando la necesidad desde el cálculo sin redondeos
-intermedios. El saldo inicial o la secuencia de producción y expedición
-deben cerrar ese déficit antes de comprometer el calendario. La [simulación
+sensibilidad con expedición continua, preparar la reserva exige programar el
+excedente de producción antes de agosto y vigilar el saldo en cada expedición.
+Con producción y expedición uniformes, el excedente acumulado hasta el cierre no
+cubría esa reserva. El saldo inicial o la secuencia de producción y expedición
+deben cerrar el déficit antes de comprometer el calendario. La [simulación
 integrada](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual)
 contrasta si la producción que alimenta este balance es sostenible.
 
@@ -175,8 +168,7 @@ comparadas.
 
 ### Cuatro alternativas de implantación U-45-COM
 
-Se mantiene la nave de `193,0 × 125,2 m` (`24.163,60 m²` PB / `25.603,60 m²`
-construidos con `SUP-08` en tres plantas) y el programa de producción
+Se mantiene la nave de `193,0 × 125,2 m` (con `SUP-08` en tres plantas) y el programa de producción
 `U-45-COM`. Los encajes permiten comparar cuatro emplazamientos en parques y
 municipios distintos. La sección constructiva, el detalle de acometidas y las
 autorizaciones de obra se resolverían en proyecto. La geometría se comprobó
@@ -184,16 +176,16 @@ sobre Catastro.
 
 | Finca | Cabida y precio del suelo | Implantación de estudio | Límites del encaje |
 | --- | --- | --- | --- |
-| Escúzar, CITAI, SUBS-IT 29 | `51.811 m²` · anuncio `3.367.715 €` · `65,00 €/m²` | Tipo B base. Patio pesado en un extremo y acceso social en el opuesto. La nave conserva `12,14 m` al lindero más cercano. | Calificación pormenorizada y conexión de los dos frentes al viario sin acreditar. [Anuncio](https://www.pisos.com/comprar/terreno-escuzar_centro_urbano-46668181875_996567/) |
+| Escúzar, CITAI, SUBS-IT 29 | `51.811 m²` · anuncio `3.367.715 €` · `65,00 €/m²` | Tipo B base. Patio pesado en un extremo y acceso social en el opuesto. | Calificación pormenorizada y conexión de los dos frentes al viario sin acreditar. [Anuncio](https://www.pisos.com/comprar/terreno-escuzar_centro_urbano-46668181875_996567/) |
 | Tarancón, Senda de los Pastores, I-12 | `79.281 m²` · anuncio `4.520.000 €` · `57,01 €/m²` | Tipo A con sensibilidad. Reservar dos accesos separados sobre la calle París y un itinerario interior protegido al bloque social. | No se ha encontrado la sección ni un acceso medido de la calle París. La comparación contabiliza el desembolso del lote entero. [Parcelario](https://www.invierteencuenca.es/storage/contents/fichas/180.pdf#page=4) · [Anuncio](https://www.loopnet.es/anuncio/tarancon/38349025/) |
 | Badajoz, Plataforma Logística del Suroeste Europeo, L.I.-8 y L.I.-8A | `61.644 m²` · última licitación `4.315.000 €` sin impuestos · `70,00 €/m²` | Variante del Tipo B de `313,0 × 143,2 m`, con `6 m` en la recta norte, `12 m` al sur y los módulos de patio pesado y aparcamiento del Tipo B. | El dibujo supone la agrupación de las dos fincas. El encaje requiere ensanches en los giros y una parada de servicio fuera de la recta. La oferta corresponde a un concurso cerrado. [Concurso de CASA 47](https://www.casa47.es/w/p.i.r.-de-badajoz-badajoz-1) |
-| Albacete, Polígono Industrial Romica, Avda. Finlandia 54–56 (Parcelas 18 y 19) | `53.796 m²` catastrales (`54.000 m²` comerciales) · anuncio «a negociar» | Tipo A base (`241,0 × 183,2 m`), con `274` plazas de estudio en superficie. La nave de la lámina queda a `8,06 m` del lindero más cercano. | El dibujo supone la agrupación de las parcelas (`221,41 m` de lindero común). La afección de la AB-823, la aplicación de la excepción de altura y la edificabilidad de la agrupación limitan la lectura urbanística. [Anuncio ADEPRO](https://www.adepro.org/venta-y-alquiler-en-romica/parcela-disponible-avenida-a-poligono-romica/) |
+| Albacete, Polígono Industrial Romica, Avda. Finlandia 54–56 (Parcelas 18 y 19) | `53.796 m²` catastrales (`54.000 m²` comerciales) · anuncio «a negociar» | Tipo A base (`241,0 × 183,2 m`), con aparcamiento de estudio en superficie. | El dibujo supone la agrupación de las parcelas (`221,41 m` de lindero común). La afección de la AB-823, la aplicación de la excepción de altura y la edificabilidad de la agrupación limitan la lectura urbanística. [Anuncio ADEPRO](https://www.adepro.org/venta-y-alquiler-en-romica/parcela-disponible-avenida-a-poligono-romica/) |
 
 El precio unitario usa la superficie completa ofrecida. En Badajoz se trata del
 precio base de un concurso cerrado el 29 de octubre de 2026. En Albacete Romica
 la oferta de las dos parcelas contiguas figura «a negociar». La nota de
-precio del suelo es `75/100` y usa `38,18 €/m²` de la muestra provincial
-industrial, como referencia de comparación.
+precio del suelo de esa finca usa la muestra provincial industrial como
+referencia de comparación.
 
 - **Escúzar (CITAI, SUBS-IT 29).** RC `3242103VG3034S0001ZA`, suelo urbano con
   `51.811 m²` catastrales y `0 m²` construidos, coincidente en cabida y
@@ -201,14 +193,11 @@ industrial, como referencia de comparación.
   impuestos, `65,00 €/m²`; el anuncio no publica la RC). Sobre el
   [GML oficial](../data/emplazamiento/geometria/escuzar-citai-3242103vg3034s.gml)
   en EPSG:25830, el cribado encuentra encaje bruto Tipo B base y de
-  sensibilidad a `39,1°` desde el Este; en la posición base con centro
-  `(433190,18; 4103921,21) m` quedan `0,08 m` de holgura mínima al lindero y
-  `12,14 m` entre la nave y el lindero (nave desplazada `18,0 m` al oeste
-  local). El artículo O.2.3.1.1 de la innovación n.º 6 del Plan Parcial SUBS-IT
+  sensibilidad. El artículo O.2.3.1.1 de la innovación n.º 6 del Plan Parcial SUBS-IT
   fija para la zona industrial extensiva ocupación del `60 %`, edificabilidad
   de `0,90 m²/m²`, altura reguladora de `14 m` (tres plantas) y retranqueos de
-  `5 m` a linderos públicos y `3 m` al resto, superando el `46,64 %` y
-  `0,4942 m²/m²` requeridos si los `51.811 m²` resultan computables. No hay
+  `5 m` a linderos públicos y `3 m` al resto, suficientes para el encaje si
+  los `51.811 m²` resultan computables. No hay
   plano de ordenación, compatibilidad de actividades, acometidas ni enlace
   operativo publicados para ambos frentes.
   [Consulta catastral](https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCListaBienes.aspx?RC1=3242103&RC2=VG3034S) ·
@@ -219,8 +208,7 @@ industrial, como referencia de comparación.
   (`57,01 €/m²`). Sobre el
   [GML oficial](../data/emplazamiento/geometria/tarancon-i12.gml) en
   EPSG:25830, la caja base de cribado (`241,0 × 183,2 m`) queda dentro del
-  contorno con centro `(502565,72; 4425044,79) m` y giro `131,5°`
-  antihorario desde el Este. El [encaje exterior dibujado](../data/emplazamiento/resultados/encaje-tarancon-i12.pdf)
+  contorno. El [encaje exterior dibujado](../data/emplazamiento/resultados/encaje-tarancon-i12.pdf)
   incorpora el patio de `49 m` del DWG. El acuerdo de aprobación de la
   modificación n.º 4 confirma para OR-S1 una ocupación del `60 %` y una
   edificabilidad de `1,30 m²/m²` de parcela neta. Los `25 m` de cornisa y los
@@ -240,12 +228,8 @@ industrial, como referencia de comparación.
   [GML de L.I.-8 (RC `3289701PD7038G`, `28.585 m²`)](../data/emplazamiento/geometria/badajoz-li-8.gml) y
   [L.I.-8A (RC `3289702PD7038G`, `33.059 m²`)](../data/emplazamiento/geometria/badajoz-li-8a.gml)
   suma `61.644 m²` (`4.315.000 €` sin impuestos, `70,00 €/m²` en la licitación
-  de CASA 47 cerrada el 29 de octubre de 2026). La anchura mínima entre
-  paralelas de la envolvente convexa conjunta es `144,33 m` y contiene la caja
-  Tipo B adaptada (`313,0 × 143,2 m`) a `124,4°` desde el Este, con centro
-  `(673213,88; 4309043,98) m` en EPSG:25829 y `0,47 m` de holgura al perímetro;
-  la nave queda desplazada `−18 m` en X local y `+3 m` en Y local, con `6,50 m`
-  de holgura mínima a linderos. El uso industrial es predominante, la
+  de CASA 47 cerrada el 29 de octubre de 2026). La envolvente conjunta contiene
+  la caja Tipo B adaptada (`313,0 × 143,2 m`). El uso industrial es predominante, la
   edificabilidad máxima es `0,90 m²/m²`, el retranqueo ordinario a viario es
   `5 m` (muelle hacia el vial D a más de `15 m`) y la altura máxima es `15 m` a
   cumbrera (hasta cinco plantas), con agrupación y uso de retranqueos para
@@ -258,12 +242,9 @@ industrial, como referencia de comparación.
   La unión de los
   [GML de Avda. Finlandia 54 (RC `1047107XJ0214N`, `31.668 m²`)](../data/emplazamiento/geometria/albacete-romica-18.gml) y
   [Avda. Finlandia 56 (RC `1047108XJ0214N`, `22.128 m²`)](../data/emplazamiento/geometria/albacete-romica-19.gml)
-  forma un único polígono contiguo de `53.794,64 m²` (`53.796 m²` catastrales,
+  forma un único polígono contiguo (`53.796 m²` catastrales,
   `221,41 m` de lindero común, ambas fincas sin edificar `sfc = 0`). Contiene
-  la plantilla **Tipo A base (`241,0 × 183,2 m`)** a `98,8°` desde el Este, con
-  centro `(600853,19; 4324836,94) m` en EPSG:25830 y `0,92 m` de holgura al
-  lindero bruto. La lámina orienta la implantación a `278,8°` desde el Este y
-  deja `8,06 m` entre la nave y el lindero. El Plan Parcial Romica (mod.
+  la plantilla **Tipo A base (`241,0 × 183,2 m`)**. El Plan Parcial Romica (mod.
   26/02/2015, art. 2.3.2.2) admite
   el uso industrial en tipos D, E y F (mecanizado y metalurgia compatibles, no
   afectados por la Mod. n.º 60 del PGOU de diciembre de 2024). La Norma Zonal
@@ -294,10 +275,9 @@ los pesos.
 
 Los [cuatro encajes a escala 1:2000](../data/emplazamiento/resultados/encajes-finalistas.pdf)
 conservan la misma nave y muestran el reparto exterior y los accesos
-conceptuales. La reserva contigua dibujada es de 1.502,4 m² en Escúzar,
-6.562,0 m² en Tarancón, 11.768,8 m² en Badajoz y 4.439,0 m² en Albacete. Son
-las áreas de las piezas ensayadas, sujetas al espacio de maniobras, a los
-límites urbanísticos y, cuando procede, a la agrupación. El registro
+conceptuales y la reserva contigua de cada finca. Esas piezas quedan sujetas
+al espacio de maniobras, a los límites urbanísticos y, cuando procede, a la
+agrupación. El registro
 `data/emplazamiento/resultados/encajes-finalistas.json` guarda las comprobaciones
 por finca y la proporción respecto a la parcela y a la nave inicial.
 
@@ -364,14 +344,10 @@ simultaneidad y los barridos preliminares no constituyen certificación de
 acceso.
 [Relación de planes municipales homologados, p. 5](https://112.castillalamancha.es/sites/default/files/2025-06/Planes%20Municipales%20Homologados%20WEB%2017-06-25.pdf#page=5).
 
-En el cribado de finalistas, el solape entre el vial y las esperas es nulo.
-Romica mide 5,75 m en el tramo oeste y 6,0 m en los otros
-tres, con la misma fachada de 318,2 m y sin esa corona. Escúzar mantiene
-6,0 m en los cuatro tramos y 386,0 m de fachada sobre el vial. Badajoz mide
-12,0 m en el sur y 6,0 m en los tramos que limitan la esquina, con 386,0 m de
-fachada; sus esquinas tampoco contienen la corona. El detalle está en
-`data/emplazamiento/resultados/giros-pci-esperas.json`, reproducible con
-[`medir_giros_pci.py`](../scripts/distribucion_planta/medir_giros_pci.py).
+En el cribado de finalistas, el vial no se solapa con las esperas. En Romica
+y Badajoz las esquinas no contienen la corona de giro. Anchos, fachadas y
+radios están en `data/emplazamiento/resultados/giros-pci-esperas.json`,
+reproducible con [`medir_giros_pci.py`](../scripts/distribucion_planta/medir_giros_pci.py).
 
 En el [DWG de I-12 actualizado](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
 el anillo tiene cuatro giros de radios `5,3/12,5 m` y ancho `7,2 m`. El
@@ -419,9 +395,8 @@ sondeo Rozalén. En la consulta del 3 de diciembre de 2026, SINAC recoge un
 análisis completo del 18 de agosto con resultado de no aptitud para consumo y
 un análisis de control del 6 de octubre con resultado de aptitud. Para la nota
 económica se usa la tarifa industrial de proceso que Aqualia publica para
-Tarancón (0,8009 €/m³). Con la cuota variable y el recargo de contador sin
-acceso, el perfil de referencia alcanzaría 0,9086 €/m³ y seguiría en el tramo
-de 100/100. No se ha encontrado la red de I-12, ni su caudal, presión o agua
+Tarancón (0,8009 €/m³). La cuota variable y el recargo de contador sin
+acceso no cambiaban de tramo la nota de esa finca. No se ha encontrado la red de I-12, ni su caudal, presión o agua
 de PCI, ni la aplicación de esas partidas a la parcela. La nota de la Junta
 del 25 de mayo de 2023 dice que la Mancomunidad El Girasol no abastecía el
 polígono y que la conexión a la tubería de la Llanura Manchega quedaba por
@@ -486,16 +461,14 @@ en el sector industrial urbanizado **SAU I-1**, ordenanza **S1**. Otros
 **378,52 m²** del borde coinciden con la capa de suelo rústico de reserva.
 La nave, la ampliación, las zonas de mercancías y personal y el vial PCI del
 encaje conceptual quedan íntegros dentro del sector industrial cartografiado.
-El vial PCI es el elemento más próximo al suelo rústico, a 2,79 m. La CPU de
+El vial PCI es el elemento más próximo al suelo rústico. La CPU de
 Cuenca aprobó definitivamente la modificación puntual n.º 4 el 31 de julio
 de 2002. Su acta identifica el SAU I-1 como Expansión Industrial Sócrates 1
 y recoge los límites de la ordenanza OR-S1 sobre parcela neta.
 
 Sobre los **78.903,05 m²** de suelo industrial cartografiado, el encaje con
-ampliación ocupa **30.725,60 m² (38,94 %)** y suma **32.165,60 m² de techo
-(0,4077 m²/m²)**. Ambos valores quedan dentro del **60 %** y **1,30 m²/m²**
-del acuerdo. La nave ampliada queda a **8,99 m** del borde más próximo de
-la superficie industrial utilizada en el cálculo. No se ha encontrado el
+ampliación queda dentro de la ocupación del **60 %** y de la edificabilidad de
+**1,30 m²/m²** del acuerdo. No se ha encontrado el
 articulado de la ordenanza S1 sobre altura, número de plantas, retranqueos,
 uso de bandas o admisión del mecanizado. El acta de la CPU de 31 de julio
 de 2002, punto 2, dice que el proyecto establece unas ordenanzas particulares
@@ -518,14 +491,13 @@ de redes.
 En Romica, la autorización AAI-AB-064 de Naturcomval Ambiental (NIMA
 `0200015609`, Hoya Gonzalo) y el Anexo II acreditan las cuatro familias de
 residuos mediante R12 y R13, operaciones previas a la valorización. El mayor
-tiempo de ida y vuelta por carretera es de 45,89 minutos sobre un límite de
-90 minutos por sentido. La rúbrica asigna **100/100** de cobertura documental
-preliminar. No hay aceptación publicada del gestor para los residuos reales
+tiempo de ida y vuelta por carretera queda dentro del límite de
+90 minutos por sentido. No hay aceptación publicada del gestor para los residuos reales
 de la parcela. La nota de la comparación corresponde a la cobertura
 documental de la autorización.
 [Resolución DOCM y Anexo II](https://docm.jccm.es/docm/verArchivoHtml.do?ruta=2023%2F04%2F27%2Fhtml%2F2023_3689.html&tipo=rutaDocm).
 
-El coste de mano de obra de Badajoz recibe una nota estimada de **75/100**. El
+El coste de mano de obra de Badajoz recibe una nota estimada. El
 cálculo usa los importes de 2026 del convenio provincial para Oficial de 1.ª,
 con 365 días de salario base y tres pagas extraordinarias. El anexo omite
 la cuantía de las extras. Por indicación del autor se estiman
@@ -533,10 +505,9 @@ la cuantía de las extras. Por indicación del autor se estiman
 de los convenios del metal de Sevilla y Córdoba. El cálculo aplica también
 ese multiplicador a la paga de beneficios de Badajoz. El plus de asistencia
 se computa íntegro en los 12 meses ordinarios y se excluye de las extras
-conforme al artículo 38. El cálculo `365 × 36,66 + 12 × 287,60 + 3 × 30 × 36,66`
-da **20.131,50 €/año**. La nota baja de 100 a 75 en cuanto las extras superan
-3.167,90 €/año con ese subtotal ordinario. La cuantía provincial de las extras
-no está publicada. El estudio adopta esta estimación y la nota de 75.
+conforme al artículo 38: `365 × 36,66 + 12 × 287,60 + 3 × 30 × 36,66` €/año.
+La cuantía provincial de las extras no está publicada y el estudio adopta esta
+estimación.
 [DOE 122, arts. 32–39 y anexo de 2026](https://doe.juntaex.es/otrosFormatos/html.php?anio=2025&doe=1220o&xml=2025062518) ·
 [Tabla de 2026 difundida por UGT](https://www.ugtextremadura.org/sites/www.ugtextremadura.org/files/Tabla_Metal_Badajoz_2026.pdf) ·
 [Convenio de Sevilla, art. 14.4](https://bopsevilla.dipusevilla.es/export/sites/bop/.galleries/Documentos-Anuncios-en-PDF/firmado-1730851327255-final-6634d5de-1.pdf) ·
@@ -544,27 +515,16 @@ no está publicada. El estudio adopta esta estimación y la nota de 75.
 [REGCON, convenio de Badajoz](https://expinterweb.mites.gob.es/regcon/pub/consultaCodigoMapas?convenioMapa=06000505011981).
 
 El balance `data/emplazamiento/resultados/balance-criterios.json` aplica los
-quince pesos directos. Con los valores de referencia, las notas globales
-(0–100) son **76,32** para Tarancón I-12, **64,15** para Albacete Romica 18-19,
-**63,16** para Escúzar CITAI y **56,86** para Badajoz PLSE LI-8/LI-8a. Granada
-conserva la tabla de 2025 como referencia salarial. El balance nominal satisface
-el umbral académico de amplitud de 3,0 puntos.
+quince pesos directos. Granada conserva la tabla de 2025 como referencia
+salarial. Con los valores de referencia, Tarancón I-12 obtuvo la nota global
+más alta y el balance cumplió el umbral académico de amplitud de 3,0 puntos.
+Conservó la ventaja al sustituir las notas salariales de Badajoz y Granada por
+el intervalo completo, al variar los pesos (±10 % y ±20 %) y en los escenarios
+logísticos (`data/emplazamiento/resultados/sensibilidad-ponderada.json`).
 
-Al sustituir las notas salariales de Badajoz y Granada por el intervalo
-completo [0, 100], sus notas globales de base quedan en [51,76–58,56] y
-[58,06–64,86], respectivamente, con una amplitud de 6,80 puntos en cada caso.
-En ese contraste Tarancón conserva una
-ventaja de 11,46 puntos en la base, con una ventaja mínima de 9,56 en los 60
-ensayos de pesos (±10 % y ±20 %) y de 8,73 en los seis escenarios logísticos.
-La ventaja mínima es de 6,77 puntos al aplicar los seis escenarios logísticos
-a cada uno de los 60 juegos de pesos. El cálculo usa los mismos pesos y
-escenarios que `data/emplazamiento/resultados/sensibilidad-ponderada.json`.
-
-Se adopta Tarancón I-12, `ESP-CLM-01`, como
-emplazamiento del TFG. La nota de referencia es 76,32. La ventaja en la base
-es de 11,46 puntos y la mínima del contraste de pesos y logística es de 6,77.
-La falta de datos públicos delimita el alcance de la elección académica.
-Tarancón conserva el encaje y la reserva contigua de 6.562 m². El registro está en
+Se adopta Tarancón I-12, `ESP-CLM-01`, como emplazamiento del TFG, por esa
+ventaja y porque conserva el encaje y la reserva contigua. La falta de datos
+públicos delimita el alcance de la elección académica. El registro está en
 `data/emplazamiento/seleccion.json`.
 
 El almacén conserva las búsquedas que sustentan los límites documentales en
