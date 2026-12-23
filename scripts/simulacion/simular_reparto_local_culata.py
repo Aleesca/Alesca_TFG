@@ -457,7 +457,7 @@ class ParadaCULA:
     duracion_s: float
 
 
-@dataclass
+@dataclass(eq=False, slots=True)
 class _CNC:
     """Representa una máquina individual de CUL-01 con sus soportes locales."""
 
@@ -507,7 +507,7 @@ class _Ocupacion(NamedTuple):
 SIN_OCUPACION = _Ocupacion(*[0] * len(_Ocupacion._fields))
 
 
-@dataclass
+@dataclass(eq=False, slots=True)
 class _Enlace:
     """Inventario cerrado de cunas, medios y métricas entre dos grupos de CNC."""
 
@@ -533,6 +533,7 @@ class _Enlace:
     cunas_en_ruta: int = 0  # En reparto o en retorno vacío.
     piezas_en_ruta: int = 0  # En acopio o en reparto.
     soporte_salida: int = 0
+    por_recoger: int = 0  # Las de ``soporte_salida`` aún sin asignar a un acopio.
     soporte_entrada: int = 0
     serie: Counter = field(default_factory=Counter)
     ventana: Counter = field(default_factory=Counter)
@@ -563,7 +564,7 @@ class _Enlace:
         orig_llenas = orig_fisicas + self.res_orig
         dest_llenas = self.llenas_dest()
         dest_vacias = self.dest_vacias + self.res_dest_vacia
-        ocupacion = _Ocupacion(
+        ocupacion = (
             orig_fisicas,
             orig_llenas,
             self.orig_vacias,
@@ -578,7 +579,7 @@ class _Enlace:
         )
         if ocupacion == self.ocupacion:
             return
-        self.ocupacion = ocupacion
+        self.ocupacion = ocupacion = _Ocupacion(*ocupacion)
         self.picos = ocupacion.maximo(self.picos)
         if midiendo:
             self.picos_ventana = ocupacion.maximo(self.picos_ventana)
@@ -601,13 +602,16 @@ class _Enlace:
 
     def total_piezas(self) -> int:
         """Devuelve las piezas en soportes, esperas o tránsito dentro del enlace."""
-        return (
+        total = (
             self.soporte_salida
             + self.soporte_entrada
             + self.viaje_llena
             + self.piezas_en_ruta
-            + sum(piezas for piezas, _ in (*self.orig_cunas, *self.dest_cunas))
         )
+        for cunas in (self.orig_cunas, self.dest_cunas):
+            for piezas, _ in cunas:
+                total += piezas
+        return total
 
     def promover_vacias(self) -> None:
         """Pasa cunas vacías retenidas a la plaza de intercambio si queda libre."""
@@ -846,6 +850,7 @@ class _SimuladorRepartoLocal:
         m.salida += 1
         m.salida_ts.append(self.ahora)
         lk.soporte_salida += 1
+        lk.por_recoger += 1
         lk.pico_cnc_salida = max(lk.pico_cnc_salida, m.salida)
         self._liberar_cnc(m)
 
@@ -935,10 +940,7 @@ class _SimuladorRepartoLocal:
         """Despacha recolectores de CNC a ESP-OUT al reunir 4 piezas o cerrar serie."""
         for lk in self.enlaces:
             minimo = 1 if self.procesadas[lk.g] == self.piezas else PIEZAS_CUNA
-            while (
-                lk.soporte_salida >= minimo
-                and len(piezas := self._piezas_por_recoger(lk.g)) >= minimo
-            ):
+            while lk.por_recoger >= minimo:
                 if not lk.libres["acopio"]:
                     motivo = "acopio_vehiculo_ocupado"
                 elif len(lk.orig_cunas) + lk.res_orig >= PLAZAS_EXTREMO:
@@ -950,22 +952,22 @@ class _SimuladorRepartoLocal:
                 self._diferir(lk, "acopio", motivo)
                 if motivo:
                     break
-                self._programar_acopio(lk, sorted(piezas)[:PIEZAS_CUNA])
+                self._programar_acopio(lk)
             else:
                 self._diferir(lk, "acopio", None)
 
-    def _piezas_por_recoger(self, g: int) -> list[tuple[bool, float, int]]:
-        """Lista las piezas sin asignar; ordenada, prioriza la que bloquea una CNC."""
-        return [
-            (k > 0 or m.estado != BLOQUEADA, llegada, m.idx)
-            for m in self.cncs[g]
-            for k, llegada in enumerate(m.salida_ts)
-        ]
-
-    def _programar_acopio(
-        self, lk: _Enlace, lote: list[tuple[bool, float, int]]
-    ) -> None:
+    def _programar_acopio(self, lk: _Enlace) -> None:
         """Reserva piezas y programa el tour óptimo de recogida hasta ESP-OUT."""
+        # Primero la pieza que bloquea una CNC y luego las que llevan más tiempo.
+        en_soporte = sorted(
+            (k > 0 or m.estado != BLOQUEADA, llegada, m.idx)
+            for m in self.cncs[lk.g]
+            for k, llegada in enumerate(m.salida_ts)
+        )
+        if len(en_soporte) != lk.por_recoger:
+            raise AssertionError(f"Descuadre de piezas por recoger en grupo {lk.g}")
+        lote = en_soporte[:PIEZAS_CUNA]
+        lk.por_recoger -= len(lote)
         t_ini = self.ahora
         paradas: dict[str, tuple[_CNC, list[float]]] = {}
         for _, llegada, idx in lote:
@@ -1113,15 +1115,16 @@ class _SimuladorRepartoLocal:
 
     def _programar_retorno_independiente(self, lk: _Enlace) -> None:
         """Programa un viaje de vacía si falta en origen o si bloquea el destino."""
-        vaciado_final = (
-            self.procesadas[lk.g] == self.piezas
-            and not lk.orig_cunas
-            and not lk.res_orig
-            and not lk.viaje_llena
-        )
-        rescate = lk.dest_cero and (lk.llenas_dest() >= PLAZAS_EXTREMO or vaciado_final)
-        if not lk.dest_vacias or (lk.orig_vacias and not rescate):
+        if not lk.dest_vacias:
             return
+        if lk.orig_vacias:
+            vaciado_final = self.procesadas[lk.g] == self.piezas and not (
+                lk.orig_cunas or lk.res_orig or lk.viaje_llena
+            )
+            if not lk.dest_cero or (
+                lk.llenas_dest() < PLAZAS_EXTREMO and not vaciado_final
+            ):
+                return
         self._diferir(lk, "inter", None)
         lk.libres["inter"] -= 1
         self._contar(lk, "inter")
@@ -1282,7 +1285,10 @@ class _SimuladorRepartoLocal:
 
     def _comprobar_invariantes(self) -> None:
         """Verifica plazas, estados de máquinas y conservación de cunas y piezas."""
+        cap = self.cap_local
+        total = self.procesadas[2] + self.cola_entrada
         for lk in self.enlaces:
+            total += lk.total_piezas()
             if lk.total_cunas() != CUNAS_POR_ENLACE:
                 raise AssertionError(f"No se conservan las cunas en enlace {lk.g}")
             if not lk.ocupacion.cabe():
@@ -1292,25 +1298,18 @@ class _SimuladorRepartoLocal:
             salida = entrada = 0
             for m in maquinas:
                 estados[m.estado] += 1
-                salida += m.salida
-                recibidas = len(m.entrada_ts)
-                entrada += recibidas
-                if recibidas + m.entrada_res > self.cap_local or (
-                    m.salida > self.cap_local
-                ):
+                en_salida, en_entrada = m.salida, len(m.entrada_ts)
+                salida += en_salida
+                entrada += en_entrada
+                if en_salida > cap or en_entrada + m.entrada_res > cap:
                     raise AssertionError(f"Rebasado soporte local en {m.slot_id}")
             if estados != self.estado_cnt[g]:
                 raise AssertionError(f"Descuadre de contadores de estado en grupo {g}")
-            if (g < 2 and salida != self.enlaces[g].soporte_salida) or (
-                g > 0 and entrada != self.enlaces[g - 1].soporte_entrada
-            ):
-                raise AssertionError(f"Descuadre de soportes en grupo {g}")
-        total = (
-            self.procesadas[2]
-            + self.cola_entrada
-            + sum(sum(cnt) - cnt[LIBRE] for cnt in self.estado_cnt)
-            + sum(lk.total_piezas() for lk in self.enlaces)
-        )
+            total += len(maquinas) - estados[LIBRE]
+            if g < 2 and salida != self.enlaces[g].soporte_salida:
+                raise AssertionError(f"Descuadre de soportes de salida en grupo {g}")
+            if g > 0 and entrada != self.enlaces[g - 1].soporte_entrada:
+                raise AssertionError(f"Descuadre de soportes de entrada en grupo {g}")
         if total != self.admitidas:
             raise AssertionError(
                 f"No se conservan las piezas: {total} != {self.admitidas}"

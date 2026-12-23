@@ -72,7 +72,7 @@ def test_vaciado_parcial_con_cnc_bloqueada_no_encalla():
     m0.salida = 1
     m0.salida_ts.append(100.0)
     sim._fijar_estado(m0, srl.BLOQUEADA)
-    sim.enlaces[0].soporte_salida = 1
+    sim.enlaces[0].soporte_salida = sim.enlaces[0].por_recoger = 1
     sim.ahora = 200.0
 
     sim._despachar_acopio()
