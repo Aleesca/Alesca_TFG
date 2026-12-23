@@ -5,7 +5,8 @@ origen hasta que todas están libres. Un tramo de pasillo no admite dos vehícul
 contrario cuando, descontada la banda peatonal, no caben dos; cada nodo se ocupa un instante.
 
 El retorno de vacíos de preforma a OP-IN se hace en el mismo viaje que entrega el lleno. Sin encadenar,
-el AGV vuelve de OP-IN a ALM-ENT; encadenado, recoge antes un bastidor de L-02 en REC-AL.
+el AGV vuelve de OP-IN a ALM-ENT; encadenado, recoge antes un bastidor de L-02 en REC-AL. Los AGV de
+taller arrancan y frenan en cada trayecto con la aceleración de su ficha; el resto va a velocidad constante.
 """
 
 import heapq
@@ -22,6 +23,7 @@ import almacen_datos as datos
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/simulacion"))
+import contrastar_manutencion_comercial_iu as man  # noqa: E402
 import dimensionar_intralogistica_u45 as des  # noqa: E402
 import dimensionar_relevistas_u45 as rel  # noqa: E402
 import replantear_op_in_u45 as op_in  # noqa: E402
@@ -35,6 +37,8 @@ BANDA_PEATONAL_M = 1.2
 ANCHO_DOS_VEHICULOS_M = 3.8
 PASO_NODO_S = 3.0
 VELOCIDAD = des.VELOCIDAD_NAVE_M_S
+# Velocidad máxima del AGILOX OCF, el vehículo que admite el bloque de OP-IN.
+VELOCIDAD_AGILOX_M_S = 1.4
 MANIOBRA_S = des.MANIOBRA_S
 CRUCE_PEATONAL = "CR-U-COM-05"
 TRONCAL_CRUCE = "TRUNK-AL-C"
@@ -110,16 +114,16 @@ class Red:
         nodos = des._trazar_ruta_corta(self.graph, puertos, self.points, "a", "b")["nodos"]
         return [tuple(n) for n in nodos]
 
-    def mision(self, origen, destino, flujo, *, vacios=False, encadenar=False):
+    def mision(self, origen, destino, flujo, *, vacios=False, encadenar=False, velocidad=VELOCIDAD):
         """Tramos ``(nodos, parada_s)`` de una misión, desde que sale cargada hasta que vuelve."""
         nodos, entrada_s = self.ruta(origen, destino, flujo), 0.0
         recogida_s, deposito_s = maniobras(flujo)
         if vacios and origen == op_in.OP_IN:
             nodos = self.camino(self.acceso["llenos"], nodos[-1])
-            entrada_s = 2 * op_in.entrada_media_llenos_m() / VELOCIDAD
+            entrada_s = 2 * man.marcha_agv_s(op_in.entrada_media_llenos_m(), velocidad)
         if not vacios or flujo not in CON_VACIO:
             return [(nodos, deposito_s), (nodos[::-1], entrada_s)]
-        carril_s = deposito_s + 2 * op_in.entrada_media_carril_m() / VELOCIDAD
+        carril_s = parada_carril_s(velocidad)
         tramos = [(nodos, deposito_s + recogida_s), (self.camino(nodos[-1], self.acceso["vacios"]), carril_s)]
         if not (encadenar and flujo in ENCADENABLES):
             return [*tramos, (self.camino(self.acceso["vacios"], nodos[0]), 0.0)]
@@ -127,11 +131,19 @@ class Red:
         return [*tramos, (self.camino(self.acceso["vacios"], siguiente[0]), recogida_s), (siguiente, deposito_s)]
 
 
+def agv_taller(flujo):
+    """Si el flujo lo mueve un AGV de taller: los de la matriz y sus portapiezas vacíos."""
+    return flujo in des.FLUJOS_TALLER or flujo.startswith("VAC-")
+
+
 def maniobras(flujo):
-    """Toma y depósito (s) del vehículo del flujo: los AGV de taller, con sus portapiezas, o el resto."""
-    if flujo in des.FLUJOS_TALLER or flujo.startswith("VAC-"):
-        return des.RECOGIDA_AGV_S, des.DEPOSITO_AGV_S
-    return MANIOBRA_S, MANIOBRA_S
+    """Toma y depósito (s) del vehículo del flujo: los AGV de taller o el resto."""
+    return (des.RECOGIDA_AGV_S, des.DEPOSITO_AGV_S) if agv_taller(flujo) else (MANIOBRA_S, MANIOBRA_S)
+
+
+def parada_carril_s(velocidad=VELOCIDAD):
+    """Parada de un AGV de taller que deja un vacío en el carril de OP-IN: depósito y entrada y salida."""
+    return des.DEPOSITO_AGV_S + 2 * man.marcha_agv_s(op_in.entrada_media_carril_m(), velocidad)
 
 
 def flujos():
@@ -190,23 +202,30 @@ def conflicto(lista, a, b, d, tipo):
     return fin
 
 
-def ventanas_ruta(red, tramos, modo, recogida_s):
-    """Ventanas (recurso, tipo, sentido, desde, hasta) respecto a la salida y duración del ciclo con la toma."""
+def ventanas_ruta(red, tramos, modo, flujo, velocidad=VELOCIDAD):
+    """Ventanas (recurso, tipo, sentido, desde, hasta) respecto a la salida y duración del ciclo con la toma.
+
+    Cada tramo empieza y acaba parado: los AGV de taller arrancan y frenan con la aceleración de su ficha.
+    """
     items, t = [(("n", tramos[0][0][0]), "exclusivo", 0, -PASO_NODO_S / 2, PASO_NODO_S / 2)], 0.0
+    agv = agv_taller(flujo)
     for nodos, parada_s in tramos:
+        longitud = sum(math.dist(a, b) for a, b in pairwise(nodos))
+        inicio, recorrido = t, 0.0
         for a, b in pairwise(nodos):
-            dur = math.dist(a, b) / VELOCIDAD
+            recorrido += math.dist(a, b)
+            fin = inicio + (man.recorrido_agv_s(recorrido, longitud, velocidad) if agv else recorrido / velocidad)
             clave = (a, b) if a <= b else (b, a)
             pasillo = red.pasillo(*clave)
             tipo = modo_tramo(pasillo, red.ancho.get(pasillo), modo)
-            items.append((("e", clave), tipo, 1 if (a, b) == clave else -1, t, t + dur))
-            items.append((("n", b), "exclusivo", 0, t + dur - PASO_NODO_S / 2, t + dur + PASO_NODO_S / 2))
-            t += dur
+            items.append((("e", clave), tipo, 1 if (a, b) == clave else -1, t, fin))
+            items.append((("n", b), "exclusivo", 0, fin - PASO_NODO_S / 2, fin + PASO_NODO_S / 2))
+            t = fin
         if nodos[-1] == red.acceso["vacios"]:
             # El giro de entrada al carril corta el troncal; el resto de la parada es dentro de OP-IN.
             items.append((("n", nodos[-1]), "exclusivo", 0, t, t + MANIOBRA_S))
         t += parada_s
-    return items, t + recogida_s
+    return items, t + maniobras(flujo)[0]
 
 
 def llegadas(flujos_, semilla, apertura_h):
@@ -276,7 +295,7 @@ def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=Tru
     reservas = defaultdict(list)
     for tramo in tramos_cruce(red, rutas):
         reservas[("e", tramo)] += [(a, b, 0) for a, b in peatones]
-    ventanas = {fid: ventanas_ruta(red, tramos, modo, maniobras(fid)[0]) for fid, tramos in rutas.items()}
+    ventanas = {fid: ventanas_ruta(red, tramos, modo, fid) for fid, tramos in rutas.items()}
     ev = [(t, 1, fid) for t, fid in tabla]
     heapq.heapify(ev)
     colas = defaultdict(list)
@@ -369,9 +388,9 @@ def resumir(replicas, grupos, activos):
     return salida
 
 
-def rutas_de(red, lista, *, vacios=False, encadenar=False):
+def rutas_de(red, lista, *, vacios=False, encadenar=False, velocidad=VELOCIDAD):
     return {
-        fid: red.mision(o, d, fid, vacios=vacios, encadenar=encadenar)
+        fid: red.mision(o, d, fid, vacios=vacios, encadenar=encadenar, velocidad=velocidad)
         for fid, _, o, d, _ in lista
         if not (encadenar and fid == ENCADENADO)
     }
@@ -381,65 +400,60 @@ def carga_con_vacios(red, f, llenos=1.0):
     """Carga equivalente de las subflotas de taller con el retorno de vacíos y activos que pide el criterio de flota.
 
     ``llenos`` multiplica las entradas de preforma (recogida y ubicación) durante una recuperación. Los
-    traslados de más no tienen un vacío con el que encadenarse. Las velocidades mínimas son las medias que deben
-    mantener los AGV, solo dentro de las calles de OP-IN o en toda la nave, para que basten los activos. La
-    maniobra máxima es el tiempo medio de cada toma o depósito que admiten.
+    traslados de más no tienen un vacío con el que encadenarse. ``carga_vacios_eq`` es lo que añade el retorno
+    sin encadenar a la carga de los flujos. Los casos a 1,4 m/s rehacen la marcha de todos los viajes de taller
+    con la velocidad máxima del AGILOX.
     """
-    tabla = {s["id"]: s for s in datos.load(INTRA, pointer="/subflotas_agv_amr")}
-    base = {sub: s["carga_ciclos_rjeb_eq"] for sub, s in tabla.items()}
+    medidos = datos.load(INTRA, pointer="/desglose_cargas_y_flujos_u45/flujos_od_medidos")
     viajes = {fid: v for fid, *_, v in f["base"] + f["portapiezas"]}
-    origen = {fid: o for fid, _, o, *_ in f["base"] + f["portapiezas"]}
     segundos = f["apertura_h"] * 3600
+    subflotas = {"TALLER_AL_HORIZ": des.FLUJOS_AL_TALLER, "TALLER_FE_HORIZ": des.FLUJOS_FE_TALLER}
 
-    def cargas(portapiezas=False, **opciones):
+    def flujos_eq(velocidad):
+        """Carga de los flujos de la matriz de cada subflota (Rjeb) a ``velocidad``."""
+        return {
+            sub: sum(
+                m["viajes_anuales"] * des.ciclo_taller_s(m["distancia_ida_u45_m"], m["distancia_retorno_u45_m"], velocidad)
+                for m in medidos
+                if m["id"] in ids
+            )
+            / segundos
+            for sub, ids in subflotas.items()
+        }
+
+    def cargas(velocidad, portapiezas=False, **opciones):
         lista = f["base"] + (f["portapiezas"] if portapiezas else [])
-        carga, metros, nave = defaultdict(float), defaultdict(float), defaultdict(float)
-        rutas = rutas_de(red, lista, **opciones)
-        sueltas = rutas_de(red, lista, vacios=True)
+        carga = defaultdict(float)
+        rutas = rutas_de(red, lista, velocidad=velocidad, **opciones)
+        sueltas = rutas_de(red, lista, vacios=True, velocidad=velocidad)
         for fid, g, *_ in lista:
             extra = (llenos - 1) * viajes[fid] if opciones and fid in ENTRADA_PREFORMA else 0.0
             normales = viajes[fid] if fid in rutas else 0
-            sub = SUBFLOTA[g]
             for n, tramos in ((normales, rutas.get(fid)), (extra, sueltas[fid])):
                 if n:
-                    carga[sub] += n * ventanas_ruta(red, tramos, "alterno", maniobras(fid)[0])[1] / segundos
-                    nave[sub] += n * sum(math.dist(*par) for nodos, _ in tramos for par in pairwise(nodos))
-            if fid in CON_VACIO:
-                metros[sub] += 2 * viajes[fid] * op_in.entrada_media_carril_m()
-            elif origen[fid] == op_in.OP_IN:
-                metros[sub] += 2 * (viajes[fid] + extra) * op_in.entrada_media_llenos_m()
-        return carga, metros, nave
+                    carga[SUBFLOTA[g]] += n * ventanas_ruta(red, tramos, "alterno", fid, velocidad)[1] / segundos
+        return carga
 
     factor = des._factor_capacidad(des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE)
-    subflotas = ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ")
-    extremos_s = des.RECOGIDA_AGV_S + des.DEPOSITO_AGV_S
-    referencia, _, nave_ref = cargas()
-    nave_base = {
-        sub: (base[sub] * segundos - extremos_s * tabla[sub]["viajes_anuales"]) * VELOCIDAD for sub in subflotas
-    }
-
-    def minima(recorrido_m, holgura_s):
-        return round(recorrido_m / (recorrido_m / VELOCIDAD + holgura_s), 2) if holgura_s >= 0 else None
-
     salida = {"limite_eq": {sub: round(f["activos"][sub] * factor, 4) for sub in subflotas}}
-    for nombre, opciones in {
-        "sin_encadenar": {},
-        "encadenado": {"encadenar": True},
-        "portapiezas": {"portapiezas": True},
-    }.items():
-        nuevas, metros, nave = cargas(vacios=True, **opciones)
+    for nombre, velocidad, opciones in (
+        ("sin_encadenar", VELOCIDAD, {}),
+        ("encadenado", VELOCIDAD, {"encadenar": True}),
+        ("portapiezas", VELOCIDAD, {"portapiezas": True}),
+        ("sin_encadenar_1_4_m_s", VELOCIDAD_AGILOX_M_S, {}),
+        ("portapiezas_1_4_m_s", VELOCIDAD_AGILOX_M_S, {"portapiezas": True}),
+    ):
+        referencia, nuevas = cargas(velocidad), cargas(velocidad, vacios=True, **opciones)
+        flujos_v = flujos_eq(velocidad)
         salida[nombre] = {}
         for sub in subflotas:
-            eq = base[sub] + nuevas[sub] - referencia[sub]
-            holgura_s = (f["activos"][sub] * factor - eq) * segundos
-            recorrido_m = nave_base[sub] + nave[sub] - nave_ref[sub] + metros[sub]
-            n_maniobras = (eq * segundos - recorrido_m / VELOCIDAD) / (extremos_s / 2)
+            delta = nuevas[sub] - referencia[sub]
+            eq = flujos_v[sub] + delta
+            if nombre == "sin_encadenar":
+                salida.setdefault("carga_vacios_eq", {})[sub] = round(delta, 4)
             salida[nombre][sub] = {
                 "carga_eq": round(eq, 4),
                 "activos_necesarios": des._activos_por_formula(eq, des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE),
-                "velocidad_minima_en_calles_m_s": minima(metros[sub], holgura_s),
-                "velocidad_minima_en_nave_m_s": minima(recorrido_m, holgura_s),
-                "maniobra_maxima_s": round(extremos_s / 2 + holgura_s / n_maniobras, 1),
             }
     return salida
 
@@ -487,6 +501,7 @@ def calcular():
             "horizonte_h": HORIZONTE_H,
             "semillas": list(SEMILLAS),
             "velocidad_m_s": VELOCIDAD,
+            "aceleracion_agv_taller_m_s2": man.ACELERACION_AGV_M_S2,
             "maniobra_carga_descarga_s": {
                 "recogida_agv_taller": des.RECOGIDA_AGV_S,
                 "deposito_agv_taller": des.DEPOSITO_AGV_S,
