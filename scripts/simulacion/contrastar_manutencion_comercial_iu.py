@@ -23,6 +23,7 @@ from contrastar_continuidad_fabricacion import (
     _flujo,
     _recuperacion,
 )
+from contrastar_disponibilidad_estocastica import rutas_comerciales_dedicadas
 from contrastar_fases_atencion import ENTRADAS_VENTANA, adaptar_fases
 from motor_manutencion import MotorManutencion, Tramo
 from simulacion_determinista import simulacion_determinista as det
@@ -34,7 +35,6 @@ from simulacion_estocastica.resultados import fines_de
 ROOT = Path(__file__).resolve().parents[2]
 DESTINO = "data/fabricacion/resultados/contraste-manutencion-comercial-iu.json"
 ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
-BALANCE_TAPA = "data/fabricacion/resultados/balance-tapa.json"
 CATALOGO = "data/fabricacion/resultados/fases-atencion.json"
 
 MANIOBRA_S = 15.0
@@ -109,15 +109,15 @@ class MotorConReparacion(MotorManutencion):
     inicio_reparacion: float | None = None
     fin_reparacion: float | None = None
 
-    def _iniciar_reparacion(self, nombre: str, indice: int) -> None:
+    def _iniciar_reparacion(self, unidad) -> None:
         """Anota el instante efectivo en que arranca la reparación del equipo."""
         self.inicio_reparacion = self.ahora
-        super()._iniciar_reparacion(nombre, indice)
+        super()._iniciar_reparacion(unidad)
 
-    def _fin_reparacion(self, nombre: str, indice: int, duracion_rep: float) -> None:
+    def _fin_reparacion(self, unidad, duracion_rep: float) -> None:
         """Anota el instante efectivo de reincorporación del equipo reparado."""
         self.fin_reparacion = self.ahora
-        super()._fin_reparacion(nombre, indice, duracion_rep)
+        super()._fin_reparacion(unidad, duracion_rep)
 
 
 def _derivar_dotacion_comercial(
@@ -216,7 +216,7 @@ def _calcular_ocupacion_estatica(
 
 def _configuracion_comercial(caso: dict) -> dict:
     """Adapta rutas, fases E1, parque comercial, dotación y ocupación estática."""
-    rutas = dict(caso["rutas"])
+    rutas = rutas_comerciales_dedicadas(caso)
     parque_agrupado = dict(caso["parque"])
     if (
         parque_agrupado["centro_culata"] != 45
@@ -237,21 +237,6 @@ def _configuracion_comercial(caso: dict) -> dict:
     parque_dedicado.update(centros_cul)
     grupos.update(dict.fromkeys(centros_cul, "centro_culata"))
 
-    ruta_cul = list(rutas["CUL"])
-    for paso_idx, rec in enumerate(centros_cul, 1):
-        ruta_cul[paso_idx] = replace(ruta_cul[paso_idx], recurso=rec)
-    rutas["CUL"] = tuple(ruta_cul)
-
-    bt_e1 = datos.load(
-        ROOT / BALANCE_TAPA, pointer="/comparativa_escenarios_TAP_01/1"
-    )
-    ruta_tap = list(rutas["TAP"])
-    sub_tap01 = replace(ruta_tap[1].suboperaciones[0], proceso_s=bt_e1["ciclo_s"])
-    ruta_tap[1] = replace(
-        ruta_tap[1], suboperaciones=(sub_tap01, *ruta_tap[1].suboperaciones[1:])
-    )
-    rutas["TAP"] = tuple(ruta_tap)
-
     catalogo = copy.deepcopy(leer_catalogo())
     catalogo["escenario_activo_tap01"] = "E1"
     fases = adaptar_fases(catalogo, rutas)
@@ -269,7 +254,7 @@ def _configuracion_comercial(caso: dict) -> dict:
         "fases": fases,
         "dotacion": dotacion,
         "ocupacion_estatica": estatica,
-        "ciclo_tap01_e1_s": bt_e1["ciclo_s"],
+        "ciclo_tap01_e1_s": rutas["TAP"][1].suboperaciones[0].proceso_s,
     }
 
 

@@ -69,19 +69,6 @@ TRAMOS = {
 }
 
 
-class MotorConRecorridos(MotorEstocastico):
-    """Usa el tiempo de ida por transición productiva del encaje de estudio."""
-
-    def __init__(self, *args, traslados, **kwargs):
-        """Inicializa el motor con una tabla de segundos por familia y paso."""
-        super().__init__(*args, **kwargs)
-        self.traslados = traslados
-
-    def _duracion_traslado(self, familia, paso):
-        """Recupera el retardo de la transición hacia el paso de destino."""
-        return self.traslados.get((familia, paso), 0.0)
-
-
 def _recorridos():
     """Mide los tramos de I-45 y recupera los enlaces locales de culata."""
     encaje = datos.load(ROOT / ENCAJE, pointer="/solucion_cul01_dedicado_45")
@@ -216,7 +203,7 @@ def calcular(*, comprobar=False):
     def correr(demoras, fallo=None):
         """Ejecuta una corrida y verifica sus salidas y la duración de la parada."""
         politica = Politica(fallos=(fallo,) if fallo else ())
-        resultado = MotorConRecorridos(
+        resultado = MotorEstocastico(
             rutas,
             parque,
             None,

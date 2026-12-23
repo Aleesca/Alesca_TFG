@@ -74,18 +74,17 @@ class MotorCorteElectrico(reposicion.MotorConCola):
         super().__init__(*args, **kwargs)
         self.corte_electrico = corte_electrico
 
-    def _pedir_mantenimiento(self, nombre, indice):
+    def _pedir_mantenimiento(self, unidad):
         inicio, duracion = self.corte_electrico
-        parada = self._parada_activa.get((nombre, indice))
+        parada = self._parada_activa.get(unidad)
         if parada is None or parada[2] or parada[0] != inicio:
-            super()._pedir_mantenimiento(nombre, indice)
+            super()._pedir_mantenimiento(unidad)
             return
-        unidad = self.recursos[nombre].parque[indice]
         unidad.espera_desde = self.ahora
         unidad.mant_asignado = unidad.mant_especialidad = None
         # Una unidad bloqueada o en reparación puede llegar aquí con el corte ya terminado.
         unidad.reparacion_prevista = max(0.0, inicio + duracion - self.ahora)
-        self._iniciar_reparacion(nombre, indice)
+        self._iniciar_reparacion(unidad)
 
 
 def casos_base() -> list[dict]:

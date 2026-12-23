@@ -15,10 +15,9 @@ medido.
 from __future__ import annotations
 
 import math
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from heapq import heappush
 from typing import NamedTuple
 
 from simulacion_determinista import simulacion_determinista as determinista
@@ -38,7 +37,6 @@ AVERIADA = 4
 ESPERANDO_PERSONAL = 1
 EJECUTANDO_MANUAL = 2
 EJECUTANDO_AUTOMATICO = 3
-_VUELO = "_vuelo"
 
 
 class _Segmento(NamedTuple):
@@ -48,6 +46,45 @@ class _Segmento(NamedTuple):
     duracion_s: float
     manual: bool
     es_prep: bool = False
+
+
+@dataclass(eq=False, slots=True)
+class _Unidad(determinista._Unidad):
+    """Añade a la unidad el estado de avería, reloj operativo y atención en curso."""
+
+    token: int = 0  # Invalida los fines programados antes de una interrupción.
+    interrumpida_desde: float | None = None
+    fallo_al_soltar: bool = False
+    espera_desde: float | None = None
+    reparacion_prevista: float = 0.0
+    reparacion_inicio: float | None = None
+    cuenta_fallos: int = 0
+    tope_fallos_alcanzado: bool = False
+    # Exposición restante hasta el próximo fallo y única sonda que la vigila.
+    ttf_operativo_restante: float | None = None
+    reparacion_siguiente: float = 0.0
+    op_fallo_desde: float | None = None
+    op_fallo_token: int = 0
+    op_fallo_en_cola: bool = False
+    # Suboperación y segmento en curso cuando la fase depende de personal.
+    subops_pendientes: deque = field(default_factory=deque)
+    segmentos_sub: deque = field(default_factory=deque)
+    segmento_actual: _Segmento | None = None
+    duracion_segmento_s: float = 0.0
+    escala: float = 1.0
+    sub_actual_id: str | None = None
+    sub_inicio_s: float = 0.0
+    sub_anotada: bool = False
+    fase_estado: int | None = None
+    fase_inicio: float = 0.0
+    fase_fin: float = 0.0
+    persona_actual: int | None = None
+    asignada_desde: float = 0.0
+    solicitud_personal_desde: float = 0.0
+    traza_activa: dict | None = None
+    # Técnico pedido y asignado cuando el mantenimiento distingue especialidades.
+    mant_especialidad: str | None = None
+    mant_asignado: str | None = None
 
 
 @dataclass(frozen=True)
@@ -74,22 +111,6 @@ class InstantaneaCorte:
     peticiones_demoradas: dict[str, int] = field(default_factory=dict)
 
 
-def _parcial_tramos_sin_personal(tramos, elapsed: float) -> tuple[float, float]:
-    """Calcula la preparación y el proceso devengados hasta ``elapsed`` sin personal."""
-    hecho_prep = 0.0
-    hecho_proc = 0.0
-    for _op, inicio, fin_prep, fin in tramos:
-        corte = min(fin, max(elapsed, inicio))
-        if corte <= inicio:
-            continue
-        prep_hasta = min(corte, fin_prep)
-        if prep_hasta > inicio:
-            hecho_prep += prep_hasta - inicio
-        if corte > fin_prep:
-            hecho_proc += corte - max(inicio, fin_prep)
-    return hecho_prep, hecho_proc
-
-
 @dataclass
 class ResultadoEstocastico:
     """Resultado agregado de una réplica estocástica con métricas de personal.
@@ -106,7 +127,6 @@ class ResultadoEstocastico:
     base: determinista.Resultado
     reparacion_s: float
     espera_mantenimiento_s: float
-    libre_s: float
     fallos: int
     espera_personal_s: dict[str, float] = field(default_factory=dict)
     espera_personal_pieza_s: dict[tuple[str, int], float] = field(default_factory=dict)
@@ -131,6 +151,8 @@ class ResultadoEstocastico:
 class MotorEstocastico(determinista.Motor):
     """Motor de eventos discretos con variación, averías, transporte y personal."""
 
+    clase_unidad = _Unidad
+
     def __init__(
         self,
         rutas,
@@ -149,121 +171,69 @@ class MotorEstocastico(determinista.Motor):
         registrar_traza: bool = True,
         cortes_s: Sequence[float] | None = None,
         conservar_intervalos: bool = True,
+        traslados: dict[tuple[str, int], float] | None = None,
     ):
-        """Inicializa el motor estocástico con o sin restricción de personal."""
+        """Inicializa el motor estocástico con o sin restricción de personal.
+
+        ``traslados`` fija el transporte hacia cada ``(familia, paso)`` y sustituye
+        al retraso común de la política.
+        """
         super().__init__(rutas, parque, cola_max)
         self.politica = politica
         self.rng_ciclos = rng_ciclos
         self.rng_fallos = rng_fallos
-        self.rng_ciclos_por_clave = (
-            dict(rng_ciclos_por_clave) if rng_ciclos_por_clave is not None else None
-        )
-        self.rng_fallos_por_unidad = (
-            dict(rng_fallos_por_unidad) if rng_fallos_por_unidad is not None else None
-        )
-        self.horizonte_s = horizonte_s
-        self.conservar_intervalos = bool(conservar_intervalos)
-        self._conservar_intervalos = self.conservar_intervalos
-        if cortes_s is None:
-            self.cortes_s: tuple[float, ...] = ()
-        else:
-            cortes_val = []
-            for t in cortes_s:
-                if isinstance(t, bool) or not isinstance(t, int | float):
-                    raise TypeError("corte")
-                tf = float(t)
-                if not math.isfinite(tf) or tf < 0.0:
-                    raise ValueError("corte")
-                cortes_val.append(tf)
-            self.cortes_s = tuple(sorted(cortes_val))
+        self.rng_ciclos_por_clave = rng_ciclos_por_clave
+        self.rng_fallos_por_unidad = rng_fallos_por_unidad
+        if horizonte_s is not None:
+            self.horizonte_s = horizonte_s
+        self.traslados = traslados
+        self._conservar_intervalos = conservar_intervalos
+        self.cortes_s = sorted(float(t) for t in cortes_s or ())
+        if any(not math.isfinite(t) or t < 0.0 for t in self.cortes_s):
+            raise ValueError("corte")
         self._instantaneas_cortes: list[InstantaneaCorte] = []
-        self._familias_conocidas = tuple(dict.fromkeys((*determinista.FAMILIAS, *rutas)))
-        self.creadas_por_familia: dict[str, int] = dict.fromkeys(
-            self._familias_conocidas, 0
-        )
+        self.creadas_por_familia = dict.fromkeys(determinista.FAMILIAS, 0)
+        self.fallos = 0
         self.reparacion_s = 0.0
         self.espera_mantenimiento_s = 0.0
-        self.libre_s = 0.0
-        self.fallos = 0
-        self.reparacion_por_recurso_s: dict[str, float] = {r: 0.0 for r in parque}
-        self.espera_mantenimiento_por_recurso_s: dict[str, float] = {
-            r: 0.0 for r in parque
-        }
-        self.fallos_por_recurso: dict[str, int] = {r: 0 for r in parque}
+        self.fallos_por_recurso = dict.fromkeys(parque, 0)
+        self.reparacion_por_recurso_s = dict.fromkeys(parque, 0.0)
+        self.espera_mantenimiento_por_recurso_s = dict.fromkeys(parque, 0.0)
+        self.averia_pieza_s = defaultdict(float)
         self.mantenedores_ocupados = 0
-        self.cola_mant: list[tuple[str, int]] = []
+        self.cola_mant: list[_Unidad] = []
         self.medios_ocupados = 0
-        self.cola_medios: list[tuple] = []
-        self.averia_pieza_s: defaultdict[tuple[str, int], float] = defaultdict(float)
+        self.cola_medios = deque()
+        # Piezas en transporte hacia cada ``(familia, paso)``, con plaza reservada.
+        self.en_vuelo = defaultdict(list)
 
-        if dotacion is None:
-            if fases is not None or grupo_por_recurso is not None:
-                raise ValueError("fases y grupo_por_recurso requieren dotacion")
-            self._con_personal = False
-            self.dotacion = None
-            self.grupo_por_recurso = None
-            self.fases = None
-            self.registrar_traza = False
-            self.libres: dict[str, list[int]] = {}
-            self.peticiones: dict[str, deque] = {}
-            self.espera_personal_s: dict[str, float] = {}
-            self.espera_personal_pieza_s: defaultdict[tuple[str, int], float] = (
-                defaultdict(float)
-            )
-            self.reserva_personal_s: dict[str, float] = {}
-            self.peticiones_demoradas: dict[str, int] = {}
-            self.traza_personal: list[dict] = []
-        else:
+        self._con_personal = dotacion is not None
+        self.dotacion = self.grupo_por_recurso = self.fases = None
+        if self._con_personal:
             if fases is None:
                 raise ValueError("faltan fases")
             self.grupo_por_recurso, self.dotacion, self.fases = validar_personal(
                 rutas, parque, dotacion, fases, grupo_por_recurso
             )
+            for nombre, recurso in self.recursos.items():
+                recurso.grupo = self.grupo_por_recurso[nombre]
             # Las colas pertenecen a cada unidad. Los tiempos nominales son comunes.
             self._segmentos_nominales = {
                 op: tuple(_Segmento(op, float(f.duracion_s), f.manual) for f in tramos)
                 for op, tramos in self.fases.items()
             }
-            self._con_personal = True
-            self.registrar_traza = bool(registrar_traza)
-            self.libres = {g: list(range(n)) for g, n in self.dotacion.items()}
-            self.peticiones = {g: deque() for g in self.dotacion}
-            self.espera_personal_s = {r: 0.0 for r in parque}
-            self.espera_personal_pieza_s = defaultdict(float)
-            self.reserva_personal_s = {r: 0.0 for r in parque}
-            self.peticiones_demoradas = {r: 0 for r in parque}
-            self.traza_personal = []
-
-        for recurso in self.recursos.values():
-            for unidad in recurso.parque:
-                unidad.libre_desde = 0.0
-                unidad.token = 0
-                unidad.interrumpida = False
-                unidad.interrupcion_inicio = None
-                unidad.fallo_al_soltar = False
-                unidad.reparacion_prevista = 0.0
-                unidad.reparacion_inicio = None
-                unidad.espera_desde = None
-                unidad.cuenta_fallos = 0
-                unidad.op_fallo_desde = None
-                unidad.op_fallo_programado_en = None
-                unidad.ttf_operativo_restante = None
-                unidad.reparacion_siguiente = 0.0
-                unidad.op_fallo_token = 0
-                unidad.tope_fallos_alcanzado = False
-                unidad.liquidada = False
-                unidad.fase_estado = None
-                unidad.sub_actual_id = None
-                unidad.sub_inicio_s = 0.0
-                unidad.sub_anotada = False
-                unidad.segmento_actual = None
-                unidad.segmentos_sub = deque()
-                unidad.subops_pendientes = deque()
-                unidad.persona_actual = None
-                unidad.solicitud_personal_desde = 0.0
-                unidad.fase_inicio = 0.0
-                unidad.fase_fin = 0.0
-                unidad.traza_activa = None
+        elif fases is not None or grupo_por_recurso is not None:
+            raise ValueError("fases y grupo_por_recurso requieren dotacion")
+        grupos = self.dotacion or {}
+        atendidos = parque if self._con_personal else ()
+        self.registrar_traza = registrar_traza
+        self.libres = {g: list(range(n)) for g, n in grupos.items()}
+        self.peticiones = {g: deque() for g in grupos}
+        self.espera_personal_s = dict.fromkeys(atendidos, 0.0)
+        self.espera_personal_pieza_s = defaultdict(float)
+        self.reserva_personal_s = dict.fromkeys(atendidos, 0.0)
+        self.peticiones_demoradas = dict.fromkeys(atendidos, 0)
+        self.traza_personal: list[dict] = []
 
     def correr(
         self,
@@ -283,105 +253,73 @@ class MotorEstocastico(determinista.Motor):
         exige_fallo(self.politica, self.rng_fallos)
         self._comprobar_unidades()
         for t_corte in self.cortes_s:
-            if self.horizonte_s is not None and t_corte > self.horizonte_s:
-                continue
-            self.secuencia += 1
-            heappush(
-                self.eventos,
-                (
-                    t_corte,
-                    -1,
-                    -1,
-                    -1,
-                    -1,
-                    self.secuencia,
-                    lambda t=t_corte: self._capturar_corte(t),
-                ),
-            )
-        if self.horizonte_s is not None:
-            self.secuencia += 1
-            heappush(
-                self.eventos,
-                (self.horizonte_s, 99, 99, 0, 0, self.secuencia, self._cortar),
+            if t_corte <= self.horizonte_s:
+                self.programar_hito(
+                    t_corte, determinista.CORTE, self._capturar_corte, (t_corte,)
+                )
+        if self.horizonte_s < math.inf:
+            self.programar_hito(
+                self.horizonte_s, determinista.HORIZONTE, self.eventos.clear
             )
         self._programar_fallos()
         base = super().correr(
             llegadas, paradas, comprobar=comprobar, limite_eventos=limite_eventos
         )
-        if comprobar and self._con_personal and self.registrar_traza:
+        if comprobar:
             self._comprobar_traza_personal()
-        max_fallos_obs = 0
-        unidades_tope: dict[str, int] = {}
-        for nombre, recurso in self.recursos.items():
-            en_tope = sum(1 for u in recurso.parque if u.tope_fallos_alcanzado)
-            if en_tope:
-                unidades_tope[nombre] = en_tope
-            for u in recurso.parque:
-                max_fallos_obs = max(max_fallos_obs, u.cuenta_fallos)
+        unidades = [(n, u) for n, r in self.recursos.items() for u in r.parque]
+        en_tope = Counter(n for n, u in unidades if u.tope_fallos_alcanzado)
         return ResultadoEstocastico(
             base=base,
             reparacion_s=self.reparacion_s,
             espera_mantenimiento_s=self.espera_mantenimiento_s,
-            libre_s=self.libre_s,
             fallos=self.fallos,
-            espera_personal_s=(
-                dict(self.espera_personal_s) if self._con_personal else {}
-            ),
-            espera_personal_pieza_s=(
-                dict(self.espera_personal_pieza_s) if self._con_personal else {}
-            ),
-            reserva_personal_s=(
-                dict(self.reserva_personal_s) if self._con_personal else {}
-            ),
-            peticiones_demoradas=(
-                dict(self.peticiones_demoradas) if self._con_personal else {}
-            ),
+            espera_personal_s=dict(self.espera_personal_s),
+            espera_personal_pieza_s=dict(self.espera_personal_pieza_s),
+            reserva_personal_s=dict(self.reserva_personal_s),
+            peticiones_demoradas=dict(self.peticiones_demoradas),
             averia_pieza_s=dict(self.averia_pieza_s),
             sobre_recurso_s=self._sobre_recurso_medio(),
-            traza_personal=(
-                tuple(self.traza_personal)
-                if self._con_personal and self.registrar_traza
-                else ()
-            ),
+            traza_personal=tuple(self.traza_personal),
             reparacion_por_recurso_s=dict(self.reparacion_por_recurso_s),
             espera_mantenimiento_por_recurso_s=dict(
                 self.espera_mantenimiento_por_recurso_s
             ),
             fallos_por_recurso=dict(self.fallos_por_recurso),
             instantaneas_cortes=tuple(self._instantaneas_cortes),
-            eventos_procesados=int(self.eventos_procesados),
-            max_fallos_por_unidad_observado=max_fallos_obs,
-            unidades_en_tope_fallos_por_recurso=unidades_tope,
-            tope_fallos_alcanzado=bool(unidades_tope),
-            salidas_piezas=self._salidas_piezas,
+            eventos_procesados=self.eventos_procesados,
+            max_fallos_por_unidad_observado=max(u.cuenta_fallos for _, u in unidades),
+            unidades_en_tope_fallos_por_recurso=dict(en_tope),
+            tope_fallos_alcanzado=bool(en_tope),
+            salidas_piezas=self._salidas_piezas(),
         )
 
     def _sobre_recurso_medio(self) -> dict[str, float]:
         """Calcula la media por pieza terminada de preparación, proceso y bloqueo."""
-        familias = self._familias_conocidas
-        acumulado = dict.fromkeys(familias, 0.0)
-        cuentas = dict.fromkeys(familias, 0)
-        for (familia, identificador), ficha in self.piezas.items():
-            if ficha["fin"] is None:
-                continue
-            clave = (familia, identificador)
-            cuentas[familia] += 1
-            acumulado[familia] += (
-                ficha["sobre_recurso"]
-                - self.espera_personal_pieza_s.get(clave, 0.0)
-                - self.averia_pieza_s.get(clave, 0.0)
-            )
+        acumulado = dict.fromkeys(determinista.FAMILIAS, 0.0)
+        cuentas = dict.fromkeys(determinista.FAMILIAS, 0)
+        for clave, ficha in self.piezas.items():
+            if ficha["fin"] is not None:
+                cuentas[clave[0]] += 1
+                acumulado[clave[0]] += (
+                    ficha["sobre_recurso"]
+                    - self.espera_personal_pieza_s.get(clave, 0.0)
+                    - self.averia_pieza_s.get(clave, 0.0)
+                )
         return determinista._medias(acumulado, cuentas)
 
-    def _cortar(self):
-        """Detiene la cola de eventos al alcanzar el horizonte configurado."""
-        self.eventos.clear()
+    def _salidas_piezas(self):
+        """Ordena por identificador la llegada y la salida de cada pieza terminada."""
+        salidas = {f: [] for f in determinista.FAMILIAS}
+        for (familia, identificador), ficha in self.piezas.items():
+            if ficha["fin"] is not None:
+                salidas[familia].append((identificador, ficha["llegada"], ficha["fin"]))
+        return {f: tuple(sorted(lista)) for f, lista in salidas.items()}
 
-    def _ley_de(self, nombre: str) -> LeyFallo | None:
-        """Devuelve la ley de fallos aplicable al recurso ``nombre``."""
-        if self.politica.leyes_por_recurso is not None:
-            return self.politica.leyes_por_recurso.get(nombre)
-        return self.politica.ley
+    def _ley_de(self, recurso) -> LeyFallo | None:
+        """Devuelve la ley de fallos aplicable al recurso."""
+        leyes = self.politica.leyes_por_recurso
+        return self.politica.ley if leyes is None else leyes.get(recurso.nombre)
 
     def _comprobar_unidades(self):
         """Comprueba que todos los fallos explícitos y leyes apunten a recursos válidos."""
@@ -389,153 +327,114 @@ class MotorEstocastico(determinista.Motor):
             recurso = self.recursos.get(fallo.recurso)
             if recurso is None or fallo.unidad >= recurso.unidades:
                 raise ValueError("fallo fuera de parque")
-        if self.politica.leyes_por_recurso is not None:
-            for nombre in self.politica.leyes_por_recurso:
-                if nombre not in self.recursos:
-                    raise ValueError("ley de fallo fuera de parque")
+        if not self.recursos.keys() >= (self.politica.leyes_por_recurso or {}).keys():
+            raise ValueError("ley de fallo fuera de parque")
 
     def _programar_fallos(self):
         """Programa fallos explícitos o el primer fallo aleatorio de cada unidad."""
         for fallo in self.politica.fallos:
-            if self.horizonte_s is not None and fallo.inicio_s >= self.horizonte_s:
-                continue
-            self.programar(
-                fallo.inicio_s,
-                determinista.CIERRE,
-                "",
-                -1,
-                fallo.unidad,
-                self._fallar,
-                (fallo.recurso, fallo.unidad, fallo.reparacion_s),
-            )
-        if self.politica.ley is None and not self.politica.leyes_por_recurso:
-            return
-        for nombre in sorted(self.recursos):
-            ley = self._ley_de(nombre)
+            unidad = self.recursos[fallo.recurso].parque[fallo.unidad]
+            self._programar_fallo(unidad, fallo.inicio_s, fallo.reparacion_s)
+        for _, recurso in sorted(self.recursos.items()):
+            ley = self._ley_de(recurso)
             if ley is None:
                 continue
-            for indice in range(self.recursos[nombre].unidades):
+            for unidad in recurso.parque:
                 if ley.reloj == RELOJ_OPERATIVO:
-                    self._preparar_fallo_operativo(nombre, indice)
+                    self._preparar_fallo_operativo(unidad)
                 else:
-                    self._siguiente_fallo(nombre, indice, 0.0)
+                    self._siguiente_fallo(unidad)
 
-    def _siguiente_fallo(self, nombre, indice, desde):
+    def _programar_fallo(self, unidad, instante, reparacion):
+        """Encola el fallo de una unidad si cae antes del horizonte."""
+        if instante < self.horizonte_s:
+            self.programar_hito(
+                instante,
+                determinista.CIERRE,
+                self._fallar,
+                (unidad, reparacion),
+                unidad.indice,
+            )
+
+    def _sortear_fallo(self, unidad):
+        """Extrae tiempo hasta el fallo y reparación, o None si la unidad llegó al tope."""
+        ley = self._ley_de(unidad.recurso)
+        if unidad.cuenta_fallos >= ley.max_fallos_por_unidad:
+            unidad.tope_fallos_alcanzado = True
+            return None
+        rng = (
+            self.rng_fallos
+            if self.rng_fallos_por_unidad is None
+            else self.rng_fallos_por_unidad[(unidad.recurso.nombre, unidad.indice)]
+        )
+        return exponencial(rng, ley.media_ttf_s), exponencial(
+            rng, ley.media_reparacion_s
+        )
+
+    def _siguiente_fallo(self, unidad):
         """Programa el siguiente fallo exponencial en reloj de pared."""
-        ley = self._ley_de(nombre)
-        unidad = self.recursos[nombre].parque[indice]
-        if ley is None:
-            return
-        if unidad.cuenta_fallos >= ley.max_fallos_por_unidad:
-            unidad.tope_fallos_alcanzado = True
-            return
-        rng_f = (
-            self.rng_fallos_por_unidad[(nombre, indice)]
-            if self.rng_fallos_por_unidad is not None
-            else self.rng_fallos
-        )
-        espera = exponencial(rng_f, ley.media_ttf_s)
-        reparacion = exponencial(rng_f, ley.media_reparacion_s)
-        instante = desde + espera
-        if self.horizonte_s is not None and instante >= self.horizonte_s:
-            return
-        self.programar(
-            instante,
-            determinista.CIERRE,
-            "",
-            -1,
-            indice,
-            self._fallar,
-            (nombre, indice, reparacion),
-        )
+        sorteo = self._sortear_fallo(unidad)
+        if sorteo is not None:
+            espera, reparacion = sorteo
+            self._programar_fallo(unidad, self.ahora + espera, reparacion)
 
-    def _preparar_fallo_operativo(self, nombre, indice):
-        """Extrae el próximo TTF operativo (busy-time) y reparación para la unidad."""
-        ley = self._ley_de(nombre)
-        unidad = self.recursos[nombre].parque[indice]
+    def _preparar_fallo_operativo(self, unidad):
+        """Sortea la próxima exposición en marcha y su reparación para la unidad."""
+        sorteo = self._sortear_fallo(unidad)
+        self._fijar_fallo_operativo(unidad, *(sorteo or (None, 0.0)))
+
+    def _fijar_fallo_operativo(self, unidad, ttf_s, reparacion_s):
+        """Sustituye el fallo operativo pendiente e invalida su sonda anterior."""
         unidad.op_fallo_desde = None
-        unidad.op_fallo_programado_en = None
+        unidad.op_fallo_en_cola = False
         unidad.op_fallo_token += 1
-        if ley is None:
-            unidad.ttf_operativo_restante = None
-            unidad.reparacion_siguiente = 0.0
-            return
-        if unidad.cuenta_fallos >= ley.max_fallos_por_unidad:
-            unidad.tope_fallos_alcanzado = True
-            unidad.ttf_operativo_restante = None
-            unidad.reparacion_siguiente = 0.0
-            return
-        rng_f = (
-            self.rng_fallos_por_unidad[(nombre, indice)]
-            if self.rng_fallos_por_unidad is not None
-            else self.rng_fallos
-        )
-        unidad.ttf_operativo_restante = exponencial(rng_f, ley.media_ttf_s)
-        unidad.reparacion_siguiente = exponencial(
-            rng_f, ley.media_reparacion_s
-        )
+        unidad.ttf_operativo_restante = ttf_s
+        unidad.reparacion_siguiente = reparacion_s
 
-    def _programar_sonda_operativa(self, nombre, indice, instante):
+    def _programar_sonda_operativa(self, unidad, instante):
         """Programa una única sonda de fallo operativo pendiente para la unidad."""
-        if self.horizonte_s is not None and instante >= self.horizonte_s:
+        if instante >= self.horizonte_s:
             return
-        unidad = self.recursos[nombre].parque[indice]
         unidad.op_fallo_token += 1
-        unidad.op_fallo_programado_en = instante
-        self.programar(
+        unidad.op_fallo_en_cola = True
+        self.programar_hito(
             instante,
             determinista.CIERRE,
-            "",
-            -1,
-            indice,
             self._fallar_operativo_si,
-            (nombre, indice, unidad.op_fallo_token),
+            (unidad, unidad.op_fallo_token),
+            unidad.indice,
         )
 
-    def _activar_reloj_operativo(
-        self, nombre, indice, limite_s: float | None = None
-    ):
+    def _activar_reloj_operativo(self, unidad, limite_s=math.inf):
         """Reanuda el descuento de TTF operativo mientras la unidad está ``OCUPADA``.
 
         Mantiene a lo sumo una sonda pendiente por unidad en la cola de eventos:
         como la exposición solo avanza estando ocupada, la fecha del fallo no
         puede adelantarse a la sonda ya programada.
         """
-        unidad = self.recursos[nombre].parque[indice]
-        if unidad.ttf_operativo_restante is None or unidad.op_fallo_desde is not None:
+        restante = unidad.ttf_operativo_restante
+        if restante is None or unidad.op_fallo_desde is not None:
             return
         unidad.op_fallo_desde = self.ahora
-        if limite_s is not None and unidad.ttf_operativo_restante > limite_s:
-            return
-        if unidad.op_fallo_programado_en is not None and unidad.ttf_operativo_restante > 0.0:
-            return
-        self._programar_sonda_operativa(
-            nombre, indice, self.ahora + unidad.ttf_operativo_restante
-        )
+        if restante <= limite_s and not (unidad.op_fallo_en_cola and restante > 0.0):
+            self._programar_sonda_operativa(unidad, self.ahora + restante)
 
-    def _pausar_reloj_operativo(self, nombre, indice):
+    def _pausar_reloj_operativo(self, unidad):
         """Congela el contador de TTF operativo al salir la unidad de ``OCUPADA``."""
-        unidad = self.recursos[nombre].parque[indice]
         if unidad.op_fallo_desde is None:
             return
         consumido = max(0.0, self.ahora - unidad.op_fallo_desde)
-        if unidad.ttf_operativo_restante is not None:
-            unidad.ttf_operativo_restante = max(
-                0.0, unidad.ttf_operativo_restante - consumido
-            )
+        unidad.ttf_operativo_restante = max(
+            0.0, unidad.ttf_operativo_restante - consumido
+        )
         unidad.op_fallo_desde = None
 
-    def _fallar_operativo_si(self, nombre, indice, token_op):
+    def _fallar_operativo_si(self, unidad, token_op):
         """Ejecuta el fallo operativo si agotó su TTF o reprograma la sonda única."""
-        unidad = self.recursos[nombre].parque[indice]
         if unidad.op_fallo_token != token_op:
             return determinista._EVENTO_OBSOLETO
-        unidad.op_fallo_programado_en = None
-        if (
-            unidad.ttf_operativo_restante is None
-            or unidad.op_fallo_desde is None
-            or unidad.estado != determinista.OCUPADA
-        ):
+        unidad.op_fallo_en_cola = False
+        if unidad.op_fallo_desde is None or unidad.estado != determinista.OCUPADA:
             return determinista._EVENTO_OBSOLETO
         consumido = max(0.0, self.ahora - unidad.op_fallo_desde)
         restante = unidad.ttf_operativo_restante - consumido
@@ -543,881 +442,544 @@ class MotorEstocastico(determinista.Motor):
         if instante > self.ahora:
             unidad.ttf_operativo_restante = restante
             unidad.op_fallo_desde = self.ahora
-            self._programar_sonda_operativa(nombre, indice, instante)
+            self._programar_sonda_operativa(unidad, instante)
             return determinista._EVENTO_OBSOLETO
         unidad.op_fallo_desde = None
         unidad.ttf_operativo_restante = None
-        unidad.op_fallo_token += 1
-        self._fallar(nombre, indice, unidad.reparacion_siguiente)
+        self._fallar(unidad, unidad.reparacion_siguiente)
 
-    def _terminar(self, nombre, indice):
+    def _terminar(self, unidad):
         """Congela el reloj operativo al concluir el paso y delega el cierre."""
-        self._pausar_reloj_operativo(nombre, indice)
-        return super()._terminar(nombre, indice)
+        self._pausar_reloj_operativo(unidad)
+        super()._terminar(unidad)
 
     def _crear(self, familia, identificador, instante):
         """Registra una pieza nueva por familia y delega la entrada."""
-        self.creadas_por_familia[familia] = (
-            self.creadas_por_familia.get(familia, 0) + 1
+        self.creadas_por_familia[familia] += 1
+        super()._crear(familia, identificador, instante)
+
+    def _muestrear_paso(self, recurso, familia, paso, n_piezas):
+        """Sortea preparación y proceso de cada suboperación y avanza sus lotes."""
+        rng = (
+            self.rng_ciclos
+            if self.rng_ciclos_por_clave is None
+            else self.rng_ciclos_por_clave[(familia, recurso.nombre)]
         )
-        return super()._crear(familia, identificador, instante)
+        muestras = []
+        for sub in self.rutas[familia][paso].suboperaciones:
+            preparacion = duracion(rng, sub.preparacion_s, self.politica.cv_preparacion)
+            proceso = duracion(rng, sub.proceso_s, self.politica.cv_proceso)
+            cobro = recurso.iniciar_lotes(sub, n_piezas) * preparacion
+            muestras.append((sub, cobro, proceso))
+        return muestras
 
-    def _programar_llegada(self, llegada, ordinal):
-        """Programa la llegada siguiente si cae antes del horizonte."""
-        if (
-            self.horizonte_s is None
-            or llegada.inicio_s + ordinal * llegada.intervalo_s < self.horizonte_s
-        ):
-            super()._programar_llegada(llegada, ordinal)
-
-    def _muestrear_suboperacion(
-        self,
-        recurso,
-        sub,
-        num_piezas: int,
-        familia: str | None = None,
-        nombre: str | None = None,
-    ) -> tuple[float, float]:
-        """Extrae cobro de preparación y duración de proceso y avanza el contador de lote."""
-        rng_c = (
-            self.rng_ciclos_por_clave[(familia, nombre)]
-            if self.rng_ciclos_por_clave is not None
-            and familia is not None
-            and nombre is not None
-            else self.rng_ciclos
-        )
-        preparacion_unitaria = duracion(
-            rng_c, sub.preparacion_s, self.politica.cv_preparacion
-        )
-        proceso_unitario = duracion(
-            rng_c, sub.proceso_s, self.politica.cv_proceso
-        )
-        cobro = recurso.iniciar_lotes(sub, num_piezas) * preparacion_unitaria
-        return cobro, proceso_unitario
-
-    def _programar_paso(self, nombre, indice):
-        """Encola un fin que la avería puede invalidar y activa el reloj operativo."""
-        unidad = self.recursos[nombre].parque[indice]
-        familia, paso, piezas, _tramos = unidad.trabajo
-        unidad.token += 1
-        self.programar(
-            unidad.fin_trabajo,
-            determinista.FIN,
-            familia,
-            piezas[0][0],
-            paso,
-            self._terminar_si,
-            (nombre, indice, unidad.token),
-        )
-        self._activar_reloj_operativo(
-            nombre, indice, limite_s=unidad.fin_trabajo - self.ahora
-        )
-
-    def _imputar_espera_personal(self, nombre, familia, piezas, espera: float) -> None:
-        """Registra la espera de personal por petición y por pieza sobre la máquina."""
-        if espera <= 0.0:
-            return
-        self.espera_personal_s[nombre] += espera
-        self.peticiones_demoradas[nombre] += 1
-        espera_pieza = self.espera_personal_pieza_s
-        piezas_map = self.piezas
-        for identificador, _desde in piezas:
-            clave = (familia, identificador)
-            espera_pieza[clave] += espera
-            piezas_map[clave]["sobre_recurso"] += espera
-
-    def _imputar_segmento(self, nombre, indice, unidad, hecho: float) -> str | None:
-        """Devenga trabajo de un segmento y, si procede, libera la persona asignada."""
-        recurso = self.recursos[nombre]
-        familia, _paso, piezas, _tramos = unidad.trabajo
-        if unidad.segmento_actual.es_prep:
-            recurso.preparacion_s += hecho
-        else:
-            recurso.proceso_s += hecho
-        for identificador, _desde in piezas:
-            self.piezas[(familia, identificador)]["sobre_recurso"] += hecho
-        if unidad.fase_estado != EJECUTANDO_MANUAL:
-            return None
-        self.reserva_personal_s[nombre] += hecho
-        if unidad.traza_activa is not None:
-            if self.ahora < unidad.traza_activa["inicio_s"]:
-                self.traza_personal.remove(unidad.traza_activa)
-            else:
-                unidad.traza_activa["fin_s"] = self.ahora
-        grupo = self.grupo_por_recurso[nombre]
-        self._liberar_persona(grupo, nombre, indice, unidad)
-        unidad.persona_actual = None
-        unidad.traza_activa = None
-        return grupo
-
-    def _liberar_persona(self, grupo, nombre, indice, unidad):
-        """Devuelve la persona al grupo al terminar o interrumpirse la fase."""
-        self.libres[grupo].append(unidad.persona_actual)
-
-    def _imputar_averia_interrumpida(self, unidad) -> None:
-        """Imputa a las piezas retenidas el tiempo transcurrido en ``AVERIADA``."""
-        if (
-            not unidad.interrumpida
-            or unidad.trabajo is None
-            or unidad.interrupcion_inicio is None
-        ):
-            return
-        parada = self.ahora - unidad.interrupcion_inicio
-        familia, _paso, piezas, _tramos = unidad.trabajo
-        for identificador, _desde in piezas:
-            clave = (familia, identificador)
-            self.averia_pieza_s[clave] += parada
-            self.piezas[clave]["sobre_recurso"] += parada
-        unidad.interrupcion_inicio = None
-
-    def _cerrar_subop_actual(
-        self, unidad, indice: int, *, corte_parcial: bool = False
-    ) -> None:
-        """Anota en ``ops`` el tramo de la suboperación en curso."""
-        familia, _paso, piezas, _tramos = unidad.trabajo
-        if corte_parcial:
-            if self.ahora > unidad.sub_inicio_s:
-                self._anotar_op(
-                    piezas,
-                    familia,
-                    unidad.sub_actual_id,
-                    unidad.sub_inicio_s,
-                    self.ahora,
-                    indice,
-                )
-                unidad.sub_anotada = True
-            return
-        if (
-            self.ahora > unidad.sub_inicio_s or not unidad.sub_anotada
-        ) and self.conservar_intervalos:
-            for identificador, _desde in piezas:
-                self.piezas[(familia, identificador)]["ops"].append(
-                    (unidad.sub_actual_id, unidad.sub_inicio_s, self.ahora, indice)
-                )
-        unidad.sub_actual_id = None
-        unidad.sub_anotada = False
-
-    def _tiene_trabajo_restante_personal(self, unidad) -> bool:
-        """Indica si queda algún segmento con duración positiva en la unidad."""
-        if any(seg.duracion_s * unidad.escala > 0 for seg in unidad.segmentos_sub):
-            return True
-        return any(
-            cobro > 0 or any(seg.duracion_s * escala > 0 for seg in self._segmentos_nominales[op])
-            for op, escala, cobro in unidad.subops_pendientes
-        )
-
-    def _ocupar(self, nombre, indice, familia, paso, piezas):
+    def _ocupar(self, unidad, familia, paso, piezas):
         """Ocupa una unidad con muestreo único de preparación y proceso por suboperación."""
-        recurso = self.recursos[nombre]
-        definicion = self.rutas[familia][paso]
-        unidad = recurso.parque[indice]
-        if not self._con_personal:
-            preparacion = 0.0
-            proceso = 0.0
-            cursor = 0.0
-            tramos = []
-            for sub in definicion.suboperaciones:
-                cobro, proceso_unitario = self._muestrear_suboperacion(
-                    recurso, sub, len(piezas), familia, nombre
-                )
-                inicio = cursor
-                cursor += cobro
-                fin_prep = cursor
-                cursor += proceso_unitario
-                preparacion += cobro
-                proceso += proceso_unitario
-                tramos.append((sub.id, inicio, fin_prep, cursor))
-            self._sumar_libre(unidad)
-            unidad.estado = determinista.OCUPADA
-            unidad.inicio = self.ahora
-            unidad.fin_trabajo = self.ahora + cursor
-            unidad.preparacion = preparacion
-            unidad.proceso = proceso
-            unidad.trabajo = (familia, paso, piezas, tramos)
-            unidad.interrumpida = False
-            unidad.interrupcion_inicio = None
-            self._programar_paso(nombre, indice)
-            return
-
-        self._sumar_libre(unidad)
+        muestras = self._muestrear_paso(unidad.recurso, familia, paso, len(piezas))
         unidad.estado = determinista.OCUPADA
         unidad.inicio = self.ahora
-        unidad.preparacion = 0.0
-        unidad.proceso = 0.0
-        unidad.trabajo = (familia, paso, piezas, [])
-        unidad.interrumpida = False
-        unidad.interrupcion_inicio = None
-        unidad.fase_estado = None
-        unidad.sub_actual_id = None
-        unidad.sub_inicio_s = self.ahora
-        unidad.sub_anotada = False
-        unidad.segmento_actual = None
-        unidad.subops_pendientes.clear()
-        unidad.persona_actual = None
-        unidad.solicitud_personal_desde = 0.0
-        unidad.fase_inicio = 0.0
-        unidad.fase_fin = 0.0
-        unidad.traza_activa = None
-
-        n_piezas = len(piezas)
-        subops_pend = unidad.subops_pendientes
-        for sub in definicion.suboperaciones:
-            cobro, proceso_unitario = self._muestrear_suboperacion(
-                recurso, sub, n_piezas, familia, nombre
-            )
-            # El sorteo se hace al ocupar la unidad, aunque la fase empiece más tarde.
-            escala = proceso_unitario / sub.proceso_s if sub.proceso_s else 1.0
-            subops_pend.append((sub.id, escala, cobro))
-        self._activar_reloj_operativo(nombre, indice)
-        self._suboperacion(nombre, indice)
-
-    def _suboperacion(self, nombre, indice):
-        """Avanza a la siguiente suboperación o cierra el paso si no quedan."""
-        unidad = self.recursos[nombre].parque[indice]
-        if not unidad.subops_pendientes:
-            familia, paso, piezas, _tramos = unidad.trabajo
-            unidad.fin_trabajo = self.ahora
-            unidad.preparacion = 0.0
-            unidad.proceso = 0.0
+        if self._con_personal:
             unidad.trabajo = (familia, paso, piezas, [])
-            unidad.fase_estado = None
-            unidad.sub_actual_id = None
-            unidad.segmento_actual = None
-            self._terminar(nombre, indice)
+            # El sorteo se hace al ocupar la unidad, aunque la fase empiece más tarde.
+            unidad.subops_pendientes.extend(
+                (sub.id, proceso / sub.proceso_s if sub.proceso_s else 1.0, cobro)
+                for sub, cobro, proceso in muestras
+            )
+            self._activar_reloj_operativo(unidad)
+            self._suboperacion(unidad)
+            return
+        unidad.preparacion = unidad.proceso = cursor = 0.0
+        tramos = []
+        for sub, cobro, proceso in muestras:
+            inicio = cursor
+            fin_prep = inicio + cobro
+            cursor = fin_prep + proceso
+            unidad.preparacion += cobro
+            unidad.proceso += proceso
+            tramos.append((sub.id, inicio, fin_prep, cursor))
+        unidad.trabajo = (familia, paso, piezas, tramos)
+        self._programar_paso(unidad, self.ahora + cursor)
+
+    def _programar_paso(self, unidad, fin):
+        """Encola un fin que la avería puede invalidar y activa el reloj operativo."""
+        self._programar_fin(unidad, fin, self._terminar_si)
+        self._activar_reloj_operativo(unidad, limite_s=fin - self.ahora)
+
+    def _programar_fin(self, unidad, fin, accion):
+        """Encola el fin del trabajo en curso e invalida el que hubiera pendiente."""
+        unidad.token += 1
+        self.programar(
+            fin, determinista.FIN, unidad.prioridad, accion, unidad, unidad.token
+        )
+
+    def _terminar_si(self, unidad, token):
+        """Termina el paso sin personal si no fue invalidado por una avería."""
+        if unidad.token != token:
+            return determinista._EVENTO_OBSOLETO
+        self._terminar(unidad)
+
+    def _suboperacion(self, unidad):
+        """Avanza a la siguiente suboperación o cierra el paso si no quedan."""
+        if not unidad.subops_pendientes:
+            self._terminar(unidad)
             return
         sub_id, unidad.escala, cobro = unidad.subops_pendientes.popleft()
         unidad.sub_actual_id = sub_id
         unidad.sub_inicio_s = self.ahora
         unidad.sub_anotada = False
-        unidad.segmentos_sub.extend(self._segmentos_nominales[sub_id])
         if cobro > 0:
-            unidad.segmentos_sub.appendleft(_Segmento(f"{sub_id}:prep", cobro, True, True))
-        self._fases(nombre, indice)
+            unidad.segmentos_sub.append(_Segmento(f"{sub_id}:prep", cobro, True, True))
+        unidad.segmentos_sub.extend(self._segmentos_nominales[sub_id])
+        self._fases(unidad)
 
-    def _fases(self, nombre, indice):
+    def _fases(self, unidad):
         """Avanza al siguiente segmento de la suboperación actual o la cierra."""
-        unidad = self.recursos[nombre].parque[indice]
         if not unidad.segmentos_sub:
-            self._cerrar_subop_actual(unidad, indice)
-            self._suboperacion(nombre, indice)
+            self._cerrar_subop_actual(unidad)
+            self._suboperacion(unidad)
             return
         seg = unidad.segmento_actual = unidad.segmentos_sub.popleft()
         # Las fases nominales se comparten. Solo la unidad conserva el tiempo restante.
-        unidad.duracion_segmento_s = seg.duracion_s if seg.es_prep else seg.duracion_s * unidad.escala
-        self._iniciar_segmento_actual(nombre, indice)
-
-    def _iniciar_segmento_actual(self, nombre, indice):
-        """Arranca el segmento activo solicitando persona o programando fin automático."""
-        unidad = self.recursos[nombre].parque[indice]
-        seg = unidad.segmento_actual
-        if seg.manual and unidad.duracion_segmento_s > 0:
-            self._solicitar(nombre, indice)
-            return
-        familia, paso, piezas, _tramos = unidad.trabajo
-        unidad.fase_estado = EJECUTANDO_AUTOMATICO
-        unidad.persona_actual = None
-        unidad.traza_activa = None
-        unidad.fase_inicio = self.ahora
-        unidad.fase_fin = self.ahora + unidad.duracion_segmento_s
-        unidad.token += 1
-        self.programar(
-            unidad.fase_fin,
-            determinista.FIN,
-            familia,
-            piezas[0][0],
-            paso,
-            self._fin_segmento_si,
-            (nombre, indice, unidad.token),
+        unidad.duracion_segmento_s = (
+            seg.duracion_s if seg.es_prep else seg.duracion_s * unidad.escala
         )
+        self._iniciar_segmento_actual(unidad)
 
-    def _solicitar(self, nombre, indice):
-        """Encola una petición de personal para la unidad y dispara el despacho."""
-        unidad = self.recursos[nombre].parque[indice]
-        grupo = self.grupo_por_recurso[nombre]
-        unidad.fase_estado = ESPERANDO_PERSONAL
-        unidad.persona_actual = None
-        unidad.traza_activa = None
-        unidad.solicitud_personal_desde = self.ahora
-        unidad.token += 1
-        token = unidad.token
-        cola = self.peticiones[grupo]
-        if not cola and self.libres[grupo]:
-            asignacion = self._seleccionar_persona(grupo, nombre, indice)
-            if asignacion is not None:
-                self._asignar_persona(grupo, nombre, indice, self.ahora, asignacion)
-                return
-            cola.append((self.ahora, nombre, indice, token))
+    def _iniciar_segmento_actual(self, unidad):
+        """Arranca el segmento activo solicitando persona o programando fin automático."""
+        if unidad.segmento_actual.manual and unidad.duracion_segmento_s > 0:
+            self._solicitar(unidad)
             return
-        cola.append((self.ahora, nombre, indice, token))
+        unidad.fase_estado = EJECUTANDO_AUTOMATICO
+        unidad.fase_inicio = self.ahora
+        unidad.fase_fin = fin = self.ahora + unidad.duracion_segmento_s
+        self._programar_fin(unidad, fin, self._fin_segmento_si)
+
+    def _solicitar(self, unidad):
+        """Encola una petición de personal para la unidad y dispara el despacho."""
+        grupo = unidad.recurso.grupo
+        unidad.fase_estado = ESPERANDO_PERSONAL
+        unidad.solicitud_personal_desde = self.ahora
+        self.peticiones[grupo].append(unidad)
         self._despachar_personal(grupo)
 
-    def _seleccionar_persona(self, grupo, nombre, indice):
+    def _seleccionar_persona(self, grupo, unidad):
         """Elige persona y traslado. None indica que el grupo entero debe esperar."""
         return min(self.libres[grupo]), 0.0
 
     def _despachar_personal(self, grupo):
-        """Asigna FCFS personas libres del ``grupo`` a peticiones vigentes."""
+        """Asigna FCFS personas libres del ``grupo`` a las unidades que las piden."""
         libres = self.libres[grupo]
         cola = self.peticiones[grupo]
         while libres and cola:
-            solicitud, nombre, indice, token = cola[0]
-            unidad = self.recursos[nombre].parque[indice]
-            if (
-                unidad.token != token
-                or unidad.estado != determinista.OCUPADA
-                or unidad.fase_estado != ESPERANDO_PERSONAL
-            ):
-                cola.popleft()
-                continue
-            asignacion = self._seleccionar_persona(grupo, nombre, indice)
+            asignacion = self._seleccionar_persona(grupo, cola[0])
             if asignacion is None:
                 break
-            cola.popleft()
-            self._asignar_persona(grupo, nombre, indice, solicitud, asignacion)
+            self._asignar_persona(grupo, cola.popleft(), asignacion)
 
-    def _asignar_persona(self, grupo, nombre, indice, solicitud, asignacion):
-        unidad = self.recursos[nombre].parque[indice]
-        libres = self.libres[grupo]
-        persona, traslado_s = asignacion
-        libres.remove(persona)
-        familia, paso, piezas, _tramos = unidad.trabajo
-        self._imputar_espera_personal(
-            nombre, familia, piezas, self.ahora - solicitud
-        )
+    def _asignar_persona(self, grupo, unidad, asignacion):
+        """Reserva a la persona elegida y programa el fin de la fase manual."""
+        unidad.persona_actual, traslado_s = asignacion
+        unidad.asignada_desde = self.ahora
+        self.libres[grupo].remove(unidad.persona_actual)
+        solicitud = unidad.solicitud_personal_desde
+        if self.ahora > solicitud:
+            self._imputar_espera_personal(unidad, self.ahora - solicitud)
         unidad.fase_estado = EJECUTANDO_MANUAL
-        unidad.persona_actual = persona
         unidad.fase_inicio = self.ahora + traslado_s
         unidad.fase_fin = unidad.fase_inicio + unidad.duracion_segmento_s
+        self._programar_fin(unidad, unidad.fase_fin, self._fin_segmento_si)
         if self.registrar_traza:
-            fila = {
-                "recurso": nombre,
+            unidad.traza_activa = {
+                "recurso": unidad.recurso.nombre,
                 "grupo": grupo,
-                "persona": persona,
-                "unidad": indice,
+                "persona": unidad.persona_actual,
+                "unidad": unidad.indice,
                 "operacion": unidad.segmento_actual.operacion,
                 "solicitud_s": solicitud,
                 "inicio_s": unidad.fase_inicio,
                 "fin_s": unidad.fase_fin,
             }
-            self.traza_personal.append(fila)
-            unidad.traza_activa = fila
-        else:
-            unidad.traza_activa = None
-        unidad.token += 1
-        nuevo_token = unidad.token
-        self.programar(
-            unidad.fase_fin,
-            determinista.FIN,
-            familia,
-            piezas[0][0],
-            paso,
-            self._fin_segmento_si,
-            (nombre, indice, nuevo_token),
-        )
+            self.traza_personal.append(unidad.traza_activa)
 
-    def _fin_segmento_si(self, nombre, indice, token):
-        """Cierra un segmento si el token y el estado de la unidad siguen vigentes."""
-        unidad = self.recursos[nombre].parque[indice]
-        if (
-            unidad.token != token
-            or unidad.trabajo is None
-            or unidad.estado != determinista.OCUPADA
-            or unidad.segmento_actual is None
-        ):
-            return determinista._EVENTO_OBSOLETO
-        grupo = self._imputar_segmento(nombre, indice, unidad, unidad.duracion_segmento_s)
-        unidad.segmento_actual = None
+    def _imputar_espera_personal(self, unidad, espera: float) -> None:
+        """Registra la espera de personal por petición y por pieza sobre la máquina."""
+        if espera <= 0.0:
+            return
+        self.espera_personal_s[unidad.recurso.nombre] += espera
+        self.peticiones_demoradas[unidad.recurso.nombre] += 1
+        self._imputar_piezas(unidad, espera, self.espera_personal_pieza_s)
+
+    def _imputar_piezas(self, unidad, tiempo: float, detalle=None) -> None:
+        """Suma ``tiempo`` sobre el recurso, y en ``detalle``, a las piezas en máquina."""
+        for ficha in unidad.fichas:
+            ficha["sobre_recurso"] += tiempo
+        if detalle is not None:
+            familia, _paso, piezas, _tramos = unidad.trabajo
+            for identificador, _desde in piezas:
+                detalle[(familia, identificador)] += tiempo
+
+    def _imputar_segmento(self, unidad, hecho: float) -> str | None:
+        """Devenga trabajo de un segmento y, si procede, libera la persona asignada."""
+        recurso = unidad.recurso
+        if unidad.segmento_actual.es_prep:
+            recurso.preparacion_s += hecho
+        else:
+            recurso.proceso_s += hecho
+        self._imputar_piezas(unidad, hecho)
+        manual = unidad.fase_estado == EJECUTANDO_MANUAL
         unidad.fase_estado = None
+        if not manual:
+            return None
+        self.reserva_personal_s[recurso.nombre] += hecho
+        if unidad.traza_activa is not None:
+            if self.ahora < unidad.traza_activa["inicio_s"]:
+                self.traza_personal.remove(unidad.traza_activa)
+            else:
+                unidad.traza_activa["fin_s"] = self.ahora
+            unidad.traza_activa = None
+        grupo = recurso.grupo
+        self._liberar_persona(grupo, unidad)
+        unidad.persona_actual = None
+        return grupo
+
+    def _liberar_persona(self, grupo, unidad):
+        """Devuelve la persona al grupo al terminar o interrumpirse la fase."""
+        self.libres[grupo].append(unidad.persona_actual)
+
+    def _fin_segmento_si(self, unidad, token):
+        """Cierra un segmento si la avería no invalidó su fin."""
+        if unidad.token != token:
+            return determinista._EVENTO_OBSOLETO
+        grupo = self._imputar_segmento(unidad, unidad.duracion_segmento_s)
+        unidad.segmento_actual = None
         if grupo is not None and self.peticiones[grupo]:
             self._despachar_personal(grupo)
-        self._fases(nombre, indice)
+        self._fases(unidad)
 
-    def _cancelar_peticion(self, grupo, nombre, indice):
-        """Elimina de la cola de personal el ticket activo de ``(nombre, indice)``."""
-        self.peticiones[grupo] = deque(
-            item
-            for item in self.peticiones[grupo]
-            if item[1] != nombre or item[2] != indice
+    def _cancelar_peticion(self, grupo, unidad):
+        """Retira de la cola de personal la petición de la unidad."""
+        self.peticiones[grupo].remove(unidad)
+
+    def _cerrar_subop_actual(self, unidad) -> None:
+        """Anota el último tramo de la suboperación, aunque sea nulo si es el único."""
+        if self.ahora > unidad.sub_inicio_s or not unidad.sub_anotada:
+            self._anotar_op(
+                unidad, unidad.sub_inicio_s, self.ahora, unidad.sub_actual_id
+            )
+        unidad.sub_actual_id = None
+
+    def _partir_subop_actual(self, unidad) -> None:
+        """Anota el tramo no vacío de la suboperación que interrumpe una avería."""
+        if self.ahora > unidad.sub_inicio_s:
+            self._anotar_op(
+                unidad, unidad.sub_inicio_s, self.ahora, unidad.sub_actual_id
+            )
+            unidad.sub_anotada = True
+
+    def _anotar_op(self, unidad, desde, hasta, op):
+        """Registra ``(operación, inicio, fin, unidad)`` en la ficha de cada pieza."""
+        if self._conservar_intervalos:
+            for ficha in unidad.fichas:
+                ficha["ops"].append((op, desde, hasta, unidad.indice))
+
+    def _tiene_trabajo_restante_personal(self, unidad) -> bool:
+        """Indica si queda algún segmento con duración positiva en la unidad."""
+        return any(
+            seg.duracion_s * unidad.escala > 0 for seg in unidad.segmentos_sub
+        ) or any(
+            cobro > 0
+            or any(seg.duracion_s * escala > 0 for seg in self._segmentos_nominales[op])
+            for op, escala, cobro in unidad.subops_pendientes
         )
 
-    def _terminar_si(self, nombre, indice, token):
-        """Termina el paso sin personal si no fue invalidado por una avería."""
-        unidad = self.recursos[nombre].parque[indice]
-        if unidad.token != token or unidad.trabajo is None:
-            return determinista._EVENTO_OBSOLETO
-        if unidad.estado != determinista.OCUPADA:
-            return determinista._EVENTO_OBSOLETO
-        self._terminar(nombre, indice)
+    def _soltar_unidad(self, unidad):
+        """Suelta la unidad tras terminar y aplica el fallo que esperaba a la descarga."""
+        super()._soltar_unidad(unidad)
+        if unidad.fallo_al_soltar and unidad.estado == determinista.LIBRE:
+            self._averiar_vacia(unidad)
 
-    def _soltar_unidad(self, nombre, indice):
-        """Suelta la unidad tras terminar y aplica ``fallo_al_soltar`` si procede."""
-        unidad = self.recursos[nombre].parque[indice]
-        pendiente = unidad.fallo_al_soltar
-        unidad.fallo_al_soltar = False
-        super()._soltar_unidad(nombre, indice)
-        if pendiente and unidad.estado == determinista.CERRADA:
-            unidad.fallo_al_soltar = True
-            return
-        if unidad.estado != determinista.LIBRE:
-            return
-        if pendiente:
-            unidad.estado = AVERIADA
-            unidad.libre_desde = None
-            self._pedir_mantenimiento(nombre, indice)
-            return
-        unidad.libre_desde = self.ahora
-
-    def _abrir(self, nombre, indice):
-        """Reabre la unidad tras una parada o aplica ``fallo_al_soltar`` pendiente."""
-        unidad = self.recursos[nombre].parque[indice]
-        if unidad.estado != determinista.CERRADA:
-            return
-        pendiente = unidad.fallo_al_soltar
-        unidad.fallo_al_soltar = False
-        unidad.cerrar_hasta = None
-        if pendiente:
-            unidad.estado = AVERIADA
-            self._pedir_mantenimiento(nombre, indice)
-            return
-        unidad.estado = determinista.LIBRE
-        unidad.libre_desde = self.ahora
-        self._arrancar(nombre)
-        self._soltar_bloqueos(nombre)
-
-    def _duracion_traslado(self, familia, paso):
-        """Devuelve el tiempo de viaje hacia un paso de la ruta."""
-        return self.politica.transporte_s
+    def _abrir(self, unidad):
+        """Reabre la unidad tras una parada o aplica el fallo que esperaba."""
+        if unidad.fallo_al_soltar and unidad.estado == determinista.CERRADA:
+            unidad.cerrar_hasta = None
+            self._averiar_vacia(unidad)
+        else:
+            super()._abrir(unidad)
 
     def _entrar(self, familia, identificador, paso, lista_desde):
         """Ingresa la pieza en el paso destino o inicia el transporte intermedio."""
-        ruta = self.rutas[familia]
         if (
-            paso <= 0
-            or paso >= len(ruta)
-            or self._duracion_traslado(familia, paso) <= 0
+            0 < paso < len(self.rutas[familia])
+            and self._duracion_traslado(familia, paso) > 0
         ):
-            return super()._entrar(familia, identificador, paso, lista_desde)
-        destino = ruta[paso].recurso
-        rec_destino = self.recursos[destino]
-        reserva = rec_destino.formando.setdefault((_VUELO, (familia, paso)), [])
-        reserva.append((identificador, lista_desde))
-        rec_destino._esperando += 1
-        self._pedir_medio(familia, identificador, paso, destino)
+            self.en_vuelo[familia, paso].append(identificador)
+            self.recursos[self.rutas[familia][paso].recurso]._esperando += 1
+            self.cola_medios.append((familia, identificador, paso))
+            self._despachar_medios()
+        else:
+            super()._entrar(familia, identificador, paso, lista_desde)
 
-    def _pedir_medio(self, familia, identificador, paso, destino):
-        """Asigna un medio de transporte libre o encola la solicitud."""
-        if self.politica.medios is None or self.medios_ocupados < self.politica.medios:
-            if self.politica.medios is not None:
-                self.medios_ocupados += 1
-            self._salir_vuelo(familia, identificador, paso, destino)
-            return
-        self.cola_medios.append((familia, identificador, paso, destino))
-
-    def _salir_vuelo(self, familia, identificador, paso, destino):
-        """Programa la llegada de una pieza transportada al recurso destino."""
-        self.programar(
-            self.ahora + self._duracion_traslado(familia, paso),
-            determinista.LLEGADA,
-            familia,
-            identificador,
-            paso,
-            lambda familia=familia, identificador=identificador, paso=paso, destino=destino: (
-                self._aterrizar(familia, identificador, paso, destino)
-            ),
-        )
-
-    def _aterrizar(self, familia, identificador, paso, destino):
-        """Libera el medio al llegar e ingresa la pieza en el recurso destino."""
-        if self.politica.medios is not None:
-            self.medios_ocupados -= 1
-        rec_destino = self.recursos[destino]
-        clave = (_VUELO, (familia, paso))
-        reserva = rec_destino.formando[clave]
-        nueva = [item for item in reserva if item[0] != identificador]
-        rec_destino.formando[clave] = nueva
-        rec_destino._esperando -= len(reserva) - len(nueva)
-        self._despachar_medios()
-        if self.recursos[destino].cabe(self.ahora):
-            super()._entrar(familia, identificador, paso, self.ahora)
-            return
-        self._entrar_reservado(familia, identificador, paso)
+    def _duracion_traslado(self, familia, paso):
+        """Devuelve el tiempo de viaje hacia un paso de la ruta."""
+        if self.traslados is None:
+            return self.politica.transporte_s
+        return self.traslados.get((familia, paso), 0.0)
 
     def _despachar_medios(self):
-        """Despacha solicitudes en espera de medio de transporte por orden de llegada."""
-        while self.cola_medios and (
-            self.politica.medios is None or self.medios_ocupados < self.politica.medios
-        ):
-            familia, identificador, paso, destino = self.cola_medios.pop(0)
-            if self.politica.medios is not None:
-                self.medios_ocupados += 1
-            self._salir_vuelo(familia, identificador, paso, destino)
+        """Inicia por orden de llegada los transportes que tienen medio libre."""
+        medios = self.politica.medios
+        while self.cola_medios and (medios is None or self.medios_ocupados < medios):
+            familia, identificador, paso = self.cola_medios.popleft()
+            self.medios_ocupados += 1
+            self.programar(
+                self.ahora + self._duracion_traslado(familia, paso),
+                determinista.LLEGADA,
+                (determinista.RANGO_FAMILIA[familia], identificador, paso),
+                self._aterrizar,
+                familia,
+                identificador,
+                paso,
+            )
 
-    def _entrar_reservado(self, familia, identificador, paso):
-        """La pieza ya tenía plaza: espera aunque el destino se pare en el vuelo."""
+    def _aterrizar(self, familia, identificador, paso):
+        """Libera el medio e ingresa la pieza, que ya tenía plaza, en el destino."""
         definicion = self.rutas[familia][paso]
+        recurso = self.recursos[definicion.recurso]
+        self.medios_ocupados -= 1
+        self.en_vuelo[familia, paso].remove(identificador)
+        recurso._esperando -= 1
+        self._despachar_medios()
         self._encolar(
-            self.recursos[definicion.recurso],
-            definicion.piezas_ciclo,
-            familia,
-            identificador,
-            paso,
-            self.ahora,
+            recurso, definicion.piezas_ciclo, familia, identificador, paso, self.ahora
         )
 
-    def _fallar(self, nombre, indice, reparacion):
+    def _fallar(self, unidad, reparacion):
         """Aplica un fallo sobre la unidad según su estado actual."""
-        unidad = self.recursos[nombre].parque[indice]
         if unidad.estado == AVERIADA or unidad.fallo_al_soltar:
             return
-        self._pausar_reloj_operativo(nombre, indice)
+        self._pausar_reloj_operativo(unidad)
         self.fallos += 1
-        self.fallos_por_recurso[nombre] += 1
+        self.fallos_por_recurso[unidad.recurso.nombre] += 1
         unidad.cuenta_fallos += 1
         unidad.reparacion_prevista = reparacion
         if unidad.estado == determinista.OCUPADA:
-            self._interrumpir(nombre, indice)
+            if self._con_personal:
+                self._interrumpir_atencion(unidad)
+            else:
+                self._interrumpir_paso(unidad)
         elif unidad.estado == determinista.LIBRE:
-            self._sumar_libre(unidad)
-            unidad.estado = AVERIADA
-            self._pedir_mantenimiento(nombre, indice)
+            self._averiar_vacia(unidad)
         elif unidad.estado == determinista.BLOQUEADA:
             unidad.fallo_al_soltar = True
         else:
             raise ValueError("fallo durante una parada de calendario")
 
-    def _interrumpir(self, nombre, indice):
-        """Interrumpe una unidad ocupada guardando el trabajo restante para reanudarlo."""
-        recurso = self.recursos[nombre]
-        unidad = recurso.parque[indice]
-        if not self._con_personal:
-            familia, paso, piezas, tramos = unidad.trabajo
-            elapsed = self.ahora - unidad.inicio
-            nuevos = []
-            hecho_prep, hecho_proc = _parcial_tramos_sin_personal(tramos, elapsed)
-            for identificador_op, inicio, fin_prep, fin in tramos:
-                if fin <= elapsed:
-                    self._anotar_op(
-                        piezas,
-                        familia,
-                        identificador_op,
-                        unidad.inicio + inicio,
-                        unidad.inicio + fin,
-                        indice,
-                    )
-                    continue
-                if inicio >= elapsed:
-                    nuevos.append(
-                        (
-                            identificador_op,
-                            inicio - elapsed,
-                            fin_prep - elapsed,
-                            fin - elapsed,
-                        )
-                    )
-                    continue
-                self._anotar_op(
-                    piezas,
-                    familia,
-                    identificador_op,
-                    unidad.inicio + inicio,
-                    unidad.inicio + elapsed,
-                    indice,
-                )
-                nuevos.append(
+    def _averiar_vacia(self, unidad):
+        """Avería una unidad sin pieza y pide mantenimiento."""
+        unidad.fallo_al_soltar = False
+        unidad.estado = AVERIADA
+        self._pedir_mantenimiento(unidad)
+
+    def _averiar_con_pieza(self, unidad, grupo=None):
+        """Retiene la pieza, reasigna a la persona liberada y pide mantenimiento."""
+        unidad.estado = AVERIADA
+        unidad.interrumpida_desde = self.ahora
+        if grupo is not None:
+            self._despachar_personal(grupo)
+        self._pedir_mantenimiento(unidad)
+
+    def _interrumpir_paso(self, unidad):
+        """Parte el paso sin personal y guarda los tramos que quedan por hacer."""
+        familia, paso, piezas, tramos = unidad.trabajo
+        hecho = self.ahora - unidad.inicio
+        self._devengar_tramos(unidad)
+        pendientes = []
+        for op, inicio, fin_prep, fin in tramos:
+            desde, hasta = unidad.inicio + inicio, unidad.inicio + min(fin, hecho)
+            if hasta > desde:
+                self._anotar_op(unidad, desde, hasta, op)
+            if fin > hecho:
+                pendientes.append(
                     (
-                        identificador_op,
-                        0.0,
-                        max(fin_prep - elapsed, 0.0),
-                        fin - elapsed,
+                        op,
+                        max(inicio - hecho, 0.0),
+                        max(fin_prep - hecho, 0.0),
+                        fin - hecho,
                     )
                 )
-            recurso.preparacion_s += hecho_prep
-            recurso.proceso_s += hecho_proc
-            for identificador, _desde in piezas:
-                self.piezas[(familia, identificador)]["sobre_recurso"] += (
-                    hecho_prep + hecho_proc
-                )
-            unidad.preparacion = sum(
-                fin_prep - inicio for _op, inicio, fin_prep, _fin in nuevos
-            )
-            unidad.proceso = sum(
-                fin - fin_prep for _op, _inicio, fin_prep, fin in nuevos
-            )
-            unidad.token += 1
-            if not nuevos:
-                unidad.preparacion = 0.0
-                unidad.proceso = 0.0
-                unidad.trabajo = (familia, paso, piezas, [])
-                unidad.estado = determinista.OCUPADA
-                unidad.fallo_al_soltar = True
-                self._terminar(nombre, indice)
-                return
-            unidad.trabajo = (familia, paso, piezas, nuevos)
-            unidad.estado = AVERIADA
-            unidad.interrumpida = True
-            unidad.interrupcion_inicio = self.ahora
-            self._pedir_mantenimiento(nombre, indice)
-            return
-
-        familia, paso, piezas, _tramos = unidad.trabajo
-        if unidad.fase_estado == ESPERANDO_PERSONAL:
-            unidad.token += 1
-            grupo = self.grupo_por_recurso[nombre]
-            self._cancelar_peticion(grupo, nombre, indice)
-            self._imputar_espera_personal(
-                nombre, familia, piezas, self.ahora - unidad.solicitud_personal_desde
-            )
-            self._cerrar_subop_actual(unidad, indice, corte_parcial=True)
-            unidad.fase_estado = None
-            unidad.estado = AVERIADA
-            unidad.interrumpida = True
-            unidad.interrupcion_inicio = self.ahora
-            self._pedir_mantenimiento(nombre, indice)
-            return
-
-        elapsed = max(0.0, min(unidad.duracion_segmento_s, self.ahora - unidad.fase_inicio))
-        restante = 0.0 if self.ahora >= unidad.fase_fin else unidad.duracion_segmento_s - elapsed
         unidad.token += 1
+        unidad.trabajo = (familia, paso, piezas, pendientes)
+        unidad.preparacion = sum((b - a for _op, a, b, _c in pendientes), 0.0)
+        unidad.proceso = sum((c - b for _op, _a, b, c in pendientes), 0.0)
+        if pendientes:
+            self._averiar_con_pieza(unidad)
+        else:
+            unidad.fallo_al_soltar = True
+            self._terminar(unidad)
 
+    def _interrumpir_atencion(self, unidad):
+        """Interrumpe la fase en curso, libera a su persona y guarda el tiempo restante."""
+        unidad.token += 1
+        if unidad.fase_estado == ESPERANDO_PERSONAL:
+            self._abandonar_peticion(unidad)
+            self._partir_subop_actual(unidad)
+            self._averiar_con_pieza(unidad)
+            return
+        hecho = self._hecho_segmento(unidad)
+        restante = (
+            0.0 if self.ahora >= unidad.fase_fin else unidad.duracion_segmento_s - hecho
+        )
         if restante > 0:
-            grupo = self._imputar_segmento(nombre, indice, unidad, elapsed)
+            grupo = self._imputar_segmento(unidad, hecho)
             unidad.duracion_segmento_s = restante
-            self._cerrar_subop_actual(unidad, indice, corte_parcial=True)
-            unidad.fase_estado = None
-            unidad.estado = AVERIADA
-            unidad.interrumpida = True
-            unidad.interrupcion_inicio = self.ahora
-            if grupo is not None:
-                self._despachar_personal(grupo)
-            self._pedir_mantenimiento(nombre, indice)
+            self._partir_subop_actual(unidad)
+            self._averiar_con_pieza(unidad, grupo)
             return
-
-        # Fallo en el instante exacto de fin del segmento (CIERRE < FIN, restante <= 0).
-        grupo = self._imputar_segmento(nombre, indice, unidad, unidad.duracion_segmento_s)
+        # Fallo en el instante exacto de fin del segmento (CIERRE precede a FIN).
+        grupo = self._imputar_segmento(unidad, unidad.duracion_segmento_s)
         unidad.segmento_actual = None
-        unidad.fase_estado = None
-
         if self._tiene_trabajo_restante_personal(unidad):
-            if not unidad.segmentos_sub:
-                self._cerrar_subop_actual(unidad, indice)
+            if unidad.segmentos_sub:
+                self._partir_subop_actual(unidad)
             else:
-                self._cerrar_subop_actual(unidad, indice, corte_parcial=True)
-            unidad.estado = AVERIADA
-            unidad.interrumpida = True
-            unidad.interrupcion_inicio = self.ahora
-            if grupo is not None:
-                self._despachar_personal(grupo)
-            self._pedir_mantenimiento(nombre, indice)
+                self._cerrar_subop_actual(unidad)
+            self._averiar_con_pieza(unidad, grupo)
             return
-
-        # Solo quedan segmentos nulos o ninguno: cerrar el paso en self.ahora.
-        self._cerrar_subop_actual(unidad, indice, corte_parcial=True)
-        unidad.sub_actual_id = None
-        unidad.sub_anotada = False
+        # Solo quedan segmentos nulos o ninguno: el paso termina en este instante.
+        self._partir_subop_actual(unidad)
         unidad.segmentos_sub.clear()
         unidad.subops_pendientes.clear()
-        unidad.fin_trabajo = self.ahora
-        unidad.preparacion = 0.0
-        unidad.proceso = 0.0
-        unidad.trabajo = (familia, paso, piezas, [])
-        unidad.estado = determinista.OCUPADA
         unidad.fallo_al_soltar = True
         if grupo is not None:
             self._despachar_personal(grupo)
-        self._terminar(nombre, indice)
+        self._terminar(unidad)
 
-    def _anotar_op(self, piezas, familia, identificador_op, inicio, fin, indice):
-        """Registra un tramo no vacío de operación en la ficha de cada pieza."""
-        if not self.conservar_intervalos or fin <= inicio:
-            return
-        for identificador, _desde in piezas:
-            self.piezas[(familia, identificador)]["ops"].append(
-                (identificador_op, inicio, fin, indice)
-            )
+    def _abandonar_peticion(self, unidad):
+        """Retira la petición de personal en cola e imputa la espera transcurrida."""
+        self._cancelar_peticion(unidad.recurso.grupo, unidad)
+        self._imputar_espera_personal(
+            unidad, self.ahora - unidad.solicitud_personal_desde
+        )
+        unidad.fase_estado = None
 
-    def _pedir_mantenimiento(self, nombre, indice):
+    def _pedir_mantenimiento(self, unidad):
         """Solicita un mantenedor para la unidad averiada o la deja en espera."""
-        unidad = self.recursos[nombre].parque[indice]
         unidad.espera_desde = self.ahora
         if self.mantenedores_ocupados < self.politica.mantenedores:
-            self._iniciar_reparacion(nombre, indice)
-            return
-        self.cola_mant.append((nombre, indice))
+            self._iniciar_reparacion(unidad)
+        else:
+            self.cola_mant.append(unidad)
 
-    def _iniciar_reparacion(self, nombre, indice):
+    def _iniciar_reparacion(self, unidad):
         """Asigna un mantenedor y programa el fin de reparación."""
-        unidad = self.recursos[nombre].parque[indice]
         self.mantenedores_ocupados += 1
+        self._imputar_espera_mantenimiento(unidad)
+        unidad.reparacion_inicio = self.ahora
+        self.programar_hito(
+            self.ahora + unidad.reparacion_prevista,
+            determinista.APERTURA,
+            self._fin_reparacion,
+            (unidad, unidad.reparacion_prevista),
+            unidad.indice,
+        )
+
+    def _imputar_espera_mantenimiento(self, unidad):
+        """Cierra la espera de mantenedor de una unidad averiada."""
         espera = self.ahora - unidad.espera_desde
         self.espera_mantenimiento_s += espera
-        self.espera_mantenimiento_por_recurso_s[nombre] += espera
+        self.espera_mantenimiento_por_recurso_s[unidad.recurso.nombre] += espera
         unidad.espera_desde = None
-        unidad.reparacion_inicio = self.ahora
-        duracion_rep = unidad.reparacion_prevista
-        self.programar(
-            self.ahora + duracion_rep,
-            determinista.APERTURA,
-            "",
-            -1,
-            indice,
-            lambda nombre=nombre, indice=indice, duracion_rep=duracion_rep: (
-                self._fin_reparacion(nombre, indice, duracion_rep)
-            ),
-        )
 
-    def _fin_reparacion(self, nombre, indice, duracion_rep):
+    def _imputar_reparacion(self, unidad, duracion_rep):
+        """Cierra la reparación en curso con la duración indicada."""
+        self.reparacion_s += duracion_rep
+        self.reparacion_por_recurso_s[unidad.recurso.nombre] += duracion_rep
+        unidad.reparacion_inicio = None
+
+    def _imputar_averia_pieza(self, unidad) -> bool:
+        """Imputa la avería a las piezas retenidas e indica si había alguna."""
+        if unidad.interrumpida_desde is None:
+            return False
+        self._imputar_piezas(
+            unidad, self.ahora - unidad.interrumpida_desde, self.averia_pieza_s
+        )
+        unidad.interrumpida_desde = None
+        return True
+
+    def _fin_reparacion(self, unidad, duracion_rep):
         """Completa la reparación, imputa el tiempo de avería y reanuda o libera."""
         self.mantenedores_ocupados -= 1
-        self.reparacion_s += duracion_rep
-        self.reparacion_por_recurso_s[nombre] += duracion_rep
-        unidad = self.recursos[nombre].parque[indice]
-        unidad.reparacion_inicio = None
-        self._imputar_averia_interrumpida(unidad)
-        ley = self._ley_de(nombre)
+        self._imputar_reparacion(unidad, duracion_rep)
+        tenia_pieza = self._imputar_averia_pieza(unidad)
+        ley = self._ley_de(unidad.recurso)
         if ley is not None and ley.reloj == RELOJ_OPERATIVO:
-            self._preparar_fallo_operativo(nombre, indice)
-        tiene_trabajo_pendiente = (
-            unidad.interrumpida
-            and unidad.trabajo is not None
-            and (
-                (
-                    unidad.segmento_actual is not None
-                    or bool(unidad.segmentos_sub)
-                    or bool(unidad.subops_pendientes)
-                )
-                if self._con_personal
-                else unidad.preparacion + unidad.proceso > 0
-            )
-        )
-        if tiene_trabajo_pendiente:
-            self._reanudar(nombre, indice)
+            self._preparar_fallo_operativo(unidad)
+        if tenia_pieza:
+            self._reanudar(unidad)
         else:
-            unidad.interrumpida = False
-            unidad.interrupcion_inicio = None
-            unidad.trabajo = None
-            unidad.estado = determinista.LIBRE
-            unidad.libre_desde = self.ahora
-            if unidad.cerrar_hasta is not None and self.ahora < unidad.cerrar_hasta:
-                unidad.estado = determinista.CERRADA
-                unidad.libre_desde = None
-            else:
-                self._arrancar(nombre)
+            super()._soltar_unidad(unidad)
+            self._arrancar(unidad.recurso.nombre)
         self._despachar_mantenedores()
-        self._soltar_bloqueos(nombre)
+        self._soltar_bloqueos(unidad.recurso)
         if ley is not None and ley.reloj == RELOJ_PARED:
-            self._siguiente_fallo(nombre, indice, self.ahora)
+            self._siguiente_fallo(unidad)
 
     def _despachar_mantenedores(self):
         """Despacha mantenedores libres hacia unidades averiadas en cola."""
         while (
             self.cola_mant and self.mantenedores_ocupados < self.politica.mantenedores
         ):
-            nombre, indice = self.cola_mant.pop(0)
-            self._iniciar_reparacion(nombre, indice)
+            self._iniciar_reparacion(self.cola_mant.pop(0))
 
-    def _reanudar(self, nombre, indice):
+    def _reanudar(self, unidad):
         """Reanuda el trabajo interrumpido tras concluir la reparación."""
-        unidad = self.recursos[nombre].parque[indice]
         unidad.estado = determinista.OCUPADA
-        unidad.interrumpida = False
         if not self._con_personal:
             unidad.inicio = self.ahora
-            unidad.fin_trabajo = self.ahora + unidad.preparacion + unidad.proceso
-            self._programar_paso(nombre, indice)
+            fin = self.ahora + unidad.preparacion + unidad.proceso
+            self._programar_paso(unidad, fin)
             return
-
         unidad.sub_inicio_s = self.ahora
-        self._activar_reloj_operativo(nombre, indice)
+        self._activar_reloj_operativo(unidad)
         if unidad.segmento_actual is not None:
-            self._iniciar_segmento_actual(nombre, indice)
+            self._iniciar_segmento_actual(unidad)
         elif unidad.sub_actual_id is not None:
-            self._fases(nombre, indice)
+            self._fases(unidad)
         else:
-            self._suboperacion(nombre, indice)
-
-    def _sumar_libre(self, unidad):
-        """Acumula el tiempo que la unidad permaneció libre hasta ``self.ahora``."""
-        if unidad.libre_desde is None:
-            return
-        self.libre_s += self.ahora - unidad.libre_desde
-        unidad.libre_desde = None
+            self._suboperacion(unidad)
 
     def _conservacion(self):
         """Verifica invariantes de piezas, unidades, personal y cola de atención."""
         super()._conservacion()
-        if not self._con_personal:
-            return
-        esperando_unidades: set[tuple[str, int, int]] = set()
+        esperando = []
+        asignadas = {g: [] for g in self.libres}
         for nombre, recurso in self.recursos.items():
-            for indice, unidad in enumerate(recurso.parque):
-                if unidad.estado != determinista.OCUPADA:
-                    if (
-                        unidad.persona_actual is not None
-                        or unidad.fase_estado is not None
-                    ):
-                        raise RuntimeError(
-                            f"Unidad no ocupada {nombre}[{indice}] retiene estado de personal"
-                        )
-                    continue
+            for unidad in recurso.parque:
+                fase, persona = unidad.fase_estado, unidad.persona_actual
+                atendible = self._con_personal and unidad.estado == determinista.OCUPADA
                 if (
-                    unidad.trabajo is None
-                    or unidad.segmento_actual is None
-                    or unidad.fase_estado
-                    not in (
-                        ESPERANDO_PERSONAL,
-                        EJECUTANDO_MANUAL,
-                        EJECUTANDO_AUTOMATICO,
-                    )
+                    atendible != (fase is not None)
+                    or (persona is not None) != (fase == EJECUTANDO_MANUAL)
+                    or (atendible and None in (unidad.trabajo, unidad.segmento_actual))
                 ):
                     raise RuntimeError(
-                        f"Unidad ocupada {nombre}[{indice}] con estado de fase inconsistente"
+                        f"Estado de atención incoherente en {nombre}[{unidad.indice}]"
                     )
-                if unidad.fase_estado == EJECUTANDO_MANUAL:
-                    if unidad.persona_actual is None:
-                        raise RuntimeError(
-                            f"Unidad en fase manual {nombre}[{indice}] sin persona"
-                        )
-                else:
-                    if unidad.persona_actual is not None:
-                        raise RuntimeError(
-                            f"Unidad fuera de fase manual {nombre}[{indice}] retiene persona"
-                        )
-                    if unidad.fase_estado == ESPERANDO_PERSONAL:
-                        esperando_unidades.add((nombre, indice, unidad.token))
-
-        tickets_vistos: set[tuple[str, int, int]] = set()
-        for grupo, total in self.dotacion.items():
-            libres_g = self.libres[grupo]
-            asignadas_g = [
-                unidad.persona_actual
-                for nombre, recurso in self.recursos.items()
-                if self.grupo_por_recurso[nombre] == grupo
-                for unidad in recurso.parque
-                if unidad.estado == determinista.OCUPADA
-                and unidad.persona_actual is not None
-            ]
-            if (
-                len(libres_g) + len(asignadas_g) != total
-                or len(set(libres_g)) != len(libres_g)
-                or len(set(asignadas_g)) != len(asignadas_g)
-                or set(libres_g) | set(asignadas_g) != set(range(total))
-            ):
+                if persona is not None:
+                    asignadas[recurso.grupo].append(persona)
+                if fase == ESPERANDO_PERSONAL:
+                    esperando.append((recurso.grupo, unidad))
+        for grupo, libres in self.libres.items():
+            if sorted(libres + asignadas[grupo]) != list(range(self.dotacion[grupo])):
                 raise RuntimeError(f"No se conserva el personal del grupo {grupo}")
-            if libres_g and self.peticiones[grupo]:
-                raise RuntimeError(
-                    f"Grupo {grupo} incumple work-conserving con libres y peticiones"
-                )
-            for _solicitud, nombre, indice, token in self.peticiones[grupo]:
-                if self.grupo_por_recurso[nombre] != grupo:
-                    raise RuntimeError("Ticket en grupo incorrecto")
-                clave = (nombre, indice, token)
-                if clave not in esperando_unidades or clave in tickets_vistos:
-                    raise RuntimeError(
-                        f"Ticket inválido o duplicado para {nombre}[{indice}]"
-                    )
-                tickets_vistos.add(clave)
-        if tickets_vistos != esperando_unidades:
-            raise RuntimeError("Unidad esperando personal sin ticket activo")
+            if libres and self.peticiones[grupo]:
+                raise RuntimeError(f"Grupo {grupo} con personas libres y peticiones")
+        peticiones = [
+            (g, unidad) for g, cola in self.peticiones.items() for unidad in cola
+        ]
+        if Counter(peticiones) != Counter(esperando):
+            raise RuntimeError("Las peticiones no coinciden con las unidades en espera")
 
     def _comprobar_traza_personal(self):
         """Verifica que la traza de personal no tenga intervalos inválidos ni solapados."""
@@ -1434,168 +996,114 @@ class MotorEstocastico(determinista.Motor):
                 raise RuntimeError("Persona asignada a dos fases solapadas")
             ultimo_fin[clave] = fila["fin_s"]
 
+    def _hecho_segmento(self, unidad) -> float:
+        """Tiempo ya trabajado del segmento activo, sin contar el viaje de la persona."""
+        return max(
+            0.0, min(unidad.duracion_segmento_s, self.ahora - unidad.fase_inicio)
+        )
+
+    def _hecho_tramos(self, unidad) -> tuple[float, float]:
+        """Preparación y proceso devengados del paso sin personal en curso."""
+        hecho = self.ahora - unidad.inicio
+        preparacion = proceso = 0.0
+        for _op, inicio, fin_prep, fin in unidad.trabajo[3]:
+            corte = min(fin, hecho)
+            if corte > inicio:
+                preparacion += min(corte, fin_prep) - inicio
+                proceso += max(corte - fin_prep, 0.0)
+        return preparacion, proceso
+
+    def _devengar_tramos(self, unidad):
+        """Imputa al recurso y a sus piezas el trabajo sin personal ya realizado."""
+        preparacion, proceso = self._hecho_tramos(unidad)
+        unidad.recurso.preparacion_s += preparacion
+        unidad.recurso.proceso_s += proceso
+        self._imputar_piezas(unidad, preparacion + proceso)
+
     def _capturar_corte(self, instante_s: float) -> None:
         """Captura acumulados y estados fraccionando los tramos que cruzan ``instante_s``."""
-        entradas = dict(self.creadas_por_familia)
-        terminadas = {f: self.terminadas.get(f, 0) for f in self._familias_conocidas}
-        wip = {
-            f: entradas.get(f, 0) - terminadas.get(f, 0)
-            for f in self._familias_conocidas
-        }
+        terminadas = dict(self.terminadas)
         proceso_s = {n: r.proceso_s for n, r in self.recursos.items()}
         preparacion_s = {n: r.preparacion_s for n, r in self.recursos.items()}
         bloqueo_s = {n: r.bloqueo_s for n, r in self.recursos.items()}
         reparacion_s = self.reparacion_s
         espera_mantenimiento_s = self.espera_mantenimiento_s
         reparacion_por_recurso_s = dict(self.reparacion_por_recurso_s)
-        espera_mantenimiento_por_recurso_s = dict(
-            self.espera_mantenimiento_por_recurso_s
-        )
-        espera_personal_s = (
-            dict(self.espera_personal_s) if self._con_personal else {}
-        )
-        reserva_personal_s = (
-            dict(self.reserva_personal_s) if self._con_personal else {}
-        )
-        en_reparacion = 0
-        en_espera_mantenimiento = 0
-
+        espera_mant_por_recurso_s = dict(self.espera_mantenimiento_por_recurso_s)
+        espera_personal_s = dict(self.espera_personal_s)
+        reserva_personal_s = dict(self.reserva_personal_s)
+        en_reparacion = en_espera_mantenimiento = 0
         for nombre, recurso in self.recursos.items():
             for unidad in recurso.parque:
                 if unidad.estado == determinista.OCUPADA:
                     if not self._con_personal:
-                        if unidad.trabajo is None:
-                            continue
-                        elapsed = max(0.0, self.ahora - unidad.inicio)
-                        hecho_prep, hecho_proc = _parcial_tramos_sin_personal(
-                            unidad.trabajo[3], elapsed
-                        )
-                        preparacion_s[nombre] += hecho_prep
-                        proceso_s[nombre] += hecho_proc
+                        preparacion, proceso = self._hecho_tramos(unidad)
+                        preparacion_s[nombre] += preparacion
+                        proceso_s[nombre] += proceso
                     elif unidad.fase_estado == ESPERANDO_PERSONAL:
-                        espera_personal_s[nombre] += max(
-                            0.0, self.ahora - unidad.solicitud_personal_desde
+                        espera_personal_s[nombre] += (
+                            self.ahora - unidad.solicitud_personal_desde
                         )
-                    elif (
-                        unidad.fase_estado
-                        in (EJECUTANDO_MANUAL, EJECUTANDO_AUTOMATICO)
-                        and unidad.segmento_actual is not None
-                    ):
-                        seg = unidad.segmento_actual
-                        hecho = max(
-                            0.0, min(unidad.duracion_segmento_s, self.ahora - unidad.fase_inicio)
-                        )
-                        if seg.es_prep:
-                            preparacion_s[nombre] += hecho
-                        else:
-                            proceso_s[nombre] += hecho
+                    else:
+                        hecho = self._hecho_segmento(unidad)
+                        es_prep = unidad.segmento_actual.es_prep
+                        (preparacion_s if es_prep else proceso_s)[nombre] += hecho
                         if unidad.fase_estado == EJECUTANDO_MANUAL:
                             reserva_personal_s[nombre] += hecho
                 elif unidad.estado == determinista.BLOQUEADA:
-                    bloqueo_s[nombre] += max(0.0, self.ahora - unidad.bloqueo_desde)
-                elif unidad.estado == AVERIADA:
-                    if unidad.reparacion_inicio is not None:
-                        en_reparacion += 1
-                        parcial = max(0.0, self.ahora - unidad.reparacion_inicio)
-                        reparacion_s += parcial
-                        reparacion_por_recurso_s[nombre] += parcial
-                    elif unidad.espera_desde is not None:
-                        en_espera_mantenimiento += 1
-                        parcial = max(0.0, self.ahora - unidad.espera_desde)
-                        espera_mantenimiento_s += parcial
-                        espera_mantenimiento_por_recurso_s[nombre] += parcial
-
+                    bloqueo_s[nombre] += self.ahora - unidad.bloqueo_desde
+                elif unidad.reparacion_inicio is not None:
+                    en_reparacion += 1
+                    parcial = self.ahora - unidad.reparacion_inicio
+                    reparacion_s += parcial
+                    reparacion_por_recurso_s[nombre] += parcial
+                elif unidad.espera_desde is not None:
+                    en_espera_mantenimiento += 1
+                    parcial = self.ahora - unidad.espera_desde
+                    espera_mantenimiento_s += parcial
+                    espera_mant_por_recurso_s[nombre] += parcial
         self._instantaneas_cortes.append(
             InstantaneaCorte(
-                instante_s=float(instante_s),
-                entradas_por_familia=entradas,
+                instante_s=instante_s,
+                entradas_por_familia=dict(self.creadas_por_familia),
                 terminadas_por_familia=terminadas,
-                wip_por_familia=wip,
-                fallos=int(self.fallos),
-                reparacion_s=float(reparacion_s),
-                espera_mantenimiento_s=float(espera_mantenimiento_s),
+                wip_por_familia={
+                    f: n - terminadas[f] for f, n in self.creadas_por_familia.items()
+                },
+                fallos=self.fallos,
+                reparacion_s=reparacion_s,
+                espera_mantenimiento_s=espera_mantenimiento_s,
                 en_reparacion=en_reparacion,
                 en_espera_mantenimiento=en_espera_mantenimiento,
                 proceso_s=proceso_s,
                 preparacion_s=preparacion_s,
                 bloqueo_s=bloqueo_s,
                 reparacion_por_recurso_s=reparacion_por_recurso_s,
-                espera_mantenimiento_por_recurso_s=espera_mantenimiento_por_recurso_s,
+                espera_mantenimiento_por_recurso_s=espera_mant_por_recurso_s,
                 fallos_por_recurso=dict(self.fallos_por_recurso),
                 espera_personal_s=espera_personal_s,
                 reserva_personal_s=reserva_personal_s,
-                peticiones_demoradas=(
-                    dict(self.peticiones_demoradas) if self._con_personal else {}
-                ),
+                peticiones_demoradas=dict(self.peticiones_demoradas),
             )
         )
 
     def _resultado(self, en_curso):
         """Liquida trabajo y averías en curso al cierre y delega en el motor base."""
-        for nombre, recurso in self.recursos.items():
-            for indice, unidad in enumerate(recurso.parque):
-                if unidad.estado == determinista.LIBRE:
-                    self._sumar_libre(unidad)
-                elif unidad.estado == determinista.OCUPADA and not unidad.liquidada:
-                    self._liquidar_trabajo(nombre, indice)
+        for recurso in self.recursos.values():
+            for unidad in recurso.parque:
+                if unidad.estado == determinista.OCUPADA:
+                    if not self._con_personal:
+                        self._devengar_tramos(unidad)
+                    elif unidad.fase_estado == ESPERANDO_PERSONAL:
+                        self._abandonar_peticion(unidad)
+                    else:
+                        self._imputar_segmento(unidad, self._hecho_segmento(unidad))
                 elif unidad.estado == AVERIADA:
                     if unidad.reparacion_inicio is not None:
-                        parcial = self.ahora - unidad.reparacion_inicio
-                        self.reparacion_s += parcial
-                        self.reparacion_por_recurso_s[nombre] += parcial
-                        unidad.reparacion_inicio = None
-                    elif unidad.espera_desde is not None:
-                        parcial = self.ahora - unidad.espera_desde
-                        self.espera_mantenimiento_s += parcial
-                        self.espera_mantenimiento_por_recurso_s[nombre] += parcial
-                        unidad.espera_desde = None
-                    self._imputar_averia_interrumpida(unidad)
-        salidas_por_fam: dict[str, list[tuple[int, float, float]]] = {
-            f: [] for f in self._familias_conocidas
-        }
-        for (familia, identificador), ficha in self.piezas.items():
-            if ficha["fin"] is None:
-                continue
-            salidas_por_fam.setdefault(familia, []).append(
-                (identificador, ficha["llegada"], ficha["fin"])
-            )
-        for lista in salidas_por_fam.values():
-            lista.sort(key=lambda item: item[0])
-        self._salidas_piezas = {f: tuple(lista) for f, lista in salidas_por_fam.items()}
-        base = super()._resultado(en_curso)
-        if not self.conservar_intervalos:
-            base.intervalos = {}
-        return base
-
-    def _liquidar_trabajo(self, nombre, indice):
-        """Liquida hasta ``self.ahora`` el trabajo activo al cortarse por horizonte."""
-        recurso = self.recursos[nombre]
-        unidad = recurso.parque[indice]
-        if not self._con_personal:
-            familia, _paso, piezas, tramos = unidad.trabajo
-            elapsed = self.ahora - unidad.inicio
-            hecho_prep, hecho_proc = _parcial_tramos_sin_personal(tramos, elapsed)
-            recurso.preparacion_s += hecho_prep
-            recurso.proceso_s += hecho_proc
-            for identificador, _desde in piezas:
-                self.piezas[(familia, identificador)]["sobre_recurso"] += (
-                    hecho_prep + hecho_proc
-                )
-            unidad.liquidada = True
-            return
-
-        if unidad.trabajo is None or unidad.segmento_actual is None:
-            unidad.liquidada = True
-            return
-        familia, _paso, piezas, _tramos = unidad.trabajo
-        if unidad.fase_estado == ESPERANDO_PERSONAL:
-            grupo = self.grupo_por_recurso[nombre]
-            self._cancelar_peticion(grupo, nombre, indice)
-            espera = max(0.0, self.ahora - unidad.solicitud_personal_desde)
-            self._imputar_espera_personal(nombre, familia, piezas, espera)
-            unidad.fase_estado = None
-        elif unidad.fase_estado in (EJECUTANDO_MANUAL, EJECUTANDO_AUTOMATICO):
-            hecho = max(0.0, min(unidad.duracion_segmento_s, self.ahora - unidad.fase_inicio))
-            self._imputar_segmento(nombre, indice, unidad, hecho)
-            unidad.fase_estado = None
-        unidad.liquidada = True
+                        self._imputar_reparacion(
+                            unidad, self.ahora - unidad.reparacion_inicio
+                        )
+                    else:
+                        self._imputar_espera_mantenimiento(unidad)
+                    self._imputar_averia_pieza(unidad)
+        return super()._resultado(en_curso)

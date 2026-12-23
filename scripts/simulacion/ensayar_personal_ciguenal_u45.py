@@ -28,7 +28,6 @@ import piloto_integrado_u45 as piloto
 import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
 import validar_plazo_reparto_u45 as plazo
-from simulacion_estocastica.motor import ESPERANDO_PERSONAL
 from simular_cobertura_turno_u45 import OLEADAS_PAUSA, PAUSA_S, TURNO_S
 
 DESTINO = prog.PERSONAL_CIGUENAL
@@ -51,19 +50,19 @@ class MotorOleadas(piloto.MotorPiloto):
     a cargo de la tercera persona de ``CUL``, que por eso para tres oleadas seguidas.
     """
 
-    def _seleccionar_persona(self, grupo, nombre, indice):
+    def _seleccionar_persona(self, grupo, unidad):
         inicio = self.ahora // TURNO_S * TURNO_S + INICIO_OLEADAS_S
         if grupo == "lavado_culata" or self.ahora >= inicio + OLEADAS_PAUSA * PAUSA_S:
-            return super()._seleccionar_persona(grupo, nombre, indice)
-        fin = self.ahora + self.recursos[nombre].parque[indice].duracion_segmento_s
+            return super()._seleccionar_persona(grupo, unidad)
+        fin = self.ahora + unidad.duracion_segmento_s
         libres = self.libres[grupo]
 
         def acaba_antes(persona):
             ubicacion = self._ubic_grupo[grupo][persona]
             viaje = (
                 0.0
-                if ubicacion is None or ubicacion == (nombre, indice)
-                else self._viaje_hacia[nombre][ubicacion[0]]
+                if ubicacion is None or ubicacion is unidad
+                else self._viaje_hacia[unidad.recurso.nombre][ubicacion.recurso.nombre]
             )
             releva = grupo == "CUL" and persona == 2
             pausa = inicio + (0 if releva else persona % OLEADAS_PAUSA) * PAUSA_S
@@ -71,7 +70,7 @@ class MotorOleadas(piloto.MotorPiloto):
 
         self.libres[grupo] = type(libres)(p for p in libres if acaba_antes(p))
         try:
-            return super()._seleccionar_persona(grupo, nombre, indice)
+            return super()._seleccionar_persona(grupo, unidad)
         finally:
             self.libres[grupo] = libres
 
@@ -79,27 +78,19 @@ class MotorOleadas(piloto.MotorPiloto):
         """Una petición sin persona que acabe a tiempo no retiene a las siguientes."""
         cola, self.peticiones[grupo] = self.peticiones[grupo], deque()
         while cola:
-            peticion = cola.popleft()
-            solicitud, nombre, indice, token = peticion
-            unidad = self.recursos[nombre].parque[indice]
-            if (
-                unidad.token != token
-                or unidad.estado != piloto.det.OCUPADA
-                or unidad.fase_estado != ESPERANDO_PERSONAL
-            ):
-                continue
-            asignacion = self._seleccionar_persona(grupo, nombre, indice)
+            unidad = cola.popleft()
+            asignacion = self._seleccionar_persona(grupo, unidad)
             if asignacion is None:
-                self.peticiones[grupo].append(peticion)
+                self.peticiones[grupo].append(unidad)
             else:
-                self._asignar_persona(grupo, nombre, indice, solicitud, asignacion)
+                self._asignar_persona(grupo, unidad, asignacion)
 
     def _programar_turno(self, comienzo):
         super()._programar_turno(comienzo)
         for i in range(1, OLEADAS_PAUSA + 1):
-            self.programar(
+            self.programar_hito(
                 comienzo + INICIO_OLEADAS_S + i * PAUSA_S,
-                piloto.det.APERTURA, "", -1, i, self._despertar_grupos,
+                piloto.det.APERTURA, self._despertar_grupos, indice=i,
             )
 
 

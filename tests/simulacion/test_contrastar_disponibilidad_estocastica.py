@@ -1,11 +1,11 @@
 """Parque estático al 99,6 %: los puestos manuales no se descuentan."""
 
 import contrastar_disponibilidad_estocastica as cde
-from simulacion_estocastica.campana import caso_referencia
+from simulacion_determinista import simulacion_determinista as det
 
 
 def test_parque_estatico_996_conserva_manuales_y_reduce_equipos():
-    caso = caso_referencia()
+    caso = det.construir_referencia()
     p_996 = cde.parque_estatico_maquinas(caso, 0.996)
     for rec in cde.RECURSOS_MANUALES:
         assert p_996[rec] == caso["parque"][rec]

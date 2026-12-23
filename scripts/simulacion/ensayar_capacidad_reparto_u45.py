@@ -18,7 +18,6 @@ import dimensionar_ajuste_minimo_u45 as ajuste
 import piloto_integrado_u45 as piloto
 import reparto_u45 as diseno
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import MAX_FALLOS_POR_UNIDAD
 from simulacion_estocastica.muestreo import flujos
 
 DESTINO = "data/fabricacion/resultados/ensayo-capacidad-reparto-u45.json"
@@ -95,12 +94,7 @@ def configurar_entradas(
     plazas = _plazas_y_colas(parque_extra)[1] if parque_extra else PLAZAS_CULATA
     entradas = list(
         piloto._entradas(
-            lavado_dedicado=True,
-            enlaces_cul01_completos=True,
-            flota_cul01_pool=True,
-            con_retencion_max=True,
-            agrupacion_traslado_lab=4,
-            permitir_ultima_carga_parcial=True,
+            **piloto.CASO_U45,
             cola_max_extra=COLAS_CULATA,
             plazas_extra=plazas,
             parque_extra=parque_extra,
@@ -141,15 +135,16 @@ def configurar_entradas(
 
 def _preparar_politica(parque, paradas_h=None):
     """Política A_T=98 % de las trayectorias cov4, con ``paradas_h`` repartidas entre las averías."""
-    politica = piloto._politica_u45_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
+    politica = ajuste.politica_nominal(parque)
+    if not paradas_h:
+        return politica
     return replace(
         politica,
         leyes_por_recurso={
             recurso: replace(
                 ley,
-                max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD,
                 media_reparacion_s=ley.media_reparacion_s
-                + ley.media_ttf_s * (paradas_h or {}).get(recurso, 0.0) / ajuste.HORAS,
+                + ley.media_ttf_s * paradas_h.get(recurso, 0.0) / ajuste.HORAS,
             )
             for recurso, ley in politica.leyes_por_recurso.items()
         },

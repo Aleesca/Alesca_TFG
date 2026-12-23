@@ -97,10 +97,8 @@ class MotorPersonal(base.Motor):
             )
         return super().correr(llegadas, **kwargs)
 
-    def _ocupar(self, nombre, indice, familia, paso, piezas):
+    def _ocupar(self, unidad, familia, paso, piezas):
         """Reserva la unidad y ordena fases de preparación y proceso por trabajo."""
-        recurso = self.recursos[nombre]
-        unidad = recurso.parque[indice]
         definicion = self.rutas[familia][paso]
         unidad.estado = base.OCUPADA
         unidad.inicio = self.ahora
@@ -109,18 +107,17 @@ class MotorPersonal(base.Motor):
         unidad.trabajo = (familia, paso, piezas, [])
         pendientes = deque()
         for sub in definicion.suboperaciones:
-            cobro = recurso.iniciar_lotes(sub, len(piezas)) * sub.preparacion_s
+            cobro = unidad.recurso.iniciar_lotes(sub, len(piezas)) * sub.preparacion_s
             unidad.preparacion += cobro
             unidad.proceso += sub.proceso_s
             pendientes.append((sub.id, cobro, self.fases[sub.id]))
-        self._suboperacion(nombre, indice, pendientes)
+        self._suboperacion(unidad, pendientes)
 
-    def _suboperacion(self, nombre, indice, pendientes):
+    def _suboperacion(self, unidad, pendientes):
         """Ejecuta la preparación que corresponde al lote y encadena sus fases."""
-        unidad = self.recursos[nombre].parque[indice]
         if not pendientes:
             unidad.fin_trabajo = self.ahora
-            super()._terminar(nombre, indice)
+            super()._terminar(unidad)
             return
         op, prep, fases = pendientes.popleft()
         inicio = self.ahora - unidad.inicio
@@ -132,16 +129,16 @@ class MotorPersonal(base.Motor):
                 unidad.trabajo[3].append(
                     (op, inicio, fin_prep, self.ahora - unidad.inicio)
                 )
-                self._suboperacion(nombre, indice, pendientes)
+                self._suboperacion(unidad, pendientes)
 
-            self._fases(nombre, indice, op, deque(fases), acabar)
+            self._fases(unidad, op, deque(fases), acabar)
 
         if prep:
-            self._solicitar(nombre, indice, op + ":prep", prep, despues_preparacion)
+            self._solicitar(unidad, op + ":prep", prep, despues_preparacion)
         else:
             despues_preparacion()
 
-    def _fases(self, nombre, indice, op, pendientes, acabar):
+    def _fases(self, unidad, op, pendientes, acabar):
         """Avanza por la secuencia de fases con o sin solicitud de operario."""
         if not pendientes:
             acabar()
@@ -149,30 +146,24 @@ class MotorPersonal(base.Motor):
         fase = pendientes.popleft()
 
         def siguiente():
-            self._fases(nombre, indice, op, pendientes, acabar)
+            self._fases(unidad, op, pendientes, acabar)
 
         if fase.manual and fase.duracion_s:
-            self._solicitar(nombre, indice, op, fase.duracion_s, siguiente)
+            self._solicitar(unidad, op, fase.duracion_s, siguiente)
         else:
-            self._programar_fin(nombre, indice, fase.duracion_s, siguiente)
+            self._programar_fin(unidad, fase.duracion_s, siguiente)
 
-    def _programar_fin(self, nombre, indice, duracion, accion):
+    def _programar_fin(self, unidad, duracion, accion):
         """Encola el fin de fase con las prioridades del motor determinista."""
-        unidad = self.recursos[nombre].parque[indice]
-        familia, paso, piezas, _tramos = unidad.trabajo
         # Conservar las prioridades del motor publicado también en los
         # finales de fase: la liberación simultánea de una cesta crea varios
         # FIN y su orden decide qué pieza toma cada unidad aguas abajo.
-        self.programar(
-            self.ahora + duracion, base.FIN, familia, piezas[0][0], paso, accion
-        )
+        self.programar(self.ahora + duracion, base.FIN, unidad.prioridad, accion)
 
-    def _solicitar(self, nombre, indice, op, duracion, siguiente):
+    def _solicitar(self, unidad, op, duracion, siguiente):
         """Añade una petición a la cola del grupo de personal asignado."""
-        grupo = self.grupo_por_recurso[nombre]
-        self.peticiones[grupo].append(
-            (self.ahora, nombre, indice, op, duracion, siguiente)
-        )
+        grupo = self.grupo_por_recurso[unidad.recurso.nombre]
+        self.peticiones[grupo].append((self.ahora, unidad, op, duracion, siguiente))
         self._despachar_personal(grupo)
 
     def _despachar_personal(self, grupo):
@@ -180,13 +171,12 @@ class MotorPersonal(base.Motor):
         while self.libres[grupo] and self.peticiones[grupo]:
             persona = min(self.libres[grupo])
             self.libres[grupo].remove(persona)
-            solicitud, nombre, indice, op, duracion, siguiente = self.peticiones[
-                grupo
-            ].popleft()
+            peticion = self.peticiones[grupo].popleft()
+            solicitud, unidad, op, duracion, siguiente = peticion
+            nombre = unidad.recurso.nombre
             inicio = self.ahora
             espera = inicio - solicitud
             self.espera_personal_s[nombre] += espera
-            unidad = self.recursos[nombre].parque[indice]
             familia, _paso, piezas, _tramos = unidad.trabajo
             for identificador, _desde in piezas:
                 clave = familia, identificador
@@ -198,7 +188,7 @@ class MotorPersonal(base.Motor):
                     "recurso": nombre,
                     "grupo": grupo,
                     "persona": persona,
-                    "unidad": indice,
+                    "unidad": unidad.indice,
                     "operacion": op,
                     "solicitud_s": solicitud,
                     "inicio_s": inicio,
@@ -212,7 +202,7 @@ class MotorPersonal(base.Motor):
                 self._despachar_personal(grupo)
                 siguiente()
 
-            self._programar_fin(nombre, indice, duracion, liberar)
+            self._programar_fin(unidad, duracion, liberar)
 
 
 def fases_reserva(rutas):

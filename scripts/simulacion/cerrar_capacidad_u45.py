@@ -232,14 +232,7 @@ def _coberturas_mantenimiento():
 
 def calcular():
     """Balance anual con la pérdida de transición nominal y cota estática del parque."""
-    entradas = piloto._entradas(
-        lavado_dedicado=True,
-        enlaces_cul01_completos=True,
-        flota_cul01_pool=True,
-        con_retencion_max=True,
-        agrupacion_traslado_lab=4,
-        permitir_ultima_carga_parcial=True,
-    )
+    entradas = piloto._entradas(**piloto.CASO_U45)
     _, _, takt, opciones = entradas
     dimensionado = datos.load(det.RECUENTO)
     with ProcessPoolExecutor(max_workers=2) as executor:

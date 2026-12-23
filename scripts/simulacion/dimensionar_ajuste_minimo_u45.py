@@ -187,31 +187,30 @@ def _cobertura(mantenimiento, reparto_mec, semilla):
     }
 
 
-def simular_anual(
-    especificacion, cola_max_extra=None, plazas_extra=None,
-):
-    """Simula el año completo de una trayectoria con los cupos del criterio."""
-    cadencia, mantenimiento, reparto, semilla = especificacion
-    rutas, parque, _, opciones = piloto._entradas(
-        lavado_dedicado=True,
-        enlaces_cul01_completos=True,
-        flota_cul01_pool=True,
-        con_retencion_max=True,
-        agrupacion_traslado_lab=4,
-        permitir_ultima_carga_parcial=True,
-        cola_max_extra=cola_max_extra,
-        plazas_extra=plazas_extra,
-    )
-    takt = 3600.0 / cadencia
-    # A_T = 98 % en las máquinas; las averías las atiende la cobertura de turno.
+def politica_nominal(parque):
+    """A_T = 98 % en las máquinas y averías bastantes para una campaña anual."""
     politica = piloto._politica_u45_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
-    politica = replace(
+    return replace(
         politica,
         leyes_por_recurso={
             r: replace(ley, max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD)
             for r, ley in politica.leyes_por_recurso.items()
         },
     )
+
+
+def simular_anual(
+    especificacion, cola_max_extra=None, plazas_extra=None,
+):
+    """Simula el año completo de una trayectoria con los cupos del criterio."""
+    cadencia, mantenimiento, reparto, semilla = especificacion
+    rutas, parque, _, opciones = piloto._entradas(
+        **piloto.CASO_U45,
+        cola_max_extra=cola_max_extra,
+        plazas_extra=plazas_extra,
+    )
+    takt = 3600.0 / cadencia
+    politica = politica_nominal(parque)
     opciones = {
         **opciones,
         "cobertura_mantenimiento": _cobertura(mantenimiento, reparto, semilla),
