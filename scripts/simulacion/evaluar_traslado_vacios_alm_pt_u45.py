@@ -266,6 +266,15 @@ def ajustar_por_familia(pool, tareas, necesarios):
         necesarios = {f: n + faltan[f] for f, n in necesarios.items()}
 
 
+def trayectorias_crn():
+    """Años ya guardados de 4+3 al 98 % con bajas emparejadas, por semilla."""
+    return {
+        str(c["caso"]["semilla"]): c
+        for c in datos.load(conjunta.DESTINO, pointer=f"/{conjunta.BLOQUE_CRN}/casos").values()
+        if tuple(c["caso"]["zonas"]) == (4, 3) and c["caso"]["a_t"] == conjunta.EXIGENTE
+    }
+
+
 def analizar_reposicion(pool, futuros_descargas):
     niveles, huecos_actuales, _ = repo.niveles_y_huecos(repo.continua.DESTINO)
     huecos = datos.load(repo.continua.DESTINO, pointer="/alm_ent/huecos_netos")
@@ -273,12 +282,7 @@ def analizar_reposicion(pool, futuros_descargas):
         f: datos.load(COSTES, pointer=f"/familias/{c}/preforma_conformada/base/eur_preforma")
         for f, c in CLAVE_COSTE.items()
     }
-    # Años ya guardados de 4+3 al 98 % con bajas emparejadas.
-    casos = {
-        str(c["caso"]["semilla"]): c
-        for c in datos.load(conjunta.DESTINO, pointer=f"/{conjunta.BLOQUE_CRN}/casos").values()
-        if tuple(c["caso"]["zonas"]) == (4, 3) and c["caso"]["a_t"] == conjunta.EXIGENTE
-    }
+    casos = trayectorias_crn()
     series = {s: repo.leer_colas(c) for s, c in casos.items()}
     restos = {s: c["margen_sobre_cota_semanal_h"] for s, c in casos.items()}
     margen = min(restos.values())

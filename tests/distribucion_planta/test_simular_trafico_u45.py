@@ -1,4 +1,5 @@
 import pytest
+
 import simular_trafico_u45 as trafico
 
 
@@ -50,12 +51,19 @@ def test_el_vacio_vuelve_por_trunk_mid1_sin_usar_el_paso_de_carretilla(red):
         assert r.acceso["vacios"] in visitados and not puerta & visitados
 
 
-def test_tres_vehiculos_de_aluminio_bastan_solo_si_se_encadena_el_vacio(red):
+def test_el_reparto_de_l01_evita_otro_agv_y_admite_calles_lentas_en_recuperacion(red):
     r, f = red
-    carga = trafico.carga_con_vacios(r, f)
-    al = "TALLER_AL_HORIZ"
-    assert carga["sin_encadenar"][al]["activos_necesarios"] == f["activos"][al] + 1
-    assert carga["encadenado"][al]["activos_necesarios"] == f["activos"][al]
-    assert 0 < carga["parte_minima_encadenada_al_pct"] < 100
-    uso = trafico.escenario(r, f, modo="alterno", vacios=True, encadenar=True)["subflotas"][al]
-    assert uso["ocupacion_vehiculos_pct"] < 85
+    al, fe = "TALLER_AL_HORIZ", "TALLER_FE_HORIZ"
+    # Tras un corte entran 390 bastidores al día en vez de 327.
+    normal, recuperacion = trafico.carga_con_vacios(r, f), trafico.carga_con_vacios(r, f, 390 / 327)
+    assert recuperacion["encadenado"][al]["activos_necesarios"] == f["activos"][al] + 1
+    for caso in (normal["reparto_sin_encadenar"], normal["reparto"], recuperacion["reparto"]):
+        for sub in (al, fe):
+            assert caso[sub]["activos_necesarios"] == f["activos"][sub]
+            assert caso[sub]["velocidad_minima_en_calles_m_s"] <= 0.5
+
+
+def test_repartir_l01_no_cambia_el_trabajo_total(red):
+    carga = trafico.carga_con_vacios(*red)
+    total = [sum(s["carga_eq"] for s in carga[c].values()) for c in ("encadenado", "reparto")]
+    assert total[0] == pytest.approx(total[1], abs=2e-4)

@@ -45,7 +45,8 @@ descansa en: (1) **gestión común de tráfico FMS/RCS** con reserva de cantón 
 `CR-U-COM-02/03` y exclusión de sentido único en `TRUNK-DIV-W`; y (2)
 **subflotas no intercambiables y portacargas cerrados/dedicados** (bandejas y
 bastidores Al frente a cunas no abrasivas y bastidores Fe) sin superficies de
-contacto compartidas.
+contacto compartidas. La única excepción es `L-01`, que mueve la subflota Fe con el
+bastidor propio de aluminio ([reparto](#encaje-de-la-manutención-en-u-45)).
 
 Como **opción trazada dentro del layout fijo `U-45-COM`** (evaluada en grafo
 sin alterar la línea base), habilitar un punto de transferencia en la **cabecera
@@ -240,16 +241,31 @@ min del cambio de turno. Resultados (`escenarios/*`):
 - **Retorno de vacíos de preforma a la cabecera Este de `OP-IN`
   (`retorno_vacios_preforma`).** El vacío vuelve en el mismo viaje que repartió
   el lleno, por `TRUNK-MID1` y sin usar el paso de carretilla de `2,0 m`. Si el
-  AGV vuelve después sin carga, la subflota Al sube a `2,546` equivalentes y
+  AGV vuelve después sin carga, la subflota Al sube a `2,563` equivalentes y
   pediría un 4.º activo (límite con 3: `2,499`). Si encadena la entrega del vacío
-  con la siguiente recogida de `L-02`, baja a `2,477`: **bastan `3` Al y `4` Fe
-  encadenando al menos el `68,2 %` de los retornos de aluminio**, regla que debe
-  aplicar el gestor de flota. En simulación, Al trabaja al `83,07 %` sin encadenar
-  (`alterno_vacios_al3`) y al `80,19 %` encadenando
-  (`alterno_vacios_encadenados_al3`). `TRUNK-MID1` no se congestiona: su
+  con la siguiente recogida de `L-02`, baja a `2,494`, sin margen: exigiría
+  encadenar casi todos los retornos y circular por las calles de `OP-IN` a
+  `1,37 m/s`, y no bastaría en la recuperación tras un corte de suministro. A la
+  subflota Fe, en cambio, le sobraban `0,43` equivalentes. **Se adopta que Fe lleve también `L-01`, de `OP-IN` a `REC-AL`**, sin
+  comprar un `4.º` AGV de aluminio (`137.025 €`). Al queda en `2,281` y Fe en `3,113` de
+  `3,332` (`#/reparto`), y la flota basta también:
+  - sin encadenar (`2,350` en Al), así que encadenar es preferible pero no obligatorio;
+  - con los AGV a `0,25 m/s` dentro de las calles de `OP-IN`;
+  - en la recuperación a `390` bastidores al día, con `2,309` y `3,193` y al menos
+    `0,39 m/s` en calle; devolver a `OP-IN` los vacíos guardados en `5N` suma `0,05`
+    a Al (`salvaguardas-retractiles-u45.json#/flota_en_recuperacion`).
+
+  El reparto no mezcla materiales: el AGV solo toca la base de un bastidor de preforma
+  sin mecanizar, propio de su familia, con la misma huella y límite de `1.000 kg` que el
+  de cigüeñal. Exige que el gestor de flota asigne `L-01` a Fe y que la interfaz de
+  `REC-AL` admita sus vehículos. La reserva de cada subflota no cambia.
+
+  En simulación, Al trabaja al `83,62 %` sin encadenar (`alterno_vacios_al3`) y al
+  `80,75 %` encadenando (`alterno_vacios_encadenados_al3`); con el reparto quedan Al al `73,55 %` y Fe al
+  `78,80 %` (`alterno_vacios_reparto`). `TRUNK-MID1` no se congestiona: su
   presencia de vehículos pasa del `20,6 %` al `24,6 %` y al `17,7 %`,
   respectivamente. Con los portapiezas vacíos sigue haciendo falta el 4.º activo
-  de aluminio (`67,42 %`, `alterno_vacios_encadenados_completo_al4`).
+  de aluminio (`62,42 %`, `alterno_vacios_reparto_completo_al4`).
 - **Retención dominante y supuesto conservador en `CR-05`.** Entre las rutas
   actuales, **solo `C-05` atraviesa `CR-05`** (`p95` `68,1 s`, máx. `308 s`),
   bajo el supuesto conservador de que cada paso peatonal bloquea por completo
@@ -406,7 +422,7 @@ ha liberado la posición antes de que el de destino la retire.
 | Flujo y trayecto | Carga y conducción | Transferencia propuesta |
 |---|---|---|
 | Camión de entrada → OP-IN | Bastidores de preformas, contrapesada con conductor IN | IN descarga y deja el bastidor en la posición de recepción. Garita registra el camión. |
-| L-01/02 y L-03A/B, OP-IN → REC-AL u OP-10 → ALM-ENT | Bastidor, vehículo automático de aluminio o hierro | El vehículo toma y deposita en las mesas. Recepción comprueba el lote y autoriza la entrada. |
+| L-01/02 y L-03A/B, OP-IN → REC-AL u OP-10 → ALM-ENT | Bastidor, vehículo automático de aluminio (`L-02`) o de hierro (`L-01` y `L-03A/B`) | El vehículo toma y deposita en las mesas. Recepción comprueba el lote y autoriza la entrada. |
 | Interfaz de ALM-ENT o ALM-PT ↔ hueco asignado | Bastidor lleno o vacío, retráctil del almacén correspondiente | En automático, las horquillas ejecutan la orden del sistema. En tripulado, el conductor de retráctil toma, eleva y confirma la ubicación. No se asigna esta maniobra a IN ni OUT. |
 | L-04/05/06, ALM-ENT → CUL-01, TAP-01 o WIP-CIG-1 | Bastidor, vehículo horizontal automático | La retráctil deja en P&D y el vehículo lleva a la entrada de línea. El puesto receptor identifica la referencia antes de abrir el lote. |
 | Entre operaciones de culata, tapa y cigüeñal | Bandeja, soporte de célula, cuna o cesta térmica según la subflota | Mesas y cargadores intercambian con el vehículo. El titular de la operación atiende alarmas. La cesta de horno requiere su interfaz específica. |

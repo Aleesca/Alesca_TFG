@@ -30,7 +30,7 @@ LLENOS_POR_PUERTA = 26
 PASO_CALLE_M = 1.0 + 0.2
 PASO_FONDO_M = 1.2 + 0.1
 PEATONAL_M = 1.2
-PASILLO_TRABAJO_M = 3.5
+PASILLO_TRABAJO_M = 3.6
 FRENTE_PUERTAS_M = 4.0
 FONDO_LLENOS = 4
 FONDO_INSPECCION_M = 1.8
@@ -145,6 +145,12 @@ def entrada_media_carril_m():
     return accesos_agv_m()["vacios"][0] - (carril.x0 + carril.x1) / 2
 
 
+def entrada_media_llenos_m():
+    """Recorrido medio del AGV desde el eje de TRUNK-DIV-W hasta el hueco de una calle de llenos."""
+    llenos = replanteo()["zonas"]["llenos"]
+    return (llenos.y0 + llenos.y1) / 2 - accesos_agv_m()["llenos"][1]
+
+
 def ocupacion_carril(retraso_min=0.0, jornadas=10):
     """Mayor número de vacíos en suelo, por familia y en total, si un camión llega ``retraso_min`` tarde.
 
@@ -177,6 +183,27 @@ def ocupacion_carril(retraso_min=0.0, jornadas=10):
     return {"por_familia": por_familia, "total": math.ceil(max(total))}
 
 
+def ocupacion_llenos(bastidores, retraso_min=0.0, jornadas=10):
+    """Mayor número de llenos en suelo con camiones de ``bastidores`` y uno que llega ``retraso_min`` tarde.
+
+    Los AGV los retiran a ritmo uniforme, el mismo al que llegan en la jornada.
+    """
+    import dimensionar_muelles_des_u45 as muelles
+
+    citas = [v.cita for v in muelles.citas_dia() if v.flujo == "IN"]
+    ritmo = bastidores * len(citas) / muelles.JORNADA_MIN
+    por_bastidor = muelles.DESCARGA_IN_MIN / muelles.BASTIDORES_CITA
+    inicio = muelles.MANIOBRA_PLAYA_MIN + muelles.SETUP_MUELLE_MIN
+    entradas = [j * muelles.JORNADA_MIN + c + inicio for j in range(jornadas) for c in citas]
+    entradas[(jornadas // 2) * len(citas)] += retraso_min
+    instantes = sorted(t + n * por_bastidor for t in entradas for n in range(1, bastidores + 1))
+    saldo = maximo = previo = 0.0
+    for t in instantes:
+        saldo = max(0.0, saldo - (t - previo) * ritmo) + 1
+        maximo, previo = max(maximo, saldo), t
+    return math.ceil(maximo)
+
+
 def calcular():
     r = replanteo()
     zonas = r["zonas"]
@@ -196,6 +223,10 @@ def calcular():
         "ancho_pasillo_central_m": r["ancho_pasillo_central_m"],
         "ocupacion_vacios": {f"retraso_{m}_min": ocupacion_carril(m) for m in (0, 90)},
         "retraso_maximo_sin_desbordar_min": max(cabe),
+        "ocupacion_llenos": {
+            f"{n}_por_camion": {f"retraso_{m}_min": ocupacion_llenos(n, m) for m in (0, 90)}
+            for n in (22, VACIOS_POR_CAMION)
+        },
         "recorridos_contrapesada_m": recorridos_m(),
         "accesos_agv_m": accesos_agv_m(),
     }

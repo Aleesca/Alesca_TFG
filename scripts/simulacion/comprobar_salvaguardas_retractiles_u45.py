@@ -2,7 +2,8 @@
 
 El respaldo cruzado se ensaya en el DES de colas con los vacíos del cliente ya en ALM-PT. Para los cortes se
 sigue dónde caben los vacíos de preforma sin recogida y qué carga deja en la retráctil de ALM-ENT la
-recuperación, con las citas normales a camión completo o al ritmo que admiten las dos puertas.
+recuperación, con las citas normales a camión completo o al ritmo que admiten las dos puertas. También
+comprueba el carril de OP-IN con los retrasos de S4 y la reserva adoptada con el ritmo tras un corte.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_salvaguardas_retractiles_u45.py
@@ -12,42 +13,77 @@ import json
 import math
 from concurrent.futures import ProcessPoolExecutor
 
+import numpy as np
+
 import almacen_datos as datos
 import colas_almacen_u45 as colas
 import comprobar_reposicion_u45 as repo
-import comprobar_reservas_u45 as reservas
 import ensayar_personal_ciguenal_u45 as personal
 import evaluar_traslado_vacios_alm_pt_u45 as traslado
 import replantear_op_in_u45 as op_in
 import servicio_manutencion_u45 as servicio
+import simular_trafico_u45 as trafico
 
 DESTINO = "data/fabricacion/resultados/salvaguardas-retractiles-u45.json"
 CORTES_H = (24, 48)
-POLIGONO = 2
-CITAS_DIA = sum(v.flujo == "IN" for v in repo.muelles.citas_dia())
+CITAS_DIA = repo.RITMO_TRAS_CORTE_DIA // repo.CARGA_MAX
+# Bastidores de preforma añadidos a cada nivel de reposición.
+ADICIONAL_ADOPTADO = {"culata": 180, "tapa": 188, "cigüeñal": 130}
 
 
-def posiciones_poligono():
-    """Posiciones a una altura en el polígono libre al norte de ALM-ENT, con un pasillo de trabajo."""
-    x0, y0, x1, y1 = reservas.geometria()["libres"][POLIGONO].bounds
-    # El frente a TRUNK-MID1 queda para el acceso y el cargador ya asignado.
-    asignadas = datos.load(reservas.DESTINO, pointer="/cobertura_de_necesidades/asignacion").values()
-    x1 = min([x1] + [a["caja"][0] for a in asignadas if a["poligono"] == POLIGONO])
-    return int((x1 - x0) / op_in.PASO_CALLE_M) * int((y1 - y0 - op_in.PASILLO_TRABAJO_M) / op_in.PASO_FONDO_M)
+def ensayar_replica(entregas, cola, niveles):
+    """Vacíos en suelo según la regla de retirada y reserva tras un corte de 48 h, con una réplica de muelles."""
+    suelo = {}
+    for regla, adelantar in (("hasta_llenar_el_camion", True), ("sin_pasar_de_los_entregados", False)):
+        # Los primeros días son el arranque, con todos los bastidores llenos.
+        v = np.array([
+            repo.balance(entregas[f], cola[f], niveles[f], repo.AVISO_H, adelantar_vacios=adelantar)["vacios"]
+            for f in repo.COLAS
+        ])[:, 5 * repo.MIN_DIA :]
+        total = v.sum(0)
+        suelo[regla] = (int(total.max()), int(v.max()), float((total > op_in.replanteo()["posiciones_vacios"]).sum()) / 60)
+    bases = {f: repo.balance(entregas[f], cola[f], niveles[f], repo.AVISO_H) for f in repo.COLAS}
+    return suelo, repo.barrer_cortes(repo.preparar_puertas(bases, niveles), max(CORTES_H))
 
 
-def reparto_vacios(horas, por_jornada):
-    """Dónde caben los vacíos de un corte: carril de OP-IN, polígono y huecos que libera el consumo."""
+def ensayar_reserva(pool):
+    """Peor caso de S4 con las tres semillas críticas y los niveles adoptados."""
+    base, *_ = repo.niveles_y_huecos(repo.continua.DESTINO)
+    niveles = {f: base[f] + ADICIONAL_ADOPTADO[f] for f in repo.COLAS}
+    descargas = repo.retrasos_descarga(ids=(repo.ESTRES.id,))
+    entregas = [{f: descargas[repo.ESTRES.id, r, f] for f in repo.COLAS} for r in range(repo.REPLICAS)]
+    colas_ent = [repo.leer_colas(c) for c in traslado.trayectorias_crn().values()]
+    tareas = [pool.submit(ensayar_replica, e, c, niveles) for c in colas_ent for e in entregas]
+    suelos, cortes = zip(*(t.result() for t in tareas), strict=True)
+    corte = repo._peor(cortes)
+    return {
+        "vacios_en_suelo_max": {
+            regla: {
+                "total": max(s[regla][0] for s in suelos),
+                "por_familia": max(s[regla][1] for s in suelos),
+                "horas_ano_sobre_el_carril_media": round(sum(s[regla][2] for s in suelos) / len(suelos), 1),
+                "horas_ano_sobre_el_carril_max": round(max(s[regla][2] for s in suelos), 1),
+            }
+            for regla in suelos[0]
+        },
+        "corte_48_h_camiones_retenidos": {
+            "bastidores_dia_max": repo.RITMO_TRAS_CORTE_DIA,
+            "liberados_min": dict(zip(repo.COLAS, corte["liberados_min"], strict=True)),
+            "recuperacion_h": round(corte["recuperacion_h"], 1),
+        },
+    }
+
+
+def reparto_vacios(horas, por_jornada, en_carril):
+    """Dónde caben los vacíos de un corte: carril de OP-IN y huecos de ALM-ENT que libera el consumo."""
     r = op_in.replanteo()
     generados = math.ceil(por_jornada * horas / 24)
-    libres = r["posiciones_vacios"] - op_in.ocupacion_carril()["total"]
+    libres = max(0, r["posiciones_vacios"] - en_carril)
     carril = min(generados, libres)
-    poligono = min(generados - carril, posiciones_poligono())
     return {
         "generados": generados,
         "carril_op_in": carril,
-        "poligono_2": poligono,
-        "huecos_5n": generados - carril - poligono,
+        "huecos_5n": generados - carril,
         "huecos_5n_liberados": math.floor(por_jornada * horas / 24),
     }
 
@@ -67,6 +103,23 @@ def flujos_recuperacion(alm, llenos_dia, por_jornada):
     ]
 
 
+def flota_en_recuperacion(llenos, vacios_5n, horas):
+    """Carga de los AGV al absorber la cola, con los vacíos guardados en 5N que vuelven a OP-IN.
+
+    La devolución es un viaje aparte y la hace la subflota de aluminio.
+    """
+    red = trafico.Red()
+    salida = trafico.carga_con_vacios(red, trafico.flujos(), llenos)
+    almacen = red.ruta("REC-AL", "ALM-ENT", trafico.ENCADENADO)[-1]
+    ida = red.camino(almacen, red.acceso["vacios"])
+    parada = trafico.MANIOBRA_S + 2 * op_in.entrada_media_carril_m() / trafico.VELOCIDAD
+    ciclo = trafico.ventanas_ruta(red, [(ida, parada), (ida[::-1], 0.0)], "alterno")[1]
+    return salida["reparto"] | {
+        "devolucion_vacios_al_eq": round(vacios_5n * ciclo / (horas * 3600), 4),
+        "limite_eq": salida["limite_eq"],
+    }
+
+
 def ensayar(e, factor, distribucion, configuracion, respaldo):
     r = traslado.simular_colas(e, distribucion, factor, configuracion, respaldo=respaldo)
     return {
@@ -83,7 +136,7 @@ def calcular():
     alm = datos.load(servicio.INTRA, pointer="/desglose_cargas_y_flujos_u45/almacenes_5n")
     base = colas.entradas()
     zonas = traslado.flujos(alm, trasladar=True, vacios_preforma=False)
-    por_jornada = alm["alm_ent"]["ciclos_preformas_ano"] / 2 / repo.muelles.DIAS_MEDICION
+    por_jornada = len(repo.COLAS) * 24 * repo.diseno.CADENCIA / repo.PIEZAS
     completo = repo.CARGA_MAX
     visita = repo.visita_dos_puertas_min(repo.ESTRES) + repo._descarga_extra(completo, repo.muelles.MANIP_MIN["IN"])
     camiones = {
@@ -111,17 +164,24 @@ def calcular():
             }
             for n, e in entradas.items()
         }
+        reserva = ensayar_reserva(pool)
         ensayos = traslado.recoger(tareas)
-    vacios = {f"{h}_h": reparto_vacios(h, por_jornada) for h in CORTES_H}
+    en_carril = reserva["vacios_en_suelo_max"]["hasta_llenar_el_camion"]["total"]
+    vacios = {f"{h}_h": reparto_vacios(h, por_jornada, en_carril) for h in CORTES_H}
     ganancia = CITAS_DIA * completo - por_jornada
     return {
         "vacios_por_jornada": round(por_jornada, 1),
-        "posiciones_poligono_2": posiciones_poligono(),
         "reparto_vacios": vacios,
         "camiones_dia": {n: round(c, 1) for n, c in camiones.items()},
         "jornadas_de_recuperacion_con_citas_normales": {
             k: round(v["generados"] / ganancia, 1) for k, v in vacios.items()
         },
+        "reserva_adoptada_s4": reserva,
+        "flota_en_recuperacion": flota_en_recuperacion(
+            CITAS_DIA * completo / por_jornada,
+            vacios[f"{max(CORTES_H)}_h"]["huecos_5n"],
+            reserva["corte_48_h_camiones_retenidos"]["recuperacion_h"],
+        ),
         "retractiles": ensayos,
     }
 
