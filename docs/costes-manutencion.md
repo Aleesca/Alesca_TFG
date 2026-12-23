@@ -12,13 +12,11 @@ contraste tripulado hay cuatro puestos simultáneos de almacén: dos en ENT y
 dos en PT, con una quinta retráctil física de reserva. Son una hipótesis basada
 en el parque activo de la [intralogística](intralogistica-automatizada.md), no
 una simulación de conductores tripulados. El relevista de almacén no cubre
-muelles. Se comparte entre ENT y PT: el trayecto entre centroides es de 85,0 m
-(70,8 s; 152,8 s con esquinas en el peor caso) y cabe en los 300 s reservados
-en el contraste aislado (`relevistas-pausa-u45.json#/relevo_almacenes`, con
-`primero = 0`; frente a 360 s reservados en la secuencia efectiva de P05 con
-`primero = 1`). Un único relevista para los cuatro titulares no cabe (416 min frente
-a 344 min de franja, con capacidad de tres titulares); hacen falta dos por turno
-con o sin compartir, y la nómina pasa de 8 a 7. Medición en
+muelles. Se comparte entre ENT y PT: el trayecto entre centroides cabe en el
+tiempo reservado, tanto en el contraste aislado como en la secuencia efectiva de
+P05. Un único relevista para los cuatro titulares no cabe, porque cada relevista
+cubre como máximo tres; hacen falta dos por turno con o sin compartir, y
+compartirlos ahorra nómina. Medición en
 `data/fabricacion/resultados/relevistas-pausa-u45.json#/relevo_almacenes`. No se
 simula el tráfico real de conductores ni la colisión con otros recorridos.
 
@@ -46,11 +44,11 @@ siquiera la referencia tripulada alcanzaría el equilibrio bajo esos supuestos.
 
 ## Alcance cerrado y umbral para futura cotización
 
-La inversión común es de 2.525.993,33 € en `economia/*/capex_comun_eur`.
-Incluye dos contrapesadas. La opción adoptada añade 171.140 € por las
-cinco retráctiles tripuladas y 20.400 € por la tercera contrapesada, y constituye la **referencia presupuestaria cerrada en P08**
-(`121.261.167,81 €/año` con limpieza externa y `530` personas propias en
-[costes de fabricación](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)).
+La inversión común, con dos contrapesadas, está en
+`economia/*/capex_comun_eur`. La opción adoptada añade las cinco retráctiles
+tripuladas y la tercera contrapesada, y constituye la **referencia presupuestaria
+cerrada en P08**, con limpieza externa
+([costes de fabricación](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)).
 Las cinco retráctiles autónomas (`ALM_5N_RETRACTIL`) quedan como alternativa
 sin cotización por no haberse consultado a fabricantes; en una futura petición
 de oferta se sustituiría el importe tripulado por el precio conjunto de las
@@ -58,15 +56,14 @@ cinco autónomas, presupuestando la integración aparte. Las licencias de las ci
 unidades solo se mantienen en automático.
 
 Con los [relevos por competencia](dimensionado-plantilla.md#relevistas-de-pausa),
-la anualidad parcial tripulada es de 1.312.992,31 € con el relevo compartido y tres
-conductores residuales
-(`economia/tripulado_3_residuales_4_almacen/anualidad_parcial_referencia_eur`). Frente a ella, el
-límite de sobrecoste inicial conjunto de las cinco autónomas es
-**6.009.874 €**, comparando con los mismos conductores residuales. Ese
-umbral se conserva como criterio de viabilidad futura: en caso de solicitarse
-ofertas reales a fabricantes, habría que descontar las adaptaciones e
-integración específicas y evaluar aparte mantenimiento, energía, soporte y
-licencias diferenciales.
+la anualidad parcial tripulada con el relevo compartido y tres conductores
+residuales está en
+`economia/tripulado_3_residuales_4_almacen/anualidad_parcial_referencia_eur`.
+Frente a ella, el umbral de sobrecoste inicial conjunto de las cinco autónomas,
+comparando con los mismos conductores residuales, se conserva como criterio de
+viabilidad futura: en caso de solicitarse ofertas reales a fabricantes, habría
+que descontar las adaptaciones e integración específicas y evaluar aparte
+mantenimiento, energía, soporte y licencias diferenciales.
 
 Las [interfaces y maniobras](intralogistica-automatizada.md#responsabilidad-de-cada-traslado)
 y la validación física del [servicio](servicio-manutencion.md) quedan fuera del
