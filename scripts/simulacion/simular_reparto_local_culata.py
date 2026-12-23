@@ -404,7 +404,12 @@ def recuperar_referencia_entre_esperas(encaje: dict | None = None) -> dict:
                 "pico_base_vacias",
             ):
                 caso[clave] = list(r[clave])
-            distintos = {k for k in caso if caso[k] != publicado.get(k, caso[k])}
+            # El bloqueo por entrada se publica allí con menos decimales.
+            distintos = {
+                k
+                for k in caso.keys() & publicado.keys() - {"bloqueo_s_por_entrada"}
+                if caso[k] != publicado[k]
+            }
             assert not distintos, (layout_id, centros, distintos)
             casos[f"{layout_id}_{sum(centros)}"] = caso
     return casos

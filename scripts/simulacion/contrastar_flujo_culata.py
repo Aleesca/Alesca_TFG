@@ -1,6 +1,6 @@
 """Contraste determinista de cunas finitas entre los tres amarres de CUL-01."""
 
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass, field
 from heapq import heappop, heappush
 from itertools import count
@@ -48,6 +48,7 @@ class ColaCunas:
 class Grupo:
     """Guarda centros libres, piezas retenidas y métricas de un amarre."""
 
+    centros: int
     libres: int
     bloqueadas: int = 0
     iniciadas: int = 0
@@ -61,28 +62,21 @@ class EnlaceCunasCerradas:
     """Conserva el inventario físico cerrado de cunas llenas, vacías y en tránsito."""
 
     n_cunas: int
+    plazas_vacias: int
     cap_extremo: int
+    t_llena: tuple
+    t_vacia: tuple
     orig_cunas: deque = field(default_factory=deque)
     orig_vacias: int = 0
-    viaje_cargada: int = 0
-    viaje_piezas: int = 0
-    dest_cunas: deque = field(default_factory=deque)
+    viaje_piezas: int = 0  # Piezas de la cuna llena en viaje, si la hay.
+    dest_cunas: list = field(default_factory=list)
     res_dest: int = 0
     dest_vacias: int = 0
     viaje_vacia: int = 0
     base_vacias: int = 0
     en_servicio: bool = False
-    viajes_llenas: int = 0
-    viajes_vacia_acoplado: int = 0
-    viajes_vacia_independiente: int = 0
-    viajes_vacia_independiente_ventana: int = 0
-    viajes_reserva_base: int = 0
-    pico_orig_plazas: int = 0
-    pico_orig_total: int = 0
-    pico_dest_plazas: int = 0
-    pico_dest_total: int = 0
-    pico_dest_vacias: int = 0
-    pico_base_vacias: int = 0
+    viajes: Counter = field(default_factory=Counter)
+    picos: Counter = field(default_factory=Counter)
 
     def __post_init__(self):
         """Inicializa las cunas vacías repartidas entre el origen y la base."""
@@ -94,26 +88,33 @@ class EnlaceCunasCerradas:
         return (
             len(self.orig_cunas)
             + self.orig_vacias
-            + self.viaje_cargada
+            + (self.viaje_piezas > 0)
             + len(self.dest_cunas)
             + self.dest_vacias
             + self.viaje_vacia
             + self.base_vacias
         )
 
+    def promover_vacias(self):
+        """Pasa cunas ya vaciadas en destino a las plazas de vacías libres."""
+        while self.dest_vacias < self.plazas_vacias and 0 in self.dest_cunas:
+            self.dest_cunas.remove(0)
+            self.dest_vacias += 1
+
     def registrar(self):
         """Actualiza los picos de ocupación y devuelve las piezas en el enlace."""
-        orig_tot = len(self.orig_cunas) + self.orig_vacias
-        ocup_dest = len(self.dest_cunas) + self.res_dest
-        dest_tot = ocup_dest + self.dest_vacias
-        self.pico_orig_plazas = max(self.pico_orig_plazas, len(self.orig_cunas))
-        self.pico_orig_total = max(self.pico_orig_total, orig_tot)
-        self.pico_dest_plazas = max(self.pico_dest_plazas, ocup_dest)
-        self.pico_dest_total = max(self.pico_dest_total, dest_tot)
-        self.pico_dest_vacias = max(self.pico_dest_vacias, self.dest_vacias)
-        self.pico_base_vacias = max(self.pico_base_vacias, self.base_vacias)
+        orig, dest = len(self.orig_cunas), len(self.dest_cunas) + self.res_dest
+        for clave, valor in (
+            ("orig_plazas", orig),
+            ("orig_total", orig + self.orig_vacias),
+            ("dest_plazas", dest),
+            ("dest_total", dest + self.dest_vacias),
+            ("dest_vacias", self.dest_vacias),
+            ("base_vacias", self.base_vacias),
+        ):
+            self.picos[clave] = max(self.picos[clave], valor)
         return (
-            sum(c[0] for c in self.orig_cunas)
+            sum(piezas for piezas, _ in self.orig_cunas)
             + self.viaje_piezas
             + sum(self.dest_cunas)
         )
@@ -173,6 +174,29 @@ class _EstadoFlujo:
             _, _, accion, args = heappop(self.eventos)
             accion(*args)
 
+    def comprobar_piezas(self, en_enlaces):
+        """Verifica que las piezas admitidas están terminadas, en cola, CNC o enlace."""
+        en_cnc = sum(g.centros - g.libres for g in self.grupos)
+        if (
+            self.grupos[2].procesadas + self.esperando + en_cnc + en_enlaces
+            != self.admitidas
+        ):
+            raise RuntimeError("No se conservan las piezas")
+
+    def resumir(self):
+        """Devuelve caudal y pérdidas de la ventana tras vaciar la serie."""
+        if self.grupos[2].procesadas != self.piezas:
+            raise RuntimeError("El flujo se interrumpe antes de vaciar la serie")
+        return {
+            "entradas": self.entradas_medidas,
+            "salidas": self.salidas,
+            "variacion_wip": self.entradas_medidas - self.salidas,
+            "terminadas": self.grupos[2].procesadas,
+            "vaciado_s": self.ahora,
+            "bloqueo_s": tuple(grupo.bloqueo_s for grupo in self.grupos),
+            "hambre_s": tuple(grupo.hambre_s for grupo in self.grupos),
+        }
+
     def arrancar_cnc(self, consumir_enlace, extra_cul_a_s=0):
         """Asigna piezas disponibles a los centros libres de cada amarre."""
         for i, grupo in enumerate(self.grupos):
@@ -204,7 +228,7 @@ def _crear_estado_base(referencia, centros, piezas, plazas, enlaces, ventana):
     return _EstadoFlujo(
         intervalo=intervalo,
         ciclos=ciclos,
-        grupos=[Grupo(n) for n in centros],
+        grupos=[Grupo(n, n) for n in centros],
         enlaces=enlaces,
         piezas=piezas,
         plazas=plazas,
@@ -280,11 +304,8 @@ def _despachar_abierto(st, tiempos, recorrido_largo):
             break
 
 
-def _comprobar_abierto(st, centros, capacidad, estacionadas):
-    """Verifica conservación de piezas y cotas físicas en circuito abierto."""
-    en_cnc = sum(n - g.libres for n, g in zip(centros, st.grupos, strict=True))
-    if st.grupos[2].procesadas + st.esperando + en_cnc + estacionadas != st.admitidas:
-        raise RuntimeError("No se conservan las piezas")
+def _comprobar_abierto(st, capacidad):
+    """Verifica las cotas físicas de cuna en circuito abierto."""
     if any(
         enlace.pico_destino > st.plazas or enlace.pico_wip > 2 * capacidad
         for enlace in st.enlaces
@@ -322,219 +343,140 @@ def simular(
         _despachar_abierto(st, tiempos, recorrido_largo)
         estacionadas = sum(enlace.registrar() for enlace in st.enlaces)
         if comprobar:
-            _comprobar_abierto(st, centros, capacidad, estacionadas)
+            st.comprobar_piezas(estacionadas)
+            _comprobar_abierto(st, capacidad)
 
-    if st.grupos[2].procesadas != piezas:
-        raise RuntimeError("El flujo se interrumpe antes de vaciar la serie")
-    return {
-        "entradas": st.entradas_medidas,
-        "salidas": st.salidas,
-        "variacion_wip": st.entradas_medidas - st.salidas,
-        "terminadas": st.grupos[2].procesadas,
-        "vaciado_s": st.ahora,
-        "bloqueo_s": tuple(grupo.bloqueo_s for grupo in st.grupos),
-        "hambre_s": tuple(grupo.hambre_s for grupo in st.grupos),
-        "pico_origen": tuple(enlace.pico_origen for enlace in st.enlaces),
-        "pico_destino": tuple(enlace.pico_destino for enlace in st.enlaces),
-        "pico_wip": tuple(enlace.pico_wip for enlace in st.enlaces),
-        "viajes": tuple(enlace.viajes for enlace in st.enlaces),
+    return st.resumir() | {
+        clave: tuple(getattr(enlace, clave) for enlace in st.enlaces)
+        for clave in ("pico_origen", "pico_destino", "pico_wip", "viajes")
     }
 
 
-def _promover_vacias_dest(enlace, plazas_vacias_extremo):
-    """Promueve cunas ya vaciadas en destino al almacén de vacías disponibles."""
-    while enlace.dest_vacias < plazas_vacias_extremo:
-        idx = next((k for k, pcs in enumerate(enlace.dest_cunas) if pcs == 0), None)
-        if idx is None:
-            break
-        del enlace.dest_cunas[idx]
-        enlace.dest_vacias += 1
-
-
-def _depositar_vacia(enlace, cap_extremo):
+def _depositar_vacia(enlace):
     """Completa la entrega de una cuna vacía en origen o en la base intermedia."""
     enlace.viaje_vacia -= 1
-    if len(enlace.orig_cunas) + enlace.orig_vacias < cap_extremo:
+    if len(enlace.orig_cunas) + enlace.orig_vacias < enlace.cap_extremo:
         enlace.orig_vacias += 1
     else:
         enlace.base_vacias += 1
 
 
-def _recoger_full(enlace, cantidad, cap_extremo, lleva_reserva=False):
-    """Retira del origen una cuna llena y deposita la vacía de reserva si aplica."""
-    cuna = enlace.orig_cunas.popleft()
-    assert cuna[0] == cantidad
-    enlace.viaje_cargada += 1
-    enlace.viaje_piezas = cantidad
-    if lleva_reserva:
-        _depositar_vacia(enlace, cap_extremo)
+def _recoger_llena(enlace, lleva_vacia):
+    """Retira del origen una cuna llena y deposita la vacía de base si la traía."""
+    enlace.viaje_piezas, _ = enlace.orig_cunas.popleft()
+    if lleva_vacia:
+        _depositar_vacia(enlace)
 
 
-def _entregar_full(st, i, cantidad, tiempos_vacia, plazas_vacias_extremo, cap_extremo):
+def _entregar_llena(st, enlace):
     """Entrega una cuna cargada en destino y acopla retorno de vacía si procede."""
-    enlace = st.enlaces[i]
     enlace.res_dest -= 1
-    enlace.viaje_cargada -= 1
+    enlace.dest_cunas.append(enlace.viaje_piezas)
     enlace.viaje_piezas = 0
-    enlace.dest_cunas.append(cantidad)
-    t_pick_v, t_haul_v, t_drop_v, t_ret_o, t_ret_d = tiempos_vacia[i]
-    if enlace.dest_vacias > 0:
-        enlace.dest_vacias -= 1
-        _promover_vacias_dest(enlace, plazas_vacias_extremo)
-        enlace.viaje_vacia += 1
-        enlace.viajes_vacia_acoplado += 1
-        t_dep = t_pick_v + t_haul_v + t_drop_v
-        st.programar(st.ahora + t_dep, _depositar_vacia, enlace, cap_extremo)
-        st.programar(st.ahora + t_dep + t_ret_o, _retornar_enlace, enlace)
+    t_toma, t_ida, t_deposito, _, t_base = enlace.t_vacia
+    if enlace.dest_vacias:
+        enlace.viajes["vacia_acoplado"] += 1
+        _retornar_vacia(st, enlace, t_toma + t_ida + t_deposito)
     else:
-        st.programar(st.ahora + t_ret_d, _retornar_enlace, enlace)
+        st.programar(st.ahora + t_base, _retornar_enlace, enlace)
 
 
-def _recoger_vacia_indep(st, i, tiempos_vacia, plazas_vacias_extremo, cap_extremo):
-    """Retira una cuna vacía de destino en viaje independiente hacia el origen."""
-    enlace = st.enlaces[i]
-    assert enlace.dest_vacias > 0
+def _retornar_vacia(st, enlace, t_deposito):
+    """Retira una cuna vacía de destino y programa su depósito y la vuelta a base."""
     enlace.dest_vacias -= 1
-    _promover_vacias_dest(enlace, plazas_vacias_extremo)
+    enlace.promover_vacias()
     enlace.viaje_vacia += 1
-    _, t_haul_v, t_drop_v, t_ret_o, _ = tiempos_vacia[i]
-    t_dep = t_haul_v + t_drop_v
-    st.programar(st.ahora + t_dep, _depositar_vacia, enlace, cap_extremo)
-    st.programar(st.ahora + t_dep + t_ret_o, _retornar_enlace, enlace)
+    st.programar(st.ahora + t_deposito, _depositar_vacia, enlace)
+    st.programar(st.ahora + t_deposito + enlace.t_vacia[3], _retornar_enlace, enlace)
 
 
 def _descargar_cerrado(st):
     """Carga piezas bloqueadas en las cunas disponibles en el extremo de origen."""
     for grupo, enlace in zip(st.grupos[:2], st.enlaces, strict=True):
-        while grupo.bloqueadas > 0:
-            if enlace.orig_cunas and enlace.orig_cunas[-1][0] < PIEZAS_CUNA:
-                enlace.orig_cunas[-1][0] += 1
-                enlace.orig_cunas[-1][1] = st.ahora
-                grupo.bloqueadas -= 1
-                grupo.libres += 1
-            elif len(enlace.orig_cunas) < st.plazas and enlace.orig_vacias > 0:
+        while grupo.bloqueadas:
+            if not enlace.orig_cunas or enlace.orig_cunas[-1][0] == PIEZAS_CUNA:
+                if len(enlace.orig_cunas) >= st.plazas or not enlace.orig_vacias:
+                    break
                 enlace.orig_vacias -= 1
-                enlace.orig_cunas.append([1, st.ahora])
-                grupo.bloqueadas -= 1
-                grupo.libres += 1
-            else:
-                break
+                enlace.orig_cunas.append([0, st.ahora])
+            enlace.orig_cunas[-1][0] += 1
+            enlace.orig_cunas[-1][1] = st.ahora
+            grupo.bloqueadas -= 1
+            grupo.libres += 1
 
 
-def _consumir_cerrado(enlace_prev, plazas_vacias_extremo):
+def _consumir_cerrado(enlace):
     """Extrae una pieza de las cunas en destino y promueve cuna vacía al agotarse."""
-    idx = next(
-        (k for k, pcs in enumerate(enlace_prev.dest_cunas) if pcs > 0),
-        None,
-    )
-    if idx is None:
-        return False
-    if enlace_prev.dest_cunas[idx] == 1:
-        if enlace_prev.dest_vacias < plazas_vacias_extremo:
-            del enlace_prev.dest_cunas[idx]
-            enlace_prev.dest_vacias += 1
-        else:
-            enlace_prev.dest_cunas[idx] = 0
-    else:
-        enlace_prev.dest_cunas[idx] -= 1
-    return True
+    for i, piezas in enumerate(enlace.dest_cunas):
+        if piezas:
+            enlace.dest_cunas[i] -= 1
+            enlace.promover_vacias()
+            return True
+    return False
 
 
-def _candidatos_cerrados(st):
-    """Lista las misiones elegibles (llena o retorno independiente de vacía)."""
+def _despachar_cerrado(st, compartido):
+    """Programa misiones de cunas llenas o, si faltan vacías en origen, su retorno."""
+    if compartido and any(enlace.en_servicio for enlace in st.enlaces):
+        return
     candidatos = []
     for i, enlace in enumerate(st.enlaces):
         if enlace.en_servicio:
             continue
-        if len(enlace.dest_cunas) + enlace.res_dest < st.plazas and enlace.orig_cunas:
-            cantidad, t_lista = enlace.orig_cunas[0]
-            if cantidad == PIEZAS_CUNA or (
-                st.grupos[i].procesadas == st.piezas and len(enlace.orig_cunas) == 1
-            ):
-                candidatos.append((0, t_lista, i, "full", cantidad))
-                continue
-        if enlace.orig_vacias == 0 and enlace.dest_vacias > 0:
-            candidatos.append((1, st.ahora, i, "empty", 0))
-    return sorted(candidatos)
-
-
-def _despachar_cerrado(
-    st, tiempos_full, tiempos_vacia, plazas_vacias_extremo, cap_extremo, compartido
-):
-    """Programa misiones cerradas de cunas llenas o retorno de vacías."""
-    if compartido and any(enlace.en_servicio for enlace in st.enlaces):
-        return
-    for _, _, i, tipo, cantidad in _candidatos_cerrados(st):
+        fin_serie = st.grupos[i].procesadas == st.piezas
+        if (
+            enlace.orig_cunas
+            and len(enlace.dest_cunas) + enlace.res_dest < st.plazas
+            and (
+                enlace.orig_cunas[0][0] == PIEZAS_CUNA
+                or (fin_serie and len(enlace.orig_cunas) == 1)
+            )
+        ):
+            candidatos.append((0, enlace.orig_cunas[0][1], i))
+        elif not enlace.orig_vacias and enlace.dest_vacias:
+            candidatos.append((1, st.ahora, i))
+    for solo_vacia, _, i in sorted(candidatos)[: 1 if compartido else None]:
         enlace = st.enlaces[i]
-        if enlace.en_servicio:
-            continue
         enlace.en_servicio = True
-        if tipo == "full":
-            enlace.res_dest += 1
-            enlace.viajes_llenas += 1
-            lleva_reserva = enlace.orig_vacias == 0 and enlace.base_vacias > 0
-            t_extra = 0.0
-            if lleva_reserva:
-                enlace.base_vacias -= 1
-                enlace.viaje_vacia += 1
-                enlace.viajes_reserva_base += 1
-                t_pick_v, _, t_drop_v, _, _ = tiempos_vacia[i]
-                t_extra = t_pick_v + t_drop_v
-            t_toma, t_entrega = tiempos_full[i]
-            st.programar(
-                st.ahora + t_toma + t_extra,
-                _recoger_full,
-                enlace,
-                cantidad,
-                cap_extremo,
-                lleva_reserva,
-            )
-            st.programar(
-                st.ahora + t_entrega + t_extra,
-                _entregar_full,
-                st,
-                i,
-                cantidad,
-                tiempos_vacia,
-                plazas_vacias_extremo,
-                cap_extremo,
-            )
-        else:
-            enlace.viajes_vacia_independiente += 1
+        t_toma_v, t_ida_v, t_deposito_v, _, t_base = enlace.t_vacia
+        if solo_vacia:
+            enlace.viajes["vacia_independiente"] += 1
             if st.inicio_medida <= st.ahora < st.fin_medida:
-                enlace.viajes_vacia_independiente_ventana += 1
-            t_pick_v, _, _, _, t_ret_d = tiempos_vacia[i]
+                enlace.viajes["vacia_independiente_ventana"] += 1
             st.programar(
-                st.ahora + t_ret_d + t_pick_v,
-                _recoger_vacia_indep,
+                st.ahora + t_base + t_toma_v,
+                _retornar_vacia,
                 st,
-                i,
-                tiempos_vacia,
-                plazas_vacias_extremo,
-                cap_extremo,
+                enlace,
+                t_ida_v + t_deposito_v,
             )
-        if compartido:
-            break
+            continue
+        enlace.res_dest += 1
+        enlace.viajes["llenas"] += 1
+        lleva_vacia = not enlace.orig_vacias and enlace.base_vacias > 0
+        t_extra = 0.0
+        if lleva_vacia:
+            enlace.base_vacias -= 1
+            enlace.viaje_vacia += 1
+            enlace.viajes["reserva_base"] += 1
+            t_extra = t_toma_v + t_deposito_v
+        t_toma, t_entrega = enlace.t_llena
+        st.programar(st.ahora + t_toma + t_extra, _recoger_llena, enlace, lleva_vacia)
+        st.programar(st.ahora + t_entrega + t_extra, _entregar_llena, st, enlace)
 
 
-def _comprobar_cerrado(
-    st, centros, n_cunas_por_enlace, plazas_vacias_extremo, cap_extremo, en_enlaces
-):
-    """Comprueba conservación de piezas, de cunas y límites físicos de plaza."""
-    en_cnc = sum(n - g.libres for n, g in zip(centros, st.grupos, strict=True))
-    if st.grupos[2].procesadas + st.esperando + en_cnc + en_enlaces != st.admitidas:
-        raise RuntimeError("No se conservan las piezas")
-    if any(enlace.total_cunas() != n_cunas_por_enlace for enlace in st.enlaces):
-        raise RuntimeError("No se conservan las cunas físicas")
-    if any(
-        enlace.pico_orig_plazas > st.plazas
-        or enlace.pico_orig_total > cap_extremo
-        or enlace.pico_dest_plazas > st.plazas
-        or enlace.pico_dest_vacias > plazas_vacias_extremo
-        or enlace.pico_dest_total > cap_extremo
-        for enlace in st.enlaces
-    ):
-        raise RuntimeError("Se ha rebasado el límite físico de plazas de cuna")
+def _comprobar_cerrado(st):
+    """Comprueba conservación de cunas y límites físicos de plaza."""
+    for enlace in st.enlaces:
+        if enlace.total_cunas() != enlace.n_cunas:
+            raise RuntimeError("No se conservan las cunas físicas")
+        picos = enlace.picos
+        if (
+            max(picos["orig_plazas"], picos["dest_plazas"]) > st.plazas
+            or max(picos["orig_total"], picos["dest_total"]) > enlace.cap_extremo
+            or picos["dest_vacias"] > enlace.plazas_vacias
+        ):
+            raise RuntimeError("Se ha rebasado el límite físico de plazas de cuna")
 
 
 def simular_cunas_cerradas(
@@ -553,86 +495,56 @@ def simular_cunas_cerradas(
 ) -> dict:
     """Simula los tres amarres con circuito físico cerrado 3+1 y base intermedia."""
     if (
-        piezas < 1
-        or plazas < 1
-        or plazas_vacias_extremo < 1
-        or n_cunas_por_enlace < 1
+        min(piezas, plazas, plazas_vacias_extremo, n_cunas_por_enlace, *centros) < 1
         or len(centros) != 3
-        or min(centros) < 1
-        or len(tiempos_full) != 2
-        or len(tiempos_vacia) != 2
+        or not len(tiempos_full) == len(tiempos_vacia) == 2
     ):
         raise ValueError(
             "Se requieren piezas, plazas, plazas vacías, cunas, "
             "3 amarres y tiempos para 2 enlaces"
         )
-
-    cap_extremo = plazas + plazas_vacias_extremo
     enlaces = [
-        EnlaceCunasCerradas(n_cunas_por_enlace, cap_extremo),
-        EnlaceCunasCerradas(n_cunas_por_enlace, cap_extremo),
+        EnlaceCunasCerradas(
+            n_cunas_por_enlace,
+            plazas_vacias_extremo,
+            plazas + plazas_vacias_extremo,
+            t_llena,
+            t_vacia,
+        )
+        for t_llena, t_vacia in zip(tiempos_full, tiempos_vacia, strict=True)
     ]
     st = _crear_estado_base(referencia, centros, piezas, plazas, enlaces, ventana)
-
-    def _consumir(enlace_prev):
-        return _consumir_cerrado(enlace_prev, plazas_vacias_extremo)
 
     st.programar(0, st.entrada)
     while st.eventos:
         st.avanzar_y_ejecutar_lote()
         _descargar_cerrado(st)
-        st.arrancar_cnc(_consumir)
-        _despachar_cerrado(
-            st,
-            tiempos_full,
-            tiempos_vacia,
-            plazas_vacias_extremo,
-            cap_extremo,
-            compartido,
-        )
+        st.arrancar_cnc(_consumir_cerrado)
+        _despachar_cerrado(st, compartido)
         en_enlaces = sum(enlace.registrar() for enlace in st.enlaces)
         if comprobar:
-            _comprobar_cerrado(
-                st,
-                centros,
-                n_cunas_por_enlace,
-                plazas_vacias_extremo,
-                cap_extremo,
-                en_enlaces,
-            )
+            st.comprobar_piezas(en_enlaces)
+            _comprobar_cerrado(st)
 
-    if st.grupos[2].procesadas != piezas:
-        raise RuntimeError(
-            "El flujo con cunas cerradas se bloquea antes de vaciar la serie"
-        )
-    return {
-        "entradas": st.entradas_medidas,
-        "salidas": st.salidas,
-        "variacion_wip": st.entradas_medidas - st.salidas,
-        "terminadas": st.grupos[2].procesadas,
-        "vaciado_s": st.ahora,
-        "bloqueo_s": tuple(grupo.bloqueo_s for grupo in st.grupos),
-        "hambre_s": tuple(grupo.hambre_s for grupo in st.grupos),
-        "viajes_llenas": tuple(enlace.viajes_llenas for enlace in st.enlaces),
-        "viajes_vacia_acoplado": tuple(
-            enlace.viajes_vacia_acoplado for enlace in st.enlaces
-        ),
-        "viajes_vacia_independiente": tuple(
-            enlace.viajes_vacia_independiente for enlace in st.enlaces
-        ),
-        "viajes_vacia_independiente_ventana": tuple(
-            enlace.viajes_vacia_independiente_ventana for enlace in st.enlaces
-        ),
-        "viajes_reserva_base": tuple(
-            enlace.viajes_reserva_base for enlace in st.enlaces
-        ),
-        "pico_orig_plazas": tuple(enlace.pico_orig_plazas for enlace in st.enlaces),
-        "pico_orig_total": tuple(enlace.pico_orig_total for enlace in st.enlaces),
-        "pico_dest_plazas": tuple(enlace.pico_dest_plazas for enlace in st.enlaces),
-        "pico_dest_total": tuple(enlace.pico_dest_total for enlace in st.enlaces),
-        "pico_dest_vacias": tuple(enlace.pico_dest_vacias for enlace in st.enlaces),
-        "pico_base_vacias": tuple(enlace.pico_base_vacias for enlace in st.enlaces),
-    }
+    resultado = st.resumir()
+    for clave in (
+        "llenas",
+        "vacia_acoplado",
+        "vacia_independiente",
+        "vacia_independiente_ventana",
+        "reserva_base",
+    ):
+        resultado[f"viajes_{clave}"] = tuple(e.viajes[clave] for e in enlaces)
+    for clave in (
+        "orig_plazas",
+        "orig_total",
+        "dest_plazas",
+        "dest_total",
+        "dest_vacias",
+        "base_vacias",
+    ):
+        resultado[f"pico_{clave}"] = tuple(e.picos[clave] for e in enlaces)
+    return resultado
 
 
 def main():
