@@ -14,14 +14,12 @@ from __future__ import annotations
 import argparse
 import math
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
 
 import almacen_datos as datos
 import cerrar_capacidad_u45 as cierre
 import dimensionar_ajuste_minimo_u45 as ajuste
 import piloto_integrado_u45 as piloto
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import MAX_FALLOS_POR_UNIDAD
 from simulacion_estocastica.muestreo import flujos_rango
 from simulacion_estocastica.resultados import critico_ic95, estimar
 
@@ -50,14 +48,7 @@ def simular(trayectoria):
     horizonte, replica = trayectoria
     rutas, parque, _, opciones = piloto._entradas(**piloto.CASO_U45)
     takt = 3600.0 / CADENCIA_PZ_H
-    politica = piloto._politica_u45_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
-    politica = replace(
-        politica,
-        leyes_por_recurso={
-            r: replace(ley, max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD)
-            for r, ley in politica.leyes_por_recurso.items()
-        },
-    )
+    politica = ajuste.politica_nominal(parque)
     cobertura = {
         **cierre._coberturas_mantenimiento()["cov3_prev_interno"],
         "semilla_mant": piloto.SEMILLA + 91 + replica,

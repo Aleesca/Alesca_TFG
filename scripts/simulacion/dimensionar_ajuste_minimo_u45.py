@@ -187,6 +187,18 @@ def _cobertura(mantenimiento, reparto_mec, semilla):
     }
 
 
+def politica_nominal(parque):
+    """A_T = 98 % en las máquinas y averías bastantes para una campaña anual."""
+    politica = piloto._politica_u45_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
+    return replace(
+        politica,
+        leyes_por_recurso={
+            r: replace(ley, max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD)
+            for r, ley in politica.leyes_por_recurso.items()
+        },
+    )
+
+
 def simular_anual(
     especificacion, cola_max_extra=None, plazas_extra=None,
 ):
@@ -198,15 +210,7 @@ def simular_anual(
         plazas_extra=plazas_extra,
     )
     takt = 3600.0 / cadencia
-    # A_T = 98 % en las máquinas; las averías las atiende la cobertura de turno.
-    politica = piloto._politica_u45_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
-    politica = replace(
-        politica,
-        leyes_por_recurso={
-            r: replace(ley, max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD)
-            for r, ley in politica.leyes_por_recurso.items()
-        },
-    )
+    politica = politica_nominal(parque)
     opciones = {
         **opciones,
         "cobertura_mantenimiento": _cobertura(mantenimiento, reparto, semilla),
