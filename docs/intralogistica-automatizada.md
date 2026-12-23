@@ -20,6 +20,16 @@ y [`costes de fabricación`](costes-fabricacion.md).
 > documento. La implantación queda condicionada a la compatibilidad de
 > vehículos, placas residuales al centro de carga real y detalle de interfaces.
 
+> **Flota pendiente de rehacer:** los `28` vehículos se calcularon sin la
+> aceleración de los AGV de taller. El código ya la incluye (`0,3 m/s²`, dato de
+> la ficha en vacío), pero sus resultados no están guardados ni llevados a
+> costes, plantilla y documentos. Mientras tanto,
+> `dimensionar_intralogistica_u45.py` no arranca y `simular_trafico_u45.py`,
+> `contrastar_manutencion_comercial_iu.py`,
+> `comprobar_salvaguardas_retractiles_u45.py` y
+> `simular_cobertura_turno_u45.py` no reproducen lo publicado. Falta decidir si
+> los AGV de aluminio hacen también el circuito de portapiezas vacíos.
+
 ## Condicionantes del layout fijo `U-45-COM`, corredores comunes e interfaces
 
 El encaje `U-45-COM` (`encaje-comercial.json`) impone restricciones físicas que
