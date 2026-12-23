@@ -14,7 +14,7 @@ def test_una_ducha_ocupada_retrasa_la_salida_y_retiene_en_vestuario():
 
 
 def test_escalonar_no_resuelve_la_falta_de_taquillas_ni_el_reparto_sanitario():
-    caso = superficies.calcular()["casos"]["10"]["tripulado_2_residuales_4_almacen"]
+    caso = superficies.calcular()["casos"]["10"]["tripulado_3_residuales_4_almacen"]
     assert caso["taquillas"]["margen"] < 0
     relevo = caso["relevo"]
     assert relevo["coincidencia"]["variantes"]["incremental"]["margen_total_m2"] < 0

@@ -123,6 +123,28 @@ def test_tras_un_corte_no_hay_mas_visitas_simultaneas_que_puertas():
         assert sum(a <= entra < z for _, a, z in visitas) <= reposicion.PUERTAS_IN
 
 
+def test_tras_un_corte_los_llenos_caben_en_op_in_al_ritmo_de_la_retractil():
+    """Regresión: la cola se descargaba al ritmo de las puertas y saturaba la retráctil de ALM-ENT."""
+    visitas = [(t, c[2]) for _, t, c, *_ in reposicion.visitas_retenidos(_puertas(), [(2880, 4320)])]
+    suelo, previo = 0.0, visitas[0][0]
+    for t, cantidad in visitas:
+        suelo = max(0.0, suelo - (t - previo) * reposicion.RITMO_TRAS_CORTE_DIA / 1440) + cantidad
+        previo = t
+        assert suelo <= reposicion.POSICIONES_LLENOS + 1e-6
+    # Los dos primeros entran a la vez: con el suelo vacío no hay que espaciarlos.
+    assert visitas[0][0] == visitas[1][0] == 4320
+
+
+def test_llevarse_todos_los_vacios_listos_descarga_el_suelo_sin_tocar_los_llenos():
+    cola = np.zeros(DIAS * 24, dtype=int)
+    estricto, adelantado = (
+        reposicion.balance(_entregas(), cola, 409, aviso_h=8, adelantar_vacios=a) for a in (False, True)
+    )
+    assert (estricto["llenos"] == adelantado["llenos"]).all()
+    assert (adelantado["vacios"] >= 0).all()
+    assert adelantado["vacios"][5 * 1440 :].max() < estricto["vacios"][5 * 1440 :].min() + reposicion.CARGA_MAX
+
+
 def test_un_corte_resta_como_mucho_lo_que_se_consume_mientras_dura_y_la_espera():
     puertas = _puertas()
     minimos = [min(reposicion.barrer_cortes(puertas, h)["liberados_min"]) for h in (0, 24, 48)]
@@ -148,13 +170,14 @@ def test_cancelar_las_citas_pierde_al_menos_lo_mismo_que_retener_los_camiones():
     assert min(canceladas["liberados_min"]) <= min(retenidos["liberados_min"])
 
 
-def test_una_carga_mayor_alarga_la_descarga_en_proporcion():
+def test_una_carga_mayor_alarga_la_descarga_en_proporcion_al_ritmo_de_s4():
+    minutos_s4 = reposicion.muelles.DESCARGA_IN_MIN * reposicion.ESTRES.factor_servicio
     cola = np.zeros(DIAS * 24, dtype=int)
     entregas = _entregas()
     for carga in (22, 26):
         base = reposicion.balance(entregas, cola, 215, aviso_h=8, inicial=0, carga_max=carga)
         assert base["cantidades"][0] == carga
-        extra = max(0, carga - reposicion.CARGA_DES) / reposicion.CARGA_DES * reposicion.muelles.MANIP_IN_MIN
+        extra = max(0, carga - reposicion.CARGA_DES) / reposicion.CARGA_DES * minutos_s4
         assert base["descargas"][0] - entregas[0].sum() == pytest.approx(extra)
 
 

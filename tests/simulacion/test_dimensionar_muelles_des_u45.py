@@ -73,3 +73,17 @@ def test_visitas_cita_sin_salir_y_cola_elegible_0000():
     assert res["cola_elegible_0000_max_veh"] == 1
     assert res["pct_dias_visitas_cita_sin_salir_0000"] == pytest.approx(100.0)
     assert res["visitas_cita_sin_salir_0000_max_veh"] == 3
+
+
+def test_un_camion_sin_cita_no_anade_la_carga_de_s01_s02():
+    """Regresión: cada OUT sin cita sumaba el traslado completo de un camión citado."""
+    usos = []
+    for sin_cita in (False, True):
+        camion = _camion_prueba(0, "OUT", 0.0)
+        camion.es_sin_cita = sin_cita
+        res = mod.simular_muelles(
+            [camion], n_in=1, n_out=1, n_operarios=1, carga_out_por_camion_min=30.0,
+            dias_warmup=0, dias_medicion=1, incluir_pausas=False,
+        )
+        usos.append(res["utilizacion_operarios_con_pausas_pct"])
+    assert usos[0] - usos[1] == pytest.approx(100 * 30.0 / mod.JORNADA_MIN, abs=0.02)

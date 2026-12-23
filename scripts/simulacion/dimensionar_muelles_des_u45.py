@@ -26,6 +26,7 @@ for _sub in ("scripts/infra", "scripts/distribucion_planta", "scripts/simulacion
 import almacen_datos as datos  # noqa: E402
 from comprobar_jornada_muelles_u45 import JORNADA_MIN, citas_dia  # noqa: E402
 from comprobar_maniobras_u45 import salidas_cuatro_muelles  # noqa: E402
+from replantear_op_in_u45 import recorridos_m  # noqa: E402
 from simulacion_estocastica.muestreo import duracion  # noqa: E402
 from simulacion_estocastica.resultados import estimar  # noqa: E402
 
@@ -38,8 +39,14 @@ DIAS_MEDICION = 235
 
 SETUP_MUELLE_MIN = 8.0
 CIERRE_MUELLE_MIN = 8.0
-MANIP_IN_MIN = 39.0
-MANIP_OUT_MIN = 29.0
+# Tiempo medio por unidad en un semirremolque de 13,6 m con contrapesada y acopio a 5 m de la rampa.
+DESCARGA_S_BASTIDOR = 30.4 * 60.0 / 33
+CARGA_S_BASTIDOR = 38.4 * 60.0 / 33
+ACOPIO_EN_RAMPA_M = 5.0
+VELOCIDAD_CARRETILLA_M_S = 1.5
+BASTIDORES_CITA = 22
+# Minutos de manipulación de la cita de 55/45 min, supuestos sin desglose.
+MANIP_CITA_SUPUESTA_MIN = {"IN": 39.0, "OUT": 29.0}
 MANIOBRA_PLAYA_MIN = 8.0
 VENTANA_ANTICIPADA_MIN = 15.0
 REINTENTO_EXTERNO_MIN = 10.0
@@ -49,6 +56,7 @@ PAUSA_MIN = 20.0
 INICIO_PAUSA_TURNO_MIN = 140.0
 SEPARACION_PAUSAS_MIN = 25.0
 
+CONDUCTORES_TURNO = 3
 LOTES_AUXILIARES_PLANTA_DIA = 24
 PLAZAS_ESPERA_BASE = 2
 PLAZAS_ESPERA_SENS = 4
@@ -58,13 +66,36 @@ SEPARACION_EJES_CENTRADOS_M = 6.0
 MARGEN_EXTREMO_CENTRADO_M = 3.0
 M2_BRUTOS_POR_BASTIDOR_PLAYA = 2.2
 
+# Con una sola puerta IN las visitas no caben en la jornada: ver ``ocupacion_puerta_unica_pct``.
 CONFIGURACIONES_MUELLES = (
-    {"id": "1IN_1OUT", "n_in": 1, "n_out": 1},
     {"id": "2IN_1OUT", "n_in": 2, "n_out": 1},
     {"id": "2IN_2OUT", "n_in": 2, "n_out": 2},
     {"id": "3IN_3OUT", "n_in": 3, "n_out": 3},
-    {"id": "1IN_2OUT", "n_in": 1, "n_out": 2},
+    # Orden usado por las sensibilidades: la segunda es 2 IN + 2 OUT.
 )
+
+
+def _tiempos_cita() -> dict[str, tuple[float, float]]:
+    """Minutos de descarga y de carga de una cita con intercambio 1:1 de llenos y vacíos.
+
+    En IN se añade el recorrido hasta los llenos y el carril de vacíos de OP-IN. En OUT el acopio
+    está junto a la rampa y S-01/S-02 llevan los bastidores desde y hasta ALM-PT.
+    """
+    recorridos = recorridos_m()
+
+    def minutos(segundos: float, distancia_m: float) -> float:
+        extra_s = 2.0 * (distancia_m - ACOPIO_EN_RAMPA_M) / VELOCIDAD_CARRETILLA_M_S
+        return BASTIDORES_CITA * (segundos + extra_s) / 60.0
+
+    return {
+        "IN": (minutos(DESCARGA_S_BASTIDOR, recorridos["llenos"]), minutos(CARGA_S_BASTIDOR, recorridos["vacios"])),
+        "OUT": (minutos(DESCARGA_S_BASTIDOR, ACOPIO_EN_RAMPA_M), minutos(CARGA_S_BASTIDOR, ACOPIO_EN_RAMPA_M)),
+    }
+
+
+TIEMPOS_CITA_MIN = _tiempos_cita()
+DESCARGA_IN_MIN = TIEMPOS_CITA_MIN["IN"][0]
+MANIP_MIN = {flujo: sum(t) for flujo, t in TIEMPOS_CITA_MIN.items()}
 
 
 @dataclass(frozen=True)
@@ -83,7 +114,7 @@ class EscenarioDES:
     mttf_muelle_min: float | None
     mttr_muelle_min: float
     cv_mttr: float
-    n_operarios: int = 2
+    n_operarios: int = CONDUCTORES_TURNO
     ventana_anticipada_min: float = VENTANA_ANTICIPADA_MIN
 
 
@@ -133,15 +164,13 @@ def leer_entradas_repositorio() -> dict:
         "data/emplazamiento/resultados/reserva-cierre.json",
         "data/emplazamiento/almacenamiento-preliminar.json",
         "data/distribucion-planta/resultados/encaje-comercial.json",
-        "data/fabricacion/resultados/cobertura-turno-u45.json",
         "data/fabricacion/resultados/intralogistica-automatizada-u45.json",
     )
     rend = datos.load(ROOT / fuentes[0])["modelo_estadistico"]
     reserva = datos.load(ROOT / fuentes[1])
     alm = datos.load(ROOT / fuentes[2])["politica_entrada_y_retornables"]
     enc = datos.load(ROOT / fuentes[3])
-    cob = datos.load(ROOT / fuentes[4])
-    intra = datos.load(ROOT / fuentes[5])
+    intra = datos.load(ROOT / fuentes[4])
 
     dias_base = next(int(e["jornadas_entrega"]) for e in reserva["escenarios"] if e["escenario"] == "ENTREGAS_INTERRUMPIDAS")
     u45 = enc["layouts"]["U-45"]
@@ -169,7 +198,6 @@ def leer_entradas_repositorio() -> dict:
     aux_planta_min_j = res_min_j + apoyo_min_j
 
     maniobras_4 = salidas_cuatro_muelles(hacia_sur=True)
-    operarios_muelle = int(cob["intralogistica_conciliada"]["total_conductores_turno_base"])
 
     return {
         "familias": int(rend["familias"]),
@@ -186,8 +214,7 @@ def leer_entradas_repositorio() -> dict:
             "s02_horas_anuales": round(s02_h, 2),
             "s01_min_por_jornada": round(s01_min_j, 3),
             "s02_min_por_jornada": round(s02_min_j, 3),
-            "s01_min_por_lote_camion_out": round(s01_min_j / citas_dia_out, 3),
-            "s02_min_por_lote_camion_in": round(s02_min_j / citas_dia_in, 3),
+            "s01_s02_min_por_lote_camion_out": round((s01_min_j + s02_min_j) / citas_dia_out, 3),
             "residuos_cuantificados_w01_w02_w03a_horas_anuales": round(w_cuant_h, 2),
             "residuos_cuantificados_viajes_anuales": int(res_out["viajes_residuos_cuantificados"]),
             "residuos_cuantificados_min_por_jornada": round(res_min_j, 3),
@@ -198,7 +225,14 @@ def leer_entradas_repositorio() -> dict:
             "carga_auxiliar_planta_min_por_lote": round(aux_planta_min_j / LOTES_AUXILIARES_PLANTA_DIA, 3),
             "carga_auxiliar_total_min_por_jornada": round(s01_min_j + s02_min_j + aux_planta_min_j, 3),
         },
-        "operarios_muelle_almacen_u45": operarios_muelle,
+        "tiempos_cita_min": {f: {"descarga": round(d, 2), "carga": round(c, 2)} for f, (d, c) in TIEMPOS_CITA_MIN.items()},
+        "recorridos_op_in_m": recorridos_m(),
+        "ocupacion_puerta_unica_pct": {
+            f: round(
+                100.0 * n * (SETUP_MUELLE_MIN + MANIP_MIN[f] + CIERRE_MUELLE_MIN + 2 * MANIOBRA_PLAYA_MIN) / JORNADA_MIN, 2
+            )
+            for f, n in (("IN", citas_dia_in), ("OUT", citas_dia_out))
+        },
         "op_in_m2": float(elems["SUP-01-07-OP-IN"]["superficie_m2"]),
         "op_out_m2": float(elems["SUP-01-07-OP-OUT"]["superficie_m2"]),
         "fachada_op_in_m": float(fachada["OP_IN_fachada_m"]["Oeste"]),
@@ -218,7 +252,7 @@ def leer_entradas_repositorio() -> dict:
 
 
 def generar_camiones_campana(
-    esc: EscenarioDES, dias_totales: int, rng_lleg, rng_serv, rng_man
+    esc: EscenarioDES, dias_totales: int, rng_lleg, rng_serv, rng_man, manip_min: dict[str, float] = MANIP_MIN
 ) -> list[Camion]:
     """Genera el flujo continuo de camiones con citas, variabilidad y sin-cita."""
     citas_plantilla = citas_dia()
@@ -249,7 +283,7 @@ def generar_camiones_campana(
             else:
                 desv = 0.0
             llegada = max(0.0, cita_abs + desv)
-            t_manip_nom = (MANIP_IN_MIN if viaje.flujo == "IN" else MANIP_OUT_MIN) * esc.factor_servicio
+            t_manip_nom = manip_min[viaje.flujo] * esc.factor_servicio
             camiones.append(
                 Camion(
                     vid=vid,
@@ -307,8 +341,7 @@ class _SimuladorMuelles:
         n_in: int,
         n_out: int,
         n_operarios: int,
-        carga_s01_por_camion_min: float,
-        carga_s02_por_camion_min: float,
+        carga_out_por_camion_min: float,
         carga_aux_planta_dia_min: float,
         lotes_aux_dia: int,
         carga_almacen_min: float,
@@ -328,8 +361,7 @@ class _SimuladorMuelles:
         self.n_out = n_out
         self.total_muelles = n_in + n_out
         self.n_operarios = n_operarios
-        self.carga_s01 = carga_s01_por_camion_min
-        self.carga_s02 = carga_s02_por_camion_min
+        self.carga_out = carga_out_por_camion_min
         self.carga_almacen_min = carga_almacen_min
         self.plazas_espera = plazas_espera
         self.reintento_externo_min = reintento_externo_min
@@ -584,9 +616,9 @@ class _SimuladorMuelles:
         elif tipo == "fin_manip":
             cam = data
             self.op_muelle -= 1
-            carga_fl = self.carga_s02 if cam.flujo == "IN" else self.carga_s01
-            if carga_fl > 0.0:
-                self.cola_almacen.append(carga_fl)
+            # S-01/S-02 se reparten entre las citas: un camión sin cita no trae carga propia.
+            if cam.flujo == "OUT" and not cam.es_sin_cita and self.carga_out > 0.0:
+                self.cola_almacen.append(self.carga_out)
             if self.carga_almacen_min > 0.0:
                 self.cola_almacen.append(self.carga_almacen_min)
             self.push(t + cam.t_cierre, 0, "fin_cierre", cam)
@@ -757,8 +789,7 @@ def simular_muelles(
     n_in: int,
     n_out: int,
     n_operarios: int,
-    carga_s01_por_camion_min: float = 0.0,
-    carga_s02_por_camion_min: float = 0.0,
+    carga_out_por_camion_min: float = 0.0,
     carga_aux_planta_dia_min: float = 0.0,
     lotes_aux_dia: int = LOTES_AUXILIARES_PLANTA_DIA,
     carga_almacen_min: float = 0.0,
@@ -779,8 +810,7 @@ def simular_muelles(
         n_in=n_in,
         n_out=n_out,
         n_operarios=n_operarios,
-        carga_s01_por_camion_min=carga_s01_por_camion_min,
-        carga_s02_por_camion_min=carga_s02_por_camion_min,
+        carga_out_por_camion_min=carga_out_por_camion_min,
         carga_aux_planta_dia_min=carga_aux_planta_dia_min,
         lotes_aux_dia=lotes_aux_dia,
         carga_almacen_min=carga_almacen_min,
@@ -817,8 +847,7 @@ def _correr_replica_crn(tarea: tuple) -> tuple[str, dict[int, dict[str, dict]]]:
                 n_in=cfg["n_in"],
                 n_out=cfg["n_out"],
                 n_operarios=esc.n_operarios,
-                carga_s01_por_camion_min=carga_res["s01_min_por_lote_camion_out"],
-                carga_s02_por_camion_min=carga_res["s02_min_por_lote_camion_in"],
+                carga_out_por_camion_min=carga_res["s01_s02_min_por_lote_camion_out"],
                 carga_aux_planta_dia_min=carga_res["carga_auxiliar_planta_min_por_jornada"],
                 lotes_aux_dia=carga_res["lotes_auxiliares_planta_por_jornada"],
                 plazas_espera=plazas_esp,
@@ -891,7 +920,8 @@ def verificar_casos_deterministas(entradas: dict) -> dict:
     """Verifica el motor DES frente a casos deterministas, retención externa y paradas IN/OUT."""
     d0 = EscenarioDES("D0_base", 0.0, 0.0, (0.0, 0.0), 0.0, 0.0, 1.0, 8.0, 0.0, None, 0.0, 0.0, 2, 1e9)
     rng_cero = np.random.default_rng(1)
-    cam_d0 = generar_camiones_campana(d0, 1, rng_cero, rng_cero, rng_cero)
+    # La referencia determinista usa la cita de 55/45 min de comprobar_jornada_muelles_u45.
+    cam_d0 = generar_camiones_campana(d0, 1, rng_cero, rng_cero, rng_cero, MANIP_CITA_SUPUESTA_MIN)
     res_d0 = simular_muelles(
         cam_d0, n_in=1, n_out=1, n_operarios=2, plazas_espera=PLAZAS_ESPERA_BASE,
         dias_warmup=0, dias_medicion=1, incluir_pausas=False,
@@ -944,14 +974,13 @@ def verificar_casos_deterministas(entradas: dict) -> dict:
         ("D2_parada_aislada_8h_muelle_OUT", "OUT", 425.0),
     ):
         d2_out[clave_d2] = {}
-        for cfg_id, n_in, n_out in (("1IN_1OUT", 1, 1), ("2IN_1OUT", 2, 1), ("1IN_2OUT", 1, 2), ("2IN_2OUT", 2, 2)):
+        for cfg_id, n_in, n_out in (("2IN_1OUT", 2, 1), ("2IN_2OUT", 2, 2)):
             r = simular_muelles(
                 [Camion(**c.__dict__) for c in cam_d2],
                 n_in=n_in,
                 n_out=n_out,
-                n_operarios=2,
-                carga_s01_por_camion_min=carga_res["s01_min_por_lote_camion_out"],
-                carga_s02_por_camion_min=carga_res["s02_min_por_lote_camion_in"],
+                n_operarios=CONDUCTORES_TURNO,
+                carga_out_por_camion_min=carga_res["s01_s02_min_por_lote_camion_out"],
                 carga_aux_planta_dia_min=carga_res["carga_auxiliar_planta_min_por_jornada"],
                 lotes_aux_dia=carga_res["lotes_auxiliares_planta_por_jornada"],
                 plazas_espera=PLAZAS_ESPERA_SENS,
@@ -998,15 +1027,15 @@ def ejecutar_campana(
     ss_base = np.random.SeedSequence(SEMILLA)
     sens_specs = (
         (
-            "S4_estres_3_operarios_2IN_2OUT",
-            EscenarioDES(**{**ESCENARIOS[-1].__dict__, "id": "S4_3_operarios", "n_operarios": 3}),
-            (CONFIGURACIONES_MUELLES[2],),
+            "S4_estres_2_operarios_2IN_2OUT",
+            EscenarioDES(**{**ESCENARIOS[-1].__dict__, "id": "S4_2_operarios", "n_operarios": 2}),
+            (CONFIGURACIONES_MUELLES[1],),
             plazas_matriz,
         ),
         (
             "S1_sin_retencion_anticipada_2IN_2OUT",
             EscenarioDES(**{**ESCENARIOS[0].__dict__, "id": "S1_sin_retencion_anticipada", "ventana_anticipada_min": 1e9}),
-            (CONFIGURACIONES_MUELLES[2],),
+            (CONFIGURACIONES_MUELLES[1],),
             plazas_matriz,
         ),
     )
@@ -1113,7 +1142,8 @@ def ejecutar_campana(
             "cribado_cinematico_salidas_4_muelles": entradas["cribado_salidas_cuatro_muelles"],
             "playa_interior_op_in_m2": entradas["op_in_m2"],
             "playa_interior_op_out_m2": entradas["op_out_m2"],
-            "balance_detallado_acopios_verificado": False,
+            "acopios_op_in": "data/distribucion-planta/resultados/replanteo-op-in-u45.json",
+            "acopios_op_out_verificados": False,
             "pico_bastidores_op_in_s4": pico_bast_in,
             "superficie_bruta_pico_op_in_m2": round(pico_bast_in * M2_BRUTOS_POR_BASTIDOR_PLAYA, 2),
             "pico_bastidores_op_out_s4": pico_bast_out,
@@ -1126,9 +1156,8 @@ def ejecutar_campana(
             "validacion_layout_completa": False,
             "plazas_espera_recomendadas": PLAZAS_ESPERA_SENS,
             "fondo_playa_oeste_m": entradas["fondo_playa_base_m"],
-            "operarios_muelle_almacen_por_turno": entradas["operarios_muelle_almacen_u45"],
+            "operarios_muelle_almacen_por_turno": CONDUCTORES_TURNO,
             "sin_redibujo_layout_u45": True,
-            "coherente_con_plantilla_u45_sin_cambio_bloque2": True,
         },
     }
 

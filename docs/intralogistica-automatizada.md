@@ -11,11 +11,12 @@ y reconciliado aguas abajo en `cobertura-turno-u45.json`,
 y [`costes de fabricación`](costes-fabricacion.md).
 
 > **Caso de dimensionado:** se propone un **parque único compartido a tres turnos**
-> de **`23` AGV/AMR físicos (`18` activos + `5` en reserva física `N+1`)**
-> distribuidos en **cinco subflotas no intercambiables**, junto con **`2`
-> puestos tripulados residuales por turno** justificados por simultaneidad de
-> muelles (reducción de **`14` puestos/turno** frente al antecedente tripulado
-> de `16`). La valoración económica del **Bloque 4.3** queda fuera de este
+> de **`28` AGV/AMR físicos (`23` activos + `5` en reserva física `N+1`)**
+> distribuidos en **cinco subflotas no intercambiables**, junto con **`3`
+> puestos tripulados residuales por turno** justificados por el
+> [ensayo de muelles](dimensionado-plantilla.md#dos-frente-a-tres-conductores)
+> (reducción de **`16` puestos/turno** frente al antecedente tripulado de `19`;
+> el resultado publicado conserva los `2` del cálculo inicial). La valoración económica del **Bloque 4.3** queda fuera de este
 > documento. La implantación queda condicionada a la compatibilidad de
 > vehículos, placas residuales al centro de carga real y detalle de interfaces.
 
@@ -52,7 +53,10 @@ Este accesible de `SUP-01-07-OP-IN`** (`x = 42,0..42,4 m`, eje `TRUNK-MID1` en
 `(44,9; 82,4 m)`) valida sin hojas `BR-*` y reduce **`L-01`** de `29,23 m` a
 **`3,17 m`** (`3,57 m` contando la brecha de `0,40 m`, `-0,0866` eq. en `Al`) y
 **`L-03A`** de `58,20 m` a **`25,80 m`** (`26,20 m` con brecha, `-0,0538` eq. en
-`Fe`), sacando ambos flujos de `TRUNK-DIV-W` y del cruce `CR-U-COM-02`.
+`Fe`), sacando ambos flujos de `TRUNK-DIV-W` y del cruce `CR-U-COM-02`. **No se
+adopta**: esa cabecera la ocupa el
+[carril de retorno de vacíos de preforma](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta),
+y los llenos se siguen tomando desde `TRUNK-DIV-W`.
 
 ### Condición de candidato en `ALM 5N` y límites en `OP-80` y `CUL-01`
 
@@ -126,7 +130,8 @@ excluir maniobras incompatibles y reservar la recepción. En 05 (vestuarios)
 y 06/07/08 (PED-E con SEP-FE, CIG-M y N) detenerse antes del paso y dar
 prioridad peatonal. En un tramo compartido sin detección confirmada de
 carretillas, separar las ventanas de paso y bloquear el acceso automático
-hasta liberación local. El tercer conductor exige otra posición para su equipo.
+hasta liberación local. Las tres contrapesadas residuales
+necesitan posición de estacionamiento, que no figura en la asignación de reservas.
 
 Las ubicaciones son candidatas. Comprobar juntas, pendientes, adherencia,
 planitud y carga por rueda frente a los límites del ofertante. Superponer al
@@ -218,26 +223,52 @@ que pasan por turnos. Los cruces peatonales bloquean el paso en `CR-05` con
 91 personas por turno y 546 paseos de pausa, concentrados en la ventana de ±35
 min del cambio de turno. Resultados (`escenarios/*`):
 
+- **Tiempo de toma y depósito.** Los AGV de taller toman en `40 s` y depositan en `30 s`,
+  los máximos con entrada frontal de la
+  [ficha del MiR1200 Pallet Jack, p. 3](https://www.konicaminolta.com.au/wp-content/uploads/2025/06/MiR1200-Pallet-Jack-Specifications-2.101.pdf#page=3)
+  (`55 s` y `50 s` con entrada lateral). No se ha encontrado ningún valor de fabricante menor
+  para transpaletas autónomas en puestos de suelo. Las mesas de línea y las posiciones de
+  almacén y de `OP-IN` deben admitir entrada frontal. El eje térmico, la célula, las
+  retráctiles y los conductores residuales conservan sus tiempos.
 - **Paso alterno en los troncales de 5 m.** Frente al paso exclusivo, el
-  alterno rebaja la retención en origen en el p95 de `TALLER_AL_HORIZ` de 8,4 s
-  a 5,9 s y apenas cambia la de `TALLER_FE_HORIZ` (5,0 s → 4,8 s). El paralelo
-  ideal da 3,4 s y 4,0 s. Es una solución viable, con la salvedad de que
+  alterno rebaja la retención en origen en el p95 de `TALLER_AL_HORIZ` de 8,2 s
+  a 5,95 s y apenas cambia la de `TALLER_FE_HORIZ` (5,0 s → 4,8 s). El paralelo
+  ideal da 3,5 s y 4,1 s (`*_completo`). Es una solución viable, con la salvedad de que
   la espera en origen es pesimista y las llegadas son casi regulares.
-- **Portapiezas vacíos y cota W-03B (comparación homogénea en paso alterno).**
-  Con el mismo modo de circulación, `TALLER_AL_HORIZ` pasa de **`77,95 %`**
-  (`alterno_od`) a **`86,80 %`** con 3 activos (`alterno_portapiezas_al3`,
-  supera el tope del 85 %), y baja a **`65,18 %`** con 4 activos
-  (`alterno_portapiezas_al4`) y **`65,71 %`** en el escenario completo
-  (`alterno_completo_al4`), mientras `TRUNK-SEP-FE` pasa de una presencia de
-  vehículos del `32,91 %` al `47,36 %` del horizonte. El **4.º activo de
-  aluminio es condicional** a incorporar el circuito de retorno de portapiezas
-  vacíos; no modifica aún la flota base de 3 activos ni P08.
+- **Flota de taller: `6` AGV de aluminio y `6` de hierro**, más una reserva por subflota.
+  La fórmula da `5` en aluminio y `6` en hierro; devolver a `OP-IN` los vacíos de preforma
+  en el mismo viaje que reparte el lleno suma un AGV de aluminio
+  (`AL_RETORNO_VACIOS_PREFORMA` en el dimensionado). Sin encadenar, Al queda en `4,256` y Fe
+  en `4,792` de `4,998` (`#/retorno_vacios_preforma/sin_encadenar`); encadenar con `L-02`
+  baja Al a `4,187`, así que es preferible pero no obligatorio. La flota basta también:
+  - en la recuperación a `390` bastidores al día, con `4,363` y `4,851`, y devolver a
+    `OP-IN` los vacíos guardados en `5N` suma `0,071` a Al
+    (`salvaguardas-retractiles-u45.json#/flota_en_recuperacion`);
+  - con vehículos de `1,4 m/s`, como el AGILOX OCF: Fe necesita `1,32 m/s` de media en
+    toda la nave y `1,37 m/s` en la recuperación, sin usar la reserva;
+  - con maniobras algo más lentas: Fe, la subflota más justa, admite de media `37,2 s` por
+    toma o depósito, `36,5 s` en la recuperación (`maniobra_maxima_s`), frente a los
+    `35 s` de la ficha.
+
+  En simulación, con el retorno de vacíos Al trabaja al `70,08 %` y Fe al `80,65 %`
+  (`alterno_vacios`), por debajo del `83,3 %` que admite el criterio de flota (`85 %` por
+  `98 %` de disponibilidad). `TRUNK-MID1` no se congestiona: su presencia de vehículos pasa
+  del `20,6 %` al `24,6 %`, y al `17,7 %` encadenando. Ceder `L-01` a la subflota Fe ya no
+  ahorra vehículos: daría `5` de aluminio y `7` de hierro, así que cada familia mueve sus
+  bastidores.
+- **Portapiezas vacíos y cota W-03B.** El circuito de retorno de portapiezas cabe en la
+  misma flota: Al queda en `4,618` y Fe en `4,893` de `4,998` (`#/portapiezas`), y en la
+  recuperación en `4,726` y `4,951`, con Fe a `1,46 m/s` de media (no lo admitiría un
+  vehículo de `1,4 m/s`). En simulación, Al trabaja al `71,66 %` y Fe al `79,79 %`
+  (`alterno_portapiezas`), y con vacíos, relevos y `W-03B` al `76,53 %` y al `82,51 %`
+  (`alterno_vacios_completo`). `TRUNK-SEP-FE` pasa de una presencia de vehículos del
+  `32,91 %` al `47,36 %` del horizonte.
 - **Retención dominante y supuesto conservador en `CR-05`.** Entre las rutas
-  actuales, **solo `C-05` atraviesa `CR-05`** (`p95` `68,1 s`, máx. `308 s`),
+  actuales, **solo `C-05` atraviesa `CR-05`** (`p95` `69,7 s`, máx. `262 s` en `alterno_completo`),
   bajo el supuesto conservador de que cada paso peatonal bloquea por completo
   la arista vehicular en ±3 m durante `ancho / v_peaton` (`hipotesis/peatones_cruce_05`).
-  **`L-05` y `G-15` no cruzan `CR-05`**: su retención (`p95 ≈ 67–69 s` en
-  `alterno_od`, frente a `< 8 s` en `paralelo_od`) procede del **paso alterno
+  **`L-05` y `G-15` no cruzan `CR-05`**: su retención (`p95 ≈ 70 s` en
+  `alterno_od`, frente a `< 9 s` en `paralelo_od`) procede del **paso alterno
   entre vehículos**. Quitar las prioridades de la cola apenas cambia el p95.
 - **No modelado.** Los peatones en `CR-06..08`, el desplazamiento en vacío, la
   integración de relevos y auxiliares como tráfico dinámico; `CUL01_CELDA` y
@@ -281,15 +312,16 @@ cabe en el tiempo reservado. Si un apartadero desplaza una entrega o modifica un
 actualizar el grafo, la [secuencia de relevos](costes-manutencion.md) y el
 [servicio](servicio-manutencion.md). En el cierre P08 se adoptan las
 retráctiles tripuladas con relevo compartido como referencia presupuestaria
-(`121.041.576,14 €/año`).
+(`121.261.167,81 €/año`).
 
 
 ## Criterio de dimensionado, márgenes sin apilar y reserva física
 
 1. **Cota inferior por ciclos.** La suma $\sum (V_k \cdot T_{\text{ciclo},k}) / H_{\text{anual}}$
-   sin tráfico, bloqueos ni recarga da **`11,2411` vehículos equivalentes**
+   sin tráfico, bloqueos ni recarga da **`14,6768` vehículos equivalentes**
    (`ALM 5N` `2,1296` con distancias diferenciadas muelle/Este taller, `Al`
-   `2,3998`, `Fe` `2,7932`, térmico `0,0631`, `CUL-01` `3,8554`).
+   `3,9927`, `Fe` `4,6357`, térmico `0,0631`, `CUL-01` `3,8557`), con la toma y el
+   depósito de los AGV de taller en `40 s` y `30 s`.
    [Rjeb et al., §§2.1–2.2](https://hal.science/hal-03171181/document)
 2. **Carga de oportunidad sin doble descuento en ociosidad.** Con **`10 %`** de
    recarga Li-ion dentro del **`15 %`** de margen de ociosidad (`85 %` tope) y
@@ -300,8 +332,8 @@ retráctiles tripuladas con relevo compartido como referencia presupuestaria
    [Selmair et al., §§3–4](http://max.selmair.de/pdf/Selmair%20et%20al%202019%20-%20Scheduling%20charging%20operations%20of%20autonomous%20AGVs%20in%20automotive%20in-house%20logistics.pdf) ·
    [Dilefeld et al., §§3, 5, 6](https://doi.org/10.1108/lore-12-2024-0017)
 3. **Activación por fórmula vs protección espacial.** Se activan por fórmula las
-   subflotas no partidas (`Al`: `ceil(2,3998/0,8330) = 3`; `Fe`: `4`; térmico:
-   `1`). Se protegen explícitamente `ALM_5N_RETRACTIL` como **par de zonas
+   subflotas no partidas (`Al`: `ceil(3,9927/0,8330) = 5`, más `1` para devolver a
+   `OP-IN` los vacíos de preforma; `Fe`: `ceil(4,6357/0,8330) = 6`; térmico: `1`). Se protegen explícitamente `ALM_5N_RETRACTIL` como **par de zonas
    partidas** (`2` `ALM-ENT` sobre `1,2523` eq. + `2` `ALM-PT` sobre `0,8773`
    eq. = `4`) y `CUL01_CELDA` en **`6` activos** (`4+2`) al no existir contraste
    de pool ni de interfaz `2/4` piezas.
@@ -313,11 +345,11 @@ retráctiles tripuladas con relevo compartido como referencia presupuestaria
 | Subflota | Carga `Rjeb` (eq.) | Viajes/año | Ciclo medio (s) | Activos base | Util. ciclo (%) | Util. / `A_tec` (%) | Standby `N+1` | Parque físico |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `ALM_5N_RETRACTIL` (`2+2`) | 2,1296 | 451.734 | 95,72 | **4** (`2` ENT + `2` PT) | 53,24 | 54,33 | **1** | **5** |
-| `TALLER_AL_HORIZ` | 2,3998 | 808.662 | 60,25 | **3** | 79,99 | 81,62 | **1** | **4** |
-| `TALLER_FE_HORIZ` | 2,7932 | 935.393 | 60,63 | **4** | 69,83 | 71,26 | **1** | **5** |
+| `TALLER_AL_HORIZ` | 3,9927 | 808.662 | 100,25 | **6** (`5` + vacíos) | 66,55 | 67,90 | **1** | **7** |
+| `TALLER_FE_HORIZ` | 4,6357 | 935.393 | 100,63 | **6** | 77,26 | 78,84 | **1** | **7** |
 | `TERMICO_OP80` | 0,0631 | 25.290 | 50,71 | **1** | 6,31 | 6,44 | **1** | **2** |
-| `CUL01_CELDA` | 3,8554 | 455.196 | 171,97 | **6** (protegidos) | 64,26 | 65,57 | **1** | **7** |
-| **Total parque único 3 turnos** | **11,2411** | **2.676.275** | — | **18** | **62,45** | — | **5** | **23** |
+| `CUL01_CELDA` | 3,8557 | 455.196 | 171,98 | **6** (protegidos) | 64,26 | 65,57 | **1** | **7** |
+| **Total parque único 3 turnos** | **14,6768** | **2.676.275** | — | **23** | **63,81** | — | **5** | **28** |
 
 ## Verificación DES de cola aislada (`720 h`) y contraste del núcleo
 
@@ -334,14 +366,15 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
   ventana de baja `240–264 h`, pasar de sin reserva a `N+1` reduce la cola de
   **`387` a `13` misiones** y la espera media de ventana de **`14.855,69 s` a
   `41,56 s`** (`máx.` `25.974,22 -> 879,32 s`; `ALM-PT` pasa de `13` a `4`).
-- **`TALLER_AL_HORIZ` (`3` activos + `1` standby):** `nominal` `116` misiones
-  (`179,38 s` media, `2.937,65 s` máx.). Sin reserva en ventana `240–264 h`, la
-  cola sube a **`959` misiones** (`14.358,79 s` media, `24.251,67 s` máx.); con
-  `N+1`, baja a **`41` misiones** (`132,34 s` media, `1.019,77 s` máx.).
-- **`TALLER_FE_HORIZ` (`4` activos + `1` standby):** `nominal` **`47` misiones**
-  (`75,45 s` media); baja sin reserva **`243` misiones** (`2.566,30 s` media en
-  ventana, `5.255,79 s` máx.); baja con reserva **`51` misiones** (`29` en
-  ventana, `56,53 s` media en ventana, `1.090,03 s` máx. `720 h`).
+- **`TALLER_AL_HORIZ` (`6` activos + `1` standby):** `nominal` `27` misiones
+  (`59,71 s` media, `633,19 s` máx.). Sin reserva en ventana `240–264 h`, la
+  cola sube a **`39` misiones** (`137,39 s` media, `970,95 s` máx.); con
+  `N+1`, baja a **`25` misiones** (`57,49 s` media, `598,95 s` máx.). Esta cola no
+  incluye la devolución de vacíos a `OP-IN`, que justifica el sexto activo.
+- **`TALLER_FE_HORIZ` (`6` activos + `1` standby):** `nominal` **`44` misiones**
+  (`109,33 s` media); baja sin reserva **`186` misiones** (`1.905,41 s` media en
+  ventana, `4.036,16 s` máx.); baja con reserva **`43` misiones** (`29` en
+  ventana, `88,22 s` media en ventana, `943,90 s` máx. `720 h`).
 - **`TERMICO_OP80` (`1` activo + `1` standby):** `nominal` **`8` misiones**
   (`3,21 s` media, `6.058,18 s` máx. por solape sintético de microparada/umbral);
   baja sin reserva **`111` misiones** (`46.000,53 s` media y `86.643,15 s` máx.
@@ -355,30 +388,30 @@ promete continuidad automática de las máquinas:** acredita exclusivamente
 - **Contraste exclusivo del núcleo en `MotorManutencion` (`3.000` entradas):**
   **omite `L-01`, `L-03A`, `C-05`, `T-05` y `G-15`**, recarga y tráfico de pasillos.
   `bloqueo_maquina_total_s = 0,0 s` indica ausencia de bloqueo de máquina en ese
-  núcleo (no ausencia de tráfico). Con `Al=3, Fe=4, térmico=1` cierra en `61,84 % /
-  62,49 % / 6,33 %`; caer a `Al=2` eleva el núcleo `Al` a **`92,82 %`** y caer a
-  `Fe=3` eleva `Fe` a **`83,38 %`** antes de sumar las entradas y salidas a `ALM`.
+  núcleo (no ausencia de tráfico). Con `Al=6, Fe=6, térmico=1` cierra en `54,18 % /
+  70,74 % / 6,32 %`; caer a `Al=5` eleva el núcleo `Al` a **`65,01 %`** y caer a
+  `Fe=5` eleva `Fe` a **`84,88 %`**, sin bloqueo, antes de sumar las entradas y salidas a `ALM`.
 
 ## Sensibilidades del parque AGV/AMR (sin suelos ocultos)
 
 | Sensibilidad | Activos / físicos | Lectura técnica |
 | --- | --- | --- |
-| Carga oportunidad `5 %` / `15 %` en ociosidad | `18 / 23` (`0`) | `15 %` coincide con la ociosidad de `85 %` (`factor = 0,8330`) |
-| Carga `20 %` (`> 15 %` ociosidad) o `A_tec = 95 %` | `19 / 24` (`+1` en `Al` a `20 %`) / `18 / 23` (`0` a `95 %`) | A partir de `> 15 %` de carga, `Al` requiere cuarto vehículo |
-| **Márgenes separados** (`0,7497`, `10 %` fuera de ociosidad) | `19 / 24` (`+1` en `TALLER_AL_HORIZ`) | Recupera `Al = 4` si las ventanas de carga no coinciden con esperas |
-| **Estrés combinado** (`15 %` fuera ociosidad + `95 %` `A_tec`) | `20 / 25` (`+1` `Al`, `+1` `Fe`) | `Al: 3 -> 4`, `Fe: 4 -> 5` (`factor = 0,6864`) |
+| Carga oportunidad `5 %` / `15 %` en ociosidad | `23 / 28` (`0`) | `15 %` coincide con la ociosidad de `85 %` (`factor = 0,8330`) |
+| Carga `20 %` (`> 15 %` ociosidad) o `A_tec = 95 %` | `24 / 29` (`+1` en `Al` a `20 %`) / `23 / 28` (`0` a `95 %`) | A partir de `> 15 %` de carga, `Al` requiere un séptimo vehículo |
+| **Márgenes separados** (`0,7497`, `10 %` fuera de ociosidad) | `25 / 30` (`+1` `Al`, `+1` `Fe`) | `Al = 7` y `Fe = 7` si las ventanas de carga no coinciden con esperas |
+| **Estrés combinado** (`15 %` fuera ociosidad + `95 %` `A_tec`) | `25 / 30` (`+1` `Al`, `+1` `Fe`) | `Al: 6 -> 7`, `Fe: 6 -> 7` (`factor = 0,6864`) |
 | `ALM 5N` como pool único sin partición (`retardo 120 s`) | `3` act. / `4` fís. (`-1` vs `2+2`) | DES `3` act.: `89,75 s` media, `46` cola sin medir traslados cruzados `~110 m`; baja a `2` act. con `30 %` doble ciclo (`1,4907` eq.) o sin vacíos en altura (`1,5287` eq.) |
-| Taller sin portacargas universal (`bastidor` ≠ `bandeja`) | `8` act. (`+1` vs `Al+Fe=7`) / `+3` fís. | `Al` sube a `4` activos (`2+2`) y exige reservas propias por tipo |
+| Taller sin portacargas universal (`bastidor` ≠ `bandeja`) | `13` act. (`+1` vs `Al+Fe=12`) / `+3` fís. | `Al` sube a `7` activos y exige reservas propias por tipo |
 | `CUL-01` fórmula pool (`5`), sensibilidad `2/4` pz (`+15/+30 %`) y `[1,2,2,1]` | `5` (teór.) / `6` (`+15 %`) / `7` (`+30 %`) / `8+1` | A `+30 %` (`223,56 s`), la fórmula pide `7` activos y con `6` la cola DES salta de `15` a `82` (`3.683,2 s` máx.) |
-| Opción cabecera Este `OP-IN` | `-0,0866` eq. `Al`, `-0,0538` eq. `Fe` | Saca `L-01` y `L-03A` de `TRUNK-DIV-W` sin modificar `encaje-comercial.json` |
-| Retorno interior vacío sin O-D (`CUL-01->04`, `TAP-01->04`, `WIP-CIG-1->OP-140`) | `+0,2775` eq. `Al`, `+0,0507` eq. `Fe` | Si no lo absorbe la vuelta de `L-04/05/06`, `Al` pasa a `4` activos (`2,6773 eq.`) |
-| Standby pesado compartido `Fe` / `OP-80` | `22` fís. (`-1`) | Válido solo si reserva `Fe` admite cesta `<= 1.500 kg` (`1.094,87 kg` netos + tara) al centro real |
-| Operación tripulada residual `3` puestos/turno | `+1` puesto/turno | Aumenta la capacidad compartida de muelles y tareas auxiliares. |
+| Opción cabecera Este `OP-IN` | `-0,0866` eq. `Al`, `-0,0538` eq. `Fe` | No adoptada: esa cabecera la ocupa el carril de retorno de vacíos |
+| Retorno interior vacío sin O-D (`CUL-01->04`, `TAP-01->04`, `WIP-CIG-1->OP-140`) | `+0,3771` eq. `Al`, `+0,1005` eq. `Fe` | Con la devolución de vacíos de preforma, Al queda en `4,618` y Fe en `4,893` de `4,998`: basta la flota adoptada ([tráfico](#encaje-de-la-manutención-en-u-45)) |
+| Standby pesado compartido `Fe` / `OP-80` | `27` fís. (`-1`) | Válido solo si reserva `Fe` admite cesta `<= 1.500 kg` (`1.094,87 kg` netos + tara) al centro real |
+| Operación tripulada residual `3` puestos/turno | `+1` puesto/turno | Adoptada tras el ensayo de muelles; el resultado publicado conserva los `2` del cálculo inicial |
 
 ## Responsabilidad de cada traslado
 
-Se comparan dos o tres conductores residuales con almacén automático y
-dos residuales con retráctiles tripuladas. El transporte horizontal sigue
+Se comparan dos o tres conductores residuales con almacén automático y con
+retráctiles tripuladas. El transporte horizontal sigue
 automatizado. La [matriz de recorridos](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py)
 fija los extremos de los flujos codificados. El reparto de las entregas es
 una propuesta para comprobar con el integrador. En cada estación de entrega
@@ -388,13 +421,13 @@ ha liberado la posición antes de que el de destino la retire.
 | Flujo y trayecto | Carga y conducción | Transferencia propuesta |
 |---|---|---|
 | Camión de entrada → OP-IN | Bastidores de preformas, contrapesada con conductor IN | IN descarga y deja el bastidor en la posición de recepción. Garita registra el camión. |
-| L-01/02 y L-03A/B, OP-IN → REC-AL u OP-10 → ALM-ENT | Bastidor, vehículo automático de aluminio o hierro | El vehículo toma y deposita en las mesas. Recepción comprueba el lote y autoriza la entrada. |
+| L-01/02 y L-03A/B, OP-IN → REC-AL u OP-10 → ALM-ENT | Bastidor, vehículo automático de aluminio (`L-02`) o de hierro (`L-01` y `L-03A/B`) | El vehículo toma y deposita en las mesas. Recepción comprueba el lote y autoriza la entrada. |
 | Interfaz de ALM-ENT o ALM-PT ↔ hueco asignado | Bastidor lleno o vacío, retráctil del almacén correspondiente | En automático, las horquillas ejecutan la orden del sistema. En tripulado, el conductor de retráctil toma, eleva y confirma la ubicación. No se asigna esta maniobra a IN ni OUT. |
 | L-04/05/06, ALM-ENT → CUL-01, TAP-01 o WIP-CIG-1 | Bastidor, vehículo horizontal automático | La retráctil deja en P&D y el vehículo lleva a la entrada de línea. El puesto receptor identifica la referencia antes de abrir el lote. |
 | Entre operaciones de culata, tapa y cigüeñal | Bandeja, soporte de célula, cuna o cesta térmica según la subflota | Mesas y cargadores intercambian con el vehículo. El titular de la operación atiende alarmas. La cesta de horno requiere su interfaz específica. |
 | C-05, T-05 y G-15, CUL-04, TAP-04 u OP-140 → ALM-PT | Producto liberado, vehículo automático por familia | El puesto final entrega el producto protegido. La retráctil recoge en P&D. |
-| S-01, ALM-PT → OP-OUT → camión | Bastidor terminado, contrapesada OUT | La retráctil prepara en P&D. OUT retira y carga. El tiempo de cita incluye este trayecto. |
-| S-02, OP-IN → ALM-ENT | Retornables vacíos, contrapesada IN | IN deja en P&D dentro de la cita y la retráctil ubica. El retorno interno de vacíos entre inicio y final de línea sigue como sensibilidad del transporte horizontal. |
+| S-01, ALM-PT → OP-OUT → camión | Bastidor terminado, contrapesada OUT | La retráctil prepara en P&D. OUT lo acerca a la rampa antes de la cita y carga. |
+| S-02, camión → OP-OUT → ALM-PT | Retornables vacíos del cliente, contrapesada OUT | OUT descarga los vacíos antes de cargar el terminado y los deja en P&D tras la cita; la retráctil ubica. El retorno interno de vacíos entre inicio y final de línea sigue como sensibilidad del transporte horizontal. |
 | W-01/02/03A, CUL-01, TAP-01 u OP-30–50 → SUP-05-06 | Contenedor de viruta de 500 kg, conductor residual | El puesto prepara y separa el recipiente. El conductor intercambia lleno por vacío. Para W-03B desde OP-90 se exige recipiente compatible con lodos y se desconoce la frecuencia. |
 | Q-S, puestos de control → SUP-03 | Muestras agrupadas, ruta a cargo de verificación | Calidad recoge, identifica y entrega al laboratorio. No se reserva una carretilla de muelle para la ruta rutinaria. |
 | QT-01/02, REC-AL y OP-10 → Q-REC-AL y Q-REC-FE. QT-03/04, finales de aluminio → Q-CUL y Q-TAP. QT-05A/B/C, OP-90/120/140 → Q-CIG-90/120/FIN | Bastidor, bandeja o cuna retenida, conductor residual con equipo compatible | Calidad bloquea y señala el destino. El conductor traslada y confirma la segregación. Solo Calidad autoriza la salida. |
@@ -410,25 +443,26 @@ hay que medirla y asignarla antes de aceptar la dotación.
 
 ## Operación tripulada residual, calidad `SUP-03`, `S-02` y mantenimiento
 
-- **Justificación por simultaneidad y no doble conteo (`2` puestos/turno):** con
-  `15 IN (55 min) + 15 OUT (45 min)` = `25,0 h/día > 24 h` y dos articulados
-  atracados en paralelo, `1` conductor colapsa (`comprobar_jornada_muelles_u45.py`).
-  La carga base medida **sin doble conteo** de `S-01`/`S-02` (ya contenidos en
-  `55/45 min`) ni bolsa `1.500 h` es **`0,5729` eq. (`IN`)** y **`0,4814` eq.
-  (`OUT` + `W-01/02/03A` `71,10 h/año` / `2.660` viajes)**. La suma íntegra con
-  `S-01`/`S-02` (`680,56 h/año` cada uno) y la **bolsa máxima de sensibilidad de
-  `1.500 h/año`** (`W-03B` CBN, consumibles e incidencias, no carga medida) da
-  cotas superiores conservadoras (`0,6936` y `0,8680` eq., mantenidas
-  compatibles con `dimensionar_muelles_des_u45.py`).
-- **Equipo tripulado residual genérico:** `2` equipos genéricos definidos por
+- **Justificación por simultaneidad (`3` puestos/turno):** hay dos articulados
+  atracados en paralelo durante buena parte del día y `1` conductor colapsa
+  (`comprobar_jornada_muelles_u45.py`). Con la descarga de llenos y la carga de
+  vacíos en cada cita, `S-01`/`S-02` (`680,56 h/año` cada uno), los residuos
+  `W-01/02/03A` (`71,10 h/año`) y una bolsa supuesta de `1.500 h/año` (`W-03B`,
+  consumibles e incidencias), dos conductores también se saturan en `S4`
+  ([contraste](dimensionado-plantilla.md#dos-frente-a-tres-conductores)). La
+  carga equivalente publicada en `intralogistica-automatizada-u45.json` usa la
+  cita anterior de `55/45 min` y queda como antecedente.
+- **Equipo tripulado residual genérico:** `3` equipos genéricos definidos por
   carga e interfaz (`<= 1.000 kg` bastidor `1,20 × 1,00 m` sobre rampa `UNE-EN
   1398` y contenedor `500 kg` viruta/CBN en `SUP-05-06`, contrapesado/apilador/
   transpaleta por concretar en detalle sin preadjudicar transpaleta única).
 - **Vacíos `S-02` en consistencia `1:1`:** se contabilizan **una sola vez** en
-  `ALM-ENT` vía `S-02 = 75.000` (`1:1` con `S-01`); la diferencia de `+867`
+  `ALM-PT` vía `S-02 = 75.000` (`1:1` con `S-01`; el resultado publicado conserva
+  el destino previo `ALM-ENT`); la diferencia de `+867`
   bastidores/año frente a `3 × 25.289 = 75.867` entradas (`+1,16 %`) se calibra
   como margen explícito (`+0,0069` eq. `5N`), y el eventual retorno interior sin
-  arco `O-D` en matriz se cuantifica aparte (`+0,2775` eq. `Al`, `+0,0507` eq. `Fe`).
+  arco `O-D` en matriz se cuantifica aparte (`+0,3771` eq. `Al`, `+0,1005` eq. `Fe`); el retorno
+  adoptado a `OP-IN` se calcula en la simulación de tráfico.
 - **Flujos de calidad `Q-S-*` reconciliados con `SUP-03`:** usando las
   frecuencias de `metodo-humano-sup03.json`, el traslado `1 a 1` sin agrupar
   (`Q-S-TAP-CMM/EXT`, `Q-S-CUL/EXT`, `Q-S-CIG-120/140` y metalografía) sumaría
@@ -440,16 +474,15 @@ hay que medirla y asignarla antes de aceptar la dotación.
   afirmar cobertura extra sin verificar**.
 - **Mantenimiento e indisponibilidad:** el preventivo aplica la hipótesis
   existente de `simular_cobertura_turno_u45.py` (`15 h` L-V + `20 h` fuera de
-  turno por medio) sobre **`25` medios** (`23` AGV/AMR + `2` tripulados):
-  **`375,0 h/año` L-V + `500,0 h/año` fuera de turno = `875,0 h/año`**. El
+  turno por medio) sobre **`30` medios** (`28` AGV/AMR + `2` tripulados):
+  **`450,0 h/año` L-V + `600,0 h/año` fuera de turno = `1.050,0 h/año`**. El
   correctivo AGV queda fuera del alcance digital al no disponerse de tasas
   empíricas ni ofertas de mantenimiento de fabricante (las microparadas `2 %` /
   `MTTR 1.500 s` son indisponibilidad de escenario y no acreditan horas-persona
   de reparación).
-- **Reconciliación aguas abajo cerrada:** la reducción de `24 -> 23` AGV físicos
-  (`19 -> 18` activos; `-35,0 h/año` de preventivo, `-20,0 h/año` fuera de
-  turno) ya está incorporada en `intralogistica-automatizada-u45.json`,
-  `cobertura-turno-u45.json` (`4.844,0 h/año` fuera de turno),
+- **Reconciliación aguas abajo cerrada:** la flota de `28` AGV físicos (`23` activos)
+  ya está incorporada en `intralogistica-automatizada-u45.json`,
+  `cobertura-turno-u45.json` (`4.944,0 h/año` fuera de turno),
   `dimensionado-plantilla.json`, [`dimensionado de plantilla`](dimensionado-plantilla.md)
   y [`costes de fabricación`](costes-fabricacion.md).
 
@@ -467,8 +500,9 @@ físicas en nave): (1) placa residual real de retráctil `5N`, cesta térmica
 distribuida de oportunidad fuera de `BASE-MAN-CUL`; (3) frecuencias físicas
 `QT-*`/`W-03B` y equipo residual genérico; (4) pruebas FAT/SAT en nave,
 simulación continua multi-vehículo con peatones reales, pasillo `4,2 m` y
-cargadores en implantación; y (5) tasas empíricas de correctivo AGV y ofertas
-de las cinco retráctiles autónomas.
+cargadores en implantación; (5) tasas empíricas de correctivo AGV y ofertas
+de las cinco retráctiles autónomas; y (6) el precio del AGILOX OCF, que no se ha
+encontrado en fuentes públicas (la flota se valora con el MiR1200).
 
 ## Verificación DES de seis enlaces con soportes y tráfico en 8 cruces (CRN)
 
@@ -489,16 +523,6 @@ Con semillas idénticas entre escenarios (`common random numbers`, `semillas_ide
 2. **Tráfico en 8 cruces, `CR-U-COM-08` y paro por hambre acoplado a buffers (`240 h`, 3 semillas CRN):**
    todos los flujos `O-D` trazados en grafo quedan asignados a sus cruces reales; `CR-U-COM-08` queda fuera de los flujos automáticos base (donde solo recibe tráfico el flujo tripulado ocasional `W-03B`: `['CR-U-COM-07', 'CR-U-COM-08']`). En la sensibilidad de cota máxima sobre `W-03B`, `CR-U-COM-08` registra `1.010,7` cruces medios (`cola_max = 1`, `espera = 0,0 s`) y eleva `CR-U-COM-07` de `716,7` a `1.727,3`, sin alterar los restantes cruces ni los tiempos de espera automáticos.
 
-   | Subflota / escenario | Espera media (s) | Eventos `> 1.800 s` | Paro hambre medio (h) | Eventos hambre medios |
-   | --- | ---: | ---: | ---: | ---: |
-   | `TALLER_AL_HORIZ` · nominal CRN | 187,41 | 40,67 | 33,943 | 1.037,0 |
-   | `TALLER_AL_HORIZ` · baja 24 h sin standby | 4.668,28 | — | 91,272 | 2.233,3 |
-   | `TALLER_AL_HORIZ` · baja 24 h con standby | 180,62 | — | 34,178 | 991,3 |
-   | `TALLER_FE_HORIZ` · nominal CRN | 75,12 | 0,0 | 37,625 | 950,0 |
-   | `TALLER_FE_HORIZ` · baja 24 h sin standby | 422,22 | — | 48,542 | 1.518,7 |
-   | `TALLER_FE_HORIZ` · baja 24 h con standby | 75,10 | 0,0 | 36,946 | 951,7 |
-   | `ALM_5N_RETRACTIL` · nominal / baja 120 s | 32,16 / 32,12 | 0,0 / 0,0 | 4,436 / 4,439 | 86,3 / 87,3 |
-   | `TERMICO_OP80` · nominal / baja | 9,20 / 9,20 | 1,33 / 1,33 | 3,377 / 3,377 | 42,7 / 42,7 |
-   | `CUL01_CELDA` · nominal / baja | 51,22 / 50,17 | 0,0 / 0,0 | 0,000 / 0,000 | 0,0 / 0,0 |
+   Las esperas y paros por hambre de cada subflota y escenario están en `intralogistica-automatizada-u45.json#/verificacion_des/trafico_8_cruces_relevo_y_averias/escenarios`.
 
-   El acoplamiento tipo Lindley entre cola de despacho y capacidad de buffer muestra que la reserva física `N+1` absorbe las bajas de 24 h en `TALLER_AL_HORIZ` (`91,27 -> 34,18 h`), `TALLER_FE_HORIZ` (`48,54 -> 36,95 h`) y `ALM_5N` (`4,44 h`). Los valores nominales (`33,94 h` en Al y `37,63 h` en Fe sobre `240 h`) corresponden a microparos locales cuando una ráfaga de espera excede la holgura instantánea del buffer del puesto y miden la sensibilidad local del parque, mientras que las trayectorias continuas de planta completa corresponden a `P3`.
+   La reserva física `N+1` absorbe la baja de 24 h en `TALLER_FE_HORIZ` (`48,55 -> 39,70 h`); en `TALLER_AL_HORIZ` la baja apenas pesa con `6` activos (`27,86` sin reserva, `27,60 h` con ella) y en `ALM_5N` se queda en `4,60 h`. Los valores nominales (`27,46 h` en Al y `40,10 h` en Fe sobre `240 h`) corresponden a microparos locales cuando una ráfaga de espera excede la holgura instantánea del buffer del puesto y miden la sensibilidad local del parque, mientras que las trayectorias continuas de planta completa corresponden a `P3`.

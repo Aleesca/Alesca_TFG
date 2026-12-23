@@ -3,6 +3,9 @@
 Cada misión reserva su ruta completa (ida, descarga y vuelta) por ventanas de tiempo y espera en
 origen hasta que todas están libres. Un tramo de pasillo no admite dos vehículos en sentido
 contrario cuando, descontada la banda peatonal, no caben dos; cada nodo se ocupa un instante.
+
+El retorno de vacíos de preforma a OP-IN se hace en el mismo viaje que entrega el lleno. Sin encadenar,
+el AGV vuelve de OP-IN a ALM-ENT; encadenado, recoge antes un bastidor de L-02 en REC-AL.
 """
 
 import heapq
@@ -12,6 +15,7 @@ import random
 import sys
 from collections import defaultdict
 from functools import cache
+from itertools import pairwise
 from pathlib import Path
 
 import almacen_datos as datos
@@ -20,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/simulacion"))
 import dimensionar_intralogistica_u45 as des  # noqa: E402
 import dimensionar_relevistas_u45 as rel  # noqa: E402
+import replantear_op_in_u45 as op_in  # noqa: E402
 import simular_cobertura_turno_u45 as sim  # noqa: E402
 
 DESTINO = "data/distribucion-planta/resultados/trafico-dinamico-u45.json"
@@ -34,7 +39,7 @@ MANIOBRA_S = des.MANIOBRA_S
 CRUCE_PEATONAL = "CR-U-COM-05"
 TRONCAL_CRUCE = "TRUNK-AL-C"
 VENTANA_CAMBIO_MIN = 35
-RESIDUAL = 2
+RESIDUAL = 3
 SUBFLOTA = {
     "Man": "RESIDUAL",
     "Te": "TERMICO_OP80",
@@ -51,6 +56,11 @@ GRUPOS = {
     "Te": des.FLUJOS_TERMICO,
     "Man": {"W-01", "W-02", "W-03A"},
 }
+# Entregas de ALM-ENT a línea que vuelven con un vacío, y flujo de aluminio que se puede encadenar.
+CON_VACIO = ("L-04", "L-05", "L-06")
+ENTRADA_PREFORMA = ("L-01", "L-02", "L-03A", "L-03B")
+ENCADENADO = "L-02"
+ENCADENABLES = ("L-04", "L-05")
 
 
 class Red:
@@ -66,6 +76,22 @@ class Red:
             if e["id"] in self.points
         }
         self.cruces = {c["id"]: tuple(c["ubicacion_m"]) for c in u45["cruces_catalogados"]["cruces"]}
+        self.acceso = op_in.accesos_agv_m()
+        self._insertar("TRUNK-MID1", self.acceso["vacios"])
+        self._insertar("TRUNK-DIV-W", self.acceso["llenos"])
+
+    def _insertar(self, pasillo, punto):
+        """Añade un punto al eje de un pasillo, entre sus vecinos."""
+        eje = sorted(self.points[pasillo])
+        antes, despues = [p for p in eje if p < punto][-1:], [p for p in eje if p > punto][:1]
+        if antes and despues:
+            for u, v in ((antes[0], despues[0]), (despues[0], antes[0])):
+                self.graph[u] = [x for x in self.graph[u] if x[0] != v]
+        self.graph[punto] = []
+        for p in antes + despues:
+            self.graph[punto].append((p, math.dist(p, punto)))
+            self.graph[p].append((punto, math.dist(p, punto)))
+        self.points[pasillo].add(punto)
 
     @cache  # noqa: B019
     def pasillo(self, a, b):
@@ -78,6 +104,34 @@ class Red:
         d = des._mapear_nodo_u45(destino, False, flujo)
         nodos = des._trazar_ruta_corta(self.graph, self.ports, self.points, o, d)["nodos"]
         return [tuple(n) for n in nodos]
+
+    def camino(self, a, b):
+        puertos = {"a": [([a], 1)], "b": [([b], 1)]}
+        nodos = des._trazar_ruta_corta(self.graph, puertos, self.points, "a", "b")["nodos"]
+        return [tuple(n) for n in nodos]
+
+    def mision(self, origen, destino, flujo, *, vacios=False, encadenar=False):
+        """Tramos ``(nodos, parada_s)`` de una misión, desde que sale cargada hasta que vuelve."""
+        nodos, entrada_s = self.ruta(origen, destino, flujo), 0.0
+        recogida_s, deposito_s = maniobras(flujo)
+        if vacios and origen == op_in.OP_IN:
+            nodos = self.camino(self.acceso["llenos"], nodos[-1])
+            entrada_s = 2 * op_in.entrada_media_llenos_m() / VELOCIDAD
+        if not vacios or flujo not in CON_VACIO:
+            return [(nodos, deposito_s), (nodos[::-1], entrada_s)]
+        carril_s = deposito_s + 2 * op_in.entrada_media_carril_m() / VELOCIDAD
+        tramos = [(nodos, deposito_s + recogida_s), (self.camino(nodos[-1], self.acceso["vacios"]), carril_s)]
+        if not (encadenar and flujo in ENCADENABLES):
+            return [*tramos, (self.camino(self.acceso["vacios"], nodos[0]), 0.0)]
+        siguiente = self.ruta("REC-AL", "ALM-ENT", ENCADENADO)
+        return [*tramos, (self.camino(self.acceso["vacios"], siguiente[0]), recogida_s), (siguiente, deposito_s)]
+
+
+def maniobras(flujo):
+    """Toma y depósito (s) del vehículo del flujo: los AGV de taller, con sus portapiezas, o el resto."""
+    if flujo in des.FLUJOS_TALLER or flujo.startswith("VAC-"):
+        return des.RECOGIDA_AGV_S, des.DEPOSITO_AGV_S
+    return MANIOBRA_S, MANIOBRA_S
 
 
 def flujos():
@@ -136,11 +190,11 @@ def conflicto(lista, a, b, d, tipo):
     return fin
 
 
-def ventanas_ruta(red, nodos, modo):
-    """Ventanas (recurso, tipo, sentido, desde, hasta) respecto a la salida y duración del ciclo."""
-    items, t = [(("n", nodos[0]), "exclusivo", 0, -PASO_NODO_S / 2, PASO_NODO_S / 2)], 0.0
-    for fase, tramos in enumerate((list(zip(nodos, nodos[1:], strict=False)), [(b, a) for a, b in reversed(list(zip(nodos, nodos[1:], strict=False)))])):
-        for a, b in tramos:
+def ventanas_ruta(red, tramos, modo, recogida_s):
+    """Ventanas (recurso, tipo, sentido, desde, hasta) respecto a la salida y duración del ciclo con la toma."""
+    items, t = [(("n", tramos[0][0][0]), "exclusivo", 0, -PASO_NODO_S / 2, PASO_NODO_S / 2)], 0.0
+    for nodos, parada_s in tramos:
+        for a, b in pairwise(nodos):
             dur = math.dist(a, b) / VELOCIDAD
             clave = (a, b) if a <= b else (b, a)
             pasillo = red.pasillo(*clave)
@@ -148,9 +202,11 @@ def ventanas_ruta(red, nodos, modo):
             items.append((("e", clave), tipo, 1 if (a, b) == clave else -1, t, t + dur))
             items.append((("n", b), "exclusivo", 0, t + dur - PASO_NODO_S / 2, t + dur + PASO_NODO_S / 2))
             t += dur
-        if fase == 0:
-            t += MANIOBRA_S
-    return items, t + MANIOBRA_S
+        if nodos[-1] == red.acceso["vacios"]:
+            # El giro de entrada al carril corta el troncal; el resto de la parada es dentro de OP-IN.
+            items.append((("n", nodos[-1]), "exclusivo", 0, t, t + MANIOBRA_S))
+        t += parada_s
+    return items, t + recogida_s
 
 
 def llegadas(flujos_, semilla, apertura_h):
@@ -207,8 +263,9 @@ def tramos_cruce(red, rutas):
     cx, cy = red.cruces[CRUCE_PEATONAL]
     return {
         (a, b) if a <= b else (b, a)
-        for nodos in rutas.values()
-        for a, b in zip(nodos, nodos[1:], strict=False)
+        for tramos in rutas.values()
+        for nodos, _ in tramos
+        for a, b in pairwise(nodos)
         if min(a[0], b[0]) - 3 <= cx <= max(a[0], b[0]) + 3
         and min(a[1], b[1]) - 3 <= cy <= max(a[1], b[1]) + 3
     }
@@ -219,7 +276,7 @@ def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=Tru
     reservas = defaultdict(list)
     for tramo in tramos_cruce(red, rutas):
         reservas[("e", tramo)] += [(a, b, 0) for a, b in peatones]
-    ventanas = {fid: ventanas_ruta(red, nodos, modo) for fid, nodos in rutas.items()}
+    ventanas = {fid: ventanas_ruta(red, tramos, modo, maniobras(fid)[0]) for fid, tramos in rutas.items()}
     ev = [(t, 1, fid) for t, fid in tabla]
     heapq.heapify(ev)
     colas = defaultdict(list)
@@ -240,7 +297,8 @@ def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=Tru
         while colas[sub] and libres[sub] > 0:
             _, ta, fid = heapq.heappop(colas[sub])
             items, ciclo = ventanas[fid]
-            salida = t + MANIOBRA_S
+            recogida_s = maniobras(fid)[0]
+            salida = t + recogida_s
             while True:
                 retraso = max(
                     (conflicto(reservas[c], salida + a, salida + b, d, k) - (salida + a) for c, k, d, a, b in items),
@@ -255,9 +313,9 @@ def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=Tru
                     ocupacion[red.pasillo(*c[1]) or "enlaces_y_puertas"] += b - a
             libres[sub] -= 1
             espera[fid].append(t - ta)
-            retencion[fid].append(salida - t - MANIOBRA_S)
-            trabajo[sub] += salida - t + ciclo - MANIOBRA_S
-            heapq.heappush(ev, (salida + ciclo - MANIOBRA_S, 0, sub))
+            retencion[fid].append(salida - t - recogida_s)
+            trabajo[sub] += salida - t + ciclo - recogida_s
+            heapq.heappush(ev, (salida + ciclo - recogida_s, 0, sub))
         reservado += 1
         if reservado % 2000 == 0:
             for lista in reservas.values():
@@ -311,12 +369,86 @@ def resumir(replicas, grupos, activos):
     return salida
 
 
-def escenario(red, f, *, modo, portapiezas=False, relevos=False, w03b=False, al=None, prioridad=True):
+def rutas_de(red, lista, *, vacios=False, encadenar=False):
+    return {
+        fid: red.mision(o, d, fid, vacios=vacios, encadenar=encadenar)
+        for fid, _, o, d, _ in lista
+        if not (encadenar and fid == ENCADENADO)
+    }
+
+
+def carga_con_vacios(red, f, llenos=1.0):
+    """Carga equivalente de las subflotas de taller con el retorno de vacíos y activos que pide el criterio de flota.
+
+    ``llenos`` multiplica las entradas de preforma (recogida y ubicación) durante una recuperación. Los
+    traslados de más no tienen un vacío con el que encadenarse. Las velocidades mínimas son las medias que deben
+    mantener los AGV, solo dentro de las calles de OP-IN o en toda la nave, para que basten los activos. La
+    maniobra máxima es el tiempo medio de cada toma o depósito que admiten.
+    """
+    tabla = {s["id"]: s for s in datos.load(INTRA, pointer="/subflotas_agv_amr")}
+    base = {sub: s["carga_ciclos_rjeb_eq"] for sub, s in tabla.items()}
+    viajes = {fid: v for fid, *_, v in f["base"] + f["portapiezas"]}
+    origen = {fid: o for fid, _, o, *_ in f["base"] + f["portapiezas"]}
+    segundos = f["apertura_h"] * 3600
+
+    def cargas(portapiezas=False, **opciones):
+        lista = f["base"] + (f["portapiezas"] if portapiezas else [])
+        carga, metros, nave = defaultdict(float), defaultdict(float), defaultdict(float)
+        rutas = rutas_de(red, lista, **opciones)
+        sueltas = rutas_de(red, lista, vacios=True)
+        for fid, g, *_ in lista:
+            extra = (llenos - 1) * viajes[fid] if opciones and fid in ENTRADA_PREFORMA else 0.0
+            normales = viajes[fid] if fid in rutas else 0
+            sub = SUBFLOTA[g]
+            for n, tramos in ((normales, rutas.get(fid)), (extra, sueltas[fid])):
+                if n:
+                    carga[sub] += n * ventanas_ruta(red, tramos, "alterno", maniobras(fid)[0])[1] / segundos
+                    nave[sub] += n * sum(math.dist(*par) for nodos, _ in tramos for par in pairwise(nodos))
+            if fid in CON_VACIO:
+                metros[sub] += 2 * viajes[fid] * op_in.entrada_media_carril_m()
+            elif origen[fid] == op_in.OP_IN:
+                metros[sub] += 2 * (viajes[fid] + extra) * op_in.entrada_media_llenos_m()
+        return carga, metros, nave
+
+    factor = des._factor_capacidad(des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE)
+    subflotas = ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ")
+    extremos_s = des.RECOGIDA_AGV_S + des.DEPOSITO_AGV_S
+    referencia, _, nave_ref = cargas()
+    nave_base = {
+        sub: (base[sub] * segundos - extremos_s * tabla[sub]["viajes_anuales"]) * VELOCIDAD for sub in subflotas
+    }
+
+    def minima(recorrido_m, holgura_s):
+        return round(recorrido_m / (recorrido_m / VELOCIDAD + holgura_s), 2) if holgura_s >= 0 else None
+
+    salida = {"limite_eq": {sub: round(f["activos"][sub] * factor, 4) for sub in subflotas}}
+    for nombre, opciones in {
+        "sin_encadenar": {},
+        "encadenado": {"encadenar": True},
+        "portapiezas": {"portapiezas": True},
+    }.items():
+        nuevas, metros, nave = cargas(vacios=True, **opciones)
+        salida[nombre] = {}
+        for sub in subflotas:
+            eq = base[sub] + nuevas[sub] - referencia[sub]
+            holgura_s = (f["activos"][sub] * factor - eq) * segundos
+            recorrido_m = nave_base[sub] + nave[sub] - nave_ref[sub] + metros[sub]
+            n_maniobras = (eq * segundos - recorrido_m / VELOCIDAD) / (extremos_s / 2)
+            salida[nombre][sub] = {
+                "carga_eq": round(eq, 4),
+                "activos_necesarios": des._activos_por_formula(eq, des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE),
+                "velocidad_minima_en_calles_m_s": minima(metros[sub], holgura_s),
+                "velocidad_minima_en_nave_m_s": minima(recorrido_m, holgura_s),
+                "maniobra_maxima_s": round(extremos_s / 2 + holgura_s / n_maniobras, 1),
+            }
+    return salida
+
+
+def escenario(red, f, *, modo, portapiezas=False, relevos=False, w03b=False, prioridad=True, vacios=False, encadenar=False):
     lista = f["base"] + (f["portapiezas"] if portapiezas else []) + (f["w03b"] if w03b else [])
-    activos = dict(f["activos"])
-    if al:
-        activos["TALLER_AL_HORIZ"] = al
-    rutas = {fid: red.ruta(o, d, fid) for fid, _, o, d, _ in lista}
+    activos = f["activos"]
+    rutas = rutas_de(red, lista, vacios=vacios, encadenar=encadenar)
+    lista = [x for x in lista if x[0] in rutas]
     grupos = {fid: g for fid, g, *_ in lista}
     replicas = []
     for semilla in SEMILLAS:
@@ -335,17 +467,19 @@ def calcular():
         p: round(red.ancho[p] - BANDA_PEATONAL_M - ANCHO_DOS_VEHICULOS_M, 2)
         for p in sorted(red.points)
     }
-    completo = {"portapiezas": True, "relevos": True, "w03b": True, "al": 4}
+    completo = {"portapiezas": True, "relevos": True, "w03b": True}
     casos = {
         f"{modo}_od": {"modo": modo} for modo in ("paralelo", "alterno", "exclusivo")
     } | {
-        "alterno_portapiezas_al3": {"modo": "alterno", "portapiezas": True},
-        "alterno_portapiezas_al4": {"modo": "alterno", "portapiezas": True, "al": 4},
+        "alterno_portapiezas": {"modo": "alterno", "portapiezas": True},
     } | {
-        f"{modo}_completo_al4": {"modo": modo, **completo}
+        f"{modo}_completo": {"modo": modo, **completo}
         for modo in ("paralelo", "alterno", "exclusivo")
     } | {
-        "alterno_completo_al4_sin_prioridad": {"modo": "alterno", "prioridad": False, **completo},
+        "alterno_completo_sin_prioridad": {"modo": "alterno", "prioridad": False, **completo},
+        "alterno_vacios": {"modo": "alterno", "vacios": True},
+        "alterno_vacios_encadenados": {"modo": "alterno", "vacios": True, "encadenar": True},
+        "alterno_vacios_completo": {"modo": "alterno", "vacios": True, **completo},
     }
     personas, paseos, _ = peatones_cruce(red)
     return {
@@ -353,7 +487,11 @@ def calcular():
             "horizonte_h": HORIZONTE_H,
             "semillas": list(SEMILLAS),
             "velocidad_m_s": VELOCIDAD,
-            "maniobra_carga_descarga_s": MANIOBRA_S,
+            "maniobra_carga_descarga_s": {
+                "recogida_agv_taller": des.RECOGIDA_AGV_S,
+                "deposito_agv_taller": des.DEPOSITO_AGV_S,
+                "resto": MANIOBRA_S,
+            },
             "paso_nodo_y_separacion_s": PASO_NODO_S,
             "banda_peatonal_m": BANDA_PEATONAL_M,
             "ancho_dos_vehiculos_m": ANCHO_DOS_VEHICULOS_M,
@@ -374,6 +512,7 @@ def calcular():
             "viajes_w03b_cota": f["w03b"][0][4],
             "viajes_portapiezas_por_familia": {x[0]: x[4] for x in f["portapiezas"]},
         },
+        "retorno_vacios_preforma": carga_con_vacios(red, f),
         "escenarios": {nombre: escenario(red, f, **o) for nombre, o in casos.items()},
     }
 

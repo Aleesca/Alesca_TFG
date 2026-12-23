@@ -31,6 +31,10 @@ def calcular():
             "muelles_auxiliares": (2, "manutencion"),
             "almacen_ent_pt": (4, "manutencion"),
         },
+        "tripulado_3_residuales_4_almacen": {
+            "muelles_auxiliares": (3, "manutencion"),
+            "almacen_ent_pt": (4, "manutencion"),
+        },
     }.items():
         resultado = relevos.calcular(grupos)["grupos"]
         for grupo, (n, _) in grupos.items():
@@ -65,13 +69,17 @@ def calcular():
     comun_licencia = coste["licencia_eur_ano"] - 5 * equipos.LICENCIA
     anual_comun = comun * equipos.COEF + comun_licencia
     referencia_tripulada = 5 * equipos.RETRACTIL
-    manual = casos["tripulado_2_residuales_4_almacen"]["nomina_eur_ano"]
     economia = {}
     for nombre, extra, lic in (
         ("automatico_2_residuales", 0, 5),
         ("automatico_3_residuales", equipos.RESIDUAL, 5),
         ("tripulado_2_residuales_4_almacen", 0, 0),
+        ("tripulado_3_residuales_4_almacen", equipos.RESIDUAL, 0),
     ):
+        # El umbral compara con el almacén tripulado que tiene los mismos conductores residuales.
+        manual = casos[nombre.replace("automatico", "tripulado").removesuffix("_4_almacen") + "_4_almacen"][
+            "nomina_eur_ano"
+        ]
         nomina = casos[nombre]["nomina_eur_ano"]
         economia[nombre] = {
             "capex_comun_eur": comun,
@@ -91,8 +99,7 @@ def calcular():
                 2,
             ),
             "umbral_sobrecoste_5_autonomas_eur": round(
-                (manual - nomina - extra * equipos.COEF - lic * equipos.LICENCIA)
-                / equipos.COEF,
+                (manual - nomina - lic * equipos.LICENCIA) / equipos.COEF,
                 2,
             )
             if lic

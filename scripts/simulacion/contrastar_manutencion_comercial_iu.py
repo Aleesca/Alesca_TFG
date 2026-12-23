@@ -38,6 +38,9 @@ ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 CATALOGO = "data/fabricacion/resultados/fases-atencion.json"
 
 MANIOBRA_S = 15.0
+# Toma y depósito de los AGV de taller (Al y Fe): máximos del fabricante con entrada frontal.
+RECOGIDA_AGV_S = 40.0
+DEPOSITO_AGV_S = 30.0
 COBERTURA = 0.85
 MASA_TERMICA = {"G-06B", "G-07", "G-08"}
 CARGAS = {"bastidor_12": 12, "bandeja_4": 4, "cuna_no_abrasiva_4": 4, "cesta_36": 36}
@@ -301,7 +304,10 @@ def _parametros_layout(
                     else "Fe"
                 )
                 carga = CARGAS[fila["unidad_transferencia"]]
-                demanda[grupo] += (ida + retorno + 2 * MANIOBRA_S) / (carga * intervalo)
+                recogida, deposito = (
+                    (MANIOBRA_S, MANIOBRA_S) if grupo == "termico" else (RECOGIDA_AGV_S, DEPOSITO_AGV_S)
+                )
+                demanda[grupo] += (ida + retorno + recogida + deposito) / (carga * intervalo)
                 cadena.append(
                     {
                         "origen": f"{origen}:salida" if n == 0 else origen,
@@ -313,8 +319,8 @@ def _parametros_layout(
                         "distancia_ida_m": round(dist_ida, 2),
                         "ida_s": ida,
                         "retorno_s": retorno,
-                        "recogida_s": MANIOBRA_S,
-                        "deposito_s": MANIOBRA_S,
+                        "recogida_s": recogida,
+                        "deposito_s": deposito,
                     }
                 )
             cadenas[familia, paso] = tuple(cadena)
@@ -643,7 +649,7 @@ def calcular(
             "total_puestos_directos": sum(produccion["dotacion"].values()),
             "ocupacion_estatica": produccion["ocupacion_estatica"],
             "velocidad_m_s": VELOCIDAD_REF_M_S,
-            "maniobra_s": MANIOBRA_S,
+            "maniobra_s": {"termico": MANIOBRA_S, "recogida_agv": RECOGIDA_AGV_S, "deposito_agv": DEPOSITO_AGV_S},
             "cobertura_para_dotar": COBERTURA,
             "enfriamiento_base_s": ENFRIAMIENTO_BASE_S,
             "wip_plazas_y_piezas_por_plaza": WIP_COM,

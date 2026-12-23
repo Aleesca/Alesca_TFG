@@ -245,7 +245,7 @@ Cálculo reproducible en [`calcular_costes_laboral.py`](../scripts/fabricacion/c
 
 ### Parámetros internos de partida y base salarial/TGSS (Nivel 1 y Nivel 2)
 
-La base de comparación `cov3` valora `89` puestos por turno en `5.640 h/año` de apertura. Los `80` directos del [reparto adoptado](../scripts/plantilla/reparto_u45.py) se imputan a culata, tapa y cigüeñal como `47/17/16`, con cuatro puestos de `REC-AL` asignados inicialmente a cada familia de aluminio (`/parametros_internos_nivel_1/puestos_turno`). La consolidación redistribuye el coste de esa recepción según su carga. La bolsa de planta recoge manutención residual, mantenimiento de turno, calidad, utillaje y coordinación. El cuarto mantenedor de `cov4` se valora en el [cierre de entrega](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000). Las `4.844 h/año` de preventivo externo quedan en el [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000).
+La base de comparación `cov3` valora `89` puestos por turno en `5.640 h/año` de apertura. Los `80` directos del [reparto adoptado](../scripts/plantilla/reparto_u45.py) se imputan a culata, tapa y cigüeñal como `47/17/16`, con cuatro puestos de `REC-AL` asignados inicialmente a cada familia de aluminio (`/parametros_internos_nivel_1/puestos_turno`). La consolidación redistribuye el coste de esa recepción según su carga. La bolsa de planta recoge manutención residual, mantenimiento de turno, calidad, utillaje y coordinación. El cuarto mantenedor de `cov4` se valora en el [cierre de entrega](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000). Las `4.944 h/año` de preventivo externo quedan en el [bloque 4.4](#bloque-44-mantenimiento-externo-repuestos-y-consumibles-v300000).
 
 La equivalencia de nómina parte de `P_eq = n × H / (J × (1 − a))`, exige turnos completos de `8 h` sin superar `1.774 h/año` por persona y redondea hacia arriba por rol. La base toma `a = 0 %`. El [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol) comprueba además la cobertura de los relevos presenciales y las reservas.
 
@@ -261,8 +261,8 @@ consultan en `/sensibilidades`. La tasa de AT/EP depende del CNAE-2025 comunicad
 a TGSS. El contraste regional usa INE ETCL `6061` para Castilla-La Mancha
 (`4T 2025`, `/contraste_etcl_no_adoptado`).
 
-En el antecedente histórico, con la misma base salarial y jornada (turnos completos), el paso de `16` a `2` puestos por turno
-en manutención reduce en `45` las personas en nómina y en `1.319.881,50 €/año`
+En el antecedente histórico, con la misma base salarial y jornada (turnos completos), el paso de `19` a `2` puestos por turno
+en manutención reduce en `54` las personas en nómina y en `1.583.857,80 €/año`
 el coste laboral central estimado. El contraste con la flota tripulada queda
 en `#/contraste_escenario_tripulado_anterior`. El importe corresponde al
 Bloque 2. Para decidir entre retráctiles se usa la [comparación con transporte horizontal común](costes-manutencion.md).
@@ -276,13 +276,13 @@ El [cálculo reproducible](../scripts/fabricacion/calcular_costes_energia.py) pu
 
 El total cuantificado es **`1.144.111,30 kWh/año` (`1.144,111 MWh/año`)**. Se aplica la banda IC (`500` a menos de `2.000 MWh/año`) de [Eurostat nrg_pc_205](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table?lang=en), España, `2026-S1`, columna `X_VAT`, sin IVA ni impuestos recuperables, consultada el `2026-12-12`: **`0,1631 €/kWh`** y **`186.604,55 €/año`** para estas dos cargas. Los precios `X_VAT` por banda son IA `0,1286`, IB `0,2417`, IC `0,1631`, ID `0,1336`, IE `0,1177`, IF `0,0917` e IG `0,0777 €/kWh`; límites superiores excluidos `20`, `500`, `2.000`, `20.000`, `70.000` y `150.000 MWh/año`, respectivamente. `0,1604 €/kWh` corresponde a `I_TAX` de ID y no se aplica. La banda se selecciona con el total parcial, no con el de la planta. La estimación del resto de cargas, con su propia banda, está en los [costes complementarios](#costes-complementarios-del-cierre).
 
-La **acometida parcial identificada** es `1.800 kW`, correspondientes a `50` VMC con `36 kW` de acometida base cada una. No representa la demanda ni la conexión total de la planta ni se convierte en consumo. Los `288 kW` de calefacción de los tres hornos son potencia instalada, no la potencia que multiplica cada cesta. La hipótesis de `6 kW` por punto para `23` vehículos físicos da `138 kW`; no es demanda y no se multiplica por las `5.640 h/año`. El cálculo de cargas, simultaneidad, potencia total de conexión y redes corresponde al proyecto de instalaciones.
+La **acometida parcial identificada** es `1.800 kW`, correspondientes a `50` VMC con `36 kW` de acometida base cada una. No representa la demanda ni la conexión total de la planta ni se convierte en consumo. Los `288 kW` de calefacción de los tres hornos son potencia instalada, no la potencia que multiplica cada cesta. La hipótesis de `6 kW` por punto para `28` vehículos físicos da `168 kW`; no es demanda y no se multiplica por las `5.640 h/año`. El cálculo de cargas, simultaneidad, potencia total de conexión y redes corresponde al proyecto de instalaciones.
 
 La cobertura excluida del consumo cuantificado comprende:
 
 - **CNC:** las VMC y `OP-20-1`, extractores y transportadores de viruta, husillos opcionales de `12.000 rpm`, cuartos ejes y aire comprimido. `OP-20-RES` no trabaja a la vez que `OP-20-1` y no suma consumo. El aire de `OP-20-1` (`113 l/min` a `6,9 bar`) y la corriente disponible a `220/440 V` no proporcionan potencia eléctrica utilizable a `400 V`. La consulta del `2026-12-12` en AENORmas de `UNE-EN 60034-1:2011`, apartados `5.5.3`, `4.2.1` y `4.2.6`, toma la potencia asignada del motor como potencia mecánica en el eje. `S1` y `S6` describen el régimen y no dan un factor para pasar de esa placa y del tiempo de corte a `kWh`. `ISO 14955-2:2018`, apartado `7.2`, exige integrar potencia medida; no está adoptada como UNE para este cálculo.
 - **Maquinaria especial y auxiliares:** salvo las dos fases anteriores, quedan fuera las bombas y calentadores de baño de `CUL-03`, `TAP-03` (`8 kW`), los husillos, incluidos los de `7,5 kW`, aunque existan segundos de corte y por la misma `UNE-EN 60034-1:2011`; `OP-70`, cortadora (`3 kW`), iluminación del microscopio, extracción (`2,6 kW`), rangos, opcionales y el resto de equipos sin base de energía.
-- **Recarga de manutención:** los `23` vehículos físicos, incluida la célula sin valoración, carecen de demanda eléctrica o base de energía.
+- **Recarga de manutención:** los `28` vehículos físicos, incluida la célula sin valoración, carecen de demanda eléctrica o base de energía.
 - **Servicios de `U-45` y `SUP-08`:** alumbrado, climatización, fuerza general y compresor carecen de potencia utilizable. El límite de `20 kW` del office es un tope de incendio, no una carga. La sala de compresores con reserva redundante (`N+1`), la separación en tres circuitos de `SUP-05-06` y los SAI/protecciones de corte eléctrico ([suministros comunes](inventario-equipos-comerciales.md#acometidas-y-corrientes-residuales)) quedan excluidos sin coste cero hasta el proyecto de instalaciones y las ofertas de máquina (solo consta el consumo de aire de `OP-20-1` en el censo).
 
 Las `5.640 h/año` son apertura del programa, no horas que puedan aplicarse a las potencias disponibles. Los valores de `10` o `25 W/m²` del CTE DB-HE3 no se aplican al taller industrial. `cos φ` sigue en `null` y no escala los kW. El resultado es una cota para las fases modeladas, no para el consumo total de planta. Consulta: `buscar_contexto.py --leer results/costes/costes-energia-v300000.json`.
@@ -383,13 +383,13 @@ El **censo eléctrico inicial** (`results/costes/censo-electrico-v300000.json#/r
 
 La estimación de Nivel 3 es una **base parcial de equipos**. El [script de cálculo](../scripts/fabricacion/calcular_costes_estanterias_manutencion.py) publica las cifras en `results/costes/costes-estanterias-manutencion-v300000.json` y el censo en `results/costes/censo-electrico-manutencion-v300000.json` (consulta `2026-12-10`). Las fuentes y los límites de cada comparable están en este documento. Lo que no tiene tarifa pública, o no tiene un factor de catálogo estable, queda fuera del total.
 
-La lectura de los equipos valorados es **`2.012.008,33 €`** sin IVA (`mín. 2.003.206,33` – `máx. 2.534.993,33`). La estantería reparte los `379,00 €` del módulo adicional BITO de `2,50 m` entre las `6` posiciones de la ficha (`ALM-ENT` `80.853,33 €`, `ALM-PT` `306.990,00 €`): incluye estructura, largueros y anclajes, y no acredita la configuración `5N` ni la coronación de `8,70 m`. Los montantes TOPREGAL PR9000 publicados a `2,5 / 3 / 3,5 m` suben `13 €` y luego `28 €` por cada `0,5 m`, con IVA; ese salto no es un coeficiente y el rango del catálogo acaba en `7,5 m`, así que no se extrapola hasta `8,70 m`. Un lote usado BITO P25 de `8,40 m` se anuncia a `3.920 €` sin IVA por `30,8 m` lineales (`127,27 €/m`); no se adopta porque es ocasión, no cubre `8,70 m` ni los huecos del diseño, y el montaje va aparte. Los vehículos valorados son la retráctil tripulada KPC a `34.228 €` para los `5` de almacén (batería de plomo y cargador incluidos; sin suplemento de automatización ni placa de la configuración ofertada), el MiR1200 a `137.025 €` para los `9` de taller y el MP2000 a `30.000 €` para los `2` del eje térmico. El MP2000 publica `2.000 kg`, por encima de la cesta de `1.500 kg`, y no acredita la cesta, el horno ni la integración. Para los seis vehículos de célula y su reserva se toma el [Pudu T300 de Esomos](https://tienda.esomos.com/producto/pudu-t300/) a 17.000 €/ud sin IVA (consulta del 12-12-2026), 119.000 € en total. Sus 300 kg nominales dejan 269,15 kg para soporte y accesorios tras descontar dos culatas de 15,4235 kg. Se usa el vehículo estándar como comparable de transporte. La tara real, la adaptación al soporte de 0,7 × 0,6 m, la elevación y la transferencia siguen sin validar y los accesorios no se valoran. El residual de lectura son `2` contrapesadas a `20.400 €`, entre `15.999 €` y `24.900 €`. La cota baja es la EP TVL151, con batería de litio y cargador integrado; la de `1.300 €` no se usa.
+La lectura de los equipos valorados es **`2.697.133,33 €`** sin IVA (`mín. 2.688.331,33` – `máx. 3.220.118,33`). La estantería reparte los `379,00 €` del módulo adicional BITO de `2,50 m` entre las `6` posiciones de la ficha (`ALM-ENT` `80.853,33 €`, `ALM-PT` `306.990,00 €`): incluye estructura, largueros y anclajes, y no acredita la configuración `5N` ni la coronación de `8,70 m`. Los montantes TOPREGAL PR9000 publicados a `2,5 / 3 / 3,5 m` suben `13 €` y luego `28 €` por cada `0,5 m`, con IVA; ese salto no es un coeficiente y el rango del catálogo acaba en `7,5 m`, así que no se extrapola hasta `8,70 m`. Un lote usado BITO P25 de `8,40 m` se anuncia a `3.920 €` sin IVA por `30,8 m` lineales (`127,27 €/m`); no se adopta porque es ocasión, no cubre `8,70 m` ni los huecos del diseño, y el montaje va aparte. Los vehículos valorados son la retráctil tripulada KPC a `34.228 €` para los `5` de almacén (batería de plomo y cargador incluidos; sin suplemento de automatización ni placa de la configuración ofertada), el MiR1200 a `137.025 €` para los `14` de taller y el MP2000 a `30.000 €` para los `2` del eje térmico. El MP2000 publica `2.000 kg`, por encima de la cesta de `1.500 kg`, y no acredita la cesta, el horno ni la integración. Para los seis vehículos de célula y su reserva se toma el [Pudu T300 de Esomos](https://tienda.esomos.com/producto/pudu-t300/) a 17.000 €/ud sin IVA (consulta del 12-12-2026), 119.000 € en total. Sus 300 kg nominales dejan 269,15 kg para soporte y accesorios tras descontar dos culatas de 15,4235 kg. Se usa el vehículo estándar como comparable de transporte. La tara real, la adaptación al soporte de 0,7 × 0,6 m, la elevación y la transferencia siguen sin validar y los accesorios no se valoran. El residual de lectura son `2` contrapesadas a `20.400 €` (la tercera, adoptada después, se suma en el [cierre P08](#cierre-conjunto-de-u-45-para-v300000) y eleva la inversión a `2.717.533,33 €`), entre `15.999 €` y `24.900 €`. La cota baja es la EP TVL151, con batería de litio y cargador integrado; la de `1.300 €` no se usa.
 
-Las partidas del CAPEX se amortizan al `10 %`: **`201.200,83 €/año`**, incluidos `4.080,00 €/año` de los equipos residuales. La licencia AMS 2.0, suponiendo la misma tarifa por vehículo también en célula, suma **`68.803,58 €/año`** (`2.991,46 €` por cada uno de los `23` vehículos con tarifa) y no entra en el CAPEX ni cubre la puesta en marcha. Contenedores y bastidores no se compran a nombre de la planta. Quedan fuera del total, sin cifra: montaje, protecciones y señalización; estaciones `P&D`; integración y puesta en marcha `FMS/RCS`; batería o cargador que la tarifa del vehículo no incluya; y la sala de plomo-ácido, porque el layout no fija su superficie y no se multiplica por ella el €/m² de la nave del bloque 4.1. El *renting* financiero no forma parte de este total. La amortización de los `23` vehículos con tarifa (`158.336,50 €/año`), cinco de ellos al precio de una retráctil tripulada, y su licencia suman `227.140,08 €/año`. La comparación histórica con 16 puestos por turno queda en el cálculo de referencia. Para valorar el almacén se sustituye por el [contraste de flotas y relevos](costes-manutencion.md), que mantiene el transporte horizontal automático. El importe de las cinco retráctiles tripuladas debe sustituirse por el de las autónomas antes de reconocer ahorro. Estanterías y residual se tratan como comunes y quedan fuera del contraste. El censo no fija la potencia instalada; deja la hipótesis de un punto de `6 kW` por cada uno de los `23` vehículos físicos del diseño (`138 kW`, incluida la célula, sin estimar demanda). La energía en €/año queda en el bloque 3. Muelles, conductores, utillajes de proceso y mantenimiento siguen en sus bloques.
+Las partidas del CAPEX se amortizan al `10 %`: **`269.713,33 €/año`**, incluidos `4.080,00 €/año` de los equipos residuales. La licencia AMS 2.0, suponiendo la misma tarifa por vehículo también en célula, suma **`83.760,88 €/año`** (`2.991,46 €` por cada uno de los `28` vehículos con tarifa) y no entra en el CAPEX ni cubre la puesta en marcha. Contenedores y bastidores no se compran a nombre de la planta. Quedan fuera del total, sin cifra: montaje, protecciones y señalización; estaciones `P&D`; integración y puesta en marcha `FMS/RCS`; batería o cargador que la tarifa del vehículo no incluya; y la sala de plomo-ácido, porque el layout no fija su superficie y no se multiplica por ella el €/m² de la nave del bloque 4.1. El *renting* financiero no forma parte de este total. La amortización de los `28` vehículos con tarifa (`226.849,00 €/año`), cinco de ellos al precio de una retráctil tripulada, y su licencia suman `310.609,88 €/año`. La comparación histórica con 19 puestos por turno queda en el cálculo de referencia. Para valorar el almacén se sustituye por el [contraste de flotas y relevos](costes-manutencion.md), que mantiene el transporte horizontal automático. El importe de las cinco retráctiles tripuladas debe sustituirse por el de las autónomas antes de reconocer ahorro. Estanterías y residual se tratan como comunes y quedan fuera del contraste. El censo no fija la potencia instalada; deja la hipótesis de un punto de `6 kW` por cada uno de los `28` vehículos físicos del diseño (`168 kW`, incluida la célula, sin estimar demanda). La energía en €/año queda en el bloque 3. Muelles, conductores, utillajes de proceso y mantenimiento siguen en sus bloques.
 
-Como sensibilidad financiera, se toma exclusivamente el CAPEX valorado de `2.012.008,33 €`, en `10` cuotas anuales vencidas constantes, sin entrada ni valor residual. Se aplica el `3,25 %` anual del interés legal fijado por la [Ley 31/2022, disposición adicional 42](https://www.boe.es/eli/es/l/2022/12/23/31), de 23 de diciembre de 2022, para 2023: es una referencia histórica, no una oferta ni una afirmación del tipo vigente. La cuota orientativa es `238.887,91 €/año`: devuelve un principal medio de `201.200,83 €/año` y contiene `37.687,07 €/año` de intereses medios (`376.870,74 €` en total). La devolución del principal y la amortización contable no son costes adicionales que deban sumarse. La cuota no cubre mantenimiento, licencia, accesorios de célula, montaje, protecciones, señalización, P&D, FMS/RCS, sala de plomo-ácido ni batería o cargador no incluidos en la tarifa.
+Como sensibilidad financiera, se toma exclusivamente el CAPEX valorado de `2.697.133,33 €`, en `10` cuotas anuales vencidas constantes, sin entrada ni valor residual. Se aplica el `3,25 %` anual del interés legal fijado por la [Ley 31/2022, disposición adicional 42](https://www.boe.es/eli/es/l/2022/12/23/31), de 23 de diciembre de 2022, para 2023: es una referencia histórica, no una oferta ni una afirmación del tipo vigente. La cuota orientativa es `320.233,53 €/año`: devuelve un principal medio de `269.713,33 €/año` y contiene `50.520,20 €/año` de intereses medios (`505.202,00 €` en total). La devolución del principal y la amortización contable no son costes adicionales que deban sumarse. La cuota no cubre mantenimiento, licencia, accesorios de célula, montaje, protecciones, señalización, P&D, FMS/RCS, sala de plomo-ácido ni batería o cargador no incluidos en la tarifa.
 
-Las variaciones técnicas se valoran con las tarifas adoptadas. La carga de oportunidad del `15 %` y disponibilidad del `95 %`, sin cambio de flota; carga del `20 %`, `+1` MiR y `+137.025 €`; márgenes separados, también `+1` y `+137.025 €`; estrés, `+2` MiR y `+274.050 €`; sin reserva física, `−5` vehículos, incluida una unidad de célula (−355.278 € en conjunto). El pool de almacén reduce `1` retráctil (`−34.228 €`, con envolvente `−137.025` a `−34.228 €`); separar portacargas de taller añade `3` vehículos (`+411.075 €`); el refuerzo dedicado de célula añade `2` físicos (+34.000 €). La reserva compartida Fe/térmico reduce de `23` a `22` físicos y de `5` a `4` reservas; como el dato técnico no identifica el vehículo retirado, el delta es `−137.025 €` si es un MiR o `−30.000 €` si es un MP2000. Son sensibilidades independientes, no cambios simultáneos de la base.
+Las variaciones técnicas se valoran con las tarifas adoptadas. La carga de oportunidad del `15 %` y disponibilidad del `95 %`, sin cambio de flota; carga del `20 %`, `+1` MiR y `+137.025 €`; márgenes separados, `+2` y `+274.050 €`; estrés, también `+2` MiR y `+274.050 €`; sin reserva física, `−5` vehículos, incluida una unidad de célula (−355.278 € en conjunto). El pool de almacén reduce `1` retráctil (`−34.228 €`, con envolvente `−137.025` a `−34.228 €`); separar portacargas de taller añade `3` vehículos (`+411.075 €`); el refuerzo dedicado de célula añade `2` físicos (+34.000 €). La reserva compartida Fe/térmico reduce de `28` a `27` físicos y de `5` a `4` reservas; como el dato técnico no identifica el vehículo retirado, el delta es `−137.025 €` si es un MiR o `−30.000 €` si es un MP2000. Son sensibilidades independientes, no cambios simultáneos de la base.
 **Referencias no adoptadas** (consulta `2026-12-10`): [TOPREGAL PR9000](https://www.topregal.com/en/pallet-racks/10-3-m-pallet-rack-pr9000-80-cm-deep-5-m-high-5-levels-for-66-euro-pallets.html) oferta `66` plazas por `2.979,90 €` sin IVA y montaje a consultar; sus bastidores de `5 m` no son la coronación de `8,70 m`. Los [montantes sueltos PR9000](https://www.topregal.es/es/estanterias-pales/tipo-pr9000/piezas-sueltas-y-accesorios/estanterias-de-paletizacion-pr9000-montantes/) no dan un €/m constante. El [lote usado BITO P25 de 8,40 m](https://www.werktuigen.nl/30%2C80+lfm+bito+p25+12+palettenregal-h+8%2C40+m+%7C+t+1%2C10+m+%7C+2.700+kg%2Ffach/wt-232-95471) queda fuera del total por las razones ya dichas. [Toyota RAE160-250](https://toyota-forklifts.eu/automated-solutions/automated-warehouse-trucks/) anuncia hasta `11 m` y `2,5 t` sin tarifa. Una KPC de `8 m` en [MagMag](https://magmag.pt/en/forklifts/kpc-fbr20-8-electric-retractable-stacker) figura a `38.319 €` con impuestos; no sustituye la tarifa neta de `34.228 €` ni aporta el suplemento de automatización. El [T150](https://www.rh-bots.com/robots/t150/) queda fuera del total por su menor margen de carga (150 kg nominales) y la falta de tarifa de elevación. Un transportador de rodillos no se adopta como estación `P&D`.
 
 La [tabla de amortización de la AEAT](https://sede.agenciatributaria.gob.es/Sede/impuesto-sobre-sociedades/que-base-imponible-se-determina-sociedades/amortizaciones.html) y el artículo 12.1.a de la LIS clasifican aquí las estanterías como mobiliario de almacén (`10 %` máximo lineal; período máximo `20 años`) y los vehículos como transporte interno (`10 %`). Las baterías incluidas en KPC, Torkka y TVL151 forman parte del vehículo, sin activo separado; MiR y MP2000 no tienen partida propia de batería. La licencia anual es un gasto, no una adquisición de software amortizable. La [NTP 617 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/18-serie-ntp-numeros-611-a-645-ano-2003/ntp-617-locales-de-carga-de-baterias-de-acumuladores-electricos-de-plomo-acido-sulfurico) describe el local de carga y no da superficie ni precio. La rentabilidad queda condicionada a acreditar servicio equivalente y valorar las partidas excluidas en P06.
@@ -484,18 +484,18 @@ El [cálculo anual](../scripts/fabricacion/calcular_costes_mantenimiento.py) pub
 
 | Partida | Mínimo (€/año) | Máximo (€/año) |
 |---|---:|---:|
-| Preventivo externo | 242.200,00 | 363.300,00 |
+| Preventivo externo | 247.200,00 | 370.800,00 |
 | Repuestos, reconstrucción y lubricante | 30.187,69 | 78.873,82 |
 | Portaherramientas | 16.092,58 | 34.088,93 |
 | Taladrina concentrada | 16.599,48 | 49.798,42 |
 | Detergente de lavado | 2.904,47 | 26.140,19 |
 | Membranas de SUP-03, incluidos los blancos diarios | 6.000,00 | 6.000,00 |
 | Calibración externa del rugosímetro | 334,62 | 334,62 |
-| **Total parcial 4.4** | **314.318,84** | **558.535,98** |
+| **Total parcial 4.4** | **319.318,84** | **566.035,98** |
 
-**Conciliación con la inversión.** Los 104 activos del [plan de preventivo](dimensionado-plantilla.md) tienen una referencia de adquisición. Las 79 máquinas productivas se reparten entre 51 de 4.2a y las 28 de 4.2b. La reserva `OP-20-RES` no añade horas al plan, que carece de una estimación propia para ella. Los 25 vehículos incluyen 23 unidades del parque automatizado y dos contrapesadas residuales. El cálculo contrasta las ocho familias de `data/fabricacion/resultados/cobertura-turno-u45.json#/mantenimiento/plan_preventivo_estimado/familias` con las cantidades valoradas. Los cuatro auxiliares iniciales y los seis equipos adicionales de SUP-03 quedan identificados aparte en `/auxiliares_sin_horas_asignadas`. El plan carece de tiempos de mantenimiento y calibración para ellos. No se extrapolan horas de máquinas de producción. Para el rugosímetro SJ-310 se supone una calibración externa al año con la [tarifa de Hoffmann Group para ese modelo](https://www.hoffmann-group.com/ES/es/hoe/p/499207-SJ310), 334,62 € por pieza con patrones de rugosidad, sin envío ni acreditación declarada. La página indica a la vez «más IVA» e «incl. IVA», y un plazo de tres a cuatro semanas. La balanza y la estufa se valoran en los [costes complementarios](#costes-complementarios-del-cierre). Para la CMM y el banco de preajuste no se ha localizado una tarifa pública verificable. Las lunetas y demás accesorios se asocian a su máquina. La cobertura económica de las máquinas no implica que todos sus accesorios o repuestos estén valorados.
+**Conciliación con la inversión.** Los 109 activos del [plan de preventivo](dimensionado-plantilla.md) tienen una referencia de adquisición. Las 79 máquinas productivas se reparten entre 51 de 4.2a y las 28 de 4.2b. La reserva `OP-20-RES` no añade horas al plan, que carece de una estimación propia para ella. Los 30 vehículos incluyen 28 unidades del parque automatizado y dos contrapesadas residuales. El cálculo contrasta las ocho familias de `data/fabricacion/resultados/cobertura-turno-u45.json#/mantenimiento/plan_preventivo_estimado/familias` con las cantidades valoradas. Los cuatro auxiliares iniciales y los seis equipos adicionales de SUP-03 quedan identificados aparte en `/auxiliares_sin_horas_asignadas`. El plan carece de tiempos de mantenimiento y calibración para ellos. No se extrapolan horas de máquinas de producción. Para el rugosímetro SJ-310 se supone una calibración externa al año con la [tarifa de Hoffmann Group para ese modelo](https://www.hoffmann-group.com/ES/es/hoe/p/499207-SJ310), 334,62 € por pieza con patrones de rugosidad, sin envío ni acreditación declarada. La página indica a la vez «más IVA» e «incl. IVA», y un plazo de tres a cuatro semanas. La balanza y la estufa se valoran en los [costes complementarios](#costes-complementarios-del-cierre). Para la CMM y el banco de preajuste no se ha localizado una tarifa pública verificable. Las lunetas y demás accesorios se asocian a su máquina. La cobertura económica de las máquinas no implica que todos sus accesorios o repuestos estén valorados.
 
-**Preventivo.** Las 4.844 h/año del [plan de cobertura](dimensionado-plantilla.md) comprenden 4.344 h de proceso y 500 de manutención sobre 104 activos. Se conservan completas, incluidas las campañas OEM y FEM, aunque solo parte del parque tenga precio de compra. Las 4.148,5 h en turno y los tres mantenedores propios por turno permanecen en el Bloque 2. [Industrial Laborum, tarifa de asistencia](https://www.industriallaborum.com/es/manutencao/) publica 50 €/h ordinaria y 75 €/h de sábado. Se aplican como extremos para parada programada y trabajo extraordinario sin conocer su mezcla. Se presupone tarifa neta de técnico industrial ibérico, sin suplemento específico del fabricante.
+**Preventivo.** Las 4.944 h/año del [plan de cobertura](dimensionado-plantilla.md) comprenden 4.344 h de proceso y 600 de manutención sobre 109 activos. Se conservan completas, incluidas las campañas OEM y FEM, aunque solo parte del parque tenga precio de compra. Las 4.223,5 h en turno y los tres mantenedores propios por turno permanecen en el Bloque 2. [Industrial Laborum, tarifa de asistencia](https://www.industriallaborum.com/es/manutencao/) publica 50 €/h ordinaria y 75 €/h de sábado. Se aplican como extremos para parada programada y trabajo extraordinario sin conocer su mezcla. Se presupone tarifa neta de técnico industrial ibérico, sin suplemento específico del fabricante.
 
 **Parque y reposición.** El cálculo lee las partidas de 4.2a, las líneas de base y el parque de 4.2b y los vehículos de 4.3. Son 50 VMC, 13 con husillo de 12.000 rpm, 37 ejes adicionales, tres centros de taladrado compartidos y tres tornos (OP-20-1 y dos OP-100). No se incluye OP-20-RES. Se anualizan consumos en régimen estable, sin comprar de nuevo la dotación inicial. A falta de historial se ensayan vidas de cinco y tres años para cuerpos de filtro y portaherramientas, y dos y un año para el par de ruedas de carga. Son hipótesis de desgaste a tres turnos, no intervalos del fabricante.
 
@@ -578,14 +578,14 @@ prorratear `comun_planta` ni dividirlo entre `900.000` piezas.
   (`2.991,46 €/veh`); estanterías, residual, `ALM_5N_RETRACTIL` y `TALLER_AL_HORIZ`
   permanecen en `comun_planta`.
 - **Bloque 4.4 (Mantenimiento externo y consumibles):** preventivo repartido por
-  horas censadas (`2.820 h` culata, `320 h` tapa, `1.484 h` cigüeñal y `220 h` en
+  horas censadas (`2.820 h` culata, `320 h` tapa, `1.524 h` cigüeñal y `280 h` en
   `comun_planta`: `ALM_5N_RETRACTIL`, `TALLER_AL_HORIZ` y residuales); filtros,
   husillos, taladrina, portaherramientas y lavado por parque censado; membranas
   `Fe` a cigüeñal; ruedas residuales, membranas `Al` y calibración de rugosímetro
   en `comun_planta`, con ajuste explícito por resto mayor al céntimo (`−0,01 €`
   frente al redondeo ingenuo en `min`). El corte anti-doble conteo mantiene las
-  `4.148,5 h/año` de mantenimiento propio en turno exclusivamente en Bloque 2
-  y las `4.844,0 h/año` fuera de turno y consumibles exclusivamente en Bloque 4.4.
+  `4.223,5 h/año` de mantenimiento propio en turno exclusivamente en Bloque 2
+  y las `4.944,0 h/año` fuera de turno y consumibles exclusivamente en Bloque 4.4.
 
 ### Estimación consolidada (`base_valorada` e intervalo `[mín., máx.]`)
 
@@ -619,11 +619,11 @@ en `/consolidacion/base_estricto_equipos` y los extremos conjuntos en
   al coste medio ponderado de las `45` VMC). En el contraste DES largo
   (`contraste-disponibilidad-estocastica-largo.json`, ventana `9.000–18.000`),
   `A980_ZF` pasa de `87,08` a `301,75` fallos y de `0,05` a `24,16 h` de espera
-  de mantenimiento (`10.197` fallos/año y `72,43 %` de ocupación del equipo propio
-  en la cola anual frente al `34,16 %` de `A996_base`), absorbiendo holgura `C4` sin
+  de mantenimiento (`10.197` fallos/año y `72,87 %` de ocupación del equipo propio
+  en la cola anual frente al `34,60 %` de `A996_base`), absorbiendo holgura `C4` sin
   añadir máquinas y manteniendo exactamente invariantes `Útil`, `C1` y `C3`. En
-  la flota `AGV/AMR` (`4.3`), `11,2411` equivalentes trabajan sobre `18` activos
-  base (`62,45 %`) y `23` físicos (`48,87 %`); los `5` standby `N+1` suponen
+  la flota `AGV/AMR` (`4.3`), `14,6768` equivalentes trabajan sobre `23` activos
+  base (`63,81 %`) y `28` físicos (`52,42 %`); los `5` standby `N+1` suponen
   `50.485,10 €/año` (`35.527,80 €` amortización + `14.957,30 €` licencia `AMS`).
   Las unidades de `C3` no sobran. Al
   [retirar una máquina de cada etapa](criterio-modelado-evaluacion.md#una-máquina-menos-por-etapa)
@@ -647,7 +647,7 @@ en `/consolidacion/base_estricto_equipos` y los extremos conjuntos en
   fabricación) porque excluyen `1.800,0 kW` de acometida VMC, husillos
   (`925/1.300 kW` VMC, `22,4 kW` `OP-20-1`, `44,8 kW` `OP-100`, `22,5 kW` `OP-60/110`),
   baños `CUL-03` (`288 kW`), `TAP-03` (`8 kW`), `OP-70` (`120–1.500 kW`), `OP-30-50`,
-  `OP-90`, `OP-120`, `OP-130`, `SUP-03`, recarga de `23` AGV (`138 kW` puntos, no
+  `OP-90`, `OP-120`, `OP-130`, `SUP-03`, recarga de `28` AGV (`168 kW` puntos, no
   demanda) y servicios de `U-45`/`SUP-08` (los `288 kW` de calefacción de `OP-80`
   ya están incluidos en la base cuantificada). A `1.144,111 MWh/año` le faltan
   `855,889 MWh/año` para cruzar el umbral de banda de `IC` (`0,1631`) a `ID`
@@ -734,7 +734,7 @@ esperadas con `η` (`eur_pieza_buena/informativo_esperadas_eta`, con las
 cantidades en `/criterio_entrega/buenas_esperadas_eta_por_familia`). Importes
 anuales y unitarios por caso:
 
-- `cierre_cov4_base` estima **`111.554.235,90 €/año`** con `295` personas en
+- `cierre_cov4_base` estima **`111.642.705,70 €/año`** con `295` personas en
   nómina (`/tabla_comparativa_eur_pieza_buena/0`). El refuerzo de mantenimiento
   añade `90.844,98 €/año` respecto a la base de comparación
   (`/puente_desde_base_307/pasos_puente/4_refuerzo_mantenimiento_cov4`).
@@ -759,7 +759,7 @@ anuales y unitarios por caso:
   [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta),
   repetida con cobertura continua.
 - El traslado de preventivo de `cov3_vent` a `50 €/h` cuesta
-  **`116.580,02 €/año`** más que el refuerzo interno `cov4`, sobre la nómina
+  **`120.330,02 €/año`** más que el refuerzo interno `cov4`, sobre la nómina
   del reparto actual.
   `/tabla_comparativa_eur_pieza_buena/1`, con sus extremos en
   `/tabla_comparativa_eur_pieza_buena/1/intervalo_min_max`. La tarifa alta del
@@ -1091,10 +1091,10 @@ Precios unitarios de referencia sin IVA, consultados el 19 de diciembre de 2026.
 
 Las partidas de CYPE estiman costes directos. Quedan fuera las redes de
 fontanería y ventilación, las divisiones, los acabados y las adaptaciones
-accesibles. El importe de **`24.335,30 €`** en el caso tripulado con relevo
-compartido de almacén (`130` taquillas `21.450,00 €` + aparatos sanitarios
+accesibles. El importe de **`24.995,30 €`** en el caso tripulado con relevo
+compartido de almacén (`134` taquillas `22.110,00 €` + aparatos sanitarios
 `2.885,30 €`) corresponde al **escenario conservador condicionado al
-criterio estático INSST** (`n = 143`: `21` duchas, `12` inodoros, `5` urinarios
+criterio estático INSST** (`n = 144`: `21` duchas, `12` inodoros, `5` urinarios
 y `19` lavabos), coherente con [distribución en planta](distribucion-planta.md#vestuarios-espera-y-superficie);
 con la punta simultánea de ocho grupos sin solape (`paso 8`, `14 <= 16` duchas) el
 déficit se limita a mobiliario (taquillas). Ambas lecturas dependen del
@@ -1106,24 +1106,24 @@ sin presupuestar una ampliación ni dar por resueltas las maniobras de almacén.
 El [cálculo de P08](../scripts/fabricacion/calcular_costes_cierre_p08.py)
 publica `results/costes/costes-cierre-p08-v300000.json`. Para comparar
 alternativas se mantienen los cupos de entrega, `cov4`, la ingeniería base
-y diez mandos por turno. Cada clave de `/casos` combina una de las tres
+y diez mandos por turno. Cada clave de `/casos` combina una de las cuatro
 dotaciones de manutención con limpieza propia o externa.
 
 **Referencia presupuestaria cerrada.** Con transporte horizontal automatizado
-común (`18` AGV/AMR físicos: `14` activos + `4` en reserva física `N+1`), retráctiles de almacén tripuladas (`2` ENT + `2` PT + `1`
-reserva física, relevo compartido), reparto `4+3` en cigüeñal (`80` directos/turno) y limpieza externa, la estimación parcial
-cerrada en P08 es de **121.041.576,14 €/año** para **526 personas propias**
-(`/casos/tripulado_2_residuales_4_almacen_externa`, claves
-`total_eur_ano` y `plantilla_propia`; `+123.414,33 €/año` y `+4` personas frente
-a la base previa `4+2` de `120.918.161,81 €/año` y `522` personas, incluyendo
-nómina de cigüeñal `52 → 56`, plus de domingos/festivos, formación y herramienta
-de corte). Las cinco retráctiles autónomas
+común (`23` AGV/AMR físicos: `19` activos + `4` en reserva física `N+1`), retráctiles de almacén tripuladas (`4` activas + `1`
+reserva física, relevo compartido), tres conductores residuales, reparto `4+3` en cigüeñal (`80` directos/turno) y limpieza externa, la estimación parcial
+cerrada en P08 es de **121.261.167,81 €/año** para **530 personas propias**
+(`/casos/tripulado_3_residuales_4_almacen_externa`, claves
+`total_eur_ano` y `plantilla_propia`). El tercer conductor residual, necesario
+por el [intercambio de vacíos en los muelles](dimensionado-plantilla.md#dos-frente-a-tres-conductores),
+suma `+123.151,06 €/año` y `+4` personas frente al caso con dos: nómina,
+amortización de la contrapesada (`20.400 €`), plus de domingos y festivos y
+formación. Las cinco retráctiles autónomas
 (`ALM_5N_RETRACTIL`) quedan como alternativa sin cotización por no haberse
-consultado a fabricantes; los umbrales de sobrecoste de P05 (`6.009.874 €` con
-dos conductores residuales / `4.816.246 €` con tres) se conservan como
+consultado a fabricantes; el umbral de sobrecoste de P05 (`6.009.874 €`) se conserva como
 criterio de viabilidad futura. En el caso tripulado el recorrido entre
 almacenes cabe en el relevo, aunque un único relevista no cubre los cuatro
-titulares. La limpieza externa presenta menor coste central en las tres
+titulares. La limpieza externa presenta menor coste central en las cuatro
 comparaciones, condicionado al alcance contractual real de la contrata (no
 consultado a proveedores). El [ensayo de plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 evalúa el taller con suministro disponible: las doce trayectorias con
@@ -1173,20 +1173,20 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
 
 **Alcance explícito de costes (qué entra, qué es informativo y qué queda fuera sin coste cero).**
 
-- *Incluido en el total P08 (`121.041.576,14 €/año`, `526` personas propias):*
+- *Incluido en el total P08 (`121.261.167,81 €/año`, `530` personas propias):*
   preformas con cupos de cierre, laboral de taller (`cov4`, con reparto `4+3` en
   cigüeñal y `80` directos/turno), relevistas de
   pausa, `10` mandos/turno, ingeniería base (`16`), servicios diurnos (`12`) y
   limpieza externa, energía parcial, fábrica/maquinaria/estanterías/flota
-  común + `5` retráctiles tripuladas, mantenimiento externo/consumibles y
+  común + `5` retráctiles tripuladas y la tercera contrapesada, mantenimiento externo/consumibles y
   complementos (garita 24 h, formación anual ajustada, plus de domingos y festivos, recambios, herramienta,
-  retirada de baños, calibración y energía restante estimada; base de complementos `2.298.960,02 €/año`).
+  retirada de baños, calibración y energía restante estimada; base de complementos `2.306.930,83 €/año`).
 - *Referencias públicas informativas y sensibilidades (no sumadas al total):*
   energía por ciclo VDI 2198/Eurostat (`~0,22–0,23 €/h` autónoma frente a
   `~0,46–0,68 €/h` tripulada en banda IC `X_VAT`), catering de visitas
   (`5,00–7,50 €/persona`), prevención especializada
-  (`prevencion_externa_sensibilidad_eur_ano`, `65.644,80 €/año`), equipamiento
-  adicional de `SUP-08`/P07 sin amortizar (`24.335,30 €` en tripulado),
+  (`prevencion_externa_sensibilidad_eur_ano`, `66.144,00 €/año`), equipamiento
+  adicional de `SUP-08`/P07 sin amortizar (`24.995,30 €` en tripulado),
   **dos plumas giratorias de columna de `250 kg` con polipasto eléctrico para
   `OP-30/40/50`** (orden de magnitud Nivel 3: **`17.734,00 €`** sin IVA de
   inversión base, **`2.128,08 €/año`** al `12 %` LIS, a partir de
@@ -1194,16 +1194,22 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   por una pluma Vetter de `250 kg` y brazo de `3,895 m`; faltan el sobrecoste
   por mayor altura de columna y alcance de `5,0 m`, el montaje/anclaje en solera
   y la confirmación del peso de la fresa por el fabricante), **existencias
-  adicionales de preformas en `ALM-ENT`** tras el traslado en principio de
-  vacíos a `ALM-PT` (`118.000–157.000 €` para la estimación inicial de `30–40`
-  bastidores/familia; cubrir ambos cortes de `48 h` sin pérdida requeriría
-  `~114` bastidores/familia, orden de magnitud **`~448.000 €`** a precios base,
-  o `~123` bajo `S4`, pendiente de recalcular el balance de reposición y la
-  carga de retráctiles), formación inicial única y carga temporal de arranque de ingeniería.
+  adicionales de preformas en `ALM-ENT`** tras el traslado de vacíos a `ALM-PT`
+  (`traslado-vacios-alm-pt-u45.json#/reposicion`, valor de inmovilizado sin
+  bastidores metálicos ni gasto anual: **`649.103,64 €`** para el reparto
+  **adoptado** de `184` bastidores adicionales de culata / `193` de tapa / `134`
+  de cigüeñal que cubre dos cortes de `48 h` en cualquier fecha con cero pérdida;
+  como contraste, `105` bastidores/familia costaban `412.738,20 €` solo para
+  `j30`/`j200`; el carril de retorno en `OP-IN` y las `1+3` retráctiles no
+  añaden más equipos ni nómina que el tercer conductor residual ya incluido),
+  formación inicial única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
   y cunas específicas de culata, implantación/obra/integración específica P06,
-  mantenimiento diferencial AGV frente a tripulada, renovaciones e integración
+  mantenimiento diferencial AGV frente a tripulada, preventivo y ruedas de la
+  tercera contrapesada, señalización, defensas y acondicionamiento del carril de
+  vacíos de `OP-IN` y bastidores metálicos adicionales (sin tarifa pública
+  comparable), renovaciones e integración
   WMS/MES, salarios de mercado de ingeniería y dirección, alcance contractual
   real de la contrata de limpieza y evaluaciones/modalidad preventiva
   definitiva del taller.
@@ -1211,7 +1217,7 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   mixta de relevistas (`201.046 €/año`) y las `+4` personas de reserva de
   mandos (`129.462 €/año`) para bajar los huecos por debajo del `5 %` quedan
   documentadas como opciones de refuerzo/sensibilidad fuera de la nómina base
-  cerrada de P08 (`526` personas propias; `505` en la alternativa automática no
+  cerrada de P08 (`530` personas propias; `509` en la alternativa automática no
   adoptada).
 
 **Inversión y arranque.** `dotacion_p07_inversion_eur` recoge el equipamiento
@@ -1295,7 +1301,7 @@ lo que no tiene precio público figura como exclusión sin coste cero y no queda
    Cuenca (`2025–2028`) y cotización TGSS `2026` para la dotación operativa
    de comparación (`88` puestos/turno en `5.640 h/año`, `79` directos trazados
    por familia y `9` indirectos en bolsa de planta), cerrando el corte
-   de mantenimiento propio frente a las `4.844,0 h/año` fuera de turno
+   de mantenimiento propio frente a las `4.944,0 h/año` fuera de turno
    (valoradas en `4.4`).
 4. **Bloque 4.2a — Maquinaria CNC general:** base de 52 máquinas, con la reserva `OP-20-RES`, y complementos de Nivel 3 conciliados. El puente queda fuera del total parcial.
 5. **Bloque 4.3 — Estanterías y manutención interna:** **cerrado** (`2026-12-12`) como base parcial de Nivel 3. Lo que no tiene tarifa pública queda fuera del total y no sigue abierto. El parque tripulado físico no está dimensionado en el dato dueño, así que no se resta ni se deja pendiente. El saldo parcial no acredita la rentabilidad de la automatización.
@@ -1305,7 +1311,7 @@ lo que no tiene precio público figura como exclusión sin coste cero y no queda
    calefacción OP-80 y secado CUL-03 suman `1.144,111 MWh/año` y
    `186.604,55 €/año` con banda IC `X_VAT`. El resto de cargas se estima en
    los [costes complementarios](#costes-complementarios-del-cierre).
-8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** estimación anual de Nivel 3 para los 104 activos del plan preventivo, una cesta parcial de reposición y la calibración del rugosímetro. No se imputan horas de preventivo a los diez auxiliares sin tiempos asignados.
+8. **Bloque 4.4 — Mantenimiento externo, repuestos y consumibles:** estimación anual de Nivel 3 para los 109 activos del plan preventivo, una cesta parcial de reposición y la calibración del rugosímetro. No se imputan horas de preventivo a los diez auxiliares sin tiempos asignados.
 9. **Eje operativo — Proceso y consolidación (`V300000`):** **completado**
    en [`calcular_costes_consolidados.py`](../scripts/fabricacion/calcular_costes_consolidados.py)
    (`results/costes/costes-consolidados-v300000.json`). Los totales por bloque

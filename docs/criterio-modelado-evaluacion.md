@@ -246,13 +246,18 @@ digital al no haberse consultado a fabricantes.
 El [contraste](../scripts/simulacion/contrastar_manutencion_comercial_iu.py) vigente
 cubre solo `U-45`. La comparación con `I-45` es un registro cerrado. Ambos grafos
 usaron el mismo parque, takt nominal, perfil `dedicado_86` y unidades de
-transferencia de 4, 12 o 36 piezas. Cada misión toma 15 s de recogida y otros
-15 s de depósito, con ida cargada y retorno a `1,5 m/s`. El destino se reserva
-antes de ocupar el medio.
+transferencia de 4, 12 o 36 piezas, con `15 s` de recogida y otros `15 s` de
+depósito por misión. El contraste vigente toma `40 s` y deposita en `30 s` con los
+AGV de taller, los máximos de la ficha del MiR1200
+([intralogística](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)),
+y conserva `15 s` en el eje térmico. La ida va cargada y el retorno a `1,5 m/s`.
+El destino se reserva antes de ocupar el medio.
 
-- Ambos layouts operan sin bloqueo nominal con 13 pares totales en base
-  o 12 en mínima, incluidos los seis locales de culata.
-- `U-45` usa `3+3+1` pares de línea en base. Las cuatro plazas de `WIP-CIG-1`
+- En el registro cerrado, ambos layouts operaban sin bloqueo nominal con 13 pares
+  totales en base o 12 en mínima, incluidos los seis locales de culata. Con los
+  tiempos de ficha, `U-45` necesita `16` en base y en mínima
+  (`#/layouts/U-45/flota_total_con_cul01_local`).
+- `U-45` usa `4+5+1` pares de línea en base (`#/layouts/U-45/flota_base_85`). Las cuatro plazas de `WIP-CIG-1`
   acotan el atraso ante el paro de `OP-20`. Tres cestas en `WIP-CIG-2B`
   eliminan la espera por destino en `G-07` que aparece con dos.
 - Las cinco paradas se ensayan por separado. El conflicto dinámico entre
@@ -318,7 +323,7 @@ caudal sostenido y de la recuperación tras avería.
   pausa sin liberar antes el recurso ni repetir el viaje. Siguen contando
   carga, descarga, preparación, control y desplazamientos. Los dos puestos
   de lavado conservan su dotación sin retirar a nadie de producción de culata.
-- **Manutención.** Flota comercial `3 Al + 3 Fe + 1 térmico`, lotes, retornos
+- **Manutención.** Flota comercial `4 Al + 5 Fe + 1 térmico`, lotes, retornos
   y plazas finitas del contraste comercial. Los seis enlaces de `CUL-01`
   operan en `pool` de seis vehículos con cunas `2 pz`/`4 pz`, tres plazas por
   extremo `ESP-*` y existencias finitas de soportes (`8/19/18`) verificadas en
@@ -329,7 +334,7 @@ caudal sostenido y de la recuperación tras avería.
   campaña larga y `CV = 0,05`. El modelo del cierre anual distingue además la
   cola común de tres polivalentes de la cobertura efectiva por especialidad
   (`mec`, `elec`, `poli`, reparto `70/30`) y el preventivo interno L–V
-  (`4.148,5 h/año` en `cobertura-turno-u45.json`). La máquina reanuda la
+  (`4.223,5 h/año` en `cobertura-turno-u45.json`). La máquina reanuda la
   fase que se interrumpió y el desplazamiento de ida y vuelta consume tiempo
   de correctivo salvo en la lectura contractual equivalente.
 - **Laboratorio.** Un técnico y un equipo por tipo, con extracción Al y Fe
@@ -871,11 +876,13 @@ reserva de flujo, con un margen de criterio de `0,58 h`
 (`/trayectorias/desabastecimiento`, clave con `+`); con oleadas faltaban
 `0,8 h`. Los 36 h y 25 h de admisión equivalen a unas 60 y 48 h sin camiones. Con las
 puertas compartidas, la reposición por consumo real y las colas de la semilla crítica, el
-balance da hasta `42,7` y `27,1 h`
+balance da hasta `42,5` y `28,2 h`
 (`reposicion-colas-criticas-u45.json#/recuperacion_dos_puertas`). El exceso de
-`6,7 h` en el corte de 60 h cabe en su margen mínimo de `12,2 h`. El de `2,1 h` por
-corte en los dos de 48 h **no cabe** en `0,58 h`, así que dos cortes de 48 h en el mismo año
-quedan sin cubrir. La cuenta suma la peor cola de una semilla y el menor margen de otra. El
+`6,5 h` en el corte de 60 h cabe en su margen mínimo de `12,2 h`. El de `3,2 h` por
+corte en los dos de 48 h **no cabe** en `0,58 h`, así que sin más existencias dos cortes de
+48 h en el mismo año quedan sin cubrir. Los cubren las
+[existencias adicionales adoptadas](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
+si están separados al menos `15` jornadas. La cuenta suma la peor cola de una semilla y el menor margen de otra. El
 caso de dos cortes se ensaya solo en la combinación con menor margen tras el corte de j30 (reparto mecánico del 100 %, semilla `20261132`). Usar el
 retraso real por pieza en vez de emparejar entradas y salidas ordenadas no
 cambia las conclusiones de esos ocho casos. Las
@@ -1105,7 +1112,7 @@ superar las `20,9 h` de cota semanal.
     el contraste emparejado confirma causalmente la consolidación de **`4+3`**
     (ya incorporada a [`reparto_u45.py`](../scripts/plantilla/reparto_u45.py) y
     al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000):
-    `121.041.576,14 €/año` y `526` personas propias).
+    `121.261.167,81 €/año` y `530` personas propias).
 - **Límites del ensayo:** (1) en los 22 años iniciales sin `crn_por_rol`, los
   sorteos de otros roles no quedaban emparejados entre `3+3` y `4+3` (resuelto en
   `#/contraste_crn`, donde el peor resto de `4+3` sube de `1,11` a `6,18 h`); (2) en
@@ -1247,7 +1254,7 @@ operativos propios del plan, sin fuente externa publicada.
 | Corte eléctrico | Coordinador de turno + Mantenimiento + Calidad | Respaldo SAI inmediato (`0 s`); evaluación de lotes térmicos antes de reanudar | Proteger primero controles CNC/PLC/servidores/`SUP-03`, refrigeración y descarga segura de `OP-70`, control/registro térmico de `OP-80` y seguridad/PCI (`OP-90` CBN). Retener piezas templadas sin revenir y cestas interrumpidas; recuperar en el orden fijado en [protección eléctrica](inventario-equipos-comerciales.md#protección-ante-corte-eléctrico-y-orden-de-recuperación). Al `98 %`, un corte de `1 h` libera cupos (`17,65 h`) pero no cubre además la cota semanal completa (`−3,25 h`). |
 | Fallo de fluidos (`SUP-05-06`) | Coordinador de turno + Mantenimiento + Calidad | Aislamiento inmediato del circuito afectado (`≤ 30 min`) | Proteger las líneas no afectadas mediante los **tres circuitos separados** (taladrina Al, taladrina Fe, aceite CBN; con aislamiento por ramal entre `CUL-01` y `TAP-01` si se exige independencia en aluminio). Detener solo el circuito averiado, contener fugas/contaminación y verificar calidad/limpieza al reanudar. |
 | Falta de personal (bajas puntuales o causa común) | Coordinador de turno + RR. HH. / Mandos | Reasignación al inicio del turno (`≤ 15 min`); escalado si persiste `> 1` turno | Proteger las estaciones cuello y seguridad térmica (`OP-20/60/110` nunca `< 3` presentes; `OP-70/80/90` solo personal habilitado). Aplicar reservas del rol, cesiones con **competencia verificada** y relevistas habilitados bajo el reparto `4+3` seleccionado ([plantilla](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia)); si no se cubre la admisión, priorizar la familia más atrasada frente al cupo sin incumplir jornada. |
-| Falta de preformas / corte de proveedores | Planificación + Compras + Coordinador de turno | Aviso inmediato al detectar retraso; distinguir avería propia con envíos firmes (`24–48 h`) de corte de suministro | Proteger el flujo continuo con `ALM-ENT` y la reserva de cliente (`325` bastidores/familia en `ALM-PT`). En averías propias cubiertas (`OP-20`, `TAP-03` con respaldo), lo firme de `24–48 h` se absorbe en patio/esperas y `ALM-ENT`. Ante dos cortes de suministro de `48 h`, la planta actual no los cubre y queda activado en principio el traslado de vacíos a `ALM-PT`, pendiente de balance conjunto ([regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)). |
+| Falta de preformas / corte de proveedores | Planificación + Compras + Coordinador de turno | Aviso inmediato al detectar retraso; distinguir avería propia con envíos firmes (`24–48 h`) de corte de suministro | Proteger el flujo continuo con `ALM-ENT` y la reserva de cliente (`325` bastidores/familia en `ALM-PT`). En averías propias cubiertas (`OP-20`, `TAP-03` con respaldo), lo firme de `24–48 h` se absorbe en patio/esperas y `ALM-ENT`. Las existencias adicionales adoptadas cubren dos cortes de suministro de `48 h` separados al menos `15` jornadas, con un máximo de `390` bastidores al día tras cada corte ([regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)). |
 
 **Pruebas y revisión periódica (IATF 16949 §6.1.2.3):** el plan debe **probarse
 periódicamente** (conmutación semanal de `OP-20-RES`, pruebas del compresor de
