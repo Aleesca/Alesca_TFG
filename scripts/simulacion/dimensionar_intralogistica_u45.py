@@ -5,6 +5,7 @@ Publica `data/fabricacion/resultados/intralogistica-automatizada-u45.json` en SQ
 
 from __future__ import annotations
 
+import functools
 import heapq
 import math
 import random
@@ -28,14 +29,17 @@ from _encaje_iu_grafo import (
 from comprobar_jornada_muelles_u45 import citas_dia, comprobar
 from contrastar_manutencion_comercial_iu import (
     DEPOSITO_AGV_S,
+    DISPONIBILIDAD_TEC_BASE,
     ENFRIAMIENTO_BASE_S,
     MANIOBRA_S,
     PUESTOS,
     RECOGIDA_AGV_S,
+    TOPE_OCUPACION_BASE,
     WIP_COM,
     _capacidad_wip,
     _configuracion_comercial,
     _parametros_layout,
+    marcha_agv_s,
 )
 from motor_manutencion import MotorManutencion, Tramo
 from simulacion_determinista import simulacion_determinista as det
@@ -47,21 +51,19 @@ DESTINO = "data/fabricacion/resultados/intralogistica-automatizada-u45.json"
 
 ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 ENCAJE_ESPACIAL = "data/distribucion-planta/resultados/encaje-espacial-iu.json"
-CONTRASTE_MANUT = "data/fabricacion/resultados/contraste-manutencion-comercial-iu.json"
 REPARTO_LOCAL = "data/distribucion-planta/resultados/reparto-local-culata.json"
 DIMENSIONADO = "data/fabricacion/resultados/balance-tapa.json"
 RENDIMIENTO = "data/fabricacion/fuentes/rendimiento-produccion.json"
 METODO_SUP03 = "data/fabricacion/resultados/metodo-humano-sup03.json"
 ALMACENAMIENTO_PRELIM = "data/emplazamiento/almacenamiento-preliminar.json"
 RESERVA_CIERRE = "data/emplazamiento/resultados/reserva-cierre.json"
+TRAFICO = "data/distribucion-planta/resultados/trafico-dinamico-u45.json"
 
 VELOCIDAD_NAVE_M_S = 1.5
 VELOCIDAD_PASILLO_5N_M_S = 1.2
 TIEMPO_CICLO_VERTICAL_5N_S = 40.0
 
 OPORTUNIDAD_CARGA_BASE = 0.10
-DISPONIBILIDAD_TEC_BASE = 0.98
-TOPE_OCUPACION_BASE = 0.85
 
 HORAS_MUELLES_IN_TRUCK_MIN = 55.0
 HORAS_MUELLES_OUT_TRUCK_MIN = 45.0
@@ -70,9 +72,8 @@ P_AND_D_HUECOS_NIVEL1_POR_ALMACEN = 4
 RETARDO_ACTIVACION_5N_110M_S = 120.0
 BOLSA_APOYO_SENS_H = 1500.0
 
-# AGV de aluminio para devolver a OP-IN los vacíos de preforma, que no están en la matriz O-D
-# (lo comprueba el tráfico dinámico).
-AL_RETORNO_VACIOS_PREFORMA = 1
+# Pares de línea del antecedente tripulado, del contraste con 15 s por toma y depósito.
+ANTECEDENTE_PARES_LINEA = 13
 
 PREVENTIVO_MANUT_LV_H_UD = 15.0
 PREVENTIVO_MANUT_FUERA_H_UD = 20.0
@@ -156,10 +157,18 @@ def _activos_por_formula(
     return max(minimo, math.ceil(eq / factor))
 
 
+@functools.cache
+def _carga_vacios_preforma() -> dict[str, float]:
+    """Carga que añade a cada subflota de taller devolver a OP-IN los vacíos de preforma.
+
+    No está en la matriz O-D: la mide el tráfico dinámico sobre sus rutas, y no depende de la flota.
+    """
+    return datos.load(TRAFICO, pointer="/retorno_vacios_preforma/carga_vacios_eq")
+
+
 def _activos_subflota(sid: str, eq: float, carga_pct: float, disp: float, **opciones) -> int:
-    """Activos por fórmula de una subflota; la de aluminio suma la devolución de vacíos de preforma."""
-    extra = AL_RETORNO_VACIOS_PREFORMA if sid == "TALLER_AL_HORIZ" else 0
-    return _activos_por_formula(eq, carga_pct, disp, **opciones) + extra
+    """Activos por fórmula de una subflota con la devolución de vacíos de preforma."""
+    return _activos_por_formula(eq + _carga_vacios_preforma().get(sid, 0.0), carga_pct, disp, **opciones)
 
 
 def _mapear_nodo_u45(nodo: str, es_origen: bool, flujo_id: str) -> str:
@@ -167,6 +176,11 @@ def _mapear_nodo_u45(nodo: str, es_origen: bool, flujo_id: str) -> str:
     if nodo == "CUL-01":
         return "CUL-01-CIERRES" if (es_origen and flujo_id != "W-01") else "CUL-01-BRUTO"
     return nodo
+
+
+def ciclo_taller_s(d_ida: float, d_ret: float, velocidad: float = VELOCIDAD_NAVE_M_S) -> float:
+    """Ciclo de un AGV de taller: marcha de ida y de vuelta, toma y depósito."""
+    return marcha_agv_s(d_ida, velocidad) + marcha_agv_s(d_ret, velocidad) + RECOGIDA_AGV_S + DEPOSITO_AGV_S
 
 
 def _medir_flujos_u45(
@@ -190,8 +204,11 @@ def _medir_flujos_u45(
         d_u45 = _mapear_nodo_u45(fila["destino"], False, fid)
         d_ida = round(float(dist_fn(o_u45, d_u45)), 2)
         d_ret = round(float(dist_fn(d_u45, o_u45)), 2)
-        extremos_s = RECOGIDA_AGV_S + DEPOSITO_AGV_S if fid in FLUJOS_TALLER else 2.0 * maniobra_s
-        t_ciclo = round((d_ida + d_ret) / VELOCIDAD_NAVE_M_S + extremos_s, 3)
+        if fid in FLUJOS_TALLER:
+            t_ciclo = ciclo_taller_s(d_ida, d_ret)
+        else:
+            t_ciclo = (d_ida + d_ret) / VELOCIDAD_NAVE_M_S + 2.0 * maniobra_s
+        t_ciclo = round(t_ciclo, 3)
         viajes = fila["viajes_anuales"]
         if isinstance(viajes, int) and viajes > 0:
             horas = round(viajes * t_ciclo / 3600.0, 2)
@@ -1099,7 +1116,7 @@ def _analizar_corredores_y_opcion_op_in(
         ("Fe_CIG", "WIP-CIG-1", "OP-140"),
     ):
         d_m = round(float(dist_fn(ori, dst)), 2)
-        t_c = round((2.0 * d_m) / VELOCIDAD_NAVE_M_S + RECOGIDA_AGV_S + DEPOSITO_AGV_S, 2)
+        t_c = round(ciclo_taller_s(d_m, d_m), 2)
         h_ano = round(bast_in_fam * t_c / 3600.0, 2)
         retorno_interior[clave] = {
             "tramo": f"{ori} -> {dst}",
@@ -1642,7 +1659,7 @@ def _construir_especificaciones(
         ),
         SubflotaSpec(
             id="TALLER_FE_HORIZ",
-            activos=_activos_por_formula(eq_fe, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE),
+            activos=_activos_subflota("TALLER_FE_HORIZ", eq_fe, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE),
             standby=1,
             carga_ciclo_eq=eq_fe,
             viajes_anuales=v_fe,
@@ -1740,7 +1757,6 @@ def _evaluar_residual_tripulado(
     reconciliacion_calidad: dict,
     apertura_h: float,
     dias_laborables: int,
-    flota_linea_ant: int,
 ) -> dict:
     """Cuantifica operación tripulada residual por simultaneidad, sin doble conteo de S-01/S-02 ni 1.500 h."""
     por_id = {f["id"]: f for f in flujos_medidos}
@@ -1756,7 +1772,7 @@ def _evaluar_residual_tripulado(
     h_muelle_out_ano = round(dias_laborables * n_out_dia * HORAS_MUELLES_OUT_TRUCK_MIN / 60.0, 2)
     h_residuos_cuant = round(sum(por_id[k]["horas_anuales"] for k in ("W-01", "W-02", "W-03A")), 2)
     viajes_residuos_cuant = sum(por_id[k]["viajes_anuales"] for k in ("W-01", "W-02", "W-03A"))
-    ant_tripulado = flota_linea_ant + 3
+    ant_tripulado = ANTECEDENTE_PARES_LINEA + 3
 
     return {
         "dotacion_residual_base_por_turno": 2,
@@ -1918,7 +1934,9 @@ def _construir_sensibilidades(
     ) + _activos_por_formula(
         al_band_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
     )
-    fe_sep_act = _activos_por_formula(fe_bast_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE) + _activos_por_formula(
+    fe_sep_act = _activos_subflota(
+        "TALLER_FE_HORIZ", fe_bast_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
+    ) + _activos_por_formula(
         fe_band_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
     )
 
@@ -2035,7 +2053,6 @@ def calcular() -> dict:
     """Calcula el dimensionado completo de la intralogística automatizada en U-45-COM."""
     encaje_com = datos.load(ENCAJE_COMERCIAL)
     encaje_esp = datos.load(ENCAJE_ESPACIAL)
-    contraste_manut = datos.load(CONTRASTE_MANUT)
     reparto_local = datos.load(REPARTO_LOCAL)
     dim = datos.load(DIMENSIONADO)
     rend = datos.load(RENDIMIENTO)["modelo_estadistico"]
@@ -2091,11 +2108,8 @@ def calcular() -> dict:
     )
     contraste_nucleo = _verificar_motor_manutencion_u45(encaje_com, matriz_od, specs)
     reconciliacion_calidad = _reconciliar_calidad_sup03(encaje_com, sup03, apertura_h)
-    flota_linea_ant = int(
-        contraste_manut["layouts"]["U-45"]["flota_total_con_cul01_local"]["flota_base_total"]
-    )
     residual = _evaluar_residual_tripulado(
-        flujos_medidos, reconciliacion_calidad, apertura_h, dias_laborables, flota_linea_ant
+        flujos_medidos, reconciliacion_calidad, apertura_h, dias_laborables
     )
     sensibilidades = _construir_sensibilidades(
         specs,
@@ -2175,7 +2189,7 @@ def calcular() -> dict:
             "conductores_tripulados_residuales_por_turno": residual["dotacion_residual_base_por_turno"],
             "equipos_tripulados_residuales_en_servicio": residual["dotacion_residual_base_por_turno"],
             "medios_fisicos_totales_mantenimiento_preventivo": medios_mant_tot,
-            "antecedente_linea_tripulado_pares": flota_linea_ant,
+            "antecedente_linea_tripulado_pares": ANTECEDENTE_PARES_LINEA,
             "antecedente_conductores_turno_tripulado": residual[
                 "contraste_frente_a_escenario_tripulado_anterior"
             ]["conductores_turno_tripulado_anterior"],
