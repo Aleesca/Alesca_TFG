@@ -63,9 +63,10 @@ CON_VACIO = ("L-04", "L-05", "L-06")
 ENTRADA_PREFORMA = ("L-01", "L-02", "L-03A", "L-03B")
 ENCADENADO = "L-02"
 ENCADENABLES = ("L-04", "L-05")
-# Bastidores de preforma sin mecanizar que mueve la subflota de fundición, sin y con portapiezas vacíos.
+# Bastidores de preforma sin mecanizar que mueve la subflota de fundición.
 CEDIDOS_A_FE = ("L-01",)
-CEDIDOS_CON_PORTAPIEZAS = ("L-01", "L-02")
+# Activos de aluminio con el circuito de portapiezas vacíos. Con ellos L-01 vuelve a su subflota.
+AL_CON_PORTAPIEZAS = 4
 
 
 class Red:
@@ -382,9 +383,9 @@ def carga_con_vacios(red, f, llenos=1.0):
     """Carga equivalente de las subflotas de taller con el retorno de vacíos y activos que pide el criterio de flota.
 
     ``llenos`` multiplica las entradas de preforma (recogida y ubicación) durante una recuperación. Los
-    traslados de más no tienen un vacío con el que encadenarse. Las velocidades mínimas son las que deben
-    mantener los AGV, solo dentro de las calles de OP-IN o en toda la nave, para que basten los activos
-    actuales. La de toda la nave es conservadora: cuenta como desplazamiento toda la carga que cambia.
+    traslados de más no tienen un vacío con el que encadenarse. Las velocidades mínimas son las medias que deben
+    mantener los AGV, solo dentro de las calles de OP-IN o en toda la nave, para que basten los activos. La
+    maniobra máxima es el tiempo medio de cada toma o depósito que admiten.
     """
     tabla = {s["id"]: s for s in datos.load(INTRA, pointer="/subflotas_agv_amr")}
     base = {sub: s["carga_ciclos_rjeb_eq"] for sub, s in tabla.items()}
@@ -395,7 +396,7 @@ def carga_con_vacios(red, f, llenos=1.0):
     def cargas(ceder=(), portapiezas=False, **opciones):
         lista = f["base"] + (f["portapiezas"] if portapiezas else [])
         grupos = grupos_de(lista, ceder)
-        carga, metros = defaultdict(float), defaultdict(float)
+        carga, metros, nave = defaultdict(float), defaultdict(float), defaultdict(float)
         rutas = rutas_de(red, lista, **opciones)
         sueltas = rutas_de(red, lista, vacios=True)
         for fid, g in grupos.items():
@@ -405,39 +406,45 @@ def carga_con_vacios(red, f, llenos=1.0):
             for n, tramos in ((normales, rutas.get(fid)), (extra, sueltas[fid])):
                 if n:
                     carga[sub] += n * ventanas_ruta(red, tramos, "alterno")[1] / segundos
+                    nave[sub] += n * sum(math.dist(*par) for nodos, _ in tramos for par in pairwise(nodos))
             if fid in CON_VACIO:
                 metros[sub] += 2 * viajes[fid] * op_in.entrada_media_carril_m()
             elif origen[fid] == op_in.OP_IN:
                 metros[sub] += 2 * (viajes[fid] + extra) * op_in.entrada_media_llenos_m()
-        return carga, metros
+        return carga, metros, nave
 
     factor = des._factor_capacidad(des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE)
     subflotas = ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ")
-    referencia, _ = cargas()
-    maniobras = {sub: tabla[sub]["viajes_anuales"] * 2 * MANIOBRA_S / segundos for sub in subflotas}
+    referencia, _, nave_ref = cargas()
+    nave_base = {
+        sub: (base[sub] * segundos - 2 * MANIOBRA_S * tabla[sub]["viajes_anuales"]) * VELOCIDAD for sub in subflotas
+    }
+
+    def minima(recorrido_m, holgura_s):
+        return round(recorrido_m / (recorrido_m / VELOCIDAD + holgura_s), 2) if holgura_s >= 0 else None
+
     salida = {"limite_eq": {sub: round(f["activos"][sub] * factor, 4) for sub in subflotas}}
     for nombre, opciones in {
         "sin_encadenar": {},
         "encadenado": {"encadenar": True},
         "reparto_sin_encadenar": {"ceder": CEDIDOS_A_FE},
         "reparto": {"ceder": CEDIDOS_A_FE, "encadenar": True},
-        "reparto_con_portapiezas": {"ceder": CEDIDOS_CON_PORTAPIEZAS, "portapiezas": True},
-        "portapiezas_sin_ceder_l02": {"ceder": CEDIDOS_A_FE, "encadenar": True, "portapiezas": True},
+        "portapiezas_con_4_al": {"portapiezas": True},
     }.items():
-        nuevas, metros = cargas(vacios=True, **opciones)
+        nuevas, metros, nave = cargas(vacios=True, **opciones)
+        activos = f["activos"] | ({subflotas[0]: AL_CON_PORTAPIEZAS} if "portapiezas" in opciones else {})
         salida[nombre] = {}
         for sub in subflotas:
             eq = base[sub] + nuevas[sub] - referencia[sub]
-            holgura_s = (f["activos"][sub] * factor - eq) * segundos
+            holgura_s = (activos[sub] * factor - eq) * segundos
+            recorrido_m = nave_base[sub] + nave[sub] - nave_ref[sub] + metros[sub]
+            maniobras = (eq * segundos - recorrido_m / VELOCIDAD) / MANIOBRA_S
             salida[nombre][sub] = {
                 "carga_eq": round(eq, 4),
                 "activos_necesarios": des._activos_por_formula(eq, des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE),
-                "velocidad_minima_en_calles_m_s": round(metros[sub] / (metros[sub] / VELOCIDAD + holgura_s), 2)
-                if holgura_s >= 0
-                else None,
-                "velocidad_minima_en_nave_m_s": round(
-                    VELOCIDAD * (eq - maniobras[sub]) / (f["activos"][sub] * factor - maniobras[sub]), 2
-                ),
+                "velocidad_minima_en_calles_m_s": minima(metros[sub], holgura_s),
+                "velocidad_minima_en_nave_m_s": minima(recorrido_m, holgura_s),
+                "maniobra_maxima_s": round(MANIOBRA_S + holgura_s / maniobras, 1),
             }
     return salida
 
@@ -470,7 +477,7 @@ def calcular():
         p: round(red.ancho[p] - BANDA_PEATONAL_M - ANCHO_DOS_VEHICULOS_M, 2)
         for p in sorted(red.points)
     }
-    completo = {"portapiezas": True, "relevos": True, "w03b": True, "al": 4}
+    completo = {"portapiezas": True, "relevos": True, "w03b": True, "al": AL_CON_PORTAPIEZAS}
     casos = {
         f"{modo}_od": {"modo": modo} for modo in ("paralelo", "alterno", "exclusivo")
     } | {
@@ -485,9 +492,7 @@ def calcular():
         "alterno_vacios_encadenados_al3": {"modo": "alterno", "vacios": True, "encadenar": True},
         "alterno_vacios_reparto": {"modo": "alterno", "vacios": True, "encadenar": True, "ceder": CEDIDOS_A_FE},
         "alterno_vacios_reparto_sin_encadenar": {"modo": "alterno", "vacios": True, "ceder": CEDIDOS_A_FE},
-        "alterno_vacios_reparto_completo_al3": {
-            "modo": "alterno", "vacios": True, "ceder": CEDIDOS_CON_PORTAPIEZAS, **completo, "al": 3
-        },
+        "alterno_vacios_completo_al4": {"modo": "alterno", "vacios": True, **completo},
     }
     personas, paseos, _ = peatones_cruce(red)
     return {

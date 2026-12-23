@@ -232,11 +232,12 @@ min del cambio de turno. Resultados (`escenarios/*`):
 - **Portapiezas vacíos y cota W-03B (comparación homogénea en paso alterno).**
   Con el mismo modo de circulación, `TALLER_AL_HORIZ` pasa de **`77,95 %`**
   (`alterno_od`) a **`86,80 %`** con 3 activos (`alterno_portapiezas_al3`,
-  supera el tope del 85 %); con 4 activos bajaría a **`65,18 %`**
+  supera el tope del 85 %), y baja a **`65,18 %`** con 4 activos
   (`alterno_portapiezas_al4`) y **`65,70 %`** en el escenario completo
   (`alterno_completo_al4`), mientras `TRUNK-SEP-FE` pasa de una presencia de
-  vehículos del `32,91 %` al `47,36 %` del horizonte. El 4.º activo se evita
-  repartiendo viajes con la subflota Fe, como se explica a continuación.
+  vehículos del `32,91 %` al `47,36 %` del horizonte. El **4.º activo de
+  aluminio es condicional** a incorporar el circuito de retorno de portapiezas
+  vacíos; no modifica la flota base de 3 activos ni P08.
 - **Retorno de vacíos de preforma a la cabecera Este de `OP-IN`
   (`retorno_vacios_preforma`).** El vacío vuelve en el mismo viaje que repartió
   el lleno, por `TRUNK-MID1` y sin usar el paso de carretilla de `2,0 m`. Si el
@@ -249,10 +250,10 @@ min del cambio de turno. Resultados (`escenarios/*`):
   comprar un `4.º` AGV de aluminio (`137.025 €`). Al queda en `2,281` y Fe en `3,113` de
   `3,332` (`#/reparto`), y la flota basta también:
   - sin encadenar (`2,350` en Al), así que encadenar es preferible pero no obligatorio;
-  - con los AGV a `0,25 m/s` dentro de las calles de `OP-IN`, o a `1,33 m/s` en toda la nave
-    en lugar de los `1,5 m/s` supuestos;
+  - con los AGV a `0,25 m/s` dentro de las calles de `OP-IN`, o a `1,33 m/s` de media en
+    toda la nave en lugar de los `1,5 m/s` supuestos;
   - en la recuperación a `390` bastidores al día, con `2,309` y `3,193` y al menos
-    `0,39 m/s` en calle o `1,39 m/s` en toda la nave; devolver a `OP-IN` los vacíos guardados en `5N` suma `0,05`
+    `0,39 m/s` en calle o `1,38 m/s` de media en toda la nave; devolver a `OP-IN` los vacíos guardados en `5N` suma `0,05`
     a Al (`salvaguardas-retractiles-u45.json#/flota_en_recuperacion`).
 
   El reparto no mezcla materiales: el AGV solo toca la base de un bastidor de preforma
@@ -266,14 +267,24 @@ min del cambio de turno. Resultados (`escenarios/*`):
   `78,80 %` (`alterno_vacios_reparto`). `TRUNK-MID1` no se congestiona: su
   presencia de vehículos pasa del `20,6 %` al `24,6 %` y al `17,7 %`,
   respectivamente.
-- **Con el circuito de portapiezas vacíos también bastan `3` Al y `4` Fe si Fe lleva
-  además `L-02`** (`#/retorno_vacios_preforma/reparto_con_portapiezas`). Quedan en `2,467`
-  de `2,499` y en `3,310` de `3,332` equivalentes, con un margen cercano al `1 %` y al menos
-  `1,0 m/s` en las calles de `OP-IN` o `1,48 m/s` en toda la nave. En simulación, sin encadenar, trabajan al `80,69 %` y al `84,38 %`
-  (`alterno_vacios_reparto_completo_al3`). Si el vehículo comprado fuera más lento, o durante la
-  recuperación tras un corte, `L-02` vuelve a Al y se pone en marcha su vehículo de reserva
-  (`2,572` de `3,332`; Fe `3,244`). En esas jornadas Al queda sin reserva
-  (`salvaguardas-retractiles-u45.json#/flota_en_recuperacion/portapiezas_sin_ceder_l02`).
+- **Con el circuito de portapiezas vacíos hace falta un AGV de aluminio más** (`137.025 €`).
+  Con `4` activos `L-01` vuelve a su subflota y no hay que encadenar: Al queda en `2,826`
+  y Fe en `2,951` de `3,332` (`#/retorno_vacios_preforma/portapiezas_con_4_al`), y en
+  simulación al `69,95 %` y al `75,06 %` (`alterno_vacios_completo_al4`). Basta también en la
+  recuperación, con `1,22 m/s` de media
+  (`salvaguardas-retractiles-u45.json#/flota_en_recuperacion/portapiezas_con_4_al`).
+  Ceder también `L-02` a Fe no lo evita: Fe pasaría del `83,3 %` que admite el criterio
+  de flota (`85 %` por `98 %` de disponibilidad).
+- **Con vehículos de `1,4 m/s`, en la recuperación trabaja también la reserva de aluminio.** El reparto
+  base necesita entonces `1,38 m/s` de media, casi su velocidad máxima. Con la reserva en
+  marcha y `L-01` de vuelta en Al la carga es menor que la del punto anterior y sobra margen.
+  Durante esas `12` jornadas Al queda sin reserva.
+- **Límite: el tiempo de toma y depósito.** El modelo supone `15 s` por maniobra y la flota
+  base admite de media hasta `17,2 s`, `16,4 s` en la recuperación (`maniobra_maxima_s`). La
+  [ficha del MiR1200](https://www.konicaminolta.com.au/wp-content/uploads/2025/06/MiR1200-Pallet-Jack-Specifications-2.101.pdf#page=3)
+  da hasta `40 s` para recoger un europalé y `30 s` para dejarlo. No es el tiempo de una mesa
+  fija, pero con esos máximos la flota no bastaría. Al comprar se exige una media de `15 s`
+  en las mesas de línea. Si no se cumple, hay que volver a dimensionar la flota.
 - **Retención dominante y supuesto conservador en `CR-05`.** Entre las rutas
   actuales, **solo `C-05` atraviesa `CR-05`** (`p95` `68,1 s`, máx. `308 s`),
   bajo el supuesto conservador de que cada paso peatonal bloquea por completo

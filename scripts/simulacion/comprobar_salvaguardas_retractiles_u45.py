@@ -115,7 +115,7 @@ def flota_en_recuperacion(llenos, vacios_5n, horas):
     ida = red.camino(almacen, red.acceso["vacios"])
     parada = trafico.MANIOBRA_S + 2 * op_in.entrada_media_carril_m() / trafico.VELOCIDAD
     ciclo = trafico.ventanas_ruta(red, [(ida, parada), (ida[::-1], 0.0)], "alterno")[1]
-    return {k: salida[k] for k in ("reparto", "portapiezas_sin_ceder_l02")} | {
+    return {k: salida[k] for k in ("reparto", "portapiezas_con_4_al")} | {
         "devolucion_vacios_al_eq": round(vacios_5n * ciclo / (horas * 3600), 4),
         "limite_eq": salida["limite_eq"],
     }

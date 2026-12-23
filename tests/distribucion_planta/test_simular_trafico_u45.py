@@ -69,10 +69,12 @@ def test_repartir_l01_no_cambia_el_trabajo_total(red):
     assert total[0] == pytest.approx(total[1], abs=2e-4)
 
 
-def test_ceder_l02_hace_sitio_a_los_portapiezas_en_marcha_normal(red):
+def test_con_portapiezas_un_agv_mas_de_aluminio_basta_tambien_en_recuperacion(red):
     r, f = red
-    carga = trafico.carga_con_vacios(r, f)
-    al = "TALLER_AL_HORIZ"
-    assert carga["portapiezas_sin_ceder_l02"][al]["activos_necesarios"] == f["activos"][al] + 1
-    for sub, x in carga["reparto_con_portapiezas"].items():
-        assert x["activos_necesarios"] == f["activos"][sub]
+    al, fe = "TALLER_AL_HORIZ", "TALLER_FE_HORIZ"
+    for llenos in (1.0, 390 / 327):
+        caso = trafico.carga_con_vacios(r, f, llenos)["portapiezas_con_4_al"]
+        assert caso[al]["activos_necesarios"] == f["activos"][al] + 1
+        assert caso[fe]["activos_necesarios"] == f["activos"][fe]
+        # El vehículo con las separaciones de OP-IN no pasa de 1,4 m/s.
+        assert max(caso[s]["velocidad_minima_en_nave_m_s"] for s in (al, fe)) < 1.3
