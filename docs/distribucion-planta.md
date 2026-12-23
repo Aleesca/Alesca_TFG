@@ -816,7 +816,7 @@ de tres a cinco. Esa reserva no ayuda si se corta el transporte. En ese caso val
 las horas perdidas que siguen.
 
 **Horas perdidas en cortes más largos.** En `S4`, 36, 48 y 60 h sin camiones hacen
-perder como mucho `14,3`, `27,7` y `41,2 h` con camiones retenidos, y
+perder como mucho `14,5`, `27,7` y `41,4 h` con camiones retenidos, y
 `17,2`, `28,2` y `42,5 h` si las entregas se cancelan. La pérdida iguala el margen de
 la semilla crítica con 55 h sin camiones si quedan retenidos y con 53 h si se cancelan.
 Es una comparación de horas, no un año simulado con ese corte. Cuánto de la pérdida
@@ -856,7 +856,8 @@ excluye las urgencias.
   [costes de fabricación](costes-fabricacion.md#frontera-capas-y-bloques) toman
   la preforma a salida de fábrica, sin flete.
 - *Descarga.* El balance alarga los 70 min de cita (descarga de llenos y carga de
-  vacíos) en proporción a los bastidores que pasan de 22, hasta 83 min. Con ese
+  vacíos) en proporción a los bastidores que pasan de 22, hasta 83 min, y cuenta
+  siempre ese añadido al ritmo de `S4`, un `15 %` más lento. Con ese
   tiempo en todas las entradas, los tres conductores residuales llegan al `74 %`
   de uso en `S4`
   (`conductores-residuales-u45.json#/escenarios/S4_estres_combinado/recuperacion_26_bastidores`).
@@ -914,15 +915,17 @@ de envíos firmes:
   (`20,9–32,2 h` perdidas en `j30`/`j200` y `63,0–69,1 h` en el peor momento).
   Para cubrir **dos cortes de `48 h` en cualquier fecha del año con cero pérdida
   de admisión** (cortes separados al menos `15` jornadas), **se adopta el reparto
-  asimétrico de `180` bastidores adicionales de culata, `188` de tapa y `130` de
-  cigüeñal** (el mínimo sin pérdida es `179/188/129`, `#/reposicion/ajuste_por_familia_S4`;
-  el reparto simétrico necesario, de `187`, desbordaba `ALM-ENT` con envíos firmes, con tope de
-  `178`). Este reparto cabe en `ALM-ENT` (`1.159` en consumo real y
-  `1.238 <= 1.276` con envíos firmes, y `1.225` ante una avería de `TAP-03` de `48 h` con
-  respaldo) con un inmovilizado de **`632.846,16 €`** (valor de
+  asimétrico de `184` bastidores adicionales de culata, `193` de tapa y `134` de
+  cigüeñal** (`#/reposicion/reserva_adoptada_S4`), el mínimo sin pérdida, `179/188/129`
+  (`#/reposicion/ajuste_por_familia_S4`), más `5` por familia, una hora de consumo
+  (el reparto simétrico necesario, de `187`, desbordaba `ALM-ENT` con envíos firmes, con tope de
+  `178`). Este reparto cabe en `ALM-ENT` (`1.172` en consumo real y
+  `1.251 <= 1.276` con envíos firmes, y `1.238` ante una avería de `TAP-03` de `48 h` con
+  respaldo) con un inmovilizado de **`649.103,64 €`** (valor de
   existencias, sin bastidores metálicos; como contraste, `105` bastidores/familia
-  y `412.738,20 €` solo cubrían las fechas `j30`/`j200`; ninguno de estos niveles
-  se ha re-simulado en años completos del DES).
+  y `412.738,20 €` solo cubrían las fechas `j30`/`j200`). No se han simulado
+  años completos con estos niveles: en el balance ninguna línea se queda sin preformas, así
+  que la producción anual sería la ya simulada sin cortes (`#/contraste_crn`).
 - *Carga de retráctiles y gestión consensuada de vacíos de preforma (`#/retractiles`):*
   los `150.000` ciclos/año de retornables de `ALM-ENT` son todos vacíos de
   terminado del cliente (los `150.000` de `ALM-PT` son producto terminado lleno).
@@ -936,7 +939,7 @@ de envíos firmes:
   ([efecto](servicio-manutencion.md)).
   Respecto a los `~75.867` bastidores vacíos/año de preforma (`151.734` ciclos/año
   no incluidos en el modelo de retráctiles), **se descarta subirlos a `ALM-ENT 5N`
-  (`2+3`)** —inviable por espacio con `180/188/130` (`38` huecos libres frente a
+  (`2+3`)** —inviable por espacio con `184/193/134` (`25` huecos libres frente a
   `66–90` vacíos en tránsito) y contrario a la práctica OEM/Tier-1
   ([Bosch SLM 6.0, 2024](https://assets.bosch.com/media/global/bosch_group/purchasing_and_logistics/information_for_business_partners/downloads/logistics_docs/supplier-manual.pdf);
   [VW, 2021](https://agr.auto/purchase/Verpackungs-_und_Behaelterregeln_von_Volkswagen.pdf);
@@ -951,7 +954,7 @@ de envíos firmes:
      **Cada camión se lleva todos los vacíos listos que le caben, hasta `26`,
      aunque traiga menos llenos**, y así debe figurar en el contrato. Con esa regla
      los vacíos superan las `117` posiciones del carril en `S4` durante `45 h` al año
-     como mucho, al vaciarse la cola de una avería, con un pico de `206`
+     como mucho, al vaciarse la cola de una avería, con un pico de `205`
      (`salvaguardas-retractiles-u45.json#/reserva_adoptada_s4/vacios_en_suelo_max`).
      El exceso va a huecos `5N`, que el balance de `ALM-ENT` ya cuenta como ocupados.
      El [replanteo](../scripts/distribucion_planta/replantear_op_in_u45.py)
@@ -977,10 +980,20 @@ de envíos firmes:
      DES de muelles no incluye. El frente de `4,0 m` ante las puertas solo sirve con
      niveladoras en caseta exterior, y el paso peatonal necesita barrera junto a la
      segunda puerta. Las calles de vacíos tienen `13` posiciones de fondo y `1,4 m` de
-     luz: el proveedor del AGV y el de la carretilla deben confirmar que entran y salen
-     por ellas. La contrapesada debe trabajar en `3,8 m` o menos con el bastidor de
-     `1,2 × 1,0 m` ([Linde E14–E20, 2025](https://www.linde-mh.com/media/Datasheets/EN_ds_e14_e20_1251_en_b_0825_view.pdf):
-     `3,42–3,54 m` con palé de `1,2 × 0,8 m` tomado a lo largo).
+     luz. **Al comprar los AGV se exige almacenamiento en bloque con esas separaciones y
+     bastidor de `1,2 × 1,0 m` y `1.000 kg`.** El AGILOX OCF 1200 lo declara en su ficha
+     (`1,0 × 1,2 m`, `1.500 kg`), aunque no se ha encontrado su precio. Alcanza `1,4 m/s`, y la
+     flota basta desde `1,33 m/s` en marcha normal y `1,39 m/s` en una recuperación
+     ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)). El MiR1200 con el
+     que se valora la flota no lo cumple: pide `0,30 m` entre laterales y `0,25 m` entre
+     testeros, y solo da datos con europalé
+     ([ficha, p. 7](https://www.konicaminolta.com.au/wp-content/uploads/2025/06/MiR1200-Pallet-Jack-Specifications-2.101.pdf#page=7)).
+     Con sus separaciones cabrían `88` vacíos, más que los `83` de un camión `90 min`
+     tarde, pero el pasillo central bajaría a `3,2 m`, insuficiente para la contrapesada
+     (`replanteo-op-in-u45.json#/con_separaciones_del_mir1200`). La
+     [Linde E14–E20, 2025](https://www.linde-mh.com/media/Datasheets/EN_ds_e14_e20_1251_en_b_0825_view.pdf)
+     mide `1,09–1,16 m` de ancho y necesita `3,31–3,54 m` de pasillo con palé de `1,2 × 0,8 m`
+     tomado a lo largo, unos `3 cm` más con el bastidor de `1,0 m`, así que cabe en los `3,8 m`.
      La flota sigue en `3` Al + `4` Fe **porque la subflota de Fe lleva también los
      bastidores de aluminio de `OP-IN` a `REC-AL` (`L-01`)**
      ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)).
@@ -991,15 +1004,19 @@ de envíos firmes:
      `salvaguardas-retractiles-u45.json`). En el corte la retráctil de `ALM-ENT`
      no carga más, porque ubica un vacío en lugar de cada lleno que no llega. En la
      recuperación trabaja al `80,4 %` con las `15` citas diarias a `26`
-     bastidores, y al ritmo de las dos puertas (`21,9`) se satura. Por eso, **tras un
+     bastidores, y al ritmo de las dos puertas (`21,6`) se satura. Por eso, **tras un
      corte un camión entra cuando su carga cabe en las `56` posiciones de llenos, que
      se vacían a `390` bastidores al día**. Con esa regla la reserva adoptada cubre
-     sin pérdida, aunque con margen nulo en tapa, un corte de `48 h` con camiones
-     retenidos en `S4`. La cola se absorbe en `288 h`, `12` jornadas, menos de las `15`
+     sin pérdida un corte de `48 h` con camiones retenidos en `S4`, y en el peor momento
+     quedan aún `5` bastidores de tapa, una hora de consumo. La cola se absorbe en `288 h`, `12` jornadas, menos de las `15`
      que separan dos cortes. Repartir los camiones por igual desde el primero dejaba
      sin material a la tapa. Los AGV pueden devolver a la vez los vacíos guardados
-     en `5N`. Con tiempos humanos un `25 %` mayores se satura incluso con `15`,
-     y haría falta una segunda retráctil con conductor en `ALM-ENT`.
+     en `5N`. Con tiempos humanos un `25 %` mayores se satura incluso con `15`.
+     Por eso, **durante la recuperación una de las tres retráctiles de `ALM-PT` trabaja
+     en `ALM-ENT` dos horas por turno, con su conductor**, en dos tramos fuera de sus
+     pausas. Así `ALM-ENT` queda al `80,7 %` y `ALM-PT` al `82,6 %` como mucho, sin
+     más personal ni equipos (`#/retractiles/recuperacion_citas_normales_completas`,
+     `1+3_con_respaldo_y_apoyo`).
   3. *Conductores residuales y requisitos:* el intercambio completo `1:1` satura a
      dos conductores en `S4`, por lo que se activa el
      [**3.º conductor residual**](dimensionado-plantilla.md#dos-frente-a-tres-conductores)
@@ -1091,13 +1108,13 @@ Se propone **`2 IN + 2 OUT`** para el estudio y su valoración en `4.1`
   (`/entradas_repositorio/ocupacion_puerta_unica_pct`). Con una en la salida, el
   72 % de las visitas de `S4` se desvía y la cola no se recupera.
 - **Con `2+2`** la espera media en `S4` es de `6,7 min`, con un p95 de `36,2 min`.
-  Se desvía el `0,44 %` de las visitas con dos plazas de espera y el `0,001 %`
+  Se desvía el `0,44 %` de las visitas con dos plazas de espera y el `0,0006 %`
   con cuatro. En `S1` y `S3` la espera media no llega a `1 min`.
 - **`3+3`** baja la espera media a `2,8 min`, sin una necesidad que lo justifique.
 
 En `S4`, el `40 %` de las jornadas termina a las 22 h con alguna visita citada sin
 salir, porque la carga de vacíos alarga las entradas. Incluye tráileres en
-servicio o llegadas tardías: la cola elegible a esa hora aparece en el `2,7 %` de
+servicio o llegadas tardías: la cola elegible a esa hora aparece en el `2,6 %` de
 las jornadas. La parada aislada de una puerta de `IN` o `OUT` durante `8 h` deja la
 otra del mismo flujo en servicio.
 

@@ -26,9 +26,11 @@ VACIOS_POR_CAMION = 26
 PUERTAS = 2
 SEPARACION_PUERTAS_M = 6.0
 LLENOS_POR_PUERTA = 26
-# Bastidor de 1,2 × 1,0 m tomado por el lado de 1,0 m, con la separación lateral y de testero de un AGV.
-PASO_CALLE_M = 1.0 + 0.2
-PASO_FONDO_M = 1.2 + 0.1
+# Bastidor de 1,2 × 1,0 m tomado por el lado de 1,0 m.
+ANCHO_BASTIDOR_M, FONDO_BASTIDOR_M = 1.0, 1.2
+# Separación lateral y de testero de un AGV con almacenamiento en bloque, y la del MiR1200 de referencia.
+SEPARACION_M = (0.20, 0.10)
+SEPARACION_MIR1200_M = (0.30, 0.25)
 PEATONAL_M = 1.2
 PASILLO_TRABAJO_M = 3.6
 FRENTE_PUERTAS_M = 4.0
@@ -36,6 +38,7 @@ FONDO_LLENOS = 4
 FONDO_INSPECCION_M = 1.8
 PUESTOS_INSPECCION = 6
 ALTURAS_SI_SE_CERTIFICA = (2, 3)
+COMPARADAS = ("posiciones_llenos", "posiciones_vacios", "ancho_pasillo_central_m")
 
 
 @dataclass(frozen=True)
@@ -62,34 +65,35 @@ def _enteros(largo, paso):
 
 
 @cache
-def replanteo():
+def replanteo(separacion=SEPARACION_M):
     """Zonas y posiciones a una altura, con todo el fondo libre dedicado al carril de vacíos.
 
     Los llenos quedan en calles norte-sur que el AGV toma desde TRUNK-DIV-W. Los vacíos ocupan calles
     este-oeste: el AGV las llena desde TRUNK-MID1 y la contrapesada las vacía por el oeste, sin
     coincidir nunca los dos equipos en la misma calle.
     """
+    paso_calle, paso_fondo = ANCHO_BASTIDOR_M + separacion[0], FONDO_BASTIDOR_M + separacion[1]
     e = _elementos()[OP_IN]
     x0, y0 = e["x_m"], e["y_m"]
     x1, y1 = x0 + e["ancho_m"], y0 + e["alto_m"]
     y_util = y1 - PEATONAL_M
     calles_llenos = PUERTAS * -(-LLENOS_POR_PUERTA // FONDO_LLENOS)
     x_llenos = x0 + FRENTE_PUERTAS_M
-    x_pasillo = x_llenos + calles_llenos * PASO_CALLE_M
-    y_llenos = y0 + FONDO_LLENOS * PASO_FONDO_M
+    x_pasillo = x_llenos + calles_llenos * paso_calle
+    y_llenos = y0 + FONDO_LLENOS * paso_fondo
     x_vacios = x_pasillo + PASILLO_TRABAJO_M
-    calles = _enteros(y_util - y0, PASO_CALLE_M)
-    fondo = _enteros(x1 - x_vacios, PASO_FONDO_M)
+    calles = _enteros(y_util - y0, paso_calle)
+    fondo = _enteros(x1 - x_vacios, paso_fondo)
     y_inspeccion = y_util - FONDO_INSPECCION_M
     zonas = {
         "frente_puertas": Zona(x0, y0, x_llenos, y_util),
         "llenos": Zona(x_llenos, y0, x_pasillo, y_llenos),
         "pasillo_central": Zona(x_llenos, y_llenos, x_pasillo, y_inspeccion),
         "inspeccion_y_danados": Zona(
-            x_pasillo - PUESTOS_INSPECCION * PASO_FONDO_M, y_inspeccion, x_pasillo, y_util
+            x_pasillo - PUESTOS_INSPECCION * paso_fondo, y_inspeccion, x_pasillo, y_util
         ),
         "pasillo_de_vacios": Zona(x_pasillo, y0, x_vacios, y_util),
-        "carril_vacios": Zona(x1 - fondo * PASO_FONDO_M, y0, x1, y0 + calles * PASO_CALLE_M),
+        "carril_vacios": Zona(x1 - fondo * paso_fondo, y0, x1, y0 + calles * paso_calle),
         "paso_peatonal": Zona(x0, y_util, x1, y1),
     }
     return {
@@ -221,6 +225,7 @@ def calcular():
         "posiciones_vacios_por_familia": capacidad,
         "posiciones_vacios_si_se_certifica_apilado": {n: n * r["posiciones_vacios"] for n in ALTURAS_SI_SE_CERTIFICA},
         "ancho_pasillo_central_m": r["ancho_pasillo_central_m"],
+        "con_separaciones_del_mir1200": {k: v for k, v in replanteo(SEPARACION_MIR1200_M).items() if k in COMPARADAS},
         "ocupacion_vacios": {f"retraso_{m}_min": ocupacion_carril(m) for m in (0, 90)},
         "retraso_maximo_sin_desbordar_min": max(cabe),
         "ocupacion_llenos": {

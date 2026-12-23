@@ -1196,8 +1196,8 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   y la confirmación del peso de la fresa por el fabricante), **existencias
   adicionales de preformas en `ALM-ENT`** tras el traslado de vacíos a `ALM-PT`
   (`traslado-vacios-alm-pt-u45.json#/reposicion`, valor de inmovilizado sin
-  bastidores metálicos ni gasto anual: **`632.846,16 €`** para el reparto
-  **adoptado** de `180` bastidores adicionales de culata / `188` de tapa / `130`
+  bastidores metálicos ni gasto anual: **`649.103,64 €`** para el reparto
+  **adoptado** de `184` bastidores adicionales de culata / `193` de tapa / `134`
   de cigüeñal que cubre dos cortes de `48 h` en cualquier fecha con cero pérdida;
   como contraste, `105` bastidores/familia costaban `412.738,20 €` solo para
   `j30`/`j200`; el carril de retorno en `OP-IN` y las `1+3` retráctiles no

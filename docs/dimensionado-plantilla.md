@@ -684,24 +684,24 @@ real puede ser mayor. `S-01` y `S-02` se atienden tras cada camión de salida.
 del `80 %` de uso en el estrés combinado `S4`:
 
 - Con dos, el uso llega al `100 %` y la cola de tareas auxiliares crece sin
-  límite. Con tres queda en el `68,9 %`, el p95 de espera de camión es de
-  `36,2 min` y los desvíos son del `0,001 %` (`#/escenarios/S4_estres_combinado/intercambio_1a1`).
-- La decisión se mantiene con los acopios pegados a la rampa (`86,8 %` con dos),
-  sin la bolsa de `1.500 h` (`88,0 %`), con `15 s` de inspección por vacío y con
-  `26` bastidores por camión en una recuperación (`74,0 %` con tres). Solo con la
-  cita supuesta de `55/45 min` bastarían dos (`72,6 %`).
+  límite. Con tres queda en el `68,5 %`, el p95 de espera de camión es de
+  `36,1 min` y los desvíos no llegan al `0,01 %` (`#/escenarios/S4_estres_combinado/intercambio_1a1`).
+- La decisión se mantiene con los acopios pegados a la rampa (`86,2 %` con dos),
+  sin la bolsa de `1.500 h` (`87,3 %`), con `15 s` de inspección por vacío y con
+  `26` bastidores por camión en una recuperación (`73,6 %` con tres). Solo con la
+  cita supuesta de `55/45 min` bastarían dos (`71,9 %`).
 - El tercero cuesta `+117.322,80 €/año` de nómina con ausencias (`+4` personas) y
   una contrapesada de `20.400 €`.
-- Aun con tres, el p95 de las tareas auxiliares en `S4` es de `27,9 min`. No se
+- Aun con tres, el p95 de las tareas auxiliares en `S4` es de `27,1 min`. No se
   cumpliría una respuesta inferior a `10 min` si alguna cuarentena la exigiera.
-  Con `360 min/jornada` de carga extra el uso sube al `77,2 %`.
+  Con `360 min/jornada` de carga extra el uso sube al `76,8 %`.
 
 La bolsa de `1.500 h/año` y las horas de `S-01/S-02` son hipótesis, igual que los
 `15 s` de inspección; `S-01/S-02` solo cuentan `2,0 m` de recorrido, porque los acopios de
 `OP-OUT` no se han replanteado. El modelo no incluye cruces ni compatibilidad de equipos.
 
 **Un grupo único no ahorra un puesto.** Juntar a los `3` conductores residuales con los `4`
-de las retráctiles y dejar `6` llevaría el uso en `S4` al `85,9 %` con tiempos humanos un
+de las retráctiles y dejar `6` llevaría el uso en `S4` al `85,8 %` con tiempos humanos un
 `25 %` mayores, y por encima del `90 %` en la recuperación tras un corte, sin contar los
 desplazamientos entre muelles y almacenes. El tope es el `85 %`
 (cargas de `#/escenarios` y `salvaguardas-retractiles-u45.json#/retractiles`).

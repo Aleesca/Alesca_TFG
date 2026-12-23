@@ -1,5 +1,6 @@
-import colas_almacen_u45 as colas
 import pytest
+
+import colas_almacen_u45 as colas
 import servicio_manutencion_u45 as servicio
 
 
@@ -65,3 +66,37 @@ def test_el_respaldo_cruzado_acorta_la_espera_de_ent_solo_si_falta_la_reserva(da
     # Sin averías no hay cesión y el resultado es el mismo.
     sin, igual = (colas.ejecutar(e, tablas, 0.5, 1, 3, averias=False, respaldo=r) for r in (False, True))
     assert sin == igual
+
+
+def _entradas_minimas(horas):
+    """Una misión de ENT y otra de PT cada 100 s durante ``horas``, sin buffer que limite."""
+    mezcla = {"ciclo_s": 60.0, "p_alta": 0.5, "ciclo_alta_s": 60.0, "ciclo_baja_s": 60.0}
+    e = {
+        "disponibilidad": 0.98, "umbral": 0.85, "mezcla": dict.fromkeys(colas.ZONAS, mezcla),
+        "pd_huecos": dict.fromkeys(colas.ZONAS, 10**6), "traslado_entre_zonas_s": 120.0, "activacion_reserva_s": 120.0,
+    }
+    return e, [[t, z, 0, 60.0, 1.0, 1.0, 0.0] for t in range(10, int(horas * 3600), 100) for z in colas.ZONAS]
+
+
+def test_si_se_averia_la_retractil_cedida_otra_de_pt_toma_el_relevo():
+    """Regresión: ENT quedaba sin nadie hasta la reparación aunque hubiera otra retráctil libre en PT."""
+    e, tabla = _entradas_minimas(3)
+    # La primera misión de ENT avería su retráctil 2 h; la segunda, la que cede PT.
+    ent = [m for m in tabla if m[1] == "ent"]
+    ent[0][5:] = ent[1][5:] = [0.0, 7200.0]
+    r = colas.simular(e, [tuple(m) for m in tabla], 1.0, 1, 2, pausas=False, reserva=False, respaldo=True)
+    assert r["respaldos"] == 2
+    assert max(r["registro"]["ent"][0]) < 1800
+    # La primera cesión solo cuenta hasta su avería: las dos juntas no pasan de la reparación de ENT.
+    assert r["capacidad_cedida_s"] <= 7200
+
+
+def test_el_apoyo_programado_pasa_capacidad_de_pt_a_ent():
+    e, tabla = _entradas_minimas(8)
+    tabla = [tuple(m) for m in tabla if m[1] == "ent"] * 2
+    tabla.sort()
+    solo, con = (
+        colas.simular(e, tabla, 1.0, 1, 3, pausas=False, averias=False, apoyo=a) for a in ((), ((3600, 7200),))
+    )
+    assert max(con["registro"]["ent"][0]) < max(solo["registro"]["ent"][0])
+    assert con["capacidad_cedida_s"] == 3600 * colas.HORIZONTE_H * 3600 / colas.TURNO_S
