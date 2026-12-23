@@ -355,10 +355,9 @@ class MotorPiloto(MotorManutencion):
         if not fin_de_ruta and not en_transporte:
             self._actualizar_pico_recurso(self.rutas[familia][paso].recurso)
 
-    def _terminar(self, nombre, indice):
+    def _terminar(self, unidad):
         """Aplica los retornos por lote y el límite de retención antes de descargar."""
-        self._pausar_reloj_operativo(nombre, indice)
-        unidad = self.recursos[nombre].parque[indice]
+        self._pausar_reloj_operativo(unidad)
         familia, paso, piezas, _ = unidad.trabajo
         ids = [identificador for identificador, _ in piezas]
         retorno = self._retorno_de_calidad(familia, paso + 1, ids, True)
@@ -366,18 +365,18 @@ class MotorPiloto(MotorManutencion):
             self._poner_en_cuarentena(retorno, ids)
             self.salidas_etapa[familia, paso] += len(ids)
             unidad.trabajo = None
-            self._soltar_unidad(nombre, indice)
-            self._arrancar(nombre)
+            self._soltar_unidad(unidad)
+            self._arrancar(unidad.recurso.nombre)
             return
         if paso + 1 == len(self.rutas[familia]) and not self._cabe_retencion(
             familia, ids
         ):
             unidad.estado = det.BLOQUEADA
             unidad.bloqueo_desde = self.ahora
-            self._bloqueos_retencion.append((nombre, indice))
+            self._bloqueos_retencion.append(unidad)
             self.bloqueos_retencion_eventos[familia] += 1
             return
-        super()._terminar(nombre, indice)
+        super()._terminar(unidad)
         if unidad.estado != det.BLOQUEADA:
             self.salidas_etapa[familia, paso] += len(ids)
 
@@ -387,7 +386,7 @@ class MotorPiloto(MotorManutencion):
         pct = self.recarga_flota_pct.get(grupo, 0.0)
         if pct <= 0.0:
             return 0.0
-        medios = self.flota[grupo] or 1
+        medios = self.flota[grupo].medios or 1
         umbral = medios * self.duracion_recarga_s * (1.0 - pct) / pct
         self._trabajo_desde_recarga[grupo] += (
             tramo.recogida_s + tramo.ida_s + tramo.deposito_s + tramo.retorno_s
@@ -418,46 +417,46 @@ class MotorPiloto(MotorManutencion):
         metros = distancias.get(self._grupo_espacial(origen), {}).get(zona, 0.0)
         return metros / VELOCIDAD_PEATON_M_S
 
-    def _solicitar(self, nombre, indice):
+    def _solicitar(self, unidad):
         """Registra petición de personal y actualiza su pico por grupo."""
-        super()._solicitar(nombre, indice)
-        grupo = self.grupo_por_recurso[nombre]
+        super()._solicitar(unidad)
+        grupo = unidad.recurso.grupo
         subir_pico(self.pico_cola_personal, grupo, len(self.peticiones[grupo]))
 
-    def _seleccionar_persona(self, grupo, nombre, indice):
+    def _seleccionar_persona(self, grupo, unidad):
         """Minimiza el viaje respetando la dotación presente en el turno."""
         ubicaciones = self._ubic_grupo[grupo]
-        viaje_desde = self._viaje_hacia[nombre]
+        viaje_desde = self._viaje_hacia[unidad.recurso.nombre]
         presentes = self.presentes[grupo]
-        objetivo = (nombre, indice)
         mejor = None
         for persona in self.libres[grupo]:
             if persona < presentes:
                 anterior = ubicaciones[persona]
-                quieta = anterior is None or anterior == objetivo
-                opcion = (0.0 if quieta else viaje_desde[anterior[0]], persona)
+                quieta = anterior is None or anterior is unidad
+                viaje_s = 0.0 if quieta else viaje_desde[anterior.recurso.nombre]
+                opcion = (viaje_s, persona)
                 if mejor is None or opcion < mejor:
                     mejor = opcion
         if mejor is None:
             return None
         viaje_s, persona = mejor
         if self.solape_activo:
-            self._entrante_grupo[grupo][persona] = objetivo
+            self._entrante_grupo[grupo][persona] = unidad
         return persona, viaje_s
 
-    def _liberar_persona(self, grupo, nombre, indice, unidad):
+    def _liberar_persona(self, grupo, unidad):
         """Cierra el viaje y conserva la posición si la persona llegó al equipo."""
         viaje_s = min(self.ahora, unidad.fase_inicio) - unidad.asignada_desde
         self.caminata_s += viaje_s
         self.caminata_por_grupo[grupo] += viaje_s
         self._ubic_grupo[grupo][unidad.persona_actual] = (
-            (nombre, indice) if self.ahora >= unidad.fase_inicio else None
+            unidad if self.ahora >= unidad.fase_inicio else None
         )
-        super()._liberar_persona(grupo, nombre, indice, unidad)
+        super()._liberar_persona(grupo, unidad)
 
-    def _cancelar_peticion(self, grupo, nombre, indice):
+    def _cancelar_peticion(self, grupo, unidad):
         """Revisa la siguiente petición si una avería retira la que esperaba."""
-        super()._cancelar_peticion(grupo, nombre, indice)
+        super()._cancelar_peticion(grupo, unidad)
         self._despachar_personal(grupo)
 
     def _despertar_grupos(self):
@@ -469,11 +468,11 @@ class MotorPiloto(MotorManutencion):
         """Transfiere la posición de cada puesto de trabajo al personal entrante."""
         self.solape_activo = True
         self._entrante_grupo = {g: list(u) for g, u in self._ubic_grupo.items()}
-        for nombre, recurso in self.recursos.items():
-            entrantes = self._entrante_grupo[self.grupo_por_recurso[nombre]]
-            for indice, unidad in enumerate(recurso.parque):
+        for recurso in self.recursos.values():
+            entrantes = self._entrante_grupo[recurso.grupo]
+            for unidad in recurso.parque:
                 if unidad.persona_actual is not None:
-                    entrantes[unidad.persona_actual] = (nombre, indice)
+                    entrantes[unidad.persona_actual] = unidad
 
     def _relevar(self):
         """Intercambia las dotaciones sin asignar dos operadores a un puesto."""
@@ -571,12 +570,11 @@ class MotorPiloto(MotorManutencion):
             map(len, (self.cola_mant, self._mant_correctivos, self._mant_preventivos))
         )
 
-    def _pedir_mantenimiento(self, nombre, indice):
+    def _pedir_mantenimiento(self, unidad):
         """Encola la unidad por tipo de parada y especialidad, y despacha."""
-        parada = self._parada_activa.get((nombre, indice))
+        parada = self._parada_activa.get(unidad)
         preventivo = parada is not None and parada[2]
         if self.cobertura_mantenimiento or preventivo:
-            unidad = self.recursos[nombre].parque[indice]
             unidad.espera_desde = self.ahora
             if parada is not None:
                 unidad.mant_especialidad = "cualquiera"  # Sin sorteo: no altera las averías.
@@ -586,11 +584,11 @@ class MotorPiloto(MotorManutencion):
                 unidad.mant_especialidad = "mec" if es_mecanica else "elec"
                 self.fallos_por_especialidad[unidad.mant_especialidad] += 1
             cola = self._mant_preventivos if preventivo else self._mant_correctivos
-            cola.append((nombre, indice))
+            cola.append(unidad)
             self._despachar_mantenedores()
             en_espera = self._unidades_sin_tecnico()
         else:
-            super()._pedir_mantenimiento(nombre, indice)
+            super()._pedir_mantenimiento(unidad)
             en_espera = len(self.cola_mant)
         self.pico_cola_mantenimiento = max(self.pico_cola_mantenimiento, en_espera)
 
@@ -602,17 +600,16 @@ class MotorPiloto(MotorManutencion):
                 self._mant_preventivos
                 and self.mantenedores_ocupados < self.politica.mantenedores
             ):
-                self._iniciar_reparacion(*self._mant_preventivos.popleft())
+                self._iniciar_reparacion(self._mant_preventivos.popleft())
             return
         for cola in (self._mant_correctivos, self._mant_preventivos):
-            for nombre, indice in list(cola):
-                unidad = self.recursos[nombre].parque[indice]
+            for unidad in list(cola):
                 tecnico = self._elegir_tecnico_libre(unidad.mant_especialidad)
                 if tecnico is not None:
-                    cola.remove((nombre, indice))
+                    cola.remove(unidad)
                     self._mant_libres[tecnico] -= 1
                     unidad.mant_asignado = tecnico
-                    self._iniciar_reparacion(nombre, indice)
+                    self._iniciar_reparacion(unidad)
         while self._mant_bloques and (
             tecnico := self._elegir_tecnico_libre("bloque_preventivo")
         ):
@@ -625,89 +622,89 @@ class MotorPiloto(MotorManutencion):
                 (tecnico, duracion_s),
             )
 
-    def _iniciar_reparacion(self, nombre, indice):
+    def _iniciar_reparacion(self, unidad):
         """Imputa desplazamiento del mantenedor salvo que el MTTR ya lo integre."""
-        unidad = self.recursos[nombre].parque[indice]
         if self.cobertura_mantenimiento and unidad.mant_especialidad is not None:
             self.espera_mant_por_especialidad_s[unidad.mant_especialidad] += (
                 self.ahora - unidad.espera_desde
             )
         en_mttr = self.cobertura_mantenimiento.get("incluir_desp_en_mttr", False)
-        if (nombre, indice) not in self._parada_activa and not en_mttr:
+        if unidad not in self._parada_activa and not en_mttr:
             unidad.reparacion_prevista += self.desplazamientos[
                 "tiempo_desplazamiento_mantenedor_ida_vuelta_s"
             ]
-        super()._iniciar_reparacion(nombre, indice)
+        super()._iniciar_reparacion(unidad)
 
-    def _fin_reparacion(self, nombre, indice, duracion_rep):
+    def _fin_reparacion(self, unidad, duracion_rep):
         """Libera la especialidad asignada y anota la reincorporación efectiva."""
-        unidad = self.recursos[nombre].parque[indice]
         if unidad.mant_asignado is not None:
             self._mant_libres[unidad.mant_asignado] += 1
             unidad.mant_asignado = None
         self.fin_reparaciones.append(self.ahora)
-        if self._paradas_en_espera.get((nombre, indice)):
-            self._encadenar_parada(nombre, indice, duracion_rep)
+        if self._paradas_en_espera.get(unidad):
+            self._encadenar_parada(unidad, duracion_rep)
             return
-        super()._fin_reparacion(nombre, indice, duracion_rep)
-        self._anotar_parada((nombre, indice), duracion_rep)
+        super()._fin_reparacion(unidad, duracion_rep)
+        self._anotar_parada(unidad, duracion_rep)
 
-    def _anotar_parada(self, clave, duracion_rep):
+    def _anotar_parada(self, unidad, duracion_rep):
         """Cierra la parada fijada activa: ``(recurso, unidad, pedida_s, fin_s, duracion_s)``."""
-        parada = self._parada_activa.pop(clave, None)
+        parada = self._parada_activa.pop(unidad, None)
         if parada is not None:
-            self.paradas_hechas.append((*clave, parada[0], self.ahora, duracion_rep))
+            self.paradas_hechas.append(
+                (
+                    unidad.recurso.nombre,
+                    unidad.indice,
+                    parada[0],
+                    self.ahora,
+                    duracion_rep,
+                )
+            )
 
-    def _encadenar_parada(self, nombre, indice, duracion_rep):
+    def _encadenar_parada(self, unidad, duracion_rep):
         """Pasa a la siguiente parada fijada sin reanudar ni cargar la máquina entre ambas."""
         self.mantenedores_ocupados -= 1
-        unidad = self.recursos[nombre].parque[indice]
-        self._imputar_reparacion(nombre, unidad, duracion_rep)
-        ley = self._ley_de(nombre)
+        self._imputar_reparacion(unidad, duracion_rep)
+        ley = self._ley_de(unidad.recurso)
         if ley is not None and ley.reloj == RELOJ_OPERATIVO:
-            self._preparar_fallo_operativo(nombre, indice)
-        clave = (nombre, indice)
-        self._anotar_parada(clave, duracion_rep)
+            self._preparar_fallo_operativo(unidad)
+        self._anotar_parada(unidad, duracion_rep)
         self._despachar_mantenedores()
         # La unidad sigue averiada: conserva su pieza interrumpida y el reloj ya preparado.
-        pedida_s, duracion_s, preventivo = self._paradas_en_espera[clave].popleft()
-        self._activar_parada(clave, pedida_s, preventivo)
+        pedida_s, duracion_s, preventivo = self._paradas_en_espera[unidad].popleft()
+        self._activar_parada(unidad, pedida_s, preventivo)
         unidad.reparacion_prevista = duracion_s
-        self._pedir_mantenimiento(nombre, indice)
+        self._pedir_mantenimiento(unidad)
 
-    def _activar_parada(self, clave, pedida_s, preventivo):
+    def _activar_parada(self, unidad, pedida_s, preventivo):
         """Guarda la parada en curso y la avería ya sorteada que debe sobrevivirla."""
-        nombre, indice = clave
-        unidad = self.recursos[nombre].parque[indice]
         reloj = (unidad.ttf_operativo_restante, unidad.reparacion_siguiente)
-        self._parada_activa[clave] = (pedida_s, reloj, preventivo)
+        self._parada_activa[unidad] = (pedida_s, reloj, preventivo)
 
-    def _parar(self, nombre, indice, duracion_s, preventivo=False):
+    def _parar(self, unidad, duracion_s, preventivo=False):
         """Para una unidad ``duracion_s`` desde que tiene técnico; si ya está averiada, después."""
-        clave = (nombre, indice)
-        unidad = self.recursos[nombre].parque[indice]
         if (
-            clave in self._parada_activa
+            unidad in self._parada_activa
             or unidad.estado == AVERIADA
             or unidad.fallo_al_soltar
         ):
-            self._paradas_en_espera[clave].append((self.ahora, duracion_s, preventivo))
+            self._paradas_en_espera[unidad].append((self.ahora, duracion_s, preventivo))
             return
-        self._pausar_reloj_operativo(nombre, indice)
-        self._activar_parada(clave, self.ahora, preventivo)
-        self._fallar(nombre, indice, duracion_s)
+        self._pausar_reloj_operativo(unidad)
+        self._activar_parada(unidad, self.ahora, preventivo)
+        self._fallar(unidad, duracion_s)
         # No es una avería de la ley: no cuenta como fallo ni consume su tope.
         unidad.cuenta_fallos -= 1
         self.fallos -= 1
-        self.fallos_por_recurso[nombre] -= 1
+        self.fallos_por_recurso[unidad.recurso.nombre] -= 1
 
-    def _preparar_fallo_operativo(self, nombre, indice):
+    def _preparar_fallo_operativo(self, unidad):
         """Tras una parada fijada conserva la avería ya sorteada, sin extraer otra."""
-        parada = self._parada_activa.get((nombre, indice))
+        parada = self._parada_activa.get(unidad)
         if parada is None:
-            super()._preparar_fallo_operativo(nombre, indice)
+            super()._preparar_fallo_operativo(unidad)
         else:
-            self._fijar_fallo_operativo(nombre, indice, *parada[1])
+            self._fijar_fallo_operativo(unidad, *parada[1])
 
     # Laboratorio y retención.
 
@@ -804,15 +801,11 @@ class MotorPiloto(MotorManutencion):
         self.espera_lab_s.append(self.ahora - solicitud)
         atencion_s = max(0.0, auditoria.tecnico_s - self.atencion_cierre_lab_s)
         self.trabajo_tecnico_lab_s += atencion_s
-        for instante, accion, args in (
-            (self.ahora + atencion_s, self._fin_atencion_lab, ()),
-            (
-                self.ahora + auditoria.equipo_s + self.atencion_cierre_lab_s,
-                self._fin_ensayo_lab,
-                (lote,),
-            ),
-        ):
-            self.programar(instante, det.FIN, familia, ordinal, 0, accion, args)
+        prioridad = (det.RANGO_FAMILIA[familia], ordinal, 0)
+        fin_atencion = self.ahora + atencion_s
+        fin_ensayo = self.ahora + auditoria.equipo_s + self.atencion_cierre_lab_s
+        self.programar(fin_atencion, det.FIN, prioridad, self._fin_atencion_lab)
+        self.programar(fin_ensayo, det.FIN, prioridad, self._fin_ensayo_lab, lote)
 
     def _detener_cmm(self, duracion_s):
         """Ocupa la CMM y al técnico con una avería o una calibración."""
@@ -882,14 +875,13 @@ class MotorPiloto(MotorManutencion):
 
     def _soltar_bloqueos_retencion(self, familia):
         """Desbloquea puestos finales detenidos si se liberó espacio en retención."""
-        for bloqueo in list(self._bloqueos_retencion):
-            nombre, indice = bloqueo
-            bloqueada, _, piezas, _ = self.recursos[nombre].parque[indice].trabajo
+        for unidad in list(self._bloqueos_retencion):
+            bloqueada, _, piezas, _ = unidad.trabajo
             if bloqueada == familia and self._cabe_retencion(
                 familia, [identificador for identificador, _ in piezas]
             ):
-                self._bloqueos_retencion.remove(bloqueo)
-                self.bloqueo_retencion_s[familia] += self._desbloquear(nombre, indice)
+                self._bloqueos_retencion.remove(unidad)
+                self.bloqueo_retencion_s[familia] += self._desbloquear(unidad)
 
     # Calidad.
 
@@ -917,11 +909,11 @@ class MotorPiloto(MotorManutencion):
         self.programar(
             self.ahora + (retorno.cuarentena_s + retorno.tiempo_extra_s),
             det.LLEGADA,
-            familia,
-            ids[0],
-            retorno.paso_destino,
+            (det.RANGO_FAMILIA[familia], ids[0], retorno.paso_destino),
             self._salir_de_cuarentena,
-            (familia, retorno.paso_destino, ids),
+            familia,
+            retorno.paso_destino,
+            ids,
         )
 
     def _salir_de_cuarentena(self, familia, paso, ids):
@@ -996,16 +988,15 @@ class MotorPiloto(MotorManutencion):
         """Al empezar o acabar la pausa rehace las familias en vaciado y sus esperas."""
         if self._en_cierre(self.ahora) == self._en_pausa:
             return
-        self._reclasificar()
+        self._por_clasificar = True
         self._en_pausa = not self._en_pausa
         if self._en_pausa:
-            self._vaciar_agr()
+            self._cerrar_agrupaciones()
         if self.permitir_ultima_carga_parcial:
             self._familias_completas = set(filter(self._admision_completa, self.rutas))
         if not self._familias_completas:
-            for clave, cola in self.colas.items():
-                if 0 < len(cola) < self.tramos[clave].carga:
-                    self._agr_desde.setdefault(clave, self.ahora)
+            for cola in self.colas.values():
+                self._reanudar_agrupacion(cola)
         self._fijar_esperas(self._clasificar())
 
     def _admitida_hasta_la_pausa(self, familia):
@@ -1015,7 +1006,7 @@ class MotorPiloto(MotorManutencion):
     def _planta_vacia(self):
         """Indica si no quedan piezas en curso ni medios de transporte en marcha."""
         return self.creadas == sum(self.terminadas.values()) and not any(
-            self.medios.values()
+            flota.ocupados for flota in self.flota.values()
         )
 
     def _hay_piezas_antes(self, familia, paso, indice=None):
@@ -1051,8 +1042,9 @@ class MotorPiloto(MotorManutencion):
                 )
         self._programar_turno(0)
         for nombre, indice, inicio_s, *detalle in self.paradas_fijadas:
+            unidad = self.recursos[nombre].parque[indice]
             self.programar_hito(
-                inicio_s, det.CIERRE, self._parar, (nombre, indice, *detalle), indice
+                inicio_s, det.CIERRE, self._parar, (unidad, *detalle), indice
             )
         # Dentro de la ventana, un relevo que coincide con la pausa ya la revisa. Tras
         # el cierre no se garantiza que se programe el turno de reapertura.
@@ -1116,8 +1108,7 @@ class MotorPiloto(MotorManutencion):
             wip[familia, paso, lugar] += len(ids)
         for (familia, paso, _), cola in self.colas.items():
             wip[familia, paso, "cola_transporte"] += len(cola)
-        for (familia, paso, _), n in self._vuelo_tramo.items():
-            wip[familia, paso, "en_vuelo"] += n
+            wip[familia, paso, "en_vuelo"] += cola.en_viaje
         en_cuarentena = Counter(familia for familia, _ in self.en_cuarentena)
         return {
             familia: {
@@ -1152,7 +1143,7 @@ class MotorPiloto(MotorManutencion):
             "mantenimiento": self._unidades_sin_tecnico(),
             "laboratorio": len(self.cola_lab),
             "retenidas": {f: n for f, n in self._retenidas_por_familia.items() if n > 0},
-            "plazas_reservadas": dict(self.ocupacion),
+            "plazas_reservadas": {n: nodo.reservado for n, nodo in self.nodos.items()},
             "relevos": self.relevos,
             "wip_etapas": self._resumen_wip_etapas(),
         }
@@ -1621,8 +1612,8 @@ def _correr(
     motor._conservacion()
     pendiente = {
         "en curso": res.base.en_curso,
-        "plazas": sum(motor.ocupacion.values()),
-        "medios": sum(motor.medios.values()),
+        "plazas": sum(nodo.reservado for nodo in motor.nodos.values()),
+        "medios": sum(flota.ocupados for flota in motor.flota.values()),
         "lotes en ensayo": len(motor.lotes_en_ensayo),
         "cola de laboratorio": len(motor.cola_lab),
         "muestras sin agrupar": len(motor.bolsa_traslado_lab),

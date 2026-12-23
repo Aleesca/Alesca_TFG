@@ -5,7 +5,7 @@ un medio entre orígenes distintos. Los nodos no incluidos en plazas son infinit
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.motor import MotorEstocastico
@@ -24,6 +24,53 @@ class Tramo:
     recogida_s: float = 15
     deposito_s: float = 15
     espera_destino_s: float = 0
+
+
+@dataclass(eq=False, slots=True)
+class _Nodo:
+    """Plazas de un nodo físico: se reservan al despachar y se ocupan al entregar."""
+
+    capacidad: int
+    reservado: int = 0
+    entregado: int = 0
+    pico_reservado: int = 0
+    pico_entregado: int = 0
+
+
+@dataclass(eq=False, slots=True)
+class _Flota:
+    """Medios de un grupo, sin límite si es None, y su uso dentro de la ventana."""
+
+    medios: int | None
+    ocupados: int = 0
+    uso_s: float = 0.0
+    desde: float = 0.0
+
+
+@dataclass(eq=False, slots=True)
+class _Cola:
+    """Piezas que esperan un tramo o viajan por él, y lo que han esperado."""
+
+    clave: tuple[str, int, int]  # ``(familia, paso, posición en la cadena)``.
+    tramo: Tramo
+    flota: _Flota
+    recurso: str  # El que alimenta la cadena.
+    final: bool  # El tramo entrega en el recurso.
+    piezas: list = field(default_factory=list)  # ``(identificador, instante)``.
+    en_viaje: int = 0
+    agrupando_desde: float | None = None
+    estadistica: dict = field(
+        default_factory=lambda: {
+            "espera_agrupacion_s": 0.0,
+            "sin_medio_s": 0.0,
+            "sin_destino_s": 0.0,
+            "sin_medio_ni_destino_s": 0.0,
+            "viajes": 0,
+        }
+    )
+
+    def __len__(self):
+        return len(self.piezas)
 
 
 # Espera que acumula una carga lista según ``(sin medio libre, cabe en destino)``.
@@ -47,9 +94,9 @@ def _entero_positivo(n) -> bool:
 class MotorManutencion(MotorEstocastico):
     """Transporte compartido FCFS con reservas atómicas de carga completa.
 
-    Las esperas de las colas se devengan de forma perezosa. Antes de cambiar algo
-    que altere lo que esperan hay que llamar a ``_reclasificar``, que cierra el
-    intervalo y pide revisar los despachos al acabar el evento.
+    Las esperas de las colas se devengan de forma perezosa. Cualquier cambio que
+    altere lo que esperan activa ``_por_clasificar`` y, al acabar el evento, se
+    revisan los despachos y se cierra el intervalo anterior.
     """
 
     def __init__(
@@ -74,49 +121,31 @@ class MotorManutencion(MotorEstocastico):
         self.cola_max_recurso = dict(cola_max or {})
         self.permitir_ultima_carga_parcial = permitir_ultima_carga_parcial
         self.cadenas = {k: tuple(v) for k, v in cadenas.items()}
-        self.flota, self.plazas, self.ventana = dict(flota), dict(plazas), ventana
-        self._validar()
-        self.tramos = {
-            (familia, paso, indice): tramo
+        self.ventana = ventana
+        self._validar(flota, plazas)
+        self.flota = {grupo: _Flota(medios) for grupo, medios in flota.items()}
+        self.nodos = {nodo: _Nodo(capacidad) for nodo, capacidad in plazas.items()}
+        self.colas = {
+            (familia, paso, indice): _Cola(
+                (familia, paso, indice),
+                tramo,
+                self.flota[tramo.grupo],
+                rutas[familia][paso].recurso,
+                indice + 1 == len(cadena),
+            )
             for (familia, paso), cadena in self.cadenas.items()
             for indice, tramo in enumerate(cadena)
         }
-        self.colas = {clave: [] for clave in self.tramos}
         self._colas_listas = set()  # Colas con al menos una carga completa.
-        self._vuelo_tramo = dict.fromkeys(self.tramos, 0)
-        # Recurso en el que entrega cada tramo final de cadena.
-        self._recurso_final = {
-            (f, p, i): rutas[f][p].recurso
-            for f, p, i in self.tramos
-            if i + 1 == len(self.cadenas[f, p])
-        }
-        self.ocupacion = dict.fromkeys(plazas, 0)
-        self.pico_reservado = dict.fromkeys(plazas, 0)
-        self.entregado = dict.fromkeys(plazas, 0)
-        self.pico_entregado = dict.fromkeys(plazas, 0)
         self.en_transito = {}  # pieza -> nodo físico o None; cuenta piezas fuera del motor
         self.en_entrada = {}  # pieza -> plaza retenida hasta empezar el proceso
         self.en_vuelo_hacia = dict.fromkeys(self.recursos, 0)
-        self.medios = dict.fromkeys(flota, 0)
         self._bloqueos_salida = []
         self._transfiriendo = None
         self._familias_completas: set[str] = set()
         self._por_clasificar = True
         self._ultimo = 0.0
-        self._stats = {
-            k: {
-                "espera_agrupacion_s": 0.0,
-                "sin_medio_s": 0.0,
-                "sin_destino_s": 0.0,
-                "sin_medio_ni_destino_s": 0.0,
-                "viajes": 0,
-            }
-            for k in self.colas
-        }
         self._colas_contar: list[tuple[dict, str]] = []
-        self._agr_desde: dict[tuple, float] = {}
-        self._uso = dict.fromkeys(flota, 0.0)
-        self._uso_desde = dict.fromkeys(flota, 0.0)
         self._bloqueo = dict.fromkeys(self.recursos, 0.0)
         self._inactividad = dict.fromkeys(self.recursos, 0.0)
         self._hambre_con_carga_sin_medio = dict.fromkeys(self.recursos, 0.0)
@@ -125,14 +154,13 @@ class MotorManutencion(MotorEstocastico):
             rec._inact_libres = rec.libres
             rec._on_inact = self._actualizar_inactividad
 
-    def _validar(self):
+    def _validar(self, flota, plazas):
         """Rechaza ventanas, capacidades y cadenas incoherentes con las rutas."""
-        plazas = self.plazas
         if len(self.ventana) != 2 or not 0 <= self.ventana[0] < self.ventana[1]:
             raise ValueError("ventana inválida")
         if not all(map(_entero_positivo, plazas.values())):
             raise ValueError("plazas debe contener capacidades enteras positivas")
-        if not all(n is None or _entero_positivo(n) for n in self.flota.values()):
+        if not all(n is None or _entero_positivo(n) for n in flota.values()):
             raise ValueError("flota debe contener enteros positivos o None")
         for (familia, paso), cadena in self.cadenas.items():
             ruta = self.rutas.get(familia, ())
@@ -140,7 +168,7 @@ class MotorManutencion(MotorEstocastico):
                 raise ValueError("cadena sin transición válida")
             anterior = cadena[0].origen
             for tramo in cadena:
-                if tramo.grupo not in self.flota or not _entero_positivo(tramo.carga):
+                if tramo.grupo not in flota or not _entero_positivo(tramo.carga):
                     raise ValueError("grupo o carga inválidos")
                 duraciones = (
                     tramo.ida_s,
@@ -186,61 +214,55 @@ class MotorManutencion(MotorEstocastico):
         recurso._inact_libres = nuevo
         recurso._inact_desde = self.ahora
 
-    def _acumular_uso(self, grupo):
-        """Devenga el tiempo de ocupación del grupo de flota antes de cambiar ``medios``."""
-        dt = self._dt_ventana(self._uso_desde[grupo], self.ahora)
-        self._uso[grupo] += self.medios[grupo] * dt
-        self._uso_desde[grupo] = self.ahora
+    def _cambiar_ocupados(self, flota, cantidad):
+        """Devenga el uso del grupo y suma o resta medios ocupados."""
+        flota.uso_s += flota.ocupados * self._dt_ventana(flota.desde, self.ahora)
+        flota.desde = self.ahora
+        flota.ocupados += cantidad
 
-    def _cerrar_agrupacion(self, clave):
+    def _cerrar_agrupacion(self, cola):
         """Devenga la espera de una cola que aún no reunía su carga."""
-        desde = self._agr_desde.pop(clave, None)
-        if desde is not None:
-            self._stats[clave]["espera_agrupacion_s"] += self._dt_ventana(
-                desde, self.ahora
+        if cola.agrupando_desde is not None:
+            cola.estadistica["espera_agrupacion_s"] += self._dt_ventana(
+                cola.agrupando_desde, self.ahora
             )
+            cola.agrupando_desde = None
 
-    def _vaciar_agr(self):
+    def _cerrar_agrupaciones(self):
         """Cierra todas las esperas de agrupación antes de entrar en vaciado."""
-        for clave in list(self._agr_desde):
-            self._cerrar_agrupacion(clave)
-
-    def _reclasificar(self):
-        """Devenga las colas con su clasificación vigente y pide rehacerla."""
-        self._contar()
-        self._por_clasificar = True
+        for cola in self.colas.values():
+            self._cerrar_agrupacion(cola)
 
     def _contar(self):
         """Acumula hasta ahora las esperas de las colas según lo que les falta."""
         if self.ahora > self._ultimo:
             dt = self._dt_ventana(self._ultimo, self.ahora)
-            for st, falta in self._colas_contar:
-                st[falta] += dt
+            for estadistica, falta in self._colas_contar:
+                estadistica[falta] += dt
             self._ultimo = self.ahora
 
     def _clasificar(self):
         """Lista las colas en juego con su carga y lo que les falta para salir."""
         estados = []
-        for clave in self._colas_en_juego():
-            carga = self._carga_lista(clave)
+        for cola in self._colas_en_juego():
+            carga = self._carga_lista(cola)
             if carga:
-                falta = FALTA[
-                    self._sin_medio(clave), self._destino_admite(clave, carga)
-                ]
+                medios = cola.flota.medios
+                sin_medio = medios is not None and cola.flota.ocupados >= medios
+                falta = FALTA[sin_medio, self._destino_admite(cola, carga)]
             else:
                 falta = "espera_agrupacion_s"
-            estados.append((clave, carga, falta))
+            estados.append((cola, carga, falta))
         return estados
 
     def _fijar_esperas(self, estados):
-        """Deja cada cola acumulando desde ahora el tiempo de lo que le falta."""
+        """Cierra las esperas anteriores y deja cada cola acumulando lo que le falta."""
+        self._contar()
         self._colas_contar = [
-            (self._stats[c], falta) for c, _, falta in estados if falta
+            (c.estadistica, falta) for c, _, falta in estados if falta
         ]
         esperando_medio = {
-            self.rutas[familia][paso].recurso
-            for (familia, paso, _), _, falta in estados
-            if falta == "sin_medio_s"
+            cola.recurso for cola, _, falta in estados if falta == "sin_medio_s"
         }
         for nombre in self._esperando_medio ^ esperando_medio:
             recurso = self.recursos[nombre]
@@ -269,10 +291,10 @@ class MotorManutencion(MotorEstocastico):
             return True
         limite = (paso, math.inf if indice is None else indice)
         if any(
-            f == familia
-            and (p, i) < limite
-            and (self.colas[f, p, i] or self._vuelo_tramo[f, p, i])
-            for f, p, i in self.tramos
+            (cola.piezas or cola.en_viaje)
+            and cola.clave[0] == familia
+            and cola.clave[1:] < limite
+            for cola in self.colas.values()
         ):
             return True
         for definicion in self.rutas[familia][:paso]:
@@ -300,24 +322,22 @@ class MotorManutencion(MotorEstocastico):
                         recurso, *clave, tuple(recurso.formando.pop(clave))
                     )
 
-    def _carga_lista(self, clave):
+    def _carga_lista(self, cola):
         """Piezas del próximo viaje: carga completa o última fracción de la familia."""
-        n, carga = len(self.colas[clave]), self.tramos[clave].carga
+        n, carga = len(cola.piezas), cola.tramo.carga
         if n >= carga:
             return carga
         ultima = (
             n
             and self.permitir_ultima_carga_parcial
-            and not self._hay_piezas_antes(*clave)
+            and not self._hay_piezas_antes(*cola.clave)
         )
         return n if ultima else 0
 
-    def _cabe(self, nodo, cantidad):
+    def _cabe(self, nombre, cantidad):
         """Indica si el nodo físico admite reservar la cantidad indicada."""
-        return (
-            nodo not in self.plazas
-            or self.ocupacion[nodo] + cantidad <= self.plazas[nodo]
-        )
+        nodo = self.nodos.get(nombre)
+        return nodo is None or nodo.reservado + cantidad <= nodo.capacidad
 
     def _admite_recurso(self, recurso, cantidad):
         """Indica si la cola acotada del recurso destino admite la carga más los en vuelo."""
@@ -327,47 +347,43 @@ class MotorManutencion(MotorEstocastico):
             <= limite
         )
 
-    def _destino_admite(self, clave, cantidad):
+    def _destino_admite(self, cola, cantidad):
         """Exige plaza en el nodo y, al final de la cadena, en la cola del recurso."""
-        return self._cabe(self.tramos[clave].destino, cantidad) and (
-            self._admite_recurso(self._recurso_final.get(clave), cantidad)
+        return self._cabe(cola.tramo.destino, cantidad) and (
+            not cola.final or self._admite_recurso(cola.recurso, cantidad)
         )
 
-    def _sin_medio(self, clave):
-        """Indica si el grupo de flota del tramo tiene todos sus medios ocupados."""
-        grupo = self.tramos[clave].grupo
-        return self.flota[grupo] is not None and self.medios[grupo] >= self.flota[grupo]
-
-    def _salida_admite(self, clave, cantidad):
+    def _salida_admite(self, cola, cantidad):
         """Comprueba el nodo de salida y, en un tramo directo, la cola de destino."""
-        cadena = self.cadenas[clave]
-        if not self._cabe(cadena[0].origen, cantidad):
+        if not self._cabe(cola.tramo.origen, cantidad):
             return False
-        tramo = (*clave, 0)
-        if self._recurso_final.get(tramo) not in self.cola_max_recurso:
+        if not cola.final or cola.recurso not in self.cola_max_recurso:
             return True
-        carga = self._carga_lista(tramo)
-        return not carga or self._admite_recurso(self._recurso_final[tramo], carga)
+        carga = self._carga_lista(cola)
+        return not carga or self._admite_recurso(cola.recurso, carga)
 
-    def _reservar(self, nodo, cantidad):
-        """Reserva plazas en un nodo físico y actualiza el pico de ocupación."""
-        if nodo in self.plazas:
-            self._reclasificar()
-            self.ocupacion[nodo] += cantidad
-            subir_pico(self.pico_reservado, nodo, self.ocupacion[nodo])
+    def _reservar(self, nombre, cantidad):
+        """Reserva plazas en un nodo físico y actualiza su pico."""
+        nodo = self.nodos.get(nombre)
+        if nodo is not None:
+            self._por_clasificar = True
+            nodo.reservado += cantidad
+            nodo.pico_reservado = max(nodo.pico_reservado, nodo.reservado)
 
-    def _entregar(self, nodo, cantidad):
-        """Registra la entrega física en nodo y actualiza el pico entregado."""
-        if nodo in self.plazas:
-            self.entregado[nodo] += cantidad
-            subir_pico(self.pico_entregado, nodo, self.entregado[nodo])
+    def _entregar(self, nombre, cantidad):
+        """Registra la entrega física en un nodo y actualiza su pico."""
+        nodo = self.nodos.get(nombre)
+        if nodo is not None:
+            nodo.entregado += cantidad
+            nodo.pico_entregado = max(nodo.pico_entregado, nodo.entregado)
 
-    def _liberar(self, nodo, cantidad):
+    def _liberar(self, nombre, cantidad):
         """Libera reserva y ocupación física al retirar piezas de un nodo."""
-        if nodo in self.plazas:
-            self._reclasificar()
-            self.ocupacion[nodo] -= cantidad
-            self.entregado[nodo] -= cantidad
+        nodo = self.nodos.get(nombre)
+        if nodo is not None:
+            self._por_clasificar = True
+            nodo.reservado -= cantidad
+            nodo.entregado -= cantidad
 
     def _crear(self, familia, identificador, instante):
         """Propaga la creación y pasa a vaciado si completa la admisión de la familia."""
@@ -377,40 +393,38 @@ class MotorManutencion(MotorEstocastico):
             and familia not in self._familias_completas
             and self._admision_completa(familia)
         ):
-            self._reclasificar()
-            self._vaciar_agr()
+            self._por_clasificar = True
+            self._cerrar_agrupaciones()
             self._familias_completas.add(familia)
 
-    def _terminar(self, nombre, indice):
+    def _terminar(self, unidad):
         """Finaliza el paso en máquina y bloquea la descarga si el origen o destino está lleno."""
         self._revisar_vaciado()
-        unidad = self.recursos[nombre].parque[indice]
         familia, paso, piezas, _ = unidad.trabajo
-        clave = (familia, paso + 1)
-        if clave not in self.cadenas:
-            super()._terminar(nombre, indice)
+        cola = self.colas.get((familia, paso + 1, 0))
+        if cola is None:
+            super()._terminar(unidad)
             return
-        if not self._salida_admite(clave, len(piezas)):
+        if not self._salida_admite(cola, len(piezas)):
             unidad.estado = det.BLOQUEADA
             unidad.bloqueo_desde = self.ahora
-            self._bloqueos_salida.append((nombre, indice))
+            self._bloqueos_salida.append(unidad)
             return
-        origen = self.cadenas[clave][0].origen
-        self._reservar(origen, len(piezas))
-        self._entregar(origen, len(piezas))
-        self._transfiriendo = clave
-        super()._terminar(nombre, indice)
+        self._reservar(cola.tramo.origen, len(piezas))
+        self._entregar(cola.tramo.origen, len(piezas))
+        self._transfiriendo = (familia, paso + 1)
+        super()._terminar(unidad)
         self._transfiriendo = None
 
     def _revisar_vaciado(self):
         """Durante el vaciado, cada pieza que avanza puede dejar lista la última carga."""
         if self._familias_completas:
-            self._reclasificar()
+            self._por_clasificar = True
 
-    def _soltar_unidad(self, nombre, indice):
+    def _soltar_unidad(self, unidad):
         """Revisa las últimas cargas al liberar la máquina."""
         self._revisar_vaciado()
-        super()._soltar_unidad(nombre, indice)
+        super()._soltar_unidad(unidad)
 
     def _entrar(self, familia, identificador, paso, lista_desde):
         """Encola la pieza saliente en el primer tramo de manutención o en el motor base."""
@@ -432,7 +446,7 @@ class MotorManutencion(MotorEstocastico):
     def _reclasificar_destino(self, familia, paso):
         """Reclasifica las colas si el recurso del paso tiene la cola acotada."""
         if self.rutas[familia][paso].recurso in self.cola_max_recurso:
-            self._reclasificar()
+            self._por_clasificar = True
 
     def _entrar_reservado(self, familia, identificador, paso):
         """Ingresa en la cola del recurso una pieza que ya tenía plaza."""
@@ -446,154 +460,155 @@ class MotorManutencion(MotorEstocastico):
             self.ahora,
         )
 
-    def _ocupar(self, nombre, indice, familia, paso, piezas):
+    def _ocupar(self, unidad, familia, paso, piezas):
         """Libera la plaza de entrada retenida por las piezas al comenzar su proceso."""
-        if nombre in self.cola_max_recurso:
-            self._reclasificar()
+        if unidad.recurso.nombre in self.cola_max_recurso:
+            self._por_clasificar = True
         for identificador, _ in piezas:
             nodo = self.en_entrada.pop((familia, identificador), None)
             if nodo is not None:
                 self._liberar(nodo, 1)
-        super()._ocupar(nombre, indice, familia, paso, piezas)
+        super()._ocupar(unidad, familia, paso, piezas)
 
     def _colas_en_juego(self):
         """Colas que pueden despachar: las completas y, en vaciado, cualquiera con piezas."""
         if self._familias_completas:
-            return [clave for clave, cola in self.colas.items() if cola]
+            return [cola for cola in self.colas.values() if cola.piezas]
         return self._colas_listas
 
     def _activar(self):
         """Descarga máquinas bloqueadas y despacha cargas hasta que ninguna pueda salir."""
         while self._por_clasificar:
-            self._contar()
             self._por_clasificar = False
             if self._familias_completas:
                 self._cerrar_lotes_parciales()
             self._descargar_bloqueadas()
             estados = self._clasificar()
             salidas = [
-                (self.colas[clave][carga - 1][1], clave, carga)
-                for clave, carga, falta in estados
+                (cola.piezas[carga - 1][1], cola.clave, carga)
+                for cola, carga, falta in estados
                 if falta is None
             ]
             if salidas:
                 # Sale antes la carga cuya última pieza lleva más tiempo en cola.
                 _, clave, carga = min(salidas)
-                self._despachar(clave, self.colas[clave][:carga])
+                self._despachar(clave, self.colas[clave].piezas[:carga])
             elif not self._por_clasificar:
                 self._fijar_esperas(estados)
 
     def _descargar_bloqueadas(self):
         """Descarga las máquinas cuya salida vuelve a tener sitio."""
-        for nombre, indice in list(self._bloqueos_salida):
-            unidad = self.recursos[nombre].parque[indice]
+        for unidad in list(self._bloqueos_salida):
             familia, paso, piezas, _ = unidad.trabajo
-            if self._salida_admite((familia, paso + 1), len(piezas)):
-                self._bloqueo[nombre] += self._dt_ventana(
+            if self._salida_admite(self.colas[familia, paso + 1, 0], len(piezas)):
+                self._bloqueo[unidad.recurso.nombre] += self._dt_ventana(
                     unidad.bloqueo_desde, self.ahora
                 )
-                self._bloqueos_salida.remove((nombre, indice))
-                self._desbloquear(nombre, indice)
+                self._bloqueos_salida.remove(unidad)
+                self._desbloquear(unidad)
 
-    def _desbloquear(self, nombre, indice):
+    def _desbloquear(self, unidad):
         """Imputa el bloqueo de una máquina que retenía su trabajo y termina el paso."""
-        unidad = self.recursos[nombre].parque[indice]
         espera = self.ahora - unidad.bloqueo_desde
-        self.recursos[nombre].bloqueo_s += espera
+        unidad.recurso.bloqueo_s += espera
         self._imputar_piezas(unidad, espera)
         unidad.estado = det.OCUPADA
-        self._terminar(nombre, indice)
+        self._terminar(unidad)
         return espera
 
     def _encolar_tramo(self, clave, identificador, instante):
         """Agrega una pieza a la cola del tramo y detecta si completa una carga."""
         cola = self.colas[clave]
-        completa = len(cola) + 1 == self.tramos[clave].carga
+        completa = len(cola.piezas) + 1 == cola.tramo.carga
         if completa or self._familias_completas:
-            self._reclasificar()
-        elif not cola:
-            self._agr_desde[clave] = self.ahora
-        cola.append((identificador, instante))
+            self._por_clasificar = True
+        elif not cola.piezas:
+            cola.agrupando_desde = self.ahora
+        cola.piezas.append((identificador, instante))
         if completa:
-            self._cerrar_agrupacion(clave)
-            self._colas_listas.add(clave)
+            self._cerrar_agrupacion(cola)
+            self._colas_listas.add(cola)
+
+    def _reanudar_agrupacion(self, cola):
+        """Vuelve a contar la espera de una cola con piezas pero sin carga completa."""
+        if cola.agrupando_desde is None and 0 < len(cola.piezas) < cola.tramo.carga:
+            cola.agrupando_desde = self.ahora
 
     def _despachar(self, clave, carga):
         """Reserva destino y medio, y programa recogida, entrega y retorno vacío del viaje."""
-        self._reclasificar()
-        tramo = self.tramos[clave]
+        self._por_clasificar = True
         cola = self.colas[clave]
-        del cola[: len(carga)]
-        if not cola:
-            self._cerrar_agrupacion(clave)
-        elif len(cola) < tramo.carga and not self._familias_completas:
-            self._agr_desde.setdefault(clave, self.ahora)
-        if len(cola) < tramo.carga:
-            self._colas_listas.discard(clave)
-        self._vuelo_tramo[clave] += len(carga)
+        tramo = cola.tramo
+        del cola.piezas[: len(carga)]
+        if not cola.piezas:
+            self._cerrar_agrupacion(cola)
+        elif not self._familias_completas:
+            self._reanudar_agrupacion(cola)
+        if len(cola.piezas) < tramo.carga:
+            self._colas_listas.discard(cola)
+        cola.en_viaje += len(carga)
         self._reservar(tramo.destino, len(carga))
-        if clave in self._recurso_final:
-            self.en_vuelo_hacia[self._recurso_final[clave]] += len(carga)
-        self._acumular_uso(tramo.grupo)
-        self.medios[tramo.grupo] += 1
+        if cola.final:
+            self.en_vuelo_hacia[cola.recurso] += len(carga)
+        self._cambiar_ocupados(cola.flota, 1)
         if self.ventana[0] <= self.ahora < self.ventana[1]:
-            self._stats[clave]["viajes"] += 1
+            cola.estadistica["viajes"] += 1
         ids = [identificador for identificador, _ in carga]
         recogida = self.ahora + tramo.recogida_s
         llegada = recogida + tramo.ida_s + tramo.deposito_s
         vuelta = llegada + tramo.retorno_s + self._tiempo_retornar_extra(tramo)
-        self._programar_viaje(recogida, self._recoger_tramo, clave, ids)
-        self._programar_viaje(llegada, self._entregar_tramo, clave, ids)
-        self._programar_viaje(vuelta, self._retornar_tramo, clave, ids)
+        self._programar_viaje(recogida, self._recoger_tramo, cola, ids)
+        self._programar_viaje(llegada, self._entregar_tramo, cola, ids)
+        self._programar_viaje(vuelta, self._retornar_tramo, cola, ids)
 
-    def _programar_viaje(self, instante, accion, clave, ids, clase=det.FIN):
+    def _programar_viaje(self, instante, accion, cola, ids, clase=det.FIN):
         """Encola un hito del viaje con la prioridad de su primera pieza."""
-        familia, paso, _ = clave
-        self.programar(instante, clase, familia, ids[0], paso, accion, (clave, ids))
+        familia, paso, _ = cola.clave
+        prioridad = (det.RANGO_FAMILIA[familia], ids[0], paso)
+        self.programar(instante, clase, prioridad, accion, cola, ids)
 
     def _tiempo_retornar_extra(self, tramo):
         """Gancho para demoras adicionales en el retorno del medio (p. ej. recarga)."""
         return 0.0
 
-    def _recoger_tramo(self, clave, ids):
+    def _recoger_tramo(self, cola, ids):
         """Libera el nodo origen y pasa las piezas a tránsito activo."""
-        self._liberar(self.tramos[clave].origen, len(ids))
-        self.en_transito.update(((clave[0], ident), None) for ident in ids)
+        self._liberar(cola.tramo.origen, len(ids))
+        for ident in ids:
+            self.en_transito[cola.clave[0], ident] = None
 
-    def _entregar_tramo(self, clave, ids):
+    def _entregar_tramo(self, cola, ids):
         """Registra entrega física en destino y aplica espera de destino si procede."""
-        tramo = self.tramos[clave]
+        tramo = cola.tramo
         self._entregar(tramo.destino, len(ids))
-        self.en_transito.update(((clave[0], ident), tramo.destino) for ident in ids)
+        for ident in ids:
+            self.en_transito[cola.clave[0], ident] = tramo.destino
         if tramo.espera_destino_s:
             fin = self.ahora + tramo.espera_destino_s
-            self._programar_viaje(fin, self._listo_tramo, clave, ids, det.LLEGADA)
+            self._programar_viaje(fin, self._listo_tramo, cola, ids, det.LLEGADA)
         else:
-            self._listo_tramo(clave, ids)
+            self._listo_tramo(cola, ids)
 
-    def _listo_tramo(self, clave, ids):
+    def _listo_tramo(self, cola, ids):
         """Completa la llegada de un lote al siguiente tramo o al recurso destino."""
-        self._reclasificar()
-        self._vuelo_tramo[clave] -= len(ids)
-        familia, paso, indice = clave
-        if clave not in self._recurso_final:
+        self._por_clasificar = True
+        cola.en_viaje -= len(ids)
+        familia, paso, indice = cola.clave
+        if not cola.final:
             for ident in ids:
                 self._encolar_tramo((familia, paso, indice + 1), ident, self.ahora)
             return
-        self.en_vuelo_hacia[self._recurso_final[clave]] -= len(ids)
-        destino = self.tramos[clave].destino
+        self.en_vuelo_hacia[cola.recurso] -= len(ids)
         for ident in ids:
             del self.en_transito[familia, ident]
             # La capacidad reservada se libera al comenzar el proceso.
-            self.en_entrada[familia, ident] = destino
+            self.en_entrada[familia, ident] = cola.tramo.destino
             self._entrar_reservado(familia, ident, paso)
 
-    def _retornar_tramo(self, clave, _ids):
+    def _retornar_tramo(self, cola, _ids):
         """Libera el medio de transporte al completar el circuito de retorno."""
-        grupo = self.tramos[clave].grupo
-        self._acumular_uso(grupo)
-        self._reclasificar()
-        self.medios[grupo] -= 1
+        self._por_clasificar = True
+        self._cambiar_ocupados(cola.flota, -1)
 
     def _conservacion(self):
         """Comprueba la conservación total de piezas y la coherencia de ocupación en nodos."""
@@ -609,35 +624,40 @@ class MotorManutencion(MotorEstocastico):
 
     def _comprobar_nodos(self):
         """Comprueba que lo entregado cabe en lo reservado y esto en la capacidad."""
-        for nodo, capacidad in self.plazas.items():
-            if not 0 <= self.entregado[nodo] <= self.ocupacion[nodo] <= capacidad:
-                raise RuntimeError(f"Ocupación incoherente en {nodo}")
+        for nombre, nodo in self.nodos.items():
+            if not 0 <= nodo.entregado <= nodo.reservado <= nodo.capacidad:
+                raise RuntimeError(f"Ocupación incoherente en {nombre}")
 
     def resumen_manutencion(self):
         """Devuelve el resumen agregado de viajes, esperas, bloqueos y ocupación de nodos."""
         self._contar()
-        self._vaciar_agr()
-        for g in self.medios:
-            self._acumular_uso(g)
+        self._cerrar_agrupaciones()
+        for flota in self.flota.values():
+            self._cambiar_ocupados(flota, 0)
         for rec in self.recursos.values():
             self._actualizar_inactividad(rec, rec._inact_libres)
         bloqueo = dict(self._bloqueo)
-        for nombre, indice in self._bloqueos_salida:
-            unidad = self.recursos[nombre].parque[indice]
-            bloqueo[nombre] += self._dt_ventana(unidad.bloqueo_desde, self.ahora)
+        for unidad in self._bloqueos_salida:
+            bloqueo[unidad.recurso.nombre] += self._dt_ventana(
+                unidad.bloqueo_desde, self.ahora
+            )
         duracion = self.ventana[1] - self.ventana[0]
         return {
-            "tramos": {k: dict(v) for k, v in self._stats.items()},
+            "tramos": {k: dict(c.estadistica) for k, c in self.colas.items()},
             "bloqueo_s": bloqueo,
             "inactividad_sin_lote_s": dict(self._inactividad),
             "inactividad_con_carga_sin_medio_s": dict(self._hambre_con_carga_sin_medio),
-            "flota_ocupacion_s": dict(self._uso),
+            "flota_ocupacion_s": {g: f.uso_s for g, f in self.flota.items()},
             "flota_utilizacion": {
-                g: (self._uso[g] / (n * duracion) if n is not None else None)
-                for g, n in self.flota.items()
+                g: None if f.medios is None else f.uso_s / (f.medios * duracion)
+                for g, f in self.flota.items()
             },
-            "pico_reservado": dict(self.pico_reservado),
-            "pico_entregado": dict(self.pico_entregado),
-            "ocupacion_final": dict(self.ocupacion),
+            "pico_reservado": {
+                n: nodo.pico_reservado for n, nodo in self.nodos.items()
+            },
+            "pico_entregado": {
+                n: nodo.pico_entregado for n, nodo in self.nodos.items()
+            },
+            "ocupacion_final": {n: nodo.reservado for n, nodo in self.nodos.items()},
             "piezas_transporte_final": len(self.en_transito),
         }

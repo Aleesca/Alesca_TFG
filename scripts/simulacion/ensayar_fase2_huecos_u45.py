@@ -100,20 +100,20 @@ class MotorAsignacionFija(reposicion.MotorConCola):
     Solo ayuda a la otra si su puesto no tiene peticiones o si la titular falta ese turno.
     """
 
-    def _seleccionar_persona(self, grupo, nombre, indice):
+    def _seleccionar_persona(self, grupo, unidad):
         if grupo != ZONA_FIJA:
-            return super()._seleccionar_persona(grupo, nombre, indice)
-        libres, titular = self.libres[grupo], TITULAR[nombre]
+            return super()._seleccionar_persona(grupo, unidad)
+        libres, titular = self.libres[grupo], TITULAR[unidad.recurso.nombre]
         elegida = titular
         if titular not in libres or titular >= self.presentes[grupo]:
             elegida = 1 - titular
             if titular < self.presentes[grupo] and any(
-                TITULAR[p[1]] == elegida for p in self.peticiones[grupo]
+                TITULAR[u.recurso.nombre] == elegida for u in self.peticiones[grupo]
             ):
                 return None
         self.libres[grupo] = type(libres)(p for p in libres if p == elegida)
         try:
-            return super()._seleccionar_persona(grupo, nombre, indice)
+            return super()._seleccionar_persona(grupo, unidad)
         finally:
             self.libres[grupo] = libres
 
@@ -122,13 +122,12 @@ class MotorAsignacionFija(reposicion.MotorConCola):
             super()._despachar_personal(grupo)
             return
         cola = self.peticiones[grupo]
-        for peticion in list(cola):
-            solicitud, nombre, indice, _ = peticion
+        for unidad in list(cola):
             # Una petición sin persona no retiene a las del otro puesto.
-            asignacion = self._seleccionar_persona(grupo, nombre, indice)
+            asignacion = self._seleccionar_persona(grupo, unidad)
             if asignacion is not None:
-                cola.remove(peticion)
-                self._asignar_persona(grupo, nombre, indice, solicitud, asignacion)
+                cola.remove(unidad)
+                self._asignar_persona(grupo, unidad, asignacion)
 
 
 def casos() -> list[dict]:

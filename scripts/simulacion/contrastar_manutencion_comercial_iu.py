@@ -109,15 +109,15 @@ class MotorConReparacion(MotorManutencion):
     inicio_reparacion: float | None = None
     fin_reparacion: float | None = None
 
-    def _iniciar_reparacion(self, nombre: str, indice: int) -> None:
+    def _iniciar_reparacion(self, unidad) -> None:
         """Anota el instante efectivo en que arranca la reparación del equipo."""
         self.inicio_reparacion = self.ahora
-        super()._iniciar_reparacion(nombre, indice)
+        super()._iniciar_reparacion(unidad)
 
-    def _fin_reparacion(self, nombre: str, indice: int, duracion_rep: float) -> None:
+    def _fin_reparacion(self, unidad, duracion_rep: float) -> None:
         """Anota el instante efectivo de reincorporación del equipo reparado."""
         self.fin_reparacion = self.ahora
-        super()._fin_reparacion(nombre, indice, duracion_rep)
+        super()._fin_reparacion(unidad, duracion_rep)
 
 
 def _derivar_dotacion_comercial(

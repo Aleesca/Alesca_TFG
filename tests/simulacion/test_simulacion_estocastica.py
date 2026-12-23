@@ -158,7 +158,7 @@ def test_interrupcion_antes_o_al_inicio_del_trabajo_manual(fallo, instante):
     from simulacion_estocastica.motor import MotorEstocastico
 
     class MotorConTraslado(MotorEstocastico):
-        def _seleccionar_persona(self, grupo, nombre, indice):
+        def _seleccionar_persona(self, grupo, unidad):
             return min(self.libres[grupo]), 10.0
 
     rutas = {"CUL": (_paso("m", 8),)}

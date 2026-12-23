@@ -127,9 +127,9 @@ def test_cobertura_no_suple_baja_en_turno():
     )
     motor.ahora = 7201
     motor.libres["CUL"] = {2}
-    assert motor._seleccionar_persona("CUL", "a", 0)[0] == 2
+    assert motor._seleccionar_persona("CUL", motor.recursos["a"].parque[0])[0] == 2
     motor.presentes = {"lavado_culata": 2, "CUL": 2}
-    assert motor._seleccionar_persona("CUL", "a", 0) is None
+    assert motor._seleccionar_persona("CUL", motor.recursos["a"].parque[0]) is None
 
 
 def test_averia_en_desplazamiento_reanuda_la_fase_manual_entera():
