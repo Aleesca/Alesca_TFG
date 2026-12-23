@@ -28,7 +28,6 @@ import piloto_integrado_u45 as piloto
 import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
 import validar_plazo_reparto_u45 as plazo
-from simulacion_estocastica.motor import ESPERANDO_PERSONAL
 from simular_cobertura_turno_u45 import OLEADAS_PAUSA, PAUSA_S, TURNO_S
 
 DESTINO = prog.PERSONAL_CIGUENAL
@@ -80,14 +79,7 @@ class MotorOleadas(piloto.MotorPiloto):
         cola, self.peticiones[grupo] = self.peticiones[grupo], deque()
         while cola:
             peticion = cola.popleft()
-            solicitud, nombre, indice, token = peticion
-            unidad = self.recursos[nombre].parque[indice]
-            if (
-                unidad.token != token
-                or unidad.estado != piloto.det.OCUPADA
-                or unidad.fase_estado != ESPERANDO_PERSONAL
-            ):
-                continue
+            solicitud, nombre, indice, _ = peticion
             asignacion = self._seleccionar_persona(grupo, nombre, indice)
             if asignacion is None:
                 self.peticiones[grupo].append(peticion)
@@ -97,9 +89,9 @@ class MotorOleadas(piloto.MotorPiloto):
     def _programar_turno(self, comienzo):
         super()._programar_turno(comienzo)
         for i in range(1, OLEADAS_PAUSA + 1):
-            self.programar(
+            self.programar_hito(
                 comienzo + INICIO_OLEADAS_S + i * PAUSA_S,
-                piloto.det.APERTURA, "", -1, i, self._despertar_grupos,
+                piloto.det.APERTURA, self._despertar_grupos, indice=i,
             )
 
 

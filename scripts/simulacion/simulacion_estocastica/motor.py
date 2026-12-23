@@ -79,8 +79,12 @@ class _Unidad(determinista._Unidad):
     fase_inicio: float = 0.0
     fase_fin: float = 0.0
     persona_actual: int | None = None
+    asignada_desde: float = 0.0
     solicitud_personal_desde: float = 0.0
     traza_activa: dict | None = None
+    # Técnico pedido y asignado cuando el mantenimiento distingue especialidades.
+    mant_especialidad: str | None = None
+    mant_asignado: str | None = None
 
 
 @dataclass(frozen=True)
@@ -178,7 +182,8 @@ class MotorEstocastico(determinista.Motor):
         self.rng_fallos = rng_fallos
         self.rng_ciclos_por_clave = rng_ciclos_por_clave
         self.rng_fallos_por_unidad = rng_fallos_por_unidad
-        self.horizonte_s = math.inf if horizonte_s is None else horizonte_s
+        if horizonte_s is not None:
+            self.horizonte_s = horizonte_s
         self.traslados = traslados
         self._conservar_intervalos = conservar_intervalos
         self.cortes_s = sorted(float(t) for t in cortes_s or ())
@@ -458,11 +463,6 @@ class MotorEstocastico(determinista.Motor):
         self.creadas_por_familia[familia] += 1
         super()._crear(familia, identificador, instante)
 
-    def _programar_llegada(self, llegada, ordinal):
-        """Programa la llegada siguiente si cae antes del horizonte."""
-        if llegada.inicio_s + ordinal * llegada.intervalo_s < self.horizonte_s:
-            super()._programar_llegada(llegada, ordinal)
-
     def _muestrear_paso(self, nombre, familia, paso, n_piezas):
         """Sortea preparación y proceso de cada suboperación y avanza sus lotes."""
         recurso = self.recursos[nombre]
@@ -505,16 +505,15 @@ class MotorEstocastico(determinista.Motor):
             unidad.proceso += proceso
             tramos.append((sub.id, inicio, fin_prep, cursor))
         unidad.trabajo = (familia, paso, piezas, tramos)
-        self._programar_paso(nombre, indice, self.ahora + cursor)
+        self._programar_paso(nombre, indice, unidad, self.ahora + cursor)
 
-    def _programar_paso(self, nombre, indice, fin):
+    def _programar_paso(self, nombre, indice, unidad, fin):
         """Encola un fin que la avería puede invalidar y activa el reloj operativo."""
-        self._programar_fin(nombre, indice, fin, self._terminar_si)
+        self._programar_fin(nombre, indice, unidad, fin, self._terminar_si)
         self._activar_reloj_operativo(nombre, indice, limite_s=fin - self.ahora)
 
-    def _programar_fin(self, nombre, indice, fin, accion):
+    def _programar_fin(self, nombre, indice, unidad, fin, accion):
         """Encola el fin del trabajo en curso e invalida el que hubiera pendiente."""
-        unidad = self.recursos[nombre].parque[indice]
         familia, paso, piezas, _tramos = unidad.trabajo
         unidad.token += 1
         self.programar(
@@ -569,14 +568,9 @@ class MotorEstocastico(determinista.Motor):
             self._solicitar(nombre, indice)
             return
         unidad.fase_estado = EJECUTANDO_AUTOMATICO
-        self._programar_segmento(nombre, indice, self.ahora)
-
-    def _programar_segmento(self, nombre, indice, inicio):
-        """Fija el intervalo del segmento activo y encola su fin."""
-        unidad = self.recursos[nombre].parque[indice]
-        unidad.fase_inicio = inicio
-        unidad.fase_fin = inicio + unidad.duracion_segmento_s
-        self._programar_fin(nombre, indice, unidad.fase_fin, self._fin_segmento_si)
+        unidad.fase_inicio = self.ahora
+        unidad.fase_fin = fin = self.ahora + unidad.duracion_segmento_s
+        self._programar_fin(nombre, indice, unidad, fin, self._fin_segmento_si)
 
     def _solicitar(self, nombre, indice):
         """Encola una petición de personal para la unidad y dispara el despacho."""
@@ -608,10 +602,14 @@ class MotorEstocastico(determinista.Motor):
         """Reserva a la persona elegida y programa el fin de la fase manual."""
         unidad = self.recursos[nombre].parque[indice]
         unidad.persona_actual, traslado_s = asignacion
+        unidad.asignada_desde = self.ahora
         self.libres[grupo].remove(unidad.persona_actual)
-        self._imputar_espera_personal(nombre, unidad, self.ahora - solicitud)
+        if self.ahora > solicitud:
+            self._imputar_espera_personal(nombre, unidad, self.ahora - solicitud)
         unidad.fase_estado = EJECUTANDO_MANUAL
-        self._programar_segmento(nombre, indice, self.ahora + traslado_s)
+        unidad.fase_inicio = self.ahora + traslado_s
+        unidad.fase_fin = fin = unidad.fase_inicio + unidad.duracion_segmento_s
+        self._programar_fin(nombre, indice, unidad, fin, self._fin_segmento_si)
         if self.registrar_traza:
             unidad.traza_activa = {
                 "recurso": nombre,
@@ -981,9 +979,8 @@ class MotorEstocastico(determinista.Motor):
         unidad.estado = determinista.OCUPADA
         if not self._con_personal:
             unidad.inicio = self.ahora
-            self._programar_paso(
-                nombre, indice, self.ahora + unidad.preparacion + unidad.proceso
-            )
+            fin = self.ahora + unidad.preparacion + unidad.proceso
+            self._programar_paso(nombre, indice, unidad, fin)
             return
         unidad.sub_inicio_s = self.ahora
         self._activar_reloj_operativo(nombre, indice)

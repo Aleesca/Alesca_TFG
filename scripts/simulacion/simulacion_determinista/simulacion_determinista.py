@@ -12,6 +12,7 @@ unidades por lote, y un contador por máquina cambiaría los segundos por pieza.
 
 from __future__ import annotations
 
+import math
 from collections import deque
 from dataclasses import dataclass, field
 from heapq import heappop, heappush
@@ -181,11 +182,10 @@ class _Recurso:
 
     def tomar_libre(self) -> int | None:
         """Devuelve el índice de la primera unidad libre o None."""
-        if not self.libres:
-            return None
-        for indice, unidad in enumerate(self.parque):
-            if unidad.estado == LIBRE:
-                return indice
+        if self.libres:
+            for indice, unidad in enumerate(self.parque):
+                if unidad._estado == LIBRE:
+                    return indice
         return None
 
     def iniciar_lotes(self, sub: Suboperacion, piezas: int) -> int:
@@ -205,6 +205,7 @@ class Motor:
 
     # Acción posterior a cada evento de planta, para las capas que despachan al final.
     _activar = None
+    horizonte_s = math.inf
 
     def __init__(self, rutas, parque, cola_max=None):
         """Inicializa rutas, recursos, calendario de eventos y contabilidad de piezas."""
@@ -256,13 +257,13 @@ class Motor:
         for parada in paradas:
             self._programar_parada(parada)
         activar = self._activar
-        while self.eventos:
-            self.eventos_procesados += 1
-            if self.eventos_procesados > limite_eventos:
+        eventos, procesados = self.eventos, 0
+        while eventos:
+            procesados += 1
+            if procesados > limite_eventos:
                 raise RuntimeError("La corrida superó el límite de eventos")
-            evento = heappop(self.eventos)
-            clase, accion, args = evento[1], evento[6], evento[7]
-            previa, self.ahora = self.ahora, evento[0]
+            previa = self.ahora
+            self.ahora, clase, _, _, _, _, accion, args = heappop(eventos)
             resultado = accion(*args)
             if activar is not None and CORTE < clase < HORIZONTE:
                 activar()
@@ -270,6 +271,7 @@ class Motor:
                 self.ahora = previa
             if comprobar:
                 self._conservacion()
+        self.eventos_procesados = procesados
         en_curso = self.creadas - sum(self.terminadas.values())
         return self._resultado(en_curso)
 
@@ -278,11 +280,15 @@ class Motor:
         self._crear(llegada.familia, ordinal, instante)
         self._programar_llegada(llegada, ordinal + 1)
 
+    def _instante_llegada(self, llegada, ordinal):
+        """Instante de entrada de una pieza de la serie."""
+        return llegada.inicio_s + ordinal * llegada.intervalo_s
+
     def _programar_llegada(self, llegada, ordinal):
-        """Programa la siguiente entrada de la serie si quedan piezas."""
-        if ordinal >= llegada.piezas:
+        """Programa la siguiente entrada si quedan piezas y cae antes del horizonte."""
+        instante = self._instante_llegada(llegada, ordinal)
+        if ordinal >= llegada.piezas or instante >= self.horizonte_s:
             return
-        instante = llegada.inicio_s + ordinal * llegada.intervalo_s
         self.programar(
             instante,
             LLEGADA,

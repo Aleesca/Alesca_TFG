@@ -30,7 +30,6 @@ import piloto_integrado_u45 as piloto
 import reparto_u45 as diseno
 import simular_cobertura_turno_u45 as cobertura_turno
 import validar_plazo_reparto_u45 as plazo
-from simulacion_estocastica.motor import ESPERANDO_PERSONAL
 
 DESTINO = "data/fabricacion/resultados/fase2-huecos-u45.json"
 DESTINO_PREAGOSTO = "data/fabricacion/resultados/averias-preagosto-u45.json"
@@ -101,15 +100,6 @@ class MotorAsignacionFija(reposicion.MotorConCola):
     Solo ayuda a la otra si su puesto no tiene peticiones o si la titular falta ese turno.
     """
 
-    def _vigente(self, peticion):
-        _, nombre, indice, token = peticion
-        unidad = self.recursos[nombre].parque[indice]
-        return (
-            unidad.token == token
-            and unidad.estado == piloto.det.OCUPADA
-            and unidad.fase_estado == ESPERANDO_PERSONAL
-        )
-
     def _seleccionar_persona(self, grupo, nombre, indice):
         if grupo != ZONA_FIJA:
             return super()._seleccionar_persona(grupo, nombre, indice)
@@ -118,7 +108,7 @@ class MotorAsignacionFija(reposicion.MotorConCola):
         if titular not in libres or titular >= self.presentes[grupo]:
             elegida = 1 - titular
             if titular < self.presentes[grupo] and any(
-                TITULAR[p[1]] == elegida and self._vigente(p) for p in self.peticiones[grupo]
+                TITULAR[p[1]] == elegida for p in self.peticiones[grupo]
             ):
                 return None
         self.libres[grupo] = type(libres)(p for p in libres if p == elegida)
@@ -134,9 +124,6 @@ class MotorAsignacionFija(reposicion.MotorConCola):
         cola = self.peticiones[grupo]
         for peticion in list(cola):
             solicitud, nombre, indice, _ = peticion
-            if not self._vigente(peticion):
-                cola.remove(peticion)
-                continue
             # Una petición sin persona no retiene a las del otro puesto.
             asignacion = self._seleccionar_persona(grupo, nombre, indice)
             if asignacion is not None:
