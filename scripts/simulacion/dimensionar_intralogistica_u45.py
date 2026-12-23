@@ -27,8 +27,11 @@ from _encaje_iu_grafo import (
 )
 from comprobar_jornada_muelles_u45 import citas_dia, comprobar
 from contrastar_manutencion_comercial_iu import (
+    DEPOSITO_AGV_S,
     ENFRIAMIENTO_BASE_S,
+    MANIOBRA_S,
     PUESTOS,
+    RECOGIDA_AGV_S,
     WIP_COM,
     _capacidad_wip,
     _configuracion_comercial,
@@ -54,7 +57,6 @@ RESERVA_CIERRE = "data/emplazamiento/resultados/reserva-cierre.json"
 
 VELOCIDAD_NAVE_M_S = 1.5
 VELOCIDAD_PASILLO_5N_M_S = 1.2
-MANIOBRA_S = 15.0
 TIEMPO_CICLO_VERTICAL_5N_S = 40.0
 
 OPORTUNIDAD_CARGA_BASE = 0.10
@@ -67,6 +69,10 @@ LIMITE_BRUTO_HORNO_OP80_KG = 1500.0
 P_AND_D_HUECOS_NIVEL1_POR_ALMACEN = 4
 RETARDO_ACTIVACION_5N_110M_S = 120.0
 BOLSA_APOYO_SENS_H = 1500.0
+
+# AGV de aluminio para devolver a OP-IN los vacíos de preforma, que no están en la matriz O-D
+# (lo comprueba el tráfico dinámico).
+AL_RETORNO_VACIOS_PREFORMA = 1
 
 PREVENTIVO_MANUT_LV_H_UD = 15.0
 PREVENTIVO_MANUT_FUERA_H_UD = 20.0
@@ -109,6 +115,7 @@ FLUJOS_FE_TALLER = frozenset(
     }
 )
 FLUJOS_TERMICO = frozenset({"G-06B", "G-07", "G-08"})
+FLUJOS_TALLER = FLUJOS_AL_TALLER | FLUJOS_FE_TALLER
 
 
 @dataclass(frozen=True)
@@ -149,6 +156,12 @@ def _activos_por_formula(
     return max(minimo, math.ceil(eq / factor))
 
 
+def _activos_subflota(sid: str, eq: float, carga_pct: float, disp: float, **opciones) -> int:
+    """Activos por fórmula de una subflota; la de aluminio suma la devolución de vacíos de preforma."""
+    extra = AL_RETORNO_VACIOS_PREFORMA if sid == "TALLER_AL_HORIZ" else 0
+    return _activos_por_formula(eq, carga_pct, disp, **opciones) + extra
+
+
 def _mapear_nodo_u45(nodo: str, es_origen: bool, flujo_id: str) -> str:
     """Resuelve nodos agrupados de matriz O-D sobre el grafo de U-45-COM."""
     if nodo == "CUL-01":
@@ -163,7 +176,10 @@ def _medir_flujos_u45(
     *,
     maniobra_s: float = MANIOBRA_S,
 ) -> list[dict]:
-    """Mide distancias y carga analítica de ciclo (Rjeb) de los flujos O-D sobre U-45-COM."""
+    """Mide distancias y carga analítica de ciclo (Rjeb) de los flujos O-D sobre U-45-COM.
+
+    Los flujos de taller llevan la toma y el depósito de sus AGV; el resto, ``maniobra_s`` en cada extremo.
+    """
     dist_fn = build_aisle_graph_and_distances(encaje_com["layouts"]["U-45"]["layout"])[
         "distancia_fn"
     ]
@@ -174,7 +190,8 @@ def _medir_flujos_u45(
         d_u45 = _mapear_nodo_u45(fila["destino"], False, fid)
         d_ida = round(float(dist_fn(o_u45, d_u45)), 2)
         d_ret = round(float(dist_fn(d_u45, o_u45)), 2)
-        t_ciclo = round((d_ida + d_ret) / VELOCIDAD_NAVE_M_S + 2.0 * maniobra_s, 3)
+        extremos_s = RECOGIDA_AGV_S + DEPOSITO_AGV_S if fid in FLUJOS_TALLER else 2.0 * maniobra_s
+        t_ciclo = round((d_ida + d_ret) / VELOCIDAD_NAVE_M_S + extremos_s, 3)
         viajes = fila["viajes_anuales"]
         if isinstance(viajes, int) and viajes > 0:
             horas = round(viajes * t_ciclo / 3600.0, 2)
@@ -588,11 +605,11 @@ def _simular_cul01_6_enlaces_des(
         "soportes_2pz_por_bahia": {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18},
         "conciliacion_flota_planta": {
             "ALM_5N_RETRACTIL": {"activos": 4, "standby": 1, "fisicos": 5},
-            "TALLER_AL_HORIZ": {"activos": 3, "standby": 1, "fisicos": 4},
-            "TALLER_FE_HORIZ": {"activos": 4, "standby": 1, "fisicos": 5},
+            "TALLER_AL_HORIZ": {"activos": 6, "standby": 1, "fisicos": 7},
+            "TALLER_FE_HORIZ": {"activos": 6, "standby": 1, "fisicos": 7},
             "TERMICO_OP80": {"activos": 1, "standby": 1, "fisicos": 2},
             "CUL01_CELDA_6_enlaces": {"activos": 6, "standby": 1, "fisicos": 7},
-            "total_planta": {"activos": 18, "standby": 5, "fisicos": 23},
+            "total_planta": {"activos": 23, "standby": 5, "fisicos": 28},
         },
         "escenarios": {
             "dedicado_6_enlaces_sin_baja": _correr_modo("dedicado", 0.0, False),
@@ -1082,7 +1099,7 @@ def _analizar_corredores_y_opcion_op_in(
         ("Fe_CIG", "WIP-CIG-1", "OP-140"),
     ):
         d_m = round(float(dist_fn(ori, dst)), 2)
-        t_c = round((2.0 * d_m) / VELOCIDAD_NAVE_M_S + 2.0 * MANIOBRA_S, 2)
+        t_c = round((2.0 * d_m) / VELOCIDAD_NAVE_M_S + RECOGIDA_AGV_S + DEPOSITO_AGV_S, 2)
         h_ano = round(bast_in_fam * t_c / 3600.0, 2)
         retorno_interior[clave] = {
             "tramo": f"{ori} -> {dst}",
@@ -1506,8 +1523,8 @@ def _simular_5n_dos_zonas_des(alm_5n: dict, apertura_h: float) -> dict:
     return consolidado
 
 
-def _verificar_motor_manutencion_u45(encaje_com: dict, matriz_od: list[dict]) -> dict:
-    """Contraste del núcleo en MotorManutencion (omite L-01, L-03A, C-05, T-05 y G-15)."""
+def _verificar_motor_manutencion_u45(encaje_com: dict, matriz_od: list[dict], specs: list[SubflotaSpec]) -> dict:
+    """Contraste del núcleo en MotorManutencion con la flota base (omite L-01, L-03A, C-05, T-05 y G-15)."""
     u45 = encaje_com["layouts"]["U-45"]
     caso = det.construir_referencia()
     cfg = _configuracion_comercial(caso)
@@ -1537,11 +1554,12 @@ def _verificar_motor_manutencion_u45(encaje_com: dict, matriz_od: list[dict]) ->
     llegadas = [det.Llegadas(f, piezas_serie, caso["intervalo_s"]) for f in det.FAMILIAS]
     ventana = (1000 * caso["intervalo_s"], piezas_serie * caso["intervalo_s"])
 
+    activos = {s.id: s.activos for s in specs}
+    base = {"Al": activos["TALLER_AL_HORIZ"], "Fe": activos["TALLER_FE_HORIZ"], "termico": activos["TERMICO_OP80"]}
     casos_linea = {
-        "agv_base_nucleo_3_4_1": {"Al": 3, "Fe": 4, "termico": 1},
-        "baja_1_al_sin_standby_2_4_1": {"Al": 2, "Fe": 4, "termico": 1},
-        "sensibilidad_margenes_separados_4_4_1": {"Al": 4, "Fe": 4, "termico": 1},
-        "baja_1_fe_sin_standby_4_3_1": {"Al": 4, "Fe": 3, "termico": 1},
+        "agv_base_nucleo": base,
+        "baja_1_al_sin_standby": base | {"Al": base["Al"] - 1},
+        "baja_1_fe_sin_standby": base | {"Fe": base["Fe"] - 1},
     }
     casos_out = {}
     for nombre, flota in casos_linea.items():
@@ -1615,7 +1633,7 @@ def _construir_especificaciones(
         ),
         SubflotaSpec(
             id="TALLER_AL_HORIZ",
-            activos=_activos_por_formula(eq_al, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE),
+            activos=_activos_subflota("TALLER_AL_HORIZ", eq_al, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE),
             standby=1,
             carga_ciclo_eq=eq_al,
             viajes_anuales=v_al,
@@ -1811,7 +1829,7 @@ def _construir_sensibilidades(
             elif s.id == "CUL01_CELDA":
                 act = max(6, _activos_por_formula(s.carga_ciclo_eq, carga_pct, disp, apilar_margenes=apilar_margenes))
             else:
-                act = _activos_por_formula(s.carga_ciclo_eq, carga_pct, disp, apilar_margenes=apilar_margenes)
+                act = _activos_subflota(s.id, s.carga_ciclo_eq, carga_pct, disp, apilar_margenes=apilar_margenes)
             por_sub[s.id] = {"activos": act, "standby": s.standby, "fisicos": act + s.standby}
         return sum(v["activos"] for v in por_sub.values()), sum(v["fisicos"] for v in por_sub.values()), por_sub
 
@@ -1894,7 +1912,10 @@ def _construir_sensibilidades(
     al_band_eq = sum(por_id[i]["carga_equivalente_pares"] for i in FLUJOS_AL_TALLER - set(al_bast_ids))
     fe_bast_eq = sum(por_id[i]["carga_equivalente_pares"] for i in fe_bast_ids)
     fe_band_eq = sum(por_id[i]["carga_equivalente_pares"] for i in FLUJOS_FE_TALLER - set(fe_bast_ids))
-    al_sep_act = _activos_por_formula(al_bast_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE) + _activos_por_formula(
+    taller_act = sum(s.activos for s in specs if s.id in ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ"))
+    al_sep_act = _activos_subflota(
+        "TALLER_AL_HORIZ", al_bast_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
+    ) + _activos_por_formula(
         al_band_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
     )
     fe_sep_act = _activos_por_formula(fe_bast_eq, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE) + _activos_por_formula(
@@ -1967,8 +1988,9 @@ def _construir_sensibilidades(
             "fe_bastidores_eq": round(fe_bast_eq, 4),
             "fe_bandejas_eq": round(fe_band_eq, 4),
             "fe_activos_separados": fe_sep_act,
-            "delta_activos_al_fe": (al_sep_act + fe_sep_act) - (3 + 4),
-            "delta_fisicos_con_standby_propio": (al_sep_act + fe_sep_act + 4) - (4 + 5),
+            "delta_activos_al_fe": (al_sep_act + fe_sep_act) - taller_act,
+            # Cada tipo de portacargas lleva su propia reserva: cuatro en lugar de dos.
+            "delta_fisicos_con_standby_propio": (al_sep_act + fe_sep_act + 4) - (taller_act + 2),
         },
         "6_cul01_pool_teorico_y_sensibilidad_2_4_piezas": {
             "activos_formula_pool_sin_suelo": _activos_por_formula(
@@ -2067,7 +2089,7 @@ def calcular() -> dict:
     verificacion_trafico_y_averias = _simular_trafico_y_averias_des(
         encaje_com, flujos_medidos, specs, apertura_h
     )
-    contraste_nucleo = _verificar_motor_manutencion_u45(encaje_com, matriz_od)
+    contraste_nucleo = _verificar_motor_manutencion_u45(encaje_com, matriz_od, specs)
     reconciliacion_calidad = _reconciliar_calidad_sup03(encaje_com, sup03, apertura_h)
     flota_linea_ant = int(
         contraste_manut["layouts"]["U-45"]["flota_total_con_cul01_local"]["flota_base_total"]
@@ -2125,7 +2147,11 @@ def calcular() -> dict:
             "turnos_dia": 3,
             "velocidad_nave_m_s": VELOCIDAD_NAVE_M_S,
             "velocidad_pasillo_5n_m_s": VELOCIDAD_PASILLO_5N_M_S,
-            "maniobra_carga_descarga_supuesta_s": MANIOBRA_S,
+            "maniobra_carga_descarga_supuesta_s": {
+                "recogida_agv_taller": RECOGIDA_AGV_S,
+                "deposito_agv_taller": DEPOSITO_AGV_S,
+                "resto_por_extremo": MANIOBRA_S,
+            },
             "carga_oportunidad_li_ion_pct": round(OPORTUNIDAD_CARGA_BASE * 100.0, 1),
             "disponibilidad_tecnica_escenario_pct": round(DISPONIBILIDAD_TEC_BASE * 100.0, 1),
             "tope_utilizacion_operativa_pct": round(TOPE_OCUPACION_BASE * 100.0, 1),

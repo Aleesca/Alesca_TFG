@@ -4,7 +4,7 @@ El servicio se atiende con tres conductores residuales por turno y cuatro de
 retráctil, uno en entrada y tres en producto terminado: siete titulares activos
 por turno. Se mantienen cuatro
 retráctiles activas y una reserva física común; esta reserva no es una persona
-adicional ni cubre pausas o ausencias. El transporte horizontal automático (`18` AGV/AMR físicos: `14` activos + `4`
+adicional ni cubre pausas o ausencias. El transporte horizontal automático (`23` AGV/AMR físicos: `19` activos + `4`
 en reserva física `N+1`) es común. En el **cierre
 presupuestario de P08**, la referencia adoptada son las retráctiles de almacén
 tripuladas (`4` activas + `1` reserva física, relevo compartido) junto a
