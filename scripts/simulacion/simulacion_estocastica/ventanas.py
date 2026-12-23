@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import math
 import statistics
+from dataclasses import asdict
 from itertools import pairwise
+from types import SimpleNamespace
 
 from simulacion_determinista import simulacion_determinista as det
 
@@ -41,53 +43,37 @@ def cortes_campana(
     return ordenados, [corte * intervalo_s for corte in ordenados]
 
 
-def _percentil_lineal(valores: list[float], p: float) -> float:
+def percentil(valores: list[float], p: float) -> float:
     """Calcula un percentil lineal sobre una secuencia no vacía."""
-    if not valores:
-        return 0.0
     ordenados = sorted(valores)
-    if len(ordenados) == 1:
-        return ordenados[0]
     pos = (len(ordenados) - 1) * p
-    lo = math.floor(pos)
-    hi = math.ceil(pos)
+    lo, hi = math.floor(pos), math.ceil(pos)
     if lo == hi:
         return ordenados[lo]
     return ordenados[lo] + (ordenados[hi] - ordenados[lo]) * (pos - lo)
 
 
-def _corte_cero(familias: tuple[str, ...], parque: dict[str, int]):
-    """Construye el estado inicial nulo equivalente al instante 0."""
-    from .motor import InstantaneaCorte
+def _por_familia(campo: str, ini, fin) -> dict[str, int]:
+    """Diferencia por familia de un recuento entre dos cortes."""
+    antes, despues = getattr(ini, campo), getattr(fin, campo)
+    return {fam: despues[fam] - antes[fam] for fam in det.FAMILIAS}
 
-    ceros_fam = dict.fromkeys(familias, 0)
-    ceros_rec_f = dict.fromkeys(parque, 0.0)
-    ceros_rec_i = dict.fromkeys(parque, 0)
-    return InstantaneaCorte(
-        instante_s=0.0,
-        entradas_por_familia=dict(ceros_fam),
-        terminadas_por_familia=dict(ceros_fam),
-        wip_por_familia=dict(ceros_fam),
-        fallos=0,
-        reparacion_s=0.0,
-        espera_mantenimiento_s=0.0,
-        en_reparacion=0,
-        en_espera_mantenimiento=0,
-        proceso_s=dict(ceros_rec_f),
-        preparacion_s=dict(ceros_rec_f),
-        bloqueo_s=dict(ceros_rec_f),
-        reparacion_por_recurso_s=dict(ceros_rec_f),
-        espera_mantenimiento_por_recurso_s=dict(ceros_rec_f),
-        fallos_por_recurso=dict(ceros_rec_i),
-        espera_personal_s=dict(ceros_rec_f),
-        reserva_personal_s=dict(ceros_rec_f),
-        peticiones_demoradas=dict(ceros_rec_i),
-    )
+
+def _averias(ini, fin) -> dict:
+    """Fallos, reparación y espera de mantenimiento acumulados entre dos cortes."""
+    return {
+        "fallos": fin.fallos - ini.fallos,
+        "reparacion_h": (fin.reparacion_s - ini.reparacion_s) / 3600.0,
+        "espera_mantenimiento_h": (
+            fin.espera_mantenimiento_s - ini.espera_mantenimiento_s
+        )
+        / 3600.0,
+    }
 
 
 def _resumir_estaciones_ventana(
-    snap_ini,
-    snap_fin,
+    ini,
+    fin,
     parque: dict[str, int],
     duracion_s: float,
     *,
@@ -95,61 +81,72 @@ def _resumir_estaciones_ventana(
     calidad_eta: float | None,
 ) -> dict[str, dict]:
     """Calcula indicadores por estación por diferencia exacta de acumulados."""
-    if not duracion_s > 0:
-        raise ValueError("duracion_s debe ser positiva")
+
+    def dif(campo, recurso, nulo=0.0):
+        antes, despues = getattr(ini, campo), getattr(fin, campo)
+        return despues.get(recurso, nulo) - antes.get(recurso, nulo)
+
     estaciones = {}
     for recurso, uds in parque.items():
-        apt = snap_fin.proceso_s[recurso] - snap_ini.proceso_s[recurso]
-        aust = snap_fin.preparacion_s[recurso] - snap_ini.preparacion_s[recurso]
-        t_op = apt + aust
-        bloqueo = snap_fin.bloqueo_s[recurso] - snap_ini.bloqueo_s[recurso]
-        t_rep = (
-            snap_fin.reparacion_por_recurso_s[recurso]
-            - snap_ini.reparacion_por_recurso_s[recurso]
+        proceso = dif("proceso_s", recurso)
+        preparacion = dif("preparacion_s", recurso)
+        reparacion = dif("reparacion_por_recurso_s", recurso)
+        espera = dif("espera_mantenimiento_por_recurso_s", recurso)
+        operativo, averia = proceso + preparacion, reparacion + espera
+        disponibilidad = (
+            operativo / (operativo + averia) if operativo + averia > 0 else 1.0
         )
-        t_esp = (
-            snap_fin.espera_mantenimiento_por_recurso_s[recurso]
-            - snap_ini.espera_mantenimiento_por_recurso_s[recurso]
-        )
-        t_av = t_rep + t_esp
-        util = t_op / (uds * duracion_s)
-        disp_vdi = t_op / (t_op + t_av) if (t_op + t_av) > 0 else 1.0
-        ef_iso = apt / (apt + t_av) if (apt + t_av) > 0 else 1.0
-        entrada = {
+        estaciones[recurso] = {
             "unidades": uds,
             "es_maquina": recurso not in recursos_manuales,
-            "utilizacion_reloj": util,
-            "proceso_s": apt,
-            "preparacion_s": aust,
-            "bloqueo_s": bloqueo,
-            "reparacion_s": t_rep,
-            "espera_mantenimiento_s": t_esp,
-            "disponibilidad_realizada_vdi3423": disp_vdi,
-            "eficiencia_tecnica_iso22400": ef_iso,
-            "fallos": (
-                snap_fin.fallos_por_recurso[recurso]
-                - snap_ini.fallos_por_recurso[recurso]
+            "utilizacion_reloj": operativo / (uds * duracion_s),
+            "proceso_s": proceso,
+            "preparacion_s": preparacion,
+            "bloqueo_s": dif("bloqueo_s", recurso),
+            "reparacion_s": reparacion,
+            "espera_mantenimiento_s": espera,
+            "disponibilidad_realizada_vdi3423": disponibilidad,
+            "eficiencia_tecnica_iso22400": (
+                proceso / (proceso + averia) if proceso + averia > 0 else 1.0
             ),
-            "espera_personal_s": (
-                snap_fin.espera_personal_s.get(recurso, 0.0)
-                - snap_ini.espera_personal_s.get(recurso, 0.0)
-            ),
-            "reserva_personal_h_persona": (
-                (
-                    snap_fin.reserva_personal_s.get(recurso, 0.0)
-                    - snap_ini.reserva_personal_s.get(recurso, 0.0)
-                )
-                / 3600.0
-            ),
-            "peticiones_demoradas": (
-                snap_fin.peticiones_demoradas.get(recurso, 0)
-                - snap_ini.peticiones_demoradas.get(recurso, 0)
-            ),
+            "fallos": dif("fallos_por_recurso", recurso),
+            "espera_personal_s": dif("espera_personal_s", recurso),
+            "reserva_personal_h_persona": dif("reserva_personal_s", recurso) / 3600.0,
+            "peticiones_demoradas": dif("peticiones_demoradas", recurso, 0),
         }
         if calidad_eta is not None:
-            entrada["oee_diagnostico_calidad_diseno"] = disp_vdi * calidad_eta
-        estaciones[recurso] = entrada
+            estaciones[recurso]["oee_diagnostico_calidad_diseno"] = (
+                disponibilidad * calidad_eta
+            )
     return estaciones
+
+
+def _cortes_verificados(resultado, intervalo_s: float, piezas: int) -> dict:
+    """Indexa los cortes por intervalo y concilia entradas, salidas y WIP en cada uno."""
+    ceros = dict.fromkeys(det.FAMILIAS, 0)
+    por_corte = {
+        0: SimpleNamespace(
+            entradas_por_familia=ceros,
+            terminadas_por_familia=ceros,
+            wip_por_familia=ceros,
+            fallos=0,
+            reparacion_s=0.0,
+            espera_mantenimiento_s=0.0,
+            espera_personal_s={},
+        )
+    }
+    for snap in resultado.instantaneas_cortes:
+        idx = round(snap.instante_s / intervalo_s)
+        if not math.isclose(snap.instante_s, idx * intervalo_s, rel_tol=0.0, abs_tol=1e-6):
+            raise ValueError(f"Corte fuera de rejilla nominal: {snap.instante_s}")
+        for fam in det.FAMILIAS:
+            entradas = snap.entradas_por_familia[fam]
+            if snap.wip_por_familia[fam] != entradas - snap.terminadas_por_familia[fam]:
+                raise ValueError(f"Descuadre WIP en corte {idx} ({fam})")
+            if 1 <= idx <= piezas and entradas != idx:
+                raise ValueError(f"Entradas en corte {idx} ({fam}): {entradas} != {idx}")
+        por_corte[idx] = snap
+    return por_corte
 
 
 def resumir_replica_ventanas(
@@ -164,310 +161,188 @@ def resumir_replica_ventanas(
     calidad_eta: float | None = None,
 ) -> dict:
     """Resume una réplica en las tres ventanas y verifica conservación en cortes."""
-    familias = det.FAMILIAS
-    esperadas = dict.fromkeys(familias, piezas_por_familia)
+    esperadas = dict.fromkeys(det.FAMILIAS, piezas_por_familia)
     if resultado.base.en_curso != 0 or resultado.base.terminadas != esperadas:
         raise ValueError("La replica no vacia exactamente las piezas esperadas")
-
-    por_corte: dict[int, object] = {0: _corte_cero(familias, parque)}
-    for snap in resultado.instantaneas_cortes:
-        idx = round(snap.instante_s / intervalo_s)
-        if not math.isclose(snap.instante_s, idx * intervalo_s, rel_tol=0.0, abs_tol=1e-6):
-            raise ValueError(f"Corte fuera de rejilla nominal: {snap.instante_s}")
-        for fam in familias:
-            wip_esp = snap.entradas_por_familia[fam] - snap.terminadas_por_familia[fam]
-            if snap.wip_por_familia[fam] != wip_esp:
-                raise ValueError(f"Descuadre WIP en corte {idx} ({fam})")
-            if 1 <= idx <= piezas_por_familia and snap.entradas_por_familia[fam] != idx:
-                raise ValueError(
-                    f"Entradas en corte {idx} ({fam}): {snap.entradas_por_familia[fam]} != {idx}"
-                )
-        por_corte[idx] = snap
-
-    if piezas_por_familia not in por_corte:
-        raise ValueError(f"Falta corte final en {piezas_por_familia}")
-    if corte_ciclo2 not in por_corte:
-        raise ValueError(f"Falta corte de inicio de ciclo 2 en {corte_ciclo2}")
-
-    # Verificación de conciliación por bloque consecutivo de 180 intervalos.
-    cortes_bloques = list(range(0, piezas_por_familia + 1, bloque))
-    if cortes_bloques[-1] != piezas_por_familia:
+    if piezas_por_familia % bloque:
         raise ValueError("piezas_por_familia debe ser multiplo de bloque")
+    por_corte = _cortes_verificados(resultado, intervalo_s, piezas_por_familia)
+    for corte in (corte_ciclo2, piezas_por_familia):
+        if corte not in por_corte:
+            raise ValueError(f"Falta el corte {corte}")
+
+    def flujo(desde, hasta):
+        """Salidas y caudal por familia entre dos cortes."""
+        salidas = _por_familia("terminadas_por_familia", por_corte[desde], por_corte[hasta])
+        duracion_s = (hasta - desde) * intervalo_s
+        return salidas, {fam: n * 3600.0 / duracion_s for fam, n in salidas.items()}
 
     serie_bloques = []
-    for c_prev, c_curr in pairwise(cortes_bloques):
-        s_prev = por_corte[c_prev]
-        s_curr = por_corte[c_curr]
-        dur_b_s = (c_curr - c_prev) * intervalo_s
-        salidas_b = {}
-        caudal_b = {}
-        wip_b = {}
-        for fam in familias:
-            d_ent = s_curr.entradas_por_familia[fam] - s_prev.entradas_por_familia[fam]
-            d_sal = (
-                s_curr.terminadas_por_familia[fam] - s_prev.terminadas_por_familia[fam]
-            )
-            d_wip = s_curr.wip_por_familia[fam] - s_prev.wip_por_familia[fam]
-            if d_wip != d_ent - d_sal:
-                raise ValueError(f"Inconciliacion bloque [{c_prev}, {c_curr}) en {fam}")
-            salidas_b[fam] = d_sal
-            caudal_b[fam] = d_sal * 3600.0 / dur_b_s
-            wip_b[fam] = s_curr.wip_por_familia[fam]
+    for desde, hasta in pairwise(range(0, piezas_por_familia + 1, bloque)):
+        ini, fin = por_corte[desde], por_corte[hasta]
+        salidas, caudal = flujo(desde, hasta)
         serie_bloques.append(
             {
-                "desde_intervalo": c_prev,
-                "hasta_intervalo": c_curr,
-                "salidas_por_familia": salidas_b,
-                "caudal_por_familia_pzh": caudal_b,
-                "wip_fin_por_familia": wip_b,
-                "fallos_bloque": s_curr.fallos - s_prev.fallos,
-                "reparacion_bloque_s": s_curr.reparacion_s - s_prev.reparacion_s,
+                "desde_intervalo": desde,
+                "hasta_intervalo": hasta,
+                "salidas_por_familia": salidas,
+                "caudal_por_familia_pzh": caudal,
+                "wip_fin_por_familia": dict(fin.wip_por_familia),
+                "fallos_bloque": fin.fallos - ini.fallos,
+                "reparacion_bloque_s": fin.reparacion_s - ini.reparacion_s,
                 "espera_mantenimiento_bloque_s": (
-                    s_curr.espera_mantenimiento_s - s_prev.espera_mantenimiento_s
+                    fin.espera_mantenimiento_s - ini.espera_mantenimiento_s
                 ),
-                "en_reparacion_fin": s_curr.en_reparacion,
-                "en_espera_mantenimiento_fin": s_curr.en_espera_mantenimiento,
-                "espera_personal_bloque_s": float(
-                    math.fsum(s_curr.espera_personal_s.values())
-                    - math.fsum(s_prev.espera_personal_s.values())
-                ),
+                "en_reparacion_fin": fin.en_reparacion,
+                "en_espera_mantenimiento_fin": fin.en_espera_mantenimiento,
+                "espera_personal_bloque_s": math.fsum(fin.espera_personal_s.values())
+                - math.fsum(ini.espera_personal_s.values()),
             }
         )
 
-    # Ventana [0, 18.000)
-    snap_0 = por_corte[0]
-    snap_fin = por_corte[piezas_por_familia]
-    dur_total_llegadas_s = piezas_por_familia * intervalo_s
-    v0_familias = {}
-    for fam in familias:
-        sal = snap_fin.terminadas_por_familia[fam]
-        wip = snap_fin.wip_por_familia[fam]
-        v0_familias[fam] = {
-            "entradas": snap_fin.entradas_por_familia[fam],
-            "salidas": sal,
-            "wip_al_corte": wip,
-            "deficit_frente_nominal": piezas_por_familia - sal,
-            "caudal_medio_pzh": sal * 3600.0 / dur_total_llegadas_s,
-        }
-
     # Contraste de llenado en 1.080 si está disponible.
+    snap_c2, snap_fin = por_corte[corte_ciclo2], por_corte[piezas_por_familia]
     corte_1080 = None
     if CORTE_CONTINUIDAD in por_corte:
         s_1080 = por_corte[CORTE_CONTINUIDAD]
-        dur_1080_s = CORTE_CONTINUIDAD * intervalo_s
+        salidas, caudal = flujo(0, CORTE_CONTINUIDAD)
         corte_1080 = {
             "intervalo_corte": CORTE_CONTINUIDAD,
             "instante_s": s_1080.instante_s,
             "por_familia": {
                 fam: {
                     "entradas": s_1080.entradas_por_familia[fam],
-                    "salidas": s_1080.terminadas_por_familia[fam],
+                    "salidas": salidas[fam],
                     "wip_en_1080": s_1080.wip_por_familia[fam],
-                    "caudal_llenado_pzh": (
-                        s_1080.terminadas_por_familia[fam] * 3600.0 / dur_1080_s
-                    ),
+                    "caudal_llenado_pzh": caudal[fam],
                 }
-                for fam in familias
+                for fam in det.FAMILIAS
             },
         }
         if corte_ciclo2 > CORTE_CONTINUIDAD:
-            s_c2 = por_corte[corte_ciclo2]
-            dur_post_s = (corte_ciclo2 - CORTE_CONTINUIDAD) * intervalo_s
+            salidas, caudal = flujo(CORTE_CONTINUIDAD, corte_ciclo2)
+            delta_wip = _por_familia("wip_por_familia", s_1080, snap_c2)
             corte_1080["tramo_1080_a_inicio_ciclo2"] = {
                 fam: {
-                    "salidas": (
-                        s_c2.terminadas_por_familia[fam]
-                        - s_1080.terminadas_por_familia[fam]
-                    ),
-                    "delta_wip": (
-                        s_c2.wip_por_familia[fam] - s_1080.wip_por_familia[fam]
-                    ),
-                    "caudal_pzh": (
-                        (
-                            s_c2.terminadas_por_familia[fam]
-                            - s_1080.terminadas_por_familia[fam]
-                        )
-                        * 3600.0
-                        / dur_post_s
-                    ),
+                    "salidas": salidas[fam],
+                    "delta_wip": delta_wip[fam],
+                    "caudal_pzh": caudal[fam],
                 }
-                for fam in familias
+                for fam in det.FAMILIAS
             }
 
-    # Ventana [9.000, 18.000) — segundo ciclo de preparaciones
-    snap_c2 = por_corte[corte_ciclo2]
-    dur_c2_s = (piezas_por_familia - corte_ciclo2) * intervalo_s
+    # Ventana [9.000, 18.000), segundo ciclo de preparaciones.
+    salidas_c2, caudal_c2 = flujo(corte_ciclo2, piezas_por_familia)
+    entradas_c2 = _por_familia("entradas_por_familia", snap_c2, snap_fin)
+    delta_c2 = _por_familia("wip_por_familia", snap_c2, snap_fin)
     c2_familias = {}
-    for fam in familias:
-        sal_c2 = (
-            snap_fin.terminadas_por_familia[fam] - snap_c2.terminadas_por_familia[fam]
-        )
-        ent_c2 = (
-            snap_fin.entradas_por_familia[fam] - snap_c2.entradas_por_familia[fam]
-        )
-        wip_ini = snap_c2.wip_por_familia[fam]
-        wip_fin = snap_fin.wip_por_familia[fam]
+    for fam in det.FAMILIAS:
         cohorte = [
             fin_s - llegada_s
             for idx, llegada_s, fin_s in resultado.salidas_piezas.get(fam, ())
             if corte_ciclo2 <= idx < piezas_por_familia
         ]
-        esperado_cohorte = piezas_por_familia - corte_ciclo2
-        if len(cohorte) != esperado_cohorte:
-            raise ValueError(
-                f"Cohorte incompleta en {fam}: {len(cohorte)} != {esperado_cohorte}"
-            )
+        if len(cohorte) != piezas_por_familia - corte_ciclo2:
+            raise ValueError(f"Cohorte incompleta en {fam}: {len(cohorte)}")
         c2_familias[fam] = {
-            "entradas": ent_c2,
-            "salidas": sal_c2,
-            "wip_inicio": wip_ini,
-            "wip_fin": wip_fin,
-            "delta_wip": wip_fin - wip_ini,
-            "caudal_medio_pzh": sal_c2 * 3600.0 / dur_c2_s,
+            "entradas": entradas_c2[fam],
+            "salidas": salidas_c2[fam],
+            "wip_inicio": snap_c2.wip_por_familia[fam],
+            "wip_fin": snap_fin.wip_por_familia[fam],
+            "delta_wip": delta_c2[fam],
+            "caudal_medio_pzh": caudal_c2[fam],
             "estancia_cohorte_media_s": statistics.fmean(cohorte),
-            "estancia_cohorte_p95_s": _percentil_lineal(cohorte, 0.95),
+            "estancia_cohorte_p95_s": percentil(cohorte, 0.95),
         }
 
-    # Diagnóstico de estabilidad por mitades dentro de [corte_ciclo2, piezas_por_familia)
+    # Diagnóstico de estabilidad por mitades de esa misma ventana.
     medio = (corte_ciclo2 + piezas_por_familia) // 2
     mitades_c2 = None
     if medio in por_corte and corte_ciclo2 < medio < piezas_por_familia:
-        s_mid = por_corte[medio]
-        dur_m1_s = (medio - corte_ciclo2) * intervalo_s
-        dur_m2_s = (piezas_por_familia - medio) * intervalo_s
         mitades_c2 = {
-            "corte_medio_intervalo": medio,
-            "primera_mitad": {
-                "caudal_pzh": {
-                    fam: (
-                        s_mid.terminadas_por_familia[fam]
-                        - snap_c2.terminadas_por_familia[fam]
-                    )
-                    * 3600.0
-                    / dur_m1_s
-                    for fam in familias
-                },
-                "delta_wip": {
-                    fam: s_mid.wip_por_familia[fam] - snap_c2.wip_por_familia[fam]
-                    for fam in familias
-                },
-                "espera_mantenimiento_h": (
-                    s_mid.espera_mantenimiento_s - snap_c2.espera_mantenimiento_s
-                )
-                / 3600.0,
-                "reparacion_h": (s_mid.reparacion_s - snap_c2.reparacion_s) / 3600.0,
-                "fallos": s_mid.fallos - snap_c2.fallos,
-            },
-            "segunda_mitad": {
-                "caudal_pzh": {
-                    fam: (
-                        snap_fin.terminadas_por_familia[fam]
-                        - s_mid.terminadas_por_familia[fam]
-                    )
-                    * 3600.0
-                    / dur_m2_s
-                    for fam in familias
-                },
-                "delta_wip": {
-                    fam: snap_fin.wip_por_familia[fam] - s_mid.wip_por_familia[fam]
-                    for fam in familias
-                },
-                "espera_mantenimiento_h": (
-                    snap_fin.espera_mantenimiento_s - s_mid.espera_mantenimiento_s
-                )
-                / 3600.0,
-                "reparacion_h": (snap_fin.reparacion_s - s_mid.reparacion_s) / 3600.0,
-                "fallos": snap_fin.fallos - s_mid.fallos,
-            },
+            nombre: {
+                "caudal_pzh": flujo(desde, hasta)[1],
+                "delta_wip": _por_familia(
+                    "wip_por_familia", por_corte[desde], por_corte[hasta]
+                ),
+                **_averias(por_corte[desde], por_corte[hasta]),
+            }
+            for nombre, desde, hasta in (
+                ("primera_mitad", corte_ciclo2, medio),
+                ("segunda_mitad", medio, piezas_por_familia),
+            )
         }
 
-    estaciones_c2 = _resumir_estaciones_ventana(
-        snap_c2,
-        snap_fin,
-        parque,
-        dur_c2_s,
-        recursos_manuales=recursos_manuales,
-        calidad_eta=calidad_eta,
-    )
-
-    # Ventana de vaciado posterior al fin de llegadas
-    tiempo_vaciado_s = resultado.base.makespan_s - dur_total_llegadas_s
+    fin_llegadas_s = piezas_por_familia * intervalo_s
+    tiempo_vaciado_s = resultado.base.makespan_s - fin_llegadas_s
     if tiempo_vaciado_s < -1e-6:
         raise ValueError("El makespan no puede ser menor que el fin de llegadas")
-
+    salidas, caudal = flujo(0, piezas_por_familia)
+    duracion_c2_s = (piezas_por_familia - corte_ciclo2) * intervalo_s
+    espera_c2 = math.fsum(snap_c2.espera_personal_s.values())
+    espera_fin = math.fsum(snap_fin.espera_personal_s.values())
+    reserva_c2 = math.fsum(snap_c2.reserva_personal_s.values())
+    reserva_fin = math.fsum(snap_fin.reserva_personal_s.values())
     return {
         "ventana_completa_0_18000": {
-            "duracion_s": dur_total_llegadas_s,
-            "por_familia": v0_familias,
-            "fallos": snap_fin.fallos - snap_0.fallos,
-            "reparacion_h": (snap_fin.reparacion_s - snap_0.reparacion_s) / 3600.0,
-            "espera_mantenimiento_h": (
-                (snap_fin.espera_mantenimiento_s - snap_0.espera_mantenimiento_s)
-                / 3600.0
-            ),
+            "duracion_s": fin_llegadas_s,
+            "por_familia": {
+                fam: {
+                    "entradas": snap_fin.entradas_por_familia[fam],
+                    "salidas": salidas[fam],
+                    "wip_al_corte": snap_fin.wip_por_familia[fam],
+                    "deficit_frente_nominal": piezas_por_familia - salidas[fam],
+                    "caudal_medio_pzh": caudal[fam],
+                }
+                for fam in det.FAMILIAS
+            },
+            **_averias(por_corte[0], snap_fin),
             "en_reparacion_al_corte": snap_fin.en_reparacion,
             "en_espera_mantenimiento_al_corte": snap_fin.en_espera_mantenimiento,
-            "espera_personal_total_s": float(
-                math.fsum(snap_fin.espera_personal_s.values())
-            ),
-            "reserva_personal_total_h_persona": float(
-                math.fsum(snap_fin.reserva_personal_s.values()) / 3600.0
-            ),
+            "espera_personal_total_s": espera_fin,
+            "reserva_personal_total_h_persona": reserva_fin / 3600.0,
             "corte_1080": corte_1080,
             "serie_bloques": serie_bloques,
         },
         "segundo_ciclo_9000_18000": {
             "corte_inicio": corte_ciclo2,
             "corte_fin": piezas_por_familia,
-            "duracion_s": dur_c2_s,
+            "duracion_s": duracion_c2_s,
             "por_familia": c2_familias,
             "mitades_estabilidad": mitades_c2,
-            "fallos": snap_fin.fallos - snap_c2.fallos,
-            "reparacion_h": (snap_fin.reparacion_s - snap_c2.reparacion_s) / 3600.0,
-            "espera_mantenimiento_h": (
-                (snap_fin.espera_mantenimiento_s - snap_c2.espera_mantenimiento_s)
-                / 3600.0
-            ),
+            **_averias(snap_c2, snap_fin),
             "en_reparacion_inicio": snap_c2.en_reparacion,
             "en_reparacion_fin": snap_fin.en_reparacion,
             "en_espera_mantenimiento_inicio": snap_c2.en_espera_mantenimiento,
             "en_espera_mantenimiento_fin": snap_fin.en_espera_mantenimiento,
-            "espera_personal_total_s": float(
-                math.fsum(snap_fin.espera_personal_s.values())
-                - math.fsum(snap_c2.espera_personal_s.values())
+            "espera_personal_total_s": espera_fin - espera_c2,
+            "reserva_personal_total_h_persona": (reserva_fin - reserva_c2) / 3600.0,
+            "peticiones_demoradas_total": sum(snap_fin.peticiones_demoradas.values())
+            - sum(snap_c2.peticiones_demoradas.values()),
+            "estaciones": _resumir_estaciones_ventana(
+                snap_c2,
+                snap_fin,
+                parque,
+                duracion_c2_s,
+                recursos_manuales=recursos_manuales,
+                calidad_eta=calidad_eta,
             ),
-            "reserva_personal_total_h_persona": float(
-                (
-                    math.fsum(snap_fin.reserva_personal_s.values())
-                    - math.fsum(snap_c2.reserva_personal_s.values())
-                )
-                / 3600.0
-            ),
-            "peticiones_demoradas_total": int(
-                sum(snap_fin.peticiones_demoradas.values())
-                - sum(snap_c2.peticiones_demoradas.values())
-            ),
-            "estaciones": estaciones_c2,
         },
         "vaciado": {
-            "fin_llegadas_s": dur_total_llegadas_s,
+            "fin_llegadas_s": fin_llegadas_s,
             "tiempo_vaciado_s": max(0.0, tiempo_vaciado_s),
             "duracion_total_campana_s": resultado.base.makespan_s,
             "terminadas_final": dict(resultado.base.terminadas),
-            "en_curso_final": int(resultado.base.en_curso),
+            "en_curso_final": resultado.base.en_curso,
             "wip_al_corte": dict(snap_fin.wip_por_familia),
             "salidas_durante_vaciado": {
-                fam: resultado.base.terminadas[fam]
-                - snap_fin.terminadas_por_familia[fam]
-                for fam in familias
+                fam: n - salidas[fam] for fam, n in resultado.base.terminadas.items()
             },
         },
         "telemetria": {
-            "eventos_procesados": int(resultado.eventos_procesados),
-            "max_fallos_por_unidad_observado": int(
-                resultado.max_fallos_por_unidad_observado
-            ),
-            "tope_fallos_alcanzado": bool(resultado.tope_fallos_alcanzado),
+            "eventos_procesados": resultado.eventos_procesados,
+            "max_fallos_por_unidad_observado": resultado.max_fallos_por_unidad_observado,
+            "tope_fallos_alcanzado": resultado.tope_fallos_alcanzado,
             "unidades_en_tope_fallos_por_recurso": dict(
                 resultado.unidades_en_tope_fallos_por_recurso
             ),
@@ -477,21 +352,11 @@ def resumir_replica_ventanas(
 
 def _dict_estimacion(est: Estimacion) -> dict:
     """Serializa una ``Estimacion`` con su semiamplitud absoluta y relativa."""
-    if est.ic95_inf is not None and est.ic95_sup is not None:
+    semi = relativa = None
+    if est.ic95_inf is not None:
         semi = (est.ic95_sup - est.ic95_inf) / 2.0
-        semi_rel = semi / est.media if est.media > 0 else None
-    else:
-        semi = None
-        semi_rel = None
-    return {
-        "media": float(est.media),
-        "n": int(est.n),
-        "desviacion": float(est.desviacion),
-        "ic95_inf": None if est.ic95_inf is None else float(est.ic95_inf),
-        "ic95_sup": None if est.ic95_sup is None else float(est.ic95_sup),
-        "semiamplitud": None if semi is None else float(semi),
-        "semiamplitud_relativa": None if semi_rel is None else float(semi_rel),
-    }
+        relativa = semi / est.media if est.media > 0 else None
+    return {**asdict(est), "semiamplitud": semi, "semiamplitud_relativa": relativa}
 
 
 def agregar_replicas_ventanas(
@@ -507,11 +372,6 @@ def agregar_replicas_ventanas(
     familias = det.FAMILIAS
     completas = [r["ventana_completa_0_18000"] for r in resumenes]
     ciclos = [r["segundo_ciclo_9000_18000"] for r in resumenes]
-    estaciones_keys = tuple(ciclos[0]["estaciones"])
-    tiene_oee = (
-        "oee_diagnostico_calidad_diseno" in ciclos[0]["estaciones"][estaciones_keys[0]]
-    )
-
     def _est(valores: list[float]) -> dict:
         return _dict_estimacion(estimar(valores))
 
@@ -555,10 +415,11 @@ def agregar_replicas_ventanas(
         "reserva_personal_h_persona",
         "peticiones_demoradas",
     )
-    if tiene_oee:
+    estaciones = ciclos[0]["estaciones"]
+    if "oee_diagnostico_calidad_diseno" in next(iter(estaciones.values())):
         campos_estacion += ("oee_diagnostico_calidad_diseno",)
     estaciones_agg = {}
-    for rec in estaciones_keys:
+    for rec in estaciones:
         registros = [r["estaciones"][rec] for r in ciclos]
         estaciones_agg[rec] = {
             "unidades": registros[0]["unidades"],
@@ -597,7 +458,9 @@ def agregar_replicas_ventanas(
         serie_bloques_media.append(medias)
 
     mitades = [r["mitades_estabilidad"] for r in ciclos]
-    if all(m is not None for m in mitades):
+    m1_caudal = m2_caudal = m1_esp_h = m2_esp_h = None
+    deriva, regimen = False, "sin_corte_intermedio"
+    if None not in mitades:
 
         def medias_mitad(nombre):
             datos = [m[nombre] for m in mitades]
@@ -620,25 +483,15 @@ def agregar_replicas_ventanas(
             + 0.5
         )
         deriva = bool(caida_caudal or crece_wip or crece_espera_mant)
-        diagnostico_estabilidad = {
-            "mitad1_caudal_pzh_media": m1_caudal,
-            "mitad2_caudal_pzh_media": m2_caudal,
-            "mitad1_espera_mantenimiento_h_media": m1_esp_h,
-            "mitad2_espera_mantenimiento_h_media": m2_esp_h,
-            "deriva_detectada": deriva,
-            "clasificacion_regimen": (
-                "estres_horizonte_finito_con_deriva" if deriva else "regimen_estable"
-            ),
-        }
-    else:
-        diagnostico_estabilidad = {
-            "mitad1_caudal_pzh_media": None,
-            "mitad2_caudal_pzh_media": None,
-            "mitad1_espera_mantenimiento_h_media": None,
-            "mitad2_espera_mantenimiento_h_media": None,
-            "deriva_detectada": False,
-            "clasificacion_regimen": "sin_corte_intermedio",
-        }
+        regimen = "estres_horizonte_finito_con_deriva" if deriva else "regimen_estable"
+    diagnostico_estabilidad = {
+        "mitad1_caudal_pzh_media": m1_caudal,
+        "mitad2_caudal_pzh_media": m2_caudal,
+        "mitad1_espera_mantenimiento_h_media": m1_esp_h,
+        "mitad2_espera_mantenimiento_h_media": m2_esp_h,
+        "deriva_detectada": deriva,
+        "clasificacion_regimen": regimen,
+    }
 
     duracion_campana = _est(
         [r["vaciado"]["duracion_total_campana_s"] for r in resumenes]

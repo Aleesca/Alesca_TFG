@@ -22,6 +22,7 @@ from contrastar_continuidad_fabricacion import _recuperacion
 from contrastar_disponibilidad_estocastica import (
     ESCENARIOS_DISPONIBILIDAD,
     HORAS_ANUALES,
+    _politica_u45_disponibilidad,
     parques_comerciales_dedicados,
     rutas_comerciales_dedicadas,
 )
@@ -30,7 +31,6 @@ from contrastar_manutencion_comercial_iu import (
     ENFRIAMIENTO_BASE_S,
     TOLERANCIA_BANDA_PIEZAS,
 )
-from contrastar_personal_estocastico import _politica_u45_disponibilidad
 from motor_manutencion import MotorManutencion, Tramo, subir_pico
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import (

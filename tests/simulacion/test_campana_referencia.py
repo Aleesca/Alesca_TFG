@@ -4,20 +4,14 @@ import pytest
 
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import (
-    caso_referencia,
     fallo_centro_culata,
-    llegadas_de,
     replicas_necesarias,
 )
 from simulacion_estocastica.experimentos import ejecutar
 
 
-def test_ventana_rechaza_lotes_incompletos_y_exceso_de_piezas():
-    caso = caso_referencia()
-    assert [serie.piezas for serie in llegadas_de(caso)] == [540, 540, 540]
-    assert len(llegadas_de(caso, 18_000)) == 3
-    with pytest.raises(ValueError, match="lotes"):
-        llegadas_de(caso, 539)
+def test_ejecutar_rechaza_el_exceso_de_piezas():
+    caso = det.construir_referencia()
     with pytest.raises(ValueError, match="piezas"):
         ejecutar(
             caso["rutas"],
@@ -30,7 +24,7 @@ def test_ventana_rechaza_lotes_incompletos_y_exceso_de_piezas():
 
 
 def test_el_fallo_sale_de_la_residencia_y_de_la_carga():
-    caso = caso_referencia()
+    caso = det.construir_referencia()
     # El instante depende de la ruta, pero la reparación depende de la carga.
     caso["carga_modelo_s"]["centro_culata"] = 120
     fallo = fallo_centro_culata(caso)

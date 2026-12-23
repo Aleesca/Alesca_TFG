@@ -22,11 +22,13 @@ import tracemalloc
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from decimal import ROUND_CEILING, Decimal
+from functools import partial
+from itertools import accumulate
 from pathlib import Path
 
 import almacen_datos as datos
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.campana import PIEZAS_POR_FAMILIA, SEMILLA, caso_referencia
+from simulacion_estocastica.campana import PIEZAS_POR_FAMILIA, SEMILLA
 from simulacion_estocastica.escenarios import (
     LIMITE_EVENTOS_DEFECTO,
     MAX_FALLOS_CAMPANA_LARGA,
@@ -36,8 +38,6 @@ from simulacion_estocastica.escenarios import (
     Politica,
 )
 from simulacion_estocastica.experimentos import ejecutar
-from simulacion_estocastica.motor import MotorEstocastico
-from simulacion_estocastica.muestreo import flujos_rango
 from simulacion_estocastica.resultados import deficit_maximo, estimar, fines_de
 from simulacion_estocastica.ventanas import (
     BLOQUE_INTERVALOS,
@@ -46,6 +46,7 @@ from simulacion_estocastica.ventanas import (
     PIEZAS_CAMPANA_LARGA,
     agregar_replicas_ventanas,
     cortes_campana,
+    percentil,
     resumir_replica_ventanas,
 )
 
@@ -164,17 +165,9 @@ def rutas_comerciales_dedicadas(caso: dict) -> dict[str, tuple]:
 
 def parques_comerciales_dedicados(caso: dict) -> dict[str, dict[str, int]]:
     """Define la matriz de parques dedicados: U-45-COM y sensibilidades."""
-    base_comun = {
-        k: v for k, v in caso["parque"].items() if k != "centro_culata"
-    }
-    base_comun["metrologia_culata"] = 12
-
-    def _construir(**ajustes: int) -> dict[str, int]:
-        parque = dict(base_comun)
-        parque.update(ajustes)
-        return parque
-
-    u45_base = {
+    u45 = {
+        **{k: v for k, v in caso["parque"].items() if k != "centro_culata"},
+        "metrologia_culata": 12,
         "CUL-01-BRUTO": 8,
         "CUL-01-A": 19,
         "CUL-01-CIERRES": 18,
@@ -186,13 +179,16 @@ def parques_comerciales_dedicados(caso: dict) -> dict[str, dict[str, int]]:
         "equilibradora_OP130": 2,
     }
     return {
-        "U45_COM": _construir(**u45_base),
-        "U45_COM_OP20_2": _construir(**{**u45_base, "torno_pistas_OP20": 2}),
-        "U45_COM_TAP01_6": _construir(**{**u45_base, "centro_tapa": 6}),
-        "U44_COM_CULA_18": _construir(**{**u45_base, "CUL-01-A": 18}),
-        "U42_compacto": _construir(
-            **{**u45_base, "CUL-01-BRUTO": 7, "CUL-01-A": 18, "CUL-01-CIERRES": 17}
-        ),
+        "U45_COM": u45,
+        "U45_COM_OP20_2": {**u45, "torno_pistas_OP20": 2},
+        "U45_COM_TAP01_6": {**u45, "centro_tapa": 6},
+        "U44_COM_CULA_18": {**u45, "CUL-01-A": 18},
+        "U42_compacto": {
+            **u45,
+            "CUL-01-BRUTO": 7,
+            "CUL-01-A": 18,
+            "CUL-01-CIERRES": 17,
+        },
     }
 
 
@@ -200,44 +196,16 @@ def _wip_max_buffer(intervalos: dict, familia: str, op_prev: str, op_next: str) 
     """Calcula por barrido de eventos el pico exacto de piezas esperando entre dos operaciones."""
     eventos: list[tuple[float, int]] = []
     for (f_id, _idx), tramos in intervalos.items():
-        if f_id != familia or not tramos:
-            continue
-        t_enter = None
-        t_exit = None
-        for op_id, inicio, fin, _unidad in tramos:
-            if op_id == op_prev:
-                t_enter = fin
-            elif op_id == op_next:
-                t_exit = inicio
-                break
-        if t_enter is not None and t_exit is not None and t_exit > t_enter:
-            eventos.append((t_enter, 1))
-            eventos.append((t_exit, -1))
-    eventos.sort(key=lambda item: (item[0], item[1]))
-    actual = 0
-    maximo = 0
-    for _t, delta in eventos:
-        actual += delta
-        maximo = max(maximo, actual)
-    return maximo
+        if f_id == familia:
+            # Una avería puede partir cada operación en varios tramos.
+            entrada = max(fin for op, _, fin, _ in tramos if op == op_prev)
+            salida = min(inicio for op, inicio, _, _ in tramos if op == op_next)
+            if salida > entrada:
+                eventos += [(entrada, 1), (salida, -1)]
+    return max(accumulate((delta for _, delta in sorted(eventos)), initial=0))
 
 
-def _percentil(valores: list[float], p: float) -> float:
-    """Calcula un percentil lineal simple sobre una lista no vacía."""
-    if not valores:
-        return 0.0
-    ordenados = sorted(valores)
-    if len(ordenados) == 1:
-        return ordenados[0]
-    pos = (len(ordenados) - 1) * p
-    lo = math.floor(pos)
-    hi = math.ceil(pos)
-    if lo == hi:
-        return ordenados[lo]
-    return ordenados[lo] + (ordenados[hi] - ordenados[lo]) * (pos - lo)
-
-
-def _politica_escenario(parque: dict[str, int], esc: dict) -> Politica:
+def _politica_u45_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
     """Construye la política estocástica con LeyFallo operativa solo en máquinas."""
     if esc["mttf_op_s"] is None:
         return Politica(cv_proceso=esc["cv_proceso"], mantenedores=MANTENEDORES)
@@ -247,9 +215,7 @@ def _politica_escenario(parque: dict[str, int], esc: dict) -> Politica:
         max_fallos_por_unidad=MAX_FALLOS_CAMPANA_LARGA,
         reloj=RELOJ_OPERATIVO,
     )
-    leyes = {
-        recurso: ley for recurso in parque if recurso not in RECURSOS_MANUALES
-    }
+    leyes = {recurso: ley for recurso in parque if recurso not in RECURSOS_MANUALES}
     return Politica(
         cv_proceso=esc["cv_proceso"],
         mantenedores=MANTENEDORES,
@@ -257,48 +223,53 @@ def _politica_escenario(parque: dict[str, int], esc: dict) -> Politica:
     )
 
 
-def _correr_replica_larga_disponibilidad(args: tuple) -> dict:
-    """Ejecuta y resume en streaming una réplica de la campaña larga sin personal."""
-    (
-        rutas,
-        parque,
-        llegadas,
-        politica,
-        semilla,
-        indice,
-        cortes_s,
+def programa_largo(piezas_por_familia: int) -> tuple[list, list[int], list[float]]:
+    """Llegadas al takt nominal y cortes, en intervalos y en segundos, de la campaña larga."""
+    llegadas = [
+        det.Llegadas(familia, piezas_por_familia, TAKT_NOMINAL_ENTRADAS_S)
+        for familia in det.FAMILIAS
+    ]
+    medio = (CICLO_PREPARACION + piezas_por_familia) // 2
+    return llegadas, *cortes_campana(
         piezas_por_familia,
-        medir_memoria,
-    ) = args
-    rng_ciclos, rng_fallos, _rng_transporte = next(
-        flujos_rango(semilla, indice, indice + 1)
+        TAKT_NOMINAL_ENTRADAS_S,
+        extra_cortes=(CORTE_CONTINUIDAD, CICLO_PREPARACION, medio),
     )
+
+
+def _correr_replica_larga(
+    rutas, parque, llegadas, politica, semilla, medir_memoria, opciones, indice
+) -> dict:
+    """Ejecuta y resume una réplica de la campaña larga sin conservar sus intervalos."""
+    medir_memoria = medir_memoria and indice == 0
     if medir_memoria:
         tracemalloc.start()
     t0 = time.perf_counter()
-    motor = MotorEstocastico(
+    (res,) = ejecutar(
         rutas,
         parque,
-        None,
-        politica,
-        rng_ciclos=rng_ciclos,
-        rng_fallos=rng_fallos,
-        cortes_s=cortes_s,
+        llegadas,
+        politica=politica,
+        semilla=semilla,
+        desde=indice,
+        replicas=indice + 1,
         conservar_intervalos=False,
+        **opciones,
     )
-    res = motor.correr(llegadas, limite_eventos=LIMITE_EVENTOS_DEFECTO)
     duracion_wall_s = time.perf_counter() - t0
     memoria_pico_mb = None
     if medir_memoria:
-        _cur, peak = tracemalloc.get_traced_memory()
+        memoria_pico_mb = tracemalloc.get_traced_memory()[1] / 1e6
         tracemalloc.stop()
-        memoria_pico_mb = peak / 1e6
+    if res.tope_fallos_alcanzado:
+        raise RuntimeError(
+            f"Se alcanzó max_fallos_por_unidad={MAX_FALLOS_CAMPANA_LARGA} en la réplica {indice}"
+        )
     resumen = resumir_replica_ventanas(
         res,
         parque,
         intervalo_s=TAKT_NOMINAL_ENTRADAS_S,
-        piezas_por_familia=piezas_por_familia,
-        bloque=BLOQUE_INTERVALOS,
+        piezas_por_familia=llegadas[0].piezas,
         corte_ciclo2=CICLO_PREPARACION,
         recursos_manuales=RECURSOS_MANUALES,
         calidad_eta=CALIDAD_ETA,
@@ -310,6 +281,46 @@ def _correr_replica_larga_disponibilidad(args: tuple) -> dict:
     return resumen
 
 
+def correr_replicas_largas(
+    rutas,
+    parque,
+    llegadas,
+    politica,
+    semilla,
+    indices,
+    *,
+    procesos: int,
+    medir_memoria: bool = False,
+    **opciones,
+) -> list[dict]:
+    """Resume cada réplica de ``indices`` antes de liberar su traza, en paralelo si se pide."""
+    correr = partial(
+        _correr_replica_larga,
+        rutas,
+        parque,
+        llegadas,
+        politica,
+        semilla,
+        medir_memoria,
+        opciones,
+    )
+    procesos = min(procesos, len(indices))
+    if procesos > 1:
+        with ProcessPoolExecutor(max_workers=procesos) as pool:
+            return list(pool.map(correr, indices))
+    return [correr(indice) for indice in indices]
+
+
+def _media(valores, decimales: int) -> float:
+    """Media redondeada entre réplicas."""
+    return round(statistics.fmean(valores), decimales)
+
+
+def _semiamplitud(est) -> float:
+    """Semiamplitud del intervalo redondeada; cero con una sola réplica."""
+    return 0.0 if est.ic95_sup is None else round(est.ic95_sup - est.media, 3)
+
+
 def _resumir_corrida(
     parque: dict[str, int],
     salidas: list,
@@ -317,114 +328,87 @@ def _resumir_corrida(
 ) -> dict:
     """Calcula métricas de flujo de planta y KPI diagnósticos VDI 3423 / ISO 22400-2."""
     makespans = [r.base.makespan_s for r in salidas]
-    fallos_tot = [float(r.fallos) for r in salidas]
-    rep_tot_h = [r.reparacion_s / 3600.0 for r in salidas]
-    esp_mant_h = [r.espera_mantenimiento_s / 3600.0 for r in salidas]
-
     # Cumplimiento de ritmo: terminar las 540 entradas por familia con retraso <= 5 % del makespan nominal.
-    umbral_plazo_s = ref_makespan_s * 1.05
-    cumple_plazo = sum(1 for t in makespans if t <= umbral_plazo_s)
+    cumple_plazo = sum(t <= ref_makespan_s * 1.05 for t in makespans)
 
     por_familia = {}
     for fam in det.FAMILIAS:
-        estancias_medias = []
-        estancias_p95 = []
-        wips = []
-        caudales_pzh = []
-        for r in salidas:
-            # Estancia individual por pieza terminada desde los intervalos de operación.
-            t_piezas = []
-            for (f_id, idx), ops in r.base.intervalos.items():
-                if f_id != fam or not ops:
-                    continue
-                llegada_s = idx * TAKT_NOMINAL_ENTRADAS_S
-                fin_s = max(tramo[2] for tramo in ops)
-                t_piezas.append(fin_s - llegada_s)
-            estancias_medias.append(statistics.fmean(t_piezas))
-            estancias_p95.append(_percentil(t_piezas, 0.95))
-            wips.append(sum(t_piezas) / r.base.makespan_s)
-            caudales_pzh.append(r.base.terminadas[fam] * 3600.0 / r.base.makespan_s)
-        est_media = estimar(estancias_medias)
-        semi_est = (
-            0.0 if est_media.ic95_sup is None else est_media.ic95_sup - est_media.media
-        )
+        # Estancia individual por pieza terminada desde los intervalos de operación.
+        estancias = [
+            [
+                max(tramo[2] for tramo in ops) - idx * TAKT_NOMINAL_ENTRADAS_S
+                for (f_id, idx), ops in r.base.intervalos.items()
+                if f_id == fam
+            ]
+            for r in salidas
+        ]
+        est_media = estimar([statistics.fmean(piezas) for piezas in estancias])
         por_familia[fam] = {
             "estancia_media_s": round(est_media.media, 3),
-            "estancia_ic95_semi_s": round(semi_est, 3),
-            "estancia_p95_s": round(statistics.fmean(estancias_p95), 3),
-            "wip_medio_piezas": round(statistics.fmean(wips), 3),
-            "caudal_medio_pzh": round(statistics.fmean(caudales_pzh), 3),
+            "estancia_ic95_semi_s": _semiamplitud(est_media),
+            "estancia_p95_s": _media([percentil(p, 0.95) for p in estancias], 3),
+            "wip_medio_piezas": _media(
+                [sum(p) / t for p, t in zip(estancias, makespans, strict=True)], 3
+            ),
+            "caudal_medio_pzh": _media(
+                [r.base.terminadas[fam] * 3600.0 / r.base.makespan_s for r in salidas], 3
+            ),
         }
 
     # KPI diagnósticos por estación (ISO 22400-2 y VDI 3423 como salida del DES).
     estaciones = {}
     for recurso, uds in parque.items():
-        util_reloj = []
-        disp_tec_vdi = []
-        ef_tec_iso = []
-        oee_diag = []
-        fallos_rec = []
+        utilizacion, vdi, iso = [], [], []
         for r in salidas:
-            apt = r.base.proceso_s[recurso]
-            aust = r.base.preparacion_s[recurso]
-            t_op = apt + aust
-            t_rep = r.reparacion_por_recurso_s.get(recurso, 0.0)
-            t_esp = r.espera_mantenimiento_por_recurso_s.get(recurso, 0.0)
-            t_av = t_rep + t_esp
-            denom_reloj = r.base.makespan_s * uds
-            util_reloj.append(t_op / denom_reloj if denom_reloj > 0 else 0.0)
-            disp_vdi = t_op / (t_op + t_av) if (t_op + t_av) > 0 else 1.0
-            disp_tec_vdi.append(disp_vdi)
-            ef_iso = apt / (apt + t_av) if (apt + t_av) > 0 else 1.0
-            ef_tec_iso.append(ef_iso)
-            oee_diag.append(disp_vdi * CALIDAD_ETA)
-            fallos_rec.append(float(r.fallos_por_recurso.get(recurso, 0)))
+            proceso = r.base.proceso_s[recurso]
+            operativo = proceso + r.base.preparacion_s[recurso]
+            averia = (
+                r.reparacion_por_recurso_s[recurso]
+                + r.espera_mantenimiento_por_recurso_s[recurso]
+            )
+            utilizacion.append(operativo / (r.base.makespan_s * uds))
+            vdi.append(operativo / (operativo + averia) if operativo + averia > 0 else 1.0)
+            iso.append(proceso / (proceso + averia) if proceso + averia > 0 else 1.0)
         estaciones[recurso] = {
             "unidades": uds,
             "es_maquina": recurso not in RECURSOS_MANUALES,
-            "utilizacion_reloj_media": round(statistics.fmean(util_reloj), 4),
-            "disponibilidad_tecnica_vdi3423": round(statistics.fmean(disp_tec_vdi), 5),
-            "eficiencia_tecnica_iso22400": round(statistics.fmean(ef_tec_iso), 5),
-            "oee_diagnostico_estacion": round(statistics.fmean(oee_diag), 5),
-            "fallos_medios": round(statistics.fmean(fallos_rec), 3),
+            "utilizacion_reloj_media": _media(utilizacion, 4),
+            "disponibilidad_tecnica_vdi3423": _media(vdi, 5),
+            "eficiencia_tecnica_iso22400": _media(iso, 5),
+            "oee_diagnostico_estacion": _media([v * CALIDAD_ETA for v in vdi], 5),
+            "fallos_medios": _media([r.fallos_por_recurso[recurso] for r in salidas], 3),
+        }
+    cuello = max(estaciones, key=lambda r: estaciones[r]["utilizacion_reloj_media"])
+
+    buffers_wip_max = {}
+    for buffer, familia, previa, siguiente in (
+        ("WIP-CIG-1", "CIG", "OP-10", "OP-20"),
+        ("WIP-TAP-1", "TAP", "TAP-02", "TAP-03"),
+    ):
+        picos = [
+            _wip_max_buffer(r.base.intervalos, familia, previa, siguiente) for r in salidas
+        ]
+        buffers_wip_max[buffer] = {
+            "media_max_piezas": _media(picos, 2),
+            "max_global_piezas": max(picos),
         }
 
-    cuello = max(
-        estaciones.items(), key=lambda kv: kv[1]["utilizacion_reloj_media"]
-    )
     est_ms = estimar(makespans)
-    semi_ms = 0.0 if est_ms.ic95_sup is None else est_ms.ic95_sup - est_ms.media
-
-    wips_cig1 = [
-        _wip_max_buffer(r.base.intervalos, "CIG", "OP-10", "OP-20") for r in salidas
-    ]
-    wips_tap1 = [
-        _wip_max_buffer(r.base.intervalos, "TAP", "TAP-02", "TAP-03") for r in salidas
-    ]
-    buffers_wip_max = {
-        "WIP-CIG-1": {
-            "media_max_piezas": round(statistics.fmean(wips_cig1), 2),
-            "max_global_piezas": max(wips_cig1),
-        },
-        "WIP-TAP-1": {
-            "media_max_piezas": round(statistics.fmean(wips_tap1), 2),
-            "max_global_piezas": max(wips_tap1),
-        },
-    }
-
     return {
         "replicas": len(salidas),
         "makespan_medio_s": round(est_ms.media, 3),
-        "makespan_ic95_semi_s": round(semi_ms, 3),
+        "makespan_ic95_semi_s": _semiamplitud(est_ms),
         "makespan_max_s": round(max(makespans), 3),
         "cumplimiento_plazo_5pct": f"{cumple_plazo}/{len(salidas)}",
         "tasa_cumplimiento_plazo_5pct": round(cumple_plazo / len(salidas), 4),
-        "fallos_medios_planta": round(statistics.fmean(fallos_tot), 3),
-        "reparacion_media_h": round(statistics.fmean(rep_tot_h), 4),
-        "espera_mantenimiento_media_h": round(statistics.fmean(esp_mant_h), 4),
+        "fallos_medios_planta": _media([r.fallos for r in salidas], 3),
+        "reparacion_media_h": _media([r.reparacion_s / 3600.0 for r in salidas], 4),
+        "espera_mantenimiento_media_h": _media(
+            [r.espera_mantenimiento_s / 3600.0 for r in salidas], 4
+        ),
         "cuello_botella_reloj": {
-            "recurso": cuello[0],
-            "utilizacion_reloj_media": cuello[1]["utilizacion_reloj_media"],
+            "recurso": cuello,
+            "utilizacion_reloj_media": estaciones[cuello]["utilizacion_reloj_media"],
         },
         "buffers_wip_max": buffers_wip_max,
         "por_familia": por_familia,
@@ -441,147 +425,108 @@ def _evaluar_matriz_parques(
     """Evalúa todos los parques de una matriz bajo R0 y los escenarios VDI 3423."""
     salida = {}
     for nombre_parque, parque in parques.items():
-        salidas_r0 = ejecutar(
-            rutas,
-            parque,
-            llegadas,
-            politica=_politica_escenario(parque, ESCENARIOS_DISPONIBILIDAD[0]),
-            semilla=semilla,
-            replicas=1,
-            comprobar=True,
-        )
-        ref_makespan_s = salidas_r0[0].base.makespan_s
-        esc_out = {
-            "R0_nominal": _resumir_corrida(parque, salidas_r0, ref_makespan_s)
-        }
-        for esc in ESCENARIOS_DISPONIBILIDAD[1:]:
-            salidas = ejecutar(
+        escenarios = {}
+        for esc in ESCENARIOS_DISPONIBILIDAD:
+            corridas = ejecutar(
                 rutas,
                 parque,
                 llegadas,
-                politica=_politica_escenario(parque, esc),
+                politica=_politica_u45_disponibilidad(parque, esc),
                 semilla=semilla,
                 replicas=esc["replicas"],
-                comprobar=False,
+                comprobar=esc["id"] == "R0_nominal",
             )
-            esc_out[esc["id"]] = _resumir_corrida(parque, salidas, ref_makespan_s)
+            if esc["id"] == "R0_nominal":
+                ref_makespan_s = corridas[0].base.makespan_s
+            escenarios[esc["id"]] = _resumir_corrida(parque, corridas, ref_makespan_s)
         salida[nombre_parque] = {
             "total_puestos": sum(parque.values()),
             "parque": parque,
-            "escenarios": esc_out,
+            "escenarios": escenarios,
         }
     return salida
 
 
 def _ensayos_parada_puntual(
     caso: dict,
-    rutas_com: dict,
-    parques_com: dict[str, dict[str, int]],
+    rutas: dict,
+    parques: dict[str, dict[str, int]],
     llegadas: list,
     semilla: int,
 ) -> dict:
     """Evalúa paradas explícitas en CUL-01-A (2.684,874 s) y OP-20 (30 y 45 min)."""
     inicio_s = 180.0 * TAKT_NOMINAL_ENTRADAS_S
-    dur_cul_a = caso["carga_modelo_s"]["centro_culata"]
 
-    # Referencias nominales por parque usado en los ensayos.
-    refs = {}
-    for nombre in ("U45_COM", "U44_COM_CULA_18", "U45_COM_OP20_2"):
-        refs[nombre] = ejecutar(
-            rutas_com,
-            parques_com[nombre],
+    def correr(nombre, *fallos):
+        politica = Politica(mantenedores=MANTENEDORES, fallos=fallos)
+        (res,) = ejecutar(
+            rutas,
+            parques[nombre],
             llegadas,
-            politica=Politica(mantenedores=MANTENEDORES),
+            politica=politica,
             semilla=semilla,
-            replicas=1,
             comprobar=True,
-        )[0]
+        )
+        return res.base
 
-    cul_a = {}
-    for nombre in ("U45_COM", "U44_COM_CULA_18"):
-        res_f = ejecutar(
-            rutas_com,
-            parques_com[nombre],
-            llegadas,
-            politica=Politica(
-                mantenedores=MANTENEDORES,
-                fallos=(FalloExplicito("CUL-01-A", 0, inicio_s, dur_cul_a),),
-            ),
-            semilla=semilla,
-            replicas=1,
-            comprobar=True,
-        )[0]
-        ref_r = refs[nombre]
-        delta_s = res_f.base.makespan_s - ref_r.base.makespan_s
-        cul_a[nombre] = {
-            "recurso": "CUL-01-A",
-            "unidades": parques_com[nombre]["CUL-01-A"],
+    nominales = {
+        nombre: correr(nombre)
+        for nombre in ("U45_COM", "U44_COM_CULA_18", "U45_COM_OP20_2")
+    }
+
+    def comparar(nombre, recurso, familia, duracion_s):
+        """Resume la parada frente al nominal del mismo parque y devuelve sus intervalos."""
+        nominal = nominales[nombre]
+        parada = correr(nombre, FalloExplicito(recurso, 0, inicio_s, duracion_s))
+        delta_s = parada.makespan_s - nominal.makespan_s
+        return parada.intervalos, {
             "inicio_s": round(inicio_s, 3),
-            "duracion_s": round(dur_cul_a, 3),
-            "makespan_nominal_s": round(ref_r.base.makespan_s, 3),
-            "makespan_parada_s": round(res_f.base.makespan_s, 3),
+            "duracion_s": round(duracion_s, 3),
+            "makespan_nominal_s": round(nominal.makespan_s, 3),
+            "makespan_parada_s": round(parada.makespan_s, 3),
             "delta_makespan_s": round(delta_s, 3),
-            "delta_makespan_pct": round(100.0 * delta_s / ref_r.base.makespan_s, 3),
-            "deficit_maximo_cul_piezas": deficit_maximo(
-                fines_de(ref_r.base.intervalos, "CUL"),
-                fines_de(res_f.base.intervalos, "CUL"),
+            "delta_makespan_pct": round(100.0 * delta_s / nominal.makespan_s, 3),
+            f"deficit_maximo_{familia.lower()}_piezas": deficit_maximo(
+                fines_de(nominal.intervalos, familia),
+                fines_de(parada.intervalos, familia),
                 inicio_s,
-            ),
-            "wip_max_previo_cul_a_piezas": _wip_max_buffer(
-                res_f.base.intervalos,
-                "CUL",
-                "CUL-01.1",
-                "CUL-01.2+CUL-01.3+CUL-01.4",
             ),
         }
 
+    cul_a = {}
+    for nombre in ("U45_COM", "U44_COM_CULA_18"):
+        intervalos, comparacion = comparar(
+            nombre, "CUL-01-A", "CUL", caso["carga_modelo_s"]["centro_culata"]
+        )
+        cul_a[nombre] = {
+            "recurso": "CUL-01-A",
+            "unidades": parques[nombre]["CUL-01-A"],
+            **comparacion,
+            "wip_max_previo_cul_a_piezas": _wip_max_buffer(
+                intervalos, "CUL", "CUL-01.1", "CUL-01.2+CUL-01.3+CUL-01.4"
+            ),
+        }
     op20 = {}
     for nombre in ("U45_COM", "U45_COM_OP20_2"):
-        for dur_min, dur_s in ((30, 1800.0), (45, 2700.0)):
-            clave = f"{nombre}_parada_{dur_min}min"
-            res_f = ejecutar(
-                rutas_com,
-                parques_com[nombre],
-                llegadas,
-                politica=Politica(
-                    mantenedores=MANTENEDORES,
-                    fallos=(FalloExplicito("torno_pistas_OP20", 0, inicio_s, dur_s),),
-                ),
-                semilla=semilla,
-                replicas=1,
-                comprobar=True,
-            )[0]
-            ref_r = refs[nombre]
-            delta_s = res_f.base.makespan_s - ref_r.base.makespan_s
-            wip_cig1 = _wip_max_buffer(
-                res_f.base.intervalos, "CIG", "OP-10", "OP-20"
+        for minutos in (30, 45):
+            intervalos, comparacion = comparar(
+                nombre, "torno_pistas_OP20", "CIG", 60.0 * minutos
             )
-            op20[clave] = {
+            wip = _wip_max_buffer(intervalos, "CIG", "OP-10", "OP-20")
+            op20[f"{nombre}_parada_{minutos}min"] = {
                 "parque": nombre,
-                "tornos_op20": parques_com[nombre]["torno_pistas_OP20"],
-                "inicio_s": round(inicio_s, 3),
-                "duracion_s": dur_s,
-                "makespan_nominal_s": round(ref_r.base.makespan_s, 3),
-                "makespan_parada_s": round(res_f.base.makespan_s, 3),
-                "delta_makespan_s": round(delta_s, 3),
-                "delta_makespan_pct": round(100.0 * delta_s / ref_r.base.makespan_s, 3),
-                "deficit_maximo_cig_piezas": deficit_maximo(
-                    fines_de(ref_r.base.intervalos, "CIG"),
-                    fines_de(res_f.base.intervalos, "CIG"),
-                    inicio_s,
-                ),
-                "wip_cig_1_max_piezas": wip_cig1,
-                "cabe_en_36": wip_cig1 <= 36,
-                "cabe_en_48": wip_cig1 <= 48,
+                "tornos_op20": parques[nombre]["torno_pistas_OP20"],
+                **comparacion,
+                "wip_cig_1_max_piezas": wip,
+                "cabe_en_36": wip <= 36,
+                "cabe_en_48": wip <= 48,
             }
-
     return {"cul_a": cul_a, "op20": op20}
 
 
 def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
     """Ejecuta la matriz comparativa parques × escenarios de disponibilidad."""
-    caso = caso_referencia()
-    rutas = caso["rutas"]
+    caso = det.construir_referencia()
     llegadas = [
         det.Llegadas(familia, PIEZAS_POR_FAMILIA, TAKT_NOMINAL_ENTRADAS_S)
         for familia in det.FAMILIAS
@@ -591,7 +536,9 @@ def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
         "parque_base_F085": dict(caso["parque"]),
         "parque_estatico_996": parque_estatico_maquinas(caso, 0.996),
     }
-    resultados_parques = _evaluar_matriz_parques(rutas, parques, llegadas, semilla)
+    resultados_parques = _evaluar_matriz_parques(
+        caso["rutas"], parques, llegadas, semilla
+    )
 
     rutas_com = rutas_comerciales_dedicadas(caso)
     parques_com = parques_comerciales_dedicados(caso)
@@ -665,41 +612,6 @@ def _imprimir_matriz(titulo: str, resultados: dict) -> None:
             )
 
 
-def _ejecutar_lote_replicas_largo(
-    rutas: dict,
-    parque: dict[str, int],
-    llegadas: list,
-    politica: Politica,
-    semilla: int,
-    desde: int,
-    hasta: int,
-    cortes_s: list[float],
-    piezas_por_familia: int,
-    *,
-    procesos: int,
-    medir_memoria_en: int | None = None,
-) -> list[dict]:
-    """Ejecuta un rango de réplicas resumiendo cada una antes de pasar a la siguiente."""
-    tareas = [
-        (
-            rutas,
-            parque,
-            llegadas,
-            politica,
-            semilla,
-            idx,
-            cortes_s,
-            piezas_por_familia,
-            medir_memoria_en == idx,
-        )
-        for idx in range(desde, hasta)
-    ]
-    if procesos > 1 and len(tareas) > 1:
-        with ProcessPoolExecutor(max_workers=min(procesos, len(tareas))) as pool:
-            return list(pool.map(_correr_replica_larga_disponibilidad, tareas))
-    return [_correr_replica_larga_disponibilidad(t) for t in tareas]
-
-
 def ejecutar_contraste_largo(
     semilla: int = SEMILLA,
     piezas_por_familia: int = PIEZAS_CAMPANA_LARGA,
@@ -708,25 +620,10 @@ def ejecutar_contraste_largo(
     procesos: int = 1,
 ) -> dict:
     """Ejecuta la campaña larga de 18.000 entradas/familia sobre U-45-COM (sin personal)."""
-    caso = caso_referencia()
+    caso = det.construir_referencia()
     rutas_com = rutas_comerciales_dedicadas(caso)
     u45 = parques_comerciales_dedicados(caso)["U45_COM"]
-    llegadas = [
-        det.Llegadas(familia, piezas_por_familia, TAKT_NOMINAL_ENTRADAS_S)
-        for familia in det.FAMILIAS
-    ]
-    medio = (CICLO_PREPARACION + piezas_por_familia) // 2
-    cortes_idx, cortes_s = cortes_campana(
-        piezas_por_familia,
-        TAKT_NOMINAL_ENTRADAS_S,
-        bloque=BLOQUE_INTERVALOS,
-        extra_cortes=(
-            CORTE_CONTINUIDAD,
-            CICLO_PREPARACION,
-            medio,
-            piezas_por_familia,
-        ),
-    )
+    llegadas, cortes_idx, cortes_s = programa_largo(piezas_por_familia)
 
     # Comprobación exacta de R0 frente al motor determinista con las mismas entradas.
     det_r0 = det.simular(rutas_com, u45, llegadas, comprobar=False)
@@ -734,26 +631,21 @@ def ejecutar_contraste_largo(
     escenarios_out = {}
     for esc in ESCENARIOS_DISPONIBILIDAD:
         esc_id = esc["id"]
-        pol = _politica_escenario(u45, esc)
-        n_inicial = 1 if esc_id == "R0_nominal" else replicas
-        t_esc0 = time.perf_counter()
-        resumenes = _ejecutar_lote_replicas_largo(
+        correr = partial(
+            correr_replicas_largas,
             rutas_com,
             u45,
             llegadas,
-            pol,
+            _politica_u45_disponibilidad(u45, esc),
             semilla,
-            0,
-            n_inicial,
-            cortes_s,
-            piezas_por_familia,
-            procesos=1 if esc_id == "R0_nominal" else procesos,
-            medir_memoria_en=0 if esc_id in ("R0_nominal", "A950_estres") else None,
+            procesos=procesos,
+            medir_memoria=esc_id in ("R0_nominal", "A950_estres"),
+            cortes_s=cortes_s,
         )
-        if any(r["telemetria"]["tope_fallos_alcanzado"] for r in resumenes):
-            raise RuntimeError(
-                f"Se alcanzó max_fallos_por_unidad={MAX_FALLOS_CAMPANA_LARGA} en {esc_id}"
-            )
+        n_inicial = 1 if esc_id == "R0_nominal" else replicas
+        t_esc0 = time.perf_counter()
+        resumenes = correr(range(n_inicial))
+        agg = agregar_replicas_ventanas(resumenes)
         if esc_id == "R0_nominal":
             r0_v = resumenes[0]["vaciado"]
             if not math.isclose(
@@ -762,71 +654,38 @@ def ejecutar_contraste_largo(
                 raise ValueError("R0_nominal largo no coincide con el motor determinista")
             if r0_v["terminadas_final"] != det_r0.terminadas:
                 raise ValueError("R0_nominal largo difiere en terminadas del determinista")
-            agg = agregar_replicas_ventanas(
-                resumenes, piloto_n=PILOTO_LARGO, fraccion_precision=0.05
-            )
-            ampliacion = {
-                "aplicada": False,
-                "n_inicial": 1,
-                "n_final": 1,
-                "criterio": "Escenario determinista unico",
-                "limite_ampliacion": 1,
-            }
+            criterio = "Escenario determinista unico"
+            limite = 1
         else:
-            agg = agregar_replicas_ventanas(
-                resumenes, piloto_n=PILOTO_LARGO, fraccion_precision=0.05
+            criterio = (
+                "Si la semiamplitud relativa IC95 del 5 % se supera en medias principales "
+                "sin deriva en el segundo ciclo, ampliar hasta 24 réplicas; con deriva, "
+                "mantener 12 réplicas como estrés de horizonte finito."
             )
-            deriva = agg["segundo_ciclo_9000_18000"]["diagnostico_estabilidad"][
-                "deriva_detectada"
-            ]
-            if not deriva and not agg["precision"]["final"]["precision_5pct_alcanzada"]:
-                resumenes.extend(
-                    _ejecutar_lote_replicas_largo(
-                        rutas_com,
-                        u45,
-                        llegadas,
-                        pol,
-                        semilla,
-                        n_inicial,
-                        MAX_REPLICAS_AMPLIACION,
-                        cortes_s,
-                        piezas_por_familia,
-                        procesos=procesos,
-                    )
-                )
-                if any(r["telemetria"]["tope_fallos_alcanzado"] for r in resumenes):
-                    raise RuntimeError(
-                        f"Se alcanzó max_fallos_por_unidad={MAX_FALLOS_CAMPANA_LARGA} en ampliación de {esc_id}"
-                    )
-                agg = agregar_replicas_ventanas(
-                    resumenes, piloto_n=PILOTO_LARGO, fraccion_precision=0.05
-                )
-            ampliacion = {
-                "aplicada": len(resumenes) > n_inicial,
-                "n_inicial": n_inicial,
-                "n_final": len(resumenes),
-                "criterio": (
-                    "Si la semiamplitud relativa IC95 del 5 % se supera en medias principales "
-                    "sin deriva en el segundo ciclo, ampliar hasta 24 réplicas; con deriva, "
-                    "mantener 12 réplicas como estrés de horizonte finito."
-                ),
-                "limite_ampliacion": MAX_REPLICAS_AMPLIACION,
-            }
+            limite = MAX_REPLICAS_AMPLIACION
+            estabilidad = agg["segundo_ciclo_9000_18000"]["diagnostico_estabilidad"]
+            if not (
+                estabilidad["deriva_detectada"]
+                or agg["precision"]["final"]["precision_5pct_alcanzada"]
+            ):
+                resumenes += correr(range(n_inicial, limite))
+                agg = agregar_replicas_ventanas(resumenes)
+        ampliacion = {
+            "aplicada": len(resumenes) > n_inicial,
+            "n_inicial": n_inicial,
+            "n_final": len(resumenes),
+            "criterio": criterio,
+            "limite_ampliacion": limite,
+        }
 
         tiempo_esc_s = time.perf_counter() - t_esc0
-        picos_mb = [
-            r["coste_computo"]["memoria_pico_mb"]
-            for r in resumenes
-            if r["coste_computo"]["memoria_pico_mb"] is not None
-        ]
-        wall_reps = [r["coste_computo"]["tiempo_wall_s"] for r in resumenes]
+        costes = [r["coste_computo"] for r in resumenes]
+        pico_mb = costes[0]["memoria_pico_mb"]
         agg["ampliacion_muestra"] = ampliacion
         agg["coste_computo"] = {
             "tiempo_total_escenario_s": round(tiempo_esc_s, 3),
-            "tiempo_replica_media_s": round(statistics.fmean(wall_reps), 3),
-            "memoria_pico_replica0_mb": (
-                round(picos_mb[0], 2) if picos_mb else None
-            ),
+            "tiempo_replica_media_s": _media([c["tiempo_wall_s"] for c in costes], 3),
+            "memoria_pico_replica0_mb": None if pico_mb is None else round(pico_mb, 2),
             "limite_eventos_por_replica": LIMITE_EVENTOS_DEFECTO,
             "eventos_procesados_max": agg["telemetria"]["eventos_procesados_max"],
             "eventos_procesados_media": round(
@@ -835,6 +694,10 @@ def ejecutar_contraste_largo(
         }
         escenarios_out[esc_id] = agg
 
+    ventana_s = piezas_por_familia * TAKT_NOMINAL_ENTRADAS_S
+    makespan_r0_s = escenarios_out["R0_nominal"]["vaciado"]["duracion_total_campana_s"][
+        "media"
+    ]
     return {
         "estado": "contraste_estocastico_disponibilidad_campana_larga_18000",
         "alcance": (
@@ -851,12 +714,8 @@ def ejecutar_contraste_largo(
             "piezas_por_familia": piezas_por_familia,
             "piezas_totales": piezas_por_familia * len(det.FAMILIAS),
             "takt_nominal_entradas_s": round(TAKT_NOMINAL_ENTRADAS_S, 6),
-            "ventana_llegadas_h": round(
-                piezas_por_familia * TAKT_NOMINAL_ENTRADAS_S / 3600.0, 4
-            ),
-            "jornadas_24h": round(
-                piezas_por_familia * TAKT_NOMINAL_ENTRADAS_S / 86400.0, 4
-            ),
+            "ventana_llegadas_h": round(ventana_s / 3600.0, 4),
+            "jornadas_24h": round(ventana_s / 86400.0, 4),
             "bloque_intervalos": BLOQUE_INTERVALOS,
             "corte_llenado_continuidad": CORTE_CONTINUIDAD,
             "corte_inicio_ciclo2": CICLO_PREPARACION,
@@ -874,16 +733,9 @@ def ejecutar_contraste_largo(
             "limite_eventos_por_replica": LIMITE_EVENTOS_DEFECTO,
         },
         "verificacion_r0_vs_determinista": {
-            "makespan_r0_s": escenarios_out["R0_nominal"]["vaciado"][
-                "duracion_total_campana_s"
-            ]["media"],
+            "makespan_r0_s": makespan_r0_s,
             "makespan_det_s": det_r0.makespan_s,
-            "diferencia_abs_s": abs(
-                escenarios_out["R0_nominal"]["vaciado"]["duracion_total_campana_s"][
-                    "media"
-                ]
-                - det_r0.makespan_s
-            ),
+            "diferencia_abs_s": abs(makespan_r0_s - det_r0.makespan_s),
             "terminadas_conciliadas": True,
         },
         "escenarios_definicion": list(ESCENARIOS_DISPONIBILIDAD),
