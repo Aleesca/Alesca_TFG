@@ -675,6 +675,8 @@ def huella_configuracion() -> str:
     tasa_bajas = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIO}/ausencia")
     pausa_agosto_s = list(ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"])
     mttf_canonico_s = float(piloto.CASOS_ALEATORIOS[1]["mttf_op_s"])
+    manut = datos.load(piloto.CONTRASTE_MANUT, pointer="/layouts/U-45")
+    preventivo = datos.load(piloto.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado")
     configuracion = {
         "cadencia_pz_h": diseno.CADENCIA,
         "mantenimiento": MANTENIMIENTO,
@@ -690,6 +692,9 @@ def huella_configuracion() -> str:
         "cv_nominal": CV_NOMINAL,
         "eta_nominal": ETA_NOMINAL,
         "buenas_objetivo": BUENAS_OBJETIVO,
+        "flota_manutencion": manut["flota_base_85"],
+        "cadenas_manutencion": manut["cadenas"],
+        "preventivo_lv_h": preventivo["horas_lv_anuales"],
     }
     texto = json.dumps(configuracion, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
