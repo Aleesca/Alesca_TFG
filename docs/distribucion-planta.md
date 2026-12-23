@@ -858,7 +858,7 @@ excluye las urgencias.
 - *Descarga.* El balance alarga los 70 min de cita (descarga de llenos y carga de
   vacíos) en proporción a los bastidores que pasan de 22, hasta 83 min, y cuenta
   siempre ese añadido al ritmo de `S4`, un `15 %` más lento. Con ese
-  tiempo en todas las entradas, los tres conductores residuales llegan al `74 %`
+  tiempo en todas las entradas, los tres conductores residuales llegan al `73,6 %`
   de uso en `S4`
   (`conductores-residuales-u45.json#/escenarios/S4_estres_combinado/recuperacion_26_bastidores`).
 
@@ -921,11 +921,15 @@ de envíos firmes:
   (el reparto simétrico necesario, de `187`, desbordaba `ALM-ENT` con envíos firmes, con tope de
   `178`). Este reparto cabe en `ALM-ENT` (`1.172` en consumo real y
   `1.251 <= 1.276` con envíos firmes, y `1.238` ante una avería de `TAP-03` de `48 h` con
-  respaldo) con un inmovilizado de **`649.103,64 €`** (valor de
+  respaldo; sin él, una avería de `48 h` en `OP-20` o `TAP-03` con envíos firmes pide
+  `1.349–1.351` y deja `3` remolques en las esperas del patio,
+  `#/reposicion/averias_con_reserva_adoptada`) con un inmovilizado de **`649.103,64 €`** (valor de
   existencias, sin bastidores metálicos; como contraste, `105` bastidores/familia
   y `412.738,20 €` solo cubrían las fechas `j30`/`j200`). No se han simulado
-  años completos con estos niveles: en el balance ninguna línea se queda sin preformas, así
-  que la producción anual sería la ya simulada sin cortes (`#/contraste_crn`).
+  años completos con estos niveles: en el balance de las tres semillas críticas
+  ninguna línea se queda sin preformas, así que los cortes no quitan admisión a la producción
+  ya simulada (`#/contraste_crn`). El balance no acopla con las líneas las esperas de
+  manutención durante la recuperación.
 - *Carga de retráctiles y gestión consensuada de vacíos de preforma (`#/retractiles`):*
   los `150.000` ciclos/año de retornables de `ALM-ENT` son todos vacíos de
   terminado del cliente (los `150.000` de `ALM-PT` son producto terminado lleno).
@@ -982,18 +986,19 @@ de envíos firmes:
      segunda puerta. Las calles de vacíos tienen `13` posiciones de fondo y `1,4 m` de
      luz. **Al comprar los AGV se exige almacenamiento en bloque con esas separaciones y
      bastidor de `1,2 × 1,0 m` y `1.000 kg`.** El AGILOX OCF 1200 lo declara en su ficha
-     (`1,0 × 1,2 m`, `1.500 kg`), aunque no se ha encontrado su precio. Alcanza `1,4 m/s`, y la
-     flota basta desde `1,33 m/s` en marcha normal y `1,39 m/s` en una recuperación
-     ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)). El MiR1200 con el
+     (`1,0 × 1,2 m`, `1.500 kg`), aunque no se ha encontrado su precio. Alcanza `1,4 m/s` como máximo. La
+     flota necesita `1,33 m/s` de media en marcha normal, y en una recuperación debe
+     trabajar también la reserva de aluminio ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)). El MiR1200 con el
      que se valora la flota no lo cumple: pide `0,30 m` entre laterales y `0,25 m` entre
-     testeros, y solo da datos con europalé
+     testeros en una sola fila, y solo da datos con europalé
      ([ficha, p. 7](https://www.konicaminolta.com.au/wp-content/uploads/2025/06/MiR1200-Pallet-Jack-Specifications-2.101.pdf#page=7)).
      Con sus separaciones cabrían `88` vacíos, más que los `83` de un camión `90 min`
      tarde, pero el pasillo central bajaría a `3,2 m`, insuficiente para la contrapesada
      (`replanteo-op-in-u45.json#/con_separaciones_del_mir1200`). La
      [Linde E14–E20, 2025](https://www.linde-mh.com/media/Datasheets/EN_ds_e14_e20_1251_en_b_0825_view.pdf)
      mide `1,09–1,16 m` de ancho y necesita `3,31–3,54 m` de pasillo con palé de `1,2 × 0,8 m`
-     tomado a lo largo, unos `3 cm` más con el bastidor de `1,0 m`, así que cabe en los `3,8 m`.
+     tomado a lo largo, unos `3 cm` más con el bastidor de `1,0 m`, así que cabe en los `3,8 m`. Dentro de una
+     calle le quedan `12–16 cm` por lado en `16,9 m` de fondo, y necesita horquillas de `1.200 mm`.
      La flota sigue en `3` Al + `4` Fe **porque la subflota de Fe lleva también los
      bastidores de aluminio de `OP-IN` a `REC-AL` (`L-01`)**
      ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)).
@@ -1014,8 +1019,9 @@ de envíos firmes:
      en `5N`. Con tiempos humanos un `25 %` mayores se satura incluso con `15`.
      Por eso, **durante la recuperación una de las tres retráctiles de `ALM-PT` trabaja
      en `ALM-ENT` dos horas por turno, con su conductor**, en dos tramos fuera de sus
-     pausas. Así `ALM-ENT` queda al `80,7 %` y `ALM-PT` al `82,6 %` como mucho, sin
-     más personal ni equipos (`#/retractiles/recuperacion_citas_normales_completas`,
+     pausas. Así `ALM-ENT` queda al `80,8 %` y `ALM-PT` al `82,6 %` como mucho, sin
+     más personal ni equipos. A cambio, el p95 de espera en `ALM-PT` sube de `0,2–4,5 min` a
+     `7–15 min`, con un máximo de `1,1 h`; en `ALM-ENT` es de `7–31 min`, con un máximo de `1,4 h` (`#/retractiles/recuperacion_citas_normales_completas`,
      `1+3_con_respaldo_y_apoyo`).
   3. *Conductores residuales y requisitos:* el intercambio completo `1:1` satura a
      dos conductores en `S4`, por lo que se activa el

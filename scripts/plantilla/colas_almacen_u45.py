@@ -2,6 +2,7 @@
 
 import heapq
 import json
+import math
 import random
 import sys
 from pathlib import Path
@@ -107,23 +108,22 @@ def ventanas(n, relevo, pausas=rel.PAUSAS):
     return por_puesto
 
 
-def _perdida_ventanas_por_puesto(win, horizonte_s):
-    """Suma exacta de los intervalos de ventana dentro de [0, horizonte_s] por puesto."""
-    n_turnos = int(horizonte_s // TURNO_S) + 1
-    totales = []
-    for v in win:
-        acc = 0.0
-        for k in range(n_turnos):
-            base = k * TURNO_S
-            if base >= horizonte_s:
-                break
-            for a, b in v:
-                ini = max(0.0, base + a)
-                fin = min(horizonte_s, base + b)
-                if fin > ini:
-                    acc += fin - ini
-        totales.append(acc)
-    return totales
+def _repetir(tramos, horizonte_s):
+    """Tramos del turno repetidos en todos los turnos y recortados al horizonte."""
+    bases = range(0, math.ceil(horizonte_s), int(TURNO_S))
+    return [(max(0.0, k + a), min(horizonte_s, k + b)) for k in bases for a, b in tramos if k + a < horizonte_s]
+
+
+def _duracion(tramos, fuera=()):
+    """Tiempo cubierto por ``tramos``, sin contar dos veces los solapes ni lo que cae en ``fuera``."""
+    cambios = sorted((x, clase, s) for clase, v in enumerate((tramos, fuera)) for a, b in v for x, s in ((a, 1), (b, -1)))
+    abiertos, total, previo = [0, 0], 0.0, 0.0
+    for t, clase, s in cambios:
+        if abiertos[0] and not abiertos[1]:
+            total += t - previo
+        abiertos[clase] += s
+        previo = t
+    return total
 
 
 def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, averias=True,
@@ -132,7 +132,7 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
 
     Con ``respaldo``, si ENT se queda sin retráctil y la reserva está ocupada, el primer puesto libre de
     PT atiende ENT hasta que acaba la reparación. ``apoyo`` da los tramos ``(desde, hasta)`` del turno, en
-    segundos, en que el último puesto de PT trabaja en ENT.
+    segundos, en que el último puesto de PT trabaja en ENT. Mientras él la atiende no se cede otro.
     """
     n = ent + pt
     zona_de = ["ent"] * ent + ["pt"] * pt
@@ -174,7 +174,7 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
     cola_max = {z: 0 for z in ZONAS}
     reserva_usada = averias_n = respaldos = 0
     cesion_hasta, cedido = 0.0, None
-    capacidad_cedida = _perdida_ventanas_por_puesto([apoyo], horizonte_s)[0]
+    cesiones, paradas = [], [[] for _ in range(n)]
 
     def en_ventana(p, t):
         tm = t % TURNO_S
@@ -183,6 +183,12 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
     def en_apoyo(p, t):
         return p == n - 1 and any(a <= t % TURNO_S < b for a, b in apoyo)
 
+    def terminar_cesion(t):
+        nonlocal cedido
+        if cedido is not None:
+            cesiones[-1][2] = min(cesiones[-1][2], t)
+            cedido = None
+
     def admitir(z, t):
         while fuera[z] and len(espera[z]) < capacidad[z]:
             _, ta, i = heapq.heappop(fuera[z])
@@ -190,15 +196,16 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
             bloqueadas[z].append(t - ta)
 
     def despachar(t):
-        nonlocal cedido, capacidad_cedida, respaldos
-        if t >= cesion_hasta:
-            cedido = None
+        nonlocal cedido, respaldos
+        ceder = t < cesion_hasta and not (en_apoyo(n - 1, t) and libre_en[n - 1] <= t)
+        if not ceder:
+            terminar_cesion(t)
         for p in range(n):
             if ocupado_puesto[p] or libre_en[p] > t or en_ventana(p, t):
                 continue
-            if t < cesion_hasta and cedido is None and zona_de[p] == "pt" and espera["ent"] and not en_apoyo(p, t):
+            if ceder and cedido is None and zona_de[p] == "pt" and espera["ent"]:
                 cedido = p
-                capacidad_cedida += min(cesion_hasta, horizonte_s) - t
+                cesiones.append([p, t, min(cesion_hasta, horizonte_s)])
                 respaldos += 1
             propia = "ent" if p == cedido or en_apoyo(p, t) else zona_de[p]
             candidatas = [propia] + ([z for z in ZONAS if z != propia] if pool else [])
@@ -246,10 +253,10 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
                 else:
                     bloqueo = reparacion
                 perdido_averias[p] += max(0.0, min(t + bloqueo, horizonte_s) - t)
+                paradas[p].append((t, min(t + bloqueo, horizonte_s)))
                 if p == cedido:
                     # Otro puesto de PT puede tomar el relevo; el averiado deja de contar como cedido.
-                    capacidad_cedida -= max(0.0, min(cesion_hasta, horizonte_s) - t)
-                    cedido = None
+                    terminar_cesion(t)
                 libre_en[p] = t + bloqueo
                 if libre_en[p] <= horizonte_s:
                     heapq.heappush(ev, (libre_en[p], 0, p))
@@ -260,8 +267,13 @@ def simular(e, tabla, factor, ent, pt, *, pool=False, relevo=True, pausas=True, 
                 libre_en[p] = t
         despachar(t)
 
-    perdido_ventanas = _perdida_ventanas_por_puesto(win, horizonte_s) if pausas else [0.0] * n
-    perdido_por_puesto = [a + b for a, b in zip(perdido_averias, perdido_ventanas)]
+    pausas_de = [_repetir(v, horizonte_s) for v in win]
+    perdido_por_puesto = [a + _duracion(v) for a, v in zip(perdido_averias, pausas_de, strict=True)]
+    # Solo se cede el tiempo en que el puesto podía trabajar: ni en pausa ni averiado.
+    capacidad_cedida = 0.0
+    for p in range(ent, n):
+        en_ent = [(a, b) for q, a, b in cesiones if q == p] + (_repetir(apoyo, horizonte_s) if p == n - 1 else [])
+        capacidad_cedida += _duracion(en_ent, pausas_de[p] + paradas[p])
     pendientes = {z: llegadas[z] - terminadas[z] for z in ZONAS}
     trabajo_pendiente = {z: max(0.0, trabajo_ofrecido[z] - trabajo_en_horizonte[z]) for z in ZONAS}
     cola_final = {z: len(espera[z]) + len(fuera[z]) for z in ZONAS}

@@ -100,3 +100,26 @@ def test_el_apoyo_programado_pasa_capacidad_de_pt_a_ent():
     )
     assert max(con["registro"]["ent"][0]) < max(solo["registro"]["ent"][0])
     assert con["capacidad_cedida_s"] == 3600 * colas.HORIZONTE_H * 3600 / colas.TURNO_S
+
+
+def test_la_cesion_y_el_apoyo_no_cuentan_dos_veces_la_misma_hora():
+    """Regresión: si ENT se averiaba antes del apoyo, su cesión sumaba otra vez las horas de apoyo."""
+    e, tabla = _entradas_minimas(8)
+    next(m for m in tabla if m[1] == "ent" and m[0] >= 1800)[5:] = [0.0, 7200.0]
+    r = colas.simular(
+        e, [tuple(m) for m in tabla], 1.0, 1, 3, pausas=False, reserva=False, respaldo=True, apoyo=((3600, 10800),)
+    )
+    apoyo = 7200 * colas.HORIZONTE_H * 3600 / colas.TURNO_S
+    # La avería dura hasta las 2,5 h: solo se cede además la media hora anterior al apoyo.
+    assert 0 < r["capacidad_cedida_s"] - apoyo <= 1800
+
+
+def test_la_averia_del_puesto_de_apoyo_no_cede_capacidad_que_no_existe():
+    e, tabla = _entradas_minimas(8)
+    i = next(i for i, m in enumerate(tabla) if m[1] == "ent" and m[0] >= 4000)
+    # Dos misiones de ENT a la vez durante el apoyo: la segunda la toma, y la avería, el puesto de apoyo.
+    tabla.insert(i + 1, [*tabla[i][:5], 0.0, 1800.0])
+    r = colas.simular(e, [tuple(m) for m in tabla], 1.0, 1, 3, pausas=False, reserva=False, apoyo=((3600, 7200),))
+    apoyo = 3600 * colas.HORIZONTE_H * 3600 / colas.TURNO_S
+    assert r["averias"] == 1 and r["capacidad_perdida_por_puesto_s"][3] == 1800
+    assert r["capacidad_cedida_s"] == pytest.approx(apoyo - 1800)
