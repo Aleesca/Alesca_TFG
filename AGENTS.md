@@ -6,7 +6,7 @@ El usuario es el alumno del TFG y decide qué se hace; el entregable es la memor
 - Haz el cambio mínimo necesario con sus comprobaciones. Si una limitación exige mucho trabajo adicional, no la abordes en ese turno: completa lo posible y explica la limitación y sus consecuencias.
 - No crees ni edites `.tex` en `TFG_Memoria/` salvo petición expresa en este turno o en el `.md` en ejecución; nuevos datos, cálculos o decisiones no autorizan a redactar el capítulo.
 - No inventes datos, fuentes ni resultados; el texto guardado fuera de la memoria debe seguir siendo cierto.
-- En `docs/` (solo en el archivo que toques), no copies resultados ni tablas del almacén SQLite: enlaza su script y clave, y deja solo entradas con fuente o cifras que sostengan una decisión (con su clave).
+- En `docs/` no pongas resultados de cálculo ni de simulación, tampoco como provisionales: están en el almacén SQLite y cambian al repetir el cálculo. Deja la decisión y su motivo, los supuestos, las entradas con fuente y el enlace a su script y clave.
 - Cuando un escenario quede superado y su registro sea consultable, retíralo de la documentación activa afectada en el mismo cambio (con una referencia breve si ayuda) e integra en el documento dueño lo que siga siendo necesario.
 - Los planes van en `plans/` y se retiran al incorporar el trabajo a su archivo. No dejes bitácoras de ejecución.
 - Lanza Python con `scripts/uv.ps1` (PowerShell) o `scripts/uv.sh` (Unix), siempre con `--locked`.
