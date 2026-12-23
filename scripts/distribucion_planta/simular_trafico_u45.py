@@ -5,7 +5,8 @@ origen hasta que todas están libres. Un tramo de pasillo no admite dos vehícul
 contrario cuando, descontada la banda peatonal, no caben dos; cada nodo se ocupa un instante.
 
 El retorno de vacíos de preforma a OP-IN se hace en el mismo viaje que entrega el lleno. Sin encadenar,
-el AGV vuelve de OP-IN a ALM-ENT; encadenado, recoge antes un bastidor de L-02 en REC-AL.
+el AGV vuelve de OP-IN a ALM-ENT; encadenado, recoge antes un bastidor de L-02 en REC-AL. En el reparto
+adoptado, la subflota de fundición lleva también los bastidores de aluminio de OP-IN a REC-AL (L-01).
 """
 
 import heapq
@@ -58,8 +59,11 @@ GRUPOS = {
 }
 # Entregas de ALM-ENT a línea que vuelven con un vacío, y flujo de aluminio que se puede encadenar.
 CON_VACIO = ("L-04", "L-05", "L-06")
+ENTRADA_PREFORMA = ("L-01", "L-02", "L-03A", "L-03B")
 ENCADENADO = "L-02"
 ENCADENABLES = ("L-04", "L-05")
+# Bastidor cerrado de preforma sin mecanizar que mueve la subflota de fundición en el reparto adoptado.
+CEDIDO_A_FE = "L-01"
 
 
 class Red:
@@ -111,11 +115,12 @@ class Red:
 
     def mision(self, origen, destino, flujo, *, vacios=False, encadenar=False):
         """Tramos ``(nodos, parada_s)`` de una misión, desde que sale cargada hasta que vuelve."""
-        nodos = self.ruta(origen, destino, flujo)
+        nodos, entrada_s = self.ruta(origen, destino, flujo), 0.0
         if vacios and origen == op_in.OP_IN:
             nodos = self.camino(self.acceso["llenos"], nodos[-1])
+            entrada_s = 2 * op_in.entrada_media_llenos_m() / VELOCIDAD
         if not vacios or flujo not in CON_VACIO:
-            return [(nodos, MANIOBRA_S), (nodos[::-1], 0.0)]
+            return [(nodos, MANIOBRA_S), (nodos[::-1], entrada_s)]
         carril_s = MANIOBRA_S + 2 * op_in.entrada_media_carril_m() / VELOCIDAD
         tramos = [(nodos, 2 * MANIOBRA_S), (self.camino(nodos[-1], self.acceso["vacios"]), carril_s)]
         if not (encadenar and flujo in ENCADENABLES):
@@ -366,38 +371,69 @@ def rutas_de(red, lista, *, vacios=False, encadenar=False):
     }
 
 
-def carga_con_vacios(red, f):
-    """Carga equivalente de las subflotas de taller con el retorno de vacíos y activos que pide el criterio de flota."""
+def grupos_de(lista, ceder=False):
+    """Grupo de cada flujo; con ``ceder``, fundición lleva la entrada de aluminio desde el muelle."""
+    return {fid: "Fe" if ceder and fid == CEDIDO_A_FE else g for fid, g, *_ in lista}
+
+
+def carga_con_vacios(red, f, llenos=1.0):
+    """Carga equivalente de las subflotas de taller con el retorno de vacíos y activos que pide el criterio de flota.
+
+    ``llenos`` multiplica las entradas de preforma (recogida y ubicación) durante una recuperación. Los
+    traslados de más no tienen un vacío con el que encadenarse. La velocidad mínima es la que deben mantener
+    los AGV dentro de las calles de OP-IN para que basten los activos actuales.
+    """
     base = {s["id"]: s["carga_ciclos_rjeb_eq"] for s in datos.load(INTRA, pointer="/subflotas_agv_amr")}
     viajes = {fid: v for fid, *_, v in f["base"]}
-    grupo = {fid: SUBFLOTA[g] for fid, g, *_ in f["base"]}
+    origen = {fid: o for fid, _, o, *_ in f["base"]}
+    segundos = f["apertura_h"] * 3600
 
-    def horas(**opciones):
-        suma = defaultdict(float)
-        for fid, tramos in rutas_de(red, f["base"], **opciones).items():
-            suma[grupo[fid]] += viajes[fid] * ventanas_ruta(red, tramos, "alterno")[1] / 3600
-        return suma
+    def cargas(ceder=False, **opciones):
+        grupos = grupos_de(f["base"], ceder)
+        carga, metros = defaultdict(float), defaultdict(float)
+        rutas = rutas_de(red, f["base"], **opciones)
+        sueltas = rutas_de(red, f["base"], vacios=True)
+        for fid, g in grupos.items():
+            extra = (llenos - 1) * viajes[fid] if opciones and fid in ENTRADA_PREFORMA else 0.0
+            normales = viajes[fid] if fid in rutas else 0
+            sub = SUBFLOTA[g]
+            for n, tramos in ((normales, rutas.get(fid)), (extra, sueltas[fid])):
+                if n:
+                    carga[sub] += n * ventanas_ruta(red, tramos, "alterno")[1] / segundos
+            if fid in CON_VACIO:
+                metros[sub] += 2 * viajes[fid] * op_in.entrada_media_carril_m()
+            elif origen[fid] == op_in.OP_IN:
+                metros[sub] += 2 * (viajes[fid] + extra) * op_in.entrada_media_llenos_m()
+        return carga, metros
 
-    referencia, salida = horas(), {}
-    for nombre, opciones in (("sin_encadenar", {"vacios": True}), ("encadenado", {"vacios": True, "encadenar": True})):
-        nuevas = horas(**opciones)
+    factor = des._factor_capacidad(des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE)
+    subflotas = ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ")
+    referencia, _ = cargas()
+    salida = {"limite_eq": {sub: round(f["activos"][sub] * factor, 4) for sub in subflotas}}
+    for nombre, opciones in {
+        "sin_encadenar": {},
+        "encadenado": {"encadenar": True},
+        "reparto_sin_encadenar": {"ceder": True},
+        "reparto": {"ceder": True, "encadenar": True},
+    }.items():
+        nuevas, metros = cargas(vacios=True, **opciones)
         salida[nombre] = {}
-        for sub in ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ"):
-            eq = base[sub] + (nuevas[sub] - referencia[sub]) / f["apertura_h"]
+        for sub in subflotas:
+            eq = base[sub] + nuevas[sub] - referencia[sub]
+            holgura_s = (f["activos"][sub] * factor - eq) * segundos
             salida[nombre][sub] = {
                 "carga_eq": round(eq, 4),
                 "activos_necesarios": des._activos_por_formula(eq, des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE),
+                "velocidad_minima_en_calles_m_s": round(metros[sub] / (metros[sub] / VELOCIDAD + holgura_s), 2)
+                if holgura_s >= 0
+                else None,
             }
-    al = "TALLER_AL_HORIZ"
-    limite = f["activos"][al] * des._factor_capacidad(des.OPORTUNIDAD_CARGA_BASE, des.DISPONIBILIDAD_TEC_BASE)
-    sin, con = (salida[n][al]["carga_eq"] for n in ("sin_encadenar", "encadenado"))
-    salida["limite_al_eq"] = round(limite, 4)
-    salida["parte_minima_encadenada_al_pct"] = round(100 * max(0.0, (sin - limite) / (sin - con)), 1)
     return salida
 
 
 def escenario(
-    red, f, *, modo, portapiezas=False, relevos=False, w03b=False, al=None, prioridad=True, vacios=False, encadenar=False
+    red, f, *, modo, portapiezas=False, relevos=False, w03b=False, al=None, prioridad=True, vacios=False, encadenar=False,
+    ceder=False,
 ):
     lista = f["base"] + (f["portapiezas"] if portapiezas else []) + (f["w03b"] if w03b else [])
     activos = dict(f["activos"])
@@ -405,7 +441,7 @@ def escenario(
         activos["TALLER_AL_HORIZ"] = al
     rutas = rutas_de(red, lista, vacios=vacios, encadenar=encadenar)
     lista = [x for x in lista if x[0] in rutas]
-    grupos = {fid: g for fid, g, *_ in lista}
+    grupos = grupos_de(lista, ceder)
     replicas = []
     for semilla in SEMILLAS:
         tabla = llegadas(lista, semilla, f["apertura_h"])
@@ -436,7 +472,11 @@ def calcular():
         "alterno_completo_al4_sin_prioridad": {"modo": "alterno", "prioridad": False, **completo},
         "alterno_vacios_al3": {"modo": "alterno", "vacios": True},
         "alterno_vacios_encadenados_al3": {"modo": "alterno", "vacios": True, "encadenar": True},
-        "alterno_vacios_encadenados_completo_al4": {"modo": "alterno", "vacios": True, "encadenar": True, **completo},
+        "alterno_vacios_reparto": {"modo": "alterno", "vacios": True, "encadenar": True, "ceder": True},
+        "alterno_vacios_reparto_sin_encadenar": {"modo": "alterno", "vacios": True, "ceder": True},
+        "alterno_vacios_reparto_completo_al4": {
+            "modo": "alterno", "vacios": True, "encadenar": True, "ceder": True, **completo
+        },
     }
     personas, paseos, _ = peatones_cruce(red)
     return {

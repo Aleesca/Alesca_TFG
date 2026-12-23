@@ -433,8 +433,9 @@ Para dimensionar cada vestuario se toma su mayor ocupación entre `70/30` y
 servicio. La asignación explícita de los `107` titulares y `37` relevistas a
 los ocho grupos (`#/duchas_y_taquillas/asignacion_referencia_tripulado_8g`)
 reparte las `7` entregas presenciales (una por grupo) y alterna las cinco
-parejas de mandos; las entradas de ocho grupos sin solape dejan `46`
-pasos/min de margen en tornos frente a `60` por sentido. Falta confirmar las
+parejas de mandos; las entradas de ocho grupos sin solape dejan `47`
+pasos/min de margen en los tornos de entrada y `46` en los de salida, frente a `60` por
+sentido. Falta confirmar las
 llegadas reales a tornos y el encaje de los pasos accesibles de `1,20 m`.
 Consultadas en AENORmás `UNE-EN 17210:2021` y `CEN/TR 17621:2021` (§11.4.2,
 §12.2.2, §12.4.3 y §18.8.2; sustituyen a las anuladas `UNE 41523:2001` y
@@ -779,7 +780,11 @@ de `S4`. A partir de 40 h la línea se quedaría sin material en `S4`
 (`#/plazo_max_h`).
 
 **Horas sin camiones que se toleran.** Tras un corte, las tres familias comparten
-las dos puertas de entrada, abiertas las 24 h, junto con las citas normales.
+las dos puertas de entrada, abiertas las 24 h, junto con las citas normales, y los llenos
+se retiran de `OP-IN` a `390` bastidores al día como máximo. Las cifras que siguen
+corresponden a los niveles de reposición sin las
+[existencias adicionales adoptadas](#efecto-del-abastecimiento-de-culata-en-planta), que
+cubren dos cortes de `48 h` separados `15` jornadas.
 Entra primero la familia con menos bastidores. Cada visita ocupa la puerta entera,
 `118,9 min` en `S4` con la descarga y la carga `1:1` de vacíos. El corte se prueba empezando a cualquier hora del año, con la
 trayectoria crítica (`#/recuperacion_dos_puertas/escenarios/S4_estres_combinado`).
@@ -787,13 +792,13 @@ Son las condiciones que deben acordarse con el proveedor:
 
 - *Camiones retenidos que llegan al acabar el corte.* Se soportan 22 h sin que
   pare ninguna línea. Tras 24 h se pierden `1,3 h` y la cola de camiones se absorbe en
-  unas 48 h.
+  unas 156 h.
 - *Entregas canceladas.* Se soportan 18 h. Con una jornada completa, 15 citas de
   entrada, se pierden `2,2 h`. La reserva se repone con las
   citas normales en 3–6 jornadas (`#/por_carga_camion/26/entregas_canceladas`).
-- *Dos cortes de 24 h con camiones retenidos.* Con 12 h entre ambos se pierden `17,4 h`,
-  con 24 h, `9,7 h`, y con 48 h, `1,3 h`, porque la cola del primero tarda dos días en
-  absorberse.
+- *Dos cortes de 24 h con camiones retenidos.* Con 12 h entre ambos se pierden `20,3 h`,
+  con 24 h, `17,8 h`, y con 48 h, `13,0 h`, porque la cola del primero tarda casi siete
+  días en absorberse.
 
 Limita el cigüeñal. Pedir al ritmo de admisión soportaba 26 y 24 h, porque la cola se
 sumaba a la reserva. Con la nueva regla la reserva se mide ante la primera máquina y la
@@ -801,8 +806,8 @@ cola forma parte de ella, así que un corte justo tras vaciarse una cola encuent
 material. Se acepta esa pérdida, pequeña frente al margen del plazo, para que una avería
 no desborde el almacén.
 
-**Las 22 y 18 h se aceptan y pasan al contrato.** No se sube el nivel de `ALM-ENT`, que solo
-tiene 12 posiciones libres. Se pide al proveedor no estar más de 18 h seguidas sin entregar
+**Las 22 y 18 h se aceptan y pasan al contrato.** Las existencias adicionales son para
+cortes excepcionales y no relajan la entrega normal. Se pide al proveedor no estar más de 18 h seguidas sin entregar
 y guardar en su planta una reserva propia para enviarla si falla su producción. Es una
 exigencia habitual: [ZF Gotha](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=940)
 (§D.4) pide tres días laborables a cargo del proveedor y
@@ -910,11 +915,11 @@ de envíos firmes:
   Para cubrir **dos cortes de `48 h` en cualquier fecha del año con cero pérdida
   de admisión** (cortes separados al menos `15` jornadas), **se adopta el reparto
   asimétrico de `180` bastidores adicionales de culata, `188` de tapa y `130` de
-  cigüeñal** (el mínimo sin pérdida es `179/188/128`, `#/reposicion/ajuste_por_familia_S4`;
-  el reparto simétrico de `188` desbordaba `ALM-ENT` con envíos firmes, con tope de
+  cigüeñal** (el mínimo sin pérdida es `179/188/129`, `#/reposicion/ajuste_por_familia_S4`;
+  el reparto simétrico necesario, de `187`, desbordaba `ALM-ENT` con envíos firmes, con tope de
   `178`). Este reparto cabe en `ALM-ENT` (`1.159` en consumo real y
-  `1.238 <= 1.276` con envíos firmes; una avería de `TAP-03` de `48 h` con envíos
-  firmes y respaldo dejaría un remolque esperando en el patio) con un inmovilizado de **`632.846,16 €`** (valor de
+  `1.238 <= 1.276` con envíos firmes, y `1.225` ante una avería de `TAP-03` de `48 h` con
+  respaldo) con un inmovilizado de **`632.846,16 €`** (valor de
   existencias, sin bastidores metálicos; como contraste, `105` bastidores/familia
   y `412.738,20 €` solo cubrían las fechas `j30`/`j200`; ninguno de estos niveles
   se ha re-simulado en años completos del DES).
@@ -931,7 +936,7 @@ de envíos firmes:
   ([efecto](servicio-manutencion.md)).
   Respecto a los `~75.867` bastidores vacíos/año de preforma (`151.734` ciclos/año
   no incluidos en el modelo de retráctiles), **se descarta subirlos a `ALM-ENT 5N`
-  (`2+3`)** —inviable por espacio con `180/188/130` (`39` huecos libres frente a
+  (`2+3`)** —inviable por espacio con `180/188/130` (`38` huecos libres frente a
   `66–90` vacíos en tránsito) y contrario a la práctica OEM/Tier-1
   ([Bosch SLM 6.0, 2024](https://assets.bosch.com/media/global/bosch_group/purchasing_and_logistics/information_for_business_partners/downloads/logistics_docs/supplier-manual.pdf);
   [VW, 2021](https://agr.auto/purchase/Verpackungs-_und_Behaelterregeln_von_Volkswagen.pdf);
@@ -942,40 +947,58 @@ de envíos firmes:
      `L-04/05/06` (`CUL-01`, `TAP-01`, `WIP-CIG-1`) vuelven en el mismo viaje de
      AGV que trajo el lleno a un **carril de retorno cubierto en suelo en
      `OP-IN`**, se inspeccionan y se cargan `1:1` en el camión de entrega con la
-     contrapesada de muelle, sin los `151.734` ciclos/año de retráctil. El
-     [replanteo](../scripts/distribucion_planta/replantear_op_in_u45.py)
+     contrapesada de muelle, sin los `151.734` ciclos/año de retráctil.
+     **Cada camión se lleva todos los vacíos listos que le caben, hasta `26`,
+     aunque traiga menos llenos**, y así debe figurar en el contrato. Con esa regla
+     los vacíos superan las `117` posiciones del carril en `S4` durante `45 h` al año
+     como mucho, al vaciarse la cola de una avería, con un pico de `206`
+     (`salvaguardas-retractiles-u45.json#/reserva_adoptada_s4/vacios_en_suelo_max`).
+     El exceso va a huecos `5N`, que el balance de `ALM-ENT` ya cuenta como ocupados.
+     El [replanteo](../scripts/distribucion_planta/replantear_op_in_u45.py)
      (`replanteo-op-in-u45.json`) **cabe a `1` altura en los `504 m²`**: `56`
-     posiciones para los dos frentes de `26` llenos, `117` de vacíos (`39` por
-     familia, por encima de las `102` previstas con un camión `90 min` tarde),
-     `6` puestos de inspección y dañados y paso peatonal de `1,20 m` al norte. El
+     posiciones para los dos frentes de `26` llenos, `117` de vacíos (por encima
+     de las `102` previstas con un camión `90 min` tarde), `6` puestos de inspección y
+     dañados y paso peatonal de `1,20 m` al norte. El
      AGV llena cada calle de vacíos desde `TRUNK-MID1` y la contrapesada la vacía
-     por el oeste, sin coincidir en ella. El máximo por familia es de `28` vacíos
-     en hora y `35` con ese retraso; el carril admite `145 min` de retraso antes
-     de desbordar, así que el polígono `2` no hace falta en marcha normal. A
+     por el oeste, sin coincidir en ella. En `S4` una familia puede superar las `39`
+     posiciones de un reparto igual, así que las `9` calles se reparten según la necesidad y no de forma fija. El polígono
+     `2` no hace falta, y además el cargador asignado de Fe solo deja `1,0 m` de
+     acceso. Los llenos caben sin holgura: con `22`
+     bastidores por camión y uno `90 min` tarde se ocupan las `56` posiciones, y con
+     `26` harían falta `65` (`#/ocupacion_llenos`), por lo que en una recuperación cada
+     camión espera a que quepa su carga. A
      `2–3` alturas cabrían `234–351`, solo si se certifica el apilado.
      Los anchos salen de la [NTP 434, 1998](https://www.cso.go.cr/legislacion/notas_tecnicas_preventivas_insht/NTP%20434%20-%20Superficies%20de%20trabajo%20seguras%20%28I%29.pdf)
      (doble sentido, `2 × 1,2 + 1,40 = 3,8 m` en el pasillo central; peatones,
      `1,20 m`) y de la separación lateral de `0,20 m` y de testero de `0,10 m` de
      [AGILOX](https://www.agilox.net/media/agilox-ocf-datasheet-en.pdf). El
-     pasillo de vacíos se diseña con `3,5 m` y quedan `4,3 m` libres; la
-     contrapesada debe trabajar en `3,8 m` o menos con el bastidor de
+     pasillo de vacíos queda con `4,3 m` libres. En el central, dos contrapesadas se
+     cruzan, pero una que gira hacia los llenos corta el paso a la otra, espera que el
+     DES de muelles no incluye. El frente de `4,0 m` ante las puertas solo sirve con
+     niveladoras en caseta exterior, y el paso peatonal necesita barrera junto a la
+     segunda puerta. Las calles de vacíos tienen `13` posiciones de fondo y `1,4 m` de
+     luz: el proveedor del AGV y el de la carretilla deben confirmar que entran y salen
+     por ellas. La contrapesada debe trabajar en `3,8 m` o menos con el bastidor de
      `1,2 × 1,0 m` ([Linde E14–E20, 2025](https://www.linde-mh.com/media/Datasheets/EN_ds_e14_e20_1251_en_b_0825_view.pdf):
      `3,42–3,54 m` con palé de `1,2 × 0,8 m` tomado a lo largo).
-     La flota sigue en `3` Al + `4` Fe **si al menos el `68,2 %` de los retornos
-     de aluminio se encadena con una recogida de `L-02`**
+     La flota sigue en `3` Al + `4` Fe **porque la subflota de Fe lleva también los
+     bastidores de aluminio de `OP-IN` a `REC-AL` (`L-01`)**
      ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)).
-  2. *Contingencia en cortes de `24–48 h`:* los `323–646` vacíos sin recogida
-     llenan lo que queda libre del carril (`54`), `105` posiciones a `1` altura en
-     el **polígono `2`** cubierto al norte de `ALM-ENT` y `164–487` **huecos `5N`**
-     de los `322–645` que libera el consumo durante el corte
+  2. *Contingencia en cortes de `24–48 h`:* los `327–654` vacíos sin recogida
+     llenan lo que quede libre del carril y, si está lleno, caben todos en los
+     **huecos `5N`** que libera el consumo durante el corte, otros `327–654`
      ([comprobación](../scripts/simulacion/comprobar_salvaguardas_retractiles_u45.py),
      `salvaguardas-retractiles-u45.json`). En el corte la retráctil de `ALM-ENT`
      no carga más, porque ubica un vacío en lugar de cada lleno que no llega. En la
-     recuperación trabaja al `80,3 %` con las `15` citas diarias a `26`
-     bastidores y repone el corte en `4,8–9,6` jornadas, dentro de las `15` que
-     separan dos cortes en la reserva. **Tras un corte no se admiten más de `15`
-     camiones completos al día**: al ritmo de las dos puertas (`21,9`) la retráctil
-     se satura. Con tiempos humanos un `25 %` mayores se satura incluso con `15`,
+     recuperación trabaja al `80,4 %` con las `15` citas diarias a `26`
+     bastidores, y al ritmo de las dos puertas (`21,9`) se satura. Por eso, **tras un
+     corte un camión entra cuando su carga cabe en las `56` posiciones de llenos, que
+     se vacían a `390` bastidores al día**. Con esa regla la reserva adoptada cubre
+     sin pérdida, aunque con margen nulo en tapa, un corte de `48 h` con camiones
+     retenidos en `S4`. La cola se absorbe en `288 h`, `12` jornadas, menos de las `15`
+     que separan dos cortes. Repartir los camiones por igual desde el primero dejaba
+     sin material a la tapa. Los AGV pueden devolver a la vez los vacíos guardados
+     en `5N`. Con tiempos humanos un `25 %` mayores se satura incluso con `15`,
      y haría falta una segunda retráctil con conductor en `ALM-ENT`.
   3. *Conductores residuales y requisitos:* el intercambio completo `1:1` satura a
      dos conductores en `S4`, por lo que se activa el

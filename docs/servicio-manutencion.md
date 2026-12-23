@@ -131,7 +131,7 @@ retornables pasan de `ALM-ENT` a `ALM-PT` (`0,65 / 1,75` puestos equivalentes):
 - **Vacíos de preforma (`151.734` ciclos/año, solución adoptada):** se sacan de
   `ALM-ENT 5N` a un **carril de retorno cubierto en suelo en `OP-IN`** (intercambio
   `1:1` por contrapesada de muelle, retorno por AGV a cabecera Este de `OP-IN` y
-  desbordamiento excepcional a polígono `2` y huecos liberados de `ALM-ENT` en
+  desbordamiento excepcional a los huecos liberados de `ALM-ENT` en
   cortes de `24–48 h`), descartando `2+3`. La carga `1:1` de vacíos en los
   muelles la absorbe el **3.º conductor residual**
   ([distribución en planta](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)).

@@ -1185,7 +1185,7 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   energía por ciclo VDI 2198/Eurostat (`~0,22–0,23 €/h` autónoma frente a
   `~0,46–0,68 €/h` tripulada en banda IC `X_VAT`), catering de visitas
   (`5,00–7,50 €/persona`), prevención especializada
-  (`prevencion_externa_sensibilidad_eur_ano`, `65.644,80 €/año`), equipamiento
+  (`prevencion_externa_sensibilidad_eur_ano`, `66.144,00 €/año`), equipamiento
   adicional de `SUP-08`/P07 sin amortizar (`24.995,30 €` en tripulado),
   **dos plumas giratorias de columna de `250 kg` con polipasto eléctrico para
   `OP-30/40/50`** (orden de magnitud Nivel 3: **`17.734,00 €`** sin IVA de
@@ -1217,7 +1217,7 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   mixta de relevistas (`201.046 €/año`) y las `+4` personas de reserva de
   mandos (`129.462 €/año`) para bajar los huecos por debajo del `5 %` quedan
   documentadas como opciones de refuerzo/sensibilidad fuera de la nómina base
-  cerrada de P08 (`530` personas propias; `505` en la alternativa automática no
+  cerrada de P08 (`530` personas propias; `509` en la alternativa automática no
   adoptada).
 
 **Inversión y arranque.** `dotacion_p07_inversion_eur` recoge el equipamiento
