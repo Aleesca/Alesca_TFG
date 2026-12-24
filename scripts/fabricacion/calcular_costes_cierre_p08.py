@@ -72,16 +72,10 @@ def calcular():
     diurnos = serv["p07"]["puestos_oficina_propios"] + ing["recomendacion"]["personas"]
     casos = {}
     for nombre, e in econ.items():
-        automatico = nombre.startswith("automatico")
+        automatico = nombre == "almacen_automatico"
         # La base ya incluye cinco retráctiles a precio tripulado y sus licencias.
-        flota = (
-            equipos.RESIDUAL * equipos.COEF
-            if "_3_residuales" in nombre
-            else 0
-        )
+        flota = -5 * equipos.RETRACTIL * equipos.COEF if automatico else 0  # precio autónomo pendiente
         licencias = 0 if automatico else -5 * equipos.LICENCIA
-        if automatico:
-            flota -= 5 * equipos.RETRACTIL * equipos.COEF  # precio autónomo pendiente
         for limpieza in ("externa", "propia"):
             personas = nominas[nombre][limpieza]["nomina_propia_incluida_oficina"]
             formacion = round(
@@ -143,8 +137,7 @@ def calcular():
                 "comun_eur_pieza_buena_sin_asignar": round(comun / 900000, 2),
                 "total_eur_pieza_buena_media": round(total / 900000, 2),
                 "capex_flota_referencia_eur": e["capex_comun_eur"]
-                + (0 if automatico else 5 * equipos.RETRACTIL)
-                + (equipos.RESIDUAL if "_3_residuales" in nombre else 0),
+                + (0 if automatico else 5 * equipos.RETRACTIL),
                 "capex_cinco_autonomas_pendiente": automatico,
                 "sensibilidad_complementos_total_eur_ano": {
                     k: round(

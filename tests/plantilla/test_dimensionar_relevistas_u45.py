@@ -44,9 +44,9 @@ def test_el_relevista_con_menos_titulares_reparte_sus_rondas_por_toda_la_franja(
 def test_separacion_y_polivalencia_conservan_todos_los_puestos():
     a = rel.calcular()
     b = rel.calcular(compartir=True)
-    assert sum(g["titulares_por_turno"] for g in a["grupos"].values()) == 90
-    assert sum(g["titulares_por_turno"] for g in b["grupos"].values()) == 90
+    puestos = a["hipotesis"]["puestos_directos"] + a["hipotesis"]["puestos_indirectos_cov4"]
     for caso in (a, b):
+        assert sum(g["titulares_por_turno"] for g in caso["grupos"].values()) == puestos
         for g in caso["grupos"].values():
             assert (
                 g["cuadrante_adicional"]["reserva_ausencias"]["turnos_incompletos"] == 0

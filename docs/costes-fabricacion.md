@@ -247,9 +247,8 @@ Se aplica el **Convenio del Metal de Cuenca (`2025–2028`)** (BOP Cuenca n.º 2
 
 El total de planta de la base central de comparación, los desgloses por familia,
 la bolsa indirecta y los extremos salariales están en `/totales_base_a0`. Las
-sensibilidades por ausencias, AT/EP, jornada, redondeo y tercer conductor se
-consultan en `/sensibilidades`. La tasa de AT/EP depende del CNAE-2025
-comunicado a TGSS. El contraste regional usa INE ETCL `6061` para Castilla-La
+sensibilidades por ausencias, AT/EP, jornada y redondeo se consultan en
+`/sensibilidades`. La tasa de AT/EP depende del CNAE-2025 comunicado a TGSS. El contraste regional usa INE ETCL `6061` para Castilla-La
 Mancha (`4T 2025`, `/contraste_etcl_no_adoptado`). Para decidir entre
 retráctiles se usa la
 [comparación con transporte horizontal común](costes-manutencion.md).
@@ -353,7 +352,7 @@ El **censo eléctrico inicial** (`results/costes/censo-electrico-v300000.json#/r
 
 La estimación de Nivel 3 es una **base parcial de equipos**. El [script de cálculo](../scripts/fabricacion/calcular_costes_estanterias_manutencion.py) publica las cifras en `results/costes/costes-estanterias-manutencion-v300000.json` y el censo en `results/costes/censo-electrico-manutencion-v300000.json` (consulta `2026-12-10`). Las fuentes y los límites de cada comparable están en este documento. Lo que no tiene tarifa pública, o no tiene un factor de catálogo estable, queda fuera del total.
 
-El total de equipos valorados, sin IVA y con sus extremos, está en `#/capex_lectura_eur`, `#/capex_min_eur` y `#/capex_max_eur`, y las líneas en `#/partidas`. La estantería reparte los `379,00 €` del módulo adicional BITO de `2,50 m` entre las `6` posiciones de la ficha (`ALM-ENT` y `ALM-PT`): incluye estructura, largueros y anclajes, y no acredita la configuración `5N` ni la coronación de `8,70 m`. Los montantes TOPREGAL PR9000 publicados a `2,5 / 3 / 3,5 m` suben `13 €` y luego `28 €` por cada `0,5 m`, con IVA; ese salto no es un coeficiente y el rango del catálogo acaba en `7,5 m`, así que no se extrapola hasta `8,70 m`. Un lote usado BITO P25 de `8,40 m` se anuncia a `3.920 €` sin IVA por `30,8 m` lineales; no se adopta porque es ocasión, no cubre `8,70 m` ni los huecos del diseño, y el montaje va aparte. Los vehículos valorados son la retráctil tripulada KPC a `34.228 €` para el almacén (batería de plomo y cargador incluidos; sin suplemento de automatización ni placa de la configuración ofertada), el MiR1200 a `137.025 €` para el taller y el MP2000 a `30.000 €` para el eje térmico. El MP2000 publica `2.000 kg`, por encima de la cesta de `1.500 kg`, y no acredita la cesta, el horno ni la integración. Para los vehículos de célula y su reserva se toma el [Pudu T300 de Esomos](https://tienda.esomos.com/producto/pudu-t300/) a 17.000 €/ud sin IVA (consulta del 12-12-2026). Sus 300 kg nominales dejan margen para soporte y accesorios tras descontar dos culatas de 15,4235 kg. Se usa el vehículo estándar como comparable de transporte. La tara real, la adaptación al soporte de 0,7 × 0,6 m, la elevación y la transferencia siguen sin validar y los accesorios no se valoran. El residual son contrapesadas a `20.400 €`, entre `15.999 €` y `24.900 €`; la tercera, adoptada después, se suma en el [cierre P08](#cierre-conjunto-de-u-45-para-v300000). La cota baja es la EP TVL151, con batería de litio y cargador integrado; la de `1.300 €` no se usa.
+El total de equipos valorados, sin IVA y con sus extremos, está en `#/capex_lectura_eur`, `#/capex_min_eur` y `#/capex_max_eur`, y las líneas en `#/partidas`. La estantería reparte los `379,00 €` del módulo adicional BITO de `2,50 m` entre las `6` posiciones de la ficha (`ALM-ENT` y `ALM-PT`): incluye estructura, largueros y anclajes, y no acredita la configuración `5N` ni la coronación de `8,70 m`. Los montantes TOPREGAL PR9000 publicados a `2,5 / 3 / 3,5 m` suben `13 €` y luego `28 €` por cada `0,5 m`, con IVA; ese salto no es un coeficiente y el rango del catálogo acaba en `7,5 m`, así que no se extrapola hasta `8,70 m`. Un lote usado BITO P25 de `8,40 m` se anuncia a `3.920 €` sin IVA por `30,8 m` lineales; no se adopta porque es ocasión, no cubre `8,70 m` ni los huecos del diseño, y el montaje va aparte. Los vehículos valorados son la retráctil tripulada KPC a `34.228 €` para el almacén (batería de plomo y cargador incluidos; sin suplemento de automatización ni placa de la configuración ofertada), el MiR1200 a `137.025 €` para el taller y el MP2000 a `30.000 €` para el eje térmico. El MP2000 publica `2.000 kg`, por encima de la cesta de `1.500 kg`, y no acredita la cesta, el horno ni la integración. Para los vehículos de célula y su reserva se toma el [Pudu T300 de Esomos](https://tienda.esomos.com/producto/pudu-t300/) a 17.000 €/ud sin IVA (consulta del 12-12-2026). Sus 300 kg nominales dejan margen para soporte y accesorios tras descontar dos culatas de 15,4235 kg. Se usa el vehículo estándar como comparable de transporte. La tara real, la adaptación al soporte de 0,7 × 0,6 m, la elevación y la transferencia siguen sin validar y los accesorios no se valoran. El residual son contrapesadas, una por conductor, a `20.400 €`, entre `15.999 €` y `24.900 €`. La cota baja es la EP TVL151, con batería de litio y cargador integrado; la de `1.300 €` no se usa.
 
 Las partidas del CAPEX se amortizan al `10 %` (`#/amortizacion_eur_ano`). La licencia AMS 2.0, de `2.991,46 €` por vehículo con tarifa y suponiendo la misma también en célula, es un gasto anual (`#/licencia_eur_ano`) que no entra en el CAPEX ni cubre la puesta en marcha. Contenedores y bastidores no se compran a nombre de la planta. Quedan fuera del total, sin cifra: montaje, protecciones y señalización; estaciones `P&D`; integración y puesta en marcha `FMS/RCS`; batería o cargador que la tarifa del vehículo no incluya; y la sala de plomo-ácido, porque el layout no fija su superficie y no se multiplica por ella el €/m² de la nave del bloque 4.1. El *renting* financiero no forma parte de este total. Para valorar el almacén se usa el [contraste de flotas y relevos](costes-manutencion.md), que mantiene el transporte horizontal automático. El importe de las cinco retráctiles tripuladas debe sustituirse por el de las autónomas antes de reconocer ahorro. Estanterías y residual se tratan como comunes y quedan fuera del contraste. El censo no fija la potencia instalada; deja la hipótesis de un punto de `6 kW` por cada vehículo del diseño, sin estimar demanda. La energía en €/año queda en el bloque 3. Muelles, conductores, utillajes de proceso y mantenimiento siguen en sus bloques.
 
@@ -988,23 +987,22 @@ maniobras de almacén.
 El [cálculo de P08](../scripts/fabricacion/calcular_costes_cierre_p08.py)
 publica `results/costes/costes-cierre-p08-v300000.json`. Para comparar
 alternativas se mantienen los cupos de entrega, `cov4`, la ingeniería base
-y diez mandos por turno. Cada clave de `/casos` combina una de las cuatro
-dotaciones de manutención con limpieza propia o externa.
+y diez mandos por turno. Cada clave de `/casos` combina el almacén automático
+o tripulado con limpieza propia o externa.
 
 **Referencia presupuestaria cerrada.** Con transporte horizontal automatizado
 común con reserva física `N+1`, retráctiles de almacén tripuladas (`4` activas y
 `1` de reserva física, relevo compartido), tres conductores residuales, reparto
 `4+3` en cigüeñal y limpieza externa, la estimación parcial cerrada en P08 está
-en `/casos/tripulado_3_residuales_4_almacen_externa` (claves `total_eur_ano` y
-`plantilla_propia`). El tercer conductor residual, necesario por el
+en `/casos/almacen_tripulado_externa` (claves `total_eur_ano` y
+`plantilla_propia`). Los tres conductores residuales, necesarios por el
 [intercambio de vacíos en los muelles](dimensionado-plantilla.md#dos-frente-a-tres-conductores),
-suma frente al caso con dos nómina, amortización de la contrapesada
-(`20.400 €`), plus de domingos y festivos y formación. Las cinco retráctiles
+y sus contrapesadas están ya en el coste de partida. Las cinco retráctiles
 autónomas (`ALM_5N_RETRACTIL`) quedan como alternativa sin cotización por no
 haberse consultado a fabricantes; el umbral de sobrecoste de P05 se conserva
 como criterio de viabilidad futura. En el caso tripulado el recorrido entre
 almacenes cabía en el relevo, aunque un único relevista no cubre los cuatro
-titulares. La limpieza externa presentaba menor coste central en las cuatro
+titulares. La limpieza externa presentaba menor coste central en las dos
 comparaciones, condicionado al alcance contractual real de la contrata (no
 consultado a proveedores). El [ensayo de plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 evalúa el taller con suministro disponible: las trayectorias con cobertura
@@ -1026,8 +1024,7 @@ suman una vez las partidas de `pasos_eur_ano` del caso.
    aparte en `prevencion_externa_sensibilidad_eur_ano`.
 3. La flota tripulada conserva la amortización de las cinco retráctiles y
    retira sus licencias AMS. La automática conserva las licencias y elimina
-   la amortización calculada con precio tripulado. La tercera contrapesada
-   solo entra en la variante que la utiliza. La inversión de referencia
+   la amortización calculada con precio tripulado. La inversión de referencia
    de P05, incluidas las partidas comunes de estanterías y manutención,
    se consulta en `capex_flota_referencia_eur`. **Falta el precio de las cinco
    autónomas**. La diferencia entre totales parciales es el máximo coste anual
@@ -1058,7 +1055,7 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   (`cov4`, con reparto `4+3` en cigüeñal), relevistas de pausa, `10`
   mandos/turno, ingeniería base, servicios diurnos y limpieza externa, energía
   parcial, fábrica/maquinaria/estanterías/flota común, las `5` retráctiles
-  tripuladas y la tercera contrapesada, mantenimiento externo/consumibles y
+  tripuladas, mantenimiento externo/consumibles y
   complementos (garita 24 h, formación anual ajustada, plus de domingos y
   festivos, recambios, herramienta, retirada de baños, calibración y energía
   restante estimada).
@@ -1078,14 +1075,13 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   bastidores metálicos ni gasto anual, para el reparto **adoptado** de `184`
   bastidores adicionales de culata, `193` de tapa y `134` de cigüeñal que cubre
   dos cortes de `48 h` en cualquier fecha con cero pérdida; el carril de retorno
-  en `OP-IN` no añade equipos ni nómina al tercer conductor residual ya
-  incluido), formación inicial única y carga temporal de arranque de ingeniería.
+  en `OP-IN` no añade equipos ni nómina a los conductores residuales ya
+  incluidos), formación inicial única y carga temporal de arranque de ingeniería.
 - *Excluidas sin coste cero (no consultadas a proveedores / fuera del alcance
   digital del TFG):* cinco retráctiles autónomas (`ALM_5N_RETRACTIL`), soportes
   y cunas específicas de culata, implantación/obra/integración específica P06,
-  mantenimiento diferencial AGV frente a tripulada, preventivo y ruedas de la
-  tercera contrapesada, señalización, defensas y acondicionamiento del carril de
-  vacíos de `OP-IN` y bastidores metálicos adicionales (sin tarifa pública
+  mantenimiento diferencial AGV frente a tripulada, señalización, defensas y
+  acondicionamiento del carril de vacíos de `OP-IN` y bastidores metálicos adicionales (sin tarifa pública
   comparable), renovaciones e integración
   WMS/MES, salarios de mercado de ingeniería y dirección, alcance contractual
   real de la contrata de limpieza y evaluaciones/modalidad preventiva

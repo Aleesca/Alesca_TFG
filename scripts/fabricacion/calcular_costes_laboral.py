@@ -216,7 +216,6 @@ def _leer_entradas() -> dict:
         "intralogistica_antecedente_tripulado": {
             "conductores_turno_anterior": int(cob["intralogistica_conciliada"]["antecedente_tripulado"]["total_conductores_turno_anterior"]),
             "conductores_turno_residual_agv": int(cob["intralogistica_conciliada"]["total_conductores_turno_base"]),
-            "conductores_turno_sensibilidad_residual": int(cob["intralogistica_conciliada"]["total_conductores_turno_sensibilidad_residual"]),
         },
     }
 
@@ -260,37 +259,27 @@ def calcular_modelo(e: dict) -> dict:
     bc = base["central"]["total_planta"]
 
     espec_sens = {
-        "1_absentismo_it_pactadas_5_72pct": (J_2026, tasas["it_sobre_pactadas"], TGSS_DIV29, False, None),
-        "2_absentismo_it_neta_6_39pct": (J_2026, tasas["it_sobre_neta"], TGSS_DIV29, False, None),
-        "3_ausencias_ampliadas_neta_7_71pct": (J_2026, tasas["ausencias_ampliadas_sobre_neta"], TGSS_DIV29, False, None),
-        "4_atep_cnae_div25_34_50pct": (J_2026, 0.0, TGSS_DIV25, False, None),
-        "5_fte_continuo_sin_redondeo": (J_2026, 0.0, TGSS_DIV29, True, None),
-        "6_jornada_2028_1770h": (J_2028, 0.0, TGSS_DIV29, False, None),
-        "7_intralogistica_residual_3_conductores": (
-            J_2026,
-            0.0,
-            TGSS_DIV29,
-            False,
-            e["intralogistica_antecedente_tripulado"]["conductores_turno_sensibilidad_residual"],
-        ),
+        "1_absentismo_it_pactadas_5_72pct": (J_2026, tasas["it_sobre_pactadas"], TGSS_DIV29, False),
+        "2_absentismo_it_neta_6_39pct": (J_2026, tasas["it_sobre_neta"], TGSS_DIV29, False),
+        "3_ausencias_ampliadas_neta_7_71pct": (J_2026, tasas["ausencias_ampliadas_sobre_neta"], TGSS_DIV29, False),
+        "4_atep_cnae_div25_34_50pct": (J_2026, 0.0, TGSS_DIV25, False),
+        "5_fte_continuo_sin_redondeo": (J_2026, 0.0, TGSS_DIV29, True),
+        "6_jornada_2028_1770h": (J_2028, 0.0, TGSS_DIV29, False),
     }
     sensibilidades = {}
-    for nombre, (j_h, aus, tgss, cont, man_turno) in espec_sens.items():
-        e_eval = e
-        if man_turno is not None:
-            e_eval = {**e, "puestos_turno": {**e["puestos_turno"], "indirectos": {**e["puestos_turno"]["indirectos"], "manutencion": man_turno}}}
-        res = _evaluar(e_eval, j_h, aus, tgss, continuo=cont, detallado=False)
+    for nombre, (j_h, aus, tgss, cont) in espec_sens.items():
+        res = _evaluar(e, j_h, aus, tgss, continuo=cont, detallado=False)
         sc = res["central"]
         delta = round(sc["coste_anual_eur"] - bc["coste_anual_eur"], 2)
         sensibilidades[nombre] = {
-            "parametros": {"jornada_h": j_h, "ausencia_a": aus, "tgss_tipo": tgss, "continuo": cont, "manutencion_puestos_turno": man_turno},
+            "parametros": {"jornada_h": j_h, "ausencia_a": aus, "tgss_tipo": tgss, "continuo": cont},
             "resultados": res,
             "delta_central_eur_ano": delta,
             "delta_central_pct": round(delta / bc["coste_anual_eur"] * 100.0, 2),
             "delta_central_personas": round(sc["p_nomina"] - bc["p_nomina"], 4),
         }
 
-    # Contraste trazable frente al escenario tripulado anterior (16 conductores/turno, 101 puestos totales)
+    # Contraste trazable frente al escenario tripulado anterior
     n_ant = e["intralogistica_antecedente_tripulado"]["conductores_turno_anterior"]
     e_trip = {**e, "puestos_turno": {**e["puestos_turno"], "indirectos": {**e["puestos_turno"]["indirectos"], "manutencion": n_ant}}}
     res_trip = _evaluar(e_trip, J_2026, 0.0, TGSS_DIV29, continuo=False, detallado=True)

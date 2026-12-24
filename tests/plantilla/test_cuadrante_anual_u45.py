@@ -18,8 +18,6 @@ from cuadrante_anual_u45 import (
 ESCENARIOS_NOMINATIVOS = (
     "base_sin_ausencias",
     "3_ausencias_ampliadas_neta_7_71pct",
-    "tres_conductores",
-    "tres_conductores_con_ausencias_ampliadas",
     *(escenario_cov4(n) for n in ("base_sin_ausencias", *ESCENARIOS_AUSENCIA)),
 )
 
@@ -128,7 +126,7 @@ def test_polivalencia_minima_reduce_riesgo_directo_y_bloqueo_singular():
     cuad_doc = datos.load(DESTINO)
     absentismo = cuad_doc["absentismo_y_polivalencia"]
 
-    for clave in ("dos_conductores", "tres_conductores", "cov4"):
+    for clave in ("base", "cov4"):
         sin_res = absentismo[clave]["cuadrante_base_sin_reserva"]
         con_res = absentismo[clave]["cuadrante_absentismo_con_reserva"]
 

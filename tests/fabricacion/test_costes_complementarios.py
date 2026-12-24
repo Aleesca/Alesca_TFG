@@ -14,7 +14,9 @@ def test_el_complemento_no_repite_lo_ya_valorado_ni_anualiza_la_formacion_inicia
     recambios, energia = partidas["recambios"], partidas["energia"]
     cierre = datos.load(mod.COSTES / "costes-cierre-plazo-v300000.json")["puente_desde_base_307"]
     for k in mod.ESCENARIOS:
-        assert recambios["eur_ano"][k] + recambios["ya_en_bloque_4_4_eur_ano"][k] == recambios["total_planta_eur_ano"][k]
+        assert recambios["eur_ano"][k] + recambios["ya_en_bloque_4_4_eur_ano"][k] == pytest.approx(
+            recambios["total_planta_eur_ano"][k]
+        )
         assert round(energia["eur_ano"][k] + energia["ya_en_cierre_eur_ano"], 2) == energia["total_planta_eur_ano"][k]
         assert modelo["complemento_eur_ano"][k] == round(sum(p["eur_ano"][k] for p in partidas.values()), 2)
     # El tramo combina extremos homólogos y la base parte del cierre adoptado.

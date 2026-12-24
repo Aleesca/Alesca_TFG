@@ -31,6 +31,7 @@ import simular_cobertura_turno_u45 as sim  # noqa: E402
 
 DESTINO = "data/distribucion-planta/resultados/trafico-dinamico-u45.json"
 INTRA = "data/fabricacion/resultados/intralogistica-automatizada-u45.json"
+CONDUCTORES = "data/fabricacion/resultados/conductores-residuales-u45.json"
 HORIZONTE_H = 72.0
 SEMILLAS = (20261209, 20261210, 20261211)
 BANDA_PEATONAL_M = 1.2
@@ -43,7 +44,6 @@ MANIOBRA_S = des.MANIOBRA_S
 CRUCE_PEATONAL = "CR-U-COM-05"
 TRONCAL_CRUCE = "TRUNK-AL-C"
 VENTANA_CAMBIO_MIN = 35
-RESIDUAL = 3
 SUBFLOTA = {
     "Man": "RESIDUAL",
     "Te": "TERMICO_OP80",
@@ -172,7 +172,7 @@ def flujos():
         "activos": {
             s["id"]: s["activos_base"] for s in intra["subflotas_agv_amr"]
         }
-        | {"RESIDUAL": RESIDUAL},
+        | {"RESIDUAL": datos.load(CONDUCTORES, pointer="/decision/conductores_turno")},
         "apertura_h": intra["parametros_base"]["apertura_h_anuales"],
     }
 

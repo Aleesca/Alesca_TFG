@@ -41,7 +41,7 @@ personal de la contrata cuentan para presencia, fuera de la nómina propia.
 
 Para presupuestar las retráctiles tripuladas se comparte el relevo entre ENT y
 PT, cuyo [recorrido cabe](costes-manutencion.md). La dotación y la nómina del caso
-con limpieza externa están en `tripulado_3_residuales_4_almacen/externa`. Los
+con limpieza externa están en `almacen_tripulado/externa`. Los
 aforos de mañana, tarde y noche de `aforo_por_turno` coinciden con P07 en ambas
 modalidades de limpieza. La contrata presta el servicio previsto con dos
 personas por la mañana y una por la tarde y por la noche. Su plantilla real se
@@ -542,10 +542,9 @@ La [intralogística automatizada](intralogistica-automatizada.md) asigna los
 flujos repetitivos de almacén `5N` y suministro a línea a AGV/AMR en la
 referencia automática. La nómina de manutención recoge una bolsa polivalente de
 **`3` conductores residuales/turno** para los muelles, los retornables, los
-residuos, los consumibles y las incidencias. Las salidas base de
-`dimensionar_plantilla.py` y del cuadrante conservan dos; el
-[cierre P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)
-sustituye ese grupo completo por el adoptado.
+residuos, los consumibles y las incidencias. La cobertura por turno lee ese
+número de `conductores-residuales-u45.json#/decision` y lo pasa a la plantilla,
+el coste laboral, el cuadrante y los cierres.
 
 ##### Dos frente a tres conductores
 
@@ -575,7 +574,7 @@ del `80 %` de uso en el estrés combinado `S4`:
 - La decisión se mantiene con los acopios pegados a la rampa, sin la bolsa de
   `1.500 h`, con `15 s` de inspección por vacío y con `26` bastidores por camión en
   una recuperación. Solo con una cita de `55/45 min` bastarían dos.
-- El tercero añade nómina y una contrapesada, valoradas en
+- El tercero añade nómina y una contrapesada, incluidas en la base de
   [costes](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
 - Aun con tres, las tareas auxiliares en `S4` no cumplirían una respuesta inferior
   a `10 min` si alguna cuarentena la exigiera. Se ensaya también una carga extra
@@ -651,8 +650,8 @@ del festivo. El primer turno del año empieza el 1 de enero a las 22 h y el
   completo. Debe acabar a tiempo para abrir el domingo a las 22 h.
 
 **Verificación día a día (`persona × fecha × turno`, `#/verificacion_nominativa_por_escenario`).**
-La asignación cubre los `705` turnos sin incumplimientos en la base,
-con tres conductores y en `cov4`. La verificación comprueba competencia en los
+La asignación cubre los `705` turnos sin incumplimientos en la base
+y en `cov4`. La verificación comprueba competencia en los
 relevos, cobertura de pausas, jornada máxima de `1.774 h`, vacaciones y
 descansos diario y semanal de al menos `12 h` y `36 h`.
 
@@ -766,9 +765,9 @@ adicional en `nomina_reserva_ausencias/personas_nomina`.
   Se exige autorización para los vehículos, competencia mecánica y eléctrica
   en mantenimiento, habilitación de laboratorio y verificación en calidad
   y capacidad delegada para coordinar el turno en la última pareja.
-  Los dos conductores titulares corresponden al antecedente automático.
-  El [contraste de manutención](costes-manutencion.md) sustituye únicamente
-  ese grupo según la flota elegida.
+  El grupo de conductores es el de muelles y auxiliares; el
+  [contraste de manutención](costes-manutencion.md) añade el de almacén si las
+  retráctiles son tripuladas.
 
 **Cobertura de manutención en los tres turnos.** En la salida del
 [cálculo por alternativa](../scripts/plantilla/costes_manutencion_u45.py),
@@ -777,21 +776,19 @@ cuadrantes de relevistas y la nómina.
 
 | Competencia | Titulares por turno | Relevistas por turno |
 |---|---:|---:|
-| Muelles y auxiliares, antecedente | 2 | 1 |
-| Muelles y auxiliares, adoptado | 3 | 1 |
+| Muelles y auxiliares | 3 | 1 |
 | Retráctiles de entrada y terminado, equipo compartido | 4 | 2 |
 
-Se elige una de las dos primeras filas. Solo si se tripulan las retráctiles
-se añade la tercera. Un relevista puede cubrir como máximo tres titulares
-y la franja de 344 min no admite cuatro (416 min), por lo que el relevo de
+La segunda fila solo se añade si se tripulan las retráctiles. Un relevista
+puede cubrir como máximo tres titulares y la franja de 344 min no admite cuatro (416 min), por lo que el relevo de
 almacén exige dos relevistas por turno; el recorrido entre ENT y PT se mide en
 `relevistas-pausa-u45.json#/relevo_almacenes` y cabe en el tiempo reservado,
 de modo que se comparte. El relevo de muelles exige habilitación para contrapesada
 y el de almacén para retráctil en altura. Los puestos
 1 y 2 corresponden a ENT y los puestos 3 y 4 a PT. El redondeo puede absorber
 la reserva sin aumentar la nómina. No supone presencia de otro conductor
-durante una baja. El aforo de P04 corresponde a la primera fila sin
-conductores de almacén; P07 y P08 usan la segunda y la tercera.
+durante una baja. El aforo de P04 corresponde a la primera fila, sin
+conductores de almacén; P07 y P08 usan las dos.
 
 **Secuencia.** Cada fila de `secuencia_min_desde_inicio` identifica puesto,
 relevista y minutos desde el inicio del turno. Los números de puesto dentro
@@ -1029,11 +1026,11 @@ simulacion_estocastica.campana` y `python -m simulacion_estocastica` para la
 campaña base y la demo sintética):
 
 ```powershell
+.\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_conductores_residuales.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/simular_cobertura_turno_u45.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_plantilla.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/cuadrante_anual_u45.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_relevistas_u45.py
-.\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_conductores_residuales.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_cobertura.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/catalogar_fases_atencion.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_fases_atencion.py

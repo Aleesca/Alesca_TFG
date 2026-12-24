@@ -492,10 +492,7 @@ def calcular() -> dict:
     nominas_cov4 = {"base_sin_ausencias": cuadrante_base["total"]["personas_nomina"]} | {
         nombre: (
             cuadrante.cuadrante(
-                puestos_cov4 | {
-                    "manutencion": caso["parametros"]["manutencion_puestos_turno"] or puestos_cov4["manutencion"],
-                },
-                presencial, apertura_h, solape / 60.0,
+                puestos_cov4, presencial, apertura_h, solape / 60.0,
                 caso["parametros"]["jornada_h"], caso["parametros"]["ausencia_a"],
             )["total"]["personas_nomina"]
         )

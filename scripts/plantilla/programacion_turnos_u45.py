@@ -36,14 +36,11 @@ VACACIONES_MIN_DIAS = 22
 # elegido el último laborable del año para preservar intactas las 504 h de cierre de agosto.
 DIA_AJUSTE_EMPRESA = "2025-12-31"
 
-# Puestos internos por rol en cada turno (89 en base; 90 con tercer conductor o con el
-# segundo polivalente de cov4)
+# Puestos internos por rol en cada turno. Los de ROLES_INTERCAMBIABLES se repiten tantas
+# veces como fije la dotación.
 DESGLOSE_PUESTOS_ROL = {
     **diseno.subpuestos_directos(),
-    "manutencion": (
-        ("MAN_IN", 1, False, "MAN_MUELLE"),
-        ("MAN_OUT", 1, False, "MAN_MUELLE"),
-    ),
+    "manutencion": (("MAN_MUELLE", 1, False, "MAN_MUELLE"),),
     "mant_mecanico": (("MANT_MEC", 1, False, "MANT_MEC"),),
     "mant_electrico_cnc": (("MANT_ELEC", 1, True, "MANT_ELEC"),),
     "mant_polivalente": (("MANT_POLI", 1, False, "MANT_POLI"),),
@@ -52,6 +49,8 @@ DESGLOSE_PUESTOS_ROL = {
     "utillaje_sup04": (("UTI_SUP04", 1, False, "UTI_SUP04"),),
     "coordinador_turno": (("COORD", 1, True, "COORD"),),
 }
+
+ROLES_INTERCAMBIABLES = ("manutencion", "mant_polivalente")
 
 ENSAYO_AUSENCIAS = "data/fabricacion/resultados/ensayo-ausencias-u45.json"
 PERSONAL_CIGUENAL = "data/fabricacion/resultados/personal-ciguenal-u45.json"
@@ -129,13 +128,10 @@ def construir_calendario_anual_2025() -> dict:
 
 def _subpuestos_rol(rol: str, n_puestos: int) -> list[tuple[str, bool, str]]:
     """Lista de (id_puesto, relevo_presencial, competencia) para un rol en un turno."""
-    if rol == "manutencion" and n_puestos == 3:
-        espec = DESGLOSE_PUESTOS_ROL["manutencion"] + (("MAN_AUX", 1, False, "MAN_MUELLE"),)
-    elif rol == "mant_polivalente":
-        # Todos los polivalentes tienen la misma competencia: cov4 lleva 2 por turno
-        espec = (("MANT_POLI", n_puestos, False, "MANT_POLI"),)
-    else:
-        espec = DESGLOSE_PUESTOS_ROL[rol]
+    espec = DESGLOSE_PUESTOS_ROL[rol]
+    if rol in ROLES_INTERCAMBIABLES:
+        ((prefijo, _, relevo, comp),) = espec
+        espec = ((prefijo, n_puestos, relevo, comp),)
     if sum(n for _, n, _, _ in espec) != n_puestos:
         raise ValueError(f"Desglose incompatible para {rol}: {n_puestos}")
     puestos: list[tuple[str, bool, str]] = []

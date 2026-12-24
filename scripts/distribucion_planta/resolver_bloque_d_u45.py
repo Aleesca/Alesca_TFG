@@ -33,13 +33,8 @@ import validar_sup08 as sup
 DESTINO = "data/distribucion-planta/resultados/bloque-d-sup08-u45.json"
 
 MANDOS_REF = 10
-ALT_REF = "tripulado_3_residuales_4_almacen"
-ALT_LISTA = (
-    "automatico_2_residuales",
-    "automatico_3_residuales",
-    "tripulado_2_residuales_4_almacen",
-    ALT_REF,
-)
+ALT_REF = "almacen_tripulado"
+ALT_LISTA = ("almacen_automatico", ALT_REF)
 
 CONFIGS_GRUPOS = {
     "ocho_actual_paso10": tuple(range(-35, 36, 10)),
@@ -696,7 +691,7 @@ def _duchas_y_taquillas() -> dict:
         * HUELLA_TAQUILLA_M2,
         1,
     )
-    demanda_auto2 = p07_casos["automatico_2_residuales"]["taquillas"]["demanda"]
+    demanda_auto = p07_casos["almacen_automatico"]["taquillas"]["demanda"]
     margen_paso8_dobles = resultados_alt[ALT_REF]["escenarios_grupos"][
         "ocho_sin_solape_paso8"
     ]["margen_vestuario_sobre_230_m2"]
@@ -747,8 +742,8 @@ def _duchas_y_taquillas() -> dict:
             "capacidad_diseno": taq_ref["capacidad"],
             "demanda_tripulado": taq_ref["demanda"],
             "deficit_tripulado_plazas": taq_ref["demanda"] - taq_ref["capacidad"],
-            "demanda_auto_2_residuales": demanda_auto2,
-            "deficit_auto_2_plazas": demanda_auto2 - taq_ref["capacidad"],
+            "demanda_almacen_automatico": demanda_auto,
+            "deficit_almacen_automatico_plazas": demanda_auto - taq_ref["capacidad"],
             "demanda_sin_simples_si_fuera_vestuario_sucio": dobles_obligatorias,
             "deficit_solo_dobles_en_taller": dobles_obligatorias - taq_ref["capacidad"],
             "desglose_exacto_tripulado": desglose_exacto,

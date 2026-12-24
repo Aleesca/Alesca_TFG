@@ -28,11 +28,14 @@ TARIFA = {
 
 def _leer_entradas():
     tecnico = datos.load(TECNICO)
+    laboral = datos.load(LABORAL)
     return {
-        "resumen": tecnico["resumen_parque_unico_3_turnos"],
+        "vehiculos_automaticos": tecnico["resumen_parque_unico_3_turnos"]["agv_amr_parque_fisico_total"],
+        # Una contrapesada por conductor
+        "contrapesadas": laboral["parametros_internos_nivel_1"]["puestos_turno"]["indirectos"]["manutencion"],
         "almacenes": tecnico["desglose_cargas_y_flujos_u45"]["almacenes_5n"],
         "sensibilidades": tecnico["sensibilidades"],
-        "ahorro": datos.load(LABORAL)["contraste_escenario_tripulado_anterior"]["central"]["ahorro_anual_manutencion_eur"],
+        "ahorro": laboral["contraste_escenario_tripulado_anterior"]["central"]["ahorro_anual_manutencion_eur"],
     }
 
 
@@ -55,7 +58,7 @@ def _delta(base, otro):
 
 
 def calcular_modelo(e):
-    resumen, almacenes, sens = e["resumen"], e["almacenes"], e["sensibilidades"]
+    almacenes, sens = e["almacenes"], e["sensibilidades"]
     ref, cota = sens["referencia_base"], sens["1_carga_oportunidad_5pct"]
     if cota["delta_fisicos"] != 0 or cota["fisicos_totales"] != ref["fisicos_totales"] or cota["activos"] != ref["activos"]:
         raise ValueError("El desglose de subflotas no corresponde al parque base")
@@ -63,7 +66,7 @@ def calcular_modelo(e):
     partidas = [_linea("estanterias_" + zona, almacenes[zona]["capacidad_bastidores"], MODULO / POSICIONES, MODULO / POSICIONES, MODULO / POSICIONES)
                 for zona in ("alm_ent", "alm_pt")]
     partidas += [_linea(id_, detalle[id_]["fisicos"], *TARIFA[id_]) for id_ in TARIFA]
-    partidas.append(_linea("tripulado_residual", resumen["equipos_tripulados_residuales_en_servicio"], RESIDUAL, RESIDUAL_BAJO, RESIDUAL_ALTO))
+    partidas.append(_linea("tripulado_residual", e["contrapesadas"], RESIDUAL, RESIDUAL_BAJO, RESIDUAL_ALTO))
     capex = round(sum(p["importe_eur"] for p in partidas), 2)
     capex_min = round(sum(p["importe_min_eur"] for p in partidas), 2)
     capex_max = round(sum(p["importe_max_eur"] for p in partidas), 2)
@@ -137,7 +140,7 @@ def main():
     entradas = _leer_entradas()
     modelo = calcular_modelo(entradas)
     datos.save(DESTINO, modelo, ensure_ascii=False, indent=2)
-    datos.save(CENSO, calcular_censo(entradas["resumen"]["agv_amr_parque_fisico_total"]), ensure_ascii=False, indent=2)
+    datos.save(CENSO, calcular_censo(entradas["vehiculos_automaticos"]), ensure_ascii=False, indent=2)
     print(modelo["capex_lectura_eur"], modelo["efecto_neto_eur_ano"])
 
 
