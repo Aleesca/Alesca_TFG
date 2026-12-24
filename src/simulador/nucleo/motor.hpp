@@ -672,6 +672,7 @@ private:
     deque<Muestra> cola_lab;
     vector<Muestra> bolsa;
     vector<vector<Muestra>> traslados;
+    deque<int> traslados_pendientes;  // Esperan al técnico de laboratorio, que los lleva.
     int traslados_en_curso = 0, viajes_lab = 0, calibraciones = 0, calibraciones_pendientes = 0;
     int lotes_en_ensayo = 0, lotes_repetidos = 0, pico_lab = 0;
     double averia_cmm_pendiente = 0.0, tiempo_traslado_lab = 0.0, trabajo_tecnico = 0.0;

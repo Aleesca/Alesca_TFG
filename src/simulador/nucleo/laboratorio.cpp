@@ -26,7 +26,7 @@ void Motor::auditar(int familia, int id, int paso) {
     }
 }
 
-// Agrupa muestras en la bolsa y programa su viaje al laboratorio.
+// Agrupa muestras en la bolsa y pide su viaje al laboratorio.
 void Motor::despachar_muestras(bool forzar) {
     const size_t grupo = static_cast<size_t>(agrupacion_muestras);
     while (bolsa.size() >= grupo || (forzar && !bolsa.empty())) {
@@ -39,7 +39,7 @@ void Motor::despachar_muestras(bool forzar) {
         tiempo_traslado_lab += traslado_muestras;
         ++traslados_en_curso;
         if (traslado_muestras > 0.0)
-            programar_hito(ahora + traslado_muestras, LLEGADA, Accion::ENTREGAR_MUESTRAS, 0, traslado);
+            traslados_pendientes.push_back(traslado);
         else
             entregar_muestras(traslado);
     }
@@ -57,7 +57,8 @@ void Motor::encolar_lab(int auditoria, int ordinal) {
     pico_por_equipo[equipo] = std::max(pico_por_equipo[equipo], ++cola_por_equipo[equipo]);
 }
 
-// Asigna al técnico incidencias de la CMM o la petición más antigua con equipo libre.
+// Asigna al técnico incidencias de la CMM, la petición más antigua con equipo libre o, si no
+// hay, la recogida de otro grupo de muestras.
 void Motor::despachar_lab() {
     if (!equipo_ocupado[CMM]) {
         if (averia_cmm_pendiente > 0.0) {
@@ -75,7 +76,15 @@ void Motor::despachar_lab() {
     const auto peticion = std::find_if(cola_lab.begin(), cola_lab.end(), [&](const Muestra& m) {
         return !equipo_ocupado[auditorias[m.auditoria].equipo];
     });
-    if (peticion == cola_lab.end()) return;
+    if (peticion == cola_lab.end()) {
+        if (traslados_pendientes.empty()) return;
+        tecnico_ocupado = true;
+        trabajo_tecnico += traslado_muestras;
+        programar_hito(ahora + traslado_muestras, LLEGADA, Accion::ENTREGAR_MUESTRAS, 0,
+                       traslados_pendientes.front());
+        traslados_pendientes.pop_front();
+        return;
+    }
     const Muestra m = *peticion;
     cola_lab.erase(peticion);
     const Auditoria& a = auditorias[m.auditoria];

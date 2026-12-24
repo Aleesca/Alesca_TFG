@@ -46,7 +46,8 @@ void Motor::activar() {
               return static_cast<int>(f.piezas.size()) >= f.total_pre_pausa;
           }))))
         despachar_muestras(true);
-    if (!tecnico_ocupado && (!cola_lab.empty() || averia_cmm_pendiente || calibraciones_pendientes))
+    if (!tecnico_ocupado && (!cola_lab.empty() || !traslados_pendientes.empty() ||
+                             averia_cmm_pendiente || calibraciones_pendientes))
         despachar_lab();
     if (en_pausa && !hay(fin_vaciado_pausa) && planta_vacia()) fin_vaciado_pausa = ahora;
     if (tras_ventana && !hay(fin_vaciado) && planta_vacia()) fin_vaciado = ahora;

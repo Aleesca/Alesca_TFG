@@ -120,7 +120,10 @@ bool Motor::ejecutar(const Evento& e) {
             break;
         case Accion::ABRIR: abrir(); break;
         case Accion::VENCER_ESPERA: vencer_espera(colas[e.a]); break;
-        case Accion::ENTREGAR_MUESTRAS: entregar_muestras(e.a); break;
+        case Accion::ENTREGAR_MUESTRAS:
+            tecnico_ocupado = false;
+            entregar_muestras(e.a);
+            break;
         case Accion::CALIBRAR_CMM: ++calibraciones_pendientes; break;
         case Accion::AVERIAR_CMM: averia_cmm_pendiente += averia_cmm_s; break;
         case Accion::REPONER_CMM:

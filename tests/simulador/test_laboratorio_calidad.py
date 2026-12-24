@@ -21,6 +21,21 @@ def test_traslado_incompleto_se_libera_durante_el_vaciado():
     assert max(fines(res)) < 130
 
 
+def test_el_tecnico_lleva_las_muestras_y_no_ensaya_mientras_tanto():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 2},
+        [motor.Llegadas("CUL", 2, 0)],
+        dotacion={"a": 2},
+        ventana=(0, 100),
+        auditorias={("CUL", 1): (motor.Auditoria("CMM", 1, 5, 5),)},
+        tiempo_traslado_grupo_lab_s=30,
+    )
+    # Recoge la primera muestra (10-40), la ensaya (40-45) y vuelve a por la otra (45-75).
+    assert fines(res) == [45, 80]
+    assert res.trabajo_tecnico_lab_s == 70
+
+
 def test_auditoria_final_bloquea_descarga_y_separa_desechos_del_balance():
     res = simular_turnos(
         {"TAP": (paso("a", 10),)},
