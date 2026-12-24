@@ -218,7 +218,8 @@ class Opciones:
     traslados: Mapping[tuple[str, int], float] | None = None
 
     # Manutención por cargas, si se dan las cadenas hacia cada ``(familia, paso)``.
-    # Con ``paso == len(ruta)`` la cadena saca la pieza terminada de la última máquina.
+    # Con ``paso == 0`` la pieza admitida espera en el origen de la cadena y con
+    # ``paso == len(ruta)`` la cadena saca la pieza terminada de la última máquina.
     cadenas: Mapping[tuple[str, int], Sequence[Tramo]] | None = None
     flota: Mapping[str, int | None] = field(default_factory=dict)
     plazas: Mapping[str, int] = field(default_factory=dict)  # El resto no tiene límite.
@@ -236,6 +237,9 @@ class Opciones:
     # Espera tras la que sale una carga incompleta hacia ``(familia, paso)``, que la máquina
     # procesa sin esperar a completar su lote.
     espera_carga_max_s: Mapping[tuple[str, int], float] = field(default_factory=dict)
+    # Piezas que admite ``(familia, paso)`` desde que salen hacia él hasta que llegan al
+    # siguiente: solo se le lleva otra carga cuando la línea retira lo anterior.
+    tope_en_paso: Mapping[tuple[str, int], int] = field(default_factory=dict)
 
     # Calendario por turnos, si se da su duración. Exige personal y manutención.
     turno_s: float | None = None
@@ -303,6 +307,7 @@ _DE_MANUTENCION = (
     "nodos_medidos",
     "colas_horarias",
     "espera_carga_max_s",
+    "tope_en_paso",
 )
 _DE_TURNOS = (
     "bajas_turnos",
@@ -625,7 +630,7 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
     )
     for (familia, paso), cadena in o.cadenas.items():
         ruta = rutas.get(familia, ())
-        _exigir(0 < paso <= len(ruta) and cadena, "cadena sin transición válida")
+        _exigir(0 <= paso <= len(ruta) and cadena, "cadena sin transición válida")
         anterior = cadena[0].origen
         for t in cadena:
             _exigir(
@@ -646,7 +651,9 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
                 all(plazas.get(n, t.carga) >= t.carga for n in (t.origen, t.destino)),
                 "capacidad inferior a carga",
             )
-        lotes = [(cadena[0].origen, ruta[paso - 1].piezas_ciclo, "salida")]
+        lotes = []
+        if paso:
+            lotes.append((cadena[0].origen, ruta[paso - 1].piezas_ciclo, "salida"))
         if paso < len(ruta):  # La cadena final no acaba en una máquina.
             lotes.append((cadena[-1].destino, ruta[paso].piezas_ciclo, "proceso"))
         for nodo, lote, nombre in lotes:
@@ -655,6 +662,13 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
                 f"capacidad inferior al lote de {nombre}",
             )
     _exigir(o.espera_carga_max_s.keys() <= o.cadenas.keys(), "espera sin cadena")
+    _exigir(
+        all(
+            len(o.cadenas.get((f, p), ())) == 1 and p + 1 < len(rutas[f]) and tope >= o.cadenas[f, p][0].carga
+            for (f, p), tope in o.tope_en_paso.items()
+        ),
+        "tope de un paso sin cadena directa o menor que su carga",
+    )
     for (familia, paso, tramo), maquina in o.colas_horarias.items():
         _exigir(
             tramo in range(len(o.cadenas.get((familia, paso), ())))
@@ -942,6 +956,7 @@ class _Caso:
                 t.deposito_s,
                 t.espera_destino_s,
                 _real(o.espera_carga_max_s.get((familia, paso))),
+                _entero(o.tope_en_paso.get((familia, paso))),
             ]
         datos.append(len(o.colas_horarias))
         for cola, maquina in o.colas_horarias.items():

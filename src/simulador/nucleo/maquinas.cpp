@@ -166,6 +166,7 @@ void Motor::crear(int familia, int id) {
     ++creadas;
     f.piezas.push_back({ahora});
     if (conservar_operaciones) f.operaciones.emplace_back();
+    if (f.ruta[0].cola >= 0) reservar(colas[f.ruta[0].cola].origen, 1);
     entrar(familia, id, 0, ahora);
     if (ultima_carga_parcial && !f.completa && admision_completa(f)) {
         por_clasificar = true;
@@ -180,7 +181,8 @@ void Motor::crear(int familia, int id) {
 void Motor::entrar(int familia, int id, int paso, double desde) {
     Familia& f = familias[familia];
     Paso& p = f.ruta[paso];
-    const bool en_transporte = transfiriendo_familia == familia && transfiriendo_paso == paso;
+    const bool admitida = paso == 0 && p.cola >= 0;  // Espera en el origen de la cadena de entrada.
+    const bool en_transporte = admitida || (transfiriendo_familia == familia && transfiriendo_paso == paso);
     const EnLote pieza{id, desde};
     const int retorno = retorno_de_calidad(familia, paso, &pieza, 1, false);
     if (retorno >= 0) {
@@ -219,8 +221,10 @@ void Motor::finalizar(Familia& f, int id) {
 void Motor::entrar_en_paso(int familia, int id, int paso, double desde) {
     Familia& f = familias[familia];
     Paso& p = f.ruta[paso];
-    // La cadena final lleva también las piezas que el laboratorio libera más tarde.
-    if ((transfiriendo_familia == familia && transfiriendo_paso == paso) || (paso == f.pasos && p.cola >= 0)) {
+    // La cadena de entrada parte de la admisión y la final lleva también las piezas que el
+    // laboratorio libera más tarde.
+    if ((transfiriendo_familia == familia && transfiriendo_paso == paso) ||
+        ((paso == 0 || paso == f.pasos) && p.cola >= 0)) {
         ++en_transito;
         encolar_tramo(p.cola, id);
         return;

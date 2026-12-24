@@ -189,6 +189,11 @@ bool Motor::admite_recurso(int familia, int paso, int cantidad) const {
 }
 
 bool Motor::destino_admite(const Cola& q, int cantidad) const {
+    if (q.tope_en_paso >= 0) {
+        const vector<Paso>& ruta = familias[q.familia].ruta;
+        const int en_paso = ruta[q.paso].entradas + q.en_viaje - ruta[q.paso + 1].entradas;
+        if (en_paso + cantidad > q.tope_en_paso) return false;
+    }
     return cabe_en_nodo(q.destino, cantidad) &&
            (!q.final || q.recurso < 0 || admite_recurso(q.familia, q.paso, cantidad));
 }

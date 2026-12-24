@@ -306,6 +306,7 @@ struct Cola {
     int recurso;
     bool final;
     double espera_max;  // Tras ella sale la carga incompleta; ausente si no hay límite.
+    int tope_en_paso;   // Piezas entre este paso y el siguiente; -1 sin límite.
     int registro = -1;
     // Estado.
     deque<EnLote> piezas;

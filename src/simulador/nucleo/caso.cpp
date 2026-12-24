@@ -159,6 +159,7 @@ void Motor::leer_manutencion(Lector& c) {
         q.deposito = c.real();
         q.espera_destino = c.real();
         q.espera_max = c.real();
+        q.tope_en_paso = c.entero();
         Paso& p = paso_de(q.familia, q.paso);
         q.recurso = p.recurso;
         // Los tramos de una cadena llegan seguidos: ``dejar_listo`` pasa al siguiente.

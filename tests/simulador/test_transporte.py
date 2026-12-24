@@ -196,3 +196,40 @@ def test_vaciado_de_agosto_lleva_la_carga_parcial_al_almacen():
     # Tres salen al empezar la pausa; las otras entran desde los 210 s.
     assert fines(res) == [60] * 3 + [270] * 3
     assert res.fin_vaciado_pausa_s == 67
+
+
+def _entrada_con_almacen(**opciones):
+    """Recepción de 10 s abastecida de dos en dos desde el almacén y máquina de 100 s."""
+    return simular_turnos(
+        {"CUL": (paso("rec", 10), paso("a", 100))},
+        {"rec": 1, "a": 1},
+        [motor.Llegadas("CUL", 8, 0)],
+        cadenas={
+            ("CUL", 0): (motor.Tramo("ALM", "rec:entrada", "g", 2, 5, 5, 0, 0),),
+            ("CUL", 1): (motor.Tramo("rec:salida", "a:entrada", "g", 2, 5, 5, 0, 0),),
+        },
+        flota={"g": 2},
+        plazas={"a:entrada": 2},
+        colas_horarias={("CUL", 0, 0): None},
+        ventana=(0, 5000),
+        cortes_s=(90,),
+        **opciones,
+    )
+
+
+def test_la_pieza_admitida_espera_en_el_almacen_hasta_que_se_lleva_a_recepcion():
+    res = _entrada_con_almacen()
+    # Los dos vehículos se llevan cuatro al empezar y las otras cuatro esperan.
+    assert res.cola_horaria[("CUL", 0, 0)][0] == 4
+    # Recepción empieza al llegar el vehículo a los 5 s y la máquina, 10 + 10 + 5 s después.
+    assert fines(res)[0] == 130
+    # Sin tope se comprueba todo aunque la máquina no lo absorba.
+    assert colas_en(res, 90)["wip_etapas"]["CUL"]["etapas"][0]["salidas"] == 8
+
+
+def test_el_tope_en_paso_deja_en_el_almacen_lo_que_la_linea_no_retira():
+    res = _entrada_con_almacen(tope_en_paso={("CUL", 0): 4})
+    etapas = colas_en(res, 90)["wip_etapas"]["CUL"]["etapas"]
+    # Dos piezas han llegado a la máquina, cuatro esperan salir de recepción y dos siguen en el almacén.
+    assert etapas[0]["salidas"] == 6
+    assert fines(res) == fines(_entrada_con_almacen())
