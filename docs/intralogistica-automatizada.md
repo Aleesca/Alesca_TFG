@@ -19,12 +19,11 @@ y [`costes de fabricación`](costes-fabricacion.md).
 > queda condicionada a la compatibilidad de vehículos, placas residuales al
 > centro de carga real y detalle de interfaces.
 
-> **Pendiente de la flota:** la flota, el tráfico, la plantilla y los costes cuentan
-> la aceleración de los AGV de taller (`0,3 m/s²`, dato de la ficha en vacío).
-> El registro de `contrastar_manutencion_comercial_iu.py`, del que toma flota y
-> trayectos la simulación de la planta, sigue calculado sin ella. Falta decidir
-> quién hace el circuito de portapiezas vacíos de aluminio, que no cabe en la
-> subflota de aluminio.
+> **Pendiente de la flota:** la simulación de la planta usa los activos de
+> `subflotas_agv_amr` y toma los trayectos, con la aceleración de los AGV de taller
+> (`0,3 m/s²`, dato de la ficha en vacío) y hasta `ALM-PT`, del registro de
+> `contrastar_manutencion_comercial_iu.py`. Falta decidir quién hace el circuito de
+> portapiezas vacíos de aluminio, que no cabe en la subflota de aluminio.
 
 ## Condicionantes del layout fijo, corredores comunes e interfaces
 
@@ -347,8 +346,8 @@ confirma que **los buffers físicos no están validados** en este DES de cola
 abierta (`intralogistica-automatizada.json#/verificacion_des/subflotas_3_turnos_720h`).
 
 El **contraste exclusivo del núcleo en el motor de planta (`3.000` entradas)**
-**omite `L-01`, `L-03A`, `C-05`, `T-05` y `G-15`**, recarga y tráfico de
-pasillos. No daba bloqueo de máquina, lo que no significa ausencia de tráfico.
+registrado es anterior a los tramos hasta `ALM-PT`: **omite `L-01`, `L-03A`,
+`C-05`, `T-05` y `G-15`**, recarga y tráfico de pasillos. No daba bloqueo de máquina, lo que no significa ausencia de tráfico.
 Quitar un vehículo de `Al` o de `Fe` cargaba más el núcleo sin bloquearlo, antes
 de sumar las entradas y salidas a `ALM`
 (`intralogistica-automatizada.json#/verificacion_des/contraste_nucleo_motor_manutencion`).

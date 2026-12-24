@@ -48,9 +48,15 @@ DISPONIBILIDAD_TEC_BASE = 0.98
 COBERTURA = TOPE_OCUPACION_BASE * DISPONIBILIDAD_TEC_BASE
 MASA_TERMICA = {"G-06B", "G-07", "G-08"}
 CARGAS = {"bastidor_12": 12, "bandeja_4": 4, "cuna_no_abrasiva_4": 4, "cesta_36": 36}
+# Producto liberado de la última operación a ALM-PT.
+TRAMOS_FINALES = {
+    "CUL": ("CUL-04", "ALM-PT"),
+    "TAP": ("TAP-04", "ALM-PT"),
+    "CIG": ("OP-140", "ALM-PT"),
+}
 PARES_OD = {
-    "CUL": (("L-02", "L-04"), (), (), ("C-01", "C-02"), ("C-03",), ("C-04",)),
-    "TAP": (("L-02", "L-05"), ("T-01",), ("T-02", "T-03"), ("T-04",)),
+    "CUL": (("L-02", "L-04"), (), (), ("C-01", "C-02"), ("C-03",), ("C-04",), ("C-05",)),
+    "TAP": (("L-02", "L-05"), ("T-01",), ("T-02", "T-03"), ("T-04",), ("T-05",)),
     "CIG": (
         ("L-03B", "L-06", "G-02"),
         ("G-03",),
@@ -63,6 +69,7 @@ PARES_OD = {
         ("G-11", "G-12"),
         ("G-13",),
         ("G-14",),
+        ("G-15",),
     ),
 }
 
@@ -268,7 +275,8 @@ def _parametros_layout(
     cadenas = {}
     demanda = dict.fromkeys(("Al", "Fe", "termico"), 0.0)
     for familia, enlaces in PARES_OD.items():
-        for paso, (nodos, ids) in enumerate(zip(TRAMOS[familia], enlaces, strict=True), 1):
+        tramos = (*TRAMOS[familia], TRAMOS_FINALES[familia])
+        for paso, (nodos, ids) in enumerate(zip(tramos, enlaces, strict=True), 1):
             if not ids:
                 continue
             cadena = []
@@ -308,7 +316,7 @@ def _parametros_layout(
                     {
                         "origen": f"{origen}:salida" if n == 0 else origen,
                         "destino": f"{destino}:entrada"
-                        if n == len(ids) - 1
+                        if n == len(ids) - 1 and destino != "ALM-PT"
                         else destino,
                         "grupo": grupo,
                         "carga": carga,
@@ -622,7 +630,7 @@ def calcular(
     return {
         "estado": "contraste_manutencion_comercial_iu_5n_5n",
         "alcance": (
-            "Contraste con flota desde recepción hasta control final sobre "
+            "Contraste con flota desde recepción hasta ALM-PT sobre "
             "el parque comercial (116+OP-95, TAP-01 E1, 1 OP-20, 4 CUL-03, 4 GPM320, 3 OP-60/110, "
             "almacenes 5N/5N a 3,60 m, enfriamiento forzado de 60 min / 3.600 s, 4 plazas = 48 piezas en "
             "WIP-CIG-1, 3 plazas = 108 piezas en WIP-CIG-2B, dotación directa derivada por DES del parque "
