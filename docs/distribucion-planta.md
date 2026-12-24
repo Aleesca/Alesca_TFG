@@ -897,8 +897,8 @@ de envíos firmes:
      segunda puerta. Las calles de vacíos tienen `13` posiciones de fondo y `1,4 m` de
      luz. **Al comprar los AGV se exige almacenamiento en bloque con esas separaciones y
      bastidor de `1,2 × 1,0 m` y `1.000 kg`.** El AGILOX OCF 1200 lo declara en su ficha
-     (`1,0 × 1,2 m`, `1.500 kg`), aunque no se ha encontrado su precio. Alcanza `1,4 m/s` como máximo. La
-     subflota de Fe necesita una media cercana a ese máximo, en marcha normal y en
+     (`1,0 × 1,2 m`, `1.500 kg`), aunque no se ha encontrado su precio. Alcanza `1,4 m/s` como máximo, y con
+     esa velocidad bastan los activos adoptados, en marcha normal y en
      recuperación, sin usar la reserva ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-planta)). El MiR1200 con el
      que se valora la flota no lo cumple: pide `0,30 m` entre laterales y `0,25 m` entre
      testeros en una sola fila, y solo da datos con europalé
@@ -910,8 +910,8 @@ de envíos firmes:
      mide `1,09–1,16 m` de ancho y necesita `3,31–3,54 m` de pasillo con palé de `1,2 × 0,8 m`
      tomado a lo largo, unos `3 cm` más con el bastidor de `1,0 m`, así que cabe en los `3,8 m`. Dentro de una
      calle le quedan `12–16 cm` por lado en `16,9 m` de fondo, y necesita horquillas de `1.200 mm`.
-     La flota de taller queda en `6` Al + `6` Fe, con la toma y el depósito de la ficha del
-     MiR1200 y el AGV de aluminio que devuelve los vacíos a `OP-IN`
+     La flota de taller se dimensiona con la toma y el depósito de la ficha del
+     MiR1200 e incluye la devolución de los vacíos a `OP-IN`
      ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-planta)).
   2. *Contingencia en cortes de `24–48 h`:* los vacíos sin recogida
      llenan lo que quede libre del carril y, si está lleno, caben todos en los

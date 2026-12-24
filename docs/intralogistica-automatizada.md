@@ -19,14 +19,12 @@ y [`costes de fabricación`](costes-fabricacion.md).
 > queda condicionada a la compatibilidad de vehículos, placas residuales al
 > centro de carga real y detalle de interfaces.
 
-> **Flota pendiente de rehacer:** la flota publicada se calculó sin la
-> aceleración de los AGV de taller. El código ya la incluye (`0,3 m/s²`, dato de
-> la ficha en vacío), pero sus resultados no están guardados ni llevados a
-> costes, plantilla y documentos. Mientras tanto,
-> `dimensionar_intralogistica.py` no arranca y `simular_trafico.py`,
-> `contrastar_manutencion_comercial_iu.py` y
-> `comprobar_salvaguardas_retractiles.py` no reproducen lo publicado. Falta decidir si
-> los AGV de aluminio hacen también el circuito de portapiezas vacíos.
+> **Pendiente de la flota:** la flota, el tráfico, la plantilla y los costes cuentan
+> la aceleración de los AGV de taller (`0,3 m/s²`, dato de la ficha en vacío).
+> El registro de `contrastar_manutencion_comercial_iu.py`, del que toma flota y
+> trayectos la simulación de la planta, sigue calculado sin ella. Falta decidir
+> quién hace el circuito de portapiezas vacíos de aluminio, que no cabe en la
+> subflota de aluminio.
 
 ## Condicionantes del layout fijo, corredores comunes e interfaces
 
@@ -239,25 +237,24 @@ de turno. Los resultados están en
   la de los de hierro (`*_completo`). Es una solución viable, con la salvedad de que
   la espera en origen es pesimista y las llegadas son casi regulares.
 - **Flota de taller.** Devolver a `OP-IN` los vacíos de preforma en el mismo viaje
-  que reparte el lleno exigió un AGV de aluminio más que la fórmula de carga
-  (`AL_RETORNO_VACIOS_PREFORMA` en el dimensionado). Encadenar con `L-02` es
-  preferible, pero no obligatorio
+  que reparte el lleno se suma a la carga de cada subflota
+  (`carga_vacios_eq`) y no exigió más vehículos que los de la matriz. Encadenar
+  con `L-02` es preferible, pero no obligatorio
   (`trafico-dinamico.json#/retorno_vacios_preforma`). La flota, con una reserva
   por subflota, bastaba también:
   - en la recuperación a `390` bastidores al día, devolviendo a `OP-IN` los vacíos
     guardados en `5N` (`salvaguardas-retractiles.json#/flota_en_recuperacion`);
-  - con vehículos de `1,4 m/s`, como el AGILOX OCF, sin usar la reserva;
-  - con maniobras algo más lentas que las de la ficha (`maniobra_maxima_s`).
+  - con vehículos de `1,4 m/s`, como el AGILOX OCF, sin usar la reserva.
 
   En simulación, con el retorno de vacíos, las dos subflotas quedaban por debajo
   del `83,3 %` que admite el criterio de flota (`85 %` por `98 %` de
   disponibilidad) y `TRUNK-MID1` no se congestionaba (`alterno_vacios`). Ceder
   `L-01` a la subflota Fe no ahorraba vehículos, así que cada familia mueve sus
   bastidores.
-- **Portapiezas vacíos y cota W-03B.** El circuito de retorno de portapiezas cabía en
-  la misma flota (`#/portapiezas`, `alterno_portapiezas` y
-  `alterno_vacios_completo`). En recuperación, Fe exigía más velocidad de la que da
-  un vehículo de `1,4 m/s`.
+- **Portapiezas vacíos y cota W-03B.** Sumado al retorno de vacíos de preforma, el
+  circuito de portapiezas cabía en la subflota de hierro, también en recuperación,
+  pero no en la de aluminio (`#/retorno_vacios_preforma/portapiezas` y
+  `alterno_vacios_completo`). Queda por decidir quién lo hace.
 - **Retención dominante y supuesto conservador en `CR-05`.** Entre las rutas
   actuales, **solo `C-05` atraviesa `CR-05`**, bajo el supuesto conservador de que
   cada paso peatonal bloquea por completo la arista vehicular en ±3 m durante
@@ -318,8 +315,8 @@ tripuladas con relevo compartido como referencia presupuestaria.
    [Selmair et al., §§3–4](http://max.selmair.de/pdf/Selmair%20et%20al%202019%20-%20Scheduling%20charging%20operations%20of%20autonomous%20AGVs%20in%20automotive%20in-house%20logistics.pdf) ·
    [Dilefeld et al., §§3, 5, 6](https://doi.org/10.1108/lore-12-2024-0017)
 3. **Activación por fórmula vs protección espacial.** Las subflotas no partidas
-   (`Al`, `Fe` y térmico) se activan como `ceil(carga / factor)`, y `Al` suma un
-   vehículo para devolver a `OP-IN` los vacíos de preforma. Se protegen
+   (`Al`, `Fe` y térmico) se activan como `ceil(carga / factor)`, con la
+   devolución a `OP-IN` de los vacíos de preforma incluida en la carga. Se protegen
    explícitamente `ALM_5N_RETRACTIL` como **par de zonas partidas** (`2` en
    `ALM-ENT` y `2` en `ALM-PT`) y `CUL01_CELDA` en **`6` activos** (`4+2`), al no
    existir contraste de pool ni de interfaz `2/4` piezas.
