@@ -52,7 +52,7 @@ def test_bloque_b_no_contamina_cotas_bloque_a():
             "cumple": True,
             "margen_h": 20.0 + i * 0.5,
             "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
-            "cabe_alm_ent": True,
+            "cabe_culata_alm_ent": True,
             "espera_alm_ent_max": 120,
             "cola_cul02_max": 4,
             "espera_mantenimiento_h": 2400.0,
@@ -259,7 +259,7 @@ def test_resumen_estres_existente_no_duplica_casos_crudos(monkeypatch):
     def caso(m):
         return {
             "margen_h": m, "cumple": True, "deficit_liberadas": {"CUL": 0},
-            "espera_alm_ent_max": 5, "cabe_alm_ent": True,
+            "espera_alm_ent_max": 5, "cabe_culata_alm_ent": True,
         }
 
     ausencias = {
@@ -284,6 +284,6 @@ def test_resumen_estres_existente_no_duplica_casos_crudos(monkeypatch):
     esc = resumen["ausencias_fuera_sorteo_independiente"]["e1"]
     assert "casos" not in esc
     assert (esc["n_semillas"], esc["margen_min_h"], esc["margen_max_h"]) == (2, 10.0, 12.0)
-    assert esc["todas_cumplen"] and esc["deficit_todos_cero"] and esc["todas_caben_alm_ent"]
+    assert esc["todas_cumplen"] and esc["deficit_todos_cero"] and esc["todas_caben_culata_alm_ent"]
     assert set(resumen["fuentes_sqlite"]) == {"ausencias", "reposicion_cortes", "reposicion_doble_corte"}
     assert resumen["cortes_suministro"]["un_corte_36h"]["casos"] == 7

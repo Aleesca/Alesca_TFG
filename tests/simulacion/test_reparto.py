@@ -43,9 +43,9 @@ def test_un_bastidor_parcial_tambien_necesita_un_hueco_fuera_de_transferencias()
 
     capacidad = espacio()
     limite = capacidad["neto_piezas"]
-    assert comprobar_espacio(limite, capacidad)["cabe_alm_ent"]
+    assert comprobar_espacio(limite, capacidad)["cabe_culata_alm_ent"]
     pico = comprobar_espacio(limite + 1, capacidad)
-    assert not pico["cabe_alm_ent"]
+    assert not pico["cabe_culata_alm_ent"]
     assert pico["max_otros_bastidores"] == 1250
 
 

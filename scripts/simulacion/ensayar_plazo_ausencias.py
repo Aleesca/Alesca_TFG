@@ -48,7 +48,7 @@ def ejecutar():
                 c: v[c]
                 for c in (
                     "margen_h", "margen_referencia_h", "cumple", "deficit_liberadas", "cola_cul02_max",
-                    "espera_alm_ent_max", "cabe_alm_ent", "espera_mantenimiento_h", "turnos_con_bajas_mantenimiento",
+                    "espera_alm_ent_max", "cabe_culata_alm_ent", "espera_mantenimiento_h", "turnos_con_bajas_mantenimiento",
                     "turnos_con_bajas_mantenimiento_referencia",
                 )
             }

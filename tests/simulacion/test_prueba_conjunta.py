@@ -110,11 +110,11 @@ def test_solo_se_pasa_al_reparto_siguiente_si_falla_el_anterior(margenes, elegid
             # Los años con la disponibilidad exigente no deciden, aunque todos incumplan.
             margen_h=-50.0
             if caso["a_t"] == conjunta.EXIGENTE
-            else margenes[conjunta.personal.nombre(caso["zonas"])] + (caso["semilla"] != 20263021),
+            else margenes[conjunta.personal.nombre(caso["zonas"])] + (caso["semilla"] != conjunta.SEMILLAS[-1]),
         )
         for caso in conjunta.casos_base()
     ]
     eleccion = conjunta.elegir(filas)
     assert eleccion["elegido"] == elegido
     assert eleccion["para_emergencias"] == usado
-    assert eleccion["semilla_critica"] == 20263021
+    assert eleccion["semilla_critica"] == conjunta.SEMILLAS[-1]

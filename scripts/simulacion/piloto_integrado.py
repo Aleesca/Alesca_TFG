@@ -16,6 +16,7 @@ from itertools import pairwise
 import numpy as np
 
 import almacen_datos as datos
+import dimensionar_relevistas as relevistas
 import modelo_rechazo_produccion as rechazo
 import reparto as diseno
 from contrastar_continuidad_fabricacion import _recuperacion
@@ -254,6 +255,8 @@ def _opciones_motor(
             {ROL_TECNICO.get(g, g): n for g, n in t["bajas_con_polivalencia"].items()}
             for t in bajas_turnos
         ],
+        "pausas_sin_relevo": [t.get("pausas_sin_relevo", {}) for t in bajas_turnos],
+        "pausa_sin_relevo_s": 60.0 * relevistas.AUSENCIA_PAUSA_MIN,
         "rng_lab": rng_lab or np.random.default_rng(SEMILLA + 77),
     }
     cobertura = cobertura_mantenimiento or {}

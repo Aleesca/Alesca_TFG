@@ -37,10 +37,10 @@ import numpy as np
 import almacen_datos as datos
 import cuadrante_anual as cuadrante
 import dimensionar_ajuste_minimo as ajuste
+import dimensionar_relevistas as relevistas
 import distribucion_elegida
 import modelo_rechazo_produccion as rechazo
 import piloto_integrado as piloto
-import programacion_turnos as prog
 import reparto as diseno
 import validar_plazo_reparto as plazo
 from simulacion_determinista import simulacion_determinista as det
@@ -249,7 +249,7 @@ def construir_resumen_bloque_a(
     if regimenes != ["cobertura_continua"]:
         raise RuntimeError(f"Se esperaba solo cobertura_continua, obtenido {regimenes}")
 
-    no_caben_alm_ent = [s for s, c in ordenadas if not c["cabe_alm_ent"]]
+    no_caben_alm_ent = [s for s, c in ordenadas if not c["cabe_culata_alm_ent"]]
     max_alm_ent = max(c["espera_alm_ent_max"] for _, c in ordenadas)
     max_cul02 = max(c["cola_cul02_max"] for _, c in ordenadas)
     max_espera_mant = max(c["espera_mantenimiento_h"] for _, c in ordenadas)
@@ -272,29 +272,14 @@ def construir_resumen_bloque_a(
         ),
         "distribucion_margen_h": dist,
         "verificacion_capacidad_interna": {
-            "todas_caben_alm_ent": len(no_caben_alm_ent) == 0,
-            "semillas_fuera_alm_ent": no_caben_alm_ent,
+            "todas_caben_culata_alm_ent": len(no_caben_alm_ent) == 0,
+            "semillas_fuera_culata_alm_ent": no_caben_alm_ent,
             "espera_alm_ent_max_piezas": max_alm_ent,
             "cola_cul02_max_piezas": max_cul02,
             "espera_mantenimiento_max_h": max_espera_mant,
         },
         "casos": casos_a,
     }
-
-
-def _generador_bajas_proceso():
-    """Construye una vez por proceso el generador del cuadrante nominal."""
-    cal = prog.construir_calendario_anual_2025()
-    cuad = cuadrante.construir_cuadrante_escenario(plazo.ESCENARIO, cal)
-    tasa = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIO}/ausencia")
-    ensayo_aus = prog.ensayo_ausencias()
-    return cal, cuad, tasa, prog._preparar_generador(cuad, cal, ensayo_aus)
-
-
-def _bajas_de_semilla(gen, tasa, semilla: int) -> list[dict]:
-    import random
-
-    return list(gen(tasa, random.Random(semilla)))
 
 
 def _politica_parametrizada(parque: dict[str, int], *, a_t: float, cv_proceso: float):
@@ -322,15 +307,12 @@ def _politica_parametrizada(parque: dict[str, int], *, a_t: float, cv_proceso: f
     )
 
 
-_GEN_BAJAS = None
-_TASA_BAJAS = None
 _CAPACIDAD_ALM_ENT = None
 
 
 def _init_worker(nucleos=None, libres=None, candado=None):
-    """Inicializa el generador de bajas y, si aplica, afinidad de núcleo por proceso."""
-    global _GEN_BAJAS, _TASA_BAJAS, _CAPACIDAD_ALM_ENT
-    _, _, _TASA_BAJAS, _GEN_BAJAS = _generador_bajas_proceso()
+    """Prepara la capacidad del almacén y, si aplica, la afinidad de núcleo por proceso."""
+    global _CAPACIDAD_ALM_ENT
     _CAPACIDAD_ALM_ENT = plazo.espacio()
     if nucleos is not None:
         _fijar_afinidad_worker(nucleos, libres, candado)
@@ -395,12 +377,10 @@ def _simular_tarea_worker(tarea: dict) -> dict:
             semilla=semilla,
             **tarea.get("cambios", {}),
         )
-        if _GEN_BAJAS is None:
-            _, _, tasa, gen = _generador_bajas_proceso()
-            opciones["bajas_turnos"] = _bajas_de_semilla(gen, tasa, semilla)
-        else:
-            opciones["bajas_turnos"] = _bajas_de_semilla(_GEN_BAJAS, _TASA_BAJAS, semilla)
-        opciones.update(tarea.get("opciones", {}))
+        propias = tarea.get("opciones", {})
+        if "bajas_turnos" not in propias:
+            opciones["bajas_turnos"] = plazo.bajas_turnos(semilla)
+        opciones.update(propias)
 
         criterio_base = ajuste.criterio_riesgo()
         cupos = cupos_para_eta(float(eta)) if eta is not None else criterio_base["cupos_liberadas"]
@@ -494,6 +474,8 @@ def huella_configuracion() -> str:
         "reparto_mec": [REPARTO_BASE, REPARTO_CONTRASTE],
         "escenario_bajas": plazo.ESCENARIO,
         "tasa_bajas": tasa_bajas,
+        "tolerancia_bajas": plazo.tolerancia_bajas(),
+        "pausa_sin_relevo_min": relevistas.AUSENCIA_PAUSA_MIN,
         "pausa_calendario_s": pausa_agosto_s,
         "dotacion": diseno.DOTACION,
         "cupos_liberadas": ajuste.criterio_riesgo()["cupos_liberadas"],
@@ -633,7 +615,7 @@ def _resumen_estres_existente() -> dict:
             "todas_cumplen": all(v["cumple"] for v in filas.values()),
             "deficit_todos_cero": all(not any(v["deficit_liberadas"].values()) for v in filas.values()),
             "espera_alm_ent_max_piezas": max(v["espera_alm_ent_max"] for v in filas.values()),
-            "todas_caben_alm_ent": all(v["cabe_alm_ent"] for v in filas.values()),
+            "todas_caben_culata_alm_ent": all(v["cabe_culata_alm_ent"] for v in filas.values()),
         }
     return {
         "fuentes_sqlite": {
@@ -980,7 +962,7 @@ def ejecutar_campana(
             **{
                 k: fila[k]
                 for k in (
-                    "margen_h", "cumple", "deficit_liberadas", "espera_alm_ent_max", "cabe_alm_ent",
+                    "margen_h", "cumple", "deficit_liberadas", "espera_alm_ent_max", "cabe_culata_alm_ent",
                     "cola_cul02_max",
                 )
             },
@@ -1000,7 +982,7 @@ def ejecutar_campana(
     decision = evaluar_regla_decision(bloque_a, bloque_b)
     duracion_sesion_s = time.perf_counter() - t_inicio
     suma_duracion_s = sum(float(v.get("duracion_s", 0.0)) for v in cache.values())
-    n_alm_ent_excedido = len(bloque_a["verificacion_capacidad_interna"]["semillas_fuera_alm_ent"])
+    n_alm_ent_excedido = len(bloque_a["verificacion_capacidad_interna"]["semillas_fuera_culata_alm_ent"])
     limitaciones = [
         "No modela las bajas de los relevistas de pausa.",
         "La tasa de rechazo es común a todas las puertas; el retrabajo repite la misma en cada una.",

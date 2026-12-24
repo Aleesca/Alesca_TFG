@@ -363,6 +363,30 @@ Esas personas no van a `OP-70/80`, que exige además la habilitación térmica. 
 mejora y limitar a una cesión por turno deja más turnos sin admisión, así que se
 mantienen cinco por equipo y dos cesiones.
 
+**Relevistas que ocupan un puesto.** Si tras las reservas y las cesiones a una zona de
+cigüeñal le faltan más personas de las que tolera, su relevista de pausa ocupa el puesto desde
+el principio del turno. Ya está en la planta y habilitado en esa zona, que en `OP-70/80` es lo
+que más cuesta encontrar. Por debajo de esa tolerancia sigue dando relevos. Es la función del
+relevista en Toyota, cubrir los imprevistos además de las pausas
+([Shinka](https://shinkamanagement.com/team-leader-toyota)), y el
+[convenio de SEAT](https://seat.ugtficapp.cat/wp-content/uploads/Docus/20%20CONVENIO%20COLECTIVO.html/20%20CONVENIO%20COLECTIVO.html)
+(arts. 104 y 106) prevé desplazar las pausas para no parar la producción.
+
+- Nadie pierde su pausa. Quien se queda sin relevo la toma por turnos con sus compañeros y el
+  año simulado descuenta esa ausencia, con el camino de ida y vuelta, seguida y no en tres veces.
+- El relevista también puede faltar. Se sortea con la misma tasa que los titulares, sin contar
+  con su reserva (`cubrir_puestos_ciguenal` en el
+  [cálculo de relevistas](../scripts/plantilla/dimensionar_relevistas.py)).
+- No se modela que falte un relevista en un turno sin bajas que cubrir. El
+  [cuadrante de relevistas](#relevistas-de-pausa) limita esos huecos.
+- Los mandos no se cuentan como cobertura. En Toyota el jefe de equipo ocupa el puesto de quien
+  falta ([LEI](https://www.lean.org/the-lean-post/articles/is-a-lean-team-leader-a-manager)),
+  pero no tiene puesto fijo y lleva de cuatro a seis personas, que no es el
+  [reparto de mandos](#mando-durante-el-turno) de esta planta.
+- En mantenimiento no se cambia nada: con la disponibilidad base, sus bajas apenas alargan el año.
+- Las bajas largas se cubren igual que las cortas. No se ha encontrado un plazo publicado a partir
+  del cual las plantas contratan un sustituto, así que no se supone ninguno.
+
 La formación en `OP-20` y en cigüeñal se estima como gasto inicial único en los
 [costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre), fuera
 del coste anual. No hay horas publicadas para habilitar en esta línea; las fija la
@@ -412,14 +436,24 @@ era la mitad de la distancia, y el efecto del cambio se mide con
   con una persona y una zona única de cinco, y ninguna mejoraba.
 - **Qué se acepta.** Una persona sola en `OP-30–50` es una
   [isla aislada](https://www.lean.org/lexicon-terms/isolated-islands/): nadie la ayuda en su
-  puesto. Lo compensan el relevista compartido y la primera cesión.
+  puesto. Lo compensan la primera cesión y el relevista compartido, que ocupa ese puesto antes que
+  ninguno.
 - **Sin personas de más.** El
   [ensayo de personal](../scripts/simulacion/ensayar_personal_ciguenal.py)
   (`personal-ciguenal.json#/caudales/matriz`) compara el reparto elegido (`4+2`, personas en
   `OP-20/60/110` y `OP-90/100`) con `3+3` y con `4+3`. Ninguno lo mejora.
-- **Bajas.** Con una baja sin cubrir en cualquier zona, cigüeñal no sostiene la admisión. El
-  plazo depende de las cesiones, y se exige que **quien cambia de zona tenga la competencia del
-  puesto**, incluida la térmica en `OP-70/80` (`personal-ciguenal.json#/bajas_y_relevos`).
+- **Por qué se espera en `OP-90/100` y no se añade a nadie.** Una persona sola tendría que ir y
+  volver entre dos máquinas separadas y la línea se hundiría, así que hacen falta dos aunque
+  su carga manual sea baja. Lo que esas máquinas esperan cabe en su holgura. Las que van justas son
+  `OP-20`, `OP-30–50` y `OP-60/110`. Con la base, sin bajas el margen se acerca al de una planta sin
+  averías ni preventivo, así que tampoco se cambian el orden de atención, las `16` plazas
+  entre `OP-20` y `OP-30–50` ni las campañas de `48` piezas de `OP-60/110`.
+- **Bajas.** Lo que aguanta cada zona está en
+  `personal-ciguenal.json#/bajas_y_relevos/*/tolerancia_individual_bajas`. El margen del año lo
+  consumen unos pocos turnos en los que una zona se queda vacía, casi siempre `OP-70/80`, porque
+  casi nadie más tiene la competencia térmica. Se cubren con las cesiones y con
+  [su relevista](#ausencias-y-sustituciones-por-competencia), y se exige que **quien cambia de
+  zona tenga la competencia del puesto**.
 - **Tornos `OP-20-1` y `OP-20-RES` alternados por semanas** (uno produciendo y
   otro preparado, criterio `50:50` de [Plant](https://www.plant.ca/features/155631)
   para equipos con reserva), con la entrada en servicio del torno de
@@ -479,11 +513,22 @@ en seguridad ni proceso. Apoyos de principio:
 [EMAG](https://www.emag.com/products-services/after-sales-service/technical-services/maintenance/)
 y [Ecoclean](https://ecoclean-group.net/news/downloads/).
 
-**Preventivo dentro del turno.** Se mantiene aunque pare la máquina. En el
-ensayo la avería tiene prioridad sobre el preventivo
-(`fase2-huecos.json#/casos`, claves `sin_preventivo_*` frente a `referencia_*`). En el
-[caso exigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos), sin
-esas paradas se cumple el plazo, así que el horario queda por revisar.
+**Preventivo dentro del turno.** Se mantiene y la avería tiene prioridad. Todas sus horas se
+cuentan como parada de máquina, que es el caso desfavorable, porque los fabricantes no dicen qué
+tareas admiten la máquina en marcha ni cuánto duran. Comprobar niveles o fugas puede hacerse
+produciendo; vaciar depósitos, ajustar la geometría o abrir hornos y lavadoras exige parar y
+consignar ([Haas](https://haascnc.com/content/dam/haascnc/en/service/manual/supplement/english---umc-operator%27s-manual-supplement---2020.pdf),
+[Bio-Circle](https://bio-circle.be/docs/htw-ii/htw-ii-max-eco-handleiding-en.pdf),
+[Nabertherm](https://nabertherm.com/sites/default/files/noindex/2023-05/M01.1071_English_2022-09.pdf)).
+
+En automoción lo habitual es llevar esas paradas al fin de semana o a turnos sin producción
+([Honda Canadá](https://www.mromagazine.com/features/maximum-uptime),
+[Toyota](https://fm-college.com/wp-content/uploads/2021/02/PM-Imp-at-Toyota-LT.pdf)). Aquí no se
+trasladan más horas de las que ya van fuera de turno: con la planta base, quitar todas las de
+turno apenas cambia el margen (`fase2-huecos.json#/casos`, claves `sin_preventivo_*` frente a
+`referencia_*`) y habría que pagar más contrata. Es la primera palanca si la disponibilidad real se
+acerca al [caso exigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos), donde
+sí pesan.
 
 Es un preventivo electromecánico: las listas de los fabricantes mezclan en la misma
 orden tareas mecánicas y eléctricas

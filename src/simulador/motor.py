@@ -247,6 +247,10 @@ class Opciones:
     tiempos_a_pie_s: Mapping[tuple[str, str], float] = field(default_factory=dict)
     # Bajas de cada turno por grupo de personal o por técnico.
     bajas_turnos: Sequence[Mapping[str, int]] = ()
+    # Personas por grupo y turno sin nadie que les releve en la pausa: faltan de una en una,
+    # durante ``pausa_sin_relevo_s`` cada una, desde que ha pasado la mitad de ese tiempo.
+    pausas_sin_relevo: Sequence[Mapping[str, int]] = ()
+    pausa_sin_relevo_s: float = 0.0
     # Cierre en el que la planta se vacía y no admite piezas.
     pausa_calendario: tuple[float, float] | None = None
     # La admisión para con esta antelación para que la planta cierre ya vacía.
@@ -308,6 +312,7 @@ _DE_MANUTENCION = (
 )
 _DE_TURNOS = (
     "bajas_turnos",
+    "pausas_sin_relevo",
     "pausa_calendario",
     "antelacion_cierre_s",
     "interrupcion_suministro",
@@ -684,6 +689,8 @@ def _validar_turnos(rutas, parque, o: Opciones) -> None:
         all(list(c) == sorted(c) for c in (o.interrupcion_suministro or {}).values()),
         "Los cortes de suministro deben ir ordenados por inicio",
     )
+    pausas = max((n for t in o.pausas_sin_relevo for n in t.values()), default=0)
+    _exigir((pausas + 0.5) * o.pausa_sin_relevo_s <= o.turno_s, "las pausas sin relevo no caben en el turno")
     frecuencias = [a.cada for lista in o.auditorias.values() for a in lista]
     frecuencias += [r.cada for r in o.retornos_calidad]
     _exigir(
@@ -1030,10 +1037,13 @@ class _Caso:
         datos += [(o.tecnicos or {}).get(t, 0) for t in TECNICOS]
         for orden in ORDEN_TECNICOS.values():
             datos += _lista(map(TECNICOS.index, orden))
-        datos.append(len(o.bajas_turnos))
-        for bajas in o.bajas_turnos:
+        datos += [o.pausa_sin_relevo_s, len(o.bajas_turnos)]
+        for bajas, pausas in zip(
+            o.bajas_turnos, o.pausas_sin_relevo or [{}] * len(o.bajas_turnos), strict=True
+        ):
             datos += _lista(bajas.get(g, 0) for g in self.grupo)
             datos += _lista(bajas.get(t, 0) for t in TECNICOS)
+            datos += _lista(pausas.get(g, 0) for g in self.grupo)
         datos.append(len(o.paradas_fijadas))
         for recurso, unidad, inicio_s, parada_s, *preventiva in o.paradas_fijadas:
             datos += [

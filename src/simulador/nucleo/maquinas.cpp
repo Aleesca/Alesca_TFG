@@ -108,6 +108,7 @@ bool Motor::ejecutar(const Evento& e) {
         case Accion::RETORNAR: retornar(e.a); break;
         case Accion::INICIAR_SOLAPE: iniciar_solape(); break;
         case Accion::EMPEZAR_TURNO: empezar_turno(ahora); break;
+        case Accion::ESCALONAR_PAUSAS: escalonar_pausas(e.a, e.b); break;
         case Accion::REVISAR_PAUSA: revisar_pausa(); break;
         case Accion::PEDIR_PREVENTIVO:
             bloques_preventivos.push_back(duracion_bloque_preventivo);

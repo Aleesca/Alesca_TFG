@@ -25,6 +25,7 @@ from functools import partial
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
 import dimensionar_ajuste_minimo as ajuste
+import dimensionar_relevistas as relevistas
 import ensayar_fase2_huecos as fase2
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_personal_ciguenal as personal
@@ -51,9 +52,7 @@ EMERGENCIAS = ("TAP03_48h_con_CUL03", "OP20_cambio_8h", "preformas_2x48h", "cort
 def cota_semanal_h() -> float:
     """Pérdida anual máxima de una familia en las paradas de fin de semana y festivos, a la décima."""
     registro = datos.load(parada.DESTINO)
-    limite = registro["paradas"]["limite_por_parada_min"]
-    # Lo que no admite el margen de cada parada es la pérdida que ya le supone cerrar.
-    perdida_min = max(limite - f["precalentamiento_admisible_min"] for f in registro["familias"].values())
+    perdida_min = max(f["perdida_total_min"] for f in registro["familias"].values())
     return round(registro["paradas"]["numero_sin_agosto"] * perdida_min / 60, 1)
 
 
@@ -112,18 +111,23 @@ def bajas_turnos(zonas, semilla, *, crn_por_rol=False) -> list[dict]:
     """
     with personal.reparto(zonas):
         titulares, ausencia = personal.cuadrante_titulares()
+        ensayo = ensayo_ausencias(zonas)
         generar = prog._preparar_generador(
-            titulares,
-            prog.construir_calendario_anual_2025(),
-            ensayo_ausencias(zonas),
-            exigir_termica=True,
+            titulares, prog.construir_calendario_anual_2025(), ensayo, exigir_termica=True
         )
         rng = (
             {rol: random.Random(f"{semilla}:{rol}") for rol in prog.DESGLOSE_PUESTOS_ROL}
             if crn_por_rol
             else random.Random(semilla)
         )
-        return list(generar(ausencia, rng))
+        return list(
+            relevistas.cubrir_puestos_ciguenal(
+                generar(ausencia, rng),
+                ensayo["tolerancia_individual_bajas"],
+                ausencia,
+                random.Random(f"{semilla}:relevistas"),
+            )
+        )
 
 
 def comprobar_emparejamiento(semilla) -> dict:
@@ -163,8 +167,7 @@ def paradas_emergencia(emergencia, parque) -> dict:
         perdidas = reposicion.horas_perdidas(AVERIA_TAP03_H, reposicion.lavado_tapa_en_cul03())
         averia = {"maquina": "TAP03", "instante": "mitad", "duracion_h": perdidas}
     elif emergencia == "OP20_cambio_8h":
-        cambio = next(c for c in fase2.CASOS_OP20_RES if c["nombre"] == "cambio_8h")
-        averia = {"maquina": "OP20", **cambio}
+        averia = {"maquina": "OP20", **fase2.CAMBIO_OP20_RES}
     elif emergencia == "corte_electrico_1h":
         pausa = ajuste.cierre._calendario_anual()["pausa_calendario_s"]
         inicio = piloto.aplicar_pausa(fase2.INSTANTES_H["mitad"] * 3600.0, pausa)

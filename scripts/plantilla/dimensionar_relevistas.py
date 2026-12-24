@@ -25,6 +25,8 @@ VIAJE = 2
 VIAJE_TITULAR = 4
 ENTREGA = 2
 FIJO = 2 * (VIAJE + ENTREGA + VIAJE_TITULAR)
+# Lo que un titular falta de su puesto por turno: sus pausas y el camino de ida y vuelta.
+AUSENCIA_PAUSA_MIN = PAUSA_TOTAL + len(PAUSAS) * 2 * VIAJE_TITULAR
 DESFASES_RELEVISTAS = (-56, -48, -40, 40, 48, 56)
 REPLICAS = 100
 SEMILLA = 202604
@@ -166,6 +168,44 @@ def recorridos(titulares, holguras):
 def grupo_relevo(zona):
     """Grupo de relevistas que cubre una zona de cigüeñal."""
     return "cig_op30_50_90_100" if zona in RELEVO_COMUN_CIG else zona.lower()
+
+
+def cubrir_puestos_ciguenal(turnos, tolerancia, ausencia, rng):
+    """Al empezar el turno, los relevistas presentes de cada zona ocupan los puestos que le faltan.
+
+    Solo entran si las bajas que quedan tras las reservas y las cesiones superan la ``tolerancia`` de
+    la zona: por debajo, la línea aguanta y se conservan los relevos. Las pausas de los presentes a
+    quienes no llegan los relevistas restantes se toman por turnos, sin nadie en el puesto. Se
+    supone que quien releva falta con la misma tasa ``ausencia`` y que no acude su reserva.
+    """
+    grupos = {}
+    for zona in diseno.ZONAS_CIG:
+        grupos.setdefault(grupo_relevo(zona), []).append(zona)
+    # En el grupo común va antes la zona de una sola persona, que sin ella se para.
+    grupos = [sorted(zonas, key=diseno.DOTACION.get) for zonas in grupos.values()]
+    cap = capacidad(PAUSAS)
+    for turno in turnos:
+        bajas, pausas = dict(turno["bajas_con_polivalencia"]), {}
+        for zonas in grupos:
+            plantilla = math.ceil(sum(diseno.DOTACION[z] for z in zonas) / cap)
+            presentes = libres = sum(rng.random() >= ausencia for _ in range(plantilla))
+            for z in zonas:
+                ocupados = min(libres, max(0, bajas.get(z, 0) - tolerancia[z]))
+                if ocupados:
+                    bajas[z] -= ocupados
+                    libres -= ocupados
+            if libres == presentes:
+                continue
+            relevados = cap * libres
+            for z in zonas:
+                personas = diseno.DOTACION[z] - bajas.get(z, 0)
+                pausas[z] = max(0, personas - relevados)
+                relevados = max(0, relevados - personas)
+        yield {
+            **turno,
+            "bajas_con_polivalencia": {g: n for g, n in bajas.items() if n},
+            "pausas_sin_relevo": {z: n for z, n in pausas.items() if n},
+        }
 
 
 def grupos_base(roles):

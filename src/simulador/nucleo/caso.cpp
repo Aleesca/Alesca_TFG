@@ -231,10 +231,12 @@ void Motor::leer_calendario(Lector& c) {
     bloques_turno = c.entero();
     for (int& libres_ : tecnicos_libres) libres_ = c.entero();
     for (vector<int>& orden : orden_tecnicos) orden = c.enteros();
+    pausa_sin_relevo = c.real();
     turnos.resize(static_cast<size_t>(c.entero()));
     for (Turno& t : turnos) {
         t.bajas_grupo = c.enteros();
         t.bajas_tecnicos = c.enteros();
+        t.pausas_grupo = c.enteros();
     }
     paradas_fijadas.resize(static_cast<size_t>(c.entero()));
     for (ParadaFijada& p : paradas_fijadas) {

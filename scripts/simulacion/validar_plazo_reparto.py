@@ -1,11 +1,14 @@
 """Funciones auxiliares para contrastar plazo y espacio del reparto."""
 
 import math
+import random
+from functools import cache
 
 import almacen_datos as datos
 import cuadrante_anual as cuadrante
 import dimensionar_ajuste_minimo as ajuste
 import dimensionar_intralogistica as logistica
+import dimensionar_relevistas as relevistas
 import programacion_turnos as prog
 import reparto as diseno
 from simulador import planta
@@ -33,11 +36,33 @@ def espacio():
     }
 
 
-def bajas_turnos(semilla, **escenario):
+@cache
+def _cuadrante():
+    """Generador de bajas del cuadrante elegido, su tasa y lo que tolera cada zona."""
     cal = prog.construir_calendario_anual_2025()
     cuad = cuadrante.construir_cuadrante_escenario(ESCENARIO, cal)
-    tasa = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{ESCENARIO}/ausencia")
-    return list(prog.generar_bajas_por_turno(cuad, cal, tasa, semilla=semilla, **escenario))
+    ensayo = prog.ensayo_ausencias()
+    return (
+        prog._preparar_generador(cuad, cal, ensayo),
+        datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{ESCENARIO}/ausencia"),
+        ensayo["tolerancia_individual_bajas"],
+    )
+
+
+def tolerancia_bajas():
+    """Personas que pueden faltar en cada zona sin bajar de la admisión."""
+    return _cuadrante()[2]
+
+
+def bajas_turnos(semilla, **escenario):
+    """Bajas de cada turno tras las reservas, las cesiones y los relevistas de cigüeñal.
+
+    Los relevistas se sortean aparte para no desplazar el sorteo de los titulares.
+    """
+    generar, tasa, tolerancia = _cuadrante()
+    turnos = generar(tasa, random.Random(semilla), **escenario)
+    rng = random.Random(f"{semilla}:relevistas")
+    return list(relevistas.cubrir_puestos_ciguenal(turnos, tolerancia, tasa, rng))
 
 
 def comprobar_espacio(pico, capacidad):
@@ -45,7 +70,7 @@ def comprobar_espacio(pico, capacidad):
     piezas = capacidad["piezas_por_bastidor"]
     cola_bastidores = math.ceil(pico / piezas)
     return {
-        "cabe_alm_ent": pico <= capacidad["neto_piezas"],
+        "cabe_culata_alm_ent": pico <= capacidad["neto_piezas"],
         "espera_bastidores": cola_bastidores,
         "max_otros_bastidores": capacidad["huecos_netos"] - cola_bastidores,
     }

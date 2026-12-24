@@ -202,6 +202,28 @@ def test_la_baja_de_un_grupo_no_la_suple_otro(baja, esperado):
     assert fines(res) == esperado
 
 
+def test_la_pausa_sin_relevo_quita_a_la_persona_solo_mientras_dura():
+    def correr(pausas):
+        return fines(
+            simular_turnos(
+                {"CUL": (paso("a", 10),)},
+                {"a": 1},
+                [motor.Llegadas("CUL", 1, 0, inicio_s=600)],
+                dotacion={"CUL": 1},
+                grupo_por_recurso={"a": "CUL"},
+                bajas_turnos=[{}],
+                pausas_sin_relevo=[{"CUL": pausas}],
+                pausa_sin_relevo_s=1000,
+                ventana=(0, TURNO_S),
+            )
+        )
+
+    assert correr(0) == [610]
+    # Falta de los 500 a los 1500 s y, si hay dos pausas, hasta los 2500 s.
+    assert correr(1) == [1510]
+    assert correr(2) == [2510]
+
+
 def test_averia_en_desplazamiento_reanuda_la_fase_manual_entera():
     res = simular_turnos(
         {"CUL": (paso("a", 10), paso("b", 10))},
