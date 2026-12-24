@@ -142,15 +142,15 @@ def parque_estatico_maquinas(caso: dict, disponibilidad_maquina: float) -> dict[
 
 
 def parques_comerciales_dedicados(caso: dict) -> dict[str, dict[str, int]]:
-    """Define la matriz de parques dedicados: U-45-COM y sensibilidades."""
-    u45 = planta.parque_u45(caso)
+    """Define la matriz de parques dedicados: el instalado y sus sensibilidades."""
+    instalado = planta.parque_instalado(caso)
     return {
-        "U45_COM": u45,
-        "U45_COM_OP20_2": {**u45, "torno_pistas_OP20": 2},
-        "U45_COM_TAP01_6": {**u45, "centro_tapa": 6},
-        "U44_COM_CULA_18": {**u45, "CUL-01-A": 18},
+        "U45_COM": instalado,
+        "U45_COM_OP20_2": {**instalado, "torno_pistas_OP20": 2},
+        "U45_COM_TAP01_6": {**instalado, "centro_tapa": 6},
+        "U44_COM_CULA_18": {**instalado, "CUL-01-A": 18},
         "U42_compacto": {
-            **u45,
+            **instalado,
             "CUL-01-BRUTO": 7,
             "CUL-01-A": 18,
             "CUL-01-CIERRES": 17,
@@ -171,7 +171,7 @@ def _wip_max_buffer(intervalos: dict, familia: str, op_prev: str, op_next: str) 
     return max(accumulate((delta for _, delta in sorted(eventos)), initial=0))
 
 
-def _politica_u45_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
+def _politica_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
     """Construye la política estocástica con LeyFallo operativa solo en máquinas."""
     if esc["mttf_op_s"] is None:
         return Politica(cv_proceso=esc["cv_proceso"], mantenedores=MANTENEDORES)
@@ -397,7 +397,7 @@ def _evaluar_matriz_parques(
                 rutas,
                 parque,
                 llegadas,
-                politica=_politica_u45_disponibilidad(parque, esc),
+                politica=_politica_disponibilidad(parque, esc),
                 semilla=semilla,
                 replicas=esc["replicas"],
                 comprobar=esc["id"] == "R0_nominal",
@@ -526,7 +526,7 @@ def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
         "criterio": (
             "Retirar 0,85 como disponibilidad de máquina, simular sobre reloj nominal de "
             "entradas (66,9081 s/entrada) con LeyFallo en reloj operativo (busy-time, "
-            "VDI 3423) y validar la línea base comercial dedicada U-45-COM (116 puestos, "
+            "VDI 3423) y validar la línea base comercial dedicada (116 puestos, "
             "con CUL-04 manual=12 y TAP-01 E1) frente a sus sensibilidades."
         ),
         "parametros_comunes": {
@@ -585,14 +585,14 @@ def ejecutar_contraste_largo(
     *,
     procesos: int = 1,
 ) -> dict:
-    """Ejecuta la campaña larga de 18.000 entradas/familia sobre U-45-COM (sin personal)."""
+    """Ejecuta la campaña larga de 18.000 entradas/familia (sin personal)."""
     caso = det.construir_referencia()
     rutas_com = planta.rutas_dedicadas(caso)
-    u45 = planta.parque_u45(caso)
+    instalado = planta.parque_instalado(caso)
     llegadas, cortes_idx, cortes_s = programa_largo(piezas_por_familia)
 
     # Comprobación exacta de R0 frente al motor determinista con las mismas entradas.
-    det_r0 = det.simular(rutas_com, u45, llegadas, comprobar=False)
+    det_r0 = det.simular(rutas_com, instalado, llegadas, comprobar=False)
 
     escenarios_out = {}
     for esc in ESCENARIOS_DISPONIBILIDAD:
@@ -600,9 +600,9 @@ def ejecutar_contraste_largo(
         correr = partial(
             correr_replicas_largas,
             rutas_com,
-            u45,
+            instalado,
             llegadas,
-            _politica_u45_disponibilidad(u45, esc),
+            _politica_disponibilidad(instalado, esc),
             semilla,
             procesos=procesos,
             medir_memoria=esc_id in ("R0_nominal", "A950_estres"),
@@ -668,14 +668,14 @@ def ejecutar_contraste_largo(
         "estado": "contraste_estocastico_disponibilidad_campana_larga_18000",
         "alcance": (
             "Campaña Monte Carlo continua de 18.000 entradas por familia (54.000 totales, "
-            "334,54 h de llegadas sobre reloj continuo de apertura) para U-45-COM (116 puestos "
+            "334,54 h de llegadas sobre reloj continuo de apertura) para el parque instalado (116 puestos "
             "base) sin contención de personal directo, con tres mantenedores y LeyFallo en "
             "reloj operativo (preempt-resume). Quedan fuera turnos/relevos, manutención física, "
             "simulación anual y montaje de motor."
         ),
         "parque_nombre": "U45_COM",
-        "total_puestos": sum(u45.values()),
-        "parque": u45,
+        "total_puestos": sum(instalado.values()),
+        "parque": instalado,
         "parametros_comunes": {
             "piezas_por_familia": piezas_por_familia,
             "piezas_totales": piezas_por_familia * len(det.FAMILIAS),

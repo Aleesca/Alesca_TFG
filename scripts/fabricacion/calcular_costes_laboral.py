@@ -4,11 +4,11 @@ import math
 from pathlib import Path
 
 import almacen_datos as datos
-from cuadrante_anual_u45 import personas_por_turnos_enteros
-from reparto_u45 import PUESTOS_DIRECTOS
+from cuadrante_anual import personas_por_turnos_enteros
+from reparto import PUESTOS_DIRECTOS
 
 ROOT = Path(__file__).resolve().parents[2]
-COBERTURA = ROOT / "data/fabricacion/resultados/cobertura-turno-u45.json"
+COBERTURA = ROOT / "data/fabricacion/resultados/cobertura-turno.json"
 DIMENSIONADO = ROOT / "data/fabricacion/resultados/dimensionado-plantilla.json"
 RENDIMIENTO = ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
 DESTINO = ROOT / "data/costes/resultados/costes-laboral-v300000.json"

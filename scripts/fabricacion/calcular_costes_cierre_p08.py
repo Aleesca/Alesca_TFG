@@ -18,14 +18,14 @@ import calcular_costes_cierre_plazo as cierre
 import calcular_costes_complementarios as complementos
 import calcular_costes_estanterias_manutencion as equipos
 import calcular_costes_laboral as laboral
-import comprobar_mandos_u45 as mandos
+import comprobar_mandos as mandos
 import conciliar_dotacion_p07 as dotacion_nomina
-import conciliar_estructura_u45 as estructura
-import costes_manutencion_u45 as manutencion
-import cuadrante_anual_u45 as cuadrante
-import dimensionar_relevistas_u45 as relevos
-import estructura_ingenieria_u45 as ingenieria
-import estructura_servicios_u45 as servicios
+import conciliar_estructura as estructura
+import costes_manutencion as manutencion
+import cuadrante_anual as cuadrante
+import dimensionar_relevistas as relevos
+import estructura_ingenieria as ingenieria
+import estructura_servicios as servicios
 import valorar_dotacion_p07 as dotacion
 
 DESTINO = ROOT / "data/costes/resultados/costes-cierre-p08-v300000.json"

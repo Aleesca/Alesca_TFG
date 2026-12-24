@@ -412,7 +412,7 @@ def calcular(config, almacenamiento):
             "incremento_minimo_sobre_antiguo_holgado_m2": round(
                 stock_ref["superficie_m2"] - previous_stock["superficie_estandar_m2"], 2
             ),
-            "limite": "El subtotal pertenece al cribado preliminar. La distribución de existencias, los muelles y el crecimiento de referencia se estudian en los encajes de U-45-COM.",
+            "limite": "El subtotal pertenece al cribado preliminar. La distribución de existencias, los muelles y el crecimiento de referencia se estudian en los encajes comerciales.",
         },
         "plantillas_distribucion": {
             **config["plantilla_distribucion"],

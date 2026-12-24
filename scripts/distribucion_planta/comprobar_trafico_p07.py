@@ -1,18 +1,19 @@
-"""Cribado espacial y de coincidencia de rutas de U-45-COM, no simulación dinámica."""
+"""Cribado espacial y de coincidencia de rutas, no simulación dinámica."""
 
 import json
 import sys
 from pathlib import Path
 
 import almacen_datos as datos
+import distribucion_elegida
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/simulacion"))
-import dimensionar_intralogistica_u45 as motor  # noqa: E402
+import dimensionar_intralogistica as motor  # noqa: E402
 
 RESULTADOS = ROOT / "data/distribucion-planta/resultados"
 INTRALOGISTICA = (
-    ROOT / "data/fabricacion/resultados/intralogistica-automatizada-u45.json"
+    ROOT / "data/fabricacion/resultados/intralogistica-automatizada.json"
 )
 BANDA_PEATONAL_M = 1.2
 CUNAS_VACIAS_M2 = 9.6
@@ -22,10 +23,10 @@ CARGADOR_MIR_PROFUNDIDAD_M = 4.6
 
 def calcular():
     encaje = datos.load(RESULTADOS / "encaje-comercial.json")
-    layout = encaje["layouts"]["U-45"]["layout"]
+    layout = distribucion_elegida.cargar(encaje)["layout"]
     por_id = {e["id"]: e for e in layout["elementos"]}
     flota = datos.load(INTRALOGISTICA)
-    flujos = flota["desglose_cargas_y_flujos_u45"]["flujos_od_medidos"]
+    flujos = flota["desglose_cargas_y_flujos"]["flujos_od_medidos"]
     cruces = motor._mapear_cruces_por_flujo(encaje, flujos)
     graph, ports, _, points, _, _ = motor._construir_grafo_detalle(layout)
     grupos = {
@@ -36,15 +37,15 @@ def calcular():
     }
     tramos = {}
     conflictos = {
-        c["id"]: {} for c in encaje["layouts"]["U-45"]["cruces_catalogados"]["cruces"]
+        c["id"]: {} for c in distribucion_elegida.cargar(encaje)["cruces_catalogados"]["cruces"]
     }
     for f in flujos:
         fid = f["id"]
         grupo = next((g for g, ids in grupos.items() if fid in ids), None)
         if grupo is None:
             continue
-        origen = motor._mapear_nodo_u45(f["origen"], True, fid)
-        destino = motor._mapear_nodo_u45(f["destino"], False, fid)
+        origen = motor._mapear_nodo(f["origen"], True, fid)
+        destino = motor._mapear_nodo(f["destino"], False, fid)
         if origen not in ports or destino not in ports:
             continue
         ruta = motor._trazar_ruta_corta(graph, ports, points, origen, destino)
@@ -80,7 +81,7 @@ def calcular():
         if p == "BR-AL1N":
             anchos[p]["cribado_t300_paso_m"] = round(ancho - 0.60, 2)
     base = por_id["BASE-MAN-CUL"]["superficie_m2"]
-    almacenes = flota["desglose_cargas_y_flujos_u45"]["almacenes_5n"]
+    almacenes = flota["desglose_cargas_y_flujos"]["almacenes_5n"]
     zonas_pd = {
         nombre: almacenes[clave]
         for nombre, clave in (("ENT", "alm_ent"), ("PT", "alm_pt"))

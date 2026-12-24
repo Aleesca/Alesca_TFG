@@ -10,11 +10,11 @@ for carpeta in ("infra", "plantilla", "fabricacion"):
     sys.path.insert(0, str(ROOT / carpeta))
 import almacen_datos as datos
 import calcular_aparcamiento_operativo as parking
-import comprobar_mandos_u45 as mandos_u45
-import costes_manutencion_u45 as manutencion
-import dimensionar_relevistas_u45 as rel
-import estructura_ingenieria_u45 as ingenieria
-import estructura_servicios_u45 as servicios
+import comprobar_mandos as mandos_mod
+import costes_manutencion as manutencion
+import dimensionar_relevistas as rel
+import estructura_ingenieria as ingenieria
+import estructura_servicios as servicios
 import validar_sup08 as sup
 
 
@@ -104,7 +104,7 @@ def calcular():
     oficina = ing + s["puestos_oficina_propios"]
     limpieza = servicios.calcular()["limpieza"]
     opciones = manutencion.calcular()["casos"]
-    nominas_mando = mandos_u45.calcular()["opciones"]
+    nominas_mando = mandos_mod.calcular()["opciones"]
     cuadro = datos.load(
         p02["base_nomina"]["clave"].split("#")[0],
         pointer=p02["base_nomina"]["clave"].split("#")[1],

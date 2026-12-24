@@ -36,15 +36,15 @@ de operación. Los resultados están en el [almacén SQLite](almacen-datos.md), 
 | Recuento de puestos | [`calcular_recuento_puestos.py`](../scripts/fabricacion/calcular_recuento_puestos.py) | `fab/recuento-puestos.json` |
 | Balance de tapa | [`calcular_balance_tapa.py`](../scripts/fabricacion/calcular_balance_tapa.py) | `fab/balance-tapa.json` |
 | Aforos, aparatos y relevo de `SUP-08` | [`validar_sup08.py`](../scripts/distribucion_planta/validar_sup08.py) | `dp/validacion-sup08.json` |
-| Comedor, duchas, taquillas y aparcamiento | [`resolver_bloque_d_u45.py`](../scripts/distribucion_planta/resolver_bloque_d_u45.py) | `dp/bloque-d-sup08-u45.json` |
+| Comedor, duchas, taquillas y aparcamiento | [`resolver_bloque_d.py`](../scripts/distribucion_planta/resolver_bloque_d.py) | `dp/bloque-d-sup08.json` |
 | Presencia con la plantilla ampliada | [`contrastar_presencia_p07.py`](../scripts/distribucion_planta/contrastar_presencia_p07.py) y [`redistribuir_sup08_p07.py`](../scripts/distribucion_planta/redistribuir_sup08_p07.py) | Salida del script |
-| Reservas de manutención | [`comprobar_reservas_u45.py`](../scripts/distribucion_planta/comprobar_reservas_u45.py) | `dp/reservas-u45.json` |
-| Muelles | [`dimensionar_muelles_des_u45.py`](../scripts/simulacion/dimensionar_muelles_des_u45.py) | `dp/dimensionado-muelles-des-u45.json` |
-| Maniobras de camiones | [`comprobar_maniobras_u45.py`](../scripts/distribucion_planta/comprobar_maniobras_u45.py) | Salida del script |
-| Reposición de preformas | [`comprobar_reposicion_u45.py`](../scripts/simulacion/comprobar_reposicion_u45.py) | `fab/reposicion-consumo-real-u45.json` y `fab/reposicion-colas-criticas-u45.json` |
-| Traslado de vacíos a `ALM-PT` | [`evaluar_traslado_vacios_alm_pt_u45.py`](../scripts/simulacion/evaluar_traslado_vacios_alm_pt_u45.py) | `fab/traslado-vacios-alm-pt-u45.json` |
-| Salvaguardas de retráctiles | [`comprobar_salvaguardas_retractiles_u45.py`](../scripts/simulacion/comprobar_salvaguardas_retractiles_u45.py) | `fab/salvaguardas-retractiles-u45.json` |
-| Replanteo de `OP-IN` | [`replantear_op_in_u45.py`](../scripts/distribucion_planta/replantear_op_in_u45.py) | `dp/replanteo-op-in-u45.json` |
+| Reservas de manutención | [`comprobar_reservas.py`](../scripts/distribucion_planta/comprobar_reservas.py) | `dp/reservas.json` |
+| Muelles | [`dimensionar_muelles_des.py`](../scripts/simulacion/dimensionar_muelles_des.py) | `dp/dimensionado-muelles-des.json` |
+| Maniobras de camiones | [`comprobar_maniobras.py`](../scripts/distribucion_planta/comprobar_maniobras.py) | Salida del script |
+| Reposición de preformas | [`comprobar_reposicion.py`](../scripts/simulacion/comprobar_reposicion.py) | `fab/reposicion-consumo-real.json` y `fab/reposicion-colas-criticas.json` |
+| Traslado de vacíos a `ALM-PT` | [`evaluar_traslado_vacios_alm_pt.py`](../scripts/simulacion/evaluar_traslado_vacios_alm_pt.py) | `fab/traslado-vacios-alm-pt.json` |
+| Salvaguardas de retráctiles | [`comprobar_salvaguardas_retractiles.py`](../scripts/simulacion/comprobar_salvaguardas_retractiles.py) | `fab/salvaguardas-retractiles.json` |
+| Replanteo de `OP-IN` | [`replantear_op_in.py`](../scripts/distribucion_planta/replantear_op_in.py) | `dp/replanteo-op-in.json` |
 | Reparto local de culata | [`simular_reparto_local_culata.py`](../scripts/simulacion/simular_reparto_local_culata.py) | `dp/reparto-local-culata.json` |
 | Parada en `CUL-A` | [`contrastar_parada_cul_a.py`](../scripts/simulacion/contrastar_parada_cul_a.py) | `dp/parada-cul-a.json` |
 | Laboratorio `SUP-03` | [`analizar_metodo_humano_sup03.py`](../scripts/plantilla/analizar_metodo_humano_sup03.py) | `fab/metodo-humano-sup03.json` |
@@ -322,8 +322,8 @@ sanitario inferior.
 
 En `comedor`, dos servicios de 84 plazas no bastan para una comida por persona de
 taller, limpieza y oficinas, ni en operación ni en arranque. La
-[resolución del Bloque D](../scripts/distribucion_planta/resolver_bloque_d_u45.py)
-(`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/comedor`)
+[resolución del Bloque D](../scripts/distribucion_planta/resolver_bloque_d.py)
+(`data/distribucion-planta/resultados/bloque-d-sup08.json#/comedor`)
 construye la **línea temporal continua minuto a minuto (`06:00–18:00`)**
 combinando las pausas `10+20+10` de los turnos de **mañana y tarde** (sin
 reiniciar el índice de relevistas de manutención) y las llegadas individuales
@@ -351,12 +351,12 @@ Eran medidas excepcionales. Aquí se comparan la entrega simultánea, los
 cuatro grupos iniciales y ocho cada diez minutos de −35 a +35. Estos grupos
 son de cambio de turno y no sustituyen a los relevistas de pausa. Los
 relevistas entran desfasados de −56 a +56 min
-(`relevistas-pausa-u45.json#/zonas_separadas/hipotesis/desfases_relevistas_min`).
+(`relevistas-pausa.json#/zonas_separadas/hipotesis/desfases_relevistas_min`).
 En el paso inicial de diez minutos (`−35` a `+35`), el primer y el último grupo
 titular chocaban con los relevistas y la punta de duchas superaba las `16`. Al
 **reespaciar los ocho grupos a `−28..+28` (paso `8 min`)** con las competencias y
 entregas presenciales repartidas
-(`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/duchas_y_taquillas`),
+(`data/distribucion-planta/resultados/bloque-d-sup08.json#/duchas_y_taquillas`),
 se evita el solape con los relevistas, la punta de duchas queda por debajo de las
 `16` y no hay cola de vestuario. Con reparto `70H/30M` queda una espera corta para
 los hombres; solo un reparto de **diez grupos** (`−65, −31..+32, +65`) la elimina
@@ -425,7 +425,7 @@ duchas) cabe en las `273` plazas, en operación y en arranque.
 visitas simultáneas como requisito de obra por la **comprobación minuto a
 minuto con ocho grupos de cambio de turno, relevistas desfasados, cola real de
 duchas (`70/30`) y visitas separadas de la franja `13:30–14:30`**
-(`data/distribucion-planta/resultados/bloque-d-sup08-u45.json#/aparcamiento`).
+(`data/distribucion-planta/resultados/bloque-d-sup08.json#/aparcamiento`).
 La regla estática no cabía en las `273` plazas y solo se
 activa como contingencia si la parcela o el planeamiento la exigen
 urbanísticamente o si se pierde el control de citas de visitas. La consulta en
@@ -453,8 +453,8 @@ El [contraste de manutención](intralogistica-automatizada.md#encaje-de-la-manut
 mantiene los recorridos. El balance social no libera suelo de taller para
 aparcar vehículos o montar cargadores.
 
-**Reservas de manutención.** La [comprobación geométrica](../scripts/distribucion_planta/comprobar_reservas_u45.py)
-(`data/distribucion-planta/resultados/reservas-u45.json`) busca en el suelo libre
+**Reservas de manutención.** La [comprobación geométrica](../scripts/distribucion_planta/comprobar_reservas.py)
+(`data/distribucion-planta/resultados/reservas.json`) busca en el suelo libre
 de U-45 módulos de 4,0 × 4,6 m con frente a un pasillo vehicular y a 3 m de
 corredores y cruces peatonales. Cubren todas las necesidades (reserva y cargador
 de cada una de las cinco subflotas, más el rescate de P06) **evitando asignar
@@ -612,25 +612,25 @@ reserva posiciones de protección y de ciclo en `ALM-ENT`. Una entrega completa 
 `26` bastidores no cabe en los `24 m²` de `Q-REC-AL` y exige comprobar lotes
 pendientes o retener en origen.
 
-**La reposición cabe en el almacén.** El [balance de reposición](../scripts/simulacion/comprobar_reposicion_u45.py)
+**La reposición cabe en el almacén.** El [balance de reposición](../scripts/simulacion/comprobar_reposicion.py)
 sigue los bastidores minuto a minuto durante los doce años del
 [contraste anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 con cobertura continua. Repone el consumo real de la primera máquina
-(`reposicion-consumo-real-u45.json`).
-Cruza las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py),
+(`reposicion-consumo-real.json`).
+Cruza las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles.py),
 los servicios de muelle con `2 IN + 2 OUT` y la cola registrada cada hora.
 La resolución horaria toma el máximo de cada hora. Las tres preformas comparten
 los huecos de `ALM-ENT` menos cuatro de transferencia y los vacíos de terminado.
 El traslado posterior de esos vacíos a `ALM-PT` se trata más abajo.
 
 La cola no es solo de culata: también la hay de cigüeñal en `ALM-ENT` entre `OP-10`
-y `OP-20` (`reposicion-consumo-real-u45.json#/cola_max_bastidores`). Mientras una
+y `OP-20` (`reposicion-consumo-real.json#/cola_max_bastidores`). Mientras una
 pieza espera, su bastidor sigue lleno y ocupa su posición. Como esa cola cuenta
 como existencia, los pedidos bajan cuando crece y no se suma al nivel
 (`#/plan`). Se usan las 24 réplicas del DES de muelles.
 
 Los casos de cortes y averías que siguen salen de
-`reposicion-colas-criticas-u45.json`, que usa las tres semillas de menos margen e
+`reposicion-colas-criticas.json`, que usa las tres semillas de menos margen e
 incluye la espera de tapa ante `TAP-01`. Son colas más desfavorables que las de los
 doce años. La tapa y el cigüeñal liberados pueden bajar de la protección de una
 jornada, sin dejar la línea parada.
@@ -783,7 +783,7 @@ excluye las urgencias.
   vacíos) en proporción a los bastidores que pasan de 22, y cuenta
   siempre ese añadido al ritmo de `S4`, un `15 %` más lento. El uso de los tres
   conductores residuales en `S4` está en
-  `conductores-residuales-u45.json#/escenarios/S4_estres_combinado/recuperacion_26_bastidores`.
+  `conductores-residuales.json#/escenarios/S4_estres_combinado/recuperacion_26_bastidores`.
 
 Si el transportista no acepta los 26, la alternativa es un viaje urgente
 adicional tras cada cancelación, que no está ensayado.
@@ -820,8 +820,8 @@ asigna la devolución a quien tenga a su cargo el transporte, así que se
 incluye en ese contrato. El balance no ensaya viajes sin retirada.
 
 **Traslado de vacíos de terminado a `ALM-PT` (recalculado tras la prueba conjunta).**
-[`evaluar_traslado_vacios_alm_pt_u45.py`](../scripts/simulacion/evaluar_traslado_vacios_alm_pt_u45.py)
-(`data/fabricacion/resultados/traslado-vacios-alm-pt-u45.json`, claves `/alm_pt`,
+[`evaluar_traslado_vacios_alm_pt.py`](../scripts/simulacion/evaluar_traslado_vacios_alm_pt.py)
+(`data/fabricacion/resultados/traslado-vacios-alm-pt.json`, claves `/alm_pt`,
 `/reposicion` y `/retractiles`) evalúa trasladar los bastidores vacíos de
 terminado desde `ALM-ENT`, donde apenas quedaban posiciones libres, a una zona
 físicamente separada de `ALM-PT`, sobre las tres semillas de
@@ -870,10 +870,10 @@ de envíos firmes:
      **Cada camión se lleva todos los vacíos listos que le caben, hasta `26`,
      aunque traiga menos llenos**, y así debe figurar en el contrato. Con esa regla
      los vacíos solo superan el carril en `S4` en momentos puntuales, al vaciarse la
-     cola de una avería (`salvaguardas-retractiles-u45.json#/reserva_adoptada_s4/vacios_en_suelo_max`).
+     cola de una avería (`salvaguardas-retractiles.json#/reserva_adoptada_s4/vacios_en_suelo_max`).
      El exceso va a huecos `5N`, que el balance de `ALM-ENT` ya cuenta como ocupados.
-     El [replanteo](../scripts/distribucion_planta/replantear_op_in_u45.py)
-     (`replanteo-op-in-u45.json`) **cabe a `1` altura en los `504 m²`**: `56`
+     El [replanteo](../scripts/distribucion_planta/replantear_op_in.py)
+     (`replanteo-op-in.json`) **cabe a `1` altura en los `504 m²`**: `56`
      posiciones para los dos frentes de `26` llenos, posiciones de vacíos por encima
      de las previstas con un camión `90 min` tarde, puestos de inspección y
      dañados y paso peatonal de `1,20 m` al norte. El
@@ -905,7 +905,7 @@ de envíos firmes:
      ([ficha, p. 7](https://www.konicaminolta.com.au/wp-content/uploads/2025/06/MiR1200-Pallet-Jack-Specifications-2.101.pdf#page=7)).
      Con sus separaciones cabrían los vacíos de un camión `90 min`
      tarde, pero el pasillo central sería insuficiente para la contrapesada
-     (`replanteo-op-in-u45.json#/con_separaciones_del_mir1200`). La
+     (`replanteo-op-in.json#/con_separaciones_del_mir1200`). La
      [Linde E14–E20, 2025](https://www.linde-mh.com/media/Datasheets/EN_ds_e14_e20_1251_en_b_0825_view.pdf)
      mide `1,09–1,16 m` de ancho y necesita `3,31–3,54 m` de pasillo con palé de `1,2 × 0,8 m`
      tomado a lo largo, unos `3 cm` más con el bastidor de `1,0 m`, así que cabe en los `3,8 m`. Dentro de una
@@ -916,8 +916,8 @@ de envíos firmes:
   2. *Contingencia en cortes de `24–48 h`:* los vacíos sin recogida
      llenan lo que quede libre del carril y, si está lleno, caben todos en los
      **huecos `5N`** que libera el consumo durante el corte
-     ([comprobación](../scripts/simulacion/comprobar_salvaguardas_retractiles_u45.py),
-     `salvaguardas-retractiles-u45.json`). En el corte la retráctil de `ALM-ENT`
+     ([comprobación](../scripts/simulacion/comprobar_salvaguardas_retractiles.py),
+     `salvaguardas-retractiles.json`). En el corte la retráctil de `ALM-ENT`
      no carga más, porque ubica un vacío en lugar de cada lleno que no llega. En la
      recuperación aguanta las `15` citas diarias a `26`
      bastidores, pero al ritmo de las dos puertas se satura. Por eso, **tras un
@@ -952,12 +952,12 @@ de envíos firmes:
 
 ### Jornada punta del frente oeste U-45-COM
 
-El [DES de muelles](../scripts/simulacion/dimensionar_muelles_des_u45.py)
+El [DES de muelles](../scripts/simulacion/dimensionar_muelles_des.py)
 evalúa la recepción y la expedición bajo el programa `V300000` con
 `15 IN + 15 OUT` citas por jornada. Usa `24` réplicas independientes de
 `235` jornadas productivas consecutivas y `5` de calentamiento, con semilla `20261209`
 y las mismas llegadas y servicios entre variantes de dotación. El [cribado
-determinista](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py)
+determinista](../scripts/distribucion_planta/comprobar_jornada_muelles.py)
 es la referencia para verificar la jornada nominal de `1 IN + 1 OUT`.
 
 **Horario de camiones.** Los muelles siguen la semana de producción, de domingo
@@ -1016,7 +1016,7 @@ SGA para calibrarlo no existen en fase académica y quedan fuera del alcance
 digital del TFG. [Gattuso y Cassone](https://doi.org/10.1016/j.sbspro.2012.09.773) · [Neagoe et al.](https://vbn.aau.dk/ws/portalfiles/portal/332159430/136036_Modelling_the_supply_chain_impact_of_a_digital_terminal_appointment_systems.pdf)
 
 Se propone **`2 IN + 2 OUT`** para el estudio y su valoración en `4.1`
-(`data/distribucion-planta/resultados/dimensionado-muelles-des-u45.json`,
+(`data/distribucion-planta/resultados/dimensionado-muelles-des.json`,
 `/escenarios_estocasticos` y `/escenarios_estocasticos_4_plazas`):
 
 - **Una sola puerta no basta.** En la entrada, las visitas diarias ocuparían
@@ -1123,7 +1123,7 @@ muelles, las cuatro esperas y el contraste geométrico interior de I-12.
 La implantación real requiere verificar la continuidad de las maniobras
 desde calle París, la disponibilidad del PCI en los cruces y el detalle
 constructivo del acceso peatonal y de los equipos de muelle.
-[Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras_u45.py) ·
+[Cribado geométrico](../scripts/distribucion_planta/comprobar_maniobras.py) ·
 [Valoración del patio de 49 m](costes-fabricacion.md#patio-oeste-y-vial-pci-de-i-12) ·
 [NTP 1076 del INSST](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad)
 
@@ -1355,7 +1355,7 @@ soportes en la banda frontal de `CUL-01` y tres cunas más en el bloque de `WIP-
 ## Límites fuera del alcance digital y sin consulta externa
 
 El Bloque D cerró en digital el comedor, duchas, taquillas, aparcamiento minuto
-a minuto y cuadrante de recepción y anfitriones (`bloque-d-sup08-u45.json`).
+a minuto y cuadrante de recepción y anfitriones (`bloque-d-sup08.json`).
 Permanecen explícitamente fuera del alcance digital del TFG (al requerir
 ensayo físico, consulta a proveedores/fabricantes, texto normativo de pago o
 confirmación municipal):
@@ -1380,6 +1380,6 @@ vigente `U-45` (y antecedente `I-45`) en
 [encaje-comercial.html](../data/distribucion-planta/resultados/encaje-comercial.html)
 y `data/fabricacion/resultados/contraste-manutencion-comercial-iu.json`;
 dimensionado DES de muelles en
-`data/distribucion-planta/resultados/dimensionado-muelles-des-u45.json`;
+`data/distribucion-planta/resultados/dimensionado-muelles-des.json`;
 contraste de rutas en [rutas preliminares](rutas-fabricacion.md#fuentes-y-límites).
 Estos documentos no modifican por sí solos la memoria.

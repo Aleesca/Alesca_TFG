@@ -20,9 +20,9 @@ import calcular_costes_laboral as lab_mod
 import calcular_costes_mantenimiento as mant_mod
 import calcular_costes_preformas as pref_mod
 import comparar_refuerzo_mantenimiento as comp_mod
-import cuadrante_anual_u45 as cuad_mod
-import reparto_u45 as diseno
-import validar_plazo_reparto_u45 as plazo_mod
+import cuadrante_anual as cuad_mod
+import reparto as diseno
+import validar_plazo_reparto as plazo_mod
 
 DESTINO = cons.CARPETA_COSTES / "costes-cierre-plazo-v300000.json"
 FAMILIAS = cons.FAMILIAS
@@ -488,7 +488,7 @@ def _conciliaciones(
 def _ocupacion_laboral_medida(e: dict, casos_sin_bajas: list[dict]) -> dict:
     """Valora las horas medidas con la nómina directa de la dotación que se simuló.
 
-    Las trayectorias no se repiten al cambiar ``reparto_u45``. De una dotación a otra solo cambian
+    Las trayectorias no se repiten al cambiar ``reparto``. De una dotación a otra solo cambian
     las personas de cigüeñal.
     """
     central = e["costes"]["laboral"]["totales_base_a0"]["central"]

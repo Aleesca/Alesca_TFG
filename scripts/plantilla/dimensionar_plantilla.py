@@ -20,7 +20,7 @@ CIGUENAL = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 CULATA = "data/fabricacion/tiempos-ruta-estudio.json"
 COSTE = "data/emplazamiento/coste-laboral.json"
 METODO_SUP03 = "data/fabricacion/resultados/metodo-humano-sup03.json"
-COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno-u45.json"
+COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno.json"
 DESTINO = "data/fabricacion/resultados/dimensionado-plantilla.json"
 
 
@@ -279,7 +279,7 @@ def calcular():
             + 4,  # 40 CUL + 4 de recepcion_comun imputados a culata
             "medios_fisicos": "45 centros CUL-01, 6 bancos CUL-02, 4 lavadoras CUL-03, 12 puestos CUL-04 y parte proporcional de REC-AL",
             "calendario": calendario_operativo,
-            "habilitaciones": "Polivalencia intrafamilia CUL + recepción común REC-AL (desplazamientos U-45 a 1,2 m/s).",
+            "habilitaciones": "Polivalencia intrafamilia CUL + recepción común REC-AL (desplazamientos a 1,2 m/s).",
             "asignacion_operaciones": ["CUL-R", "CUL-01", "CUL-02", "CUL-03", "CUL-04"],
             "fases_ordenadas": f"{CATALOGO}#/operaciones + {METODO_SUP03}#/controles_culata",
             "requisito_pendiente": None,
@@ -292,7 +292,7 @@ def calcular():
             + 4,  # 13 TAP + 4 de recepcion_comun imputados a tapa
             "medios_fisicos": "5 centros TAP-01 E1 (ATC), 4 bancos TAP-02, 1 lavadora TAP-03, 3 puestos TAP-04 y parte proporcional de REC-AL",
             "calendario": calendario_operativo,
-            "habilitaciones": "Polivalencia intrafamilia TAP + recepción común REC-AL (desplazamientos U-45 a 1,2 m/s).",
+            "habilitaciones": "Polivalencia intrafamilia TAP + recepción común REC-AL (desplazamientos a 1,2 m/s).",
             "asignacion_operaciones": ["TAP-R", "TAP-01", "TAP-02", "TAP-03", "TAP-04"],
             "fases_ordenadas": f"{CATALOGO}#/operaciones + {METODO_SUP03}#/reglajes_familias",
             "requisito_pendiente": None,
@@ -304,7 +304,7 @@ def calcular():
             "personas_simultaneas_por_turno": int(dot_pol["CIG"]),
             "medios_fisicos": "29 puestos Fe (1 torno OP-20 con pórtico, 4 OP-30/40/50, 3 OP-60/110, 2 OP-70, 2 OP-80, 6 OP-90, 2 OP-100, 2 OP-120, 2 OP-130, 3 OP-10, 2 OP-140); OP-95 y OP-20-RES condicionales",
             "calendario": calendario_operativo,
-            "habilitaciones": "Polivalencia intrafamilia CIG en célula Fe (desplazamientos U-45 a 1,2 m/s).",
+            "habilitaciones": "Polivalencia intrafamilia CIG en célula Fe (desplazamientos a 1,2 m/s).",
             "asignacion_operaciones": [
                 "OP-10", "OP-20", "OP-30", "OP-40", "OP-50", "OP-60",
                 "OP-70", "OP-80", "OP-90", "OP-100", "OP-110", "OP-120", "OP-130", "OP-140",
@@ -333,7 +333,7 @@ def calcular():
             "personas_simultaneas_por_turno": int(
                 cobertura_turno["mantenimiento"]["especialidades_por_turno"]["total"]
             ),
-            "medios_fisicos": "Taller SUP-01/SUP-04 y 79 máquinas electromecánicas CNC/térmico/lavado en U-45",
+            "medios_fisicos": "Taller SUP-01/SUP-04 y 79 máquinas electromecánicas CNC/térmico/lavado",
             "calendario": calendario_operativo,
             "habilitaciones": "1 mecánico/hidráulico + 1 eléctrico/CNC-PLC + 1 polivalente preventivo/correctivo.",
             "asignacion_operaciones": ["MANT-CORRECTIVO-VDI3423", "MANT-PREVENTIVO-SISTEMATICO"],
@@ -365,7 +365,7 @@ def calcular():
                 "RESIDUOS-SEGREGADOS-AL-FE",
                 "CONSUMIBLES-E-INCIDENCIAS-AGV",
             ],
-            "fases_ordenadas": f"{COBERTURA_TURNO}#/intralogistica_conciliada + data/fabricacion/resultados/intralogistica-automatizada-u45.json",
+            "fases_ordenadas": f"{COBERTURA_TURNO}#/intralogistica_conciliada + data/fabricacion/resultados/intralogistica-automatizada.json",
             "requisito_pendiente": None,
         },
     ]
@@ -380,7 +380,7 @@ def calcular():
         "cargas": bloques,
         "exclusiones_de_carga": [
             "OP-95 condicional sin frecuencia (rama de contingencia fuera del ciclo nominal)",
-            "Nómina anual: se calcula en cuadrante-anual-u45.json a partir del coste laboral y el relevo.",
+            "Nómina anual: se calcula en cuadrante-anual.json a partir del coste laboral y el relevo.",
         ],
         "plantilla_entrada": {
             "lista_para_simular": True,
@@ -393,7 +393,7 @@ def calcular():
                 "personas": None,
                 "jornada_anual_individual_h": None,
                 "ausencia_no_incluida_en_jornada": None,
-                "estado": "calculada_en_data/fabricacion/resultados/cuadrante-anual-u45.json",
+                "estado": "calculada_en_data/fabricacion/resultados/cuadrante-anual.json",
                 "regla": "ceil(sum(n_turno * horas_turno) / (jornada_h * (1-ausencia))). Para cobertura uniforme: ceil(n * 5640 / (jornada_h * (1-ausencia))). No multiplicar otra vez por tres turnos ni usar f_manual.",
             },
         },

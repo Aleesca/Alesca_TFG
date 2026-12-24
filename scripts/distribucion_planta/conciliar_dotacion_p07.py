@@ -1,6 +1,6 @@
 """Concilia P02, P03, P04 y P05 con las presencias de P07."""
 
-import conciliar_estructura_u45 as estructura
+import conciliar_estructura as estructura
 import contrastar_presencia_p07 as p07
 
 

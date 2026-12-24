@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = "data/fabricacion/suministro-preformas.json"
 OUT = "data/definicion-piezas/resultados/suministro-preformas.json"
 COSTES = "data/costes/resultados/costes-preformas-v300000.json"
-CIERRE = "data/fabricacion/resultados/cierre-capacidad-u45.json"
+CIERRE = "data/fabricacion/resultados/cierre-capacidad.json"
 RUTA_CIGUENAL = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 RENDIMIENTO = "data/fabricacion/fuentes/rendimiento-produccion.json"
 

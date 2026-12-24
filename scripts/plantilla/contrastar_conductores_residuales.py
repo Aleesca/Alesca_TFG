@@ -1,8 +1,8 @@
 """Compara dos y tres conductores residuales por turno sobre la jornada de muelles.
 
-Reutiliza el DES de `dimensionar_muelles_des_u45.py` (camiones, playa, muelles,
+Reutiliza el DES de `dimensionar_muelles_des.py` (camiones, playa, muelles,
 pausas y servicios auxiliares) y añade la espera de cada servicio auxiliar.
-Publica `data/fabricacion/resultados/conductores-residuales-u45.json`.
+Publica `data/fabricacion/resultados/conductores-residuales.json`.
 """
 
 from __future__ import annotations
@@ -13,10 +13,10 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 import almacen_datos as datos
-import dimensionar_muelles_des_u45 as muelles
-import ensayar_personal_ciguenal_u45 as personal
+import dimensionar_muelles_des as muelles
+import ensayar_personal_ciguenal as personal
 
-DESTINO = "data/fabricacion/resultados/conductores-residuales-u45.json"
+DESTINO = "data/fabricacion/resultados/conductores-residuales.json"
 
 CONDUCTORES = (2, 3)
 MUELLES_POR_FLUJO = 2

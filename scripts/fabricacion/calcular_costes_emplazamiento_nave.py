@@ -3,14 +3,15 @@
 from pathlib import Path
 
 import almacen_datos as datos
+import distribucion_elegida
 
 ROOT = Path(__file__).resolve().parents[2]
 PRECIOS_SUELO = ROOT / "data/emplazamiento/precios-suelo.json"
 IDENTIFICACION = ROOT / "data/emplazamiento/identificacion-inmuebles.json"
 ENCAJE_COMERCIAL = ROOT / "data/distribucion-planta/resultados/encaje-comercial.json"
-APARCAMIENTO = ROOT / "data/distribucion-planta/resultados/aparcamiento-operativo-u45.json"
+APARCAMIENTO = ROOT / "data/distribucion-planta/resultados/aparcamiento-operativo.json"
 ENCAJES_FINALISTAS = ROOT / "data/emplazamiento/resultados/encajes-finalistas.json"
-DIMENSIONADO_MUELLES = ROOT / "data/distribucion-planta/resultados/dimensionado-muelles-des-u45.json"
+DIMENSIONADO_MUELLES = ROOT / "data/distribucion-planta/resultados/dimensionado-muelles-des.json"
 RENDIMIENTO = ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
 DESTINO = ROOT / "data/costes/resultados/costes-emplazamiento-nave-v300000.json"
 
@@ -124,8 +125,8 @@ def _leer_entradas() -> dict:
     suelo = _por_id(datos.load(PRECIOS_SUELO)["inmuebles"], ESPACIO_ID)
     suelo_id = _por_id(datos.load(IDENTIFICACION)["inmuebles"], ESPACIO_ID)
     enc = datos.load(ENCAJE_COMERCIAL)
-    u45 = enc["layouts"]["U-45"]
-    lay, cp, prog = u45["layout"], u45["contraste_parcela"], enc["programa_comercial"]
+    distribucion = distribucion_elegida.cargar(enc)
+    lay, cp, prog = distribucion["layout"], distribucion["contraste_parcela"], enc["programa_comercial"]
 
     huella_pb = float(lay["superficie_bruta_m2"])
     sup08_pb = round(sum(float(e["superficie_m2"]) for e in lay["elementos"] if e.get("canonical_id") == "SUP-08"), 2)
@@ -152,7 +153,7 @@ def _leer_entradas() -> dict:
         "caja_sens_m2": caja_sens,
         "urb_base_m2": round(caja_base - huella_pb, 2),
         "urb_sens_m2": round(caja_sens - huella_pb, 2),
-        "plazas_base": int(datos.load(APARCAMIENTO)["geometria_en_plano_banda_sur_u45"]["plazas_totales_trazadas"]),
+        "plazas_base": int(datos.load(APARCAMIENTO)["geometria_en_plano_banda_sur"]["plazas_totales_trazadas"]),
         "muelles_base_ud": muelles_base_ud,
         "muelles_base_desglose": dict(muelles_des["desglose_muelles"]),
         "estado_dimensionado_muelles": muelles_des["estado_decision"],

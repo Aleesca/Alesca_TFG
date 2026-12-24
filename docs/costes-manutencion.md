@@ -1,11 +1,11 @@
 # P05 · Relevos y comparación económica parcial
 
-El [cálculo reproducible](../scripts/plantilla/costes_manutencion_u45.py) imprime
+El [cálculo reproducible](../scripts/plantilla/costes_manutencion.py) imprime
 las claves `casos` y `economia`. Parte del dimensionado de
-[relevistas](../scripts/plantilla/dimensionar_relevistas_u45.py), el
-[cuadrante](../scripts/plantilla/cuadrante_anual_u45.py) y las tarifas de
+[relevistas](../scripts/plantilla/dimensionar_relevistas.py), el
+[cuadrante](../scripts/plantilla/cuadrante_anual.py) y las tarifas de
 [manutención](../scripts/fabricacion/calcular_costes_estanterias_manutencion.py).
-Se ejecuta con `scripts/uv.ps1 run --locked python scripts/plantilla/costes_manutencion_u45.py`.
+Se ejecuta con `scripts/uv.ps1 run --locked python scripts/plantilla/costes_manutencion.py`.
 
 Para P02 se consideran por separado muelles y auxiliares, y almacén. En el
 contraste tripulado hay cuatro puestos simultáneos de almacén: dos en ENT y
@@ -17,7 +17,7 @@ tiempo reservado, tanto en el contraste aislado como en la secuencia efectiva de
 P05. Un único relevista para los cuatro titulares no cabe, porque cada relevista
 cubre como máximo tres; hacen falta dos por turno con o sin compartir, y
 compartirlos ahorra nómina. Medición en
-`data/fabricacion/resultados/relevistas-pausa-u45.json#/relevo_almacenes`. No se
+`data/fabricacion/resultados/relevistas-pausa.json#/relevo_almacenes`. No se
 simula el tráfico real de conductores ni la colisión con otros recorridos.
 
 En `casos`, cada grupo contiene titulares, relevistas, secuencias, nóminas con

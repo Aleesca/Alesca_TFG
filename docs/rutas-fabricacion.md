@@ -758,7 +758,7 @@ a otras herramientas).
     cambio manual asistido por las dos plumas de columna de `250 kg` descritas en
     [distribución en planta](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial).
 - **Preparación, escalonamiento y responsables:** el especialista de utillaje de
-  `SUP-04` (`1` persona/turno en `cobertura-turno-u45.json#/calidad_y_utillaje/utillaje_y_coordinacion_por_turno/tecnico_utillaje_preajuste_sup04`)
+  `SUP-04` (`1` persona/turno en `cobertura-turno.json#/calidad_y_utillaje/utillaje_y_coordinacion_por_turno/tecnico_utillaje_preajuste_sup04`)
   monta y preajusta los juegos en el banco de preajuste y programa los relevos de
   vida para **escalonar los cambios** y evitar que coincidan máquinas de la misma
   etapa. La reposición en ATC la ejecuta el operario de zona o `SUP-04` durante

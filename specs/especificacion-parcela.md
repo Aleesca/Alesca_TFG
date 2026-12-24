@@ -134,7 +134,7 @@ quedan documentados en `encaje-espacial-iu.json#/envolvente_y_emplazamiento`.
 
 ### Requisitos de parcela impuestos por la referencia interior U-45 comercial
 
-La selección de **`U-45` comercial** como configuración interior de referencia ([decisión `I` vs `U`](../docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)) impone al emplazamiento el conjunto simultáneo de condiciones descritas en las secciones anteriores ([implantación exterior](#implantación-exterior), [altura libre](#altura-libre-y-ampliación) y [admisión del emplazamiento](#admisión-del-emplazamiento)): nave `193,0 × 125,2 m`, plantillas del test bicapa sobre GML (Tipo A/B/C), techos sobre `S_computable`, altura libre `10,00–10,50 m`, frente oeste común (`4` muelles, dos por flujo, en frentes de `12,0 m` separados `5,0 m`), vial PCI (`RD 164/2025`, fachada accesible `≥ 95,46 m`), acceso social Sur separado con aparcamiento operativo (`aparcamiento-operativo-u45.json`) y retrete con lavabo en el extremo opuesto a `SUP-08`. La [elección académica y sus límites](../docs/definicion-emplazamiento.md#estado-de-la-decisión) se recogen en la definición del emplazamiento. La comparativa geométrica y de manutención frente al antecedente **`I-45` comercial** consta en `encaje-comercial.json` y `contraste-manutencion-comercial-iu.json`.
+La selección de **`U-45` comercial** como configuración interior de referencia ([decisión `I` vs `U`](../docs/distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)) impone al emplazamiento el conjunto simultáneo de condiciones descritas en las secciones anteriores ([implantación exterior](#implantación-exterior), [altura libre](#altura-libre-y-ampliación) y [admisión del emplazamiento](#admisión-del-emplazamiento)): nave `193,0 × 125,2 m`, plantillas del test bicapa sobre GML (Tipo A/B/C), techos sobre `S_computable`, altura libre `10,00–10,50 m`, frente oeste común (`4` muelles, dos por flujo, en frentes de `12,0 m` separados `5,0 m`), vial PCI (`RD 164/2025`, fachada accesible `≥ 95,46 m`), acceso social Sur separado con aparcamiento operativo (`aparcamiento-operativo.json`) y retrete con lavabo en el extremo opuesto a `SUP-08`. La [elección académica y sus límites](../docs/definicion-emplazamiento.md#estado-de-la-decisión) se recogen en la definición del emplazamiento. La comparativa geométrica y de manutención frente al antecedente **`I-45` comercial** consta en `encaje-comercial.json` y `contraste-manutencion-comercial-iu.json`.
 
 Los rectángulos orientan la búsqueda. La admisión de cada parcela exige
 comprobar el contorno útil edificable, los techos urbanísticos sobre su
@@ -147,7 +147,7 @@ espera y `6 m` de vial PCI (junto con las variantes Tipo B y Tipo C del test
 bicapa). Si se necesita una bolsa interior adicional, debe ampliarse la banda
 afectada o reservar suelo exterior y recalcular el encaje.
 
-El [ensayo cinemático](../scripts/distribucion_planta/comprobar_maniobras_u45.py)
+El [ensayo cinemático](../scripts/distribucion_planta/comprobar_maniobras.py)
 comprueba sobre el frente oeste que la salida con giro de `15 m` de radio del
 articulado convencional (`16,49 × 2,55 m`) y su retroceso desde pose
 prealineada quedan contenidos en la playa de `32 m` sin interferir con el otro

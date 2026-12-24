@@ -17,7 +17,7 @@ from contrastar_disponibilidad_estocastica import (
     ESCENARIOS_DISPONIBILIDAD,
     MANTENEDORES,
     TAKT_NOMINAL_ENTRADAS_S,
-    _politica_u45_disponibilidad,
+    _politica_disponibilidad,
     correr_replicas_largas,
     programa_largo,
 )
@@ -73,7 +73,7 @@ CELDAS_CUL01 = ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES")
 def construir_perfiles(
     rutas, parque, catalogo, contraste_det, *, comercial=False
 ) -> tuple[PerfilPersonal, ...]:
-    """Construye los cuatro perfiles candidatos; ``comercial`` los adapta a U-45-COM."""
+    """Construye los cuatro perfiles candidatos; ``comercial`` los adapta al parque instalado."""
     fases_catalogo = adaptar_fases(catalogo, rutas)
     dedicado = contraste_det["escenarios"]["fases_grupos_dedicados"]
     polivalente = contraste_det["escenarios"]["sensibilidad_polivalencia_por_familia"]
@@ -92,7 +92,6 @@ def construir_perfiles(
         }
         grupos_polivalente.pop("centro_culata", None)
         grupos_polivalente.update(dict.fromkeys(CELDAS_CUL01, "CUL"))
-    u45, u45_com = ("_U45_COM", " en U-45-COM") if comercial else ("", "")
     return (
         PerfilPersonal(
             nombre="ilimitado",
@@ -106,7 +105,7 @@ def construir_perfiles(
             puestos=116,
             dotacion=dict(parque),
             fases=fases_reserva(rutas),
-            regla_fases=f"H-RES-01: reserva de ciclo completo y preparacion{u45_com}",
+            regla_fases="H-RES-01: reserva de ciclo completo y preparacion",
         ),
         PerfilPersonal(
             nombre="dedicado_86",
@@ -114,7 +113,7 @@ def construir_perfiles(
             dotacion=dict(dedicado["dotacion"]),
             fases=fases_catalogo,
             grupo_por_recurso=grupos_dedicado,
-            regla_fases=f"catalogo_fases_grupos_dedicados{u45}",
+            regla_fases="catalogo_fases_grupos_dedicados",
         ),
         PerfilPersonal(
             nombre=nombre_polivalente(puestos_polivalente),
@@ -122,9 +121,7 @@ def construir_perfiles(
             dotacion=dict(polivalente["dotacion"]),
             fases=fases_catalogo,
             grupo_por_recurso=grupos_polivalente,
-            regla_fases=(
-                f"catalogo_fases_polivalencia_intrafamilia{u45}_desplazamiento_nulo"
-            ),
+            regla_fases="catalogo_fases_polivalencia_intrafamilia_desplazamiento_nulo",
         ),
     )
 
@@ -185,13 +182,13 @@ def calcular_largo(
     *,
     procesos: int = 1,
 ) -> dict:
-    """Evalúa los perfiles continuos sobre U-45-COM en 18.000 entradas por familia."""
+    """Evalúa los perfiles continuos en 18.000 entradas por familia."""
     caso = det.construir_referencia()
     rutas_com = planta.rutas_dedicadas(caso)
-    parque_u45 = planta.parque_u45(caso)
+    parque_instalado = planta.parque_instalado(caso)
     perfiles = construir_perfiles(
         rutas_com,
-        parque_u45,
+        parque_instalado,
         leer_catalogo(),
         datos.load(ROOT / CONTRASTE_DET),
         comercial=True,
@@ -212,9 +209,9 @@ def calcular_largo(
         def correr(perfil, n, es_r0=es_r0, esc=esc):
             return correr_replicas_largas(
                 rutas_com,
-                parque_u45,
+                parque_instalado,
                 llegadas,
-                _politica_u45_disponibilidad(parque_u45, esc),
+                _politica_disponibilidad(parque_instalado, esc),
                 semilla,
                 range(n),
                 procesos=procesos,
@@ -307,14 +304,14 @@ def calcular_largo(
         "estado": "contraste_estocastico_personal_campana_larga_18000",
         "alcance": (
             "Campaña Monte Carlo continua de 18.000 entradas por familia (54.000 totales, "
-            "334,54 h de llegadas sobre reloj continuo de apertura) sobre U-45-COM con "
+            "334,54 h de llegadas sobre reloj continuo de apertura) con "
             "perfiles de cobertura continua (ilimitado, H-RES-01, dedicado_86 y polivalente), "
             "3 mantenedores y LeyFallo operativa (R0_nominal, A996_base y A980_ZF). "
             "Sin relevos ni desplazamientos en polivalencia."
         ),
         "parque_nombre": "U45_COM",
-        "total_puestos": sum(parque_u45.values()),
-        "parque": parque_u45,
+        "total_puestos": sum(parque_instalado.values()),
+        "parque": parque_instalado,
         "programa": {
             "piezas_por_familia": piezas_por_familia,
             "piezas_totales": piezas_por_familia * len(det.FAMILIAS),
@@ -698,7 +695,7 @@ def main() -> None:
         "--modo",
         choices=("corto", "largo"),
         default="corto",
-        help="Campaña corta de 540 entradas (por defecto) o campaña larga de 18.000 entradas en U-45-COM.",
+        help="Campaña corta de 540 entradas (por defecto) o campaña larga de 18.000 entradas.",
     )
     parser.add_argument(
         "--procesos",

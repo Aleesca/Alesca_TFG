@@ -127,7 +127,7 @@ def calcular() -> dict:
     membranas = sensibilidad_membranas(lab, series_ano)
     consumo = membranas["escenarios"][membranas["referencia_4_4"]]
     parque = especial["entradas"]["parque"]
-    recuento = resultado_cnc["parametros_internos_nivel_1"]["recuento_u45"]
+    recuento = resultado_cnc["parametros_internos_nivel_1"]["recuento_puestos"]
     vmc = recuento["cul_01_total"] + recuento["tap_01"]
     ejes = cnc["cuarto_eje"]["unidades"]
     equipos = {p["id"]: p["unidades"] for p in especial["base"]["lineas"] if p["id"] in parque}
@@ -140,7 +140,7 @@ def calcular() -> dict:
     moviles = sum(manutencion[k] for k in (
         "ALM_5N_RETRACTIL", "TALLER_AL_HORIZ", "TALLER_FE_HORIZ", "TERMICO_OP80", "CUL01_CELDA"
     ))
-    cobertura = datos.load(CARPETA.parents[1] / "fabricacion/resultados/cobertura-turno-u45.json")
+    cobertura = datos.load(CARPETA.parents[1] / "fabricacion/resultados/cobertura-turno.json")
     plan = cobertura["mantenimiento"]["plan_preventivo_estimado"]
     valorados = {
         "CNC Aluminio": vmc,

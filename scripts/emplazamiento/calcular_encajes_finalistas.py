@@ -9,6 +9,7 @@ from pathlib import Path
 import matplotlib
 
 import almacen_datos as _datos_sqlite
+import distribucion_elegida
 from _comun import ROOT, save_json
 
 matplotlib.use("Agg")
@@ -207,7 +208,7 @@ def _construir_rectangulos_interiores(case, config, programme):
         ]
     if tipo == "bloques_propios":
         return layout["rectangulos"]
-    if tipo == "u45_comercial":
+    if tipo == "comercial":
         ox, oy = layout["origen_m"]
         return [
             {
@@ -271,7 +272,7 @@ def _validar_geometria_interior(case, rectangles, programme):
 def interior_layout(case, config, programme):
     """Desplaza bloques funcionales sin confundir su reserva con equipos instalados."""
     layout = case.get("distribucion_interior", {})
-    if layout.get("tipo") == "u45_comercial":
+    if layout.get("tipo") == "comercial":
         rectangles = _construir_rectangulos_interiores(case, config, programme)
         polygons = {r["id"]: box(*r["caja_m"]) for r in rectangles}
         building = (
@@ -280,19 +281,19 @@ def interior_layout(case, config, programme):
             else box(*case["nave_caja_m"])
         )
         if any(not building.buffer(TOL).covers(p) for p in polygons.values()):
-            raise ValueError("Bloque U-45-COM fuera de la nave")
+            raise ValueError("Bloque fuera de la nave")
         items = list(polygons.items())
         if any(
             a.intersection(b).area > TOL
             for i, (_, a) in enumerate(items)
             for _, b in items[i + 1 :]
         ):
-            raise ValueError("Solape de bloques funcionales U-45-COM")
+            raise ValueError("Solape de bloques funcionales")
         alm_union = unary_union([polygons["ALM-PT"], polygons["ALM-ENT"]])
         shapes = {f"interior:{name}": p for name, p in polygons.items()}
         shapes["interior:ALMACEN"] = alm_union
         return shapes, {
-            "estado": "encaje_comercial_u45_compactado_5n_5n",
+            "estado": "encaje_comercial_compactado_5n_5n",
             "rectangulos": rectangles,
             "superficie_neta_pb_m2": round(sum(p.area for p in polygons.values()), 2),
             "superficie_almacenes_m2": round(alm_union.area, 2),
@@ -494,9 +495,9 @@ def _evaluar_comprobaciones_caso(
 ):
     """Evalúa comprobaciones duras y blandas de encaje y exige superar las duras."""
     building, expansion = shapes["nave"], shapes["ampliacion"]
-    is_u45 = case.get("distribucion_interior", {}).get("tipo") == "u45_comercial"
+    es_comercial = case.get("distribucion_interior", {}).get("tipo") == "comercial"
     ignored = {"ALMACEN", "ALM-PT", "ALM-ENT"}
-    if is_u45:
+    if es_comercial:
         ignored |= {"SUP-01-07-OP-OUT", "SUP-01-07-OP-IN"}
     blocked = [
         geometry
@@ -510,7 +511,7 @@ def _evaluar_comprobaciones_caso(
         "patio_rectangular_dentro_parcela": plot.buffer(TOL).covers(yard),
         "patio_junto_a_nave": building.boundary.intersection(yard.boundary).length > 1,
         "patio_en_perimetro_de_almacen": warehouse_frontage(
-            building, yard, shapes["almacen"], blocked, allow_ops=is_u45
+            building, yard, shapes["almacen"], blocked, allow_ops=es_comercial
         ),
         "nave_en_envolvente_supuesta": envelope.buffer(TOL).covers(building),
         "almacen_en_nave": building.buffer(TOL).covers(shapes["almacen"]),
@@ -741,9 +742,9 @@ def calculate(config):
         config["almacen"],
         Path(__file__).relative_to(ROOT).as_posix(),
     }
-    if config.get("programa_modelo") == "u45_comercial":
-        u45 = read_json(config["programa"])["layouts"]["U-45"]
-        programme = u45["layout"]
+    if config.get("programa_modelo") == "comercial":
+        distribucion = distribucion_elegida.cargar(read_json(config["programa"]))
+        programme = distribucion["layout"]
         storage_area = round(
             sum(
                 el["superficie_m2"]
@@ -753,7 +754,7 @@ def calculate(config):
             2,
         )
         covered = [
-            round(u45["validacion_geometrica"]["bloques_funcionales_m2"], 2),
+            round(distribucion["validacion_geometrica"]["bloques_funcionales_m2"], 2),
             round(programme["superficie_bruta_m2"], 2),
         ]
         is_current = True
@@ -1020,19 +1021,19 @@ def _etiquetar_zonas_principales(ax, row, shapes, label_size):
                 arrowprops={"arrowstyle": "-", "color": "#555555", "lw": 0.7},
             )
     px0, py0, px1, py1 = row.get("patio_primario_bounds_m", shapes["patio"].bounds)
-    is_u45_labels = (
+    rotulos_comerciales = (
         bool(interior.get("rectangulos")) and len(interior.get("rectangulos", [])) > 20
     )
-    if is_u45_labels and row["fondo_patio_horizontal"]:
+    if rotulos_comerciales and row["fondo_patio_horizontal"]:
         label_point = Point((px0 + px1) / 2, py0 + 0.30 * (py1 - py0))
     else:
         label_point = shapes["patio"].representative_point()
     ax.annotate(
-        "Patio común\nOeste" if is_u45_labels else "Patio del\nalmacén",
+        "Patio común\nOeste" if rotulos_comerciales else "Patio del\nalmacén",
         xy=(label_point.x, label_point.y),
         ha="center",
         va="center",
-        fontsize=label_size - 1 if is_u45_labels else label_size,
+        fontsize=label_size - 1 if rotulos_comerciales else label_size,
         bbox={"facecolor": "white", "alpha": 0.9, "edgecolor": "none", "pad": 0.8},
     )
     for dock in row.get("muelles", []):
@@ -1077,7 +1078,7 @@ def _etiquetar_zonas_principales(ax, row, shapes, label_size):
         )
     x0, y0, x1, y1 = px0, py0, px1, py1
     if row["fondo_patio_horizontal"]:
-        dim_y = y0 + 0.46 * (y1 - y0) if is_u45_labels else (y0 + y1) / 2
+        dim_y = y0 + 0.46 * (y1 - y0) if rotulos_comerciales else (y0 + y1) / 2
         a, b = (x0, dim_y), (x1, dim_y)
         text_xy = ((x0 + x1) / 2, dim_y - 4.5)
     else:

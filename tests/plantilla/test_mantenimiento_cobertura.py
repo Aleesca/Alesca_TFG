@@ -1,6 +1,6 @@
 import pytest
 
-from simular_cobertura_turno_u45 import (
+from simular_cobertura_turno import (
     HORAS_ANUALES,
     TURNO_S,
     _pausas_anuales_3_tecnicos_h,

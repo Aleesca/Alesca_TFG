@@ -51,7 +51,7 @@ def calcular_modelo(cnc, especial, manutencion, ruta):
         },
         'recarga_manutencion': {'cargas_cuantificadas': [], 'consumo_kwh_ano': None,
                                 'cargas_excluidas': ['138 kW de hipótesis de puntos no son demanda; no se multiplican por 5.640 h']},
-        'servicios_nave_u45_sup08': {'cargas_cuantificadas': [], 'consumo_kwh_ano': None,
+        'servicios_nave_sup08': {'cargas_cuantificadas': [], 'consumo_kwh_ano': None,
                                      'cargas_excluidas': ['alumbrado', 'climatización', 'compresor', 'fuerza general'],
                                      'nota': 'CTE DB-HE3 de 10 o 25 W/m² no se aplica al taller industrial.'},
     }

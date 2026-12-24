@@ -37,7 +37,7 @@ RECURSOS_MANUALES = frozenset(
         "control_tapa",
     }
 )
-# Dotación comercial U-45-COM validada por DES cuando supera el techo estático 99,6 % (N-1 en bahías dedicadas).
+# Dotación comercial validada por DES cuando supera el techo estático 99,6 % (N-1 en bahías dedicadas).
 UNIDADES_VALIDADAS_DES = {
     "centro_culata": 45,
 }
@@ -218,11 +218,11 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
             "unidades_historico_085": hist_units_cul,
             "total_historico_085_m2": width * length * hist_units_cul,
             "calidad_salida_buena": float(calidad),
-            "limite": "Solo CUL-01: cuerpo, servicio y carga local (U-45-COM: 8+19+18 = 45 centros validados en DES). No incluye bancos, lavado, control, almacenes ni pasillos troncales. El histórico 48 (F_cap=0,85) se conserva solo como antecedente trazable.",
+            "limite": "Solo CUL-01: cuerpo, servicio y carga local (8+19+18 = 45 centros validados en DES). No incluye bancos, lavado, control, almacenes ni pasillos troncales. El histórico 48 (F_cap=0,85) se conserva solo como antecedente trazable.",
         },
         "limites": [
             "Apertura BASE nominal más exigente entre los calendarios existentes (5.640 h/año); no elige emplazamiento ni actualiza sus resultados.",
-            "Nominales como límites inferiores (300.000 buenas); dotación validada U-45-COM sobre 303.461 entradas (η=0,9906) con disponibilidad técnica VDI 3423 A_T=0,996 en máquinas (+ margen DES N-1 en bahías dedicadas CUL-01) y fracción utilizable f=0,85 únicamente en los 5 puestos manuales de culata/tapa.",
+            "Nominales como límites inferiores (300.000 buenas); dotación validada sobre 303.461 entradas (η=0,9906) con disponibilidad técnica VDI 3423 A_T=0,996 en máquinas (+ margen DES N-1 en bahías dedicadas CUL-01) y fracción utilizable f=0,85 únicamente en los 5 puestos manuales de culata/tapa.",
             "El histórico 0,85 como disponibilidad de máquina queda retirado y se conserva únicamente en unidades_historico_085 como antecedente trazable.",
             "CUL-01.3 usa las huellas funcionales completas de escape y admision, la preforma de juntas y cuatro pasadas de estudio con plato funcional de 63 mm; no consume los 12 s del desahogo antiguo ni el tiempo rectangular de ToolGuide.",
             "Tapa: TAP-01 adopta E1 (ATC 4 conjuntos) validado por DES; lavado de 210 s por lote de cuatro. Recepción común suma CUL-R y TAP-R antes del techo.",

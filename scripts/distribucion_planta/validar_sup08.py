@@ -1,4 +1,4 @@
-"""Valida SUP-08 (2.400 m², 108 plazas/turno) y los aseos del edificio U-45 frente al
+"""Valida SUP-08 (2.400 m², 108 plazas/turno) y los aseos del edificio frente al
 relevo escalonado, la nómina y las rutas peatonales del encaje comercial.
 
 Contrasta además la dotación adoptada cov4 (la base de taller por turno más el
@@ -13,10 +13,10 @@ from __future__ import annotations
 import math
 
 import almacen_datos as datos
-import cuadrante_anual_u45 as cuadrante
+import cuadrante_anual as cuadrante
 
 DESTINO = "data/distribucion-planta/resultados/validacion-sup08.json"
-COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno-u45.json"
+COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno.json"
 ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 ENCAJE_ESPACIAL = "data/distribucion-planta/resultados/encaje-espacial-iu.json"
 COSTES_LABORAL = "results/costes/costes-laboral-v300000.json"
@@ -458,7 +458,7 @@ def cobertura_salidas(rutas: list[dict], turnos_anuales: float) -> dict:
 
 
 def calcular() -> dict:
-    """Contrasta turnos, aseos, vestuarios, taquillas y accesos de U-45."""
+    """Contrasta turnos, aseos, vestuarios, taquillas y accesos."""
     cobertura = datos.load(COBERTURA_TURNO)
     aseos = datos.load(ENCAJE_COMERCIAL, pointer="/aseos_taller")
     laboral = datos.load(COSTES_LABORAL)
@@ -623,7 +623,7 @@ def calcular() -> dict:
         },
         "contraste_plantilla_turno": {
             "envolvente_sup08_por_turno": SUP08_ENVOLVENTE_TURNO,
-            "operativo_u45_por_turno": n_operativo,
+            "operativo_por_turno": n_operativo,
             "operativo_directos": n_directos,
             "operativo_indirectos": n_indirectos,
             "refuerzo_cov4_puestos": cuadrante.REFUERZO_COV4_PUESTOS,

@@ -230,7 +230,7 @@ Cálculo reproducible en [`calcular_costes_laboral.py`](../scripts/fabricacion/c
 
 La base de comparación `cov3` valora los puestos por turno en `5.640 h/año` de
 apertura (`/parametros_internos_nivel_1/puestos_turno`). Los directos del
-[reparto adoptado](../scripts/plantilla/reparto_u45.py) se imputan a culata,
+[reparto adoptado](../scripts/plantilla/reparto.py) se imputan a culata,
 tapa y cigüeñal, con los puestos de `REC-AL` asignados inicialmente a cada
 familia de aluminio. La consolidación redistribuye el coste de esa recepción
 según su carga. La bolsa de planta recoge manutención residual, mantenimiento de
@@ -317,7 +317,7 @@ Cálculo reproducible en [`calcular_costes_maquinaria_cnc.py`](../scripts/fabric
 
 ### Parámetros internos, comparadores y aclaración en `TAP-01` (Nivel 1 / Nivel 3)
 
-- **Flota y programa (`U-45`):** máquinas compradas de `CUL-01` (bruto, A y cierres), `TAP-01`, `OP-20-1` y su reserva `OP-20-RES`, con los recuentos de `/parametros_internos_nivel_1/recuento_u45`. La reserva entra en la inversión y no en la suma eléctrica. El programa es de `300.000` buenas/año por familia en `5.640 h/año`. `CUL-01.5G` no exige `TSC`. La `Haas VF-4SS` no cumple la envolvente (`Y = 508 < 650 mm`).
+- **Flota y programa (`U-45`):** máquinas compradas de `CUL-01` (bruto, A y cierres), `TAP-01`, `OP-20-1` y su reserva `OP-20-RES`, con los recuentos de `/parametros_internos_nivel_1/recuento_puestos`. La reserva entra en la inversión y no en la suma eléctrica. El programa es de `300.000` buenas/año por familia en `5.640 h/año`. `CUL-01.5G` no exige `TSC`. La `Haas VF-4SS` no cumple la envolvente (`Y = 508 < 650 mm`).
 - **Comparador geométrico VMC (`Lagun L2000`) vs comparable económico (`Haas VF-6/40`) y `TAP-01`:** `Lagun L2000` (`2.000 × 820 × 820 mm`, `BBT40`, `8.000 rpm` base / opción `12.000 rpm`, `18,5/26 kW` S1/S6, ATC `30`, `56,08 m² ≤ 64,00 m²` en `U-45`) es el comparador geométrico unificado de plataforma en [inventario de equipos comerciales](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares) para `CUL-01` y `TAP-01`. Al carecer de tarifa pública EUR viva (`HTTP 200`), se valora el **`Haas VF-6/40`** de Landré NL (**`desde 143.995,00 €`**, `1.626 × 813 × 762 mm`, `8.100 rpm` base, `22,4 kW` máx., ATC `30+1`, `113 l/min @ 6,9 bar`) exclusivamente como **comparable económico Nivel 3** (junto con `Haas HRT310` `228,60 mm` como comparador geométrico de 4.º eje `≥ Ø450 mm`). En **`TAP-01`**, el requisito de proceso (`~9.095 rpm` en primer mandrinado, sin requerir `18.000 rpm`) **exige la opción de husillo `12.000 rpm`** fijada en `inventario-equipos-comerciales.md`. El precio base solo cubre la configuración de partida.
 - **Tornos `OP-20-1` y `OP-20-RES` (`Haas ST-30L`):** Landré NL (**`desde 104.995,00 €`**, plato `254 mm` y contrapunto hidráulico; `22,4 kW` máx., `Z = 1.587 mm`, `113 l/min @ 6,9 bar`), fuera de base `SRP-2`, luneta hidráulica y extractor.
 
@@ -427,7 +427,7 @@ El [cálculo anual](../scripts/fabricacion/calcular_costes_mantenimiento.py) pub
 
 Las partidas son el preventivo externo; repuestos, reconstrucción y lubricante; portaherramientas; taladrina concentrada; detergente de lavado; membranas de SUP-03 con sus blancos diarios, y la calibración externa del rugosímetro. Sus importes y el total parcial están en los dos escenarios.
 
-**Conciliación con la inversión.** Los activos del [plan de preventivo](dimensionado-plantilla.md) tienen una referencia de adquisición: las máquinas productivas de 4.2a y 4.2b, los vehículos del parque automatizado y las contrapesadas residuales. La reserva `OP-20-RES` no añade horas al plan, que carece de una estimación propia para ella. El cálculo contrasta las familias de `data/fabricacion/resultados/cobertura-turno-u45.json#/mantenimiento/plan_preventivo_estimado/familias` con las cantidades valoradas. Los auxiliares iniciales y los equipos adicionales de SUP-03 quedan identificados aparte en `/auxiliares_sin_horas_asignadas`. El plan carece de tiempos de mantenimiento y calibración para ellos. No se extrapolan horas de máquinas de producción. Para el rugosímetro SJ-310 se supone una calibración externa al año con la [tarifa de Hoffmann Group para ese modelo](https://www.hoffmann-group.com/ES/es/hoe/p/499207-SJ310), 334,62 € por pieza con patrones de rugosidad, sin envío ni acreditación declarada. La página indica a la vez «más IVA» e «incl. IVA», y un plazo de tres a cuatro semanas. La balanza y la estufa se valoran en los [costes complementarios](#costes-complementarios-del-cierre). Para la CMM y el banco de preajuste no se ha localizado una tarifa pública verificable. Las lunetas y demás accesorios se asocian a su máquina. La cobertura económica de las máquinas no implica que todos sus accesorios o repuestos estén valorados.
+**Conciliación con la inversión.** Los activos del [plan de preventivo](dimensionado-plantilla.md) tienen una referencia de adquisición: las máquinas productivas de 4.2a y 4.2b, los vehículos del parque automatizado y las contrapesadas residuales. La reserva `OP-20-RES` no añade horas al plan, que carece de una estimación propia para ella. El cálculo contrasta las familias de `data/fabricacion/resultados/cobertura-turno.json#/mantenimiento/plan_preventivo_estimado/familias` con las cantidades valoradas. Los auxiliares iniciales y los equipos adicionales de SUP-03 quedan identificados aparte en `/auxiliares_sin_horas_asignadas`. El plan carece de tiempos de mantenimiento y calibración para ellos. No se extrapolan horas de máquinas de producción. Para el rugosímetro SJ-310 se supone una calibración externa al año con la [tarifa de Hoffmann Group para ese modelo](https://www.hoffmann-group.com/ES/es/hoe/p/499207-SJ310), 334,62 € por pieza con patrones de rugosidad, sin envío ni acreditación declarada. La página indica a la vez «más IVA» e «incl. IVA», y un plazo de tres a cuatro semanas. La balanza y la estufa se valoran en los [costes complementarios](#costes-complementarios-del-cierre). Para la CMM y el banco de preajuste no se ha localizado una tarifa pública verificable. Las lunetas y demás accesorios se asocian a su máquina. La cobertura económica de las máquinas no implica que todos sus accesorios o repuestos estén valorados.
 
 **Preventivo.** Las horas externas del [plan de cobertura](dimensionado-plantilla.md) comprenden proceso y manutención y se conservan completas, incluidas las campañas OEM y FEM, aunque solo parte del parque tenga precio de compra. Las horas en turno y los mantenedores propios permanecen en el Bloque 2. [Industrial Laborum, tarifa de asistencia](https://www.industriallaborum.com/es/manutencao/) publica 50 €/h ordinaria y 75 €/h de sábado. Se aplican como extremos para parada programada y trabajo extraordinario sin conocer su mezcla. Se presupone tarifa neta de técnico industrial ibérico, sin suplemento específico del fabricante.
 
@@ -559,7 +559,7 @@ escenarios centrales con el mínimo de las partidas valoradas por intervalo
   podrían solaparse si la barra aleada ya reflejara estado bonificado o parte del
   control; en culata ocurre igual, en menor medida, con `T5`, `3.1`, `LP` e
   inspección interna. El cierre binomial con `304` muestras destructivas en
-  cigüeñal añade preformas (`cierre-capacidad-u45.json`), sin escalar los `304`
+  cigüeñal añade preformas (`cierre-capacidad.json`), sin escalar los `304`
   certificados fijos por lote ni incluir su coste de transformación. La compra se
   incorpora al
   [coste de entrega en plazo](#coste-de-entrega-en-plazo-545-pzh-cov4-v300000)
@@ -636,8 +636,8 @@ anuales y unitarios por caso:
   [relevistas de pausa](dimensionado-plantilla.md#relevistas-de-pausa), eleva la
   nómina y el coste. En las trayectorias con bajas del calendario de oleadas y
   con cobertura continua se entregaban los cupos
-  (`/criterio_entrega/contraste_con_bajas`, `plazo-reparto-u45.json#/casos` y
-  `plazo-cobertura-continua-u45.json#/casos`). Las colas de culata cabían en
+  (`/criterio_entrega/contraste_con_bajas`, `plazo-reparto.json#/casos` y
+  `plazo-cobertura-continua.json#/casos`). Las colas de culata cabían en
   `ALM-ENT` con cobertura continua. La cola de cigüeñal se cubre con la
   [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta),
   repetida con cobertura continua.
@@ -1071,7 +1071,7 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   montaje/anclaje en solera y la confirmación del peso de la fresa por el
   fabricante), **existencias adicionales de preformas en `ALM-ENT`** tras el
   traslado de vacíos a `ALM-PT`
-  (`traslado-vacios-alm-pt-u45.json#/reposicion`, valor de inmovilizado sin
+  (`traslado-vacios-alm-pt.json#/reposicion`, valor de inmovilizado sin
   bastidores metálicos ni gasto anual, para el reparto **adoptado** de `184`
   bastidores adicionales de culata, `193` de tapa y `134` de cigüeñal que cubre
   dos cortes de `48 h` en cualquier fecha con cero pérdida; el carril de retorno

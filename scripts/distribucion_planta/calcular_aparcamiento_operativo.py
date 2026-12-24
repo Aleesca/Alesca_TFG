@@ -1,7 +1,7 @@
-"""Calcula la demanda operativa de aparcamiento de U-45 comercial, plazas PMR
+"""Calcula la demanda operativa de aparcamiento, plazas PMR
 (CTE DB-SUA 9), itinerarios peatonales protegidos y recuento geométrico en plano.
 
-Publica `data/distribucion-planta/resultados/aparcamiento-operativo-u45.json` en SQLite.
+Publica `data/distribucion-planta/resultados/aparcamiento-operativo.json` en SQLite.
 """
 
 from __future__ import annotations
@@ -9,9 +9,10 @@ from __future__ import annotations
 import math
 
 import almacen_datos as datos
+import distribucion_elegida
 
-DESTINO = "data/distribucion-planta/resultados/aparcamiento-operativo-u45.json"
-COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno-u45.json"
+DESTINO = "data/distribucion-planta/resultados/aparcamiento-operativo.json"
+COBERTURA_TURNO = "data/fabricacion/resultados/cobertura-turno.json"
 VALIDACION_SUP08 = "data/distribucion-planta/resultados/validacion-sup08.json"
 ENCAJE_COMERCIAL = "data/distribucion-planta/resultados/encaje-comercial.json"
 
@@ -46,29 +47,29 @@ def _calcular_escenario(nombre: str, n_turno: int, diurnos: int, alpha: float) -
 
 
 def calcular() -> dict:
-    """Calcula demanda operativa y comprueba trazado geométrico en banda Sur U-45."""
+    """Calcula demanda operativa y comprueba trazado geométrico en banda Sur."""
     cobertura = datos.load(COBERTURA_TURNO)
     val_sup08 = datos.load(VALIDACION_SUP08)
-    encaje_u45 = datos.load(ENCAJE_COMERCIAL, pointer="/layouts/U-45")
+    encaje = distribucion_elegida.cargar()
 
-    n_op = int(val_sup08["contraste_plantilla_turno"]["operativo_u45_por_turno"])
+    n_op = int(val_sup08["contraste_plantilla_turno"]["operativo_por_turno"])
     n_env = int(val_sup08["contraste_plantilla_turno"]["envolvente_sup08_por_turno"])
     diurnos = int(val_sup08["contraste_plantilla_turno"]["diurnos_oficina"])
     n_hres01 = 116 + int(
         cobertura["resumen_plantilla_turno"]["perfil_operativo_recomendado"]["indirectos_por_turno"]
     )
 
-    largo_nave_m = float(encaje_u45["layout"]["largo_m"])
-    caja_base = encaje_u45["contraste_parcela"]["rectangulo_cribado_base"]
-    caja_sens = encaje_u45["contraste_parcela"]["rectangulo_cribado_334pl"]
+    largo_nave_m = float(encaje["layout"]["largo_m"])
+    caja_base = encaje["contraste_parcela"]["rectangulo_cribado_base"]
+    caja_sens = encaje["contraste_parcela"]["rectangulo_cribado_334pl"]
 
-    esc_operativo = _calcular_escenario("operativo_u45_alpha_085", n_op, diurnos, ALPHA_OPERATIVO)
-    esc_op_100 = _calcular_escenario("operativo_u45_alpha_100", n_op, diurnos, ALPHA_CONSERVADOR)
+    esc_operativo = _calcular_escenario("operativo_alpha_085", n_op, diurnos, ALPHA_OPERATIVO)
+    esc_op_100 = _calcular_escenario("operativo_alpha_100", n_op, diurnos, ALPHA_CONSERVADOR)
     esc_env_085 = _calcular_escenario("envolvente_sup08_alpha_085", n_env, diurnos, ALPHA_OPERATIVO)
     esc_env_100 = _calcular_escenario("cribado_envolvente_alpha_100", n_env, diurnos, ALPHA_CONSERVADOR)
     esc_hres_085 = _calcular_escenario("sensibilidad_H_RES_01_alpha_085", n_hres01, diurnos, ALPHA_OPERATIVO)
 
-    # Comprobación geométrica sobre la banda Sur existente de U-45.
+    # Comprobación geométrica sobre la banda Sur existente.
     fondo_banda_m = float(caja_base["fondo_aparcamiento_sur_m"])
     superficie_banda_m2 = round(largo_nave_m * fondo_banda_m, 2)
     longitud_util_fila_m = largo_nave_m - 12.0  # Descuenta cabeceras de giro y acceso.
@@ -100,8 +101,8 @@ def calcular() -> dict:
     cambia_caja_exterior = esc_operativo["plazas_totales_requeridas"] > total_trazadas
 
     return {
-        "estado": "aparcamiento_operativo_cerrado_caja_u45_conservada",
-        "cambia_caja_exterior_u45": cambia_caja_exterior,
+        "estado": "aparcamiento_operativo_cerrado_caja_conservada",
+        "cambia_caja_exterior": cambia_caja_exterior,
         "hipotesis_movilidad": {
             "reparto_modal_base_alpha": ALPHA_OPERATIVO,
             "fundamento": (
@@ -123,7 +124,7 @@ def calcular() -> dict:
             "cribado_envolvente_alpha_100": esc_env_100,
             "sensibilidad_H_RES_01_alpha_085": esc_hres_085,
         },
-        "geometria_en_plano_banda_sur_u45": {
+        "geometria_en_plano_banda_sur": {
             "frente_disponible_m": largo_nave_m,
             "fondo_disponible_m": fondo_banda_m,
             "superficie_bruta_banda_m2": superficie_banda_m2,
@@ -143,8 +144,8 @@ def calcular() -> dict:
             ),
         },
         "efecto_sobre_caja_parcela": {
-            "caja_base_u45_m2": float(caja_base["superficie_m2"]),
-            "caja_sensibilidad_u45_m2": float(caja_sens["superficie_m2"]),
+            "caja_base_m2": float(caja_base["superficie_m2"]),
+            "caja_sensibilidad_m2": float(caja_sens["superficie_m2"]),
             "decision": (
                 f"Demanda operativa de {esc_operativo['plazas_totales_requeridas']} plazas "
                 f"y {esc_op_100['plazas_totales_requeridas']} a alpha=1,00, con "
@@ -155,16 +156,16 @@ def calcular() -> dict:
 
 
 def main() -> None:
-    """Calcula el aparcamiento operativo de U-45 y lo guarda en SQLite."""
+    """Calcula el aparcamiento operativo y lo guarda en SQLite."""
     res = calcular()
     datos.save(DESTINO, res, ensure_ascii=False, indent=2)
     op = res["escenarios_demanda"]["operativo_base"]
-    geo = res["geometria_en_plano_banda_sur_u45"]
+    geo = res["geometria_en_plano_banda_sur"]
     print(
         f"Guardado {DESTINO} | Demanda operativa: {op['plazas_totales_requeridas']} plazas "
         f"(PMR según criterio de proyecto: {op['plazas_pmr_segun_criterio_proyecto']}) | "
         f"Capacidad calculada: {geo['plazas_totales_trazadas']} "
-        f"({geo['plazas_pmr_trazadas']} PMR) | Cambia caja U-45: {res['cambia_caja_exterior_u45']}"
+        f"({geo['plazas_pmr_trazadas']} PMR) | Cambia caja: {res['cambia_caja_exterior']}"
     )
 
 

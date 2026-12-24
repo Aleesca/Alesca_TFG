@@ -191,7 +191,7 @@ def main():
     )
     mecanizado = calcular_ciclo()
     mecanizado_arco_abierto = calcular_arco_abierto()
-    cierre_cap = datos.load(ROOT / "data/fabricacion/resultados/cierre-capacidad-u45.json")
+    cierre_cap = datos.load(ROOT / "data/fabricacion/resultados/cierre-capacidad.json")
     entradas_cierre_comun = int(
         cierre_cap["balance_anual"]["por_familia"]["CIG"]["requerido"]["p_U"]["entradas"]
     )
@@ -493,7 +493,7 @@ def main():
             ciclo_e1,
             manual_e1,
             "escenario_activo_validado_des",
-            "Elimina 180 s manuales de cambio de barra y 4 reglajes por pieza (+48 s de 4 cambios ATC a 12 s); 5 nom / 5 VDI3423 (validado DES en U-45-COM) y 320 m2.",
+            "Elimina 180 s manuales de cambio de barra y 4 reglajes por pieza (+48 s de 4 cambios ATC a 12 s); 5 nom / 5 VDI3423 (validado por DES) y 320 m2.",
         ),
         _escenario_tap01(
             2,

@@ -204,7 +204,7 @@ debe presentarlo como probabilidad obtenida.
 **Objetivo y evidencia del plazo.** El objetivo es liberar los cupos a tiempo en
 el 99 % de los años. La campaña de años simulados acreditaba menos, solo dentro
 del modelo
-(`fiabilidad-plazo-cobertura-continua-u45.json#/bloque_a_nominal_59`): no
+(`fiabilidad-plazo-cobertura-continua.json#/bloque_a_nominal_59`): no
 contradice el objetivo, pero tampoco lo demuestra.
 
 **Año satisfactorio.** Es el que libera los tres cupos antes de las 5.640 h y
@@ -244,6 +244,6 @@ El piloto incorpora una sensibilidad con retornos de tapa y cigüeñal, cuarente
 de 30 minutos y una segunda pasada por las operaciones indicadas en el modelo,
 con 3.600 entradas por familia. Las frecuencias son hipótesis, no tasas medidas
 de planta. Los retornos, la cuarentena y las piezas conformes al corte están en
-`piloto-integrado-u45.json#/riesgos_p2/riesgo_12_calidad_retornos`. Este ensayo
+`piloto-integrado.json#/riesgos_p2/riesgo_12_calidad_retornos`. Este ensayo
 no descuenta muestras destructivas ni se acumula al rechazo de la reserva
 estadística de `p_U`.

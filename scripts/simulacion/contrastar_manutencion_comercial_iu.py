@@ -1,4 +1,4 @@
-"""Contraste de continuidad y manutención en U-45 comercial."""
+"""Contraste de continuidad y manutención."""
 
 from __future__ import annotations
 
@@ -226,7 +226,7 @@ def _configuracion_comercial(caso: dict) -> dict:
         or parque_agrupado["centro_taladrado_OP60_110"] != 3
     ):
         raise ValueError(
-            "El parque base difiere del conjunto comercial U-45-COM (45 CUL, 4 lavadoras, 5 TAP, 1 OP-20, 4 OP-30-50, 3 OP-60-110)"
+            "El parque base difiere del conjunto comercial (45 CUL, 4 lavadoras, 5 TAP, 1 OP-20, 4 OP-30-50, 3 OP-60-110)"
         )
 
     parque_dedicado = dict(parque_agrupado)
@@ -405,10 +405,9 @@ def _cortes_medida(piezas: int) -> list[int]:
     return [BLOQUE, piezas] if piezas >= 2 * BLOQUE else [0, piezas]
 
 
-def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
-    """Ejecuta un ensayo completo (nominal + averías) para una combinación layout-ensayo."""
+def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
+    """Ejecuta un ensayo completo (nominal + averías)."""
     (
-        layout_key,
         nombre,
         configuracion,
         especificaciones,
@@ -452,7 +451,7 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
         )
         if resultado.en_curso or resultado.terminadas != dict.fromkeys(det.FAMILIAS, piezas):
             raise RuntimeError(
-                f"{layout_key}/{nombre}: la corrida no cierra balance: {resultado.terminadas}"
+                f"{nombre}: la corrida no cierra balance: {resultado.terminadas}"
             )
         fines = {familia: fines_de(resultado.intervalos, familia) for familia in det.FAMILIAS}
         manutencion = dict(resultado.manutencion)
@@ -460,7 +459,7 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
             manutencion["ocupacion_final"].values()
         ):
             raise RuntimeError(
-                f"{layout_key}/{nombre}: quedan plazas ocupadas al vaciar la serie"
+                f"{nombre}: quedan plazas ocupadas al vaciar la serie"
             )
         manutencion["tramos"] = {
             f"{familia}/{paso}/{PARES_OD[familia][paso - 1][indice]}": estado
@@ -480,7 +479,7 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
                 resultado.reparacion_s, duracion, abs_tol=1e-8
             ):
                 raise RuntimeError(
-                    f"{layout_key}/{nombre}: el fallo solicitado no se ejecutó íntegramente"
+                    f"{nombre}: el fallo solicitado no se ejecutó íntegramente"
                 )
             resumen["fallo"] = {
                 **asdict(fallo),
@@ -534,11 +533,11 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
         averias[clave_fallo] = resumen
 
     print(
-        f"{layout_key}/{nombre}: salidas nominales "
+        f"{nombre}: salidas nominales "
         + "/".join(str(nominal["familias"][f]["salidas"]) for f in det.FAMILIAS),
         flush=True,
     )
-    return (layout_key, nombre), {
+    return nombre, {
         "flota": flota,
         "capacidad_piezas": plazas,
         "enfriamiento_s": enfriamiento,
@@ -550,12 +549,11 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
 def calcular(
     *,
     comprobar: bool = False,
-    layouts: tuple[str, ...] = (),
     ensayos: tuple[str, ...] = (),
     procesos: int = 1,
     piezas: int = det.ENTRADAS_CONTRASTE,
 ) -> dict:
-    """Ejecuta el contraste de manutención y continuidad en U-45 comercial."""
+    """Ejecuta el contraste de manutención y continuidad."""
     caso = det.construir_referencia()
     produccion = _configuracion_comercial(caso)
     enc_com = datos.load(ROOT / ENCAJE_COMERCIAL)
@@ -565,83 +563,67 @@ def calcular(
     intervalo = caso["intervalo_s"]
     cortes = _cortes_medida(piezas)
 
-    layouts_objetivo = tuple(layouts) or ("U-45",)
-    configs_por_layout = {}
-    tareas = []
-    for lkey in layouts_objetivo:
-        info_l = enc_com["layouts"][lkey]
-        especificaciones, demanda, traslados = _parametros_layout(
-            info_l["layout"],
-            info_l["distancias_por_paso_m"]["CUL"],
-            matriz_base,
-            intervalo,
+    elegida = enc_com["configuracion_elegida"]
+    distribucion = enc_com["layouts"][elegida]
+    especificaciones, demanda, traslados = _parametros_layout(
+        distribucion["layout"],
+        distribucion["distancias_por_paso_m"]["CUL"],
+        matriz_base,
+        intervalo,
+    )
+    mapa_ensayos = _ensayos_comerciales(demanda)
+    tareas = [
+        (
+            nom,
+            mapa_ensayos[nom],
+            especificaciones,
+            caso,
+            produccion,
+            traslados,
+            comprobar,
+            piezas,
         )
-        mapa_ensayos = _ensayos_comerciales(demanda)
-        seleccion = tuple(ensayos) or tuple(mapa_ensayos)
-        configs_por_layout[lkey] = {
-            "layout_id": info_l["layout"]["id"],
-            "especificaciones": especificaciones,
-            "demanda": demanda,
-            "traslados": traslados,
-            "mapa_ensayos": mapa_ensayos,
-            "seleccion": seleccion,
-        }
-        for nom in seleccion:
-            tareas.append(
-                (
-                    lkey,
-                    nom,
-                    mapa_ensayos[nom],
-                    especificaciones,
-                    caso,
-                    produccion,
-                    traslados,
-                    comprobar,
-                    piezas,
-                )
-            )
+        for nom in tuple(ensayos) or tuple(mapa_ensayos)
+    ]
 
     if procesos == 1:
-        pares_res = dict(map(_ejecutar_ensayo, tareas))
+        resultados = dict(map(_ejecutar_ensayo, tareas))
     else:
         with ProcessPoolExecutor(max_workers=procesos) as executor:
-            pares_res = dict(executor.map(_ejecutar_ensayo, tareas))
+            resultados = dict(executor.map(_ejecutar_ensayo, tareas))
 
-    layouts_out = {}
-    for lkey, cfg in configs_por_layout.items():
-        demanda = cfg["demanda"]
-        minimo = {g: math.ceil(c) for g, c in demanda.items()}
-        base = {g: math.ceil(c / COBERTURA) for g, c in demanda.items()}
-        layouts_out[lkey] = {
-            "layout_id": cfg["layout_id"],
-            "carga_media_en_pares": demanda,
-            "flota_minima": minimo,
-            "flota_base_85": base,
-            "pares_locales_cul01": PARES_LOCALES_CUL01,
-            "flota_total_con_cul01_local": {
-                "flota_minima_total": sum(minimo.values()) + PARES_LOCALES_CUL01,
-                "flota_base_total": sum(base.values()) + PARES_LOCALES_CUL01,
-            },
-            "traslados_internos_cul01_s": {
-                f"CUL/{paso}": valor for (_, paso), valor in cfg["traslados"].items()
-            },
-            "cadenas": {
-                f"{familia}/{paso}": [
-                    dict(tramo, id_od=identificador)
-                    for tramo, identificador in zip(
-                        cadena, PARES_OD[familia][paso - 1], strict=True
-                    )
-                ]
-                for (familia, paso), cadena in cfg["especificaciones"].items()
-            },
-            "ensayos": {nom: pares_res[(lkey, nom)] for nom in cfg["seleccion"]},
-        }
+    minimo = {g: math.ceil(c) for g, c in demanda.items()}
+    base = {g: math.ceil(c / COBERTURA) for g, c in demanda.items()}
+    contraste = {
+        "layout_id": distribucion["layout"]["id"],
+        "carga_media_en_pares": demanda,
+        "flota_minima": minimo,
+        "flota_base_85": base,
+        "pares_locales_cul01": PARES_LOCALES_CUL01,
+        "flota_total_con_cul01_local": {
+            "flota_minima_total": sum(minimo.values()) + PARES_LOCALES_CUL01,
+            "flota_base_total": sum(base.values()) + PARES_LOCALES_CUL01,
+        },
+        "traslados_internos_cul01_s": {
+            f"CUL/{paso}": valor for (_, paso), valor in traslados.items()
+        },
+        "cadenas": {
+            f"{familia}/{paso}": [
+                dict(tramo, id_od=identificador)
+                for tramo, identificador in zip(
+                    cadena, PARES_OD[familia][paso - 1], strict=True
+                )
+            ]
+            for (familia, paso), cadena in especificaciones.items()
+        },
+        "ensayos": resultados,
+    }
 
     return {
         "estado": "contraste_manutencion_comercial_iu_5n_5n",
         "alcance": (
             "Contraste con flota desde recepción hasta control final sobre "
-            "U-45-COM (116+OP-95, TAP-01 E1, 1 OP-20, 4 CUL-03, 4 GPM320, 3 OP-60/110, "
+            "el parque comercial (116+OP-95, TAP-01 E1, 1 OP-20, 4 CUL-03, 4 GPM320, 3 OP-60/110, "
             "almacenes 5N/5N a 3,60 m, enfriamiento forzado de 60 min / 3.600 s, 4 plazas = 48 piezas en "
             "WIP-CIG-1, 3 plazas = 108 piezas en WIP-CIG-2B, dotación directa derivada por DES del parque "
             "comercial y traslados internos fijos de CUL-01). Sin posición dinámica de flota, "
@@ -667,7 +649,7 @@ def calcular(
             "fallos_equivalentes": FALLOS_COMERCIALES,
             "tolerancia_banda_piezas": TOLERANCIA_BANDA_PIEZAS,
         },
-        "layouts": layouts_out,
+        "layouts": {elegida: contraste},
     }
 
 
@@ -678,13 +660,6 @@ def main() -> None:
         "--comprobar",
         action="store_true",
         help="comprueba las invariantes del motor en cada evento",
-    )
-    parser.add_argument(
-        "--layout",
-        action="append",
-        choices=("U-45",),
-        default=[],
-        help="limita la ejecución a un layout, sin publicar en SQLite",
     )
     parser.add_argument(
         "--ensayo",
@@ -703,11 +678,10 @@ def main() -> None:
         parser.error("--procesos debe ser positivo")
     resultado = calcular(
         comprobar=args.comprobar,
-        layouts=tuple(args.layout),
         ensayos=tuple(args.ensayo),
         procesos=args.procesos,
     )
-    if not args.layout and not args.ensayo:
+    if not args.ensayo:
         datos.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
 
 

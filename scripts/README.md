@@ -16,9 +16,9 @@ Los lanzadores `uv.ps1` / `uv.sh` configuran automáticamente `PYTHONPATH` para 
 | [`definicion_piezas/fusion/`](definicion_piezas/fusion/) | Scripts ejecutables dentro de Autodesk Fusion MCP. |
 | [`fabricacion/`](fabricacion/) | Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vistas y validación de fabricación. |
 | [`fabricacion/amarres/`](fabricacion/amarres/) | Cálculos de amarres, mecánica estructural y rigidez. |
-| [`distribucion_planta/`](distribucion_planta/) | Almacenamiento preliminar, envolvente, encajes espaciales I/U y U-45 comercial, aparcamiento, muelles, PCI, bloque social y validación SUP-08. |
+| [`distribucion_planta/`](distribucion_planta/) | Almacenamiento preliminar, envolvente, encajes espaciales I/U y comercial, aparcamiento, muelles, PCI, bloque social y validación SUP-08. |
 | [`plantilla/`](plantilla/) | Carga humana, método humano (SUP-03), catálogo de fases de atención, cobertura conservadora y contrastes de personal. |
-| [`simulacion/`](simulacion/) | Campañas deterministas y estocásticas (`simulacion_determinista/`, `simulacion_estocastica/`), manutención, piloto integrado U-45 y contrastes DES. |
+| [`simulacion/`](simulacion/) | Campañas deterministas y estocásticas (`simulacion_determinista/`, `simulacion_estocastica/`), manutención, piloto integrado y contrastes DES. |
 
 ## Lanzadores en la raíz de `scripts/`
 
@@ -61,7 +61,7 @@ Evaluación multicriterio (AHP y ponderación directa), precios, calendarios, in
 | [`calcular_indicadores_emplazamiento.py`](emplazamiento/calcular_indicadores_emplazamiento.py) | Indicadores geograficos reproducibles del subconjunto con datos propios. |
 | [`calcular_maniobras_preliminares.py`](emplazamiento/calcular_maniobras_preliminares.py) | Motor cinemático 2D de vehículos articulados para las maniobras de estudio. |
 | [`calcular_sensibilidad_ahp.py`](emplazamiento/calcular_sensibilidad_ahp.py) | Sensibilidad de quince pesos y logística bajo el alcance declarado. |
-| [`cribar_plantilla_gml.py`](emplazamiento/cribar_plantilla_gml.py) | Criba un GML catastral contra las plantillas exteriores de U-45-COM. |
+| [`cribar_plantilla_gml.py`](emplazamiento/cribar_plantilla_gml.py) | Criba un GML catastral contra las plantillas exteriores de la planta. |
 | [`diagnosticar_maniobras_implantaciones.py`](emplazamiento/diagnosticar_maniobras_implantaciones.py) | Barridos completos hipotéticos para maniobras de carga en finalistas. |
 | [`evaluar_comparacion_emplazamientos.py`](emplazamiento/evaluar_comparacion_emplazamientos.py) | Balance de quince criterios de puntuación directa con incertidumbre conservada. |
 | [`medir_cad_emplazamiento.py`](emplazamiento/medir_cad_emplazamiento.py) | Measure one named solid in a STEP file without changing the file. |
@@ -96,7 +96,7 @@ Programa de producción, preformas, costes, rutas, tiempos de ciclo, balance, vi
 | [`calcular_cadencia_objetivo.py`](fabricacion/calcular_cadencia_objetivo.py) | Deriva la cadencia de referencia desde volumen y calendario declarados. |
 | [`calcular_ciclo_tapa.py`](fabricacion/calcular_ciclo_tapa.py) | Trayectoria funcional de estudio; no programa NC ni simulación de conjunto. |
 | [`calcular_costes_complementarios.py`](fabricacion/calcular_costes_complementarios.py) | Estima garita, formación, plus de domingos y festivos, recambios, herramienta, retirada de baños, calibración y energía no valorados en el cierre. |
-| [`calcular_costes_consolidados.py`](fabricacion/calcular_costes_consolidados.py) | Consolida los costes anuales de fabricación (V300000, U-45 comercial), la subactividad y las incertidumbres críticas. |
+| [`calcular_costes_consolidados.py`](fabricacion/calcular_costes_consolidados.py) | Consolida los costes anuales de fabricación (V300000), la subactividad y las incertidumbres críticas. |
 | [`calcular_costes_preformas.py`](fabricacion/calcular_costes_preformas.py) | Registra las referencias de metal base y el estado pendiente de estimación Nivel 3 de preformas (V300000). |
 | [`calcular_costes_emplazamiento_nave.py`](fabricacion/calcular_costes_emplazamiento_nave.py) | Estima el coste del suelo y la nave. |
 | [`calcular_costes_estanterias_manutencion.py`](fabricacion/calcular_costes_estanterias_manutencion.py) | Estima el coste de las estanterías y los equipos de manutención. |
@@ -138,19 +138,19 @@ Cálculos de amarres, mecánica estructural y rigidez.
 
 ## Distribución en planta
 
-Almacenamiento preliminar, envolvente, encajes espaciales I/U y U-45 comercial, aparcamiento, muelles, PCI, bloque social y validación SUP-08.
+Almacenamiento preliminar, envolvente, encajes espaciales I/U y comercial, aparcamiento, muelles, PCI, bloque social y validación SUP-08.
 
 | Script | Descripción |
 | --- | --- |
 | [`_encaje_iu_grafo.py`](distribucion_planta/_encaje_iu_grafo.py) | Construcción del grafo ortogonal multipuerto de pasillos y distancias Manhattan. |
 | [`_encaje_iu_html.py`](distribucion_planta/_encaje_iu_html.py) | Generación SVG y HTML interactivo para el esquema general I/U y I-45/U-45. |
 | [`calcular_almacenamiento_preliminar.py`](distribucion_planta/calcular_almacenamiento_preliminar.py) | Construye disposiciones selectivas de la reserva, sin certificar el encaje. |
-| [`calcular_aparcamiento_operativo.py`](distribucion_planta/calcular_aparcamiento_operativo.py) | Calcula la demanda operativa de aparcamiento de U-45 comercial, plazas PMR |
+| [`calcular_aparcamiento_operativo.py`](distribucion_planta/calcular_aparcamiento_operativo.py) | Calcula la demanda operativa de aparcamiento, plazas PMR |
 | [`calcular_encaje_comercial.py`](distribucion_planta/calcular_encaje_comercial.py) | Redibujo comercial compactado en paridad de I-45-COM y U-45-COM sobre el programa común 5N/5N. |
 | [`calcular_encaje_espacial_iu.py`](distribucion_planta/calcular_encaje_espacial_iu.py) | Programa espacial de tres familias, contraste geométrico I/U y distancias O-D. |
 | [`calcular_envolvente_planta_preliminar.py`](distribucion_planta/calcular_envolvente_planta_preliminar.py) | Suma reservas conceptuales por función sin convertirlas en aptitud acreditada. |
-| [`comprobar_jornada_muelles_u45.py`](distribucion_planta/comprobar_jornada_muelles_u45.py) | Contrasta las citas y la espera del día punta de U-45-COM. |
-| [`comprobar_maniobras_u45.py`](distribucion_planta/comprobar_maniobras_u45.py) | Comprobación parcial de maniobras y esperas de U-45-COM. |
+| [`comprobar_jornada_muelles.py`](distribucion_planta/comprobar_jornada_muelles.py) | Contrasta las citas y la espera del día punta. |
+| [`comprobar_maniobras.py`](distribucion_planta/comprobar_maniobras.py) | Comprobación parcial de maniobras y esperas. |
 | [`etiquetas_planos_planta.py`](distribucion_planta/etiquetas_planos_planta.py) | Nombres de uso para los planos de distribución de planta. |
 | [`medir_giros_pci.py`](distribucion_planta/medir_giros_pci.py) | Mide el vial PCI dibujado con las esperas ocupadas. |
 | [`planos_bloque_social.py`](distribucion_planta/planos_bloque_social.py) | Vistas por nivel del programa de oficinas y servicios al personal. |
@@ -168,29 +168,30 @@ Carga humana, método humano (SUP-03), catálogo de fases de atención, cobertur
 | [`contrastar_personal_estocastico.py`](plantilla/contrastar_personal_estocastico.py) | Contraste estocástico de perfiles candidatos de personal (540 y 18.000 entradas). |
 | [`dimensionar_cobertura.py`](plantilla/dimensionar_cobertura.py) | Publica una cobertura conservadora ejecutable, separada de carga humana. |
 | [`dimensionar_plantilla.py`](plantilla/dimensionar_plantilla.py) | Calcula cotas de carga humana y una entrada incompleta, nunca una dotación. |
-| [`simular_cobertura_turno_u45.py`](plantilla/simular_cobertura_turno_u45.py) | Simula la cobertura real por turno sobre U-45 comercial con desplazamientos, |
+| [`simular_cobertura_turno.py`](plantilla/simular_cobertura_turno.py) | Simula la cobertura real por turno con desplazamientos, |
 
 ## Simulación y contrastes operativos
 
-Campañas deterministas y estocásticas, manutención, piloto integrado U-45 y contrastes DES. Todas usan el
+Campañas deterministas y estocásticas, manutención, piloto integrado y contrastes DES. Todas usan el
 motor en C++ de [`src/simulador/`](../src/simulador/motor.py), que se compila solo la primera vez que se usa.
-La configuración de `U-45` está en [`planta.py`](../src/simulador/planta.py).
+La configuración de la planta está en [`planta.py`](../src/simulador/planta.py) y la
+distribución elegida se lee con [`distribucion_elegida.py`](../src/distribucion_elegida.py).
 
 | Script | Descripción |
 | --- | --- |
-| [`cerrar_capacidad_u45.py`](simulacion/cerrar_capacidad_u45.py) | Cierre de capacidad de U-45-COM: balance anual con la pérdida de transición nominal y cota estática por recurso. |
-| [`ensayar_fiabilidad_plazo_cobertura_continua_u45.py`](simulacion/ensayar_fiabilidad_plazo_cobertura_continua_u45.py) | Campaña de fiabilidad anual 95/95 en cobertura continua (Plano 0, Bloque A 59 semillas, Bloque B de cola y Bloque C de equilibrios). |
-| [`ensayar_parque_minimo_u45.py`](simulacion/ensayar_parque_minimo_u45.py) | Ensaya U-45 con una máquina menos en cada etapa productiva: cota estática, saturación y año más ajustado. |
+| [`cerrar_capacidad.py`](simulacion/cerrar_capacidad.py) | Cierre de capacidad: balance anual con la pérdida de transición nominal y cota estática por recurso. |
+| [`ensayar_fiabilidad_plazo_cobertura_continua.py`](simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py) | Campaña de fiabilidad anual 95/95 en cobertura continua (Plano 0, Bloque A 59 semillas, Bloque B de cola y Bloque C de equilibrios). |
+| [`ensayar_parque_minimo.py`](simulacion/ensayar_parque_minimo.py) | Ensaya la planta con una máquina menos en cada etapa productiva: cota estática, saturación y año más ajustado. |
 | [`contrastar_continuidad_fabricacion.py`](simulacion/contrastar_continuidad_fabricacion.py) | Compara caudal, inventario y recuperación de las tres rutas en I-45. |
-| [`dimensionar_ajuste_minimo_u45.py`](simulacion/dimensionar_ajuste_minimo_u45.py) | Corte anual DES con cupos exactos, riesgo conjunto de rechazo y plazo y menor refuerzo de cadencia y mantenimiento que entrega en 5.640 h. |
+| [`dimensionar_ajuste_minimo.py`](simulacion/dimensionar_ajuste_minimo.py) | Corte anual DES con cupos exactos, riesgo conjunto de rechazo y plazo y menor refuerzo de cadencia y mantenimiento que entrega en 5.640 h. |
 | [`contrastar_disponibilidad_estocastica.py`](simulacion/contrastar_disponibilidad_estocastica.py) | Contraste Monte Carlo sobre reloj nominal (66,908 s/entrada) con LeyFallo operativa. |
 | [`contrastar_flujo_culata.py`](simulacion/contrastar_flujo_culata.py) | Contraste determinista de cunas finitas entre los tres amarres de CUL-01. |
-| [`contrastar_manutencion_comercial_iu.py`](simulacion/contrastar_manutencion_comercial_iu.py) | Contraste de continuidad y manutención en U-45 comercial. |
-| [`dimensionar_muelles_des_u45.py`](simulacion/dimensionar_muelles_des_u45.py) | Compara dotaciones de muelles, espera y resiliencia en la playa oeste de U-45. |
+| [`contrastar_manutencion_comercial_iu.py`](simulacion/contrastar_manutencion_comercial_iu.py) | Contraste de continuidad y manutención. |
+| [`dimensionar_muelles_des.py`](simulacion/dimensionar_muelles_des.py) | Compara dotaciones de muelles, espera y resiliencia en la playa oeste. |
 | [`contrastar_parada_cul_a.py`](simulacion/contrastar_parada_cul_a.py) | Compara los parques de CUL-01 ante una misma parada puntual de CUL-A. |
 | [`contrastar_tornos_op20.py`](simulacion/contrastar_tornos_op20.py) | Compara uno y dos tornos de OP-20 con el mismo parque y traslado nulo. |
-| [`dimensionar_intralogistica_u45.py`](simulacion/dimensionar_intralogistica_u45.py) | Dimensiona y verifica por DES la flota AGV/AMR (5 subflotas 5N/taller), reserva física N+1 y operación tripulada residual en U-45-COM. |
-| [`piloto_integrado_u45.py`](simulacion/piloto_integrado_u45.py) | Piloto DES de U-45-COM con turnos, manutención y liberación de auditorías. |
+| [`dimensionar_intralogistica.py`](simulacion/dimensionar_intralogistica.py) | Dimensiona y verifica por DES la flota AGV/AMR (5 subflotas 5N/taller), reserva física N+1 y operación tripulada residual. |
+| [`piloto_integrado.py`](simulacion/piloto_integrado.py) | Piloto DES con turnos, manutención y liberación de auditorías. |
 | [`registrar_fuentes_metricas.py`](simulacion/registrar_fuentes_metricas.py) | Registra en SQLite las fuentes normativas y empíricas sobre disponibilidad, OEE y DES. |
 | [`simular_reparto_local_culata.py`](simulacion/simular_reparto_local_culata.py) | Simulación determinista del reparto local de culata en CUL-01 (I-45 y U-45). |
 

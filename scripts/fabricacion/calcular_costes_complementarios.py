@@ -17,10 +17,10 @@ import calcular_costes_emplazamiento_nave as emplazamiento
 import calcular_costes_energia as energia
 import calcular_costes_laboral as laboral
 import calcular_costes_mantenimiento as mantenimiento
-import dimensionar_muelles_des_u45 as muelles
+import dimensionar_muelles_des as muelles
 
 COSTES = ROOT / "data/costes/resultados"
-CUADRANTE = ROOT / "data/fabricacion/resultados/cuadrante-anual-u45.json"
+CUADRANTE = ROOT / "data/fabricacion/resultados/cuadrante-anual.json"
 DESTINO = COSTES / "costes-complementarios-v300000.json"
 ESCENARIOS = ("min", "base", "max")
 

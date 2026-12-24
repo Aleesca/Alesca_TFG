@@ -1,6 +1,6 @@
 # Ingeniería de planta: dimensionado exploratorio U-45
 
-El [cálculo reproducible](../scripts/plantilla/estructura_ingenieria_u45.py) produce JSON con `scripts/uv.ps1 run --locked python scripts/plantilla/estructura_ingenieria_u45.py`, sin escribir en el almacén. Las claves citadas corresponden a su salida. Las cargas, frecuencias y duraciones son hipótesis de planificación, no mediciones ni compromisos de proveedores.
+El [cálculo reproducible](../scripts/plantilla/estructura_ingenieria.py) produce JSON con `scripts/uv.ps1 run --locked python scripts/plantilla/estructura_ingenieria.py`, sin escribir en el almacén. Las claves citadas corresponden a su salida. Las cargas, frecuencias y duraciones son hipótesis de planificación, no mediciones ni compromisos de proveedores.
 
 ## Alcance e inventario
 

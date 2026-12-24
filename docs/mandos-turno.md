@@ -1,9 +1,9 @@
 # Mandos por turno: comparación de estudio
 
 Esta propuesta no modifica la plantilla adoptada ni acredita capacidad de mando,
-recorridos o cobertura anual. Parte del [reparto U-45](../scripts/plantilla/reparto_u45.py)
-y de la opción de zonas separadas de [relevistas](../scripts/plantilla/dimensionar_relevistas_u45.py)
-(`relevistas-pausa-u45.json#/zonas_separadas`). Las
+recorridos o cobertura anual. Parte del [reparto U-45](../scripts/plantilla/reparto.py)
+y de la opción de zonas separadas de [relevistas](../scripts/plantilla/dimensionar_relevistas.py)
+(`relevistas-pausa.json#/zonas_separadas`). Las
 [referencias de automoción](dimensionado-plantilla.md#mando-durante-el-turno)
 distinguen la jefatura productiva de la supervisión dedicada.
 La proporción de diez personas por mando es una hipótesis de comparación, no
@@ -19,8 +19,8 @@ coordinación, más el de almacén en la referencia presupuestaria de P08 con
 retráctiles tripuladas) y los propios mandos; su mando funcional se trata aparte.
 Los subordinados se distribuyen sin duplicaciones entre culata y lavado,
 recepción común, tapa y cigüeñal. El reparto y los recuentos salen de
-[`reparto_u45.py`](../scripts/plantilla/reparto_u45.py) y
-[`comprobar_mandos_u45.py`](../scripts/plantilla/comprobar_mandos_u45.py). La
+[`reparto.py`](../scripts/plantilla/reparto.py) y
+[`comprobar_mandos.py`](../scripts/plantilla/comprobar_mandos.py). La
 división interna de cada grupo de culata es provisional: el reparto no asigna sus
 titulares a bahías concretas.
 
@@ -78,7 +78,7 @@ grupo dentro de cada columna. En la opción de diez, M9 atiende OP-10/120/130/14
 y M10 las zonas OP-20/60/110, OP-30/50/100 y OP-70/80/90. En la de seis, M6
 recibe los avisos de las cuatro. A jefatura reportan los mandos y el personal de
 servicios de taller, incluidos sus relevistas. El desglose se consulta en la
-salida del [cálculo](../scripts/plantilla/comprobar_mandos_u45.py),
+salida del [cálculo](../scripts/plantilla/comprobar_mandos.py),
 `/opciones/{10,6}/organigrama`.
 
 Las parejas M1–M2, M3–M4 y M5–M6 se amplían con M7–M8 y M9–M10 en la
@@ -92,8 +92,8 @@ simultánea.
 
 ### Bajas, cesiones y atención entre zonas
 
-[`comprobar_mandos_u45.py`](../scripts/plantilla/comprobar_mandos_u45.py) guarda
-estas comprobaciones en `mandos-bajas-u45.json`. Los mandos entran en el mismo
+[`comprobar_mandos.py`](../scripts/plantilla/comprobar_mandos.py) guarda
+estas comprobaciones en `mandos-bajas.json`. Los mandos entran en el mismo
 sorteo del 7,71 % que los relevistas de P02 y las cesiones entre grupos de
 titulares de [ausencias por competencia](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia),
 con la nómina de 21 o 35 personas y las 100 réplicas de 705 turnos. La reserva
@@ -142,12 +142,12 @@ sin afirmar que corresponda a esta función. Las personas necesarias salen de la
 fórmula de equivalencia `techo(puestos × 5640 / (1774 × (1 − 0,0771)))`, con
 5.640 h/año por puesto, 1.774 h/año por persona y 7,71 % de ausencia. El coste
 resultante es un incremento frente a no añadir mandos, no un coste total de
-taller (`comprobar_mandos_u45.py`). La reserva se aplica una sola vez. Redondear
+taller (`comprobar_mandos.py`). La reserva se aplica una sola vez. Redondear
 separadamente por función o grupo puede exigir más personas. No se incluye prima
 de mando específica, formación ni eventual diferencia de encuadre.
 
-El [contraste reproducible](../scripts/plantilla/comprobar_mandos_u45.py),
-ejecutable con `scripts/uv.ps1 run --locked python scripts/plantilla/comprobar_mandos_u45.py`,
+El [contraste reproducible](../scripts/plantilla/comprobar_mandos.py),
+ejecutable con `scripts/uv.ps1 run --locked python scripts/plantilla/comprobar_mandos.py`,
 reutiliza el calendario de referencia de Tarancón **2025**, las entradas
 laborales y el programador anual del proyecto. El cuadrante sin ausencias
 simuladas no tuvo turnos incompletos ni personas fuera de los límites

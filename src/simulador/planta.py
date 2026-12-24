@@ -1,4 +1,4 @@
-"""Planta ``U-45``: máquinas, rutas, personal, flota, plazas y laboratorio.
+"""Configuración de la planta: máquinas, rutas, personal, flota, plazas y laboratorio.
 
 Es el único sitio donde se elige la configuración. Los tiempos, distancias y dotaciones se
 leen del almacén SQLite; aquí quedan las unidades del parque y las opciones que la definen.
@@ -12,16 +12,17 @@ from collections import defaultdict
 from dataclasses import replace
 
 import almacen_datos as datos
+import distribucion_elegida
 from catalogar_fases_atencion import leer_catalogo
 from contrastar_fases_atencion import adaptar_fases
 from simulacion_determinista import simulacion_determinista as det
 from simulador.motor import Auditoria, Tramo
-from simular_cobertura_turno_u45 import (
+from simular_cobertura_turno import (
     CONTRASTE_MANUT,
     ENCAJE_COMERCIAL,
     METODO_SUP03,
 )
-from simular_cobertura_turno_u45 import (
+from simular_cobertura_turno import (
     DESTINO as COBERTURA_TURNO,
 )
 from simular_reparto_local_culata import (
@@ -30,7 +31,7 @@ from simular_reparto_local_culata import (
     _tiempos_enlace_desde_distancias,
 )
 
-ENCAJE_INTRALOGISTICA = "data/fabricacion/resultados/intralogistica-automatizada-u45.json"
+ENCAJE_INTRALOGISTICA = "data/fabricacion/resultados/intralogistica-automatizada.json"
 
 # Centros de CUL-01 por estación.
 ESTACIONES_CUL01 = {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
@@ -48,7 +49,7 @@ COLAS_ALM_ENT = {("CUL", 1, 1): None, ("TAP", 1, 1): "centro_tapa", ("CIG", 1, 1
 
 
 def rutas_dedicadas(caso: dict) -> dict[str, tuple]:
-    """Construye las rutas de U-45 con bahías dedicadas en CUL-01 y TAP-01 E1 (ATC)."""
+    """Construye las rutas con bahías dedicadas en CUL-01 y TAP-01 E1 (ATC)."""
     rutas = dict(caso["rutas"])
     cul_ruta = list(rutas["CUL"])
     cul_ruta[1] = replace(cul_ruta[1], recurso="CUL-01-BRUTO")
@@ -69,8 +70,8 @@ def rutas_dedicadas(caso: dict) -> dict[str, tuple]:
     return rutas
 
 
-def parque_u45(caso: dict) -> dict[str, int]:
-    """Unidades de cada recurso en ``U-45``, con las estaciones de CUL-01 separadas."""
+def parque_instalado(caso: dict) -> dict[str, int]:
+    """Unidades de cada recurso, con las estaciones de CUL-01 separadas."""
     return {
         **{k: v for k, v in caso["parque"].items() if k != "centro_culata"},
         "metrologia_culata": 12,
@@ -100,14 +101,14 @@ def entradas(
     permitir_ultima_carga_parcial=True,
     **opciones_motor,
 ):
-    """Rutas, parque, intervalo entre entradas y opciones del motor de U-45.
+    """Rutas, parque, intervalo entre entradas y opciones del motor.
 
     Sin argumentos es la configuración elegida; cada argumento ensaya un cambio sobre ella y
     ``opciones_motor`` se añade tal cual.
     """
     caso = det.construir_referencia()
     rutas = rutas_dedicadas(caso)
-    parque = parque_u45(caso)
+    parque = parque_instalado(caso)
     for recurso, unidades in (parque_extra or {}).items():
         parque[recurso] = parque.get(recurso, 0) + unidades
     id_perfil = datos.load(
@@ -130,7 +131,7 @@ def entradas(
         dotacion["lavado_culata"] = 2
         grupos["lavadora_culata"] = "lavado_culata"
 
-    manut = datos.load(CONTRASTE_MANUT, pointer="/layouts/U-45")
+    manut = datos.load(CONTRASTE_MANUT, pointer=f"/layouts/{distribucion_elegida.identificador()}")
     cadenas = {}
     for clave, cadena in manut["cadenas"].items():
         familia, paso = clave.split("/")
@@ -153,7 +154,7 @@ def entradas(
     )
     plazas.update(plazas_extra or {})
 
-    desplazamientos = dict(datos.load(COBERTURA_TURNO, pointer="/desplazamientos_u45"))
+    desplazamientos = dict(datos.load(COBERTURA_TURNO, pointer="/desplazamientos"))
     if sin_desplazamientos:
         desplazamientos["tiempos_intra_celda_s"] = dict.fromkeys(
             desplazamientos["tiempos_intra_celda_s"], 0.0
@@ -215,7 +216,7 @@ def _enlazar_cul01(cadenas, plazas, flota, parque, takt, *, completos, pool):
     Con ``pool`` una flota común de la celda hace todos los tramos; sin ella, cada tramo
     tiene su propio medio.
     """
-    encaje = datos.load(ENCAJE_COMERCIAL, pointer="/layouts/U-45")
+    encaje = distribucion_elegida.cargar()
     distancias = encaje["geometria_local_cul01"]["distancias_traspaso"]
     utilizacion = encaje["revalidacion_local_cul01"]["utilizacion_reparto_local_pct"]
     enlaces = distancias["L1_BRUTO_A"], distancias["L2_A_CIERRES"]
