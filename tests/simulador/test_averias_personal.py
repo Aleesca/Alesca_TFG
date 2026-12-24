@@ -504,6 +504,27 @@ def test_un_ciclo_que_no_se_retoma_repite_el_paso_tras_la_cuarentena():
     assert correr(5) == [120, 120]
 
 
+def test_el_lote_apartado_en_el_primer_paso_no_repite_la_cadena_de_entrada():
+    res = simular_turnos(
+        {"CUL": (paso("horno", 100), paso("b", 10))},
+        {"horno": 1, "b": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        fases={
+            "horno": (motor.FaseAtencion(100, False, "ciclo"),),
+            "b": (motor.FaseAtencion(10, True, "carga"),),
+        },
+        cadenas={("CUL", 0): (motor.Tramo("almacen", "entrada", "g", 1, 10, 10, 0, 0),)},
+        flota={"g": 1},
+        plazas={"entrada": 1},
+        politica=_fallos(("horno", 0, 50, 20)),
+        cuarentena_interrumpidos_s={"horno": 500},
+        ventana=(0, 5000),
+    )
+    # Llega en t=10, se corta en t=50, sale de cuarentena en t=570 y repite el paso.
+    assert fines(res) == [50 + 20 + 500 + 100 + 10]
+    assert res.manutencion["tramos"]["CUL", 0, 0]["viajes"] == 1
+
+
 class _Alternos:
     """Sorteo de especialidad: la primera avería es mecánica y la segunda eléctrica."""
 

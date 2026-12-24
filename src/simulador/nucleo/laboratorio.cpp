@@ -133,8 +133,7 @@ void Motor::terminar_ensayo(int auditoria, int ordinal) {
     for (int id : std::exchange(lote.piezas, {})) {
         if (--f.piezas[id].auditorias || !f.retenidas.erase(id)) continue;
         ++f.liberadas_retencion;
-        clasificar_salida(f);
-        entrar_en_paso(a.familia, id, f.pasos, ahora);
+        salir(a.familia, id);
     }
     soltar_bloqueos_retencion(a.familia);
 }
@@ -211,6 +210,7 @@ void Motor::salir_de_cuarentena(int cuarentena) {
 
 // Reintroduce piezas tras cuarentena cuando la estación de destino admite carga. Si trabaja por
 // lotes, el grupo apartado repite como lote propio, sin mezclarse con el que se está formando.
+// No vuelve a pasar por la cadena que llega al paso.
 void Motor::despachar_retrabajos() {
     for (Retrabajo& r : retrabajos) {
         Familia& f = familias[r.familia];
@@ -230,7 +230,7 @@ void Motor::despachar_retrabajos() {
                 recurso.sumar_espera(p.amarre, n);
                 encolar_lote(r.familia, r.paso, std::move(lote));
             } else {
-                entrar_en_paso(r.familia, ids.front(), r.paso, ahora);
+                entrar_en_maquina(r.familia, ids.front(), r.paso, ahora);
             }
             recurso.pico_cola = std::max(recurso.pico_cola, recurso.esperando);
             ids.erase(ids.begin(), ids.begin() + n);

@@ -417,7 +417,8 @@ private:
     bool cabe(const Recurso& r) const;
     void crear(int familia, int id);
     void entrar(int familia, int id, int paso, double desde);
-    void entrar_en_paso(int familia, int id, int paso, double desde);
+    void entrar_en_maquina(int familia, int id, int paso, double desde);
+    void salir(int familia, int id);
     void finalizar(Familia& f, int id);
     void encolar(int familia, int id, int paso, double desde);
     void encolar_lote(int familia, int paso, vector<EnLote> piezas);
@@ -652,8 +653,6 @@ private:
     vector<Viaje> viajes;
     vector<int> viajes_libres;
     vector<int> bloqueos_salida;
-    int transfiriendo_familia = -1, transfiriendo_paso = -1;
-    int en_transito = 0;
     bool por_clasificar = true;
     double contado_hasta = 0.0;
     vector<std::pair<int, int>> esperas_en_curso;  // ``(cola, falta)``.

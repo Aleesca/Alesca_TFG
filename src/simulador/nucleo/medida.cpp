@@ -241,6 +241,8 @@ void Motor::escribir_familia(Escritor& e, const Familia& f) const {
 }
 
 void Motor::escribir_manutencion(Escritor& e) {
+    int en_transito = 0;
+    for (const Cola& q : colas) en_transito += static_cast<int>(q.piezas.size()) + q.en_viaje;
     e(en_transito);
     for (const Recurso& r : recursos) e(r.bloqueo_ventana), e(r.inactividad), e(r.inactividad_sin_medio);
     for (const Flota& f : flotas) e(f.uso), e(f.tiempo_recarga);

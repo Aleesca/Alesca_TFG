@@ -184,22 +184,20 @@ void Motor::crear(int familia, int id) {
     f.pico_wip = std::max(f.pico_wip, static_cast<int>(f.piezas.size()) - f.terminadas);
 }
 
-// Desvía retornos de calidad, abre auditorías y retiene las salidas pendientes de resultado.
+// Desvía retornos de calidad, abre auditorías y retiene las salidas pendientes de resultado. Si
+// una cadena llega al paso, la pieza ya ocupa plaza en su origen.
 void Motor::entrar(int familia, int id, int paso, double desde) {
     Familia& f = familias[familia];
     Paso& p = f.ruta[paso];
-    const bool admitida = paso == 0 && p.cola >= 0;  // Espera en el origen de la cadena de entrada.
-    const bool en_transporte = admitida || (transfiriendo_familia == familia && transfiriendo_paso == paso);
     const EnLote pieza{id, desde};
     const int retorno = retorno_de_calidad(familia, paso, &pieza, 1, false);
     if (retorno >= 0) {
-        if (en_transporte) liberar(colas[p.cola].origen, 1);
+        if (p.cola >= 0) liberar(colas[p.cola].origen, 1);
         poner_en_cuarentena(retorno, {id});
         return;
     }
     auditar(familia, id, paso);
-    const bool fin_de_ruta = paso == f.pasos;
-    if (fin_de_ruta) {
+    if (paso == f.pasos) {
         f.fines_proceso.push_back(ahora);
         if (f.piezas[id].auditorias > 0) {
             f.retenidas.insert(id);
@@ -207,15 +205,26 @@ void Motor::entrar(int familia, int id, int paso, double desde) {
             return;
         }
         ++f.liberadas_directas;
-        clasificar_salida(f);
-    } else if (!en_transporte) {
+        salir(familia, id);
+    } else if (p.cola >= 0) {
+        encolar_tramo(p.cola, id);
+    } else {
         ++p.entradas;
-    }
-    entrar_en_paso(familia, id, paso, desde);
-    if (!fin_de_ruta && !en_transporte) {
+        entrar_en_maquina(familia, id, paso, desde);
         Recurso& r = recursos[p.recurso];
         r.pico_cola = std::max(r.pico_cola, r.esperando);
     }
+}
+
+// Clasifica una pieza liberada y la entrega a la cadena final, si la hay.
+void Motor::salir(int familia, int id) {
+    Familia& f = familias[familia];
+    clasificar_salida(f);
+    const int cola = f.ruta[f.pasos].cola;
+    if (cola >= 0)
+        encolar_tramo(cola, id);
+    else
+        finalizar(f, id);
 }
 
 void Motor::finalizar(Familia& f, int id) {
@@ -224,22 +233,9 @@ void Motor::finalizar(Familia& f, int id) {
     ++terminadas;
 }
 
-// Encola la pieza en el transporte o en la máquina, o registra el final de la ruta.
-void Motor::entrar_en_paso(int familia, int id, int paso, double desde) {
-    Familia& f = familias[familia];
-    Paso& p = f.ruta[paso];
-    // La cadena de entrada parte de la admisión y la final lleva también las piezas que el
-    // laboratorio libera más tarde.
-    if ((transfiriendo_familia == familia && transfiriendo_paso == paso) ||
-        ((paso == 0 || paso == f.pasos) && p.cola >= 0)) {
-        ++en_transito;
-        encolar_tramo(p.cola, id);
-        return;
-    }
-    if (paso >= f.pasos) {
-        finalizar(f, id);
-        return;
-    }
+// Encola la pieza ante la máquina, tras el traslado simple si el paso lo tiene.
+void Motor::entrar_en_maquina(int familia, int id, int paso, double desde) {
+    Paso& p = paso_de(familia, paso);
     Recurso& r = recursos[p.recurso];
     if (con_manutencion && r.cola_max >= 0) por_clasificar = true;
     if (paso > 0 && p.traslado > 0) {
@@ -450,11 +446,8 @@ void Motor::terminar(Unidad& u, bool bloqueada) {
         }
         reservar(q.origen, n);
         entregar(q.origen, n);
-        transfiriendo_familia = u.familia;
-        transfiriendo_paso = u.paso + 1;
     }
     contabilizar_y_pasar(u);
-    transfiriendo_familia = transfiriendo_paso = -1;
     if (u.estado != BLOQUEADA) p.salidas += n;
 }
 

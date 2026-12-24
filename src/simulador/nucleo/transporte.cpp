@@ -350,16 +350,12 @@ void Motor::dejar_listo(int viaje) {
     q.en_viaje -= n;
     if (q.final && q.recurso < 0) {
         liberar(q.destino, n);
-        for (int id : v.ids) {
-            --en_transito;
-            finalizar(familias[q.familia], id);
-        }
+        for (int id : v.ids) finalizar(familias[q.familia], id);
     } else if (q.final) {
         Recurso& r = recursos[q.recurso];
         Paso& p = paso_de(q.familia, q.paso);
         r.amarres[p.amarre].en_vuelo -= n;
         for (int id : v.ids) {
-            --en_transito;
             // La capacidad reservada se libera al comenzar el proceso.
             familias[q.familia].piezas[id].nodo_entrada = q.destino;
             ++p.entradas;
