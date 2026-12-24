@@ -56,16 +56,6 @@ def test_la_aceptacion_conjunta_exige_todas_las_condiciones(cambios, esperado):
     assert conjunta.acepta(_fila(**cambios)) is esperado
 
 
-def test_4_3_admite_una_baja_en_cada_zona_unida_pero_no_dos_en_la_misma():
-    ausencias = conjunta.ensayo_ausencias((4, 3))
-    op20, op30 = conjunta.personal.ZONAS
-    sostiene = {k: c["sostiene_admision"] for k, c in ausencias["casos"].items()}
-    assert sostiene["referencia"]
-    assert sostiene[f"{op20}=1"] and sostiene[f"{op30}=1"] and sostiene[f"{op20}=1,{op30}=1"]
-    assert not sostiene[f"{op20}=2"] and not sostiene[f"{op30}=2"]
-    assert {z: ausencias["tolerancia_individual_bajas"][z] for z in (op20, op30)} == {op20: 1, op30: 1}
-
-
 def test_con_un_generador_por_rol_solo_cambian_las_bajas_de_ciguenal():
     a, b = (conjunta.bajas_turnos(z, 20263021, crn_por_rol=True) for z in conjunta.REPARTOS_CRN)
 
@@ -100,7 +90,7 @@ def test_la_diferencia_emparejada_resta_cada_semilla_y_da_el_intervalo_t():
         assert fila["media_h"] == pytest.approx(2.0)
         # t(0,975; 2 gl) = 4,303 y desviación 1 h con n = 3.
         assert fila["ic95_h"] == pytest.approx([2 - 4.303 / 3**0.5, 2 + 4.303 / 3**0.5])
-        assert fila["aceptados"] == {"3+3": 0, "4+3": 3}
+        assert fila["aceptados"] == {"4+2": 0, "4+3": 3}
 
 
 def test_con_menos_disponibilidad_cul03_respalda_menos_a_tap03():
@@ -116,11 +106,11 @@ def test_con_menos_disponibilidad_cul03_respalda_menos_a_tap03():
 @pytest.mark.parametrize(
     ("margenes", "elegido", "usado"),
     [
-        ({"3+3": 25, "4+2": 40, "4+3": 40}, "3+3", [3, 3]),
-        ({"3+3": 20, "4+2": 25, "4+3": 40}, "4+2", [4, 2]),
-        ({"3+3": 20, "4+2": 10, "4+3": 25}, "4+3", [4, 3]),
+        ({"4+2": 25, "3+3": 40, "4+3": 40}, "4+2", [4, 2]),
+        ({"4+2": 20, "3+3": 25, "4+3": 40}, "3+3", [3, 3]),
+        ({"4+2": 20, "3+3": 10, "4+3": 25}, "4+3", [4, 3]),
         # Ninguno supera la cota: las emergencias van sobre el de mayor margen al 98 %.
-        ({"3+3": 12, "4+2": 10, "4+3": 15}, None, [4, 3]),
+        ({"4+2": 12, "3+3": 10, "4+3": 15}, None, [4, 3]),
     ],
 )
 def test_solo_se_pasa_al_reparto_siguiente_si_falla_el_anterior(margenes, elegido, usado):

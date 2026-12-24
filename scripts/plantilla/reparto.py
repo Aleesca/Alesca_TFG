@@ -12,11 +12,9 @@ ZONAS_CIG = {
             "control_final_OP140",
         ),
     ),
-    "CIG_OP30_50_100": (3, ("turn_mill_OP30_40_50", "torno_extremos_OP100")),
-    "CIG_OP70_80_90": (
-        2,
-        ("celda_induccion_OP70", "horno_revenido_OP80", "rectificadora_cbn_OP90"),
-    ),
+    "CIG_OP30_50": (1, ("turn_mill_OP30_40_50",)),
+    "CIG_OP90_100": (2, ("rectificadora_cbn_OP90", "torno_extremos_OP100")),
+    "CIG_OP70_80": (2, ("celda_induccion_OP70", "horno_revenido_OP80")),
 }
 
 ZONA_POR_RECURSO = {r: g for g, (_, recursos) in ZONAS_CIG.items() for r in recursos}
@@ -42,7 +40,7 @@ GRUPO_POR_SUBPUESTO = {
     "TAP_REC": "recepcion_comun",
     "CUL_OP": "CUL",
     "TAP_OP": "TAP",
-    "CIG_TERM": "CIG_OP70_80_90",
+    "CIG_TERM": "CIG_OP70_80",
     **{g: g for g in ZONAS_CIG},
 }
 
@@ -53,7 +51,7 @@ def clave_bajas(bajas):
 
 
 def subpuestos_directos():
-    """Un puesto térmico con entrega presencial dentro de la zona OP-70/80/90."""
+    """Un puesto térmico con entrega presencial dentro de la zona OP-70/80."""
     return {
         "culata": (
             ("CUL_LAV", DOTACION["lavado_culata"], True, "LAV"),
@@ -69,9 +67,9 @@ def subpuestos_directos():
             *(
             (
                 g,
-                n - int(g == "CIG_OP70_80_90"),
+                n - int(g == "CIG_OP70_80"),
                 False,
-                "OP-70/80" if g == "CIG_OP70_80_90" else "CIG",
+                "OP-70/80" if g == "CIG_OP70_80" else "CIG",
             )
                 for g, (n, _) in ZONAS_CIG.items()
             ),

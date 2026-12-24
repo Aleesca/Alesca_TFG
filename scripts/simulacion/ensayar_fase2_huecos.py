@@ -10,7 +10,7 @@ lista los casos.
     ... ensayar_fase2_huecos.py --lanzar   # años completos; reanuda los que falten
 
 Con ``--preagosto`` lista (o lanza) aparte los dos años de avería de 24 h junto al cierre de agosto.
-Con ``--cierre``, los ocho que confirman ``OP-20-RES``, la cola real en ALM-ENT y la asignación fija.
+Con ``--cierre``, los cinco que confirman ``OP-20-RES`` y la cola real en ALM-ENT.
 """
 
 from __future__ import annotations
@@ -28,7 +28,6 @@ import comprobar_reposicion as reposicion
 import dimensionar_ajuste_minimo as ajuste
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import piloto_integrado as piloto
-import reparto as diseno
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/fase2-huecos.json"
@@ -63,10 +62,6 @@ CASOS_OP20_RES = (
     {"nombre": "48h_con_reserva", "inicio_h": 3432.0, "duracion_h": 48, "tornos": 2},
     {"nombre": "cambio_8h", "inicio_h": 3456.0, "duracion_h": 8},
 )
-ZONA_FIJA = "CIG_OP30_50_100"
-# Una persona en ``OP-30/40/50`` y otra en ``OP-100``, en el orden de la zona.
-# El resto de la zona ayuda en los dos puestos.
-TITULAR = {r: i for i, r in enumerate(diseno.ZONAS_CIG[ZONA_FIJA][1])}
 # La planta elegida repasa el 2 %.
 RETRABAJOS = (0.0, 0.005, 0.01)
 
@@ -118,7 +113,7 @@ def casos_preagosto() -> list[dict]:
 
 
 def casos_cierre() -> list[dict]:
-    """Ocho años: tres con la cola horaria de ALM-ENT, dos con ``OP-20-RES`` y tres con asignación fija."""
+    """Cinco años: tres con la cola horaria de ALM-ENT y dos con ``OP-20-RES``."""
     return [
         *({"ensayo": "referencia", "clave": f"cola_alm_ent_s{s}", "semilla": s} for s in SEMILLAS),
         *(
@@ -130,15 +125,6 @@ def casos_cierre() -> list[dict]:
                 **{k: v for k, v in c.items() if k != "nombre"},
             }
             for c in CASOS_OP20_RES
-        ),
-        *(
-            {
-                "ensayo": "referencia",
-                "clave": f"asignacion_fija_s{s}",
-                "semilla": s,
-                "asignacion_fija": True,
-            }
-            for s in SEMILLAS
         ),
     ]
 
@@ -217,8 +203,6 @@ def simular_caso(
     """
     if cambios is None:
         cambios = cambios_caso(caso)
-    if caso.get("asignacion_fija"):
-        opciones = {**(opciones or {}), "asignacion_fija": TITULAR}
     try:
         with piloto.capturar() as captura:
             fila = fiab._simular_tarea_worker(
@@ -333,7 +317,7 @@ def main() -> None:
         "--preagosto", action="store_true", help="solo las averías de 24 h junto al cierre de agosto"
     )
     parser.add_argument(
-        "--cierre", action="store_true", help="solo OP-20-RES, la cola en ALM-ENT y la asignación fija"
+        "--cierre", action="store_true", help="solo OP-20-RES y la cola en ALM-ENT"
     )
     args = parser.parse_args()
     if args.cierre:

@@ -450,7 +450,7 @@ def _asignacion_ocho_grupos(
 
     entrega = [
         ("CUL-03 lavadora 1", "culata_lavado", True),
-        ("OP-70/80 térmico", "cig_op70_80_90", True),
+        ("OP-70/80 térmico", "cig_op70_80", True),
         ("Calidad laboratorio SUP-03", "calidad_lab_sup03", True),
         ("Calidad verificador", "calidad_verificador", True),
         ("Coordinador de turno", "coordinador_turno", True),
@@ -469,8 +469,8 @@ def _asignacion_ocho_grupos(
         ("Tapa (TAP-01..04)", "tapa", d_p02["tapa"]),
         ("Cigüeñal OP-20/60/110", "cig_op20_60_110", d_p02["cig_op20_60_110"]),
         ("Cigüeñal OP-10/120/130/140", "cig_op10_120_130_140", d_p02["cig_op10_120_130_140"]),
-        ("Cigüeñal OP-30/50/100", "cig_op30_50_100", d_p02["cig_op30_50_100"]),
-        ("Cigüeñal OP-90", "cig_op90", d_p02["cig_op70_80_90"] - 1),
+        ("Cigüeñal OP-30/50 y OP-90/100", "cig_op30_50_90_100", d_p02["cig_op30_50_90_100"]),
+        ("Cigüeñal OP-70/80", "cig_op70_80_resto", d_p02["cig_op70_80"] - 1),
     ]
 
     idx = 0
@@ -643,8 +643,8 @@ def _duchas_y_taquillas() -> dict:
             "tapa",
             "cig_op20_60_110",
             "cig_op10_120_130_140",
-            "cig_op30_50_100",
-            "cig_op70_80_90",
+            "cig_op30_50_90_100",
+            "cig_op70_80",
         )
     )
     mant_tit = sum(

@@ -99,7 +99,7 @@ def organigrama(puestos, roles):
         )
     return {
         "mandos": mandos,
-        "zonas_ciguenal": {g: reparto.DOTACION[g] + relevistas[g.lower()] for g in reparto.ZONAS_CIG},
+        "zonas_ciguenal": {k: n + relevistas[k] for k, (n, _) in definiciones.items() if k.startswith("cig_")},
         "relevistas_por_grupo": relevistas,
         "subordinados_produccion": produccion,
         "servicios_con_relevistas_sin_coordinador": servicios,
@@ -177,13 +177,14 @@ def a_cargo(puestos, fila, huecos, relevistas):
     n = lambda g: d[g] - fila["bajas_con_polivalencia"].get(g, 0)
     r = lambda g: relevistas[g] - huecos[g]
     cul = n("CUL") + n("lavado_culata") + r("culata_lavado")
-    cig = {g: n(g) + r(g.lower()) for g in reparto.ZONAS_CIG}
+    cig = sum(map(n, reparto.ZONAS_CIG)) + sum(map(r, {rel.grupo_relevo(g) for g in reparto.ZONAS_CIG}))
+    primero = n("CIG_OP10_120_130_140") + r("cig_op10_120_130_140")
     tapa = n("TAP") + r("tapa")
     recepcion = n("recepcion_comun") + r("recepcion_al")
     if puestos == 10:
         return [*reparto_partes(cul, 5), recepcion, *reparto_partes(tapa, 2),
-                cig["CIG_OP10_120_130_140"], sum(cig.values()) - cig["CIG_OP10_120_130_140"]]
-    return [*reparto_partes(cul, 3), recepcion, tapa, sum(cig.values())]
+                primero, cig - primero]
+    return [*reparto_partes(cul, 3), recepcion, tapa, cig]
 
 
 def parejas_con_baja(caidos, huecos):

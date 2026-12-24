@@ -83,7 +83,7 @@ ENSAYOS = {
     ),
     "conjunta": (
         lambda: conjunta.simular(
-            {"ensayo": "conjunta", "clave": "c", "zonas": [4, 3], "a_t": 0.98, "semilla": SEMILLA}
+            {"ensayo": "conjunta", "clave": "c", "zonas": [4, 2], "a_t": 0.98, "semilla": SEMILLA}
         ),
         {"bajas_turnos", MECANICO},
     ),
@@ -93,7 +93,7 @@ ENSAYOS = {
     ),
     "parque_minimo": (lambda: parque_minimo._saturar((None, {}, SEMILLA)), {"cadencia"}),
     "personal_ciguenal": (
-        lambda: personal._replica(personal._caso((4, 3)), SEMILLA),
+        lambda: personal._replica(personal._caso(), SEMILLA),
         {"cadencia"},
     ),
     "parada_semanal": (

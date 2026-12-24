@@ -1,16 +1,15 @@
 """Prueba conjunta: tres repartos de cigüeñal y cuatro emergencias, 22 años simulados.
 
 Cada año parte de la planta elegida y le añade las bajas del 7,71 %, con el reparto mecánico de la
-campaña de fiabilidad (100 %). Los repartos se nombran como personas en ``OP-20/60/110`` + ``OP-30–50/100``.
+campaña de fiabilidad (100 %). Los repartos se nombran como personas en ``OP-20/60/110`` + ``OP-90/100``.
 
     ... ensayar_prueba_conjunta.py            # lista los 18 casos y la evaluación guardada
     ... ensayar_prueba_conjunta.py --nivel0   # recorre todas las variantes con pocas piezas, sin guardar
     ... ensayar_prueba_conjunta.py --lanzar   # 18 años, elección y 4 emergencias; reanuda los que falten
-    ... ensayar_prueba_conjunta.py --contraste-crn   # 12 años emparejados de 3+3 y 4+3, en /contraste_crn
+    ... ensayar_prueba_conjunta.py --contraste-crn   # 12 años emparejados de 4+2 y 4+3, en /contraste_crn
 
 En ``--contraste-crn`` cada rol sortea sus bajas con su propio generador, así que los dos repartos
-comparten las de todos los roles menos cigüeñal, cuya nómina cambia. Ninguno de los dos cuenta con
-el tercer relevista para cubrir titulares.
+comparten las de todos los roles menos cigüeñal, cuya nómina cambia.
 """
 
 from __future__ import annotations
@@ -39,12 +38,11 @@ DESTINO = "data/fabricacion/resultados/prueba-conjunta.json"
 SEMILLAS = (20263019, 20263021, 20263041)
 DISPONIBILIDADES = (0.996, 0.98)
 EXIGENTE = min(DISPONIBILIDADES)
-# Zonas que ceden una persona en cada reparto, en el orden en que se prefieren los repartos.
-CEDENTES = {(3, 3): personal.ZONAS, (4, 2): (personal.ZONA_20,), (4, 3): personal.ZONAS}
+REPARTOS = personal.MATRIZ  # En el orden en que se prefieren.
 CORTES_PREFORMAS = reposicion.CORTES_PEOR[-1]  # Dos de 48 h sin camiones: 25 h de admisión cada uno.
 AVERIA_TAP03_H = 48
 CORTE_ELECTRICO_H = 1
-REPARTOS_CRN = ((3, 3), (4, 3))
+REPARTOS_CRN = (personal.ELEGIDO, (4, 3))
 BLOQUE_CRN = "contraste_crn"
 EMERGENCIAS = ("TAP03_48h_con_CUL03", "OP20_cambio_8h", "preformas_2x48h", "corte_electrico_1h")
 
@@ -71,7 +69,7 @@ def casos_base() -> list[dict]:
             "a_t": a,
             "semilla": s,
         }
-        for z in CEDENTES
+        for z in REPARTOS
         for a in DISPONIBILIDADES
         for s in SEMILLAS
     ]
@@ -117,7 +115,6 @@ def bajas_turnos(zonas, semilla, *, crn_por_rol=False) -> list[dict]:
             titulares,
             prog.construir_calendario_anual_2025(),
             ensayo_ausencias(zonas),
-            cedentes=CEDENTES[zonas],
             exigir_termica=True,
         )
         rng = (
@@ -236,7 +233,7 @@ def elegir(filas) -> dict:
     def margen(fila):
         return float("-inf") if fila["margen_h"] is None else fila["margen_h"]
 
-    grupos = {z: [f for f in filas if tuple(f["caso"]["zonas"]) == z] for z in CEDENTES}
+    grupos = {z: [f for f in filas if tuple(f["caso"]["zonas"]) == z] for z in REPARTOS}
     exigentes = {z: [f for f in g if f["caso"]["a_t"] == EXIGENTE] for z, g in grupos.items()}
     aceptados = {z: all(map(acepta, g)) for z, g in grupos.items()}
     elegido = next((z for z, si in aceptados.items() if si), None)
@@ -252,14 +249,11 @@ def elegir(filas) -> dict:
 def huella() -> str:
     """SHA-256 de la campaña y de los parámetros propios de la prueba conjunta.
 
-    La campaña se firma con el reparto de partida: el de ``reparto`` no interviene en estos años.
     """
-    with personal.reparto(personal.PARTIDA):
-        campana = fase2.huella_fase2()
     configuracion = {
-        "fase2": campana,
+        "fase2": fase2.huella_fase2(),
         "personal": datos.load(personal.DESTINO, pointer="/caudales"),
-        "cedentes": {personal.nombre(z): c for z, c in CEDENTES.items()},
+        "cedentes": prog.CEDENTES_CIG,
         "emergencias": [EMERGENCIAS, CORTES_PREFORMAS, AVERIA_TAP03_H, CORTE_ELECTRICO_H],
         "lavado_tapa_en_cul03": reposicion.lavado_tapa_en_cul03(),
     }
@@ -295,7 +289,7 @@ def evaluar() -> dict:
 
 
 def comparar_crn(casos) -> dict:
-    """Diferencia de margen de ``4+3`` menos ``3+3`` por semilla y su intervalo t al 95 % por disponibilidad."""
+    """Diferencia de margen de ``4+3`` menos ``4+2`` por semilla y su intervalo t al 95 % por disponibilidad."""
     filas = {(tuple(f["caso"]["zonas"]), f["caso"]["a_t"], f["caso"]["semilla"]): f for f in casos.values()}
     base, ampliado = REPARTOS_CRN
     resultado = {}
@@ -330,7 +324,7 @@ def lanzar_crn() -> None:
             raise RuntimeError(f"{clave}: el año no usó las bajas emparejadas")
     evaluar_casos(bloque["casos"])
     bloque["emparejamiento"] = emparejamiento
-    bloque["diferencia_4+3_menos_3+3"] = comparar_crn(bloque["casos"])
+    bloque["diferencia_4+3_menos_4+2"] = comparar_crn(bloque["casos"])
     datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
     mostrar_casos(bloque["casos"])
     print(json.dumps({k: v for k, v in bloque.items() if k != "casos"}, ensure_ascii=False, indent=1))
@@ -372,7 +366,7 @@ def _nivel0(caso):
 def nivel0() -> None:
     """Un caso de cada reparto y de cada emergencia con 1.800 piezas por familia, sin guardar nada."""
     lista = [c for c in casos_base() if c["semilla"] == SEMILLAS[0] and c["a_t"] == EXIGENTE]
-    lista += casos_emergencia((3, 3), SEMILLAS[0])
+    lista += casos_emergencia(personal.ELEGIDO, SEMILLAS[0])
     personal._fijar_nucleos()
     with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX, initializer=fiab._init_worker) as pool:
         for resultado in pool.map(_nivel0, lista):
@@ -386,7 +380,7 @@ def main() -> None:
     grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument("--nivel0", action="store_true", help="comprueba las variantes con pocas piezas")
     grupo.add_argument("--lanzar", action="store_true", help="simula los años completos que falten")
-    grupo.add_argument("--contraste-crn", action="store_true", help="simula 3+3 y 4+3 con bajas emparejadas")
+    grupo.add_argument("--contraste-crn", action="store_true", help="simula 4+2 y 4+3 con bajas emparejadas")
     args = parser.parse_args()
     if args.contraste_crn:
         lanzar_crn()
