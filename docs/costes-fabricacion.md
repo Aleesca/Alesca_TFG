@@ -634,11 +634,10 @@ anuales y unitarios por caso:
   [cuadrante nominativo](dimensionado-plantilla.md#cuadrante-anual-por-rol). La
   reserva del escenario ampliado, previa a los
   [relevistas de pausa](dimensionado-plantilla.md#relevistas-de-pausa), eleva la
-  nómina y el coste. En las trayectorias con bajas del calendario de oleadas y
-  con cobertura continua se entregaban los cupos
-  (`/criterio_entrega/contraste_con_bajas`, `plazo-reparto.json#/casos` y
-  `plazo-cobertura-continua.json#/casos`). Las colas de culata cabían en
-  `ALM-ENT` con cobertura continua. La cola de cigüeñal se cubre con la
+  nómina y el coste. Las trayectorias con bajas entregan los cupos
+  (`/criterio_entrega/contraste_con_bajas` y
+  `plazo-cobertura-continua.json#/casos`) y las colas de culata caben en
+  `ALM-ENT`. La cola de cigüeñal se cubre con la
   [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta),
   repetida con cobertura continua.
 - El traslado de preventivo de `cov3_vent` a `50 €/h` resultaba más caro que el
@@ -1072,8 +1071,8 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   fabricante), **existencias adicionales de preformas en `ALM-ENT`** tras el
   traslado de vacíos a `ALM-PT`
   (`traslado-vacios-alm-pt.json#/reposicion`, valor de inmovilizado sin
-  bastidores metálicos ni gasto anual, para el reparto **adoptado** de `184`
-  bastidores adicionales de culata, `193` de tapa y `134` de cigüeñal que cubre
+  bastidores metálicos ni gasto anual, para el reparto **adoptado** de `89`
+  bastidores adicionales de culata, `108` de tapa y `111` de cigüeñal que cubre
   dos cortes de `48 h` en cualquier fecha con cero pérdida; el carril de retorno
   en `OP-IN` no añade equipos ni nómina a los conductores residuales ya
   incluidos), formación inicial única y carga temporal de arranque de ingeniería.

@@ -647,7 +647,7 @@ bastidor identificado, y cada uno se cuenta una vez.
    [*pull*](https://www.lean.org/lexicon-terms/pull-production/) con
    [supermercado](https://www.lean.org/lexicon-terms/supermarket/), también en la recepción de
    piezas compradas ([Harris, Harris y Wilson, *Making Materials Flow*](https://www.lean.org/wp-content/uploads/2021/01/making-materials-flow-part1.pdf)).
-2. Se autoriza lo que falte hasta 229 en culata y 216 en tapa y cigüeñal,
+2. Se autoriza lo que falte hasta 239 en culata y 216 en tapa y cigüeñal,
    con un máximo de 26 bastidores por entrega. El resto queda en origen.
 3. La autorización se da entre 6 y 8 h productivas antes de la cita. Un aviso más
    corto también cabe, incluso sin aviso (`#/ocupacion_por_aviso_h`). El
@@ -659,8 +659,8 @@ bastidor identificado, y cada uno se cuenta una vez.
 **Avería de 24 h o más en una máquina única.** Si se paran `OP-20` o `TAP-03`, la cola
 crece en `ALM-ENT` y hay dos casos (`#/averia_maquina_unica`, en `S4`):
 
-- *Los envíos aún se pueden cambiar.* La regla deja de pedir y el almacén no se
-  desborda, ni con 48 h de parada.
+- *Los envíos aún se pueden cambiar.* La regla deja de pedir y el almacén queda
+  lleno, con algún bastidor esperando en su remolque, también con 48 h de parada.
 - *Los envíos ya son firmes o están en camino.* Siguen llegando y faltan
   posiciones, con varios remolques en espera.
 
@@ -797,6 +797,11 @@ demuestra:
   con la tracción ya aceptada. Un laboratorio externo declara
   [unos 3 días laborables](https://besgroup.com/services/testing/destructive-testing/mechanical-testing/tensile-testing/)
   para ese ensayo, más que la reserva completa.
+- Mantener el aviso de 8 h y la liberación de 4 h. El certificado llega antes que el camión, pero
+  no basta para usar la pieza sin mirarla: [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=940)
+  pide además muestras y Bosch solo reduce la recepción si se acuerda. La entrega directa a línea
+  se gana con un historial de entregas buenas
+  ([ASQ](https://asq.org/quality-resources/dock-to-stock)), que una planta nueva no tiene.
 - Con Calidad, terminar los demás controles de recepción en 4 h. Retener una
   entrega de 26 bastidores equivale a perder 5,7 h de cobertura. Las 4 h
   cubren el control documental y la aceptación del lote. La comprobación
@@ -824,7 +829,7 @@ incluye en ese contrato. El balance no ensaya viajes sin retirada.
 (`data/fabricacion/resultados/traslado-vacios-alm-pt.json`, claves `/alm_pt`,
 `/reposicion` y `/retractiles`) evalúa trasladar los bastidores vacíos de
 terminado desde `ALM-ENT`, donde apenas quedaban posiciones libres, a una zona
-físicamente separada de `ALM-PT`, sobre las tres semillas al `98,0 %` de
+físicamente separada de `ALM-PT`, sobre las tres semillas con la base de
 `prueba-conjunta.json#/contraste_crn` y `24` réplicas `S4` de muelles con `48 h`
 de envíos firmes:
 
@@ -833,13 +838,13 @@ de envíos firmes:
   `ALM-ENT` gana huecos disponibles.
 - *Existencias adicionales adoptadas (`#/reposicion`):* para cubrir **dos cortes de `48 h` en cualquier fecha del año con cero pérdida
   de admisión** (cortes separados al menos `15` jornadas), **se adopta el reparto
-  asimétrico de `184` bastidores adicionales de culata, `193` de tapa y `134` de
+  asimétrico de `89` bastidores adicionales de culata, `108` de tapa y `111` de
   cigüeñal** (`#/reposicion/reserva_adoptada_S4`): el mínimo sin pérdida
   (`#/reposicion/ajuste_por_familia_S4`) más `5` por familia, una hora de consumo.
-  El reparto simétrico necesario desbordaba `ALM-ENT` con envíos firmes. El adoptado
-  cabe en `ALM-ENT`, también ante una avería de `TAP-03` de `48 h` con respaldo.
-  Sin respaldo, una avería de `48 h` en `OP-20` o `TAP-03` con envíos firmes deja
-  remolques en las esperas del patio (`#/reposicion/averias_con_reserva_adoptada`).
+  El adoptado cabe en `ALM-ENT` con sitio de sobra, también ante una avería de `48 h` en
+  `OP-20` o `TAP-03` con envíos firmes y sin respaldo
+  (`#/reposicion/averias_con_reserva_adoptada`). Se calcula con la planta base: con más averías
+  las colas crecen y harían falta más bastidores, para los que quedan posiciones libres.
   El inmovilizado, sin bastidores metálicos, está en el mismo registro. No se han
   simulado años completos con estos niveles: en el balance de las tres semillas
   críticas ninguna línea se queda sin preformas, así que los cortes no quitan

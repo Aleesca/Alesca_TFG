@@ -204,8 +204,8 @@ debe presentarlo como probabilidad obtenida.
 **Objetivo y evidencia del plazo.** El objetivo es liberar los cupos a tiempo en
 el 99 % de los años. La campaña de años simulados
 (`fiabilidad-plazo-cobertura-continua.json#/bloque_a_nominal_59`) no lo demuestra: su
-tamaño solo permite acreditar el 95 %, dentro del modelo, y los años guardados son del
-[caso exigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos), con `A_T = 98 %`.
+tamaño solo permite acreditar el 95 %, dentro del modelo y con el
+[caso base](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos).
 
 **Año satisfactorio.** Es el que libera los tres cupos antes de las 5.640 h y
 del que salen al menos 300.000 piezas buenas de cada familia. El plazo se
