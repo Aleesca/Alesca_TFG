@@ -1,7 +1,8 @@
 """Prueba conjunta: tres repartos de cigüeñal y cuatro emergencias, 22 años simulados.
 
-Cada año parte de la planta elegida y le añade las bajas del 7,71 %, con el reparto mecánico de la
-campaña de fiabilidad (100 %). Los repartos se nombran como personas en ``OP-20/60/110`` + ``OP-90/100``.
+Cada año parte de la planta elegida y le añade las bajas del 7,71 %. El reparto se elige con la
+disponibilidad base; los años con la exigente solo miden la sensibilidad. Los repartos se nombran
+como personas en ``OP-20/60/110`` + ``OP-90/100``.
 
     ... ensayar_prueba_conjunta.py            # lista los 18 casos y la evaluación guardada
     ... ensayar_prueba_conjunta.py --nivel0   # recorre todas las variantes con pocas piezas, sin guardar
@@ -37,8 +38,7 @@ from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/prueba-conjunta.json"
 SEMILLAS = tuple(sorted(fase2.SEMILLAS))
-DISPONIBILIDADES = (0.996, 0.98)
-EXIGENTE = min(DISPONIBILIDADES)
+BASE, EXIGENTE = DISPONIBILIDADES = tuple(c["disponibilidad_objetivo"] for c in piloto.CASOS_ALEATORIOS)
 REPARTOS = personal.MATRIZ  # En el orden en que se prefieren.
 CORTES_PREFORMAS = reposicion.CORTES_PEOR[-1]  # Dos de 48 h sin camiones: 25 h de admisión cada uno.
 AVERIA_TAP03_H = 48
@@ -86,13 +86,13 @@ def casos_crn() -> list[dict]:
 
 
 def casos_emergencia(zonas, semilla) -> list[dict]:
-    """Los cuatro años de emergencia sobre un reparto y una semilla, al 98 %."""
+    """Los cuatro años de emergencia sobre un reparto y una semilla, con la disponibilidad base."""
     return [
         {
             "ensayo": "emergencia",
             "clave": f"{e}_{personal.nombre(zonas)}_s{semilla}",
             "zonas": list(zonas),
-            "a_t": EXIGENTE,
+            "a_t": BASE,
             "semilla": semilla,
             "emergencia": e,
         }
@@ -156,17 +156,11 @@ def comprobar_emparejamiento(semilla) -> dict:
     }
 
 
-def paradas_emergencia(emergencia, parque, disponibilidad_cul03=None) -> dict:
-    """Paradas de máquina de una emergencia, como cambios de ``planta.entradas``.
-
-    ``disponibilidad_cul03`` es la de las lavadoras que respaldan a ``TAP-03``. El año guardado usa
-    la del recuento de puestos, no la exigente del año, y no se vuelve a simular al cambiarla aquí.
-    """
+def paradas_emergencia(emergencia, parque) -> dict:
+    """Paradas de máquina de una emergencia, como cambios de ``planta.entradas``."""
     if emergencia == "TAP03_48h_con_CUL03":
         # Producción que se pierde con el lavado en CUL-03, como parada seguida de la lavadora.
-        perdidas = reposicion.horas_perdidas(
-            AVERIA_TAP03_H, reposicion.lavado_tapa_en_cul03(disponibilidad_cul03)
-        )
+        perdidas = reposicion.horas_perdidas(AVERIA_TAP03_H, reposicion.lavado_tapa_en_cul03())
         averia = {"maquina": "TAP03", "instante": "mitad", "duracion_h": perdidas}
     elif emergencia == "OP20_cambio_8h":
         cambio = next(c for c in fase2.CASOS_OP20_RES if c["nombre"] == "cambio_8h")
@@ -226,24 +220,25 @@ def acepta(fila) -> bool:
 
 
 def elegir(filas) -> dict:
-    """Aplica la regla de personal a los 18 años.
+    """Elige el primer reparto aceptado en todos los años con la disponibilidad base.
 
-    Sin ningún reparto aceptado, ``para_emergencias`` es el de mayor margen mínimo al 98 %.
+    Sin ningún reparto aceptado, ``para_emergencias`` es el de mayor margen mínimo.
     """
 
     def margen(fila):
         return float("-inf") if fila["margen_h"] is None else fila["margen_h"]
 
-    grupos = {z: [f for f in filas if tuple(f["caso"]["zonas"]) == z] for z in REPARTOS}
-    exigentes = {z: [f for f in g if f["caso"]["a_t"] == EXIGENTE] for z, g in grupos.items()}
+    grupos = {
+        z: [f for f in filas if tuple(f["caso"]["zonas"]) == z and f["caso"]["a_t"] == BASE] for z in REPARTOS
+    }
     aceptados = {z: all(map(acepta, g)) for z, g in grupos.items()}
     elegido = next((z for z, si in aceptados.items() if si), None)
-    usado = elegido or max(exigentes, key=lambda z: min(map(margen, exigentes[z])))
+    usado = elegido or max(grupos, key=lambda z: min(map(margen, grupos[z])))
     return {
         "aceptados": {personal.nombre(z): si for z, si in aceptados.items()},
         "elegido": elegido and personal.nombre(elegido),
         "para_emergencias": list(usado),
-        "semilla_critica": min(exigentes[usado], key=margen)["caso"]["semilla"],
+        "semilla_critica": min(grupos[usado], key=margen)["caso"]["semilla"],
     }
 
 

@@ -274,7 +274,7 @@ def main():
                     "cadencia_entrada_saturada_pz_h": ensayo.CADENCIA_ENTRADA,
                     "ventana_evaluacion_h": list(VENTANA_H),
                     "semillas": list(ensayo.SEMILLAS),
-                    "disponibilidad_maquinas": 0.98,
+                    "disponibilidad_maquinas": fiab.A_T_NOMINAL,
                     "bajas_aluminio": f"{prog.ENSAYO_AUSENCIAS}#/casos",
                 },
                 "caudales": caudales(pool),

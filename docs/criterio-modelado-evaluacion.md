@@ -596,14 +596,22 @@ El criterio exige liberar los cupos antes de las 5.640 h y que, tras la última
 entrada de cada familia, quede al menos el retraso de flujo que solo supera el
 0,33 % de las piezas del año. El margen (`margen_h`) es lo que sobra de las 5.640 h
 con esa reserva. Liberar los cupos (`deficit_liberadas`) y cumplir el margen
-(`cumple`) son comprobaciones distintas. Se usan `A_T = 98 %`, tres semillas
-comunes, dos repartos de averías (70 % y 100 % mecánicas) y los casos con y sin bajas.
+(`cumple`) son comprobaciones distintas. Se usan tres semillas comunes, dos repartos de
+averías (70 % y 100 % mecánicas) y los casos con y sin bajas.
+
+**Caso base y caso exigente.** El plazo se decide con la hipótesis base de la planta:
+`A_T = 99,6 %` ([disponibilidad](rendimiento-produccion.md)) y averías repartidas `70/30`
+entre mecánicas y eléctricas. El `98 %` es el mínimo que un cliente como ZF exige por
+contrato, no el valor esperado, y solo sirve como sensibilidad. Ambos se definen una vez,
+en `CASO_BASE` y `CASO_EXIGENTE` de `piloto_integrado.py`.
 
 **Decisión.** Se mantiene la admisión de `54,5 pz/h` con `cov4` y cobertura
-continua. Con las reglas vigentes el plazo se cumple sin bajas, pero no en todos los
-años con ellas. El margen se agota al coincidir las bajas, `A_T = 98 %` y el preventivo
-dentro del turno, y falta decidir cómo recuperarlo. Las semillas no permiten atribuir
-una probabilidad anual al cumplimiento.
+continua. Los años guardados en `plazo-cobertura-continua.json` y en la campaña de 59
+semillas son del caso exigente y
+[deben repetirse con la base](#registros-pendientes-de-repetir). En ellos el plazo se
+cumple sin bajas y se incumple en parte de los años con bajas. Los años de la
+[prueba conjunta](#prueba-conjunta) con `A_T = 99,6 %` cumplen con bajas. Las semillas no
+permiten atribuir una probabilidad anual al cumplimiento.
 
 La [semana de domingo a viernes](dimensionado-plantilla.md#cuadrante-anual-por-rol)
 adelanta el reloj 8 h sin cambiar el orden de los equipos. El modelo solo
@@ -619,18 +627,16 @@ cambian esta decisión, que parte de bajas diarias independientes.
 La campaña
 [`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py)
 estima la fiabilidad del plazo del modelo con una muestra de semillas fijada de
-antemano. Su registro, `fiabilidad-plazo-cobertura-continua.json`, separa:
+antemano y el caso base. El registro guardado, `fiabilidad-plazo-cobertura-continua.json`,
+es todavía el del caso exigente con todas las averías mecánicas. Separa:
 
-- **Plano 0 (`/plano_0_emparejamiento_rng`):** comprueba si los sorteos quedan
-  emparejados con el calendario anterior. El acoplamiento de salida era débil, por
-  lo que no se aplica reducción de varianza.
 - **Bloque A nominal (`/bloque_a_nominal_59`):** 59 semillas consecutivas, el
   tamaño mínimo para acreditar un 95 % de cumplimiento con un 95 % de confianza si no
   hay ningún incumplimiento. Usa la cota de Clopper-Pearson y el límite de
-  tolerancia de Wilks `95/95`. La semilla con menos margen (`20263015`) es la
-  **semilla crítica** de los ensayos posteriores.
-- **Bloque B diagnóstico de cola (`/bloque_b_diagnostico_cola`):** peores
-  trayectorias conocidas fuera de A y otro reparto de averías. No entra en las cotas.
+  tolerancia de Wilks `95/95`. La semilla con menos margen es la **semilla crítica**
+  de los ensayos posteriores (`20263015` en el registro guardado).
+- **Bloque B diagnóstico de cola (`/bloque_b_diagnostico_cola`):** repite las cinco
+  peores semillas de A con el otro reparto de averías. No entra en las cotas.
 - **Bloque C robustez (`/bloque_c_robustez_y_equilibrio`):** busca en qué valor de
   `A_T`, `CV` y rendimiento se agota el margen de la semilla crítica. No es una
   cota al 95 %.
@@ -777,8 +783,8 @@ campaña, así que sirve para buscar fallos y no da una probabilidad. Los casos
 - *Recorridos enteros* (`recorridos_*`). La regla de trabajo, y la
   alternativa descartada, están en la [plantilla](dimensionado-plantilla.md#recorridos-y-salida-al-aseo).
 - *Preventivo que para la máquina* (`sin_preventivo_*`). La planta de partida toma todas
-  las horas de turno como parada de máquina y estos casos las quitan. Sin ellas se
-  cumple el plazo, así que hacerlo dentro del turno queda por revisar. Ver
+  las horas de turno como parada de máquina y estos casos las quitan. En el caso
+  exigente, sin ellas se cumple el plazo, así que el horario queda por revisar. Ver
   [correctivo y preventivo](dimensionado-plantilla.md#correctivo-y-preventivo).
 - *Retrabajos* (`retrabajo_*`). La planta de partida devuelve el `2 %` en cada puerta por
   [su ruta](rutas-fabricacion.md#esperas-calidad-y-retornos-comunes); los casos prueban tasas
@@ -797,7 +803,8 @@ retrabajo del `2 %` en cada puerta, con un solo torno `OP-20` produciendo
 (`prueba-conjunta.json`). El criterio de aceptación exige liberar los tres cupos,
 caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h`).
 
-- **Reparto de cigüeñal.** Compara el
+- **Reparto de cigüeñal.** Se elige con el caso base, y el exigente solo mide la
+  sensibilidad. Compara el
   [elegido](dimensionado-plantilla.md#recorridos-y-salida-al-aseo) (`4+2`, personas en
   `OP-20/60/110` y `OP-90/100`), el mismo número de personas repartidas `3+3` y una más
   (`4+3`), con `A_T` del `99,6 %` y del `98,0 %` y tres semillas (`#/casos`).
@@ -814,15 +821,16 @@ caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h
   `8 h`, un corte eléctrico de `1 h`, `TAP-03` parada `48 h` con apoyo de `CUL-03` y dos cortes
   de preformas de `48 h`. Las respuestas están en el
   [plan de emergencias](#plan-único-de-emergencias-y-contingencias-iatf-16949-6123).
-- **Límites del ensayo.** No se simulan bajas de relevistas. El
-  respaldo de `CUL-03` a `TAP-03` corresponde a `A_T = 99,6 %`, menos exigente que el
-  `98 %`. El corte eléctrico solo detiene las máquinas de proceso, sin `SUP-03` ni AGV. Con
+  Las emergencias guardadas son del caso exigente sobre `4+3` y deben repetirse.
+- **Límites del ensayo.** No se simulan bajas de relevistas. Los años guardados
+  suponen todas las averías mecánicas. El corte eléctrico solo detiene las máquinas de proceso, sin `SUP-03` ni AGV. Con
   cortes de preformas, `alm_ent` evalúa las entregas
   nominales y no el almacén durante el desabastecimiento. El tiempo admisible para
   cambiar herramientas gastadas es el que sobra sobre la cota semanal.
 
-Con el `99,6 %` se aceptan los tres repartos y con el `98 %` ninguno. Añadir una persona en
-cigüeñal (`4+3`) no lo cambia, por lo que se mantiene `4+2`.
+Con la base se aceptan los tres repartos, así que se elige el primero, `4+2`
+(`#/eleccion`). En el caso exigente no se acepta ninguno y una persona más en cigüeñal
+(`4+3`) no lo cambia.
 
 #### Averías largas en `OP-20` y `TAP-03`
 
@@ -834,8 +842,8 @@ estimación del peor momento, no una búsqueda. El margen se compara con la cota
 las paradas semanales (`parada-semanal.json#/familias` y `/revenido`), que
 supone la pérdida máxima en todas ellas.
 
-La semilla crítica ya incumple el plazo sin avería. El ensayo mide el margen que quita
-cada parada y no acredita que la planta la absorba.
+Los años guardados son del caso exigente, en el que la semilla crítica ya incumple el
+plazo sin avería. Miden el margen que quita cada parada, pero no si la planta base la absorbe.
 
 **No se exige al fabricante reparar en 24 h.** Lo que publican los servicios
 consultados son plazos de respuesta, de envío o de disponibilidad del repuesto, no
@@ -989,8 +997,23 @@ equivalen a personal retirable.
 
 #### Registros pendientes de repetir
 
+Las decisiones que se apoyan en estos registros son provisionales.
+
+Los años completos usan las reglas vigentes, pero el
+[caso exigente](#corte-anual-con-cupos-exactos) en lugar del base:
+
+- la campaña y el plazo: `fiabilidad-plazo-cobertura-continua.json` y
+  `plazo-cobertura-continua.json`;
+- los ensayos sobre sus peores semillas: `fase2-huecos.json`, `averias-preagosto.json`,
+  `cierre-limitaciones.json`, `plazo-ausencias.json` y las emergencias de
+  `prueba-conjunta.json`;
+- los caudales por reparto de cigüeñal: `personal-ciguenal.json`;
+- lo que se calcula con ellos: `entregas-cliente.json`, `parada-semanal.json` y los registros
+  `reposicion-*.json`.
+
 Las [reglas de operación](#reglas-de-operación-de-la-planta-simulada) y las zonas de cigüeñal
-son posteriores a estos registros. Las decisiones que se apoyan en ellos son provisionales:
+son posteriores a los siguientes. Los de ajuste, capacidad y parque mínimo usan además el
+caso exigente:
 
 - las ventanas y balances: `piloto-integrado.json`, `cierre-capacidad.json`,
   `ajuste-minimo.json`, `capacidad-cobertura-continua-*.json`,

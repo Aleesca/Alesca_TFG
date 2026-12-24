@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import copy
 import json
 import math
 from concurrent.futures import Future
@@ -46,9 +45,8 @@ def test_limite_wilks_95_95():
 def test_bloque_b_no_contamina_cotas_bloque_a():
     semillas = campana.SEMILLAS_BLOQUE_A
     casos_a = {}
-    hist_casos = {}
     for i, s in enumerate(semillas):
-        clave = f"c54.5_cov4_r100_s{s}_bajas"
+        clave = f"c54.5_cov4_r70_s{s}_bajas"
         casos_a[clave] = {
             "regimen_pausas": "cobertura_continua",
             "cumple": True,
@@ -59,30 +57,25 @@ def test_bloque_b_no_contamina_cotas_bloque_a():
             "cola_cul02_max": 4,
             "espera_mantenimiento_h": 2400.0,
         }
-        hist_casos[clave] = {"margen_h": 18.0 + i * 0.5}
 
-    # Añade un registro extra de Bloque B al histórico y comprueba que solo se usan las 59 de A
-    hist_casos["c54.5_cov4_r100_s20263244_bajas"] = {"margen_h": 10.5}
-    resumen_a = campana.construir_resumen_bloque_a(casos_a, hist_casos)
+    resumen_a = campana.construir_resumen_bloque_a(casos_a)
     assert resumen_a["n_semillas"] == 59
     assert resumen_a["incumplimientos"] == 0
     assert resumen_a["limite_tolerancia_wilks_95_95"]["limite_inferior_margen_h"] == 20.0
     assert math.isclose(resumen_a["cota_inferior_clopper_pearson_95"], 0.05 ** (1.0 / 59.0))
-    assert math.isclose(resumen_a["contraste_pareado_vs_historico_59"]["correlacion"]["pearson"], 1.0)
-    assert math.isclose(resumen_a["contraste_pareado_vs_historico_59"]["correlacion"]["spearman"], 1.0)
 
     # Si se intenta colar una semilla del Bloque B en casos_a, falla explícitamente
-    casos_contaminados = {**casos_a, "c54.5_cov4_r100_s20263244_bajas": {**next(iter(casos_a.values())), "cumple": False, "margen_h": -5.0}}
+    casos_contaminados = {**casos_a, "c54.5_cov4_r100_s20263001_bajas": {**next(iter(casos_a.values())), "cumple": False, "margen_h": -5.0}}
     with pytest.raises(RuntimeError, match="Bloque A inconsistente"):
-        campana.construir_resumen_bloque_a(casos_contaminados, hist_casos)
+        campana.construir_resumen_bloque_a(casos_contaminados)
 
 
 def test_regla_decision_predeclarada():
     a_ok = {"n_semillas": 59, "incumplimientos": 0, "distribucion_margen_h": {"min": 12.0}}
     a_cola = {"n_semillas": 59, "incumplimientos": 0, "distribucion_margen_h": {"min": 4.9}}
     a_fallo = {"n_semillas": 59, "incumplimientos": 1, "distribucion_margen_h": {"min": -2.0}}
-    b_ok = {"peores_historicas_fuera_a": {"x": {"cumple": True}}, "contraste_r70_peores_a": {"y": {"cumple": True}}}
-    b_fallo = {"peores_historicas_fuera_a": {"x": {"cumple": False}}, "contraste_r70_peores_a": {"y": {"cumple": True}}}
+    b_ok = {"contraste_reparto_peores_a": {"x": {"cumple": True}}}
+    b_fallo = {"contraste_reparto_peores_a": {"x": {"cumple": False}}}
 
     assert campana.evaluar_regla_decision(a_ok, b_ok)["regla_predeclarada"] == "cierre_directo"
     assert campana.evaluar_regla_decision(a_cola, b_ok)["regla_predeclarada"] == "revision_cola_extrema"
@@ -126,7 +119,7 @@ def test_politica_nominal_identica_a_canonica():
     assert set(pol_campana.leyes_por_recurso) == set(pol_canonica.leyes_por_recurso)
     for rec, ley_a in pol_campana.leyes_por_recurso.items():
         ley_b = pol_canonica.leyes_por_recurso[rec]
-        assert ley_a.media_ttf_s == ley_b.media_ttf_s == 132300.0
+        assert ley_a.media_ttf_s == ley_b.media_ttf_s == pytest.approx(124.5 * 3600)
         assert ley_a.media_reparacion_s == ley_b.media_reparacion_s
         assert ley_a.max_fallos_por_unidad == ley_b.max_fallos_por_unidad
         assert ley_a.reloj == ley_b.reloj
@@ -137,74 +130,6 @@ def test_equivalencia_p_u_desde_cupo():
     eq = campana.equivalencia_p_u_desde_cupo(criterio["cupos_liberadas"]["CIG"])
     assert math.isclose(eq["p_u_equivalente"], criterio["p_U"], abs_tol=1e-4)
     assert math.isclose(eq["rendimiento_cota_equivalente"], 1.0 - eq["p_u_equivalente"], rel_tol=1e-12)
-
-
-def _casos_sinteticos(margenes_a, margenes_hist):
-    casos_a, hist = {}, {}
-    for s, m_a, m_h in zip(campana.SEMILLAS_BLOQUE_A, margenes_a, margenes_hist, strict=True):
-        clave = campana.plazo.clave_caso(campana.REPARTO_NOMINAL, s, True)
-        casos_a[clave] = {
-            "regimen_pausas": "cobertura_continua",
-            "cumple": True,
-            "margen_h": m_a,
-            "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
-            "cabe_alm_ent": True,
-            "espera_alm_ent_max": 100,
-            "cola_cul02_max": 4,
-            "espera_mantenimiento_h": 2000.0,
-        }
-        hist[clave] = {"margen_h": m_h}
-    return casos_a, hist
-
-
-def test_resumen_bloque_a_ks_exacto_y_ecdf_delta_con_signo():
-    n = len(campana.SEMILLAS_BLOQUE_A)
-    margenes = [20.0 + 0.5 * i for i in range(n)]
-    historico = [32.0] * n  # delta_i = -12 + 0.5 i, de -12 a +17 h
-    casos_a, hist = _casos_sinteticos(margenes, historico)
-    hist["c54.5_cov4_r100_s20263244_bajas"] = {"margen_h": 10.5}
-
-    resumen = campana.construir_resumen_bloque_a(casos_a, hist)
-
-    par = resumen["contraste_pareado_vs_historico_59"]
-    ecdf_delta = par["delta_margen_h"]["ecdf_prob_le_umbral_h"]
-    assert list(ecdf_delta) == [str(u) for u in campana.DELTA_ECDF_UMBRALES_H]
-    assert ecdf_delta["-20"] == 0.0
-    assert math.isclose(ecdf_delta["-10"], 5 / n)  # deltas -12, -11,5, -11, -10,5 y -10
-    assert ecdf_delta["30"] == 1.0
-    # El histórico constante en 32 h: la ECDF del bloque A va 25/59 por debajo de 32 h.
-    esperado = {"d_max": 1.0 - 25 / n, "en_valor_h": 32.0}
-    assert par["ks_exacto_vs_hist_59"] == pytest.approx(esperado)
-    assert resumen["contraste_ecdf_vs_historico_299"]["ks_exacto_vs_hist_299"] == pytest.approx(esperado)
-
-
-def test_ks_dos_muestras_exacto():
-    assert campana.ks_dos_muestras([1, 2, 3, 4], [3, 4, 5, 6]) == {"d_max": 0.5, "en_valor_h": 2.0}
-    assert campana.ks_dos_muestras([1, 2], [3, 4]) == {"d_max": 1.0, "en_valor_h": 2.0}
-    assert campana.ks_dos_muestras([3, 1, 2], [2, 3, 1])["d_max"] == 0.0
-    # Tamaños distintos y empates: en 1 h, 2/3 frente a 1/4; en 2 h ambas valen 1.
-    ks = campana.ks_dos_muestras([1, 1, 2], [1, 2, 2, 2])
-    assert ks["d_max"] == pytest.approx(2 / 3 - 1 / 4)
-    assert ks["en_valor_h"] == 1.0
-    with pytest.raises(ValueError):
-        campana.ks_dos_muestras([], [1.0])
-
-
-def test_correlaciones_pareadas_empates_y_signo_negativo():
-    inversa = campana.correlaciones_pareadas([1, 2, 3, 4, 5], [10, 8, 6, 4, 2])
-    assert inversa["pearson"] == pytest.approx(-1.0)
-    assert inversa["spearman"] == pytest.approx(-1.0)
-    # Rangos medios con empates: rx = (1; 2,5; 2,5; 4), ry = (4; 1,5; 1,5; 3).
-    empates = campana.correlaciones_pareadas([1, 2, 2, 3], [9, 5, 5, 7])
-    assert empates["spearman"] == pytest.approx(-1 / 3)
-    assert empates["pearson"] == pytest.approx(-2 / math.sqrt(22))
-    # Monótona no lineal: Spearman 1 y Pearson menor que 1; serie constante: 0 sin dividir por cero.
-    curva = campana.correlaciones_pareadas([1, 2, 3, 4], [1, 4, 9, 16])
-    assert curva["spearman"] == pytest.approx(1.0)
-    assert curva["pearson"] < 1.0
-    assert campana.correlaciones_pareadas([1, 1, 1], [1, 2, 3]) == {"pearson": 0.0, "spearman": 0.0}
-    with pytest.raises(ValueError):
-        campana.correlaciones_pareadas([1, 2], [1, 2, 3])
 
 
 def test_checkpoint_huella_coincide_y_discrepa(tmp_path, monkeypatch):
@@ -245,7 +170,7 @@ class _PoolSincrono:
         return futuro
 
 
-def _equilibrios_con_margen(monkeypatch, margen, m0=1.2):
+def _equilibrios_con_margen(monkeypatch, margen, m0=4.0):
     def worker(tarea):
         fila = {"margen_h": margen(tarea), "cumple": True, "espera_alm_ent_max": 0, "duracion_s": 0.0}
         return {"bloque": tarea["bloque"], "clave": tarea["clave"], "fila": fila}
@@ -271,7 +196,7 @@ def test_biseccion_conserva_intervalo_con_cambio_de_signo(monkeypatch, raiz):
     assert 0.0 < abs(medio["margen_h"]) <= campana.TOL_MARGEN_EQUILIBRIO_H
     assert ylo <= 0.0 < yhi
     assert lo < raiz < hi
-    assert hi - lo == pytest.approx(0.005)
+    assert hi - lo == pytest.approx(0.01)
     assert at["valor_equilibrio_estimado"] == pytest.approx(raiz)
 
 
@@ -296,9 +221,9 @@ def test_colapso_en_rejilla_deja_margen_none_sin_raiz_interpolada(monkeypatch):
         return None if t["a_t"] < 0.97 else 100.0 * (t["a_t"] - 0.968)
 
     at = _equilibrios_con_margen(monkeypatch, margen)
-    assert {"valor": 0.965, "margen_h": None} in at["curva_sensibilidad"]
+    assert {"valor": 0.96, "margen_h": None} in at["curva_sensibilidad"]
     assert at["curva_monotona"] is True
-    assert at["intervalo_final"] == [0.965, 0.97]
+    assert at["intervalo_final"] == [0.96, 0.97]
     assert at["margen_en_intervalo_h"][0] is None
     assert at["valor_equilibrio_estimado"] is None
 
@@ -328,30 +253,6 @@ def test_worker_colapso_de_agosto_solo_es_dato_en_bloque_c(monkeypatch):
     with pytest.raises(RuntimeError, match="otro punto") as info:
         campana._simular_tarea_worker(tarea)
     assert not isinstance(info.value, campana.ajuste.ColapsoCierreAgostoError)
-
-
-def _turno(sin, con):
-    return {"bajas_sin_polivalencia": sin, "bajas_con_polivalencia": con}
-
-
-def test_plano_0_detecta_diferencias_inducidas_en_bajas():
-    base = [_turno({"CUL": 1}, {"mant_mec": 1, "lavado": 2}), _turno({}, {})]
-    assert campana.contar_diferencias_bajas(base, copy.deepcopy(base)) == (0, 0, 0)
-
-    solo_mant = copy.deepcopy(base)
-    solo_mant[0]["bajas_con_polivalencia"]["mant_mec"] = 0
-    assert campana.contar_diferencias_bajas(base, solo_mant) == (0, 1, 1)
-
-    grupo_ausente = copy.deepcopy(base)
-    del grupo_ausente[0]["bajas_con_polivalencia"]["mant_mec"]
-    assert campana.contar_diferencias_bajas(base, grupo_ausente) == (0, 1, 1)
-
-    no_mant = copy.deepcopy(base)
-    no_mant[1] = _turno({"CUL": 2}, {"lavado": 1})
-    assert campana.contar_diferencias_bajas(base, no_mant) == (1, 1, 0)
-
-    with pytest.raises(ValueError):
-        campana.contar_diferencias_bajas(base, base[:1])
 
 
 def test_resumen_estres_existente_no_duplica_casos_crudos(monkeypatch):

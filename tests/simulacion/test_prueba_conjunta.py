@@ -93,23 +93,13 @@ def test_la_diferencia_emparejada_resta_cada_semilla_y_da_el_intervalo_t():
         assert fila["aceptados"] == {"4+2": 0, "4+3": 3}
 
 
-def test_con_menos_disponibilidad_cul03_respalda_menos_a_tap03():
-    parque = planta.entradas()[1]
-
-    def parada_s(disponibilidad):
-        paradas = conjunta.paradas_emergencia("TAP03_48h_con_CUL03", parque, disponibilidad)
-        return sum(p[3] for p in paradas["paradas_extra"])
-
-    assert parada_s(None) < parada_s(conjunta.EXIGENTE) < conjunta.AVERIA_TAP03_H * 3600
-
-
 @pytest.mark.parametrize(
     ("margenes", "elegido", "usado"),
     [
         ({"4+2": 25, "3+3": 40, "4+3": 40}, "4+2", [4, 2]),
         ({"4+2": 20, "3+3": 25, "4+3": 40}, "3+3", [3, 3]),
         ({"4+2": 20, "3+3": 10, "4+3": 25}, "4+3", [4, 3]),
-        # Ninguno supera la cota: las emergencias van sobre el de mayor margen al 98 %.
+        # Ninguno supera la cota: las emergencias van sobre el de mayor margen.
         ({"4+2": 12, "3+3": 10, "4+3": 15}, None, [4, 3]),
     ],
 )
@@ -117,9 +107,9 @@ def test_solo_se_pasa_al_reparto_siguiente_si_falla_el_anterior(margenes, elegid
     filas = [
         _fila(
             caso=caso,
-            # Al 99,6 % todos cumplen: basta un año al 98 % para rechazar el reparto.
-            margen_h=50.0
-            if caso["a_t"] > conjunta.EXIGENTE
+            # Los años con la disponibilidad exigente no deciden, aunque todos incumplan.
+            margen_h=-50.0
+            if caso["a_t"] == conjunta.EXIGENTE
             else margenes[conjunta.personal.nombre(caso["zonas"])] + (caso["semilla"] != 20263021),
         )
         for caso in conjunta.casos_base()

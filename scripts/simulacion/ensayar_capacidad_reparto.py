@@ -156,7 +156,7 @@ def _resumir_caso(
         "dotacion_efectiva_motor": dict(reparto),
         "zonas": {**diseno.ZONA_POR_RECURSO, **(zonas or {})},
         "regimen_pausas": "cobertura_continua",
-        "politica": "máquinas A_T=98 % del contraste anual cov4; preventivo cov4 con las máquinas paradas, reparto mecánico 70/30",
+        "politica": f"máquinas A_T={100 * piloto.CASO_BASE['disponibilidad_objetivo']:g} % del contraste anual cov4; preventivo cov4 con las máquinas paradas, reparto mecánico 70/30",
         "cadencia_entrada_saturada_pz_h": CADENCIA_ENTRADA,
         "cadencia_evaluacion_pz_h": cadencia_evaluacion,
         "piezas_por_familia": piezas,

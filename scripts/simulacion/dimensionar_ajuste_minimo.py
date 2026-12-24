@@ -160,8 +160,8 @@ def _disponibilidad_anual(rutas, cupos, maquinas, mantenimiento):
 
 
 def politica_nominal(parque):
-    """A_T = 98 % en las máquinas y averías bastantes para una campaña anual."""
-    politica = piloto._politica_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
+    """Disponibilidad base en las máquinas y averías bastantes para una campaña anual."""
+    politica = piloto._politica_disponibilidad(parque, piloto.CASO_BASE)
     return replace(
         politica,
         leyes_por_recurso={

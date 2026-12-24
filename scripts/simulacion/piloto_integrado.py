@@ -48,6 +48,8 @@ from simular_cobertura_turno import (
 
 SEMILLA = planta.SEMILLA
 CASOS_ALEATORIOS = ESCENARIOS_DISPONIBILIDAD[1:3]
+# La planta se evalúa con la base; el exigente (mínimo contractual) solo mide la sensibilidad.
+CASO_BASE, CASO_EXIGENTE = CASOS_ALEATORIOS
 BLOQUE = 180
 CICLO_H = 21 * 8
 CIERRE_AGOSTO_H = 21 * 24

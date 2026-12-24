@@ -23,7 +23,6 @@ from simulador import planta
 SEMILLA = planta.SEMILLA
 PARADAS = "paradas_fijadas"
 PREVENTIVO_TECNICO = "cobertura_mantenimiento.preventivo_lv_h"
-MECANICO = "cobertura_mantenimiento.reparto_mec"
 
 
 class _Capturado(Exception):
@@ -76,16 +75,15 @@ ENSAYOS = {
         ),
         {"bajas_turnos"},
     ),
-    # La campaña y los ensayos que usan su margen mantienen el reparto mecánico del 100 %.
     "fase2": (
         lambda: fase2.simular_caso({"ensayo": "referencia", "clave": "c", "semilla": SEMILLA}),
-        {"bajas_turnos", MECANICO},
+        {"bajas_turnos"},
     ),
     "conjunta": (
         lambda: conjunta.simular(
             {"ensayo": "conjunta", "clave": "c", "zonas": [4, 2], "a_t": 0.98, "semilla": SEMILLA}
         ),
-        {"bajas_turnos", MECANICO},
+        {"bajas_turnos"},
     ),
     "ajuste": (
         lambda: ajuste.simular_anual((reparto.CADENCIA, "cov4", 0.70, SEMILLA)),

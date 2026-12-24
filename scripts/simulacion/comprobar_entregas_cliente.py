@@ -186,7 +186,7 @@ def calcular():
         serie = serie_retardada(cupos[f], takt, pausa_s, vaciado, retraso_h)
         return comprobar_entregas(f, serie, citas_anuales(f, dias, fabrica, vaciado), eta)
 
-    critico = casos[f"c54.5_cov4_r100_s{SEMILLA}_bajas"]
+    critico = next(c for clave, c in casos.items() if clave.endswith(f"_s{SEMILLA}_bajas"))
     retrasos = {f: retraso_maximo_acotado(critico, cupos[f], takt, pausa_s) for f in NOMBRES}
     inferior = {c: {f: comprobar(f, critico, retrasos[f], dias) for f in NOMBRES} for c, dias in calendarios.items()}
     # Stock que exige la cota inferior de liberadas sobre las liberaciones sin retraso, que acotan la

@@ -176,7 +176,7 @@ def calcular():
     numero = sum(por_tipo.values())
     margen_h = datos.load(FIABILIDAD, pointer=MARGEN)
     limite_min = margen_h * 60 / numero
-    disponibilidad = piloto.CASOS_ALEATORIOS[1]["disponibilidad_objetivo"]
+    disponibilidad = piloto.CASO_BASE["disponibilidad_objetivo"]
     op70 = revenido(entradas, disponibilidad)
     adoptada_min = op70["variantes"]["b2_cargada_antes_de_cerrar"]["antelacion_min"]
     return {

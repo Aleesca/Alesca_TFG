@@ -1,7 +1,6 @@
 """Fase 2 de los huecos de la simulación: lista cerrada de 27 años simulados.
 
-Parte de la planta elegida, con bajas y el reparto mecánico y el margen de la campaña de
-fiabilidad (100 %). ``referencia`` es la base emparejada de las 3 semillas (para contrastar el
+Parte de la planta elegida, con bajas, y usa el margen de la campaña de fiabilidad. ``referencia`` es la base emparejada de las 3 semillas (para contrastar el
 resto de ensayos y guardar series horarias y colas por familia); los demás casos cambian una
 cosa: recorridos, una avería larga, el preventivo o la tasa de retrabajo. Sin opciones solo
 lista los casos.
@@ -207,7 +206,7 @@ def simular_caso(
                 {
                     "bloque": "F2",
                     "clave": caso["clave"],
-                    "reparto": fiab.REPARTO_NOMINAL,
+                    "reparto": fiab.REPARTO_BASE,
                     "semilla": caso["semilla"],
                     "cambios": cambios,
                     "opciones": opciones or {},

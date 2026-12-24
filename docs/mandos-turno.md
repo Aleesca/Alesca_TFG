@@ -117,7 +117,7 @@ parejas enteras sin mando mientras se pueda, y después completa las parejas con
 - **Coordinación común** (`#/atencion/coordinacion`). La cota alta supone todas
   las máquinas ocupadas y cada avería atendida sin cola de mantenimiento; con
   cola, las intervenciones abiertas serían más. Priorizar entre dos
-  intervenciones resultó lo habitual, no una coincidencia rara; si el
+  intervenciones resulta poco frecuente; si el
   coordinador puede hacerlo sin demora depende de un tiempo de decisión que no
   se conoce. Las bajas de calidad, manutención y coordinación se cuantifican en
   [ausencias fuera del sorteo independiente](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente).

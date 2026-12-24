@@ -71,9 +71,7 @@ ATENCION = {
 def criba():
     """Capacidad de cada etapa productiva con su parque y con una máquina menos."""
     rutas, parque, _, _ = planta.entradas()
-    leyes = piloto._politica_disponibilidad(
-        parque, piloto.CASOS_ALEATORIOS[1]
-    ).leyes_por_recurso
+    leyes = piloto._politica_disponibilidad(parque, piloto.CASO_BASE).leyes_por_recurso
     cargas = det._cargas_modelo(rutas)
     filas = {}
     for recurso, ley in leyes.items():

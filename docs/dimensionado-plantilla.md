@@ -481,7 +481,8 @@ y [Ecoclean](https://ecoclean-group.net/news/downloads/).
 
 **Preventivo dentro del turno.** Se mantiene aunque pare la máquina. En el
 ensayo la avería tiene prioridad sobre el preventivo
-(`fase2-huecos.json#/casos`, claves `sin_preventivo_*` frente a `referencia_*`). Sin
+(`fase2-huecos.json#/casos`, claves `sin_preventivo_*` frente a `referencia_*`). En el
+[caso exigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos), sin
 esas paradas se cumple el plazo, así que el horario queda por revisar.
 
 Es un preventivo electromecánico: las listas de los fabricantes mezclan en la misma
@@ -578,7 +579,8 @@ con cola común, especialidades, preventivo compartido, apoyo externo a `1 h` o
 `#/mantenimiento/apoyo_externo_correctivo` y
 `#/mantenimiento/comparativa_regimen_pausas_a980`). La disponibilidad resultante
 es `MTTF / (MTTF + espera + desplazamiento + reparación)`. La reparación activa
-ya está en el `98,0 %` de entrada y el preventivo en turno no se suma como parada.
+ya está en la disponibilidad de entrada y esta fórmula no suma el preventivo en turno. El
+año simulado sí lo cuenta como parada de máquina.
 El trabajo fuera de turno no entra en esta cola y se ejecuta en fines de semana,
 festivos y cierre de agosto vía Bloque 4.4 para no rebasar las `80 h/año` de
 horas extra por trabajador (`ET art. 35.2`).
