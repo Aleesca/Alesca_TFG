@@ -249,7 +249,8 @@ class Opciones:
     desplazamiento_mantenedor_s: float = 0.0
     # ``(bloques por turno, duración_s, reloj hasta el que se programan)``.
     preventivo: tuple[int, float, float] | None = None
-    # ``(recurso, unidad, inicio_s, duracion_s[, preventivo])``, además de las averías.
+    # ``(recurso, unidad, inicio_s, duracion_s[, preventivo])``, además de las averías. Un
+    # preventivo espera al fin de ciclo y al técnico, y hasta un turno a que no haya cola.
     paradas_fijadas: Sequence[tuple] = ()
     # ``(inicio_s, duracion_s)``: las paradas fijadas en ese instante acaban a la vez y sin
     # técnico.

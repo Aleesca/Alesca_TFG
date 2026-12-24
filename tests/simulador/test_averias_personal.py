@@ -322,8 +322,9 @@ def test_paradas_encadenadas_cuentan_la_espera_sin_cargar_la_pieza_de_la_cola():
 @pytest.mark.parametrize(
     ("elec", "fallo_c", "parada_s", "fines_reparacion", "hecha"),
     [
-        # El preventivo pedido en t=10 espera al correctivo de 'c' pedido en t=20.
-        (0, 20.0, 10.0, [55, 65, 85], ("b", 0, 10, 85, 20)),
+        # El preventivo pedido en t=10 espera al correctivo de 'c' pedido en t=20. 'b' sigue
+        # disponible hasta que hay técnico, acaba en t=70 la pieza de 'a' y para entonces.
+        (0, 20.0, 10.0, [55, 65, 90], ("b", 0, 70, 90, 20)),
         # Con 'elec' libre atiende el preventivo y 'c' espera a 'mec'.
         (1, 10.0, 15.0, [35, 55, 65], ("b", 0, 15, 35, 20)),
     ],
@@ -342,6 +343,30 @@ def test_correctivo_tiene_prioridad_sobre_parada_preventiva(
     )
     assert res.fines_reparacion_s == fines_reparacion
     assert res.paradas_hechas == [hecha]
+
+
+@pytest.mark.parametrize(
+    ("piezas", "parada_desde"),
+    [
+        # Acaba el ciclo en curso y, sin más trabajo, para.
+        (1, 2_000),
+        # Con cola espera al primer hueco si llega dentro del turno.
+        (3, 6_000),
+        # Con cola permanente para al fin del primer ciclo pasado un turno desde el aviso.
+        (30, 30_000),
+    ],
+)
+def test_el_preventivo_no_corta_el_ciclo_y_busca_un_hueco(piezas, parada_desde):
+    res = simular_turnos(
+        {"CUL": (paso("a", 2_000),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", piezas, 0)],
+        paradas_fijadas=(("a", 0, 500.0, 100.0, True),),
+        ventana=(0, 90_000),
+        **_mantenimiento(poli=1),
+    )
+    assert res.paradas_hechas == [("a", 0, parada_desde, parada_desde + 100, 100)]
+    assert not any(res.averia_pieza_s.values())
 
 
 class _Alternos:

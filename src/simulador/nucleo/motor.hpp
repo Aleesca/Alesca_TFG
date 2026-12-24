@@ -206,10 +206,9 @@ struct Unidad {
     bool sonda_en_cola = false;
     int especialidad = -1, tecnico = -1;
     // Parada fijada en curso, con la avería ya sorteada que debe sobrevivirla.
-    struct Parada { double pedida, duracion; bool preventiva; };
+    struct Parada { double pedida, duracion; };
     bool en_parada = false;
     double parada_pedida = 0.0, parada_ttf = NADA, parada_reparacion = 0.0;
-    bool parada_preventiva = false;
     deque<Parada> paradas_en_espera;
     // Suboperación y segmento en curso cuando la fase depende de personal.
     vector<Pendiente> pendientes;
@@ -476,12 +475,16 @@ private:
     void terminar_reparacion(Unidad& u, double duracion);
     void encadenar_parada(Unidad& u, double duracion);
     void anotar_parada(Unidad& u, double duracion);
-    void activar_parada(Unidad& u, double pedida, bool preventiva);
-    void parar(Unidad& u, double duracion, bool preventiva);
+    void activar_parada(Unidad& u, double pedida);
+    void parar(Unidad& u, double duracion);
+    struct Preventivo { int unidad; double pedido, duracion; };
+    void pedir_preventivo(Unidad& u, double duracion);
+    bool toca_preventivo(const Preventivo& p) const;
+    void empezar_preventivo(const Preventivo& p);
     void reanudar(Unidad& u);
     int elegir_tecnico(int especialidad) const;
+    bool tomar_tecnico(Unidad& u, int especialidad);
     void despachar_mantenedores();
-    int unidades_sin_tecnico() const;
 
     // Transporte.
     double en_ventana(double desde, double hasta) const;
@@ -607,8 +610,8 @@ private:
     int fallos = 0;
     double reparacion_total = 0.0, espera_mantenimiento_total = 0.0;
     int mantenedores_ocupados = 0;
-    deque<int> cola_mant;  // Correctivos; los preventivos esperan detrás.
-    deque<int> cola_preventivos;
+    deque<int> cola_mant;                // Unidades paradas sin técnico.
+    deque<Preventivo> cola_preventivos;  // Vencidos cuya máquina sigue disponible.
     deque<double> bloques_preventivos;
     int tecnicos_libres[TECNICOS] = {};
     int bajas_tecnicos[TECNICOS] = {};

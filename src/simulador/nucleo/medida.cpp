@@ -123,7 +123,7 @@ void Motor::capturar_corte(double instante) {
     }
     e(instante), e(reparacion), e(espera);
     e(fallos), e(en_reparacion), e(en_espera_mantenimiento);
-    e(unidades_sin_tecnico()), e(cola_lab.size()), e(relevos);
+    e(cola_mant.size()), e(cola_lab.size()), e(relevos);
     for (const Familia& f : familias) e(f.piezas.size()), e(f.terminadas);
     for (const Fila& f : filas)
         e(f.preparacion), e(f.proceso), e(f.bloqueo), e(f.reparacion), e(f.espera_mantenimiento),
@@ -244,7 +244,7 @@ void Motor::escribir_manutencion(Escritor& e) {
 void Motor::escribir(Escritor& e) {
     e(ahora), e(reparacion_total), e(espera_mantenimiento_total), e(caminata), e(preventivo_ejecutado);
     e(tiempo_traslado_lab), e(trabajo_tecnico), e(fin_vaciado_pausa), e(fin_vaciado);
-    e(eventos_procesados), e(fallos), e(pico_cola_mantenimiento), e(unidades_sin_tecnico());
+    e(eventos_procesados), e(fallos), e(pico_cola_mantenimiento), e(cola_mant.size() + cola_preventivos.size());
     e(pico_lab), e(viajes_lab), e(calibraciones), e(lotes_repetidos), e(lotes_en_ensayo);
     e(cola_lab.size()), e(bolsa.size()), e(traslados_en_curso), e(pico_cuarentena);
     int maximo_fallos = 0;

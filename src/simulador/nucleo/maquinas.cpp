@@ -94,7 +94,12 @@ bool Motor::ejecutar(const Evento& e) {
             break;
         case Accion::FALLAR: fallar(unidades[e.a], e.x); break;
         case Accion::SONDAR_FALLO: return sondar_fallo(unidades[e.a], e.b);
-        case Accion::PARAR: parar(unidades[e.a], e.x, e.b != 0); break;
+        case Accion::PARAR:
+            if (e.b)
+                pedir_preventivo(unidades[e.a], e.x);
+            else
+                parar(unidades[e.a], e.x);
+            break;
         case Accion::TERMINAR_REPARACION: terminar_reparacion(unidades[e.a], e.x); break;
         case Accion::ATERRIZAR: aterrizar(e.a, e.b, e.c); break;
         case Accion::RECOGER: recoger(viajes[e.a]); break;
@@ -437,7 +442,10 @@ void Motor::transferir(Unidad& u) {
 void Motor::soltar_unidad(Unidad& u) {
     revisar_vaciado();
     fijar_estado(u, LIBRE);
-    if (u.fallo_al_soltar) averiar_vacia(u);
+    if (u.fallo_al_soltar)
+        averiar_vacia(u);
+    else if (!cola_preventivos.empty())
+        despachar_mantenedores();
 }
 
 void Motor::soltar_bloqueos(int recurso) {
