@@ -1,6 +1,5 @@
 """Recuento nominal por puesto, sin adoptar capacidad industrial ni superficies."""
 
-import hashlib
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
@@ -232,22 +231,8 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     }
 
 
-def tabla(resultado):
-    """Formatea la tabla Markdown del bloque automático de puestos."""
-    lineas = [
-        "| Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Dotación validada (VDI 3423 / DES) |",
-        "| --- | --- | ---: | ---: | ---: |",
-    ]
-    for fila in resultado["puestos"]:
-        tiempo = f"{fila['residencia_equivalente_s_pieza']:.3f}".replace(".", ",")
-        lineas.append(
-            f"| {fila['puesto']} | {', '.join(fila['operaciones'])} | {tiempo} | {fila['unidades_nominales']} | {fila['unidades_con_calidad_y_disponibilidad_hipotesis']} |"
-        )
-    return "\n".join(lineas)
-
-
 def main():
-    """Genera recuento-puestos.json y actualiza el bloque de distribución-planta.md."""
+    """Genera recuento-puestos.json."""
     datos = {clave: _datos_sqlite.load(ROOT / ruta) for clave, ruta in ENTRADAS.items()}
     resultado = calcular(**datos)
     destino = ROOT / "data/fabricacion/resultados/recuento-puestos.json"
@@ -255,17 +240,6 @@ def main():
     _datos_sqlite.save(
         destino, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
     )
-    documento = ROOT / "docs/distribucion-planta.md"
-    texto = _datos_sqlite.read_text(documento, encoding="utf-8")
-    inicio, fin = "<!-- recuento-puestos:inicio -->", "<!-- recuento-puestos:fin -->"
-    antes, resto = texto.split(inicio)
-    _, despues = resto.split(fin)
-    _datos_sqlite.write_text(
-        documento,
-        antes + inicio + "\n" + tabla(resultado) + "\n" + fin + despues,
-        encoding="utf-8",
-    )
-    print(tabla(resultado))
 
 
 if __name__ == "__main__":

@@ -131,12 +131,12 @@ y piezas independientes. Es la hipótesis que permite transferir el caso
 Toyota a las tres familias del TFG; no se ha medido en nuestra planta.
 No se confunden defectos con minutos perdidos ni se modela retrabajo.
 
-La mera extrapolación puntual exige 302.848 entradas por familia, pero no
-fija una probabilidad de cumplir la demanda. Para añadir un margen explícito
-se adopta un criterio conjunto de riesgo máximo del 5 % bajo el modelo:
+La mera extrapolación puntual no fija una probabilidad de cumplir la demanda.
+Para añadir un margen explícito se adopta un criterio conjunto de riesgo máximo
+del 5 % bajo el modelo:
 
 1. Calcular un límite superior unilateral exacto para p con confianza del
-   97,5 %, invirtiendo la distribución binomial. Resulta `p_U = 0,01094896`.
+   97,5 %, invirtiendo la distribución binomial.
    El procedimiento de intervalo está descrito en el
    [manual estadístico del NIST](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm).
 2. Con p_U, buscar el menor N por familia tal que
@@ -145,10 +145,9 @@ se adopta un criterio conjunto de riesgo máximo del 5 % bajo el modelo:
    familias. La unión del riesgo de estimación y el de producción queda
    acotada por el 5 % bajo las hipótesis declaradas.
 
-Resultado: **303.461 entradas por familia y 910.383 entradas totales**,
-para entregar 300.000 buenas de cada componente. La reserva estadística
-es de 613 entradas por familia sobre la extrapolación puntual. No se añade
-otro porcentaje arbitrario de defectos sobre esa cantidad.
+El programa adoptado es de **303.461 entradas por familia** para entregar 300.000
+buenas de cada componente. La reserva sobre la extrapolación puntual está en el
+registro y no se añade otro porcentaje arbitrario de defectos sobre esa cantidad.
 
 `scripts/fabricacion/modelo_rechazo_produccion.py` calcula y muestra el resultado. El
 registro canónico de rendimiento lo conserva en `/modelo_estadistico`.
@@ -163,7 +162,7 @@ la estimación de calidad se conserva aparte. No se interpreta el cociente
 300.000/N como una nueva tasa observada de rechazo.
 
 Se mantienen η = 0,9906 y las 303.461 entradas por familia, con la reserva
-binomial de 613 incluida, sin volver a dividir por η ni repartir el rechazo
+binomial incluida, sin volver a dividir por η ni repartir el rechazo
 final por puerta. Los retornos dibujados en las
 [rutas de fabricación](rutas-fabricacion.md#esperas-calidad-y-retornos-comunes)
 (`OP-95` desde `PC-CIG-6`, `OP-120` desde `PC-CIG-7`, `TAP-01` tras el reajuste
@@ -195,21 +194,18 @@ lo reparte así:
 | Liberar los cupos a tiempo, las tres familias | 1,0 % |
 
 Con 0,5 % por familia los cupos pasan a **303.471 culatas, 303.471 tapas y
-303.779 cigüeñales**, este último con 304 muestras: 10, 10 y 11 piezas más. El
-riesgo de rechazo en esos cupos es del 0,49 %, 0,49 % y 0,48 %, y la suma de las
-tres partes queda en el 4,97 %.
+303.779 cigüeñales**, este último con 304 muestras.
 
-**Qué cubre cada parte.** Los cupos cubren el 3,97 %: la estimación de `p_U` y
-el rechazo, siempre que se liberen enteros. El 1 % restante es un límite
-asignado al plazo, no un riesgo medido. Por eso el 95,03 % es un objetivo de
-diseño y la memoria no debe presentarlo como probabilidad obtenida.
+**Qué cubre cada parte.** Los cupos cubren la estimación de `p_U` y el rechazo,
+siempre que se liberen enteros. El 1 % restante es un límite asignado al plazo,
+no un riesgo medido. Por eso el objetivo conjunto es de diseño y la memoria no
+debe presentarlo como probabilidad obtenida.
 
 **Objetivo y evidencia del plazo.** El objetivo es liberar los cupos a tiempo en
-el 99 % de los años. Lo acreditado es menos: con 59 años simulados sin
-incumplimientos, al menos el 95,05 % de los años cumple, con una confianza del
-95 % y solo dentro del modelo
-(`fiabilidad-plazo-cobertura-continua-u45.json#/bloque_a_nominal_59`). Los 59 años
-no contradicen el 99 %, pero tampoco lo demuestran.
+el 99 % de los años. La campaña de años simulados acreditaba menos, solo dentro
+del modelo
+(`fiabilidad-plazo-cobertura-continua-u45.json#/bloque_a_nominal_59`): no
+contradice el objetivo, pero tampoco lo demuestra.
 
 **Año satisfactorio.** Es el que libera los tres cupos antes de las 5.640 h y
 del que salen al menos 300.000 piezas buenas de cada familia. El plazo se
@@ -219,11 +215,10 @@ mide otra cosa: el retraso que supera el 0,33 % de las piezas dentro de un año.
 Sirve como margen de diseño y no da la frecuencia de años incumplidos.
 
 La [decisión sobre la campaña](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad)
-recoge la campaña vigente, con cobertura continua. Los 299 años anteriores usaban
-ocho oleadas y no se trasladan a ella. La base de partida presupuesta
+recoge la campaña vigente, con cobertura continua. La base de partida presupuesta
 `303.461` entradas por familia y la valoración económica de entrega en plazo
 ([`costes-cierre-plazo-v300000.json`](costes-fabricacion.md#coste-de-entrega-en-plazo-545-pzh-cov4-v300000))
-ya incorpora las entradas adicionales (`303.471 / 303.471 / 303.779`).
+ya incorpora las entradas adicionales de los cupos.
 
 ### Preserie inicial y separación del año de arranque
 
@@ -245,16 +240,10 @@ en régimen estable**, separado del **año de arranque**.
 
 ## Sensibilidad exploratoria a retornos y cuarentena
 
-El piloto incorpora una sensibilidad con retornos de tapa y cigüeñal,
-cuarentena de 30 minutos y una segunda pasada por las operaciones indicadas en
-el modelo. Para 3.600 entradas por familia, la trayectoria nominal registra
-36 retornos individuales y 88 piezas retornadas por lote en tapa, 60 retornos
-individuales en cigüeñal y un máximo simultáneo de siete piezas en cuarentena.
-Las frecuencias son hipótesis, no tasas medidas de planta.
-
-El balance físico al corte registra 3.496 culatas, 3.568 tapas y 3.380
-cigüeñales terminados. Tras descontar los desechos registrados hasta ese
-instante quedan **3.464 culatas, 3.535 tapas y 3.349 cigüeñales conformes**.
-Las 33 piezas desechadas por familia al completar el vaciado incluyen las
-rechazadas después del corte. Este ensayo no descuenta muestras destructivas
-ni se acumula al rechazo de la reserva estadística de `p_U`.
+El piloto incorpora una sensibilidad con retornos de tapa y cigüeñal, cuarentena
+de 30 minutos y una segunda pasada por las operaciones indicadas en el modelo,
+con 3.600 entradas por familia. Las frecuencias son hipótesis, no tasas medidas
+de planta. Los retornos, la cuarentena y las piezas conformes al corte están en
+`piloto-integrado-u45.json#/riesgos_p2/riesgo_12_calidad_retornos`. Este ensayo
+no descuenta muestras destructivas ni se acumula al rechazo de la reserva
+estadística de `p_U`.
