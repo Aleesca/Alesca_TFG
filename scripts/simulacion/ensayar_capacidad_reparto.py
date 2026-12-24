@@ -45,22 +45,7 @@ REPARTOS = {
         "CIG": 17,
     },
     "propuesto": diseno.DOTACION,
-    "continuidad": diseno.DOTACION,
 }
-
-
-def unir_manuales(fases):
-    """Mantiene la reserva en fases manuales contiguas de una suboperación."""
-    bloques = []
-    for fase in fases:
-        if fase.manual and bloques and bloques[-1].manual:
-            anterior = bloques[-1]
-            bloques[-1] = replace(
-                anterior, duracion_s=anterior.duracion_s + fase.duracion_s
-            )
-        else:
-            bloques.append(fase)
-    return tuple(bloques)
 
 
 COLAS_CULATA, PLAZAS_CULATA = planta.limites_culata()
@@ -144,9 +129,6 @@ def _correr_replica(argumentos, **cambios):
         semilla=semilla,
         **cambios,
     )
-    if nombre == "continuidad":
-        opciones = entradas[3]
-        opciones["fases"] = {k: unir_manuales(v) for k, v in opciones["fases"].items()}
     resumen, _, _ = piloto._correr(
         entradas,
         piezas,
@@ -233,7 +215,7 @@ def correr_casos(
 
 
 def _opciones_caso(nombre, reparto, zonas):
-    if zonas is None and nombre in ("propuesto", "continuidad"):
+    if zonas is None and nombre == "propuesto":
         zonas = diseno.ZONA_POR_RECURSO
     return reparto, zonas
 
@@ -259,7 +241,6 @@ def _resumir_caso(
         for familia in familias
     }
     return {
-        "fases_manuales_unidas": nombre == "continuidad",
         "dotacion_efectiva_motor": configurar_entradas(
             reparto,
             zonas,
