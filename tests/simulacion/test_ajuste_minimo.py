@@ -47,9 +47,9 @@ def test_vaciado_de_agosto_cuenta_como_presencia_y_el_cierre_no():
 def test_retraso_de_flujo_no_incluye_el_cierre():
     pausa = (20.0, 20.0 + 504 * 3600.0)
     reapertura = pausa[1]
-    fila = resumir_familia(
-        [15.0, 25.0, reapertura + 15.0, reapertura + 25.0], 10.0, pausa, 5 / 3600, 4
-    )
+    llegadas = [0.0, 10.0, reapertura, reapertura + 10.0]
+    fines = [15.0, 25.0, reapertura + 15.0, reapertura + 25.0]
+    fila = resumir_familia(list(zip(range(4), llegadas, fines, strict=True)), pausa, 5 / 3600, 4)
     assert fila["retraso_flujo_h"]["max"] == pytest.approx(15 / 3600)
     assert fila["h_liberacion_cupo"] == pytest.approx(50 / 3600)
 

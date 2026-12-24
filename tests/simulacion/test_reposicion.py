@@ -15,41 +15,14 @@ def _entregas(familia="culata"):
     return np.array([(c, 55.0) for c in citas])
 
 
-def _fines(desplazamiento=0.0):
-    return {"culata": [k * TAKT + 5000.0 + 7 * (k % 3) + desplazamiento for k in range(50)]}
-
-
-def test_margen_criterio_sin_corte_coincide_con_resumir_familia():
-    fines = _fines()
-    resumen = reposicion.ajuste.resumir_familia(fines["culata"], TAKT, PAUSA, 2.0, 50)
-    esperado = reposicion.ajuste.HORAS - reposicion.ajuste.horas_con_reserva({"familias": {"culata": resumen}})
-    assert reposicion.margen_criterio(fines, TAKT, PAUSA, 2.0, ())["culata"] == pytest.approx(esperado)
-
-
-def test_un_corte_con_liberaciones_desplazadas_resta_sus_horas():
-    horas = 24
-    sin_corte = reposicion.margen_criterio(_fines(), TAKT, PAUSA, 2.0, ())["culata"]
-    con_corte = reposicion.margen_criterio(_fines(horas * 3600.0), TAKT, PAUSA, 2.0, [(0.0, horas * 3600.0)])["culata"]
-    assert con_corte == pytest.approx(sin_corte - horas)
-
-
-def test_dos_cortes_encadenados_restan_la_suma_de_sus_horas():
-    sin_corte = reposicion.margen_criterio(_fines(), TAKT, PAUSA, 2.0, ())["culata"]
-    cortes = [(0.0, 12 * 3600.0), (12 * 3600.0, 12 * 3600.0)]  # el segundo cae tras el desplazamiento del primero
-    con_cortes = reposicion.margen_criterio(_fines(24 * 3600.0), TAKT, PAUSA, 2.0, cortes)["culata"]
-    assert con_cortes == pytest.approx(sin_corte - 24)
-
-
-def test_margen_por_pieza_ve_la_pieza_rezagada_que_el_emparejado_por_orden_subestima():
-    llegadas = [k * TAKT for k in range(50)]
-    # La primera pieza tarda 3 h; ordenadas las salidas, el emparejado le asigna la última entrada.
-    fines = [a + 10.0 for a in llegadas]
-    fines[0] = 3 * 3600.0
-    fichas = {"culata": [(k, a, z) for k, (a, z) in enumerate(zip(llegadas, fines, strict=True))]}
-    emparejado = reposicion.margen_criterio({"culata": sorted(fines)}, TAKT, PAUSA, 2.0, ())["culata"]
-    por_pieza = reposicion.margen_por_pieza(fichas, PAUSA, 2.0)["culata"]
-    # El retraso de 3 h se suma a la última entrada en lugar de a la entrada que le correspondía (la primera).
-    assert emparejado - por_pieza == pytest.approx(llegadas[-1] / 3600.0)
+def test_el_margen_sigue_cada_pieza_aunque_otras_la_adelanten():
+    # A mano: la pieza 0 entra en la hora 0 y sale en la 9; las otras dos entran en la 1 y la 2
+    # (la 2 tras un corte de preformas) y salen media hora después, adelantándola.
+    piezas = {"culata": [(1, 3600.0, 5400.0), (2, 7200.0, 9000.0), (0, 0.0, 9 * 3600.0)]}
+    # El cuantil de plazo de tres piezas es el mayor retraso, 9 h, tras la última entrada (hora 2).
+    # Emparejar por orden daría 7 h de retraso como mucho (9 h - 2 h) y el margen 5.631 h.
+    margen = reposicion.margen_criterio(piezas, PAUSA, 2.0)["culata"]
+    assert margen == pytest.approx(reposicion.ajuste.HORAS - (2 + 9))
 
 
 def test_la_cola_no_se_suma_al_inventario_si_hay_envios_pendientes():
@@ -194,22 +167,6 @@ def test_cancelar_entregas_quita_solo_las_citas_del_corte_y_la_reserva_se_recupe
     fin = 5 * 1440 + 720
     dias = reposicion._dias_hasta_recuperar(base, con_corte, fin)
     assert dias > 0
-
-
-def test_margen_criterio_con_corte_previo_a_pausa_aplica_corte_y_despues_pausa():
-    pausa = (2000.0, 10000.0)
-    corte = [(1000.0, 500.0)]
-    vaciado_h = 0.5
-    flujo_s = 100.0
-    # Piezas k=15..19 cruzan el inicio de la pausa al sumarse el corte y pasan al bloque posterior.
-    fines = []
-    for k in range(50):
-        t = k * TAKT + (corte[0][1] if k * TAKT >= corte[0][0] else 0.0)
-        if t >= pausa[0]:
-            t += pausa[1] - pausa[0]
-        fines.append(t + flujo_s)
-    esperado = reposicion.ajuste.HORAS - (49 * TAKT + corte[0][1] + flujo_s) / 3600.0 - vaciado_h
-    assert reposicion.margen_criterio({"culata": fines}, TAKT, pausa, vaciado_h, corte)["culata"] == pytest.approx(esperado)
 
 
 def test_los_cortes_adicionales_siguen_a_la_combinacion_con_menos_margen():

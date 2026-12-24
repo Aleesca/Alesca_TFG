@@ -213,7 +213,7 @@ def simular(caso: dict, **tarea) -> dict:
         return fila
     # Cuenta el retraso de cada pieza desde su admisión real, también tras un corte de preformas.
     margenes = reposicion.margen_criterio(
-        captura["fines"], captura["takt"], captura["pausa"], fila["vaciado_agosto_h"], cortes
+        captura["resultado"].salidas_piezas, captura["pausa"], fila["vaciado_agosto_h"]
     )
     fila["margen_por_familia_h"] = margenes
     fila["margen_h"] = min(margenes.values())

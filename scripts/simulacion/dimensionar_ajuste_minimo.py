@@ -129,19 +129,16 @@ def horas_de_presencia(t_s, pausa_s, vaciado_agosto_h):
     return (t_s - (fin - inicio) + vaciado_s) / 3600.0
 
 
-def resumir_familia(liberaciones_s, takt, pausa_s, vaciado_agosto_h, cupo):
-    """Condensa una familia: entradas, liberaciones por hora y retraso de flujo."""
-    inicio, fin = pausa_s
-    entradas = [
-        horas_de_presencia(
-            k * takt + (fin - inicio if k * takt >= inicio else 0.0),
-            pausa_s,
-            vaciado_agosto_h,
-        )
-        for k in range(len(liberaciones_s))
-    ]
-    salidas = [horas_de_presencia(t, pausa_s, vaciado_agosto_h) for t in liberaciones_s]
-    retrasos = sorted(s - e for s, e in zip(salidas, entradas, strict=True))
+def resumir_familia(piezas, pausa_s, vaciado_agosto_h, cupo):
+    """Condensa una familia: entradas, liberaciones por hora y retraso de flujo.
+
+    ``piezas`` da ``(identificador, llegada_s, fin_s)``: el retraso de cada pieza va de su propia
+    llegada real (con cortes y pausa) a su propio fin, aunque otras la adelanten.
+    """
+    llegadas = [horas_de_presencia(a, pausa_s, vaciado_agosto_h) for _, a, _ in piezas]
+    fines = [horas_de_presencia(z, pausa_s, vaciado_agosto_h) for _, _, z in piezas]
+    retrasos = sorted(z - a for a, z in zip(llegadas, fines, strict=True))
+    entradas, salidas = sorted(llegadas), sorted(fines)
     n = len(retrasos)
     return {
         "entradas_admitidas": n,
@@ -224,7 +221,7 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
     """Ejecuta y resume el calendario con las entradas del reparto ensayado."""
     cadencia, mantenimiento, reparto, semilla = especificacion
     rutas, parque, takt, opciones = entradas
-    resultado, fines, _ = piloto._correr(
+    resultado, _, res = piloto._correr(
         (rutas, parque, takt, opciones),
         cupos,
         politica,
@@ -281,7 +278,7 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         "bloqueo_cul01_bruto_h": detalle["bloqueo_por_recurso_h"]["CUL-01-BRUTO"],
         "bloqueo_cul01_cierres_h": detalle["bloqueo_por_recurso_h"]["CUL-01-CIERRES"],
         "familias": {
-            f: resumir_familia(fines[f], takt, pausa_s, agosto, cupos[f])
+            f: resumir_familia(res.salidas_piezas[f], pausa_s, agosto, cupos[f])
             for f in det.FAMILIAS
         },
     }

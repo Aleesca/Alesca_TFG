@@ -31,7 +31,6 @@ import replantear_op_in as op_in
 import validar_plazo_cobertura_continua as continua
 import validar_plazo_reparto as plazo
 from simulador import planta
-from simulador.motor import instante_con_cortes
 
 DESTINO = "data/fabricacion/resultados/reposicion-consumo-real.json"
 DESTINO_CRITICAS = "data/fabricacion/resultados/reposicion-colas-criticas.json"
@@ -171,39 +170,15 @@ def _con_desplazamiento(cortes):
     return tuple((inicio, duracion, True) for inicio, duracion in cortes)
 
 
-def margen_criterio(fines, takt, pausa_s, vaciado_h, cortes):
-    """Margen del criterio con entradas desplazadas por los ``cortes`` ``(inicio_s, duración_s)``.
-
-    Replica el desplazamiento del motor: primero los cortes y después la pausa de agosto.
-    Empareja la entrada n-ésima con la salida n-ésima ordenada. Devuelve el margen por familia.
-    """
-    cortes, (inicio, fin) = _con_desplazamiento(cortes), pausa_s
-    horas = {}
-    for familia, liberaciones in fines.items():
-        entradas = []
-        for k in range(len(liberaciones)):
-            t = instante_con_cortes(k * takt, cortes)
-            entradas.append(ajuste.horas_de_presencia(t + (fin - inicio if t >= inicio else 0.0), pausa_s, vaciado_h))
-        salidas = [ajuste.horas_de_presencia(t, pausa_s, vaciado_h) for t in liberaciones]
-        retrasos = sorted(s - e for s, e in zip(salidas, entradas, strict=True))
-        cuantil = retrasos[math.ceil(ajuste.CUANTIL_PLAZO * len(retrasos)) - 1]
-        horas[familia] = ajuste.HORAS - max(salidas[-1], entradas[-1] + cuantil)
-    return horas
-
-
-def margen_por_pieza(piezas, pausa_s, vaciado_h):
-    """Margen del criterio con el retraso de flujo de cada pieza: su llegada y su fin reales.
-
-    ``piezas`` da ``(identificador, llegada_s, fin_s)`` por familia. Devuelve el margen por familia.
-    """
-    horas = {}
-    for familia, fichas in piezas.items():
-        llegadas = [ajuste.horas_de_presencia(a, pausa_s, vaciado_h) for _, a, _ in fichas]
-        salidas = [ajuste.horas_de_presencia(z, pausa_s, vaciado_h) for _, _, z in fichas]
-        retrasos = sorted(s - e for s, e in zip(salidas, llegadas, strict=True))
-        cuantil = retrasos[math.ceil(ajuste.CUANTIL_PLAZO * len(retrasos)) - 1]
-        horas[familia] = ajuste.HORAS - max(max(salidas), max(llegadas) + cuantil)
-    return horas
+def margen_criterio(piezas, pausa_s, vaciado_h):
+    """Margen del criterio por familia a partir de ``(identificador, llegada_s, fin_s)`` de cada pieza."""
+    return {
+        familia: ajuste.HORAS
+        - ajuste.horas_con_reserva(
+            {"familias": {familia: ajuste.resumir_familia(fichas, pausa_s, vaciado_h, len(fichas))}}
+        )
+        for familia, fichas in piezas.items()
+    }
 
 
 def clave_cortes(cortes):
@@ -218,17 +193,13 @@ def con_desabastecimiento(tarea, *diseno, **cambios):
     suministro = dict.fromkeys(("CUL", "TAP", "CIG"), _con_desplazamiento(cortes)) if cortes else None
     with ajuste.piloto.capturar(interrupcion_suministro=suministro) as corrida:
         clave, fila = plazo.simular((reparto, semilla, bajas, False), *diseno, **cambios)
-    pausa, vaciado = corrida["pausa"], fila["vaciado_agosto_h"]
-    pareado = margen_criterio(corrida["fines"], corrida["takt"], pausa, vaciado, cortes)
-    por_pieza = margen_por_pieza(corrida["resultado"].salidas_piezas, pausa, vaciado)
+    margenes = margen_criterio(corrida["resultado"].salidas_piezas, corrida["pausa"], fila["vaciado_agosto_h"])
     return f"{clave}{clave_cortes(jornadas_horas)}", {
         "cortes": [list(c) for c in jornadas_horas],
         "horas_perdidas_h": sum(h for _, h in jornadas_horas),
         "margen_sobre_cierre_h": ajuste.HORAS - fila["h_liberacion_cupo"],
-        "margen_criterio_h": min(pareado.values()),
-        "margen_criterio_por_familia_h": pareado,
-        "margen_por_pieza_h": min(por_pieza.values()),
-        "margen_por_pieza_por_familia_h": por_pieza,
+        "margen_criterio_h": min(margenes.values()),
+        "margen_criterio_por_familia_h": margenes,
         "deficit_liberadas": fila["deficit_liberadas"],
     }
 
