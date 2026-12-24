@@ -209,19 +209,24 @@ void Motor::entrar(int familia, int id, int paso, double desde) {
     }
 }
 
+void Motor::finalizar(Familia& f, int id) {
+    f.piezas[id].fin = ahora;
+    ++f.terminadas;
+    ++terminadas;
+}
+
 // Encola la pieza en el transporte o en la máquina, o registra el final de la ruta.
 void Motor::entrar_en_paso(int familia, int id, int paso, double desde) {
     Familia& f = familias[familia];
     Paso& p = f.ruta[paso];
-    if (transfiriendo_familia == familia && transfiriendo_paso == paso) {
+    // La cadena final lleva también las piezas que el laboratorio libera más tarde.
+    if ((transfiriendo_familia == familia && transfiriendo_paso == paso) || (paso == f.pasos && p.cola >= 0)) {
         ++en_transito;
         encolar_tramo(p.cola, id);
         return;
     }
     if (paso >= f.pasos) {
-        f.piezas[id].fin = ahora;
-        ++f.terminadas;
-        ++terminadas;
+        finalizar(f, id);
         return;
     }
     Recurso& r = recursos[p.recurso];

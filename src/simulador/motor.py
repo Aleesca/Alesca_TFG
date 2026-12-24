@@ -218,6 +218,7 @@ class Opciones:
     traslados: Mapping[tuple[str, int], float] | None = None
 
     # Manutención por cargas, si se dan las cadenas hacia cada ``(familia, paso)``.
+    # Con ``paso == len(ruta)`` la cadena saca la pieza terminada de la última máquina.
     cadenas: Mapping[tuple[str, int], Sequence[Tramo]] | None = None
     flota: Mapping[str, int | None] = field(default_factory=dict)
     plazas: Mapping[str, int] = field(default_factory=dict)  # El resto no tiene límite.
@@ -624,7 +625,7 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
     )
     for (familia, paso), cadena in o.cadenas.items():
         ruta = rutas.get(familia, ())
-        _exigir(0 < paso < len(ruta) and cadena, "cadena sin transición válida")
+        _exigir(0 < paso <= len(ruta) and cadena, "cadena sin transición válida")
         anterior = cadena[0].origen
         for t in cadena:
             _exigir(
@@ -645,10 +646,10 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
                 all(plazas.get(n, t.carga) >= t.carga for n in (t.origen, t.destino)),
                 "capacidad inferior a carga",
             )
-        for nodo, lote, nombre in (
-            (cadena[0].origen, ruta[paso - 1].piezas_ciclo, "salida"),
-            (cadena[-1].destino, ruta[paso].piezas_ciclo, "proceso"),
-        ):
+        lotes = [(cadena[0].origen, ruta[paso - 1].piezas_ciclo, "salida")]
+        if paso < len(ruta):  # La cadena final no acaba en una máquina.
+            lotes.append((cadena[-1].destino, ruta[paso].piezas_ciclo, "proceso"))
+        for nodo, lote, nombre in lotes:
             _exigir(
                 plazas.get(nodo, lote) >= lote,
                 f"capacidad inferior al lote de {nombre}",
@@ -1382,7 +1383,7 @@ def _leer_corte(e: _Lector, caso: _Caso, o: Opciones) -> InstantaneaCorte:
 
 def _leer_wip(e: _Lector, ruta) -> dict:
     """Existencias en curso y caudales acumulados por etapa de una familia."""
-    retenidas, directas, tras_retencion, cuarentena = e.enteros(4)
+    retenidas, directas, tras_retencion, cuarentena, final = e.enteros(5)
     etapas = []
     for i, paso in enumerate(ruta):
         entradas, salidas, *lugares = e.enteros(2 + len(LUGARES_WIP))
@@ -1402,6 +1403,7 @@ def _leer_wip(e: _Lector, ruta) -> dict:
         "liberadas_directas": directas,
         "liberadas_retencion": tras_retencion,
         "cuarentena": cuarentena,
+        "transporte_final": final,
     }
 
 

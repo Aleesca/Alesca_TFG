@@ -180,13 +180,19 @@ void Motor::escribir_wip(Escritor& e) const {
         if (u.con_trabajo || u.retenida)
             // Tres sitios seguidos: ocupada, bloqueada y averiada, como los estados.
             wip[u.familia][u.paso][EN_MAQUINA + (u.estado - OCUPADA)] += static_cast<int>(u.piezas.size());
+    vector<int> transporte_final(familias.size());  // En la cadena que sigue a la última máquina.
     for (const Cola& q : colas) {
-        wip[q.familia][q.paso][EN_TRANSPORTE] += static_cast<int>(q.piezas.size());
-        wip[q.familia][q.paso][EN_VUELO] += q.en_viaje;
+        if (q.paso == familias[q.familia].pasos) {
+            transporte_final[q.familia] += static_cast<int>(q.piezas.size()) + q.en_viaje;
+        } else {
+            wip[q.familia][q.paso][EN_TRANSPORTE] += static_cast<int>(q.piezas.size());
+            wip[q.familia][q.paso][EN_VUELO] += q.en_viaje;
+        }
     }
     for (size_t i = 0; i < familias.size(); ++i) {
         const Familia& f = familias[i];
         e(f.retenidas.size()), e(f.liberadas_directas), e(f.liberadas_retencion), e(f.cuarentena.size());
+        e(transporte_final[i]);
         for (int p = 0; p < f.pasos; ++p) {
             e(f.ruta[p].entradas), e(f.ruta[p].salidas);
             for (int n : wip[i][p]) e(n);

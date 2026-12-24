@@ -126,3 +126,73 @@ def test_cola_finita_propaga_bloqueo_sin_rebasar_limite():
     assert res.terminadas["CUL"] == 5
     assert res.pico_cola_recurso["b"] <= 1
     assert res.bloqueo_s["a"] > 0
+
+
+def _al_almacen(carga):
+    """Cadena tras la única máquina: 2 s de toma, 5 de ida, 3 de depósito y 7 de vuelta."""
+    tramo = motor.Tramo("a:salida", "ALM-PT", "g", carga, 5, 7, 2, 3)
+    return {"cadenas": {("CUL", 1): (tramo,)}, "flota": {"g": 1}, "ventana": (0, 500)}
+
+
+def test_pieza_termina_al_llegar_al_almacen_y_la_ultima_carga_sale_parcial():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 5, 0)],
+        cortes_s=(45,),
+        permitir_ultima_carga_parcial=True,
+        **_al_almacen(4),
+    )
+    # La quinta se acaba a los 50 s y espera a que el medio vuelva, a los 57 s.
+    assert fines(res) == [50] * 4 + [67]
+    wip = colas_en(res, 45)["wip_etapas"]["CUL"]
+    assert wip["transporte_final"] == 4
+    assert wip["etapas"][0]["wip_total"] == 1
+    assert res.manutencion["piezas_transporte_final"] == 0
+
+
+def test_pieza_retenida_no_viaja_al_almacen_hasta_liberarse():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        auditorias={("CUL", 1): (motor.Auditoria("CMM", 100, 100, 1),)},
+        retencion_max={"CUL": 1},
+        cortes_s=(50, 115),
+        **_al_almacen(1),
+    )
+    retenida = colas_en(res, 50)["wip_etapas"]["CUL"]
+    assert retenida["retenidas_fin_linea"] == 1
+    assert retenida["transporte_final"] == 0
+    assert retenida["etapas"][0]["en_maquina_bloqueada"] == 1
+    assert colas_en(res, 115)["wip_etapas"]["CUL"]["transporte_final"] == 2
+    # El ensayo acaba a los 110 s; la segunda espera a que el medio vuelva.
+    assert fines(res) == [120, 137]
+    assert res.pico_retencion["CUL"] == 1
+
+
+def test_ultima_carga_parcial_al_almacen_espera_a_las_retenidas():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        auditorias={("CUL", 1): (motor.Auditoria("CMM", 1, 100, 1),)},
+        permitir_ultima_carga_parcial=True,
+        **_al_almacen(4),
+    )
+    # Los ensayos acaban a los 110 y 210 s: una sola carga, tras el segundo.
+    assert fines(res) == [220, 220]
+
+
+def test_vaciado_de_agosto_lleva_la_carga_parcial_al_almacen():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 6, 20)],
+        pausa_calendario=(50, 200),
+        permitir_ultima_carga_parcial=True,
+        **_al_almacen(4),
+    )
+    # Tres salen al empezar la pausa; las otras entran desde los 210 s.
+    assert fines(res) == [60] * 3 + [270] * 3
+    assert res.fin_vaciado_pausa_s == 67

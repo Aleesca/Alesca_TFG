@@ -168,7 +168,7 @@ struct Operacion {
 struct Familia {
     int rango_nombre = 0;
     int pasos = 0;
-    vector<Paso> ruta;  // Con un paso final vacío para auditorías y puertas de salida.
+    vector<Paso> ruta;  // Con un paso final sin máquina para auditorías, salidas y su cadena.
     vector<double> llegadas;
     int retencion_max = -1, desecho_cada = 0;
     // Estado.
@@ -421,6 +421,7 @@ private:
     void crear(int familia, int id);
     void entrar(int familia, int id, int paso, double desde);
     void entrar_en_paso(int familia, int id, int paso, double desde);
+    void finalizar(Familia& f, int id);
     void encolar(int familia, int id, int paso, double desde);
     void encolar_lote(int familia, int paso, vector<EnLote> piezas);
     void cerrar_lote(int familia, int paso);
