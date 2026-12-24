@@ -259,13 +259,17 @@ struct Recurso {
     double bloqueo_ventana = 0.0, inactividad = 0.0, inactividad_sin_medio = 0.0;
 };
 
+struct Persona {
+    bool libre = true;
+    int ubicacion = -1, entrante = -1;  // Unidad actual y la del relevo, si se conocen.
+};
+
 struct Grupo {
     int dotacion = 0;
     int presentes = 0;
-    vector<char> libre;
     int libres = 0;
     deque<int> peticiones;
-    vector<int> ubicacion, entrante;  // Unidad junto a la que está cada persona, o -1.
+    vector<Persona> personas;  // Se guarda el estado desde la primera asignación.
     double caminata = 0.0;
     int pico_cola = -1;
 };

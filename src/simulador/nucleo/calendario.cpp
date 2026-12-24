@@ -81,7 +81,8 @@ void Motor::empezar_turno(double comienzo) {
     if (comienzo) {
         ++relevos;
         solape_activo = false;
-        for (Grupo& g : grupos) g.ubicacion = g.entrante;
+        for (Grupo& g : grupos)
+            for (Persona& p : g.personas) p.ubicacion = p.entrante;
         despertar_grupos();
     }
     programar_preventivo(comienzo);

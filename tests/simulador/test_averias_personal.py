@@ -19,6 +19,19 @@ def _con_personal(rutas, parque, llegadas, **opciones):
     return motor.simular(rutas, parque, llegadas, **(base | opciones))
 
 
+def test_se_prefiere_el_primer_puesto_sin_desplazamiento():
+    res = _con_personal(
+        {"CUL": (paso("a", 1), paso("b", 1), paso("a", 1))},
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        dotacion={"z": 3},
+        grupo_por_recurso={"a": "z", "b": "z"},
+        tiempos_a_pie_s={("a", "b"): 10, ("b", "a"): 10},
+    )
+    assert [t["persona"] for t in res.traza_personal] == [0, 1, 0]
+    assert res.caminata_s == 0
+
+
 def test_reanudar_una_fase_no_acorta_el_ciclo_de_la_siguiente_pieza():
     res = _con_personal(
         {"CUL": (paso("m", 10),)},

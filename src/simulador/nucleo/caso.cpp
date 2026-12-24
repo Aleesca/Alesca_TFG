@@ -115,12 +115,7 @@ Motor::Motor(Lector& c, PedirSorteos pedir, Exponencial exponencial_)
 
 void Motor::leer_plantilla(Lector& c) {
     grupos.resize(c.cantidad());
-    for (Grupo& g : grupos) {
-        g.dotacion = g.presentes = g.libres = c.entero(1);
-        g.libre.assign(static_cast<size_t>(g.dotacion), true);
-        g.ubicacion.assign(static_cast<size_t>(g.dotacion), -1);
-        g.entrante = g.ubicacion;
-    }
+    for (Grupo& g : grupos) g.dotacion = g.presentes = g.libres = c.entero(1);
     recursos.resize(c.cantidad());
     for (Recurso& r : recursos) {
         r.unidades = r.libres = c.entero(1);

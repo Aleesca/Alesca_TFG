@@ -55,7 +55,7 @@ void Motor::comprobar_conservacion() {
 
     vector<int> libres(recursos.size()), pidiendo(grupos.size());
     vector<vector<char>> asignada;
-    for (const Grupo& g : grupos) asignada.push_back(g.libre);
+    for (const Grupo& g : grupos) asignada.emplace_back(g.personas.size(), false);
     for (const Unidad& u : unidades) {
         libres[u.recurso] += u.estado == LIBRE;
         const bool atendible = con_personal && u.estado == OCUPADA;
@@ -71,8 +71,12 @@ void Motor::comprobar_conservacion() {
         exigir(libres[i] == recursos[i].libres, "Recuento de unidades incoherente");
     for (size_t i = 0; i < grupos.size(); ++i) {
         const Grupo& g = grupos[i];
-        exigir(std::count(asignada[i].begin(), asignada[i].end(), true) == g.dotacion,
-               "No se conserva el personal");
+        int ocupadas = 0;
+        for (size_t j = 0; j < g.personas.size(); ++j) {
+            exigir(asignada[i][j] == !g.personas[j].libre, "Asignación de personal incoherente");
+            ocupadas += asignada[i][j];
+        }
+        exigir(ocupadas == g.dotacion - g.libres, "No se conserva el personal");
         exigir(pidiendo[i] == static_cast<int>(g.peticiones.size()),
                "Las peticiones no coinciden con las unidades en espera");
         int persona;
