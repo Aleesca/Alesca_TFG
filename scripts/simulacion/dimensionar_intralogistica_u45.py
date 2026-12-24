@@ -30,7 +30,6 @@ from comprobar_jornada_muelles_u45 import citas_dia, comprobar
 from contrastar_manutencion_comercial_iu import (
     DEPOSITO_AGV_S,
     DISPONIBILIDAD_TEC_BASE,
-    ENFRIAMIENTO_BASE_S,
     MANIOBRA_S,
     PUESTOS,
     RECOGIDA_AGV_S,
@@ -42,6 +41,7 @@ from contrastar_manutencion_comercial_iu import (
     marcha_agv_s,
 )
 from simulacion_determinista import simulacion_determinista as det
+from simulador import planta
 from simulador.motor import Tramo, simular
 from simular_reparto_local_culata import PLAZAS_EXTREMO
 
@@ -331,7 +331,7 @@ def _simular_cul01_6_enlaces_des(
     ciclo_medio = sum(ciclos_6.values()) / len(ciclos_6)
     p_micro = (1.0 - DISPONIBILIDAD_TEC_BASE) * ciclo_medio / (DISPONIBILIDAD_TEC_BASE * mttr_micro_s)
 
-    sop_por_bahia = {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
+    sop_por_bahia = planta.ESTACIONES_CUL01
     sop_lote = 2  # Cada cuna de 4 pz ocupa 2 soportes de 2 piezas.
     esp_cap_cunas = PLAZAS_EXTREMO
     proc_c_4 = dt_lote
@@ -615,7 +615,7 @@ def _simular_cul01_6_enlaces_des(
     return {
         "ciclos_6_enlaces_s": ciclos_6,
         "cunas_totales_cerradas": 16,
-        "soportes_2pz_por_bahia": {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18},
+        "soportes_2pz_por_bahia": dict(planta.ESTACIONES_CUL01),
         "conciliacion_flota_planta": {
             "ALM_5N_RETRACTIL": {"activos": 4, "standby": 1, "fisicos": 5},
             "TALLER_AL_HORIZ": {"activos": 6, "standby": 1, "fisicos": 7},
@@ -1553,7 +1553,7 @@ def _verificar_motor_manutencion_u45(encaje_com: dict, matriz_od: list[dict], sp
             Tramo(
                 **{campo: t[campo] for campo in campos_tramo},
                 espera_destino_s=(
-                    ENFRIAMIENTO_BASE_S
+                    planta.ENFRIAMIENTO_BASE_S
                     if k == ("CIG", 6) and t["destino"].startswith("WIP-CIG-2B")
                     else 0.0
                 ),

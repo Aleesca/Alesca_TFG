@@ -19,6 +19,7 @@ import piloto_integrado_u45 as piloto
 import reparto_u45 as diseno
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.muestreo import flujos
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/ensayo-capacidad-reparto-u45.json"
 DESTINO_NIVEL0 = "data/fabricacion/resultados/ensayo-capacidad-reparto-u45-nivel0.json"
@@ -62,22 +63,7 @@ def unir_manuales(fases):
     return tuple(bloques)
 
 
-def _plazas_y_colas(parque_extra=None):
-    """Devuelve las plazas finitas usadas en el contraste de ocupación."""
-    _, parque, _, opciones = ajuste.piloto._entradas(
-        enlaces_cul01_completos=True, parque_extra=parque_extra
-    )
-    plazas = {
-        "CUL-01-CIERRES:salida": ajuste.piloto.SOPORTES_LOCALES_CUL01
-        * parque["CUL-01-CIERRES"],
-        "CUL-01-BRUTO:entrada": ajuste.piloto.SOPORTES_LOCALES_CUL01
-        * parque["CUL-01-BRUTO"],
-        "CUL-02:salida": opciones["plazas"]["CUL-03:salida"],
-    }
-    return {"banco_culata": ajuste.piloto.PIEZAS_CUNA}, plazas, parque
-
-
-COLAS_CULATA, PLAZAS_CULATA, _ = _plazas_y_colas()
+COLAS_CULATA, PLAZAS_CULATA = planta.limites_culata()
 
 
 def configurar_entradas(
@@ -90,11 +76,9 @@ def configurar_entradas(
     desplazamientos: dict | None = None,
 ):
     """Aplica el reparto al caso anual cov4 y conserva sus entradas finitas."""
-    # Los soportes van por máquina: al cambiar el parque cambian sus plazas.
-    plazas = _plazas_y_colas(parque_extra)[1] if parque_extra else PLAZAS_CULATA
+    plazas = planta.limites_culata(parque_extra)[1] if parque_extra else PLAZAS_CULATA
     entradas = list(
-        piloto._entradas(
-            **piloto.CASO_U45,
+        planta.entradas(
             cola_max_extra=COLAS_CULATA,
             plazas_extra=plazas,
             parque_extra=parque_extra,

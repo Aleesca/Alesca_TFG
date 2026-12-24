@@ -19,9 +19,7 @@ from contrastar_disponibilidad_estocastica import (
     TAKT_NOMINAL_ENTRADAS_S,
     _politica_u45_disponibilidad,
     correr_replicas_largas,
-    parques_comerciales_dedicados,
     programa_largo,
-    rutas_comerciales_dedicadas,
 )
 from contrastar_fases_atencion import DESTINO as CONTRASTE_DET
 from contrastar_fases_atencion import (
@@ -62,6 +60,7 @@ from simulacion_estocastica.ventanas import (
     PIEZAS_CAMPANA_LARGA,
     agregar_replicas_ventanas,
 )
+from simulador import planta
 from simulador.motor import LIMITE_EVENTOS_DEFECTO
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -188,8 +187,8 @@ def calcular_largo(
 ) -> dict:
     """Evalúa los perfiles continuos sobre U-45-COM en 18.000 entradas por familia."""
     caso = det.construir_referencia()
-    rutas_com = rutas_comerciales_dedicadas(caso)
-    parque_u45 = parques_comerciales_dedicados(caso)["U45_COM"]
+    rutas_com = planta.rutas_dedicadas(caso)
+    parque_u45 = planta.parque_u45(caso)
     perfiles = construir_perfiles(
         rutas_com,
         parque_u45,

@@ -22,6 +22,7 @@ import modelo_rechazo_produccion as rechazo
 import piloto_integrado_u45 as piloto
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.muestreo import flujos
+from simulador import planta
 from simulador.motor import MAX_FALLOS_POR_UNIDAD
 
 DESTINO = "data/fabricacion/resultados/ajuste-minimo-u45.json"
@@ -204,10 +205,8 @@ def simular_anual(
 ):
     """Simula el año completo de una trayectoria con los cupos del criterio."""
     cadencia, mantenimiento, reparto, semilla = especificacion
-    rutas, parque, _, opciones = piloto._entradas(
-        **piloto.CASO_U45,
-        cola_max_extra=cola_max_extra,
-        plazas_extra=plazas_extra,
+    rutas, parque, _, opciones = planta.entradas(
+        cola_max_extra=cola_max_extra, plazas_extra=plazas_extra
     )
     takt = 3600.0 / cadencia
     politica = politica_nominal(parque)
@@ -410,7 +409,7 @@ def seleccionar(trayectorias, criterio):
 
 def ventanas_sin_produccion():
     """Días sin producción como sitio para el preventivo que sale del turno."""
-    mant = datos.load(piloto.COBERTURA_TURNO, pointer="/mantenimiento")
+    mant = datos.load(planta.COBERTURA_TURNO, pointer="/mantenimiento")
     conciliacion = mant["conciliacion_y_refuerzo_disponibilidad"][
         "conciliacion_calendario_y_cargas"
     ]

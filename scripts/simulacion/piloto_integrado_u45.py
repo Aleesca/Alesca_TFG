@@ -5,12 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
-from dataclasses import asdict, replace
+from dataclasses import asdict
 from functools import partial
 from itertools import pairwise
 
@@ -18,48 +17,31 @@ import numpy as np
 
 import almacen_datos as datos
 import modelo_rechazo_produccion as rechazo
-from catalogar_fases_atencion import leer_catalogo
 from contrastar_continuidad_fabricacion import _recuperacion
 from contrastar_disponibilidad_estocastica import (
     ESCENARIOS_DISPONIBILIDAD,
     HORAS_ANUALES,
     _politica_u45_disponibilidad,
-    parques_comerciales_dedicados,
-    rutas_comerciales_dedicadas,
 )
-from contrastar_fases_atencion import adaptar_fases
 from contrastar_manutencion_comercial_iu import (
-    ENFRIAMIENTO_BASE_S,
     TOLERANCIA_BANDA_PIEZAS,
 )
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import MAX_EVENTOS, MAX_PIEZAS, MAX_REPLICAS
 from simulacion_estocastica.muestreo import flujos
 from simulacion_estocastica.resultados import estimar
+from simulador import planta
 from simulador.motor import (
-    Auditoria,
     FalloExplicito,
     Politica,
     RetornoCalidad,
-    Tramo,
     aplicar_pausa,
     simular,
 )
 from simular_cobertura_turno_u45 import (
-    CONTRASTE_MANUT,
-    ENCAJE_COMERCIAL,
-    METODO_SUP03,
     SOLAPE_RELEVO_S,
     TURNO_S,
     VELOCIDAD_PEATON_M_S,
-)
-from simular_cobertura_turno_u45 import (
-    DESTINO as COBERTURA_TURNO,
-)
-from simular_reparto_local_culata import (
-    PIEZAS_CUNA,
-    PLAZAS_EXTREMO,
-    _tiempos_enlace_desde_distancias,
 )
 
 SEMILLA = 20261130
@@ -70,13 +52,6 @@ CIERRE_AGOSTO_H = 21 * 24
 HORAS_RETORNO = 24
 MUESTRA_DESTRUCTIVA_CIG_CADA = 1000
 LOTE_LIBERACION = {"CUL": 20, "TAP": 4, "CIG": 20}
-COLA_MAX_ABIERTAS = {
-    "lavadora_culata": 12,
-    "banco_tapa": 12,
-    "centro_taladrado_OP60_110": 12,
-}
-
-
 ROL_TECNICO = {
     "mant_mecanico": "mec",
     "mant_electrico_cnc": "elec",
@@ -85,240 +60,15 @@ ROL_TECNICO = {
 # Nodos cuya ocupación se mide aunque no tengan capacidad limitada.
 NODOS_CULATA = {"CUL-01-BRUTO:entrada", "CUL-01-CIERRES:salida", "CUL-02:salida"}
 DESTINO_PILOTO = "data/fabricacion/resultados/piloto-integrado-u45.json"
-ENCAJE_INTRALOGISTICA = "data/fabricacion/resultados/intralogistica-automatizada-u45.json"
-RETENCION_MAX_BASE = {"CUL": 63, "TAP": 72, "CIG": 62}
-SOPORTES_LOCALES_CUL01 = 2
-
-
-# Caso comercial completo de U-45 para las opciones de ``_entradas``.
-CASO_U45 = {
-    "lavado_dedicado": True,
-    "enlaces_cul01_completos": True,
-    "flota_cul01_pool": True,
-    "con_retencion_max": True,
-    "agrupacion_traslado_lab": 4,
-    "permitir_ultima_carga_parcial": True,
+# Caso de partida del piloto y de los riesgos P2, anterior a la configuración elegida.
+CASO_PILOTO = {
+    "lavado_dedicado": False,
+    "enlaces_cul01_completos": False,
+    "flota_cul01_pool": False,
+    "con_retencion_max": False,
+    "agrupacion_traslado_lab": 1,
+    "permitir_ultima_carga_parcial": False,
 }
-
-
-# Cola de ALM-ENT ante la primera máquina de cada familia, con máximo horario. La entrada de
-# TAP-01 no tiene plazas en el modelo: lo que espera ante ella sigue en ALM-ENT.
-COLAS_ALM_ENT = {("CUL", 1, 1): None, ("TAP", 1, 1): "centro_tapa", ("CIG", 1, 1): None}
-
-
-def _entradas(
-    *,
-    lavado_dedicado=False,
-    enlaces_cul01_completos=False,
-    flota_cul01_pool=False,
-    con_retencion_max=False,
-    retencion_q_tap_bastidores=None,
-    cola_max_extra=None,
-    plazas_extra=None,
-    agrupacion_traslado_lab=1,
-    sin_desplazamientos=False,
-    parque_extra=None,
-    dotacion_extra=None,
-    **opciones_motor,
-):
-    """Carga el caso comercial; ``opciones_motor`` se añade tal cual a las del caso."""
-    caso = det.construir_referencia()
-    rutas = rutas_comerciales_dedicadas(caso)
-    parque = dict(parques_comerciales_dedicados(caso)["U45_COM"])
-    for recurso, unidades in (parque_extra or {}).items():
-        parque[recurso] = parque.get(recurso, 0) + unidades
-    id_perfil = datos.load(
-        COBERTURA_TURNO,
-        pointer="/resumen_plantilla_turno/perfil_operativo_recomendado/id",
-    )
-    dotacion = dict(
-        datos.load(
-            COBERTURA_TURNO,
-            pointer=f"/simulaciones_directos/{id_perfil}/dotacion_por_grupo",
-        )
-    )
-    for grupo, personas in (dotacion_extra or {}).items():
-        dotacion[grupo] = dotacion.get(grupo, 0) + personas
-    grupos = {paso.recurso: f for f, ruta in rutas.items() for paso in ruta}
-    grupos["recepcion"] = "recepcion_comun"
-    if lavado_dedicado:
-        # Dos personas de la misma dotación cubren el lavado. El parque y las plazas no cambian.
-        dotacion["CUL"] -= 2
-        dotacion["lavado_culata"] = 2
-        grupos["lavadora_culata"] = "lavado_culata"
-
-    manut = datos.load(CONTRASTE_MANUT, pointer="/layouts/U-45")
-    cadenas = {}
-    for clave, cadena in manut["cadenas"].items():
-        familia, paso = clave.split("/")
-        cadenas[familia, int(paso)] = tuple(
-            Tramo(**{k: v for k, v in t.items() if k not in {"id_od", "distancia_ida_m"}})
-            for t in cadena
-        )
-    termico, *resto = cadenas["CIG", 6]
-    cadenas["CIG", 6] = (replace(termico, espera_destino_s=ENFRIAMIENTO_BASE_S), *resto)
-    plazas = dict(manut["ensayos"]["base"]["capacidad_piezas"])
-    flota = dict(manut["flota_base_85"])
-    _enlazar_cul01(
-        cadenas,
-        plazas,
-        flota,
-        parque,
-        caso["intervalo_s"],
-        completos=enlaces_cul01_completos,
-        pool=enlaces_cul01_completos and flota_cul01_pool,
-    )
-    plazas.update(plazas_extra or {})
-
-    desplazamientos = dict(datos.load(COBERTURA_TURNO, pointer="/desplazamientos_u45"))
-    if sin_desplazamientos:
-        desplazamientos["tiempos_intra_celda_s"] = dict.fromkeys(
-            desplazamientos["tiempos_intra_celda_s"], 0.0
-        )
-        desplazamientos["distancias_entre_recursos_m"] = {
-            r: dict.fromkeys(d, 0.0)
-            for r, d in desplazamientos["distancias_entre_recursos_m"].items()
-        }
-
-    retencion_max = None
-    if con_retencion_max or retencion_q_tap_bastidores is not None:
-        q_tap = datos.load(ENCAJE_COMERCIAL, pointer="/retencion_q_tap")
-        bastidores = retencion_q_tap_bastidores
-        if bastidores is None:
-            bastidores = q_tap["capacidad_bastidores"]
-        retencion_max = {
-            **RETENCION_MAX_BASE,
-            "TAP": int(bastidores) * int(q_tap["piezas_por_bastidor"]),
-        }
-
-    traslado_lab_s = 0.0
-    if agrupacion_traslado_lab > 1:
-        reconc = datos.load(
-            ENCAJE_INTRALOGISTICA,
-            pointer="/operacion_tripulada_residual/reconciliacion_calidad_sup03",
-        )
-        muestras = sum(f["muestras_anuales_sup03"] for f in reconc["detalle_flujos_qs"])
-        traslado_lab_s = round(
-            reconc["horas_transporte_1_a_1_cota_superior"] * 3600.0 / muestras, 3
-        )
-
-    return (
-        rutas,
-        parque,
-        caso["intervalo_s"],
-        {
-            "dotacion": dotacion,
-            "fases": adaptar_fases(leer_catalogo(), rutas),
-            "grupo_por_recurso": grupos,
-            "desplazamientos": desplazamientos,
-            "cadenas": cadenas,
-            "flota": flota,
-            "plazas": plazas,
-            "cola_max": {**COLA_MAX_ABIERTAS, **(cola_max_extra or {})},
-            "colas_horarias": COLAS_ALM_ENT,
-            "auditorias": _auditorias(rutas),
-            "retencion_max": retencion_max,
-            "agrupacion_traslado_lab": agrupacion_traslado_lab,
-            "tiempo_traslado_grupo_lab_s": traslado_lab_s,
-            **opciones_motor,
-        },
-    )
-
-
-def _enlazar_cul01(cadenas, plazas, flota, parque, takt, *, completos, pool):
-    """Añade los dos enlaces internos de CUL-01, solos o con sus traspasos a máquina.
-
-    Con ``pool`` una flota común de la celda hace todos los tramos; sin ella, cada tramo
-    tiene su propio medio.
-    """
-    encaje = datos.load(ENCAJE_COMERCIAL, pointer="/layouts/U-45")
-    distancias = encaje["geometria_local_cul01"]["distancias_traspaso"]
-    utilizacion = encaje["revalidacion_local_cul01"]["utilizacion_reparto_local_pct"]
-    enlaces = distancias["L1_BRUTO_A"], distancias["L2_A_CIERRES"]
-    if pool:
-        flota["CUL01_CELDA"] = 6
-    else:
-        flota.update((enlace["origen"], 1) for enlace in enlaces)
-
-    def tramo_local(origen, destino, medio, recogida, deposito):
-        ciclo = utilizacion[medio] / 100.0 * PIEZAS_CUNA * takt
-        ida = max(2.0, ciclo - recogida - deposito) / 2.0
-        if pool:
-            medio = "CUL01_CELDA"
-        else:
-            flota[medio] = 1
-        return Tramo(origen, destino, medio, PIEZAS_CUNA, ida, ida, recogida, deposito)
-
-    if completos:
-        plazas.update(
-            (f"{maquina}:{lado}", SOPORTES_LOCALES_CUL01 * parque[maquina])
-            for maquina, lado in (
-                ("CUL-01-BRUTO", "salida"),
-                ("CUL-01-A", "entrada"),
-                ("CUL-01-A", "salida"),
-                ("CUL-01-CIERRES", "entrada"),
-            )
-        )
-    for paso, previa, siguiente, enlace, (recogida, entrega), retorno in zip(
-        (2, 3),
-        ("BRUTO", "A"),
-        ("A", "CIERRES"),
-        enlaces,
-        *_tiempos_enlace_desde_distancias(distancias),
-        strict=True,
-    ):
-        origen, destino = enlace["origen"], enlace["destino"]
-        plazas.update(dict.fromkeys((origen, destino), PLAZAS_EXTREMO * PIEZAS_CUNA))
-        cadena = (
-            Tramo(
-                origen,
-                destino,
-                "CUL01_CELDA" if pool else origen,
-                PIEZAS_CUNA,
-                entrega - recogida,
-                math.fsum(retorno),
-                recogida,
-                0.0,
-            ),
-        )
-        if completos:
-            acopio = f"CUL-{previa}_a_{origen}"
-            reparto = f"{destino}_a_CUL-{siguiente}"
-            cadena = (
-                tramo_local(f"CUL-01-{previa}:salida", origen, acopio, 60.0, 15.0),
-                *cadena,
-                tramo_local(destino, f"CUL-01-{siguiente}:entrada", reparto, 15.0, 60.0),
-            )
-        cadenas["CUL", paso] = cadena
-
-
-def _auditorias(rutas):
-    """Lee las auditorías de SUP-03 que siguen a cada paso de la ruta."""
-    laboratorio = datos.load(METODO_SUP03, pointer="/laboratorio_sup03")
-    margen = (
-        1
-        + laboratorio["carga_humana_total"]["margen_blancos_arranques_calibracion_pct"]
-        / 100
-    )
-    auditorias = defaultdict(list)
-    for fila in laboratorio["auditorias"]:
-        familia = fila["familia"]
-        origen = fila["operacion_origen"].split("/")[-1]
-        paso = next(
-            i + 1
-            for i, p in enumerate(rutas[familia])
-            if any(s.id == origen for s in p.suboperaciones)
-        )
-        cada = re.search(r"(?:cada|de) (\d[\d.]*)", fila["frecuencia"])[1]
-        auditorias[familia, paso].append(
-            Auditoria(
-                fila["equipo"],
-                int(cada.replace(".", "")),
-                fila["ocupacion_equipo_s_muestra"],
-                fila["atencion_humana_s_muestra"] * margen,
-            )
-        )
-    return dict(auditorias)
 
 
 def _flujos_crn(rutas, parque, rng):
@@ -1022,7 +772,9 @@ def calcular(
     solo_paradas_lavado=False,
 ):
     """Contrasta el nominal con paradas, rearranque y sensibilidades de avería."""
-    entradas = _entradas(lavado_dedicado=lavado == "dedicado")
+    entradas = planta.entradas(
+        **{**CASO_PILOTO, "lavado_dedicado": lavado == "dedicado"}
+    )
     rutas, parque, takt, opciones = entradas
     if not 1800 <= piezas <= MAX_PIEZAS // len(det.FAMILIAS) or any(
         piezas % n
@@ -1131,7 +883,7 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
     """Ejecuta los ensayos integrados de los riesgos P2 (06, 09, 10, 11, 12, 16, 17, 18)."""
     if piezas < 1800 or piezas % BLOQUE:
         raise ValueError("piezas debe ser >= 1800 y múltiplo de 180")
-    dedicado = partial(_entradas, lavado_dedicado=True)
+    dedicado = partial(planta.entradas, **{**CASO_PILOTO, "lavado_dedicado": True})
     base = dedicado()
     _, parque, takt, _ = base
     pol_996, pol_980 = (_politica_u45_disponibilidad(parque, e) for e in CASOS_ALEATORIOS)

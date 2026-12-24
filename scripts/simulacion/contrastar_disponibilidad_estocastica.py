@@ -20,7 +20,6 @@ import statistics
 import time
 import tracemalloc
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
 from decimal import ROUND_CEILING, Decimal
 from functools import partial
 from itertools import accumulate
@@ -42,6 +41,7 @@ from simulacion_estocastica.ventanas import (
     percentil,
     resumir_replica_ventanas,
 )
+from simulador import planta
 from simulador.motor import (
     LIMITE_EVENTOS_DEFECTO,
     RELOJ_OPERATIVO,
@@ -141,43 +141,9 @@ def parque_estatico_maquinas(caso: dict, disponibilidad_maquina: float) -> dict[
     return parque
 
 
-def rutas_comerciales_dedicadas(caso: dict) -> dict[str, tuple]:
-    """Construye las rutas comerciales con bahías dedicadas en CUL-01 y TAP-01 E1 (ATC)."""
-    rutas = dict(caso["rutas"])
-    cul_ruta = list(rutas["CUL"])
-    cul_ruta[1] = replace(cul_ruta[1], recurso="CUL-01-BRUTO")
-    cul_ruta[2] = replace(cul_ruta[2], recurso="CUL-01-A")
-    cul_ruta[3] = replace(cul_ruta[3], recurso="CUL-01-CIERRES")
-    rutas["CUL"] = tuple(cul_ruta)
-
-    tapa = datos.load(ROOT / det.TAP)
-    esc_e1 = next(
-        item
-        for item in tapa["comparativa_escenarios_TAP_01"]
-        if item["escenario"] == 1
-    )
-    tap_ruta = list(rutas["TAP"])
-    sub_tap01 = replace(tap_ruta[1].suboperaciones[0], proceso_s=esc_e1["ciclo_s"])
-    tap_ruta[1] = replace(tap_ruta[1], suboperaciones=(sub_tap01,))
-    rutas["TAP"] = tuple(tap_ruta)
-    return rutas
-
-
 def parques_comerciales_dedicados(caso: dict) -> dict[str, dict[str, int]]:
     """Define la matriz de parques dedicados: U-45-COM y sensibilidades."""
-    u45 = {
-        **{k: v for k, v in caso["parque"].items() if k != "centro_culata"},
-        "metrologia_culata": 12,
-        "CUL-01-BRUTO": 8,
-        "CUL-01-A": 19,
-        "CUL-01-CIERRES": 18,
-        "lavadora_culata": 4,
-        "centro_tapa": 5,
-        "torno_pistas_OP20": 1,
-        "centro_taladrado_OP60_110": 3,
-        "rectificadora_cbn_OP90": 4,
-        "equilibradora_OP130": 2,
-    }
+    u45 = planta.parque_u45(caso)
     return {
         "U45_COM": u45,
         "U45_COM_OP20_2": {**u45, "torno_pistas_OP20": 2},
@@ -540,7 +506,7 @@ def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
         caso["rutas"], parques, llegadas, semilla
     )
 
-    rutas_com = rutas_comerciales_dedicadas(caso)
+    rutas_com = planta.rutas_dedicadas(caso)
     parques_com = parques_comerciales_dedicados(caso)
     resultados_comerciales = _evaluar_matriz_parques(
         rutas_com, parques_com, llegadas, semilla
@@ -621,8 +587,8 @@ def ejecutar_contraste_largo(
 ) -> dict:
     """Ejecuta la campaña larga de 18.000 entradas/familia sobre U-45-COM (sin personal)."""
     caso = det.construir_referencia()
-    rutas_com = rutas_comerciales_dedicadas(caso)
-    u45 = parques_comerciales_dedicados(caso)["U45_COM"]
+    rutas_com = planta.rutas_dedicadas(caso)
+    u45 = planta.parque_u45(caso)
     llegadas, cortes_idx, cortes_s = programa_largo(piezas_por_familia)
 
     # Comprobación exacta de R0 frente al motor determinista con las mismas entradas.

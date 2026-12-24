@@ -23,12 +23,12 @@ from contrastar_continuidad_fabricacion import (
     _flujo,
     _recuperacion,
 )
-from contrastar_disponibilidad_estocastica import rutas_comerciales_dedicadas
 from contrastar_fases_atencion import ENTRADAS_VENTANA, adaptar_fases
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import fallo_centro_culata
 from simulacion_estocastica.personal_planta import pico_reserva
 from simulacion_estocastica.resultados import fines_de
+from simulador import planta
 from simulador.motor import FalloExplicito, Politica, Tramo, simular
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,7 +96,6 @@ PUESTOS = {
 }
 
 WIP_COM = {**WIP, "WIP-CIG-1": (4, 12), "WIP-CIG-2B": (3, 36)}
-ENFRIAMIENTO_BASE_S = 3600.0
 TOLERANCIA_BANDA_PIEZAS = 4
 PARES_LOCALES_CUL01 = 6
 
@@ -216,7 +215,7 @@ def _calcular_ocupacion_estatica(
 
 def _configuracion_comercial(caso: dict) -> dict:
     """Adapta rutas, fases E1, parque comercial, dotación y ocupación estática."""
-    rutas = rutas_comerciales_dedicadas(caso)
+    rutas = planta.rutas_dedicadas(caso)
     parque_agrupado = dict(caso["parque"])
     if (
         parque_agrupado["centro_culata"] != 45
@@ -233,9 +232,8 @@ def _configuracion_comercial(caso: dict) -> dict:
     parque_dedicado = dict(parque_agrupado)
     parque_dedicado.pop("centro_culata")
     grupos = {rec: rec for rec in parque_dedicado}
-    centros_cul = {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
-    parque_dedicado.update(centros_cul)
-    grupos.update(dict.fromkeys(centros_cul, "centro_culata"))
+    parque_dedicado.update(planta.ESTACIONES_CUL01)
+    grupos.update(dict.fromkeys(planta.ESTACIONES_CUL01, "centro_culata"))
 
     catalogo = copy.deepcopy(leer_catalogo())
     catalogo["escenario_activo_tap01"] = "E1"
@@ -360,15 +358,15 @@ def _ensayos_comerciales(demanda: dict[str, float]) -> dict[str, tuple]:
     refuerzo = {grupo: base[grupo] + (grupo != "termico") for grupo in base}
     todos_fallos = tuple(FALLOS_COMERCIALES)
     return {
-        "lotes_sin_limites": (abierto, {}, ENFRIAMIENTO_BASE_S, ()),
-        "solo_flota": (base, {}, ENFRIAMIENTO_BASE_S, ()),
-        "base": (base, finito, ENFRIAMIENTO_BASE_S, todos_fallos),
-        "flota_minima": (minimo, finito, ENFRIAMIENTO_BASE_S, LIMITANTES_COMERCIALES),
-        "refuerzo_flota": (refuerzo, finito, ENFRIAMIENTO_BASE_S, LIMITANTES_COMERCIALES),
+        "lotes_sin_limites": (abierto, {}, planta.ENFRIAMIENTO_BASE_S, ()),
+        "solo_flota": (base, {}, planta.ENFRIAMIENTO_BASE_S, ()),
+        "base": (base, finito, planta.ENFRIAMIENTO_BASE_S, todos_fallos),
+        "flota_minima": (minimo, finito, planta.ENFRIAMIENTO_BASE_S, LIMITANTES_COMERCIALES),
+        "refuerzo_flota": (refuerzo, finito, planta.ENFRIAMIENTO_BASE_S, LIMITANTES_COMERCIALES),
         "enfriamiento_dos_plazas": (
             base,
             finito | {"WIP-CIG-2B": 72},
-            ENFRIAMIENTO_BASE_S,
+            planta.ENFRIAMIENTO_BASE_S,
             ("CIG_OP90",),
         ),
     }
@@ -663,7 +661,7 @@ def calcular(
             "maniobra_s": {"termico": MANIOBRA_S, "recogida_agv": RECOGIDA_AGV_S, "deposito_agv": DEPOSITO_AGV_S},
             "aceleracion_agv_m_s2": ACELERACION_AGV_M_S2,
             "cobertura_para_dotar": COBERTURA,
-            "enfriamiento_base_s": ENFRIAMIENTO_BASE_S,
+            "enfriamiento_base_s": planta.ENFRIAMIENTO_BASE_S,
             "wip_plazas_y_piezas_por_plaza": WIP_COM,
             "puestos_limites_piezas": PUESTOS,
             "fallos_equivalentes": FALLOS_COMERCIALES,

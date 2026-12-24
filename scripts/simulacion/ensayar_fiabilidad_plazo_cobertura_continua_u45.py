@@ -49,6 +49,7 @@ import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
 import validar_plazo_reparto_u45 as plazo
 from simulacion_determinista import simulacion_determinista as det
+from simulador import planta
 from simulador.motor import MAX_CV, MAX_FALLOS_POR_UNIDAD
 
 DESTINO = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-u45.json"
@@ -675,8 +676,8 @@ def huella_configuracion() -> str:
     tasa_bajas = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIO}/ausencia")
     pausa_agosto_s = list(ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"])
     mttf_canonico_s = float(piloto.CASOS_ALEATORIOS[1]["mttf_op_s"])
-    manut = datos.load(piloto.CONTRASTE_MANUT, pointer="/layouts/U-45")
-    preventivo = datos.load(piloto.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado")
+    manut = datos.load(planta.CONTRASTE_MANUT, pointer="/layouts/U-45")
+    preventivo = datos.load(planta.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado")
     configuracion = {
         "cadencia_pz_h": diseno.CADENCIA,
         "mantenimiento": MANTENIMIENTO,

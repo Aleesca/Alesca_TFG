@@ -18,6 +18,7 @@ import piloto_integrado_u45 as piloto
 from contrastar_disponibilidad_estocastica import RECURSOS_MANUALES
 from programacion_turnos_u45 import construir_calendario_anual_2025
 from simulacion_determinista import simulacion_determinista as det
+from simulador import planta
 from simulador.motor import Politica
 
 DESTINO = "data/fabricacion/resultados/cierre-capacidad-u45.json"
@@ -216,7 +217,7 @@ def _calendario_anual_u45():
 
 def _coberturas_mantenimiento():
     """Cobertura de turno actual y horas de preventivo, desde cobertura-turno-u45."""
-    mant = datos.load(piloto.COBERTURA_TURNO, pointer="/mantenimiento")
+    mant = datos.load(planta.COBERTURA_TURNO, pointer="/mantenimiento")
     prev_lv_h = float(mant["plan_preventivo_estimado"]["horas_lv_anuales"])
     espec = {"mec": 1, "elec": 1, "poli": 1}
     return {
@@ -232,7 +233,7 @@ def _coberturas_mantenimiento():
 
 def calcular():
     """Balance anual con la pérdida de transición nominal y cota estática del parque."""
-    entradas = piloto._entradas(**piloto.CASO_U45)
+    entradas = planta.entradas()
     _, _, takt, opciones = entradas
     dimensionado = datos.load(det.RECUENTO)
     with ProcessPoolExecutor(max_workers=2) as executor:

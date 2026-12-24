@@ -24,10 +24,10 @@ import dimensionar_relevistas_u45 as rel
 import ensayar_capacidad_reparto_u45 as ensayo
 import ensayar_fase2_huecos_u45 as fase2
 import ensayar_fiabilidad_plazo_cobertura_continua_u45 as fiab
-import piloto_integrado_u45 as piloto
 import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
 import validar_plazo_reparto_u45 as plazo
+from simulador import planta
 
 DESTINO = prog.PERSONAL_CIGUENAL
 PIEZAS = 36_000
@@ -43,7 +43,7 @@ GRUPO_COMUN = "cig_op20_60_110_op30_50_100"
 
 def recorridos(modo):
     """``media`` es el modelo vigente; ``entera_sin_desagregar`` dobla su matriz tal cual."""
-    base = datos.load(piloto.COBERTURA_TURNO, pointer="/desplazamientos_u45")
+    base = datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos_u45")
     if modo == "media":
         return base
     if modo == "entera":

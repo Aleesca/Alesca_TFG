@@ -15,6 +15,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import almacen_datos as datos
 import dimensionar_ajuste_minimo_u45 as ajuste
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/cola-ocupacion-u45.json"
 CADENCIA, MANTENIMIENTO = 54.1, "cov4"
@@ -88,13 +89,7 @@ def main(destino=None):
         raise ValueError(
             f"{DESTINO} es un registro histórico de ocho oleadas y no admite sobrescritura con cobertura continua"
         )
-    _, parque, _, opciones = ajuste.piloto._entradas(enlaces_cul01_completos=True)
-    plazas = {
-        "CUL-01-CIERRES:salida": ajuste.piloto.SOPORTES_LOCALES_CUL01 * parque["CUL-01-CIERRES"],
-        "CUL-01-BRUTO:entrada": ajuste.piloto.SOPORTES_LOCALES_CUL01 * parque["CUL-01-BRUTO"],
-        "CUL-02:salida": opciones["plazas"]["CUL-03:salida"],
-    }
-    cota = ajuste.piloto.PIEZAS_CUNA
+    colas, plazas = planta.limites_culata()
     casos = [
         (variante, (CADENCIA, MANTENIMIENTO, reparto, semilla))
         for variante in VARIANTES
@@ -107,7 +102,7 @@ def main(destino=None):
             ejecutor.submit(
                 ajuste.simular_anual,
                 especificacion,
-                None if variante == "sin_cota" else {"banco_culata": cota},
+                None if variante == "sin_cota" else colas,
                 None if variante == "sin_cota" else plazas,
             ): (variante, especificacion)
             for variante, especificacion in casos
@@ -115,7 +110,7 @@ def main(destino=None):
         for tarea in as_completed(tareas):
             variante, especificacion = tareas[tarea]
             clave = f"{ajuste.clave_de(especificacion)}_{variante}"
-            filas[clave] = {"cota_cul02_piezas": None if variante == "sin_cota" else cota,
+            filas[clave] = {"cota_cul02_piezas": None if variante == "sin_cota" else colas["banco_culata"],
                             **resumir(tarea.result())}
             fila = filas[clave]
             print(

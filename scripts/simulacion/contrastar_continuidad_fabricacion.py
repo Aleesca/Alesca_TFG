@@ -17,6 +17,7 @@ from contrastar_fases_atencion import adaptar_fases
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import fallo_centro_culata
 from simulacion_estocastica.resultados import deficit_maximo, fines_de
+from simulador import planta
 from simulador.motor import FalloExplicito, Politica, simular
 from simular_reparto_local_culata import DESTINO as REPARTO_CULATA
 from simular_reparto_local_culata import VELOCIDAD_REF_M_S
@@ -104,11 +105,10 @@ def _configuracion(caso):
     parque = dict(caso["parque"])
     parque.pop("centro_culata")
     grupos = {recurso: recurso for recurso in parque}
-    centros = {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
-    parque.update(centros)
-    grupos.update(dict.fromkeys(centros, "centro_culata"))
+    parque.update(planta.ESTACIONES_CUL01)
+    grupos.update(dict.fromkeys(planta.ESTACIONES_CUL01, "centro_culata"))
     ruta = list(rutas["CUL"])
-    for paso, recurso in enumerate(centros, 1):
+    for paso, recurso in enumerate(planta.ESTACIONES_CUL01, 1):
         ruta[paso] = replace(ruta[paso], recurso=recurso)
     rutas["CUL"] = tuple(ruta)
     dotacion = datos.load(

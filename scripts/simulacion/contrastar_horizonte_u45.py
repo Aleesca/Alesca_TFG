@@ -22,6 +22,7 @@ import piloto_integrado_u45 as piloto
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.muestreo import flujos_rango
 from simulacion_estocastica.resultados import critico_ic95, estimar
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/contraste-horizonte-u45.json"
 CADENCIA_PZ_H = 54.0
@@ -46,7 +47,7 @@ METRICAS = (
 def simular(trayectoria):
     """Simula una réplica del horizonte indicado y devuelve sus métricas de régimen."""
     horizonte, replica = trayectoria
-    rutas, parque, _, opciones = piloto._entradas(**piloto.CASO_U45)
+    rutas, parque, _, opciones = planta.entradas()
     takt = 3600.0 / CADENCIA_PZ_H
     politica = ajuste.politica_nominal(parque)
     cobertura = {

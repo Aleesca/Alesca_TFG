@@ -6,11 +6,11 @@ from ensayar_capacidad_reparto_u45 import _preparar_politica, configurar_entrada
 from piloto_integrado_u45 import (
     _absorcion_banda,
     _correr,
-    _entradas,
 )
 from reparto_u45 import DOTACION, ZONA_POR_RECURSO
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.muestreo import flujos
+from simulador import planta
 
 
 def paso(nombre):
@@ -25,8 +25,8 @@ def test_absorcion_descarta_recaida_en_el_limite_y_exige_dos_salidas():
 
 
 def test_lavado_dedicado_reparte_dos_personas_sin_cambiar_parque_ni_plazas():
-    _, parque_base, takt_base, base = _entradas()
-    _, parque_ajustado, takt_ajustado, ajustado = _entradas(lavado_dedicado=True)
+    _, parque_base, takt_base, base = planta.entradas(lavado_dedicado=False)
+    _, parque_ajustado, takt_ajustado, ajustado = planta.entradas()
 
     assert parque_ajustado == parque_base
     assert takt_ajustado == takt_base
@@ -72,12 +72,11 @@ def test_parada_fijada_se_suma_a_las_averias_sin_cambiar_sus_sorteos():
 def test_paradas_preventivas_caben_en_el_ano_y_no_solapan_induccion():
     import dimensionar_ajuste_minimo_u45 as ajuste
     import ensayar_fase2_huecos_u45 as fase2
-    import piloto_integrado_u45 as piloto
 
     plan = fase2.datos.load(
-        piloto.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado"
+        planta.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado"
     )
-    paradas = fase2.paradas_preventivo(_entradas()[1], plan)
+    paradas = fase2.paradas_preventivo(planta.entradas()[1], plan)
     pausa_h = ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"][0] / 3600
 
     for _, _, inicio, duracion in paradas:
@@ -125,16 +124,16 @@ def test_recorridos_planta_desagrega_cul01_y_grupo_espacial_lo_respeta():
     import ensayar_fase2_huecos_u45 as fase2
     import piloto_integrado_u45 as piloto
 
-    base = fase2.datos.load(piloto.COBERTURA_TURNO, pointer="/desplazamientos_u45")
-    planta = fase2.recorridos_enteros(base, "planta")
+    base = fase2.datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos_u45")
+    entera = fase2.recorridos_enteros(base, "planta")
     par = fase2.recorridos_enteros(base, "op20_op60")
-    dists_planta = planta["distancias_entre_recursos_m"]
+    dists_planta = entera["distancias_entre_recursos_m"]
 
     assert "centro_culata" not in dists_planta
     assert "centro_culata" in par["distancias_entre_recursos_m"]
     for sz in fase2.SUBZONAS_CUL01:
         assert dists_planta[sz][sz] == pytest.approx(8.0)
-        assert planta["tiempos_intra_celda_s"][sz] == base["tiempos_intra_celda_s"]["centro_culata"]
+        assert entera["tiempos_intra_celda_s"][sz] == base["tiempos_intra_celda_s"]["centro_culata"]
     assert dists_planta["CUL-01-BRUTO"]["CUL-01-A"] == dists_planta["CUL-01-A"]["CUL-01-BRUTO"]
     assert dists_planta["CUL-01-BRUTO"]["CUL-01-A"] > 40.0
     assert dists_planta["CUL-01-A"]["CUL-01-CIERRES"] > 30.0
@@ -156,11 +155,11 @@ def test_recorridos_planta_desagrega_cul01_y_grupo_espacial_lo_respeta():
         base["distancias_entre_recursos_m"]["centro_culata"]["centro_culata"]
         / piloto.VELOCIDAD_PEATON_M_S
     )
-    assert a_pie(planta)[entre_bahias] == pytest.approx(
+    assert a_pie(entera)[entre_bahias] == pytest.approx(
         dists_planta["CUL-01-BRUTO"]["CUL-01-A"] / piloto.VELOCIDAD_PEATON_M_S
     )
-    assert a_pie(planta)["CUL-01-A", "CUL-01-A"] == pytest.approx(
-        planta["tiempos_intra_celda_s"]["CUL-01-A"]
+    assert a_pie(entera)["CUL-01-A", "CUL-01-A"] == pytest.approx(
+        entera["tiempos_intra_celda_s"]["CUL-01-A"]
     )
 
 
@@ -168,7 +167,7 @@ def test_el_ensayo_preventivo_marca_todas_sus_paradas_como_aplazables():
     import ensayar_fase2_huecos_u45 as fase2
 
     caso = next(c for c in fase2.casos() if c["ensayo"] == "preventivo")
-    paradas = fase2.opciones_caso(caso, _entradas()[1])["paradas_fijadas"]
+    paradas = fase2.opciones_caso(caso, planta.entradas()[1])["paradas_fijadas"]
     assert paradas and all(len(p) == 5 and p[4] is True for p in paradas)
 
 

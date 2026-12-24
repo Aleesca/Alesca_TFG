@@ -12,7 +12,7 @@ from cerrar_capacidad_u45 import (
     entradas_requeridas,
 )
 from simulacion_determinista import simulacion_determinista as det
-from simulador.motor import FaseAtencion, Tramo
+from simulador.motor import Auditoria, FaseAtencion, Tramo
 
 
 def test_reserva_del_ciguenal_cubre_tambien_sus_muestras_destructivas():
@@ -71,7 +71,7 @@ def test_capacidad_estatica_suma_familias_y_separa_factores():
                 "dotacion": {"r": 1, "t": 1},
                 "fases": fases,
                 "auditorias": {
-                    ("CIG", 1): (piloto.Auditoria("cmm", 10, 100.0, 50.0),),
+                    ("CIG", 1): (Auditoria("cmm", 10, 100.0, 50.0),),
                 },
                 "cadenas": {
                     ("CIG", 1): (

@@ -34,6 +34,7 @@ import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
 import validar_plazo_cobertura_continua_u45 as continua
 from simulacion_estocastica.resultados import estimar
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/prueba-conjunta-u45.json"
 SEMILLAS = (20263019, 20263021, 20263041)
@@ -194,7 +195,7 @@ def paradas_emergencia(emergencia, parque, disponibilidad_cul03=None) -> dict:
 def simular(caso: dict, **tarea) -> dict:
     """Un año con todas las condiciones a la vez y, si la hay, su emergencia."""
     zonas, emergencia = tuple(caso["zonas"]), caso.get("emergencia")
-    parque = piloto._entradas()[1]
+    parque = planta.entradas()[1]
     opciones = {"bajas_turnos": bajas_turnos(zonas, caso["semilla"], crn_por_rol=caso.get("crn_por_rol", False))}
     for comun in COMUNES:
         opciones |= fase2.opciones_caso({**comun, "semilla": caso["semilla"]}, parque)

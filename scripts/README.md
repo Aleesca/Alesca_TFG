@@ -174,6 +174,7 @@ Carga humana, método humano (SUP-03), catálogo de fases de atención, cobertur
 
 Campañas deterministas y estocásticas, manutención, piloto integrado U-45 y contrastes DES. Todas usan el
 motor en C++ de [`src/simulador/`](../src/simulador/motor.py), que se compila solo la primera vez que se usa.
+La configuración de `U-45` está en [`planta.py`](../src/simulador/planta.py).
 
 | Script | Descripción |
 | --- | --- |

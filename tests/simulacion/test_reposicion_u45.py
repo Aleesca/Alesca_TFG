@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 import comprobar_reposicion_u45 as reposicion
+from simulador import planta
 
 DIAS = 20
 TAKT = 100.0
@@ -93,7 +94,7 @@ def test_cancelar_citas_da_lo_mismo_que_el_balance_minuto_a_minuto_con_cola():
 def test_la_cola_de_tapa_incluye_lo_que_espera_ante_la_maquina():
     """Regresión: solo se registraba el tramo de transporte y la tapa salía siempre en un bastidor."""
     piloto = reposicion.ajuste.piloto
-    entradas = list(piloto._entradas(permitir_ultima_carga_parcial=True))
+    entradas = list(planta.entradas(**{**piloto.CASO_PILOTO, "permitir_ultima_carga_parcial": True}))
     entradas[2] /= 2
     resumen, _, resultado = piloto._correr(tuple(entradas), 180, piloto.Politica())
     hora = resultado.cola_horaria[reposicion.COLAS["tapa"]]

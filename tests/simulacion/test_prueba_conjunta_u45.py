@@ -4,6 +4,7 @@ import ensayar_prueba_conjunta_u45 as conjunta
 from ensayar_capacidad_reparto_u45 import _preparar_politica, configurar_entradas
 from reparto_u45 import DOTACION, ZONA_POR_RECURSO
 from simulacion_estocastica.muestreo import flujos
+from simulador import planta
 
 
 def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez():
@@ -104,7 +105,7 @@ def test_la_diferencia_emparejada_resta_cada_semilla_y_da_el_intervalo_t():
 
 
 def test_con_menos_disponibilidad_cul03_respalda_menos_a_tap03():
-    parque = conjunta.piloto._entradas()[1]
+    parque = planta.entradas()[1]
 
     def parada_s(disponibilidad):
         paradas = conjunta.paradas_emergencia("TAP03_48h_con_CUL03", parque, disponibilidad)

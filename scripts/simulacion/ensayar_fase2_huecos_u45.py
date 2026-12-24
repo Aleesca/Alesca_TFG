@@ -30,6 +30,7 @@ import piloto_integrado_u45 as piloto
 import reparto_u45 as diseno
 import simular_cobertura_turno_u45 as cobertura_turno
 import validar_plazo_reparto_u45 as plazo
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/fase2-huecos-u45.json"
 DESTINO_PREAGOSTO = "data/fabricacion/resultados/averias-preagosto-u45.json"
@@ -176,7 +177,7 @@ def _centroides_recorridos_planta() -> dict[str, tuple[float, float]]:
     Para cada subzona ``CUL-01-*`` pondera los bloques por área (equivalente al centroide
     exacto de las 8, 19 y 18 máquinas de 8x8 m en ``geometria_local_cul01.slots_meta``).
     """
-    encaje = datos.load(piloto.ENCAJE_COMERCIAL)
+    encaje = datos.load(planta.ENCAJE_COMERCIAL)
     centroides = cobertura_turno._extraer_centroides_u45(encaje)
     elementos = encaje["layouts"]["U-45"]["layout"]["elementos"]
     for subzona in SUBZONAS_CUL01:
@@ -294,14 +295,14 @@ def opciones_caso(caso: dict, parque: dict) -> dict:
         )
 
     if ensayo == "recorridos":
-        base = datos.load(piloto.COBERTURA_TURNO, pointer="/desplazamientos_u45")
+        base = datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos_u45")
         return {"desplazamientos": recorridos_enteros(base, caso["alcance"])}
     if ensayo == "averia":
         horas = caso["inicio_h"] if "inicio_h" in caso else INSTANTES_H[caso["instante"]]
         recurso = MAQUINAS_AVERIA[caso["maquina"]]
         return {"paradas_fijadas": fijadas([(recurso, 0, horas, caso["duracion_h"])])}
     if ensayo == "preventivo":
-        plan = datos.load(piloto.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado")
+        plan = datos.load(planta.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado")
         cobertura = ajuste._cobertura(fiab.MANTENIMIENTO, fiab.REPARTO_NOMINAL, caso["semilla"])
         # Las horas de máquina pasan a ser paradas con prioridad inferior a averías correctivas;
         # las de vehículos solo ocupan técnico.
@@ -332,7 +333,7 @@ def tiempo_parado_s(hechas) -> float:
 
 def huella_fase2() -> str:
     """SHA-256 de la campaña y de los parámetros propios de la Fase 2."""
-    desplazamientos_base = datos.load(piloto.COBERTURA_TURNO, pointer="/desplazamientos_u45")
+    desplazamientos_base = datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos_u45")
     configuracion = {
         "campana": fiab.huella_configuracion(),
         "desplazamientos": desplazamientos_base,
@@ -340,7 +341,7 @@ def huella_fase2() -> str:
             "distancias_entre_recursos_m"
         ],
         "plan_preventivo": datos.load(
-            piloto.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado"
+            planta.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado"
         ),
         "recursos_preventivo": RECURSOS_PREVENTIVO,
         "preventivo_prioridad_baja": True,
@@ -363,7 +364,7 @@ def simular_caso(caso: dict, opciones: dict | None = None, **tarea) -> dict:
     ``opciones`` sustituye a las del ensayo y ``tarea`` añade parámetros de la campaña.
     """
     if opciones is None:
-        parque = piloto._entradas()[1] if caso["ensayo"] == "preventivo" else None
+        parque = planta.entradas()[1] if caso["ensayo"] == "preventivo" else None
         opciones = opciones_caso(caso, parque)
     if caso.get("asignacion_fija"):
         opciones = {**opciones, "asignacion_fija": TITULAR}

@@ -23,6 +23,7 @@ import piloto_integrado_u45 as piloto
 import reparto_u45 as diseno
 import validar_plazo_reparto_u45 as plazo
 from simulacion_determinista import simulacion_determinista as det
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/ensayo-parque-minimo-u45.json"
 # También se simula la etapa que queda justo por debajo de la admisión.
@@ -66,7 +67,7 @@ ATENCION = {
 
 def criba():
     """Capacidad de cada etapa productiva con su parque y con una máquina menos."""
-    rutas, parque, _, _ = piloto._entradas(enlaces_cul01_completos=True)
+    rutas, parque, _, _ = planta.entradas()
     leyes = piloto._politica_u45_disponibilidad(
         parque, piloto.CASOS_ALEATORIOS[1]
     ).leyes_por_recurso
@@ -131,7 +132,7 @@ def _robustez(tarea):
     else:
         cortes = ()
         plan = datos.load(
-            piloto.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado/familias"
+            planta.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado/familias"
         )
         horas = next(f for f in plan if "OP-90" in f["familia"])["horas_lv_por_unidad_anuales"]
         cambios["paradas_h"] = {OP90: horas}
