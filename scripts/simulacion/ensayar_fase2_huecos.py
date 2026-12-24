@@ -40,21 +40,19 @@ OP20 = "torno_pistas_OP20"
 OP60_110 = "centro_taladrado_OP60_110"
 MAQUINAS_AVERIA = {"OP20": OP20, "TAP03": "lavadora_tapa"}
 DURACIONES_H = (8, 24, 48)
-# Instantes en horas productivas (reloj previo a la pausa de agosto).
-# Con 54,5 pz/h, las entradas terminan en 5.568,28 h (CUL/TAP, 303.471 pz) y 5.573,93 h
-# (CIG, 303.779 pz). «Cierre» se fija un turno (8 h, menor avería ensayada) antes del
-# primer cierre de entradas (≈ 5.560,28 h) para que 8 h, 24 h y 48 h impacten de lleno
-# sobre máquinas aún alimentadas (8,28 h restantes en TAP y 13,93 h en CIG).
+# Instantes en horas productivas (reloj previo a la pausa de agosto). Las entradas de la primera
+# familia terminan con su cupo, más lo que la admisión para antes de agosto.
 FIN_LLEGADAS_MIN_H = (
     min(ajuste.criterio_riesgo()["cupos_liberadas"].values()) / fiab.diseno.CADENCIA
+    + planta.ANTELACION_CIERRE_S / 3600
 )
 INSTANTES_H = {
     "mitad": ajuste.HORAS / 2,
     "cierre": round(FIN_LLEGADAS_MIN_H - DURACIONES_H[0], 2),
 }
-# Inicio (h productivas) de la avería de 24 h que menos margen deja según la respuesta medida en
-# «mitad» desplazada a cada hora previa al cierre de agosto (3.480 h).
-INICIO_PREAGOSTO_H = {"OP20": 3440.0, "TAP03": 3479.0}
+# Inicio (h productivas) de la avería de 24 h junto al cierre de agosto (3.480 h): ``OP-20`` vuelve
+# al parar la admisión y ``TAP-03`` cae una hora antes de esa parada.
+INICIO_PREAGOSTO_H = {"OP20": 3440.0, "TAP03": 3463.0}
 DURACION_PREAGOSTO_H = 24
 # Con OP-20-RES: avería de 48 h que acaba al cerrar en agosto con los dos tornos en marcha, y parada
 # de un turno mientras la producción pasa a una reserva parada, con el mismo final que la de 24 h.

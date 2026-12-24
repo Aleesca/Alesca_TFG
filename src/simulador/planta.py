@@ -87,6 +87,9 @@ CAMPANAS = {"centro_taladrado_OP60_110": 36}
 # OP-70 deja de templar. La cesta sale incompleta si su primera pieza agota la espera.
 PLAZAS_TEMPLADAS = {"WIP-CIG-2A": 36, "OP-80:entrada": 36}
 ESPERA_CESTA_S = 2700.0
+# La admisión para dos turnos antes del cierre de agosto y la línea se vacía con la plantilla
+# presente.
+ANTELACION_CIERRE_S = 16 * 3600.0
 # Piezas entre reglajes de culata, como en tapa y cigüeñal.
 LOTE_REGLAJE_CULATA = 1000
 # Máquinas con husillo: calientan al abrir y, como las de receta o ajuste, sacan una primera
@@ -347,6 +350,7 @@ def entradas(
             "campanas": CAMPANAS,
             "espera_carga_max_s": {("CIG", 5): ESPERA_CESTA_S},
             "aperturas_s": aperturas(),
+            "antelacion_cierre_s": ANTELACION_CIERRE_S,
             "verificacion_s": verificacion,
             "calentamiento_s": {r: CALENTAMIENTO_S for rs in CON_HUSILLO.values() for r in rs},
             "cuarentena_interrumpidos_s": dict.fromkeys(CICLO_NO_REANUDABLE, CUARENTENA_S),

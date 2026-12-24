@@ -308,7 +308,7 @@ def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, c
 
     La admisión para al llegar a las ``cupo`` piezas (ver ``cupos_preformas``) y, con ella, los
     pedidos: se recibe el cupo y la existencia inicial queda para el año siguiente. Sin ``cupo``
-    se admite durante toda la serie.
+    se admite durante toda la serie, salvo mientras la línea se vacía para el cierre de agosto.
 
     Cada camión se lleva los vacíos listos sin pasar de los llenos entregados; con ``adelantar_vacios``,
     todos los listos que caben.
@@ -316,7 +316,12 @@ def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, c
     carga_max = CARGA_MAX if carga_max is None else carga_max
     n = len(cola_h) * 60
     inicial = nivel if inicial is None else inicial
-    admitidos = (np.arange(n) / (60 * PIEZAS / diseno.CADENCIA)).astype(int) + 1
+    minutos = np.arange(n)
+    cierre = ajuste.cierre._calendario_anual()["horas_pre_agosto"] * 60
+    sin_admision = planta.ANTELACION_CIERRE_S / 60
+    # Minutos con admisión transcurridos.
+    minutos = minutos - np.clip(minutos - (cierre - sin_admision), 0, sin_admision)
+    admitidos = (minutos / (60 * PIEZAS / diseno.CADENCIA)).astype(int) + 1
     if cupo is not None:
         admitidos = np.minimum(admitidos, math.ceil(cupo / PIEZAS))
     espera = np.repeat(-(-np.asarray(cola_h) // PIEZAS), 60)

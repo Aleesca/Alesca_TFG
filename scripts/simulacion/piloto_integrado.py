@@ -37,6 +37,7 @@ from simulador.motor import (
     Politica,
     RetornoCalidad,
     aplicar_pausa,
+    pausa_admision,
     simular,
 )
 from simular_cobertura_turno import (
@@ -302,14 +303,15 @@ def _correr(
             sum(dur for _, dur, desplaza in cortes if desplaza)
             for cortes in interrupcion_suministro.values()
         )
-    fin_llegadas = aplicar_pausa(fin_llegadas, pausa_calendario)
+    sin_admision = pausa_admision(pausa_calendario, opciones.get("antelacion_cierre_s", 0.0))
+    fin_llegadas = aplicar_pausa(fin_llegadas, sin_admision)
     corte_s = fin_llegadas if corte_eval_s is None else float(corte_eval_s)
     fin = max(fin_llegadas, corte_s)
     paso_bloque = max(1, max_piezas // 400 // BLOQUE) * BLOQUE
     bloques = {0, *piezas.values(), *range(paso_bloque, max_piezas, paso_bloque)}
     cortes_s = sorted(
         {
-            *(aplicar_pausa(i * takt, pausa_calendario) for i in bloques),
+            *(aplicar_pausa(i * takt, sin_admision) for i in bloques),
             *(i * TURNO_S for i in range(1, math.floor(fin / TURNO_S) + 1)),
             *(pausa_calendario or ()),
             fin_llegadas,
@@ -394,7 +396,7 @@ def _correr(
             "salidas_24h": sum(t < HORAS_RETORNO * 3600 for t in fines[f]),
             "salidas_vaciado": n - corte_fin.terminadas_por_familia[f],
             "vaciado_desde_corte_h": max(
-                0.0, fines[f][-1] - aplicar_pausa(n * takt, pausa_calendario)
+                0.0, fines[f][-1] - aplicar_pausa(n * takt, sin_admision)
             )
             / 3600,
         }
@@ -432,7 +434,7 @@ def _correr(
             "wip_etapas_al_cierre_agosto": al_cierre.colas["wip_etapas"],
             "wip_al_reabrir_agosto": al_reabrir.wip_por_familia,
             "duracion_vaciado_agosto_h": (
-                None if vaciado is None else _horas(vaciado - cierre, 4)
+                None if vaciado is None else _horas(max(0.0, vaciado - cierre), 4)
             ),
         }
     ultima_salida_s = max(t[-1] for t in fines.values())

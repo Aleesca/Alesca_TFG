@@ -180,8 +180,27 @@ def test_el_instante_de_cierre_precede_al_fin_de_las_llegadas():
 
     assert len(fase2.casos()) == 27
     cupos = fase2.ajuste.criterio_riesgo()["cupos_liberadas"]
-    fin_min_h = min(cupos.values()) / fase2.fiab.diseno.CADENCIA
-    fin_max_h = max(cupos.values()) / fase2.fiab.diseno.CADENCIA
+    sin_admision_h = planta.ANTELACION_CIERRE_S / 3600
+    fin_min_h = min(cupos.values()) / fase2.fiab.diseno.CADENCIA + sin_admision_h
+    fin_max_h = max(cupos.values()) / fase2.fiab.diseno.CADENCIA + sin_admision_h
     cierre = fase2.INSTANTES_H["cierre"]
     assert 5550.0 < cierre < fin_min_h < fin_max_h
     assert cierre == pytest.approx(fin_min_h - fase2.DURACIONES_H[0], abs=0.01)
+
+
+def test_la_linea_llega_vacia_al_cierre_de_agosto_y_admite_todo_despues():
+    entradas = planta.entradas(paradas_preventivo=False)
+    cierre_s, reapertura_s = 48 * 3600.0, 72 * 3600.0
+    resumen = _correr(
+        entradas,
+        3000,
+        politica_nominal(entradas[1]),
+        next(flujos(20263041, 1)),
+        pausa_calendario=(cierre_s, reapertura_s),
+    )[0]
+    agosto = resumen["transicion_agosto"]
+    assert set(agosto["wip_al_cierre_agosto"].values()) == {0}
+    assert agosto["duracion_vaciado_agosto_h"] == 0
+    # Lo que no entró antes del cierre entra a la vuelta.
+    assert 0 < agosto["entradas_pre_agosto"]["CIG"] < 3000
+    assert resumen["salidas_tras_vaciado"] == dict.fromkeys(("CUL", "TAP", "CIG"), 3000)
