@@ -251,7 +251,7 @@ def ejecutar(
     huella: str | None = None,
     bloque: str | None = None,
 ) -> None:
-    """Simula los casos de ``lista`` que falten en ``destino`` y guarda cada uno al terminar.
+    """Simula los casos de ``lista`` que falten en ``destino`` y los guarda, también si se interrumpe.
 
     Con ``bloque`` los guarda en ``/<bloque>/casos``, sin tocar los demás del documento.
     """
@@ -274,34 +274,36 @@ def ejecutar(
         else (None, None, None)
     )
     errores = []
-    with ProcessPoolExecutor(
-        max_workers=len(nucleos) or ajuste.PROCESOS_MAX,
-        mp_context=contexto,
-        initializer=fiab._init_worker,
-        initargs=afinidad,
-    ) as pool:
-        futuros = {pool.submit(simular, c): c for c in pendientes}
-        for futuro in as_completed(futuros):
-            caso = futuros[futuro]
-            try:
-                fila = futuro.result()
-            except Exception as error:  # noqa: BLE001 - no perder los demás casos
-                errores.append(f"{caso['clave']}: {error}")
-                print("ERROR", errores[-1], flush=True)
-                continue
-            fila.update(caso=caso, huella_config=huella)
-            registro["casos"][caso["clave"]] = fila
-            datos.save(destino, documento, ensure_ascii=False, indent=2)
-            if fila.get("colapso_agosto"):
-                print(f"{caso['clave']}: colapso en agosto", flush=True)
-            else:
-                h_lib = fila.get("h_liberacion_cupo")
-                lib_max_h = max(h_lib.values()) if isinstance(h_lib, dict) and h_lib else h_lib
-                partes = [f"margen={fila['margen_h']:.2f} h"]
-                if lib_max_h is not None:
-                    partes.append(f"lib_max={lib_max_h:.2f} h")
-                partes.append(f"sin_liberar={sum(fila['deficit_liberadas'].values())}")
-                print(f"{caso['clave']}: {' '.join(partes)}", flush=True)
+    try:
+        with ProcessPoolExecutor(
+            max_workers=len(nucleos) or ajuste.PROCESOS_MAX,
+            mp_context=contexto,
+            initializer=fiab._init_worker,
+            initargs=afinidad,
+        ) as pool:
+            futuros = {pool.submit(simular, c): c for c in pendientes}
+            for futuro in as_completed(futuros):
+                caso = futuros[futuro]
+                try:
+                    fila = futuro.result()
+                except Exception as error:  # noqa: BLE001 - no perder los demás casos
+                    errores.append(f"{caso['clave']}: {error}")
+                    print("ERROR", errores[-1], flush=True)
+                    continue
+                fila.update(caso=caso, huella_config=huella)
+                registro["casos"][caso["clave"]] = fila
+                if fila.get("colapso_agosto"):
+                    print(f"{caso['clave']}: colapso en agosto", flush=True)
+                else:
+                    h_lib = fila.get("h_liberacion_cupo")
+                    lib_max_h = max(h_lib.values()) if isinstance(h_lib, dict) and h_lib else h_lib
+                    partes = [f"margen={fila['margen_h']:.2f} h"]
+                    if lib_max_h is not None:
+                        partes.append(f"lib_max={lib_max_h:.2f} h")
+                    partes.append(f"sin_liberar={sum(fila['deficit_liberadas'].values())}")
+                    print(f"{caso['clave']}: {' '.join(partes)}", flush=True)
+    finally:
+        datos.save(destino, documento, ensure_ascii=False, indent=2)
     if errores:
         raise SystemExit(f"{len(errores)} casos sin simular")
 

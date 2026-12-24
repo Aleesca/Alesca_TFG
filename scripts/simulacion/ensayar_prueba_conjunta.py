@@ -19,6 +19,7 @@ import hashlib
 import json
 import random
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
@@ -263,14 +264,14 @@ def huella() -> str:
 def evaluar_casos(casos) -> None:
     """Añade a cada año guardado ALM-ENT, el margen restante y la aceptación."""
     niveles, huecos, _ = reposicion.niveles_y_huecos(continua.DESTINO)
-    descargas = None
-    for fila in casos.values():
-        if fila["margen_h"] is None or "cabe_almacen" in fila:
-            continue
-        descargas = descargas or reposicion.retrasos_descarga()
-        extremos = reposicion.extremos_conjuntos(
-            descargas, niveles, reposicion.leer_colas(fila), reposicion.AVISO_H
-        )
+    pendientes = [f for f in casos.values() if f["margen_h"] is not None and "cabe_almacen" not in f]
+    calculados = []
+    if pendientes:
+        with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
+            conjunto = partial(reposicion.extremos_conjuntos, reposicion.repartir_descargas(pool), niveles)
+            colas = [reposicion.leer_colas(f) for f in pendientes]
+            calculados = list(pool.map(conjunto, colas, [reposicion.AVISO_H] * len(colas)))
+    for fila, extremos in zip(pendientes, calculados, strict=True):
         fila["alm_ent"] = {"huecos_para_preformas": huecos, **extremos}
         fila["cabe_almacen"] = extremos["ocupados_max_conjunto"] <= huecos
         fila["margen_sobre_cota_semanal_h"] = fila["margen_h"] - COTA_SEMANAL_H

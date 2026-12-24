@@ -19,7 +19,7 @@ import bisect
 import math
 import time
 from concurrent.futures import ProcessPoolExecutor
-from functools import cache, partial
+from functools import cache, lru_cache, partial
 
 import numpy as np
 
@@ -146,13 +146,12 @@ def _comprobar_continua(filas):
             raise ValueError(f"{clave} no coincide con {continua.DESTINO}")
 
 
-def rehacer(*, solo_cortes=False):
+def rehacer(pool, *, solo_cortes=False):
     """Repite trayectorias y cortes en cobertura continua sobre ``DESTINO``."""
     guardadas = datos.load(DESTINO, pointer="/trayectorias") if solo_cortes else None
     faltan = [] if solo_cortes else _tareas_trayectorias()
     inicio = time.perf_counter()
-    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-        res_tray, cortes = _simular(pool, faltan, {})
+    res_tray, cortes = _simular(pool, faltan, {})
     if solo_cortes:
         return {**guardadas, "desabastecimiento": cortes}
     nuevas_filas = {k: fila for k, fila, _ in res_tray}
@@ -275,6 +274,14 @@ def retrasos_descarga(ids=None):
     return salida
 
 
+def repartir_descargas(pool):
+    """``retrasos_descarga`` de todos los escenarios, uno por proceso."""
+    descargas = {}
+    for parte in pool.map(retrasos_descarga, [(esc.id,) for esc in muelles.ESCENARIOS]):
+        descargas |= parte
+    return descargas
+
+
 @cache
 def cupos_preformas():
     """Piezas que pide el año a cada familia: después no se admiten ni se reponen más."""
@@ -293,6 +300,23 @@ def _descarga_extra(cantidad, minutos=muelles.DESCARGA_IN_MIN):
     Se toma siempre el ritmo de servicio de ``ESTRES``, el más lento.
     """
     return max(0, cantidad - CARGA_DES) / CARGA_DES * minutos * ESTRES.factor_servicio
+
+
+@lru_cache(maxsize=8)
+def _consumo(cola_h, cupo):
+    """Bastidores admitidos y vaciados hasta cada minuto; no dependen de las entregas."""
+    minutos = np.arange(len(cola_h) * 60)
+    cierre = ajuste.cierre._calendario_anual()["horas_pre_agosto"] * 60
+    sin_admision = planta.ANTELACION_CIERRE_S / 60
+    # Minutos con admisión transcurridos.
+    minutos = minutos - np.clip(minutos - (cierre - sin_admision), 0, sin_admision)
+    admitidos = (minutos / (60 * PIEZAS / diseno.CADENCIA)).astype(int) + 1
+    if cupo is not None:
+        admitidos = np.minimum(admitidos, math.ceil(cupo / PIEZAS))
+    vaciados = admitidos - np.repeat(-(-np.asarray(cola_h) // PIEZAS), 60)
+    for serie in (admitidos, vaciados):
+        serie.setflags(write=False)
+    return admitidos, vaciados
 
 
 def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, contar_cola=True, adelantar_vacios=False, cupo=None):
@@ -316,16 +340,7 @@ def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, c
     carga_max = CARGA_MAX if carga_max is None else carga_max
     n = len(cola_h) * 60
     inicial = nivel if inicial is None else inicial
-    minutos = np.arange(n)
-    cierre = ajuste.cierre._calendario_anual()["horas_pre_agosto"] * 60
-    sin_admision = planta.ANTELACION_CIERRE_S / 60
-    # Minutos con admisión transcurridos.
-    minutos = minutos - np.clip(minutos - (cierre - sin_admision), 0, sin_admision)
-    admitidos = (minutos / (60 * PIEZAS / diseno.CADENCIA)).astype(int) + 1
-    if cupo is not None:
-        admitidos = np.minimum(admitidos, math.ceil(cupo / PIEZAS))
-    espera = np.repeat(-(-np.asarray(cola_h) // PIEZAS), 60)
-    vaciados = admitidos - espera
+    admitidos, vaciados = _consumo(tuple(cola_h), cupo)
     consumidos = vaciados if contar_cola else admitidos
     citas = entregas[:, 0]
     pedido, cantidades = 0, []
@@ -565,7 +580,7 @@ def _barrido_replica(entregas, cola, niveles, claves):
     }
 
 
-def recuperacion_dos_puertas(descargas, cola, niveles, margen_h):
+def recuperacion_dos_puertas(pool, descargas, cola, niveles, margen_h):
     """Horas sin camiones toleradas y admisión perdida en S4 con la trayectoria crítica.
 
     La admisión perdida es el peor déficit de bastidores liberados de cualquier familia en horas de
@@ -575,7 +590,7 @@ def recuperacion_dos_puertas(descargas, cola, niveles, margen_h):
     entregas = [{f: descargas[ESTRES.id, r, f] for f in COLAS} for r in range(REPLICAS)]
     filas = {}
 
-    def medir(pool, claves):
+    def medir(claves):
         claves = [c for c in claves if c not in filas]
         replicas = list(pool.map(partial(_barrido_replica, cola=cola, niveles=niveles, claves=claves), entregas))
         for clave in claves:
@@ -594,15 +609,14 @@ def recuperacion_dos_puertas(descargas, cola, niveles, margen_h):
     limites = {(m, c): [HORAS_CORTE.start, HORAS_CORTE.stop] for m in ("retenidos", "canceladas") for c in cumple}
     claves = [(m, h) for m in ("retenidos", "canceladas") for h in HORAS_PUBLICADAS]
     claves += [("dos_cortes", sep) for sep in SEPARACIONES_RETENIDOS_H]
-    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
-        medir(pool, claves)
-        while abiertas := {k: sum(x) // 2 for k, x in limites.items() if x[0] < x[1]}:
-            medir(pool, dict.fromkeys((modo, h) for (modo, _), h in abiertas.items()))
-            for (modo, c), h in abiertas.items():
-                if cumple[c](filas[modo, h]):
-                    limites[modo, c][1] = h
-                else:
-                    limites[modo, c][0] = h + 1
+    medir(claves)
+    while abiertas := {k: sum(x) // 2 for k, x in limites.items() if x[0] < x[1]}:
+        medir(dict.fromkeys((modo, h) for (modo, _), h in abiertas.items()))
+        for (modo, c), h in abiertas.items():
+            if cumple[c](filas[modo, h]):
+                limites[modo, c][1] = h
+            else:
+                limites[modo, c][0] = h + 1
     modos = {
         modo: {
             "autonomia_h": limites[modo, "rotura"][0] - 1,
@@ -622,9 +636,8 @@ def recuperacion_dos_puertas(descargas, cola, niveles, margen_h):
     return {"puertas_entrada": PUERTAS_IN, "margen_semilla_critica_h": margen_h, "escenarios": {ESTRES.id: escenario}}
 
 
-def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
+def reserva_con_carga(descargas, cola, niveles, carga):
     """Reserva de ALM-ENT con ``carga`` bastidores por camión ante entregas canceladas, en S4."""
-    cola = colas[critica]
     bases = {
         f: [
             balance(
@@ -669,13 +682,7 @@ def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
             }
             for f, v in resultado.items()
         } | {"ocupados_max_conjunto": max(conjunta)}
-    return {
-        "visita_muelle_min": visita_dos_puertas_min(ESTRES),
-        "plan_ocupados_max_conjunto": max(
-            conjunto(cola_k, AVISO_H, carga)["ocupados_max_conjunto"] for cola_k in colas.values()
-        ),
-        "entregas_canceladas": canceladas,
-    }
+    return canceladas
 
 
 def lavado_tapa_en_cul03(disponibilidad=None):
@@ -811,27 +818,39 @@ def extremos_conjuntos(descargas, niveles, cola, aviso_h, carga_max=None):
     return {k: (min if "min" in k else max)(f[k] for f in filas) for k in filas[0]}
 
 
-def analizar(trayectorias, origen=plazo.DESTINO):
+def liberados_por_aviso(descargas, cola, nivel, escenario):
+    """Mínimo liberado de culata en ``escenario`` según las horas entre pedir y tener la preforma liberada."""
+    return {
+        str(aviso + LIBERACION_H): min(
+            int(balance(
+                descargas[escenario, r, "culata"], cola, nivel, aviso, cupo=cupos_preformas()["culata"]
+            )["liberados"].min())
+            for r in range(REPLICAS)
+        )
+        for aviso in range(45)
+    }
+
+
+def analizar(pool, trayectorias, origen=plazo.DESTINO):
     """Cruza las colas anuales con los muelles y barre el plazo de reposición."""
     niveles, huecos, proteccion = niveles_y_huecos(origen)
-    descargas = retrasos_descarga()
+    descargas = repartir_descargas(pool)
     conjunto = partial(extremos_conjuntos, descargas, niveles)
     colas = {k: leer_colas(c) for k, c in trayectorias["casos"].items()}
     # Las mismas semillas con bajas contienen los picos de cola de culata y cigüeñal.
     critica = max(colas, key=lambda k: sum(max(serie) for serie in colas[k].values()))
-    cola_culata, nivel = colas[critica]["culata"], niveles["culata"]
+    planes = {
+        carga: {k: pool.submit(conjunto, cola, AVISO_H, carga) for k, cola in colas.items()}
+        for carga in (CARGA_DES, CARGA_MAX)
+    }
+    por_aviso = {a: pool.submit(conjunto, colas[critica], a) for a in (0, 2, 4, 6, 8, 9, 12, 24)}
+    reservas = {carga: pool.submit(reserva_con_carga, descargas, colas[critica], niveles, carga) for carga in planes}
+    averia = pool.submit(averia_maquina_unica, descargas, niveles, huecos)
     barrido = {
-        esc.id: {
-            str(aviso + LIBERACION_H): min(
-                int(balance(
-                    descargas[esc.id, r, "culata"], cola_culata, nivel, aviso, cupo=cupos_preformas()["culata"]
-                )["liberados"].min())
-                for r in range(REPLICAS)
-            )
-            for aviso in range(45)
-        }
+        esc.id: pool.submit(liberados_por_aviso, descargas, colas[critica]["culata"], niveles["culata"], esc.id)
         for esc in muelles.ESCENARIOS
     }
+    barrido = {esc: futuro.result() for esc, futuro in barrido.items()}
     estres = muelles.ESCENARIOS[-1].id
     rearranque = {}
     for f in COLAS:
@@ -874,10 +893,10 @@ def analizar(trayectorias, origen=plazo.DESTINO):
         "cola_max_bastidores": {
             k: {f: -(-max(serie) // PIEZAS) for f, serie in cola.items()} for k, cola in colas.items()
         },
-        "plan": {k: conjunto(cola, AVISO_H) for k, cola in colas.items()},
+        "plan": {k: futuro.result() for k, futuro in planes[CARGA_MAX].items()},
         "trayectoria_critica": critica,
         "ocupacion_por_aviso_h": {
-            str(a): conjunto(colas[critica], a)["ocupados_max_conjunto"] for a in (0, 2, 4, 6, 8, 9, 12, 24)
+            str(a): futuro.result()["ocupados_max_conjunto"] for a, futuro in por_aviso.items()
         },
         "liberados_min_por_plazo_h": barrido,
         "plazo_max_h": {
@@ -888,12 +907,20 @@ def analizar(trayectorias, origen=plazo.DESTINO):
             for esc, fila in barrido.items()
         },
         "recuperacion_dos_puertas": recuperacion_dos_puertas(
-            descargas, colas[critica], niveles, datos.load(PLAZO_59, pointer="/bloque_a_nominal_59/margen_critico_h")
+            pool,
+            descargas,
+            colas[critica],
+            niveles,
+            datos.load(PLAZO_59, pointer="/bloque_a_nominal_59/margen_critico_h"),
         ),
-        "averia_maquina_unica": averia_maquina_unica(descargas, niveles, huecos),
+        "averia_maquina_unica": averia.result(),
         "por_carga_camion": {
-            str(carga): reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto)
-            for carga in (CARGA_DES, CARGA_MAX)
+            str(carga): {
+                "visita_muelle_min": visita_dos_puertas_min(ESTRES),
+                "plan_ocupados_max_conjunto": max(f.result()["ocupados_max_conjunto"] for f in plan.values()),
+                "entregas_canceladas": reservas[carga].result(),
+            }
+            for carga, plan in planes.items()
         },
         "margen_por_corte": resumir_cortes(trayectorias.get("desabastecimiento", {})),
         "rearranque_con_proteccion": rearranque,
@@ -902,14 +929,14 @@ def analizar(trayectorias, origen=plazo.DESTINO):
     }
 
 
-def analizar_criticas():
+def analizar_criticas(pool):
     """Balance con las tres semillas de menos margen y averías con los respaldos adoptados."""
     casos = {
         clave: {"cola_horaria_piezas": c["cola_horaria_piezas"]}
         for clave, c in datos.load(CIERRE, pointer="/casos").items()
         if c["caso"]["ensayo"] == "referencia"
     }
-    resultado = analizar({"casos": casos}, continua.DESTINO)
+    resultado = analizar(pool, {"casos": casos}, continua.DESTINO)
     del resultado["trayectorias"]  # Las colas ya están en CIERRE.
     hipotesis = resultado["hipotesis"]
     respaldos = {"cigüeñal": 1.0, "tapa": lavado_tapa_en_cul03()}
@@ -920,7 +947,10 @@ def analizar_criticas():
             f: {f"{h}h": horas_perdidas(h, parte) for h in AVERIAS_H} for f, parte in respaldos.items()
         },
         "casos": averia_maquina_unica(
-            retrasos_descarga(), hipotesis["nivel_bastidores"], hipotesis["huecos_para_preformas"], respaldos
+            retrasos_descarga((ESTRES.id,)),
+            hipotesis["nivel_bastidores"],
+            hipotesis["huecos_para_preformas"],
+            respaldos,
         ),
     }
     return resultado
@@ -938,11 +968,13 @@ if __name__ == "__main__":
         help="alias compatible; el régimen vigente opera siempre en cobertura continua",
     )
     args = parser.parse_args()
-    if args.criticas:
-        datos.save(DESTINO_CRITICAS, analizar_criticas(), ensure_ascii=False)
-        raise SystemExit
-    if args.rehacer or args.cortes or args.continua:
-        trayectorias = rehacer(solo_cortes=args.cortes and not args.continua)
-    else:
-        trayectorias = datos.load(DESTINO, pointer="/trayectorias")
-    datos.save(DESTINO, analizar(trayectorias, continua.DESTINO), ensure_ascii=False)
+    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
+        if args.criticas:
+            destino, resultado = DESTINO_CRITICAS, analizar_criticas(pool)
+        else:
+            if args.rehacer or args.cortes or args.continua:
+                trayectorias = rehacer(pool, solo_cortes=args.cortes and not args.continua)
+            else:
+                trayectorias = datos.load(DESTINO, pointer="/trayectorias")
+            destino, resultado = DESTINO, analizar(pool, trayectorias, continua.DESTINO)
+    datos.save(destino, resultado, ensure_ascii=False)
