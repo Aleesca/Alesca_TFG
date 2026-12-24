@@ -42,7 +42,6 @@ import almacen_datos as datos
 import cuadrante_anual as cuadrante
 import dimensionar_ajuste_minimo as ajuste
 import distribucion_elegida
-import ensayar_capacidad_reparto as ensayo
 import modelo_rechazo_produccion as rechazo
 import piloto_integrado as piloto
 import programacion_turnos as prog
@@ -496,7 +495,7 @@ def _politica_parametrizada(parque: dict[str, int], *, a_t: float, cv_proceso: f
         raise ValueError(f"A_T inválido: {a_t}")
     if not 0.0 <= cv_proceso <= MAX_CV:
         raise ValueError(f"CV inválido: {cv_proceso}")
-    base = ensayo._preparar_politica(parque)
+    base = ajuste.politica_nominal(parque)
     if a_t == A_T_NOMINAL and cv_proceso == CV_NOMINAL:
         return base
     mttf_op_s = MTTR_NOMINAL_S * a_t / (1.0 - a_t)
@@ -582,10 +581,12 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         nivel0 = bool(tarea.get("nivel0", False))
 
         especificacion = (diseno.CADENCIA, MANTENIMIENTO, reparto, semilla)
-        rutas, parque, _, opciones = ensayo.configurar_entradas(
-            diseno.DOTACION, diseno.ZONA_POR_RECURSO, semilla=semilla, parque_extra=tarea.get("parque_extra")
+        rutas, parque, takt, opciones = planta.entradas(
+            mantenimiento=MANTENIMIENTO,
+            reparto_mec=reparto,
+            semilla=semilla,
+            **tarea.get("cambios", {}),
         )
-        opciones["cobertura_mantenimiento"] = ajuste._cobertura(MANTENIMIENTO, reparto, semilla)
         if _GEN_BAJAS is None:
             _, _, tasa, gen = _generador_bajas_proceso()
             opciones["bajas_turnos"] = _bajas_de_semilla(gen, tasa, semilla)
@@ -605,7 +606,7 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         try:
             trayectoria = ajuste.correr_calendario(
                 especificacion,
-                (rutas, parque, 3600.0 / diseno.CADENCIA, opciones),
+                (rutas, parque, takt, opciones),
                 politica,
                 cupos,
                 pausa,
@@ -679,6 +680,7 @@ def huella_configuracion() -> str:
     manut = datos.load(planta.CONTRASTE_MANUT, pointer=f"/layouts/{distribucion_elegida.identificador()}")
     preventivo = datos.load(planta.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado")
     configuracion = {
+        "planta": planta.huella(),
         "cadencia_pz_h": diseno.CADENCIA,
         "mantenimiento": MANTENIMIENTO,
         "reparto_mec": [REPARTO_NOMINAL, REPARTO_CONTRASTE],

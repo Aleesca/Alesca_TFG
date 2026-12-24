@@ -17,6 +17,7 @@ import numpy as np
 
 import almacen_datos as datos
 import modelo_rechazo_produccion as rechazo
+import reparto as diseno
 from contrastar_continuidad_fabricacion import _recuperacion
 from contrastar_disponibilidad_estocastica import (
     ESCENARIOS_DISPONIBILIDAD,
@@ -44,7 +45,7 @@ from simular_cobertura_turno import (
     VELOCIDAD_PEATON_M_S,
 )
 
-SEMILLA = 20261130
+SEMILLA = planta.SEMILLA
 CASOS_ALEATORIOS = ESCENARIOS_DISPONIBILIDAD[1:3]
 BLOQUE = 180
 CICLO_H = 21 * 8
@@ -60,15 +61,13 @@ ROL_TECNICO = {
 # Nodos cuya ocupación se mide aunque no tengan capacidad limitada.
 NODOS_CULATA = {"CUL-01-BRUTO:entrada", "CUL-01-CIERRES:salida", "CUL-02:salida"}
 DESTINO_PILOTO = "data/fabricacion/resultados/piloto-integrado.json"
-# Caso de partida del piloto y de los riesgos P2, anterior a la configuración elegida.
-CASO_PILOTO = {
-    "lavado_dedicado": False,
-    "enlaces_cul01_completos": False,
-    "flota_cul01_pool": False,
-    "con_retencion_max": False,
-    "agrupacion_traslado_lab": 1,
-    "permitir_ultima_carga_parcial": False,
-}
+
+
+def _lavado_en_culata():
+    """Antecedente sin lavado dedicado: sus dos personas vuelven a culata."""
+    dotacion = dict(diseno.DOTACION)
+    dotacion["CUL"] += dotacion.pop("lavado_culata")
+    return {"dotacion": dotacion, "zonas": {"lavadora_culata": "CUL"}}
 
 
 def _flujos_crn(rutas, parque, rng):
@@ -547,15 +546,15 @@ def _correr(
 def capturar(**cambios):
     """Guarda las corridas de ``_correr`` dentro del bloque y les añade ``cambios``.
 
-    Da un diccionario con el resumen, los fines, el resultado completo, el takt y la pausa de
-    la última.
+    Da un diccionario con el resumen, los fines, el resultado completo, el takt, las opciones y
+    la pausa de la última.
     """
     correr, corrida = _correr, {}
 
     def espiar(entradas, *args, **opciones):
         salida = correr(entradas, *args, **opciones, **cambios)
         corrida.update(zip(("resumen", "fines", "resultado"), salida, strict=True))
-        corrida.update(takt=entradas[2], pausa=opciones.get("pausa_calendario"))
+        corrida.update(takt=entradas[2], opciones=entradas[3], pausa=opciones.get("pausa_calendario"))
         return salida
 
     globals()["_correr"] = espiar
@@ -767,13 +766,14 @@ def calcular(
     replicas=4,
     procesos=1,
     comprobar=False,
-    lavado="base",
+    lavado="dedicado",
     solo_nominal=False,
     solo_paradas_lavado=False,
 ):
     """Contrasta el nominal con paradas, rearranque y sensibilidades de avería."""
+    # Sin paradas de preventivo: la recuperación se mide con las paradas que se provocan.
     entradas = planta.entradas(
-        **{**CASO_PILOTO, "lavado_dedicado": lavado == "dedicado"}
+        paradas_preventivo=False, **(_lavado_en_culata() if lavado == "base" else {})
     )
     rutas, parque, takt, opciones = entradas
     if not 1800 <= piezas <= MAX_PIEZAS // len(det.FAMILIAS) or any(
@@ -883,9 +883,8 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
     """Ejecuta los ensayos integrados de los riesgos P2 (06, 09, 10, 11, 12, 16, 17, 18)."""
     if piezas < 1800 or piezas % BLOQUE:
         raise ValueError("piezas debe ser >= 1800 y múltiplo de 180")
-    dedicado = partial(planta.entradas, **{**CASO_PILOTO, "lavado_dedicado": True})
-    base = dedicado()
-    _, parque, takt, _ = base
+    base = planta.entradas()
+    _, parque, takt, opciones_base = base
     pol_996, pol_980 = (_politica_disponibilidad(parque, e) for e in CASOS_ALEATORIOS)
     rng_comun = next(flujos(SEMILLA, 1))
     tareas = {}
@@ -895,22 +894,30 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
 
     # 1. Riesgo 06: Q-TAP a 6 bastidores (72 pz) vs 5 bastidores (60 pz) en A996 y A980
     for bast in (6, 5):
-        entradas = dedicado(retencion_q_tap_bastidores=bast)
+        entradas = planta.entradas(retencion_q_tap_bastidores=bast)
         for esc, politica in (("A996_base", pol_996), ("A980_ZF", pol_980)):
             for i, rng in enumerate(flujos(SEMILLA, replicas_q_tap)):
                 ensayar("qtap", (bast, esc, i), entradas, politica, rng)
 
     # 2. Riesgo 09: CUL-02 a +4% variando cota de cola, dotación, desplazamientos y puestos
     cota = {"cola_max_extra": {"banco_culata": 32}}
-    for caso, opciones in (
-        ("abierta_mas4", {}),
+    marchas = opciones_base["desplazamientos"]
+    sin_marchas = {
+        **marchas,
+        "tiempos_intra_celda_s": dict.fromkeys(marchas["tiempos_intra_celda_s"], 0.0),
+        "distancias_entre_recursos_m": {
+            r: dict.fromkeys(d, 0.0) for r, d in marchas["distancias_entre_recursos_m"].items()
+        },
+    }
+    mas_culata = {**diseno.DOTACION, "CUL": diseno.DOTACION["CUL"] + 2}
+    for caso, cambios in (
+        ("abierta_mas4", {"cola_max_extra": {"banco_culata": None}}),
         ("acotada_32_mas4", cota),
-        ("acotada_32_mas2_op_cul", {**cota, "dotacion_extra": {"CUL": 2}}),
-        ("acotada_32_sin_desplaz", {**cota, "sin_desplazamientos": True}),
+        ("acotada_32_mas2_op_cul", {**cota, "dotacion": mas_culata}),
+        ("acotada_32_sin_desplaz", {**cota, "desplazamientos": sin_marchas}),
         ("acotada_32_mas1_cul02", {**cota, "parque_extra": {"banco_culata": 1}}),
     ):
-        rutas, maquinas, _, resto = dedicado(**opciones)
-        ensayar("cul02", caso, (rutas, maquinas, takt / 1.04, resto))
+        ensayar("cul02", caso, planta.entradas(cadencia=diseno.CADENCIA * 1.04, **cambios))
 
     # 3. Riesgo 11: Interrupción de suministro (con recuperación y desplazando cola)
     t_corte = min(40 * 3600.0, 0.45 * piezas * takt)
@@ -929,7 +936,7 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
         )
 
     # 4. Riesgo 12: Retornos de calidad (segunda pasada + cuarentena + desecho sin duplicar reserva)
-    entradas = dedicado(
+    entradas = planta.entradas(
         retornos_calidad=(
             RetornoCalidad("TAP", 3, 2, 100, 1800.0),
             RetornoCalidad("TAP", 4, 3, 40, 1800.0, por_lote=True),
@@ -942,11 +949,7 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
     ensayar("calidad", "a996_retornos", entradas)
 
     # 5. Riesgos 16 & 17: Laboratorio CMM + traslado agrupado de 4 + calibración/avería/repetición
-    agrupado = {
-        "con_retencion_max": True,
-        "agrupacion_traslado_lab": 4,
-        "atencion_cierre_lab_s": 15.0,
-    }
+    agrupado = {"atencion_cierre_lab_s": 15.0}
     incidencias = {
         "calibracion_cmm_cada_s": TURNO_S,
         "calibracion_cmm_duracion_s": 600.0,
@@ -954,17 +957,17 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
         "averia_cmm_duracion_s": 2700.0,
         "tasa_repeticion_lab": 0.02,
     }
-    ensayar("lab", "base_inmediato")
-    ensayar("lab", "agrupado_4", dedicado(**agrupado))
-    ensayar("lab", "agrupado_4_incidencias", dedicado(**agrupado, **incidencias))
+    ensayar("lab", "base_inmediato", planta.entradas(agrupacion_traslado_lab=1))
+    ensayar("lab", "agrupado_4", planta.entradas(**agrupado))
+    ensayar("lab", "agrupado_4_incidencias", planta.entradas(**agrupado, **incidencias))
 
     # 6. Riesgo 18: 6 enlaces de culata (dedicado vs pool 6) con recarga 10%
-    ensayar("cul01_6", "2_enlaces_previo")
+    ensayar("cul01_6", "2_enlaces_previo", planta.entradas(enlaces_cul01_completos=False))
     for caso, pool in (
         ("6_enlaces_dedicados_recarga", False),
         ("6_enlaces_pool6_recarga", True),
     ):
-        entradas = dedicado(enlaces_cul01_completos=True, flota_cul01_pool=pool)
+        entradas = planta.entradas(flota_cul01_pool=pool)
         entradas[3]["recarga_flota_pct"] = dict.fromkeys(entradas[3]["flota"], 0.10)
         ensayar("cul01_6", caso, entradas)
 
@@ -983,8 +986,9 @@ def ensayar_riesgos_p2(*, piezas=3600, replicas_q_tap=4, procesos=1):
             ),
         ),
     }
+    aisladas = planta.entradas(paradas_preventivo=False)
     for caso, fallos in (("nominal", ()), *paradas.items()):
-        ensayar("paradas", caso, politica=Politica(fallos=fallos), rng=None)
+        ensayar("paradas", caso, aisladas, politica=Politica(fallos=fallos), rng=None)
 
     corridas = defaultdict(dict)
     resultados = _mapear(_corrida_medida, list(tareas.values()), procesos)
@@ -1125,8 +1129,8 @@ def main():
     p.add_argument(
         "--lavado",
         choices=("base", "dedicado"),
-        default="base",
-        help="dedicado pasa dos personas de culata al lavado, sin cambiar parque ni takt",
+        default="dedicado",
+        help="base devuelve a culata las dos personas del lavado, sin cambiar parque ni takt",
     )
     modo = p.add_mutually_exclusive_group()
     modo.add_argument(

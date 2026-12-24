@@ -14,17 +14,16 @@ from datetime import date
 from itertools import pairwise
 
 import almacen_datos as datos
-import ensayar_capacidad_reparto as ensayo
 import piloto_integrado as piloto
 import programacion_turnos as prog
 import reparto as diseno
 from simulacion_determinista import simulacion_determinista as det
+from simulador import planta
 from simulador.motor import FalloExplicito, Politica
 
 DESTINO = "data/fabricacion/resultados/parada-semanal.json"
 FIABILIDAD = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua.json"
 MARGEN = "/bloque_a_nominal_59/margen_critico_h"
-SEMILLA = 20263041
 INDUCCION, REVENIDO = "celda_induccion_OP70", "horno_revenido_OP80"
 PASO_OP80 = 5  # índice de OP-80 en la ruta CIG
 # Contraste DES: dos paradas separadas una semana productiva de cinco días.
@@ -127,9 +126,7 @@ def perdidas(rutas, limite_min, antelacion_op70_min):
 def _trayectoria(tarea):
     """Trayectoria determinista con las dos unidades de OP-70 paradas ``antelacion_s`` cada vez."""
     antelacion_s, piezas = tarea
-    entradas = list(ensayo.configurar_entradas(diseno.DOTACION, diseno.ZONA_POR_RECURSO, semilla=SEMILLA))
-    entradas[2] = 3600 / diseno.CADENCIA
-    entradas[3]["cobertura_mantenimiento"] = None
+    entradas = planta.entradas(paradas_preventivo=False, cobertura_mantenimiento=None)
     fallos = tuple(
         FalloExplicito(INDUCCION, unidad, h * 3600 - antelacion_s, antelacion_s)
         for h in DES_INICIOS_H
@@ -137,7 +134,7 @@ def _trayectoria(tarea):
         if antelacion_s
     )
     _, fines, _ = piloto._correr(
-        tuple(entradas),
+        entradas,
         piezas,
         Politica(mantenedores=entradas[1][INDUCCION], fallos=fallos),
     )
@@ -170,9 +167,7 @@ def contraste_des(antelacion_s):
 
 
 def calcular():
-    entradas = ensayo.configurar_entradas(
-        diseno.DOTACION, diseno.ZONA_POR_RECURSO, semilla=SEMILLA
-    )
+    entradas = planta.entradas()
     calendario = prog.construir_calendario_anual_2025()
     por_tipo = paradas(
         calendario["fechas_abiertas"],

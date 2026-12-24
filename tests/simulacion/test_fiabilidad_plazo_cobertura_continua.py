@@ -116,13 +116,11 @@ def test_nivel0_extremo_a_extremo(monkeypatch):
 
 
 def test_politica_nominal_identica_a_canonica():
-    _, parque, _, _ = campana.ensayo.configurar_entradas(
-        campana.diseno.DOTACION, campana.diseno.ZONA_POR_RECURSO, semilla=campana.SEMILLA_INICIAL
-    )
+    parque = campana.planta.entradas()[1]
     pol_campana = campana._politica_parametrizada(
         parque, a_t=campana.A_T_NOMINAL, cv_proceso=campana.CV_NOMINAL
     )
-    pol_canonica = campana.ensayo._preparar_politica(parque)
+    pol_canonica = campana.ajuste.politica_nominal(parque)
     assert pol_campana.cv_proceso == pol_canonica.cv_proceso
     assert pol_campana.mantenedores == pol_canonica.mantenedores
     assert set(pol_campana.leyes_por_recurso) == set(pol_canonica.leyes_por_recurso)

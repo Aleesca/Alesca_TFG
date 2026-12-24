@@ -1,14 +1,13 @@
 import pytest
 
 import ensayar_prueba_conjunta as conjunta
-from ensayar_capacidad_reparto import _preparar_politica, configurar_entradas
-from reparto import DOTACION, ZONA_POR_RECURSO
+from dimensionar_ajuste_minimo import politica_nominal
 from simulacion_estocastica.muestreo import flujos
 from simulador import planta
 
 
 def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez():
-    rutas, parque, takt, opciones = configurar_entradas(DOTACION, ZONA_POR_RECURSO, semilla=20263041)
+    rutas, parque, takt, opciones = planta.entradas(semilla=20263041)
     inicio, duracion = 5 * 3600.0, 3600.0
     unidades = [(r, i) for r, n in parque.items() for i in range(n)]
     opciones |= {
@@ -16,7 +15,7 @@ def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez():
         "paradas_fijadas": tuple((r, i, inicio, duracion) for r, i in unidades),
     }
     resumen, _, _ = conjunta.piloto._correr(
-        (rutas, parque, takt, opciones), 600, _preparar_politica(parque), next(flujos(20263041, 1))
+        (rutas, parque, takt, opciones), 600, politica_nominal(parque), next(flujos(20263041, 1))
     )
     hechas = resumen["paradas_fijadas_hechas"]
     assert sorted(p[:2] for p in hechas) == sorted(unidades)
@@ -109,7 +108,7 @@ def test_con_menos_disponibilidad_cul03_respalda_menos_a_tap03():
 
     def parada_s(disponibilidad):
         paradas = conjunta.paradas_emergencia("TAP03_48h_con_CUL03", parque, disponibilidad)
-        return sum(p[3] for p in paradas["paradas_fijadas"])
+        return sum(p[3] for p in paradas["paradas_extra"])
 
     assert parada_s(None) < parada_s(conjunta.EXIGENTE) < conjunta.AVERIA_TAP03_H * 3600
 

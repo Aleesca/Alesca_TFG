@@ -65,6 +65,33 @@ ZONA_TERMICA = "CIG_OP70_80_90"
 EQUIPOS_TERMICA = 5
 
 
+def calendario_con_agosto() -> dict:
+    """Hitos del calendario Tarancón 2025 antes, durante y después del cierre de agosto."""
+    cal = construir_calendario_anual_2025()
+    dias = [date.fromisoformat(iso) for iso in cal["fechas_abiertas"]]
+    pre_agosto = sum(1 for d in dias if d < date(2025, 8, 1))
+    post_agosto = sum(1 for d in dias if d >= date(2025, 8, 22))
+    dias_agosto = (date(2025, 8, 22) - date(2025, 8, 1)).days
+    if pre_agosto + post_agosto != len(dias):
+        raise ValueError(
+            "El calendario contiene días productivos dentro del cierre de agosto"
+        )
+    h_pre = float(pre_agosto * 24)
+    h_agosto = float(dias_agosto * 24)
+    h_post = float(post_agosto * 24)
+    return {
+        "dias_productivos_anuales": len(dias),
+        "dias_pre_agosto": pre_agosto,
+        "dias_cierre_agosto": dias_agosto,
+        "dias_post_agosto": post_agosto,
+        "horas_pre_agosto": h_pre,
+        "horas_cierre_agosto": h_agosto,
+        "horas_post_agosto": h_post,
+        "corte_civil_h": h_pre + h_agosto + h_post,
+        "pausa_calendario_s": (h_pre * 3600.0, (h_pre + h_agosto) * 3600.0),
+    }
+
+
 def construir_calendario_anual_2025() -> dict:
     """Deriva los 235 días productivos de 2025 desde Tarancón (ESP-CLM-01 BASE)."""
     cal_cand = datos.load(CALENDARIO_CANDIDATURAS)

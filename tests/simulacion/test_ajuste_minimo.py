@@ -117,7 +117,8 @@ def test_se_elige_el_menor_refuerzo_que_cumple_en_todas_las_replicas(criterio):
 
 def test_resultado_publicado_entrega_con_el_preventivo_completo(criterio):
     import almacen_datos as datos
-    from dimensionar_ajuste_minimo import DESTINO, MANTENIMIENTOS
+    from dimensionar_ajuste_minimo import DESTINO
+    from simulador.planta import MANTENIMIENTOS
 
     informe = datos.load(DESTINO)
     assert set(informe["des_anual"]) == {clave_de(e) for e in ESPECIFICACIONES}

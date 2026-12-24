@@ -46,14 +46,6 @@ HORAS = float(piloto.HORAS_ANUALES)
 SEMILLAS = tuple(piloto.SEMILLA + i for i in range(3))
 REPARTOS_MEC = (0.70, 1.00)
 
-# Refuerzo de mantenimiento: polivalentes añadidos por turno y si el preventivo
-# de turno se traslada a los días sin producción.
-MANTENIMIENTOS = {
-    "cov3": {"tecnicos_adicionales": 0, "preventivo_trasladado": False},
-    "cov3_vent": {"tecnicos_adicionales": 0, "preventivo_trasladado": True},
-    "cov4": {"tecnicos_adicionales": 1, "preventivo_trasladado": False},
-}
-
 # Trayectorias anuales del barrido: cadencia, mantenimiento, reparto y semilla.
 CRIBADO = tuple(
     (cadencia, mant, reparto, SEMILLAS[0])
@@ -167,24 +159,6 @@ def _disponibilidad_anual(rutas, cupos, maquinas, mantenimiento):
     return 100.0 * trabajo / (trabajo + parada)
 
 
-def _cobertura(mantenimiento, reparto_mec, semilla):
-    """Cobertura de turno del barrido a partir de las entradas de la plantilla."""
-    base = cierre._coberturas_mantenimiento()
-    opcion = MANTENIMIENTOS[mantenimiento]
-    especialidades = dict(base["cov3_prev_interno"]["especialidades"])
-    especialidades["poli"] += opcion["tecnicos_adicionales"]
-    return {
-        **base["cov3_prev_interno"],
-        "especialidades": especialidades,
-        "reparto_mec": reparto_mec,
-        "preventivo_lv_h": (
-            0.0 if opcion["preventivo_trasladado"] else base["prev_lv_h"]
-        ),
-        "preventivo_hasta_h": HORAS,
-        "semilla_mant": semilla + 91,
-    }
-
-
 def politica_nominal(parque):
     """A_T = 98 % en las máquinas y averías bastantes para una campaña anual."""
     politica = piloto._politica_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
@@ -197,21 +171,13 @@ def politica_nominal(parque):
     )
 
 
-def simular_anual(
-    especificacion, cola_max_extra=None, plazas_extra=None,
-):
+def simular_anual(especificacion):
     """Simula el año completo de una trayectoria con los cupos del criterio."""
     cadencia, mantenimiento, reparto, semilla = especificacion
-    rutas, parque, _, opciones = planta.entradas(
-        cola_max_extra=cola_max_extra, plazas_extra=plazas_extra
+    rutas, parque, takt, opciones = planta.entradas(
+        cadencia=cadencia, mantenimiento=mantenimiento, reparto_mec=reparto, semilla=semilla
     )
-    takt = 3600.0 / cadencia
     politica = politica_nominal(parque)
-    opciones = {
-        **opciones,
-        "cobertura_mantenimiento": _cobertura(mantenimiento, reparto, semilla),
-    }
-
     cupos = criterio_riesgo()["cupos_liberadas"]
     pausa_s = cierre._calendario_anual()["pausa_calendario_s"]
     return correr_calendario(especificacion, (rutas, parque, takt, opciones), politica, cupos, pausa_s)
@@ -442,7 +408,7 @@ def seleccionar(trayectorias, criterio):
             {
                 "cadencia_pz_h": cadencia,
                 "mantenimiento": mantenimiento,
-                **MANTENIMIENTOS[mantenimiento],
+                **planta.MANTENIMIENTOS[mantenimiento],
                 "casos": evaluados,
                 "margen_minimo_h": min(x["margen_h"] for x in evaluados),
                 "completa": exigidas
@@ -496,7 +462,7 @@ def personas_adicionales():
 
     return {
         nombre: nomina(1 + opcion["tecnicos_adicionales"]) - nomina(1)
-        for nombre, opcion in MANTENIMIENTOS.items()
+        for nombre, opcion in planta.MANTENIMIENTOS.items()
     }
 
 
@@ -537,8 +503,8 @@ def analizar(trayectorias):
                 "contado como hora de presencia."
             ),
             (
-                "El preventivo ocupa técnicos pero no para máquinas; trasladarlo "
-                "solo libera técnicos."
+                "El preventivo de máquina en turno para la máquina; trasladarlo "
+                "libera máquinas y técnicos."
             ),
             (
                 "El preventivo se programa hasta 5.640 h sin contar la pausa de "

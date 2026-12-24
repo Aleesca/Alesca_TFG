@@ -79,9 +79,8 @@ def test_cancelar_citas_da_lo_mismo_que_el_balance_minuto_a_minuto_con_cola():
 def test_la_cola_de_tapa_incluye_lo_que_espera_ante_la_maquina():
     """Regresión: solo se registraba el tramo de transporte y la tapa salía siempre en un bastidor."""
     piloto = reposicion.ajuste.piloto
-    entradas = list(planta.entradas(**{**piloto.CASO_PILOTO, "permitir_ultima_carga_parcial": True}))
-    entradas[2] /= 2
-    resumen, _, resultado = piloto._correr(tuple(entradas), 180, piloto.Politica())
+    entradas = planta.entradas(cadencia=2 * reposicion.diseno.CADENCIA, paradas_preventivo=False)
+    resumen, _, resultado = piloto._correr(entradas, 180, piloto.Politica())
     hora = resultado.cola_horaria[reposicion.COLAS["tapa"]]
     ante_maquina = resumen["picos"]["cola_recurso_piezas"]["centro_tapa"]
     assert ante_maquina > resumen["picos"]["cola_transporte_piezas"]["TAP/1/1"]

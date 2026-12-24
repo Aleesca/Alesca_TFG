@@ -1,8 +1,7 @@
 """Prueba conjunta: tres repartos de cigüeñal y cuatro emergencias, 22 años simulados.
 
-Cada año combina recorridos enteros, bajas del 7,71 %, preventivo que para la máquina y retrabajo
-del 2 % en las tres puertas, con un torno ``OP-20`` produciendo. Los repartos se nombran como
-personas en ``OP-20/60/110`` + ``OP-30–50/100``.
+Cada año parte de la planta elegida y le añade las bajas del 7,71 %, con el reparto mecánico de la
+campaña de fiabilidad (100 %). Los repartos se nombran como personas en ``OP-20/60/110`` + ``OP-30–50/100``.
 
     ... ensayar_prueba_conjunta.py            # lista los 18 casos y la evaluación guardada
     ... ensayar_prueba_conjunta.py --nivel0   # recorre todas las variantes con pocas piezas, sin guardar
@@ -42,11 +41,6 @@ DISPONIBILIDADES = (0.996, 0.98)
 EXIGENTE = min(DISPONIBILIDADES)
 # Zonas que ceden una persona en cada reparto, en el orden en que se prefieren los repartos.
 CEDENTES = {(3, 3): personal.ZONAS, (4, 2): (personal.ZONA_20,), (4, 3): personal.ZONAS}
-COMUNES = (
-    {"ensayo": "recorridos", "alcance": "planta"},
-    {"ensayo": "preventivo"},
-    {"ensayo": "retrabajo", "tasa": 0.02},
-)
 CORTES_PREFORMAS = reposicion.CORTES_PEOR[-1]  # Dos de 48 h sin camiones: 25 h de admisión cada uno.
 AVERIA_TAP03_H = 48
 CORTE_ELECTRICO_H = 1
@@ -165,7 +159,7 @@ def comprobar_emparejamiento(semilla) -> dict:
 
 
 def paradas_emergencia(emergencia, parque, disponibilidad_cul03=None) -> dict:
-    """Paradas de máquina de una emergencia, en el formato de opciones del motor.
+    """Paradas de máquina de una emergencia, como cambios de ``planta.entradas``.
 
     ``disponibilidad_cul03`` es la de las lavadoras que respaldan a ``TAP-03``. El año guardado usa
     la del recuento de puestos, no la exigente del año, y no se vuelve a simular al cambiarla aquí.
@@ -185,30 +179,24 @@ def paradas_emergencia(emergencia, parque, disponibilidad_cul03=None) -> dict:
         duracion = CORTE_ELECTRICO_H * 3600.0
         return {
             "corte_electrico": (inicio, duracion),
-            "paradas_fijadas": tuple((r, i, inicio, duracion) for r, n in parque.items() for i in range(n)),
+            "paradas_extra": tuple((r, i, inicio, duracion) for r, n in parque.items() for i in range(n)),
         }
     else:
-        return {"paradas_fijadas": ()}
-    return fase2.opciones_caso({"ensayo": "averia", **averia}, parque)
+        return {}
+    return fase2.cambios_caso({"ensayo": "averia", **averia})
 
 
 def simular(caso: dict, **tarea) -> dict:
     """Un año con todas las condiciones a la vez y, si la hay, su emergencia."""
     zonas, emergencia = tuple(caso["zonas"]), caso.get("emergencia")
-    parque = planta.entradas()[1]
+    cambios = paradas_emergencia(emergencia, planta.entradas()[1]) if emergencia else {}
     opciones = {"bajas_turnos": bajas_turnos(zonas, caso["semilla"], crn_por_rol=caso.get("crn_por_rol", False))}
-    for comun in COMUNES:
-        opciones |= fase2.opciones_caso({**comun, "semilla": caso["semilla"]}, parque)
-    if emergencia:
-        propias = paradas_emergencia(emergencia, parque)
-        propias["paradas_fijadas"] += opciones["paradas_fijadas"]
-        opciones |= propias
     cortes = tuple(
         (j * 24 * 3600.0, h * 3600.0) for j, h in (CORTES_PREFORMAS if emergencia == "preformas_2x48h" else ())
     )
     suministro = dict.fromkeys(piloto.det.FAMILIAS, reposicion._con_desplazamiento(cortes)) if cortes else None
     with personal.reparto(zonas), piloto.capturar(interrupcion_suministro=suministro) as captura:
-        fila = fase2.simular_caso(caso, opciones, a_t=caso["a_t"], **tarea)
+        fila = fase2.simular_caso(caso, cambios, opciones, a_t=caso["a_t"], **tarea)
     if fila.get("colapso_agosto"):
         return fila
     # Cuenta el retraso de cada pieza desde su admisión real, también tras un corte de preformas.
@@ -272,7 +260,6 @@ def huella() -> str:
         "fase2": campana,
         "personal": datos.load(personal.DESTINO, pointer="/caudales"),
         "cedentes": {personal.nombre(z): c for z, c in CEDENTES.items()},
-        "comunes": COMUNES,
         "emergencias": [EMERGENCIAS, CORTES_PREFORMAS, AVERIA_TAP03_H, CORTE_ELECTRICO_H],
         "lavado_tapa_en_cul03": reposicion.lavado_tapa_en_cul03(),
     }

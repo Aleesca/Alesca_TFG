@@ -42,12 +42,13 @@ GRUPO_COMUN = "cig_op20_60_110_op30_50_100"
 
 
 def recorridos(modo):
-    """``media`` es el modelo vigente; ``entera_sin_desagregar`` dobla su matriz tal cual."""
+    """``entera`` es la planta elegida; ``media`` es el antecedente y
+    ``entera_sin_desagregar`` dobla su matriz tal cual."""
+    if modo == "entera":
+        return planta.recorridos_enteros()
     base = datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos")
     if modo == "media":
         return base
-    if modo == "entera":
-        return fase2.recorridos_enteros(base, "planta")
     return {
         **base,
         "distancias_entre_recursos_m": {
@@ -101,7 +102,10 @@ def casos():
 
 def _replica(caso, semilla):
     _, familias = ensayo._correr_replica(
-        ("personal", caso["dotacion"], diseno.ZONA_POR_RECURSO, PIEZAS, semilla, VENTANA_H),
+        semilla,
+        PIEZAS,
+        VENTANA_H,
+        dotacion=caso["dotacion"],
         parque_extra={fase2.OP20: caso["tornos"] - 1} if caso["tornos"] > 1 else None,
         desplazamientos=recorridos(caso["distancia"]),
     )

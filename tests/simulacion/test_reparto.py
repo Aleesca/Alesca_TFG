@@ -2,6 +2,7 @@ import pytest
 
 import ensayar_capacidad_reparto as ensayo
 import reparto
+from simulador import planta
 
 
 def test_la_reserva_no_decide_si_se_sostiene_la_admision():
@@ -17,21 +18,14 @@ def test_cuadrante_y_motor_comparten_los_puestos_y_las_zonas():
     assert {
         r: sum(n for _, n, _, _ in filas) for r, filas in roles.items()
     } == reparto.PUESTOS_DIRECTOS
-    rutas, _, _, opciones = ensayo.configurar_entradas(
-        reparto.DOTACION,
-        semilla=ensayo.SEMILLAS[0],
-    )
+    rutas, _, _, opciones = planta.entradas()
     assert {p.recurso for p in rutas["CIG"]} == set(reparto.ZONA_POR_RECURSO)
     assert set(opciones["grupo_por_recurso"].values()) == set(reparto.DOTACION)
 
 
 def test_retirar_una_maquina_retira_sus_soportes():
     def entradas(parque_extra=None):
-        _, parque, _, opciones = ensayo.configurar_entradas(
-            reparto.DOTACION,
-            semilla=ensayo.SEMILLAS[0],
-            parque_extra=parque_extra,
-        )
+        _, parque, _, opciones = planta.entradas(parque_extra=parque_extra)
         return parque, opciones["plazas"]
 
     parque, plazas = entradas()
