@@ -50,3 +50,18 @@ def test_fallo_de_publicacion_recupera_copia_anterior(store, monkeypatch):
     with pytest.raises(OSError, match="Disco lleno"):
         A.save(path, {"a": 2})
     assert A.load(path) == {"a": 1}
+
+
+def test_publica_aunque_otro_programa_tenga_abierta_la_copia(store, monkeypatch):
+    repo, _ = store
+    path = repo / "data/a.json"
+    replace, rechazos = A.os.replace, iter((True, True))
+
+    def ocupada(origen, destino):
+        if destino == A.SNAPSHOT and next(rechazos, False):
+            raise PermissionError("Acceso denegado")
+        replace(origen, destino)
+
+    monkeypatch.setattr(A.os, "replace", ocupada)
+    A.save(path, {"a": 1})
+    assert A.load(path) == {"a": 1}
