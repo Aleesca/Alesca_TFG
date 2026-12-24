@@ -291,6 +291,40 @@ def test_la_pieza_admitida_espera_en_el_almacen_hasta_que_se_lleva_a_recepcion()
     assert colas_en(res, 90)["wip_etapas"]["CUL"]["etapas"][0]["salidas"] == 8
 
 
+@pytest.mark.parametrize(
+    ("fallos", "fin"),
+    [
+        # Sin cadena de salida, la segunda pieza sale del almacén al acabar la primera.
+        ((), [120, 230]),
+        # La primera se corta en t=50 y pasa 20 s en cuarentena. Reingresa cuando acaba la
+        # segunda, que ocupó su sitio en el horno.
+        ((motor.FalloExplicito("horno", 0, 50, 20),), [290, 190]),
+    ],
+)
+def test_el_tope_en_paso_se_libera_sin_cadena_de_salida_y_limita_el_reingreso(
+    fallos, fin
+):
+    res = simular_turnos(
+        {"CUL": (paso("horno", 100), paso("b", 10))},
+        {"horno": 1, "b": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        fases={
+            "horno": (motor.FaseAtencion(100, False, "ciclo"),),
+            "b": (motor.FaseAtencion(10, True, "carga"),),
+        },
+        cadenas={("CUL", 0): (motor.Tramo("almacen", "ent", "g", 1, 10, 10, 0, 0),)},
+        flota={"g": 1},
+        tope_en_paso={("CUL", 0): 1},
+        politica=motor.Politica(fallos=fallos),
+        cuarentena_interrumpidos_s={"horno": 20},
+        cortes_s=(100,),
+        ventana=(0, 5000),
+    )
+    etapa = colas_en(res, 100)["wip_etapas"]["CUL"]["etapas"][0]
+    assert etapa["entradas"] - etapa["salidas"] == 1
+    assert sorted(fines(res)) == sorted(fin)
+
+
 def test_el_tope_en_paso_deja_en_el_almacen_lo_que_la_linea_no_retira():
     res = _entrada_con_almacen(tope_en_paso={("CUL", 0): 4})
     etapas = colas_en(res, 90)["wip_etapas"]["CUL"]["etapas"]

@@ -404,10 +404,16 @@ void Motor::quitar_trabajo(Unidad& u) {
 
 // Deja la unidad libre cuando su lote ya está en cuarentena y no pasa al paso siguiente.
 void Motor::apartar_lote(Unidad& u) {
-    paso_de(u.familia, u.paso).salidas += static_cast<int>(u.piezas.size());
+    contar_salidas(paso_de(u.familia, u.paso), static_cast<int>(u.piezas.size()));
     quitar_trabajo(u);
     soltar_unidad(u);
     arrancar(u.recurso);
+}
+
+// Si el paso tiene tope, cada salida puede dejar sitio a otra carga.
+void Motor::contar_salidas(Paso& p, int cantidad) {
+    p.salidas += cantidad;
+    if (p.cola >= 0 && colas[p.cola].tope_en_paso >= 0) por_clasificar = true;
 }
 
 void Motor::bloquear(Unidad& u) {
@@ -448,7 +454,7 @@ void Motor::terminar(Unidad& u, bool bloqueada) {
         entregar(q.origen, n);
     }
     contabilizar_y_pasar(u);
-    if (u.estado != BLOQUEADA) p.salidas += n;
+    if (u.estado != BLOQUEADA) contar_salidas(p, n);
 }
 
 // Contabiliza el trabajo y transfiere el lote o lo retiene si no cabe en destino.

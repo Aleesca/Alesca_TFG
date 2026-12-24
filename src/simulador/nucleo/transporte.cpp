@@ -177,16 +177,21 @@ bool Motor::admite_recurso(int familia, int paso, int cantidad) const {
     return cantidad <= r.cola_max - esperando - a.en_vuelo;
 }
 
+// Indica si el paso admite más piezas sin pasar de su tope. Cuenta las que viajan hacia él y las
+// que esperan al vehículo junto a su salida.
+bool Motor::respeta_tope(int familia, int paso, int cantidad) const {
+    const vector<Paso>& ruta = familias[familia].ruta;
+    const Paso& p = ruta[paso];
+    if (p.cola < 0 || colas[p.cola].tope_en_paso < 0) return true;
+    const Cola& entrada = colas[p.cola];
+    const int salida = ruta[paso + 1].cola;
+    const int en_paso = entrada.en_viaje + p.entradas - p.salidas +
+                        (salida < 0 ? 0 : static_cast<int>(colas[salida].piezas.size()));
+    return en_paso + cantidad <= entrada.tope_en_paso;
+}
+
 bool Motor::destino_admite(const Cola& q, int cantidad) const {
-    if (q.tope_en_paso >= 0) {
-        // Cuenta también lo que espera al vehículo junto a la salida del paso.
-        const vector<Paso>& ruta = familias[q.familia].ruta;
-        const int salida = ruta[q.paso + 1].cola;
-        const int en_paso = q.en_viaje + ruta[q.paso].entradas - ruta[q.paso].salidas +
-                            (salida < 0 ? 0 : static_cast<int>(colas[salida].piezas.size()));
-        if (en_paso + cantidad > q.tope_en_paso) return false;
-    }
-    return cabe_en_nodo(q.destino, cantidad) &&
+    return respeta_tope(q.familia, q.paso, cantidad) && cabe_en_nodo(q.destino, cantidad) &&
            (!q.final || q.recurso < 0 || admite_recurso(q.familia, q.paso, cantidad));
 }
 

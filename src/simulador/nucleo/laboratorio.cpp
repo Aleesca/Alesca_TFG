@@ -214,7 +214,7 @@ void Motor::despachar_retrabajos() {
         while (!r.grupos.empty()) {
             vector<int>& ids = r.grupos.front();
             const int n = p.piezas_ciclo > 1 ? static_cast<int>(ids.size()) : 1;
-            if (!admite_recurso(r.familia, r.paso, n)) break;
+            if (!admite_recurso(r.familia, r.paso, n) || !respeta_tope(r.familia, r.paso, n)) break;
             revisar_vaciado();
             for (int i = 0; i < n; ++i) f.cuarentena.erase(ids[i]);
             en_cuarentena -= n;

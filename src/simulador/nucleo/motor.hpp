@@ -448,6 +448,7 @@ private:
     void transferir(Unidad& u);
     void quitar_trabajo(Unidad& u);
     void apartar_lote(Unidad& u);
+    void contar_salidas(Paso& p, int cantidad);
     void bloquear(Unidad& u);
     double imputar_bloqueo(Unidad& u);
     double desbloquear(Unidad& u);
@@ -534,6 +535,7 @@ private:
     bool espera_vencida(const Cola& q) const;
     int carga_lista(const Cola& q) const;
     bool cabe_en_nodo(int nodo, int cantidad) const;
+    bool respeta_tope(int familia, int paso, int cantidad) const;
     bool admite_recurso(int familia, int paso, int cantidad) const;
     bool destino_admite(const Cola& q, int cantidad) const;
     bool salida_admite(const Cola& q, int cantidad) const;
