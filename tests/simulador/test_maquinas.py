@@ -255,8 +255,6 @@ def test_rechaza_opciones_incoherentes(opciones):
     "opciones",
     [
         {"turno_s": 0.0},
-        {"asignacion_fija": {"a": 0}},
-        {"asignacion_fija": {"a": 0, "b": 2}},
         {"auditorias": {("CUL", 1): (motor.Auditoria("cmm", 0, 5, 1),)}},
         {"agrupacion_traslado_lab": 0},
         {"calibracion_cmm_cada_s": -10.0, "calibracion_cmm_duracion_s": 5.0},

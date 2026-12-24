@@ -249,7 +249,6 @@ struct Recurso {
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
     int campana = -1;   // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
     vector<std::pair<int, int>> pasos;  // ``(familia, paso)`` que comparten el recurso.
-    int titular = -1;   // Persona fija del puesto, si su grupo reparte los puestos.
     Ley ley;
     double verificacion = 0.0, calentamiento = 0.0;
     double cuarentena_interrumpidos = NADA;  // Ausente si el ciclo cortado se retoma.
@@ -270,7 +269,6 @@ struct Recurso {
 
 struct Grupo {
     int dotacion = 0;
-    bool puestos_fijos = false;
     int presentes = 0;
     vector<char> libre;
     int libres = 0;
@@ -452,7 +450,6 @@ private:
     void avanzar_fases(Unidad& u);
     void iniciar_segmento(Unidad& u);
     void solicitar(Unidad& u);
-    bool puede_atender(const Grupo& g, const Unidad& u, int persona) const;
     bool elegir_persona(const Grupo& g, const Unidad& u, int& persona, double& viaje) const;
     void despachar_personal(int grupo);
     void asignar_persona(int grupo, Unidad& u, int persona, double viaje);

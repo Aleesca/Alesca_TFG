@@ -499,36 +499,6 @@ def test_orden_de_tecnicos(tecnicos, reparto, paradas, fallos, fines_reparacion)
     assert res.fines_reparacion_s == fines_reparacion
 
 
-@pytest.mark.parametrize(
-    ("personas", "bajas", "esperado"),
-    [
-        # La titular de 'b' ayuda al principio, pero a los 10 s atiende su pieza y no la
-        # cuarta de 'a', que llegó antes.
-        (2, 0, {"CUL": [10, 10, 20, 30], "TAP": [20]}),
-        # Si falta, la otra atiende los dos puestos por orden de petición.
-        (2, 1, {"CUL": [10, 20, 30, 40], "TAP": [50]}),
-        # Quien no es titular ayuda desde el principio y cada titular vuelve a su puesto.
-        (3, 0, {"CUL": [10, 10, 10, 20], "TAP": [20]}),
-        (3, 1, {"CUL": [10, 10, 20, 30], "TAP": [20]}),
-    ],
-)
-def test_asignacion_fija_solo_ayuda_sin_trabajo_propio_o_si_falta_la_titular(
-    personas, bajas, esperado
-):
-    res = simular_turnos(
-        {"CUL": (paso("a", 10),), "TAP": (paso("b", 10),)},
-        {"a": 4, "b": 1},
-        [motor.Llegadas("CUL", 4, 0), motor.Llegadas("TAP", 1, 0)],
-        dotacion={"z": personas},
-        grupo_por_recurso={"a": "z", "b": "z"},
-        asignacion_fija={"a": 0, "b": 1},
-        bajas_turnos=[{"z": bajas}],
-        ventana=(0, 1000),
-        **_mantenimiento(mec=1, elec=1, poli=1),
-    )
-    assert {f: fines(res, f) for f in esperado} == esperado
-
-
 def test_corte_electrico_acaba_a_la_vez_y_sin_tecnico():
     # Tres máquinas cortadas en t=10 durante 50 s y un solo técnico: todas vuelven en
     # t=60 y a cada pieza le quedan 90 s.

@@ -38,7 +38,6 @@ void Motor::leer_plantilla(Lector& c) {
     grupos.resize(static_cast<size_t>(c.entero()));
     for (Grupo& g : grupos) {
         g.dotacion = g.presentes = g.libres = c.entero();
-        g.puestos_fijos = c.logico();
         g.libre.assign(static_cast<size_t>(g.dotacion), true);
         g.ubicacion.assign(static_cast<size_t>(g.dotacion), -1);
         g.entrante = g.ubicacion;
@@ -49,7 +48,6 @@ void Motor::leer_plantilla(Lector& c) {
         r.grupo = c.entero();
         r.cola_max = c.entero();
         r.campana = c.entero();
-        r.titular = c.entero();
         r.primera_unidad = static_cast<int>(unidades.size());
         for (int i = 0; i < r.unidades; ++i) {
             Unidad u{};

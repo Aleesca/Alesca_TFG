@@ -247,9 +247,6 @@ class Opciones:
     tiempos_a_pie_s: Mapping[tuple[str, str], float] = field(default_factory=dict)
     # Bajas de cada turno por grupo de personal o por técnico.
     bajas_turnos: Sequence[Mapping[str, int]] = ()
-    # Persona titular de cada recurso, numerada desde 0 en su grupo. Las demás solo ayudan
-    # si la titular está ocupada y su propio puesto no tiene peticiones, o si falta ese turno.
-    asignacion_fija: Mapping[str, int] = field(default_factory=dict)
     # Cierre en el que la planta se vacía y no admite piezas.
     pausa_calendario: tuple[float, float] | None = None
     # La admisión para con esta antelación para que la planta cierre ya vacía.
@@ -311,7 +308,6 @@ _DE_MANUTENCION = (
 )
 _DE_TURNOS = (
     "bajas_turnos",
-    "asignacion_fija",
     "pausa_calendario",
     "antelacion_cierre_s",
     "interrupcion_suministro",
@@ -677,8 +673,8 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
         )
 
 
-def _validar_turnos(rutas, parque, grupos, o: Opciones) -> None:
-    """Rechaza turnos, titulares y frecuencias de calidad que el motor no puede aplicar."""
+def _validar_turnos(rutas, parque, o: Opciones) -> None:
+    """Rechaza turnos y frecuencias de calidad que el motor no puede aplicar."""
     _exigir(
         o.cadenas is not None and o.dotacion is not None,
         "los turnos exigen personal y manutención",
@@ -687,15 +683,6 @@ def _validar_turnos(rutas, parque, grupos, o: Opciones) -> None:
     _exigir(
         all(list(c) == sorted(c) for c in (o.interrupcion_suministro or {}).values()),
         "Los cortes de suministro deben ir ordenados por inicio",
-    )
-    con_titular = {grupos[r] for r in o.asignacion_fija}
-    _exigir(
-        all(
-            o.asignacion_fija.get(r) in range(o.dotacion[g])
-            for r, g in grupos.items()
-            if g in con_titular
-        ),
-        "cada recurso del grupo necesita una titular de su dotación",
     )
     frecuencias = [a.cada for lista in o.auditorias.values() for a in lista]
     frecuencias += [r.cada for r in o.retornos_calidad]
@@ -755,7 +742,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
     if o.cadenas is not None:
         _validar_manutencion(rutas, parque, o)
     if o.turno_s is not None:
-        _validar_turnos(rutas, parque, grupos, o)
+        _validar_turnos(rutas, parque, o)
     return grupos
 
 
@@ -825,10 +812,9 @@ class _Caso:
     def _plantilla(self) -> list:
         """Grupos de personal, recursos con sus unidades y tiempos a pie."""
         o = self.o
-        fijos = {self.grupos[r] for r in o.asignacion_fija}
         datos = [len(self.grupo)]
         for g in self.grupo:
-            datos += [o.dotacion[g], g in fijos]
+            datos.append(o.dotacion[g])
         datos.append(len(self.parque))
         for nombre, n in self.parque.items():
             datos += [
@@ -836,7 +822,6 @@ class _Caso:
                 self.grupo.get(self.grupos.get(nombre), -1),
                 _entero((o.cola_max or {}).get(nombre)),
                 _entero(o.campanas.get(nombre)),
-                _entero(o.asignacion_fija.get(nombre)),
             ]
             for i in range(n):
                 generador = (
