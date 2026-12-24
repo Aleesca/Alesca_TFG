@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import json
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import replace
 from pathlib import Path
 
 import almacen_datos as datos
@@ -36,6 +35,7 @@ CADENCIA_ENTRADA = 62.0
 SEMILLAS = ajuste.SEMILLAS
 RESERVA_COMPARACION = 0.01
 VENTANA_INICIO_H = 16
+# ``actual`` es el antecedente: otro reparto y el cigüeñal en una sola zona.
 REPARTOS = {
     "actual": {
         "recepcion_comun": 8,
@@ -45,112 +45,17 @@ REPARTOS = {
         "CIG": 17,
     },
     "propuesto": diseno.DOTACION,
-    "continuidad": diseno.DOTACION,
 }
+ZONAS = {"actual": dict.fromkeys(diseno.ZONA_POR_RECURSO, "CIG")}
 
 
-def unir_manuales(fases):
-    """Mantiene la reserva en fases manuales contiguas de una suboperación."""
-    bloques = []
-    for fase in fases:
-        if fase.manual and bloques and bloques[-1].manual:
-            anterior = bloques[-1]
-            bloques[-1] = replace(
-                anterior, duracion_s=anterior.duracion_s + fase.duracion_s
-            )
-        else:
-            bloques.append(fase)
-    return tuple(bloques)
-
-
-COLAS_CULATA, PLAZAS_CULATA = planta.limites_culata()
-
-
-def configurar_entradas(
-    reparto: dict[str, int],
-    zonas: dict[str, str] | None = None,
-    *,
-    semilla: int,
-    parque_extra: dict[str, int] | None = None,
-    marcha_anticipada: tuple[str, ...] = (),
-    desplazamientos: dict | None = None,
-):
-    """Aplica el reparto al caso anual cov4 y conserva sus entradas finitas."""
-    plazas = planta.limites_culata(parque_extra)[1] if parque_extra else PLAZAS_CULATA
-    entradas = list(
-        planta.entradas(
-            cola_max_extra=COLAS_CULATA,
-            plazas_extra=plazas,
-            parque_extra=parque_extra,
-        )
-    )
-    _, _, _, opciones = entradas
-    dotacion = dict(reparto)
-    grupos = dict(opciones["grupo_por_recurso"])
-    if zonas:
-        desconocidos = zonas.keys() - grupos.keys()
-        if desconocidos:
-            raise ValueError(f"Recursos desconocidos en zonas: {sorted(desconocidos)}")
-        grupos.update(zonas)
-    elif any(nombre.startswith("CIG_OP") for nombre in dotacion):
-        grupos.update(diseno.ZONA_POR_RECURSO)
-    if any(n < 0 for n in dotacion.values()):
-        raise ValueError("La dotación no puede ser negativa")
-    if set(grupos.values()) - dotacion.keys():
-        raise ValueError("Falta dotación para uno o más grupos de personal")
-    if desplazamientos:
-        opciones["desplazamientos"] = desplazamientos
-    if marcha_anticipada:
-        # El operario cambia de máquina durante el ciclo automático y ya espera en ella.
-        marchas = opciones["desplazamientos"]
-        opciones["desplazamientos"] = {
-            **marchas,
-            "tiempos_intra_celda_s": {
-                **marchas["tiempos_intra_celda_s"],
-                **dict.fromkeys(marcha_anticipada, 0.0),
-            },
-        }
-    opciones["dotacion"] = dotacion
-    opciones["grupo_por_recurso"] = grupos
-    opciones["cobertura_mantenimiento"] = ajuste._cobertura("cov4", 0.70, semilla)
-    entradas[2] = 3600.0 / CADENCIA_ENTRADA
-    return tuple(entradas)
-
-
-def _preparar_politica(parque, paradas_h=None):
-    """Política A_T=98 % de las trayectorias cov4, con ``paradas_h`` repartidas entre las averías."""
-    politica = ajuste.politica_nominal(parque)
-    if not paradas_h:
-        return politica
-    return replace(
-        politica,
-        leyes_por_recurso={
-            recurso: replace(
-                ley,
-                media_reparacion_s=ley.media_reparacion_s
-                + ley.media_ttf_s * paradas_h.get(recurso, 0.0) / ajuste.HORAS,
-            )
-            for recurso, ley in politica.leyes_por_recurso.items()
-        },
-    )
-
-
-def _correr_replica(argumentos, **cambios):
-    """Ejecuta una semilla común; se invoca en proceso independiente."""
-    nombre, reparto, zonas, piezas, semilla, ventana_h = argumentos
-    entradas = configurar_entradas(
-        reparto,
-        zonas,
-        semilla=semilla,
-        **cambios,
-    )
-    if nombre == "continuidad":
-        opciones = entradas[3]
-        opciones["fases"] = {k: unir_manuales(v) for k, v in opciones["fases"].items()}
+def _correr_replica(semilla, piezas, ventana_h, **cambios):
+    """Satura la planta con una semilla común; se invoca en proceso independiente."""
+    entradas = planta.entradas(cadencia=CADENCIA_ENTRADA, semilla=semilla, **cambios)
     resumen, _, _ = piloto._correr(
         entradas,
         piezas,
-        _preparar_politica(entradas[1]),
+        ajuste.politica_nominal(entradas[1]),
         next(flujos(semilla, 1)),
     )
     cortes = {round(fila["hora"]): fila for fila in resumen["cortes"]}
@@ -207,17 +112,13 @@ def correr_casos(
     if fin_h <= VENTANA_INICIO_H:
         raise ValueError("El ensayo necesita llegadas hasta al menos la hora 24")
     ventana_h = (VENTANA_INICIO_H, fin_h)
-    entradas = {
-        nombre: _opciones_caso(nombre, reparto, zonas)
-        for nombre, reparto in casos.items()
-    }
     resultados = {nombre: {} for nombre in casos}
     with ProcessPoolExecutor(max_workers=procesos) as executor:
         futuros = {
             executor.submit(
-                _correr_replica, (nombre, *opciones, piezas, semilla, ventana_h),
+                _correr_replica, semilla, piezas, ventana_h, dotacion=reparto, zonas=zonas
             ): nombre
-            for nombre, opciones in entradas.items()
+            for nombre, reparto in casos.items()
             for semilla in semillas
         }
         for futuro in as_completed(futuros):
@@ -225,22 +126,15 @@ def correr_casos(
             resultados[futuros[futuro]][semilla] = por_familia
     return {
         nombre: _resumir_caso(
-            nombre, *entradas[nombre], piezas, semillas, ventana_h,
+            reparto, zonas, piezas, semillas, ventana_h,
             resultados[nombre], cadencia_evaluacion,
         )
-        for nombre in casos
+        for nombre, reparto in casos.items()
     }
 
 
-def _opciones_caso(nombre, reparto, zonas):
-    if zonas is None and nombre in ("propuesto", "continuidad"):
-        zonas = diseno.ZONA_POR_RECURSO
-    return reparto, zonas
-
-
 def _resumir_caso(
-    nombre, reparto, zonas, piezas, semillas, ventana_h,
-    resultados, cadencia_evaluacion,
+    reparto, zonas, piezas, semillas, ventana_h, resultados, cadencia_evaluacion
 ):
     replicas = [
         {"semilla": semilla, "por_familia": resultados[semilla]} for semilla in semillas
@@ -259,16 +153,10 @@ def _resumir_caso(
         for familia in familias
     }
     return {
-        "fases_manuales_unidas": nombre == "continuidad",
-        "dotacion_efectiva_motor": configurar_entradas(
-            reparto,
-            zonas,
-            semilla=semillas[0],
-        )[3]["dotacion"],
-        "zonas": zonas or {},
+        "dotacion_efectiva_motor": dict(reparto),
+        "zonas": {**diseno.ZONA_POR_RECURSO, **(zonas or {})},
         "regimen_pausas": "cobertura_continua",
-        "politica": "máquinas A_T=98 % del contraste anual cov4; preventivo cov4, reparto mecánico 70/30",
-        "colas_y_plazas_culata": {"colas": COLAS_CULATA, "plazas": PLAZAS_CULATA},
+        "politica": f"máquinas A_T={100 * piloto.CASO_BASE['disponibilidad_objetivo']:g} % del contraste anual cov4; preventivo cov4 con las máquinas paradas, reparto mecánico 70/30",
         "cadencia_entrada_saturada_pz_h": CADENCIA_ENTRADA,
         "cadencia_evaluacion_pz_h": cadencia_evaluacion,
         "piezas_por_familia": piezas,
@@ -319,6 +207,7 @@ def ejecutar(
             piezas,
             semillas,
             cadencia_evaluacion=54.1 if nombre == "actual" else diseno.CADENCIA,
+            zonas=ZONAS.get(nombre),
         )
     if destino == DESTINO:
         raise ValueError(

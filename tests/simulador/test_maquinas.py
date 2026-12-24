@@ -55,6 +55,37 @@ def test_preparacion_global_conserva_los_segundos_con_dos_unidades():
     assert resultado.segundos_por_pieza("m", 40) == 15
 
 
+def test_un_centro_compartido_cambia_de_amarre_por_campanas():
+    # 'c' hace el primer paso y el tercero. Una unidad queda fija en cada uno y la compartida
+    # pasa al tercero cuando hay cuatro piezas esperando y ya ha hecho cuatro.
+    ruta = (
+        motor.Paso("c", 1, (motor.Suboperacion("bruto", 10, 100, 0, "bruto"),)),
+        paso("b", 1),
+        motor.Paso("c", 1, (motor.Suboperacion("fino", 60, 100, 0, "fino"),)),
+    )
+
+    def tramos(campanas):
+        res = motor.simular(
+            {"CUL": ruta}, {"c": 3, "b": 1}, [motor.Llegadas("CUL", 12, 0)], campanas=campanas, comprobar=True
+        )
+        assert res.terminadas["CUL"] == 12
+        por_unidad = {}
+        for operaciones in res.intervalos.values():
+            for nombre, inicio, _, unidad in operaciones:
+                if nombre != "b":
+                    por_unidad.setdefault(unidad, []).append((inicio, nombre))
+        return [[nombre for _, nombre in sorted(por_unidad[u])] for u in range(3)], res.preparacion_s["c"]
+
+    unidades, preparacion_s = tramos({"c": 4})
+    assert set(unidades[0]) == {"bruto"} and set(unidades[1]) == {"fino"}
+    # Un solo cambio de amarre, con su preparación: ya no llega bruto para volver atrás.
+    assert unidades[2] == ["bruto"] * 4 + ["fino"] * (len(unidades[2]) - 4)
+    assert len(unidades[2]) >= 8
+    assert preparacion_s == 100
+    # Sin campañas las tres alternan sin coste.
+    assert tramos({})[1] == 0
+
+
 def test_una_cesta_puede_abrir_varios_lotes_de_preparacion():
     resultado = motor.simular(
         {"CUL": (paso("m", 10, piezas=5, preparacion_s=3, lote=2),)},
@@ -224,8 +255,6 @@ def test_rechaza_opciones_incoherentes(opciones):
     "opciones",
     [
         {"turno_s": 0.0},
-        {"asignacion_fija": {"a": 0}},
-        {"asignacion_fija": {"a": 0, "b": 2}},
         {"auditorias": {("CUL", 1): (motor.Auditoria("cmm", 0, 5, 1),)}},
         {"agrupacion_traslado_lab": 0},
         {"calibracion_cmm_cada_s": -10.0, "calibracion_cmm_duracion_s": 5.0},

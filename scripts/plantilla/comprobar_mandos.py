@@ -9,10 +9,11 @@ from functools import cache
 
 import almacen_datos as datos
 import cuadrante_anual as cuad
+import dimensionar_ajuste_minimo as ajuste
 import dimensionar_relevistas as rel
-import ensayar_capacidad_reparto as ens
 import programacion_turnos as prog
 import reparto
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/mandos-bajas.json"
 # Hipótesis de estudio: tope de turnos con algún mando sin cubrir, igual al de relevistas.
@@ -98,7 +99,7 @@ def organigrama(puestos, roles):
         )
     return {
         "mandos": mandos,
-        "zonas_ciguenal": {g: reparto.DOTACION[g] + relevistas[g.lower()] for g in reparto.ZONAS_CIG},
+        "zonas_ciguenal": {k: n + relevistas[k] for k, (n, _) in definiciones.items() if k.startswith("cig_")},
         "relevistas_por_grupo": relevistas,
         "subordinados_produccion": produccion,
         "servicios_con_relevistas_sin_coordinador": servicios,
@@ -176,13 +177,14 @@ def a_cargo(puestos, fila, huecos, relevistas):
     n = lambda g: d[g] - fila["bajas_con_polivalencia"].get(g, 0)
     r = lambda g: relevistas[g] - huecos[g]
     cul = n("CUL") + n("lavado_culata") + r("culata_lavado")
-    cig = {g: n(g) + r(g.lower()) for g in reparto.ZONAS_CIG}
+    cig = sum(map(n, reparto.ZONAS_CIG)) + sum(map(r, {rel.grupo_relevo(g) for g in reparto.ZONAS_CIG}))
+    primero = n("CIG_OP10_120_130_140") + r("cig_op10_120_130_140")
     tapa = n("TAP") + r("tapa")
     recepcion = n("recepcion_comun") + r("recepcion_al")
     if puestos == 10:
         return [*reparto_partes(cul, 5), recepcion, *reparto_partes(tapa, 2),
-                cig["CIG_OP10_120_130_140"], sum(cig.values()) - cig["CIG_OP10_120_130_140"]]
-    return [*reparto_partes(cul, 3), recepcion, tapa, sum(cig.values())]
+                primero, cig - primero]
+    return [*reparto_partes(cul, 3), recepcion, tapa, cig]
 
 
 def parejas_con_baja(caidos, huecos):
@@ -278,10 +280,8 @@ def reserva_mandos():
 
 def _tasas_avisos():
     """Fallos por hora de cada recurso con ley de fallo, con todas las unidades ocupadas (cota alta)."""
-    _, parque, _, _ = ens.configurar_entradas(
-        reparto.DOTACION, reparto.ZONA_POR_RECURSO, semilla=20261130,
-    )
-    leyes = ens._preparar_politica(parque).leyes_por_recurso
+    parque = planta.entradas()[1]
+    leyes = ajuste.politica_nominal(parque).leyes_por_recurso
     return {r: parque[r] * 3600 / ley.media_ttf_s for r, ley in leyes.items()}, {
         r: ley.media_reparacion_s / 3600 for r, ley in leyes.items()
     }

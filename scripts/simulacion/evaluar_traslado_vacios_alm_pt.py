@@ -1,7 +1,7 @@
 """Traslado de los vacíos de terminado de ALM-ENT a ALM-PT: preformas, inmovilizado y retráctiles.
 
 Repite el balance de reposición con más bastidores de preforma por familia y dos cortes de 48 h sin
-camiones, con las colas anuales ya guardadas de ``4+3`` al 98 % (no simula años de producción), y
+camiones, con las colas anuales ya guardadas del reparto elegido al 98 % (no simula años de producción), y
 el DES de colas de almacén con los ciclos de vacíos en su nueva zona.
 
 Ejecutar con:
@@ -83,7 +83,14 @@ def inicios_corte(minutos):
 
 def _balances(entregas, cola, niveles, contar_cola=True):
     return {
-        f: repo.balance(entregas[f], cola[f], niveles[f], repo.AVISO_H, contar_cola=contar_cola)
+        f: repo.balance(
+            entregas[f],
+            cola[f],
+            niveles[f],
+            repo.AVISO_H,
+            contar_cola=contar_cola,
+            cupo=repo.cupos_preformas()[f],
+        )
         for f in repo.COLAS
     }
 
@@ -270,11 +277,11 @@ def ajustar_por_familia(pool, tareas, necesarios):
 
 
 def trayectorias_crn():
-    """Años ya guardados de 4+3 al 98 % con bajas emparejadas, por semilla."""
+    """Años ya guardados del reparto elegido al 98 % con bajas emparejadas, por semilla."""
     return {
         str(c["caso"]["semilla"]): c
         for c in datos.load(conjunta.DESTINO, pointer=f"/{conjunta.BLOQUE_CRN}/casos").values()
-        if tuple(c["caso"]["zonas"]) == (4, 3) and c["caso"]["a_t"] == conjunta.EXIGENTE
+        if tuple(c["caso"]["zonas"]) == conjunta.personal.ELEGIDO and c["caso"]["a_t"] == conjunta.EXIGENTE
     }
 
 

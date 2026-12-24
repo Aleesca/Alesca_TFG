@@ -127,6 +127,7 @@ Campañas deterministas y Monte Carlo, manutención, reparto local y piloto inte
 | [`test_contrastar_flujo_culata.py`](simulacion/test_contrastar_flujo_culata.py) | — |
 | [`test_dimensionar_muelles_des.py`](simulacion/test_dimensionar_muelles_des.py) | Verificación del DES de muelles y del resultado publicado. |
 | [`test_piloto_integrado.py`](simulacion/test_piloto_integrado.py) | — |
+| [`test_planta_elegida.py`](simulacion/test_planta_elegida.py) | Los ensayos parten de la planta elegida y solo cambian lo que declaran. |
 | [`test_simulacion_estocastica.py`](simulacion/test_simulacion_estocastica.py) | Déficit y recuperación frente a una serie nominal. |
 | [`test_simular_reparto_local_culata.py`](simulacion/test_simular_reparto_local_culata.py) | Pruebas unitarias e integradas del reparto local determinista en CUL-01. |
 

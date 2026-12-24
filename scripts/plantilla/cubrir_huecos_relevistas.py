@@ -27,7 +27,7 @@ PARES = (
     ("recepcion_al", "culata_lavado"),
     ("recepcion_al", "tapa"),
     ("cig_op10_120_130_140", "cig_op20_60_110"),
-    ("cig_op20_60_110", "cig_op30_50_100"),
+    ("cig_op20_60_110", "cig_op30_50_90_100"),
 )
 HABILITADOS = (4, 8)  # personas de cada grupo habilitadas en su contiguo, por sentido
 K_MAX = 14

@@ -6,9 +6,9 @@ import almacen_datos as datos
 import cuadrante_anual as cuadrante
 import dimensionar_ajuste_minimo as ajuste
 import dimensionar_intralogistica as logistica
-import ensayar_capacidad_reparto as ensayo
 import programacion_turnos as prog
 import reparto as diseno
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/plazo-reparto.json"
 ESCENARIO = cuadrante.escenario_cov4(cuadrante.ESCENARIOS_AUSENCIA[-1])
@@ -83,40 +83,28 @@ def tareas(nivel0=False):
     return [lista[0], lista[-1]] if nivel0 else lista
 
 
-def simular(
-    tarea,
-    dotacion=diseno.DOTACION,
-    zonas=diseno.ZONA_POR_RECURSO,
-    *,
-    paradas_h=None,
-    bajas_escenario=None,
-    **cambios,
-):
-    """Simula un año; ``paradas_h`` son horas anuales de parada por máquina de un recurso.
+def simular(tarea, dotacion=None, zonas=None, *, bajas_escenario=None, **cambios):
+    """Simula un año de la planta elegida con ``cambios`` de ``planta.entradas``.
 
     ``bajas_escenario`` pasa bajas largas o de causa común a ``programacion_turnos.Ausencias``.
     """
     reparto, semilla, bajas, nivel0 = tarea
     especificacion = (diseno.CADENCIA, "cov4", reparto, semilla)
-    rutas, parque, _, opciones = ensayo.configurar_entradas(
-        dotacion,
-        zonas,
-        semilla=semilla,
-        **cambios,
+    rutas, parque, takt, opciones = planta.entradas(
+        dotacion=dotacion, zonas=zonas, reparto_mec=reparto, semilla=semilla, **cambios
     )
-    opciones["cobertura_mantenimiento"] = ajuste._cobertura("cov4", reparto, semilla)
     if bajas:
         opciones["bajas_turnos"] = bajas_turnos(semilla, **(bajas_escenario or {}))
     cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
     pausa = ajuste.cierre._calendario_anual()["pausa_calendario_s"]
     if nivel0:
         cupos = dict.fromkeys(cupos, 1800)
-        pausa = (8 * 3600, 80 * 3600)
+        pausa = (24 * 3600, 96 * 3600)
         opciones["cobertura_mantenimiento"]["preventivo_hasta_h"] = 40
     trayectoria = ajuste.correr_calendario(
         especificacion,
-        (rutas, parque, 3600 / diseno.CADENCIA, opciones),
-        ensayo._preparar_politica(parque, paradas_h),
+        (rutas, parque, takt, opciones),
+        ajuste.politica_nominal(parque),
         cupos,
         pausa,
     )

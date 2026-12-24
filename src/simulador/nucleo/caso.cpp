@@ -38,7 +38,6 @@ void Motor::leer_plantilla(Lector& c) {
     grupos.resize(static_cast<size_t>(c.entero()));
     for (Grupo& g : grupos) {
         g.dotacion = g.presentes = g.libres = c.entero();
-        g.puestos_fijos = c.logico();
         g.libre.assign(static_cast<size_t>(g.dotacion), true);
         g.ubicacion.assign(static_cast<size_t>(g.dotacion), -1);
         g.entrante = g.ubicacion;
@@ -48,7 +47,7 @@ void Motor::leer_plantilla(Lector& c) {
         r.unidades = r.libres = c.entero();
         r.grupo = c.entero();
         r.cola_max = c.entero();
-        r.titular = c.entero();
+        r.campana = c.entero();
         r.primera_unidad = static_cast<int>(unidades.size());
         for (int i = 0; i < r.unidades; ++i) {
             Unidad u{};
@@ -86,6 +85,7 @@ void Motor::leer_rutas(Lector& c) {
         for (int i = 0; i < f.pasos; ++i) {
             Paso& p = f.ruta[i];
             p.recurso = c.entero();
+            recursos[p.recurso].pasos.emplace_back(static_cast<int>(&f - familias.data()), i);
             p.piezas_ciclo = c.entero();
             p.flujo_ciclos = c.entero();
             p.traslado = c.real();
@@ -108,6 +108,8 @@ void Motor::leer_rutas(Lector& c) {
 }
 
 void Motor::leer_averias(Lector& c) {
+    for (Unidad& u : unidades)
+        if (u.indice < static_cast<int>(recursos[u.recurso].pasos.size())) u.montado = u.indice;
     orden_alfabetico = c.enteros();
     for (Recurso& r : recursos) {
         r.ley.media_ttf = c.real();
@@ -154,6 +156,8 @@ void Motor::leer_manutencion(Lector& c) {
         q.recogida = c.real();
         q.deposito = c.real();
         q.espera_destino = c.real();
+        q.espera_max = c.real();
+        q.tope_en_paso = c.entero();
         Paso& p = paso_de(q.familia, q.paso);
         q.recurso = p.recurso;
         // Los tramos de una cadena llegan seguidos: ``dejar_listo`` pasa al siguiente.
@@ -216,6 +220,7 @@ void Motor::leer_calendario(Lector& c) {
     turno_s = c.real();
     solape_s = c.real();
     pausa_inicio = c.real();
+    cierre_inicio = c.real();
     pausa_fin = c.real();
     con_cobertura = c.logico();
     flujo_mantenimiento = c.entero();
@@ -240,6 +245,12 @@ void Motor::leer_calendario(Lector& c) {
     }
     corte_electrico_inicio = c.real();
     corte_electrico_duracion = c.real();
+    aperturas = c.reales();
+    for (Recurso& r : recursos) {
+        r.verificacion = c.real();
+        r.calentamiento = c.real();
+        r.cuarentena_interrumpidos = c.real();
+    }
 }
 
 }  // namespace simulador

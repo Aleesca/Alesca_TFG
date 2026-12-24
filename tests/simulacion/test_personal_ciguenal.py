@@ -13,28 +13,29 @@ def test_solo_cede_a_la_zona_termica_quien_tiene_esa_competencia():
         "casos": {
             "referencia": sostiene,
             "CUL=1": sostiene,
-            "CIG_OP30_50_100=1": sostiene,
-            "CIG_OP70_80_90=1": falla,
+            "CIG_OP90_100=1": sostiene,
+            "CIG_OP70_80=1": falla,
         },
     }
-    cesiones = prog.preparar_cesiones(ensayo, cedentes=personal.ZONAS, exigir_termica=True)
-    baja = Counter({"CIG_OP70_80_90": 1})
+    cesiones = prog.preparar_cesiones(ensayo, exigir_termica=True)
+    baja = Counter({"CIG_OP70_80": 1})
     sin_nadie = [("CUL", {"CUL", "CIG"}), *((z, {"CIG"}) for z in personal.ZONAS)]
     assert cesiones(sin_nadie, baja)["bajas_con_polivalencia"] == baja
-    # OP-20/60/110 no puede ceder a nadie habilitado y OP-30–50/100 sí.
-    habilitada = [*sin_nadie, (personal.ZONA_30, {"CIG", "OP-70/80"})]
-    assert cesiones(habilitada, baja)["bajas_con_polivalencia"] == {"CIG_OP30_50_100": 1}
+    # OP-20/60/110 no puede ceder a nadie habilitado y OP-90/100 sí.
+    habilitada = [*sin_nadie, ("CIG_OP90_100", {"CIG", "OP-70/80"})]
+    assert cesiones(habilitada, baja)["bajas_con_polivalencia"] == {"CIG_OP90_100": 1}
 
 
 def test_el_reparto_alternativo_llega_a_cuadrante_y_relevistas_y_no_sale_del_ensayo():
     def estado():
-        puestos = Counter(p for p, _, _ in prog._subpuestos_rol("ciguenal", sum(diseno.DOTACION[z] for z in diseno.GRUPOS_CIG)) if "OP30" in p)
+        puestos = Counter(p for p, _, _ in prog._subpuestos_rol("ciguenal", sum(diseno.DOTACION[z] for z in diseno.GRUPOS_CIG)) if "OP90" in p)
         grupos = rel.calcular()["grupos"]
         return len(puestos), [
-            (grupos[z.lower()]["titulares_por_turno"], grupos[z.lower()]["relevistas_por_turno"])
-            for z in personal.ZONAS
+            (grupos[g]["titulares_por_turno"], grupos[g]["relevistas_por_turno"])
+            for g in map(rel.grupo_relevo, personal.ZONAS)
         ]
 
+    # El relevista de OP-90/100 cubre también a la persona de OP-30–50.
     with personal.reparto((3, 3)):
-        assert estado() == (3, [(3, 1), (3, 1)])
-    assert estado() == (3, [(4, 2), (3, 1)])
+        assert estado() == (3, [(3, 1), (4, 2)])
+    assert estado() == (2, [(4, 2), (3, 1)])

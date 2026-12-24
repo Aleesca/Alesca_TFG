@@ -59,10 +59,37 @@ MAX_TRASLADOS_CUL_A_CIG = 2
 # 5 operarios por equipo (15 en 3 equipos): habilitar todo solo-CUL solo gana un turno en una de 3 semillas.
 EQUIPOS_CUL_A_CIG = 5
 # Zonas de cigüeñal que ceden una persona si están completas.
-CEDENTES_CIG = ("CIG_OP20_60_110", "CIG_OP30_50_100")
-ZONA_TERMICA = "CIG_OP70_80_90"
+CEDENTES_CIG = ("CIG_OP20_60_110", "CIG_OP90_100")
+ZONA_TERMICA = "CIG_OP70_80"
 # Personas de cigüeñal por equipo habilitadas en la zona térmica OP-70/80.
 EQUIPOS_TERMICA = 5
+
+
+def calendario_con_agosto() -> dict:
+    """Hitos del calendario Tarancón 2025 antes, durante y después del cierre de agosto."""
+    cal = construir_calendario_anual_2025()
+    dias = [date.fromisoformat(iso) for iso in cal["fechas_abiertas"]]
+    pre_agosto = sum(1 for d in dias if d < date(2025, 8, 1))
+    post_agosto = sum(1 for d in dias if d >= date(2025, 8, 22))
+    dias_agosto = (date(2025, 8, 22) - date(2025, 8, 1)).days
+    if pre_agosto + post_agosto != len(dias):
+        raise ValueError(
+            "El calendario contiene días productivos dentro del cierre de agosto"
+        )
+    h_pre = float(pre_agosto * 24)
+    h_agosto = float(dias_agosto * 24)
+    h_post = float(post_agosto * 24)
+    return {
+        "dias_productivos_anuales": len(dias),
+        "dias_pre_agosto": pre_agosto,
+        "dias_cierre_agosto": dias_agosto,
+        "dias_post_agosto": post_agosto,
+        "horas_pre_agosto": h_pre,
+        "horas_cierre_agosto": h_agosto,
+        "horas_post_agosto": h_post,
+        "corte_civil_h": h_pre + h_agosto + h_post,
+        "pausa_calendario_s": (h_pre * 3600.0, (h_pre + h_agosto) * 3600.0),
+    }
 
 
 def construir_calendario_anual_2025() -> dict:
@@ -785,7 +812,7 @@ def _opciones_cobertura_al(bajas, cul_lav, cul_rec, rec_cul, rec_tap, tap_rec):
 def _opciones_cobertura_cig(bajas, cedentes=CEDENTES_CIG, sin_termica=()):
     """Puede desplazarse una persona de una zona cedente que esté completa.
 
-    Las zonas de ``sin_termica`` no tienen a nadie habilitado para ceder a OP-70/80/90.
+    Las zonas de ``sin_termica`` no tienen a nadie habilitado para ceder a OP-70/80.
     """
     yield 0, tuple(bajas[g] for g in diseno.GRUPOS_CIG), True
     for cedente in cedentes:
@@ -888,7 +915,7 @@ def ensayo_ausencias(caudales=None):
     El aluminio sale de ``ENSAYO_AUSENCIAS``, cuyos casos de cigüeñal son de otra dotación. En
     cigüeñal cuentan las personas que quedan en cada zona, con los ``caudales`` de
     ``PERSONAL_CIGUENAL``. Si esa dotación no se ha ensayado se usa el mayor caudal ensayado con
-    menos personas.
+    menos personas; sin ninguno, la zona ha quedado vacía y no hay caudal.
     """
     aluminio = datos.load(ENSAYO_AUSENCIAS)
     caudales = caudales or datos.load(PERSONAL_CIGUENAL, pointer="/caudales")
@@ -904,6 +931,7 @@ def ensayo_ausencias(caudales=None):
         caudal = ensayados.get(quedan) or max(
             (v for k, v in ensayados.items() if all(x <= y for x, y in zip(k, quedan, strict=True))),
             key=lambda v: v["minimo"],
+            default={"media": 0.0, "minimo": 0.0},
         )
         margen = caudal["minimo"] - diseno.CADENCIA
         casos_cig[diseno.clave_bajas(b)] = {
@@ -912,7 +940,9 @@ def ensayo_ausencias(caudales=None):
             "alcanza_reserva": margen >= 0
             and caudal["media"] >= diseno.CADENCIA * (1 + aluminio["casos"]["referencia"]["reserva_comparacion"]),
         }
-    tolerancia = dict(aluminio["tolerancia_individual_bajas"])
+    tolerancia = {
+        g: n for g, n in aluminio["tolerancia_individual_bajas"].items() if "CIG_" not in g
+    }
     for g in diseno.GRUPOS_CIG:
         tolerancia[g] = 0
         while casos_cig.get(f"{g}={tolerancia[g] + 1}", {}).get("sostiene_admision"):
@@ -932,7 +962,7 @@ def preparar_cesiones(ensayo, *, cedentes=CEDENTES_CIG, exigir_termica=True):
     ``presentes`` lista ``(grupo, habilidades)`` de quienes ocupan puesto y ``bajas_sin`` cuenta las
     bajas por grupo tras aplicar las reservas. Reutiliza coberturas para perfiles de bajas iguales.
     ``cedentes`` son las zonas de cigüeñal que ceden una persona; con ``exigir_termica`` solo llega a
-    OP-70/80/90 quien tiene esa competencia.
+    OP-70/80 quien tiene esa competencia.
     """
     casos = ensayo["casos"]
 
@@ -951,9 +981,10 @@ def preparar_cesiones(ensayo, *, cedentes=CEDENTES_CIG, exigir_termica=True):
                 max(0, n - ensayo["tolerancia_individual_bajas"][g])
                 for g, n in zip(grupos, vector, strict=True)
             )
-            # Ante un caso sin contraste conjunto, prioriza remediar los déficits
-            # individuales sin dar por demostrada la capacidad resultante.
-            return sostiene, relevo, -cambios if sostiene else -excedentes, margen, -cambios
+            vacios = sum(n >= diseno.DOTACION[g] for g, n in zip(grupos, vector, strict=True))
+            # Ante un caso sin contraste conjunto, prioriza que ninguna zona quede vacía y
+            # remediar los déficits individuales, sin dar por demostrada la capacidad resultante.
+            return sostiene, relevo, -vacios, -cambios if sostiene else -excedentes, margen, -cambios
 
         return max(opciones, key=prioridad)
 
@@ -1208,11 +1239,11 @@ def simular_absentismo_y_polivalencia(
         ],
         "directos_acero": [
             {
-                "origen": "OP-20/60/110 y OP-30–50/100",
+                "origen": "OP-20/60/110 y OP-90/100",
                 "destino": "Una zona con bajas",
                 "regla": (
                     "Se desplaza una sola persona, de una zona completa tras las reservas. "
-                    "A OP-70/80/90 solo va quien tenga esa competencia."
+                    "A OP-70/80 solo va quien tenga esa competencia."
                 ),
             },
             {

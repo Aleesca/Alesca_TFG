@@ -79,6 +79,66 @@ def test_enfriamiento_retiene_plaza_sin_retener_medio():
     assert res.manutencion["tramos"][("CUL", 1, 0)]["sin_destino_s"] > 0
 
 
+def test_una_carga_incompleta_sale_al_agotar_su_espera():
+    # Una avería corta el suministro tras dos piezas y el horno pide lotes de cuatro.
+    res = simular_turnos(
+        {"CUL": (paso("a", 10), paso("horno", 100, piezas=4))},
+        {"a": 1, "horno": 1},
+        [motor.Llegadas("CUL", 6, 0)],
+        politica=motor.Politica(fallos=(motor.FalloExplicito("a", 0, 20, 5000),)),
+        cadenas={("CUL", 1): (motor.Tramo("s", "e", "g", 4, 5, 5, 0, 0),)},
+        flota={"g": 1},
+        plazas={"s": 8, "e": 4},
+        espera_carga_max_s={("CUL", 1): 50},
+        ventana=(0, 10_000),
+    )
+    # La primera pieza espera desde t=10: sale a los 60 s, llega a los 65 y no espera a más.
+    assert fines(res)[:2] == [165, 165]
+    assert fines(res)[2:] == [5065 + 100] * 4
+
+
+def test_el_tope_en_paso_no_cuenta_lo_que_espera_despues_en_la_linea():
+    # La máquina 'a' no llega a trabajar y su espera intermedia tiene sitio para seis piezas.
+    res = simular_turnos(
+        {"CUL": (paso("rec", 10), paso("a", 10))},
+        {"rec": 1, "a": 1},
+        [motor.Llegadas("CUL", 12, 0)],
+        politica=motor.Politica(fallos=(motor.FalloExplicito("a", 0, 0, 4000),)),
+        cadenas={
+            ("CUL", 0): (motor.Tramo("ALM", "rec:entrada", "g", 2, 5, 5, 0, 0),),
+            ("CUL", 1): (
+                motor.Tramo("rec:salida", "wip", "g", 2, 5, 5, 0, 0),
+                motor.Tramo("wip", "a:entrada", "g", 2, 5, 5, 0, 0),
+            ),
+        },
+        flota={"g": 2},
+        plazas={"wip": 6, "a:entrada": 2},
+        tope_en_paso={("CUL", 0): 2},
+        ventana=(0, 6000),
+        cortes_s=(3000,),
+    )
+    # Ocho piezas llenan la línea; el tope solo limita las dos siguientes, ya comprobadas.
+    assert colas_en(res, 3000)["wip_etapas"]["CUL"]["etapas"][0]["salidas"] == 10
+
+
+def test_lo_que_vence_mientras_falta_destino_sale_en_cuanto_lo_hay():
+    # Hay sitio para una carga ante el horno, que pasa parado los primeros 300 s.
+    res = simular_turnos(
+        {"CUL": (paso("a", 10), paso("horno", 100, piezas=4))},
+        {"a": 1, "horno": 1},
+        [motor.Llegadas("CUL", 9, 0)],
+        politica=motor.Politica(fallos=(motor.FalloExplicito("horno", 0, 1, 299),)),
+        cadenas={("CUL", 1): (motor.Tramo("s", "e", "g", 4, 5, 5, 0, 0),)},
+        flota={"g": 1},
+        plazas={"s": 8, "e": 4},
+        espera_carga_max_s={("CUL", 1): 50},
+        permitir_ultima_carga_parcial=False,
+        ventana=(0, 10_000),
+    )
+    # Cada carga sale al entrar la anterior en el horno, que tarda más que el viaje.
+    assert fines(res) == [400] * 4 + [500] * 4 + [600]
+
+
 def test_plaza_finita_bloquea_salida():
     res = simular_turnos(
         {"CUL": (paso("a", 10), paso("b", 10))},
@@ -108,3 +168,110 @@ def test_cola_finita_propaga_bloqueo_sin_rebasar_limite():
     assert res.terminadas["CUL"] == 5
     assert res.pico_cola_recurso["b"] <= 1
     assert res.bloqueo_s["a"] > 0
+
+
+def _al_almacen(carga):
+    """Cadena tras la única máquina: 2 s de toma, 5 de ida, 3 de depósito y 7 de vuelta."""
+    tramo = motor.Tramo("a:salida", "ALM-PT", "g", carga, 5, 7, 2, 3)
+    return {"cadenas": {("CUL", 1): (tramo,)}, "flota": {"g": 1}, "ventana": (0, 500)}
+
+
+def test_pieza_termina_al_llegar_al_almacen_y_la_ultima_carga_sale_parcial():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 5, 0)],
+        cortes_s=(45,),
+        permitir_ultima_carga_parcial=True,
+        **_al_almacen(4),
+    )
+    # La quinta se acaba a los 50 s y espera a que el medio vuelva, a los 57 s.
+    assert fines(res) == [50] * 4 + [67]
+    wip = colas_en(res, 45)["wip_etapas"]["CUL"]
+    assert wip["transporte_final"] == 4
+    assert wip["etapas"][0]["wip_total"] == 1
+    assert res.manutencion["piezas_transporte_final"] == 0
+
+
+def test_pieza_retenida_no_viaja_al_almacen_hasta_liberarse():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        auditorias={("CUL", 1): (motor.Auditoria("CMM", 100, 100, 1),)},
+        retencion_max={"CUL": 1},
+        cortes_s=(50, 115),
+        **_al_almacen(1),
+    )
+    retenida = colas_en(res, 50)["wip_etapas"]["CUL"]
+    assert retenida["retenidas_fin_linea"] == 1
+    assert retenida["transporte_final"] == 0
+    assert retenida["etapas"][0]["en_maquina_bloqueada"] == 1
+    assert colas_en(res, 115)["wip_etapas"]["CUL"]["transporte_final"] == 2
+    # El ensayo acaba a los 110 s; la segunda espera a que el medio vuelva.
+    assert fines(res) == [120, 137]
+    assert res.pico_retencion["CUL"] == 1
+
+
+def test_ultima_carga_parcial_al_almacen_espera_a_las_retenidas():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        auditorias={("CUL", 1): (motor.Auditoria("CMM", 1, 100, 1),)},
+        permitir_ultima_carga_parcial=True,
+        **_al_almacen(4),
+    )
+    # Los ensayos acaban a los 110 y 210 s: una sola carga, tras el segundo.
+    assert fines(res) == [220, 220]
+
+
+def test_vaciado_de_agosto_lleva_la_carga_parcial_al_almacen():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 6, 20)],
+        pausa_calendario=(50, 200),
+        permitir_ultima_carga_parcial=True,
+        **_al_almacen(4),
+    )
+    # Tres salen al empezar la pausa; las otras entran desde los 210 s.
+    assert fines(res) == [60] * 3 + [270] * 3
+    assert res.fin_vaciado_pausa_s == 67
+
+
+def _entrada_con_almacen(**opciones):
+    """Recepción de 10 s abastecida de dos en dos desde el almacén y máquina de 100 s."""
+    return simular_turnos(
+        {"CUL": (paso("rec", 10), paso("a", 100))},
+        {"rec": 1, "a": 1},
+        [motor.Llegadas("CUL", 8, 0)],
+        cadenas={
+            ("CUL", 0): (motor.Tramo("ALM", "rec:entrada", "g", 2, 5, 5, 0, 0),),
+            ("CUL", 1): (motor.Tramo("rec:salida", "a:entrada", "g", 2, 5, 5, 0, 0),),
+        },
+        flota={"g": 2},
+        plazas={"a:entrada": 2},
+        colas_horarias={("CUL", 0, 0): None},
+        ventana=(0, 5000),
+        cortes_s=(90,),
+        **opciones,
+    )
+
+
+def test_la_pieza_admitida_espera_en_el_almacen_hasta_que_se_lleva_a_recepcion():
+    res = _entrada_con_almacen()
+    # Los dos vehículos se llevan cuatro al empezar y las otras cuatro esperan.
+    assert res.cola_horaria[("CUL", 0, 0)][0] == 4
+    # Recepción empieza al llegar el vehículo a los 5 s y la máquina, 10 + 10 + 5 s después.
+    assert fines(res)[0] == 130
+    # Sin tope se comprueba todo aunque la máquina no lo absorba.
+    assert colas_en(res, 90)["wip_etapas"]["CUL"]["etapas"][0]["salidas"] == 8
+
+
+def test_el_tope_en_paso_deja_en_el_almacen_lo_que_la_linea_no_retira():
+    res = _entrada_con_almacen(tope_en_paso={("CUL", 0): 4})
+    etapas = colas_en(res, 90)["wip_etapas"]["CUL"]["etapas"]
+    # Dos piezas han llegado a la máquina, cuatro esperan salir de recepción y dos siguen en el almacén.
+    assert etapas[0]["salidas"] == 6
+    assert fines(res) == fines(_entrada_con_almacen())

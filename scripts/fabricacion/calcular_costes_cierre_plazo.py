@@ -21,7 +21,6 @@ import calcular_costes_mantenimiento as mant_mod
 import calcular_costes_preformas as pref_mod
 import comparar_refuerzo_mantenimiento as comp_mod
 import cuadrante_anual as cuad_mod
-import reparto as diseno
 import validar_plazo_reparto as plazo_mod
 
 DESTINO = cons.CARPETA_COSTES / "costes-cierre-plazo-v300000.json"
@@ -493,7 +492,7 @@ def _ocupacion_laboral_medida(e: dict, casos_sin_bajas: list[dict]) -> dict:
     """
     central = e["costes"]["laboral"]["totales_base_a0"]["central"]
     cig = central["directo_por_familia"]["ciguenal"]
-    puestos_cig = sum(e["op"]["plazo_reparto"]["dotacion"][g] for g in diseno.GRUPOS_CIG)
+    puestos_cig = sum(n for g, n in e["op"]["plazo_reparto"]["dotacion"].items() if g.startswith("CIG_"))
     nomina_cig = math.ceil(puestos_cig * cig["p_equivalente"] / cig["puestos_turno"])
     nomina_dir = _r2(
         central["subtotal_directo_planta"]["coste_anual_eur"]

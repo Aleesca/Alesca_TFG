@@ -26,7 +26,7 @@ void Motor::auditar(int familia, int id, int paso) {
     }
 }
 
-// Agrupa muestras en la bolsa y programa su viaje al laboratorio.
+// Agrupa muestras en la bolsa y pide su viaje al laboratorio.
 void Motor::despachar_muestras(bool forzar) {
     const size_t grupo = static_cast<size_t>(agrupacion_muestras);
     while (bolsa.size() >= grupo || (forzar && !bolsa.empty())) {
@@ -39,7 +39,7 @@ void Motor::despachar_muestras(bool forzar) {
         tiempo_traslado_lab += traslado_muestras;
         ++traslados_en_curso;
         if (traslado_muestras > 0.0)
-            programar_hito(ahora + traslado_muestras, LLEGADA, Accion::ENTREGAR_MUESTRAS, 0, traslado);
+            traslados_pendientes.push_back(traslado);
         else
             entregar_muestras(traslado);
     }
@@ -57,7 +57,8 @@ void Motor::encolar_lab(int auditoria, int ordinal) {
     pico_por_equipo[equipo] = std::max(pico_por_equipo[equipo], ++cola_por_equipo[equipo]);
 }
 
-// Asigna al técnico incidencias de la CMM o la petición más antigua con equipo libre.
+// Asigna al técnico incidencias de la CMM, la petición más antigua con equipo libre o, si no
+// hay, la recogida de otro grupo de muestras.
 void Motor::despachar_lab() {
     if (!equipo_ocupado[CMM]) {
         if (averia_cmm_pendiente > 0.0) {
@@ -75,7 +76,15 @@ void Motor::despachar_lab() {
     const auto peticion = std::find_if(cola_lab.begin(), cola_lab.end(), [&](const Muestra& m) {
         return !equipo_ocupado[auditorias[m.auditoria].equipo];
     });
-    if (peticion == cola_lab.end()) return;
+    if (peticion == cola_lab.end()) {
+        if (traslados_pendientes.empty()) return;
+        tecnico_ocupado = true;
+        trabajo_tecnico += traslado_muestras;
+        programar_hito(ahora + traslado_muestras, LLEGADA, Accion::ENTREGAR_MUESTRAS, 0,
+                       traslados_pendientes.front());
+        traslados_pendientes.pop_front();
+        return;
+    }
     const Muestra m = *peticion;
     cola_lab.erase(peticion);
     const Auditoria& a = auditorias[m.auditoria];
@@ -176,16 +185,17 @@ int Motor::retorno_de_calidad(int familia, int paso, const EnLote* piezas, size_
 // Aparta las piezas y programa su reingreso en el paso de destino.
 void Motor::poner_en_cuarentena(int retorno, vector<int> ids) {
     Retorno& r = retornos[retorno];
-    Familia& f = familias[r.familia];
-    for (int id : ids) {
-        f.retrabajadas.insert({id, r.paso_deteccion});
-        en_cuarentena += f.cuarentena.insert(id).second;
-    }
-    pico_cuarentena = std::max(pico_cuarentena, en_cuarentena);
+    for (int id : ids) familias[r.familia].retrabajadas.insert({id, r.paso_deteccion});
     r.piezas += static_cast<int>(ids.size());
-    programar(ahora + r.demora, LLEGADA, r.familia, ids.front(), r.paso_destino,
-              Accion::SALIR_DE_CUARENTENA, static_cast<int>(cuarentenas.size()));
-    cuarentenas.push_back({r.familia, r.paso_destino, std::move(ids)});
+    apartar(r.familia, r.paso_destino, r.demora, std::move(ids));
+}
+
+void Motor::apartar(int familia, int paso_destino, double demora, vector<int> ids) {
+    for (int id : ids) en_cuarentena += familias[familia].cuarentena.insert(id).second;
+    pico_cuarentena = std::max(pico_cuarentena, en_cuarentena);
+    programar(ahora + demora, LLEGADA, familia, ids.front(), paso_destino, Accion::SALIR_DE_CUARENTENA,
+              static_cast<int>(cuarentenas.size()));
+    cuarentenas.push_back({familia, paso_destino, std::move(ids)});
 }
 
 // Pone las piezas a la espera de sitio en la estación de destino.
@@ -195,28 +205,39 @@ void Motor::salir_de_cuarentena(int cuarentena) {
         return r.familia == c.familia && r.paso == c.paso;
     });
     if (destino == retrabajos.end()) destino = retrabajos.insert(destino, {c.familia, c.paso, {}});
-    destino->ids.insert(destino->ids.end(), c.ids.begin(), c.ids.end());
+    destino->grupos.push_back(c.ids);
     despachar_retrabajos();
 }
 
-// Reintroduce piezas tras cuarentena cuando la estación de destino admite carga.
+// Reintroduce piezas tras cuarentena cuando la estación de destino admite carga. Si trabaja por
+// lotes, el grupo apartado repite como lote propio, sin mezclarse con el que se está formando.
 void Motor::despachar_retrabajos() {
     for (Retrabajo& r : retrabajos) {
         Familia& f = familias[r.familia];
         Paso& p = f.ruta[r.paso];
         Recurso& recurso = recursos[p.recurso];
-        while (!r.ids.empty() && admite_recurso(recurso, 1)) {
-            const int id = r.ids.front();
-            r.ids.pop_front();
+        while (!r.grupos.empty()) {
+            vector<int>& ids = r.grupos.front();
+            const int n = p.piezas_ciclo > 1 ? static_cast<int>(ids.size()) : 1;
+            if (!admite_recurso(r.familia, r.paso, n)) break;
             revisar_vaciado();
-            f.cuarentena.erase(id);
-            --en_cuarentena;
-            ++p.entradas;
-            entrar_en_paso(r.familia, id, r.paso, ahora);
+            for (int i = 0; i < n; ++i) f.cuarentena.erase(ids[i]);
+            en_cuarentena -= n;
+            p.entradas += n;
+            if (p.piezas_ciclo > 1) {
+                vector<EnLote> lote;
+                for (int id : ids) lote.push_back({id, ahora});
+                recurso.esperando += n;
+                encolar_lote(r.familia, r.paso, std::move(lote));
+            } else {
+                entrar_en_paso(r.familia, ids.front(), r.paso, ahora);
+            }
             recurso.pico_cola = std::max(recurso.pico_cola, recurso.esperando);
+            ids.erase(ids.begin(), ids.begin() + n);
+            if (ids.empty()) r.grupos.pop_front();
         }
     }
-    std::erase_if(retrabajos, [](const Retrabajo& r) { return r.ids.empty(); });
+    std::erase_if(retrabajos, [](const Retrabajo& r) { return r.grupos.empty(); });
 }
 
 // El balance físico incluye desechos; la entrega conforme los excluye.

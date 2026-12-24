@@ -11,6 +11,7 @@ from itertools import pairwise
 from pathlib import Path
 
 import almacen_datos as datos
+import replantear_op_in as op_in
 from calcular_encaje_espacial_iu import build_aisle_graph_and_distances
 from catalogar_fases_atencion import leer_catalogo
 from contrastar_continuidad_fabricacion import (
@@ -48,11 +49,42 @@ DISPONIBILIDAD_TEC_BASE = 0.98
 COBERTURA = TOPE_OCUPACION_BASE * DISPONIBILIDAD_TEC_BASE
 MASA_TERMICA = {"G-06B", "G-07", "G-08"}
 CARGAS = {"bastidor_12": 12, "bandeja_4": 4, "cuna_no_abrasiva_4": 4, "cesta_36": 36}
+# Recorrido de cada familia, desde la entrada en la primera estación hasta ALM-PT. El lote aceptado al
+# descargar espera en ALM-ENT y cada pieza se comprueba en recepción al abastecer la línea.
+NODOS = {
+    "CUL": (("ALM-ENT", "REC-AL"), ("REC-AL", "CUL-01-BRUTO"), *TRAMOS["CUL"][1:], ("CUL-04", "ALM-PT")),
+    "TAP": (("ALM-ENT", "REC-AL"), ("REC-AL", "TAP-01"), *TRAMOS["TAP"][1:], ("TAP-04", "ALM-PT")),
+    "CIG": (("ALM-ENT", "OP-10"), ("OP-10", "WIP-CIG-1", "OP-20"), *TRAMOS["CIG"][1:], ("OP-140", "ALM-PT")),
+}
+# La matriz O-D mide estos tramos con la recepción antes de ALM-ENT: son los mismos viajes en otro orden.
+RECEPCION = {"L-02", "L-03B", "L-04", "L-05", "L-06"}
+# El portapiezas acompaña a la pieza: el que se vacía a la entrada de una máquina se llena a su salida.
+# Solo viaja vacío para cerrar su circuito, desde el flujo que lo deja hasta donde se vuelve a llenar, y
+# lo lleva el vehículo que entrega el último lleno. Lo sucio y lo lavado no comparten portapiezas.
+CIRCUITOS = {
+    "L-04": op_in.OP_IN,
+    "L-05": op_in.OP_IN,
+    "L-06": op_in.OP_IN,
+    "C-03": "CUL-01-CIERRES",
+    "C-04": "CUL-03",
+    "C-05": "CUL-04",
+    "T-03": "TAP-01",
+    "T-04": "TAP-03",
+    "T-05": "TAP-04",
+    "G-06A": "WIP-CIG-1",
+    "G-08": "WIP-CIG-2A",
+    "G-12": "OP-90",
+    "G-14": "OP-120",
+    "G-15": "OP-140",
+}
+# Portapiezas vacíos por viaje: bandejas y cunas encajadas en pilas de tres; bastidores y cestas, sueltos.
+PILA_VACIOS = {"bastidor_12": 1, "bandeja_4": 3, "cuna_no_abrasiva_4": 3, "cesta_36": 1}
 PARES_OD = {
-    "CUL": (("L-02", "L-04"), (), (), ("C-01", "C-02"), ("C-03",), ("C-04",)),
-    "TAP": (("L-02", "L-05"), ("T-01",), ("T-02", "T-03"), ("T-04",)),
+    "CUL": (("L-02",), ("L-04",), (), (), ("C-01", "C-02"), ("C-03",), ("C-04",), ("C-05",)),
+    "TAP": (("L-02",), ("L-05",), ("T-01",), ("T-02", "T-03"), ("T-04",), ("T-05",)),
     "CIG": (
-        ("L-03B", "L-06", "G-02"),
+        ("L-03B",),
+        ("L-06", "G-02"),
         ("G-03",),
         ("G-04",),
         ("G-05",),
@@ -63,6 +95,7 @@ PARES_OD = {
         ("G-11", "G-12"),
         ("G-13",),
         ("G-14",),
+        ("G-15",),
     ),
 }
 
@@ -268,7 +301,7 @@ def _parametros_layout(
     cadenas = {}
     demanda = dict.fromkeys(("Al", "Fe", "termico"), 0.0)
     for familia, enlaces in PARES_OD.items():
-        for paso, (nodos, ids) in enumerate(zip(TRAMOS[familia], enlaces, strict=True), 1):
+        for paso, (nodos, ids) in enumerate(zip(NODOS[familia], enlaces, strict=True)):
             if not ids:
                 continue
             cadena = []
@@ -281,7 +314,7 @@ def _parametros_layout(
                     "CUL-01" if nodo in ("CUL-01-BRUTO", "CUL-01-CIERRES") else nodo
                     for nodo in (origen, destino)
                 )
-                if extremos != extremos_matriz:
+                if identificador not in RECEPCION and extremos != extremos_matriz:
                     raise ValueError(
                         f"Extremos incompatibles con la matriz O-D en {identificador}"
                     )
@@ -296,19 +329,29 @@ def _parametros_layout(
                     if identificador in MASA_TERMICA
                     else "Fe"
                 )
-                carga = CARGAS[fila["unidad_transferencia"]]
+                portapiezas = fila["unidad_transferencia"]
+                carga = CARGAS[portapiezas]
                 if grupo == "termico":
-                    ida, retorno = dist_ida / VELOCIDAD_REF_M_S, dist_ret / VELOCIDAD_REF_M_S
+                    marcha_s = marcha_termico_s
                     recogida = deposito = MANIOBRA_S
                 else:
-                    ida, retorno = marcha_agv_s(dist_ida), marcha_agv_s(dist_ret)
+                    marcha_s = marcha_agv_s
                     recogida, deposito = RECOGIDA_AGV_S, DEPOSITO_AGV_S
+                ida, retorno = marcha_s(dist_ida), marcha_s(dist_ret)
+                if vacio := CIRCUITOS.get(identificador):
+                    con_vacio = recogida + marcha_s(distancia(destino, vacio)) + deposito
+                    if vacio == op_in.OP_IN:
+                        con_vacio += 2 * marcha_s(op_in.entrada_media_carril_m())
+                    if vacio != origen:
+                        con_vacio += marcha_s(distancia(vacio, origen))
+                    # Media por viaje: los vacíos se apilan y vuelven en uno de cada tantos.
+                    retorno += (con_vacio - retorno) / PILA_VACIOS[portapiezas]
                 demanda[grupo] += (ida + retorno + recogida + deposito) / (carga * intervalo)
                 cadena.append(
                     {
-                        "origen": f"{origen}:salida" if n == 0 else origen,
+                        "origen": f"{origen}:salida" if n == 0 and paso else origen,
                         "destino": f"{destino}:entrada"
-                        if n == len(ids) - 1
+                        if n == len(ids) - 1 and destino != "ALM-PT"
                         else destino,
                         "grupo": grupo,
                         "carga": carga,
@@ -325,6 +368,11 @@ def _parametros_layout(
         ("CUL", 3): distancias_cul01_m[2] / VELOCIDAD_REF_M_S,
     }
     return cadenas, demanda, traslados
+
+
+def marcha_termico_s(longitud_m: float) -> float:
+    """Segundos de un trayecto del eje térmico, a velocidad constante."""
+    return longitud_m / VELOCIDAD_REF_M_S
 
 
 def recorrido_agv_s(s_m: float, longitud_m: float, velocidad: float = VELOCIDAD_REF_M_S) -> float:
@@ -462,7 +510,7 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
                 f"{nombre}: quedan plazas ocupadas al vaciar la serie"
             )
         manutencion["tramos"] = {
-            f"{familia}/{paso}/{PARES_OD[familia][paso - 1][indice]}": estado
+            f"{familia}/{paso}/{PARES_OD[familia][paso][indice]}": estado
             for (familia, paso, indice), estado in manutencion["tramos"].items()
         }
         espera_personal = resultado.espera_personal_s
@@ -611,7 +659,7 @@ def calcular(
             f"{familia}/{paso}": [
                 dict(tramo, id_od=identificador)
                 for tramo, identificador in zip(
-                    cadena, PARES_OD[familia][paso - 1], strict=True
+                    cadena, PARES_OD[familia][paso], strict=True
                 )
             ]
             for (familia, paso), cadena in especificaciones.items()
@@ -622,12 +670,13 @@ def calcular(
     return {
         "estado": "contraste_manutencion_comercial_iu_5n_5n",
         "alcance": (
-            "Contraste con flota desde recepción hasta control final sobre "
+            "Contraste con flota desde ALM-ENT, pasando por recepción, hasta ALM-PT y con la vuelta de "
+            "los portapiezas vacíos al cerrar su circuito, sobre "
             "el parque comercial (116+OP-95, TAP-01 E1, 1 OP-20, 4 CUL-03, 4 GPM320, 3 OP-60/110, "
             "almacenes 5N/5N a 3,60 m, enfriamiento forzado de 60 min / 3.600 s, 4 plazas = 48 piezas en "
             "WIP-CIG-1, 3 plazas = 108 piezas en WIP-CIG-2B, dotación directa derivada por DES del parque "
             "comercial y traslados internos fijos de CUL-01). Sin posición dinámica de flota, "
-            "interferencias de cruce en pasillo, circuito de retorno de portapiezas, relevos ni auxiliares."
+            "interferencias de cruce en pasillo, relevos ni auxiliares."
         ),
         "condiciones_comunes": {
             "piezas_por_familia": piezas,
@@ -642,6 +691,8 @@ def calcular(
             "velocidad_m_s": VELOCIDAD_REF_M_S,
             "maniobra_s": {"termico": MANIOBRA_S, "recogida_agv": RECOGIDA_AGV_S, "deposito_agv": DEPOSITO_AGV_S},
             "aceleracion_agv_m_s2": ACELERACION_AGV_M_S2,
+            "circuitos_portapiezas_vacios": CIRCUITOS,
+            "portapiezas_vacios_por_viaje": PILA_VACIOS,
             "cobertura_para_dotar": COBERTURA,
             "enfriamiento_base_s": planta.ENFRIAMIENTO_BASE_S,
             "wip_plazas_y_piezas_por_plaza": WIP_COM,

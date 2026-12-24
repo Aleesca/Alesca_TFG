@@ -284,6 +284,19 @@ def mutation():
         yield db
 
 
+def _replace_snapshot(temporary):
+    """Sustituye la copia; Windows lo impide mientras otro programa la tenga abierta (Git, antivirus o Drive)."""
+    deadline = time.monotonic() + 30
+    while True:
+        try:
+            os.replace(temporary, SNAPSHOT)
+            return
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.05)
+
+
 def _publish(db, expected_signature=None):
     """Publica solo una copia completa; nunca sincroniza una base abierta."""
     SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
@@ -303,7 +316,7 @@ def _publish(db, expected_signature=None):
         with os.fdopen(handle, "wb") as output:
             with (
                 gzip.GzipFile(
-                    fileobj=output, mode="wb", filename="", mtime=0
+                    fileobj=output, mode="wb", filename="", mtime=0, compresslevel=6
                 ) as packed,
                 backup_path.open("rb") as source,
             ):
@@ -320,7 +333,7 @@ def _publish(db, expected_signature=None):
             raise RuntimeError("La copia portable cambió durante la publicación")
         target = database_path()
         _validated.pop(str(target), None)
-        os.replace(temporary, SNAPSHOT)
+        _replace_snapshot(temporary)
         target.with_suffix(".sha256").write_text(digest)
     finally:
         if temporary is not None:

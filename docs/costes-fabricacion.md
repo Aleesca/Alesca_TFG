@@ -606,7 +606,7 @@ siguientes son del registro de cierre salvo que se indique otro.
 El intervalo de `cierre_cov4_base` está en
 `/puente_desde_base_307/cierre_cov4_intervalo` (extremos de escenario sin
 cobertura estadística ni probabilidad asignada). El plazo se cumplía en las
-trayectorias sin bajas del calendario de oleadas y en el
+trayectorias sin bajas del calendario de oleadas y se cumple, también sin bajas, en el
 [contraste vigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 con cobertura continua. La
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)
@@ -686,7 +686,7 @@ traslado se imputa a `comun_planta`.
   vial según CAD (`patio_oeste_y_vial_pci_cad_orientativo`), que no se añade sin
   recalcular la unión con la urbanización de `4.1`.
 - **Ocupación directa medida.** `/ocupacion_laboral_medida` reparte la nómina
-  directa de la base medida, con el reparto `4+2` anterior al `4+3` adoptado,
+  directa de la base medida, con el reparto anterior, de `15` puestos en cigüeñal frente a los `16` adoptados,
   entre trabajo manual, marchas, pausas y disponibilidad en los casos sin bajas
   de `cov4`, con relevo de `CUL-03`, cuatro zonas de cigüeñal y buffers finitos.
   El tiempo manual incluye el reglaje automático cuando el DES lo modela como
@@ -992,8 +992,8 @@ o tripulado con limpieza propia o externa.
 
 **Referencia presupuestaria cerrada.** Con transporte horizontal automatizado
 común con reserva física `N+1`, retráctiles de almacén tripuladas (`4` activas y
-`1` de reserva física, relevo compartido), tres conductores residuales, reparto
-`4+3` en cigüeñal y limpieza externa, la estimación parcial cerrada en P08 está
+`1` de reserva física, relevo compartido), tres conductores residuales, `16`
+puestos en cigüeñal y limpieza externa, la estimación parcial cerrada en P08 está
 en `/casos/almacen_tripulado_externa` (claves `total_eur_ano` y
 `plantilla_propia`). Los tres conductores residuales, necesarios por el
 [intercambio de vacíos en los muelles](dimensionado-plantilla.md#dos-frente-a-tres-conductores),
@@ -1052,7 +1052,7 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
 **Alcance explícito de costes (qué entra, qué es informativo y qué queda fuera sin coste cero).**
 
 - *Incluido en el total P08:* preformas con cupos de cierre, laboral de taller
-  (`cov4`, con reparto `4+3` en cigüeñal), relevistas de pausa, `10`
+  (`cov4`, con `16` puestos en cigüeñal), relevistas de pausa, `10`
   mandos/turno, ingeniería base, servicios diurnos y limpieza externa, energía
   parcial, fábrica/maquinaria/estanterías/flota común, las `5` retráctiles
   tripuladas, mantenimiento externo/consumibles y

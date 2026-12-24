@@ -1,7 +1,7 @@
 """Personal de cigüeñal: recorridos enteros, repartos 4+2, 3+3 y 4+3, bajas y relevos.
 
-Los repartos se nombran como personas en ``OP-20/60/110`` + ``OP-30–50/100``. El ensayo compara los
-tres con ``4+2`` de partida, sea cual sea el de ``reparto``, y no lo cambia.
+Los repartos se nombran como personas en ``OP-20/60/110`` + ``OP-90/100``: el elegido (``4+2``), el
+mismo número de personas y una más. El ensayo no cambia el de ``reparto``.
 
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_personal_ciguenal.py
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_personal_ciguenal.py --bajas
@@ -32,22 +32,20 @@ from simulador import planta
 DESTINO = prog.PERSONAL_CIGUENAL
 PIEZAS = 36_000
 VENTANA_H = (ensayo.VENTANA_INICIO_H, 576)
-ZONA_20, ZONA_30 = "CIG_OP20_60_110", "CIG_OP30_50_100"
-ZONAS = (ZONA_20, ZONA_30)
-PARTIDA = (4, 2)
-PROPUESTO = (3, 3)
-MATRIZ = (PARTIDA, PROPUESTO, (4, 3))
+ZONAS = prog.CEDENTES_CIG
+ELEGIDO = tuple(diseno.DOTACION[g] for g in ZONAS)
+MATRIZ = (ELEGIDO, (3, 3), (4, 3))
 RESTO_CIG = tuple(g for g in diseno.GRUPOS_CIG if g not in ZONAS)
-GRUPO_COMUN = "cig_op20_60_110_op30_50_100"
 
 
 def recorridos(modo):
-    """``media`` es el modelo vigente; ``entera_sin_desagregar`` dobla su matriz tal cual."""
+    """``entera`` es la planta elegida; ``media`` es el antecedente y
+    ``entera_sin_desagregar`` dobla su matriz tal cual."""
+    if modo == "entera":
+        return planta.recorridos_enteros()
     base = datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos")
     if modo == "media":
         return base
-    if modo == "entera":
-        return fase2.recorridos_enteros(base, "planta")
     return {
         **base,
         "distancias_entre_recursos_m": {
@@ -57,7 +55,7 @@ def recorridos(modo):
     }
 
 
-def _caso(zonas=PARTIDA, *, tornos=1, distancia="entera", **resto):
+def _caso(zonas=ELEGIDO, *, tornos=1, distancia="entera", **resto):
     """Configuración de un caso; ``resto`` cambia la dotación de otras zonas."""
     return {
         "dotacion": {**diseno.DOTACION, **dict(zip(ZONAS, zonas, strict=True)), **resto},
@@ -75,8 +73,11 @@ def clave_baja(zonas, bajas):
 
 
 def bajas_ensayadas(zonas):
+    """Las que dejan a alguien en cada zona; con una vacía no hay caudal que medir."""
     with reparto(zonas):
-        return prog.bajas_ensayadas_cig()
+        return [
+            b for b in prog.bajas_ensayadas_cig() if all(n < diseno.DOTACION[g] for g, n in b.items())
+        ]
 
 
 def casos():
@@ -93,7 +94,7 @@ def casos():
                 tuple(n - b.get(g, 0) for g, n in zip(ZONAS, z, strict=True)),
                 **{g: diseno.DOTACION[g] - b.get(g, 0) for g in RESTO_CIG},
             )
-            for z in (PARTIDA, PROPUESTO)
+            for z in MATRIZ
             for b in bajas_ensayadas(z)
         },
     }
@@ -101,7 +102,10 @@ def casos():
 
 def _replica(caso, semilla):
     _, familias = ensayo._correr_replica(
-        ("personal", caso["dotacion"], diseno.ZONA_POR_RECURSO, PIEZAS, semilla, VENTANA_H),
+        semilla,
+        PIEZAS,
+        VENTANA_H,
+        dotacion=caso["dotacion"],
         parque_extra={fase2.OP20: caso["tornos"] - 1} if caso["tornos"] > 1 else None,
         desplazamientos=recorridos(caso["distancia"]),
     )
@@ -184,7 +188,7 @@ def reparto(zonas):
 def cuadrante_titulares():
     """Cuadrante nominativo de titulares y su ausencia, con la nómina de los puestos de cigüeñal.
 
-    Dentro de ``reparto`` cuenta los puestos de ese reparto: 15 en ``4+2`` y ``3+3``, 16 en ``4+3``.
+    Dentro de ``reparto`` cuenta los puestos de ese reparto.
     """
     escenarios, _ = cuadrante._calcular_escenarios(
         datos.load(cuadrante.COSTES_LABORAL), datos.load(cuadrante.VALIDACION_SUP08)
@@ -201,46 +205,9 @@ def cuadrante_titulares():
     return cuadrante._nominativo(caso, prog.construir_calendario_anual_2025()), caso["ausencia"]
 
 
-def _con_tercer_relevista(caso, habilitacion):
-    """Conserva los tres relevistas por turno de las dos zonas y su nómina de partida.
-
-    Con ternas completas bastan dos. El tercero queda libre: habilitado en ambas zonas los
-    tres forman un grupo; si no, solo refuerza ``OP-20/60/110``.
-    """
-    grupos = dict(caso["grupos"])
-    if habilitacion == "ambas":
-        # Tres puestos de relevista: misma nómina y mismo cuadrante que OP-10/120/130/140.
-        for z in ZONAS:
-            del grupos[z.lower()]
-        grupos[GRUPO_COMUN] = {**grupos["cig_op10_120_130_140"], "titulares_por_turno": 6}
-    elif habilitacion == "op20":
-        # Dos puestos, como en mantenimiento.
-        dos = grupos["mantenimiento_multiespecialidad"]
-        grupos[ZONA_20.lower()] = {
-            **grupos[ZONA_20.lower()],
-            **{k: dos[k] for k in ("relevistas_por_turno", "nomina_reserva_ausencias")},
-        }
-    return {**caso, "grupos": grupos}
-
-
-ESCENARIOS = {
-    # clave: (reparto, zonas que ceden, habilitación del tercer relevista, exige competencia térmica)
-    "4+2_sin_exigir_termica": (PARTIDA, (ZONA_20,), None, False),
-    "4+2": (PARTIDA, (ZONA_20,), None, True),
-    "3+3_sin_ceder_op30": (PROPUESTO, (ZONA_20,), None, True),
-    "3+3_dos_relevistas": (PROPUESTO, ZONAS, None, True),
-    "3+3_tercero_solo_op20": (PROPUESTO, ZONAS, "op20", True),
-    "3+3_tercero_ambas_zonas": (PROPUESTO, ZONAS, "ambas", True),
-    "4+3": ((4, 3), ZONAS, None, True),
-}
-ZONAS_TERCERO = {None: (), "op20": (ZONA_20,), "ambas": ZONAS}
-GRUPO_TERCERO = {"op20": ZONA_20.lower(), "ambas": GRUPO_COMUN}
-
-
 def bajas_y_relevos(tarea):
-    """Bajas, cesiones y huecos de relevo de un escenario, con el sorteo de los relevistas vigentes."""
-    clave, caudales = tarea
-    zonas, cedentes, habilitacion, termica = ESCENARIOS[clave]
+    """Bajas, cesiones y huecos de relevo de un reparto, con el sorteo de los relevistas vigentes."""
+    zonas, termica, caudales = tarea
     ausencias = ensayo_ausencias(zonas, caudales)
     cuenta = Counter()
 
@@ -248,56 +215,39 @@ def bajas_y_relevos(tarea):
         k = diseno.clave_bajas({g: faltan.get(g, 0) for g in grupos})
         return ausencias["casos"].get(k, {}).get("sostiene_admision", False)
 
-    def observar(_dia, _turno, _caidos, huecos, fila):
-        sin, con = fila["bajas_sin_polivalencia"], fila["bajas_con_polivalencia"]
-        huecos = dict(huecos)
-        libre = False
-        if habilitacion:
-            # Quien sobra cubre primero la falta de otro relevista de su grupo.
-            grupo = GRUPO_TERCERO[habilitacion]
-            libre = huecos[grupo] == 0
-            huecos[grupo] = max(0, huecos[grupo] - 1)
-        hueco_zonas = any(huecos.get(g, 0) for g in (*(z.lower() for z in ZONAS), GRUPO_COMUN))
-        cig = sostiene(con, diseno.GRUPOS_CIG)
-        al = sostiene(con, diseno.GRUPOS_AL)
-        apoyo = not cig and libre and any(
-            con.get(z, 0) and sostiene({**con, z: con[z] - 1}, diseno.GRUPOS_CIG)
-            for z in ZONAS_TERCERO[habilitacion]
-        )
-        cuenta.update({
-            "baja_titular_en_las_dos_zonas": any(sin.get(z) for z in ZONAS),
-            "cesion_en_ciguenal": any(sin.get(g, 0) != con.get(g, 0) for g in diseno.GRUPOS_CIG),
-            "ciguenal_sin_admision_sin_cesiones": not sostiene(sin, diseno.GRUPOS_CIG),
-            "ciguenal_sin_admision_con_cesiones": not cig,
-            "ciguenal_sin_admision_con_tercer_relevista": not (cig or apoyo),
-            "planta_sin_admision_con_cesiones": not (cig and al),
-            "planta_sin_admision_con_tercer_relevista": not ((cig or apoyo) and al),
-            "tercer_relevista_cubre_titular": apoyo,
-            "hueco_de_relevo_en_las_dos_zonas": hueco_zonas,
-            "hueco_de_relevo_en_algun_grupo": any(huecos.values()),
-        })
+    with reparto(zonas):
+        relevo = {rel.grupo_relevo(z) for z in ZONAS}
 
-    with reparto(zonas), patch.dict(rel.SERVIDOS, {GRUPO_COMUN: set(ZONAS)}):
-        caso = _con_tercer_relevista(rel.calcular(), habilitacion)
+        def observar(_dia, _turno, _caidos, huecos, fila):
+            sin, con = fila["bajas_sin_polivalencia"], fila["bajas_con_polivalencia"]
+            cig = sostiene(con, diseno.GRUPOS_CIG)
+            cuenta.update({
+                "baja_titular_en_las_dos_zonas": any(sin.get(z) for z in ZONAS),
+                "cesion_en_ciguenal": any(sin.get(g, 0) != con.get(g, 0) for g in diseno.GRUPOS_CIG),
+                "ciguenal_sin_admision_sin_cesiones": not sostiene(sin, diseno.GRUPOS_CIG),
+                "ciguenal_sin_admision_con_cesiones": not cig,
+                "planta_sin_admision_con_cesiones": not (cig and sostiene(con, diseno.GRUPOS_AL)),
+                "hueco_de_relevo_en_las_dos_zonas": any(huecos.get(g, 0) for g in relevo),
+                "hueco_de_relevo_en_algun_grupo": any(huecos.values()),
+            })
+
+        caso = rel.calcular()
         resultado = rel.bajas_relevistas(
             caso,
             observador=observar,
-            cesiones=prog.preparar_cesiones(ausencias, cedentes=cedentes, exigir_termica=termica),
+            cesiones=prog.preparar_cesiones(ausencias, exigir_termica=termica),
             titulares=cuadrante_titulares()[0],
         )
     turnos = resultado["replicas"] * prog.construir_calendario_anual_2025()["turnos_anuales"]
-    grupos = {
-        n: g for n, g in caso["grupos"].items() if n in (*(z.lower() for z in ZONAS), GRUPO_COMUN)
-    }
-    return clave, {
+    return nombre(zonas) + ("" if termica else "_sin_exigir_termica"), {
         "personas_por_zona": dict(zip(ZONAS, zonas, strict=True)),
-        "zonas_que_ceden": list(cedentes),
         "exige_competencia_termica": termica,
-        "tercer_relevista_habilitado_en": list(ZONAS_TERCERO[habilitacion]),
         "relevistas_por_turno": sum(g["relevistas_por_turno"] for g in caso["grupos"].values()),
-        "relevistas_por_turno_en_las_dos_zonas": sum(g["relevistas_por_turno"] for g in grupos.values()),
+        "relevistas_por_turno_en_las_dos_zonas": sum(
+            caso["grupos"][g]["relevistas_por_turno"] for g in relevo
+        ),
         "nomina_relevistas_en_las_dos_zonas": sum(
-            g["nomina_reserva_ausencias"]["personas_nomina"] for g in grupos.values()
+            caso["grupos"][g]["nomina_reserva_ausencias"]["personas_nomina"] for g in relevo
         ),
         "tolerancia_individual_bajas": {
             g: ausencias["tolerancia_individual_bajas"][g] for g in diseno.GRUPOS_CIG
@@ -324,14 +274,17 @@ def main():
                     "cadencia_entrada_saturada_pz_h": ensayo.CADENCIA_ENTRADA,
                     "ventana_evaluacion_h": list(VENTANA_H),
                     "semillas": list(ensayo.SEMILLAS),
-                    "disponibilidad_maquinas": 0.98,
+                    "disponibilidad_maquinas": fiab.A_T_NOMINAL,
                     "bajas_aluminio": f"{prog.ENSAYO_AUSENCIAS}#/casos",
                 },
                 "caudales": caudales(pool),
             }
             datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
         informe["contraste_recorridos"] = contraste_recorridos(informe["caudales"]["recorridos"])
-        tareas = [(c, informe["caudales"]) for c in ESCENARIOS]
+        tareas = [
+            (z, termica, informe["caudales"])
+            for z, termica in ((ELEGIDO, False), *((z, True) for z in MATRIZ))
+        ]
         informe["bajas_y_relevos"] = dict(pool.map(bajas_y_relevos, tareas))
     datos.save(DESTINO, informe, ensure_ascii=False, indent=2)
     print(informe["contraste_recorridos"], flush=True)

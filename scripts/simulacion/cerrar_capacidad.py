@@ -10,14 +10,15 @@ import json
 import math
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from datetime import date
 
 import almacen_datos as datos
 import distribucion_elegida
 import modelo_rechazo_produccion as rechazo
 import piloto_integrado as piloto
 from contrastar_disponibilidad_estocastica import RECURSOS_MANUALES
-from programacion_turnos import construir_calendario_anual_2025
+from programacion_turnos import (
+    calendario_con_agosto as _calendario_anual,  # noqa: F401 - lo leen los ensayos
+)
 from simulacion_determinista import simulacion_determinista as det
 from simulador import planta
 from simulador.motor import Politica
@@ -124,10 +125,12 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
                 cargas["laboratorio", auditoria.equipo][f] += (
                     auditoria.equipo_s / auditoria.cada
                 )
-            for tramo in opciones["cadenas"].get((f, i), ()):
-                cargas["manutencion", tramo.grupo][f] += (
-                    tramo.recogida_s + tramo.ida_s + tramo.deposito_s + tramo.retorno_s
-                ) / tramo.carga
+
+    for (f, _), cadena in opciones["cadenas"].items():
+        for tramo in cadena:
+            cargas["manutencion", tramo.grupo][f] += (
+                tramo.recogida_s + tramo.ida_s + tramo.deposito_s + tramo.retorno_s
+            ) / tramo.carga
 
     objetivo = 3600 / takt
     unidades_por_tipo = {
@@ -189,49 +192,6 @@ def _arranque_y_vaciado(argumentos):
     return {"arranque_y_vaciado": resultado["arranque_y_vaciado"]}
 
 
-def _calendario_anual():
-    """Construye los hitos reales del calendario Tarancón 2025 (pre/agosto/post)."""
-    cal = construir_calendario_anual_2025()
-    dias = [date.fromisoformat(iso) for iso in cal["fechas_abiertas"]]
-    pre_agosto = sum(1 for d in dias if d < date(2025, 8, 1))
-    post_agosto = sum(1 for d in dias if d >= date(2025, 8, 22))
-    dias_agosto = (date(2025, 8, 22) - date(2025, 8, 1)).days
-    if pre_agosto + post_agosto != len(dias):
-        raise ValueError(
-            "El calendario contiene días productivos dentro del cierre de agosto"
-        )
-    h_pre = float(pre_agosto * 24)
-    h_agosto = float(dias_agosto * 24)
-    h_post = float(post_agosto * 24)
-    return {
-        "dias_productivos_anuales": len(dias),
-        "dias_pre_agosto": pre_agosto,
-        "dias_cierre_agosto": dias_agosto,
-        "dias_post_agosto": post_agosto,
-        "horas_pre_agosto": h_pre,
-        "horas_cierre_agosto": h_agosto,
-        "horas_post_agosto": h_post,
-        "corte_civil_h": h_pre + h_agosto + h_post,
-        "pausa_calendario_s": (h_pre * 3600.0, (h_pre + h_agosto) * 3600.0),
-    }
-
-
-def _coberturas_mantenimiento():
-    """Cobertura de turno actual y horas de preventivo, desde cobertura-turno."""
-    mant = datos.load(planta.COBERTURA_TURNO, pointer="/mantenimiento")
-    prev_lv_h = float(mant["plan_preventivo_estimado"]["horas_lv_anuales"])
-    espec = {"mec": 1, "elec": 1, "poli": 1}
-    return {
-        "prev_lv_h": prev_lv_h,
-        "cov3_prev_interno": {
-            "especialidades": espec,
-            "reparto_mec": 0.70,
-            "preventivo_lv_h": prev_lv_h,
-            "bloques_turno": 4,
-        },
-    }
-
-
 def calcular():
     """Balance anual con la pérdida de transición nominal y cota estática del parque."""
     entradas = planta.entradas()
@@ -253,7 +213,7 @@ def calcular():
     return {
         "configuracion": {
             "layout": distribucion_elegida.identificador(),
-            "modelo_piloto": "integrado_39_2_6_enlaces_qtap_6_bast_lab_lote4",
+            "modelo_piloto": "integrado_6_enlaces_qtap_6_bast_lab_lote4",
             "dotacion": opciones["dotacion"],
             "takt_s": takt,
             "cadencia_nominal_pz_h": 3600 / takt,

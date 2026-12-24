@@ -1,18 +1,14 @@
 """Campaña de fiabilidad del plazo anual con cobertura continua.
 
-Ejecuta los tres planos declarados en la validación nominal 95 % / 95 %:
-- Plano 0: verificación de sincronización aleatoria y emparejamiento entre
-  ocho oleadas y cobertura continua.
+Ejecuta los tres bloques declarados en la validación nominal 95 % / 95 %:
 - Bloque A: 59 semillas consecutivas predeclaradas (20263001–20263059),
-  54,5 pz/h, cov4, reparto mecánico 100 % y bajas independientes.
-- Bloque B: diagnóstico dirigido de cola (peores históricas fuera del
-  Bloque A y contraste 70 % vs 100 % en las 5 peores del Bloque A),
-  estrictamente separado de las cotas del Bloque A.
+  54,5 pz/h, cov4, disponibilidad base, averías 70/30 y bajas independientes.
+- Bloque B: diagnóstico dirigido de cola (las 5 peores del Bloque A con
+  todas las averías mecánicas), estrictamente separado de las cotas del
+  Bloque A.
 - Bloque C: referencia a escenarios estructurales ya evaluados y búsqueda
   numérica de valores de equilibrio (A_T, CV y eta) sobre la semilla crítica
   del Bloque A.
-
-No modifica TFG_Memoria/ ni sobrescribe registros históricos congelados.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py --nivel0
@@ -42,7 +38,6 @@ import almacen_datos as datos
 import cuadrante_anual as cuadrante
 import dimensionar_ajuste_minimo as ajuste
 import distribucion_elegida
-import ensayar_capacidad_reparto as ensayo
 import modelo_rechazo_produccion as rechazo
 import piloto_integrado as piloto
 import programacion_turnos as prog
@@ -53,8 +48,6 @@ from simulador import planta
 from simulador.motor import MAX_CV, MAX_FALLOS_POR_UNIDAD
 
 DESTINO = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua.json"
-DESTINO_HISTORICO = "data/fabricacion/resultados/fiabilidad-plazo.json"
-DESTINO_COMPARACION = "data/fabricacion/resultados/comparacion-cobertura-plazo.json"
 DESTINO_AUSENCIAS = "data/fabricacion/resultados/plazo-ausencias.json"
 DESTINO_REPOSICION = "data/fabricacion/resultados/reposicion-cobertura-continua.json"
 DESTINO_NIVEL0 = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-nivel0.json"
@@ -62,26 +55,23 @@ DESTINO_NIVEL0 = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continu
 SEMILLA_INICIAL = 20263001
 N_SEMILLAS_BLOQUE_A = 59
 SEMILLAS_BLOQUE_A = tuple(range(SEMILLA_INICIAL, SEMILLA_INICIAL + N_SEMILLAS_BLOQUE_A))
-TOP_PEORES_HISTORICAS = 10
-TOP_PEORES_BLOQUE_A_R70 = 5
+TOP_PEORES_BLOQUE_A = 5
 
-REPARTO_NOMINAL = 1.00
-REPARTO_CONTRASTE = 0.70
+REPARTO_BASE = 0.70
+REPARTO_CONTRASTE = 1.00
 MANTENIMIENTO = "cov4"
 
 ALPHA_CONFIANZA = 0.05
 FIABILIDAD_OBJETIVO = 0.95
 UMBRAL_CIERRE_MARGEN_H = 5.0
 
-A_T_NOMINAL = float(piloto.CASOS_ALEATORIOS[1]["disponibilidad_objetivo"])
-MTTR_NOMINAL_S = float(piloto.CASOS_ALEATORIOS[1]["mttr_s"])
-CV_NOMINAL = float(piloto.CASOS_ALEATORIOS[1]["cv_proceso"])
+A_T_NOMINAL = float(piloto.CASO_BASE["disponibilidad_objetivo"])
+MTTR_NOMINAL_S = float(piloto.CASO_BASE["mttr_s"])
+CV_NOMINAL = float(piloto.CASO_BASE["cv_proceso"])
 ETA_NOMINAL = float(rechazo.calcular()["calidad_estimada"])
 BUENAS_OBJETIVO = int(ajuste.cierre.BUENAS)
 
 ECDF_UMBRALES_H = (0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 48, 50, 52, 54)
-# Los deltas pareados pueden ser negativos: rejilla con signo para no colapsarlos en <= 0.
-DELTA_ECDF_UMBRALES_H = (-20, -10, -5, 0, 2, 5, 10, 15, 20, 30)
 TOL_MARGEN_EQUILIBRIO_H = 0.5
 TOL_AT_EQUILIBRIO = 0.0005
 TOL_CV_EQUILIBRIO = 0.02
@@ -151,58 +141,6 @@ def resumen_distribucion(
     }
 
 
-def _rangos_medios(valores: np.ndarray) -> np.ndarray:
-    """Rangos 1..n con promedio para empates."""
-    orden = np.argsort(valores, kind="mergesort")
-    ordenado = valores[orden]
-    rangos = np.empty(len(valores), dtype=float)
-    i = 0
-    while i < len(valores):
-        j = i + 1
-        while j < len(valores) and ordenado[j] == ordenado[i]:
-            j += 1
-        rango_medio = 0.5 * (i + j - 1) + 1.0
-        rangos[orden[i:j]] = rango_medio
-        i = j
-    return rangos
-
-
-def correlaciones_pareadas(xs: Sequence[float], ys: Sequence[float]) -> dict:
-    """Correlación de Pearson y Spearman entre dos series emparejadas."""
-    x = np.asarray(xs, dtype=float)
-    y = np.asarray(ys, dtype=float)
-    if x.size != y.size or x.size < 2:
-        raise ValueError("Se requieren dos series del mismo tamaño >= 2")
-    pearson = (
-        0.0
-        if np.std(x) == 0.0 or np.std(y) == 0.0
-        else float(np.corrcoef(x, y)[0, 1])
-    )
-    rx = _rangos_medios(x)
-    ry = _rangos_medios(y)
-    spearman = (
-        0.0
-        if np.std(rx) == 0.0 or np.std(ry) == 0.0
-        else float(np.corrcoef(rx, ry)[0, 1])
-    )
-    return {"pearson": pearson, "spearman": spearman}
-
-
-def ks_dos_muestras(a: Sequence[float], b: Sequence[float]) -> dict:
-    """Distancia KS exacta entre las ECDF de dos muestras y primer valor donde se alcanza."""
-    x = np.sort(np.asarray(a, dtype=float))
-    y = np.sort(np.asarray(b, dtype=float))
-    if x.size == 0 or y.size == 0:
-        raise ValueError("Se requieren dos muestras no vacías")
-    puntos = np.union1d(x, y)
-    cx = np.searchsorted(x, puntos, side="right").astype(np.int64)
-    cy = np.searchsorted(y, puntos, side="right").astype(np.int64)
-    # Comparación exacta en enteros para que el redondeo flotante no altere el primer máximo.
-    num = np.abs(cx * y.size - cy * x.size)
-    i = int(np.argmax(num))
-    return {"d_max": float(num[i] / (x.size * y.size)), "en_valor_h": float(puntos[i])}
-
-
 def evaluar_regla_decision(
     bloque_a: dict,
     bloque_b: dict,
@@ -211,9 +149,7 @@ def evaluar_regla_decision(
     """Aplica la regla predeclarada sin mezclar Bloque B en cotas de Bloque A."""
     k_a = int(bloque_a["incumplimientos"])
     min_a = float(bloque_a["distribucion_margen_h"]["min"])
-    b1_inc = sum(1 for v in bloque_b.get("peores_historicas_fuera_a", {}).values() if not v["cumple"])
-    b2_inc = sum(1 for v in bloque_b.get("contraste_r70_peores_a", {}).values() if not v["cumple"])
-    b_inc = b1_inc + b2_inc
+    b_inc = sum(1 for v in bloque_b["contraste_reparto_peores_a"].values() if not v["cumple"])
     if k_a >= 1:
         estado = "incumplimiento"
         motivo = f"Bloque A registró {k_a} incumplimiento(s); no se amplía automáticamente a 299 semillas."
@@ -240,8 +176,7 @@ def evaluar_regla_decision(
         "umbral_margen_h": umbral_h,
         "bloque_a_incumplimientos": k_a,
         "bloque_a_margen_minimo_h": min_a,
-        "bloque_b_incumplimientos_b1": b1_inc,
-        "bloque_b_incumplimientos_b2": b2_inc,
+        "bloque_b_incumplimientos": b_inc,
         "motivo": motivo,
     }
 
@@ -287,11 +222,10 @@ def equivalencia_p_u_desde_cupo(
 
 def construir_resumen_bloque_a(
     casos_a: dict[str, dict],
-    hist_casos: dict[str, dict],
     semillas: Sequence[int] = SEMILLAS_BLOQUE_A,
-    reparto: float = REPARTO_NOMINAL,
+    reparto: float = REPARTO_BASE,
 ) -> dict:
-    """Calcula cotas y contrastes pareados usando EXCLUSIVAMENTE el Bloque A."""
+    """Calcula las cotas usando EXCLUSIVAMENTE el Bloque A."""
     esperadas = {plazo.clave_caso(reparto, s, True) for s in semillas}
     if set(casos_a) != esperadas:
         faltan = sorted(esperadas - set(casos_a))
@@ -315,20 +249,6 @@ def construir_resumen_bloque_a(
     if regimenes != ["cobertura_continua"]:
         raise RuntimeError(f"Se esperaba solo cobertura_continua, obtenido {regimenes}")
 
-    hist_59 = [hist_casos[plazo.clave_caso(reparto, s, True)]["margen_h"] for s in semillas]
-    hist_299 = [c["margen_h"] for c in hist_casos.values()]
-    deltas = [m_c - m_h for m_c, m_h in zip(margenes, hist_59, strict=True)]
-    deltas_dist = resumen_distribucion(deltas, DELTA_ECDF_UMBRALES_H)
-    dist_hist_59 = resumen_distribucion(hist_59)
-    dist_hist_299 = resumen_distribucion(hist_299)
-    ks_59 = max(
-        abs(dist["ecdf_prob_le_umbral_h"][k_u] - dist_hist_59["ecdf_prob_le_umbral_h"][k_u])
-        for k_u in dist["ecdf_prob_le_umbral_h"]
-    )
-    ks_299 = max(
-        abs(dist["ecdf_prob_le_umbral_h"][k_u] - dist_hist_299["ecdf_prob_le_umbral_h"][k_u])
-        for k_u in dist["ecdf_prob_le_umbral_h"]
-    )
     no_caben_alm_ent = [s for s, c in ordenadas if not c["cabe_alm_ent"]]
     max_alm_ent = max(c["espera_alm_ent_max"] for _, c in ordenadas)
     max_cul02 = max(c["cola_cul02_max"] for _, c in ordenadas)
@@ -358,19 +278,6 @@ def construir_resumen_bloque_a(
             "cola_cul02_max_piezas": max_cul02,
             "espera_mantenimiento_max_h": max_espera_mant,
         },
-        "contraste_pareado_vs_historico_59": {
-            "delta_margen_h": deltas_dist,
-            "fraccion_delta_positivo": float(np.mean(np.asarray(deltas) > 0.0)),
-            "correlacion": correlaciones_pareadas(margenes, hist_59),
-            "historico_59_distribucion_margen_h": dist_hist_59,
-            "dif_max_ecdf_umbrales": ks_59,
-            "ks_exacto_vs_hist_59": ks_dos_muestras(margenes, hist_59),
-        },
-        "contraste_ecdf_vs_historico_299": {
-            "historico_299_distribucion_margen_h": dist_hist_299,
-            "dif_max_ecdf_umbrales": ks_299,
-            "ks_exacto_vs_hist_299": ks_dos_muestras(margenes, hist_299),
-        },
         "casos": casos_a,
     }
 
@@ -390,113 +297,13 @@ def _bajas_de_semilla(gen, tasa, semilla: int) -> list[dict]:
     return list(gen(tasa, random.Random(semilla)))
 
 
-def contar_diferencias_bajas(a: list[dict], b: list[dict]) -> tuple[int, int, int]:
-    """Turnos con bajas distintas: sin polivalencia, con polivalencia y de mantenimiento."""
-    pares = list(zip(a, b, strict=True))
-    sin = sum(1 for x, y in pares if x["bajas_sin_polivalencia"] != y["bajas_sin_polivalencia"])
-    con = sum(1 for x, y in pares if x["bajas_con_polivalencia"] != y["bajas_con_polivalencia"])
-    mant = sum(
-        1
-        for x, y in pares
-        if any(
-            g.startswith("mant_")
-            and x["bajas_con_polivalencia"].get(g) != y["bajas_con_polivalencia"].get(g)
-            for g in set(x["bajas_con_polivalencia"]) | set(y["bajas_con_polivalencia"])
-        )
-    )
-    return sin, con, mant
-
-
-def verificar_plano_0(hist_casos: dict[str, dict]) -> dict:
-    """Comprueba sincronización de flujos aleatorios entre 8 oleadas y cobertura continua."""
-    _, _, tasa, gen_head = _generador_bajas_proceso()
-    orig_op_al = prog._opciones_cobertura_al
-
-    def hist_op_al(bajas, cul_lav, cul_rec, rec_cul, rec_tap, tap_rec):
-        for cambios, vector, _ in orig_op_al(
-            bajas, cul_lav, cul_rec, rec_cul, rec_tap, tap_rec
-        ):
-            for lav in range(min(bajas["lavado_culata"], cul_lav) + 1):
-                if vector[3] == bajas["lavado_culata"] - lav:
-                    yield cambios, vector, cul_lav > lav
-                    break
-
-    diffs_sin = {}
-    diffs_con = {}
-    diffs_mant = {}
-    cal = prog.construir_calendario_anual_2025()
-    cuad = cuadrante.construir_cuadrante_escenario(plazo.ESCENARIO, cal)
-    ensayo_aus = prog.ensayo_ausencias()
-    gen_hist = prog._preparar_generador(cuad, cal, ensayo_aus)
-    try:
-        for s in SEMILLAS_BLOQUE_A:
-            prog._opciones_cobertura_al = orig_op_al
-            bh = _bajas_de_semilla(gen_head, tasa, s)
-            prog._opciones_cobertura_al = hist_op_al
-            bo = _bajas_de_semilla(gen_hist, tasa, s)
-            ds, dc, dm = contar_diferencias_bajas(bh, bo)
-            if ds:
-                diffs_sin[str(s)] = ds
-            if dc:
-                diffs_con[str(s)] = dc
-            if dm:
-                diffs_mant[str(s)] = dm
-    finally:
-        prog._opciones_cobertura_al = orig_op_al
-
-    comp = datos.load(DESTINO_COMPARACION, pointer="/casos")
-    c0 = comp["continua_0_bajas_1"]
-    c1 = comp["continua_1_bajas_1"]
-    return {
-        "flujos_ciclos": "SeedSequence(semilla).spawn(1)[0].spawn(3)[0] -> spawn por (familia, recurso) ordenado (flujos de entrada comunes por clave)",
-        "flujos_fallos": "SeedSequence(semilla).spawn(1)[0].spawn(3)[1] -> spawn por (recurso, unidad) ordenado (flujos de entrada comunes por clave)",
-        "flujo_mantenimiento_mec_elec": (
-            "np.random.default_rng(semilla + 91), consumido secuencialmente al ocurrir cada fallo; "
-            "en reparto_mec=1.00 (Bloque A nominal) siempre devuelve 'mec' y es invariante al orden; "
-            "en reparto_mec=0.70 puede desincronizarse si cambia el orden cronológico de averías."
-        ),
-        "flujo_laboratorio": "rng_lab no consumido porque tasa_repeticion_lab=0.0",
-        "flujo_bajas_diarias": {
-            "rango_semillas_comprobadas": [SEMILLAS_BLOQUE_A[0], SEMILLAS_BLOQUE_A[-1]],
-            "n_semillas_comprobadas": len(SEMILLAS_BLOQUE_A),
-            "turnos_por_ano": 705,
-            "cambio_codigo_vs_8_oleadas": (
-                "En cobertura continua _opciones_cobertura_al cambió relevo_lavado de 'cul_lav > lav' a True "
-                "(los relevistas dedicados cubren pausas de lavado)."
-            ),
-            "semillas_con_dif_bajas_sin_polivalencia": diffs_sin,
-            "semillas_con_dif_bajas_con_polivalencia": diffs_con,
-            "semillas_con_dif_bajas_mantenimiento": diffs_mant,
-        },
-        "referencia_comparacion_20263001_r100_bajas": {
-            "origen": f"{DESTINO_COMPARACION} (script retirado; estado previo del motor)",
-            "margen_8_oleadas_h": c0["margen_h"],
-            "margen_cobertura_continua_archivado_h": c1["margen_h"],
-            "delta_archivado_h": c1["margen_h"] - c0["margen_h"],
-            "margen_fiabilidad_historica_20263001_h": hist_casos[plazo.clave_caso(1.0, 20263001, True)]["margen_h"],
-            "nota_semilla_previa": (
-                "La semilla 20263001 ya se había ejecutado en comparacion-cobertura-plazo.json; "
-                "se mantiene por pertenecer al bloque consecutivo predeclarado 20263001–20263059."
-            ),
-        },
-        "conclusion_emparejamiento": (
-            "El bloque consecutivo predeclarado 20263001–20263059 comparte flujos de entrada comunes por clave "
-            "en ciclos y averías, con 0/41.595 turnos de diferencia en bajas (y reparto mecánico 100 % invariante "
-            "al orden de _rng_mant). Sin embargo, el reloj operativo y el despacho paralelo producen acoplamiento "
-            "de salida débil entre calendarios, por lo que no se aplican técnicas de reducción de varianza."
-        ),
-        "bloque_seleccionado": f"{SEMILLA_INICIAL}–{SEMILLAS_BLOQUE_A[-1]}",
-        "reduccion_varianza_aplicada": False,
-    }
-
-
 def _politica_parametrizada(parque: dict[str, int], *, a_t: float, cv_proceso: float):
     """Construye Politica A_T/CV reutilizando la política canónica en el punto nominal."""
     if not 0.0 < a_t < 1.0:
         raise ValueError(f"A_T inválido: {a_t}")
     if not 0.0 <= cv_proceso <= MAX_CV:
         raise ValueError(f"CV inválido: {cv_proceso}")
-    base = ensayo._preparar_politica(parque)
+    base = ajuste.politica_nominal(parque)
     if a_t == A_T_NOMINAL and cv_proceso == CV_NOMINAL:
         return base
     mttf_op_s = MTTR_NOMINAL_S * a_t / (1.0 - a_t)
@@ -582,10 +389,12 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         nivel0 = bool(tarea.get("nivel0", False))
 
         especificacion = (diseno.CADENCIA, MANTENIMIENTO, reparto, semilla)
-        rutas, parque, _, opciones = ensayo.configurar_entradas(
-            diseno.DOTACION, diseno.ZONA_POR_RECURSO, semilla=semilla, parque_extra=tarea.get("parque_extra")
+        rutas, parque, takt, opciones = planta.entradas(
+            mantenimiento=MANTENIMIENTO,
+            reparto_mec=reparto,
+            semilla=semilla,
+            **tarea.get("cambios", {}),
         )
-        opciones["cobertura_mantenimiento"] = ajuste._cobertura(MANTENIMIENTO, reparto, semilla)
         if _GEN_BAJAS is None:
             _, _, tasa, gen = _generador_bajas_proceso()
             opciones["bajas_turnos"] = _bajas_de_semilla(gen, tasa, semilla)
@@ -598,14 +407,14 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         pausa = ajuste.cierre._calendario_anual()["pausa_calendario_s"]
         if nivel0:
             cupos = dict.fromkeys(cupos, 1800)
-            pausa = (8 * 3600, 80 * 3600)
+            pausa = (24 * 3600, 96 * 3600)
             opciones["cobertura_mantenimiento"]["preventivo_hasta_h"] = 40
 
         politica = _politica_parametrizada(parque, a_t=a_t, cv_proceso=cv_proceso)
         try:
             trayectoria = ajuste.correr_calendario(
                 especificacion,
-                (rutas, parque, 3600.0 / diseno.CADENCIA, opciones),
+                (rutas, parque, takt, opciones),
                 politica,
                 cupos,
                 pausa,
@@ -675,13 +484,14 @@ def huella_configuracion() -> str:
     """SHA-256 determinista de los parámetros nominales (no detecta cambios internos del motor)."""
     tasa_bajas = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIO}/ausencia")
     pausa_agosto_s = list(ajuste.cierre._calendario_anual()["pausa_calendario_s"])
-    mttf_canonico_s = float(piloto.CASOS_ALEATORIOS[1]["mttf_op_s"])
+    mttf_canonico_s = float(piloto.CASO_BASE["mttf_op_s"])
     manut = datos.load(planta.CONTRASTE_MANUT, pointer=f"/layouts/{distribucion_elegida.identificador()}")
     preventivo = datos.load(planta.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado")
     configuracion = {
+        "planta": planta.huella(),
         "cadencia_pz_h": diseno.CADENCIA,
         "mantenimiento": MANTENIMIENTO,
-        "reparto_mec": [REPARTO_NOMINAL, REPARTO_CONTRASTE],
+        "reparto_mec": [REPARTO_BASE, REPARTO_CONTRASTE],
         "escenario_bajas": plazo.ESCENARIO,
         "tasa_bajas": tasa_bajas,
         "pausa_calendario_s": pausa_agosto_s,
@@ -693,7 +503,7 @@ def huella_configuracion() -> str:
         "cv_nominal": CV_NOMINAL,
         "eta_nominal": ETA_NOMINAL,
         "buenas_objetivo": BUENAS_OBJETIVO,
-        "flota_manutencion": manut["flota_base_85"],
+        "flota_manutencion": planta.flota_adoptada(),
         "cadenas_manutencion": manut["cadenas"],
         "preventivo_lv_h": preventivo["horas_lv_anuales"],
     }
@@ -859,7 +669,7 @@ def _buscar_equilibrios_bloque_c(
     eta_est = max(0.92, min(0.99, (BUENAS_OBJETIVO + dest_est) / cupo_est_cig))
     eta_est = round(eta_est, 4)
 
-    grid_at = (0.975, 0.965)
+    grid_at = (0.98, 0.96)
     grid_cv = (0.25, 0.50, 1.00)
     grid_eta = tuple(
         sorted(
@@ -872,13 +682,13 @@ def _buscar_equilibrios_bloque_c(
     )
 
     def tarea_at(val: float) -> dict:
-        return {"bloque": "C_AT", "clave": f"at_{val:.5f}_s{semilla_critica}", "reparto": REPARTO_NOMINAL, "semilla": semilla_critica, "a_t": val, "cv_proceso": CV_NOMINAL}
+        return {"bloque": "C_AT", "clave": f"at_{val:.5f}_s{semilla_critica}", "reparto": REPARTO_BASE, "semilla": semilla_critica, "a_t": val, "cv_proceso": CV_NOMINAL}
 
     def tarea_cv(val: float) -> dict:
-        return {"bloque": "C_CV", "clave": f"cv_{val:.4f}_s{semilla_critica}", "reparto": REPARTO_NOMINAL, "semilla": semilla_critica, "a_t": A_T_NOMINAL, "cv_proceso": val}
+        return {"bloque": "C_CV", "clave": f"cv_{val:.4f}_s{semilla_critica}", "reparto": REPARTO_BASE, "semilla": semilla_critica, "a_t": A_T_NOMINAL, "cv_proceso": val}
 
     def tarea_eta(val: float) -> dict:
-        return {"bloque": "C_ETA", "clave": f"eta_{val:.5f}_s{semilla_critica}", "reparto": REPARTO_NOMINAL, "semilla": semilla_critica, "a_t": A_T_NOMINAL, "cv_proceso": CV_NOMINAL, "eta": val}
+        return {"bloque": "C_ETA", "clave": f"eta_{val:.5f}_s{semilla_critica}", "reparto": REPARTO_BASE, "semilla": semilla_critica, "a_t": A_T_NOMINAL, "cv_proceso": CV_NOMINAL, "eta": val}
 
     previas = list(tareas_previas or [])
     tareas_grid = previas + [tarea_at(v) for v in grid_at] + [tarea_cv(v) for v in grid_cv] + [tarea_eta(v) for v in grid_eta]
@@ -1026,7 +836,8 @@ def _buscar_equilibrios_bloque_c(
 
     res_at = resumir_parametro("A_T", A_T_NOMINAL, pts_at, intervalos["a_t"], sentido_esperado=1)
     res_at["mecanismo"] = (
-        "Variación de A_T sobre la semilla crítica manteniendo MTTR = 45 min fijo "
+        "Variación de A_T sobre la semilla crítica manteniendo "
+        f"MTTR = {MTTR_NOMINAL_S / 60:g} min fijo "
         "(MTTF_op = MTTR * A_T / (1 - A_T)) y CV = 0,05."
     )
     if not res_at["curva_monotona"]:
@@ -1085,21 +896,6 @@ def ejecutar_campana(
     conservar_checkpoint: bool = False,
 ) -> dict:
     t_inicio = time.perf_counter()
-    hist = datos.load(DESTINO_HISTORICO)
-    hist_casos = hist["casos"]
-
-    print("=== Plano 0: comprobación RNG y emparejamiento ===", flush=True)
-    plano_0 = verificar_plano_0(hist_casos)
-    print(
-        f"Plano 0 OK: diffs_bajas_sin={len(plano_0['flujo_bajas_diarias']['semillas_con_dif_bajas_sin_polivalencia'])}, "
-        f"diffs_bajas_con={len(plano_0['flujo_bajas_diarias']['semillas_con_dif_bajas_con_polivalencia'])}, "
-        f"diffs_mant={len(plano_0['flujo_bajas_diarias']['semillas_con_dif_bajas_mantenimiento'])}",
-        flush=True,
-    )
-
-    peores_hist_10 = sorted((v["margen_h"], v["semilla"]) for v in hist_casos.values())[:TOP_PEORES_HISTORICAS]
-    semillas_b1 = [s for _, s in peores_hist_10 if s not in SEMILLAS_BLOQUE_A]
-
     cache = _cargar_checkpoint(checkpoint) if checkpoint is not None else {}
     reanudada = bool(cache)
     if cache:
@@ -1122,35 +918,19 @@ def ejecutar_campana(
         initializer=_init_worker,
         initargs=initargs,
     ) as pool:
-        # Bloque A (59 semillas) + Bloque B1 (peores históricas fuera de A) en paralelo.
         tareas_a = [
             {
                 "bloque": "A",
-                "clave": plazo.clave_caso(REPARTO_NOMINAL, s, True),
-                "reparto": REPARTO_NOMINAL,
+                "clave": plazo.clave_caso(REPARTO_BASE, s, True),
+                "reparto": REPARTO_BASE,
                 "semilla": s,
             }
             for s in SEMILLAS_BLOQUE_A
         ]
-        tareas_b1 = [
-            {
-                "bloque": "B1",
-                "clave": plazo.clave_caso(REPARTO_NOMINAL, s, True),
-                "reparto": REPARTO_NOMINAL,
-                "semilla": s,
-            }
-            for s in semillas_b1
-        ]
-        print(
-            f"=== Ejecutando Bloque A ({len(tareas_a)}) + Bloque B1 ({len(tareas_b1)}) ===",
-            flush=True,
-        )
-        # Se lanzan juntos para maximizar ocupación; se almacenan estrictamente separados.
-        combinado = _ejecutar_lote(pool, tareas_a + tareas_b1, cache, checkpoint)
-        casos_a = {t["clave"]: combinado[t["clave"]] for t in tareas_a}
-        casos_b1_raw = {t["clave"]: combinado[t["clave"]] for t in tareas_b1}
+        print(f"=== Ejecutando Bloque A ({len(tareas_a)}) ===", flush=True)
+        casos_a = _ejecutar_lote(pool, tareas_a, cache, checkpoint)
 
-        bloque_a = construir_resumen_bloque_a(casos_a, hist_casos)
+        bloque_a = construir_resumen_bloque_a(casos_a)
         print(
             f"Bloque A cerrado: k={bloque_a['incumplimientos']}/{bloque_a['n_semillas']}, "
             f"CP95={bloque_a['cota_inferior_clopper_pearson_95']:.6f}, "
@@ -1158,82 +938,58 @@ def ejecutar_campana(
             flush=True,
         )
 
-        # Bloque B2: reparto mecánico 70 % vs 100 % en las 5 peores semillas del Bloque A.
+        # Bloque B: todas las averías mecánicas en las 5 peores semillas del Bloque A.
         peores_a_5 = sorted(
-            (casos_a[plazo.clave_caso(REPARTO_NOMINAL, s, True)]["margen_h"], s)
+            (casos_a[plazo.clave_caso(REPARTO_BASE, s, True)]["margen_h"], s)
             for s in SEMILLAS_BLOQUE_A
-        )[:TOP_PEORES_BLOQUE_A_R70]
-        semillas_b2 = [s for _, s in peores_a_5]
-        tareas_b2 = [
+        )[:TOP_PEORES_BLOQUE_A]
+        semillas_b = [s for _, s in peores_a_5]
+        tareas_b = [
             {
-                "bloque": "B2",
+                "bloque": "B",
                 "clave": plazo.clave_caso(REPARTO_CONTRASTE, s, True),
                 "reparto": REPARTO_CONTRASTE,
                 "semilla": s,
             }
-            for s in semillas_b2
+            for s in semillas_b
         ]
         semilla_critica = bloque_a["semilla_critica"]
-        fila_critica = casos_a[plazo.clave_caso(REPARTO_NOMINAL, semilla_critica, True)]
+        fila_critica = casos_a[plazo.clave_caso(REPARTO_BASE, semilla_critica, True)]
         print(
-            f"=== Ejecutando Bloque B2 ({len(tareas_b2)}, r70) + Rejilla Bloque C (semilla crítica {semilla_critica}) ===",
+            f"=== Ejecutando Bloque B ({len(tareas_b)}) + Rejilla Bloque C (semilla crítica {semilla_critica}) ===",
             flush=True,
         )
-        equilibrios_c, casos_b2_raw = _buscar_equilibrios_bloque_c(
+        equilibrios_c, casos_b = _buscar_equilibrios_bloque_c(
             pool,
             semilla_critica,
             fila_critica,
             cache,
             checkpoint,
-            tareas_previas=tareas_b2,
+            tareas_previas=tareas_b,
         )
 
-    peores_historicas_diag = {}
-    for _, s in peores_hist_10:
-        clave = plazo.clave_caso(REPARTO_NOMINAL, s, True)
-        en_a = s in SEMILLAS_BLOQUE_A
-        fila_c = casos_a[clave] if en_a else casos_b1_raw[clave]
-        m_h = hist_casos[clave]["margen_h"]
-        peores_historicas_diag[clave] = {
+    contraste = {}
+    for s in semillas_b:
+        base = casos_a[plazo.clave_caso(REPARTO_BASE, s, True)]
+        clave = plazo.clave_caso(REPARTO_CONTRASTE, s, True)
+        fila = casos_b[clave]
+        contraste[clave] = {
             "semilla": s,
-            "incluida_en_bloque_a": en_a,
-            "margen_historico_8_oleadas_h": m_h,
-            "margen_cobertura_continua_h": fila_c["margen_h"],
-            "delta_h": fila_c["margen_h"] - m_h,
-            "cumple": fila_c["cumple"],
-            "deficit_liberadas": fila_c["deficit_liberadas"],
-            "espera_alm_ent_max": fila_c["espera_alm_ent_max"],
-            "cabe_alm_ent": fila_c["cabe_alm_ent"],
-            "cola_cul02_max": fila_c["cola_cul02_max"],
-        }
-
-    b1_solo_fuera = {k: v for k, v in peores_historicas_diag.items() if not v["incluida_en_bloque_a"]}
-    b2_contraste = {}
-    for s in semillas_b2:
-        k100 = plazo.clave_caso(REPARTO_NOMINAL, s, True)
-        k70 = plazo.clave_caso(REPARTO_CONTRASTE, s, True)
-        f100 = casos_a[k100]
-        f70 = casos_b2_raw[k70]
-        b2_contraste[k70] = {
-            "semilla": s,
-            "margen_r100_h": f100["margen_h"],
-            "margen_r70_h": f70["margen_h"],
-            "delta_r70_menos_r100_h": f70["margen_h"] - f100["margen_h"],
-            "cumple": f70["cumple"],
-            "deficit_liberadas": f70["deficit_liberadas"],
-            "espera_alm_ent_max": f70["espera_alm_ent_max"],
-            "cabe_alm_ent": f70["cabe_alm_ent"],
-            "cola_cul02_max": f70["cola_cul02_max"],
+            "margen_base_h": base["margen_h"],
+            "delta_menos_base_h": fila["margen_h"] - base["margen_h"],
+            **{
+                k: fila[k]
+                for k in (
+                    "margen_h", "cumple", "deficit_liberadas", "espera_alm_ent_max", "cabe_alm_ent",
+                    "cola_cul02_max",
+                )
+            },
         }
 
     bloque_b = {
         "incluido_en_cotas_bloque_a": False,
-        "semillas_top10_historicas": [s for _, s in peores_hist_10],
-        "semillas_b1_fuera_bloque_a": semillas_b1,
-        "semillas_b2_peores_bloque_a": semillas_b2,
-        "peores_historicas_top10_completo": peores_historicas_diag,
-        "peores_historicas_fuera_a": b1_solo_fuera,
-        "contraste_r70_peores_a": b2_contraste,
+        "reparto_mec": REPARTO_CONTRASTE,
+        "contraste_reparto_peores_a": contraste,
     }
 
     bloque_c = {
@@ -1247,9 +1003,12 @@ def ejecutar_campana(
     n_alm_ent_excedido = len(bloque_a["verificacion_capacidad_interna"]["semillas_fuera_alm_ent"])
     limitaciones = [
         "No modela las bajas de los relevistas de pausa.",
-        "No modela rechazo diferenciado ni retrabajos por puerta.",
+        "La tasa de rechazo es común a todas las puertas; el retrabajo repite la misma en cada una.",
         "Validación física en laboratorio o planta fuera del alcance del TFG.",
-        "Leyes de avería (A_T = 98,0 %, MTTR = 45 min), CV = 0,05 y tasa de rechazo común (eta = 0,9906) son hipótesis sin dato de planta.",
+        (
+            f"Leyes de avería (A_T = {100 * A_T_NOMINAL:g} %, MTTR = {MTTR_NOMINAL_S / 60:g} min), CV = {CV_NOMINAL:g} "
+            f"y tasa de rechazo común (eta = {ETA_NOMINAL:.4f}) son hipótesis sin dato de planta."
+        ),
         "No se han incluido bajas de calidad, manutención ni coordinación en el caudal simulado.",
         "Los valores de equilibrio del Bloque C caracterizan únicamente la semilla crítica del Bloque A, no la fiabilidad al 95 %.",
     ]
@@ -1266,7 +1025,8 @@ def ejecutar_campana(
             "regimen_pausas": "cobertura_continua",
             "cadencia_pz_h": diseno.CADENCIA,
             "mantenimiento": MANTENIMIENTO,
-            "reparto_mec_nominal": REPARTO_NOMINAL,
+            "disponibilidad": A_T_NOMINAL,
+            "reparto_mec": REPARTO_BASE,
             "escenario_bajas": plazo.ESCENARIO,
             "dotacion": diseno.DOTACION,
             "cupos_liberadas_nominal": ajuste.criterio_riesgo()["cupos_liberadas"],
@@ -1278,14 +1038,12 @@ def ejecutar_campana(
             "suma_duracion_simulaciones_s": suma_duracion_s,
             "total_trayectorias": len(cache),
             "reanudada_desde_checkpoint": reanudada,
-            "registro_historico_referencia": DESTINO_HISTORICO,
             "declaracion_alcance": (
                 "Fiabilidad del modelo bajo operación nominal e hipótesis declaradas; "
                 "no representa probabilidad física de cumplimiento anual en planta."
             ),
             "limitaciones_explicitas": limitaciones,
         },
-        "plano_0_emparejamiento_rng": plano_0,
         "bloque_a_nominal_59": bloque_a,
         "bloque_b_diagnostico_cola": bloque_b,
         "bloque_c_robustez_y_equilibrio": bloque_c,
@@ -1313,7 +1071,7 @@ def ejecutar_nivel0() -> dict:
         {
             "bloque": "NIVEL0",
             "clave": "nivel0_s20263001",
-            "reparto": REPARTO_NOMINAL,
+            "reparto": REPARTO_BASE,
             "semilla": SEMILLA_INICIAL,
             "nivel0": True,
         }

@@ -1,14 +1,13 @@
 import pytest
 
 import ensayar_prueba_conjunta as conjunta
-from ensayar_capacidad_reparto import _preparar_politica, configurar_entradas
-from reparto import DOTACION, ZONA_POR_RECURSO
+from dimensionar_ajuste_minimo import politica_nominal
 from simulacion_estocastica.muestreo import flujos
 from simulador import planta
 
 
 def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez():
-    rutas, parque, takt, opciones = configurar_entradas(DOTACION, ZONA_POR_RECURSO, semilla=20263041)
+    rutas, parque, takt, opciones = planta.entradas(semilla=20263041)
     inicio, duracion = 5 * 3600.0, 3600.0
     unidades = [(r, i) for r, n in parque.items() for i in range(n)]
     opciones |= {
@@ -16,7 +15,7 @@ def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez():
         "paradas_fijadas": tuple((r, i, inicio, duracion) for r, i in unidades),
     }
     resumen, _, _ = conjunta.piloto._correr(
-        (rutas, parque, takt, opciones), 600, _preparar_politica(parque), next(flujos(20263041, 1))
+        (rutas, parque, takt, opciones), 600, politica_nominal(parque), next(flujos(20263041, 1))
     )
     hechas = resumen["paradas_fijadas_hechas"]
     assert sorted(p[:2] for p in hechas) == sorted(unidades)
@@ -39,7 +38,7 @@ def _fila(**cambios):
 
 
 def test_la_cota_semanal_sale_del_registro_de_paradas():
-    assert conjunta.COTA_SEMANAL_H == 20.9
+    assert conjunta.COTA_SEMANAL_H == 21.6
 
 
 @pytest.mark.parametrize(
@@ -55,16 +54,6 @@ def test_la_cota_semanal_sale_del_registro_de_paradas():
 )
 def test_la_aceptacion_conjunta_exige_todas_las_condiciones(cambios, esperado):
     assert conjunta.acepta(_fila(**cambios)) is esperado
-
-
-def test_4_3_admite_una_baja_en_cada_zona_unida_pero_no_dos_en_la_misma():
-    ausencias = conjunta.ensayo_ausencias((4, 3))
-    op20, op30 = conjunta.personal.ZONAS
-    sostiene = {k: c["sostiene_admision"] for k, c in ausencias["casos"].items()}
-    assert sostiene["referencia"]
-    assert sostiene[f"{op20}=1"] and sostiene[f"{op30}=1"] and sostiene[f"{op20}=1,{op30}=1"]
-    assert not sostiene[f"{op20}=2"] and not sostiene[f"{op30}=2"]
-    assert {z: ausencias["tolerancia_individual_bajas"][z] for z in (op20, op30)} == {op20: 1, op30: 1}
 
 
 def test_con_un_generador_por_rol_solo_cambian_las_bajas_de_ciguenal():
@@ -87,7 +76,7 @@ def test_con_un_generador_por_rol_solo_cambian_las_bajas_de_ciguenal():
 
 
 def test_la_diferencia_emparejada_resta_cada_semilla_y_da_el_intervalo_t():
-    deltas = {20263019: 1.0, 20263021: 2.0, 20263041: 3.0}
+    deltas = dict(zip(conjunta.SEMILLAS, (1.0, 2.0, 3.0), strict=True))
     casos = {
         c["clave"]: {
             "caso": c,
@@ -101,36 +90,26 @@ def test_la_diferencia_emparejada_resta_cada_semilla_y_da_el_intervalo_t():
         assert fila["media_h"] == pytest.approx(2.0)
         # t(0,975; 2 gl) = 4,303 y desviación 1 h con n = 3.
         assert fila["ic95_h"] == pytest.approx([2 - 4.303 / 3**0.5, 2 + 4.303 / 3**0.5])
-        assert fila["aceptados"] == {"3+3": 0, "4+3": 3}
-
-
-def test_con_menos_disponibilidad_cul03_respalda_menos_a_tap03():
-    parque = planta.entradas()[1]
-
-    def parada_s(disponibilidad):
-        paradas = conjunta.paradas_emergencia("TAP03_48h_con_CUL03", parque, disponibilidad)
-        return sum(p[3] for p in paradas["paradas_fijadas"])
-
-    assert parada_s(None) < parada_s(conjunta.EXIGENTE) < conjunta.AVERIA_TAP03_H * 3600
+        assert fila["aceptados"] == {"4+2": 0, "4+3": 3}
 
 
 @pytest.mark.parametrize(
     ("margenes", "elegido", "usado"),
     [
-        ({"3+3": 25, "4+2": 40, "4+3": 40}, "3+3", [3, 3]),
-        ({"3+3": 20, "4+2": 25, "4+3": 40}, "4+2", [4, 2]),
-        ({"3+3": 20, "4+2": 10, "4+3": 25}, "4+3", [4, 3]),
-        # Ninguno supera la cota: las emergencias van sobre el de mayor margen al 98 %.
-        ({"3+3": 12, "4+2": 10, "4+3": 15}, None, [4, 3]),
+        ({"4+2": 25, "3+3": 40, "4+3": 40}, "4+2", [4, 2]),
+        ({"4+2": 20, "3+3": 25, "4+3": 40}, "3+3", [3, 3]),
+        ({"4+2": 20, "3+3": 10, "4+3": 25}, "4+3", [4, 3]),
+        # Ninguno supera la cota: las emergencias van sobre el de mayor margen.
+        ({"4+2": 12, "3+3": 10, "4+3": 15}, None, [4, 3]),
     ],
 )
 def test_solo_se_pasa_al_reparto_siguiente_si_falla_el_anterior(margenes, elegido, usado):
     filas = [
         _fila(
             caso=caso,
-            # Al 99,6 % todos cumplen: basta un año al 98 % para rechazar el reparto.
-            margen_h=50.0
-            if caso["a_t"] > conjunta.EXIGENTE
+            # Los años con la disponibilidad exigente no deciden, aunque todos incumplan.
+            margen_h=-50.0
+            if caso["a_t"] == conjunta.EXIGENTE
             else margenes[conjunta.personal.nombre(caso["zonas"])] + (caso["semilla"] != 20263021),
         )
         for caso in conjunta.casos_base()

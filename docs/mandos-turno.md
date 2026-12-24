@@ -39,7 +39,7 @@ REC-AL mantiene un interlocutor para las dos familias. Son ámbitos para
 atender avisos. Las fronteras deben ajustarse una vez asignadas las personas
 a máquinas, pues los frentes tienen tamaños distintos.
 
-Las cuatro zonas de cigüeñal conservan sus
+Las cinco zonas de cigüeñal conservan sus
 competencias, incluida la térmica; agrupar su supervisión no las fusiona como
 puestos ni autoriza a cualquier persona a cubrirlas. La opción por zonas reduce
 mandos pero concentra incidencias y desplazamientos, especialmente en cigüeñal
@@ -75,8 +75,8 @@ de titulares según su propia secuencia, sin reservarlos además para mando.
 
 Los mandos se numeran de izquierda a derecha en la tabla y por orden de
 grupo dentro de cada columna. En la opción de diez, M9 atiende OP-10/120/130/140
-y M10 las zonas OP-20/60/110, OP-30/50/100 y OP-70/80/90. En la de seis, M6
-recibe los avisos de las cuatro. A jefatura reportan los mandos y el personal de
+y M10 las zonas OP-20/60/110, OP-30–50, OP-90/100 y OP-70/80. En la de seis, M6
+recibe los avisos de las cinco. A jefatura reportan los mandos y el personal de
 servicios de taller, incluidos sus relevistas. El desglose se consulta en la
 salida del [cálculo](../scripts/plantilla/comprobar_mandos.py),
 `/opciones/{10,6}/organigrama`.
@@ -117,7 +117,7 @@ parejas enteras sin mando mientras se pueda, y después completa las parejas con
 - **Coordinación común** (`#/atencion/coordinacion`). La cota alta supone todas
   las máquinas ocupadas y cada avería atendida sin cola de mantenimiento; con
   cola, las intervenciones abiertas serían más. Priorizar entre dos
-  intervenciones resultó lo habitual, no una coincidencia rara; si el
+  intervenciones resulta poco frecuente; si el
   coordinador puede hacerlo sin demora depende de un tiempo de decisión que no
   se conoce. Las bajas de calidad, manutención y coordinación se cuantifican en
   [ausencias fuera del sorteo independiente](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente).

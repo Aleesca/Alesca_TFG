@@ -38,7 +38,7 @@ def simular(tarea):
 
 def ejecutar():
     tareas = [(n, s) for n in ESCENARIOS for s in ajuste.SEMILLAS]
-    with ProcessPoolExecutor(max_workers=len(tareas)) as pool:
+    with ProcessPoolExecutor(max_workers=ajuste.PROCESOS_MAX) as pool:
         casos = dict(pool.map(simular, tareas))
     resultado = {
         "reparto_mecanico": REPARTO,

@@ -149,6 +149,30 @@ def test_espera_de_persona_retiene_maquina_y_concilia_residencia():
     assert res.intervalos[("CUL", 1)][0][1:3] == (0, 20)
 
 
+def test_la_misma_persona_termina_las_fases_manuales_seguidas():
+    rutas = {"CUL": (paso("a", 40),), "TAP": (paso("b", 10),)}
+    fases = {
+        "a": tuple(
+            motor.FaseAtencion(s, manual, "fase")
+            for s, manual in ((10, True), (10, True), (10, False), (10, True))
+        ),
+        "b": (motor.FaseAtencion(10, True, "fase"),),
+    }
+    res = motor.simular(
+        rutas,
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 1, 0), motor.Llegadas("TAP", 1, 0, inicio_s=5)],
+        dotacion={"z": 1},
+        fases=fases,
+        grupo_por_recurso={"a": "z", "b": "z"},
+        comprobar=True,
+    )
+    # 'b' pide en t=5 y espera a que acaben las dos fases de 'a'; en la automática la atiende.
+    assert fines(res, "TAP") == [30]
+    assert fines(res) == [40]
+    assert res.reserva_personal_s == {"a": 30, "b": 10}
+
+
 def test_cobertura_permite_cruzar_ventana_y_la_averia_la_interrumpe():
     def correr(*fallos):
         res = simular_turnos(
@@ -298,8 +322,9 @@ def test_paradas_encadenadas_cuentan_la_espera_sin_cargar_la_pieza_de_la_cola():
 @pytest.mark.parametrize(
     ("elec", "fallo_c", "parada_s", "fines_reparacion", "hecha"),
     [
-        # El preventivo pedido en t=10 espera al correctivo de 'c' pedido en t=20.
-        (0, 20.0, 10.0, [55, 65, 85], ("b", 0, 10, 85, 20)),
+        # El preventivo pedido en t=10 espera al correctivo de 'c' pedido en t=20. 'b' sigue
+        # disponible hasta que hay técnico, acaba en t=70 la pieza de 'a' y para entonces.
+        (0, 20.0, 10.0, [55, 65, 90], ("b", 0, 70, 90, 20)),
         # Con 'elec' libre atiende el preventivo y 'c' espera a 'mec'.
         (1, 10.0, 15.0, [35, 55, 65], ("b", 0, 15, 35, 20)),
     ],
@@ -318,6 +343,130 @@ def test_correctivo_tiene_prioridad_sobre_parada_preventiva(
     )
     assert res.fines_reparacion_s == fines_reparacion
     assert res.paradas_hechas == [hecha]
+
+
+@pytest.mark.parametrize(
+    ("piezas", "parada_desde"),
+    [
+        # Acaba el ciclo en curso y, sin más trabajo, para.
+        (1, 2_000),
+        # Con cola espera al primer hueco si llega dentro del turno.
+        (3, 6_000),
+        # Con cola permanente para al fin del primer ciclo pasado un turno desde el aviso.
+        (30, 30_000),
+    ],
+)
+def test_el_preventivo_no_corta_el_ciclo_y_busca_un_hueco(piezas, parada_desde):
+    res = simular_turnos(
+        {"CUL": (paso("a", 2_000),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", piezas, 0)],
+        paradas_fijadas=(("a", 0, 500.0, 100.0, True),),
+        ventana=(0, 90_000),
+        **_mantenimiento(poli=1),
+    )
+    assert res.paradas_hechas == [("a", 0, parada_desde, parada_desde + 100, 100)]
+    assert not any(res.averia_pieza_s.values())
+
+
+@pytest.mark.parametrize(
+    ("reparto", "esperado"),
+    [
+        # Mecánica: acaba la pieza interrumpida y la comprueba antes de tomar la siguiente.
+        (1.0, [60, 70]),
+        # Eléctrica: sigue sin más.
+        (0.0, [30, 40]),
+    ],
+)
+def test_la_primera_pieza_tras_una_averia_mecanica_se_comprueba(reparto, esperado):
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        politica=_fallos(("a", 0, 5, 20)),
+        verificacion_s={"a": 30},
+        ventana=(0, 1000),
+        **_mantenimiento(mec=1, elec=1, reparto=reparto),
+    )
+    assert fines(res) == esperado
+    assert res.proceso_s["a"] == 20
+
+
+def test_cada_apertura_calienta_las_maquinas_y_comprueba_su_primera_pieza():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 2},
+        [motor.Llegadas("CUL", 3, 0)],
+        dotacion={"a": 2},
+        aperturas_s=(0,),
+        calentamiento_s={"a": 100},
+        verificacion_s={"a": 30},
+        ventana=(0, 1000),
+    )
+    # Las dos máquinas se calientan a la vez y comprueban su primera pieza; la tercera, no.
+    assert fines(res) == [140, 140, 150]
+
+
+def test_la_apertura_calienta_despues_del_ciclo_que_estaba_en_curso():
+    res = simular_turnos(
+        {"CUL": (paso("a", 50),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        aperturas_s=(20,),
+        calentamiento_s={"a": 100},
+        verificacion_s={"a": 30},
+        ventana=(0, 1000),
+    )
+    # La pieza en curso acaba como si hubiera salido antes del cierre; la otra paga todo.
+    assert fines(res) == [50, 50 + 100 + 50 + 30]
+
+
+def test_dos_preventivos_seguidos_en_una_maquina_se_registran_los_dos():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        paradas_fijadas=(("a", 0, 100.0, 50.0, True), ("a", 0, 120.0, 30.0, True)),
+        ventana=(0, 6000),
+        **_mantenimiento(poli=1),
+    )
+    assert res.paradas_hechas == [("a", 0, 100, 150, 50), ("a", 0, 150, 180, 30)]
+
+
+def test_un_preventivo_sin_especialidades_no_quita_la_comprobacion_de_una_averia_posterior():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        paradas_fijadas=(("a", 0, 0.0, 50.0, True),),
+        politica=_fallos(("a", 0, 55, 20)),
+        verificacion_s={"a": 30},
+        ventana=(0, 1000),
+    )
+    assert fines(res) == [50 + 10 + 20 + 30]
+
+
+def test_un_ciclo_que_no_se_retoma_repite_el_paso_tras_la_cuarentena():
+    rutas = {"CUL": (paso("horno", 100, piezas=2),)}
+    fases = {"horno": (motor.FaseAtencion(10, True, "carga"), motor.FaseAtencion(90, False, "ciclo"))}
+
+    def correr(instante_fallo):
+        res = simular_turnos(
+            rutas,
+            {"horno": 1},
+            [motor.Llegadas("CUL", 2, 0)],
+            fases=fases,
+            politica=_fallos(("horno", 0, instante_fallo, 20)),
+            cuarentena_interrumpidos_s={"horno": 500},
+            ventana=(0, 5000),
+        )
+        assert res.en_curso == 0
+        return fines(res)
+
+    # Cortado a mitad del ciclo: 50 + 20 de reparación + 500 de cuarentena + 100 del paso.
+    assert correr(50) == [670, 670]
+    # Durante la carga no hay ciclo que perder.
+    assert correr(5) == [120, 120]
 
 
 class _Alternos:
@@ -340,6 +489,16 @@ class _Alternos:
             [("b", 1), ("c", 2)],
             [100, 101, 102],
         ),
+        # Un preventivo mezcla tareas mecánicas y eléctricas y toma 'poli', no 'elec'.
+        (
+            {"mec": 1, "elec": 1, "poli": 1},
+            1.0,
+            [("a", 0, True)],
+            [("b", 1), ("c", 2)],
+            [100, 101, 200],
+        ),
+        # Sin 'poli', el preventivo toma 'elec' y deja 'mec' a la avería mecánica.
+        ({"mec": 1, "elec": 1}, 1.0, [("a", 0, True)], [("b", 1)], [100, 101]),
         # Sin 'elec' toma 'mec' antes que 'poli', que queda para la avería eléctrica.
         ({"mec": 1, "poli": 1}, 0.0, [("a", 0)], [("b", 1)], [100, 101]),
         # La avería mecánica prefiere 'mec', y 'poli' queda para la eléctrica.
@@ -353,7 +512,14 @@ class _Alternos:
             [100, 100, 100, 200],
         ),
     ],
-    ids=["elec_primero", "mec_antes_que_poli", "averia_mec", "poli_y_espera"],
+    ids=[
+        "elec_primero",
+        "preventivo_poli",
+        "preventivo_elec_antes_que_mec",
+        "mec_antes_que_poli",
+        "averia_mec",
+        "poli_y_espera",
+    ],
 )
 def test_orden_de_tecnicos(tecnicos, reparto, paradas, fallos, fines_reparacion):
     recursos = "abcd"
@@ -365,41 +531,11 @@ def test_orden_de_tecnicos(tecnicos, reparto, paradas, fallos, fines_reparacion)
         dict.fromkeys(recursos, 1),
         [],
         politica=_fallos(*((r, 0, t, 100) for r, t in fallos)),
-        paradas_fijadas=[(r, 0, t, 100) for r, t in paradas],
+        paradas_fijadas=[(r, 0, t, 100, *p) for r, t, *p in paradas],
         ventana=(0, 500),
         **opciones,
     )
     assert res.fines_reparacion_s == fines_reparacion
-
-
-@pytest.mark.parametrize(
-    ("personas", "bajas", "esperado"),
-    [
-        # La titular de 'b' ayuda al principio, pero a los 10 s atiende su pieza y no la
-        # cuarta de 'a', que llegó antes.
-        (2, 0, {"CUL": [10, 10, 20, 30], "TAP": [20]}),
-        # Si falta, la otra atiende los dos puestos por orden de petición.
-        (2, 1, {"CUL": [10, 20, 30, 40], "TAP": [50]}),
-        # Quien no es titular ayuda desde el principio y cada titular vuelve a su puesto.
-        (3, 0, {"CUL": [10, 10, 10, 20], "TAP": [20]}),
-        (3, 1, {"CUL": [10, 10, 20, 30], "TAP": [20]}),
-    ],
-)
-def test_asignacion_fija_solo_ayuda_sin_trabajo_propio_o_si_falta_la_titular(
-    personas, bajas, esperado
-):
-    res = simular_turnos(
-        {"CUL": (paso("a", 10),), "TAP": (paso("b", 10),)},
-        {"a": 4, "b": 1},
-        [motor.Llegadas("CUL", 4, 0), motor.Llegadas("TAP", 1, 0)],
-        dotacion={"z": personas},
-        grupo_por_recurso={"a": "z", "b": "z"},
-        asignacion_fija={"a": 0, "b": 1},
-        bajas_turnos=[{"z": bajas}],
-        ventana=(0, 1000),
-        **_mantenimiento(mec=1, elec=1, poli=1),
-    )
-    assert {f: fines(res, f) for f in esperado} == esperado
 
 
 def test_corte_electrico_acaba_a_la_vez_y_sin_tecnico():

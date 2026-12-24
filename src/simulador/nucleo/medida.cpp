@@ -123,7 +123,7 @@ void Motor::capturar_corte(double instante) {
     }
     e(instante), e(reparacion), e(espera);
     e(fallos), e(en_reparacion), e(en_espera_mantenimiento);
-    e(unidades_sin_tecnico()), e(cola_lab.size()), e(relevos);
+    e(cola_mant.size()), e(cola_lab.size()), e(relevos);
     for (const Familia& f : familias) e(f.piezas.size()), e(f.terminadas);
     for (const Fila& f : filas)
         e(f.preparacion), e(f.proceso), e(f.bloqueo), e(f.reparacion), e(f.espera_mantenimiento),
@@ -180,13 +180,19 @@ void Motor::escribir_wip(Escritor& e) const {
         if (u.con_trabajo || u.retenida)
             // Tres sitios seguidos: ocupada, bloqueada y averiada, como los estados.
             wip[u.familia][u.paso][EN_MAQUINA + (u.estado - OCUPADA)] += static_cast<int>(u.piezas.size());
+    vector<int> transporte_final(familias.size());  // En la cadena que sigue a la última máquina.
     for (const Cola& q : colas) {
-        wip[q.familia][q.paso][EN_TRANSPORTE] += static_cast<int>(q.piezas.size());
-        wip[q.familia][q.paso][EN_VUELO] += q.en_viaje;
+        if (q.paso == familias[q.familia].pasos) {
+            transporte_final[q.familia] += static_cast<int>(q.piezas.size()) + q.en_viaje;
+        } else {
+            wip[q.familia][q.paso][EN_TRANSPORTE] += static_cast<int>(q.piezas.size());
+            wip[q.familia][q.paso][EN_VUELO] += q.en_viaje;
+        }
     }
     for (size_t i = 0; i < familias.size(); ++i) {
         const Familia& f = familias[i];
         e(f.retenidas.size()), e(f.liberadas_directas), e(f.liberadas_retencion), e(f.cuarentena.size());
+        e(transporte_final[i]);
         for (int p = 0; p < f.pasos; ++p) {
             e(f.ruta[p].entradas), e(f.ruta[p].salidas);
             for (int n : wip[i][p]) e(n);
@@ -244,7 +250,7 @@ void Motor::escribir_manutencion(Escritor& e) {
 void Motor::escribir(Escritor& e) {
     e(ahora), e(reparacion_total), e(espera_mantenimiento_total), e(caminata), e(preventivo_ejecutado);
     e(tiempo_traslado_lab), e(trabajo_tecnico), e(fin_vaciado_pausa), e(fin_vaciado);
-    e(eventos_procesados), e(fallos), e(pico_cola_mantenimiento), e(unidades_sin_tecnico());
+    e(eventos_procesados), e(fallos), e(pico_cola_mantenimiento), e(cola_mant.size() + cola_preventivos.size());
     e(pico_lab), e(viajes_lab), e(calibraciones), e(lotes_repetidos), e(lotes_en_ensayo);
     e(cola_lab.size()), e(bolsa.size()), e(traslados_en_curso), e(pico_cuarentena);
     int maximo_fallos = 0;
@@ -262,7 +268,7 @@ void Motor::escribir(Escritor& e) {
         e(r.fallos), e(r.demoradas), e(r.pico_cola), e(en_tope[i]);
     }
     for (const Grupo& g : grupos) e(g.caminata), e(g.pico_cola);
-    for (int especialidad : {ES_MECANICA, ES_ELECTRICA, CUALQUIERA})
+    for (int especialidad : {ES_MECANICA, ES_ELECTRICA, CUALQUIERA, PREVENTIVO})
         e(espera_especialidad[especialidad]), e(fallos_especialidad[especialidad]);
     for (size_t i = 0; i < ocupacion_equipo.size(); ++i) e(ocupacion_equipo[i]), e(pico_por_equipo[i]);
     for (const Retorno& r : retornos) e(r.piezas);

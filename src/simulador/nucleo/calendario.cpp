@@ -25,6 +25,7 @@ void Motor::preparar_calendario() {
     if (hay(calibracion_cada))
         for (double t = calibracion_cada; t < ventana_fin; t += calibracion_cada)
             programar_hito(t, CIERRE, Accion::CALIBRAR_CMM);
+    for (double t : aperturas) programar_hito(t, CIERRE, Accion::ABRIR);
     if (hay(averia_cmm_inicio)) programar_hito(averia_cmm_inicio, CIERRE, Accion::AVERIAR_CMM);
 }
 
@@ -45,19 +46,20 @@ void Motor::activar() {
               return static_cast<int>(f.piezas.size()) >= f.total_pre_pausa;
           }))))
         despachar_muestras(true);
-    if (!tecnico_ocupado && (!cola_lab.empty() || averia_cmm_pendiente || calibraciones_pendientes))
+    if (!tecnico_ocupado && (!cola_lab.empty() || !traslados_pendientes.empty() ||
+                             averia_cmm_pendiente || calibraciones_pendientes))
         despachar_lab();
     if (en_pausa && !hay(fin_vaciado_pausa) && planta_vacia()) fin_vaciado_pausa = ahora;
     if (tras_ventana && !hay(fin_vaciado) && planta_vacia()) fin_vaciado = ahora;
 }
 
 bool Motor::en_cierre(double instante) const {
-    return pausa_inicio <= instante && instante < pausa_fin;
+    return cierre_inicio <= instante && instante < pausa_fin;
 }
 
-// Al empezar o acabar la pausa rehace las familias en vaciado y sus esperas.
+// Al empezar o acabar la pausa de admisión rehace las familias en vaciado y sus esperas.
 void Motor::revisar_pausa() {
-    if (en_cierre(ahora) == en_pausa) return;
+    if ((pausa_inicio <= ahora && ahora < pausa_fin) == en_pausa) return;
     por_clasificar = true;
     en_pausa = !en_pausa;
     if (en_pausa) cerrar_agrupaciones();
@@ -88,10 +90,27 @@ void Motor::empezar_turno(double comienzo) {
     programar_hito(cambio, CIERRE, Accion::EMPEZAR_TURNO);
 }
 
+// Tras un cierre, cada máquina se calienta y comprueba su primera pieza. El reloj no cuenta el
+// cierre: el ciclo en curso se toma por acabado antes y la apertura afecta al siguiente.
+void Motor::abrir() {
+    for (Unidad& u : unidades)
+        if (u.estado == LIBRE)
+            abrir(u);
+        else
+            u.por_abrir = true;
+}
+
+void Motor::abrir(Unidad& u) {
+    const Recurso& r = recursos[u.recurso];
+    u.por_abrir = false;
+    u.caliente_desde = ahora + r.calentamiento;
+    u.por_verificar = u.por_verificar || r.verificacion > 0.0;
+}
+
 // Conserva el trabajo en curso y limita las nuevas asignaciones del turno.
 void Motor::aplicar_bajas(double comienzo) {
     if (en_cierre(comienzo)) return;  // La última dotación termina el vaciado.
-    const double reloj = comienzo >= pausa_fin ? comienzo - (pausa_fin - pausa_inicio) : comienzo;
+    const double reloj = comienzo >= pausa_fin ? comienzo - (pausa_fin - cierre_inicio) : comienzo;
     const size_t turno = static_cast<size_t>(cociente(reloj, turno_s));
     if (turno >= turnos.size()) return;  // Fuera de plazo solo se vacía con el último turno.
     const Turno& t = turnos[turno];

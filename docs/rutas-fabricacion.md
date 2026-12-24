@@ -418,6 +418,36 @@ tras el acabado. Se mide la deformación antes de rectificar. La especificación
 no acredita por sí sola fatiga o desgaste de servicio. Sus datos están
 en `data/fabricacion/resultados/especificacion-induccion-ciguenal.json`.
 
+**Plazo entre temple y revenido.** El plan de control fija **2 h como máximo** desde el
+final del temple en `OP-70` hasta que la cesta entra en `OP-80`. El motivo es el riesgo
+de fisuración retardada, por el que la literatura pide revenir lo antes posible
+([Thermal Processing](https://thermalprocessing.com/troubleshooting-and-prevention-of-cracking-in-induction-hardening-of-steels-lessons-learned-part-2/),
+[Inductoheat](https://www.inductoheat.com/wp-content/uploads/sites/11/2019/08/79.pdf)).
+
+- *Quién fija el plazo.* No se ha encontrado un máximo publicado para 42CrMo4 ni para
+  cigüeñales.
+  [CQI-9, 4.ª ed., tabla A3.11](https://assets-global.website-files.com/5ce60004d355ee060ae09de8/643440bbf2de65968f03b30f_CQI-9%204th%20Ed%20AMP%20041023.pdf)
+  exige que figure en el plan de control y se vigile. UNE-EN ISO 683-2:2019 (tabla 9)
+  da los `53 HRC` mínimos tras inducción y una relajación de alrededor de `1 h` entre
+  150 °C y 180 °C, sin plazo.
+- *De dónde salen las 2 h.* Es el límite de SAE AMS 2759/2 (aeroespacial), dentro de lo que
+  dan otras referencias: 60–90 min como práctica general
+  ([Gear Solutions](https://gearsolutions.com/departments/hot-seat/getting-back-to-basics-with-tempering/))
+  y nunca más de 4 h en temple por inducción
+  ([Lindert, 2008](https://foreninglet-cms-files.s3-eu-west-1.amazonaws.com/3129/CyyM25p9btgK.pdf),
+  diap. 28). Ninguna es de automoción ni de 42CrMo4: es una hipótesis de estudio.
+- *Cómo se cumple.* La cesta sale incompleta si su primera pieza lleva `45 min` esperando, y
+  `OP-70` deja de templar cuando están ocupadas la cesta que se forma y la que espera ante los
+  hornos. La simulación aplica estas dos reglas, pero no vigila las 2 h pieza a pieza: en pruebas
+  cortas con averías corrientes no se superan, y una parada larga de los hornos exige retener lo
+  templado y que Calidad decida.
+
+**Ciclos interrumpidos.** Una pieza o cesta cortada en `OP-70` u `OP-80` no sigue donde se
+quedó: se retiene hasta que Calidad la libera y repite el paso entero. CQI-9 exige
+contener lo afectado por una emergencia (pregunta 2.8) y reprocesar con un procedimiento
+aprobado y liberación autorizada (pregunta 1.11). No impone el rechazo ni dice cómo
+contar una meseta interrumpida. No se modelan las piezas que Calidad rechazaría.
+
 Para los diez agujeros de brida se adopta taladrar después de refrentar las dos
 caras hasta F002 y F170: la entrada se realiza sobre una cara mecanizada y se
 dispone de la referencia axial B. Como
@@ -763,14 +793,51 @@ a otras herramientas).
   vida para **escalonar los cambios** y evitar que coincidan máquinas de la misma
   etapa. La reposición en ATC la ejecuta el operario de zona o `SUP-04` durante
   ciclo o parada breve; el cambio de fresa en `OP-30/40/50` con pluma lo realiza
-  el operario de `OP-30–50/100` con apoyo de `SUP-04` o mantenimiento, seguido de
+  el operario de `OP-30–50` con apoyo de `SUP-04` o mantenimiento, seguido de
   verificación de primera pieza buena.
+- **Vida de herramienta en aluminio:** hay casos publicados en culatas, ninguno en AlSi7Mg ni
+  transferible sin ensayo: `40.000` culatas con PCD en AlSi9Cu1
+  ([Sandvik Coromant](https://eurotec-online.com/improved-milling-performance-in-the-automotive-industry)),
+  `300.000` y `150.000` agujeros en AlSi10MgCu y AlSi9Mg
+  ([Unimerco](https://www.senkeles.com/dimg/dosyalar/Cylinderhead_061_1082.pdf)) y
+  `3.000` piezas con broca de metal duro en A356
+  ([Allied Machine](https://alliedmachine.cld.bz/Superion-Solid-Carbide-and-PCD-Drilling-Solutions/6/)).
+- **Efecto del preajuste externo:** en un caso reduce el cambio de una barra de mandrinar de
+  `15 min` a menos de `1 min` en husillo
+  ([Next Generation Tooling](https://www.nextgentooling.com/news/category/set-up-reduction/2)).
 - **Limitaciones declaradas:** no existen datos publicados para esta planta sobre
   los minutos por cambio de herramienta gastada y hasta la primera pieza buena, la
   vida de la fresa interior de `OP-30/40/50` o de la broca de `OP-60` en nuestras
   condiciones, ni el peso de la fresa de la `GPM320` con su soporte (`250 kg` es
   un supuesto pendiente de confirmación por el fabricante). El tiempo disponible
   para estos cambios se acota a partir del margen residual de la prueba conjunta.
+
+### Centros compartidos de `OP-60` y `OP-110`
+
+`OP-60` amarra en pistas en bruto y `OP-110` en apoyos rectificados, así que los tres
+centros no alternan libremente:
+
+- Un centro queda fijo en `OP-60`, otro en `OP-110` y el tercero cambia de operación.
+- El tercero cambia cuando la otra operación reúne una campaña y él ya ha hecho la suya, y
+  paga el reglaje de la operación que monta. La campaña es de `48` piezas, doce cunas.
+- Con el cambio pagado, estos centros son el cuello del cigüeñal. Por eso llevan delante la
+  mayor cola de la línea, hasta `64` piezas por operación. Una campaña igual a la cola los
+  dejaba sin piezas, y con menos campaña o menos cola la admisión se perdía más veces con las
+  averías y el calentamiento de cada apertura.
+- Lo bruto y lo rectificado esperan en cunas separadas. Mezclarlos expone los apoyos
+  rectificados a viruta y finos
+  ([Tungaloy](https://tungaloy.com/wpdata/wp-content/uploads/GC_2023-2024_US_UsersGuide.pdf#page=37),
+  [Filtra Systems](https://www.filtrasystems.com/products/metal-cutting-filtration/)).
+
+No bastan dos centros en `OP-60` y uno en `OP-110`, porque la carga de `OP-110` supera un
+centro. El cambio se cuenta como un reglaje completo por prudencia: los cambiadores de
+palés ([Midaco](https://www.midaco-corp.com/faq/), `6–30 s`) y el amarre de punto cero
+([KOSMEK](https://www.kosmek.co.jp/english/ap/zpcs/index.html)) lo acortarían, pero no se ha
+encontrado el tiempo publicado de un cambio de útil en una línea de cigüeñal ni un caso con
+estas dos operaciones. Hay líneas flexibles con centros de mecanizado
+([FEUER](https://feuer-pt.de/en/production/),
+[Starrag](https://star-digital.starrag.com/en-us/p/issues/issue-02-2016/market-conquered-with-flexibility-1206.html))
+y máquinas dedicadas ([Komatsu NTC](https://ntc.komatsu/en/product/crankshaft)).
 
 ## Esperas, calidad y retornos comunes
 
@@ -793,7 +860,7 @@ No existe un estudio físico de capacidad de proceso en el TFG. Como requisito d
   - *Culata:* planitud y rugosidad del plano inferior datum `A` (`0,05 mm`, `Ra ≤ 0,8 µm`), planitud/perfil de cierres superiores (`0,03 / 0,05 mm`), diámetros de guías (`Ø6,000–6,010 mm`), cajas de asiento (`Ø31,000–31,020` / `Ø35,000–35,020 mm`), coaxialidad guía–caja (`0,030 mm`) y limpieza técnica (`CUL-03`).
   - *Tapa de culata:* planitud y rugosidad del plano de junta, diámetros y posición/coaxialidad de mandrinados (`PC-TAP-2`) y limpieza técnica (`PC-TAP-4`).
   - *Cigüeñal:* diámetros, excentricidad, fase y rugosidad (`Ra ≤ 0,25 µm`) de apoyos y muñequillas (`PC-CIG-6`), capa templada y dureza (`PC-CIG-4/5`), posición de taladros de brida (`OP-110`), limpieza en galerías (`≤ 1,5 mg`) y total (`≤ 5 mg`, `PC-CIG-7`), y desequilibrio residual (`≤ 15,0 g·mm/plano`, `OP-130`).
-- **Primera pieza buena y retención sospechosa:** se exige verificación y liberación de **primera pieza buena** tras cada apertura (fin de semana, festivo o agosto), tras cada cambio de herramienta gastada o reajuste y tras cada avería (salvo averías puramente auxiliares sin impacto en geometría, receta ni amarre, documentadas por Calidad). Ante cualquier no conformidad detectada en un control periódico o tras incidencia, se **retiene todo lo producido desde la última comprobación conforme** en los recintos de cuarentena (`Q-CUL`, `Q-TAP`, `Q-CIG-FIN` / `Q-CIG-90/120`) hasta inspección al 100 % o disposición autorizada. Los minutos hasta primera pieza buena tras cambio de herramienta quedan declarados como limitación sin dato publicado.
+- **Primera pieza buena y retención sospechosa:** se exige verificación y liberación de **primera pieza buena** tras cada apertura (fin de semana, festivo o agosto), tras cada cambio de herramienta gastada o reajuste y tras cada avería (salvo averías puramente auxiliares sin impacto en geometría, receta ni amarre, documentadas por Calidad). Ante cualquier no conformidad detectada en un control periódico o tras incidencia, se **retiene todo lo producido desde la última comprobación conforme** en los recintos de cuarentena (`Q-CUL`, `Q-TAP`, `Q-CIG-FIN` / `Q-CIG-90/120`) hasta inspección al 100 % o disposición autorizada. IATF 16949 §8.5.1.3 pide verificar el ajuste y validar primeras y últimas piezas, sin fijar minutos ni método. No se ha encontrado un tiempo publicado hasta la primera pieza buena; solo referencias parciales de CMM ([Renishaw](https://3dmicrosurf.ro/wp-content/uploads/2021/07/REVO_high_performance_5-axis_measurement.pdf), [Inspection Engineering](https://inspectionengineering.com/automotive-case-study-2/)). El reparto entre calibre en puesto y CMM sale del plan de control.
 - **Capacidad de `SUP-03` en apertura:** el contraste de carga de la CMM y el técnico en la apertura del domingo consta en [distribución en planta](distribucion-planta.md#carga-de-laboratorio-para-el-estudio).
 
 Cada espera `ESP-CUL-*` reserva tres plazas de cuna llena y una de intercambio de cunas vacías para el flujo conforme. La pieza retenida por calidad queda fuera de esas plazas. El DES de reparto local no añade por esa retención una parada de CNC. La espera de un resultado de auditoría ya previsto retiene la pieza o el lote y no reserva puesto, equipo ni persona. Los `210 s` de `CUL-R`, los `630 s` de `CUL-04` y los `96 s` de `OP-140` permanecen en su puesto. En `SUP-03`, las horas de tapa se integran dentro de la carga humana total de laboratorio de las tres familias ([distribución de planta](distribucion-planta.md#carga-de-laboratorio-para-el-estudio)).
@@ -840,8 +907,15 @@ vueltas por pieza, los segundos adicionales de equipo y de atención y
 los tiempos de traslado y nueva inspección. Registrar también el destino
 final y las bajas por muestreo. Las horas adicionales de cada recurso se
 obtienen sumando el tiempo de cada nueva intervención, incluidos los
-reglajes que provoque. Con los registros actuales el DES conserva la ruta
-sin carga adicional de retrabajo.
+reglajes que provoque. Sin esos datos, la planta simulada devuelve el `2 %` en cada puerta
+(`PUERTAS` en [`planta.py`](../src/simulador/planta.py)), una vez por pieza:
+
+- Tras `TAP-02`, la rebaba vuelve a `TAP-02`. Tras `TAP-03` se relava la cesta entera, y tras
+  `OP-120`, la pieza.
+- Tras `OP-90`, la rugosidad recuperable pasa por `OP-95` y sigue a `OP-100`, sin repetir el
+  rectificado. `OP-95` no ocupa máquina ni operario en el modelo: solo alarga la espera.
+- Tras `CUL-02`, la pieza queda retenida hasta que Calidad la libera, porque la ruta no tiene
+  reparación.
 
 ## Fuentes y límites
 

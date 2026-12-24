@@ -46,14 +46,6 @@ HORAS = float(piloto.HORAS_ANUALES)
 SEMILLAS = tuple(piloto.SEMILLA + i for i in range(3))
 REPARTOS_MEC = (0.70, 1.00)
 
-# Refuerzo de mantenimiento: polivalentes añadidos por turno y si el preventivo
-# de turno se traslada a los días sin producción.
-MANTENIMIENTOS = {
-    "cov3": {"tecnicos_adicionales": 0, "preventivo_trasladado": False},
-    "cov3_vent": {"tecnicos_adicionales": 0, "preventivo_trasladado": True},
-    "cov4": {"tecnicos_adicionales": 1, "preventivo_trasladado": False},
-}
-
 # Trayectorias anuales del barrido: cadencia, mantenimiento, reparto y semilla.
 CRIBADO = tuple(
     (cadencia, mant, reparto, SEMILLAS[0])
@@ -129,19 +121,16 @@ def horas_de_presencia(t_s, pausa_s, vaciado_agosto_h):
     return (t_s - (fin - inicio) + vaciado_s) / 3600.0
 
 
-def resumir_familia(liberaciones_s, takt, pausa_s, vaciado_agosto_h, cupo):
-    """Condensa una familia: entradas, liberaciones por hora y retraso de flujo."""
-    inicio, fin = pausa_s
-    entradas = [
-        horas_de_presencia(
-            k * takt + (fin - inicio if k * takt >= inicio else 0.0),
-            pausa_s,
-            vaciado_agosto_h,
-        )
-        for k in range(len(liberaciones_s))
-    ]
-    salidas = [horas_de_presencia(t, pausa_s, vaciado_agosto_h) for t in liberaciones_s]
-    retrasos = sorted(s - e for s, e in zip(salidas, entradas, strict=True))
+def resumir_familia(piezas, pausa_s, vaciado_agosto_h, cupo):
+    """Condensa una familia: entradas, liberaciones por hora y retraso de flujo.
+
+    ``piezas`` da ``(identificador, llegada_s, fin_s)``: el retraso de cada pieza va de su propia
+    llegada real (con cortes y pausa) a su propio fin, aunque otras la adelanten.
+    """
+    llegadas = [horas_de_presencia(a, pausa_s, vaciado_agosto_h) for _, a, _ in piezas]
+    fines = [horas_de_presencia(z, pausa_s, vaciado_agosto_h) for _, _, z in piezas]
+    retrasos = sorted(z - a for a, z in zip(llegadas, fines, strict=True))
+    entradas, salidas = sorted(llegadas), sorted(fines)
     n = len(retrasos)
     return {
         "entradas_admitidas": n,
@@ -170,27 +159,9 @@ def _disponibilidad_anual(rutas, cupos, maquinas, mantenimiento):
     return 100.0 * trabajo / (trabajo + parada)
 
 
-def _cobertura(mantenimiento, reparto_mec, semilla):
-    """Cobertura de turno del barrido a partir de las entradas de la plantilla."""
-    base = cierre._coberturas_mantenimiento()
-    opcion = MANTENIMIENTOS[mantenimiento]
-    especialidades = dict(base["cov3_prev_interno"]["especialidades"])
-    especialidades["poli"] += opcion["tecnicos_adicionales"]
-    return {
-        **base["cov3_prev_interno"],
-        "especialidades": especialidades,
-        "reparto_mec": reparto_mec,
-        "preventivo_lv_h": (
-            0.0 if opcion["preventivo_trasladado"] else base["prev_lv_h"]
-        ),
-        "preventivo_hasta_h": HORAS,
-        "semilla_mant": semilla + 91,
-    }
-
-
 def politica_nominal(parque):
-    """A_T = 98 % en las máquinas y averías bastantes para una campaña anual."""
-    politica = piloto._politica_disponibilidad(parque, piloto.CASOS_ALEATORIOS[1])
+    """Disponibilidad base en las máquinas y averías bastantes para una campaña anual."""
+    politica = piloto._politica_disponibilidad(parque, piloto.CASO_BASE)
     return replace(
         politica,
         leyes_por_recurso={
@@ -200,21 +171,13 @@ def politica_nominal(parque):
     )
 
 
-def simular_anual(
-    especificacion, cola_max_extra=None, plazas_extra=None,
-):
+def simular_anual(especificacion):
     """Simula el año completo de una trayectoria con los cupos del criterio."""
     cadencia, mantenimiento, reparto, semilla = especificacion
-    rutas, parque, _, opciones = planta.entradas(
-        cola_max_extra=cola_max_extra, plazas_extra=plazas_extra
+    rutas, parque, takt, opciones = planta.entradas(
+        cadencia=cadencia, mantenimiento=mantenimiento, reparto_mec=reparto, semilla=semilla
     )
-    takt = 3600.0 / cadencia
     politica = politica_nominal(parque)
-    opciones = {
-        **opciones,
-        "cobertura_mantenimiento": _cobertura(mantenimiento, reparto, semilla),
-    }
-
     cupos = criterio_riesgo()["cupos_liberadas"]
     pausa_s = cierre._calendario_anual()["pausa_calendario_s"]
     return correr_calendario(especificacion, (rutas, parque, takt, opciones), politica, cupos, pausa_s)
@@ -224,7 +187,7 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
     """Ejecuta y resume el calendario con las entradas del reparto ensayado."""
     cadencia, mantenimiento, reparto, semilla = especificacion
     rutas, parque, takt, opciones = entradas
-    resultado, fines, _ = piloto._correr(
+    resultado, _, res = piloto._correr(
         (rutas, parque, takt, opciones),
         cupos,
         politica,
@@ -259,16 +222,10 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         ),
         "picos_plazas": resultado["manutencion"]["pico_reservado"],
         "picos_nodos_culata": resultado["picos"]["nodos_culata_piezas"],
-        # Preformas que esperan en ALM-ENT, sin límite en el modelo, a que CUL-01-BRUTO admita.
-        "espera_alm_ent_max": resultado["picos"]["cola_transporte_piezas"].get("CUL/1/1", 0),
-        # La entrada de tapa no tiene plazas: su espera se acumula ante centro_tapa.
+        # Preformas que esperan en ALM-ENT, sin límite en el modelo, a que recepción las llame.
+        "espera_alm_ent_max": resultado["picos"]["cola_transporte_piezas"]["CUL/0/0"],
         "espera_alm_ent_max_por_familia": {
-            f: max(
-                resultado["picos"]["cola_transporte_piezas"].get(f"{f}/1/1", 0),
-                resultado["picos"]["cola_recurso_piezas"].get("centro_tapa", 0)
-                if f == "TAP"
-                else 0,
-            )
+            f: resultado["picos"]["cola_transporte_piezas"][f"{f}/0/0"]
             for f in det.FAMILIAS
         },
         "detalle_culata_h": {
@@ -281,7 +238,7 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         "bloqueo_cul01_bruto_h": detalle["bloqueo_por_recurso_h"]["CUL-01-BRUTO"],
         "bloqueo_cul01_cierres_h": detalle["bloqueo_por_recurso_h"]["CUL-01-CIERRES"],
         "familias": {
-            f: resumir_familia(fines[f], takt, pausa_s, agosto, cupos[f])
+            f: resumir_familia(res.salidas_piezas[f], pausa_s, agosto, cupos[f])
             for f in det.FAMILIAS
         },
     }
@@ -445,7 +402,7 @@ def seleccionar(trayectorias, criterio):
             {
                 "cadencia_pz_h": cadencia,
                 "mantenimiento": mantenimiento,
-                **MANTENIMIENTOS[mantenimiento],
+                **planta.MANTENIMIENTOS[mantenimiento],
                 "casos": evaluados,
                 "margen_minimo_h": min(x["margen_h"] for x in evaluados),
                 "completa": exigidas
@@ -499,7 +456,7 @@ def personas_adicionales():
 
     return {
         nombre: nomina(1 + opcion["tecnicos_adicionales"]) - nomina(1)
-        for nombre, opcion in MANTENIMIENTOS.items()
+        for nombre, opcion in planta.MANTENIMIENTOS.items()
     }
 
 
@@ -540,8 +497,8 @@ def analizar(trayectorias):
                 "contado como hora de presencia."
             ),
             (
-                "El preventivo ocupa técnicos pero no para máquinas; trasladarlo "
-                "solo libera técnicos."
+                "El preventivo de máquina en turno para la máquina; trasladarlo "
+                "libera máquinas y técnicos."
             ),
             (
                 "El preventivo se programa hasta 5.640 h sin contar la pausa de "

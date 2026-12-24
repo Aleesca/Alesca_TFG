@@ -4,7 +4,7 @@ La cota estática descarta las etapas cuyas máquinas restantes no alcanzan la
 cadencia de admisión. Las demás se miden en saturación con el personal actual y
 con otras formas de atenderlas. El año completo se simula en los dos casos más
 ajustados del contraste de plazo y, para OP-90 con personal dedicado, en los doce.
-Esa variante se somete además a un corte de suministro y al preventivo en turno.
+Esa variante se somete además a un corte de suministro.
 Tarda unos 50 minutos con catorce procesos; ``--solo-robustez`` rehace solo esto último.
 
 Ejecutar con:
@@ -36,11 +36,11 @@ OP90, OP130 = "rectificadora_cbn_OP90", "equilibradora_OP130"
 ZONA_OP90, ZONA_OP130, ZONA_OP20 = (
     diseno.ZONA_POR_RECURSO[r] for r in (OP90, OP130, "torno_pistas_OP20")
 )
-# Dos personas solo para OP-90 y un puesto más por turno para OP-70/80.
+# Dos personas solo para OP-90 y un puesto más por turno para OP-100.
 # El par conserva el nombre de la zona para que reciba sus bajas.
 OP90_DEDICADA = {
-    "personal": {"CIG_OP70_80": 1},
-    "zonas": dict.fromkeys(("celda_induccion_OP70", "horno_revenido_OP80"), "CIG_OP70_80"),
+    "personal": {"CIG_OP100": 1},
+    "zonas": {"torno_extremos_OP100": "CIG_OP100"},
     "marcha_anticipada": (OP90,),
 }
 # Lo mismo sin ampliar la plantilla: el puesto sale de OP-20/60/110.
@@ -51,10 +51,13 @@ OP90_DEDICADA_MISMA_PLANTILLA = {
 # Otras formas de atender las máquinas que quedan.
 ATENCION = {
     "CUL-01-BRUTO": ({"personal": {"CUL": 6}},),
-    "CUL-01-A": ({"personal": {"CUL": 6}}, {"marcha_anticipada": ("centro_culata",)}),
+    "CUL-01-A": (
+        {"personal": {"CUL": 6}},
+        {"marcha_anticipada": tuple(planta.ESTACIONES_CUL01)},
+    ),
     "CUL-01-CIERRES": (
         {"personal": {"CUL": 6}},
-        {"marcha_anticipada": ("centro_culata",)},
+        {"marcha_anticipada": tuple(planta.ESTACIONES_CUL01)},
     ),
     OP90: (
         {"personal": {ZONA_OP90: 2}},
@@ -68,9 +71,7 @@ ATENCION = {
 def criba():
     """Capacidad de cada etapa productiva con su parque y con una máquina menos."""
     rutas, parque, _, _ = planta.entradas()
-    leyes = piloto._politica_disponibilidad(
-        parque, piloto.CASOS_ALEATORIOS[1]
-    ).leyes_por_recurso
+    leyes = piloto._politica_disponibilidad(parque, piloto.CASO_BASE).leyes_por_recurso
     cargas = det._cargas_modelo(rutas)
     filas = {}
     for recurso, ley in leyes.items():
@@ -86,34 +87,43 @@ def criba():
     return filas
 
 
-def _entradas(retirada, atencion):
-    """Reparto, zonas y cambios del motor para una retirada y su atención."""
+def _cambios(retirada, atencion):
+    """Cambios de ``planta.entradas`` para una retirada y su atención."""
     personal = atencion.get("personal", {})
-    dotacion = {
-        g: diseno.DOTACION.get(g, 0) + personal.get(g, 0)
-        for g in {**diseno.DOTACION, **personal}
+    cambios = {
+        "dotacion": {
+            g: diseno.DOTACION.get(g, 0) + personal.get(g, 0)
+            for g in {**diseno.DOTACION, **personal}
+        },
+        "zonas": atencion.get("zonas"),
     }
-    cambios = {"marcha_anticipada": atencion.get("marcha_anticipada", ())}
     if retirada:
         cambios["parque_extra"] = {retirada: -1}
-    return dotacion, {**diseno.ZONA_POR_RECURSO, **atencion.get("zonas", {})}, cambios
+    if anticipada := atencion.get("marcha_anticipada"):
+        # El operario cambia de máquina durante el ciclo automático y ya espera en ella.
+        marchas = planta.recorridos_enteros()
+        cambios["desplazamientos"] = {
+            **marchas,
+            "tiempos_intra_celda_s": {
+                **marchas["tiempos_intra_celda_s"],
+                **dict.fromkeys(anticipada, 0.0),
+            },
+        }
+    return cambios
 
 
 def _saturar(tarea):
     """Caudal de una semilla con llegadas por encima de la capacidad."""
     retirada, atencion, semilla = tarea
-    dotacion, zonas, cambios = _entradas(retirada, atencion)
     _, familias = ensayo._correr_replica(
-        ("parque", dotacion, zonas, PIEZAS, semilla, VENTANA_H),
-        **cambios,
+        semilla, PIEZAS, VENTANA_H, **_cambios(retirada, atencion)
     )
     return {f: x["caudal_pz_h"] for f, x in familias.items()}
 
 
 def _anual(tarea):
     retirada, atencion, caso = tarea
-    dotacion, zonas, cambios = _entradas(retirada, atencion)
-    clave, fila = plazo.simular(caso, dotacion, zonas, **cambios)
+    clave, fila = plazo.simular(caso, **_cambios(retirada, atencion))
     campos = ("cumple", "margen_h", "deficit_liberadas", "vaciado_agosto_h")
     return {
         "retirada": retirada,
@@ -124,23 +134,13 @@ def _anual(tarea):
 
 
 def _robustez(tarea):
-    """Año con bajas, con el corte de suministro adoptado o con OP-90 parada en el preventivo."""
-    tipo, retirada, atencion, (reparto, semilla) = tarea
-    dotacion, zonas, cambios = _entradas(retirada, atencion)
-    if tipo == "corte":
-        cortes = reposicion.CORTE_PLAZO
-    else:
-        cortes = ()
-        plan = datos.load(
-            planta.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado/familias"
-        )
-        horas = next(f for f in plan if "OP-90" in f["familia"])["horas_lv_por_unidad_anuales"]
-        cambios["paradas_h"] = {OP90: horas}
+    """Año con bajas y el corte de suministro adoptado."""
+    retirada, atencion, (reparto, semilla) = tarea
     clave, fila = reposicion.con_desabastecimiento(
-        (reparto, semilla, True, cortes), dotacion, zonas, **cambios
+        (reparto, semilla, True, reposicion.CORTE_PLAZO), **_cambios(retirada, atencion)
     )
     return {
-        "ensayo": tipo,
+        "ensayo": "corte",
         "retirada": retirada,
         "atencion": atencion,
         "caso": clave,
@@ -150,10 +150,9 @@ def _robustez(tarea):
 
 
 def robustez(procesos):
-    combinaciones = [(r, s) for r, s, bajas, _ in plazo.tareas() if bajas]
     tareas = [
-        (tipo, OP90, OP90_DEDICADA, c) for tipo in ("corte", "preventivo") for c in combinaciones
-    ] + [("preventivo", None, {}, PEOR_CASO)]
+        (OP90, OP90_DEDICADA, (r, s)) for r, s, bajas, _ in plazo.tareas() if bajas
+    ]
     with ProcessPoolExecutor(max_workers=procesos) as pool:
         return list(pool.map(_robustez, tareas))
 

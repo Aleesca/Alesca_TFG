@@ -1538,7 +1538,7 @@ def _simular_5n_dos_zonas_des(alm_5n: dict, apertura_h: float) -> dict:
 
 
 def _verificar_motor_manutencion(encaje_com: dict, matriz_od: list[dict], specs: list[SubflotaSpec]) -> dict:
-    """Contraste del núcleo en el motor con la flota base (omite L-01, L-03A, C-05, T-05 y G-15)."""
+    """Contraste del núcleo en el motor con la flota base (omite L-01 y L-03A, previos a la recepción)."""
     distribucion = distribucion_elegida.cargar(encaje_com)
     caso = det.construir_referencia()
     cfg = _configuracion_comercial(caso)
@@ -1684,19 +1684,15 @@ def _construir_especificaciones(
     ]
     desglose_cargas = {
         "al_nucleo_contraste_eq": round(
-            sum(por_id[i]["carga_equivalente_pares"] for i in FLUJOS_AL_TALLER - {"L-01", "C-05", "T-05"}),
+            sum(por_id[i]["carga_equivalente_pares"] for i in FLUJOS_AL_TALLER - {"L-01"}),
             4,
         ),
-        "al_frontera_l01_c05_t05_eq": round(
-            sum(por_id[i]["carga_equivalente_pares"] for i in ("L-01", "C-05", "T-05")), 4
-        ),
+        "al_frontera_l01_eq": round(por_id["L-01"]["carga_equivalente_pares"], 4),
         "fe_nucleo_contraste_eq": round(
-            sum(por_id[i]["carga_equivalente_pares"] for i in FLUJOS_FE_TALLER - {"L-03A", "G-15"}),
+            sum(por_id[i]["carga_equivalente_pares"] for i in FLUJOS_FE_TALLER - {"L-03A"}),
             4,
         ),
-        "fe_frontera_l03a_g15_eq": round(
-            sum(por_id[i]["carga_equivalente_pares"] for i in ("L-03A", "G-15")), 4
-        ),
+        "fe_frontera_l03a_eq": round(por_id["L-03A"]["carga_equivalente_pares"], 4),
         "cul01_inter_esperas_eq": round(sum(u_inter.values()) / 100.0, 4),
         "cul01_locales_bahia_eq": round(sum(u_loc.values()) / 100.0, 4),
         "cul01_pico_enlace_aislado_pct": max(u_loc.values()),

@@ -40,7 +40,7 @@ enum Estado : int8_t { LIBRE, OCUPADA, BLOQUEADA, AVERIADA };
 enum Fase : int8_t { SIN_FASE, ESPERANDO_PERSONAL, EJECUTANDO_MANUAL, EJECUTANDO_AUTOMATICO };
 enum Tecnico { MECANICO, ELECTRICO, POLIVALENTE, TECNICOS };
 // Lo que pide cada parada; indexa ``orden_tecnicos``.
-enum Especialidad { ES_MECANICA, ES_ELECTRICA, CUALQUIERA, BLOQUE_PREVENTIVO, ESPECIALIDADES };
+enum Especialidad { ES_MECANICA, ES_ELECTRICA, CUALQUIERA, PREVENTIVO, ESPECIALIDADES };
 constexpr int CMM = 0;  // Primer equipo del laboratorio: el único con incidencias.
 
 enum class Accion : uint8_t {
@@ -49,8 +49,8 @@ enum class Accion : uint8_t {
     FALLAR, SONDAR_FALLO, PARAR, TERMINAR_REPARACION,
     ATERRIZAR, RECOGER, ENTREGAR, DEJAR_LISTO, RETORNAR,
     INICIAR_SOLAPE, EMPEZAR_TURNO, REVISAR_PAUSA,
-    PEDIR_PREVENTIVO, TERMINAR_PREVENTIVO,
-    ENTREGAR_MUESTRAS, CALIBRAR_CMM, AVERIAR_CMM, REPONER_CMM, SOLTAR_TECNICO, TERMINAR_ENSAYO,
+    PEDIR_PREVENTIVO, TERMINAR_PREVENTIVO, ABRIR,
+    VENCER_ESPERA, ENTREGAR_MUESTRAS, CALIBRAR_CMM, AVERIAR_CMM, REPONER_CMM, SOLTAR_TECNICO, TERMINAR_ENSAYO,
     SALIR_DE_CUARENTENA,
 };
 
@@ -168,7 +168,7 @@ struct Operacion {
 struct Familia {
     int rango_nombre = 0;
     int pasos = 0;
-    vector<Paso> ruta;  // Con un paso final vacío para auditorías y puertas de salida.
+    vector<Paso> ruta;  // Con un paso final sin máquina para auditorías, salidas y su cadena.
     vector<double> llegadas;
     int retencion_max = -1, desecho_cada = 0;
     // Estado.
@@ -206,10 +206,9 @@ struct Unidad {
     bool sonda_en_cola = false;
     int especialidad = -1, tecnico = -1;
     // Parada fijada en curso, con la avería ya sorteada que debe sobrevivirla.
-    struct Parada { double pedida, duracion; bool preventiva; };
+    struct Parada { double pedida, duracion; };
     bool en_parada = false;
     double parada_pedida = 0.0, parada_ttf = NADA, parada_reparacion = 0.0;
-    bool parada_preventiva = false;
     deque<Parada> paradas_en_espera;
     // Suboperación y segmento en curso cuando la fase depende de personal.
     vector<Pendiente> pendientes;
@@ -217,6 +216,13 @@ struct Unidad {
     vector<Segmento> segmentos;
     size_t siguiente_segmento = 0;
     bool con_segmento = false;
+    bool por_verificar = false;  // Su próxima pieza se comprueba antes de soltarla.
+    bool ciclo_cortado = false;  // Una parada interrumpió un ciclo que no se puede retomar.
+    double caliente_desde = 0.0;
+    bool por_abrir = false;  // Trabajaba en la apertura y se calienta al cargar otra pieza.
+    // Amarre montado, como índice en ``Recurso::pasos``, y piezas hechas desde que se montó.
+    int montado = 0, en_campana = 0;
+    bool cambio_amarre = false;
     Segmento segmento{};
     double duracion_segmento = 0.0, escala = 1.0;
     int sub_actual = -1;
@@ -242,8 +248,11 @@ struct Ley {
 struct Recurso {
     int unidades = 0, grupo = -1, primera_unidad = 0;
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
-    int titular = -1;   // Persona fija del puesto, si su grupo reparte los puestos.
+    int campana = -1;   // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
+    vector<std::pair<int, int>> pasos;  // ``(familia, paso)`` que comparten el recurso.
     Ley ley;
+    double verificacion = 0.0, calentamiento = 0.0;
+    double cuarentena_interrumpidos = NADA;  // Ausente si el ciclo cortado se retoma.
     vector<int> registros;  // Registros horarios que cuentan lo que espera aquí.
     // Estado.
     deque<Lote> cola;
@@ -261,7 +270,6 @@ struct Recurso {
 
 struct Grupo {
     int dotacion = 0;
-    bool puestos_fijos = false;
     int presentes = 0;
     vector<char> libre;
     int libres = 0;
@@ -296,6 +304,8 @@ struct Cola {
     double ida, retorno, recogida, deposito, espera_destino;
     int recurso;
     bool final;
+    double espera_max;  // Tras ella sale la carga incompleta; ausente si no hay límite.
+    int tope_en_paso;   // Piezas desde que salen hacia este paso hasta que lo dejan; -1 sin límite.
     int registro = -1;
     // Estado.
     deque<EnLote> piezas;
@@ -340,7 +350,7 @@ struct Retorno {
 
 struct Retrabajo {
     int familia, paso;
-    deque<int> ids;
+    deque<vector<int>> grupos;  // Los que se apartaron juntos.
 };
 
 struct Turno {
@@ -411,14 +421,19 @@ private:
     void crear(int familia, int id);
     void entrar(int familia, int id, int paso, double desde);
     void entrar_en_paso(int familia, int id, int paso, double desde);
+    void finalizar(Familia& f, int id);
     void encolar(int familia, int id, int paso, double desde);
     void encolar_lote(int familia, int paso, vector<EnLote> piezas);
+    void cerrar_lote(int familia, int paso);
     void arrancar(int recurso);
+    int esperan(const Recurso& r, std::pair<int, int> paso) const;
+    bool elegir_lote(const Recurso& r, int& unidad, size_t& lote);
+    void cambiar_amarre(const Recurso& r, Unidad& u);
     void ocupar(Unidad& u);
     int iniciar_lotes(const Suboperacion& sub, int piezas);
     void programar_paso(Unidad& u, double fin);
     void programar_fin(Unidad& u, double fin, Accion accion);
-    void terminar(Unidad& u);
+    void terminar(Unidad& u, bool bloqueada = false);
     void contabilizar_y_pasar(Unidad& u);
     void transferir(Unidad& u);
     void quitar_trabajo(Unidad& u);
@@ -436,12 +451,13 @@ private:
     void avanzar_fases(Unidad& u);
     void iniciar_segmento(Unidad& u);
     void solicitar(Unidad& u);
-    bool puede_atender(const Grupo& g, const Unidad& u, int persona) const;
     bool elegir_persona(const Grupo& g, const Unidad& u, int& persona, double& viaje) const;
     void despachar_personal(int grupo);
     void asignar_persona(int grupo, Unidad& u, int persona, double viaje);
     void imputar_espera_personal(Unidad& u, double espera);
-    int imputar_segmento(Unidad& u, double hecho);
+    void empezar_manual(Unidad& u, double viaje);
+    void imputar_segmento(Unidad& u, double hecho);
+    void soltar_persona(Unidad& u);
     double hecho_segmento(const Unidad& u) const;
     void terminar_segmento(Unidad& u);
     void abandonar_peticion(Unidad& u, bool despachar);
@@ -463,7 +479,7 @@ private:
     bool sondar_fallo(Unidad& u, int token);
     void fallar(Unidad& u, double reparacion);
     void averiar_vacia(Unidad& u);
-    void averiar_con_pieza(Unidad& u, int grupo = -1);
+    void averiar_con_pieza(Unidad& u);
     void interrumpir_paso(Unidad& u);
     void interrumpir_atencion(Unidad& u);
     void pedir_mantenimiento(Unidad& u);
@@ -474,12 +490,17 @@ private:
     void terminar_reparacion(Unidad& u, double duracion);
     void encadenar_parada(Unidad& u, double duracion);
     void anotar_parada(Unidad& u, double duracion);
-    void activar_parada(Unidad& u, double pedida, bool preventiva);
-    void parar(Unidad& u, double duracion, bool preventiva);
+    void activar_parada(Unidad& u, double pedida);
+    void parar(Unidad& u, double duracion);
+    struct Preventivo { int unidad; double pedido, duracion; };
+    void pedir_preventivo(Unidad& u, double duracion);
+    bool toca_preventivo(const Preventivo& p) const;
+    void empezar_preventivo(const Preventivo& p);
     void reanudar(Unidad& u);
+    void retirar_interrumpidas(Unidad& u);
     int elegir_tecnico(int especialidad) const;
+    bool tomar_tecnico(Unidad& u, int especialidad);
     void despachar_mantenedores();
-    int unidades_sin_tecnico() const;
 
     // Transporte.
     double en_ventana(double desde, double hasta) const;
@@ -490,6 +511,7 @@ private:
     void cerrar_agrupacion(Cola& q);
     void cerrar_agrupaciones();
     void reanudar_agrupacion(Cola& q);
+    void vencer_espera(Cola& q);
     void contar_esperas();
     struct Situacion { int cola, carga, falta; };
     void clasificar();
@@ -497,9 +519,10 @@ private:
     bool admision_completa(const Familia& f) const;
     bool hay_piezas_antes(int familia, int paso, int indice) const;
     void cerrar_lotes_parciales();
+    bool espera_vencida(const Cola& q) const;
     int carga_lista(const Cola& q) const;
     bool cabe_en_nodo(int nodo, int cantidad) const;
-    bool admite_recurso(const Recurso& r, int cantidad) const;
+    bool admite_recurso(int familia, int paso, int cantidad) const;
     bool destino_admite(const Cola& q, int cantidad) const;
     bool salida_admite(const Cola& q, int cantidad) const;
     void reservar(int nodo, int cantidad);
@@ -531,6 +554,7 @@ private:
     void soltar_bloqueos_retencion(int familia);
     int retorno_de_calidad(int familia, int paso, const EnLote* piezas, size_t n, bool por_lote);
     void poner_en_cuarentena(int retorno, vector<int> ids);
+    void apartar(int familia, int paso_destino, double demora, vector<int> ids);
     void salir_de_cuarentena(int cuarentena);
     void despachar_retrabajos();
     void clasificar_salida(Familia& f);
@@ -542,6 +566,8 @@ private:
     void revisar_pausa();
     void empezar_turno(double comienzo);
     void aplicar_bajas(double comienzo);
+    void abrir();
+    void abrir(Unidad& u);
     void iniciar_solape();
     void programar_preventivo(double comienzo);
     bool planta_vacia() const;
@@ -572,8 +598,10 @@ private:
     bool ultima_carga_parcial = false;
     double duracion_recarga = 0.0;
     double turno_s = 0.0, solape_s = 0.0;
-    double pausa_inicio = NADA, pausa_fin = NADA;
+    // La admisión para en ``pausa_inicio`` y la planta cierra en ``cierre_inicio``.
+    double pausa_inicio = NADA, cierre_inicio = NADA, pausa_fin = NADA;
     vector<Turno> turnos;
+    vector<double> aperturas;
     vector<ParadaFijada> paradas_fijadas;
     double corte_electrico_inicio = NADA, corte_electrico_duracion = 0.0;
     bool con_cobertura = false;  // Mantenimiento por especialidades en vez de un grupo común.
@@ -605,8 +633,8 @@ private:
     int fallos = 0;
     double reparacion_total = 0.0, espera_mantenimiento_total = 0.0;
     int mantenedores_ocupados = 0;
-    deque<int> cola_mant;  // Correctivos; los preventivos esperan detrás.
-    deque<int> cola_preventivos;
+    deque<int> cola_mant;                // Unidades paradas sin técnico.
+    deque<Preventivo> cola_preventivos;  // Vencidos cuya máquina sigue disponible.
     deque<double> bloques_preventivos;
     int tecnicos_libres[TECNICOS] = {};
     int bajas_tecnicos[TECNICOS] = {};
@@ -646,6 +674,7 @@ private:
     deque<Muestra> cola_lab;
     vector<Muestra> bolsa;
     vector<vector<Muestra>> traslados;
+    deque<int> traslados_pendientes;  // Esperan al técnico de laboratorio, que los lleva.
     int traslados_en_curso = 0, viajes_lab = 0, calibraciones = 0, calibraciones_pendientes = 0;
     int lotes_en_ensayo = 0, lotes_repetidos = 0, pico_lab = 0;
     double averia_cmm_pendiente = 0.0, tiempo_traslado_lab = 0.0, trabajo_tecnico = 0.0;

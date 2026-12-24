@@ -35,13 +35,15 @@ MAX_MEDIOS = 32
 
 TECNICOS = ("mec", "elec", "poli")
 # Orden en que cada petición de mantenimiento prueba los técnicos libres. ``cualquiera``
-# empieza por ``elec``: con reparto mecánico del 100 % queda ocioso frente a las averías
-# y ``poli`` respalda a ``mec``.
+# (paradas fijadas que no son preventivo) empieza por ``elec``: con reparto mecánico del
+# 100 % queda ocioso frente a las averías y ``poli`` respalda a ``mec``. Todo preventivo,
+# pare o no la máquina, mezcla tareas mecánicas y eléctricas y va antes a ``poli``; lo
+# respalda ``elec``, menos cargado de averías, y ``mec`` queda para las más frecuentes.
 ORDEN_TECNICOS = {
     "mec": ("mec", "poli"),
     "elec": ("elec", "poli"),
     "cualquiera": ("elec", "mec", "poli"),
-    "bloque_preventivo": ("poli", "mec", "elec"),
+    "preventivo": ("poli", "elec", "mec"),
 }
 CMM = "CMM"  # Único equipo de laboratorio con calibraciones, averías y repeticiones.
 LUGARES_WIP = (
@@ -192,6 +194,10 @@ class Opciones:
     # Sin ``cadenas`` acota la cola de un recurso y bloquea al paso anterior; con ellas
     # limita las cargas que se le envían.
     cola_max: Mapping[str, int] | None = None
+    # Recursos con un amarre por paso, y piezas mínimas entre cambios. Las primeras unidades
+    # tienen un paso fijo cada una; las demás cambian de paso pagando su preparación. La cola
+    # máxima se aplica entonces a cada paso.
+    campanas: Mapping[str, int] = field(default_factory=dict)
     horizonte_s: float | None = None
     limite_eventos: int = LIMITE_EVENTOS_DEFECTO
     comprobar: bool = False  # Concilia piezas, personal y plazas tras cada evento.
@@ -212,6 +218,8 @@ class Opciones:
     traslados: Mapping[tuple[str, int], float] | None = None
 
     # Manutención por cargas, si se dan las cadenas hacia cada ``(familia, paso)``.
+    # Con ``paso == 0`` la pieza admitida espera en el origen de la cadena y con
+    # ``paso == len(ruta)`` la cadena saca la pieza terminada de la última máquina.
     cadenas: Mapping[tuple[str, int], Sequence[Tramo]] | None = None
     flota: Mapping[str, int | None] = field(default_factory=dict)
     plazas: Mapping[str, int] = field(default_factory=dict)  # El resto no tiene límite.
@@ -226,17 +234,23 @@ class Opciones:
         default_factory=dict
     )
 
+    # Espera tras la que sale una carga incompleta hacia ``(familia, paso)``, que la máquina
+    # procesa sin esperar a completar su lote.
+    espera_carga_max_s: Mapping[tuple[str, int], float] = field(default_factory=dict)
+    # Piezas que admite ``(familia, paso)`` desde que salen hacia él hasta que un vehículo las
+    # retira de su salida: hasta entonces no se le lleva otra carga.
+    tope_en_paso: Mapping[tuple[str, int], int] = field(default_factory=dict)
+
     # Calendario por turnos, si se da su duración. Exige personal y manutención.
     turno_s: float | None = None
     solape_relevo_s: float = 0.0
     tiempos_a_pie_s: Mapping[tuple[str, str], float] = field(default_factory=dict)
     # Bajas de cada turno por grupo de personal o por técnico.
     bajas_turnos: Sequence[Mapping[str, int]] = ()
-    # Persona titular de cada recurso, numerada desde 0 en su grupo. Las demás solo ayudan
-    # si la titular está ocupada y su propio puesto no tiene peticiones, o si falta ese turno.
-    asignacion_fija: Mapping[str, int] = field(default_factory=dict)
     # Cierre en el que la planta se vacía y no admite piezas.
     pausa_calendario: tuple[float, float] | None = None
+    # La admisión para con esta antelación para que la planta cierre ya vacía.
+    antelacion_cierre_s: float = 0.0
     # Cortes ``(inicio_s, duracion_s, desplaza)`` por familia, ordenados por inicio.
     interrupcion_suministro: Mapping[str, Sequence[tuple]] | None = None
 
@@ -247,11 +261,20 @@ class Opciones:
     desplazamiento_mantenedor_s: float = 0.0
     # ``(bloques por turno, duración_s, reloj hasta el que se programan)``.
     preventivo: tuple[int, float, float] | None = None
-    # ``(recurso, unidad, inicio_s, duracion_s[, preventivo])``, además de las averías.
+    # ``(recurso, unidad, inicio_s, duracion_s[, preventivo])``, además de las averías. Un
+    # preventivo espera al fin de ciclo y al técnico, y hasta un turno a que no haya cola.
     paradas_fijadas: Sequence[tuple] = ()
     # ``(inicio_s, duracion_s)``: las paradas fijadas en ese instante acaban a la vez y sin
     # técnico.
     corte_electrico: tuple[float, float] | None = None
+    # Vuelta a producción, por recurso. La primera pieza tras una avería que no sea eléctrica y
+    # tras cada apertura se comprueba en el puesto; al abrir, la máquina se calienta antes.
+    aperturas_s: Sequence[float] = ()  # Reloj productivo, sin la pausa.
+    verificacion_s: Mapping[str, float] = field(default_factory=dict)
+    calentamiento_s: Mapping[str, float] = field(default_factory=dict)
+    # Recursos cuyo ciclo automático no se retoma si una parada lo corta: el lote pasa este
+    # tiempo en cuarentena y repite el paso.
+    cuarentena_interrumpidos_s: Mapping[str, float] = field(default_factory=dict)
 
     # Laboratorio, retención de fin de línea y calidad.
     auditorias: Mapping[tuple[str, int], Sequence[Auditoria]] = field(
@@ -280,17 +303,23 @@ _DE_MANUTENCION = (
     "recarga_flota_pct",
     "nodos_medidos",
     "colas_horarias",
+    "espera_carga_max_s",
+    "tope_en_paso",
 )
 _DE_TURNOS = (
     "bajas_turnos",
-    "asignacion_fija",
     "pausa_calendario",
+    "antelacion_cierre_s",
     "interrupcion_suministro",
     "tecnicos",
     "desplazamiento_mantenedor_s",
     "preventivo",
     "paradas_fijadas",
     "corte_electrico",
+    "aperturas_s",
+    "verificacion_s",
+    "calentamiento_s",
+    "cuarentena_interrumpidos_s",
     "auditorias",
     "retencion_max",
     "retornos_calidad",
@@ -447,13 +476,19 @@ def aplicar_pausa(instante, pausa):
     return instante
 
 
+def pausa_admision(pausa, antelacion_s):
+    """Intervalo sin admisión: el de cierre, adelantado para vaciar antes la planta."""
+    return pausa and (max(0.0, pausa[0] - antelacion_s), pausa[1])
+
+
 def _instantes(llegada, o: Opciones):
     """Instante de cada entrada, con los cortes de suministro y después la pausa."""
     cortes = (o.interrupcion_suministro or {}).get(llegada.familia, ())
+    pausa = pausa_admision(o.pausa_calendario, o.antelacion_cierre_s)
     return [
         aplicar_pausa(
             instante_con_cortes(llegada.inicio_s + i * llegada.intervalo_s, cortes),
-            o.pausa_calendario,
+            pausa,
         )
         for i in range(llegada.piezas)
     ]
@@ -591,7 +626,7 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
     )
     for (familia, paso), cadena in o.cadenas.items():
         ruta = rutas.get(familia, ())
-        _exigir(0 < paso < len(ruta) and cadena, "cadena sin transición válida")
+        _exigir(0 <= paso <= len(ruta) and cadena, "cadena sin transición válida")
         anterior = cadena[0].origen
         for t in cadena:
             _exigir(
@@ -612,14 +647,24 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
                 all(plazas.get(n, t.carga) >= t.carga for n in (t.origen, t.destino)),
                 "capacidad inferior a carga",
             )
-        for nodo, lote, nombre in (
-            (cadena[0].origen, ruta[paso - 1].piezas_ciclo, "salida"),
-            (cadena[-1].destino, ruta[paso].piezas_ciclo, "proceso"),
-        ):
+        lotes = []
+        if paso:
+            lotes.append((cadena[0].origen, ruta[paso - 1].piezas_ciclo, "salida"))
+        if paso < len(ruta):  # La cadena final no acaba en una máquina.
+            lotes.append((cadena[-1].destino, ruta[paso].piezas_ciclo, "proceso"))
+        for nodo, lote, nombre in lotes:
             _exigir(
                 plazas.get(nodo, lote) >= lote,
                 f"capacidad inferior al lote de {nombre}",
             )
+    _exigir(o.espera_carga_max_s.keys() <= o.cadenas.keys(), "espera sin cadena")
+    _exigir(
+        all(
+            len(o.cadenas.get((f, p), ())) == 1 and p + 1 < len(rutas[f]) and tope >= o.cadenas[f, p][0].carga
+            for (f, p), tope in o.tope_en_paso.items()
+        ),
+        "tope de un paso sin cadena directa o menor que su carga",
+    )
     for (familia, paso, tramo), maquina in o.colas_horarias.items():
         _exigir(
             tramo in range(len(o.cadenas.get((familia, paso), ())))
@@ -628,8 +673,8 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
         )
 
 
-def _validar_turnos(rutas, grupos, o: Opciones) -> None:
-    """Rechaza turnos, titulares y frecuencias de calidad que el motor no puede aplicar."""
+def _validar_turnos(rutas, parque, o: Opciones) -> None:
+    """Rechaza turnos y frecuencias de calidad que el motor no puede aplicar."""
     _exigir(
         o.cadenas is not None and o.dotacion is not None,
         "los turnos exigen personal y manutención",
@@ -638,15 +683,6 @@ def _validar_turnos(rutas, grupos, o: Opciones) -> None:
     _exigir(
         all(list(c) == sorted(c) for c in (o.interrupcion_suministro or {}).values()),
         "Los cortes de suministro deben ir ordenados por inicio",
-    )
-    con_titular = {grupos[r] for r in o.asignacion_fija}
-    _exigir(
-        all(
-            o.asignacion_fija.get(r) in range(o.dotacion[g])
-            for r, g in grupos.items()
-            if g in con_titular
-        ),
-        "cada recurso del grupo necesita una titular de su dotación",
     )
     frecuencias = [a.cada for lista in o.auditorias.values() for a in lista]
     frecuencias += [r.cada for r in o.retornos_calidad]
@@ -662,6 +698,15 @@ def _validar_turnos(rutas, grupos, o: Opciones) -> None:
         ),
         "retorno de calidad fuera de la ruta",
     )
+    _exigir(
+        all(r.paso_destino or (r.familia, 0) not in o.cadenas for r in o.retornos_calidad),
+        "un retorno al primer paso no puede volver a pasar por el almacén",
+    )
+    for nombre in ("verificacion_s", "calentamiento_s", "cuarentena_interrumpidos_s"):
+        por_recurso = getattr(o, nombre)
+        _exigir(por_recurso.keys() <= parque.keys(), f"{nombre} fuera de parque")
+        for segundos in por_recurso.values():
+            _finito_no_negativo(segundos, nombre)
 
 
 def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
@@ -686,6 +731,14 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
         "fallo fuera de parque",
     )
     _exigir(all(math.isfinite(t) and t >= 0 for t in o.cortes_s), "corte")
+    pasos = [paso.recurso for ruta in rutas.values() for paso in ruta]
+    _exigir(
+        all(
+            _entero_positivo(piezas) and parque.get(recurso, 0) >= pasos.count(recurso)
+            for recurso, piezas in o.campanas.items()
+        ),
+        "un recurso con campañas necesita una unidad por paso",
+    )
     grupos = _validar_personal(rutas, parque, o)
     for base, nombres in (("cadenas", _DE_MANUTENCION), ("turno_s", _DE_TURNOS)):
         sobran = [n for n in nombres if getattr(o, base) is None and getattr(o, n)]
@@ -693,7 +746,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
     if o.cadenas is not None:
         _validar_manutencion(rutas, parque, o)
     if o.turno_s is not None:
-        _validar_turnos(rutas, grupos, o)
+        _validar_turnos(rutas, parque, o)
     return grupos
 
 
@@ -763,17 +816,16 @@ class _Caso:
     def _plantilla(self) -> list:
         """Grupos de personal, recursos con sus unidades y tiempos a pie."""
         o = self.o
-        fijos = {self.grupos[r] for r in o.asignacion_fija}
         datos = [len(self.grupo)]
         for g in self.grupo:
-            datos += [o.dotacion[g], g in fijos]
+            datos.append(o.dotacion[g])
         datos.append(len(self.parque))
         for nombre, n in self.parque.items():
             datos += [
                 n,
                 self.grupo.get(self.grupos.get(nombre), -1),
                 _entero((o.cola_max or {}).get(nombre)),
-                _entero(o.asignacion_fija.get(nombre)),
+                _entero(o.campanas.get(nombre)),
             ]
             for i in range(n):
                 generador = (
@@ -892,6 +944,8 @@ class _Caso:
                 t.recogida_s,
                 t.deposito_s,
                 t.espera_destino_s,
+                _real(o.espera_carga_max_s.get((familia, paso))),
+                _entero(o.tope_en_paso.get((familia, paso))),
             ]
         datos.append(len(o.colas_horarias))
         for cola, maquina in o.colas_horarias.items():
@@ -958,10 +1012,14 @@ class _Caso:
     def _calendario(self) -> list:
         """Turnos, pausa, técnicos, preventivo, bajas y paradas fijadas."""
         o = self.o
+        cierre_s, reapertura_s = o.pausa_calendario or (math.nan, math.nan)
+        sin_admision = pausa_admision(o.pausa_calendario, o.antelacion_cierre_s)
         datos = [
             o.turno_s,
             o.solape_relevo_s,
-            *(o.pausa_calendario or (math.nan, math.nan)),
+            sin_admision[0] if sin_admision else math.nan,
+            cierre_s,
+            reapertura_s,
             bool(o.tecnicos),
             self._flujo(o.rng_mantenimiento, "random"),
             o.reparto_mecanico,
@@ -984,7 +1042,15 @@ class _Caso:
                 parada_s,
                 bool(preventiva and preventiva[0]),
             ]
-        return [*datos, *(o.corte_electrico or (math.nan, 0.0))]
+        datos += o.corte_electrico or (math.nan, 0.0)
+        datos += _lista(aplicar_pausa(t, o.pausa_calendario) for t in o.aperturas_s)
+        for recurso in self.parque:
+            datos += [
+                o.verificacion_s.get(recurso, 0.0),
+                o.calentamiento_s.get(recurso, 0.0),
+                o.cuarentena_interrumpidos_s.get(recurso, math.nan),
+            ]
+        return datos
 
 
 def _entero(n: int | None) -> int:
@@ -1097,7 +1163,7 @@ def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
     r["pico_cola_personal"] = {
         g: int(n) for g, n in _presentes(pico_personal, minimo=0).items()
     }
-    esperas, averias = e.tabla(("mec", "elec", "cualquiera"), 2, e.reales)
+    esperas, averias = e.tabla(("mec", "elec", "cualquiera", "preventivo"), 2, e.reales)
     r["espera_mant_por_especialidad_s"] = _presentes(esperas, minimo=0)
     r["fallos_por_especialidad"] = {t: int(n) for t, n in _presentes(averias).items()}
     equipos = caso.equipos if o.turno_s is not None else ()
@@ -1322,7 +1388,7 @@ def _leer_corte(e: _Lector, caso: _Caso, o: Opciones) -> InstantaneaCorte:
 
 def _leer_wip(e: _Lector, ruta) -> dict:
     """Existencias en curso y caudales acumulados por etapa de una familia."""
-    retenidas, directas, tras_retencion, cuarentena = e.enteros(4)
+    retenidas, directas, tras_retencion, cuarentena, final = e.enteros(5)
     etapas = []
     for i, paso in enumerate(ruta):
         entradas, salidas, *lugares = e.enteros(2 + len(LUGARES_WIP))
@@ -1342,6 +1408,7 @@ def _leer_wip(e: _Lector, ruta) -> dict:
         "liberadas_directas": directas,
         "liberadas_retencion": tras_retencion,
         "cuarentena": cuarentena,
+        "transporte_final": final,
     }
 
 

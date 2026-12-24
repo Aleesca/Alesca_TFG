@@ -107,7 +107,8 @@ void Motor::fijar_esperas() {
     vector<char> sin_medio(recursos.size(), false);
     for (const Situacion& s : situaciones) {
         if (s.falta != NINGUNA) esperas_en_curso.emplace_back(s.cola, s.falta);
-        if (s.falta == SIN_MEDIO) sin_medio[colas[s.cola].recurso] = true;
+        const int recurso = colas[s.cola].recurso;  // La cadena final no alimenta ninguna máquina.
+        if (s.falta == SIN_MEDIO && recurso >= 0) sin_medio[recurso] = true;
     }
     for (size_t i = 0; i < recursos.size(); ++i) {
         Recurso& r = recursos[i];
@@ -128,6 +129,8 @@ bool Motor::admision_completa(const Familia& f) const {
 bool Motor::hay_piezas_antes(int familia, int paso, int indice) const {
     const Familia& f = familias[familia];
     if (!f.completa || !f.cuarentena.empty()) return true;
+    // Las retenidas aún tienen que salir de la última máquina hacia el almacén.
+    if (paso == f.pasos && !f.retenidas.empty()) return true;
     for (int p = 0; p < paso; ++p)
         if (f.ruta[p].lotes || !f.ruta[p].en_vuelo.empty()) return true;
     for (const Cola& q : colas)
@@ -146,15 +149,28 @@ void Motor::cerrar_lotes_parciales() {
             if (p.formando.empty() || !p.en_vuelo.empty() ||
                 hay_piezas_antes(familia, paso, std::numeric_limits<int>::max()))
                 continue;
-            --p.lotes;
-            encolar_lote(familia, paso, std::exchange(p.formando, {}));
+            cerrar_lote(familia, paso);
         }
 }
 
-// Piezas del próximo viaje: carga completa o última fracción de la familia.
+// Indica si la primera pieza agotó la espera admitida.
+bool Motor::espera_vencida(const Cola& q) const {
+    return !q.piezas.empty() && hay(q.espera_max) && ahora >= q.piezas.front().desde + q.espera_max;
+}
+
+// Deja salir la carga incompleta cuya primera pieza agotó la espera admitida.
+void Motor::vencer_espera(Cola& q) {
+    if (!espera_vencida(q)) return;
+    cerrar_agrupacion(q);
+    q.lista = true;
+    por_clasificar = true;
+}
+
+// Piezas del próximo viaje: carga completa, espera agotada o última fracción de la familia.
 int Motor::carga_lista(const Cola& q) const {
     const int n = static_cast<int>(q.piezas.size());
     if (n >= q.carga) return q.carga;
+    if (espera_vencida(q)) return n;
     return n && ultima_carga_parcial && !hay_piezas_antes(q.familia, q.paso, q.indice) ? n : 0;
 }
 
@@ -163,22 +179,39 @@ bool Motor::cabe_en_nodo(int nodo, int cantidad) const {
     return n.capacidad < 0 || n.reservado + cantidad <= n.capacidad;
 }
 
-// Indica si la cola acotada del recurso admite la carga más las que ya viajan.
-bool Motor::admite_recurso(const Recurso& r, int cantidad) const {
-    return r.cola_max < 0 || r.esperando + r.en_vuelo + cantidad <= r.cola_max;
+// Indica si la cola acotada del recurso admite la carga más las que ya viajan. Si trabaja por
+// campañas, cada paso tiene su propia cola.
+bool Motor::admite_recurso(int familia, int paso, int cantidad) const {
+    const Recurso& r = recursos[familias[familia].ruta[paso].recurso];
+    if (r.cola_max < 0) return true;
+    int ocupadas = r.esperando + r.en_vuelo;
+    if (r.campana >= 0) {
+        ocupadas = esperan(r, {familia, paso});
+        for (const Cola& q : colas)
+            if (q.final && q.familia == familia && q.paso == paso) ocupadas += q.en_viaje;
+    }
+    return ocupadas + cantidad <= r.cola_max;
 }
 
 bool Motor::destino_admite(const Cola& q, int cantidad) const {
-    return cabe_en_nodo(q.destino, cantidad) && (!q.final || admite_recurso(recursos[q.recurso], cantidad));
+    if (q.tope_en_paso >= 0) {
+        // Cuenta también lo que espera al vehículo junto a la salida del paso.
+        const vector<Paso>& ruta = familias[q.familia].ruta;
+        const int salida = ruta[q.paso + 1].cola;
+        const int en_paso = q.en_viaje + ruta[q.paso].entradas - ruta[q.paso].salidas +
+                            (salida < 0 ? 0 : static_cast<int>(colas[salida].piezas.size()));
+        if (en_paso + cantidad > q.tope_en_paso) return false;
+    }
+    return cabe_en_nodo(q.destino, cantidad) &&
+           (!q.final || q.recurso < 0 || admite_recurso(q.familia, q.paso, cantidad));
 }
 
 // Comprueba el nodo de salida y, en un tramo directo, la cola de destino.
 bool Motor::salida_admite(const Cola& q, int cantidad) const {
     if (!cabe_en_nodo(q.origen, cantidad)) return false;
-    const Recurso& r = recursos[q.recurso];
-    if (!q.final || r.cola_max < 0) return true;
+    if (!q.final || q.recurso < 0 || recursos[q.recurso].cola_max < 0) return true;
     const int carga = carga_lista(q);
-    return !carga || admite_recurso(r, carga);
+    return !carga || admite_recurso(q.familia, q.paso, carga);
 }
 
 void Motor::reservar(int nodo, int cantidad) {
@@ -220,6 +253,7 @@ void Motor::encolar_tramo(int cola, int id) {
     else if (q.piezas.empty())
         q.agrupando_desde = ahora;
     q.piezas.push_back({id, ahora});
+    if (hay(q.espera_max)) programar_hito(ahora + q.espera_max, FIN, Accion::VENCER_ESPERA, 0, cola);
     if (completa) {
         cerrar_agrupacion(q);
         q.lista = true;
@@ -250,14 +284,15 @@ void Motor::despachar(int cola, int carga) {
         v.ids.push_back(q.piezas.front().id);
         q.piezas.pop_front();
     }
+    // Lo que queda puede haber agotado su espera mientras faltaba medio o destino.
+    q.lista = static_cast<int>(q.piezas.size()) >= q.carga || espera_vencida(q);
     if (q.piezas.empty())
         cerrar_agrupacion(q);
-    else if (!familias_completas)
+    else if (!familias_completas && !q.lista)
         reanudar_agrupacion(q);
-    if (static_cast<int>(q.piezas.size()) < q.carga) q.lista = false;
     q.en_viaje += carga;
     reservar(q.destino, carga);
-    if (q.final) recursos[q.recurso].en_vuelo += carga;
+    if (q.final && q.recurso >= 0) recursos[q.recurso].en_vuelo += carga;
     Flota& f = flotas[q.flota];
     cambiar_ocupados(f, 1);
     if (ventana_inicio <= ahora && ahora < ventana_fin) ++q.viajes;
@@ -307,7 +342,7 @@ void Motor::entregar_viaje(int viaje) {
     if (q.espera_destino) soltar_viaje(viaje);
 }
 
-// Completa la llegada de la carga al siguiente tramo o al recurso destino.
+// Completa la llegada de la carga al siguiente tramo, al recurso destino o al final de la ruta.
 void Motor::dejar_listo(int viaje) {
     Viaje& v = viajes[viaje];
     Cola& q = colas[v.cola];
@@ -315,7 +350,13 @@ void Motor::dejar_listo(int viaje) {
     por_clasificar = true;
     v.cargado = false;
     q.en_viaje -= n;
-    if (q.final) {
+    if (q.final && q.recurso < 0) {
+        liberar(q.destino, n);
+        for (int id : v.ids) {
+            --en_transito;
+            finalizar(familias[q.familia], id);
+        }
+    } else if (q.final) {
         Recurso& r = recursos[q.recurso];
         r.en_vuelo -= n;
         for (int id : v.ids) {
@@ -326,6 +367,8 @@ void Motor::dejar_listo(int viaje) {
             encolar(q.familia, id, q.paso, ahora);
             r.pico_cola = std::max(r.pico_cola, r.esperando);
         }
+        if (hay(q.espera_max) && n < q.carga && !paso_de(q.familia, q.paso).formando.empty())
+            cerrar_lote(q.familia, q.paso);
     } else {
         for (int id : v.ids) encolar_tramo(v.cola + 1, id);
     }

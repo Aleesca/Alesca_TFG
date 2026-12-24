@@ -142,11 +142,11 @@ void Motor::averiar_vacia(Unidad& u) {
     pedir_mantenimiento(u);
 }
 
-// Retiene la pieza, reasigna a la persona liberada y pide mantenimiento.
-void Motor::averiar_con_pieza(Unidad& u, int grupo) {
+// Retiene la pieza, reasigna a la persona que la atendía y pide mantenimiento.
+void Motor::averiar_con_pieza(Unidad& u) {
     fijar_estado(u, AVERIADA);
     u.interrumpida_desde = ahora;
-    if (grupo >= 0) despachar_personal(grupo);
+    soltar_persona(u);
     pedir_mantenimiento(u);
 }
 
@@ -188,24 +188,27 @@ void Motor::interrumpir_atencion(Unidad& u) {
         averiar_con_pieza(u);
         return;
     }
+    u.ciclo_cortado = u.fase == EJECUTANDO_AUTOMATICO && !u.segmento.es_prep &&
+                      hay(recursos[u.recurso].cuarentena_interrumpidos);
     const double hecho = hecho_segmento(u);
     const double restante = ahora >= u.fase_fin ? 0.0 : u.duracion_segmento - hecho;
     if (restante > 0) {
-        const int grupo = imputar_segmento(u, hecho);
+        imputar_segmento(u, hecho);
         u.duracion_segmento = restante;
         partir_suboperacion(u);
-        averiar_con_pieza(u, grupo);
+        averiar_con_pieza(u);
         return;
     }
     // Fallo en el instante exacto de fin del segmento: el cierre precede al fin.
-    const int grupo = imputar_segmento(u, u.duracion_segmento);
+    u.ciclo_cortado = false;
+    imputar_segmento(u, u.duracion_segmento);
     u.con_segmento = false;
     if (queda_trabajo(u)) {
         if (u.siguiente_segmento < u.segmentos.size())
             partir_suboperacion(u);
         else
             cerrar_suboperacion(u);
-        averiar_con_pieza(u, grupo);
+        averiar_con_pieza(u);
         return;
     }
     // Solo quedan segmentos nulos o ninguno: el paso termina en este instante.
@@ -213,14 +216,14 @@ void Motor::interrumpir_atencion(Unidad& u) {
     u.siguiente_segmento = u.segmentos.size();
     u.siguiente_sub = u.pendientes.size();
     u.fallo_al_soltar = true;
-    if (grupo >= 0) despachar_personal(grupo);
+    soltar_persona(u);
     terminar(u);
 }
 
 // Encola la unidad por tipo de parada y especialidad, y despacha.
 void Motor::pedir_mantenimiento(Unidad& u) {
     u.espera_desde = ahora;
-    if (u.en_parada && !u.parada_preventiva && u.parada_pedida == corte_electrico_inicio) {
+    if (u.en_parada && u.parada_pedida == corte_electrico_inicio) {
         // El corte acaba a la vez en toda la planta y sin técnico. Una unidad bloqueada o en
         // reparación puede llegar aquí con el corte ya terminado.
         u.especialidad = u.tecnico = -1;
@@ -229,26 +232,17 @@ void Motor::pedir_mantenimiento(Unidad& u) {
         iniciar_reparacion(u);
         return;
     }
-    const bool preventiva = u.en_parada && u.parada_preventiva;
-    int en_espera;
-    if (!con_cobertura && !preventiva) {
-        if (mantenedores_ocupados < mantenedores)
-            iniciar_reparacion(u);
-        else
-            cola_mant.push_back(u.id);
-        en_espera = static_cast<int>(cola_mant.size());
-    } else {
+    if (con_cobertura) {
         if (u.en_parada) {
             u.especialidad = CUALQUIERA;  // Sin sorteo: no altera las averías.
         } else {
             u.especialidad = sortear(flujo_mantenimiento) < reparto_mecanico ? ES_MECANICA : ES_ELECTRICA;
             ++fallos_especialidad[u.especialidad];
         }
-        (preventiva ? cola_preventivos : cola_mant).push_back(u.id);
-        despachar_mantenedores();
-        en_espera = unidades_sin_tecnico();
     }
-    pico_cola_mantenimiento = std::max(pico_cola_mantenimiento, en_espera);
+    cola_mant.push_back(u.id);
+    despachar_mantenedores();
+    pico_cola_mantenimiento = std::max(pico_cola_mantenimiento, static_cast<int>(cola_mant.size()));
 }
 
 int Motor::elegir_tecnico(int especialidad) const {
@@ -257,36 +251,38 @@ int Motor::elegir_tecnico(int especialidad) const {
     return -1;
 }
 
-int Motor::unidades_sin_tecnico() const {
-    return static_cast<int>(cola_mant.size() + cola_preventivos.size());
+// Asigna a la unidad un técnico libre que sirva, si lo hay.
+bool Motor::tomar_tecnico(Unidad& u, int especialidad) {
+    if (!con_cobertura) return mantenedores_ocupados < mantenedores;
+    const int tecnico = elegir_tecnico(especialidad);
+    if (tecnico < 0) return false;
+    --tecnicos_libres[tecnico];
+    u.tecnico = tecnico;
+    return true;
 }
 
 // Atiende primero correctivos y luego preventivos; los bloques generales van al final.
 void Motor::despachar_mantenedores() {
-    for (deque<int>* cola : {&cola_mant, &cola_preventivos}) {
-        if (!con_cobertura) {
-            while (!cola->empty() && mantenedores_ocupados < mantenedores) {
-                Unidad& u = unidades[cola->front()];
-                cola->pop_front();
-                iniciar_reparacion(u);
-            }
+    for (size_t i = 0; i < cola_mant.size();) {
+        Unidad& u = unidades[cola_mant[i]];
+        if (!tomar_tecnico(u, u.especialidad)) {
+            ++i;
             continue;
         }
-        for (size_t i = 0; i < cola->size();) {
-            Unidad& u = unidades[(*cola)[i]];
-            const int tecnico = elegir_tecnico(u.especialidad);
-            if (tecnico < 0) {
-                ++i;
-                continue;
-            }
-            cola->erase(cola->begin() + static_cast<std::ptrdiff_t>(i));
-            --tecnicos_libres[tecnico];
-            u.tecnico = tecnico;
-            iniciar_reparacion(u);
+        cola_mant.erase(cola_mant.begin() + static_cast<std::ptrdiff_t>(i));
+        iniciar_reparacion(u);
+    }
+    for (size_t i = 0; i < cola_preventivos.size();) {
+        const Preventivo p = cola_preventivos[i];
+        if (!toca_preventivo(p) || !tomar_tecnico(unidades[p.unidad], PREVENTIVO)) {
+            ++i;
+            continue;
         }
+        cola_preventivos.erase(cola_preventivos.begin() + static_cast<std::ptrdiff_t>(i));
+        empezar_preventivo(p);
     }
     int tecnico;
-    while (!bloques_preventivos.empty() && (tecnico = elegir_tecnico(BLOQUE_PREVENTIVO)) >= 0) {
+    while (!bloques_preventivos.empty() && (tecnico = elegir_tecnico(PREVENTIVO)) >= 0) {
         bloques_preventivos.pop_front();
         --tecnicos_libres[tecnico];
         programar_hito(ahora + duracion_bloque_preventivo, APERTURA, Accion::TERMINAR_PREVENTIVO, 0,
@@ -335,6 +331,10 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     }
     inicios_reparacion.push_back(u.reparacion_inicio);
     fines_reparacion.push_back(ahora);
+    // Una avería eléctrica o un preventivo no tocan la geometría, la receta ni el amarre.
+    if (recursos[u.recurso].verificacion > 0.0 && u.especialidad != ES_ELECTRICA && u.especialidad != PREVENTIVO)
+        u.por_verificar = true;
+    u.especialidad = -1;
     if (!u.paradas_en_espera.empty()) {
         encadenar_parada(u, duracion);
         return;
@@ -344,7 +344,12 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     const bool tenia_pieza = imputar_averia_pieza(u);
     const Ley& ley = recursos[u.recurso].ley;
     if (ley.existe() && ley.operativo) preparar_fallo_operativo(u);
-    if (tenia_pieza) {
+    // Se cierra antes de soltar la unidad, que puede empezar en este instante un preventivo.
+    const bool averia = !u.en_parada;
+    anotar_parada(u, duracion);
+    if (tenia_pieza && u.ciclo_cortado) {
+        retirar_interrumpidas(u);
+    } else if (tenia_pieza) {
         reanudar(u);
     } else {
         fijar_estado(u, LIBRE);
@@ -353,8 +358,7 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     despachar_mantenedores();
     soltar_bloqueos(u.recurso);
     // Una parada fijada no consume la avería pendiente del reloj de pared.
-    if (ley.existe() && !ley.operativo && !u.en_parada) siguiente_fallo(u);
-    anotar_parada(u, duracion);
+    if (ley.existe() && !ley.operativo && averia) siguiente_fallo(u);
 }
 
 void Motor::anotar_parada(Unidad& u, double duracion) {
@@ -374,32 +378,68 @@ void Motor::encadenar_parada(Unidad& u, double duracion) {
     // La unidad sigue averiada: conserva su pieza interrumpida y el reloj ya preparado.
     const Unidad::Parada siguiente = u.paradas_en_espera.front();
     u.paradas_en_espera.pop_front();
-    activar_parada(u, siguiente.pedida, siguiente.preventiva);
+    activar_parada(u, siguiente.pedida);
     u.reparacion_prevista = siguiente.duracion;
     pedir_mantenimiento(u);
 }
 
-void Motor::activar_parada(Unidad& u, double pedida, bool preventiva) {
+void Motor::activar_parada(Unidad& u, double pedida) {
     u.en_parada = true;
     u.parada_pedida = pedida;
-    u.parada_preventiva = preventiva;
     u.parada_ttf = u.ttf_restante;
     u.parada_reparacion = u.reparacion_siguiente;
 }
 
 // Para una unidad ``duracion`` desde que tiene técnico; si ya está averiada, después.
-void Motor::parar(Unidad& u, double duracion, bool preventiva) {
+void Motor::parar(Unidad& u, double duracion) {
     if (u.en_parada || u.estado == AVERIADA || u.fallo_al_soltar) {
-        u.paradas_en_espera.push_back({ahora, duracion, preventiva});
+        u.paradas_en_espera.push_back({ahora, duracion});
         return;
     }
     pausar_reloj_operativo(u);
-    activar_parada(u, ahora, preventiva);
+    activar_parada(u, ahora);
     fallar(u, duracion);
     // No es una avería de la ley: no cuenta como fallo ni consume su tope.
     --u.fallos;
     --fallos;
     --recursos[u.recurso].fallos;
+}
+
+void Motor::pedir_preventivo(Unidad& u, double duracion) {
+    cola_preventivos.push_back({u.id, ahora, duracion});
+    despachar_mantenedores();
+}
+
+// El preventivo no corta un ciclo: espera a que la máquina quede libre. Mientras tenga trabajo
+// en cola se aplaza hasta un turno, para que en los cuellos caiga en un hueco si lo hay.
+bool Motor::toca_preventivo(const Preventivo& p) const {
+    const Unidad& u = unidades[p.unidad];
+    return u.estado == LIBRE && (recursos[u.recurso].cola.empty() || ahora - p.pedido >= turno_s);
+}
+
+// La máquina para cuando ya tiene al técnico.
+void Motor::empezar_preventivo(const Preventivo& p) {
+    Unidad& u = unidades[p.unidad];
+    activar_parada(u, ahora);
+    fijar_estado(u, AVERIADA);
+    u.especialidad = PREVENTIVO;
+    u.espera_desde = ahora;
+    u.reparacion_prevista = p.duracion;
+    iniciar_reparacion(u);
+}
+
+// Aparta el lote de un ciclo que no se puede retomar hasta que Calidad lo libere; después
+// repite el paso entero.
+void Motor::retirar_interrumpidas(Unidad& u) {
+    vector<int> ids;
+    for (const EnLote& e : u.piezas) ids.push_back(e.id);
+    paso_de(u.familia, u.paso).salidas += static_cast<int>(ids.size());
+    apartar(u.familia, u.paso, recursos[u.recurso].cuarentena_interrumpidos, std::move(ids));
+    u.ciclo_cortado = u.con_segmento = false;
+    u.sub_actual = -1;
+    quitar_trabajo(u);
+    soltar_unidad(u);
+    arrancar(u.recurso);
 }
 
 void Motor::reanudar(Unidad& u) {

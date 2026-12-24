@@ -75,6 +75,8 @@ def holgura(pausas, n=None, indice=None):
     return holgura_por_bloque(libre(indice), duracion(n, pausas), n * len(pausas))
 
 
+# Zonas de cigüeñal contiguas, de tres puestos en total, que comparten relevista.
+RELEVO_COMUN_CIG = ("CIG_OP30_50", "CIG_OP90_100")
 ZONAS_ALMACEN = {"almacen_ent": ("ENT",), "almacen_pt": ("PT",), "almacen_ent_pt": ("ENT", "PT")}
 RECURSOS_ZONA = {
     "ALM_ENT": ("almacen_ent",),
@@ -161,18 +163,23 @@ def recorridos(titulares, holguras):
     }
 
 
+def grupo_relevo(zona):
+    """Grupo de relevistas que cubre una zona de cigüeñal."""
+    return "cig_op30_50_90_100" if zona in RELEVO_COMUN_CIG else zona.lower()
+
+
 def grupos_base(roles):
     """Puestos vigentes; las competencias cruzadas son hipótesis por acreditar."""
     d = diseno.DOTACION
     n = lambda r: roles[r]["puestos_turno"]
+    ciguenal = Counter()
+    for g, (cantidad, _) in diseno.ZONAS_CIG.items():
+        ciguenal[grupo_relevo(g)] += cantidad
     return {
         "recepcion_al": (d["recepcion_comun"], "culata"),
         "culata_lavado": (d["CUL"] + d["lavado_culata"], "culata"),
         "tapa": (d["TAP"], "tapa"),
-        **{
-            g.lower(): (cantidad, "ciguenal")
-            for g, (cantidad, _) in diseno.ZONAS_CIG.items()
-        },
+        **{g: (cantidad, "ciguenal") for g, cantidad in ciguenal.items()},
         "conductores": (n("manutencion"), "manutencion"),
         "mantenimiento_multiespecialidad": (
             sum(n(r) for r in prog.ROLES_MANTENIMIENTO),
@@ -314,15 +321,17 @@ def calcular(definiciones=None, *, compartir=False, pausas=PAUSAS):
                 fila["puesto"] = ("utillaje", "coordinador")[i - 1]
             else:
                 fila["puesto"] = f"{grupo}-{i:02d}"
-            if grupo == "cig_op70_80_90" and i == 1:
+            if grupo == "cig_op70_80" and i == 1:
                 fila["puesto"] = "termico_OP70_80"
-            if grupo == "cig_todas_zonas":
+            if grupo in ("cig_todas_zonas", grupo_relevo(RELEVO_COMUN_CIG[0])):
                 acumulado = 0
                 for zona, (cantidad, _) in diseno.ZONAS_CIG.items():
+                    if zona not in SERVIDOS[grupo]:
+                        continue
                     if i <= acumulado + cantidad:
                         fila["puesto"] = (
                             "termico_OP70_80"
-                            if zona == "CIG_OP70_80_90" and i == acumulado + 1
+                            if zona == "CIG_OP70_80" and i == acumulado + 1
                             else f"{zona}-{i - acumulado:02d}"
                         )
                         break
@@ -543,6 +552,7 @@ SERVIDOS = {
     "culata_lavado": {"CUL", "lavado_culata"},
     "culata_lavado_recepcion": {"CUL", "lavado_culata", "recepcion_comun"},
     "cig_todas_zonas": set(diseno.ZONAS_CIG),
+    grupo_relevo(RELEVO_COMUN_CIG[0]): set(RELEVO_COMUN_CIG),
 }
 
 
