@@ -592,7 +592,7 @@ def test_corte_electrico_acaba_a_la_vez_y_sin_tecnico():
     assert res.fallos == 0
 
 
-def test_una_parada_fijada_no_anade_averias_de_reloj_de_pared():
+def test_una_parada_fijada_no_altera_la_ley_de_reloj_de_pared():
     class Unos:
         """Generador cuyos sorteos valen siempre 1."""
 
@@ -613,6 +613,10 @@ def test_una_parada_fijada_no_anade_averias_de_reloj_de_pared():
         return res.fallos
 
     assert fallos([("m", 0, t, 5) for t in (20, 40, 60)]) == fallos([]) == 4
+    # Pedida durante la reparación de t=100: la siguiente avería cuenta desde el fin de ambas.
+    assert fallos([("m", 0, 105, 5)]) == 4
+    # La avería de t=100 cae con la máquina ya parada y no cuenta, pero la ley continúa.
+    assert fallos([("m", 0, 95, 20)]) == 3
 
 
 def test_la_traza_no_asigna_una_persona_a_dos_fases_a_la_vez():

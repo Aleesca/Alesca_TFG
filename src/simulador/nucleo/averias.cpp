@@ -35,6 +35,7 @@ void Motor::programar_fallos() {
 }
 
 void Motor::programar_fallo(Unidad& u, double instante, double reparacion) {
+    u.fallo_previsto = true;
     if (instante < horizonte)
         programar_hito(instante, CIERRE, Accion::FALLAR, u.indice, u.id, 0, 0, reparacion);
 }
@@ -345,7 +346,6 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     const Ley& ley = recursos[u.recurso].ley;
     if (ley.existe() && ley.operativo) preparar_fallo_operativo(u);
     // Se cierra antes de soltar la unidad, que puede empezar en este instante un preventivo.
-    const bool averia = !u.en_parada;
     anotar_parada(u, duracion);
     if (tenia_pieza && u.ciclo_cortado) {
         retirar_interrumpidas(u);
@@ -357,8 +357,9 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     }
     despachar_mantenedores();
     soltar_bloqueos(u.recurso);
-    // Una parada fijada no consume la avería pendiente del reloj de pared.
-    if (ley.existe() && !ley.operativo && averia) siguiente_fallo(u);
+    // Una parada fijada conserva la avería pendiente del reloj de pared. Si ya venció, durante
+    // la parada o antes, falta sortear la siguiente.
+    if (ley.existe() && !ley.operativo && !u.fallo_previsto) siguiente_fallo(u);
 }
 
 void Motor::anotar_parada(Unidad& u, double duracion) {

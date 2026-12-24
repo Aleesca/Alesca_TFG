@@ -181,6 +181,7 @@ struct Unidad {
     double interrumpida_desde = NADA, espera_desde = NADA, reparacion_inicio = NADA;
     double reparacion_prevista = 0.0;
     bool fallo_al_soltar = false, tope_fallos = false;
+    bool fallo_previsto = false;  // Su próxima avería de reloj de pared ya tiene fecha.
     int fallos = 0;
     double ttf_restante = NADA, reparacion_siguiente = 0.0, exposicion_desde = NADA;
     int token_sonda = 0;

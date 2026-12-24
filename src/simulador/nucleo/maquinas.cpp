@@ -95,7 +95,10 @@ bool Motor::ejecutar(const Evento& e) {
             if (unidades[e.a].token != e.b) return false;
             terminar_segmento(unidades[e.a]);
             break;
-        case Accion::FALLAR: fallar(unidades[e.a], e.x); break;
+        case Accion::FALLAR:
+            unidades[e.a].fallo_previsto = false;
+            fallar(unidades[e.a], e.x);
+            break;
         case Accion::SONDAR_FALLO: return sondar_fallo(unidades[e.a], e.b);
         case Accion::PARAR:
             if (e.b)
