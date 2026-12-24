@@ -132,9 +132,8 @@ def test_el_destino_parado_en_vuelo_no_pierde_la_pieza():
         {"a": 1, "b": 1},
         [motor.Llegadas("CUL", 1, 0)],
         cola_max={"b": 0},
+        traslados={("CUL", 1): 5.0},
         politica=motor.Politica(
-            transporte_s=5.0,
-            medios=1,
             fallos=(motor.FalloExplicito("b", 0, 2.0, 10.0),),
         ),
         comprobar=True,

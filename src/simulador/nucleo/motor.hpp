@@ -101,7 +101,8 @@ struct Tiempo {
 
 struct Suboperacion {
     int nombre, contador, lote_preparacion;
-    Tiempo proceso, preparacion;
+    double preparacion;
+    Tiempo proceso;
     vector<Segmento> fases;
 };
 
@@ -502,7 +503,6 @@ private:
     // Transporte.
     double en_ventana(double desde, double hasta) const;
     void actualizar_inactividad(Recurso& r, int nuevo);
-    void despachar_medios();
     void aterrizar(int familia, int id, int paso);
     void cambiar_ocupados(Flota& f, int cantidad);
     void cerrar_agrupacion(Cola& q);
@@ -590,7 +590,7 @@ private:
     vector<Grupo> grupos;
     vector<vector<double>> viaje_entre;  // Tiempo a pie ``[destino][origen]``.
     vector<double> cortes;
-    int medios = -1, mantenedores = 1;
+    int mantenedores = 1;
     vector<FalloExplicito> fallos_explicitos;
     double ventana_inicio = 0.0, ventana_fin = INFINITO;
     bool ultima_carga_parcial = false;
@@ -644,9 +644,6 @@ private:
     vector<double> inicios_reparacion, fines_reparacion;
     vector<ParadaHecha> paradas_hechas;
 
-    struct EnMedio { int familia, id, paso; };
-    deque<EnMedio> cola_medios;
-    int medios_ocupados = 0;
     vector<Nodo> nodos;
     vector<Flota> flotas;
     vector<Cola> colas;

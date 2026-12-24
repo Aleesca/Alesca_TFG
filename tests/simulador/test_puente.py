@@ -21,7 +21,7 @@ def caso():
 
 @pytest.mark.parametrize("valor", [-1, 0.5, math.nan, math.inf, 2**31, 2**31 - 1])
 def test_rechaza_recuento_de_flujos_antes_de_reservar_memoria(caso, valor):
-    caso.datos[11] = valor  # Último campo fijo de la cabecera.
+    caso.datos[10] = valor  # Último campo fijo de la cabecera.
     with pytest.raises(ValueError, match="Entero|Longitud"):
         motor._ejecutar(caso)
 

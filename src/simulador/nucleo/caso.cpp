@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 1;
+constexpr int VERSION_FORMATO = 2;
 
 class Lector {
     std::span<const double> datos;
@@ -98,7 +98,6 @@ Motor::Motor(Lector& c, PedirSorteos pedir, Exponencial exponencial_)
     con_turnos = c.logico();
     if (con_turnos && !(con_personal && con_manutencion))
         throw std::invalid_argument("Los turnos requieren personal y manutención");
-    medios = c.entero(-1);
     mantenedores = c.entero(1);
     flujos.resize(c.cantidad());
     cortes = c.reales();
@@ -145,13 +144,6 @@ void Motor::leer_plantilla(Lector& c) {
 void Motor::leer_rutas(Lector& c) {
     contadores.resize(c.cantidad());
     familias.resize(c.cantidad());
-    auto leer_tiempo = [&] {
-        Tiempo t;
-        t.media = c.real();
-        t.centro = c.real();
-        t.sigma = c.real();
-        return t;
-    };
     for (Familia& f : familias) {
         f.rango_nombre = c.indice(familias.size());
         f.llegadas = c.reales();
@@ -173,8 +165,10 @@ void Motor::leer_rutas(Lector& c) {
                 s.nombre = c.entero();
                 s.contador = c.indice(contadores.size());
                 s.lote_preparacion = c.entero();
-                s.preparacion = leer_tiempo();
-                s.proceso = leer_tiempo();
+                s.preparacion = c.real();
+                s.proceso.media = c.real();
+                s.proceso.centro = c.real();
+                s.proceso.sigma = c.real();
                 s.fases.resize(c.cantidad());
                 for (Segmento& fase : s.fases) {
                     fase.duracion = c.real();

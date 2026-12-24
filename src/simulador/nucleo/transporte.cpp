@@ -27,27 +27,14 @@ void Motor::actualizar_inactividad(Recurso& r, int nuevo) {
     r.inact_desde = ahora;
 }
 
-// Inicia por orden de llegada los transportes simples que tienen medio libre.
-void Motor::despachar_medios() {
-    while (!cola_medios.empty() && (medios < 0 || medios_ocupados < medios)) {
-        const EnMedio t = cola_medios.front();
-        cola_medios.pop_front();
-        ++medios_ocupados;
-        programar(ahora + paso_de(t.familia, t.paso).traslado, LLEGADA, t.familia, t.id, t.paso,
-                  Accion::ATERRIZAR, t.familia, t.id, t.paso);
-    }
-}
-
-// Libera el medio e ingresa la pieza, que ya tenía plaza, en el destino.
+// Ingresa en el destino la pieza que ya tenía sitio reservado.
 void Motor::aterrizar(int familia, int id, int paso) {
     revisar_vaciado();
     Paso& p = paso_de(familia, paso);
     Recurso& r = recursos[p.recurso];
     if (con_manutencion && r.cola_max >= 0) por_clasificar = true;
-    --medios_ocupados;
     p.en_vuelo.erase(std::find(p.en_vuelo.begin(), p.en_vuelo.end(), id));
     --r.esperando;
-    despachar_medios();
     encolar(familia, id, paso, ahora);
 }
 

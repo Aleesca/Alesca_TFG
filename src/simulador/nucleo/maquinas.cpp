@@ -241,8 +241,7 @@ void Motor::entrar_en_maquina(int familia, int id, int paso, double desde) {
     if (paso > 0 && p.traslado > 0) {
         p.en_vuelo.push_back(id);
         ++r.esperando;
-        cola_medios.push_back({familia, id, paso});
-        despachar_medios();
+        programar(ahora + p.traslado, LLEGADA, familia, id, paso, Accion::ATERRIZAR, familia, id, paso);
         return;
     }
     if (!cabe(r)) throw std::runtime_error("Entrada sin hueco: el bloqueo tiene que retener la unidad");
@@ -358,10 +357,9 @@ void Motor::ocupar(Unidad& u) {
     u.preparacion = u.proceso = 0.0;
     double cursor = 0.0;
     for (const Suboperacion& sub : p.subs) {
-        const double preparacion = sortear_tiempo(p.flujo_ciclos, sub.preparacion);
         const double proceso = sortear_tiempo(p.flujo_ciclos, sub.proceso);
         const int preparaciones = iniciar_lotes(sub, static_cast<int>(u.piezas.size())) + u.cambio_amarre;
-        const double cobro = preparaciones * preparacion;
+        const double cobro = preparaciones * sub.preparacion;
         if (con_personal) {
             const double escala = sub.proceso.media ? proceso / sub.proceso.media : 1.0;
             u.pendientes.push_back({&sub, escala, cobro});

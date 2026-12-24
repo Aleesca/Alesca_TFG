@@ -31,7 +31,6 @@ MAX_HORIZONTE_S = 400 * 24 * 3600
 MAX_CV = 2.0
 MAX_FALLOS_POR_UNIDAD = 2_000
 MAX_MANTENEDORES = 32
-MAX_MEDIOS = 32
 _MAX_ENTERO_CPP = np.iinfo(np.intc).max
 
 TECNICOS = ("mec", "elec", "poli")
@@ -134,12 +133,9 @@ class LeyFallo:
 
 @dataclass(frozen=True, eq=False)
 class Politica:
-    """Parámetros estocásticos. El valor 0 deja el tramo determinista."""
+    """Variación del proceso, que con 0 es fijo, y averías."""
 
     cv_proceso: float = 0.0
-    cv_preparacion: float = 0.0
-    transporte_s: float = 0.0
-    medios: int | None = None
     mantenedores: int = 1
     fallos: tuple[FalloExplicito, ...] = ()
     ley: LeyFallo | None = None
@@ -215,7 +211,7 @@ class Opciones:
     fases: Mapping[str, Sequence[FaseAtencion]] | None = None
     grupo_por_recurso: Mapping[str, str] | None = None
     registrar_traza: bool = True
-    # Transporte simple hacia cada ``(familia, paso)``; sustituye al retraso de la política.
+    # Demora fija hacia cada ``(familia, paso)``, sin medios de transporte.
     traslados: Mapping[tuple[str, int], float] | None = None
 
     # Manutención por cargas, si se dan las cadenas hacia cada ``(familia, paso)``.
@@ -533,21 +529,10 @@ def _validar_ley(ley: LeyFallo) -> None:
     _exigir(ley.reloj in (RELOJ_PARED, RELOJ_OPERATIVO), "reloj de fallo")
 
 
-def validar_politica(politica: Politica) -> None:
-    """Comprueba los límites de variabilidad, transporte y averías del escenario."""
+def _validar_politica(politica: Politica) -> None:
+    """Comprueba los límites de variabilidad y averías del escenario."""
     _finito_no_negativo(politica.cv_proceso, "cv de proceso")
-    _finito_no_negativo(politica.cv_preparacion, "cv de preparacion")
-    _finito_no_negativo(politica.transporte_s, "transporte")
-    _exigir(
-        max(politica.cv_proceso, politica.cv_preparacion) <= MAX_CV,
-        "cv fuera de la sensibilidad admitida",
-    )
-    _exigir(politica.transporte_s <= MAX_HORIZONTE_S, "transporte fuera de horizonte")
-    _exigir(
-        politica.medios is None
-        or (_entero_positivo(politica.medios) and politica.medios <= MAX_MEDIOS),
-        "medios de transporte",
-    )
+    _exigir(politica.cv_proceso <= MAX_CV, "cv fuera de la sensibilidad admitida")
     _exigir(
         _entero_positivo(politica.mantenedores)
         and politica.mantenedores <= MAX_MANTENEDORES,
@@ -765,10 +750,9 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
         _finito_no_negativo(o.horizonte_s, "horizonte")
     _exigir(_entero_positivo(o.limite_eventos), "límite de eventos")
     politica = o.politica
-    validar_politica(politica)
-    con_cv = politica.cv_proceso or politica.cv_preparacion
+    _validar_politica(politica)
     _exigir(
-        not con_cv or o.rng_ciclos or o.rng_ciclos_por_clave,
+        not politica.cv_proceso or o.rng_ciclos or o.rng_ciclos_por_clave,
         "falta el generador de ciclo",
     )
     leyes = politica.leyes_por_recurso or {}
@@ -808,7 +792,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 1
+_VERSION_FORMATO = 2
 
 
 class _Caso:
@@ -855,7 +839,6 @@ class _Caso:
             o.dotacion is not None,
             o.cadenas is not None,
             o.turno_s is not None,
-            _entero(politica.medios),
             politica.mantenedores,
             len(self.sorteos),
             *_lista(sorted(o.cortes_s)),
@@ -916,16 +899,11 @@ class _Caso:
                     if o.rng_ciclos_por_clave is None
                     else o.rng_ciclos_por_clave.get((familia, paso.recurso))
                 )
-                traslado = (
-                    politica.transporte_s
-                    if o.traslados is None and o.cadenas is None
-                    else (o.traslados or {}).get((familia, i), 0.0)
-                )
                 datos += [
                     self.recurso[paso.recurso],
                     paso.piezas_ciclo,
                     self._flujo(generador, "standard_normal"),
-                    traslado,
+                    (o.traslados or {}).get((familia, i), 0.0),
                     len(paso.suboperaciones),
                 ]
                 for sub in paso.suboperaciones:
@@ -937,7 +915,7 @@ class _Caso:
                         len(self.operaciones),
                         contador,
                         sub.lote_preparacion,
-                        *_tiempo(sub.preparacion_s, politica.cv_preparacion),
+                        sub.preparacion_s,
                         *_tiempo(sub.proceso_s, politica.cv_proceso),
                         len(fases),
                     ]
