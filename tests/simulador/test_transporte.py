@@ -79,6 +79,24 @@ def test_enfriamiento_retiene_plaza_sin_retener_medio():
     assert res.manutencion["tramos"][("CUL", 1, 0)]["sin_destino_s"] > 0
 
 
+def test_una_carga_incompleta_sale_al_agotar_su_espera():
+    # Una avería corta el suministro tras dos piezas y el horno pide lotes de cuatro.
+    res = simular_turnos(
+        {"CUL": (paso("a", 10), paso("horno", 100, piezas=4))},
+        {"a": 1, "horno": 1},
+        [motor.Llegadas("CUL", 6, 0)],
+        politica=motor.Politica(fallos=(motor.FalloExplicito("a", 0, 20, 5000),)),
+        cadenas={("CUL", 1): (motor.Tramo("s", "e", "g", 4, 5, 5, 0, 0),)},
+        flota={"g": 1},
+        plazas={"s": 8, "e": 4},
+        espera_carga_max_s={("CUL", 1): 50},
+        ventana=(0, 10_000),
+    )
+    # La primera pieza espera desde t=10: sale a los 60 s, llega a los 65 y no espera a más.
+    assert fines(res)[:2] == [165, 165]
+    assert fines(res)[2:] == [5065 + 100] * 4
+
+
 def test_plaza_finita_bloquea_salida():
     res = simular_turnos(
         {"CUL": (paso("a", 10), paso("b", 10))},

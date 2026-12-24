@@ -119,6 +119,7 @@ bool Motor::ejecutar(const Evento& e) {
             despachar_mantenedores();
             break;
         case Accion::ABRIR: abrir(); break;
+        case Accion::VENCER_ESPERA: vencer_espera(colas[e.a]); break;
         case Accion::ENTREGAR_MUESTRAS: entregar_muestras(e.a); break;
         case Accion::CALIBRAR_CMM: ++calibraciones_pendientes; break;
         case Accion::AVERIAR_CMM: averia_cmm_pendiente += averia_cmm_s; break;
@@ -244,12 +245,16 @@ void Motor::encolar(int familia, int id, int paso, double desde) {
     } else {
         if (p.formando.empty()) ++p.lotes;
         p.formando.push_back({id, desde});
-        if (static_cast<int>(p.formando.size()) == p.piezas_ciclo) {
-            --p.lotes;
-            encolar_lote(familia, paso, std::exchange(p.formando, {}));
-        }
+        if (static_cast<int>(p.formando.size()) == p.piezas_ciclo) cerrar_lote(familia, paso);
     }
     if (registro >= 0) anotar_cola(registro, antes);
+}
+
+// Pone en cola el lote en formación, aunque esté incompleto.
+void Motor::cerrar_lote(int familia, int paso) {
+    Paso& p = paso_de(familia, paso);
+    --p.lotes;
+    encolar_lote(familia, paso, std::exchange(p.formando, {}));
 }
 
 void Motor::encolar_lote(int familia, int paso, vector<EnLote> piezas) {

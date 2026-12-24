@@ -146,15 +146,23 @@ void Motor::cerrar_lotes_parciales() {
             if (p.formando.empty() || !p.en_vuelo.empty() ||
                 hay_piezas_antes(familia, paso, std::numeric_limits<int>::max()))
                 continue;
-            --p.lotes;
-            encolar_lote(familia, paso, std::exchange(p.formando, {}));
+            cerrar_lote(familia, paso);
         }
 }
 
-// Piezas del próximo viaje: carga completa o última fracción de la familia.
+// Deja salir la carga incompleta cuya primera pieza agotó la espera admitida.
+void Motor::vencer_espera(Cola& q) {
+    if (q.piezas.empty() || ahora < q.piezas.front().desde + q.espera_max) return;
+    cerrar_agrupacion(q);
+    q.lista = true;
+    por_clasificar = true;
+}
+
+// Piezas del próximo viaje: carga completa, espera agotada o última fracción de la familia.
 int Motor::carga_lista(const Cola& q) const {
     const int n = static_cast<int>(q.piezas.size());
     if (n >= q.carga) return q.carga;
+    if (n && hay(q.espera_max) && ahora >= q.piezas.front().desde + q.espera_max) return n;
     return n && ultima_carga_parcial && !hay_piezas_antes(q.familia, q.paso, q.indice) ? n : 0;
 }
 
@@ -228,6 +236,7 @@ void Motor::encolar_tramo(int cola, int id) {
     else if (q.piezas.empty())
         q.agrupando_desde = ahora;
     q.piezas.push_back({id, ahora});
+    if (hay(q.espera_max)) programar_hito(ahora + q.espera_max, FIN, Accion::VENCER_ESPERA, 0, cola);
     if (completa) {
         cerrar_agrupacion(q);
         q.lista = true;
@@ -334,6 +343,8 @@ void Motor::dejar_listo(int viaje) {
             encolar(q.familia, id, q.paso, ahora);
             r.pico_cola = std::max(r.pico_cola, r.esperando);
         }
+        if (hay(q.espera_max) && n < q.carga && !paso_de(q.familia, q.paso).formando.empty())
+            cerrar_lote(q.familia, q.paso);
     } else {
         for (int id : v.ids) encolar_tramo(v.cola + 1, id);
     }

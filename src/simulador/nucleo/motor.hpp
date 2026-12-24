@@ -50,7 +50,7 @@ enum class Accion : uint8_t {
     ATERRIZAR, RECOGER, ENTREGAR, DEJAR_LISTO, RETORNAR,
     INICIAR_SOLAPE, EMPEZAR_TURNO, REVISAR_PAUSA,
     PEDIR_PREVENTIVO, TERMINAR_PREVENTIVO, ABRIR,
-    ENTREGAR_MUESTRAS, CALIBRAR_CMM, AVERIAR_CMM, REPONER_CMM, SOLTAR_TECNICO, TERMINAR_ENSAYO,
+    VENCER_ESPERA, ENTREGAR_MUESTRAS, CALIBRAR_CMM, AVERIAR_CMM, REPONER_CMM, SOLTAR_TECNICO, TERMINAR_ENSAYO,
     SALIR_DE_CUARENTENA,
 };
 
@@ -305,6 +305,7 @@ struct Cola {
     double ida, retorno, recogida, deposito, espera_destino;
     int recurso;
     bool final;
+    double espera_max;  // Tras ella sale la carga incompleta; ausente si no hay límite.
     int registro = -1;
     // Estado.
     deque<EnLote> piezas;
@@ -422,6 +423,7 @@ private:
     void entrar_en_paso(int familia, int id, int paso, double desde);
     void encolar(int familia, int id, int paso, double desde);
     void encolar_lote(int familia, int paso, vector<EnLote> piezas);
+    void cerrar_lote(int familia, int paso);
     void arrancar(int recurso);
     int esperan(const Recurso& r, std::pair<int, int> paso) const;
     bool elegir_lote(const Recurso& r, int& unidad, size_t& lote);
@@ -509,6 +511,7 @@ private:
     void cerrar_agrupacion(Cola& q);
     void cerrar_agrupaciones();
     void reanudar_agrupacion(Cola& q);
+    void vencer_espera(Cola& q);
     void contar_esperas();
     struct Situacion { int cola, carga, falta; };
     void clasificar();

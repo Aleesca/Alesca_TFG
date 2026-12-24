@@ -232,6 +232,10 @@ class Opciones:
         default_factory=dict
     )
 
+    # Espera tras la que sale una carga incompleta hacia ``(familia, paso)``, que la máquina
+    # procesa sin esperar a completar su lote.
+    espera_carga_max_s: Mapping[tuple[str, int], float] = field(default_factory=dict)
+
     # Calendario por turnos, si se da su duración. Exige personal y manutención.
     turno_s: float | None = None
     solape_relevo_s: float = 0.0
@@ -297,6 +301,7 @@ _DE_MANUTENCION = (
     "recarga_flota_pct",
     "nodos_medidos",
     "colas_horarias",
+    "espera_carga_max_s",
 )
 _DE_TURNOS = (
     "bajas_turnos",
@@ -648,6 +653,7 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
                 plazas.get(nodo, lote) >= lote,
                 f"capacidad inferior al lote de {nombre}",
             )
+    _exigir(o.espera_carga_max_s.keys() <= o.cadenas.keys(), "espera sin cadena")
     for (familia, paso, tramo), maquina in o.colas_horarias.items():
         _exigir(
             tramo in range(len(o.cadenas.get((familia, paso), ())))
@@ -934,6 +940,7 @@ class _Caso:
                 t.recogida_s,
                 t.deposito_s,
                 t.espera_destino_s,
+                _real(o.espera_carga_max_s.get((familia, paso))),
             ]
         datos.append(len(o.colas_horarias))
         for cola, maquina in o.colas_horarias.items():
