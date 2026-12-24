@@ -305,7 +305,7 @@ struct Cola {
     int recurso;
     bool final;
     double espera_max;  // Tras ella sale la carga incompleta; ausente si no hay límite.
-    int tope_en_paso;   // Piezas entre este paso y el siguiente; -1 sin límite.
+    int tope_en_paso;   // Piezas desde que salen hacia este paso hasta que lo dejan; -1 sin límite.
     int registro = -1;
     // Estado.
     deque<EnLote> piezas;
@@ -519,6 +519,7 @@ private:
     bool admision_completa(const Familia& f) const;
     bool hay_piezas_antes(int familia, int paso, int indice) const;
     void cerrar_lotes_parciales();
+    bool espera_vencida(const Cola& q) const;
     int carga_lista(const Cola& q) const;
     bool cabe_en_nodo(int nodo, int cantidad) const;
     bool admite_recurso(int familia, int paso, int cantidad) const;

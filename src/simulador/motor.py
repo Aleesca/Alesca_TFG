@@ -237,8 +237,8 @@ class Opciones:
     # Espera tras la que sale una carga incompleta hacia ``(familia, paso)``, que la máquina
     # procesa sin esperar a completar su lote.
     espera_carga_max_s: Mapping[tuple[str, int], float] = field(default_factory=dict)
-    # Piezas que admite ``(familia, paso)`` desde que salen hacia él hasta que llegan al
-    # siguiente: solo se le lleva otra carga cuando la línea retira lo anterior.
+    # Piezas que admite ``(familia, paso)`` desde que salen hacia él hasta que un vehículo las
+    # retira de su salida: hasta entonces no se le lleva otra carga.
     tope_en_paso: Mapping[tuple[str, int], int] = field(default_factory=dict)
 
     # Calendario por turnos, si se da su duración. Exige personal y manutención.

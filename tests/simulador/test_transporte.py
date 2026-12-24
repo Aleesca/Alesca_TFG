@@ -97,6 +97,48 @@ def test_una_carga_incompleta_sale_al_agotar_su_espera():
     assert fines(res)[2:] == [5065 + 100] * 4
 
 
+def test_el_tope_en_paso_no_cuenta_lo_que_espera_despues_en_la_linea():
+    # La máquina 'a' no llega a trabajar y su espera intermedia tiene sitio para seis piezas.
+    res = simular_turnos(
+        {"CUL": (paso("rec", 10), paso("a", 10))},
+        {"rec": 1, "a": 1},
+        [motor.Llegadas("CUL", 12, 0)],
+        politica=motor.Politica(fallos=(motor.FalloExplicito("a", 0, 0, 4000),)),
+        cadenas={
+            ("CUL", 0): (motor.Tramo("ALM", "rec:entrada", "g", 2, 5, 5, 0, 0),),
+            ("CUL", 1): (
+                motor.Tramo("rec:salida", "wip", "g", 2, 5, 5, 0, 0),
+                motor.Tramo("wip", "a:entrada", "g", 2, 5, 5, 0, 0),
+            ),
+        },
+        flota={"g": 2},
+        plazas={"wip": 6, "a:entrada": 2},
+        tope_en_paso={("CUL", 0): 2},
+        ventana=(0, 6000),
+        cortes_s=(3000,),
+    )
+    # Ocho piezas llenan la línea; el tope solo limita las dos siguientes, ya comprobadas.
+    assert colas_en(res, 3000)["wip_etapas"]["CUL"]["etapas"][0]["salidas"] == 10
+
+
+def test_lo_que_vence_mientras_falta_destino_sale_en_cuanto_lo_hay():
+    # Hay sitio para una carga ante el horno, que pasa parado los primeros 300 s.
+    res = simular_turnos(
+        {"CUL": (paso("a", 10), paso("horno", 100, piezas=4))},
+        {"a": 1, "horno": 1},
+        [motor.Llegadas("CUL", 9, 0)],
+        politica=motor.Politica(fallos=(motor.FalloExplicito("horno", 0, 1, 299),)),
+        cadenas={("CUL", 1): (motor.Tramo("s", "e", "g", 4, 5, 5, 0, 0),)},
+        flota={"g": 1},
+        plazas={"s": 8, "e": 4},
+        espera_carga_max_s={("CUL", 1): 50},
+        permitir_ultima_carga_parcial=False,
+        ventana=(0, 10_000),
+    )
+    # Cada carga sale al entrar la anterior en el horno, que tarda más que el viaje.
+    assert fines(res) == [400] * 4 + [500] * 4 + [600]
+
+
 def test_plaza_finita_bloquea_salida():
     res = simular_turnos(
         {"CUL": (paso("a", 10), paso("b", 10))},

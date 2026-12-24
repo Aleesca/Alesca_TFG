@@ -1353,7 +1353,8 @@ Las demás esperas junto a las máquinas también son finitas en la planta simul
 - Una cuna de cuatro piezas por máquina y lado, y un bastidor de `12` ante cada `TAP-01`. Es
   un supuesto del estudio: no se ha comprobado la maniobra en cada frente.
 - Recepción llama tres bastidores por familia: uno en comprobación, otro a la espera y otro
-  de salida. El resto sigue en `ALM-ENT`.
+  de salida. Cada plaza se libera cuando el vehículo retira el bastidor hacia la línea. El resto
+  sigue en `ALM-ENT`.
 - Las `72` plazas de `WIP-CIG-2A` son dos cestas: una formándose y otra ante los hornos.
 - `OP-60` y `OP-110` tienen hasta `60` piezas en cola cada una, en cunas separadas. A
   `1,2 m²` por cuna caben en superficie en el módulo contiguo `RES-OP-60` (`6 × 8 m`). La

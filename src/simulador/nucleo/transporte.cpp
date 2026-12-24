@@ -153,9 +153,14 @@ void Motor::cerrar_lotes_parciales() {
         }
 }
 
+// Indica si la primera pieza agotó la espera admitida.
+bool Motor::espera_vencida(const Cola& q) const {
+    return !q.piezas.empty() && hay(q.espera_max) && ahora >= q.piezas.front().desde + q.espera_max;
+}
+
 // Deja salir la carga incompleta cuya primera pieza agotó la espera admitida.
 void Motor::vencer_espera(Cola& q) {
-    if (q.piezas.empty() || ahora < q.piezas.front().desde + q.espera_max) return;
+    if (!espera_vencida(q)) return;
     cerrar_agrupacion(q);
     q.lista = true;
     por_clasificar = true;
@@ -165,7 +170,7 @@ void Motor::vencer_espera(Cola& q) {
 int Motor::carga_lista(const Cola& q) const {
     const int n = static_cast<int>(q.piezas.size());
     if (n >= q.carga) return q.carga;
-    if (n && hay(q.espera_max) && ahora >= q.piezas.front().desde + q.espera_max) return n;
+    if (espera_vencida(q)) return n;
     return n && ultima_carga_parcial && !hay_piezas_antes(q.familia, q.paso, q.indice) ? n : 0;
 }
 
@@ -190,8 +195,11 @@ bool Motor::admite_recurso(int familia, int paso, int cantidad) const {
 
 bool Motor::destino_admite(const Cola& q, int cantidad) const {
     if (q.tope_en_paso >= 0) {
+        // Cuenta también lo que espera al vehículo junto a la salida del paso.
         const vector<Paso>& ruta = familias[q.familia].ruta;
-        const int en_paso = ruta[q.paso].entradas + q.en_viaje - ruta[q.paso + 1].entradas;
+        const int salida = ruta[q.paso + 1].cola;
+        const int en_paso = q.en_viaje + ruta[q.paso].entradas - ruta[q.paso].salidas +
+                            (salida < 0 ? 0 : static_cast<int>(colas[salida].piezas.size()));
         if (en_paso + cantidad > q.tope_en_paso) return false;
     }
     return cabe_en_nodo(q.destino, cantidad) &&
@@ -276,11 +284,12 @@ void Motor::despachar(int cola, int carga) {
         v.ids.push_back(q.piezas.front().id);
         q.piezas.pop_front();
     }
+    // Lo que queda puede haber agotado su espera mientras faltaba medio o destino.
+    q.lista = static_cast<int>(q.piezas.size()) >= q.carga || espera_vencida(q);
     if (q.piezas.empty())
         cerrar_agrupacion(q);
-    else if (!familias_completas)
+    else if (!familias_completas && !q.lista)
         reanudar_agrupacion(q);
-    if (static_cast<int>(q.piezas.size()) < q.carga) q.lista = false;
     q.en_viaje += carga;
     reservar(q.destino, carga);
     if (q.final && q.recurso >= 0) recursos[q.recurso].en_vuelo += carga;
