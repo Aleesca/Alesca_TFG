@@ -940,7 +940,9 @@ def ensayo_ausencias(caudales=None):
             "alcanza_reserva": margen >= 0
             and caudal["media"] >= diseno.CADENCIA * (1 + aluminio["casos"]["referencia"]["reserva_comparacion"]),
         }
-    tolerancia = dict(aluminio["tolerancia_individual_bajas"])
+    tolerancia = {
+        g: n for g, n in aluminio["tolerancia_individual_bajas"].items() if "CIG_" not in g
+    }
     for g in diseno.GRUPOS_CIG:
         tolerancia[g] = 0
         while casos_cig.get(f"{g}={tolerancia[g] + 1}", {}).get("sostiene_admision"):
@@ -979,9 +981,10 @@ def preparar_cesiones(ensayo, *, cedentes=CEDENTES_CIG, exigir_termica=True):
                 max(0, n - ensayo["tolerancia_individual_bajas"][g])
                 for g, n in zip(grupos, vector, strict=True)
             )
-            # Ante un caso sin contraste conjunto, prioriza remediar los déficits
-            # individuales sin dar por demostrada la capacidad resultante.
-            return sostiene, relevo, -cambios if sostiene else -excedentes, margen, -cambios
+            vacios = sum(n >= diseno.DOTACION[g] for g, n in zip(grupos, vector, strict=True))
+            # Ante un caso sin contraste conjunto, prioriza que ninguna zona quede vacía y
+            # remediar los déficits individuales, sin dar por demostrada la capacidad resultante.
+            return sostiene, relevo, -vacios, -cambios if sostiene else -excedentes, margen, -cambios
 
         return max(opciones, key=prioridad)
 

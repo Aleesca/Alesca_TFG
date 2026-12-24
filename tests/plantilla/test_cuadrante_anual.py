@@ -6,6 +6,7 @@ import pytest
 
 import almacen_datos as datos
 import programacion_turnos as prog
+import reparto as diseno
 from cuadrante_anual import (
     DESTINO,
     ESCENARIOS_AUSENCIA,
@@ -250,6 +251,18 @@ def test_cada_mantenedor_de_cov4_necesita_su_oleada_de_pausa():
         )
 
 
+def test_con_dos_bajas_la_cesion_va_a_la_zona_que_se_queda_sin_nadie():
+    sola = min(diseno.GRUPOS_CIG, key=diseno.DOTACION.get)
+    otra = next(g for g in diseno.GRUPOS_CIG if g not in (sola, *prog.CEDENTES_CIG, prog.ZONA_TERMICA))
+    cesiones = prog.preparar_cesiones(prog.ensayo_ausencias())
+
+    con = cesiones([], Counter({sola: 1, otra: 1}))["bajas_con_polivalencia"]
+
+    assert not con.get(sola)
+    assert con[otra] == 1
+    assert sum(con.get(g, 0) for g in prog.CEDENTES_CIG) == 1
+
+
 def test_cul_cubre_ciguenal_en_deficit_solo_si_aluminio_sostiene_y_sin_lav_ni_rec_al():
     sostiene = {"sostiene_admision": True, "alcanza_reserva": False}
     falla = {"sostiene_admision": False, "alcanza_reserva": False}
@@ -283,7 +296,7 @@ def test_cul_cubre_ciguenal_en_deficit_solo_si_aluminio_sostiene_y_sin_lav_ni_re
         ("ciguenal", "CIG_OP30_50_01", "CIG", ["CIG"], True),
     ], casos)
     assert turno_sin_margen["bajas_con_polivalencia"] == {
-        "CUL": 2, "CIG_OP20_60_110": 1, "CIG_OP30_50": 1,
+        "CUL": 2, "CIG_OP20_60_110": 1, "CIG_OP90_100": 1,
     }
 
     # 3) No cede a quien tiene LAV o REC-AL, aunque también tuviera CIG.
@@ -293,7 +306,7 @@ def test_cul_cubre_ciguenal_en_deficit_solo_si_aluminio_sostiene_y_sin_lav_ni_re
         ("ciguenal", "CIG_OP20_60_110_01", "CIG", ["CIG"], True),
         ("ciguenal", "CIG_OP30_50_01", "CIG", ["CIG"], True),
     ], casos)
-    assert turno_reservados["bajas_con_polivalencia"] == {"CIG_OP20_60_110": 1, "CIG_OP30_50": 1}
+    assert turno_reservados["bajas_con_polivalencia"] == {"CIG_OP20_60_110": 1, "CIG_OP90_100": 1}
 
     # 4) Nunca cede más de dos personas, incluso con 3 habilitados, 3 zonas en déficit y CUL=3 válido.
     casos_con_3 = {**casos, "CUL=3": sostiene}
