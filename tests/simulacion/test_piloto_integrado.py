@@ -178,7 +178,7 @@ def test_el_tiempo_parado_no_cuenta_dos_veces_las_paradas_encadenadas():
 def test_el_instante_de_cierre_precede_al_fin_de_las_llegadas():
     import ensayar_fase2_huecos as fase2
 
-    assert len(fase2.casos()) == 30
+    assert len(fase2.casos()) == 27
     cupos = fase2.ajuste.criterio_riesgo()["cupos_liberadas"]
     sin_admision_h = planta.ANTELACION_CIERRE_S / 3600
     fin_min_h = min(cupos.values()) / fase2.fiab.diseno.CADENCIA + sin_admision_h

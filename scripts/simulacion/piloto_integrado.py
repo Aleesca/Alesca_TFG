@@ -51,6 +51,12 @@ SEMILLA = planta.SEMILLA
 CASOS_ALEATORIOS = ESCENARIOS_DISPONIBILIDAD[1:3]
 # La planta se evalúa con la base; el exigente (mínimo contractual) solo mide la sensibilidad.
 CASO_BASE, CASO_EXIGENTE = CASOS_ALEATORIOS
+
+
+class LineaSinVaciarError(RuntimeError):
+    """El año acabó con piezas o averías que el último turno ya no puede atender."""
+
+
 BLOQUE = 180
 CICLO_H = 21 * 8
 CIERRE_AGOSTO_H = 21 * 24
@@ -357,7 +363,7 @@ def _correr(
         "tope de fallos": res.tope_fallos_alcanzado,
     }
     if any(pendiente.values()):
-        raise RuntimeError(
+        raise (RuntimeError if res.tope_fallos_alcanzado else LineaSinVaciarError)(
             "La corrida no vació el sistema o alcanzó un tope: "
             f"{ {k: v for k, v in pendiente.items() if v} }. Terminadas: {res.terminadas}."
         )

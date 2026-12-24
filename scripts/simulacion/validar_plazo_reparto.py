@@ -14,7 +14,12 @@ import reparto as diseno
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/plazo-reparto.json"
-ESCENARIO = cuadrante.escenario_cov4(cuadrante.ESCENARIOS_AUSENCIA[-1])
+# Cuadrante con las bajas ampliadas de cada equipo de mantenimiento; ``cov4`` es el adoptado.
+ESCENARIOS = {
+    "cov3": cuadrante.ESCENARIOS_AUSENCIA[-1],
+    "cov4": cuadrante.escenario_cov4(cuadrante.ESCENARIOS_AUSENCIA[-1]),
+}
+ESCENARIO = ESCENARIOS["cov4"]
 
 
 def espacio():
@@ -37,14 +42,14 @@ def espacio():
 
 
 @cache
-def _cuadrante():
-    """Generador de bajas del cuadrante elegido, su tasa y lo que tolera cada zona."""
+def _cuadrante(escenario=ESCENARIO):
+    """Generador de bajas de un cuadrante, su tasa y lo que tolera cada zona."""
     cal = prog.construir_calendario_anual_2025()
-    cuad = cuadrante.construir_cuadrante_escenario(ESCENARIO, cal)
+    cuad = cuadrante.construir_cuadrante_escenario(escenario, cal)
     ensayo = prog.ensayo_ausencias()
     return (
         prog._preparar_generador(cuad, cal, ensayo),
-        datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{ESCENARIO}/ausencia"),
+        datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{escenario}/ausencia"),
         ensayo["tolerancia_individual_bajas"],
     )
 
@@ -54,15 +59,33 @@ def tolerancia_bajas():
     return _cuadrante()[2]
 
 
-def bajas_turnos(semilla, **escenario):
+def bajas_turnos(semilla, mantenimiento="cov4", **escenario):
     """Bajas de cada turno tras las reservas, las cesiones y los relevistas de cigüeñal.
 
-    Los relevistas se sortean aparte para no desplazar el sorteo de los titulares.
+    Los relevistas se sortean aparte para no desplazar el sorteo de los titulares. También los
+    técnicos de un equipo distinto del adoptado, así que las bajas de producción no cambian con él.
     """
     generar, tasa, tolerancia = _cuadrante()
     turnos = generar(tasa, random.Random(semilla), **escenario)
+    if mantenimiento != "cov4":
+        otro, tasa_otro, _ = _cuadrante(ESCENARIOS[mantenimiento])
+        turnos = map(
+            _con_tecnicos_de, turnos, otro(tasa_otro, random.Random(f"{semilla}:{mantenimiento}"), **escenario), strict=True
+        )
     rng = random.Random(f"{semilla}:relevistas")
     return list(relevistas.cubrir_puestos_ciguenal(turnos, tolerancia, tasa, rng))
+
+
+def _con_tecnicos_de(turno, otro):
+    """El turno con las bajas de técnicos de ``otro``."""
+    return {
+        **turno,
+        **{
+            clave: {g: n for g, n in turno[clave].items() if not g.startswith("mant_")}
+            | {g: n for g, n in otro[clave].items() if g.startswith("mant_")}
+            for clave in ("bajas_sin_polivalencia", "bajas_con_polivalencia")
+        },
+    }
 
 
 def comprobar_espacio(pico, capacidad):
@@ -92,8 +115,8 @@ def reserva_culata(casos, capacidad, cadencia):
     }
 
 
-def clave_caso(reparto, semilla, bajas):
-    return ajuste.clave_de((diseno.CADENCIA, "cov4", reparto, semilla)) + (
+def clave_caso(reparto, semilla, bajas, mantenimiento="cov4"):
+    return ajuste.clave_de((diseno.CADENCIA, mantenimiento, reparto, semilla)) + (
         "_bajas" if bajas else ""
     )
 
