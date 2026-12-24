@@ -285,6 +285,10 @@ def test_rechaza_opciones_incoherentes(opciones):
         {"retornos_calidad": (motor.RetornoCalidad("CUL", 2, 0, 1, 1.0),)},
         {"retornos_calidad": (motor.RetornoCalidad("CUL", 1, 0, 0, 1.0),)},
         {"colas_horarias": {("CUL", 1, 0): "no_existe"}},
+        {
+            "cadenas": {("CUL", 0): (motor.Tramo("almacen", "a:entrada", "g", 1, 1, 1),)},
+            "plazas": {"almacen": 5},
+        },
     ],
 )
 def test_rechaza_datos_que_el_nucleo_no_puede_leer(opciones):

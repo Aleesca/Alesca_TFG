@@ -658,6 +658,10 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
             and cadena,
             "cadena sin transición válida",
         )
+        _exigir(
+            paso or cadena[0].origen not in plazas,
+            "la admisión no espera a que haya plaza en el origen de una cadena de entrada",
+        )
         anterior = cadena[0].origen
         for t in cadena:
             _exigir(
