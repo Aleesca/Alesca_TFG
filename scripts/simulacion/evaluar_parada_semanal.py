@@ -103,7 +103,7 @@ def revenido(entradas, disponibilidad):
     }
 
 
-def perdidas(rutas, limite_min, antelacion_op70_min):
+def perdidas(rutas, antelacion_op70_min):
     """Cota de un ciclo por máquina, limitada por la estación de ciclo más largo."""
     familias = {}
     for familia, ruta in rutas.items():
@@ -117,8 +117,7 @@ def perdidas(rutas, limite_min, antelacion_op70_min):
         familias[familia] = {
             "estacion_ciclo_mayor": estacion.id,
             "perdida_fin_de_turno_min": cota,
-            # Minutos con la línea abierta sin producir que aún admite el margen.
-            "precalentamiento_admisible_min": limite_min - cota - op70,
+            "perdida_total_min": cota + op70,
         }
     return familias
 
@@ -189,7 +188,7 @@ def calcular():
             "limite_por_parada_min": limite_min,
         },
         "revenido": op70,
-        "familias": perdidas({f: entradas[0][f] for f in det.FAMILIAS}, limite_min, adoptada_min),
+        "familias": perdidas({f: entradas[0][f] for f in det.FAMILIAS}, adoptada_min),
         "des": contraste_des(adoptada_min * 60),
     }
 

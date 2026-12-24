@@ -139,6 +139,15 @@ def main():
         altura_inclinada + 100,
     ]
     assert all(a <= b for a, b in zip(caja_lote, (800, 800, 600), strict=True))
+    # Respaldo en CUL-03 (cámara MWX600): cuatro tapas de canto, inclinadas a lo largo para escurrir.
+    angulo = math.radians(15)
+    camara_cul03, paso_cul03 = [800, 600, 600], 135
+    caja_cul03 = [
+        567 * math.cos(angulo) + 270 * math.sin(angulo) + 100,
+        3 * paso_cul03 + 86 + 100,
+        567 * math.sin(angulo) + 270 * math.cos(angulo) + 100,
+    ]
+    assert all(a <= b for a, b in zip(caja_cul03, camara_cul03, strict=True))
     fuente = "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json"
     calendario = "data/emplazamiento/resultados/cadencia-objetivo.json"
     puesto = datos.load(ROOT / fuente)["puesto_estudio"]
@@ -655,6 +664,13 @@ def main():
             "caja_lote_con_holguras_mm": caja_lote,
             "inclinacion_grados": 15,
             "limite": "Comparador: cesta 800x800x600 y exterior 3800x2600x2950 publicados; no selecciona equipo ni valida receta/ciclo. Cuerpo reservado 4x3 m más 1.5 m a cada lado y 2 m delante/detras: 7x7=49 m2.",
+        },
+        "respaldo_cul03_hipotesis": {
+            "camara_mm": camara_cul03,
+            "paso_piezas_mm": paso_cul03,
+            "piezas_lote": 4,
+            "caja_lote_con_holguras_mm": caja_cul03,
+            "inclinacion_grados": 15,
         },
         "auditoria_compartida_hipotesis": {
             "cmm_s_por_muestra": 300,

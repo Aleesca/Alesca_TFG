@@ -685,16 +685,41 @@ def reserva_con_carga(descargas, cola, niveles, carga):
     return canceladas
 
 
+# Reglaje de CUL-03. Pasar a la cuna de tapa coincide con uno ya contado; volver a la de culata, no.
+CAMBIO_CUNA_H = 600 / 3600
+# Culatas que caben ante CUL-03 mientras una cámara lava tapas.
+COLA_CUL03 = 12
+
+
 def lavado_tapa_en_cul03():
-    """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata."""
+    """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata.
+
+    Una cámara alterna las dos cunas: lava tapas hasta que se llena la cola de culatas y vuelve.
+    """
     recuento = datos.load(RECUENTO)
     puestos = {p["recurso"]: p for p in recuento["puestos"]}
     culata, tapa = puestos["lavadora_culata"], puestos["lavadora_tapa"]
     disponibilidad = recuento["disponibilidad_tecnica_maquina_vdi3423"]
-    ocupadas = diseno.CADENCIA * culata["residencia_equivalente_s_pieza"] / 3600
-    disponibles = culata["unidades_validadas_des"] * disponibilidad
-    necesarias = diseno.CADENCIA * tapa["residencia_equivalente_s_pieza"] / 3600
-    return min(1.0, (disponibles - ocupadas) / necesarias)
+    aspersion_s = datos.load("data/fabricacion/soluciones-procesos-posteriores.json", pointer="/lavado/culata/tiempos_s")[
+        "asperjado"
+    ]
+    balance_tapa = datos.load("data/fabricacion/resultados/balance-tapa.json")
+    lavado_s = next(
+        o["desglose_s"]["lavado"]
+        for o in balance_tapa["operaciones_finales_hipotesis"]
+        if o["recurso"] == "lavadora_tapa"
+    )
+    # Las demás fases duran lo mismo en las dos lavadoras.
+    tapa_s = (
+        tapa["residencia_equivalente_s_pieza"]
+        + (aspersion_s - lavado_s) / balance_tapa["respaldo_cul03_hipotesis"]["piezas_lote"]
+    )
+    culatas_h_camara = 3600 * disponibilidad / culata["residencia_equivalente_s_pieza"]
+    camaras = culata["unidades_validadas_des"]
+    bloque_h = COLA_CUL03 / (diseno.CADENCIA - (camaras - 1) * culatas_h_camara)
+    sobrantes = camaras * disponibilidad - diseno.CADENCIA * culata["residencia_equivalente_s_pieza"] / 3600
+    necesarias = diseno.CADENCIA * tapa_s / 3600
+    return min(1.0, sobrantes * (1 - CAMBIO_CUNA_H / bloque_h) / necesarias)
 
 
 def horas_perdidas(horas, respaldo):

@@ -204,8 +204,8 @@ debe presentarlo como probabilidad obtenida.
 **Objetivo y evidencia del plazo.** El objetivo es liberar los cupos a tiempo en
 el 99 % de los años. La campaña de años simulados
 (`fiabilidad-plazo-cobertura-continua.json#/bloque_a_nominal_59`) no lo demuestra: su
-tamaño solo permite acreditar el 95 %, dentro del modelo, y los años guardados son del
-[caso exigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos), con `A_T = 98 %`.
+tamaño solo permite acreditar el 95 %, dentro del modelo y con el
+[caso base](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos).
 
 **Año satisfactorio.** Es el que libera los tres cupos antes de las 5.640 h y
 del que salen al menos 300.000 piezas buenas de cada familia. El plazo se
@@ -234,6 +234,8 @@ en régimen estable**, separado del **año de arranque**.
   sirve a la vez para llenar el pulmón inicial de `ALM-PT` y para ejecutar la
   aceptación de máquinas, útiles, programas y capacidad inicial de proceso
   (`Ppk > 1,33` en [calidad del proceso](rutas-fabricacion.md#capacidad-de-proceso-primera-pieza-buena-y-contención)).
+  En ella se prueban también los respaldos:
+  [tapas lavadas en `CUL-03` y pistas torneadas en una `OP-100`](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03).
 - **Limitación declarada:** la curva de subida (*ramp-up*) del primer año y su
   coste diferencial quedan declarados como limitación, porque no existe una curva
   publicada transferible a una planta de estas características.

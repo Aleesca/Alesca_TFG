@@ -1,8 +1,10 @@
+import random
 from collections import defaultdict
 from itertools import pairwise
 
-import dimensionar_relevistas as rel
 import pytest
+
+import dimensionar_relevistas as rel
 
 
 def test_capacidad_de_cada_esquema_con_el_desfase_de_relevistas():
@@ -91,3 +93,30 @@ def test_varias_reservas_libres_de_titulares_cubren_varias_bajas_de_relevista_el
     habilidades = {p: frozenset() for p in ("p1", "p2", "p3")}
     assert rel.cubrir_con_libres(libres, grupo, falta, cubrir, habilidades) == 2
     assert falta == [0, 0, 0] and libres == [("otro", "p3", 0, 2)]
+
+
+@pytest.mark.parametrize(
+    ("bajas", "ausencia", "quedan", "pausas"),
+    [
+        # Por debajo de la tolerancia nadie deja los relevos.
+        ({"CIG_OP70_80": 1}, 0, {"CIG_OP70_80": 1}, {}),
+        # Zona vacía: entra su único relevista y nadie le releva en la pausa.
+        ({"CIG_OP70_80": 2, "CUL": 3}, 0, {"CIG_OP70_80": 1, "CUL": 3}, {"CIG_OP70_80": 1}),
+        # El relevista común atiende antes a la zona que se quedaría sin nadie.
+        (
+            {"CIG_OP90_100": 1, "CIG_OP30_50": 1},
+            0,
+            {"CIG_OP90_100": 1},
+            {"CIG_OP90_100": 1, "CIG_OP30_50": 1},
+        ),
+        # El relevista que queda da la pausa a tres de los cuatro presentes.
+        ({"CIG_OP20_60_110": 1}, 0, {}, {"CIG_OP20_60_110": 1}),
+        ({"CIG_OP70_80": 2}, 1, {"CIG_OP70_80": 2}, {}),
+    ],
+)
+def test_los_relevistas_presentes_ocupan_lo_que_la_zona_no_aguanta(bajas, ausencia, quedan, pausas):
+    tolerancia = dict.fromkeys(rel.diseno.ZONAS_CIG, 0) | {"CIG_OP70_80": 1}
+    turno = {"bajas_con_polivalencia": bajas}
+    (cubierto,) = rel.cubrir_puestos_ciguenal([turno], tolerancia, ausencia, random.Random(1))
+    assert cubierto["bajas_con_polivalencia"] == quedan
+    assert cubierto["pausas_sin_relevo"] == pausas

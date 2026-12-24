@@ -32,7 +32,7 @@ from simulador import planta
 DESTINO = "data/fabricacion/resultados/fase2-huecos.json"
 DESTINO_PREAGOSTO = "data/fabricacion/resultados/averias-preagosto.json"
 DESTINO_CIERRE = "data/fabricacion/resultados/cierre-limitaciones.json"
-SEMILLAS = (20263015, 20263021, 20263004)
+SEMILLAS = entregas.peores_semillas(3)
 CRITICA = SEMILLAS[0]
 
 OP20 = "torno_pistas_OP20"
@@ -53,12 +53,9 @@ INSTANTES_H = {
 # al parar la admisión y ``TAP-03`` cae una hora antes de esa parada.
 INICIO_PREAGOSTO_H = {"OP20": 3440.0, "TAP03": 3463.0}
 DURACION_PREAGOSTO_H = 24
-# Con OP-20-RES: avería de 48 h que acaba al cerrar en agosto con los dos tornos en marcha, y parada
-# de un turno mientras la producción pasa a una reserva parada, con el mismo final que la de 24 h.
-CASOS_OP20_RES = (
-    {"nombre": "48h_con_reserva", "inicio_h": 3432.0, "duracion_h": 48, "tornos": 2},
-    {"nombre": "cambio_8h", "inicio_h": 3456.0, "duracion_h": 8},
-)
+# Con OP-20-RES la producción para un turno mientras entra la reserva, con el mismo final que la
+# avería de 24 h.
+CAMBIO_OP20_RES = {"inicio_h": 3456.0, "duracion_h": 8}
 # La planta elegida repasa el 2 %.
 RETRABAJOS = (0.0, 0.005, 0.01)
 
@@ -110,19 +107,16 @@ def casos_preagosto() -> list[dict]:
 
 
 def casos_cierre() -> list[dict]:
-    """Cinco años: tres con la cola horaria de ALM-ENT y dos con ``OP-20-RES``."""
+    """Cuatro años: tres con la cola horaria de ALM-ENT y uno con el cambio a ``OP-20-RES``."""
     return [
         *({"ensayo": "referencia", "clave": f"cola_alm_ent_s{s}", "semilla": s} for s in SEMILLAS),
-        *(
-            {
-                "ensayo": "averia",
-                "clave": f"averia_OP20_{c['nombre']}_preagosto_s{CRITICA}",
-                "semilla": CRITICA,
-                "maquina": "OP20",
-                **{k: v for k, v in c.items() if k != "nombre"},
-            }
-            for c in CASOS_OP20_RES
-        ),
+        {
+            "ensayo": "averia",
+            "clave": f"averia_OP20_cambio_8h_preagosto_s{CRITICA}",
+            "semilla": CRITICA,
+            "maquina": "OP20",
+            **CAMBIO_OP20_RES,
+        },
     ]
 
 
@@ -142,8 +136,6 @@ def cambios_caso(caso: dict) -> dict:
     """Cambios del caso sobre ``planta.entradas``; ``referencia`` no cambia nada."""
     ensayo = caso["ensayo"]
     cambios = {}
-    if "tornos" in caso:
-        cambios["parque_extra"] = {OP20: caso["tornos"] - 1}
     if ensayo == "recorridos":
         media = datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos")
         cambios["desplazamientos"] = (
@@ -249,6 +241,7 @@ def ejecutar(
     simular=simular_caso,
     huella: str | None = None,
     bloque: str | None = None,
+    mantenimiento: str = fiab.MANTENIMIENTO,
 ) -> None:
     """Simula los casos de ``lista`` que falten en ``destino`` y los guarda, también si se interrumpe.
 
@@ -261,6 +254,10 @@ def ejecutar(
     for clave, fila in registro["casos"].items():
         if fila["huella_config"] != huella:
             raise ValueError(f"{clave} se simuló con otra configuración; no se mezcla ni se sobrescribe")
+    for caso in lista:
+        guardada = registro["casos"].get(caso["clave"])
+        if guardada and json.dumps(guardada["caso"], sort_keys=True) != json.dumps(caso, sort_keys=True):
+            raise ValueError(f"{caso['clave']} se simuló con otros datos; no se reutiliza")
     pendientes = [c for c in lista if c["clave"] not in registro["casos"]]
     print(f"Pendientes: {len(pendientes)}", flush=True)
     if not pendientes:
@@ -278,7 +275,7 @@ def ejecutar(
             max_workers=len(nucleos) or ajuste.PROCESOS_MAX,
             mp_context=contexto,
             initializer=fiab._init_worker,
-            initargs=afinidad,
+            initargs=(*afinidad, mantenimiento),
         ) as pool:
             futuros = {pool.submit(simular, c): c for c in pendientes}
             for futuro in as_completed(futuros):

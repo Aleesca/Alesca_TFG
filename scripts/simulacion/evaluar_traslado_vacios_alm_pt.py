@@ -1,7 +1,7 @@
 """Traslado de los vacíos de terminado de ALM-ENT a ALM-PT: preformas, inmovilizado y retráctiles.
 
 Repite el balance de reposición con más bastidores de preforma por familia y dos cortes de 48 h sin
-camiones, con las colas anuales ya guardadas del reparto elegido al 98 % (no simula años de producción), y
+camiones, con las colas anuales ya guardadas del reparto elegido con la disponibilidad base (no simula años de producción), y
 el DES de colas de almacén con los ciclos de vacíos en su nueva zona.
 
 Ejecutar con:
@@ -276,12 +276,13 @@ def ajustar_por_familia(pool, tareas, necesarios):
         necesarios = {f: n + faltan[f] for f, n in necesarios.items()}
 
 
-def trayectorias_crn():
-    """Años ya guardados del reparto elegido al 98 % con bajas emparejadas, por semilla."""
+def trayectorias():
+    """Años ya guardados del reparto elegido con la disponibilidad base y las semillas críticas, por semilla."""
     return {
         str(c["caso"]["semilla"]): c
-        for c in datos.load(conjunta.DESTINO, pointer=f"/{conjunta.BLOQUE_CRN}/casos").values()
-        if tuple(c["caso"]["zonas"]) == conjunta.personal.ELEGIDO and c["caso"]["a_t"] == conjunta.EXIGENTE
+        for c in datos.load(conjunta.DESTINO, pointer="/casos").values()
+        if c["caso"].get("emergencia") is None
+        and tuple(c["caso"]["zonas"]) == conjunta.personal.ELEGIDO and c["caso"]["a_t"] == conjunta.BASE
     }
 
 
@@ -292,10 +293,10 @@ def analizar_reposicion(pool, futuros_descargas):
         f: datos.load(COSTES, pointer=f"/familias/{c}/preforma_conformada/base/eur_preforma")
         for f, c in CLAVE_COSTE.items()
     }
-    casos = trayectorias_crn()
+    casos = trayectorias()
     series = {s: repo.leer_colas(c) for s, c in casos.items()}
     restos = {s: c["margen_sobre_cota_semanal_h"] for s, c in casos.items()}
-    margen = min(restos.values())
+    margen = max(0.0, min(restos.values()))  # Sin margen, ningún corte puede perder admisión.
     descargas = {}
     for futuro in futuros_descargas:
         descargas |= futuro.result()

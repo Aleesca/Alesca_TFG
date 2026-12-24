@@ -16,6 +16,7 @@ from itertools import pairwise
 import numpy as np
 
 import almacen_datos as datos
+import dimensionar_relevistas as relevistas
 import modelo_rechazo_produccion as rechazo
 import reparto as diseno
 from contrastar_continuidad_fabricacion import _recuperacion
@@ -50,6 +51,12 @@ SEMILLA = planta.SEMILLA
 CASOS_ALEATORIOS = ESCENARIOS_DISPONIBILIDAD[1:3]
 # La planta se evalúa con la base; el exigente (mínimo contractual) solo mide la sensibilidad.
 CASO_BASE, CASO_EXIGENTE = CASOS_ALEATORIOS
+
+
+class LineaSinVaciarError(RuntimeError):
+    """El año acabó con piezas o averías que el último turno ya no puede atender."""
+
+
 BLOQUE = 180
 CICLO_H = 21 * 8
 CIERRE_AGOSTO_H = 21 * 24
@@ -254,6 +261,8 @@ def _opciones_motor(
             {ROL_TECNICO.get(g, g): n for g, n in t["bajas_con_polivalencia"].items()}
             for t in bajas_turnos
         ],
+        "pausas_sin_relevo": [t.get("pausas_sin_relevo", {}) for t in bajas_turnos],
+        "pausa_sin_relevo_s": 60.0 * relevistas.AUSENCIA_PAUSA_MIN,
         "rng_lab": rng_lab or np.random.default_rng(SEMILLA + 77),
     }
     cobertura = cobertura_mantenimiento or {}
@@ -354,7 +363,7 @@ def _correr(
         "tope de fallos": res.tope_fallos_alcanzado,
     }
     if any(pendiente.values()):
-        raise RuntimeError(
+        raise (RuntimeError if res.tope_fallos_alcanzado else LineaSinVaciarError)(
             "La corrida no vació el sistema o alcanzó un tope: "
             f"{ {k: v for k, v in pendiente.items() if v} }. Terminadas: {res.terminadas}."
         )

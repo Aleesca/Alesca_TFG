@@ -43,9 +43,9 @@ def test_un_bastidor_parcial_tambien_necesita_un_hueco_fuera_de_transferencias()
 
     capacidad = espacio()
     limite = capacidad["neto_piezas"]
-    assert comprobar_espacio(limite, capacidad)["cabe_alm_ent"]
+    assert comprobar_espacio(limite, capacidad)["cabe_culata_alm_ent"]
     pico = comprobar_espacio(limite + 1, capacidad)
-    assert not pico["cabe_alm_ent"]
+    assert not pico["cabe_culata_alm_ent"]
     assert pico["max_otros_bastidores"] == 1250
 
 
@@ -89,3 +89,19 @@ def test_un_ensayo_parcial_de_la_comparativa_continua_no_pisa_su_registro_canoni
         destino=ensayo.DESTINO_REPARTO_CONTINUA,
     )
     assert guardados == [ensayo.DESTINO_PERSONALIZADO, ensayo.DESTINO_REPARTO_CONTINUA]
+
+
+def test_otro_equipo_de_mantenimiento_conserva_las_bajas_de_produccion():
+    import validar_plazo_reparto as plazo
+
+    def separar(turnos):
+        bajas = [t["bajas_con_polivalencia"] for t in turnos]
+        return (
+            [{g: n for g, n in b.items() if not g.startswith("mant_")} for b in bajas],
+            [sum(n for g, n in b.items() if g.startswith("mant_")) for b in bajas],
+        )
+
+    produccion, tecnicos = separar(plazo.bajas_turnos(20263001))
+    produccion_cov3, tecnicos_cov3 = separar(plazo.bajas_turnos(20263001, "cov3"))
+    assert produccion_cov3 == produccion
+    assert tecnicos_cov3 != tecnicos and max(tecnicos_cov3) <= 3

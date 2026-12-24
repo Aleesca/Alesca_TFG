@@ -48,7 +48,7 @@ enum class Accion : uint8_t {
     TERMINAR_PASO, TERMINAR_SEGMENTO,
     FALLAR, SONDAR_FALLO, PARAR, TERMINAR_REPARACION,
     ATERRIZAR, RECOGER, ENTREGAR, DEJAR_LISTO, RETORNAR,
-    INICIAR_SOLAPE, EMPEZAR_TURNO, REVISAR_PAUSA,
+    INICIAR_SOLAPE, EMPEZAR_TURNO, ESCALONAR_PAUSAS, REVISAR_PAUSA,
     PEDIR_PREVENTIVO, TERMINAR_PREVENTIVO, ABRIR,
     VENCER_ESPERA, ENTREGAR_MUESTRAS, CALIBRAR_CMM, AVERIAR_CMM, REPONER_CMM, SOLTAR_TECNICO, TERMINAR_ENSAYO,
     SALIR_DE_CUARENTENA,
@@ -355,6 +355,7 @@ struct Retrabajo {
 
 struct Turno {
     vector<int> bajas_grupo, bajas_tecnicos;
+    vector<int> pausas_grupo;  // Personas cuya pausa no cubre nadie.
 };
 
 struct ParadaFijada {
@@ -566,6 +567,7 @@ private:
     void revisar_pausa();
     void empezar_turno(double comienzo);
     void aplicar_bajas(double comienzo);
+    void escalonar_pausas(int turno, int tramo);
     void abrir();
     void abrir(Unidad& u);
     void iniciar_solape();
@@ -601,6 +603,7 @@ private:
     // La admisión para en ``pausa_inicio`` y la planta cierra en ``cierre_inicio``.
     double pausa_inicio = NADA, cierre_inicio = NADA, pausa_fin = NADA;
     vector<Turno> turnos;
+    double pausa_sin_relevo = 0.0;
     vector<double> aperturas;
     vector<ParadaFijada> paradas_fijadas;
     double corte_electrico_inicio = NADA, corte_electrico_duracion = 0.0;

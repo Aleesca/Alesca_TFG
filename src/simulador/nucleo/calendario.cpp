@@ -120,7 +120,19 @@ void Motor::aplicar_bajas(double comienzo) {
         tecnicos_libres[i] += bajas_tecnicos[i] - t.bajas_tecnicos[i];
         bajas_tecnicos[i] = t.bajas_tecnicos[i];
     }
+    const int pausas = *std::max_element(t.pausas_grupo.begin(), t.pausas_grupo.end());
+    for (int tramo = 0; pausas && tramo <= pausas; ++tramo)
+        programar_hito(comienzo + (tramo + 0.5) * pausa_sin_relevo, CIERRE, Accion::ESCALONAR_PAUSAS, 0,
+                       static_cast<int>(turno), tramo);
     despachar_mantenedores();
+}
+
+// En cada tramo falta una persona de los grupos que aún tienen pausas sin relevo.
+void Motor::escalonar_pausas(int turno, int tramo) {
+    const Turno& t = turnos[turno];
+    for (size_t g = 0; g < grupos.size(); ++g)
+        grupos[g].presentes = grupos[g].dotacion - t.bajas_grupo[g] - (tramo < t.pausas_grupo[g]);
+    despertar_grupos();
 }
 
 // Reparte los bloques preventivos del turno, salvo durante la pausa.
