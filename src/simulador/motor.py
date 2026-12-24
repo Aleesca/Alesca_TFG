@@ -1,0 +1,1383 @@
+"""Motor de eventos discretos de la planta y su puente con C++.
+
+``simular`` recibe rutas, máquinas, llegadas y las ``Opciones`` del caso, valida, cambia los
+nombres por números y ejecuta una réplica completa en ``nucleo/``. Sin variación ni averías,
+la corrida es determinista. NumPy genera los sorteos y el núcleo los pide por bloques: un
+generador queda adelantado hasta el final de su último bloque y no debe reutilizarse en otra
+corrida.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import hashlib
+import math
+import os
+import subprocess
+import sys
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from functools import cache
+from itertools import batched
+from pathlib import Path
+
+import numpy as np
+
+FAMILIAS = ("CUL", "TAP", "CIG")
+RELOJ_PARED = "pared"
+RELOJ_OPERATIVO = "operativo"
+LIMITE_EVENTOS_DEFECTO = 2_000_000
+MAX_HORIZONTE_S = 400 * 24 * 3600
+MAX_CV = 2.0
+MAX_FALLOS_POR_UNIDAD = 2_000
+MAX_MANTENEDORES = 32
+MAX_MEDIOS = 32
+
+TECNICOS = ("mec", "elec", "poli")
+# Orden en que cada petición de mantenimiento prueba los técnicos libres. ``cualquiera``
+# empieza por ``elec``: con reparto mecánico del 100 % queda ocioso frente a las averías
+# y ``poli`` respalda a ``mec``.
+ORDEN_TECNICOS = {
+    "mec": ("mec", "poli"),
+    "elec": ("elec", "poli"),
+    "cualquiera": ("elec", "mec", "poli"),
+    "bloque_preventivo": ("poli", "mec", "elec"),
+}
+CMM = "CMM"  # Único equipo de laboratorio con calibraciones, averías y repeticiones.
+LUGARES_WIP = (
+    "formando",
+    "cola_recurso",
+    "en_maquina_ocupada",
+    "en_maquina_bloqueada",
+    "en_maquina_averiada",
+    "cola_transporte",
+    "en_vuelo",
+)
+
+
+# Proceso.
+
+
+@dataclass(frozen=True)
+class Suboperacion:
+    """Tramo que no suelta la unidad. El proceso es el del ciclo publicado."""
+
+    id: str
+    proceso_s: float
+    preparacion_s: float
+    lote_preparacion: int
+    grupo: str  # Cuenta las piezas de cada lote de preparación, para toda la planta.
+
+
+@dataclass(frozen=True)
+class Paso:
+    """Identifica el recurso, el tamaño de lote y las suboperaciones de un paso."""
+
+    recurso: str
+    piezas_ciclo: int
+    suboperaciones: tuple[Suboperacion, ...]
+
+
+@dataclass(frozen=True)
+class Llegadas:
+    """Define una secuencia regular de entradas de una familia."""
+
+    familia: str
+    piezas: int
+    intervalo_s: float
+    inicio_s: float = 0.0
+
+
+@dataclass(frozen=True)
+class FaseAtencion:
+    """Describe una fase temporizada con su reserva humana y su fundamento."""
+
+    duracion_s: float
+    manual: bool
+    fundamento: str
+
+
+# Variación y averías.
+
+
+@dataclass(frozen=True, eq=False)
+class FalloExplicito:
+    """Ventana de fallo decidida por el escenario, no extraída al azar.
+
+    ``inicio_s`` es tiempo de reloj. ``reparacion_s`` empieza cuando hay un
+    mantenedor libre; la espera anterior se cuenta aparte.
+    """
+
+    recurso: str
+    unidad: int
+    inicio_s: float
+    reparacion_s: float
+
+
+@dataclass(frozen=True, eq=False)
+class LeyFallo:
+    """Hipótesis de fallo exponencial sobre reloj de pared u operativo (busy-time).
+
+    ``reloj='pared'`` cuenta el tiempo transcurrido. ``reloj='operativo'`` acumula la
+    exposición solo mientras la unidad permanece ocupada y la congela en espera, bloqueo,
+    parada o reparación (Chwif, Banks y Vieira, 2014; Michaloski et al., 2010).
+    """
+
+    media_ttf_s: float
+    media_reparacion_s: float
+    max_fallos_por_unidad: int = 20
+    reloj: str = RELOJ_PARED
+
+
+@dataclass(frozen=True, eq=False)
+class Politica:
+    """Parámetros estocásticos. El valor 0 deja el tramo determinista."""
+
+    cv_proceso: float = 0.0
+    cv_preparacion: float = 0.0
+    transporte_s: float = 0.0
+    medios: int | None = None
+    mantenedores: int = 1
+    fallos: tuple[FalloExplicito, ...] = ()
+    ley: LeyFallo | None = None
+    leyes_por_recurso: dict[str, LeyFallo] | None = None
+
+
+# Manutención, laboratorio y calidad.
+
+
+@dataclass(frozen=True)
+class Tramo:
+    """Tramo de manutención entre dos nodos físicos, con retorno vacío del medio."""
+
+    origen: str
+    destino: str
+    grupo: str
+    carga: int
+    ida_s: float
+    retorno_s: float
+    recogida_s: float = 15
+    deposito_s: float = 15
+    espera_destino_s: float = 0
+
+
+@dataclass(frozen=True)
+class Auditoria:
+    """Frecuencia y duraciones del ensayo en equipo y con atención técnica."""
+
+    equipo: str
+    cada: int
+    equipo_s: float
+    tecnico_s: float
+
+
+@dataclass(frozen=True)
+class RetornoCalidad:
+    """Regla de retorno y segunda pasada en ruta sin duplicar la reserva estadística."""
+
+    familia: str
+    paso_deteccion: int
+    paso_destino: int
+    cada: int
+    cuarentena_s: float
+    tiempo_extra_s: float = 0.0
+    por_lote: bool = False
+
+
+@dataclass(kw_only=True)
+class Opciones:
+    """Todo lo que puede cambiar en una corrida, aparte de rutas, máquinas y llegadas."""
+
+    politica: Politica = field(default_factory=Politica)
+    # Sin ``cadenas`` acota la cola de un recurso y bloquea al paso anterior; con ellas
+    # limita las cargas que se le envían.
+    cola_max: Mapping[str, int] | None = None
+    horizonte_s: float | None = None
+    limite_eventos: int = LIMITE_EVENTOS_DEFECTO
+    comprobar: bool = False  # Concilia piezas, personal y plazas tras cada evento.
+    cortes_s: Sequence[float] = ()
+    conservar_intervalos: bool = True
+    # Sorteos. Los generadores por clave sustituyen al común.
+    rng_ciclos: np.random.Generator | None = None
+    rng_fallos: np.random.Generator | None = None
+    rng_ciclos_por_clave: Mapping[tuple[str, str], np.random.Generator] | None = None
+    rng_fallos_por_unidad: Mapping[tuple[str, int], np.random.Generator] | None = None
+
+    # Personal, si se da la dotación por grupo.
+    dotacion: Mapping[str, int] | None = None
+    fases: Mapping[str, Sequence[FaseAtencion]] | None = None
+    grupo_por_recurso: Mapping[str, str] | None = None
+    registrar_traza: bool = True
+    # Transporte simple hacia cada ``(familia, paso)``; sustituye al retraso de la política.
+    traslados: Mapping[tuple[str, int], float] | None = None
+
+    # Manutención por cargas, si se dan las cadenas hacia cada ``(familia, paso)``.
+    cadenas: Mapping[tuple[str, int], Sequence[Tramo]] | None = None
+    flota: Mapping[str, int | None] = field(default_factory=dict)
+    plazas: Mapping[str, int] = field(default_factory=dict)  # El resto no tiene límite.
+    ventana: tuple[float, float] | None = None  # Intervalo de medida.
+    permitir_ultima_carga_parcial: bool = False
+    recarga_flota_pct: Mapping[str, float] | None = None
+    duracion_recarga_s: float = 600.0
+    nodos_medidos: Iterable[str] = ()  # Ocupación que se mide aunque no tengan límite.
+    # Cola ``(familia, paso, tramo)`` con máximo horario y, si procede, la máquina cuya
+    # espera se le suma.
+    colas_horarias: Mapping[tuple[str, int, int], str | None] = field(
+        default_factory=dict
+    )
+
+    # Calendario por turnos, si se da su duración. Exige personal y manutención.
+    turno_s: float | None = None
+    solape_relevo_s: float = 0.0
+    tiempos_a_pie_s: Mapping[tuple[str, str], float] = field(default_factory=dict)
+    # Bajas de cada turno por grupo de personal o por técnico.
+    bajas_turnos: Sequence[Mapping[str, int]] = ()
+    # Recursos con una de las dos personas de su grupo como titular (0 o 1). Solo ayuda a
+    # la otra si su puesto no tiene peticiones o si la titular falta ese turno.
+    asignacion_fija: Mapping[str, int] = field(default_factory=dict)
+    # Cierre en el que la planta se vacía y no admite piezas.
+    pausa_calendario: tuple[float, float] | None = None
+    # Cortes ``(inicio_s, duracion_s, desplaza)`` por familia, ordenados por inicio.
+    interrupcion_suministro: Mapping[str, Sequence[tuple]] | None = None
+
+    # Mantenimiento por especialidades, si se dan los técnicos por turno.
+    tecnicos: Mapping[str, int] | None = None
+    reparto_mecanico: float = 0.0
+    rng_mantenimiento: np.random.Generator | None = None
+    desplazamiento_mantenedor_s: float = 0.0
+    # ``(bloques por turno, duración_s, reloj hasta el que se programan)``.
+    preventivo: tuple[int, float, float] | None = None
+    # ``(recurso, unidad, inicio_s, duracion_s[, preventivo])``, además de las averías.
+    paradas_fijadas: Sequence[tuple] = ()
+    # ``(inicio_s, duracion_s)``: las paradas fijadas en ese instante acaban a la vez y sin
+    # técnico.
+    corte_electrico: tuple[float, float] | None = None
+
+    # Laboratorio, retención de fin de línea y calidad.
+    auditorias: Mapping[tuple[str, int], Sequence[Auditoria]] = field(
+        default_factory=dict
+    )
+    retencion_max: Mapping[str, int] | None = None
+    agrupacion_traslado_lab: int = 1
+    tiempo_traslado_grupo_lab_s: float = 0.0
+    atencion_cierre_lab_s: float = 0.0
+    calibracion_cmm_cada_s: float | None = None
+    calibracion_cmm_duracion_s: float = 0.0
+    averia_cmm_inicio_s: float | None = None
+    averia_cmm_duracion_s: float = 0.0
+    tasa_repeticion_lab: float = 0.0
+    rng_lab: np.random.Generator | None = None
+    retornos_calidad: Sequence[RetornoCalidad] = ()
+    desecho_cada: Mapping[str, int] | None = None
+
+
+# Resultados.
+
+
+@dataclass(frozen=True)
+class InstantaneaCorte:
+    """Estado acumulado e instantáneo de la planta justo antes de los eventos de un corte."""
+
+    instante_s: float
+    entradas_por_familia: dict[str, int]
+    terminadas_por_familia: dict[str, int]
+    wip_por_familia: dict[str, int]
+    fallos: int
+    reparacion_s: float
+    espera_mantenimiento_s: float
+    en_reparacion: int
+    en_espera_mantenimiento: int
+    proceso_s: dict[str, float]
+    preparacion_s: dict[str, float]
+    bloqueo_s: dict[str, float]
+    reparacion_por_recurso_s: dict[str, float]
+    espera_mantenimiento_por_recurso_s: dict[str, float]
+    fallos_por_recurso: dict[str, int]
+    espera_personal_s: dict[str, float]
+    reserva_personal_s: dict[str, float]
+    peticiones_demoradas: dict[str, int]
+    colas: dict  # Lo que espera en cada sitio, plazas, relevos y curso por etapa.
+
+
+@dataclass
+class Resultado:
+    """Medidas de una réplica.
+
+    El tiempo que una pieza pasa retenida sobre una máquina averiada va a
+    ``averia_pieza_s`` y se excluye de ``espera_media_s`` (espera fuera de recurso) y de
+    ``sobre_recurso_s`` (preparación, proceso y bloqueo). Las medias por familia solo
+    cuentan piezas terminadas; con horizonte, ``espera_personal_pieza_s`` y
+    ``averia_pieza_s`` incluyen también las que siguen en curso.
+    """
+
+    terminadas: dict[str, int]
+    en_curso: int
+    makespan_s: float
+    eventos_procesados: int
+    proceso_s: dict[str, float]
+    preparacion_s: dict[str, float]
+    bloqueo_s: dict[str, float]
+    espera_media_s: dict[str, float]
+    formacion_media_s: dict[str, float]
+    sobre_recurso_s: dict[str, float]
+    salidas_piezas: dict[str, tuple[tuple[int, float, float], ...]]
+    intervalos: dict[tuple[str, int], tuple[tuple[str, float, float, int], ...]]
+    instantaneas_cortes: tuple[InstantaneaCorte, ...]
+    # Averías y mantenimiento.
+    fallos: int
+    reparacion_s: float
+    espera_mantenimiento_s: float
+    fallos_por_recurso: dict[str, int]
+    reparacion_por_recurso_s: dict[str, float]
+    espera_mantenimiento_por_recurso_s: dict[str, float]
+    averia_pieza_s: dict[tuple[str, int], float]
+    inicios_reparacion_s: list[float]
+    fines_reparacion_s: list[float]
+    max_fallos_por_unidad_observado: int
+    unidades_en_tope_fallos_por_recurso: dict[str, int]
+    pico_cola_mantenimiento: int
+    fallos_por_especialidad: dict[str, int]
+    espera_mant_por_especialidad_s: dict[str, float]
+    preventivo_ejecutado_s: float
+    paradas_hechas: list[tuple[str, int, float, float, float]]
+    # Personal; vacío sin dotación.
+    espera_personal_s: dict[str, float]
+    espera_personal_pieza_s: dict[tuple[str, int], float]
+    reserva_personal_s: dict[str, float]
+    peticiones_demoradas: dict[str, int]
+    traza_personal: tuple[dict, ...]
+    pico_cola_personal: dict[str, int]
+    caminata_s: float
+    caminata_por_grupo_s: dict[str, float]
+    # Manutención; None sin cadenas.
+    manutencion: dict | None
+    medios_en_marcha: int
+    recargas_flota: dict[str, int]
+    tiempo_recarga_flota_s: dict[str, float]
+    pico_nodos_medidos: dict[str, int]
+    pico_cola_transporte: dict[tuple[str, int, int], int]
+    cola_horaria: dict[tuple[str, int, int], dict[int, int]]
+    pico_wip: dict[str, int]
+    pico_cola_recurso: dict[str, int]
+    # Laboratorio, retención y calidad.
+    fines_proceso: dict[str, list[float]]
+    pico_lab: int
+    pico_lab_por_equipo: dict[str, int]
+    ocupacion_equipo_lab_s: dict[str, float]
+    trabajo_tecnico_lab_s: float
+    espera_lab_s: list[float]
+    espera_agrupacion_lab_s: list[float]
+    tiempo_liberacion_lote_s: list[float]
+    viajes_lab: int
+    traslado_lab_s: float
+    calibraciones_cmm: int
+    lotes_repetidos: int
+    pico_retencion: dict[str, int]
+    bloqueos_retencion: dict[str, int]
+    bloqueo_retencion_s: dict[str, float]
+    retrabajos_por_puerta: dict[str, int]
+    pico_cuarentena: int
+    desechadas_por_familia: dict[str, int]
+    desechadas_al_corte: dict[str, int]
+    # Calendario.
+    fin_vaciado_pausa_s: float | None
+    fin_vaciado_s: float | None
+    pendiente: dict[str, int]  # Lo que queda sin vaciar al acabar.
+
+    @property
+    def tope_fallos_alcanzado(self) -> bool:
+        """Indica si alguna unidad agotó los fallos que admite su ley."""
+        return bool(self.unidades_en_tope_fallos_por_recurso)
+
+    def segundos_por_pieza(self, recurso: str, piezas: int) -> float:
+        """Divide el proceso y la preparación acumulados entre las piezas indicadas."""
+        return (self.proceso_s[recurso] + self.preparacion_s[recurso]) / piezas
+
+
+# Llegadas.
+
+
+def instante_con_cortes(instante, cortes):
+    """Instante de una admisión tras los cortes ``(inicio_s, duración_s, desplaza)``, en reloj productivo.
+
+    Los cortes van ordenados y cada uno se aplica sobre el instante ya desplazado por los
+    anteriores. Con ``desplaza`` las admisiones posteriores se retrasan la duración del corte;
+    sin él, las que caen dentro se admiten al terminar.
+    """
+    for t_ini, dur, desplaza in cortes:
+        if desplaza:
+            if instante >= t_ini:
+                instante += dur
+        elif t_ini <= instante < t_ini + dur:
+            instante = t_ini + dur
+    return instante
+
+
+def aplicar_pausa(instante, pausa):
+    """Traslada al calendario el tiempo productivo desde el inicio de la pausa."""
+    if pausa is not None and instante >= pausa[0]:
+        return instante + (pausa[1] - pausa[0])
+    return instante
+
+
+def _instantes(llegada, o: Opciones):
+    """Instante de cada entrada, con los cortes de suministro y después la pausa."""
+    cortes = (o.interrupcion_suministro or {}).get(llegada.familia, ())
+    return [
+        aplicar_pausa(
+            instante_con_cortes(llegada.inicio_s + i * llegada.intervalo_s, cortes),
+            o.pausa_calendario,
+        )
+        for i in range(llegada.piezas)
+    ]
+
+
+# Validación.
+
+
+def _exigir(condicion, mensaje: str) -> None:
+    if not condicion:
+        raise ValueError(mensaje)
+
+
+def _finito_no_negativo(valor: float, nombre: str) -> None:
+    """Exige un número finito y no negativo y rechaza booleanos."""
+    if isinstance(valor, bool) or not isinstance(valor, int | float):
+        raise TypeError(nombre)
+    _exigir(math.isfinite(valor) and valor >= 0, nombre)
+
+
+def _entero_positivo(n) -> bool:
+    return isinstance(n, int) and not isinstance(n, bool) and n >= 1
+
+
+def _validar_ley(ley: LeyFallo) -> None:
+    """Valida medias, tope de fallos y tipo de reloj de una ``LeyFallo``."""
+    _exigir(ley.media_ttf_s > 0 and ley.media_reparacion_s > 0, "media de fallo")
+    _exigir(1 <= ley.max_fallos_por_unidad <= MAX_FALLOS_POR_UNIDAD, "tope de fallos")
+    _exigir(ley.reloj in (RELOJ_PARED, RELOJ_OPERATIVO), "reloj de fallo")
+
+
+def validar_politica(politica: Politica) -> None:
+    """Comprueba los límites de variabilidad, transporte y averías del escenario."""
+    _finito_no_negativo(politica.cv_proceso, "cv de proceso")
+    _finito_no_negativo(politica.cv_preparacion, "cv de preparacion")
+    _finito_no_negativo(politica.transporte_s, "transporte")
+    _exigir(
+        max(politica.cv_proceso, politica.cv_preparacion) <= MAX_CV,
+        "cv fuera de la sensibilidad admitida",
+    )
+    _exigir(politica.transporte_s <= MAX_HORIZONTE_S, "transporte fuera de horizonte")
+    _exigir(
+        politica.medios is None or 1 <= politica.medios <= MAX_MEDIOS,
+        "medios de transporte",
+    )
+    _exigir(1 <= politica.mantenedores <= MAX_MANTENEDORES, "mantenedores")
+    leyes = politica.leyes_por_recurso or {}
+    _exigir(
+        not (politica.fallos and (politica.ley is not None or leyes)),
+        "la ley de fallo y los fallos explicitos no se mezclan",
+    )
+    _exigir(
+        politica.ley is None or not leyes, "no mezclar ley global y leyes_por_recurso"
+    )
+    for fallo in politica.fallos:
+        _finito_no_negativo(fallo.inicio_s, "inicio de fallo")
+        _exigir(0 < fallo.reparacion_s <= MAX_HORIZONTE_S, "reparacion")
+        _exigir(fallo.unidad >= 0, "unidad")
+    for ley in (politica.ley, *leyes.values()):
+        if ley is not None:
+            _validar_ley(ley)
+
+
+def _validar_rutas(rutas, parque, llegadas):
+    """Exige familias conocidas y pasos con recurso, lote y duraciones válidos."""
+    _exigir(rutas.keys() <= set(FAMILIAS), "familia desconocida")
+    familias = [llegada.familia for llegada in llegadas]
+    _exigir(len(set(familias)) == len(familias), "familia con dos series de llegadas")
+    _exigir(rutas.keys() >= set(familias), "llegadas sin ruta")
+    _exigir(all(map(_entero_positivo, parque.values())), "parque")
+    for paso in (p for ruta in rutas.values() for p in ruta):
+        if paso.recurso not in parque:
+            raise KeyError(paso.recurso)
+        _exigir(_entero_positivo(paso.piezas_ciclo), paso.recurso)
+        for sub in paso.suboperaciones:
+            _finito_no_negativo(sub.proceso_s, "duracion")
+            _finito_no_negativo(sub.preparacion_s, "duracion")
+
+
+def _validar_personal(rutas, parque, o: Opciones) -> dict[str, str]:
+    """Valida dotación y fases, y devuelve el grupo que atiende cada recurso."""
+    if o.dotacion is None:
+        _exigir(
+            o.fases is None and o.grupo_por_recurso is None,
+            "fases y grupo_por_recurso requieren dotacion",
+        )
+        return {}
+    grupos = o.grupo_por_recurso
+    grupos = {r: r for r in parque} if grupos is None else dict(grupos)
+    _exigir(o.fases is not None, "faltan fases")
+    _exigir(
+        set(grupos) == set(parque) and set(o.dotacion) == set(grupos.values()),
+        "dotacion incompleta",
+    )
+    _exigir(
+        all(map(_entero_positivo, o.dotacion.values())),
+        "dotacion entera positiva obligatoria",
+    )
+    for sub in (s for r in rutas.values() for p in r for s in p.suboperaciones):
+        fases = o.fases.get(sub.id)
+        _exigir(fases, f"faltan fases: {sub.id}")
+        for fase in fases:
+            _exigir(
+                not isinstance(fase.duracion_s, bool)
+                and isinstance(fase.duracion_s, int | float)
+                and math.isfinite(fase.duracion_s)
+                and fase.duracion_s >= 0
+                and isinstance(fase.manual, bool)
+                and isinstance(fase.fundamento, str)
+                and fase.fundamento.strip(),
+                "fase incompleta",
+            )
+        total = sum(f.duracion_s for f in fases)
+        _exigir(
+            math.isclose(total, sub.proceso_s, rel_tol=1e-9, abs_tol=1e-6),
+            f"fases no concilian ciclo: {sub.id}",
+        )
+    return grupos
+
+
+def _validar_manutencion(rutas, o: Opciones) -> None:
+    """Rechaza ventanas, capacidades y cadenas incoherentes con las rutas."""
+    ventana, plazas = o.ventana, o.plazas
+    _exigir(
+        ventana is not None and len(ventana) == 2 and 0 <= ventana[0] < ventana[1],
+        "ventana inválida",
+    )
+    _exigir(
+        all(map(_entero_positivo, plazas.values())),
+        "plazas debe contener capacidades enteras positivas",
+    )
+    _exigir(
+        all(n is None or _entero_positivo(n) for n in o.flota.values()),
+        "flota debe contener enteros positivos o None",
+    )
+    for (familia, paso), cadena in o.cadenas.items():
+        ruta = rutas.get(familia, ())
+        _exigir(0 < paso < len(ruta) and cadena, "cadena sin transición válida")
+        anterior = cadena[0].origen
+        for t in cadena:
+            _exigir(
+                t.grupo in o.flota and _entero_positivo(t.carga),
+                "grupo o carga inválidos",
+            )
+            duraciones = t.ida_s, t.retorno_s, t.recogida_s, t.deposito_s
+            _exigir(
+                all(
+                    math.isfinite(x) and x >= 0
+                    for x in (*duraciones, t.espera_destino_s)
+                ),
+                "duración inválida",
+            )
+            _exigir(anterior == t.origen, "cadena discontinua")
+            anterior = t.destino
+            _exigir(
+                all(plazas.get(n, t.carga) >= t.carga for n in (t.origen, t.destino)),
+                "capacidad inferior a carga",
+            )
+        for nodo, lote, nombre in (
+            (cadena[0].origen, ruta[paso - 1].piezas_ciclo, "salida"),
+            (cadena[-1].destino, ruta[paso].piezas_ciclo, "proceso"),
+        ):
+            _exigir(
+                plazas.get(nodo, lote) >= lote,
+                f"capacidad inferior al lote de {nombre}",
+            )
+
+
+def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
+    """Valida el caso completo y devuelve el grupo de personal de cada recurso."""
+    _validar_rutas(rutas, parque, llegadas)
+    politica = o.politica
+    validar_politica(politica)
+    con_cv = politica.cv_proceso or politica.cv_preparacion
+    _exigir(
+        not con_cv or o.rng_ciclos or o.rng_ciclos_por_clave,
+        "falta el generador de ciclo",
+    )
+    leyes = politica.leyes_por_recurso or {}
+    _exigir(
+        not (politica.ley or leyes) or o.rng_fallos or o.rng_fallos_por_unidad,
+        "falta el generador de fallo",
+    )
+    _exigir(parque.keys() >= leyes.keys(), "ley de fallo fuera de parque")
+    _exigir(
+        all(0 <= f.unidad < parque.get(f.recurso, 0) for f in politica.fallos)
+        and all(0 <= p[1] < parque.get(p[0], 0) for p in o.paradas_fijadas),
+        "fallo fuera de parque",
+    )
+    _exigir(all(math.isfinite(t) and t >= 0 for t in o.cortes_s), "corte")
+    grupos = _validar_personal(rutas, parque, o)
+    if o.cadenas is not None:
+        _validar_manutencion(rutas, o)
+    if o.turno_s is None:
+        return grupos
+    _exigir(
+        o.cadenas is not None and o.dotacion is not None,
+        "los turnos exigen personal y manutención",
+    )
+    _exigir(
+        all(list(c) == sorted(c) for c in (o.interrupcion_suministro or {}).values()),
+        "Los cortes de suministro deben ir ordenados por inicio",
+    )
+    for recurso, titular in o.asignacion_fija.items():
+        _exigir(
+            titular in (0, 1) and o.dotacion[grupos[recurso]] == 2,
+            "la asignación fija reparte dos personas",
+        )
+    return grupos
+
+
+# Codificación del caso.
+
+
+class _Caso:
+    """Escribe el caso como lista de números, en el orden en que lo lee ``caso.cpp``."""
+
+    def __init__(self, rutas, parque, llegadas, grupos, o: Opciones):
+        """Numera los nombres y codifica cada bloque de datos."""
+        self.rutas, self.parque, self.grupos, self.o = rutas, parque, grupos, o
+        self.familias = [f for f in FAMILIAS if f in rutas]
+        self.instantes = {ll.familia: _instantes(ll, o) for ll in llegadas}
+        self.recurso = {nombre: i for i, nombre in enumerate(parque)}
+        self.primera_unidad = {}
+        self.unidades = []
+        for nombre, n in parque.items():
+            self.primera_unidad[nombre] = len(self.unidades)
+            self.unidades += [(nombre, i) for i in range(n)]
+        self.grupo = {nombre: i for i, nombre in enumerate(o.dotacion or ())}
+        self.operaciones: list[str] = []
+        self.sorteos: list[Callable] = []
+        self._flujos: dict[tuple[int, str], int] = {}
+        self.cadenas = o.cadenas or {}
+        self.colas = [
+            (f, paso, i) for (f, paso), c in self.cadenas.items() for i in range(len(c))
+        ]
+        extremos = [
+            n for c in self.cadenas.values() for t in c for n in (t.origen, t.destino)
+        ]
+        self.nodos = list(dict.fromkeys((*o.plazas, *extremos, *o.nodos_medidos)))
+        self.auditorias, self.equipos, self.por_etapa = self._numerar_auditorias()
+
+        cuerpo = self._plantilla() + self._rutas() + self._averias()
+        if o.cadenas is not None:
+            cuerpo += self._manutencion()
+        if o.turno_s is not None:
+            cuerpo += self._laboratorio() + self._calendario()
+        politica = o.politica
+        self.datos = [
+            math.inf if o.horizonte_s is None else o.horizonte_s,
+            o.limite_eventos,
+            o.comprobar,
+            o.conservar_intervalos,
+            o.registrar_traza,
+            o.dotacion is not None,
+            o.cadenas is not None,
+            o.turno_s is not None,
+            _entero(politica.medios),
+            politica.mantenedores,
+            len(self.sorteos),
+            *_lista(sorted(o.cortes_s)),
+            *cuerpo,
+        ]
+
+    def _flujo(self, generador, distribucion: str) -> int:
+        """Numera el flujo de sorteos de un generador, o -1 si no hay."""
+        if generador is None:
+            return -1
+        clave = id(generador), distribucion
+        if clave not in self._flujos:
+            self._flujos[clave] = len(self.sorteos)
+            self.sorteos.append(getattr(generador, distribucion))
+        return self._flujos[clave]
+
+    def _plantilla(self) -> list:
+        """Grupos de personal, recursos con sus unidades y tiempos a pie."""
+        o = self.o
+        fijos = {self.grupos[r] for r in o.asignacion_fija}
+        datos = [len(self.grupo)]
+        for g in self.grupo:
+            datos += [o.dotacion[g], g in fijos]
+        datos.append(len(self.parque))
+        for nombre, n in self.parque.items():
+            datos += [
+                n,
+                self.grupo.get(self.grupos.get(nombre), -1),
+                _entero((o.cola_max or {}).get(nombre)),
+                _entero(o.asignacion_fija.get(nombre)),
+            ]
+            for i in range(n):
+                generador = (
+                    o.rng_fallos
+                    if o.rng_fallos_por_unidad is None
+                    else o.rng_fallos_por_unidad.get((nombre, i))
+                )
+                datos.append(self._flujo(generador, "standard_exponential"))
+        if self.grupo:
+            datos += [
+                o.tiempos_a_pie_s.get((origen, destino), 0.0)
+                for destino in self.parque
+                for origen in self.parque
+            ]
+        return datos
+
+    def _rutas(self) -> list:
+        """Llegadas, pasos, suboperaciones y fases de cada familia."""
+        o, politica = self.o, self.o.politica
+        contadores: dict[tuple[str, str], int] = {}
+        orden = sorted(self.familias)
+        datos: list = [len(self.familias)]
+        for familia in self.familias:
+            datos += [orden.index(familia), *_lista(self.instantes.get(familia, ()))]
+            datos.append(len(self.rutas[familia]))
+            for i, paso in enumerate(self.rutas[familia]):
+                generador = (
+                    o.rng_ciclos
+                    if o.rng_ciclos_por_clave is None
+                    else o.rng_ciclos_por_clave.get((familia, paso.recurso))
+                )
+                traslado = (
+                    politica.transporte_s
+                    if o.traslados is None and o.cadenas is None
+                    else (o.traslados or {}).get((familia, i), 0.0)
+                )
+                datos += [
+                    self.recurso[paso.recurso],
+                    paso.piezas_ciclo,
+                    self._flujo(generador, "standard_normal"),
+                    traslado,
+                    len(paso.suboperaciones),
+                ]
+                for sub in paso.suboperaciones:
+                    contador = contadores.setdefault(
+                        (paso.recurso, sub.grupo), len(contadores)
+                    )
+                    fases = self.o.fases[sub.id] if self.grupo else ()
+                    datos += [
+                        len(self.operaciones),
+                        contador,
+                        sub.lote_preparacion,
+                        *_tiempo(sub.preparacion_s, politica.cv_preparacion),
+                        *_tiempo(sub.proceso_s, politica.cv_proceso),
+                        len(fases),
+                    ]
+                    for fase in fases:
+                        datos += [fase.duracion_s, fase.manual]
+                    self.operaciones.append(sub.id)
+        return [len(contadores), *datos]
+
+    def _averias(self) -> list:
+        """Leyes de fallo por recurso y fallos explícitos."""
+        politica = self.o.politica
+        datos = _lista(self.recurso[r] for r in sorted(self.parque))
+        for recurso in self.parque:
+            leyes = politica.leyes_por_recurso
+            ley = politica.ley if leyes is None else leyes.get(recurso)
+            if ley is None:
+                datos.append(math.nan)
+                continue
+            datos += [
+                ley.media_ttf_s,
+                ley.media_reparacion_s,
+                ley.max_fallos_por_unidad,
+                ley.reloj == RELOJ_OPERATIVO,
+            ]
+        datos.append(len(politica.fallos))
+        for f in politica.fallos:
+            unidad = self.primera_unidad[f.recurso] + f.unidad
+            datos += [unidad, f.inicio_s, f.reparacion_s]
+        return datos
+
+    def _manutencion(self) -> list:
+        """Ventana, plazas, flota, tramos y registros horarios."""
+        o = self.o
+        datos = [*o.ventana, o.permitir_ultima_carga_parcial, o.duracion_recarga_s]
+        medidos = set(o.nodos_medidos)
+        datos.append(len(self.nodos))
+        for nodo in self.nodos:
+            datos += [_entero(o.plazas.get(nodo)), nodo in medidos]
+        datos.append(len(o.flota))
+        for grupo, medios in o.flota.items():
+            pct = (o.recarga_flota_pct or {}).get(grupo, 0.0)
+            umbral = math.nan
+            if pct > 0.0:
+                umbral = (medios or 1) * o.duracion_recarga_s * (1.0 - pct) / pct
+            datos += [_entero(medios), umbral]
+        numero = {nodo: i for i, nodo in enumerate(self.nodos)}
+        flota = {grupo: i for i, grupo in enumerate(o.flota)}
+        datos.append(len(self.colas))
+        for familia, paso, i in self.colas:
+            cadena = self.cadenas[familia, paso]
+            t = cadena[i]
+            datos += [
+                self.familias.index(familia),
+                paso,
+                i,
+                i + 1 == len(cadena),
+                numero[t.origen],
+                numero[t.destino],
+                flota[t.grupo],
+                t.carga,
+                t.ida_s,
+                t.retorno_s,
+                t.recogida_s,
+                t.deposito_s,
+                t.espera_destino_s,
+            ]
+        datos.append(len(o.colas_horarias))
+        for cola, maquina in o.colas_horarias.items():
+            datos += [self.colas.index(cola), _entero(self.recurso.get(maquina))]
+        return datos
+
+    def _numerar_auditorias(self):
+        """Numera auditorías y equipos. Las iguales de una familia comparten contador."""
+        auditorias: dict[tuple[str, Auditoria], int] = {}
+        por_etapa = {
+            (familia, paso): [
+                auditorias.setdefault((familia, a), len(auditorias)) for a in lista
+            ]
+            for (familia, paso), lista in self.o.auditorias.items()
+        }
+        equipos = list(dict.fromkeys((CMM, *(a.equipo for _, a in auditorias))))
+        return auditorias, equipos, por_etapa
+
+    def _laboratorio(self) -> list:
+        """Laboratorio, retención de fin de línea y calidad."""
+        o = self.o
+        con_calibracion = o.calibracion_cmm_cada_s and o.calibracion_cmm_duracion_s > 0
+        datos = [
+            self._flujo(o.rng_lab, "random"),
+            o.agrupacion_traslado_lab,
+            o.tiempo_traslado_grupo_lab_s,
+            o.atencion_cierre_lab_s,
+            o.tasa_repeticion_lab,
+            o.calibracion_cmm_cada_s if con_calibracion else math.nan,
+            o.calibracion_cmm_duracion_s,
+            _real(o.averia_cmm_inicio_s),
+            o.averia_cmm_duracion_s,
+            len(self.equipos),
+            len(self.auditorias),
+        ]
+        for familia, a in self.auditorias:
+            equipo = self.equipos.index(a.equipo)
+            datos += [
+                self.familias.index(familia),
+                equipo,
+                a.cada,
+                a.equipo_s,
+                a.tecnico_s,
+            ]
+        for familia in self.familias:
+            datos += [
+                _entero((o.retencion_max or {}).get(familia)),
+                (o.desecho_cada or {}).get(familia, 0),
+            ]
+            for paso in range(len(self.rutas[familia]) + 1):
+                datos += _lista(self.por_etapa.get((familia, paso), ()))
+        datos.append(len(o.retornos_calidad))
+        for r in o.retornos_calidad:
+            datos += [
+                self.familias.index(r.familia),
+                r.paso_deteccion,
+                r.paso_destino,
+                r.cada,
+                r.cuarentena_s + r.tiempo_extra_s,
+                r.por_lote,
+            ]
+        return datos
+
+    def _calendario(self) -> list:
+        """Turnos, pausa, técnicos, preventivo, bajas y paradas fijadas."""
+        o = self.o
+        datos = [
+            o.turno_s,
+            o.solape_relevo_s,
+            *(o.pausa_calendario or (math.nan, math.nan)),
+            o.tecnicos is not None,
+            self._flujo(o.rng_mantenimiento, "random"),
+            o.reparto_mecanico,
+            o.desplazamiento_mantenedor_s,
+        ]
+        bloques, duracion_s, fin_s = o.preventivo or (0, 0.0, o.ventana[1])
+        datos += [fin_s, duracion_s, bloques]
+        datos += [(o.tecnicos or {}).get(t, 0) for t in TECNICOS]
+        for orden in ORDEN_TECNICOS.values():
+            datos += _lista(map(TECNICOS.index, orden))
+        datos.append(len(o.bajas_turnos))
+        for bajas in o.bajas_turnos:
+            datos += _lista(bajas.get(g, 0) for g in self.grupo)
+            datos += _lista(bajas.get(t, 0) for t in TECNICOS)
+        datos.append(len(o.paradas_fijadas))
+        for recurso, unidad, inicio_s, parada_s, *preventiva in o.paradas_fijadas:
+            datos += [
+                self.primera_unidad[recurso] + unidad,
+                inicio_s,
+                parada_s,
+                bool(preventiva and preventiva[0]),
+            ]
+        return [*datos, *(o.corte_electrico or (math.nan, 0.0))]
+
+
+def _entero(n: int | None) -> int:
+    return -1 if n is None else n
+
+
+def _real(x: float | None) -> float:
+    return math.nan if x is None else x
+
+
+def _lista(valores) -> list:
+    valores = list(valores)
+    return [len(valores), *valores]
+
+
+def _tiempo(media: float, cv: float) -> tuple[float, float, float]:
+    """Media y parámetros ``(centro, sigma)`` de la lognormal; sin sigma no se sortea."""
+    if media == 0 or cv == 0:
+        return media, math.nan, math.nan
+    varianza = math.log1p(cv * cv)
+    return media, math.log(media) - 0.5 * varianza, math.sqrt(varianza)
+
+
+# Lectura del resultado.
+
+
+class _Lector:
+    """Recorre el resultado en el orden en que lo escribe ``medida.cpp``."""
+
+    def __init__(self, datos: list[float]):
+        self.datos, self.leidos = datos, 0
+
+    def reales(self, n: int) -> list[float]:
+        desde = self.leidos
+        self.leidos += n
+        return self.datos[desde : self.leidos]
+
+    def enteros(self, n: int) -> list[int]:
+        return list(map(int, self.reales(n)))
+
+    def lista(self) -> list[float]:
+        return self.reales(*self.enteros(1))
+
+    def tabla(self, claves, columnas: int, leer) -> list[dict]:
+        """Lee una fila por clave y devuelve un diccionario por columna."""
+        filas = [leer(columnas) for _ in claves]
+        return [
+            dict(zip(claves, c, strict=True)) for c in zip(*filas, strict=True)
+        ] or [{} for _ in range(columnas)]
+
+
+def _presentes(tabla: dict, minimo: int = 1) -> dict:
+    """Deja solo las claves que llegaron a registrarse."""
+    return {k: v for k, v in tabla.items() if v >= minimo}
+
+
+def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
+    """Devuelve los nombres al resultado del núcleo."""
+    e = _Lector(datos)
+    recursos, grupos = list(caso.parque), list(caso.grupo)
+    con_personal = bool(grupos)
+    r = {}
+    (
+        r["makespan_s"],
+        r["reparacion_s"],
+        r["espera_mantenimiento_s"],
+        r["caminata_s"],
+        r["preventivo_ejecutado_s"],
+        r["traslado_lab_s"],
+        r["trabajo_tecnico_lab_s"],
+        *vaciados,
+    ) = e.reales(9)
+    r["fin_vaciado_pausa_s"], r["fin_vaciado_s"] = (
+        None if math.isnan(t) else t for t in vaciados
+    )
+    (
+        r["eventos_procesados"],
+        r["fallos"],
+        r["pico_cola_mantenimiento"],
+        sin_tecnico,
+        r["pico_lab"],
+        r["viajes_lab"],
+        r["calibraciones_cmm"],
+        r["lotes_repetidos"],
+        en_ensayo,
+        cola_lab,
+        sin_agrupar,
+        traslados,
+        r["pico_cuarentena"],
+        r["max_fallos_por_unidad_observado"],
+    ) = e.enteros(14)
+    (
+        r["preparacion_s"],
+        r["proceso_s"],
+        r["bloqueo_s"],
+        r["reparacion_por_recurso_s"],
+        r["espera_mantenimiento_por_recurso_s"],
+        espera_personal,
+        reserva_personal,
+    ) = e.tabla(recursos, 7, e.reales)
+    r["fallos_por_recurso"], demoradas, pico_cola, en_tope = e.tabla(
+        recursos, 4, e.enteros
+    )
+    r["espera_personal_s"] = espera_personal if con_personal else {}
+    r["reserva_personal_s"] = reserva_personal if con_personal else {}
+    r["peticiones_demoradas"] = demoradas if con_personal else {}
+    r["pico_cola_recurso"] = _presentes(pico_cola)
+    r["unidades_en_tope_fallos_por_recurso"] = _presentes(en_tope)
+    r["caminata_por_grupo_s"], pico_personal = e.tabla(grupos, 2, e.reales)
+    r["pico_cola_personal"] = {
+        g: int(n) for g, n in _presentes(pico_personal, minimo=0).items()
+    }
+    esperas, averias = e.tabla(("mec", "elec", "cualquiera"), 2, e.reales)
+    r["espera_mant_por_especialidad_s"] = _presentes(esperas, minimo=0)
+    r["fallos_por_especialidad"] = {t: int(n) for t, n in _presentes(averias).items()}
+    equipos = caso.equipos if o.turno_s is not None else ()
+    ocupacion, pico_equipo = e.tabla(equipos, 2, e.reales)
+    r["ocupacion_equipo_lab_s"] = _presentes(ocupacion, minimo=0)
+    r["pico_lab_por_equipo"] = {q: int(n) for q, n in _presentes(pico_equipo).items()}
+    r["retrabajos_por_puerta"] = {}
+    for regla in o.retornos_calidad if o.turno_s is not None else ():
+        (piezas,) = e.enteros(1)
+        if piezas:
+            sufijo = "(lote)" if regla.por_lote else ""
+            puerta = (
+                f"{regla.familia}:{regla.paso_deteccion}->{regla.paso_destino}{sufijo}"
+            )
+            r["retrabajos_por_puerta"][puerta] = (
+                r["retrabajos_por_puerta"].get(puerta, 0) + piezas
+            )
+    r["inicios_reparacion_s"] = e.lista()
+    r["fines_reparacion_s"] = e.lista()
+    r["espera_agrupacion_lab_s"] = e.lista()
+    r["espera_lab_s"] = e.lista()
+    r["tiempo_liberacion_lote_s"] = e.lista()
+    r["paradas_hechas"] = []
+    for _ in range(*e.enteros(1)):
+        unidad, *tiempos = e.reales(4)
+        r["paradas_hechas"].append((*caso.unidades[int(unidad)], *tiempos))
+    _leer_familias(e, caso, r)
+    r["traza_personal"] = tuple(
+        _leer_traza(e, caso, recursos, grupos) for _ in range(*e.enteros(1))
+    )
+    _leer_manutencion(e, caso, o, r)
+    r["instantaneas_cortes"] = tuple(
+        _leer_corte(e, caso, o) for _ in range(*e.enteros(1))
+    )
+    r["pendiente"] = {
+        "en curso": r["en_curso"],
+        "medios": r["medios_en_marcha"],
+        "lotes en ensayo": en_ensayo,
+        "cola de laboratorio": cola_lab,
+        "muestras sin agrupar": sin_agrupar,
+        "traslados de laboratorio": traslados,
+        "cola de mantenimiento": sin_tecnico,
+    }
+    if e.leidos != len(datos):
+        raise RuntimeError("Sobran datos del resultado")
+    return Resultado(**r)
+
+
+def _leer_familias(e: _Lector, caso: _Caso, r: dict) -> None:
+    """Medias, salidas y picos por familia, con cero en las que no tienen ruta."""
+    for campo in ("espera_media_s", "formacion_media_s", "sobre_recurso_s"):
+        r[campo] = dict.fromkeys(FAMILIAS, 0.0)
+    r["bloqueo_retencion_s"] = dict.fromkeys(FAMILIAS, 0.0)
+    enteros = ("terminadas", "pico_wip", "pico_retencion", "desechadas_al_corte")
+    for campo in enteros:
+        r[campo] = dict.fromkeys(FAMILIAS, 0)
+    r["bloqueos_retencion"], r["desechadas_por_familia"] = {}, {}
+    r["salidas_piezas"] = dict.fromkeys(FAMILIAS, ())
+    r["fines_proceso"] = {f: [] for f in FAMILIAS}
+    r["espera_personal_pieza_s"], r["averia_pieza_s"], r["intervalos"] = {}, {}, {}
+    creadas = 0
+    for f in caso.familias:
+        (
+            r["espera_media_s"][f],
+            r["formacion_media_s"][f],
+            r["sobre_recurso_s"][f],
+            r["bloqueo_retencion_s"][f],
+        ) = e.reales(4)
+        (
+            creadas_familia,
+            r["terminadas"][f],
+            r["pico_wip"][f],
+            r["pico_retencion"][f],
+            bloqueos,
+            desechadas,
+            r["desechadas_al_corte"][f],
+        ) = e.enteros(7)
+        creadas += creadas_familia
+        if bloqueos:
+            r["bloqueos_retencion"][f] = bloqueos
+        if desechadas:
+            r["desechadas_por_familia"][f] = desechadas
+        r["salidas_piezas"][f] = tuple(
+            (int(i), llegada, fin)
+            for i, llegada, fin in batched(e.lista(), 3, strict=True)
+        )
+        for campo in ("espera_personal_pieza_s", "averia_pieza_s"):
+            r[campo].update(
+                ((f, int(i)), t) for i, t in batched(e.lista(), 2, strict=True)
+            )
+        r["fines_proceso"][f] = e.lista()
+        operaciones: dict[tuple[str, int], list] = {}
+        for i, op, inicio, fin, unidad in batched(e.lista(), 5, strict=True):
+            operaciones.setdefault((f, int(i)), []).append(
+                (caso.operaciones[int(op)], inicio, fin, int(unidad))
+            )
+        r["intervalos"].update((k, tuple(v)) for k, v in operaciones.items())
+    r["en_curso"] = creadas - sum(r["terminadas"].values())
+
+
+def _leer_traza(e: _Lector, caso: _Caso, recursos, grupos) -> dict:
+    """Fase manual atendida, con su solicitud, inicio y fin."""
+    recurso, unidad, grupo, persona, operacion, es_prep = e.enteros(6)
+    solicitud, inicio, fin = e.reales(3)
+    return {
+        "recurso": recursos[recurso],
+        "grupo": grupos[grupo],
+        "persona": persona,
+        "unidad": unidad,
+        "operacion": caso.operaciones[operacion] + (":prep" if es_prep else ""),
+        "solicitud_s": solicitud,
+        "inicio_s": inicio,
+        "fin_s": fin,
+    }
+
+
+def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> None:
+    """Viajes, esperas, bloqueos y ocupación de nodos dentro de la ventana de medida."""
+    (en_transito,) = e.enteros(1)
+    bloqueo, inactividad, sin_medio = e.tabla(list(caso.parque), 3, e.reales)
+    con_cadenas = o.cadenas is not None
+    flota = o.flota if con_cadenas else {}
+    uso, recarga = e.tabla(flota, 2, e.reales)
+    recargas, ocupados = e.tabla(flota, 2, e.enteros)
+    nodos = caso.nodos if con_cadenas else ()
+    reservado, entregado, final, medido = e.tabla(nodos, 4, e.enteros)
+    esperas = e.tabla(caso.colas, 4, e.reales)
+    viajes, pico = e.tabla(caso.colas, 2, e.enteros)
+    r["medios_en_marcha"] = sum(ocupados.values())
+    r["recargas_flota"] = _presentes(recargas)
+    r["tiempo_recarga_flota_s"] = {g: recarga[g] for g in r["recargas_flota"]}
+    r["pico_nodos_medidos"] = _presentes(medido, minimo=0)
+    r["pico_cola_transporte"] = _presentes(pico)
+    r["cola_horaria"] = {}
+    for cola in o.colas_horarias if con_cadenas else ():
+        (primera,) = e.enteros(1)
+        r["cola_horaria"][cola] = {primera + i: int(n) for i, n in enumerate(e.lista())}
+    r["manutencion"] = None
+    if not con_cadenas:
+        return
+    duracion = o.ventana[1] - o.ventana[0]
+    nombres = (
+        "espera_agrupacion_s",
+        "sin_medio_s",
+        "sin_destino_s",
+        "sin_medio_ni_destino_s",
+    )
+    r["manutencion"] = {
+        "tramos": {
+            c: {
+                **{n: t[c] for n, t in zip(nombres, esperas, strict=True)},
+                "viajes": viajes[c],
+            }
+            for c in caso.colas
+        },
+        "bloqueo_s": bloqueo,
+        "inactividad_sin_lote_s": inactividad,
+        "inactividad_con_carga_sin_medio_s": sin_medio,
+        "flota_ocupacion_s": uso,
+        "flota_utilizacion": {
+            g: None if n is None else uso[g] / (n * duracion) for g, n in flota.items()
+        },
+        "pico_reservado": {n: reservado[n] for n in o.plazas},
+        "pico_entregado": {n: entregado[n] for n in o.plazas},
+        "ocupacion_final": {n: final[n] for n in o.plazas},
+        "piezas_transporte_final": en_transito,
+    }
+
+
+def _leer_corte(e: _Lector, caso: _Caso, o: Opciones) -> InstantaneaCorte:
+    """Acumulados y colas a la izquierda de un corte."""
+    recursos, con_personal = list(caso.parque), bool(caso.grupo)
+    instante, reparacion, espera = e.reales(3)
+    fallos, en_reparacion, en_espera, sin_tecnico, cola_lab, relevos = e.enteros(6)
+    creadas = dict.fromkeys(FAMILIAS, 0)
+    terminadas = dict.fromkeys(FAMILIAS, 0)
+    for f in caso.familias:
+        creadas[f], terminadas[f] = e.enteros(2)
+    preparacion, proceso, bloqueo, *paradas, espera_personal, reserva = e.tabla(
+        recursos, 7, e.reales
+    )
+    fallos_recurso, demoradas, esperando = e.tabla(recursos, 3, e.enteros)
+    peticiones = dict(zip(caso.grupo, e.enteros(len(caso.grupo)), strict=True))
+    nodos = caso.nodos if o.cadenas is not None else ()
+    reservado = dict(zip(nodos, e.enteros(len(nodos)), strict=True))
+    wip = {f: _leer_wip(e, caso.rutas[f]) for f in caso.familias}
+    return InstantaneaCorte(
+        instante_s=instante,
+        entradas_por_familia=creadas,
+        terminadas_por_familia=terminadas,
+        wip_por_familia={f: n - terminadas[f] for f, n in creadas.items()},
+        fallos=fallos,
+        reparacion_s=reparacion,
+        espera_mantenimiento_s=espera,
+        en_reparacion=en_reparacion,
+        en_espera_mantenimiento=en_espera,
+        proceso_s=proceso,
+        preparacion_s=preparacion,
+        bloqueo_s=bloqueo,
+        reparacion_por_recurso_s=paradas[0],
+        espera_mantenimiento_por_recurso_s=paradas[1],
+        fallos_por_recurso=fallos_recurso,
+        espera_personal_s=espera_personal if con_personal else {},
+        reserva_personal_s=reserva if con_personal else {},
+        peticiones_demoradas=demoradas if con_personal else {},
+        colas={
+            "recurso": esperando,
+            "personal": peticiones,
+            "mantenimiento": sin_tecnico,
+            "laboratorio": cola_lab,
+            "retenidas": {
+                f: w["retenidas_fin_linea"]
+                for f, w in wip.items()
+                if w["retenidas_fin_linea"]
+            },
+            "plazas_reservadas": {n: reservado[n] for n in o.plazas} if nodos else {},
+            "relevos": relevos,
+            "wip_etapas": wip,
+        },
+    )
+
+
+def _leer_wip(e: _Lector, ruta) -> dict:
+    """Existencias en curso y caudales acumulados por etapa de una familia."""
+    retenidas, directas, tras_retencion, cuarentena = e.enteros(4)
+    etapas = []
+    for i, paso in enumerate(ruta):
+        entradas, salidas, *lugares = e.enteros(2 + len(LUGARES_WIP))
+        etapas.append(
+            {
+                "paso": i + 1,
+                "recurso": paso.recurso,
+                "entradas": entradas,
+                "salidas": salidas,
+                **dict(zip(LUGARES_WIP, lugares, strict=True)),
+                "wip_total": sum(lugares),
+            }
+        )
+    return {
+        "etapas": etapas,
+        "retenidas_fin_linea": retenidas,
+        "liberadas_directas": directas,
+        "liberadas_retencion": tras_retencion,
+        "cuarentena": cuarentena,
+    }
+
+
+# Compilación y llamada.
+
+_RAIZ = Path(__file__).resolve().parents[2]
+_NUCLEO = Path(__file__).resolve().parent / "nucleo"
+# Sin contracción de productos y sumas, los decimales no dependen del procesador.
+_OPCIONES_CPP = ("-std=c++20", "-O3", "-g0", "-shared", "-ffp-contract=off")
+_PEDIR = ctypes.CFUNCTYPE(
+    None, ctypes.c_int, ctypes.POINTER(ctypes.c_double), ctypes.c_int
+)
+_EXP = ctypes.CFUNCTYPE(ctypes.c_double, ctypes.c_double)
+
+
+def _compilar() -> Path:
+    """Compila el núcleo en ``build/`` si no está ya para estas fuentes."""
+    fuentes = sorted(_NUCLEO.glob("*.cpp"))
+    huella = hashlib.sha256(" ".join(_OPCIONES_CPP).encode())
+    for fuente in (*fuentes, _NUCLEO / "motor.hpp"):
+        huella.update(fuente.read_bytes())
+    sufijo = ".dll" if sys.platform == "win32" else ".so"
+    destino = _RAIZ / "build" / f"motor-{huella.hexdigest()[:16]}{sufijo}"
+    if destino.exists():
+        return destino
+    # Varios procesos pueden compilar a la vez: cada uno en su carpeta, y gana el primero.
+    carpeta = destino.parent / f"compilando-{os.getpid()}"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    provisional = carpeta / destino.name
+    orden = [sys.executable, "-m", "ziglang", "c++", *_OPCIONES_CPP]
+    proceso = subprocess.run(
+        [*orden, "-o", str(provisional), *map(str, fuentes)],
+        check=False,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proceso.returncode:
+        raise RuntimeError(f"No se pudo compilar el motor:\n{proceso.stderr}")
+    try:
+        provisional.replace(destino)
+    except PermissionError:
+        if not destino.exists():  # En Windows no se sustituye una biblioteca en uso.
+            raise
+    for resto in carpeta.iterdir():
+        resto.unlink()
+    carpeta.rmdir()
+    return destino
+
+
+@cache
+def _biblioteca():
+    """Carga el núcleo y la exponencial con la que NumPy sortea la lognormal."""
+    nucleo = ctypes.CDLL(str(_compilar()))
+    nucleo.simular.restype = ctypes.POINTER(ctypes.c_double)
+    nucleo.simular.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_size_t,
+        _PEDIR,
+        _EXP,
+        ctypes.POINTER(ctypes.c_size_t),
+        ctypes.c_char_p,
+        ctypes.c_size_t,
+    ]
+    nucleo.soltar.restype = None
+    nucleo.soltar.argtypes = [ctypes.POINTER(ctypes.c_double)]
+    matematica = ctypes.CDLL("ucrtbase" if sys.platform == "win32" else None)
+    return nucleo, ctypes.cast(matematica.exp, _EXP)
+
+
+def simular(rutas, parque, llegadas, **opciones) -> Resultado:
+    """Simula una réplica con las ``Opciones`` dadas.
+
+    ``rutas`` da los pasos de cada familia y ``parque``, las unidades de cada recurso.
+    """
+    o = Opciones(**opciones)
+    grupos = _validar(rutas, parque, llegadas, o)
+    caso = _Caso(rutas, parque, llegadas, grupos, o)
+    nucleo, exponencial = _biblioteca()
+    sorteos = caso.sorteos
+
+    def pedir(flujo, destino, bloque):
+        sorteos[flujo](out=np.ctypeslib.as_array(destino, (bloque,)))
+
+    datos = np.array(caso.datos, dtype=np.float64)
+    n = ctypes.c_size_t()
+    error = ctypes.create_string_buffer(512)
+    salida = nucleo.simular(
+        datos.ctypes.data, len(datos), _PEDIR(pedir), exponencial, n, error, len(error)
+    )
+    if not salida:
+        raise RuntimeError(error.value.decode())
+    try:
+        resultado = np.ctypeslib.as_array(salida, (n.value,)).tolist()
+    finally:
+        nucleo.soltar(salida)
+    return _leer(resultado, caso, o)

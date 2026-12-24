@@ -1,0 +1,501 @@
+// Bucle de eventos, colas, lotes, preparaciones y bloqueos.
+#include <algorithm>
+
+#include "motor.hpp"
+
+namespace simulador {
+
+namespace {
+bool despues(const Evento& a, const Evento& b) {
+    if (a.instante != b.instante) return a.instante > b.instante;
+    if (a.clase != b.clase) return a.clase > b.clase;
+    if (a.p1 != b.p1) return a.p1 > b.p1;
+    if (a.p2 != b.p2) return a.p2 > b.p2;
+    if (a.p3 != b.p3) return a.p3 > b.p3;
+    return a.secuencia > b.secuencia;
+}
+}  // namespace
+
+void Motor::programar(double instante, Clase clase, int p1, int p2, int p3, Accion accion, int a,
+                      int b, int c, double x) {
+    eventos.push_back({instante, ++secuencia, x, p1, p2, p3, a, b, c, clase, accion});
+    std::push_heap(eventos.begin(), eventos.end(), despues);
+}
+
+void Motor::programar_hito(double instante, Clase clase, Accion accion, int indice, int a, int b,
+                           int c, double x) {
+    programar(instante, clase, -1, -1, indice, accion, a, b, c, x);
+}
+
+double Motor::sortear(int flujo) {
+    constexpr int BLOQUE = 256;
+    if (flujo < 0) throw std::runtime_error("Falta un generador de sorteos");
+    Flujo& f = flujos[flujo];
+    if (f.usados == f.bloque.size()) {
+        f.bloque.resize(BLOQUE);
+        pedir_sorteos(flujo, f.bloque.data(), BLOQUE);
+        f.usados = 0;
+    }
+    return f.bloque[f.usados++];
+}
+
+double Motor::sortear_tiempo(int flujo, const Tiempo& tiempo) {
+    if (!hay(tiempo.sigma)) return tiempo.media;
+    return exponencial(tiempo.centro + tiempo.sigma * sortear(flujo));
+}
+
+void Motor::programar_llegada(int familia, int ordinal) {
+    const vector<double>& llegadas = familias[familia].llegadas;
+    if (ordinal >= static_cast<int>(llegadas.size()) || llegadas[ordinal] >= horizonte) return;
+    programar(llegadas[ordinal], LLEGADA, familia, ordinal, 0, Accion::LLEGAR, familia, ordinal);
+}
+
+void Motor::correr() {
+    if (con_turnos) preparar_calendario();
+    for (double t : cortes)
+        if (t <= horizonte) programar_hito(t, CORTE, Accion::CORTAR);
+    if (horizonte < INFINITO) programar_hito(horizonte, HORIZONTE, Accion::ACABAR_HORIZONTE);
+    programar_fallos();
+    for (size_t f = 0; f < familias.size(); ++f) programar_llegada(static_cast<int>(f), 0);
+    while (!eventos.empty()) {
+        if (++eventos_procesados > limite_eventos)
+            throw std::runtime_error("La corrida superó el límite de eventos");
+        std::pop_heap(eventos.begin(), eventos.end(), despues);
+        const Evento e = eventos.back();
+        eventos.pop_back();
+        const double previa = ahora;
+        ahora = e.instante;
+        const bool vigente = ejecutar(e);
+        if (con_manutencion && CORTE < e.clase && e.clase < HORIZONTE)
+            activar();
+        else if (!vigente)
+            ahora = previa;
+        if (comprobar) comprobar_conservacion();
+    }
+    liquidar();
+}
+
+// Devuelve falso si una avería o un cambio posterior dejó el evento sin efecto.
+bool Motor::ejecutar(const Evento& e) {
+    switch (e.accion) {
+        case Accion::LLEGAR:
+            crear(e.a, e.b);
+            programar_llegada(e.a, e.b + 1);
+            break;
+        case Accion::CORTAR: capturar_corte(ahora); break;
+        case Accion::ACABAR_HORIZONTE: eventos.clear(); break;
+        case Accion::TERMINAR_PASO:
+            if (unidades[e.a].token != e.b) return false;
+            terminar(unidades[e.a]);
+            break;
+        case Accion::TERMINAR_SEGMENTO:
+            if (unidades[e.a].token != e.b) return false;
+            terminar_segmento(unidades[e.a]);
+            break;
+        case Accion::FALLAR: fallar(unidades[e.a], e.x); break;
+        case Accion::SONDAR_FALLO: return sondar_fallo(unidades[e.a], e.b);
+        case Accion::PARAR: parar(unidades[e.a], e.x, e.b != 0); break;
+        case Accion::TERMINAR_REPARACION: terminar_reparacion(unidades[e.a], e.x); break;
+        case Accion::ATERRIZAR: aterrizar(e.a, e.b, e.c); break;
+        case Accion::RECOGER: recoger(viajes[e.a]); break;
+        case Accion::ENTREGAR: entregar_viaje(e.a); break;
+        case Accion::DEJAR_LISTO: dejar_listo(e.a); break;
+        case Accion::RETORNAR: retornar(e.a); break;
+        case Accion::INICIAR_SOLAPE: iniciar_solape(); break;
+        case Accion::EMPEZAR_TURNO: empezar_turno(ahora); break;
+        case Accion::REVISAR_PAUSA: revisar_pausa(); break;
+        case Accion::PEDIR_PREVENTIVO:
+            bloques_preventivos.push_back(duracion_bloque_preventivo);
+            despachar_mantenedores();
+            break;
+        case Accion::TERMINAR_PREVENTIVO:
+            ++tecnicos_libres[e.a];
+            preventivo_ejecutado += duracion_bloque_preventivo;
+            despachar_mantenedores();
+            break;
+        case Accion::ENTREGAR_MUESTRAS: entregar_muestras(e.a); break;
+        case Accion::CALIBRAR_CMM: ++calibraciones_pendientes; break;
+        case Accion::AVERIAR_CMM: averia_cmm_pendiente += averia_cmm_s; break;
+        case Accion::REPONER_CMM:
+            equipo_ocupado[CMM] = false;
+            tecnico_ocupado = false;
+            break;
+        case Accion::SOLTAR_TECNICO: tecnico_ocupado = false; break;
+        case Accion::TERMINAR_ENSAYO: terminar_ensayo(e.a, e.b); break;
+        case Accion::SALIR_DE_CUARENTENA: salir_de_cuarentena(e.a); break;
+    }
+    return true;
+}
+
+// Mantiene sincronizados el contador de libres y la inactividad del recurso.
+void Motor::fijar_estado(Unidad& u, Estado estado) {
+    const Estado anterior = u.estado;
+    if (estado == anterior) return;
+    u.estado = estado;
+    if (anterior == LIBRE || estado == LIBRE) {
+        Recurso& r = recursos[u.recurso];
+        r.libres += estado == LIBRE ? 1 : -1;
+        sincronizar_inactividad(r);
+    }
+}
+
+void Motor::sincronizar_inactividad(Recurso& r) {
+    if (!con_manutencion) return;
+    const int nuevo = r.cola.empty() ? r.libres : 0;
+    if (nuevo != r.inact_libres) actualizar_inactividad(r, nuevo);
+}
+
+// Con manutención el límite de cola lo aplican los viajes, no la descarga de la máquina.
+bool Motor::cabe(const Recurso& r) const {
+    return con_manutencion || r.cola_max < 0 || r.esperando < r.cola_max ||
+           (r.cola_max == 0 && r.esperando == 0 && r.libres > 0);
+}
+
+void Motor::crear(int familia, int id) {
+    Familia& f = familias[familia];
+    ++creadas;
+    f.piezas.push_back({ahora});
+    if (conservar_operaciones) f.operaciones.emplace_back();
+    entrar(familia, id, 0, ahora);
+    if (ultima_carga_parcial && !f.completa && admision_completa(f)) {
+        por_clasificar = true;
+        cerrar_agrupaciones();
+        f.completa = true;
+        ++familias_completas;
+    }
+    f.pico_wip = std::max(f.pico_wip, static_cast<int>(f.piezas.size()) - f.terminadas);
+}
+
+// Desvía retornos de calidad, abre auditorías y retiene las salidas pendientes de resultado.
+void Motor::entrar(int familia, int id, int paso, double desde) {
+    Familia& f = familias[familia];
+    Paso& p = f.ruta[paso];
+    const bool en_transporte = transfiriendo_familia == familia && transfiriendo_paso == paso;
+    const EnLote pieza{id, desde};
+    const int retorno = retorno_de_calidad(familia, paso, &pieza, 1, false);
+    if (retorno >= 0) {
+        if (en_transporte) liberar(colas[p.cola].origen, 1);
+        poner_en_cuarentena(retorno, {id});
+        return;
+    }
+    auditar(familia, id, paso);
+    const bool fin_de_ruta = paso == f.pasos;
+    if (fin_de_ruta) {
+        f.fines_proceso.push_back(ahora);
+        if (f.piezas[id].auditorias > 0) {
+            f.retenidas.insert(id);
+            f.pico_retencion = std::max(f.pico_retencion, static_cast<int>(f.retenidas.size()));
+            return;
+        }
+        ++f.liberadas_directas;
+        clasificar_salida(f);
+    } else if (!en_transporte) {
+        ++p.entradas;
+    }
+    entrar_en_paso(familia, id, paso, desde);
+    if (!fin_de_ruta && !en_transporte) {
+        Recurso& r = recursos[p.recurso];
+        r.pico_cola = std::max(r.pico_cola, r.esperando);
+    }
+}
+
+// Encola la pieza en el transporte o en la máquina, o registra el final de la ruta.
+void Motor::entrar_en_paso(int familia, int id, int paso, double desde) {
+    Familia& f = familias[familia];
+    Paso& p = f.ruta[paso];
+    if (transfiriendo_familia == familia && transfiriendo_paso == paso) {
+        ++en_transito;
+        encolar_tramo(p.cola, id);
+        return;
+    }
+    if (paso >= f.pasos) {
+        f.piezas[id].fin = ahora;
+        ++f.terminadas;
+        ++terminadas;
+        return;
+    }
+    Recurso& r = recursos[p.recurso];
+    if (con_manutencion && r.cola_max >= 0) por_clasificar = true;
+    if (paso > 0 && p.traslado > 0) {
+        p.en_vuelo.push_back(id);
+        ++r.esperando;
+        cola_medios.push_back({familia, id, paso});
+        despachar_medios();
+        return;
+    }
+    if (!cabe(r)) throw std::runtime_error("Entrada sin hueco: el bloqueo tiene que retener la unidad");
+    encolar(familia, id, paso, desde);
+}
+
+// Forma un lote con piezas admitidas o con plaza reservada en transporte.
+void Motor::encolar(int familia, int id, int paso, double desde) {
+    Paso& p = paso_de(familia, paso);
+    const int registro = p.registro_maquina;
+    const int antes = registro >= 0 ? en_espera(registros[registro]) : 0;
+    ++recursos[p.recurso].esperando;
+    if (p.piezas_ciclo == 1) {
+        encolar_lote(familia, paso, {{id, desde}});
+    } else {
+        if (p.formando.empty()) ++p.lotes;
+        p.formando.push_back({id, desde});
+        if (static_cast<int>(p.formando.size()) == p.piezas_ciclo) {
+            --p.lotes;
+            encolar_lote(familia, paso, std::exchange(p.formando, {}));
+        }
+    }
+    if (registro >= 0) anotar_cola(registro, antes);
+}
+
+void Motor::encolar_lote(int familia, int paso, vector<EnLote> piezas) {
+    Paso& p = paso_de(familia, paso);
+    for (const EnLote& e : piezas)
+        if (e.desde != ahora) familias[familia].piezas[e.id].formacion += ahora - e.desde;
+    Recurso& r = recursos[p.recurso];
+    r.cola.push_back({familia, paso, std::move(piezas)});
+    ++p.lotes;
+    if (r.cola.size() == 1) sincronizar_inactividad(r);
+    if (r.libres) arrancar(p.recurso);
+}
+
+void Motor::arrancar(int recurso) {
+    Recurso& r = recursos[recurso];
+    vector<int> antes;
+    for (int i : r.registros) antes.push_back(en_espera(registros[i]));
+    while (!r.cola.empty() && r.libres > 0) {
+        int i = r.primera_unidad;
+        while (unidades[i].estado != LIBRE) ++i;
+        Unidad& u = unidades[i];
+        Lote lote = std::move(r.cola.front());
+        r.cola.pop_front();
+        --paso_de(lote.familia, lote.paso).lotes;
+        r.esperando -= static_cast<int>(lote.piezas.size());
+        if (r.cola.empty()) sincronizar_inactividad(r);
+        u.familia = lote.familia;
+        u.paso = lote.paso;
+        u.piezas = std::move(lote.piezas);
+        u.primera_pieza = u.piezas.front().id;
+        ocupar(u);
+        if (!r.bloqueados.empty()) soltar_bloqueos(recurso);
+    }
+    for (size_t k = 0; k < antes.size(); ++k) anotar_cola(r.registros[k], antes[k]);
+}
+
+// Avanza el contador de planta del grupo y cuenta los lotes que abre este ciclo.
+int Motor::iniciar_lotes(const Suboperacion& sub, int piezas) {
+    const int inicio = contadores[sub.contador];
+    const int fin = contadores[sub.contador] = inicio + piezas;
+    const int lote = sub.lote_preparacion;
+    if (lote <= 0 || piezas <= 0) return 0;
+    // Cada múltiplo del tamaño de lote en [inicio, fin) abre una preparación.
+    return (fin - 1) / lote - (inicio > 0 ? (inicio - 1) / lote : -1);
+}
+
+// Sortea una vez la preparación y el proceso de cada suboperación y toma la unidad.
+void Motor::ocupar(Unidad& u) {
+    Recurso& r = recursos[u.recurso];
+    if (con_manutencion && r.cola_max >= 0) por_clasificar = true;
+    Familia& f = familias[u.familia];
+    Paso& p = f.ruta[u.paso];
+    for (const EnLote& e : u.piezas) {
+        const int nodo = std::exchange(f.piezas[e.id].nodo_entrada, -1);
+        if (nodo >= 0) liberar(nodo, 1);
+    }
+    u.pendientes.clear();
+    u.siguiente_sub = 0;
+    u.tramos.clear();
+    u.preparacion = u.proceso = 0.0;
+    double cursor = 0.0;
+    for (const Suboperacion& sub : p.subs) {
+        const double preparacion = sortear_tiempo(p.flujo_ciclos, sub.preparacion);
+        const double proceso = sortear_tiempo(p.flujo_ciclos, sub.proceso);
+        const double cobro = iniciar_lotes(sub, static_cast<int>(u.piezas.size())) * preparacion;
+        if (con_personal) {
+            const double escala = sub.proceso.media ? proceso / sub.proceso.media : 1.0;
+            u.pendientes.push_back({&sub, escala, cobro});
+            continue;
+        }
+        const double inicio = cursor;
+        const double fin_prep = inicio + cobro;
+        cursor = fin_prep + proceso;
+        u.preparacion += cobro;
+        u.proceso += proceso;
+        u.tramos.push_back({sub.nombre, inicio, fin_prep, cursor});
+    }
+    fijar_estado(u, OCUPADA);
+    u.inicio = ahora;
+    u.con_trabajo = true;
+    ++p.lotes;
+    if (con_personal) {
+        activar_reloj_operativo(u);
+        suboperacion(u);
+    } else {
+        programar_paso(u, ahora + cursor);
+    }
+}
+
+void Motor::programar_paso(Unidad& u, double fin) {
+    programar_fin(u, fin, Accion::TERMINAR_PASO);
+    activar_reloj_operativo(u, fin - ahora);
+}
+
+// Encola el fin del trabajo en curso e invalida el que hubiera pendiente.
+void Motor::programar_fin(Unidad& u, double fin, Accion accion) {
+    ++u.token;
+    programar(fin, FIN, u.familia, u.primera_pieza, u.paso, accion, u.id, u.token);
+}
+
+void Motor::quitar_trabajo(Unidad& u) {
+    u.con_trabajo = false;
+    --paso_de(u.familia, u.paso).lotes;
+}
+
+void Motor::bloquear(Unidad& u) {
+    fijar_estado(u, BLOQUEADA);
+    u.bloqueo_desde = ahora;
+}
+
+// Aplica los retornos por lote y los límites de retención y de salida antes de descargar.
+void Motor::terminar(Unidad& u) {
+    pausar_reloj_operativo(u);
+    Familia& f = familias[u.familia];
+    Paso& p = f.ruta[u.paso];
+    const Paso& siguiente = f.ruta[u.paso + 1];
+    const int n = static_cast<int>(u.piezas.size());
+    const int retorno = retorno_de_calidad(u.familia, u.paso + 1, u.piezas.data(), u.piezas.size(), true);
+    if (retorno >= 0) {
+        vector<int> ids;
+        for (const EnLote& e : u.piezas) ids.push_back(e.id);
+        poner_en_cuarentena(retorno, std::move(ids));
+        p.salidas += n;
+        quitar_trabajo(u);
+        soltar_unidad(u);
+        arrancar(u.recurso);
+        return;
+    }
+    if (u.paso + 1 == f.pasos && !cabe_retencion(u.familia, u.piezas)) {
+        bloquear(u);
+        bloqueos_retencion.push_back(u.id);
+        ++f.bloqueos_retencion;
+        return;
+    }
+    revisar_vaciado();
+    if (siguiente.cola >= 0) {
+        const Cola& q = colas[siguiente.cola];
+        if (!salida_admite(q, n)) {
+            bloquear(u);
+            bloqueos_salida.push_back(u.id);
+            return;
+        }
+        reservar(q.origen, n);
+        entregar(q.origen, n);
+        transfiriendo_familia = u.familia;
+        transfiriendo_paso = u.paso + 1;
+    }
+    contabilizar_y_pasar(u);
+    transfiriendo_familia = transfiriendo_paso = -1;
+    if (u.estado != BLOQUEADA) p.salidas += n;
+}
+
+// Contabiliza el trabajo y transfiere el lote o lo retiene si no cabe en destino.
+void Motor::contabilizar_y_pasar(Unidad& u) {
+    Recurso& r = recursos[u.recurso];
+    r.preparacion += u.preparacion;
+    r.proceso += u.proceso;
+    const double duracion = u.preparacion + u.proceso;
+    for (const EnLote& e : u.piezas) {
+        pieza_de(u, e).sobre_recurso += duracion;
+        if (conservar_operaciones)
+            for (const TramoTrabajo& t : u.tramos)
+                familias[u.familia].operaciones[e.id].push_back(
+                    {t.nombre, u.inicio + t.inicio, u.inicio + t.fin, u.indice});
+    }
+    quitar_trabajo(u);
+    const Familia& f = familias[u.familia];
+    if (u.paso + 1 < f.pasos) {
+        Recurso& destino = recursos[f.ruta[u.paso + 1].recurso];
+        if (!cabe(destino)) {
+            bloquear(u);
+            u.retenida = true;
+            destino.bloqueados.push_back(u.id);
+            return;
+        }
+    }
+    transferir(u);
+}
+
+// Libera el origen antes de transferir el lote y despacha su cola pendiente.
+void Motor::transferir(Unidad& u) {
+    // La unidad puede tomar otro lote mientras se reparten las piezas de este.
+    const vector<EnLote> piezas = std::exchange(u.piezas, {});
+    const int familia = u.familia, paso = u.paso;
+    soltar_unidad(u);
+    for (const EnLote& e : piezas) entrar(familia, e.id, paso + 1, ahora);
+    if (!recursos[u.recurso].cola.empty()) arrancar(u.recurso);
+    if (!recursos[u.recurso].bloqueados.empty()) soltar_bloqueos(u.recurso);
+}
+
+void Motor::soltar_unidad(Unidad& u) {
+    revisar_vaciado();
+    fijar_estado(u, LIBRE);
+    if (u.fallo_al_soltar) averiar_vacia(u);
+}
+
+void Motor::soltar_bloqueos(int recurso) {
+    Recurso& r = recursos[recurso];
+    while (!r.bloqueados.empty() && cabe(r)) {
+        Unidad& u = unidades[r.bloqueados.front()];
+        r.bloqueados.pop_front();
+        const double espera = ahora - u.bloqueo_desde;
+        recursos[u.recurso].bloqueo += espera;
+        imputar_piezas(u, espera);
+        u.retenida = false;
+        transferir(u);
+    }
+}
+
+// Imputa el bloqueo de una máquina que retenía su trabajo y vuelve a terminar el paso.
+double Motor::desbloquear(Unidad& u) {
+    const double espera = ahora - u.bloqueo_desde;
+    recursos[u.recurso].bloqueo += espera;
+    imputar_piezas(u, espera);
+    fijar_estado(u, OCUPADA);
+    terminar(u);
+    return espera;
+}
+
+void Motor::anotar_operacion(const Unidad& u, double desde, double hasta, int nombre) {
+    if (!conservar_operaciones) return;
+    for (const EnLote& e : u.piezas)
+        familias[u.familia].operaciones[e.id].push_back({nombre, desde, hasta, u.indice});
+}
+
+void Motor::imputar_piezas(const Unidad& u, double tiempo, double Pieza::* detalle) {
+    for (const EnLote& e : u.piezas) {
+        Pieza& pieza = pieza_de(u, e);
+        pieza.sobre_recurso += tiempo;
+        if (detalle) pieza.*detalle += tiempo;
+    }
+}
+
+// Preparación y proceso devengados del paso sin personal en curso.
+void Motor::hecho_tramos(const Unidad& u, double& preparacion, double& proceso) const {
+    const double hecho = ahora - u.inicio;
+    preparacion = proceso = 0.0;
+    for (const TramoTrabajo& t : u.tramos) {
+        const double corte = std::min(t.fin, hecho);
+        if (corte > t.inicio) {
+            preparacion += std::min(corte, t.fin_prep) - t.inicio;
+            proceso += std::max(corte - t.fin_prep, 0.0);
+        }
+    }
+}
+
+void Motor::devengar_tramos(Unidad& u) {
+    double preparacion, proceso;
+    hecho_tramos(u, preparacion, proceso);
+    recursos[u.recurso].preparacion += preparacion;
+    recursos[u.recurso].proceso += proceso;
+    imputar_piezas(u, preparacion + proceso);
+}
+
+}  // namespace simulador

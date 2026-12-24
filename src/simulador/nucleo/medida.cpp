@@ -1,0 +1,287 @@
+// Comprobaciones de balance, instantáneas en los cortes y resultado de la réplica.
+#include <algorithm>
+#include <array>
+#include <string>
+
+#include "motor.hpp"
+
+namespace simulador {
+
+namespace {
+void exigir(bool condicion, const std::string& mensaje) {
+    if (!condicion) throw std::runtime_error(mensaje);
+}
+}  // namespace
+
+// Concilia piezas, unidades, personal y plazas. Cada pieza en curso está en un solo sitio.
+void Motor::comprobar_conservacion() {
+    ++revisiones;
+    for (size_t i = 0; i < familias.size(); ++i) {
+        Familia& f = familias[i];
+        const int familia = static_cast<int>(i);
+        int presentes = 0;
+        auto ver = [&](int id) {
+            Pieza& pieza = f.piezas[id];
+            exigir(pieza.revision != revisiones && !hay(pieza.fin),
+                   "Pieza duplicada o contabilizada a la vez como salida y en curso");
+            pieza.revision = revisiones;
+            ++presentes;
+        };
+        for (int id : f.retenidas) ver(id);
+        for (int id : f.cuarentena) ver(id);
+        for (const Paso& p : f.ruta) {
+            for (int id : p.en_vuelo) ver(id);
+            for (const EnLote& e : p.formando) ver(e.id);
+        }
+        for (const Recurso& r : recursos)
+            for (const Lote& lote : r.cola)
+                if (lote.familia == familia)
+                    for (const EnLote& e : lote.piezas) ver(e.id);
+        for (const Unidad& u : unidades)
+            if (u.familia == familia && (u.con_trabajo || u.retenida))
+                for (const EnLote& e : u.piezas) ver(e.id);
+        for (const Cola& q : colas)
+            if (q.familia == familia)
+                for (const EnLote& e : q.piezas) ver(e.id);
+        for (const Viaje& v : viajes)
+            if (v.cargado && colas[v.cola].familia == familia)
+                for (int id : v.ids) ver(id);
+        exigir(presentes + f.terminadas == static_cast<int>(f.piezas.size()),
+               "No se conservan las piezas: " + std::to_string(f.piezas.size()) + " creadas y " +
+                   std::to_string(presentes + f.terminadas) + " contadas");
+    }
+
+    vector<int> libres(recursos.size()), pidiendo(grupos.size());
+    vector<vector<char>> asignada;
+    for (const Grupo& g : grupos) asignada.push_back(g.libre);
+    for (const Unidad& u : unidades) {
+        libres[u.recurso] += u.estado == LIBRE;
+        const bool atendible = con_personal && u.estado == OCUPADA;
+        exigir(atendible == (u.fase != SIN_FASE) && (u.persona >= 0) == (u.fase == EJECUTANDO_MANUAL),
+               "Estado de atención incoherente");
+        if (u.fase == SIN_FASE) continue;
+        const int grupo = recursos[u.recurso].grupo;
+        if (u.persona >= 0)
+            exigir(!std::exchange(asignada[grupo][u.persona], true), "Persona asignada a dos fases");
+        pidiendo[grupo] += u.fase == ESPERANDO_PERSONAL;
+    }
+    for (size_t i = 0; i < recursos.size(); ++i)
+        exigir(libres[i] == recursos[i].libres, "Recuento de unidades incoherente");
+    for (size_t i = 0; i < grupos.size(); ++i) {
+        const Grupo& g = grupos[i];
+        exigir(std::count(asignada[i].begin(), asignada[i].end(), true) == g.dotacion,
+               "No se conserva el personal");
+        exigir(pidiendo[i] == static_cast<int>(g.peticiones.size()),
+               "Las peticiones no coinciden con las unidades en espera");
+        int persona;
+        double viaje;
+        for (int id : g.peticiones)
+            exigir(!elegir_persona(g, unidades[id], persona, viaje), "Petición sin atender con personal libre");
+    }
+    for (const Nodo& n : nodos)
+        exigir(n.capacidad < 0 || (0 <= n.entregado && n.entregado <= n.reservado && n.reservado <= n.capacidad),
+               "Ocupación incoherente en un nodo");
+}
+
+// Acumulados y estado de la planta justo antes de los eventos del corte, con los tramos que
+// lo cruzan fraccionados.
+void Motor::capturar_corte(double instante) {
+    comprobar_conservacion();
+    ++capturas;
+    Escritor& e = capturado;
+    struct Fila { double preparacion, proceso, bloqueo, reparacion, espera_mantenimiento, espera_personal, reserva; };
+    vector<Fila> filas;
+    for (const Recurso& r : recursos)
+        filas.push_back({r.preparacion, r.proceso, r.bloqueo, r.reparacion, r.espera_mantenimiento,
+                         r.espera_personal, r.reserva_personal});
+    double reparacion = reparacion_total, espera = espera_mantenimiento_total;
+    int en_reparacion = 0, en_espera_mantenimiento = 0;
+    for (const Unidad& u : unidades) {
+        Fila& f = filas[u.recurso];
+        if (u.estado == OCUPADA && !con_personal) {
+            double hecho_preparacion, hecho_proceso;
+            hecho_tramos(u, hecho_preparacion, hecho_proceso);
+            f.preparacion += hecho_preparacion;
+            f.proceso += hecho_proceso;
+        } else if (u.fase == ESPERANDO_PERSONAL) {
+            f.espera_personal += ahora - u.solicitud_desde;
+        } else if (u.estado == OCUPADA) {
+            const double hecho = hecho_segmento(u);
+            (u.segmento.es_prep ? f.preparacion : f.proceso) += hecho;
+            if (u.fase == EJECUTANDO_MANUAL) f.reserva += hecho;
+        } else if (u.estado == BLOQUEADA) {
+            f.bloqueo += ahora - u.bloqueo_desde;
+        } else if (hay(u.reparacion_inicio)) {
+            ++en_reparacion;
+            reparacion += ahora - u.reparacion_inicio;
+            f.reparacion += ahora - u.reparacion_inicio;
+        } else if (hay(u.espera_desde)) {
+            ++en_espera_mantenimiento;
+            espera += ahora - u.espera_desde;
+            f.espera_mantenimiento += ahora - u.espera_desde;
+        }
+    }
+    e(instante), e(reparacion), e(espera);
+    e(fallos), e(en_reparacion), e(en_espera_mantenimiento);
+    e(unidades_sin_tecnico()), e(cola_lab.size()), e(relevos);
+    for (const Familia& f : familias) e(f.piezas.size()), e(f.terminadas);
+    for (const Fila& f : filas)
+        e(f.preparacion), e(f.proceso), e(f.bloqueo), e(f.reparacion), e(f.espera_mantenimiento),
+            e(f.espera_personal), e(f.reserva);
+    for (const Recurso& r : recursos) e(r.fallos), e(r.demoradas), e(r.esperando);
+    for (const Grupo& g : grupos) e(g.peticiones.size());
+    for (const Nodo& n : nodos) e(n.reservado);
+    escribir_wip(e);
+}
+
+// Imputa el trabajo, las esperas y las averías que siguen en curso al detenerse el reloj.
+void Motor::liquidar() {
+    for (Unidad& u : unidades) {
+        if (u.estado == OCUPADA) {
+            if (!con_personal)
+                devengar_tramos(u);
+            else if (u.fase == ESPERANDO_PERSONAL)
+                abandonar_peticion(u, false);
+            else
+                imputar_segmento(u, hecho_segmento(u));
+        } else if (u.estado == AVERIADA) {
+            if (hay(u.reparacion_inicio))
+                imputar_reparacion(u, ahora - u.reparacion_inicio);
+            else
+                imputar_espera_mantenimiento(u);
+            imputar_averia_pieza(u);
+        }
+    }
+    contar_esperas();
+    cerrar_agrupaciones();
+    for (Flota& f : flotas) cambiar_ocupados(f, 0);
+    for (Recurso& r : recursos) actualizar_inactividad(r, r.inact_libres);
+    for (int id : bloqueos_salida) {
+        const Unidad& u = unidades[id];
+        recursos[u.recurso].bloqueo_ventana += en_ventana(u.bloqueo_desde, ahora);
+    }
+}
+
+// Existencias en curso y caudales acumulados por familia y paso.
+void Motor::escribir_wip(Escritor& e) const {
+    enum Lugar { FORMANDO, EN_COLA, EN_MAQUINA, EN_TRANSPORTE = EN_MAQUINA + 3, EN_VUELO, LUGARES };
+    vector<vector<std::array<int, LUGARES>>> wip;
+    for (const Familia& f : familias) {
+        wip.emplace_back(f.pasos);
+        for (int p = 0; p < f.pasos; ++p) {
+            wip.back()[p][FORMANDO] = static_cast<int>(f.ruta[p].formando.size());
+            wip.back()[p][EN_VUELO] = static_cast<int>(f.ruta[p].en_vuelo.size());
+        }
+    }
+    for (const Recurso& r : recursos)
+        for (const Lote& lote : r.cola)
+            wip[lote.familia][lote.paso][EN_COLA] += static_cast<int>(lote.piezas.size());
+    for (const Unidad& u : unidades)
+        if (u.con_trabajo || u.retenida)
+            // Tres sitios seguidos: ocupada, bloqueada y averiada, como los estados.
+            wip[u.familia][u.paso][EN_MAQUINA + (u.estado - OCUPADA)] += static_cast<int>(u.piezas.size());
+    for (const Cola& q : colas) {
+        wip[q.familia][q.paso][EN_TRANSPORTE] += static_cast<int>(q.piezas.size());
+        wip[q.familia][q.paso][EN_VUELO] += q.en_viaje;
+    }
+    for (size_t i = 0; i < familias.size(); ++i) {
+        const Familia& f = familias[i];
+        e(f.retenidas.size()), e(f.liberadas_directas), e(f.liberadas_retencion), e(f.cuarentena.size());
+        for (int p = 0; p < f.pasos; ++p) {
+            e(f.ruta[p].entradas), e(f.ruta[p].salidas);
+            for (int n : wip[i][p]) e(n);
+        }
+    }
+}
+
+void Motor::escribir_familia(Escritor& e, const Familia& f) const {
+    // Las medias solo cuentan piezas terminadas; la avería y el personal, también las en curso.
+    double espera = 0.0, formacion = 0.0, sobre_recurso = 0.0;
+    vector<double> salidas, espera_personal, averia;
+    for (size_t id = 0; id < f.piezas.size(); ++id) {
+        const Pieza& p = f.piezas[id];
+        const double clave = static_cast<double>(id);
+        if (p.espera_personal > 0.0) espera_personal.insert(espera_personal.end(), {clave, p.espera_personal});
+        if (p.averia > 0.0) averia.insert(averia.end(), {clave, p.averia});
+        if (!hay(p.fin)) continue;
+        espera += p.fin - p.llegada - p.sobre_recurso;
+        formacion += p.formacion;
+        sobre_recurso += p.sobre_recurso - p.espera_personal - p.averia;
+        salidas.insert(salidas.end(), {clave, p.llegada, p.fin});
+    }
+    const double n = f.terminadas ? f.terminadas : 1.0;
+    e(espera / n), e(formacion / n), e(sobre_recurso / n), e(f.bloqueo_retencion);
+    e(f.piezas.size()), e(f.terminadas), e(f.pico_wip), e(f.pico_retencion), e(f.bloqueos_retencion);
+    e(f.desechadas), e(f.desechadas_al_corte);
+    e.lista(salidas);
+    e.lista(espera_personal);
+    e.lista(averia);
+    e.lista(f.fines_proceso);
+    vector<double> operaciones;
+    for (size_t id = 0; id < f.operaciones.size(); ++id)
+        if (hay(f.piezas[id].fin))
+            for (const Operacion& o : f.operaciones[id])
+                operaciones.insert(operaciones.end(), {static_cast<double>(id), static_cast<double>(o.nombre),
+                                                       o.inicio, o.fin, static_cast<double>(o.unidad)});
+    e.lista(operaciones);
+}
+
+void Motor::escribir_manutencion(Escritor& e) {
+    e(en_transito);
+    for (const Recurso& r : recursos) e(r.bloqueo_ventana), e(r.inactividad), e(r.inactividad_sin_medio);
+    for (const Flota& f : flotas) e(f.uso), e(f.tiempo_recarga);
+    for (const Flota& f : flotas) e(f.recargas), e(f.ocupados);
+    for (const Nodo& n : nodos) e(n.pico_reservado), e(n.pico_entregado), e(n.reservado), e(n.pico_medido);
+    for (const Cola& q : colas)
+        for (double espera : q.esperas) e(espera);
+    for (const Cola& q : colas) e(q.viajes), e(q.pico);
+    for (const RegistroCola& r : registros) {
+        e(r.primera_hora);
+        e.lista(r.horas);
+    }
+}
+
+void Motor::escribir(Escritor& e) {
+    e(ahora), e(reparacion_total), e(espera_mantenimiento_total), e(caminata), e(preventivo_ejecutado);
+    e(tiempo_traslado_lab), e(trabajo_tecnico), e(fin_vaciado_pausa), e(fin_vaciado);
+    e(eventos_procesados), e(fallos), e(pico_cola_mantenimiento), e(unidades_sin_tecnico());
+    e(pico_lab), e(viajes_lab), e(calibraciones), e(lotes_repetidos), e(lotes_en_ensayo);
+    e(cola_lab.size()), e(bolsa.size()), e(traslados_en_curso), e(pico_cuarentena);
+    int maximo_fallos = 0;
+    vector<int> en_tope(recursos.size());
+    for (const Unidad& u : unidades) {
+        maximo_fallos = std::max(maximo_fallos, u.fallos);
+        en_tope[u.recurso] += u.tope_fallos;
+    }
+    e(maximo_fallos);
+    for (const Recurso& r : recursos)
+        e(r.preparacion), e(r.proceso), e(r.bloqueo), e(r.reparacion), e(r.espera_mantenimiento),
+            e(r.espera_personal), e(r.reserva_personal);
+    for (size_t i = 0; i < recursos.size(); ++i) {
+        const Recurso& r = recursos[i];
+        e(r.fallos), e(r.demoradas), e(r.pico_cola), e(en_tope[i]);
+    }
+    for (const Grupo& g : grupos) e(g.caminata), e(g.pico_cola);
+    for (int especialidad : {ES_MECANICA, ES_ELECTRICA, CUALQUIERA})
+        e(espera_especialidad[especialidad]), e(fallos_especialidad[especialidad]);
+    for (size_t i = 0; i < ocupacion_equipo.size(); ++i) e(ocupacion_equipo[i]), e(pico_por_equipo[i]);
+    for (const Retorno& r : retornos) e(r.piezas);
+    e.lista(inicios_reparacion);
+    e.lista(fines_reparacion);
+    e.lista(esperas_agrupacion_lab);
+    e.lista(esperas_lab);
+    e.lista(tiempos_liberacion);
+    e(paradas_hechas.size());
+    for (const ParadaHecha& p : paradas_hechas) e(p.unidad), e(p.pedida), e(p.fin), e(p.duracion);
+    for (const Familia& f : familias) escribir_familia(e, f);
+    e(std::count_if(trazas.begin(), trazas.end(), [](const Traza& t) { return !t.anulada; }));
+    for (const Traza& t : trazas)
+        if (!t.anulada)
+            e(t.recurso), e(t.unidad), e(t.grupo), e(t.persona), e(t.nombre), e(t.es_prep),
+                e(t.solicitud), e(t.inicio), e(t.fin);
+    escribir_manutencion(e);
+    e(capturas);
+    e.datos.insert(e.datos.end(), capturado.datos.begin(), capturado.datos.end());
+}
+
+}  // namespace simulador

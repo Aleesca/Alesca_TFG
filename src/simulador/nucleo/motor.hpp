@@ -1,0 +1,667 @@
+// Motor de eventos discretos de la planta: estado de una réplica y sus reglas.
+//
+// Los nombres llegan ya convertidos en números y el caso, validado: de eso se ocupa
+// ``motor.py``. Con las mismas entradas y sorteos, dos corridas dan lo mismo bit a bit;
+// por eso importan el orden de las sumas y el de los eventos simultáneos.
+#pragma once
+
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <deque>
+#include <limits>
+#include <set>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+namespace simulador {
+
+using std::deque;
+using std::vector;
+
+constexpr double INFINITO = std::numeric_limits<double>::infinity();
+constexpr double NADA = std::numeric_limits<double>::quiet_NaN();  // El ``None`` de Python.
+inline bool hay(double x) { return !std::isnan(x); }
+
+// Cociente entero de dos positivos, como ``//`` de Python: dividir antes podría redondear al
+// entero siguiente.
+inline int cociente(double a, double b) {
+    return static_cast<int>(std::lround((a - std::fmod(a, b)) / b));
+}
+
+// Escribe ``bloque`` sorteos del flujo pedido, en el orden en que los daría NumPy.
+using PedirSorteos = void (*)(int flujo, double* destino, int bloque);
+using Exponencial = double (*)(double);
+
+// Orden de los eventos simultáneos. Corte y horizonte solo miden: no mueven la planta.
+enum Clase : int8_t { CORTE = -1, CIERRE, FIN, APERTURA, LLEGADA, HORIZONTE };
+enum Estado : int8_t { LIBRE, OCUPADA, BLOQUEADA, AVERIADA };
+enum Fase : int8_t { SIN_FASE, ESPERANDO_PERSONAL, EJECUTANDO_MANUAL, EJECUTANDO_AUTOMATICO };
+enum Tecnico { MECANICO, ELECTRICO, POLIVALENTE, TECNICOS };
+// Lo que pide cada parada; indexa ``orden_tecnicos``.
+enum Especialidad { ES_MECANICA, ES_ELECTRICA, CUALQUIERA, BLOQUE_PREVENTIVO, ESPECIALIDADES };
+constexpr int CMM = 0;  // Primer equipo del laboratorio: el único con incidencias.
+
+enum class Accion : uint8_t {
+    LLEGAR, CORTAR, ACABAR_HORIZONTE,
+    TERMINAR_PASO, TERMINAR_SEGMENTO,
+    FALLAR, SONDAR_FALLO, PARAR, TERMINAR_REPARACION,
+    ATERRIZAR, RECOGER, ENTREGAR, DEJAR_LISTO, RETORNAR,
+    INICIAR_SOLAPE, EMPEZAR_TURNO, REVISAR_PAUSA,
+    PEDIR_PREVENTIVO, TERMINAR_PREVENTIVO,
+    ENTREGAR_MUESTRAS, CALIBRAR_CMM, AVERIAR_CMM, REPONER_CMM, SOLTAR_TECNICO, TERMINAR_ENSAYO,
+    SALIR_DE_CUARENTENA,
+};
+
+// ``p1, p2, p3`` desempatan: ``(familia, pieza, paso)``, o ``(-1, -1, índice)`` en los hitos
+// de máquina y calendario, que preceden a los de pieza.
+struct Evento {
+    double instante;
+    int64_t secuencia;
+    double x;
+    int p1, p2, p3;
+    int a, b, c;
+    Clase clase;
+    Accion accion;
+};
+
+struct Lector {
+    const double* cursor;
+    const double* fin;
+    double real() {
+        if (cursor == fin) throw std::logic_error("El caso termina antes de lo previsto");
+        return *cursor++;
+    }
+    int entero() { return static_cast<int>(real()); }
+    bool logico() { return real() != 0.0; }
+    vector<double> reales() {
+        vector<double> v(static_cast<size_t>(entero()));
+        for (double& x : v) x = real();
+        return v;
+    }
+    vector<int> enteros() {
+        vector<int> v(static_cast<size_t>(entero()));
+        for (int& x : v) x = entero();
+        return v;
+    }
+};
+
+struct Escritor {
+    vector<double> datos;
+    template <class T>
+    void operator()(T x) { datos.push_back(static_cast<double>(x)); }
+    void lista(const vector<double>& v) {
+        (*this)(v.size());
+        datos.insert(datos.end(), v.begin(), v.end());
+    }
+};
+
+struct Flujo {
+    vector<double> bloque;
+    size_t usados = 0;
+};
+
+// Pieza dentro de un lote o de una cola, con el instante desde el que espera.
+struct EnLote {
+    int id;
+    double desde;
+};
+
+struct Segmento {
+    double duracion;
+    bool manual;
+    bool es_prep;
+};
+
+// Parámetros de una duración: con ``sigma`` ausente es fija y no consume sorteos.
+struct Tiempo {
+    double media, centro, sigma;
+};
+
+struct Suboperacion {
+    int nombre, contador, lote_preparacion;
+    Tiempo proceso, preparacion;
+    vector<Segmento> fases;
+};
+
+// Tramo del paso sin personal, medido desde el inicio de la unidad.
+struct TramoTrabajo {
+    int nombre;
+    double inicio, fin_prep, fin;
+};
+
+struct Pendiente {
+    const Suboperacion* sub;
+    double escala, cobro;
+};
+
+struct Paso {
+    int recurso = -1, piezas_ciclo = 1, flujo_ciclos = -1;
+    double traslado = 0.0;
+    int cola = -1;               // Primer tramo de la cadena que llega a este paso.
+    int registro_maquina = -1;   // Registro horario que suma lo que espera ante la máquina.
+    vector<Suboperacion> subs;
+    vector<int> auditorias, retornos;
+    // Estado.
+    vector<EnLote> formando;
+    vector<int> en_vuelo;
+    int lotes = 0;  // Grupos en formación, en cola o en máquina.
+    int entradas = 0, salidas = 0, conteo_calidad = 0;
+};
+
+struct Pieza {
+    double llegada;
+    double fin = NADA;
+    double sobre_recurso = 0.0, formacion = 0.0, espera_personal = 0.0, averia = 0.0;
+    int nodo_entrada = -1;  // Plaza retenida hasta empezar el proceso.
+    int auditorias = 0;     // Lotes de auditoría sin resultado.
+    int revision = 0;       // Última comprobación que la encontró en la planta.
+};
+
+struct Operacion {
+    int nombre;
+    double inicio, fin;
+    int unidad;
+};
+
+struct Familia {
+    int rango_nombre = 0;
+    int pasos = 0;
+    vector<Paso> ruta;  // Con un paso final vacío para auditorías y puertas de salida.
+    vector<double> llegadas;
+    int retencion_max = -1, desecho_cada = 0;
+    // Estado.
+    vector<Pieza> piezas;
+    vector<vector<Operacion>> operaciones;
+    int terminadas = 0, total_pre_pausa = 0;
+    bool completa = false;  // Ya entraron todas las piezas de la etapa de calendario.
+    std::set<int> retenidas, cuarentena;
+    std::set<std::pair<int, int>> retrabajadas;  // ``(pieza, paso)``.
+    vector<double> fines_proceso;
+    int salidas_calidad = 0, desechadas = 0, desechadas_al_corte = 0;
+    int liberadas_directas = 0, liberadas_retencion = 0;
+    int bloqueos_retencion = 0;
+    double bloqueo_retencion = 0.0;
+    int pico_wip = 0, pico_retencion = 0;
+};
+
+struct Unidad {
+    int id, recurso, indice, flujo_fallos = -1;
+    Estado estado = LIBRE;
+    // Trabajo en máquina. ``retenida`` conserva el lote ya contabilizado que no cabe en destino.
+    bool con_trabajo = false, retenida = false;
+    int familia = 0, paso = 0, primera_pieza = 0;
+    vector<EnLote> piezas;
+    vector<TramoTrabajo> tramos;
+    double inicio = 0.0, preparacion = 0.0, proceso = 0.0, bloqueo_desde = 0.0;
+    int token = 0;  // Invalida los fines programados antes de una interrupción.
+    // Avería y reloj operativo.
+    double interrumpida_desde = NADA, espera_desde = NADA, reparacion_inicio = NADA;
+    double reparacion_prevista = 0.0;
+    bool fallo_al_soltar = false, tope_fallos = false;
+    int fallos = 0;
+    double ttf_restante = NADA, reparacion_siguiente = 0.0, exposicion_desde = NADA;
+    int token_sonda = 0;
+    bool sonda_en_cola = false;
+    int especialidad = -1, tecnico = -1;
+    // Parada fijada en curso, con la avería ya sorteada que debe sobrevivirla.
+    struct Parada { double pedida, duracion; bool preventiva; };
+    bool en_parada = false;
+    double parada_pedida = 0.0, parada_ttf = NADA, parada_reparacion = 0.0;
+    bool parada_preventiva = false;
+    deque<Parada> paradas_en_espera;
+    // Suboperación y segmento en curso cuando la fase depende de personal.
+    vector<Pendiente> pendientes;
+    size_t siguiente_sub = 0;
+    vector<Segmento> segmentos;
+    size_t siguiente_segmento = 0;
+    bool con_segmento = false;
+    Segmento segmento{};
+    double duracion_segmento = 0.0, escala = 1.0;
+    int sub_actual = -1;
+    double sub_inicio = 0.0;
+    bool sub_anotada = false;
+    Fase fase = SIN_FASE;
+    double fase_inicio = 0.0, fase_fin = 0.0, solicitud_desde = 0.0, asignada_desde = 0.0;
+    int persona = -1, traza = -1;
+};
+
+struct Lote {
+    int familia, paso;
+    vector<EnLote> piezas;
+};
+
+struct Ley {
+    double media_ttf = NADA, media_reparacion = 0.0;
+    int max_fallos = 0;
+    bool operativo = false;
+    bool existe() const { return hay(media_ttf); }
+};
+
+struct Recurso {
+    int unidades = 0, grupo = -1, primera_unidad = 0;
+    int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
+    int titular = -1;   // Persona fija del puesto, si su grupo reparte los puestos.
+    Ley ley;
+    vector<int> registros;  // Registros horarios que cuentan lo que espera aquí.
+    // Estado.
+    deque<Lote> cola;
+    deque<int> bloqueados;
+    int esperando = 0, libres = 0;
+    int inact_libres = 0;
+    double inact_desde = 0.0;
+    bool esperando_medio = false;
+    int en_vuelo = 0, pico_cola = 0;
+    double proceso = 0.0, preparacion = 0.0, bloqueo = 0.0;
+    double reparacion = 0.0, espera_mantenimiento = 0.0, espera_personal = 0.0, reserva_personal = 0.0;
+    int fallos = 0, demoradas = 0;
+    double bloqueo_ventana = 0.0, inactividad = 0.0, inactividad_sin_medio = 0.0;
+};
+
+struct Grupo {
+    int dotacion = 0;
+    bool puestos_fijos = false;
+    int presentes = 0;
+    vector<char> libre;
+    int libres = 0;
+    deque<int> peticiones;
+    vector<int> ubicacion, entrante;  // Unidad junto a la que está cada persona, o -1.
+    double caminata = 0.0;
+    int pico_cola = -1;
+};
+
+struct Nodo {
+    int capacidad = -1;  // Sin límite si es negativa.
+    bool medido = false;
+    int reservado = 0, entregado = 0, pico_reservado = 0, pico_entregado = 0;
+    int ocupacion_medida = 0, pico_medido = -1;
+};
+
+struct Flota {
+    int medios = -1;  // Sin límite si es negativo.
+    double umbral_recarga = NADA;
+    int ocupados = 0;
+    double uso = 0.0, desde = 0.0, trabajo_desde_recarga = 0.0;
+    int recargas = 0;
+    double tiempo_recarga = 0.0;
+};
+
+// Espera que acumula una cola según lo que le falta para salir.
+enum Falta { AGRUPACION, SIN_MEDIO, SIN_DESTINO, SIN_NADA, FALTAS, NINGUNA = FALTAS };
+
+struct Cola {
+    int familia, paso, indice;
+    int origen, destino, flota, carga;
+    double ida, retorno, recogida, deposito, espera_destino;
+    int recurso;
+    bool final;
+    int registro = -1;
+    // Estado.
+    deque<EnLote> piezas;
+    int en_viaje = 0;
+    double agrupando_desde = NADA;
+    bool lista = false;  // Tiene al menos una carga completa.
+    double esperas[FALTAS] = {};
+    int viajes = 0, pico = 0;
+};
+
+struct Viaje {
+    int cola;
+    vector<int> ids;
+    bool cargado = false;  // Sus piezas aún no han llegado al final del tramo.
+    int hitos = 0;         // Eventos que aún lo usan.
+};
+
+struct LoteAuditoria {
+    double inicio = 0.0;
+    bool en_ensayo = true, repetido = false;
+    std::set<int> piezas;
+};
+
+struct Auditoria {
+    int familia, equipo, cada;
+    double equipo_s, tecnico_s;
+    int conteo = 0;
+    vector<LoteAuditoria> lotes;
+};
+
+struct Muestra {
+    double desde;
+    int auditoria, ordinal;
+};
+
+struct Retorno {
+    int familia, paso_deteccion, paso_destino, cada;
+    double demora;
+    bool por_lote;
+    int piezas = 0;
+};
+
+struct Retrabajo {
+    int familia, paso;
+    deque<int> ids;
+};
+
+struct Turno {
+    vector<int> bajas_grupo, bajas_tecnicos;
+};
+
+struct ParadaFijada {
+    int unidad;
+    double inicio, duracion;
+    bool preventiva;
+};
+
+struct ParadaHecha {
+    int unidad;
+    double pedida, fin, duracion;
+};
+
+struct FalloExplicito {
+    int unidad;
+    double inicio, reparacion;
+};
+
+struct Traza {
+    int recurso, unidad, grupo, persona, nombre;
+    bool es_prep;
+    double solicitud, inicio, fin;
+    bool anulada = false;
+};
+
+// Máximo por hora de lo que espera en una cola y, si procede, ante la máquina siguiente.
+struct RegistroCola {
+    int cola, maquina;
+    int primera_hora = -1;
+    vector<double> horas;
+};
+
+class Motor {
+public:
+    Motor(Lector& caso, PedirSorteos pedir, Exponencial exponencial);
+    void correr();
+    void escribir(Escritor& salida);
+
+private:
+    // Caso.
+    void leer_plantilla(Lector& caso);
+    void leer_rutas(Lector& caso);
+    void leer_averias(Lector& caso);
+    void leer_manutencion(Lector& caso);
+    void leer_laboratorio(Lector& caso);
+    void leer_calendario(Lector& caso);
+
+    // Eventos y sorteos.
+    void programar(double instante, Clase clase, int p1, int p2, int p3, Accion accion,
+                   int a = 0, int b = 0, int c = 0, double x = 0.0);
+    void programar_hito(double instante, Clase clase, Accion accion, int indice = 0, int a = 0,
+                        int b = 0, int c = 0, double x = 0.0);
+    void programar_llegada(int familia, int ordinal);
+    bool ejecutar(const Evento& e);
+    double sortear(int flujo);
+    double sortear_tiempo(int flujo, const Tiempo& tiempo);
+    Paso& paso_de(int familia, int paso) { return familias[familia].ruta[paso]; }
+    Pieza& pieza_de(const Unidad& u, const EnLote& e) { return familias[u.familia].piezas[e.id]; }
+
+    // Máquinas.
+    void fijar_estado(Unidad& u, Estado estado);
+    void sincronizar_inactividad(Recurso& r);
+    bool cabe(const Recurso& r) const;
+    void crear(int familia, int id);
+    void entrar(int familia, int id, int paso, double desde);
+    void entrar_en_paso(int familia, int id, int paso, double desde);
+    void encolar(int familia, int id, int paso, double desde);
+    void encolar_lote(int familia, int paso, vector<EnLote> piezas);
+    void arrancar(int recurso);
+    void ocupar(Unidad& u);
+    int iniciar_lotes(const Suboperacion& sub, int piezas);
+    void programar_paso(Unidad& u, double fin);
+    void programar_fin(Unidad& u, double fin, Accion accion);
+    void terminar(Unidad& u);
+    void contabilizar_y_pasar(Unidad& u);
+    void transferir(Unidad& u);
+    void quitar_trabajo(Unidad& u);
+    void bloquear(Unidad& u);
+    double desbloquear(Unidad& u);
+    void soltar_unidad(Unidad& u);
+    void soltar_bloqueos(int recurso);
+    void anotar_operacion(const Unidad& u, double desde, double hasta, int nombre);
+    void imputar_piezas(const Unidad& u, double tiempo, double Pieza::* detalle = nullptr);
+    void hecho_tramos(const Unidad& u, double& preparacion, double& proceso) const;
+    void devengar_tramos(Unidad& u);
+
+    // Personal.
+    void suboperacion(Unidad& u);
+    void avanzar_fases(Unidad& u);
+    void iniciar_segmento(Unidad& u);
+    void solicitar(Unidad& u);
+    bool elegir_persona(const Grupo& g, const Unidad& u, int& persona, double& viaje) const;
+    void despachar_personal(int grupo);
+    void asignar_persona(int grupo, Unidad& u, int persona, double viaje);
+    void imputar_espera_personal(Unidad& u, double espera);
+    int imputar_segmento(Unidad& u, double hecho);
+    double hecho_segmento(const Unidad& u) const;
+    void terminar_segmento(Unidad& u);
+    void abandonar_peticion(Unidad& u, bool despachar);
+    void cerrar_suboperacion(Unidad& u);
+    void partir_suboperacion(Unidad& u);
+    bool queda_trabajo(const Unidad& u) const;
+    void despertar_grupos();
+
+    // Averías y mantenimiento.
+    void programar_fallos();
+    void programar_fallo(Unidad& u, double instante, double reparacion);
+    bool sortear_fallo(Unidad& u, double& ttf, double& reparacion);
+    void siguiente_fallo(Unidad& u);
+    void preparar_fallo_operativo(Unidad& u);
+    void fijar_fallo_operativo(Unidad& u, double ttf, double reparacion);
+    void programar_sonda(Unidad& u, double instante);
+    void activar_reloj_operativo(Unidad& u, double limite = INFINITO);
+    void pausar_reloj_operativo(Unidad& u);
+    bool sondar_fallo(Unidad& u, int token);
+    void fallar(Unidad& u, double reparacion);
+    void averiar_vacia(Unidad& u);
+    void averiar_con_pieza(Unidad& u, int grupo = -1);
+    void interrumpir_paso(Unidad& u);
+    void interrumpir_atencion(Unidad& u);
+    void pedir_mantenimiento(Unidad& u);
+    void iniciar_reparacion(Unidad& u);
+    void imputar_espera_mantenimiento(Unidad& u);
+    void imputar_reparacion(Unidad& u, double duracion);
+    bool imputar_averia_pieza(Unidad& u);
+    void terminar_reparacion(Unidad& u, double duracion);
+    void encadenar_parada(Unidad& u, double duracion);
+    void anotar_parada(Unidad& u, double duracion);
+    void activar_parada(Unidad& u, double pedida, bool preventiva);
+    void parar(Unidad& u, double duracion, bool preventiva);
+    void reanudar(Unidad& u);
+    int elegir_tecnico(int especialidad) const;
+    void despachar_mantenedores();
+    int unidades_sin_tecnico() const;
+
+    // Transporte.
+    double en_ventana(double desde, double hasta) const;
+    void actualizar_inactividad(Recurso& r, int nuevo);
+    void despachar_medios();
+    void aterrizar(int familia, int id, int paso);
+    void cambiar_ocupados(Flota& f, int cantidad);
+    void cerrar_agrupacion(Cola& q);
+    void cerrar_agrupaciones();
+    void reanudar_agrupacion(Cola& q);
+    void contar_esperas();
+    struct Situacion { int cola, carga, falta; };
+    void clasificar();
+    void fijar_esperas();
+    bool admision_completa(const Familia& f) const;
+    bool hay_piezas_antes(int familia, int paso, int indice) const;
+    void cerrar_lotes_parciales();
+    int carga_lista(const Cola& q) const;
+    bool cabe_en_nodo(int nodo, int cantidad) const;
+    bool admite_recurso(const Recurso& r, int cantidad) const;
+    bool destino_admite(const Cola& q, int cantidad) const;
+    bool salida_admite(const Cola& q, int cantidad) const;
+    void reservar(int nodo, int cantidad);
+    void entregar(int nodo, int cantidad);
+    void liberar(int nodo, int cantidad);
+    void revisar_vaciado() { if (familias_completas) por_clasificar = true; }
+    void encolar_tramo(int cola, int id);
+    void despachar(int cola, int carga);
+    void despachar_cargas();
+    void descargar_bloqueadas();
+    void programar_viaje(double instante, Clase clase, Accion accion, int viaje);
+    void recoger(Viaje& v);
+    void entregar_viaje(int viaje);
+    void dejar_listo(int viaje);
+    void retornar(int viaje);
+    void soltar_viaje(int viaje);
+    int en_espera(const RegistroCola& r) const;
+    void anotar_cola(int registro, int antes);
+
+    // Laboratorio, retención y calidad.
+    void auditar(int familia, int id, int paso);
+    void despachar_muestras(bool forzar);
+    void entregar_muestras(int traslado);
+    void encolar_lab(int auditoria, int ordinal);
+    void despachar_lab();
+    void detener_cmm(double duracion);
+    void terminar_ensayo(int auditoria, int ordinal);
+    bool cabe_retencion(int familia, const vector<EnLote>& piezas) const;
+    void soltar_bloqueos_retencion(int familia);
+    int retorno_de_calidad(int familia, int paso, const EnLote* piezas, size_t n, bool por_lote);
+    void poner_en_cuarentena(int retorno, vector<int> ids);
+    void salir_de_cuarentena(int cuarentena);
+    void despachar_retrabajos();
+    void clasificar_salida(Familia& f);
+
+    // Calendario.
+    void preparar_calendario();
+    void activar();
+    bool en_cierre(double instante) const;
+    void revisar_pausa();
+    void empezar_turno(double comienzo);
+    void aplicar_bajas(double comienzo);
+    void iniciar_solape();
+    void programar_preventivo(double comienzo);
+    bool planta_vacia() const;
+
+    // Medida.
+    void comprobar_conservacion();
+    void capturar_corte(double instante);
+    void liquidar();
+    void escribir_wip(Escritor& e) const;
+    void escribir_familia(Escritor& e, const Familia& f) const;
+    void escribir_manutencion(Escritor& e);
+
+    // Datos del caso.
+    PedirSorteos pedir_sorteos;
+    Exponencial exponencial;
+    double horizonte, limite_eventos;
+    bool comprobar, conservar_operaciones, registrar_traza;
+    bool con_personal, con_manutencion, con_turnos;
+    vector<Familia> familias;
+    vector<Recurso> recursos;
+    vector<int> orden_alfabetico;
+    vector<Grupo> grupos;
+    vector<vector<double>> viaje_entre;  // Tiempo a pie ``[destino][origen]``.
+    vector<double> cortes;
+    int medios = -1, mantenedores = 1;
+    vector<FalloExplicito> fallos_explicitos;
+    double ventana_inicio = 0.0, ventana_fin = INFINITO;
+    bool ultima_carga_parcial = false;
+    double duracion_recarga = 0.0;
+    double turno_s = 0.0, solape_s = 0.0;
+    double pausa_inicio = NADA, pausa_fin = NADA;
+    vector<Turno> turnos;
+    vector<ParadaFijada> paradas_fijadas;
+    double corte_electrico_inicio = NADA, corte_electrico_duracion = 0.0;
+    bool con_cobertura = false;  // Mantenimiento por especialidades en vez de un grupo común.
+    double reparto_mecanico = 0.0, desplazamiento_mantenedor = 0.0;
+    double fin_preventivo = 0.0, duracion_bloque_preventivo = 0.0;
+    int bloques_turno = 0;
+    vector<int> orden_tecnicos[ESPECIALIDADES];
+    int flujo_mantenimiento = -1, flujo_laboratorio = -1;
+    vector<Auditoria> auditorias;
+    vector<Retorno> retornos;
+    int agrupacion_muestras = 1;
+    double traslado_muestras = 0.0, atencion_cierre = 0.0, tasa_repeticion = 0.0;
+    double calibracion_cada = NADA, calibracion_s = 0.0, averia_cmm_inicio = NADA, averia_cmm_s = 0.0;
+
+    // Reloj.
+    vector<Evento> eventos;
+    int64_t secuencia = 0;
+    double ahora = 0.0;
+    double eventos_procesados = 0.0;
+    vector<Flujo> flujos;
+
+    // Estado de la planta.
+    vector<Unidad> unidades;
+    vector<int> contadores;  // Piezas por grupo de preparación.
+    int creadas = 0, terminadas = 0;
+    int familias_completas = 0;
+    bool liquidando = false;
+
+    int fallos = 0;
+    double reparacion_total = 0.0, espera_mantenimiento_total = 0.0;
+    int mantenedores_ocupados = 0;
+    deque<int> cola_mant;  // Correctivos; los preventivos esperan detrás.
+    deque<int> cola_preventivos;
+    deque<double> bloques_preventivos;
+    int tecnicos_libres[TECNICOS] = {};
+    int bajas_tecnicos[TECNICOS] = {};
+    double preventivo_ejecutado = 0.0;
+    int fallos_especialidad[ESPECIALIDADES] = {};
+    double espera_especialidad[ESPECIALIDADES] = {NADA, NADA, NADA, NADA};
+    int pico_cola_mantenimiento = 0;
+    vector<double> inicios_reparacion, fines_reparacion;
+    vector<ParadaHecha> paradas_hechas;
+
+    struct EnMedio { int familia, id, paso; };
+    deque<EnMedio> cola_medios;
+    int medios_ocupados = 0;
+    vector<Nodo> nodos;
+    vector<Flota> flotas;
+    vector<Cola> colas;
+    vector<Viaje> viajes;
+    vector<int> viajes_libres;
+    vector<int> bloqueos_salida;
+    int transfiriendo_familia = -1, transfiriendo_paso = -1;
+    int en_transito = 0;
+    bool por_clasificar = true;
+    double contado_hasta = 0.0;
+    vector<std::pair<int, int>> esperas_en_curso;  // ``(cola, falta)``.
+    vector<Situacion> situaciones;
+    vector<RegistroCola> registros;
+
+    double caminata = 0.0;
+    vector<Traza> trazas;
+    int relevos = 0;
+    bool solape_activo = false;
+
+    vector<char> equipo_ocupado;
+    vector<double> ocupacion_equipo;
+    vector<int> cola_por_equipo, pico_por_equipo;
+    bool tecnico_ocupado = false;
+    deque<Muestra> cola_lab;
+    vector<Muestra> bolsa;
+    vector<vector<Muestra>> traslados;
+    int traslados_en_curso = 0, viajes_lab = 0, calibraciones = 0, calibraciones_pendientes = 0;
+    int lotes_en_ensayo = 0, lotes_repetidos = 0, pico_lab = 0;
+    double averia_cmm_pendiente = 0.0, tiempo_traslado_lab = 0.0, trabajo_tecnico = 0.0;
+    vector<double> esperas_agrupacion_lab, esperas_lab, tiempos_liberacion;
+    vector<int> bloqueos_retencion;
+
+    struct Cuarentena { int familia, paso; vector<int> ids; };
+    vector<Cuarentena> cuarentenas;
+    vector<Retrabajo> retrabajos;  // En el orden en que se abrió cada destino.
+    int en_cuarentena = 0, pico_cuarentena = 0;
+
+    bool en_pausa = false;
+    double fin_vaciado_pausa = NADA, fin_vaciado = NADA;
+
+    int revisiones = 0;
+    int capturas = 0;
+    Escritor capturado;
+};
+
+}  // namespace simulador
