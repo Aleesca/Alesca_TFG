@@ -251,8 +251,7 @@ void Motor::entrar_en_maquina(int familia, int id, int paso, double desde) {
 // Forma un lote con piezas admitidas o con plaza reservada en transporte.
 void Motor::encolar(int familia, int id, int paso, double desde) {
     Paso& p = paso_de(familia, paso);
-    const int registro = p.registro_maquina;
-    const int antes = registro >= 0 ? en_espera(registros[registro]) : 0;
+    const int antes = en_espera(p.registro_maquina);
     recursos[p.recurso].sumar_espera(p.amarre, 1);
     if (p.piezas_ciclo == 1) {
         encolar_lote(familia, paso, {{id, desde}});
@@ -261,7 +260,7 @@ void Motor::encolar(int familia, int id, int paso, double desde) {
         p.formando.push_back({id, desde});
         if (static_cast<int>(p.formando.size()) == p.piezas_ciclo) cerrar_lote(familia, paso);
     }
-    if (registro >= 0) anotar_cola(registro, antes);
+    anotar_cola(p.registro_maquina, antes);
 }
 
 // Pone en cola el lote en formación, aunque esté incompleto.
@@ -285,7 +284,7 @@ void Motor::encolar_lote(int familia, int paso, vector<EnLote> piezas) {
 void Motor::arrancar(int recurso) {
     Recurso& r = recursos[recurso];
     vector<int> antes;
-    for (int i : r.registros) antes.push_back(en_espera(registros[i]));
+    for (int i : r.registros) antes.push_back(en_espera(i));
     while (r.lotes_en_cola && r.libres > 0) {
         Unidad* elegida = elegir_unidad(r);
         if (!elegida) break;
@@ -403,6 +402,14 @@ void Motor::quitar_trabajo(Unidad& u) {
     --paso_de(u.familia, u.paso).lotes;
 }
 
+// Deja la unidad libre cuando su lote ya está en cuarentena y no pasa al paso siguiente.
+void Motor::apartar_lote(Unidad& u) {
+    paso_de(u.familia, u.paso).salidas += static_cast<int>(u.piezas.size());
+    quitar_trabajo(u);
+    soltar_unidad(u);
+    arrancar(u.recurso);
+}
+
 void Motor::bloquear(Unidad& u) {
     fijar_estado(u, BLOQUEADA);
     u.bloqueo_desde = ahora;
@@ -419,13 +426,8 @@ void Motor::terminar(Unidad& u, bool bloqueada) {
     const int retorno =
         bloqueada ? -1 : retorno_de_calidad(u.familia, u.paso + 1, u.piezas.data(), u.piezas.size(), true);
     if (retorno >= 0) {
-        vector<int> ids;
-        for (const EnLote& e : u.piezas) ids.push_back(e.id);
-        poner_en_cuarentena(retorno, std::move(ids));
-        p.salidas += n;
-        quitar_trabajo(u);
-        soltar_unidad(u);
-        arrancar(u.recurso);
+        poner_en_cuarentena(retorno, ids_de(u.piezas));
+        apartar_lote(u);
         return;
     }
     if (u.paso + 1 == f.pasos && !cabe_retencion(u.familia, u.piezas)) {
@@ -501,19 +503,22 @@ void Motor::soltar_bloqueos(int recurso) {
     while (!r.bloqueados.empty() && cabe(r)) {
         Unidad& u = unidades[r.bloqueados.front()];
         r.bloqueados.pop_front();
-        const double espera = ahora - u.bloqueo_desde;
-        recursos[u.recurso].bloqueo += espera;
-        imputar_piezas(u, espera);
+        imputar_bloqueo(u);
         u.retenida = false;
         transferir(u);
     }
 }
 
-// Imputa el bloqueo de una máquina que retenía su trabajo y vuelve a terminar el paso.
-double Motor::desbloquear(Unidad& u) {
+double Motor::imputar_bloqueo(Unidad& u) {
     const double espera = ahora - u.bloqueo_desde;
     recursos[u.recurso].bloqueo += espera;
     imputar_piezas(u, espera);
+    return espera;
+}
+
+// Imputa el bloqueo de una máquina que retenía su trabajo y vuelve a terminar el paso.
+double Motor::desbloquear(Unidad& u) {
+    const double espera = imputar_bloqueo(u);
     fijar_estado(u, OCUPADA);
     terminar(u, true);
     return espera;

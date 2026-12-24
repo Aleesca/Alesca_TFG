@@ -12,48 +12,61 @@ namespace {
 void exigir(bool condicion, const char* mensaje) {
     if (!condicion) throw std::runtime_error(mensaje);
 }
+
+void escribir_acumulados(Escritor& e, const Acumulados& a) {
+    e(a.preparacion), e(a.proceso), e(a.bloqueo), e(a.reparacion), e(a.espera_mantenimiento);
+    e(a.espera_personal), e(a.reserva_personal);
+}
 }  // namespace
 
-// Concilia piezas, unidades, personal y plazas. Cada pieza en curso está en un solo sitio.
 void Motor::comprobar_conservacion() {
     ++revisiones;
-    for (size_t i = 0; i < familias.size(); ++i) {
-        Familia& f = familias[i];
-        const int familia = static_cast<int>(i);
-        int presentes = 0;
-        auto ver = [&](int id) {
-            Pieza& pieza = f.piezas[id];
-            exigir(pieza.revision != revisiones && !hay(pieza.fin),
-                   "Pieza duplicada o contabilizada a la vez como salida y en curso");
-            pieza.revision = revisiones;
-            ++presentes;
-        };
-        for (int id : f.retenidas) ver(id);
-        for (int id : f.cuarentena) ver(id);
-        for (const Paso& p : f.ruta) {
-            for (int id : p.en_vuelo) ver(id);
-            for (const EnLote& e : p.formando) ver(e.id);
-        }
-        for (const Recurso& r : recursos)
-            for (const Amarre& a : r.amarres)
-                for (const Lote& lote : a.lotes)
-                    if (lote.familia == familia)
-                        for (const EnLote& e : lote.piezas) ver(e.id);
-        for (const Unidad& u : unidades)
-            if (u.familia == familia && (u.con_trabajo || u.retenida))
-                for (const EnLote& e : u.piezas) ver(e.id);
-        for (const Cola& q : colas)
-            if (q.familia == familia)
-                for (const EnLote& e : q.piezas) ver(e.id);
-        for (const Viaje& v : viajes)
-            if (v.cargado && colas[v.cola].familia == familia)
-                for (int id : v.ids) ver(id);
-        const int contadas = presentes + f.terminadas;
-        if (contadas != static_cast<int>(f.piezas.size()))
-            throw std::runtime_error("No se conservan las piezas: " + std::to_string(f.piezas.size()) +
-                                     " creadas y " + std::to_string(contadas) + " contadas");
-    }
+    for (size_t f = 0; f < familias.size(); ++f) comprobar_piezas(static_cast<int>(f));
+    comprobar_personal();
+    for (const Nodo& n : nodos)
+        exigir(n.capacidad < 0 || (0 <= n.entregado && n.entregado <= n.reservado && n.reservado <= n.capacidad),
+               "Ocupación incoherente en un nodo");
+}
 
+// Cada pieza en curso de la familia está en un solo sitio.
+void Motor::comprobar_piezas(int familia) {
+    Familia& f = familias[familia];
+    int presentes = 0;
+    auto ver = [&](int id) {
+        Pieza& pieza = f.piezas[id];
+        exigir(pieza.revision != revisiones && !hay(pieza.fin),
+               "Pieza duplicada o contabilizada a la vez como salida y en curso");
+        pieza.revision = revisiones;
+        ++presentes;
+    };
+    for (int id : f.retenidas) ver(id);
+    for (int id : f.cuarentena) ver(id);
+    for (const Paso& p : f.ruta) {
+        for (int id : p.en_vuelo) ver(id);
+        for (const EnLote& e : p.formando) ver(e.id);
+    }
+    for (const Recurso& r : recursos)
+        for (const Amarre& a : r.amarres)
+            for (const Lote& lote : a.lotes)
+                if (lote.familia == familia)
+                    for (const EnLote& e : lote.piezas) ver(e.id);
+    for (const Unidad& u : unidades)
+        if (u.familia == familia && (u.con_trabajo || u.retenida))
+            for (const EnLote& e : u.piezas) ver(e.id);
+    for (const Cola& q : colas)
+        if (q.familia == familia)
+            for (const EnLote& e : q.piezas) ver(e.id);
+    for (const Viaje& v : viajes)
+        if (v.cargado && colas[v.cola].familia == familia)
+            for (int id : v.ids) ver(id);
+    const int contadas = presentes + f.terminadas;
+    if (contadas != static_cast<int>(f.piezas.size()))
+        throw std::runtime_error("No se conservan las piezas: " + std::to_string(f.piezas.size()) +
+                                 " creadas y " + std::to_string(contadas) + " contadas");
+}
+
+// Concilia los estados de las unidades con sus recursos y con las personas que las atienden.
+void Motor::comprobar_personal() const {
     vector<int> libres(recursos.size()), pidiendo(grupos.size());
     vector<vector<char>> asignada;
     for (const Grupo& g : grupos) asignada.emplace_back(g.personas.size(), false);
@@ -85,9 +98,6 @@ void Motor::comprobar_conservacion() {
         for (int id : g.peticiones)
             exigir(!elegir_persona(g, unidades[id], persona, viaje), "Petición sin atender con personal libre");
     }
-    for (const Nodo& n : nodos)
-        exigir(n.capacidad < 0 || (0 <= n.entregado && n.entregado <= n.reservado && n.reservado <= n.capacidad),
-               "Ocupación incoherente en un nodo");
 }
 
 // Acumulados y estado de la planta justo antes de los eventos del corte, con los tramos que
@@ -96,15 +106,11 @@ void Motor::capturar_corte(double instante) {
     comprobar_conservacion();
     ++capturas;
     Escritor& e = capturado;
-    struct Fila { double preparacion, proceso, bloqueo, reparacion, espera_mantenimiento, espera_personal, reserva; };
-    vector<Fila> filas;
-    for (const Recurso& r : recursos)
-        filas.push_back({r.preparacion, r.proceso, r.bloqueo, r.reparacion, r.espera_mantenimiento,
-                         r.espera_personal, r.reserva_personal});
+    vector<Acumulados> filas(recursos.begin(), recursos.end());
     double reparacion = reparacion_total, espera = espera_mantenimiento_total;
     int en_reparacion = 0, en_espera_mantenimiento = 0;
     for (const Unidad& u : unidades) {
-        Fila& f = filas[u.recurso];
+        Acumulados& f = filas[u.recurso];
         if (u.estado == OCUPADA && !con_personal) {
             double hecho_preparacion, hecho_proceso;
             hecho_tramos(u, hecho_preparacion, hecho_proceso);
@@ -115,7 +121,7 @@ void Motor::capturar_corte(double instante) {
         } else if (u.estado == OCUPADA) {
             const double hecho = hecho_segmento(u);
             (u.segmento.es_prep ? f.preparacion : f.proceso) += hecho;
-            if (u.fase == EJECUTANDO_MANUAL) f.reserva += hecho;
+            if (u.fase == EJECUTANDO_MANUAL) f.reserva_personal += hecho;
         } else if (u.estado == BLOQUEADA) {
             f.bloqueo += ahora - u.bloqueo_desde;
         } else if (hay(u.reparacion_inicio)) {
@@ -132,9 +138,7 @@ void Motor::capturar_corte(double instante) {
     e(fallos), e(en_reparacion), e(en_espera_mantenimiento);
     e(cola_mant.size()), e(cola_lab.size()), e(relevos);
     for (const Familia& f : familias) e(f.piezas.size()), e(f.terminadas);
-    for (const Fila& f : filas)
-        e(f.preparacion), e(f.proceso), e(f.bloqueo), e(f.reparacion), e(f.espera_mantenimiento),
-            e(f.espera_personal), e(f.reserva);
+    for (const Acumulados& f : filas) escribir_acumulados(e, f);
     for (const Recurso& r : recursos) e(r.fallos), e(r.demoradas), e(r.esperando);
     for (const Grupo& g : grupos) e(g.peticiones.size());
     for (const Nodo& n : nodos) e(n.reservado);
@@ -270,16 +274,13 @@ void Motor::escribir(Escritor& e) {
         en_tope[u.recurso] += u.tope_fallos;
     }
     e(maximo_fallos);
-    for (const Recurso& r : recursos)
-        e(r.preparacion), e(r.proceso), e(r.bloqueo), e(r.reparacion), e(r.espera_mantenimiento),
-            e(r.espera_personal), e(r.reserva_personal);
+    for (const Recurso& r : recursos) escribir_acumulados(e, r);
     for (size_t i = 0; i < recursos.size(); ++i) {
         const Recurso& r = recursos[i];
         e(r.fallos), e(r.demoradas), e(r.pico_cola), e(en_tope[i]);
     }
     for (const Grupo& g : grupos) e(g.caminata), e(g.pico_cola);
-    for (int especialidad : {ES_MECANICA, ES_ELECTRICA, CUALQUIERA, PREVENTIVO})
-        e(espera_especialidad[especialidad]), e(fallos_especialidad[especialidad]);
+    for (int i = 0; i < ESPECIALIDADES; ++i) e(espera_especialidad[i]), e(fallos_especialidad[i]);
     for (size_t i = 0; i < ocupacion_equipo.size(); ++i) e(ocupacion_equipo[i]), e(pico_por_equipo[i]);
     for (const Retorno& r : retornos) e(r.piezas);
     e.lista(inicios_reparacion);

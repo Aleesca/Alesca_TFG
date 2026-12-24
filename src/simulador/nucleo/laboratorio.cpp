@@ -99,11 +99,6 @@ void Motor::despachar_lab() {
               Accion::TERMINAR_ENSAYO, m.auditoria, m.ordinal);
 }
 
-namespace {
-// Suma a un total que no existe hasta su primer uso.
-void sumar(double& total, double x) { total = hay(total) ? total + x : x; }
-}  // namespace
-
 // Ocupa la CMM y al técnico con una avería o una calibración.
 void Motor::detener_cmm(double duracion) {
     tecnico_ocupado = true;

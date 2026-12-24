@@ -22,6 +22,8 @@ using std::vector;
 constexpr double INFINITO = std::numeric_limits<double>::infinity();
 constexpr double NADA = std::numeric_limits<double>::quiet_NaN();  // El ``None`` de Python.
 inline bool hay(double x) { return !std::isnan(x); }
+// Suma a un total que no existe hasta su primer uso.
+inline void sumar(double& total, double x) { total = hay(total) ? total + x : x; }
 
 // Cociente entero de dos positivos, como ``//`` de Python: dividir antes podría redondear al
 // entero siguiente.
@@ -87,6 +89,12 @@ struct EnLote {
     int id;
     double desde;
 };
+
+inline vector<int> ids_de(const vector<EnLote>& piezas) {
+    vector<int> ids;
+    for (const EnLote& e : piezas) ids.push_back(e.id);
+    return ids;
+}
 
 struct Segmento {
     double duracion;
@@ -234,7 +242,13 @@ struct Ley {
     bool existe() const { return hay(media_ttf); }
 };
 
-struct Recurso {
+// Tiempos que suma un recurso, en el orden en que se escriben.
+struct Acumulados {
+    double preparacion = 0.0, proceso = 0.0, bloqueo = 0.0;
+    double reparacion = 0.0, espera_mantenimiento = 0.0, espera_personal = 0.0, reserva_personal = 0.0;
+};
+
+struct Recurso : Acumulados {
     int unidades = 0, grupo = -1, primera_unidad = 0;
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
     int campana = -1;   // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
@@ -255,8 +269,6 @@ struct Recurso {
     double inact_desde = 0.0;
     bool esperando_medio = false;
     int pico_cola = 0;
-    double proceso = 0.0, preparacion = 0.0, bloqueo = 0.0;
-    double reparacion = 0.0, espera_mantenimiento = 0.0, espera_personal = 0.0, reserva_personal = 0.0;
     int fallos = 0, demoradas = 0;
     double bloqueo_ventana = 0.0, inactividad = 0.0, inactividad_sin_medio = 0.0;
 };
@@ -435,7 +447,9 @@ private:
     void contabilizar_y_pasar(Unidad& u);
     void transferir(Unidad& u);
     void quitar_trabajo(Unidad& u);
+    void apartar_lote(Unidad& u);
     void bloquear(Unidad& u);
+    double imputar_bloqueo(Unidad& u);
     double desbloquear(Unidad& u);
     void soltar_unidad(Unidad& u);
     void soltar_bloqueos(int recurso);
@@ -476,6 +490,7 @@ private:
     void pausar_reloj_operativo(Unidad& u);
     bool sondar_fallo(Unidad& u, int token);
     void fallar(Unidad& u, double reparacion);
+    void detener(Unidad& u, double reparacion);
     void averiar_vacia(Unidad& u);
     void averiar_con_pieza(Unidad& u);
     void interrumpir_paso(Unidad& u);
@@ -486,7 +501,7 @@ private:
     void imputar_reparacion(Unidad& u, double duracion);
     bool imputar_averia_pieza(Unidad& u);
     void terminar_reparacion(Unidad& u, double duracion);
-    void encadenar_parada(Unidad& u, double duracion);
+    void encadenar_parada(Unidad& u);
     void anotar_parada(Unidad& u, double duracion);
     void activar_parada(Unidad& u, double pedida);
     void parar(Unidad& u, double duracion);
@@ -527,6 +542,8 @@ private:
     void liberar(int nodo, int cantidad);
     void revisar_vaciado() { if (familias_completas) por_clasificar = true; }
     void encolar_tramo(int cola, int id);
+    int abrir_viaje(int cola, int carga);
+    double recargar(Flota& f, double trabajo);
     void despachar(int cola, int carga);
     void despachar_cargas();
     void descargar_bloqueadas();
@@ -536,7 +553,7 @@ private:
     void dejar_listo(int viaje);
     void retornar(int viaje);
     void soltar_viaje(int viaje);
-    int en_espera(const RegistroCola& r) const;
+    int en_espera(int registro) const;
     void anotar_cola(int registro, int antes);
 
     // Laboratorio, retención y calidad.
@@ -572,6 +589,8 @@ private:
 
     // Medida.
     void comprobar_conservacion();
+    void comprobar_piezas(int familia);
+    void comprobar_personal() const;
     void capturar_corte(double instante);
     void liquidar();
     void escribir_wip(Escritor& e) const;
@@ -627,7 +646,6 @@ private:
     vector<int> contadores;  // Piezas por grupo de preparación.
     int creadas = 0, terminadas = 0;
     int familias_completas = 0;
-    bool liquidando = false;
 
     int fallos = 0;
     double reparacion_total = 0.0, espera_mantenimiento_total = 0.0;
