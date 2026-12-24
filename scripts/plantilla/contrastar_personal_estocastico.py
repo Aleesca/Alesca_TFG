@@ -44,7 +44,6 @@ from simulacion_estocastica.campana import (
     wip_por_familia,
 )
 from simulacion_estocastica.escenarios import (
-    LIMITE_EVENTOS_DEFECTO,
     MAX_EVENTOS,
     MAX_FALLOS_CAMPANA_LARGA,
     MAX_REPLICAS,
@@ -63,6 +62,7 @@ from simulacion_estocastica.ventanas import (
     PIEZAS_CAMPANA_LARGA,
     agregar_replicas_ventanas,
 )
+from simulador.motor import LIMITE_EVENTOS_DEFECTO
 
 ROOT = Path(__file__).resolve().parents[2]
 DESTINO = "data/fabricacion/resultados/contraste-personal-estocastico.json"
@@ -381,7 +381,7 @@ def _medias_por_pieza(resultado, campo: str) -> dict[str, float]:
     """Media por pieza y familia de ``espera_personal_pieza_s`` o ``averia_pieza_s``."""
     por_pieza = getattr(resultado, campo)
     totales = dict.fromkeys(det.FAMILIAS, 0.0)
-    for clave in resultado.base.intervalos:
+    for clave in resultado.intervalos:
         totales[clave[0]] += por_pieza.get(clave, 0.0)
     return {familia: total / PIEZAS_POR_FAMILIA for familia, total in totales.items()}
 
@@ -394,7 +394,7 @@ def _componentes(resultado) -> dict[str, dict[str, float]]:
             resultado, "espera_personal_pieza_s"
         ),
         "averia_media_s_pieza": _medias_por_pieza(resultado, "averia_pieza_s"),
-        "espera_fuera_de_recurso_media_s_pieza": dict(resultado.base.espera_media_s),
+        "espera_fuera_de_recurso_media_s_pieza": dict(resultado.espera_media_s),
     }
 
 
@@ -432,13 +432,13 @@ def _validar_campana(
 
     def magnitudes(replica):
         return {
-            "makespan": replica.base.makespan_s,
+            "makespan": replica.makespan_s,
             **flujos_por_familia(replica, intervalo_s),
         }
 
     for perfil in campana["perfiles"]:
         for etiqueta, indice, replica in corridas(perfil.nombre):
-            if replica.base.terminadas != esperadas or replica.base.en_curso != 0:
+            if replica.terminadas != esperadas or replica.en_curso != 0:
                 raise ValueError(f"Conservación incumplida en {etiqueta}")
             if indice == 0 and perfil.dotacion is not None:
                 if not replica.traza_personal:
@@ -474,23 +474,22 @@ def _resumir_unico(resultado, ilimitado, caso: dict, corte: float) -> dict:
     """Resume una corrida determinista única (R0 o base de S3) para un perfil."""
     parque = caso["parque"]
     intervalo_s = caso["intervalo_s"]
-    base = resultado.base
     estancia = flujos_por_familia(resultado, intervalo_s)
     estancia_ilim = flujos_por_familia(ilimitado, intervalo_s)
     return {
-        "terminadas": dict(base.terminadas),
+        "terminadas": dict(resultado.terminadas),
         "terminadas_al_corte": {
             familia: sum(
-                fin <= corte + ABS_TOL_S for fin in fines_de(base.intervalos, familia)
+                fin <= corte + ABS_TOL_S for fin in fines_de(resultado.intervalos, familia)
             )
             for familia in det.FAMILIAS
         },
-        "en_curso": base.en_curso,
-        "makespan_s": base.makespan_s,
+        "en_curso": resultado.en_curso,
+        "makespan_s": resultado.makespan_s,
         "estancia_media_s_pieza": estancia,
         "wip_medio": wip_por_familia(resultado, intervalo_s),
         **_componentes(resultado),
-        "formacion_cesta_media_s_pieza": dict(base.formacion_media_s),
+        "formacion_cesta_media_s_pieza": dict(resultado.formacion_media_s),
         "espera_personal_por_peticion_total_s": math.fsum(
             resultado.espera_personal_s.values()
         ),
@@ -509,7 +508,7 @@ def _resumir_unico(resultado, ilimitado, caso: dict, corte: float) -> dict:
             r: resultado.reserva_personal_s.get(r, 0.0) for r in parque
         },
         "utilizacion_reloj": utilizacion(resultado, parque),
-        "delta_makespan_vs_ilimitado_s": base.makespan_s - ilimitado.base.makespan_s,
+        "delta_makespan_vs_ilimitado_s": resultado.makespan_s - ilimitado.makespan_s,
         "delta_estancia_vs_ilimitado_s_pieza": {
             familia: estancia[familia] - estancia_ilim[familia]
             for familia in det.FAMILIAS
@@ -527,8 +526,8 @@ def _resumir_s3(resultado, ilimitado, r0, fallo, caso: dict, corte: float) -> di
         "recuperacion": {
             familia: asdict(
                 recuperacion(
-                    fines_de(r0.base.intervalos, familia),
-                    fines_de(resultado.base.intervalos, familia),
+                    fines_de(r0.intervalos, familia),
+                    fines_de(resultado.intervalos, familia),
                     t_reparacion=fallo.inicio_s + fallo.reparacion_s,
                     intervalo_s=caso["intervalo_s"],
                 )
@@ -561,7 +560,7 @@ def _resumir_estocastico(reps: list, reps_ilim: list, r0, caso: dict) -> dict:
     componentes = [_componentes(rep) for rep in reps]
     return {
         "replicas": len(reps),
-        "makespan_s": _estimar(rep.base.makespan_s for rep in reps),
+        "makespan_s": _estimar(rep.makespan_s for rep in reps),
         "estancia_media_s_pieza": estancia_est,
         "wip_medio": por_familia([wip_por_familia(rep, intervalo_s) for rep in reps]),
         "proporcion_estancia_no_mayor_r0": {
@@ -586,7 +585,7 @@ def _resumir_estocastico(reps: list, reps_ilim: list, r0, caso: dict) -> dict:
             math.fsum(rep.reserva_personal_s.values()) / 3600 for rep in reps
         ),
         "delta_makespan_vs_ilimitado_s": _estimar(
-            rep.base.makespan_s - ilim.base.makespan_s
+            rep.makespan_s - ilim.makespan_s
             for rep, ilim in zip(reps, reps_ilim, strict=True)
         ),
         "delta_estancia_vs_ilimitado_s_pieza": por_familia(

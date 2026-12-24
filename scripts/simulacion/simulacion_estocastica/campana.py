@@ -21,14 +21,9 @@ import statistics
 from dataclasses import dataclass
 
 from simulacion_determinista import simulacion_determinista as determinista
+from simulador.motor import FalloExplicito, Politica
 
-from .escenarios import (
-    HIPOTESIS_CV_CICLO_ALTA,
-    HIPOTESIS_CV_CICLO_BAJA,
-    MAX_REPLICAS,
-    FalloExplicito,
-    Politica,
-)
+from .escenarios import HIPOTESIS_CV_CICLO_ALTA, HIPOTESIS_CV_CICLO_BAJA, MAX_REPLICAS
 from .experimentos import ejecutar
 from .resultados import critico_ic95, estimar, fines_de, proporcion, recuperacion
 
@@ -111,7 +106,7 @@ def flujos_por_familia(resultado, intervalo_s: float) -> dict[str, float]:
     """Calcula la estancia media por familia en la ventana de referencia."""
     return {
         familia: tiempo_flujo_medio(
-            fines_de(resultado.base.intervalos, familia), intervalo_s, PIEZAS_POR_FAMILIA
+            fines_de(resultado.intervalos, familia), intervalo_s, PIEZAS_POR_FAMILIA
         )
         for familia in determinista.FAMILIAS
     }
@@ -119,7 +114,7 @@ def flujos_por_familia(resultado, intervalo_s: float) -> dict[str, float]:
 
 def wip_por_familia(resultado, intervalo_s: float) -> dict[str, float]:
     """Calcula el WIP medio por familia con la ley de Little sobre la ventana."""
-    makespan_s = resultado.base.makespan_s
+    makespan_s = resultado.makespan_s
     if not makespan_s > 0:
         raise ValueError("wip")
     return {
@@ -130,12 +125,12 @@ def wip_por_familia(resultado, intervalo_s: float) -> dict[str, float]:
 
 def utilizacion(resultado, parque) -> dict[str, float]:
     """Calcula la utilización de reloj (proceso + preparación) por recurso."""
-    reloj = resultado.base.makespan_s
+    reloj = resultado.makespan_s
     if not reloj > 0:
         raise ValueError("utilizacion")
     return {
         recurso: (
-            resultado.base.proceso_s[recurso] + resultado.base.preparacion_s[recurso]
+            resultado.proceso_s[recurso] + resultado.preparacion_s[recurso]
         )
         / (unidades * reloj)
         for recurso, unidades in parque.items()
@@ -280,8 +275,8 @@ def correr():
         "precision_alcanzada": semiamplitud <= FRACCION_PRECISION * media,
         "recuperacion": {
             nombre: recuperacion(
-                fines_de(r0.base.intervalos, nombre),
-                fines_de(s3.base.intervalos, nombre),
+                fines_de(r0.intervalos, nombre),
+                fines_de(s3.intervalos, nombre),
                 t_reparacion=fallo.inicio_s + fallo.reparacion_s,
                 intervalo_s=intervalo,
             )
@@ -300,8 +295,8 @@ def informar() -> None:
         f"{PIEZAS_POR_FAMILIA} entradas por familia, semilla {SEMILLA}."
     )
     print(
-        f"R0 makespan {r0.base.makespan_s:.3f} s. "
-        f"Terminadas {r0.base.terminadas}. En curso {r0.base.en_curso}."
+        f"R0 makespan {r0.makespan_s:.3f} s. "
+        f"Terminadas {r0.terminadas}. En curso {r0.en_curso}."
     )
     print(f"Flujo medio R0, s: {tabla['flujo_r0']}")
     print(f"WIP medio R0: {tabla['wip_r0']}")

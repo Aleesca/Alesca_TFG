@@ -29,14 +29,7 @@ from pathlib import Path
 import almacen_datos as datos
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import PIEZAS_POR_FAMILIA, SEMILLA
-from simulacion_estocastica.escenarios import (
-    LIMITE_EVENTOS_DEFECTO,
-    MAX_FALLOS_CAMPANA_LARGA,
-    RELOJ_OPERATIVO,
-    FalloExplicito,
-    LeyFallo,
-    Politica,
-)
+from simulacion_estocastica.escenarios import MAX_FALLOS_CAMPANA_LARGA
 from simulacion_estocastica.experimentos import ejecutar
 from simulacion_estocastica.resultados import deficit_maximo, estimar, fines_de
 from simulacion_estocastica.ventanas import (
@@ -48,6 +41,13 @@ from simulacion_estocastica.ventanas import (
     cortes_campana,
     percentil,
     resumir_replica_ventanas,
+)
+from simulador.motor import (
+    LIMITE_EVENTOS_DEFECTO,
+    RELOJ_OPERATIVO,
+    FalloExplicito,
+    LeyFallo,
+    Politica,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -327,7 +327,7 @@ def _resumir_corrida(
     ref_makespan_s: float,
 ) -> dict:
     """Calcula métricas de flujo de planta y KPI diagnósticos VDI 3423 / ISO 22400-2."""
-    makespans = [r.base.makespan_s for r in salidas]
+    makespans = [r.makespan_s for r in salidas]
     # Cumplimiento de ritmo: terminar las 540 entradas por familia con retraso <= 5 % del makespan nominal.
     cumple_plazo = sum(t <= ref_makespan_s * 1.05 for t in makespans)
 
@@ -337,7 +337,7 @@ def _resumir_corrida(
         estancias = [
             [
                 max(tramo[2] for tramo in ops) - idx * TAKT_NOMINAL_ENTRADAS_S
-                for (f_id, idx), ops in r.base.intervalos.items()
+                for (f_id, idx), ops in r.intervalos.items()
                 if f_id == fam
             ]
             for r in salidas
@@ -351,7 +351,7 @@ def _resumir_corrida(
                 [sum(p) / t for p, t in zip(estancias, makespans, strict=True)], 3
             ),
             "caudal_medio_pzh": _media(
-                [r.base.terminadas[fam] * 3600.0 / r.base.makespan_s for r in salidas], 3
+                [r.terminadas[fam] * 3600.0 / r.makespan_s for r in salidas], 3
             ),
         }
 
@@ -360,13 +360,13 @@ def _resumir_corrida(
     for recurso, uds in parque.items():
         utilizacion, vdi, iso = [], [], []
         for r in salidas:
-            proceso = r.base.proceso_s[recurso]
-            operativo = proceso + r.base.preparacion_s[recurso]
+            proceso = r.proceso_s[recurso]
+            operativo = proceso + r.preparacion_s[recurso]
             averia = (
                 r.reparacion_por_recurso_s[recurso]
                 + r.espera_mantenimiento_por_recurso_s[recurso]
             )
-            utilizacion.append(operativo / (r.base.makespan_s * uds))
+            utilizacion.append(operativo / (r.makespan_s * uds))
             vdi.append(operativo / (operativo + averia) if operativo + averia > 0 else 1.0)
             iso.append(proceso / (proceso + averia) if proceso + averia > 0 else 1.0)
         estaciones[recurso] = {
@@ -386,7 +386,7 @@ def _resumir_corrida(
         ("WIP-TAP-1", "TAP", "TAP-02", "TAP-03"),
     ):
         picos = [
-            _wip_max_buffer(r.base.intervalos, familia, previa, siguiente) for r in salidas
+            _wip_max_buffer(r.intervalos, familia, previa, siguiente) for r in salidas
         ]
         buffers_wip_max[buffer] = {
             "media_max_piezas": _media(picos, 2),
@@ -437,7 +437,7 @@ def _evaluar_matriz_parques(
                 comprobar=esc["id"] == "R0_nominal",
             )
             if esc["id"] == "R0_nominal":
-                ref_makespan_s = corridas[0].base.makespan_s
+                ref_makespan_s = corridas[0].makespan_s
             escenarios[esc["id"]] = _resumir_corrida(parque, corridas, ref_makespan_s)
         salida[nombre_parque] = {
             "total_puestos": sum(parque.values()),
@@ -467,7 +467,7 @@ def _ensayos_parada_puntual(
             semilla=semilla,
             comprobar=True,
         )
-        return res.base
+        return res
 
     nominales = {
         nombre: correr(nombre)

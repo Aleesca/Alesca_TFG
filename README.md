@@ -45,7 +45,7 @@ El marco de partida del estudio económico está en
 | `data/definicion-piezas/resultados/` | Mallas, vistas y salidas generadas para la definición y comprobación de las piezas. |
 | `data/distribucion-planta/` | Fuentes (`fuentes/`) y esquemas generados (`resultados/`) de distribución y organización espacial. |
 | [data/cad/](data/cad/README.md) | Modelos STEP y F3D, herramientas de estudio y límites de uso. |
-| [scripts/](scripts/README.md) y [src/](src/) | Cálculos del estudio, gestión del almacén SQLite y módulo de ponderación AHP. |
+| [scripts/](scripts/README.md) y [src/](src/) | Cálculos del estudio, gestión del almacén SQLite, módulo de ponderación AHP y motor de simulación en C++. |
 | [docker/contexto/](docker/contexto/README.md) | Receta opcional para consultar SQLite en un contenedor de solo lectura. |
 | [tests/](tests/README.md) | Pruebas del código, del almacén de datos y de reproducción, organizadas por ámbito. |
 | [docs/](docs/README.md) y [specs/](specs/ESPECIFICACION.md) | Alcance, decisiones técnicas, gobierno de datos y contratos de los cálculos. |

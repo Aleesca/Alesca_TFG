@@ -21,8 +21,8 @@ import cuadrante_anual_u45 as cuadrante
 import modelo_rechazo_produccion as rechazo
 import piloto_integrado_u45 as piloto
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import MAX_FALLOS_POR_UNIDAD
 from simulacion_estocastica.muestreo import flujos
+from simulador.motor import MAX_FALLOS_POR_UNIDAD
 
 DESTINO = "data/fabricacion/resultados/ajuste-minimo-u45.json"
 PROCESOS_MAX = 8

@@ -41,9 +41,8 @@ from contrastar_manutencion_comercial_iu import (
     _parametros_layout,
     marcha_agv_s,
 )
-from motor_manutencion import MotorManutencion, Tramo
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import Politica
+from simulador.motor import Tramo, simular
 from simular_reparto_local_culata import PLAZAS_EXTREMO
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1538,7 +1537,7 @@ def _simular_5n_dos_zonas_des(alm_5n: dict, apertura_h: float) -> dict:
 
 
 def _verificar_motor_manutencion_u45(encaje_com: dict, matriz_od: list[dict], specs: list[SubflotaSpec]) -> dict:
-    """Contraste del núcleo en MotorManutencion con la flota base (omite L-01, L-03A, C-05, T-05 y G-15)."""
+    """Contraste del núcleo en el motor con la flota base (omite L-01, L-03A, C-05, T-05 y G-15)."""
     u45 = encaje_com["layouts"]["U-45"]
     caso = det.construir_referencia()
     cfg = _configuracion_comercial(caso)
@@ -1577,10 +1576,10 @@ def _verificar_motor_manutencion_u45(encaje_com: dict, matriz_od: list[dict], sp
     }
     casos_out = {}
     for nombre, flota in casos_linea.items():
-        motor = MotorManutencion(
+        res = simular(
             cfg["rutas"],
             cfg["parque_dedicado"],
-            Politica(),
+            llegadas,
             dotacion=cfg["dotacion"],
             fases=cfg["fases"],
             grupo_por_recurso=cfg["grupos"],
@@ -1590,12 +1589,12 @@ def _verificar_motor_manutencion_u45(encaje_com: dict, matriz_od: list[dict], sp
             plazas=plazas,
             ventana=ventana,
             traslados=traslados,
+            comprobar=True,
         )
-        res = motor.correr(llegadas, comprobar=True)
-        man = motor.resumen_manutencion()
+        man = res.manutencion
         casos_out[nombre] = {
             "flota_linea": flota,
-            "terminadas": res.base.terminadas,
+            "terminadas": res.terminadas,
             "utilizacion_pct": {k: round(v * 100.0, 2) for k, v in man["flota_utilizacion"].items()},
             "bloqueo_maquina_total_s": round(sum(man["bloqueo_s"].values()), 2),
             "espera_sin_medio_total_s": round(sum(t["sin_medio_s"] for t in man["tramos"].values()), 1),

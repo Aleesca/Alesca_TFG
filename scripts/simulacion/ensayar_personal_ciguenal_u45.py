@@ -12,7 +12,7 @@ Con ``--bajas`` conserva los caudales guardados y repite solo bajas, cesiones y 
 from __future__ import annotations
 
 import argparse
-from collections import Counter, deque
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from unittest.mock import patch
@@ -28,7 +28,6 @@ import piloto_integrado_u45 as piloto
 import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
 import validar_plazo_reparto_u45 as plazo
-from simular_cobertura_turno_u45 import OLEADAS_PAUSA, PAUSA_S, TURNO_S
 
 DESTINO = prog.PERSONAL_CIGUENAL
 PIEZAS = 36_000
@@ -39,59 +38,7 @@ PARTIDA = (4, 2)
 PROPUESTO = (3, 3)
 MATRIZ = (PARTIDA, PROPUESTO, (4, 3))
 RESTO_CIG = tuple(g for g in diseno.GRUPOS_CIG if g not in ZONAS)
-INICIO_OLEADAS_S = 2 * 3600.0
 GRUPO_COMUN = "cig_op20_60_110_op30_50_100"
-
-
-class MotorOleadas(piloto.MotorPiloto):
-    """Régimen de pausas retirado: 20 min por persona en ocho oleadas, sin relevistas.
-
-    Nadie empieza una tarea que no acabe antes de su oleada. Solo ``CUL-03`` tenía relevo,
-    a cargo de la tercera persona de ``CUL``, que por eso para tres oleadas seguidas.
-    """
-
-    def _seleccionar_persona(self, grupo, unidad):
-        inicio = self.ahora // TURNO_S * TURNO_S + INICIO_OLEADAS_S
-        if grupo == "lavado_culata" or self.ahora >= inicio + OLEADAS_PAUSA * PAUSA_S:
-            return super()._seleccionar_persona(grupo, unidad)
-        fin = self.ahora + unidad.duracion_segmento_s
-        libres = self.libres[grupo]
-
-        def acaba_antes(persona):
-            ubicacion = self._ubic_grupo[grupo][persona]
-            viaje = (
-                0.0
-                if ubicacion is None or ubicacion is unidad
-                else self._viaje_hacia[unidad.recurso.nombre][ubicacion.recurso.nombre]
-            )
-            releva = grupo == "CUL" and persona == 2
-            pausa = inicio + (0 if releva else persona % OLEADAS_PAUSA) * PAUSA_S
-            return self.ahora >= pausa + (3 if releva else 1) * PAUSA_S or fin + viaje <= pausa
-
-        self.libres[grupo] = type(libres)(p for p in libres if acaba_antes(p))
-        try:
-            return super()._seleccionar_persona(grupo, unidad)
-        finally:
-            self.libres[grupo] = libres
-
-    def _despachar_personal(self, grupo):
-        """Una petición sin persona que acabe a tiempo no retiene a las siguientes."""
-        cola, self.peticiones[grupo] = self.peticiones[grupo], deque()
-        while cola:
-            unidad = cola.popleft()
-            asignacion = self._seleccionar_persona(grupo, unidad)
-            if asignacion is None:
-                self.peticiones[grupo].append(unidad)
-            else:
-                self._asignar_persona(grupo, unidad, asignacion)
-
-    def _programar_turno(self, comienzo):
-        super()._programar_turno(comienzo)
-        for i in range(1, OLEADAS_PAUSA + 1):
-            self.programar_hito(
-                comienzo + INICIO_OLEADAS_S + i * PAUSA_S,
-                piloto.det.APERTURA, self._despertar_grupos, indice=i,
-            )
 
 
 def recorridos(modo):
@@ -110,13 +57,12 @@ def recorridos(modo):
     }
 
 
-def _caso(zonas=PARTIDA, *, tornos=1, distancia="entera", oleadas=False, **resto):
+def _caso(zonas=PARTIDA, *, tornos=1, distancia="entera", **resto):
     """Configuración de un caso; ``resto`` cambia la dotación de otras zonas."""
     return {
         "dotacion": {**diseno.DOTACION, **dict(zip(ZONAS, zonas, strict=True)), **resto},
         "tornos": tornos,
         "distancia": distancia,
-        "oleadas": oleadas,
     }
 
 
@@ -137,9 +83,7 @@ def casos():
     """Bloques del registro: clave -> configuración."""
     return {
         "recorridos": {
-            f"{'oleadas' if o else 'continua'}/{d}": _caso(distancia=d, oleadas=o)
-            for o in (True, False)
-            for d in ("media", "entera_sin_desagregar", "entera")
+            d: _caso(distancia=d) for d in ("media", "entera_sin_desagregar", "entera")
         },
         "matriz": {
             f"{nombre(z)}/{t}_tornos": _caso(z, tornos=t) for z in MATRIZ for t in (1, 2)
@@ -156,13 +100,11 @@ def casos():
 
 
 def _replica(caso, semilla):
-    motor = MotorOleadas if caso["oleadas"] else piloto.MotorPiloto
-    with patch.object(piloto, "MotorPiloto", motor):
-        _, familias = ensayo._correr_replica(
-            ("personal", caso["dotacion"], diseno.ZONA_POR_RECURSO, PIEZAS, semilla, VENTANA_H),
-            parque_extra={fase2.OP20: caso["tornos"] - 1} if caso["tornos"] > 1 else None,
-            desplazamientos=recorridos(caso["distancia"]),
-        )
+    _, familias = ensayo._correr_replica(
+        ("personal", caso["dotacion"], diseno.ZONA_POR_RECURSO, PIEZAS, semilla, VENTANA_H),
+        parque_extra={fase2.OP20: caso["tornos"] - 1} if caso["tornos"] > 1 else None,
+        desplazamientos=recorridos(caso["distancia"]),
+    )
     return {f: v["caudal_pz_h"] for f, v in familias.items()}
 
 
@@ -209,22 +151,14 @@ def caudales(pool):
 
 
 def contraste_recorridos(filas):
-    """Separa el efecto del régimen de pausas y el de desagregar ``CUL-01``."""
+    """Caudal de cigüeñal con cada matriz de recorridos y el efecto de desagregar ``CUL-01``."""
     cig = {k: f["caudal_pz_h"]["CIG"] for k, f in filas.items()}
-
-    def efecto(despues, antes):
-        return {k: round(cig[despues][k] - cig[antes][k], 3) for k in ("media", "minimo")}
-
+    entera, sin_desagregar = cig["entera"], cig["entera_sin_desagregar"]
     return {
         "ciguenal_pz_h": {k: {m: round(v[m], 2) for m in ("media", "minimo")} for k, v in cig.items()},
-        "efecto_de_quitar_las_oleadas": {
-            d: efecto(f"continua/{d}", f"oleadas/{d}") for d in ("media", "entera_sin_desagregar")
+        "efecto_de_desagregar_cul01": {
+            k: round(entera[k] - sin_desagregar[k], 3) for k in ("media", "minimo")
         },
-        "efecto_de_desagregar_cul01": efecto("continua/entera", "continua/entera_sin_desagregar"),
-        "causa": (
-            "La cifra antigua a distancia entera es oleadas/entera_sin_desagregar: pausas de 20 min "
-            "en ocho oleadas sin relevistas. El motor vigente supone cobertura continua."
-        ),
     }
 
 

@@ -1,4 +1,4 @@
-"""Simulación estocástica de eventos discretos, junto al motor determinista."""
+"""Simulación estocástica de eventos discretos."""
 
 from .experimentos import contraste_sintetico, ejecutar
 from .resultados import estimar, proporcion, recuperacion

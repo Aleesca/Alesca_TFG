@@ -6,7 +6,7 @@ from reparto_u45 import DOTACION, ZONA_POR_RECURSO
 from simulacion_estocastica.muestreo import flujos
 
 
-def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez(monkeypatch):
+def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez():
     rutas, parque, takt, opciones = configurar_entradas(DOTACION, ZONA_POR_RECURSO, semilla=20263041)
     inicio, duracion = 5 * 3600.0, 3600.0
     unidades = [(r, i) for r, n in parque.items() for i in range(n)]
@@ -14,7 +14,6 @@ def test_el_corte_electrico_para_y_reanuda_todas_las_maquinas_a_la_vez(monkeypat
         "corte_electrico": (inicio, duracion),
         "paradas_fijadas": tuple((r, i, inicio, duracion) for r, i in unidades),
     }
-    monkeypatch.setattr(conjunta.piloto, "MotorPiloto", conjunta.MotorCorteElectrico)
     resumen, _, _ = conjunta.piloto._correr(
         (rutas, parque, takt, opciones), 600, _preparar_politica(parque), next(flujos(20263041, 1))
     )

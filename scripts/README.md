@@ -18,7 +18,7 @@ Los lanzadores `uv.ps1` / `uv.sh` configuran automáticamente `PYTHONPATH` para 
 | [`fabricacion/amarres/`](fabricacion/amarres/) | Cálculos de amarres, mecánica estructural y rigidez. |
 | [`distribucion_planta/`](distribucion_planta/) | Almacenamiento preliminar, envolvente, encajes espaciales I/U y U-45 comercial, aparcamiento, muelles, PCI, bloque social y validación SUP-08. |
 | [`plantilla/`](plantilla/) | Carga humana, método humano (SUP-03), catálogo de fases de atención, cobertura conservadora y contrastes de personal. |
-| [`simulacion/`](simulacion/) | Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_estocastica/`), manutención, piloto integrado U-45 y contrastes DES. |
+| [`simulacion/`](simulacion/) | Campañas deterministas y estocásticas (`simulacion_determinista/`, `simulacion_estocastica/`), manutención, piloto integrado U-45 y contrastes DES. |
 
 ## Lanzadores en la raíz de `scripts/`
 
@@ -172,7 +172,8 @@ Carga humana, método humano (SUP-03), catálogo de fases de atención, cobertur
 
 ## Simulación y contrastes operativos
 
-Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_estocastica/`), manutención, piloto integrado U-45 y contrastes DES.
+Campañas deterministas y estocásticas, manutención, piloto integrado U-45 y contrastes DES. Todas usan el
+motor en C++ de [`src/simulador/`](../src/simulador/motor.py), que se compila solo la primera vez que se usa.
 
 | Script | Descripción |
 | --- | --- |
@@ -188,7 +189,6 @@ Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_est
 | [`contrastar_parada_cul_a.py`](simulacion/contrastar_parada_cul_a.py) | Compara los parques de CUL-01 ante una misma parada puntual de CUL-A. |
 | [`contrastar_tornos_op20.py`](simulacion/contrastar_tornos_op20.py) | Compara uno y dos tornos de OP-20 con el mismo parque y traslado nulo. |
 | [`dimensionar_intralogistica_u45.py`](simulacion/dimensionar_intralogistica_u45.py) | Dimensiona y verifica por DES la flota AGV/AMR (5 subflotas 5N/taller), reserva física N+1 y operación tripulada residual en U-45-COM. |
-| [`motor_manutencion.py`](simulacion/motor_manutencion.py) | Manutención por cargas completas, con reservas de capacidad y retorno vacío. |
 | [`piloto_integrado_u45.py`](simulacion/piloto_integrado_u45.py) | Piloto DES de U-45-COM con turnos, manutención y liberación de auditorías. |
 | [`registrar_fuentes_metricas.py`](simulacion/registrar_fuentes_metricas.py) | Registra en SQLite las fuentes normativas y empíricas sobre disponibilidad, OEE y DES. |
 | [`simular_reparto_local_culata.py`](simulacion/simular_reparto_local_culata.py) | Simulación determinista del reparto local de culata en CUL-01 (I-45 y U-45). |
@@ -203,13 +203,12 @@ Motores determinista y estocástico (`simulacion_determinista/`, `simulacion_est
 
 | Módulo | Descripción |
 | --- | --- |
-| [`__init__.py`](simulacion/simulacion_estocastica/__init__.py) | Simulación estocástica de eventos discretos, junto al motor determinista. |
+| [`__init__.py`](simulacion/simulacion_estocastica/__init__.py) | Simulación estocástica de eventos discretos. |
 | [`__main__.py`](simulacion/simulacion_estocastica/__main__.py) | Punto de entrada: ``python -m simulacion_estocastica``. |
 | [`campana.py`](simulacion/simulacion_estocastica/campana.py) | Ventana Montecarlo del caso de referencia. |
 | [`escenarios.py`](simulacion/simulacion_estocastica/escenarios.py) | Escenarios de la simulación estocástica. |
 | [`experimentos.py`](simulacion/simulacion_estocastica/experimentos.py) | Réplicas con semilla común y una línea sintética de contraste. |
-| [`motor.py`](simulacion/simulacion_estocastica/motor.py) | Capa estocástica sobre el motor determinista. |
 | [`muestreo.py`](simulacion/simulacion_estocastica/muestreo.py) | Muestreo reproducible con ``numpy.random.Generator``. |
-| [`personal_planta.py`](simulacion/simulacion_estocastica/personal_planta.py) | Atención limitada sobre las rutas y cestas del motor determinista. |
+| [`personal_planta.py`](simulacion/simulacion_estocastica/personal_planta.py) | Reserva de personal por ciclo completo y personas necesarias para cubrirla. |
 | [`resultados.py`](simulacion/simulacion_estocastica/resultados.py) | Agregados entre réplicas y lectura de la recuperación. |
 | [`ventanas.py`](simulacion/simulacion_estocastica/ventanas.py) | Cortes por tiempo sobre el takt nominal y resúmenes por ventanas y bloques. |

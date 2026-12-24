@@ -162,7 +162,7 @@ def resumir_replica_ventanas(
 ) -> dict:
     """Resume una réplica en las tres ventanas y verifica conservación en cortes."""
     esperadas = dict.fromkeys(det.FAMILIAS, piezas_por_familia)
-    if resultado.base.en_curso != 0 or resultado.base.terminadas != esperadas:
+    if resultado.en_curso != 0 or resultado.terminadas != esperadas:
         raise ValueError("La replica no vacia exactamente las piezas esperadas")
     if piezas_por_familia % bloque:
         raise ValueError("piezas_por_familia debe ser multiplo de bloque")
@@ -274,7 +274,7 @@ def resumir_replica_ventanas(
         }
 
     fin_llegadas_s = piezas_por_familia * intervalo_s
-    tiempo_vaciado_s = resultado.base.makespan_s - fin_llegadas_s
+    tiempo_vaciado_s = resultado.makespan_s - fin_llegadas_s
     if tiempo_vaciado_s < -1e-6:
         raise ValueError("El makespan no puede ser menor que el fin de llegadas")
     salidas, caudal = flujo(0, piezas_por_familia)
@@ -331,12 +331,12 @@ def resumir_replica_ventanas(
         "vaciado": {
             "fin_llegadas_s": fin_llegadas_s,
             "tiempo_vaciado_s": max(0.0, tiempo_vaciado_s),
-            "duracion_total_campana_s": resultado.base.makespan_s,
-            "terminadas_final": dict(resultado.base.terminadas),
-            "en_curso_final": resultado.base.en_curso,
+            "duracion_total_campana_s": resultado.makespan_s,
+            "terminadas_final": dict(resultado.terminadas),
+            "en_curso_final": resultado.en_curso,
             "wip_al_corte": dict(snap_fin.wip_por_familia),
             "salidas_durante_vaciado": {
-                fam: n - salidas[fam] for fam, n in resultado.base.terminadas.items()
+                fam: n - salidas[fam] for fam, n in resultado.terminadas.items()
             },
         },
         "telemetria": {

@@ -90,14 +90,13 @@ def test_cancelar_citas_da_lo_mismo_que_el_balance_minuto_a_minuto_con_cola():
     assert rapido["liberados_min"] == lento
 
 
-def test_la_cola_de_tapa_incluye_lo_que_espera_ante_la_maquina(monkeypatch):
+def test_la_cola_de_tapa_incluye_lo_que_espera_ante_la_maquina():
     """Regresión: solo se registraba el tramo de transporte y la tapa salía siempre en un bastidor."""
     piloto = reposicion.ajuste.piloto
-    monkeypatch.setattr(piloto, "MotorPiloto", reposicion.MotorConCola)
     entradas = list(piloto._entradas(permitir_ultima_carga_parcial=True))
     entradas[2] /= 2
-    resumen, _, _ = piloto._correr(tuple(entradas), 180, piloto.Politica())
-    hora = reposicion.MotorConCola.ultimo.cola_hora[reposicion.COLAS["tapa"]]
+    resumen, _, resultado = piloto._correr(tuple(entradas), 180, piloto.Politica())
+    hora = resultado.cola_horaria[reposicion.COLAS["tapa"]]
     ante_maquina = resumen["picos"]["cola_recurso_piezas"]["centro_tapa"]
     assert ante_maquina > resumen["picos"]["cola_transporte_piezas"]["TAP/1/1"]
     assert ante_maquina <= max(hora.values()) <= 180

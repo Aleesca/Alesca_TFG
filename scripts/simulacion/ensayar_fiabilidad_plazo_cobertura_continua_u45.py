@@ -49,7 +49,7 @@ import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
 import validar_plazo_reparto_u45 as plazo
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import MAX_CV, MAX_FALLOS_POR_UNIDAD
+from simulador.motor import MAX_CV, MAX_FALLOS_POR_UNIDAD
 
 DESTINO = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-u45.json"
 DESTINO_HISTORICO = "data/fabricacion/resultados/fiabilidad-plazo-u45.json"

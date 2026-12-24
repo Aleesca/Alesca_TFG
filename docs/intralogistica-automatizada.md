@@ -349,7 +349,7 @@ adicional. La cola térmica superaba las `3` plazas de `WIP-CIG-2B`, lo que
 confirma que **los buffers físicos no están validados** en este DES de cola
 abierta (`intralogistica-automatizada-u45.json#/verificacion_des/subflotas_3_turnos_720h`).
 
-El **contraste exclusivo del núcleo en `MotorManutencion` (`3.000` entradas)**
+El **contraste exclusivo del núcleo en el motor de planta (`3.000` entradas)**
 **omite `L-01`, `L-03A`, `C-05`, `T-05` y `G-15`**, recarga y tráfico de
 pasillos. No daba bloqueo de máquina, lo que no significa ausencia de tráfico.
 Quitar un vehículo de `Al` o de `Fe` cargaba más el núcleo sin bloquearlo, antes

@@ -457,7 +457,7 @@ núcleos de taller, está en
 
 ### Mantenedores y manutención
 
-En el [motor actual](../scripts/simulacion/simulacion_estocastica/motor.py),
+En el [motor actual](../src/simulador/motor.py),
 `mantenedores = 1` y `medios = None` son valores por defecto de código, no
 resultados. La modelización usa `LeyFallo` sobre reloj operativo
 ([contraste de disponibilidad](criterio-modelado-evaluacion.md#contraste-monte-carlo-sobre-reloj-nominal-con-leyfallo-operativa);
@@ -956,9 +956,8 @@ de cigüeñal. Ahorra coste y los recorridos cabrían en lo reservado
 
 ## Integración especificada y ensayo controlado
 
-`/integracion_motor_productivo` está integrado tanto en [`MotorPersonal`](../scripts/simulacion/simulacion_estocastica/personal_planta.py)
-como en [`MotorEstocastico`](../scripts/simulacion/simulacion_estocastica/motor.py)
-y [campana.py](../scripts/simulacion/simulacion_estocastica/campana.py) (quedan
+`/integracion_motor_productivo` está integrado en el [motor](../src/simulador/motor.py)
+y en [campana.py](../scripts/simulacion/simulacion_estocastica/campana.py) (quedan
 fuera relevos individuales, desplazamientos físicos generales y cola de
 `SUP-03`), bajo cuatro reglas contractuales:
 
@@ -980,9 +979,9 @@ entradas.
 
 `H-RES-01` (`116` puestos instalados) reproduce el determinista de `540` entradas
 sin esperas ni WIP final
-(`data/fabricacion/resultados/cobertura-plantilla.json#/contraste`). En
-[`MotorPersonal`](../scripts/simulacion/simulacion_estocastica/personal_planta.py),
-cuando las fases concilian con el ciclo, la persona queda libre en automático.
+(`data/fabricacion/resultados/cobertura-plantilla.json#/contraste`). En el
+[motor](../src/simulador/motor.py), cuando las fases concilian con el ciclo, la
+persona queda libre en automático.
 
 ### Contraste con las fases del catálogo
 

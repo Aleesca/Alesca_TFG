@@ -30,14 +30,13 @@ import reparto_u45 as diseno
 import replantear_op_in_u45 as op_in
 import validar_plazo_cobertura_continua_u45 as continua
 import validar_plazo_reparto_u45 as plazo
+from simulador.motor import instante_con_cortes
 
 DESTINO = "data/fabricacion/resultados/reposicion-consumo-real-u45.json"
 DESTINO_CRITICAS = "data/fabricacion/resultados/reposicion-colas-criticas-u45.json"
 CIERRE = "data/fabricacion/resultados/cierre-limitaciones-u45.json"
 # Tramo ALM-ENT -> primera máquina de cada familia en el piloto.
 COLAS = {"culata": ("CUL", 1, 1), "tapa": ("TAP", 1, 1), "cigüeñal": ("CIG", 1, 1)}
-# La entrada de TAP-01 no tiene plazas en el modelo: lo que espera ante ella sigue en ALM-ENT.
-ESPERA_EN_MAQUINA = {("TAP", 1, 1): "centro_tapa"}
 MIN_DIA = muelles.JORNADA_MIN
 REPLICAS = muelles.REPLICAS_BASE
 PIEZAS = plazo.espacio()["piezas_por_bastidor"]
@@ -78,61 +77,13 @@ RUTA_CIG = "results/fabricacion/ruta-tiempos-ciguenal.json"
 ESTRES = muelles.ESCENARIOS[-1]
 
 
-class MotorConCola(ajuste.piloto.MotorPiloto):
-    """Registra el máximo horario de piezas en espera en ALM-ENT, sin alterar el flujo."""
-
-    ultimo = None
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.cola_hora = {clave: {} for clave in COLAS.values()}
-        MotorConCola.ultimo = self
-
-    def _en_espera(self, clave):
-        maquina = ESPERA_EN_MAQUINA.get(clave)
-        return len(self.colas[clave]) + (self.recursos[maquina].esperando() if maquina else 0)
-
-    def _anotar(self, clave, antes):
-        if clave in self.cola_hora:
-            # El valor anterior cubre también las horas sin cambios desde el último registro.
-            registro, hora = self.cola_hora[clave], int(self.ahora // 3600)
-            for h in range(max(registro, default=hora) + 1, hora + 1):
-                registro[h] = antes
-            registro[hora] = max(registro.get(hora, 0), antes, self._en_espera(clave))
-
-    def _encolar_tramo(self, clave, identificador, instante):
-        antes = self._en_espera(clave)
-        super()._encolar_tramo(clave, identificador, instante)
-        self._anotar(clave, antes)
-
-    def _despachar(self, clave, carga):
-        antes = self._en_espera(clave)
-        super()._despachar(clave, carga)
-        self._anotar(clave, antes)
-
-    def _encolar(self, recurso, piezas_ciclo, familia, identificador, paso, lista_desde):
-        clave = (familia, paso, 1)
-        anotar = ESPERA_EN_MAQUINA.get(clave) == recurso.nombre
-        antes = self._en_espera(clave) if anotar else 0
-        super()._encolar(recurso, piezas_ciclo, familia, identificador, paso, lista_desde)
-        if anotar:
-            self._anotar(clave, antes)
-
-    def _arrancar(self, nombre):
-        claves = [c for c, maquina in ESPERA_EN_MAQUINA.items() if maquina == nombre]
-        antes = [self._en_espera(c) for c in claves]
-        super()._arrancar(nombre)
-        for clave, n in zip(claves, antes, strict=True):
-            self._anotar(clave, n)
-
-
-def cola_horaria(motor):
+def cola_horaria(resultado):
     """Serie horaria productiva de piezas en espera en ALM-ENT por familia, como texto."""
     ci, re = (int(s / 3600) for s in ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"])
     colas = {}
     for familia, tramo in COLAS.items():
         serie = [0] * int(ajuste.HORAS)
-        for h, piezas in motor.cola_hora[tramo].items():
+        for h, piezas in resultado.cola_horaria[tramo].items():
             # El vaciado de agosto se suma a la última hora productiva previa.
             h = h if h < ci else max(ci - 1, h - (re - ci))
             if h < len(serie):
@@ -144,14 +95,10 @@ def cola_horaria(motor):
 
 def trayectoria(tarea, **cambios):
     """Simula una trayectoria una vez y devuelve su fila de plazo y su cola horaria."""
-    motor = ajuste.piloto.MotorPiloto
-    ajuste.piloto.MotorPiloto = MotorConCola
     inicio = time.perf_counter()
-    try:
+    with ajuste.piloto.capturar() as corrida:
         clave, fila = plazo.simular(tarea, **cambios)
-    finally:
-        ajuste.piloto.MotorPiloto = motor
-    colas = cola_horaria(MotorConCola.ultimo)
+    colas = cola_horaria(corrida["resultado"])
     return clave, fila, {"duracion_s": time.perf_counter() - inicio, "cola_horaria_piezas": colas}
 
 
@@ -234,7 +181,7 @@ def margen_criterio(fines, takt, pausa_s, vaciado_h, cortes):
     for familia, liberaciones in fines.items():
         entradas = []
         for k in range(len(liberaciones)):
-            t = ajuste.piloto.instante_con_cortes(k * takt, cortes)
+            t = instante_con_cortes(k * takt, cortes)
             entradas.append(ajuste.horas_de_presencia(t + (fin - inicio if t >= inicio else 0.0), pausa_s, vaciado_h))
         salidas = [ajuste.horas_de_presencia(t, pausa_s, vaciado_h) for t in liberaciones]
         retrasos = sorted(s - e for s, e in zip(salidas, entradas, strict=True))
@@ -268,22 +215,11 @@ def con_desabastecimiento(tarea, *diseno, **cambios):
     reparto, semilla, bajas, jornadas_horas = tarea
     cortes = tuple((jornada * 24 * 3600.0, horas * 3600.0) for jornada, horas in jornadas_horas)
     suministro = dict.fromkeys(("CUL", "TAP", "CIG"), _con_desplazamiento(cortes)) if cortes else None
-    correr, capturado = ajuste.piloto._correr, {}
-
-    def espiar(entradas, *args, **kwargs):
-        resultado = correr(entradas, *args, interrupcion_suministro=suministro, **kwargs)
-        capturado.update(fines=resultado[1], takt=entradas[2], pausa=kwargs["pausa_calendario"])
-        return resultado
-
-    motor = ajuste.piloto.MotorPiloto
-    ajuste.piloto._correr, ajuste.piloto.MotorPiloto = espiar, MotorConCola
-    try:
+    with ajuste.piloto.capturar(interrupcion_suministro=suministro) as corrida:
         clave, fila = plazo.simular((reparto, semilla, bajas, False), *diseno, **cambios)
-    finally:
-        ajuste.piloto._correr, ajuste.piloto.MotorPiloto = correr, motor
-    pausa, vaciado = capturado["pausa"], fila["vaciado_agosto_h"]
-    pareado = margen_criterio(capturado["fines"], capturado["takt"], pausa, vaciado, cortes)
-    por_pieza = margen_por_pieza(MotorConCola.ultimo._salidas_piezas, pausa, vaciado)
+    pausa, vaciado = corrida["pausa"], fila["vaciado_agosto_h"]
+    pareado = margen_criterio(corrida["fines"], corrida["takt"], pausa, vaciado, cortes)
+    por_pieza = margen_por_pieza(corrida["resultado"].salidas_piezas, pausa, vaciado)
     return f"{clave}{clave_cortes(jornadas_horas)}", {
         "cortes": [list(c) for c in jornadas_horas],
         "horas_perdidas_h": sum(h for _, h in jornadas_horas),

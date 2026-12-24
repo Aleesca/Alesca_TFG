@@ -177,13 +177,14 @@ piezas distintas.
 El [dimensionado de plantilla](dimensionado-plantilla.md) reúne las cargas
 manuales calculables, los bloques sin datos suficientes y el contrato de fases
 de atención. El ensayo sintético comprueba la contención de operarios en un
-prototipo separado. [MotorPersonal](../scripts/simulacion/simulacion_estocastica/personal_planta.py)
-ejecuta fases ordenadas con grupos de operarios sobre el motor determinista, y
-la cobertura continua `H-RES-01` reserva personal durante todo el ciclo. El
-personal directo de producción (fases del catálogo, grupos dedicados o
-polivalentes, interrupción y reanudación `preempt-resume` ante averías y
-esperas separadas de `sobre_recurso`) está integrado en el
-[motor estocástico](../scripts/simulacion/simulacion_estocastica/motor.py), en
+prototipo separado. Todas las corridas de planta usan un único
+[motor en C++](../src/simulador/motor.py); la determinista es el mismo motor sin
+azar. La cobertura continua `H-RES-01`
+([personal_planta.py](../scripts/simulacion/simulacion_estocastica/personal_planta.py))
+reserva personal durante todo el ciclo. El personal directo de producción (fases
+del catálogo, grupos dedicados o polivalentes, interrupción y reanudación
+`preempt-resume` ante averías y esperas separadas de `sobre_recurso`) está en el
+motor y lo usan
 [experimentos.py](../scripts/simulacion/simulacion_estocastica/experimentos.py) y en
 [campana.py](../scripts/simulacion/simulacion_estocastica/campana.py). Sus resultados
 se guardan en `data/fabricacion/resultados/contraste-personal-estocastico.json`
@@ -192,12 +193,12 @@ y su lectura está en
 El [piloto integrado por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
 incorpora la cobertura operativa por turno al flujo de las tres familias.
 
-Python es la plataforma principal del modelo reproducible. Simio queda como
+El motor de eventos está en C++ y el resto del modelo reproducible, en Python. Simio queda como
 ampliación opcional para contraste o visualización si está disponible y aporta
 valor. El diseño en Python combina objetos para entidades con identidad
 y estado y contratos de datos para entradas, escenarios y
-resultados. Los motores actuales usan `heapq` de la biblioteca estándar y el
-muestreo usa NumPy; las versiones del entorno reproducible están en
+resultados. El motor solo usa la biblioteca estándar de C++ y toma de NumPy los
+números aleatorios; las versiones del entorno reproducible están en
 [uv.lock](../uv.lock). La elección de herramientas para ampliar el modelo sigue
 abierta.
 

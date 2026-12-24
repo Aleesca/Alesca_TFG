@@ -6,10 +6,11 @@ import argparse
 import json
 import math
 import re
-from bisect import bisect_left, bisect_right
-from collections import Counter, defaultdict, deque
+from bisect import bisect_right
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict, dataclass, replace
+from contextlib import contextmanager
+from dataclasses import asdict, replace
 from functools import partial
 from itertools import pairwise
 
@@ -31,19 +32,19 @@ from contrastar_manutencion_comercial_iu import (
     ENFRIAMIENTO_BASE_S,
     TOLERANCIA_BANDA_PIEZAS,
 )
-from motor_manutencion import MotorManutencion, Tramo, subir_pico
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import (
-    MAX_EVENTOS,
-    MAX_PIEZAS,
-    MAX_REPLICAS,
-    RELOJ_OPERATIVO,
-    FalloExplicito,
-    Politica,
-)
-from simulacion_estocastica.motor import AVERIADA
+from simulacion_estocastica.escenarios import MAX_EVENTOS, MAX_PIEZAS, MAX_REPLICAS
 from simulacion_estocastica.muestreo import flujos
 from simulacion_estocastica.resultados import estimar
+from simulador.motor import (
+    Auditoria,
+    FalloExplicito,
+    Politica,
+    RetornoCalidad,
+    Tramo,
+    aplicar_pausa,
+    simular,
+)
 from simular_cobertura_turno_u45 import (
     CONTRASTE_MANUT,
     ENCAJE_COMERCIAL,
@@ -76,1079 +77,13 @@ COLA_MAX_ABIERTAS = {
 }
 
 
-@dataclass(frozen=True)
-class Auditoria:
-    """Frecuencia y duraciones del ensayo en equipo y con atención técnica."""
-
-    equipo: str
-    cada: int
-    equipo_s: float
-    tecnico_s: float
-
-
-@dataclass(frozen=True)
-class RetornoCalidad:
-    """Regla de retorno y segunda pasada en ruta sin duplicar la reserva estadística."""
-
-    familia: str
-    paso_deteccion: int
-    paso_destino: int
-    cada: int
-    cuarentena_s: float
-    tiempo_extra_s: float = 0.0
-    por_lote: bool = False
-
-
-# Orden en que cada petición de mantenimiento prueba los técnicos libres. ``cualquiera``
-# empieza por ``elec``: con reparto mecánico del 100 % queda ocioso frente a las averías
-# y ``poli`` respalda a ``mec``.
-ORDEN_TECNICOS = {
-    "mec": ("mec", "poli"),
-    "elec": ("elec", "poli"),
-    "cualquiera": ("elec", "mec", "poli"),
-    "bloque_preventivo": ("poli", "mec", "elec"),
-}
 ROL_TECNICO = {
-    "mec": "mant_mecanico",
-    "elec": "mant_electrico_cnc",
-    "poli": "mant_polivalente",
+    "mant_mecanico": "mec",
+    "mant_electrico_cnc": "elec",
+    "mant_polivalente": "poli",
 }
 # Nodos cuya ocupación se mide aunque no tengan capacidad limitada.
 NODOS_CULATA = {"CUL-01-BRUTO:entrada", "CUL-01-CIERRES:salida", "CUL-02:salida"}
-LUGARES_WIP = (
-    "formando",
-    "cola_recurso",
-    "en_maquina_ocupada",
-    "en_maquina_bloqueada",
-    "en_maquina_averiada",
-    "cola_transporte",
-    "en_vuelo",
-)
-LUGAR_EN_MAQUINA = {
-    det.OCUPADA: "en_maquina_ocupada",
-    det.BLOQUEADA: "en_maquina_bloqueada",
-    AVERIADA: "en_maquina_averiada",
-}
-
-
-class MotorPiloto(MotorManutencion):
-    """Extiende la manutención comercial con turnos, mantenimiento, laboratorio y calidad."""
-
-    def __init__(
-        self,
-        *args,
-        desplazamientos,
-        auditorias,
-        retencion_max=None,
-        agrupacion_traslado_lab=1,
-        tiempo_traslado_grupo_lab_s=0.0,
-        atencion_cierre_lab_s=0.0,
-        calibracion_cmm_cada_s=None,
-        calibracion_cmm_duracion_s=0.0,
-        averia_cmm_inicio_s=None,
-        averia_cmm_duracion_s=0.0,
-        tasa_repeticion_lab=0.0,
-        retornos_calidad=(),
-        desecho_cada=None,
-        recarga_flota_pct=None,
-        duracion_recarga_s=600.0,
-        interrupcion_suministro=None,
-        pausa_calendario=None,
-        rng_lab=None,
-        cobertura_mantenimiento=None,
-        bajas_turnos=(),
-        paradas_fijadas=(),
-        **kwargs,
-    ):
-        """Prepara el calendario, el estado del laboratorio, retenciones y calidad."""
-        super().__init__(*args, registrar_traza=False, **kwargs)
-        # Calendario, suministro y flota.
-        self.interrupcion_suministro = dict(interrupcion_suministro or {})
-        for cortes in self.interrupcion_suministro.values():
-            if list(cortes) != sorted(cortes):
-                raise ValueError("Los cortes de suministro deben ir ordenados por inicio")
-        # Intervalo de cierre en el que la planta se vacía y no admite piezas.
-        self.pausa_calendario = pausa_calendario
-        self._en_pausa = False
-        self._total_pre_pausa = Counter()
-        self.fin_vaciado_pausa_s = self.fin_vaciado_s = None
-        self.recarga_flota_pct = dict(recarga_flota_pct or {})
-        self.duracion_recarga_s = duracion_recarga_s
-        self._trabajo_desde_recarga = dict.fromkeys(self.flota, 0.0)
-        self.recargas_flota = Counter()
-        self.tiempo_recarga_flota_s = Counter()
-
-        # Personal: ausencias, posición de cada persona y relevos.
-        self.bajas_turnos = bajas_turnos
-        self.bajas = {}
-        self.presentes = self.dotacion
-        self.desplazamientos = desplazamientos
-        self._viaje_hacia = {
-            destino: {o: self._tiempo_viaje(o, destino) for o in self.recursos}
-            for destino in self.recursos
-        }
-        self._ubic_grupo = {g: [None] * n for g, n in self.dotacion.items()}
-        self._entrante_grupo = {}
-        self.solape_activo = False
-        self.relevos = 0
-        self.caminata_s = 0.0
-        self.caminata_por_grupo = Counter()
-
-        # Mantenimiento. ``paradas_fijadas`` son ``(recurso, unidad, inicio_s,
-        # duracion_s[, preventivo])`` añadidas a las averías de la ley.
-        self.cobertura_mantenimiento = dict(cobertura_mantenimiento or {})
-        self._rng_mant = np.random.default_rng(
-            self.cobertura_mantenimiento.get("semilla_mant", SEMILLA + 91)
-        )
-        self._mant_libres = dict(self.cobertura_mantenimiento.get("especialidades", {}))
-        self._mant_correctivos = deque()
-        self._mant_preventivos = deque()
-        self._mant_bloques = deque()
-        self._fin_preventivo_s = self._calcular_fin_preventivo()
-        self.preventivo_ejecutado_s = 0.0
-        self.fallos_por_especialidad = Counter()
-        self.espera_mant_por_especialidad_s = Counter()
-        self.fin_reparaciones = []
-        self.paradas_fijadas = paradas_fijadas
-        self.paradas_hechas = []
-        self._parada_activa = {}
-        self._paradas_en_espera = defaultdict(deque)
-
-        # Laboratorio.
-        self.auditorias = auditorias
-        self.agrupacion_traslado_lab = agrupacion_traslado_lab
-        self.tiempo_traslado_grupo_lab_s = tiempo_traslado_grupo_lab_s
-        self.atencion_cierre_lab_s = atencion_cierre_lab_s
-        self.calibracion_cmm_cada_s = calibracion_cmm_cada_s
-        self.calibracion_cmm_duracion_s = calibracion_cmm_duracion_s
-        self.averia_cmm_inicio_s = averia_cmm_inicio_s
-        self.averia_cmm_duracion_s = averia_cmm_duracion_s
-        self.tasa_repeticion_lab = tasa_repeticion_lab
-        self.rng_lab = rng_lab or np.random.default_rng(SEMILLA + 77)
-        self.equipos_lab = set()
-        self.tecnico_ocupado = False
-        self.cola_lab = []
-        self._lab_por_equipo = Counter()
-        self.bolsa_traslado_lab = []
-        self.traslados_lab_en_curso = 0
-        self.viajes_lab = 0
-        self.traslado_lab_s = 0.0
-        self.espera_agrupacion_lab_s = []
-        self.espera_lab_s = []
-        self.tiempo_liberacion_lote_s = []
-        self.ocupacion_equipo_lab_s = Counter()
-        self.trabajo_tecnico_lab_s = 0.0
-        self.calibraciones_cmm = 0
-        self._cmm_calibraciones_pendientes = 0
-        self._cmm_averia_pendiente = 0.0
-        self.conteo_auditorias = Counter()
-        self.lotes_inicio_s = {}
-        self.lotes_en_ensayo = {}
-        self.lotes_repetidos = set()
-
-        # Retención de fin de línea a la espera de auditoría.
-        self.retencion_max = dict(retencion_max or {})
-        self.auditorias_pendientes = defaultdict(set)
-        self.retenidas = set()
-        self._retenidas_por_familia = Counter()
-        self._bloqueos_retencion = []
-        self.bloqueos_retencion_eventos = Counter()
-        self.bloqueo_retencion_s = dict.fromkeys(det.FAMILIAS, 0.0)
-
-        # Calidad: retornos, cuarentena y desecho.
-        self.retornos_calidad = defaultdict(list)
-        for ret in retornos_calidad:
-            self.retornos_calidad[ret.familia, ret.paso_deteccion].append(ret)
-        self.conteo_calidad_puerta = Counter()
-        self.en_cuarentena = set()
-        self.cola_retrabajo = defaultdict(deque)
-        self.retrabajo_hecho = set()
-        self.retrabajos_por_puerta = Counter()
-        self.desecho_cada = dict(desecho_cada or {})
-        self._conteo_salidas_calidad = Counter()
-        self.desechadas_por_familia = Counter()
-        self.desechadas_al_corte = Counter()
-
-        # Caudales por etapa, picos y estado en los cortes.
-        self.entradas_etapa = Counter()
-        self.salidas_etapa = Counter()
-        self.liberadas_directas = Counter()
-        self.liberadas_desde_retencion = Counter()
-        self.fines_proceso = defaultdict(list)
-        self.ocupacion_culata = Counter()
-        self.pico_nodos_culata = Counter()
-        self.pico_wip = dict.fromkeys(det.FAMILIAS, 0)
-        self.pico_retencion = dict.fromkeys(det.FAMILIAS, 0)
-        self.pico_cola_recurso = Counter()
-        self.pico_cola_personal = Counter()
-        self.pico_cola_transporte = Counter()
-        self.pico_cola_mantenimiento = 0
-        self.pico_lab = 0
-        self.pico_lab_por_equipo = Counter()
-        self.pico_cuarentena = 0
-        self.cola_en_corte = {}
-
-    # Entradas, salidas y picos de las colas.
-
-    def _crear(self, familia, identificador, instante):
-        """Crea la pieza y actualiza el pico de WIP de la familia."""
-        super()._crear(familia, identificador, instante)
-        wip = self.creadas_por_familia[familia] - self.terminadas[familia]
-        subir_pico(self.pico_wip, familia, wip)
-
-    def _encolar_tramo(self, clave, identificador, instante):
-        """Encola una pieza en manutención y actualiza su pico."""
-        super()._encolar_tramo(clave, identificador, instante)
-        subir_pico(self.pico_cola_transporte, clave, len(self.colas[clave]))
-
-    def _actualizar_pico_recurso(self, nombre):
-        """Actualiza el pico de cola del recurso tras una llegada que tuvo que esperar."""
-        esperando = self.recursos[nombre].esperando()
-        if esperando:
-            subir_pico(self.pico_cola_recurso, nombre, esperando)
-
-    def _reservar(self, nodo, cantidad):
-        """Reserva plazas y sigue la ocupación de los nodos de culata."""
-        super()._reservar(nodo, cantidad)
-        if nodo in NODOS_CULATA:
-            self.ocupacion_culata[nodo] += cantidad
-            subir_pico(self.pico_nodos_culata, nodo, self.ocupacion_culata[nodo])
-
-    def _liberar(self, nodo, cantidad):
-        """Libera plazas y descuenta la ocupación de los nodos de culata."""
-        super()._liberar(nodo, cantidad)
-        if nodo in NODOS_CULATA:
-            self.ocupacion_culata[nodo] -= cantidad
-
-    def _entrar_reservado(self, familia, identificador, paso):
-        """Registra la entrada en la etapa y el pico del recurso destino."""
-        self.entradas_etapa[familia, paso] += 1
-        super()._entrar_reservado(familia, identificador, paso)
-        self._actualizar_pico_recurso(self.rutas[familia][paso].recurso)
-
-    def _entrar(self, familia, identificador, paso, lista_desde):
-        """Desvía retornos de calidad, solicita auditorías y retiene salidas."""
-        en_transporte = self._transfiriendo == (familia, paso)
-        retorno = self._retorno_de_calidad(familia, paso, (identificador,), False)
-        if retorno is not None:
-            if en_transporte:
-                self._liberar(self.cadenas[familia, paso][0].origen, 1)
-            self._poner_en_cuarentena(retorno, (identificador,))
-            return
-        pieza = (familia, identificador)
-        self._auditar(pieza, paso)
-        fin_de_ruta = paso == len(self.rutas[familia])
-        if fin_de_ruta:
-            self.fines_proceso[familia].append(self.ahora)
-            if pieza in self.auditorias_pendientes:
-                self.retenidas.add(pieza)
-                self._retenidas_por_familia[familia] += 1
-                subir_pico(
-                    self.pico_retencion, familia, self._retenidas_por_familia[familia]
-                )
-                return
-            self.liberadas_directas[familia] += 1
-            self._clasificar_salida(familia)
-        elif not en_transporte:
-            self.entradas_etapa[familia, paso] += 1
-        super()._entrar(familia, identificador, paso, lista_desde)
-        if not fin_de_ruta and not en_transporte:
-            self._actualizar_pico_recurso(self.rutas[familia][paso].recurso)
-
-    def _terminar(self, unidad):
-        """Aplica los retornos por lote y el límite de retención antes de descargar."""
-        self._pausar_reloj_operativo(unidad)
-        familia, paso, piezas, _ = unidad.trabajo
-        ids = [identificador for identificador, _ in piezas]
-        retorno = self._retorno_de_calidad(familia, paso + 1, ids, True)
-        if retorno is not None:
-            self._poner_en_cuarentena(retorno, ids)
-            self.salidas_etapa[familia, paso] += len(ids)
-            unidad.trabajo = None
-            self._soltar_unidad(unidad)
-            self._arrancar(unidad.recurso.nombre)
-            return
-        if paso + 1 == len(self.rutas[familia]) and not self._cabe_retencion(
-            familia, ids
-        ):
-            unidad.estado = det.BLOQUEADA
-            unidad.bloqueo_desde = self.ahora
-            self._bloqueos_retencion.append(unidad)
-            self.bloqueos_retencion_eventos[familia] += 1
-            return
-        super()._terminar(unidad)
-        if unidad.estado != det.BLOQUEADA:
-            self.salidas_etapa[familia, paso] += len(ids)
-
-    def _tiempo_retornar_extra(self, tramo):
-        """Aplica recarga de oportunidad por umbral de trabajo sobre el grupo de flota."""
-        grupo = tramo.grupo
-        pct = self.recarga_flota_pct.get(grupo, 0.0)
-        if pct <= 0.0:
-            return 0.0
-        medios = self.flota[grupo].medios or 1
-        umbral = medios * self.duracion_recarga_s * (1.0 - pct) / pct
-        self._trabajo_desde_recarga[grupo] += (
-            tramo.recogida_s + tramo.ida_s + tramo.deposito_s + tramo.retorno_s
-        )
-        if self._trabajo_desde_recarga[grupo] < umbral:
-            return 0.0
-        self._trabajo_desde_recarga[grupo] -= umbral
-        self.recargas_flota[grupo] += 1
-        self.tiempo_recarga_flota_s[grupo] += self.duracion_recarga_s
-        return self.duracion_recarga_s
-
-    # Personal directo.
-
-    def _grupo_espacial(self, nombre):
-        """Concilia las tres bahías con la matriz publicada salvo que vengan desagregadas."""
-        if nombre in self.desplazamientos.get("distancias_entre_recursos_m", {}):
-            return nombre
-        return "centro_culata" if nombre.startswith("CUL-01-") else nombre
-
-    def _tiempo_viaje(self, origen, destino):
-        """Tiempo a pie entre dos recursos, o entre puestos si es el mismo."""
-        zona = self._grupo_espacial(destino)
-        if origen == destino:
-            intra = self.desplazamientos.get("tiempos_intra_celda_s", {})
-            en_culata = destino.startswith("CUL-01-")
-            return intra.get(zona, intra.get("centro_culata", 0.0) if en_culata else 0.0)
-        distancias = self.desplazamientos.get("distancias_entre_recursos_m", {})
-        metros = distancias.get(self._grupo_espacial(origen), {}).get(zona, 0.0)
-        return metros / VELOCIDAD_PEATON_M_S
-
-    def _solicitar(self, unidad):
-        """Registra petición de personal y actualiza su pico por grupo."""
-        super()._solicitar(unidad)
-        grupo = unidad.recurso.grupo
-        subir_pico(self.pico_cola_personal, grupo, len(self.peticiones[grupo]))
-
-    def _seleccionar_persona(self, grupo, unidad):
-        """Minimiza el viaje respetando la dotación presente en el turno."""
-        ubicaciones = self._ubic_grupo[grupo]
-        viaje_desde = self._viaje_hacia[unidad.recurso.nombre]
-        presentes = self.presentes[grupo]
-        mejor = None
-        for persona in self.libres[grupo]:
-            if persona < presentes:
-                anterior = ubicaciones[persona]
-                quieta = anterior is None or anterior is unidad
-                viaje_s = 0.0 if quieta else viaje_desde[anterior.recurso.nombre]
-                opcion = (viaje_s, persona)
-                if mejor is None or opcion < mejor:
-                    mejor = opcion
-        if mejor is None:
-            return None
-        viaje_s, persona = mejor
-        if self.solape_activo:
-            self._entrante_grupo[grupo][persona] = unidad
-        return persona, viaje_s
-
-    def _liberar_persona(self, grupo, unidad):
-        """Cierra el viaje y conserva la posición si la persona llegó al equipo."""
-        viaje_s = min(self.ahora, unidad.fase_inicio) - unidad.asignada_desde
-        self.caminata_s += viaje_s
-        self.caminata_por_grupo[grupo] += viaje_s
-        self._ubic_grupo[grupo][unidad.persona_actual] = (
-            unidad if self.ahora >= unidad.fase_inicio else None
-        )
-        super()._liberar_persona(grupo, unidad)
-
-    def _cancelar_peticion(self, grupo, unidad):
-        """Revisa la siguiente petición si una avería retira la que esperaba."""
-        super()._cancelar_peticion(grupo, unidad)
-        self._despachar_personal(grupo)
-
-    def _despertar_grupos(self):
-        """Revisa las peticiones pendientes al cambiar la disponibilidad de personal."""
-        for grupo in self.libres:
-            self._despachar_personal(grupo)
-
-    def _iniciar_solape(self):
-        """Transfiere la posición de cada puesto de trabajo al personal entrante."""
-        self.solape_activo = True
-        self._entrante_grupo = {g: list(u) for g, u in self._ubic_grupo.items()}
-        for recurso in self.recursos.values():
-            entrantes = self._entrante_grupo[recurso.grupo]
-            for unidad in recurso.parque:
-                if unidad.persona_actual is not None:
-                    entrantes[unidad.persona_actual] = unidad
-
-    def _relevar(self):
-        """Intercambia las dotaciones sin asignar dos operadores a un puesto."""
-        self.relevos += 1
-        self.solape_activo = False
-        self._ubic_grupo = self._entrante_grupo
-        self._despertar_grupos()
-
-    def _aplicar_bajas(self, comienzo):
-        """Conserva el trabajo en curso y limita las nuevas asignaciones del turno."""
-        if self._en_cierre(comienzo):
-            return  # La última dotación termina el vaciado.
-        reloj = comienzo
-        if self.pausa_calendario and comienzo >= self.pausa_calendario[1]:
-            reloj -= self.pausa_calendario[1] - self.pausa_calendario[0]
-        turno = int(reloj // TURNO_S)
-        if turno >= len(self.bajas_turnos):
-            return  # Fuera de plazo solo se termina de vaciar con el último turno.
-        bajas = self.bajas_turnos[turno]["bajas_con_polivalencia"]
-        self.presentes = {g: n - bajas.get(g, 0) for g, n in self.dotacion.items()}
-        for especialidad, rol in ROL_TECNICO.items():
-            # Un saldo negativo impide otra asignación hasta terminar la intervención.
-            self._mant_libres[especialidad] += self.bajas.get(rol, 0) - bajas.get(rol, 0)
-        self.bajas = bajas
-        self._despachar_mantenedores()
-
-    def _programar_turno(self, comienzo):
-        """Programa los hitos del relevo y el mantenimiento preventivo del turno."""
-        self._revisar_pausa()
-        if comienzo >= max(self.ventana[1], self._fin_preventivo_s) and (
-            self.fin_vaciado_s is not None or not self.eventos
-        ):
-            return
-        if self.bajas_turnos:
-            self._aplicar_bajas(comienzo)
-        if comienzo:
-            self._relevar()
-        self._programar_preventivo(comienzo)
-        cambio = comienzo + TURNO_S
-        self.programar_hito(cambio - SOLAPE_RELEVO_S, det.CIERRE, self._iniciar_solape)
-        self.programar_hito(cambio, det.CIERRE, self._programar_turno, (cambio,))
-
-    # Mantenimiento.
-
-    def _calcular_fin_preventivo(self):
-        """Reloj hasta el que se programa preventivo.
-
-        Por defecto termina con las admisiones. Con ``preventivo_hasta_h``
-        sigue hasta completar esas horas productivas, sin contar la pausa.
-        """
-        horas = self.cobertura_mantenimiento.get("preventivo_hasta_h")
-        if horas is None:
-            return self.ventana[1]
-        fin = horas * 3600.0
-        if self.pausa_calendario is not None and fin > self.pausa_calendario[0]:
-            fin += self.pausa_calendario[1] - self.pausa_calendario[0]
-        return fin
-
-    def _programar_preventivo(self, comienzo):
-        """Reparte los bloques preventivos del turno, salvo durante la pausa."""
-        horas_lv = self.cobertura_mantenimiento.get("preventivo_lv_h", 0.0)
-        if horas_lv <= 0.0 or self._en_cierre(comienzo):
-            return
-        horas_anuales = self.cobertura_mantenimiento.get("horas_anuales", HORAS_ANUALES)
-        bloques = self.cobertura_mantenimiento.get("bloques_turno", 4)
-        duracion_s = horas_lv * 3600.0 / ((horas_anuales / 8.0) * bloques)
-        for j in range(bloques):
-            instante = comienzo + (j + 0.5) * (TURNO_S / bloques)
-            if instante < self._fin_preventivo_s:
-                self.programar_hito(
-                    instante, det.CIERRE, self._encolar_preventivo, (duracion_s,), j
-                )
-
-    def _encolar_preventivo(self, duracion_s):
-        """Encola un bloque preventivo en turno L-V sin desplazar correctivos urgentes."""
-        self._mant_bloques.append(duracion_s)
-        self._despachar_mantenedores()
-
-    def _fin_preventivo(self, tecnico, duracion_s):
-        """Libera al mantenedor tras un bloque preventivo y atiende colas pendientes."""
-        self._mant_libres[tecnico] += 1
-        self.preventivo_ejecutado_s += duracion_s
-        self._despachar_mantenedores()
-
-    def _elegir_tecnico_libre(self, especialidad):
-        """Devuelve el primer técnico libre compatible con la petición."""
-        return next(
-            (t for t in ORDEN_TECNICOS[especialidad] if self._mant_libres.get(t, 0) > 0),
-            None,
-        )
-
-    def _unidades_sin_tecnico(self):
-        """Cuenta las unidades paradas que esperan mantenedor."""
-        return sum(
-            map(len, (self.cola_mant, self._mant_correctivos, self._mant_preventivos))
-        )
-
-    def _pedir_mantenimiento(self, unidad):
-        """Encola la unidad por tipo de parada y especialidad, y despacha."""
-        parada = self._parada_activa.get(unidad)
-        preventivo = parada is not None and parada[2]
-        if self.cobertura_mantenimiento or preventivo:
-            unidad.espera_desde = self.ahora
-            if parada is not None:
-                unidad.mant_especialidad = "cualquiera"  # Sin sorteo: no altera las averías.
-            else:
-                reparto_mec = self.cobertura_mantenimiento.get("reparto_mec", 0.70)
-                es_mecanica = self._rng_mant.random() < reparto_mec
-                unidad.mant_especialidad = "mec" if es_mecanica else "elec"
-                self.fallos_por_especialidad[unidad.mant_especialidad] += 1
-            cola = self._mant_preventivos if preventivo else self._mant_correctivos
-            cola.append(unidad)
-            self._despachar_mantenedores()
-            en_espera = self._unidades_sin_tecnico()
-        else:
-            super()._pedir_mantenimiento(unidad)
-            en_espera = len(self.cola_mant)
-        self.pico_cola_mantenimiento = max(self.pico_cola_mantenimiento, en_espera)
-
-    def _despachar_mantenedores(self):
-        """Atiende primero correctivos compatibles y luego preventivos compartidos."""
-        if not self.cobertura_mantenimiento:
-            super()._despachar_mantenedores()
-            while (
-                self._mant_preventivos
-                and self.mantenedores_ocupados < self.politica.mantenedores
-            ):
-                self._iniciar_reparacion(self._mant_preventivos.popleft())
-            return
-        for cola in (self._mant_correctivos, self._mant_preventivos):
-            for unidad in list(cola):
-                tecnico = self._elegir_tecnico_libre(unidad.mant_especialidad)
-                if tecnico is not None:
-                    cola.remove(unidad)
-                    self._mant_libres[tecnico] -= 1
-                    unidad.mant_asignado = tecnico
-                    self._iniciar_reparacion(unidad)
-        while self._mant_bloques and (
-            tecnico := self._elegir_tecnico_libre("bloque_preventivo")
-        ):
-            duracion_s = self._mant_bloques.popleft()
-            self._mant_libres[tecnico] -= 1
-            self.programar_hito(
-                self.ahora + duracion_s,
-                det.APERTURA,
-                self._fin_preventivo,
-                (tecnico, duracion_s),
-            )
-
-    def _iniciar_reparacion(self, unidad):
-        """Imputa desplazamiento del mantenedor salvo que el MTTR ya lo integre."""
-        if self.cobertura_mantenimiento and unidad.mant_especialidad is not None:
-            self.espera_mant_por_especialidad_s[unidad.mant_especialidad] += (
-                self.ahora - unidad.espera_desde
-            )
-        en_mttr = self.cobertura_mantenimiento.get("incluir_desp_en_mttr", False)
-        if unidad not in self._parada_activa and not en_mttr:
-            unidad.reparacion_prevista += self.desplazamientos[
-                "tiempo_desplazamiento_mantenedor_ida_vuelta_s"
-            ]
-        super()._iniciar_reparacion(unidad)
-
-    def _fin_reparacion(self, unidad, duracion_rep):
-        """Libera la especialidad asignada y anota la reincorporación efectiva."""
-        if unidad.mant_asignado is not None:
-            self._mant_libres[unidad.mant_asignado] += 1
-            unidad.mant_asignado = None
-        self.fin_reparaciones.append(self.ahora)
-        if self._paradas_en_espera.get(unidad):
-            self._encadenar_parada(unidad, duracion_rep)
-            return
-        super()._fin_reparacion(unidad, duracion_rep)
-        self._anotar_parada(unidad, duracion_rep)
-
-    def _anotar_parada(self, unidad, duracion_rep):
-        """Cierra la parada fijada activa: ``(recurso, unidad, pedida_s, fin_s, duracion_s)``."""
-        parada = self._parada_activa.pop(unidad, None)
-        if parada is not None:
-            self.paradas_hechas.append(
-                (
-                    unidad.recurso.nombre,
-                    unidad.indice,
-                    parada[0],
-                    self.ahora,
-                    duracion_rep,
-                )
-            )
-
-    def _encadenar_parada(self, unidad, duracion_rep):
-        """Pasa a la siguiente parada fijada sin reanudar ni cargar la máquina entre ambas."""
-        self.mantenedores_ocupados -= 1
-        self._imputar_reparacion(unidad, duracion_rep)
-        ley = self._ley_de(unidad.recurso)
-        if ley is not None and ley.reloj == RELOJ_OPERATIVO:
-            self._preparar_fallo_operativo(unidad)
-        self._anotar_parada(unidad, duracion_rep)
-        self._despachar_mantenedores()
-        # La unidad sigue averiada: conserva su pieza interrumpida y el reloj ya preparado.
-        pedida_s, duracion_s, preventivo = self._paradas_en_espera[unidad].popleft()
-        self._activar_parada(unidad, pedida_s, preventivo)
-        unidad.reparacion_prevista = duracion_s
-        self._pedir_mantenimiento(unidad)
-
-    def _activar_parada(self, unidad, pedida_s, preventivo):
-        """Guarda la parada en curso y la avería ya sorteada que debe sobrevivirla."""
-        reloj = (unidad.ttf_operativo_restante, unidad.reparacion_siguiente)
-        self._parada_activa[unidad] = (pedida_s, reloj, preventivo)
-
-    def _parar(self, unidad, duracion_s, preventivo=False):
-        """Para una unidad ``duracion_s`` desde que tiene técnico; si ya está averiada, después."""
-        if (
-            unidad in self._parada_activa
-            or unidad.estado == AVERIADA
-            or unidad.fallo_al_soltar
-        ):
-            self._paradas_en_espera[unidad].append((self.ahora, duracion_s, preventivo))
-            return
-        self._pausar_reloj_operativo(unidad)
-        self._activar_parada(unidad, self.ahora, preventivo)
-        self._fallar(unidad, duracion_s)
-        # No es una avería de la ley: no cuenta como fallo ni consume su tope.
-        unidad.cuenta_fallos -= 1
-        self.fallos -= 1
-        self.fallos_por_recurso[unidad.recurso.nombre] -= 1
-
-    def _preparar_fallo_operativo(self, unidad):
-        """Tras una parada fijada conserva la avería ya sorteada, sin extraer otra."""
-        parada = self._parada_activa.get(unidad)
-        if parada is None:
-            super()._preparar_fallo_operativo(unidad)
-        else:
-            self._fijar_fallo_operativo(unidad, *parada[1])
-
-    # Laboratorio y retención.
-
-    def _auditar(self, pieza, paso):
-        """Asigna la pieza a los lotes de auditoría de su etapa y toma la muestra del primero."""
-        familia, _ = pieza
-        for auditoria in self.auditorias.get((familia, paso), ()):
-            ordinal, resto = divmod(
-                self.conteo_auditorias[familia, auditoria], auditoria.cada
-            )
-            self.conteo_auditorias[familia, auditoria] += 1
-            lote = (familia, auditoria, ordinal)
-            if resto == 0:
-                self.lotes_inicio_s[lote] = self.ahora
-                self.lotes_en_ensayo[lote] = set()
-                if self.agrupacion_traslado_lab > 1 or self.tiempo_traslado_grupo_lab_s:
-                    self.bolsa_traslado_lab.append((self.ahora, lote))
-                    self._despachar_traslado_lab()
-                else:
-                    self._encolar_lab(lote)
-            # El resto del lote comparte el resultado mientras dure el ensayo.
-            if lote in self.lotes_en_ensayo:
-                self.lotes_en_ensayo[lote].add(pieza)
-                self.auditorias_pendientes[pieza].add(lote)
-
-    def _despachar_traslado_lab(self, *, forzar=False):
-        """Agrupa muestras en bolsa de traslado y programa el viaje hacia SUP-03."""
-        tam = self.agrupacion_traslado_lab
-        while len(self.bolsa_traslado_lab) >= tam or (
-            forzar and self.bolsa_traslado_lab
-        ):
-            muestras = self.bolsa_traslado_lab[:tam]
-            del self.bolsa_traslado_lab[:tam]
-            self.espera_agrupacion_lab_s += [self.ahora - t for t, _ in muestras]
-            self.viajes_lab += 1
-            self.traslado_lab_s += self.tiempo_traslado_grupo_lab_s
-            self.traslados_lab_en_curso += 1
-            if self.tiempo_traslado_grupo_lab_s > 0.0:
-                self.programar_hito(
-                    self.ahora + self.tiempo_traslado_grupo_lab_s,
-                    det.LLEGADA,
-                    self._entregar_muestras,
-                    (muestras,),
-                )
-            else:
-                self._entregar_muestras(muestras)
-
-    def _entregar_muestras(self, muestras):
-        """Pasa a la cola del laboratorio las muestras de un traslado."""
-        self.traslados_lab_en_curso -= 1
-        for _, lote in muestras:
-            self._encolar_lab(lote)
-
-    def _encolar_lab(self, lote):
-        """Encola una muestra de laboratorio y actualiza los picos."""
-        self.cola_lab.append((self.ahora, lote))
-        self.pico_lab = max(self.pico_lab, len(self.cola_lab))
-        equipo = lote[1].equipo
-        self._lab_por_equipo[equipo] += 1
-        subir_pico(self.pico_lab_por_equipo, equipo, self._lab_por_equipo[equipo])
-
-    def _pedir_calibracion_cmm(self):
-        """Deja pendiente una calibración de la CMM."""
-        self._cmm_calibraciones_pendientes += 1
-
-    def _averiar_cmm(self):
-        """Deja pendiente la avería fijada de la CMM."""
-        self._cmm_averia_pendiente += self.averia_cmm_duracion_s
-
-    def _despachar_lab(self):
-        """Asigna al técnico incidencias CMM o la petición más antigua con equipo libre."""
-        if "CMM" not in self.equipos_lab:
-            if self._cmm_averia_pendiente > 0.0:
-                self._detener_cmm(self._cmm_averia_pendiente)
-                self._cmm_averia_pendiente = 0.0
-                return
-            if self._cmm_calibraciones_pendientes:
-                self._cmm_calibraciones_pendientes -= 1
-                self.calibraciones_cmm += 1
-                self.trabajo_tecnico_lab_s += self.calibracion_cmm_duracion_s
-                self._detener_cmm(self.calibracion_cmm_duracion_s)
-                return
-        peticion = next(
-            (p for p in self.cola_lab if p[1][1].equipo not in self.equipos_lab), None
-        )
-        if peticion is None:
-            return
-        self.cola_lab.remove(peticion)
-        solicitud, lote = peticion
-        familia, auditoria, ordinal = lote
-        self._lab_por_equipo[auditoria.equipo] -= 1
-        self.tecnico_ocupado = True
-        self.equipos_lab.add(auditoria.equipo)
-        self.espera_lab_s.append(self.ahora - solicitud)
-        atencion_s = max(0.0, auditoria.tecnico_s - self.atencion_cierre_lab_s)
-        self.trabajo_tecnico_lab_s += atencion_s
-        prioridad = (det.RANGO_FAMILIA[familia], ordinal, 0)
-        fin_atencion = self.ahora + atencion_s
-        fin_ensayo = self.ahora + auditoria.equipo_s + self.atencion_cierre_lab_s
-        self.programar(fin_atencion, det.FIN, prioridad, self._fin_atencion_lab)
-        self.programar(fin_ensayo, det.FIN, prioridad, self._fin_ensayo_lab, lote)
-
-    def _detener_cmm(self, duracion_s):
-        """Ocupa la CMM y al técnico con una avería o una calibración."""
-        self.tecnico_ocupado = True
-        self.equipos_lab.add("CMM")
-        self.ocupacion_equipo_lab_s["CMM"] += duracion_s
-        self.programar_hito(self.ahora + duracion_s, det.FIN, self._reponer_cmm)
-
-    def _reponer_cmm(self):
-        """Devuelve la CMM y su técnico al servicio."""
-        self.equipos_lab.remove("CMM")
-        self.tecnico_ocupado = False
-
-    def _fin_atencion_lab(self):
-        """Libera al técnico para que atienda a otro equipo."""
-        self.tecnico_ocupado = False
-
-    def _fin_ensayo_lab(self, lote):
-        """Libera el equipo y las piezas cuyo último ensayo acaba con conformidad."""
-        familia, auditoria, _ = lote
-        self.equipos_lab.remove(auditoria.equipo)
-        self.ocupacion_equipo_lab_s[auditoria.equipo] += auditoria.equipo_s
-        self.trabajo_tecnico_lab_s += self.atencion_cierre_lab_s
-        if (
-            auditoria.equipo == "CMM"
-            and self.tasa_repeticion_lab > 0.0
-            and lote not in self.lotes_repetidos
-            and self.rng_lab.random() < self.tasa_repeticion_lab
-        ):
-            self.lotes_repetidos.add(lote)
-            self._encolar_lab(lote)
-            return
-        self.tiempo_liberacion_lote_s.append(self.ahora - self.lotes_inicio_s.pop(lote))
-        for pieza in sorted(self.lotes_en_ensayo.pop(lote)):
-            self.auditorias_pendientes[pieza].remove(lote)
-            if self.auditorias_pendientes[pieza]:
-                continue
-            del self.auditorias_pendientes[pieza]
-            if pieza in self.retenidas:
-                self.retenidas.remove(pieza)
-                self._retenidas_por_familia[familia] -= 1
-                self.liberadas_desde_retencion[familia] += 1
-                self._clasificar_salida(familia)
-                super()._entrar(*pieza, len(self.rutas[familia]), self.ahora)
-        self._soltar_bloqueos_retencion(familia)
-
-    def _cabe_retencion(self, familia, ids):
-        """Incluye las auditorías que se crean al descargar la última máquina."""
-        limite = self.retencion_max.get(familia)
-        if limite is None:
-            return True
-        finales = self.auditorias.get((familia, len(self.rutas[familia])), ())
-
-        def quedara_retenida(posicion, identificador):
-            if (familia, identificador) in self.auditorias_pendientes:
-                return True
-            for auditoria in finales:
-                contador = self.conteo_auditorias[familia, auditoria]
-                ordinal = (contador + posicion) // auditoria.cada
-                abre_lote = ordinal * auditoria.cada >= contador
-                if abre_lote or (familia, auditoria, ordinal) in self.lotes_en_ensayo:
-                    return True
-            return False
-
-        nuevas = sum(quedara_retenida(i, ident) for i, ident in enumerate(ids))
-        return self._retenidas_por_familia[familia] + nuevas <= limite
-
-    def _soltar_bloqueos_retencion(self, familia):
-        """Desbloquea puestos finales detenidos si se liberó espacio en retención."""
-        for unidad in list(self._bloqueos_retencion):
-            bloqueada, _, piezas, _ = unidad.trabajo
-            if bloqueada == familia and self._cabe_retencion(
-                familia, [identificador for identificador, _ in piezas]
-            ):
-                self._bloqueos_retencion.remove(unidad)
-                self.bloqueo_retencion_s[familia] += self._desbloquear(unidad)
-
-    # Calidad.
-
-    def _retorno_de_calidad(self, familia, paso, ids, por_lote):
-        """Cuenta la pieza o el lote en su puerta y devuelve la regla que lo hace volver."""
-        for retorno in self.retornos_calidad.get((familia, paso), ()):
-            if retorno.por_lote != por_lote or any(
-                (familia, i, paso) in self.retrabajo_hecho for i in ids
-            ):
-                continue
-            self.conteo_calidad_puerta[familia, paso] += 1
-            if self.conteo_calidad_puerta[familia, paso] % retorno.cada == 0:
-                return retorno
-        return None
-
-    def _poner_en_cuarentena(self, retorno, ids):
-        """Aparta las piezas y programa su reingreso en el paso de destino."""
-        familia, paso = retorno.familia, retorno.paso_deteccion
-        self.retrabajo_hecho.update((familia, i, paso) for i in ids)
-        self.en_cuarentena.update((familia, i) for i in ids)
-        self.pico_cuarentena = max(self.pico_cuarentena, len(self.en_cuarentena))
-        sufijo = "(lote)" if retorno.por_lote else ""
-        puerta = f"{familia}:{paso}->{retorno.paso_destino}{sufijo}"
-        self.retrabajos_por_puerta[puerta] += len(ids)
-        self.programar(
-            self.ahora + (retorno.cuarentena_s + retorno.tiempo_extra_s),
-            det.LLEGADA,
-            (det.RANGO_FAMILIA[familia], ids[0], retorno.paso_destino),
-            self._salir_de_cuarentena,
-            familia,
-            retorno.paso_destino,
-            ids,
-        )
-
-    def _salir_de_cuarentena(self, familia, paso, ids):
-        """Pone las piezas a la espera de sitio en la estación de destino."""
-        self.cola_retrabajo[familia, paso].extend(ids)
-        self._despachar_retrabajos()
-
-    def _despachar_retrabajos(self):
-        """Reintroduce piezas tras cuarentena cuando la estación destino admite carga."""
-        for (familia, paso), cola in list(self.cola_retrabajo.items()):
-            recurso = self.rutas[familia][paso].recurso
-            while cola and self._admite_recurso(recurso, 1):
-                identificador = cola.popleft()
-                self._revisar_vaciado()
-                self.en_cuarentena.remove((familia, identificador))
-                self.entradas_etapa[familia, paso] += 1
-                super()._entrar(familia, identificador, paso, self.ahora)
-                self._actualizar_pico_recurso(recurso)
-            if not cola:
-                del self.cola_retrabajo[familia, paso]
-
-    def _clasificar_salida(self, familia):
-        """El balance físico incluye desechos, la entrega conforme los excluye."""
-        cada = self.desecho_cada.get(familia, 0)
-        self._conteo_salidas_calidad[familia] += 1
-        if cada and self._conteo_salidas_calidad[familia] % cada == 0:
-            self.desechadas_por_familia[familia] += 1
-            if self.ahora <= self.ventana[1]:
-                self.desechadas_al_corte[familia] += 1
-
-    # Bucle de eventos y calendario.
-
-    def _activar(self):
-        """Actualiza manutención, laboratorio y cierre de vaciado después de cada evento."""
-        if self._por_clasificar:
-            super()._activar()
-        if self.cola_retrabajo:
-            self._despachar_retrabajos()
-            if self._por_clasificar:
-                self._fijar_esperas(self._clasificar())
-        tras_ventana = self.ahora >= self.ventana[1]
-        if self.bolsa_traslado_lab and (
-            tras_ventana
-            or self._bloqueos_retencion
-            or (
-                self._en_pausa
-                and all(map(self._admitida_hasta_la_pausa, self.rutas))
-            )
-        ):
-            self._despachar_traslado_lab(forzar=True)
-        if not self.tecnico_ocupado and (
-            self.cola_lab
-            or self._cmm_averia_pendiente
-            or self._cmm_calibraciones_pendientes
-        ):
-            self._despachar_lab()
-        if (
-            self._en_pausa
-            and self.fin_vaciado_pausa_s is None
-            and self._planta_vacia()
-        ):
-            self.fin_vaciado_pausa_s = self.ahora
-        if tras_ventana and self.fin_vaciado_s is None and self._planta_vacia():
-            self.fin_vaciado_s = self.ahora
-
-    def _en_cierre(self, instante):
-        """Indica si el instante cae en la pausa de calendario."""
-        pausa = self.pausa_calendario
-        return pausa is not None and pausa[0] <= instante < pausa[1]
-
-    def _revisar_pausa(self):
-        """Al empezar o acabar la pausa rehace las familias en vaciado y sus esperas."""
-        if self._en_cierre(self.ahora) == self._en_pausa:
-            return
-        self._por_clasificar = True
-        self._en_pausa = not self._en_pausa
-        if self._en_pausa:
-            self._cerrar_agrupaciones()
-        if self.permitir_ultima_carga_parcial:
-            self._familias_completas = set(filter(self._admision_completa, self.rutas))
-        if not self._familias_completas:
-            for cola in self.colas.values():
-                self._reanudar_agrupacion(cola)
-        self._fijar_esperas(self._clasificar())
-
-    def _admitida_hasta_la_pausa(self, familia):
-        """Indica si ya entraron todas las piezas de la familia previas a la pausa."""
-        return self.creadas_por_familia[familia] >= self._total_pre_pausa[familia]
-
-    def _planta_vacia(self):
-        """Indica si no quedan piezas en curso ni medios de transporte en marcha."""
-        return self.creadas == sum(self.terminadas.values()) and not any(
-            flota.ocupados for flota in self.flota.values()
-        )
-
-    def _hay_piezas_antes(self, familia, paso, indice=None):
-        """Las piezas en cola de retrabajo siguen en cuarentena hasta su reentrada."""
-        return super()._hay_piezas_antes(familia, paso, indice) or any(
-            f == familia for f, _ in self.en_cuarentena
-        )
-
-    def _objetivo_llegadas_actual(self, familia):
-        """Considera la meta pre-agosto durante el vaciado del cierre de agosto."""
-        if self._en_pausa:
-            return self._total_pre_pausa[familia]
-        return super()._objetivo_llegadas_actual(familia)
-
-    def _instante_llegada(self, llegada, ordinal):
-        """Aplica los cortes de suministro y después la pausa de calendario."""
-        cortes = self.interrupcion_suministro.get(llegada.familia, ())
-        instante = super()._instante_llegada(llegada, ordinal)
-        return _aplicar_pausa(
-            instante_con_cortes(instante, cortes), self.pausa_calendario
-        )
-
-    def correr(self, llegadas, *args, **kwargs):
-        """Inicia calendario, incidencias CMM y bucle de eventos."""
-        fin = self.ventana[1]
-        if self.pausa_calendario is not None:
-            for llegada in llegadas:
-                # Los cortes pueden agrupar llegadas, pero conservan su orden.
-                self._total_pre_pausa[llegada.familia] += bisect_left(
-                    range(llegada.piezas),
-                    self.pausa_calendario[0],
-                    key=partial(self._instante_llegada, llegada),
-                )
-        self._programar_turno(0)
-        for nombre, indice, inicio_s, *detalle in self.paradas_fijadas:
-            unidad = self.recursos[nombre].parque[indice]
-            self.programar_hito(
-                inicio_s, det.CIERRE, self._parar, (unidad, *detalle), indice
-            )
-        # Dentro de la ventana, un relevo que coincide con la pausa ya la revisa. Tras
-        # el cierre no se garantiza que se programe el turno de reapertura.
-        hitos = [
-            hito
-            for hito in self.pausa_calendario or ()
-            if hito < self.horizonte_s
-            and hito != fin
-            and not (0 < hito < fin and hito % TURNO_S == 0)
-        ]
-        for hito in (*hitos, fin):
-            self.programar_hito(hito, det.CIERRE, self._revisar_pausa)
-        if self.calibracion_cmm_cada_s and self.calibracion_cmm_duracion_s > 0:
-            instante = self.calibracion_cmm_cada_s
-            while instante < fin:
-                self.programar_hito(instante, det.CIERRE, self._pedir_calibracion_cmm)
-                instante += self.calibracion_cmm_cada_s
-        if self.averia_cmm_inicio_s is not None:
-            self.programar_hito(self.averia_cmm_inicio_s, det.CIERRE, self._averiar_cmm)
-        return super().correr(llegadas, *args, **kwargs)
-
-    # Balance de material y cortes.
-
-    def _existencias(self):
-        """Recorre el material en recursos y traslados: ``(familia, paso, lugar, ids)``."""
-        for (familia, paso), ids in self.en_vuelo.items():
-            yield familia, paso, "en_vuelo", ids
-        for recurso in self.recursos.values():
-            grupos = [(*c, "formando", lote) for c, lote in recurso.formando.items()]
-            grupos += [(f, p, "cola_recurso", lote) for f, p, lote in recurso.cola]
-            grupos += [
-                (*u.trabajo[:2], LUGAR_EN_MAQUINA[u.estado], u.trabajo[2])
-                for u in recurso.parque
-                if u.trabajo is not None
-            ]
-            for familia, paso, lugar, lote in grupos:
-                yield familia, paso, lugar, [identificador for identificador, _ in lote]
-
-    def _conservacion(self):
-        """Concilia identidades físicas por familia, incluidas retenidas y cuarentena."""
-        presentes = Counter([*self.en_transito, *self.retenidas, *self.en_cuarentena])
-        for familia, _, _, ids in self._existencias():
-            presentes.update((familia, identificador) for identificador in ids)
-        if any(
-            n != 1 or self.piezas[pieza]["fin"] is not None
-            for pieza, n in presentes.items()
-        ):
-            raise RuntimeError(
-                "Pieza duplicada o contabilizada a la vez como salida y WIP"
-            )
-        por_familia = Counter(familia for familia, _ in presentes)
-        for familia, n in self.creadas_por_familia.items():
-            if por_familia[familia] + self.terminadas[familia] != n:
-                raise RuntimeError(f"Balance físico incumplido en {familia}")
-        self._comprobar_nodos()
-
-    def _resumen_wip_etapas(self):
-        """Descompone las existencias en curso y caudales acumulados por familia y etapa."""
-        wip = Counter()
-        for familia, paso, lugar, ids in self._existencias():
-            wip[familia, paso, lugar] += len(ids)
-        for (familia, paso, _), cola in self.colas.items():
-            wip[familia, paso, "cola_transporte"] += len(cola)
-            wip[familia, paso, "en_vuelo"] += cola.en_viaje
-        en_cuarentena = Counter(familia for familia, _ in self.en_cuarentena)
-        return {
-            familia: {
-                "etapas": [
-                    {
-                        "paso": paso + 1,
-                        "recurso": definicion.recurso,
-                        "entradas": self.entradas_etapa[familia, paso],
-                        "salidas": self.salidas_etapa[familia, paso],
-                        **{lugar: wip[familia, paso, lugar] for lugar in LUGARES_WIP},
-                        "wip_total": sum(
-                            wip[familia, paso, lugar] for lugar in LUGARES_WIP
-                        ),
-                    }
-                    for paso, definicion in enumerate(ruta)
-                ],
-                "retenidas_fin_linea": self._retenidas_por_familia[familia],
-                "liberadas_directas": self.liberadas_directas[familia],
-                "liberadas_retencion": self.liberadas_desde_retencion[familia],
-                "cuarentena": en_cuarentena[familia],
-            }
-            for familia, ruta in self.rutas.items()
-        }
-
-    def _capturar_corte(self, instante_s):
-        """Concilia el material y registra la ocupación a la izquierda del corte."""
-        self._conservacion()
-        super()._capturar_corte(instante_s)
-        self.cola_en_corte[instante_s] = {
-            "recurso": {n: recurso.esperando() for n, recurso in self.recursos.items()},
-            "personal": {g: len(cola) for g, cola in self.peticiones.items()},
-            "mantenimiento": self._unidades_sin_tecnico(),
-            "laboratorio": len(self.cola_lab),
-            "retenidas": {f: n for f, n in self._retenidas_por_familia.items() if n > 0},
-            "plazas_reservadas": {n: nodo.reservado for n, nodo in self.nodos.items()},
-            "relevos": self.relevos,
-            "wip_etapas": self._resumen_wip_etapas(),
-        }
-
-
 DESTINO_PILOTO = "data/fabricacion/resultados/piloto-integrado-u45.json"
 ENCAJE_INTRALOGISTICA = "data/fabricacion/resultados/intralogistica-automatizada-u45.json"
 RETENCION_MAX_BASE = {"CUL": 63, "TAP": 72, "CIG": 62}
@@ -1166,6 +101,11 @@ CASO_U45 = {
 }
 
 
+# Cola de ALM-ENT ante la primera máquina de cada familia, con máximo horario. La entrada de
+# TAP-01 no tiene plazas en el modelo: lo que espera ante ella sigue en ALM-ENT.
+COLAS_ALM_ENT = {("CUL", 1, 1): None, ("TAP", 1, 1): "centro_tapa", ("CIG", 1, 1): None}
+
+
 def _entradas(
     *,
     lavado_dedicado=False,
@@ -1181,7 +121,7 @@ def _entradas(
     dotacion_extra=None,
     **opciones_motor,
 ):
-    """Carga el caso comercial; ``opciones_motor`` pasa tal cual a ``MotorPiloto``."""
+    """Carga el caso comercial; ``opciones_motor`` se añade tal cual a las del caso."""
     caso = det.construir_referencia()
     rutas = rutas_comerciales_dedicadas(caso)
     parque = dict(parques_comerciales_dedicados(caso)["U45_COM"])
@@ -1275,6 +215,7 @@ def _entradas(
             "flota": flota,
             "plazas": plazas,
             "cola_max": {**COLA_MAX_ABIERTAS, **(cola_max_extra or {})},
+            "colas_horarias": COLAS_ALM_ENT,
             "auditorias": _auditorias(rutas),
             "retencion_max": retencion_max,
             "agrupacion_traslado_lab": agrupacion_traslado_lab,
@@ -1523,27 +464,69 @@ def _resumen_regimen_ventana(instantaneas, horas_llegadas, parque, opciones, hor
     }
 
 
-def instante_con_cortes(instante, cortes):
-    """Instante de una admisión tras los cortes ``(inicio_s, duración_s, desplaza)``, en reloj productivo.
+def _opciones_motor(
+    rutas,
+    parque,
+    *,
+    desplazamientos,
+    cobertura_mantenimiento=None,
+    bajas_turnos=(),
+    rng_lab=None,
+    **opciones,
+):
+    """Traduce a las opciones del motor los recorridos, el mantenimiento y las bajas del caso."""
+    distancias = desplazamientos.get("distancias_entre_recursos_m", {})
+    intra = desplazamientos.get("tiempos_intra_celda_s", {})
 
-    Los cortes van ordenados y cada uno se aplica sobre el instante ya desplazado por los anteriores.
-    Con ``desplaza`` las admisiones posteriores se retrasan la duración del corte; sin él, las
-    que caen dentro se admiten al terminar.
-    """
-    for t_ini, dur, desplaza in cortes:
-        if desplaza:
-            if instante >= t_ini:
-                instante += dur
-        elif t_ini <= instante < t_ini + dur:
-            instante = t_ini + dur
-    return instante
+    def zona(nombre):
+        """Las estaciones de CUL-01 comparten zona si los recorridos no las separan."""
+        if nombre not in distancias and nombre.startswith("CUL-01-"):
+            return "centro_culata"
+        return nombre
 
+    def viaje(origen, destino):
+        a, b = zona(origen), zona(destino)
+        if origen == destino:
+            comun = "centro_culata" if destino.startswith("CUL-01-") else b
+            return intra.get(b, intra.get(comun, 0.0))
+        return distancias.get(a, {}).get(b, 0.0) / VELOCIDAD_PEATON_M_S
 
-def _aplicar_pausa(instante, pausa):
-    """Traslada al calendario el tiempo productivo desde el inicio de la pausa."""
-    if pausa is not None and instante >= pausa[0]:
-        return instante + (pausa[1] - pausa[0])
-    return instante
+    traducidas = {
+        **opciones,
+        "turno_s": TURNO_S,
+        "solape_relevo_s": SOLAPE_RELEVO_S,
+        "nodos_medidos": NODOS_CULATA,
+        "registrar_traza": False,
+        "tiempos_a_pie_s": {(a, b): viaje(a, b) for a in parque for b in parque},
+        "bajas_turnos": [
+            {ROL_TECNICO.get(g, g): n for g, n in t["bajas_con_polivalencia"].items()}
+            for t in bajas_turnos
+        ],
+        "rng_lab": rng_lab or np.random.default_rng(SEMILLA + 77),
+    }
+    cobertura = cobertura_mantenimiento or {}
+    traducidas["desplazamiento_mantenedor_s"] = (
+        0.0
+        if cobertura.get("incluir_desp_en_mttr")
+        else desplazamientos.get("tiempo_desplazamiento_mantenedor_ida_vuelta_s", 0.0)
+    )
+    if not cobertura:
+        return traducidas
+    preventivo_s = cobertura.get("preventivo_lv_h", 0.0) * 3600.0
+    bloques = cobertura.get("bloques_turno", 4) if preventivo_s > 0 else 0
+    turnos = cobertura.get("horas_anuales", HORAS_ANUALES) / 8.0
+    hasta_h, fin = cobertura.get("preventivo_hasta_h"), opciones["ventana"][1]
+    if hasta_h is not None:
+        fin = aplicar_pausa(hasta_h * 3600.0, opciones.get("pausa_calendario"))
+    return {
+        **traducidas,
+        "tecnicos": cobertura.get("especialidades", {}),
+        "reparto_mecanico": cobertura.get("reparto_mec", 0.70),
+        "rng_mantenimiento": np.random.default_rng(
+            cobertura.get("semilla_mant", SEMILLA + 91)
+        ),
+        "preventivo": (bloques, preventivo_s / (turnos * bloques) if bloques else 0.0, fin),
+    }
 
 
 def _correr(
@@ -1570,14 +553,14 @@ def _correr(
             sum(dur for _, dur, desplaza in cortes if desplaza)
             for cortes in interrupcion_suministro.values()
         )
-    fin_llegadas = _aplicar_pausa(fin_llegadas, pausa_calendario)
+    fin_llegadas = aplicar_pausa(fin_llegadas, pausa_calendario)
     corte_s = fin_llegadas if corte_eval_s is None else float(corte_eval_s)
     fin = max(fin_llegadas, corte_s)
     paso_bloque = max(1, max_piezas // 400 // BLOQUE) * BLOQUE
     bloques = {0, *piezas.values(), *range(paso_bloque, max_piezas, paso_bloque)}
     cortes_s = sorted(
         {
-            *(_aplicar_pausa(i * takt, pausa_calendario) for i in bloques),
+            *(aplicar_pausa(i * takt, pausa_calendario) for i in bloques),
             *(i * TURNO_S for i in range(1, math.floor(fin / TURNO_S) + 1)),
             *(pausa_calendario or ()),
             fin_llegadas,
@@ -1587,10 +570,11 @@ def _correr(
     cortes_s = [t for t in cortes_s if t <= fin + 1e-9]
     rng_ciclos, rng_fallos = rng[:2] if rng else (None, None)
     rng_ciclos_por_clave, rng_fallos_por_unidad = _flujos_crn(rutas, parque, rng)
-    motor = MotorPiloto(
+    if limite_eventos is None:
+        limite_eventos = max(MAX_EVENTOS, 120 * sum(piezas.values()))
+    opciones_motor = _opciones_motor(
         rutas,
         parque,
-        politica,
         ventana=(0, corte_s),
         cortes_s=cortes_s,
         conservar_intervalos=False,
@@ -1602,32 +586,24 @@ def _correr(
         pausa_calendario=pausa_calendario,
         **opciones,
     )
-    if limite_eventos is None:
-        limite_eventos = max(MAX_EVENTOS, 120 * sum(piezas.values()))
-    res = motor.correr(
+    res = simular(
+        rutas,
+        parque,
         [det.Llegadas(f, piezas[f], takt) for f in det.FAMILIAS],
+        politica=politica,
         comprobar=comprobar,
         limite_eventos=int(limite_eventos),
+        **opciones_motor,
     )
-    motor._conservacion()
     pendiente = {
-        "en curso": res.base.en_curso,
-        "plazas": sum(nodo.reservado for nodo in motor.nodos.values()),
-        "medios": sum(flota.ocupados for flota in motor.flota.values()),
-        "lotes en ensayo": len(motor.lotes_en_ensayo),
-        "cola de laboratorio": len(motor.cola_lab),
-        "muestras sin agrupar": len(motor.bolsa_traslado_lab),
-        "traslados de laboratorio": motor.traslados_lab_en_curso,
-        "cuarentena": len(motor.en_cuarentena),
-        "cola de mantenimiento": motor._unidades_sin_tecnico(),
+        **res.pendiente,
+        "plazas": sum(res.manutencion["ocupacion_final"].values()),
         "tope de fallos": res.tope_fallos_alcanzado,
     }
     if any(pendiente.values()):
         raise RuntimeError(
             "La corrida no vació el sistema o alcanzó un tope: "
-            f"{ {k: v for k, v in pendiente.items() if v} }. "
-            f"Terminadas: {res.base.terminadas}; retenidas: {len(motor.retenidas)}; colas: "
-            f"{ {r: rec.esperando() for r, rec in motor.recursos.items() if rec.esperando()} }."
+            f"{ {k: v for k, v in pendiente.items() if v} }. Terminadas: {res.terminadas}."
         )
     fines = {
         f: sorted(fin_p for _, _, fin_p in res.salidas_piezas[f]) for f in det.FAMILIAS
@@ -1651,7 +627,7 @@ def _correr(
             "wip": s.wip_por_familia,
             "fallos": s.fallos,
             "espera_mantenimiento_s": s.espera_mantenimiento_s,
-            "colas": motor.cola_en_corte[s.instante_s],
+            "colas": s.colas,
         }
         for s in res.instantaneas_cortes
     ]
@@ -1669,13 +645,13 @@ def _correr(
             "salidas_24h": sum(t < HORAS_RETORNO * 3600 for t in fines[f]),
             "salidas_vaciado": n - corte_fin.terminadas_por_familia[f],
             "vaciado_desde_corte_h": max(
-                0.0, fines[f][-1] - _aplicar_pausa(n * takt, pausa_calendario)
+                0.0, fines[f][-1] - aplicar_pausa(n * takt, pausa_calendario)
             )
             / 3600,
         }
         for f, n in piezas.items()
     }
-    manutencion = motor.resumen_manutencion()
+    manutencion = dict(res.manutencion)
     manutencion["tramos"] = {
         "/".join(map(str, k)): v for k, v in manutencion["tramos"].items()
     }
@@ -1684,19 +660,19 @@ def _correr(
         fin_llegadas / 3600,
         parque,
         opciones,
-        motor.caminata_s / 3600,
+        res.caminata_s / 3600,
     )
     if regimen is not None:
         regimen["manutencion_flota_utilizacion_pct"] = {
             g: None if u is None else round(100.0 * u, 2)
             for g, u in manutencion["flota_utilizacion"].items()
         }
-    cola_eval = motor.cola_en_corte[corte_fin.instante_s]
+    cola_eval = corte_fin.colas
     agosto = None
     if pausa_calendario is not None:
         cierre, reapertura = pausa_calendario
         al_cierre, al_reabrir = map(instantanea, pausa_calendario)
-        vaciado = motor.fin_vaciado_pausa_s
+        vaciado = res.fin_vaciado_pausa_s
         agosto = {
             "cierre_agosto_h": _horas(cierre),
             "reapertura_agosto_h": _horas(reapertura),
@@ -1704,25 +680,23 @@ def _correr(
             "entradas_pre_agosto": al_cierre.entradas_por_familia,
             "salidas_al_cierre_agosto": al_cierre.terminadas_por_familia,
             "wip_al_cierre_agosto": al_cierre.wip_por_familia,
-            "wip_etapas_al_cierre_agosto": motor.cola_en_corte[al_cierre.instante_s][
-                "wip_etapas"
-            ],
+            "wip_etapas_al_cierre_agosto": al_cierre.colas["wip_etapas"],
             "wip_al_reabrir_agosto": al_reabrir.wip_por_familia,
             "duracion_vaciado_agosto_h": (
                 None if vaciado is None else _horas(vaciado - cierre, 4)
             ),
         }
     ultima_salida_s = max(t[-1] for t in fines.values())
-    fin_vaciado_s = motor.fin_vaciado_s
+    fin_vaciado_s = res.fin_vaciado_s
     resumen = {
         "regimen_pausas": "cobertura_continua",
-        "paradas_fijadas_hechas": motor.paradas_hechas,
+        "paradas_fijadas_hechas": res.paradas_hechas,
         "horas_llegadas": fin_llegadas / 3600,
         "hora_corte_evaluacion": corte_s / 3600,
         "entradas_por_familia": corte_fin.entradas_por_familia,
         "salidas_al_corte": corte_fin.terminadas_por_familia,
         "conformes_al_corte": {
-            f: n - motor.desechadas_al_corte[f]
+            f: n - res.desechadas_al_corte[f]
             for f, n in corte_fin.terminadas_por_familia.items()
         },
         "wip_al_corte": corte_fin.wip_por_familia,
@@ -1730,16 +704,16 @@ def _correr(
         "transicion_agosto": agosto,
         "retenidas_al_corte": cola_eval["retenidas"],
         "mantenimiento_detalle": {
-            "preventivo_ejecutado_h": _horas(motor.preventivo_ejecutado_s),
-            "fallos_por_especialidad": dict(motor.fallos_por_especialidad),
-            "espera_mant_por_especialidad_h": _horas(motor.espera_mant_por_especialidad_s),
+            "preventivo_ejecutado_h": _horas(res.preventivo_ejecutado_s),
+            "fallos_por_especialidad": res.fallos_por_especialidad,
+            "espera_mant_por_especialidad_h": _horas(res.espera_mant_por_especialidad_s),
             "reparacion_por_recurso_h": _horas(res.reparacion_por_recurso_s),
             "espera_mant_por_recurso_h": _horas(res.espera_mantenimiento_por_recurso_s),
-            "fallos_por_recurso": dict(res.fallos_por_recurso),
+            "fallos_por_recurso": res.fallos_por_recurso,
             "bloqueo_por_recurso_h": _horas(corte_fin.bloqueo_s),
             "espera_personal_por_recurso_h": _horas(corte_fin.espera_personal_s),
         },
-        "salidas_tras_vaciado": res.base.terminadas,
+        "salidas_tras_vaciado": res.terminadas,
         "relevos_durante_llegadas": cola_eval["relevos"],
         "horas_hasta_ultima_salida": ultima_salida_s / 3600,
         "horas_hasta_vaciado_operativo": (
@@ -1749,10 +723,10 @@ def _correr(
         "arranque_y_vaciado": subida,
         "fallos_antes_corte": corte_fin.fallos,
         "fallos_incluido_vaciado": res.fallos,
-        "reparaciones_finalizadas_h": [t / 3600 for t in motor.fin_reparaciones],
+        "reparaciones_finalizadas_h": [t / 3600 for t in res.fines_reparacion_s],
         "espera_mantenimiento_total_h": res.espera_mantenimiento_s / 3600,
         "espera_personal_h": sum(res.espera_personal_s.values()) / 3600,
-        "desplazamientos_personal_h": motor.caminata_s / 3600,
+        "desplazamientos_personal_h": res.caminata_s / 3600,
         # Trayectoria completa, vaciado incluido.
         "personal_por_grupo": {
             g: {
@@ -1763,61 +737,82 @@ def _correr(
                     if opciones["grupo_por_recurso"][r] == g
                 )
                 / 3600,
-                "marcha_h": motor.caminata_por_grupo[g] / 3600,
+                "marcha_h": res.caminata_por_grupo_s[g] / 3600,
             }
             for g, n in opciones["dotacion"].items()
         },
         "manutencion": manutencion,
         "recarga_flota": {
-            "recargas": dict(motor.recargas_flota),
-            "tiempo_total_h": _horas(motor.tiempo_recarga_flota_s),
+            "recargas": res.recargas_flota,
+            "tiempo_total_h": _horas(res.tiempo_recarga_flota_s),
         },
         "picos": {
-            "nodos_culata_piezas": dict(motor.pico_nodos_culata),
-            "wip_familia_piezas": motor.pico_wip,
-            "cola_recurso_piezas": dict(motor.pico_cola_recurso),
-            "cola_personal_peticiones": dict(motor.pico_cola_personal),
+            "nodos_culata_piezas": res.pico_nodos_medidos,
+            "wip_familia_piezas": res.pico_wip,
+            "cola_recurso_piezas": res.pico_cola_recurso,
+            "cola_personal_peticiones": res.pico_cola_personal,
             "cola_transporte_piezas": {
-                "/".join(map(str, k)): n for k, n in motor.pico_cola_transporte.items()
+                "/".join(map(str, k)): n for k, n in res.pico_cola_transporte.items()
             },
-            "cola_mantenimiento_unidades": motor.pico_cola_mantenimiento,
-            "cola_lab_muestras": motor.pico_lab,
-            "cola_laboratorio_por_equipo": dict(motor.pico_lab_por_equipo),
-            "retencion_auditoria_piezas": motor.pico_retencion,
+            "cola_mantenimiento_unidades": res.pico_cola_mantenimiento,
+            "cola_lab_muestras": res.pico_lab,
+            "cola_laboratorio_por_equipo": res.pico_lab_por_equipo,
+            "retencion_auditoria_piezas": res.pico_retencion,
             "retencion_auditoria_bastidores": {
-                f: math.ceil(n / 12) for f, n in motor.pico_retencion.items()
+                f: math.ceil(n / 12) for f, n in res.pico_retencion.items()
             },
-            "bloqueo_retencion_eventos": dict(motor.bloqueos_retencion_eventos),
-            "bloqueo_retencion_h": _horas(motor.bloqueo_retencion_s, 4),
+            "bloqueo_retencion_eventos": res.bloqueos_retencion,
+            "bloqueo_retencion_h": _horas(res.bloqueo_retencion_s, 4),
         },
         "laboratorio": {
-            "auditorias_completadas": len(motor.espera_lab_s),
-            "espera_cola_media_s": _media(motor.espera_lab_s),
-            "espera_maxima_s": max(motor.espera_lab_s, default=0),
-            "agrupacion_traslado": motor.agrupacion_traslado_lab,
-            "viajes_muestras": motor.viajes_lab,
-            "traslado_muestras_h": _horas(motor.traslado_lab_s, 4),
-            "espera_agrupacion_media_s": _media(motor.espera_agrupacion_lab_s),
-            "espera_agrupacion_max_s": max(motor.espera_agrupacion_lab_s, default=0.0),
-            "tiempo_liberacion_lote_media_s": _media(motor.tiempo_liberacion_lote_s),
+            "auditorias_completadas": len(res.espera_lab_s),
+            "espera_cola_media_s": _media(res.espera_lab_s),
+            "espera_maxima_s": max(res.espera_lab_s, default=0),
+            "agrupacion_traslado": opciones.get("agrupacion_traslado_lab", 1),
+            "viajes_muestras": res.viajes_lab,
+            "traslado_muestras_h": _horas(res.traslado_lab_s, 4),
+            "espera_agrupacion_media_s": _media(res.espera_agrupacion_lab_s),
+            "espera_agrupacion_max_s": max(res.espera_agrupacion_lab_s, default=0.0),
+            "tiempo_liberacion_lote_media_s": _media(res.tiempo_liberacion_lote_s),
             "tiempo_liberacion_lote_max_s": max(
-                motor.tiempo_liberacion_lote_s, default=0.0
+                res.tiempo_liberacion_lote_s, default=0.0
             ),
-            "calibraciones_cmm": motor.calibraciones_cmm,
-            "lotes_repetidos": len(motor.lotes_repetidos),
-            "ocupacion_equipo_h": _horas(motor.ocupacion_equipo_lab_s, 4),
-            "trabajo_tecnico_h": _horas(motor.trabajo_tecnico_lab_s, 4),
+            "calibraciones_cmm": res.calibraciones_cmm,
+            "lotes_repetidos": res.lotes_repetidos,
+            "ocupacion_equipo_h": _horas(res.ocupacion_equipo_lab_s, 4),
+            "trabajo_tecnico_h": _horas(res.trabajo_tecnico_lab_s, 4),
         },
         "calidad": {
-            "retrabajos_por_puerta": dict(motor.retrabajos_por_puerta),
-            "cuarentena_max_piezas": motor.pico_cuarentena,
-            "desechadas_por_familia": dict(motor.desechadas_por_familia),
+            "retrabajos_por_puerta": res.retrabajos_por_puerta,
+            "cuarentena_max_piezas": res.pico_cuarentena,
+            "desechadas_por_familia": res.desechadas_por_familia,
         },
         "regimen_39_2": regimen,
         "cortes": series,
     }
-    fines_proceso = {f: sorted(motor.fines_proceso[f]) for f in det.FAMILIAS}
-    return resumen, fines, fines_proceso
+    return resumen, fines, res
+
+
+@contextmanager
+def capturar(**cambios):
+    """Guarda las corridas de ``_correr`` dentro del bloque y les añade ``cambios``.
+
+    Da un diccionario con el resumen, los fines, el resultado completo, el takt y la pausa de
+    la última.
+    """
+    correr, corrida = _correr, {}
+
+    def espiar(entradas, *args, **opciones):
+        salida = correr(entradas, *args, **opciones, **cambios)
+        corrida.update(zip(("resumen", "fines", "resultado"), salida, strict=True))
+        corrida.update(takt=entradas[2], pausa=opciones["pausa_calendario"])
+        return salida
+
+    globals()["_correr"] = espiar
+    try:
+        yield corrida
+    finally:
+        globals()["_correr"] = correr
 
 
 def _tramos(resumen):
@@ -1913,8 +908,8 @@ def _absorcion_banda(
 
 def _recuperacion_por_familia(fallos, piezas, takt, nominal, paro, *, en_horas=False):
     """Recuperación y absorción de las paradas ``fallos`` frente al mismo nominal."""
-    resumen, liberadas_paro, proceso_paro = paro
-    _, liberadas_nominal, proceso_nominal = nominal
+    resumen, liberadas_paro, res_paro = paro
+    _, liberadas_nominal, res_nominal = nominal
     inicio_paro = min(f.inicio_s for f in fallos)
     fin_reparacion = max(resumen["reparaciones_finalizadas_h"]) * 3600
     cierre = piezas * takt
@@ -1929,7 +924,7 @@ def _recuperacion_por_familia(fallos, piezas, takt, nominal, paro, *, en_horas=F
             fin_reparacion=fin_reparacion,
         )
         for absorcion, saldo, antes, despues, lote in (
-            ("proceso", "proceso", proceso_nominal, proceso_paro, 1),
+            ("proceso", "proceso", res_nominal.fines_proceso, res_paro.fines_proceso, 1),
             ("liberada", "liberado", liberadas_nominal, liberadas_paro, LOTE_LIBERACION[f]),
         ):
             tiempo, falta = _absorcion_banda(

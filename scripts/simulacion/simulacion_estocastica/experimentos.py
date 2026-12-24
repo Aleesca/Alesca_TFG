@@ -10,15 +10,15 @@ descontar.
 from __future__ import annotations
 
 from simulacion_determinista import simulacion_determinista as determinista
-
-from .escenarios import (
-    HIPOTESIS_CV_CICLO_BAJA,
+from simulador.motor import (
     LIMITE_EVENTOS_DEFECTO,
     FalloExplicito,
     Politica,
-    validate_run_limits,
+    Resultado,
+    simular,
 )
-from .motor import MotorEstocastico, ResultadoEstocastico
+
+from .escenarios import HIPOTESIS_CV_CICLO_BAJA, validate_run_limits
 from .muestreo import flujos_rango
 from .resultados import estimar, fines_de, proporcion, recuperacion
 
@@ -28,7 +28,6 @@ def ejecutar(
     parque,
     llegadas,
     *,
-    paradas=(),
     cola_max=None,
     politica: Politica | None = None,
     horizonte_s: float | None = None,
@@ -38,7 +37,7 @@ def ejecutar(
     comprobar: bool = False,
     limite_eventos: int = LIMITE_EVENTOS_DEFECTO,
     **opciones_motor,
-) -> list[ResultadoEstocastico]:
+) -> list[Resultado]:
     """Ejecuta las réplicas ``[desde, replicas)``, cada una con la semilla de su ordinal."""
     if not llegadas:
         raise ValueError("llegadas")
@@ -49,16 +48,19 @@ def ejecutar(
         limite_eventos=limite_eventos,
     )
     return [
-        MotorEstocastico(
+        simular(
             rutas,
             parque,
-            cola_max,
-            politica or Politica(),
+            llegadas,
+            politica=politica or Politica(),
+            cola_max=cola_max,
             rng_ciclos=rng_ciclos,
             rng_fallos=rng_fallos,
             horizonte_s=horizonte_s,
+            comprobar=comprobar,
+            limite_eventos=limite_eventos,
             **opciones_motor,
-        ).correr(llegadas, paradas, comprobar=comprobar, limite_eventos=limite_eventos)
+        )
         for rng_ciclos, rng_fallos, _ in flujos_rango(semilla, desde, replicas)
     ]
 
@@ -140,17 +142,17 @@ def contraste_sintetico(semilla: int = 20261116):
         comprobar=True,
     )
     return {
-        "base_makespan": estimar([item.base.makespan_s for item in base]),
-        "cv_bajo_proceso": estimar([item.base.proceso_s["m"] for item in variable]),
-        "fallo_makespan": con_fallo[0].base.makespan_s,
+        "base_makespan": estimar([item.makespan_s for item in base]),
+        "cv_bajo_proceso": estimar([item.proceso_s["m"] for item in variable]),
+        "fallo_makespan": con_fallo[0].makespan_s,
         "fallo_reparacion_s": con_fallo[0].reparacion_s,
-        "buffer_0": buffer_cero[0].base.makespan_s,
-        "buffer_0_bloqueo": buffer_cero[0].base.bloqueo_s["a"],
-        "buffer_4": buffer_cuatro[0].base.makespan_s,
-        "buffer_4_bloqueo": buffer_cuatro[0].base.bloqueo_s["a"],
-        "transporte_7s": con_transporte[0].base.makespan_s,
-        "fines_fallo": fines_de(con_fallo[0].base.intervalos, "CUL"),
-        "fines_base": fines_de(base[0].base.intervalos, "CUL"),
+        "buffer_0": buffer_cero[0].makespan_s,
+        "buffer_0_bloqueo": buffer_cero[0].bloqueo_s["a"],
+        "buffer_4": buffer_cuatro[0].makespan_s,
+        "buffer_4_bloqueo": buffer_cuatro[0].bloqueo_s["a"],
+        "transporte_7s": con_transporte[0].makespan_s,
+        "fines_fallo": fines_de(con_fallo[0].intervalos, "CUL"),
+        "fines_base": fines_de(base[0].intervalos, "CUL"),
     }
 
 

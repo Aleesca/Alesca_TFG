@@ -862,7 +862,7 @@ def _conciliacion_y_refuerzo_mantenimiento(
         ),
     }
 
-    # Serie sin desplazamiento adicional (criterio homogéneo con MotorEstocastico donde MTTR=45 min ya incluye el total)
+    # Serie sin desplazamiento adicional (criterio homogéneo con el motor, donde el MTTR=45 min ya incluye el total)
     ev_a980_sin_desp_extra = [(t, d - tiempo_desp_s, u) for t, d, u in ev_a980]
     mttf_a980 = 36.75
     techo_con_desp = _disponibilidad(mttf_a980, [0.0] * len(ev_a980), [d for _, d, _ in ev_a980])

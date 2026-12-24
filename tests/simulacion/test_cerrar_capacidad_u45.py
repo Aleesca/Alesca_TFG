@@ -11,9 +11,8 @@ from cerrar_capacidad_u45 import (
     capacidad_estatica,
     entradas_requeridas,
 )
-from motor_manutencion import Tramo
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.personal_planta import FaseAtencion
+from simulador.motor import FaseAtencion, Tramo
 
 
 def test_reserva_del_ciguenal_cubre_tambien_sus_muestras_destructivas():

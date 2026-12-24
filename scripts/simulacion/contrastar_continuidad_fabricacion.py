@@ -16,9 +16,8 @@ from contrastar_fases_atencion import DESTINO as CONTRASTE_PERSONAL
 from contrastar_fases_atencion import adaptar_fases
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import fallo_centro_culata
-from simulacion_estocastica.escenarios import FalloExplicito, Politica
-from simulacion_estocastica.motor import MotorEstocastico
 from simulacion_estocastica.resultados import deficit_maximo, fines_de
+from simulador.motor import FalloExplicito, Politica, simular
 from simular_reparto_local_culata import DESTINO as REPARTO_CULATA
 from simular_reparto_local_culata import VELOCIDAD_REF_M_S
 
@@ -203,30 +202,30 @@ def calcular(*, comprobar=False):
     def correr(demoras, fallo=None):
         """Ejecuta una corrida y verifica sus salidas y la duración de la parada."""
         politica = Politica(fallos=(fallo,) if fallo else ())
-        resultado = MotorEstocastico(
+        resultado = simular(
             rutas,
             parque,
-            None,
-            politica,
+            llegadas,
+            politica=politica,
             traslados=demoras,
             dotacion=dotacion,
             fases=fases,
             grupo_por_recurso=grupos,
             registrar_traza=False,
-        ).correr(llegadas, comprobar=comprobar)
-        base = resultado.base
-        if base.en_curso or base.terminadas != dict.fromkeys(det.FAMILIAS, piezas):
+            comprobar=comprobar,
+        )
+        if resultado.en_curso or resultado.terminadas != dict.fromkeys(det.FAMILIAS, piezas):
             raise RuntimeError("La corrida no cierra el balance de piezas")
         if resultado.fallos != int(fallo is not None) or not math.isclose(
             resultado.reparacion_s, fallo.reparacion_s if fallo else 0, abs_tol=1e-8
         ):
             raise RuntimeError("El fallo solicitado no se ejecutó íntegramente")
         fines = {
-            familia: fines_de(base.intervalos, familia) for familia in det.FAMILIAS
+            familia: fines_de(resultado.intervalos, familia) for familia in det.FAMILIAS
         }
         return fines, {
-            "salidas_totales_verificadas": base.terminadas,
-            "fin_vaciado_s": base.makespan_s,
+            "salidas_totales_verificadas": resultado.terminadas,
+            "fin_vaciado_s": resultado.makespan_s,
             "familias": {f: _flujo(fines[f], intervalo, cortes) for f in det.FAMILIAS},
         }
 

@@ -65,7 +65,8 @@ CASOS_OP20_RES = (
     {"nombre": "cambio_8h", "inicio_h": 3456.0, "duracion_h": 8},
 )
 ZONA_FIJA = "CIG_OP30_50_100"
-# Una persona por puesto, en el orden de la zona.
+# Una persona en ``OP-30/40/50`` y otra en ``OP-100``, en el orden de la zona.
+# Solo vale para un reparto con dos personas en la zona: el motor rechaza cualquier otro.
 TITULAR = {r: i for i, r in enumerate(diseno.ZONAS_CIG[ZONA_FIJA][1])}
 RETRABAJOS = (0.005, 0.01, 0.02)
 # Una puerta por familia, como (detección, destino) en índices de su ruta, coherente con
@@ -77,7 +78,7 @@ RETRABAJOS = (0.005, 0.01, 0.02)
 # - CUL (5 -> 4): sin lazo formal en ruta, sigue por analogía a TAP (tras CUL-02 vuelve a él).
 PUERTAS = {"CUL": (5, 4), "TAP": (3, 2), "CIG": (7, 6)}
 CUARENTENA_S = 1800.0
-# En ``MotorPiloto._entrar``, ``tiempo_extra_s`` solo prolonga la cuarentena antes del reingreso
+# ``tiempo_extra_s`` solo prolonga la cuarentena antes del reingreso
 # (40 s = ciclo orientativo 35-45 s de OP-95 condicional fuera del parque base, igual que en
 # ``ensayar_riesgos_p2``); la carga de máquina y operario proviene de la segunda pasada completa
 # por ``paso_destino``.
@@ -92,42 +93,6 @@ RECURSOS_PREVENTIVO = (
     ("equilibradora_OP130",),
 )
 BLOQUES_TURNO = 4
-
-
-class MotorAsignacionFija(reposicion.MotorConCola):
-    """Una persona en ``OP-30/40/50`` y otra en ``OP-100``.
-
-    Solo ayuda a la otra si su puesto no tiene peticiones o si la titular falta ese turno.
-    """
-
-    def _seleccionar_persona(self, grupo, unidad):
-        if grupo != ZONA_FIJA:
-            return super()._seleccionar_persona(grupo, unidad)
-        libres, titular = self.libres[grupo], TITULAR[unidad.recurso.nombre]
-        elegida = titular
-        if titular not in libres or titular >= self.presentes[grupo]:
-            elegida = 1 - titular
-            if titular < self.presentes[grupo] and any(
-                TITULAR[u.recurso.nombre] == elegida for u in self.peticiones[grupo]
-            ):
-                return None
-        self.libres[grupo] = type(libres)(p for p in libres if p == elegida)
-        try:
-            return super()._seleccionar_persona(grupo, unidad)
-        finally:
-            self.libres[grupo] = libres
-
-    def _despachar_personal(self, grupo):
-        if grupo != ZONA_FIJA:
-            super()._despachar_personal(grupo)
-            return
-        cola = self.peticiones[grupo]
-        for unidad in list(cola):
-            # Una petición sin persona no retiene a las del otro puesto.
-            asignacion = self._seleccionar_persona(grupo, unidad)
-            if asignacion is not None:
-                cola.remove(unidad)
-                self._asignar_persona(grupo, unidad, asignacion)
 
 
 def casos() -> list[dict]:
@@ -322,9 +287,9 @@ def opciones_caso(caso: dict, parque: dict) -> dict:
 
     def fijadas(paradas, *, preventivo: bool = False):
         return tuple(
-            (r, u, piloto._aplicar_pausa(h * 3600.0, pausa), d * 3600.0, True)
+            (r, u, piloto.aplicar_pausa(h * 3600.0, pausa), d * 3600.0, True)
             if preventivo
-            else (r, u, piloto._aplicar_pausa(h * 3600.0, pausa), d * 3600.0)
+            else (r, u, piloto.aplicar_pausa(h * 3600.0, pausa), d * 3600.0)
             for r, u, h, d in paradas
         )
 
@@ -392,38 +357,29 @@ def huella_fase2() -> str:
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
-def simular_caso(caso: dict, opciones: dict | None = None, motor_caso=None, **tarea) -> dict:
+def simular_caso(caso: dict, opciones: dict | None = None, **tarea) -> dict:
     """Un año con la simulación y el margen de la campaña.
 
-    ``opciones`` y ``motor_caso`` sustituyen a los del ensayo y ``tarea`` añade parámetros de la campaña.
+    ``opciones`` sustituye a las del ensayo y ``tarea`` añade parámetros de la campaña.
     """
     if opciones is None:
         parque = piloto._entradas()[1] if caso["ensayo"] == "preventivo" else None
         opciones = opciones_caso(caso, parque)
-    if motor_caso is None:
-        motor_caso = MotorAsignacionFija if caso.get("asignacion_fija") else reposicion.MotorConCola
-    captura = {}
-    correr, motor = piloto._correr, piloto.MotorPiloto
-
-    def espiar(*args, **kwargs):
-        resultado = correr(*args, **kwargs)
-        captura.update(resumen=resultado[0], fines=resultado[1], pausa=kwargs["pausa_calendario"])
-        return resultado
-
-    piloto._correr = espiar
-    piloto.MotorPiloto = motor_caso
+    if caso.get("asignacion_fija"):
+        opciones = {**opciones, "asignacion_fija": TITULAR}
     try:
-        fila = fiab._simular_tarea_worker(
-            {
-                "bloque": "F2",
-                "clave": caso["clave"],
-                "reparto": fiab.REPARTO_NOMINAL,
-                "semilla": caso["semilla"],
-                "opciones": opciones,
-                "parque_extra": {OP20: caso["tornos"] - 1} if "tornos" in caso else None,
-                **tarea,
-            }
-        )["fila"]
+        with piloto.capturar() as captura:
+            fila = fiab._simular_tarea_worker(
+                {
+                    "bloque": "F2",
+                    "clave": caso["clave"],
+                    "reparto": fiab.REPARTO_NOMINAL,
+                    "semilla": caso["semilla"],
+                    "opciones": opciones,
+                    "parque_extra": {OP20: caso["tornos"] - 1} if "tornos" in caso else None,
+                    **tarea,
+                }
+            )["fila"]
     except ajuste.ColapsoCierreAgostoError as exc:
         # Es un resultado del caso, no un fallo del programa: se guarda y no se reintenta.
         return {
@@ -433,9 +389,7 @@ def simular_caso(caso: dict, opciones: dict | None = None, motor_caso=None, **ta
             "deficit_liberadas": None,
             "error": str(exc),
         }
-    finally:
-        piloto._correr, piloto.MotorPiloto = correr, motor
-    fila["cola_horaria_piezas"] = reposicion.cola_horaria(reposicion.MotorConCola.ultimo)
+    fila["cola_horaria_piezas"] = reposicion.cola_horaria(captura["resultado"])
     # Texto único por serie: como lista ocuparía una fila del almacén por hora.
     fila["liberadas_por_hora_pz"] = {
         f: " ".join(map(str, entregas.serie_desde_fines(fines, captura["pausa"], fila["vaciado_agosto_h"])))

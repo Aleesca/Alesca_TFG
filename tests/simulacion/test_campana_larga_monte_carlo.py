@@ -5,17 +5,12 @@ from __future__ import annotations
 import pytest
 
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import (
-    FalloExplicito,
-    LeyFallo,
-    Politica,
-)
 from simulacion_estocastica.experimentos import ejecutar
-from simulacion_estocastica.personal_planta import FaseAtencion
 from simulacion_estocastica.ventanas import (
     agregar_replicas_ventanas,
     resumir_replica_ventanas,
 )
+from simulador.motor import FalloExplicito, FaseAtencion, LeyFallo, Politica
 
 
 def _paso(recurso, proceso, prep=0.0):
@@ -171,5 +166,5 @@ def test_eventos_operativos_obsoletos_con_personal_no_adelantan_makespan():
         fases=fases,
         semilla=20261116,
     )[0]
-    assert r_hres.base.makespan_s == pytest.approx(r_ilim.base.makespan_s)
-    assert r_hres.base.makespan_s < 500.0
+    assert r_hres.makespan_s == pytest.approx(r_ilim.makespan_s)
+    assert r_hres.makespan_s < 500.0

@@ -25,12 +25,11 @@ from contrastar_continuidad_fabricacion import (
 )
 from contrastar_disponibilidad_estocastica import rutas_comerciales_dedicadas
 from contrastar_fases_atencion import ENTRADAS_VENTANA, adaptar_fases
-from motor_manutencion import MotorManutencion, Tramo
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import fallo_centro_culata
-from simulacion_estocastica.escenarios import FalloExplicito, Politica
-from simulacion_estocastica.personal_planta import MotorPersonal, pico_reserva
+from simulacion_estocastica.personal_planta import pico_reserva
 from simulacion_estocastica.resultados import fines_de
+from simulador.motor import FalloExplicito, Politica, Tramo, simular
 
 ROOT = Path(__file__).resolve().parents[2]
 DESTINO = "data/fabricacion/resultados/contraste-manutencion-comercial-iu.json"
@@ -111,23 +110,6 @@ FALLOS_COMERCIALES = {
 LIMITANTES_COMERCIALES = ("CUL_metrologia", "TAP_lavadora", "CIG_OP30_50")
 
 
-class MotorConReparacion(MotorManutencion):
-    """Registra inicio y fin de reparación cuando una avería difiere la descarga."""
-
-    inicio_reparacion: float | None = None
-    fin_reparacion: float | None = None
-
-    def _iniciar_reparacion(self, unidad) -> None:
-        """Anota el instante efectivo en que arranca la reparación del equipo."""
-        self.inicio_reparacion = self.ahora
-        super()._iniciar_reparacion(unidad)
-
-    def _fin_reparacion(self, unidad, duracion_rep: float) -> None:
-        """Anota el instante efectivo de reincorporación del equipo reparado."""
-        self.fin_reparacion = self.ahora
-        super()._fin_reparacion(unidad, duracion_rep)
-
-
 def _derivar_dotacion_comercial(
     rutas: dict,
     parque_dedicado: dict[str, int],
@@ -138,23 +120,33 @@ def _derivar_dotacion_comercial(
 ) -> dict[str, int]:
     """Calcula y valida por DES la dotación directa mínima sin espera para el parque comercial."""
     llegadas = [det.Llegadas(f, ENTRADAS_VENTANA, intervalo) for f in det.FAMILIAS]
-    motor_lleno = MotorPersonal(
-        rutas, parque_dedicado, parque_agrupado, fases, grupo_por_recurso=grupos
+    ref = simular(
+        rutas,
+        parque_dedicado,
+        llegadas,
+        dotacion=parque_agrupado,
+        fases=fases,
+        grupo_por_recurso=grupos,
+        comprobar=True,
     )
-    ref = motor_lleno.correr(llegadas, comprobar=True)
-    if any(motor_lleno.espera_personal_s.values()):
+    if any(ref.espera_personal_s.values()):
         raise RuntimeError("El parque comercial completo presenta espera de personal")
     traza_agrupada = [
         dict(fila, recurso=grupos.get(fila["recurso"], fila["recurso"]))
-        for fila in motor_lleno.traza_personal
+        for fila in ref.traza_personal
     ]
     dotacion = pico_reserva(traza_agrupada, parque_agrupado)
-    motor_dot = MotorPersonal(
-        rutas, parque_dedicado, dotacion, fases, grupo_por_recurso=grupos
+    res_dot = simular(
+        rutas,
+        parque_dedicado,
+        llegadas,
+        dotacion=dotacion,
+        fases=fases,
+        grupo_por_recurso=grupos,
+        comprobar=True,
     )
-    res_dot = motor_dot.correr(llegadas, comprobar=True)
     if (
-        any(motor_dot.espera_personal_s.values())
+        any(res_dot.espera_personal_s.values())
         or res_dot.intervalos != ref.intervalos
     ):
         raise RuntimeError(
@@ -444,10 +436,11 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
     def correr(
         cadenas_corrida: dict, flota_corrida: dict, plazas_corrida: dict, fallo=None
     ) -> tuple[dict, dict]:
-        motor = MotorConReparacion(
+        resultado = simular(
             rutas,
             parque,
-            Politica(fallos=(fallo,) if fallo else ()),
+            llegadas,
+            politica=Politica(fallos=(fallo,) if fallo else ()),
             dotacion=dotacion,
             fases=fases,
             grupo_por_recurso=grupos,
@@ -457,15 +450,14 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
             plazas=plazas_corrida,
             ventana=ventana,
             traslados=traslados,
+            comprobar=comprobar,
         )
-        resultado = motor.correr(llegadas, comprobar=comprobar)
-        base = resultado.base
-        if base.en_curso or base.terminadas != dict.fromkeys(det.FAMILIAS, piezas):
+        if resultado.en_curso or resultado.terminadas != dict.fromkeys(det.FAMILIAS, piezas):
             raise RuntimeError(
-                f"{layout_key}/{nombre}: la corrida no cierra balance: {base.terminadas}"
+                f"{layout_key}/{nombre}: la corrida no cierra balance: {resultado.terminadas}"
             )
-        fines = {familia: fines_de(base.intervalos, familia) for familia in det.FAMILIAS}
-        manutencion = motor.resumen_manutencion()
+        fines = {familia: fines_de(resultado.intervalos, familia) for familia in det.FAMILIAS}
+        manutencion = dict(resultado.manutencion)
         if manutencion["piezas_transporte_final"] or any(
             manutencion["ocupacion_final"].values()
         ):
@@ -476,30 +468,26 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
             f"{familia}/{paso}/{PARES_OD[familia][paso - 1][indice]}": estado
             for (familia, paso, indice), estado in manutencion["tramos"].items()
         }
-        espera_personal = dict(motor.espera_personal_s)
+        espera_personal = resultado.espera_personal_s
         resumen = {
-            "salidas_totales_verificadas": base.terminadas,
-            "fin_vaciado_s": base.makespan_s,
+            "salidas_totales_verificadas": resultado.terminadas,
+            "fin_vaciado_s": resultado.makespan_s,
             "familias": {f: _flujo(fines[f], intervalo, cortes) for f in det.FAMILIAS},
             "manutencion": manutencion,
             "espera_personal_s": espera_personal,
             "espera_personal_total_s": math.fsum(espera_personal.values()),
         }
         if fallo:
-            inicio, fin = motor.inicio_reparacion, motor.fin_reparacion
-            if (
-                resultado.fallos != 1
-                or inicio is None
-                or fin is None
-                or not math.isclose(fin - inicio, duracion, abs_tol=1e-8)
+            if resultado.fallos != 1 or not math.isclose(
+                resultado.reparacion_s, duracion, abs_tol=1e-8
             ):
                 raise RuntimeError(
                     f"{layout_key}/{nombre}: el fallo solicitado no se ejecutó íntegramente"
                 )
             resumen["fallo"] = {
                 **asdict(fallo),
-                "inicio_reparacion_s": inicio,
-                "fin_reparacion_s": fin,
+                "inicio_reparacion_s": resultado.inicios_reparacion_s[0],
+                "fin_reparacion_s": resultado.fines_reparacion_s[0],
             }
         return fines, resumen
 
@@ -654,7 +642,7 @@ def calcular(
     return {
         "estado": "contraste_manutencion_comercial_iu_5n_5n",
         "alcance": (
-            "Contraste con MotorManutencion desde recepción hasta control final sobre "
+            "Contraste con flota desde recepción hasta control final sobre "
             "U-45-COM (116+OP-95, TAP-01 E1, 1 OP-20, 4 CUL-03, 4 GPM320, 3 OP-60/110, "
             "almacenes 5N/5N a 3,60 m, enfriamiento forzado de 60 min / 3.600 s, 4 plazas = 48 piezas en "
             "WIP-CIG-1, 3 plazas = 108 piezas en WIP-CIG-2B, dotación directa derivada por DES del parque "

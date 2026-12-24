@@ -21,7 +21,6 @@ import hashlib
 import json
 import random
 from concurrent.futures import ProcessPoolExecutor
-from unittest.mock import patch
 
 import almacen_datos as datos
 import comprobar_reposicion_u45 as reposicion
@@ -65,26 +64,6 @@ def cota_semanal_h() -> float:
 
 
 COTA_SEMANAL_H = cota_semanal_h()
-
-
-class MotorCorteElectrico(reposicion.MotorConCola):
-    """Las paradas pedidas en ``corte_electrico = (inicio_s, duracion_s)`` acaban a la vez y sin técnico."""
-
-    def __init__(self, *args, corte_electrico, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.corte_electrico = corte_electrico
-
-    def _pedir_mantenimiento(self, unidad):
-        inicio, duracion = self.corte_electrico
-        parada = self._parada_activa.get(unidad)
-        if parada is None or parada[2] or parada[0] != inicio:
-            super()._pedir_mantenimiento(unidad)
-            return
-        unidad.espera_desde = self.ahora
-        unidad.mant_asignado = unidad.mant_especialidad = None
-        # Una unidad bloqueada o en reparación puede llegar aquí con el corte ya terminado.
-        unidad.reparacion_prevista = max(0.0, inicio + duracion - self.ahora)
-        self._iniciar_reparacion(unidad)
 
 
 def casos_base() -> list[dict]:
@@ -201,7 +180,7 @@ def paradas_emergencia(emergencia, parque, disponibilidad_cul03=None) -> dict:
         averia = {"maquina": "OP20", **cambio}
     elif emergencia == "corte_electrico_1h":
         pausa = ajuste.cierre._calendario_anual_u45()["pausa_calendario_s"]
-        inicio = piloto._aplicar_pausa(fase2.INSTANTES_H["mitad"] * 3600.0, pausa)
+        inicio = piloto.aplicar_pausa(fase2.INSTANTES_H["mitad"] * 3600.0, pausa)
         duracion = CORTE_ELECTRICO_H * 3600.0
         return {
             "corte_electrico": (inicio, duracion),
@@ -227,18 +206,8 @@ def simular(caso: dict, **tarea) -> dict:
         (j * 24 * 3600.0, h * 3600.0) for j, h in (CORTES_PREFORMAS if emergencia == "preformas_2x48h" else ())
     )
     suministro = dict.fromkeys(piloto.det.FAMILIAS, reposicion._con_desplazamiento(cortes)) if cortes else None
-    correr, captura = piloto._correr, {}
-
-    def espiar(entradas, *args, **kwargs):
-        resultado = correr(entradas, *args, interrupcion_suministro=suministro, **kwargs)
-        captura.update(
-            resumen=resultado[0], fines=resultado[1], takt=entradas[2], pausa=kwargs["pausa_calendario"]
-        )
-        return resultado
-
-    motor = MotorCorteElectrico if "corte_electrico" in opciones else reposicion.MotorConCola
-    with personal.reparto(zonas), patch.object(piloto, "_correr", espiar):
-        fila = fase2.simular_caso(caso, opciones, motor, a_t=caso["a_t"], **tarea)
+    with personal.reparto(zonas), piloto.capturar(interrupcion_suministro=suministro) as captura:
+        fila = fase2.simular_caso(caso, opciones, a_t=caso["a_t"], **tarea)
     if fila.get("colapso_agosto"):
         return fila
     # Cuenta el retraso de cada pieza desde su admisión real, también tras un corte de preformas.

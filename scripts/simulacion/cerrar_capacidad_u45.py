@@ -18,7 +18,7 @@ import piloto_integrado_u45 as piloto
 from contrastar_disponibilidad_estocastica import RECURSOS_MANUALES
 from programacion_turnos_u45 import construir_calendario_anual_2025
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import Politica
+from simulador.motor import Politica
 
 DESTINO = "data/fabricacion/resultados/cierre-capacidad-u45.json"
 BUENAS = rechazo.calcular()["buenas_por_familia"]

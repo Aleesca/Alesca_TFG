@@ -19,7 +19,7 @@ import piloto_integrado_u45 as piloto
 import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.escenarios import FalloExplicito, Politica
+from simulador.motor import FalloExplicito, Politica
 
 DESTINO = "data/fabricacion/resultados/parada-semanal-u45.json"
 FIABILIDAD = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-u45.json"
