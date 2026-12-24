@@ -496,6 +496,55 @@ de indicadores reparten las horas por tipo de mantenimiento y no por oficio
 ([SMRP](https://smrp.org/learning-resources/smrp-library/best-practices-metrics-guidelines)):
 no hay datos publicados del reparto por oficio, y es una limitación del modelo.
 
+**Perfiles y reparto con proveedores.** El perfil dominante en plantas de mecanizado de
+automoción en España es el electromecánico polivalente de turno, para centros CNC, tornos,
+rectificadoras, hornos y auxiliares
+([VYNE HR](https://vynehr.com/candidatos/empleos/6aa41516fd588484f80e7835/),
+[Human Simbio](https://humansimbio.es/electromecanico-de-maquina-herramienta-1824/)).
+También se pide un técnico propio de AGV
+([Adecco](https://www.adecco.com/es-es/ofertas-trabajo/tecnico-a-de-mantenimiento-y-reparacion-de-agvs-pamplona-iruna-navarra/298d0e9ac249ec6ecc5180a21f822fd3)).
+
+La planta hace la rutina, la primera intervención y la consignación. El fabricante o una
+contrata se encargan de:
+
+- la electrónica de potencia y el preventivo anual de la inducción
+  ([GH Induction](https://ghinduction.com/es-es/productos-y-servicios/servicios/servicios-soporte/),
+  [SMS Elotherm](https://www.sms-elotherm.com/es/servicio/inspeccion-y-mantenimiento));
+- la calibración acreditada de la CMM
+  ([Hexagon](https://hexagon.com/es/support-success/manufacturing-intelligence/metrology-support/system-maintenance/calibration-and-certification),
+  [ZEISS](https://zeiss.co.uk/metrology/services/metrology-care.html));
+- los termopares y la calibración de hornos
+  ([SECO/WARWICK](https://www.secowarwick.com/en/professional-technical-services/maintenance));
+- la geometría y los husillos de las rectificadoras
+  ([STUDER](https://www.studer.com/en/customer-care/services/prevention/));
+- el software y la navegación de los AGV
+  ([AGVs Autocar](https://agvsautocar.com/servicios/)).
+
+El reparto exacto en una planta española no está publicado: es una inferencia. Tampoco hay un
+ratio publicado de técnicos por máquina. La plantilla se dimensiona por carga de trabajo, y los
+ratios de planificador y supervisor son genéricos
+([Reliable](https://reliamag.com/topics/guides/maintenance-staffing-ratios)). Un caso separa
+los técnicos de turno, para el correctivo, de un equipo de jornada para lo planificado
+([Reliable Plant](http://www.reliableplant.com/Read/32684/the-right-schedule-makes-a-difference));
+no es de automoción. IATF 16949 §8.5.1.5 exige TPM con preventivo y predictivo, sin fijar
+plantilla.
+
+**Habilitaciones.** Ninguna norma localizada exige un título concreto: es requisito de empresa, con
+[Mecatrónica Industrial y Automatización y Robótica Industrial](https://todofp.es/que-estudiar/familias-profesionales/instalacion-mantenimiento/mecatronica-industrial.html)
+como referencia de FP. Rigen estas:
+
+- [RD 614/2001](https://www.boe.es/buscar/act.php?id=BOE-A-2001-11881): trabajador autorizado
+  o cualificado ante el riesgo eléctrico.
+- [RD 1215/1997](https://www.boe.es/buscar/doc.php?id=BOE-A-1997-17824): personal capacitado para
+  el mantenimiento con riesgo y formación específica para carretillas, sin carné oficial.
+- [NTP 1117](https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/32-serie-ntp-numeros-1101-a-1135-ano-2018/ntp-1.117-consignacion-de-maquinas):
+  consignación de máquinas.
+- [REBT](https://www.boe.es/buscar/act.php?id=BOE-A-2002-18099): las modificaciones de la
+  instalación eléctrica las hace una empresa instaladora.
+- [RD 115/2017](https://www.boe.es/buscar/act.php?id=BOE-A-2017-1679), sustituido por el
+  [RD 1066/2026](https://www.boe.es/buscar/act.php?id=BOE-A-2026-24928) desde el 2027-01-02:
+  personal certificado para los circuitos con gases fluorados.
+
 Los técnicos de `cov4` necesitan formación
 cruzada. El mecánico aprende a desconectar y conectar un motor, y el eléctrico, a
 desmontar acoplamientos, como describe
