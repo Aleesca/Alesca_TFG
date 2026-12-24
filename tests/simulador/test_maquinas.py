@@ -203,12 +203,63 @@ def test_opcion_desconocida():
             "fases": {"m": (motor.FaseAtencion(7, True, "fase corta"),)},
         },
         {"turno_s": TURNO_S, "cadenas": {}, "ventana": (0, 100)},
+        {"paradas_fijadas": [("m", 0, 1, 1)]},
+        {"plazas": {"m:salida": 1}},
     ],
-    ids=["cv_sin_generador", "ley_y_fallos", "fases_no_suman", "turnos_sin_personal"],
+    ids=[
+        "cv_sin_generador",
+        "ley_y_fallos",
+        "fases_no_suman",
+        "turnos_sin_personal",
+        "paradas_sin_turnos",
+        "plazas_sin_cadenas",
+    ],
 )
 def test_rechaza_opciones_incoherentes(opciones):
     with pytest.raises(ValueError):
         _caso_minimo(**opciones)
+
+
+@pytest.mark.parametrize(
+    "opciones",
+    [
+        {"turno_s": 0.0},
+        {"asignacion_fija": {"a": 0}},
+        {"asignacion_fija": {"a": 0, "b": 2}},
+        {"auditorias": {("CUL", 1): (motor.Auditoria("cmm", 0, 5, 1),)}},
+        {"agrupacion_traslado_lab": 0},
+        {"calibracion_cmm_cada_s": -10.0, "calibracion_cmm_duracion_s": 5.0},
+        {"retornos_calidad": (motor.RetornoCalidad("CUL", 2, 0, 1, 1.0),)},
+        {"retornos_calidad": (motor.RetornoCalidad("CUL", 1, 0, 0, 1.0),)},
+        {"colas_horarias": {("CUL", 1, 0): "no_existe"}},
+    ],
+)
+def test_rechaza_datos_que_el_nucleo_no_puede_leer(opciones):
+    base = {
+        "dotacion": {"z": 2},
+        "grupo_por_recurso": {"a": "z", "b": "z"},
+        "cadenas": {("CUL", 1): (motor.Tramo("a:salida", "b:entrada", "g", 1, 1, 1),)},
+        "flota": {"g": 1},
+        "ventana": (0, 100),
+    }
+    with pytest.raises(ValueError):
+        simular_turnos(
+            {"CUL": (paso("a", 1), paso("b", 1))},
+            {"a": 1, "b": 1},
+            [motor.Llegadas("CUL", 1, 0)],
+            **(base | opciones),
+        )
+
+
+def test_un_fallo_del_generador_interrumpe_la_corrida():
+    class Roto:
+        """Generador que falla al sortear."""
+
+        def standard_normal(self, out):
+            raise RuntimeError("generador roto")
+
+    with pytest.raises(RuntimeError, match="generador roto"):
+        _caso_minimo(politica=motor.Politica(cv_proceso=0.2), rng_ciclos=Roto())
 
 
 def test_rechaza_familia_desconocida():

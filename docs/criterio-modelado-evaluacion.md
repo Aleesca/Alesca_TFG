@@ -193,11 +193,11 @@ y su lectura está en
 El [piloto integrado por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
 incorpora la cobertura operativa por turno al flujo de las tres familias.
 
-El motor de eventos está en C++ y el resto del modelo reproducible, en Python. Simio queda como
-ampliación opcional para contraste o visualización si está disponible y aporta
-valor. El diseño en Python combina objetos para entidades con identidad
-y estado y contratos de datos para entradas, escenarios y
-resultados. El motor solo usa la biblioteca estándar de C++ y toma de NumPy los
+El motor de eventos está en C++ y el resto del modelo reproducible, en Python.
+Simio queda como ampliación opcional para contraste o visualización si está
+disponible y aporta valor. El estado de piezas, máquinas y personas vive en el
+motor; Python describe las entradas y los escenarios y analiza los resultados.
+El motor solo usa la biblioteca estándar de C++ y toma de NumPy los
 números aleatorios; las versiones del entorno reproducible están en
 [uv.lock](../uv.lock). La elección de herramientas para ampliar el modelo sigue
 abierta.

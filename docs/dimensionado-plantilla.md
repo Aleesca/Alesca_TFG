@@ -956,10 +956,10 @@ de cigüeñal. Ahorra coste y los recorridos cabrían en lo reservado
 
 ## Integración especificada y ensayo controlado
 
-`/integracion_motor_productivo` está integrado en el [motor](../src/simulador/motor.py)
-y en [campana.py](../scripts/simulacion/simulacion_estocastica/campana.py) (quedan
-fuera relevos individuales, desplazamientos físicos generales y cola de
-`SUP-03`), bajo cuatro reglas contractuales:
+`/integracion_motor_productivo` está integrado en el [motor](../src/simulador/motor.py).
+[campana.py](../scripts/simulacion/simulacion_estocastica/campana.py) lo usa sin relevos
+individuales, desplazamientos físicos generales ni cola de `SUP-03`. Se aplican cuatro
+reglas contractuales:
 
 1. Descomponer cada suboperación en fases ordenadas y conciliarlas con ciclo y
    preparaciones sin duplicar `proceso_s`.

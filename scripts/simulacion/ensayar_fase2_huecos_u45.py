@@ -67,7 +67,7 @@ CASOS_OP20_RES = (
 )
 ZONA_FIJA = "CIG_OP30_50_100"
 # Una persona en ``OP-30/40/50`` y otra en ``OP-100``, en el orden de la zona.
-# Solo vale para un reparto con dos personas en la zona: el motor rechaza cualquier otro.
+# El resto de la zona ayuda en los dos puestos.
 TITULAR = {r: i for i, r in enumerate(diseno.ZONAS_CIG[ZONA_FIJA][1])}
 RETRABAJOS = (0.005, 0.01, 0.02)
 # Una puerta por familia, como (detección, destino) en índices de su ruta, coherente con

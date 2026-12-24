@@ -8,13 +8,8 @@ from piloto_integrado_u45 import (
     _correr,
 )
 from reparto_u45 import DOTACION, ZONA_POR_RECURSO
-from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.muestreo import flujos
 from simulador import planta
-
-
-def paso(nombre):
-    return det.Paso(nombre, 1, (det.Suboperacion(nombre, 10, 0, 1, nombre),))
 
 
 def test_absorcion_descarta_recaida_en_el_limite_y_exige_dos_salidas():

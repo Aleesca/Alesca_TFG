@@ -555,7 +555,7 @@ def capturar(**cambios):
     def espiar(entradas, *args, **opciones):
         salida = correr(entradas, *args, **opciones, **cambios)
         corrida.update(zip(("resumen", "fines", "resultado"), salida, strict=True))
-        corrida.update(takt=entradas[2], pausa=opciones["pausa_calendario"])
+        corrida.update(takt=entradas[2], pausa=opciones.get("pausa_calendario"))
         return salida
 
     globals()["_correr"] = espiar

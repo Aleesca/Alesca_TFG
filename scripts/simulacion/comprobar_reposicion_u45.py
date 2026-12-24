@@ -30,13 +30,14 @@ import reparto_u45 as diseno
 import replantear_op_in_u45 as op_in
 import validar_plazo_cobertura_continua_u45 as continua
 import validar_plazo_reparto_u45 as plazo
+from simulador import planta
 from simulador.motor import instante_con_cortes
 
 DESTINO = "data/fabricacion/resultados/reposicion-consumo-real-u45.json"
 DESTINO_CRITICAS = "data/fabricacion/resultados/reposicion-colas-criticas-u45.json"
 CIERRE = "data/fabricacion/resultados/cierre-limitaciones-u45.json"
 # Tramo ALM-ENT -> primera máquina de cada familia en el piloto.
-COLAS = {"culata": ("CUL", 1, 1), "tapa": ("TAP", 1, 1), "cigüeñal": ("CIG", 1, 1)}
+COLAS = dict(zip(("culata", "tapa", "cigüeñal"), planta.COLAS_ALM_ENT, strict=True))
 MIN_DIA = muelles.JORNADA_MIN
 REPLICAS = muelles.REPLICAS_BASE
 PIEZAS = plazo.espacio()["piezas_por_bastidor"]

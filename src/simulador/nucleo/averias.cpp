@@ -352,7 +352,8 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     }
     despachar_mantenedores();
     soltar_bloqueos(u.recurso);
-    if (ley.existe() && !ley.operativo) siguiente_fallo(u);
+    // Una parada fijada no consume la avería pendiente del reloj de pared.
+    if (ley.existe() && !ley.operativo && !u.en_parada) siguiente_fallo(u);
     anotar_parada(u, duracion);
 }
 

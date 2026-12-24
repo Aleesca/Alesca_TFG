@@ -373,23 +373,26 @@ def test_orden_de_tecnicos(tecnicos, reparto, paradas, fallos, fines_reparacion)
 
 
 @pytest.mark.parametrize(
-    ("bajas", "esperado"),
+    ("personas", "bajas", "esperado"),
     [
         # La titular de 'b' ayuda al principio, pero a los 10 s atiende su pieza y no la
         # cuarta de 'a', que llegó antes.
-        (0, {"CUL": [10, 10, 20, 30], "TAP": [20]}),
+        (2, 0, {"CUL": [10, 10, 20, 30], "TAP": [20]}),
         # Si falta, la otra atiende los dos puestos por orden de petición.
-        (1, {"CUL": [10, 20, 30, 40], "TAP": [50]}),
+        (2, 1, {"CUL": [10, 20, 30, 40], "TAP": [50]}),
+        # Quien no es titular ayuda desde el principio y cada titular vuelve a su puesto.
+        (3, 0, {"CUL": [10, 10, 10, 20], "TAP": [20]}),
+        (3, 1, {"CUL": [10, 10, 20, 30], "TAP": [20]}),
     ],
 )
 def test_asignacion_fija_solo_ayuda_sin_trabajo_propio_o_si_falta_la_titular(
-    bajas, esperado
+    personas, bajas, esperado
 ):
     res = simular_turnos(
         {"CUL": (paso("a", 10),), "TAP": (paso("b", 10),)},
         {"a": 4, "b": 1},
         [motor.Llegadas("CUL", 4, 0), motor.Llegadas("TAP", 1, 0)],
-        dotacion={"z": 2},
+        dotacion={"z": personas},
         grupo_por_recurso={"a": "z", "b": "z"},
         asignacion_fija={"a": 0, "b": 1},
         bajas_turnos=[{"z": bajas}],
@@ -416,3 +419,45 @@ def test_corte_electrico_acaba_a_la_vez_y_sin_tecnico():
     assert res.espera_mantenimiento_s == 0
     assert fines(res) == [150, 150, 150]
     assert res.fallos == 0
+
+
+def test_una_parada_fijada_no_anade_averias_de_reloj_de_pared():
+    class Unos:
+        """Generador cuyos sorteos valen siempre 1."""
+
+        def standard_exponential(self, out):
+            out[:] = 1.0
+
+    def fallos(paradas):
+        res = simular_turnos(
+            {"CUL": (paso("m", 1),)},
+            {"m": 1},
+            [motor.Llegadas("CUL", 1, 0)],
+            politica=motor.Politica(ley=motor.LeyFallo(100.0, 10.0, 20, "pared")),
+            rng_fallos=Unos(),
+            paradas_fijadas=paradas,
+            horizonte_s=500,
+            ventana=(0, 500),
+        )
+        return res.fallos
+
+    assert fallos([("m", 0, t, 5) for t in (20, 40, 60)]) == fallos([]) == 4
+
+
+def test_la_traza_no_asigna_una_persona_a_dos_fases_a_la_vez():
+    res = _con_personal(
+        {"CUL": (paso("a", 7), paso("b", 11)), "TAP": (paso("c", 5),)},
+        {"a": 2, "b": 2, "c": 1},
+        [motor.Llegadas("CUL", 40, 6), motor.Llegadas("TAP", 40, 6)],
+        dotacion={"z": 3},
+        grupo_por_recurso=dict.fromkeys("abc", "z"),
+        politica=motor.Politica(ley=motor.LeyFallo(30.0, 4.0), cv_proceso=0.2),
+        rng_ciclos=np.random.default_rng(1),
+        rng_fallos=np.random.default_rng(2),
+    )
+    assert res.fallos > 5 and res.pico_cola_personal["z"] > 0
+    libre = [0.0] * 3
+    for fase in sorted(res.traza_personal, key=lambda f: (f["inicio_s"], f["fin_s"])):
+        assert fase["solicitud_s"] <= fase["inicio_s"] <= fase["fin_s"]
+        assert libre[fase["persona"]] <= fase["inicio_s"]
+        libre[fase["persona"]] = fase["fin_s"]

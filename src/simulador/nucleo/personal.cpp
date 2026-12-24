@@ -56,23 +56,22 @@ void Motor::solicitar(Unidad& u) {
     g.pico_cola = std::max(g.pico_cola, static_cast<int>(g.peticiones.size()));
 }
 
-// Elige a quien menos tarda en llegar entre los presentes libres. Con puestos fijos solo se
-// ayuda al otro puesto si el propio no tiene peticiones o si su titular falta ese turno.
+// Con puestos fijos atiende la titular si está libre. Si está ocupada ayuda quien no tenga
+// peticiones en su propio puesto, y si falta ese turno, cualquiera.
+bool Motor::puede_atender(const Grupo& g, const Unidad& u, int persona) const {
+    if (!g.puestos_fijos) return true;
+    const int titular = recursos[u.recurso].titular;
+    if (persona == titular || titular >= g.presentes) return true;
+    return !g.libre[titular] && std::none_of(g.peticiones.begin(), g.peticiones.end(), [&](int id) {
+        return recursos[unidades[id].recurso].titular == persona;
+    });
+}
+
+// Elige a quien menos tarda en llegar entre los presentes libres.
 bool Motor::elegir_persona(const Grupo& g, const Unidad& u, int& persona, double& viaje) const {
-    int unica = -1;
-    if (g.puestos_fijos) {
-        const int titular = recursos[u.recurso].titular;
-        unica = titular;
-        if (!g.libre[titular] || titular >= g.presentes) {
-            unica = 1 - titular;
-            if (titular < g.presentes)
-                for (int otra : g.peticiones)
-                    if (recursos[unidades[otra].recurso].titular == unica) return false;
-        }
-    }
     persona = -1;
     for (int i = 0; i < std::min(g.dotacion, g.presentes); ++i) {
-        if (!g.libre[i] || (unica >= 0 && i != unica)) continue;
+        if (!g.libre[i] || !puede_atender(g, u, i)) continue;
         const int junto_a = g.ubicacion[i];
         const double tarda =
             junto_a < 0 || junto_a == u.id ? 0.0 : viaje_entre[u.recurso][unidades[junto_a].recurso];
@@ -89,7 +88,7 @@ void Motor::despachar_personal(int grupo) {
     int persona;
     double viaje = 0.0;
     if (g.puestos_fijos) {
-        // Una petición sin persona no retiene a las del otro puesto.
+        // Una petición sin persona no retiene a las de otros puestos.
         const deque<int> cola = g.peticiones;
         for (int id : cola)
             if (elegir_persona(g, unidades[id], persona, viaje)) {

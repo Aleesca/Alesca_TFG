@@ -12,9 +12,9 @@ from __future__ import annotations
 import ctypes
 import hashlib
 import math
-import os
 import subprocess
 import sys
+import tempfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
@@ -232,8 +232,8 @@ class Opciones:
     tiempos_a_pie_s: Mapping[tuple[str, str], float] = field(default_factory=dict)
     # Bajas de cada turno por grupo de personal o por técnico.
     bajas_turnos: Sequence[Mapping[str, int]] = ()
-    # Recursos con una de las dos personas de su grupo como titular (0 o 1). Solo ayuda a
-    # la otra si su puesto no tiene peticiones o si la titular falta ese turno.
+    # Persona titular de cada recurso, numerada desde 0 en su grupo. Las demás solo ayudan
+    # si la titular está ocupada y su propio puesto no tiene peticiones, o si falta ese turno.
     asignacion_fija: Mapping[str, int] = field(default_factory=dict)
     # Cierre en el que la planta se vacía y no admite piezas.
     pausa_calendario: tuple[float, float] | None = None
@@ -269,6 +269,33 @@ class Opciones:
     rng_lab: np.random.Generator | None = None
     retornos_calidad: Sequence[RetornoCalidad] = ()
     desecho_cada: Mapping[str, int] | None = None
+
+
+# Opciones sin efecto si no se dan ``cadenas`` o ``turno_s``.
+_DE_MANUTENCION = (
+    "flota",
+    "plazas",
+    "ventana",
+    "permitir_ultima_carga_parcial",
+    "recarga_flota_pct",
+    "nodos_medidos",
+    "colas_horarias",
+)
+_DE_TURNOS = (
+    "bajas_turnos",
+    "asignacion_fija",
+    "pausa_calendario",
+    "interrupcion_suministro",
+    "tecnicos",
+    "desplazamiento_mantenedor_s",
+    "preventivo",
+    "paradas_fijadas",
+    "corte_electrico",
+    "auditorias",
+    "retencion_max",
+    "retornos_calidad",
+    "desecho_cada",
+)
 
 
 # Resultados.
@@ -547,7 +574,7 @@ def _validar_personal(rutas, parque, o: Opciones) -> dict[str, str]:
     return grupos
 
 
-def _validar_manutencion(rutas, o: Opciones) -> None:
+def _validar_manutencion(rutas, parque, o: Opciones) -> None:
     """Rechaza ventanas, capacidades y cadenas incoherentes con las rutas."""
     ventana, plazas = o.ventana, o.plazas
     _exigir(
@@ -593,6 +620,48 @@ def _validar_manutencion(rutas, o: Opciones) -> None:
                 plazas.get(nodo, lote) >= lote,
                 f"capacidad inferior al lote de {nombre}",
             )
+    for (familia, paso, tramo), maquina in o.colas_horarias.items():
+        _exigir(
+            tramo in range(len(o.cadenas.get((familia, paso), ())))
+            and (maquina is None or maquina in parque),
+            "cola horaria sin tramo o sin máquina",
+        )
+
+
+def _validar_turnos(rutas, grupos, o: Opciones) -> None:
+    """Rechaza turnos, titulares y frecuencias de calidad que el motor no puede aplicar."""
+    _exigir(
+        o.cadenas is not None and o.dotacion is not None,
+        "los turnos exigen personal y manutención",
+    )
+    _exigir(o.turno_s > 0, "turno")
+    _exigir(
+        all(list(c) == sorted(c) for c in (o.interrupcion_suministro or {}).values()),
+        "Los cortes de suministro deben ir ordenados por inicio",
+    )
+    con_titular = {grupos[r] for r in o.asignacion_fija}
+    _exigir(
+        all(
+            o.asignacion_fija.get(r) in range(o.dotacion[g])
+            for r, g in grupos.items()
+            if g in con_titular
+        ),
+        "cada recurso del grupo necesita una titular de su dotación",
+    )
+    frecuencias = [a.cada for lista in o.auditorias.values() for a in lista]
+    frecuencias += [r.cada for r in o.retornos_calidad]
+    _exigir(
+        all(map(_entero_positivo, (*frecuencias, o.agrupacion_traslado_lab))),
+        "las frecuencias y agrupaciones de calidad deben ser enteras positivas",
+    )
+    _exigir((o.calibracion_cmm_cada_s or 0) >= 0, "calibración")
+    _exigir(
+        all(
+            0 <= r.paso_destino <= r.paso_deteccion < len(rutas[r.familia])
+            for r in o.retornos_calidad
+        ),
+        "retorno de calidad fuera de la ruta",
+    )
 
 
 def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
@@ -618,23 +687,13 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
     )
     _exigir(all(math.isfinite(t) and t >= 0 for t in o.cortes_s), "corte")
     grupos = _validar_personal(rutas, parque, o)
+    for base, nombres in (("cadenas", _DE_MANUTENCION), ("turno_s", _DE_TURNOS)):
+        sobran = [n for n in nombres if getattr(o, base) is None and getattr(o, n)]
+        _exigir(not sobran, f"opciones sin efecto si falta {base}: {sobran}")
     if o.cadenas is not None:
-        _validar_manutencion(rutas, o)
-    if o.turno_s is None:
-        return grupos
-    _exigir(
-        o.cadenas is not None and o.dotacion is not None,
-        "los turnos exigen personal y manutención",
-    )
-    _exigir(
-        all(list(c) == sorted(c) for c in (o.interrupcion_suministro or {}).values()),
-        "Los cortes de suministro deben ir ordenados por inicio",
-    )
-    for recurso, titular in o.asignacion_fija.items():
-        _exigir(
-            titular in (0, 1) and o.dotacion[grupos[recurso]] == 2,
-            "la asignación fija reparte dos personas",
-        )
+        _validar_manutencion(rutas, parque, o)
+    if o.turno_s is not None:
+        _validar_turnos(rutas, grupos, o)
     return grupos
 
 
@@ -903,7 +962,7 @@ class _Caso:
             o.turno_s,
             o.solape_relevo_s,
             *(o.pausa_calendario or (math.nan, math.nan)),
-            o.tecnicos is not None,
+            bool(o.tecnicos),
             self._flujo(o.rng_mantenimiento, "random"),
             o.reparto_mecanico,
             o.desplazamiento_mantenedor_s,
@@ -1308,29 +1367,26 @@ def _compilar() -> Path:
     destino = _RAIZ / "build" / f"motor-{huella.hexdigest()[:16]}{sufijo}"
     if destino.exists():
         return destino
-    # Varios procesos pueden compilar a la vez: cada uno en su carpeta, y gana el primero.
-    carpeta = destino.parent / f"compilando-{os.getpid()}"
-    carpeta.mkdir(parents=True, exist_ok=True)
-    provisional = carpeta / destino.name
-    orden = [sys.executable, "-m", "ziglang", "c++", *_OPCIONES_CPP]
-    proceso = subprocess.run(
-        [*orden, "-o", str(provisional), *map(str, fuentes)],
-        check=False,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    if proceso.returncode:
-        raise RuntimeError(f"No se pudo compilar el motor:\n{proceso.stderr}")
-    try:
-        provisional.replace(destino)
-    except PermissionError:
-        if not destino.exists():  # En Windows no se sustituye una biblioteca en uso.
-            raise
-    for resto in carpeta.iterdir():
-        resto.unlink()
-    carpeta.rmdir()
+    destino.parent.mkdir(exist_ok=True)
+    # Varias corridas pueden compilar a la vez: cada una en su carpeta, y gana la primera.
+    with tempfile.TemporaryDirectory(prefix="compilando-", dir=destino.parent) as carpeta:
+        provisional = Path(carpeta) / destino.name
+        orden = [sys.executable, "-m", "ziglang", "c++", *_OPCIONES_CPP]
+        proceso = subprocess.run(
+            [*orden, "-o", str(provisional), *map(str, fuentes)],
+            check=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        if proceso.returncode:
+            raise RuntimeError(f"No se pudo compilar el motor:\n{proceso.stderr}")
+        try:
+            provisional.replace(destino)
+        except PermissionError:
+            if not destino.exists():  # En Windows no se sustituye una biblioteca en uso.
+                raise
     return destino
 
 
@@ -1363,10 +1419,14 @@ def simular(rutas, parque, llegadas, **opciones) -> Resultado:
     grupos = _validar(rutas, parque, llegadas, o)
     caso = _Caso(rutas, parque, llegadas, grupos, o)
     nucleo, exponencial = _biblioteca()
-    sorteos = caso.sorteos
+    fallos_sorteo = []
 
     def pedir(flujo, destino, bloque):
-        sorteos[flujo](out=np.ctypeslib.as_array(destino, (bloque,)))
+        # ``ctypes`` no propaga excepciones: se guarda y se lanza al volver del núcleo.
+        try:
+            caso.sorteos[flujo](out=np.ctypeslib.as_array(destino, (bloque,)))
+        except Exception as fallo:
+            fallos_sorteo.append(fallo)
 
     datos = np.array(caso.datos, dtype=np.float64)
     n = ctypes.c_size_t()
@@ -1380,4 +1440,6 @@ def simular(rutas, parque, llegadas, **opciones) -> Resultado:
         resultado = np.ctypeslib.as_array(salida, (n.value,)).tolist()
     finally:
         nucleo.soltar(salida)
+    if fallos_sorteo:
+        raise fallos_sorteo[0]
     return _leer(resultado, caso, o)

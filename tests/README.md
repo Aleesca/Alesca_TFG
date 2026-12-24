@@ -111,7 +111,7 @@ Cobertura y personal en planta.
 | --- | --- |
 | [`test_catalogar_fases_atencion.py`](plantilla/test_catalogar_fases_atencion.py) | Comprueba la conciliación del catálogo con las rutas y los lotes físicos. |
 | [`test_dimensionar_cobertura.py`](plantilla/test_dimensionar_cobertura.py) | Contrasta cobertura y servicios sin convertir escenarios en plantilla. |
-| [`test_personal_planta.py`](plantilla/test_personal_planta.py) | Verifica personal limitado sin alterar ciclos, lotes ni parque publicados. |
+| [`test_personal_planta.py`](plantilla/test_personal_planta.py) | Pico de personas simultáneas a partir de la traza. |
 
 ## Simulación y manutención (`tests/simulacion/`)
 
