@@ -140,5 +140,6 @@ Motor de simulación en C++, con plantas pequeñas de resultado calculable a man
 | [`test_averias_personal.py`](simulador/test_averias_personal.py) | Averías, mantenedores y personal del motor. |
 | [`test_laboratorio_calidad.py`](simulador/test_laboratorio_calidad.py) | Auditorías, laboratorio, rechazo y repaso. |
 | [`test_maquinas.py`](simulador/test_maquinas.py) | Colas, lotes, preparación y bloqueos. |
+| [`test_puente.py`](simulador/test_puente.py) | Compatibilidad del formato entre Python y C++ y rechazo de datos truncados o inválidos. |
 | [`test_transporte.py`](simulador/test_transporte.py) | Flota, plazas y cargas. |
 | [`test_turnos.py`](simulador/test_turnos.py) | Relevos, bajas y pausas de calendario. |
