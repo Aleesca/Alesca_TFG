@@ -170,6 +170,28 @@ def test_cola_finita_propaga_bloqueo_sin_rebasar_limite():
     assert res.bloqueo_s["a"] > 0
 
 
+def test_cada_amarre_reserva_su_cola_y_respeta_el_orden_de_llegada():
+    familias = ("CUL", "TAP")
+    res = motor.simular(
+        {f: (paso("m", 10, piezas=2),) for f in familias},
+        {"m": 2},
+        [motor.Llegadas(f, 6, 0) for f in familias],
+        cadenas={
+            (f, 0): (motor.Tramo(f, "m", "g", 1, 1, 1, 0, 0),) for f in familias
+        },
+        flota={"g": None},
+        campanas={"m": 2},
+        cola_max={"m": 2},
+        ventana=(0, 50),
+        cortes_s=(0.5, 3),
+        comprobar=True,
+    )
+    for f in familias:
+        assert colas_en(res, 0.5)["wip_etapas"][f]["etapas"][0]["en_vuelo"] == 2
+        assert colas_en(res, 3)["wip_etapas"][f]["etapas"][0]["cola_recurso"] == 2
+        assert fines(res, f) == [11, 11, 21, 21, 31, 31]
+
+
 def _al_almacen(carga):
     """Cadena tras la única máquina: 2 s de toma, 5 de ida, 3 de depósito y 7 de vuelta."""
     tramo = motor.Tramo("a:salida", "ALM-PT", "g", carga, 5, 7, 2, 3)

@@ -118,6 +118,7 @@ struct Pendiente {
 
 struct Paso {
     int recurso = -1, piezas_ciclo = 1, flujo_ciclos = -1;
+    int amarre = 0;  // Sin campañas todos los pasos comparten la misma cola.
     double traslado = 0.0;
     int cola = -1;               // Primer tramo de la cadena que llega a este paso.
     int registro_maquina = -1;   // Registro horario que suma lo que espera ante la máquina.
@@ -200,7 +201,7 @@ struct Unidad {
     bool ciclo_cortado = false;  // Una parada interrumpió un ciclo que no se puede retomar.
     double caliente_desde = 0.0;
     bool por_abrir = false;  // Trabajaba en la apertura y se calienta al cargar otra pieza.
-    // Amarre montado, como índice en ``Recurso::pasos``, y piezas hechas desde que se montó.
+    // Amarre montado, como índice en ``Recurso::amarres``, y piezas hechas desde que se montó.
     int montado = 0, en_campana = 0;
     bool cambio_amarre = false;
     Segmento segmento{};
@@ -218,6 +219,12 @@ struct Lote {
     vector<EnLote> piezas;
 };
 
+struct Amarre {
+    deque<Lote> lotes;
+    int esperando = 0;  // Incluye las piezas del lote en formación.
+    int en_vuelo = 0;   // Cargas que ya reservaron sitio en este amarre.
+};
+
 struct Ley {
     double media_ttf = NADA, media_reparacion = 0.0;
     int max_fallos = 0;
@@ -229,19 +236,23 @@ struct Recurso {
     int unidades = 0, grupo = -1, primera_unidad = 0;
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
     int campana = -1;   // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
-    vector<std::pair<int, int>> pasos;  // ``(familia, paso)`` que comparten el recurso.
     Ley ley;
     double verificacion = 0.0, calentamiento = 0.0;
     double cuarentena_interrumpidos = NADA;  // Ausente si el ciclo cortado se retoma.
     vector<int> registros;  // Registros horarios que cuentan lo que espera aquí.
     // Estado.
-    deque<Lote> cola;
+    vector<Amarre> amarres;
+    int lotes_en_cola = 0;
+    void sumar_espera(int amarre, int piezas) {
+        esperando += piezas;
+        amarres[amarre].esperando += piezas;
+    }
     deque<int> bloqueados;
     int esperando = 0, libres = 0;
     int inact_libres = 0;
     double inact_desde = 0.0;
     bool esperando_medio = false;
-    int en_vuelo = 0, pico_cola = 0;
+    int pico_cola = 0;
     double proceso = 0.0, preparacion = 0.0, bloqueo = 0.0;
     double reparacion = 0.0, espera_mantenimiento = 0.0, espera_personal = 0.0, reserva_personal = 0.0;
     int fallos = 0, demoradas = 0;
@@ -407,8 +418,7 @@ private:
     void encolar_lote(int familia, int paso, vector<EnLote> piezas);
     void cerrar_lote(int familia, int paso);
     void arrancar(int recurso);
-    int esperan(const Recurso& r, std::pair<int, int> paso) const;
-    bool elegir_lote(const Recurso& r, int& unidad, size_t& lote);
+    Unidad* elegir_unidad(const Recurso& r);
     void cambiar_amarre(const Recurso& r, Unidad& u);
     void ocupar(Unidad& u);
     int iniciar_lotes(const Suboperacion& sub, int piezas);

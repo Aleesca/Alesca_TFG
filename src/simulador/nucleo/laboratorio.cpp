@@ -227,7 +227,7 @@ void Motor::despachar_retrabajos() {
             if (p.piezas_ciclo > 1) {
                 vector<EnLote> lote;
                 for (int id : ids) lote.push_back({id, ahora});
-                recurso.esperando += n;
+                recurso.sumar_espera(p.amarre, n);
                 encolar_lote(r.familia, r.paso, std::move(lote));
             } else {
                 entrar_en_paso(r.familia, ids.front(), r.paso, ahora);

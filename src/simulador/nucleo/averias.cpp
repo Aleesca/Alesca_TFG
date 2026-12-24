@@ -414,7 +414,7 @@ void Motor::pedir_preventivo(Unidad& u, double duracion) {
 // en cola se aplaza hasta un turno, para que en los cuellos caiga en un hueco si lo hay.
 bool Motor::toca_preventivo(const Preventivo& p) const {
     const Unidad& u = unidades[p.unidad];
-    return u.estado == LIBRE && (recursos[u.recurso].cola.empty() || ahora - p.pedido >= turno_s);
+    return u.estado == LIBRE && (recursos[u.recurso].lotes_en_cola == 0 || ahora - p.pedido >= turno_s);
 }
 
 // La máquina para cuando ya tiene al técnico.

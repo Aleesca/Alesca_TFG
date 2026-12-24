@@ -182,15 +182,12 @@ bool Motor::cabe_en_nodo(int nodo, int cantidad) const {
 // Indica si la cola acotada del recurso admite la carga más las que ya viajan. Si trabaja por
 // campañas, cada paso tiene su propia cola.
 bool Motor::admite_recurso(int familia, int paso, int cantidad) const {
-    const Recurso& r = recursos[familias[familia].ruta[paso].recurso];
+    const Paso& p = familias[familia].ruta[paso];
+    const Recurso& r = recursos[p.recurso];
     if (r.cola_max < 0) return true;
-    int ocupadas = r.esperando + r.en_vuelo;
-    if (r.campana >= 0) {
-        ocupadas = esperan(r, {familia, paso});
-        for (const Cola& q : colas)
-            if (q.final && q.familia == familia && q.paso == paso) ocupadas += q.en_viaje;
-    }
-    return ocupadas + cantidad <= r.cola_max;
+    const Amarre& a = r.amarres[p.amarre];
+    const int esperando = r.campana >= 0 ? a.esperando : r.esperando;
+    return cantidad <= r.cola_max - esperando - a.en_vuelo;
 }
 
 bool Motor::destino_admite(const Cola& q, int cantidad) const {
@@ -292,7 +289,8 @@ void Motor::despachar(int cola, int carga) {
         reanudar_agrupacion(q);
     q.en_viaje += carga;
     reservar(q.destino, carga);
-    if (q.final && q.recurso >= 0) recursos[q.recurso].en_vuelo += carga;
+    if (q.final && q.recurso >= 0)
+        recursos[q.recurso].amarres[paso_de(q.familia, q.paso).amarre].en_vuelo += carga;
     Flota& f = flotas[q.flota];
     cambiar_ocupados(f, 1);
     if (ventana_inicio <= ahora && ahora < ventana_fin) ++q.viajes;
@@ -358,17 +356,17 @@ void Motor::dejar_listo(int viaje) {
         }
     } else if (q.final) {
         Recurso& r = recursos[q.recurso];
-        r.en_vuelo -= n;
+        Paso& p = paso_de(q.familia, q.paso);
+        r.amarres[p.amarre].en_vuelo -= n;
         for (int id : v.ids) {
             --en_transito;
             // La capacidad reservada se libera al comenzar el proceso.
             familias[q.familia].piezas[id].nodo_entrada = q.destino;
-            ++paso_de(q.familia, q.paso).entradas;
+            ++p.entradas;
             encolar(q.familia, id, q.paso, ahora);
             r.pico_cola = std::max(r.pico_cola, r.esperando);
         }
-        if (hay(q.espera_max) && n < q.carga && !paso_de(q.familia, q.paso).formando.empty())
-            cerrar_lote(q.familia, q.paso);
+        if (hay(q.espera_max) && n < q.carga && !p.formando.empty()) cerrar_lote(q.familia, q.paso);
     } else {
         for (int id : v.ids) encolar_tramo(v.cola + 1, id);
     }

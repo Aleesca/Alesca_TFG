@@ -35,9 +35,10 @@ void Motor::comprobar_conservacion() {
             for (const EnLote& e : p.formando) ver(e.id);
         }
         for (const Recurso& r : recursos)
-            for (const Lote& lote : r.cola)
-                if (lote.familia == familia)
-                    for (const EnLote& e : lote.piezas) ver(e.id);
+            for (const Amarre& a : r.amarres)
+                for (const Lote& lote : a.lotes)
+                    if (lote.familia == familia)
+                        for (const EnLote& e : lote.piezas) ver(e.id);
         for (const Unidad& u : unidades)
             if (u.familia == familia && (u.con_trabajo || u.retenida))
                 for (const EnLote& e : u.piezas) ver(e.id);
@@ -175,8 +176,9 @@ void Motor::escribir_wip(Escritor& e) const {
         }
     }
     for (const Recurso& r : recursos)
-        for (const Lote& lote : r.cola)
-            wip[lote.familia][lote.paso][EN_COLA] += static_cast<int>(lote.piezas.size());
+        for (const Amarre& a : r.amarres)
+            for (const Lote& lote : a.lotes)
+                wip[lote.familia][lote.paso][EN_COLA] += static_cast<int>(lote.piezas.size());
     for (const Unidad& u : unidades)
         if (u.con_trabajo || u.retenida)
             // Tres sitios seguidos: ocupada, bloqueada y averiada, como los estados.

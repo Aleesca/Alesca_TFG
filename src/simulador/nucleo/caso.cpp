@@ -165,7 +165,11 @@ void Motor::leer_rutas(Lector& c) {
         for (int i = 0; i < f.pasos; ++i) {
             Paso& p = f.ruta[i];
             p.recurso = c.indice(recursos.size());
-            recursos[p.recurso].pasos.emplace_back(static_cast<int>(&f - familias.data()), i);
+            Recurso& r = recursos[p.recurso];
+            if (r.campana >= 0 || r.amarres.empty()) {
+                p.amarre = static_cast<int>(r.amarres.size());
+                r.amarres.emplace_back();
+            }
             p.piezas_ciclo = c.entero(1);
             p.flujo_ciclos = c.indice(flujos.size(), -1);
             p.traslado = c.real();
@@ -185,11 +189,11 @@ void Motor::leer_rutas(Lector& c) {
             }
         }
     }
+    for (Unidad& u : unidades)
+        if (u.indice < static_cast<int>(recursos[u.recurso].amarres.size())) u.montado = u.indice;
 }
 
 void Motor::leer_averias(Lector& c) {
-    for (Unidad& u : unidades)
-        if (u.indice < static_cast<int>(recursos[u.recurso].pasos.size())) u.montado = u.indice;
     orden_alfabetico = c.indices(recursos.size());
     for (Recurso& r : recursos) {
         r.ley.media_ttf = c.real();
