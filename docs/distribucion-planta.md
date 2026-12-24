@@ -1356,7 +1356,7 @@ Las demás esperas junto a las máquinas también son finitas en la planta simul
   de salida. Cada plaza se libera cuando el vehículo retira el bastidor hacia la línea. El resto
   sigue en `ALM-ENT`.
 - Las `72` plazas de `WIP-CIG-2A` son dos cestas: una formándose y otra ante los hornos.
-- `OP-60` y `OP-110` tienen hasta `60` piezas en cola cada una, en cunas separadas. A
+- `OP-60` y `OP-110` tienen hasta `64` piezas en cola cada una, en cunas separadas. A
   `1,2 m²` por cuna caben en superficie en el módulo contiguo `RES-OP-60` (`6 × 8 m`). La
   maniobra para sacarlas en orden no está comprobada. El motivo de esta cola está en
   [centros compartidos](rutas-fabricacion.md#centros-compartidos-de-op-60-y-op-110).

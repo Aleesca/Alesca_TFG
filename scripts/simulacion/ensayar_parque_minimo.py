@@ -36,11 +36,11 @@ OP90, OP130 = "rectificadora_cbn_OP90", "equilibradora_OP130"
 ZONA_OP90, ZONA_OP130, ZONA_OP20 = (
     diseno.ZONA_POR_RECURSO[r] for r in (OP90, OP130, "torno_pistas_OP20")
 )
-# Dos personas solo para OP-90 y un puesto más por turno para OP-70/80.
+# Dos personas solo para OP-90 y un puesto más por turno para OP-100.
 # El par conserva el nombre de la zona para que reciba sus bajas.
 OP90_DEDICADA = {
-    "personal": {"CIG_OP70_80": 1},
-    "zonas": dict.fromkeys(("celda_induccion_OP70", "horno_revenido_OP80"), "CIG_OP70_80"),
+    "personal": {"CIG_OP100": 1},
+    "zonas": {"torno_extremos_OP100": "CIG_OP100"},
     "marcha_anticipada": (OP90,),
 }
 # Lo mismo sin ampliar la plantilla: el puesto sale de OP-20/60/110.

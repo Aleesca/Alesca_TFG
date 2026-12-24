@@ -1013,10 +1013,11 @@ class _Caso:
         """Turnos, pausa, técnicos, preventivo, bajas y paradas fijadas."""
         o = self.o
         cierre_s, reapertura_s = o.pausa_calendario or (math.nan, math.nan)
+        sin_admision = pausa_admision(o.pausa_calendario, o.antelacion_cierre_s)
         datos = [
             o.turno_s,
             o.solape_relevo_s,
-            cierre_s - o.antelacion_cierre_s,
+            sin_admision[0] if sin_admision else math.nan,
             cierre_s,
             reapertura_s,
             bool(o.tecnicos),

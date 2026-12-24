@@ -99,7 +99,7 @@ def simular(tarea, dotacion=None, zonas=None, *, bajas_escenario=None, **cambios
     pausa = ajuste.cierre._calendario_anual()["pausa_calendario_s"]
     if nivel0:
         cupos = dict.fromkeys(cupos, 1800)
-        pausa = (8 * 3600, 80 * 3600)
+        pausa = (24 * 3600, 96 * 3600)
         opciones["cobertura_mantenimiento"]["preventivo_hasta_h"] = 40
     trayectoria = ajuste.correr_calendario(
         especificacion,

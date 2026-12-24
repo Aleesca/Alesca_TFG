@@ -438,7 +438,9 @@ de fisuración retardada, por el que la literatura pide revenir lo antes posible
   diap. 28). Ninguna es de automoción ni de 42CrMo4: es una hipótesis de estudio.
 - *Cómo se cumple.* La cesta sale incompleta si su primera pieza lleva `45 min` esperando, y
   `OP-70` deja de templar cuando están ocupadas la cesta que se forma y la que espera ante los
-  hornos.
+  hornos. La simulación aplica estas dos reglas, pero no vigila las 2 h pieza a pieza: en pruebas
+  cortas con averías corrientes no se superan, y una parada larga de los hornos exige retener lo
+  templado y que Calidad decida.
 
 **Ciclos interrumpidos.** Una pieza o cesta cortada en `OP-70` u `OP-80` no sigue donde se
 quedó: se retiene hasta que Calidad la libera y repite el paso entero. CQI-9 exige
@@ -817,11 +819,11 @@ centros no alternan libremente:
 
 - Un centro queda fijo en `OP-60`, otro en `OP-110` y el tercero cambia de operación.
 - El tercero cambia cuando la otra operación reúne una campaña y él ya ha hecho la suya, y
-  paga el reglaje de la operación que monta. La campaña es de `36` piezas, una cesta de
-  revenido.
+  paga el reglaje de la operación que monta. La campaña es de `48` piezas, doce cunas.
 - Con el cambio pagado, estos centros son el cuello del cigüeñal. Por eso llevan delante la
-  mayor cola de la línea, hasta `60` piezas por operación: más campaña con menos cola los
-  dejaba sin piezas, y menos cola no sostenía la admisión con averías.
+  mayor cola de la línea, hasta `64` piezas por operación. Una campaña igual a la cola los
+  dejaba sin piezas, y con menos campaña o menos cola la admisión se perdía más veces con las
+  averías y el calentamiento de cada apertura.
 - Lo bruto y lo rectificado esperan en cunas separadas. Mezclarlos expone los apoyos
   rectificados a viruta y finos
   ([Tungaloy](https://tungaloy.com/wpdata/wp-content/uploads/GC_2023-2024_US_UsersGuide.pdf#page=37),

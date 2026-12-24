@@ -59,7 +59,7 @@ COLA_MAX = {
     "banco_culata": PIEZAS_CUNA,
     "lavadora_culata": 12,
     "banco_tapa": 12,
-    "centro_taladrado_OP60_110": 60,
+    "centro_taladrado_OP60_110": 64,
 }
 # Portapiezas de 4 piezas por máquina y lado donde el contraste de manutención no fija plazas.
 PLAZAS_JUNTO_A_MAQUINA = {
@@ -78,11 +78,11 @@ PLAZAS_JUNTO_A_MAQUINA = {
     "TAP-01:salida": 20,
     "TAP-01:entrada": 60,  # Un bastidor de 12 por máquina.
 }
-# Piezas llamadas a recepción que la línea aún no ha recibido: tres bastidores por familia, uno
-# en comprobación, otro a la espera y otro de salida.
+# Piezas llamadas a recepción que ningún vehículo ha retirado aún hacia la línea: tres
+# bastidores por familia, uno en comprobación, otro a la espera y otro de salida.
 LLAMADAS_A_RECEPCION = 36
-# Centros compartidos de OP-60 y OP-110: una cesta de revenido por cambio de útil.
-CAMPANAS = {"centro_taladrado_OP60_110": 36}
+# Centros compartidos de OP-60 y OP-110: doce cunas por cambio de útil.
+CAMPANAS = {"centro_taladrado_OP60_110": 48}
 # Del temple al revenido: una cesta formándose y otra ante los hornos. Con las dos ocupadas,
 # OP-70 deja de templar. La cesta sale incompleta si su primera pieza agota la espera.
 PLAZAS_TEMPLADAS = {"WIP-CIG-2A": 36, "OP-80:entrada": 36}
@@ -90,8 +90,8 @@ ESPERA_CESTA_S = 2700.0
 # La admisión para dos turnos antes del cierre de agosto y la línea se vacía con la plantilla
 # presente.
 ANTELACION_CIERRE_S = 16 * 3600.0
-# Piezas entre reglajes de culata, como en tapa y cigüeñal.
-LOTE_REGLAJE_CULATA = 1000
+# Piezas entre reglajes, iguales en las tres familias.
+LOTE_REGLAJE = 1000
 # Máquinas con husillo: calientan al abrir y, como las de receta o ajuste, sacan una primera
 # pieza buena al abrir y tras una avería mecánica.
 CON_HUSILLO = {
@@ -233,15 +233,18 @@ def entradas(
     caso = det.construir_referencia()
     rutas = rutas_dedicadas(caso)
     fases = adaptar_fases(leer_catalogo(), rutas)
-    rutas["CUL"] = tuple(
-        replace(
-            paso,
-            suboperaciones=tuple(
-                replace(s, lote_preparacion=LOTE_REGLAJE_CULATA) for s in paso.suboperaciones
-            ),
+    rutas = {
+        familia: tuple(
+            replace(
+                paso,
+                suboperaciones=tuple(
+                    replace(s, lote_preparacion=LOTE_REGLAJE) for s in paso.suboperaciones
+                ),
+            )
+            for paso in ruta
         )
-        for paso in rutas["CUL"]
-    )
+        for familia, ruta in rutas.items()
+    }
     instalado = parque_instalado(caso)
     parque = dict(instalado)
     for recurso, unidades in (parque_extra or {}).items():

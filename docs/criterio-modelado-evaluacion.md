@@ -369,14 +369,17 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   la inducción y la equilibradora sacan una primera pieza buena, que se comprueba en el puesto
   durante lo que dura el ensayo de su familia en la CMM. Es un supuesto: el tiempo no está
   publicado ([rutas](rutas-fabricacion.md#reposición-de-herramienta-gastada-y-cambio-de-fresa)). No
-  ocupa la CMM. En cada apertura las de husillo se calientan antes.
+  ocupa la CMM. En cada apertura las de husillo se calientan antes. El reloj de la simulación
+  salta el cierre, así que el ciclo que estaba en curso se toma por acabado antes de cerrar y el
+  calentamiento va entero delante del siguiente.
 - **Ciclos interrumpidos.** En inducción, revenido y lavado, la carga cortada se retiene
   `30 min`, el mismo supuesto que el retrabajo, y repite el ciclo entera. En las demás máquinas
   sigue donde se quedó.
 - **Preventivo.** Para la máquina al acabar un ciclo y con técnico disponible. Si tiene trabajo en
   cola se aplaza hasta un turno, para que en los cuellos caiga en un hueco si lo hay.
-- **Reglaje.** Uno cada `1.000` piezas en las tres familias. Antes la culata preparaba cada `20`,
-  que es la frecuencia de control y no la de ajuste.
+- **Reglaje.** Uno cada `1.000` piezas en todas las estaciones de las tres familias, también en
+  `OP-10` y `OP-140`. El recuento estático de puestos conserva lotes menores en culata y en esas
+  dos, lo que lo deja del lado prudente.
 - **Centros compartidos y tratamiento térmico.** Las reglas de
   [`OP-60/110`](rutas-fabricacion.md#centros-compartidos-de-op-60-y-op-110) y del plazo entre
   temple y revenido están en las rutas.
@@ -384,6 +387,11 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   presente. Es más de lo que tardaba en vaciarse en pruebas cortas con averías. Las piezas que
   dejan de entrar se admiten al final del año.
 - **Laboratorio.** El técnico lleva las muestras y no ensaya mientras tanto.
+- **Cuello de tapa.** `TAP-01` marca el caudal de tapa y va sin holgura: en pruebas cortas con
+  la línea saturada no todas las semillas alcanzan la admisión. Ni otra persona ni otro banco o
+  lavadora lo suben, y otro centro sí. No se amplía el parque: lo que no entra a tiempo espera en
+  `ALM-ENT` y consume margen del plazo, que queda por confirmar con el año completo. El caudal
+  por familia está en `personal-ciguenal.json#/caudales/matriz`.
 
 ### Cobertura continua y alcance de la comparación
 
@@ -784,7 +792,7 @@ La combinación simultánea de estos supuestos se evalúa en la
 [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py)
 combina en años completos los recorridos enteros (`"planta"`), las bajas del `7,71 %`
 con exigencia de competencia térmica, el preventivo que para la máquina y el
-retrabajo del `2 %` en las tres puertas, con un solo torno `OP-20` produciendo
+retrabajo del `2 %` en cada puerta, con un solo torno `OP-20` produciendo
 (`prueba-conjunta.json`). El criterio de aceptación exige liberar los tres cupos,
 caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h`).
 
