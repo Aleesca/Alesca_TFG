@@ -176,16 +176,17 @@ int Motor::retorno_de_calidad(int familia, int paso, const EnLote* piezas, size_
 // Aparta las piezas y programa su reingreso en el paso de destino.
 void Motor::poner_en_cuarentena(int retorno, vector<int> ids) {
     Retorno& r = retornos[retorno];
-    Familia& f = familias[r.familia];
-    for (int id : ids) {
-        f.retrabajadas.insert({id, r.paso_deteccion});
-        en_cuarentena += f.cuarentena.insert(id).second;
-    }
-    pico_cuarentena = std::max(pico_cuarentena, en_cuarentena);
+    for (int id : ids) familias[r.familia].retrabajadas.insert({id, r.paso_deteccion});
     r.piezas += static_cast<int>(ids.size());
-    programar(ahora + r.demora, LLEGADA, r.familia, ids.front(), r.paso_destino,
-              Accion::SALIR_DE_CUARENTENA, static_cast<int>(cuarentenas.size()));
-    cuarentenas.push_back({r.familia, r.paso_destino, std::move(ids)});
+    apartar(r.familia, r.paso_destino, r.demora, std::move(ids));
+}
+
+void Motor::apartar(int familia, int paso_destino, double demora, vector<int> ids) {
+    for (int id : ids) en_cuarentena += familias[familia].cuarentena.insert(id).second;
+    pico_cuarentena = std::max(pico_cuarentena, en_cuarentena);
+    programar(ahora + demora, LLEGADA, familia, ids.front(), paso_destino, Accion::SALIR_DE_CUARENTENA,
+              static_cast<int>(cuarentenas.size()));
+    cuarentenas.push_back({familia, paso_destino, std::move(ids)});
 }
 
 // Pone las piezas a la espera de sitio en la estación de destino.

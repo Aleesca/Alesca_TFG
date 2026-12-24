@@ -49,7 +49,7 @@ enum class Accion : uint8_t {
     FALLAR, SONDAR_FALLO, PARAR, TERMINAR_REPARACION,
     ATERRIZAR, RECOGER, ENTREGAR, DEJAR_LISTO, RETORNAR,
     INICIAR_SOLAPE, EMPEZAR_TURNO, REVISAR_PAUSA,
-    PEDIR_PREVENTIVO, TERMINAR_PREVENTIVO,
+    PEDIR_PREVENTIVO, TERMINAR_PREVENTIVO, ABRIR,
     ENTREGAR_MUESTRAS, CALIBRAR_CMM, AVERIAR_CMM, REPONER_CMM, SOLTAR_TECNICO, TERMINAR_ENSAYO,
     SALIR_DE_CUARENTENA,
 };
@@ -216,6 +216,9 @@ struct Unidad {
     vector<Segmento> segmentos;
     size_t siguiente_segmento = 0;
     bool con_segmento = false;
+    bool por_verificar = false;  // Su próxima pieza se comprueba antes de soltarla.
+    bool ciclo_cortado = false;  // Una parada interrumpió un ciclo que no se puede retomar.
+    double caliente_desde = 0.0;
     Segmento segmento{};
     double duracion_segmento = 0.0, escala = 1.0;
     int sub_actual = -1;
@@ -243,6 +246,8 @@ struct Recurso {
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
     int titular = -1;   // Persona fija del puesto, si su grupo reparte los puestos.
     Ley ley;
+    double verificacion = 0.0, calentamiento = 0.0;
+    double cuarentena_interrumpidos = NADA;  // Ausente si el ciclo cortado se retoma.
     vector<int> registros;  // Registros horarios que cuentan lo que espera aquí.
     // Estado.
     deque<Lote> cola;
@@ -482,6 +487,7 @@ private:
     bool toca_preventivo(const Preventivo& p) const;
     void empezar_preventivo(const Preventivo& p);
     void reanudar(Unidad& u);
+    void retirar_interrumpidas(Unidad& u);
     int elegir_tecnico(int especialidad) const;
     bool tomar_tecnico(Unidad& u, int especialidad);
     void despachar_mantenedores();
@@ -536,6 +542,7 @@ private:
     void soltar_bloqueos_retencion(int familia);
     int retorno_de_calidad(int familia, int paso, const EnLote* piezas, size_t n, bool por_lote);
     void poner_en_cuarentena(int retorno, vector<int> ids);
+    void apartar(int familia, int paso_destino, double demora, vector<int> ids);
     void salir_de_cuarentena(int cuarentena);
     void despachar_retrabajos();
     void clasificar_salida(Familia& f);
@@ -547,6 +554,7 @@ private:
     void revisar_pausa();
     void empezar_turno(double comienzo);
     void aplicar_bajas(double comienzo);
+    void abrir();
     void iniciar_solape();
     void programar_preventivo(double comienzo);
     bool planta_vacia() const;
@@ -579,6 +587,7 @@ private:
     double turno_s = 0.0, solape_s = 0.0;
     double pausa_inicio = NADA, pausa_fin = NADA;
     vector<Turno> turnos;
+    vector<double> aperturas;
     vector<ParadaFijada> paradas_fijadas;
     double corte_electrico_inicio = NADA, corte_electrico_duracion = 0.0;
     bool con_cobertura = false;  // Mantenimiento por especialidades en vez de un grupo común.

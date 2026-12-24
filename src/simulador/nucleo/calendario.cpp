@@ -25,6 +25,7 @@ void Motor::preparar_calendario() {
     if (hay(calibracion_cada))
         for (double t = calibracion_cada; t < ventana_fin; t += calibracion_cada)
             programar_hito(t, CIERRE, Accion::CALIBRAR_CMM);
+    for (double t : aperturas) programar_hito(t, CIERRE, Accion::ABRIR);
     if (hay(averia_cmm_inicio)) programar_hito(averia_cmm_inicio, CIERRE, Accion::AVERIAR_CMM);
 }
 
@@ -86,6 +87,15 @@ void Motor::empezar_turno(double comienzo) {
     const double cambio = comienzo + turno_s;
     programar_hito(cambio - solape_s, CIERRE, Accion::INICIAR_SOLAPE);
     programar_hito(cambio, CIERRE, Accion::EMPEZAR_TURNO);
+}
+
+// Tras un cierre, cada máquina se calienta y comprueba su primera pieza.
+void Motor::abrir() {
+    for (Unidad& u : unidades) {
+        const Recurso& r = recursos[u.recurso];
+        u.caliente_desde = ahora + r.calentamiento;
+        u.por_verificar = u.por_verificar || r.verificacion > 0.0;
+    }
 }
 
 // Conserva el trabajo en curso y limita las nuevas asignaciones del turno.

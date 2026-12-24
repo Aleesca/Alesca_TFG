@@ -240,6 +240,12 @@ void Motor::leer_calendario(Lector& c) {
     }
     corte_electrico_inicio = c.real();
     corte_electrico_duracion = c.real();
+    aperturas = c.reales();
+    for (Recurso& r : recursos) {
+        r.verificacion = c.real();
+        r.calentamiento = c.real();
+        r.cuarentena_interrumpidos = c.real();
+    }
 }
 
 }  // namespace simulador

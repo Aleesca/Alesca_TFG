@@ -118,6 +118,7 @@ bool Motor::ejecutar(const Evento& e) {
             preventivo_ejecutado += duracion_bloque_preventivo;
             despachar_mantenedores();
             break;
+        case Accion::ABRIR: abrir(); break;
         case Accion::ENTREGAR_MUESTRAS: entregar_muestras(e.a); break;
         case Accion::CALIBRAR_CMM: ++calibraciones_pendientes; break;
         case Accion::AVERIAR_CMM: averia_cmm_pendiente += averia_cmm_s; break;

@@ -188,6 +188,8 @@ void Motor::interrumpir_atencion(Unidad& u) {
         averiar_con_pieza(u);
         return;
     }
+    u.ciclo_cortado = u.fase == EJECUTANDO_AUTOMATICO && !u.segmento.es_prep &&
+                      hay(recursos[u.recurso].cuarentena_interrumpidos);
     const double hecho = hecho_segmento(u);
     const double restante = ahora >= u.fase_fin ? 0.0 : u.duracion_segmento - hecho;
     if (restante > 0) {
@@ -198,6 +200,7 @@ void Motor::interrumpir_atencion(Unidad& u) {
         return;
     }
     // Fallo en el instante exacto de fin del segmento: el cierre precede al fin.
+    u.ciclo_cortado = false;
     imputar_segmento(u, u.duracion_segmento);
     u.con_segmento = false;
     if (queda_trabajo(u)) {
@@ -328,6 +331,9 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     }
     inicios_reparacion.push_back(u.reparacion_inicio);
     fines_reparacion.push_back(ahora);
+    // Una avería eléctrica o un preventivo no tocan la geometría, la receta ni el amarre.
+    if (recursos[u.recurso].verificacion > 0.0 && u.especialidad != ES_ELECTRICA && u.especialidad != PREVENTIVO)
+        u.por_verificar = true;
     if (!u.paradas_en_espera.empty()) {
         encadenar_parada(u, duracion);
         return;
@@ -337,7 +343,9 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     const bool tenia_pieza = imputar_averia_pieza(u);
     const Ley& ley = recursos[u.recurso].ley;
     if (ley.existe() && ley.operativo) preparar_fallo_operativo(u);
-    if (tenia_pieza) {
+    if (tenia_pieza && u.ciclo_cortado) {
+        retirar_interrumpidas(u);
+    } else if (tenia_pieza) {
         reanudar(u);
     } else {
         fijar_estado(u, LIBRE);
@@ -415,6 +423,20 @@ void Motor::empezar_preventivo(const Preventivo& p) {
     u.espera_desde = ahora;
     u.reparacion_prevista = p.duracion;
     iniciar_reparacion(u);
+}
+
+// Aparta el lote de un ciclo que no se puede retomar hasta que Calidad lo libere; después
+// repite el paso entero.
+void Motor::retirar_interrumpidas(Unidad& u) {
+    vector<int> ids;
+    for (const EnLote& e : u.piezas) ids.push_back(e.id);
+    paso_de(u.familia, u.paso).salidas += static_cast<int>(ids.size());
+    apartar(u.familia, u.paso, recursos[u.recurso].cuarentena_interrumpidos, std::move(ids));
+    u.ciclo_cortado = u.con_segmento = false;
+    u.sub_actual = -1;
+    quitar_trabajo(u);
+    soltar_unidad(u);
+    arrancar(u.recurso);
 }
 
 void Motor::reanudar(Unidad& u) {

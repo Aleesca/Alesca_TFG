@@ -19,13 +19,19 @@ void Motor::suboperacion(Unidad& u) {
     u.sub_anotada = false;
     u.segmentos.clear();
     u.siguiente_segmento = 0;
+    if (u.caliente_desde > ahora) u.segmentos.push_back({u.caliente_desde - ahora, false, true});
     if (p.cobro > 0) u.segmentos.push_back({p.cobro, true, true});
     u.segmentos.insert(u.segmentos.end(), p.sub->fases.begin(), p.sub->fases.end());
     avanzar_fases(u);
 }
 
 void Motor::avanzar_fases(Unidad& u) {
-    if (u.siguiente_segmento == u.segmentos.size()) {
+    const bool acabada = u.siguiente_segmento == u.segmentos.size();
+    if (acabada && u.por_verificar && u.siguiente_sub == u.pendientes.size()) {
+        // Se comprueba en el puesto y la máquina no sigue hasta darla por buena.
+        u.por_verificar = false;
+        u.segmentos.push_back({recursos[u.recurso].verificacion, true, true});
+    } else if (acabada) {
         cerrar_suboperacion(u);
         suboperacion(u);
         return;

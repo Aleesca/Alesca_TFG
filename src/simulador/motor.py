@@ -255,6 +255,14 @@ class Opciones:
     # ``(inicio_s, duracion_s)``: las paradas fijadas en ese instante acaban a la vez y sin
     # técnico.
     corte_electrico: tuple[float, float] | None = None
+    # Vuelta a producción, por recurso. La primera pieza tras una avería que no sea eléctrica y
+    # tras cada apertura se comprueba en el puesto; al abrir, la máquina se calienta antes.
+    aperturas_s: Sequence[float] = ()  # Reloj productivo, sin la pausa.
+    verificacion_s: Mapping[str, float] = field(default_factory=dict)
+    calentamiento_s: Mapping[str, float] = field(default_factory=dict)
+    # Recursos cuyo ciclo automático no se retoma si una parada lo corta: el lote pasa este
+    # tiempo en cuarentena y repite el paso.
+    cuarentena_interrumpidos_s: Mapping[str, float] = field(default_factory=dict)
 
     # Laboratorio, retención de fin de línea y calidad.
     auditorias: Mapping[tuple[str, int], Sequence[Auditoria]] = field(
@@ -294,6 +302,10 @@ _DE_TURNOS = (
     "preventivo",
     "paradas_fijadas",
     "corte_electrico",
+    "aperturas_s",
+    "verificacion_s",
+    "calentamiento_s",
+    "cuarentena_interrumpidos_s",
     "auditorias",
     "retencion_max",
     "retornos_calidad",
@@ -631,7 +643,7 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
         )
 
 
-def _validar_turnos(rutas, grupos, o: Opciones) -> None:
+def _validar_turnos(rutas, parque, grupos, o: Opciones) -> None:
     """Rechaza turnos, titulares y frecuencias de calidad que el motor no puede aplicar."""
     _exigir(
         o.cadenas is not None and o.dotacion is not None,
@@ -665,6 +677,11 @@ def _validar_turnos(rutas, grupos, o: Opciones) -> None:
         ),
         "retorno de calidad fuera de la ruta",
     )
+    for nombre in ("verificacion_s", "calentamiento_s", "cuarentena_interrumpidos_s"):
+        por_recurso = getattr(o, nombre)
+        _exigir(por_recurso.keys() <= parque.keys(), f"{nombre} fuera de parque")
+        for segundos in por_recurso.values():
+            _finito_no_negativo(segundos, nombre)
 
 
 def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
@@ -696,7 +713,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
     if o.cadenas is not None:
         _validar_manutencion(rutas, parque, o)
     if o.turno_s is not None:
-        _validar_turnos(rutas, grupos, o)
+        _validar_turnos(rutas, parque, grupos, o)
     return grupos
 
 
@@ -987,7 +1004,15 @@ class _Caso:
                 parada_s,
                 bool(preventiva and preventiva[0]),
             ]
-        return [*datos, *(o.corte_electrico or (math.nan, 0.0))]
+        datos += o.corte_electrico or (math.nan, 0.0)
+        datos += _lista(aplicar_pausa(t, o.pausa_calendario) for t in o.aperturas_s)
+        for recurso in self.parque:
+            datos += [
+                o.verificacion_s.get(recurso, 0.0),
+                o.calentamiento_s.get(recurso, 0.0),
+                o.cuarentena_interrumpidos_s.get(recurso, math.nan),
+            ]
+        return datos
 
 
 def _entero(n: int | None) -> int:

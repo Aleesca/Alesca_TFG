@@ -369,6 +369,67 @@ def test_el_preventivo_no_corta_el_ciclo_y_busca_un_hueco(piezas, parada_desde):
     assert not any(res.averia_pieza_s.values())
 
 
+@pytest.mark.parametrize(
+    ("reparto", "esperado"),
+    [
+        # Mecánica: acaba la pieza interrumpida y la comprueba antes de tomar la siguiente.
+        (1.0, [60, 70]),
+        # Eléctrica: sigue sin más.
+        (0.0, [30, 40]),
+    ],
+)
+def test_la_primera_pieza_tras_una_averia_mecanica_se_comprueba(reparto, esperado):
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        politica=_fallos(("a", 0, 5, 20)),
+        verificacion_s={"a": 30},
+        ventana=(0, 1000),
+        **_mantenimiento(mec=1, elec=1, reparto=reparto),
+    )
+    assert fines(res) == esperado
+    assert res.proceso_s["a"] == 20
+
+
+def test_cada_apertura_calienta_las_maquinas_y_comprueba_su_primera_pieza():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 2},
+        [motor.Llegadas("CUL", 3, 0)],
+        dotacion={"a": 2},
+        aperturas_s=(0,),
+        calentamiento_s={"a": 100},
+        verificacion_s={"a": 30},
+        ventana=(0, 1000),
+    )
+    # Las dos máquinas se calientan a la vez y comprueban su primera pieza; la tercera, no.
+    assert fines(res) == [140, 140, 150]
+
+
+def test_un_ciclo_que_no_se_retoma_repite_el_paso_tras_la_cuarentena():
+    rutas = {"CUL": (paso("horno", 100, piezas=2),)}
+    fases = {"horno": (motor.FaseAtencion(10, True, "carga"), motor.FaseAtencion(90, False, "ciclo"))}
+
+    def correr(instante_fallo):
+        res = simular_turnos(
+            rutas,
+            {"horno": 1},
+            [motor.Llegadas("CUL", 2, 0)],
+            fases=fases,
+            politica=_fallos(("horno", 0, instante_fallo, 20)),
+            cuarentena_interrumpidos_s={"horno": 500},
+            ventana=(0, 5000),
+        )
+        assert res.en_curso == 0
+        return fines(res)
+
+    # Cortado a mitad del ciclo: 50 + 20 de reparación + 500 de cuarentena + 100 del paso.
+    assert correr(50) == [670, 670]
+    # Durante la carga no hay ciclo que perder.
+    assert correr(5) == [120, 120]
+
+
 class _Alternos:
     """Sorteo de especialidad: la primera avería es mecánica y la segunda eléctrica."""
 
