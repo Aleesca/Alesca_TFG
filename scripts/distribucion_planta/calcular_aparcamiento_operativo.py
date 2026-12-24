@@ -22,7 +22,6 @@ PLAZAS_POR_PMR_PROYECTO = 33  # Criterio conservador de diseño, DB-SUA 9 §1.2.
 
 # Geometría estándar y PMR (m)
 ANCHO_PLAZA_M = 2.50
-LARGO_PLAZA_M = 5.00
 ANCHO_PMR_M = 2.20
 ZONA_TRANSFERENCIA_PMR_M = 1.50  # Ancho de proyecto, compartido por plazas contiguas
 

@@ -88,8 +88,7 @@ disponibles, vinculados a la pieza y a la revisión de origen.
 La simulación en Python utiliza los parámetros y tiempos de las rutas, sin
 ejecutar geometría sólida. Los tiempos por operación proceden de fuentes
 técnicas y supuestos explícitos. La visualización o el contraste en Simio
-siguen como opciones sujetas a licencia y utilidad para el estudio. El trazador
-sintético funciona con entradas propias.
+siguen como opciones sujetas a licencia y utilidad para el estudio.
 
 La definición de operaciones, el uso de Fusion y CoroPlus y el alcance de las
 comprobaciones mecánicas se concretan en el

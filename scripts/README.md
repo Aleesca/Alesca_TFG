@@ -205,10 +205,9 @@ La configuración de `U-45` está en [`planta.py`](../src/simulador/planta.py).
 | Módulo | Descripción |
 | --- | --- |
 | [`__init__.py`](simulacion/simulacion_estocastica/__init__.py) | Simulación estocástica de eventos discretos. |
-| [`__main__.py`](simulacion/simulacion_estocastica/__main__.py) | Punto de entrada: ``python -m simulacion_estocastica``. |
 | [`campana.py`](simulacion/simulacion_estocastica/campana.py) | Ventana Montecarlo del caso de referencia. |
 | [`escenarios.py`](simulacion/simulacion_estocastica/escenarios.py) | Escenarios de la simulación estocástica. |
-| [`experimentos.py`](simulacion/simulacion_estocastica/experimentos.py) | Réplicas con semilla común y una línea sintética de contraste. |
+| [`experimentos.py`](simulacion/simulacion_estocastica/experimentos.py) | Réplicas independientes con semilla común. |
 | [`muestreo.py`](simulacion/simulacion_estocastica/muestreo.py) | Muestreo reproducible con ``numpy.random.Generator``. |
 | [`personal_planta.py`](simulacion/simulacion_estocastica/personal_planta.py) | Reserva de personal por ciclo completo y personas necesarias para cubrirla. |
 | [`resultados.py`](simulacion/simulacion_estocastica/resultados.py) | Agregados entre réplicas y lectura de la recuperación. |

@@ -33,7 +33,6 @@ PERFILADOR_35_STEP = ROOT / "data/cad/herramientas/perfilador-cajas-35.step"
 JUNTA_ADM_STEP = ROOT / "data/cad/estudio/junta-admision-estudio.step"
 JUNTA_ESC_STEP = ROOT / "data/cad/CAD - Piezas/Junta Colector.step"
 ESTUDIO_PATH = ROOT / "data/fabricacion/estudio-fabricacion.json"
-INTERFACES_PATH = ROOT / "data/fabricacion/interfaces-laterales-culata.json"
 LONGITUDES_PATH = ROOT / "data/definicion-piezas/resultados/longitudes-cule02.json"
 DEST_COBERTURA = (
     ROOT / "data/definicion-piezas/resultados/cobertura-caras-cylinder-head.json"

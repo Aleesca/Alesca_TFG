@@ -15,7 +15,6 @@ MATRIX = BASE + "comparacion-criterios.json"
 RULES = BASE + "criterios-usuario.json"
 PRE = BASE + "preseleccion.json"
 SELECTION = BASE + "seleccion.json"
-IDENTITY = BASE + "identificacion-inmuebles.json"
 BRIEF_LIMIT = 24_576
 TOKEN = re.compile(r"([^.[\]/=]+)(?:\[([^\[\]=]+)=([^\[\]]+)\])?")
 

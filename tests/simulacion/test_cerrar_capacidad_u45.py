@@ -125,7 +125,7 @@ def test_cierre_de_agosto_separa_los_dias_productivos():
 
 
 def test_ocupacion_del_puesto_en_cobertura_continua():
-    from medir_cola_ocupacion_u45 import ocupacion
+    from dimensionar_ajuste_minimo_u45 import ocupacion
     grupos = {"CUL": {"dotacion": 2, "manual_h": 4, "marcha_h": 2},
               "lavado_culata": {"dotacion": 2, "manual_h": 3, "marcha_h": 1}}
     continuo = ocupacion(grupos, 8)

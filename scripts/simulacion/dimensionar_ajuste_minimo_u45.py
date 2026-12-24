@@ -344,6 +344,65 @@ def horas_necesarias(trayectoria):
     return max(f["h_liberacion_cupo"] for f in trayectoria["familias"].values())
 
 
+def ocupacion(por_grupo, horas):
+    """Reparte las horas de puesto en manual, marcha y resto disponible bajo cobertura continua."""
+    grupos = {
+        g: {
+            "puestos_por_turno": x["dotacion"],
+            "puesto_abierto_h": x["dotacion"] * horas,
+            "manual_h": x["manual_h"],
+            "marcha_h": x["marcha_h"],
+            "pausa_h": 0.0,
+        }
+        for g, x in por_grupo.items()
+    }
+    grupos["total_directos"] = {
+        k: math.fsum(x[k] for x in grupos.values())
+        for k in next(iter(grupos.values()))
+    }
+    for x in grupos.values():
+        x["disponible_h"] = x["puesto_abierto_h"] - (
+            x["manual_h"] + x["marcha_h"] + x["pausa_h"]
+        )
+        for k in ("manual", "marcha", "pausa", "disponible"):
+            x[f"{k}_pct"] = 100.0 * x[f"{k}_h"] / x["puesto_abierto_h"]
+    return grupos
+
+
+def resumir_trayectoria(trayectoria):
+    """Entrega, cola de CUL-02 y ocupación de una trayectoria."""
+    evaluacion = evaluar(trayectoria, criterio_riesgo())
+    return {
+        **{
+            k: trayectoria[k]
+            for k in (
+                "reparto_mec",
+                "regimen_pausas",
+                "semilla",
+                "cola_cul02_max",
+                "wip_cul_1_max",
+                "salida_cul01_cierres_max",
+                "bloqueo_cul01_cierres_h",
+                "bloqueo_cul01_a_h",
+                "bloqueo_cul01_bruto_h",
+                "espera_alm_ent_max",
+                "espera_alm_ent_max_por_familia",
+                "picos_plazas",
+                "picos_nodos_culata",
+                "detalle_culata_h",
+                "vaciado_agosto_h",
+            )
+        },
+        "cumple": evaluacion["cumple"],
+        "margen_h": evaluacion["margen_criterio_h"],
+        "h_liberacion_cupo": horas_necesarias(trayectoria),
+        "deficit_liberadas": {
+            f: x["deficit_liberadas"] for f, x in evaluacion["por_familia"].items()
+        },
+        "ocupacion": ocupacion(trayectoria["personal_por_grupo"], HORAS),
+    }
+
+
 def horas_con_reserva(trayectoria):
     """Horas que además cubren el retraso del cuantil tras la última entrada."""
     return max(

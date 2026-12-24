@@ -7,7 +7,6 @@ import cuadrante_anual_u45 as cuadrante
 import dimensionar_ajuste_minimo_u45 as ajuste
 import dimensionar_intralogistica_u45 as logistica
 import ensayar_capacidad_reparto_u45 as ensayo
-import medir_cola_ocupacion_u45 as cola
 import programacion_turnos_u45 as prog
 import reparto_u45 as diseno
 
@@ -122,7 +121,7 @@ def simular(
         pausa,
     )
     clave = clave_caso(reparto, semilla, bajas)
-    fila = cola.resumir(trayectoria)
+    fila = ajuste.resumir_trayectoria(trayectoria)
     fila["preventivo_ejecutado_h"] = trayectoria["preventivo_ejecutado_h"]
     fila["espera_mantenimiento_h"] = trayectoria["espera_mantenimiento_h"]
     fila["con_bajas"] = bajas

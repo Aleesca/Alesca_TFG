@@ -42,7 +42,6 @@ import almacen_datos as datos
 import cuadrante_anual_u45 as cuadrante
 import dimensionar_ajuste_minimo_u45 as ajuste
 import ensayar_capacidad_reparto_u45 as ensayo
-import medir_cola_ocupacion_u45 as cola
 import modelo_rechazo_produccion as rechazo
 import piloto_integrado_u45 as piloto
 import programacion_turnos_u45 as prog
@@ -634,7 +633,7 @@ def _simular_tarea_worker(tarea: dict) -> dict:
             }
         criterio_eval = {**criterio_base, "cupos_liberadas": cupos}
         ev = ajuste.evaluar(trayectoria, criterio_eval)
-        fila = cola.resumir(trayectoria)
+        fila = ajuste.resumir_trayectoria(trayectoria)
         del fila["ocupacion"]
         # Sobrescribe con evaluación respecto al cupo real (imprescindible para búsqueda de eta).
         fila["cumple"] = ev["cumple"]

@@ -897,8 +897,7 @@ usa el régimen `10+20+10` (`40 min/turno`) y cobertura continua en
 `/reglas_turno` a `validacion-sup08.json`, `dimensionado-plantilla.json` y al
 reparto informativo de `costes-consolidados-v300000.json`. `/simulaciones_directos`,
 `/ausencias_y_sustituciones` y `/recorridos` del mismo JSON usan ocho oleadas de
-pausa de `20 min`, que no rigen. El motor productivo (`piloto_integrado_u45.py` y
-`medir_cola_ocupacion_u45.py`) ejecuta cobertura continua, y el campo
+pausa de `20 min`, que no rigen. El motor productivo ejecuta cobertura continua, y el campo
 `/reglas_turno/regimen_pausas` distingue ambos alcances por sección.
 
 #### Ausencias fuera del sorteo independiente
@@ -1021,8 +1020,7 @@ El cuadrante necesita el coste laboral, la validación de `SUP-08` y las
 dotaciones del [ensayo de bajas](../scripts/simulacion/ensayar_ausencias_u45.py).
 Este último se repite al cambiar la capacidad o el reparto. Desde la raíz, regenerar el catálogo antes de los contrastes de fases y
 ejecutar el contraste determinista antes del estocástico (`python -m
-simulacion_estocastica.campana` y `python -m simulacion_estocastica` para la
-campaña base y la demo sintética):
+simulacion_estocastica.campana` para la campaña base):
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_conductores_residuales.py

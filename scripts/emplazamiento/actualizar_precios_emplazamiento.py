@@ -16,7 +16,6 @@ ROOT = Path(__file__).resolve().parents[2]
 SAMPLE = "data/emplazamiento/precios-industriales-muestra-provincial.json"
 PRICES = "data/emplazamiento/precios-suelo.json"
 MATRIX = "data/emplazamiento/comparacion-criterios.json"
-INPUTS = (PRICES, SAMPLE, MATRIX)
 
 
 def provincial_benchmarks(sample):
