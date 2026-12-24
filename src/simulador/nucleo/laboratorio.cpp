@@ -205,28 +205,39 @@ void Motor::salir_de_cuarentena(int cuarentena) {
         return r.familia == c.familia && r.paso == c.paso;
     });
     if (destino == retrabajos.end()) destino = retrabajos.insert(destino, {c.familia, c.paso, {}});
-    destino->ids.insert(destino->ids.end(), c.ids.begin(), c.ids.end());
+    destino->grupos.push_back(c.ids);
     despachar_retrabajos();
 }
 
-// Reintroduce piezas tras cuarentena cuando la estación de destino admite carga.
+// Reintroduce piezas tras cuarentena cuando la estación de destino admite carga. Si trabaja por
+// lotes, el grupo apartado repite como lote propio, sin mezclarse con el que se está formando.
 void Motor::despachar_retrabajos() {
     for (Retrabajo& r : retrabajos) {
         Familia& f = familias[r.familia];
         Paso& p = f.ruta[r.paso];
         Recurso& recurso = recursos[p.recurso];
-        while (!r.ids.empty() && admite_recurso(r.familia, r.paso, 1)) {
-            const int id = r.ids.front();
-            r.ids.pop_front();
+        while (!r.grupos.empty()) {
+            vector<int>& ids = r.grupos.front();
+            const int n = p.piezas_ciclo > 1 ? static_cast<int>(ids.size()) : 1;
+            if (!admite_recurso(r.familia, r.paso, n)) break;
             revisar_vaciado();
-            f.cuarentena.erase(id);
-            --en_cuarentena;
-            ++p.entradas;
-            entrar_en_paso(r.familia, id, r.paso, ahora);
+            for (int i = 0; i < n; ++i) f.cuarentena.erase(ids[i]);
+            en_cuarentena -= n;
+            p.entradas += n;
+            if (p.piezas_ciclo > 1) {
+                vector<EnLote> lote;
+                for (int id : ids) lote.push_back({id, ahora});
+                recurso.esperando += n;
+                encolar_lote(r.familia, r.paso, std::move(lote));
+            } else {
+                entrar_en_paso(r.familia, ids.front(), r.paso, ahora);
+            }
             recurso.pico_cola = std::max(recurso.pico_cola, recurso.esperando);
+            ids.erase(ids.begin(), ids.begin() + n);
+            if (ids.empty()) r.grupos.pop_front();
         }
     }
-    std::erase_if(retrabajos, [](const Retrabajo& r) { return r.ids.empty(); });
+    std::erase_if(retrabajos, [](const Retrabajo& r) { return r.grupos.empty(); });
 }
 
 // El balance físico incluye desechos; la entrega conforme los excluye.

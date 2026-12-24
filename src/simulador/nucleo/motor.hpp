@@ -351,7 +351,7 @@ struct Retorno {
 
 struct Retrabajo {
     int familia, paso;
-    deque<int> ids;
+    deque<vector<int>> grupos;  // Los que se apartaron juntos.
 };
 
 struct Turno {

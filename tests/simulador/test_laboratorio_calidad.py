@@ -69,3 +69,16 @@ def test_retrabajos_respetan_la_cola_maxima_con_piezas_en_vuelo():
     assert sum(res.retrabajos_por_puerta.values()) == 4
     # Una pieza en vuelo de más acabaría esperando junto a otra delante de 'b'.
     assert res.pico_cola_recurso["b"] <= 1
+
+
+def test_el_lote_apartado_repite_entero_sin_mezclarse_con_el_que_se_forma():
+    res = simular_turnos(
+        {"CUL": (paso("lavadora", 5, piezas=4), paso("banco", 0.001))},
+        {"lavadora": 1, "banco": 4},
+        [motor.Llegadas("CUL", 8, 10)],
+        ventana=(0, 1000),
+        retornos_calidad=(motor.RetornoCalidad("CUL", 1, 0, 1, 20.0, por_lote=True),),
+    )
+    # El primer lote sale a los 35 s y vuelve a los 55, cuando ya esperan dos piezas del segundo,
+    # que se completa a los 70.
+    assert [round(t) for t in fines(res)] == [60] * 4 + [100] * 4
