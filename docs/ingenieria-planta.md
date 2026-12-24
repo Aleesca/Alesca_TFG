@@ -1,4 +1,4 @@
-# Ingeniería de planta: dimensionado exploratorio U-45
+# Ingeniería de planta: dimensionado exploratorio
 
 El [cálculo reproducible](../scripts/plantilla/estructura_ingenieria.py) produce JSON con `scripts/uv.ps1 run --locked python scripts/plantilla/estructura_ingenieria.py`, sin escribir en el almacén. Las claves citadas corresponden a su salida. Las cargas, frecuencias y duraciones son hipótesis de planificación, no mediciones ni compromisos de proveedores.
 
@@ -8,7 +8,7 @@ Ingeniería define métodos, industrialización, programas CNC, herramientas, ut
 
 `/inventario` reúne las máquinas de culata, tapa y cigüeñal, incluidas las máquinas especiales del parque de [4.2b](costes-fabricacion.md#bloque-42b-maquinaria-especial-y-auxiliares-v300000). Los puestos OP-30-50 y OP-60/110 incluyen varias etapas, pero cada unidad se cuenta una vez; la reserva OP-20-RES no se incluye en esta carga. Los auxiliares compartidos y los medios SUP-03 se cuentan aparte, sin tratarlos como máquinas de producción. No se asignan horas individuales a vehículos de manutención ni a instalaciones generales: sus necesidades de ingeniería no están suficientemente definidas.
 
-[AMC](https://www.amc.es/fabricacion/) estudia nuevas piezas con el cliente y define procesos de fundición y mecanizado de aluminio. [MECVIL](https://www.mecvil.com/es) declara más de 30 ingenieros entre más de 110 profesionales y también diseña maquinaria especial y líneas completas. Estos ejemplos ayudan a delimitar funciones. La dotación de U-45 se estima a partir de sus propias actividades.
+[AMC](https://www.amc.es/fabricacion/) estudia nuevas piezas con el cliente y define procesos de fundición y mecanizado de aluminio. [MECVIL](https://www.mecvil.com/es) declara más de 30 ingenieros entre más de 110 profesionales y también diseña maquinaria especial y líneas completas. Estos ejemplos ayudan a delimitar funciones. La dotación se estima a partir de sus propias actividades.
 
 ## Cargas y recomendación
 

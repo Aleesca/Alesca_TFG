@@ -1,7 +1,7 @@
 # Inventario comercial preliminar de equipos
 
 El [parque de partida](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial)
-es el dueño de los puestos y cantidades de `U-45-COM`, dimensionados con
+es el dueño de los puestos y cantidades de la planta, dimensionados con
 **VDI 3423 + DES**. Criterio de escalón comercial: cuando una cota calculada cae
 entre dos escalones de catálogo, se adopta el **escalón comercial inmediato
 superior** con margen explícito, sin exigir coincidencia exacta. Dimensiones en
@@ -31,7 +31,7 @@ El corte presupuestado (`3` pistas de `20 mm`, `ap = 2,1 mm`, `vc = 180 m/min`,
 - Pendientes en ambos: ciclo ofertado, tres posiciones de amarre, volteo libre
   `Ø160 mm` con garras/útiles y cargador.
 
-**CUL-03.** `U-45-COM` adopta **cámaras individuales** (`230 s/entrada` =
+**CUL-03.** Se adoptan **cámaras individuales** (`230 s/entrada` =
 `140 s` aut. + `60 s` maniobra + `30 s` prep.) para envolvente
 funcional de `700 × 400 × 250 mm` (culata `566,9 mm`, `14,194 kg`, cuna
 inclinada y colector; `CUL-3/5/6` fuera del ciclo; ver
@@ -67,7 +67,7 @@ no sustituye la selección funcional ni acredita su aptitud.
 | Puesto | Datos disponibles | Dato que gobierna la implantación o el proceso |
 | --- | --- | --- |
 | `REC-AL`, `CUL-02/04`, `TAP-02/04`, `OP-10/140` | Bancos con dotación según ruta (`f = 0,85` manual). | Modelo de ayuda mecánica, masas con útiles, extracción, alcances y gálibo de carga. |
-| `CUL-01` | **Lagun L2000** como comparador geométrico europeo del centro vertical: recorridos nativos **2.000 × 820 × 820 mm** (cubre `900 × 650 mm` en XY y la nariz a `762,10 mm` de la retirada lateral), cono `BBT40`, husillo estándar `8.000 rpm` (`18,5/26 kW` S1/S6) con opción `12.000 rpm` (solo en `CUL-01-BRUTO`), cambiador ATC de `30` herramientas (`Ø76 mm` contiguo / `Ø150 mm` alterno) y cuerpo **4,800 × 3,190 × 3,385 m** (`19.000 kg`; **7,80 × 7,19 m** con bandas de estudio en módulo `U-45` orientando `4,80 m` según el eje de `5,0 m`). [Ficha técnica Lagun L2000](https://www.lagunmachinery.com/en/l-2000/ficha-producto). | El [montaje lateral](rutas-fabricacion.md#culata) necesita Ø481,66 mm libres para la caja. La [HRT310](https://www.haas.co.uk/rotaries/hrt310/) a 228,60 mm no basta para ese barrido. Con la HRT450 a 292,10 mm faltan plano de fijaciones, puente y apoyo exterior, útiles, extracción y mantenimiento por amarre. |
+| `CUL-01` | **Lagun L2000** como comparador geométrico europeo del centro vertical: recorridos nativos **2.000 × 820 × 820 mm** (cubre `900 × 650 mm` en XY y la nariz a `762,10 mm` de la retirada lateral), cono `BBT40`, husillo estándar `8.000 rpm` (`18,5/26 kW` S1/S6) con opción `12.000 rpm` (solo en `CUL-01-BRUTO`), cambiador ATC de `30` herramientas (`Ø76 mm` contiguo / `Ø150 mm` alterno) y cuerpo **4,800 × 3,190 × 3,385 m** (`19.000 kg`; **7,80 × 7,19 m** con bandas de estudio en el módulo de planta orientando `4,80 m` según el eje de `5,0 m`). [Ficha técnica Lagun L2000](https://www.lagunmachinery.com/en/l-2000/ficha-producto). | El [montaje lateral](rutas-fabricacion.md#culata) necesita Ø481,66 mm libres para la caja. La [HRT310](https://www.haas.co.uk/rotaries/hrt310/) a 228,60 mm no basta para ese barrido. Con la HRT450 a 292,10 mm faltan plano de fijaciones, puente y apoyo exterior, útiles, extracción y mantenimiento por amarre. |
 | `CUL-03` | MecWash Maxi 600 / MWX600. | Cribado nominal de cámara en la ficha. Siguen sin oferta el ciclo con cuna, la masa del útil y el plano de instalación. |
 | `TAP-01` | Escenario 1 (`E1`), con cuatro conjuntos preajustados en ATC (validado DES). Comparador unificado de plataforma **Lagun L2000** (`2.000 × 820 × 820 mm` de serie, cubre `800 × 700 × 500 mm`, opción de husillo `12.000 rpm` para el primer mandrinado a `~9.095 rpm`, sin requerir `18.000 rpm`). | Centro compatible con barras, cuna de 8°, amarre estabilizado, cuatro cambios de 12 s y fresa de planeado `Ø114 mm` (`RA200-114R38-13M`, DCX `127 mm`) en posiciones alternas del ATC `BBT40` (`Ø150 mm`). |
 | `TAP-03` | Lavado acuoso por cestas de cuatro. | Equipo y cuna con receta de 210 s por cesta, consumos y medidas de instalación. |

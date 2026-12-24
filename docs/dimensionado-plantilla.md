@@ -2,12 +2,12 @@
 
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
 y **plantilla total en nómina**. La dotación por turno suma los
-[puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial), con el reparto
+[puestos directos](#cobertura-real-por-turno), con el reparto
 `4+3` en cigüeñal, y los indirectos tras la
 [automatización intralogística](intralogistica-automatizada.md) y el
 [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4). La referencia
 presupuestaria adoptada mantiene las retráctiles tripuladas y se desarrolla en el
-[cierre conjunto](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
+[cierre conjunto](costes-fabricacion.md#cierre-conjunto-para-v300000).
 La [cobertura de pausas](#relevistas-de-pausa) añade relevistas por zonas.
 El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina de partida
 día a día sobre los 235 días productivos de Tarancón en 2025.
@@ -97,7 +97,7 @@ las ausencias dependen del emplazamiento
 [VDI 5200 Blatt 1](https://www.vdi.de/mitgliedschaft/vdi-richtlinien/details/vdi-5200-blatt-1-factory-planning-planning-procedures)).
 La iteración entre líneas, cobertura compartida por turno y validación espacial
 realimenta `SUP-08` y el aparcamiento sin reabrir la localización tras implantar.
-La [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
+La [cobertura por turno](#cobertura-real-por-turno)
 incorpora desplazamientos, pausas y conciliación de conductores; el
 [piloto por ventanas](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual)
 prueba la dotación con relevo explícito.
@@ -119,7 +119,7 @@ sustituyen estos atributos físicos.
 | Tiempo humano separado del ciclo de equipo | Calcular carga de atención | Catálogo disponible; culata incluye reservas de estudio |
 | Orden y frecuencia de intervenciones | Comprobar colisiones y acoplamiento | Cronogramas de estudio con hipótesis documentadas |
 | Preparaciones por grupo y atención | Imputar una vez cada reglaje | [Desglose de estudio](rutas-fabricacion.md#desglose-del-método-humano-controles-de-culata-reglajes-y-op-20) |
-| Desplazamientos, habilitaciones y reparto | Dimensionar grupos compartidos | Hipótesis del [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial) |
+| Desplazamientos, habilitaciones y reparto | Dimensionar grupos compartidos | Hipótesis del [ensayo por turno](#cobertura-real-por-turno) |
 | Calendarios, descansos y relevos | Convertir carga en cobertura por turno | Pausas simuladas y [cuadrante nominativo día a día](#cuadrante-anual-por-rol), también para `cov4` (`235` días Tarancón `2025`) |
 | Fallos y reparación por especialidad | Dimensionar mantenedores y esperas | Sin parámetros de planta trazables |
 | Viajes, cargas y recorridos | Dimensionar medios y conductores | [Contraste de manutención](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales) y conciliación por turno |
@@ -247,7 +247,7 @@ Las cargas por bloque están en SQLite
 con orígenes `balance-tapa.json`, `ruta-tiempos-ciguenal.json` y
 `tiempos-ruta-estudio.json`). El tiempo humano por entrada que las alimenta es:
 
-- **Tapa (`E1` activo ATC en `U-45-COM`):** `90 + 144 + 191,994602 + 20 + 135 s`.
+- **Tapa (`E1` activo ATC):** `90 + 144 + 191,994602 + 20 + 135 s`.
   Los `20 s` de lavado ya son por pieza; la preparación de campaña queda fuera
   por no separar su parte humana.
 - **Cigüeñal:** `434 s/entrada` en 14 filas. Incluye `15 s` de atención en
@@ -258,11 +258,11 @@ con orígenes `balance-tapa.json`, `ruta-tiempos-ciguenal.json` y
   íntegramente reservados ([catálogo de fases](rutas-fabricacion.md#catálogo-de-fases-de-atención)).
 
 Las cargas son cotas parciales, no dotaciones por turno. La dotación que rige es
-la de la [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial).
+la de la [cobertura por turno](#cobertura-real-por-turno).
 `dedicado_86` y `polivalente_73` son perfiles de contraste
 ([contraste simétrico](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)).
 
-### Atención en centros dedicados de CUL-01 (`U-45-COM`)
+### Atención en centros dedicados de CUL-01
 
 Los `45` centros `CUL-01` (`8 + 19 + 18` en `CUL-BRUTO`, `CUL-A` y `CUL-CIERRES`)
 adoptan la cobertura del reparto por turno, con dos personas
@@ -277,7 +277,7 @@ campos de nómina anual (`personas`, `jornada_anual_individual_h`,
 `ausencia_no_incluida_en_jornada`) quedan sin valor: la nómina se calcula en el
 [cuadrante anual](#cuadrante-anual-por-rol).
 
-### Cobertura real por turno sobre `U-45` comercial
+### Cobertura real por turno
 
 La dotación adoptada se contrasta en [saturación y calendario completo](criterio-modelado-evaluacion.md#cómo-se-contrasta-el-reparto).
 
@@ -405,7 +405,7 @@ La [prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta)
   y `3` en `OP-30–50/100`) era el único que cumplía también al `98,0 %`. A `4+2` y
   `3+3` les faltaba atención en cigüeñal, sobre todo en `OP-30–50/100`. El
   puesto adicional está incorporado a [`reparto.py`](../scripts/plantilla/reparto.py)
-  y su coste al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
+  y su coste al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-para-v300000).
 - **Tornos `OP-20-1` y `OP-20-RES` alternados por semanas** (uno produciendo y
   otro preparado, criterio `50:50` de [Plant](https://www.plant.ca/features/155631)
   para equipos con reserva), manteniendo la entrada en servicio del torno de
@@ -575,7 +575,7 @@ del `80 %` de uso en el estrés combinado `S4`:
   `1.500 h`, con `15 s` de inspección por vacío y con `26` bastidores por camión en
   una recuperación. Solo con una cita de `55/45 min` bastarían dos.
 - El tercero añade nómina y una contrapesada, incluidas en la base de
-  [costes](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
+  [costes](costes-fabricacion.md#cierre-conjunto-para-v300000).
 - Aun con tres, las tareas auxiliares en `S4` no cumplirían una respuesta inferior
   a `10 min` si alguna cuarentena la exigiera. Se ensaya también una carga extra
   de `360 min/jornada`.
@@ -642,7 +642,7 @@ del festivo. El primer turno del año empieza el 1 de enero a las 22 h y el
 - *Muelles.* Las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles.py)
   se cuentan desde la apertura, así que su cálculo no cambia. Los camiones
   entran desde el domingo a las 22 h, según el
-  [horario adoptado](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
+  [horario adoptado](distribucion-planta.md#jornada-punta-del-frente-oeste).
 - *Vestuarios, comedor y recepción.* Los relevos siguen a las 6, 14 y 22 h y los
   servicios diurnos, de lunes a viernes. En la apertura no hay turno saliente ni
   en el cierre entrante, de modo que no aparece una punta nueva.
@@ -696,14 +696,14 @@ sin puesto productivo fijo, que puede sustituir a operarios y atender paradas.
 Su función carece de autoridad disciplinaria. Es el primero en acudir a un aviso de
 parada ([The Systems Thinker](https://thesystemsthinker.com/wp-content/uploads/pdfs/210105pk.pdf)).
 Cuatro equipos, unas 20 personas, dependen de un
-[jefe de grupo](https://www.lean.org/lexicon-terms/group-leader/). Por tanto, el reparto de U-45
+[jefe de grupo](https://www.lean.org/lexicon-terms/group-leader/). Por tanto, el reparto
 por cada diez personas es una hipótesis para comparar con la división física.
 
 El [XX Convenio de SEAT, arts. 94 y 106](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-15862)
 distingue entre operarios, portavoz y supervisor. Ajusta el tamaño del equipo
 a las tareas y contabiliza el tiempo que dedica el portavoz a su función.
 Los [relevos para mantener la instalación en marcha](#descanso-y-rotación-dentro-del-turno)
-se acuerdan por separado. Asignar esa cobertura al supervisor de U-45
+se acuerdan por separado. Asignar esa cobertura al supervisor
 exigiría identificar quién atiende los avisos mientras ocupa la máquina.
 
 Los convenios españoles que sí acotan el tamaño del grupo describen otra
@@ -713,7 +713,7 @@ un supervisor. En [Renault España, art. 52.K](https://www.boe.es/diario_boe/txt
 realiza trabajo manual y dirige de 3 a 8 personas. El
 [XV Convenio de Stellantis Zaragoza, art. 45, p. 41 del PDF](https://www.stellantis.com/content/dam/stellantis-corporate/public-disclosures/es/saragoza/15_Convenio_Colectivo_2023-2027_VDEF_NUEVO_ART_45.pdf)
 prevé que la pausa la cubra el pausero o quien releva dentro del equipo.
-En U-45 se mantiene el relevo específico mientras se compara la supervisión
+Se mantiene el relevo específico mientras se compara la supervisión
 dedicada. Aplicar una jefatura productiva exigiría medir qué parte del ciclo
 queda libre para dirigir al equipo.
 
@@ -887,7 +887,7 @@ El [contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-co
 cubre el taller con las bajas de producción y mantenimiento. El coste
 adicional figura en `totales/incremento_coste_anual_reserva_eur`, con el
 [encuadre central de 2026](../scripts/fabricacion/calcular_costes_laboral.py),
-y se incorpora una sola vez al [cierre P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
+y se incorpora una sola vez al [cierre P08](costes-fabricacion.md#cierre-conjunto-para-v300000).
 Como contraste, `alternativa_2x20` recoge dos pausas de 20 minutos: caben
 cuatro titulares por relevista, pero pasa más tiempo entre pausas.
 
@@ -995,13 +995,13 @@ En `540` entradas (`contraste-personal-estocastico.json#/diseno_s2` y
 comparan en nominal, `S2` (variabilidad de ciclo; semiamplitud objetivo `5 %`) y
 `S3` (parada de culata, liberando al operario al fallar).
 
-#### Contraste continuo de 18.000 entradas por familia en `U-45-COM`
+#### Contraste continuo de 18.000 entradas por familia
 
-Ampliando la [campaña larga](criterio-modelado-evaluacion.md#campaña-larga-continua-de-18000-entradas-por-familia-en-u-45-com)
+Ampliando la [campaña larga](criterio-modelado-evaluacion.md#campaña-larga-continua-de-18000-entradas-por-familia)
 con fases de atención y cobertura continua (`contraste-personal-estocastico-largo.json#/escenarios`;
 `--modo largo` en [contrastar_personal_estocastico.py](../scripts/plantilla/contrastar_personal_estocastico.py)),
 se miden el caudal del segundo ciclo y la estancia añadida en culata de
-`dedicado_86` y `polivalente_73`. El [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
+`dedicado_86` y `polivalente_73`. El [ensayo por turno](#cobertura-real-por-turno)
 evalúa aparte los directos con pausas y desplazamientos.
 
 ### Ensayos de servicios y límites del cierre
@@ -1010,7 +1010,7 @@ En la [cobertura conservadora](../scripts/plantilla/dimensionar_cobertura.py),
 `H-MANT-01` (dos fallos solapados) y `H-TRANS-01` (ráfagas de `4` piezas, demanda
 congelada, servicios de `30`, `60` y `120 s`) dan cotas aisladas de mantenedores y
 pares de traslado (`cobertura-plantilla.json`) que no se suman a la plantilla
-operativa. La [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
+operativa. La [cobertura por turno](#cobertura-real-por-turno)
 alimenta la [validación de SUP-08](distribucion-planta.md#validación-de-aforos-aparatos-y-relevo-de-sup-08)
 y el [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
 

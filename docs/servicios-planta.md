@@ -1,4 +1,4 @@
-# Dirección y servicios de planta · U-45
+# Dirección y servicios de planta
 
 Estimación preliminar para P04, con tres turnos productivos de 06–14, 14–22 y 22–06 durante 235 días de referencia. El [cálculo reproducible](../scripts/plantilla/estructura_servicios.py) imprime JSON; las claves indicadas son rutas dentro de su salida. Ejecutar desde la raíz con `scripts/uv.ps1 run --locked python scripts/plantilla/estructura_servicios.py`. No incluye ingeniería ni suma con taller. Las decisiones de organización y superficies accesibles son hipótesis para contrastar, no mediciones ni presupuesto contractual.
 

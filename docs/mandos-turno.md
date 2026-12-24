@@ -1,7 +1,7 @@
 # Mandos por turno: comparación de estudio
 
 Esta propuesta no modifica la plantilla adoptada ni acredita capacidad de mando,
-recorridos o cobertura anual. Parte del [reparto U-45](../scripts/plantilla/reparto.py)
+recorridos o cobertura anual. Parte del [reparto](../scripts/plantilla/reparto.py)
 y de la opción de zonas separadas de [relevistas](../scripts/plantilla/dimensionar_relevistas.py)
 (`relevistas-pausa.json#/zonas_separadas`). Las
 [referencias de automoción](dimensionado-plantilla.md#mando-durante-el-turno)
@@ -29,7 +29,7 @@ titulares a bahías concretas.
 | Por personas | 5 grupos | 1 grupo | 2 grupos | 2 grupos | 10 |
 | Por zonas | 3 grupos | 1 grupo | 1 grupo | 1 grupo | 6 |
 
-En el [plano U-45](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py)
+En el [plano](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py)
 se propone distribuir los avisos de culata por orden de proceso. Con cinco
 responsables, uno atiende las dos bahías de bruto, otro A sur, otro A norte,
 otro cierres sur y el último cierres norte y lavado. Con tres, se agrupan

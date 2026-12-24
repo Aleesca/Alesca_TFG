@@ -497,7 +497,7 @@ Las cuotas de rigidez (`results/definicion-piezas/rigidez-amarres.json#/cuotas`)
 
 ## Cierre de compatibilidad de fabricación
 
-Comprobaciones de `V300000` en `U-45` comercial sobre los sólidos del estudio
+Comprobaciones de `V300000` sobre los sólidos del estudio
 ([script](../scripts/fabricacion/comprobar_compatibilidad_fabricacion.py),
 `results/fabricacion/cierre-compatibilidad-fabricacion.json`). Son envolventes
 y márgenes; no sustituyen CAM, útiles constructivos ni ensayos.

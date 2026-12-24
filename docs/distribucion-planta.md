@@ -49,9 +49,9 @@ de operación. Los resultados están en el [almacén SQLite](almacen-datos.md), 
 | Parada en `CUL-A` | [`contrastar_parada_cul_a.py`](../scripts/simulacion/contrastar_parada_cul_a.py) | `dp/parada-cul-a.json` |
 | Laboratorio `SUP-03` | [`analizar_metodo_humano_sup03.py`](../scripts/plantilla/analizar_metodo_humano_sup03.py) | `fab/metodo-humano-sup03.json` |
 
-## Envolvente de la nave vigente (`U-45-COM`)
+## Envolvente de la nave vigente
 
-`U-45-COM` cierra la envolvente en **`193,0 × 125,2 m`**. Las superficies y la
+El encaje cierra la envolvente en **`193,0 × 125,2 m`**. Las superficies y la
 comparación con `I-45-COM` están en `encaje-comercial.json`; los comparadores,
 en `data/distribucion-planta/fuentes/envolvente-nave-fuentes.json`.
 
@@ -104,7 +104,7 @@ separación peatón–vehículo apoyada preventivamente en
 
 ## Núcleos de aseos de taller
 
-`U-45` refuerza la planta baja de `SUP-08` con dos núcleos de `6,0 × 4,0 m`. No
+La planta baja de `SUP-08` se refuerza con dos núcleos de `6,0 × 4,0 m`. No
 son vestuarios ni reparten `SUP-08`.
 
 | Núcleo | Ubicación | Puerta | Cabinas |
@@ -309,7 +309,7 @@ incluidos sus vehículos y servicios higiénicos.
 
 La reserva y el tamaño de grupo son decisiones operativas. Por ejemplo,
 [SEAT Martorell](https://seatfactoryvisit.com/es/) programa grupos de 10 a
-15 personas con transporte propio. En U-45 se mantiene el ensayo de cuatro
+15 personas con transporte propio. Se mantiene el ensayo de cuatro
 grupos de cinco de [servicios de planta](servicios-planta.md#visitantes-y-garita).
 La coincidencia de los cuatro grupos queda condicionada a la disponibilidad
 de acompañantes y de sala. Se aplica el criterio de uso simultáneo del
@@ -447,15 +447,15 @@ contratas puntuales a `α = 1,00`, debe aplicarse control previo de acceso y
 descontar sus vehículos del margen.
 La [especificación de parcela](../specs/especificacion-parcela.md#implantación-exterior)
 separa el itinerario de visitas del registro de camiones. Se conservan las
-[cuatro esperas de I-12](#jornada-punta-del-frente-oeste-u-45-com).
+[cuatro esperas de I-12](#jornada-punta-del-frente-oeste).
 
-El [contraste de manutención](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)
+El [contraste de manutención](intralogistica-automatizada.md#encaje-de-la-manutención-en-planta)
 mantiene los recorridos. El balance social no libera suelo de taller para
 aparcar vehículos o montar cargadores.
 
 **Reservas de manutención.** La [comprobación geométrica](../scripts/distribucion_planta/comprobar_reservas.py)
 (`data/distribucion-planta/resultados/reservas.json`) busca en el suelo libre
-de U-45 módulos de 4,0 × 4,6 m con frente a un pasillo vehicular y a 3 m de
+módulos de 4,0 × 4,6 m con frente a un pasillo vehicular y a 3 m de
 corredores y cruces peatonales. Cubren todas las necesidades (reserva y cargador
 de cada una de las cinco subflotas, más el rescate de P06) **evitando asignar
 puestos fijos al fondo de saco `TRUNK-DIV-W`** (se ubican en `TRUNK-MID2` y
@@ -524,13 +524,13 @@ Seis recorridos funcionales:
 Se evitarán cruces descarga–peatón, expedición–preformas, residuos–producto
 limpio, retirada de equipos–circulación y retornos entre familias.
 
-### Operación de los cruces en U-45-COM
+### Operación de los cruces
 
 Reglas para `encaje-comercial.json#/layouts/U-45/cruces_catalogados`:
 
 | Cruce | Regla de paso |
 | --- | --- |
-| `CR-U-COM-01`, frente oeste | Una maniobra a la vez, con prioridad para la salida lista. El [dimensionado DES del frente oeste](#jornada-punta-del-frente-oeste-u-45-com) adopta **`4` muelles (`2 IN + 2 OUT`)** dentro de los `12,0 m` de cada frente, manteniendo la [hipótesis de servicio del emplazamiento](definicion-emplazamiento.md#accesos-preliminares) para llegadas ocasionales de EMS/dúo sin coincidencia en muelle. |
+| `CR-U-COM-01`, frente oeste | Una maniobra a la vez, con prioridad para la salida lista. El [dimensionado DES del frente oeste](#jornada-punta-del-frente-oeste) adopta **`4` muelles (`2 IN + 2 OUT`)** dentro de los `12,0 m` de cada frente, manteniendo la [hipótesis de servicio del emplazamiento](definicion-emplazamiento.md#accesos-preliminares) para llegadas ocasionales de EMS/dúo sin coincidencia en muelle. |
 | `CR-U-COM-02/03`, recepción y retorno de aluminio | Ceder al tráfico de `TRUNK-MID1/2`. Entrar con el cruce despejado y posición de descarga disponible. Conservar la separación Al/Fe. |
 | `CR-U-COM-04`, ida y retorno de cigüeñal | Autorizar un solo movimiento cuando se solapen trayectorias de equipos cargados. Comprobar el hueco de recepción, incluido `WIP-CIG-3` en la reentrada `OP-100 → OP-110 → WIP-CIG-3 → OP-120`. |
 | `CR-U-COM-05`, vestuarios, y `06–08`, corredor este | Conservar las barreras y concentrar el tránsito en los pasos protegidos. Dar prioridad peatonal y detener el vehículo antes del paso ocupado. Situar las esperas fuera del barrido. |
@@ -560,7 +560,7 @@ Un comparador comercial no fija la caja definitiva ni selecciona marca:
 
 | Puesto | Función en la ruta | Envolvente y comparador vigente |
 | --- | --- | --- |
-| Centro de culata | Mecanizado `CUL-01.1..01.5` | `Lagun L2000` (`2.000×820×820 mm`, `56,08 m² <= 64,00 m²` en `U-45`; [inventario](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares)) |
+| Centro de culata | Mecanizado `CUL-01.1..01.5` | `Lagun L2000` (`2.000×820×820 mm`, `56,08 m² <= 64,00 m²` por plaza; [inventario](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares)) |
 | Centro de tapa | Mandrinado y planeado (`TAP-01 E1` ATC) | Comparador unificado `Lagun L2000` (`12.000 rpm` opcional para primer mandrinado a `~9.095 rpm`, sin exigir `18.000 1/min`; `56,08 m² <= 64,00 m²`; [inventario](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares)) |
 | Lavado | `CUL-03` (cámara individual) y `TAP-03` (lote de 4) | `MecWash Maxi 600 / MWX600` y `TEIJO` ([inventario](inventario-equipos-comerciales.md#preselección-para-dimensionar-las-estaciones-críticas)) |
 
@@ -600,7 +600,7 @@ y `--pointer /operaciones_finales_hipotesis`.
 La tapa aporta viruta `AC-46000`, puestos en la recepción común (`7` en total),
 carga de CMM y extracción en `SUP-03`
 (`balance-tapa.json#/auditoria_compartida_hipotesis`) y `6` bastidores WIP en
-`SUP-02`. En `U-45-COM` (`5N/5N · 3,60 m`), `ALM-PT` y `ALM-ENT` ofrecen los
+`SUP-02`. Con `5N/5N · 3,60 m`, `ALM-PT` y `ALM-ENT` ofrecen los
 huecos por familia necesarios
 (`encaje-comercial.json#/programa_comercial/alm_pt` y
 `#/programa_comercial/alm_ent`).
@@ -899,7 +899,7 @@ de envíos firmes:
      bastidor de `1,2 × 1,0 m` y `1.000 kg`.** El AGILOX OCF 1200 lo declara en su ficha
      (`1,0 × 1,2 m`, `1.500 kg`), aunque no se ha encontrado su precio. Alcanza `1,4 m/s` como máximo. La
      subflota de Fe necesita una media cercana a ese máximo, en marcha normal y en
-     recuperación, sin usar la reserva ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)). El MiR1200 con el
+     recuperación, sin usar la reserva ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-planta)). El MiR1200 con el
      que se valora la flota no lo cumple: pide `0,30 m` entre laterales y `0,25 m` entre
      testeros en una sola fila, y solo da datos con europalé
      ([ficha, p. 7](https://www.konicaminolta.com.au/wp-content/uploads/2025/06/MiR1200-Pallet-Jack-Specifications-2.101.pdf#page=7)).
@@ -912,7 +912,7 @@ de envíos firmes:
      calle le quedan `12–16 cm` por lado en `16,9 m` de fondo, y necesita horquillas de `1.200 mm`.
      La flota de taller queda en `6` Al + `6` Fe, con la toma y el depósito de la ficha del
      MiR1200 y el AGV de aluminio que devuelve los vacíos a `OP-IN`
-     ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)).
+     ([tráfico](intralogistica-automatizada.md#encaje-de-la-manutención-en-planta)).
   2. *Contingencia en cortes de `24–48 h`:* los vacíos sin recogida
      llenan lo que quede libre del carril y, si está lleno, caben todos en los
      **huecos `5N`** que libera el consumo durante el corte
@@ -950,7 +950,7 @@ de envíos firmes:
   (inspección y acondicionamiento) respecto al producto terminado limpio. El DES
   de muelles ya recibe por la salida los vacíos del cliente.
 
-### Jornada punta del frente oeste U-45-COM
+### Jornada punta del frente oeste
 
 El [DES de muelles](../scripts/simulacion/dimensionar_muelles_des.py)
 evalúa la recepción y la expedición bajo el programa `V300000` con
@@ -1265,7 +1265,7 @@ Al + `29` Fe) + `OP-95` + `OP-20-RES`** y bandas `RES-*`), con `Komatsu GPM320`,
 **`5N/5N · 3,60 m`**, `4` plazas (`48` pz) en `WIP-CIG-1` y `WIP-CIG-2B`
 (`60 min`, `3` cestas = `108` pz).
 
-- **Elevación de fresa en `OP-30/40/50` (encaje en `U-45-COM`):** las cuatro `GPM320` ocupan el bloque `39,2 × 8,68 m` (`x = 79,6–118,8 m`, `y = 101,5–110,18 m`), lindando al sur con el troncal `TRUNK-CIG-M` (`6,0 m`). Se prevén **dos plumas giratorias de columna de `250 kg` con polipasto eléctrico**, una por cada par de máquinas (`19,6 m` por par), con la columna en el pasillo intermedio de `3,0 m` entre cuerpos (`1,5 + 1,5 m`). Desde la línea media de profundidad (`y = 105,84 m`), el alcance horizontal hasta el **centro geométrico** de cada máquina es de `4,90 m` (`≤ 5,0 m` del brazo consultado), pero **no demuestra alcance hasta los dos husillos** de la `GPM320` (pendiente del plano de máquina del fabricante) y el brazo de `5,0 m` sobresaldría `0,66 m` sobre `TRUNK-CIG-M` (`4,34 m` al borde sur) al girar hacia el pasillo, por lo que se exige **tope mecánico de giro o retranqueo de columna `≥ 0,66 m` al norte** y comprobar la huella del pie de columna. Como la `GPM320` mide `3,05 m` de alto y el brazo del [modelo Vetter de 5,0 m](https://www.ttools-shop.de/produkt/vetter-krantechnik-250kg-50m-saeulenschwenkkran-ps-verbundanker-system-elektrokettenzug/) queda a `2,5 m`, se requiere columna más alta o acceso frontal a la puerta de cambio de fresa. El anclaje químico sin zapata exige hormigón `C20/25` de al menos `170 mm`, requisito trasladado al proyecto de solera (espesor aún no definido).
+- **Elevación de fresa en `OP-30/40/50` (encaje en planta):** las cuatro `GPM320` ocupan el bloque `39,2 × 8,68 m` (`x = 79,6–118,8 m`, `y = 101,5–110,18 m`), lindando al sur con el troncal `TRUNK-CIG-M` (`6,0 m`). Se prevén **dos plumas giratorias de columna de `250 kg` con polipasto eléctrico**, una por cada par de máquinas (`19,6 m` por par), con la columna en el pasillo intermedio de `3,0 m` entre cuerpos (`1,5 + 1,5 m`). Desde la línea media de profundidad (`y = 105,84 m`), el alcance horizontal hasta el **centro geométrico** de cada máquina es de `4,90 m` (`≤ 5,0 m` del brazo consultado), pero **no demuestra alcance hasta los dos husillos** de la `GPM320` (pendiente del plano de máquina del fabricante) y el brazo de `5,0 m` sobresaldría `0,66 m` sobre `TRUNK-CIG-M` (`4,34 m` al borde sur) al girar hacia el pasillo, por lo que se exige **tope mecánico de giro o retranqueo de columna `≥ 0,66 m` al norte** y comprobar la huella del pie de columna. Como la `GPM320` mide `3,05 m` de alto y el brazo del [modelo Vetter de 5,0 m](https://www.ttools-shop.de/produkt/vetter-krantechnik-250kg-50m-saeulenschwenkkran-ps-verbundanker-system-elektrokettenzug/) queda a `2,5 m`, se requiere columna más alta o acceso frontal a la puerta de cambio de fresa. El anclaje químico sin zapata exige hormigón `C20/25` de al menos `170 mm`, requisito trasladado al proyecto de solera (espesor aún no definido).
 
 ### Intralogística, unidades de transferencia y encaje comercial compactado
 
@@ -1308,7 +1308,8 @@ La comparación usó cuatro criterios (`5N/5N · 3,60 m · E1 · 1 OP-20 + res.`
 
 Se adopta **`U-45` comercial** como **configuración interior de referencia**
 por el flujo en U y el frente logístico único al oeste; **`I-45` comercial**
-queda como antecedente comparado. La
+queda como antecedente comparado. Los cálculos leen la distribución elegida en
+`encaje-comercial.json#/configuracion_elegida`, sin repetir su nombre. La
 [ficha de parcela](../specs/especificacion-parcela.md#requisitos-de-parcela-impuestos-por-la-referencia-interior-u-45-comercial)
 fija la caja de cribado y [definición del emplazamiento](definicion-emplazamiento.md#cuatro-alternativas-de-implantación-u-45-com)
 las cuatro alternativas elegidas.

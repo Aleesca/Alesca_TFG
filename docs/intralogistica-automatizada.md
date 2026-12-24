@@ -1,4 +1,4 @@
-# Intralogística automatizada y flota AGV/AMR en `U-45`
+# Intralogística automatizada y flota AGV/AMR
 
 Este documento fija el dimensionado técnico y operativo de la manutención interna
 automatizada en la configuración de referencia **`U-45` comercial**
@@ -28,13 +28,13 @@ y [`costes de fabricación`](costes-fabricacion.md).
 > `comprobar_salvaguardas_retractiles.py` no reproducen lo publicado. Falta decidir si
 > los AGV de aluminio hacen también el circuito de portapiezas vacíos.
 
-## Condicionantes del layout fijo `U-45-COM`, corredores comunes e interfaces
+## Condicionantes del layout fijo, corredores comunes e interfaces
 
-El encaje `U-45-COM` (`encaje-comercial.json`) impone restricciones físicas que
+El encaje elegido (`encaje-comercial.json`) impone restricciones físicas que
 impiden una flota homogénea e intercambiable entre almacén, taller, horno y
 célula local:
 
-| Subflota | Flujos cubiertos (`U-45-COM`) | Condicionantes físicos y tráfico común | Interfaz física en `U-45-COM` |
+| Subflota | Flujos cubiertos | Condicionantes físicos y tráfico común | Interfaz física |
 | --- | --- | --- | --- |
 | **`ALM_5N_RETRACTIL`** *(candidato condicionado)* | `ALM-ENT` y `ALM-PT`, con huecos sobre el mínimo del inventario | Pasillos `3,60 m` (`Ast <= 3,40 m`, `UNE-EN 15620:2022`), `h23 = 7,20 m` (`8,70 m` coronación); placa residual `>= 1.000 kg @ 600 mm` a plena altura sin deducir nominal sin ficha. **No transferible** con suelo | Interfaz muelle (`24,80 m` `ENT` / `46,35 m` `PT` vía paso `2,0 m`) e interfaz Este taller (`28,30 m` `ENT` / `48,15 m` `PT` hacia `TRUNK-MID1/2`); `P&D` en nivel `1` (`4` huecos/almacén <= margen `29/39`) sin invadir pasillos |
 | **`TALLER_AL_HORIZ`** | `L-01, L-02, L-04, L-05, C-01..C-05, T-01..T-05` | **Sin segregación por `y`** (`Al` sube a `y = 102,6 m`): comparte `TRUNK-SEP-FE`, `TRUNK-MID1/2` y fondo de saco `TRUNK-DIV-W` (`42,4 m`). Bandejas `4` pz (`22–63 kg` netos) y bastidor `12` pz (`<= 1.000 kg` brutos de diseño `@ 600 mm` con placa residual) | `P&D` `ALM-ENT`/`ALM-PT`, `OP-IN` (`L-01`), `REC-AL`, mesas/buffers `CUL-02/03/04` y `TAP-01..04` |
@@ -44,7 +44,7 @@ célula local:
 
 ### Gestión común de tráfico, contenedores protegidos y opción `OP-IN` Este
 
-La traza de rutas sobre el grafo ortogonal de `U-45-COM` descarta que los flujos
+La traza de rutas sobre el grafo ortogonal descarta que los flujos
 de `Al` y `Fe` estén segregados por coordenada `y`. Ambos comparten
 `TRUNK-SEP-FE`, `TRUNK-MID1`, `TRUNK-MID2` y el fondo de saco oeste
 `TRUNK-DIV-W`. La convivencia
@@ -54,7 +54,7 @@ descansa en: (1) **gestión común de tráfico FMS/RCS** con reserva de cantón 
 bastidores Al frente a cunas no abrasivas y bastidores Fe) sin superficies de
 contacto compartidas.
 
-Como **opción trazada dentro del layout fijo `U-45-COM`** (evaluada en grafo sin
+Como **opción trazada dentro del layout fijo** (evaluada en grafo sin
 alterar la línea base), un punto de transferencia en la **cabecera Este
 accesible de `SUP-01-07-OP-IN`** acortaba `L-01` y `L-03A` y sacaba ambos flujos
 de `TRUNK-DIV-W` y del cruce `CR-U-COM-02`
@@ -147,7 +147,7 @@ que el vehículo pueda permanecer allí y quede servicio de carga suficiente.
 
 ### Del plano al servicio
 
-1. El integrador replanteará U-45-COM en coordenadas de planta, levantará el
+1. El integrador replanteará la planta en coordenadas de planta, levantará el
    mapa con el vehículo y contrastará puntos fijos, sentidos, velocidades,
    paradas, zonas prohibidas, cruces y estaciones con el grafo. Entregará mapa
    editable, versiones de software, copia recuperable y plano final. Tras mover
@@ -192,7 +192,7 @@ competencias y repetir la formación afectada tras cambios. Véanse
 y [RD 486/1997, anexo I, vías de circulación](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669).
 
 
-### Encaje de la manutención en U-45
+### Encaje de la manutención en planta
 
 El [contraste de recorridos](../scripts/distribucion_planta/comprobar_trafico_p07.py)
 reconstruye los caminos de la matriz origen-destino y los compara con los
@@ -323,7 +323,7 @@ tripuladas con relevo compartido como referencia presupuestaria.
    explícitamente `ALM_5N_RETRACTIL` como **par de zonas partidas** (`2` en
    `ALM-ENT` y `2` en `ALM-PT`) y `CUL01_CELDA` en **`6` activos** (`4+2`), al no
    existir contraste de pool ni de interfaz `2/4` piezas.
-4. **Reserva física `N+1` (supuesto operativo `U-45`):** `+1` unidad física por
+4. **Reserva física `N+1` (supuesto operativo):** `+1` unidad física por
    subflota excluida de la operación normal. En `ALM_5N` la
    reserva común incorpora un retardo de activación de **`120 s`** por el
    traslado entre `ALM-ENT` y `ALM-PT` (`~110 m`).
@@ -368,7 +368,7 @@ cabecera Este de `OP-IN`, retorno interior vacío sin O-D, reserva compartida
   vacíos.
 - El retorno interior vacío sin O-D (`CUL-01->04`, `TAP-01->04`,
   `WIP-CIG-1->OP-140`) cabía en la flota adoptada
-  ([tráfico](#encaje-de-la-manutención-en-u-45)).
+  ([tráfico](#encaje-de-la-manutención-en-planta)).
 - La reserva compartida de `Fe` y `OP-80` solo es válida si la de `Fe` admite la
   cesta (`<= 1.500 kg`) al centro de carga real.
 

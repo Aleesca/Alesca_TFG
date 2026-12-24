@@ -71,8 +71,8 @@ interno vinculado al layout ya está modelado y evaluado de forma determinista
 para `I-45` y `U-45` comerciales en este mismo documento
 ([contraste simétrico `I-45` y `U-45`](#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)).
 El [piloto por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
-integra la manutención de `U-45` en el modelo estocástico; el tráfico en
-pasillo se evalúa en [intralogística automatizada](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45),
+integra la manutención en el modelo estocástico; el tráfico en
+pasillo se evalúa en [intralogística automatizada](intralogistica-automatizada.md#encaje-de-la-manutención-en-planta),
 quedando fuera del alcance digital el diseño de detalle de contenedores y la
 certificación física en nave. El usuario ha fijado
 `U-45` comercial como configuración de referencia para cerrar el estudio.
@@ -151,7 +151,7 @@ compara el parque comercial con disponibilidades técnicas `A_T` del `99,6 %`,
 decisión de parque se desarrolla en
 [distribución](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial).
 
-### Campaña larga continua de 18.000 entradas por familia en `U-45-COM`
+### Campaña larga continua de 18.000 entradas por familia
 
 El mismo script usa `--modo largo` para simular dos ciclos de preparación de
 9.000 entradas por familia con un solo arranque. Conserva colas y estados y mide
@@ -163,7 +163,7 @@ La campaña describe un horizonte finito: no acredita el año ni otra dotación 
 mantenimiento. La serie, los cortes, la precisión alcanzada y el vaciado están en
 `data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json`.
 Para la contención de personal, consulta
-[la campaña correspondiente](dimensionado-plantilla.md#contraste-continuo-de-18000-entradas-por-familia-en-u-45-com).
+[la campaña correspondiente](dimensionado-plantilla.md#contraste-continuo-de-18000-entradas-por-familia).
 
 Para estudiar la repetibilidad de tiempos, el
 [dataset de Martinez y colaboradores](https://pmc.ncbi.nlm.nih.gov/articles/PMC12185752/)
@@ -219,8 +219,8 @@ absorción del atraso o vuelta de la ocupación a una banda de referencia.
 
 El [contraste de configuraciones](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)
 recoge los criterios de la decisión adoptada. Las demás configuraciones quedan
-descartadas. La capacidad y la continuidad de `U-45` comercial se tratan en el
-[cierre de capacidad](#cierre-de-capacidad-de-u-45-com-para-v300000). Los costes tienen su
+descartadas. La capacidad y la continuidad de la planta se tratan en el
+[cierre de capacidad](#cierre-de-capacidad-para-v300000). Los costes tienen su
 [documento](costes-fabricacion.md).
 
 Antes de usar réplicas estocásticas para decidir, el modelo deberá superar casos
@@ -266,7 +266,7 @@ usaron el mismo parque, takt nominal, perfil `dedicado_86` y unidades de
 transferencia de 4, 12 o 36 piezas, con `15 s` de recogida y otros `15 s` de
 depósito por misión. El contraste vigente toma `40 s` y deposita en `30 s` con los
 AGV de taller, los máximos de la ficha del MiR1200
-([intralogística](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)),
+([intralogística](intralogistica-automatizada.md#encaje-de-la-manutención-en-planta)),
 y conserva `15 s` en el eje térmico. La ida va cargada y el retorno a `1,5 m/s`.
 El destino se reserva antes de ocupar el medio.
 
@@ -277,7 +277,7 @@ El destino se reserva antes de ocupar el medio.
   `WIP-CIG-2B` tiene tres cestas porque con dos aparecía espera por destino en `G-07`.
 - Las cinco paradas se ensayan por separado. El conflicto dinámico entre
   vehículos y el circuito de portapiezas se contrastan aparte en
-  [intralogística automatizada](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45),
+  [intralogística automatizada](intralogistica-automatizada.md#encaje-de-la-manutención-en-planta),
   quedando la simulación multi-vehículo continua con relevos y auxiliares fuera
   del alcance digital del TFG.
 
@@ -309,7 +309,7 @@ La demanda es una hipótesis del caso genérico. Su alcance y las rutas de
 estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
 y en las [rutas de fabricación](rutas-fabricacion.md). El montaje y ensayo del
 motor, la validación industrial y la calibración en taller quedan fuera del
-estudio. La [evaluación económica](costes-fabricacion.md) se refiere a `U-45` comercial.
+estudio. La [evaluación económica](costes-fabricacion.md) se refiere a la configuración elegida.
 
 ### Piloto integrado por ventanas y capacidad anual
 
@@ -501,7 +501,7 @@ Este ensayo aísla el efecto del lavado. El
 los seis enlaces de culata y la agrupación de muestras. Para reproducirlo, ejecutar
 `bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 9000 --replicas 0`.
 
-### Cierre de capacidad de `U-45-COM` para `V300000`
+### Cierre de capacidad para `V300000`
 
 El [contraste anual](../scripts/simulacion/validar_plazo_cobertura_continua.py)
 usa el [reparto por zonas](../scripts/plantilla/reparto.py), `cov4`,
@@ -768,7 +768,7 @@ caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h
   cumplía todos los años (`#/eleccion`). Los otros dos fallaban al `98,0 %` por falta
   de atención en cigüeñal. Está incorporado a
   [`reparto.py`](../scripts/plantilla/reparto.py) y a los
-  [costes](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
+  [costes](costes-fabricacion.md#cierre-conjunto-para-v300000).
 - **Comparación emparejada.** Con `--contraste-crn` cada rol usa sus propios flujos
   aleatorios (`crn_por_rol=True`, conforme a
   [Law, 2024](https://www.averill-law.com/simulation-book/) §11.2.3 y
@@ -960,7 +960,7 @@ equivalen a personal retirable.
   (véase la [decisión sobre la campaña](#decisión-sobre-una-campaña-de-fiabilidad)).
 - Las leyes de avería y `CV = 0,05` son hipótesis. El año no se ha simulado al
   `95,0 %`, que solo se ensaya en la
-  [campaña larga](#campaña-larga-continua-de-18000-entradas-por-familia-en-u-45-com).
+  [campaña larga](#campaña-larga-continua-de-18000-entradas-por-familia).
 - El año nominal no incluye averías de varias horas en una máquina única. Se
   [ensayan aparte](#averías-largas-en-op-20-y-tap-03).
 - En el año nominal el preventivo ocupa técnicos pero no para máquinas. El efecto de

@@ -19,16 +19,16 @@ y no las reabre:
   La exclusión del proyecto de nave y de los costes de obra recogida en aquel
   documento pertenece a la fase de cribado de parcelas y no impide estimar aquí
   el bloque de emplazamiento y nave sin reabrir la elección de Tarancón.
-- **Distribución y plantilla:** configuración interior comercial `U-45` en la
+- **Distribución y plantilla:** configuración interior comercial en la
   [distribución en planta](distribucion-planta.md) y dotación simultánea en el
   [dimensionado de plantilla](dimensionado-plantilla.md). El análisis de costes
-  no bloquea las relaciones funcionales ni el encaje de `U-45`.
+  no bloquea las relaciones funcionales ni el encaje en planta.
 - **Escenario único de producción:** `V300000` (`300.000` piezas buenas/año por
   familia; `303.461` entradas presupuestadas por familia con la hipótesis
   `η = 0,9906` y reserva binomial; `5.640 h/año` de apertura productiva; `304`
   muestras destructivas anuales en cigüeñal descontadas de las entregables sin
   alterar el programa presupuestado de `303.461`). El
-  [cierre de capacidad](criterio-modelado-evaluacion.md#cierre-de-capacidad-de-u-45-com-para-v300000)
+  [cierre de capacidad](criterio-modelado-evaluacion.md#cierre-de-capacidad-para-v300000)
   mostró que sostener el criterio de riesgo binomial en cigüeñal con esas `304`
   muestras exige más entradas que el programa presupuestado. Su efecto
   económico, con los `304` certificados por lote fijos, se valora como
@@ -97,7 +97,7 @@ El coste de fabricación en planta se organiza en **cuatro bloques de recurso** 
   por familia absorben los rechazos y las `304` muestras destructivas anuales
   del cigüeñal al referir el coste anual a las `300.000` buenas, sin crear un
   recargo separado de no calidad ni duplicar preformas. Como indica el
-  [cierre de capacidad](criterio-modelado-evaluacion.md#cierre-de-capacidad-de-u-45-com-para-v300000),
+  [cierre de capacidad](criterio-modelado-evaluacion.md#cierre-de-capacidad-para-v300000),
   cubrir además la reserva binomial en cigüeñal requiere entradas adicionales,
   valoradas aparte en la
   [consolidación](#incertidumbres-críticas-que-pueden-cambiar-la-lectura-del-coste)
@@ -269,7 +269,7 @@ La cobertura excluida del consumo cuantificado comprende:
 - **CNC:** las VMC y `OP-20-1`, extractores y transportadores de viruta, husillos opcionales de `12.000 rpm`, cuartos ejes y aire comprimido. `OP-20-RES` no trabaja a la vez que `OP-20-1` y no suma consumo. El aire de `OP-20-1` (`113 l/min` a `6,9 bar`) y la corriente disponible a `220/440 V` no proporcionan potencia eléctrica utilizable a `400 V`. La consulta del `2026-12-12` en AENORmas de `UNE-EN 60034-1:2011`, apartados `5.5.3`, `4.2.1` y `4.2.6`, toma la potencia asignada del motor como potencia mecánica en el eje. `S1` y `S6` describen el régimen y no dan un factor para pasar de esa placa y del tiempo de corte a `kWh`. `ISO 14955-2:2018`, apartado `7.2`, exige integrar potencia medida; no está adoptada como UNE para este cálculo.
 - **Maquinaria especial y auxiliares:** salvo las dos fases anteriores, quedan fuera las bombas y calentadores de baño de `CUL-03`, `TAP-03` (`8 kW`), los husillos, incluidos los de `7,5 kW`, aunque existan segundos de corte y por la misma `UNE-EN 60034-1:2011`; `OP-70`, cortadora (`3 kW`), iluminación del microscopio, extracción (`2,6 kW`), rangos, opcionales y el resto de equipos sin base de energía.
 - **Recarga de manutención:** los vehículos físicos, incluida la célula sin valoración, carecen de demanda eléctrica o base de energía.
-- **Servicios de `U-45` y `SUP-08`:** alumbrado, climatización, fuerza general y compresor carecen de potencia utilizable. El límite de `20 kW` del office es un tope de incendio, no una carga. La sala de compresores con reserva redundante (`N+1`), la separación en tres circuitos de `SUP-05-06` y los SAI/protecciones de corte eléctrico ([suministros comunes](inventario-equipos-comerciales.md#acometidas-y-corrientes-residuales)) quedan excluidos sin coste cero hasta el proyecto de instalaciones y las ofertas de máquina (solo consta el consumo de aire de `OP-20-1` en el censo).
+- **Servicios de la nave y `SUP-08`:** alumbrado, climatización, fuerza general y compresor carecen de potencia utilizable. El límite de `20 kW` del office es un tope de incendio, no una carga. La sala de compresores con reserva redundante (`N+1`), la separación en tres circuitos de `SUP-05-06` y los SAI/protecciones de corte eléctrico ([suministros comunes](inventario-equipos-comerciales.md#acometidas-y-corrientes-residuales)) quedan excluidos sin coste cero hasta el proyecto de instalaciones y las ofertas de máquina (solo consta el consumo de aire de `OP-20-1` en el censo).
 
 Las `5.640 h/año` son apertura del programa, no horas que puedan aplicarse a las potencias disponibles. Los valores de `10` o `25 W/m²` del CTE DB-HE3 no se aplican al taller industrial. `cos φ` sigue en `null` y no escala los kW. El resultado es una cota para las fases modeladas, no para el consumo total de planta. Consulta: `buscar_contexto.py --leer results/costes/costes-energia-v300000.json`.
 
@@ -279,8 +279,8 @@ Cálculo reproducible en [`calcular_costes_emplazamiento_nave.py`](../scripts/fa
 
 ### Parámetros internos (Nivel 1), CAPEX, LIS y límites (`results/costes/costes-emplazamiento-nave-v300000.json`)
 
-- **Nivel 1:** parcela **`I-12`** en Tarancón (`RC 2748501WK0224N`, `79.281 m²`, **`4.520.000,00 €`**, `57,01 €/m²` LoopNet `2026-10-21`); edificación **`U-45`** (`193,0 × 125,2 m`, nave `10,0–10,5 m` libres y `SUP-08` de tres plantas); implantación **Tipo A base** con exterior urbanizado, aparcamiento, **`4` muelles** (`2 IN + 2 OUT` en frentes de `12 m`) y `2` plazas de espera de pesados. El aparcamiento mayor es una sensibilidad. Las `4` esperas de pesados se recomiendan para incidencias en el [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com). La referencia agregada de `900.000` buenas/año es informativa, sin reparto. Las superficies están en `/parametros_internos_nivel_1`.
-- **CAPEX y anualización LIS (`Ley 27/2014` art. 12.1.a, `#/totales_planta_base/central`):** el suelo no se amortiza; la nave `U-45` se valora con COACM 2026 al `3,0 %`, `SUP-08` al `2,0 %`, la urbanización con Quostra 2026 como `Pavimentos` al `6,0 %` y los muelles al `10,0 %`. El ICIO de Tarancón (`3,00 %`) se capitaliza según NRV 2.ª PGC. El **AJD CLM (`1,50 %`)** queda fuera de CAPEX (`#/nota_ajd_clm_no_incluido_eur`).
+- **Nivel 1:** parcela **`I-12`** en Tarancón (`RC 2748501WK0224N`, `79.281 m²`, **`4.520.000,00 €`**, `57,01 €/m²` LoopNet `2026-10-21`); edificación de la planta (`193,0 × 125,2 m`, nave `10,0–10,5 m` libres y `SUP-08` de tres plantas); implantación **Tipo A base** con exterior urbanizado, aparcamiento, **`4` muelles** (`2 IN + 2 OUT` en frentes de `12 m`) y `2` plazas de espera de pesados. El aparcamiento mayor es una sensibilidad. Las `4` esperas de pesados se recomiendan para incidencias en el [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste). La referencia agregada de `900.000` buenas/año es informativa, sin reparto. Las superficies están en `/parametros_internos_nivel_1`.
+- **CAPEX y anualización LIS (`Ley 27/2014` art. 12.1.a, `#/totales_planta_base/central`):** el suelo no se amortiza; la nave se valora con COACM 2026 al `3,0 %`, `SUP-08` al `2,0 %`, la urbanización con Quostra 2026 como `Pavimentos` al `6,0 %` y los muelles al `10,0 %`. El ICIO de Tarancón (`3,00 %`) se capitaliza según NRV 2.ª PGC. El **AJD CLM (`1,50 %`)** queda fuera de CAPEX (`#/nota_ajd_clm_no_incluido_eur`).
 - **Sensibilidades y contraste (`#/sensibilidades`, `#/contraste_mercado_no_adoptado`):** `Tipo A` cerrada, `6` muelles parcial, COACM sin `C_gp = 0,90`, `SUP-08` al `3,0 %`, urbanización como `Obra civil` al `2,0 %` y períodos máximos LIS. Las naves de mercado local consultadas quedan como contexto no adoptado por falta de superficie o altura.
 - **Exclusiones:** acometidas exteriores, PCI/RSCIEI (`RD 164/2025`), geotécnico/cimentaciones, tasas `OF-02`/`OF-27` sin texto consolidado, honorarios técnicos (Ley `25/2009`), fiscalidad/notaría del suelo, suelo remanente y bloques `4.2`..`4.4`. Consulta: `buscar_contexto.py --leer results/costes/costes-emplazamiento-nave-v300000.json --pointer /totales_planta_base/central` (y `/sensibilidades`, `/trazabilidad_niveles`).
 - **Fuentes (consulta `2026-12-06`):**
@@ -309,7 +309,7 @@ Para incorporar la geometría CAD habría que recalcular la unión del exterior
 completo, incluidas esperas, accesos, aparcamiento y protecciones. Superficies e
 importes:
 `results/costes/costes-cierre-plazo-v300000.json#/modificaciones_y_condicionadas/partidas_condicionadas_aparte_no_sumadas/patio_oeste_y_vial_pci_cad_orientativo`.
-[Cotas y alcance de AutoTURN](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
+[Cotas y alcance de AutoTURN](distribucion-planta.md#jornada-punta-del-frente-oeste)
 
 ## Bloque 4.2a: Fábrica — Maquinaria CNC general (`V300000`)
 
@@ -317,8 +317,8 @@ Cálculo reproducible en [`calcular_costes_maquinaria_cnc.py`](../scripts/fabric
 
 ### Parámetros internos, comparadores y aclaración en `TAP-01` (Nivel 1 / Nivel 3)
 
-- **Flota y programa (`U-45`):** máquinas compradas de `CUL-01` (bruto, A y cierres), `TAP-01`, `OP-20-1` y su reserva `OP-20-RES`, con los recuentos de `/parametros_internos_nivel_1/recuento_puestos`. La reserva entra en la inversión y no en la suma eléctrica. El programa es de `300.000` buenas/año por familia en `5.640 h/año`. `CUL-01.5G` no exige `TSC`. La `Haas VF-4SS` no cumple la envolvente (`Y = 508 < 650 mm`).
-- **Comparador geométrico VMC (`Lagun L2000`) vs comparable económico (`Haas VF-6/40`) y `TAP-01`:** `Lagun L2000` (`2.000 × 820 × 820 mm`, `BBT40`, `8.000 rpm` base / opción `12.000 rpm`, `18,5/26 kW` S1/S6, ATC `30`, `56,08 m² ≤ 64,00 m²` en `U-45`) es el comparador geométrico unificado de plataforma en [inventario de equipos comerciales](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares) para `CUL-01` y `TAP-01`. Al carecer de tarifa pública EUR viva (`HTTP 200`), se valora el **`Haas VF-6/40`** de Landré NL (**`desde 143.995,00 €`**, `1.626 × 813 × 762 mm`, `8.100 rpm` base, `22,4 kW` máx., ATC `30+1`, `113 l/min @ 6,9 bar`) exclusivamente como **comparable económico Nivel 3** (junto con `Haas HRT310` `228,60 mm` como comparador geométrico de 4.º eje `≥ Ø450 mm`). En **`TAP-01`**, el requisito de proceso (`~9.095 rpm` en primer mandrinado, sin requerir `18.000 rpm`) **exige la opción de husillo `12.000 rpm`** fijada en `inventario-equipos-comerciales.md`. El precio base solo cubre la configuración de partida.
+- **Flota y programa:** máquinas compradas de `CUL-01` (bruto, A y cierres), `TAP-01`, `OP-20-1` y su reserva `OP-20-RES`, con los recuentos de `/parametros_internos_nivel_1/recuento_puestos`. La reserva entra en la inversión y no en la suma eléctrica. El programa es de `300.000` buenas/año por familia en `5.640 h/año`. `CUL-01.5G` no exige `TSC`. La `Haas VF-4SS` no cumple la envolvente (`Y = 508 < 650 mm`).
+- **Comparador geométrico VMC (`Lagun L2000`) vs comparable económico (`Haas VF-6/40`) y `TAP-01`:** `Lagun L2000` (`2.000 × 820 × 820 mm`, `BBT40`, `8.000 rpm` base / opción `12.000 rpm`, `18,5/26 kW` S1/S6, ATC `30`, `56,08 m² ≤ 64,00 m²` por plaza) es el comparador geométrico unificado de plataforma en [inventario de equipos comerciales](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares) para `CUL-01` y `TAP-01`. Al carecer de tarifa pública EUR viva (`HTTP 200`), se valora el **`Haas VF-6/40`** de Landré NL (**`desde 143.995,00 €`**, `1.626 × 813 × 762 mm`, `8.100 rpm` base, `22,4 kW` máx., ATC `30+1`, `113 l/min @ 6,9 bar`) exclusivamente como **comparable económico Nivel 3** (junto con `Haas HRT310` `228,60 mm` como comparador geométrico de 4.º eje `≥ Ø450 mm`). En **`TAP-01`**, el requisito de proceso (`~9.095 rpm` en primer mandrinado, sin requerir `18.000 rpm`) **exige la opción de husillo `12.000 rpm`** fijada en `inventario-equipos-comerciales.md`. El precio base solo cubre la configuración de partida.
 - **Tornos `OP-20-1` y `OP-20-RES` (`Haas ST-30L`):** Landré NL (**`desde 104.995,00 €`**, plato `254 mm` y contrapunto hidráulico; `22,4 kW` máx., `Z = 1.587 mm`, `113 l/min @ 6,9 bar`), fuera de base `SRP-2`, luneta hidráulica y extractor.
 
 ### Base valorada, LIS, sensibilidades y censo eléctrico (`results/costes/costes-maquinaria-cnc-v300000.json`)
@@ -476,7 +476,7 @@ La segunda fracción de Fe y los blancos añaden horas de equipo y de técnico. 
 
 El [cálculo reproducible](../scripts/fabricacion/calcular_costes_consolidados.py)
 consolida en SQLite (`results/costes/costes-consolidados-v300000.json`) los ocho
-bloques de coste y los registros operativos de `U-45` comercial para
+bloques de coste y los registros operativos para
 `300.000` piezas buenas/año por familia (`303.461` entradas y `5.640 h/año`),
 con invarianza exacta al céntimo en todas las filas y sumas de bloque y sin
 prorratear `comun_planta` ni dividirlo entre `900.000` piezas.
@@ -547,7 +547,7 @@ escenarios centrales con el mínimo de las partidas valoradas por intervalo
 - **Cobertura eléctrica (Bloque 3):** la energía cuantificada pesaba poco en el
   coste porque excluye la acometida de las VMC, los husillos, los baños de
   `CUL-03` y `TAP-03`, `OP-70`, `OP-30-50`, `OP-90`, `OP-120`, `OP-130`,
-  `SUP-03`, la recarga de los AGV y los servicios de `U-45`/`SUP-08` (la
+  `SUP-03`, la recarga de los AGV y los servicios de la nave y `SUP-08` (la
   calefacción de `OP-80` ya está en la base cuantificada). Superar `2.000` o
   `20.000 MWh/año` cambiaría la banda de precio. El consumo de esas cargas se
   estima aparte en los
@@ -727,7 +727,7 @@ conductores residuales de cada turno.
   relevos corresponden a la empresa contratada. La tarifa se paga por hora de
   servicio, así que el coste ya incluye toda la rotación.
 - *Dotación por turno.* Basta un vigilante a la vez, sin auxiliares propios. Se contrasta con el
-  escenario combinado del [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com),
+  escenario combinado del [DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste),
   el peor de los ensayados, con retrasos y camiones sin cita
   (`/partidas/acceso_y_seguridad/peor_escenario`). Se toman `10 min` por registro, el
   extremo alto de los `5–10 min` que da
@@ -893,7 +893,7 @@ preventiva ni el precio de las evaluaciones específicas del taller.
 ### Implantación y soporte de AGV/AMR (P06)
 
 Para comparar ofertas de [implantación](intralogistica-automatizada.md#implantación-y-aceptación-de-las-alternativas-de-p05)
-se separan las siguientes referencias. Ninguna se suma al presupuesto de U-45.
+se separan las siguientes referencias. Ninguna se suma al presupuesto de la planta.
 
 | Concepto | Tarifa y límite de comparación |
 | --- | --- |
@@ -909,7 +909,7 @@ formación o pruebas. KNAPP identifica esos conceptos como costes adicionales
 del proyecto y describe los gastos recurrentes de mantenimiento, servicio,
 actualizaciones, licencias, energía y desgaste, pero no publica tarifas para
 ellos ([KNAPP](https://www.knapp.com/en/open-shuttle-autonomous-mobile-robot-amr/)).
-Es un precio de partida de producto, no una cotización comparable para U-45.
+Es un precio de partida de producto, no una cotización comparable para la planta.
 
 SAFELOG publica un precio desde `20.000 €` para la versión básica S3; batería
 auxiliar y navegación avanzada pueden elevarlo. Su gestor de flota IntelliAgent
@@ -932,7 +932,7 @@ esta familia.
 
 El cierre conserva los precios de KNAPP y SAFELOG como
 referencias públicas de producto, sin extrapolarlos a los vehículos concretos
-ni sumarlos al coste de implantación. Para U-45 quedan sin precio público y
+ni sumarlos al coste de implantación. Para la planta quedan sin precio público y
 dependen de oferta a medida el levantamiento y mapa, ingeniería de rutas y
 tráfico, interfaces con máquinas/puertas/almacén, adecuación física y
 señalización, infraestructura Wi-Fi si procede, puesta en marcha y aceptación,
@@ -982,7 +982,7 @@ El importe entra en el registro de P08, en `/dotacion_p07_inversion_eur`. Se
 mantiene la envolvente sin presupuestar una ampliación ni dar por resueltas las
 maniobras de almacén.
 
-### Cierre conjunto de U-45 para V300000
+### Cierre conjunto para V300000
 
 El [cálculo de P08](../scripts/fabricacion/calcular_costes_cierre_p08.py)
 publica `results/costes/costes-cierre-p08-v300000.json`. Para comparar

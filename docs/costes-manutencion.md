@@ -49,7 +49,7 @@ La inversión común, con las contrapesadas de muelle, está en
 `economia/*/capex_comun_eur`. La opción adoptada añade las cinco retráctiles
 tripuladas y constituye la **referencia presupuestaria cerrada en P08**, con
 limpieza externa
-([costes de fabricación](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)).
+([costes de fabricación](costes-fabricacion.md#cierre-conjunto-para-v300000)).
 Las cinco retráctiles autónomas (`ALM_5N_RETRACTIL`) quedan como alternativa
 sin cotización por no haberse consultado a fabricantes; en una futura petición
 de oferta se sustituiría el importe tripulado por el precio conjunto de las

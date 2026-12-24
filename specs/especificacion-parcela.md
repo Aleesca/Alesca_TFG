@@ -20,7 +20,7 @@ En la envolvente comercial (`encaje-comercial.json`), cada frente de muelle en
 `U-45` tiene `12,0 m` de fachada con `5,0 m` entre bloques (`42,0 m` en
 recepción y `12,0 m` en expedición para `I-45`). Se proponen dos ejes de puerta
 centrados por flujo, separados `6,0 m`. El DES contrasta la operación de los
-cuatro muelles con maniobra alternada. [Dimensionado de muelles](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com) · [Operación y barrido del frente oeste](#operación-y-barrido-del-frente-oeste)
+cuatro muelles con maniobra alternada. [Dimensionado de muelles](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste) · [Operación y barrido del frente oeste](#operación-y-barrido-del-frente-oeste)
 
 El patio de `49 m` de I-12 incorpora cuatro posiciones de espera de
 `20 × 4 m` (`320 m²`, más accesos). El DES recomienda esas posiciones
@@ -37,7 +37,7 @@ En el informe de barridos, registrar por separado la distancia entre la trasera 
 
 Reservar acceso de turismos y un itinerario peatonal protegido hasta la entrada a
 SUP-08. En I-12, conservar el enlace este de 2,50 m del [plano del patio y
-accesos](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
+accesos](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste).
 Desde la banda sur, dirigir al visitante a recepción en PB y desde allí al
 núcleo vertical y las salas de P2. El anfitrión autoriza y acompaña cualquier
 entrada al taller por los pasos protegidos. No hacer pasar al grupo por la
@@ -157,7 +157,7 @@ conservan en dicho script y en `encaje-comercial.json`.
 La jornada punta simula cuatro muelles (`2 IN + 2 OUT`), con una sola
 maniobra simultánea en la playa y prioridad a las salidas. Las cotas del
 cribado base y de la sensibilidad se usan para la comparación de fincas.
-En I-12, el [contraste AutoTURN](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
+En I-12, el [contraste AutoTURN](../docs/distribucion-planta.md#jornada-punta-del-frente-oeste)
 mide el giro exigente de los articulados convencionales en `34,883 m`.
 En la variante CAD de `49 m` se desplazan el PCI oeste y las cuatro
 esperas para contrastar también el EMS (`25,25 m`) y el dúo-tráiler
