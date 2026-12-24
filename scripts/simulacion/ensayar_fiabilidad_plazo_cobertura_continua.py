@@ -49,7 +49,7 @@ from simulador.motor import MAX_CV, MAX_FALLOS_POR_UNIDAD
 
 DESTINO = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua.json"
 DESTINO_AUSENCIAS = "data/fabricacion/resultados/plazo-ausencias.json"
-DESTINO_REPOSICION = "data/fabricacion/resultados/reposicion-cobertura-continua.json"
+DESTINO_REPOSICION = "data/fabricacion/resultados/reposicion-consumo-real.json"
 DESTINO_NIVEL0 = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-nivel0.json"
 
 SEMILLA_INICIAL = 20263001
@@ -372,10 +372,9 @@ def _simular_tarea_worker(tarea: dict) -> dict:
 
         especificacion = (diseno.CADENCIA, MANTENIMIENTO, reparto, semilla)
         rutas, parque, takt, opciones = planta.entradas(
-            mantenimiento=MANTENIMIENTO,
             reparto_mec=reparto,
             semilla=semilla,
-            **tarea.get("cambios", {}),
+            **{"mantenimiento": MANTENIMIENTO, **tarea.get("cambios", {})},
         )
         propias = tarea.get("opciones", {})
         if "bajas_turnos" not in propias:
@@ -984,7 +983,7 @@ def ejecutar_campana(
     suma_duracion_s = sum(float(v.get("duracion_s", 0.0)) for v in cache.values())
     n_alm_ent_excedido = len(bloque_a["verificacion_capacidad_interna"]["semillas_fuera_culata_alm_ent"])
     limitaciones = [
-        "No modela las bajas de los relevistas de pausa.",
+        "Las bajas de los relevistas solo cuentan cuando tendrían que ocupar un puesto.",
         "La tasa de rechazo es común a todas las puertas; el retrabajo repite la misma en cada una.",
         "Validación física en laboratorio o planta fuera del alcance del TFG.",
         (

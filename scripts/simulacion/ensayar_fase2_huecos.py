@@ -1,4 +1,4 @@
-"""Fase 2 de los huecos de la simulación: lista cerrada de 27 años simulados.
+"""Fase 2 de los huecos de la simulación: lista cerrada de 30 años simulados.
 
 Parte de la planta elegida, con bajas, y usa el margen de la campaña de fiabilidad. ``referencia`` es la base emparejada de las 3 semillas (para contrastar el
 resto de ensayos y guardar series horarias y colas por familia); los demás casos cambian una
@@ -61,7 +61,7 @@ RETRABAJOS = (0.0, 0.005, 0.01)
 
 
 def casos() -> list[dict]:
-    """Los 27 casos, en orden de ejecución."""
+    """Los 30 casos, en orden de ejecución."""
     lista = [{"ensayo": "referencia", "clave": f"referencia_s{s}", "semilla": s} for s in SEMILLAS]
     lista += [
         {"ensayo": "recorridos", "clave": f"recorridos_{a}_s{s}", "semilla": s, "alcance": a}
@@ -84,6 +84,8 @@ def casos() -> list[dict]:
     lista += [
         {"ensayo": "sin_preventivo", "clave": f"sin_preventivo_s{s}", "semilla": s} for s in SEMILLAS
     ]
+    # Un técnico menos por turno, con las bajas del cuadrante adoptado, que tiene uno más.
+    lista += [{"ensayo": "cov3", "clave": f"cov3_s{s}", "semilla": s} for s in SEMILLAS]
     lista += [
         {"ensayo": "retrabajo", "clave": f"retrabajo_{t:g}_s{CRITICA}", "semilla": CRITICA, "tasa": t}
         for t in RETRABAJOS
@@ -92,7 +94,7 @@ def casos() -> list[dict]:
 
 
 def casos_preagosto() -> list[dict]:
-    """Los dos años de avería de 24 h junto al cierre de agosto, fuera de los 27 de la Fase 2."""
+    """Los dos años de avería de 24 h junto al cierre de agosto, fuera de los 30 de la Fase 2."""
     return [
         {
             "ensayo": "averia",
@@ -154,6 +156,8 @@ def cambios_caso(caso: dict) -> dict:
         )
     elif ensayo == "sin_preventivo":
         cambios["paradas_preventivo"] = False
+    elif ensayo == "cov3":
+        cambios["mantenimiento"] = "cov3"
     elif ensayo == "retrabajo":
         cambios["retrabajo"] = caso["tasa"]
     return cambios

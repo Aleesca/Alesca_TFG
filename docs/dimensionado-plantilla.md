@@ -643,7 +643,8 @@ dotación que rige es la de `cov4`, que sigue.
 
 El [corte anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 mantiene cuatro técnicos por turno, un mecánico, un eléctrico y dos
-polivalentes, con el preventivo dentro del turno.
+polivalentes, con el preventivo dentro del turno. El cuarto técnico es una
+[protección ante el caso exigente](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado).
 La nómina y las taquillas se concilian con el
 [cuadrante nominativo](#cuadrante-anual-por-rol) en las claves `/escenarios/cov4`
 y `/escenarios/cov4_<ausencia>`. La demanda de
@@ -996,7 +997,9 @@ Con el reparto vigente, recorridos enteros y competencia térmica,
 las cesiones entre zonas y los huecos de relevista en los grupos implicados están
 en `personal-ciguenal.json#/bajas_y_relevos/4+2` y en
 `cesion_con_hueco_en_grupo_implicado_pct` (`#/base/totales` y
-`#/ausencias_fuera_del_modelo/referencia` de `huecos-relevistas.json`).
+`#/ausencias_fuera_del_modelo/referencia` de `huecos-relevistas.json`). Los dos registros miden
+la situación antes de que un [relevista ocupe un puesto](#ausencias-y-sustituciones-por-competencia):
+dan más turnos sin admisión de los que quedan y no cuentan las pausas que ese relevista deja sin cubrir.
 
 El [contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 cubre el taller con las bajas de producción y mantenimiento. El coste

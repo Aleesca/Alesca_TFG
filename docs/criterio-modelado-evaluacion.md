@@ -119,7 +119,7 @@ están en `data/fabricacion/resultados/`, dentro del
 | Corte anual | [`validar_plazo_cobertura_continua.py`](../scripts/simulacion/validar_plazo_cobertura_continua.py) | `plazo-cobertura-continua.json` |
 | Fiabilidad del plazo | [`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py) | `fiabilidad-plazo-cobertura-continua.json` |
 | Ausencias largas y de causa común | [Plantilla](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente) | `plazo-ausencias.json` |
-| Cortes de suministro | [`comprobar_reposicion.py`](../scripts/simulacion/comprobar_reposicion.py) | `reposicion-cobertura-continua.json`, `reposicion-consumo-real.json` y `reposicion-colas-criticas.json` |
+| Cortes de suministro | [`comprobar_reposicion.py`](../scripts/simulacion/comprobar_reposicion.py) | `reposicion-consumo-real.json` y `reposicion-colas-criticas.json` |
 | Una máquina menos por etapa | [`ensayar_parque_minimo.py`](../scripts/simulacion/ensayar_parque_minimo.py) | `ensayo-parque-minimo.json` |
 | Entregas al cliente | [`comprobar_entregas_cliente.py`](../scripts/simulacion/comprobar_entregas_cliente.py) | `entregas-cliente.json` |
 | Fines de semana y festivos | [`evaluar_parada_semanal.py`](../scripts/simulacion/evaluar_parada_semanal.py) | `parada-semanal.json` |
@@ -129,7 +129,7 @@ están en `data/fabricacion/resultados/`, dentro del
 Los registros del calendario anterior de ocho oleadas de pausas se conservan
 solo como antecedente y el código ya no puede regenerarlos:
 `ensayo-capacidad-reparto.json`, `plazo-reparto.json`,
-`reposicion.json`, `cola-ocupacion.json`, `fiabilidad-plazo.json`,
+`reposicion.json`, `reposicion-cobertura-continua.json`, `cola-ocupacion.json`, `fiabilidad-plazo.json`,
 `comparacion-cobertura-continua.json` y `comparacion-cobertura-plazo.json`.
 Los balances `cierre-capacidad.json` y `ajuste-minimo.json` son
 antecedentes del diseño, y las corridas dinámicas de
@@ -672,7 +672,7 @@ se atribuyen a una causa.
 distingue entre horas sin camiones y horas de admisión perdidas. Las
 existencias de preformas absorben parte del retraso y las citas normales
 permiten reponer entregas canceladas. Los cortes de admisión se simulan en
-`reposicion-cobertura-continua.json#/margen_por_corte` y su equivalencia en
+`reposicion-consumo-real.json#/margen_por_corte` y su equivalencia en
 horas sin camiones, con las puertas compartidas, en
 `reposicion-colas-criticas.json#/recuperacion_dos_puertas`. Dos cortes largos en
 el mismo año agotaban el margen, y por eso se adoptaron
@@ -979,8 +979,12 @@ Calidad y Planificación.
 
 Se mantiene `cov4` con un mecánico, un especialista eléctrico/CNC y dos
 polivalentes por turno. El [contraste de mantenimiento](../scripts/fabricacion/comparar_refuerzo_mantenimiento.py)
-justificó el refuerzo porque trasladar el preventivo
-a días sin producción no aseguraba el plazo con averías solo mecánicas.
+lo eligió con el caso exigente, porque trasladar el preventivo a días sin producción no aseguraba
+el plazo. Con la base, un técnico menos por turno (`fase2-huecos.json#/casos`, claves `cov3_*`)
+alarga la espera de las averías, pero apenas cambia el margen. El refuerzo se conserva como
+protección si la disponibilidad real se acerca al caso exigente y para cubrir bajas de
+especialistas, no porque el plazo base lo exija. Es la primera partida de personal que revisar
+con datos de planta.
 El [año con cobertura continua](#corte-anual-con-cupos-exactos) mantiene
 `cov4` y ejecuta el preventivo previsto.
 
