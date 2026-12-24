@@ -433,7 +433,7 @@ private:
     int iniciar_lotes(const Suboperacion& sub, int piezas);
     void programar_paso(Unidad& u, double fin);
     void programar_fin(Unidad& u, double fin, Accion accion);
-    void terminar(Unidad& u);
+    void terminar(Unidad& u, bool bloqueada = false);
     void contabilizar_y_pasar(Unidad& u);
     void transferir(Unidad& u);
     void quitar_trabajo(Unidad& u);

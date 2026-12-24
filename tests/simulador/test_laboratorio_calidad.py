@@ -71,6 +71,23 @@ def test_retrabajos_respetan_la_cola_maxima_con_piezas_en_vuelo():
     assert res.pico_cola_recurso["b"] <= 1
 
 
+def test_un_lote_que_espera_para_descargar_se_cuenta_una_vez_en_la_puerta():
+    res = simular_turnos(
+        {"CUL": (paso("lavadora", 5, piezas=2), paso("banco", 100))},
+        {"lavadora": 1, "banco": 1},
+        [motor.Llegadas("CUL", 8, 0)],
+        cadenas={("CUL", 1): (motor.Tramo("s", "e", "g", 2, 1, 1, 0, 0),)},
+        flota={"g": 1},
+        plazas={"s": 2, "e": 2},
+        ventana=(0, 5000),
+        retornos_calidad=(motor.RetornoCalidad("CUL", 1, 0, 5, 20.0, por_lote=True),),
+    )
+    # Son cuatro lotes y solo volvería el quinto.
+    assert res.terminadas["CUL"] == 8
+    assert sum(res.bloqueo_s.values()) > 0
+    assert not sum(res.retrabajos_por_puerta.values())
+
+
 def test_el_lote_apartado_repite_entero_sin_mezclarse_con_el_que_se_forma():
     res = simular_turnos(
         {"CUL": (paso("lavadora", 5, piezas=4), paso("banco", 0.001))},

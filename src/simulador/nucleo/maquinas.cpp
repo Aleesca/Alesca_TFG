@@ -419,14 +419,16 @@ void Motor::bloquear(Unidad& u) {
     u.bloqueo_desde = ahora;
 }
 
-// Aplica los retornos por lote y los límites de retención y de salida antes de descargar.
-void Motor::terminar(Unidad& u) {
+// Aplica los retornos por lote y los límites de retención y de salida antes de descargar. Si la
+// unidad estaba ``bloqueada``, su lote ya se contó en la puerta de calidad.
+void Motor::terminar(Unidad& u, bool bloqueada) {
     pausar_reloj_operativo(u);
     Familia& f = familias[u.familia];
     Paso& p = f.ruta[u.paso];
     const Paso& siguiente = f.ruta[u.paso + 1];
     const int n = static_cast<int>(u.piezas.size());
-    const int retorno = retorno_de_calidad(u.familia, u.paso + 1, u.piezas.data(), u.piezas.size(), true);
+    const int retorno =
+        bloqueada ? -1 : retorno_de_calidad(u.familia, u.paso + 1, u.piezas.data(), u.piezas.size(), true);
     if (retorno >= 0) {
         vector<int> ids;
         for (const EnLote& e : u.piezas) ids.push_back(e.id);
@@ -527,7 +529,7 @@ double Motor::desbloquear(Unidad& u) {
     recursos[u.recurso].bloqueo += espera;
     imputar_piezas(u, espera);
     fijar_estado(u, OCUPADA);
-    terminar(u);
+    terminar(u, true);
     return espera;
 }
 

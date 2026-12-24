@@ -698,6 +698,10 @@ def _validar_turnos(rutas, parque, o: Opciones) -> None:
         ),
         "retorno de calidad fuera de la ruta",
     )
+    _exigir(
+        all(r.paso_destino or (r.familia, 0) not in o.cadenas for r in o.retornos_calidad),
+        "un retorno al primer paso no puede volver a pasar por el almacén",
+    )
     for nombre in ("verificacion_s", "calentamiento_s", "cuarentena_interrumpidos_s"):
         por_recurso = getattr(o, nombre)
         _exigir(por_recurso.keys() <= parque.keys(), f"{nombre} fuera de parque")
