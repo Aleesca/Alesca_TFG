@@ -9,7 +9,7 @@
 namespace simulador {
 
 namespace {
-void exigir(bool condicion, const std::string& mensaje) {
+void exigir(bool condicion, const char* mensaje) {
     if (!condicion) throw std::runtime_error(mensaje);
 }
 }  // namespace
@@ -48,9 +48,10 @@ void Motor::comprobar_conservacion() {
         for (const Viaje& v : viajes)
             if (v.cargado && colas[v.cola].familia == familia)
                 for (int id : v.ids) ver(id);
-        exigir(presentes + f.terminadas == static_cast<int>(f.piezas.size()),
-               "No se conservan las piezas: " + std::to_string(f.piezas.size()) + " creadas y " +
-                   std::to_string(presentes + f.terminadas) + " contadas");
+        const int contadas = presentes + f.terminadas;
+        if (contadas != static_cast<int>(f.piezas.size()))
+            throw std::runtime_error("No se conservan las piezas: " + std::to_string(f.piezas.size()) +
+                                     " creadas y " + std::to_string(contadas) + " contadas");
     }
 
     vector<int> libres(recursos.size()), pidiendo(grupos.size());
