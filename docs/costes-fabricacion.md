@@ -651,7 +651,7 @@ anuales y unitarios por caso:
   En el registro de la comparación, las simulaciones y las horas están en
   `/alternativas/cov3_vent`, `/alternativas/cov4` y `/preventivo_externo`.
 
-La evidencia de plazo de `cov3_vent` procede de un reparto anterior, así que en
+La evidencia de plazo de `cov3_vent` procede de un reparto anterior y del caso exigente, así que en
 el reparto adoptado `cov3_vent` solo se compara económicamente. El coste del
 traslado se imputa a `comun_planta`.
 
@@ -1071,8 +1071,8 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   fabricante), **existencias adicionales de preformas en `ALM-ENT`** tras el
   traslado de vacíos a `ALM-PT`
   (`traslado-vacios-alm-pt.json#/reposicion`, valor de inmovilizado sin
-  bastidores metálicos ni gasto anual, para el reparto **adoptado** de `89`
-  bastidores adicionales de culata, `108` de tapa y `111` de cigüeñal que cubre
+  bastidores metálicos ni gasto anual, para el reparto **adoptado** de `88`
+  bastidores adicionales de culata, `109` de tapa y `123` de cigüeñal que cubre
   dos cortes de `48 h` en cualquier fecha con cero pérdida; el carril de retorno
   en `OP-IN` no añade equipos ni nómina a los conductores residuales ya
   incluidos), formación inicial única y carga temporal de arranque de ingeniería.

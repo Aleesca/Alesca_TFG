@@ -61,7 +61,7 @@ def ensayar_reserva(pool):
     niveles = traslado.con_adicional(base, adicional)
     descargas = repo.retrasos_descarga(ids=(repo.ESTRES.id,))
     entregas = [{f: descargas[repo.ESTRES.id, r, f] for f in repo.COLAS} for r in range(repo.REPLICAS)]
-    colas_ent = [repo.leer_colas(c) for c in traslado.trayectorias_crn().values()]
+    colas_ent = [repo.leer_colas(c) for c in traslado.trayectorias().values()]
     tareas = [pool.submit(ensayar_replica, e, c, niveles) for c in colas_ent for e in entregas]
     suelos, cortes = zip(*(t.result() for t in tareas), strict=True)
     corte = repo._peor(cortes)

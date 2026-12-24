@@ -697,7 +697,8 @@ de pesados del patio, reteniendo en origen los envíos posteriores. Sin respaldo
 remolques exceden las `4` esperas.
 El aviso en `6–8 h` queda como objetivo de comunicación temprana. Para el caso distinto
 de falta de preformas (corte de suministro), la prueba conjunta conserva
-el perfil nominal de entregas y el traslado a `ALM-PT` queda pendiente de balance conjunto.
+el perfil nominal de entregas; el almacén se comprueba en el
+[balance de reposición](#efecto-del-abastecimiento-de-culata-en-planta).
 Las órdenes pueden transmitirse con el formato
 [VDA 4984](https://www.vda.de/en/news/publications/publication/4984---data-transfer-of-delivery-instructions-v3.0-2022-03).
 
@@ -830,7 +831,7 @@ incluye en ese contrato. El balance no ensaya viajes sin retirada.
 `/reposicion` y `/retractiles`) evalúa trasladar los bastidores vacíos de
 terminado desde `ALM-ENT`, donde apenas quedaban posiciones libres, a una zona
 físicamente separada de `ALM-PT`, sobre las tres semillas con la base de
-`prueba-conjunta.json#/contraste_crn` y `24` réplicas `S4` de muelles con `48 h`
+`prueba-conjunta.json#/casos` y `24` réplicas `S4` de muelles con `48 h`
 de envíos firmes:
 
 - *Espacio (`#/alm_pt` y `#/reposicion`):* `ALM-PT` admite los vacíos,
@@ -838,7 +839,7 @@ de envíos firmes:
   `ALM-ENT` gana huecos disponibles.
 - *Existencias adicionales adoptadas (`#/reposicion`):* para cubrir **dos cortes de `48 h` en cualquier fecha del año con cero pérdida
   de admisión** (cortes separados al menos `15` jornadas), **se adopta el reparto
-  asimétrico de `89` bastidores adicionales de culata, `108` de tapa y `111` de
+  asimétrico de `88` bastidores adicionales de culata, `109` de tapa y `123` de
   cigüeñal** (`#/reposicion/reserva_adoptada_S4`): el mínimo sin pérdida
   (`#/reposicion/ajuste_por_familia_S4`) más `5` por familia, una hora de consumo.
   El adoptado cabe en `ALM-ENT` con sitio de sobra, también ante una avería de `48 h` en
@@ -848,7 +849,7 @@ de envíos firmes:
   El inmovilizado, sin bastidores metálicos, está en el mismo registro. No se han
   simulado años completos con estos niveles: en el balance de las tres semillas
   críticas ninguna línea se queda sin preformas, así que los cortes no quitan
-  admisión a la producción ya simulada (`#/contraste_crn`). El balance no acopla
+  admisión a la producción ya simulada. El balance no acopla
   con las líneas las esperas de manutención durante la recuperación.
 - *Carga de retráctiles y gestión consensuada de vacíos de preforma (`#/retractiles`):*
   los retornables de `ALM-ENT` eran vacíos de terminado del cliente. Al moverlos a
