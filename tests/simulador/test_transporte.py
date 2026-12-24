@@ -147,7 +147,7 @@ def test_plaza_finita_bloquea_salida():
         cadenas={("CUL", 1): (motor.Tramo("a:sal", "ent", "g", 1, 0, 100, 0, 0),)},
         flota={"g": 1},
         plazas={"a:sal": 1},
-        nodos_medidos=("a:sal",),
+        nodos_medidos=iter(["a:sal"]),
         ventana=(0, 1000),
     )
     assert res.terminadas["CUL"] == 5

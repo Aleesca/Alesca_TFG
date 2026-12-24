@@ -32,6 +32,7 @@ MAX_CV = 2.0
 MAX_FALLOS_POR_UNIDAD = 2_000
 MAX_MANTENEDORES = 32
 MAX_MEDIOS = 32
+_MAX_ENTERO_CPP = np.iinfo(np.intc).max
 
 TECNICOS = ("mec", "elec", "poli")
 # Orden en que cada petición de mantenimiento prueba los técnicos libres. ``cualquiera``
@@ -514,14 +515,21 @@ def _finito_no_negativo(valor: float, nombre: str) -> None:
     _exigir(math.isfinite(valor) and valor >= 0, nombre)
 
 
+def _entero_no_negativo(n) -> bool:
+    # El núcleo identifica piezas, personas y unidades con enteros de C.
+    return isinstance(n, int) and not isinstance(n, bool) and 0 <= n <= _MAX_ENTERO_CPP
+
+
 def _entero_positivo(n) -> bool:
-    return isinstance(n, int) and not isinstance(n, bool) and n >= 1
+    return _entero_no_negativo(n) and n > 0
 
 
 def _validar_ley(ley: LeyFallo) -> None:
     """Valida medias, tope de fallos y tipo de reloj de una ``LeyFallo``."""
-    _exigir(ley.media_ttf_s > 0 and ley.media_reparacion_s > 0, "media de fallo")
-    _exigir(1 <= ley.max_fallos_por_unidad <= MAX_FALLOS_POR_UNIDAD, "tope de fallos")
+    for media in (ley.media_ttf_s, ley.media_reparacion_s):
+        _exigir(math.isfinite(media) and media > 0, "media de fallo")
+    tope = ley.max_fallos_por_unidad
+    _exigir(_entero_positivo(tope) and tope <= MAX_FALLOS_POR_UNIDAD, "tope de fallos")
     _exigir(ley.reloj in (RELOJ_PARED, RELOJ_OPERATIVO), "reloj de fallo")
 
 
@@ -536,10 +544,15 @@ def validar_politica(politica: Politica) -> None:
     )
     _exigir(politica.transporte_s <= MAX_HORIZONTE_S, "transporte fuera de horizonte")
     _exigir(
-        politica.medios is None or 1 <= politica.medios <= MAX_MEDIOS,
+        politica.medios is None
+        or (_entero_positivo(politica.medios) and politica.medios <= MAX_MEDIOS),
         "medios de transporte",
     )
-    _exigir(1 <= politica.mantenedores <= MAX_MANTENEDORES, "mantenedores")
+    _exigir(
+        _entero_positivo(politica.mantenedores)
+        and politica.mantenedores <= MAX_MANTENEDORES,
+        "mantenedores",
+    )
     leyes = politica.leyes_por_recurso or {}
     _exigir(
         not (politica.fallos and (politica.ley is not None or leyes)),
@@ -551,7 +564,7 @@ def validar_politica(politica: Politica) -> None:
     for fallo in politica.fallos:
         _finito_no_negativo(fallo.inicio_s, "inicio de fallo")
         _exigir(0 < fallo.reparacion_s <= MAX_HORIZONTE_S, "reparacion")
-        _exigir(fallo.unidad >= 0, "unidad")
+        _exigir(_entero_no_negativo(fallo.unidad), "unidad")
     for ley in (politica.ley, *leyes.values()):
         if ley is not None:
             _validar_ley(ley)
@@ -563,12 +576,17 @@ def _validar_rutas(rutas, parque, llegadas):
     familias = [llegada.familia for llegada in llegadas]
     _exigir(len(set(familias)) == len(familias), "familia con dos series de llegadas")
     _exigir(rutas.keys() >= set(familias), "llegadas sin ruta")
+    for llegada in llegadas:
+        _exigir(_entero_no_negativo(llegada.piezas), "piezas de la serie")
+        _finito_no_negativo(llegada.inicio_s, "inicio de llegadas")
+        _finito_no_negativo(llegada.intervalo_s, "intervalo de llegadas")
     _exigir(all(map(_entero_positivo, parque.values())), "parque")
     for paso in (p for ruta in rutas.values() for p in ruta):
         if paso.recurso not in parque:
             raise KeyError(paso.recurso)
         _exigir(_entero_positivo(paso.piezas_ciclo), paso.recurso)
         for sub in paso.suboperaciones:
+            _exigir(_entero_no_negativo(sub.lote_preparacion), "lote de preparación")
             _finito_no_negativo(sub.proceso_s, "duracion")
             _finito_no_negativo(sub.preparacion_s, "duracion")
 
@@ -592,6 +610,8 @@ def _validar_personal(rutas, parque, o: Opciones) -> dict[str, str]:
         all(map(_entero_positivo, o.dotacion.values())),
         "dotacion entera positiva obligatoria",
     )
+    for tiempo in o.tiempos_a_pie_s.values():
+        _finito_no_negativo(tiempo, "tiempo a pie")
     for sub in (s for r in rutas.values() for p in r for s in p.suboperaciones):
         fases = o.fases.get(sub.id)
         _exigir(fases, f"faltan fases: {sub.id}")
@@ -631,7 +651,13 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
     )
     for (familia, paso), cadena in o.cadenas.items():
         ruta = rutas.get(familia, ())
-        _exigir(0 <= paso <= len(ruta) and cadena, "cadena sin transición válida")
+        _exigir(
+            familia in rutas
+            and _entero_no_negativo(paso)
+            and paso <= len(ruta)
+            and cadena,
+            "cadena sin transición válida",
+        )
         anterior = cadena[0].origen
         for t in cadena:
             _exigir(
@@ -684,7 +710,16 @@ def _validar_turnos(rutas, parque, o: Opciones) -> None:
         o.cadenas is not None and o.dotacion is not None,
         "los turnos exigen personal y manutención",
     )
-    _exigir(o.turno_s > 0, "turno")
+    _exigir(math.isfinite(o.turno_s) and o.turno_s > 0, "turno")
+    _exigir(0 <= o.solape_relevo_s <= o.turno_s, "solape fuera del turno")
+    _exigir(math.isfinite(o.ventana[1]), "fin de ventana de turnos")
+    _exigir(
+        all(
+            f in rutas and _entero_no_negativo(p) and p <= len(rutas[f])
+            for f, p in o.auditorias
+        ),
+        "auditoría fuera de la ruta",
+    )
     _exigir(
         all(list(c) == sorted(c) for c in (o.interrupcion_suministro or {}).values()),
         "Los cortes de suministro deben ir ordenados por inicio",
@@ -700,7 +735,10 @@ def _validar_turnos(rutas, parque, o: Opciones) -> None:
     _exigir((o.calibracion_cmm_cada_s or 0) >= 0, "calibración")
     _exigir(
         all(
-            0 <= r.paso_destino <= r.paso_deteccion < len(rutas[r.familia])
+            r.familia in rutas
+            and _entero_no_negativo(r.paso_destino)
+            and _entero_no_negativo(r.paso_deteccion)
+            and r.paso_destino <= r.paso_deteccion < len(rutas[r.familia])
             for r in o.retornos_calidad
         ),
         "retorno de calidad fuera de la ruta",
@@ -719,6 +757,9 @@ def _validar_turnos(rutas, parque, o: Opciones) -> None:
 def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
     """Valida el caso completo y devuelve el grupo de personal de cada recurso."""
     _validar_rutas(rutas, parque, llegadas)
+    if o.horizonte_s is not None:
+        _finito_no_negativo(o.horizonte_s, "horizonte")
+    _exigir(_entero_positivo(o.limite_eventos), "límite de eventos")
     politica = o.politica
     validar_politica(politica)
     con_cv = politica.cv_proceso or politica.cv_preparacion
@@ -734,7 +775,10 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
     _exigir(parque.keys() >= leyes.keys(), "ley de fallo fuera de parque")
     _exigir(
         all(0 <= f.unidad < parque.get(f.recurso, 0) for f in politica.fallos)
-        and all(0 <= p[1] < parque.get(p[0], 0) for p in o.paradas_fijadas),
+        and all(
+            _entero_no_negativo(p[1]) and p[1] < parque.get(p[0], 0)
+            for p in o.paradas_fijadas
+        ),
         "fallo fuera de parque",
     )
     _exigir(all(math.isfinite(t) and t >= 0 for t in o.cortes_s), "corte")
@@ -1514,6 +1558,9 @@ def simular(rutas, parque, llegadas, **opciones) -> Resultado:
     ``rutas`` da los pasos de cada familia y ``parque``, las unidades de cada recurso.
     """
     o = Opciones(**opciones)
+    # La validación y la codificación recorren estas entradas más de una vez.
+    llegadas = tuple(llegadas)
+    o.nodos_medidos = tuple(o.nodos_medidos)
     grupos = _validar(rutas, parque, llegadas, o)
     caso = _Caso(rutas, parque, llegadas, grupos, o)
     return _leer(_ejecutar(caso), caso, o)

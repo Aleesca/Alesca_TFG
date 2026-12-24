@@ -218,6 +218,28 @@ def test_opcion_desconocida():
         _caso_minimo(opcion_inexistente=1)
 
 
+def test_las_llegadas_de_un_iterador_se_simulan_tras_validarlas():
+    res = motor.simular(
+        {"CUL": (paso("m", 1),)}, {"m": 1}, iter([motor.Llegadas("CUL", 2, 2)])
+    )
+    assert fines(res) == [1, 3]
+
+
+@pytest.mark.parametrize(
+    "serie",
+    [
+        motor.Llegadas("CUL", -1, 1),
+        motor.Llegadas("CUL", 2**31, 1),
+        motor.Llegadas("CUL", 1, -1),
+        motor.Llegadas("CUL", 1, np.nan),
+        motor.Llegadas("CUL", 1, 0, np.inf),
+    ],
+)
+def test_rechaza_series_invalidas_antes_de_generar_llegadas(serie):
+    with pytest.raises(ValueError):
+        motor.simular({"CUL": (paso("m", 1),)}, {"m": 1}, [serie])
+
+
 @pytest.mark.parametrize(
     "opciones",
     [
@@ -255,6 +277,8 @@ def test_rechaza_opciones_incoherentes(opciones):
     "opciones",
     [
         {"turno_s": 0.0},
+        {"solape_relevo_s": TURNO_S + 1},
+        {"auditorias": {("CUL", 3): (motor.Auditoria("cmm", 1, 5, 1),)}},
         {"auditorias": {("CUL", 1): (motor.Auditoria("cmm", 0, 5, 1),)}},
         {"agrupacion_traslado_lab": 0},
         {"calibracion_cmm_cada_s": -10.0, "calibracion_cmm_duracion_s": 5.0},
