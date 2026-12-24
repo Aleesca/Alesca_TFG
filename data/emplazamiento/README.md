@@ -40,7 +40,7 @@ Para consultar registros de SQLite sin abrir archivos completos, usa el
   de 49 m y los seis barridos de salida. La lámina `A3_BARRIDOS_3_ESCENARIOS`
   identifica los vehículos y sus trayectorias. El [GML de I-12](geometria/tarancon-i12.gml)
   conserva el contorno catastral original. Las cotas y el alcance de los ensayos
-  están en [distribución en planta](../../docs/distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
+  están en [distribución en planta](../../docs/distribucion-planta.md#jornada-punta-del-frente-oeste).
 
 ## Reproducción
 

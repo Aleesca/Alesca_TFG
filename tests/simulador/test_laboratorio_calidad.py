@@ -1,0 +1,56 @@
+"""Laboratorio, retención de fin de línea, desecho y retornos de calidad."""
+
+from ayudas_motor import fines, paso, simular_turnos
+
+from simulador import motor
+
+
+def test_traslado_incompleto_se_libera_durante_el_vaciado():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 3, 20)],
+        ventana=(0, 100),
+        auditorias={("CUL", 1): (motor.Auditoria("CMM", 1, 5, 1),)},
+        agrupacion_traslado_lab=4,
+        tiempo_traslado_grupo_lab_s=10,
+    )
+    assert res.terminadas["CUL"] == 3
+    assert res.viajes_lab == 1
+    assert not any(res.pendiente.values())
+    assert max(fines(res)) < 130
+
+
+def test_auditoria_final_bloquea_descarga_y_separa_desechos_del_balance():
+    res = simular_turnos(
+        {"TAP": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("TAP", 4, 10)],
+        ventana=(0, 100),
+        auditorias={("TAP", 1): (motor.Auditoria("CMM", 1, 30, 1),)},
+        agrupacion_traslado_lab=4,
+        retencion_max={"TAP": 1},
+        desecho_cada={"TAP": 2},
+    )
+    assert res.pico_retencion["TAP"] == 1
+    assert res.bloqueo_retencion_s["TAP"] > 0
+    assert res.terminadas["TAP"] == 4
+    assert res.desechadas_al_corte["TAP"] == 1
+    assert res.desechadas_por_familia["TAP"] == 2
+
+
+def test_retrabajos_respetan_la_cola_maxima_con_piezas_en_vuelo():
+    res = simular_turnos(
+        {"CUL": (paso("a", 5), paso("b", 50), paso("c", 1))},
+        {"a": 1, "b": 1, "c": 1},
+        [motor.Llegadas("CUL", 8, 0)],
+        cadenas={("CUL", 1): (motor.Tramo("a:sal", "b:ent", "g", 1, 30, 1, 0, 0),)},
+        flota={"g": 1},
+        cola_max={"b": 1},
+        ventana=(0, 5000),
+        retornos_calidad=(motor.RetornoCalidad("CUL", 2, 1, 2, 1.0, 0.0),),
+    )
+    assert res.terminadas["CUL"] == 8
+    assert sum(res.retrabajos_por_puerta.values()) == 4
+    # Una pieza en vuelo de más acabaría esperando junto a otra delante de 'b'.
+    assert res.pico_cola_recurso["b"] <= 1

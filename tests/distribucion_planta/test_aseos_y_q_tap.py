@@ -1,4 +1,4 @@
-"""Rutas a los núcleos de aseos de taller y retirada de bastidores en Q-TAP (U-45)."""
+"""Rutas a los núcleos de aseos de taller y retirada de bastidores en Q-TAP."""
 
 from itertools import pairwise
 
@@ -10,7 +10,7 @@ import calcular_encaje_espacial_iu as iu
 
 
 @pytest.fixture(scope="module")
-def layout_u45():
+def layout():
     base = datos.load(
         comercial.ROOT / comercial.ENCAJE, pointer="/solucion_cul01_dedicado_45"
     )
@@ -29,15 +29,15 @@ def _cruza(p, q, bloque) -> bool:
     )
 
 
-def test_todos_los_puestos_llegan_en_90_s_sin_atravesar_bloques(layout_u45):
-    aseos = comercial.evaluar_aseos_taller(layout_u45)
+def test_todos_los_puestos_llegan_en_90_s_sin_atravesar_bloques(layout):
+    aseos = comercial.evaluar_aseos_taller(layout)
     nucleos = [
         comercial.bloque_aseo_taller(n["id"], n)
         | {"ancho_m": n["ancho_m"], "alto_m": n["alto_m"]}
         for n in aseos["nucleos"]
     ]
     bloques = [
-        e for e in [*layout_u45["elementos"], *nucleos] if e["categoria"] != "aisle"
+        e for e in [*layout["elementos"], *nucleos] if e["categoria"] != "aisle"
     ]
     for ruta in aseos["rutas"]:
         assert ruta["despues"]["metros"] <= ruta["antes"]["metros"]
@@ -47,10 +47,10 @@ def test_todos_los_puestos_llegan_en_90_s_sin_atravesar_bloques(layout_u45):
                 assert not [b["id"] for b in bloques if _cruza(p, q, b)], ruta["origen"]
 
 
-def test_q_tap_retira_seis_bastidores_y_detecta_un_frente_tapado(layout_u45):
-    q_tap = comercial.ubicar_bastidores_q_tap(layout_u45)
+def test_q_tap_retira_seis_bastidores_y_detecta_un_frente_tapado(layout):
+    q_tap = comercial.ubicar_bastidores_q_tap(layout)
     assert q_tap["capacidad_piezas"] >= max(q_tap["picos_piezas"].values())
     obstaculo = iu._block("OBSTACULO", "support", 99.8, 6.0, 0.2, 1.0, "none")
-    tapado = dict(layout_u45, elementos=[*layout_u45["elementos"], obstaculo])
+    tapado = dict(layout, elementos=[*layout["elementos"], obstaculo])
     with pytest.raises(ValueError, match="sin retirada libre"):
         comercial.ubicar_bastidores_q_tap(tapado)

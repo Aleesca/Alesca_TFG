@@ -1,4 +1,4 @@
-# Demanda y servicio de manutención U-45
+# Demanda y servicio de manutención
 
 El servicio se atiende con tres conductores residuales por turno y cuatro de
 retráctil, uno en entrada y tres en producto terminado. Se mantienen cuatro
@@ -10,10 +10,10 @@ compartido) junto a los tres conductores residuales por turno. Las cinco
 retráctiles autónomas quedan como alternativa sin cotización por no haberse
 consultado a fabricantes.
 
-El cálculo reproducible es [servicio_manutencion_u45.py](../scripts/plantilla/servicio_manutencion_u45.py).
-Lee las claves `desglose_cargas_y_flujos_u45/almacenes_5n` y
+El cálculo reproducible es [servicio_manutencion.py](../scripts/plantilla/servicio_manutencion.py).
+Lee las claves `desglose_cargas_y_flujos/almacenes_5n` y
 `parametros_base` del resultado de
-[dimensionar_intralogistica_u45.py](../scripts/simulacion/dimensionar_intralogistica_u45.py)
+[dimensionar_intralogistica.py](../scripts/simulacion/dimensionar_intralogistica.py)
 y `escenarios/S4_estres_combinado` de
 [contrastar_conductores_residuales.py](../scripts/plantilla/contrastar_conductores_residuales.py).
 Los datos originales incluyen ciclos de entrada, salida y retornables; no se
@@ -37,15 +37,15 @@ tres conductores sobre los mismos escenarios de muelle. Con el intercambio `1:1`
 completo y `S-01/S-02` en la salida, dos se saturaban en el estrés combinado y
 tres quedaban por debajo del `80 %` de uso fijado como criterio. Por eso
 se [adoptan tres](dimensionado-plantilla.md#dos-frente-a-tres-conductores)
-(`conductores-residuales-u45.json#/decision`).
+(`conductores-residuales.json#/decision`).
 Las cargas extra de cuarentena son sensibilidades, no frecuencias observadas.
 El DES residual comparte conductores entre muelles y auxiliares y descuenta
 pausas, a diferencia del cálculo de relevo P02. No representa recorridos, cruces ni medios físicos; sus resultados son
 aplicables a la parte residual común, no certifican el servicio del almacén
 tripulado añadido.
 
-El [DES de colas tripuladas](../scripts/plantilla/colas_almacen_u45.py)
-(`data/fabricacion/resultados/colas-manutencion-u45.json`) usa **semillas
+El [DES de colas tripuladas](../scripts/plantilla/colas_almacen.py)
+(`data/fabricacion/resultados/colas-manutencion.json`) usa **semillas
 independientes por zona** (`semilla + k`) con 720 h y tres réplicas, y añade
 lo que antes faltaba: pausas 10+20+10 con el relevo compartido de
 [costes de manutención](costes-manutencion.md) (ventanas de la secuencia de
@@ -86,8 +86,8 @@ a proveedores). Véanse [costes de manutención](costes-manutencion.md) e
 
 **Reasignación con traslado de vacíos de terminado a `ALM-PT`.** Con el
 [traslado de los vacíos de terminado a `ALM-PT`](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
-([`evaluar_traslado_vacios_alm_pt_u45.py`](../scripts/simulacion/evaluar_traslado_vacios_alm_pt_u45.py),
-`traslado-vacios-alm-pt-u45.json#/retractiles`), los ciclos de retornables pasan
+([`evaluar_traslado_vacios_alm_pt.py`](../scripts/simulacion/evaluar_traslado_vacios_alm_pt.py),
+`traslado-vacios-alm-pt.json#/retractiles`), los ciclos de retornables pasan
 de `ALM-ENT` a `ALM-PT`:
 - **`2+2`** superaba el `85 %` en `ALM-PT` y **`pool 4`** quedó descartado.
 - **`1+3`** (`1` en `ALM-ENT` + `3` en `ALM-PT`, conservando `4` retráctiles
@@ -96,8 +96,8 @@ de `ALM-ENT` a `ALM-PT`:
   **respaldo cruzado excepcional** `ALM-PT → ALM-ENT` (`120 s` de traslado)
   únicamente ante doble avería simultánea. Esa regla acortaba la espera máxima
   en `ALM-ENT`
-  ([`comprobar_salvaguardas_retractiles_u45.py`](../scripts/simulacion/comprobar_salvaguardas_retractiles_u45.py),
-  `salvaguardas-retractiles-u45.json`). El efecto de esa espera en las líneas no
+  ([`comprobar_salvaguardas_retractiles.py`](../scripts/simulacion/comprobar_salvaguardas_retractiles.py),
+  `salvaguardas-retractiles.json`). El efecto de esa espera en las líneas no
   se ha simulado. Tras un corte de suministro, con factor `1,25`, una retráctil
   de `ALM-PT` apoya a `ALM-ENT` dos horas por turno
   ([recuperación](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)).

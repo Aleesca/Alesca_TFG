@@ -71,8 +71,8 @@ interno vinculado al layout ya está modelado y evaluado de forma determinista
 para `I-45` y `U-45` comerciales en este mismo documento
 ([contraste simétrico `I-45` y `U-45`](#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)).
 El [piloto por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
-integra la manutención de `U-45` en el modelo estocástico; el tráfico en
-pasillo se evalúa en [intralogística automatizada](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45),
+integra la manutención en el modelo estocástico; el tráfico en
+pasillo se evalúa en [intralogística automatizada](intralogistica-automatizada.md#encaje-de-la-manutención-en-planta),
 quedando fuera del alcance digital el diseño de detalle de contenedores y la
 certificación física en nave. El usuario ha fijado
 `U-45` comercial como configuración de referencia para cerrar el estudio.
@@ -88,8 +88,7 @@ disponibles, vinculados a la pieza y a la revisión de origen.
 La simulación en Python utiliza los parámetros y tiempos de las rutas, sin
 ejecutar geometría sólida. Los tiempos por operación proceden de fuentes
 técnicas y supuestos explícitos. La visualización o el contraste en Simio
-siguen como opciones sujetas a licencia y utilidad para el estudio. El trazador
-sintético funciona con entradas propias.
+siguen como opciones sujetas a licencia y utilidad para el estudio.
 
 La definición de operaciones, el uso de Fusion y CoroPlus y el alcance de las
 comprobaciones mecánicas se concretan en el
@@ -114,27 +113,27 @@ están en `data/fabricacion/resultados/`, dentro del
 | Disponibilidad y averías | [`contrastar_disponibilidad_estocastica.py`](../scripts/simulacion/contrastar_disponibilidad_estocastica.py) | `contraste-disponibilidad-estocastica.json` y `contraste-disponibilidad-estocastica-largo.json` |
 | Continuidad de las tres familias | [`contrastar_continuidad_fabricacion.py`](../scripts/simulacion/contrastar_continuidad_fabricacion.py) | `contraste-continuidad-fabricacion.json` |
 | Manutención comercial | [`contrastar_manutencion_comercial_iu.py`](../scripts/simulacion/contrastar_manutencion_comercial_iu.py) | `contraste-manutencion-comercial-iu.json` |
-| Piloto por ventanas | [`piloto_integrado_u45.py`](../scripts/simulacion/piloto_integrado_u45.py) | `piloto-integrado-u45.json` |
-| Capacidad en saturación | [`ensayar_capacidad_reparto_u45.py`](../scripts/simulacion/ensayar_capacidad_reparto_u45.py) | `ensayo-capacidad-reparto-continua-u45.json` y `capacidad-cobertura-continua-p08.json` |
-| Capacidad en saturación con bajas | [`ensayar_capacidad_cobertura_bajas_u45.py`](../scripts/simulacion/ensayar_capacidad_cobertura_bajas_u45.py) | `capacidad-cobertura-continua-bajas-u45.json` |
-| Corte anual | [`validar_plazo_cobertura_continua_u45.py`](../scripts/simulacion/validar_plazo_cobertura_continua_u45.py) | `plazo-cobertura-continua-u45.json` |
-| Fiabilidad del plazo | [`ensayar_fiabilidad_plazo_cobertura_continua_u45.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua_u45.py) | `fiabilidad-plazo-cobertura-continua-u45.json` |
-| Ausencias largas y de causa común | [Plantilla](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente) | `plazo-ausencias-u45.json` |
-| Cortes de suministro | [`comprobar_reposicion_u45.py`](../scripts/simulacion/comprobar_reposicion_u45.py) | `reposicion-cobertura-continua-u45.json`, `reposicion-consumo-real-u45.json` y `reposicion-colas-criticas-u45.json` |
-| Una máquina menos por etapa | [`ensayar_parque_minimo_u45.py`](../scripts/simulacion/ensayar_parque_minimo_u45.py) | `ensayo-parque-minimo-u45.json` |
-| Entregas al cliente | [`comprobar_entregas_cliente_u45.py`](../scripts/simulacion/comprobar_entregas_cliente_u45.py) | `entregas-cliente-u45.json` |
-| Fines de semana y festivos | [`evaluar_parada_semanal_u45.py`](../scripts/simulacion/evaluar_parada_semanal_u45.py) | `parada-semanal-u45.json` |
-| Recorridos, averías largas, preventivo y retrabajos | [`ensayar_fase2_huecos_u45.py`](../scripts/simulacion/ensayar_fase2_huecos_u45.py) | `fase2-huecos-u45.json`, `averias-preagosto-u45.json` y `cierre-limitaciones-u45.json` |
-| Prueba conjunta | [`ensayar_prueba_conjunta_u45.py`](../scripts/simulacion/ensayar_prueba_conjunta_u45.py) | `prueba-conjunta-u45.json` |
+| Piloto por ventanas | [`piloto_integrado.py`](../scripts/simulacion/piloto_integrado.py) | `piloto-integrado.json` |
+| Capacidad en saturación | [`ensayar_capacidad_reparto.py`](../scripts/simulacion/ensayar_capacidad_reparto.py) | `ensayo-capacidad-reparto-continua.json` y `capacidad-cobertura-continua-p08.json` |
+| Capacidad en saturación con bajas | [`ensayar_capacidad_cobertura_bajas.py`](../scripts/simulacion/ensayar_capacidad_cobertura_bajas.py) | `capacidad-cobertura-continua-bajas.json` |
+| Corte anual | [`validar_plazo_cobertura_continua.py`](../scripts/simulacion/validar_plazo_cobertura_continua.py) | `plazo-cobertura-continua.json` |
+| Fiabilidad del plazo | [`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py) | `fiabilidad-plazo-cobertura-continua.json` |
+| Ausencias largas y de causa común | [Plantilla](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente) | `plazo-ausencias.json` |
+| Cortes de suministro | [`comprobar_reposicion.py`](../scripts/simulacion/comprobar_reposicion.py) | `reposicion-cobertura-continua.json`, `reposicion-consumo-real.json` y `reposicion-colas-criticas.json` |
+| Una máquina menos por etapa | [`ensayar_parque_minimo.py`](../scripts/simulacion/ensayar_parque_minimo.py) | `ensayo-parque-minimo.json` |
+| Entregas al cliente | [`comprobar_entregas_cliente.py`](../scripts/simulacion/comprobar_entregas_cliente.py) | `entregas-cliente.json` |
+| Fines de semana y festivos | [`evaluar_parada_semanal.py`](../scripts/simulacion/evaluar_parada_semanal.py) | `parada-semanal.json` |
+| Recorridos, averías largas, preventivo y retrabajos | [`ensayar_fase2_huecos.py`](../scripts/simulacion/ensayar_fase2_huecos.py) | `fase2-huecos.json`, `averias-preagosto.json` y `cierre-limitaciones.json` |
+| Prueba conjunta | [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py) | `prueba-conjunta.json` |
 
 Los registros del calendario anterior de ocho oleadas de pausas se conservan
 solo como antecedente y el código ya no puede regenerarlos:
-`ensayo-capacidad-reparto-u45.json`, `plazo-reparto-u45.json`,
-`reposicion-u45.json`, `cola-ocupacion-u45.json`, `fiabilidad-plazo-u45.json`,
-`comparacion-cobertura-continua-u45.json` y `comparacion-cobertura-plazo-u45.json`.
-Los balances `cierre-capacidad-u45.json` y `ajuste-minimo-u45.json` son
+`ensayo-capacidad-reparto.json`, `plazo-reparto.json`,
+`reposicion.json`, `cola-ocupacion.json`, `fiabilidad-plazo.json`,
+`comparacion-cobertura-continua.json` y `comparacion-cobertura-plazo.json`.
+Los balances `cierre-capacidad.json` y `ajuste-minimo.json` son
 antecedentes del diseño, y las corridas dinámicas de
-`ensayo-parque-minimo-u45.json` también usan aquel calendario.
+`ensayo-parque-minimo.json` también usan aquel calendario.
 
 ### Contraste Monte Carlo sobre reloj nominal con `LeyFallo` operativa
 
@@ -152,7 +151,7 @@ compara el parque comercial con disponibilidades técnicas `A_T` del `99,6 %`,
 decisión de parque se desarrolla en
 [distribución](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial).
 
-### Campaña larga continua de 18.000 entradas por familia en `U-45-COM`
+### Campaña larga continua de 18.000 entradas por familia
 
 El mismo script usa `--modo largo` para simular dos ciclos de preparación de
 9.000 entradas por familia con un solo arranque. Conserva colas y estados y mide
@@ -164,7 +163,7 @@ La campaña describe un horizonte finito: no acredita el año ni otra dotación 
 mantenimiento. La serie, los cortes, la precisión alcanzada y el vaciado están en
 `data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json`.
 Para la contención de personal, consulta
-[la campaña correspondiente](dimensionado-plantilla.md#contraste-continuo-de-18000-entradas-por-familia-en-u-45-com).
+[la campaña correspondiente](dimensionado-plantilla.md#contraste-continuo-de-18000-entradas-por-familia).
 
 Para estudiar la repetibilidad de tiempos, el
 [dataset de Martinez y colaboradores](https://pmc.ncbi.nlm.nih.gov/articles/PMC12185752/)
@@ -177,13 +176,14 @@ piezas distintas.
 El [dimensionado de plantilla](dimensionado-plantilla.md) reúne las cargas
 manuales calculables, los bloques sin datos suficientes y el contrato de fases
 de atención. El ensayo sintético comprueba la contención de operarios en un
-prototipo separado. [MotorPersonal](../scripts/simulacion/simulacion_estocastica/personal_planta.py)
-ejecuta fases ordenadas con grupos de operarios sobre el motor determinista, y
-la cobertura continua `H-RES-01` reserva personal durante todo el ciclo. El
-personal directo de producción (fases del catálogo, grupos dedicados o
-polivalentes, interrupción y reanudación `preempt-resume` ante averías y
-esperas separadas de `sobre_recurso`) está integrado en el
-[motor estocástico](../scripts/simulacion/simulacion_estocastica/motor.py), en
+prototipo separado. Todas las corridas de planta usan un único
+[motor en C++](../src/simulador/motor.py); la determinista es el mismo motor sin
+azar. La cobertura continua `H-RES-01`
+([personal_planta.py](../scripts/simulacion/simulacion_estocastica/personal_planta.py))
+reserva personal durante todo el ciclo. El personal directo de producción (fases
+del catálogo, grupos dedicados o polivalentes, interrupción y reanudación
+`preempt-resume` ante averías y esperas separadas de `sobre_recurso`) está en el
+motor y lo usan
 [experimentos.py](../scripts/simulacion/simulacion_estocastica/experimentos.py) y en
 [campana.py](../scripts/simulacion/simulacion_estocastica/campana.py). Sus resultados
 se guardan en `data/fabricacion/resultados/contraste-personal-estocastico.json`
@@ -192,12 +192,12 @@ y su lectura está en
 El [piloto integrado por ventanas](#piloto-integrado-por-ventanas-y-capacidad-anual)
 incorpora la cobertura operativa por turno al flujo de las tres familias.
 
-Python es la plataforma principal del modelo reproducible. Simio queda como
-ampliación opcional para contraste o visualización si está disponible y aporta
-valor. El diseño en Python combina objetos para entidades con identidad
-y estado y contratos de datos para entradas, escenarios y
-resultados. Los motores actuales usan `heapq` de la biblioteca estándar y el
-muestreo usa NumPy; las versiones del entorno reproducible están en
+El motor de eventos está en C++ y el resto del modelo reproducible, en Python.
+Simio queda como ampliación opcional para contraste o visualización si está
+disponible y aporta valor. El estado de piezas, máquinas y personas vive en el
+motor; Python describe las entradas y los escenarios y analiza los resultados.
+El motor solo usa la biblioteca estándar de C++ y toma de NumPy los
+números aleatorios; las versiones del entorno reproducible están en
 [uv.lock](../uv.lock). La elección de herramientas para ampliar el modelo sigue
 abierta.
 
@@ -219,8 +219,8 @@ absorción del atraso o vuelta de la ocupación a una banda de referencia.
 
 El [contraste de configuraciones](distribucion-planta.md#decisión-de-configuración-interior-de-referencia-i-45-comercial-frente-a-u-45-comercial)
 recoge los criterios de la decisión adoptada. Las demás configuraciones quedan
-descartadas. La capacidad y la continuidad de `U-45` comercial se tratan en el
-[cierre de capacidad](#cierre-de-capacidad-de-u-45-com-para-v300000). Los costes tienen su
+descartadas. La capacidad y la continuidad de la planta se tratan en el
+[cierre de capacidad](#cierre-de-capacidad-para-v300000). Los costes tienen su
 [documento](costes-fabricacion.md).
 
 Antes de usar réplicas estocásticas para decidir, el modelo deberá superar casos
@@ -266,7 +266,7 @@ usaron el mismo parque, takt nominal, perfil `dedicado_86` y unidades de
 transferencia de 4, 12 o 36 piezas, con `15 s` de recogida y otros `15 s` de
 depósito por misión. El contraste vigente toma `40 s` y deposita en `30 s` con los
 AGV de taller, los máximos de la ficha del MiR1200
-([intralogística](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45)),
+([intralogística](intralogistica-automatizada.md#encaje-de-la-manutención-en-planta)),
 y conserva `15 s` en el eje térmico. La ida va cargada y el retorno a `1,5 m/s`.
 El destino se reserva antes de ocupar el medio.
 
@@ -277,7 +277,7 @@ El destino se reserva antes de ocupar el medio.
   `WIP-CIG-2B` tiene tres cestas porque con dos aparecía espera por destino en `G-07`.
 - Las cinco paradas se ensayan por separado. El conflicto dinámico entre
   vehículos y el circuito de portapiezas se contrastan aparte en
-  [intralogística automatizada](intralogistica-automatizada.md#encaje-de-la-manutención-en-u-45),
+  [intralogística automatizada](intralogistica-automatizada.md#encaje-de-la-manutención-en-planta),
   quedando la simulación multi-vehículo continua con relevos y auxiliares fuera
   del alcance digital del TFG.
 
@@ -309,11 +309,11 @@ La demanda es una hipótesis del caso genérico. Su alcance y las rutas de
 estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
 y en las [rutas de fabricación](rutas-fabricacion.md). El montaje y ensayo del
 motor, la validación industrial y la calibración en taller quedan fuera del
-estudio. La [evaluación económica](costes-fabricacion.md) se refiere a `U-45` comercial.
+estudio. La [evaluación económica](costes-fabricacion.md) se refiere a la configuración elegida.
 
 ### Piloto integrado por ventanas y capacidad anual
 
-El [piloto](../scripts/simulacion/piloto_integrado_u45.py) admite por defecto una
+El [piloto](../scripts/simulacion/piloto_integrado.py) admite por defecto una
 pieza de cada familia cada `66,908104 s`. Cuenta las salidas
 liberadas, el material en curso y las retenciones por auditoría. Comprueba el
 balance por familia en cada corte y concilia el vaciado, incluidos los
@@ -337,7 +337,7 @@ caudal sostenido y de la recuperación tras avería.
   campaña larga y `CV = 0,05`. El modelo anual distingue además la
   cola común de los polivalentes de la cobertura efectiva por especialidad
   (`mec`, `elec`, `poli`, reparto `70/30`) y el preventivo interno L–V
-  (`cobertura-turno-u45.json`). La máquina reanuda la
+  (`cobertura-turno.json`). La máquina reanuda la
   fase que se interrumpió y el desplazamiento de ida y vuelta consume tiempo
   de correctivo salvo en la lectura contractual equivalente.
 - **Laboratorio.** Un técnico y un equipo por tipo, con extracción Al y Fe
@@ -354,7 +354,7 @@ caudal sostenido y de la recuperación tras avería.
 
 La batería `--incluir-p2` añade ensayos exploratorios de cola de `CUL-02`,
 suministro, laboratorio y averías próximas, guardados en
-`piloto-integrado-u45.json#/riesgos_p2`. Son ventanas cortas, no un año. De ahí
+`piloto-integrado.json#/riesgos_p2`. Son ventanas cortas, no un año. De ahí
 sale el sexto bastidor de `Q-TAP`: con cinco, la descarga se bloqueaba. El
 traslado de muestras sale al reunir cuatro, o antes si se bloquea una descarga
 por retención o se alcanza el corte.
@@ -362,7 +362,7 @@ por retención o se alcanza el corte.
 ### Cobertura continua y alcance de la comparación
 
 Durante las ocho horas deben coincidir todos los puestos del
-[reparto](../scripts/plantilla/reparto_u45.py) (`DOTACION`), incluido el puesto
+[reparto](../scripts/plantilla/reparto.py) (`DOTACION`), incluido el puesto
 térmico. La cobertura debe mantener también el laboratorio, la manutención y la
 capacidad de intervención de un mecánico, un eléctrico y dos polivalentes de `cov4`.
 El [cuadrante](dimensionado-plantilla.md#cuadrante-anual-por-rol) debe justificar
@@ -378,7 +378,7 @@ efectiva del turno. Para atribuirle pérdida de producción se compara con el
 mismo turno sin baja, sin sumar tiempos simultáneos de distintas máquinas.
 
 Para aislar la falta de material,
-el [contraste de reposición](../scripts/simulacion/comprobar_reposicion_u45.py)
+el [contraste de reposición](../scripts/simulacion/comprobar_reposicion.py)
 introduce cortes de suministro (`con_desabastecimiento`). El retraso de una
 entrega puede absorberse con existencias. Ni ese retraso ni el tiempo
 bloqueado se convierten directamente en piezas perdidas. El ensayo anual
@@ -394,7 +394,7 @@ simula el calendario completo (nivel 2), también si cambian cupos, calendario
 o plazo. Recalcular costes o el cuadrante con las mismas entradas del DES no
 requiere repetir el año.
 
-Los cupos del [cierre](../scripts/simulacion/dimensionar_ajuste_minimo_u45.py)
+Los cupos del [cierre](../scripts/simulacion/dimensionar_ajuste_minimo.py)
 divididos por las horas abiertas dan un mínimo teórico por familia. No incluyen
 el tiempo de vaciado. El objetivo es aumentar las horas disponibles tras
 entregar los cupos y reservar el retraso de flujo. Las 48 h son una referencia
@@ -402,7 +402,7 @@ de mejora de seis turnos. El límite de espera depende de los huecos libres
 en [ALM-ENT](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-por-la-tapa)
 y de las piezas por bastidor.
 
-El [ensayo de capacidad](../scripts/simulacion/ensayar_capacidad_reparto_u45.py)
+El [ensayo de capacidad](../scripts/simulacion/ensayar_capacidad_reparto.py)
 alimenta `36.000` piezas por familia a `62 pz/h` con los buffers finitos y
 el mantenimiento `cov4`. Mide las salidas entre las horas 16 y 576
 con tres semillas comunes. El mínimo por familia muestra si se sostiene la
@@ -411,7 +411,7 @@ sirve para comparar la reserva, sin determinar por sí solo la entrega.
 
 Se adoptó el reparto `propuesto`, con cuatro zonas en cigüeñal, porque sostenía una
 admisión mayor que el anterior (`actual`) con la misma dotación
-(`ensayo-capacidad-reparto-continua-u45.json#/casos`).
+(`ensayo-capacidad-reparto-continua.json#/casos`).
 
 El motor libera a la persona al acabar cada fase y atiende antes la cola del
 grupo. Se probó a unir las fases manuales contiguas de cada suboperación, sin
@@ -441,7 +441,7 @@ una tarea en espera bloquee a las demás antes de las pausas.
 La comprobación usa dos ciclos de `9.000` entradas por familia con un solo
 arranque y mide el segundo. La trayectoria conserva la caja de cribado. Para
 reproducir el nominal, ejecutar
-`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado_u45.py --lavado dedicado --piezas 18000 --nominal`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 18000 --nominal`.
 
 #### Averías con lavado dedicado
 
@@ -460,7 +460,7 @@ pendiente OLS del WIP sobre los cortes de turno) de la pérdida de transición d
 cierre y rearranque. Cada escenario usa doce réplicas y un intervalo t al `95 %`
 sobre las medias por réplica. La ventana no se extrapola al año completo. Se
 reproduce con
-`piloto_integrado_u45.py --lavado dedicado --piezas 9000 --replicas 12`.
+`piloto_integrado.py --lavado dedicado --piezas 9000 --replicas 12`.
 
 #### Recuperación de paradas aisladas
 
@@ -481,7 +481,7 @@ discreto de lotes frente al nominal, no la recuperación de la parada. Estos
 tiempos describen fallos aislados con el resto del sistema en nominal.
 
 Para reproducir las dos paradas de lavado, ejecutar
-`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado_u45.py --lavado dedicado --piezas 9000 --procesos 2 --solo-paradas-lavado`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 9000 --procesos 2 --solo-paradas-lavado`.
 
 #### Vaciado y rearranque con lavado dedicado
 
@@ -499,14 +499,14 @@ En cigüeñal se descuentan además las muestras destructivas de metalografía
 Este ensayo aísla el efecto del lavado. El
 [balance anual](#margen-anual-por-familia) incorpora también las retenciones,
 los seis enlaces de culata y la agrupación de muestras. Para reproducirlo, ejecutar
-`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado_u45.py --lavado dedicado --piezas 9000 --replicas 0`.
+`bash scripts/uv.sh run --locked python scripts/simulacion/piloto_integrado.py --lavado dedicado --piezas 9000 --replicas 0`.
 
-### Cierre de capacidad de `U-45-COM` para `V300000`
+### Cierre de capacidad para `V300000`
 
-El [contraste anual](../scripts/simulacion/validar_plazo_cobertura_continua_u45.py)
-usa el [reparto por zonas](../scripts/plantilla/reparto_u45.py), `cov4`,
+El [contraste anual](../scripts/simulacion/validar_plazo_cobertura_continua.py)
+usa el [reparto por zonas](../scripts/plantilla/reparto.py), `cov4`,
 cobertura continua y buffers finitos. El resultado se consulta en
-`data/fabricacion/resultados/plazo-cobertura-continua-u45.json#/casos`.
+`data/fabricacion/resultados/plazo-cobertura-continua.json#/casos`.
 
 #### Margen anual por familia
 
@@ -514,8 +514,8 @@ El balance anual parte de las 5.640 horas productivas, descuenta la pérdida de
 transición de agosto y supone que se completa todo lo admitido. Aplica la
 [cota de rechazo](rendimiento-produccion.md), el objetivo de probabilidad por
 familia y, en cigüeñal, las muestras destructivas. Lo calcula
-[`cerrar_capacidad_u45.py`](../scripts/simulacion/cerrar_capacidad_u45.py)
-(`cierre-capacidad-u45.json#/balance_anual`).
+[`cerrar_capacidad.py`](../scripts/simulacion/cerrar_capacidad.py)
+(`cierre-capacidad.json#/balance_anual`).
 
 Al takt nominal no queda margen para reponer esa pérdida, sobre todo en cigüeñal.
 Como el calendario no admite horas añadidas, se decidió subir la cadencia de
@@ -527,7 +527,7 @@ Cada cota reparte las horas de un recurso entre su carga por entrada, con la
 misma cadencia en las tres familias, sin colas, lotes ni caminatas del personal
 (la manutención sí incluye ida, retorno, recogida y depósito). Aplica `A_T` a las
 máquinas y `f = 0,85` a los puestos manuales. Se consulta en
-`cierre-capacidad-u45.json#/capacidad_estatica`.
+`cierre-capacidad.json#/capacidad_estatica`.
 
 El recurso más estrecho es la metrología `CUL-04`, por la reserva del 15 % del
 tiempo manual. Esa reserva es una sensibilidad de diseño. El DES ya cobra los
@@ -537,9 +537,9 @@ personal, así que no descuenta además un 15 % fijo.
 #### Una máquina menos por etapa
 
 **Se conserva el parque productivo completo.** El
-[ensayo](../scripts/simulacion/ensayar_parque_minimo_u45.py) retira una máquina
+[ensayo](../scripts/simulacion/ensayar_parque_minimo.py) retira una máquina
 de cada etapa. Primero descarta con la cota estática las etapas que no llegan a la
-cadencia de los cupos (`ensayo-parque-minimo-u45.json#/criba`) y después simula las
+cadencia de los cupos (`ensayo-parque-minimo.json#/criba`) y después simula las
 restantes: los tres amarres de `CUL-01`, `OP-90` y `OP-130`.
 
 - **`CUL-01` y `OP-130` no compensan.** Para sostener la admisión necesitarían más
@@ -581,15 +581,15 @@ recibe ese orden, sin la hora ni el nombre del turno, así que ese cambio no obl
 a repetir el año.
 
 Las [bajas largas y los episodios de causa común](dimensionado-plantilla.md#ausencias-fuera-del-sorteo-independiente)
-son sensibilidades sin dato (`plazo-ausencias-u45.json#/casos`). No
+son sensibilidades sin dato (`plazo-ausencias.json#/casos`). No
 cambian esta decisión, que parte de bajas diarias independientes.
 
 #### Decisión sobre una campaña de fiabilidad
 
 La campaña
-[`ensayar_fiabilidad_plazo_cobertura_continua_u45.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua_u45.py)
+[`ensayar_fiabilidad_plazo_cobertura_continua.py`](../scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py)
 estima la fiabilidad del plazo del modelo con una muestra de semillas fijada de
-antemano. Su registro, `fiabilidad-plazo-cobertura-continua-u45.json`, separa:
+antemano. Su registro, `fiabilidad-plazo-cobertura-continua.json`, separa:
 
 - **Plano 0 (`/plano_0_emparejamiento_rng`):** comprueba si los sorteos quedan
   emparejados con el calendario anterior. El acoplamiento de salida era débil, por
@@ -621,9 +621,9 @@ se atribuyen a una causa.
 distingue entre horas sin camiones y horas de admisión perdidas. Las
 existencias de preformas absorben parte del retraso y las citas normales
 permiten reponer entregas canceladas. Los cortes de admisión se simulan en
-`reposicion-cobertura-continua-u45.json#/margen_por_corte` y su equivalencia en
+`reposicion-cobertura-continua.json#/margen_por_corte` y su equivalencia en
 horas sin camiones, con las puertas compartidas, en
-`reposicion-colas-criticas-u45.json#/recuperacion_dos_puertas`. Dos cortes largos en
+`reposicion-colas-criticas.json#/recuperacion_dos_puertas`. Dos cortes largos en
 el mismo año agotaban el margen, y por eso se adoptaron
 [existencias adicionales](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
 La cuenta suma la peor cola de una semilla y el menor margen de otra, así que es
@@ -632,9 +632,9 @@ desfavorable. Las [entregas al cliente](#entregas-al-cliente) se comprueban apar
 #### Entregas al cliente
 
 Producir el total del año no asegura que haya piezas para cada camión.
-[`comprobar_entregas_cliente_u45.py`](../scripts/simulacion/comprobar_entregas_cliente_u45.py)
+[`comprobar_entregas_cliente.py`](../scripts/simulacion/comprobar_entregas_cliente.py)
 cruza las liberadas buenas con cinco salidas diarias por familia en los 235 días
-de fábrica, sin expedición en agosto (`entregas-cliente-u45.json`). Los años
+de fábrica, sin expedición en agosto (`entregas-cliente.json`). Los años
 que no guardan la hora de cada liberación se acotan con el
 mayor retraso de flujo de la semilla crítica. Es una cota desfavorable, no un
 saldo medido. Los
@@ -673,14 +673,14 @@ Valladolid, no los de la fábrica. Así funcionan los programas de entrega consu
 
 El año simulado une los 235 días productivos y solo para en agosto. Las otras
 paradas del calendario se valoran aparte con
-[`evaluar_parada_semanal_u45.py`](../scripts/simulacion/evaluar_parada_semanal_u45.py)
-(`parada-semanal-u45.json`), que reparte entre ellas el margen de la semilla crítica
+[`evaluar_parada_semanal.py`](../scripts/simulacion/evaluar_parada_semanal.py)
+(`parada-semanal.json`), que reparte entre ellas el margen de la semilla crítica
 (`#/paradas`).
 
 Ninguna norma localizada obliga a vaciar la línea ni a dejarla llena, y no se ha
 encontrado una fuente que describa la práctica en líneas de culatas o
 cigüeñales. Vaciarla cada vez no es viable, porque el cigüeñal pierde varias horas
-en cada parada (`cierre-capacidad-u45.json#/balance_anual/por_familia`). La regla
+en cada parada (`cierre-capacidad.json#/balance_anual/por_familia`). La regla
 adoptada es esta:
 
 | Zona | Al cerrar | Al abrir |
@@ -730,10 +730,10 @@ Quedan como requisitos de compra y condiciones de operación sin personal:
 
 #### Recorridos, averías largas, preventivo y retrabajos
 
-[`ensayar_fase2_huecos_u45.py`](../scripts/simulacion/ensayar_fase2_huecos_u45.py)
-simula años que cambian un supuesto cada vez (`fase2-huecos-u45.json#/casos`) y,
+[`ensayar_fase2_huecos.py`](../scripts/simulacion/ensayar_fase2_huecos.py)
+simula años que cambian un supuesto cada vez (`fase2-huecos.json#/casos`) y,
 con `--preagosto`, otros con una avería de 24 h junto al cierre de agosto
-(`averias-preagosto-u45.json#/casos`). Usa las tres semillas con menos margen de la
+(`averias-preagosto.json#/casos`). Usa las tres semillas con menos margen de la
 campaña, así que sirve para buscar fallos y no da una probabilidad. Los casos
 `referencia_*` repiten esas semillas sin cambios y son la base de comparación.
 
@@ -756,19 +756,19 @@ La combinación simultánea de estos supuestos se evalúa en la
 
 #### Prueba conjunta
 
-[`ensayar_prueba_conjunta_u45.py`](../scripts/simulacion/ensayar_prueba_conjunta_u45.py)
+[`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py)
 combina en años completos los recorridos enteros (`"planta"`), las bajas del `7,71 %`
 con exigencia de competencia térmica, el preventivo que para la máquina y el
 retrabajo del `2 %` en las tres puertas, con un solo torno `OP-20` produciendo
-(`prueba-conjunta-u45.json`). El criterio de aceptación exige liberar los tres cupos,
+(`prueba-conjunta.json`). El criterio de aceptación exige liberar los tres cupos,
 caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h`).
 
 - **Reparto de cigüeñal.** Compara `4+2`, `3+3` y `4+3` con `A_T` del `99,6 %` y del
   `98,0 %` y tres semillas (`#/casos`). **Se adopta `4+3`** porque era el único que
   cumplía todos los años (`#/eleccion`). Los otros dos fallaban al `98,0 %` por falta
   de atención en cigüeñal. Está incorporado a
-  [`reparto_u45.py`](../scripts/plantilla/reparto_u45.py) y a los
-  [costes](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
+  [`reparto.py`](../scripts/plantilla/reparto.py) y a los
+  [costes](costes-fabricacion.md#cierre-conjunto-para-v300000).
 - **Comparación emparejada.** Con `--contraste-crn` cada rol usa sus propios flujos
   aleatorios (`crn_por_rol=True`, conforme a
   [Law, 2024](https://www.averill-law.com/simulation-book/) §11.2.3 y
@@ -798,7 +798,7 @@ Son las dos máquinas sin otra igual que siga produciendo. El ensayo para cada u
 junto a agosto. Esa parada empieza a la hora que
 menos margen dejaba al desplazar la respuesta medida a mitad de año. Es una
 estimación del peor momento, no una búsqueda. El margen se compara con la cota de
-las paradas semanales (`parada-semanal-u45.json#/familias` y `/revenido`), que
+las paradas semanales (`parada-semanal.json#/familias` y `/revenido`), que
 supone la pérdida máxima en todas ellas.
 
 Las averías de 48 h a mitad de año incumplían el margen y las de 24 h no, pero en
@@ -837,7 +837,7 @@ las paradas semanales costaran bastante menos que su cota. Nada de eso está
 demostrado.
 
 La decisión se comprobó con la avería junto a agosto
-(`cierre-limitaciones-u45.json#/casos`): con los dos tornos en servicio
+(`cierre-limitaciones.json#/casos`): con los dos tornos en servicio
 (`averia_OP20_48h_con_reserva_preagosto_s20263041`), que es el resultado favorable, y
 con la reserva parada un turno antes de entrar
 (`averia_OP20_cambio_8h_preagosto_s20263041`), que es el que se usa.
@@ -866,7 +866,7 @@ medidas, por orden:
    de repuestos y en 14 si no lo guarda.
 2. **Lavado alternativo en `CUL-03`**, listo antes de 8 h. A las lavadoras de culata
    les sobra capacidad para una parte de la tapa sin frenar la culata
-   (`reposicion-colas-criticas-u45.json#/averia_con_respaldo`). Las cuatro preformas de un
+   (`reposicion-colas-criticas.json#/averia_con_respaldo`). Las cuatro preformas de un
    lote caben por medidas en la cámara, pero hay que cualificar antes la cuna, el ciclo y la
    limpieza con piezas.
 3. **Lavado externo**, si la reparación va a pasar de unas 50 h, cuando ni con `CUL-03`
@@ -940,13 +940,13 @@ de `1,2 m²` por [cuna](distribucion-planta.md#circuito-de-portapiezas-de-cul-01
 La espera de preformas se compara con el espacio que queda en `ALM-ENT`, sin contar
 los huecos reservados a recogida y depósito
 ([intralogística](intralogistica-automatizada.md)), a doce piezas
-por bastidor (`plazo-cobertura-continua-u45.json#/alm_ent`).
+por bastidor (`plazo-cobertura-continua.json#/alm_ent`).
 Esa comparación (`cabe_alm_ent`) solo mira la culata y no acredita que quepan las
 tres familias: el cigüeñal también espera allí. El espacio conjunto lo comprueba el
 [balance de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta),
-que cruza las colas de `reposicion-consumo-real-u45.json#/cola_max_bastidores` y
-`reposicion-colas-criticas-u45.json#/cola_max_bastidores` con las entregas. El
-inventario de ciclo de culata está en `plazo-cobertura-continua-u45.json#/reserva_culata`.
+que cruza las colas de `reposicion-consumo-real.json#/cola_max_bastidores` y
+`reposicion-colas-criticas.json#/cola_max_bastidores` con las entregas. El
+inventario de ciclo de culata está en `plazo-cobertura-continua.json#/reserva_culata`.
 
 La ocupación de cada caso sin bajas figura en `/ocupacion`. Con cobertura
 continua la pausa no detrae horas de puesto. `Manual` sigue incluyendo los
@@ -960,7 +960,7 @@ equivalen a personal retirable.
   (véase la [decisión sobre la campaña](#decisión-sobre-una-campaña-de-fiabilidad)).
 - Las leyes de avería y `CV = 0,05` son hipótesis. El año no se ha simulado al
   `95,0 %`, que solo se ensaya en la
-  [campaña larga](#campaña-larga-continua-de-18000-entradas-por-familia-en-u-45-com).
+  [campaña larga](#campaña-larga-continua-de-18000-entradas-por-familia).
 - El año nominal no incluye averías de varias horas en una máquina única. Se
   [ensayan aparte](#averías-largas-en-op-20-y-tap-03).
 - En el año nominal el preventivo ocupa técnicos pero no para máquinas. El efecto de
@@ -986,7 +986,7 @@ equivalen a personal retirable.
   suministro se mantienen como sensibilidades.
 
 Para comprobar el circuito completo se ejecuta
-`scripts/uv.ps1 run --locked python scripts/simulacion/validar_plazo_cobertura_continua_u45.py --nivel0`.
+`scripts/uv.ps1 run --locked python scripts/simulacion/validar_plazo_cobertura_continua.py --nivel0`.
 Se omite `--nivel0` solo para recalcular el año. El balance de posiciones
 de `/reserva_culata` se obtiene de los picos guardados y de la cadencia,
 sin volver a simular.

@@ -12,9 +12,9 @@ sys.path.extend(str(ROOT / "scripts" / p) for p in ("plantilla", "distribucion_p
 import almacen_datos as datos
 import calcular_aparcamiento_operativo as parking
 import calcular_costes_laboral as laboral
-import cuadrante_anual_u45 as cuadrante
-import dimensionar_ajuste_minimo_u45 as ajuste
-import validar_plazo_reparto_u45 as plazo
+import cuadrante_anual as cuadrante
+import dimensionar_ajuste_minimo as ajuste
+import validar_plazo_reparto as plazo
 
 DESTINO = "results/costes/comparativa-refuerzo-mantenimiento-v300000.json"
 CADENCIA_ANTECEDENTE = 54.1
@@ -164,10 +164,10 @@ def calcular():
         },
         "aparcamiento": {
             "escenarios": aparcamiento,
-            "plazas_trazadas": aparc["geometria_en_plano_banda_sur_u45"]["plazas_totales_trazadas"],
+            "plazas_trazadas": aparc["geometria_en_plano_banda_sur"]["plazas_totales_trazadas"],
         },
         "taquillas_totales": sup["aforos_y_recintos_pb"]["taquillas"]["diseno"],
-        "limites": "La plantilla cov4 sale del cuadrante nominativo anual (`cuadrante-anual-u45.json`, escenarios `cov4*`); los costes excluyen otras partidas comunes.",
+        "limites": "La plantilla cov4 sale del cuadrante nominativo anual (`cuadrante-anual.json`, escenarios `cov4*`); los costes excluyen otras partidas comunes.",
     }
 
 

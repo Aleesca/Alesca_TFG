@@ -1,14 +1,15 @@
-"""Consolida los costes anuales de fabricación (V300000, U-45 comercial), la subactividad y las incertidumbres críticas."""
+"""Consolida los costes anuales de fabricación (V300000), la subactividad y las incertidumbres críticas."""
 
 import math
 from pathlib import Path
 
 import almacen_datos as datos
+import distribucion_elegida
 from calcular_costes_laboral import J_2026
 from calcular_costes_maquinaria_cnc import LIS_COEF_MAX, _amort
 from calcular_costes_maquinaria_especial import INR_EUR
 from calcular_costes_preformas import estimar as estimar_preforma
-from reparto_u45 import DOTACION, REC_POR_ROL
+from reparto import DOTACION, REC_POR_ROL
 
 ROOT = Path(__file__).resolve().parents[2]
 CARPETA_COSTES = ROOT / "data/costes/resultados"
@@ -100,18 +101,18 @@ def leer_entradas() -> dict:
         "mantenimiento": "costes-mantenimiento-v300000.json",
     }
     operativos_nombres = {
-        "cobertura": CARPETA_FAB / "cobertura-turno-u45.json",
-        "cuadrante": CARPETA_FAB / "cuadrante-anual-u45.json",
+        "cobertura": CARPETA_FAB / "cobertura-turno.json",
+        "cuadrante": CARPETA_FAB / "cuadrante-anual.json",
         "recuento": CARPETA_FAB / "recuento-puestos.json",
         "balance_tapa": CARPETA_FAB / "balance-tapa.json",
         "ruta_ciguenal": CARPETA_FAB / "ruta-tiempos-ciguenal.json",
         "tiempos_culata": ROOT / "data/fabricacion/tiempos-ruta-estudio.json",
         "dimensionado": CARPETA_FAB / "dimensionado-plantilla.json",
         "metodo_sup03": CARPETA_FAB / "metodo-humano-sup03.json",
-        "intralogistica": CARPETA_FAB / "intralogistica-automatizada-u45.json",
+        "intralogistica": CARPETA_FAB / "intralogistica-automatizada.json",
         "disponibilidad_larga": CARPETA_FAB / "contraste-disponibilidad-estocastica-largo.json",
         "rendimiento": ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json",
-        "cierre_capacidad": CARPETA_FAB / "cierre-capacidad-u45.json",
+        "cierre_capacidad": CARPETA_FAB / "cierre-capacidad.json",
     }
     return {
         "costes": {k: datos.load(CARPETA_COSTES / v) for k, v in costes_nombres.items()},
@@ -133,7 +134,7 @@ def _claves_reparto_uso(e: dict) -> dict:
     if abs(cul_r_ruta - cul_r) > 1e-6:
         raise ValueError(f"CUL-R difiere entre balance-tapa ({cul_r}) y tiempos-ruta ({cul_r_ruta})")
 
-    cnc_r = e["costes"]["cnc"]["parametros_internos_nivel_1"]["recuento_u45"]
+    cnc_r = e["costes"]["cnc"]["parametros_internos_nivel_1"]["recuento_puestos"]
     n_4e = cnc_r["cul_01_a"] + cnc_r["cul_01_cierres"]
     n_12k = cnc_r["cul_01_bruto"] + cnc_r["tap_01"]
     n_cnc = cnc_r["total_maquinas_compradas_4_2a"]
@@ -525,7 +526,7 @@ def _subactividad_maquinaria(e: dict, base_42a: dict, comp_min_42a: dict, comp_m
     a_zf = float(e["op"]["recuento"]["disponibilidad_tecnica_maquina_zf"])
 
     cnc_base = e["costes"]["cnc"]["totales_base"]["familias"]
-    n_op20_res = e["costes"]["cnc"]["parametros_internos_nivel_1"]["recuento_u45"]["op_20_res_reserva"]
+    n_op20_res = e["costes"]["cnc"]["parametros_internos_nivel_1"]["recuento_puestos"]["op_20_res_reserva"]
     esp_base = {lin["id"]: float(lin["amortizacion_anual_eur"]) for lin in e["costes"]["especial"]["base"]["lineas"]}
 
     def costo_42b_puesto(puesto_id: str, amort_bloque: dict) -> float:
@@ -990,7 +991,7 @@ def _incertidumbres_criticas(e: dict, base_val: dict) -> dict:
                 "hipotesis_puntos_recarga_kw": float(ene["hipotesis_recarga"]["kw_si_un_punto_por_vehiculo"]),
                 "potencia_censada_parcial_agregada_kw": _r2(pot_censada_parcial_kw),
                 "advertencia_homogeneidad": "La suma parcial mezcla capacidades de acometida (VMC), potencias mecánicas en eje (UNE-EN 60034-1), calentadores de baño y puntos de recarga (no demanda); solo sirve para acotar sensibilidad de orden de magnitud.",
-                "sin_potencia_en_censo": ["OP-30-50", "OP-90", "OP-120", "OP-130", "SUP-03", "alumbrado/clima/compresor U-45 y SUP-08"],
+                "sin_potencia_en_censo": ["OP-30-50", "OP-90", "OP-120", "OP-130", "SUP-03", "alumbrado/clima/compresor de la nave y SUP-08"],
             },
             "umbrales_bandas_eurostat": escalones_mwh,
             "cotas_ilustrativas_sensibilidad": cotas_factor_carga,
@@ -1082,7 +1083,7 @@ def _recoger_excluidos_sin_coste_cero(e: dict) -> dict:
         "por_bloque": {
             "1_preformas": ["Flete externo y envases retornables", "Primera pieza adicional de culata y ensayos de tracción/dureza/geometría si no entran en conversión", "3.1/END específico en tapa", "Crédito por viruta y chatarra (conservador 0,00 €)"],
             "2_laboral": ["Antigüedad y complementos variables", "SUP-08 P2/P3 (dirección/administración)", "Absentismo sobre a = 0 % (ver sensibilidad en incertidumbres_criticas)"],
-            "3_energia": [f"Acometida VMC ({acometida_kw:.0f} kW) y husillos de 4.2a/4.2b", "Baños CUL-03, TAP-03, OP-70, OP-30-50, OP-90, OP-120, OP-130, SUP-03", f"Recarga de {n_veh} AGV/AMR ({recarga_kw:.0f} kW hipótesis)", "Alumbrado, climatización, compresores y fuerza general de U-45/SUP-08"],
+            "3_energia": [f"Acometida VMC ({acometida_kw:.0f} kW) y husillos de 4.2a/4.2b", "Baños CUL-03, TAP-03, OP-70, OP-30-50, OP-90, OP-120, OP-130, SUP-03", f"Recarga de {n_veh} AGV/AMR ({recarga_kw:.0f} kW hipótesis)", "Alumbrado, climatización, compresores y fuerza general de la nave y SUP-08"],
             "4_1_emplazamiento_nave": [f"AJD CLM ({ajd_eur:.2f} €)", "Acometidas exteriores, PCI/RSCIEI (RD 164/2025), geotécnico/cimentaciones, tasas OF-02/OF-27, honorarios (Ley 25/2009), notaría/registro del suelo y suelo remanente"],
             "4_2a_cnc": [f"Puente con apoyo exterior ({n_puentes} uds) y placas base", "Sondas WIPS y TSC", "4.º eje CUL-01-BRUTO si se requiere", "Descarga y portes"],
             "4_2b_especial": ["OP-95 condicional", "SUP-05-06", f"Software MODUS y curso CMM ({modus_of:.2f}–{modus_li:.2f} €) y renovación anual", "Prensa/pulidora/reactivos metalografía y SEM-EDX", "Lunetas OP-90 (si ausentes), filtrado CBN, pinzas/cunas/inductores/cestas y descarga"],
@@ -1162,7 +1163,7 @@ def calcular_modelo(e: dict) -> dict:
 
     resultado = {
         "escenario": "V300000",
-        "layout": "U-45 comercial",
+        "layout": distribucion_elegida.identificador(),
         "piezas_buenas_anuales_por_familia": buenas,
         "claves_reparto_uso": claves,
         "consolidacion": {

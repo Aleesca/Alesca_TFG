@@ -1,7 +1,7 @@
 import numpy as np
 
 from contrastar_conductores_residuales import simular
-from dimensionar_muelles_des_u45 import EscenarioDES, generar_camiones_campana
+from dimensionar_muelles_des import EscenarioDES, generar_camiones_campana
 
 
 def test_se_mide_cada_servicio_auxiliar_y_el_tercer_conductor_no_los_retrasa():

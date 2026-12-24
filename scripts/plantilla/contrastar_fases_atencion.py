@@ -7,15 +7,10 @@ from collections import defaultdict
 
 import almacen_datos as datos
 from catalogar_fases_atencion import ABS_TOL_S, leer_catalogo
-from catalogar_fases_atencion import DESTINO as CATALOGO
 from dimensionar_cobertura import comprobar_traza
 from simulacion_determinista import simulacion_determinista as det
-from simulacion_estocastica.personal_planta import (
-    FaseAtencion,
-    MotorPersonal,
-    fases_reserva,
-    pico_reserva,
-)
+from simulacion_estocastica.personal_planta import fases_reserva, pico_reserva
+from simulador.motor import FaseAtencion, simular
 
 DESTINO = "data/fabricacion/resultados/contraste-fases-atencion.json"
 ENTRADAS_VENTANA = 540
@@ -72,7 +67,7 @@ def adaptar_fases(catalogo, rutas):
                     f["personas_requeridas"] not in (0, 1) or f["solapable"]
                     for f in tramos
                 ):
-                    raise ValueError(f"Fase incompatible con MotorPersonal: {sub.id}")
+                    raise ValueError(f"Fase incompatible con el motor: {sub.id}")
                 adaptadas = [
                     FaseAtencion(f["duracion_s"], f["manual"], f["nombre"])
                     for f in tramos
@@ -118,37 +113,38 @@ def adaptar_fases(catalogo, rutas):
 
 def ejecutar(caso, llegadas, dotacion, fases, *, grupo_por_recurso=None):
     """Simula una dotación y exige el vaciado completo de la ventana de referencia."""
-    motor = MotorPersonal(
+    resultado = simular(
         caso["rutas"],
         caso["parque"],
-        dotacion,
-        fases,
+        llegadas,
+        dotacion=dotacion,
+        fases=fases,
         grupo_por_recurso=grupo_por_recurso,
+        comprobar=True,
     )
-    resultado = motor.correr(llegadas, comprobar=True)
-    comprobar_traza(motor.traza_personal)
+    comprobar_traza(resultado.traza_personal)
     if (
         resultado.terminadas != dict.fromkeys(det.FAMILIAS, ENTRADAS_VENTANA)
         or resultado.en_curso
     ):
         raise ValueError("La prueba no completa la ventana de referencia")
-    return motor, resultado
+    return resultado
 
 
-def resumir(motor, resultado, dotacion, corte):
+def resumir(resultado, dotacion, corte):
     """Calcula salidas, estancias, esperas y ocupación humana para una ejecución."""
     terminadas_corte = dict.fromkeys(det.FAMILIAS, 0)
     espera_pieza = dict.fromkeys(det.FAMILIAS, 0.0)
-    sobre_recurso = dict.fromkeys(det.FAMILIAS, 0.0)
     estancia = dict.fromkeys(det.FAMILIAS, 0.0)
     fin_por_familia = dict.fromkeys(det.FAMILIAS, 0.0)
-    for clave, ficha in motor.piezas.items():
-        familia, _ = clave
-        terminadas_corte[familia] += ficha["fin"] <= corte + ABS_TOL_S
-        espera_pieza[familia] += motor.espera_personal_pieza_s[clave]
-        sobre_recurso[familia] += ficha["sobre_recurso"]
-        estancia[familia] += ficha["fin"] - ficha["llegada"]
-        fin_por_familia[familia] = max(fin_por_familia[familia], ficha["fin"])
+    for familia, salidas in resultado.salidas_piezas.items():
+        for pieza, llegada, fin in salidas:
+            terminadas_corte[familia] += fin <= corte + ABS_TOL_S
+            espera_pieza[familia] += resultado.espera_personal_pieza_s.get(
+                (familia, pieza), 0.0
+            )
+            estancia[familia] += fin - llegada
+            fin_por_familia[familia] = max(fin_por_familia[familia], fin)
     return {
         "puestos": sum(dotacion.values()),
         "dotacion": dotacion,
@@ -161,27 +157,25 @@ def resumir(motor, resultado, dotacion, corte):
             f: estancia[f] / ENTRADAS_VENTANA for f in det.FAMILIAS
         },
         "espera_personal_por_peticion_total_s": math.fsum(
-            motor.espera_personal_s.values()
+            resultado.espera_personal_s.values()
         ),
         "peticiones_demoradas": sum(
-            tramo["inicio_s"] > tramo["solicitud_s"] for tramo in motor.traza_personal
+            tramo["inicio_s"] > tramo["solicitud_s"] for tramo in resultado.traza_personal
         ),
-        "espera_personal_por_peticion_s_recurso": dict(motor.espera_personal_s),
+        "espera_personal_por_peticion_s_recurso": resultado.espera_personal_s,
         "espera_personal_media_s_pieza": {
             f: espera_pieza[f] / ENTRADAS_VENTANA for f in det.FAMILIAS
         },
         "sobre_recurso_medio_s_pieza": {
-            f: sobre_recurso[f] / ENTRADAS_VENTANA for f in det.FAMILIAS
-        },
-        "sobre_recurso_sin_espera_personal_medio_s_pieza": {
-            f: (sobre_recurso[f] - espera_pieza[f]) / ENTRADAS_VENTANA
+            f: resultado.sobre_recurso_s[f] + espera_pieza[f] / ENTRADAS_VENTANA
             for f in det.FAMILIAS
         },
+        "sobre_recurso_sin_espera_personal_medio_s_pieza": resultado.sobre_recurso_s,
         "espera_fuera_de_recurso_media_s_pieza": resultado.espera_media_s,
         "formacion_cesta_media_s_pieza": resultado.formacion_media_s,
         "bloqueo_s_recurso": resultado.bloqueo_s,
-        "reserva_persona_s_recurso": dict(motor.reserva_personal_s),
-        "reserva_total_h_persona": math.fsum(motor.reserva_personal_s.values()) / 3600,
+        "reserva_persona_s_recurso": resultado.reserva_personal_s,
+        "reserva_total_h_persona": math.fsum(resultado.reserva_personal_s.values()) / 3600,
     }
 
 
@@ -226,8 +220,8 @@ def calcular():
     ]
     corte = (ENTRADAS_VENTANA - 1) * caso["intervalo_s"]
     fases = adaptar_fases(catalogo, caso["rutas"])
-    reserva, referencia = ejecutar(caso, llegadas, parque, fases_reserva(caso["rutas"]))
-    completo, resultado_completo = ejecutar(caso, llegadas, parque, fases)
+    reserva = ejecutar(caso, llegadas, parque, fases_reserva(caso["rutas"]))
+    completo = ejecutar(caso, llegadas, parque, fases)
 
     if any(completo.espera_personal_s.values()) or any(
         reserva.espera_personal_s.values()
@@ -236,17 +230,20 @@ def calcular():
             "La referencia con cobertura completa presenta espera de personal"
         )
     if any(
-        not math.isclose(
-            ficha["fin"], completo.piezas[clave]["fin"], rel_tol=0, abs_tol=ABS_TOL_S
+        not math.isclose(fin, fin_catalogo, rel_tol=0, abs_tol=ABS_TOL_S)
+        for f in det.FAMILIAS
+        for (_, _, fin), (_, _, fin_catalogo) in zip(
+            sorted(reserva.salidas_piezas[f]),
+            sorted(completo.salidas_piezas[f]),
+            strict=True,
         )
-        for clave, ficha in reserva.piezas.items()
     ):
         raise ValueError(
             "El catálogo cambia una salida de referencia con cobertura completa"
         )
     for campo in ("proceso_s", "preparacion_s"):
-        con_reserva = getattr(referencia, campo)
-        con_catalogo = getattr(resultado_completo, campo)
+        con_reserva = getattr(reserva, campo)
+        con_catalogo = getattr(completo, campo)
         if any(
             not math.isclose(
                 con_reserva[r], con_catalogo[r], rel_tol=0, abs_tol=ABS_TOL_S
@@ -255,17 +252,17 @@ def calcular():
         ):
             raise ValueError(f"El catálogo cambia la contabilidad de {campo}")
     picos = pico_reserva(completo.traza_personal, parque)
-    dedicado, resultado_dedicado = ejecutar(caso, llegadas, picos, fases)
+    dedicado = ejecutar(caso, llegadas, picos, fases)
     if (
         any(dedicado.espera_personal_s.values())
-        or resultado_dedicado.intervalos != resultado_completo.intervalos
+        or dedicado.intervalos != completo.intervalos
     ):
         raise ValueError(
             "Los picos por recurso no reproducen los intervalos de atención"
         )
     casos = {
-        "H-RES-01": resumir(reserva, referencia, parque, corte),
-        "fases_grupos_dedicados": resumir(dedicado, resultado_dedicado, picos, corte),
+        "H-RES-01": resumir(reserva, parque, corte),
+        "fases_grupos_dedicados": resumir(dedicado, picos, corte),
     }
     grupo_por_recurso = {"recepcion": "recepcion_comun"}
     for familia, ruta in caso["rutas"].items():
@@ -284,7 +281,7 @@ def calcular():
         ),
         tuple(dict.fromkeys(grupo_por_recurso.values())),
     )
-    polivalente, resultado_polivalente = ejecutar(
+    polivalente = ejecutar(
         caso,
         llegadas,
         picos_polivalentes,
@@ -293,19 +290,18 @@ def calcular():
     )
     if (
         any(polivalente.espera_personal_s.values())
-        or resultado_polivalente.intervalos != resultado_completo.intervalos
+        or polivalente.intervalos != completo.intervalos
     ):
         raise ValueError("La polivalencia no reproduce los intervalos de atención")
     casos["sensibilidad_polivalencia_por_familia"] = {
-        **resumir(polivalente, resultado_polivalente, picos_polivalentes, corte),
+        **resumir(polivalente, picos_polivalentes, corte),
         "grupo_por_recurso": grupo_por_recurso,
         "habilitacion": "Todos los puestos de la propia familia, con desplazamiento nulo. Recepción común de culata y tapa con grupo independiente.",
     }
     reducido = dict(picos, centro_culata=picos["centro_culata"] - 1)
-    espera, resultado_espera = ejecutar(caso, llegadas, reducido, fases)
+    espera = ejecutar(caso, llegadas, reducido, fases)
     casos["sensibilidad_una_persona_menos_en_centro_culata"] = resumir(
         espera,
-        resultado_espera,
         reducido,
         corte,
     )

@@ -12,8 +12,6 @@ from functools import lru_cache
 
 import numpy as np
 
-from .escenarios import Politica
-
 
 def flujos(semilla: int, replicas: int):
     """Devuelve, por réplica, generadores de ciclo, fallo y transporte."""
@@ -66,22 +64,3 @@ def _parametros_lognormales(media: float, cv: float) -> tuple[float, float]:
     varianza = math.log1p(cv * cv)
     centro = math.log(media) - 0.5 * varianza
     return centro, math.sqrt(varianza)
-
-
-def exponencial(rng, media: float) -> float:
-    """Extrae una duración exponencial con media positiva."""
-    if not media > 0:
-        raise ValueError("media")
-    return float(rng.exponential(media))
-
-
-def exige_ciclo(politica: Politica, rng) -> None:
-    """Exige un generador cuando se activa la variabilidad de tiempos."""
-    if (politica.cv_proceso or politica.cv_preparacion) and rng is None:
-        raise ValueError("falta el generador de ciclo")
-
-
-def exige_fallo(politica: Politica, rng) -> None:
-    """Exige un generador cuando se configura una ley de fallos."""
-    if (politica.ley is not None or bool(politica.leyes_por_recurso)) and rng is None:
-        raise ValueError("falta el generador de fallo")

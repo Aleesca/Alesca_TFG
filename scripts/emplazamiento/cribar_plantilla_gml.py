@@ -1,4 +1,4 @@
-"""Criba un GML catastral contra las plantillas exteriores de U-45-COM.
+"""Criba un GML catastral contra las plantillas exteriores de la planta.
 
 Inscribe un rectángulo en rotación rígida, sin reflexión, dentro del
 contorno oficial. El giro 0° deja el lado local Este sobre el eje X de

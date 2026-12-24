@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 
 import almacen_datos as datos
+import distribucion_elegida
 
 DESTINO = "data/fabricacion/resultados/metodo-humano-sup03.json"
 FASES = "data/fabricacion/resultados/fases-atencion.json"
@@ -251,7 +252,7 @@ def _desglosar_reglajes(catalogo_fases: dict) -> dict:
 def _desglosar_op20(ruta_cig: dict, encaje_comercial: dict) -> dict:
     """Desglosa OP-20 (18 s manuales + 12 s gantry + 24 s proceso = 54 s) y define cargador."""
     op20 = next(op for op in ruta_cig["operaciones"] if op["op"] == "OP-20")
-    elementos = encaje_comercial["layouts"]["U-45"]["layout"]["elementos"]
+    elementos = distribucion_elegida.cargar(encaje_comercial)["layout"]["elementos"]
     el_op20_1 = next(e for e in elementos if e["id"] == "OP-20-1")
     el_op20_res = next(e for e in elementos if e["id"] == "OP-20-RES")
 

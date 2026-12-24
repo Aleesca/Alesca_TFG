@@ -5,7 +5,7 @@ from pathlib import Path
 import almacen_datos as datos
 
 ROOT = Path(__file__).resolve().parents[2]
-TECNICO = ROOT / "data/fabricacion/resultados/intralogistica-automatizada-u45.json"
+TECNICO = ROOT / "data/fabricacion/resultados/intralogistica-automatizada.json"
 LABORAL = ROOT / "data/costes/resultados/costes-laboral-v300000.json"
 DESTINO = ROOT / "data/costes/resultados/costes-estanterias-manutencion-v300000.json"
 CENSO = ROOT / "data/costes/resultados/censo-electrico-manutencion-v300000.json"
@@ -33,7 +33,7 @@ def _leer_entradas():
         "vehiculos_automaticos": tecnico["resumen_parque_unico_3_turnos"]["agv_amr_parque_fisico_total"],
         # Una contrapesada por conductor
         "contrapesadas": laboral["parametros_internos_nivel_1"]["puestos_turno"]["indirectos"]["manutencion"],
-        "almacenes": tecnico["desglose_cargas_y_flujos_u45"]["almacenes_5n"],
+        "almacenes": tecnico["desglose_cargas_y_flujos"]["almacenes_5n"],
         "sensibilidades": tecnico["sensibilidades"],
         "ahorro": laboral["contraste_escenario_tripulado_anterior"]["central"]["ahorro_anual_manutencion_eur"],
     }

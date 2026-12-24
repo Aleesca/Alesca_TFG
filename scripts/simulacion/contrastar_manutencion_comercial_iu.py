@@ -1,4 +1,4 @@
-"""Contraste de continuidad y manutención en U-45 comercial."""
+"""Contraste de continuidad y manutención."""
 
 from __future__ import annotations
 
@@ -23,14 +23,13 @@ from contrastar_continuidad_fabricacion import (
     _flujo,
     _recuperacion,
 )
-from contrastar_disponibilidad_estocastica import rutas_comerciales_dedicadas
 from contrastar_fases_atencion import ENTRADAS_VENTANA, adaptar_fases
-from motor_manutencion import MotorManutencion, Tramo
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import fallo_centro_culata
-from simulacion_estocastica.escenarios import FalloExplicito, Politica
-from simulacion_estocastica.personal_planta import MotorPersonal, pico_reserva
+from simulacion_estocastica.personal_planta import pico_reserva
 from simulacion_estocastica.resultados import fines_de
+from simulador import planta
+from simulador.motor import FalloExplicito, Politica, Tramo, simular
 
 ROOT = Path(__file__).resolve().parents[2]
 DESTINO = "data/fabricacion/resultados/contraste-manutencion-comercial-iu.json"
@@ -97,7 +96,6 @@ PUESTOS = {
 }
 
 WIP_COM = {**WIP, "WIP-CIG-1": (4, 12), "WIP-CIG-2B": (3, 36)}
-ENFRIAMIENTO_BASE_S = 3600.0
 TOLERANCIA_BANDA_PIEZAS = 4
 PARES_LOCALES_CUL01 = 6
 
@@ -111,23 +109,6 @@ FALLOS_COMERCIALES = {
 LIMITANTES_COMERCIALES = ("CUL_metrologia", "TAP_lavadora", "CIG_OP30_50")
 
 
-class MotorConReparacion(MotorManutencion):
-    """Registra inicio y fin de reparación cuando una avería difiere la descarga."""
-
-    inicio_reparacion: float | None = None
-    fin_reparacion: float | None = None
-
-    def _iniciar_reparacion(self, unidad) -> None:
-        """Anota el instante efectivo en que arranca la reparación del equipo."""
-        self.inicio_reparacion = self.ahora
-        super()._iniciar_reparacion(unidad)
-
-    def _fin_reparacion(self, unidad, duracion_rep: float) -> None:
-        """Anota el instante efectivo de reincorporación del equipo reparado."""
-        self.fin_reparacion = self.ahora
-        super()._fin_reparacion(unidad, duracion_rep)
-
-
 def _derivar_dotacion_comercial(
     rutas: dict,
     parque_dedicado: dict[str, int],
@@ -138,23 +119,33 @@ def _derivar_dotacion_comercial(
 ) -> dict[str, int]:
     """Calcula y valida por DES la dotación directa mínima sin espera para el parque comercial."""
     llegadas = [det.Llegadas(f, ENTRADAS_VENTANA, intervalo) for f in det.FAMILIAS]
-    motor_lleno = MotorPersonal(
-        rutas, parque_dedicado, parque_agrupado, fases, grupo_por_recurso=grupos
+    ref = simular(
+        rutas,
+        parque_dedicado,
+        llegadas,
+        dotacion=parque_agrupado,
+        fases=fases,
+        grupo_por_recurso=grupos,
+        comprobar=True,
     )
-    ref = motor_lleno.correr(llegadas, comprobar=True)
-    if any(motor_lleno.espera_personal_s.values()):
+    if any(ref.espera_personal_s.values()):
         raise RuntimeError("El parque comercial completo presenta espera de personal")
     traza_agrupada = [
         dict(fila, recurso=grupos.get(fila["recurso"], fila["recurso"]))
-        for fila in motor_lleno.traza_personal
+        for fila in ref.traza_personal
     ]
     dotacion = pico_reserva(traza_agrupada, parque_agrupado)
-    motor_dot = MotorPersonal(
-        rutas, parque_dedicado, dotacion, fases, grupo_por_recurso=grupos
+    res_dot = simular(
+        rutas,
+        parque_dedicado,
+        llegadas,
+        dotacion=dotacion,
+        fases=fases,
+        grupo_por_recurso=grupos,
+        comprobar=True,
     )
-    res_dot = motor_dot.correr(llegadas, comprobar=True)
     if (
-        any(motor_dot.espera_personal_s.values())
+        any(res_dot.espera_personal_s.values())
         or res_dot.intervalos != ref.intervalos
     ):
         raise RuntimeError(
@@ -224,7 +215,7 @@ def _calcular_ocupacion_estatica(
 
 def _configuracion_comercial(caso: dict) -> dict:
     """Adapta rutas, fases E1, parque comercial, dotación y ocupación estática."""
-    rutas = rutas_comerciales_dedicadas(caso)
+    rutas = planta.rutas_dedicadas(caso)
     parque_agrupado = dict(caso["parque"])
     if (
         parque_agrupado["centro_culata"] != 45
@@ -235,15 +226,14 @@ def _configuracion_comercial(caso: dict) -> dict:
         or parque_agrupado["centro_taladrado_OP60_110"] != 3
     ):
         raise ValueError(
-            "El parque base difiere del conjunto comercial U-45-COM (45 CUL, 4 lavadoras, 5 TAP, 1 OP-20, 4 OP-30-50, 3 OP-60-110)"
+            "El parque base difiere del conjunto comercial (45 CUL, 4 lavadoras, 5 TAP, 1 OP-20, 4 OP-30-50, 3 OP-60-110)"
         )
 
     parque_dedicado = dict(parque_agrupado)
     parque_dedicado.pop("centro_culata")
     grupos = {rec: rec for rec in parque_dedicado}
-    centros_cul = {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
-    parque_dedicado.update(centros_cul)
-    grupos.update(dict.fromkeys(centros_cul, "centro_culata"))
+    parque_dedicado.update(planta.ESTACIONES_CUL01)
+    grupos.update(dict.fromkeys(planta.ESTACIONES_CUL01, "centro_culata"))
 
     catalogo = copy.deepcopy(leer_catalogo())
     catalogo["escenario_activo_tap01"] = "E1"
@@ -368,15 +358,15 @@ def _ensayos_comerciales(demanda: dict[str, float]) -> dict[str, tuple]:
     refuerzo = {grupo: base[grupo] + (grupo != "termico") for grupo in base}
     todos_fallos = tuple(FALLOS_COMERCIALES)
     return {
-        "lotes_sin_limites": (abierto, {}, ENFRIAMIENTO_BASE_S, ()),
-        "solo_flota": (base, {}, ENFRIAMIENTO_BASE_S, ()),
-        "base": (base, finito, ENFRIAMIENTO_BASE_S, todos_fallos),
-        "flota_minima": (minimo, finito, ENFRIAMIENTO_BASE_S, LIMITANTES_COMERCIALES),
-        "refuerzo_flota": (refuerzo, finito, ENFRIAMIENTO_BASE_S, LIMITANTES_COMERCIALES),
+        "lotes_sin_limites": (abierto, {}, planta.ENFRIAMIENTO_BASE_S, ()),
+        "solo_flota": (base, {}, planta.ENFRIAMIENTO_BASE_S, ()),
+        "base": (base, finito, planta.ENFRIAMIENTO_BASE_S, todos_fallos),
+        "flota_minima": (minimo, finito, planta.ENFRIAMIENTO_BASE_S, LIMITANTES_COMERCIALES),
+        "refuerzo_flota": (refuerzo, finito, planta.ENFRIAMIENTO_BASE_S, LIMITANTES_COMERCIALES),
         "enfriamiento_dos_plazas": (
             base,
             finito | {"WIP-CIG-2B": 72},
-            ENFRIAMIENTO_BASE_S,
+            planta.ENFRIAMIENTO_BASE_S,
             ("CIG_OP90",),
         ),
     }
@@ -415,10 +405,9 @@ def _cortes_medida(piezas: int) -> list[int]:
     return [BLOQUE, piezas] if piezas >= 2 * BLOQUE else [0, piezas]
 
 
-def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
-    """Ejecuta un ensayo completo (nominal + averías) para una combinación layout-ensayo."""
+def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
+    """Ejecuta un ensayo completo (nominal + averías)."""
     (
-        layout_key,
         nombre,
         configuracion,
         especificaciones,
@@ -444,10 +433,11 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
     def correr(
         cadenas_corrida: dict, flota_corrida: dict, plazas_corrida: dict, fallo=None
     ) -> tuple[dict, dict]:
-        motor = MotorConReparacion(
+        resultado = simular(
             rutas,
             parque,
-            Politica(fallos=(fallo,) if fallo else ()),
+            llegadas,
+            politica=Politica(fallos=(fallo,) if fallo else ()),
             dotacion=dotacion,
             fases=fases,
             grupo_por_recurso=grupos,
@@ -457,49 +447,44 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
             plazas=plazas_corrida,
             ventana=ventana,
             traslados=traslados,
+            comprobar=comprobar,
         )
-        resultado = motor.correr(llegadas, comprobar=comprobar)
-        base = resultado.base
-        if base.en_curso or base.terminadas != dict.fromkeys(det.FAMILIAS, piezas):
+        if resultado.en_curso or resultado.terminadas != dict.fromkeys(det.FAMILIAS, piezas):
             raise RuntimeError(
-                f"{layout_key}/{nombre}: la corrida no cierra balance: {base.terminadas}"
+                f"{nombre}: la corrida no cierra balance: {resultado.terminadas}"
             )
-        fines = {familia: fines_de(base.intervalos, familia) for familia in det.FAMILIAS}
-        manutencion = motor.resumen_manutencion()
+        fines = {familia: fines_de(resultado.intervalos, familia) for familia in det.FAMILIAS}
+        manutencion = dict(resultado.manutencion)
         if manutencion["piezas_transporte_final"] or any(
             manutencion["ocupacion_final"].values()
         ):
             raise RuntimeError(
-                f"{layout_key}/{nombre}: quedan plazas ocupadas al vaciar la serie"
+                f"{nombre}: quedan plazas ocupadas al vaciar la serie"
             )
         manutencion["tramos"] = {
             f"{familia}/{paso}/{PARES_OD[familia][paso - 1][indice]}": estado
             for (familia, paso, indice), estado in manutencion["tramos"].items()
         }
-        espera_personal = dict(motor.espera_personal_s)
+        espera_personal = resultado.espera_personal_s
         resumen = {
-            "salidas_totales_verificadas": base.terminadas,
-            "fin_vaciado_s": base.makespan_s,
+            "salidas_totales_verificadas": resultado.terminadas,
+            "fin_vaciado_s": resultado.makespan_s,
             "familias": {f: _flujo(fines[f], intervalo, cortes) for f in det.FAMILIAS},
             "manutencion": manutencion,
             "espera_personal_s": espera_personal,
             "espera_personal_total_s": math.fsum(espera_personal.values()),
         }
         if fallo:
-            inicio, fin = motor.inicio_reparacion, motor.fin_reparacion
-            if (
-                resultado.fallos != 1
-                or inicio is None
-                or fin is None
-                or not math.isclose(fin - inicio, duracion, abs_tol=1e-8)
+            if resultado.fallos != 1 or not math.isclose(
+                resultado.reparacion_s, duracion, abs_tol=1e-8
             ):
                 raise RuntimeError(
-                    f"{layout_key}/{nombre}: el fallo solicitado no se ejecutó íntegramente"
+                    f"{nombre}: el fallo solicitado no se ejecutó íntegramente"
                 )
             resumen["fallo"] = {
                 **asdict(fallo),
-                "inicio_reparacion_s": inicio,
-                "fin_reparacion_s": fin,
+                "inicio_reparacion_s": resultado.inicios_reparacion_s[0],
+                "fin_reparacion_s": resultado.fines_reparacion_s[0],
             }
         return fines, resumen
 
@@ -548,11 +533,11 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
         averias[clave_fallo] = resumen
 
     print(
-        f"{layout_key}/{nombre}: salidas nominales "
+        f"{nombre}: salidas nominales "
         + "/".join(str(nominal["familias"][f]["salidas"]) for f in det.FAMILIAS),
         flush=True,
     )
-    return (layout_key, nombre), {
+    return nombre, {
         "flota": flota,
         "capacidad_piezas": plazas,
         "enfriamiento_s": enfriamiento,
@@ -564,12 +549,11 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[tuple[str, str], dict]:
 def calcular(
     *,
     comprobar: bool = False,
-    layouts: tuple[str, ...] = (),
     ensayos: tuple[str, ...] = (),
     procesos: int = 1,
     piezas: int = det.ENTRADAS_CONTRASTE,
 ) -> dict:
-    """Ejecuta el contraste de manutención y continuidad en U-45 comercial."""
+    """Ejecuta el contraste de manutención y continuidad."""
     caso = det.construir_referencia()
     produccion = _configuracion_comercial(caso)
     enc_com = datos.load(ROOT / ENCAJE_COMERCIAL)
@@ -579,83 +563,67 @@ def calcular(
     intervalo = caso["intervalo_s"]
     cortes = _cortes_medida(piezas)
 
-    layouts_objetivo = tuple(layouts) or ("U-45",)
-    configs_por_layout = {}
-    tareas = []
-    for lkey in layouts_objetivo:
-        info_l = enc_com["layouts"][lkey]
-        especificaciones, demanda, traslados = _parametros_layout(
-            info_l["layout"],
-            info_l["distancias_por_paso_m"]["CUL"],
-            matriz_base,
-            intervalo,
+    elegida = enc_com["configuracion_elegida"]
+    distribucion = enc_com["layouts"][elegida]
+    especificaciones, demanda, traslados = _parametros_layout(
+        distribucion["layout"],
+        distribucion["distancias_por_paso_m"]["CUL"],
+        matriz_base,
+        intervalo,
+    )
+    mapa_ensayos = _ensayos_comerciales(demanda)
+    tareas = [
+        (
+            nom,
+            mapa_ensayos[nom],
+            especificaciones,
+            caso,
+            produccion,
+            traslados,
+            comprobar,
+            piezas,
         )
-        mapa_ensayos = _ensayos_comerciales(demanda)
-        seleccion = tuple(ensayos) or tuple(mapa_ensayos)
-        configs_por_layout[lkey] = {
-            "layout_id": info_l["layout"]["id"],
-            "especificaciones": especificaciones,
-            "demanda": demanda,
-            "traslados": traslados,
-            "mapa_ensayos": mapa_ensayos,
-            "seleccion": seleccion,
-        }
-        for nom in seleccion:
-            tareas.append(
-                (
-                    lkey,
-                    nom,
-                    mapa_ensayos[nom],
-                    especificaciones,
-                    caso,
-                    produccion,
-                    traslados,
-                    comprobar,
-                    piezas,
-                )
-            )
+        for nom in tuple(ensayos) or tuple(mapa_ensayos)
+    ]
 
     if procesos == 1:
-        pares_res = dict(map(_ejecutar_ensayo, tareas))
+        resultados = dict(map(_ejecutar_ensayo, tareas))
     else:
         with ProcessPoolExecutor(max_workers=procesos) as executor:
-            pares_res = dict(executor.map(_ejecutar_ensayo, tareas))
+            resultados = dict(executor.map(_ejecutar_ensayo, tareas))
 
-    layouts_out = {}
-    for lkey, cfg in configs_por_layout.items():
-        demanda = cfg["demanda"]
-        minimo = {g: math.ceil(c) for g, c in demanda.items()}
-        base = {g: math.ceil(c / COBERTURA) for g, c in demanda.items()}
-        layouts_out[lkey] = {
-            "layout_id": cfg["layout_id"],
-            "carga_media_en_pares": demanda,
-            "flota_minima": minimo,
-            "flota_base_85": base,
-            "pares_locales_cul01": PARES_LOCALES_CUL01,
-            "flota_total_con_cul01_local": {
-                "flota_minima_total": sum(minimo.values()) + PARES_LOCALES_CUL01,
-                "flota_base_total": sum(base.values()) + PARES_LOCALES_CUL01,
-            },
-            "traslados_internos_cul01_s": {
-                f"CUL/{paso}": valor for (_, paso), valor in cfg["traslados"].items()
-            },
-            "cadenas": {
-                f"{familia}/{paso}": [
-                    dict(tramo, id_od=identificador)
-                    for tramo, identificador in zip(
-                        cadena, PARES_OD[familia][paso - 1], strict=True
-                    )
-                ]
-                for (familia, paso), cadena in cfg["especificaciones"].items()
-            },
-            "ensayos": {nom: pares_res[(lkey, nom)] for nom in cfg["seleccion"]},
-        }
+    minimo = {g: math.ceil(c) for g, c in demanda.items()}
+    base = {g: math.ceil(c / COBERTURA) for g, c in demanda.items()}
+    contraste = {
+        "layout_id": distribucion["layout"]["id"],
+        "carga_media_en_pares": demanda,
+        "flota_minima": minimo,
+        "flota_base_85": base,
+        "pares_locales_cul01": PARES_LOCALES_CUL01,
+        "flota_total_con_cul01_local": {
+            "flota_minima_total": sum(minimo.values()) + PARES_LOCALES_CUL01,
+            "flota_base_total": sum(base.values()) + PARES_LOCALES_CUL01,
+        },
+        "traslados_internos_cul01_s": {
+            f"CUL/{paso}": valor for (_, paso), valor in traslados.items()
+        },
+        "cadenas": {
+            f"{familia}/{paso}": [
+                dict(tramo, id_od=identificador)
+                for tramo, identificador in zip(
+                    cadena, PARES_OD[familia][paso - 1], strict=True
+                )
+            ]
+            for (familia, paso), cadena in especificaciones.items()
+        },
+        "ensayos": resultados,
+    }
 
     return {
         "estado": "contraste_manutencion_comercial_iu_5n_5n",
         "alcance": (
-            "Contraste con MotorManutencion desde recepción hasta control final sobre "
-            "U-45-COM (116+OP-95, TAP-01 E1, 1 OP-20, 4 CUL-03, 4 GPM320, 3 OP-60/110, "
+            "Contraste con flota desde recepción hasta control final sobre "
+            "el parque comercial (116+OP-95, TAP-01 E1, 1 OP-20, 4 CUL-03, 4 GPM320, 3 OP-60/110, "
             "almacenes 5N/5N a 3,60 m, enfriamiento forzado de 60 min / 3.600 s, 4 plazas = 48 piezas en "
             "WIP-CIG-1, 3 plazas = 108 piezas en WIP-CIG-2B, dotación directa derivada por DES del parque "
             "comercial y traslados internos fijos de CUL-01). Sin posición dinámica de flota, "
@@ -675,13 +643,13 @@ def calcular(
             "maniobra_s": {"termico": MANIOBRA_S, "recogida_agv": RECOGIDA_AGV_S, "deposito_agv": DEPOSITO_AGV_S},
             "aceleracion_agv_m_s2": ACELERACION_AGV_M_S2,
             "cobertura_para_dotar": COBERTURA,
-            "enfriamiento_base_s": ENFRIAMIENTO_BASE_S,
+            "enfriamiento_base_s": planta.ENFRIAMIENTO_BASE_S,
             "wip_plazas_y_piezas_por_plaza": WIP_COM,
             "puestos_limites_piezas": PUESTOS,
             "fallos_equivalentes": FALLOS_COMERCIALES,
             "tolerancia_banda_piezas": TOLERANCIA_BANDA_PIEZAS,
         },
-        "layouts": layouts_out,
+        "layouts": {elegida: contraste},
     }
 
 
@@ -692,13 +660,6 @@ def main() -> None:
         "--comprobar",
         action="store_true",
         help="comprueba las invariantes del motor en cada evento",
-    )
-    parser.add_argument(
-        "--layout",
-        action="append",
-        choices=("U-45",),
-        default=[],
-        help="limita la ejecución a un layout, sin publicar en SQLite",
     )
     parser.add_argument(
         "--ensayo",
@@ -717,11 +678,10 @@ def main() -> None:
         parser.error("--procesos debe ser positivo")
     resultado = calcular(
         comprobar=args.comprobar,
-        layouts=tuple(args.layout),
         ensayos=tuple(args.ensayo),
         procesos=args.procesos,
     )
-    if not args.layout and not args.ensayo:
+    if not args.ensayo:
         datos.save(ROOT / DESTINO, resultado, ensure_ascii=False, indent=2)
 
 

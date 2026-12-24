@@ -17,11 +17,9 @@ from contrastar_disponibilidad_estocastica import (
     ESCENARIOS_DISPONIBILIDAD,
     MANTENEDORES,
     TAKT_NOMINAL_ENTRADAS_S,
-    _politica_u45_disponibilidad,
+    _politica_disponibilidad,
     correr_replicas_largas,
-    parques_comerciales_dedicados,
     programa_largo,
-    rutas_comerciales_dedicadas,
 )
 from contrastar_fases_atencion import DESTINO as CONTRASTE_DET
 from contrastar_fases_atencion import (
@@ -44,7 +42,6 @@ from simulacion_estocastica.campana import (
     wip_por_familia,
 )
 from simulacion_estocastica.escenarios import (
-    LIMITE_EVENTOS_DEFECTO,
     MAX_EVENTOS,
     MAX_FALLOS_CAMPANA_LARGA,
     MAX_REPLICAS,
@@ -63,6 +60,8 @@ from simulacion_estocastica.ventanas import (
     PIEZAS_CAMPANA_LARGA,
     agregar_replicas_ventanas,
 )
+from simulador import planta
+from simulador.motor import LIMITE_EVENTOS_DEFECTO
 
 ROOT = Path(__file__).resolve().parents[2]
 DESTINO = "data/fabricacion/resultados/contraste-personal-estocastico.json"
@@ -74,7 +73,7 @@ CELDAS_CUL01 = ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES")
 def construir_perfiles(
     rutas, parque, catalogo, contraste_det, *, comercial=False
 ) -> tuple[PerfilPersonal, ...]:
-    """Construye los cuatro perfiles candidatos; ``comercial`` los adapta a U-45-COM."""
+    """Construye los cuatro perfiles candidatos; ``comercial`` los adapta al parque instalado."""
     fases_catalogo = adaptar_fases(catalogo, rutas)
     dedicado = contraste_det["escenarios"]["fases_grupos_dedicados"]
     polivalente = contraste_det["escenarios"]["sensibilidad_polivalencia_por_familia"]
@@ -93,7 +92,6 @@ def construir_perfiles(
         }
         grupos_polivalente.pop("centro_culata", None)
         grupos_polivalente.update(dict.fromkeys(CELDAS_CUL01, "CUL"))
-    u45, u45_com = ("_U45_COM", " en U-45-COM") if comercial else ("", "")
     return (
         PerfilPersonal(
             nombre="ilimitado",
@@ -107,7 +105,7 @@ def construir_perfiles(
             puestos=116,
             dotacion=dict(parque),
             fases=fases_reserva(rutas),
-            regla_fases=f"H-RES-01: reserva de ciclo completo y preparacion{u45_com}",
+            regla_fases="H-RES-01: reserva de ciclo completo y preparacion",
         ),
         PerfilPersonal(
             nombre="dedicado_86",
@@ -115,7 +113,7 @@ def construir_perfiles(
             dotacion=dict(dedicado["dotacion"]),
             fases=fases_catalogo,
             grupo_por_recurso=grupos_dedicado,
-            regla_fases=f"catalogo_fases_grupos_dedicados{u45}",
+            regla_fases="catalogo_fases_grupos_dedicados",
         ),
         PerfilPersonal(
             nombre=nombre_polivalente(puestos_polivalente),
@@ -123,9 +121,7 @@ def construir_perfiles(
             dotacion=dict(polivalente["dotacion"]),
             fases=fases_catalogo,
             grupo_por_recurso=grupos_polivalente,
-            regla_fases=(
-                f"catalogo_fases_polivalencia_intrafamilia{u45}_desplazamiento_nulo"
-            ),
+            regla_fases="catalogo_fases_polivalencia_intrafamilia_desplazamiento_nulo",
         ),
     )
 
@@ -186,13 +182,13 @@ def calcular_largo(
     *,
     procesos: int = 1,
 ) -> dict:
-    """Evalúa los perfiles continuos sobre U-45-COM en 18.000 entradas por familia."""
+    """Evalúa los perfiles continuos en 18.000 entradas por familia."""
     caso = det.construir_referencia()
-    rutas_com = rutas_comerciales_dedicadas(caso)
-    parque_u45 = parques_comerciales_dedicados(caso)["U45_COM"]
+    rutas_com = planta.rutas_dedicadas(caso)
+    parque_instalado = planta.parque_instalado(caso)
     perfiles = construir_perfiles(
         rutas_com,
-        parque_u45,
+        parque_instalado,
         leer_catalogo(),
         datos.load(ROOT / CONTRASTE_DET),
         comercial=True,
@@ -213,9 +209,9 @@ def calcular_largo(
         def correr(perfil, n, es_r0=es_r0, esc=esc):
             return correr_replicas_largas(
                 rutas_com,
-                parque_u45,
+                parque_instalado,
                 llegadas,
-                _politica_u45_disponibilidad(parque_u45, esc),
+                _politica_disponibilidad(parque_instalado, esc),
                 semilla,
                 range(n),
                 procesos=procesos,
@@ -308,14 +304,14 @@ def calcular_largo(
         "estado": "contraste_estocastico_personal_campana_larga_18000",
         "alcance": (
             "Campaña Monte Carlo continua de 18.000 entradas por familia (54.000 totales, "
-            "334,54 h de llegadas sobre reloj continuo de apertura) sobre U-45-COM con "
+            "334,54 h de llegadas sobre reloj continuo de apertura) con "
             "perfiles de cobertura continua (ilimitado, H-RES-01, dedicado_86 y polivalente), "
             "3 mantenedores y LeyFallo operativa (R0_nominal, A996_base y A980_ZF). "
             "Sin relevos ni desplazamientos en polivalencia."
         ),
         "parque_nombre": "U45_COM",
-        "total_puestos": sum(parque_u45.values()),
-        "parque": parque_u45,
+        "total_puestos": sum(parque_instalado.values()),
+        "parque": parque_instalado,
         "programa": {
             "piezas_por_familia": piezas_por_familia,
             "piezas_totales": piezas_por_familia * len(det.FAMILIAS),
@@ -381,7 +377,7 @@ def _medias_por_pieza(resultado, campo: str) -> dict[str, float]:
     """Media por pieza y familia de ``espera_personal_pieza_s`` o ``averia_pieza_s``."""
     por_pieza = getattr(resultado, campo)
     totales = dict.fromkeys(det.FAMILIAS, 0.0)
-    for clave in resultado.base.intervalos:
+    for clave in resultado.intervalos:
         totales[clave[0]] += por_pieza.get(clave, 0.0)
     return {familia: total / PIEZAS_POR_FAMILIA for familia, total in totales.items()}
 
@@ -394,7 +390,7 @@ def _componentes(resultado) -> dict[str, dict[str, float]]:
             resultado, "espera_personal_pieza_s"
         ),
         "averia_media_s_pieza": _medias_por_pieza(resultado, "averia_pieza_s"),
-        "espera_fuera_de_recurso_media_s_pieza": dict(resultado.base.espera_media_s),
+        "espera_fuera_de_recurso_media_s_pieza": dict(resultado.espera_media_s),
     }
 
 
@@ -432,13 +428,13 @@ def _validar_campana(
 
     def magnitudes(replica):
         return {
-            "makespan": replica.base.makespan_s,
+            "makespan": replica.makespan_s,
             **flujos_por_familia(replica, intervalo_s),
         }
 
     for perfil in campana["perfiles"]:
         for etiqueta, indice, replica in corridas(perfil.nombre):
-            if replica.base.terminadas != esperadas or replica.base.en_curso != 0:
+            if replica.terminadas != esperadas or replica.en_curso != 0:
                 raise ValueError(f"Conservación incumplida en {etiqueta}")
             if indice == 0 and perfil.dotacion is not None:
                 if not replica.traza_personal:
@@ -474,23 +470,22 @@ def _resumir_unico(resultado, ilimitado, caso: dict, corte: float) -> dict:
     """Resume una corrida determinista única (R0 o base de S3) para un perfil."""
     parque = caso["parque"]
     intervalo_s = caso["intervalo_s"]
-    base = resultado.base
     estancia = flujos_por_familia(resultado, intervalo_s)
     estancia_ilim = flujos_por_familia(ilimitado, intervalo_s)
     return {
-        "terminadas": dict(base.terminadas),
+        "terminadas": dict(resultado.terminadas),
         "terminadas_al_corte": {
             familia: sum(
-                fin <= corte + ABS_TOL_S for fin in fines_de(base.intervalos, familia)
+                fin <= corte + ABS_TOL_S for fin in fines_de(resultado.intervalos, familia)
             )
             for familia in det.FAMILIAS
         },
-        "en_curso": base.en_curso,
-        "makespan_s": base.makespan_s,
+        "en_curso": resultado.en_curso,
+        "makespan_s": resultado.makespan_s,
         "estancia_media_s_pieza": estancia,
         "wip_medio": wip_por_familia(resultado, intervalo_s),
         **_componentes(resultado),
-        "formacion_cesta_media_s_pieza": dict(base.formacion_media_s),
+        "formacion_cesta_media_s_pieza": dict(resultado.formacion_media_s),
         "espera_personal_por_peticion_total_s": math.fsum(
             resultado.espera_personal_s.values()
         ),
@@ -509,7 +504,7 @@ def _resumir_unico(resultado, ilimitado, caso: dict, corte: float) -> dict:
             r: resultado.reserva_personal_s.get(r, 0.0) for r in parque
         },
         "utilizacion_reloj": utilizacion(resultado, parque),
-        "delta_makespan_vs_ilimitado_s": base.makespan_s - ilimitado.base.makespan_s,
+        "delta_makespan_vs_ilimitado_s": resultado.makespan_s - ilimitado.makespan_s,
         "delta_estancia_vs_ilimitado_s_pieza": {
             familia: estancia[familia] - estancia_ilim[familia]
             for familia in det.FAMILIAS
@@ -527,8 +522,8 @@ def _resumir_s3(resultado, ilimitado, r0, fallo, caso: dict, corte: float) -> di
         "recuperacion": {
             familia: asdict(
                 recuperacion(
-                    fines_de(r0.base.intervalos, familia),
-                    fines_de(resultado.base.intervalos, familia),
+                    fines_de(r0.intervalos, familia),
+                    fines_de(resultado.intervalos, familia),
                     t_reparacion=fallo.inicio_s + fallo.reparacion_s,
                     intervalo_s=caso["intervalo_s"],
                 )
@@ -561,7 +556,7 @@ def _resumir_estocastico(reps: list, reps_ilim: list, r0, caso: dict) -> dict:
     componentes = [_componentes(rep) for rep in reps]
     return {
         "replicas": len(reps),
-        "makespan_s": _estimar(rep.base.makespan_s for rep in reps),
+        "makespan_s": _estimar(rep.makespan_s for rep in reps),
         "estancia_media_s_pieza": estancia_est,
         "wip_medio": por_familia([wip_por_familia(rep, intervalo_s) for rep in reps]),
         "proporcion_estancia_no_mayor_r0": {
@@ -586,7 +581,7 @@ def _resumir_estocastico(reps: list, reps_ilim: list, r0, caso: dict) -> dict:
             math.fsum(rep.reserva_personal_s.values()) / 3600 for rep in reps
         ),
         "delta_makespan_vs_ilimitado_s": _estimar(
-            rep.base.makespan_s - ilim.base.makespan_s
+            rep.makespan_s - ilim.makespan_s
             for rep, ilim in zip(reps, reps_ilim, strict=True)
         ),
         "delta_estancia_vs_ilimitado_s_pieza": por_familia(
@@ -700,7 +695,7 @@ def main() -> None:
         "--modo",
         choices=("corto", "largo"),
         default="corto",
-        help="Campaña corta de 540 entradas (por defecto) o campaña larga de 18.000 entradas en U-45-COM.",
+        help="Campaña corta de 540 entradas (por defecto) o campaña larga de 18.000 entradas.",
     )
     parser.add_argument(
         "--procesos",

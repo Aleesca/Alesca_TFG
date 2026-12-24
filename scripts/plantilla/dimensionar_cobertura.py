@@ -18,13 +18,8 @@ from simulacion_estocastica.campana import (
     fallo_centro_culata,
     llegadas_de,
 )
-from simulacion_estocastica.escenarios import FalloExplicito, Politica
-from simulacion_estocastica.motor import MotorEstocastico
-from simulacion_estocastica.personal_planta import (
-    MotorPersonal,
-    fases_reserva,
-    pico_reserva,
-)
+from simulacion_estocastica.personal_planta import fases_reserva, pico_reserva
+from simulador.motor import FalloExplicito, Politica, simular
 
 ROOT = Path(__file__).resolve().parents[2]
 DESTINO = "data/fabricacion/resultados/cobertura-plantilla.json"
@@ -59,13 +54,14 @@ def mantenimiento(caso, llegadas):
     for nombre, fallos in escenarios.items():
         casos = []
         for n in range(1, len(fallos) + 1):
-            resultado = MotorEstocastico(
+            resultado = simular(
                 caso["rutas"],
                 caso["parque"],
-                None,
-                Politica(mantenedores=n, fallos=fallos),
-            ).correr(llegadas, comprobar=True)
-            if resultado.base.terminadas != esperadas or resultado.base.en_curso:
+                llegadas,
+                politica=Politica(mantenedores=n, fallos=fallos),
+                comprobar=True,
+            )
+            if resultado.terminadas != esperadas or resultado.en_curso:
                 raise AssertionError("conservacion en ensayo de mantenimiento")
             casos.append(
                 {
@@ -73,7 +69,7 @@ def mantenimiento(caso, llegadas):
                     "fallos": resultado.fallos,
                     "reparacion_activa_s": resultado.reparacion_s,
                     "espera_mantenimiento_s": resultado.espera_mantenimiento_s,
-                    "fin_vaciado_s": resultado.base.makespan_s,
+                    "fin_vaciado_s": resultado.makespan_s,
                 }
             )
         resultados.append(
@@ -144,19 +140,20 @@ def calcular_cobertura():
     """Contrasta la cobertura conservadora con 540 entradas por familia."""
     caso = det.construir_referencia()
     llegadas = llegadas_de(caso)
-    referencia = det.Motor(caso["rutas"], caso["parque"]).correr(llegadas)
+    referencia = simular(caso["rutas"], caso["parque"], llegadas)
     fases = fases_reserva(caso["rutas"])
-    motor = MotorPersonal(caso["rutas"], caso["parque"], caso["parque"], fases)
-    resultado = motor.correr(llegadas)
-    comprobar_traza(motor.traza_personal)
-    picos = pico_reserva(motor.traza_personal, caso["parque"])
+    resultado = simular(
+        caso["rutas"], caso["parque"], llegadas, dotacion=caso["parque"], fases=fases
+    )
+    comprobar_traza(resultado.traza_personal)
+    picos = pico_reserva(resultado.traza_personal, caso["parque"])
     if not math.isclose(
         resultado.makespan_s, referencia.makespan_s, rel_tol=0, abs_tol=1e-8
     ):
         raise AssertionError("cobertura altera referencia")
     if resultado.terminadas != referencia.terminadas or resultado.en_curso:
         raise AssertionError("conservacion de piezas")
-    if any(motor.espera_personal_s.values()):
+    if any(resultado.espera_personal_s.values()):
         raise AssertionError("cobertura insuficiente")
     if any(picos[r] > caso["parque"][r] for r in caso["parque"]):
         raise AssertionError("revisar dotacion: concurrencia supera el parque instalado")
@@ -203,8 +200,8 @@ def calcular_cobertura():
                     "personas": n,
                     "habilitacion": r,
                     "calendario": "cobertura_continua_en_tiempo_abierto_neto",
-                    "reserva_h_ventana": motor.reserva_personal_s[r] / 3600,
-                    "espera_personal_s": motor.espera_personal_s[r],
+                    "reserva_h_ventana": resultado.reserva_personal_s[r] / 3600,
+                    "espera_personal_s": resultado.espera_personal_s[r],
                 }
                 for r, n in picos.items()
             ],
@@ -214,7 +211,7 @@ def calcular_cobertura():
             "en_curso": resultado.en_curso,
             "fin_referencia_s": referencia.makespan_s,
             "fin_con_personal_s": resultado.makespan_s,
-            "espera_personal_s": sum(motor.espera_personal_s.values()),
+            "espera_personal_s": sum(resultado.espera_personal_s.values()),
             "regla_minimo": "Pico de intervalos reservados por recurso. Es minimo para reproducir estos intervalos sin espera bajo H-RES-01; no minimo de trabajo manual ni economico.",
             "persona_unica_y_ciclos_conciliados": True,
         },

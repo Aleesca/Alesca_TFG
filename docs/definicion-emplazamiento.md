@@ -106,7 +106,7 @@ planta no son europalés y exigen oferta.
 El tamaño de `ALM-PT` y la caja de `U-45` comercial proceden de una sensibilidad
 anterior con expedición continua en agosto y dos entregas de protección. Se
 conservan como holgura de espacio. La
-[jornada punta](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
+[jornada punta](distribucion-planta.md#jornada-punta-del-frente-oeste)
 dimensiona los viajes y los intercambios de vacíos. El balance de cierre usa
 `data/emplazamiento/resultados/reserva-cierre.json#/escenarios` para
 terminado y `data/distribucion-planta/resultados/encaje-comercial.json#/programa_comercial`
@@ -116,7 +116,7 @@ para los huecos.
 |---|---|
 | Terminado con expedición durante el cierre (sensibilidad) | Preparar antes de parar la reserva que cubre las recogidas del cierre y la protección. Sostener los turnos de expedición y coordinar la recogida de sus retornables aunque producción esté cerrada. |
 | Terminado con expedición suspendida (adoptado) | El cierre no genera reserva de expedición. Con el calendario del cliente, reunir antes de la primera entrega 325 bastidores por familia como objetivo para cubrir una avería temprana de 24 h ([entregas](criterio-modelado-evaluacion.md#entregas-al-cliente)) y confirmar la primera carga contra saldo liberado. |
-| Preformas | Mantener el ciclo normal de reposición hasta el cierre. El [balance](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta) comprueba las existencias liberadas que quedan (`reposicion-consumo-real-u45.json#/existencias_al_parar_en_agosto`). Los envíos autorizados para las primeras citas tras el cierre esperan en origen y llegan al reabrir. No hace falta acopio adicional. El rearranque con solo la protección está en `reposicion-consumo-real-u45.json#/rearranque_con_proteccion`. Si el proveedor sigue entregando durante el cierre, se rebasan los huecos de `ALM-ENT`: acordar pausa o retención en origen y reponer por consumo, sin concentrar las entregas omitidas al abrir. |
+| Preformas | Mantener el ciclo normal de reposición hasta el cierre. El [balance](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta) comprueba las existencias liberadas que quedan (`reposicion-consumo-real.json#/existencias_al_parar_en_agosto`). Los envíos autorizados para las primeras citas tras el cierre esperan en origen y llegan al reabrir. No hace falta acopio adicional. El rearranque con solo la protección está en `reposicion-consumo-real.json#/rearranque_con_proteccion`. Si el proveedor sigue entregando durante el cierre, se rebasan los huecos de `ALM-ENT`: acordar pausa o retención en origen y reponer por consumo, sin concentrar las entregas omitidas al abrir. |
 | Retornables | Coordinar la última recogida de vacíos de preforma antes del cierre y la primera al abrir. Los de terminado siguen el calendario de expedición. Si retornan sin consumo ni retirada, no caben en los huecos previstos: con expedición durante el cierre, aplazar la devolución al cliente o pactar un circuito de recogida que sostenga el saldo. |
 
 Antes de parar, programar la última recogida de vacíos de entrada, vaciar
@@ -300,7 +300,7 @@ Las condiciones sin evidencia pública delimitan el estudio.
 La configuración comercial de referencia `U-45-COM` reserva
 `4` muelles (`2 IN + 2 OUT`) en dos frentes de `12,0 m`. Usa `32 m` de
 playa y `2` esperas de pesados en el cribado base. El
-[dimensionado DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
+[dimensionado DES de muelles](distribucion-planta.md#jornada-punta-del-frente-oeste)
 recomienda `4` esperas para las incidencias ensayadas, y la
 [contingencia de averías](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta)
 las convierte en requisito. Su patio sigue como
@@ -312,7 +312,7 @@ documenta la variante con patio de `49 m`, vial PCI oeste desplazado y cuatro
 esperas paralelas al lindero. La variante contiene los giros de salida
 convencionales y los giros de EMS y dúo-tráiler en ventana exclusiva dentro
 del patio. La prolongación de las salidas cruza el vial PCI sur. El
-[contraste de cotas y maniobras](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com)
+[contraste de cotas y maniobras](distribucion-planta.md#jornada-punta-del-frente-oeste)
 recoge las mediciones y las comprobaciones pendientes. El
 [Bloque 4.1](costes-fabricacion.md#patio-oeste-y-vial-pci-de-i-12)
 valora la caja base de cribado y estima por separado el coste de urbanización
@@ -328,7 +328,7 @@ independientes con las plazas vecinas ocupadas. Las entradas a las cuatro
 esperas y las salidas de `E1`–`E3` cruzan el PCI oeste. Los casos habituales
 usan el articulado convencional. EMS y dúo-tráiler se estudian como
 llegadas ocasionales en ventana exclusiva.
-[Maniobras y holguras](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com) ·
+[Maniobras y holguras](distribucion-planta.md#jornada-punta-del-frente-oeste) ·
 [Ficha de requisitos](../specs/especificacion-parcela.md#implantación-exterior)
 
 No hay plano público del enlace con el vial ni del itinerario de emergencia

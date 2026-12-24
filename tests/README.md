@@ -37,9 +37,10 @@ Comprobación rápida por ámbito.
 | [`infra/`](infra/) | Persistencia SQLite, consultas de contexto, piloto JSON, fuentes externas, PDF web, auditoría de docstrings y productores. |
 | [`emplazamiento/`](emplazamiento/) | AHP, ponderaciones, sensibilidad, precios provinciales, calendarios, indicadores, criba GML, encajes finalistas y maniobras. |
 | [`fabricacion/`](fabricacion/) | Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, puestos, mecánica de amarres y vistas. |
-| [`distribucion_planta/`](distribucion_planta/) | Almacenamiento, envolvente, encaje I/U y maniobras U-45. |
-| [`plantilla/`](plantilla/) | Cobertura, personal en planta y el motor estocástico con personal. |
-| [`simulacion/`](simulacion/) | Motores determinista y estocástico, campañas Monte Carlo, manutención, reparto local y piloto integrado U-45. |
+| [`distribucion_planta/`](distribucion_planta/) | Almacenamiento, envolvente, encaje I/U y maniobras. |
+| [`plantilla/`](plantilla/) | Cobertura y personal en planta. |
+| [`simulacion/`](simulacion/) | Campañas deterministas y Monte Carlo, manutención, reparto local y piloto integrado. |
+| [`simulador/`](simulador/) | Motor de simulación en C++, con plantas pequeñas de resultado calculable a mano. |
 
 ## Infraestructura y almacén (`tests/infra/`)
 
@@ -93,41 +94,50 @@ Cierres de culata y tapa, producción preliminar, escenarios, rechazo, reserva, 
 
 ## Distribución en planta (`tests/distribucion_planta/`)
 
-Almacenamiento, envolvente, encaje I/U y maniobras U-45.
+Almacenamiento, envolvente, encaje I/U y maniobras.
 
 | Test | Descripción |
 | --- | --- |
 | [`test_almacenamiento_preliminar.py`](distribucion_planta/test_almacenamiento_preliminar.py) | Comprueba capacidad fisica y recuento de calles del escenario de almacen. |
 | [`test_encaje_espacial_iu.py`](distribucion_planta/test_encaje_espacial_iu.py) | Pruebas del programa espacial de tres familias, contraste I/U, grafo multipuerto y marco normativo. |
 | [`test_envolvente_planta_preliminar.py`](distribucion_planta/test_envolvente_planta_preliminar.py) | La suma conceptual no acredita encaje ni convierte datos ausentes en ceros. |
-| [`test_maniobras_u45.py`](distribucion_planta/test_maniobras_u45.py) | Regresión de los dos trazados hipotéticos de la playa U-45-COM. |
+| [`test_maniobras.py`](distribucion_planta/test_maniobras.py) | Regresión de los dos trazados hipotéticos de la playa. |
 
 ## Plantilla y atención humana (`tests/plantilla/`)
 
-Cobertura, personal en planta y el motor estocástico con personal.
+Cobertura y personal en planta.
 
 | Test | Descripción |
 | --- | --- |
 | [`test_catalogar_fases_atencion.py`](plantilla/test_catalogar_fases_atencion.py) | Comprueba la conciliación del catálogo con las rutas y los lotes físicos. |
 | [`test_dimensionar_cobertura.py`](plantilla/test_dimensionar_cobertura.py) | Contrasta cobertura y servicios sin convertir escenarios en plantilla. |
-| [`test_motor_estocastico_personal.py`](plantilla/test_motor_estocastico_personal.py) | Pruebas unitarias y de borde para el motor estocástico unificado con personal. |
-| [`test_personal_planta.py`](plantilla/test_personal_planta.py) | Verifica personal limitado sin alterar ciclos, lotes ni parque publicados. |
+| [`test_personal_planta.py`](plantilla/test_personal_planta.py) | Pico de personas simultáneas a partir de la traza. |
 
 ## Simulación y manutención (`tests/simulacion/`)
 
-Motores determinista y estocástico, campañas Monte Carlo, manutención, reparto local y piloto integrado U-45.
+Campañas deterministas y Monte Carlo, manutención, reparto local y piloto integrado.
 
 | Test | Descripción |
 | --- | --- |
 | [`test_campana_larga_monte_carlo.py`](simulacion/test_campana_larga_monte_carlo.py) | Pruebas unitarias de cortes por tiempo, ventanas y telemetría de campaña larga. |
 | [`test_campana_referencia.py`](simulacion/test_campana_referencia.py) | Ventana de 540 entradas por familia del caso de referencia. |
-| [`test_cerrar_capacidad_u45.py`](simulacion/test_cerrar_capacidad_u45.py) | Reserva del cigüeñal con muestras destructivas y cota estática por recurso. |
+| [`test_cerrar_capacidad.py`](simulacion/test_cerrar_capacidad.py) | Reserva del cigüeñal con muestras destructivas y cota estática por recurso. |
 | [`test_contrastar_continuidad_fabricacion.py`](simulacion/test_contrastar_continuidad_fabricacion.py) | Comprobación del contraste con producción agrupada y horizonte finito. |
 | [`test_contrastar_disponibilidad_estocastica.py`](simulacion/test_contrastar_disponibilidad_estocastica.py) | Pruebas del contraste estocástico de disponibilidad en reloj nominal. |
 | [`test_contrastar_flujo_culata.py`](simulacion/test_contrastar_flujo_culata.py) | — |
-| [`test_motor_manutencion.py`](simulacion/test_motor_manutencion.py) | — |
-| [`test_dimensionar_muelles_des_u45.py`](simulacion/test_dimensionar_muelles_des_u45.py) | Verificación del DES de muelles y del resultado publicado. |
-| [`test_piloto_integrado_u45.py`](simulacion/test_piloto_integrado_u45.py) | — |
-| [`test_simulacion_determinista.py`](simulacion/test_simulacion_determinista.py) | Comprueba estaciones calculables y el contraste con el balance estático. |
-| [`test_simulacion_estocastica.py`](simulacion/test_simulacion_estocastica.py) | Contraste del paquete estocástico con el motor determinista y casos pequeños. |
+| [`test_dimensionar_muelles_des.py`](simulacion/test_dimensionar_muelles_des.py) | Verificación del DES de muelles y del resultado publicado. |
+| [`test_piloto_integrado.py`](simulacion/test_piloto_integrado.py) | — |
+| [`test_simulacion_estocastica.py`](simulacion/test_simulacion_estocastica.py) | Déficit y recuperación frente a una serie nominal. |
 | [`test_simular_reparto_local_culata.py`](simulacion/test_simular_reparto_local_culata.py) | Pruebas unitarias e integradas del reparto local determinista en CUL-01. |
+
+## Motor de simulación (`tests/simulador/`)
+
+Motor de simulación en C++, con plantas pequeñas de resultado calculable a mano.
+
+| Test | Descripción |
+| --- | --- |
+| [`test_averias_personal.py`](simulador/test_averias_personal.py) | Averías, mantenedores y personal del motor. |
+| [`test_laboratorio_calidad.py`](simulador/test_laboratorio_calidad.py) | Auditorías, laboratorio, rechazo y repaso. |
+| [`test_maquinas.py`](simulador/test_maquinas.py) | Colas, lotes, preparación y bloqueos. |
+| [`test_transporte.py`](simulador/test_transporte.py) | Flota, plazas y cargas. |
+| [`test_turnos.py`](simulador/test_turnos.py) | Relevos, bajas y pausas de calendario. |

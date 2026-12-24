@@ -1,0 +1,463 @@
+"""Averías, atención de personal, desplazamientos y mantenimiento."""
+
+import numpy as np
+import pytest
+from ayudas_motor import TURNO_S, fases_manuales, fines, paso, simular_turnos
+
+from simulador import motor
+
+
+def _fallos(*fallos, **politica):
+    return motor.Politica(
+        fallos=tuple(motor.FalloExplicito(*f) for f in fallos), **politica
+    )
+
+
+def _con_personal(rutas, parque, llegadas, **opciones):
+    """Corrida sin calendario con las fases manuales salvo que se den otras."""
+    base = {"fases": fases_manuales(rutas), "comprobar": True}
+    return motor.simular(rutas, parque, llegadas, **(base | opciones))
+
+
+def test_reanudar_una_fase_no_acorta_el_ciclo_de_la_siguiente_pieza():
+    res = _con_personal(
+        {"CUL": (paso("m", 10),)},
+        {"m": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        dotacion={"m": 1},
+        politica=_fallos(("m", 0, 3, 5)),
+    )
+    assert fines(res) == [15, 25]
+    assert res.reserva_personal_s["m"] == 20
+
+
+@pytest.mark.parametrize("fallo", [False, True])
+@pytest.mark.parametrize("instante", [5, 10])
+def test_interrupcion_antes_o_al_inicio_del_trabajo_manual(fallo, instante):
+    # La persona acaba en 'a' en t=1 y tarda 10 s en llegar a 'm'.
+    res = _con_personal(
+        {"CUL": (paso("a", 1), paso("m", 8))},
+        {"a": 1, "m": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        dotacion={"z": 1},
+        grupo_por_recurso={"a": "z", "m": "z"},
+        turno_s=TURNO_S,
+        cadenas={},
+        ventana=(0, 100),
+        tiempos_a_pie_s={("a", "m"): 10},
+        politica=_fallos(*([("m", 0, 1 + instante, 10)] if fallo else [])),
+        horizonte_s=1 + instante + int(fallo),
+    )
+    intervalos = [
+        (t["inicio_s"], t["fin_s"]) for t in res.traza_personal if t["recurso"] == "m"
+    ]
+    assert intervalos == ([(11, 11)] if instante == 10 else [])
+    assert res.reserva_personal_s["m"] == 0
+    assert res.proceso_s["m"] == 0
+
+
+def test_fallo_mientras_maquina_espera_personal():
+    # Dos máquinas y una persona: la pieza 0 la ocupa [0, 10) y la pieza 1 espera.
+    # La máquina 1 falla en t=3 durante 12 s.
+    res = _con_personal(
+        {"CUL": (paso("m", 10),)},
+        {"m": 2},
+        [motor.Llegadas("CUL", 2, 0)],
+        dotacion={"m": 1},
+        politica=_fallos(("m", 1, 3.0, 12.0)),
+    )
+    assert res.terminadas["CUL"] == 2
+    assert res.proceso_s == {"m": 20.0}
+    assert res.reserva_personal_s == {"m": 20.0}
+    assert res.espera_personal_s == {"m": 3.0}
+    assert res.peticiones_demoradas == {"m": 1}
+    assert res.averia_pieza_s == {("CUL", 1): 12.0}
+    assert res.intervalos[("CUL", 1)] == (("m", 0.0, 3.0, 1), ("m", 15.0, 25.0, 1))
+
+
+def test_fallo_durante_fase_manual_de_proceso():
+    res = _con_personal(
+        {"CUL": (paso("m", 10),)},
+        {"m": 2},
+        [motor.Llegadas("CUL", 2, 0)],
+        dotacion={"m": 1},
+        fases={
+            "m": (
+                motor.FaseAtencion(6.0, True, "manual"),
+                motor.FaseAtencion(4.0, False, "auto"),
+            )
+        },
+        politica=_fallos(("m", 0, 4.0, 10.0)),
+    )
+    assert res.proceso_s == {"m": 20.0}
+    assert res.reserva_personal_s == {"m": 12.0}
+    assert res.averia_pieza_s == {("CUL", 0): 10.0}
+    # La pieza 1 espera [0, 4), manual [4, 10) y auto [10, 14). La pieza 0 reanuda
+    # sus 2 s manuales en t=14 y acaba el automático en t=20.
+    assert res.makespan_s == pytest.approx(20.0)
+
+
+def test_fallo_durante_fase_automatica():
+    res = _con_personal(
+        {"CUL": (paso("m", 10),)},
+        {"m": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        dotacion={"m": 1},
+        fases={
+            "m": (
+                motor.FaseAtencion(2.0, True, "carga"),
+                motor.FaseAtencion(8.0, False, "maquinado"),
+            )
+        },
+        politica=_fallos(("m", 0, 5.0, 10.0)),
+    )
+    assert res.proceso_s == {"m": 10.0}
+    assert res.reserva_personal_s == {"m": 2.0}
+    assert res.averia_pieza_s == {("CUL", 0): 10.0}
+    assert res.makespan_s == pytest.approx(20.0)
+    assert res.intervalos[("CUL", 0)] == (("m", 0.0, 5.0, 0), ("m", 15.0, 20.0, 0))
+
+
+def test_horizonte_liquida_la_cola_de_mantenimiento():
+    res = _con_personal(
+        {"CUL": (paso("m", 20),)},
+        {"m": 2},
+        [motor.Llegadas("CUL", 2, 0)],
+        dotacion={"m": 2},
+        politica=_fallos(("m", 0, 5.0, 20.0), ("m", 1, 5.0, 20.0), mantenedores=1),
+        horizonte_s=12.0,
+    )
+    assert res.reparacion_s == pytest.approx(7.0)
+    assert res.espera_mantenimiento_s == pytest.approx(7.0)
+    assert res.averia_pieza_s == {
+        ("CUL", 0): pytest.approx(7.0),
+        ("CUL", 1): pytest.approx(7.0),
+    }
+
+
+def test_espera_de_persona_retiene_maquina_y_concilia_residencia():
+    res = _con_personal(
+        {"CUL": (paso("m", 10),)},
+        {"m": 2},
+        [motor.Llegadas("CUL", 2, 0)],
+        dotacion={"m": 1},
+    )
+    assert res.makespan_s == 20
+    assert res.proceso_s["m"] == 20
+    assert res.espera_personal_s["m"] == 10
+    assert res.espera_media_s["CUL"] == 0
+    assert res.intervalos[("CUL", 1)][0][1:3] == (0, 20)
+
+
+def test_cobertura_permite_cruzar_ventana_y_la_averia_la_interrumpe():
+    def correr(*fallos):
+        res = simular_turnos(
+            {"CUL": (paso("a", 10),)},
+            {"a": 1},
+            [motor.Llegadas("CUL", 1, 0, inicio_s=7195)],
+            politica=_fallos(*fallos),
+            ventana=(0, 7300),
+        )
+        return fines(res)[0]
+
+    assert correr() == 7205
+    assert correr(("a", 0, 7200, 20)) > 7205
+
+
+@pytest.mark.parametrize(("baja", "esperado"), [(0, [10, 10]), (1, [10, 20])])
+def test_la_baja_de_un_grupo_no_la_suple_otro(baja, esperado):
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),), "TAP": (paso("lavadora", 10),)},
+        {"a": 2, "lavadora": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        dotacion={"CUL": 2, "lavado": 2},
+        grupo_por_recurso={"a": "CUL", "lavadora": "lavado"},
+        bajas_turnos=[{"CUL": baja}],
+        ventana=(0, TURNO_S),
+    )
+    assert fines(res) == esperado
+
+
+def test_averia_en_desplazamiento_reanuda_la_fase_manual_entera():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10), paso("b", 10))},
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        dotacion={"CUL": 1},
+        grupo_por_recurso={"a": "CUL", "b": "CUL"},
+        politica=_fallos(("b", 0, 12, 4)),
+        tiempos_a_pie_s={("a", "b"): 10},
+        desplazamiento_mantenedor_s=5,
+        ventana=(0, 60),
+    )
+    assert res.proceso_s == {"a": 10, "b": 10}
+    assert res.fines_reparacion_s == [21]
+    assert fines(res) == [31]
+
+
+def test_reloj_operativo_se_congela_al_bloquear_descarga():
+    class MuestrasFijas:
+        """Tiempos hasta el fallo y de reparación: 35, 5, 100 y 5 s."""
+
+        valores = iter((35.0, 5.0, 100.0, 5.0))
+
+        def standard_exponential(self, out):
+            out[:] = [next(self.valores, 1e9) for _ in out]
+
+    res = simular_turnos(
+        {"CUL": (paso("a", 10), paso("b", 10))},
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 4, 0)],
+        politica=motor.Politica(
+            leyes_por_recurso={"a": motor.LeyFallo(1, 1, reloj="operativo")}
+        ),
+        rng_fallos=MuestrasFijas(),
+        cadenas={("CUL", 1): (motor.Tramo("salida", "entrada", "g", 1, 0, 100, 0, 0),)},
+        flota={"g": 1},
+        plazas={"salida": 1},
+        ventana=(0, 800),
+    )
+    assert res.fallos == 1
+    assert res.inicios_reparacion_s == [115]
+    assert res.terminadas["CUL"] == 4
+
+
+def _mantenimiento(mec=0, elec=0, poli=0, reparto=1.0):
+    return {
+        "tecnicos": {"mec": mec, "elec": elec, "poli": poli},
+        "reparto_mecanico": reparto,
+        "rng_mantenimiento": np.random.default_rng(1),
+    }
+
+
+def test_especialidades_y_preventivo_se_contabilizan():
+    res = simular_turnos(
+        {"CUL": (paso("m", 10),)},
+        {"m": 2},
+        [motor.Llegadas("CUL", 2, 0)],
+        dotacion={"m": 2},
+        politica=_fallos(("m", 0, 2.0, 10.0), ("m", 1, 2.0, 10.0)),
+        preventivo=(1, 3600.0, TURNO_S),
+        ventana=(0, TURNO_S),
+        **_mantenimiento(mec=1),
+    )
+    assert res.fallos == 2
+    assert res.fallos_por_especialidad["mec"] == 2
+    assert res.espera_mant_por_especialidad_s["mec"] == 10.0
+    assert res.preventivo_ejecutado_s == 3600.0
+    assert res.terminadas["CUL"] == 2
+
+
+def test_preventivo_sigue_tras_las_admisiones_y_salta_la_pausa():
+    res = simular_turnos(
+        {"CUL": (paso("m", 10),)},
+        {"m": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        pausa_calendario=(TURNO_S, 2 * TURNO_S),
+        # Dos turnos productivos, que con la pausa acaban en el reloj 3 * TURNO_S.
+        preventivo=(1, 3600.0, 3 * TURNO_S),
+        ventana=(0, TURNO_S),
+        **_mantenimiento(mec=1),
+    )
+    # Un bloque en el primer turno y otro tras la pausa; ninguno durante ella.
+    assert res.preventivo_ejecutado_s == 2 * 3600.0
+
+
+def test_las_bajas_de_produccion_y_mantenimiento_aplazan_hasta_el_relevo():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10), paso("b", 10))},
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        politica=_fallos(("a", 0, 5, 4)),
+        bajas_turnos=[{"mec": 1}, {"b": 1}, {}],
+        ventana=(0, 3 * TURNO_S),
+        **_mantenimiento(mec=1, elec=1),
+    )
+    assert res.fines_reparacion_s == [TURNO_S + 4]
+    assert fines(res) == [2 * TURNO_S + 10]
+
+
+def test_paradas_encadenadas_cuentan_la_espera_sin_cargar_la_pieza_de_la_cola():
+    res = simular_turnos(
+        {"CUL": (paso("a", 100),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        politica=_fallos(("a", 0, 10, 40)),
+        # La primera se pide con la avería en curso; la segunda, mientras la primera
+        # espera.
+        paradas_fijadas=(("a", 0, 20, 30), ("a", 0, 25, 30)),
+        ventana=(0, 1000),
+    )
+    assert [p[2:] for p in res.paradas_hechas] == [(20, 80, 30), (25, 110, 30)]
+    assert res.fallos == 1
+    # Solo la pieza interrumpida sufre la avería y las dos paradas.
+    assert [t for t in res.averia_pieza_s.values() if t] == [100]
+    assert fines(res) == [200, 300]
+
+
+@pytest.mark.parametrize(
+    ("elec", "fallo_c", "parada_s", "fines_reparacion", "hecha"),
+    [
+        # El preventivo pedido en t=10 espera al correctivo de 'c' pedido en t=20.
+        (0, 20.0, 10.0, [55, 65, 85], ("b", 0, 10, 85, 20)),
+        # Con 'elec' libre atiende el preventivo y 'c' espera a 'mec'.
+        (1, 10.0, 15.0, [35, 55, 65], ("b", 0, 15, 35, 20)),
+    ],
+)
+def test_correctivo_tiene_prioridad_sobre_parada_preventiva(
+    elec, fallo_c, parada_s, fines_reparacion, hecha
+):
+    res = simular_turnos(
+        {"CUL": (paso("a", 10), paso("b", 10), paso("c", 10))},
+        {"a": 1, "b": 1, "c": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        politica=_fallos(("a", 0, 5.0, 50.0), ("c", 0, fallo_c, 10.0)),
+        paradas_fijadas=(("b", 0, parada_s, 20.0, True),),
+        ventana=(0, 500),
+        **_mantenimiento(mec=1, elec=elec),
+    )
+    assert res.fines_reparacion_s == fines_reparacion
+    assert res.paradas_hechas == [hecha]
+
+
+class _Alternos:
+    """Sorteo de especialidad: la primera avería es mecánica y la segunda eléctrica."""
+
+    valores = (0.0, 0.9)
+
+    def random(self, out):
+        out[:] = [self.valores[i % 2] for i in range(len(out))]
+
+
+@pytest.mark.parametrize(
+    ("tecnicos", "reparto", "paradas", "fallos", "fines_reparacion"),
+    [
+        # Una parada (cualquiera) toma 'elec' y deja 'mec' y 'poli' a las averías.
+        (
+            {"mec": 1, "elec": 1, "poli": 1},
+            1.0,
+            [("a", 0)],
+            [("b", 1), ("c", 2)],
+            [100, 101, 102],
+        ),
+        # Sin 'elec' toma 'mec' antes que 'poli', que queda para la avería eléctrica.
+        ({"mec": 1, "poli": 1}, 0.0, [("a", 0)], [("b", 1)], [100, 101]),
+        # La avería mecánica prefiere 'mec', y 'poli' queda para la eléctrica.
+        ({"mec": 1, "poli": 1}, 0.5, [], [("a", 0), ("b", 1)], [100, 101]),
+        # Con los tres ocupados la cuarta petición espera al primero que acaba.
+        (
+            {"mec": 1, "elec": 1, "poli": 1},
+            1.0,
+            [("a", 0), ("b", 0), ("c", 0), ("d", 0)],
+            [],
+            [100, 100, 100, 200],
+        ),
+    ],
+    ids=["elec_primero", "mec_antes_que_poli", "averia_mec", "poli_y_espera"],
+)
+def test_orden_de_tecnicos(tecnicos, reparto, paradas, fallos, fines_reparacion):
+    recursos = "abcd"
+    opciones = _mantenimiento(**tecnicos, reparto=reparto)
+    if reparto == 0.5:
+        opciones["rng_mantenimiento"] = _Alternos()
+    res = simular_turnos(
+        {"CUL": (paso("a", 1),), "TAP": tuple(paso(r, 1) for r in recursos[1:])},
+        dict.fromkeys(recursos, 1),
+        [],
+        politica=_fallos(*((r, 0, t, 100) for r, t in fallos)),
+        paradas_fijadas=[(r, 0, t, 100) for r, t in paradas],
+        ventana=(0, 500),
+        **opciones,
+    )
+    assert res.fines_reparacion_s == fines_reparacion
+
+
+@pytest.mark.parametrize(
+    ("personas", "bajas", "esperado"),
+    [
+        # La titular de 'b' ayuda al principio, pero a los 10 s atiende su pieza y no la
+        # cuarta de 'a', que llegó antes.
+        (2, 0, {"CUL": [10, 10, 20, 30], "TAP": [20]}),
+        # Si falta, la otra atiende los dos puestos por orden de petición.
+        (2, 1, {"CUL": [10, 20, 30, 40], "TAP": [50]}),
+        # Quien no es titular ayuda desde el principio y cada titular vuelve a su puesto.
+        (3, 0, {"CUL": [10, 10, 10, 20], "TAP": [20]}),
+        (3, 1, {"CUL": [10, 10, 20, 30], "TAP": [20]}),
+    ],
+)
+def test_asignacion_fija_solo_ayuda_sin_trabajo_propio_o_si_falta_la_titular(
+    personas, bajas, esperado
+):
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),), "TAP": (paso("b", 10),)},
+        {"a": 4, "b": 1},
+        [motor.Llegadas("CUL", 4, 0), motor.Llegadas("TAP", 1, 0)],
+        dotacion={"z": personas},
+        grupo_por_recurso={"a": "z", "b": "z"},
+        asignacion_fija={"a": 0, "b": 1},
+        bajas_turnos=[{"z": bajas}],
+        ventana=(0, 1000),
+        **_mantenimiento(mec=1, elec=1, poli=1),
+    )
+    assert {f: fines(res, f) for f in esperado} == esperado
+
+
+def test_corte_electrico_acaba_a_la_vez_y_sin_tecnico():
+    # Tres máquinas cortadas en t=10 durante 50 s y un solo técnico: todas vuelven en
+    # t=60 y a cada pieza le quedan 90 s.
+    res = simular_turnos(
+        {"CUL": (paso("m", 100),)},
+        {"m": 3},
+        [motor.Llegadas("CUL", 3, 0)],
+        dotacion={"m": 3},
+        paradas_fijadas=[("m", i, 10, 50) for i in range(3)],
+        corte_electrico=(10, 50),
+        ventana=(0, 1000),
+        **_mantenimiento(mec=1),
+    )
+    assert res.fines_reparacion_s == [60, 60, 60]
+    assert res.espera_mantenimiento_s == 0
+    assert fines(res) == [150, 150, 150]
+    assert res.fallos == 0
+
+
+def test_una_parada_fijada_no_anade_averias_de_reloj_de_pared():
+    class Unos:
+        """Generador cuyos sorteos valen siempre 1."""
+
+        def standard_exponential(self, out):
+            out[:] = 1.0
+
+    def fallos(paradas):
+        res = simular_turnos(
+            {"CUL": (paso("m", 1),)},
+            {"m": 1},
+            [motor.Llegadas("CUL", 1, 0)],
+            politica=motor.Politica(ley=motor.LeyFallo(100.0, 10.0, 20, "pared")),
+            rng_fallos=Unos(),
+            paradas_fijadas=paradas,
+            horizonte_s=500,
+            ventana=(0, 500),
+        )
+        return res.fallos
+
+    assert fallos([("m", 0, t, 5) for t in (20, 40, 60)]) == fallos([]) == 4
+
+
+def test_la_traza_no_asigna_una_persona_a_dos_fases_a_la_vez():
+    res = _con_personal(
+        {"CUL": (paso("a", 7), paso("b", 11)), "TAP": (paso("c", 5),)},
+        {"a": 2, "b": 2, "c": 1},
+        [motor.Llegadas("CUL", 40, 6), motor.Llegadas("TAP", 40, 6)],
+        dotacion={"z": 3},
+        grupo_por_recurso=dict.fromkeys("abc", "z"),
+        politica=motor.Politica(ley=motor.LeyFallo(30.0, 4.0), cv_proceso=0.2),
+        rng_ciclos=np.random.default_rng(1),
+        rng_fallos=np.random.default_rng(2),
+    )
+    assert res.fallos > 5 and res.pico_cola_personal["z"] > 0
+    libre = [0.0] * 3
+    for fase in sorted(res.traza_personal, key=lambda f: (f["inicio_s"], f["fin_s"])):
+        assert fase["solicitud_s"] <= fase["inicio_s"] <= fase["fin_s"]
+        assert libre[fase["persona"]] <= fase["inicio_s"]
+        libre[fase["persona"]] = fase["fin_s"]

@@ -16,10 +16,6 @@ import almacen_datos as datos
 ROOT = Path(__file__).resolve().parents[2]
 PREFORMA_STEP = ROOT / "data/cad/estudio/preforma-tapa-culata-estudio.step"
 ENTREGA_STEP = ROOT / "data/cad/CAD - Piezas/Tapa Culata.step"
-AENOR_FUENTE = (
-    ROOT
-    / "data/fabricacion/fuentes/definicion-piezas/tapa-culata-aenor-2026-11-07.json"
-)
 DEST = ROOT / "data/fabricacion/resultados/presupuesto-reservas-tapa.json"
 
 DENSIDAD_KG_DM3 = 2.75

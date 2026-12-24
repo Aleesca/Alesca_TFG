@@ -21,7 +21,7 @@ from calcular_aparcamiento_operativo import DESTINO as APARCAMIENTO_OPERATIVO
 from contrastar_continuidad_fabricacion import ENCAJE, TRAMOS
 from planos_bloque_social import ESTILOS_PLANOS_SOCIALES, render_planos_sociales
 from simulacion_determinista import simulacion_determinista as det
-from simular_cobertura_turno_u45 import VELOCIDAD_PEATON_M_S
+from simular_cobertura_turno import VELOCIDAD_PEATON_M_S
 from simular_reparto_local_culata import (
     DESTINO as REPARTO_CULATA,
 )
@@ -58,6 +58,9 @@ OP30_50_UDS = 4
 OP60_110_UDS = 3
 OP60_110_AREA_M2 = 144.0
 
+# Distribución que usan los demás cálculos; la otra queda como antecedente comparado.
+ELEGIDA = "U-45"
+
 APARCAMIENTO_BASE_PLAZAS = 278
 APARCAMIENTO_BASE_M2 = 8340.0
 APARCAMIENTO_SENS_PLAZAS = 334
@@ -68,7 +71,7 @@ BANDA_ESPERA_EXT_M = 4.0
 VIAL_PCI_M = 6.0
 PASO_PEATONAL_SUR_M = 2.0
 
-# Núcleos de aseos de taller (U-45): huecos libres comparados. El primero se elige
+# Núcleos de aseos de taller: huecos libres comparados. El primero se elige
 # por los grupos críticos y el segundo por los puestos que aún superan el criterio.
 ASEO_TALLER_LADOS_M = (6.0, 4.0)
 ASEO_TALLER_VESTIBULO_M2 = 10.0
@@ -1271,9 +1274,9 @@ def calcular() -> dict:
         "U-45": build_layout_U45_com(base_i45),
     }
 
-    # Los núcleos de aseos de taller solo se implantan en la referencia U-45
-    aseos = evaluar_aseos_taller(layouts_raw["U-45"])
-    layouts_raw["U-45"]["elementos"] += [
+    # Los núcleos de aseos de taller solo se implantan en la distribución elegida
+    aseos = evaluar_aseos_taller(layouts_raw[ELEGIDA])
+    layouts_raw[ELEGIDA]["elementos"] += [
         bloque_aseo_taller(n["id"], dict(n, lados_m=(n["ancho_m"], n["alto_m"])))
         for n in aseos["nucleos"]
     ]
@@ -1373,7 +1376,8 @@ def calcular() -> dict:
 
 
     return {
-        "estado": "encaje_comercial_compactado_iu_5n_5n_u45",
+        "estado": "encaje_comercial_compactado_iu_5n_5n",
+        "configuracion_elegida": ELEGIDA,
         "alcance": (
             "Redibujo comercial compactado en paridad de I-45-COM y U-45-COM bajo VDI 3423 y DES (reloj nominal 66,9081 s/entrada): "
             "116 puestos base (87 aluminio + 29 cigüeñal) + OP-95 condicional + reservas interiores planificadas de flexibilidad "
@@ -1390,7 +1394,7 @@ def calcular() -> dict:
             "puestos_acero": programa["recuento_acero"],
             "reserva_condicional_op95": 1,
             "plaza_reserva_op20_res": 1,
-            "reservas_flexibilidad_interior_m2": validaciones["U-45"]["reservas_flexibilidad_interior_m2"],
+            "reservas_flexibilidad_interior_m2": validaciones[ELEGIDA]["reservas_flexibilidad_interior_m2"],
             "niveles_almacen": NIVELES_ALMACEN,
             "pasillo_interno_almacen_m": PASILLO_ALMACEN_M,
             "altura_libre_cercha_m": ALTURA_CERCHA_M,
@@ -1406,7 +1410,7 @@ def calcular() -> dict:
         },
         "layouts": layouts_salida,
         "aseos_taller": aseos,
-        "retencion_q_tap": ubicar_bastidores_q_tap(layouts_raw["U-45"]),
+        "retencion_q_tap": ubicar_bastidores_q_tap(layouts_raw[ELEGIDA]),
         "intralogistica_y_distancias": {
             "resumen_recorridos_totales_cuantificados": resumen_od,
             "matriz_origen_destino": pares_od,
@@ -1437,15 +1441,15 @@ def _svg_con_cruces_exactos(
     return base_svg.replace("</svg>", f"{''.join(marcadores)}</svg>", 1)
 
 
-def _render_aparcamiento_u45() -> str:
-    """Renderiza el resumen HTML del aparcamiento operativo de la banda sur de U-45."""
+def _render_aparcamiento() -> str:
+    """Renderiza el resumen HTML del aparcamiento operativo de la banda sur."""
     aparcamiento = datos.load(APARCAMIENTO_OPERATIVO)
     escenarios = aparcamiento["escenarios_demanda"]
     base = escenarios["operativo_base"]
     conservador = escenarios["operativo_conservador_alpha_100"]
     alpha_base = f'{base["reparto_modal_alpha"]:.2f}'.replace(".", ",")
     alpha_conservador = f'{conservador["reparto_modal_alpha"]:.2f}'.replace(".", ",")
-    banda = aparcamiento["geometria_en_plano_banda_sur_u45"]
+    banda = aparcamiento["geometria_en_plano_banda_sur"]
     return (
         '<p><strong>Aparcamiento operativo · banda sur de '
         f'{banda["frente_disponible_m"]:g} × {banda["fondo_disponible_m"]:g} m.</strong> '
@@ -1485,7 +1489,7 @@ def render(resultado: dict) -> str:
     bloque_social = next(apoyo for apoyo in apoyos if apoyo["id"] == "SUP-08")
     sup08 = datos.load(VALIDACION_SUP08, pointer="/contraste_plantilla_turno")
     nota_social = (
-        f'U-45 · {sup08["operativo_u45_por_turno"]} operarios por turno, '
+        f'{ELEGIDA} · {sup08["operativo_por_turno"]} operarios por turno, '
         f'frente a {sup08["envolvente_sup08_por_turno"]} de diseño.'
     )
     secciones = []
@@ -1511,8 +1515,8 @@ def render(resultado: dict) -> str:
         )
         aparcamiento_operativo = ""
         notas_equipos = ""
-        if key == "U-45":
-            aparcamiento_operativo = _render_aparcamiento_u45()
+        if key == ELEGIDA:
+            aparcamiento_operativo = _render_aparcamiento()
             notas_equipos = (
                 '<p><strong>SUP-03.</strong> Cabinas de extracción segregadas EXT-AL (aluminio) '
                 'y EXT-FE (acero). <strong>OP-20.</strong> Torno con cargador pórtico integrado '

@@ -2,18 +2,18 @@
 
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
 y **plantilla total en nómina**. La dotación por turno suma los
-[puestos directos](#cobertura-real-por-turno-sobre-u-45-comercial), con el reparto
+[puestos directos](#cobertura-real-por-turno), con el reparto
 `4+3` en cigüeñal, y los indirectos tras la
 [automatización intralogística](intralogistica-automatizada.md) y el
 [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4). La referencia
 presupuestaria adoptada mantiene las retráctiles tripuladas y se desarrolla en el
-[cierre conjunto](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
+[cierre conjunto](costes-fabricacion.md#cierre-conjunto-para-v300000).
 La [cobertura de pausas](#relevistas-de-pausa) añade relevistas por zonas.
 El [cuadrante anual por rol](#cuadrante-anual-por-rol) comprueba la nómina de partida
 día a día sobre los 235 días productivos de Tarancón en 2025.
 
 Para estudiar el encaje de la plantilla ampliada, el
-[cálculo conjunto](../scripts/plantilla/conciliar_estructura_u45.py)
+[cálculo conjunto](../scripts/plantilla/conciliar_estructura.py)
 combina los [mandos](mandos-turno.md), la [ingeniería](ingenieria-planta.md)
 y los [servicios generales](servicios-planta.md). En su salida, cada clave de
 `/casos` indica la carga de ingeniería, los mandos por turno y la modalidad
@@ -74,16 +74,16 @@ resultados están en `data/fabricacion/resultados/`, dentro del
 | Cálculo | Script | Registro |
 | --- | --- | --- |
 | Cargas y plantilla de entrada | [`dimensionar_plantilla.py`](../scripts/plantilla/dimensionar_plantilla.py) | `dimensionado-plantilla.json` |
-| Cobertura y mantenimiento por turno | [`simular_cobertura_turno_u45.py`](../scripts/plantilla/simular_cobertura_turno_u45.py) | `cobertura-turno-u45.json` |
-| Ausencias por competencia | [`ensayar_ausencias_u45.py`](../scripts/simulacion/ensayar_ausencias_u45.py) | `ensayo-ausencias-u45.json` |
-| Personal y recorridos de cigüeñal | [`ensayar_personal_ciguenal_u45.py`](../scripts/simulacion/ensayar_personal_ciguenal_u45.py) | `personal-ciguenal-u45.json` |
-| Prueba conjunta | [`ensayar_prueba_conjunta_u45.py`](../scripts/simulacion/ensayar_prueba_conjunta_u45.py) | `prueba-conjunta-u45.json` |
-| Años con recorridos, preventivo y asignación fija | [`ensayar_fase2_huecos_u45.py`](../scripts/simulacion/ensayar_fase2_huecos_u45.py) | `fase2-huecos-u45.json` y `cierre-limitaciones-u45.json` |
-| Conductores residuales | [`contrastar_conductores_residuales.py`](../scripts/plantilla/contrastar_conductores_residuales.py) | `conductores-residuales-u45.json` |
-| Cuadrante y polivalencia | [`cuadrante_anual_u45.py`](../scripts/plantilla/cuadrante_anual_u45.py) | `cuadrante-anual-u45.json` |
-| Relevistas de pausa | [`dimensionar_relevistas_u45.py`](../scripts/plantilla/dimensionar_relevistas_u45.py) | `relevistas-pausa-u45.json` |
-| Huecos de relevista | [`cubrir_huecos_relevistas_u45.py`](../scripts/plantilla/cubrir_huecos_relevistas_u45.py) | `huecos-relevistas-u45.json` |
-| Plazo con ausencias | [`ensayar_plazo_ausencias_u45.py`](../scripts/simulacion/ensayar_plazo_ausencias_u45.py) | `plazo-ausencias-u45.json` |
+| Cobertura y mantenimiento por turno | [`simular_cobertura_turno.py`](../scripts/plantilla/simular_cobertura_turno.py) | `cobertura-turno.json` |
+| Ausencias por competencia | [`ensayar_ausencias.py`](../scripts/simulacion/ensayar_ausencias.py) | `ensayo-ausencias.json` |
+| Personal y recorridos de cigüeñal | [`ensayar_personal_ciguenal.py`](../scripts/simulacion/ensayar_personal_ciguenal.py) | `personal-ciguenal.json` |
+| Prueba conjunta | [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py) | `prueba-conjunta.json` |
+| Años con recorridos, preventivo y asignación fija | [`ensayar_fase2_huecos.py`](../scripts/simulacion/ensayar_fase2_huecos.py) | `fase2-huecos.json` y `cierre-limitaciones.json` |
+| Conductores residuales | [`contrastar_conductores_residuales.py`](../scripts/plantilla/contrastar_conductores_residuales.py) | `conductores-residuales.json` |
+| Cuadrante y polivalencia | [`cuadrante_anual.py`](../scripts/plantilla/cuadrante_anual.py) | `cuadrante-anual.json` |
+| Relevistas de pausa | [`dimensionar_relevistas.py`](../scripts/plantilla/dimensionar_relevistas.py) | `relevistas-pausa.json` |
+| Huecos de relevista | [`cubrir_huecos_relevistas.py`](../scripts/plantilla/cubrir_huecos_relevistas.py) | `huecos-relevistas.json` |
+| Plazo con ausencias | [`ensayar_plazo_ausencias.py`](../scripts/simulacion/ensayar_plazo_ausencias.py) | `plazo-ausencias.json` |
 | Cobertura sobre las rutas y contrastes | [`dimensionar_cobertura.py`](../scripts/plantilla/dimensionar_cobertura.py), [`contrastar_fases_atencion.py`](../scripts/plantilla/contrastar_fases_atencion.py) y [`contrastar_personal_estocastico.py`](../scripts/plantilla/contrastar_personal_estocastico.py) | `cobertura-plantilla.json`, `contraste-fases-atencion.json`, `contraste-personal-estocastico.json` y `contraste-personal-estocastico-largo.json` |
 
 ## Dependencia del emplazamiento
@@ -97,7 +97,7 @@ las ausencias dependen del emplazamiento
 [VDI 5200 Blatt 1](https://www.vdi.de/mitgliedschaft/vdi-richtlinien/details/vdi-5200-blatt-1-factory-planning-planning-procedures)).
 La iteración entre líneas, cobertura compartida por turno y validación espacial
 realimenta `SUP-08` y el aparcamiento sin reabrir la localización tras implantar.
-La [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
+La [cobertura por turno](#cobertura-real-por-turno)
 incorpora desplazamientos, pausas y conciliación de conductores; el
 [piloto por ventanas](criterio-modelado-evaluacion.md#piloto-integrado-por-ventanas-y-capacidad-anual)
 prueba la dotación con relevo explícito.
@@ -119,7 +119,7 @@ sustituyen estos atributos físicos.
 | Tiempo humano separado del ciclo de equipo | Calcular carga de atención | Catálogo disponible; culata incluye reservas de estudio |
 | Orden y frecuencia de intervenciones | Comprobar colisiones y acoplamiento | Cronogramas de estudio con hipótesis documentadas |
 | Preparaciones por grupo y atención | Imputar una vez cada reglaje | [Desglose de estudio](rutas-fabricacion.md#desglose-del-método-humano-controles-de-culata-reglajes-y-op-20) |
-| Desplazamientos, habilitaciones y reparto | Dimensionar grupos compartidos | Hipótesis del [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial) |
+| Desplazamientos, habilitaciones y reparto | Dimensionar grupos compartidos | Hipótesis del [ensayo por turno](#cobertura-real-por-turno) |
 | Calendarios, descansos y relevos | Convertir carga en cobertura por turno | Pausas simuladas y [cuadrante nominativo día a día](#cuadrante-anual-por-rol), también para `cov4` (`235` días Tarancón `2025`) |
 | Fallos y reparación por especialidad | Dimensionar mantenedores y esperas | Sin parámetros de planta trazables |
 | Viajes, cargas y recorridos | Dimensionar medios y conductores | [Contraste de manutención](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales) y conciliación por turno |
@@ -247,7 +247,7 @@ Las cargas por bloque están en SQLite
 con orígenes `balance-tapa.json`, `ruta-tiempos-ciguenal.json` y
 `tiempos-ruta-estudio.json`). El tiempo humano por entrada que las alimenta es:
 
-- **Tapa (`E1` activo ATC en `U-45-COM`):** `90 + 144 + 191,994602 + 20 + 135 s`.
+- **Tapa (`E1` activo ATC):** `90 + 144 + 191,994602 + 20 + 135 s`.
   Los `20 s` de lavado ya son por pieza; la preparación de campaña queda fuera
   por no separar su parte humana.
 - **Cigüeñal:** `434 s/entrada` en 14 filas. Incluye `15 s` de atención en
@@ -258,11 +258,11 @@ con orígenes `balance-tapa.json`, `ruta-tiempos-ciguenal.json` y
   íntegramente reservados ([catálogo de fases](rutas-fabricacion.md#catálogo-de-fases-de-atención)).
 
 Las cargas son cotas parciales, no dotaciones por turno. La dotación que rige es
-la de la [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial).
+la de la [cobertura por turno](#cobertura-real-por-turno).
 `dedicado_86` y `polivalente_73` son perfiles de contraste
 ([contraste simétrico](criterio-modelado-evaluacion.md#contraste-simétrico-de-continuidad-y-manutención-en-i-45-y-u-45-comerciales)).
 
-### Atención en centros dedicados de CUL-01 (`U-45-COM`)
+### Atención en centros dedicados de CUL-01
 
 Los `45` centros `CUL-01` (`8 + 19 + 18` en `CUL-BRUTO`, `CUL-A` y `CUL-CIERRES`)
 adoptan la cobertura del reparto por turno, con dos personas
@@ -272,21 +272,21 @@ en la dotación de manutención.
 ## Roles y plantilla formal de entrada
 
 La salida `/plantilla_entrada` de `dimensionado-plantilla.json` reúne los campos
-operativos desde `cobertura-turno-u45.json` y `metodo-humano-sup03.json`. Los
+operativos desde `cobertura-turno.json` y `metodo-humano-sup03.json`. Los
 campos de nómina anual (`personas`, `jornada_anual_individual_h`,
 `ausencia_no_incluida_en_jornada`) quedan sin valor: la nómina se calcula en el
 [cuadrante anual](#cuadrante-anual-por-rol).
 
-### Cobertura real por turno sobre `U-45` comercial
+### Cobertura real por turno
 
 La dotación adoptada se contrasta en [saturación y calendario completo](criterio-modelado-evaluacion.md#cómo-se-contrasta-el-reparto).
 
-El [reparto por turno](../scripts/plantilla/reparto_u45.py) fija los puestos
+El [reparto por turno](../scripts/plantilla/reparto.py) fija los puestos
 directos de cada grupo: producción de culata, lavado, recepción
 común de aluminio, tapa y las cuatro zonas de cigüeñal (`OP-20/60/110`,
 `OP-10/120/130/140`, `OP-30–50/100` y `OP-70/80/90`). La recepción
 se imputa por mitades a culata y tapa para calcular la nómina. La dotación
-indirecta está en `cobertura-turno-u45.json#/resumen_plantilla_turno` y la
+indirecta está en `cobertura-turno.json#/resumen_plantilla_turno` y la
 conciliación de conductores en `#/intralogistica_conciliada`.
 
 El estudio cubre producción, calidad, mantenimiento, manutención, utillaje
@@ -302,7 +302,7 @@ El cigüeñal limita el plazo por personal, porque sus
 Con dos personas en cada puesto, la segunda de `OP-20` (un solo torno) no añade
 capacidad y `OP-60/110` va justa. Por eso se unen las dos zonas: con los mismos
 puestos y la misma nómina sube la capacidad de cigüeñal
-(`ensayo-capacidad-reparto-continua-u45.json#/casos/{actual,propuesto}`). Las
+(`ensayo-capacidad-reparto-continua.json#/casos/{actual,propuesto}`). Las
 otras uniones ensayadas dieron menos y traer un puesto fijo de culata subía el
 riesgo con bajas.
 
@@ -319,9 +319,9 @@ este.
 
 #### Ausencias y sustituciones por competencia
 
-El [ensayo saturado de ausencias](../scripts/simulacion/ensayar_ausencias_u45.py)
+El [ensayo saturado de ausencias](../scripts/simulacion/ensayar_ausencias.py)
 mide la capacidad con averías, buffers finitos y relevo de lavado activado
-(`data/fabricacion/resultados/ensayo-ausencias-u45.json`, claves
+(`data/fabricacion/resultados/ensayo-ausencias.json`, claves
 `/tolerancia_individual_bajas` y `/casos`). Retira personal de cada grupo y
 combina pérdidas en aluminio y en las zonas de cigüeñal. Una dotación efectiva
 sostiene la admisión si todas las semillas y familias alcanzan `54,5 pz/h`.
@@ -340,7 +340,7 @@ personas de la zona unida están presentes, una puede sustituir una baja en otra
 zona. Todo el personal de cigüeñal se habilita en `OP-20` y `OP-60/110`; la zona
 térmica sigue restringida a cinco personas por equipo. La habilitación en `OP-20`
 se amplía así a todo el personal de cigüeñal
-(`cuadrante-anual-u45.json#/escenarios/cov4_3_ausencias_ampliadas_neta_7_71pct/roles/ciguenal`).
+(`cuadrante-anual.json#/escenarios/cov4_3_ausencias_ampliadas_neta_7_71pct/roles/ciguenal`).
 Cada sustitución
 reduce en uno la dotación del puesto que cede a la persona. Las coberturas
 que dan la misma dotación efectiva consultan el mismo resultado del ensayo.
@@ -356,7 +356,7 @@ a personal de `CUL`, con estas condiciones:
 - No se cede a quien cubre lavado ni recepción, y se mantiene el relevo de
   lavado.
 - Hacen falta 15 personas de culata habilitadas en cigüeñal, cinco por equipo
-  (`cuadrante-anual-u45.json#/absentismo_y_polivalencia/matriz_minima_polivalencia/directos_acero/1`).
+  (`cuadrante-anual.json#/absentismo_y_polivalencia/matriz_minima_polivalencia/directos_acero/1`).
   Salen de la nómina de culata: no cambian la nómina ni la dotación.
 
 El modelo no limita esa cesión por zona: también cubre `OP-70/80/90`, que
@@ -387,30 +387,30 @@ El ensayo supone que cada persona polivalente recorre la mitad de la distancia
 entre centroides de recursos. Para la salida al aseo se supone un trayecto por
 persona y turno según las
 [rutas del encaje](distribucion-planta.md#núcleos-de-aseos-de-taller), sin tiempo
-de uso (`cobertura-turno-u45.json#/recorridos`).
+de uso (`cobertura-turno.json#/recorridos`).
 
 La zona unida obliga a recorrer unos `31 m` entre el torno y los centros: es la
 mitad que usa el modelo, y la distancia real entre ambos es de `62 m`. El efecto
 de recorrer la distancia entera se mide con
-[`ensayar_personal_ciguenal_u45.py`](../scripts/simulacion/ensayar_personal_ciguenal_u45.py)
-(`personal-ciguenal-u45.json#/contraste_recorridos` y `#/caudales`).
+[`ensayar_personal_ciguenal.py`](../scripts/simulacion/ensayar_personal_ciguenal.py)
+(`personal-ciguenal.json#/contraste_recorridos` y `#/caudales`).
 
 **Decisión en cigüeñal (`4+3` seleccionado; tornos alternados).**
 La [prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta)
-(`prueba-conjunta-u45.json#/eleccion`) fija la selección:
+(`prueba-conjunta.json#/eleccion`) fija la selección:
 
 - **Reparto seleccionado (`4+3`, `+1` puesto/turno):** bajo las condiciones
   conjuntas (recorridos enteros, bajas `7,71 %` con competencia térmica,
   preventivo que para máquina y retrabajo `2 %`), **`4+3`** (`4` en `OP-20/60/110`
   y `3` en `OP-30–50/100`) era el único que cumplía también al `98,0 %`. A `4+2` y
   `3+3` les faltaba atención en cigüeñal, sobre todo en `OP-30–50/100`. El
-  puesto adicional está incorporado a [`reparto_u45.py`](../scripts/plantilla/reparto_u45.py)
-  y su coste al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
+  puesto adicional está incorporado a [`reparto.py`](../scripts/plantilla/reparto.py)
+  y su coste al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-para-v300000).
 - **Tornos `OP-20-1` y `OP-20-RES` alternados por semanas** (uno produciendo y
   otro preparado, criterio `50:50` de [Plant](https://www.plant.ca/features/155631)
   para equipos con reserva), manteniendo la entrada en servicio del torno de
   reserva en menos de `8 h`. Con `4+3` un solo torno rinde más que dos a la vez.
-- **Bajas, cesiones, competencia y relevos (`personal-ciguenal-u45.json#/caudales/bajas` y `#/bajas_y_relevos`):**
+- **Bajas, cesiones, competencia y relevos (`personal-ciguenal.json#/caudales/bajas` y `#/bajas_y_relevos`):**
   se exige que **quien cambia de zona tenga la competencia del puesto**, incluida
   la habilitación térmica en `OP-70/80/90`. Con `4+3` mejora la admisión de
   titulares y ambas zonas toleran una baja a la vez, pero los `3` relevistas por
@@ -421,7 +421,7 @@ La [prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta)
 por orden de llegada y cada persona se queda donde termina. La alternativa de
 fijar una persona en `OP-30/40/50` y otra en `OP-100`, con ayuda solo si el puesto propio
 no tiene peticiones o falta la compañera, **se descarta** porque incumplía el plazo
-(`cierre-limitaciones-u45.json#/casos/asignacion_fija_s20263021`). Como cada persona
+(`cierre-limitaciones.json#/casos/asignacion_fija_s20263021`). Como cada persona
 vuelve a su puesto después de ayudar, además anda más.
 
 La zona se organiza así:
@@ -443,7 +443,7 @@ La zona se organiza así:
   ([Modern Machine Shop](https://www.mmsonline.com/columns/multiple-machine-operationinterference)).
 
 Se mantiene el supuesto de la mitad de la distancia para el año nominal. La
-distancia entera es la sensibilidad desfavorable (`fase2-huecos-u45.json#/casos`,
+distancia entera es la sensibilidad desfavorable (`fase2-huecos.json#/casos`,
 claves `recorridos_planta_*`).
 
 Los núcleos de aseo ahorran trayecto, pero su efecto sobre el caudal no se distingue en la
@@ -457,7 +457,7 @@ núcleos de taller, está en
 
 ### Mantenedores y manutención
 
-En el [motor actual](../scripts/simulacion/simulacion_estocastica/motor.py),
+En el [motor actual](../src/simulador/motor.py),
 `mantenedores = 1` y `medios = None` son valores por defecto de código, no
 resultados. La modelización usa `LeyFallo` sobre reloj operativo
 ([contraste de disponibilidad](criterio-modelado-evaluacion.md#contraste-monte-carlo-sobre-reloj-nominal-con-leyfallo-operativa);
@@ -479,7 +479,7 @@ y [Ecoclean](https://ecoclean-group.net/news/downloads/).
 
 **Preventivo dentro del turno.** Se mantiene aunque pare la máquina. En el
 ensayo la avería tiene prioridad sobre el preventivo
-(`fase2-huecos-u45.json#/casos`, claves `preventivo_*`).
+(`fase2-huecos.json#/casos`, claves `preventivo_*`).
 
 Es un preventivo electromecánico, y lo hacen los técnicos de `cov4` con formación
 cruzada. El mecánico aprende a desconectar y conectar un motor, y el eléctrico, a
@@ -495,8 +495,8 @@ manos del operario, según el mantenimiento autónomo del
 
 El reparto asigna mecánico/hidráulico, eléctrico/CNC-PLC y polivalente (con
 escalado OEM para inducción, PLC de seguridad e intervenciones de dos personas).
-El [ensayo de cobertura](../scripts/plantilla/simular_cobertura_turno_u45.py)
-(`buscar_contexto.py --leer data/fabricacion/resultados/cobertura-turno-u45.json --pointer /mantenimiento`)
+El [ensayo de cobertura](../scripts/plantilla/simular_cobertura_turno.py)
+(`buscar_contexto.py --leer data/fabricacion/resultados/cobertura-turno.json --pointer /mantenimiento`)
 modela las máquinas desde `SUP-01` y estima el preventivo sobre máquinas y
 vehículos, excluyendo el preventivo autónomo de nivel 1 y TUS/CFD. Los tiempos
 por vehículo son una hipótesis de cobertura. El correctivo de la simulación se
@@ -534,7 +534,7 @@ La nómina y las taquillas se concilian con el
 [cuadrante nominativo](#cuadrante-anual-por-rol) en las claves `/escenarios/cov4`
 y `/escenarios/cov4_<ausencia>`. La demanda de
 [aparcamiento operativo](../scripts/distribucion_planta/calcular_aparcamiento_operativo.py)
-está en `data/distribucion-planta/resultados/aparcamiento-operativo-u45.json`.
+está en `data/distribucion-planta/resultados/aparcamiento-operativo.json`.
 
 #### Manutención
 
@@ -543,18 +543,18 @@ flujos repetitivos de almacén `5N` y suministro a línea a AGV/AMR en la
 referencia automática. La nómina de manutención recoge una bolsa polivalente de
 **`3` conductores residuales/turno** para los muelles, los retornables, los
 residuos, los consumibles y las incidencias. La cobertura por turno lee ese
-número de `conductores-residuales-u45.json#/decision` y lo pasa a la plantilla,
+número de `conductores-residuales.json#/decision` y lo pasa a la plantilla,
 el coste laboral, el cuadrante y los cierres.
 
 ##### Dos frente a tres conductores
 
 El [contraste](../scripts/plantilla/contrastar_conductores_residuales.py)
-(`conductores-residuales-u45.json`, `24` réplicas de `235` jornadas, mismos
+(`conductores-residuales.json`, `24` réplicas de `235` jornadas, mismos
 camiones para ambas dotaciones) usa el DES aislado de muelles `2 IN + 2 OUT`
-([`dimensionar_muelles_des_u45.py`](../scripts/simulacion/dimensionar_muelles_des_u45.py)),
+([`dimensionar_muelles_des.py`](../scripts/simulacion/dimensionar_muelles_des.py)),
 que modela una pausa propia escalonada de `20 min` por conductor (independiente
 del régimen de cobertura continua del taller y de las retráctiles de almacén en
-[`colas_almacen_u45.py`](../scripts/plantilla/colas_almacen_u45.py), que sí
+[`colas_almacen.py`](../scripts/plantilla/colas_almacen.py), que sí
 aplican `10+20+10 min` con relevo compartido).
 
 **Tiempo de cada cita.** La descarga de `22` bastidores llenos y la carga de otros
@@ -575,7 +575,7 @@ del `80 %` de uso en el estrés combinado `S4`:
   `1.500 h`, con `15 s` de inspección por vacío y con `26` bastidores por camión en
   una recuperación. Solo con una cita de `55/45 min` bastarían dos.
 - El tercero añade nómina y una contrapesada, incluidas en la base de
-  [costes](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
+  [costes](costes-fabricacion.md#cierre-conjunto-para-v300000).
 - Aun con tres, las tareas auxiliares en `S4` no cumplirían una respuesta inferior
   a `10 min` si alguna cuarentena la exigiera. Se ensaya también una carga extra
   de `360 min/jornada`.
@@ -588,7 +588,7 @@ La bolsa de `1.500 h/año` y las horas de `S-01/S-02` son hipótesis, igual que 
 de las retráctiles y dejar `6` superaría el tope de uso del `85 %` en `S4` con
 tiempos humanos un `25 %` mayores y en la recuperación tras un corte, sin contar
 los desplazamientos entre muelles y almacenes
-(cargas de `#/escenarios` y `salvaguardas-retractiles-u45.json#/retractiles`).
+(cargas de `#/escenarios` y `salvaguardas-retractiles.json#/retractiles`).
 
 ## Equivalencia en nómina
 
@@ -605,9 +605,9 @@ cuadrante de relevos factible.
 
 ### Cuadrante anual por rol
 
-El [cuadrante](../scripts/plantilla/cuadrante_anual_u45.py) y su programación
-nominativa ([`programacion_turnos_u45.py`](../scripts/plantilla/programacion_turnos_u45.py),
-resultado en `cuadrante-anual-u45.json`) toman el calendario `2025` de Tarancón
+El [cuadrante](../scripts/plantilla/cuadrante_anual.py) y su programación
+nominativa ([`programacion_turnos.py`](../scripts/plantilla/programacion_turnos.py),
+resultado en `cuadrante-anual.json`) toman el calendario `2025` de Tarancón
 (`ESP-CLM-01 BASE`, `236` días ajustados a **`235` días productivos / `705` turnos /
 `5.640 h`** retirando el `2025-12-31` para preservar las `504 h` de agosto), la
 jornada (`1.774 h`), las ausencias de [coste laboral](costes-fabricacion.md#bloque-2-laboral-de-fabricación-v300000)
@@ -639,10 +639,10 @@ del festivo. El primer turno del año empieza el 1 de enero a las 22 h y el
   [campaña](criterio-modelado-evaluacion.md#decisión-sobre-una-campaña-de-fiabilidad).
 - *Retribución.* El convenio aplicable obliga a un
   [plus de domingos y festivos](costes-fabricacion.md#costes-complementarios-del-cierre).
-- *Muelles.* Las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles_u45.py)
+- *Muelles.* Las [citas](../scripts/distribucion_planta/comprobar_jornada_muelles.py)
   se cuentan desde la apertura, así que su cálculo no cambia. Los camiones
   entran desde el domingo a las 22 h, según el
-  [horario adoptado](distribucion-planta.md#jornada-punta-del-frente-oeste-u-45-com).
+  [horario adoptado](distribucion-planta.md#jornada-punta-del-frente-oeste).
 - *Vestuarios, comedor y recepción.* Los relevos siguen a las 6, 14 y 22 h y los
   servicios diurnos, de lunes a viernes. En la apertura no hay turno saliente ni
   en el cierre entrante, de modo que no aparece una punta nueva.
@@ -696,14 +696,14 @@ sin puesto productivo fijo, que puede sustituir a operarios y atender paradas.
 Su función carece de autoridad disciplinaria. Es el primero en acudir a un aviso de
 parada ([The Systems Thinker](https://thesystemsthinker.com/wp-content/uploads/pdfs/210105pk.pdf)).
 Cuatro equipos, unas 20 personas, dependen de un
-[jefe de grupo](https://www.lean.org/lexicon-terms/group-leader/). Por tanto, el reparto de U-45
+[jefe de grupo](https://www.lean.org/lexicon-terms/group-leader/). Por tanto, el reparto
 por cada diez personas es una hipótesis para comparar con la división física.
 
 El [XX Convenio de SEAT, arts. 94 y 106](https://www.boe.es/buscar/doc.php?id=BOE-A-2022-15862)
 distingue entre operarios, portavoz y supervisor. Ajusta el tamaño del equipo
 a las tareas y contabiliza el tiempo que dedica el portavoz a su función.
 Los [relevos para mantener la instalación en marcha](#descanso-y-rotación-dentro-del-turno)
-se acuerdan por separado. Asignar esa cobertura al supervisor de U-45
+se acuerdan por separado. Asignar esa cobertura al supervisor
 exigiría identificar quién atiende los avisos mientras ocupa la máquina.
 
 Los convenios españoles que sí acotan el tamaño del grupo describen otra
@@ -713,7 +713,7 @@ un supervisor. En [Renault España, art. 52.K](https://www.boe.es/diario_boe/txt
 realiza trabajo manual y dirige de 3 a 8 personas. El
 [XV Convenio de Stellantis Zaragoza, art. 45, p. 41 del PDF](https://www.stellantis.com/content/dam/stellantis-corporate/public-disclosures/es/saragoza/15_Convenio_Colectivo_2023-2027_VDEF_NUEVO_ART_45.pdf)
 prevé que la pausa la cubra el pausero o quien releva dentro del equipo.
-En U-45 se mantiene el relevo específico mientras se compara la supervisión
+Se mantiene el relevo específico mientras se compara la supervisión
 dedicada. Aplicar una jefatura productiva exigiría medir qué parte del ciclo
 queda libre para dirigir al equipo.
 
@@ -726,9 +726,9 @@ atiende cada aviso abierto.
 
 Durante la pausa del coordinador, el relevista de utillaje y coordinación
 asume esa autoridad tras la entrega. La sustitución recíproca del
-[cuadrante de partida](../scripts/plantilla/cuadrante_anual_u45.py)
+[cuadrante de partida](../scripts/plantilla/cuadrante_anual.py)
 y el líder de célula previsto en la
-[matriz de polivalencia](../scripts/plantilla/programacion_turnos_u45.py)
+[matriz de polivalencia](../scripts/plantilla/programacion_turnos.py)
 no aportan dos reservas adicionales. Si falta el titular y su sustituto ya
 dirige el turno, hace falta otra persona habilitada y libre para relevarlo.
 
@@ -743,9 +743,9 @@ Calidad conserva la decisión sobre la liberación del lote.
 
 Se mantienen separadas las zonas de cigüeñal y la recepción de aluminio
 (véase la [polivalencia ampliada](#polivalencia-ampliada-descartada)). El
-[cálculo de relevistas](../scripts/plantilla/dimensionar_relevistas_u45.py)
+[cálculo de relevistas](../scripts/plantilla/dimensionar_relevistas.py)
 guarda los dos escenarios en
-`data/fabricacion/resultados/relevistas-pausa-u45.json`. La referencia
+`data/fabricacion/resultados/relevistas-pausa.json`. La referencia
 `#/zonas_separadas/totales` da los relevistas por turno que se suman a los
 titulares, con las tres pausas de la
 [sección anterior](#descanso-y-rotación-dentro-del-turno) y la reserva del
@@ -770,7 +770,7 @@ adicional en `nomina_reserva_ausencias/personas_nomina`.
   retráctiles son tripuladas.
 
 **Cobertura de manutención en los tres turnos.** En la salida del
-[cálculo por alternativa](../scripts/plantilla/costes_manutencion_u45.py),
+[cálculo por alternativa](../scripts/plantilla/costes_manutencion.py),
 `casos/<alternativa>/grupos` identifica la secuencia de pausas y los
 cuadrantes de relevistas y la nómina.
 
@@ -782,7 +782,7 @@ cuadrantes de relevistas y la nómina.
 La segunda fila solo se añade si se tripulan las retráctiles. Un relevista
 puede cubrir como máximo tres titulares y la franja de 344 min no admite cuatro (416 min), por lo que el relevo de
 almacén exige dos relevistas por turno; el recorrido entre ENT y PT se mide en
-`relevistas-pausa-u45.json#/relevo_almacenes` y cabe en el tiempo reservado,
+`relevistas-pausa.json#/relevo_almacenes` y cabe en el tiempo reservado,
 de modo que se comparte. El relevo de muelles exige habilitación para contrapesada
 y el de almacén para retráctil en altura. Los puestos
 1 y 2 corresponden a ENT y los puestos 3 y 4 a PT. El redondeo puede absorber
@@ -851,8 +851,8 @@ los grupos tienen turnos con hueco en las réplicas, sobre todo culata y lavado
 propias bajas. En esos turnos hay que retrasar pausas y no se cumple la
 cobertura continua.
 
-**Quién más puede cubrir.** El [ensayo de huecos](../scripts/plantilla/cubrir_huecos_relevistas_u45.py)
-(`huecos-relevistas-u45.json`) fija como objetivo, hipótesis de estudio, que
+**Quién más puede cubrir.** El [ensayo de huecos](../scripts/plantilla/cubrir_huecos_relevistas.py)
+(`huecos-relevistas.json`) fija como objetivo, hipótesis de estudio, que
 ningún grupo tenga hueco en más del 5 % de los turnos. Se contrastan también el
 10 % y el 1 %. Con las mismas réplicas se compara:
 
@@ -879,34 +879,33 @@ conjunta y retira de una en una), no un mínimo global demostrado. La propuesta
 
 En el ensayo conjunto vigente (`4+3`, recorridos enteros y competencia térmica),
 las cesiones entre zonas y los huecos de relevista en los grupos implicados están
-en `personal-ciguenal-u45.json#/bajas_y_relevos/4+3` y en
+en `personal-ciguenal.json#/bajas_y_relevos/4+3` y en
 `cesion_con_hueco_en_grupo_implicado_pct` (`#/base/totales` y
-`#/ausencias_fuera_del_modelo/referencia` de `huecos-relevistas-u45.json`).
+`#/ausencias_fuera_del_modelo/referencia` de `huecos-relevistas.json`).
 
 El [contraste de capacidad y plazo](criterio-modelado-evaluacion.md#cobertura-continua-y-alcance-de-la-comparación)
 cubre el taller con las bajas de producción y mantenimiento. El coste
 adicional figura en `totales/incremento_coste_anual_reserva_eur`, con el
 [encuadre central de 2026](../scripts/fabricacion/calcular_costes_laboral.py),
-y se incorpora una sola vez al [cierre P08](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000).
+y se incorpora una sola vez al [cierre P08](costes-fabricacion.md#cierre-conjunto-para-v300000).
 Como contraste, `alternativa_2x20` recoge dos pausas de 20 minutos: caben
 cuatro titulares por relevista, pero pasa más tiempo entre pausas.
 
-La [simulación de cobertura por turno](../scripts/plantilla/simular_cobertura_turno_u45.py)
+La [simulación de cobertura por turno](../scripts/plantilla/simular_cobertura_turno.py)
 usa el régimen `10+20+10` (`40 min/turno`) y cobertura continua en
 `/mantenimiento` (con los `2` relevistas de P02), y propaga las reglas de
 `/reglas_turno` a `validacion-sup08.json`, `dimensionado-plantilla.json` y al
 reparto informativo de `costes-consolidados-v300000.json`. `/simulaciones_directos`,
 `/ausencias_y_sustituciones` y `/recorridos` del mismo JSON usan ocho oleadas de
-pausa de `20 min`, que no rigen. El motor productivo (`piloto_integrado_u45.py` y
-`medir_cola_ocupacion_u45.py`) ejecuta cobertura continua, y el campo
+pausa de `20 min`, que no rigen. El motor productivo ejecuta cobertura continua, y el campo
 `/reglas_turno/regimen_pausas` distingue ambos alcances por sección.
 
 #### Ausencias fuera del sorteo independiente
 
-El sorteo (`programacion_turnos_u45.Ausencias`) admite bajas largas y un
+El sorteo (`programacion_turnos.Ausencias`) admite bajas largas y un
 episodio de causa común. No hay datos de duración ni de magnitud, así que
 son sensibilidades de estudio sobre las mismas 100 réplicas, con la reserva
-mixta propuesta (`huecos-relevistas-u45.json#/ausencias_fuera_del_modelo`):
+mixta propuesta (`huecos-relevistas.json#/ausencias_fuera_del_modelo`):
 
 - **Bajas largas.** La IT es el 82,9 % de las horas de ausencia ampliada del
   ETCL (113,4 de 136,8 h por persona;
@@ -921,10 +920,10 @@ mixta propuesta (`huecos-relevistas-u45.json#/ausencias_fuera_del_modelo`):
   da los turnos con algún puesto sin cubrir (`#/referencia/servicios_bloqueados_pct`).
   Como cota superior sin dato del efecto real, se supone que cada turno bloqueado
   para la producción 8 h y se compara con el margen de la campaña
-  (`fiabilidad-plazo-cobertura-continua-u45.json#/bloque_a_nominal_59`). Se queda
+  (`fiabilidad-plazo-cobertura-continua.json#/bloque_a_nominal_59`). Se queda
   en una cota: acoplar estos roles al caudal exige modelar su efecto.
 
-Plazo (`plazo-ausencias-u45.json#/casos`, [script](../scripts/simulacion/ensayar_plazo_ausencias_u45.py)):
+Plazo (`plazo-ausencias.json#/casos`, [script](../scripts/simulacion/ensayar_plazo_ausencias.py)):
 tres semillas y el 70 % mecánico del
 [corte anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos),
 con bajas largas y con episodios de causa común. Todas las trayectorias liberan
@@ -956,11 +955,10 @@ de cigüeñal. Ahorra coste y los recorridos cabrían en lo reservado
 
 ## Integración especificada y ensayo controlado
 
-`/integracion_motor_productivo` está integrado tanto en [`MotorPersonal`](../scripts/simulacion/simulacion_estocastica/personal_planta.py)
-como en [`MotorEstocastico`](../scripts/simulacion/simulacion_estocastica/motor.py)
-y [campana.py](../scripts/simulacion/simulacion_estocastica/campana.py) (quedan
-fuera relevos individuales, desplazamientos físicos generales y cola de
-`SUP-03`), bajo cuatro reglas contractuales:
+`/integracion_motor_productivo` está integrado en el [motor](../src/simulador/motor.py).
+[campana.py](../scripts/simulacion/simulacion_estocastica/campana.py) lo usa sin relevos
+individuales, desplazamientos físicos generales ni cola de `SUP-03`. Se aplican cuatro
+reglas contractuales:
 
 1. Descomponer cada suboperación en fases ordenadas y conciliarlas con ciclo y
    preparaciones sin duplicar `proceso_s`.
@@ -980,9 +978,9 @@ entradas.
 
 `H-RES-01` (`116` puestos instalados) reproduce el determinista de `540` entradas
 sin esperas ni WIP final
-(`data/fabricacion/resultados/cobertura-plantilla.json#/contraste`). En
-[`MotorPersonal`](../scripts/simulacion/simulacion_estocastica/personal_planta.py),
-cuando las fases concilian con el ciclo, la persona queda libre en automático.
+(`data/fabricacion/resultados/cobertura-plantilla.json#/contraste`). En el
+[motor](../src/simulador/motor.py), cuando las fases concilian con el ciclo, la
+persona queda libre en automático.
 
 ### Contraste con las fases del catálogo
 
@@ -997,13 +995,13 @@ En `540` entradas (`contraste-personal-estocastico.json#/diseno_s2` y
 comparan en nominal, `S2` (variabilidad de ciclo; semiamplitud objetivo `5 %`) y
 `S3` (parada de culata, liberando al operario al fallar).
 
-#### Contraste continuo de 18.000 entradas por familia en `U-45-COM`
+#### Contraste continuo de 18.000 entradas por familia
 
-Ampliando la [campaña larga](criterio-modelado-evaluacion.md#campaña-larga-continua-de-18000-entradas-por-familia-en-u-45-com)
+Ampliando la [campaña larga](criterio-modelado-evaluacion.md#campaña-larga-continua-de-18000-entradas-por-familia)
 con fases de atención y cobertura continua (`contraste-personal-estocastico-largo.json#/escenarios`;
 `--modo largo` en [contrastar_personal_estocastico.py](../scripts/plantilla/contrastar_personal_estocastico.py)),
 se miden el caudal del segundo ciclo y la estancia añadida en culata de
-`dedicado_86` y `polivalente_73`. El [ensayo por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
+`dedicado_86` y `polivalente_73`. El [ensayo por turno](#cobertura-real-por-turno)
 evalúa aparte los directos con pausas y desplazamientos.
 
 ### Ensayos de servicios y límites del cierre
@@ -1012,25 +1010,24 @@ En la [cobertura conservadora](../scripts/plantilla/dimensionar_cobertura.py),
 `H-MANT-01` (dos fallos solapados) y `H-TRANS-01` (ráfagas de `4` piezas, demanda
 congelada, servicios de `30`, `60` y `120 s`) dan cotas aisladas de mantenedores y
 pares de traslado (`cobertura-plantilla.json`) que no se suman a la plantilla
-operativa. La [cobertura por turno](#cobertura-real-por-turno-sobre-u-45-comercial)
+operativa. La [cobertura por turno](#cobertura-real-por-turno)
 alimenta la [validación de SUP-08](distribucion-planta.md#validación-de-aforos-aparatos-y-relevo-de-sup-08)
 y el [aparcamiento](../specs/especificacion-parcela.md#implantación-exterior).
 
 ## Reproducción
 
 El cuadrante necesita el coste laboral, la validación de `SUP-08` y las
-dotaciones del [ensayo de bajas](../scripts/simulacion/ensayar_ausencias_u45.py).
+dotaciones del [ensayo de bajas](../scripts/simulacion/ensayar_ausencias.py).
 Este último se repite al cambiar la capacidad o el reparto. Desde la raíz, regenerar el catálogo antes de los contrastes de fases y
 ejecutar el contraste determinista antes del estocástico (`python -m
-simulacion_estocastica.campana` y `python -m simulacion_estocastica` para la
-campaña base y la demo sintética):
+simulacion_estocastica.campana` para la campaña base):
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_conductores_residuales.py
-.\scripts\uv.ps1 run --locked python scripts/plantilla/simular_cobertura_turno_u45.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/simular_cobertura_turno.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_plantilla.py
-.\scripts\uv.ps1 run --locked python scripts/plantilla/cuadrante_anual_u45.py
-.\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_relevistas_u45.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/cuadrante_anual.py
+.\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_relevistas.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/dimensionar_cobertura.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/catalogar_fases_atencion.py
 .\scripts\uv.ps1 run --locked python scripts/plantilla/contrastar_fases_atencion.py

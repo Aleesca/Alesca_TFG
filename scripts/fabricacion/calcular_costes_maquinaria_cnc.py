@@ -6,6 +6,7 @@ from math import hypot
 from pathlib import Path
 
 import almacen_datos as datos
+import distribucion_elegida
 
 ROOT = Path(__file__).resolve().parents[2]
 ENCAJE_COMERCIAL = ROOT / "data/distribucion-planta/resultados/encaje-comercial.json"
@@ -44,7 +45,7 @@ def _leer_entradas() -> dict:
     enc = datos.load(ENCAJE_COMERCIAL)
     rend = datos.load(RENDIMIENTO)
     dim = datos.load(DIMENSIONADO)
-    elementos = enc["layouts"]["U-45"]["layout"]["elementos"]
+    elementos = distribucion_elegida.cargar(enc)["layout"]["elementos"]
 
     def _contar(cid: str) -> tuple[int, float]:
         sel = [el for el in elementos if el.get("canonical_id") == cid]
@@ -59,7 +60,7 @@ def _leer_entradas() -> dict:
     u_vmc = u_bruto + u_a + u_cierres + u_tap
 
     return {
-        "recuento_u45": {
+        "recuento_puestos": {
             "cul_01_bruto": u_bruto,
             "cul_01_a": u_a,
             "cul_01_cierres": u_cierres,
@@ -68,8 +69,8 @@ def _leer_entradas() -> dict:
             "op_20_1_activa": u_op20,
             "op_20_res_reserva": u_op20_res,
             "total_maquinas_compradas_4_2a": u_vmc + u_op20 + u_op20_res,
-            "superficie_plaza_vmc_u45_m2": round((s_bruto + s_a + s_cierres + s_tap) / u_vmc, 2),
-            "superficie_plaza_op20_u45_m2": round(s_op20, 2),
+            "superficie_plaza_vmc_m2": round((s_bruto + s_a + s_cierres + s_tap) / u_vmc, 2),
+            "superficie_plaza_op20_m2": round(s_op20, 2),
         },
         "programa": {
             "escenario": "V300000",
@@ -91,7 +92,7 @@ def _vmc_con_husillo_12000(r: dict) -> int:
 
 
 def _calcular_complementos(e: dict, base: dict) -> dict:
-    r = e["recuento_u45"]
+    r = e["recuento_puestos"]
     cambio = BCE_EUR_USD["2026-12-07"]
     n_ejes = r["cul_01_a"] + r["cul_01_cierres"]
     n_vmc = r["cul_01_total"] + r["tap_01"]
@@ -313,7 +314,7 @@ def _calcular_complementos(e: dict, base: dict) -> dict:
 
 
 def _evaluar_flota(e: dict, coef: Fraction) -> dict:
-    r, buenas = e["recuento_u45"], e["programa"]["buenas_por_familia"]
+    r, buenas = e["recuento_puestos"], e["programa"]["buenas_por_familia"]
     n_op20 = r["op_20_1_activa"] + r["op_20_res_reserva"]
 
     def _linea(nombre: str, modelo: str, uds: int, unit: float) -> dict:
@@ -397,7 +398,7 @@ def calcular_modelo(e: dict) -> dict:
 
 
 def calcular_censo_electrico(e: dict) -> dict:
-    r = e["recuento_u45"]
+    r = e["recuento_puestos"]
     energia_nula = {k: None for k in CAMPOS_ENERGIA_PENDIENTES}
     aire_st30l = {"caudal_l_min": 113.0, "presion_bar": 6.9, "presion_min_bar": 5.5}
 

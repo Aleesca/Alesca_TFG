@@ -26,8 +26,8 @@ def main() -> None:
             "escenarios_sensibilidad_vdi3423": [0.996, 0.980, 0.950],
             "calidad_eta_vigente": 1.0 - 164.0 / 17441.0,
             "entradas_anuales_por_familia": 303461,
-            "estrategia_parque_u45": (
-                "Parque comercial U-45-COM validado por VDI 3423 (A_T = 99,6 % base, "
+            "estrategia_parque": (
+                "Parque comercial validado por VDI 3423 (A_T = 99,6 % base, "
                 "sensibilidad 98,0 % ZF y 95,0 % estrés) y DES en reloj nominal "
                 "(66,908104 s/entrada): 116 puestos base (45 CUL-01, 4 CUL-03, 5 TAP-01 E1 ATC, "
                 "1 OP-20, 3 OP-60/110, 4 OP-90, 2 OP-130) más reserva condicional OP-95 y "

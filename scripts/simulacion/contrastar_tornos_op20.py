@@ -12,8 +12,7 @@ import contrastar_continuidad_fabricacion as continuidad
 import simulacion_determinista.simulacion_determinista as det
 from contrastar_disponibilidad_estocastica import TAKT_NOMINAL_ENTRADAS_S
 from simulacion_estocastica.campana import fallo_centro_culata
-from simulacion_estocastica.escenarios import FalloExplicito, Politica
-from simulacion_estocastica.motor import MotorEstocastico
+from simulador.motor import FalloExplicito, Politica, simular
 
 ROOT = continuidad.ROOT
 DESTINO = "data/fabricacion/resultados/contraste-tornos-op20.json"
@@ -48,21 +47,20 @@ def calcular():
     def correr(tornos, fallo):
         parque_local = dict(parque)
         parque_local["torno_pistas_OP20"] = tornos
-        resultado = MotorEstocastico(
+        resultado = simular(
             rutas,
             parque_local,
-            None,
-            Politica(fallos=(fallo,) if fallo else ()),
+            llegadas,
+            politica=Politica(fallos=(fallo,) if fallo else ()),
             traslados={},
             dotacion=dotacion,
             fases=fases,
             grupo_por_recurso=grupos,
             registrar_traza=False,
-        ).correr(llegadas)
-        base = resultado.base
-        if base.en_curso or base.terminadas != dict.fromkeys(det.FAMILIAS, piezas):
+        )
+        if resultado.en_curso or resultado.terminadas != dict.fromkeys(det.FAMILIAS, piezas):
             raise RuntimeError("La corrida no cierra el balance de piezas")
-        return continuidad.fines_de(base.intervalos, "CIG")
+        return continuidad.fines_de(resultado.intervalos, "CIG")
 
     fallo = FalloExplicito("torno_pistas_OP20", 0, origen, duracion)
     comparacion = {}

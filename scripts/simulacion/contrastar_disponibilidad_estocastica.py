@@ -20,7 +20,6 @@ import statistics
 import time
 import tracemalloc
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
 from decimal import ROUND_CEILING, Decimal
 from functools import partial
 from itertools import accumulate
@@ -29,14 +28,7 @@ from pathlib import Path
 import almacen_datos as datos
 from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.campana import PIEZAS_POR_FAMILIA, SEMILLA
-from simulacion_estocastica.escenarios import (
-    LIMITE_EVENTOS_DEFECTO,
-    MAX_FALLOS_CAMPANA_LARGA,
-    RELOJ_OPERATIVO,
-    FalloExplicito,
-    LeyFallo,
-    Politica,
-)
+from simulacion_estocastica.escenarios import MAX_FALLOS_CAMPANA_LARGA
 from simulacion_estocastica.experimentos import ejecutar
 from simulacion_estocastica.resultados import deficit_maximo, estimar, fines_de
 from simulacion_estocastica.ventanas import (
@@ -48,6 +40,14 @@ from simulacion_estocastica.ventanas import (
     cortes_campana,
     percentil,
     resumir_replica_ventanas,
+)
+from simulador import planta
+from simulador.motor import (
+    LIMITE_EVENTOS_DEFECTO,
+    RELOJ_OPERATIVO,
+    FalloExplicito,
+    LeyFallo,
+    Politica,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -141,50 +141,16 @@ def parque_estatico_maquinas(caso: dict, disponibilidad_maquina: float) -> dict[
     return parque
 
 
-def rutas_comerciales_dedicadas(caso: dict) -> dict[str, tuple]:
-    """Construye las rutas comerciales con bahías dedicadas en CUL-01 y TAP-01 E1 (ATC)."""
-    rutas = dict(caso["rutas"])
-    cul_ruta = list(rutas["CUL"])
-    cul_ruta[1] = replace(cul_ruta[1], recurso="CUL-01-BRUTO")
-    cul_ruta[2] = replace(cul_ruta[2], recurso="CUL-01-A")
-    cul_ruta[3] = replace(cul_ruta[3], recurso="CUL-01-CIERRES")
-    rutas["CUL"] = tuple(cul_ruta)
-
-    tapa = datos.load(ROOT / det.TAP)
-    esc_e1 = next(
-        item
-        for item in tapa["comparativa_escenarios_TAP_01"]
-        if item["escenario"] == 1
-    )
-    tap_ruta = list(rutas["TAP"])
-    sub_tap01 = replace(tap_ruta[1].suboperaciones[0], proceso_s=esc_e1["ciclo_s"])
-    tap_ruta[1] = replace(tap_ruta[1], suboperaciones=(sub_tap01,))
-    rutas["TAP"] = tuple(tap_ruta)
-    return rutas
-
-
 def parques_comerciales_dedicados(caso: dict) -> dict[str, dict[str, int]]:
-    """Define la matriz de parques dedicados: U-45-COM y sensibilidades."""
-    u45 = {
-        **{k: v for k, v in caso["parque"].items() if k != "centro_culata"},
-        "metrologia_culata": 12,
-        "CUL-01-BRUTO": 8,
-        "CUL-01-A": 19,
-        "CUL-01-CIERRES": 18,
-        "lavadora_culata": 4,
-        "centro_tapa": 5,
-        "torno_pistas_OP20": 1,
-        "centro_taladrado_OP60_110": 3,
-        "rectificadora_cbn_OP90": 4,
-        "equilibradora_OP130": 2,
-    }
+    """Define la matriz de parques dedicados: el instalado y sus sensibilidades."""
+    instalado = planta.parque_instalado(caso)
     return {
-        "U45_COM": u45,
-        "U45_COM_OP20_2": {**u45, "torno_pistas_OP20": 2},
-        "U45_COM_TAP01_6": {**u45, "centro_tapa": 6},
-        "U44_COM_CULA_18": {**u45, "CUL-01-A": 18},
+        "U45_COM": instalado,
+        "U45_COM_OP20_2": {**instalado, "torno_pistas_OP20": 2},
+        "U45_COM_TAP01_6": {**instalado, "centro_tapa": 6},
+        "U44_COM_CULA_18": {**instalado, "CUL-01-A": 18},
         "U42_compacto": {
-            **u45,
+            **instalado,
             "CUL-01-BRUTO": 7,
             "CUL-01-A": 18,
             "CUL-01-CIERRES": 17,
@@ -205,7 +171,7 @@ def _wip_max_buffer(intervalos: dict, familia: str, op_prev: str, op_next: str) 
     return max(accumulate((delta for _, delta in sorted(eventos)), initial=0))
 
 
-def _politica_u45_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
+def _politica_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
     """Construye la política estocástica con LeyFallo operativa solo en máquinas."""
     if esc["mttf_op_s"] is None:
         return Politica(cv_proceso=esc["cv_proceso"], mantenedores=MANTENEDORES)
@@ -327,7 +293,7 @@ def _resumir_corrida(
     ref_makespan_s: float,
 ) -> dict:
     """Calcula métricas de flujo de planta y KPI diagnósticos VDI 3423 / ISO 22400-2."""
-    makespans = [r.base.makespan_s for r in salidas]
+    makespans = [r.makespan_s for r in salidas]
     # Cumplimiento de ritmo: terminar las 540 entradas por familia con retraso <= 5 % del makespan nominal.
     cumple_plazo = sum(t <= ref_makespan_s * 1.05 for t in makespans)
 
@@ -337,7 +303,7 @@ def _resumir_corrida(
         estancias = [
             [
                 max(tramo[2] for tramo in ops) - idx * TAKT_NOMINAL_ENTRADAS_S
-                for (f_id, idx), ops in r.base.intervalos.items()
+                for (f_id, idx), ops in r.intervalos.items()
                 if f_id == fam
             ]
             for r in salidas
@@ -351,7 +317,7 @@ def _resumir_corrida(
                 [sum(p) / t for p, t in zip(estancias, makespans, strict=True)], 3
             ),
             "caudal_medio_pzh": _media(
-                [r.base.terminadas[fam] * 3600.0 / r.base.makespan_s for r in salidas], 3
+                [r.terminadas[fam] * 3600.0 / r.makespan_s for r in salidas], 3
             ),
         }
 
@@ -360,13 +326,13 @@ def _resumir_corrida(
     for recurso, uds in parque.items():
         utilizacion, vdi, iso = [], [], []
         for r in salidas:
-            proceso = r.base.proceso_s[recurso]
-            operativo = proceso + r.base.preparacion_s[recurso]
+            proceso = r.proceso_s[recurso]
+            operativo = proceso + r.preparacion_s[recurso]
             averia = (
                 r.reparacion_por_recurso_s[recurso]
                 + r.espera_mantenimiento_por_recurso_s[recurso]
             )
-            utilizacion.append(operativo / (r.base.makespan_s * uds))
+            utilizacion.append(operativo / (r.makespan_s * uds))
             vdi.append(operativo / (operativo + averia) if operativo + averia > 0 else 1.0)
             iso.append(proceso / (proceso + averia) if proceso + averia > 0 else 1.0)
         estaciones[recurso] = {
@@ -386,7 +352,7 @@ def _resumir_corrida(
         ("WIP-TAP-1", "TAP", "TAP-02", "TAP-03"),
     ):
         picos = [
-            _wip_max_buffer(r.base.intervalos, familia, previa, siguiente) for r in salidas
+            _wip_max_buffer(r.intervalos, familia, previa, siguiente) for r in salidas
         ]
         buffers_wip_max[buffer] = {
             "media_max_piezas": _media(picos, 2),
@@ -431,13 +397,13 @@ def _evaluar_matriz_parques(
                 rutas,
                 parque,
                 llegadas,
-                politica=_politica_u45_disponibilidad(parque, esc),
+                politica=_politica_disponibilidad(parque, esc),
                 semilla=semilla,
                 replicas=esc["replicas"],
                 comprobar=esc["id"] == "R0_nominal",
             )
             if esc["id"] == "R0_nominal":
-                ref_makespan_s = corridas[0].base.makespan_s
+                ref_makespan_s = corridas[0].makespan_s
             escenarios[esc["id"]] = _resumir_corrida(parque, corridas, ref_makespan_s)
         salida[nombre_parque] = {
             "total_puestos": sum(parque.values()),
@@ -467,7 +433,7 @@ def _ensayos_parada_puntual(
             semilla=semilla,
             comprobar=True,
         )
-        return res.base
+        return res
 
     nominales = {
         nombre: correr(nombre)
@@ -540,7 +506,7 @@ def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
         caso["rutas"], parques, llegadas, semilla
     )
 
-    rutas_com = rutas_comerciales_dedicadas(caso)
+    rutas_com = planta.rutas_dedicadas(caso)
     parques_com = parques_comerciales_dedicados(caso)
     resultados_comerciales = _evaluar_matriz_parques(
         rutas_com, parques_com, llegadas, semilla
@@ -560,7 +526,7 @@ def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
         "criterio": (
             "Retirar 0,85 como disponibilidad de máquina, simular sobre reloj nominal de "
             "entradas (66,9081 s/entrada) con LeyFallo en reloj operativo (busy-time, "
-            "VDI 3423) y validar la línea base comercial dedicada U-45-COM (116 puestos, "
+            "VDI 3423) y validar la línea base comercial dedicada (116 puestos, "
             "con CUL-04 manual=12 y TAP-01 E1) frente a sus sensibilidades."
         ),
         "parametros_comunes": {
@@ -619,14 +585,14 @@ def ejecutar_contraste_largo(
     *,
     procesos: int = 1,
 ) -> dict:
-    """Ejecuta la campaña larga de 18.000 entradas/familia sobre U-45-COM (sin personal)."""
+    """Ejecuta la campaña larga de 18.000 entradas/familia (sin personal)."""
     caso = det.construir_referencia()
-    rutas_com = rutas_comerciales_dedicadas(caso)
-    u45 = parques_comerciales_dedicados(caso)["U45_COM"]
+    rutas_com = planta.rutas_dedicadas(caso)
+    instalado = planta.parque_instalado(caso)
     llegadas, cortes_idx, cortes_s = programa_largo(piezas_por_familia)
 
     # Comprobación exacta de R0 frente al motor determinista con las mismas entradas.
-    det_r0 = det.simular(rutas_com, u45, llegadas, comprobar=False)
+    det_r0 = det.simular(rutas_com, instalado, llegadas, comprobar=False)
 
     escenarios_out = {}
     for esc in ESCENARIOS_DISPONIBILIDAD:
@@ -634,9 +600,9 @@ def ejecutar_contraste_largo(
         correr = partial(
             correr_replicas_largas,
             rutas_com,
-            u45,
+            instalado,
             llegadas,
-            _politica_u45_disponibilidad(u45, esc),
+            _politica_disponibilidad(instalado, esc),
             semilla,
             procesos=procesos,
             medir_memoria=esc_id in ("R0_nominal", "A950_estres"),
@@ -702,14 +668,14 @@ def ejecutar_contraste_largo(
         "estado": "contraste_estocastico_disponibilidad_campana_larga_18000",
         "alcance": (
             "Campaña Monte Carlo continua de 18.000 entradas por familia (54.000 totales, "
-            "334,54 h de llegadas sobre reloj continuo de apertura) para U-45-COM (116 puestos "
+            "334,54 h de llegadas sobre reloj continuo de apertura) para el parque instalado (116 puestos "
             "base) sin contención de personal directo, con tres mantenedores y LeyFallo en "
             "reloj operativo (preempt-resume). Quedan fuera turnos/relevos, manutención física, "
             "simulación anual y montaje de motor."
         ),
         "parque_nombre": "U45_COM",
-        "total_puestos": sum(u45.values()),
-        "parque": u45,
+        "total_puestos": sum(instalado.values()),
+        "parque": instalado,
         "parametros_comunes": {
             "piezas_por_familia": piezas_por_familia,
             "piezas_totales": piezas_por_familia * len(det.FAMILIAS),

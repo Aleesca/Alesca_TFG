@@ -1,4 +1,4 @@
-"""Comprobaciones digitales de cierre de compatibilidad de fabricación (V300000, U-45 comercial).
+"""Comprobaciones digitales de cierre de compatibilidad de fabricación (V300000).
 
 Son envolventes geométricas y márgenes de tiempo de estudio. No sustituyen
 CAM, útiles constructivos ni ensayos.
@@ -55,7 +55,7 @@ MONTAJE_CULATA = ROOT / "data/cad/estudio/cul-01-3-indexado.f3d"
 CIGUENAL = ROOT / "data/cad/Ciguenal.step"
 PREFORMA_CIGUENAL = ROOT / "data/cad/estudio/preforma-ciguenal-reservas-axiales.step"
 BALANCE_TAPA = ROOT / "data/fabricacion/resultados/balance-tapa.json"
-CIERRE_CAPACIDAD = ROOT / "data/fabricacion/resultados/cierre-capacidad-u45.json"
+CIERRE_CAPACIDAD = ROOT / "data/fabricacion/resultados/cierre-capacidad.json"
 MECANICA_TAPA = ROOT / "data/fabricacion/resultados/mecanica-tapa.json"
 AMARRE_TAPA = ROOT / "data/fabricacion/amarres-tapa-culata-2026-11-07.json"
 GALERIAS = (
