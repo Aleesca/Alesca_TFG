@@ -243,6 +243,8 @@ class Opciones:
     asignacion_fija: Mapping[str, int] = field(default_factory=dict)
     # Cierre en el que la planta se vacía y no admite piezas.
     pausa_calendario: tuple[float, float] | None = None
+    # La admisión para con esta antelación para que la planta cierre ya vacía.
+    antelacion_cierre_s: float = 0.0
     # Cortes ``(inicio_s, duracion_s, desplaza)`` por familia, ordenados por inicio.
     interrupcion_suministro: Mapping[str, Sequence[tuple]] | None = None
 
@@ -300,6 +302,7 @@ _DE_TURNOS = (
     "bajas_turnos",
     "asignacion_fija",
     "pausa_calendario",
+    "antelacion_cierre_s",
     "interrupcion_suministro",
     "tecnicos",
     "desplazamiento_mantenedor_s",
@@ -466,13 +469,19 @@ def aplicar_pausa(instante, pausa):
     return instante
 
 
+def pausa_admision(pausa, antelacion_s):
+    """Intervalo sin admisión: el de cierre, adelantado para vaciar antes la planta."""
+    return pausa and (max(0.0, pausa[0] - antelacion_s), pausa[1])
+
+
 def _instantes(llegada, o: Opciones):
     """Instante de cada entrada, con los cortes de suministro y después la pausa."""
     cortes = (o.interrupcion_suministro or {}).get(llegada.familia, ())
+    pausa = pausa_admision(o.pausa_calendario, o.antelacion_cierre_s)
     return [
         aplicar_pausa(
             instante_con_cortes(llegada.inicio_s + i * llegada.intervalo_s, cortes),
-            o.pausa_calendario,
+            pausa,
         )
         for i in range(llegada.piezas)
     ]
@@ -991,10 +1000,13 @@ class _Caso:
     def _calendario(self) -> list:
         """Turnos, pausa, técnicos, preventivo, bajas y paradas fijadas."""
         o = self.o
+        cierre_s, reapertura_s = o.pausa_calendario or (math.nan, math.nan)
         datos = [
             o.turno_s,
             o.solape_relevo_s,
-            *(o.pausa_calendario or (math.nan, math.nan)),
+            cierre_s - o.antelacion_cierre_s,
+            cierre_s,
+            reapertura_s,
             bool(o.tecnicos),
             self._flujo(o.rng_mantenimiento, "random"),
             o.reparto_mecanico,

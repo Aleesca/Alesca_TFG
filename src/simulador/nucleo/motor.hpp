@@ -593,7 +593,8 @@ private:
     bool ultima_carga_parcial = false;
     double duracion_recarga = 0.0;
     double turno_s = 0.0, solape_s = 0.0;
-    double pausa_inicio = NADA, pausa_fin = NADA;
+    // La admisión para en ``pausa_inicio`` y la planta cierra en ``cierre_inicio``.
+    double pausa_inicio = NADA, cierre_inicio = NADA, pausa_fin = NADA;
     vector<Turno> turnos;
     vector<double> aperturas;
     vector<ParadaFijada> paradas_fijadas;

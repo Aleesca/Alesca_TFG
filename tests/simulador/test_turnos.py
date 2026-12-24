@@ -19,6 +19,21 @@ def test_pausa_y_fin_de_serie_cierran_el_lote_que_ya_estaba_en_formacion():
     assert fines(res) == [11, 11, 31, 101, 101, 111]
 
 
+def test_la_admision_para_antes_del_cierre_para_que_la_planta_cierre_vacia():
+    res = simular_turnos(
+        {"CUL": (paso("a", 25, 2),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 8, 10)],
+        ventana=(0, 300),
+        pausa_calendario=(70, 200),
+        antelacion_cierre_s=30,
+        permitir_ultima_carga_parcial=True,
+    )
+    # Entran cuatro piezas hasta t=30. La quinta, prevista a los 40 s, espera a la reapertura.
+    assert res.fin_vaciado_pausa_s == 60
+    assert fines(res) == [35, 35, 60, 60, 235, 235, 260, 260]
+
+
 def test_relevo_conserva_la_fase_activa_y_la_dotacion():
     res = simular_turnos(
         {"CUL": (paso("m", 10),)},

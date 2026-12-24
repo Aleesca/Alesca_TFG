@@ -53,12 +53,12 @@ void Motor::activar() {
 }
 
 bool Motor::en_cierre(double instante) const {
-    return pausa_inicio <= instante && instante < pausa_fin;
+    return cierre_inicio <= instante && instante < pausa_fin;
 }
 
-// Al empezar o acabar la pausa rehace las familias en vaciado y sus esperas.
+// Al empezar o acabar la pausa de admisión rehace las familias en vaciado y sus esperas.
 void Motor::revisar_pausa() {
-    if (en_cierre(ahora) == en_pausa) return;
+    if ((pausa_inicio <= ahora && ahora < pausa_fin) == en_pausa) return;
     por_clasificar = true;
     en_pausa = !en_pausa;
     if (en_pausa) cerrar_agrupaciones();
@@ -101,7 +101,7 @@ void Motor::abrir() {
 // Conserva el trabajo en curso y limita las nuevas asignaciones del turno.
 void Motor::aplicar_bajas(double comienzo) {
     if (en_cierre(comienzo)) return;  // La última dotación termina el vaciado.
-    const double reloj = comienzo >= pausa_fin ? comienzo - (pausa_fin - pausa_inicio) : comienzo;
+    const double reloj = comienzo >= pausa_fin ? comienzo - (pausa_fin - cierre_inicio) : comienzo;
     const size_t turno = static_cast<size_t>(cociente(reloj, turno_s));
     if (turno >= turnos.size()) return;  // Fuera de plazo solo se vacía con el último turno.
     const Turno& t = turnos[turno];

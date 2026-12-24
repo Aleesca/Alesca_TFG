@@ -220,6 +220,7 @@ void Motor::leer_calendario(Lector& c) {
     turno_s = c.real();
     solape_s = c.real();
     pausa_inicio = c.real();
+    cierre_inicio = c.real();
     pausa_fin = c.real();
     con_cobertura = c.logico();
     flujo_mantenimiento = c.entero();
