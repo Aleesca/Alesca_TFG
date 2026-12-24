@@ -19,7 +19,7 @@ import bisect
 import math
 import time
 from concurrent.futures import ProcessPoolExecutor
-from functools import partial
+from functools import cache, partial
 
 import numpy as np
 
@@ -275,6 +275,13 @@ def retrasos_descarga(ids=None):
     return salida
 
 
+@cache
+def cupos_preformas():
+    """Piezas que pide el año a cada familia: después no se admiten ni se reponen más."""
+    cupos = ajuste.criterio_riesgo()["cupos_liberadas"]
+    return dict(zip(COLAS, (cupos[f] for f in ajuste.det.FAMILIAS), strict=True))
+
+
 def _pedido(nivel, posicion, carga_max):
     """Bastidores que se autorizan: lo que falta hasta ``nivel``, sin pasar de un camión."""
     return int(max(0, min(nivel - posicion, carga_max)))
@@ -288,7 +295,7 @@ def _descarga_extra(cantidad, minutos=muelles.DESCARGA_IN_MIN):
     return max(0, cantidad - CARGA_DES) / CARGA_DES * minutos * ESTRES.factor_servicio
 
 
-def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, contar_cola=True, adelantar_vacios=False):
+def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, contar_cola=True, adelantar_vacios=False, cupo=None):
     """Sigue los bastidores de una familia minuto a minuto durante el año productivo.
 
     Cada envío repone, hasta ``carga_max`` (``CARGA_MAX`` por omisión), lo que falta para que
@@ -299,6 +306,10 @@ def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, c
     existencia. Sin ``contar_cola`` se pide al ritmo de admisión y una cola larga se suma a
     ``nivel``, como ocurre con los envíos que ya son firmes durante una avería.
 
+    La admisión para al llegar a las ``cupo`` piezas (ver ``cupos_preformas``) y, con ella, los
+    pedidos: se recibe el cupo y la existencia inicial queda para el año siguiente. Sin ``cupo``
+    se admite durante toda la serie.
+
     Cada camión se lleva los vacíos listos sin pasar de los llenos entregados; con ``adelantar_vacios``,
     todos los listos que caben.
     """
@@ -306,6 +317,8 @@ def balance(entregas, cola_h, nivel, aviso_h, *, inicial=None, carga_max=None, c
     n = len(cola_h) * 60
     inicial = nivel if inicial is None else inicial
     admitidos = (np.arange(n) / (60 * PIEZAS / diseno.CADENCIA)).astype(int) + 1
+    if cupo is not None:
+        admitidos = np.minimum(admitidos, math.ceil(cupo / PIEZAS))
     espera = np.repeat(-(-np.asarray(cola_h) // PIEZAS), 60)
     vaciados = admitidos - espera
     consumidos = vaciados if contar_cola else admitidos
@@ -536,7 +549,9 @@ def barrer_cortes(puertas, horas, operacion=retener, *, tras=None):
 
 def _barrido_replica(entregas, cola, niveles, claves):
     """Los cortes pedidos ``(modo, horas)`` en una réplica de muelles."""
-    puertas = preparar_puertas({f: balance(entregas[f], cola[f], niveles[f], AVISO_H) for f in COLAS}, niveles)
+    puertas = preparar_puertas(
+        {f: balance(entregas[f], cola[f], niveles[f], AVISO_H, cupo=cupos_preformas()[f]) for f in COLAS}, niveles
+    )
     return {
         (modo, h): barrer_cortes(puertas, 24, tras=(h, 24))
         if modo == "dos_cortes"
@@ -607,7 +622,9 @@ def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
     cola = colas[critica]
     bases = {
         f: [
-            balance(descargas[ESTRES.id, r, f], cola[f], niveles[f], AVISO_H, carga_max=carga)
+            balance(
+                descargas[ESTRES.id, r, f], cola[f], niveles[f], AVISO_H, carga_max=carga, cupo=cupos_preformas()[f]
+            )
             for r in range(REPLICAS)
         ]
         for f in COLAS
@@ -623,7 +640,14 @@ def reserva_con_carga(descargas, colas, critica, niveles, carga, conjunto):
         for r in range(REPLICAS):
             familias = {}
             for f in COLAS:
-                c = balance(cancelar_entregas(descargas[ESTRES.id, r, f], cortes), cola[f], niveles[f], AVISO_H, carga_max=carga)
+                c = balance(
+                    cancelar_entregas(descargas[ESTRES.id, r, f], cortes),
+                    cola[f],
+                    niveles[f],
+                    AVISO_H,
+                    carga_max=carga,
+                    cupo=cupos_preformas()[f],
+                )
                 familias[f] = c
                 fin = int((cortes[-1][0] * MIN_DIA) + cortes[-1][1] * 60)
                 resultado[f]["liberados_min"].append(int(c["liberados"].min()))
@@ -705,7 +729,14 @@ def averia_maquina_unica(descargas, niveles, huecos, respaldos=None):
             for modo, contar in (("consumo_real", True), ("envios_firmes", False)):
                 filas = [
                     [
-                        balance(descargas[ESTRES.id, r, f], colas[f], niveles[f], AVISO_H, contar_cola=contar)
+                        balance(
+                            descargas[ESTRES.id, r, f],
+                            colas[f],
+                            niveles[f],
+                            AVISO_H,
+                            contar_cola=contar,
+                            cupo=cupos_preformas()[f],
+                        )
                         for f in COLAS
                     ]
                     for r in range(REPLICAS)
@@ -754,7 +785,14 @@ def extremos_conjuntos(descargas, niveles, cola, aviso_h, carga_max=None):
     for esc in muelles.ESCENARIOS:
         for r in range(REPLICAS):
             familias = {
-                f: balance(descargas[esc.id, r, f], cola[f], niveles[f], aviso_h, carga_max=carga_max)
+                f: balance(
+                    descargas[esc.id, r, f],
+                    cola[f],
+                    niveles[f],
+                    aviso_h,
+                    carga_max=carga_max,
+                    cupo=cupos_preformas()[f],
+                )
                 for f in COLAS
             }
             filas.append(
@@ -780,7 +818,9 @@ def analizar(trayectorias, origen=plazo.DESTINO):
     barrido = {
         esc.id: {
             str(aviso + LIBERACION_H): min(
-                int(balance(descargas[esc.id, r, "culata"], cola_culata, nivel, aviso)["liberados"].min())
+                int(balance(
+                    descargas[esc.id, r, "culata"], cola_culata, nivel, aviso, cupo=cupos_preformas()["culata"]
+                )["liberados"].min())
                 for r in range(REPLICAS)
             )
             for aviso in range(45)
@@ -792,7 +832,10 @@ def analizar(trayectorias, origen=plazo.DESTINO):
     for f in COLAS:
         entregas = [descargas[estres, r, f] for r in range(REPLICAS)]
         series = [
-            balance(e, colas[critica][f], niveles[f], AVISO_H, inicial=proteccion)["liberados"] for e in entregas
+            balance(
+                e, colas[critica][f], niveles[f], AVISO_H, inicial=proteccion, cupo=cupos_preformas()[f]
+            )["liberados"]
+            for e in entregas
         ]
         rearranque[f] = {
             "liberados_min": int(min(x.min() for x in series)),
@@ -804,7 +847,11 @@ def analizar(trayectorias, origen=plazo.DESTINO):
     parada = int(ajuste.cierre._calendario_anual()["pausa_calendario_s"][0] / 3600) * 60 - 1
     existencias_al_parar = {
         f: min(
-            int(balance(descargas[esc.id, r, f], colas[critica][f], niveles[f], AVISO_H)["liberados"][parada])
+            int(
+                balance(
+                    descargas[esc.id, r, f], colas[critica][f], niveles[f], AVISO_H, cupo=cupos_preformas()[f]
+                )["liberados"][parada]
+            )
             for esc in muelles.ESCENARIOS
             for r in range(REPLICAS)
         )

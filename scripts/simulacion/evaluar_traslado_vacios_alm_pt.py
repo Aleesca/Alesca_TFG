@@ -83,7 +83,14 @@ def inicios_corte(minutos):
 
 def _balances(entregas, cola, niveles, contar_cola=True):
     return {
-        f: repo.balance(entregas[f], cola[f], niveles[f], repo.AVISO_H, contar_cola=contar_cola)
+        f: repo.balance(
+            entregas[f],
+            cola[f],
+            niveles[f],
+            repo.AVISO_H,
+            contar_cola=contar_cola,
+            cupo=repo.cupos_preformas()[f],
+        )
         for f in repo.COLAS
     }
 

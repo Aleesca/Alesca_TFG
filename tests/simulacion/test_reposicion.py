@@ -25,6 +25,18 @@ def test_el_margen_sigue_cada_pieza_aunque_otras_la_adelanten():
     assert margen == pytest.approx(reposicion.ajuste.HORAS - (2 + 9))
 
 
+def test_la_reposicion_para_al_recibir_el_cupo_de_preformas():
+    cola = np.zeros(DIAS * 24, dtype=int)
+    cupo = 100 * reposicion.PIEZAS
+    entregas = _entregas()
+    año = reposicion.balance(entregas, cola, 215, aviso_h=8, cupo=cupo)
+    # Se arranca con el nivel en existencias: lo pedido es justo el cupo y sobra esa existencia.
+    assert año["cantidades"].sum() == 100
+    assert año["liberados"][-1] == año["llenos"][-1] == 215
+    assert año["consumidos"][-1] == 100
+    assert reposicion.balance(entregas, cola, 215, aviso_h=8)["cantidades"].sum() > 100
+
+
 def test_la_cola_no_se_suma_al_inventario_si_hay_envios_pendientes():
     """Regresión: sumar cola e inventario completo contaba dos veces el mismo bastidor."""
     cola = np.zeros(DIAS * 24, dtype=int)

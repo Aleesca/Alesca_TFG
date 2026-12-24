@@ -37,12 +37,20 @@ def ensayar_replica(entregas, cola, niveles):
     for regla, adelantar in (("hasta_llenar_el_camion", True), ("sin_pasar_de_los_entregados", False)):
         # Los primeros días son el arranque, con todos los bastidores llenos.
         v = np.array([
-            repo.balance(entregas[f], cola[f], niveles[f], repo.AVISO_H, adelantar_vacios=adelantar)["vacios"]
+            repo.balance(
+                entregas[f],
+                cola[f],
+                niveles[f],
+                repo.AVISO_H,
+                adelantar_vacios=adelantar,
+                cupo=repo.cupos_preformas()[f],
+            )["vacios"]
             for f in repo.COLAS
         ])[:, 5 * repo.MIN_DIA :]
         total = v.sum(0)
         suelo[regla] = (int(total.max()), int(v.max()), float((total > op_in.replanteo()["posiciones_vacios"]).sum()) / 60)
-    bases = {f: repo.balance(entregas[f], cola[f], niveles[f], repo.AVISO_H) for f in repo.COLAS}
+    cupos = repo.cupos_preformas()
+    bases = {f: repo.balance(entregas[f], cola[f], niveles[f], repo.AVISO_H, cupo=cupos[f]) for f in repo.COLAS}
     return suelo, repo.barrer_cortes(repo.preparar_puertas(bases, niveles), max(CORTES_H))
 
 
