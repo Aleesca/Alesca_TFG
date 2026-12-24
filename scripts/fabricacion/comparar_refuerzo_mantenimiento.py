@@ -14,7 +14,7 @@ import calcular_aparcamiento_operativo as parking
 import calcular_costes_laboral as laboral
 import cuadrante_anual as cuadrante
 import dimensionar_ajuste_minimo as ajuste
-import validar_plazo_reparto as plazo
+import validar_plazo_cobertura_continua as plazo
 
 DESTINO = "results/costes/comparativa-refuerzo-mantenimiento-v300000.json"
 CADENCIA_ANTECEDENTE = 54.1

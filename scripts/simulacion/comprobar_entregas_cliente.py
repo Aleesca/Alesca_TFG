@@ -34,10 +34,16 @@ ANOS_CON_SERIE = (
 RETRASO_AVERIA_H = 24
 ENTREGAS_CLIENTE = "data/emplazamiento/entregas-cliente-2025.json"
 ENCAJE = "data/distribucion-planta/resultados/encaje-comercial.json"
-SEMILLA = 20263015
 PIEZAS_BASTIDOR = 12
 BUENAS = rechazo.calcular()["buenas_por_familia"]
 NOMBRES = {"CUL": "culata", "TAP": "tapa", "CIG": "cigüeñal"}
+
+
+def peores_semillas(n):
+    """Las ``n`` semillas de la campaña guardada con menos margen, de menor a mayor."""
+    casos = datos.load(FIABILIDAD, pointer="/bloque_a_nominal_59/casos")
+    claves = sorted(casos, key=lambda c: casos[c]["margen_h"])[:n]
+    return tuple(int(c.removesuffix("_bajas").rsplit("_s", 1)[1]) for c in claves)
 
 
 def comprobar_entregas(familia, liberadas_por_hora, citas, eta):
@@ -186,7 +192,7 @@ def calcular():
         serie = serie_retardada(cupos[f], takt, pausa_s, vaciado, retraso_h)
         return comprobar_entregas(f, serie, citas_anuales(f, dias, fabrica, vaciado), eta)
 
-    critico = next(c for clave, c in casos.items() if clave.endswith(f"_s{SEMILLA}_bajas"))
+    critico = min(casos.values(), key=lambda c: c["margen_h"])
     retrasos = {f: retraso_maximo_acotado(critico, cupos[f], takt, pausa_s) for f in NOMBRES}
     inferior = {c: {f: comprobar(f, critico, retrasos[f], dias) for f in NOMBRES} for c, dias in calendarios.items()}
     # Stock que exige la cota inferior de liberadas sobre las liberaciones sin retraso, que acotan la

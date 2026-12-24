@@ -21,7 +21,7 @@ import calcular_costes_mantenimiento as mant_mod
 import calcular_costes_preformas as pref_mod
 import comparar_refuerzo_mantenimiento as comp_mod
 import cuadrante_anual as cuad_mod
-import validar_plazo_reparto as plazo_mod
+import validar_plazo_cobertura_continua as plazo_mod
 
 DESTINO = cons.CARPETA_COSTES / "costes-cierre-plazo-v300000.json"
 FAMILIAS = cons.FAMILIAS
@@ -339,12 +339,12 @@ def _modificaciones_y_partidas_condicionadas(e: dict, casos_sin_bajas: list[dict
             },
             "buffers_culata": {
                 "sin_ampliar_superficie_ni_obra_en_casos_sin_bajas": all(
-                    c["cumple"] and c["cabe_alm_ent"] for c in casos_sin_bajas
+                    c["cumple"] and c["cabe_culata_alm_ent"] for c in casos_sin_bajas
                 ),
                 "capex_eur": None,
                 "eur_ano": None,
                 "casos_sin_bajas_que_caben_alm_ent": [
-                    sum(c["cabe_alm_ent"] for c in casos_sin_bajas), len(casos_sin_bajas)
+                    sum(c["cabe_culata_alm_ent"] for c in casos_sin_bajas), len(casos_sin_bajas)
                 ],
                 "nota": (
                     "Los soportes y cunas añadidos son portapiezas sin tarifa publicada: "
@@ -828,7 +828,7 @@ def calcular_modelo(e: dict) -> dict:
                 "casos": len(con_bajas),
                 "cumplen_plazo": sum(c["cumple"] for c in con_bajas),
                 "peor_margen_h": round(min(c["margen_h"] for c in con_bajas), 2),
-                "caben_alm_ent": sum(c["cabe_alm_ent"] for c in con_bajas),
+                "caben_alm_ent": sum(c["cabe_culata_alm_ent"] for c in con_bajas),
                 "pico_espera_alm_ent_piezas": max(c["espera_alm_ent_max"] for c in con_bajas),
                 "margen_neto_alm_ent_piezas": validacion["alm_ent"]["neto_piezas"],
             },

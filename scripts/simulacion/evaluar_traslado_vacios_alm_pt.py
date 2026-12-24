@@ -277,11 +277,11 @@ def ajustar_por_familia(pool, tareas, necesarios):
 
 
 def trayectorias_crn():
-    """Años ya guardados del reparto elegido al 98 % con bajas emparejadas, por semilla."""
+    """Años ya guardados del reparto elegido con la disponibilidad base y bajas emparejadas, por semilla."""
     return {
         str(c["caso"]["semilla"]): c
         for c in datos.load(conjunta.DESTINO, pointer=f"/{conjunta.BLOQUE_CRN}/casos").values()
-        if tuple(c["caso"]["zonas"]) == conjunta.personal.ELEGIDO and c["caso"]["a_t"] == conjunta.EXIGENTE
+        if tuple(c["caso"]["zonas"]) == conjunta.personal.ELEGIDO and c["caso"]["a_t"] == conjunta.BASE
     }
 
 
@@ -295,7 +295,7 @@ def analizar_reposicion(pool, futuros_descargas):
     casos = trayectorias_crn()
     series = {s: repo.leer_colas(c) for s, c in casos.items()}
     restos = {s: c["margen_sobre_cota_semanal_h"] for s, c in casos.items()}
-    margen = min(restos.values())
+    margen = max(0.0, min(restos.values()))  # Sin margen, ningún corte puede perder admisión.
     descargas = {}
     for futuro in futuros_descargas:
         descargas |= futuro.result()
