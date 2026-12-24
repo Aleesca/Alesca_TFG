@@ -40,6 +40,14 @@ from simular_reparto_local_culata import (
 
 ENCAJE_INTRALOGISTICA = "data/fabricacion/resultados/intralogistica-automatizada.json"
 
+# Subflota adoptada que hace los tramos de cada grupo del motor.
+SUBFLOTAS = {
+    "Al": "TALLER_AL_HORIZ",
+    "Fe": "TALLER_FE_HORIZ",
+    "termico": "TERMICO_OP80",
+    "CUL01_CELDA": "CUL01_CELDA",
+}
+
 # Centros de CUL-01 por estación.
 ESTACIONES_CUL01 = {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
 ENFRIAMIENTO_BASE_S = 3600.0
@@ -130,6 +138,13 @@ def parque_instalado(caso: dict) -> dict[str, int]:
     }
 
 
+def flota_adoptada() -> dict[str, int]:
+    """Vehículos activos de cada grupo, sin la reserva."""
+    subflotas = datos.load(ENCAJE_INTRALOGISTICA, pointer="/subflotas_agv_amr")
+    activos = {s["id"]: s["activos_base"] for s in subflotas}
+    return {grupo: activos[subflota] for grupo, subflota in SUBFLOTAS.items()}
+
+
 def entradas(
     *,
     dotacion=None,
@@ -181,7 +196,7 @@ def entradas(
     termico, *resto = cadenas["CIG", 6]
     cadenas["CIG", 6] = (replace(termico, espera_destino_s=ENFRIAMIENTO_BASE_S), *resto)
     plazas = dict(manut["ensayos"]["base"]["capacidad_piezas"])
-    flota = dict(manut["flota_base_85"])
+    flota = flota_adoptada()
     _enlazar_cul01(
         cadenas,
         plazas,
@@ -379,9 +394,8 @@ def _enlazar_cul01(cadenas, plazas, flota, parque, takt, *, completos, pool):
     distancias = encaje["geometria_local_cul01"]["distancias_traspaso"]
     utilizacion = encaje["revalidacion_local_cul01"]["utilizacion_reparto_local_pct"]
     enlaces = distancias["L1_BRUTO_A"], distancias["L2_A_CIERRES"]
-    if pool:
-        flota["CUL01_CELDA"] = 6
-    else:
+    if not pool:
+        del flota["CUL01_CELDA"]
         flota.update((enlace["origen"], 1) for enlace in enlaces)
 
     def tramo_local(origen, destino, medio, recogida, deposito):

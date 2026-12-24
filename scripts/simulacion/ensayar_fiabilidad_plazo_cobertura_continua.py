@@ -695,7 +695,7 @@ def huella_configuracion() -> str:
         "cv_nominal": CV_NOMINAL,
         "eta_nominal": ETA_NOMINAL,
         "buenas_objetivo": BUENAS_OBJETIVO,
-        "flota_manutencion": manut["flota_base_85"],
+        "flota_manutencion": planta.flota_adoptada(),
         "cadenas_manutencion": manut["cadenas"],
         "preventivo_lv_h": preventivo["horas_lv_anuales"],
     }
