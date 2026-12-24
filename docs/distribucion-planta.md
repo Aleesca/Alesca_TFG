@@ -676,8 +676,8 @@ un requisito. Lo que está en camino o es firme espera cargado en ellas y los en
 posteriores se quedan en origen. El tercer remolque solo guarda unos pocos
 bastidores de más, pero en ese rato queda una sola plaza libre para las
 incidencias de muelle, que en `S4` pueden pedir más. Ese solape no se ha
-simulado: si coincide, se aplaza una cita. Una avería de `TAP-03` de más de 48 h
-se cubre con el lavado externo.
+simulado: si coincide, se aplaza una cita. Si una avería de `TAP-03` puede pasar de 24 h, se pide
+el lavado externo en el [primer turno](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03).
 
 El plazo firme se acuerda con el proveedor. Los manuales consultados van desde los
 2 días laborables de [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=549)
