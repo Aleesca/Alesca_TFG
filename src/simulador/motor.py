@@ -34,7 +34,8 @@ MAX_MANTENEDORES = 32
 _MAX_ENTERO_CPP = np.iinfo(np.intc).max
 
 TECNICOS = ("mec", "elec", "poli")
-# Orden en que cada petición de mantenimiento prueba los técnicos libres. ``cualquiera``
+# Orden en que cada petición de mantenimiento prueba los técnicos libres, con las claves en el
+# orden de ``Especialidad`` en ``motor.hpp``. ``cualquiera``
 # (paradas fijadas que no son preventivo) empieza por ``elec``: con reparto mecánico del
 # 100 % queda ocioso frente a las averías y ``poli`` respalda a ``mec``. Todo preventivo,
 # pare o no la máquina, mezcla tareas mecánicas y eléctricas y va antes a ``poli``; lo
@@ -409,7 +410,6 @@ class Resultado:
     caminata_por_grupo_s: dict[str, float]
     # Manutención; None sin cadenas.
     manutencion: dict | None
-    medios_en_marcha: int
     recargas_flota: dict[str, int]
     tiempo_recarga_flota_s: dict[str, float]
     pico_nodos_medidos: dict[str, int]
@@ -601,12 +601,9 @@ def _validar_personal(rutas, parque, o: Opciones) -> dict[str, str]:
         fases = o.fases.get(sub.id)
         _exigir(fases, f"faltan fases: {sub.id}")
         for fase in fases:
+            _finito_no_negativo(fase.duracion_s, "duración de fase")
             _exigir(
-                not isinstance(fase.duracion_s, bool)
-                and isinstance(fase.duracion_s, int | float)
-                and math.isfinite(fase.duracion_s)
-                and fase.duracion_s >= 0
-                and isinstance(fase.manual, bool)
+                isinstance(fase.manual, bool)
                 and isinstance(fase.fundamento, str)
                 and fase.fundamento.strip(),
                 "fase incompleta",
@@ -619,15 +616,56 @@ def _validar_personal(rutas, parque, o: Opciones) -> dict[str, str]:
     return grupos
 
 
+def _validar_cadena(ruta, paso, cadena, o: Opciones) -> None:
+    """Exige tramos seguidos hacia un paso de la ruta y nodos en los que quepan sus cargas."""
+    plazas = o.plazas
+    _exigir(
+        _entero_no_negativo(paso) and paso <= len(ruta) and cadena,
+        "cadena sin transición válida",
+    )
+    _exigir(
+        paso or cadena[0].origen not in plazas,
+        "la admisión no espera a que haya plaza en el origen de una cadena de entrada",
+    )
+    anterior = cadena[0].origen
+    for t in cadena:
+        _exigir(
+            t.grupo in o.flota and _entero_positivo(t.carga), "grupo o carga inválidos"
+        )
+        for duracion_s in (
+            t.ida_s,
+            t.retorno_s,
+            t.recogida_s,
+            t.deposito_s,
+            t.espera_destino_s,
+        ):
+            _finito_no_negativo(duracion_s, "duración de un tramo")
+        _exigir(anterior == t.origen, "cadena discontinua")
+        anterior = t.destino
+        _exigir(
+            all(plazas.get(n, t.carga) >= t.carga for n in (t.origen, t.destino)),
+            "capacidad inferior a carga",
+        )
+    lotes = []
+    if paso:
+        lotes.append((cadena[0].origen, ruta[paso - 1].piezas_ciclo, "salida"))
+    if paso < len(ruta):  # La cadena final no acaba en una máquina.
+        lotes.append((cadena[-1].destino, ruta[paso].piezas_ciclo, "proceso"))
+    for nodo, lote, nombre in lotes:
+        _exigir(
+            plazas.get(nodo, lote) >= lote, f"capacidad inferior al lote de {nombre}"
+        )
+
+
 def _validar_manutencion(rutas, parque, o: Opciones) -> None:
     """Rechaza ventanas, capacidades y cadenas incoherentes con las rutas."""
-    ventana, plazas = o.ventana, o.plazas
+    ventana = o.ventana
     _exigir(
         ventana is not None and len(ventana) == 2 and 0 <= ventana[0] < ventana[1],
         "ventana inválida",
     )
     _exigir(
-        all(map(_entero_positivo, plazas.values())),
+        all(map(_entero_positivo, o.plazas.values())),
         "plazas debe contener capacidades enteras positivas",
     )
     _exigir(
@@ -635,48 +673,8 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
         "flota debe contener enteros positivos o None",
     )
     for (familia, paso), cadena in o.cadenas.items():
-        ruta = rutas.get(familia, ())
-        _exigir(
-            familia in rutas
-            and _entero_no_negativo(paso)
-            and paso <= len(ruta)
-            and cadena,
-            "cadena sin transición válida",
-        )
-        _exigir(
-            paso or cadena[0].origen not in plazas,
-            "la admisión no espera a que haya plaza en el origen de una cadena de entrada",
-        )
-        anterior = cadena[0].origen
-        for t in cadena:
-            _exigir(
-                t.grupo in o.flota and _entero_positivo(t.carga),
-                "grupo o carga inválidos",
-            )
-            duraciones = t.ida_s, t.retorno_s, t.recogida_s, t.deposito_s
-            _exigir(
-                all(
-                    math.isfinite(x) and x >= 0
-                    for x in (*duraciones, t.espera_destino_s)
-                ),
-                "duración inválida",
-            )
-            _exigir(anterior == t.origen, "cadena discontinua")
-            anterior = t.destino
-            _exigir(
-                all(plazas.get(n, t.carga) >= t.carga for n in (t.origen, t.destino)),
-                "capacidad inferior a carga",
-            )
-        lotes = []
-        if paso:
-            lotes.append((cadena[0].origen, ruta[paso - 1].piezas_ciclo, "salida"))
-        if paso < len(ruta):  # La cadena final no acaba en una máquina.
-            lotes.append((cadena[-1].destino, ruta[paso].piezas_ciclo, "proceso"))
-        for nodo, lote, nombre in lotes:
-            _exigir(
-                plazas.get(nodo, lote) >= lote,
-                f"capacidad inferior al lote de {nombre}",
-            )
+        _exigir(familia in rutas, "cadena sin transición válida")
+        _validar_cadena(rutas[familia], paso, cadena, o)
     _exigir(o.espera_carga_max_s.keys() <= o.cadenas.keys(), "espera sin cadena")
     _exigir(
         all(
@@ -1165,10 +1163,39 @@ def _presentes(tabla: dict, minimo: int = 1) -> dict:
 
 def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
     """Devuelve los nombres al resultado del núcleo."""
-    e = _Lector(datos)
+    e, r = _Lector(datos), {}
+    pendiente = _leer_totales(e, r)
+    _leer_recursos(e, caso, r)
+    _leer_laboratorio(e, caso, o, r)
+    for campo in (
+        "inicios_reparacion_s",
+        "fines_reparacion_s",
+        "espera_agrupacion_lab_s",
+        "espera_lab_s",
+        "tiempo_liberacion_lote_s",
+    ):
+        r[campo] = e.lista()
+    r["paradas_hechas"] = []
+    for _ in range(e.cantidad()):
+        unidad, *tiempos = e.reales(4)
+        r["paradas_hechas"].append((*caso.unidades[int(unidad)], *tiempos))
+    _leer_familias(e, caso, r)
     recursos, grupos = list(caso.parque), list(caso.grupo)
-    con_personal = bool(grupos)
-    r = {}
+    r["traza_personal"] = tuple(
+        _leer_traza(e, caso, recursos, grupos) for _ in range(e.cantidad())
+    )
+    medios = _leer_manutencion(e, caso, o, r)
+    r["instantaneas_cortes"] = tuple(
+        _leer_corte(e, caso, o) for _ in range(e.cantidad())
+    )
+    r["pendiente"] = {"en curso": r["en_curso"], "medios": medios, **pendiente}
+    if e.leidos != len(datos):
+        raise RuntimeError("Sobran datos del resultado")
+    return Resultado(**r)
+
+
+def _leer_totales(e: _Lector, r: dict) -> dict[str, int]:
+    """Totales de la réplica. Devuelve lo que queda pendiente en laboratorio y mantenimiento."""
     (
         r["makespan_s"],
         r["reparacion_s"],
@@ -1198,6 +1225,18 @@ def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
         r["pico_cuarentena"],
         r["max_fallos_por_unidad_observado"],
     ) = e.enteros(14)
+    return {
+        "lotes en ensayo": en_ensayo,
+        "cola de laboratorio": cola_lab,
+        "muestras sin agrupar": sin_agrupar,
+        "traslados de laboratorio": traslados,
+        "cola de mantenimiento": sin_tecnico,
+    }
+
+
+def _leer_recursos(e: _Lector, caso: _Caso, r: dict) -> None:
+    """Acumulados por recurso, por grupo de personal y por especialidad."""
+    recursos, con_personal = list(caso.parque), bool(caso.grupo)
     (
         r["preparacion_s"],
         r["proceso_s"],
@@ -1215,57 +1254,30 @@ def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
     r["peticiones_demoradas"] = demoradas if con_personal else {}
     r["pico_cola_recurso"] = _presentes(pico_cola)
     r["unidades_en_tope_fallos_por_recurso"] = _presentes(en_tope)
-    r["caminata_por_grupo_s"], pico_personal = e.tabla(grupos, 2, e.reales)
+    r["caminata_por_grupo_s"], pico_personal = e.tabla(caso.grupo, 2, e.reales)
     r["pico_cola_personal"] = {
         g: int(n) for g, n in _presentes(pico_personal, minimo=0).items()
     }
-    esperas, averias = e.tabla(("mec", "elec", "cualquiera", "preventivo"), 2, e.reales)
+    esperas, averias = e.tabla(ORDEN_TECNICOS, 2, e.reales)
     r["espera_mant_por_especialidad_s"] = _presentes(esperas, minimo=0)
     r["fallos_por_especialidad"] = {t: int(n) for t, n in _presentes(averias).items()}
+
+
+def _leer_laboratorio(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> None:
+    """Uso de los equipos de laboratorio y piezas devueltas en cada puerta de calidad."""
     equipos = caso.equipos if o.turno_s is not None else ()
     ocupacion, pico_equipo = e.tabla(equipos, 2, e.reales)
     r["ocupacion_equipo_lab_s"] = _presentes(ocupacion, minimo=0)
     r["pico_lab_por_equipo"] = {q: int(n) for q, n in _presentes(pico_equipo).items()}
-    r["retrabajos_por_puerta"] = {}
-    for regla in o.retornos_calidad if o.turno_s is not None else ():
+    puertas = r["retrabajos_por_puerta"] = {}
+    for regla in o.retornos_calidad:
         (piezas,) = e.enteros(1)
         if piezas:
             sufijo = "(lote)" if regla.por_lote else ""
             puerta = (
                 f"{regla.familia}:{regla.paso_deteccion}->{regla.paso_destino}{sufijo}"
             )
-            r["retrabajos_por_puerta"][puerta] = (
-                r["retrabajos_por_puerta"].get(puerta, 0) + piezas
-            )
-    r["inicios_reparacion_s"] = e.lista()
-    r["fines_reparacion_s"] = e.lista()
-    r["espera_agrupacion_lab_s"] = e.lista()
-    r["espera_lab_s"] = e.lista()
-    r["tiempo_liberacion_lote_s"] = e.lista()
-    r["paradas_hechas"] = []
-    for _ in range(e.cantidad()):
-        unidad, *tiempos = e.reales(4)
-        r["paradas_hechas"].append((*caso.unidades[int(unidad)], *tiempos))
-    _leer_familias(e, caso, r)
-    r["traza_personal"] = tuple(
-        _leer_traza(e, caso, recursos, grupos) for _ in range(e.cantidad())
-    )
-    _leer_manutencion(e, caso, o, r)
-    r["instantaneas_cortes"] = tuple(
-        _leer_corte(e, caso, o) for _ in range(e.cantidad())
-    )
-    r["pendiente"] = {
-        "en curso": r["en_curso"],
-        "medios": r["medios_en_marcha"],
-        "lotes en ensayo": en_ensayo,
-        "cola de laboratorio": cola_lab,
-        "muestras sin agrupar": sin_agrupar,
-        "traslados de laboratorio": traslados,
-        "cola de mantenimiento": sin_tecnico,
-    }
-    if e.leidos != len(datos):
-        raise RuntimeError("Sobran datos del resultado")
-    return Resultado(**r)
+            puertas[puerta] = puertas.get(puerta, 0) + piezas
 
 
 def _leer_familias(e: _Lector, caso: _Caso, r: dict) -> None:
@@ -1336,30 +1348,26 @@ def _leer_traza(e: _Lector, caso: _Caso, recursos, grupos) -> dict:
     }
 
 
-def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> None:
-    """Viajes, esperas, bloqueos y ocupación de nodos dentro de la ventana de medida."""
+def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> int:
+    """Viajes, esperas y nodos en la ventana de medida. Devuelve los medios en marcha."""
     (en_transito,) = e.enteros(1)
     bloqueo, inactividad, sin_medio = e.tabla(list(caso.parque), 3, e.reales)
-    con_cadenas = o.cadenas is not None
-    flota = o.flota if con_cadenas else {}
-    uso, recarga = e.tabla(flota, 2, e.reales)
-    recargas, ocupados = e.tabla(flota, 2, e.enteros)
-    nodos = caso.nodos if con_cadenas else ()
-    reservado, entregado, final, medido = e.tabla(nodos, 4, e.enteros)
+    uso, recarga = e.tabla(o.flota, 2, e.reales)
+    recargas, ocupados = e.tabla(o.flota, 2, e.enteros)
+    reservado, entregado, final, medido = e.tabla(caso.nodos, 4, e.enteros)
     esperas = e.tabla(caso.colas, 4, e.reales)
     viajes, pico = e.tabla(caso.colas, 2, e.enteros)
-    r["medios_en_marcha"] = sum(ocupados.values())
     r["recargas_flota"] = _presentes(recargas)
     r["tiempo_recarga_flota_s"] = {g: recarga[g] for g in r["recargas_flota"]}
     r["pico_nodos_medidos"] = _presentes(medido, minimo=0)
     r["pico_cola_transporte"] = _presentes(pico)
     r["cola_horaria"] = {}
-    for cola in o.colas_horarias if con_cadenas else ():
+    for cola in o.colas_horarias:
         (primera,) = e.enteros(1)
         r["cola_horaria"][cola] = {primera + i: int(n) for i, n in enumerate(e.lista())}
     r["manutencion"] = None
-    if not con_cadenas:
-        return
+    if o.cadenas is None:
+        return 0
     duracion = o.ventana[1] - o.ventana[0]
     nombres = (
         "espera_agrupacion_s",
@@ -1380,13 +1388,14 @@ def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> None:
         "inactividad_con_carga_sin_medio_s": sin_medio,
         "flota_ocupacion_s": uso,
         "flota_utilizacion": {
-            g: None if n is None else uso[g] / (n * duracion) for g, n in flota.items()
+            g: None if n is None else uso[g] / (n * duracion) for g, n in o.flota.items()
         },
         "pico_reservado": {n: reservado[n] for n in o.plazas},
         "pico_entregado": {n: entregado[n] for n in o.plazas},
         "ocupacion_final": {n: final[n] for n in o.plazas},
         "piezas_transporte_final": en_transito,
     }
+    return sum(ocupados.values())
 
 
 def _leer_corte(e: _Lector, caso: _Caso, o: Opciones) -> InstantaneaCorte:
@@ -1403,8 +1412,7 @@ def _leer_corte(e: _Lector, caso: _Caso, o: Opciones) -> InstantaneaCorte:
     )
     fallos_recurso, demoradas, esperando = e.tabla(recursos, 3, e.enteros)
     peticiones = dict(zip(caso.grupo, e.enteros(len(caso.grupo)), strict=True))
-    nodos = caso.nodos if o.cadenas is not None else ()
-    reservado = dict(zip(nodos, e.enteros(len(nodos)), strict=True))
+    reservado = dict(zip(caso.nodos, e.enteros(len(caso.nodos)), strict=True))
     wip = {f: _leer_wip(e, caso.rutas[f]) for f in caso.familias}
     return InstantaneaCorte(
         instante_s=instante,
@@ -1435,7 +1443,7 @@ def _leer_corte(e: _Lector, caso: _Caso, o: Opciones) -> InstantaneaCorte:
                 for f, w in wip.items()
                 if w["retenidas_fin_linea"]
             },
-            "plazas_reservadas": {n: reservado[n] for n in o.plazas} if nodos else {},
+            "plazas_reservadas": {n: reservado[n] for n in o.plazas},
             "relevos": relevos,
             "wip_etapas": wip,
         },
