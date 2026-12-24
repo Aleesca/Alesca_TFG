@@ -219,6 +219,7 @@ struct Unidad {
     bool por_verificar = false;  // Su próxima pieza se comprueba antes de soltarla.
     bool ciclo_cortado = false;  // Una parada interrumpió un ciclo que no se puede retomar.
     double caliente_desde = 0.0;
+    bool por_abrir = false;  // Trabajaba en la apertura y se calienta al cargar otra pieza.
     // Amarre montado, como índice en ``Recurso::pasos``, y piezas hechas desde que se montó.
     int montado = 0, en_campana = 0;
     bool cambio_amarre = false;
@@ -565,6 +566,7 @@ private:
     void empezar_turno(double comienzo);
     void aplicar_bajas(double comienzo);
     void abrir();
+    void abrir(Unidad& u);
     void iniciar_solape();
     void programar_preventivo(double comienzo);
     bool planta_vacia() const;

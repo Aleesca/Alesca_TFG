@@ -383,6 +383,7 @@ void Motor::ocupar(Unidad& u) {
         u.proceso += proceso;
         u.tramos.push_back({sub.nombre, inicio, fin_prep, cursor});
     }
+    if (u.por_abrir) abrir(u);
     u.cambio_amarre = false;
     u.en_campana += static_cast<int>(u.piezas.size());
     fijar_estado(u, OCUPADA);

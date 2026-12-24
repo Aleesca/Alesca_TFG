@@ -334,6 +334,7 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     // Una avería eléctrica o un preventivo no tocan la geometría, la receta ni el amarre.
     if (recursos[u.recurso].verificacion > 0.0 && u.especialidad != ES_ELECTRICA && u.especialidad != PREVENTIVO)
         u.por_verificar = true;
+    u.especialidad = -1;
     if (!u.paradas_en_espera.empty()) {
         encadenar_parada(u, duracion);
         return;
@@ -343,6 +344,9 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     const bool tenia_pieza = imputar_averia_pieza(u);
     const Ley& ley = recursos[u.recurso].ley;
     if (ley.existe() && ley.operativo) preparar_fallo_operativo(u);
+    // Se cierra antes de soltar la unidad, que puede empezar en este instante un preventivo.
+    const bool averia = !u.en_parada;
+    anotar_parada(u, duracion);
     if (tenia_pieza && u.ciclo_cortado) {
         retirar_interrumpidas(u);
     } else if (tenia_pieza) {
@@ -354,8 +358,7 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     despachar_mantenedores();
     soltar_bloqueos(u.recurso);
     // Una parada fijada no consume la avería pendiente del reloj de pared.
-    if (ley.existe() && !ley.operativo && !u.en_parada) siguiente_fallo(u);
-    anotar_parada(u, duracion);
+    if (ley.existe() && !ley.operativo && averia) siguiente_fallo(u);
 }
 
 void Motor::anotar_parada(Unidad& u, double duracion) {

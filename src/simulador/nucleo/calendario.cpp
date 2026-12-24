@@ -90,13 +90,21 @@ void Motor::empezar_turno(double comienzo) {
     programar_hito(cambio, CIERRE, Accion::EMPEZAR_TURNO);
 }
 
-// Tras un cierre, cada máquina se calienta y comprueba su primera pieza.
+// Tras un cierre, cada máquina se calienta y comprueba su primera pieza. El reloj no cuenta el
+// cierre: el ciclo en curso se toma por acabado antes y la apertura afecta al siguiente.
 void Motor::abrir() {
-    for (Unidad& u : unidades) {
-        const Recurso& r = recursos[u.recurso];
-        u.caliente_desde = ahora + r.calentamiento;
-        u.por_verificar = u.por_verificar || r.verificacion > 0.0;
-    }
+    for (Unidad& u : unidades)
+        if (u.estado == LIBRE)
+            abrir(u);
+        else
+            u.por_abrir = true;
+}
+
+void Motor::abrir(Unidad& u) {
+    const Recurso& r = recursos[u.recurso];
+    u.por_abrir = false;
+    u.caliente_desde = ahora + r.calentamiento;
+    u.por_verificar = u.por_verificar || r.verificacion > 0.0;
 }
 
 // Conserva el trabajo en curso y limita las nuevas asignaciones del turno.

@@ -407,6 +407,45 @@ def test_cada_apertura_calienta_las_maquinas_y_comprueba_su_primera_pieza():
     assert fines(res) == [140, 140, 150]
 
 
+def test_la_apertura_calienta_despues_del_ciclo_que_estaba_en_curso():
+    res = simular_turnos(
+        {"CUL": (paso("a", 50),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        aperturas_s=(20,),
+        calentamiento_s={"a": 100},
+        verificacion_s={"a": 30},
+        ventana=(0, 1000),
+    )
+    # La pieza en curso acaba como si hubiera salido antes del cierre; la otra paga todo.
+    assert fines(res) == [50, 50 + 100 + 50 + 30]
+
+
+def test_dos_preventivos_seguidos_en_una_maquina_se_registran_los_dos():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        paradas_fijadas=(("a", 0, 100.0, 50.0, True), ("a", 0, 120.0, 30.0, True)),
+        ventana=(0, 6000),
+        **_mantenimiento(poli=1),
+    )
+    assert res.paradas_hechas == [("a", 0, 100, 150, 50), ("a", 0, 150, 180, 30)]
+
+
+def test_un_preventivo_sin_especialidades_no_quita_la_comprobacion_de_una_averia_posterior():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        paradas_fijadas=(("a", 0, 0.0, 50.0, True),),
+        politica=_fallos(("a", 0, 55, 20)),
+        verificacion_s={"a": 30},
+        ventana=(0, 1000),
+    )
+    assert fines(res) == [50 + 10 + 20 + 30]
+
+
 def test_un_ciclo_que_no_se_retoma_repite_el_paso_tras_la_cuarentena():
     rutas = {"CUL": (paso("horno", 100, piezas=2),)}
     fases = {"horno": (motor.FaseAtencion(10, True, "carga"), motor.FaseAtencion(90, False, "ciclo"))}
