@@ -441,7 +441,9 @@ private:
     void despachar_personal(int grupo);
     void asignar_persona(int grupo, Unidad& u, int persona, double viaje);
     void imputar_espera_personal(Unidad& u, double espera);
-    int imputar_segmento(Unidad& u, double hecho);
+    void empezar_manual(Unidad& u, double viaje);
+    void imputar_segmento(Unidad& u, double hecho);
+    void soltar_persona(Unidad& u);
     double hecho_segmento(const Unidad& u) const;
     void terminar_segmento(Unidad& u);
     void abandonar_peticion(Unidad& u, bool despachar);
@@ -463,7 +465,7 @@ private:
     bool sondar_fallo(Unidad& u, int token);
     void fallar(Unidad& u, double reparacion);
     void averiar_vacia(Unidad& u);
-    void averiar_con_pieza(Unidad& u, int grupo = -1);
+    void averiar_con_pieza(Unidad& u);
     void interrumpir_paso(Unidad& u);
     void interrumpir_atencion(Unidad& u);
     void pedir_mantenimiento(Unidad& u);

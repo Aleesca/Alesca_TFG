@@ -149,6 +149,30 @@ def test_espera_de_persona_retiene_maquina_y_concilia_residencia():
     assert res.intervalos[("CUL", 1)][0][1:3] == (0, 20)
 
 
+def test_la_misma_persona_termina_las_fases_manuales_seguidas():
+    rutas = {"CUL": (paso("a", 40),), "TAP": (paso("b", 10),)}
+    fases = {
+        "a": tuple(
+            motor.FaseAtencion(s, manual, "fase")
+            for s, manual in ((10, True), (10, True), (10, False), (10, True))
+        ),
+        "b": (motor.FaseAtencion(10, True, "fase"),),
+    }
+    res = motor.simular(
+        rutas,
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 1, 0), motor.Llegadas("TAP", 1, 0, inicio_s=5)],
+        dotacion={"z": 1},
+        fases=fases,
+        grupo_por_recurso={"a": "z", "b": "z"},
+        comprobar=True,
+    )
+    # 'b' pide en t=5 y espera a que acaben las dos fases de 'a'; en la automática la atiende.
+    assert fines(res, "TAP") == [30]
+    assert fines(res) == [40]
+    assert res.reserva_personal_s == {"a": 30, "b": 10}
+
+
 def test_cobertura_permite_cruzar_ventana_y_la_averia_la_interrumpe():
     def correr(*fallos):
         res = simular_turnos(

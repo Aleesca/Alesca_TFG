@@ -142,11 +142,11 @@ void Motor::averiar_vacia(Unidad& u) {
     pedir_mantenimiento(u);
 }
 
-// Retiene la pieza, reasigna a la persona liberada y pide mantenimiento.
-void Motor::averiar_con_pieza(Unidad& u, int grupo) {
+// Retiene la pieza, reasigna a la persona que la atendía y pide mantenimiento.
+void Motor::averiar_con_pieza(Unidad& u) {
     fijar_estado(u, AVERIADA);
     u.interrumpida_desde = ahora;
-    if (grupo >= 0) despachar_personal(grupo);
+    soltar_persona(u);
     pedir_mantenimiento(u);
 }
 
@@ -191,21 +191,21 @@ void Motor::interrumpir_atencion(Unidad& u) {
     const double hecho = hecho_segmento(u);
     const double restante = ahora >= u.fase_fin ? 0.0 : u.duracion_segmento - hecho;
     if (restante > 0) {
-        const int grupo = imputar_segmento(u, hecho);
+        imputar_segmento(u, hecho);
         u.duracion_segmento = restante;
         partir_suboperacion(u);
-        averiar_con_pieza(u, grupo);
+        averiar_con_pieza(u);
         return;
     }
     // Fallo en el instante exacto de fin del segmento: el cierre precede al fin.
-    const int grupo = imputar_segmento(u, u.duracion_segmento);
+    imputar_segmento(u, u.duracion_segmento);
     u.con_segmento = false;
     if (queda_trabajo(u)) {
         if (u.siguiente_segmento < u.segmentos.size())
             partir_suboperacion(u);
         else
             cerrar_suboperacion(u);
-        averiar_con_pieza(u, grupo);
+        averiar_con_pieza(u);
         return;
     }
     // Solo quedan segmentos nulos o ninguno: el paso termina en este instante.
@@ -213,7 +213,7 @@ void Motor::interrumpir_atencion(Unidad& u) {
     u.siguiente_segmento = u.segmentos.size();
     u.siguiente_sub = u.pendientes.size();
     u.fallo_al_soltar = true;
-    if (grupo >= 0) despachar_personal(grupo);
+    soltar_persona(u);
     terminar(u);
 }
 
