@@ -13,13 +13,14 @@ import math
 import re
 from collections import defaultdict
 from dataclasses import replace
+from datetime import date
 
 import almacen_datos as datos
 import distribucion_elegida
 import reparto as diseno
 from catalogar_fases_atencion import leer_catalogo
 from contrastar_fases_atencion import adaptar_fases
-from programacion_turnos import calendario_con_agosto
+from programacion_turnos import calendario_con_agosto, construir_calendario_anual_2025
 from simulacion_determinista import simulacion_determinista as det
 from simulador.motor import Auditoria, RetornoCalidad, Tramo, aplicar_pausa
 from simular_cobertura_turno import (
@@ -58,8 +59,59 @@ COLA_MAX = {
     "banco_culata": PIEZAS_CUNA,
     "lavadora_culata": 12,
     "banco_tapa": 12,
-    "centro_taladrado_OP60_110": 12,
+    "centro_taladrado_OP60_110": 60,
 }
+# Portapiezas de 4 piezas por máquina y lado donde el contraste de manutención no fija plazas.
+PLAZAS_JUNTO_A_MAQUINA = {
+    "OP-30-50:salida": 16,
+    "OP-60:salida": 12,
+    "OP-110:salida": 12,
+    "OP-70:entrada": 8,
+    "OP-90:salida": 16,
+    "OP-100:entrada": 8,
+    "OP-100:salida": 8,
+    "OP-120:entrada": 12,
+    "OP-120:salida": 12,
+    "OP-130:entrada": 8,
+    "OP-130:salida": 8,
+    "OP-140:entrada": 8,
+    "TAP-01:salida": 20,
+    "TAP-01:entrada": 60,  # Un bastidor de 12 por máquina.
+}
+# Piezas llamadas a recepción que la línea aún no ha recibido: tres bastidores por familia, uno
+# en comprobación, otro a la espera y otro de salida.
+LLAMADAS_A_RECEPCION = 36
+# Centros compartidos de OP-60 y OP-110: una cesta de revenido por cambio de útil.
+CAMPANAS = {"centro_taladrado_OP60_110": 36}
+# Del temple al revenido: una cesta formándose y otra ante los hornos. Con las dos ocupadas,
+# OP-70 deja de templar. La cesta sale incompleta si su primera pieza agota la espera.
+PLAZAS_TEMPLADAS = {"WIP-CIG-2A": 36, "OP-80:entrada": 36}
+ESPERA_CESTA_S = 2700.0
+# Piezas entre reglajes de culata, como en tapa y cigüeñal.
+LOTE_REGLAJE_CULATA = 1000
+# Máquinas con husillo: calientan al abrir y, como las de receta o ajuste, sacan una primera
+# pieza buena al abrir y tras una avería mecánica.
+CON_HUSILLO = {
+    "CUL": ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES"),
+    "TAP": ("centro_tapa",),
+    "CIG": (
+        "torno_pistas_OP20",
+        "turn_mill_OP30_40_50",
+        "centro_taladrado_OP60_110",
+        "rectificadora_cbn_OP90",
+        "torno_extremos_OP100",
+    ),
+}
+CON_AJUSTE = {"CIG": ("celda_induccion_OP70", "equilibradora_OP130")}
+CALENTAMIENTO_S = 1200.0
+# Lo que se interrumpe en estos equipos se retiene y repite el ciclo.
+CICLO_NO_REANUDABLE = (
+    "celda_induccion_OP70",
+    "horno_revenido_OP80",
+    "lavadora_culata",
+    "lavadora_tapa",
+    "desbarbado_lavado_OP120",
+)
 # Refuerzo de mantenimiento: polivalentes añadidos por turno y si el preventivo
 # de turno se traslada a los días sin producción.
 MANTENIMIENTOS = {
@@ -84,21 +136,22 @@ RECURSOS_PREVENTIVO = (
     ("equilibradora_OP130",),
 )
 BLOQUES_PREVENTIVO_TURNO = 4
-# Una puerta de calidad por familia, como (detección, destino) en índices de su ruta, coherente
-# con ``docs/rutas-fabricacion.md``:
-# - TAP (3 -> 2): PC-TAP-3 devuelve rebaba/defecto leve a TAP-02 (PC-TAP-2 sobre TAP-01 es
-#   solo primera pieza tras reajuste, no una tasa continua de 0,5-2 %, por lo que TAP-01 no
-#   se carga).
-# - CIG (7 -> 6): PC-CIG-6 devuelve tras OP-90 a una segunda pasada en OP-90.
-# - CUL (5 -> 4): sin lazo formal en ruta, sigue por analogía a TAP (tras CUL-02 vuelve a él).
-PUERTAS = {"CUL": (5, 4), "TAP": (3, 2), "CIG": (7, 6)}
+# Puertas de calidad de ``docs/rutas-fabricacion.md`` como (familia, detección, destino,
+# segundos añadidos a la cuarentena, si vuelve el lote), con los pasos en índices de su ruta:
+# - CUL, tras CUL-02: retención hasta que Calidad libera; la ruta no tiene reparación.
+# - TAP, tras TAP-02: la rebaba vuelve a TAP-02. Tras TAP-03 se relava la cesta entera.
+# - CIG, tras OP-90: la rugosidad recuperable pasa por OP-95 (ciclo orientativo, fuera del
+#   parque) y sigue a OP-100. Tras OP-120 se relava la pieza.
+PUERTAS = (
+    ("CUL", 5, 5, 0.0, False),
+    ("TAP", 3, 2, 0.0, False),
+    ("TAP", 4, 3, 0.0, True),
+    ("CIG", 7, 7, 40.0, False),
+    ("CIG", 10, 9, 0.0, False),
+)
 CUARENTENA_S = 1800.0
-# Solo prolonga la cuarentena antes del reingreso (40 s = ciclo orientativo 35-45 s de OP-95
-# condicional fuera del parque base); la carga de máquina y operario la pone la segunda pasada.
-EXTRA_S = {"CIG": 40.0}
-# Cola de ALM-ENT ante la primera máquina de cada familia, con máximo horario. La entrada de
-# TAP-01 no tiene plazas en el modelo: lo que espera ante ella sigue en ALM-ENT.
-COLAS_ALM_ENT = {("CUL", 1, 1): None, ("TAP", 1, 1): "centro_tapa", ("CIG", 1, 1): None}
+# Cola de cada familia en ALM-ENT, con máximo horario.
+COLAS_ALM_ENT = {(f, 0, 0): None for f in ("CUL", "TAP", "CIG")}
 
 
 def rutas_dedicadas(caso: dict) -> dict[str, tuple]:
@@ -176,6 +229,16 @@ def entradas(
     """
     caso = det.construir_referencia()
     rutas = rutas_dedicadas(caso)
+    fases = adaptar_fases(leer_catalogo(), rutas)
+    rutas["CUL"] = tuple(
+        replace(
+            paso,
+            suboperaciones=tuple(
+                replace(s, lote_preparacion=LOTE_REGLAJE_CULATA) for s in paso.suboperaciones
+            ),
+        )
+        for paso in rutas["CUL"]
+    )
     instalado = parque_instalado(caso)
     parque = dict(instalado)
     for recurso, unidades in (parque_extra or {}).items():
@@ -193,6 +256,16 @@ def entradas(
             Tramo(**{k: v for k, v in t.items() if k not in {"id_od", "distancia_ida_m"}})
             for t in cadena
         )
+    # Lo bruto y lo rectificado no comparten sitio ante los centros de OP-60 y OP-110.
+    for paso, operacion in ((3, "OP-60"), (4, "OP-60"), (8, "OP-110"), (9, "OP-110")):
+        cadenas["CIG", paso] = tuple(
+            replace(
+                t,
+                origen=t.origen.replace("OP-60-110", operacion),
+                destino=t.destino.replace("OP-60-110", operacion),
+            )
+            for t in cadenas["CIG", paso]
+        )
     termico, *resto = cadenas["CIG", 6]
     cadenas["CIG", 6] = (replace(termico, espera_destino_s=ENFRIAMIENTO_BASE_S), *resto)
     plazas = dict(manut["ensayos"]["base"]["capacidad_piezas"])
@@ -209,6 +282,8 @@ def entradas(
     # Buffers finitos de la línea de culata. Los soportes van por máquina.
     plazas.update(
         {
+            **PLAZAS_JUNTO_A_MAQUINA,
+            **PLAZAS_TEMPLADAS,
             "CUL-01-CIERRES:salida": SOPORTES_LOCALES_CUL01 * parque["CUL-01-CIERRES"],
             "CUL-01-BRUTO:entrada": SOPORTES_LOCALES_CUL01 * parque["CUL-01-BRUTO"],
             "CUL-02:salida": plazas["CUL-03:salida"],
@@ -242,13 +317,25 @@ def entradas(
         preventivo_tecnico_h -= plan["horas_proceso_lv_anuales"]
         paradas = _paradas_preventivo(parque, instalado, plan)
 
+    auditorias = _auditorias(rutas)
+    # La primera pieza se comprueba en el puesto, con el tiempo de ensayo de su familia en CMM.
+    ensayo_cmm = {
+        f: a.equipo_s for (f, _), lista in auditorias.items() for a in lista if a.equipo == "CMM"
+    }
+    verificacion = {
+        r: ensayo_cmm[f]
+        for por_familia in (CON_HUSILLO, CON_AJUSTE)
+        for f, recursos in por_familia.items()
+        for r in recursos
+    }
+
     return (
         rutas,
         parque,
         3600.0 / (diseno.CADENCIA if cadencia is None else cadencia),
         {
             "dotacion": dict(diseno.DOTACION if dotacion is None else dotacion),
-            "fases": adaptar_fases(leer_catalogo(), rutas),
+            "fases": fases,
             "grupo_por_recurso": grupos,
             "desplazamientos": recorridos_enteros() if desplazamientos is None else desplazamientos,
             "cadenas": cadenas,
@@ -256,7 +343,14 @@ def entradas(
             "plazas": plazas,
             "cola_max": {**COLA_MAX, **(cola_max_extra or {})},
             "colas_horarias": COLAS_ALM_ENT,
-            "auditorias": _auditorias(rutas),
+            "tope_en_paso": {(f, 0): LLAMADAS_A_RECEPCION for f in rutas},
+            "campanas": CAMPANAS,
+            "espera_carga_max_s": {("CIG", 5): ESPERA_CESTA_S},
+            "aperturas_s": aperturas(),
+            "verificacion_s": verificacion,
+            "calentamiento_s": {r: CALENTAMIENTO_S for rs in CON_HUSILLO.values() for r in rs},
+            "cuarentena_interrumpidos_s": dict.fromkeys(CICLO_NO_REANUDABLE, CUARENTENA_S),
+            "auditorias": auditorias,
             "retencion_max": {
                 **RETENCION_MAX_BASE,
                 "TAP": int(bastidores) * int(q_tap["piezas_por_bastidor"]),
@@ -278,12 +372,20 @@ def entradas(
             },
             "paradas_fijadas": (*paradas, *paradas_extra),
             "retornos_calidad": tuple(
-                RetornoCalidad(f, d, r, round(1 / retrabajo), CUARENTENA_S, EXTRA_S.get(f, 0.0))
-                for f, (d, r) in PUERTAS.items()
+                RetornoCalidad(f, d, r, round(1 / retrabajo), CUARENTENA_S, extra, lote)
+                for f, d, r, extra, lote in PUERTAS
                 if retrabajo
             ),
             **opciones_motor,
         },
+    )
+
+
+def aperturas() -> tuple[float, ...]:
+    """Inicio de cada tramo de días abiertos seguidos, en el reloj productivo del año."""
+    dias = [date.fromisoformat(iso) for iso in construir_calendario_anual_2025()["fechas_abiertas"]]
+    return tuple(
+        i * 86400.0 for i, dia in enumerate(dias) if not i or (dia - dias[i - 1]).days > 1
     )
 
 

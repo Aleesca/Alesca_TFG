@@ -125,10 +125,12 @@ def capacidad_estatica(entradas, disponibilidades, fraccion_manual):
                 cargas["laboratorio", auditoria.equipo][f] += (
                     auditoria.equipo_s / auditoria.cada
                 )
-            for tramo in opciones["cadenas"].get((f, i), ()):
-                cargas["manutencion", tramo.grupo][f] += (
-                    tramo.recogida_s + tramo.ida_s + tramo.deposito_s + tramo.retorno_s
-                ) / tramo.carga
+
+    for (f, _), cadena in opciones["cadenas"].items():
+        for tramo in cadena:
+            cargas["manutencion", tramo.grupo][f] += (
+                tramo.recogida_s + tramo.ida_s + tramo.deposito_s + tramo.retorno_s
+            ) / tramo.carga
 
     objetivo = 3600 / takt
     unidades_por_tipo = {
