@@ -36,7 +36,7 @@ from simulacion_estocastica.resultados import estimar
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/prueba-conjunta.json"
-SEMILLAS = (20263019, 20263021, 20263041)
+SEMILLAS = tuple(sorted(fase2.SEMILLAS))
 DISPONIBILIDADES = (0.996, 0.98)
 EXIGENTE = min(DISPONIBILIDADES)
 REPARTOS = personal.MATRIZ  # En el orden en que se prefieren.

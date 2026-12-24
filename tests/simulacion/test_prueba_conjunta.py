@@ -38,7 +38,7 @@ def _fila(**cambios):
 
 
 def test_la_cota_semanal_sale_del_registro_de_paradas():
-    assert conjunta.COTA_SEMANAL_H == 20.9
+    assert conjunta.COTA_SEMANAL_H == 21.6
 
 
 @pytest.mark.parametrize(
@@ -76,7 +76,7 @@ def test_con_un_generador_por_rol_solo_cambian_las_bajas_de_ciguenal():
 
 
 def test_la_diferencia_emparejada_resta_cada_semilla_y_da_el_intervalo_t():
-    deltas = {20263019: 1.0, 20263021: 2.0, 20263041: 3.0}
+    deltas = dict(zip(conjunta.SEMILLAS, (1.0, 2.0, 3.0), strict=True))
     casos = {
         c["clave"]: {
             "caso": c,

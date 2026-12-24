@@ -606,7 +606,7 @@ siguientes son del registro de cierre salvo que se indique otro.
 El intervalo de `cierre_cov4_base` está en
 `/puente_desde_base_307/cierre_cov4_intervalo` (extremos de escenario sin
 cobertura estadística ni probabilidad asignada). El plazo se cumplía en las
-trayectorias sin bajas del calendario de oleadas y en el
+trayectorias sin bajas del calendario de oleadas y se cumple, también sin bajas, en el
 [contraste vigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 con cobertura continua. La
 [cola de `CUL-02`](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo)

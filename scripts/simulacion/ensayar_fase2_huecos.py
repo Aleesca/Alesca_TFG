@@ -33,7 +33,7 @@ from simulador import planta
 DESTINO = "data/fabricacion/resultados/fase2-huecos.json"
 DESTINO_PREAGOSTO = "data/fabricacion/resultados/averias-preagosto.json"
 DESTINO_CIERRE = "data/fabricacion/resultados/cierre-limitaciones.json"
-SEMILLAS = (20263041, 20263019, 20263021)
+SEMILLAS = (20263015, 20263021, 20263004)
 CRITICA = SEMILLAS[0]
 
 OP20 = "torno_pistas_OP20"

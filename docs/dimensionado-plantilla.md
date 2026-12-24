@@ -425,8 +425,8 @@ era la mitad de la distancia, y el efecto del cambio se mide con
   para equipos con reserva), con la entrada en servicio del torno de
   reserva en menos de `8 h`. Un solo torno rinde más que dos a la vez con las mismas personas.
 
-La [prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta) guardada es del
-reparto anterior, con cuatro zonas, y está pendiente de repetir.
+La [prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta) compara este
+reparto con `3+3` y `4+3`.
 
 **Acude la persona libre más cercana.** Es la regla del modelo: las peticiones se atienden
 por orden de llegada y cada persona se queda donde termina. Quien empieza las fases manuales
@@ -481,8 +481,8 @@ y [Ecoclean](https://ecoclean-group.net/news/downloads/).
 
 **Preventivo dentro del turno.** Se mantiene aunque pare la máquina. En el
 ensayo la avería tiene prioridad sobre el preventivo
-(`fase2-huecos.json#/casos`, claves `preventivo_*`, calculadas antes de la regla
-siguiente y pendientes de repetir).
+(`fase2-huecos.json#/casos`, claves `sin_preventivo_*` frente a `referencia_*`). Sin
+esas paradas se cumple el plazo, así que el horario queda por revisar.
 
 Es un preventivo electromecánico: las listas de los fabricantes mezclan en la misma
 orden tareas mecánicas y eléctricas

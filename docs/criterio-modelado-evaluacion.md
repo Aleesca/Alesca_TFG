@@ -599,9 +599,11 @@ con esa reserva. Liberar los cupos (`deficit_liberadas`) y cumplir el margen
 (`cumple`) son comprobaciones distintas. Se usan `A_T = 98 %`, tres semillas
 comunes, dos repartos de averías (70 % y 100 % mecánicas) y los casos con y sin bajas.
 
-**Decisión.** Se adopta la admisión de `54,5 pz/h` con `cov4` y cobertura
-continua. Es la combinación con la que el plazo se cumplía también con bajas. Las
-semillas no permiten atribuir una probabilidad anual al cumplimiento.
+**Decisión.** Se mantiene la admisión de `54,5 pz/h` con `cov4` y cobertura
+continua. Con las reglas vigentes el plazo se cumple sin bajas, pero no en todos los
+años con ellas. El margen se agota al coincidir las bajas, `A_T = 98 %` y el preventivo
+dentro del turno, y falta decidir cómo recuperarlo. Las semillas no permiten atribuir
+una probabilidad anual al cumplimiento.
 
 La [semana de domingo a viernes](dimensionado-plantilla.md#cuadrante-anual-por-rol)
 adelanta el reloj 8 h sin cambiar el orden de los equipos. El modelo solo
@@ -625,7 +627,7 @@ antemano. Su registro, `fiabilidad-plazo-cobertura-continua.json`, separa:
 - **Bloque A nominal (`/bloque_a_nominal_59`):** 59 semillas consecutivas, el
   tamaño mínimo para acreditar un 95 % de cumplimiento con un 95 % de confianza si no
   hay ningún incumplimiento. Usa la cota de Clopper-Pearson y el límite de
-  tolerancia de Wilks `95/95`. La semilla con menos margen (`20263041`) es la
+  tolerancia de Wilks `95/95`. La semilla con menos margen (`20263015`) es la
   **semilla crítica** de los ensayos posteriores.
 - **Bloque B diagnóstico de cola (`/bloque_b_diagnostico_cola`):** peores
   trayectorias conocidas fuera de A y otro reparto de averías. No entra en las cotas.
@@ -734,8 +736,7 @@ agosto. La regla adoptada para las demás es esta:
   paradas seguidas (`#/des`) es una trayectoria sin averías.
 - *Calentamiento.* Los hornos y los baños deben estar calientes a las 22 h. Los husillos
   pueden calentarse después de abrir: el año simulado cuenta `20 min` y la primera pieza por
-  máquina en cada apertura, así que esa parte ya no se suma aparte. La cota semanal está
-  pendiente de repetir con esta regla.
+  máquina en cada apertura, así que esa parte ya no se suma aparte.
 
 **Quién calienta.** No hace falta añadir un puesto si los equipos arrancan solos.
 [Benedikt et al. (2020, §1)](https://arxiv.org/html/2005.06270v1) describen en Škoda
@@ -775,9 +776,9 @@ campaña, así que sirve para buscar fallos y no da una probabilidad. Los casos
 
 - *Recorridos enteros* (`recorridos_*`). La regla de trabajo, y la
   alternativa descartada, están en la [plantilla](dimensionado-plantilla.md#recorridos-y-salida-al-aseo).
-- *Preventivo que para la máquina* (`preventivo_*`). Toma todas las horas de turno
-  como parada de máquina. El preventivo se mantiene dentro del turno porque el plazo
-  se cumplía también así. Ver
+- *Preventivo que para la máquina* (`sin_preventivo_*`). La planta de partida toma todas
+  las horas de turno como parada de máquina y estos casos las quitan. Sin ellas se
+  cumple el plazo, así que hacerlo dentro del turno queda por revisar. Ver
   [correctivo y preventivo](dimensionado-plantilla.md#correctivo-y-preventivo).
 - *Retrabajos* (`retrabajo_*`). La planta de partida devuelve el `2 %` en cada puerta por
   [su ruta](rutas-fabricacion.md#esperas-calidad-y-retornos-comunes); los casos prueban tasas
@@ -809,7 +810,7 @@ caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h
   a las penalizaciones por parada de línea y transporte urgente que publican
   [Bosch, 2024](https://assets.bosch.com/media/global/bosch_group/purchasing_and_logistics/information_for_business_partners/downloads/logistics_docs/failure-catalogue.pdf)
   y [ZF Hungária, 2020](https://www.zf.com/hungary/media/downloads/ZFH_Logistics_Guideline_EN_2020.pdf).
-- **Emergencias.** Sobre el reparto elegido se ensayan el cambio al torno de reserva en
+- **Emergencias.** Sobre el reparto elegido, o el de más personas si no se acepta ninguno, se ensayan el cambio al torno de reserva en
   `8 h`, un corte eléctrico de `1 h`, `TAP-03` parada `48 h` con apoyo de `CUL-03` y dos cortes
   de preformas de `48 h`. Las respuestas están en el
   [plan de emergencias](#plan-único-de-emergencias-y-contingencias-iatf-16949-6123).
@@ -820,9 +821,8 @@ caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h
   nominales y no el almacén durante el desabastecimiento. El tiempo admisible para
   cambiar herramientas gastadas es el que sobra sobre la cota semanal.
 
-Los años guardados son del reparto y de las reglas anteriores, y sus nombres (`3+3`, `4+3`)
-se refieren a las zonas de entonces. Están
-[pendientes de repetir](#registros-pendientes-de-repetir).
+Con el `99,6 %` se aceptan los tres repartos y con el `98 %` ninguno. Añadir una persona en
+cigüeñal (`4+3`) no lo cambia, por lo que se mantiene `4+2`.
 
 #### Averías largas en `OP-20` y `TAP-03`
 
@@ -834,8 +834,8 @@ estimación del peor momento, no una búsqueda. El margen se compara con la cota
 las paradas semanales (`parada-semanal.json#/familias` y `/revenido`), que
 supone la pérdida máxima en todas ellas.
 
-Las averías de 48 h a mitad de año incumplían el margen y las de 24 h no, pero en
-`OP-20` lo que sobraba no cubría las paradas semanales.
+La semilla crítica ya incumple el plazo sin avería. El ensayo mide el margen que quita
+cada parada y no acredita que la planta la absorba.
 
 **No se exige al fabricante reparar en 24 h.** Lo que publican los servicios
 consultados son plazos de respuesta, de envío o de disponibilidad del repuesto, no
@@ -871,9 +871,9 @@ demostrado.
 
 La decisión se comprobó con la avería junto a agosto
 (`cierre-limitaciones.json#/casos`): con los dos tornos en servicio
-(`averia_OP20_48h_con_reserva_preagosto_s20263041`), que es el resultado favorable, y
+(`averia_OP20_48h_con_reserva_preagosto_s20263015`), que es el resultado favorable, y
 con la reserva parada un turno antes de entrar
-(`averia_OP20_cambio_8h_preagosto_s20263041`), que es el que se usa.
+(`averia_OP20_cambio_8h_preagosto_s20263015`), que es el que se usa.
 
 Por eso se exige que `OP-20-RES` produzca piezas buenas **antes de 8 h**. Tiene que estar
 instalado, equipado y con el programa y los útiles preparados, y debe hacer piezas de
@@ -992,16 +992,11 @@ equivalen a personal retirable.
 Las [reglas de operación](#reglas-de-operación-de-la-planta-simulada) y las zonas de cigüeñal
 son posteriores a estos registros. Las decisiones que se apoyan en ellos son provisionales:
 
-- los años completos: `plazo-cobertura-continua.json`, `fiabilidad-plazo-cobertura-continua.json`,
-  `plazo-ausencias.json`, `fase2-huecos.json`, `averias-preagosto.json`,
-  `cierre-limitaciones.json`, `prueba-conjunta.json` y las trayectorias de `reposicion-*.json`,
-  incluidas las emergencias por cortes de suministro y por la avería de `TAP-03`;
 - las ventanas y balances: `piloto-integrado.json`, `cierre-capacidad.json`,
   `ajuste-minimo.json`, `capacidad-cobertura-continua-*.json`,
   `ensayo-capacidad-reparto-continua.json`, `ensayo-ausencias.json`,
-  `ensayo-parque-minimo.json`, `parada-semanal.json` e `intralogistica-automatizada.json`;
-- lo que se calcula con ellos: `entregas-cliente.json`, `traslado-vacios-alm-pt.json` y los
-  costes de cierre y de refuerzo.
+  `ensayo-parque-minimo.json` e `intralogistica-automatizada.json`;
+- lo que se calcula con ellos: `traslado-vacios-alm-pt.json` y los costes de cierre y de refuerzo.
 
 #### Hipótesis y alcance de la evidencia
 
