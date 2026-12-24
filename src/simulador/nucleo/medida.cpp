@@ -262,7 +262,7 @@ void Motor::escribir(Escritor& e) {
         e(r.fallos), e(r.demoradas), e(r.pico_cola), e(en_tope[i]);
     }
     for (const Grupo& g : grupos) e(g.caminata), e(g.pico_cola);
-    for (int especialidad : {ES_MECANICA, ES_ELECTRICA, CUALQUIERA})
+    for (int especialidad : {ES_MECANICA, ES_ELECTRICA, CUALQUIERA, PREVENTIVO})
         e(espera_especialidad[especialidad]), e(fallos_especialidad[especialidad]);
     for (size_t i = 0; i < ocupacion_equipo.size(); ++i) e(ocupacion_equipo[i]), e(pico_por_equipo[i]);
     for (const Retorno& r : retornos) e(r.piezas);

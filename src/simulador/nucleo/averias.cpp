@@ -239,7 +239,8 @@ void Motor::pedir_mantenimiento(Unidad& u) {
         en_espera = static_cast<int>(cola_mant.size());
     } else {
         if (u.en_parada) {
-            u.especialidad = CUALQUIERA;  // Sin sorteo: no altera las averías.
+            // Sin sorteo: no altera las averías.
+            u.especialidad = preventiva ? PREVENTIVO : CUALQUIERA;
         } else {
             u.especialidad = sortear(flujo_mantenimiento) < reparto_mecanico ? ES_MECANICA : ES_ELECTRICA;
             ++fallos_especialidad[u.especialidad];
@@ -286,7 +287,7 @@ void Motor::despachar_mantenedores() {
         }
     }
     int tecnico;
-    while (!bloques_preventivos.empty() && (tecnico = elegir_tecnico(BLOQUE_PREVENTIVO)) >= 0) {
+    while (!bloques_preventivos.empty() && (tecnico = elegir_tecnico(PREVENTIVO)) >= 0) {
         bloques_preventivos.pop_front();
         --tecnicos_libres[tecnico];
         programar_hito(ahora + duracion_bloque_preventivo, APERTURA, Accion::TERMINAR_PREVENTIVO, 0,

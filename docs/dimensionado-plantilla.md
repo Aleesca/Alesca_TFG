@@ -479,9 +479,24 @@ y [Ecoclean](https://ecoclean-group.net/news/downloads/).
 
 **Preventivo dentro del turno.** Se mantiene aunque pare la máquina. En el
 ensayo la avería tiene prioridad sobre el preventivo
-(`fase2-huecos.json#/casos`, claves `preventivo_*`).
+(`fase2-huecos.json#/casos`, claves `preventivo_*`, calculadas antes de la regla
+siguiente y pendientes de repetir).
 
-Es un preventivo electromecánico, y lo hacen los técnicos de `cov4` con formación
+Es un preventivo electromecánico: las listas de los fabricantes mezclan en la misma
+orden tareas mecánicas y eléctricas
+([Haas](https://haascnc.com/content/dam/haascnc/service/pm-/PreventiveMaintenanceList_2021updated.pdf),
+[SMS Elotherm](https://www.sms-elotherm.com/es/servicio/inspeccion-y-mantenimiento),
+[STUDER](https://cdn.studer.com/fileadmin/content_live_2019/www.studer.com/01_pdf/06_customer_care/STUDER_Flyer-Wartung_mit_System_A4_EN.pdf),
+[Ecoclean](https://ecoclean-group.us/fileadmin/pdf/ECOCLEAN/SEUS_Service_Training/EN/SEUS_Flyer_Service_Maintenance_EN_2025-04.pdf)).
+Por eso todo preventivo, pare o no la máquina, va primero a los polivalentes de
+`cov4`. Los respalda el eléctrico, el menos cargado de averías con el reparto
+`70/30`, y el mecánico queda libre para las averías más frecuentes. El correctivo
+conserva la prioridad (`ORDEN_TECNICOS` en el [motor](../src/simulador/motor.py)). Las guías
+de indicadores reparten las horas por tipo de mantenimiento y no por oficio
+([SMRP](https://smrp.org/learning-resources/smrp-library/best-practices-metrics-guidelines)):
+no hay datos publicados del reparto por oficio, y es una limitación del modelo.
+
+Los técnicos de `cov4` necesitan formación
 cruzada. El mecánico aprende a desconectar y conectar un motor, y el eléctrico, a
 desmontar acoplamientos, como describe
 [Reliable Plant](https://www.reliableplant.com/Read/13917/multi-skill-maintenance).

@@ -40,7 +40,7 @@ enum Estado : int8_t { LIBRE, OCUPADA, BLOQUEADA, AVERIADA };
 enum Fase : int8_t { SIN_FASE, ESPERANDO_PERSONAL, EJECUTANDO_MANUAL, EJECUTANDO_AUTOMATICO };
 enum Tecnico { MECANICO, ELECTRICO, POLIVALENTE, TECNICOS };
 // Lo que pide cada parada; indexa ``orden_tecnicos``.
-enum Especialidad { ES_MECANICA, ES_ELECTRICA, CUALQUIERA, BLOQUE_PREVENTIVO, ESPECIALIDADES };
+enum Especialidad { ES_MECANICA, ES_ELECTRICA, CUALQUIERA, PREVENTIVO, ESPECIALIDADES };
 constexpr int CMM = 0;  // Primer equipo del laboratorio: el único con incidencias.
 
 enum class Accion : uint8_t {

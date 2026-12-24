@@ -35,8 +35,6 @@ en una cola común.
 - Que el preventivo no pare la máquina a mitad de ciclo ni antes de que llegue el
   técnico.
 - Que no caiga igual sobre los cuellos que sobre los puestos holgados.
-- Que cada preventivo lo haga la especialidad que corresponde. Hoy los que paran
-  máquina prueban primero al eléctrico, que acaba haciendo trabajo mecánico.
 
 ### Intralogística del motor al día
 

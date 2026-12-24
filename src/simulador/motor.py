@@ -35,13 +35,15 @@ MAX_MEDIOS = 32
 
 TECNICOS = ("mec", "elec", "poli")
 # Orden en que cada petición de mantenimiento prueba los técnicos libres. ``cualquiera``
-# empieza por ``elec``: con reparto mecánico del 100 % queda ocioso frente a las averías
-# y ``poli`` respalda a ``mec``.
+# (paradas fijadas que no son preventivo) empieza por ``elec``: con reparto mecánico del
+# 100 % queda ocioso frente a las averías y ``poli`` respalda a ``mec``. Todo preventivo,
+# pare o no la máquina, mezcla tareas mecánicas y eléctricas y va antes a ``poli``; lo
+# respalda ``elec``, menos cargado de averías, y ``mec`` queda para las más frecuentes.
 ORDEN_TECNICOS = {
     "mec": ("mec", "poli"),
     "elec": ("elec", "poli"),
     "cualquiera": ("elec", "mec", "poli"),
-    "bloque_preventivo": ("poli", "mec", "elec"),
+    "preventivo": ("poli", "elec", "mec"),
 }
 CMM = "CMM"  # Único equipo de laboratorio con calibraciones, averías y repeticiones.
 LUGARES_WIP = (
@@ -1097,7 +1099,7 @@ def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
     r["pico_cola_personal"] = {
         g: int(n) for g, n in _presentes(pico_personal, minimo=0).items()
     }
-    esperas, averias = e.tabla(("mec", "elec", "cualquiera"), 2, e.reales)
+    esperas, averias = e.tabla(("mec", "elec", "cualquiera", "preventivo"), 2, e.reales)
     r["espera_mant_por_especialidad_s"] = _presentes(esperas, minimo=0)
     r["fallos_por_especialidad"] = {t: int(n) for t, n in _presentes(averias).items()}
     equipos = caso.equipos if o.turno_s is not None else ()

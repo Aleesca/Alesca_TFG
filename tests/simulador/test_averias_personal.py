@@ -340,6 +340,16 @@ class _Alternos:
             [("b", 1), ("c", 2)],
             [100, 101, 102],
         ),
+        # Un preventivo mezcla tareas mecánicas y eléctricas y toma 'poli', no 'elec'.
+        (
+            {"mec": 1, "elec": 1, "poli": 1},
+            1.0,
+            [("a", 0, True)],
+            [("b", 1), ("c", 2)],
+            [100, 101, 200],
+        ),
+        # Sin 'poli', el preventivo toma 'elec' y deja 'mec' a la avería mecánica.
+        ({"mec": 1, "elec": 1}, 1.0, [("a", 0, True)], [("b", 1)], [100, 101]),
         # Sin 'elec' toma 'mec' antes que 'poli', que queda para la avería eléctrica.
         ({"mec": 1, "poli": 1}, 0.0, [("a", 0)], [("b", 1)], [100, 101]),
         # La avería mecánica prefiere 'mec', y 'poli' queda para la eléctrica.
@@ -353,7 +363,14 @@ class _Alternos:
             [100, 100, 100, 200],
         ),
     ],
-    ids=["elec_primero", "mec_antes_que_poli", "averia_mec", "poli_y_espera"],
+    ids=[
+        "elec_primero",
+        "preventivo_poli",
+        "preventivo_elec_antes_que_mec",
+        "mec_antes_que_poli",
+        "averia_mec",
+        "poli_y_espera",
+    ],
 )
 def test_orden_de_tecnicos(tecnicos, reparto, paradas, fallos, fines_reparacion):
     recursos = "abcd"
@@ -365,7 +382,7 @@ def test_orden_de_tecnicos(tecnicos, reparto, paradas, fallos, fines_reparacion)
         dict.fromkeys(recursos, 1),
         [],
         politica=_fallos(*((r, 0, t, 100) for r, t in fallos)),
-        paradas_fijadas=[(r, 0, t, 100) for r, t in paradas],
+        paradas_fijadas=[(r, 0, t, 100, *p) for r, t, *p in paradas],
         ventana=(0, 500),
         **opciones,
     )
