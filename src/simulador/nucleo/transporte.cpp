@@ -163,22 +163,30 @@ bool Motor::cabe_en_nodo(int nodo, int cantidad) const {
     return n.capacidad < 0 || n.reservado + cantidad <= n.capacidad;
 }
 
-// Indica si la cola acotada del recurso admite la carga más las que ya viajan.
-bool Motor::admite_recurso(const Recurso& r, int cantidad) const {
-    return r.cola_max < 0 || r.esperando + r.en_vuelo + cantidad <= r.cola_max;
+// Indica si la cola acotada del recurso admite la carga más las que ya viajan. Si trabaja por
+// campañas, cada paso tiene su propia cola.
+bool Motor::admite_recurso(int familia, int paso, int cantidad) const {
+    const Recurso& r = recursos[familias[familia].ruta[paso].recurso];
+    if (r.cola_max < 0) return true;
+    int ocupadas = r.esperando + r.en_vuelo;
+    if (r.campana >= 0) {
+        ocupadas = esperan(r, {familia, paso});
+        for (const Cola& q : colas)
+            if (q.final && q.familia == familia && q.paso == paso) ocupadas += q.en_viaje;
+    }
+    return ocupadas + cantidad <= r.cola_max;
 }
 
 bool Motor::destino_admite(const Cola& q, int cantidad) const {
-    return cabe_en_nodo(q.destino, cantidad) && (!q.final || admite_recurso(recursos[q.recurso], cantidad));
+    return cabe_en_nodo(q.destino, cantidad) && (!q.final || admite_recurso(q.familia, q.paso, cantidad));
 }
 
 // Comprueba el nodo de salida y, en un tramo directo, la cola de destino.
 bool Motor::salida_admite(const Cola& q, int cantidad) const {
     if (!cabe_en_nodo(q.origen, cantidad)) return false;
-    const Recurso& r = recursos[q.recurso];
-    if (!q.final || r.cola_max < 0) return true;
+    if (!q.final || recursos[q.recurso].cola_max < 0) return true;
     const int carga = carga_lista(q);
-    return !carga || admite_recurso(r, carga);
+    return !carga || admite_recurso(q.familia, q.paso, carga);
 }
 
 void Motor::reservar(int nodo, int cantidad) {

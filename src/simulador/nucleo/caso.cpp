@@ -48,6 +48,7 @@ void Motor::leer_plantilla(Lector& c) {
         r.unidades = r.libres = c.entero();
         r.grupo = c.entero();
         r.cola_max = c.entero();
+        r.campana = c.entero();
         r.titular = c.entero();
         r.primera_unidad = static_cast<int>(unidades.size());
         for (int i = 0; i < r.unidades; ++i) {
@@ -86,6 +87,7 @@ void Motor::leer_rutas(Lector& c) {
         for (int i = 0; i < f.pasos; ++i) {
             Paso& p = f.ruta[i];
             p.recurso = c.entero();
+            recursos[p.recurso].pasos.emplace_back(static_cast<int>(&f - familias.data()), i);
             p.piezas_ciclo = c.entero();
             p.flujo_ciclos = c.entero();
             p.traslado = c.real();
@@ -108,6 +110,8 @@ void Motor::leer_rutas(Lector& c) {
 }
 
 void Motor::leer_averias(Lector& c) {
+    for (Unidad& u : unidades)
+        if (u.indice < static_cast<int>(recursos[u.recurso].pasos.size())) u.montado = u.indice;
     orden_alfabetico = c.enteros();
     for (Recurso& r : recursos) {
         r.ley.media_ttf = c.real();

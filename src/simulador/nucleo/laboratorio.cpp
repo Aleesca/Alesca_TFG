@@ -206,7 +206,7 @@ void Motor::despachar_retrabajos() {
         Familia& f = familias[r.familia];
         Paso& p = f.ruta[r.paso];
         Recurso& recurso = recursos[p.recurso];
-        while (!r.ids.empty() && admite_recurso(recurso, 1)) {
+        while (!r.ids.empty() && admite_recurso(r.familia, r.paso, 1)) {
             const int id = r.ids.front();
             r.ids.pop_front();
             revisar_vaciado();

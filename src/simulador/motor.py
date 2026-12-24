@@ -194,6 +194,10 @@ class Opciones:
     # Sin ``cadenas`` acota la cola de un recurso y bloquea al paso anterior; con ellas
     # limita las cargas que se le envían.
     cola_max: Mapping[str, int] | None = None
+    # Recursos con un amarre por paso, y piezas mínimas entre cambios. Las primeras unidades
+    # tienen un paso fijo cada una; las demás cambian de paso pagando su preparación. La cola
+    # máxima se aplica entonces a cada paso.
+    campanas: Mapping[str, int] = field(default_factory=dict)
     horizonte_s: float | None = None
     limite_eventos: int = LIMITE_EVENTOS_DEFECTO
     comprobar: bool = False  # Concilia piezas, personal y plazas tras cada evento.
@@ -706,6 +710,14 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
         "fallo fuera de parque",
     )
     _exigir(all(math.isfinite(t) and t >= 0 for t in o.cortes_s), "corte")
+    pasos = [paso.recurso for ruta in rutas.values() for paso in ruta]
+    _exigir(
+        all(
+            _entero_positivo(piezas) and parque.get(recurso, 0) >= pasos.count(recurso)
+            for recurso, piezas in o.campanas.items()
+        ),
+        "un recurso con campañas necesita una unidad por paso",
+    )
     grupos = _validar_personal(rutas, parque, o)
     for base, nombres in (("cadenas", _DE_MANUTENCION), ("turno_s", _DE_TURNOS)):
         sobran = [n for n in nombres if getattr(o, base) is None and getattr(o, n)]
@@ -793,6 +805,7 @@ class _Caso:
                 n,
                 self.grupo.get(self.grupos.get(nombre), -1),
                 _entero((o.cola_max or {}).get(nombre)),
+                _entero(o.campanas.get(nombre)),
                 _entero(o.asignacion_fija.get(nombre)),
             ]
             for i in range(n):

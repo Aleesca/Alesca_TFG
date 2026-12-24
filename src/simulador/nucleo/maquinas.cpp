@@ -267,12 +267,12 @@ void Motor::arrancar(int recurso) {
     Recurso& r = recursos[recurso];
     vector<int> antes;
     for (int i : r.registros) antes.push_back(en_espera(registros[i]));
-    while (!r.cola.empty() && r.libres > 0) {
-        int i = r.primera_unidad;
-        while (unidades[i].estado != LIBRE) ++i;
-        Unidad& u = unidades[i];
-        Lote lote = std::move(r.cola.front());
-        r.cola.pop_front();
+    int unidad;
+    size_t posicion;
+    while (!r.cola.empty() && r.libres > 0 && elegir_lote(r, unidad, posicion)) {
+        Unidad& u = unidades[unidad];
+        Lote lote = std::move(r.cola[posicion]);
+        r.cola.erase(r.cola.begin() + static_cast<std::ptrdiff_t>(posicion));
         --paso_de(lote.familia, lote.paso).lotes;
         r.esperando -= static_cast<int>(lote.piezas.size());
         if (r.cola.empty()) sincronizar_inactividad(r);
@@ -284,6 +284,44 @@ void Motor::arrancar(int recurso) {
         if (!r.bloqueados.empty()) soltar_bloqueos(recurso);
     }
     for (size_t k = 0; k < antes.size(); ++k) anotar_cola(r.registros[k], antes[k]);
+}
+
+// Piezas de un paso que esperan ante el recurso.
+int Motor::esperan(const Recurso& r, std::pair<int, int> paso) const {
+    size_t n = familias[paso.first].ruta[paso.second].formando.size();
+    for (const Lote& lote : r.cola)
+        if (lote.familia == paso.first && lote.paso == paso.second) n += lote.piezas.size();
+    return static_cast<int>(n);
+}
+
+// Busca la primera unidad libre con un lote que pueda tomar: el más antiguo o, si el recurso
+// trabaja por campañas, el más antiguo de su amarre.
+bool Motor::elegir_lote(const Recurso& r, int& unidad, size_t& lote) {
+    for (int i = 0; i < r.unidades; ++i) {
+        Unidad& u = unidades[unidad = r.primera_unidad + i];
+        if (u.estado != LIBRE) continue;
+        lote = 0;
+        if (r.campana < 0) return true;
+        cambiar_amarre(r, u);
+        const auto [familia, paso] = r.pasos[u.montado];
+        while (lote < r.cola.size() && (r.cola[lote].familia != familia || r.cola[lote].paso != paso)) ++lote;
+        if (lote < r.cola.size()) return true;
+    }
+    return false;
+}
+
+// Las primeras unidades tienen un paso fijo cada una. Las demás cambian cuando otro paso reúne
+// una campaña y ellas ya han hecho la suya o no tienen más trabajo.
+void Motor::cambiar_amarre(const Recurso& r, Unidad& u) {
+    const int pasos = static_cast<int>(r.pasos.size());
+    if (u.indice < pasos || (u.en_campana < r.campana && esperan(r, r.pasos[u.montado]))) return;
+    for (int i = 0; i < pasos; ++i)
+        if (i != u.montado && esperan(r, r.pasos[i]) >= r.campana) {
+            u.montado = i;
+            u.en_campana = 0;
+            u.cambio_amarre = true;
+            return;
+        }
 }
 
 // Avanza el contador de planta del grupo y cuenta los lotes que abre este ciclo.
@@ -314,7 +352,8 @@ void Motor::ocupar(Unidad& u) {
     for (const Suboperacion& sub : p.subs) {
         const double preparacion = sortear_tiempo(p.flujo_ciclos, sub.preparacion);
         const double proceso = sortear_tiempo(p.flujo_ciclos, sub.proceso);
-        const double cobro = iniciar_lotes(sub, static_cast<int>(u.piezas.size())) * preparacion;
+        const int preparaciones = iniciar_lotes(sub, static_cast<int>(u.piezas.size())) + u.cambio_amarre;
+        const double cobro = preparaciones * preparacion;
         if (con_personal) {
             const double escala = sub.proceso.media ? proceso / sub.proceso.media : 1.0;
             u.pendientes.push_back({&sub, escala, cobro});
@@ -327,6 +366,8 @@ void Motor::ocupar(Unidad& u) {
         u.proceso += proceso;
         u.tramos.push_back({sub.nombre, inicio, fin_prep, cursor});
     }
+    u.cambio_amarre = false;
+    u.en_campana += static_cast<int>(u.piezas.size());
     fijar_estado(u, OCUPADA);
     u.inicio = ahora;
     u.con_trabajo = true;

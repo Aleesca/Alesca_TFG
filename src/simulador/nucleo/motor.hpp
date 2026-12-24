@@ -219,6 +219,9 @@ struct Unidad {
     bool por_verificar = false;  // Su próxima pieza se comprueba antes de soltarla.
     bool ciclo_cortado = false;  // Una parada interrumpió un ciclo que no se puede retomar.
     double caliente_desde = 0.0;
+    // Amarre montado, como índice en ``Recurso::pasos``, y piezas hechas desde que se montó.
+    int montado = 0, en_campana = 0;
+    bool cambio_amarre = false;
     Segmento segmento{};
     double duracion_segmento = 0.0, escala = 1.0;
     int sub_actual = -1;
@@ -244,6 +247,8 @@ struct Ley {
 struct Recurso {
     int unidades = 0, grupo = -1, primera_unidad = 0;
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
+    int campana = -1;   // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
+    vector<std::pair<int, int>> pasos;  // ``(familia, paso)`` que comparten el recurso.
     int titular = -1;   // Persona fija del puesto, si su grupo reparte los puestos.
     Ley ley;
     double verificacion = 0.0, calentamiento = 0.0;
@@ -418,6 +423,9 @@ private:
     void encolar(int familia, int id, int paso, double desde);
     void encolar_lote(int familia, int paso, vector<EnLote> piezas);
     void arrancar(int recurso);
+    int esperan(const Recurso& r, std::pair<int, int> paso) const;
+    bool elegir_lote(const Recurso& r, int& unidad, size_t& lote);
+    void cambiar_amarre(const Recurso& r, Unidad& u);
     void ocupar(Unidad& u);
     int iniciar_lotes(const Suboperacion& sub, int piezas);
     void programar_paso(Unidad& u, double fin);
@@ -510,7 +518,7 @@ private:
     void cerrar_lotes_parciales();
     int carga_lista(const Cola& q) const;
     bool cabe_en_nodo(int nodo, int cantidad) const;
-    bool admite_recurso(const Recurso& r, int cantidad) const;
+    bool admite_recurso(int familia, int paso, int cantidad) const;
     bool destino_admite(const Cola& q, int cantidad) const;
     bool salida_admite(const Cola& q, int cantidad) const;
     void reservar(int nodo, int cantidad);
