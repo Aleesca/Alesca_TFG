@@ -38,9 +38,8 @@ ROL_RELEVO = {
 # Cobertura de la pausa de los indirectos (hipótesis): quién cubre y en qué oleada
 # de 20 min sale cada uno, sin coincidir las dos personas de una pareja. Cada
 # mantenedor sale en su propia oleada; el segundo polivalente de cov4 sale en la 4.
+# Los conductores se cubren en rueda, cada uno en su oleada.
 PAUSA_INDIRECTOS = (
-    ("conductor muelle IN", "conductor muelle OUT", 1),
-    ("conductor muelle OUT", "conductor muelle IN", 2),
     ("mant_mecanico", "mant_polivalente", 1),
     ("mant_electrico_cnc", "mant_polivalente", 2),
     ("mant_polivalente", "mant_mecanico", 3),
@@ -58,8 +57,14 @@ ESCENARIOS_AUSENCIA = (
 
 
 def pausa_indirectos(puestos: dict[str, int]) -> tuple[tuple[str, str, int], ...]:
-    """Cuadro de pausas con una fila más por cada polivalente a partir del segundo."""
-    return PAUSA_INDIRECTOS + (PAUSA_POLIVALENTE_ADICIONAL,) * (puestos["mant_polivalente"] - 1)
+    """Cuadro de pausas con los conductores del turno y los polivalentes a partir del segundo."""
+    n = puestos["manutencion"]
+    conductores = tuple((f"conductor {i}", f"conductor {i % n + 1}", i) for i in range(1, n + 1))
+    return (
+        conductores
+        + PAUSA_INDIRECTOS
+        + (PAUSA_POLIVALENTE_ADICIONAL,) * (puestos["mant_polivalente"] - 1)
+    )
 
 
 def escenario_cov4(base: str) -> str:
@@ -151,16 +156,11 @@ def _calcular_escenarios(laboral: dict, sup08: dict) -> tuple[dict, dict]:
     solape_h = relevo["horas"]["relevo"]["solape_en_puesto_min"] / 60.0
     sensibilidades = laboral["sensibilidades"]
     jornada = sensibilidades[ESCENARIOS_AUSENCIA[0]]["parametros"]["jornada_h"]
-    tercero = sensibilidades["7_intralogistica_residual_3_conductores"]
-    con_tercero = {**puestos, "manutencion": tercero["parametros"]["manutencion_puestos_turno"]}
-    peor = sensibilidades[ESCENARIOS_AUSENCIA[-1]]["parametros"]["ausencia_a"]
 
     ausencias = {"base_sin_ausencias": 0.0} | {
         nombre: sensibilidades[nombre]["parametros"]["ausencia_a"] for nombre in ESCENARIOS_AUSENCIA
     }
     definiciones = {nombre: (puestos, ausencia) for nombre, ausencia in ausencias.items()}
-    definiciones["tres_conductores"] = (con_tercero, 0.0)
-    definiciones["tres_conductores_con_ausencias_ampliadas"] = (con_tercero, peor)
     con_refuerzo = {
         **puestos,
         "mant_polivalente": puestos["mant_polivalente"] + REFUERZO_COV4_PUESTOS,
@@ -191,7 +191,7 @@ def construir_cuadrante_escenario(nombre: str, calendario: dict) -> dict:
 
 
 def calcular() -> dict:
-    """Construye el cuadrante base, las ausencias y el tercer conductor."""
+    """Construye el cuadrante base, las ausencias y el refuerzo cov4."""
     laboral = datos.load(COSTES_LABORAL)
     sup08 = datos.load(VALIDACION_SUP08)
     entradas = laboral["parametros_internos_nivel_1"]
@@ -220,8 +220,6 @@ def calcular() -> dict:
     for nombre_esc in (
         "base_sin_ausencias",
         "3_ausencias_ampliadas_neta_7_71pct",
-        "tres_conductores",
-        "tres_conductores_con_ausencias_ampliadas",
         *(escenario_cov4(nombre) for nombre in ("base_sin_ausencias", *ESCENARIOS_AUSENCIA)),
     ):
         cuad_nom = _nominativo(escenarios[nombre_esc], calendario_2025)
@@ -238,18 +236,8 @@ def calcular() -> dict:
         r: v["personas_nomina"]
         for r, v in escenarios["3_ausencias_ampliadas_neta_7_71pct"]["roles"].items()
     }
-    absentismo_2_cond = prog.simular_absentismo_y_polivalencia(
+    absentismo_base = prog.simular_absentismo_y_polivalencia(
         puestos_base, nom_base, nom_abs, peor, pausa_indirectos(puestos_base), calendario_2025
-    )
-
-    puestos_3c = {r: v["puestos_turno"] for r, v in escenarios["tres_conductores"]["roles"].items()}
-    nom_3c = {r: v["personas_nomina"] for r, v in escenarios["tres_conductores"]["roles"].items()}
-    nom_3c_abs = {
-        r: v["personas_nomina"]
-        for r, v in escenarios["tres_conductores_con_ausencias_ampliadas"]["roles"].items()
-    }
-    absentismo_3_cond = prog.simular_absentismo_y_polivalencia(
-        puestos_3c, nom_3c, nom_3c_abs, peor, pausa_indirectos(puestos_3c), calendario_2025
     )
 
     cov4 = escenarios[escenario_cov4("base_sin_ausencias")]
@@ -293,17 +281,16 @@ def calcular() -> dict:
             "horas_anuales_cubiertas_en_presencia": round(indirectos * pausa_min / 60.0 * turnos, 1),
             "cuadro": [
                 {"sale": sale, "cubre": cubre, "oleada": oleada}
-                for sale, cubre, oleada in PAUSA_INDIRECTOS
+                for sale, cubre, oleada in pausa_indirectos(puestos_base)
             ],
         },
         "taquillas_adoptadas": taquillas,
         "escenarios": escenarios,
         "verificacion_nominativa_por_escenario": verificacion_nominativa,
         "absentismo_y_polivalencia": {
-            "dos_conductores": absentismo_2_cond,
-            "tres_conductores": absentismo_3_cond,
+            "base": absentismo_base,
             "cov4": absentismo_cov4,
-            "matriz_minima_polivalencia": absentismo_2_cond["matriz_minima_polivalencia"],
+            "matriz_minima_polivalencia": absentismo_base["matriz_minima_polivalencia"],
         },
         "alcance": (
             "Cuadrante anual por rol y asignación nominativa persona × fecha × turno sobre los 235 "

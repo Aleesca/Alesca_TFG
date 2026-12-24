@@ -75,9 +75,6 @@ BOLSA_APOYO_SENS_H = 1500.0
 # Pares de línea del antecedente tripulado, del contraste con 15 s por toma y depósito.
 ANTECEDENTE_PARES_LINEA = 13
 
-PREVENTIVO_MANUT_LV_H_UD = 15.0
-PREVENTIVO_MANUT_FUERA_H_UD = 20.0
-
 FLUJOS_AL_TALLER = frozenset(
     {
         "L-01",
@@ -1772,21 +1769,16 @@ def _evaluar_residual_tripulado(
     h_muelle_out_ano = round(dias_laborables * n_out_dia * HORAS_MUELLES_OUT_TRUCK_MIN / 60.0, 2)
     h_residuos_cuant = round(sum(por_id[k]["horas_anuales"] for k in ("W-01", "W-02", "W-03A")), 2)
     viajes_residuos_cuant = sum(por_id[k]["viajes_anuales"] for k in ("W-01", "W-02", "W-03A"))
-    ant_tripulado = ANTECEDENTE_PARES_LINEA + 3
 
     return {
-        "dotacion_residual_base_por_turno": 2,
-        "sensibilidad_dotacion_residual_por_turno": 3,
         "desglose_puestos_base": {
             "conductor_muelle_in_y_retornables": {
-                "puestos_turno": 1,
                 "cota_base_medida_sin_doble_conteo_eq": round(h_muelle_in_ano / apertura_h, 4),
                 "cota_conservadora_con_s02_eq": round(
                     (h_muelle_in_ano + por_id["S-02"]["horas_anuales"]) / apertura_h, 4
                 ),
             },
             "conductor_muelle_out_residuos_consumibles_incidencias": {
-                "puestos_turno": 1,
                 "cota_carga_muelle_out_eq": round(h_muelle_out_ano / apertura_h, 4),
                 "horas_residuos_cuantificados_w01_w02_w03a": h_residuos_cuant,
                 "viajes_residuos_cuantificados": viajes_residuos_cuant,
@@ -1805,11 +1797,6 @@ def _evaluar_residual_tripulado(
         "simultaneidad_en_muelles": {
             "ensayo_punta_24h": {"espera_max_min": res_punta[3], "fin_jornada_min": res_punta[4]},
             "ensayo_solape_in_out": {"espera_max_min": res_solape[3], "fin_jornada_min": res_solape[4]},
-        },
-        "contraste_frente_a_escenario_tripulado_anterior": {
-            "conductores_turno_tripulado_anterior": ant_tripulado,
-            "conductores_turno_residual_agv": 2,
-            "reduccion_puestos_turno": ant_tripulado - 2,
         },
     }
 
@@ -1975,7 +1962,6 @@ def _construir_sensibilidades(
             "activos": base_act,
             "standby": base_st,
             "fisicos_totales": base_tot,
-            "tripulados_residuales_turno": 2,
         },
         **sens_formula,
         "4_almacen_5n_pool_y_retardo_110m": {
@@ -2033,10 +2019,6 @@ def _construir_sensibilidades(
             "standby_totales": 4,
             "fisicos_totales": base_tot - 1,
             "delta_fisicos_vs_base": -1,
-        },
-        "9_tripulado_residual_3_conductores": {
-            "conductores_turno": 3,
-            "delta_conductores_turno_vs_base": 1,
         },
         "10_retorno_interior_vacio_sin_od": analisis_corredores["retorno_interior_vacio_sin_od_en_matriz"],
         "11_termico_tiempo_transferencia_60s": {
@@ -2128,7 +2110,6 @@ def calcular() -> dict:
     activos_tot = sum(s.activos for s in specs)
     standby_tot = sum(s.standby for s in specs)
     fisicos_tot = activos_tot + standby_tot
-    medios_mant_tot = fisicos_tot + residual["dotacion_residual_base_por_turno"]
 
     subflotas_resumen = [
         {
@@ -2186,16 +2167,9 @@ def calcular() -> dict:
             "utilizacion_media_ciclo_sobre_activos_pct": round(
                 100.0 * sum(s.carga_ciclo_eq for s in specs) / activos_tot, 2
             ),
-            "conductores_tripulados_residuales_por_turno": residual["dotacion_residual_base_por_turno"],
-            "equipos_tripulados_residuales_en_servicio": residual["dotacion_residual_base_por_turno"],
-            "medios_fisicos_totales_mantenimiento_preventivo": medios_mant_tot,
             "antecedente_linea_tripulado_pares": ANTECEDENTE_PARES_LINEA,
-            "antecedente_conductores_turno_tripulado": residual[
-                "contraste_frente_a_escenario_tripulado_anterior"
-            ]["conductores_turno_tripulado_anterior"],
-            "reduccion_conductores_turno": residual[
-                "contraste_frente_a_escenario_tripulado_anterior"
-            ]["reduccion_puestos_turno"],
+            # Tres más en muelles, almacén y residuos.
+            "antecedente_conductores_turno_tripulado": ANTECEDENTE_PARES_LINEA + 3,
         },
         "subflotas_agv_amr": subflotas_resumen,
         "detalle_termico_op80": {
@@ -2227,18 +2201,6 @@ def calcular() -> dict:
             "contraste_nucleo_motor_manutencion": contraste_nucleo,
         },
         "operacion_tripulada_residual": residual,
-        "mantenimiento_manutencion": {
-            "medios_agv_amr": fisicos_tot,
-            "medios_tripulados_residuales": residual["dotacion_residual_base_por_turno"],
-            "medios_totales": medios_mant_tot,
-            "horas_lv_por_medio_anuales": PREVENTIVO_MANUT_LV_H_UD,
-            "horas_fuera_turno_por_medio_anuales": PREVENTIVO_MANUT_FUERA_H_UD,
-            "horas_lv_anuales": round(medios_mant_tot * PREVENTIVO_MANUT_LV_H_UD, 1),
-            "horas_fuera_turno_anuales": round(medios_mant_tot * PREVENTIVO_MANUT_FUERA_H_UD, 1),
-            "horas_totales_anuales": round(
-                medios_mant_tot * (PREVENTIVO_MANUT_LV_H_UD + PREVENTIVO_MANUT_FUERA_H_UD), 1
-            ),
-        },
         "sensibilidades": sensibilidades,
     }
 
@@ -2250,9 +2212,7 @@ def main() -> None:
     r = res["resumen_parque_unico_3_turnos"]
     print(
         f"Guardado {DESTINO} | AGV/AMR: {r['agv_amr_activos_base']} activos + "
-        f"{r['agv_amr_standby_fisico']} standby = {r['agv_amr_parque_fisico_total']} físicos | "
-        f"Tripulados residuales/turno: {r['conductores_tripulados_residuales_por_turno']} "
-        f"(ahorro {r['reduccion_conductores_turno']} puestos/turno vs {r['antecedente_conductores_turno_tripulado']})"
+        f"{r['agv_amr_standby_fisico']} standby = {r['agv_amr_parque_fisico_total']} físicos"
     )
 
 

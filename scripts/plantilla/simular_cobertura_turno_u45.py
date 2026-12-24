@@ -26,6 +26,7 @@ CONTRASTE_MANUT = "data/fabricacion/resultados/contraste-manutencion-comercial-i
 CONTRASTE_PERS = "data/fabricacion/resultados/contraste-personal-estocastico.json"
 METODO_SUP03 = "data/fabricacion/resultados/metodo-humano-sup03.json"
 INTRALOGISTICA_AUTO = "data/fabricacion/resultados/intralogistica-automatizada-u45.json"
+CONDUCTORES_RESIDUALES = "data/fabricacion/resultados/conductores-residuales-u45.json"
 
 VELOCIDAD_PEATON_M_S = 1.2
 TURNO_S = 8 * 3600.0
@@ -1340,9 +1341,7 @@ def calcular() -> dict:
 
     # Conciliación expresa de intralogística automatizada (AGV/AMR + residual tripulado vs tripulados previos)
     resumen_auto = intra_auto["resumen_parque_unico_3_turnos"]
-    residual_auto = intra_auto["operacion_tripulada_residual"]
-    conductores_residuales = int(residual_auto["dotacion_residual_base_por_turno"])
-    conductores_sens = int(residual_auto["sensibilidad_dotacion_residual_por_turno"])
+    conductores_residuales = datos.load(CONDUCTORES_RESIDUALES, pointer="/decision/conductores_turno")
     parque_agv = resumen_auto["agv_amr_parque_fisico_total"]
     tripulado_anterior = resumen_auto["antecedente_conductores_turno_tripulado"]
     intralogistica = {
@@ -1362,12 +1361,10 @@ def calcular() -> dict:
                 for s in intra_auto["subflotas_agv_amr"]
             },
         },
-        "servicios_tripulados_residuales": {
-            "muelle_in_y_retornables_s02": 1,
-            "muelle_out_residuos_consumibles_incidencias": 1,
-            "conductores_residuales_base": conductores_residuales,
-            "conductores_residuales_sensibilidad": conductores_sens,
-        },
+        "servicios_tripulados_residuales": [
+            "muelle_in_y_retornables_s02",
+            "muelle_out_residuos_consumibles_incidencias",
+        ],
         "antecedente_tripulado": {
             "pares_linea_base": resumen_auto["antecedente_linea_tripulado_pares"],
             "conductores_muelles_almacen_residuos": 3,
@@ -1381,16 +1378,13 @@ def calcular() -> dict:
             f"consumibles e incidencias, frente a los {tripulado_anterior} del antecedente tripulado."
         ),
         "total_conductores_turno_base": conductores_residuales,
-        "total_conductores_turno_sensibilidad_residual": conductores_sens,
     }
 
     mantenimiento = _simular_mantenimiento_anual(
         caso["parque"],
         desplazamientos["tiempo_desplazamiento_mantenedor_ida_vuelta_s"],
-        _construir_plan_preventivo(
-            parque_agv,
-            resumen_auto["equipos_tripulados_residuales_en_servicio"],
-        ),
+        # Una contrapesada por conductor
+        _construir_plan_preventivo(parque_agv, conductores_residuales),
     )
 
     calidad_y_utillaje = {
@@ -1415,13 +1409,6 @@ def calcular() -> dict:
         + calidad_y_utillaje["utillaje_y_coordinacion_por_turno"]["total"]
     )
 
-    indirectos_sens = (
-        intralogistica["total_conductores_turno_sensibilidad_residual"]
-        + mantenimiento["especialidades_por_turno"]["total"]
-        + calidad_y_utillaje["calidad_por_turno"]["total"]
-        + calidad_y_utillaje["utillaje_y_coordinacion_por_turno"]["total"]
-    )
-
     resumen_plantilla_turno = {
         "perfil_operativo_recomendado": {
             "id": id_pol_relevo,
@@ -1436,7 +1423,8 @@ def calcular() -> dict:
             "justificacion": (
                 "Cubre las 3 familias con polivalencia por familia, desplazamientos reales en U-45, "
                 "pausas 10+20+10 min (cobertura continua en la referencia vigente) e indirectos conciliados "
-                "(9/turno con intralogística automatizada AGV/AMR y 2 conductores residuales) dentro de "
+                f"({indirectos_base}/turno con intralogística automatizada AGV/AMR y "
+                f"{conductores_residuales} conductores residuales) dentro de "
                 "108 plazas/turno de SUP-08. Con cobertura continua los relevistas absorben las pausas "
                 "de CUL-03; en el antecedente de ocho oleadas se cubrían desde CUL (ausencias_y_sustituciones)."
             ),
@@ -1448,11 +1436,6 @@ def calcular() -> dict:
             "total_taller_por_turno": 91 + indirectos_base,
             "encaja_en_sup08_108": (91 + indirectos_base) <= 108,
             "exceso_frente_a_108": max(0, (91 + indirectos_base) - 108),
-        },
-        "sensibilidad_residual_3_conductores": {
-            "directos_por_turno": n_pol_relevo,
-            "indirectos_por_turno": indirectos_sens,
-            "total_taller_por_turno": n_pol_relevo + indirectos_sens,
         },
         "desglose_indirectos_base": {
             "intralogistica_total": intralogistica["total_conductores_turno_base"],

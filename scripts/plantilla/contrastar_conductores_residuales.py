@@ -17,7 +17,6 @@ import dimensionar_muelles_des_u45 as muelles
 import ensayar_personal_ciguenal_u45 as personal
 
 DESTINO = "data/fabricacion/resultados/conductores-residuales-u45.json"
-COSTES_LABORAL = "results/costes/costes-laboral-v300000.json"
 
 CONDUCTORES = (2, 3)
 MUELLES_POR_FLUJO = 2
@@ -211,9 +210,6 @@ def calcular(
             for variante in variantes(carga)
         }
 
-    tercero = datos.load(COSTES_LABORAL)["sensibilidades"][
-        "7_intralogistica_residual_3_conductores"
-    ]
     uso_s4 = {
         cita: {n: escenarios[ESTRES][cita][n]["utilizacion_operarios_con_pausas_pct"] for n in escenarios[ESTRES][cita]}
         for cita in citas_min()
@@ -225,10 +221,6 @@ def calcular(
             "reserva_w03b_consumibles_incidencias_horas_anuales"
         ],
         "escenarios": escenarios,
-        "tercer_conductor": {
-            "delta_personas_nomina": tercero["delta_central_personas"],
-            "delta_eur_ano": tercero["delta_central_eur_ano"],
-        },
         "citas_manipulacion_min": {k: {f: round(m, 2) for f, m in v.items()} for k, v in citas_min().items()},
         "decision": {
             "umbral_uso_pct": UMBRAL_USO_PCT,

@@ -29,8 +29,9 @@ no simula recorridos, equipos ni almacén tripulado; no demuestra igual servicio
 entre alternativas.
 
 En `economia` se separan el CAPEX común, las licencias y amortización comunes,
-los diferenciales y la nómina de los grupos comparados. El tercer conductor,
-adoptado en P08, supone una tercera contrapesada física adicional, sin reserva física adicional.
+los diferenciales y la nómina de los grupos comparados. Las dos alternativas
+llevan los mismos conductores residuales, con una contrapesada por conductor y
+sin reserva física.
 La referencia de cinco retráctiles usa el precio **tripulado** existente para
 ambas alternativas como base algebraica, no como precio de autónomas. La
 anualidad es parcial: amortización lineal al 10 %, licencias y nómina, sin
@@ -44,10 +45,10 @@ siquiera la referencia tripulada alcanzaría el equilibrio bajo esos supuestos.
 
 ## Alcance cerrado y umbral para futura cotización
 
-La inversión común, con dos contrapesadas, está en
+La inversión común, con las contrapesadas de muelle, está en
 `economia/*/capex_comun_eur`. La opción adoptada añade las cinco retráctiles
-tripuladas y la tercera contrapesada, y constituye la **referencia presupuestaria
-cerrada en P08**, con limpieza externa
+tripuladas y constituye la **referencia presupuestaria cerrada en P08**, con
+limpieza externa
 ([costes de fabricación](costes-fabricacion.md#cierre-conjunto-de-u-45-para-v300000)).
 Las cinco retráctiles autónomas (`ALM_5N_RETRACTIL`) quedan como alternativa
 sin cotización por no haberse consultado a fabricantes; en una futura petición
@@ -56,11 +57,10 @@ cinco autónomas, presupuestando la integración aparte. Las licencias de las ci
 unidades solo se mantienen en automático.
 
 Con los [relevos por competencia](dimensionado-plantilla.md#relevistas-de-pausa),
-la anualidad parcial tripulada con el relevo compartido y tres conductores
-residuales está en
-`economia/tripulado_3_residuales_4_almacen/anualidad_parcial_referencia_eur`.
-Frente a ella, el umbral de sobrecoste inicial conjunto de las cinco autónomas,
-comparando con los mismos conductores residuales, se conserva como criterio de
+la anualidad parcial tripulada con el relevo compartido está en
+`economia/almacen_tripulado/anualidad_parcial_referencia_eur`.
+Frente a ella, el umbral de sobrecoste inicial conjunto de las cinco autónomas
+se conserva como criterio de
 viabilidad futura: en caso de solicitarse ofertas reales a fabricantes, habría
 que descontar las adaptaciones e integración específicas y evaluar aparte
 mantenimiento, energía, soporte y licencias diferenciales.

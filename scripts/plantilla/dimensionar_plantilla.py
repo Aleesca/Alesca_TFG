@@ -357,9 +357,8 @@ def calcular():
             ),
             "calendario": calendario_operativo,
             "habilitaciones": (
-                "2 conductores tripulados residuales/turno (1 Muelle IN / retornables S-02 + 1 Muelle OUT / "
-                "residuos segregados Al-Fe / consumibles / incidencias); 0 conductores para flujos AGV/AMR "
-                "(contraste tripulado previo: 16 conductores/turno)."
+                "Conductores tripulados residuales para muelles IN/OUT, retornables S-02, residuos segregados "
+                "Al-Fe, consumibles e incidencias; 0 conductores para flujos AGV/AMR."
             ),
             "asignacion_operaciones": [
                 "MUELLES-IN-OUT-S01-S02",

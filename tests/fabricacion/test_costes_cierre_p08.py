@@ -15,10 +15,10 @@ def test_sustitucion_flota_y_conciliacion():
         for limpieza in ("externa", "propia")
     }
     assert set(casos) == esperados
-    assert len(casos) == 8
+    assert len(casos) == 4
     # El plus llega a la plantilla a turnos de cada variante, no solo a la de cov4; oficina e ingeniería, sin él.
     plus = p08.datos.load(p08.complementos.DESTINO)["partidas"]["plus_domingos_festivos"]
-    caso = casos["tripulado_3_residuales_4_almacen_externa"]
+    caso = casos["almacen_tripulado_externa"]
     total_plus = plus["eur_ano"]["base"] + caso["pasos_eur_ano"]["ajuste_plus_domingos_festivos"]
     assert round(total_plus / plus["eur_persona_ano"]) == 502
     for nombre, caso in casos.items():
@@ -30,7 +30,7 @@ def test_sustitucion_flota_y_conciliacion():
             )
             < 0.02
         )
-        if nombre.startswith("automatico"):
+        if nombre.startswith("almacen_automatico"):
             assert caso["capex_cinco_autonomas_pendiente"]
             assert caso["pasos_eur_ano"]["flota_licencias"] == 0
         else:

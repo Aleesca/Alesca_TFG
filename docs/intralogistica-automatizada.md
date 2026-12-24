@@ -14,8 +14,7 @@ y [`costes de fabricación`](costes-fabricacion.md).
 > tres turnos**, con reserva física `N+1`, distribuido en **cinco subflotas no
 > intercambiables** (`intralogistica-automatizada-u45.json#/subflotas_agv_amr`), junto con **`3` puestos tripulados
 > residuales por turno** justificados por el
-> [ensayo de muelles](dimensionado-plantilla.md#dos-frente-a-tres-conductores)
-> (el registro conserva los conductores del cálculo inicial). La valoración
+> [ensayo de muelles](dimensionado-plantilla.md#dos-frente-a-tres-conductores). La valoración
 > económica del **Bloque 4.3** queda fuera de este documento. La implantación
 > queda condicionada a la compatibilidad de vehículos, placas residuales al
 > centro de carga real y detalle de interfaces.
@@ -25,9 +24,8 @@ y [`costes de fabricación`](costes-fabricacion.md).
 > la ficha en vacío), pero sus resultados no están guardados ni llevados a
 > costes, plantilla y documentos. Mientras tanto,
 > `dimensionar_intralogistica_u45.py` no arranca y `simular_trafico_u45.py`,
-> `contrastar_manutencion_comercial_iu.py`,
-> `comprobar_salvaguardas_retractiles_u45.py` y
-> `simular_cobertura_turno_u45.py` no reproducen lo publicado. Falta decidir si
+> `contrastar_manutencion_comercial_iu.py` y
+> `comprobar_salvaguardas_retractiles_u45.py` no reproducen lo publicado. Falta decidir si
 > los AGV de aluminio hacen también el circuito de portapiezas vacíos.
 
 ## Condicionantes del layout fijo `U-45-COM`, corredores comunes e interfaces
@@ -364,7 +362,7 @@ Cada sensibilidad se publica en `intralogistica-automatizada-u45.json#/sensibili
 disponibilidad técnica, márgenes separados y estrés combinado, `ALM 5N` como pool
 único, taller sin portacargas universal, pool y piezas por viaje en `CUL-01`,
 cabecera Este de `OP-IN`, retorno interior vacío sin O-D, reserva compartida
-`Fe`/térmico y tercer conductor. Decisiones y condiciones que dependen de ellas:
+`Fe`/térmico. Decisiones y condiciones que dependen de ellas:
 
 - La cabecera Este de `OP-IN` no se adopta: la ocupa el carril de retorno de
   vacíos.
@@ -373,12 +371,11 @@ cabecera Este de `OP-IN`, retorno interior vacío sin O-D, reserva compartida
   ([tráfico](#encaje-de-la-manutención-en-u-45)).
 - La reserva compartida de `Fe` y `OP-80` solo es válida si la de `Fe` admite la
   cesta (`<= 1.500 kg`) al centro de carga real.
-- Los `3` puestos tripulados residuales se adoptaron tras el ensayo de muelles.
 
 ## Responsabilidad de cada traslado
 
-Se comparan dos o tres conductores residuales con almacén automático y con
-retráctiles tripuladas. El transporte horizontal sigue
+Se comparan el almacén automático y las retráctiles tripuladas, con los mismos
+conductores residuales. El transporte horizontal sigue
 automatizado. La [matriz de recorridos](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py)
 fija los extremos de los flujos codificados. El reparto de las entregas es
 una propuesta para comprobar con el integrador. En cada estación de entrega
@@ -438,7 +435,8 @@ hay que medirla y asignarla antes de aceptar la dotación.
   apoyo residual sujeto a aviso, **sin afirmar cobertura extra sin verificar**.
 - **Mantenimiento e indisponibilidad:** el preventivo aplica la hipótesis de
   `simular_cobertura_turno_u45.py` (`15 h` L-V + `20 h` fuera de turno por medio)
-  sobre los AGV/AMR y los tripulados (`#/mantenimiento_manutencion`). El
+  sobre los AGV/AMR y los tripulados
+  (`cobertura-turno-u45.json#/mantenimiento/plan_preventivo_estimado`). El
   correctivo AGV queda fuera del alcance digital al no disponerse de tasas
   empíricas ni ofertas de mantenimiento de fabricante (las microparadas `2 %` /
   `MTTR 1.500 s` son indisponibilidad de escenario y no acreditan horas-persona

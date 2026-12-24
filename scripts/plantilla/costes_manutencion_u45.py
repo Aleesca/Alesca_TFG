@@ -23,18 +23,13 @@ def calcular():
         "jornada_h"
     ]
     ausencia = caso["ausencia"]
+    residual = {
+        "muelles_auxiliares": (caso["roles"]["manutencion"]["puestos_turno"], "manutencion")
+    }
     casos = {}
     for nombre, grupos in {
-        "automatico_2_residuales": {"muelles_auxiliares": (2, "manutencion")},
-        "automatico_3_residuales": {"muelles_auxiliares": (3, "manutencion")},
-        "tripulado_2_residuales_4_almacen": {
-            "muelles_auxiliares": (2, "manutencion"),
-            "almacen_ent_pt": (4, "manutencion"),
-        },
-        "tripulado_3_residuales_4_almacen": {
-            "muelles_auxiliares": (3, "manutencion"),
-            "almacen_ent_pt": (4, "manutencion"),
-        },
+        "almacen_automatico": residual,
+        "almacen_tripulado": residual | {"almacen_ent_pt": (4, "manutencion")},
     }.items():
         resultado = relevos.calcular(grupos)["grupos"]
         for grupo, (n, _) in grupos.items():
@@ -69,31 +64,22 @@ def calcular():
     comun_licencia = coste["licencia_eur_ano"] - 5 * equipos.LICENCIA
     anual_comun = comun * equipos.COEF + comun_licencia
     referencia_tripulada = 5 * equipos.RETRACTIL
+    manual = casos["almacen_tripulado"]["nomina_eur_ano"]
     economia = {}
-    for nombre, extra, lic in (
-        ("automatico_2_residuales", 0, 5),
-        ("automatico_3_residuales", equipos.RESIDUAL, 5),
-        ("tripulado_2_residuales_4_almacen", 0, 0),
-        ("tripulado_3_residuales_4_almacen", equipos.RESIDUAL, 0),
-    ):
-        # El umbral compara con el almacén tripulado que tiene los mismos conductores residuales.
-        manual = casos[nombre.replace("automatico", "tripulado").removesuffix("_4_almacen") + "_4_almacen"][
-            "nomina_eur_ano"
-        ]
+    for nombre, lic in (("almacen_automatico", 5), ("almacen_tripulado", 0)):
         nomina = casos[nombre]["nomina_eur_ano"]
         economia[nombre] = {
             "capex_comun_eur": comun,
-            "capex_diferencial_con_referencia_tripulada_eur": referencia_tripulada
-            + extra,
+            "capex_diferencial_con_referencia_tripulada_eur": referencia_tripulada,
             "anualidad_comun_eur": round(anual_comun, 2),
             "amortizacion_diferencial_referencia_eur": round(
-                (referencia_tripulada + extra) * equipos.COEF, 2
+                referencia_tripulada * equipos.COEF, 2
             ),
             "licencias_diferenciales_eur_ano": round(lic * equipos.LICENCIA, 2),
             "nomina_eur_ano": nomina,
             "anualidad_parcial_referencia_eur": round(
                 anual_comun
-                + (referencia_tripulada + extra) * equipos.COEF
+                + referencia_tripulada * equipos.COEF
                 + lic * equipos.LICENCIA
                 + nomina,
                 2,
