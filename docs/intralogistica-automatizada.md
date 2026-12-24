@@ -22,8 +22,10 @@ y [`costes de fabricación`](costes-fabricacion.md).
 > **Pendiente de la flota:** la simulación de la planta usa los activos de
 > `subflotas_agv_amr` y toma los trayectos, con la aceleración de los AGV de taller
 > (`0,3 m/s²`, dato de la ficha en vacío) y hasta `ALM-PT`, del registro de
-> `contrastar_manutencion_comercial_iu.py`. Falta decidir quién hace el circuito de
-> portapiezas vacíos de aluminio, que no cabe en la subflota de aluminio.
+> `contrastar_manutencion_comercial_iu.py`. Ese registro aplica el
+> [intercambio 1 a 1 de portapiezas vacíos](#encaje-de-la-manutención-en-planta), que
+> no cabe en las subflotas de aluminio ni de hierro: la planta simulada no sostiene
+> el ritmo de entrada y queda por decidir el circuito. No se han añadido vehículos.
 
 ## Condicionantes del layout fijo, corredores comunes e interfaces
 
@@ -253,7 +255,17 @@ de turno. Los resultados están en
 - **Portapiezas vacíos y cota W-03B.** Sumado al retorno de vacíos de preforma, el
   circuito de portapiezas cabía en la subflota de hierro, también en recuperación,
   pero no en la de aluminio (`#/retorno_vacios_preforma/portapiezas` y
-  `alterno_vacios_completo`). Queda por decidir quién lo hace.
+  `alterno_vacios_completo`). Ese circuito es un viaje propio por bastidor.
+- **Intercambio 1 a 1 de vacíos en la simulación de la planta.** El AGV de taller
+  que deja un portapiezas lleno se lleva en el mismo viaje uno vacío al origen, y
+  el retorno suma otra toma y otro depósito. Se aplica a bandejas, cunas y
+  bastidores de Al y Fe salvo `L-02` y `L-03B`, que llevan a `ALM-ENT` bastidores
+  que allí no se vacían; la célula ya cuenta sus cunas. Los vacíos de preforma de
+  `L-04/05/06` se suponen devueltos al origen, sin el desvío a `OP-IN`
+  ([contraste](../scripts/simulacion/contrastar_manutencion_comercial_iu.py),
+  `contraste-manutencion-comercial-iu.json`). La maniobra añadida a cada viaje de
+  bandeja o cuna, de cuatro piezas, no cabe en ninguna de las dos subflotas con el
+  criterio del `83,3 %`. Queda por decidir el circuito.
 - **Retención dominante y supuesto conservador en `CR-05`.** Entre las rutas
   actuales, **solo `C-05` atraviesa `CR-05`**, bajo el supuesto conservador de que
   cada paso peatonal bloquea por completo la arista vehicular en ±3 m durante
@@ -346,8 +358,9 @@ confirma que **los buffers físicos no están validados** en este DES de cola
 abierta (`intralogistica-automatizada.json#/verificacion_des/subflotas_3_turnos_720h`).
 
 El **contraste exclusivo del núcleo en el motor de planta (`3.000` entradas)**
-registrado es anterior a los tramos hasta `ALM-PT`: **omite `L-01`, `L-03A`,
-`C-05`, `T-05` y `G-15`**, recarga y tráfico de pasillos. No daba bloqueo de máquina, lo que no significa ausencia de tráfico.
+registrado es anterior a los tramos hasta `ALM-PT` y al intercambio de vacíos:
+**omite `L-01`, `L-03A`, `C-05`, `T-05` y `G-15`**, recarga y tráfico de
+pasillos. No daba bloqueo de máquina, lo que no significa ausencia de tráfico.
 Quitar un vehículo de `Al` o de `Fe` cargaba más el núcleo sin bloquearlo, antes
 de sumar las entradas y salidas a `ALM`
 (`intralogistica-automatizada.json#/verificacion_des/contraste_nucleo_motor_manutencion`).

@@ -54,6 +54,9 @@ TRAMOS_FINALES = {
     "TAP": ("TAP-04", "ALM-PT"),
     "CIG": ("OP-140", "ALM-PT"),
 }
+# El AGV de taller que deja un portapiezas lleno se lleva en el mismo viaje uno vacío al origen.
+# L-02 y L-03B llevan a ALM-ENT bastidores que allí no se vacían.
+SIN_VACIO = {"L-02", "L-03B"}
 PARES_OD = {
     "CUL": (("L-02", "L-04"), (), (), ("C-01", "C-02"), ("C-03",), ("C-04",), ("C-05",)),
     "TAP": (("L-02", "L-05"), ("T-01",), ("T-02", "T-03"), ("T-04",), ("T-05",)),
@@ -311,6 +314,8 @@ def _parametros_layout(
                 else:
                     ida, retorno = marcha_agv_s(dist_ida), marcha_agv_s(dist_ret)
                     recogida, deposito = RECOGIDA_AGV_S, DEPOSITO_AGV_S
+                    if identificador not in SIN_VACIO:
+                        retorno += recogida + deposito  # Toma del vacío y depósito.
                 demanda[grupo] += (ida + retorno + recogida + deposito) / (carga * intervalo)
                 cadena.append(
                     {
@@ -630,12 +635,14 @@ def calcular(
     return {
         "estado": "contraste_manutencion_comercial_iu_5n_5n",
         "alcance": (
-            "Contraste con flota desde recepción hasta ALM-PT sobre "
+            "Contraste con flota desde recepción hasta ALM-PT, con intercambio 1 a 1 de "
+            "portapiezas vacíos en los AGV de taller, sobre "
             "el parque comercial (116+OP-95, TAP-01 E1, 1 OP-20, 4 CUL-03, 4 GPM320, 3 OP-60/110, "
             "almacenes 5N/5N a 3,60 m, enfriamiento forzado de 60 min / 3.600 s, 4 plazas = 48 piezas en "
             "WIP-CIG-1, 3 plazas = 108 piezas en WIP-CIG-2B, dotación directa derivada por DES del parque "
-            "comercial y traslados internos fijos de CUL-01). Sin posición dinámica de flota, "
-            "interferencias de cruce en pasillo, circuito de retorno de portapiezas, relevos ni auxiliares."
+            "comercial y traslados internos fijos de CUL-01). Los vacíos de preforma vuelven al "
+            "origen del tramo, sin el desvío a OP-IN. Sin posición dinámica de flota, "
+            "interferencias de cruce en pasillo, relevos ni auxiliares."
         ),
         "condiciones_comunes": {
             "piezas_por_familia": piezas,
@@ -650,6 +657,7 @@ def calcular(
             "velocidad_m_s": VELOCIDAD_REF_M_S,
             "maniobra_s": {"termico": MANIOBRA_S, "recogida_agv": RECOGIDA_AGV_S, "deposito_agv": DEPOSITO_AGV_S},
             "aceleracion_agv_m_s2": ACELERACION_AGV_M_S2,
+            "flujos_sin_portapiezas_vacio": sorted(SIN_VACIO),
             "cobertura_para_dotar": COBERTURA,
             "enfriamiento_base_s": planta.ENFRIAMIENTO_BASE_S,
             "wip_plazas_y_piezas_por_plaza": WIP_COM,
