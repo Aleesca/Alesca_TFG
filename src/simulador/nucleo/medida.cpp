@@ -1,6 +1,7 @@
 // Comprobaciones de balance, instantáneas en los cortes y resultado de la réplica.
 #include <algorithm>
 #include <array>
+#include <stdexcept>
 #include <string>
 
 #include "motor.hpp"

@@ -759,6 +759,9 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 
 # Codificación del caso.
 
+# Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
+_VERSION_FORMATO = 1
+
 
 class _Caso:
     """Escribe el caso como lista de números, en el orden en que lo lee ``caso.cpp``."""
@@ -795,6 +798,7 @@ class _Caso:
             cuerpo += self._laboratorio() + self._calendario()
         politica = o.politica
         self.datos = [
+            _VERSION_FORMATO,
             math.inf if o.horizonte_s is None else o.horizonte_s,
             o.limite_eventos,
             o.comprobar,
@@ -1091,18 +1095,28 @@ class _Lector:
     """Recorre el resultado en el orden en que lo escribe ``medida.cpp``."""
 
     def __init__(self, datos: list[float]):
-        self.datos, self.leidos = datos, 0
+        if not datos or datos[0] != _VERSION_FORMATO:
+            raise RuntimeError("Versión incompatible del resultado")
+        self.datos, self.leidos = datos, 1
 
     def reales(self, n: int) -> list[float]:
         desde = self.leidos
+        if n < 0 or n > len(self.datos) - desde:
+            raise RuntimeError("Longitud inválida o resultado incompleto")
         self.leidos += n
         return self.datos[desde : self.leidos]
 
     def enteros(self, n: int) -> list[int]:
-        return list(map(int, self.reales(n)))
+        return [_entero_resultado(x) for x in self.reales(n)]
+
+    def cantidad(self) -> int:
+        (n,) = self.enteros(1)
+        if n < 0 or n > len(self.datos) - self.leidos:
+            raise RuntimeError("Longitud inválida en el resultado")
+        return n
 
     def lista(self) -> list[float]:
-        return self.reales(*self.enteros(1))
+        return self.reales(self.cantidad())
 
     def tabla(self, claves, columnas: int, leer) -> list[dict]:
         """Lee una fila por clave y devuelve un diccionario por columna."""
@@ -1110,6 +1124,12 @@ class _Lector:
         return [
             dict(zip(claves, c, strict=True)) for c in zip(*filas, strict=True)
         ] or [{} for _ in range(columnas)]
+
+
+def _entero_resultado(x: float) -> int:
+    if not x.is_integer():
+        raise RuntimeError("Entero inválido en el resultado")
+    return int(x)
 
 
 def _presentes(tabla: dict, minimo: int = 1) -> dict:
@@ -1197,16 +1217,16 @@ def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
     r["espera_lab_s"] = e.lista()
     r["tiempo_liberacion_lote_s"] = e.lista()
     r["paradas_hechas"] = []
-    for _ in range(*e.enteros(1)):
+    for _ in range(e.cantidad()):
         unidad, *tiempos = e.reales(4)
         r["paradas_hechas"].append((*caso.unidades[int(unidad)], *tiempos))
     _leer_familias(e, caso, r)
     r["traza_personal"] = tuple(
-        _leer_traza(e, caso, recursos, grupos) for _ in range(*e.enteros(1))
+        _leer_traza(e, caso, recursos, grupos) for _ in range(e.cantidad())
     )
     _leer_manutencion(e, caso, o, r)
     r["instantaneas_cortes"] = tuple(
-        _leer_corte(e, caso, o) for _ in range(*e.enteros(1))
+        _leer_corte(e, caso, o) for _ in range(e.cantidad())
     )
     r["pendiente"] = {
         "en curso": r["en_curso"],
@@ -1429,7 +1449,7 @@ _NUCLEO = Path(__file__).resolve().parent / "nucleo"
 # Sin contracción de productos y sumas, los decimales no dependen del procesador.
 _OPCIONES_CPP = ("-std=c++20", "-O3", "-g0", "-shared", "-ffp-contract=off")
 _PEDIR = ctypes.CFUNCTYPE(
-    None, ctypes.c_int, ctypes.POINTER(ctypes.c_double), ctypes.c_int
+    ctypes.c_bool, ctypes.c_int, ctypes.POINTER(ctypes.c_double), ctypes.c_int
 )
 _EXP = ctypes.CFUNCTYPE(ctypes.c_double, ctypes.c_double)
 
@@ -1471,12 +1491,13 @@ def _compilar() -> Path:
 def _biblioteca():
     """Carga el núcleo y la exponencial con la que NumPy sortea la lognormal."""
     nucleo = ctypes.CDLL(str(_compilar()))
-    nucleo.simular.restype = ctypes.POINTER(ctypes.c_double)
+    nucleo.simular.restype = ctypes.c_int
     nucleo.simular.argtypes = [
         ctypes.c_void_p,
         ctypes.c_size_t,
         _PEDIR,
         _EXP,
+        ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
         ctypes.POINTER(ctypes.c_size_t),
         ctypes.c_char_p,
         ctypes.c_size_t,
@@ -1495,28 +1516,44 @@ def simular(rutas, parque, llegadas, **opciones) -> Resultado:
     o = Opciones(**opciones)
     grupos = _validar(rutas, parque, llegadas, o)
     caso = _Caso(rutas, parque, llegadas, grupos, o)
+    return _leer(_ejecutar(caso), caso, o)
+
+
+def _ejecutar(caso: _Caso) -> list[float]:
+    """Ejecuta el caso codificado y libera el resultado nativo tras copiarlo."""
     nucleo, exponencial = _biblioteca()
-    fallos_sorteo = []
+    fallo_sorteo = None
 
     def pedir(flujo, destino, bloque):
-        # ``ctypes`` no propaga excepciones: se guarda y se lanza al volver del núcleo.
+        # ctypes no propaga excepciones. El núcleo se detiene antes de usar el bloque.
+        nonlocal fallo_sorteo
         try:
             caso.sorteos[flujo](out=np.ctypeslib.as_array(destino, (bloque,)))
-        except Exception as fallo:
-            fallos_sorteo.append(fallo)
+        except BaseException as fallo:  # noqa: BLE001 - también se relanza KeyboardInterrupt
+            fallo_sorteo = fallo
+            return False
+        return True
 
     datos = np.array(caso.datos, dtype=np.float64)
+    salida = ctypes.POINTER(ctypes.c_double)()
     n = ctypes.c_size_t()
     error = ctypes.create_string_buffer(512)
-    salida = nucleo.simular(
-        datos.ctypes.data, len(datos), _PEDIR(pedir), exponencial, n, error, len(error)
+    estado = nucleo.simular(
+        datos.ctypes.data,
+        len(datos),
+        _PEDIR(pedir),
+        exponencial,
+        salida,
+        n,
+        error,
+        len(error),
     )
-    if not salida:
-        raise RuntimeError(error.value.decode())
+    if estado:
+        if fallo_sorteo is not None:
+            raise fallo_sorteo
+        excepcion = ValueError if estado == 1 else RuntimeError
+        raise excepcion(error.value.decode(errors="replace"))
     try:
-        resultado = np.ctypeslib.as_array(salida, (n.value,)).tolist()
+        return np.ctypeslib.as_array(salida, (n.value,)).tolist()
     finally:
         nucleo.soltar(salida)
-    if fallos_sorteo:
-        raise fallos_sorteo[0]
-    return _leer(resultado, caso, o)

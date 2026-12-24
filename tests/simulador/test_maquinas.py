@@ -287,8 +287,16 @@ def test_un_fallo_del_generador_interrumpe_la_corrida():
         def standard_normal(self, out):
             raise RuntimeError("generador roto")
 
+    # Si el núcleo usara el bloque fallido, el segundo evento ocultaría la excepción.
     with pytest.raises(RuntimeError, match="generador roto"):
-        _caso_minimo(politica=motor.Politica(cv_proceso=0.2), rng_ciclos=Roto())
+        _caso_minimo(
+            politica=motor.Politica(cv_proceso=0.2), rng_ciclos=Roto(), limite_eventos=1
+        )
+
+
+def test_el_limite_de_eventos_sigue_siendo_un_fallo_de_ejecucion():
+    with pytest.raises(RuntimeError, match="límite de eventos"):
+        _caso_minimo(limite_eventos=1)
 
 
 def test_rechaza_familia_desconocida():

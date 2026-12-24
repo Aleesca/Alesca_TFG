@@ -120,7 +120,7 @@ void Motor::aplicar_bajas(double comienzo) {
         tecnicos_libres[i] += bajas_tecnicos[i] - t.bajas_tecnicos[i];
         bajas_tecnicos[i] = t.bajas_tecnicos[i];
     }
-    const int pausas = *std::max_element(t.pausas_grupo.begin(), t.pausas_grupo.end());
+    const int pausas = t.pausas_grupo.empty() ? 0 : std::ranges::max(t.pausas_grupo);
     for (int tramo = 0; pausas && tramo <= pausas; ++tramo)
         programar_hito(comienzo + (tramo + 0.5) * pausa_sin_relevo, CIERRE, Accion::ESCALONAR_PAUSAS, 0,
                        static_cast<int>(turno), tramo);

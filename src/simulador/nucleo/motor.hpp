@@ -11,7 +11,6 @@
 #include <deque>
 #include <limits>
 #include <set>
-#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -31,7 +30,7 @@ inline int cociente(double a, double b) {
 }
 
 // Escribe ``bloque`` sorteos del flujo pedido, en el orden en que los daría NumPy.
-using PedirSorteos = void (*)(int flujo, double* destino, int bloque);
+using PedirSorteos = bool (*)(int flujo, double* destino, int bloque);
 using Exponencial = double (*)(double);
 
 // Orden de los eventos simultáneos. Corte y horizonte solo miden: no mueven la planta.
@@ -66,26 +65,7 @@ struct Evento {
     Accion accion;
 };
 
-struct Lector {
-    const double* cursor;
-    const double* fin;
-    double real() {
-        if (cursor == fin) throw std::logic_error("El caso termina antes de lo previsto");
-        return *cursor++;
-    }
-    int entero() { return static_cast<int>(real()); }
-    bool logico() { return real() != 0.0; }
-    vector<double> reales() {
-        vector<double> v(static_cast<size_t>(entero()));
-        for (double& x : v) x = real();
-        return v;
-    }
-    vector<int> enteros() {
-        vector<int> v(static_cast<size_t>(entero()));
-        for (int& x : v) x = entero();
-        return v;
-    }
-};
+class Lector;
 
 struct Escritor {
     vector<double> datos;

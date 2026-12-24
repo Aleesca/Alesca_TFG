@@ -1,5 +1,6 @@
 // Bucle de eventos, colas, lotes, preparaciones y bloqueos.
 #include <algorithm>
+#include <stdexcept>
 
 #include "motor.hpp"
 
@@ -18,6 +19,7 @@ bool despues(const Evento& a, const Evento& b) {
 
 void Motor::programar(double instante, Clase clase, int p1, int p2, int p3, Accion accion, int a,
                       int b, int c, double x) {
+    if (!std::isfinite(instante)) throw std::invalid_argument("Instante de evento no finito");
     eventos.push_back({instante, ++secuencia, x, p1, p2, p3, a, b, c, clase, accion});
     std::push_heap(eventos.begin(), eventos.end(), despues);
 }
@@ -33,7 +35,8 @@ double Motor::sortear(int flujo) {
     Flujo& f = flujos[flujo];
     if (f.usados == f.bloque.size()) {
         f.bloque.resize(BLOQUE);
-        pedir_sorteos(flujo, f.bloque.data(), BLOQUE);
+        if (!pedir_sorteos(flujo, f.bloque.data(), BLOQUE))
+            throw std::runtime_error("Falló el generador de sorteos");
         f.usados = 0;
     }
     return f.bloque[f.usados++];
