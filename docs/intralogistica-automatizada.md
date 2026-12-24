@@ -19,13 +19,13 @@ y [`costes de fabricación`](costes-fabricacion.md).
 > queda condicionada a la compatibilidad de vehículos, placas residuales al
 > centro de carga real y detalle de interfaces.
 
-> **Pendiente de la flota:** la simulación de la planta usa los activos de
-> `subflotas_agv_amr` y toma los trayectos, con la aceleración de los AGV de taller
-> (`0,3 m/s²`, dato de la ficha en vacío) y hasta `ALM-PT`, del registro de
-> `contrastar_manutencion_comercial_iu.py`. Ese registro aplica el
-> [intercambio 1 a 1 de portapiezas vacíos](#encaje-de-la-manutención-en-planta), que
-> no cabe en las subflotas de aluminio ni de hierro: la planta simulada no sostiene
-> el ritmo de entrada y queda por decidir el circuito. No se han añadido vehículos.
+> **Flota en la simulación:** la planta simulada usa los activos de
+> `subflotas_agv_amr` y toma los trayectos del registro de
+> [`contrastar_manutencion_comercial_iu.py`](../scripts/simulacion/contrastar_manutencion_comercial_iu.py):
+> desde `ALM-ENT` hasta `ALM-PT`, con la aceleración de los AGV de taller (`0,3 m/s²`, dato de
+> la ficha en vacío) y con la [vuelta de los portapiezas vacíos](#encaje-de-la-manutención-en-planta).
+> La subflota de aluminio queda justa frente al criterio del `83,3 %`. No se añaden
+> vehículos: con los activos adoptados sostenía la admisión.
 
 ## Condicionantes del layout fijo, corredores comunes e interfaces
 
@@ -256,16 +256,19 @@ de turno. Los resultados están en
   circuito de portapiezas cabía en la subflota de hierro, también en recuperación,
   pero no en la de aluminio (`#/retorno_vacios_preforma/portapiezas` y
   `alterno_vacios_completo`). Ese circuito es un viaje propio por bastidor.
-- **Intercambio 1 a 1 de vacíos en la simulación de la planta.** El AGV de taller
-  que deja un portapiezas lleno se lleva en el mismo viaje uno vacío al origen, y
-  el retorno suma otra toma y otro depósito. Se aplica a bandejas, cunas y
-  bastidores de Al y Fe salvo `L-02` y `L-03B`, que llevan a `ALM-ENT` bastidores
-  que allí no se vacían; la célula ya cuenta sus cunas. Los vacíos de preforma de
-  `L-04/05/06` se suponen devueltos al origen, sin el desvío a `OP-IN`
-  ([contraste](../scripts/simulacion/contrastar_manutencion_comercial_iu.py),
-  `contraste-manutencion-comercial-iu.json`). La maniobra añadida a cada viaje de
-  bandeja o cuna, de cuatro piezas, no cabe en ninguna de las dos subflotas con el
-  criterio del `83,3 %`. Queda por decidir el circuito.
+- **Vuelta de los portapiezas vacíos en la simulación de la planta.** El portapiezas
+  acompaña a la pieza: el que se vacía a la entrada de una máquina se llena a su salida. Solo
+  viaja vacío para cerrar su circuito, desde donde deja de hacer falta hasta donde se vuelve a
+  llenar (`CIRCUITOS` en el
+  [contraste](../scripts/simulacion/contrastar_manutencion_comercial_iu.py)), y lo lleva el
+  vehículo que entrega el último lleno. Los circuitos se cortan donde la pieza pasa de sucia a
+  lavada o de bruta a rectificada, para que no compartan portapiezas. Las bandejas y las cunas
+  vuelven encajadas en pilas de tres, un supuesto sin fuente; los bastidores y las cestas, de uno
+  en uno. Los vacíos de preforma van a `OP-IN`. La célula ya cuenta sus cunas. Se descartó
+  intercambiar un vacío por cada lleno en todos los viajes, porque no cabía en las subflotas.
+- **Orden de la recepción.** El lote se acepta al descargar y espera en `ALM-ENT`; cada pieza se
+  comprueba en `REC-AL` u `OP-10` al abastecer la línea. La matriz origen-destino conserva el
+  orden inverso (recepción antes de `ALM-ENT`): son los mismos viajes.
 - **Retención dominante y supuesto conservador en `CR-05`.** Entre las rutas
   actuales, **solo `C-05` atraviesa `CR-05`**, bajo el supuesto conservador de que
   cada paso peatonal bloquea por completo la arista vehicular en ±3 m durante

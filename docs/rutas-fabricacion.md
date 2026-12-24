@@ -436,8 +436,9 @@ de fisuración retardada, por el que la literatura pide revenir lo antes posible
   y nunca más de 4 h en temple por inducción
   ([Lindert, 2008](https://foreninglet-cms-files.s3-eu-west-1.amazonaws.com/3129/CyyM25p9btgK.pdf),
   diap. 28). Ninguna es de automoción ni de 42CrMo4: es una hipótesis de estudio.
-- *Cómo se cumple.* La cesta sale incompleta si su primera pieza se acerca al plazo, y
-  `OP-70` deja de templar cuando no quedan plazas ante los hornos.
+- *Cómo se cumple.* La cesta sale incompleta si su primera pieza lleva `45 min` esperando, y
+  `OP-70` deja de templar cuando están ocupadas la cesta que se forma y la que espera ante los
+  hornos.
 
 **Ciclos interrumpidos.** Una pieza o cesta cortada en `OP-70` u `OP-80` no sigue donde se
 quedó: se retiene hasta que Calidad la libera y repite el paso entero. CQI-9 exige
@@ -790,7 +791,7 @@ a otras herramientas).
   vida para **escalonar los cambios** y evitar que coincidan máquinas de la misma
   etapa. La reposición en ATC la ejecuta el operario de zona o `SUP-04` durante
   ciclo o parada breve; el cambio de fresa en `OP-30/40/50` con pluma lo realiza
-  el operario de `OP-30–50/100` con apoyo de `SUP-04` o mantenimiento, seguido de
+  el operario de `OP-30–50` con apoyo de `SUP-04` o mantenimiento, seguido de
   verificación de primera pieza buena.
 - **Vida de herramienta en aluminio:** hay casos publicados en culatas, ninguno en AlSi7Mg ni
   transferible sin ensayo: `40.000` culatas con PCD en AlSi9Cu1
@@ -816,7 +817,11 @@ centros no alternan libremente:
 
 - Un centro queda fijo en `OP-60`, otro en `OP-110` y el tercero cambia de operación.
 - El tercero cambia cuando la otra operación reúne una campaña y él ya ha hecho la suya, y
-  paga el reglaje de la operación que monta.
+  paga el reglaje de la operación que monta. La campaña es de `36` piezas, una cesta de
+  revenido.
+- Con el cambio pagado, estos centros son el cuello del cigüeñal. Por eso llevan delante la
+  mayor cola de la línea, hasta `60` piezas por operación: más campaña con menos cola los
+  dejaba sin piezas, y menos cola no sostenía la admisión con averías.
 - Lo bruto y lo rectificado esperan en cunas separadas. Mezclarlos expone los apoyos
   rectificados a viruta y finos
   ([Tungaloy](https://tungaloy.com/wpdata/wp-content/uploads/GC_2023-2024_US_UsersGuide.pdf#page=37),
@@ -900,8 +905,15 @@ vueltas por pieza, los segundos adicionales de equipo y de atención y
 los tiempos de traslado y nueva inspección. Registrar también el destino
 final y las bajas por muestreo. Las horas adicionales de cada recurso se
 obtienen sumando el tiempo de cada nueva intervención, incluidos los
-reglajes que provoque. Con los registros actuales el DES conserva la ruta
-sin carga adicional de retrabajo.
+reglajes que provoque. Sin esos datos, la planta simulada devuelve el `2 %` en cada puerta
+(`PUERTAS` en [`planta.py`](../src/simulador/planta.py)), una vez por pieza:
+
+- Tras `TAP-02`, la rebaba vuelve a `TAP-02`. Tras `TAP-03` se relava la cesta entera, y tras
+  `OP-120`, la pieza.
+- Tras `OP-90`, la rugosidad recuperable pasa por `OP-95` y sigue a `OP-100`, sin repetir el
+  rectificado. `OP-95` no ocupa máquina ni operario en el modelo: solo alarga la espera.
+- Tras `CUL-02`, la pieza queda retenida hasta que Calidad la libera, porque la ruta no tiene
+  reparación.
 
 ## Fuentes y límites
 

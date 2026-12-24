@@ -639,8 +639,8 @@ jornada, sin dejar la línea parada.
 bastidor identificado, y cada uno se cuenta una vez.
 
 1. Por familia se suman los bastidores que aún no ha tomado la primera máquina y los
-   envíos ya autorizados. Se incluyen los retenidos por Calidad y los que esperan en
-   `ALM-ENT` después de `CUL-R`, `TAP-R` u `OP-10`. Es la
+   envíos ya autorizados. Se incluyen los retenidos por Calidad y los que recepción aún no ha
+   llamado desde `ALM-ENT`. Es la
    posición de inventario de una política de nivel objetivo (Silver, Pyke y Thomas,
    *Inventory and Production Management in Supply Chains*, 4.ª ed., 2017, cap. 6).
    Solo se repone lo consumido, como en un sistema
@@ -824,8 +824,8 @@ incluye en ese contrato. El balance no ensaya viajes sin retirada.
 (`data/fabricacion/resultados/traslado-vacios-alm-pt.json`, claves `/alm_pt`,
 `/reposicion` y `/retractiles`) evalúa trasladar los bastidores vacíos de
 terminado desde `ALM-ENT`, donde apenas quedaban posiciones libres, a una zona
-físicamente separada de `ALM-PT`, sobre las tres semillas de
-`4+3` al `98,0 %` en `#/contraste_crn` y `24` réplicas `S4` de muelles con `48 h`
+físicamente separada de `ALM-PT`, sobre las tres semillas al `98,0 %` de
+`prueba-conjunta.json#/contraste_crn` y `24` réplicas `S4` de muelles con `48 h`
 de envíos firmes:
 
 - *Espacio (`#/alm_pt` y `#/reposicion`):* `ALM-PT` admite los vacíos,
@@ -1345,9 +1345,20 @@ importes aquí; gastos compartidos por uso).
 En el [piloto integrado](criterio-modelado-evaluacion.md#averías-con-lavado-dedicado),
 las esperas finitas respetan su tope (`WIP-CUL-1` `24`, `WIP-TAP-1` `24`,
 `WIP-CIG-1` `48`, `WIP-CIG-2A` `72`, `WIP-CIG-2B` `108`, `WIP-CIG-3` `24` y
-`ESP-CUL-*` `12` pz/extremo), igual que las tres colas acotadas a `12` pz
-(`CUL-03`, `TAP-02`, `OP-60/110`; salida de `OP-60/110` abierta), con vaciado
-completo.
+`ESP-CUL-*` `12` pz/extremo), igual que las colas de `CUL-03` y `TAP-02`, de `12` pz.
+
+Las demás esperas junto a las máquinas también son finitas en la planta simulada
+(`PLAZAS_JUNTO_A_MAQUINA` en [`planta.py`](../src/simulador/planta.py)):
+
+- Una cuna de cuatro piezas por máquina y lado, y un bastidor de `12` ante cada `TAP-01`. Es
+  un supuesto del estudio: no se ha comprobado la maniobra en cada frente.
+- Recepción llama tres bastidores por familia: uno en comprobación, otro a la espera y otro
+  de salida. El resto sigue en `ALM-ENT`.
+- Las `72` plazas de `WIP-CIG-2A` son dos cestas: una formándose y otra ante los hornos.
+- `OP-60` y `OP-110` tienen hasta `60` piezas en cola cada una, en cunas separadas. A
+  `1,2 m²` por cuna caben en superficie en el módulo contiguo `RES-OP-60` (`6 × 8 m`). La
+  maniobra para sacarlas en orden no está comprobada. El motivo de esta cola está en
+  [centros compartidos](rutas-fabricacion.md#centros-compartidos-de-op-60-y-op-110).
 
 En el corte anual se añaden los
 [cuatro límites de culata](criterio-modelado-evaluacion.md#cola-de-cul-02-y-ocupación-del-personal-directo):

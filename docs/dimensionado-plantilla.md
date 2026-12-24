@@ -2,8 +2,8 @@
 
 El cálculo distingue **carga de trabajo**, **dotación simultánea por turno**
 y **plantilla total en nómina**. La dotación por turno suma los
-[puestos directos](#cobertura-real-por-turno), con el reparto
-`4+3` en cigüeñal, y los indirectos tras la
+[puestos directos](#cobertura-real-por-turno), con `16` en cigüeñal,
+y los indirectos tras la
 [automatización intralogística](intralogistica-automatizada.md) y el
 [refuerzo de mantenimiento](#refuerzo-adoptado-para-el-plazo-cov4). La referencia
 presupuestaria adoptada mantiene las retráctiles tripuladas y se desarrolla en el
@@ -78,7 +78,7 @@ resultados están en `data/fabricacion/resultados/`, dentro del
 | Ausencias por competencia | [`ensayar_ausencias.py`](../scripts/simulacion/ensayar_ausencias.py) | `ensayo-ausencias.json` |
 | Personal y recorridos de cigüeñal | [`ensayar_personal_ciguenal.py`](../scripts/simulacion/ensayar_personal_ciguenal.py) | `personal-ciguenal.json` |
 | Prueba conjunta | [`ensayar_prueba_conjunta.py`](../scripts/simulacion/ensayar_prueba_conjunta.py) | `prueba-conjunta.json` |
-| Años con recorridos, preventivo y asignación fija | [`ensayar_fase2_huecos.py`](../scripts/simulacion/ensayar_fase2_huecos.py) | `fase2-huecos.json` y `cierre-limitaciones.json` |
+| Años con recorridos y preventivo | [`ensayar_fase2_huecos.py`](../scripts/simulacion/ensayar_fase2_huecos.py) | `fase2-huecos.json` y `cierre-limitaciones.json` |
 | Conductores residuales | [`contrastar_conductores_residuales.py`](../scripts/plantilla/contrastar_conductores_residuales.py) | `conductores-residuales.json` |
 | Cuadrante y polivalencia | [`cuadrante_anual.py`](../scripts/plantilla/cuadrante_anual.py) | `cuadrante-anual.json` |
 | Relevistas de pausa | [`dimensionar_relevistas.py`](../scripts/plantilla/dimensionar_relevistas.py) | `relevistas-pausa.json` |
@@ -283,8 +283,8 @@ La dotación adoptada se contrasta en [saturación y calendario completo](criter
 
 El [reparto por turno](../scripts/plantilla/reparto.py) fija los puestos
 directos de cada grupo: producción de culata, lavado, recepción
-común de aluminio, tapa y las cuatro zonas de cigüeñal (`OP-20/60/110`,
-`OP-10/120/130/140`, `OP-30–50/100` y `OP-70/80/90`). La recepción
+común de aluminio, tapa y las cinco zonas de cigüeñal (`OP-20/60/110`,
+`OP-10/120/130/140`, `OP-30–50`, `OP-90/100` y `OP-70/80`). La recepción
 se imputa por mitades a culata y tapa para calcular la nómina. La dotación
 indirecta está en `cobertura-turno.json#/resumen_plantilla_turno` y la
 conciliación de conductores en `#/intralogistica_conciliada`.
@@ -335,9 +335,9 @@ El cuadrante de partida aplica primero las reservas del rol con la competencia d
 puesto. Después puede pasar personal habilitado de `CUL` a lavado y reasignar
 en ambos sentidos entre `CUL` y `REC-AL` o entre `REC-AL` y `TAP`; en cobertura
 continua, las pausas de `CUL-03` las cubren relevistas dedicados y `CUL` solo
-respalda las ausencias de lavado. En cigüeñal, si las cuatro
-personas de la zona unida están presentes, una puede sustituir una baja en otra
-zona. Todo el personal de cigüeñal se habilita en `OP-20` y `OP-60/110`; la zona
+respalda las ausencias de lavado. En cigüeñal, `OP-20/60/110` y `OP-90/100` ceden una
+persona a otra zona si están completas. Con una baja, `OP-30–50` se queda sin nadie, así que
+esa cesión es la primera. Todo el personal de cigüeñal se habilita en `OP-20` y `OP-60/110`; la zona
 térmica sigue restringida a cinco personas por equipo. La habilitación en `OP-20`
 se amplía así a todo el personal de cigüeñal
 (`cuadrante-anual.json#/escenarios/cov4_3_ausencias_ampliadas_neta_7_71pct/roles/ciguenal`).
@@ -359,8 +359,7 @@ a personal de `CUL`, con estas condiciones:
   (`cuadrante-anual.json#/absentismo_y_polivalencia/matriz_minima_polivalencia/directos_acero/1`).
   Salen de la nómina de culata: no cambian la nómina ni la dotación.
 
-El modelo no limita esa cesión por zona: también cubre `OP-70/80/90`, que
-exigiría habilitarlas además en la térmica. Subir a seis o más por equipo apenas
+Esas personas no van a `OP-70/80`, que exige además la habilitación térmica. Subir a seis o más por equipo apenas
 mejora y limitar a una cesión por turno deja más turnos sin admisión, así que se
 mantienen cinco por equipo y dos cesiones.
 
@@ -383,55 +382,62 @@ ven potencial en formar por zonas solapadas. No tratan bajas ni esta planta.
 
 #### Recorridos y salida al aseo
 
-El ensayo supone que cada persona polivalente recorre la mitad de la distancia
-entre centroides de recursos. Para la salida al aseo se supone un trayecto por
+La planta simulada hace recorrer a cada persona la distancia entera entre centroides de
+recursos. Para la salida al aseo se supone un trayecto por
 persona y turno según las
 [rutas del encaje](distribucion-planta.md#núcleos-de-aseos-de-taller), sin tiempo
 de uso (`cobertura-turno.json#/recorridos`).
 
-La zona unida obliga a recorrer unos `31 m` entre el torno y los centros: es la
-mitad que usa el modelo, y la distancia real entre ambos es de `62 m`. El efecto
-de recorrer la distancia entera se mide con
+La zona unida obliga a recorrer unos `62 m` entre el torno y los centros. El supuesto anterior
+era la mitad de la distancia, y el efecto del cambio se mide con
 [`ensayar_personal_ciguenal.py`](../scripts/simulacion/ensayar_personal_ciguenal.py)
 (`personal-ciguenal.json#/contraste_recorridos` y `#/caudales`).
 
-**Decisión en cigüeñal (`4+3` seleccionado; tornos alternados).**
-La [prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta)
-(`prueba-conjunta.json#/eleccion`) fija la selección:
+**Decisión en cigüeñal: cinco zonas y tornos alternados.** Los `16` puestos se reparten así:
 
-- **Reparto seleccionado (`4+3`, `+1` puesto/turno):** bajo las condiciones
-  conjuntas (recorridos enteros, bajas `7,71 %` con competencia térmica,
-  preventivo que para máquina y retrabajo `2 %`), **`4+3`** (`4` en `OP-20/60/110`
-  y `3` en `OP-30–50/100`) era el único que cumplía también al `98,0 %`. A `4+2` y
-  `3+3` les faltaba atención en cigüeñal, sobre todo en `OP-30–50/100`. El
-  puesto adicional está incorporado a [`reparto.py`](../scripts/plantilla/reparto.py)
-  y su coste al [cierre presupuestario P08](costes-fabricacion.md#cierre-conjunto-para-v300000).
+| Zona | Personas |
+| --- | ---: |
+| `OP-20/60/110` | 4 |
+| `OP-10/120/130/140` | 7 |
+| `OP-30–50` | 1 |
+| `OP-90/100` | 2 |
+| `OP-70/80` | 2 |
+
+- **Por qué `OP-90` sale de la zona térmica.** El rectificado no exige la habilitación
+  térmica, y al compartir personas `OP-70` esperaba a que alguien acabara en `OP-90`. Separadas,
+  deja de esperar con los mismos puestos.
+- **Por qué `OP-30–50` va aparte.** Las peticiones se atienden por orden de llegada. Si la
+  misma zona atiende `OP-30–50`, `OP-90` y `OP-100`, las tareas largas de una hacen esperar a las
+  otras y la línea pierde ritmo. También se probaron `OP-90` con `OP-20/60/110`, la zona térmica
+  con una persona y una zona única de cinco, y ninguna mejoraba.
+- **Qué se acepta.** Una persona sola en `OP-30–50` es una
+  [isla aislada](https://www.lean.org/lexicon-terms/isolated-islands/): nadie la ayuda en su
+  puesto. Lo compensan el relevista compartido y la primera cesión.
+- **Sin personas de más.** El
+  [ensayo de personal](../scripts/simulacion/ensayar_personal_ciguenal.py)
+  (`personal-ciguenal.json#/caudales/matriz`) compara el reparto elegido (`4+2`, personas en
+  `OP-20/60/110` y `OP-90/100`) con `3+3` y con `4+3`. Ninguno lo mejora.
+- **Bajas.** Con una baja sin cubrir en cualquier zona, cigüeñal no sostiene la admisión. El
+  plazo depende de las cesiones, y se exige que **quien cambia de zona tenga la competencia del
+  puesto**, incluida la térmica en `OP-70/80` (`personal-ciguenal.json#/bajas_y_relevos`).
 - **Tornos `OP-20-1` y `OP-20-RES` alternados por semanas** (uno produciendo y
   otro preparado, criterio `50:50` de [Plant](https://www.plant.ca/features/155631)
-  para equipos con reserva), manteniendo la entrada en servicio del torno de
-  reserva en menos de `8 h`. Con `4+3` un solo torno rinde más que dos a la vez.
-- **Bajas, cesiones, competencia y relevos (`personal-ciguenal.json#/caudales/bajas` y `#/bajas_y_relevos`):**
-  se exige que **quien cambia de zona tenga la competencia del puesto**, incluida
-  la habilitación térmica en `OP-70/80/90`. Con `4+3` mejora la admisión de
-  titulares y ambas zonas toleran una baja a la vez, pero los `3` relevistas por
-  turno quedan ocupados sin relevista libre, así que el hueco de relevo es menor
-  que con `4+2` y mayor que con `3+3`.
+  para equipos con reserva), con la entrada en servicio del torno de
+  reserva en menos de `8 h`. Un solo torno rinde más que dos a la vez con las mismas personas.
+
+La [prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta) guardada es del
+reparto anterior, con cuatro zonas, y está pendiente de repetir.
 
 **Acude la persona libre más cercana.** Es la regla del modelo: las peticiones se atienden
-por orden de llegada y cada persona se queda donde termina. La alternativa de
-fijar una persona en `OP-30/40/50` y otra en `OP-100`, con ayuda solo si el puesto propio
-no tiene peticiones o falta la compañera, **se descarta** porque incumplía el plazo
-(`cierre-limitaciones.json#/casos/asignacion_fija_s20263021`). Como cada persona
-vuelve a su puesto después de ayudar, además anda más.
+por orden de llegada y cada persona se queda donde termina. Quien empieza las fases manuales
+seguidas de una pieza las acaba antes de atender otra máquina.
 
 La zona se organiza así:
 
-- Todas las personas de la zona están habilitadas en los dos puestos y la regla consta en su
+- Todas las personas de una zona están habilitadas en todos sus puestos y la regla consta en su
   [trabajo estandarizado](https://www.lean.org/lexicon-terms/standardized-work/), junto al
   takt ([MIT](https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/c6e9d8ffd83375296f821a04e599e55b_MIT2_854F16_ToyotaProdSys.pdf),
-  diap. 22). Separarlas crearía
-  [islas aisladas](https://www.lean.org/lexicon-terms/isolated-islands/), en las que nadie
-  puede ayudar a otro.
+  diap. 22).
 - Una revisión de estos modelos
   ([Stecke y Aronson, 1983](https://hdl.handle.net/2027.42/36162), §4.4.2) recoge que
   atender la máquina más cercana es la regla que más máquinas mantiene en marcha y que dos
@@ -441,10 +447,6 @@ La zona se organiza así:
 - Cada máquina avisa de su petición con una señal visible desde el otro puesto. Al atender
   varias máquinas, las tareas de una hacen esperar a otra
   ([Modern Machine Shop](https://www.mmsonline.com/columns/multiple-machine-operationinterference)).
-
-Se mantiene el supuesto de la mitad de la distancia para el año nominal. La
-distancia entera es la sensibilidad desfavorable (`fase2-huecos.json#/casos`,
-claves `recorridos_planta_*`).
 
 Los núcleos de aseo ahorran trayecto, pero su efecto sobre el caudal no se distingue en la
 ventana del ensayo de capacidad.
@@ -491,7 +493,8 @@ orden tareas mecánicas y eléctricas
 Por eso todo preventivo, pare o no la máquina, va primero a los polivalentes de
 `cov4`. Los respalda el eléctrico, el menos cargado de averías con el reparto
 `70/30`, y el mecánico queda libre para las averías más frecuentes. El correctivo
-conserva la prioridad (`ORDEN_TECNICOS` en el [motor](../src/simulador/motor.py)). Las guías
+conserva la prioridad (`ORDEN_TECNICOS` en el [motor](../src/simulador/motor.py)). La máquina
+para al acabar su ciclo y cuando ya hay técnico, no antes. Las guías
 de indicadores reparten las horas por tipo de mantenimiento y no por oficio
 ([SMRP](https://smrp.org/learning-resources/smrp-library/best-practices-metrics-guidelines)):
 no hay datos publicados del reparto por oficio, y es una limitación del modelo.
@@ -822,7 +825,8 @@ adicional en `nomina_reserva_ausencias/personas_nomina`.
 
 - **Aluminio.** Los dos puestos de lavado se asignan a relevistas distintos
   habilitados para las cámaras. No se toma a un titular de culata para cubrirlos.
-- **Cigüeñal.** Cada zona tiene sus relevistas. El de OP-70/80/90 debe poder asumir
+- **Cigüeñal.** Cada zona tiene sus relevistas, salvo `OP-30–50` y `OP-90/100`, contiguas y
+  con tres puestos en total, que comparten uno habilitado en las dos. El de OP-70/80 debe poder asumir
   la inducción y el horno, incluida la gestión de alarmas y de cestas.
 - **Servicios.** Mantenimiento, conductores, calidad y utillaje con coordinación
   tienen relevistas propios.
@@ -941,9 +945,9 @@ están en `#/objetivos/{10.0,1.0}`. Son resultados de una búsqueda heurística
 conjunta y retira de una en una), no un mínimo global demostrado. La propuesta
 **no está incorporada** a la reserva de relevistas ni al cierre P08.
 
-En el ensayo conjunto vigente (`4+3`, recorridos enteros y competencia térmica),
+Con el reparto vigente, recorridos enteros y competencia térmica,
 las cesiones entre zonas y los huecos de relevista en los grupos implicados están
-en `personal-ciguenal.json#/bajas_y_relevos/4+3` y en
+en `personal-ciguenal.json#/bajas_y_relevos/4+2` y en
 `cesion_con_hueco_en_grupo_implicado_pct` (`#/base/totales` y
 `#/ausencias_fuera_del_modelo/referencia` de `huecos-relevistas.json`).
 
@@ -1003,7 +1007,7 @@ refuerzo o un plan de contingencia.
 #### Polivalencia ampliada descartada
 
 `#/polivalencia_ampliada/totales` calcula una alternativa con menos relevistas:
-un mismo relevista cubriría recepción, culata y lavado, y otro las cuatro zonas
+un mismo relevista cubriría recepción, culata y lavado, y otro las cinco zonas
 de cigüeñal. Ahorra coste y los recorridos cabrían en lo reservado
 (`grupos/<grupo>/recorridos`). No se adopta porque empeora la cobertura:
 
@@ -1013,7 +1017,7 @@ de cigüeñal. Ahorra coste y los recorridos cabrían en lo reservado
   (`bajas_relevistas/grupos/culata_lavado_recepcion`).
 - En cigüeñal solo parte de los titulares lleva además la competencia térmica de
   OP-70/80. El grupo único tiene más turnos con hueco que cualquiera de las
-  cuatro zonas por separado (`bajas_relevistas/grupos/cig_todas_zonas`).
+  cinco zonas por separado (`bajas_relevistas/grupos/cig_todas_zonas`).
 - Exigiría más habilitaciones, con su coste único según los
   [costes complementarios](costes-fabricacion.md#costes-complementarios-del-cierre).
 
