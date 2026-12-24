@@ -1,194 +1,137 @@
 # Pulir la operación de la simulación
 
-Plan de conocimiento, no de ejecución. Recoge las incoherencias de proceso entre la
-simulación y la operación real de la planta, con las fuentes encontradas, para
-aplicarlas después con criterio de ingeniería de procesos. **Por decisión del
-usuario (2026-12-24), la simulación no se cambia todavía.**
+Se quiere que la simulación funcione como operaría la planta, para que sus
+resultados sirvan para decidir sobre el proceso. Cada punto dice qué se quiere y
+qué incoherencia lo motiva; cómo resolverlo se decide al abordarlo, con criterio
+de ingeniería de procesos.
 
-Las incoherencias salen de tres auditorías de solo lectura sobre el motor C++,
-`src/simulador/planta.py` y `docs/`, y las marcadas con ✔ se han comprobado en el
-código. Las cifras de resultados están en el almacén SQLite y no se repiten aquí.
+Los puntos salen de tres auditorías de solo lectura de la simulación y de la
+documentación (2026-12-24). Las 79 máquinas no se cuestionan.
 
-## Regla para aplicarlo
+## Qué se quiere
 
-Cada corrección se plantea primero como regla de operación (cómo lo haría la
-planta) y se revisa contra sus efectos cruzados antes de tocar código. El orden
-de la última sección evita gastar el mismo margen de tiempo varias veces.
+### Una planta de referencia única
 
-## Incoherencias de proceso
+Que todos los ensayos partan de la misma planta: la configuración elegida
+(reparto de personal, zonas, recorridos, preventivo, retrabajo y admisión). Hoy la
+configuración por defecto no es la elegida y cada ensayo la completa a su manera;
+la fiabilidad y el plazo guardados son de un reparto anterior al vigente.
 
-### A. No hay una única planta de referencia ✔
+### Reanudación tras avería como en planta
 
-`planta.entradas()` sin argumentos no es la configuración elegida: la dotación
-sale de `cobertura-turno` (culata y cigüeñal agrupados), mientras
-[`reparto.py`](../scripts/plantilla/reparto.py) fija el reparto vigente con el
-cigüeñal en cuatro zonas. Cada script de `scripts/simulacion/` superpone sus
-propios ajustes (reparto, recorridos, preventivo, retrabajo, admisión), y la
-fiabilidad y el plazo guardados son de un reparto anterior al 4+3.
+Que tras una avería la máquina no siga como si nada: primera pieza buena cuando
+la avería afecta a geometría, receta o amarre, y retención de lo interrumpido en
+inducción, revenido y lavado, como piden las rutas y el plan de emergencias.
 
-- **Regla:** una ficha estándar de planta; todo lo demás se ensaya como variación.
-- **Efectos cruzados:** cambia la semilla crítica, la reserva de cliente, los
-  niveles de `ALM-ENT` y las emergencias.
+### Regla para los centros compartidos de OP-60 y OP-110
 
-### B. Tras una avería la pieza se reanuda sin más ✔
+Que el reparto de los tres centros entre dos operaciones con amarres distintos
+(pistas en bruto frente a apoyos rectificados) siga una regla de planta, con su
+coste de cambio y sin mezclar material bruto y rectificado. Hoy alternan gratis
+en una cola común.
 
-`reanudar()` en [`averias.cpp`](../src/simulador/nucleo/averias.cpp) retoma el
-tiempo restante. No hay primera pieza buena, que
-[rutas-fabricacion.md](../docs/rutas-fabricacion.md) exige tras cada avería salvo
-las auxiliares, ni retención de lo interrumpido en inducción, horno y lavadoras,
-que el plan de emergencias de
-[criterio-modelado-evaluacion.md](../docs/criterio-modelado-evaluacion.md) pide.
+### Preventivo con lógica de planta
 
-- **Regla:** clasificar averías con y sin efecto geométrico; receta de
-  interrupción por equipo térmico y de lavado (ver fuentes en «Tratamiento
-  térmico»).
-- **Efectos cruzados:** CMM y técnico de `SUP-03`, recintos `Q-*`, metalografía
-  y cupo del cigüeñal. Consume primero la holgura de `TAP-01`.
+- Que el preventivo no pare la máquina a mitad de ciclo ni antes de que llegue el
+  técnico.
+- Que no caiga igual sobre los cuellos que sobre los puestos holgados.
+- Que cada preventivo lo haga la especialidad que corresponde. Hoy los que paran
+  máquina prueban primero al eléctrico, que acaba haciendo trabajo mecánico.
 
-### C. OP-60 y OP-110 comparten centros sin regla ✔
+### Intralogística del motor al día
 
-Cola única por orden de llegada, cambio gratuito entre programas
-([`maquinas.cpp`](../src/simulador/nucleo/maquinas.cpp)) y plazas comunes, con
-amarres y datums distintos (pistas en bruto frente a apoyos rectificados). El
-tiempo de `OP-110` supera el takt, así que un centro dedicado no basta y al
-menos uno alterna.
+Que el motor use la flota adoptada y sus tiempos reales (con aceleración), que el
+recorrido termine en `ALM-PT` y que circulen los portapiezas vacíos.
 
-- **Regla:** útil doble o cambiador de palés, o campañas en el centro que alterna;
-  entradas y salidas separadas para bruto y rectificado.
-- **Efectos cruzados:** `WIP-CIG-3`, OP-70, OP-100, personal de la zona y
-  primera pieza tras cada cambio.
+### Cierre de agosto sin trabajo dentro del cierre
 
-### D. El preventivo no sigue la lógica de planta
+Que la línea se vacíe antes de empezar el cierre. Hoy la última dotación vacía la
+línea ya dentro de él.
 
-Para la máquina a hora fija, a mitad de ciclo y aunque no haya llegado el técnico,
-y se reparte por igual entre cuellos y puestos holgados.
+### Zona térmica de cigüeñal bien atendida
 
-- **Regla:** al terminar ciclo o cesta y con técnico presente; en los cuellos,
-  cuando no producen.
-- **Efectos cruzados:** carga de técnicos polivalentes que respaldan averías.
+Que OP-70 y OP-90 no esperen a personal por cómo están agrupadas las zonas. El
+rectificado no exige la habilitación térmica.
 
-### E. Intralogística del motor desfasada
+### Tiempo máximo entre temple y revenido
 
-Flota y trayectos salen de `contrastar_manutencion_comercial_iu.py`, sin la flota
-adoptada ni la aceleración; las cadenas terminan en el puesto final y no en
-`ALM-PT`, y no hay circuito de portapiezas vacíos. Ya consta como pendiente en
-[intralogistica-automatizada.md](../docs/intralogistica-automatizada.md).
+Que las piezas templadas no esperen sin límite antes del revenido. Hoy no hay
+límite ni se frena el temple cuando el revenido no absorbe.
 
-### F. El vaciado previo a agosto ocurre dentro del cierre ✔
+### Recepción y esperas físicas
 
-Las llegadas se cortan al empezar la pausa y la última dotación vacía la línea
-ya dentro de ella ([`calendario.cpp`](../src/simulador/nucleo/calendario.cpp)).
-Las horas se descuentan, pero físicamente se trabaja en el cierre.
+Que la recepción siga el orden de la ruta (aceptar el lote al descargar y
+comprobar cada pieza al abastecer la línea) y que las esperas junto a las
+máquinas tengan las plazas que caben, entre ellas la entrada de `TAP-01`.
 
-- **Regla:** hora fija de última admisión por familia antes del cierre.
-- **Efectos cruzados:** hornos, laboratorio, última recogida, existencias de
-  reapertura y cuadrante.
+### Reglaje con el mismo criterio en las tres familias
 
-### G. Zona térmica de cigüeñal
+Que el reglaje signifique lo mismo en culata, tapa y cigüeñal. Hoy la culata
+prepara cada 20 piezas y las otras dos cada 1.000.
 
-Dos personas atienden OP-70, OP-80 y OP-90 con recorridos largos, y OP-70 y
-OP-90 esperan a personal. El rectificado no exige habilitación térmica.
+### Retrabajo por su ruta
 
-- **Regla:** sacar OP-90 de la zona térmica sin añadir plantilla.
-- **Efectos cruzados:** reparto 4+3, habilitación térmica, relevistas y mandos.
+Que el retrabajo siga la ruta: la rugosidad recuperable va a OP-95, no a otra
+pasada de OP-90, y se incluyen los relavados de `TAP-03` y OP-120.
 
-### H. Sin tiempo máximo entre temple y revenido
+### Apertura semanal completa
 
-No hay límite de espera entre OP-70 y OP-80 ni bloqueo de OP-70 cuando OP-80 no
-absorbe (ver «Tratamiento térmico»).
+Que la apertura tras el fin de semana incluya el calentamiento y la primera pieza
+por máquina.
 
-### I. Recepción y esperas sin tope
+### Trabajo manual estandarizado
 
-El motor hace `CUL-R`/`TAP-R`/`OP-10` → `ALM-ENT` → línea, al revés que la ruta
-de recepción, y varias esperas no tienen tope (entre ellas la entrada de
-`TAP-01`).
+Que una persona termine las fases manuales seguidas de una pieza antes de
+atender otra máquina.
 
-- **Efectos cruzados:** AGV, retráctiles, `Q-REC-AL`, recepción y recuento de
-  bastidores. Acotar esperas sin separar OP-60 de OP-110 crea bloqueos
-  artificiales.
+### Otros puntos a confirmar
 
-### J. Reglaje desigual entre familias
-
-La culata prepara cada 20 piezas y tapa y cigüeñal cada 1.000: pesimista en
-culata (sobre todo `CUL-03`) y optimista en las otras.
-
-- **Regla:** mismo criterio en las tres: cambio de herramienta más primera pieza.
-  Si se quita sin sustituirlo junto con B, se cuenta dos veces o ninguna.
-
-### K. Retrabajo mal encaminado
-
-La sensibilidad de retrabajo repite OP-90, cuando la ruta manda la rugosidad
-recuperable a OP-95; faltan los relavados de `TAP-03` y OP-120.
-
-### L. La cota de paradas semanales no cubre la apertura
-
-No incluye calentamiento ni primera pieza por máquina (ver «Herramienta, primera
-pieza y apertura»).
-
-### M. Fases manuales seguidas interrumpidas ✔
-
-Al acabar una fase manual, [`personal.cpp`](../src/simulador/nucleo/personal.cpp)
-atiende antes otras peticiones en cola que la siguiente fase de la misma pieza.
-Va contra el trabajo estandarizado y altera qué puestos parecen cuello.
-
-- **Regla:** completar las fases contiguas de una pieza; subzonas en culata.
-
-### Otros puntos detectados por una sola auditoría
-
-- `TAP-01` puede ser el cuello real con muy poca holgura, y la documentación vigila
-  OP-60/110.
-- Cobertura de pausas supuesta perfecta y bajas de laboratorio, manutención y
-  coordinación fuera del motor.
+- Si `TAP-01` es el cuello real, con muy poca holgura.
+- Cobertura de pausas y bajas de laboratorio, manutención y coordinación, hoy
+  supuestas perfectas o fuera del motor.
 - Citas de cliente en días de fábrica cerrada.
-- La reposición sigue consumiendo preformas tras completar los cupos.
-- Emergencias evaluadas con una política anterior (cortes de suministro, respaldo
-  `TAP-03` → `CUL-03` sin ocupar `CUL-03`).
-- Retraso por pieza emparejado por orden de admisión y no por identificador.
-- Muestras trasladadas al laboratorio sin ocupar a nadie.
-- Preventivo sin distinguir especialidades de mantenimiento.
+- Reposición de preformas después de completar los cupos.
+- Emergencias evaluadas con una política anterior (cortes de suministro y
+  respaldo de `TAP-03` en `CUL-03`).
+- Retraso de cada pieza seguido por su identificador.
+- Traslado de muestras al laboratorio con la persona que lo hace.
 
 ## Conocimiento con fuente
 
-### Tratamiento térmico (B, H)
+### Tratamiento térmico
 
 - No se ha encontrado un máximo publicado entre temple y revenido para 42CrMo4 ni
   para cigüeñales. CQI-9 (4.ª ed., tabla A3.11) exige que ese máximo figure en el
-  plan de control y se vigile. Se cita 60–90 min como práctica general, no
-  específica de este acero
-  ([Gear Solutions](https://gearsolutions.com/departments/hot-seat/getting-back-to-basics-with-tempering/));
-  la literatura pide revenir lo antes posible por riesgo de fisuración retardada
-  ([Thermal Processing](https://thermalprocessing.com/troubleshooting-and-prevention-of-cracking-in-induction-hardening-of-steels-lessons-learned-part-2/)).
-- CQI-9 exige un procedimiento de contención y segregación ante emergencias,
-  incluido el corte eléctrico, en todas las etapas (pregunta 2.8), y que el
-  reproceso siga un procedimiento aprobado con liberación autorizada por Calidad
-  (pregunta 1.11). No prescribe rechazo automático ni cómo contar una meseta
-  interrumpida
+  plan de control y se vigile
   ([AIAG CQI-9 4.ª ed.](https://assets-global.website-files.com/5ce60004d355ee060ae09de8/643440bbf2de65968f03b30f_CQI-9%204th%20Ed%20AMP%20041023.pdf)).
-- UNE-EN ISO 683-2:2019 (ISO 683-2:2016), leída en AENORmás: la tabla 9 da para
-  42CrMo4 una dureza superficial mínima de 53 HRC tras endurecimiento por
-  inducción, con la nota de que se aplica tras una relajación de tensiones entre
-  150 °C y 180 °C durante alrededor de 1 h. Ni esa tabla ni la tabla 11 fijan
-  plazo entre temple y revenido. La suscripción solo incluye normas UNE: DIN, ASTM
-  y SAE no se han podido leer allí.
+  La literatura pide revenir lo antes posible por riesgo de fisuración retardada
+  ([Thermal Processing](https://thermalprocessing.com/troubleshooting-and-prevention-of-cracking-in-induction-hardening-of-steels-lessons-learned-part-2/),
+  [Inductoheat](https://www.inductoheat.com/wp-content/uploads/sites/11/2019/08/79.pdf)).
 - Referencias con cifra, ninguna de automoción ni de 42CrMo4:
+  - 60–90 min como práctica general
+    ([Gear Solutions](https://gearsolutions.com/departments/hot-seat/getting-back-to-basics-with-tempering/)).
   - SAE AMS 2759/2 (aeroespacial) pide revenir antes de 2 h desde el final del
     temple y, si no puede empezar antes de 4 h, un revenido intermedio a menor
-    temperatura (*snap temper*) de al menos 2 h. AMS 2759/1 y AMS-H-6875 dan las
-    mismas 2 h.
+    temperatura de al menos 2 h. AMS 2759/1 y AMS-H-6875 dan las mismas 2 h.
   - Una presentación sobre temple por inducción
     ([Lindert, Sauer-Danfoss, 2008](https://foreninglet-cms-files.s3-eu-west-1.amazonaws.com/3129/CyyM25p9btgK.pdf),
     diapositiva 28) desaconseja superar 4 h.
   - DIN 17022-5:2000, apdo. 6.5, pide revenir inmediatamente tras el temple, sin
-    plazo; se ha consultado solo en una copia web, sin verificar en la edición
+    plazo. Solo se ha consultado en una copia web, sin verificar en la edición
     oficial.
-  - [Inductoheat](https://www.inductoheat.com/wp-content/uploads/sites/11/2019/08/79.pdf)
-    pide reducir al mínimo el tiempo entre temple y revenido, sin cifra.
-- **Consecuencia para el modelo:** la cesta o pieza interrumpida queda retenida
-  para evaluación. El límite temple-revenido es un dato del plan de control: hay
-  que declararlo como hipótesis, con 2–4 h solo como orden de magnitud de otros
-  sectores.
+- UNE-EN ISO 683-2:2019 (ISO 683-2:2016), leída en AENORmás: la tabla 9 da para
+  42CrMo4 una dureza superficial mínima de 53 HRC tras endurecimiento por
+  inducción, con la nota de que se aplica tras una relajación de tensiones entre
+  150 °C y 180 °C durante alrededor de 1 h. No fija plazo entre temple y
+  revenido. La suscripción solo incluye normas UNE: DIN, ASTM y SAE no se han
+  podido leer allí.
+- CQI-9 exige un procedimiento de contención y segregación ante emergencias,
+  incluido el corte eléctrico, en todas las etapas (pregunta 2.8), y que el
+  reproceso siga un procedimiento aprobado con liberación autorizada por Calidad
+  (pregunta 1.11). No prescribe rechazo automático ni cómo contar una meseta
+  interrumpida.
 
-### Herramienta, primera pieza y apertura (B, J, L)
+### Herramienta, primera pieza y apertura
 
 - Vida de herramienta en culatas de aluminio: casos publicados con PCD de 40.000
   culatas en AlSi9Cu1
@@ -198,13 +141,13 @@ Va contra el trabajo estandarizado y altera qué puestos parecen cuello.
   y 3.000 piezas con broca de metal duro en A356
   ([Allied Machine](https://alliedmachine.cld.bz/Superion-Solid-Carbide-and-PCD-Drilling-Solutions/6/)).
   Ninguno es AlSi7Mg ni transferible directamente.
-- Cambio de herramienta gastada: sin tiempo completo publicado; un caso de
-  preajuste externo reduce el cambio de una barra de mandrinar de 15 min a menos
-  de 1 min en husillo
+- Cambio de herramienta gastada: no se ha encontrado el tiempo completo
+  publicado. Un caso de preajuste externo reduce el cambio de una barra de
+  mandrinar de 15 min a menos de 1 min en husillo
   ([Next Generation Tooling](https://www.nextgentooling.com/news/category/set-up-reduction/2)).
 - Primera pieza buena: IATF 16949 §8.5.1.3 exige verificar el ajuste y validar
-  primeras y últimas piezas según aplique, sin fijar minutos ni método. Sin tiempo
-  típico publicado; referencias parciales de CMM
+  primeras y últimas piezas según aplique, sin fijar minutos ni método. No se ha
+  encontrado un tiempo típico publicado; hay referencias parciales de CMM
   ([Renishaw](https://3dmicrosurf.ro/wp-content/uploads/2021/07/REVO_high_performance_5-axis_measurement.pdf),
   [Inspection Engineering](https://inspectionengineering.com/automotive-case-study-2/)).
   El reparto entre calibre en puesto y CMM sale del plan de control.
@@ -214,28 +157,27 @@ Va contra el trabajo estandarizado y altera qué puestos parecen cuello.
   [TRAK](https://www.manuallib.com/download/2023-10-28/TRAK%20TMC%20ProtoTRAK%20RMX%20CNC%20Safety%2C%20Installation%2C%20Maintenance%2C%20Service%20and%20Parts%20List.pdf).
   Rige el procedimiento del modelo instalado.
 
-### Centro compartido OP-60/110 (C)
+### Centro compartido OP-60/110
 
-- Cambiadores de palés (intercambio publicado de 6–30 s,
-  [Midaco](https://www.midaco-corp.com/faq/)) y amarre de punto cero
+- Los cambiadores de palés (intercambio publicado de 6–30 s,
+  [Midaco](https://www.midaco-corp.com/faq/)) y el amarre de punto cero
   ([KOSMEK](https://www.kosmek.co.jp/english/ap/zpcs/index.html)) permiten
-  alternar amarres, pero no se ha encontrado un caso publicado con esta
-  combinación de operaciones de cigüeñal. Hay líneas flexibles de cigüeñal con
-  centros de mecanizado ([FEUER](https://feuer-pt.de/en/production/),
+  alternar amarres. No se ha encontrado un caso publicado con esta combinación de
+  operaciones de cigüeñal.
+- Hay líneas flexibles de cigüeñal con centros de mecanizado
+  ([FEUER](https://feuer-pt.de/en/production/),
   [Starrag](https://star-digital.starrag.com/en-us/p/issues/issue-02-2016/market-conquered-with-flexibility-1206.html))
   y máquinas dedicadas ([Komatsu NTC](https://ntc.komatsu/en/product/crankshaft)).
-- Sin tiempo publicado de cambio de útil en línea de cigüeñal.
-- Riesgo de mezclar bruto y rectificado: viruta y finos sobre apoyos y superficies
-  rectificadas
+- No se ha encontrado el tiempo publicado de un cambio de útil en una línea de
+  cigüeñal.
+- Mezclar bruto y rectificado expone los apoyos y las superficies rectificadas a
+  viruta y finos
   ([Tungaloy](https://tungaloy.com/wpdata/wp-content/uploads/GC_2023-2024_US_UsersGuide.pdf#page=37),
   [Filtra Systems](https://www.filtrasystems.com/products/metal-cutting-filtration/)).
-  Pide útiles protegidos, limpieza de apoyos y refrigerante filtrado.
 
-### Especialidades de mantenimiento (D y otros)
+### Especialidades de mantenimiento
 
-El modelo actual (`cov4`) tiene, por turno, un mecánico/hidráulico, un
-eléctrico/CNC-PLC y dos polivalentes, con escalado al fabricante y mantenimiento
-autónomo del operario. Dos búsquedas independientes coinciden en lo siguiente:
+Dos búsquedas independientes coinciden en lo siguiente:
 
 - **Perfil dominante:** el electromecánico polivalente de turno, para centros CNC,
   tornos, rectificadoras, hornos y auxiliares. Hay ofertas de plantas de mecanizado
@@ -244,10 +186,6 @@ autónomo del operario. Dos búsquedas independientes coinciden en lo siguiente:
   [Human Simbio](https://humansimbio.es/electromecanico-de-maquina-herramienta-1824/)).
   Hay también un perfil específico de técnico de AGV
   ([Adecco](https://www.adecco.com/es-es/ofertas-trabajo/tecnico-a-de-mantenimiento-y-reparacion-de-agvs-pamplona-iruna-navarra/298d0e9ac249ec6ecc5180a21f822fd3)).
-  Un TFM de la UPV sobre una planta de mecanizado distingue mecánico ajustador,
-  electricista, electrónico, hidraulista, planificador y analista de averías, y
-  externaliza el electrónico por su poca carga
-  ([Ruano Pérez](https://riunet.upv.es/bitstream/10251/11370/1/TFM-Jos%c3%a9%20Luis%20Ruano%20P%c3%a9rez.pdf)).
 - **Fabricante o contrata:** se encarga de la electrónica de potencia y del
   preventivo anual de la inducción
   ([GH Induction](https://ghinduction.com/es-es/productos-y-servicios/servicios/servicios-soporte/),
@@ -289,22 +227,3 @@ autónomo del operario. Dos búsquedas independientes coinciden en lo siguiente:
   - La FP de referencia es Mecatrónica Industrial y Automatización y Robótica
     Industrial ([TodoFP](https://todofp.es/que-estudiar/familias-profesionales/instalacion-mantenimiento/mecatronica-industrial.html)).
     Ninguna norma exige un título concreto: es requisito de empresa.
-- **Consecuencia para el modelo:** el reparto de `cov4` encaja con las fuentes. Lo
-  que falta es separar en el preventivo las tareas que corresponden a cada
-  especialidad o al fabricante, y que el eléctrico no absorba por defecto
-  preventivos mecánicos (`ORDEN_TECNICOS` en
-  [`motor.py`](../src/simulador/motor.py)).
-
-## Orden para aplicarlo
-
-1. **Referencia (A).** Sin ella, cada corrección se mide contra una planta distinta.
-2. **Tiempo por puesto:** una sola tabla por puesto con reglaje, herramienta,
-   primera pieza, apertura y preventivo (B, D, J, L), junto con OP-60/110 (C),
-   `TAP-01`, fases manuales (M), zona térmica (G) y retrabajo (K). Después se
-   revisa el reparto 4+3.
-3. **Térmico y calidad (B térmico, H, laboratorio, retenciones).**
-4. **Flujo físico (I, E, `ALM-PT`, vacíos)**, con cadencia y colas ya corregidas.
-5. **Calendario y servicio:** cierre de agosto (F), expediciones, reposición,
-   emergencias y relevistas.
-
-Las 79 máquinas no se cuestionan: ninguna auditoría encuentra motivo.
