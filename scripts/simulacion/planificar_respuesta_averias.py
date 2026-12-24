@@ -26,7 +26,8 @@ PLAZO_LAVADO_CONTRATADO_H = 24
 OP100 = "torno_extremos_OP100"
 # Doble avería: la reserva también falla y una OP-100, ya preparada, pasa a tornear pistas.
 CAMBIO_OP100_H = 4
-OP100_EN_PISTAS_H = (24, 48, 96)
+# Desde la segunda avería hasta que vuelve un torno de pistas. Después la OP-100 recupera lo suyo.
+VUELTA_TORNO_H = (24, 48, 96)
 
 
 def inicio_h(maquina, instante, horas):
@@ -55,6 +56,15 @@ def casos():
     ]
 
 
+def paradas_doble(inicio, horas):
+    """``OP-20`` pierde los dos cambios seguidos; la planta tiene una ``OP-100`` menos hasta reponerla."""
+    cambio = reposicion.CAMBIO_RESPALDO_H
+    return [
+        [fase2.OP20, 0, inicio - cambio, cambio + CAMBIO_OP100_H],
+        [OP100, 1, inicio, horas + CAMBIO_OP100_H],
+    ]
+
+
 def casos_doble():
     return [
         {
@@ -64,28 +74,22 @@ def casos_doble():
             "maquina": "doble_OP20",
             "duracion_h": horas,
             "instante": instante,
-            "inicio_op100_h": inicio_h("OP20", instante, horas),
+            "paradas_h": paradas_doble(inicio_h("OP20", instante, horas), horas),
         }
-        for horas in OP100_EN_PISTAS_H
+        for horas in VUELTA_TORNO_H
         for instante in ("mitad", "preagosto", "cierre")
         for semilla in fase2.SEMILLAS
     ]
 
 
 def simular_doble(caso):
-    """``OP-20`` pierde los dos cambios seguidos y luego la planta sigue con una ``OP-100`` menos."""
     pausa = fase2.ajuste.cierre._calendario_anual()["pausa_calendario_s"]
-    inicio, cambio = caso["inicio_op100_h"], reposicion.CAMBIO_RESPALDO_H
-    paradas = (
-        (fase2.OP20, 0, inicio - cambio, cambio + CAMBIO_OP100_H),
-        (OP100, 1, inicio, caso["duracion_h"]),
-    )
     return fase2.simular_caso(
         caso,
         cambios={
             "paradas_extra": tuple(
                 (recurso, unidad, fase2.piloto.aplicar_pausa(h * 3600.0, pausa), duracion * 3600.0)
-                for recurso, unidad, h, duracion in paradas
+                for recurso, unidad, h, duracion in caso["paradas_h"]
             )
         },
     )
@@ -139,7 +143,7 @@ if __name__ == "__main__":
     doble["respuesta"] = {
         "cambio_op100_h": CAMBIO_OP100_H,
         **{
-            f"op100_en_pistas_{criterio}_h": perdida_admisible(doble["casos"].values(), "doble_OP20", minimo)
+            f"vuelta_torno_{criterio}_h": perdida_admisible(doble["casos"].values(), "doble_OP20", minimo)
             for criterio, minimo in (("con_paradas_semanales", conjunta.COTA_SEMANAL_H), ("solo_plazo", 0.0))
         },
     }

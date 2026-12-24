@@ -254,6 +254,10 @@ def ejecutar(
     for clave, fila in registro["casos"].items():
         if fila["huella_config"] != huella:
             raise ValueError(f"{clave} se simuló con otra configuración; no se mezcla ni se sobrescribe")
+    for caso in lista:
+        guardada = registro["casos"].get(caso["clave"])
+        if guardada and json.dumps(guardada["caso"], sort_keys=True) != json.dumps(caso, sort_keys=True):
+            raise ValueError(f"{caso['clave']} se simuló con otros datos; no se reutiliza")
     pendientes = [c for c in lista if c["clave"] not in registro["casos"]]
     print(f"Pendientes: {len(pendientes)}", flush=True)
     if not pendientes:
