@@ -234,6 +234,8 @@ en régimen estable**, separado del **año de arranque**.
   sirve a la vez para llenar el pulmón inicial de `ALM-PT` y para ejecutar la
   aceptación de máquinas, útiles, programas y capacidad inicial de proceso
   (`Ppk > 1,33` en [calidad del proceso](rutas-fabricacion.md#capacidad-de-proceso-primera-pieza-buena-y-contención)).
+  En ella se prueban también los respaldos:
+  [tapas lavadas en `CUL-03` y pistas torneadas en una `OP-100`](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03).
 - **Limitación declarada:** la curva de subida (*ramp-up*) del primer año y su
   coste diferencial quedan declarados como limitación, porque no existe una curva
   publicada transferible a una planta de estas características.

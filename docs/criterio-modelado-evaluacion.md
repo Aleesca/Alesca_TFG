@@ -880,15 +880,15 @@ ahí salen los límites:
 | --- | --- | --- |
 | Producción que se puede perder | `16 h` | `28 h` |
 | Hasta 1 h | Diagnosticar y arrancar `OP-20-RES` | Diagnosticar, empezar la reparación con los repuestos propios y montar la cuna en `CUL-03` |
-| A las 4 h | Si la reserva no ha dado una pieza buena, avisar al servicio técnico y ponerla en marcha con piezas del otro torno, que es igual | Si la reparación no va a acabar en 24 h, pedir ya el lavado externo |
+| A las 4 h | Si la reserva no ha dado una pieza buena, avisar al servicio técnico y ponerla en marcha con piezas del otro torno, que es igual | Si no es seguro reparar en 24 h, pedir ya el lavado externo |
 | A las 8 h | `OP-20-RES` produciendo | `CUL-03` lavando su parte |
-| Límite | Quedan otras 8 h si la reserva falla | Con `CUL-03` se aguantan unas 60 h de avería; el lavado externo tiene que estar entregando antes |
+| Si falla el respaldo | Una `OP-100` tornea pistas en 4 h más | El lavado externo entrega a las 28 h, sin contar con `CUL-03` |
 
-- **El lavado externo se pide en el primer turno.** Su plazo habitual es de dos días. Si se espera a
-  las 24 h, llega cuando la pérdida ya ha pasado del límite. Anularlo si la reparación termina antes
-  cuesta mucho menos que perder el plazo.
-- **El torno averiado se repara con urgencia aunque la línea produzca.** Mientras tanto `OP-20` no
-  tiene respaldo, y dos averías largas seguidas no se cubren. Se contrata un husillo reservado.
+- **El lavado externo se pide en el primer turno.** Con el plazo de entrega de 24 h que se exige
+  en el contrato, pedirlo a las 4 h cumple el límite aunque `CUL-03` no lave ninguna tapa. Si se
+  espera más, llega tarde. Se anula si la reparación termina antes.
+- **El torno averiado se repara con urgencia aunque la línea produzca.** Mientras tanto
+  `OP-20-RES` trabaja sin otro torno detrás, y la `OP-100` se deja preparada.
 - **El fin de semana cuenta a favor.** La reparación sigue con la fábrica cerrada, con
   el fabricante o la contrata, y esas horas no se pierden de producción.
 - **Antes de agosto hay menos holgura.** La semana anterior al cierre se comprueban `OP-20-RES`,
@@ -940,8 +940,36 @@ el reparto de personal de cigüeñal ([recorridos y personal](dimensionado-plant
 (§3.3.1.1) recoge esas pruebas para descubrir fallos ocultos en equipos que casi no
 trabajan. La frecuencia la fija el plan de mantenimiento.
 
+**Si también falla `OP-20-RES`, una `OP-100` hace las pistas.** Cada una de las dos `OP-100`
+trabaja a media carga aproximadamente, y su sobrante basta casi para todo `OP-20`
+(`ruta-tiempos-ciguenal.json#/operaciones`). Por eso se exige comprarlas de la misma plataforma que
+`OP-20` ([inventario](inventario-equipos-comerciales.md#equipos-de-producción-y-auxiliares)):
+
+- **Al fallar el primer torno** se dejan junto a la `OP-100` las garras de `OP-20`, sus
+  herramientas y el programa probado. Si falla el segundo, tiene que dar pistas buenas
+  **en 4 h**.
+- **La otra `OP-100` sigue con los extremos.** Queda algo por debajo del ritmo de la línea, así que
+  la solución es temporal. El [ensayo](../scripts/simulacion/planificar_respuesta_averias.py) suma los
+  dos cambios seguidos y ese déficit en los mismos tres momentos del año
+  (`respuesta-averias.json#/doble_op20`).
+- **Uno de los dos tornos tiene que volver en 24 h** para no gastar lo reservado a las paradas
+  semanales, y **en 48 h** para cumplir el plazo. Como son iguales, se reparan como uno solo: las
+  piezas sanas de uno sirven para el otro.
+- **El husillo es la excepción**, porque puede romperse en los dos. Se contrata uno reservado con
+  entrega en 24 h, que deja otras 24 h para montarlo. El distribuidor de Haas en España publica
+  [recambios en 24 h](https://web.archive.org/web/20241006104003/https://www.haascnc.com/es/HFO/HFO-Spain/service.html)
+  desde almacenes de Barcelona, Madrid y Vitoria, sin concretar el husillo ni garantizar un plazo de
+  reparación.
+- **Al devolver la `OP-100` a su trabajo** se aprueba otra vez la primera pieza, porque acaba sobre
+  apoyos ya rectificados.
+
+No se compra un tercer torno de pistas: solo trabajaría si coinciden dos averías largas. El ensayo no
+incluye los recorridos a pie entre las dos zonas; todo el personal de cigüeñal está
+[habilitado en `OP-20`](dimensionado-plantilla.md#ausencias-y-sustituciones-por-competencia).
+
 **`TAP-03`: repuestos en planta, lavado en `CUL-03` y lavado externo.** Se adoptan tres
-medidas, por orden:
+medidas. La primera basta si la reparación acaba en 24 h. Si no, cada una de las otras dos cubre la
+avería por su cuenta, `CUL-03` hasta unas 60 h y el lavado externo sin ese límite:
 
 1. **Repuestos críticos en planta**, para que mantenimiento los cambie en 24 h como
    máximo: bomba de lavado con su juego de cierres, una resistencia de cada tipo,
@@ -954,24 +982,46 @@ medidas, por orden:
    de repuestos y en 14 si no lo guarda.
 2. **Lavado alternativo en `CUL-03`**, listo antes de 8 h. A las lavadoras de culata
    les sobra capacidad para una parte de la tapa sin frenar la culata
-   (`reposicion-colas-criticas.json#/averia_con_respaldo`). Las cuatro preformas de un
-   lote caben por medidas en la cámara, pero hay que cualificar antes la cuna, el ciclo y la
-   limpieza con piezas.
-3. **Lavado externo**, si a las 4 h no es seguro que la reparación acabe en 24 h. Cubre la parte
-   que no cabe en `CUL-03`. El taller se homologa antes y debe medir la limpieza según
-   ISO 16232 o VDA 19. Existen servicios para paradas imprevistas
-   ([Silberhorn](https://www.maschinenbau-silberhorn.de/en/contract-cleaning)), con plazo
-   habitual de dos días ([vapic](https://vapic.de/lohnreinigung/)) y con laboratorio en España
-   ([Baster](https://baster.es/limpieza-de-particulas/)). No se ha encontrado una tarifa
-   pública, así que su coste queda sin valorar.
+   (`reposicion-colas-criticas.json#/averia_con_respaldo`). Usa una cuna propia para cuatro tapas,
+   de canto e inclinadas para que escurran, que cabe en la cámara de referencia
+   (`balance-tapa.json#/respaldo_cul03_hipotesis`). La cuna se cambia en el reglaje que `CUL-03`
+   ya hace cada 20 piezas.
+3. **Lavado externo**, si a las 4 h no es seguro que la reparación acabe en 24 h. El contrato exige
+   **entregar en 24 h**, seguir el ritmo de la línea y medir la limpieza según ISO 16232 o VDA 19.
+   El taller se homologa antes de arrancar. Hay talleres que anuncian ese plazo
+   ([GMM](https://www.gmm-lavaggioindustriale.com/lavaggio-conto-terzi/)), aunque lo habitual son dos
+   días ([vapic](https://vapic.de/lohnreinigung/)); otros atienden paradas imprevistas
+   ([Silberhorn](https://www.maschinenbau-silberhorn.de/en/contract-cleaning)) o tienen laboratorio
+   en España ([Baster](https://baster.es/limpieza-de-particulas/)). No se ha encontrado uno que
+   publique las tres condiciones. Tampoco hay tarifas aplicables
+   ([coste del lavado externo](costes-fabricacion.md#lavado-externo-de-contingencia)). Los camiones
+   de más que entran y salen por los muelles no se han simulado.
+
+**`CUL-03` se prueba con tapas antes de la primera entrega.** Sobre el papel es apta: cada fase
+de lavado, aclarado, drenaje y secado dura lo mismo o más que en `TAP-03`
+([rutas](rutas-fabricacion.md#lavado-descarga-y-liberación-de-culata)), las dos piezas son de aluminio y
+el límite de tamaño de partícula es el mismo. No demuestra que los chorros lleguen a toda la
+tapa, así que se decide con esta prueba:
+
+- **Cuándo.** En la [preserie](rendimiento-produccion.md#preserie-inicial-y-separación-del-año-de-arranque),
+  con la cuna definitiva y al menos un lote de cuatro tapas por cámara, justo después de lavar culatas.
+- **Qué se exige.** Lo mismo que a la salida de `TAP-03`: `≤ 3,0 mg/tapa` y los
+  [límites de partícula, blanco y decaimiento](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles)
+  ya fijados. Se comprueba también que las culatas lavadas después siguen cumpliendo.
+- **Si no cumple**, se alargan las fases y se repite. Si sigue sin cumplir, `CUL-03` no se usa con
+  tapas y queda el lavado externo, que cubre la avería solo.
+- **Segunda lavadora de tapas.** Se compra únicamente si `CUL-03` no cumple y ningún taller firma las
+  24 h. Su precio de referencia es el de las demás
+  [lavadoras](costes-fabricacion.md#bloque-42b-maquinaria-especial-y-auxiliares-v300000), y habría
+  que buscarle sitio, porque la planta no lo tiene reservado.
+
+La prueba con piezas reales queda fuera del trabajo. El plazo no depende de su resultado,
+pero sí de tener firmado el contrato de lavado.
 
 La norma IATF 16949 pide planes de contingencia para el fallo de equipos clave y
 probarlos periódicamente (§6.1.2.3, en las
 [interpretaciones de noviembre de 2025](https://www.iatfglobaloversight.org/wp/wp-content/uploads/2025/11/IATF-16949-SIs-Nov-2025.pdf)).
-No fija estas soluciones. Una segunda
-lavadora de tapas solo se reconsidera si la cualificación física demuestra que
-`CUL-03` no puede dejar limpias las tapas (sin dato publicado para este uso,
-declarado como limitación). El efecto de una avería en `ALM-ENT` está en la
+No fija estas soluciones. El efecto de una avería en `ALM-ENT` está en la
 [regla de reposición](distribucion-planta.md#efecto-del-abastecimiento-de-culata-en-planta).
 
 #### Plan único de emergencias y contingencias (IATF 16949 §6.1.2.3)
@@ -986,8 +1036,8 @@ operativos propios del plan, sin fuente externa publicada.
 
 | Incidencia | Quién decide y escala | Plazo de decisión / activación | Qué se protege primero y respuesta |
 | --- | --- | --- | --- |
-| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | Diagnóstico en `≤ 1 h`; `OP-20-RES` produciendo piezas buenas en **`< 8 h`**; escalado al servicio técnico a las `4 h` si no arranca (límite `16 h`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. |
-| Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad + Compras | Repuestos propios para reparar en `≤ 24 h`; respaldo en `CUL-03` listo en **`< 8 h`**; lavado externo pedido a las **`4 h`** si no es seguro reparar en `24 h`, y entregando antes de `60 h` | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar tapa a `CUL-03` (cualificado) y activar lavado externo homologado. Con `CUL-03`, la planta base absorbe una parada de `48 h`. Segunda lavadora solo si `CUL-03` no cumple limpieza. |
+| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | Diagnóstico en `≤ 1 h`; `OP-20-RES` produciendo piezas buenas en **`< 8 h`**; escalado al servicio técnico a las `4 h` si no arranca; si falla también, una `OP-100` da pistas en `4 h` más (límite `16 h`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. Con los dos averiados, uno tiene que volver en `24 h` (`48 h` como máximo). |
+| Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad + Compras | Repuestos propios para reparar en `≤ 24 h`; respaldo en `CUL-03` listo en **`< 8 h`**; lavado externo pedido a las **`4 h`** si no es seguro reparar en `24 h`, con entrega contratada en otras `24 h` | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar tapa a `CUL-03` (cualificado) y activar lavado externo homologado. Con `CUL-03`, la planta base absorbe una parada de `48 h`. Segunda lavadora solo si `CUL-03` no limpia y ningún taller firma las `24 h`. |
 | Fallo de aire comprimido | Coordinador de turno + Mantenimiento | Conmutación automática/inmediata (`< 15 min`) al compresor de reserva | Proteger la continuidad conjunta de las tres familias y la `CMM` (`SUP-03`). Conmutar al compresor de reserva `N+1` ([aire comprimido](inventario-equipos-comerciales.md#aire-comprimido-y-reserva-de-compresores)); si cae la red completa, parada ordenada de CNC y `CMM` antes de bajar de `5,5 bar`. |
 | Corte eléctrico | Coordinador de turno + Mantenimiento + Calidad | Respaldo SAI inmediato (`0 s`); evaluación de lotes térmicos antes de reanudar | Proteger primero controles CNC/PLC/servidores/`SUP-03`, refrigeración y descarga segura de `OP-70`, control/registro térmico de `OP-80` y seguridad/PCI (`OP-90` CBN). Retener piezas templadas sin revenir y cestas interrumpidas; recuperar en el orden fijado en [protección eléctrica](inventario-equipos-comerciales.md#protección-ante-corte-eléctrico-y-orden-de-recuperación). La planta base absorbe un corte de `1 h`, sin contar la retención de piezas térmicas. |
 | Fallo de fluidos (`SUP-05-06`) | Coordinador de turno + Mantenimiento + Calidad | Aislamiento inmediato del circuito afectado (`≤ 30 min`) | Proteger las líneas no afectadas mediante los **tres circuitos separados** (taladrina Al, taladrina Fe, aceite CBN; con aislamiento por ramal entre `CUL-01` y `TAP-01` si se exige independencia en aluminio). Detener solo el circuito averiado, contener fugas/contaminación y verificar calidad/limpieza al reanudar. |
@@ -996,7 +1046,8 @@ operativos propios del plan, sin fuente externa publicada.
 
 **Pruebas y revisión periódica (IATF 16949 §6.1.2.3):** el plan debe **probarse
 periódicamente** (conmutación semanal de `OP-20-RES`, pruebas del compresor de
-reserva y SAI, simulacro de desvío `TAP-03 → CUL-03` y verificación de matriz de
+reserva y SAI, simulacro de desvío `TAP-03 → CUL-03`, prueba anual de pistas en una `OP-100`, pedido
+de prueba al taller de lavado y verificación de matriz de
 competencias) y **revisarse al menos una vez al año** (y tras cada incidencia
 grave o cambio de equipo/proveedor) por Dirección de planta, Mantenimiento,
 Calidad y Planificación.

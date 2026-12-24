@@ -377,7 +377,7 @@ Para los precios en rupias y libras se usa el [cambio del 11 de agosto de 2023, 
 - **Lavado.** [Riley, MecWash Midi 400, p. 2](https://files.rileysurfaceworld.co.uk/live/machines2/32129.pdf#page=2) estima en al menos 150.000 GBP la reposición nueva de una máquina de ocasión, con 850 L de lavado, 650 L de aclarado, ultrasonidos y secado. Se usa ese umbral sin fecha de oferta como referencia común por cámara, sin multiplicar por los litros. Es una aproximación débil para el baño mayor de CUL-03 y el lavado dirigido a presión de OP-120. Puede sobrevalorar TAP-03. No incluye adaptación a las cunas ni prueba de limpieza.
 - **Equilibrado.** [Shanghai Jianping, ficha de corrección automática de cigüeñales](https://jp-balance.goldsupplier.com/product.html) anuncia 10.000–100.000 USD por conjunto, sin fecha ni configuración contractual. Se toma el punto medio de 55.000 USD al cambio de 4.2a; los extremos se publican en `#/sensibilidades`. El catálogo no prueba la repetibilidad ni el ciclo de corrección radial.
 
-Las dos `OP-100` usan el [Haas ST-30L](https://www.landre.nl/verspaning/draaibanken/haas-st-serie/haas-st-30l/) como comparable económico Nivel 3 de cigüeñal, con alcance parcial. No es otra `OP-20` ni una selección del proceso. El contrapunto hidráulico programable es equipo de serie. El puesto amarra con pinzas protegidas sobre apoyos rectificados de `Ø64 mm` y acaba `726,70 mm`; la tarifa «desde» no incluye esas pinzas ni la luneta.
+Las dos `OP-100` usan el [Haas ST-30L](https://www.landre.nl/verspaning/draaibanken/haas-st-serie/haas-st-30l/) como comparable económico Nivel 3 de cigüeñal, con alcance parcial. Se exige la misma plataforma que en `OP-20` para que una de ellas pueda [sustituirlo si fallan los dos tornos](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03), sin cambiar su precio: usaría las garras y herramientas del torno averiado. El contrapunto hidráulico programable es equipo de serie. El puesto amarra con pinzas protegidas sobre apoyos rectificados de `Ø64 mm` y acaba `726,70 mm`; la tarifa «desde» no incluye esas pinzas ni la luneta.
 
 En bolsa de planta, sin reparto ni coste por pieza, se incluyen un [rugosímetro Mitutoyo SJ-310](https://www.schut.com/NL/en/res/mitutoyo_eoy_promotion_brochure.pdf) a `3.999,00 €` netos, una estación de metalografía formada por la [cortadora INSIZE MLP-CM86](https://organametrisis.gr/en/products/mlp-cm86-mhxanhma-kophs-metallografias) (`4.357,00 €`) y el [microscopio KERN OLM 170](https://www.kern-sohn.com/shop/es/productos/instrumentos-opticos/microscopios-metalurgico/tolm-170-a/) (`3.000,00 €`, más envío no estimado), y un [presetter MCONTI LEADER plus](https://www.otelo.fr/banc-prereglage-connecte-tres-haute-precision-leader-plus/mconti-leader-plus-48374040/SF-ID-00114101/ref-1467895979375.html) (`10.748,00 €` sin IVA; la [ficha alemana](https://www.otelo-werkzeug.de/produkte/hochprazises-werkzeugvoreinstellgerat-leader-plus-mit-pcanbindung/mconti-1467895979323-skg.html) muestra el mismo neto). Los dos equipos de metalografía son una hipótesis para una estación, sin prensa, pulidora ni reactivos; el presetter es uno compartido, no uno por turno, y el personal sigue en el Bloque 2.
 
@@ -397,6 +397,23 @@ Se aplican las tarifas de montaje y arranque de 4.2a a estas máquinas, sin aña
 - En las OP-30–50, la oferta de fresado carece de desglose para torneado, luneta central y arrastre positivo. Tampoco se valora un medio de elevación para cambiar la fresa de la [GPM320](inventario-equipos-comerciales.md), pendiente de especificación. Añadir otro torno rompería el amarre continuo. En las dos OP-100 se incluyen la preparación y la luneta al precio de OP-20, sin repetir extractor ni contrapunto. El ajuste a las pistas y las pinzas protegidas quedan fuera, al igual que cunas de taladrado, inductores y cestas de horno.
 - En las lavadoras se presupuestan por separado las pruebas de colector de guías en CUL-03, cesta de cuatro en TAP-03 y galerías en OP-120. Se conserva el precio común de adquisición. La [NOYEN Compact 800](https://www.noyen.com/machines/compact-800/) admite la cesta de 800 × 800 × 600 mm sin tarifa pública. Tres [XTON MC1000](https://xton24.eu/category/machines/cabin-parts-washers/) a 7.850 € netos serían solo cabinas de [lanza manual](https://xton.co.uk/offer/master-cleaner-mc-1000/). No sustituyen la inyección automática, secado ni verificación de 1,5 mg en galerías. Faltan los útiles y colectores específicos.
 - Para OP-130, [CEMB ZBK200-TA](https://cemb-usa.com/zbk200-ta/) incorpora perforación correctora sin tarifa pública. La [AWS-K, p. 5](https://www.kmc.se/wp-content/uploads/2025/05/CEMB_Crankshafts.pdf#page=5) sí especifica taladrado radial, sin acreditar el residual exigido en la pieza del estudio. Los 100.000–350.000 USD FOB de [JP A1WZQ](https://www.coowor.com/shop/product-detail/20180307154515R4AM.htm) para motocicleta tampoco acreditan los 15 g·mm por plano. El punto medio anterior sigue siendo una hipótesis de alta incertidumbre. Se excluyen utillaje, aspiración y validación de la corrección. Comparables consultados el 12-12-2026.
+
+### Lavado externo de contingencia
+
+El [lavado externo de tapas](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03) solo se
+paga si `TAP-03` se avería más de 24 h, así que no entra en el coste base. **Su importe queda como
+limitación:** ningún taller consultado publica una tarifa para piezas de aluminio con ISO 16232, y todos
+piden presupuesto. Los precios encontrados son de otros trabajos y solo dan un orden de magnitud:
+
+- [mptech](https://www.mptechuk.com/solvent-degreasing/), Reino Unido: desde `0,60 GBP/kg` por
+  desengrase con disolvente, sin control de partículas.
+- [Ecoclean Francia, 03/2025](https://ecoclean-group.fr/fileadmin/pdf/ECOCLEAN/Contract_Cleaning_SEFR/FR/SEFR_Flyer_Prestation-Nettoyage_FR_2025-03.pdf):
+  desde `0,75 €` sin IVA por cubeta de plástico de 300 × 400 mm.
+
+No se usan para estimar la contingencia: faltan la medida de limpieza, la urgencia, el transporte y
+la disponibilidad reservada. El contrato debe fijar esos cuatro conceptos. Tampoco se ha encontrado el precio
+del husillo de `OP-20` ni el de tenerlo reservado; los
+[recambios](#costes-complementarios-del-cierre) solo cubren un porcentaje general del mantenimiento.
 
 ### Metrología y limpieza de SUP-03
 
