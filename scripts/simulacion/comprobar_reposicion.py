@@ -69,10 +69,10 @@ CANCELACIONES = ((12,), (24,), (24, 10, 24), (24, 30, 24), (24, 90, 24))
 SEPARACIONES_RETENIDOS_H = (12, 24, 48)
 # Paradas (h) de las máquinas únicas OP-20 y TAP-03 con las que se comprueba el espacio de ALM-ENT.
 AVERIAS_H = (24, 48)
-# Horas hasta que trabaja el respaldo: OP-20-RES o el lavado de tapa en CUL-03. Es un requisito.
+# Horas límite hasta que trabaja el respaldo: OP-20-RES o el lavado de tapa en CUL-03. La consigna es
+# ``planta.CAMBIO_RESPALDO_S``; con esta se dimensionan las existencias y los plazos de respuesta.
 CAMBIO_RESPALDO_H = 8
 PLAZO_59 = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua.json"
-RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
 RUTA_CIG = "results/fabricacion/ruta-tiempos-ciguenal.json"
 ESTRES = muelles.ESCENARIOS[-1]
 
@@ -686,44 +686,6 @@ def reserva_con_carga(descargas, cola, niveles, carga):
     return canceladas
 
 
-# Reglaje de CUL-03. Pasar a la cuna de tapa coincide con uno ya contado; volver a la de culata, no.
-CAMBIO_CUNA_H = 600 / 3600
-# Culatas que caben ante CUL-03 mientras una cámara lava tapas.
-COLA_CUL03 = 12
-
-
-def lavado_tapa_en_cul03(disponibilidad=None):
-    """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata.
-
-    Una cámara alterna las dos cunas: lava tapas hasta que se llena la cola de culatas y vuelve.
-    """
-    recuento = datos.load(RECUENTO)
-    puestos = {p["recurso"]: p for p in recuento["puestos"]}
-    culata, tapa = puestos["lavadora_culata"], puestos["lavadora_tapa"]
-    if disponibilidad is None:
-        disponibilidad = recuento["disponibilidad_tecnica_maquina_vdi3423"]
-    aspersion_s = datos.load("data/fabricacion/soluciones-procesos-posteriores.json", pointer="/lavado/culata/tiempos_s")[
-        "asperjado"
-    ]
-    balance_tapa = datos.load("data/fabricacion/resultados/balance-tapa.json")
-    lavado_s = next(
-        o["desglose_s"]["lavado"]
-        for o in balance_tapa["operaciones_finales_hipotesis"]
-        if o["recurso"] == "lavadora_tapa"
-    )
-    # Las demás fases duran lo mismo en las dos lavadoras.
-    tapa_s = (
-        tapa["residencia_equivalente_s_pieza"]
-        + (aspersion_s - lavado_s) / balance_tapa["respaldo_cul03_hipotesis"]["piezas_lote"]
-    )
-    culatas_h_camara = 3600 * disponibilidad / culata["residencia_equivalente_s_pieza"]
-    camaras = culata["unidades_validadas_des"]
-    bloque_h = COLA_CUL03 / (diseno.CADENCIA - (camaras - 1) * culatas_h_camara)
-    sobrantes = camaras * disponibilidad - diseno.CADENCIA * culata["residencia_equivalente_s_pieza"] / 3600
-    necesarias = diseno.CADENCIA * tapa_s / 3600
-    return min(1.0, sobrantes * (1 - CAMBIO_CUNA_H / bloque_h) / necesarias)
-
-
 def horas_perdidas(horas, respaldo):
     """Producción perdida, en horas, si el respaldo cubre esa parte del flujo tras el cambio."""
     return min(horas, CAMBIO_RESPALDO_H) + max(0, horas - CAMBIO_RESPALDO_H) * (1 - respaldo)
@@ -746,7 +708,7 @@ def averia_maquina_unica(descargas, niveles, huecos, respaldos=None):
 
     ``respaldos`` da, por familia, la parte del flujo que cubre la máquina de respaldo.
     """
-    puestos = {p["recurso"]: p for p in datos.load(RECUENTO, pointer="/puestos")}
+    puestos = {p["recurso"]: p for p in datos.load(planta.RECUENTO, pointer="/puestos")}
     operaciones = datos.load(RUTA_CIG, pointer="/operaciones")
     residencias = {
         "cigüeñal": next(o["ocupacion_maquina_s_pieza"] for o in operaciones if o["op"] == "OP-20"),
@@ -962,7 +924,7 @@ def analizar_criticas(pool):
     resultado = analizar(pool, {"casos": casos}, continua.DESTINO)
     del resultado["trayectorias"]  # Las colas ya están en CIERRE.
     hipotesis = resultado["hipotesis"]
-    respaldos = {"cigüeñal": 1.0, "tapa": lavado_tapa_en_cul03()}
+    respaldos = {"cigüeñal": 1.0, "tapa": planta.lavado_tapa_en_cul03()}
     resultado["averia_con_respaldo"] = {
         "cambio_h": CAMBIO_RESPALDO_H,
         "parte_cubierta": respaldos,

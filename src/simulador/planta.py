@@ -50,6 +50,17 @@ SUBFLOTAS = {
     "CUL01_CELDA": "CUL01_CELDA",
 }
 
+RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
+# Tras una avería, consigna para que produzca la máquina de respaldo ya preparada: diagnóstico,
+# calentamiento y primera pieza en ``OP-20-RES``, o montaje de la cuna de tapa en ``CUL-03``.
+CAMBIO_RESPALDO_S = 3600.0
+# Mínimo exigido por máquina. Con él se calcula lo que le sobra a ``CUL-03`` para lavar tapa.
+DISPONIBILIDAD_MINIMA = 0.98
+# Reglaje de CUL-03. Pasar a la cuna de tapa coincide con uno ya contado; volver a la de culata, no.
+CAMBIO_CUNA_H = 600 / 3600
+# Culatas que caben ante CUL-03 mientras una cámara lava tapas.
+COLA_CUL03 = 12
+
 # Cargadores de las subflotas de taller; las demás tienen uno y su recarga no lo satura.
 CARGADORES = {"Al": 2, "Fe": 2}
 
@@ -420,6 +431,7 @@ def entradas(
             "verificacion_s": verificacion,
             "calentamiento_s": {r: CALENTAMIENTO_S for rs in CON_HUSILLO.values() for r in rs},
             "cuarentena_interrumpidos_s": dict.fromkeys(CICLO_NO_REANUDABLE, CUARENTENA_S),
+            "respaldos": respaldos(parque),
             "auditorias": auditorias,
             "retencion_max": {
                 **RETENCION_MAX_BASE,
@@ -450,6 +462,47 @@ def entradas(
             **opciones_motor,
         },
     )
+
+
+def lavado_tapa_en_cul03(disponibilidad=None):
+    """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata.
+
+    Una cámara alterna las dos cunas: lava tapas hasta que se llena la cola de culatas y vuelve.
+    """
+    recuento = datos.load(RECUENTO)
+    puestos = {p["recurso"]: p for p in recuento["puestos"]}
+    culata, tapa = puestos["lavadora_culata"], puestos["lavadora_tapa"]
+    if disponibilidad is None:
+        disponibilidad = recuento["disponibilidad_tecnica_maquina_vdi3423"]
+    aspersion_s = datos.load("data/fabricacion/soluciones-procesos-posteriores.json", pointer="/lavado/culata/tiempos_s")[
+        "asperjado"
+    ]
+    balance_tapa = datos.load("data/fabricacion/resultados/balance-tapa.json")
+    lavado_s = next(
+        o["desglose_s"]["lavado"]
+        for o in balance_tapa["operaciones_finales_hipotesis"]
+        if o["recurso"] == "lavadora_tapa"
+    )
+    # Las demás fases duran lo mismo en las dos lavadoras.
+    tapa_s = (
+        tapa["residencia_equivalente_s_pieza"]
+        + (aspersion_s - lavado_s) / balance_tapa["respaldo_cul03_hipotesis"]["piezas_lote"]
+    )
+    culatas_h_camara = 3600 * disponibilidad / culata["residencia_equivalente_s_pieza"]
+    camaras = culata["unidades_validadas_des"]
+    bloque_h = COLA_CUL03 / (diseno.CADENCIA - (camaras - 1) * culatas_h_camara)
+    sobrantes = camaras * disponibilidad - diseno.CADENCIA * culata["residencia_equivalente_s_pieza"] / 3600
+    necesarias = diseno.CADENCIA * tapa_s / 3600
+    return min(1.0, sobrantes * (1 - CAMBIO_CUNA_H / bloque_h) / necesarias)
+
+
+def respaldos(parque, cambio_s=CAMBIO_RESPALDO_S) -> dict[str, tuple[float, float]]:
+    """Máquinas únicas con respaldo: lo que tarda en entrar y la parte del flujo que cubre."""
+    partes = {
+        "torno_pistas_OP20": 1.0,
+        "lavadora_tapa": lavado_tapa_en_cul03(DISPONIBILIDAD_MINIMA),
+    }
+    return {r: (cambio_s, parte) for r, parte in partes.items() if parque.get(r) == 1}
 
 
 @cache

@@ -180,7 +180,7 @@ def paradas_emergencia(emergencia, parque) -> dict:
     """Paradas de máquina de una emergencia, como cambios de ``planta.entradas``."""
     if emergencia == "TAP03_48h_con_CUL03":
         # Producción que se pierde con el lavado en CUL-03, como parada seguida de la lavadora.
-        perdidas = reposicion.horas_perdidas(AVERIA_TAP03_H, reposicion.lavado_tapa_en_cul03())
+        perdidas = reposicion.horas_perdidas(AVERIA_TAP03_H, planta.lavado_tapa_en_cul03())
         averia = {"maquina": "TAP03", "instante": "mitad", "duracion_h": perdidas}
     elif emergencia == "OP20_cambio_8h":
         averia = {"maquina": "OP20", **fase2.CAMBIO_OP20_RES}
@@ -277,7 +277,7 @@ def huella() -> str:
         "personal": datos.load(personal.DESTINO, pointer="/caudales"),
         "cedentes": prog.CEDENTES_CIG,
         "emergencias": [EMERGENCIAS, CORTES_PREFORMAS, AVERIA_TAP03_H, CORTE_ELECTRICO_H],
-        "lavado_tapa_en_cul03": reposicion.lavado_tapa_en_cul03(),
+        "lavado_tapa_en_cul03": planta.lavado_tapa_en_cul03(),
     }
     return hashlib.sha256(json.dumps(configuracion, sort_keys=True).encode("utf-8")).hexdigest()
 

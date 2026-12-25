@@ -18,6 +18,7 @@ import comprobar_reposicion as repo
 import ensayar_personal_ciguenal as personal
 import ensayar_prueba_conjunta as conjunta
 import servicio_manutencion as servicio
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/traslado-vacios-alm-pt.json"
 COSTES = "results/costes/costes-preformas-v300000.json"
@@ -421,7 +422,7 @@ def analizar_reposicion(pool, futuros_descargas):
         nombre: pool.submit(repo.averia_maquina_unica, descargas_estres, con_adicional(niveles, adoptada), huecos, respaldos)
         for nombre, respaldos in (
             ("sin_respaldo", None),
-            ("con_respaldo", {"cigüeñal": 1.0, "tapa": repo.lavado_tapa_en_cul03()}),
+            ("con_respaldo", {"cigüeñal": 1.0, "tapa": planta.lavado_tapa_en_cul03()}),
         )
     }
     nominal = ensayar_nivel(0, barridos[NOMINAL.id], NOMINAL.id)

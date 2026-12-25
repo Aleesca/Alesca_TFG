@@ -1,9 +1,8 @@
-"""Planta peor (``A980_ZF``) con los respaldos de ``OP-20`` y ``TAP-03`` y con reparaciones más cortas.
+"""Planta peor (``A980_ZF``) sin respaldos, con respaldos más lentos y con reparaciones más cortas.
 
-``sin_respaldos`` es el caso ya guardado por la campaña de fiabilidad. Las averías llegan con la misma
-frecuencia en todas las variantes, así que al acortar la reparación sube la disponibilidad. ``OP-20-RES``
-releva a ``OP-20`` entero y ``CUL-03`` lava una parte de la tapa. No se cuentan la ``OP-100`` ni el lavado
-externo.
+``planta_elegida`` es el caso ya guardado por la campaña de fiabilidad. Las averías llegan con la misma
+frecuencia en todas las variantes, así que al acortar la reparación sube la disponibilidad. No se cuentan
+la ``OP-100`` ni el lavado externo.
 
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_respaldos_planta_peor.py
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_respaldos_planta_peor.py --anos 8
@@ -16,7 +15,6 @@ from concurrent.futures import ProcessPoolExecutor
 
 import almacen_datos as datos
 import comprobar_reposicion as reposicion
-import ensayar_fase2_huecos as fase2
 import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 import ensayar_prueba_conjunta as conjunta
 import piloto_integrado as piloto
@@ -25,24 +23,18 @@ from simulador import planta
 DESTINO = "data/fabricacion/resultados/respaldos-planta-peor.json"
 PEOR = piloto.CASO_EXIGENTE
 MTTR_H = PEOR["mttr_s"] / 3600
-REFERENCIA = "sin_respaldos"
+REFERENCIA = "planta_elegida"
+CONSIGNA_H = planta.CAMBIO_RESPALDO_S / 3600
 # Nombre: horas hasta que entra el respaldo (sin él si es ``None``) y reparación media en horas.
 VARIANTES = {
-    REFERENCIA: (None, MTTR_H),
-    "respaldos_8h": (reposicion.CAMBIO_RESPALDO_H, MTTR_H),
-    "respaldos_1h": (1, MTTR_H),
-    "respaldos_1h_reparacion_3h": (1, 3),
-    "reparacion_2h": (None, 2),
-    "respaldos_1h_reparacion_2h": (1, 2),
-    "respaldos_1h_reparacion_1h": (1, 1),
+    REFERENCIA: (CONSIGNA_H, MTTR_H),
+    "sin_respaldos": (None, MTTR_H),
+    "respaldos_en_el_limite": (reposicion.CAMBIO_RESPALDO_H, MTTR_H),
+    "reparacion_3h": (CONSIGNA_H, 3),
+    "reparacion_2h": (CONSIGNA_H, 2),
+    "sin_respaldos_reparacion_2h": (None, 2),
+    "reparacion_1h": (CONSIGNA_H, 1),
 }
-
-
-def respaldos(cambio_h):
-    if cambio_h is None:
-        return {}
-    parte = reposicion.lavado_tapa_en_cul03(PEOR["disponibilidad_objetivo"])
-    return {fase2.OP20: (cambio_h * 3600.0, 1.0), fase2.MAQUINAS_AVERIA["TAP03"]: (cambio_h * 3600.0, parte)}
 
 
 def disponibilidad(mttr_h):
@@ -51,6 +43,7 @@ def disponibilidad(mttr_h):
 
 def _tarea(variante, semilla):
     cambio_h, mttr_h = VARIANTES[variante]
+    respaldos = {} if cambio_h is None else planta.respaldos(planta.entradas()[1], cambio_h * 3600.0)
     ley = (
         {"escenario": PEOR["id"]}
         if mttr_h == MTTR_H
@@ -65,7 +58,7 @@ def _tarea(variante, semilla):
         "clave": f"{variante}_s{semilla}",
         "reparto": fiab.REPARTO_BASE,
         "semilla": semilla,
-        "opciones": {"respaldos": respaldos(cambio_h)},
+        "opciones": {"respaldos": respaldos},
         **ley,
     }
 
@@ -123,7 +116,7 @@ def calcular(anos, procesos=8):
             v: {"cambio_respaldo_h": cambio, "reparacion_media_h": mttr}
             for v, (cambio, mttr) in VARIANTES.items()
         },
-        "respaldos_s_y_parte": respaldos(1),
+        "respaldos_s_y_parte": planta.entradas()[3]["respaldos"],
         "resumen": {v: _resumir(v, f) for v, f in por_variante.items()},
         "casos": {v: [{c: f.get(c) for c in CAMPOS} for f in fs] for v, fs in por_variante.items()},
     }
