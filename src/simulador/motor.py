@@ -273,8 +273,9 @@ class Opciones:
     # ``(inicio_s, duracion_s)``: las paradas fijadas en ese instante acaban a la vez y sin
     # técnico.
     corte_electrico: tuple[float, float] | None = None
-    # Vuelta a producción, por recurso. La primera pieza tras una avería que no sea eléctrica y
-    # tras cada apertura se comprueba en el puesto; al abrir, la máquina se calienta antes.
+    # Vuelta a producción, por recurso. La primera pieza tras cada apertura y tras una parada
+    # fijada no preventiva se comprueba en el puesto; en averías no eléctricas actúa como suelo
+    # dentro de la reparación. Al abrir, la máquina se calienta antes.
     aperturas_s: Sequence[float] = ()  # Reloj productivo, sin la pausa.
     verificacion_s: Mapping[str, float] = field(default_factory=dict)
     calentamiento_s: Mapping[str, float] = field(default_factory=dict)
