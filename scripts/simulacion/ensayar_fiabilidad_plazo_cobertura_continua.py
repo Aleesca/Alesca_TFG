@@ -48,13 +48,14 @@ import piloto_integrado as piloto
 import reparto as diseno
 import validar_plazo_reparto as plazo
 from simulacion_determinista import simulacion_determinista as det
-from simulador import planta
+from simulador import motor, planta
 from simulador.motor import MAX_CV, MAX_FALLOS_POR_UNIDAD
 
 DESTINO = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua.json"
 DESTINO_COV3 = "data/fabricacion/resultados/fiabilidad-plazo-cov3.json"
 DESTINO_AUSENCIAS = "data/fabricacion/resultados/plazo-ausencias.json"
 DESTINO_REPOSICION = "data/fabricacion/resultados/reposicion-consumo-real.json"
+DESTINO_PARADA_SEMANAL = "data/fabricacion/resultados/parada-semanal.json"
 DESTINO_NIVEL0 = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-nivel0.json"
 
 SEMILLA_INICIAL = 20263001
@@ -69,9 +70,11 @@ MANTENIMIENTO = "cov4"  # Equipo de la campaña; ``main`` y ``_init_worker`` lo 
 ALPHA_CONFIANZA = 0.05
 FIABILIDAD_OBJETIVO = 0.95
 UMBRAL_CIERRE_MARGEN_H = 5.0
+UMBRAL_MARGEN_NETO_SEMANAL_H = 8.0
 
 A_T_NOMINAL = float(piloto.CASO_BASE["disponibilidad_objetivo"])
 MTTR_NOMINAL_S = float(piloto.CASO_BASE["mttr_s"])
+SIGMA_NOMINAL = float(piloto.CASO_BASE["sigma_reparacion"])
 CV_NOMINAL = float(piloto.CASO_BASE["cv_proceso"])
 ETA_NOMINAL = float(rechazo.calcular()["calidad_estimada"])
 BUENAS_OBJETIVO = int(ajuste.cierre.BUENAS)
@@ -146,19 +149,29 @@ def resumen_distribucion(
     }
 
 
+def _cota_semanal_h() -> float:
+    """Pérdida anual máxima de paradas semanales (h) leída del registro de paradas."""
+    registro = datos.load(DESTINO_PARADA_SEMANAL)
+    perdida_min = max(f["perdida_total_min"] for f in registro["familias"].values())
+    return round(registro["paradas"]["numero_sin_agosto"] * perdida_min / 60, 1)
+
+
 def evaluar_regla_decision(
     bloque_a: dict,
     bloque_b: dict,
     umbral_h: float = UMBRAL_CIERRE_MARGEN_H,
+    *,
+    cota_semanal_h: float | None = None,
 ) -> dict:
     """Aplica la regla predeclarada sin mezclar Bloque B en cotas de Bloque A."""
     k_a = int(bloque_a["incumplimientos"])
-    min_a = float(bloque_a["distribucion_margen_h"]["min"])
+    dist_a = bloque_a["distribucion_margen_h"]
+    min_a = None if dist_a is None else float(dist_a["min"])
     b_inc = sum(1 for v in bloque_b["contraste_reparto_peores_a"].values() if not v["cumple"])
     if k_a >= 1:
         estado = "incumplimiento"
         motivo = f"Bloque A registró {k_a} incumplimiento(s); no se amplía automáticamente a 299 semillas."
-    elif min_a < umbral_h:
+    elif min_a is None or min_a < umbral_h:
         estado = "revision_cola_extrema"
         motivo = (
             f"Bloque A tiene 0/{bloque_a['n_semillas']} incumplimientos, pero margen mínimo "
@@ -176,12 +189,23 @@ def evaluar_regla_decision(
             f"Bloque A cierra 0/{bloque_a['n_semillas']} con mínimo {min_a:.2f} h >= {umbral_h:.1f} h "
             f"y 0 incumplimientos en Bloque B."
         )
+    cota = _cota_semanal_h() if cota_semanal_h is None else float(cota_semanal_h)
+    margen_neto = None if min_a is None else min_a - cota
+    cumple_8h = (
+        k_a == 0
+        and margen_neto is not None
+        and margen_neto >= UMBRAL_MARGEN_NETO_SEMANAL_H
+    )
     return {
         "regla_predeclarada": estado,
         "umbral_margen_h": umbral_h,
         "bloque_a_incumplimientos": k_a,
         "bloque_a_margen_minimo_h": min_a,
         "bloque_b_incumplimientos": b_inc,
+        "cota_semanal_h": cota,
+        "margen_neto_critico_h": margen_neto,
+        "umbral_margen_neto_semanal_h": UMBRAL_MARGEN_NETO_SEMANAL_H,
+        "cumple_margen_8h_sobre_semanal": cumple_8h,
         "motivo": motivo,
     }
 
@@ -225,6 +249,49 @@ def equivalencia_p_u_desde_cupo(
     }
 
 
+def _resumir_capacidad_interna(filas: Sequence[dict], n_total: int) -> dict:
+    """Resume ocupación simultánea de ALM-ENT y atraso intranual de ALM-PT sobre ``filas``."""
+    con_simultanea = [
+        c for c in filas if c.get("espera_alm_ent_simultanea_max") is not None
+    ]
+    espera_simultanea_max = (
+        max(c["espera_alm_ent_simultanea_max"] for c in con_simultanea)
+        if con_simultanea
+        else None
+    )
+    con_cabe_alm_ent = [c for c in filas if c.get("cabe_alm_ent") is not None]
+    if any(not c["cabe_alm_ent"] for c in con_cabe_alm_ent):
+        todas_caben_alm_ent = False
+    elif len(con_cabe_alm_ent) == n_total:
+        todas_caben_alm_ent = True
+    else:
+        todas_caben_alm_ent = None
+    con_alm_pt = [
+        c for c in filas if c.get("stock_inicial_minimo_bastidores") is not None
+    ]
+    atraso_alm_pt_max = (
+        {
+            f: max(c["stock_inicial_minimo_bastidores"][f] for c in con_alm_pt)
+            for f in det.FAMILIAS
+        }
+        if con_alm_pt
+        else None
+    )
+    con_cabe_alm_pt = [c for c in filas if c.get("cabe_alm_pt_325") is not None]
+    if any(not c["cabe_alm_pt_325"] for c in con_cabe_alm_pt):
+        todas_caben_alm_pt_325 = False
+    elif len(con_cabe_alm_pt) == n_total:
+        todas_caben_alm_pt_325 = True
+    else:
+        todas_caben_alm_pt_325 = None
+    return {
+        "todas_caben_alm_ent": todas_caben_alm_ent,
+        "espera_alm_ent_simultanea_max_piezas": espera_simultanea_max,
+        "todas_caben_alm_pt_325": todas_caben_alm_pt_325,
+        "atraso_alm_pt_max_bastidores_por_familia": atraso_alm_pt_max,
+    }
+
+
 def construir_resumen_bloque_a(
     casos_a: dict[str, dict],
     semillas: Sequence[int] = SEMILLAS_BLOQUE_A,
@@ -239,57 +306,36 @@ def construir_resumen_bloque_a(
             f"Bloque A inconsistente: faltan={faltan[:5]}, sobran={sobran[:5]}"
         )
     ordenadas = [(s, casos_a[plazo.clave_caso(reparto, s, True, MANTENIMIENTO)]) for s in semillas]
-    margenes = [c["margen_h"] for _, c in ordenadas]
+    validas = [(s, c) for s, c in ordenadas if c.get("margen_h") is not None]
+    margenes = [c["margen_h"] for _, c in validas]
     incumplimientos = [
-        {"semilla": s, "clave": plazo.clave_caso(reparto, s, True, MANTENIMIENTO), "margen_h": c["margen_h"], "deficit_liberadas": c["deficit_liberadas"]}
+        {
+            "semilla": s,
+            "clave": plazo.clave_caso(reparto, s, True, MANTENIMIENTO),
+            "margen_h": c.get("margen_h"),
+            "deficit_liberadas": c.get("deficit_liberadas"),
+        }
         for s, c in ordenadas
-        if not c["cumple"] or any(c["deficit_liberadas"].values())
+        if not c["cumple"]
+        or c.get("margen_h") is None
+        or any((c.get("deficit_liberadas") or {}).values())
     ]
     k = len(incumplimientos)
     n = len(ordenadas)
-    dist = resumen_distribucion(margenes)
-    wilks = limite_wilks_inferior(margenes, FIABILIDAD_OBJETIVO)
-    peor_semilla, peor_caso = min(ordenadas, key=lambda kv: kv[1]["margen_h"])
-    regimenes = sorted({c["regimen_pausas"] for _, c in ordenadas})
-    if regimenes != ["cobertura_continua"]:
+    dist = resumen_distribucion(margenes) if margenes else None
+    wilks = limite_wilks_inferior(margenes, FIABILIDAD_OBJETIVO) if len(margenes) == n else None
+    peor_semilla, peor_caso = (
+        min(validas, key=lambda kv: kv[1]["margen_h"]) if validas else ordenadas[0]
+    )
+    regimenes = sorted({c["regimen_pausas"] for _, c in validas})
+    if validas and regimenes != ["cobertura_continua"]:
         raise RuntimeError(f"Se esperaba solo cobertura_continua, obtenido {regimenes}")
 
-    no_caben_alm_ent = [s for s, c in ordenadas if not c["cabe_culata_alm_ent"]]
-    max_alm_ent = max(c["espera_alm_ent_max"] for _, c in ordenadas)
-    max_cul02 = max(c["cola_cul02_max"] for _, c in ordenadas)
-    max_espera_mant = max(c["espera_mantenimiento_h"] for _, c in ordenadas)
-
-    con_simultanea = [
-        c for _, c in ordenadas if c.get("espera_alm_ent_simultanea_max") is not None
-    ]
-    espera_simultanea_max = (
-        max(c["espera_alm_ent_simultanea_max"] for c in con_simultanea)
-        if con_simultanea
-        else None
-    )
-    con_cabe_alm_ent = [c for _, c in ordenadas if c.get("cabe_alm_ent") is not None]
-    todas_caben_alm_ent = (
-        all(c["cabe_alm_ent"] for c in con_cabe_alm_ent)
-        if len(con_cabe_alm_ent) == n
-        else None
-    )
-    con_alm_pt = [
-        c for _, c in ordenadas if c.get("stock_inicial_minimo_bastidores") is not None
-    ]
-    atraso_alm_pt_max = (
-        {
-            f: max(c["stock_inicial_minimo_bastidores"][f] for c in con_alm_pt)
-            for f in det.FAMILIAS
-        }
-        if con_alm_pt
-        else None
-    )
-    con_cabe_alm_pt = [c for _, c in ordenadas if c.get("cabe_alm_pt_325") is not None]
-    todas_caben_alm_pt_325 = (
-        all(c["cabe_alm_pt_325"] for c in con_cabe_alm_pt)
-        if len(con_cabe_alm_pt) == n
-        else None
-    )
+    no_caben_alm_ent = [s for s, c in validas if not c["cabe_culata_alm_ent"]]
+    max_alm_ent = max((c["espera_alm_ent_max"] for _, c in validas), default=None)
+    max_cul02 = max((c["cola_cul02_max"] for _, c in validas), default=None)
+    max_espera_mant = max((c["espera_mantenimiento_h"] for _, c in validas), default=None)
+    cap_interna = _resumir_capacidad_interna([c for _, c in validas], n)
 
     return {
         "n_semillas": n,
@@ -298,24 +344,23 @@ def construir_resumen_bloque_a(
         "reparto_mec": reparto,
         "regimenes_observados": regimenes,
         "incumplimientos": k,
+        "colapsos": n - len(validas),
         "claves_incumplidas": incumplimientos,
         "tasa_incumplimiento": k / n,
         "cota_inferior_clopper_pearson_95": clopper_pearson_inferior(k, n, ALPHA_CONFIANZA),
-        "limite_tolerancia_wilks_95_95": {**wilks, "semilla_critica": peor_semilla},
-        "semilla_critica": peor_semilla,
-        "margen_critico_h": peor_caso["margen_h"],
-        "deficit_liberadas_todos_cero": all(
-            not any(c["deficit_liberadas"].values()) for _, c in ordenadas
+        "limite_tolerancia_wilks_95_95": (
+            {**wilks, "semilla_critica": peor_semilla} if wilks is not None else None
         ),
+        "semilla_critica": peor_semilla,
+        "margen_critico_h": peor_caso.get("margen_h"),
+        "deficit_liberadas_todos_cero": len(validas) == n
+        and all(not any(c["deficit_liberadas"].values()) for _, c in validas),
         "distribucion_margen_h": dist,
         "verificacion_capacidad_interna": {
-            "todas_caben_culata_alm_ent": len(no_caben_alm_ent) == 0,
+            "todas_caben_culata_alm_ent": len(validas) == n and len(no_caben_alm_ent) == 0,
             "semillas_fuera_culata_alm_ent": no_caben_alm_ent,
             "espera_alm_ent_max_piezas": max_alm_ent,
-            "todas_caben_alm_ent": todas_caben_alm_ent,
-            "espera_alm_ent_simultanea_max_piezas": espera_simultanea_max,
-            "todas_caben_alm_pt_325": todas_caben_alm_pt_325,
-            "atraso_alm_pt_max_bastidores_por_familia": atraso_alm_pt_max,
+            **cap_interna,
             "cola_cul02_max_piezas": max_cul02,
             "espera_mantenimiento_max_h": max_espera_mant,
         },
@@ -323,25 +368,62 @@ def construir_resumen_bloque_a(
     }
 
 
-def resumir_bloque_d(casos: dict[str, dict]) -> dict:
-    """Años que cumplen en el caso exigente; en los colapsos la línea no vació en agosto o al acabar."""
-    margenes = sorted(c["margen_h"] for c in casos.values() if c["margen_h"] is not None)
+def resumir_bloque_escenario(
+    casos: dict[str, dict], escenario: dict | None = None
+) -> dict:
+    """Resume una campaña de 59 semillas de un escenario de ``ESCENARIOS_DISPONIBILIDAD``."""
+    validos = [c for c in casos.values() if c.get("margen_h") is not None]
+    margenes = sorted(c["margen_h"] for c in validos)
+    n = len(casos)
     return {
         "incluido_en_cotas_bloque_a": False,
-        "n_semillas": len(casos),
-        "cumplen": sum(c["cumple"] for c in casos.values()),
-        "colapsos": len(casos) - len(margenes),
+        "escenario": dict(escenario) if escenario is not None else None,
+        "n_semillas": n,
+        "cumplen": sum(bool(c["cumple"]) for c in casos.values()),
+        "colapsos": n - len(validos),
+        "deficit_liberadas_todos_cero": len(validos) == n
+        and all(
+            not any((c.get("deficit_liberadas") or {}).values()) for c in validos
+        ),
+        "margen_critico_h": margenes[0] if margenes else None,
         "distribucion_margen_h": resumen_distribucion(margenes) if margenes else None,
+        "verificacion_capacidad_interna": _resumir_capacidad_interna(validos, n),
         "casos": casos,
     }
 
 
-def _politica_parametrizada(parque: dict[str, int], *, a_t: float, cv_proceso: float):
-    """Construye Politica A_T/CV reutilizando la política canónica en el punto nominal."""
-    if not 0.0 < a_t < 1.0:
-        raise ValueError(f"A_T inválido: {a_t}")
+def resumir_bloque_d(casos: dict[str, dict]) -> dict:
+    """Años que cumplen en la planta peor (A980_ZF); en los colapsos la línea no vació."""
+    return resumir_bloque_escenario(casos, piloto.CASO_EXIGENTE)
+
+
+def _politica_parametrizada(
+    parque: dict[str, int],
+    *,
+    a_t: float = A_T_NOMINAL,
+    cv_proceso: float = CV_NOMINAL,
+    escenario: dict | str | None = None,
+):
+    """Construye Politica desde ``ESCENARIOS_DISPONIBILIDAD`` o variando A_T/CV sobre la base."""
     if not 0.0 <= cv_proceso <= MAX_CV:
         raise ValueError(f"CV inválido: {cv_proceso}")
+    if escenario is not None:
+        esc = (
+            piloto.escenario_disponibilidad(escenario)
+            if isinstance(escenario, str)
+            else escenario
+        )
+        base = piloto._politica_disponibilidad(parque, esc)
+        return replace(
+            base,
+            cv_proceso=cv_proceso,
+            leyes_por_recurso={
+                rec: replace(ley, max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD)
+                for rec, ley in (base.leyes_por_recurso or {}).items()
+            },
+        )
+    if not 0.0 < a_t < 1.0:
+        raise ValueError(f"A_T inválido: {a_t}")
     base = ajuste.politica_nominal(parque)
     if a_t == A_T_NOMINAL and cv_proceso == CV_NOMINAL:
         return base
@@ -354,6 +436,7 @@ def _politica_parametrizada(parque: dict[str, int], *, a_t: float, cv_proceso: f
                 ley,
                 media_ttf_s=ley.media_ttf_s if a_t == A_T_NOMINAL else mttf_op_s,
                 media_reparacion_s=MTTR_NOMINAL_S,
+                sigma_reparacion=SIGMA_NOMINAL,
                 max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD,
             )
             for rec, ley in base.leyes_por_recurso.items()
@@ -420,8 +503,20 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         t0 = time.perf_counter()
         reparto = float(tarea["reparto"])
         semilla = int(tarea["semilla"])
-        a_t = float(tarea.get("a_t", A_T_NOMINAL))
-        cv_proceso = float(tarea.get("cv_proceso", CV_NOMINAL))
+        esc_id = tarea.get("escenario")
+        esc = piloto.escenario_disponibilidad(esc_id) if esc_id is not None else None
+        a_t = (
+            float(esc["disponibilidad_objetivo"])
+            if esc is not None
+            else float(tarea.get("a_t", A_T_NOMINAL))
+        )
+        mttr_s = float(esc["mttr_s"]) if esc is not None else MTTR_NOMINAL_S
+        sigma_rep = esc["sigma_reparacion"] if esc is not None else SIGMA_NOMINAL
+        cv_proceso = float(
+            tarea["cv_proceso"]
+            if "cv_proceso" in tarea
+            else (esc["cv_proceso"] if esc is not None else CV_NOMINAL)
+        )
         eta = tarea.get("eta")
         nivel0 = bool(tarea.get("nivel0", False))
 
@@ -445,7 +540,12 @@ def _simular_tarea_worker(tarea: dict) -> dict:
             pausa = (24 * 3600, 96 * 3600)
             opciones["cobertura_mantenimiento"]["preventivo_hasta_h"] = 40
 
-        politica = _politica_parametrizada(parque, a_t=a_t, cv_proceso=cv_proceso)
+        politica = _politica_parametrizada(
+            parque, a_t=a_t, cv_proceso=cv_proceso, escenario=esc
+        )
+        escenario_etiqueta = esc["id"] if esc is not None else (
+            piloto.CASO_BASE["id"] if a_t == A_T_NOMINAL else None
+        )
         try:
             trayectoria = ajuste.correr_calendario(
                 especificacion,
@@ -455,7 +555,10 @@ def _simular_tarea_worker(tarea: dict) -> dict:
                 pausa,
             )
         except (ajuste.ColapsoCierreAgostoError, piloto.LineaSinVaciarError) as exc:
-            if not str(tarea["bloque"]).startswith(("C_", "D")):
+            if not (
+                str(tarea["bloque"]).startswith(("C_", "D", "E"))
+                or MANTENIMIENTO != "cov4"
+            ):
                 raise
             fila_colapso = {
                 "cumple": False,
@@ -464,7 +567,10 @@ def _simular_tarea_worker(tarea: dict) -> dict:
                 "error": str(exc),
                 "espera_alm_ent_max": None,
                 "espera_alm_ent_simultanea_max": None,
+                "escenario": escenario_etiqueta,
                 "a_t": a_t,
+                "mttr_s": mttr_s,
+                "sigma_reparacion": sigma_rep,
                 "cv_proceso": cv_proceso,
                 "con_bajas": True,
                 "duracion_s": time.perf_counter() - t0,
@@ -509,7 +615,10 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         if eta is not None:
             fila["eta"] = float(eta)
             fila["cupos_liberadas"] = cupos
+        fila["escenario"] = escenario_etiqueta
         fila["a_t"] = a_t
+        fila["mttr_s"] = mttr_s
+        fila["sigma_reparacion"] = sigma_rep
         fila["cv_proceso"] = cv_proceso
         fila["duracion_s"] = time.perf_counter() - t0
         return {
@@ -531,6 +640,7 @@ def huella_configuracion() -> str:
     preventivo = datos.load(planta.COBERTURA_TURNO, pointer="/mantenimiento/plan_preventivo_estimado")
     configuracion = {
         "planta": planta.huella(),
+        "version_formato_motor": motor._VERSION_FORMATO,
         "cadencia_pz_h": diseno.CADENCIA,
         "mantenimiento": MANTENIMIENTO,
         "reparto_mec": [REPARTO_BASE, REPARTO_CONTRASTE],
@@ -543,7 +653,13 @@ def huella_configuracion() -> str:
         "cupos_liberadas": ajuste.criterio_riesgo()["cupos_liberadas"],
         "a_t_nominal": A_T_NOMINAL,
         "mttr_nominal_s": MTTR_NOMINAL_S,
+        "sigma_nominal": SIGMA_NOMINAL,
         "mttf_canonico_s": mttf_canonico_s,
+        "escenarios_disponibilidad": [
+            piloto.CASO_BASE,
+            piloto.CASO_AVERIAS_LARGAS,
+            piloto.CASO_EXIGENTE,
+        ],
         "cv_nominal": CV_NOMINAL,
         "eta_nominal": ETA_NOMINAL,
         "buenas_objetivo": BUENAS_OBJETIVO,
@@ -881,7 +997,7 @@ def _buscar_equilibrios_bloque_c(
     res_at = resumir_parametro("A_T", A_T_NOMINAL, pts_at, intervalos["a_t"], sentido_esperado=1)
     res_at["mecanismo"] = (
         "Variación de A_T sobre la semilla crítica manteniendo "
-        f"MTTR = {MTTR_NOMINAL_S / 60:g} min fijo "
+        f"MTTR = {MTTR_NOMINAL_S / 60:g} min (lognormal, sigma = {SIGMA_NOMINAL:g}) fijo "
         "(MTTF_op = MTTR * A_T / (1 - A_T)) y CV = 0,05."
     )
     if not res_at["curva_monotona"]:
@@ -968,6 +1084,7 @@ def ejecutar_campana(
                 "clave": plazo.clave_caso(REPARTO_BASE, s, True, MANTENIMIENTO),
                 "reparto": REPARTO_BASE,
                 "semilla": s,
+                "escenario": piloto.CASO_BASE["id"],
             }
             for s in SEMILLAS_BLOQUE_A
         ]
@@ -975,16 +1092,28 @@ def ejecutar_campana(
         casos_a = _ejecutar_lote(pool, tareas_a, cache, checkpoint)
 
         bloque_a = construir_resumen_bloque_a(casos_a)
+        min_a_txt = (
+            f"{bloque_a['margen_critico_h']:.2f} h"
+            if bloque_a["margen_critico_h"] is not None
+            else "COLAPSO"
+        )
         print(
             f"Bloque A cerrado: k={bloque_a['incumplimientos']}/{bloque_a['n_semillas']}, "
             f"CP95={bloque_a['cota_inferior_clopper_pearson_95']:.6f}, "
-            f"min={bloque_a['margen_critico_h']:.2f} h (semilla {bloque_a['semilla_critica']})",
+            f"min={min_a_txt} (semilla {bloque_a['semilla_critica']})",
             flush=True,
         )
 
         # Bloque B: todas las averías mecánicas en las 5 peores semillas del Bloque A.
         peores_a_5 = sorted(
-            (casos_a[plazo.clave_caso(REPARTO_BASE, s, True, MANTENIMIENTO)]["margen_h"], s)
+            (
+                (
+                    float("-inf")
+                    if casos_a[plazo.clave_caso(REPARTO_BASE, s, True, MANTENIMIENTO)].get("margen_h") is None
+                    else casos_a[plazo.clave_caso(REPARTO_BASE, s, True, MANTENIMIENTO)]["margen_h"]
+                ),
+                s,
+            )
             for s in SEMILLAS_BLOQUE_A
         )[:TOP_PEORES_BLOQUE_A]
         semillas_b = [s for _, s in peores_a_5]
@@ -994,26 +1123,45 @@ def ejecutar_campana(
                 "clave": plazo.clave_caso(REPARTO_CONTRASTE, s, True, MANTENIMIENTO),
                 "reparto": REPARTO_CONTRASTE,
                 "semilla": s,
+                "escenario": piloto.CASO_BASE["id"],
             }
             for s in semillas_b
         ]
         semilla_critica = bloque_a["semilla_critica"]
         fila_critica = casos_a[plazo.clave_caso(REPARTO_BASE, semilla_critica, True, MANTENIMIENTO)]
-        print(
-            f"=== Ejecutando Bloque B ({len(tareas_b)}) + Rejilla Bloque C (semilla crítica {semilla_critica}) ===",
-            flush=True,
-        )
-        equilibrios_c, casos_b = _buscar_equilibrios_bloque_c(
-            pool,
-            semilla_critica,
-            fila_critica,
-            cache,
-            checkpoint,
-            tareas_previas=tareas_b,
-        )
-        print("=== Ejecutando Bloque D (caso exigente) ===", flush=True)
-        exigente = float(piloto.CASO_EXIGENTE["disponibilidad_objetivo"])
-        tareas_d = [{**t, "bloque": "D", "a_t": exigente} for t in tareas_a]
+        if fila_critica.get("margen_h") is not None:
+            print(
+                f"=== Ejecutando Bloque B ({len(tareas_b)}) + Rejilla Bloque C (semilla crítica {semilla_critica}) ===",
+                flush=True,
+            )
+            equilibrios_c, casos_b = _buscar_equilibrios_bloque_c(
+                pool,
+                semilla_critica,
+                fila_critica,
+                cache,
+                checkpoint,
+                tareas_previas=tareas_b,
+            )
+        else:
+            print(
+                f"=== Ejecutando Bloque B ({len(tareas_b)}); Bloque C omitido por colapso en Bloque A ===",
+                flush=True,
+            )
+            casos_b = _ejecutar_lote(pool, tareas_b, cache, checkpoint)
+            equilibrios_c = None
+
+        print("=== Ejecutando Bloque E (averías largas: A996_largas) ===", flush=True)
+        tareas_e = [
+            {**t, "bloque": "E", "escenario": piloto.CASO_AVERIAS_LARGAS["id"]}
+            for t in tareas_a
+        ]
+        casos_e = _ejecutar_lote(pool, tareas_e, cache, checkpoint)
+
+        print("=== Ejecutando Bloque D (planta peor: A980_ZF) ===", flush=True)
+        tareas_d = [
+            {**t, "bloque": "D", "escenario": piloto.CASO_EXIGENTE["id"]}
+            for t in tareas_a
+        ]
         casos_d = _ejecutar_lote(pool, tareas_d, cache, checkpoint)
 
     contraste = {}
@@ -1021,12 +1169,15 @@ def ejecutar_campana(
         base = casos_a[plazo.clave_caso(REPARTO_BASE, s, True, MANTENIMIENTO)]
         clave = plazo.clave_caso(REPARTO_CONTRASTE, s, True, MANTENIMIENTO)
         fila = casos_b[clave]
+        m_base, m_fila = base.get("margen_h"), fila.get("margen_h")
         contraste[clave] = {
             "semilla": s,
-            "margen_base_h": base["margen_h"],
-            "delta_menos_base_h": fila["margen_h"] - base["margen_h"],
+            "margen_base_h": m_base,
+            "delta_menos_base_h": (
+                None if m_base is None or m_fila is None else m_fila - m_base
+            ),
             **{
-                k: fila[k]
+                k: fila.get(k)
                 for k in (
                     "margen_h", "cumple", "deficit_liberadas", "espera_alm_ent_max", "cabe_culata_alm_ent",
                     "cola_cul02_max",
@@ -1054,8 +1205,10 @@ def ejecutar_campana(
         "La tasa de rechazo es común a todas las puertas; el retrabajo repite la misma en cada una.",
         "Validación física en laboratorio o planta fuera del alcance del TFG.",
         (
-            f"Leyes de avería (A_T = {100 * A_T_NOMINAL:g} %, MTTR = {MTTR_NOMINAL_S / 60:g} min), CV = {CV_NOMINAL:g} "
-            f"y tasa de rechazo común (eta = {ETA_NOMINAL:.4f}) son hipótesis sin dato de planta."
+            f"Leyes de avería lognormales (A_T = {100 * A_T_NOMINAL:g} %, "
+            f"MTTR = {MTTR_NOMINAL_S / 60:g} min, sigma = {SIGMA_NOMINAL:g}), "
+            f"CV = {CV_NOMINAL:g} y tasa de rechazo común (eta = {ETA_NOMINAL:.4f}) "
+            "son hipótesis sin dato de planta."
         ),
         "No se han incluido bajas de calidad, manutención ni coordinación en el caudal simulado.",
         "Los valores de equilibrio del Bloque C caracterizan únicamente la semilla crítica del Bloque A, no la fiabilidad al 95 %.",
@@ -1095,6 +1248,9 @@ def ejecutar_campana(
         "bloque_a_nominal_59": bloque_a,
         "bloque_b_diagnostico_cola": bloque_b,
         "bloque_c_robustez_y_equilibrio": bloque_c,
+        "bloque_averias_largas_59": resumir_bloque_escenario(
+            casos_e, piloto.CASO_AVERIAS_LARGAS
+        ),
         "bloque_d_caso_exigente": resumir_bloque_d(casos_d),
         "decision_predeclarada": decision,
     }
@@ -1109,7 +1265,7 @@ def ejecutar_campana(
         f"Registrado {destino}: decision={decision['regla_predeclarada']}, "
         f"k={bloque_a['incumplimientos']}/{bloque_a['n_semillas']}, "
         f"CP95={bloque_a['cota_inferior_clopper_pearson_95']:.6f}, "
-        f"min={bloque_a['margen_critico_h']:.2f} h, duracion_sesion={duracion_sesion_s / 60:.1f} min",
+        f"min={min_a_txt}, duracion_sesion={duracion_sesion_s / 60:.1f} min",
         flush=True,
     )
     return resultado

@@ -190,8 +190,15 @@ def simular(caso: dict, **tarea) -> dict:
         (j * 24 * 3600.0, h * 3600.0) for j, h in (CORTES_PREFORMAS if emergencia == "preformas_2x48h" else ())
     )
     suministro = dict.fromkeys(piloto.det.FAMILIAS, reposicion._con_desplazamiento(cortes)) if cortes else None
+    escenario = (
+        piloto.CASO_EXIGENTE["id"]
+        if caso["a_t"] == EXIGENTE
+        else piloto.CASO_BASE["id"]
+    )
     with personal.reparto(zonas), piloto.capturar(interrupcion_suministro=suministro) as captura:
-        fila = fase2.simular_caso(caso, cambios, opciones, a_t=caso["a_t"], **tarea)
+        fila = fase2.simular_caso(
+            caso, cambios, opciones, a_t=caso["a_t"], escenario=escenario, **tarea
+        )
     if fila.get("colapso_agosto"):
         return fila
     # Margen de plazo por familia según la liberación real del cupo.

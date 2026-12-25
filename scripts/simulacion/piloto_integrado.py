@@ -24,6 +24,7 @@ from contrastar_disponibilidad_estocastica import (
     ESCENARIOS_DISPONIBILIDAD,
     HORAS_ANUALES,
     _politica_disponibilidad,
+    escenario_disponibilidad,
 )
 from contrastar_manutencion_comercial_iu import (
     TOLERANCIA_BANDA_PIEZAS,
@@ -48,9 +49,11 @@ from simular_cobertura_turno import (
 )
 
 SEMILLA = planta.SEMILLA
-CASOS_ALEATORIOS = ESCENARIOS_DISPONIBILIDAD[1:3]
-# La planta se evalúa con la base; el exigente (mínimo contractual) solo mide la sensibilidad.
-CASO_BASE, CASO_EXIGENTE = CASOS_ALEATORIOS
+CASO_BASE = escenario_disponibilidad("A996_base")
+CASO_AVERIAS_LARGAS = escenario_disponibilidad("A996_largas")
+CASO_EXIGENTE = escenario_disponibilidad("A980_ZF")
+# La planta se evalúa con la base; averías largas y planta peor miden la sensibilidad.
+CASOS_ALEATORIOS = (CASO_BASE, CASO_EXIGENTE)
 
 
 class LineaSinVaciarError(RuntimeError):

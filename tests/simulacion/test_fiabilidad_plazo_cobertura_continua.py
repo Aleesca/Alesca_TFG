@@ -107,13 +107,23 @@ def test_resumen_bloque_a_resume_alm_ent_simultanea_y_alm_pt_325():
 
 
 def test_regla_decision_predeclarada():
-    a_ok = {"n_semillas": 59, "incumplimientos": 0, "distribucion_margen_h": {"min": 12.0}}
+    a_ok = {"n_semillas": 59, "incumplimientos": 0, "distribucion_margen_h": {"min": 25.0}}
+    a_justo = {"n_semillas": 59, "incumplimientos": 0, "distribucion_margen_h": {"min": 20.0}}
     a_cola = {"n_semillas": 59, "incumplimientos": 0, "distribucion_margen_h": {"min": 4.9}}
     a_fallo = {"n_semillas": 59, "incumplimientos": 1, "distribucion_margen_h": {"min": -2.0}}
     b_ok = {"contraste_reparto_peores_a": {"x": {"cumple": True}}}
     b_fallo = {"contraste_reparto_peores_a": {"x": {"cumple": False}}}
 
-    assert campana.evaluar_regla_decision(a_ok, b_ok)["regla_predeclarada"] == "cierre_directo"
+    dec_ok = campana.evaluar_regla_decision(a_ok, b_ok)
+    assert dec_ok["regla_predeclarada"] == "cierre_directo"
+    assert dec_ok["cota_semanal_h"] == 16.1
+    assert dec_ok["margen_neto_critico_h"] == pytest.approx(25.0 - 16.1)
+    assert dec_ok["cumple_margen_8h_sobre_semanal"] is True
+
+    dec_justo = campana.evaluar_regla_decision(a_justo, b_ok)
+    assert dec_justo["regla_predeclarada"] == "cierre_directo"
+    assert dec_justo["cumple_margen_8h_sobre_semanal"] is False
+
     assert campana.evaluar_regla_decision(a_cola, b_ok)["regla_predeclarada"] == "revision_cola_extrema"
     assert campana.evaluar_regla_decision(a_ok, b_fallo)["regla_predeclarada"] == "revision_cola_extrema"
     assert campana.evaluar_regla_decision(a_fallo, b_ok)["regla_predeclarada"] == "incumplimiento"
@@ -155,10 +165,67 @@ def test_politica_nominal_identica_a_canonica():
     assert set(pol_campana.leyes_por_recurso) == set(pol_canonica.leyes_por_recurso)
     for rec, ley_a in pol_campana.leyes_por_recurso.items():
         ley_b = pol_canonica.leyes_por_recurso[rec]
-        assert ley_a.media_ttf_s == ley_b.media_ttf_s == pytest.approx(124.5 * 3600)
-        assert ley_a.media_reparacion_s == ley_b.media_reparacion_s
+        assert ley_a.media_ttf_s == ley_b.media_ttf_s == pytest.approx(186.75 * 3600)
+        assert ley_a.media_reparacion_s == ley_b.media_reparacion_s == pytest.approx(2700.0)
+        assert ley_a.sigma_reparacion == ley_b.sigma_reparacion == pytest.approx(0.95)
         assert ley_a.max_fallos_por_unidad == ley_b.max_fallos_por_unidad
         assert ley_a.reloj == ley_b.reloj
+
+
+@pytest.mark.parametrize(
+    ("esc_id", "mttf_h", "mttr_s", "sigma"),
+    [
+        ("A996_largas", 996.0, 14400.0, 1.0),
+        ("A980_ZF", 196.0, 14400.0, 1.0),
+    ],
+)
+def test_politica_parametrizada_desde_escenario_disponibilidad(esc_id, mttf_h, mttr_s, sigma):
+    parque = campana.planta.entradas()[1]
+    pol = campana._politica_parametrizada(parque, escenario=esc_id)
+    assert pol.leyes_por_recurso
+    for ley in pol.leyes_por_recurso.values():
+        assert ley.media_ttf_s == pytest.approx(mttf_h * 3600)
+        assert ley.media_reparacion_s == pytest.approx(mttr_s)
+        assert ley.sigma_reparacion == pytest.approx(sigma)
+        assert ley.max_fallos_por_unidad == campana.MAX_FALLOS_POR_UNIDAD
+
+
+def test_resumir_bloque_escenario_incluye_capacidad_interna_y_colapsos():
+    casos = {
+        "k1": {
+            "cumple": True,
+            "margen_h": 30.0,
+            "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
+            "espera_alm_ent_simultanea_max": 180,
+            "cabe_alm_ent": True,
+            "stock_inicial_minimo_bastidores": {"CUL": 120, "TAP": 110, "CIG": 140},
+            "cabe_alm_pt_325": True,
+        },
+        "k2": {
+            "cumple": True,
+            "margen_h": 22.0,
+            "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
+            "espera_alm_ent_simultanea_max": 260,
+            "cabe_alm_ent": True,
+            "stock_inicial_minimo_bastidores": {"CUL": 330, "TAP": 100, "CIG": 130},
+            "cabe_alm_pt_325": False,
+        },
+        "k3": {
+            "cumple": False,
+            "margen_h": None,
+            "espera_alm_ent_simultanea_max": None,
+        },
+    }
+    res = campana.resumir_bloque_escenario(casos, campana.piloto.CASO_AVERIAS_LARGAS)
+    assert res["escenario"]["id"] == "A996_largas"
+    assert (res["n_semillas"], res["cumplen"], res["colapsos"]) == (3, 2, 1)
+    assert res["deficit_liberadas_todos_cero"] is False
+    assert res["margen_critico_h"] == 22.0
+    cap = res["verificacion_capacidad_interna"]
+    assert cap["espera_alm_ent_simultanea_max_piezas"] == 260
+    assert cap["todas_caben_alm_ent"] is None  # k3 colapsó sin dato de ALM-ENT
+    assert cap["todas_caben_alm_pt_325"] is False
+    assert cap["atraso_alm_pt_max_bastidores_por_familia"] == {"CUL": 330, "TAP": 110, "CIG": 140}
 
 
 def test_equivalencia_p_u_desde_cupo():

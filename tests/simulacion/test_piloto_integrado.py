@@ -20,7 +20,7 @@ def test_absorcion_descarta_recaida_en_el_limite_y_exige_dos_salidas():
 
 
 def test_parada_fijada_se_suma_a_las_averias_sin_cambiar_sus_sorteos():
-    entradas = planta.entradas(paradas_preventivo=False, semilla=20263041)
+    entradas = planta.entradas(paradas_preventivo=False, reparto_mec=1.0, semilla=20263041)
     maquina = "torno_pistas_OP20"
     politica = politica_nominal(entradas[1])
     # Una sola unidad que falla a menudo: un sorteo de más o de menos se notaría.

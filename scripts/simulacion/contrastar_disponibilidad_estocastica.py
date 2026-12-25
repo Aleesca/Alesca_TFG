@@ -81,7 +81,7 @@ RECURSOS_MANUALES = frozenset(
     }
 )
 
-# Escenarios de disponibilidad técnica en reloj operativo.
+# Escenarios de disponibilidad técnica en reloj operativo (fuente única).
 ESCENARIOS_DISPONIBILIDAD = (
     {
         "id": "R0_nominal",
@@ -89,37 +89,49 @@ ESCENARIOS_DISPONIBILIDAD = (
         "disponibilidad_objetivo": 1.0,
         "mttr_s": 0.0,
         "mttf_op_s": None,
+        "sigma_reparacion": None,
         "cv_proceso": 0.0,
         "replicas": 1,
     },
     {
         "id": "A996_base",
-        "descripcion": "Hipótesis base del alumno: A_T = 99,6 %, MTTR = 30 min, MTTF_op = 124,5 h, CV ciclo = 0,05.",
+        "descripcion": "Hipótesis base: A_T = 99,6 %, MTTR = 45 min (lognormal, sigma = 0,95), MTTF_op = 186,75 h, CV ciclo = 0,05.",
         "disponibilidad_objetivo": 0.996,
-        "mttr_s": 1800.0,
-        "mttf_op_s": 1800.0 * 0.996 / 0.004,
+        "mttr_s": 2700.0,
+        "mttf_op_s": 2700.0 * 0.996 / 0.004,
+        "sigma_reparacion": 0.95,
+        "cv_proceso": CV_PROCESO_BASE,
+        "replicas": REPLICAS,
+    },
+    {
+        "id": "A996_largas",
+        "descripcion": "Sensibilidad de averías largas: A_T = 99,6 %, MTTR = 4 h (lognormal, sigma = 1,0), MTTF_op = 996,0 h, CV ciclo = 0,05.",
+        "disponibilidad_objetivo": 0.996,
+        "mttr_s": 14400.0,
+        "mttf_op_s": 14400.0 * 0.996 / 0.004,
+        "sigma_reparacion": 1.0,
         "cv_proceso": CV_PROCESO_BASE,
         "replicas": REPLICAS,
     },
     {
         "id": "A980_ZF",
-        "descripcion": "Sensibilidad contractual: A_T = 98,0 %, MTTR = 45 min, MTTF_op = 36,75 h, CV = 0,05.",
+        "descripcion": "Sensibilidad de planta peor: A_T = 98,0 %, MTTR = 4 h (lognormal, sigma = 1,0), MTTF_op = 196,0 h, CV ciclo = 0,05.",
         "disponibilidad_objetivo": 0.980,
-        "mttr_s": 2700.0,
-        "mttf_op_s": 2700.0 * 0.980 / 0.020,
-        "cv_proceso": CV_PROCESO_BASE,
-        "replicas": REPLICAS,
-    },
-    {
-        "id": "A950_estres",
-        "descripcion": "Sensibilidad de estrés de línea: A_T = 95,0 %, MTTR = 60 min, MTTF_op = 19,0 h, CV = 0,05.",
-        "disponibilidad_objetivo": 0.950,
-        "mttr_s": 3600.0,
-        "mttf_op_s": 3600.0 * 0.950 / 0.050,
+        "mttr_s": 14400.0,
+        "mttf_op_s": 14400.0 * 0.980 / 0.020,
+        "sigma_reparacion": 1.0,
         "cv_proceso": CV_PROCESO_BASE,
         "replicas": REPLICAS,
     },
 )
+
+
+def escenario_disponibilidad(esc_id: str) -> dict:
+    """Devuelve el escenario de ``ESCENARIOS_DISPONIBILIDAD`` con identificador ``esc_id``."""
+    for esc in ESCENARIOS_DISPONIBILIDAD:
+        if esc["id"] == esc_id:
+            return esc
+    raise KeyError(esc_id)
 
 
 
@@ -180,6 +192,7 @@ def _politica_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
         media_reparacion_s=esc["mttr_s"],
         max_fallos_por_unidad=MAX_FALLOS_CAMPANA_LARGA,
         reloj=RELOJ_OPERATIVO,
+        sigma_reparacion=esc.get("sigma_reparacion"),
     )
     leyes = {recurso: ley for recurso in parque if recurso not in RECURSOS_MANUALES}
     return Politica(
@@ -552,7 +565,7 @@ def ejecutar_contraste(semilla: int = SEMILLA) -> dict:
         "ensayos_parada_puntual": ensayos_parada,
         "limites": [
             "Ventana de 540 entradas/familia con arranque en vacío y vaciado completo (misma ventana base de campana.py); compara comportamiento relativo de parques y escenarios, no sustituye una simulación anual de 5.640 h con turnos y manutención física.",
-            "MTTR (30/45/60 min) y MTTF_op son parámetros de escenario coherentes con A_T = 99,6 % (hipótesis base), 98,0 % (ZF Friedrichshafen AG 2022 §1.5.3 / VDI 3423) y 95,0 % (estrés de línea), no mediciones de taller.",
+            "MTTR (45 min / 4 h), sigma lognormal (0,95 / 1,0) y MTTF_op son parámetros de escenario coherentes con A_T = 99,6 % (base y averías largas) y 98,0 % (planta peor, VDI 3423), no mediciones de taller.",
             "El OEE diagnóstico por estación se calcula como salida (A_T_real × η) sin factor P adicional, porque ATC, indexado y reglajes ya constan en la carga estándar (ISO 22400-2:2014).",
         ],
     }
@@ -605,7 +618,7 @@ def ejecutar_contraste_largo(
             _politica_disponibilidad(instalado, esc),
             semilla,
             procesos=procesos,
-            medir_memoria=esc_id in ("R0_nominal", "A950_estres"),
+            medir_memoria=esc_id in ("R0_nominal", "A980_ZF"),
             cortes_s=cortes_s,
         )
         n_inicial = 1 if esc_id == "R0_nominal" else replicas
