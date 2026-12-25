@@ -277,25 +277,53 @@ def ajustar_por_familia(pool, tareas, necesarios):
 
 
 def trayectorias():
-    """Años ya guardados del reparto elegido con la disponibilidad base y las semillas críticas, por semilla."""
-    return {
+    """Años guardados del reparto elegido (base, semillas críticas) y la semilla de cola máxima."""
+    casos = {
         str(c["caso"]["semilla"]): c
         for c in datos.load(conjunta.DESTINO, pointer="/casos").values()
         if c["caso"].get("emergencia") is None
-        and tuple(c["caso"]["zonas"]) == conjunta.personal.ELEGIDO and c["caso"]["a_t"] == conjunta.BASE
+        and tuple(c["caso"]["zonas"]) == conjunta.personal.ELEGIDO
+        and c["caso"]["a_t"] == conjunta.BASE
     }
+    refs = [
+        c
+        for c in datos.load(repo.CIERRE, pointer="/casos").values()
+        if c["caso"].get("ensayo") == "referencia" and c.get("cola_horaria_piezas")
+    ]
+    if refs:
+        peor_cola = max(
+            refs,
+            key=lambda c: c.get(
+                "espera_alm_ent_simultanea_max",
+                max(
+                    (sum(x) for x in zip(*repo.leer_colas(c).values(), strict=True)),
+                    default=0,
+                ),
+            ),
+        )
+        casos.setdefault(str(peor_cola["caso"]["semilla"]), peor_cola)
+    return casos
 
 
 def analizar_reposicion(pool, futuros_descargas):
-    niveles, huecos_actuales, _ = repo.niveles_y_huecos(repo.continua.DESTINO)
-    huecos = datos.load(repo.continua.DESTINO, pointer="/alm_ent/huecos_netos")
+    niveles, huecos, _ = repo.niveles_y_huecos(repo.continua.DESTINO)
+    corrientes = datos.load(
+        "data/fabricacion/resultados/validacion-tapa.json",
+        pointer="/entrada_y_vacios_con_rechazo_hipotetico/escenarios/hipotesis_adoptada/corrientes",
+    )
+    huecos_actuales = huecos - sum(
+        c["bastidores"] for c in corrientes if c["id"].startswith("vacios_terminado")
+    )
     precios = {
         f: datos.load(COSTES, pointer=f"/familias/{c}/preforma_conformada/base/eur_preforma")
         for f, c in CLAVE_COSTE.items()
     }
     casos = trayectorias()
     series = {s: repo.leer_colas(c) for s, c in casos.items()}
-    restos = {s: c["margen_sobre_cota_semanal_h"] for s, c in casos.items()}
+    restos = {
+        s: c.get("margen_sobre_cota_semanal_h", c["margen_h"] - conjunta.COTA_SEMANAL_H)
+        for s, c in casos.items()
+    }
     margen = max(0.0, min(restos.values()))  # Sin margen, ningún corte puede perder admisión.
     descargas = {}
     for futuro in futuros_descargas:

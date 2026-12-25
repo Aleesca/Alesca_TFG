@@ -119,3 +119,19 @@ def test_tras_el_traslado_cumple_1_3_y_no_2_2(almacenes):
     dos, uno = (traslado.simular_colas(e, "gauss", 1.0, c) for c in ("2+2", "1+3"))
     assert dos["ocupacion_sobre_capacidad_pct"]["pt"] > 100 * e["umbral"]
     assert uno["cumple_umbral"]
+
+
+def test_trayectorias_incluye_la_semilla_de_mayor_cola_simultanea():
+    casos = traslado.trayectorias()
+    refs = [
+        c
+        for c in datos.load(repo.CIERRE, pointer="/casos").values()
+        if c["caso"].get("ensayo") == "referencia" and c.get("cola_horaria_piezas")
+    ]
+    peor_cola = max(refs, key=lambda c: c["espera_alm_ent_simultanea_max"])
+    assert str(peor_cola["caso"]["semilla"]) in casos
+
+
+def test_niveles_y_huecos_usa_los_huecos_netos_vigentes_tras_traslado():
+    _, huecos, _ = repo.niveles_y_huecos(repo.continua.DESTINO)
+    assert huecos == datos.load(repo.continua.DESTINO, pointer="/alm_ent/huecos_netos")

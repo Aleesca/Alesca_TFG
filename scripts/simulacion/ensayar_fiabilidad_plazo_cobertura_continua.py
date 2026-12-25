@@ -56,6 +56,7 @@ DESTINO_COV3 = "data/fabricacion/resultados/fiabilidad-plazo-cov3.json"
 DESTINO_AUSENCIAS = "data/fabricacion/resultados/plazo-ausencias.json"
 DESTINO_REPOSICION = "data/fabricacion/resultados/reposicion-consumo-real.json"
 DESTINO_PARADA_SEMANAL = "data/fabricacion/resultados/parada-semanal.json"
+DESTINO_TRASLADO = "data/fabricacion/resultados/traslado-vacios-alm-pt.json"
 DESTINO_NIVEL0 = "data/fabricacion/resultados/fiabilidad-plazo-cobertura-continua-nivel0.json"
 
 SEMILLA_INICIAL = 20263001
@@ -149,6 +150,20 @@ def resumen_distribucion(
     }
 
 
+def _configuracion_alm_ent_adoptada() -> dict:
+    """Lee de SQLite los huecos netos y niveles adoptados de ALM-ENT tras el traslado de vacíos."""
+    rep = datos.load(DESTINO_TRASLADO, pointer="/reposicion")
+    base = rep["hipotesis"]["niveles_actuales"]
+    adicional = rep["reserva_adoptada_S4"]["adicional_por_familia"]
+    return {
+        "fuente": f"{DESTINO_TRASLADO}#/reposicion/reserva_adoptada_S4",
+        "huecos_preformas": int(rep["hipotesis"]["huecos_preformas_tras_traslado"]),
+        "niveles_base": base,
+        "adicional_adoptado": adicional,
+        "niveles_adoptados": {f: int(base[f]) + int(adicional[f]) for f in base},
+    }
+
+
 def _cota_semanal_h() -> float:
     """Pérdida anual máxima de paradas semanales (h) leída del registro de paradas."""
     registro = datos.load(DESTINO_PARADA_SEMANAL)
@@ -166,7 +181,7 @@ def evaluar_regla_decision(
     """Aplica la regla predeclarada sobre margen neto (tras reserva semanal) y ALM-PT.
 
     ``ALM-ENT`` queda marcado explícitamente como pendiente de su balance dinámico sobre
-    la configuración adoptada (1.276 huecos, niveles 327/325/339).
+    la configuración adoptada en ``traslado-vacios-alm-pt.json#/reposicion/reserva_adoptada_S4``.
     """
     k_a = int(bloque_a["incumplimientos"])
     dist_a = bloque_a["distribucion_margen_h"]
@@ -261,7 +276,7 @@ def equivalencia_p_u_desde_cupo(
 def _resumir_capacidad_interna(filas: Sequence[dict], n_total: int) -> dict:
     """Resume colas simultáneas en ALM-ENT y atraso intranual en ALM-PT sobre ``filas``.
 
-    La suficiencia de ALM-ENT en la configuración adoptada (1.276 huecos, niveles 327/325/339)
+    La suficiencia de ALM-ENT en la configuración adoptada (``traslado-vacios-alm-pt.json``)
     se acredita con el balance dinámico de reposición, no frente al sobrante estático de 300 pz.
     """
     con_simultanea = [
@@ -1200,6 +1215,7 @@ def ejecutar_campana(
     }
 
     decision = evaluar_regla_decision(bloque_a, bloque_b)
+    alm_ent_adoptado = _configuracion_alm_ent_adoptada()
     duracion_sesion_s = time.perf_counter() - t_inicio
     suma_duracion_s = sum(float(v.get("duracion_s", 0.0)) for v in cache.values())
     limitaciones = [
@@ -1214,7 +1230,10 @@ def ejecutar_campana(
         ),
         "No se han incluido bajas de calidad, manutención ni coordinación en el caudal simulado.",
         "Los valores de equilibrio del Bloque C caracterizan únicamente la semilla crítica del Bloque A, no la fiabilidad al 95 %.",
-        "La espera en ALM-ENT no bloquea la admisión en el motor; su suficiencia en la planta adoptada (1.276 huecos, niveles 327/325/339) se comprueba aparte en el balance dinámico de reposición.",
+        "La espera en ALM-ENT no bloquea la admisión en el motor; su suficiencia en la planta adoptada "
+        f"({alm_ent_adoptado['huecos_preformas']} huecos, niveles "
+        f"{'/'.join(str(alm_ent_adoptado['niveles_adoptados'][f]) for f in ('culata', 'tapa', 'cigüeñal'))}) "
+        "se comprueba aparte en el balance dinámico de reposición.",
     ]
 
     resultado = {
@@ -1230,6 +1249,7 @@ def ejecutar_campana(
             "cupos_liberadas_nominal": ajuste.criterio_riesgo()["cupos_liberadas"],
             "horas_anuales": ajuste.HORAS,
             "alm_ent": plazo.espacio(),
+            "alm_ent_adoptado": alm_ent_adoptado,
             "procesos": max_workers,
             "nucleos_usados": list(nucleos),
             "duracion_ultima_sesion_s": duracion_sesion_s,

@@ -801,9 +801,9 @@ def niveles_y_huecos(origen):
         "tapa": corrientes["preformas_tapa"],
         "cigüeñal": corrientes["preformas_ciguenal"],
     }
-    huecos = datos.load(origen, pointer="/alm_ent/huecos_netos") - sum(
-        n for c, n in corrientes.items() if c.startswith("vacios_terminado")
-    )
+    # Con los vacíos de terminado ya trasladados a ALM-PT, todos los huecos netos de ALM-ENT
+    # quedan disponibles para preformas (se retira el límite heredado de 673 huecos).
+    huecos = datos.load(origen, pointer="/alm_ent/huecos_netos")
     return niveles, huecos, proteccion
 
 
