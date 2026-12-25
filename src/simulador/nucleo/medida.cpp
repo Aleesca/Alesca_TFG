@@ -257,7 +257,7 @@ void Motor::escribir_manutencion(Escritor& e) {
     e(en_transito);
     for (const Recurso& r : recursos) e(r.bloqueo_ventana, r.inactividad, r.inactividad_sin_medio);
     for (const Flota& f : flotas) e(f.uso, f.tiempo_recarga);
-    for (const Flota& f : flotas) e(f.recargas, f.ocupados);
+    for (const Flota& f : flotas) e(f.recargas, f.con_posicion ? f.en_mision : f.ocupados);
     for (const Nodo& n : nodos) e(n.pico_reservado, n.pico_entregado, n.reservado, n.pico_medido);
     for (const Cola& q : colas)
         for (double espera : q.esperas) e(espera);
@@ -265,6 +265,21 @@ void Motor::escribir_manutencion(Escritor& e) {
     for (const RegistroCola& r : registros) {
         e(r.primera_hora);
         e.lista(r.horas);
+    }
+    for (const Flota& f : flotas) {
+        e(f.tiempo_cargado, f.tiempo_devolucion_vacio, f.tiempo_aproximacion_vacia, f.tiempo_averia,
+          f.pico_recargas_simultaneas);
+        int pares = 0;
+        for (int n : f.conteo_vacio)
+            if (n > 0) ++pares;
+        e(pares);
+        if (pares > 0) {
+            for (int a = 0; a < n_nodos_fisicos; ++a)
+                for (int b = 0; b < n_nodos_fisicos; ++b) {
+                    const int n = f.conteo_vacio[static_cast<size_t>(a) * n_nodos_fisicos + b];
+                    if (n > 0) e(a, b, n);
+                }
+        }
     }
 }
 

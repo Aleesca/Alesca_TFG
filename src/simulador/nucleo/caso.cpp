@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 5;
+constexpr int VERSION_FORMATO = 6;
 
 class Lector {
     std::span<const double> datos;
@@ -217,6 +217,8 @@ void Motor::leer_manutencion(Lector& c) {
     ventana_fin = c.real();
     ultima_carga_parcial = c.logico();
     duracion_recarga = c.real();
+    espera_max_despacho = c.real();
+    n_nodos_fisicos = c.entero();
     nodos.resize(c.cantidad());
     for (Nodo& n : nodos) {
         n.capacidad = c.entero(-1);
@@ -226,8 +228,36 @@ void Motor::leer_manutencion(Lector& c) {
     for (Flota& f : flotas) {
         f.medios = c.entero(-1);
         f.umbral_recarga = c.real();
+        f.con_posicion = c.logico();
+        if (f.con_posicion) {
+            if (f.medios < 1 || n_nodos_fisicos < 1)
+                throw std::invalid_argument("Flota con posición sin medios o nodos físicos");
+            f.vehiculos.resize(static_cast<size_t>(f.medios));
+            for (int i = 0; i < f.medios; ++i) {
+                f.vehiculos[i].nodo = c.indice(static_cast<size_t>(n_nodos_fisicos));
+                if (hay(f.umbral_recarga))
+                    f.vehiculos[i].trabajo_recarga =
+                        (static_cast<double>(i) / f.medios) * f.umbral_recarga;
+            }
+            f.t_vacio.assign(static_cast<size_t>(n_nodos_fisicos),
+                             vector<double>(static_cast<size_t>(n_nodos_fisicos), 0.0));
+            for (int a = 0; a < n_nodos_fisicos; ++a)
+                for (int b = 0; b < n_nodos_fisicos; ++b) f.t_vacio[a][b] = c.real();
+            f.conteo_vacio.assign(
+                static_cast<size_t>(n_nodos_fisicos) * static_cast<size_t>(n_nodos_fisicos), 0);
+        }
     }
     leer_cadenas(c);
+    averias_flota.resize(c.cantidad());
+    for (AveriaFlota& af : averias_flota) {
+        af.flota = c.indice(flotas.size());
+        af.vehiculo = c.entero();
+        af.inicio = c.real();
+        af.duracion = c.real();
+        const Flota& f = flotas[af.flota];
+        if (!f.con_posicion || af.vehiculo >= f.medios || !(af.duracion > 0.0))
+            throw std::invalid_argument("Avería de flota inválida");
+    }
     registros.resize(c.cantidad());
     for (RegistroCola& r : registros) {
         const int registro = static_cast<int>(&r - registros.data());
@@ -260,6 +290,15 @@ void Motor::leer_cadenas(Lector& c) {
         q.espera_destino = c.real();
         q.espera_max = c.real();
         q.tope_en_paso = c.entero(-1);
+        q.nodo_origen_fis = c.indice(static_cast<size_t>(n_nodos_fisicos), -1);
+        q.nodo_destino_fis = c.indice(static_cast<size_t>(n_nodos_fisicos), -1);
+        q.nodo_fin_vacio_fis = c.indice(static_cast<size_t>(n_nodos_fisicos), -1);
+        q.devolucion_vacio = c.real();
+        q.pila_vacios = c.entero();
+        if (flotas[q.flota].con_posicion && (q.nodo_origen_fis < 0 || q.nodo_destino_fis < 0))
+            throw std::invalid_argument("Faltan nodos físicos en un tramo con posición");
+        if (q.pila_vacios > 0 && flotas[q.flota].con_posicion && q.nodo_fin_vacio_fis < 0)
+            throw std::invalid_argument("Falta nodo final de devolución de vacío");
         Paso& p = paso_de(q.familia, q.paso);
         q.recurso = p.recurso;
         // Los tramos de una cadena llegan seguidos: ``dejar_listo`` pasa al siguiente.

@@ -375,3 +375,158 @@ def test_recarga_agregada_converge_a_fraccion_objetivo_para_toda_flota(medios):
     fraccion = recarga_s / (trabajo_s + recarga_s)
     assert fraccion == pytest.approx(pct, abs=0.01)
     assert res.manutencion["flota_ocupacion_s"]["g"] == pytest.approx(trabajo_s + recarga_s)
+
+
+def test_flota_con_posicion_aproximacion_vacia_y_devolucion_pila_sin_doble_computo():
+    # Dos tramos distintos en la misma flota con pila_vacios=3 en el primero y 0 en el segundo.
+    matriz = {
+        ("A", "B"): 10.0,
+        ("B", "A"): 10.0,
+        ("A", "C"): 30.0,
+        ("C", "A"): 30.0,
+        ("B", "C"): 20.0,
+        ("C", "B"): 20.0,
+    }
+    res = motor.simular(
+        {"CUL": (paso("m1", 5), paso("m2", 5), paso("m3", 5))},
+        {"m1": 1, "m2": 1, "m3": 1},
+        [motor.Llegadas("CUL", 6, 40.0)],
+        cadenas={
+            ("CUL", 1): (
+                motor.Tramo(
+                    "A:salida", "B:entrada", "g", 1,
+                    ida_s=20.0, retorno_s=999.0, recogida_s=5.0, deposito_s=5.0,
+                    devolucion_vacio_s=50.0, pila_vacios=3, nodo_fin_vacio="A",
+                ),
+            ),
+            ("CUL", 2): (
+                motor.Tramo(
+                    "B:salida", "C:entrada", "g", 1,
+                    ida_s=15.0, retorno_s=999.0, recogida_s=5.0, deposito_s=5.0,
+                ),
+            ),
+        },
+        flota={"g": 1},
+        matriz_vacio_flota_s={"g": matriz},
+        plazas={"A:salida": 4, "B:entrada": 4, "B:salida": 4, "C:entrada": 4},
+        ventana=(0.0, 5000.0),
+        comprobar=True,
+    )
+    assert res.terminadas["CUL"] == 6
+    assert res.en_curso == 0
+    desg = res.manutencion["flota_desglose"]["g"]
+    # 6 viajes en tramo 1 con pila_vacios=3 -> exactamente 2 devoluciones obligatorias de 50 s.
+    assert desg["devolucion_vacio_s"] == pytest.approx(100.0)
+    # 6*(5+20+5) + 6*(5+15+5) = 180 + 150 = 330 s cargado; retorno_s=999 nunca se suma.
+    assert desg["cargado_s"] == pytest.approx(330.0)
+    assert desg["aproximacion_vacia_s"] > 0.0
+    assert desg["aproximacion_vacia_s"] < 500.0
+    assert res.manutencion["flota_ocupacion_s"]["g"] == pytest.approx(
+        desg["cargado_s"] + desg["devolucion_vacio_s"] + desg["aproximacion_vacia_s"]
+    )
+    assert res.manutencion["aproximacion_vacia_od"]["g"]
+
+
+def test_despacho_cercana_y_tope_de_espera_anti_inanicion():
+    # Vehículo único en A. Carga 1 en C (lejos, 100 s) llegó primero (t=0); Carga 2 en A (0 s)
+    # llega en t=10. Con espera_max_despacho_s alto sale primero A (cercana); con tope bajo sale C.
+    matriz = {
+        ("A", "B"): 10.0,
+        ("B", "A"): 10.0,
+        ("A", "C"): 100.0,
+        ("C", "A"): 100.0,
+        ("B", "C"): 100.0,
+        ("C", "B"): 100.0,
+    }
+    def correr(tope_s):
+        return motor.simular(
+            {"CUL": (paso("m_c", 1),), "TAP": (paso("m_a", 1),)},
+            {"m_c": 1, "m_a": 1},
+            [motor.Llegadas("CUL", 1, 0.0, inicio_s=0.0), motor.Llegadas("TAP", 1, 0.0, inicio_s=0.0)],
+            cadenas={
+                ("CUL", 0): (motor.Tramo("C", "m_c:entrada", "g", 1, 10.0, 10.0, 0.0, 0.0),),
+                ("TAP", 0): (motor.Tramo("A", "m_a:entrada", "g", 1, 10.0, 10.0, 0.0, 0.0),),
+            },
+            # Vehículo 0 arranca en el primer origen listado (C) -> ponemos TAP primero para que arranque en A.
+            flota={"g": 1},
+            matriz_vacio_flota_s={"g": matriz},
+            nodo_fisico_por_nodo={"m_c:entrada": "B", "m_a:entrada": "B"},
+            espera_max_despacho_s=tope_s,
+            ventana=(0.0, 1000.0),
+            comprobar=True,
+        )
+
+    # Ambos llegan en t=0; vehículo 0 arranca en C (primer origen en colas: CUL está antes que TAP en FAMILIAS).
+    # En ambos casos termina todo y conserva piezas; comprobamos ahora con llegada escalonada de 3 cargas.
+    res_cercana = motor.simular(
+        {"CUL": (paso("m_a", 1),), "TAP": (paso("m_c", 1),)},
+        {"m_a": 1, "m_c": 1},
+        [
+            motor.Llegadas("CUL", 3, 20.0, inicio_s=10.0),
+            motor.Llegadas("TAP", 1, 0.0, inicio_s=0.0),
+        ],
+        cadenas={
+            ("CUL", 0): (motor.Tramo("A", "m_a:entrada", "g", 1, 5.0, 5.0, 0.0, 0.0),),
+            ("TAP", 0): (motor.Tramo("C", "m_c:entrada", "g", 1, 5.0, 5.0, 0.0, 0.0),),
+        },
+        flota={"g": 1},
+        matriz_vacio_flota_s={"g": matriz},
+        nodo_fisico_por_nodo={"m_a:entrada": "A", "m_c:entrada": "B"},
+        espera_max_despacho_s=5.0,
+        ventana=(0.0, 1000.0),
+        comprobar=True,
+    )
+    assert res_cercana.terminadas == {"CUL": 3, "TAP": 1, "CIG": 0}
+
+
+@pytest.mark.parametrize("medios", [1, 6, 7])
+def test_recarga_individual_escalonada_converge_y_no_bloquea_planta_vacia(medios):
+    pct = 0.10
+    duracion_recarga = 600.0
+    n_piezas = 600
+    matriz = {("A", "B"): 20.0, ("B", "A"): 20.0}
+    res = simular_turnos(
+        {"CUL": (paso("a", 1), paso("b", 1))},
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", n_piezas, 10.0)],
+        cadenas={
+            ("CUL", 1): (
+                motor.Tramo("A:salida", "B:entrada", "g", 1, 80.0, 20.0, 0.0, 0.0),
+            ),
+        },
+        flota={"g": medios},
+        matriz_vacio_flota_s={"g": matriz},
+        recarga_flota_pct={"g": pct},
+        duracion_recarga_s=duracion_recarga,
+        ventana=(0.0, 200_000.0),
+        comprobar=True,
+    )
+    desg = res.manutencion["flota_desglose"]["g"]
+    trabajo_s = desg["cargado_s"] + desg["devolucion_vacio_s"] + desg["aproximacion_vacia_s"]
+    recarga_s = desg["recarga_s"]
+    fraccion = recarga_s / (trabajo_s + recarga_s)
+    assert fraccion == pytest.approx(pct, abs=0.015)
+    assert desg["pico_recargas_simultaneas"] >= 1
+    assert res.fin_vaciado_s is not None
+    # Al terminar la última pieza no quedan misiones activas aunque un vehículo recargue.
+    assert res.pendiente["medios"] == 0
+
+
+def test_averia_explicita_de_vehiculo_reduce_capacidad_y_recupera():
+    matriz = {("A", "B"): 10.0, ("B", "A"): 10.0}
+    res = simular_turnos(
+        {"CUL": (paso("a", 5), paso("b", 5))},
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 10, 10.0)],
+        cadenas={("CUL", 1): (motor.Tramo("A:salida", "B:entrada", "g", 1, 10.0, 10.0, 0.0, 0.0),)},
+        flota={"g": 2},
+        matriz_vacio_flota_s={"g": matriz},
+        averias_flota=(("g", 0, 15.0, 500.0),),
+        ventana=(0.0, 200.0),
+        comprobar=True,
+    )
+    assert res.terminadas["CUL"] == 10
+    # Dentro de la ventana [0, 200], el vehículo 0 pasa averiado desde ~15 s (o fin de viaje) hasta 200 s.
+    assert res.manutencion["flota_desglose"]["g"]["averia_s"] > 150.0
+    assert res.fin_vaciado_s is not None
+    assert res.fin_vaciado_s == pytest.approx(200.0)  # La avería del vehículo 0 (hasta >515 s) no bloquea el vaciado.

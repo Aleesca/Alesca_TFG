@@ -152,7 +152,7 @@ class Politica:
 
 @dataclass(frozen=True)
 class Tramo:
-    """Tramo de manutención entre dos nodos físicos, con retorno vacío del medio."""
+    """Tramo de manutención entre dos nodos físicos, con retorno vacío o devolución obligatoria."""
 
     origen: str
     destino: str
@@ -163,6 +163,9 @@ class Tramo:
     recogida_s: float = 15
     deposito_s: float = 15
     espera_destino_s: float = 0
+    devolucion_vacio_s: float = 0.0
+    pila_vacios: int = 0
+    nodo_fin_vacio: str | None = None
 
 
 @dataclass(frozen=True)
@@ -229,6 +232,14 @@ class Opciones:
     permitir_ultima_carga_parcial: bool = False
     recarga_flota_pct: Mapping[str, float] | None = None
     duracion_recarga_s: float = 600.0
+    # Matriz de aproximación vacía ``t_vacio(nodo_a, nodo_b)`` en segundos por subflota con posición.
+    matriz_vacio_flota_s: Mapping[str, Mapping[tuple[str, str], float]] | None = None
+    # Mapa opcional de nodo lógico (p. ej. ``OP-60:entrada``) a nodo físico del grafo.
+    nodo_fisico_por_nodo: Mapping[str, str] | None = None
+    # Antigüedad máxima (s) tras la cual una carga lista tiene prioridad frente a aproximación corta.
+    espera_max_despacho_s: float | None = None
+    # Averías explícitas de vehículos ``(grupo, vehiculo_idx, inicio_s, duracion_s)``.
+    averias_flota: Sequence[tuple[str, int, float, float]] = ()
     nodos_medidos: Iterable[str] = ()  # Ocupación que se mide aunque no tengan límite.
     # Cola ``(familia, paso, tramo)`` con máximo horario y, si procede, la máquina cuya
     # espera se le suma.
@@ -308,6 +319,10 @@ _DE_MANUTENCION = (
     "ventana",
     "permitir_ultima_carga_parcial",
     "recarga_flota_pct",
+    "matriz_vacio_flota_s",
+    "nodo_fisico_por_nodo",
+    "espera_max_despacho_s",
+    "averias_flota",
     "nodos_medidos",
     "colas_horarias",
     "espera_carga_max_s",
@@ -651,8 +666,10 @@ def _validar_cadena(ruta, paso, cadena, o: Opciones) -> None:
             t.recogida_s,
             t.deposito_s,
             t.espera_destino_s,
+            t.devolucion_vacio_s,
         ):
             _finito_no_negativo(duracion_s, "duración de un tramo")
+        _exigir(_entero_no_negativo(t.pila_vacios), "pila_vacios de un tramo")
         _exigir(anterior == t.origen, "cadena discontinua")
         anterior = t.destino
         _exigir(
@@ -691,11 +708,30 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
     _exigir(o.espera_carga_max_s.keys() <= o.cadenas.keys(), "espera sin cadena")
     _exigir(
         all(
-            len(o.cadenas.get((f, p), ())) == 1 and p + 1 < len(rutas[f]) and tope >= o.cadenas[f, p][0].carga
+            len(o.cadenas.get((f, p), ())) >= 1
+            and p + 1 < len(rutas[f])
+            and tope >= o.cadenas[f, p][-1].carga
             for (f, p), tope in o.tope_en_paso.items()
         ),
-        "tope de un paso sin cadena directa o menor que su carga",
+        "tope de un paso sin cadena o menor que su carga",
     )
+    if o.espera_max_despacho_s is not None:
+        _finito_no_negativo(o.espera_max_despacho_s, "espera_max_despacho_s")
+    matrices = o.matriz_vacio_flota_s or {}
+    for grupo, matriz in matrices.items():
+        _exigir(grupo in o.flota and _entero_positivo(o.flota[grupo]), "matriz de vacío para flota inválida")
+        for par, tiempo_s in matriz.items():
+            _exigir(isinstance(par, tuple) and len(par) == 2, "clave de matriz de vacío inválida")
+            _finito_no_negativo(tiempo_s, "tiempo de aproximación vacía")
+    for grupo, vehiculo, inicio_s, duracion_s in o.averias_flota:
+        _exigir(
+            grupo in matrices
+            and _entero_no_negativo(vehiculo)
+            and vehiculo < (o.flota.get(grupo) or 0),
+            "avería de flota fuera de rango o sin posición",
+        )
+        _finito_no_negativo(inicio_s, "inicio de avería de flota")
+        _exigir(math.isfinite(duracion_s) and duracion_s > 0.0, "duración de avería de flota")
     for (familia, paso, tramo), maquina in o.colas_horarias.items():
         _exigir(
             tramo in range(len(o.cadenas.get((familia, paso), ())))
@@ -806,7 +842,17 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 5
+_VERSION_FORMATO = 6
+
+
+def _normalizar_nodo_fisico(nodo: str, mapa: Mapping[str, str] | None) -> str:
+    """Normaliza un nodo lógico a su nodo físico del grafo."""
+    if mapa and nodo in mapa:
+        return mapa[nodo]
+    base = nodo.split(":", 1)[0]
+    if base in ("OP-60", "OP-110"):
+        return "OP-60-110"
+    return base
 
 
 class _Caso:
@@ -835,6 +881,21 @@ class _Caso:
             n for c in self.cadenas.values() for t in c for n in (t.origen, t.destino)
         ]
         self.nodos = list(dict.fromkeys((*o.plazas, *extremos, *o.nodos_medidos)))
+        matrices = o.matriz_vacio_flota_s or {}
+        nodos_fis: list[str] = []
+        if matrices:
+            for m in matrices.values():
+                for a, b in m:
+                    nodos_fis.extend((a, b))
+            for cadena in self.cadenas.values():
+                for t in cadena:
+                    if t.grupo in matrices:
+                        nodos_fis.append(_normalizar_nodo_fisico(t.origen, o.nodo_fisico_por_nodo))
+                        nodos_fis.append(_normalizar_nodo_fisico(t.destino, o.nodo_fisico_por_nodo))
+                        if t.pila_vacios > 0:
+                            fin_v = t.nodo_fin_vacio or t.origen
+                            nodos_fis.append(_normalizar_nodo_fisico(fin_v, o.nodo_fisico_por_nodo))
+        self.nodos_fisicos = list(dict.fromkeys(nodos_fis))
         self.auditorias, self.equipos, self.por_etapa = self._numerar_auditorias()
 
         cuerpo = self._plantilla() + self._rutas() + self._averias()
@@ -978,28 +1039,78 @@ class _Caso:
         return datos
 
     def _manutencion(self) -> list:
-        """Ventana, plazas, flota, tramos y registros horarios."""
+        """Ventana, plazas, flota, tramos, matriz de vacío y registros horarios."""
         o = self.o
-        datos = [*o.ventana, o.permitir_ultima_carga_parcial, o.duracion_recarga_s]
+        matrices = o.matriz_vacio_flota_s or {}
+        datos = [
+            *o.ventana,
+            o.permitir_ultima_carga_parcial,
+            o.duracion_recarga_s,
+            _real(o.espera_max_despacho_s),
+            len(self.nodos_fisicos),
+        ]
         medidos = set(o.nodos_medidos)
         datos.append(len(self.nodos))
         for nodo in self.nodos:
             datos += [_entero(o.plazas.get(nodo)), nodo in medidos]
+        idx_fis = {nodo: i for i, nodo in enumerate(self.nodos_fisicos)}
+        origenes_por_flota: dict[str, list[int]] = {g: [] for g in o.flota}
+        for familia, paso, i in self.colas:
+            t = self.cadenas[familia, paso][i]
+            if t.grupo in matrices:
+                nf = idx_fis[_normalizar_nodo_fisico(t.origen, o.nodo_fisico_por_nodo)]
+                if nf not in origenes_por_flota[t.grupo]:
+                    origenes_por_flota[t.grupo].append(nf)
         datos.append(len(o.flota))
         for grupo, medios in o.flota.items():
             pct = (o.recarga_flota_pct or {}).get(grupo, 0.0)
             umbral = math.nan
             if pct > 0.0:
-                # El núcleo acumula trabajo de toda la flota y añade una recarga al alcanzar el
-                # umbral, así que no debe multiplicarse por ``medios`` (daría 1/(9N+1) en vez de p).
+                # El núcleo acumula trabajo de toda la flota (sin posición) o por vehículo (con
+                # posición); en ambos casos el umbral es duracion * (1 - p) / p.
                 umbral = o.duracion_recarga_s * (1.0 - pct) / pct
-            datos += [_entero(medios), umbral]
+            con_posicion = grupo in matrices
+            datos += [_entero(medios), umbral, con_posicion]
+            if con_posicion:
+                origenes = origenes_por_flota[grupo] or [0]
+                for vid in range(medios):
+                    datos.append(origenes[vid % len(origenes)])
+                matriz = matrices[grupo]
+                for a in self.nodos_fisicos:
+                    for b in self.nodos_fisicos:
+                        if a == b:
+                            datos.append(matriz.get((a, b), 0.0))
+                        else:
+                            if (a, b) in matriz:
+                                datos.append(matriz[a, b])
+                            else:
+                                datos.append(0.0)
         numero = {nodo: i for i, nodo in enumerate(self.nodos)}
         flota = {grupo: i for i, grupo in enumerate(o.flota)}
         datos.append(len(self.colas))
         for familia, paso, i in self.colas:
             cadena = self.cadenas[familia, paso]
             t = cadena[i]
+            con_pos = t.grupo in matrices
+            if con_pos:
+                orig_fis = idx_fis[_normalizar_nodo_fisico(t.origen, o.nodo_fisico_por_nodo)]
+                dest_fis = idx_fis[_normalizar_nodo_fisico(t.destino, o.nodo_fisico_por_nodo)]
+                fin_v = (
+                    idx_fis[_normalizar_nodo_fisico(t.nodo_fin_vacio or t.origen, o.nodo_fisico_por_nodo)]
+                    if t.pila_vacios > 0
+                    else -1
+                )
+                # Verificar que todos los pares necesarios existen si la flota tiene matriz.
+                matriz = matrices[t.grupo]
+                for nodo_a in (self.nodos_fisicos[dest_fis], *( [self.nodos_fisicos[fin_v]] if fin_v >= 0 else [])):
+                    for orig_b in origenes_por_flota[t.grupo]:
+                        nodo_b = self.nodos_fisicos[orig_b]
+                        if nodo_a != nodo_b and (nodo_a, nodo_b) not in matriz:
+                            raise ValueError(
+                                f"Falta tiempo de aproximación vacía ({nodo_a}, {nodo_b}) en flota {t.grupo}"
+                            )
+            else:
+                orig_fis = dest_fis = fin_v = -1
             datos += [
                 self.familias.index(familia),
                 paso,
@@ -1016,7 +1127,15 @@ class _Caso:
                 t.espera_destino_s,
                 _real(o.espera_carga_max_s.get((familia, paso))),
                 _entero(o.tope_en_paso.get((familia, paso))),
+                orig_fis,
+                dest_fis,
+                fin_v,
+                t.devolucion_vacio_s,
+                t.pila_vacios,
             ]
+        datos.append(len(o.averias_flota))
+        for grupo, vehiculo, inicio_s, duracion_s in o.averias_flota:
+            datos += [flota[grupo], vehiculo, inicio_s, duracion_s]
         datos.append(len(o.colas_horarias))
         for cola, maquina in o.colas_horarias.items():
             datos += [self.colas.index(cola), _entero(self.recurso.get(maquina))]
@@ -1414,6 +1533,26 @@ def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> int:
     for cola in o.colas_horarias:
         (primera,) = e.enteros(1)
         r["cola_horaria"][cola] = {primera + i: int(n) for i, n in enumerate(e.lista())}
+    flota_desglose = {}
+    aproximacion_od = {}
+    for g in o.flota:
+        cargado, dev_vacio, aprox_vacia, averia = e.reales(4)
+        (pico_rec,) = e.enteros(1)
+        (n_pares,) = e.enteros(1)
+        conteos = {}
+        for _ in range(n_pares):
+            a, b, cnt = e.enteros(3)
+            conteos[f"{caso.nodos_fisicos[a]}->{caso.nodos_fisicos[b]}"] = cnt
+        flota_desglose[g] = {
+            "cargado_s": cargado,
+            "devolucion_vacio_s": dev_vacio,
+            "aproximacion_vacia_s": aprox_vacia,
+            "recarga_s": recarga[g],
+            "averia_s": averia,
+            "pico_recargas_simultaneas": pico_rec,
+        }
+        if conteos:
+            aproximacion_od[g] = conteos
     r["manutencion"] = None
     if o.cadenas is None:
         return 0
@@ -1439,6 +1578,8 @@ def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> int:
         "flota_utilizacion": {
             g: None if n is None else uso[g] / (n * duracion) for g, n in o.flota.items()
         },
+        "flota_desglose": flota_desglose,
+        "aproximacion_vacia_od": aproximacion_od,
         "pico_reservado": {n: reservado[n] for n in o.plazas},
         "pico_entregado": {n: entregado[n] for n in o.plazas},
         "ocupacion_final": {n: final[n] for n in o.plazas},
