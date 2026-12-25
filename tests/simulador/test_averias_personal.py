@@ -19,6 +19,19 @@ def _con_personal(rutas, parque, llegadas, **opciones):
     return motor.simular(rutas, parque, llegadas, **(base | opciones))
 
 
+def test_se_prefiere_el_primer_puesto_sin_desplazamiento():
+    res = _con_personal(
+        {"CUL": (paso("a", 1), paso("b", 1), paso("a", 1))},
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        dotacion={"z": 3},
+        grupo_por_recurso={"a": "z", "b": "z"},
+        tiempos_a_pie_s={("a", "b"): 10, ("b", "a"): 10},
+    )
+    assert [t["persona"] for t in res.traza_personal] == [0, 1, 0]
+    assert res.caminata_s == 0
+
+
 def test_reanudar_una_fase_no_acorta_el_ciclo_de_la_siguiente_pieza():
     res = _con_personal(
         {"CUL": (paso("m", 10),)},
@@ -491,6 +504,27 @@ def test_un_ciclo_que_no_se_retoma_repite_el_paso_tras_la_cuarentena():
     assert correr(5) == [120, 120]
 
 
+def test_el_lote_apartado_en_el_primer_paso_no_repite_la_cadena_de_entrada():
+    res = simular_turnos(
+        {"CUL": (paso("horno", 100), paso("b", 10))},
+        {"horno": 1, "b": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        fases={
+            "horno": (motor.FaseAtencion(100, False, "ciclo"),),
+            "b": (motor.FaseAtencion(10, True, "carga"),),
+        },
+        cadenas={("CUL", 0): (motor.Tramo("almacen", "entrada", "g", 1, 10, 10, 0, 0),)},
+        flota={"g": 1},
+        plazas={"entrada": 1},
+        politica=_fallos(("horno", 0, 50, 20)),
+        cuarentena_interrumpidos_s={"horno": 500},
+        ventana=(0, 5000),
+    )
+    # Llega en t=10, se corta en t=50, sale de cuarentena en t=570 y repite el paso.
+    assert fines(res) == [50 + 20 + 500 + 100 + 10]
+    assert res.manutencion["tramos"]["CUL", 0, 0]["viajes"] == 1
+
+
 class _Alternos:
     """Sorteo de especialidad: la primera avería es mecánica y la segunda eléctrica."""
 
@@ -579,7 +613,7 @@ def test_corte_electrico_acaba_a_la_vez_y_sin_tecnico():
     assert res.fallos == 0
 
 
-def test_una_parada_fijada_no_anade_averias_de_reloj_de_pared():
+def test_una_parada_fijada_no_altera_la_ley_de_reloj_de_pared():
     class Unos:
         """Generador cuyos sorteos valen siempre 1."""
 
@@ -600,6 +634,10 @@ def test_una_parada_fijada_no_anade_averias_de_reloj_de_pared():
         return res.fallos
 
     assert fallos([("m", 0, t, 5) for t in (20, 40, 60)]) == fallos([]) == 4
+    # Pedida durante la reparación de t=100: la siguiente avería cuenta desde el fin de ambas.
+    assert fallos([("m", 0, 105, 5)]) == 4
+    # La avería de t=100 cae con la máquina ya parada y no cuenta, pero la ley continúa.
+    assert fallos([("m", 0, 95, 20)]) == 3
 
 
 def test_la_traza_no_asigna_una_persona_a_dos_fases_a_la_vez():

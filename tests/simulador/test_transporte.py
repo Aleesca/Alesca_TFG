@@ -147,7 +147,7 @@ def test_plaza_finita_bloquea_salida():
         cadenas={("CUL", 1): (motor.Tramo("a:sal", "ent", "g", 1, 0, 100, 0, 0),)},
         flota={"g": 1},
         plazas={"a:sal": 1},
-        nodos_medidos=("a:sal",),
+        nodos_medidos=iter(["a:sal"]),
         ventana=(0, 1000),
     )
     assert res.terminadas["CUL"] == 5
@@ -168,6 +168,28 @@ def test_cola_finita_propaga_bloqueo_sin_rebasar_limite():
     assert res.terminadas["CUL"] == 5
     assert res.pico_cola_recurso["b"] <= 1
     assert res.bloqueo_s["a"] > 0
+
+
+def test_cada_amarre_reserva_su_cola_y_respeta_el_orden_de_llegada():
+    familias = ("CUL", "TAP")
+    res = motor.simular(
+        {f: (paso("m", 10, piezas=2),) for f in familias},
+        {"m": 2},
+        [motor.Llegadas(f, 6, 0) for f in familias],
+        cadenas={
+            (f, 0): (motor.Tramo(f, "m", "g", 1, 1, 1, 0, 0),) for f in familias
+        },
+        flota={"g": None},
+        campanas={"m": 2},
+        cola_max={"m": 2},
+        ventana=(0, 50),
+        cortes_s=(0.5, 3),
+        comprobar=True,
+    )
+    for f in familias:
+        assert colas_en(res, 0.5)["wip_etapas"][f]["etapas"][0]["en_vuelo"] == 2
+        assert colas_en(res, 3)["wip_etapas"][f]["etapas"][0]["cola_recurso"] == 2
+        assert fines(res, f) == [11, 11, 21, 21, 31, 31]
 
 
 def _al_almacen(carga):
@@ -267,6 +289,60 @@ def test_la_pieza_admitida_espera_en_el_almacen_hasta_que_se_lleva_a_recepcion()
     assert fines(res)[0] == 130
     # Sin tope se comprueba todo aunque la máquina no lo absorba.
     assert colas_en(res, 90)["wip_etapas"]["CUL"]["etapas"][0]["salidas"] == 8
+
+
+@pytest.mark.parametrize(
+    ("fallos", "fin"),
+    [
+        # Sin cadena de salida, la segunda pieza sale del almacén al acabar la primera.
+        ((), [120, 230]),
+        # La primera se corta en t=50 y pasa 20 s en cuarentena. Reingresa cuando acaba la
+        # segunda, que ocupó su sitio en el horno.
+        ((motor.FalloExplicito("horno", 0, 50, 20),), [290, 190]),
+    ],
+)
+def test_el_tope_en_paso_se_libera_sin_cadena_de_salida_y_limita_el_reingreso(
+    fallos, fin
+):
+    res = simular_turnos(
+        {"CUL": (paso("horno", 100), paso("b", 10))},
+        {"horno": 1, "b": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        fases={
+            "horno": (motor.FaseAtencion(100, False, "ciclo"),),
+            "b": (motor.FaseAtencion(10, True, "carga"),),
+        },
+        cadenas={("CUL", 0): (motor.Tramo("almacen", "ent", "g", 1, 10, 10, 0, 0),)},
+        flota={"g": 1},
+        tope_en_paso={("CUL", 0): 1},
+        politica=motor.Politica(fallos=fallos),
+        cuarentena_interrumpidos_s={"horno": 20},
+        cortes_s=(100,),
+        ventana=(0, 5000),
+    )
+    etapa = colas_en(res, 100)["wip_etapas"]["CUL"]["etapas"][0]
+    assert etapa["entradas"] - etapa["salidas"] == 1
+    assert sorted(fines(res)) == sorted(fin)
+
+
+def test_el_rechazo_a_la_salida_libera_el_tope_en_paso():
+    tramo = motor.Tramo("almacen", "a:entrada", "g", 1, 10, 10, 0, 0)
+    res = simular_turnos(
+        {"CUL": (paso("a", 100), paso("b", 10))},
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        cadenas={
+            ("CUL", 0): (tramo,),
+            ("CUL", 1): (motor.Tramo("a:salida", "b:entrada", "g", 1, 1, 1, 0, 0),),
+        },
+        flota={"g": 1},
+        tope_en_paso={("CUL", 0): 1},
+        retornos_calidad=(motor.RetornoCalidad("CUL", 1, 1, 1, 20.0),),
+        ventana=(0, 5000),
+    )
+    # Rechazada en t=110, la primera deja sitio a la segunda y pasa por 'b' de 130 a 140.
+    # La segunda llega en t=120, se rechaza en t=220 y acaba 20 + 10 s después.
+    assert fines(res) == [140, 250]
 
 
 def test_el_tope_en_paso_deja_en_el_almacen_lo_que_la_linea_no_retira():

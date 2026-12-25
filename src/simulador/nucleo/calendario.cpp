@@ -9,7 +9,8 @@ void Motor::preparar_calendario() {
     if (hay(pausa_inicio))
         for (Familia& f : familias)
             f.total_pre_pausa = static_cast<int>(
-                std::lower_bound(f.llegadas.begin(), f.llegadas.end(), pausa_inicio) - f.llegadas.begin());
+                std::lower_bound(f.llegadas.begin(), f.llegadas.end(), pausa_inicio) -
+                f.llegadas.begin());
     empezar_turno(0.0);
     for (const ParadaFijada& p : paradas_fijadas)
         programar_hito(p.inicio, CIERRE, Accion::PARAR, unidades[p.unidad].indice, p.unidad,
@@ -76,12 +77,14 @@ void Motor::revisar_pausa() {
 // Intercambia las dotaciones y programa los hitos del relevo y el preventivo del turno.
 void Motor::empezar_turno(double comienzo) {
     revisar_pausa();
-    if (comienzo >= std::max(ventana_fin, fin_preventivo) && (hay(fin_vaciado) || eventos.empty())) return;
+    if (comienzo >= std::max(ventana_fin, fin_preventivo) && (hay(fin_vaciado) || eventos.empty()))
+        return;
     if (!turnos.empty()) aplicar_bajas(comienzo);
     if (comienzo) {
         ++relevos;
         solape_activo = false;
-        for (Grupo& g : grupos) g.ubicacion = g.entrante;
+        for (Grupo& g : grupos)
+            for (Persona& p : g.personas) p.ubicacion = p.entrante;
         despertar_grupos();
     }
     programar_preventivo(comienzo);
@@ -114,16 +117,17 @@ void Motor::aplicar_bajas(double comienzo) {
     const size_t turno = static_cast<size_t>(cociente(reloj, turno_s));
     if (turno >= turnos.size()) return;  // Fuera de plazo solo se vacía con el último turno.
     const Turno& t = turnos[turno];
-    for (size_t g = 0; g < grupos.size(); ++g) grupos[g].presentes = grupos[g].dotacion - t.bajas_grupo[g];
+    for (size_t g = 0; g < grupos.size(); ++g)
+        grupos[g].presentes = grupos[g].dotacion - t.bajas_grupo[g];
     for (int i = 0; i < TECNICOS; ++i) {
         // Un saldo negativo impide otra asignación hasta terminar la intervención.
         tecnicos_libres[i] += bajas_tecnicos[i] - t.bajas_tecnicos[i];
         bajas_tecnicos[i] = t.bajas_tecnicos[i];
     }
-    const int pausas = *std::max_element(t.pausas_grupo.begin(), t.pausas_grupo.end());
+    const int pausas = t.pausas_grupo.empty() ? 0 : std::ranges::max(t.pausas_grupo);
     for (int tramo = 0; pausas && tramo <= pausas; ++tramo)
-        programar_hito(comienzo + (tramo + 0.5) * pausa_sin_relevo, CIERRE, Accion::ESCALONAR_PAUSAS, 0,
-                       static_cast<int>(turno), tramo);
+        programar_hito(comienzo + (tramo + 0.5) * pausa_sin_relevo, CIERRE,
+                       Accion::ESCALONAR_PAUSAS, 0, static_cast<int>(turno), tramo);
     despachar_mantenedores();
 }
 
@@ -140,7 +144,8 @@ void Motor::programar_preventivo(double comienzo) {
     if (en_cierre(comienzo)) return;
     for (int j = 0; j < bloques_turno; ++j) {
         const double instante = comienzo + (j + 0.5) * (turno_s / bloques_turno);
-        if (instante < fin_preventivo) programar_hito(instante, CIERRE, Accion::PEDIR_PREVENTIVO, j);
+        if (instante < fin_preventivo)
+            programar_hito(instante, CIERRE, Accion::PEDIR_PREVENTIVO, j);
     }
 }
 

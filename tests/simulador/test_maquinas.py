@@ -86,6 +86,25 @@ def test_un_centro_compartido_cambia_de_amarre_por_campanas():
     assert tramos({})[1] == 0
 
 
+def test_la_variacion_de_la_preparacion_no_altera_el_proceso():
+    def correr(cv):
+        return motor.simular(
+            {"CUL": (paso("m", 10, preparacion_s=30, lote=5),)},
+            {"m": 1},
+            [motor.Llegadas("CUL", 500, 0)],
+            politica=motor.Politica(cv_preparacion=cv),
+            rng_ciclos=np.random.default_rng(7),
+            comprobar=True,
+        )
+
+    fija, variable = correr(0.0), correr(0.3)
+    assert variable.proceso_s == fija.proceso_s == {"m": 5000}
+    assert fija.preparacion_s == {"m": 3000}
+    # Con 100 cambios de media 30 s y cv 0,3, el error típico del total es 90 s.
+    assert variable.preparacion_s["m"] != 3000
+    assert variable.preparacion_s["m"] == pytest.approx(3000, abs=400)
+
+
 def test_una_cesta_puede_abrir_varios_lotes_de_preparacion():
     resultado = motor.simular(
         {"CUL": (paso("m", 10, piezas=5, preparacion_s=3, lote=2),)},
@@ -132,9 +151,8 @@ def test_el_destino_parado_en_vuelo_no_pierde_la_pieza():
         {"a": 1, "b": 1},
         [motor.Llegadas("CUL", 1, 0)],
         cola_max={"b": 0},
+        traslados={("CUL", 1): 5.0},
         politica=motor.Politica(
-            transporte_s=5.0,
-            medios=1,
             fallos=(motor.FalloExplicito("b", 0, 2.0, 10.0),),
         ),
         comprobar=True,
@@ -218,6 +236,28 @@ def test_opcion_desconocida():
         _caso_minimo(opcion_inexistente=1)
 
 
+def test_las_llegadas_de_un_iterador_se_simulan_tras_validarlas():
+    res = motor.simular(
+        {"CUL": (paso("m", 1),)}, {"m": 1}, iter([motor.Llegadas("CUL", 2, 2)])
+    )
+    assert fines(res) == [1, 3]
+
+
+@pytest.mark.parametrize(
+    "serie",
+    [
+        motor.Llegadas("CUL", -1, 1),
+        motor.Llegadas("CUL", 2**31, 1),
+        motor.Llegadas("CUL", 1, -1),
+        motor.Llegadas("CUL", 1, np.nan),
+        motor.Llegadas("CUL", 1, 0, np.inf),
+    ],
+)
+def test_rechaza_series_invalidas_antes_de_generar_llegadas(serie):
+    with pytest.raises(ValueError):
+        motor.simular({"CUL": (paso("m", 1),)}, {"m": 1}, [serie])
+
+
 @pytest.mark.parametrize(
     "opciones",
     [
@@ -255,12 +295,18 @@ def test_rechaza_opciones_incoherentes(opciones):
     "opciones",
     [
         {"turno_s": 0.0},
+        {"solape_relevo_s": TURNO_S + 1},
+        {"auditorias": {("CUL", 3): (motor.Auditoria("cmm", 1, 5, 1),)}},
         {"auditorias": {("CUL", 1): (motor.Auditoria("cmm", 0, 5, 1),)}},
         {"agrupacion_traslado_lab": 0},
         {"calibracion_cmm_cada_s": -10.0, "calibracion_cmm_duracion_s": 5.0},
         {"retornos_calidad": (motor.RetornoCalidad("CUL", 2, 0, 1, 1.0),)},
         {"retornos_calidad": (motor.RetornoCalidad("CUL", 1, 0, 0, 1.0),)},
         {"colas_horarias": {("CUL", 1, 0): "no_existe"}},
+        {
+            "cadenas": {("CUL", 0): (motor.Tramo("almacen", "a:entrada", "g", 1, 1, 1),)},
+            "plazas": {"almacen": 5},
+        },
     ],
 )
 def test_rechaza_datos_que_el_nucleo_no_puede_leer(opciones):
@@ -287,8 +333,16 @@ def test_un_fallo_del_generador_interrumpe_la_corrida():
         def standard_normal(self, out):
             raise RuntimeError("generador roto")
 
+    # Si el núcleo usara el bloque fallido, el segundo evento ocultaría la excepción.
     with pytest.raises(RuntimeError, match="generador roto"):
-        _caso_minimo(politica=motor.Politica(cv_proceso=0.2), rng_ciclos=Roto())
+        _caso_minimo(
+            politica=motor.Politica(cv_proceso=0.2), rng_ciclos=Roto(), limite_eventos=1
+        )
+
+
+def test_el_limite_de_eventos_sigue_siendo_un_fallo_de_ejecucion():
+    with pytest.raises(RuntimeError, match="límite de eventos"):
+        _caso_minimo(limite_eventos=1)
 
 
 def test_rechaza_familia_desconocida():

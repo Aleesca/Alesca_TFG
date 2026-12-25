@@ -76,13 +76,18 @@ void Motor::solicitar(Unidad& u) {
 bool Motor::elegir_persona(const Grupo& g, const Unidad& u, int& persona, double& viaje) const {
     persona = -1;
     for (int i = 0; i < std::min(g.dotacion, g.presentes); ++i) {
-        if (!g.libre[i]) continue;
-        const int junto_a = g.ubicacion[i];
-        const double tarda =
-            junto_a < 0 || junto_a == u.id ? 0.0 : viaje_entre[u.recurso][unidades[junto_a].recurso];
+        // Quienes aún no han trabajado están libres y no necesitan desplazarse.
+        const Persona candidata =
+            i == static_cast<int>(g.personas.size()) ? Persona{} : g.personas[i];
+        if (!candidata.libre) continue;
+        const int junto_a = candidata.ubicacion;
+        const double tarda = junto_a < 0 || junto_a == u.id
+                                 ? 0.0
+                                 : viaje_entre[u.recurso][unidades[junto_a].recurso];
         if (persona < 0 || tarda < viaje) {
             persona = i;
             viaje = tarda;
+            if (viaje == 0.0) return true;
         }
     }
     return persona >= 0;
@@ -102,9 +107,11 @@ void Motor::despachar_personal(int grupo) {
 
 void Motor::asignar_persona(int grupo, Unidad& u, int persona, double viaje) {
     Grupo& g = grupos[grupo];
-    if (solape_activo) g.entrante[persona] = u.id;
+    if (persona == static_cast<int>(g.personas.size())) g.personas.emplace_back();
+    Persona& asignada = g.personas[persona];
+    if (solape_activo) asignada.entrante = u.id;
     u.persona = persona;
-    g.libre[persona] = false;
+    asignada.libre = false;
     --g.libres;
     imputar_espera_personal(u, ahora - u.solicitud_desde);
     empezar_manual(u, viaje);
@@ -118,8 +125,8 @@ void Motor::empezar_manual(Unidad& u, double viaje) {
     programar_fin(u, u.fase_fin, Accion::TERMINAR_SEGMENTO);
     if (registrar_traza) {
         u.traza = static_cast<int>(trazas.size());
-        trazas.push_back({u.recurso, u.indice, recursos[u.recurso].grupo, u.persona, u.sub_actual, u.segmento.es_prep,
-                          u.solicitud_desde, u.fase_inicio, u.fase_fin});
+        trazas.push_back({u.recurso, u.indice, recursos[u.recurso].grupo, u.persona, u.sub_actual,
+                          u.segmento.es_prep, u.solicitud_desde, u.fase_inicio, u.fase_fin});
     }
 }
 
@@ -152,14 +159,14 @@ void Motor::imputar_segmento(Unidad& u, double hecho) {
     caminata += viaje;
     g.caminata += viaje;
     // Quien no llegó al equipo queda sin posición conocida.
-    g.ubicacion[u.persona] = ahora >= u.fase_inicio ? u.id : -1;
+    g.personas[u.persona].ubicacion = ahora >= u.fase_inicio ? u.id : -1;
 }
 
 // Deja libre a la persona, si la hay, y atiende la cola de su grupo.
 void Motor::soltar_persona(Unidad& u) {
     if (u.persona < 0) return;
     const int grupo = recursos[u.recurso].grupo;
-    grupos[grupo].libre[u.persona] = true;
+    grupos[grupo].personas[u.persona].libre = true;
     ++grupos[grupo].libres;
     u.persona = -1;
     despachar_personal(grupo);
@@ -218,9 +225,10 @@ void Motor::despertar_grupos() {
 // Transfiere la posición de cada puesto de trabajo al personal entrante.
 void Motor::iniciar_solape() {
     solape_activo = true;
-    for (Grupo& g : grupos) g.entrante = g.ubicacion;
+    for (Grupo& g : grupos)
+        for (Persona& p : g.personas) p.entrante = p.ubicacion;
     for (const Unidad& u : unidades)
-        if (u.persona >= 0) grupos[recursos[u.recurso].grupo].entrante[u.persona] = u.id;
+        if (u.persona >= 0) grupos[recursos[u.recurso].grupo].personas[u.persona].entrante = u.id;
 }
 
 }  // namespace simulador

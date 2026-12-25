@@ -27,27 +27,14 @@ void Motor::actualizar_inactividad(Recurso& r, int nuevo) {
     r.inact_desde = ahora;
 }
 
-// Inicia por orden de llegada los transportes simples que tienen medio libre.
-void Motor::despachar_medios() {
-    while (!cola_medios.empty() && (medios < 0 || medios_ocupados < medios)) {
-        const EnMedio t = cola_medios.front();
-        cola_medios.pop_front();
-        ++medios_ocupados;
-        programar(ahora + paso_de(t.familia, t.paso).traslado, LLEGADA, t.familia, t.id, t.paso,
-                  Accion::ATERRIZAR, t.familia, t.id, t.paso);
-    }
-}
-
-// Libera el medio e ingresa la pieza, que ya tenía plaza, en el destino.
+// Ingresa en el destino la pieza que ya tenía sitio reservado.
 void Motor::aterrizar(int familia, int id, int paso) {
     revisar_vaciado();
     Paso& p = paso_de(familia, paso);
     Recurso& r = recursos[p.recurso];
     if (con_manutencion && r.cola_max >= 0) por_clasificar = true;
-    --medios_ocupados;
     p.en_vuelo.erase(std::find(p.en_vuelo.begin(), p.en_vuelo.end(), id));
     --r.esperando;
-    despachar_medios();
     encolar(familia, id, paso, ahora);
 }
 
@@ -94,7 +81,8 @@ void Motor::clasificar() {
             const Flota& f = flotas[q.flota];
             const bool sin_medio = f.medios >= 0 && f.ocupados >= f.medios;
             const bool sin_destino = !destino_admite(q, carga);
-            falta = sin_medio ? (sin_destino ? SIN_NADA : SIN_MEDIO) : (sin_destino ? SIN_DESTINO : NINGUNA);
+            falta = sin_medio ? (sin_destino ? SIN_NADA : SIN_MEDIO)
+                              : (sin_destino ? SIN_DESTINO : NINGUNA);
         }
         situaciones.push_back({static_cast<int>(i), carga, falta});
     }
@@ -182,27 +170,29 @@ bool Motor::cabe_en_nodo(int nodo, int cantidad) const {
 // Indica si la cola acotada del recurso admite la carga más las que ya viajan. Si trabaja por
 // campañas, cada paso tiene su propia cola.
 bool Motor::admite_recurso(int familia, int paso, int cantidad) const {
-    const Recurso& r = recursos[familias[familia].ruta[paso].recurso];
+    const Paso& p = familias[familia].ruta[paso];
+    const Recurso& r = recursos[p.recurso];
     if (r.cola_max < 0) return true;
-    int ocupadas = r.esperando + r.en_vuelo;
-    if (r.campana >= 0) {
-        ocupadas = esperan(r, {familia, paso});
-        for (const Cola& q : colas)
-            if (q.final && q.familia == familia && q.paso == paso) ocupadas += q.en_viaje;
-    }
-    return ocupadas + cantidad <= r.cola_max;
+    const Amarre& a = r.amarres[p.amarre];
+    const int esperando = r.campana >= 0 ? a.esperando : r.esperando;
+    return cantidad <= r.cola_max - esperando - a.en_vuelo;
+}
+
+// Indica si el paso admite más piezas sin pasar de su tope. Cuenta las que viajan hacia él y las
+// que esperan al vehículo junto a su salida.
+bool Motor::respeta_tope(int familia, int paso, int cantidad) const {
+    const vector<Paso>& ruta = familias[familia].ruta;
+    const Paso& p = ruta[paso];
+    if (p.cola < 0 || colas[p.cola].tope_en_paso < 0) return true;
+    const Cola& entrada = colas[p.cola];
+    const int salida = ruta[paso + 1].cola;
+    const int en_paso = entrada.en_viaje + p.entradas - p.salidas +
+                        (salida < 0 ? 0 : static_cast<int>(colas[salida].piezas.size()));
+    return en_paso + cantidad <= entrada.tope_en_paso;
 }
 
 bool Motor::destino_admite(const Cola& q, int cantidad) const {
-    if (q.tope_en_paso >= 0) {
-        // Cuenta también lo que espera al vehículo junto a la salida del paso.
-        const vector<Paso>& ruta = familias[q.familia].ruta;
-        const int salida = ruta[q.paso + 1].cola;
-        const int en_paso = q.en_viaje + ruta[q.paso].entradas - ruta[q.paso].salidas +
-                            (salida < 0 ? 0 : static_cast<int>(colas[salida].piezas.size()));
-        if (en_paso + cantidad > q.tope_en_paso) return false;
-    }
-    return cabe_en_nodo(q.destino, cantidad) &&
+    return respeta_tope(q.familia, q.paso, cantidad) && cabe_en_nodo(q.destino, cantidad) &&
            (!q.final || q.recurso < 0 || admite_recurso(q.familia, q.paso, cantidad));
 }
 
@@ -246,27 +236,25 @@ void Motor::liberar(int nodo, int cantidad) {
 
 void Motor::encolar_tramo(int cola, int id) {
     Cola& q = colas[cola];
-    const int antes = q.registro >= 0 ? en_espera(registros[q.registro]) : 0;
+    const int antes = en_espera(q.registro);
     const bool completa = static_cast<int>(q.piezas.size()) + 1 == q.carga;
     if (completa || familias_completas)
         por_clasificar = true;
     else if (q.piezas.empty())
         q.agrupando_desde = ahora;
     q.piezas.push_back({id, ahora});
-    if (hay(q.espera_max)) programar_hito(ahora + q.espera_max, FIN, Accion::VENCER_ESPERA, 0, cola);
+    if (hay(q.espera_max))
+        programar_hito(ahora + q.espera_max, FIN, Accion::VENCER_ESPERA, 0, cola);
     if (completa) {
         cerrar_agrupacion(q);
         q.lista = true;
     }
     q.pico = std::max(q.pico, static_cast<int>(q.piezas.size()));
-    if (q.registro >= 0) anotar_cola(q.registro, antes);
+    anotar_cola(q.registro, antes);
 }
 
-// Reserva destino y medio, y programa recogida, entrega y retorno vacío del viaje.
-void Motor::despachar(int cola, int carga) {
-    Cola& q = colas[cola];
-    const int antes = q.registro >= 0 ? en_espera(registros[q.registro]) : 0;
-    por_clasificar = true;
+// Carga las primeras piezas de la cola en un viaje, reutilizando uno acabado si lo hay.
+int Motor::abrir_viaje(int cola, int carga) {
     int viaje;
     if (viajes_libres.empty()) {
         viaje = static_cast<int>(viajes.size());
@@ -280,10 +268,31 @@ void Motor::despachar(int cola, int carga) {
     v.cargado = true;
     v.hitos = 0;
     v.ids.clear();
+    deque<EnLote>& piezas = colas[cola].piezas;
     for (int i = 0; i < carga; ++i) {
-        v.ids.push_back(q.piezas.front().id);
-        q.piezas.pop_front();
+        v.ids.push_back(piezas.front().id);
+        piezas.pop_front();
     }
+    return viaje;
+}
+
+// Duración de la recarga de oportunidad, al acumular el grupo su umbral de trabajo, o cero.
+double Motor::recargar(Flota& f, double trabajo) {
+    if (!hay(f.umbral_recarga)) return 0.0;
+    f.trabajo_desde_recarga += trabajo;
+    if (f.trabajo_desde_recarga < f.umbral_recarga) return 0.0;
+    f.trabajo_desde_recarga -= f.umbral_recarga;
+    ++f.recargas;
+    f.tiempo_recarga += duracion_recarga;
+    return duracion_recarga;
+}
+
+// Reserva destino y medio, y programa recogida, entrega y retorno vacío del viaje.
+void Motor::despachar(int cola, int carga) {
+    Cola& q = colas[cola];
+    const int antes = en_espera(q.registro);
+    por_clasificar = true;
+    const int viaje = abrir_viaje(cola, carga);
     // Lo que queda puede haber agotado su espera mientras faltaba medio o destino.
     q.lista = static_cast<int>(q.piezas.size()) >= q.carga || espera_vencida(q);
     if (q.piezas.empty())
@@ -292,27 +301,18 @@ void Motor::despachar(int cola, int carga) {
         reanudar_agrupacion(q);
     q.en_viaje += carga;
     reservar(q.destino, carga);
-    if (q.final && q.recurso >= 0) recursos[q.recurso].en_vuelo += carga;
+    if (q.final && q.recurso >= 0)
+        recursos[q.recurso].amarres[paso_de(q.familia, q.paso).amarre].en_vuelo += carga;
     Flota& f = flotas[q.flota];
     cambiar_ocupados(f, 1);
     if (ventana_inicio <= ahora && ahora < ventana_fin) ++q.viajes;
-    // Recarga de oportunidad al acumular el grupo su umbral de trabajo.
-    double recarga = 0.0;
-    if (hay(f.umbral_recarga)) {
-        f.trabajo_desde_recarga += q.recogida + q.ida + q.deposito + q.retorno;
-        if (f.trabajo_desde_recarga >= f.umbral_recarga) {
-            f.trabajo_desde_recarga -= f.umbral_recarga;
-            ++f.recargas;
-            f.tiempo_recarga += duracion_recarga;
-            recarga = duracion_recarga;
-        }
-    }
+    const double recarga = recargar(f, q.recogida + q.ida + q.deposito + q.retorno);
     const double recogida = ahora + q.recogida;
     const double llegada = recogida + q.ida + q.deposito;
     programar_viaje(recogida, FIN, Accion::RECOGER, viaje);
     programar_viaje(llegada, FIN, Accion::ENTREGAR, viaje);
     programar_viaje(llegada + q.retorno + recarga, FIN, Accion::RETORNAR, viaje);
-    if (q.registro >= 0) anotar_cola(q.registro, antes);
+    anotar_cola(q.registro, antes);
 }
 
 void Motor::programar_viaje(double instante, Clase clase, Accion accion, int viaje) {
@@ -335,11 +335,12 @@ void Motor::entregar_viaje(int viaje) {
     const Viaje& v = viajes[viaje];
     const Cola& q = colas[v.cola];
     entregar(q.destino, static_cast<int>(v.ids.size()));
-    if (q.espera_destino)
-        programar_viaje(ahora + q.espera_destino, LLEGADA, Accion::DEJAR_LISTO, viaje);
-    else
+    if (!q.espera_destino) {
         dejar_listo(viaje);
-    if (q.espera_destino) soltar_viaje(viaje);
+        return;
+    }
+    programar_viaje(ahora + q.espera_destino, LLEGADA, Accion::DEJAR_LISTO, viaje);
+    soltar_viaje(viaje);
 }
 
 // Completa la llegada de la carga al siguiente tramo, al recurso destino o al final de la ruta.
@@ -352,23 +353,19 @@ void Motor::dejar_listo(int viaje) {
     q.en_viaje -= n;
     if (q.final && q.recurso < 0) {
         liberar(q.destino, n);
-        for (int id : v.ids) {
-            --en_transito;
-            finalizar(familias[q.familia], id);
-        }
+        for (int id : v.ids) finalizar(familias[q.familia], id);
     } else if (q.final) {
         Recurso& r = recursos[q.recurso];
-        r.en_vuelo -= n;
+        Paso& p = paso_de(q.familia, q.paso);
+        r.amarres[p.amarre].en_vuelo -= n;
         for (int id : v.ids) {
-            --en_transito;
             // La capacidad reservada se libera al comenzar el proceso.
             familias[q.familia].piezas[id].nodo_entrada = q.destino;
-            ++paso_de(q.familia, q.paso).entradas;
+            ++p.entradas;
             encolar(q.familia, id, q.paso, ahora);
             r.pico_cola = std::max(r.pico_cola, r.esperando);
         }
-        if (hay(q.espera_max) && n < q.carga && !paso_de(q.familia, q.paso).formando.empty())
-            cerrar_lote(q.familia, q.paso);
+        if (hay(q.espera_max) && n < q.carga && !p.formando.empty()) cerrar_lote(q.familia, q.paso);
     } else {
         for (int id : v.ids) encolar_tramo(v.cola + 1, id);
     }
@@ -392,7 +389,8 @@ void Motor::despachar_cargas() {
         const Situacion* elegida = nullptr;
         auto turno = [&](const Situacion& s) {
             const Cola& q = colas[s.cola];
-            return std::tuple(q.piezas[s.carga - 1].desde, familias[q.familia].rango_nombre, q.paso, q.indice);
+            return std::tuple(q.piezas[s.carga - 1].desde, familias[q.familia].rango_nombre, q.paso,
+                              q.indice);
         };
         for (const Situacion& s : situaciones)
             if (s.falta == NINGUNA && (!elegida || turno(s) < turno(*elegida))) elegida = &s;
@@ -415,19 +413,25 @@ void Motor::descargar_bloqueadas() {
     }
 }
 
-int Motor::en_espera(const RegistroCola& r) const {
-    return static_cast<int>(colas[r.cola].piezas.size()) + (r.maquina >= 0 ? recursos[r.maquina].esperando : 0);
+// Piezas que cuenta un registro horario, o cero si no hay registro.
+int Motor::en_espera(int registro) const {
+    if (registro < 0) return 0;
+    const RegistroCola& r = registros[registro];
+    return static_cast<int>(colas[r.cola].piezas.size()) +
+           (r.maquina >= 0 ? recursos[r.maquina].esperando : 0);
 }
 
 // Anota el máximo de la hora en curso. ``antes`` cubre también las horas sin cambios.
 void Motor::anotar_cola(int registro, int antes) {
+    if (registro < 0) return;
     RegistroCola& r = registros[registro];
     const int hora = cociente(ahora, 3600.0);
     if (r.primera_hora < 0) r.primera_hora = hora;
     while (r.primera_hora + static_cast<int>(r.horas.size()) < hora) r.horas.push_back(antes);
     if (r.primera_hora + static_cast<int>(r.horas.size()) == hora) r.horas.push_back(0);
     double& maximo = r.horas.back();
-    maximo = std::max({maximo, static_cast<double>(antes), static_cast<double>(en_espera(r))});
+    maximo =
+        std::max({maximo, static_cast<double>(antes), static_cast<double>(en_espera(registro))});
 }
 
 }  // namespace simulador
