@@ -219,6 +219,12 @@ def simular_anual(especificacion):
     return correr_calendario(especificacion, (rutas, parque, takt, opciones), politica, cupos, pausa_s)
 
 
+def _clave_alm_ent(cadenas, familia: str) -> str:
+    """Clave de cola de preformas en ALM-ENT (tramo 1 si incluye frontera OP-IN, si no 0)."""
+    tramo = 1 if len(cadenas.get((familia, 0), ())) > 1 else 0
+    return f"{familia}/0/{tramo}"
+
+
 def _serie_alm_ent(cola_horaria, familia: str) -> dict:
     """Devuelve la serie horaria de ALM-ENT de ``familia`` (tramo 1 si incluye frontera OP-IN, si no 0)."""
     if not cola_horaria:
@@ -344,9 +350,13 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         "picos_plazas": resultado["manutencion"]["pico_reservado"],
         "picos_nodos_culata": resultado["picos"]["nodos_culata_piezas"],
         # Preformas que esperan en ALM-ENT, sin límite en el modelo, a que recepción las llame.
-        "espera_alm_ent_max": resultado["picos"]["cola_transporte_piezas"]["CUL/0/0"],
+        "espera_alm_ent_max": resultado["picos"]["cola_transporte_piezas"].get(
+            _clave_alm_ent(opciones["cadenas"], "CUL"), 0
+        ),
         "espera_alm_ent_max_por_familia": {
-            f: resultado["picos"]["cola_transporte_piezas"][f"{f}/0/0"]
+            f: resultado["picos"]["cola_transporte_piezas"].get(
+                _clave_alm_ent(opciones["cadenas"], f), 0
+            )
             for f in det.FAMILIAS
         },
         "espera_alm_ent_simultanea_max": espera_alm_ent_simultanea_max(

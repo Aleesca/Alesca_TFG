@@ -154,8 +154,8 @@ PUERTAS = (
     ("CIG", 10, 9, 0.0, False),
 )
 CUARENTENA_S = 1800.0
-# Cola de cada familia en ALM-ENT, con máximo horario.
-COLAS_ALM_ENT = {(f, 0, 0): None for f in ("CUL", "TAP", "CIG")}
+# Cola de cada familia en ALM-ENT, con máximo horario (tramo 1 tras la frontera OP-IN).
+COLAS_ALM_ENT = {(f, 0, 1): None for f in ("CUL", "TAP", "CIG")}
 
 
 def rutas_dedicadas(caso: dict) -> dict[str, tuple]:
@@ -220,10 +220,10 @@ def entradas(
     retencion_q_tap_bastidores=None,
     cola_max_extra=None,
     agrupacion_traslado_lab=4,
-    modelo_agv_posiciones=False,
+    modelo_agv_posiciones=True,
     despacho_agv="cercana",
     espera_max_despacho_s=1800.0,
-    incluir_frontera_op_in=False,
+    incluir_frontera_op_in=True,
     flota_extra=None,
     recarga_agv_pct=None,
     retencion_trafico_por_flujo_s=None,
@@ -297,7 +297,8 @@ def entradas(
         fronteras = _tramos_frontera_op_in(ret_flujo)
         for fam in ("CUL", "TAP", "CIG"):
             cadenas[fam, 0] = (fronteras[fam], *cadenas[fam, 0])
-            colas_horarias[(fam, 0, 1)] = colas_horarias.pop((fam, 0, 0))
+    else:
+        colas_horarias = {(fam, 0, 0): val for (fam, _, _), val in colas_horarias.items()}
     plazas = dict(manut["ensayos"]["base"]["capacidad_piezas"])
     flota = flota_adoptada()
     for grupo, delta in (flota_extra or {}).items():

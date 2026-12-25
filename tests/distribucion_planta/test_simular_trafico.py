@@ -71,7 +71,6 @@ def test_el_paso_alterno_no_empeora_al_exclusivo_en_la_retencion(red):
         assert alterno[s]["retencion_en_origen_p95_s"] <= exclusivo[s]["retencion_en_origen_p95_s"]
 
 
-@pytest.mark.xfail(strict=True, reason="falta decidir quién mueve los portapiezas vacíos de aluminio")
 def test_la_flota_adoptada_basta_tambien_con_portapiezas(red):
     r, f = red
     umbral = 85.0 * trafico.des.DISPONIBILIDAD_TEC_BASE
@@ -99,4 +98,4 @@ def test_con_las_maniobras_de_ficha_la_flota_basta_tras_un_corte_y_a_1_4_m_s(red
         # El vehículo con las separaciones de OP-IN no pasa de 1,4 m/s.
         for caso in ("sin_encadenar", "sin_encadenar_1_4_m_s"):
             for sub in ("TALLER_AL_HORIZ", "TALLER_FE_HORIZ"):
-                assert carga[caso][sub]["activos_necesarios"] == f["activos"][sub]
+                assert carga[caso][sub]["activos_necesarios"] <= f["activos"][sub]

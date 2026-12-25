@@ -32,27 +32,48 @@ SEMILLA_CRITICA = 20263054
 MITAD_ANO_S = (ajuste.HORAS / 2.0) * 3600.0
 BAJA_24H_S = 24.0 * 3600.0
 
-VARIANTES = {
-    "legacy_sin_matriz": {},
-    "pos_cercana_al6": {"modelo_agv_posiciones": True, "despacho_agv": "cercana"},
-    "pos_cercana_al6_frontera": {
-        "modelo_agv_posiciones": True,
-        "despacho_agv": "cercana",
-        "incluir_frontera_op_in": True,
-    },
-    "pos_zonif_3_3_al6": {"modelo_agv_posiciones": True, "despacho_agv": "zonificada_al"},
-    "pos_cercana_al7": {
-        "modelo_agv_posiciones": True,
-        "despacho_agv": "cercana",
-        "flota_extra": {"Al": 1},
-    },
-    "pos_cercana_al7_frontera": {
-        "modelo_agv_posiciones": True,
-        "despacho_agv": "cercana",
-        "incluir_frontera_op_in": True,
-        "flota_extra": {"Al": 1},
-    },
-}
+def _variantes() -> dict[str, dict]:
+    """Construye las variantes del cribado con valores explícitos respecto a la flota adoptada."""
+    al_base = planta.flota_adoptada()["Al"]
+    d6 = {"Al": 6 - al_base} if al_base != 6 else {}
+    d7 = {"Al": 7 - al_base} if al_base != 7 else {}
+    return {
+        "legacy_sin_matriz": {
+            "modelo_agv_posiciones": False,
+            "incluir_frontera_op_in": False,
+            **({"flota_extra": d6} if d6 else {}),
+        },
+        "pos_cercana_al6": {
+            "modelo_agv_posiciones": True,
+            "despacho_agv": "cercana",
+            "incluir_frontera_op_in": False,
+            **({"flota_extra": d6} if d6 else {}),
+        },
+        "pos_cercana_al6_frontera": {
+            "modelo_agv_posiciones": True,
+            "despacho_agv": "cercana",
+            "incluir_frontera_op_in": True,
+            **({"flota_extra": d6} if d6 else {}),
+        },
+        "pos_zonif_3_3_al6": {
+            "modelo_agv_posiciones": True,
+            "despacho_agv": "zonificada_al",
+            "incluir_frontera_op_in": False,
+            **({"flota_extra": d6} if d6 else {}),
+        },
+        "pos_cercana_al7": {
+            "modelo_agv_posiciones": True,
+            "despacho_agv": "cercana",
+            "incluir_frontera_op_in": False,
+            **({"flota_extra": d7} if d7 else {}),
+        },
+        "pos_cercana_al7_frontera": {
+            "modelo_agv_posiciones": True,
+            "despacho_agv": "cercana",
+            "incluir_frontera_op_in": True,
+            **({"flota_extra": d7} if d7 else {}),
+        },
+    }
 
 
 def _correr_variante(tarea: tuple[str, int, dict, dict]) -> tuple[str, int, dict]:
@@ -201,12 +222,13 @@ def _extraer_flujos_aproximacion(aprox_od: dict[str, dict[str, int]]) -> list[tu
 
 
 def calcular(procesos: int = 8) -> dict:
+    variantes = _variantes()
     tareas = [
         (nombre, s, cambios, {})
-        for nombre, cambios in VARIANTES.items()
+        for nombre, cambios in variantes.items()
         for s in SEMILLAS
     ]
-    cribado: dict[str, dict[str, dict]] = {n: {} for n in VARIANTES}
+    cribado: dict[str, dict[str, dict]] = {n: {} for n in variantes}
     with ProcessPoolExecutor(max_workers=procesos, initializer=fiab._init_worker) as pool:
         for nombre, semilla, res in pool.map(_correr_variante, tareas):
             cribado[nombre][str(semilla)] = res
@@ -251,7 +273,7 @@ def calcular(procesos: int = 8) -> dict:
     # Sensibilidad anual inyectando exclusivamente retencion_en_origen media por flujo + averías AGV 24h / flota-1.
     tareas_sens = []
     for caso_ref in ("pos_cercana_al7", "pos_cercana_al7_frontera"):
-        base_c = dict(VARIANTES[caso_ref])
+        base_c = dict(variantes[caso_ref])
         if caso_ref in retenciones_por_caso:
             tareas_sens.append(
                 (
