@@ -619,11 +619,11 @@ def _simular_cul01_6_enlaces_des(
         "soportes_2pz_por_bahia": dict(planta.ESTACIONES_CUL01),
         "conciliacion_flota_planta": {
             "ALM_5N_RETRACTIL": {"activos": 4, "standby": 1, "fisicos": 5},
-            "TALLER_AL_HORIZ": {"activos": 6, "standby": 1, "fisicos": 7},
-            "TALLER_FE_HORIZ": {"activos": 6, "standby": 1, "fisicos": 7},
+            "TALLER_AL_HORIZ": {"activos": 7, "standby": 1, "fisicos": 8},
+            "TALLER_FE_HORIZ": {"activos": 7, "standby": 1, "fisicos": 8},
             "TERMICO_OP80": {"activos": 1, "standby": 1, "fisicos": 2},
             "CUL01_CELDA_6_enlaces": {"activos": 6, "standby": 1, "fisicos": 7},
-            "total_planta": {"activos": 23, "standby": 5, "fisicos": 28},
+            "total_planta": {"activos": 25, "standby": 5, "fisicos": 30},
         },
         "escenarios": {
             "dedicado_6_enlaces_sin_baja": _correr_modo("dedicado", 0.0, False),
@@ -1647,7 +1647,14 @@ def _construir_especificaciones(
         ),
         SubflotaSpec(
             id="TALLER_AL_HORIZ",
-            activos=_activos_subflota("TALLER_AL_HORIZ", eq_al, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE),
+            # Suelo operativo de 7 activos fijado por el cribado anual DES con posiciones,
+            # aproximación vacía, frontera L-01 y recarga escalonada (cribado-agv-anual.json).
+            activos=max(
+                7,
+                _activos_subflota(
+                    "TALLER_AL_HORIZ", eq_al, OPORTUNIDAD_CARGA_BASE, DISPONIBILIDAD_TEC_BASE
+                ),
+            ),
             standby=1,
             carga_ciclo_eq=eq_al,
             viajes_anuales=v_al,
@@ -1824,6 +1831,11 @@ def _construir_sensibilidades(
                     alm_5n["alm_ent"]["carga_equivalente_pares"], carga_pct, disp, apilar_margenes=apilar_margenes
                 ) + _activos_por_formula(
                     alm_5n["alm_pt"]["carga_equivalente_pares"], carga_pct, disp, apilar_margenes=apilar_margenes
+                )
+            elif s.id == "TALLER_AL_HORIZ":
+                act = max(
+                    7,
+                    _activos_subflota(s.id, s.carga_ciclo_eq, carga_pct, disp, apilar_margenes=apilar_margenes),
                 )
             elif s.id == "CUL01_CELDA":
                 act = max(6, _activos_por_formula(s.carga_ciclo_eq, carga_pct, disp, apilar_margenes=apilar_margenes))

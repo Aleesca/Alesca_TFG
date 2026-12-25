@@ -452,15 +452,11 @@ def _correr(
             ),
         }
     ultima_salida_s = max(t[-1] for t in fines.values())
-    preventivas_pedidas = {
-        (p[0], p[1], p[2])
-        for p in opciones.get("paradas_fijadas", ())
-        if len(p) > 4 and p[4]
+    preventivo_fijado_s = {
+        rec: dur
+        for rec, dur in res.preventivo_fijado_por_recurso_s.items()
+        if dur > 0.0
     }
-    preventivo_fijado_s: dict[str, float] = {}
-    for rec, u, pedida, _fin, dur in res.paradas_hechas:
-        if (rec, u, pedida) in preventivas_pedidas:
-            preventivo_fijado_s[rec] = preventivo_fijado_s.get(rec, 0.0) + dur
     fin_vaciado_s = res.fin_vaciado_s
     resumen = {
         "regimen_pausas": "cobertura_continua",

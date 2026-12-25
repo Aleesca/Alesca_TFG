@@ -74,6 +74,10 @@ enum class Accion : uint8_t {
     SOLTAR_TECNICO,
     TERMINAR_ENSAYO,
     SALIR_DE_CUARENTENA,
+    TERMINAR_RECARGA_VEHICULO,
+    AVERIAR_VEHICULO,
+    SOLTAR_MANTENEDOR,
+    REPONER_VEHICULO,
 };
 
 // ``p1, p2, p3`` desempatan: ``(familia, pieza, paso)``, o ``(-1, -1, índice)`` en los hitos
@@ -218,11 +222,14 @@ struct Unidad {
     int token_sonda = 0;
     bool sonda_en_cola = false;
     int especialidad = -1, tecnico = -1;
+    double respaldo_ocupado_hasta = 0.0;  // Fin de la reparación anterior si aún no ha vuelto.
+    bool con_respaldo = false;            // Vuelve a producir antes de acabar la reparación.
     // Parada fijada en curso. No toca ``ttf_restante``: la máquina no se desgasta ni se renueva.
     struct Parada {
         double pedida, duracion;
     };
     bool en_parada = false;
+    bool parada_preventiva = false;
     double parada_pedida = 0.0;
     deque<Parada> paradas_en_espera;
     // Suboperación y segmento en curso cuando la fase depende de personal.
@@ -282,7 +289,9 @@ struct Recurso : Acumulados {
     Ley ley;
     double verificacion = 0.0, calentamiento = 0.0;
     double cuarentena_interrumpidos = NADA;  // Ausente si el ciclo cortado se retoma.
-    vector<int> registros;                   // Registros horarios que cuentan lo que espera aquí.
+    // Máquina de respaldo: lo que tarda en entrar desde la avería y la parte del flujo que cubre.
+    double cambio_respaldo = NADA, parte_respaldo = 0.0;
+    vector<int> registros;  // Registros horarios que cuentan lo que espera aquí.
     // Estado.
     vector<Amarre> amarres;
     int lotes_en_cola = 0;
@@ -298,6 +307,7 @@ struct Recurso : Acumulados {
     int pico_cola = 0;
     int fallos = 0, demoradas = 0;
     double bloqueo_ventana = 0.0, inactividad = 0.0, inactividad_sin_medio = 0.0;
+    double preventivo_fijado = 0.0;
 };
 
 struct Persona {
@@ -311,6 +321,8 @@ struct Grupo {
     int libres = 0;
     deque<int> peticiones;
     vector<Persona> personas;  // Se guarda el estado desde la primera asignación.
+    // Recurso que atiende cada persona mientras el grupo está completo; vacío si lo comparten.
+    vector<int> puestos;
     double caminata = 0.0;
     int pico_cola = -1;
 };
@@ -322,13 +334,49 @@ struct Nodo {
     int ocupacion_medida = 0, pico_medido = -1;
 };
 
+struct Vehiculo {
+    int nodo = 0;
+    double trabajo_recarga = 0.0;
+    bool ocupado = false;
+    bool en_recarga = false;
+    bool averiado = false;
+    double averia_pendiente = 0.0;
+    double espera_cargador_desde = 0.0;
+    bool disponible() const { return !ocupado && !en_recarga && !averiado; }
+};
+
 struct Flota {
     int medios = -1;  // Sin límite si es negativo.
     double umbral_recarga = NADA;
+    int cargadores = -1;  // Sin límite si es negativo.
+    bool con_posicion = false;
     int ocupados = 0;
+    int en_mision = 0;
+    int en_recarga_actual = 0;
+    int pico_recargas_simultaneas = 0;
     double uso = 0.0, desde = 0.0, trabajo_desde_recarga = 0.0;
     int recargas = 0;
     double tiempo_recarga = 0.0;
+    double espera_cargador = 0.0;
+    deque<int> cola_cargador;
+    double tiempo_cargado = 0.0;
+    double tiempo_devolucion_vacio = 0.0;
+    double tiempo_aproximacion_vacia = 0.0;
+    double tiempo_averia = 0.0;
+    vector<Vehiculo> vehiculos;
+    vector<vector<double>> t_vacio;  // ``[nodo_fisico_a][nodo_fisico_b]``.
+    vector<int> conteo_vacio;        // ``[a * n_fis + b]`` dentro de la ventana.
+    int disponibles() const {
+        if (!con_posicion) return medios < 0 ? 1 : std::max(0, medios - ocupados);
+        int n = 0;
+        for (const Vehiculo& v : vehiculos) n += v.disponible();
+        return n;
+    }
+};
+
+struct AveriaFlota {
+    int flota, vehiculo;
+    double inicio, duracion;
 };
 
 // Espera que acumula una cola según lo que le falta para salir.
@@ -343,6 +391,11 @@ struct Cola {
     double espera_max;  // Tras ella sale la carga incompleta; ausente si no hay límite.
     int tope_en_paso;   // Piezas desde que salen hacia este paso hasta que lo dejan; -1 sin límite.
     int registro = -1;
+    // Posición y devolución obligatoria de vacíos (usados si la flota tiene matriz de vacío).
+    int nodo_origen_fis = -1, nodo_destino_fis = -1, nodo_fin_vacio_fis = -1;
+    double devolucion_vacio = 0.0;
+    int pila_vacios = 0;
+    int viajes_totales = 0;
     // Estado.
     deque<EnLote> piezas;
     int en_viaje = 0;
@@ -354,6 +407,9 @@ struct Cola {
 
 struct Viaje {
     int cola;
+    int vehiculo = -1;
+    int nodo_final_fis = -1;
+    double trabajo_vehiculo = 0.0;
     vector<int> ids;
     bool cargado = false;  // Sus piezas aún no han llegado al final del tramo.
     int hitos = 0;         // Eventos que aún lo usan.
@@ -403,6 +459,7 @@ struct ParadaFijada {
 struct ParadaHecha {
     int unidad;
     double pedida, fin, duracion;
+    bool preventiva;
 };
 
 struct FalloExplicito {
@@ -525,13 +582,15 @@ private:
     void interrumpir_atencion(Unidad& u);
     void pedir_mantenimiento(Unidad& u);
     void iniciar_reparacion(Unidad& u);
+    double vuelta_con_respaldo(Unidad& u, double fin);
+    void soltar_mantenedor(int tecnico);
     void imputar_espera_mantenimiento(Unidad& u);
     void imputar_reparacion(Unidad& u, double duracion);
     bool imputar_averia_pieza(Unidad& u);
     void terminar_reparacion(Unidad& u, double duracion);
     void encadenar_parada(Unidad& u);
     void anotar_parada(Unidad& u, double duracion);
-    void activar_parada(Unidad& u, double pedida);
+    void activar_parada(Unidad& u, double pedida, bool preventiva = false);
     void parar(Unidad& u, double duracion);
     struct Preventivo {
         int unidad;
@@ -580,7 +639,7 @@ private:
     void encolar_tramo(int cola, int id);
     int abrir_viaje(int cola, int carga);
     double recargar(Flota& f, double trabajo);
-    void despachar(int cola, int carga);
+    void despachar(int cola, int carga, int vehiculo = -1);
     void despachar_cargas();
     void descargar_bloqueadas();
     void programar_viaje(double instante, Clase clase, Accion accion, int viaje);
@@ -588,6 +647,12 @@ private:
     void entregar_viaje(int viaje);
     void dejar_listo(int viaje);
     void retornar(int viaje);
+    void iniciar_recarga_vehiculo(int flota, int vehiculo);
+    void terminar_recarga_vehiculo(int flota, int vehiculo);
+    void programar_averias_flota();
+    void averiar_vehiculo(int flota, int vehiculo, double duracion);
+    void iniciar_averia_vehiculo(int flota, int vehiculo, double duracion);
+    void reponer_vehiculo(int flota, int vehiculo);
     void soltar_viaje(int viaje);
     int en_espera(int registro) const;
     void anotar_cola(int registro, int antes);
@@ -650,6 +715,9 @@ private:
     double ventana_inicio = 0.0, ventana_fin = INFINITO;
     bool ultima_carga_parcial = false;
     double duracion_recarga = 0.0;
+    double espera_max_despacho = NADA;
+    int n_nodos_fisicos = 0;
+    vector<AveriaFlota> averias_flota;
     double turno_s = 0.0, solape_s = 0.0;
     // La admisión para en ``pausa_inicio`` y la planta cierra en ``cierre_inicio``.
     double pausa_inicio = NADA, cierre_inicio = NADA, pausa_fin = NADA;

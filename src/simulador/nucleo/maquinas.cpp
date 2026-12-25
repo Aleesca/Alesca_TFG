@@ -59,6 +59,7 @@ void Motor::correr() {
         if (t <= horizonte) programar_hito(t, CORTE, Accion::CORTAR);
     if (horizonte < INFINITO) programar_hito(horizonte, HORIZONTE, Accion::ACABAR_HORIZONTE);
     programar_fallos();
+    if (con_manutencion) programar_averias_flota();
     for (size_t f = 0; f < familias.size(); ++f) programar_llegada(static_cast<int>(f), 0);
     while (!eventos.empty()) {
         if (++eventos_procesados > limite_eventos)
@@ -125,6 +126,10 @@ bool Motor::ejecutar(const Evento& e) {
             preventivo_ejecutado += duracion_bloque_preventivo;
             despachar_mantenedores();
             break;
+        case Accion::SOLTAR_MANTENEDOR:
+            soltar_mantenedor(e.a);
+            despachar_mantenedores();
+            break;
         case Accion::ABRIR: abrir(); break;
         case Accion::VENCER_ESPERA: vencer_espera(colas[e.a]); break;
         case Accion::ENTREGAR_MUESTRAS:
@@ -140,6 +145,9 @@ bool Motor::ejecutar(const Evento& e) {
         case Accion::SOLTAR_TECNICO: tecnico_ocupado = false; break;
         case Accion::TERMINAR_ENSAYO: terminar_ensayo(e.a, e.b); break;
         case Accion::SALIR_DE_CUARENTENA: salir_de_cuarentena(e.a); break;
+        case Accion::TERMINAR_RECARGA_VEHICULO: terminar_recarga_vehiculo(e.a, e.b); break;
+        case Accion::AVERIAR_VEHICULO: averiar_vehiculo(e.a, e.b, e.x); break;
+        case Accion::REPONER_VEHICULO: reponer_vehiculo(e.a, e.b); break;
     }
     return true;
 }

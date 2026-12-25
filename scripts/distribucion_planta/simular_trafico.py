@@ -133,12 +133,14 @@ class Red:
 
 
 def agv_taller(flujo):
-    """Si el flujo lo mueve un AGV de taller: los de la matriz y sus portapiezas vacíos."""
-    return flujo in des.FLUJOS_TALLER or flujo.startswith("VAC-")
+    """Si el flujo lo mueve un AGV de taller: matriz, portapiezas vacíos y aproximaciones vacías."""
+    return flujo in des.FLUJOS_TALLER or flujo.startswith(("VAC-", "APROX-"))
 
 
 def maniobras(flujo):
-    """Toma y depósito (s) del vehículo del flujo: los AGV de taller o el resto."""
+    """Toma y depósito (s) del vehículo del flujo: sin maniobra en aproximaciones vacías."""
+    if flujo.startswith("APROX-"):
+        return (0.0, 0.0)
     return (des.RECOGIDA_AGV_S, des.DEPOSITO_AGV_S) if agv_taller(flujo) else (MANIOBRA_S, MANIOBRA_S)
 
 
@@ -179,17 +181,18 @@ def flujos():
 
 
 def modo_tramo(pasillo, ancho_m, modo):
-    """libre | alterno | exclusivo según el ancho útil y el modo ensayado."""
+    """paralelo_2 | alterno | exclusivo según el ancho útil y el modo ensayado."""
     if pasillo is None:
         return "exclusivo"
     if modo == "paralelo" or ancho_m - BANDA_PEATONAL_M - ANCHO_DOS_VEHICULOS_M > 1e-9:
-        return "libre"
+        return "paralelo_2"
     return "alterno" if modo == "alterno" else "exclusivo"
 
 
 def conflicto(lista, a, b, d, tipo):
-    """Fin del último intervalo incompatible con [a, b] en sentido ``d``, o 0 si está libre."""
+    """Fin del intervalo incompatible con [a, b] en sentido ``d``, o 0 si está libre."""
     fin = 0.0
+    eventos = []
     for ia, ib, sentido in lista:
         solape = ia < b and ib > a
         if sentido == 0 or tipo == "exclusivo":
@@ -200,10 +203,26 @@ def conflicto(lista, a, b, d, tipo):
                 fin = max(fin, ib)
             elif sentido == d and abs(ia - a) < PASO_NODO_S:
                 fin = max(fin, ia + PASO_NODO_S)
+        elif tipo == "paralelo_2":
+            if sentido == d and abs(ia - a) < PASO_NODO_S:
+                fin = max(fin, ia + PASO_NODO_S)
+            if solape:
+                eventos.append((ia, 1))
+                eventos.append((ib, -1))
+    if eventos:
+        occ = 0
+        saturado = False
+        for t, delta in sorted(eventos):
+            occ += delta
+            if occ >= 2:
+                saturado = True
+            elif saturado:
+                fin = max(fin, t)
+                break
     return fin
 
 
-def ventanas_ruta(red, tramos, modo, flujo, velocidad=VELOCIDAD):
+def ventanas_ruta(red, tramos, modo, flujo, velocidad=VELOCIDAD, *, sin_maniobra=False):
     """Ventanas (recurso, tipo, sentido, desde, hasta) respecto a la salida y duración del ciclo con la toma.
 
     Cada tramo empieza y acaba parado: los AGV de taller arrancan y frenan con la aceleración de su ficha.
@@ -226,7 +245,7 @@ def ventanas_ruta(red, tramos, modo, flujo, velocidad=VELOCIDAD):
             # El giro de entrada al carril corta el troncal; el resto de la parada es dentro de OP-IN.
             items.append((("n", nodos[-1]), "exclusivo", 0, t, t + MANIOBRA_S))
         t += parada_s
-    return items, t + maniobras(flujo)[0]
+    return items, t + (0.0 if sin_maniobra else maniobras(flujo)[0])
 
 
 def llegadas(flujos_, semilla, apertura_h):
@@ -291,12 +310,16 @@ def tramos_cruce(red, rutas):
     }
 
 
-def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=True):
+def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=True, sin_maniobra=()):
     """Una réplica: colas de vehículo por subflota y reserva de ruta con espera en origen."""
     reservas = defaultdict(list)
     for tramo in tramos_cruce(red, rutas):
         reservas[("e", tramo)] += [(a, b, 0) for a, b in peatones]
-    ventanas = {fid: ventanas_ruta(red, tramos, modo, fid) for fid, tramos in rutas.items()}
+    sin_man = set(sin_maniobra)
+    ventanas = {
+        fid: ventanas_ruta(red, tramos, modo, fid, sin_maniobra=fid in sin_man)
+        for fid, tramos in rutas.items()
+    }
     ev = [(t, 1, fid) for t, fid in tabla]
     heapq.heapify(ev)
     colas = defaultdict(list)
@@ -317,7 +340,7 @@ def simular(red, rutas, grupos, tabla, activos, *, modo, peatones, prioridad=Tru
         while colas[sub] and libres[sub] > 0:
             _, ta, fid = heapq.heappop(colas[sub])
             items, ciclo = ventanas[fid]
-            recogida_s = maniobras(fid)[0]
+            recogida_s = 0.0 if fid in sin_man else maniobras(fid)[0]
             salida = t + recogida_s
             while True:
                 retraso = max(
@@ -349,8 +372,13 @@ def _p95(x):
 
 
 def resumir(replicas, grupos, activos):
-    """Media de réplicas por subflota y los mayores tiempos de retención por pasillo."""
-    salida = {"subflotas": {}, "ocupacion_pasillos_pct": {}, "flujos_mas_retenidos": {}}
+    """Media de réplicas por subflota, retención por flujo y los mayores tiempos de retención por pasillo."""
+    salida = {
+        "subflotas": {},
+        "ocupacion_pasillos_pct": {},
+        "flujos_mas_retenidos": {},
+        "retencion_en_origen_por_flujo": {},
+    }
     horizonte = HORIZONTE_H * 3600
     for sub in sorted(set(SUBFLOTA.values())):
         ids = [f for f, g in grupos.items() if SUBFLOTA[g] == sub]
@@ -386,6 +414,16 @@ def resumir(replicas, grupos, activos):
         }
         for f in mas
     }
+    for f in sorted(grupos):
+        ret = [x for r in replicas for x in r[1][f]]
+        n = len(ret)
+        salida["retencion_en_origen_por_flujo"][f] = {
+            "media_s": round(sum(ret) / n, 3) if n else 0.0,
+            "p95_s": round(_p95(ret), 2),
+            "max_s": round(max(ret, default=0.0), 2),
+            "misiones_por_replica": round(n / len(replicas)),
+            "misiones_retenidas_pct": round(100 * sum(x > 0 for x in ret) / n, 2) if n else 0.0,
+        }
     return salida
 
 
@@ -395,6 +433,15 @@ def rutas_de(red, lista, *, vacios=False, encadenar=False, velocidad=VELOCIDAD):
         for fid, _, o, d, _ in lista
         if not (encadenar and fid == ENCADENADO)
     }
+
+
+def rutas_vacio_extra(red, flujos_extra):
+    """Rutas de un solo sentido sin retorno ni maniobra para ``(fid, grupo, origen, destino, viajes)``."""
+    rutas = {}
+    for fid, _, origen, destino, _ in flujos_extra:
+        nodos = red.camino(origen, destino) if isinstance(origen, tuple) else red.ruta(origen, destino, fid)
+        rutas[fid] = [(nodos, 0.0)]
+    return rutas
 
 
 def carga_con_vacios(red, f, llenos=1.0):
@@ -459,10 +506,27 @@ def carga_con_vacios(red, f, llenos=1.0):
     return salida
 
 
-def escenario(red, f, *, modo, portapiezas=False, relevos=False, w03b=False, prioridad=True, vacios=False, encadenar=False):
+def escenario(
+    red,
+    f,
+    *,
+    modo,
+    portapiezas=False,
+    relevos=False,
+    w03b=False,
+    prioridad=True,
+    vacios=False,
+    encadenar=False,
+    flujos_extra=(),
+):
     lista = f["base"] + (f["portapiezas"] if portapiezas else []) + (f["w03b"] if w03b else [])
     activos = f["activos"]
     rutas = rutas_de(red, lista, vacios=vacios, encadenar=encadenar)
+    extra = [x for x in flujos_extra if x[4] > 0]
+    if extra:
+        rutas.update(rutas_vacio_extra(red, extra))
+        lista = lista + extra
+    sin_maniobra = {x[0] for x in extra}
     lista = [x for x in lista if x[0] in rutas]
     grupos = {fid: g for fid, g, *_ in lista}
     replicas = []
@@ -470,7 +534,17 @@ def escenario(red, f, *, modo, portapiezas=False, relevos=False, w03b=False, pri
         tabla = llegadas(lista, semilla, f["apertura_h"])
         peatones = ventanas_peatonales(red, semilla) if relevos else []
         replicas.append(
-            simular(red, rutas, grupos, sorted(tabla), activos, modo=modo, peatones=peatones, prioridad=prioridad)
+            simular(
+                red,
+                rutas,
+                grupos,
+                sorted(tabla),
+                activos,
+                modo=modo,
+                peatones=peatones,
+                prioridad=prioridad,
+                sin_maniobra=sin_maniobra,
+            )
         )
     return resumir(replicas, grupos, activos)
 

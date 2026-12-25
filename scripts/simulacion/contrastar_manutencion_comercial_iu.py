@@ -6,7 +6,7 @@ import argparse
 import copy
 import math
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict, replace
+from dataclasses import asdict, fields, replace
 from itertools import pairwise
 from pathlib import Path
 
@@ -337,15 +337,22 @@ def _parametros_layout(
                 else:
                     marcha_s = marcha_agv_s
                     recogida, deposito = RECOGIDA_AGV_S, DEPOSITO_AGV_S
-                ida, retorno = marcha_s(dist_ida), marcha_s(dist_ret)
+                ida, retorno_puro = marcha_s(dist_ida), marcha_s(dist_ret)
+                retorno = retorno_puro
+                devolucion_vacio = 0.0
+                pila_vacios = 0
                 if vacio := CIRCUITOS.get(identificador):
-                    con_vacio = recogida + marcha_s(distancia(destino, vacio)) + deposito
+                    devolucion_vacio = (
+                        recogida + marcha_s(distancia(destino, vacio)) + deposito
+                    )
                     if vacio == op_in.OP_IN:
-                        con_vacio += 2 * marcha_s(op_in.entrada_media_carril_m())
+                        devolucion_vacio += 2 * marcha_s(op_in.entrada_media_carril_m())
+                    con_vacio = devolucion_vacio
                     if vacio != origen:
                         con_vacio += marcha_s(distancia(vacio, origen))
+                    pila_vacios = PILA_VACIOS[portapiezas]
                     # Media por viaje: los vacíos se apilan y vuelven en uno de cada tantos.
-                    retorno += (con_vacio - retorno) / PILA_VACIOS[portapiezas]
+                    retorno += (con_vacio - retorno) / pila_vacios
                 demanda[grupo] += (ida + retorno + recogida + deposito) / (carga * intervalo)
                 cadena.append(
                     {
@@ -358,6 +365,10 @@ def _parametros_layout(
                         "distancia_ida_m": round(dist_ida, 2),
                         "ida_s": ida,
                         "retorno_s": retorno,
+                        "retorno_puro_s": retorno_puro,
+                        "devolucion_vacio_s": devolucion_vacio,
+                        "pila_vacios": pila_vacios,
+                        "nodo_fin_vacio": vacio,
                         "recogida_s": recogida,
                         "deposito_s": deposito,
                     }
@@ -536,10 +547,11 @@ def _ejecutar_ensayo(argumentos: tuple) -> tuple[str, dict]:
             }
         return fines, resumen
 
+    campos_tramo = {f.name for f in fields(Tramo)}
     cadenas = {
         clave: tuple(
             Tramo(
-                **{k: v for k, v in tramo.items() if k != "distancia_ida_m"}
+                **{k: v for k, v in tramo.items() if k in campos_tramo}
             )
             for tramo in cadena
         )

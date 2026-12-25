@@ -12,8 +12,9 @@ import hashlib
 import math
 import re
 from collections import defaultdict
-from dataclasses import replace
+from dataclasses import fields, replace
 from datetime import date
+from functools import cache
 
 import almacen_datos as datos
 import distribucion_elegida
@@ -48,6 +49,20 @@ SUBFLOTAS = {
     "termico": "TERMICO_OP80",
     "CUL01_CELDA": "CUL01_CELDA",
 }
+
+RECUENTO = "data/fabricacion/resultados/recuento-puestos.json"
+# Tras una avería, consigna para que produzca la máquina de respaldo ya preparada: diagnóstico,
+# calentamiento y primera pieza en ``OP-20-RES``, o montaje de la cuna de tapa en ``CUL-03``.
+CAMBIO_RESPALDO_S = 3600.0
+# Mínimo exigido por máquina. Con él se calcula lo que le sobra a ``CUL-03`` para lavar tapa.
+DISPONIBILIDAD_MINIMA = 0.98
+# Reglaje de CUL-03. Pasar a la cuna de tapa coincide con uno ya contado; volver a la de culata, no.
+CAMBIO_CUNA_H = 600 / 3600
+# Culatas que caben ante CUL-03 mientras una cámara lava tapas.
+COLA_CUL03 = 12
+
+# Cargadores de las subflotas de taller; las demás tienen uno y su recarga no lo satura.
+CARGADORES = {"Al": 2, "Fe": 2}
 
 # Centros de CUL-01 por estación.
 ESTACIONES_CUL01 = {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
@@ -153,8 +168,8 @@ PUERTAS = (
     ("CIG", 10, 9, 0.0, False),
 )
 CUARENTENA_S = 1800.0
-# Cola de cada familia en ALM-ENT, con máximo horario.
-COLAS_ALM_ENT = {(f, 0, 0): None for f in ("CUL", "TAP", "CIG")}
+# Cola de cada familia en ALM-ENT, con máximo horario (tramo 1 tras la frontera OP-IN).
+COLAS_ALM_ENT = {(f, 0, 1): None for f in ("CUL", "TAP", "CIG")}
 
 
 def rutas_dedicadas(caso: dict) -> dict[str, tuple]:
@@ -219,6 +234,13 @@ def entradas(
     retencion_q_tap_bastidores=None,
     cola_max_extra=None,
     agrupacion_traslado_lab=4,
+    modelo_agv_posiciones=True,
+    despacho_agv="cercana",
+    espera_max_despacho_s=1800.0,
+    incluir_frontera_op_in=True,
+    flota_extra=None,
+    recarga_agv_pct=None,
+    retencion_trafico_por_flujo_s=None,
     **opciones_motor,
 ):
     """Rutas, parque, intervalo entre entradas y opciones del motor.
@@ -255,13 +277,23 @@ def entradas(
     grupos.update(zonas or {})
 
     manut = datos.load(CONTRASTE_MANUT, pointer=f"/layouts/{distribucion_elegida.identificador()}")
+    campos_tramo = {f.name for f in fields(Tramo)}
+    ret_flujo = retencion_trafico_por_flujo_s or {}
     cadenas = {}
+    id_od_por_tramo: dict[tuple[str, int, int], str] = {}
     for clave, cadena in manut["cadenas"].items():
         familia, paso = clave.split("/")
-        cadenas[familia, int(paso)] = tuple(
-            Tramo(**{k: v for k, v in t.items() if k not in {"id_od", "distancia_ida_m"}})
-            for t in cadena
-        )
+        paso_i = int(paso)
+        tramos_paso = []
+        for idx, t in enumerate(cadena):
+            fid = t.get("id_od")
+            if fid is not None:
+                id_od_por_tramo[familia, paso_i, idx] = fid
+            args = {k: v for k, v in t.items() if k in campos_tramo}
+            if fid and fid in ret_flujo:
+                args["ida_s"] = float(args["ida_s"]) + float(ret_flujo[fid])
+            tramos_paso.append(Tramo(**args))
+        cadenas[familia, paso_i] = tuple(tramos_paso)
     # Lo bruto y lo rectificado no comparten sitio ante los centros de OP-60 y OP-110.
     for paso, operacion in ((3, "OP-60"), (4, "OP-60"), (8, "OP-110"), (9, "OP-110")):
         cadenas["CIG", paso] = tuple(
@@ -274,8 +306,17 @@ def entradas(
         )
     termico, *resto = cadenas["CIG", 6]
     cadenas["CIG", 6] = (replace(termico, espera_destino_s=ENFRIAMIENTO_BASE_S), *resto)
+    colas_horarias = dict(COLAS_ALM_ENT)
+    if incluir_frontera_op_in:
+        fronteras = _tramos_frontera_op_in(ret_flujo)
+        for fam in ("CUL", "TAP", "CIG"):
+            cadenas[fam, 0] = (fronteras[fam], *cadenas[fam, 0])
+    else:
+        colas_horarias = {(fam, 0, 0): val for (fam, _, _), val in colas_horarias.items()}
     plazas = dict(manut["ensayos"]["base"]["capacidad_piezas"])
     flota = flota_adoptada()
+    for grupo, delta in (flota_extra or {}).items():
+        flota[grupo] = flota.get(grupo, 0) + int(delta)
     _enlazar_cul01(
         cadenas,
         plazas,
@@ -285,6 +326,30 @@ def entradas(
         completos=enlaces_cul01_completos,
         pool=enlaces_cul01_completos and flota_cul01_pool,
     )
+    opciones_agv: dict = {}
+    if modelo_agv_posiciones:
+        if despacho_agv == "zonificada_al":
+            al_total = flota.pop("Al")
+            al_cul = al_total // 2
+            al_tap = al_total - al_cul
+            flota["Al_CUL"] = al_cul
+            flota["Al_TAP"] = al_tap
+            for (fam, paso_i), cadena in list(cadenas.items()):
+                if fam in ("CUL", "TAP"):
+                    sub = "Al_CUL" if fam == "CUL" else "Al_TAP"
+                    cadenas[fam, paso_i] = tuple(
+                        replace(t, grupo=sub) if t.grupo == "Al" else t for t in cadena
+                    )
+        grupos_pos = tuple(g for g in ("Al", "Al_CUL", "Al_TAP", "Fe") if g in flota)
+        opciones_agv["matriz_vacio_flota_s"] = _matrices_vacio_agv(grupos_pos)
+        if espera_max_despacho_s is not None:
+            opciones_agv["espera_max_despacho_s"] = float(espera_max_despacho_s)
+        pct = 0.10 if recarga_agv_pct is None else float(recarga_agv_pct)
+        if pct > 0.0:
+            opciones_agv["recarga_flota_pct"] = {g: pct for g in flota}
+            opciones_agv["cargadores_flota"] = {g: n for g, n in CARGADORES.items() if g in flota}
+    elif recarga_agv_pct:
+        opciones_agv["recarga_flota_pct"] = {g: float(recarga_agv_pct) for g in flota}
     # Buffers finitos de la línea de culata. Los soportes van por máquina.
     plazas.update(
         {
@@ -335,12 +400,21 @@ def entradas(
         for r in recursos
     }
 
+    dotacion = dict(diseno.DOTACION if dotacion is None else dotacion)
+    # Con más o menos personas que máquinas, la zona se atiende en común.
+    puestos_fijos = {
+        g: recursos
+        for g in diseno.ZONAS_PUESTO_FIJO
+        if len(recursos := tuple(r for r in parque if grupos[r] == g)) == dotacion.get(g)
+    }
+
     return (
         rutas,
         parque,
         3600.0 / (diseno.CADENCIA if cadencia is None else cadencia),
         {
-            "dotacion": dict(diseno.DOTACION if dotacion is None else dotacion),
+            "dotacion": dotacion,
+            "puestos_fijos": puestos_fijos,
             "fases": fases,
             "grupo_por_recurso": grupos,
             "desplazamientos": recorridos_enteros() if desplazamientos is None else desplazamientos,
@@ -348,7 +422,7 @@ def entradas(
             "flota": flota,
             "plazas": plazas,
             "cola_max": {**COLA_MAX, **(cola_max_extra or {})},
-            "colas_horarias": COLAS_ALM_ENT,
+            "colas_horarias": colas_horarias,
             "tope_en_paso": {(f, 0): LLAMADAS_A_RECEPCION for f in rutas},
             "campanas": CAMPANAS,
             "espera_carga_max_s": {("CIG", 5): ESPERA_CESTA_S},
@@ -357,6 +431,7 @@ def entradas(
             "verificacion_s": verificacion,
             "calentamiento_s": {r: CALENTAMIENTO_S for rs in CON_HUSILLO.values() for r in rs},
             "cuarentena_interrumpidos_s": dict.fromkeys(CICLO_NO_REANUDABLE, CUARENTENA_S),
+            "respaldos": respaldos(parque),
             "auditorias": auditorias,
             "retencion_max": {
                 **RETENCION_MAX_BASE,
@@ -383,9 +458,117 @@ def entradas(
                 for f, d, r, extra, lote in PUERTAS
                 if retrabajo
             ),
+            **opciones_agv,
             **opciones_motor,
         },
     )
+
+
+def lavado_tapa_en_cul03(disponibilidad=None):
+    """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata.
+
+    Una cámara alterna las dos cunas: lava tapas hasta que se llena la cola de culatas y vuelve.
+    """
+    recuento = datos.load(RECUENTO)
+    puestos = {p["recurso"]: p for p in recuento["puestos"]}
+    culata, tapa = puestos["lavadora_culata"], puestos["lavadora_tapa"]
+    if disponibilidad is None:
+        disponibilidad = recuento["disponibilidad_tecnica_maquina_vdi3423"]
+    aspersion_s = datos.load("data/fabricacion/soluciones-procesos-posteriores.json", pointer="/lavado/culata/tiempos_s")[
+        "asperjado"
+    ]
+    balance_tapa = datos.load("data/fabricacion/resultados/balance-tapa.json")
+    lavado_s = next(
+        o["desglose_s"]["lavado"]
+        for o in balance_tapa["operaciones_finales_hipotesis"]
+        if o["recurso"] == "lavadora_tapa"
+    )
+    # Las demás fases duran lo mismo en las dos lavadoras.
+    tapa_s = (
+        tapa["residencia_equivalente_s_pieza"]
+        + (aspersion_s - lavado_s) / balance_tapa["respaldo_cul03_hipotesis"]["piezas_lote"]
+    )
+    culatas_h_camara = 3600 * disponibilidad / culata["residencia_equivalente_s_pieza"]
+    camaras = culata["unidades_validadas_des"]
+    bloque_h = COLA_CUL03 / (diseno.CADENCIA - (camaras - 1) * culatas_h_camara)
+    sobrantes = camaras * disponibilidad - diseno.CADENCIA * culata["residencia_equivalente_s_pieza"] / 3600
+    necesarias = diseno.CADENCIA * tapa_s / 3600
+    return min(1.0, sobrantes * (1 - CAMBIO_CUNA_H / bloque_h) / necesarias)
+
+
+def respaldos(parque, cambio_s=CAMBIO_RESPALDO_S) -> dict[str, tuple[float, float]]:
+    """Máquinas únicas con respaldo: lo que tarda en entrar y la parte del flujo que cubre."""
+    partes = {
+        "torno_pistas_OP20": 1.0,
+        "lavadora_tapa": lavado_tapa_en_cul03(DISPONIBILIDAD_MINIMA),
+    }
+    return {r: (cambio_s, parte) for r, parte in partes.items() if parque.get(r) == 1}
+
+
+@cache
+def _distancia_grafo_comercial():
+    """Función de distancia sobre el grafo ortogonal del layout comercial elegido."""
+    from calcular_encaje_espacial_iu import build_aisle_graph_and_distances
+
+    layout = distribucion_elegida.cargar()["layout"]
+    return build_aisle_graph_and_distances(layout)["distancia_fn"]
+
+
+@cache
+def _matrices_vacio_agv(grupos: tuple[str, ...]) -> dict[str, dict[tuple[str, str], float]]:
+    """Matrices OD de aproximación vacía ``t_vacio(a, b)`` para las subflotas de nave Al y Fe."""
+    from contrastar_manutencion_comercial_iu import marcha_agv_s
+    import replantear_op_in as op_in
+
+    dist_fn = _distancia_grafo_comercial()
+    nodos_al = (
+        op_in.OP_IN, "ALM-ENT", "REC-AL", "CUL-01-BRUTO", "CUL-01-CIERRES",
+        "WIP-CUL-1", "CUL-02", "CUL-03", "CUL-04",
+        "TAP-01", "WIP-TAP-1", "TAP-02", "TAP-03", "TAP-04", "ALM-PT",
+    )
+    nodos_fe = (
+        op_in.OP_IN, "ALM-ENT", "OP-10", "WIP-CIG-1", "OP-20", "OP-30-50",
+        "OP-60-110", "OP-70", "WIP-CIG-2A", "WIP-CIG-2B",
+        "OP-90", "OP-100", "OP-120", "WIP-CIG-3", "OP-130", "OP-140", "ALM-PT",
+    )
+
+    def construir(nodos: tuple[str, ...]) -> dict[tuple[str, str], float]:
+        matriz: dict[tuple[str, str], float] = {}
+        for a in nodos:
+            for b in nodos:
+                if a == b:
+                    matriz[a, b] = 0.0
+                else:
+                    d = float(dist_fn(a, b))
+                    matriz[a, b] = marcha_agv_s(d) if d > 0.0 else 0.0
+        return matriz
+
+    m_al = construir(nodos_al)
+    m_fe = construir(nodos_fe)
+    return {g: (m_fe if g == "Fe" else m_al) for g in grupos}
+
+
+def _tramos_frontera_op_in(ret_flujo: dict[str, float]) -> dict[str, Tramo]:
+    """Misiones de frontera L-01 (Al) y L-03A (Fe) desde OP-IN hasta ALM-ENT."""
+    from contrastar_manutencion_comercial_iu import (
+        DEPOSITO_AGV_S,
+        RECOGIDA_AGV_S,
+        marcha_agv_s,
+    )
+    import replantear_op_in as op_in
+
+    dist_fn = _distancia_grafo_comercial()
+    entrada_llenos_s = 2.0 * marcha_agv_s(op_in.entrada_media_llenos_m())
+    # L-01 (OP-IN -> REC-AL en matriz) y L-03A (OP-IN -> OP-10 en matriz) recorren TRUNK-DIV-W.
+    d_l01 = float(dist_fn(op_in.OP_IN, "REC-AL"))
+    d_l03a = float(dist_fn(op_in.OP_IN, "OP-10"))
+    ida_l01 = marcha_agv_s(d_l01) + entrada_llenos_s + float(ret_flujo.get("L-01", 0.0))
+    ida_l03a = marcha_agv_s(d_l03a) + entrada_llenos_s + float(ret_flujo.get("L-03A", 0.0))
+    return {
+        "CUL": Tramo(op_in.OP_IN, "ALM-ENT", "Al", 12, ida_l01, marcha_agv_s(d_l01), RECOGIDA_AGV_S, DEPOSITO_AGV_S),
+        "TAP": Tramo(op_in.OP_IN, "ALM-ENT", "Al", 12, ida_l01, marcha_agv_s(d_l01), RECOGIDA_AGV_S, DEPOSITO_AGV_S),
+        "CIG": Tramo(op_in.OP_IN, "ALM-ENT", "Fe", 12, ida_l03a, marcha_agv_s(d_l03a), RECOGIDA_AGV_S, DEPOSITO_AGV_S),
+    }
 
 
 def aperturas() -> tuple[float, ...]:

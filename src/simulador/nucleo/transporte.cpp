@@ -79,7 +79,7 @@ void Motor::clasificar() {
         int falta = AGRUPACION;
         if (carga) {
             const Flota& f = flotas[q.flota];
-            const bool sin_medio = f.medios >= 0 && f.ocupados >= f.medios;
+            const bool sin_medio = f.disponibles() == 0;
             const bool sin_destino = !destino_admite(q, carga);
             falta = sin_medio ? (sin_destino ? SIN_NADA : SIN_MEDIO)
                               : (sin_destino ? SIN_DESTINO : NINGUNA);
@@ -178,13 +178,16 @@ bool Motor::admite_recurso(int familia, int paso, int cantidad) const {
     return cantidad <= r.cola_max - esperando - a.en_vuelo;
 }
 
-// Indica si el paso admite más piezas sin pasar de su tope. Cuenta las que viajan hacia él y las
-// que esperan al vehículo junto a su salida.
+// Indica si el paso admite más piezas sin pasar de su tope. Cuenta las que viajan en el tramo
+// final hacia él y las que esperan al vehículo junto a su salida.
 bool Motor::respeta_tope(int familia, int paso, int cantidad) const {
     const vector<Paso>& ruta = familias[familia].ruta;
     const Paso& p = ruta[paso];
-    if (p.cola < 0 || colas[p.cola].tope_en_paso < 0) return true;
-    const Cola& entrada = colas[p.cola];
+    if (p.cola < 0) return true;
+    int c = p.cola;
+    while (!colas[c].final) ++c;
+    const Cola& entrada = colas[c];
+    if (entrada.tope_en_paso < 0) return true;
     const int salida = ruta[paso + 1].cola;
     const int en_paso = entrada.en_viaje + p.entradas - p.salidas +
                         (salida < 0 ? 0 : static_cast<int>(colas[salida].piezas.size()));
@@ -192,7 +195,8 @@ bool Motor::respeta_tope(int familia, int paso, int cantidad) const {
 }
 
 bool Motor::destino_admite(const Cola& q, int cantidad) const {
-    return respeta_tope(q.familia, q.paso, cantidad) && cabe_en_nodo(q.destino, cantidad) &&
+    return (!q.final || respeta_tope(q.familia, q.paso, cantidad)) &&
+           cabe_en_nodo(q.destino, cantidad) &&
            (!q.final || q.recurso < 0 || admite_recurso(q.familia, q.paso, cantidad));
 }
 
@@ -288,7 +292,7 @@ double Motor::recargar(Flota& f, double trabajo) {
 }
 
 // Reserva destino y medio, y programa recogida, entrega y retorno vacío del viaje.
-void Motor::despachar(int cola, int carga) {
+void Motor::despachar(int cola, int carga, int vehiculo) {
     Cola& q = colas[cola];
     const int antes = en_espera(q.registro);
     por_clasificar = true;
@@ -306,12 +310,42 @@ void Motor::despachar(int cola, int carga) {
     Flota& f = flotas[q.flota];
     cambiar_ocupados(f, 1);
     if (ventana_inicio <= ahora && ahora < ventana_fin) ++q.viajes;
-    const double recarga = recargar(f, q.recogida + q.ida + q.deposito + q.retorno);
-    const double recogida = ahora + q.recogida;
+    if (!f.con_posicion) {
+        const double recarga = recargar(f, q.recogida + q.ida + q.deposito + q.retorno);
+        const double recogida = ahora + q.recogida;
+        const double llegada = recogida + q.ida + q.deposito;
+        const double fin_mision = llegada + q.retorno;
+        f.tiempo_cargado += en_ventana(ahora, llegada);
+        f.tiempo_aproximacion_vacia += en_ventana(llegada, fin_mision);
+        programar_viaje(recogida, FIN, Accion::RECOGER, viaje);
+        programar_viaje(llegada, FIN, Accion::ENTREGAR, viaje);
+        programar_viaje(fin_mision + recarga, FIN, Accion::RETORNAR, viaje);
+        anotar_cola(q.registro, antes);
+        return;
+    }
+    Vehiculo& veh = f.vehiculos[vehiculo];
+    veh.ocupado = true;
+    ++f.en_mision;
+    const double t_aprox = f.t_vacio[veh.nodo][q.nodo_origen_fis];
+    if (ventana_inicio <= ahora && ahora < ventana_fin && t_aprox > 0.0)
+        ++f.conteo_vacio[static_cast<size_t>(veh.nodo) * n_nodos_fisicos + q.nodo_origen_fis];
+    ++q.viajes_totales;
+    const bool hace_vacio = q.pila_vacios > 0 && (q.viajes_totales % q.pila_vacios == 0);
+    const double t_dev = hace_vacio ? q.devolucion_vacio : 0.0;
+    const int nodo_final = hace_vacio ? q.nodo_fin_vacio_fis : q.nodo_destino_fis;
+    const double recogida = ahora + t_aprox + q.recogida;
     const double llegada = recogida + q.ida + q.deposito;
+    const double fin_mision = llegada + t_dev;
+    f.tiempo_aproximacion_vacia += en_ventana(ahora, ahora + t_aprox);
+    f.tiempo_cargado += en_ventana(ahora + t_aprox, llegada);
+    f.tiempo_devolucion_vacio += en_ventana(llegada, fin_mision);
+    Viaje& v = viajes[viaje];
+    v.vehiculo = vehiculo;
+    v.nodo_final_fis = nodo_final;
+    v.trabajo_vehiculo = t_aprox + q.recogida + q.ida + q.deposito + t_dev;
     programar_viaje(recogida, FIN, Accion::RECOGER, viaje);
     programar_viaje(llegada, FIN, Accion::ENTREGAR, viaje);
-    programar_viaje(llegada + q.retorno + recarga, FIN, Accion::RETORNAR, viaje);
+    programar_viaje(fin_mision, FIN, Accion::RETORNAR, viaje);
     anotar_cola(q.registro, antes);
 }
 
@@ -373,9 +407,103 @@ void Motor::dejar_listo(int viaje) {
 }
 
 void Motor::retornar(int viaje) {
-    por_clasificar = true;
-    cambiar_ocupados(flotas[colas[viajes[viaje].cola].flota], -1);
+    Viaje& v = viajes[viaje];
+    const int flota_id = colas[v.cola].flota;
+    Flota& f = flotas[flota_id];
+    if (!f.con_posicion) {
+        por_clasificar = true;
+        cambiar_ocupados(f, -1);
+        soltar_viaje(viaje);
+        return;
+    }
+    const int vid = v.vehiculo;
+    Vehiculo& veh = f.vehiculos[vid];
+    veh.nodo = v.nodo_final_fis;
+    veh.ocupado = false;
+    --f.en_mision;
+    veh.trabajo_recarga += v.trabajo_vehiculo;
     soltar_viaje(viaje);
+    if (veh.averia_pendiente > 0.0) {
+        const double dur = veh.averia_pendiente;
+        veh.averia_pendiente = 0.0;
+        cambiar_ocupados(f, -1);
+        iniciar_averia_vehiculo(flota_id, vid, dur);
+        return;
+    }
+    if (hay(f.umbral_recarga) && veh.trabajo_recarga >= f.umbral_recarga) {
+        veh.trabajo_recarga -= f.umbral_recarga;
+        veh.en_recarga = true;
+        veh.espera_cargador_desde = ahora;
+        if (f.cargadores >= 0 && f.en_recarga_actual >= f.cargadores)
+            f.cola_cargador.push_back(vid);
+        else
+            iniciar_recarga_vehiculo(flota_id, vid);
+        return;
+    }
+    por_clasificar = true;
+    cambiar_ocupados(f, -1);
+}
+
+void Motor::iniciar_recarga_vehiculo(int flota_id, int vid) {
+    Flota& f = flotas[flota_id];
+    f.espera_cargador += en_ventana(f.vehiculos[vid].espera_cargador_desde, ahora);
+    ++f.en_recarga_actual;
+    f.pico_recargas_simultaneas = std::max(f.pico_recargas_simultaneas, f.en_recarga_actual);
+    ++f.recargas;
+    f.tiempo_recarga += en_ventana(ahora, ahora + duracion_recarga);
+    programar_hito(ahora + duracion_recarga, FIN, Accion::TERMINAR_RECARGA_VEHICULO, vid, flota_id,
+                   vid);
+}
+
+void Motor::terminar_recarga_vehiculo(int flota_id, int vid) {
+    Flota& f = flotas[flota_id];
+    Vehiculo& veh = f.vehiculos[vid];
+    veh.en_recarga = false;
+    --f.en_recarga_actual;
+    if (!f.cola_cargador.empty()) {
+        const int siguiente = f.cola_cargador.front();
+        f.cola_cargador.pop_front();
+        iniciar_recarga_vehiculo(flota_id, siguiente);
+    }
+    cambiar_ocupados(f, -1);
+    if (veh.averia_pendiente > 0.0) {
+        const double dur = veh.averia_pendiente;
+        veh.averia_pendiente = 0.0;
+        iniciar_averia_vehiculo(flota_id, vid, dur);
+        return;
+    }
+    por_clasificar = true;
+}
+
+void Motor::programar_averias_flota() {
+    for (size_t i = 0; i < averias_flota.size(); ++i) {
+        const AveriaFlota& af = averias_flota[i];
+        if (af.inicio < horizonte)
+            programar_hito(af.inicio, CIERRE, Accion::AVERIAR_VEHICULO, static_cast<int>(i),
+                           af.flota, af.vehiculo, 0, af.duracion);
+    }
+}
+
+void Motor::averiar_vehiculo(int flota_id, int vid, double duracion) {
+    Vehiculo& veh = flotas[flota_id].vehiculos[vid];
+    if (veh.disponible())
+        iniciar_averia_vehiculo(flota_id, vid, duracion);
+    else
+        veh.averia_pendiente += duracion;
+}
+
+void Motor::iniciar_averia_vehiculo(int flota_id, int vid, double duracion) {
+    Flota& f = flotas[flota_id];
+    Vehiculo& veh = f.vehiculos[vid];
+    veh.averiado = true;
+    f.tiempo_averia += en_ventana(ahora, ahora + duracion);
+    por_clasificar = true;
+    programar_hito(ahora + duracion, APERTURA, Accion::REPONER_VEHICULO, vid, flota_id, vid);
+}
+
+void Motor::reponer_vehiculo(int flota_id, int vid) {
+    flotas[flota_id].vehiculos[vid].averiado = false;
+    por_clasificar = true;
 }
 
 // Descarga máquinas bloqueadas y despacha cargas hasta que ninguna pueda salir.
@@ -385,17 +513,66 @@ void Motor::despachar_cargas() {
         if (familias_completas) cerrar_lotes_parciales();
         descargar_bloqueadas();
         clasificar();
-        // Sale antes la carga cuya última pieza lleva más tiempo en cola.
-        const Situacion* elegida = nullptr;
         auto turno = [&](const Situacion& s) {
             const Cola& q = colas[s.cola];
             return std::tuple(q.piezas[s.carga - 1].desde, familias[q.familia].rango_nombre, q.paso,
                               q.indice);
         };
-        for (const Situacion& s : situaciones)
-            if (s.falta == NINGUNA && (!elegida || turno(s) < turno(*elegida))) elegida = &s;
-        if (elegida)
-            despachar(elegida->cola, elegida->carga);
+        // Flotas sin posición conservan bit a bit la regla de carga más antigua.
+        const Situacion* elegida_fija = nullptr;
+        for (const Situacion& s : situaciones) {
+            if (s.falta != NINGUNA || flotas[colas[s.cola].flota].con_posicion) continue;
+            if (!elegida_fija || turno(s) < turno(*elegida_fija)) elegida_fija = &s;
+        }
+        if (elegida_fija) {
+            despachar(elegida_fija->cola, elegida_fija->carga);
+            continue;
+        }
+        // Flotas con posición: empareja carga y vehículo libre por aproximación más corta, con
+        // salvaguarda de antigüedad máxima para evitar inanición.
+        const Situacion* elegida_pos = nullptr;
+        int mejor_vehiculo = -1;
+        bool mejor_urgente = false;
+        double mejor_aprox = INFINITO;
+        for (const Situacion& s : situaciones) {
+            if (s.falta != NINGUNA) continue;
+            const Cola& q = colas[s.cola];
+            const Flota& f = flotas[q.flota];
+            if (!f.con_posicion) continue;
+            int cand_veh = -1;
+            double cand_aprox = INFINITO;
+            for (int vid = 0; vid < f.medios; ++vid) {
+                const Vehiculo& veh = f.vehiculos[vid];
+                if (!veh.disponible()) continue;
+                const double aprox = f.t_vacio[veh.nodo][q.nodo_origen_fis];
+                if (cand_veh < 0 || aprox < cand_aprox) {
+                    cand_veh = vid;
+                    cand_aprox = aprox;
+                }
+            }
+            if (cand_veh < 0) continue;
+            const double edad = ahora - q.piezas[s.carga - 1].desde;
+            const bool urgente = hay(espera_max_despacho) && edad >= espera_max_despacho;
+            bool mejora = !elegida_pos;
+            if (!mejora) {
+                if (urgente != mejor_urgente)
+                    mejora = urgente;
+                else if (urgente)
+                    mejora = std::tuple(turno(s), cand_aprox, cand_veh) <
+                             std::tuple(turno(*elegida_pos), mejor_aprox, mejor_vehiculo);
+                else
+                    mejora = std::tuple(cand_aprox, turno(s), cand_veh) <
+                             std::tuple(mejor_aprox, turno(*elegida_pos), mejor_vehiculo);
+            }
+            if (mejora) {
+                elegida_pos = &s;
+                mejor_vehiculo = cand_veh;
+                mejor_urgente = urgente;
+                mejor_aprox = cand_aprox;
+            }
+        }
+        if (elegida_pos)
+            despachar(elegida_pos->cola, elegida_pos->carga, mejor_vehiculo);
         else if (!por_clasificar)
             fijar_esperas();
     }

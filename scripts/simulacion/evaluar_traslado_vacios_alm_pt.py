@@ -18,6 +18,7 @@ import comprobar_reposicion as repo
 import ensayar_personal_ciguenal as personal
 import ensayar_prueba_conjunta as conjunta
 import servicio_manutencion as servicio
+from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/traslado-vacios-alm-pt.json"
 COSTES = "results/costes/costes-preformas-v300000.json"
@@ -277,25 +278,114 @@ def ajustar_por_familia(pool, tareas, necesarios):
 
 
 def trayectorias():
-    """Años ya guardados del reparto elegido con la disponibilidad base y las semillas críticas, por semilla."""
-    return {
+    """Años guardados del reparto elegido (base, semillas críticas) y la semilla de cola máxima."""
+    casos = {
         str(c["caso"]["semilla"]): c
         for c in datos.load(conjunta.DESTINO, pointer="/casos").values()
         if c["caso"].get("emergencia") is None
-        and tuple(c["caso"]["zonas"]) == conjunta.personal.ELEGIDO and c["caso"]["a_t"] == conjunta.BASE
+        and tuple(c["caso"]["zonas"]) == conjunta.personal.ELEGIDO
+        and c["caso"]["a_t"] == conjunta.BASE
+    }
+    refs = [
+        c
+        for c in datos.load(repo.CIERRE, pointer="/casos").values()
+        if c["caso"].get("ensayo") == "referencia" and c.get("cola_horaria_piezas")
+    ]
+    if refs:
+        peor_cola = max(
+            refs,
+            key=lambda c: c.get(
+                "espera_alm_ent_simultanea_max",
+                max(
+                    (sum(x) for x in zip(*repo.leer_colas(c).values(), strict=True)),
+                    default=0,
+                ),
+            ),
+        )
+        casos.setdefault(str(peor_cola["caso"]["semilla"]), peor_cola)
+    return casos
+
+
+def sensibilidad_a996_largas(pool, descargas_estres, niveles_base, adoptada, precios, huecos):
+    """Balance dinámico de ALM-ENT alimentado con la peor cola simultánea de A996_largas."""
+    import ensayar_fiabilidad_plazo_cobertura_continua as fiab
+
+    casos_largas = datos.load(repo.PLAZO_59, pointer="/bloque_averias_largas_59/casos")
+    peor_clave, peor_fila = max(
+        casos_largas.items(),
+        key=lambda kv: kv[1].get("espera_alm_ent_simultanea_max") or 0,
+    )
+    semilla = int(peor_fila["semilla"])
+    with repo.ajuste.piloto.capturar() as captura:
+        res_worker = fiab._simular_tarea_worker(
+            {
+                "bloque": "E_ALM_ENT",
+                "clave": f"a996_largas_alm_ent_s{semilla}",
+                "reparto": fiab.REPARTO_BASE,
+                "semilla": semilla,
+                "escenario": repo.ajuste.piloto.CASO_AVERIAS_LARGAS["id"],
+            }
+        )
+    cola = repo.leer_colas({"cola_horaria_piezas": repo.cola_horaria(captura["resultado"])})
+    niveles_adoptados = con_adicional(niveles_base, adoptada)
+    estres = repo.ESTRES.id
+    tareas = [
+        ({f: descargas_estres[estres, r, f] for f in repo.COLAS}, cola, niveles_adoptados, ESCENARIOS[estres])
+        for r in range(repo.REPLICAS)
+    ]
+    criticos = list(pool.map(barrer, tareas))
+    ensayos_replicas = list(pool.map(ensayar, tareas, criticos))
+    resumen = resumir_nivel(adoptada, {str(semilla): ensayos_replicas}, precios, huecos)
+    # También evalúa el balance normal sin cortes de 48 h (solo retrasos S4 de muelles).
+    sin_corte_lib = {f: [] for f in repo.COLAS}
+    sin_corte_ocup = {"consumo_real": [], "envios_firmes": []}
+    for entregas, c_s, niv, _ in tareas:
+        b_real = _balances(entregas, c_s, niv, contar_cola=True)
+        b_firme = _balances(entregas, c_s, niv, contar_cola=False)
+        sin_corte_ocup["consumo_real"].append(_ocupados_max(b_real))
+        sin_corte_ocup["envios_firmes"].append(_ocupados_max(b_firme))
+        for f in repo.COLAS:
+            sin_corte_lib[f].append(int(b_real[f]["liberados"].min()))
+    return {
+        "clave_origen": peor_clave,
+        "semilla": semilla,
+        "espera_alm_ent_simultanea_max_piezas": res_worker["fila"]["espera_alm_ent_simultanea_max"],
+        "espera_alm_ent_simultanea_max_bastidores": res_worker["fila"].get(
+            "espera_alm_ent_simultanea_max_bastidores",
+            res_worker["fila"].get("espera_alm_ent_simultanea_bastidores"),
+        ),
+        "cola_max_bastidores_por_familia": {
+            f: -(-max(serie) // repo.PIEZAS) for f, serie in cola.items()
+        },
+        "sin_cortes_s4": {
+            "liberados_min": {f: min(v) for f, v in sin_corte_lib.items()},
+            "sin_rotura": all(min(v) >= 0 for v in sin_corte_lib.values()),
+            "ocupados_max_conjunto": {k: max(v) for k, v in sin_corte_ocup.items()},
+            "cabe_alm_ent": max(max(v) for v in sin_corte_ocup.values()) <= huecos,
+        },
+        "con_cortes_48h_s4": resumen,
     }
 
 
 def analizar_reposicion(pool, futuros_descargas):
-    niveles, huecos_actuales, _ = repo.niveles_y_huecos(repo.continua.DESTINO)
-    huecos = datos.load(repo.continua.DESTINO, pointer="/alm_ent/huecos_netos")
+    niveles, huecos, _ = repo.niveles_y_huecos(repo.continua.DESTINO)
+    corrientes = datos.load(
+        "data/fabricacion/resultados/validacion-tapa.json",
+        pointer="/entrada_y_vacios_con_rechazo_hipotetico/escenarios/hipotesis_adoptada/corrientes",
+    )
+    huecos_actuales = huecos - sum(
+        c["bastidores"] for c in corrientes if c["id"].startswith("vacios_terminado")
+    )
     precios = {
         f: datos.load(COSTES, pointer=f"/familias/{c}/preforma_conformada/base/eur_preforma")
         for f, c in CLAVE_COSTE.items()
     }
     casos = trayectorias()
     series = {s: repo.leer_colas(c) for s, c in casos.items()}
-    restos = {s: c["margen_sobre_cota_semanal_h"] for s, c in casos.items()}
+    restos = {
+        s: c.get("margen_sobre_cota_semanal_h", c["margen_h"] - conjunta.COTA_SEMANAL_H)
+        for s, c in casos.items()
+    }
     margen = max(0.0, min(restos.values()))  # Sin margen, ningún corte puede perder admisión.
     descargas = {}
     for futuro in futuros_descargas:
@@ -332,10 +422,11 @@ def analizar_reposicion(pool, futuros_descargas):
         nombre: pool.submit(repo.averia_maquina_unica, descargas_estres, con_adicional(niveles, adoptada), huecos, respaldos)
         for nombre, respaldos in (
             ("sin_respaldo", None),
-            ("con_respaldo", {"cigüeñal": 1.0, "tapa": repo.lavado_tapa_en_cul03()}),
+            ("con_respaldo", {"cigüeñal": 1.0, "tapa": planta.lavado_tapa_en_cul03()}),
         )
     }
     nominal = ensayar_nivel(0, barridos[NOMINAL.id], NOMINAL.id)
+    sens_largas = sensibilidad_a996_largas(pool, descargas_estres, niveles, adoptada, precios, huecos)
     return {
         "hipotesis": {
             "corte_h": CORTE_H,
@@ -360,6 +451,7 @@ def analizar_reposicion(pool, futuros_descargas):
         "ajuste_por_familia_S4": ajustado,
         "reserva_adoptada_S4": ensayar_nivel(adoptada, criticos),
         "averias_con_reserva_adoptada": {k: v.result() for k, v in averias.items()},
+        "sensibilidad_a996_largas": sens_largas,
     }
 
 

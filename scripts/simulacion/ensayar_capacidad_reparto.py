@@ -50,8 +50,18 @@ ZONAS = {"actual": dict.fromkeys(diseno.ZONA_POR_RECURSO, "CIG")}
 
 
 def _correr_replica(semilla, piezas, ventana_h, **cambios):
-    """Satura la planta con una semilla común; se invoca en proceso independiente."""
-    entradas = planta.entradas(cadencia=CADENCIA_ENTRADA, semilla=semilla, **cambios)
+    """Satura el taller desde ALM-ENT con una semilla común; se invoca en proceso independiente.
+
+    La cadencia sintética de saturación (62 pz/h) mantiene abastecido ALM-ENT sin simular
+    camiones a 62 pz/h en OP-IN, por lo que omite el tramo de frontera OP-IN -> ALM-ENT
+    (L-01/L-03A), que sí entra en los ensayos anuales a cadencia nominal.
+    """
+    entradas = planta.entradas(
+        cadencia=CADENCIA_ENTRADA,
+        semilla=semilla,
+        incluir_frontera_op_in=False,
+        **cambios,
+    )
     resumen, _, _ = piloto._correr(
         entradas,
         piezas,

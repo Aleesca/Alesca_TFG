@@ -1088,8 +1088,8 @@ de tres tipos distintos. No es el coste de una familia ni de un juego.
   fabricante), **existencias adicionales de preformas en `ALM-ENT`** tras el
   traslado de vacíos a `ALM-PT`
   (`traslado-vacios-alm-pt.json#/reposicion`, valor de inmovilizado sin
-  bastidores metálicos ni gasto anual, para el reparto **adoptado** de `88`
-  bastidores adicionales de culata, `109` de tapa y `123` de cigüeñal que cubre
+  bastidores metálicos ni gasto anual, para el reparto **adoptado** de bastidores
+  adicionales por familia de `reserva_adoptada_S4/adicional_por_familia`, que cubre
   dos cortes de `48 h` en cualquier fecha con cero pérdida; el carril de retorno
   en `OP-IN` no añade equipos ni nómina a los conductores residuales ya
   incluidos), formación inicial única y carga temporal de arranque de ingeniería.

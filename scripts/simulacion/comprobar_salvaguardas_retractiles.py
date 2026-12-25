@@ -55,7 +55,7 @@ def ensayar_replica(entregas, cola, niveles):
 
 
 def ensayar_reserva(pool):
-    """Peor caso de S4 con las tres semillas críticas y los niveles adoptados."""
+    """Peor caso de S4 con las semillas críticas (incluida la de cola máxima) y niveles adoptados."""
     base, *_ = repo.niveles_y_huecos(repo.continua.DESTINO)
     adicional = datos.load(traslado.DESTINO, pointer="/reposicion/reserva_adoptada_S4/adicional_por_familia")
     niveles = traslado.con_adicional(base, adicional)

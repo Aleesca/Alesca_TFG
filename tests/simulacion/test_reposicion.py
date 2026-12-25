@@ -227,4 +227,4 @@ def test_el_respaldo_solo_deja_perder_el_cambio_y_lo_que_no_cubre():
     assert reposicion.horas_perdidas(48, 1.0) == cambio
     assert reposicion.horas_perdidas(48, 0.0) == 48
     # Lavar la tapa en CUL-03 no basta por sí solo, pero reduce la pérdida.
-    assert 0 < reposicion.lavado_tapa_en_cul03() < 1
+    assert 0 < planta.lavado_tapa_en_cul03() < 1

@@ -161,18 +161,21 @@ def cambios_caso(caso: dict) -> dict:
 
 
 def tiempo_parado_s(hechas) -> float:
-    """De cada petición al fin de la parada, sin contar dos veces las que se encadenan."""
+    """De cada petición al fin de la parada (o inicio real si es preventiva), sin solapes."""
     tramos, fin_unidad = [], {}
-    for recurso, unidad, pedida, fin, _ in sorted(hechas, key=lambda p: p[2]):
-        tramos.append(fin - max(pedida, fin_unidad.get((recurso, unidad), pedida)))
+    clave_inicio = lambda p: p[3] - p[4] if len(p) > 5 and p[5] else p[2]
+    for p in sorted(hechas, key=clave_inicio):
+        recurso, unidad, pedida, fin, dur = p[:5]
+        inicio = fin - dur if len(p) > 5 and p[5] else pedida
+        tramos.append(fin - max(inicio, fin_unidad.get((recurso, unidad), inicio)))
         fin_unidad[recurso, unidad] = fin
     return math.fsum(tramos)
 
 
-def huella_fase2() -> str:
+def huella_fase2(mantenimiento: str | None = None) -> str:
     """SHA-256 de la campaña y de los parámetros propios de la Fase 2."""
     configuracion = {
-        "campana": fiab.huella_configuracion(),
+        "campana": fiab.huella_configuracion(mantenimiento),
         "desplazamientos": datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos"),
         "maquinas_averia": MAQUINAS_AVERIA,
         "duraciones_h": DURACIONES_H,
@@ -248,7 +251,7 @@ def ejecutar(
 
     Con ``bloque`` los guarda en ``/<bloque>/casos``, sin tocar los demás del documento.
     """
-    huella = huella or huella_fase2()
+    huella = huella or huella_fase2(mantenimiento)
     documento = datos.load(destino) if datos.exists(destino) else {}
     registro = documento.setdefault(bloque, {}) if bloque else documento
     registro.setdefault("casos", {})

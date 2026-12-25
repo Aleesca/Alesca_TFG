@@ -25,6 +25,8 @@ DOTACION = {
     "lavado_culata": 2,
     **{g: n for g, (n, _) in ZONAS_CIG.items()},
 }
+# Zonas en las que cada persona atiende su máquina y solo cubre la otra si falta su compañera.
+ZONAS_PUESTO_FIJO = ("CIG_OP90_100",)
 GRUPOS_AL = tuple(g for g in DOTACION if g not in ZONAS_CIG)
 GRUPOS_CIG = tuple(ZONAS_CIG)
 REC_POR_ROL = DOTACION["recepcion_comun"] // 2

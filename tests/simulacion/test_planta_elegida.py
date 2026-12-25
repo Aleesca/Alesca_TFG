@@ -64,9 +64,11 @@ def _cierre():
     cerrar_capacidad.calcular()
 
 
+SATURACION_DECLARADOS = {"cadencia", "cadenas", "colas_horarias"}
+
 ENSAYOS = {
-    "capacidad": (_replica_capacidad, {"cadencia"}),
-    "capacidad_con_bajas": (cobertura_bajas.main, {"cadencia", "bajas_turnos"}),
+    "capacidad": (_replica_capacidad, SATURACION_DECLARADOS),
+    "capacidad_con_bajas": (cobertura_bajas.main, SATURACION_DECLARADOS | {"bajas_turnos"}),
     "cierre": (_cierre, set()),
     "plazo": (lambda: plazo.simular((0.70, SEMILLA, False, False)), set()),
     "fiabilidad": (
@@ -89,10 +91,10 @@ ENSAYOS = {
         lambda: ajuste.simular_anual((reparto.CADENCIA, "cov4", 0.70, SEMILLA)),
         set(),
     ),
-    "parque_minimo": (lambda: parque_minimo._saturar((None, {}, SEMILLA)), {"cadencia"}),
+    "parque_minimo": (lambda: parque_minimo._saturar((None, {}, SEMILLA)), SATURACION_DECLARADOS),
     "personal_ciguenal": (
         lambda: personal._replica(personal._caso(), SEMILLA),
-        {"cadencia"},
+        SATURACION_DECLARADOS,
     ),
     "parada_semanal": (
         lambda: parada_semanal._trayectoria((0.0, 100)),

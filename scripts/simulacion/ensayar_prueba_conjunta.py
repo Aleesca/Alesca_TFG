@@ -75,13 +75,29 @@ def casos_base() -> list[dict]:
     ]
 
 
-def casos_crn() -> list[dict]:
-    """Los 12 años del contraste emparejado: los de ``casos_base`` de sus repartos, con un generador por rol."""
+def casos_crn(semillas=SEMILLAS, disponibilidades=DISPONIBILIDADES) -> list[dict]:
+    """Años del contraste emparejado 4+2 frente a 4+3 con un generador de bajas por rol."""
     return [
-        {**c, "ensayo": BLOQUE_CRN, "crn_por_rol": True}
-        for c in casos_base()
-        if tuple(c["zonas"]) in REPARTOS_CRN
+        {
+            "ensayo": BLOQUE_CRN,
+            "clave": f"{personal.nombre(z)}_a{round(1000 * a)}_s{s}",
+            "zonas": list(z),
+            "a_t": a,
+            "semilla": s,
+            "crn_por_rol": True,
+        }
+        for z in REPARTOS_CRN
+        for a in disponibilidades
+        for s in semillas
     ]
+
+
+def semillas_crn(parejas: int) -> tuple[int, ...]:
+    """Selecciona ``parejas`` semillas distintas empezando por las críticas de la prueba conjunta."""
+    todas = tuple(dict.fromkeys((*SEMILLAS, *fiab.SEMILLAS_BLOQUE_A)))
+    if not 1 <= parejas <= len(todas):
+        raise ValueError(f"parejas debe estar entre 1 y {len(todas)}")
+    return todas[:parejas]
 
 
 def casos_emergencia(zonas, semilla) -> list[dict]:
@@ -164,7 +180,7 @@ def paradas_emergencia(emergencia, parque) -> dict:
     """Paradas de máquina de una emergencia, como cambios de ``planta.entradas``."""
     if emergencia == "TAP03_48h_con_CUL03":
         # Producción que se pierde con el lavado en CUL-03, como parada seguida de la lavadora.
-        perdidas = reposicion.horas_perdidas(AVERIA_TAP03_H, reposicion.lavado_tapa_en_cul03())
+        perdidas = reposicion.horas_perdidas(AVERIA_TAP03_H, planta.lavado_tapa_en_cul03())
         averia = {"maquina": "TAP03", "instante": "mitad", "duracion_h": perdidas}
     elif emergencia == "OP20_cambio_8h":
         averia = {"maquina": "OP20", **fase2.CAMBIO_OP20_RES}
@@ -261,7 +277,7 @@ def huella() -> str:
         "personal": datos.load(personal.DESTINO, pointer="/caudales"),
         "cedentes": prog.CEDENTES_CIG,
         "emergencias": [EMERGENCIAS, CORTES_PREFORMAS, AVERIA_TAP03_H, CORTE_ELECTRICO_H],
-        "lavado_tapa_en_cul03": reposicion.lavado_tapa_en_cul03(),
+        "lavado_tapa_en_cul03": planta.lavado_tapa_en_cul03(),
     }
     return hashlib.sha256(json.dumps(configuracion, sort_keys=True).encode("utf-8")).hexdigest()
 
@@ -294,43 +310,80 @@ def evaluar() -> dict:
     return registro
 
 
-def comparar_crn(casos) -> dict:
+def comparar_crn(casos, semillas=None, disponibilidades=None) -> dict:
     """Diferencia de margen de ``4+3`` menos ``4+2`` por semilla y su intervalo t al 95 % por disponibilidad."""
     filas = {(tuple(f["caso"]["zonas"]), f["caso"]["a_t"], f["caso"]["semilla"]): f for f in casos.values()}
     base, ampliado = REPARTOS_CRN
+    disps = DISPONIBILIDADES if disponibilidades is None else tuple(disponibilidades)
     resultado = {}
-    for a in DISPONIBILIDADES:
+    for a in disps:
+        sems = (
+            tuple(semillas)
+            if semillas is not None
+            else tuple(
+                sorted(
+                    {
+                        s
+                        for (z, at, s) in filas
+                        if at == a and (base, a, s) in filas and (ampliado, a, s) in filas
+                    }
+                )
+            )
+        )
+        if not sems:
+            continue
         deltas = {
-            str(s): filas[ampliado, a, s]["margen_h"] - filas[base, a, s]["margen_h"] for s in SEMILLAS
+            str(s): filas[ampliado, a, s]["margen_h"] - filas[base, a, s]["margen_h"]
+            for s in sems
+            if filas[ampliado, a, s]["margen_h"] is not None and filas[base, a, s]["margen_h"] is not None
         }
-        ic = estimar(list(deltas.values()))
+        colapsos = {
+            personal.nombre(z): sum(filas[z, a, s]["margen_h"] is None for s in sems)
+            for z in REPARTOS_CRN
+        }
+        ic = estimar(list(deltas.values())) if len(deltas) >= 2 else None
         resultado[f"a{round(1000 * a)}"] = {
+            "n_parejas": len(sems),
+            "n_parejas_validas": len(deltas),
             "delta_margen_h_por_semilla": deltas,
-            "media_h": ic.media,
-            "desviacion_h": ic.desviacion,
-            "ic95_h": [ic.ic95_inf, ic.ic95_sup],
+            "media_h": None if ic is None else ic.media,
+            "desviacion_h": None if ic is None else ic.desviacion,
+            "ic95_h": None if ic is None else [ic.ic95_inf, ic.ic95_sup],
+            "colapsos": colapsos,
             "aceptados": {
-                personal.nombre(z): sum(filas[z, a, s]["acepta_conjunta"] for s in SEMILLAS)
+                personal.nombre(z): sum(filas[z, a, s]["acepta_conjunta"] for s in sems)
                 for z in REPARTOS_CRN
             },
         }
     return resultado
 
 
-def lanzar_crn() -> None:
-    """Simula lo que falte de los 12 años emparejados y guarda el contraste sin tocar ``/casos``."""
-    emparejamiento = {str(s): comprobar_emparejamiento(s) for s in SEMILLAS}
+def lanzar_crn(parejas: int = 15, incluir_exigente: bool = False) -> None:
+    """Simula los años emparejados (``parejas`` semillas) y guarda el contraste sin tocar ``/casos``."""
+    sems = semillas_crn(parejas)
+    disps = DISPONIBILIDADES if incluir_exigente else (BASE,)
+    emparejamiento = {str(s): comprobar_emparejamiento(s) for s in sems}
     firma = hashlib.sha256(f"{huella()}:{BLOQUE_CRN}".encode()).hexdigest()
-    fase2.ejecutar(casos_crn(), DESTINO, simular, firma, BLOQUE_CRN)
+    if datos.exists(DESTINO):
+        doc = datos.load(DESTINO)
+        prev = (doc.get(BLOQUE_CRN) or {}).get("casos") or {}
+        if prev and any(f.get("huella_config") != firma for f in prev.values()):
+            doc[BLOQUE_CRN] = {"casos": {}}
+            datos.save(DESTINO, doc, ensure_ascii=False, indent=2)
+    fase2.ejecutar(casos_crn(sems, disps), DESTINO, simular, firma, BLOQUE_CRN)
     registro = datos.load(DESTINO)
     bloque = registro[BLOQUE_CRN]
     for clave, fila in bloque["casos"].items():
-        esperado = emparejamiento[str(fila["caso"]["semilla"])]["turnos_con_bajas_mantenimiento"]
+        s = str(fila["caso"]["semilla"])
+        if s not in emparejamiento:
+            continue
+        esperado = emparejamiento[s]["turnos_con_bajas_mantenimiento"]
         if fila["turnos_con_bajas_mantenimiento"] != esperado:
             raise RuntimeError(f"{clave}: el año no usó las bajas emparejadas")
     evaluar_casos(bloque["casos"])
+    bloque["semillas"] = list(sems)
     bloque["emparejamiento"] = emparejamiento
-    bloque["diferencia_4+3_menos_4+2"] = comparar_crn(bloque["casos"])
+    bloque["diferencia_4+3_menos_4+2"] = comparar_crn(bloque["casos"], sems, disps)
     datos.save(DESTINO, registro, ensure_ascii=False, indent=2)
     mostrar_casos(bloque["casos"])
     print(json.dumps({k: v for k, v in bloque.items() if k != "casos"}, ensure_ascii=False, indent=1))
@@ -387,9 +440,11 @@ def main() -> None:
     grupo.add_argument("--nivel0", action="store_true", help="comprueba las variantes con pocas piezas")
     grupo.add_argument("--lanzar", action="store_true", help="simula los años completos que falten")
     grupo.add_argument("--contraste-crn", action="store_true", help="simula 4+2 y 4+3 con bajas emparejadas")
+    parser.add_argument("--parejas", type=int, default=15, help="número de parejas de semillas para --contraste-crn")
+    parser.add_argument("--incluir-exigente", action="store_true", help="incluye también A980_ZF en --contraste-crn")
     args = parser.parse_args()
     if args.contraste_crn:
-        lanzar_crn()
+        lanzar_crn(parejas=args.parejas, incluir_exigente=args.incluir_exigente)
     elif args.nivel0:
         nivel0()
     elif args.lanzar:
