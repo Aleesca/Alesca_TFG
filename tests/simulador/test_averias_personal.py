@@ -217,6 +217,30 @@ def test_la_baja_de_un_grupo_no_la_suple_otro(baja, esperado):
     assert fines(res) == esperado
 
 
+@pytest.mark.parametrize(
+    ("puestos", "baja", "fines_cul", "fin_tap"),
+    [
+        ({}, 0, [10, 10], 20),
+        ({"g": ("a", "b")}, 0, [10, 20], 10),
+        # Quien queda atiende también el puesto del ausente.
+        ({"g": ("a", "b")}, 1, [10, 20], 30),
+    ],
+)
+def test_con_puestos_fijos_solo_se_ayudan_si_falta_alguien(puestos, baja, fines_cul, fin_tap):
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),), "TAP": (paso("b", 10),)},
+        {"a": 2, "b": 1},
+        [motor.Llegadas("CUL", 2, 0), motor.Llegadas("TAP", 1, 0)],
+        dotacion={"g": 2},
+        grupo_por_recurso={"a": "g", "b": "g"},
+        puestos_fijos=puestos,
+        bajas_turnos=[{"g": baja}],
+        ventana=(0, TURNO_S),
+    )
+    assert fines(res) == fines_cul
+    assert fines(res, "TAP") == [fin_tap]
+
+
 def test_la_pausa_sin_relevo_quita_a_la_persona_solo_mientras_dura():
     def correr(pausas):
         return fines(

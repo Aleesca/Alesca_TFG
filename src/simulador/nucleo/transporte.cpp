@@ -433,16 +433,26 @@ void Motor::retornar(int viaje) {
     if (hay(f.umbral_recarga) && veh.trabajo_recarga >= f.umbral_recarga) {
         veh.trabajo_recarga -= f.umbral_recarga;
         veh.en_recarga = true;
-        ++f.en_recarga_actual;
-        f.pico_recargas_simultaneas = std::max(f.pico_recargas_simultaneas, f.en_recarga_actual);
-        ++f.recargas;
-        f.tiempo_recarga += en_ventana(ahora, ahora + duracion_recarga);
-        programar_hito(ahora + duracion_recarga, FIN, Accion::TERMINAR_RECARGA_VEHICULO, vid,
-                       flota_id, vid);
+        veh.espera_cargador_desde = ahora;
+        if (f.cargadores >= 0 && f.en_recarga_actual >= f.cargadores)
+            f.cola_cargador.push_back(vid);
+        else
+            iniciar_recarga_vehiculo(flota_id, vid);
         return;
     }
     por_clasificar = true;
     cambiar_ocupados(f, -1);
+}
+
+void Motor::iniciar_recarga_vehiculo(int flota_id, int vid) {
+    Flota& f = flotas[flota_id];
+    f.espera_cargador += en_ventana(f.vehiculos[vid].espera_cargador_desde, ahora);
+    ++f.en_recarga_actual;
+    f.pico_recargas_simultaneas = std::max(f.pico_recargas_simultaneas, f.en_recarga_actual);
+    ++f.recargas;
+    f.tiempo_recarga += en_ventana(ahora, ahora + duracion_recarga);
+    programar_hito(ahora + duracion_recarga, FIN, Accion::TERMINAR_RECARGA_VEHICULO, vid, flota_id,
+                   vid);
 }
 
 void Motor::terminar_recarga_vehiculo(int flota_id, int vid) {
@@ -450,6 +460,11 @@ void Motor::terminar_recarga_vehiculo(int flota_id, int vid) {
     Vehiculo& veh = f.vehiculos[vid];
     veh.en_recarga = false;
     --f.en_recarga_actual;
+    if (!f.cola_cargador.empty()) {
+        const int siguiente = f.cola_cargador.front();
+        f.cola_cargador.pop_front();
+        iniciar_recarga_vehiculo(flota_id, siguiente);
+    }
     cambiar_ocupados(f, -1);
     if (veh.averia_pendiente > 0.0) {
         const double dur = veh.averia_pendiente;

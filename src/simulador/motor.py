@@ -218,6 +218,8 @@ class Opciones:
     dotacion: Mapping[str, int] | None = None
     fases: Mapping[str, Sequence[FaseAtencion]] | None = None
     grupo_por_recurso: Mapping[str, str] | None = None
+    # Recurso que atiende cada persona del grupo mientras no falta nadie; el resto se reparte.
+    puestos_fijos: Mapping[str, Sequence[str]] = field(default_factory=dict)
     registrar_traza: bool = True
     # Demora fija hacia cada ``(familia, paso)``, sin medios de transporte.
     traslados: Mapping[tuple[str, int], float] | None = None
@@ -232,6 +234,8 @@ class Opciones:
     permitir_ultima_carga_parcial: bool = False
     recarga_flota_pct: Mapping[str, float] | None = None
     duracion_recarga_s: float = 600.0
+    # Cargadores de cada subflota con posición; sin dato, no limitan.
+    cargadores_flota: Mapping[str, int] = field(default_factory=dict)
     # Matriz de aproximación vacía ``t_vacio(nodo_a, nodo_b)`` en segundos por subflota con posición.
     matriz_vacio_flota_s: Mapping[str, Mapping[tuple[str, str], float]] | None = None
     # Mapa opcional de nodo lógico (p. ej. ``OP-60:entrada``) a nodo físico del grafo.
@@ -319,6 +323,7 @@ _DE_MANUTENCION = (
     "ventana",
     "permitir_ultima_carga_parcial",
     "recarga_flota_pct",
+    "cargadores_flota",
     "matriz_vacio_flota_s",
     "nodo_fisico_por_nodo",
     "espera_max_despacho_s",
@@ -623,6 +628,12 @@ def _validar_personal(rutas, parque, o: Opciones) -> dict[str, str]:
         all(map(_entero_positivo, o.dotacion.values())),
         "dotacion entera positiva obligatoria",
     )
+    for grupo, puestos in o.puestos_fijos.items():
+        _exigir(
+            len(puestos) == o.dotacion.get(grupo)
+            and set(puestos) == {r for r, g in grupos.items() if g == grupo},
+            "puestos fijos que no cubren los recursos del grupo",
+        )
     for tiempo in o.tiempos_a_pie_s.values():
         _finito_no_negativo(tiempo, "tiempo a pie")
     for sub in (s for r in rutas.values() for p in r for s in p.suboperaciones):
@@ -723,6 +734,8 @@ def _validar_manutencion(rutas, parque, o: Opciones) -> None:
         for par, tiempo_s in matriz.items():
             _exigir(isinstance(par, tuple) and len(par) == 2, "clave de matriz de vacío inválida")
             _finito_no_negativo(tiempo_s, "tiempo de aproximación vacía")
+    for grupo, cargadores in o.cargadores_flota.items():
+        _exigir(grupo in matrices and _entero_positivo(cargadores), "cargadores de flota inválidos")
     for grupo, vehiculo, inicio_s, duracion_s in o.averias_flota:
         _exigir(
             grupo in matrices
@@ -842,7 +855,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 6
+_VERSION_FORMATO = 7
 
 
 def _normalizar_nodo_fisico(nodo: str, mapa: Mapping[str, str] | None) -> str:
@@ -967,6 +980,10 @@ class _Caso:
                 for destino in self.parque
                 for origen in self.parque
             ]
+            recursos = list(self.parque)
+            for g in self.grupo:
+                puestos = o.puestos_fijos.get(g, ())
+                datos += [len(puestos), *map(recursos.index, puestos)]
         return datos
 
     def _rutas(self) -> list:
@@ -1071,6 +1088,7 @@ class _Caso:
                 umbral = o.duracion_recarga_s * (1.0 - pct) / pct
             con_posicion = grupo in matrices
             datos += [_entero(medios), umbral, con_posicion]
+            datos.append(_entero(o.cargadores_flota.get(grupo)))
             if con_posicion:
                 origenes = origenes_por_flota[grupo] or [0]
                 for vid in range(medios):
@@ -1536,7 +1554,7 @@ def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> int:
     flota_desglose = {}
     aproximacion_od = {}
     for g in o.flota:
-        cargado, dev_vacio, aprox_vacia, averia = e.reales(4)
+        cargado, dev_vacio, aprox_vacia, averia, espera_cargador = e.reales(5)
         (pico_rec,) = e.enteros(1)
         (n_pares,) = e.enteros(1)
         conteos = {}
@@ -1548,6 +1566,7 @@ def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> int:
             "devolucion_vacio_s": dev_vacio,
             "aproximacion_vacia_s": aprox_vacia,
             "recarga_s": recarga[g],
+            "espera_cargador_s": espera_cargador,
             "averia_s": averia,
             "pico_recargas_simultaneas": pico_rec,
         }

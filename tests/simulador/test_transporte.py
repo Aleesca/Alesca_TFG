@@ -512,6 +512,31 @@ def test_recarga_individual_escalonada_converge_y_no_bloquea_planta_vacia(medios
     assert res.pendiente["medios"] == 0
 
 
+def test_sin_cargador_libre_el_vehiculo_espera_su_turno():
+    def desglose(cargadores):
+        res = simular_turnos(
+            {"CUL": (paso("a", 1), paso("b", 1))},
+            {"a": 1, "b": 1},
+            [motor.Llegadas("CUL", 600, 10.0)],
+            cadenas={("CUL", 1): (motor.Tramo("A:salida", "B:entrada", "g", 1, 80, 20, 0, 0),)},
+            flota={"g": 6},
+            matriz_vacio_flota_s={"g": {("A", "B"): 20.0, ("B", "A"): 20.0}},
+            recarga_flota_pct={"g": 0.3},
+            cargadores_flota=cargadores,
+            ventana=(0.0, 200_000.0),
+        )
+        assert res.terminadas["CUL"] == 600
+        assert res.pendiente["medios"] == 0
+        return res.manutencion["flota_desglose"]["g"]
+
+    libre = desglose({})
+    limitado = desglose({"g": 1})
+    assert libre["pico_recargas_simultaneas"] > 1
+    assert libre["espera_cargador_s"] == 0
+    assert limitado["pico_recargas_simultaneas"] == 1
+    assert limitado["espera_cargador_s"] > 0
+
+
 def test_averia_explicita_de_vehiculo_reduce_capacidad_y_recupera():
     matriz = {("A", "B"): 10.0, ("B", "A"): 10.0}
     res = simular_turnos(

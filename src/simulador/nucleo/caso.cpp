@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 6;
+constexpr int VERSION_FORMATO = 7;
 
 class Lector {
     std::span<const double> datos;
@@ -140,6 +140,13 @@ void Motor::leer_plantilla(Lector& c) {
             fila.resize(recursos.size());
             for (double& viaje : fila) viaje = c.real();
         }
+        for (Grupo& g : grupos) {
+            g.puestos = c.indices(recursos.size());
+            if (g.puestos.empty()) continue;
+            if (g.puestos.size() != static_cast<size_t>(g.dotacion))
+                throw std::invalid_argument("Puestos fijos distintos de la dotación");
+            g.personas.resize(g.puestos.size());
+        }
     }
 }
 
@@ -229,6 +236,7 @@ void Motor::leer_manutencion(Lector& c) {
         f.medios = c.entero(-1);
         f.umbral_recarga = c.real();
         f.con_posicion = c.logico();
+        f.cargadores = c.entero(-1);
         if (f.con_posicion) {
             if (f.medios < 1 || n_nodos_fisicos < 1)
                 throw std::invalid_argument("Flota con posición sin medios o nodos físicos");

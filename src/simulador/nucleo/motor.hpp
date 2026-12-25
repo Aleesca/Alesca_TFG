@@ -316,6 +316,8 @@ struct Grupo {
     int libres = 0;
     deque<int> peticiones;
     vector<Persona> personas;  // Se guarda el estado desde la primera asignación.
+    // Recurso que atiende cada persona mientras el grupo está completo; vacío si lo comparten.
+    vector<int> puestos;
     double caminata = 0.0;
     int pico_cola = -1;
 };
@@ -334,12 +336,14 @@ struct Vehiculo {
     bool en_recarga = false;
     bool averiado = false;
     double averia_pendiente = 0.0;
+    double espera_cargador_desde = 0.0;
     bool disponible() const { return !ocupado && !en_recarga && !averiado; }
 };
 
 struct Flota {
     int medios = -1;  // Sin límite si es negativo.
     double umbral_recarga = NADA;
+    int cargadores = -1;  // Sin límite si es negativo.
     bool con_posicion = false;
     int ocupados = 0;
     int en_mision = 0;
@@ -348,6 +352,8 @@ struct Flota {
     double uso = 0.0, desde = 0.0, trabajo_desde_recarga = 0.0;
     int recargas = 0;
     double tiempo_recarga = 0.0;
+    double espera_cargador = 0.0;
+    deque<int> cola_cargador;
     double tiempo_cargado = 0.0;
     double tiempo_devolucion_vacio = 0.0;
     double tiempo_aproximacion_vacia = 0.0;
@@ -634,6 +640,7 @@ private:
     void entregar_viaje(int viaje);
     void dejar_listo(int viaje);
     void retornar(int viaje);
+    void iniciar_recarga_vehiculo(int flota, int vehiculo);
     void terminar_recarga_vehiculo(int flota, int vehiculo);
     void programar_averias_flota();
     void averiar_vehiculo(int flota, int vehiculo, double duracion);

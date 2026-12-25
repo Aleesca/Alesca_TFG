@@ -268,7 +268,7 @@ void Motor::escribir_manutencion(Escritor& e) {
     }
     for (const Flota& f : flotas) {
         e(f.tiempo_cargado, f.tiempo_devolucion_vacio, f.tiempo_aproximacion_vacia, f.tiempo_averia,
-          f.pico_recargas_simultaneas);
+          f.espera_cargador, f.pico_recargas_simultaneas);
         int pares = 0;
         for (int n : f.conteo_vacio)
             if (n > 0) ++pares;
