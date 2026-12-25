@@ -50,6 +50,9 @@ SUBFLOTAS = {
     "CUL01_CELDA": "CUL01_CELDA",
 }
 
+# Cargadores de las subflotas de taller; las demás tienen uno y su recarga no lo satura.
+CARGADORES = {"Al": 2, "Fe": 2}
+
 # Centros de CUL-01 por estación.
 ESTACIONES_CUL01 = {"CUL-01-BRUTO": 8, "CUL-01-A": 19, "CUL-01-CIERRES": 18}
 ENFRIAMIENTO_BASE_S = 3600.0
@@ -333,6 +336,7 @@ def entradas(
         pct = 0.10 if recarga_agv_pct is None else float(recarga_agv_pct)
         if pct > 0.0:
             opciones_agv["recarga_flota_pct"] = {g: pct for g in flota}
+            opciones_agv["cargadores_flota"] = {g: n for g, n in CARGADORES.items() if g in flota}
     elif recarga_agv_pct:
         opciones_agv["recarga_flota_pct"] = {g: float(recarga_agv_pct) for g in flota}
     # Buffers finitos de la línea de culata. Los soportes van por máquina.
@@ -385,12 +389,21 @@ def entradas(
         for r in recursos
     }
 
+    dotacion = dict(diseno.DOTACION if dotacion is None else dotacion)
+    # Con más o menos personas que máquinas, la zona se atiende en común.
+    puestos_fijos = {
+        g: recursos
+        for g in diseno.ZONAS_PUESTO_FIJO
+        if len(recursos := tuple(r for r in parque if grupos[r] == g)) == dotacion.get(g)
+    }
+
     return (
         rutas,
         parque,
         3600.0 / (diseno.CADENCIA if cadencia is None else cadencia),
         {
-            "dotacion": dict(diseno.DOTACION if dotacion is None else dotacion),
+            "dotacion": dotacion,
+            "puestos_fijos": puestos_fijos,
             "fases": fases,
             "grupo_por_recurso": grupos,
             "desplazamientos": recorridos_enteros() if desplazamientos is None else desplazamientos,

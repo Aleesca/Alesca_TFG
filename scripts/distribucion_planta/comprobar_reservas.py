@@ -17,6 +17,7 @@ from shapely.ops import unary_union
 
 import almacen_datos as datos
 import distribucion_elegida
+from simulador import planta
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/simulacion"))
@@ -32,8 +33,6 @@ PASILLOS_EVITAR = {"TRUNK-DIV-W"}
 # Pasillos de servicio de las subflotas sin ruta en el grafo O-D.
 PASILLOS_CELDA_CUL01 = ("BR-AL1N", "BR-AL2N", "BR-AL3N", "BR-AL4")
 PASILLOS_ALMACEN = ("TRUNK-MID1", "TRUNK-MID2", "TRUNK-DIV-W")
-# Cargadores por subflota; las que no figuran llevan uno.
-CARGADORES = {"TALLER_AL_HORIZ": 2, "TALLER_FE_HORIZ": 2}
 GRUPO_SUBFLOTA = {"TALLER_AL_HORIZ": "Al", "TALLER_FE_HORIZ": "Fe", "TERMICO_OP80": "Te"}
 TOLERANCIA = 1e-6
 
@@ -162,10 +161,11 @@ def calcular():
     reservas = {s["id"]: s["standby_fisico_n_mas_1"] for s in intra["subflotas_agv_amr"]}
     encontrados = sitios(g)
     atiende = servicio(reservas, grupos_por_pasillo(), g["pasillos"])
+    cargadores = {planta.SUBFLOTAS[g]: n for g, n in planta.CARGADORES.items()}
     requisitos = [
         (s, f"{tipo}{i}")
         for s, n in reservas.items()
-        for i, tipo in enumerate(["reserva"] * n + ["cargador"] * CARGADORES.get(s, 1))
+        for i, tipo in enumerate(["reserva"] * n + ["cargador"] * cargadores.get(s, 1))
     ] + [("RESCATE", "rescate")]
     cubiertos, asignacion = asignar(encontrados, requisitos, atiende)
     accesos = sorted({x["acceso"] for x in encontrados})
