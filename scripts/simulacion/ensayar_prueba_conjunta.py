@@ -194,7 +194,7 @@ def simular(caso: dict, **tarea) -> dict:
         fila = fase2.simular_caso(caso, cambios, opciones, a_t=caso["a_t"], **tarea)
     if fila.get("colapso_agosto"):
         return fila
-    # Cuenta el retraso de cada pieza desde su admisión real, también tras un corte de preformas.
+    # Margen de plazo por familia según la liberación real del cupo.
     margenes = reposicion.margen_criterio(
         captura["resultado"].salidas_piezas, captura["pausa"], fila["vaciado_agosto_h"]
     )

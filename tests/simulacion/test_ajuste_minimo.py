@@ -4,11 +4,15 @@ import pytest
 
 from dimensionar_ajuste_minimo import (
     ESPECIFICACIONES,
+    HORAS,
     REPARTOS_MEC,
+    RESERVA_CLIENTE,
     SEMILLAS,
     clave_de,
     criterio_riesgo,
+    espera_alm_ent_simultanea_max,
     evaluar,
+    evaluar_entregas_alm_pt,
     horas_de_presencia,
     probabilidad_insuficiente,
     resumir_familia,
@@ -87,6 +91,64 @@ def test_corte_con_trabajo_en_curso_no_acredita_la_entrega(criterio):
     assert res["probabilidad_conjunta_objetivo"] is None
     # Reponer las existencias resuelve las 200 en curso, no las 30 sin admitir.
     assert cig["deficit_con_existencias_repuestas"] == 30
+
+
+def test_retraso_recuperado_a_mitad_de_ano_no_penaliza_el_margen_ni_el_cumplimiento(
+    criterio,
+):
+    tray = _trayectoria(criterio)
+    # Retraso de cuantil 40 h con última entrada en 5620 h (5620 + 40 > 5640), pero el cupo
+    # real se libera en 5625 h: cumple y el margen es HORAS - 5625.
+    for fila in tray["familias"].values():
+        fila["h_ultima_entrada"] = 5620.0
+        fila["h_liberacion_cupo"] = 5625.0
+        fila["retraso_flujo_h"] = {"plazo": 40.0, "max": 45.0}
+    res = evaluar(tray, criterio)
+    assert res["cumple"] is True
+    assert res["margen_criterio_h"] == pytest.approx(HORAS - 5625.0)
+    assert res["holgura_sobre_retraso_maximo_h"] == pytest.approx(HORAS - 5620.0 - 45.0)
+
+
+def test_espera_alm_ent_simultanea_suma_en_la_misma_hora():
+    colas = {
+        ("CUL", 0, 0): {10: 400, 20: 50, 30: 10},
+        ("TAP", 0, 0): {10: 20, 20: 500, 30: 10},
+        ("CIG", 0, 0): {10: 15, 20: 25, 30: 300},
+    }
+    picos_separados = sum(max(serie.values()) for serie in colas.values())
+    simultaneo = espera_alm_ent_simultanea_max(colas)
+    assert simultaneo == 575  # hora 20: 50 + 500 + 25
+    assert simultaneo < picos_separados
+
+
+def test_alm_pt_detecta_desborde_intranual_aunque_cumpla_el_cupo_anual(criterio):
+    pausa = (1e9, 1e9 + 10.0)
+    cupos = criterio["cupos_liberadas"]
+
+    # Producción uniforme hasta 5580 h: cumple el año y cabe dentro de 325 bastidores/familia.
+    uniforme = {
+        f: [(i, 0.0, (i + 1) * (5580.0 * 3600.0 / cupos[f])) for i in range(cupos[f])]
+        for f in FAMILIAS
+    }
+    ok = evaluar_entregas_alm_pt(uniforme, pausa, 0.0)
+    assert ok["cabe_alm_pt_325"] is True
+    assert all(v <= RESERVA_CLIENTE for v in ok["stock_inicial_minimo_bastidores"].values())
+
+    # Parada temprana de 100 h en CUL (entre h=100 y h=200) que recupera antes de 5620 h (< 5640 h):
+    # libera todo el cupo en plazo, pero el atraso intranual rebasa 325 bastidores.
+    n_cul = cupos["CUL"]
+    antes_n = 5_400
+    antes = [(i, 0.0, (i + 1) * (100.0 * 3600.0 / antes_n)) for i in range(antes_n)]
+    resto = n_cul - antes_n
+    despues = [
+        (antes_n + i, 0.0, (200.0 + (i + 1) * (5420.0 / resto)) * 3600.0)
+        for i in range(resto)
+    ]
+    con_parada = {**uniforme, "CUL": antes + despues}
+    assert con_parada["CUL"][-1][2] / 3600.0 <= HORAS
+    desborde = evaluar_entregas_alm_pt(con_parada, pausa, 0.0)
+    assert desborde["cabe_alm_pt_325"] is False
+    assert desborde["stock_inicial_minimo_bastidores"]["CUL"] > RESERVA_CLIENTE
 
 
 def test_se_elige_el_menor_refuerzo_que_cumple_en_todas_las_replicas(criterio):

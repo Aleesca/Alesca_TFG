@@ -259,6 +259,38 @@ def construir_resumen_bloque_a(
     max_cul02 = max(c["cola_cul02_max"] for _, c in ordenadas)
     max_espera_mant = max(c["espera_mantenimiento_h"] for _, c in ordenadas)
 
+    con_simultanea = [
+        c for _, c in ordenadas if c.get("espera_alm_ent_simultanea_max") is not None
+    ]
+    espera_simultanea_max = (
+        max(c["espera_alm_ent_simultanea_max"] for c in con_simultanea)
+        if con_simultanea
+        else None
+    )
+    con_cabe_alm_ent = [c for _, c in ordenadas if c.get("cabe_alm_ent") is not None]
+    todas_caben_alm_ent = (
+        all(c["cabe_alm_ent"] for c in con_cabe_alm_ent)
+        if len(con_cabe_alm_ent) == n
+        else None
+    )
+    con_alm_pt = [
+        c for _, c in ordenadas if c.get("stock_inicial_minimo_bastidores") is not None
+    ]
+    atraso_alm_pt_max = (
+        {
+            f: max(c["stock_inicial_minimo_bastidores"][f] for c in con_alm_pt)
+            for f in det.FAMILIAS
+        }
+        if con_alm_pt
+        else None
+    )
+    con_cabe_alm_pt = [c for _, c in ordenadas if c.get("cabe_alm_pt_325") is not None]
+    todas_caben_alm_pt_325 = (
+        all(c["cabe_alm_pt_325"] for c in con_cabe_alm_pt)
+        if len(con_cabe_alm_pt) == n
+        else None
+    )
+
     return {
         "n_semillas": n,
         "semilla_inicial": semillas[0],
@@ -280,6 +312,10 @@ def construir_resumen_bloque_a(
             "todas_caben_culata_alm_ent": len(no_caben_alm_ent) == 0,
             "semillas_fuera_culata_alm_ent": no_caben_alm_ent,
             "espera_alm_ent_max_piezas": max_alm_ent,
+            "todas_caben_alm_ent": todas_caben_alm_ent,
+            "espera_alm_ent_simultanea_max_piezas": espera_simultanea_max,
+            "todas_caben_alm_pt_325": todas_caben_alm_pt_325,
+            "atraso_alm_pt_max_bastidores_por_familia": atraso_alm_pt_max,
             "cola_cul02_max_piezas": max_cul02,
             "espera_mantenimiento_max_h": max_espera_mant,
         },
@@ -427,6 +463,7 @@ def _simular_tarea_worker(tarea: dict) -> dict:
                 "colapso_antes_agosto": isinstance(exc, ajuste.ColapsoCierreAgostoError),
                 "error": str(exc),
                 "espera_alm_ent_max": None,
+                "espera_alm_ent_simultanea_max": None,
                 "a_t": a_t,
                 "cv_proceso": cv_proceso,
                 "con_bajas": True,
@@ -462,7 +499,13 @@ def _simular_tarea_worker(tarea: dict) -> dict:
             for t in opciones["bajas_turnos"]
         )
         capacidad = _CAPACIDAD_ALM_ENT or plazo.espacio()
-        fila.update(plazo.comprobar_espacio(fila["espera_alm_ent_max"], capacidad))
+        fila.update(
+            plazo.comprobar_espacio(
+                fila["espera_alm_ent_max"],
+                capacidad,
+                fila.get("espera_alm_ent_simultanea_max"),
+            )
+        )
         if eta is not None:
             fila["eta"] = float(eta)
             fila["cupos_liberadas"] = cupos

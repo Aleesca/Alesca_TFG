@@ -14,6 +14,7 @@ import bisect
 import math
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import replace
+from functools import cache
 
 import almacen_datos as datos
 import cerrar_capacidad as cierre
@@ -27,6 +28,8 @@ from simulador.motor import MAX_FALLOS_POR_UNIDAD
 
 DESTINO = "data/fabricacion/resultados/ajuste-minimo.json"
 PROCESOS_MAX = 8
+# Reserva de terminado adoptada para el cliente en ALM-PT, en bastidores por familia.
+RESERVA_CLIENTE = 325
 
 
 class ColapsoCierreAgostoError(RuntimeError):
@@ -183,6 +186,57 @@ def simular_anual(especificacion):
     return correr_calendario(especificacion, (rutas, parque, takt, opciones), politica, cupos, pausa_s)
 
 
+def espera_alm_ent_simultanea_max(cola_horaria) -> int:
+    """Máximo horario simultáneo de piezas en espera en ALM-ENT sumando las tres familias."""
+    por_hora: dict[int, int] = {}
+    for f in det.FAMILIAS:
+        for h, piezas in (cola_horaria or {}).get((f, 0, 0), {}).items():
+            por_hora[h] = por_hora.get(h, 0) + int(piezas)
+    return max(por_hora.values(), default=0)
+
+
+@cache
+def _calendarios_entregas():
+    """Calendarios 2025 de fábrica y cliente Valladolid y rendimiento puntual, cacheados."""
+    import comprobar_entregas_cliente as entregas
+
+    fabrica = tuple(entregas.construir_calendario_anual_2025()["fechas_abiertas"])
+    calendarios = {
+        "fabrica_235": fabrica,
+        "cliente_valladolid_235": tuple(entregas.dias_cliente()),
+    }
+    eta = rechazo.calcular()["calidad_estimada"]
+    return entregas, fabrica, calendarios, eta
+
+
+def evaluar_entregas_alm_pt(
+    salidas_piezas, pausa_s, vaciado_agosto_h, *, limite_bastidores: int = RESERVA_CLIENTE
+):
+    """Peor atraso intranual por familia (en bastidores) frente a las citas de 2025.
+
+    Evalúa ``fabrica_235`` y ``cliente_valladolid_235`` sobre la serie real de liberadas y
+    conserva el mayor ``stock_inicial_minimo_bastidores`` por familia.
+    """
+    entregas, fabrica, calendarios, eta = _calendarios_entregas()
+    por_familia = {}
+    for f in det.FAMILIAS:
+        fichas = salidas_piezas.get(f, ())
+        fines_s = [z for _, _, z in fichas]
+        if not fines_s:
+            return None
+        serie = entregas.serie_desde_fines(fines_s, pausa_s, vaciado_agosto_h)
+        por_familia[f] = max(
+            entregas.comprobar_entregas(
+                f, serie, entregas.citas_anuales(f, dias, fabrica, vaciado_agosto_h), eta
+            )["stock_inicial_minimo_bastidores"]
+            for dias in calendarios.values()
+        )
+    return {
+        "stock_inicial_minimo_bastidores": por_familia,
+        "cabe_alm_pt_325": all(v <= limite_bastidores for v in por_familia.values()),
+    }
+
+
 def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
     """Ejecuta y resume el calendario con las entradas del reparto ensayado."""
     cadencia, mantenimiento, reparto, semilla = especificacion
@@ -228,6 +282,10 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
             f: resultado["picos"]["cola_transporte_piezas"][f"{f}/0/0"]
             for f in det.FAMILIAS
         },
+        "espera_alm_ent_simultanea_max": espera_alm_ent_simultanea_max(
+            getattr(res, "cola_horaria", None)
+        ),
+        "entregas_alm_pt": evaluar_entregas_alm_pt(res.salidas_piezas, pausa_s, agosto),
         "detalle_culata_h": {
             rec: {k: detalle[f"{k}_por_recurso_h"].get(rec, 0) for k in (
                 "bloqueo", "espera_personal", "reparacion", "espera_mant"
@@ -271,21 +329,18 @@ def evaluar(trayectoria, criterio):
             "margen_plazo_h": HORAS - fila["h_liberacion_cupo"],
         }
     completa = all(x["deficit_liberadas"] == 0 for x in familias.values())
-    # Horas que sobran si el retraso tras la última entrada es el del cuantil.
-    holgura = {
-        clave: min(
-            HORAS - x["h_ultima_entrada"] - x["retraso_flujo_h"][clave]
-            for x in trayectoria["familias"].values()
-        )
-        for clave in ("plazo", "max")
-    }
+    holgura_max = min(
+        HORAS - x["h_ultima_entrada"] - x["retraso_flujo_h"]["max"]
+        for x in trayectoria["familias"].values()
+    )
+    margen_criterio_h = HORAS - horas_necesarias(trayectoria)
     rechazo_total = math.fsum(x["riesgo_rechazo"] for x in familias.values())
-    cumple = completa and holgura["plazo"] >= 0
+    cumple = completa and margen_criterio_h >= 0
     return {
         "cupo_completo": completa,
         "cumple": cumple,
-        "margen_criterio_h": HORAS - horas_con_reserva(trayectoria),
-        "holgura_sobre_retraso_maximo_h": holgura["max"],
+        "margen_criterio_h": margen_criterio_h,
+        "holgura_sobre_retraso_maximo_h": holgura_max,
         "probabilidad_conjunta_condicionada_a_terminar": max(
             0.0, 1 - criterio["alpha_estimacion_p_U"] - rechazo_total
         ),
@@ -329,7 +384,7 @@ def ocupacion(por_grupo, horas):
 def resumir_trayectoria(trayectoria):
     """Entrega, cola de CUL-02 y ocupación de una trayectoria."""
     evaluacion = evaluar(trayectoria, criterio_riesgo())
-    return {
+    resumen = {
         **{
             k: trayectoria[k]
             for k in (
@@ -358,17 +413,17 @@ def resumir_trayectoria(trayectoria):
         },
         "ocupacion": ocupacion(trayectoria["personal_por_grupo"], HORAS),
     }
-
-
-def horas_con_reserva(trayectoria):
-    """Horas que además cubren el retraso del cuantil tras la última entrada."""
-    return max(
-        horas_necesarias(trayectoria),
-        *(
-            f["h_ultima_entrada"] + f["retraso_flujo_h"]["plazo"]
-            for f in trayectoria["familias"].values()
-        ),
-    )
+    if "espera_alm_ent_simultanea_max" in trayectoria:
+        resumen["espera_alm_ent_simultanea_max"] = trayectoria[
+            "espera_alm_ent_simultanea_max"
+        ]
+    alm_pt = trayectoria.get("entregas_alm_pt")
+    if alm_pt is not None:
+        resumen["stock_inicial_minimo_bastidores"] = alm_pt[
+            "stock_inicial_minimo_bastidores"
+        ]
+        resumen["cabe_alm_pt_325"] = alm_pt["cabe_alm_pt_325"]
+    return resumen
 
 
 def seleccionar(trayectorias, criterio):

@@ -88,15 +88,21 @@ def _con_tecnicos_de(turno, otro):
     }
 
 
-def comprobar_espacio(pico, capacidad):
+def comprobar_espacio(pico, capacidad, pico_simultaneo=None):
     """Cota simultánea para todos los demás bastidores, incluidas recepciones comprometidas."""
     piezas = capacidad["piezas_por_bastidor"]
     cola_bastidores = math.ceil(pico / piezas)
-    return {
+    res = {
         "cabe_culata_alm_ent": pico <= capacidad["neto_piezas"],
         "espera_bastidores": cola_bastidores,
         "max_otros_bastidores": capacidad["huecos_netos"] - cola_bastidores,
     }
+    if pico_simultaneo is not None:
+        res["cabe_alm_ent"] = pico_simultaneo <= capacidad["neto_piezas"]
+        res["espera_alm_ent_simultanea_bastidores"] = math.ceil(
+            pico_simultaneo / piezas
+        )
+    return res
 
 
 def reserva_culata(casos, capacidad, cadencia):
@@ -180,7 +186,13 @@ def guardar(casos, nuevos, *, nivel0=False, destino=None):
         )
     capacidad = espacio()
     for caso in nuevos.values():
-        caso.update(comprobar_espacio(caso["espera_alm_ent_max"], capacidad))
+        caso.update(
+            comprobar_espacio(
+                caso["espera_alm_ent_max"],
+                capacidad,
+                caso.get("espera_alm_ent_simultanea_max"),
+            )
+        )
     casos = {**casos, **nuevos}
     resultado = {
         "cadencia_pz_h": diseno.CADENCIA,

@@ -170,12 +170,12 @@ def _con_desplazamiento(cortes):
 
 
 def margen_criterio(piezas, pausa_s, vaciado_h):
-    """Margen del criterio por familia a partir de ``(identificador, llegada_s, fin_s)`` de cada pieza."""
+    """Margen del criterio por familia a partir de la liberación real del cupo."""
     return {
         familia: ajuste.HORAS
-        - ajuste.horas_con_reserva(
-            {"familias": {familia: ajuste.resumir_familia(fichas, pausa_s, vaciado_h, len(fichas))}}
-        )
+        - ajuste.resumir_familia(fichas, pausa_s, vaciado_h, len(fichas))[
+            "h_liberacion_cupo"
+        ]
         for familia, fichas in piezas.items()
     }
 
