@@ -67,6 +67,7 @@ TOP_PEORES_BLOQUE_A = 5
 REPARTO_BASE = 0.70
 REPARTO_CONTRASTE = 1.00
 MANTENIMIENTO = "cov4"  # Equipo de la campaña; ``main`` y ``_init_worker`` lo cambian.
+VERSION_METRICAS = 2  # v2: preventivo aplazado separado, huella_planta y ALM-ENT en bastidores.
 
 ALPHA_CONFIANZA = 0.05
 FIABILIDAD_OBJETIVO = 0.95
@@ -612,6 +613,9 @@ def _simular_tarea_worker(tarea: dict) -> dict:
                 "sigma_reparacion": sigma_rep,
                 "cv_proceso": cv_proceso,
                 "con_bajas": True,
+                "huella_planta": planta.huella(),
+                "huella_config": huella_configuracion(MANTENIMIENTO),
+                "version_metricas": VERSION_METRICAS,
                 "duracion_s": time.perf_counter() - t0,
             }
             if eta is not None:
@@ -641,6 +645,9 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         fila["disponibilidad_desglose"] = trayectoria["disponibilidad_desglose"]
         fila["fallos"] = trayectoria["fallos"]
         fila["fallos_incluido_vaciado"] = trayectoria["fallos_incluido_vaciado"]
+        fila["huella_planta"] = planta.huella()
+        fila["huella_config"] = huella_configuracion(MANTENIMIENTO)
+        fila["version_metricas"] = VERSION_METRICAS
         fila["con_bajas"] = True
         fila["turnos_con_bajas_mantenimiento"] = sum(
             any(g.startswith("mant_") for g in t["bajas_con_polivalencia"])
@@ -674,9 +681,9 @@ def _simular_tarea_worker(tarea: dict) -> dict:
 
 
 @functools.cache
-def huella_configuracion() -> str:
-    """SHA-256 determinista de los parámetros nominales (no detecta cambios internos del motor)."""
-    tasa_bajas = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIOS[MANTENIMIENTO]}/ausencia")
+def _huella_configuracion_para(mantenimiento: str) -> str:
+    """SHA-256 determinista de los parámetros nominales para ``mantenimiento``."""
+    tasa_bajas = datos.load(cuadrante.DESTINO, pointer=f"/escenarios/{plazo.ESCENARIOS[mantenimiento]}/ausencia")
     pausa_agosto_s = list(ajuste.cierre._calendario_anual()["pausa_calendario_s"])
     mttf_canonico_s = float(piloto.CASO_BASE["mttf_op_s"])
     manut = datos.load(planta.CONTRASTE_MANUT, pointer=f"/layouts/{distribucion_elegida.identificador()}")
@@ -684,10 +691,11 @@ def huella_configuracion() -> str:
     configuracion = {
         "planta": planta.huella(),
         "version_formato_motor": motor._VERSION_FORMATO,
+        "version_metricas": VERSION_METRICAS,
         "cadencia_pz_h": diseno.CADENCIA,
-        "mantenimiento": MANTENIMIENTO,
+        "mantenimiento": mantenimiento,
         "reparto_mec": [REPARTO_BASE, REPARTO_CONTRASTE],
-        "escenario_bajas": plazo.ESCENARIOS[MANTENIMIENTO],
+        "escenario_bajas": plazo.ESCENARIOS[mantenimiento],
         "tasa_bajas": tasa_bajas,
         "tolerancia_bajas": plazo.tolerancia_bajas(),
         "pausa_sin_relevo_min": relevistas.AUSENCIA_PAUSA_MIN,
@@ -712,6 +720,14 @@ def huella_configuracion() -> str:
     }
     texto = json.dumps(configuracion, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def huella_configuracion(mantenimiento: str | None = None) -> str:
+    """SHA-256 determinista de los parámetros nominales (por defecto, el ``MANTENIMIENTO`` activo)."""
+    return _huella_configuracion_para(MANTENIMIENTO if mantenimiento is None else mantenimiento)
+
+
+huella_configuracion.cache_clear = _huella_configuracion_para.cache_clear
 
 
 def _cargar_checkpoint(ruta: Path) -> dict[tuple[str, str], dict]:
@@ -1239,6 +1255,9 @@ def ejecutar_campana(
     resultado = {
         "meta": {
             "script": "scripts/simulacion/ensayar_fiabilidad_plazo_cobertura_continua.py",
+            "huella_planta": planta.huella(),
+            "huella_config": huella_configuracion(MANTENIMIENTO),
+            "version_metricas": VERSION_METRICAS,
             "regimen_pausas": "cobertura_continua",
             "cadencia_pz_h": diseno.CADENCIA,
             "mantenimiento": MANTENIMIENTO,

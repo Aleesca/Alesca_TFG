@@ -172,10 +172,10 @@ def tiempo_parado_s(hechas) -> float:
     return math.fsum(tramos)
 
 
-def huella_fase2() -> str:
+def huella_fase2(mantenimiento: str | None = None) -> str:
     """SHA-256 de la campaña y de los parámetros propios de la Fase 2."""
     configuracion = {
-        "campana": fiab.huella_configuracion(),
+        "campana": fiab.huella_configuracion(mantenimiento),
         "desplazamientos": datos.load(planta.COBERTURA_TURNO, pointer="/desplazamientos"),
         "maquinas_averia": MAQUINAS_AVERIA,
         "duraciones_h": DURACIONES_H,
@@ -251,7 +251,7 @@ def ejecutar(
 
     Con ``bloque`` los guarda en ``/<bloque>/casos``, sin tocar los demás del documento.
     """
-    huella = huella or huella_fase2()
+    huella = huella or huella_fase2(mantenimiento)
     documento = datos.load(destino) if datos.exists(destino) else {}
     registro = documento.setdefault(bloque, {}) if bloque else documento
     registro.setdefault("casos", {})
