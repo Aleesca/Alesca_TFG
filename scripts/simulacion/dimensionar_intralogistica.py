@@ -620,10 +620,10 @@ def _simular_cul01_6_enlaces_des(
         "conciliacion_flota_planta": {
             "ALM_5N_RETRACTIL": {"activos": 4, "standby": 1, "fisicos": 5},
             "TALLER_AL_HORIZ": {"activos": 6, "standby": 1, "fisicos": 7},
-            "TALLER_FE_HORIZ": {"activos": 6, "standby": 1, "fisicos": 7},
+            "TALLER_FE_HORIZ": {"activos": 7, "standby": 1, "fisicos": 8},
             "TERMICO_OP80": {"activos": 1, "standby": 1, "fisicos": 2},
             "CUL01_CELDA_6_enlaces": {"activos": 6, "standby": 1, "fisicos": 7},
-            "total_planta": {"activos": 23, "standby": 5, "fisicos": 28},
+            "total_planta": {"activos": 24, "standby": 5, "fisicos": 29},
         },
         "escenarios": {
             "dedicado_6_enlaces_sin_baja": _correr_modo("dedicado", 0.0, False),

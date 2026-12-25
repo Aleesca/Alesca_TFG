@@ -351,3 +351,27 @@ def test_el_tope_en_paso_deja_en_el_almacen_lo_que_la_linea_no_retira():
     # Dos piezas han llegado a la máquina, cuatro esperan salir de recepción y dos siguen en el almacén.
     assert etapas[0]["salidas"] == 6
     assert fines(res) == fines(_entrada_con_almacen())
+
+
+@pytest.mark.parametrize("medios", [1, 6, 7])
+def test_recarga_agregada_converge_a_fraccion_objetivo_para_toda_flota(medios):
+    pct = 0.10
+    duracion_recarga = 600.0
+    # 600 viajes de 100 s de trabajo cada uno -> 60.000 s de trabajo + ~6.600 s de recarga (~10 %).
+    n_piezas = 600
+    res = motor.simular(
+        {"CUL": (paso("a", 1), paso("b", 1))},
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", n_piezas, 10.0)],
+        cadenas={("CUL", 1): (motor.Tramo("a:sal", "b:ent", "g", 1, 50.0, 50.0, 0.0, 0.0),)},
+        flota={"g": medios},
+        recarga_flota_pct={"g": pct},
+        duracion_recarga_s=duracion_recarga,
+        ventana=(0.0, 200_000.0),
+        comprobar=True,
+    )
+    trabajo_s = n_piezas * 100.0
+    recarga_s = res.tiempo_recarga_flota_s["g"]
+    fraccion = recarga_s / (trabajo_s + recarga_s)
+    assert fraccion == pytest.approx(pct, abs=0.01)
+    assert res.manutencion["flota_ocupacion_s"]["g"] == pytest.approx(trabajo_s + recarga_s)

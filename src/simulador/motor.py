@@ -990,7 +990,9 @@ class _Caso:
             pct = (o.recarga_flota_pct or {}).get(grupo, 0.0)
             umbral = math.nan
             if pct > 0.0:
-                umbral = (medios or 1) * o.duracion_recarga_s * (1.0 - pct) / pct
+                # El núcleo acumula trabajo de toda la flota y añade una recarga al alcanzar el
+                # umbral, así que no debe multiplicarse por ``medios`` (daría 1/(9N+1) en vez de p).
+                umbral = o.duracion_recarga_s * (1.0 - pct) / pct
             datos += [_entero(medios), umbral]
         numero = {nodo: i for i, nodo in enumerate(self.nodos)}
         flota = {grupo: i for i, grupo in enumerate(o.flota)}
