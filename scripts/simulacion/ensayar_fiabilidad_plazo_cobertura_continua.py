@@ -159,53 +159,62 @@ def _cota_semanal_h() -> float:
 def evaluar_regla_decision(
     bloque_a: dict,
     bloque_b: dict,
-    umbral_h: float = UMBRAL_CIERRE_MARGEN_H,
+    umbral_h: float = UMBRAL_MARGEN_NETO_SEMANAL_H,
     *,
     cota_semanal_h: float | None = None,
 ) -> dict:
-    """Aplica la regla predeclarada sin mezclar Bloque B en cotas de Bloque A."""
+    """Aplica la regla predeclarada sobre margen neto (tras reserva semanal) y ALM-PT.
+
+    ``ALM-ENT`` queda marcado explícitamente como pendiente de su balance dinámico sobre
+    la configuración adoptada (1.276 huecos, niveles 327/325/339).
+    """
     k_a = int(bloque_a["incumplimientos"])
     dist_a = bloque_a["distribucion_margen_h"]
     min_a = None if dist_a is None else float(dist_a["min"])
     b_inc = sum(1 for v in bloque_b["contraste_reparto_peores_a"].values() if not v["cumple"])
+    cota = _cota_semanal_h() if cota_semanal_h is None else float(cota_semanal_h)
+    margen_neto = None if min_a is None else min_a - cota
+    cap_a = bloque_a.get("verificacion_capacidad_interna") or {}
+    alm_pt_ok = cap_a.get("todas_caben_alm_pt_325")
+    cumple_neto = (
+        k_a == 0 and margen_neto is not None and margen_neto >= umbral_h
+    )
     if k_a >= 1:
         estado = "incumplimiento"
         motivo = f"Bloque A registró {k_a} incumplimiento(s); no se amplía automáticamente a 299 semillas."
-    elif min_a is None or min_a < umbral_h:
+    elif alm_pt_ok is False:
+        estado = "incumplimiento"
+        motivo = "Bloque A supera la reserva intranual de 325 bastidores/familia en ALM-PT."
+    elif margen_neto is None or margen_neto < umbral_h:
         estado = "revision_cola_extrema"
         motivo = (
-            f"Bloque A tiene 0/{bloque_a['n_semillas']} incumplimientos, pero margen mínimo "
-            f"{min_a:.2f} h < {umbral_h:.1f} h."
+            f"Bloque A tiene 0/{bloque_a['n_semillas']} incumplimientos, pero margen neto "
+            f"{margen_neto:.2f} h < {umbral_h:.1f} h sobre cota semanal ({cota:.1f} h)."
         )
     elif b_inc > 0:
         estado = "revision_cola_extrema"
         motivo = (
-            f"Bloque A cierra 0/{bloque_a['n_semillas']} con mínimo {min_a:.2f} h >= {umbral_h:.1f} h, "
+            f"Bloque A cierra 0/{bloque_a['n_semillas']} con margen neto {margen_neto:.2f} h >= {umbral_h:.1f} h, "
             f"pero Bloque B registró {b_inc} incumplimiento(s) en cola dirigida."
         )
     else:
-        estado = "cierre_directo"
+        estado = "cierre_plazo_y_alm_pt_pendiente_alm_ent"
         motivo = (
-            f"Bloque A cierra 0/{bloque_a['n_semillas']} con mínimo {min_a:.2f} h >= {umbral_h:.1f} h "
-            f"y 0 incumplimientos en Bloque B."
+            f"Bloque A cierra 0/{bloque_a['n_semillas']} con mínimo {min_a:.2f} h "
+            f"(margen neto {margen_neto:.2f} h >= {umbral_h:.1f} h sobre {cota:.1f} h), "
+            "ALM-PT en cota y 0 incumplimientos en Bloque B; falta acreditar ALM-ENT por balance dinámico."
         )
-    cota = _cota_semanal_h() if cota_semanal_h is None else float(cota_semanal_h)
-    margen_neto = None if min_a is None else min_a - cota
-    cumple_8h = (
-        k_a == 0
-        and margen_neto is not None
-        and margen_neto >= UMBRAL_MARGEN_NETO_SEMANAL_H
-    )
     return {
         "regla_predeclarada": estado,
-        "umbral_margen_h": umbral_h,
+        "umbral_margen_neto_semanal_h": umbral_h,
         "bloque_a_incumplimientos": k_a,
         "bloque_a_margen_minimo_h": min_a,
         "bloque_b_incumplimientos": b_inc,
         "cota_semanal_h": cota,
         "margen_neto_critico_h": margen_neto,
-        "umbral_margen_neto_semanal_h": UMBRAL_MARGEN_NETO_SEMANAL_H,
-        "cumple_margen_8h_sobre_semanal": cumple_8h,
+        "cumple_margen_8h_sobre_semanal": cumple_neto,
+        "alm_pt_325_ok": alm_pt_ok,
+        "alm_ent_verificacion": "pendiente_balance_dinamico",
         "motivo": motivo,
     }
 
@@ -794,38 +803,15 @@ def _orden_nucleos_preferidos(n_workers: int) -> tuple[int, ...]:
         return ()
 
 
-def _resumen_estres_existente() -> dict:
-    """Resume los escenarios estructurales ya evaluados en SQLite (sin recalcular)."""
-    aus = datos.load(DESTINO_AUSENCIAS)
-    rep_cortes = datos.load(DESTINO_REPOSICION, pointer="/margen_por_corte")
-    rep_desab = datos.load(DESTINO_REPOSICION, pointer="/trayectorias/desabastecimiento")
-    aus_resumen = {}
-    for esc in aus["escenarios"]:
-        filas = {k: v for k, v in aus["casos"].items() if k.startswith(f"{esc}_s")}
-        margenes = [v["margen_h"] for v in filas.values()]
-        aus_resumen[esc] = {
-            "parametros": aus["escenarios"][esc],
-            "reparto_mecanico": aus["reparto_mecanico"],
-            "n_semillas": len(filas),
-            "margen_min_h": min(margenes),
-            "margen_max_h": max(margenes),
-            "todas_cumplen": all(v["cumple"] for v in filas.values()),
-            "deficit_todos_cero": all(not any(v["deficit_liberadas"].values()) for v in filas.values()),
-            "espera_alm_ent_max_piezas": max(v["espera_alm_ent_max"] for v in filas.values()),
-            "todas_caben_culata_alm_ent": all(v["cabe_culata_alm_ent"] for v in filas.values()),
-        }
+def _referencias_estres_estructural() -> dict:
+    """Referencias a los registros independientes de estrés (no copia resultados previos)."""
     return {
         "fuentes_sqlite": {
             "ausencias": f"{DESTINO_AUSENCIAS}#/casos",
             "reposicion_cortes": f"{DESTINO_REPOSICION}#/margen_por_corte",
             "reposicion_doble_corte": f"{DESTINO_REPOSICION}#/trayectorias/desabastecimiento",
         },
-        "ausencias_fuera_sorteo_independiente": aus_resumen,
-        "cortes_suministro": {
-            "un_corte_36h": rep_cortes["36h"],
-            "j200_36h": rep_desab["c54.5_cov4_r100_s20261132_bajas_j200_36h"],
-            "doble_corte_j30_25h_j200_25h": rep_desab["c54.5_cov4_r100_s20261132_bajas_j30_25h+j200_25h"],
-        },
+        "nota": "Ensayos independientes; se regeneran en su propio paso y no se incrustan aquí para evitar mezclar leyes de avería.",
     }
 
 
@@ -983,10 +969,8 @@ def _buscar_equilibrios_bloque_c(
         if cruce:
             lo, hi = iv
             ylo, yhi = pts[lo], pts[hi]
-            salto_grande = (
-                ylo is None or yhi is None or (not curva_monotona and abs(yhi - ylo) > 20.0)
-            )
-            if salto_grande:
+            # Si la curva no es monótona o falta un extremo finito, se informa solo la banda sin raíz puntual.
+            if ylo is None or yhi is None or not curva_monotona:
                 eq = None
             elif lo != hi and yhi != ylo:
                 eq = lo + (0.0 - ylo) * (hi - lo) / (yhi - ylo)
@@ -1211,14 +1195,13 @@ def ejecutar_campana(
     }
 
     bloque_c = {
-        "estres_estructural_vigente": _resumen_estres_existente(),
+        "referencias_estres_estructural": _referencias_estres_estructural(),
         "valores_equilibrio_semilla_critica": equilibrios_c,
     }
 
     decision = evaluar_regla_decision(bloque_a, bloque_b)
     duracion_sesion_s = time.perf_counter() - t_inicio
     suma_duracion_s = sum(float(v.get("duracion_s", 0.0)) for v in cache.values())
-    n_alm_ent_excedido = len(bloque_a["verificacion_capacidad_interna"]["semillas_fuera_culata_alm_ent"])
     limitaciones = [
         "Las bajas de los relevistas solo cuentan cuando tendrían que ocupar un puesto.",
         "La tasa de rechazo es común a todas las puertas; el retrabajo repite la misma en cada una.",
@@ -1231,13 +1214,8 @@ def ejecutar_campana(
         ),
         "No se han incluido bajas de calidad, manutención ni coordinación en el caudal simulado.",
         "Los valores de equilibrio del Bloque C caracterizan únicamente la semilla crítica del Bloque A, no la fiabilidad al 95 %.",
+        "La espera en ALM-ENT no bloquea la admisión en el motor; su suficiencia en la planta adoptada (1.276 huecos, niveles 327/325/339) se comprueba aparte en el balance dinámico de reposición.",
     ]
-    if n_alm_ent_excedido:
-        limitaciones.append(
-            f"La espera en ALM-ENT no bloquea la admisión en el modelo; {n_alm_ent_excedido}/{bloque_a['n_semillas']} "
-            f"trayectoria(s) del Bloque A superan las {plazo.espacio()['neto_piezas']} piezas netas disponibles "
-            f"(pico máximo {bloque_a['verificacion_capacidad_interna']['espera_alm_ent_max_piezas']} pz)."
-        )
 
     resultado = {
         "meta": {

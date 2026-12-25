@@ -106,24 +106,41 @@ def test_resumen_bloque_a_resume_alm_ent_simultanea_y_alm_pt_325():
 
 
 def test_regla_decision_predeclarada():
-    a_ok = {"n_semillas": 59, "incumplimientos": 0, "distribucion_margen_h": {"min": 25.0}}
-    a_justo = {"n_semillas": 59, "incumplimientos": 0, "distribucion_margen_h": {"min": 20.0}}
-    a_cola = {"n_semillas": 59, "incumplimientos": 0, "distribucion_margen_h": {"min": 4.9}}
+    a_ok = {
+        "n_semillas": 59,
+        "incumplimientos": 0,
+        "distribucion_margen_h": {"min": 25.0},
+        "verificacion_capacidad_interna": {"todas_caben_alm_pt_325": True},
+    }
+    a_justo = {
+        "n_semillas": 59,
+        "incumplimientos": 0,
+        "distribucion_margen_h": {"min": 20.0},
+        "verificacion_capacidad_interna": {"todas_caben_alm_pt_325": True},
+    }
+    a_alm_pt = {
+        "n_semillas": 59,
+        "incumplimientos": 0,
+        "distribucion_margen_h": {"min": 30.0},
+        "verificacion_capacidad_interna": {"todas_caben_alm_pt_325": False},
+    }
     a_fallo = {"n_semillas": 59, "incumplimientos": 1, "distribucion_margen_h": {"min": -2.0}}
     b_ok = {"contraste_reparto_peores_a": {"x": {"cumple": True}}}
     b_fallo = {"contraste_reparto_peores_a": {"x": {"cumple": False}}}
 
     dec_ok = campana.evaluar_regla_decision(a_ok, b_ok)
-    assert dec_ok["regla_predeclarada"] == "cierre_directo"
+    assert dec_ok["regla_predeclarada"] == "cierre_plazo_y_alm_pt_pendiente_alm_ent"
     assert dec_ok["cota_semanal_h"] == 16.1
     assert dec_ok["margen_neto_critico_h"] == pytest.approx(25.0 - 16.1)
     assert dec_ok["cumple_margen_8h_sobre_semanal"] is True
+    assert dec_ok["alm_pt_325_ok"] is True
+    assert dec_ok["alm_ent_verificacion"] == "pendiente_balance_dinamico"
 
     dec_justo = campana.evaluar_regla_decision(a_justo, b_ok)
-    assert dec_justo["regla_predeclarada"] == "cierre_directo"
+    assert dec_justo["regla_predeclarada"] == "revision_cola_extrema"
     assert dec_justo["cumple_margen_8h_sobre_semanal"] is False
 
-    assert campana.evaluar_regla_decision(a_cola, b_ok)["regla_predeclarada"] == "revision_cola_extrema"
+    assert campana.evaluar_regla_decision(a_alm_pt, b_ok)["regla_predeclarada"] == "incumplimiento"
     assert campana.evaluar_regla_decision(a_ok, b_fallo)["regla_predeclarada"] == "revision_cola_extrema"
     assert campana.evaluar_regla_decision(a_fallo, b_ok)["regla_predeclarada"] == "incumplimiento"
 
@@ -358,35 +375,11 @@ def test_worker_colapso_de_agosto_solo_es_dato_en_bloque_c(monkeypatch):
     assert not isinstance(info.value, campana.ajuste.ColapsoCierreAgostoError)
 
 
-def test_resumen_estres_existente_no_duplica_casos_crudos(monkeypatch):
-    def caso(m):
-        return {
-            "margen_h": m, "cumple": True, "deficit_liberadas": {"CUL": 0},
-            "espera_alm_ent_max": 5, "cabe_culata_alm_ent": True,
-        }
-
-    ausencias = {
-        "escenarios": {"e1": {"duracion_larga": 30}},
-        "reparto_mecanico": 0.7,
-        "casos": {"e1_s1": caso(10.0), "e1_s2": caso(12.0), "otro_s1": caso(99.0)},
+def test_referencias_estres_estructural_solo_apunta_a_fuentes_sqlite():
+    refs = campana._referencias_estres_estructural()
+    assert set(refs["fuentes_sqlite"]) == {
+        "ausencias",
+        "reposicion_cortes",
+        "reposicion_doble_corte",
     }
-
-    def carga(ruta, *, pointer="", **opciones):
-        if ruta == campana.DESTINO_AUSENCIAS:
-            return ausencias
-        if pointer == "/margen_por_corte":
-            return {"36h": {"casos": 7, "margen_criterio_min_h": 12.2}}
-        return {
-            "c54.5_cov4_r100_s20261132_bajas_j200_36h": {"margen_criterio_h": 13.9},
-            "c54.5_cov4_r100_s20261132_bajas_j30_25h+j200_25h": {"margen_criterio_h": 0.58},
-        }
-
-    monkeypatch.setattr(campana.datos, "load", carga)
-    resumen = campana._resumen_estres_existente()
-
-    esc = resumen["ausencias_fuera_sorteo_independiente"]["e1"]
-    assert "casos" not in esc
-    assert (esc["n_semillas"], esc["margen_min_h"], esc["margen_max_h"]) == (2, 10.0, 12.0)
-    assert esc["todas_cumplen"] and esc["deficit_todos_cero"] and esc["todas_caben_culata_alm_ent"]
-    assert set(resumen["fuentes_sqlite"]) == {"ausencias", "reposicion_cortes", "reposicion_doble_corte"}
-    assert resumen["cortes_suministro"]["un_corte_36h"]["casos"] == 7
+    assert "ausencias_fuera_sorteo_independiente" not in refs
