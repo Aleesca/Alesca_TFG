@@ -8,6 +8,7 @@ from dimensionar_ajuste_minimo import (
     REPARTOS_MEC,
     RESERVA_CLIENTE,
     SEMILLAS,
+    _desglose_disponibilidad,
     clave_de,
     criterio_riesgo,
     espera_alm_ent_simultanea_max,
@@ -152,6 +153,23 @@ def test_alm_pt_detecta_desborde_intranual_aunque_cumpla_el_cupo_anual(criterio)
     desborde = evaluar_entregas_alm_pt(con_parada, pausa, 0.0)
     assert desborde["cabe_alm_pt_325"] is False
     assert desborde["stock_inicial_minimo_bastidores"]["CUL"] > RESERVA_CLIENTE
+
+
+def test_disponibilidad_separa_preventivo_y_usa_exposicion_ocupada():
+    mantenimiento = {
+        "proceso_por_recurso_h": {"m1": 900.0},
+        "preparacion_por_recurso_h": {"m1": 80.0},
+        "espera_personal_total_por_recurso_h": {"m1": 20.0},
+        "reparacion_por_recurso_h": {"m1": 54.0},  # 50 h preventivo fijado + 4 h correctivo
+        "preventivo_fijado_por_recurso_h": {"m1": 50.0},
+        "espera_mant_por_recurso_h": {"m1": 1.0},
+    }
+    res = _desglose_disponibilidad({}, {}, {"m1"}, mantenimiento)
+    assert res["exposicion_maquinas_h"] == pytest.approx(1000.0)
+    assert res["reparacion_correctiva_h"] == pytest.approx(4.0)
+    assert res["preventivo_fijado_h"] == pytest.approx(50.0)
+    assert res["disponibilidad_correctiva_pct"] == pytest.approx(100.0 * 1000 / 1004)
+    assert res["disponibilidad_efectiva_pct"] == pytest.approx(100.0 * 1000 / 1005)
 
 
 def test_se_elige_el_menor_refuerzo_que_cumple_en_todas_las_replicas(criterio):

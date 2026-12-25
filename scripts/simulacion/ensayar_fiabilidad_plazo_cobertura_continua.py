@@ -613,7 +613,10 @@ def _simular_tarea_worker(tarea: dict) -> dict:
         fila["preventivo_ejecutado_h"] = trayectoria["preventivo_ejecutado_h"]
         fila["espera_mantenimiento_h"] = trayectoria["espera_mantenimiento_h"]
         fila["disponibilidad_efectiva_pct"] = trayectoria["disponibilidad_efectiva_pct"]
+        fila["disponibilidad_correctiva_pct"] = trayectoria["disponibilidad_correctiva_pct"]
+        fila["disponibilidad_desglose"] = trayectoria["disponibilidad_desglose"]
         fila["fallos"] = trayectoria["fallos"]
+        fila["fallos_incluido_vaciado"] = trayectoria["fallos_incluido_vaciado"]
         fila["con_bajas"] = True
         fila["turnos_con_bajas_mantenimiento"] = sum(
             any(g.startswith("mant_") for g in t["bajas_con_polivalencia"])

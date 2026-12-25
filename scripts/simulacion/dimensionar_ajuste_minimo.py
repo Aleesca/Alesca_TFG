@@ -150,16 +150,49 @@ def resumir_familia(piezas, pausa_s, vaciado_agosto_h, cupo):
     }
 
 
+def _desglose_disponibilidad(rutas, cupos, maquinas, mantenimiento):
+    """Separa exposición ocupada, reparación correctiva, preventivo fijado y espera técnica."""
+    if "proceso_por_recurso_h" in mantenimiento:
+        exposicion_h = math.fsum(
+            mantenimiento["proceso_por_recurso_h"].get(r, 0.0)
+            + mantenimiento.get("preparacion_por_recurso_h", {}).get(r, 0.0)
+            + mantenimiento.get("espera_personal_total_por_recurso_h", {}).get(r, 0.0)
+            for r in maquinas
+        )
+    else:
+        exposicion_h = 0.0
+        for f, ruta in rutas.items():
+            for recurso, carga in det._cargas_modelo({f: ruta}).items():
+                if recurso in maquinas:
+                    exposicion_h += carga * cupos[f] / 3600.0
+    rep_total_h = math.fsum(
+        mantenimiento["reparacion_por_recurso_h"].get(r, 0.0) for r in maquinas
+    )
+    prev_fijado_h = math.fsum(
+        mantenimiento.get("preventivo_fijado_por_recurso_h", {}).get(r, 0.0)
+        for r in maquinas
+    )
+    correctivo_h = max(0.0, rep_total_h - prev_fijado_h)
+    espera_h = math.fsum(
+        mantenimiento["espera_mant_por_recurso_h"].get(r, 0.0) for r in maquinas
+    )
+    return {
+        "exposicion_maquinas_h": exposicion_h,
+        "reparacion_correctiva_h": correctivo_h,
+        "preventivo_fijado_h": prev_fijado_h,
+        "espera_mantenimiento_maquinas_h": espera_h,
+        "disponibilidad_correctiva_pct": 100.0 * exposicion_h / (exposicion_h + correctivo_h),
+        "disponibilidad_efectiva_pct": 100.0
+        * exposicion_h
+        / (exposicion_h + correctivo_h + espera_h),
+    }
+
+
 def _disponibilidad_anual(rutas, cupos, maquinas, mantenimiento):
-    """Trabajo nominal de las máquinas frente a él más reparación y espera."""
-    trabajo = 0.0
-    for f, ruta in rutas.items():
-        for recurso, carga in det._cargas_modelo({f: ruta}).items():
-            if recurso in maquinas:
-                trabajo += carga * cupos[f] / 3600.0
-    parada = math.fsum(mantenimiento["reparacion_por_recurso_h"].values())
-    parada += math.fsum(mantenimiento["espera_mant_por_recurso_h"].values())
-    return 100.0 * trabajo / (trabajo + parada)
+    """Disponibilidad técnica efectiva sobre exposición ocupada, excluyendo el preventivo fijado."""
+    return _desglose_disponibilidad(rutas, cupos, maquinas, mantenimiento)[
+        "disponibilidad_efectiva_pct"
+    ]
 
 
 def politica_nominal(parque):
@@ -275,6 +308,7 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
     if agosto is None:
         raise ColapsoCierreAgostoError("La línea no vació antes de terminar el cierre de agosto")
     detalle = resultado["mantenimiento_detalle"]
+    disp = _desglose_disponibilidad(rutas, cupos, politica.leyes_por_recurso, detalle)
     return {
         "regimen_pausas": resultado["regimen_pausas"],
         "cadencia_pz_h": cadencia,
@@ -282,11 +316,12 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         "reparto_mec": reparto,
         "semilla": semilla,
         "vaciado_agosto_h": agosto,
-        "disponibilidad_efectiva_pct": _disponibilidad_anual(
-            rutas, cupos, politica.leyes_por_recurso, detalle
-        ),
+        "disponibilidad_efectiva_pct": disp["disponibilidad_efectiva_pct"],
+        "disponibilidad_correctiva_pct": disp["disponibilidad_correctiva_pct"],
+        "disponibilidad_desglose": disp,
         "preventivo_ejecutado_h": detalle["preventivo_ejecutado_h"],
         "fallos": resultado["fallos_antes_corte"],
+        "fallos_incluido_vaciado": resultado["fallos_incluido_vaciado"],
         "espera_mantenimiento_h": resultado["espera_mantenimiento_total_h"],
         "wip_maximo": resultado["picos"]["wip_familia_piezas"],
         "personal_por_grupo": resultado["personal_por_grupo"],

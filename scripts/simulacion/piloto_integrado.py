@@ -452,6 +452,15 @@ def _correr(
             ),
         }
     ultima_salida_s = max(t[-1] for t in fines.values())
+    preventivas_pedidas = {
+        (p[0], p[1], p[2])
+        for p in opciones.get("paradas_fijadas", ())
+        if len(p) > 4 and p[4]
+    }
+    preventivo_fijado_s: dict[str, float] = {}
+    for rec, u, pedida, _fin, dur in res.paradas_hechas:
+        if (rec, u, pedida) in preventivas_pedidas:
+            preventivo_fijado_s[rec] = preventivo_fijado_s.get(rec, 0.0) + dur
     fin_vaciado_s = res.fin_vaciado_s
     resumen = {
         "regimen_pausas": "cobertura_continua",
@@ -470,10 +479,14 @@ def _correr(
         "retenidas_al_corte": cola_eval["retenidas"],
         "mantenimiento_detalle": {
             "preventivo_ejecutado_h": _horas(res.preventivo_ejecutado_s),
+            "preventivo_fijado_por_recurso_h": _horas(preventivo_fijado_s),
             "fallos_por_especialidad": res.fallos_por_especialidad,
             "espera_mant_por_especialidad_h": _horas(res.espera_mant_por_especialidad_s),
             "reparacion_por_recurso_h": _horas(res.reparacion_por_recurso_s),
             "espera_mant_por_recurso_h": _horas(res.espera_mantenimiento_por_recurso_s),
+            "proceso_por_recurso_h": _horas(res.proceso_s),
+            "preparacion_por_recurso_h": _horas(res.preparacion_s),
+            "espera_personal_total_por_recurso_h": _horas(res.espera_personal_s),
             "fallos_por_recurso": res.fallos_por_recurso,
             "bloqueo_por_recurso_h": _horas(corte_fin.bloqueo_s),
             "espera_personal_por_recurso_h": _horas(corte_fin.espera_personal_s),
