@@ -107,9 +107,10 @@ def casos_preagosto() -> list[dict]:
 
 
 def casos_cierre() -> list[dict]:
-    """Cuatro años: tres con la cola horaria de ALM-ENT y uno con el cambio a ``OP-20-RES``."""
+    """Años con cola horaria de ALM-ENT (peores de margen y de cola) y cambio a ``OP-20-RES``."""
+    semillas = tuple(dict.fromkeys((*SEMILLAS, *entregas.semillas_cola_maxima(1))))
     return [
-        *({"ensayo": "referencia", "clave": f"cola_alm_ent_s{s}", "semilla": s} for s in SEMILLAS),
+        *({"ensayo": "referencia", "clave": f"cola_alm_ent_s{s}", "semilla": s} for s in semillas),
         {
             "ensayo": "averia",
             "clave": f"averia_OP20_cambio_8h_preagosto_s{CRITICA}",
