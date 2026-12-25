@@ -75,6 +75,12 @@ identifican el uso del recinto o la operación de taller según los
 [nombres de zona](../scripts/distribucion_planta/etiquetas_planos_planta.py).
 Las claves de simulación se consultan en el registro del encaje.
 
+Cada lámina lleva dos nortes. La flecha «Norte de proyecto» apunta hacia arriba y
+da nombre a las fachadas en los planos y en esta documentación. La flecha `N`
+señala el norte geográfico del contorno catastral de I-12, a `131,5°` en sentido
+horario. Con ese giro, la fachada norte de proyecto mira al suroeste y el frente
+oeste de los muelles, al sureste.
+
 Las dos primeras láminas muestran la misma inserción del bloque `TFG-NAVE-U45`.
 Al editar el bloque cambian ambas, pero sus cotas y rótulos no se desplazan con
 él y hay que revisarlos en cada presentación.
