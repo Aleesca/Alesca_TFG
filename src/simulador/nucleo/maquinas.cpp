@@ -192,7 +192,10 @@ void Motor::entrar(int familia, int id, int paso, double desde) {
     const EnLote pieza{id, desde};
     const int retorno = retorno_de_calidad(familia, paso, &pieza, 1, false);
     if (retorno >= 0) {
-        if (p.cola >= 0) liberar(colas[p.cola].origen, 1);
+        if (p.cola >= 0) {
+            liberar(colas[p.cola].origen, 1);
+            if (paso > 0) avisar_sitio(f.ruta[paso - 1]);
+        }
         poner_en_cuarentena(retorno, {id});
         return;
     }
@@ -404,15 +407,17 @@ void Motor::quitar_trabajo(Unidad& u) {
 
 // Deja la unidad libre cuando su lote ya está en cuarentena y no pasa al paso siguiente.
 void Motor::apartar_lote(Unidad& u) {
-    contar_salidas(paso_de(u.familia, u.paso), static_cast<int>(u.piezas.size()));
+    Paso& p = paso_de(u.familia, u.paso);
+    p.salidas += static_cast<int>(u.piezas.size());
+    avisar_sitio(p);
     quitar_trabajo(u);
     soltar_unidad(u);
     arrancar(u.recurso);
 }
 
-// Si el paso tiene tope, cada salida puede dejar sitio a otra carga.
-void Motor::contar_salidas(Paso& p, int cantidad) {
-    p.salidas += cantidad;
+// Sus piezas ya no ocupan el paso: si tiene tope, puede llegarle otra carga. Cuando las retira un
+// vehículo no hace falta, porque ``despachar`` ya revisa las colas.
+void Motor::avisar_sitio(const Paso& p) {
     if (p.cola >= 0 && colas[p.cola].tope_en_paso >= 0) por_clasificar = true;
 }
 
@@ -454,7 +459,9 @@ void Motor::terminar(Unidad& u, bool bloqueada) {
         entregar(q.origen, n);
     }
     contabilizar_y_pasar(u);
-    if (u.estado != BLOQUEADA) contar_salidas(p, n);
+    if (u.estado == BLOQUEADA) return;
+    p.salidas += n;
+    if (siguiente.cola < 0) avisar_sitio(p);
 }
 
 // Contabiliza el trabajo y transfiere el lote o lo retiene si no cabe en destino.

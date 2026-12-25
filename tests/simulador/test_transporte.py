@@ -325,6 +325,26 @@ def test_el_tope_en_paso_se_libera_sin_cadena_de_salida_y_limita_el_reingreso(
     assert sorted(fines(res)) == sorted(fin)
 
 
+def test_el_rechazo_a_la_salida_libera_el_tope_en_paso():
+    tramo = motor.Tramo("almacen", "a:entrada", "g", 1, 10, 10, 0, 0)
+    res = simular_turnos(
+        {"CUL": (paso("a", 100), paso("b", 10))},
+        {"a": 1, "b": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        cadenas={
+            ("CUL", 0): (tramo,),
+            ("CUL", 1): (motor.Tramo("a:salida", "b:entrada", "g", 1, 1, 1, 0, 0),),
+        },
+        flota={"g": 1},
+        tope_en_paso={("CUL", 0): 1},
+        retornos_calidad=(motor.RetornoCalidad("CUL", 1, 1, 1, 20.0),),
+        ventana=(0, 5000),
+    )
+    # Rechazada en t=110, la primera deja sitio a la segunda y pasa por 'b' de 130 a 140.
+    # La segunda llega en t=120, se rechaza en t=220 y acaba 20 + 10 s después.
+    assert fines(res) == [140, 250]
+
+
 def test_el_tope_en_paso_deja_en_el_almacen_lo_que_la_linea_no_retira():
     res = _entrada_con_almacen(tope_en_paso={("CUL", 0): 4})
     etapas = colas_en(res, 90)["wip_etapas"]["CUL"]["etapas"]

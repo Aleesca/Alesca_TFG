@@ -449,7 +449,7 @@ private:
     void transferir(Unidad& u);
     void quitar_trabajo(Unidad& u);
     void apartar_lote(Unidad& u);
-    void contar_salidas(Paso& p, int cantidad);
+    void avisar_sitio(const Paso& p);
     void bloquear(Unidad& u);
     double imputar_bloqueo(Unidad& u);
     double desbloquear(Unidad& u);
