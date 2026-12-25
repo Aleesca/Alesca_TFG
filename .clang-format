@@ -1,0 +1,6 @@
+# Estilo de Google con la sangría de cuatro espacios del resto del repositorio.
+BasedOnStyle: Google
+IndentWidth: 4
+AccessModifierOffset: -4
+ColumnLimit: 100
+AllowShortCaseLabelsOnASingleLine: true

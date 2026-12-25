@@ -127,10 +127,15 @@ las comprobaciones pendientes están en la
 .\scripts\uv.ps1 run --locked python scripts/infra/gestionar_datos.py verificar
 .\scripts\uv.ps1 run --locked ruff check .
 .\scripts\uv.ps1 run --locked ruff format --check .
+.\scripts\uv.ps1 run --locked clang-format --dry-run --Werror (git ls-files '*.cpp' '*.hpp')
 ```
 
+Para dar formato al C++, cambia `--dry-run --Werror` por `-i`. El estilo está en
+[`.clang-format`](.clang-format).
+
 En Bash, sustituye `.\scripts\uv.ps1` por `bash scripts/uv.sh` y conserva los
-argumentos de todos los comandos anteriores.
+argumentos de todos los comandos anteriores. En el de `clang-format`, escribe
+`$(git ls-files '*.cpp' '*.hpp')`.
 
 Las exclusiones de Ruff están en `pyproject.toml`.
 [Regresiones largas y suite completa](tests/README.md#cómo-ejecutar).
