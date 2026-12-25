@@ -199,7 +199,7 @@ struct Familia {
 };
 
 struct Unidad {
-    int id, recurso, indice, flujo_fallos = -1;
+    int id, recurso, indice, flujo_fallos = -1, flujo_reparaciones = -1;
     Estado estado = LIBRE;
     // Trabajo en máquina. ``retenida`` conserva el lote ya contabilizado que no cabe en destino.
     bool con_trabajo = false, retenida = false;
@@ -261,6 +261,7 @@ struct Amarre {
 
 struct Ley {
     double media_ttf = NADA, media_reparacion = 0.0;
+    double centro_reparacion = NADA, sigma_reparacion = NADA;
     int max_fallos = 0;
     bool operativo = false;
     bool existe() const { return hay(media_ttf); }

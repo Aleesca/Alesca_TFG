@@ -48,7 +48,11 @@ bool Motor::sortear_fallo(Unidad& u, double& ttf, double& reparacion) {
         return false;
     }
     ttf = ley.media_ttf * sortear(u.flujo_fallos);
-    reparacion = ley.media_reparacion * sortear(u.flujo_fallos);
+    if (hay(ley.sigma_reparacion))
+        reparacion = exponencial(ley.centro_reparacion +
+                                 ley.sigma_reparacion * sortear(u.flujo_reparaciones));
+    else
+        reparacion = ley.media_reparacion * sortear(u.flujo_fallos);
     return true;
 }
 

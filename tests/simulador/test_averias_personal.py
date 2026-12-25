@@ -1,5 +1,7 @@
 """Averías, atención de personal, desplazamientos y mantenimiento."""
 
+import math
+
 import numpy as np
 import pytest
 from ayudas_motor import TURNO_S, fases_manuales, fines, paso, simular_turnos
@@ -657,3 +659,66 @@ def test_la_traza_no_asigna_una_persona_a_dos_fases_a_la_vez():
         assert fase["solicitud_s"] <= fase["inicio_s"] <= fase["fin_s"]
         assert libre[fase["persona"]] <= fase["inicio_s"]
         libre[fase["persona"]] = fase["fin_s"]
+
+
+@pytest.mark.parametrize(
+    ("sigma", "error"),
+    [
+        (0.0, ValueError),
+        (-0.5, ValueError),
+        (math.nan, ValueError),
+        (math.inf, ValueError),
+        (True, TypeError),
+        (False, TypeError),
+    ],
+)
+def test_ley_fallo_rechaza_sigma_reparacion_invalida(sigma, error):
+    with pytest.raises(error):
+        motor.simular(
+            {"CUL": (paso("m", 10),)},
+            {"m": 1},
+            [motor.Llegadas("CUL", 1, 0)],
+            politica=motor.Politica(
+                ley=motor.LeyFallo(100.0, 10.0, sigma_reparacion=sigma)
+            ),
+            rng_fallos=np.random.default_rng(1),
+        )
+
+
+@pytest.mark.parametrize(
+    ("mttr_s", "sigma", "a_t"),
+    [
+        (45 * 60.0, 0.95, 0.996),
+        (4 * 3600.0, 1.0, 0.980),
+    ],
+)
+def test_reparacion_lognormal_conserva_media_sigma_y_disponibilidad(mttr_s, sigma, a_t):
+    unidades = 10
+    mttf_s = mttr_s * a_t / (1.0 - a_t)
+    res = motor.simular(
+        {"CUL": (paso("m", 500.0 * mttf_s),)},
+        {"m": unidades},
+        [motor.Llegadas("CUL", unidades, 0)],
+        politica=motor.Politica(
+            mantenedores=unidades,
+            ley=motor.LeyFallo(
+                mttf_s,
+                mttr_s,
+                max_fallos_por_unidad=1000,
+                reloj=motor.RELOJ_OPERATIVO,
+                sigma_reparacion=sigma,
+            ),
+        ),
+        rng_fallos=np.random.default_rng(42),
+        conservar_intervalos=False,
+    )
+    assert not res.tope_fallos_alcanzado
+    assert res.espera_mantenimiento_s == 0.0
+    duraciones = np.subtract(res.fines_reparacion_s, res.inicios_reparacion_s)
+    assert len(duraciones) == res.fallos > 4000
+    assert duraciones.mean() == pytest.approx(mttr_s, rel=0.05)
+    assert np.log(duraciones).std(ddof=1) == pytest.approx(sigma, abs=0.03)
+    a_t_obs = res.proceso_s["m"] / (
+        res.proceso_s["m"] + res.reparacion_por_recurso_s["m"]
+    )
+    assert 1.0 - a_t_obs == pytest.approx(1.0 - a_t, rel=0.08)
