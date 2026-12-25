@@ -109,8 +109,7 @@ struct Tiempo {
 
 struct Suboperacion {
     int nombre, contador, lote_preparacion;
-    double preparacion;
-    Tiempo proceso;
+    Tiempo preparacion, proceso;
     vector<Segmento> fases;
 };
 

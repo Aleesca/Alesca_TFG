@@ -86,6 +86,25 @@ def test_un_centro_compartido_cambia_de_amarre_por_campanas():
     assert tramos({})[1] == 0
 
 
+def test_la_variacion_de_la_preparacion_no_altera_el_proceso():
+    def correr(cv):
+        return motor.simular(
+            {"CUL": (paso("m", 10, preparacion_s=30, lote=5),)},
+            {"m": 1},
+            [motor.Llegadas("CUL", 500, 0)],
+            politica=motor.Politica(cv_preparacion=cv),
+            rng_ciclos=np.random.default_rng(7),
+            comprobar=True,
+        )
+
+    fija, variable = correr(0.0), correr(0.3)
+    assert variable.proceso_s == fija.proceso_s == {"m": 5000}
+    assert fija.preparacion_s == {"m": 3000}
+    # Con 100 cambios de media 30 s y cv 0,3, el error típico del total es 90 s.
+    assert variable.preparacion_s["m"] != 3000
+    assert variable.preparacion_s["m"] == pytest.approx(3000, abs=400)
+
+
 def test_una_cesta_puede_abrir_varios_lotes_de_preparacion():
     resultado = motor.simular(
         {"CUL": (paso("m", 10, piezas=5, preparacion_s=3, lote=2),)},

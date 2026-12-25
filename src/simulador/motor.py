@@ -134,9 +134,10 @@ class LeyFallo:
 
 @dataclass(frozen=True, eq=False)
 class Politica:
-    """Variación del proceso, que con 0 es fijo, y averías."""
+    """Variación de proceso y preparación, fijos con 0, y averías."""
 
     cv_proceso: float = 0.0
+    cv_preparacion: float = 0.0  # De cada cambio de lote o de amarre.
     mantenedores: int = 1
     fallos: tuple[FalloExplicito, ...] = ()
     ley: LeyFallo | None = None
@@ -532,7 +533,11 @@ def _validar_ley(ley: LeyFallo) -> None:
 def _validar_politica(politica: Politica) -> None:
     """Comprueba los límites de variabilidad y averías del escenario."""
     _finito_no_negativo(politica.cv_proceso, "cv de proceso")
-    _exigir(politica.cv_proceso <= MAX_CV, "cv fuera de la sensibilidad admitida")
+    _finito_no_negativo(politica.cv_preparacion, "cv de preparacion")
+    _exigir(
+        max(politica.cv_proceso, politica.cv_preparacion) <= MAX_CV,
+        "cv fuera de la sensibilidad admitida",
+    )
     _exigir(
         _entero_positivo(politica.mantenedores)
         and politica.mantenedores <= MAX_MANTENEDORES,
@@ -752,7 +757,8 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
     politica = o.politica
     _validar_politica(politica)
     _exigir(
-        not politica.cv_proceso or o.rng_ciclos or o.rng_ciclos_por_clave,
+        not (politica.cv_proceso or politica.cv_preparacion)
+        or o.rng_ciclos or o.rng_ciclos_por_clave,
         "falta el generador de ciclo",
     )
     leyes = politica.leyes_por_recurso or {}
@@ -792,7 +798,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 2
+_VERSION_FORMATO = 3
 
 
 class _Caso:
@@ -915,7 +921,7 @@ class _Caso:
                         len(self.operaciones),
                         contador,
                         sub.lote_preparacion,
-                        sub.preparacion_s,
+                        *_tiempo(sub.preparacion_s, politica.cv_preparacion),
                         *_tiempo(sub.proceso_s, politica.cv_proceso),
                         len(fases),
                     ]
