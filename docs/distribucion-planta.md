@@ -59,16 +59,21 @@ en `data/distribucion-planta/fuentes/envolvente-nave-fuentes.json`.
 
 El [DWG de la planta industrial](../data/cad/planos/plano_planta_industrial.dwg)
 presenta el anteproyecto en cinco láminas. El modelo está en metros a tamaño
-real. Para obtener el PDF de revisión se publican las presentaciones 01 a 05
-con su configuración de página, sin ajustar el dibujo al papel.
+real. Las escalas corresponden al papel indicado en cada presentación.
 
 | Plano | Contenido | Papel y escala |
 | --- | --- | --- |
-| 01 | Conjunto, accesos, usos e índice | A2 · 1:500 |
+| 01 | Distribución general, accesos y usos de la nave | A2 · 1:500 |
 | 02 | Producción, muelles, almacenes, pasillos y reservas | A1 · 1:250 |
-| 03 | PB de SUP-08, recepción, vestuarios, comedor y cocina | A2 · 1:100 |
-| 04 | P2, ingeniería y recursos humanos | A2 · 1:100 |
-| 05 | P3, dirección y administración | A2 · 1:100 |
+| 03 | Planta baja, recepción, vestuarios, comedor y cocina (`PB`) | A2 · 1:100 |
+| 04 | Planta primera, ingeniería y recursos humanos (`P2`) | A2 · 1:100 |
+| 05 | Planta segunda, dirección y administración (`P3`) | A2 · 1:100 |
+
+El título de cada plano figura en el cajetín. Los rótulos identifican el uso
+del recinto o la operación de taller según los
+[nombres de zona](../scripts/distribucion_planta/etiquetas_planos_planta.py).
+Los números de los recintos remiten al cuadro de superficies de su planta.
+Las claves de simulación se consultan en el registro del encaje.
 
 Las dos primeras láminas comparten el bloque `TFG-NAVE-U45`. Para modificar
 ambas se edita el bloque y se revisan las cotas y los rótulos de cada vista.
