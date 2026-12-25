@@ -417,6 +417,12 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   propia reparación para no doblar la pérdida. En cada apertura las máquinas con husillo se
   calientan `20 min` antes; el reloj salta el cierre, así que el ciclo en curso acaba antes de
   cerrar y el calentamiento precede al siguiente.
+- **Respaldos.** Tras una avería sorteada en `OP-20` o en `TAP-03`, el puesto recupera el flujo al
+  cabo de `1 h` si la reparación no ha acabado: entero con `OP-20-RES` y, con `CUL-03`, solo la parte
+  de tapa que le cabe con la disponibilidad mínima del `98 %` (`planta.respaldos`). El técnico sigue con
+  la máquina averiada, y si falla también el respaldo no hay relevo hasta que se repara la primera. El
+  modelo no ralentiza la culata mientras `CUL-03` lava tapa. Las paradas fijadas de los ensayos de
+  avería larga no usan el respaldo, porque miden cuánto se puede perder sin él.
 - **Ciclos interrumpidos.** En inducción, revenido y lavado, la carga cortada se retiene
   `30 min`, el mismo supuesto que el retrabajo, y repite el ciclo entera. En las demás máquinas
   sigue donde se quedó. [CQI-9](https://uploads-ssl.webflow.com/5ce60004d355ee060ae09de8/6070634bea45a1f34b572c55_CQI-9%204th%20Ed%20AMP%20041021.pdf)
@@ -673,12 +679,12 @@ reserva semanal y el límite de `ALM-PT` todos los años de `plazo-cobertura-con
 por la reducción de la espera de mantenimiento y la contención de daños ante degradación, no por
 incumplimiento de plazo en la base ni por dominancia uniforme en `respuesta-averias.json`. Con
 averías largas (`A996_largas`) todas las semillas liberan los cupos y cubren la reserva semanal y
-`ALM-PT` sin activar los respaldos adoptados de `OP-20` ni `TAP-03`, pero sin acreditar el colchón
-operativo de un turno (`8 h` netas). El balance dinámico de `ALM-ENT` con esas averías
-(`traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a996_largas`) cabe sin cortes de suministro,
-pero un corte de `48 h` en el peor instante deja tapa sin preformas. Por las dos razones queda
-declarado como sensibilidad. En planta peor (`A980_ZF`) la planta no sostiene el plazo con ninguna
-de las dos dotaciones; los colapsos adicionales observados en `cov3` están condicionados por la
+`ALM-PT`, pero no todas acreditan el colchón operativo de un turno (`8 h` netas), y por eso queda
+declarado como sensibilidad. El balance dinámico de `ALM-ENT` con esas averías
+(`traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a996_largas`) cabe sin cortes de suministro
+y, con las existencias adicionales, aguanta los de `48 h`. En planta peor (`A980_ZF`) la planta no
+sostiene el plazo con ninguna de las dos dotaciones, tampoco con los
+[respaldos](#averías-largas-en-op-20-y-tap-03) de `OP-20` y `TAP-03`, que todos estos casos activan; los colapsos adicionales observados en `cov3` están condicionados por la
 congelación de la plantilla del último turno fuera del horizonte nominal en
 [`calendario.cpp`](../src/simulador/nucleo/calendario.cpp).
 
@@ -710,8 +716,7 @@ antemano y el caso base (`fiabilidad-plazo-cobertura-continua.json`). Separa:
   puntual cuando la curva no es monótona; no es una cota al 95 %). Remite por enlace a los
   ensayos independientes de ausencias y cortes de suministro sin incrustar copias previas.
 - **Bloque de averías largas (`/bloque_averias_largas_59`):** repite las 59 semillas con
-  `A996_largas` (`99,6 %`, `4 h`, `σ = 1,0`). No activa los respaldos de `OP-20` ni `TAP-03` y no
-  entra en las cotas de A.
+  `A996_largas` (`99,6 %`, `4 h`, `σ = 1,0`). No entra en las cotas de A.
 - **Bloque D planta peor (`/bloque_d_caso_exigente`):** repite las 59 semillas con
   `A980_ZF` (`98,0 %`, `4 h`, `σ = 1,0`). Es una sensibilidad y no entra en las cotas de A.
 - **Regla de decisión (`/decision_predeclarada` y `/meta`).** Evalúa el margen neto descontada la
@@ -968,13 +973,15 @@ pierde. El [ensayo de respuesta](../scripts/simulacion/planificar_respuesta_aver
 parada con las tres semillas críticas, a mitad de año, antes de agosto y al final, y da la mayor
 pérdida que conserva el margen de las paradas semanales (`respuesta-averias.json#/respuesta`). De
 ahí salen los límites, en `con_paradas_semanales/OP20` y `con_paradas_semanales/TAP03`
-(`perdida_admisible_h`). Los plazos de la tabla son consignas de planta fijadas por debajo de ellos:
+(`perdida_admisible_h`). Los plazos de la tabla son consignas de planta fijadas por debajo
+de ellos. Se trabaja para que el respaldo produzca **en `1 h`**, y las `8 h` son el límite si algo
+sale mal:
 
 | | `OP-20` | `TAP-03` |
 | --- | --- | --- |
-| Hasta 1 h | Diagnosticar y arrancar `OP-20-RES` | Diagnosticar, empezar la reparación con los repuestos propios y montar la cuna en `CUL-03` |
+| En 1 h | Diagnosticar y tener `OP-20-RES` dando piezas buenas | Diagnosticar, empezar la reparación con los repuestos propios y montar la cuna en `CUL-03`, que empieza a lavar su parte |
 | A las 4 h | Si la reserva no ha dado una pieza buena, avisar al servicio técnico y ponerla en marcha con piezas del otro torno, que es igual | Si no es seguro reparar en 24 h, pedir ya el lavado externo |
-| A las 8 h | `OP-20-RES` produciendo | `CUL-03` lavando su parte |
+| Límite, 8 h | `OP-20-RES` produciendo | `CUL-03` lavando su parte |
 | Si falla el respaldo | Una `OP-100` tornea pistas en 4 h más | El lavado externo entrega a las 28 h, sin contar con `CUL-03` |
 
 - **El lavado externo se pide en el primer turno.** Con el plazo de entrega de 24 h que se exige
@@ -1025,7 +1032,13 @@ La decisión se comprobó con la avería junto a agosto
 (`cierre-limitaciones.json#/casos`) y la producción parada un turno mientras entra la reserva
 (`averia_OP20_cambio_8h_preagosto_*`): el margen apenas cambia.
 
-Por eso se exige que `OP-20-RES` produzca piezas buenas **antes de 8 h**. Tiene que estar
+Por eso se exige que `OP-20-RES` produzca piezas buenas **antes de 8 h**, con `1 h` como consigna.
+No se ha encontrado un plazo publicado para una máquina de reserva. La hora se calcula con los tiempos
+de [vuelta a producción](#reglas-de-operación-de-la-planta-simulada): el calentamiento, un ciclo y la
+primera pieza ocupan menos de la mitad y el resto queda para diagnosticar y decidir. Solo vale si el
+torno está preparado. [Freiheit et al. (2004)](https://doi.org/10.1081/00207540310001647596) describen el
+mismo sistema: una máquina idéntica entra con sus útiles y programas mientras se repara la averiada, y
+vuelve a la espera cuando acaba la reparación. `OP-20-RES` tiene que estar
 instalado, equipado y con el programa y los útiles preparados, y debe hacer piezas de
 forma periódica. Para repartir el desgaste y comprobar que ambos funcionan se propone
 **alternar los dos tornos por semanas** (uno produciendo y otro preparado, criterio `50:50`
@@ -1150,8 +1163,8 @@ operativos propios del plan, sin fuente externa publicada.
 
 | Incidencia | Quién decide y escala | Plazo de decisión / activación | Qué se protege primero y respuesta |
 | --- | --- | --- | --- |
-| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | Diagnóstico en `≤ 1 h`; `OP-20-RES` produciendo piezas buenas en **`< 8 h`**; escalado al servicio técnico a las `4 h` si no arranca; si falla también, una `OP-100` da pistas en `4 h` más (límite en `respuesta-averias.json#/respuesta/con_paradas_semanales/OP20/reaccion_si_falla_la_reserva_h`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. Con los dos averiados, uno tiene que volver en `24 h`, o en `48 h` si falla el husillo. |
-| Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad + Compras | Repuestos propios para reparar en `≤ 24 h`; respaldo en `CUL-03` listo en **`< 8 h`**; lavado externo pedido a las **`4 h`** si no es seguro reparar en `24 h`, con entrega contratada en otras `24 h` | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar tapa a `CUL-03` (cualificado) y activar lavado externo homologado. Con `CUL-03`, la planta base absorbe una parada de `48 h`. Segunda lavadora solo si `CUL-03` no limpia y ningún taller firma las `24 h`. |
+| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | `OP-20-RES` produciendo piezas buenas en **`1 h`** (límite, `8 h`); escalado al servicio técnico a las `4 h` si no arranca; si falla también, una `OP-100` da pistas en `4 h` más (límite en `respuesta-averias.json#/respuesta/con_paradas_semanales/OP20/reaccion_si_falla_la_reserva_h`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. Con los dos averiados, uno tiene que volver en `24 h`, o en `48 h` si falla el husillo. |
+| Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad + Compras | Repuestos propios para reparar en `≤ 24 h`; `CUL-03` lavando su parte en **`1 h`** (límite, `8 h`); lavado externo pedido a las **`4 h`** si no es seguro reparar en `24 h`, con entrega contratada en otras `24 h` | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar tapa a `CUL-03` (cualificado) y activar lavado externo homologado. Con `CUL-03`, la planta base absorbe una parada de `48 h`. Segunda lavadora solo si `CUL-03` no limpia y ningún taller firma las `24 h`. |
 | Fallo de aire comprimido | Coordinador de turno + Mantenimiento | Conmutación automática/inmediata (`< 15 min`) al compresor de reserva | Proteger la continuidad conjunta de las tres familias y la `CMM` (`SUP-03`). Conmutar al compresor de reserva `N+1` ([aire comprimido](inventario-equipos-comerciales.md#aire-comprimido-y-reserva-de-compresores)); si cae la red completa, parada ordenada de CNC y `CMM` antes de bajar de `5,5 bar`. |
 | Corte eléctrico | Coordinador de turno + Mantenimiento + Calidad | Respaldo SAI inmediato (`0 s`); evaluación de lotes térmicos antes de reanudar | Proteger primero controles CNC/PLC/servidores/`SUP-03`, refrigeración y descarga segura de `OP-70`, control/registro térmico de `OP-80` y seguridad/PCI (`OP-90` CBN). Retener piezas templadas sin revenir y cestas interrumpidas; recuperar en el orden fijado en [protección eléctrica](inventario-equipos-comerciales.md#protección-ante-corte-eléctrico-y-orden-de-recuperación). La planta base absorbe un corte de `1 h`, sin contar la retención de piezas térmicas. |
 | Fallo de fluidos (`SUP-05-06`) | Coordinador de turno + Mantenimiento + Calidad | Aislamiento inmediato del circuito afectado (`≤ 30 min`) | Proteger las líneas no afectadas mediante los **tres circuitos separados** (taladrina Al, taladrina Fe, aceite CBN; con aislamiento por ramal entre `CUL-01` y `TAP-01` si se exige independencia en aluminio). Detener solo el circuito averiado, contener fugas/contaminación y verificar calidad/limpieza al reanudar. |
@@ -1186,19 +1199,41 @@ producción son las mismas en las dos y las de los técnicos salen de cada cuadr
   a `cov3`, corta la espera de mantenimiento y evita los bloqueos terminales por falta de
   especialidad en bajas de cierre.
 
-**Qué recupera la planta peor.** `A980_ZF` usa la misma planta que la base y tiene casi las mismas
-averías al año. Lo que cambia es que cada una dura mucho más. El
-[ensayo con respaldos](../scripts/simulacion/ensayar_respaldos_planta_peor.py)
-(`respaldos-planta-peor.json#/resumen`) mantiene la frecuencia de averías y prueba dos medidas:
+**Reglas para no llegar a la planta peor.** `A980_ZF` usa la misma planta que la base y tiene casi las
+mismas averías al año. Lo que cambia es que cada una dura mucho más, así que lo que se controla es el
+tiempo de reparación:
 
-- *Respaldos activos.* `OP-20-RES` releva a `OP-20` y `CUL-03` lava una parte de la tapa cuando falla
-  `TAP-03`. Se prueban con la consigna de `8 h` y con una entrada en `1 h`. El respaldo de `OP-20` no
-  está si aún se repara el otro torno. No se cuentan la `OP-100` ni el lavado externo.
-- *Reparaciones más cortas.* Con la misma frecuencia de averías, acortar la reparación también sube
-  la disponibilidad, así que esas variantes ya no son una planta al `98 %`.
+- **Reparación media de `2 h` como máximo y objetivo de `1 h`.** Lo que publican cinco plantas en sus
+  expedientes del premio TPM (JIPM; páginas del PDF) va de menos de `1 h` a más de `11 h`, y las
+  cinco se fijan un objetivo menor de `2 h`: [Sigma Electric](https://jipmglobal.com/tpm/wp-content/uploads/7d91004b6fff1ccfe845364098e9ed9f-33.pdf)
+  (p. 17: de `64` a `46 min`, objetivo `40 min`),
+  [Advik](https://jipmglobal.com/tpm/wp-content/uploads/aa1cb2b648695af02dba9e5d69d5e299-1.pdf)
+  (p. 9: de `1,3` a `1,07 h`, objetivo `1 h`),
+  [Kalyani Technoforge](https://jipmglobal.com/tpm/wp-content/uploads/7d91004b6fff1ccfe845364098e9ed9f-26.pdf)
+  (p. 15: de `2,21` a `1,7 h`, objetivo `1,6 h`),
+  [Komatsu Undercarriage](https://jipmglobal.com/tpm/wp-content/uploads/7d91004b6fff1ccfe845364098e9ed9f-45.pdf)
+  (p. 8: de `2,1` a `3,3 h`, objetivo `1,6 h`) y
+  [RSB Transmissions](https://jipmglobal.com/tpm/wp-content/uploads/7d91004b6fff1ccfe845364098e9ed9f-31.pdf)
+  (p. 9: de `11,59` a `11,25 h`, objetivo `1,89 h`). Dos de las cinco no lo cumplen, así que no se
+  da por hecho. No se ha encontrado un pliego de compra que lo exija.
+- **Cambiar el conjunto averiado y repararlo fuera de la línea**, con repuestos en planta. La media no
+  cubre cada avería: un cambio de husillo puede llevar
+  [`24 h` desde el diagnóstico](https://uk.dmgmori.com/service-and-training/customer-service/spindle-service)
+  y a un fabricante de automoción le costaba más de `31 h` hasta que lo bajó a
+  [menos de `10 h`](https://gearsolutions.com/features/five-ways-to-extend-cnc-spindle-life-for-gear-manufacturing).
+  Esas se cubren con los respaldos y con los [límites de avería larga](#averías-largas-en-op-20-y-tap-03).
+- **Revisión mensual.** Se mira la media de los tres últimos meses, como hace
+  [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=203) (§1.5.3.2) con la
+  disponibilidad de sus máquinas. Se analiza si la reparación media pasa de `1 h` y se actúa con un plan
+  si pasa de `2 h` o si la disponibilidad baja del `99 %`. Se mira también la avería más larga, que la
+  media esconde. Los umbrales son propios: `IATF 16949` §8.5.1.5 pide objetivos de mantenimiento y
+  un plan si no se cumplen, pero no da valores.
 
-La parte de tapa que lava `CUL-03` se calcula con la capacidad que le sobra al `98 %`, y el modelo no
-ralentiza la culata mientras tanto. La planta base sigue sin respaldos automáticos.
+El [ensayo de la planta peor](../scripts/simulacion/ensayar_respaldos_planta_peor.py)
+(`respaldos-planta-peor.json#/resumen`) mantiene la frecuencia de averías y cambia la duración media y
+los respaldos. Los respaldos ayudan, pero no bastan con averías de `4 h`: lo que recupera el plazo es
+acortar la reparación. Con el máximo de `2 h` aún puede fallar algún año, y por eso el objetivo es
+`1 h`. Al acortarla sube la disponibilidad, así que esas variantes ya no son una planta al `98 %`.
 
 El cuarto técnico se mantiene como seguro operativo de arranque (reducción de daño ante
 degradación, sin asegurar el plazo al `98 %` con averías de `4 h`): el `99,6 %` es una hipótesis y

@@ -666,7 +666,7 @@ crece en `ALM-ENT` y hay dos casos (`#/averia_maquina_unica`, en `S4`):
 
 Ese es el caso sin respaldo. Con las
 [medidas adoptadas](criterio-modelado-evaluacion.md#averías-largas-en-op-20-y-tap-03),
-listas en 8 h, y todos los envíos firmes, `OP-20-RES` evita los remolques en
+listas en su límite de 8 h, y todos los envíos firmes, `OP-20-RES` evita los remolques en
 `OP-20`; en `TAP-03` quedan algunos, que caben en las esperas
 (`#/averia_con_respaldo`).
 
