@@ -250,7 +250,11 @@ def equivalencia_p_u_desde_cupo(
 
 
 def _resumir_capacidad_interna(filas: Sequence[dict], n_total: int) -> dict:
-    """Resume ocupación simultánea de ALM-ENT y atraso intranual de ALM-PT sobre ``filas``."""
+    """Resume colas simultáneas en ALM-ENT y atraso intranual en ALM-PT sobre ``filas``.
+
+    La suficiencia de ALM-ENT en la configuración adoptada (1.276 huecos, niveles 327/325/339)
+    se acredita con el balance dinámico de reposición, no frente al sobrante estático de 300 pz.
+    """
     con_simultanea = [
         c for c in filas if c.get("espera_alm_ent_simultanea_max") is not None
     ]
@@ -259,13 +263,23 @@ def _resumir_capacidad_interna(filas: Sequence[dict], n_total: int) -> dict:
         if con_simultanea
         else None
     )
-    con_cabe_alm_ent = [c for c in filas if c.get("cabe_alm_ent") is not None]
-    if any(not c["cabe_alm_ent"] for c in con_cabe_alm_ent):
-        todas_caben_alm_ent = False
-    elif len(con_cabe_alm_ent) == n_total:
-        todas_caben_alm_ent = True
-    else:
-        todas_caben_alm_ent = None
+    con_bast = [
+        c
+        for c in filas
+        if c.get("espera_alm_ent_simultanea_bastidores") is not None
+        or c.get("espera_alm_ent_simultanea_max_bastidores") is not None
+    ]
+    espera_simultanea_bast_max = (
+        max(
+            c.get(
+                "espera_alm_ent_simultanea_bastidores",
+                c.get("espera_alm_ent_simultanea_max_bastidores"),
+            )
+            for c in con_bast
+        )
+        if con_bast
+        else None
+    )
     con_alm_pt = [
         c for c in filas if c.get("stock_inicial_minimo_bastidores") is not None
     ]
@@ -285,8 +299,9 @@ def _resumir_capacidad_interna(filas: Sequence[dict], n_total: int) -> dict:
     else:
         todas_caben_alm_pt_325 = None
     return {
-        "todas_caben_alm_ent": todas_caben_alm_ent,
         "espera_alm_ent_simultanea_max_piezas": espera_simultanea_max,
+        "espera_alm_ent_simultanea_max_bastidores": espera_simultanea_bast_max,
+        "alm_ent_verificacion": "pendiente_balance_dinamico",
         "todas_caben_alm_pt_325": todas_caben_alm_pt_325,
         "atraso_alm_pt_max_bastidores_por_familia": atraso_alm_pt_max,
     }
@@ -610,6 +625,7 @@ def _simular_tarea_worker(tarea: dict) -> dict:
                 fila["espera_alm_ent_max"],
                 capacidad,
                 fila.get("espera_alm_ent_simultanea_max"),
+                fila.get("espera_alm_ent_simultanea_max_bastidores"),
             )
         )
         if eta is not None:

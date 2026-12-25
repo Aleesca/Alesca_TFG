@@ -11,6 +11,7 @@ from dimensionar_ajuste_minimo import (
     clave_de,
     criterio_riesgo,
     espera_alm_ent_simultanea_max,
+    espera_alm_ent_simultanea_max_bastidores,
     evaluar,
     evaluar_entregas_alm_pt,
     horas_de_presencia,
@@ -119,6 +120,8 @@ def test_espera_alm_ent_simultanea_suma_en_la_misma_hora():
     simultaneo = espera_alm_ent_simultanea_max(colas)
     assert simultaneo == 575  # hora 20: 50 + 500 + 25
     assert simultaneo < picos_separados
+    # Redondeo al alza por familia en cada hora (12 pz/bast.): ceil(50/12)+ceil(500/12)+ceil(25/12) = 5+42+3 = 50 (> ceil(575/12)=48).
+    assert espera_alm_ent_simultanea_max_bastidores(colas, 12) == 50
 
 
 def test_alm_pt_detecta_desborde_intranual_aunque_cumpla_el_cupo_anual(criterio):

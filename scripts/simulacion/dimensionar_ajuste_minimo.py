@@ -187,12 +187,35 @@ def simular_anual(especificacion):
 
 
 def espera_alm_ent_simultanea_max(cola_horaria) -> int:
-    """Máximo horario simultáneo de piezas en espera en ALM-ENT sumando las tres familias."""
+    """Cota horaria de piezas en espera en ALM-ENT sumando máximos horarios por familia."""
     por_hora: dict[int, int] = {}
     for f in det.FAMILIAS:
         for h, piezas in (cola_horaria or {}).get((f, 0, 0), {}).items():
             por_hora[h] = por_hora.get(h, 0) + int(piezas)
     return max(por_hora.values(), default=0)
+
+
+def espera_alm_ent_simultanea_max_bastidores(
+    cola_horaria, piezas_por_bastidor: int
+) -> int:
+    """Cota horaria de bastidores en espera en ALM-ENT redondeando al alza por familia."""
+    por_hora: dict[int, int] = {}
+    for f in det.FAMILIAS:
+        for h, piezas in (cola_horaria or {}).get((f, 0, 0), {}).items():
+            por_hora[h] = por_hora.get(h, 0) + math.ceil(int(piezas) / piezas_por_bastidor)
+    return max(por_hora.values(), default=0)
+
+
+@cache
+def _piezas_por_bastidor_preformas() -> int:
+    import dimensionar_intralogistica as logistica
+
+    return int(
+        datos.load(
+            logistica.ALMACENAMIENTO_PRELIM,
+            pointer="/politica_entrada_y_retornables/piezas_por_bastidor_preformas",
+        )
+    )
 
 
 @cache
@@ -284,6 +307,9 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         },
         "espera_alm_ent_simultanea_max": espera_alm_ent_simultanea_max(
             getattr(res, "cola_horaria", None)
+        ),
+        "espera_alm_ent_simultanea_max_bastidores": espera_alm_ent_simultanea_max_bastidores(
+            getattr(res, "cola_horaria", None), _piezas_por_bastidor_preformas()
         ),
         "entregas_alm_pt": evaluar_entregas_alm_pt(res.salidas_piezas, pausa_s, agosto),
         "detalle_culata_h": {
@@ -416,6 +442,10 @@ def resumir_trayectoria(trayectoria):
     if "espera_alm_ent_simultanea_max" in trayectoria:
         resumen["espera_alm_ent_simultanea_max"] = trayectoria[
             "espera_alm_ent_simultanea_max"
+        ]
+    if "espera_alm_ent_simultanea_max_bastidores" in trayectoria:
+        resumen["espera_alm_ent_simultanea_max_bastidores"] = trayectoria[
+            "espera_alm_ent_simultanea_max_bastidores"
         ]
     alm_pt = trayectoria.get("entregas_alm_pt")
     if alm_pt is not None:

@@ -88,8 +88,10 @@ def _con_tecnicos_de(turno, otro):
     }
 
 
-def comprobar_espacio(pico, capacidad, pico_simultaneo=None):
-    """Cota simultánea para todos los demás bastidores, incluidas recepciones comprometidas."""
+def comprobar_espacio(
+    pico, capacidad, pico_simultaneo=None, pico_simultaneo_bastidores=None
+):
+    """Cota para culata y registro de bastidores simultáneos (sin juzgar ALM-ENT frente al sobrante estático)."""
     piezas = capacidad["piezas_por_bastidor"]
     cola_bastidores = math.ceil(pico / piezas)
     res = {
@@ -97,8 +99,9 @@ def comprobar_espacio(pico, capacidad, pico_simultaneo=None):
         "espera_bastidores": cola_bastidores,
         "max_otros_bastidores": capacidad["huecos_netos"] - cola_bastidores,
     }
-    if pico_simultaneo is not None:
-        res["cabe_alm_ent"] = pico_simultaneo <= capacidad["neto_piezas"]
+    if pico_simultaneo_bastidores is not None:
+        res["espera_alm_ent_simultanea_bastidores"] = pico_simultaneo_bastidores
+    elif pico_simultaneo is not None:
         res["espera_alm_ent_simultanea_bastidores"] = math.ceil(
             pico_simultaneo / piezas
         )
@@ -191,6 +194,7 @@ def guardar(casos, nuevos, *, nivel0=False, destino=None):
                 caso["espera_alm_ent_max"],
                 capacidad,
                 caso.get("espera_alm_ent_simultanea_max"),
+                caso.get("espera_alm_ent_simultanea_max_bastidores"),
             )
         )
     casos = {**casos, **nuevos}

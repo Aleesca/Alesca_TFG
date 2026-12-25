@@ -83,25 +83,24 @@ def test_resumen_bloque_a_resume_alm_ent_simultanea_y_alm_pt_325():
             "cabe_culata_alm_ent": True,
             "espera_alm_ent_max": 120,
             "espera_alm_ent_simultanea_max": 200 + i,
-            "cabe_alm_ent": True,
+            "espera_alm_ent_simultanea_bastidores": 20 + i,
             "stock_inicial_minimo_bastidores": {"CUL": 150, "TAP": 140, "CIG": 160 + i},
             "cabe_alm_pt_325": True,
             "cola_cul02_max": 4,
             "espera_mantenimiento_h": 2400.0,
         }
     cap = campana.construir_resumen_bloque_a(casos_a)["verificacion_capacidad_interna"]
-    assert cap["todas_caben_alm_ent"] is True
+    assert cap["alm_ent_verificacion"] == "pendiente_balance_dinamico"
     assert cap["espera_alm_ent_simultanea_max_piezas"] == 258
+    assert cap["espera_alm_ent_simultanea_max_bastidores"] == 78
     assert cap["todas_caben_alm_pt_325"] is True
     assert cap["atraso_alm_pt_max_bastidores_por_familia"] == {"CUL": 150, "TAP": 140, "CIG": 218}
 
     # Un exceso en una sola semilla marca el incumplimiento en capacidad interna.
     clave_ultima = f"c54.5_cov4_r70_s{semillas[-1]}_bajas"
-    casos_a[clave_ultima]["cabe_alm_ent"] = False
     casos_a[clave_ultima]["stock_inicial_minimo_bastidores"]["CUL"] = 340
     casos_a[clave_ultima]["cabe_alm_pt_325"] = False
     cap_exceso = campana.construir_resumen_bloque_a(casos_a)["verificacion_capacidad_interna"]
-    assert cap_exceso["todas_caben_alm_ent"] is False
     assert cap_exceso["todas_caben_alm_pt_325"] is False
     assert cap_exceso["atraso_alm_pt_max_bastidores_por_familia"]["CUL"] == 340
 
@@ -197,7 +196,7 @@ def test_resumir_bloque_escenario_incluye_capacidad_interna_y_colapsos():
             "margen_h": 30.0,
             "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
             "espera_alm_ent_simultanea_max": 180,
-            "cabe_alm_ent": True,
+            "espera_alm_ent_simultanea_bastidores": 16,
             "stock_inicial_minimo_bastidores": {"CUL": 120, "TAP": 110, "CIG": 140},
             "cabe_alm_pt_325": True,
         },
@@ -206,7 +205,7 @@ def test_resumir_bloque_escenario_incluye_capacidad_interna_y_colapsos():
             "margen_h": 22.0,
             "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
             "espera_alm_ent_simultanea_max": 260,
-            "cabe_alm_ent": True,
+            "espera_alm_ent_simultanea_bastidores": 23,
             "stock_inicial_minimo_bastidores": {"CUL": 330, "TAP": 100, "CIG": 130},
             "cabe_alm_pt_325": False,
         },
@@ -223,7 +222,8 @@ def test_resumir_bloque_escenario_incluye_capacidad_interna_y_colapsos():
     assert res["margen_critico_h"] == 22.0
     cap = res["verificacion_capacidad_interna"]
     assert cap["espera_alm_ent_simultanea_max_piezas"] == 260
-    assert cap["todas_caben_alm_ent"] is None  # k3 colapsó sin dato de ALM-ENT
+    assert cap["espera_alm_ent_simultanea_max_bastidores"] == 23
+    assert cap["alm_ent_verificacion"] == "pendiente_balance_dinamico"
     assert cap["todas_caben_alm_pt_325"] is False
     assert cap["atraso_alm_pt_max_bastidores_por_familia"] == {"CUL": 330, "TAP": 110, "CIG": 140}
 
