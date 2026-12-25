@@ -4,6 +4,7 @@ from simular_cobertura_turno import (
     HORAS_ANUALES,
     TURNO_S,
     _pausas_anuales_3_tecnicos_h,
+    _simular_mantenimiento_anual,
     _simular_misma_cola_especialidades,
     _ventanas_pausa_mantenimiento,
 )
@@ -76,3 +77,18 @@ def test_una_averia_que_cubre_la_franja_de_pausa_no_absorbe_el_descanso():
     # llegue en plena reparación; si se absorbiera, la utilización saturada se acercaría al 100 %.
     assert _utilizacion_media("continua") > 99.0
     assert _utilizacion_media("10_20_10") == pytest.approx(100 * (480 - 40) / 480, abs=0.4)
+
+
+def test_mantenimiento_anual_lee_escenarios_disponibilidad_con_viaje_integrado():
+    plan_prev = {
+        "horas_lv_anuales": 1000.0,
+        "horas_fuera_turno_anuales": 500.0,
+        "horas_totales_anuales": 1500.0,
+    }
+    res = _simular_mantenimiento_anual({"torno_pistas_OP20": 79}, 192.5, plan_prev)
+    techo = res["conciliacion_y_refuerzo_disponibilidad"]["techo_matematico_a980"]
+    assert techo["mttf_op_h"] == pytest.approx(196.0)
+    assert techo["mttr_entrada_min"] == pytest.approx(240.0)
+    assert techo["techo_teorico_con_desp_pct"] == pytest.approx(98.0)
+    assert res["escenarios"]["A996_base"]["disponibilidad_entrada_pct"] == pytest.approx(99.6)
+    assert res["escenarios"]["A980_ZF"]["disponibilidad_entrada_pct"] == pytest.approx(98.0)

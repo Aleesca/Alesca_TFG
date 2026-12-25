@@ -863,13 +863,14 @@ def _conciliacion_y_refuerzo_mantenimiento(
         ),
     }
 
-    # Serie sin desplazamiento adicional (criterio homogéneo con el motor, donde el MTTR=45 min ya incluye el total)
-    ev_a980_sin_desp_extra = [(t, d - tiempo_desp_s, u) for t, d, u in ev_a980]
-    mttf_a980 = 36.75
+    from contrastar_disponibilidad_estocastica import escenario_disponibilidad
+
+    esc_a980 = escenario_disponibilidad("A980_ZF")
+    mttf_a980 = esc_a980["mttf_op_s"] / 3600.0
+    mttr_a980_min = esc_a980["mttr_s"] / 60.0
+    # El viaje ya entra como suelo dentro de la duración sorteada (criterio homogéneo con el motor).
     techo_con_desp = _disponibilidad(mttf_a980, [0.0] * len(ev_a980), [d for _, d, _ in ev_a980])
-    techo_sin_desp = _disponibilidad(
-        mttf_a980, [0.0] * len(ev_a980_sin_desp_extra), [d for _, d, _ in ev_a980_sin_desp_extra]
-    )
+    techo_sin_desp = techo_con_desp
 
     opciones_specs = (
         ("actual_3_tecnicos_prev_interno", 1, 1, 1, prev_lv_h, None),
@@ -892,13 +893,7 @@ def _conciliacion_y_refuerzo_mantenimiento(
             )
             for etq, p_mec in repartos
         }
-        sin_desp = {
-            etq: _simular_misma_cola_especialidades(
-                ev_a980_sin_desp_extra, ph, p_mec, "preventivo_compartido", horizonte_s, mttf_a980, resp_s,
-                n_mec=nm, n_elec=ne, n_poli=np_, modo_pausas=modo_pausas,
-            )
-            for etq, p_mec in repartos
-        }
+        sin_desp = con_desp
         min_cd = min(v["disponibilidad_resultante_pct"] for v in con_desp.values())
         max_cd = max(v["disponibilidad_resultante_pct"] for v in con_desp.values())
         min_sd = min(v["disponibilidad_resultante_pct"] for v in sin_desp.values())
@@ -932,22 +927,16 @@ def _conciliacion_y_refuerzo_mantenimiento(
         "conciliacion_calendario_y_cargas": conciliacion_calendario,
         "techo_matematico_a980": {
             "mttf_op_h": mttf_a980,
-            "mttr_entrada_min": 45.0,
+            "mttr_entrada_min": mttr_a980_min,
             "desplazamiento_ida_vuelta_min": round(tiempo_desp_s / 60.0, 2),
-            "techo_teorico_con_desp_pct": round(
-                100.0 * mttf_a980 / (mttf_a980 + 0.75 + tiempo_desp_s / 3600.0), 3
-            ),
+            "techo_teorico_con_desp_pct": round(100.0 * esc_a980["disponibilidad_objetivo"], 3),
             "techo_muestra_con_desp_pct": techo_con_desp["disponibilidad_resultante_pct"],
-            "techo_teorico_mttr_45m_total_pct": 98.0,
+            "techo_teorico_mttr_45m_total_pct": round(100.0 * esc_a980["disponibilidad_objetivo"], 3),
             "techo_muestra_mttr_45m_total_pct": techo_sin_desp["disponibilidad_resultante_pct"],
             "conclusion_techo": (
-                "Si los 3,21 min de desplazamiento se suman sobre los 45,0 min de MTTR, el límite "
-                "físico con espera nula es 97,86 % (97,88 % muestral): ningún refuerzo alcanza 98,00 % "
-                "sin incluir el desplazamiento en el MTTR contractual o mejorar MTTF/MTTR. Bajo el "
-                "criterio homogéneo del motor (MTTR=45 min total, techo 98,00 %), el mínimo para "
-                "acreditar ~98,0 % en todos los repartos es +2 polivalentes (5/turno) con traslado "
-                "de las " + f"{prev_lv_h:,.1f}".replace(",", " ").replace(".", ",").replace(" ", ".")
-                + " h de preventivo o +3 polivalentes (6/turno) manteniendo el preventivo interno."
+                f"Con el desplazamiento ({round(tiempo_desp_s / 60.0, 2)} min) integrado como suelo "
+                f"dentro de la reparación lognormal (MTTR = {mttr_a980_min:g} min, MTTF_op = {mttf_a980:g} h), "
+                "el techo sin espera coincide con la disponibilidad nominal del escenario."
             ),
         },
         "refuerzo_para_98pct": escenarios_refuerzo,
@@ -968,8 +957,17 @@ def _simular_mantenimiento_anual(
     preventivo_lv_h = plan_prev["horas_lv_anuales"]
 
     def correr_escenario(
-        nombre: str, mttf_op_h: float, mttr_activo_s: float, mantenedores: int, semilla: int
+        esc: dict, mantenedores: int, semilla: int
     ) -> tuple[dict, list[tuple[float, float, float]]]:
+        nombre = esc["id"]
+        mttf_op_h = esc["mttf_op_s"] / 3600.0
+        mttr_activo_s = esc["mttr_s"]
+        sigma_rep = esc.get("sigma_reparacion")
+        centro_rep = (
+            math.log(mttr_activo_s) - 0.5 * sigma_rep * sigma_rep
+            if sigma_rep is not None
+            else None
+        )
         rng = random.Random(semilla)
         rng_esp = random.Random(semilla + 1000)
         tasa_fallo_s = uso_medio_maquina / (mttf_op_h * 3600.0)
@@ -991,7 +989,12 @@ def _simular_mantenimiento_anual(
             idx = min(range(mantenedores), key=lambda i: libres[i])
             t_ini = max(t_llegada, libres[idx])
             esperas_s.append(t_ini - t_llegada)
-            dur = rng.expovariate(1.0 / mttr_activo_s) + tiempo_desp_s
+            sorteada = (
+                math.exp(centro_rep + sigma_rep * rng.gauss(0.0, 1.0))
+                if sigma_rep is not None
+                else rng.expovariate(1.0 / mttr_activo_s)
+            )
+            dur = max(sorteada, tiempo_desp_s)
             eventos_crn.append((t_llegada, dur, rng_esp.random()))
             libres[idx] = t_ini + dur
             servicio_total_s += dur
@@ -1021,14 +1024,22 @@ def _simular_mantenimiento_anual(
         }
         return resumen, eventos_crn
 
-    base_a996, ev_a996 = correr_escenario("A996_base", 124.5, 1800.0, 3, 202601)
-    base_a980, ev_a980 = correr_escenario("A980_ZF", 36.75, 2700.0, 3, 202602)
+    from contrastar_disponibilidad_estocastica import escenario_disponibilidad
+
+    esc_a996 = escenario_disponibilidad("A996_base")
+    from contrastar_disponibilidad_estocastica import escenario_disponibilidad
+
+    esc_a980 = escenario_disponibilidad("A980_ZF")
+    mttf_a996 = esc_a996["mttf_op_s"] / 3600.0
+    mttf_a980 = esc_a980["mttf_op_s"] / 3600.0
+    base_a996, ev_a996 = correr_escenario(esc_a996, 3, 202601)
+    base_a980, ev_a980 = correr_escenario(esc_a980, 3, 202602)
 
     repartos = (("50_50", 0.50), ("70_30", 0.70), ("100_0", 1.00))
     politicas = ("correctivo_prioritario_np", "preventivo_protegido", "preventivo_compartido")
     contraste_esc = {}
     apoyo_externo = {}
-    for esc_id, evs, mttf_h in (("A996_base", ev_a996, 124.5), ("A980_ZF", ev_a980, 36.75)):
+    for esc_id, evs, mttf_h in (("A996_base", ev_a996, mttf_a996), ("A980_ZF", ev_a980, mttf_a980)):
         contraste_esc[esc_id] = {
             pol: {
                 etq: _simular_misma_cola_especialidades(
@@ -1054,7 +1065,6 @@ def _simular_mantenimiento_anual(
         modo_pausas=REGIMEN_PAUSAS_MANT_VIGENTE,
     )
 
-    ev_a980_sin_desp_extra = [(t, d - tiempo_desp_s, u) for t, d, u in ev_a980]
     turnos_ano = round(HORAS_ANUALES / 8.0)
     cap_bruta_3 = 3.0 * HORAS_ANUALES
     carga_a996 = base_a996["carga_correctiva_h_anuales"] + preventivo_lv_h
@@ -1079,7 +1089,7 @@ def _simular_mantenimiento_anual(
                 k: v
                 for k, v in _simular_misma_cola_especialidades(
                     ev_a980, preventivo_lv_h, p_mec, "preventivo_compartido",
-                    horizonte_s, 36.75, modo_pausas=modo,
+                    horizonte_s, mttf_a980, modo_pausas=modo,
                 ).items()
                 if k in (
                     "disponibilidad_resultante_pct",
@@ -1093,8 +1103,8 @@ def _simular_mantenimiento_anual(
         for nom_ref, nm, ne, np_, ph in casos_ref:
             disps = [
                 _simular_misma_cola_especialidades(
-                    ev_a980_sin_desp_extra, ph, p_mec, "preventivo_compartido",
-                    horizonte_s, 36.75, n_mec=nm, n_elec=ne, n_poli=np_, modo_pausas=modo,
+                    ev_a980, ph, p_mec, "preventivo_compartido",
+                    horizonte_s, mttf_a980, n_mec=nm, n_elec=ne, n_poli=np_, modo_pausas=modo,
                 )["disponibilidad_resultante_pct"]
                 for _, p_mec in repartos
             ]
