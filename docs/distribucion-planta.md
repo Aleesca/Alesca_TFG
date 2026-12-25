@@ -100,6 +100,10 @@ La separación entre conjunto y oficinas sigue los planos 3 y 4 del
 Los esquemas de localización de cada planta toman como
 referencia los planos 5 y 6 del
 [proyecto de Alejandro Arnedo Muñoz (Universidad de Zaragoza)](https://zaguan.unizar.es/record/32643?ln=es).
+El recuadro «Situación en la nave» es una ventana gráfica a 1:2000 del bloque
+`TFG-NAVE-U45`: recoge la envolvente, los muelles, los recintos y las zonas de
+producción, y se actualiza con el bloque. El macizo negro que señala la planta
+se dibuja en la presentación y se corrige aparte.
 Las hojas 02 y 05 de la [adaptación de una nave en Valladolid](https://www.valladolid.gob.es/es/perfil-contratante/expedientes-contratacion/direccion-facultativa-obras-adaptacion-nave-vivero-empresas.ficheros/446871-II-PLANOS.pdf)
 ilustran el uso de cadenas de cotas exteriores.
 
@@ -107,7 +111,14 @@ Siguiendo las explicaciones de arqMANES sobre
 [grosores de línea](https://www.youtube.com/watch?v=h3x4DP2V-jU) e
 [impresión desde presentaciones](https://www.youtube.com/watch?v=pwI6zR-BsUk),
 el corte tiene más peso que las carpinterías y el mobiliario y las ventanas
-gráficas quedan bloqueadas a escala. En estas láminas se usa Times New Roman
+gráficas quedan bloqueadas a escala. Los muros de las tres plantas de SUP-08
+son contornos cerrados con los encuentros
+[en esquina y en T](https://www.youtube.com/watch?v=4zNh06cEBKU) resueltos,
+[sin líneas superpuestas en los huecos](https://www.youtube.com/watch?v=21ionCt8zyo)
+y con [relleno sólido en capa propia](https://www.youtube.com/watch?v=kSOoZnUan0U)
+(`N-RELLENO`). Los tabiques acaban en la cara interior de la fachada y las
+huellas de las escaleras, en el murete que separa los dos tramos.
+En estas láminas se usa Times New Roman
 en negro para textos, cotas y cajetín. Los fondos de color
 distinguen usos.
 
