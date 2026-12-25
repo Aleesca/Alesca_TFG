@@ -55,6 +55,53 @@ El encaje cierra la envolvente en **`193,0 × 125,2 m`**. Las superficies y la
 comparación con `I-45-COM` están en `encaje-comercial.json`; los comparadores,
 en `data/distribucion-planta/fuentes/envolvente-nave-fuentes.json`.
 
+## Planos de planta en AutoCAD
+
+El [DWG de la planta industrial](../data/cad/planos/plano_planta_industrial.dwg)
+presenta el anteproyecto en cinco láminas. El modelo está en metros a tamaño
+real. Para obtener el PDF de revisión se publican las presentaciones 01 a 05
+con su configuración de página, sin ajustar el dibujo al papel.
+
+| Plano | Contenido | Papel y escala |
+| --- | --- | --- |
+| 01 | Conjunto, accesos, usos e índice | A2 · 1:500 |
+| 02 | Producción, muelles, almacenes, pasillos y reservas | A1 · 1:250 |
+| 03 | PB de SUP-08, recepción, vestuarios, comedor y cocina | A2 · 1:100 |
+| 04 | P2, ingeniería y recursos humanos | A2 · 1:100 |
+| 05 | P3, dirección y administración | A2 · 1:100 |
+
+Las dos primeras láminas comparten el bloque `TFG-NAVE-U45`. Para modificar
+ambas se edita el bloque y se revisan las cotas y los rótulos de cada vista.
+La geometría de partida procede del [encaje comercial](../scripts/distribucion_planta/calcular_encaje_comercial.py),
+`dp/encaje-comercial.json#/layouts/U-45/layout/elementos`. Los contornos de
+producción delimitan zonas de trabajo. Quedan por replantear las máquinas,
+la retícula de pilares y los huecos de fachada.
+
+Las tres plantas de SUP-08 conservan la orientación y la posición del núcleo
+vertical. Los cuadros recogen las áreas asignadas en el
+[programa espacial](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py),
+`dp/encaje-espacial-iu.json#/programa_espacial/apoyos/3/desglose_plantas`.
+Para obtener superficies útiles habrá que descontar cerramientos y divisiones.
+El dibujo propone la tabiquería, las puertas y ventanas y una disposición
+indicativa del mobiliario y los sanitarios. Quedan por comprobar las dotaciones,
+los pasos libres, la accesibilidad y la evacuación.
+
+La separación entre conjunto y oficinas sigue los planos 3 y 4 del
+[proyecto de Álvaro Maínz Esain (UPNA)](https://hdl.handle.net/2454/7743).
+Los cuadros de superficies y la localización de cada planta toman como
+referencia los planos 5 y 6 del
+[proyecto de Alejandro Arnedo Muñoz (Universidad de Zaragoza)](https://zaguan.unizar.es/record/32643?ln=es).
+Las hojas 02 y 05 de la [adaptación de una nave en Valladolid](https://www.valladolid.gob.es/es/perfil-contratante/expedientes-contratacion/direccion-facultativa-obras-adaptacion-nave-vivero-empresas.ficheros/446871-II-PLANOS.pdf)
+ilustran el uso de cadenas de cotas exteriores.
+
+Siguiendo las explicaciones de arqMANES sobre
+[grosores de línea](https://www.youtube.com/watch?v=h3x4DP2V-jU) e
+[impresión desde presentaciones](https://www.youtube.com/watch?v=pwI6zR-BsUk),
+el corte tiene más peso que las carpinterías y el mobiliario y las ventanas
+gráficas quedan bloqueadas a escala. En estas láminas se usa Times New Roman
+en negro para textos, cotas, identificadores y cajetín. Los fondos de color
+distinguen usos.
+
 ## Criterio de organización
 
 **Distribución por familias de producto** (culata, tapa y cigüeñal) con
