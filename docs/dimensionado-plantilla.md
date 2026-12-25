@@ -618,34 +618,36 @@ alcance de apoyo del proveedor no se han consultado a fabricantes y quedan fuera
 del alcance digital del TFG.
 
 El ensayo compara, con tres técnicos, los escenarios `A996_base` y `A980_ZF`
-con cola común, especialidades, preventivo compartido, apoyo externo a `1 h` o
-`4 h` y el régimen de pausas
+leídos directamente de `ESCENARIOS_DISPONIBILIDAD` (reparación lognormal con el
+desplazamiento integrado como suelo mínimo dentro de la duración sorteada, en
+coherencia con el motor anual), con cola común, especialidades, preventivo
+compartido, apoyo externo a `1 h` o `4 h` y el régimen de pausas
 (`#/mantenimiento/contraste_misma_cola_especialidades_preventivo`,
 `#/mantenimiento/apoyo_externo_correctivo` y
 `#/mantenimiento/comparativa_regimen_pausas_a980`). La disponibilidad resultante
-es `MTTF / (MTTF + espera + desplazamiento + reparación)`. La reparación activa
-ya está en la disponibilidad de entrada y esta fórmula no suma el preventivo en turno. El
-año simulado sí lo cuenta como parada de máquina.
+es `MTTF / (MTTF + espera + reparación)`. La reparación activa (con el viaje como
+suelo) ya está en la disponibilidad de entrada y esta fórmula no suma el
+preventivo en turno. El año simulado sí lo cuenta como parada de máquina.
 El trabajo fuera de turno no entra en esta cola y se ejecuta en fines de semana,
 festivos y cierre de agosto vía Bloque 4.4 para no rebasar las `80 h/año` de
 horas extra por trabajador (`ET art. 35.2`).
 
-**Sostener `98 %` bajo `A980_ZF`.** Si el desplazamiento se suma al `MTTR`
-contractual de `45 min`, ningún refuerzo alcanza `98,00 %` sin incluir ese
-trayecto en el `MTTR` de entrada o mejorar `MTTF`/`MTTR`. Con `MTTR = 45 min`
-total hacen falta más técnicos que tres, con o sin traslado del preventivo al
-Bloque 4.4 (`#/mantenimiento/conciliacion_y_refuerzo_disponibilidad`). Las tasas
-empíricas de fallos por especialidad y los plazos contractuales de apoyo OEM no
-se han consultado a proveedores y quedan fuera del alcance digital del TFG. La
-dotación que rige es la de `cov4`, que sigue.
+**Sensibilidad bajo `A980_ZF` (`98 %`, `4 h` lognormal).** Con el desplazamiento
+integrado en la reparación, el techo teórico sin espera coincide con la
+disponibilidad de entrada del escenario (`#/mantenimiento/conciliacion_y_refuerzo_disponibilidad`).
+Las tasas empíricas de fallos por especialidad y los plazos contractuales de apoyo
+OEM no se han consultado a proveedores y quedan fuera del alcance digital del TFG.
+La dotación que rige es la de `cov4`, que sigue.
 
 #### Refuerzo adoptado para el plazo (`cov4`)
 
 El [corte anual](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos)
 mantiene cuatro técnicos por turno, un mecánico, un eléctrico y dos
-polivalentes, con el preventivo dentro del turno. El cuarto técnico es una
-[protección ante el caso exigente](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado).
-La nómina y las taquillas se concilian con el
+polivalentes, con el preventivo dentro del turno. El cuarto técnico se conserva
+como [seguro operativo de arranque](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado)
+que reduce el atraso y la espera de mantenimiento ante una planta degradada (sin
+garantizar el plazo al `98 %` con averías de `4 h`), revisable tras el primer año
+de datos reales. La nómina y las taquillas se concilian con el
 [cuadrante nominativo](#cuadrante-anual-por-rol) en las claves `/escenarios/cov4`
 y `/escenarios/cov4_<ausencia>`. La demanda de
 [aparcamiento operativo](../scripts/distribucion_planta/calcular_aparcamiento_operativo.py)
