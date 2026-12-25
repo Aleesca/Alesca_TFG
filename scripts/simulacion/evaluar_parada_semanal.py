@@ -82,14 +82,15 @@ def revenido(entradas, disponibilidad):
         ("b2_cargada_antes_de_cerrar", carga),
     ):
         espera = espera_horno(sub.proceso_s, hornos, entre_cestas)
-        # La preparación es una cota: coincide un cambio de lote.
-        antelacion = traslado + espera + sub.preparacion_s + horno_s
+        # Sin cambio de lote en cada cierre semanal; la regla con cambio queda aparte.
+        antelacion = traslado + espera + horno_s
         con_un_horno_menos = (
             antelacion - espera + espera_horno(sub.proceso_s, hornos - 1, entre_cestas)
         )
         atraso = antelacion / takt
         variantes[clave] = {
             "antelacion_min": antelacion / 60,
+            "antelacion_con_cambio_lote_min": (antelacion + sub.preparacion_s) / 60,
             "antelacion_con_un_horno_parado_min": con_un_horno_menos / 60,
             "piezas_sin_templar": math.ceil(atraso),
             "recuperacion_h": atraso / (capacidad[cuello] - diseno.CADENCIA),

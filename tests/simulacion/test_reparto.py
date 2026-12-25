@@ -47,6 +47,9 @@ def test_un_bastidor_parcial_tambien_necesita_un_hueco_fuera_de_transferencias()
     pico = comprobar_espacio(limite + 1, capacidad)
     assert not pico["cabe_culata_alm_ent"]
     assert pico["max_otros_bastidores"] == 1250
+    simultaneo = comprobar_espacio(0, capacidad, limite + 1, pico_simultaneo_bastidores=30)
+    assert "cabe_alm_ent" not in simultaneo
+    assert simultaneo["espera_alm_ent_simultanea_bastidores"] == 30
 
 
 def test_el_pico_de_espera_no_consume_la_proteccion_de_un_dia():

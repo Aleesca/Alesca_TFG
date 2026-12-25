@@ -1,5 +1,7 @@
 """Averías, atención de personal, desplazamientos y mantenimiento."""
 
+import math
+
 import numpy as np
 import pytest
 from ayudas_motor import TURNO_S, fases_manuales, fines, paso, simular_turnos
@@ -250,8 +252,8 @@ def test_averia_en_desplazamiento_reanuda_la_fase_manual_entera():
         ventana=(0, 60),
     )
     assert res.proceso_s == {"a": 10, "b": 10}
-    assert res.fines_reparacion_s == [21]
-    assert fines(res) == [31]
+    assert res.fines_reparacion_s == [17]
+    assert fines(res) == [27]
 
 
 def test_reloj_operativo_se_congela_al_bloquear_descarga():
@@ -405,26 +407,69 @@ def test_el_preventivo_no_corta_el_ciclo_y_busca_un_hueco(piezas, parada_desde):
 
 
 @pytest.mark.parametrize(
-    ("reparto", "esperado"),
+    ("reparto", "reparacion_s", "desplazamiento_s", "duracion_efectiva"),
     [
-        # Mecánica: acaba la pieza interrumpida y la comprueba antes de tomar la siguiente.
-        (1.0, [60, 70]),
-        # Eléctrica: sigue sin más.
-        (0.0, [30, 40]),
+        # Mecánica larga: ni el desplazamiento ni la verificación la inflan.
+        (1.0, 80, 10, 80),
+        # Mecánica corta: suelo = desplazamiento + verificación.
+        (1.0, 20, 10, 40),
+        # Eléctrica corta: suelo = solo desplazamiento, sin verificación.
+        (0.0, 5, 10, 10),
+        # Eléctrica larga: no se infla.
+        (0.0, 20, 10, 20),
     ],
 )
-def test_la_primera_pieza_tras_una_averia_mecanica_se_comprueba(reparto, esperado):
+def test_reparacion_de_averia_incluye_desplazamiento_y_verificacion_como_suelo(
+    reparto, reparacion_s, desplazamiento_s, duracion_efectiva
+):
     res = simular_turnos(
         {"CUL": (paso("a", 10),)},
         {"a": 1},
         [motor.Llegadas("CUL", 2, 0)],
-        politica=_fallos(("a", 0, 5, 20)),
+        politica=_fallos(("a", 0, 5, reparacion_s)),
+        desplazamiento_mantenedor_s=desplazamiento_s,
         verificacion_s={"a": 30},
         ventana=(0, 1000),
         **_mantenimiento(mec=1, elec=1, reparto=reparto),
     )
-    assert fines(res) == esperado
+    assert res.fines_reparacion_s == [5 + duracion_efectiva]
+    assert res.reparacion_s == duracion_efectiva
+    assert res.preparacion_s["a"] == 0
     assert res.proceso_s["a"] == 20
+    assert fines(res) == [10 + duracion_efectiva, 20 + duracion_efectiva]
+
+
+def test_espera_de_tecnico_se_cuenta_aparte_del_suelo_de_reparacion():
+    res = simular_turnos(
+        {"CUL": (paso("m", 10),)},
+        {"m": 2},
+        [motor.Llegadas("CUL", 2, 0)],
+        dotacion={"m": 2},
+        politica=_fallos(("m", 0, 2, 50), ("m", 1, 2, 15)),
+        desplazamiento_mantenedor_s=10,
+        verificacion_s={"m": 20},
+        ventana=(0, 1000),
+        **_mantenimiento(mec=1, reparto=1.0),
+    )
+    assert res.espera_mantenimiento_s == 50
+    assert res.fines_reparacion_s == [52, 82]
+    assert res.reparacion_s == 80
+    assert res.preparacion_s["m"] == 0
+    assert fines(res) == [60, 90]
+
+
+def test_parada_fijada_no_preventiva_verifica_primera_pieza():
+    res = simular_turnos(
+        {"CUL": (paso("a", 10),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 2, 0)],
+        paradas_fijadas=(("a", 0, 5.0, 20.0, False),),
+        verificacion_s={"a": 30},
+        ventana=(0, 1000),
+    )
+    assert res.reparacion_s == 20
+    assert res.preparacion_s["a"] == 30
+    assert fines(res) == [60, 70]
 
 
 def test_cada_apertura_calienta_las_maquinas_y_comprueba_su_primera_pieza():
@@ -468,7 +513,7 @@ def test_dos_preventivos_seguidos_en_una_maquina_se_registran_los_dos():
     assert res.paradas_hechas == [("a", 0, 100, 150, 50), ("a", 0, 150, 180, 30)]
 
 
-def test_un_preventivo_sin_especialidades_no_quita_la_comprobacion_de_una_averia_posterior():
+def test_un_preventivo_sin_especialidades_no_quita_el_suelo_de_una_averia_posterior():
     res = simular_turnos(
         {"CUL": (paso("a", 10),)},
         {"a": 1},
@@ -478,7 +523,9 @@ def test_un_preventivo_sin_especialidades_no_quita_la_comprobacion_de_una_averia
         verificacion_s={"a": 30},
         ventana=(0, 1000),
     )
-    assert fines(res) == [50 + 10 + 20 + 30]
+    assert res.reparacion_s == 50 + 30
+    assert res.preparacion_s["a"] == 0
+    assert fines(res) == [50 + 10 + 30]
 
 
 def test_un_ciclo_que_no_se_retoma_repite_el_paso_tras_la_cuarentena():
@@ -657,3 +704,111 @@ def test_la_traza_no_asigna_una_persona_a_dos_fases_a_la_vez():
         assert fase["solicitud_s"] <= fase["inicio_s"] <= fase["fin_s"]
         assert libre[fase["persona"]] <= fase["inicio_s"]
         libre[fase["persona"]] = fase["fin_s"]
+
+
+@pytest.mark.parametrize(
+    ("sigma", "error"),
+    [
+        (0.0, ValueError),
+        (-0.5, ValueError),
+        (math.nan, ValueError),
+        (math.inf, ValueError),
+        (True, TypeError),
+        (False, TypeError),
+    ],
+)
+def test_ley_fallo_rechaza_sigma_reparacion_invalida(sigma, error):
+    with pytest.raises(error):
+        motor.simular(
+            {"CUL": (paso("m", 10),)},
+            {"m": 1},
+            [motor.Llegadas("CUL", 1, 0)],
+            politica=motor.Politica(
+                ley=motor.LeyFallo(100.0, 10.0, sigma_reparacion=sigma)
+            ),
+            rng_fallos=np.random.default_rng(1),
+        )
+
+
+@pytest.mark.parametrize(
+    ("mttr_s", "sigma", "a_t"),
+    [
+        (45 * 60.0, 0.95, 0.996),
+        (4 * 3600.0, 1.0, 0.980),
+    ],
+)
+def test_reparacion_lognormal_conserva_media_sigma_y_disponibilidad(mttr_s, sigma, a_t):
+    unidades = 10
+    mttf_s = mttr_s * a_t / (1.0 - a_t)
+    res = motor.simular(
+        {"CUL": (paso("m", 500.0 * mttf_s),)},
+        {"m": unidades},
+        [motor.Llegadas("CUL", unidades, 0)],
+        politica=motor.Politica(
+            mantenedores=unidades,
+            ley=motor.LeyFallo(
+                mttf_s,
+                mttr_s,
+                max_fallos_por_unidad=1000,
+                reloj=motor.RELOJ_OPERATIVO,
+                sigma_reparacion=sigma,
+            ),
+        ),
+        rng_fallos=np.random.default_rng(42),
+        conservar_intervalos=False,
+    )
+    assert not res.tope_fallos_alcanzado
+    assert res.espera_mantenimiento_s == 0.0
+    duraciones = np.subtract(res.fines_reparacion_s, res.inicios_reparacion_s)
+    assert len(duraciones) == res.fallos > 4000
+    assert duraciones.mean() == pytest.approx(mttr_s, rel=0.05)
+    assert np.log(duraciones).std(ddof=1) == pytest.approx(sigma, abs=0.03)
+    a_t_obs = res.proceso_s["m"] / (
+        res.proceso_s["m"] + res.reparacion_por_recurso_s["m"]
+    )
+    assert 1.0 - a_t_obs == pytest.approx(1.0 - a_t, rel=0.08)
+
+
+def test_reparacion_lognormal_con_suelo_no_dobla_desplazamiento_ni_verificacion():
+    mttr_s, sigma, a_t = 45 * 60.0, 0.95, 0.996
+    desplazamiento_s, verificacion_s = 192.5, 300.0
+    unidades = 10
+    mttf_s = mttr_s * a_t / (1.0 - a_t)
+    proceso_s = 500.0 * mttf_s
+    res = simular_turnos(
+        {"CUL": (paso("m", proceso_s),)},
+        {"m": unidades},
+        [motor.Llegadas("CUL", unidades, 0)],
+        dotacion={"m": unidades},
+        fases={"m": (motor.FaseAtencion(proceso_s, False, "ciclo"),)},
+        politica=motor.Politica(
+            ley=motor.LeyFallo(
+                mttf_s,
+                mttr_s,
+                max_fallos_por_unidad=1000,
+                reloj=motor.RELOJ_OPERATIVO,
+                sigma_reparacion=sigma,
+            ),
+        ),
+        rng_fallos=np.random.default_rng(42),
+        desplazamiento_mantenedor_s=desplazamiento_s,
+        verificacion_s={"m": verificacion_s},
+        turno_s=1e9,
+        solape_relevo_s=0.0,
+        ventana=(0, 1e9),
+        conservar_intervalos=False,
+        registrar_traza=False,
+        comprobar=False,
+        **_mantenimiento(mec=unidades, reparto=1.0),
+    )
+    assert not res.tope_fallos_alcanzado
+    assert res.espera_mantenimiento_s == 0.0
+    assert res.preparacion_s["m"] == 0.0
+    duraciones = np.subtract(res.fines_reparacion_s, res.inicios_reparacion_s)
+    assert len(duraciones) == res.fallos > 4000
+    assert duraciones.min() >= desplazamiento_s + verificacion_s - 1e-6
+    assert duraciones.mean() == pytest.approx(mttr_s, rel=0.05)
+    a_t_obs = res.proceso_s["m"] / (
+        res.proceso_s["m"] + res.reparacion_por_recurso_s["m"]
+    )
+    assert 1.0 - a_t_obs == pytest.approx(1.0 - a_t, rel=0.08)

@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 3;
+constexpr int VERSION_FORMATO = 4;
 
 class Lector {
     std::span<const double> datos;
@@ -129,6 +129,7 @@ void Motor::leer_plantilla(Lector& c) {
             u.recurso = static_cast<int>(&r - recursos.data());
             u.indice = i;
             u.flujo_fallos = c.indice(flujos.size(), -1);
+            u.flujo_reparaciones = c.indice(flujos.size(), -1);
             unidades.push_back(std::move(u));
         }
         if (con_manutencion) r.inact_libres = r.libres;
@@ -190,8 +191,18 @@ void Motor::leer_averias(Lector& c) {
         r.ley.media_ttf = c.real();
         if (!r.ley.existe()) continue;
         r.ley.media_reparacion = c.real();
+        r.ley.centro_reparacion = c.real();
+        r.ley.sigma_reparacion = c.real();
         r.ley.max_fallos = c.entero(1);
         r.ley.operativo = c.logico();
+        if (hay(r.ley.sigma_reparacion)) {
+            if (!std::isfinite(r.ley.sigma_reparacion) || !(r.ley.sigma_reparacion > 0.0) ||
+                !std::isfinite(r.ley.centro_reparacion))
+                throw std::invalid_argument("Parámetros de reparación lognormal inválidos");
+            for (int i = 0; i < r.unidades; ++i)
+                if (unidades[r.primera_unidad + i].flujo_reparaciones < 0)
+                    throw std::invalid_argument("Falta el generador de reparación lognormal");
+        }
     }
     fallos_explicitos.resize(c.cantidad());
     for (FalloExplicito& f : fallos_explicitos) {

@@ -123,13 +123,16 @@ class LeyFallo:
 
     ``reloj='pared'`` cuenta el tiempo transcurrido. ``reloj='operativo'`` acumula la
     exposición solo mientras la unidad permanece ocupada y la congela en espera, bloqueo,
-    parada o reparación (Chwif, Banks y Vieira, 2014; Michaloski et al., 2010).
+    parada o reparación (Chwif, Banks y Vieira, 2014; Michaloski et al., 2010). Sin
+    ``sigma_reparacion`` la reparación es exponencial; con ella es lognormal con media
+    ``media_reparacion_s`` y parámetro de forma ``sigma_reparacion``.
     """
 
     media_ttf_s: float
     media_reparacion_s: float
     max_fallos_por_unidad: int = 20
     reloj: str = RELOJ_PARED
+    sigma_reparacion: float | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -270,8 +273,9 @@ class Opciones:
     # ``(inicio_s, duracion_s)``: las paradas fijadas en ese instante acaban a la vez y sin
     # técnico.
     corte_electrico: tuple[float, float] | None = None
-    # Vuelta a producción, por recurso. La primera pieza tras una avería que no sea eléctrica y
-    # tras cada apertura se comprueba en el puesto; al abrir, la máquina se calienta antes.
+    # Vuelta a producción, por recurso. La primera pieza tras cada apertura y tras una parada
+    # fijada no preventiva se comprueba en el puesto; en averías no eléctricas actúa como suelo
+    # dentro de la reparación. Al abrir, la máquina se calienta antes.
     aperturas_s: Sequence[float] = ()  # Reloj productivo, sin la pausa.
     verificacion_s: Mapping[str, float] = field(default_factory=dict)
     calentamiento_s: Mapping[str, float] = field(default_factory=dict)
@@ -522,12 +526,15 @@ def _entero_positivo(n) -> bool:
 
 
 def _validar_ley(ley: LeyFallo) -> None:
-    """Valida medias, tope de fallos y tipo de reloj de una ``LeyFallo``."""
+    """Valida medias, tope de fallos, reloj y dispersión de reparación de una ``LeyFallo``."""
     for media in (ley.media_ttf_s, ley.media_reparacion_s):
         _exigir(math.isfinite(media) and media > 0, "media de fallo")
     tope = ley.max_fallos_por_unidad
     _exigir(_entero_positivo(tope) and tope <= MAX_FALLOS_POR_UNIDAD, "tope de fallos")
     _exigir(ley.reloj in (RELOJ_PARED, RELOJ_OPERATIVO), "reloj de fallo")
+    if ley.sigma_reparacion is not None:
+        _finito_no_negativo(ley.sigma_reparacion, "sigma de reparacion")
+        _exigir(ley.sigma_reparacion > 0, "sigma de reparacion")
 
 
 def _validar_politica(politica: Politica) -> None:
@@ -798,7 +805,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 3
+_VERSION_FORMATO = 4
 
 
 class _Caso:
@@ -861,6 +868,11 @@ class _Caso:
             self.sorteos.append(getattr(generador, distribucion))
         return self._flujos[clave]
 
+    def _ley(self, recurso: str) -> LeyFallo | None:
+        politica = self.o.politica
+        leyes = politica.leyes_por_recurso
+        return politica.ley if leyes is None else leyes.get(recurso)
+
     def _plantilla(self) -> list:
         """Grupos de personal, recursos con sus unidades y tiempos a pie."""
         o = self.o
@@ -869,6 +881,8 @@ class _Caso:
             datos.append(o.dotacion[g])
         datos.append(len(self.parque))
         for nombre, n in self.parque.items():
+            ley = self._ley(nombre)
+            lognormal = ley is not None and ley.sigma_reparacion is not None
             datos += [
                 n,
                 self.grupo.get(self.grupos.get(nombre), -1),
@@ -881,7 +895,10 @@ class _Caso:
                     if o.rng_fallos_por_unidad is None
                     else o.rng_fallos_por_unidad.get((nombre, i))
                 )
-                datos.append(self._flujo(generador, "standard_exponential"))
+                datos += [
+                    self._flujo(generador, "standard_exponential"),
+                    self._flujo(generador, "standard_normal") if lognormal else -1,
+                ]
         if self.grupo:
             datos += [
                 o.tiempos_a_pie_s.get((origen, destino), 0.0)
@@ -935,14 +952,21 @@ class _Caso:
         politica = self.o.politica
         datos = _lista(self.recurso[r] for r in sorted(self.parque))
         for recurso in self.parque:
-            leyes = politica.leyes_por_recurso
-            ley = politica.ley if leyes is None else leyes.get(recurso)
+            ley = self._ley(recurso)
             if ley is None:
                 datos.append(math.nan)
                 continue
+            sigma = ley.sigma_reparacion
+            if sigma is None:
+                centro_rep, sigma_rep = math.nan, math.nan
+            else:
+                centro_rep = math.log(ley.media_reparacion_s) - 0.5 * sigma * sigma
+                sigma_rep = sigma
             datos += [
                 ley.media_ttf_s,
                 ley.media_reparacion_s,
+                centro_rep,
+                sigma_rep,
                 ley.max_fallos_por_unidad,
                 ley.reloj == RELOJ_OPERATIVO,
             ]

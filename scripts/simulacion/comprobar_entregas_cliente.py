@@ -46,6 +46,21 @@ def peores_semillas(n):
     return tuple(int(c.removesuffix("_bajas").rsplit("_s", 1)[1]) for c in claves)
 
 
+def semillas_cola_maxima(n=1):
+    """Las ``n`` semillas del Bloque A con mayor pico simultáneo en ALM-ENT."""
+    casos = datos.load(FIABILIDAD, pointer="/bloque_a_nominal_59/casos")
+    claves = sorted(
+        casos,
+        key=lambda c: (
+            casos[c].get("espera_alm_ent_simultanea_max")
+            if casos[c].get("espera_alm_ent_simultanea_max") is not None
+            else casos[c]["espera_alm_ent_max"]
+        ),
+        reverse=True,
+    )[:n]
+    return tuple(int(c.removesuffix("_bajas").rsplit("_s", 1)[1]) for c in claves)
+
+
 def comprobar_entregas(familia, liberadas_por_hora, citas, eta):
     """Cruza la serie de una familia con sus citas, servidas en orden y con bastidores completos.
 

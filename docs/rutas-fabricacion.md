@@ -783,7 +783,9 @@ a otras herramientas).
     para las tres pistas (confirmar con torreta definitiva).
   - `OP-60/110`: si el equipo ofertado incorpora ATC, se dota de
     broca gemela; en configuración monohusillo sin cargador (`Mollart DrillSprint`),
-    la reposición es manual con juegos preparados en `SUP-04`.
+    la reposición es manual con juegos preparados en `SUP-04`. **Requisito para el
+    equipo:** como máximo **`10 min` de centro por cada 100 cigüeñales** en cambio
+    de herramienta; es la condición para sostener la admisión.
   - `OP-30/40/50` (`Komatsu GPM320`): sin almacén interno de fresas de repuesto;
     cambio manual asistido por las dos plumas de columna de `250 kg` descritas en
     [distribución en planta](distribucion-planta.md#parque-de-partida-para-el-inventario-comercial).

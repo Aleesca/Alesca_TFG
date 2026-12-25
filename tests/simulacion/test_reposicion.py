@@ -15,14 +15,19 @@ def _entregas(familia="culata"):
     return np.array([(c, 55.0) for c in citas])
 
 
-def test_el_margen_sigue_cada_pieza_aunque_otras_la_adelanten():
-    # A mano: la pieza 0 entra en la hora 0 y sale en la 9; las otras dos entran en la 1 y la 2
-    # (la 2 tras un corte de preformas) y salen media hora después, adelantándola.
-    piezas = {"culata": [(1, 3600.0, 5400.0), (2, 7200.0, 9000.0), (0, 0.0, 9 * 3600.0)]}
-    # El cuantil de plazo de tres piezas es el mayor retraso, 9 h, tras la última entrada (hora 2).
-    # Emparejar por orden daría 7 h de retraso como mucho (9 h - 2 h) y el margen 5.631 h.
+def test_el_margen_se_mide_por_la_liberacion_real_del_cupo():
+    # Una avería a mitad de año retrasa 50 h la pieza 0 (entra en h=100 y sale en h=150),
+    # pero las últimas piezas entran en h=5595 y se liberan en h=5600: el margen es 40 h,
+    # sin penalizar el cierre con el retraso recuperado a mitad de año.
+    piezas = {
+        "culata": [
+            (0, 100 * 3600.0, 150 * 3600.0),
+            (1, 5590 * 3600.0, 5595 * 3600.0),
+            (2, 5595 * 3600.0, 5600 * 3600.0),
+        ]
+    }
     margen = reposicion.margen_criterio(piezas, PAUSA, 2.0)["culata"]
-    assert margen == pytest.approx(reposicion.ajuste.HORAS - (2 + 9))
+    assert margen == pytest.approx(reposicion.ajuste.HORAS - 5600.0)
 
 
 def test_la_reposicion_para_al_recibir_el_cupo_de_preformas():

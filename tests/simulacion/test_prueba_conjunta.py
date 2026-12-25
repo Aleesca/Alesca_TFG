@@ -38,7 +38,7 @@ def _fila(**cambios):
 
 
 def test_la_cota_semanal_sale_del_registro_de_paradas():
-    assert conjunta.COTA_SEMANAL_H == 21.6
+    assert conjunta.COTA_SEMANAL_H == 16.1
 
 
 @pytest.mark.parametrize(
@@ -97,8 +97,8 @@ def test_la_diferencia_emparejada_resta_cada_semilla_y_da_el_intervalo_t():
     ("margenes", "elegido", "usado"),
     [
         ({"4+2": 25, "3+3": 40, "4+3": 40}, "4+2", [4, 2]),
-        ({"4+2": 20, "3+3": 25, "4+3": 40}, "3+3", [3, 3]),
-        ({"4+2": 20, "3+3": 10, "4+3": 25}, "4+3", [4, 3]),
+        ({"4+2": 15, "3+3": 25, "4+3": 40}, "3+3", [3, 3]),
+        ({"4+2": 15, "3+3": 10, "4+3": 25}, "4+3", [4, 3]),
         # Ninguno supera la cota: las emergencias van sobre el de mayor margen.
         ({"4+2": 12, "3+3": 10, "4+3": 15}, None, [4, 3]),
     ],

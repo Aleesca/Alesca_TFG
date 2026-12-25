@@ -107,12 +107,19 @@ y se retira la interpretación del **`0,85` como disponibilidad técnica de máq
 (el 85 % corresponde al benchmark convencional de OEE global, no a fiabilidad de
 centros CNC). En el dimensionado preliminar previo, ese `0,85` se reinterpreta
 como **factor combinado de capacidad efectiva preliminar (`F_cap = 0,85`)**,
-conservando la fracción manual utilizable `f = 0,85` para operarios. Para el
-modelado dinámico de equipos se adopta **disponibilidad técnica VDI 3423** con
-hipótesis base **`A_T = 99,6 %`** y escenarios de sensibilidad en **`98,0 %`**
-(requisito contractual de [ZF Friedrichshafen AG, 2022, §1.5.3](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=203))
-y **`95,0 %`** (estrés de línea: Toyota `94,92 %`, bloques Rozak et al. `90,1–95,8 %`,
-cárteres Sinaga y Sinaga `93,7 %`). Conforme a **ISO 22400-2:2014**, el cambio
+conservando la fracción manual utilizable `f = 0,85` para operarios. Para el modelado dinámico de equipos se adopta **disponibilidad técnica VDI 3423** con
+reparación **lognormal** y tiempo entre averías exponencial sobre horas ocupadas,
+definidos una sola vez en `ESCENARIOS_DISPONIBILIDAD`
+([`contrastar_disponibilidad_estocastica.py`](../scripts/simulacion/contrastar_disponibilidad_estocastica.py)):
+hipótesis base **`A_T = 99,6 %`** (`45 min`, `σ = 0,95`, rango de
+[Mahajan, Gargama y Sonawane, 2024](https://doi.org/10.21203/rs.3.rs-4928099/v1)),
+sensibilidad de **averías largas** (`99,6 %`, `4 h`, `σ = 1,0`) y sensibilidad de
+**planta peor** **`98,0 %`** (`4 h`, `σ = 1,0`; disponibilidad contractual de
+[ZF Friedrichshafen AG, 2022, §1.5.3](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=203)
+y duraciones en el rango de
+[Todmal et al., 2022](https://ieomsociety.org/proceedings/2022india/484.pdf) y
+[Shen et al., 2017](http://dx.doi.org/10.17531/ein.2017.4.15)). El escenario previo del
+`95,0 %` queda retirado de los escenarios activos. Conforme a **ISO 22400-2:2014**, el cambio
 automático de herramienta (ATC), el indexado y los auxiliares previstos permanecen
 en el ciclo estándar y los reglajes se computan una sola vez, sin multiplicar por
 un factor `P` plano que genere doble cómputo. El OEE se reserva como KPI

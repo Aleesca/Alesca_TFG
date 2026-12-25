@@ -48,7 +48,11 @@ bool Motor::sortear_fallo(Unidad& u, double& ttf, double& reparacion) {
         return false;
     }
     ttf = ley.media_ttf * sortear(u.flujo_fallos);
-    reparacion = ley.media_reparacion * sortear(u.flujo_fallos);
+    if (hay(ley.sigma_reparacion))
+        reparacion = exponencial(ley.centro_reparacion +
+                                 ley.sigma_reparacion * sortear(u.flujo_reparaciones));
+    else
+        reparacion = ley.media_reparacion * sortear(u.flujo_fallos);
     return true;
 }
 
@@ -284,7 +288,12 @@ void Motor::despachar_mantenedores() {
 void Motor::iniciar_reparacion(Unidad& u) {
     if (con_cobertura && u.especialidad >= 0)
         sumar(espera_especialidad[u.especialidad], ahora - u.espera_desde);
-    if (!u.en_parada) u.reparacion_prevista += desplazamiento_mantenedor;
+    if (!u.en_parada) {
+        double minimo = desplazamiento_mantenedor;
+        if (u.especialidad != ES_ELECTRICA && u.especialidad != PREVENTIVO)
+            minimo += recursos[u.recurso].verificacion;
+        u.reparacion_prevista = std::max(u.reparacion_prevista, minimo);
+    }
     ++mantenedores_ocupados;
     imputar_espera_mantenimiento(u);
     u.reparacion_inicio = ahora;
@@ -320,9 +329,9 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     }
     inicios_reparacion.push_back(u.reparacion_inicio);
     fines_reparacion.push_back(ahora);
-    // Una avería eléctrica o un preventivo no tocan la geometría, la receta ni el amarre.
-    if (recursos[u.recurso].verificacion > 0.0 && u.especialidad != ES_ELECTRICA &&
-        u.especialidad != PREVENTIVO)
+    // Tras una parada fijada no preventiva se verifica la primera pieza; en averías ya entra
+    // en la duración de reparación.
+    if (u.en_parada && recursos[u.recurso].verificacion > 0.0 && u.especialidad != PREVENTIVO)
         u.por_verificar = true;
     u.especialidad = -1;
     --mantenedores_ocupados;

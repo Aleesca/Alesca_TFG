@@ -70,15 +70,77 @@ def test_bloque_b_no_contamina_cotas_bloque_a():
         campana.construir_resumen_bloque_a(casos_contaminados)
 
 
+def test_resumen_bloque_a_resume_alm_ent_simultanea_y_alm_pt_325():
+    semillas = campana.SEMILLAS_BLOQUE_A
+    casos_a = {}
+    for i, s in enumerate(semillas):
+        clave = f"c54.5_cov4_r70_s{s}_bajas"
+        casos_a[clave] = {
+            "regimen_pausas": "cobertura_continua",
+            "cumple": True,
+            "margen_h": 25.0 + i * 0.1,
+            "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
+            "cabe_culata_alm_ent": True,
+            "espera_alm_ent_max": 120,
+            "espera_alm_ent_simultanea_max": 200 + i,
+            "espera_alm_ent_simultanea_bastidores": 20 + i,
+            "stock_inicial_minimo_bastidores": {"CUL": 150, "TAP": 140, "CIG": 160 + i},
+            "cabe_alm_pt_325": True,
+            "cola_cul02_max": 4,
+            "espera_mantenimiento_h": 2400.0,
+        }
+    cap = campana.construir_resumen_bloque_a(casos_a)["verificacion_capacidad_interna"]
+    assert cap["alm_ent_verificacion"] == "pendiente_balance_dinamico"
+    assert cap["espera_alm_ent_simultanea_max_piezas"] == 258
+    assert cap["espera_alm_ent_simultanea_max_bastidores"] == 78
+    assert cap["todas_caben_alm_pt_325"] is True
+    assert cap["atraso_alm_pt_max_bastidores_por_familia"] == {"CUL": 150, "TAP": 140, "CIG": 218}
+
+    # Un exceso en una sola semilla marca el incumplimiento en capacidad interna.
+    clave_ultima = f"c54.5_cov4_r70_s{semillas[-1]}_bajas"
+    casos_a[clave_ultima]["stock_inicial_minimo_bastidores"]["CUL"] = 340
+    casos_a[clave_ultima]["cabe_alm_pt_325"] = False
+    cap_exceso = campana.construir_resumen_bloque_a(casos_a)["verificacion_capacidad_interna"]
+    assert cap_exceso["todas_caben_alm_pt_325"] is False
+    assert cap_exceso["atraso_alm_pt_max_bastidores_por_familia"]["CUL"] == 340
+
+
 def test_regla_decision_predeclarada():
-    a_ok = {"n_semillas": 59, "incumplimientos": 0, "distribucion_margen_h": {"min": 12.0}}
-    a_cola = {"n_semillas": 59, "incumplimientos": 0, "distribucion_margen_h": {"min": 4.9}}
+    a_ok = {
+        "n_semillas": 59,
+        "incumplimientos": 0,
+        "distribucion_margen_h": {"min": 25.0},
+        "verificacion_capacidad_interna": {"todas_caben_alm_pt_325": True},
+    }
+    a_justo = {
+        "n_semillas": 59,
+        "incumplimientos": 0,
+        "distribucion_margen_h": {"min": 20.0},
+        "verificacion_capacidad_interna": {"todas_caben_alm_pt_325": True},
+    }
+    a_alm_pt = {
+        "n_semillas": 59,
+        "incumplimientos": 0,
+        "distribucion_margen_h": {"min": 30.0},
+        "verificacion_capacidad_interna": {"todas_caben_alm_pt_325": False},
+    }
     a_fallo = {"n_semillas": 59, "incumplimientos": 1, "distribucion_margen_h": {"min": -2.0}}
     b_ok = {"contraste_reparto_peores_a": {"x": {"cumple": True}}}
     b_fallo = {"contraste_reparto_peores_a": {"x": {"cumple": False}}}
 
-    assert campana.evaluar_regla_decision(a_ok, b_ok)["regla_predeclarada"] == "cierre_directo"
-    assert campana.evaluar_regla_decision(a_cola, b_ok)["regla_predeclarada"] == "revision_cola_extrema"
+    dec_ok = campana.evaluar_regla_decision(a_ok, b_ok)
+    assert dec_ok["regla_predeclarada"] == "cierre_plazo_y_alm_pt_pendiente_alm_ent"
+    assert dec_ok["cota_semanal_h"] == 16.1
+    assert dec_ok["margen_neto_critico_h"] == pytest.approx(25.0 - 16.1)
+    assert dec_ok["cumple_margen_8h_sobre_semanal"] is True
+    assert dec_ok["alm_pt_325_ok"] is True
+    assert dec_ok["alm_ent_verificacion"] == "pendiente_balance_dinamico"
+
+    dec_justo = campana.evaluar_regla_decision(a_justo, b_ok)
+    assert dec_justo["regla_predeclarada"] == "revision_cola_extrema"
+    assert dec_justo["cumple_margen_8h_sobre_semanal"] is False
+
+    assert campana.evaluar_regla_decision(a_alm_pt, b_ok)["regla_predeclarada"] == "incumplimiento"
     assert campana.evaluar_regla_decision(a_ok, b_fallo)["regla_predeclarada"] == "revision_cola_extrema"
     assert campana.evaluar_regla_decision(a_fallo, b_ok)["regla_predeclarada"] == "incumplimiento"
 
@@ -119,10 +181,68 @@ def test_politica_nominal_identica_a_canonica():
     assert set(pol_campana.leyes_por_recurso) == set(pol_canonica.leyes_por_recurso)
     for rec, ley_a in pol_campana.leyes_por_recurso.items():
         ley_b = pol_canonica.leyes_por_recurso[rec]
-        assert ley_a.media_ttf_s == ley_b.media_ttf_s == pytest.approx(124.5 * 3600)
-        assert ley_a.media_reparacion_s == ley_b.media_reparacion_s
+        assert ley_a.media_ttf_s == ley_b.media_ttf_s == pytest.approx(186.75 * 3600)
+        assert ley_a.media_reparacion_s == ley_b.media_reparacion_s == pytest.approx(2700.0)
+        assert ley_a.sigma_reparacion == ley_b.sigma_reparacion == pytest.approx(0.95)
         assert ley_a.max_fallos_por_unidad == ley_b.max_fallos_por_unidad
         assert ley_a.reloj == ley_b.reloj
+
+
+@pytest.mark.parametrize(
+    ("esc_id", "mttf_h", "mttr_s", "sigma"),
+    [
+        ("A996_largas", 996.0, 14400.0, 1.0),
+        ("A980_ZF", 196.0, 14400.0, 1.0),
+    ],
+)
+def test_politica_parametrizada_desde_escenario_disponibilidad(esc_id, mttf_h, mttr_s, sigma):
+    parque = campana.planta.entradas()[1]
+    pol = campana._politica_parametrizada(parque, escenario=esc_id)
+    assert pol.leyes_por_recurso
+    for ley in pol.leyes_por_recurso.values():
+        assert ley.media_ttf_s == pytest.approx(mttf_h * 3600)
+        assert ley.media_reparacion_s == pytest.approx(mttr_s)
+        assert ley.sigma_reparacion == pytest.approx(sigma)
+        assert ley.max_fallos_por_unidad == campana.MAX_FALLOS_POR_UNIDAD
+
+
+def test_resumir_bloque_escenario_incluye_capacidad_interna_y_colapsos():
+    casos = {
+        "k1": {
+            "cumple": True,
+            "margen_h": 30.0,
+            "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
+            "espera_alm_ent_simultanea_max": 180,
+            "espera_alm_ent_simultanea_bastidores": 16,
+            "stock_inicial_minimo_bastidores": {"CUL": 120, "TAP": 110, "CIG": 140},
+            "cabe_alm_pt_325": True,
+        },
+        "k2": {
+            "cumple": True,
+            "margen_h": 22.0,
+            "deficit_liberadas": {"CUL": 0, "TAP": 0, "CIG": 0},
+            "espera_alm_ent_simultanea_max": 260,
+            "espera_alm_ent_simultanea_bastidores": 23,
+            "stock_inicial_minimo_bastidores": {"CUL": 330, "TAP": 100, "CIG": 130},
+            "cabe_alm_pt_325": False,
+        },
+        "k3": {
+            "cumple": False,
+            "margen_h": None,
+            "espera_alm_ent_simultanea_max": None,
+        },
+    }
+    res = campana.resumir_bloque_escenario(casos, campana.piloto.CASO_AVERIAS_LARGAS)
+    assert res["escenario"]["id"] == "A996_largas"
+    assert (res["n_semillas"], res["cumplen"], res["colapsos"]) == (3, 2, 1)
+    assert res["deficit_liberadas_todos_cero"] is False
+    assert res["margen_critico_h"] == 22.0
+    cap = res["verificacion_capacidad_interna"]
+    assert cap["espera_alm_ent_simultanea_max_piezas"] == 260
+    assert cap["espera_alm_ent_simultanea_max_bastidores"] == 23
+    assert cap["alm_ent_verificacion"] == "pendiente_balance_dinamico"
+    assert cap["todas_caben_alm_pt_325"] is False
+    assert cap["atraso_alm_pt_max_bastidores_por_familia"] == {"CUL": 330, "TAP": 110, "CIG": 140}
 
 
 def test_equivalencia_p_u_desde_cupo():
@@ -255,35 +375,11 @@ def test_worker_colapso_de_agosto_solo_es_dato_en_bloque_c(monkeypatch):
     assert not isinstance(info.value, campana.ajuste.ColapsoCierreAgostoError)
 
 
-def test_resumen_estres_existente_no_duplica_casos_crudos(monkeypatch):
-    def caso(m):
-        return {
-            "margen_h": m, "cumple": True, "deficit_liberadas": {"CUL": 0},
-            "espera_alm_ent_max": 5, "cabe_culata_alm_ent": True,
-        }
-
-    ausencias = {
-        "escenarios": {"e1": {"duracion_larga": 30}},
-        "reparto_mecanico": 0.7,
-        "casos": {"e1_s1": caso(10.0), "e1_s2": caso(12.0), "otro_s1": caso(99.0)},
+def test_referencias_estres_estructural_solo_apunta_a_fuentes_sqlite():
+    refs = campana._referencias_estres_estructural()
+    assert set(refs["fuentes_sqlite"]) == {
+        "ausencias",
+        "reposicion_cortes",
+        "reposicion_doble_corte",
     }
-
-    def carga(ruta, *, pointer="", **opciones):
-        if ruta == campana.DESTINO_AUSENCIAS:
-            return ausencias
-        if pointer == "/margen_por_corte":
-            return {"36h": {"casos": 7, "margen_criterio_min_h": 12.2}}
-        return {
-            "c54.5_cov4_r100_s20261132_bajas_j200_36h": {"margen_criterio_h": 13.9},
-            "c54.5_cov4_r100_s20261132_bajas_j30_25h+j200_25h": {"margen_criterio_h": 0.58},
-        }
-
-    monkeypatch.setattr(campana.datos, "load", carga)
-    resumen = campana._resumen_estres_existente()
-
-    esc = resumen["ausencias_fuera_sorteo_independiente"]["e1"]
-    assert "casos" not in esc
-    assert (esc["n_semillas"], esc["margen_min_h"], esc["margen_max_h"]) == (2, 10.0, 12.0)
-    assert esc["todas_cumplen"] and esc["deficit_todos_cero"] and esc["todas_caben_culata_alm_ent"]
-    assert set(resumen["fuentes_sqlite"]) == {"ausencias", "reposicion_cortes", "reposicion_doble_corte"}
-    assert resumen["cortes_suministro"]["un_corte_36h"]["casos"] == 7
+    assert "ausencias_fuera_sorteo_independiente" not in refs
