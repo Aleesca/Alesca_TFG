@@ -513,9 +513,9 @@ en seguridad ni proceso. Apoyos de principio:
 [EMAG](https://www.emag.com/products-services/after-sales-service/technical-services/maintenance/)
 y [Ecoclean](https://ecoclean-group.net/news/downloads/).
 
-**Preventivo dentro del turno.** Se mantiene y la avería tiene prioridad. Todas sus horas se
-cuentan como parada de máquina, que es el caso desfavorable, porque los fabricantes no dicen qué
-tareas admiten la máquina en marcha ni cuánto duran. Comprobar niveles o fugas puede hacerse
+**Preventivo dentro del turno.** Se mantiene y la avería tiene prioridad. Todas las horas de
+las máquinas de proceso se cuentan como parada, que es el caso desfavorable, porque los fabricantes
+no dicen qué tareas admiten la máquina en marcha ni cuánto duran. Comprobar niveles o fugas puede hacerse
 produciendo; vaciar depósitos, ajustar la geometría o abrir hornos y lavadoras exige parar y
 consignar ([Haas](https://haascnc.com/content/dam/haascnc/en/service/manual/supplement/english---umc-operator%27s-manual-supplement---2020.pdf),
 [Bio-Circle](https://bio-circle.be/docs/htw-ii/htw-ii-max-eco-handleiding-en.pdf),
@@ -524,11 +524,13 @@ consignar ([Haas](https://haascnc.com/content/dam/haascnc/en/service/manual/supp
 En automoción lo habitual es llevar esas paradas al fin de semana o a turnos sin producción
 ([Honda Canadá](https://www.mromagazine.com/features/maximum-uptime),
 [Toyota](https://fm-college.com/wp-content/uploads/2021/02/PM-Imp-at-Toyota-LT.pdf)). Aquí no se
-trasladan más horas de las que ya van fuera de turno: con la planta base, quitar todas las de
+trasladan más horas de las que ya van fuera de turno: con la planta base, no parar las máquinas en
 turno apenas cambia el margen (`fase2-huecos.json#/casos`, claves `sin_preventivo_*` frente a
-`referencia_*`) y habría que pagar más contrata. Es la primera palanca si la disponibilidad real se
-acerca al [caso exigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos), donde
-sí pesan.
+`referencia_*`) y habría que pagar más contrata. Esa comparación
+[conserva el preventivo y la tasa de averías](criterio-modelado-evaluacion.md#recorridos-averías-largas-preventivo-y-retrabajos).
+Es la primera palanca si la disponibilidad real se acerca al
+[caso exigente](criterio-modelado-evaluacion.md#corte-anual-con-cupos-exactos), aunque su efecto no
+se ha ensayado ahí con la planta actual.
 
 Es un preventivo electromecánico: las listas de los fabricantes mezclan en la misma
 orden tareas mecánicas y eléctricas
@@ -544,6 +546,20 @@ para al acabar su ciclo y cuando ya hay técnico, no antes. Las guías
 de indicadores reparten las horas por tipo de mantenimiento y no por oficio
 ([SMRP](https://smrp.org/learning-resources/smrp-library/best-practices-metrics-guidelines)):
 no hay datos publicados del reparto por oficio, y es una limitación del modelo.
+
+**Reparto de las horas del plan.** Las horas anuales están en
+`cobertura-turno.json#/mantenimiento/plan_preventivo_estimado` y el año simulado trata cada partida
+de una forma:
+
+| Partida | Clave del plan | En el año simulado |
+|---|---|---|
+| Máquinas, en turno | `horas_proceso_lv_anuales` | Para la máquina y ocupa a un técnico (`disponibilidad_desglose/preventivo_fijado_h`) |
+| Vehículos, en turno | `horas_lv_anuales` menos la anterior | Solo ocupa a un técnico (`preventivo_ejecutado_h`) |
+| Máquinas, fuera de turno | `horas_proceso_fuera_turno_anuales` | Sin eventos; lo hace la contrata |
+| Vehículos, fuera de turno | `horas_fuera_turno_anuales` menos la anterior | Sin eventos; lo hace la contrata |
+
+En `sin_preventivo_*` la primera partida pasa a ocupar solo a los técnicos, en los mismos bloques
+generales que la de vehículos, por lo que se suma a `preventivo_ejecutado_h`.
 
 **Perfiles y reparto con proveedores.** El perfil dominante en plantas de mecanizado de
 automoción en España es el electromecánico polivalente de turno, para centros CNC, tornos,

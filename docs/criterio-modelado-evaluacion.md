@@ -389,6 +389,10 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
     (`196 h` entre averías), dentro del rango de
     [Todmal et al. (2022)](https://ieomsociety.org/proceedings/2022india/484.pdf) (`3,4–4,3 h`) y
     [Shen et al. (2017)](http://dx.doi.org/10.17531/ein.2017.4.15) (`5,6 h` en cinco CNC).
+  - *Relación con el preventivo.* `A_T` es la disponibilidad correctiva de una planta que cumple su
+    [plan de preventivo](dimensionado-plantilla.md#correctivo-y-preventivo), exigido por
+    `IATF 16949` §8.5.1.5, y no la de una planta sin mantenimiento. La tasa de fallos por hora
+    ocupada es una entrada: el motor no la cambia al mover o quitar preventivo.
   - *Viaje, primera pieza y espera.* Según las definiciones de `VDI 3423` que reproducen
     [un despacho técnico](https://maschinenkanzlei.de/maschinenverfuegbarkeit-vdi-3423-sachmangel/)
     y [4ming](https://4ming.de/de/forming-handbuch/nutzungsgrad-und-verfuegbarkeit/) (cap. 26.6),
@@ -870,9 +874,12 @@ campaña, así que sirve para buscar fallos y no da una probabilidad. Los casos
 
 - *Recorridos enteros* (`recorridos_*`). La regla de trabajo, y la
   alternativa descartada, están en la [plantilla](dimensionado-plantilla.md#recorridos-y-salida-al-aseo).
-- *Preventivo que para la máquina* (`sin_preventivo_*`). La planta de partida toma todas
-  las horas de turno como parada de máquina y estos casos las quitan. Con la base
-  apenas cambia el margen, así que se mantiene el horario. Ver
+- *Preventivo que para la máquina* (`sin_preventivo_*`). La planta de partida toma como
+  parada todas las horas de turno de las máquinas de proceso. Estos casos quitan la parada y
+  conservan las horas de técnico, repartidas en bloques generales de última prioridad, y la ley de
+  averías. Miden lo que cuesta inmovilizar la máquina en turno, no el efecto de prescindir del
+  preventivo. Con la base apenas cambia el margen, así que se mantiene el horario. La diferencia
+  de una semilla incluye también la [reordenación de eventos](#decisión-sobre-una-campaña-de-fiabilidad). Ver
   [correctivo y preventivo](dimensionado-plantilla.md#correctivo-y-preventivo).
 - *Retrabajos* (`retrabajo_*`). La planta de partida devuelve el `2 %` en cada puerta por
   [su ruta](rutas-fabricacion.md#esperas-calidad-y-retornos-comunes); los casos prueban tasas
@@ -1202,8 +1209,30 @@ equivalen a personal retirable.
 
 - Tres semillas y dos repartos son una sensibilidad, no una acreditación
   (véase la [decisión sobre la campaña](#decisión-sobre-una-campaña-de-fiabilidad)).
-- Las leyes de avería lognormales y `CV = 0,05` son hipótesis comunes a las 79 máquinas; el
-  escenario antiguo del `95,0 %` quedó retirado al unificar `ESCENARIOS_DISPONIBILIDAD`.
+- La reparación lognormal, el tiempo entre averías exponencial y `CV = 0,05` son hipótesis comunes
+  a las 79 máquinas; el escenario antiguo del `95,0 %` quedó retirado al unificar
+  `ESCENARIOS_DISPONIBILIDAD`.
+- El tiempo entre averías no depende del preventivo, así que el modelo no sirve para elegir la
+  periodicidad ni el contenido del plan. No hay datos de planta para la forma `β` de una ley de
+  desgaste ni para la eficacia de cada intervención, y los publicados no se pueden trasladar: en la
+  tabla 2 de [Mahajan, Gargama y Sonawane (2024)](https://doi.org/10.21203/rs.3.rs-4928099/v1), 9 de
+  las 14 máquinas ajustan `β < 1` (ocho Weibull y un NHPP), y con esa forma rejuvenecer la máquina
+  aumentaría su tasa de averías. Además, `planta.py` trocea las horas de máquina en turno en
+  bloques de duración parecida y lo que se hace fuera de turno no genera eventos en el motor: una
+  mejora aplicada a cada bloque haría depender las averías de ese troceado.
+- *Ampliación opcional, no ejecutada.* Para acotar cuánto puede empeorar la tasa de averías basta
+  la banda de `A_T` en la que cambia de signo el margen de la semilla crítica
+  (`fiabilidad-plazo-cobertura-continua.json#/bloque_c_robustez_y_equilibrio/valores_equilibrio_semilla_critica/A_T`),
+  que mantiene fija la reparación media y da aparte el corte neto de la reserva semanal. Es una
+  sensibilidad local de esa semilla, sin desgaste a lo largo del año. Si con datos de planta se
+  estudiaran políticas de preventivo, el mínimo sería una ley Weibull (`β ≥ 1`, que con `β = 1` es
+  la exponencial actual) sobre horas ocupadas, con edad virtual por máquina, reparación mínima tras
+  avería y restauración proporcional en cada preventivo (Kijima II o ARA∞), sin volver a sortear la
+  avería pendiente. La restauración dependería de la duración `d` de cada intervención
+  (`v⁺ = e^(−k·d) · v⁻`), también fuera de turno, para que cuenten las horas y no el número de
+  bloques. Con `β` y `k` estimados de los datos, la escala Weibull se calibraría una sola vez por
+  recurso para dar los fallos esperados con el plan nominal y quedaría fija al comparar
+  alternativas, de modo que `A_T` pasaría a ser una salida.
 - Las averías extremas de 24 y 48 h en `OP-20` y `TAP-03` se
   [ensayan aparte](#averías-largas-en-op-20-y-tap-03) solo sobre la base (`A996_base`).
 - `η` es común a las tres familias, sin rechazo por puerta. Con una tasa de retrabajo
