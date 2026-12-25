@@ -219,11 +219,20 @@ def simular_anual(especificacion):
     return correr_calendario(especificacion, (rutas, parque, takt, opciones), politica, cupos, pausa_s)
 
 
+def _serie_alm_ent(cola_horaria, familia: str) -> dict:
+    """Devuelve la serie horaria de ALM-ENT de ``familia`` (tramo 1 si incluye frontera OP-IN, si no 0)."""
+    if not cola_horaria:
+        return {}
+    if (familia, 0, 1) in cola_horaria:
+        return cola_horaria[(familia, 0, 1)]
+    return cola_horaria.get((familia, 0, 0), {})
+
+
 def espera_alm_ent_simultanea_max(cola_horaria) -> int:
     """Cota horaria de piezas en espera en ALM-ENT sumando máximos horarios por familia."""
     por_hora: dict[int, int] = {}
     for f in det.FAMILIAS:
-        for h, piezas in (cola_horaria or {}).get((f, 0, 0), {}).items():
+        for h, piezas in _serie_alm_ent(cola_horaria, f).items():
             por_hora[h] = por_hora.get(h, 0) + int(piezas)
     return max(por_hora.values(), default=0)
 
@@ -234,7 +243,7 @@ def espera_alm_ent_simultanea_max_bastidores(
     """Cota horaria de bastidores en espera en ALM-ENT redondeando al alza por familia."""
     por_hora: dict[int, int] = {}
     for f in det.FAMILIAS:
-        for h, piezas in (cola_horaria or {}).get((f, 0, 0), {}).items():
+        for h, piezas in _serie_alm_ent(cola_horaria, f).items():
             por_hora[h] = por_hora.get(h, 0) + math.ceil(int(piezas) / piezas_por_bastidor)
     return max(por_hora.values(), default=0)
 

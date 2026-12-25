@@ -222,7 +222,7 @@ def entradas(
     agrupacion_traslado_lab=4,
     modelo_agv_posiciones=False,
     despacho_agv="cercana",
-    espera_max_despacho_s=180.0,
+    espera_max_despacho_s=1800.0,
     incluir_frontera_op_in=False,
     flota_extra=None,
     recarga_agv_pct=None,

@@ -83,7 +83,8 @@ def cola_horaria(resultado):
     colas = {}
     for familia, tramo in COLAS.items():
         serie = [0] * int(ajuste.HORAS)
-        for h, piezas in resultado.cola_horaria[tramo].items():
+        clave = (tramo[0], 0, 1) if (tramo[0], 0, 1) in resultado.cola_horaria else tramo
+        for h, piezas in resultado.cola_horaria[clave].items():
             # El vaciado de agosto se suma a la última hora productiva previa.
             h = h if h < ci else max(ci - 1, h - (re - ci))
             if h < len(serie):
