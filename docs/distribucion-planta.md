@@ -69,10 +69,10 @@ real. Las escalas corresponden al papel indicado en cada presentación.
 | 04 | Planta primera, ingeniería y recursos humanos (`P2`) | A2 · 1:100 |
 | 05 | Planta segunda, dirección y administración (`P3`) | A2 · 1:100 |
 
-El título de cada plano figura en el cajetín. Los rótulos identifican el uso
-del recinto o la operación de taller según los
+El cajetín indica el título, la fase de anteproyecto, la escala y la unidad
+de las cotas. Los rótulos identifican el uso del recinto o la operación de
+taller según los
 [nombres de zona](../scripts/distribucion_planta/etiquetas_planos_planta.py).
-Los números de los recintos remiten al cuadro de superficies de su planta.
 Las claves de simulación se consultan en el registro del encaje.
 
 Las dos primeras láminas comparten el bloque `TFG-NAVE-U45`. Para modificar
@@ -83,9 +83,13 @@ producción delimitan zonas de trabajo. Quedan por replantear las máquinas,
 la retícula de pilares y los huecos de fachada.
 
 Las tres plantas de SUP-08 conservan la orientación y la posición del núcleo
-vertical. Los cuadros recogen las áreas asignadas en el
+vertical. Como en las plantas de distribución del
+[edificio administrativo de Vélez-Málaga, hojas A 1.1 y A 1.2](https://www.velezmalaga.es/contenido/datos/brick-beach/Proyecto-del-Edificio-BRICK-BEACH.pdf#page=12),
+cada estancia lleva su nombre y las superficies se consultan en el cuadro
+lateral. El cuadro de cada planta agrupa por uso las áreas asignadas en el
 [programa espacial](../scripts/distribucion_planta/calcular_encaje_espacial_iu.py),
 `dp/encaje-espacial-iu.json#/programa_espacial/apoyos/3/desglose_plantas`.
+Así, la fila de despachos de ingeniería reúne todos los despachos de ese uso.
 Para obtener superficies útiles habrá que descontar cerramientos y divisiones.
 El dibujo propone la tabiquería, las puertas y ventanas y una disposición
 indicativa del mobiliario y los sanitarios. Quedan por comprobar las dotaciones,
@@ -93,7 +97,7 @@ los pasos libres, la accesibilidad y la evacuación.
 
 La separación entre conjunto y oficinas sigue los planos 3 y 4 del
 [proyecto de Álvaro Maínz Esain (UPNA)](https://hdl.handle.net/2454/7743).
-Los cuadros de superficies y la localización de cada planta toman como
+Los esquemas de localización de cada planta toman como
 referencia los planos 5 y 6 del
 [proyecto de Alejandro Arnedo Muñoz (Universidad de Zaragoza)](https://zaguan.unizar.es/record/32643?ln=es).
 Las hojas 02 y 05 de la [adaptación de una nave en Valladolid](https://www.valladolid.gob.es/es/perfil-contratante/expedientes-contratacion/direccion-facultativa-obras-adaptacion-nave-vivero-empresas.ficheros/446871-II-PLANOS.pdf)
@@ -104,7 +108,7 @@ Siguiendo las explicaciones de arqMANES sobre
 [impresión desde presentaciones](https://www.youtube.com/watch?v=pwI6zR-BsUk),
 el corte tiene más peso que las carpinterías y el mobiliario y las ventanas
 gráficas quedan bloqueadas a escala. En estas láminas se usa Times New Roman
-en negro para textos, cotas, identificadores y cajetín. Los fondos de color
+en negro para textos, cotas y cajetín. Los fondos de color
 distinguen usos.
 
 ## Criterio de organización
