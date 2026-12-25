@@ -442,10 +442,17 @@ era la mitad de la distancia, y el efecto del cambio se mide con
   [ensayo de personal](../scripts/simulacion/ensayar_personal_ciguenal.py)
   (`personal-ciguenal.json#/caudales/matriz`) compara el reparto elegido (`4+2`, personas en
   `OP-20/60/110` y `OP-90/100`) con `3+3` y con `4+3`. Ninguno lo mejora.
-- **Por qué se espera en `OP-90/100` y no se añade a nadie.** Una persona sola tendría que ir y
-  volver entre dos máquinas separadas y la línea se hundiría, así que hacen falta dos aunque
-  su carga manual sea baja. Lo que esas máquinas esperan cabe en su holgura. Las que van justas son
-  `OP-20`, `OP-30–50` y `OP-60/110`. Con la base, sin bajas el margen se acerca al de una planta sin
+- **Una persona fija en `OP-90` y otra en `OP-100`.** Una sola para las dos tendría que ir y
+  volver entre máquinas separadas y la línea se hundiría, así que hacen falta dos aunque
+  su carga manual sea baja. Cada una atiende su operación y solo cubre la otra si su compañera
+  está de baja o en una pausa sin relevista. El
+  [ensayo emparejado](../scripts/simulacion/ensayar_cargadores_puestos_fijos.py)
+  (`cargadores-puestos-fijos.json#/resumen` y `#/detalle`) mantiene el plazo con las mismas
+  personas, con menos camino y menos espera de las máquinas. Las dos siguen habilitadas en ambos
+  puestos. El modelo base conserva la atención en común, que anda más y no cambia el plazo, así que
+  sus registros siguen valiendo.
+- **Por qué no se añade a nadie en `OP-90/100`.** Lo que esas máquinas esperan cabe en su holgura.
+  Las que van justas son `OP-20`, `OP-30–50` y `OP-60/110`. Con la base, sin bajas el margen se acerca al de una planta sin
   averías ni preventivo, así que tampoco se cambian el orden de atención, las `16` plazas
   entre `OP-20` y `OP-30–50` ni las campañas de `48` piezas de `OP-60/110`.
 - **Bajas.** Lo que aguanta cada zona está en
@@ -462,7 +469,8 @@ era la mitad de la distancia, y el efecto del cambio se mide con
 La [prueba conjunta anual](criterio-modelado-evaluacion.md#prueba-conjunta) compara este
 reparto con `3+3` y `4+3`.
 
-**Acude la persona libre más cercana.** Es la regla del modelo: las peticiones se atienden
+**Acude la persona libre más cercana.** Es la regla del modelo y la de la planta en todas las zonas
+salvo `OP-90/100`, donde cada persona tiene su puesto: las peticiones se atienden
 por orden de llegada y cada persona se queda donde termina. Quien empieza las fases manuales
 seguidas de una pieza las acaba antes de atender otra máquina.
 
@@ -476,8 +484,8 @@ La zona se organiza así:
   ([Stecke y Aronson, 1983](https://hdl.handle.net/2027.42/36162), §4.4.2) recoge que
   atender la máquina más cercana es la regla que más máquinas mantiene en marcha y que dos
   personas en común rinden más que cada una con las suyas. Advierte de que el trayecto
-  puede restar parte de la ventaja. El modelo es más prudente: envía a la persona más
-  cercana, pero respeta el orden de las peticiones.
+  puede restar parte de la ventaja, que es lo que ocurre entre `OP-90` y `OP-100`.
+  El modelo es más prudente: envía a la persona más cercana, pero respeta el orden de las peticiones.
 - Cada máquina avisa de su petición con una señal visible desde el otro puesto. Al atender
   varias máquinas, las tareas de una hacen esperar a otra
   ([Modern Machine Shop](https://www.mmsonline.com/columns/multiple-machine-operationinterference)).

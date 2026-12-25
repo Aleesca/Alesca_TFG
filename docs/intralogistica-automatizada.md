@@ -319,9 +319,10 @@ de las baterías y de la programación. La
 [comprobación geométrica](../scripts/distribucion_planta/comprobar_reservas.py)
 (`data/distribucion-planta/resultados/reservas.json`) sitúa en el suelo libre
 módulos de 4,0 × 4,6 m con frente a un pasillo vehicular y a 3 m de corredores y
-cruces peatonales. Cabían una reserva y un cargador por subflota más el rescate
-de P06, **sin asignar puestos fijos al fondo de saco `TRUNK-DIV-W`** (se reubican
-en `TRUNK-MID2` y `TRUNK-SEP-FE`). El módulo es el área frontal del cargador MiR;
+cruces peatonales. Caben una reserva por subflota, dos cargadores para aluminio, dos para
+acero, uno para cada una de las demás y el rescate de P06, **sin asignar puestos
+fijos al fondo de saco `TRUNK-DIV-W`** (`cobertura_de_necesidades/asignacion`). El
+módulo es el área frontal del cargador MiR;
 faltan largo, anchura con campo de protección y radio de giro de cada vehículo,
 así que el barrido no está certificado. El giro a 90° de la retráctil `ALM_5N`
 (`Ast <= 3,40 m`) no cabía en los ramales de 4,2 m y sí en los troncales de
@@ -366,6 +367,15 @@ tripuladas con relevo compartido como referencia presupuestaria.
    cota permanente `flota - 1` (`cribado-agv-anual.json#/sensibilidades_trafico_y_averias_s20263054`)
    confirman que una baja puntual de `24 h` se absorbe pero operar sin reserva
    física permanente compromete el plazo en `Al` y en `Fe`.
+
+5. **Dos cargadores para aluminio y dos para acero.** El modelo base no limita las recargas
+   simultáneas, y sin límite coinciden más vehículos que cargadores hay. El
+   [ensayo con uno, dos y tres cargadores](../scripts/simulacion/ensayar_cargadores_puestos_fijos.py)
+   (`cargadores-puestos-fijos.json#/resumen`) hace esperar al vehículo que no encuentra cargador
+   libre. Ni siquiera con uno por subflota cambia el plazo. Se prevén dos para que la avería de un
+   cargador no deje a la subflota sin recarga. Como el límite no mueve el plazo, los demás registros
+   anuales se conservan sin él. El ensayo no cuenta el camino hasta el cargador ni sus averías, y
+   supone recargas de `600 s`.
 
 La carga, los viajes, el ciclo medio, la utilización y el parque de cada subflota
 están en `intralogistica-automatizada.json#/subflotas_agv_amr` y el total en `/resumen_parque_unico_3_turnos`.
@@ -500,7 +510,7 @@ físicas en nave): (1) placa residual real de retráctil `5N`, cesta térmica
 distribuida de oportunidad fuera de `BASE-MAN-CUL`; (3) frecuencias físicas
 `QT-*`/`W-03B` y equipo residual genérico; (4) pruebas FAT/SAT en nave,
 cantones dinámicos de pasillo dentro del motor anual C++ (descartados tras la
-sensibilidad desacoplada), curvas electroquímicas `SoC`, colas de cargadores,
+sensibilidad desacoplada), curvas electroquímicas `SoC`,
 planificación `MAPF 3D` con peatones reales y pasillo `4,2 m`; (5) tasas
 empíricas de correctivo AGV de fabricante y ofertas de las cinco retráctiles
 autónomas; y (6) el precio del AGILOX OCF, que no se ha encontrado en fuentes

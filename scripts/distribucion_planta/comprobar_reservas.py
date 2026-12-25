@@ -32,6 +32,8 @@ PASILLOS_EVITAR = {"TRUNK-DIV-W"}
 # Pasillos de servicio de las subflotas sin ruta en el grafo O-D.
 PASILLOS_CELDA_CUL01 = ("BR-AL1N", "BR-AL2N", "BR-AL3N", "BR-AL4")
 PASILLOS_ALMACEN = ("TRUNK-MID1", "TRUNK-MID2", "TRUNK-DIV-W")
+# Cargadores por subflota; las que no figuran llevan uno.
+CARGADORES = {"TALLER_AL_HORIZ": 2, "TALLER_FE_HORIZ": 2}
 GRUPO_SUBFLOTA = {"TALLER_AL_HORIZ": "Al", "TALLER_FE_HORIZ": "Fe", "TERMICO_OP80": "Te"}
 TOLERANCIA = 1e-6
 
@@ -163,7 +165,7 @@ def calcular():
     requisitos = [
         (s, f"{tipo}{i}")
         for s, n in reservas.items()
-        for i, tipo in enumerate(["reserva"] * n + ["cargador"])
+        for i, tipo in enumerate(["reserva"] * n + ["cargador"] * CARGADORES.get(s, 1))
     ] + [("RESCATE", "rescate")]
     cubiertos, asignacion = asignar(encontrados, requisitos, atiende)
     accesos = sorted({x["acceso"] for x in encontrados})

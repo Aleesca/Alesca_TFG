@@ -456,10 +456,10 @@ aparcar vehículos o montar cargadores.
 **Reservas de manutención.** La [comprobación geométrica](../scripts/distribucion_planta/comprobar_reservas.py)
 (`data/distribucion-planta/resultados/reservas.json`) busca en el suelo libre
 módulos de 4,0 × 4,6 m con frente a un pasillo vehicular y a 3 m de
-corredores y cruces peatonales. Cubren todas las necesidades (reserva y cargador
-de cada una de las cinco subflotas, más el rescate de P06) **evitando asignar
-puestos fijos al fondo de saco `TRUNK-DIV-W`** (se ubican en `TRUNK-MID2` y
-`TRUNK-SEP-FE`); los accesos por subflota y la asignación están en
+corredores y cruces peatonales. Cubren todas las necesidades (una reserva por
+subflota, [dos cargadores para aluminio y dos para acero](intralogistica-automatizada.md#criterio-de-dimensionado-márgenes-sin-apilar-y-reserva-física),
+uno para cada una de las otras tres y el rescate de P06) **evitando asignar
+puestos fijos al fondo de saco `TRUNK-DIV-W`**; los accesos por subflota y la asignación están en
 `cobertura_de_necesidades`. El giro a 90° con la banda peatonal de 1,2 m tiene
 margen positivo para MiR y MP2000. Para `ALM_5N` (`Ast <= 3,40 m`) es negativo en
 los ramales de 4,2 m, incluido `BR-U-E`, y positivo en los troncales de 5,0 m
