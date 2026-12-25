@@ -19,13 +19,23 @@ y [`costes de fabricación`](costes-fabricacion.md).
 > queda condicionada a la compatibilidad de vehículos, placas residuales al
 > centro de carga real y detalle de interfaces.
 
-> **Flota en la simulación:** la planta simulada usa los activos de
-> `subflotas_agv_amr` y toma los trayectos del registro de
-> [`contrastar_manutencion_comercial_iu.py`](../scripts/simulacion/contrastar_manutencion_comercial_iu.py):
-> desde `ALM-ENT` hasta `ALM-PT`, con la aceleración de los AGV de taller (`0,3 m/s²`, dato de
-> la ficha en vacío) y con la [vuelta de los portapiezas vacíos](#encaje-de-la-manutención-en-planta).
-> La subflota de aluminio queda justa frente al criterio del `83,3 %`. No se añaden
-> vehículos: con los activos adoptados sostenía la admisión.
+> **Flota en la simulación:** la planta simulada
+> ([`planta.py`](../src/simulador/planta.py)) usa los activos adoptados de
+> `subflotas_agv_amr` (`TALLER_AL_HORIZ`: `7` activos + `1` reserva `N+1`;
+> `TALLER_FE_HORIZ`: `7` activos + `1` reserva; total planta `25` activos + `5`
+> reservas = `30` físicos) e integra las misiones de frontera `OP-IN -> ALM-ENT`
+> (`L-01` en `Al`, `L-03A` en `Fe`) junto con los trayectos hasta `ALM-PT` de
+> [`contrastar_manutencion_comercial_iu.py`](../scripts/simulacion/contrastar_manutencion_comercial_iu.py)
+> (aceleración de taller `0,3 m/s²` y vuelta de portapiezas vacíos en `CIRCUITOS`
+> y `PILA_VACIOS`). En `Al` y `Fe` el motor anual modela posición individual por
+> vehículo, aproximación vacía `O-D` antes de recoger (sin duplicar devoluciones
+> obligatorias), despacho por carga más cercana con tope anti-inanición de
+> `1.800 s` y recarga de oportunidad escalonada del `10 %` (`600 s` por cada
+> `5.400 s` de trabajo). El cribado emparejado que descartó `Al = 6` y la
+> zonificación `3+3`, así como las sensibilidades de tráfico desacoplado y
+> averías explícitas de AGV (`24 h` y `flota - 1`), se registran en
+> [`ensayar_intralogistica_agv_anual.py`](../scripts/simulacion/ensayar_intralogistica_agv_anual.py)
+> (`data/fabricacion/resultados/cribado-agv-anual.json`).
 
 ## Condicionantes del layout fijo, corredores comunes e interfaces
 
@@ -219,9 +229,14 @@ prioridades y conflicto dinámico entre vehículos; se resume más abajo.
 **Simultaneidad de tráfico.** El modelo reserva por ventanas de tiempo la ruta
 completa de cada misión (cola FCFS con prioridad por subflota: manuales,
 térmico, Al/Fe y portapiezas, con espera en origen), con 72 h y tres semillas.
-Solo `TRUNK-CIG-M` (6 m) admite dos vehículos en paralelo con la banda de 1,2 m;
+Solo `TRUNK-CIG-M` (6 m) admite dos vehículos en paralelo con la banda de 1,2 m
+(con tope explícito de concurrencia `2`, `paralelo_2`, en
+[`simular_trafico.py`](../scripts/distribucion_planta/simular_trafico.py));
 el resto de los pasillos tiene margen nulo o negativo, por lo que pasan por
-turnos. Los cruces peatonales bloquean el paso en `CR-05` con las personas y
+turnos. El simulador exporta además `retencion_en_origen_por_flujo` y admite
+los trayectos reales de aproximación vacía extraídos del motor anual para la
+sensibilidad desacoplada (`cribado-agv-anual.json#/trafico_desacoplado_con_aproximacion`).
+Los cruces peatonales bloquean el paso en `CR-05` con las personas y
 paseos de pausa de cada turno, concentrados en la ventana de ±35 min del cambio
 de turno. Los resultados están en
 `data/distribucion-planta/resultados/trafico-dinamico.json#/escenarios`:
@@ -252,10 +267,12 @@ de turno. Los resultados están en
   disponibilidad) y `TRUNK-MID1` no se congestionaba (`alterno_vacios`). Ceder
   `L-01` a la subflota Fe no ahorraba vehículos, así que cada familia mueve sus
   bastidores.
-- **Portapiezas vacíos y cota W-03B.** Sumado al retorno de vacíos de preforma, el
-  circuito de portapiezas cabía en la subflota de hierro, también en recuperación,
-  pero no en la de aluminio (`#/retorno_vacios_preforma/portapiezas` y
-  `alterno_vacios_completo`). Ese circuito es un viaje propio por bastidor.
+- **Portapiezas vacíos y cota W-03B.** Con los `7` activos adoptados en
+  `TALLER_AL_HORIZ` y `7` en `TALLER_FE_HORIZ`, el circuito de portapiezas
+  sumado al retorno de vacíos de preforma cabe en ambas subflotas por debajo del
+  tope operativo (`#/retorno_vacios_preforma/portapiezas` y
+  `alterno_vacios_completo`), también en recuperación. Ese circuito sigue
+  representándose como un viaje propio por bastidor.
 - **Vuelta de los portapiezas vacíos en la simulación de la planta.** El portapiezas
   acompaña a la pieza: el que se vacía a la entrada de una máquina se llena a su salida. Solo
   viaja vacío para cerrar su circuito, desde donde deja de hacer falta hasta donde se vuelve a
@@ -275,11 +292,15 @@ de turno. Los resultados están en
   `ancho / v_peaton` (`hipotesis/peatones_cruce_05`). **`L-05` y `G-15` no cruzan
   `CR-05`**: su retención procede del **paso alterno entre vehículos**. Quitar las
   prioridades de la cola apenas cambiaba el p95.
-- **No modelado.** Los peatones en `CR-06..08`, el desplazamiento en vacío, la
-  integración de relevos y auxiliares como tráfico dinámico; `CUL01_CELDA` y
-  `ALM 5N` no están en el grafo. La ocupación de pasillo es tiempo
-  de presencia de vehículos sobre el horizonte; en `TRUNK-CIG-M`, que admite dos
-  a la vez, no indica saturación.
+- **No modelado.** Los peatones en `CR-06..08`, la integración de relevos y
+  auxiliares como tráfico dinámico, y `CUL01_CELDA` / `ALM 5N` en el grafo de
+  pasillos. La ocupación de pasillo es tiempo de presencia de vehículos sobre el
+  horizonte; en `TRUNK-CIG-M`, que admite hasta dos a la vez, no indica
+  saturación. Al inyectar únicamente la `retencion_en_origen` media por flujo
+  (con los desplazamientos en vacío reales de Fase 2) en el motor anual no
+  cambian las decisiones de flota ni de plazo
+  (`cribado-agv-anual.json#/sensibilidades_trafico_y_averias_s20263054`), por lo
+  que no se incorporan cantones dinámicos de tráfico dentro del núcleo C++.
 
 Las dimensiones de contraste proceden de [Multitech para el MiR1200](https://www.multitech.ro/en/product/mir1200-pallet-jack/),
 [BeeWaTec para el MP2000](https://www.beewatec.com/en/amr/pudu-mp2000)
@@ -328,16 +349,23 @@ tripuladas con relevo compartido como referencia presupuestaria.
    × 0,90 = 0,7497`) se evalúa en sensibilidad.
    [Selmair et al., §§3–4](http://max.selmair.de/pdf/Selmair%20et%20al%202019%20-%20Scheduling%20charging%20operations%20of%20autonomous%20AGVs%20in%20automotive%20in-house%20logistics.pdf) ·
    [Dilefeld et al., §§3, 5, 6](https://doi.org/10.1108/lore-12-2024-0017)
-3. **Activación por fórmula vs protección espacial.** Las subflotas no partidas
-   (`Al`, `Fe` y térmico) se activan como `ceil(carga / factor)`, con la
-   devolución a `OP-IN` de los vacíos de preforma incluida en la carga. Se protegen
-   explícitamente `ALM_5N_RETRACTIL` como **par de zonas partidas** (`2` en
-   `ALM-ENT` y `2` en `ALM-PT`) y `CUL01_CELDA` en **`6` activos** (`4+2`), al no
-   existir contraste de pool ni de interfaz `2/4` piezas.
+3. **Activación por fórmula vs protección espacial y DES anual.** Las subflotas
+   no partidas parten de `ceil(carga / factor)`, con la devolución a `OP-IN` de
+   los vacíos de preforma incluida en la carga. Sobre esa cota analítica se
+   fijan suelos operativos explícitos: `ALM_5N_RETRACTIL` como **par de zonas
+   partidas** (`2` en `ALM-ENT` y `2` en `ALM-PT`), `CUL01_CELDA` en **`6`
+   activos** (`4+2`) y `TALLER_AL_HORIZ` en **`7` activos** porque el cribado
+   anual DES con posiciones, aproximación vacía, frontera `L-01` y recarga
+   escalonada (`cribado-agv-anual.json`) descartó `6` activos y la zonificación
+   `3+3`.
 4. **Reserva física `N+1` (supuesto operativo):** `+1` unidad física por
-   subflota excluida de la operación normal. En `ALM_5N` la
-   reserva común incorpora un retardo de activación de **`120 s`** por el
-   traslado entre `ALM-ENT` y `ALM-PT` (`~110 m`).
+   subflota excluida de la operación normal. En `ALM_5N` la reserva común
+   incorpora un retardo de activación de **`120 s`** por el traslado entre
+   `ALM-ENT` y `ALM-PT` (`~110 m`), sin extrapolar ese retardo a las demás
+   subflotas. La sensibilidad anual de baja explícita de `24 h` sin reserva y la
+   cota permanente `flota - 1` (`cribado-agv-anual.json#/sensibilidades_trafico_y_averias_s20263054`)
+   confirman que una baja puntual de `24 h` se absorbe pero operar sin reserva
+   física permanente compromete el plazo en `Al` y en `Fe`.
 
 La carga, los viajes, el ciclo medio, la utilización y el parque de cada subflota
 están en `intralogistica-automatizada.json#/subflotas_agv_amr` y el total en `/resumen_parque_unico_3_turnos`.
@@ -397,7 +425,7 @@ ha liberado la posición antes de que el de destino la retire.
 | Flujo y trayecto | Carga y conducción | Transferencia propuesta |
 |---|---|---|
 | Camión de entrada → OP-IN | Bastidores de preformas, contrapesada con conductor IN | IN descarga y deja el bastidor en la posición de recepción. Garita registra el camión. |
-| L-01/02 y L-03A/B, OP-IN → REC-AL u OP-10 → ALM-ENT | Bastidor, vehículo automático de aluminio (`L-02`) o de hierro (`L-01` y `L-03A/B`) | El vehículo toma y deposita en las mesas. Recepción comprueba el lote y autoriza la entrada. |
+| L-01/02 y L-03A/B, OP-IN → REC-AL u OP-10 → ALM-ENT | Bastidor, vehículo automático de aluminio (`L-01` y `L-02`) o de hierro (`L-03A/B`) | El vehículo toma y deposita en las mesas. Recepción comprueba el lote y autoriza la entrada. |
 | Interfaz de ALM-ENT o ALM-PT ↔ hueco asignado | Bastidor lleno o vacío, retráctil del almacén correspondiente | En automático, las horquillas ejecutan la orden del sistema. En tripulado, el conductor de retráctil toma, eleva y confirma la ubicación. No se asigna esta maniobra a IN ni OUT. |
 | L-04/05/06, ALM-ENT → CUL-01, TAP-01 o WIP-CIG-1 | Bastidor, vehículo horizontal automático | La retráctil deja en P&D y el vehículo lleva a la entrada de línea. El puesto receptor identifica la referencia antes de abrir el lote. |
 | Entre operaciones de culata, tapa y cigüeñal | Bandeja, soporte de célula, cuna o cesta térmica según la subflota | Mesas y cargadores intercambian con el vehículo. El titular de la operación atiende alarmas. La cesta de horno requiere su interfaz específica. |
@@ -471,10 +499,12 @@ físicas en nave): (1) placa residual real de retráctil `5N`, cesta térmica
 (2) selección definitiva de transferencia motorizada `4` vs `2` piezas y carga
 distribuida de oportunidad fuera de `BASE-MAN-CUL`; (3) frecuencias físicas
 `QT-*`/`W-03B` y equipo residual genérico; (4) pruebas FAT/SAT en nave,
-simulación continua multi-vehículo con peatones reales, pasillo `4,2 m` y
-cargadores en implantación; (5) tasas empíricas de correctivo AGV y ofertas
-de las cinco retráctiles autónomas; y (6) el precio del AGILOX OCF, que no se ha
-encontrado en fuentes públicas (la flota se valora con el MiR1200).
+cantones dinámicos de pasillo dentro del motor anual C++ (descartados tras la
+sensibilidad desacoplada), curvas electroquímicas `SoC`, colas de cargadores,
+planificación `MAPF 3D` con peatones reales y pasillo `4,2 m`; (5) tasas
+empíricas de correctivo AGV de fabricante y ofertas de las cinco retráctiles
+autónomas; y (6) el precio del AGILOX OCF, que no se ha encontrado en fuentes
+públicas (la flota se valora con el MiR1200).
 
 ## Verificación DES de seis enlaces con soportes y tráfico en 8 cruces (CRN)
 

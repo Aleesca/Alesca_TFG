@@ -328,10 +328,20 @@ caudal sostenido y de la recuperación tras avería.
   pausa sin liberar antes el recurso ni repetir el viaje. Siguen contando
   carga, descarga, preparación, control y desplazamientos. Los dos puestos
   de lavado conservan su dotación sin retirar a nadie de producción de culata.
-- **Manutención.** Usa la flota, los lotes, los retornos y las plazas finitas del
-  contraste comercial. Los seis enlaces de `CUL-01` operan con vehículos
-  compartidos, cunas de `2 pz` y `4 pz`, plazas `ESP-*` y existencias finitas de
-  soportes, según
+- **Manutención.** Usa la flota adoptada (`TALLER_AL_HORIZ` `7` activos,
+  `TALLER_FE_HORIZ` `7` activos, `TERMICO_OP80` `1`, `CUL01_CELDA` `6`), los
+  lotes, las devoluciones obligatorias de portapiezas (`CIRCUITOS`,
+  `PILA_VACIOS`) y las plazas finitas del contraste comercial, e incluye las
+  misiones de frontera `OP-IN -> ALM-ENT` (`L-01` y `L-03A`). En las subflotas
+  de nave (`Al` y `Fe`) el motor modela posición individual por vehículo,
+  aproximación vacía `O-D` previa a la recogida, despacho por carga más cercana
+  con tope anti-inanición de `1.800 s` y recarga individual escalonada del
+  `10 %` (`600 s` cada `5.400 s` de trabajo); la sensibilidad de tráfico
+  desacoplado y averías AGV se registra en
+  `data/fabricacion/resultados/cribado-agv-anual.json` y se resume en
+  [intralogística automatizada](intralogistica-automatizada.md). Los seis
+  enlaces de `CUL-01` operan con vehículos compartidos, cunas de `2 pz` y
+  `4 pz`, plazas `ESP-*` y existencias finitas de soportes, según
   [intralogística automatizada](intralogistica-automatizada.md#verificación-des-de-seis-enlaces-con-soportes-y-tráfico-en-8-cruces-crn).
 - **Averías.** Parada puntual de `OP-20` con `45 min` de
   reparación. Los escenarios `A996_base`, `A996_largas` y `A980_ZF` leen sus
@@ -476,11 +486,14 @@ en [ALM-ENT](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-po
 y de las piezas por bastidor.
 
 El [ensayo de capacidad](../scripts/simulacion/ensayar_capacidad_reparto.py)
-alimenta `36.000` piezas por familia a `62 pz/h` con los buffers finitos y
-el mantenimiento `cov4`. Mide las salidas entre las horas 16 y 576
-con tres semillas comunes. El mínimo por familia muestra si se sostiene la
-admisión. El 1 % adicional sobre la cadencia se contrasta con la media y
-sirve para comparar la reserva, sin determinar por sí solo la entrega.
+alimenta `36.000` piezas por familia a `62 pz/h` desde `ALM-ENT` (omitiendo la
+frontera `OP-IN -> ALM-ENT` para no inyectar descargas sintéticas de camiones a
+`62 pz/h` sobre la flota, mientras los ensayos anuales a cadencia nominal sí
+incluyen `L-01` y `L-03A`), con los buffers finitos y el mantenimiento `cov4`.
+Mide las salidas entre las horas 16 y 576 con tres semillas comunes. El mínimo
+por familia muestra si se sostiene la admisión. El 1 % adicional sobre la
+cadencia se contrasta con la media y sirve para comparar la reserva, sin
+determinar por sí solo la entrega.
 
 El reparto por zonas y sus motivos están en la
 [plantilla](dimensionado-plantilla.md#cobertura-real-por-turno).
