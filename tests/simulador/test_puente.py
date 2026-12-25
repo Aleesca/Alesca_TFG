@@ -38,8 +38,8 @@ def test_rechaza_caso_truncado_en_cualquier_campo_y_datos_sobrantes(caso):
 
 
 def test_rechaza_referencia_a_recurso_inexistente(caso):
-    # El orden alfabético precede a la ley de la máquina y al número de fallos.
-    caso.datos[-3] = 1
+    # El orden alfabético precede a la ley de la máquina, su respaldo y el número de fallos.
+    caso.datos[-4] = 1
     with pytest.raises(ValueError, match="Índice"):
         motor._ejecutar(caso)
 

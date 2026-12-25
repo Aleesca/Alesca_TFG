@@ -1186,6 +1186,20 @@ producción son las mismas en las dos y las de los técnicos salen de cada cuadr
   a `cov3`, corta la espera de mantenimiento y evita los bloqueos terminales por falta de
   especialidad en bajas de cierre.
 
+**Qué recupera la planta peor.** `A980_ZF` usa la misma planta que la base y tiene casi las mismas
+averías al año. Lo que cambia es que cada una dura mucho más. El
+[ensayo con respaldos](../scripts/simulacion/ensayar_respaldos_planta_peor.py)
+(`respaldos-planta-peor.json#/resumen`) mantiene la frecuencia de averías y prueba dos medidas:
+
+- *Respaldos activos.* `OP-20-RES` releva a `OP-20` y `CUL-03` lava una parte de la tapa cuando falla
+  `TAP-03`. Se prueban con la consigna de `8 h` y con una entrada en `1 h`. El respaldo de `OP-20` no
+  está si aún se repara el otro torno. No se cuentan la `OP-100` ni el lavado externo.
+- *Reparaciones más cortas.* Con la misma frecuencia de averías, acortar la reparación también sube
+  la disponibilidad, así que esas variantes ya no son una planta al `98 %`.
+
+La parte de tapa que lava `CUL-03` se calcula con la capacidad que le sobra al `98 %`, y el modelo no
+ralentiza la culata mientras tanto. La planta base sigue sin respaldos automáticos.
+
 El cuarto técnico se mantiene como seguro operativo de arranque (reducción de daño ante
 degradación, sin asegurar el plazo al `98 %` con averías de `4 h`): el `99,6 %` es una hipótesis y
 la planta arranca sin historial propio. Su coste anual está en

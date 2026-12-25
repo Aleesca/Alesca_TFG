@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 7;
+constexpr int VERSION_FORMATO = 8;
 
 class Lector {
     std::span<const double> datos;
@@ -210,6 +210,10 @@ void Motor::leer_averias(Lector& c) {
                 if (unidades[r.primera_unidad + i].flujo_reparaciones < 0)
                     throw std::invalid_argument("Falta el generador de reparación lognormal");
         }
+    }
+    for (Recurso& r : recursos) {
+        r.cambio_respaldo = c.real();
+        if (hay(r.cambio_respaldo)) r.parte_respaldo = c.real();
     }
     fallos_explicitos.resize(c.cantidad());
     for (FalloExplicito& f : fallos_explicitos) {

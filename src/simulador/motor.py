@@ -297,6 +297,10 @@ class Opciones:
     # Recursos cuyo ciclo automático no se retoma si una parada lo corta: el lote pasa este
     # tiempo en cuarentena y repite el paso.
     cuarentena_interrumpidos_s: Mapping[str, float] = field(default_factory=dict)
+    # ``(cambio_s, parte)`` por recurso de una sola unidad: tras una avería, otra máquina hace esa
+    # parte de su flujo desde ``cambio_s`` hasta que acaba la reparación. Tras una segunda avería,
+    # no entra antes de que acabe la primera reparación.
+    respaldos: Mapping[str, tuple[float, float]] = field(default_factory=dict)
 
     # Laboratorio, retención de fin de línea y calidad.
     auditorias: Mapping[tuple[str, int], Sequence[Auditoria]] = field(
@@ -832,6 +836,9 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
         ),
         "fallo fuera de parque",
     )
+    for recurso, (cambio_s, parte) in o.respaldos.items():
+        _finito_no_negativo(cambio_s, "cambio al respaldo")
+        _exigir(parque.get(recurso) == 1 and 0 < parte <= 1, "respaldo de una sola máquina")
     _exigir(all(math.isfinite(t) and t >= 0 for t in o.cortes_s), "corte")
     pasos = [paso.recurso for ruta in rutas.values() for paso in ruta]
     _exigir(
@@ -855,7 +862,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 7
+_VERSION_FORMATO = 8
 
 
 def _normalizar_nodo_fisico(nodo: str, mapa: Mapping[str, str] | None) -> str:
@@ -1049,6 +1056,8 @@ class _Caso:
                 ley.max_fallos_por_unidad,
                 ley.reloj == RELOJ_OPERATIVO,
             ]
+        for recurso in self.parque:
+            datos += self.o.respaldos.get(recurso, (math.nan,))
         datos.append(len(politica.fallos))
         for f in politica.fallos:
             unidad = self.primera_unidad[f.recurso] + f.unidad

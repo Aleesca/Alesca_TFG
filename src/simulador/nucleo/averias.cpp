@@ -1,5 +1,6 @@
 // Averías, paradas fijadas y mantenimiento.
 #include <algorithm>
+#include <utility>
 
 #include "motor.hpp"
 
@@ -295,10 +296,33 @@ void Motor::iniciar_reparacion(Unidad& u) {
         u.reparacion_prevista = std::max(u.reparacion_prevista, minimo);
     }
     ++mantenedores_ocupados;
+    const double fin = ahora + u.reparacion_prevista, vuelta = vuelta_con_respaldo(u, fin);
+    if (vuelta < fin) {
+        u.reparacion_prevista = vuelta - ahora;
+        u.con_respaldo = true;
+        programar_hito(fin, APERTURA, Accion::SOLTAR_MANTENEDOR, u.indice, u.tecnico);
+    }
     imputar_espera_mantenimiento(u);
     u.reparacion_inicio = ahora;
     programar_hito(ahora + u.reparacion_prevista, APERTURA, Accion::TERMINAR_REPARACION, u.indice,
                    u.id, 0, 0, u.reparacion_prevista);
+}
+
+// Instante en que el puesto recupera el flujo si la avería acaba en ``fin``. El respaldo entra con
+// el técnico ya en la máquina y no está si aún se repara de la avería anterior. Si solo cubre una
+// parte, lo que falta se pierde como parada.
+double Motor::vuelta_con_respaldo(Unidad& u, double fin) {
+    const Recurso& r = recursos[u.recurso];
+    if (u.en_parada || !hay(r.cambio_respaldo)) return fin;
+    const double entra = std::max(u.espera_desde + r.cambio_respaldo, u.respaldo_ocupado_hasta);
+    if (entra >= fin) return fin;
+    u.respaldo_ocupado_hasta = fin;
+    return std::max(ahora, entra + (fin - entra) * (1.0 - r.parte_respaldo));
+}
+
+void Motor::soltar_mantenedor(int tecnico) {
+    if (tecnico >= 0) ++tecnicos_libres[tecnico];
+    --mantenedores_ocupados;
 }
 
 void Motor::imputar_espera_mantenimiento(Unidad& u) {
@@ -324,10 +348,8 @@ bool Motor::imputar_averia_pieza(Unidad& u) {
 }
 
 void Motor::terminar_reparacion(Unidad& u, double duracion) {
-    if (u.tecnico >= 0) {
-        ++tecnicos_libres[u.tecnico];
-        u.tecnico = -1;
-    }
+    if (!std::exchange(u.con_respaldo, false)) soltar_mantenedor(u.tecnico);
+    u.tecnico = -1;
     inicios_reparacion.push_back(u.reparacion_inicio);
     fines_reparacion.push_back(ahora);
     // Tras una parada fijada no preventiva se verifica la primera pieza; en averías ya entra
@@ -335,7 +357,6 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     if (u.en_parada && recursos[u.recurso].verificacion > 0.0 && u.especialidad != PREVENTIVO)
         u.por_verificar = true;
     u.especialidad = -1;
-    --mantenedores_ocupados;
     imputar_reparacion(u, duracion);
     const Ley& ley = recursos[u.recurso].ley;
     if (ley.existe() && ley.operativo) preparar_fallo_operativo(u);

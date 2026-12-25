@@ -76,6 +76,7 @@ enum class Accion : uint8_t {
     SALIR_DE_CUARENTENA,
     TERMINAR_RECARGA_VEHICULO,
     AVERIAR_VEHICULO,
+    SOLTAR_MANTENEDOR,
     REPONER_VEHICULO,
 };
 
@@ -221,6 +222,8 @@ struct Unidad {
     int token_sonda = 0;
     bool sonda_en_cola = false;
     int especialidad = -1, tecnico = -1;
+    double respaldo_ocupado_hasta = 0.0;  // Fin de la reparación anterior si aún no ha vuelto.
+    bool con_respaldo = false;            // Vuelve a producir antes de acabar la reparación.
     // Parada fijada en curso. No toca ``ttf_restante``: la máquina no se desgasta ni se renueva.
     struct Parada {
         double pedida, duracion;
@@ -286,7 +289,9 @@ struct Recurso : Acumulados {
     Ley ley;
     double verificacion = 0.0, calentamiento = 0.0;
     double cuarentena_interrumpidos = NADA;  // Ausente si el ciclo cortado se retoma.
-    vector<int> registros;                   // Registros horarios que cuentan lo que espera aquí.
+    // Máquina de respaldo: lo que tarda en entrar desde la avería y la parte del flujo que cubre.
+    double cambio_respaldo = NADA, parte_respaldo = 0.0;
+    vector<int> registros;  // Registros horarios que cuentan lo que espera aquí.
     // Estado.
     vector<Amarre> amarres;
     int lotes_en_cola = 0;
@@ -577,6 +582,8 @@ private:
     void interrumpir_atencion(Unidad& u);
     void pedir_mantenimiento(Unidad& u);
     void iniciar_reparacion(Unidad& u);
+    double vuelta_con_respaldo(Unidad& u, double fin);
+    void soltar_mantenedor(int tecnico);
     void imputar_espera_mantenimiento(Unidad& u);
     void imputar_reparacion(Unidad& u, double duracion);
     bool imputar_averia_pieza(Unidad& u);

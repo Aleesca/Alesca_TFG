@@ -34,6 +34,29 @@ def test_se_prefiere_el_primer_puesto_sin_desplazamiento():
     assert res.caminata_s == 0
 
 
+@pytest.mark.parametrize(
+    ("respaldo", "fallos", "esperado"),
+    [
+        (None, [(10, 60)], 110),
+        ((20, 1.0), [(10, 60)], 70),
+        ((20, 0.5), [(10, 60)], 90),
+        ((60, 1.0), [(10, 60)], 110),
+        # Vuelve en 30 y falla en 40, pero la primera máquina no está reparada hasta 70.
+        ((20, 1.0), [(10, 60), (40, 60)], 100),
+    ],
+)
+def test_el_respaldo_acorta_la_parada_si_ya_esta_reparado(respaldo, fallos, esperado):
+    res = motor.simular(
+        {"CUL": (paso("m", 50),)},
+        {"m": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        politica=_fallos(*(("m", 0, *f) for f in fallos), mantenedores=2),
+        respaldos={"m": respaldo} if respaldo else {},
+        comprobar=True,
+    )
+    assert fines(res) == [esperado]
+
+
 def test_reanudar_una_fase_no_acorta_el_ciclo_de_la_siguiente_pieza():
     res = _con_personal(
         {"CUL": (paso("m", 10),)},

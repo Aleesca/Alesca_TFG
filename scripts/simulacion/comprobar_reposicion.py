@@ -692,7 +692,7 @@ CAMBIO_CUNA_H = 600 / 3600
 COLA_CUL03 = 12
 
 
-def lavado_tapa_en_cul03():
+def lavado_tapa_en_cul03(disponibilidad=None):
     """Parte de la tapa que lavan las cuatro CUL-03 con lo que les sobra al servir la culata.
 
     Una cámara alterna las dos cunas: lava tapas hasta que se llena la cola de culatas y vuelve.
@@ -700,7 +700,8 @@ def lavado_tapa_en_cul03():
     recuento = datos.load(RECUENTO)
     puestos = {p["recurso"]: p for p in recuento["puestos"]}
     culata, tapa = puestos["lavadora_culata"], puestos["lavadora_tapa"]
-    disponibilidad = recuento["disponibilidad_tecnica_maquina_vdi3423"]
+    if disponibilidad is None:
+        disponibilidad = recuento["disponibilidad_tecnica_maquina_vdi3423"]
     aspersion_s = datos.load("data/fabricacion/soluciones-procesos-posteriores.json", pointer="/lavado/culata/tiempos_s")[
         "asperjado"
     ]
