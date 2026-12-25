@@ -403,7 +403,8 @@ class Resultado:
     fallos_por_especialidad: dict[str, int]
     espera_mant_por_especialidad_s: dict[str, float]
     preventivo_ejecutado_s: float
-    paradas_hechas: list[tuple[str, int, float, float, float]]
+    preventivo_fijado_por_recurso_s: dict[str, float]
+    paradas_hechas: list[tuple[str, int, float, float, float, bool]]
     # Personal; vacío sin dotación.
     espera_personal_s: dict[str, float]
     espera_personal_pieza_s: dict[tuple[str, int], float]
@@ -805,7 +806,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 4
+_VERSION_FORMATO = 5
 
 
 class _Caso:
@@ -1209,8 +1210,10 @@ def _leer(datos: list[float], caso: _Caso, o: Opciones) -> Resultado:
         r[campo] = e.lista()
     r["paradas_hechas"] = []
     for _ in range(e.cantidad()):
-        unidad, *tiempos = e.reales(4)
-        r["paradas_hechas"].append((*caso.unidades[int(unidad)], *tiempos))
+        unidad, pedida, fin, dur, preventiva = e.reales(5)
+        r["paradas_hechas"].append(
+            (*caso.unidades[int(unidad)], pedida, fin, dur, bool(preventiva))
+        )
     _leer_familias(e, caso, r)
     recursos, grupos = list(caso.parque), list(caso.grupo)
     r["traza_personal"] = tuple(
@@ -1291,6 +1294,7 @@ def _leer_recursos(e: _Lector, caso: _Caso, r: dict) -> None:
     """Acumulados por recurso, por grupo de personal y por especialidad."""
     recursos = list(caso.parque)
     r |= _leer_acumulados(e, caso)
+    (r["preventivo_fijado_por_recurso_s"],) = e.tabla(recursos, 1, e.reales)
     r["fallos_por_recurso"], demoradas, pico_cola, en_tope = e.tabla(
         recursos, 4, e.enteros
     )

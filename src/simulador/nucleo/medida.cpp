@@ -283,6 +283,7 @@ void Motor::escribir(Escritor& e) {
     }
     e(maximo_fallos);
     for (const Recurso& r : recursos) escribir_acumulados(e, r);
+    for (const Recurso& r : recursos) e(r.preventivo_fijado);
     for (size_t i = 0; i < recursos.size(); ++i) {
         const Recurso& r = recursos[i];
         e(r.fallos, r.demoradas, r.pico_cola, en_tope[i]);
@@ -297,7 +298,8 @@ void Motor::escribir(Escritor& e) {
     e.lista(esperas_lab);
     e.lista(tiempos_liberacion);
     e(paradas_hechas.size());
-    for (const ParadaHecha& p : paradas_hechas) e(p.unidad, p.pedida, p.fin, p.duracion);
+    for (const ParadaHecha& p : paradas_hechas)
+        e(p.unidad, p.pedida, p.fin, p.duracion, p.preventiva);
     for (const Familia& f : familias) escribir_familia(e, f);
     e(std::count_if(trazas.begin(), trazas.end(), [](const Traza& t) { return !t.anulada; }));
     for (const Traza& t : trazas)

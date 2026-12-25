@@ -217,7 +217,7 @@ void Motor::interrumpir_atencion(Unidad& u) {
 // Encola la unidad por tipo de parada y especialidad, y despacha.
 void Motor::pedir_mantenimiento(Unidad& u) {
     u.espera_desde = ahora;
-    if (u.en_parada && u.parada_pedida == corte_electrico_inicio) {
+    if (u.en_parada && !u.parada_preventiva && u.parada_pedida == corte_electrico_inicio) {
         // El corte acaba a la vez en toda la planta y sin técnico. Una unidad bloqueada o en
         // reparación puede llegar aquí con el corte ya terminado.
         u.especialidad = u.tecnico = -1;
@@ -311,6 +311,7 @@ void Motor::imputar_espera_mantenimiento(Unidad& u) {
 void Motor::imputar_reparacion(Unidad& u, double duracion) {
     reparacion_total += duracion;
     recursos[u.recurso].reparacion += duracion;
+    if (u.en_parada && u.parada_preventiva) recursos[u.recurso].preventivo_fijado += duracion;
     u.reparacion_inicio = NADA;
 }
 
@@ -362,8 +363,9 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
 
 void Motor::anotar_parada(Unidad& u, double duracion) {
     if (!u.en_parada) return;
-    paradas_hechas.push_back({u.id, u.parada_pedida, ahora, duracion});
+    paradas_hechas.push_back({u.id, u.parada_pedida, ahora, duracion, u.parada_preventiva});
     u.en_parada = false;
+    u.parada_preventiva = false;
 }
 
 // Pasa a la siguiente parada fijada sin reanudar ni cargar la máquina entre ambas.
@@ -377,8 +379,9 @@ void Motor::encadenar_parada(Unidad& u) {
     pedir_mantenimiento(u);
 }
 
-void Motor::activar_parada(Unidad& u, double pedida) {
+void Motor::activar_parada(Unidad& u, double pedida, bool preventiva) {
     u.en_parada = true;
+    u.parada_preventiva = preventiva;
     u.parada_pedida = pedida;
 }
 
@@ -409,7 +412,7 @@ bool Motor::toca_preventivo(const Preventivo& p) const {
 // La máquina para cuando ya tiene al técnico.
 void Motor::empezar_preventivo(const Preventivo& p) {
     Unidad& u = unidades[p.unidad];
-    activar_parada(u, ahora);
+    activar_parada(u, p.pedido, true);
     fijar_estado(u, AVERIADA);
     u.especialidad = PREVENTIVO;
     u.espera_desde = ahora;

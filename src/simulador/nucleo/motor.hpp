@@ -223,6 +223,7 @@ struct Unidad {
         double pedida, duracion;
     };
     bool en_parada = false;
+    bool parada_preventiva = false;
     double parada_pedida = 0.0;
     deque<Parada> paradas_en_espera;
     // Suboperación y segmento en curso cuando la fase depende de personal.
@@ -298,6 +299,7 @@ struct Recurso : Acumulados {
     int pico_cola = 0;
     int fallos = 0, demoradas = 0;
     double bloqueo_ventana = 0.0, inactividad = 0.0, inactividad_sin_medio = 0.0;
+    double preventivo_fijado = 0.0;
 };
 
 struct Persona {
@@ -403,6 +405,7 @@ struct ParadaFijada {
 struct ParadaHecha {
     int unidad;
     double pedida, fin, duracion;
+    bool preventiva;
 };
 
 struct FalloExplicito {
@@ -531,7 +534,7 @@ private:
     void terminar_reparacion(Unidad& u, double duracion);
     void encadenar_parada(Unidad& u);
     void anotar_parada(Unidad& u, double duracion);
-    void activar_parada(Unidad& u, double pedida);
+    void activar_parada(Unidad& u, double pedida, bool preventiva = false);
     void parar(Unidad& u, double duracion);
     struct Preventivo {
         int unidad;
