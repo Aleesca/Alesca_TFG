@@ -71,8 +71,8 @@ class Lector;
 
 struct Escritor {
     vector<double> datos;
-    template <class T>
-    void operator()(T x) { datos.push_back(static_cast<double>(x)); }
+    template <class... T>
+    void operator()(T... x) { (datos.push_back(static_cast<double>(x)), ...); }
     void lista(const vector<double>& v) {
         (*this)(v.size());
         datos.insert(datos.end(), v.begin(), v.end());

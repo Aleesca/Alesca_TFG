@@ -14,8 +14,8 @@ void exigir(bool condicion, const char* mensaje) {
 }
 
 void escribir_acumulados(Escritor& e, const Acumulados& a) {
-    e(a.preparacion), e(a.proceso), e(a.bloqueo), e(a.reparacion), e(a.espera_mantenimiento);
-    e(a.espera_personal), e(a.reserva_personal);
+    e(a.preparacion, a.proceso, a.bloqueo, a.reparacion, a.espera_mantenimiento);
+    e(a.espera_personal, a.reserva_personal);
 }
 }  // namespace
 
@@ -134,12 +134,12 @@ void Motor::capturar_corte(double instante) {
             f.espera_mantenimiento += ahora - u.espera_desde;
         }
     }
-    e(instante), e(reparacion), e(espera);
-    e(fallos), e(en_reparacion), e(en_espera_mantenimiento);
-    e(cola_mant.size()), e(cola_lab.size()), e(relevos);
-    for (const Familia& f : familias) e(f.piezas.size()), e(f.terminadas);
+    e(instante, reparacion, espera);
+    e(fallos, en_reparacion, en_espera_mantenimiento);
+    e(cola_mant.size(), cola_lab.size(), relevos);
+    for (const Familia& f : familias) e(f.piezas.size(), f.terminadas);
     for (const Acumulados& f : filas) escribir_acumulados(e, f);
-    for (const Recurso& r : recursos) e(r.fallos), e(r.demoradas), e(r.esperando);
+    for (const Recurso& r : recursos) e(r.fallos, r.demoradas, r.esperando);
     for (const Grupo& g : grupos) e(g.peticiones.size());
     for (const Nodo& n : nodos) e(n.reservado);
     escribir_wip(e);
@@ -203,10 +203,10 @@ void Motor::escribir_wip(Escritor& e) const {
     }
     for (size_t i = 0; i < familias.size(); ++i) {
         const Familia& f = familias[i];
-        e(f.retenidas.size()), e(f.liberadas_directas), e(f.liberadas_retencion), e(f.cuarentena.size());
+        e(f.retenidas.size(), f.liberadas_directas, f.liberadas_retencion, f.cuarentena.size());
         e(transporte_final[i]);
         for (int p = 0; p < f.pasos; ++p) {
-            e(f.ruta[p].entradas), e(f.ruta[p].salidas);
+            e(f.ruta[p].entradas, f.ruta[p].salidas);
             for (int n : wip[i][p]) e(n);
         }
     }
@@ -228,9 +228,9 @@ void Motor::escribir_familia(Escritor& e, const Familia& f) const {
         salidas.insert(salidas.end(), {clave, p.llegada, p.fin});
     }
     const double n = f.terminadas ? f.terminadas : 1.0;
-    e(espera / n), e(formacion / n), e(sobre_recurso / n), e(f.bloqueo_retencion);
-    e(f.piezas.size()), e(f.terminadas), e(f.pico_wip), e(f.pico_retencion), e(f.bloqueos_retencion);
-    e(f.desechadas), e(f.desechadas_al_corte);
+    e(espera / n, formacion / n, sobre_recurso / n, f.bloqueo_retencion);
+    e(f.piezas.size(), f.terminadas, f.pico_wip, f.pico_retencion, f.bloqueos_retencion);
+    e(f.desechadas, f.desechadas_al_corte);
     e.lista(salidas);
     e.lista(espera_personal);
     e.lista(averia);
@@ -248,13 +248,13 @@ void Motor::escribir_manutencion(Escritor& e) {
     int en_transito = 0;
     for (const Cola& q : colas) en_transito += static_cast<int>(q.piezas.size()) + q.en_viaje;
     e(en_transito);
-    for (const Recurso& r : recursos) e(r.bloqueo_ventana), e(r.inactividad), e(r.inactividad_sin_medio);
-    for (const Flota& f : flotas) e(f.uso), e(f.tiempo_recarga);
-    for (const Flota& f : flotas) e(f.recargas), e(f.ocupados);
-    for (const Nodo& n : nodos) e(n.pico_reservado), e(n.pico_entregado), e(n.reservado), e(n.pico_medido);
+    for (const Recurso& r : recursos) e(r.bloqueo_ventana, r.inactividad, r.inactividad_sin_medio);
+    for (const Flota& f : flotas) e(f.uso, f.tiempo_recarga);
+    for (const Flota& f : flotas) e(f.recargas, f.ocupados);
+    for (const Nodo& n : nodos) e(n.pico_reservado, n.pico_entregado, n.reservado, n.pico_medido);
     for (const Cola& q : colas)
         for (double espera : q.esperas) e(espera);
-    for (const Cola& q : colas) e(q.viajes), e(q.pico);
+    for (const Cola& q : colas) e(q.viajes, q.pico);
     for (const RegistroCola& r : registros) {
         e(r.primera_hora);
         e.lista(r.horas);
@@ -262,11 +262,11 @@ void Motor::escribir_manutencion(Escritor& e) {
 }
 
 void Motor::escribir(Escritor& e) {
-    e(ahora), e(reparacion_total), e(espera_mantenimiento_total), e(caminata), e(preventivo_ejecutado);
-    e(tiempo_traslado_lab), e(trabajo_tecnico), e(fin_vaciado_pausa), e(fin_vaciado);
-    e(eventos_procesados), e(fallos), e(pico_cola_mantenimiento), e(cola_mant.size() + cola_preventivos.size());
-    e(pico_lab), e(viajes_lab), e(calibraciones), e(lotes_repetidos), e(lotes_en_ensayo);
-    e(cola_lab.size()), e(bolsa.size()), e(traslados_en_curso), e(pico_cuarentena);
+    e(ahora, reparacion_total, espera_mantenimiento_total, caminata, preventivo_ejecutado);
+    e(tiempo_traslado_lab, trabajo_tecnico, fin_vaciado_pausa, fin_vaciado);
+    e(eventos_procesados, fallos, pico_cola_mantenimiento, cola_mant.size() + cola_preventivos.size());
+    e(pico_lab, viajes_lab, calibraciones, lotes_repetidos, lotes_en_ensayo);
+    e(cola_lab.size(), bolsa.size(), traslados_en_curso, pico_cuarentena);
     int maximo_fallos = 0;
     vector<int> en_tope(recursos.size());
     for (const Unidad& u : unidades) {
@@ -277,11 +277,11 @@ void Motor::escribir(Escritor& e) {
     for (const Recurso& r : recursos) escribir_acumulados(e, r);
     for (size_t i = 0; i < recursos.size(); ++i) {
         const Recurso& r = recursos[i];
-        e(r.fallos), e(r.demoradas), e(r.pico_cola), e(en_tope[i]);
+        e(r.fallos, r.demoradas, r.pico_cola, en_tope[i]);
     }
-    for (const Grupo& g : grupos) e(g.caminata), e(g.pico_cola);
-    for (int i = 0; i < ESPECIALIDADES; ++i) e(espera_especialidad[i]), e(fallos_especialidad[i]);
-    for (size_t i = 0; i < ocupacion_equipo.size(); ++i) e(ocupacion_equipo[i]), e(pico_por_equipo[i]);
+    for (const Grupo& g : grupos) e(g.caminata, g.pico_cola);
+    for (int i = 0; i < ESPECIALIDADES; ++i) e(espera_especialidad[i], fallos_especialidad[i]);
+    for (size_t i = 0; i < ocupacion_equipo.size(); ++i) e(ocupacion_equipo[i], pico_por_equipo[i]);
     for (const Retorno& r : retornos) e(r.piezas);
     e.lista(inicios_reparacion);
     e.lista(fines_reparacion);
@@ -289,13 +289,12 @@ void Motor::escribir(Escritor& e) {
     e.lista(esperas_lab);
     e.lista(tiempos_liberacion);
     e(paradas_hechas.size());
-    for (const ParadaHecha& p : paradas_hechas) e(p.unidad), e(p.pedida), e(p.fin), e(p.duracion);
+    for (const ParadaHecha& p : paradas_hechas) e(p.unidad, p.pedida, p.fin, p.duracion);
     for (const Familia& f : familias) escribir_familia(e, f);
     e(std::count_if(trazas.begin(), trazas.end(), [](const Traza& t) { return !t.anulada; }));
     for (const Traza& t : trazas)
         if (!t.anulada)
-            e(t.recurso), e(t.unidad), e(t.grupo), e(t.persona), e(t.nombre), e(t.es_prep),
-                e(t.solicitud), e(t.inicio), e(t.fin);
+            e(t.recurso, t.unidad, t.grupo, t.persona, t.nombre, t.es_prep, t.solicitud, t.inicio, t.fin);
     escribir_manutencion(e);
     e(capturas);
     e.datos.insert(e.datos.end(), capturado.datos.begin(), capturado.datos.end());
