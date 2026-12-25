@@ -1,5 +1,6 @@
 /.codex/config.toml
 /.local/
+/.vscode/
 
 # Entornos y artefactos de Python
 .venv/
