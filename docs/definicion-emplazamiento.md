@@ -325,7 +325,7 @@ de cuatro puertas se consultan en el DWG.
 En la variante AutoTURN, las cuatro esperas quedan al oeste del vial PCI.
 Los ensayos cinemáticos del DWG actual comprueban la entrada y la salida
 independientes con las plazas vecinas ocupadas. Las entradas a las cuatro
-esperas y las salidas de `E1`–`E3` cruzan el PCI oeste. Los casos habituales
+esperas y las salidas de las plazas 1 a 3 ocupan el PCI oeste. Los casos habituales
 usan el articulado convencional. EMS y dúo-tráiler se estudian como
 llegadas ocasionales en ventana exclusiva.
 [Maniobras y holguras](distribucion-planta.md#jornada-punta-del-frente-oeste) ·

@@ -136,6 +136,35 @@ es de `0,28 m`, el mínimo en tramos rectos. Cada tramo se dibuja con `11`
 contrahuellas. Falta fijar la altura entre plantas para comprobar la
 contrahuella y la altura salvada por tramo.
 
+### Planos de implantación y maniobras
+
+El [DWG de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
+continúa la numeración con cuatro láminas A2. Usa el cajetín, los estilos y el
+bloque `TFG-NAVE-U45` de los planos de la nave. El bloque es una copia: si cambia
+la nave hay que volver a insertarlo.
+
+| Plano | Contenido | Escala |
+| --- | --- | --- |
+| 06 | Implantación en la parcela, superficies y accesos | 1:1000 |
+| 07 | Retroceso y salida del articulado en cada muelle | 1:500 |
+| 08 | Entrada y salida de las esperas, acceso y salida a calle París | 1:500 y 1:1000 |
+| 09 | EMS, dúo-tráiler y detalle de un muelle | 1:500, 1:1000 y 1:100 |
+
+Todas las ventanas miran la misma base y cada una muestra solo las capas de su
+maniobra. El azul indica avance y el naranja, retroceso. La leyenda separa los
+barridos de AutoTURN, con contorno continuo, de los ensayos cinemáticos propios,
+con contorno discontinuo, y de las prolongaciones dibujadas, con trama. En las láminas, `R1` y `R2` son los muelles `IN-1` e `IN-2`, y `E1` y
+`E2`, los muelles `OUT-1` y `OUT-2`. Los bloques de AutoTURN se conservan en
+las capas `U45_AT_*`, apagadas, porque cada uno incluye el aviso de versión de
+evaluación. Las láminas indican esa condición.
+
+La separación de una maniobra por recuadro, con el vehículo acotado al pie,
+sigue los planos de recorridos de
+[Hatfield Business Park](https://planning.welhat.gov.uk/Document/Download?fileName=ITL18151-GA-008.pdf&imageId=587579&isPlan=True&module=PLA&planId=577579&recordNumber=108465)
+y las [trayectorias de una planta en Santa Perpètua de Mogoda](https://www.staperpetua.cat/media/repository/serveis/territori/2026/activitats/QUIMIDROGA/Q20_-_Licencia_ambiental_-_Anexos/260508_QMDR_Q20_Con_trayectorias_ET_Santa_Perpetua_de_Mogoda_compressed.pdf).
+La lámina de implantación, con superficies de color y cuadro lateral, toma como
+modelo una [nave logística en Avonmouth](https://docs.planning.org.uk/20240319/65/SA8SPGDNM5200/0csi4r8yr4gn9qrj.pdf).
+
 ## Criterio de organización
 
 **Distribución por familias de producto** (culata, tapa y cigüeñal) con
@@ -1123,12 +1152,13 @@ flujo en servicio.
 
 El cribado cinemático de salidas coloca dos ejes separados `6,0 m` en cada frente de
 `12,0 m`. El [plano AutoTURN de I-12](../data/emplazamiento/resultados/tarancon-autoturn-piloto.dwg)
-contiene el giro al sur desde los cuatro muelles y su prolongación hasta el
-interior del lindero de calle París. El tramo AutoTURN es el bloque de
+contiene en sus [láminas 06 a 09](#planos-de-implantación-y-maniobras) el giro
+al sur desde los cuatro muelles y su prolongación hasta el interior del lindero
+de calle París. El tramo AutoTURN es el bloque de
 maniobra junto al muelle. La prolongación está dibujada como polilínea auxiliar.
 La tabla recoge ambos, medidos a mano sobre el DWG en las coordenadas del
-escenario convencional, trasladando los paneles EMS y dúo-tráiler `390 m` y
-`780 m` al oeste respectivamente. El fondo se mide desde la fachada `x = -77 m`.
+escenario convencional, que comparten las seis salidas. El fondo se mide desde
+la fachada `x = -77 m`.
 
 | Salida | Fondo del bloque AutoTURN (m) | Fondo del corredor prolongado (m) | Distancia mínima del corredor a las cuatro esperas (m) | Distancia mínima del corredor al PCI oeste (m) |
 | --- | ---: | ---: | ---: | ---: |
@@ -1147,20 +1177,21 @@ cuatro giros.
 La variante dibujada de I-12 sitúa el patio de `49 m` en
 `x = [-126; -77] m`, la recta oeste del PCI en `x = [-132,5; -126,5] m`
 y las cuatro esperas en paralelo al lindero inclinado. El vial perimetral
-(`1135A` y `1135B` en el panel convencional) tiene `6,0 m` en recta
+(`1135A` y `1135B`) tiene `6,0 m` en recta
 y cuatro curvas de radios `5,3/12,5 m` con `7,2 m` libres. El anillo queda
 dentro de la parcela y sin invadir nave, ampliación ni esperas. En la maniobra
-junto al muelle, el `EMS de 25,25 m` deja `8,008 m` al borde del patio y el
+junto al muelle, el `EMS de 25,25 m` nominales, modelado con `25,36 m`, deja `8,008 m` al borde del patio y el
 `dúo-tráiler de 32,10 m`, `0,427 m`. Los seis corredores prolongados cruzan el tramo **sur** del vial PCI
 (`y = [-41,6; -35,6] m`), cuya coordinación operativa en obra o uso real queda
 fuera del alcance digital del TFG. Las llegadas de EMS y dúo-tráiler se estudian
-en ventana exclusiva; los vehículos contiguos de los paneles de AutoTURN sirven
-de contraste geométrico.
+en ventana exclusiva; los vehículos contiguos dibujados sirven de contraste
+geométrico.
 
 El DWG conserva el acceso interior convencional en AutoTURN
 (`U45_AT_ACCESO_CONV`) y el ensayo exploratorio de retroceso en `OUT-2`
-(`U45_AT_ATRAQUE_OUT2_CONV`). Las capas `U45_CIN_*` contienen ensayos
-cinemáticos de apoyo con el articulado de `16,49 × 2,55 m`:
+(`U45_AT_ATRAQUE_OUT2_CONV`). Las capas `RUTA_ACCESO`, `RETROCESO_*`,
+`ESPERA_ENTRADA` y `ESPERA_SALIDA` contienen ensayos cinemáticos de apoyo con
+el articulado de `16,49 × 2,55 m`:
 
 - El acceso interior (`11368`) queda dentro de la parcela y cruza el
   PCI sur. La interfaz de `2,55 m` de ancho (`11416`)
@@ -1171,16 +1202,16 @@ cinemáticos de apoyo con el articulado de `16,49 × 2,55 m`:
   enlazar esa pose con la llegada desde el vial exterior.
 - Las salidas (`1136D`–`11370`) y las entradas recalculadas
   (`11401`–`11404`) libran las plazas vecinas ocupadas. Las cuatro entradas y
-  las salidas de `E1`–`E3` cruzan el PCI oeste. Cada plaza puede ocuparse y
+  las salidas de las plazas 1 a 3 ocupan el PCI oeste. Cada plaza puede ocuparse y
   liberarse con las otras tres ocupadas. La capacidad geométrica de cuatro
   esperas del DES se conserva.
 
-El panel convencional dibuja la acera de salida de los muelles y su paso
+El plano dibuja la acera de salida de los muelles y su paso
 sobre el PCI sur (`11409`), las zonas de resguardo de ambos cruces y el
 enlace este de `2,50 m` hasta la fachada sur de `SUP-08-PB` (`11407`).
-Ese enlace deja `14,50 m` al área de catering y llega a fachada sin
-presuponer un hueco de acceso. La acera requiere coordinar el despiece de
-las plazas y el hueco de entrada. Si ocupa un módulo adicional de la
+Ese enlace llega a la puerta de personal de la planta baja y deja `17,25 m` al
+área de catering. La acera requiere coordinar el despiece de las plazas. Si
+ocupa un módulo adicional de la
 primera fila, la banda conserva `273` plazas y `9` PMR. Los márgenes dependen
 del [turno y la flota](#encaje-de-la-plantilla-ampliada). Para conservar las `274` del cribado
 puede recuperarse un módulo en el margen longitudinal de las filas
@@ -1190,18 +1221,18 @@ Los cuatro muelles tienen un foso de estudio de `2,00 × 2,50 m`, un
 labio de `0,40 m`, zonas de retención dibujadas (`1140C`–`1140F`) y
 pares de guías de `3,00 m` a `5,00 m` del tope. La separación
 `2,625 m` se mide como luz libre entre guías. El primer eje de referencia
-del semirremolque queda a `5,61 m` del tope en posición atracada, dentro
+del semirremolque dibujado queda a `5,52 m` del tope en posición atracada, dentro
 del tramo longitudinal de la guía. Una rampa de `2,50 m` al `12,5 %`
 salva teóricamente `0,31 m` en altura. La selección de la rampa y la
 retención se verifica con la altura de caja, la sección real y el ancho
 exterior de neumáticos durante la maniobra.
 
-Las reservas `H1`–`H3` (`11410`, `11412`, `11414`) alojan una
+Las reservas `D1`–`D3` (`11410`, `11412`, `11414`) alojan una
 huella de `16,49 × 3,00 m` dentro de la parcela y a `2,00 m` del PCI.
 La comprobación de solapes confirma espacio para detenerse. Las reservas
 son de estudio porque falta verificar su conexión con cada trayectoria:
-`H2` queda fuera de varios corredores de salida y `H3` solo se
-superpone al corredor de entrada de `E2`. Se requiere una ruta hasta el
+`D2` queda fuera de varios corredores de salida y `D3` solo se
+superpone al corredor de entrada de la plaza 2. Se requiere una ruta hasta el
 punto de detención de cada cruce antes de implantar el paso alternado con
 prioridad de bomberos. El vial queda libre de espera y estacionamiento.
 

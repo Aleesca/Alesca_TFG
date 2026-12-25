@@ -37,8 +37,10 @@ Para consultar registros de SQLite sin abrir archivos completos, usa el
   `entradas-ahp.xlsx` y `juicios-ahp.json` conservan antecedentes de ponderación.
 - [Plano AutoTURN de I-12](resultados/tarancon-autoturn-piloto.dwg) reúne el
   contorno catastral en metros, los cuatro muelles, las cuatro esperas, el patio
-  de 49 m y los seis barridos de salida. La lámina `A3_BARRIDOS_3_ESCENARIOS`
-  identifica los vehículos y sus trayectorias. El [GML de I-12](geometria/tarancon-i12.gml)
+  de 49 m y las maniobras de los camiones. Sus
+  [láminas 06 a 09](../../docs/distribucion-planta.md#planos-de-implantación-y-maniobras)
+  separan la implantación, los muelles, las esperas y los vehículos largos. El
+  [GML de I-12](geometria/tarancon-i12.gml)
   conserva el contorno catastral original. Las cotas y el alcance de los ensayos
   están en [distribución en planta](../../docs/distribucion-planta.md#jornada-punta-del-frente-oeste).
 
