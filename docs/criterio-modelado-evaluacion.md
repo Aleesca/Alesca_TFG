@@ -675,7 +675,9 @@ por la reducción de la espera de mantenimiento y la contención de daños ante 
 incumplimiento de plazo en la base ni por dominancia uniforme en `respuesta-averias.json`. Con
 averías largas (`A996_largas`) todas las semillas liberan los cupos y cubren la reserva semanal y
 `ALM-PT` sin activar los respaldos adoptados de `OP-20` ni `TAP-03`, pero sin acreditar el colchón
-operativo de un turno (`8 h` netas) ni todavía el balance dinámico de `ALM-ENT`, por lo que queda
+operativo de un turno (`8 h` netas). El balance dinámico de `ALM-ENT` con esas averías
+(`traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a996_largas`) cabe sin cortes de suministro,
+pero un corte de `48 h` en el peor instante deja tapa sin preformas. Por las dos razones queda
 declarado como sensibilidad. En planta peor (`A980_ZF`) la planta no sostiene el plazo con ninguna
 de las dos dotaciones; los colapsos adicionales observados en `cov3` están condicionados por la
 congelación de la plantilla del último turno fuera del horizonte nominal en
@@ -725,6 +727,13 @@ bajo operación nominal e hipótesis declaradas**, nunca a probabilidad física 
 planta. Quedan fuera de alcance los huecos de relevista en turnos sin bajas, el rechazo o retrabajo
 diferenciado por puerta, las bajas de servicios indirectos en el caudal y la
 validación física.
+
+Los huecos de relevista son una limitación declarada del plazo. En los turnos en que falta un
+relevista sin que falte nadie más (`huecos-relevistas.json#/base`), el coordinador escalona las
+pausas del grupo y las cubren los propios compañeros: nadie pierde su descanso, pero la atención de
+las máquinas baja durante esos ratos y el año simulado no lo descuenta. No se contrata la
+[reserva que los evitaría](dimensionado-plantilla.md#relevistas-de-pausa), que sigue como refuerzo
+fuera de la nómina.
 
 Un redondeo mínimo o un cambio puntual de secuencia produce bifurcaciones discretas en el orden de
 eventos que mueven el margen de una trayectoria aislada del orden de un turno (`~8 h`). Las
@@ -782,9 +791,15 @@ Valladolid, no los de la fábrica. Así funcionan los programas de entrega consu
   [preserie inicial](rendimiento-produccion.md#preserie-inicial-y-separación-del-año-de-arranque),
   separada del año estable que representan estos cálculos.
 - *Citas con la fábrica cerrada.* Tres de los 235 días del cliente (28 de enero, 19 de junio
-  y 31 de diciembre) caen en días cerrados de Tarancón. Esos camiones se cargan en el último
-  turno abierto anterior o se pacta con el cliente adelantar la entrega. No se ha comprobado si
-  ese turno tiene puertas y conductores para todos.
+  y 31 de diciembre) caen en días cerrados de Tarancón. Son 15 camiones, cinco por familia, y no
+  caben en el último turno abierto: con los tiempos de puerta de
+  [`dimensionar_muelles_des.py`](../scripts/simulacion/dimensionar_muelles_des.py) piden
+  más minutos que los que dan las dos puertas de salida en `8 h`. Se adelantan repartidos entre los
+  seis turnos de los dos días abiertos anteriores, además de sus citas normales, y las citas se
+  acuerdan con el cliente al fijar el calendario anual. El adelanto exige tener ya esas piezas en
+  `ALM-PT`. Si no están o el cliente no admite recibir antes, hay que pactar otra fecha.
+  El reparto es una regla de planificación comprobada solo por minutos de puerta; la cola de
+  camiones y el trabajo de los conductores en esos días no se han simulado.
 - *Condición de agosto.* Todo lo anterior supone la
   [parada conjunta](definicion-emplazamiento.md#almacenamiento) del 1 al 21 de agosto,
   que debe quedar firmada con el cliente porque las condiciones citadas no la dan por
@@ -943,28 +958,30 @@ estimación del peor momento, no una búsqueda. El margen se compara con la cota
 las paradas semanales (`parada-semanal.json#/familias` y `/revenido`), que
 supone la pérdida máxima en todas ellas.
 
-La planta base absorbe una parada de 8 h en cualquiera de las dos. Con 48 h sin respaldo, `OP-20`
-incumple el plazo al cierre del año y `TAP-03` no cubre la reserva semanal ni a mitad de año ni al
-cierre (`fase2-huecos.json#/casos`, `respuesta-averias.json#/respuesta`), así que una avería larga
+La planta base absorbe una parada de 8 h en cualquiera de las dos. Con 48 h sin respaldo al cierre
+del año, `OP-20` incumple el plazo y `TAP-03` no cubre la reserva semanal
+(`fase2-huecos.json#/casos`, `respuesta-averias.json#/respuesta`), así que una avería larga
 no se espera: se activa el respaldo (`OP-20-RES` o el lavado alternativo/externo).
 
 **Estrategia adoptada.** Lo que cuenta no es lo que dura la avería, sino la producción que se
 pierde. El [ensayo de respuesta](../scripts/simulacion/planificar_respuesta_averias.py) alarga la
 parada con las tres semillas críticas, a mitad de año, antes de agosto y al final, y da la mayor
 pérdida que conserva el margen de las paradas semanales (`respuesta-averias.json#/respuesta`). De
-ahí salen los límites:
+ahí salen los límites, en `con_paradas_semanales/OP20` y `con_paradas_semanales/TAP03`
+(`perdida_admisible_h`). Los plazos de la tabla son consignas de planta fijadas por debajo de ellos:
 
 | | `OP-20` | `TAP-03` |
 | --- | --- | --- |
-| Producción que se puede perder | `16 h` | `28 h` |
 | Hasta 1 h | Diagnosticar y arrancar `OP-20-RES` | Diagnosticar, empezar la reparación con los repuestos propios y montar la cuna en `CUL-03` |
 | A las 4 h | Si la reserva no ha dado una pieza buena, avisar al servicio técnico y ponerla en marcha con piezas del otro torno, que es igual | Si no es seguro reparar en 24 h, pedir ya el lavado externo |
 | A las 8 h | `OP-20-RES` produciendo | `CUL-03` lavando su parte |
 | Si falla el respaldo | Una `OP-100` tornea pistas en 4 h más | El lavado externo entrega a las 28 h, sin contar con `CUL-03` |
 
 - **El lavado externo se pide en el primer turno.** Con el plazo de entrega de 24 h que se exige
-  en el contrato, pedirlo a las 4 h cumple el límite aunque `CUL-03` no lave ninguna tapa. Si se
-  espera más, llega tarde. Se anula si la reparación termina antes.
+  en el contrato, pedirlo a las 4 h cumple el límite aunque `CUL-03` no lave ninguna tapa. La hora
+  a partir de la cual llegaría tarde está en
+  `con_paradas_semanales/TAP03/pedir_lavado_contratado_sin_cul03_antes_de_h`; se mantiene la
+  consigna de 4 h para no gastar ese margen. Se anula si la reparación termina antes.
 - **El torno averiado se repara con urgencia aunque la línea produzca.** Mientras tanto
   `OP-20-RES` trabaja sin otro torno detrás, y la `OP-100` se deja preparada.
 - **El fin de semana cuenta a favor.** La reparación sigue con la fábrica cerrada, con
@@ -1054,7 +1071,9 @@ incluye esos recorridos, ni a pie ni de vehículos; todo el personal de cigüeñ
 
 **`TAP-03`: repuestos en planta, lavado en `CUL-03` y lavado externo.** Se adoptan tres
 medidas. La primera basta si la reparación acaba en 24 h. Si no, cada una de las otras dos cubre la
-avería por su cuenta, `CUL-03` hasta unas 50 h y el lavado externo sin ese límite:
+avería por su cuenta, `CUL-03` hasta la duración de
+`respuesta-averias.json#/respuesta/con_paradas_semanales/TAP03/averia_cubierta_con_cul03_h` y el
+lavado externo sin ese límite:
 
 1. **Repuestos críticos en planta**, para que mantenimiento los cambie en 24 h como
    máximo: bomba de lavado con su juego de cierres, una resistencia de cada tipo,
@@ -1131,7 +1150,7 @@ operativos propios del plan, sin fuente externa publicada.
 
 | Incidencia | Quién decide y escala | Plazo de decisión / activación | Qué se protege primero y respuesta |
 | --- | --- | --- | --- |
-| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | Diagnóstico en `≤ 1 h`; `OP-20-RES` produciendo piezas buenas en **`< 8 h`**; escalado al servicio técnico a las `4 h` si no arranca; si falla también, una `OP-100` da pistas en `4 h` más (límite `16 h`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. Con los dos averiados, uno tiene que volver en `48 h` como máximo (objetivo, `24 h`). |
+| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | Diagnóstico en `≤ 1 h`; `OP-20-RES` produciendo piezas buenas en **`< 8 h`**; escalado al servicio técnico a las `4 h` si no arranca; si falla también, una `OP-100` da pistas en `4 h` más (límite en `respuesta-averias.json#/respuesta/con_paradas_semanales/OP20/reaccion_si_falla_la_reserva_h`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. Con los dos averiados, uno tiene que volver en `48 h` como máximo (objetivo, `24 h`). |
 | Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad + Compras | Repuestos propios para reparar en `≤ 24 h`; respaldo en `CUL-03` listo en **`< 8 h`**; lavado externo pedido a las **`4 h`** si no es seguro reparar en `24 h`, con entrega contratada en otras `24 h` | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar tapa a `CUL-03` (cualificado) y activar lavado externo homologado. Con `CUL-03`, la planta base absorbe una parada de `48 h`. Segunda lavadora solo si `CUL-03` no limpia y ningún taller firma las `24 h`. |
 | Fallo de aire comprimido | Coordinador de turno + Mantenimiento | Conmutación automática/inmediata (`< 15 min`) al compresor de reserva | Proteger la continuidad conjunta de las tres familias y la `CMM` (`SUP-03`). Conmutar al compresor de reserva `N+1` ([aire comprimido](inventario-equipos-comerciales.md#aire-comprimido-y-reserva-de-compresores)); si cae la red completa, parada ordenada de CNC y `CMM` antes de bajar de `5,5 bar`. |
 | Corte eléctrico | Coordinador de turno + Mantenimiento + Calidad | Respaldo SAI inmediato (`0 s`); evaluación de lotes térmicos antes de reanudar | Proteger primero controles CNC/PLC/servidores/`SUP-03`, refrigeración y descarga segura de `OP-70`, control/registro térmico de `OP-80` y seguridad/PCI (`OP-90` CBN). Retener piezas templadas sin revenir y cestas interrumpidas; recuperar en el orden fijado en [protección eléctrica](inventario-equipos-comerciales.md#protección-ante-corte-eléctrico-y-orden-de-recuperación). La planta base absorbe un corte de `1 h`, sin contar la retención de piezas térmicas. |
