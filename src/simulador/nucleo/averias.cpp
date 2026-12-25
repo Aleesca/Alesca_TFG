@@ -59,22 +59,12 @@ void Motor::siguiente_fallo(Unidad& u) {
 
 // Tras una parada fijada conserva la avería ya sorteada, sin extraer otra.
 void Motor::preparar_fallo_operativo(Unidad& u) {
-    double ttf = NADA, reparacion = 0.0;
-    if (u.en_parada) {
-        ttf = u.parada_ttf;
-        reparacion = u.parada_reparacion;
-    } else {
-        sortear_fallo(u, ttf, reparacion);
-    }
-    fijar_fallo_operativo(u, ttf, reparacion);
-}
-
-void Motor::fijar_fallo_operativo(Unidad& u, double ttf, double reparacion) {
     u.exposicion_desde = NADA;
     u.sonda_en_cola = false;
     ++u.token_sonda;
-    u.ttf_restante = ttf;
-    u.reparacion_siguiente = reparacion;
+    if (u.en_parada) return;
+    u.ttf_restante = NADA;
+    sortear_fallo(u, u.ttf_restante, u.reparacion_siguiente);
 }
 
 void Motor::programar_sonda(Unidad& u, double instante) {
@@ -281,8 +271,8 @@ void Motor::despachar_mantenedores() {
         empezar_preventivo(p);
     }
     int tecnico;
-    while (!bloques_preventivos.empty() && (tecnico = elegir_tecnico(PREVENTIVO)) >= 0) {
-        bloques_preventivos.pop_front();
+    while (bloques_preventivos && (tecnico = elegir_tecnico(PREVENTIVO)) >= 0) {
+        --bloques_preventivos;
         --tecnicos_libres[tecnico];
         programar_hito(ahora + duracion_bloque_preventivo, APERTURA, Accion::TERMINAR_PREVENTIVO, 0,
                        tecnico);
@@ -377,8 +367,6 @@ void Motor::encadenar_parada(Unidad& u) {
 void Motor::activar_parada(Unidad& u, double pedida) {
     u.en_parada = true;
     u.parada_pedida = pedida;
-    u.parada_ttf = u.ttf_restante;
-    u.parada_reparacion = u.reparacion_siguiente;
 }
 
 // Para una unidad ``duracion`` desde que tiene técnico; si ya está averiada, después.

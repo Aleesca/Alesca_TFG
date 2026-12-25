@@ -196,10 +196,10 @@ struct Unidad {
     int token_sonda = 0;
     bool sonda_en_cola = false;
     int especialidad = -1, tecnico = -1;
-    // Parada fijada en curso, con la avería ya sorteada que debe sobrevivirla.
+    // Parada fijada en curso. No toca ``ttf_restante``: la máquina no se desgasta ni se renueva.
     struct Parada { double pedida, duracion; };
     bool en_parada = false;
-    double parada_pedida = 0.0, parada_ttf = NADA, parada_reparacion = 0.0;
+    double parada_pedida = 0.0;
     deque<Parada> paradas_en_espera;
     // Suboperación y segmento en curso cuando la fase depende de personal.
     vector<Pendiente> pendientes;
@@ -409,6 +409,7 @@ private:
     void leer_rutas(Lector& caso);
     void leer_averias(Lector& caso);
     void leer_manutencion(Lector& caso);
+    void leer_cadenas(Lector& caso);
     void leer_laboratorio(Lector& caso);
     void leer_calendario(Lector& caso);
 
@@ -485,7 +486,6 @@ private:
     bool sortear_fallo(Unidad& u, double& ttf, double& reparacion);
     void siguiente_fallo(Unidad& u);
     void preparar_fallo_operativo(Unidad& u);
-    void fijar_fallo_operativo(Unidad& u, double ttf, double reparacion);
     void programar_sonda(Unidad& u, double instante);
     void activar_reloj_operativo(Unidad& u, double limite = INFINITO);
     void pausar_reloj_operativo(Unidad& u);
@@ -654,7 +654,7 @@ private:
     int mantenedores_ocupados = 0;
     deque<int> cola_mant;                // Unidades paradas sin técnico.
     deque<Preventivo> cola_preventivos;  // Vencidos cuya máquina sigue disponible.
-    deque<double> bloques_preventivos;
+    int bloques_preventivos = 0;  // Vencidos sin técnico.
     int tecnicos_libres[TECNICOS] = {};
     int bajas_tecnicos[TECNICOS] = {};
     double preventivo_ejecutado = 0.0;

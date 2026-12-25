@@ -730,6 +730,8 @@ def _validar_turnos(rutas, parque, o: Opciones) -> None:
         ),
         "retorno de calidad fuera de la ruta",
     )
+    # Tras la cadena de entrada está la recepción del bruto. Calidad devuelve la pieza a una
+    # operación que pueda recuperarla, no a recepción.
     _exigir(
         all(r.paso_destino or (r.familia, 0) not in o.cadenas for r in o.retornos_calidad),
         "un retorno al primer paso no puede volver a pasar por el almacén",
@@ -1234,24 +1236,35 @@ def _leer_totales(e: _Lector, r: dict) -> dict[str, int]:
     }
 
 
+# Campos de ``Resultado`` y ``InstantaneaCorte`` en el orden de ``Acumulados`` en ``motor.hpp``.
+_ACUMULADOS = (
+    "preparacion_s",
+    "proceso_s",
+    "bloqueo_s",
+    "reparacion_por_recurso_s",
+    "espera_mantenimiento_por_recurso_s",
+    "espera_personal_s",
+    "reserva_personal_s",
+)
+
+
+def _leer_acumulados(e: _Lector, caso: _Caso) -> dict[str, dict[str, float]]:
+    """Tiempos por recurso; los de personal, vacíos sin dotación."""
+    tablas = e.tabla(list(caso.parque), len(_ACUMULADOS), e.reales)
+    acumulados = dict(zip(_ACUMULADOS, tablas, strict=True))
+    if not caso.grupo:
+        acumulados |= {"espera_personal_s": {}, "reserva_personal_s": {}}
+    return acumulados
+
+
 def _leer_recursos(e: _Lector, caso: _Caso, r: dict) -> None:
     """Acumulados por recurso, por grupo de personal y por especialidad."""
-    recursos, con_personal = list(caso.parque), bool(caso.grupo)
-    (
-        r["preparacion_s"],
-        r["proceso_s"],
-        r["bloqueo_s"],
-        r["reparacion_por_recurso_s"],
-        r["espera_mantenimiento_por_recurso_s"],
-        espera_personal,
-        reserva_personal,
-    ) = e.tabla(recursos, 7, e.reales)
+    recursos = list(caso.parque)
+    r |= _leer_acumulados(e, caso)
     r["fallos_por_recurso"], demoradas, pico_cola, en_tope = e.tabla(
         recursos, 4, e.enteros
     )
-    r["espera_personal_s"] = espera_personal if con_personal else {}
-    r["reserva_personal_s"] = reserva_personal if con_personal else {}
-    r["peticiones_demoradas"] = demoradas if con_personal else {}
+    r["peticiones_demoradas"] = demoradas if caso.grupo else {}
     r["pico_cola_recurso"] = _presentes(pico_cola)
     r["unidades_en_tope_fallos_por_recurso"] = _presentes(en_tope)
     r["caminata_por_grupo_s"], pico_personal = e.tabla(caso.grupo, 2, e.reales)
@@ -1400,16 +1413,14 @@ def _leer_manutencion(e: _Lector, caso: _Caso, o: Opciones, r: dict) -> int:
 
 def _leer_corte(e: _Lector, caso: _Caso, o: Opciones) -> InstantaneaCorte:
     """Acumulados y colas a la izquierda de un corte."""
-    recursos, con_personal = list(caso.parque), bool(caso.grupo)
+    recursos = list(caso.parque)
     instante, reparacion, espera = e.reales(3)
     fallos, en_reparacion, en_espera, sin_tecnico, cola_lab, relevos = e.enteros(6)
     creadas = dict.fromkeys(FAMILIAS, 0)
     terminadas = dict.fromkeys(FAMILIAS, 0)
     for f in caso.familias:
         creadas[f], terminadas[f] = e.enteros(2)
-    preparacion, proceso, bloqueo, *paradas, espera_personal, reserva = e.tabla(
-        recursos, 7, e.reales
-    )
+    acumulados = _leer_acumulados(e, caso)
     fallos_recurso, demoradas, esperando = e.tabla(recursos, 3, e.enteros)
     peticiones = dict(zip(caso.grupo, e.enteros(len(caso.grupo)), strict=True))
     reservado = dict(zip(caso.nodos, e.enteros(len(caso.nodos)), strict=True))
@@ -1424,15 +1435,9 @@ def _leer_corte(e: _Lector, caso: _Caso, o: Opciones) -> InstantaneaCorte:
         espera_mantenimiento_s=espera,
         en_reparacion=en_reparacion,
         en_espera_mantenimiento=en_espera,
-        proceso_s=proceso,
-        preparacion_s=preparacion,
-        bloqueo_s=bloqueo,
-        reparacion_por_recurso_s=paradas[0],
-        espera_mantenimiento_por_recurso_s=paradas[1],
+        **acumulados,
         fallos_por_recurso=fallos_recurso,
-        espera_personal_s=espera_personal if con_personal else {},
-        reserva_personal_s=reserva if con_personal else {},
-        peticiones_demoradas=demoradas if con_personal else {},
+        peticiones_demoradas=demoradas if caso.grupo else {},
         colas={
             "recurso": esperando,
             "personal": peticiones,

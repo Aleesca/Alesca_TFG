@@ -117,7 +117,7 @@ bool Motor::ejecutar(const Evento& e) {
         case Accion::ESCALONAR_PAUSAS: escalonar_pausas(e.a, e.b); break;
         case Accion::REVISAR_PAUSA: revisar_pausa(); break;
         case Accion::PEDIR_PREVENTIVO:
-            bloques_preventivos.push_back(duracion_bloque_preventivo);
+            ++bloques_preventivos;
             despachar_mantenedores();
             break;
         case Accion::TERMINAR_PREVENTIVO:
@@ -462,14 +462,8 @@ void Motor::contabilizar_y_pasar(Unidad& u) {
     Recurso& r = recursos[u.recurso];
     r.preparacion += u.preparacion;
     r.proceso += u.proceso;
-    const double duracion = u.preparacion + u.proceso;
-    for (const EnLote& e : u.piezas) {
-        pieza_de(u, e).sobre_recurso += duracion;
-        if (conservar_operaciones)
-            for (const TramoTrabajo& t : u.tramos)
-                familias[u.familia].operaciones[e.id].push_back(
-                    {t.nombre, u.inicio + t.inicio, u.inicio + t.fin, u.indice});
-    }
+    imputar_piezas(u, u.preparacion + u.proceso);
+    for (const TramoTrabajo& t : u.tramos) anotar_operacion(u, u.inicio + t.inicio, u.inicio + t.fin, t.nombre);
     quitar_trabajo(u);
     const Familia& f = familias[u.familia];
     if (u.paso + 1 < f.pasos) {

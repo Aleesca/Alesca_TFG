@@ -214,6 +214,21 @@ void Motor::leer_manutencion(Lector& c) {
         f.medios = c.entero(-1);
         f.umbral_recarga = c.real();
     }
+    leer_cadenas(c);
+    registros.resize(c.cantidad());
+    for (RegistroCola& r : registros) {
+        const int registro = static_cast<int>(&r - registros.data());
+        r.cola = c.indice(colas.size());
+        r.maquina = c.indice(recursos.size(), -1);
+        Cola& q = colas[r.cola];
+        q.registro = registro;
+        if (r.maquina < 0) continue;
+        paso_de(q.familia, q.paso).registro_maquina = registro;
+        recursos[r.maquina].registros.push_back(registro);
+    }
+}
+
+void Motor::leer_cadenas(Lector& c) {
     colas.resize(c.cantidad());
     const Cola* anterior = nullptr;
     for (Cola& q : colas) {
@@ -246,17 +261,6 @@ void Motor::leer_manutencion(Lector& c) {
         anterior = &q;
     }
     if (anterior && !anterior->final) throw std::invalid_argument("Cadena incompleta");
-    registros.resize(c.cantidad());
-    for (RegistroCola& r : registros) {
-        const int registro = static_cast<int>(&r - registros.data());
-        r.cola = c.indice(colas.size());
-        r.maquina = c.indice(recursos.size(), -1);
-        Cola& q = colas[r.cola];
-        q.registro = registro;
-        if (r.maquina < 0) continue;
-        paso_de(q.familia, q.paso).registro_maquina = registro;
-        recursos[r.maquina].registros.push_back(registro);
-    }
 }
 
 void Motor::leer_laboratorio(Lector& c) {
