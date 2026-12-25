@@ -58,8 +58,9 @@ en `data/distribucion-planta/fuentes/envolvente-nave-fuentes.json`.
 ## Planos de planta en AutoCAD
 
 El [DWG de la planta industrial](../data/cad/planos/plano_planta_industrial.dwg)
-presenta el anteproyecto en cinco láminas. El modelo está en metros a tamaño
-real. Las escalas corresponden al papel indicado en cada presentación.
+presenta el anteproyecto en cinco láminas. El espacio modelo contiene solo el
+dibujo, en metros y a tamaño real. Los textos, las cotas y el cajetín están en
+el espacio papel de cada presentación, a la escala y el formato indicados.
 
 | Plano | Contenido | Papel y escala |
 | --- | --- | --- |
@@ -69,14 +70,14 @@ real. Las escalas corresponden al papel indicado en cada presentación.
 | 04 | Planta primera, ingeniería y recursos humanos (`P2`) | A2 · 1:100 |
 | 05 | Planta segunda, dirección y administración (`P3`) | A2 · 1:100 |
 
-El cajetín indica el título, la fase de anteproyecto, la escala y la unidad
-de las cotas. Los rótulos identifican el uso del recinto o la operación de
-taller según los
+El cajetín indica el título, la fase de anteproyecto y la escala. Los rótulos
+identifican el uso del recinto o la operación de taller según los
 [nombres de zona](../scripts/distribucion_planta/etiquetas_planos_planta.py).
 Las claves de simulación se consultan en el registro del encaje.
 
-Las dos primeras láminas comparten el bloque `TFG-NAVE-U45`. Para modificar
-ambas se edita el bloque y se revisan las cotas y los rótulos de cada vista.
+Las dos primeras láminas muestran la misma inserción del bloque `TFG-NAVE-U45`.
+Al editar el bloque cambian ambas, pero sus cotas y rótulos no se desplazan con
+él y hay que revisarlos en cada presentación.
 La geometría de partida procede del [encaje comercial](../scripts/distribucion_planta/calcular_encaje_comercial.py),
 `dp/encaje-comercial.json#/layouts/U-45/layout/elementos`. Los contornos de
 producción delimitan zonas de trabajo. Quedan por replantear las máquinas,
@@ -116,11 +117,18 @@ son contornos cerrados con los encuentros
 [en esquina y en T](https://www.youtube.com/watch?v=4zNh06cEBKU) resueltos,
 [sin líneas superpuestas en los huecos](https://www.youtube.com/watch?v=21ionCt8zyo)
 y con [relleno sólido en capa propia](https://www.youtube.com/watch?v=kSOoZnUan0U)
-(`N-RELLENO`). Los tabiques acaban en la cara interior de la fachada y las
-huellas de las escaleras, en el murete que separa los dos tramos.
-En estas láminas se usa Times New Roman
-en negro para textos, cotas y cajetín. Los fondos de color
-distinguen usos.
+(`N-RELLENO`). Los tabiques acaban en la cara interior de la fachada.
+En estas láminas se usa Times New Roman en negro para textos, cotas y cajetín.
+Los fondos de color distinguen usos.
+
+Las escaleras ocupan todo el ancho de su caja: cada tramo va de la pared al
+murete central. El [DB-SUA 1, 4.2](https://www.codigotecnico.org/pdf/Documentos/SUA/DccSUA.pdf#page=22)
+mide la anchura entre paredes, la quiere libre de obstáculos e impide que se
+reduzca en la meseta cuando la escalera cambia de dirección. Por eso la meseta
+tiene la anchura del tramo, el frente al distribuidor queda abierto y la huella
+es de `0,28 m`, el mínimo en tramos rectos. Cada tramo se dibuja con `11`
+contrahuellas. Falta fijar la altura entre plantas para comprobar la
+contrahuella y la altura salvada por tramo.
 
 ## Criterio de organización
 
