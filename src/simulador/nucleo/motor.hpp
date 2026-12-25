@@ -45,13 +45,34 @@ enum Especialidad { ES_MECANICA, ES_ELECTRICA, CUALQUIERA, PREVENTIVO, ESPECIALI
 constexpr int CMM = 0;  // Primer equipo del laboratorio: el único con incidencias.
 
 enum class Accion : uint8_t {
-    LLEGAR, CORTAR, ACABAR_HORIZONTE,
-    TERMINAR_PASO, TERMINAR_SEGMENTO,
-    FALLAR, SONDAR_FALLO, PARAR, TERMINAR_REPARACION,
-    ATERRIZAR, RECOGER, ENTREGAR, DEJAR_LISTO, RETORNAR,
-    INICIAR_SOLAPE, EMPEZAR_TURNO, ESCALONAR_PAUSAS, REVISAR_PAUSA,
-    PEDIR_PREVENTIVO, TERMINAR_PREVENTIVO, ABRIR,
-    VENCER_ESPERA, ENTREGAR_MUESTRAS, CALIBRAR_CMM, AVERIAR_CMM, REPONER_CMM, SOLTAR_TECNICO, TERMINAR_ENSAYO,
+    LLEGAR,
+    CORTAR,
+    ACABAR_HORIZONTE,
+    TERMINAR_PASO,
+    TERMINAR_SEGMENTO,
+    FALLAR,
+    SONDAR_FALLO,
+    PARAR,
+    TERMINAR_REPARACION,
+    ATERRIZAR,
+    RECOGER,
+    ENTREGAR,
+    DEJAR_LISTO,
+    RETORNAR,
+    INICIAR_SOLAPE,
+    EMPEZAR_TURNO,
+    ESCALONAR_PAUSAS,
+    REVISAR_PAUSA,
+    PEDIR_PREVENTIVO,
+    TERMINAR_PREVENTIVO,
+    ABRIR,
+    VENCER_ESPERA,
+    ENTREGAR_MUESTRAS,
+    CALIBRAR_CMM,
+    AVERIAR_CMM,
+    REPONER_CMM,
+    SOLTAR_TECNICO,
+    TERMINAR_ENSAYO,
     SALIR_DE_CUARENTENA,
 };
 
@@ -72,7 +93,9 @@ class Lector;
 struct Escritor {
     vector<double> datos;
     template <class... T>
-    void operator()(T... x) { (datos.push_back(static_cast<double>(x)), ...); }
+    void operator()(T... x) {
+        (datos.push_back(static_cast<double>(x)), ...);
+    }
     void lista(const vector<double>& v) {
         (*this)(v.size());
         datos.insert(datos.end(), v.begin(), v.end());
@@ -128,8 +151,8 @@ struct Paso {
     int recurso = -1, piezas_ciclo = 1, flujo_ciclos = -1;
     int amarre = 0;  // Sin campañas todos los pasos comparten la misma cola.
     double traslado = 0.0;
-    int cola = -1;               // Primer tramo de la cadena que llega a este paso.
-    int registro_maquina = -1;   // Registro horario que suma lo que espera ante la máquina.
+    int cola = -1;              // Primer tramo de la cadena que llega a este paso.
+    int registro_maquina = -1;  // Registro horario que suma lo que espera ante la máquina.
     vector<Suboperacion> subs;
     vector<int> auditorias, retornos;
     // Estado.
@@ -196,7 +219,9 @@ struct Unidad {
     bool sonda_en_cola = false;
     int especialidad = -1, tecnico = -1;
     // Parada fijada en curso. No toca ``ttf_restante``: la máquina no se desgasta ni se renueva.
-    struct Parada { double pedida, duracion; };
+    struct Parada {
+        double pedida, duracion;
+    };
     bool en_parada = false;
     double parada_pedida = 0.0;
     deque<Parada> paradas_en_espera;
@@ -244,17 +269,19 @@ struct Ley {
 // Tiempos que suma un recurso, en el orden en que se escriben.
 struct Acumulados {
     double preparacion = 0.0, proceso = 0.0, bloqueo = 0.0;
-    double reparacion = 0.0, espera_mantenimiento = 0.0, espera_personal = 0.0, reserva_personal = 0.0;
+    double reparacion = 0.0, espera_mantenimiento = 0.0, espera_personal = 0.0,
+           reserva_personal = 0.0;
 };
 
 struct Recurso : Acumulados {
     int unidades = 0, grupo = -1, primera_unidad = 0;
     int cola_max = -1;  // Con manutención limita los viajes; sin ella bloquea al paso anterior.
-    int campana = -1;   // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
+    // Piezas mínimas entre cambios de amarre; sin límite de mezcla si es negativa.
+    int campana = -1;
     Ley ley;
     double verificacion = 0.0, calentamiento = 0.0;
     double cuarentena_interrumpidos = NADA;  // Ausente si el ciclo cortado se retoma.
-    vector<int> registros;  // Registros horarios que cuentan lo que espera aquí.
+    vector<int> registros;                   // Registros horarios que cuentan lo que espera aquí.
     // Estado.
     vector<Amarre> amarres;
     int lotes_en_cola = 0;
@@ -413,8 +440,8 @@ private:
     void leer_calendario(Lector& caso);
 
     // Eventos y sorteos.
-    void programar(double instante, Clase clase, int p1, int p2, int p3, Accion accion,
-                   int a = 0, int b = 0, int c = 0, double x = 0.0);
+    void programar(double instante, Clase clase, int p1, int p2, int p3, Accion accion, int a = 0,
+                   int b = 0, int c = 0, double x = 0.0);
     void programar_hito(double instante, Clase clase, Accion accion, int indice = 0, int a = 0,
                         int b = 0, int c = 0, double x = 0.0);
     void programar_llegada(int familia, int ordinal);
@@ -505,7 +532,10 @@ private:
     void anotar_parada(Unidad& u, double duracion);
     void activar_parada(Unidad& u, double pedida);
     void parar(Unidad& u, double duracion);
-    struct Preventivo { int unidad; double pedido, duracion; };
+    struct Preventivo {
+        int unidad;
+        double pedido, duracion;
+    };
     void pedir_preventivo(Unidad& u, double duracion);
     bool toca_preventivo(const Preventivo& p) const;
     void empezar_preventivo(const Preventivo& p);
@@ -525,7 +555,9 @@ private:
     void reanudar_agrupacion(Cola& q);
     void vencer_espera(Cola& q);
     void contar_esperas();
-    struct Situacion { int cola, carga, falta; };
+    struct Situacion {
+        int cola, carga, falta;
+    };
     void clasificar();
     void fijar_esperas();
     bool admision_completa(const Familia& f) const;
@@ -541,7 +573,9 @@ private:
     void reservar(int nodo, int cantidad);
     void entregar(int nodo, int cantidad);
     void liberar(int nodo, int cantidad);
-    void revisar_vaciado() { if (familias_completas) por_clasificar = true; }
+    void revisar_vaciado() {
+        if (familias_completas) por_clasificar = true;
+    }
     void encolar_tramo(int cola, int id);
     int abrir_viaje(int cola, int carga);
     double recargar(Flota& f, double trabajo);
@@ -633,7 +667,8 @@ private:
     vector<Retorno> retornos;
     int agrupacion_muestras = 1;
     double traslado_muestras = 0.0, atencion_cierre = 0.0, tasa_repeticion = 0.0;
-    double calibracion_cada = NADA, calibracion_s = 0.0, averia_cmm_inicio = NADA, averia_cmm_s = 0.0;
+    double calibracion_cada = NADA, calibracion_s = 0.0, averia_cmm_inicio = NADA,
+           averia_cmm_s = 0.0;
 
     // Reloj.
     vector<Evento> eventos;
@@ -653,7 +688,7 @@ private:
     int mantenedores_ocupados = 0;
     deque<int> cola_mant;                // Unidades paradas sin técnico.
     deque<Preventivo> cola_preventivos;  // Vencidos cuya máquina sigue disponible.
-    int bloques_preventivos = 0;  // Vencidos sin técnico.
+    int bloques_preventivos = 0;         // Vencidos sin técnico.
     int tecnicos_libres[TECNICOS] = {};
     int bajas_tecnicos[TECNICOS] = {};
     double preventivo_ejecutado = 0.0;
@@ -694,7 +729,10 @@ private:
     vector<double> esperas_agrupacion_lab, esperas_lab, tiempos_liberacion;
     vector<int> bloqueos_retencion;
 
-    struct Cuarentena { int familia, paso; vector<int> ids; };
+    struct Cuarentena {
+        int familia, paso;
+        vector<int> ids;
+    };
     vector<Cuarentena> cuarentenas;
     vector<Retrabajo> retrabajos;  // En el orden en que se abrió cada destino.
     int en_cuarentena = 0, pico_cuarentena = 0;

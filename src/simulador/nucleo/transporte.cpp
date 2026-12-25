@@ -81,7 +81,8 @@ void Motor::clasificar() {
             const Flota& f = flotas[q.flota];
             const bool sin_medio = f.medios >= 0 && f.ocupados >= f.medios;
             const bool sin_destino = !destino_admite(q, carga);
-            falta = sin_medio ? (sin_destino ? SIN_NADA : SIN_MEDIO) : (sin_destino ? SIN_DESTINO : NINGUNA);
+            falta = sin_medio ? (sin_destino ? SIN_NADA : SIN_MEDIO)
+                              : (sin_destino ? SIN_DESTINO : NINGUNA);
         }
         situaciones.push_back({static_cast<int>(i), carga, falta});
     }
@@ -242,7 +243,8 @@ void Motor::encolar_tramo(int cola, int id) {
     else if (q.piezas.empty())
         q.agrupando_desde = ahora;
     q.piezas.push_back({id, ahora});
-    if (hay(q.espera_max)) programar_hito(ahora + q.espera_max, FIN, Accion::VENCER_ESPERA, 0, cola);
+    if (hay(q.espera_max))
+        programar_hito(ahora + q.espera_max, FIN, Accion::VENCER_ESPERA, 0, cola);
     if (completa) {
         cerrar_agrupacion(q);
         q.lista = true;
@@ -387,7 +389,8 @@ void Motor::despachar_cargas() {
         const Situacion* elegida = nullptr;
         auto turno = [&](const Situacion& s) {
             const Cola& q = colas[s.cola];
-            return std::tuple(q.piezas[s.carga - 1].desde, familias[q.familia].rango_nombre, q.paso, q.indice);
+            return std::tuple(q.piezas[s.carga - 1].desde, familias[q.familia].rango_nombre, q.paso,
+                              q.indice);
         };
         for (const Situacion& s : situaciones)
             if (s.falta == NINGUNA && (!elegida || turno(s) < turno(*elegida))) elegida = &s;
@@ -414,7 +417,8 @@ void Motor::descargar_bloqueadas() {
 int Motor::en_espera(int registro) const {
     if (registro < 0) return 0;
     const RegistroCola& r = registros[registro];
-    return static_cast<int>(colas[r.cola].piezas.size()) + (r.maquina >= 0 ? recursos[r.maquina].esperando : 0);
+    return static_cast<int>(colas[r.cola].piezas.size()) +
+           (r.maquina >= 0 ? recursos[r.maquina].esperando : 0);
 }
 
 // Anota el máximo de la hora en curso. ``antes`` cubre también las horas sin cambios.
@@ -426,7 +430,8 @@ void Motor::anotar_cola(int registro, int antes) {
     while (r.primera_hora + static_cast<int>(r.horas.size()) < hora) r.horas.push_back(antes);
     if (r.primera_hora + static_cast<int>(r.horas.size()) == hora) r.horas.push_back(0);
     double& maximo = r.horas.back();
-    maximo = std::max({maximo, static_cast<double>(antes), static_cast<double>(en_espera(registro))});
+    maximo =
+        std::max({maximo, static_cast<double>(antes), static_cast<double>(en_espera(registro))});
 }
 
 }  // namespace simulador

@@ -77,11 +77,13 @@ bool Motor::elegir_persona(const Grupo& g, const Unidad& u, int& persona, double
     persona = -1;
     for (int i = 0; i < std::min(g.dotacion, g.presentes); ++i) {
         // Quienes aún no han trabajado están libres y no necesitan desplazarse.
-        const Persona candidata = i == static_cast<int>(g.personas.size()) ? Persona{} : g.personas[i];
+        const Persona candidata =
+            i == static_cast<int>(g.personas.size()) ? Persona{} : g.personas[i];
         if (!candidata.libre) continue;
         const int junto_a = candidata.ubicacion;
-        const double tarda =
-            junto_a < 0 || junto_a == u.id ? 0.0 : viaje_entre[u.recurso][unidades[junto_a].recurso];
+        const double tarda = junto_a < 0 || junto_a == u.id
+                                 ? 0.0
+                                 : viaje_entre[u.recurso][unidades[junto_a].recurso];
         if (persona < 0 || tarda < viaje) {
             persona = i;
             viaje = tarda;
@@ -123,8 +125,8 @@ void Motor::empezar_manual(Unidad& u, double viaje) {
     programar_fin(u, u.fase_fin, Accion::TERMINAR_SEGMENTO);
     if (registrar_traza) {
         u.traza = static_cast<int>(trazas.size());
-        trazas.push_back({u.recurso, u.indice, recursos[u.recurso].grupo, u.persona, u.sub_actual, u.segmento.es_prep,
-                          u.solicitud_desde, u.fase_inicio, u.fase_fin});
+        trazas.push_back({u.recurso, u.indice, recursos[u.recurso].grupo, u.persona, u.sub_actual,
+                          u.segmento.es_prep, u.solicitud_desde, u.fase_inicio, u.fase_fin});
     }
 }
 

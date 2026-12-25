@@ -22,7 +22,8 @@ void Motor::auditar(int familia, int id, int paso) {
         }
         // El resto del lote comparte el resultado mientras dure el ensayo.
         LoteAuditoria& lote = a.lotes[ordinal];
-        if (lote.en_ensayo && lote.piezas.insert(id).second) ++familias[familia].piezas[id].auditorias;
+        if (lote.en_ensayo && lote.piezas.insert(id).second)
+            ++familias[familia].piezas[id].auditorias;
     }
 }
 
@@ -142,7 +143,8 @@ bool Motor::cabe_retencion(int familia, const vector<EnLote>& piezas) const {
         bool retenida = f.piezas[piezas[posicion].id].auditorias > 0;
         for (int i : f.ruta[f.pasos].auditorias) {
             const Auditoria& a = auditorias[i];
-            const size_t ordinal = (static_cast<size_t>(a.conteo) + posicion) / static_cast<size_t>(a.cada);
+            const size_t ordinal =
+                (static_cast<size_t>(a.conteo) + posicion) / static_cast<size_t>(a.cada);
             retenida = retenida || ordinal >= a.lotes.size() || a.lotes[ordinal].en_ensayo;
         }
         nuevas += retenida;
@@ -162,14 +164,15 @@ void Motor::soltar_bloqueos_retencion(int familia) {
 }
 
 // Cuenta la pieza o el lote en su puerta y devuelve la regla que lo hace volver, o -1.
-int Motor::retorno_de_calidad(int familia, int paso, const EnLote* piezas, size_t n, bool por_lote) {
+int Motor::retorno_de_calidad(int familia, int paso, const EnLote* piezas, size_t n,
+                              bool por_lote) {
     Familia& f = familias[familia];
     Paso& p = f.ruta[paso];
     for (int i : p.retornos) {
         const Retorno& retorno = retornos[i];
-        if (retorno.por_lote != por_lote ||
-            std::any_of(piezas, piezas + n,
-                        [&](const EnLote& e) { return f.retrabajadas.contains({e.id, paso}); }))
+        if (retorno.por_lote != por_lote || std::any_of(piezas, piezas + n, [&](const EnLote& e) {
+                return f.retrabajadas.contains({e.id, paso});
+            }))
             continue;
         if (++p.conteo_calidad % retorno.cada == 0) return i;
     }
@@ -187,8 +190,8 @@ void Motor::poner_en_cuarentena(int retorno, vector<int> ids) {
 void Motor::apartar(int familia, int paso_destino, double demora, vector<int> ids) {
     for (int id : ids) en_cuarentena += familias[familia].cuarentena.insert(id).second;
     pico_cuarentena = std::max(pico_cuarentena, en_cuarentena);
-    programar(ahora + demora, LLEGADA, familia, ids.front(), paso_destino, Accion::SALIR_DE_CUARENTENA,
-              static_cast<int>(cuarentenas.size()));
+    programar(ahora + demora, LLEGADA, familia, ids.front(), paso_destino,
+              Accion::SALIR_DE_CUARENTENA, static_cast<int>(cuarentenas.size()));
     cuarentenas.push_back({familia, paso_destino, std::move(ids)});
 }
 

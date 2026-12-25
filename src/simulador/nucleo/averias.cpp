@@ -80,7 +80,8 @@ void Motor::activar_reloj_operativo(Unidad& u, double limite) {
     const double restante = u.ttf_restante;
     if (!hay(restante) || hay(u.exposicion_desde)) return;
     u.exposicion_desde = ahora;
-    if (restante <= limite && !(u.sonda_en_cola && restante > 0.0)) programar_sonda(u, ahora + restante);
+    if (restante <= limite && !(u.sonda_en_cola && restante > 0.0))
+        programar_sonda(u, ahora + restante);
 }
 
 void Motor::pausar_reloj_operativo(Unidad& u) {
@@ -225,7 +226,8 @@ void Motor::pedir_mantenimiento(Unidad& u) {
         if (u.en_parada) {
             u.especialidad = CUALQUIERA;  // Sin sorteo: no altera las averías.
         } else {
-            u.especialidad = sortear(flujo_mantenimiento) < reparto_mecanico ? ES_MECANICA : ES_ELECTRICA;
+            u.especialidad =
+                sortear(flujo_mantenimiento) < reparto_mecanico ? ES_MECANICA : ES_ELECTRICA;
             ++fallos_especialidad[u.especialidad];
         }
     }
@@ -280,7 +282,8 @@ void Motor::despachar_mantenedores() {
 }
 
 void Motor::iniciar_reparacion(Unidad& u) {
-    if (con_cobertura && u.especialidad >= 0) sumar(espera_especialidad[u.especialidad], ahora - u.espera_desde);
+    if (con_cobertura && u.especialidad >= 0)
+        sumar(espera_especialidad[u.especialidad], ahora - u.espera_desde);
     if (!u.en_parada) u.reparacion_prevista += desplazamiento_mantenedor;
     ++mantenedores_ocupados;
     imputar_espera_mantenimiento(u);
@@ -318,7 +321,8 @@ void Motor::terminar_reparacion(Unidad& u, double duracion) {
     inicios_reparacion.push_back(u.reparacion_inicio);
     fines_reparacion.push_back(ahora);
     // Una avería eléctrica o un preventivo no tocan la geometría, la receta ni el amarre.
-    if (recursos[u.recurso].verificacion > 0.0 && u.especialidad != ES_ELECTRICA && u.especialidad != PREVENTIVO)
+    if (recursos[u.recurso].verificacion > 0.0 && u.especialidad != ES_ELECTRICA &&
+        u.especialidad != PREVENTIVO)
         u.por_verificar = true;
     u.especialidad = -1;
     --mantenedores_ocupados;
@@ -389,7 +393,8 @@ void Motor::pedir_preventivo(Unidad& u, double duracion) {
 // en cola se aplaza hasta un turno, para que en los cuellos caiga en un hueco si lo hay.
 bool Motor::toca_preventivo(const Preventivo& p) const {
     const Unidad& u = unidades[p.unidad];
-    return u.estado == LIBRE && (recursos[u.recurso].lotes_en_cola == 0 || ahora - p.pedido >= turno_s);
+    return u.estado == LIBRE &&
+           (recursos[u.recurso].lotes_en_cola == 0 || ahora - p.pedido >= turno_s);
 }
 
 // La máquina para cuando ya tiene al técnico.

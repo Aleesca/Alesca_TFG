@@ -244,10 +244,12 @@ void Motor::entrar_en_maquina(int familia, int id, int paso, double desde) {
     if (paso > 0 && p.traslado > 0) {
         p.en_vuelo.push_back(id);
         ++r.esperando;
-        programar(ahora + p.traslado, LLEGADA, familia, id, paso, Accion::ATERRIZAR, familia, id, paso);
+        programar(ahora + p.traslado, LLEGADA, familia, id, paso, Accion::ATERRIZAR, familia, id,
+                  paso);
         return;
     }
-    if (!cabe(r)) throw std::runtime_error("Entrada sin hueco: el bloqueo tiene que retener la unidad");
+    if (!cabe(r))
+        throw std::runtime_error("Entrada sin hueco: el bloqueo tiene que retener la unidad");
     encolar(familia, id, paso, desde);
 }
 
@@ -361,7 +363,8 @@ void Motor::ocupar(Unidad& u) {
     for (const Suboperacion& sub : p.subs) {
         const double preparacion = sortear_tiempo(p.flujo_ciclos, sub.preparacion);
         const double proceso = sortear_tiempo(p.flujo_ciclos, sub.proceso);
-        const int preparaciones = iniciar_lotes(sub, static_cast<int>(u.piezas.size())) + u.cambio_amarre;
+        const int preparaciones =
+            iniciar_lotes(sub, static_cast<int>(u.piezas.size())) + u.cambio_amarre;
         const double cobro = preparaciones * preparacion;
         if (con_personal) {
             const double escala = sub.proceso.media ? proceso / sub.proceso.media : 1.0;
@@ -435,8 +438,9 @@ void Motor::terminar(Unidad& u, bool bloqueada) {
     Paso& p = f.ruta[u.paso];
     const Paso& siguiente = f.ruta[u.paso + 1];
     const int n = static_cast<int>(u.piezas.size());
-    const int retorno =
-        bloqueada ? -1 : retorno_de_calidad(u.familia, u.paso + 1, u.piezas.data(), u.piezas.size(), true);
+    const int retorno = bloqueada ? -1
+                                  : retorno_de_calidad(u.familia, u.paso + 1, u.piezas.data(),
+                                                       u.piezas.size(), true);
     if (retorno >= 0) {
         poner_en_cuarentena(retorno, ids_de(u.piezas));
         apartar_lote(u);
@@ -471,7 +475,8 @@ void Motor::contabilizar_y_pasar(Unidad& u) {
     r.preparacion += u.preparacion;
     r.proceso += u.proceso;
     imputar_piezas(u, u.preparacion + u.proceso);
-    for (const TramoTrabajo& t : u.tramos) anotar_operacion(u, u.inicio + t.inicio, u.inicio + t.fin, t.nombre);
+    for (const TramoTrabajo& t : u.tramos)
+        anotar_operacion(u, u.inicio + t.inicio, u.inicio + t.fin, t.nombre);
     quitar_trabajo(u);
     const Familia& f = familias[u.familia];
     if (u.paso + 1 < f.pasos) {

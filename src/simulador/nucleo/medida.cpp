@@ -24,7 +24,8 @@ void Motor::comprobar_conservacion() {
     for (size_t f = 0; f < familias.size(); ++f) comprobar_piezas(static_cast<int>(f));
     comprobar_personal();
     for (const Nodo& n : nodos)
-        exigir(n.capacidad < 0 || (0 <= n.entregado && n.entregado <= n.reservado && n.reservado <= n.capacidad),
+        exigir(n.capacidad < 0 ||
+                   (0 <= n.entregado && n.entregado <= n.reservado && n.reservado <= n.capacidad),
                "Ocupación incoherente en un nodo");
 }
 
@@ -73,12 +74,14 @@ void Motor::comprobar_personal() const {
     for (const Unidad& u : unidades) {
         libres[u.recurso] += u.estado == LIBRE;
         const bool atendible = con_personal && u.estado == OCUPADA;
-        exigir(atendible == (u.fase != SIN_FASE) && (u.persona >= 0) == (u.fase == EJECUTANDO_MANUAL),
-               "Estado de atención incoherente");
+        exigir(
+            atendible == (u.fase != SIN_FASE) && (u.persona >= 0) == (u.fase == EJECUTANDO_MANUAL),
+            "Estado de atención incoherente");
         if (u.fase == SIN_FASE) continue;
         const int grupo = recursos[u.recurso].grupo;
         if (u.persona >= 0)
-            exigir(!std::exchange(asignada[grupo][u.persona], true), "Persona asignada a dos fases");
+            exigir(!std::exchange(asignada[grupo][u.persona], true),
+                   "Persona asignada a dos fases");
         pidiendo[grupo] += u.fase == ESPERANDO_PERSONAL;
     }
     for (size_t i = 0; i < recursos.size(); ++i)
@@ -96,7 +99,8 @@ void Motor::comprobar_personal() const {
         int persona;
         double viaje;
         for (int id : g.peticiones)
-            exigir(!elegir_persona(g, unidades[id], persona, viaje), "Petición sin atender con personal libre");
+            exigir(!elegir_persona(g, unidades[id], persona, viaje),
+                   "Petición sin atender con personal libre");
     }
 }
 
@@ -191,7 +195,8 @@ void Motor::escribir_wip(Escritor& e) const {
     for (const Unidad& u : unidades)
         if (u.con_trabajo || u.retenida)
             // Tres sitios seguidos: ocupada, bloqueada y averiada, como los estados.
-            wip[u.familia][u.paso][EN_MAQUINA + (u.estado - OCUPADA)] += static_cast<int>(u.piezas.size());
+            wip[u.familia][u.paso][EN_MAQUINA + (u.estado - OCUPADA)] +=
+                static_cast<int>(u.piezas.size());
     vector<int> transporte_final(familias.size());  // En la cadena que sigue a la última máquina.
     for (const Cola& q : colas) {
         if (q.paso == familias[q.familia].pasos) {
@@ -219,7 +224,8 @@ void Motor::escribir_familia(Escritor& e, const Familia& f) const {
     for (size_t id = 0; id < f.piezas.size(); ++id) {
         const Pieza& p = f.piezas[id];
         const double clave = static_cast<double>(id);
-        if (p.espera_personal > 0.0) espera_personal.insert(espera_personal.end(), {clave, p.espera_personal});
+        if (p.espera_personal > 0.0)
+            espera_personal.insert(espera_personal.end(), {clave, p.espera_personal});
         if (p.averia > 0.0) averia.insert(averia.end(), {clave, p.averia});
         if (!hay(p.fin)) continue;
         espera += p.fin - p.llegada - p.sobre_recurso;
@@ -239,8 +245,9 @@ void Motor::escribir_familia(Escritor& e, const Familia& f) const {
     for (size_t id = 0; id < f.operaciones.size(); ++id)
         if (hay(f.piezas[id].fin))
             for (const Operacion& o : f.operaciones[id])
-                operaciones.insert(operaciones.end(), {static_cast<double>(id), static_cast<double>(o.nombre),
-                                                       o.inicio, o.fin, static_cast<double>(o.unidad)});
+                operaciones.insert(operaciones.end(),
+                                   {static_cast<double>(id), static_cast<double>(o.nombre),
+                                    o.inicio, o.fin, static_cast<double>(o.unidad)});
     e.lista(operaciones);
 }
 
@@ -264,7 +271,8 @@ void Motor::escribir_manutencion(Escritor& e) {
 void Motor::escribir(Escritor& e) {
     e(ahora, reparacion_total, espera_mantenimiento_total, caminata, preventivo_ejecutado);
     e(tiempo_traslado_lab, trabajo_tecnico, fin_vaciado_pausa, fin_vaciado);
-    e(eventos_procesados, fallos, pico_cola_mantenimiento, cola_mant.size() + cola_preventivos.size());
+    e(eventos_procesados, fallos, pico_cola_mantenimiento,
+      cola_mant.size() + cola_preventivos.size());
     e(pico_lab, viajes_lab, calibraciones, lotes_repetidos, lotes_en_ensayo);
     e(cola_lab.size(), bolsa.size(), traslados_en_curso, pico_cuarentena);
     int maximo_fallos = 0;
@@ -294,7 +302,8 @@ void Motor::escribir(Escritor& e) {
     e(std::count_if(trazas.begin(), trazas.end(), [](const Traza& t) { return !t.anulada; }));
     for (const Traza& t : trazas)
         if (!t.anulada)
-            e(t.recurso, t.unidad, t.grupo, t.persona, t.nombre, t.es_prep, t.solicitud, t.inicio, t.fin);
+            e(t.recurso, t.unidad, t.grupo, t.persona, t.nombre, t.es_prep, t.solicitud, t.inicio,
+              t.fin);
     escribir_manutencion(e);
     e(capturas);
     e.datos.insert(e.datos.end(), capturado.datos.begin(), capturado.datos.end());

@@ -32,7 +32,8 @@ public:
 
     int entero(int minimo = 0) {
         const double x = real();
-        if (!std::isfinite(x) || x < minimo || x > std::numeric_limits<int>::max() || x != std::trunc(x))
+        if (!std::isfinite(x) || x < minimo || x > std::numeric_limits<int>::max() ||
+            x != std::trunc(x))
             throw std::invalid_argument("Entero inválido en el caso");
         return static_cast<int>(x);
     }
@@ -252,7 +253,8 @@ void Motor::leer_cadenas(Lector& c) {
         q.recurso = p.recurso;
         // Los tramos de una cadena llegan seguidos: ``dejar_listo`` pasa al siguiente.
         if (!anterior || anterior->final) {
-            if (q.indice != 0 || p.cola >= 0) throw std::invalid_argument("Inicio de cadena inválido");
+            if (q.indice != 0 || p.cola >= 0)
+                throw std::invalid_argument("Inicio de cadena inválido");
             p.cola = static_cast<int>(&q - colas.data());
         } else if (q.familia != anterior->familia || q.paso != anterior->paso ||
                    q.indice != anterior->indice + 1 || q.origen != anterior->destino) {
@@ -308,7 +310,8 @@ void Motor::leer_laboratorio(Lector& c) {
         r.cada = c.entero(1);
         r.demora = c.real();
         r.por_lote = c.logico();
-        paso_de(r.familia, r.paso_deteccion).retornos.push_back(static_cast<int>(&r - retornos.data()));
+        paso_de(r.familia, r.paso_deteccion)
+            .retornos.push_back(static_cast<int>(&r - retornos.data()));
     }
 }
 
@@ -360,7 +363,8 @@ void Motor::leer_calendario(Lector& c) {
 #define EXPORTAR extern "C" __attribute__((visibility("default")))
 #endif
 
-// ctypes distingue el caso inválido (1) del fallo en ejecución (2). Solo en éxito se llama a soltar.
+// ctypes distingue el caso inválido (1) del fallo en ejecución (2). Solo en éxito se llama a
+// soltar.
 EXPORTAR int simular(const double* caso, size_t n, simulador::PedirSorteos pedir,
                      simulador::Exponencial exponencial, double** resultado, size_t* n_salida,
                      char* error, size_t n_error) {
