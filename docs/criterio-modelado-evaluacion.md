@@ -439,12 +439,11 @@ huella (`planta.huella()`) identifica con qué planta se calculó un registro. R
   (lo que requiere personal presente), y esas horas cuentan en el plazo una sola vez. Las piezas
   que dejan de entrar se admiten al final del año.
 - **Laboratorio.** El técnico lleva las muestras y no ensaya mientras tanto.
-- **Cuello de tapa.** `TAP-01` marca el caudal de tapa y va sin holgura: en pruebas cortas con
-  la línea saturada no todas las semillas alcanzan la admisión. Ni otra persona ni otro banco o
+- **Cuello de tapa.** `TAP-01` marca el caudal de tapa. Con la línea saturada supera la admisión
+  (`personal-ciguenal.json#/caudales/matriz`), pero con poca holgura. Ni otra persona ni otro banco o
   lavadora lo suben, y otro centro sí. No se amplía el parque: lo que no entra a tiempo espera en
   `ALM-ENT` y consume margen del plazo. En los años completos con la base ese margen basta y
-  limita antes el cigüeñal (`prueba-conjunta.json#/casos/*/margen_por_familia_h`). El caudal
-  por familia está en `personal-ciguenal.json#/caudales/matriz`.
+  limita antes el cigüeñal (`prueba-conjunta.json#/casos/*/margen_por_familia_h`).
 
 ### Cobertura continua y alcance de la comparación
 
@@ -783,8 +782,8 @@ Valladolid, no los de la fábrica. Así funcionan los programas de entrega consu
   la parada conjunta de agosto, y cubre además que toda la producción del año salga `24 h` más
   tarde sin recuperar nada (`/cliente_valladolid_235/retraso_de_24h_desde_el_inicio`). Como cota
   analítica desfavorable sin series horarias, la aproximación de Valladolid
-  (`#/series/cota_inferior_semilla_critica`) rebasa ligeramente `325` bastidores en una réplica
-  aislada de culata, sin traducirse en falta de servicio en las series simuladas medidas.
+  (`#/series/cota_inferior_semilla_critica`) tampoco pide más de `325` bastidores de reserva en
+  ninguna familia.
 - *Arranque.* La producción diaria supera por poco a la expedida, así que un atraso
   inicial tarda semanas en recuperarse. La primera entrega no debe
   comprometerse hasta reunir la reserva durante la
@@ -943,9 +942,10 @@ caber en `ALM-ENT` y superar la cota de las paradas semanales (`#/cota_semanal_h
   cambiar herramientas gastadas es el que sobra sobre la cota semanal.
 
 Con la base se aceptan los tres repartos, así que se elige el primero, `4+2`
-(`#/eleccion`); el contraste emparejado CRN confirma además que `4+3` no aporta mejora relevante
-en la base. En planta peor (`A980_ZF`, `98 %`, `4 h`), ningún reparto (`4+2`, `3+3` ni `4+3`)
-cumple el plazo.
+(`#/eleccion`); el contraste emparejado CRN da a `4+3` una ganancia de margen pequeña
+que no justifica contratar un puesto más por turno, porque `4+2` ya cumple en todas las semillas.
+En planta peor (`A980_ZF`, `98 %`, `4 h`), ningún reparto (`4+2`, `3+3` ni `4+3`) cumple el
+plazo.
 
 #### Averías largas en `OP-20` y `TAP-03`
 
@@ -1054,9 +1054,9 @@ trabaja a media carga aproximadamente, y su sobrante basta casi para todo `OP-20
   tres momentos del año (`respuesta-averias.json#/doble_op20`).
 - **Plazo de retorno en doble avería (`respuesta-averias.json#/doble_op20/respuesta`).** El
   objetivo es que uno de los dos tornos vuelva **en 24 h**, que conserva lo reservado a las paradas
-  semanales en los tres momentos ensayados (incluido antes de agosto). Atendiendo solo al plazo
-  anual, el ensayo cubre hasta `96 h` como máximo ensayado (no como cota exacta de rotura). Como
-  los dos tornos son iguales, se reparan como uno solo: las piezas sanas de uno sirven para el otro.
+  semanales en los tres momentos ensayados (incluido antes de agosto). El registro guarda la
+  parada más larga ensayada que se absorbe, que no es una cota exacta de rotura. Como los dos
+  tornos son iguales, se reparan como uno solo: las piezas sanas de uno sirven para el otro.
 - **El husillo es la excepción**, porque puede romperse en los dos. Se contrata uno reservado con
   entrega en 24 h, que deja otras 24 h para montarlo. El distribuidor de Haas en España publica
   [recambios en 24 h](https://web.archive.org/web/20241006104003/https://www.haascnc.com/es/HFO/HFO-Spain/service.html)
@@ -1150,7 +1150,7 @@ operativos propios del plan, sin fuente externa publicada.
 
 | Incidencia | Quién decide y escala | Plazo de decisión / activación | Qué se protege primero y respuesta |
 | --- | --- | --- | --- |
-| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | Diagnóstico en `≤ 1 h`; `OP-20-RES` produciendo piezas buenas en **`< 8 h`**; escalado al servicio técnico a las `4 h` si no arranca; si falla también, una `OP-100` da pistas en `4 h` más (límite en `respuesta-averias.json#/respuesta/con_paradas_semanales/OP20/reaccion_si_falla_la_reserva_h`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. Con los dos averiados, uno tiene que volver en `48 h` como máximo (objetivo, `24 h`). |
+| Avería larga en `OP-20` | Coordinador de turno + Mantenimiento | Diagnóstico en `≤ 1 h`; `OP-20-RES` produciendo piezas buenas en **`< 8 h`**; escalado al servicio técnico a las `4 h` si no arranca; si falla también, una `OP-100` da pistas en `4 h` más (límite en `respuesta-averias.json#/respuesta/con_paradas_semanales/OP20/reaccion_si_falla_la_reserva_h`) | Proteger el flujo de cigüeñal (`WIP-CIG-1`). Conmutar al torno de reserva `OP-20-RES` (alternado semanalmente con `OP-20-1`), verificar primera pieza buena y reparar el averiado sin parar la línea. Con los dos averiados, uno tiene que volver en `24 h`, o en `48 h` si falla el husillo. |
 | Avería larga en `TAP-03` | Coordinador de turno + Mantenimiento + Calidad + Compras | Repuestos propios para reparar en `≤ 24 h`; respaldo en `CUL-03` listo en **`< 8 h`**; lavado externo pedido a las **`4 h`** si no es seguro reparar en `24 h`, con entrega contratada en otras `24 h` | Proteger las entregas de tapa y la limpieza `ISO 16232 / VDA 19.1`. Usar repuestos críticos en planta, desviar tapa a `CUL-03` (cualificado) y activar lavado externo homologado. Con `CUL-03`, la planta base absorbe una parada de `48 h`. Segunda lavadora solo si `CUL-03` no limpia y ningún taller firma las `24 h`. |
 | Fallo de aire comprimido | Coordinador de turno + Mantenimiento | Conmutación automática/inmediata (`< 15 min`) al compresor de reserva | Proteger la continuidad conjunta de las tres familias y la `CMM` (`SUP-03`). Conmutar al compresor de reserva `N+1` ([aire comprimido](inventario-equipos-comerciales.md#aire-comprimido-y-reserva-de-compresores)); si cae la red completa, parada ordenada de CNC y `CMM` antes de bajar de `5,5 bar`. |
 | Corte eléctrico | Coordinador de turno + Mantenimiento + Calidad | Respaldo SAI inmediato (`0 s`); evaluación de lotes térmicos antes de reanudar | Proteger primero controles CNC/PLC/servidores/`SUP-03`, refrigeración y descarga segura de `OP-70`, control/registro térmico de `OP-80` y seguridad/PCI (`OP-90` CBN). Retener piezas templadas sin revenir y cestas interrumpidas; recuperar en el orden fijado en [protección eléctrica](inventario-equipos-comerciales.md#protección-ante-corte-eléctrico-y-orden-de-recuperación). La planta base absorbe un corte de `1 h`, sin contar la retención de piezas térmicas. |

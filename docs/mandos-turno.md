@@ -44,7 +44,7 @@ competencias, incluida la térmica; agrupar su supervisión no las fusiona como
 puestos ni autoriza a cualquier persona a cubrirlas. La opción por zonas reduce
 mandos pero concentra incidencias y desplazamientos, especialmente en cigüeñal
 y culata. La opción por personas mejora la disponibilidad local, pero multiplica
-interfaces. Por ejemplo, los [31 m entre torno y centros](dimensionado-plantilla.md#zona-unida-de-op-20-y-op-60110)
+interfaces. Por ejemplo, los [62 m entre torno y centros](dimensionado-plantilla.md#recorridos-y-salida-al-aseo)
 ya separan puestos dentro de una sola zona. No se asigna un tiempo de llegada
 uniforme al resto de la nave. Con avisos simultáneos en bruto y A sur, cinco
 responsables de culata permiten iniciar dos intervenciones locales si ambos

@@ -368,14 +368,12 @@ tripuladas con relevo compartido como referencia presupuestaria.
    confirman que una baja puntual de `24 h` se absorbe pero operar sin reserva
    física permanente compromete el plazo en `Al` y en `Fe`.
 
-5. **Dos cargadores para aluminio y dos para acero.** El modelo base no limita las recargas
-   simultáneas, y sin límite coinciden más vehículos que cargadores hay. El
-   [ensayo con uno, dos y tres cargadores](../scripts/simulacion/ensayar_cargadores_puestos_fijos.py)
-   (`cargadores-puestos-fijos.json#/resumen`) hace esperar al vehículo que no encuentra cargador
-   libre. Ni siquiera con uno por subflota cambia el plazo. Se prevén dos para que la avería de un
-   cargador no deje a la subflota sin recarga. Como el límite no mueve el plazo, los demás registros
-   anuales se conservan sin él. El ensayo no cuenta el camino hasta el cargador ni sus averías, y
-   supone recargas de `600 s`.
+5. **Dos cargadores para aluminio y dos para acero.** Si ambos están ocupados, el vehículo
+   espera su turno, y así lo hace la planta base del modelo. El
+   [ensayo con uno, dos, tres y sin límite de cargadores](../scripts/simulacion/ensayar_cargadores_puestos_fijos.py)
+   (`cargadores-puestos-fijos.json#/resumen`) no cambia el plazo ni siquiera con uno por
+   subflota. Se prevén dos para que la avería de un cargador no deje a la subflota sin recarga. No
+   se cuentan el camino hasta el cargador ni sus averías, y se suponen recargas de `600 s`.
 
 La carga, los viajes, el ciclo medio, la utilización y el parque de cada subflota
 están en `intralogistica-automatizada.json#/subflotas_agv_amr` y el total en `/resumen_parque_unico_3_turnos`.
