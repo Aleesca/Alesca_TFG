@@ -554,14 +554,20 @@ consignar ([Haas](https://haascnc.com/content/dam/haascnc/en/service/manual/supp
 [Nabertherm](https://nabertherm.com/sites/default/files/noindex/2023-05/M01.1071_English_2022-09.pdf)).
 
 En automoción lo habitual es llevar esas paradas al fin de semana o a turnos sin producción
-([Honda Canadá](https://www.mromagazine.com/features/maximum-uptime),
+([GM Toluca, 1995](https://informs-sim.org/wsc95papers/1995_0133.pdf), pp. 882 y 883;
+[Honda Canadá](https://www.mromagazine.com/features/maximum-uptime);
 [Toyota](https://fm-college.com/wp-content/uploads/2021/02/PM-Imp-at-Toyota-LT.pdf)). Aquí no se
 trasladan más horas de las que ya van fuera de turno: con la planta base, no parar las máquinas en
 turno apenas cambia el margen (`fase2-huecos.json#/casos`, claves `sin_preventivo_*` frente a
 `referencia_*`) y habría que pagar más contrata. Esa comparación
 [conserva el preventivo y la tasa de averías](criterio-modelado-evaluacion.md#recorridos-averías-largas-preventivo-y-retrabajos).
-Es la primera palanca si la disponibilidad medida baja del `99 %`: se ha ensayado con la frecuencia de
-averías de una [línea real](criterio-modelado-evaluacion.md#averías-por-tipo).
+Sigue siendo la primera palanca si la disponibilidad medida baja del `99 %`
+([revisión mensual](criterio-modelado-evaluacion.md#refuerzo-de-mantenimiento-adoptado) y
+[caso medio al `99 %`](criterio-modelado-evaluacion.md#averías-por-tipo)), y su respuesta en el
+suelo contractual del `98 %` se evalúa en
+`averias-por-tipo.json#/escenarios/A980_medidas_preventivo` (`cov4_vent`, separando las paradas
+preventivas y la espera organizativa de la disponibilidad técnica `VDI 3423`) y en
+`traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a980_medidas_preventivo`.
 
 Es un preventivo electromecánico: las listas de los fabricantes mezclan en la misma
 orden tareas mecánicas y eléctricas

@@ -59,7 +59,7 @@ bool Motor::sortear_fallo(const Ley& ley, SorteoAverias& s, double& ttf) {
     const double sorteada = hay(t.sigma)
                                 ? exponencial(t.centro + t.sigma * sortear(s.flujo_reparaciones))
                                 : t.media * sortear(s.flujo_fallos);
-    s.reparacion_siguiente = t.fija + (hay(t.tope) ? std::min(sorteada, t.tope) : sorteada);
+    s.reparacion_siguiente = t.fija + sorteada;
     return true;
 }
 
@@ -343,6 +343,11 @@ void Motor::iniciar_reparacion(Unidad& u) {
         o.especialidad = u.especialidad;
         o.tecnico = u.tecnico;
         o.aparte = con_respaldo;
+        if (con_respaldo && recursos[u.recurso].flota_respaldo >= 0) {
+            const int fl = recursos[u.recurso].flota_respaldo;
+            --flotas[fl].reservas;
+            o.flota_respaldo = fl;
+        }
         programar_hito(ahora + o.trabajo, APERTURA, Accion::TERMINAR_TRABAJO, u.indice, obra);
     }
     imputar_espera_mantenimiento(u);
@@ -442,6 +447,11 @@ void Motor::terminar_trabajo(int obra) {
 void Motor::terminar_obra(int obra) {
     const Obra o = std::exchange(obras[obra], {});
     obras_libres.push_back(obra);
+    if (o.flota_respaldo >= 0) {
+        ++flotas[o.flota_respaldo].reservas;
+        for (Obra& otra : obras)
+            if (otra.flota == o.flota_respaldo) sustituir_vehiculo(otra);
+    }
     if (o.flota >= 0) {
         terminar_obra_vehiculo(o);
     } else if (!o.aparte) {
@@ -451,11 +461,13 @@ void Motor::terminar_obra(int obra) {
 }
 
 // Instante en que el puesto recupera el flujo si la avería acaba en ``fin``. El respaldo entra con
-// el técnico ya en la máquina y no está si aún se repara de la avería anterior. Si solo cubre una
-// parte, lo que falta se pierde como parada.
+// el técnico ya en la máquina, no está si aún se repara de la avería anterior y, si usa vehículo
+// de reserva de una flota, exige que quede alguno libre. Si solo cubre una parte, lo que falta se
+// pierde como parada.
 double Motor::vuelta_con_respaldo(Unidad& u, double fin) {
     const Recurso& r = recursos[u.recurso];
     if (u.en_parada || !hay(r.cambio_respaldo)) return fin;
+    if (r.flota_respaldo >= 0 && flotas[r.flota_respaldo].reservas <= 0) return fin;
     const double entra = std::max(u.espera_desde + r.cambio_respaldo, u.respaldo_ocupado_hasta);
     if (entra >= fin) return fin;
     u.respaldo_ocupado_hasta = fin;

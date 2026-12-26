@@ -130,9 +130,9 @@ def test_el_respaldo_no_vuelve_hasta_que_acaba_la_reparacion_que_cubre():
     assert fines(res) == [1000 + 15 + (290 - 125) + 100]
 
 
-@pytest.mark.parametrize(("tope_s", "segunda_s"), [(None, 2 * 20), (30, 30)])
-def test_solo_se_sortea_hasta_el_tope_lo_que_pasa_de_la_parte_fija(tope_s, segunda_s):
-    fija = motor.TipoAveria("mayor", 1.0, 100.0, fija_s=80, tope_s=tope_s)
+@pytest.mark.parametrize(("media_s", "segunda_s"), [(80.0, 0.0), (100.0, 2 * 20)])
+def test_la_parte_fija_no_se_sortea(media_s, segunda_s):
+    fija = motor.TipoAveria("mayor", 1.0, media_s, fija_s=80)
     res = motor.simular(
         {"CUL": (paso("a", 1000),)},
         {"a": 1},
@@ -245,6 +245,48 @@ def test_el_vehiculo_reparado_sustituye_al_siguiente_averiado():
     assert res.averias_por_flota == {"g": {"avería": 2}}
     # El primero falta 10 s; el segundo, desde t=61 hasta 10 s después de t=141.
     assert res.manutencion["flota_desglose"]["g"]["averia_s"] == 10 + (141 + 10 - 61)
+
+
+def test_el_respaldo_de_maquina_y_las_averias_de_flota_arbitran_la_misma_reserva():
+    # Si la máquina 'a' ocupa la reserva de 'g' entre t=10 y t=110, el vehículo que falla en t=41
+    # no la recibe hasta que acaba la reparación de 'a' (t=110 + 10 s de cambio).
+    res_maq_primero = motor.simular(
+        {"CUL": (paso("a", 1000),), "TAP": (paso("b", 1), paso("c", 1))},
+        {"a": 1, "b": 1, "c": 1},
+        [motor.Llegadas("CUL", 1, 0), motor.Llegadas("TAP", 10, 20)],
+        politica=motor.Politica(mantenedores=2, leyes_por_recurso={"a": _ley(CON_TECNICO)}),
+        rng_fallos_por_unidad={("a", 0): Sorteos(10, 1)},
+        cadenas={("TAP", 1): (motor.Tramo("A", "B", "g", 1, 10, 10, 0, 0),)},
+        flota={"g": 1},
+        ventana=(0, 2000),
+        leyes_flota={"g": _ley(CON_TECNICO)},
+        rng_flota={"g": Sorteos(25, 3)},
+        reservas_flota={"g": (1, 10)},
+        respaldos={"a": (15, 1.0, "g")},
+        comprobar=True,
+    )
+    assert fines(res_maq_primero) == [1015]
+    assert res_maq_primero.manutencion["flota_desglose"]["g"]["averia_s"] == (110 + 10) - 41
+
+    # Al revés: si la flota 'g' ya ocupa su única reserva (desde t=41 hasta t=341), cuando 'a'
+    # falla en t=50 el respaldo no entra y 'a' sufre los 100 s completos.
+    res_flota_primero = motor.simular(
+        {"CUL": (paso("a", 1000),), "TAP": (paso("b", 1), paso("c", 1))},
+        {"a": 1, "b": 1, "c": 1},
+        [motor.Llegadas("CUL", 1, 0), motor.Llegadas("TAP", 10, 20)],
+        politica=motor.Politica(mantenedores=2, leyes_por_recurso={"a": _ley(CON_TECNICO)}),
+        rng_fallos_por_unidad={("a", 0): Sorteos(50, 1)},
+        cadenas={("TAP", 1): (motor.Tramo("A", "B", "g", 1, 10, 10, 0, 0),)},
+        flota={"g": 1},
+        ventana=(0, 2000),
+        leyes_flota={"g": _ley(CON_TECNICO)},
+        rng_flota={"g": Sorteos(25, 3)},
+        reservas_flota={"g": (1, 10)},
+        respaldos={"a": (15, 1.0, "g")},
+        comprobar=True,
+    )
+    assert fines(res_flota_primero) == [1100]
+    assert res_flota_primero.manutencion["flota_desglose"]["g"]["averia_s"] == 10
 
 
 @pytest.mark.parametrize(

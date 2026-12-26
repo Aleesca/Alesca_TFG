@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 12;
+constexpr int VERSION_FORMATO = 14;
 
 class Lector {
     std::span<const double> datos;
@@ -106,6 +106,10 @@ Motor::Motor(Lector& c, PedirSorteos pedir, Exponencial exponencial_)
     leer_rutas(c);
     leer_averias(c);
     if (con_manutencion) leer_manutencion(c);
+    for (const Recurso& r : recursos)
+        if (r.flota_respaldo >= 0 &&
+            (!con_manutencion || r.flota_respaldo >= static_cast<int>(flotas.size())))
+            throw std::invalid_argument("Flota de reserva del respaldo inválida");
     if (con_turnos) {
         leer_laboratorio(c);
         leer_calendario(c);
@@ -210,7 +214,6 @@ void Motor::leer_ley(Lector& c, Ley& ley) {
         t.media = c.real();
         t.centro = c.real();
         t.sigma = c.real();
-        t.tope = c.real();
         t.acumulada = c.real();
         t.mecanica = c.real();
         t.trabajo_inicial = c.real();
@@ -241,7 +244,10 @@ void Motor::leer_averias(Lector& c) {
     }
     for (Recurso& r : recursos) {
         r.cambio_respaldo = c.real();
-        if (hay(r.cambio_respaldo)) r.parte_respaldo = c.real();
+        if (hay(r.cambio_respaldo)) {
+            r.parte_respaldo = c.real();
+            r.flota_respaldo = c.entero(-1);
+        }
     }
     fallos_explicitos.resize(c.cantidad());
     for (FalloExplicito& f : fallos_explicitos) {

@@ -306,26 +306,44 @@ def trayectorias():
     return casos
 
 
-def sensibilidad_a996_largas(pool, descargas_estres, niveles_base, adoptada, precios, huecos):
-    """Balance dinámico de ALM-ENT alimentado con la peor cola simultánea de A996_largas."""
+def _sensibilidad_escenario(
+    pool,
+    descargas_estres,
+    niveles_base,
+    adoptada,
+    precios,
+    huecos,
+    *,
+    registro_origen,
+    pointer_casos,
+    escenario_id,
+    prefijo_clave,
+    mantenimiento="cov4",
+):
+    """Balance dinámico de ALM-ENT alimentado con la peor cola simultánea de un escenario."""
     import ensayar_fiabilidad_plazo_cobertura_continua as fiab
 
-    casos_largas = datos.load(repo.PLAZO_59, pointer="/bloque_averias_largas_59/casos")
+    casos = datos.load(registro_origen, pointer=pointer_casos)
     peor_clave, peor_fila = max(
-        casos_largas.items(),
+        casos.items(),
         key=lambda kv: kv[1].get("espera_alm_ent_simultanea_max") or 0,
     )
     semilla = int(peor_fila["semilla"])
-    with repo.ajuste.piloto.capturar() as captura:
-        res_worker = fiab._simular_tarea_worker(
-            {
-                "bloque": "E_ALM_ENT",
-                "clave": f"a996_largas_alm_ent_s{semilla}",
-                "reparto": fiab.REPARTO_BASE,
-                "semilla": semilla,
-                "escenario": repo.ajuste.piloto.CASO_AVERIAS_LARGAS["id"],
-            }
-        )
+    mant_previo = fiab.MANTENIMIENTO
+    fiab._init_worker(mantenimiento=mantenimiento)
+    try:
+        with repo.ajuste.piloto.capturar() as captura:
+            res_worker = fiab._simular_tarea_worker(
+                {
+                    "bloque": "E_ALM_ENT",
+                    "clave": f"{prefijo_clave}_alm_ent_s{semilla}",
+                    "reparto": fiab.REPARTO_BASE,
+                    "semilla": semilla,
+                    "escenario": escenario_id,
+                }
+            )
+    finally:
+        fiab._init_worker(mantenimiento=mant_previo)
     cola = repo.leer_colas({"cola_horaria_piezas": repo.cola_horaria(captura["resultado"])})
     niveles_adoptados = con_adicional(niveles_base, adoptada)
     estres = repo.ESTRES.id
@@ -365,6 +383,22 @@ def sensibilidad_a996_largas(pool, descargas_estres, niveles_base, adoptada, pre
         },
         "con_cortes_48h_s4": resumen,
     }
+
+
+def sensibilidad_a996_largas(pool, descargas_estres, niveles_base, adoptada, precios, huecos):
+    """Balance dinámico de ALM-ENT alimentado con la peor cola simultánea de A996_largas."""
+    return _sensibilidad_escenario(
+        pool,
+        descargas_estres,
+        niveles_base,
+        adoptada,
+        precios,
+        huecos,
+        registro_origen=repo.PLAZO_59,
+        pointer_casos="/bloque_averias_largas_59/casos",
+        escenario_id=repo.ajuste.piloto.CASO_AVERIAS_LARGAS["id"],
+        prefijo_clave="a996_largas",
+    )
 
 
 def analizar_reposicion(pool, futuros_descargas):
@@ -427,6 +461,44 @@ def analizar_reposicion(pool, futuros_descargas):
     }
     nominal = ensayar_nivel(0, barridos[NOMINAL.id], NOMINAL.id)
     sens_largas = sensibilidad_a996_largas(pool, descargas_estres, niveles, adoptada, precios, huecos)
+    averias_tipo = "data/fabricacion/resultados/averias-por-tipo.json"
+    sens_a996_medidas = _sensibilidad_escenario(
+        pool,
+        descargas_estres,
+        niveles,
+        adoptada,
+        precios,
+        huecos,
+        registro_origen=averias_tipo,
+        pointer_casos="/escenarios/A996_medidas/casos",
+        escenario_id="A996_medidas",
+        prefijo_clave="a996_medidas",
+    )
+    sens_a990_medidas = _sensibilidad_escenario(
+        pool,
+        descargas_estres,
+        niveles,
+        adoptada,
+        precios,
+        huecos,
+        registro_origen=averias_tipo,
+        pointer_casos="/escenarios/A990_medidas/casos",
+        escenario_id="A990_medidas",
+        prefijo_clave="a990_medidas",
+    )
+    sens_a980_medidas_prev = _sensibilidad_escenario(
+        pool,
+        descargas_estres,
+        niveles,
+        adoptada,
+        precios,
+        huecos,
+        registro_origen=averias_tipo,
+        pointer_casos="/escenarios/A980_medidas_preventivo/casos",
+        escenario_id="A980_medidas",
+        prefijo_clave="a980_medidas_preventivo",
+        mantenimiento="cov4_vent",
+    )
     return {
         "hipotesis": {
             "corte_h": CORTE_H,
@@ -452,6 +524,9 @@ def analizar_reposicion(pool, futuros_descargas):
         "reserva_adoptada_S4": ensayar_nivel(adoptada, criticos),
         "averias_con_reserva_adoptada": {k: v.result() for k, v in averias.items()},
         "sensibilidad_a996_largas": sens_largas,
+        "sensibilidad_a996_medidas": sens_a996_medidas,
+        "sensibilidad_a990_medidas": sens_a990_medidas,
+        "sensibilidad_a980_medidas_preventivo": sens_a980_medidas_prev,
     }
 
 

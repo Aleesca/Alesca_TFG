@@ -6,9 +6,7 @@ entregas del DES de muelles y la liberación de calidad, comprobando cada año c
 ``reposicion-consumo-real.json``. Con ``--rehacer`` repite trayectorias y
 cortes; con ``--cortes``, solo los cortes de suministro. ``--criticas`` repite el balance con las
 colas mayores de ``cierre-limitaciones.json`` y con los respaldos de ``OP-20`` y ``TAP-03``,
-en ``reposicion-colas-criticas.json``. Los registros anteriores
-``reposicion.json`` (oleadas) y ``reposicion-cobertura-continua.json`` (pedido al
-takt, sin contar la cola) quedan congelados y no se escriben.
+en ``reposicion-colas-criticas.json``.
 
 Ejecutar con:
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/comprobar_reposicion.py

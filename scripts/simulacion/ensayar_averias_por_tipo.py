@@ -1,8 +1,11 @@
-"""Años con averías rutinarias y mayores, y averías de los vehículos, en la base y en la línea real.
+"""Años con averías rutinarias y mayores, y averías de los vehículos, en la escala homogénea y estrés.
 
-Repite los años de la campaña de fiabilidad con las leyes de ``calcular_leyes_averia.py``: en la base,
-en la planta adoptada, a la que aplica la regla de decisión de esa campaña, y en la línea real con cada
-medida de mantenimiento. La planta adoptada se simula también con tres técnicos.
+Repite los años de la campaña de fiabilidad con las leyes de ``calcular_leyes_averia.py`` y la
+misma flota de vehículos (con kit crítico en planta y arbitraje de la reserva de aluminio): la
+escala homogénea de la planta adoptada al 99,6 % (con ``cov4``, Bloque B y ``cov3``), al 99,0 % y
+al 98,0 % (con preventivo en turno y con la palanca de preventivo fuera de turno ``cov4_vent``),
+más la prueba de estrés de averías largas ``A980_ZF`` con vehículos. Registra además las 10
+ventanas móviles trimestrales de disponibilidad por año (ZF §1.5.3.2).
 
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_averias_por_tipo.py
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_averias_por_tipo.py --anos 8
@@ -12,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import statistics
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 
@@ -24,10 +28,14 @@ from contrastar_disponibilidad_estocastica import (
     ESCENARIOS_POR_TIPO,
     LEYES_AVERIA,
     PLANTA_ADOPTADA,
+    escenario_disponibilidad,
 )
 from simulador import planta
 
 DESTINO = "data/fabricacion/resultados/averias-por-tipo.json"
+BAJO_HOMOGENEO = escenario_disponibilidad("A980_medidas")
+PEOR_CON_FLOTA = escenario_disponibilidad("A980_ZF")
+ESCENARIOS_CAMPANA = (*ESCENARIOS_POR_TIPO, PEOR_CON_FLOTA)
 
 
 def _media_por_ano(filas, campo):
@@ -41,6 +49,30 @@ def _media_por_ano(filas, campo):
     }
 
 
+def _resumir_trimestres(validas):
+    """Resume las 10 ventanas móviles de 3 meses por año de las trayectorias válidas."""
+    con_datos = [f["trimestres_disponibilidad_pct"] for f in validas if "trimestres_disponibilidad_pct" in f]
+    if not con_datos:
+        return {}
+    salida = {}
+    for clave in ("correctiva", "efectiva"):
+        todas = sorted(v for fila in con_datos for v in fila[clave])
+        n = len(todas)
+        p05 = todas[max(0, math.floor(0.05 * (n - 1)))]
+        salida[clave] = {
+            "ventanas": n,
+            "min_pct": todas[0],
+            "p05_pct": p05,
+            "mediana_pct": round(statistics.median(todas), 4),
+            "max_pct": todas[-1],
+            "ventanas_bajo_99": sum(v < 99.0 for v in todas),
+            "anos_con_aviso_99": sum(any(v < 99.0 for v in fila[clave]) for fila in con_datos),
+            "ventanas_bajo_98": sum(v < 98.0 for v in todas),
+            "anos_con_bajo_98": sum(any(v < 98.0 for v in fila[clave]) for fila in con_datos),
+        }
+    return salida
+
+
 def _resumir(filas, escenario):
     validas = [f for f in filas if f["margen_h"] is not None]
     return {
@@ -50,6 +82,7 @@ def _resumir(filas, escenario):
         "cumplen_con_paradas_semanales": sum(
             f["cumple"] and f["margen_h"] >= conjunta.COTA_SEMANAL_H for f in validas
         ),
+        "ventanas_trimestrales": _resumir_trimestres(validas),
         "averias_por_ano": _media_por_ano(validas, "fallos_por_tipo"),
         "averias_vehiculos_por_ano": _media_por_ano(validas, "averias_por_flota"),
     }
@@ -66,7 +99,8 @@ def _lanzar(pool, escenario, semillas, reparto=fiab.REPARTO_BASE):
                 "reparto": reparto,
                 "semilla": s,
                 "escenario": escenario["id"],
-                "cambios": escenario["cambios"],
+                "con_flota_por_tipo": True,
+                "medir_trimestres": True,
             }
             for s in semillas
         ],
@@ -117,21 +151,30 @@ def calcular(anos=None):
     with ProcessPoolExecutor(
         ajuste.PROCESOS_MAX, initializer=fiab._init_worker
     ) as pool:
-        pedidos = [(e, _lanzar(pool, e, semillas)) for e in ESCENARIOS_POR_TIPO]
+        pedidos = [(e, _lanzar(pool, e, semillas)) for e in ESCENARIOS_CAMPANA]
         filas = {e["id"]: _recoger(r, semillas) for e, r in pedidos}
         decision = _decidir(pool, filas[PLANTA_ADOPTADA["id"]], semillas)
+    with ProcessPoolExecutor(
+        ajuste.PROCESOS_MAX,
+        initializer=fiab._init_worker,
+        initargs=(None, None, None, "cov4_vent"),
+    ) as pool:
+        bajo_preventivo = _recoger(_lanzar(pool, BAJO_HOMOGENEO, semillas), semillas)
     with ProcessPoolExecutor(
         ajuste.PROCESOS_MAX,
         initializer=fiab._init_worker,
         initargs=(None, None, None, "cov3"),
     ) as pool:
         cov3 = _recoger(_lanzar(pool, PLANTA_ADOPTADA, semillas), semillas)
+    escenarios = {e["id"]: _resumir(filas[e["id"]], e) for e in ESCENARIOS_CAMPANA}
+    escenarios["A980_medidas_preventivo"] = _resumir(
+        bajo_preventivo,
+        {**BAJO_HOMOGENEO, "id": "A980_medidas_preventivo", "mantenimiento": "cov4_vent"},
+    )
     return {
         "huella_planta": planta.huella(),
         "leyes": datos.load(LEYES_AVERIA),
-        "escenarios": {
-            e["id"]: _resumir(filas[e["id"]], e) for e in ESCENARIOS_POR_TIPO
-        },
+        "escenarios": escenarios,
         "planta_adoptada": decision | {"cov3": _resumir(cov3, PLANTA_ADOPTADA)},
     }
 
