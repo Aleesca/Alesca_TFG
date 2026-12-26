@@ -10,3 +10,4 @@ variantes de proceso comparten el original del fabricante. Las piezas y los
 | [Lagun L2000](lagun-l2000/README.md) | Mecanizado de culatas (45) y de tapas de culata (5) | [Conjunto en Fusion](lagun-l2000/fusion/lagun-l2000.f3d) · [STEP](lagun-l2000/fusion/lagun-l2000.step) |
 | [Bancos de trabajo](bancos/README.md) | Recepción (7), rebabado (10) y control final (15) de culatas y tapas; recepción y control final de cigüeñales (5) | Cuatro variantes sobre una base común, en Fusion y STEP |
 | [MecWash MWX600](mecwash-mwx600/README.md) | Lavado de culatas (4) | [Conjunto en Fusion](mecwash-mwx600/fusion/mecwash-mwx600.f3d) · [STEP](mecwash-mwx600/fusion/mecwash-mwx600.step) |
+| [Komatsu NTC GPM320](komatsu-gpm320/README.md) | Fresado de apoyos y muñequillas de cigüeñales (4) | [Conjunto en Fusion](komatsu-gpm320/fusion/komatsu-gpm320.f3d) · [STEP](komatsu-gpm320/fusion/komatsu-gpm320.step) |
