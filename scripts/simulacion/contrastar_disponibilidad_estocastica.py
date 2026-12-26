@@ -176,7 +176,12 @@ CASO_99 = _escenario_por_tipo(
     "Caso medio al 99 %: misma planta adoptada calibrada al 99,0 % efectivo de disponibilidad.",
     0.99,
 )
-ESCENARIOS_POR_TIPO = (PLANTA_ADOPTADA, CASO_99)
+CASO_98 = _escenario_por_tipo(
+    "A980_medidas",
+    "Caso bajo al 98 %: misma planta adoptada calibrada al 98,0 % efectivo de disponibilidad.",
+    0.98,
+)
+ESCENARIOS_POR_TIPO = (PLANTA_ADOPTADA, CASO_99, CASO_98)
 
 
 def escenario_disponibilidad(esc_id: str) -> dict:

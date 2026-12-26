@@ -1,10 +1,10 @@
-"""Años con averías rutinarias y mayores, y averías de los vehículos, en los tres escalones.
+"""Años con averías rutinarias y mayores, y averías de los vehículos, en la escala homogénea y estrés.
 
 Repite los años de la campaña de fiabilidad con las leyes de ``calcular_leyes_averia.py`` y la
-misma flota de vehículos (con kit crítico en planta y arbitraje de la reserva de aluminio): en la
-planta adoptada al 99,6 % (con ``cov4``, Bloque B y ``cov3``), en el caso medio al 99,0 % y en la
-planta peor ``A980_ZF`` con vehículos. Registra además las 10 ventanas móviles trimestrales de
-disponibilidad por año (ZF §1.5.3.2).
+misma flota de vehículos (con kit crítico en planta y arbitraje de la reserva de aluminio): la
+escala homogénea de la planta adoptada al 99,6 % (con ``cov4``, Bloque B y ``cov3``), al 99,0 % y
+al 98,0 %, más la prueba de estrés de averías largas ``A980_ZF`` con vehículos. Registra además
+las 10 ventanas móviles trimestrales de disponibilidad por año (ZF §1.5.3.2).
 
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_averias_por_tipo.py
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/ensayar_averias_por_tipo.py --anos 8

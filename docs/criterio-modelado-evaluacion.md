@@ -483,8 +483,13 @@ Las leyes las calcula [`calcular_leyes_averia.py`](../scripts/simulacion/calcula
 [campaña de fiabilidad](#decisión-sobre-una-campaña-de-fiabilidad), con la misma flota de
 vehículos, el arbitraje conjunto de la reserva de aluminio y las diez ventanas móviles trimestrales
 por año (`#/escenarios/*/ventanas_trimestrales`, criterio mensual de tres meses de
-[ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=203), §1.5.3.2), formando tres
-escalones homogéneos:
+[ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=203), §1.5.3.2). Siguiendo el
+criterio de comparabilidad y variación controlada de parámetros
+([VDI 3633 Blatt 3](https://www.vdi.de/richtlinien/details/vdi-3633-blatt-3-simulation-von-logistik-materialfluss-und-produktionssystemen-experimentplanung-und-auswertung);
+[VDA 4811](https://www.vda.de/dam/jcr:c667e5ea-115b-4aa9-b2c0-e35ceb69c4ef/1395759260_en_358330402.pdf)),
+la escala principal mantiene exactamente las mismas reglas de taller y repuestos en los tres
+niveles, y separa aparte la prueba de estrés de reparaciones largas para no confundir el efecto de
+la disponibilidad con el de la duración de parada:
 
 - *Planta adoptada (`A996_medidas`):* ley común al `99,6 %` con los conjuntos críticos en planta y
   entrega contratada en `24 h` en el resto. Se le aplica la
@@ -495,14 +500,18 @@ escalones homogéneos:
 - *Caso medio (`A990_medidas`):* la misma planta adoptada calibrada para que su disponibilidad
   correctiva ponderada por parque sea efectivamente del `99,0 %` (en línea con `VDI 3423` y
   `VDA 4811`, evitando desajustar el modelo frente al KPI medido), subiendo la frecuencia común sin
-  alargar la duración de cada avería (que ya prueba `A980_ZF`). Evalúa el disparo del aviso mensual
-  del `99 %` en ventanas móviles trimestrales y el margen disponible para reaccionar, y su balance
-  dinámico de `ALM-ENT` figura en
-  `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a990_medidas`.
-- *Planta peor con vehículos (`A980_ZF`):* el escenario límite al `98 %` con averías de `4 h`
-  ([ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=590), §1.5.3) repetido con la
-  misma flota de vehículos y arbitraje de reserva (`averias-por-tipo.json#/escenarios/A980_ZF`)
-  para cerrar los tres escalones en condiciones homogéneas.
+  alargar la duración de cada avería. Evalúa el disparo del aviso mensual del `99 %` en ventanas
+  móviles trimestrales y el margen disponible para reaccionar, y su balance dinámico de `ALM-ENT`
+  figura en `traslado-vacios-alm-pt.json#/reposicion/sensibilidad_a990_medidas`.
+- *Caso bajo homogéneo (`A980_medidas`):* exactamente la misma planta adoptada, con las mismas
+  reglas de taller y repuestos en planta, calibrada al `98,0 %` efectivo (el mínimo contractual de
+  [ZF](https://www.zf.com/apps/supplierboard/rest/filesv/download?id=590), §1.5.3) para medir el
+  efecto puro de la disponibilidad sin alterar la duración de las reparaciones
+  (`averias-por-tipo.json#/escenarios/A980_medidas`).
+- *Prueba de estrés con averías largas (`A980_ZF`):* aparte de la escala principal, repite el
+  escenario límite al `98 %` con reparaciones uniformes de `4 h` y la misma flota de vehículos
+  (`averias-por-tipo.json#/escenarios/A980_ZF`), para aislar el castigo adicional de alargar las
+  reparaciones a igual disponibilidad.
 
 **Ley común de las máquinas.** Todas las máquinas de proceso (más `OP-140`, sin mayores) siguen la
 misma ley; `CUL-04` no se avería por ser doce puestos iguales sin dato de campo de su equipo de
@@ -524,9 +533,10 @@ medida:
   orden de magnitud del `99,6 %` en los centros de culata y tapa, sin importar sus tasas al modelo.
 - *Frecuencia:* en `A996_medidas` se fija con la entrega contratada de `24 h` en todas las máquinas,
   de modo que tener el conjunto en planta acorta la avería mayor sin hacerla más frecuente. En
-  `A990_medidas` la frecuencia sigue siendo única para las `79` máquinas con mayores, pero se calibra
-  con la reparación media ponderada por unidades de la planta ya equipada para que la disponibilidad
-  resultante coincida con el `99,0 %` sin penalizar la frecuencia de los equipos con repuesto.
+  `A990_medidas` y `A980_medidas` la frecuencia sigue siendo única para las `79` máquinas con
+  mayores, pero se calibra con la reparación media ponderada por unidades de la planta ya equipada
+  para que la disponibilidad resultante coincida con el `99,0 %` y el `98,0 %` sin penalizar la
+  frecuencia de los equipos con repuesto.
 - *Oficio:* sigue el reparto `70/30` de la planta.
 - *Solo cambia lo propio de cada máquina:* el horno (`OP-80`) se enfría y se recalienta, la avería
   mayor de inducción (`OP-70`, el generador) la repara un eléctrico y `OP-140` no tiene mayores.

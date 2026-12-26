@@ -3,10 +3,11 @@
 Las fuentes y los supuestos están en ``docs/criterio-modelado-evaluacion.md``, en «Averías por
 tipo». En la planta adoptada (``A996_medidas``) la frecuencia común se fija al 99,6 % con entrega
 en 24 h en todas las máquinas y los conjuntos en planta acortan las mayores sin variar esa
-frecuencia. En el caso medio (``A990_medidas``) la frecuencia común se calibra sobre la planta ya
-equipada para que su disponibilidad media ponderada por parque sea el 99,0 % efectivo del aviso
-mensual. En los vehículos se sigue el mismo criterio: frecuencia fijada al 95 % contractual con
-entrega en 24 h y espera acortada con el paquete de repuestos críticos en planta.
+frecuencia. En los escalones degradados (``A990_medidas`` y ``A980_medidas``) la frecuencia común
+se calibra sobre la planta ya equipada para que su disponibilidad media ponderada por parque sea
+el 99,0 % y el 98,0 % efectivos manteniendo las mismas estrategias de taller. En los vehículos se
+sigue el mismo criterio: frecuencia fijada al 95 % contractual con entrega en 24 h y espera
+acortada con el paquete de repuestos críticos en planta.
 
     .\\scripts\\uv.ps1 run --locked python scripts/simulacion/calcular_leyes_averia.py
 """
@@ -170,10 +171,10 @@ def calcular_maquinas(parte_mayores, disponibilidad, *, calibrar_adoptada=False)
 
     Por defecto (``A996_medidas``), la frecuencia común se fija con ``ENTREGA_CONTRATADA_H`` en
     todas las máquinas y los recursos de ``CONJUNTOS_EN_PLANTA`` acortan después su avería mayor a
-    ``TRAER_CONJUNTO_H`` sin variar su frecuencia. Con ``calibrar_adoptada=True`` (``A990_medidas``),
-    la frecuencia común de las 79 máquinas con mayores se calibra con la reparación media ponderada
-    por parque ya equipada, para que la disponibilidad resultante de la planta coincida con el
-    objetivo sin penalizar la frecuencia de las máquinas con repuestos.
+    ``TRAER_CONJUNTO_H`` sin variar su frecuencia. Con ``calibrar_adoptada=True`` (``A990_medidas``
+    y ``A980_medidas``), la frecuencia común de las 79 máquinas con mayores se calibra con la
+    reparación media ponderada por parque ya equipada, para que la disponibilidad resultante de la
+    planta coincida con el objetivo sin penalizar la frecuencia de las máquinas con repuestos.
     """
     parque = parque_con_ley()
     rutinaria = {
@@ -275,7 +276,7 @@ def calcular():
             esc["id"]: calcular_maquinas(
                 centro["parte_mayores"],
                 esc["disponibilidad_objetivo"],
-                calibrar_adoptada=esc["id"] == "A990_medidas",
+                calibrar_adoptada=esc["id"] != "A996_medidas",
             )
             for esc in ESCENARIOS_POR_TIPO
         },

@@ -55,8 +55,12 @@ def test_ley_comun_respeta_reglas_de_frecuencia_duracion_y_calibracion(registro)
     parque = planta.entradas()[1]
     con_ley = (set(parque) - cde.RECURSOS_MANUALES) | {"control_final_OP140"}
     en_planta = set(cde.CONJUNTOS_EN_PLANTA)
-    assert set(registro["maquinas"]) == {"A996_medidas", "A990_medidas"}
-    for esc_id, objetivo in (("A996_medidas", 0.996), ("A990_medidas", 0.99)):
+    assert set(registro["maquinas"]) == {"A996_medidas", "A990_medidas", "A980_medidas"}
+    for esc_id, objetivo in (
+        ("A996_medidas", 0.996),
+        ("A990_medidas", 0.99),
+        ("A980_medidas", 0.98),
+    ):
         maquinas = registro["maquinas"][esc_id]
         assert set(maquinas) == con_ley
         con_mayores = {r: ley for r, ley in maquinas.items() if r != "control_final_OP140"}
@@ -80,20 +84,21 @@ def test_ley_comun_respeta_reglas_de_frecuencia_duracion_y_calibracion(registro)
         op140 = maquinas["control_final_OP140"]
         assert list(op140["tipos"]) == ["rutinaria"]
         assert op140["disponibilidad"] == pytest.approx(objetivo)
-    # En A996_medidas la frecuencia sale del 99,6 % con entrega 24 h; en A990_medidas la planta ya
-    # equipada promedia exactamente el 99,0 % ponderado por unidades.
+    # En A996_medidas la frecuencia sale del 99,6 % con entrega 24 h; en A990_medidas y
+    # A980_medidas la planta ya equipada promedia exactamente el objetivo ponderado por unidades.
     a996 = registro["maquinas"]["A996_medidas"]
     assert a996["rectificadora_cbn_OP90"]["disponibilidad"] == pytest.approx(0.996)
     assert a996["centro_tapa"]["disponibilidad"] > 0.996
-    a990 = registro["maquinas"]["A990_medidas"]
-    con_mayores_990 = {r: ley for r, ley in a990.items() if r != "control_final_OP140"}
-    total_uds = sum(parque[r] for r in con_mayores_990)
-    ttf_990 = next(iter(con_mayores_990.values()))["media_ttf_h"]
-    media_rep_990 = (
-        sum(parque[r] * ley["media_reparacion_h"] for r, ley in con_mayores_990.items())
-        / total_uds
-    )
-    assert ttf_990 / (ttf_990 + media_rep_990) == pytest.approx(0.99)
+    for esc_id, objetivo in (("A990_medidas", 0.99), ("A980_medidas", 0.98)):
+        maqs = registro["maquinas"][esc_id]
+        con_mayores_esc = {r: ley for r, ley in maqs.items() if r != "control_final_OP140"}
+        total_uds = sum(parque[r] for r in con_mayores_esc)
+        ttf_esc = next(iter(con_mayores_esc.values()))["media_ttf_h"]
+        media_rep_esc = (
+            sum(parque[r] * ley["media_reparacion_h"] for r, ley in con_mayores_esc.items())
+            / total_uds
+        )
+        assert ttf_esc / (ttf_esc + media_rep_esc) == pytest.approx(objetivo)
 
 
 def test_vehiculos_fijan_frecuencia_al_95_y_acortan_mayores_con_kit_en_planta(registro):
