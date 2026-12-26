@@ -177,6 +177,12 @@ las referencias de proceso no son automáticamente datums de aceptación.
 | Culata | A: plano inferior en tres contactos; B: lateral terminado +Y en dos; C: contacto longitudinal. Antes de terminar B se usa el lateral opuesto. Precargas primarias de 2.500 N, laterales 3.000 N, axial 2.000 N y contrapunto 2.500 N | Palpar cámaras y corregir origen antes de tratar una cara colada como precisa. No apoyar bocas, fondos ni caras parciales; terminar las zonas ocupadas por aprietes tras reubicarlos y verificar referencia |
 | Tapa | A/B/C en disposición 3-2-1 sobre caras de entrada; tres aprietes de 2.500 N para los siete taladros. Para planear se sustituyen por uno de 7.500 N, desplazado después para terminar su huella | Mantener A/B/C en el traslado. Sin empuje hacia A existe separación del modelo. Los apoyos no ocupan junta ni taladros; los aprietes sí ocupan junta y no pueden atravesarse con la fresa |
 
+En el planeado del plano inferior de la culata, las tres bridas no pueden quedar
+enfrentadas a los apoyos: actúan en resaltes del flanco de cierres, uno junto a
+cada apoyo (`culata_util.bridas_en_resaltes_mm`). Este montaje no lleva apriete
+primario opuesto, porque caería en la cara que se mecaniza. Los demás montajes
+conservan las bridas ideales sobre los apoyos.
+
 Cada huella, Ø12 salvo las Ø8 del eje longitudinal de la tapa, debe estar
 contenida en su cara y su zapata exterior de 20 mm
 quedar libre. Usar la normal exterior de cara, no la normal matemática del
@@ -488,6 +494,8 @@ Usan módulo hipotético de 70 GPa para aluminio,
 sin atribuirlo a propiedades medidas T5.
 La cuota es el 20 % de T−U, o del semiancho bilateral tras U: elección del
 estudio, no exigencia universal. Equilibrio y reacciones positivas no prueban rigidez.
+El modelo de rigidez del plano inferior conserva las bridas ideales y no incluye
+la flexión de los resaltes.
 
 Las cuotas de rigidez (`results/definicion-piezas/rigidez-amarres.json#/cuotas`) cubren la planitud del inferior, de los cierres y de los laterales. No se adoptó `UTIL-CUL-02` porque el incremento de corte superaba las cuotas de forma y abría contactos en cierres, laterales y guías; tampoco se adopta la hipótesis coaxial de `1.000 N`. Esto no declara capacidad ni prueba imposibilidad de fabricación.
 

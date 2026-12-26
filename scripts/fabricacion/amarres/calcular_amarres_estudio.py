@@ -89,17 +89,48 @@ def system(contacts, clamps):
     return origin, inverse, baseline, float(np.linalg.cond(scaled))
 
 
+def bridas_en_resaltes(setup, util):
+    """Contactos y aprietes de un montaje, con sus bridas en los resaltes reales.
+
+    Los montajes sin resaltes definidos conservan las bridas ideales sobre los
+    apoyos. En los demás se quita el apriete primario opuesto, que cae en la cara
+    que se mecaniza.
+    """
+    puntos = util["bridas_en_resaltes_mm"].get(setup["montaje"])
+    if puntos is None:
+        return setup
+    normal = -np.array(setup["contactos"][0]["normal_exterior"], dtype=float)
+    bridas = [
+        {
+            "punto_mm": punto,
+            "normal_exterior": normal.tolist(),
+            "tipo": "brida",
+            "fuerza_N": fuerza,
+        }
+        for punto, fuerza in zip(puntos, util["bridas_N"], strict=True)
+    ]
+    resto = [
+        c for c in setup["contrapuntos_apriete"] if c["tipo"] != "opuesto_primario"
+    ]
+    return {**setup, "contrapuntos_apriete": resto + bridas, "bridas_reales": True}
+
+
 def head_fixture(data, fusion):
     """Evalúa el equilibrio rígido y los límites de los amarres de culata."""
     d = data["culata_util"]
     results = []
     area = math.pi * d["contacto_diametro_mm"] ** 2 / 4
-    for setup in fusion["amarres_culata"]:
+    setups = [bridas_en_resaltes(setup, d) for setup in fusion["amarres_culata"]]
+    for setup in setups:
         contacts = setup["contactos"]
-        clamps = [
-            (c["punto_mm"], np.array(c["normal_exterior"]) * n)
-            for c, n in zip(contacts[:3], d["bridas_N"], strict=True)
-        ]
+        clamps = (
+            []
+            if setup.get("bridas_reales")
+            else [
+                (c["punto_mm"], np.array(c["normal_exterior"]) * n)
+                for c, n in zip(contacts[:3], d["bridas_N"], strict=True)
+            ]
+        )
         opposed = setup["contrapuntos_apriete"]
         if opposed and "tipo" in opposed[0]:
             force_by_type = {
@@ -108,7 +139,7 @@ def head_fixture(data, fusion):
                 "opuesto_primario": d["apriete_opuesto_primario_N"],
             }
             for contact in opposed:
-                force = force_by_type[contact["tipo"]]
+                force = contact.get("fuerza_N") or force_by_type[contact["tipo"]]
                 clamps.append(
                     (
                         contact["punto_mm"],
@@ -146,6 +177,9 @@ def head_fixture(data, fusion):
         results.append(
             {
                 "montaje": setup["montaje"],
+                "bridas": "en_resaltes"
+                if setup.get("bridas_reales")
+                else "ideales_sobre_apoyos",
                 "rango": 6,
                 "condicion_matriz_normalizada": condition,
                 "precarga_reacciones_N": base.tolist(),
@@ -170,8 +204,6 @@ def head_fixture(data, fusion):
             ),
             "tipo": "Dos topes laterales y uno longitudinal ya comprobados, con aprietes opuestos; no dos estaciones ficticias en el plano de apoyos.",
         },
-        "cierre_de_traslacion": translation_closure(
-            fusion["amarres_culata"], "contrapuntos_apriete"
-        ),
+        "cierre_de_traslacion": translation_closure(setups, "contrapuntos_apriete"),
         "limite": "Equilibrio rígido de seis reacciones con las precargas supuestas aplicadas en los contrapuntos medidos. Esas normales cierran las tres traslaciones en el modelo unilateral. Las bridas y topes son actuadores ideales, sin anclajes ni elasticidad validados.",
     }
