@@ -1,0 +1,63 @@
+"""Leyes de avería por tipo de las máquinas y de los vehículos."""
+
+import numpy as np
+import pytest
+
+import calcular_leyes_averia as leyes
+import contrastar_disponibilidad_estocastica as cde
+from simulador import planta
+
+
+@pytest.fixture(scope="module")
+def registro():
+    return leyes.calcular()
+
+
+def test_cola_de_la_lognormal_coincide_con_una_muestra():
+    media, desviacion, limite = 4.04, 13.44, 8.0
+    varianza = np.log1p((desviacion / media) ** 2)
+    muestra = np.random.default_rng(1).lognormal(
+        np.log(media) - varianza / 2, np.sqrt(varianza), 2_000_000
+    )
+    cola = muestra[muestra > limite]
+    probabilidad, primero, _ = leyes._momentos_cola(media, desviacion, limite)
+    assert probabilidad == pytest.approx(cola.size / muestra.size, rel=0.01)
+    assert primero / probabilidad == pytest.approx(cola.mean(), rel=0.02)
+
+
+def test_todas_las_maquinas_tienen_ley_en_los_dos_escenarios(registro):
+    con_ley = (set(planta.entradas()[1]) - cde.RECURSOS_MANUALES) | {
+        "control_final_OP140"
+    }
+    for escenario in cde.ESCENARIOS_POR_TIPO:
+        assert set(registro["maquinas"][escenario["id"]]) == con_ley
+
+
+def test_la_linea_real_no_cambia_la_frecuencia_de_las_mayores(registro):
+    base, real = (registro["maquinas"][e["id"]] for e in cde.ESCENARIOS_POR_TIPO)
+    for recurso, ley in base.items():
+        assert ley["disponibilidad"] == pytest.approx(0.996)
+        if "mayor" in ley["tipos"]:
+            por_hora = [
+                x[recurso]["tipos"]["mayor"]["peso"] / x[recurso]["media_ttf_h"]
+                for x in (base, real)
+            ]
+            assert por_hora[0] == pytest.approx(por_hora[1])
+
+
+def test_el_escenario_por_tipos_lleva_al_motor_las_visitas_del_tecnico():
+    parque = {"horno_revenido_OP80": 3, "recepcion": 1}
+    politica = cde._politica_disponibilidad(
+        parque, cde.escenario_disponibilidad("linea_real")
+    )
+    assert set(politica.leyes_por_recurso) == {"horno_revenido_OP80"}
+    rutinaria, mayor = politica.leyes_por_recurso["horno_revenido_OP80"].tipos
+    assert rutinaria.trabajo_inicial_s is None
+    assert (mayor.trabajo_inicial_s, mayor.trabajo_final_s, mayor.rearranque_s) == (
+        0.5 * 3600,
+        5 * 3600,
+        1.5 * 3600,
+    )
+    flota = cde.opciones_por_tipo({"Al": 7})
+    assert flota["reservas_flota"] == {"Al": (1, 1800.0)}
+    assert flota["leyes_flota"]["Al"].tipos[1].nombre == "mayor"

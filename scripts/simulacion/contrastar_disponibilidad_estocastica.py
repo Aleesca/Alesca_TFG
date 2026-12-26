@@ -44,10 +44,12 @@ from simulacion_estocastica.ventanas import (
 from simulador import planta
 from simulador.motor import (
     LIMITE_EVENTOS_DEFECTO,
+    MAX_FALLOS_POR_UNIDAD,
     RELOJ_OPERATIVO,
     FalloExplicito,
     LeyFallo,
     Politica,
+    TipoAveria,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,6 +57,7 @@ DESTINO = "data/fabricacion/resultados/contraste-disponibilidad-estocastica.json
 DESTINO_LARGO = (
     "data/fabricacion/resultados/contraste-disponibilidad-estocastica-largo.json"
 )
+LEYES_AVERIA = "data/fabricacion/resultados/leyes-averia.json"
 PILOTO_LARGO = 8
 MAX_REPLICAS_AMPLIACION = 24
 
@@ -126,13 +129,70 @@ ESCENARIOS_DISPONIBILIDAD = (
 )
 
 
+# Averías rutinarias y mayores, con una ley por máquina y averías de los vehículos. Las calcula
+# ``calcular_leyes_averia.py``.
+ESCENARIOS_POR_TIPO = tuple(
+    {
+        "id": esc_id,
+        "descripcion": descripcion,
+        "disponibilidad_objetivo": disponibilidad,
+        "mttr_s": None,
+        "mttf_op_s": None,
+        "sigma_reparacion": None,
+        "cv_proceso": CV_PROCESO_BASE,
+        "por_tipo": True,
+    }
+    for esc_id, descripcion, disponibilidad in (
+        ("A996_tipos", "Base por tipos: A_T = 99,6 % en todas las máquinas.", 0.996),
+        ("linea_real", "Línea real: frecuencia publicada para cada operación.", None),
+    )
+)
+
+
 def escenario_disponibilidad(esc_id: str) -> dict:
-    """Devuelve el escenario de ``ESCENARIOS_DISPONIBILIDAD`` con identificador ``esc_id``."""
-    for esc in ESCENARIOS_DISPONIBILIDAD:
+    """Devuelve el escenario con identificador ``esc_id``, distinga o no tipos de avería."""
+    for esc in (*ESCENARIOS_DISPONIBILIDAD, *ESCENARIOS_POR_TIPO):
         if esc["id"] == esc_id:
             return esc
     raise KeyError(esc_id)
 
+
+def _ley_por_tipos(fila: dict) -> LeyFallo:
+    """Ley del motor a partir de un registro de ``LEYES_AVERIA``."""
+    return LeyFallo(
+        media_ttf_s=fila["media_ttf_h"] * 3600,
+        media_reparacion_s=fila["media_reparacion_h"] * 3600,
+        max_fallos_por_unidad=MAX_FALLOS_POR_UNIDAD,
+        reloj=RELOJ_OPERATIVO,
+        tipos=tuple(
+            TipoAveria(
+                nombre=nombre,
+                peso=t["peso"],
+                media_reparacion_s=t["media_h"] * 3600,
+                sigma_reparacion=t["sigma"],
+                mecanica=t.get("mecanica"),
+                trabajo_inicial_s=(
+                    t["trabajo_inicial_h"] * 3600 if "trabajo_inicial_h" in t else None
+                ),
+                trabajo_final_s=t.get("trabajo_final_h", 0.0) * 3600,
+                rearranque_s=t.get("rearranque_h", 0.0) * 3600,
+                apartado_s=t["apartado_h"] * 3600 if "apartado_h" in t else None,
+            )
+            for nombre, t in fila["tipos"].items()
+        ),
+    )
+
+
+def opciones_por_tipo(flota) -> dict:
+    """Averías y reserva de cada subflota y cuna de cambio de los escenarios por tipos."""
+    vehiculos = datos.load(LEYES_AVERIA, pointer="/vehiculos")
+    ley = _ley_por_tipos(vehiculos["ley"])
+    reserva = (vehiculos["reservas"], vehiculos["cambio_reserva_h"] * 3600)
+    return {
+        "leyes_flota": dict.fromkeys(flota, ley),
+        "reservas_flota": dict.fromkeys(flota, reserva),
+        "cuna_cambio": planta.CUNA_CAMBIO,
+    }
 
 
 def parque_estatico_maquinas(caso: dict, disponibilidad_maquina: float) -> dict[str, int]:
@@ -185,6 +245,13 @@ def _wip_max_buffer(intervalos: dict, familia: str, op_prev: str, op_next: str) 
 
 def _politica_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
     """Construye la política estocástica con LeyFallo operativa solo en máquinas."""
+    if esc.get("por_tipo"):
+        filas = datos.load(LEYES_AVERIA, pointer=f"/maquinas/{esc['id']}")
+        return Politica(
+            cv_proceso=esc["cv_proceso"],
+            mantenedores=MANTENEDORES,
+            leyes_por_recurso={r: _ley_por_tipos(f) for r, f in filas.items() if r in parque},
+        )
     if esc["mttf_op_s"] is None:
         return Politica(cv_proceso=esc["cv_proceso"], mantenedores=MANTENEDORES)
     ley = LeyFallo(

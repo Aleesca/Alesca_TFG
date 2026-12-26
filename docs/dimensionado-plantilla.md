@@ -660,8 +660,9 @@ El [ensayo de cobertura](../scripts/plantilla/simular_cobertura_turno.py)
 (`buscar_contexto.py --leer data/fabricacion/resultados/cobertura-turno.json --pointer /mantenimiento`)
 modela las máquinas desde `SUP-01` y estima el preventivo sobre máquinas y
 vehículos, excluyendo el preventivo autónomo de nivel 1 y TUS/CFD. Los tiempos
-por vehículo son una hipótesis de cobertura. El correctivo de la simulación se
-limita a las máquinas; las tareas reales de reparación de los vehículos y el
+por vehículo son una hipótesis de cobertura. El correctivo de este ensayo y de la
+base se limita a las máquinas; el de los vehículos entra en los escenarios de
+[averías por tipo](criterio-modelado-evaluacion.md#averías-por-tipo). Las tareas reales de reparación de los vehículos y el
 alcance de apoyo del proveedor no se han consultado a fabricantes y quedan fuera
 del alcance digital del TFG.
 

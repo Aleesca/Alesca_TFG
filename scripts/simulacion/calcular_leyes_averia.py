@@ -1,0 +1,302 @@
+"""Leyes de avería por tipo, rutinaria o mayor, de cada máquina y de los vehículos.
+
+Las fuentes y los supuestos están en ``docs/criterio-modelado-evaluacion.md``, en «Averías por
+tipo». Se calculan dos escenarios: la base, con la misma disponibilidad en todas las máquinas, y
+la línea real, con la frecuencia publicada para cada operación.
+
+    .\\scripts\\uv.ps1 run --locked python scripts/simulacion/calcular_leyes_averia.py
+"""
+
+from __future__ import annotations
+
+import math
+from statistics import NormalDist
+
+import almacen_datos as datos
+from contrastar_disponibilidad_estocastica import (
+    HORAS_ANUALES,
+    LEYES_AVERIA,
+    escenario_disponibilidad,
+)
+from simulacion_determinista import simulacion_determinista as det
+from simulador import planta
+
+BASE = escenario_disponibilidad("A996_base")
+
+# Centros de mecanizado: porcentaje de las averías (si se publica), reparación media y desviación
+# en horas, escala y forma de su intensidad de fallos, y si la repara un eléctrico.
+PARTES_CENTRO = {
+    "hidráulica": (18.0, 1.73, 2.54, 1.68e-5, 1.27, False),
+    "almacén de herramientas": (12.9, 1.66, 3.35, 4.08e-3, 0.72, False),
+    "eléctrica": (12.6, 0.93, 0.68, 3.43e-5, 1.17, True),
+    "amarre": (10.55, 1.27, 1.33, 2.35e-5, 1.19, False),
+    "protecciones": (10.4, 1.28, 1.29, 6.40e-5, 1.11, False),
+    "husillo": (9.4, 2.65, 5.17, 1.22e-4, 1.02, False),
+    "refrigerante": (None, 2.29, 7.68, 1.71e-4, 1.00, False),
+    "husillos de bolas y guías": (None, 4.04, 13.44, 1.73e-4, 0.90, False),
+    "viruta": (None, 0.98, 0.80, 7.65e-6, 1.27, False),
+    "CNC": (None, 1.37, 1.75, 9.09e-9, 1.77, True),
+    "lubricación": (None, 0.92, 0.28, 7.55e-6, 1.24, False),
+    "neumática": (None, 0.86, 0.14, 2.01e-7, 1.43, False),
+    "mesa": (None, 0.80, 0.45, 1.53e-8, 1.63, False),
+    "servo": (None, 1.41, 0.28, 1.63e-10, 2.00, True),
+}
+SEGUIMIENTO_CENTRO_H = 44_728
+LIMITE_MAYOR_H = 8.0  # Una avería mayor para la máquina más de un turno.
+
+# Minutos entre averías, por tiempo transcurrido, y de reparación de operaciones comparables.
+OPERACIONES_REALES = {
+    "torneado trasero": (3284.3, 43.3),
+    "fresado de apoyos y muñequillas": (2896.8, 61.1),
+    "ranurado de apoyos": (2903.4, 54.4),
+    "ranurado y fresado de muñequillas": (1849.6, 51.9),
+    "taladro de aceite": (3948.1, 45.0),
+    "lavado intermedio": (1825.6, 75.9),
+    "centrado y taladrado": (5631.9, 72.6),
+    "torneado y rodillado de empuje": (2161.7, 56.7),
+    "rectificado de apoyos": (1850.9, 50.6),
+    "rectificado de muñequillas": (1852.2, 49.3),
+    "equilibrado": (2619.6, 42.5),
+    "desbarbado": (2167.1, 51.3),
+    "lavado final": (2613.6, 48.5),
+    "medición final": (3302.0, 25.6),
+    "horno de inducción": (97.05 * 60, 1.44 * 60),
+}
+# Con varias operaciones comparables se toma la de peor disponibilidad.
+CENTRO = ("taladro de aceite", "centrado y taladrado")
+LAVADORA = ("lavado intermedio", "lavado final")
+COMPARABLES = {
+    **dict.fromkeys(
+        ("CUL-01-BRUTO", "CUL-01-A", "CUL-01-CIERRES", "centro_tapa"), CENTRO
+    ),
+    "centro_taladrado_OP60_110": CENTRO,
+    "lavadora_culata": LAVADORA,
+    "lavadora_tapa": LAVADORA,
+    "torno_pistas_OP20": ("torneado trasero",),
+    "turn_mill_OP30_40_50": (
+        "fresado de apoyos y muñequillas",
+        "ranurado de apoyos",
+        "ranurado y fresado de muñequillas",
+    ),
+    "celda_induccion_OP70": ("horno de inducción",),
+    "horno_revenido_OP80": ("lavado intermedio",),
+    "rectificadora_cbn_OP90": ("rectificado de apoyos", "rectificado de muñequillas"),
+    "torno_extremos_OP100": ("torneado y rodillado de empuje",),
+    "desbarbado_lavado_OP120": ("desbarbado", "lavado final"),
+    "equilibradora_OP130": ("equilibrado",),
+    "control_final_OP140": ("medición final",),
+}
+SIN_MAYORES = frozenset({"control_final_OP140"})
+
+# Trabajo del técnico en una avería mayor, en horas: antes y después de esperar el repuesto. En el
+# horno se espera a que enfríe y después hay que calentarlo. Mientras tanto la pieza sale y, tras el
+# mismo apartado que un ciclo cortado, repite la operación en otra máquina.
+APARTADO_H = planta.CUARENTENA_S / 3600
+TRABAJO_MAYOR = {
+    "trabajo_inicial_h": 3.0,
+    "trabajo_final_h": 5.0,
+    "rearranque_h": 0.0,
+    "apartado_h": APARTADO_H,
+}
+TRABAJO_MAYOR_HORNO = {
+    "trabajo_inicial_h": 0.5,
+    "trabajo_final_h": 5.0,
+    "rearranque_h": 1.5,
+    "apartado_h": APARTADO_H,
+}
+MAYOR_ELECTRICA = frozenset({"celda_induccion_OP70"})  # El generador.
+
+# Vehículos: averías al año, minutos de reparación y si la hace un mecánico. Las mayores cambian
+# el conjunto y sus minutos no se usan.
+PARTES_VEHICULO = {
+    "software": (6.0, 30, False),
+    "accesorios de carga": (2.0, 30, True),
+    "batería": (1.25, 60, False),
+    "navegación": (0.875, 60, False),
+    "seguridad": (0.375, 40, False),
+}
+PARTES_VEHICULO_MAYORES = {"tracción": 1.5, "dirección": 0.25, "freno": 0.2}
+MAYOR_VEHICULO = {"trabajo_inicial_h": 1.0, "espera_h": 24.0, "trabajo_final_h": 3.0}
+RESERVAS_POR_SUBFLOTA = 1
+CAMBIO_RESERVA_H = 0.5
+
+
+def _momentos_cola(media, desviacion, limite):
+    """Probabilidad, media y segundo momento parciales de una lognormal por encima del límite."""
+    varianza = math.log1p((desviacion / media) ** 2)
+    sigma, centro = math.sqrt(varianza), math.log(media) - varianza / 2
+    return [
+        math.exp(k * centro + k * k * varianza / 2)
+        * NormalDist().cdf((centro + k * varianza - math.log(limite)) / sigma)
+        for k in range(3)
+    ]
+
+
+def _lognormal(probabilidad, primero, segundo):
+    """Media y sigma de la lognormal con los mismos dos momentos que una parte de la mezcla."""
+    media = primero / probabilidad
+    return media, math.sqrt(math.log(segundo / probabilidad / media**2))
+
+
+def calcular_centro():
+    """Reparte las averías de los centros en rutinarias y mayores según lo que duran."""
+    intensidad = {
+        p: escala * SEGUIMIENTO_CENTRO_H**forma
+        for p, (pct, _, _, escala, forma, _) in PARTES_CENTRO.items()
+        if pct is None
+    }
+    resto = 1 - sum(pct for pct, *_ in PARTES_CENTRO.values() if pct is not None) / 100
+    todas, mayores, electricas = [0.0] * 3, [0.0] * 3, [0.0, 0.0]
+    duraciones = dict.fromkeys((0.5, 2.0, LIMITE_MAYOR_H), 0.0)
+    for parte, (pct, media, desviacion, _, _, electrica) in PARTES_CENTRO.items():
+        peso = (
+            resto * intensidad[parte] / sum(intensidad.values())
+            if pct is None
+            else pct / 100
+        )
+        completos = (1.0, media, media**2 + desviacion**2)
+        cola = _momentos_cola(media, desviacion, LIMITE_MAYOR_H)
+        for k in range(3):
+            todas[k] += peso * completos[k]
+            mayores[k] += peso * cola[k]
+        if electrica:
+            electricas[0] += peso * (1 - cola[0])
+            electricas[1] += peso * cola[0]
+        for limite in duraciones:
+            duraciones[limite] += peso * _momentos_cola(media, desviacion, limite)[0]
+    rutinarias = [a - b for a, b in zip(todas, mayores, strict=True)]
+    media_rutinaria, sigma_rutinaria = _lognormal(*rutinarias)
+    media_mayor, sigma_mayor = _lognormal(*mayores)
+    return {
+        "parte_mayores": mayores[0],
+        "horas_de_mayores": mayores[1] / todas[1],
+        "averias_que_superan_h": duraciones,
+        "rutinaria": {
+            "media_h": media_rutinaria,
+            "sigma": sigma_rutinaria,
+            "mecanica": 1 - electricas[0] / rutinarias[0],
+        },
+        "mayor": {
+            "media_h": media_mayor,
+            "sigma": sigma_mayor,
+            "mecanica": 1 - electricas[1] / mayores[0],
+        },
+    }
+
+
+def _ley(ttf_por_tipo_h, tipos):
+    """Une los tipos, cada uno con su tiempo entre averías, en una sola ley."""
+    ttf_h = 1 / sum(1 / t for t in ttf_por_tipo_h.values())
+    media_h = sum(ttf_h / t * tipos[n]["media_h"] for n, t in ttf_por_tipo_h.items())
+    return {
+        "media_ttf_h": ttf_h,
+        "media_reparacion_h": media_h,
+        "disponibilidad": ttf_h / (ttf_h + media_h),
+        "tipos": {
+            n: {"peso": ttf_h / t, **tipos[n]} for n, t in ttf_por_tipo_h.items()
+        },
+    }
+
+
+def _disponibilidad_real(operacion):
+    entre_averias, reparacion = OPERACIONES_REALES[operacion]
+    return entre_averias / (entre_averias + reparacion)
+
+
+def calcular_maquinas(centro):
+    """Leyes de cada máquina en los dos escenarios.
+
+    Las averías mayores llegan con la misma frecuencia en ambos. Las rutinarias de la línea real se
+    publican por tiempo transcurrido y se pasan a horas ocupadas con la carga de cada máquina.
+    """
+    rutas, parque, takt, _ = planta.entradas()
+    cargas = det._cargas_modelo(rutas)
+    base, real, comparadas = {}, {}, {}
+    for recurso, operaciones in COMPARABLES.items():
+        operacion = min(operaciones, key=_disponibilidad_real)
+        entre_averias_min, reparacion_min = OPERACIONES_REALES[operacion]
+        ocupacion = cargas[recurso] / (takt * parque[recurso])
+        comparadas[recurso] = {"operacion": operacion, "ocupacion": ocupacion}
+        tipos = {
+            "rutinaria": centro["rutinaria"]
+            if operaciones is CENTRO
+            else {"media_h": reparacion_min / 60, "sigma": BASE["sigma_reparacion"]}
+        }
+        partes = {"rutinaria": 1.0}
+        if recurso not in SIN_MAYORES:
+            horno = recurso == "horno_revenido_OP80"
+            tipos["mayor"] = centro["mayor"] | (
+                TRABAJO_MAYOR_HORNO if horno else TRABAJO_MAYOR
+            )
+            if recurso in MAYOR_ELECTRICA:
+                tipos["mayor"]["mecanica"] = 0.0
+            partes = {
+                "rutinaria": 1 - centro["parte_mayores"],
+                "mayor": centro["parte_mayores"],
+            }
+        a_t = BASE["disponibilidad_objetivo"]
+        ttf_h = (
+            sum(p * tipos[n]["media_h"] for n, p in partes.items()) * a_t / (1 - a_t)
+        )
+        entre_averias = {n: ttf_h / p for n, p in partes.items()}
+        base[recurso] = _ley(entre_averias, tipos)
+        entre_averias["rutinaria"] = entre_averias_min / 60 * ocupacion
+        real[recurso] = _ley(entre_averias, tipos)
+    return base, real, comparadas
+
+
+def calcular_vehiculos():
+    """Ley de un vehículo por hora en misión, tomando el año publicado como un año de esta planta."""
+    al_ano = sum(n for n, *_ in PARTES_VEHICULO.values())
+    menor = {
+        "media_h": sum(n * minutos for n, minutos, _ in PARTES_VEHICULO.values())
+        / al_ano
+        / 60,
+        "sigma": None,
+        "mecanica": sum(n for n, _, mecanica in PARTES_VEHICULO.values() if mecanica)
+        / al_ano,
+    }
+    mayor = {
+        "media_h": sum(MAYOR_VEHICULO.values()),
+        "sigma": None,
+        "mecanica": 1.0,
+        "trabajo_inicial_h": MAYOR_VEHICULO["trabajo_inicial_h"],
+        "trabajo_final_h": MAYOR_VEHICULO["trabajo_final_h"],
+        "rearranque_h": 0.0,
+    }
+    ley = _ley(
+        {
+            "rutinaria": HORAS_ANUALES / al_ano,
+            "mayor": HORAS_ANUALES / sum(PARTES_VEHICULO_MAYORES.values()),
+        },
+        {"rutinaria": menor, "mayor": mayor},
+    )
+    return {
+        "ley": ley,
+        "reservas": RESERVAS_POR_SUBFLOTA,
+        "cambio_reserva_h": CAMBIO_RESERVA_H,
+    }
+
+
+def calcular():
+    centro = calcular_centro()
+    base, real, comparadas = calcular_maquinas(centro)
+    return {
+        "centros_publicados": centro,
+        "comparables": comparadas,
+        "maquinas": {"A996_tipos": base, "linea_real": real},
+        "vehiculos": calcular_vehiculos(),
+    }
+
+
+if __name__ == "__main__":
+    registro = calcular()
+    datos.save(LEYES_AVERIA, registro, ensure_ascii=False, indent=2)
+    print(registro["centros_publicados"])
+    for escenario, leyes in registro["maquinas"].items():
+        for recurso, ley in leyes.items():
+            print(
+                f"{escenario} {recurso:26} {ley['media_ttf_h']:7.1f} h entre averías, "
+                f"{ley['media_reparacion_h']:5.2f} h, {ley['disponibilidad']:.2%}"
+            )
+    print(registro["vehiculos"])
