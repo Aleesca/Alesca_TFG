@@ -1378,6 +1378,11 @@ Orientación ligada a [parcelas](definicion-emplazamiento.md#cuatro-alternativas
 huecos Norte en oficinas/comedor para luz difusa
 ([IDAE, §4.2.4, pp. 40–41](https://www.idae.es/sites/default/files/documentos/publicaciones_idae/documentos_10055_gt_aprovechamiento_luz_natural_05_c7e314e8.pdf)).
 
+**Pendiente de revisar:** esos huecos se propusieron tomando como norte el de
+proyecto. En I-12 esa fachada
+[mira al suroeste](#planos-de-planta-en-autocad), con sol directo, y no da la luz
+difusa que se buscaba. Hay que replantear su posición o prever protección solar.
+
 ### Parque de partida para el inventario comercial
 
 Parque aprobado (**VDI 3423 + DES**, `66,908104 s/entrada`): **`45` `CUL-01`
