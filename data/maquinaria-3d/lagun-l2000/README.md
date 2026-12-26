@@ -47,9 +47,9 @@ propios, con la pieza ni con la máquina en la posición guardada.
 
 Límites de los amarres:
 
-- **Planeado de la base.** El estudio pide las bridas enfrentadas a los apoyos,
-  pero junto al apoyo del extremo no hay orejeta donde apretar. Una brida se ha
-  llevado a la orejeta central y el equilibrio no se ha recalculado.
+- **Planeado de la base.** Las bridas aprietan en los resaltes más próximos a los
+  apoyos, no enfrente de ellos. La flexión local de esos resaltes no se ha
+  calculado.
 - **Laterales y cierres.** El divisor con puente sigue
   [fuera de la inversión base](../../../docs/diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación).
   El segundo lateral exige retirar los topes del lado trabajado, que no se
