@@ -255,6 +255,7 @@ struct Unidad : SorteoAverias {
     bool por_abrir = false;  // Trabajaba en la apertura y se calienta al cargar otra pieza.
     // Amarre montado, como índice en ``Recurso::amarres``, y piezas hechas desde que se montó.
     int montado = 0, en_campana = 0;
+    double ocupada_desde = 0.0;
     bool cambio_amarre = false;
     Segmento segmento{};
     double duracion_segmento = 0.0, escala = 1.0;
@@ -281,6 +282,7 @@ struct Amarre {
 // solo está al principio y al final; ``rearranque`` es lo que tarda en volver a producir después.
 // Con ``apartado``, la pieza sale de la máquina parada, espera ese tiempo y repite el paso.
 struct TipoAveria {
+    double fija = 0.0;  // Duración mínima, a la que se suma lo sorteado.
     double media = 0.0, centro = NADA, sigma = NADA;  // Exponencial si no hay sigma.
     double acumulada = 1.0;  // Probabilidad de que salga este tipo o uno anterior.
     double mecanica = NADA;  // Probabilidad de que sea mecánica; ausente, la de la planta.
@@ -348,6 +350,7 @@ struct Recurso : Acumulados {
     int fallos = 0, demoradas = 0;
     double bloqueo_ventana = 0.0, inactividad = 0.0, inactividad_sin_medio = 0.0;
     double preventivo_fijado = 0.0;
+    double ocupado = 0.0;  // Lo que cuenta el reloj operativo de averías.
 };
 
 struct Persona {

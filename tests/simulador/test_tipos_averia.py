@@ -130,6 +130,20 @@ def test_el_respaldo_no_vuelve_hasta_que_acaba_la_reparacion_que_cubre():
     assert fines(res) == [1000 + 15 + (290 - 125) + 100]
 
 
+def test_la_parte_fija_de_una_averia_no_se_sortea():
+    fija = motor.TipoAveria("mayor", 1.0, 100.0, fija_s=80)
+    res = motor.simular(
+        {"CUL": (paso("a", 1000),)},
+        {"a": 1},
+        [motor.Llegadas("CUL", 1, 0)],
+        politica=motor.Politica(leyes_por_recurso={"a": _ley(fija)}),
+        rng_fallos_por_unidad={("a", 0): Sorteos(10, 0, 20, 2)},
+        comprobar=True,
+    )
+    assert res.reparacion_s == 80 + (80 + 2 * 20)
+    assert res.ocupado_por_recurso_s == {"a": 1000}
+
+
 def test_cada_tipo_conserva_su_frecuencia_su_duracion_y_su_oficio():
     unidades, ttf_s = 10, 1e5
     corta = motor.TipoAveria("corta", 0.9, 100.0, 0.5, mecanica=0.0)

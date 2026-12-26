@@ -306,7 +306,7 @@ void Motor::escribir(Escritor& e) {
     }
     e(maximo_fallos);
     for (const Recurso& r : recursos) escribir_acumulados(e, r);
-    for (const Recurso& r : recursos) e(r.preventivo_fijado);
+    for (const Recurso& r : recursos) e(r.preventivo_fijado, r.ocupado);
     for (size_t i = 0; i < recursos.size(); ++i) {
         const Recurso& r = recursos[i];
         e(r.fallos, r.demoradas, r.pico_cola, en_tope[i]);

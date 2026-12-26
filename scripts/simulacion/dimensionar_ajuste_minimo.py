@@ -340,6 +340,7 @@ def correr_calendario(especificacion, entradas, politica, cupos, pausa_s):
         "espera_mantenimiento_h": resultado["espera_mantenimiento_total_h"],
         "fallos_por_tipo": detalle["fallos_por_tipo"],
         "averias_por_flota": detalle["averias_por_flota"],
+        "ocupado_por_recurso_h": detalle["ocupado_por_recurso_h"],
         "wip_maximo": resultado["picos"]["wip_familia_piezas"],
         "personal_por_grupo": resultado["personal_por_grupo"],
         "cola_cul02_max": resultado["picos"]["cola_recurso_piezas"].get(

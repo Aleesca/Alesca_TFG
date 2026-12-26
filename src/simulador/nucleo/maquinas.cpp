@@ -156,6 +156,8 @@ void Motor::fijar_estado(Unidad& u, Estado estado) {
     const Estado anterior = u.estado;
     if (estado == anterior) return;
     u.estado = estado;
+    if (anterior == OCUPADA) recursos[u.recurso].ocupado += ahora - u.ocupada_desde;
+    if (estado == OCUPADA) u.ocupada_desde = ahora;
     if (anterior == LIBRE || estado == LIBRE) {
         Recurso& r = recursos[u.recurso];
         r.libres += estado == LIBRE ? 1 : -1;

@@ -127,7 +127,8 @@ class TipoAveria:
     repuesto o se enfría la máquina y vuelve para ``trabajo_final_s``; ``rearranque_s`` es lo que
     tarda después la máquina en producir, sin técnico. La duración sorteada abarca todo. Con
     ``apartado_s``, la pieza no espera dentro de la máquina: sale cuando se va el técnico y, pasado
-    ese tiempo, repite el paso entero en cualquier unidad libre.
+    ese tiempo, repite el paso entero en cualquier unidad libre. ``fija_s`` es la parte de la media
+    que dura siempre; solo se sortea el resto.
     """
 
     nombre: str
@@ -139,6 +140,7 @@ class TipoAveria:
     trabajo_final_s: float = 0.0
     rearranque_s: float = 0.0
     apartado_s: float | None = None
+    fija_s: float = 0.0
 
 
 @dataclass(frozen=True, eq=False)
@@ -467,6 +469,7 @@ class Resultado:
     espera_mant_por_especialidad_s: dict[str, float]
     preventivo_ejecutado_s: float
     preventivo_fijado_por_recurso_s: dict[str, float]
+    ocupado_por_recurso_s: dict[str, float]  # Lo que cuenta el reloj operativo de averías.
     paradas_hechas: list[tuple[str, int, float, float, float, bool]]
     # Personal; vacío sin dotación.
     espera_personal_s: dict[str, float]
@@ -604,6 +607,11 @@ def _validar_ley(ley: LeyFallo) -> None:
         if tipo.sigma_reparacion is not None:
             _finito_no_negativo(tipo.sigma_reparacion, "sigma de reparacion")
             _exigir(tipo.sigma_reparacion > 0, "sigma de reparacion")
+        variable_s = tipo.media_reparacion_s - tipo.fija_s
+        _exigir(
+            tipo.fija_s >= 0 and (variable_s > 0 or variable_s == 0 and tipo.sigma_reparacion is None),
+            "parte fija de la reparación",
+        )
         _exigir(tipo.mecanica is None or 0 <= tipo.mecanica <= 1, "reparto mecánico de un tipo")
         for tiempo in (
             tipo.trabajo_inicial_s or 0.0,
@@ -950,7 +958,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 10
+_VERSION_FORMATO = 11
 
 
 def _normalizar_nodo_fisico(nodo: str, mapa: Mapping[str, str] | None) -> str:
@@ -1368,10 +1376,11 @@ def _codificar_ley(ley: LeyFallo | None) -> list:
     acumulada = 0.0
     for i, t in enumerate(tipos, 1):
         acumulada += t.peso
-        sigma = t.sigma_reparacion
+        sigma, variable_s = t.sigma_reparacion, t.media_reparacion_s - t.fija_s
         datos += [
-            t.media_reparacion_s,
-            math.nan if sigma is None else math.log(t.media_reparacion_s) - 0.5 * sigma * sigma,
+            t.fija_s,
+            variable_s,
+            math.nan if sigma is None else math.log(variable_s) - 0.5 * sigma * sigma,
             _real(sigma),
             1.0 if i == len(tipos) else acumulada,
             _real(t.mecanica),
@@ -1553,7 +1562,7 @@ def _leer_recursos(e: _Lector, caso: _Caso, r: dict) -> None:
     """Acumulados por recurso, por grupo de personal y por especialidad."""
     recursos = list(caso.parque)
     r |= _leer_acumulados(e, caso)
-    (r["preventivo_fijado_por_recurso_s"],) = e.tabla(recursos, 1, e.reales)
+    r["preventivo_fijado_por_recurso_s"], r["ocupado_por_recurso_s"] = e.tabla(recursos, 2, e.reales)
     r["fallos_por_recurso"], demoradas, pico_cola, en_tope = e.tabla(
         recursos, 4, e.enteros
     )

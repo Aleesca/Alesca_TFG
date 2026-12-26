@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 10;
+constexpr int VERSION_FORMATO = 11;
 
 class Lector {
     std::span<const double> datos;
@@ -206,6 +206,7 @@ void Motor::leer_ley(Lector& c, Ley& ley) {
     ley.tipos.resize(c.cantidad());
     if (ley.tipos.empty()) throw std::invalid_argument("Ley de fallo sin tipos de avería");
     for (TipoAveria& t : ley.tipos) {
+        t.fija = c.real();
         t.media = c.real();
         t.centro = c.real();
         t.sigma = c.real();

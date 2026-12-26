@@ -491,6 +491,7 @@ def _correr(
             "fallos_por_recurso": res.fallos_por_recurso,
             "fallos_por_tipo": res.fallos_por_tipo,
             "averias_por_flota": res.averias_por_flota,
+            "ocupado_por_recurso_h": _horas(res.ocupado_por_recurso_s),
             "bloqueo_por_recurso_h": _horas(corte_fin.bloqueo_s),
             "espera_personal_por_recurso_h": _horas(corte_fin.espera_personal_s),
         },
