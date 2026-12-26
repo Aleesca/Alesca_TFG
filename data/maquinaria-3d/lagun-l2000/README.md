@@ -33,7 +33,8 @@ propios, con la pieza ni con la máquina en la posición guardada.
 | Amarre | Operación | Colocación de la pieza |
 | --- | --- | --- |
 | [Planeado de la base](fusion/amarre-culata-base.f3d) · [vista](fusion/amarre-culata-base.png) | Plano inferior de la culata en bruto | Invertida sobre tres apoyos regulables, con dos topes laterales y uno de extremo |
-| [Laterales y cierres](fusion/amarre-culata-laterales.f3d) · [vista](fusion/amarre-culata-laterales.png) | Cierres superiores, huellas laterales y caras de distribución | Sobre el plano inferior, en un puente que gira con el divisor; se muestra a +90° |
+| [Planeado de los cierres](fusion/amarre-culata-cierres.f3d) · [vista](fusion/amarre-culata-cierres.png) | Cierres superiores | Sobre el plano inferior, en el puente a 0°, con tres bridas bajas en el ala inferior |
+| [Laterales y distribución](fusion/amarre-culata-laterales.f3d) · [vista](fusion/amarre-culata-laterales.png) | Huellas laterales y caras de distribución | En el mismo puente, con travesaños sobre los cierres terminados; se muestra a +90° |
 | [Guías y cajas de asiento](fusion/amarre-culata-guias.f3d) · [vista](fusion/amarre-culata-guias.png) | Ocho guías y sus cajas, a 8° | Invertida sobre los cierres terminados, en una mesa que bascula a ±8° |
 | [Tapa](fusion/amarre-tapa.f3d) · [vista](fusion/amarre-tapa.png) | Mandrinado y planeado de la junta | Con la junta arriba, girada 8°; se muestra con los brazos de mandrinado cerrados |
 
@@ -48,9 +49,14 @@ propios, con la pieza ni con la máquina en la posición guardada.
 Límites de los amarres:
 
 - **Planeado de la base.** Las bridas aprietan en los resaltes más próximos a los
-  apoyos, no enfrente de ellos. La flexión local de esos resaltes no se ha
-  calculado.
-- **Laterales y cierres.** El divisor con puente sigue
+  apoyos, no enfrente de ellos. La raíz de los resaltes se ha comprobado como
+  voladizo nominal, sin concentración de tensión.
+- **Planeado de los cierres.** Los travesaños y sus pilares se montan después de
+  planear, porque sobresalen del corte. Las bridas bajas deben soltarse y quedar
+  fuera del barrido antes de mecanizar los laterales; su retirada no se ha
+  modelado. El plato y la carcasa del divisor quedan más altos que el corte y
+  limitan la salida de la fresa por ese extremo.
+- **Laterales y distribución.** El divisor con puente sigue
   [fuera de la inversión base](../../../docs/diseno-fabricacion-estudio.md#cierre-de-compatibilidad-de-fabricación).
   El segundo lateral exige retirar los topes del lado trabajado, que no se
   muestran en esa posición.
@@ -59,6 +65,7 @@ Límites de los amarres:
 - **Tapa.** La fresa pasa sobre el tope longitudinal y su empujador con poca
   holgura. Sus soportes son una propuesta sin cálculo de rigidez.
 
-La culata de los dos amarres posteriores al planeado es la pieza terminada, porque
-no hay sólidos de los estados intermedios. No se ha comprobado el recorrido de las
+En el planeado de los cierres, la culata es la preforma con el plano inferior
+cortado. En los laterales y en las guías es la pieza terminada, porque no hay
+sólidos de esos estados intermedios. No se ha comprobado el recorrido de las
 herramientas con estos útiles.
