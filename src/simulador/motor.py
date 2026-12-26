@@ -958,7 +958,7 @@ def _validar(rutas, parque, llegadas, o: Opciones) -> dict[str, str]:
 # Codificación del caso.
 
 # Cambiar junto con VERSION_FORMATO en caso.cpp si cambia el caso o el resultado.
-_VERSION_FORMATO = 12
+_VERSION_FORMATO = 13
 
 
 def _normalizar_nodo_fisico(nodo: str, mapa: Mapping[str, str] | None) -> str:

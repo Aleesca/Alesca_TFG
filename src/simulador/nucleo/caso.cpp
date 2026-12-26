@@ -15,7 +15,7 @@
 namespace simulador {
 
 // Cambiar junto con _VERSION_FORMATO en motor.py si cambia el caso o el resultado.
-constexpr int VERSION_FORMATO = 12;
+constexpr int VERSION_FORMATO = 13;
 
 class Lector {
     std::span<const double> datos;

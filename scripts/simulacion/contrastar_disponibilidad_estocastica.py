@@ -152,7 +152,7 @@ CONJUNTOS_EN_PLANTA = (
 def _escenario_por_tipo(esc_id, descripcion, disponibilidad):
     """Averías rutinarias y mayores, con ley común de planta y averías de los vehículos.
 
-    Las leyes las calcula ``calcular_leyes_averia.py`` y se leen de ``LEYES_AVERIA`` por ``esc_id``.
+    Las leyes las calcula ``calcular_leyes_averia.py`` y se leen de ``LEYES_AVERIA`` por ``id``.
     """
     return {
         "id": esc_id,
@@ -163,7 +163,6 @@ def _escenario_por_tipo(esc_id, descripcion, disponibilidad):
         "sigma_reparacion": None,
         "cv_proceso": CV_PROCESO_BASE,
         "por_tipo": True,
-        "leyes": esc_id,
     }
 
 
@@ -174,7 +173,7 @@ PLANTA_ADOPTADA = _escenario_por_tipo(
 )
 CASO_99 = _escenario_por_tipo(
     "A990_medidas",
-    "Caso medio al 99 %: misma planta adoptada con mayor frecuencia de averías.",
+    "Caso medio al 99 %: misma planta adoptada calibrada al 99,0 % efectivo de disponibilidad.",
     0.99,
 )
 ESCENARIOS_POR_TIPO = (PLANTA_ADOPTADA, CASO_99)
@@ -285,7 +284,7 @@ def _politica_disponibilidad(parque: dict[str, int], esc: dict) -> Politica:
             mantenedores=MANTENEDORES,
             leyes_por_recurso={
                 r: _ley_por_tipos(f)
-                for r, f in registro["maquinas"][esc["leyes"]].items()
+                for r, f in registro["maquinas"][esc["id"]].items()
                 if r in parque
             },
         )
